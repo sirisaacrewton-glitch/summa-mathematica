@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>暗号資産とデジタル通貨の数理 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/04-mathematical-economics/05-money-macro/06-digital-money.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 暗号資産とデジタル通貨の数理 {#econ:page-digital-money keywords="crypto-assets, Bitcoin issuance schedule, halving every 210000 blocks, total supply 21 million as a geometric series, integer truncation in satoshi, proof of work, double-spending attack, gambler's ruin, probability (q/p)^z that an attacker ever catches up from z blocks behind, confirmations, central bank digital currency (CBDC), Bank of Japan pilot program, legal term crypto-asset in Japan, stablecoins and runs"}
+
+紙幣や銀行預金と違い、発行者のいない電子的な「お金」として 2009 年に運用が始まったのがビットコインである。その仕組みは、(1) 新しい単位を作る規則（発行量）と、(2) 同じ単位を二度使う不正（**二重支払い**）を、中央の管理者なしに防ぐ規則（**プルーフ・オブ・ワーク**）からなる。このページでは、(1) 発行量の上限が等比級数として約 2100 万になること（整数の切り捨てのために、わずかに少ないこと）、(2) 攻撃者の計算能力の割合 $q$ が誠実な側の $p=1-q$ より小さいとき、$z$ ブロック遅れた攻撃者が追いつく確率が $(q/p)^{z}$ であること（**ギャンブラーの破産**の問題）を証明する。最後に、中央銀行デジタル通貨（CBDC）と、暗号資産をめぐる制度の事実を、一次資料と確認の日付をつけて述べる。
+
+貨幣の定義（\ref{econ:money-definition}）に照らすと、暗号資産が「一般に受け取られる交換の媒介」であるかどうかは、数学ではなく使われ方の問題である。日本の法律が「暗号資産」という呼称を使うのは、法定通貨と誤認されやすいとの指摘を踏まえたためと金融庁は説明している（下の注意）。
+
+## 記法と定義の確認 {#econ:sec-dm-notation}
+
+::: notation
+- 1 BTC $=10^{8}$ satoshi。$\lfloor x\rfloor$ は $x$ 以下の最大の整数。
+- ランダムウォークと、最初の一歩で条件づける議論（マルコフ性）を使う。確率の連続性：事象の増加列 $A_{1}\subseteq A_{2}\subseteq\cdots$ について $P(\bigcup_{N}A_{N})=\lim_{N}P(A_{N})$。
+- 2 階の線形差分方程式 $P_{k}=qP_{k-1}+pP_{k+1}$ の解は、$P_{0}$ と $P_{1}$ で一意に決まる。
+:::
+
+## 発行量 {#econ:sec-dm-supply}
+
+::: proposition ビットコインの発行量の上限 {#econ:bitcoin-supply keywords="block reward 50 BTC halved every 210000 blocks gives total 210000 * 50 * sum 2^{-k} = 21 million BTC; with integer satoshi rewards floor(5 * 10^9 / 2^k) the reward becomes 0 from era 33 and the total is 2099999997690000 satoshi, slightly less than 21 million BTC" index="ビットコイン|びっとこいん, 半減期|はんげんき, 発行上限|はっこうじょうげん, 暗号資産|あんごうしさん" refname="ビットコインの発行量の上限"}
+ブロックの報酬が、第 $k$ 期（$k=0,1,\dots$、各期 $210000$ ブロック）に 1 ブロックあたり $50\cdot2^{-k}$ BTC であるとする。
+1. 報酬を実数として扱うと、発行の総量は $210000\cdot50\cdot\sum_{k\ge0}2^{-k}=2.1\times10^{7}$ BTC。
+2. 報酬を satoshi 単位の整数 $\lfloor5\times10^{9}/2^{k}\rfloor$ とすると、$k\ge33$ で報酬は $0$ になり、総量は $2099999997690000$ satoshi（$\approx20999999.9769$ BTC）で、1 の値より小さい。
+:::
+
+::: intuition
+報酬が一定の間隔で半分になるので、発行の総量は等比級数で、最初の期の発行量の 2 倍に収まる。最小の単位が決まっているので、報酬は有限回の半減の後に $0$ になり、切り捨ての分だけ総量は上限に届かない。
+:::
+
+::: proof
+**Step 1（1）.** $\sum_{k\ge0}2^{-k}=2$ なので総量は $210000\cdot50\cdot2=2.1\times10^{7}$。
+
+**Step 2（2：報酬が $0$ になる期）.** $2^{32}=4294967296<5\times10^{9}<2^{33}=8589934592$ なので、$\lfloor5\times10^{9}/2^{k}\rfloor$ は $k\le32$ で正、$k\ge33$ で $0$。
+
+**Step 3（2：総量）.** 総量は $210000\sum_{k=0}^{32}\lfloor5\times10^{9}/2^{k}\rfloor$ で、各項は $5\times10^{9}/2^{k}$ 以下、$k=33$ 以降の実数の項は正なので、総量は 1 の値（$2.1\times10^{15}$ satoshi）より真に小さい。33 個の整数の和を計算すると $2099999997690000$ になる。
+:::
+
+## 二重支払いとギャンブラーの破産 {#econ:sec-dm-double-spending}
+
+::: definition 二重支払いの攻撃 {#econ:double-spend-race keywords="honest miners find the next block with probability p, the attacker with q = 1 - p; the attacker's chain is z blocks behind; the deficit performs a random walk, decreasing by one with probability q and increasing by one with probability p; the attack succeeds if the deficit ever reaches 0" index="二重支払い|にじゅうしはらい, プルーフ・オブ・ワーク|ぷるーふおぶわーく, ギャンブラーの破産|ぎゃんぶらーのはさん" refname="二重支払いの攻撃"}
+次のブロックを誠実な参加者が見つける確率を $p$、攻撃者が見つける確率を $q=1-p$ とし、各ブロックは独立とする（$0<p<1$）。攻撃者の鎖が誠実な鎖より $z\ge1$ ブロック遅れている状態から、遅れ $D_{n}$ は、各段で確率 $q$ で $1$ 減り、確率 $p$ で $1$ 増えるランダムウォークで動く。$D_{n}$ がいつか $0$ に達すれば攻撃は成功する（攻撃者の鎖が誠実な鎖に追いつき、支払いを取り消せる）。
+:::
+
+::: intuition
+最長の鎖が正しい記録とみなされる仕組みでは、過去の支払いを取り消すには、その後に積み上がったブロックを計算力で追い越さなければならない。攻撃者の計算力が少数派なら、遅れは平均的には広がっていくので、追いつく確率は遅れとともに指数的に小さくなる。
+:::
+
+::: theorem 攻撃者が追いつく確率 {#econ:double-spend-probability keywords="if q < p the probability that the attacker ever catches up from z blocks behind is (q/p)^z; if q >= p it is 1; proof by the gambler's ruin formula with an absorbing barrier at N and the limit N -> infinity" index="追いつく確率|おいつくかくりつ, 承認数|しょうにんすう" refname="攻撃者が追いつく確率"}
+\ref{econ:double-spend-race} の設定で、遅れ $z$ から $D_{n}$ がいつか $0$ に達する確率を $a_{z}$ とする。$\rho\defeq q/p$ とすると、
+$$
+a_{z}=\begin{cases}\rho^{z}&(q<p),\\1&(q\ge p).\end{cases}
+$$
+:::
+
+::: intuition
+遅れが $N$ に広がったら攻撃をあきらめる、という有限の場合の確率は、ギャンブラーの破産の公式で求まる。あきらめる水準 $N$ を無限に遠くすると、攻撃が成功する確率の極限が得られる。攻撃者が少数派なら、遅れ 1 つごとに成功の確率は $q/p$ 倍に減る。
+:::
+
+::: proof
+**Step 1（有限の場合の差分方程式）.** $N>z$ を固定し、$P_{k}$（$0\le k\le N$）を、遅れ $k$ から出発して $N$ に達する前に $0$ に達する確率とする。$P_{0}=1$, $P_{N}=0$。$0<k<N$ では、最初の一歩で条件づけると（各段は独立なので、一歩の後は遅れ $k\pm1$ から新たに始めたのと同じ）$P_{k}=qP_{k-1}+pP_{k+1}$。
+
+**Step 2（有限の場合の解）.** 【主張：$\rho\ne1$ なら $P_{k}=\frac{\rho^{k}-\rho^{N}}{1-\rho^{N}}$、$\rho=1$ なら $P_{k}=1-\frac kN$】$x^{k}$ を差分方程式に代入すると $px^{2}-x+q=0$、解は $x=1$ と $x=\rho$（$p+q=1$ を使う）。$\rho\ne1$ なら $A+B\rho^{k}$ は解で、$k=0,1$ での値 $A+B$, $A+B\rho$ は任意の $(P_{0},P_{1})$ に合わせられる（係数の行列式 $\rho-1\ne0$）。差分方程式の解は $(P_{0},P_{1})$ で決まるので、すべての解はこの形である。$\rho=1$ では同様に $A+Bk$ の形。境界条件 $P_{0}=1$, $P_{N}=0$ をみたす $A,B$ は一つに決まり（$\rho\ne1$ では $1-\rho^{N}\ne0$）、主張の式になる。
+
+**Step 3（極限）.** $A_{N}$ を「$N$ に達する前に $0$ に達する」事象とすると、$A_{N}\subseteq A_{N+1}$（遅れは $1$ ずつ動くので、$N+1$ に達するにはまず $N$ を通る。$N$ より先に $0$ に達した経路は、$N+1$ より先にも $0$ に達している）で、$\bigcup_{N}A_{N}$ は「いつか $0$ に達する」事象に等しい（$0$ に達する経路は有限の時刻で達し、それまでの最大の遅れより大きい $N$ で $A_{N}$ に入る）。確率の連続性から $a_{z}=\lim_{N}P_{z}^{(N)}$。$\rho<1$ なら $\rho^{N}\to0$ で $a_{z}=\rho^{z}$。$\rho>1$ なら $\frac{\rho^{z}-\rho^{N}}{1-\rho^{N}}=\frac{\rho^{z-N}-1}{\rho^{-N}-1}\to1$。$\rho=1$ なら $1-\frac zN\to1$。
+:::
+
+::: remark
+**数値例と、原論文との違い.** $q=0.1$ なら $\rho=\frac19$ で、遅れ $z=6$ からの成功確率は $9^{-6}\approx1.9\times10^{-6}$。ナカモトの論文（Nakamoto, "Bitcoin: A Peer-to-Peer Electronic Cash System", 2008）は、受け取り手が $z$ ブロックの承認を待つ間に攻撃者が秘密に進めたブロック数がポアソン分布にしたがうことも考慮した、より精密な確率を計算している。上の定理はその計算の中の一つの構成要素（遅れが決まった後の追いつく確率）にあたる。
+:::
+
+## 中央銀行デジタル通貨と制度の事実 {#econ:sec-dm-cbdc}
+
+::: remark
+**制度の事実（2026 年 12 月 2 日に一次資料で確認したもの）.**
+- **日本の法令上の呼称**：資金決済法の改正（令和 2 年 5 月 1 日施行）により、法令上「仮想通貨」は「暗号資産」へ呼称が変更された。理由として、国際的な場での表現や、法定通貨と誤認されやすいとの指摘が挙げられている（金融庁「暗号資産の利用者のみなさまへ」https://www.fsa.go.jp/policy/virtual_currency/index.html）。定義の条文の番号はその後の改正で変わっているので、現行の条文は e-Gov 法令検索で確認すべきである。
+- **日本銀行の CBDC の実験**：日本銀行は、概念実証を 2023 年 3 月に終え、2023 年 4 月から「パイロット実験」に進むと公表した（日本銀行、2023 年 2 月 17 日公表 https://www.boj.or.jp/en/paym/digital/dig230217b.pdf）。この実験では小売業者と消費者の間の実際の取引は想定せず、試験環境での模擬的な取引だけを扱うとしている。日本銀行は、CBDC を発行するかどうかは国民的な議論で決めるべきだとの立場を示しており、発行は決まっていない（同行の公表資料による。発行の有無は確認の日付以降に変わりうる）。
+:::
+
+::: remark
+**理論との接続（推測を含む論点の整理）.**
+- **CBDC と取り付け**：誰もが中央銀行の負債（CBDC）を安全に、即座に持てるなら、銀行預金から CBDC への移動の費用が下がり、\ref{econ:bank-run-equilibria} の悪い均衡に移りやすくなるかもしれない、という懸念が議論されている。保有額の上限などがその対策として検討されている。これは理論的な可能性の指摘で、実際にどの程度の影響があるかは分かっていない。
+- **ステーブルコイン**：法定通貨との 1 対 1 の交換を約束する暗号資産は、裏付け資産の流動性が低いと、ダイアモンド–ディビッグと同じ構造の取り付けにさらされうる（\ref{econ:page-banking}）。
+- **価値の源泉**：発行者がいなく、何とも交換を約束しない暗号資産の価値は、世代重複モデルの不換紙幣（\ref{econ:olg-fiat-money}）と同様に、他の人が将来も受け取るという予想だけに支えられており、価値 $0$ の均衡も存在する。これはモデルの中での結論で、個別の暗号資産の価値の予測ではない。投資の推奨でもない。
+:::
+
+::: hypcheck
+- **各ブロックが独立（二重支払い）**：遅れがランダムウォークであること（Step 1 の最初の一歩の議論）に使った。実際の採掘は連続時間のポアソン過程で近似され、どちらが次のブロックを見つけるかの確率は計算力の割合 $q,p$ で与えられる。
+- **$q<p$**：成功確率が $1$ より小さいことに本質的に使った。攻撃者が過半数の計算力をもてば、どれだけ待っても取り消しの危険は消えない（いわゆる 51% 攻撃）。
+- **報酬の規則（発行量）**：命題は規則を仮定として計算したもので、実際のビットコインの実装がこの規則に従っていることは、ここでは一次資料（実装のソースコード）で確認していない。規則自体も、参加者の合意で変更されうる。
+:::
+
+## 問題 {#econ:sec-dm-problems}
+
+::: problem {#econ:prob-dm-confirmations}
+攻撃者の計算力の割合が $q=0.3$ のとき、追いつく確率を $10^{-3}$ 以下にするには、何ブロックの遅れ（承認）を待てばよいか（\ref{econ:double-spend-probability} の確率で考える）。
+:::
+
+::: solution
+$\rho=\frac37$。$\rho^{z}\le10^{-3}$ は $z\ge\frac{3\log10}{\log(7/3)}\approx\frac{6.908}{0.847}\approx8.15$ と同値なので、$z=9$。$q=0.1$ なら $z\ge\frac{6.908}{\log9}\approx3.14$ で $z=4$。攻撃者の割合が大きいほど、必要な承認数は急に増える。
+:::
+
+::: problem {#econ:prob-dm-expected-time}
+$q<p$ のとき、遅れ $z$ から、遅れが $N$（攻撃をあきらめる水準）か $0$（成功）に達するまでの段数の期待値 $T_{z}$ は、$T_{k}=1+qT_{k-1}+pT_{k+1}$（$0<k<N$）、$T_{0}=T_{N}=0$ をみたす（最初の一歩で条件づける）。この解を求め、$N\to\infty$ で $T_{z}\to\infty$ となることを示せ。
+:::
+
+::: solution
+$T_{k}=ck$ を代入すると $ck=1+ck+c(p-q)$ なので、$c=-\frac1{p-q}$ が特解。斉次解は \ref{econ:double-spend-probability} の証明と同じく $A+B\rho^{k}$。$T_{0}=0$ から $A=-B$、$T_{N}=0$ から $B=-\frac N{(p-q)(1-\rho^{N})}$。よって
+$$
+T_{z}=\frac1{p-q}\Bigl(\frac{N(1-\rho^{z})}{1-\rho^{N}}-z\Bigr).
+$$
+$\rho<1$, $z\ge1$ なので $1-\rho^{z}>0$ で、$N\to\infty$ のとき第 1 項は $N$ に比例して発散する。成功しない経路では、遅れが平均 $p-q$ の速さで広がって $N$ に達するまで続くからである。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 追いつく確率の定理は、ブロックの時間間隔の分布を使わない（どちらが次のブロックを見つけるかの確率だけを使う）。
+
+**前提を変えると（ここでは証明しない）.**
+- **利己的な採掘**：計算力の少数派でも、見つけたブロックを公開せずに隠すなどの戦略で、計算力の割合より多くの報酬を得られる場合がある（Eyal–Sirer, "Majority is not Enough", 2014）。仕組みの安全性は、参加者が規則どおりに振る舞う誘因があるかというゲーム理論の問題でもある。
+- **プルーフ・オブ・ステーク**：計算力の代わりに保有量で記録の権利を割り当てる仕組みでは、攻撃の費用と確率の分析が異なる。
+
+**高い視点から：信認の作り方.** 不換紙幣では、価値は中央銀行という一つの主体への信認に支えられた（世代重複モデル）。ビットコインでは、記録の正しさは計算の費用という物理的な資源への信認に、価値そのものは他の参加者の予想への信認に支えられている。ギャンブラーの破産の確率 $(q/p)^{z}$ は、記録の改ざんの困難さを、待つ時間（承認数）で指数的に買えることを示す。比喩で言えば、ブロックの鎖は全員で書き足していく帳簿で、過去の一行を書き換えるには、その後の全ページを他の全員より速く書き直さなければならない。ただし、帳簿が正しいことと、帳簿に書かれた単位に価値があることは別の問題である。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \ref[演習]{econ:sec-dm-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=b5ace0d0"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
