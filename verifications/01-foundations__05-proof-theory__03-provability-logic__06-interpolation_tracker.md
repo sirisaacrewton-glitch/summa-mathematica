@@ -26,6 +26,7 @@ The main body (interpolation theorem, truth lemma, Beth, Bernardi, third proof) 
 - **Detail:** The supplement lists K, K4, S4, S5 as systems where interpolation holds. Craig interpolation does hold for K, S4, S5, but it FAILS for K4 (and for GL's relative K4). This is a known result (Maksimova). Listing K4 among systems with interpolation is false.
 - **Proposed fix:** Interpolation holds for K, S4, S5 (and many others), but fails for K4; the list should read "$\mathsf{K}$, $\mathsf{S4}$, $\mathsf{S5}$ などでは成り立つ" and note that K4 is a counterexample.
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** K4 does have the Craig interpolation property (like K, T, S4, S5 and GL itself), so listing K4 among logics with interpolation is correct.
 
 ### ISSUE-0003 [Open] Mischaracterization of de Jongh's problem as showing boxdot says nothing about p-free information
 - **Category:** Supplement/remark error
