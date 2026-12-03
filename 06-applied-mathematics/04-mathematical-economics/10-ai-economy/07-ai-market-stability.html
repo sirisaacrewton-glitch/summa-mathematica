@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI と金融市場の安定性 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/04-mathematical-economics/10-ai-economy/07-ai-market-stability.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# AI と金融市場の安定性 {#econ:page-ai-market-stability keywords="AI in financial markets, homogeneous models trained on the same data, correlated order flow, variance N sigma^2 (1 + (N - 1) rho) tending to N^2 sigma^2, common signal and idiosyncratic noise, momentum and fundamentalist traders, second-order linear difference equation, Schur-Cohn stability conditions, instability when aggregate momentum kappa >= 1, no-trade theorem with common prior (Milgrom-Stokey), market freezing, Grossman-Stiglitz paradox, interior fraction of informed traders, algorithmic collusion in repeated Bertrand competition, delta >= 1 - 1/N, monoculture, price discovery and capital allocation"}
+
+ユーザーの問い：「株式市場やあらゆる金融市場に AI が入ってくると、同じようなデータを学習し、同じような目的関数を組まされるので、市場が極端に振れやすくなるか、均衡して動かなくなるか、になる可能性が高いのではないか。資本主義の根幹が揺らぐのではないか。」
+
+この問いには、数学で答えられる部分と、答えられない部分がある。このページでは、問いを四つの数学的な命題に分けて証明する。
+
+1. **相関した注文**：多くの参加者の注文が同じ向きに相関すると、注文の合計の分散は参加者の数の 2 乗に比例して増える（独立なら 1 乗）。
+2. **振れの増幅**：直近の値動きに追随する（モメンタム型の）参加者の合計の強さ $\kappa$ が $1$ 以上になると、価格の基本価値からのずれは減衰せず、振動しながら拡大しうる（2 階の線形差分方程式の安定性の条件）。
+3. **凍結**：参加者が共通の事前の確率（同じデータから学んだ同じ世界観）をもち、取引が互いの合意で行われるなら、投機的な取引から真に得をすると期待できる参加者はいない（**無取引定理**）。取引の費用が少しでもあれば、投機的な取引は止まる。
+4. **多様性を回復する力**：全員が同じ情報をもてば、情報を集める誘因が消えるので、全員が同じ情報をもつ状態は均衡になりえない（**グロスマン–スティグリッツの逆説**）。
+
+さらに、価格を設定するアルゴリズムが、明示的な合意なしに高い価格を維持しうる条件（繰り返しの価格競争）を示す。最後に、「どちらの極端が起こるか」「その可能性は高いか」について、証明できること・実証・推測を分けて整理する。結論を先に言えば、二つの極端はどちらも条件つきで起こりうるが、それを打ち消す力もモデルの中にあり、「可能性が高い」と言える根拠は（少なくとも数学からは）得られない。
+
+## 記法と定義の確認 {#econ:sec-ms-notation}
+
+::: notation
+- 確率変数の分散 $\mathrm{Var}$、共分散 $\mathrm{Cov}$、相関係数 $\mathrm{corr}$。$\mathrm{Var}(\sum_{i}X_{i})=\sum_{i,j}\mathrm{Cov}(X_{i},X_{j})$。
+- 有限の確率空間 $(\Omega,P)$ 上の分割（情報）と条件付き期待値 $E[X\mid C]=\frac{E[X1_{C}]}{P(C)}$（$P(C)>0$）。
+- 2 次の実係数多項式 $z^{2}-a_{1}z+a_{2}$ の根の和は $a_{1}$、積は $a_{2}$。
+- 繰り返しの価格競争の 1 期の結果は \ref{econ:bertrand-paradox}。
+:::
+
+## 相関した注文 {#econ:sec-ms-correlation}
+
+::: proposition 相関した注文の分散 {#econ:correlated-order-flow keywords="if N orders X_i have variance sigma^2 and pairwise correlation rho, Var(sum X_i) = N sigma^2 (1 + (N - 1) rho); it grows like N if rho = 0 and like N^2 if rho = 1; with X_i = theta S + e_i (common signal, independent idiosyncratic noise) rho = theta^2 Var S/(theta^2 Var S + Var e)" index="相関した注文|そうかんしたちゅうもん, アルゴリズムの単一栽培|あるごりずむのたんいつさいばい, 群集行動|ぐんしゅうこうどう" refname="相関した注文の分散"}
+$N$ 人の参加者の注文 $X_{1},\dots,X_{N}$ が、どれも分散 $\sigma^{2}>0$ をもち、どの二つの相関係数も $\rho$ であるとする。
+1. $\mathrm{Var}\bigl(\sum_{i}X_{i}\bigr)=N\sigma^{2}\bigl(1+(N-1)\rho\bigr)$。$\rho=0$ なら $N\sigma^{2}$、$\rho=1$ なら $N^{2}\sigma^{2}$。
+2. 各注文が共通の信号 $S$ と個別の雑音 $e_{i}$ の和 $X_{i}=\theta S+e_{i}$（$e_{i}$ は互いに、また $S$ と独立で、分散 $\tau^{2}$）なら、$\rho=\frac{\theta^{2}\mathrm{Var}S}{\theta^{2}\mathrm{Var}S+\tau^{2}}$ で、個別の雑音が小さくなる（$\tau\to0$）と $\rho\to1$。
+:::
+
+::: intuition
+人間の投資家は、それぞれ違う情報と違う思い込みで売買するので、注文の多くは互いに打ち消し合う。同じデータで学習した AI が同じ信号に同じように反応すると、個別の雑音（打ち消し合う部分）が消え、注文が一方向にそろう。注文の合計の揺れは、参加者が多いほど、2 乗の速さで大きくなる。価格の変化が注文の合計に比例するなら、価格の揺れも同じように大きくなる。
+:::
+
+::: proof
+**Step 1（1）.** $\mathrm{Var}(\sum X_{i})=\sum_{i}\mathrm{Var}X_{i}+\sum_{i\ne j}\mathrm{Cov}(X_{i},X_{j})=N\sigma^{2}+N(N-1)\rho\sigma^{2}$。
+
+**Step 2（2）.** 独立性から $\mathrm{Var}X_{i}=\theta^{2}\mathrm{Var}S+\tau^{2}$、$i\ne j$ で $\mathrm{Cov}(X_{i},X_{j})=\theta^{2}\mathrm{Var}S$。比をとる。
+:::
+
+## 振れの増幅 {#econ:sec-ms-momentum}
+
+::: definition モメンタムと基本価値の取引者 {#econ:momentum-fundamentalist keywords="deviation d_t of the price from fundamental value; d_{t+1} - d_t = kappa (d_t - d_{t-1}) - phi d_t, where kappa >= 0 is the aggregate strength of momentum (trend-following) trading and phi >= 0 that of fundamentalist (mean-reverting) trading; equivalently d_{t+1} = (1 + kappa - phi) d_t - kappa d_{t-1}" index="モメンタム取引|もめんたむとりひき, 基本価値|きほんかち, トレンド追随|とれんどついずい" refname="モメンタムと基本価値の取引者"}
+価格の基本価値からのずれを $d_{t}$ とし、次の期の価格の変化が、直近の値動きに追随する取引（強さ $\kappa\ge0$）と、基本価値に戻ろうとする取引（強さ $\phi\ge0$）の和で決まるとする：
+$$
+d_{t+1}-d_{t}=\kappa(d_{t}-d_{t-1})-\phi d_{t},\qquad\text{すなわち}\qquad d_{t+1}=(1+\kappa-\phi)d_{t}-\kappa d_{t-1}.
+$$
+$\kappa$ は、モメンタム型の参加者の数と、一人あたりの反応の強さと、価格への影響の大きさの積と考える。すべての初期値 $(d_{0},d_{1})$ について $d_{t}\to0$ となるとき、市場は**安定**であるという。
+:::
+
+::: intuition
+基本価値を見る参加者は、価格が高すぎれば売り、低すぎれば買って、ずれを縮める。値動きに追随する参加者は、上がった直後に買い、下がった直後に売って、動きを増幅する。同じ戦略の AI が大量に値動きに追随すると、増幅の力 $\kappa$ が大きくなる。
+:::
+
+::: lemma 2 次の多項式の根が単位円の内側にある条件 {#econ:schur-cohn-quadratic keywords="both roots of z^2 - a_1 z + a_2 (real coefficients) have modulus < 1 iff |a_2| < 1 and |a_1| < 1 + a_2" index="シューア–コーンの条件|しゅーあこーんのじょうけん, 差分方程式の安定性|さぶんほうていしきのあんていせい" refname="2 次の多項式の根が単位円の内側にある条件"}
+実数 $a_{1},a_{2}$ について、$p(z)\defeq z^{2}-a_{1}z+a_{2}$ の二つの根（複素数）の絶対値がどちらも $1$ より小さいことは、$\abs{a_{2}}<1$ かつ $\abs{a_{1}}<1+a_{2}$ と同値である。
+:::
+
+::: intuition
+二つの根の積が $a_{2}$ なので、両方が単位円の内側なら $\abs{a_{2}}<1$。さらに、$p$ は $z=\pm1$ で正でなければならない（実の根が $\pm1$ をまたがない）。逆に、これらの条件があれば、根は単位円の内側に閉じ込められる。
+:::
+
+::: proof
+**Step 1（⇒）.** 根を $z_{1},z_{2}$ とすると $\abs{a_{2}}=\abs{z_{1}z_{2}}<1$。$p(1)=(1-z_{1})(1-z_{2})$, $p(-1)=(1+z_{1})(1+z_{2})$。根が実数なら、$\abs{z_{k}}<1$ から各因子は正で $p(\pm1)>0$。根が共役な複素数なら、$p(\pm1)=\abs{1\mp z_{1}}^{2}>0$。$p(1)=1-a_{1}+a_{2}>0$, $p(-1)=1+a_{1}+a_{2}>0$ は $\abs{a_{1}}<1+a_{2}$ と同値。
+
+**Step 2（⇐、複素数の根）.** 判別式 $a_{1}^{2}-4a_{2}<0$ なら、根は共役で $\abs{z_{1}}^{2}=z_{1}\bar z_{1}=a_{2}<1$。
+
+**Step 3（⇐、実数の根）.** 判別式が非負なら、$p$ の頂点 $z=a_{1}/2$ は $\abs{a_{1}}<1+a_{2}<2$ から $(-1,1)$ にあり、$p(a_{1}/2)\le0$、かつ $p(\pm1)>0$（Step 1 の同値）。中間値の定理と、$p$ が 2 次で根がちょうど二つであることから、根は $(-1,a_{1}/2]$ と $[a_{1}/2,1)$ に一つずつある。
+:::
+
+::: theorem モメンタムによる不安定化 {#econ:momentum-instability keywords="the market is stable iff kappa < 1 and 0 < phi < 2(1 + kappa); in particular if the aggregate momentum strength kappa >= 1 there are initial deviations that never die out, whatever the fundamentalists do; if identical AI agents adopt momentum strategies, kappa grows linearly in their number and crosses 1" index="モメンタムによる不安定化|もめんたむによるふあんていか, バブルと暴落|ばぶるとぼうらく" refname="モメンタムによる不安定化"}
+\ref{econ:momentum-fundamentalist} の市場が安定であることと、$\kappa<1$ かつ $0<\phi<2(1+\kappa)$ は同値である。特に $\kappa\ge1$ なら、$\phi$ がいくらであっても、$0$ に収束しない（振れが残るか拡大する）ずれの経路がある。
+:::
+
+::: intuition
+値動きに追随する力の合計 $\kappa$ が $1$ を超えると、昨日の値動きが今日はそれ以上の値動きを生み、基本価値を見る参加者がいくらいても、ずれが消えなくなる（基本価値の取引者が強すぎても、行き過ぎた修正で振動が拡大する：$\phi\ge2(1+\kappa)$）。同じ戦略の AI が増えるほど $\kappa$ は参加者の数に比例して大きくなるので、ある数を超えたところで市場は不安定になる。
+:::
+
+::: proof
+**Step 1（特性方程式）.** 2 階の線形差分方程式 $d_{t+1}=a_{1}d_{t}-a_{2}d_{t-1}$（$a_{1}=1+\kappa-\phi$, $a_{2}=\kappa$）の解は、特性多項式 $p(z)=z^{2}-a_{1}z+a_{2}$ の根 $z_{1},z_{2}$ を使って、$z_{1}\ne z_{2}$ なら $d_{t}=Az_{1}^{t}+Bz_{2}^{t}$、重根なら $d_{t}=(A+Bt)z_{1}^{t}$ と書け、任意の初期値に対応する $A,B$ がある（$(d_{0},d_{1})$ に関する 2 元 1 次方程式の係数行列が正則）。よって、すべての解が $0$ に収束することは、二つの根の絶対値がどちらも $1$ より小さいことと同値（一方の根の絶対値が $1$ 以上なら、その根だけの解 $z^{t}$ は $0$ に収束しない）。
+
+**Step 2（条件の書き換え）.** \ref{econ:schur-cohn-quadratic} から、条件は $\abs\kappa<1$ と $\abs{1+\kappa-\phi}<1+\kappa$。$\kappa\ge0$ なので前者は $\kappa<1$、後者は $-(1+\kappa)<1+\kappa-\phi<1+\kappa$、すなわち $0<\phi<2(1+\kappa)$。
+:::
+
+## 凍結：無取引定理 {#econ:sec-ms-no-trade}
+
+::: definition 共通の事前確率のもとでの賭け {#econ:common-prior-trade keywords="finite state space Omega with common prior P (P(omega) > 0); agents 1 and 2 have information partitions; a zero-sum trade gives X(omega) to agent 1 and -X(omega) to agent 2; agents are risk-neutral; the event E on which both accept is common knowledge: E is a union of cells of each partition; agent 1 accepts at omega iff E[X | P_1(omega)] >= 0, agent 2 iff E[-X | P_2(omega)] >= 0" index="無取引定理|むとりひきていり, 共通の事前確率|きょうつうのじぜんかくりつ, 共有知識|きょうゆうちしき" refname="共通の事前確率のもとでの賭け"}
+有限集合 $\Omega$ 上の確率 $P$（すべての $\omega$ で $P(\omega)>0$）を、二人の参加者が共通にもつ（**共通の事前確率**）。参加者 $k=1,2$ の情報は $\Omega$ の分割 $\mathcal P_{k}$ で、状態 $\omega$ では $\omega$ を含む区画 $\mathcal P_{k}(\omega)$ だけを知る。取引は、参加者 1 が $X(\omega)$ を受け取り、参加者 2 が $X(\omega)$ を払う（合計 $0$ の**投機的な取引**）。参加者は危険に中立で、参加者 1 は $E[X\mid\mathcal P_{1}(\omega)]\ge0$ のとき、参加者 2 は $E[-X\mid\mathcal P_{2}(\omega)]\ge0$ のとき取引に応じる。両者が応じる状態の集合 $E\ne\emptyset$ が**共有知識**である、すなわち $E$ が $\mathcal P_{1}$ の区画の和集合でもあり、$\mathcal P_{2}$ の区画の和集合でもあるとする。
+:::
+
+::: intuition
+同じデータで学習した AI どうしは、同じ世界観（事前確率）をもつと考えられる。違うのは、それぞれが手元にもつ追加の情報だけである。相手が取引に応じたという事実は、相手の情報について何かを教える。共通の世界観のもとで、取引が成立すること自体が共有知識なら、その情報をすべて考慮に入れた後で、なお得をすると期待できる人はいない。
+:::
+
+::: theorem 無取引定理 {#econ:no-trade-theorem keywords="under a common prior, if both agents accept the zero-sum trade on a common-knowledge event E, then E[X | C] = 0 for every cell C of either partition contained in E: no agent expects a strictly positive gain; with any positive transaction cost no speculative trade occurs (Milgrom-Stokey)" index="ミルグロム–ストーキーの定理|みるぐろむすとーきーのていり, 市場の凍結|しじょうのとうけつ" refname="無取引定理"}
+\ref{econ:common-prior-trade} の設定で、$E$ に含まれる $\mathcal P_{1}$ の区画 $C$ と $\mathcal P_{2}$ の区画 $D$ のすべてについて $E[X\mid C]=0$ かつ $E[X\mid D]=0$。特に、取引に費用 $\epsilon>0$ がかかる（受け取る側も払う側も期待値から $\epsilon$ を引いて判断する）なら、どちらも応じる状態は存在しない。
+:::
+
+::: intuition
+取引が成立した状態をすべて集めると、参加者 1 の期待利得は各区画で非負、参加者 2 の期待利得（$-X$）も各区画で非負である。両方を全体で平均すると、同じ量 $E[X1_{E}]$ が非負でもあり非正でもあるので $0$ になり、各区画の非負の項もすべて $0$ になる。投機的な取引は「相手より自分が賢い」と双方が思うときにだけ成り立つが、共通の世界観のもとでは、それは双方同時には成り立たない。
+:::
+
+::: proof
+**Step 1（参加者 1 の側）.** 【主張：$E[X1_{E}]\ge0$】$E$ は $\mathcal P_{1}$ の区画 $C_{1},\dots,C_{m}$ の互いに素な和集合で、$E[X1_{E}]=\sum_{l}P(C_{l})E[X\mid C_{l}]$。$C_{l}\subseteq E$ の各点で参加者 1 は応じるので $E[X\mid C_{l}]\ge0$。
+
+**Step 2（参加者 2 の側）.** 同様に $E$ は $\mathcal P_{2}$ の区画 $D_{1},\dots,D_{m'}$ の和集合で、$E[-X1_{E}]=\sum_{l}P(D_{l})E[-X\mid D_{l}]\ge0$。
+
+**Step 3（結論）.** Step 1・2 から $E[X1_{E}]=0$。Step 1 の和は非負の項 $P(C_{l})E[X\mid C_{l}]$（$P(C_{l})>0$）の和が $0$ なので、各 $E[X\mid C_{l}]=0$。$D_{l}$ も同様。
+
+**Step 4（取引の費用）.** 費用 $\epsilon>0$ があると、応じる条件は $E[X\mid\mathcal P_{1}(\omega)]\ge\epsilon$ と $E[-X\mid\mathcal P_{2}(\omega)]\ge\epsilon$。両者が応じる共有知識の事象 $E\ne\emptyset$ があれば、Step 1 と同じ計算で $E[X1_{E}]\ge\epsilon P(E)>0$ と $E[-X1_{E}]\ge\epsilon P(E)>0$ が同時に成り立ち、矛盾する。
+:::
+
+## 多様性を回復する力 {#econ:sec-ms-grossman-stiglitz}
+
+::: proposition グロスマン–スティグリッツの逆説 {#econ:grossman-stiglitz keywords="let B(lambda) be the gain from acquiring information when a fraction lambda of traders is informed, continuous and strictly decreasing with B(1) = 0 (fully revealing prices make private information worthless); with information cost c in (0, B(0)) there is a unique equilibrium fraction lambda* in (0, 1) with B(lambda*) = c; lambda = 1 (everyone informed, perfectly efficient prices) is never an equilibrium" index="グロスマン–スティグリッツの逆説|ぐろすまんすてぃぐりっつのぎゃくせつ, 情報効率性|じょうほうこうりつせい" refname="グロスマン–スティグリッツの逆説"}
+参加者のうち割合 $\lambda\in[0,1]$ が費用 $c>0$ を払って情報を得るとき、情報を得ることの利得を $B(\lambda)$ とする。$B$ は連続で狭義減少、$B(1)=0$（全員が情報をもつと価格が情報をすべて映し、私的な情報の価値が消える）とする。均衡の割合 $\lambda^{*}$ を「$0<\lambda^{*}<1$ なら $B(\lambda^{*})=c$、$\lambda^{*}=1$ なら $B(1)\ge c$、$\lambda^{*}=0$ なら $B(0)\le c$」で定める。$0<c<B(0)$ なら、均衡はただ一つで $\lambda^{*}\in(0,1)$。特に、全員が情報をもつ状態（$\lambda=1$）は均衡でない。
+:::
+
+::: intuition
+全員が同じ情報をもてば、価格はその情報を完全に映し、情報を集める努力は報われない。だから誰かが情報を集めるのをやめ、価格は完全には情報を映さなくなる。そうすると、情報を集めることがまた報われる。この釣り合いが、情報をもつ人ともたない人が混在する状態を作る。AI で情報の費用 $c$ が下がると $\lambda^{*}$ は上がるが、全員が同じ情報をもつ極限には決して届かない。この力は、「全員が同じ AI を使って市場が動かなくなる」状態を内側から崩す。
+:::
+
+::: proof
+**Step 1（存在）.** $B(0)-c>0$, $B(1)-c=-c<0$ で $B-c$ は連続なので、中間値の定理から $B(\lambda^{*})=c$ となる $\lambda^{*}\in(0,1)$ がある。
+
+**Step 2（一意性）.** $B$ は狭義減少なので内点の解は一つ。$\lambda^{*}=1$ は $B(1)=0<c$ なので均衡でない。$\lambda^{*}=0$ は $B(0)>c$ なので均衡でない。
+:::
+
+::: remark
+グロスマンとスティグリッツの元のモデル（Grossman–Stiglitz, "On the Impossibility of Informationally Efficient Markets", Am. Econ. Rev. 70 (1980)）は、危険資産の収益が正規分布にしたがい、参加者が絶対的危険回避度一定の効用をもつ場合に、利得 $B(\lambda)$ を明示的に計算し、上の仮定（連続・狭義減少・$B(1)=0$）が成り立つことを示している。ここではその性質を仮定として抜き出した。
+:::
+
+## アルゴリズムの協調 {#econ:sec-ms-collusion}
+
+::: theorem 繰り返しの価格競争での協調 {#econ:repeated-bertrand-collusion keywords="in the infinitely repeated Bertrand game with N firms, discount factor delta and monopoly profit pi_M, the grim-trigger strategies (charge the monopoly price until someone deviates, then price at cost forever) form a subgame-perfect equilibrium iff delta >= 1 - 1/N; faster reaction (shorter periods) raises delta" index="アルゴリズムによる共謀|あるごりずむによるきょうぼう, 暗黙の協調|あんもくのきょうちょう, 繰り返しゲーム|くりかえしげーむ" refname="繰り返しの価格競争での協調"}
+\ref{econ:bertrand-paradox} の価格競争を $N$ 社で無限回繰り返し、各社は利潤を割引因子 $\delta\in(0,1)$ で割り引く。独占価格での市場全体の利潤を $\pi_{M}>0$ とする。「誰かが独占価格から外れるまでは全員が独占価格をつけ、一度でも外れたら以後は全員が限界費用の価格をつける」という戦略（**トリガー戦略**）の組が部分ゲーム完全均衡であることと、$\delta\ge1-\frac1N$ は同値である。
+:::
+
+::: intuition
+協調を続ければ毎期 $\pi_{M}/N$ を得られる。裏切って少し値下げすれば、その期だけは市場の全体 $\pi_{M}$ をほぼ得られるが、以後は利潤が $0$ になる。将来を重く見る（$\delta$ が大きい）ほど、裏切りは割に合わない。価格のアルゴリズムが瞬時に相手の値下げに反応できると、1 期が短くなり、実質的な $\delta$ が $1$ に近づくので、協調が維持されやすくなる。
+:::
+
+::: proof
+**Step 1（罰の局面）.** 一度外れた後は、全員が限界費用の価格をつける。これは 1 期のゲームのナッシュ均衡（\ref{econ:bertrand-paradox}）の繰り返しなので、どの企業も外れて得をしない。
+
+**Step 2（協調の局面）.** 協調を続けた場合の利潤の現在価値は $\frac{\pi_{M}/N}{1-\delta}$。外れる最善の方法は、独占価格よりわずかに下げてその期の市場をほぼすべて得ることで、その利得は $\pi_{M}$ にいくらでも近く（$\pi_{M}$ は超えない）、以後は $0$。一回の逸脱の原理から、部分ゲーム完全均衡であることは、どの局面でも一回の逸脱で得をしないことと同値で、協調の局面では $\frac{\pi_{M}/N}{1-\delta}\ge\pi_{M}$、すなわち $\delta\ge1-\frac1N$。（$\delta<1-\frac1N$ なら、利得が $\pi_{M}$ に十分近い逸脱が真に得になる。）
+:::
+
+## どちらの極端が起こるか {#econ:sec-ms-synthesis}
+
+::: remark
+**証明できること・実証・推測の整理.**
+
+| 主張 | 種類 | 根拠・条件 |
+|---|---|---|
+| 戦略が相関すると注文の合計の揺れは参加者の数の 2 乗で増える | 証明 | \ref{econ:correlated-order-flow}（相関 $\rho$ が $1$ に近いとき） |
+| 値動きに追随する力の合計 $\kappa\ge1$ で振れは消えない | 証明（線形モデルの中） | \ref{econ:momentum-instability} |
+| 共通の世界観のもとでは投機的な取引は成り立たない | 証明（共通の事前確率・危険中立・合計 $0$ の取引の仮定のもと） | \ref{econ:no-trade-theorem} |
+| 全員が同じ情報をもつ状態は均衡でない | 証明（$B$ の性質の仮定のもと） | \ref{econ:grossman-stiglitz} |
+| 同じ基盤モデルへの依存は、個々には良い選択でも全体の結果を悪くしうる | 理論 | Kleinberg–Raghavan, "Algorithmic monoculture and social welfare", Proc. Natl. Acad. Sci. 118(22) (2021) |
+| 強化学習の価格アルゴリズムが、合意なしに競争価格より高い価格を学習した | シミュレーション | Calvano–Calzolari–Denicolò–Pastorello, Am. Econ. Rev. 110(10) (2020) |
+| 深層学習の普及が金融の均質化と脆弱性を高めうる | 政策的な分析（定量的な予測ではない） | Gensler–Bailey, "Deep Learning and Financial Stability"（SSRN 3723132, 2020）。Danielsson–Macrae–Uthemann, "Artificial intelligence and systemic risk", J. Banking Finance 140 (2022) |
+| AI は市場をより効率的にしうる一方で、より速く、より変動しやすくもしうる | 国際機関の評価 | IMF, Global Financial Stability Report, 2024 年 10 月, 第 3 章 |
+| 市場が極端に振れるか凍結する「可能性が高い」 | 推測。数学からは導けない | 上の定理は条件を与えるだけで、その条件が成り立つ確率は述べない |
+
+**ユーザーの問いへの答え（推論の吟味）.** 「同じデータ・同じ目的関数」という前提からは、二つの極端のどちらにも向かう力が出てくる。相関した戦略とモメンタムの組み合わせは振れを増幅し（定理 1・2）、共通の世界観は投機的な取引を止める（無取引定理）。しかし、(a) 情報を集める誘因の回復（グロスマン–スティグリッツ）は全員が同じになることを妨げ、(b) 取引には投機以外の動機（資金の必要、危険の分散、年金の運用）があり、無取引定理はそれらの取引を止めない、(c) 同じ戦略が混み合うと収益が下がり、異なる戦略への誘因が生まれる。どちらの力が勝つかは、参加者の構成、規制（値幅制限・取引の一時停止）、AI の多様性という、数学の外にある量で決まる。したがって「可能性が高い」という主張は、現時点では根拠を欠く。
+
+**「資本主義の根幹」について.** 金融市場の経済的な機能を、(i) 価格による情報の集約（価格発見）と、(ii) 資金の配分、とするなら、振れの増幅は (i) を損ない、凍結は (ii) を損なう。どちらも、市場の機能の劣化であって、ただちに体制の崩壊を意味しない。体制の内生的な変容の一般的な枠組みは \ref{econ:collapse-vs-transformation} で扱った。その言葉で言えば、問題は「市場がその形のままでは機能しなくなる（自壊）」か「規制や制度の変化を通じて形を変える（自己変容）」かで、歴史的には、金融危機の後に規制が変わる（後者）ことが多い（これは一般的な評価で、個別の事例の検証はここではしていない）。
+:::
+
+::: hypcheck
+- **相関係数が一様（命題 1）**：計算を簡単にした。相関が一様でなくても、分散は共分散の和で、平均の相関が正なら同じ傾向になる。
+- **線形のモデル（定理 2）**：実際の市場の反応は非線形で、ずれが大きくなると基本価値の取引者が強く反応するなど、拡大が途中で止まりうる。線形モデルの不安定性は、基本価値の近くでの局所的な性質である。
+- **共通の事前確率・危険中立・合計 $0$（無取引定理）**：どれか一つが崩れると取引は起こりうる。特に、危険を分け合う取引（保険・ヘッジ）は、合計 $0$ でも双方の効用を上げうる。
+- **$B$ の性質（グロスマン–スティグリッツ）**：仮定として抜き出した。
+- **トリガー戦略（協調）**：協調の維持の条件を示しただけで、アルゴリズムが実際にこの戦略を学習することは示していない。
+:::
+
+## 問題 {#econ:sec-ms-problems}
+
+::: problem {#econ:prob-ms-critical-number}
+モメンタム型の AI が $n$ 体いて、1 体あたりの強さが $0.02$（$\kappa=0.02n$）、基本価値の取引者の強さが $\phi=0.3$ とする。市場が不安定になる最小の $n$ を求めよ。
+:::
+
+::: solution
+安定の条件は $\kappa<1$ かつ $0<\phi<2(1+\kappa)$。$\phi=0.3$ は後者を常にみたすので、条件は $0.02n<1$、$n<50$。$n=50$ で $\kappa=1$ となり不安定（特性多項式の根の積が $1$）。50 体目の AI が加わった時点で、市場の性質が質的に変わる。
+:::
+
+::: problem {#econ:prob-ms-collusion-n}
+\ref{econ:repeated-bertrand-collusion} で、1 期が 1 日、年率の割引率が 5% のとき（$\delta\approx0.95^{1/365}$）、協調が維持できる企業の数の上限はおよそいくつか。1 期が 1 ミリ秒ならどうか（定性的に）。
+:::
+
+::: solution
+$\delta\approx e^{-0.0513/365}\approx1-1.4\times10^{-4}$。条件 $\delta\ge1-\frac1N$ は $N\le\frac1{1-\delta}\approx7100$。1 期が短いほど $1-\delta$ は小さくなり、上限は事実上なくなる。ただし現実の協調は、相手の行動の観察の遅れや、需要の変動、他社の戦略の不確実性によって、この単純な条件よりずっと難しい。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 無取引定理は、取引の具体的な形（株・先物・賭け）を使わない。シューア–コーンの条件の補題は、差分方程式の経済学的な解釈を使わない。
+
+**前提を変えると（ここでは証明しない）.**
+- **混み合った取引**：同じ戦略を使う参加者が増えると、その戦略の期待収益は下がり、価格への影響が大きくなる。この「混雑」の効果は、同質化への負のフィードバックとして働きうる。
+- **異質な事前確率**：参加者の世界観が違えば（AI の訓練データや設計が違えば）、投機的な取引は起こりうる。AI の多様性は、取引の量と、相関による振れの両方に影響する。
+
+**高い視点から：均質化の二つの顔.** 均質化は、状態空間のなかで参加者の戦略が一点に集まることで、その結果は「動きの向きがそろう（増幅）」か「動く理由が消える（凍結）」かの二つの形で現れる。前者は力学系の不安定性（固有値が単位円の外に出る）、後者は情報の構造（共有知識）の問題で、数学的には別の現象である。比喩で言えば、全員が同じ地図を持った探検隊は、地図が一つの方向を指せば一斉に走り出して崖から落ちかねず、地図が「どこにも宝はない」と言えば誰も動かない。グロスマン–スティグリッツの逆説は、地図が完全に共有されると地図を作る人がいなくなる、という形で、探検隊の中に違う地図を持つ人を呼び戻す。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \ref[演習]{econ:sec-ms-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=b5ace0d0"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
