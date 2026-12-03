@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PA の中の推論 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/05-proof-theory/02-incompleteness/02-pa-syntactic.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# PA の中の推論 {#pt:page-pa-syntactic keywords="reasoning inside PA, syntactic proofs, translating model-theoretic arguments into derivations, induction rule, numerals, Sigma_1 completeness without the completeness theorem, Delta formulas"}
+
+前のページ（\ref{pt:page-peano-arithmetic}）では、「$\PA\vdash\varphi$」を、\ref{logic:completeness}を使って「$\PA$ のすべてのモデルで $\varphi$ が成り立つ」ことから示した。本ページでは、同じ結果を**完全性定理を使わずに**、\term[自然演繹]{logic:deduction-system}の導出を組み立てて示す。なぜそうするのか（メタ理論の強さと、不完全性定理が証明された当時の背景）は \ref{pt:sec-pa-metatheory} の補足に書いた。
+
+方針は二つある。第一に、モデルの中の議論のうち「モデルの元について一階の言葉で書ける主張を、公理と論理の推論だけで示す」部分は、そのまま導出に読み替えられる。読み替えの規則を \ref{pt:pa-internal-reasoning} に一覧にし、規則が正しいことを \ref{pt:translation-principle} で示す。モデルの中の定義可能な集合についての帰納法は、帰納法の公理を使う派生規則 \ref{pt:syn-induction} になる。前ページの加法・乗法・順序・強い帰納法の結果は、この読み替えで $\PA$ の中の推論になる（\ref{pt:sec-pas-basic}）。第二に、標準部分（\ref{pt:standard-part}）や「Σ 論理式は上に保たれる」（\ref{pt:sigma-upward}）のように、標準構造 $\mathcal{N}$ とモデルを比べる議論は読み替えられない。これらを使っていた数項の計算と Σ 完全性は、自然数や論理式の構成についての（メタの）帰納法で導出を一つずつ組み立てて示し直す（次のページ \see{pt:page-pa-syntactic-sigma}）。後のページの結果がどう書き直されるかの見取り図も、次のページの最後に置く。
+
+## 記法と定義の確認 {#pt:sec-pas-notation}
+
+::: notation
+- 言語 $\mathcal{L}_{\mathrm{ar}}$、$\PA$ の公理 (S1)〜(O2) と帰納法の公理 $\mathrm{Ind}_{\varphi,x}$、数項 $\underline{n}$、有界量化子、狭義の Σ 論理式と Σ・Δ 論理式は \ref{pt:peano-arithmetic}, \ref{pt:numeral}, \ref{pt:sigma-formula} のとおり。
+- $\mathsf{Q}_{0}$ を、$\PA$ の公理のうち帰納法の公理を除いた (S1), (S2), (A1), (A2), (M1), (M2), (O1), (O2) の 8 個の文の集合とする。$\mathsf{Q}_{0}\subseteq\PA$ であり、後で定義するロビンソン算術 $\mathsf{Q}$ も $\mathsf{Q}_{0}$ を含む（\see{pt:robinson-q}）。
+- 導出と $\Sigma\vdash\varphi$ は \ref{logic:deduction-system}, \ref{logic:derivability} のとおり。弱化・演繹定理・カット（\ref{logic:derivability-basic}）、命題論理・量化子・等号の派生規則（\ref{logic:derived-propositional}, \ref{logic:derived-quantifier}, \ref{logic:derived-equality}）、$\vdash$ の水準での全称導入（\ref{logic:forall-intro-derivable}）を使う。代入 $\varphi[t/x]$、代入可能性、自由変数 $\mathrm{FV}$ は \ref{logic:substitution}, \ref{logic:substitutable} のとおり。
+- 完全性定理は使わない。健全性定理（\ref{logic:soundness}）と $\mathcal{N}\models\PA$（\ref{pt:standard-model}）を使う箇所は、その都度明記する。
+- $T$ は文（自由変数のない論理式）の集合、$\Gamma$ は論理式の有限集合を表す。$T\cup\Gamma\vdash\varphi$ を $T,\Gamma\vdash\varphi$ とも書く。
+- **メタの帰納法**は、自然数 $n$ や項・論理式の構成についての、導出の外で行う帰納法をいう。$\PA$ の公理である帰納法の公理 $\mathrm{Ind}_{\varphi,x}$ とは別物である。
+:::
+
+## 読み替えの規則 {#pt:sec-pas-translation}
+
+::: proposition 帰納法の規則 {#pt:syn-induction keywords="induction rule, derived rule of induction" index="帰納法の規則|きのうほうのきそく"}
+$T$ を $\PA\subseteq T$ となる文の集合、$\varphi$ を論理式、$x$ を変数とし、$\Gamma$ のどの元にも $x$ は自由に現れないとする。$T,\Gamma\vdash\varphi[0/x]$ かつ $T,\Gamma\cup\{\varphi\}\vdash\varphi[S(x)/x]$ ならば、$T,\Gamma\vdash\forall x\,\varphi$ である。
+:::
+
+::: intuition
+「$0$ が性質 $\varphi$ をもつ。$x$ が $\varphi$ をもつと仮定すると $S(x)$ ももつ。ゆえにすべての $x$ が $\varphi$ をもつ」という普通の帰納法の推論は、帰納法の公理を一つ使った導出になる。$\Gamma$ はそのとき置いている他の仮定で、$x$ について何も言っていないことが条件である。
+:::
+
+::: proof
+$\mathrm{FV}(\varphi)\setminus\{x\}=\{y_{1},\dots,y_{k}\}$ とし、$\theta\defeq\bigl(\varphi[0/x]\wedge\forall x\,(\varphi\to\varphi[S(x)/x])\to\forall x\,\varphi\bigr)$ とおく。定義より $\mathrm{Ind}_{\varphi,x}=\forall y_{1}\cdots\forall y_{k}\,\theta$ である。
+
+**Step 1.** 【主張：$T\vdash\theta$】 $\mathrm{Ind}_{\varphi,x}\in\PA\subseteq T$ に、$\forall$E を項 $y_{1},\dots,y_{k}$ で順に施す。変数 $y_{i}$ は自分自身に代入可能であり（\ref{logic:substitutable-sufficient.3}）、どの論理式 $\chi$ でも $\chi[y_{i}/y_{i}]=\chi$ なので（\ref{logic:substitution-basic.2}）、$k$ 回の $\forall$E の結論は $\theta$ になる。
+
+**Step 2.** 【主張：$T,\Gamma\vdash\forall x\,(\varphi\to\varphi[S(x)/x])$】 仮定 $T,\Gamma\cup\{\varphi\}\vdash\varphi[S(x)/x]$ に演繹定理（\ref{logic:derivability-basic.4}）を使うと、$T,\Gamma\vdash\varphi\to\varphi[S(x)/x]$ を得る。$T$ の元は文であり、$\Gamma$ の元には仮定より $x$ が自由に現れないので、\ref{logic:forall-intro-derivable} から主張が従う。
+
+**Step 3.** 【主張：$T,\Gamma\vdash\forall x\,\varphi$】 仮定 $T,\Gamma\vdash\varphi[0/x]$ と Step 2 から、$\wedge$I（\ref{logic:derived-propositional.3}）で前件 $\varphi[0/x]\wedge\forall x\,(\varphi\to\varphi[S(x)/x])$ が $T,\Gamma$ から導出できる。Step 1 の $\theta$ を弱化して $T,\Gamma$ から導き、$\to$E でつなげば $\forall x\,\varphi$ を得る。
+
+::: hypcheck
+- **$\PA\subseteq T$**：Step 1 で帰納法の公理を使った。外すと偽：$T=\mathsf{Q}_{0}$、$\varphi\defeq(0+x=x)$、$\Gamma=\varnothing$ とする。$\varphi[0/x]$ は (A1) から、$\varphi[S(x)/x]$ は仮定 $\varphi$ と (A2) と等号の合同律から導けるが、$\mathsf{Q}_{0}\nvdash\forall x\,(0+x=x)$ である。実際、\see{pt:robinson-q} の後の注意で作る構造は $\mathsf{Q}_{0}$ のモデルでもあり、そこで $\forall x\,(0+x=x)$ は偽なので、健全性定理より導出できない。
+- **$x$ が $\Gamma$ に自由に現れないこと**：Step 2 の全称導入で使った。外すと偽：$\varphi\defeq\neg\,x=S(0)$、$\Gamma=\{\neg\,S(x)=S(0)\}$ とする。$\varphi[0/x]=\neg\,0=S(0)$ は (S1) と等号の対称律から導け、$\varphi[S(x)/x]=\neg\,S(x)=S(0)$ は $\Gamma$ の元そのものである。しかし $\PA,\Gamma\vdash\forall x\,\neg\,x=S(0)$ ではない。$\mathcal{N}$ で $x$ に $5$ を割り当てると $\Gamma$ は真、結論は偽なので、健全性定理と $\mathcal{N}\models\PA$ に反するからである。
+:::
+:::
+
+::: definition PA の中の推論 {#pt:pa-internal-reasoning keywords="reasoning inside PA, internal argument, translation rules" index="PA の中の推論|ぴーえーのなかのすいろん, 文脈つきの行|ぶんみゃくつきのぎょう"}
+$T$ を文の集合とする。論理式の有限集合 $\Gamma$ と論理式 $\varphi$ の組を**文脈つきの行**といい、$\Gamma\mathrel{\triangleright}\varphi$ と書く（「仮定 $\Gamma$ のもとで $\varphi$」と読む。$\Gamma=\varnothing$ なら $\mathrel{\triangleright}\varphi$ と書く）。文脈つきの行の有限列で、各行がそれより前の行から次の規則のどれかで得られるものを、**$T$ の中の推論**という。$T=\PA$ のときは **$\PA$ の中の推論**という。各規則の後の「 」は、モデル $\mathcal{M}\models T$ の中の議論でその規則に当たる言い回しである。
+1. **（公理と既知の定理）** $\sigma\in T$ であるか、$T\vdash\sigma$ がすでに示されているなら、$\Gamma\mathrel{\triangleright}\sigma$。「$\mathcal{M}\models T$ なので」「前に示したことから」
+2. **（仮定）** $\varphi\in\Gamma$ なら $\Gamma\mathrel{\triangleright}\varphi$。「$a\in A$ と仮定する」
+3. **（弱化）** $\Gamma\mathrel{\triangleright}\varphi$ と $\Gamma\subseteq\Gamma'$ から $\Gamma'\mathrel{\triangleright}\varphi$。
+4. **（命題論理）** $\Gamma\cup\{\varphi\}\mathrel{\triangleright}\psi$ から $\Gamma\mathrel{\triangleright}\varphi\to\psi$。$\Gamma\mathrel{\triangleright}\varphi\to\psi$ と $\Gamma\mathrel{\triangleright}\varphi$ から $\Gamma\mathrel{\triangleright}\psi$。$\Gamma\cup\{\neg\varphi\}\mathrel{\triangleright}\bot$ から $\Gamma\mathrel{\triangleright}\varphi$。さらに、\ref{logic:derived-propositional} の各規則（$\neg$I・$\neg$E、二重否定除去、$\wedge$I・$\wedge$E、$\vee$I・$\vee$E、排中律）で $\Sigma$ を $\Gamma$ に、$\vdash$ を $\mathrel{\triangleright}$ に置き換えたもの。「…ならば」「場合に分ける」「矛盾する。ゆえに」
+5. **（任意の元）** $\Gamma\mathrel{\triangleright}\varphi$ で、$\Gamma$ のどの元にも $x$ が自由に現れないなら、$\Gamma\mathrel{\triangleright}\forall x\,\varphi$。「$a$ は任意だったから」
+6. **（当てはめ）** $\Gamma\mathrel{\triangleright}\forall x\,\varphi$ で、$t$ が $\varphi$ の中で $x$ に代入可能なら、$\Gamma\mathrel{\triangleright}\varphi[t/x]$。「とくに $t$ の値について」
+7. **（証拠を示す）** $\Gamma\mathrel{\triangleright}\varphi[t/x]$ で、$t$ が $\varphi$ の中で $x$ に代入可能なら、$\Gamma\mathrel{\triangleright}\exists x\,\varphi$。「$t$ の値が求める元である」
+8. **（証拠をとる）** $\Gamma\mathrel{\triangleright}\exists x\,\varphi$ と $\Gamma\cup\{\varphi\}\mathrel{\triangleright}\chi$ があり、$\chi$ にも $\Gamma$ のどの元にも $x$ が自由に現れないなら、$\Gamma\mathrel{\triangleright}\chi$。「そのような元 $b$ をとる」
+9. **（等号）** $\Gamma\mathrel{\triangleright}t=t$。また、$\Gamma\mathrel{\triangleright}s=t$ と $\Gamma\mathrel{\triangleright}\varphi[s/x]$ があり、$s,t$ が $\varphi$ の中で $x$ に代入可能なら、$\Gamma\mathrel{\triangleright}\varphi[t/x]$。「$s=t$ なので書き換える」
+10. **（帰納法）** $\PA\subseteq T$ とする。$\Gamma\mathrel{\triangleright}\varphi[0/x]$ と $\Gamma\cup\{\varphi\}\mathrel{\triangleright}\varphi[S(x)/x]$ があり、$\Gamma$ のどの元にも $x$ が自由に現れないなら、$\Gamma\mathrel{\triangleright}\forall x\,\varphi$。「$\varphi$ の定める集合 $A$ は $0\in A$ と $a\in A\Rightarrow S(a)\in A$ を満たすので、\ref{pt:model-induction} より $A=M$」
+:::
+
+::: intuition
+モデルの中の議論で「$a$ を任意にとる」「$a\in A$ と仮定する」「場合に分ける」と書くたびに、そのとき置いている仮定の一覧が変わる。文脈つきの行は、その一覧 $\Gamma$ と、そこで示した主張 $\varphi$ を一緒に書いたものである。モデルの元 $a$ は変数に、定義可能な集合 $A$ はそれを定める論理式に、「$a\in A$」はその論理式に置き換わる。
+:::
+
+::: theorem 読み替えの原理 {#pt:translation-principle keywords="translation principle, soundness of internal reasoning" index="読み替えの原理|よみかえのげんり"}
+$T$ を文の集合とする。$T$ の中の推論のどの行 $\Gamma\mathrel{\triangleright}\varphi$ についても、$T\cup\Gamma\vdash\varphi$ である。とくに、最後の行が $\mathrel{\triangleright}\varphi$ なら $T\vdash\varphi$ である。
+:::
+
+::: intuition
+モデルの中の議論が、上の 10 種類の段だけでできていれば、完全性定理を通さずにそのまま導出に書き直せる。各段を対応する推論規則（または派生規則）に置き換え、上から順につなげば導出が得られる。
+:::
+
+::: proof
+行の番号に関する（メタの）帰納法で示す。ある行より前のすべての行 $\Gamma'\mathrel{\triangleright}\varphi'$ について $T\cup\Gamma'\vdash\varphi'$ と仮定し、その行を得た規則で場合に分ける。$T$ の元は文なので、「$T\cup\Gamma$ のどの元にも $x$ が自由に現れない」ことは「$\Gamma$ のどの元にも $x$ が自由に現れない」ことと同値である。これを (∗) とする。
+
+**Step 1（規則 1〜4）.** 【主張：規則 1〜4 で得た行 $\Gamma\mathrel{\triangleright}\varphi$ について $T\cup\Gamma\vdash\varphi$】 規則 1 は、$\sigma\in T$ なら \ref{logic:derivability-basic.1} から、$T\vdash\sigma$ なら弱化（\ref{logic:derivability-basic.2}）から従う。規則 2 は \ref{logic:derivability-basic.1}、規則 3 は弱化による。規則 4 の最初の三つは、順に演繹定理（\ref{logic:derivability-basic.4}）、二つの導出を $\to$E でつなぐこと、\ref{logic:consistency-basic.2}（$T\cup\Gamma\cup\{\neg\varphi\}$ が矛盾すれば $T\cup\Gamma\vdash\varphi$）による。残りは \ref{logic:derived-propositional} を $\Sigma\defeq T\cup\Gamma$ として使えばよい。
+
+**Step 2（規則 5〜8）.** 【主張：量化子の規則で得た行についても $T\cup\Gamma\vdash\varphi$】 規則 5 の場合、帰納法の仮定 $T\cup\Gamma\vdash\varphi$ と (∗) から、\ref{logic:forall-intro-derivable} により $T\cup\Gamma\vdash\forall x\,\varphi$ である。規則 6 の場合、$T\cup\Gamma\vdash\forall x\,\varphi$ を与える導出に項 $t$ で $\forall$E を施せばよい。規則 7 は \ref{logic:derived-quantifier.1} による。規則 8 は、\ref{logic:derived-quantifier.2} を $\Gamma$ と $\Delta$ をともに $T\cup\Gamma$ として使う。その条件「$x\notin\mathrm{FV}(\chi)$ であり、$T\cup\Gamma$ の元に $x$ が自由に現れない」は、規則の条件と (∗) から成り立つ。
+
+**Step 3（規則 9・10）.** 【主張：等号と帰納法の規則で得た行についても $T\cup\Gamma\vdash\varphi$】 規則 9 の前半は $=$I に弱化を施したもの、後半は二つの導出に $=$E を施したものである。規則 10 は、条件が (∗) で満たされるので \ref{pt:syn-induction} による。
+
+以上より、どの行も $T\cup\Gamma\vdash\varphi$ を満たす。
+
+::: hypcheck
+- **$T$ が文からなること**：(∗) として、Step 2 の規則 5・8 と Step 3 の規則 10 で使った。$T$ が自由変数を含む論理式をもつと、固有変数条件が $T$ の元にも及ぶ（本サイトの $\vdash$ は局所的な帰結関係に対応する。\ref{logic:global-consequence}）。$\PA$ の公理を全称閉包にしたのはこのためである。
+- **規則 5・8・10 の変数の条件**：固有変数条件そのものである。たとえば規則 5 で条件を外すと、$\{x=0\}\mathrel{\triangleright}x=0$ から $\{x=0\}\mathrel{\triangleright}\forall x\,(x=0)$ が得られてしまう。しかし $\PA\cup\{x=0\}\vdash\forall x\,(x=0)$ ではない。$\mathcal{N}$ で $x$ に $0$ を割り当てると、前提は真で結論は偽だからである（健全性定理）。
+- **完全性定理**：使っていない。各規則が導出の原始規則か派生規則に当たることだけを使った。
+:::
+:::
+
+::: remark 意味論の議論の読み替え方 {#pt:translation-dictionary}
+$\mathcal{M}\models T$ の中の議論を $T$ の中の推論に書き直すには、次のように読み替える。
+1. **元.** 議論の中で固定した元 $a,b,\dots$ は変数に置き換える。「任意の $\mathcal{M}\models T$ とその任意の元について成り立つ」という結論は、自由変数を含む行 $\mathrel{\triangleright}\varphi$ になる。全称閉包は規則 5 で得られる。
+2. **定義可能な集合と関数.** 集合 $A=\{a:\mathcal{M},v[x\mapsto a]\models\varphi\}$ は論理式 $\varphi$ に、「$a\in A$」は $\varphi$（の $x$ に $a$ を表す変数を入れたもの）に置き換える。$\PA$ で関数的な論理式 $F(\vec{x},y)$（\see{pt:functional-formula}）が定める写像の値を含む主張 $\chi(f(\vec{x}))$ は、略記のとおり $\exists y\,(F(\vec{x},y)\wedge\chi(y))$ と読み、値を使う段では規則 8 で $y$ をとる。
+3. **段ごとの対応.** 各段を \ref{pt:pa-internal-reasoning} の規則に当てはめる。モデルの中で各段が正しい理由（「$\mathcal{M}\models\sigma$ だから」「$\varphi$ と $\psi$ がともに成り立つから」）は、対応する規則が健全であること（\ref{logic:soundness} の証明の各場合）にあたる。
+4. **最後の段.** 「よって完全性定理より $T\vdash\varphi$」は、\ref{pt:translation-principle} に置き換える。
+
+読み替えそのものは機械的だが、元の議論がすべての段でこれらの規則だけを使っていることを確かめる必要がある。次の注意の道具を使う段があれば、その部分は読み替えられない。
+:::
+
+::: remark 読み替えられない道具 {#pt:external-tools}
+次の議論は \ref{pt:pa-internal-reasoning} の規則に当てはまらず、そのままでは導出に読み替えられない。
+1. **標準部分.** \ref{pt:standard-part} の写像 $d\colon\N\to M$、$n\mapsto\underline{n}^{\mathcal{M}}$ は、メタの自然数と $\mathcal{M}$ の元を結ぶ。「すべての $n\in\N$ について $d(n)$ は …」という主張は、一つの論理式ではなく、$n$ ごとの論理式の族についての主張である。これは、$n$ ごとの導出をメタの帰納法で作る議論に置き換える（\see{pt:numeral-computation-syntactic}）。
+2. **標準構造との比較.** \ref{pt:sigma-upward} のように $\mathcal{N}$ での真偽から $\mathcal{M}$ での真偽を導く議論は、二つの構造を同時に見ている。これは、論理式の構成についてのメタの帰納法で導出を組み立てる議論に置き換える（\see{pt:sigma-completeness-syntactic}）。
+3. **定義できない集合についての帰納法.** 標準的な元の集合 $d[\N]$ のように、論理式で定義できない $M$ の部分集合についての帰納法は、帰納法の公理に対応しない。超準モデルでは、$d[\N]$ は $0$ を含み $S$ で閉じているのに $M$ 全体ではない（\ref{pt:model-induction} の後の直感）。
+4. **標準構造での真偽.** 「$\mathcal{N}\models\varphi$ だから」という段は、規則 1 の代わりにならない。$\mathcal{N}$ で真な文がすべて $\PA$ で証明できるわけではなく（\see{pt:godel-first}）、$\mathcal{N}$ での真理は算術の論理式で定義できない（\see{pt:tarski-undefinability}）。ただし、真な Σ 文は証明に変えられる（\see{pt:sigma-completeness-syntactic}）。
+5. **モデルについての場合分けと構成.** 「$\mathcal{M}$ が標準モデルなら …、超準モデルなら …」という場合分けや、新しいモデルを作る議論（コンパクト性定理など）は、一つの $\mathcal{M}$ の中での一階の推論ではない。
+:::
+
+## 前のページの結果の読み替え {#pt:sec-pas-basic}
+
+\ref{pt:pa-addition}, \ref{pt:pa-multiplication}, \ref{pt:pa-order} の証明は、どの段も \ref{pt:pa-internal-reasoning} の規則に当てはまる。帰納法を使う段では、帰納法を適用する集合を定める論理式が明示されていて（下の表）、そのどれもが $\mathcal{L}_{\mathrm{ar}}$ の論理式である。また、どの証明にも \ref{pt:external-tools} の道具（標準部分、$\mathcal{N}$ での真偽、定義できない集合、モデルの場合分け）は現れない。したがって \ref{pt:translation-principle} より、これらの項目の主張の全称閉包は、完全性定理を使わずに $\PA$ の定理になる。まず一つの項目を、行を書き下して読み替える。
+
+::: example 読み替えの例：加法の簡約律 {#pt:ex-translation-cancellation}
+\ref{pt:pa-addition.4}「$a+c=b+c$ ならば $a=b$」を読み替える。元 $a,b,c$ を変数 $y,z,x$ に置き換え、$\varphi\defeq(y+x=z+x\to y=z)$ とおく。$\varphi[0/x]=(y+0=z+0\to y=z)$、$\varphi[S(x)/x]=(y+S(x)=z+S(x)\to y=z)$ である。
+
+**基底**（意味論の証明の「$c=0$ の場合は (A1) から $a=a+0=b+0=b$」）。$\Gamma_{0}\defeq\{y+0=z+0\}$ とおく。
+1. $\Gamma_{0}\mathrel{\triangleright}y+0=y$ と $\Gamma_{0}\mathrel{\triangleright}z+0=z$（(A1) に規則 1・6）。
+2. $\Gamma_{0}\mathrel{\triangleright}y+0=z+0$（規則 2）。
+3. $\Gamma_{0}\mathrel{\triangleright}y=z$（1・2 から規則 9。等号の対称律・推移律、\ref{logic:derived-equality.1}）。
+4. $\mathrel{\triangleright}\varphi[0/x]$（規則 4 の $\to$I）。
+
+**帰納の段**（「(A2) より $S(a+c)=S(b+c)$ で、(S2) より $a+c=b+c$、帰納法の仮定より $a=b$」）。$\Gamma_{1}\defeq\{\varphi,\ y+S(x)=z+S(x)\}$ とおく。
+
+5. $\Gamma_{1}\mathrel{\triangleright}y+S(x)=S(y+x)$ と $\Gamma_{1}\mathrel{\triangleright}z+S(x)=S(z+x)$（(A2) に規則 1・6）。
+6. $\Gamma_{1}\mathrel{\triangleright}S(y+x)=S(z+x)$（5 と $\Gamma_{1}$ の第二の元から規則 2・9）。
+7. $\Gamma_{1}\mathrel{\triangleright}y+x=z+x$（(S2) に規則 6 を二回、6 と規則 4 の $\to$E）。
+8. $\Gamma_{1}\mathrel{\triangleright}y=z$（$\Gamma_{1}$ の第一の元 $\varphi$ と 7 から規則 2・4）。
+9. $\{\varphi\}\mathrel{\triangleright}\varphi[S(x)/x]$（規則 4 の $\to$I）。
+
+**結論.** 4・9 に規則 10 を使うと $\mathrel{\triangleright}\forall x\,\varphi$ が得られる（文脈は空なので変数の条件は満たされる）。さらに規則 5 を二回使って $\mathrel{\triangleright}\forall y\forall z\forall x\,\varphi$ となり、\ref{pt:translation-principle} より $\PA\vdash\forall y\forall z\forall x\,(y+x=z+x\to y=z)$ を得る。
+:::
+
+他の項目も同じ形で読み替えられる。次の表に、帰納法を適用する論理式（モデルの中の議論で固定した元は変数 $y,z$ のまま残す）と、使う公理・前の結果・規則をまとめる。規則 1・2・3・5・6・9 はほぼすべての行で使うので、表には特徴的なものだけを書く。
+
+::: table 前のページの結果の読み替え {#pt:table-pa-basic-translation}
+| 項目 | 帰納法の論理式（変数） | 公理と前の結果 | 特徴的な規則 |
+|---|---|---|---|
+| \ref{pt:pa-addition.1} | $x=0\vee\exists y\,x=S(y)$（$x$） | なし | 4（$\vee$I）、7（$y$ に $x$）、9（$=$I） |
+| \ref{pt:pa-addition.2} | $0+x=x$、$S(y)+x=S(y+x)$（$x$） | A1, A2 | 9（合同律） |
+| \ref{pt:pa-addition.3} | $x+y=y+x$、$(y+z)+x=y+(z+x)$（$x$） | A1, A2, \ref[2]{pt:pa-addition.2} | 9 |
+| \ref{pt:pa-addition.4} | $y+x=z+x\to y=z$（$x$） | A1, A2, S2 | 4（$\to$I, $\to$E） |
+| \ref{pt:pa-multiplication} | 最後の変数 $x$ についての各等式（$a\cdot S(0)=a$ は帰納法なし） | M1, M2, A1, A2, \ref{pt:pa-addition} | 9 |
+| \ref{pt:pa-order.1} | $0<S(x)$（$x$） | O2 | 4（$\vee$I、$\leftrightarrow$ の除去） |
+| \ref{pt:pa-order.2} | $y<z\wedge z<x\to y<x$（$x$） | O1, O2 | 4（爆発律、$\vee$E） |
+| \ref{pt:pa-order.3} | $y<x\to S(y)<x\vee S(y)=x$（$x$） | O1, O2 | 4（$\vee$E）、9（合同律） |
+| \ref{pt:pa-order.4} | $\neg\,x<x$（$x$） | O1, O2, \ref[1]{pt:pa-order.1}, \ref[2]{pt:pa-order.2} | 4（$\neg$I, $\vee$E） |
+| \ref{pt:pa-order.5} | $x<y\vee x=y\vee y<x$（$x$） | \ref{pt:pa-addition.1}, \ref[1〜4]{pt:pa-order.1} | 4（$\vee$E, $\neg$I）、8（$y=S(w)$ の $w$） |
+| \ref{pt:pa-order.6} | $y<y+S(x)$、$y<x\to\exists w\,(y+S(w)=x)$（$x$） | A1, A2, O1, O2, \ref[1]{pt:pa-order.1} | 7（$w$ に $0$, $S(w)$）、8 |
+:::
+
+表の各行について、帰納法の論理式は意味論の証明の中で明示されたもの（または「$c$ について帰納法」と書かれた主張そのもの）であり、\ref{pt:model-induction} の適用はすべて規則 10 になる。\ref{pt:pa-order.5} の基底での「$b=0$ か $b=S(b')$」は、\ref{pt:pa-addition.1} を規則 1 で使い、規則 4 の $\vee$E と規則 8 で $b'$ をとる段である。
+
+強い帰納法と最小元の原理（\ref{pt:pa-strong-induction}）は、集合 $A$ についての主張なので、読み替えると派生規則の形になる。
+
+::: proposition 強い帰納法の規則と最小元の原理 {#pt:pa-strong-induction-syntactic keywords="strong induction rule, least number principle in PA, syntactic" index="強い帰納法の規則|つよいきのうほうのきそく"}
+$\PA\subseteq T$ とし、$\varphi$ を論理式、$x$ を変数、$z$ を $x$ と異なり $\varphi$ に現れない変数とする。
+1. $\Gamma$ のどの元にも $x,z$ が自由に現れず、$T,\Gamma\cup\{\forall z\,(z<x\to\varphi[z/x])\}\vdash\varphi$ ならば、$T,\Gamma\vdash\forall x\,\varphi$。
+2. $\PA\vdash\exists x\,\varphi\to\exists x\,\bigl(\varphi\wedge\forall z\,(z<x\to\neg\varphi[z/x])\bigr)$。
+:::
+
+::: proof
+$\psi\defeq\forall z\,(z<x\to\varphi[z/x])$ とおく。\ref{pt:pa-strong-induction} の証明の集合 $B$ を定める論理式がこの $\psi$ である。
+
+**Step 1（1 の基底）.** 【主張：$T,\Gamma\vdash\psi[0/x]$】 $z\neq x$ で $0$ は閉項なので $\psi[0/x]=\forall z\,(z<0\to\varphi[z/x][0/x])$ である。$z$ が $\varphi$ に現れないので $\mathrm{FV}(\varphi[z/x])$ は $x$ を含まず（\ref{logic:substitution-fv}）、$\varphi[z/x][0/x]=\varphi[z/x]$ である（\ref{logic:substitution-basic.1}）。仮定 $z<0$ と (O1) の当てはめ $\neg\,z<0$ から $\bot$、爆発律で $\varphi[z/x]$ を得る。$\to$I の後、$z$ は $\Gamma$ に自由に現れないので $\forall$I を施せる。これは意味論の証明の「$0\in B$ は (O1) による」に当たる。
+
+**Step 2（1 の帰納の段）.** 【主張：$T,\Gamma\cup\{\psi\}\vdash\psi[S(x)/x]$】 仮定 $T,\Gamma\cup\{\psi\}\vdash\varphi$ を使う（意味論の「$a\in B$ なら仮定より $a\in A$」）。$\psi[S(x)/x]=\forall z\,(z<S(x)\to\varphi[z/x])$ であり、仮定 $z<S(x)$ のもとで (O2) から $z<x\vee z=x$ を得る。$z<x$ の場合は、$\psi$ に項 $z$ で $\forall$E を施し（$\varphi[z/x][z/z]=\varphi[z/x]$）、$\to$E で $\varphi[z/x]$ を得る。$z=x$ の場合は、$x=z$ と $\varphi=\varphi[x/x]$ に $=$E を施して $\varphi[z/x]$ を得る（$z$ は $\varphi$ に現れないので代入可能）。$\vee$E、$\to$I の後、$z$ は $\Gamma\cup\{\psi\}$ に自由に現れないので $\forall$I を施せる。
+
+**Step 3（1 の結論）.** 【主張：$T,\Gamma\vdash\forall x\,\varphi$】 Step 1, 2 と \ref{pt:syn-induction}（$x$ は $\Gamma$ に自由に現れない）から $T,\Gamma\vdash\forall x\,\psi$ である。$\forall$E（項 $x$）で $T,\Gamma\vdash\psi$ となり、仮定とカットで $T,\Gamma\vdash\varphi$、$\forall$I で $T,\Gamma\vdash\forall x\,\varphi$ を得る。
+
+**Step 4（2）.** 【主張：$\chi\defeq\exists x\,(\varphi\wedge\forall z\,(z<x\to\neg\varphi[z/x]))$ について $\PA,\{\exists x\,\varphi,\neg\chi\}\vdash\bot$】 $\Gamma\defeq\{\neg\chi\}$ とおくと、$x,z$ は $\Gamma$ に自由に現れない。1 を $\neg\varphi$ に使うため、$\PA,\Gamma\cup\{\forall z\,(z<x\to\neg\varphi[z/x])\}\vdash\neg\varphi$ を示す。仮定 $\varphi$ を置くと、$\wedge$I と $\exists$I（項 $x$）で $\chi$ を得て、$\neg\chi$ と矛盾する。$\neg$I で $\neg\varphi$ となる。1 より $\PA,\Gamma\vdash\forall x\,\neg\varphi$ である。$\exists x\,\varphi$ は略記の定義より $\neg\forall x\,\neg\varphi$ なので、$\to$E で $\PA,\{\exists x\,\varphi,\neg\chi\}\vdash\bot$ を得る。RAA で $\neg\chi$ を解消して $\chi$ を得て、$\to$I で 2 が従う。
+
+**使う帰納法の公理.** 1 は \ref{pt:syn-induction} を $\psi=\forall z\,(z<x\to\varphi[z/x])$ に使うので、使う公理は $\mathrm{Ind}_{\psi,x}$ である。2 は 1 を $\neg\varphi$ に使うので、使う公理は
+$$
+\mathrm{Ind}_{\psi',x},\qquad\psi'\defeq\forall z\,(z<x\to\neg\varphi[z/x])
+$$
+の一つだけである（ほかに (O1), (O2) を使う）。
+
+::: hypcheck
+- **$\PA\subseteq T$**：Step 3 で \ref{pt:syn-induction} を使った。
+- **$z$ の条件**：Step 1 で $\varphi[z/x][0/x]=\varphi[z/x]$ に、Step 2 で $=$E の代入可能性に使った。
+- **2 の形**：意味論の \ref{pt:pa-strong-induction.2} は「最小元」を述べ、そのために三分律 \ref{pt:pa-order.5} を使った。ここでは「より小さい元が $\varphi$ を満たさない元（極小元）」の形にしたので三分律は要らない。三分律を規則 1 で使えば、極小元が最小元であることも $\PA$ の中で示せる。
+:::
+:::
+
+前のページの問題 \ref{pt:prob-pa-cancellation} の解答も、同じ規則だけで書かれているので $\PA$ の中の推論に読み替えられる。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=b5ace0d0"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
