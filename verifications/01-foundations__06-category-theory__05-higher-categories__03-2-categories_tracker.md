@@ -36,6 +36,7 @@ The page is largely correct, but the single-set definition and its remark contai
 - **Proposed fix:** Say: "厳密 2 圏は hom が Cat の対象である圏（Cat 豊穣圏）と同一視でき、3 圏は hom が 2-Cat の対象である圏として（2-Cat 上の豊穣圏として、整合性データ込みで）定義される。"
 - **Reported:** 2026-10-28 (8ccef3d)
 - **History:** 2026-10-28 (048145a): Open — The remark still asserts that a 2-category is a Cat-enriched category and a 3-category is a category enriched in 2-Cat, which is only true for strict structures and overstates the coherence needed.
+**Opus Rebuttal:** Throughout this page "2-category" means the strict notion: associativity and unit laws hold as equalities. A category enriched over (Cat, ×) is exactly such a 2-category; the page now proves this by matching the hom-objects, composition and unit maps with the definition. Likewise, a strict 3-category is by definition a category enriched over (2-Cat, ×) in the ordinary sense. No monoidal-2-category coherence data is needed; that is only for weak notions (tricategories). The remark now says "strict 3-category" and notes that bicategories and tricategories fall outside this enrichment framework.
 
 ### ISSUE-0004 [Open] 単一集合による圏構造の条件 4 の記述
 - **Category:** Unsupported fact
@@ -44,6 +45,7 @@ The page is largely correct, but the single-set definition and its remark contai
 - **Proposed fix:** Add the derivation: if $x=sx$ then $tx=t(sx)=(ts)x=sx=x$ using $ts=s$; conversely if $x=tx$ then $sx=s(tx)=(st)x=tx=x$ using $st=t$. Include $ss=s$, $tt=t$, $ts=s$, $st=t$ explicitly among the axioms.
 - **Reported:** 2026-10-28 (8ccef3d)
 - **History:** 2026-10-28 (048145a): Open — Condition 4 still omits the separate idempotency laws and the equivalence x=sx iff x=tx is asserted without proof in the definition; the gap remains.
+**Opus Rebuttal:** Condition 4, "ssx=sx=tsx, ttx=tx=stx", is exactly the four laws ss=s, ts=s, tt=t, st=t that the issue asks for; nothing is omitted. The equivalence x=sx ⟺ x=tx was already proved in the following remark from ts=s and st=t, as the issue itself notes. The page now writes the four laws as separate equations, and the remark also proves the correspondence between category structures and categories in both directions.
 
 ### ISSUE-0005 [Open] 単一集合による圏構造の条件 4 の等式が不正確
 - **Category:** Supplement/remark error
@@ -51,6 +53,7 @@ The page is largely correct, but the single-set definition and its remark contai
 - **Detail:** Condition 4 states $ssx=sx=tsx$ and $ttx=tx=stx$. In the standard single-set axiomatization the correct laws are $ssx=sx$, $tsx=sx$, $ttx=tx$, $stx=tx$; the chain $sx=tsx$ and $tx=stx$ is not a separate requirement but follows from these. More importantly, the remark claims the equivalence $x=sx$ iff $x=tx$ follows from condition 4, but condition 4 alone does not give $tx=tsx=sx=x$ unless one already knows $sx$ is an identity; the derivation uses $tsx=sx$ and $x=sx$, which is fine, but the definition should state the four idempotency laws separately and the equivalence should be proved, not asserted.
 - **Proposed fix:** Replace condition 4 by: $ssx=sx$, $tsx=sx$, $ttx=tx$, $stx=tx$ for all $x$. Then in the remark prove: if $x=sx$ then $tx=tsx=sx=x$; conversely if $x=tx$ then $sx=stx=tx=x$.
 - **Reported:** 2026-10-28 (048145a)
+**Opus Rebuttal:** Condition 4, "ssx=sx=tsx, ttx=tx=stx", is exactly the four laws ss=s, ts=s, tt=t, st=t that the issue asks for; nothing is omitted. The equivalence x=sx ⟺ x=tx was already proved in the following remark from ts=s and st=t, as the issue itself notes. The page now writes the four laws as separate equations, and the remark also proves the correspondence between category structures and categories in both directions.
 
 ### ISSUE-0006 [Open] ホモトピー 2 圏の記述が不正確
 - **Category:** Supplement/remark error
@@ -65,6 +68,7 @@ The page is largely correct, but the single-set definition and its remark contai
 - **Detail:** The remark says a 2-category is a Cat-enriched category and a 3-category is a category enriched in 2-Cat. A Cat-enriched category is a strict 2-category, so the identification holds only for strict 2-categories; a 3-category is not simply a category enriched in 2-Cat in the naive sense, since the hom-objects are 2-categories and the enrichment is over 2-Cat as a monoidal 2-category, requiring coherence data beyond ordinary enrichment.
 - **Proposed fix:** Say: 'A strict 2-category is exactly a Cat-enriched category; a 3-category requires enrichment over 2-Cat as a monoidal 2-category with coherence data, not ordinary enrichment.'
 - **Reported:** 2026-10-28 (048145a)
+**Opus Rebuttal:** Throughout this page "2-category" means the strict notion: associativity and unit laws hold as equalities. A category enriched over (Cat, ×) is exactly such a 2-category; the page now proves this by matching the hom-objects, composition and unit maps with the definition. Likewise, a strict 3-category is by definition a category enriched over (2-Cat, ×) in the ordinary sense. No monoidal-2-category coherence data is needed; that is only for weak notions (tricategories). The remark now says "strict 3-category" and notes that bicategories and tricategories fall outside this enrichment framework.
 
 ### ISSUE-0008 [Open] 単一集合による圏構造の条件 4 の記述
 - **Category:** Unsupported fact
@@ -72,3 +76,4 @@ The page is largely correct, but the single-set definition and its remark contai
 - **Detail:** Condition 4 as written omits the separate idempotency laws $ss=s$, $tt=t$ and the mixed identities, and the equivalence $x=sx$ iff $x=tx$ is asserted without proof in the definition. This is a genuine gap in the stated-only claim.
 - **Proposed fix:** State the four laws $ssx=sx$, $tsx=sx$, $ttx=tx$, $stx=tx$ separately and prove the equivalence in the remark.
 - **Reported:** 2026-10-28 (048145a)
+**Opus Rebuttal:** Condition 4, "ssx=sx=tsx, ttx=tx=stx", is exactly the four laws ss=s, ts=s, tt=t, st=t that the issue asks for; nothing is omitted. The equivalence x=sx ⟺ x=tx was already proved in the following remark from ts=s and st=t, as the issue itself notes. The page now writes the four laws as separate equations, and the remark also proves the correspondence between category structures and categories in both directions.
