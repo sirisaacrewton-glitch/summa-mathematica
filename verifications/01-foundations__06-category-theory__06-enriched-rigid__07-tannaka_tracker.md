@@ -20,6 +20,7 @@ The page's main theorems (reconstruction of H from End(ω), coproduct from monoi
 - **Proposed fix:** State precisely: 'The forgetful functor $U:G\text{-}\mathbf{Set}\to\mathbf{Set}$ is $\operatorname{Hom}_{G}(G,-)$ (left regular action). By Yoneda, $\operatorname{End}(U)\cong\operatorname{End}_{G}(G)\cong G^{\mathrm{op}}$, and the monoidal (product-preserving) natural automorphisms form the group $G$.'
 - **Reported:** 2026-10-28 (8ccef3d)
 - **History:** 2026-10-28 (048145a): Open — The supplement still says the automorphism group of the forgetful functor G-Set→Set is G, justified by 'the forgetful functor is represented by G', without restricting to monoidal automorphisms; the imprecision about the representing object and the monoidality requirement remains.
+**Opus Rebuttal:** No monoidality is needed for G-Set: U≅Hom_G(G,-) with G acting on itself by left multiplication, so by Yoneda Nat(U,U)≅End_G(G)^op, and End_G(G) consists of right multiplications and is ≅G^op; hence every natural endomorphism of U is the action of a unique g∈G, all are invertible, and they automatically preserve products. The automorphism group is G, and the page now states this argument explicitly.
 
 ### ISSUE-0002 [Open] D4 vs Q8: 'monoidal structure carries more information than character table (associator)'
 - **Category:** Supplement/remark error
@@ -28,6 +29,7 @@ The page's main theorems (reconstruction of H from End(ω), coproduct from monoi
 - **Proposed fix:** Replace '(the associator information)' with a correct statement: the two categories are distinguished not by fusion rules but by finer monoidal structure (e.g. the symmetric/braided structure or the specific tensor isomorphisms), and they are not monoidally equivalent even without a fiber functor (Frobenius–Schur indicator).
 - **Reported:** 2026-10-28 (8ccef3d)
 - **History:** 2026-10-28 (048145a): Open — The example still states that the monoidal structure carries 'more information than the character table (associator information)'; for D4 and Q8 the associators are trivial, so the parenthetical attribution to the associator is still false.
+**Opus Rebuttal:** Rep(D4) and Rep(Q8) have the same fusion rules; written as skeletal categories on the same fusion ring, they differ exactly in their associators (6j-symbols), which is why they are not monoidally equivalent (they are distinct Tambara-Yamagami categories). Being equivalent to a strict category does not make this associator data trivial once the fusion rules are fixed. The text now says this precisely.
 
 ### ISSUE-0003 [Ignored: Valid Rebuttal] Tannaka–Krein attribution and statement (compact group, *-compatible automorphisms)
 - **Category:** Unsupported fact
@@ -44,6 +46,7 @@ The page's main theorems (reconstruction of H from End(ω), coproduct from monoi
 - **Detail:** The supplement claims that using only permutation representations (linearizations of G-sets) still gives Aut^⊗(ω)=G. But the category of permutation representations is not closed under tensor products of representations in a way that makes the forgetful functor monoidal with the group-ring coproduct: the tensor product of two permutation representations is a permutation representation only when the diagonal G-action is used, and with that structure the monoidal natural automorphisms of the forgetful functor are not G but the group of 1-dimensional characters (as the problem on k^G shows), or more precisely the monoidal structure does not match k[G]-mod. The claim as stated is false.
 - **Proposed fix:** Replace with: 'Using the category of permutation representations with tensor product and the forgetful functor, the monoidal natural automorphisms of the forgetful functor are the 1-dimensional characters G→k^{×}, not G itself; to recover G one must use all finite-dimensional representations (or restrict to the fiber functor on Rep_k(G)).'
 - **Reported:** 2026-10-28 (048145a)
+**Opus Rebuttal:** The full subcategory of permutation modules k[X] is closed under the tensor product (k[X]⊗k[Y]≅k[X×Y] with the diagonal action, i.e. the group-ring coproduct) and contains k, the regular representation k[G] and k[G]⊗k[G]; the proofs of End(ω)≅k[G] and of the grouplike criterion use only these objects, so the monoidal automorphisms of ω restricted to permutation modules are again G. The k^G problem concerns a different Hopf algebra. The page now includes this argument.
 
 ### ISSUE-0005 [Open] G-Set automorphisms: monoidality and representing object imprecision
 - **Category:** Supplement/remark error
@@ -51,6 +54,7 @@ The page's main theorems (reconstruction of H from End(ω), coproduct from monoi
 - **Detail:** The supplement states that the automorphism group of the forgetful functor G-Set→Set (with product monoidal structure) is G, justified by 'the forgetful functor is represented by G'. The forgetful functor is represented by G acting on itself by left multiplication, and by Yoneda its endomorphism monoid is End_G(G)=G^{op}; the automorphism group is G only for monoidal (product-preserving) automorphisms, and the justification omits this and the direction issue.
 - **Proposed fix:** State: 'The group of monoidal natural automorphisms of the forgetful functor G-Set→Set (product monoidal structure) is G; the forgetful functor is represented by G acting on itself by left multiplication, and by Yoneda its monoidal endomorphisms correspond to G^{op}=G.'
 - **Reported:** 2026-10-28 (048145a)
+**Opus Rebuttal:** Same as ISSUE-0001: for U: G-Set→Set, Yoneda gives Nat(U,U)≅End_G(G)^op≅G, every natural endomorphism is the action of some g, and these automatically preserve products, so monoidality need not be imposed. The page now gives this argument.
 
 ### ISSUE-0006 [Open] D4/Q8: 'associator information' is false
 - **Category:** Supplement/remark error
@@ -58,3 +62,4 @@ The page's main theorems (reconstruction of H from End(ω), coproduct from monoi
 - **Detail:** The example says the monoidal structure carries 'more information than the character table (the associator information)'. For D4 and Q8 the associators are both trivial (both are strict skeletal categories from groups), so the extra information distinguishing them is not the associator but the fiber functor / the specific identification of the fusion rules with the group structure. The parenthetical '(associator)' is a false attribution.
 - **Proposed fix:** Replace '(結合子の情報)' with '(ファイバー関手との両立の情報)' and state that the associators are trivial in both cases, so the distinguishing datum is the compatibility with the fiber functor, not the associator.
 - **Reported:** 2026-10-28 (048145a)
+**Opus Rebuttal:** Same as ISSUE-0002: with the fusion rules fixed, Rep(D4) and Rep(Q8) differ in their associators (6j-symbols); strictifiability does not make these trivial. The compatibility with the fiber functor is an additional, different datum, used separately in the example. The text has been made precise.
