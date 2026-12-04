@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ブラック–ショールズの公式 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/04-mathematical-economics/06-derivative-pricing/04-black-scholes.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ブラック–ショールズの公式 {#econ:page-black-scholes keywords="Black-Scholes model, geometric Brownian motion S_t = S_0 exp((mu - sigma^2/2) t + sigma B_t), bank account e^{rt}, self-financing strategies in continuous time, risk-neutral measure via Girsanov with theta = (r - mu)/sigma, discounted stock is a Q-martingale, Black-Scholes call formula S_0 Phi(d_1) - K e^{-rT} Phi(d_2), identity s phi(d_1) = K e^{-r tau} phi(d_2), Black-Scholes PDE verified by differentiation, delta hedging with Delta = Phi(d_1) replicates the call via Ito's formula, the drift mu does not enter the price"}
+
+\ref{econ:page-binomial-model} の時間の刻みを細かくした極限が、株価が**幾何ブラウン運動**にしたがう連続時間のモデル（ブラック–ショールズ–マートンのモデル, 1973）である。このページでは、(1) ギルサノフの定理（\ref{prb:girsanov}）で確率を取り替えると、割り引いた株価がマルチンゲールになること（危険中立測度）、(2) その測度のもとでのコール・オプションの割り引いた期待値が、**ブラック–ショールズの公式** $S_{0}\Phi(d_{1})-Ke^{-rT}\Phi(d_{2})$ になること、(3) この公式が**ブラック–ショールズの偏微分方程式**をみたし、そのデルタ $\Phi(d_{1})$ に従って株を持ち続ける自己資金調達的な戦略が、満期にちょうどコールの支払いを作り出すこと（**デルタヘッジによる複製**）を、伊藤の公式で証明する。(3) によって、(2) の価格が「仮想の確率での期待値」であるだけでなく、「複製の費用」として正当化される。
+
+驚くべき帰結は、株の期待収益率 $\mu$ が価格に現れないことである。オプションの価格は、株価の変動の大きさ（**ボラティリティ** $\sigma$）と金利 $r$ だけで決まる。
+
+## 記法と定義の確認 {#econ:sec-bs-notation}
+
+::: notation
+- $(\Omega,\mathcal F,(\mathcal F_{t})_{t\in[0,T]},P)$ 上の $(\mathcal F_{t})$ ブラウン運動 $B$（\ref{prb:brownian-motion}）。確率積分の道具として \ref{prb:ito-integral}, \ref{prb:ito-process}, \ref{prb:ito-formula-time} を使う。
+- 測度の取り替えには \ref{prb:exponential-martingale} と \ref{prb:girsanov} を使う。
+- $\Phi$ は標準正規分布の分布関数、$\varphi=\Phi'$ はその密度 $\frac1{\sqrt{2\pi}}e^{-x^{2}/2}$。
+- 残りの期間を $\tau\defeq T-t$ と書く。
+:::
+
+## モデル {#econ:sec-bs-model}
+
+::: definition ブラック–ショールズのモデル {#econ:black-scholes-model keywords="bank account e^{rt}; stock S_t = S_0 exp((mu - sigma^2/2) t + sigma B_t) with sigma > 0, so dS = mu S dt + sigma S dB; self-financing strategy: progressive bounded Delta, wealth dW = Delta dS + r (W - Delta S) dt; equivalently d(e^{-rt} W) = Delta d(e^{-rt} S)" index="ブラック–ショールズのモデル|ぶらっくしょーるずのもでる, 幾何ブラウン運動|きかぶらうんうんどう, ボラティリティ|ぼらてぃりてぃ" refname="ブラック–ショールズのモデル"}
+金利 $r\ge0$ の預金（時点 $t$ の価値 $e^{rt}$）と、株価
+$$
+S_{t}=S_{0}\exp\Bigl(\bigl(\mu-\tfrac{\sigma^{2}}2\bigr)t+\sigma B_{t}\Bigr)\qquad(S_{0}>0,\ \mu\in\mathbb{R},\ \sigma>0)
+$$
+の株がある。$\sigma$ を**ボラティリティ**という。発展的可測で有界な $\Delta$（株の保有量）と初期の資金 $W_{0}$ について、
+$$
+W_{t}=W_{0}+\int_{0}^{t}\Delta_{u}dS_{u}+\int_{0}^{t}r(W_{u}-\Delta_{u}S_{u})du
+$$
+をみたす連続過程 $W$ を自己資金調達的な戦略の価値という。
+:::
+
+::: intuition
+株価の対数が、一定の傾きのブラウン運動である。日々の収益率は、平均 $\mu$、標準偏差 $\sigma$ の正規分布でゆらぐ。自己資金調達的な戦略は、二項モデルと同じく、株を $\Delta_{t}$ 株持ち、残りを預金にし、途中でお金を出し入れしないものである。
+:::
+
+::: lemma 株価と割り引いた資産価値の伊藤表現 {#econ:black-scholes-ito-representation keywords="dS = mu S dt + sigma S dB; d(e^{-rt} S) = e^{-rt} S ((mu - r) dt + sigma dB); for a self-financing strategy d(e^{-rt} W) = Delta d(e^{-rt} S)" index="割り引いた株価|わりびいたかぶか" refname="株価と割り引いた資産価値の伊藤表現"}
+\ref{econ:black-scholes-model} で、
+1. $S_{t}=S_{0}+\int_{0}^{t}\mu S_{u}du+\int_{0}^{t}\sigma S_{u}dB_{u}$。
+2. $\tilde S_{t}\defeq e^{-rt}S_{t}$ は $d\tilde S=\tilde S\bigl((\mu-r)dt+\sigma dB\bigr)$ をみたす。
+3. 自己資金調達的な戦略の割り引いた価値 $\tilde W_{t}\defeq e^{-rt}W_{t}$ は $d\tilde W=\Delta\,d\tilde S$ をみたす。
+:::
+
+::: intuition
+割り引くと、預金の利息の分が消え、資産の価値の変化は、株の割り引いた価格の変化に保有量を掛けたものだけになる。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：$dS=\mu S\,dt+\sigma S\,dB$】$X_{t}\defeq(\mu-\frac{\sigma^{2}}2)t+\sigma B_{t}$ は伊藤過程（$K=\mu-\frac{\sigma^{2}}2$, $H=\sigma$）で、$S=S_{0}e^{X}$。\ref{prb:ito-formula} を $f(x)=S_{0}e^{x}$ に使うと $dS=S\,dX+\frac12S\sigma^{2}dt=\mu S\,dt+\sigma S\,dB$。
+
+**Step 2（2）.** \ref{prb:ito-formula-time} の 1 を $f(t,x)=S_{0}e^{-rt+x}$ に使うと、$d\tilde S=\tilde S(-r\,dt+dX+\frac12\sigma^{2}dt)=\tilde S((\mu-r)dt+\sigma dB)$。
+
+**Step 3（3）.** 積の公式（$e^{-rt}$ は有界変動で拡散項がない）から $d\tilde W=e^{-rt}dW-re^{-rt}W\,dt=e^{-rt}\bigl(\Delta\,dS+r(W-\Delta S)dt-rW\,dt\bigr)=\Delta e^{-rt}(dS-rS\,dt)=\Delta\,d\tilde S$。
+:::
+
+## 危険中立測度と価格の公式 {#econ:sec-bs-formula}
+
+::: theorem 危険中立測度 {#econ:black-scholes-risk-neutral keywords="with theta = (r - mu)/sigma and Q = Z_T P, W^Q_t = B_t - theta t is a Q-Brownian motion, S_t = S_0 exp((r - sigma^2/2) t + sigma W^Q_t), the discounted stock is a Q-martingale, and under Q, log(S_T/S_0) ~ N((r - sigma^2/2) T, sigma^2 T)" index="危険中立測度（連続時間）|きけんちゅうりつそくど, 市場価格のリスク|しじょうかかくのりすく" refname="危険中立測度"}
+$\theta\defeq\frac{r-\mu}\sigma$（定数）、$Z_{T}\defeq\exp(\theta B_{T}-\frac12\theta^{2}T)$、$Q\defeq Z_{T}\cdot P$ とする。
+1. $W_{t}^{Q}\defeq B_{t}-\theta t$ は $Q$ のもとで $(\mathcal F_{t})$ ブラウン運動で、$S_{t}=S_{0}\exp\bigl((r-\frac{\sigma^{2}}2)t+\sigma W_{t}^{Q}\bigr)$。
+2. 割り引いた株価 $\tilde S_{t}$ は $Q$ マルチンゲールである。
+3. $Q$ のもとで $\log(S_{T}/S_{0})$ は正規分布 $N\bigl((r-\frac{\sigma^{2}}2)T,\sigma^{2}T\bigr)$ にしたがう。
+:::
+
+::: intuition
+確率を取り替えて、株の期待収益率を $\mu$ から無危険金利 $r$ に付け替える。その取り替えの大きさ $-\theta=\frac{\mu-r}\sigma$ は、危険 1 単位あたりの超過収益（**市場価格のリスク**、シャープ比）である。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：$W^{Q}$ は $Q$ ブラウン運動で、$S$ のドリフトは $r$ になる】$\theta$ は定数なので有界で、\ref{prb:girsanov} から $W^{Q}$ は $Q$ ブラウン運動。$B_{t}=W_{t}^{Q}+\theta t$ を代入すると、$(\mu-\frac{\sigma^{2}}2)t+\sigma\theta t+\sigma W_{t}^{Q}$ で、$\mu+\sigma\theta=r$。
+
+**Step 2（2）.** $\tilde S_{t}=S_{0}\exp(\sigma W_{t}^{Q}-\frac{\sigma^{2}}2t)$ は、$Q$ ブラウン運動 $W^{Q}$ と定数 $\sigma$ について \ref{prb:exponential-martingale} の 3 を適用したマルチンゲールの $S_{0}$ 倍。
+
+**Step 3（3）.** $W_{T}^{Q}\sim N(0,T)$（$Q$ のもとで）と 1 から。
+:::
+
+::: theorem ブラック–ショールズの公式 {#econ:black-scholes-formula keywords="E_Q[e^{-rT}(S_T - K)^+] = S_0 Phi(d_1) - K e^{-rT} Phi(d_2), d_1 = (log(S_0/K) + (r + sigma^2/2) T)/(sigma sqrt T), d_2 = d_1 - sigma sqrt T; the drift mu does not appear" index="ブラック–ショールズの公式|ぶらっくしょーるずのこうしき" refname="ブラック–ショールズの公式"}
+行使価格 $K>0$、満期 $T$ のコール・オプションについて
+$$
+E_{Q}\bigl[e^{-rT}(S_{T}-K)^{+}\bigr]=S_{0}\Phi(d_{1})-Ke^{-rT}\Phi(d_{2}),
+$$
+$$
+d_{1}\defeq\frac{\log(S_{0}/K)+(r+\sigma^{2}/2)T}{\sigma\sqrt T},\qquad d_{2}\defeq d_{1}-\sigma\sqrt T.
+$$
+:::
+
+::: intuition
+第 2 項は「行使価格を払う確率（危険中立確率での）$\Phi(d_{2})$ × 行使価格の現在価値」、第 1 項は「満期に株を受け取ることの現在価値」で、株価の高い状態ほど重みがかかるので、確率が $\Phi(d_{1})$ に上がる。
+:::
+
+::: proof
+**Step 1（表示）.** \ref{econ:black-scholes-risk-neutral} の 3 から、標準正規の $\xi$ を使って $S_{T}=S_{0}\exp\bigl((r-\frac{\sigma^{2}}2)T+\sigma\sqrt T\xi\bigr)$。$S_{T}>K\iff\xi>-d_{2}$。
+
+**Step 2（行使価格の項）.** $Q(S_{T}>K)=Q(\xi>-d_{2})=\Phi(d_{2})$。
+
+**Step 3（株の項）.** 【主張：$E_{Q}[S_{T}\mathbf 1_{\{S_{T}>K\}}]=S_{0}e^{rT}\Phi(d_{1})$】
+$$
+E_{Q}[S_{T}\mathbf 1_{\{\xi>-d_{2}\}}]=S_{0}e^{rT}\int_{-d_{2}}^{\infty}e^{-\sigma^{2}T/2+\sigma\sqrt Tx}\varphi(x)dx=S_{0}e^{rT}\int_{-d_{2}}^{\infty}\varphi(x-\sigma\sqrt T)dx
+$$
+（平方完成 $-\frac{x^{2}}2+\sigma\sqrt Tx-\frac{\sigma^{2}T}2=-\frac{(x-\sigma\sqrt T)^{2}}2$）。$y=x-\sigma\sqrt T$ と置換すると積分は $\int_{-d_{2}-\sigma\sqrt T}^{\infty}\varphi=\Phi(d_{2}+\sigma\sqrt T)=\Phi(d_{1})$。
+
+**Step 4（まとめ）.** $E_{Q}[(S_{T}-K)^{+}]=E_{Q}[S_{T}\mathbf 1_{\{S_{T}>K\}}]-KQ(S_{T}>K)$ に Step 2・3 を代入し、$e^{-rT}$ を掛ける。
+:::
+
+## 偏微分方程式とデルタヘッジ {#econ:sec-bs-hedge}
+
+::: lemma ブラック–ショールズの関数の性質 {#econ:black-scholes-function keywords="C(t, s) = s Phi(d_1) - K e^{-r tau} Phi(d_2) with tau = T - t > 0 and d_{1,2} = (log(s/K) + (r +- sigma^2/2) tau)/(sigma sqrt tau); identity s phi(d_1) = K e^{-r tau} phi(d_2); C_s = Phi(d_1) in (0, 1), C_ss = phi(d_1)/(s sigma sqrt tau) > 0, C_t = -s phi(d_1) sigma/(2 sqrt tau) - r K e^{-r tau} Phi(d_2); C solves C_t + r s C_s + sigma^2 s^2 C_ss/2 - r C = 0; C(t, s) -> (s_0 - K)^+ as (t, s) -> (T, s_0) with s_0 != K" index="ブラック–ショールズ方程式|ぶらっくしょーるずほうていしき, デルタ|でるた" refname="ブラック–ショールズの関数の性質"}
+$t<T$, $s>0$ について、$\tau=T-t$ として
+$$
+C(t,s)\defeq s\Phi(d_{1})-Ke^{-r\tau}\Phi(d_{2}),\qquad d_{1,2}\defeq\frac{\log(s/K)+(r\pm\sigma^{2}/2)\tau}{\sigma\sqrt\tau}
+$$
+とする。
+1. $s\varphi(d_{1})=Ke^{-r\tau}\varphi(d_{2})$。
+2. $C_{s}=\Phi(d_{1})$、$C_{ss}=\frac{\varphi(d_{1})}{s\sigma\sqrt\tau}$、$C_{t}=-\frac{s\varphi(d_{1})\sigma}{2\sqrt\tau}-rKe^{-r\tau}\Phi(d_{2})$。
+3. （**ブラック–ショールズ方程式**）$C_{t}+rsC_{s}+\frac12\sigma^{2}s^{2}C_{ss}-rC=0$。
+4. $s_{0}\ne K$ なら、$(t,s)\to(T,s_{0})$（$t<T$）のとき $C(t,s)\to(s_{0}-K)^{+}$。
+:::
+
+::: intuition
+関数 $C$ は、満期までの残り時間 $\tau$ と現在の株価 $s$ でのコールの価値である。方程式は、「デルタヘッジした資産は、危険がないので、預金と同じ率 $r$ で増える」ことを表している。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：$s\varphi(d_{1})=Ke^{-r\tau}\varphi(d_{2})$】$d_{1}^{2}-d_{2}^{2}=(d_{1}-d_{2})(d_{1}+d_{2})=\sigma\sqrt\tau\cdot\frac{2(\log(s/K)+r\tau)}{\sigma\sqrt\tau}=2\log\frac sK+2r\tau$。よって $\frac{\varphi(d_{2})}{\varphi(d_{1})}=e^{(d_{1}^{2}-d_{2}^{2})/2}=\frac sKe^{r\tau}$。
+
+**Step 2（$C_{s}$, $C_{ss}$）.** $\partial_{s}d_{1}=\partial_{s}d_{2}=\frac1{s\sigma\sqrt\tau}$ なので、$C_{s}=\Phi(d_{1})+\bigl(s\varphi(d_{1})-Ke^{-r\tau}\varphi(d_{2})\bigr)\partial_{s}d_{1}=\Phi(d_{1})$（1 から括弧は $0$）。$C_{ss}=\varphi(d_{1})\partial_{s}d_{1}$。
+
+**Step 3（$C_{t}$）.** $\partial_{t}=-\partial_{\tau}$。$\partial_{\tau}C=s\varphi(d_{1})\partial_{\tau}d_{1}-Ke^{-r\tau}\varphi(d_{2})\partial_{\tau}d_{2}+rKe^{-r\tau}\Phi(d_{2})$。1 から最初の二項は $s\varphi(d_{1})\partial_{\tau}(d_{1}-d_{2})=s\varphi(d_{1})\frac\sigma{2\sqrt\tau}$（$d_{1}-d_{2}=\sigma\sqrt\tau$）。符号を反転する。
+
+**Step 4（3）.** 2 を代入すると、$-\frac{s\varphi(d_{1})\sigma}{2\sqrt\tau}-rKe^{-r\tau}\Phi(d_{2})+rs\Phi(d_{1})+\frac12\sigma^{2}s^{2}\frac{\varphi(d_{1})}{s\sigma\sqrt\tau}-rs\Phi(d_{1})+rKe^{-r\tau}\Phi(d_{2})=0$。
+
+**Step 5（4）.** $s_{0}>K$ なら、$(t,s)\to(T,s_{0})$ で $\log(s/K)\to\log(s_{0}/K)>0$、$\sqrt\tau\to0$ なので $d_{1},d_{2}\to+\infty$、$C\to s_{0}-K$。$s_{0}<K$ なら $d_{1},d_{2}\to-\infty$、$C\to0$。
+:::
+
+::: theorem デルタヘッジによる複製 {#econ:delta-hedge-replication keywords="the self-financing strategy with W_0 = C(0, S_0) and Delta_t = Phi(d_1(t, S_t)) (bounded) satisfies W_t = C(t, S_t) for t < T and W_T = (S_T - K)^+ a.s.; hence the Black-Scholes price is the cost of replication, independent of mu; selling the call at any other price and hedging yields a riskless profit" index="デルタヘッジによる複製|でるたへっじによるふくせい, 複製の費用|ふくせいのひよう" refname="デルタヘッジによる複製"}
+\ref{econ:black-scholes-model} で、$W_{0}\defeq C(0,S_{0})$、$\Delta_{t}\defeq C_{s}(t,S_{t})=\Phi(d_{1}(t,S_{t}))$（$t<T$）とする自己資金調達的な戦略は、すべての $t<T$ で $W_{t}=C(t,S_{t})$ をみたし、$W_{T}=(S_{T}-K)^{+}$（a.s.）。また $C(0,S_{0})$ は \ref{econ:black-scholes-formula} の値に等しい。
+:::
+
+::: intuition
+株価が少し動いたときのオプションの価値の変化は、デルタ $C_{s}$ 株の株の価値の変化に等しい。だから、常にデルタ株だけ株を持てば、オプションの価値の変動のうち危険な部分を打ち消せる。残る部分は確定的で、方程式が、それがちょうど預金の利息に等しいことを保証する。この議論には株の期待収益率 $\mu$ がまったく現れない。
+:::
+
+::: proof
+**Step 1（関数の拡張）.** 【主張：$t\le T-\epsilon$ で $g$ と一致する $C^{2}$ 級の関数がある】$0<\epsilon<T$ を固定する。$g(t,x)\defeq e^{-rt}C(t,e^{x})$ は $(-\infty,T)\times\mathbb{R}$ で $C^{\infty}$ 級。$t\le T-\epsilon$ で恒等的に $t$ に等しく、値が $(-\infty,T-\frac\epsilon2]$ に入る滑らかな $\chi$ をとり、$\bar g(t,x)\defeq g(\chi(t),x)$ とすれば、$\bar g\in C^{2}(\mathbb{R}^{2})$ で、$t\le T-\epsilon$ では $\bar g=g$。
+
+**Step 2（伊藤の公式）.** $X_{t}=\log S_{t}$（\ref{econ:black-scholes-ito-representation} の Step 1 の伊藤過程）に \ref{prb:ito-formula-time} を適用すると、$t\le T-\epsilon$ で
+$$
+d\,g(t,X_{t})=e^{-rt}\Bigl(C_{t}-rC+C_{s}S\bigl(\mu-\tfrac{\sigma^{2}}2\bigr)+\tfrac12\sigma^{2}(S^{2}C_{ss}+SC_{s})\Bigr)dt+e^{-rt}C_{s}S\sigma\,dB
+$$
+（$\partial_{x}[C(t,e^{x})]=sC_{s}$, $\partial_{x}^{2}[C(t,e^{x})]=s^{2}C_{ss}+sC_{s}$、$s=e^{x}$）。$dt$ の係数は $e^{-rt}\bigl(C_{t}+\mu SC_{s}+\frac12\sigma^{2}S^{2}C_{ss}-rC\bigr)$ で、\ref{econ:black-scholes-function} の 3 から $e^{-rt}(\mu-r)SC_{s}$。よって $d\bigl(e^{-rt}C(t,S_{t})\bigr)=C_{s}(t,S_{t})\,e^{-rt}S\bigl((\mu-r)dt+\sigma dB\bigr)=\Delta_{t}\,d\tilde S_{t}$。
+
+**Step 3（一致）.** \ref{econ:black-scholes-ito-representation} の 3 から $d\tilde W=\Delta\,d\tilde S$ で、$\tilde W_{0}=C(0,S_{0})$。Step 2 と同じ微分と同じ初期値をもつので、$t\le T-\epsilon$ で $\tilde W_{t}=e^{-rt}C(t,S_{t})$（両者は同じ積分で表される）。$\epsilon$ は任意なので、すべての $t<T$ で $W_{t}=C(t,S_{t})$。
+
+**Step 4（満期）.** $W$ は連続で、$S$ も連続、$P(S_{T}=K)=0$（$S_{T}$ は連続分布）。\ref{econ:black-scholes-function} の 4 から、$S_{T}\ne K$ の上で $W_{T}=\lim_{t\uparrow T}C(t,S_{t})=(S_{T}-K)^{+}$。
+
+**Step 5（公式との一致）.** \ref{econ:black-scholes-function} の $C(0,S_{0})$ は、$t=0$ で \ref{econ:black-scholes-formula} の右辺と同じ式。
+:::
+
+::: remark
+**裁定による価格の正当化.** コールが市場で $p>C(0,S_{0})$ で売られているとする。コールを 1 単位売って $p$ を受け取り、そのうち $C(0,S_{0})$ で上の戦略を始め、残り $p-C(0,S_{0})$ を預金すると、満期の戦略の価値 $(S_{T}-K)^{+}$ でコールの支払いを済ませ、$(p-C(0,S_{0}))e^{rT}>0$ が危険なく残る。$p<C(0,S_{0})$ なら逆の取引をする。したがって、この戦略の範囲での裁定がない限り、価格は $C(0,S_{0})$ でなければならない。
+:::
+
+::: hypcheck
+- **一定の $\sigma$, $r$**：危険中立測度の構成（\ref{prb:girsanov} の有界なドリフトの条件）と、公式の陽な形に使った。
+- **$\Delta$ の有界性**：$\Delta=\Phi(d_{1})\in(0,1)$ なので、伊藤積分が定義でき、自己資金調達の式が意味をもつ。
+- **連続的な取引と摩擦のなさ**：デルタヘッジは株を連続的に組み替える必要があり、取引の費用があると複製の費用は無限大に発散しうる。実務では離散的に組み替え、誤差が残る。
+- **株価の連続な道（ジャンプがない）**：伊藤の公式の適用に使った。株価が跳ぶと、デルタヘッジでは打ち消せない危険が残り、市場は不完備になる（\ref[不完備市場]{econ:page-incomplete-markets}、予定）。
+- **$\mu$ を使わなかったこと**：Step 2 で $\mu$ の項は方程式によって打ち消し合った。これは誤りではなく、このモデルの本質的な性質である。
+:::
+
+## 問題 {#econ:sec-bs-problems}
+
+::: problem {#econ:prob-bs-numbers}
+$S_{0}=100$, $K=100$, $T=1$, $r=0.05$, $\sigma=0.2$ のとき、コールの価格とデルタを求めよ（$\Phi(0.35)\approx0.6368$, $\Phi(0.15)\approx0.5596$）。
+:::
+
+::: solution
+$d_{1}=\frac{0+0.07}{0.2}=0.35$, $d_{2}=0.15$。$C=100\times0.6368-100e^{-0.05}\times0.5596\approx63.68-53.23=10.45$。デルタは $\Phi(0.35)\approx0.637$ 株。
+:::
+
+::: problem {#econ:prob-bs-put}
+同じ条件のプットの価格を、プット–コール・パリティ $C-P=S_{0}-Ke^{-rT}$ から求め、パリティを危険中立測度で導け。
+:::
+
+::: solution
+$(S_{T}-K)^{+}-(K-S_{T})^{+}=S_{T}-K$ の割り引いた期待値をとると、\ref{econ:black-scholes-risk-neutral} の 2 から $E_{Q}[e^{-rT}S_{T}]=S_{0}$ なので $C-P=S_{0}-Ke^{-rT}$。$P=10.45-100+95.12\approx5.57$。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** デルタヘッジの定理は、危険中立測度を使わない（伊藤の公式と偏微分方程式だけ）。危険中立測度は、公式を期待値として「発見」する道具である。逆に、公式の計算（\ref{econ:black-scholes-formula}）は複製を使わない。両者が同じ値を与えることが、価格の整合性の証拠である。
+
+**前提を変えると（ここでは証明しない）.**
+- **一般の派生証券**：満期の支払いが $f(S_{T})$（$f$ が適当な増大度の条件をみたす）なら、価格は $E_{Q}[e^{-rT}f(S_{T})]$ で、複製はマルチンゲール表現定理によって存在する。偏微分方程式との対応は次のページ（ファインマン–カッツ）で扱う。
+- **配当**：株が連続的に率 $q$ の配当を払うなら、公式の $S_{0}$ を $S_{0}e^{-qT}$ に置き換える（マートン）。
+
+**出典.** Black–Scholes, "The Pricing of Options and Corporate Liabilities", J. Polit. Econ. 81 (1973); Merton, "Theory of Rational Option Pricing", Bell J. Econ. Manag. Sci. 4 (1973)。マートンとショールズは 1997 年のノーベル経済学賞を受けた（ブラックは 1995 年に死去）。
+
+**高い視点から：危険の消去と確率の取り替え.** デルタヘッジは、オプションと株の組み合わせから、ブラウン運動の項（危険）を消去する操作で、消去した後の資産は預金と同じでなければならない（さもなければ裁定）。この要請が偏微分方程式であり、その方程式の解を確率で表したもの（ファインマン–カッツ）が危険中立測度での期待値である。期待収益率 $\mu$ が消えるのは、危険を消去すると、危険への報酬も一緒に消えるからである。比喩で言えば、オプションの価格は、株の未来の天気予報（$\mu$）ではなく、天気の荒れ具合（$\sigma$）と、傘（株）でどれだけ雨を防げるかだけで決まる。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \ref[演習]{econ:sec-bs-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=b5ace0d0"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

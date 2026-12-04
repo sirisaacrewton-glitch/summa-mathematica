@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>二項モデル | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/04-mathematical-economics/06-derivative-pricing/02-binomial.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 二項モデル {#econ:page-binomial-model keywords="Cox-Ross-Rubinstein binomial model, N periods, up factor u and down factor d, no arbitrage iff d < 1 + r < u, risk-neutral probability q = (1 + r - d)/(u - d), self-financing strategies, discounted wealth is a Q-martingale, replication by backward induction, delta hedge Delta_t = (V^u - V^d)/(S_t (u - d)), price as discounted risk-neutral expectation, binomial formula for European options, path-dependent claims, uniqueness of the arbitrage-free price"}
+
+前のページの 1 期間の基本定理を、多期間に広げる最も簡単なモデルが**二項モデル**（コックス・ロス・ルービンシュタイン, 1979）である。株価は毎期、$u$ 倍か $d$ 倍のどちらかになる。この単純なモデルで、(1) 無裁定の条件が $d<1+r<u$ であり、危険中立確率が $q=\frac{1+r-d}{u-d}$ で与えられること、(2) どんな派生証券も、株と安全資産の売買を毎期組み替える**自己資金調達的**な戦略で正確に複製できること（後ろ向きの帰納法と**デルタヘッジ**）、(3) その価格が危険中立確率のもとでの割り引いた期待値に等しく、ヨーロピアン・オプションでは二項分布の和で書けること、を証明する。このモデルは、連続時間のブラック–ショールズのモデル（\ref[ブラック–ショールズ]{econ:page-black-scholes}、予定）の離散版であり、実務でもアメリカン・オプションの計算などに使われる。
+
+## 記法と定義の確認 {#econ:sec-bn-notation}
+
+::: notation
+- 時点 $t=0,1,\dots,N$。標本空間 $\Omega=\{\mathrm u,\mathrm d\}^{N}$、$\omega=(\omega_{1},\dots,\omega_{N})$。$\mathcal F_{t}$ は最初の $t$ 個の成分で決まる事象の全体。
+- 有限の確率空間での条件付き期待値と、塔の性質 $E[E[X\mid\mathcal F_{t+1}]\mid\mathcal F_{t}]=E[X\mid\mathcal F_{t}]$（\ref{prb:conditional-expectation}）。
+- 1 期間の基本定理 \ref{econ:ftap-finite} と \ref{econ:replication-pricing}。
+:::
+
+## モデルと無裁定 {#econ:sec-bn-model}
+
+::: definition 二項モデル {#econ:binomial-model keywords="S_0 > 0, S_{t+1} = S_t u if omega_{t+1} = u and S_t d if omega_{t+1} = d with 0 < d < u; riskless rate r > -1; self-financing strategy: Delta_t (shares held over (t, t+1]) is F_t-measurable and wealth evolves by W_{t+1} = Delta_t S_{t+1} + (1 + r)(W_t - Delta_t S_t); a claim X is F_N-measurable" index="二項モデル|にこうもでる, CRR モデル|しーあーるあーるもでる, 自己資金調達的な戦略|じこしきんちょうたつてきなせんりゃく" refname="二項モデル"}
+$S_{0}>0$, $0<d<u$, $r>-1$ とし、株価を $S_{t+1}=S_{t}u$（$\omega_{t+1}=\mathrm u$）、$S_{t+1}=S_{t}d$（$\omega_{t+1}=\mathrm d$）で定める。
+1. **自己資金調達的な戦略**は、初期の資金 $W_{0}\in\mathbb{R}$ と、$\mathcal F_{t}$ 可測な株の保有量 $\Delta_{t}$（$t=0,\dots,N-1$）の組で、資産の価値は $W_{t+1}=\Delta_{t}S_{t+1}+(1+r)(W_{t}-\Delta_{t}S_{t})$ で変わる（株以外の資金はすべて安全資産で運用し、途中で資金を出し入れしない）。
+2. 時点 $N$ に $X(\omega)$ を払う契約（$\mathcal F_{N}$ 可測な $X$）を派生証券といい、$W_{N}=X$ となる戦略を複製戦略という。
+3. 自己資金調達的な戦略で、$W_{0}=0$, $W_{N}\ge0$, $P(W_{N}>0)>0$ となるものを裁定という（$P$ は $\Omega$ のすべての点に正の確率を与える）。
+:::
+
+::: intuition
+毎期、手元の資金で株を $\Delta_{t}$ 株持ち、残りを預金（負なら借金）にする。株価が動いたら、その時点の情報で保有量を組み替える。途中でお金を足したり引いたりしないのが「自己資金調達的」の意味である。
+:::
+
+::: lemma 危険中立確率と割り引いた資産価値のマルチンゲール性 {#econ:binomial-risk-neutral keywords="if d < 1 + r < u, q := (1 + r - d)/(u - d) is in (0, 1); under Q (independent steps with Q(up) = q) the discounted price S_t/(1 + r)^t and the discounted wealth W_t/(1 + r)^t of every self-financing strategy are martingales" index="危険中立確率|きけんちゅうりつかくりつ" refname="危険中立確率と割り引いた資産価値のマルチンゲール性"}
+$d<1+r<u$ とし、$q\defeq\frac{1+r-d}{u-d}$ とする。
+1. $0<q<1$ で、$qu+(1-q)d=1+r$。
+2. $Q$ を、各期の上がり下がりが独立で $Q(\omega_{t}=\mathrm u)=q$ の確率とすると、割り引いた株価 $\tilde S_{t}\defeq S_{t}/(1+r)^{t}$ と、任意の自己資金調達的な戦略の割り引いた価値 $\tilde W_{t}\defeq W_{t}/(1+r)^{t}$ は、$Q$ のもとで $(\mathcal F_{t})$ マルチンゲールである。
+:::
+
+::: intuition
+危険中立確率のもとでは、株は 1 期あたり平均して安全資産と同じ $1+r$ 倍になる。だから割り引いた株価は平均して変わらず（マルチンゲール）、株と預金を組み合わせた資産の割り引いた価値も平均して変わらない。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：$0<q<1$ で $qu+(1-q)d=1+r$】$d<1+r<u$ から分子と分母が正で、分子 $<$ 分母。$qu+(1-q)d=d+q(u-d)=1+r$。
+
+**Step 2（株価）.** $\mathcal F_{t}$ の上で $S_{t}$ は決まっていて、$\omega_{t+1}$ は $\mathcal F_{t}$ と独立なので $E_{Q}[S_{t+1}\mid\mathcal F_{t}]=S_{t}(qu+(1-q)d)=(1+r)S_{t}$。$(1+r)^{t+1}$ で割る。
+
+**Step 3（資産価値）.** $\tilde W_{t+1}-\tilde W_{t}=\Delta_{t}(\tilde S_{t+1}-\tilde S_{t})$（自己資金調達の式を $(1+r)^{t+1}$ で割って整理）。$\Delta_{t}$ は $\mathcal F_{t}$ 可測なので、Step 2 から $E_{Q}[\tilde W_{t+1}-\tilde W_{t}\mid\mathcal F_{t}]=\Delta_{t}E_{Q}[\tilde S_{t+1}-\tilde S_{t}\mid\mathcal F_{t}]=0$。
+:::
+
+::: theorem 二項モデルの無裁定条件 {#econ:binomial-no-arbitrage keywords="the binomial model is arbitrage-free iff d < 1 + r < u" index="二項モデルの無裁定|にこうもでるのむさいてい" refname="二項モデルの無裁定条件"}
+\ref{econ:binomial-model} の市場が無裁定であることと $d<1+r<u$ は同値である。
+:::
+
+::: intuition
+株がどちらに動いても安全資産より良い（$d\ge1+r$）なら、借金をして株を買えば必ず得をする。どちらに動いても悪い（$u\le1+r$）なら、株を空売りして預金すれば必ず得をする。その間にあるときだけ、ただ飯はない。
+:::
+
+::: proof
+**Step 1（⇐）.** 裁定 $W$ があるとすると、\ref{econ:binomial-risk-neutral} から $E_{Q}[\tilde W_{N}]=\tilde W_{0}=0$。$W_{N}\ge0$ で、$Q$ はすべての点に正の確率を与えるので $W_{N}=0$ がすべての点で成り立ち、$P(W_{N}>0)=0$ に反する。
+
+**Step 2（⇒）.** $d\ge1+r$ なら、$W_{0}=0$, $\Delta_{0}=1$、以後 $\Delta_{t}=0$ の戦略で $W_{1}=S_{1}-(1+r)S_{0}\ge0$、$\omega_{1}=\mathrm u$ では $S_{0}(u-1-r)>0$。その後は預金のまま $W_{N}=(1+r)^{N-1}W_{1}$。これは裁定。$u\le1+r$ なら $\Delta_{0}=-1$ で同様。
+:::
+
+## 複製と価格 {#econ:sec-bn-replication}
+
+::: theorem 二項モデルの複製と価格 {#econ:binomial-replication keywords="for every claim X define V_N = X and V_t = (q V_{t+1}(.., u) + (1 - q) V_{t+1}(.., d))/(1 + r); the strategy with W_0 = V_0 and Delta_t = (V_{t+1}(.., u) - V_{t+1}(.., d))/(S_t (u - d)) is self-financing and replicates X with W_t = V_t for all t; V_t = E_Q[X | F_t]/(1 + r)^(N - t); the arbitrage-free price is V_0 = E_Q[X]/(1 + r)^N, and every replicating strategy has this initial capital" index="デルタヘッジ|でるたへっじ, 後ろ向きの帰納法（価格付け）|うしろむきのきのうほう" refname="二項モデルの複製と価格"}
+$d<1+r<u$ とし、派生証券 $X$ について、$V_{N}\defeq X$ とし、$t=N-1,\dots,0$ について
+$$
+V_{t}\defeq\frac{qV_{t+1}^{\mathrm u}+(1-q)V_{t+1}^{\mathrm d}}{1+r},\qquad\Delta_{t}\defeq\frac{V_{t+1}^{\mathrm u}-V_{t+1}^{\mathrm d}}{S_{t}(u-d)}
+$$
+と定める。ここで $V_{t+1}^{\mathrm u}$, $V_{t+1}^{\mathrm d}$ は、最初の $t$ 個の成分を固定して $\omega_{t+1}=\mathrm u$, $\mathrm d$ としたときの $V_{t+1}$ の値（$V_{t}$ と $\Delta_{t}$ は $\mathcal F_{t}$ 可測）。
+1. $W_{0}=V_{0}$ と保有量 $\Delta_{t}$ の自己資金調達的な戦略は、すべての $t$ で $W_{t}=V_{t}$ をみたし、特に $X$ を複製する。
+2. $V_{t}=\frac{E_{Q}[X\mid\mathcal F_{t}]}{(1+r)^{N-t}}$、特に $V_{0}=\frac{E_{Q}[X]}{(1+r)^{N}}$。
+3. $X$ を複製する自己資金調達的な戦略の初期の資金は、すべて $V_{0}$ に等しい。
+:::
+
+::: intuition
+最後の時点から一歩ずつさかのぼり、各分岐点で「次の時点の二つの値を作り出す株と預金の組」を求める。株の保有量は、二つの値の差を株価の差で割ったもの（**デルタ**）である。こうして求めた元手は、危険中立確率での割り引いた期待値に等しく、どの複製の方法でも同じになる。
+:::
+
+::: proof
+**Step 1（1：一歩の検証）.** 【主張：$W_{t}=V_{t}$ なら $W_{t+1}=V_{t+1}$】自己資金調達の式から $W_{t+1}=\Delta_{t}S_{t}\bigl(\frac{S_{t+1}}{S_{t}}-(1+r)\bigr)+(1+r)V_{t}$。\ref{econ:binomial-risk-neutral} の 1 から $u-(1+r)=(1-q)(u-d)$、$d-(1+r)=-q(u-d)$。$\Delta_{t}S_{t}(u-d)=V_{t+1}^{\mathrm u}-V_{t+1}^{\mathrm d}$ と $(1+r)V_{t}=qV_{t+1}^{\mathrm u}+(1-q)V_{t+1}^{\mathrm d}$ を代入すると、上がった場合 $W_{t+1}=(1-q)(V^{\mathrm u}-V^{\mathrm d})+qV^{\mathrm u}+(1-q)V^{\mathrm d}=V^{\mathrm u}$、下がった場合 $W_{t+1}=-q(V^{\mathrm u}-V^{\mathrm d})+qV^{\mathrm u}+(1-q)V^{\mathrm d}=V^{\mathrm d}$（添字 $t+1$ を省いた）。$W_{0}=V_{0}$ から帰納法で、すべての $t$ で $W_{t}=V_{t}$、特に $W_{N}=X$。
+
+**Step 2（2）.** $\omega_{t+1}$ は $\mathcal F_{t}$ と独立で $Q(\omega_{t+1}=\mathrm u)=q$ なので、$V_{t}=\frac{E_{Q}[V_{t+1}\mid\mathcal F_{t}]}{1+r}$。$t=N$ から帰納法で、$V_{t+1}=\frac{E_{Q}[X\mid\mathcal F_{t+1}]}{(1+r)^{N-t-1}}$ なら、塔の性質から $V_{t}=\frac{E_{Q}[X\mid\mathcal F_{t}]}{(1+r)^{N-t}}$。
+
+**Step 3（3）.** 任意の複製の戦略 $W'$ について、\ref{econ:binomial-risk-neutral} の 2 から $W'_{0}=E_{Q}[\tilde W'_{N}]=\frac{E_{Q}[X]}{(1+r)^{N}}=V_{0}$。
+:::
+
+::: corollary ヨーロピアン・オプションの二項公式 {#econ:binomial-option-formula keywords="for X = f(S_N), V_0 = (1 + r)^(-N) sum_{k=0}^N binom(N, k) q^k (1 - q)^(N - k) f(S_0 u^k d^(N - k)); for the call f(s) = (s - K)^+ the sum runs over k with S_0 u^k d^(N - k) > K" index="二項公式（オプション）|にこうこうしき, ヨーロピアン・オプション|よーろぴあんおぷしょん, コール・オプション|こーるおぷしょん" refname="ヨーロピアン・オプションの二項公式"}
+$X=f(S_{N})$（満期の株価だけで決まる支払い）なら
+$$
+V_{0}=\frac1{(1+r)^{N}}\sum_{k=0}^{N}\binom Nk q^{k}(1-q)^{N-k}f\bigl(S_{0}u^{k}d^{N-k}\bigr).
+$$
+特に、行使価格 $K$ のコール・オプション $f(s)=(s-K)^{+}$ では、和は $S_{0}u^{k}d^{N-k}>K$ となる $k$ に限られる。
+:::
+
+::: intuition
+満期の株価は、上がった回数 $k$ だけで決まり、危険中立確率のもとで $k$ は二項分布にしたがう。価格は、各 $k$ での支払いをその確率で平均し、割り引いたものである。
+:::
+
+::: proof
+**Step 1.** $S_{N}=S_{0}u^{k}d^{N-k}$（$k$ は上がった回数）で、$Q$ のもとで $k$ は二項分布 $\mathrm{Bin}(N,q)$ にしたがう。\ref{econ:binomial-replication} の 2 に代入する。
+:::
+
+::: hypcheck
+- **$d<1+r<u$**：無裁定（\ref{econ:binomial-no-arbitrage}）と、$q\in(0,1)$ に使った。
+- **株価の動きが二通り**：各分岐で、二つの値を株と預金の 2 個の資産で作れること（Step 1 の連立方程式が解けること）に本質的に使った。三通り以上の動きでは一般に複製できず、市場は不完備になる（\ref[不完備市場]{econ:page-incomplete-markets}、予定）。
+- **摩擦のない市場**：取引の費用がなく、任意の量を売買できることを仮定した。デルタヘッジは毎期の組み替えを必要とするので、取引の費用があると複製の費用は上がる。
+:::
+
+## 問題 {#econ:sec-bn-problems}
+
+::: problem {#econ:prob-bn-two-period}
+$S_{0}=100$, $u=1.2$, $d=0.9$, $r=0.05$, $N=2$ のとき、行使価格 $100$ のコールの価格と、時点 $0$ のデルタを求めよ。
+:::
+
+::: solution
+$q=\frac{1.05-0.9}{0.3}=0.5$。満期の株価は $144,108,81$、支払いは $44,8,0$。時点 $1$ の値は、上がった後 $V^{\mathrm u}=\frac{0.5\cdot44+0.5\cdot8}{1.05}\approx24.76$、下がった後 $V^{\mathrm d}=\frac{0.5\cdot8}{1.05}\approx3.81$。$V_{0}=\frac{0.5(24.76+3.81)}{1.05}\approx13.61$。デルタは $\Delta_{0}=\frac{24.76-3.81}{100\cdot0.3}\approx0.698$ 株。
+:::
+
+::: problem {#econ:prob-bn-put-call}
+同じ設定で、行使価格 $100$ のプット $(100-S_{2})^{+}$ の価格を二項公式で求め、プット–コール・パリティ $C-P=S_{0}-\frac{100}{(1.05)^{2}}$ を確かめよ。
+:::
+
+::: solution
+支払いは $0,0,19$ で、$P=\frac{0.25\cdot19}{1.1025}\approx4.31$。$C-P\approx13.61-4.31=9.30$、$S_{0}-\frac{100}{1.1025}\approx100-90.70=9.30$。一致する（$(S-K)^{+}-(K-S)^{+}=S-K$ の期待値を割り引いたもの）。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 複製の定理（1）は、実際の確率 $P$ も危険中立確率 $Q$ も使わない純粋な代数である（Step 1）。$Q$ は、元手の式（2）と一意性（3）を簡潔に表すための道具にすぎない。
+
+**前提を変えると（ここでは証明しない）.**
+- **ブラック–ショールズへの収束**：期間 $T$ を $N$ 等分し、$u=e^{\sigma\sqrt{T/N}}$, $d=e^{-\sigma\sqrt{T/N}}$, $1+r=e^{\rho T/N}$ として $N\to\infty$ とすると、二項公式のコールの価格はブラック–ショールズの公式に収束する（中心極限定理による）。
+- **経路依存の派生証券**：アジア・オプション（平均価格で決まる）などでは、$V_{t}$ は株価だけでなく経路に依存するので、計算量は $2^{N}$ に増えうる。
+
+**出典.** Cox–Ross–Rubinstein, "Option Pricing: A Simplified Approach", J. Financ. Econ. 7 (1979)。
+
+**高い視点から：木の上の線形代数.** 二項の木の各分岐点で解いているのは、2 元 1 次方程式（株と預金で二つの値を作る）で、木全体では、それを葉から根に向かって合成している。危険中立確率は、各分岐点での状態価格（\ref{econ:second-ftap-finite}）を確率として正規化したもので、木の上の価格付けは、状態価格を経路に沿って掛け合わせたものの和である。比喩で言えば、木の各分岐で「どちらに転んでもちょうど合う賭け」を作り続けることで、遠い将来の複雑な支払いを、今日の一つの値段にたたみ込んでいる。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \ref[演習]{econ:sec-bn-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=b5ace0d0"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
