@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>金利の期間構造とバシチェック・モデル | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/04-mathematical-economics/07-portfolio-risk/05-vasicek.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 金利の期間構造とバシチェック・モデル {#econ:page-vasicek keywords="term structure of interest rates, short rate, zero-coupon bond price P(0, T) = E_Q[exp(-int_0^T r dt)], yield curve, Vasicek model dr = kappa (theta - r) dt + sigma dW under Q, mean reversion, integrated short rate is Gaussian, closed-form bond price exp(A(T) - B(T) r_0) with B(T) = (1 - e^{-kappa T})/kappa, affine yields, long yield theta - sigma^2/(2 kappa^2), negative rates have positive probability"}
+
+金利は満期によって異なる。1 年もの、10 年もの、30 年ものの国債の利回りを満期に対して並べた曲線を**イールド・カーブ**（金利の期間構造）という。期間構造のモデルの出発点は、ごく短い期間の金利（**瞬間的な短期金利** $r_{t}$）の動きを確率過程で表し、満期 $T$ に 1 を払う割引債の価格を、危険中立測度のもとでの割り引いた期待値
+$$
+P(0,T)=E_{Q}\Bigl[\exp\Bigl(-\int_{0}^{T}r_{t}dt\Bigr)\Bigr]
+$$
+として求めることである（\ref{econ:replication-pricing} と同じ考え方を連続時間の金利に当てはめたもの）。このページでは、短期金利が平均に引き戻されるオルンシュタイン–ウーレンベック過程にしたがう**バシチェック・モデル**（1977）で、(1) 短期金利の積分が正規分布にしたがうこと、(2) 割引債の価格が $\exp(A(T)-B(T)r_{0})$ の閉じた形になり、利回りが現在の短期金利の 1 次関数（アフィン）になること、(3) 長期の利回りが一定の値に近づくことを証明し、(4) このモデルでは金利が負になる確率が正であることを、限界として述べる。
+
+## 記法と定義の確認 {#econ:sec-va-notation}
+
+::: notation
+- $(\Omega,\mathcal F,(\mathcal F_{t}),Q)$ 上の $(\mathcal F_{t})$ ブラウン運動 $W$。ここでは短期金利のモデルを最初から危険中立測度 $Q$ のもとで与える。
+- \ref{prb:ornstein-uhlenbeck} を使う：確定的な $h\in L^{2}$ について $\int_{0}^{t}h\,dW\sim N(0,\int_{0}^{t}h^{2})$。
+- 正規分布の積率母関数：$X\sim N(m,v)$ なら $E[e^{-X}]=e^{-m+v/2}$。
+- $B(\tau)\defeq\frac{1-e^{-\kappa\tau}}\kappa$。
+:::
+
+## バシチェック・モデル {#econ:sec-va-model}
+
+::: definition バシチェック・モデル {#econ:vasicek-model keywords="dr = kappa (theta - r) dt + sigma dW with kappa > 0, theta in R, sigma > 0, r_0 given; solution r_t = theta + e^{-kappa t}(r_0 - theta) + sigma int_0^t e^{-kappa(t - s)} dW_s; zero-coupon bond price P(0, T) = E_Q exp(-int_0^T r_t dt), yield y(T) = -log P(0, T)/T" index="バシチェック・モデル|ばしちぇっくもでる, 短期金利|たんききんり, 割引債|わりびきさい, イールド・カーブ|いーるどかーぶ, 金利の期間構造|きんりのきかんこうぞう, 平均回帰|へいきんかいき" refname="バシチェック・モデル"}
+短期金利 $r$ が $Q$ のもとで
+$$
+dr_{t}=\kappa(\theta-r_{t})dt+\sigma dW_{t},\qquad r_{0}\in\mathbb{R}\quad(\kappa>0,\ \theta\in\mathbb{R},\ \sigma>0)
+$$
+にしたがうとする。満期 $T$ に 1 を払う**割引債**の価格を $P(0,T)\defeq E_{Q}\bigl[\exp(-\int_{0}^{T}r_{t}dt)\bigr]$、**利回り**を $y(T)\defeq-\frac1T\log P(0,T)$ とする。
+:::
+
+::: intuition
+金利は長期的な水準 $\theta$ に、速さ $\kappa$ で引き戻されながら、ランダムにゆらぐ。金利が高すぎれば景気が冷えて下がり、低すぎれば上がる、という経験則を、ばねのような引き戻しで表している。
+:::
+
+::: lemma 短期金利とその積分の分布 {#econ:vasicek-integrated-rate keywords="r_t = theta + e^{-kappa t}(r_0 - theta) + sigma int_0^t e^{-kappa(t - s)} dW_s; int_0^T r_t dt = theta T + (r_0 - theta) B(T) + (sigma/kappa) int_0^T (1 - e^{-kappa(T - s)}) dW_s is Gaussian with mean theta T + (r_0 - theta) B(T) and variance (sigma^2/kappa^2)(T - B(T)) - sigma^2 B(T)^2/(2 kappa)" index="短期金利の積分|たんききんりのせきぶん" refname="短期金利とその積分の分布"}
+1. $r_{t}=\theta+e^{-\kappa t}(r_{0}-\theta)+\sigma\int_{0}^{t}e^{-\kappa(t-s)}dW_{s}$。
+2. $I_{T}\defeq\int_{0}^{T}r_{t}dt=\theta T+(r_{0}-\theta)B(T)+\frac\sigma\kappa\int_{0}^{T}\bigl(1-e^{-\kappa(T-s)}\bigr)dW_{s}$。
+3. $I_{T}$ は正規分布にしたがい、平均は $m_{T}\defeq\theta T+(r_{0}-\theta)B(T)$、分散は $v_{T}\defeq\frac{\sigma^{2}}{\kappa^{2}}\bigl(T-B(T)\bigr)-\frac{\sigma^{2}B(T)^{2}}{2\kappa}$。
+:::
+
+::: intuition
+短期金利は、初期値から長期の水準への決定的な戻りと、過去のゆらぎを指数的に忘れながら足し合わせたものである。その時間積分も、ゆらぎの重みつきの和なので正規分布になる。
+:::
+
+::: proof
+**Step 1（1）.** $X_{t}\defeq r_{t}-\theta$ は $dX=-\kappa X\,dt+\sigma dW$, $X_{0}=r_{0}-\theta$ をみたすので、\ref{prb:ornstein-uhlenbeck} の 2 から。
+
+**Step 2（2）.** 方程式を積分すると $r_{T}-r_{0}=\kappa\theta T-\kappa I_{T}+\sigma W_{T}$、すなわち $\kappa I_{T}=\kappa\theta T+\sigma W_{T}-(r_{T}-r_{0})$。1 から $r_{T}-r_{0}=(\theta-r_{0})(1-e^{-\kappa T})+\sigma\int_{0}^{T}e^{-\kappa(T-s)}dW_{s}$。代入し、$\sigma W_{T}=\sigma\int_{0}^{T}1\,dW_{s}$ とまとめると、$\kappa I_{T}=\kappa\theta T+(r_{0}-\theta)(1-e^{-\kappa T})+\sigma\int_{0}^{T}(1-e^{-\kappa(T-s)})dW_{s}$。$\kappa$ で割る。
+
+**Step 3（3）.** 2 の確率積分の被積分関数は確定的なので、\ref{prb:ornstein-uhlenbeck} の 1 から平均 $0$、分散 $\frac{\sigma^{2}}{\kappa^{2}}\int_{0}^{T}(1-e^{-\kappa u})^{2}du$ の正規分布。$\int_{0}^{T}(1-e^{-\kappa u})^{2}du=T-2B(T)+\frac{1-e^{-2\kappa T}}{2\kappa}$ で、$e\defeq e^{-\kappa T}$ とおくと $\frac{1-e^{2}}{2\kappa}=\frac{(1-e)(1+e)}{2\kappa}=B(T)-\frac{\kappa B(T)^{2}}2$（$(1-e)\bigl(1-\frac{1-e}2\bigr)=\frac{(1-e)(1+e)}2$ を使う）。よって積分は $T-B(T)-\frac{\kappa B(T)^{2}}2$。
+:::
+
+::: theorem バシチェック・モデルの割引債の価格 {#econ:vasicek-bond-price keywords="P(0, T) = exp(A(T) - B(T) r_0) with A(T) = (theta - sigma^2/(2 kappa^2))(B(T) - T) - sigma^2 B(T)^2/(4 kappa); the yield y(T) is affine in r_0; y(T) -> theta - sigma^2/(2 kappa^2) as T -> infinity; Q(r_t < 0) > 0 for every t > 0" index="アフィン型の期間構造|あふぃんがたのきかんこうぞう, 長期金利|ちょうききんり, 負の金利|ふのきんり" refname="バシチェック・モデルの割引債の価格"}
+\ref{econ:vasicek-model} で、
+1. $P(0,T)=\exp\bigl(A(T)-B(T)r_{0}\bigr)$、$A(T)\defeq\bigl(\theta-\frac{\sigma^{2}}{2\kappa^{2}}\bigr)(B(T)-T)-\frac{\sigma^{2}B(T)^{2}}{4\kappa}$。
+2. 利回り $y(T)=\frac{B(T)}Tr_{0}-\frac{A(T)}T$ は $r_{0}$ の 1 次関数で、$T\to\infty$ のとき $y_{\infty}\defeq\theta-\frac{\sigma^{2}}{2\kappa^{2}}$ に収束する。
+3. すべての $t>0$ で $Q(r_{t}<0)>0$。
+:::
+
+::: intuition
+割引債の価格は、金利の積分の指数の期待値で、正規分布の積率母関数で求まる。分散の項 $\frac{v_{T}}2$ は、金利の不確実性が債券の価格を押し上げる（凸性）効果で、そのために長期の利回りは長期の金利の水準 $\theta$ より $\frac{\sigma^{2}}{2\kappa^{2}}$ だけ低くなる。短期金利が正規分布にしたがうので、負の値も正の確率でとる。
+:::
+
+::: proof
+**Step 1（1）.** \ref{econ:vasicek-integrated-rate} の 3 と積率母関数から $P(0,T)=E_{Q}[e^{-I_{T}}]=\exp(-m_{T}+\frac{v_{T}}2)$。$-m_{T}+\frac{v_{T}}2=-r_{0}B(T)-\theta(T-B(T))+\frac{\sigma^{2}}{2\kappa^{2}}(T-B(T))-\frac{\sigma^{2}B(T)^{2}}{4\kappa}=-B(T)r_{0}+A(T)$。
+
+**Step 2（2）.** $y(T)=-\frac{A(T)-B(T)r_{0}}T$。$T\to\infty$ で $B(T)\to\frac1\kappa$（有界）なので $\frac{B(T)}T\to0$、$\frac{A(T)}T\to-\bigl(\theta-\frac{\sigma^{2}}{2\kappa^{2}}\bigr)$。
+
+**Step 3（3）.** \ref{econ:vasicek-integrated-rate} の 1 から $r_{t}$ は正規分布で、分散 $\frac{\sigma^{2}}{2\kappa}(1-e^{-2\kappa t})>0$。正規分布はすべての区間に正の確率を与える。
+:::
+
+::: remark
+**時刻 $t$ での価格.** 同じ議論を時刻 $t$ から始めると、$P(t,T)\defeq E_{Q}[\exp(-\int_{t}^{T}r_{s}ds)\mid\mathcal F_{t}]=\exp\bigl(A(T-t)-B(T-t)r_{t}\bigr)$ となる（ブラウン運動の増分が $\mathcal F_{t}$ と独立であることを使う。ここでは条件付き期待値の議論を省略する）。このとき割り引いた債券の価格 $e^{-\int_{0}^{t}r_{s}ds}P(t,T)$ は $Q$ マルチンゲールで、債券の価格の体系は無裁定である（危険中立測度での期待値として定義したことからの帰結）。
+:::
+
+::: hypcheck
+- **モデルを $Q$ のもとで与えたこと**：実際の確率 $P$ のもとでの金利の動きと $Q$ のもとでの動きは、金利の危険への報酬（市場価格のリスク）の分だけドリフトが異なる。ここでは $Q$ のパラメータを直接与えたので、$\theta$ は実際の長期の平均とは限らない。
+- **$\kappa>0$**：平均回帰と、$B(T)$ が有界であること（Step 2 の極限）に使った。
+- **正規性**：閉じた形の価格（Step 1）に本質的に使った。そのために負の金利が正の確率で生じる（3）。金利が負にならないモデル（コックス–インガソル–ロス、平方根過程）では、価格は別の閉じた形になる（補足）。
+:::
+
+## 問題 {#econ:sec-va-problems}
+
+::: problem {#econ:prob-va-sigma-zero}
+$\sigma\to0$ の極限で、割引債の価格が $\exp(-\int_{0}^{T}\bar r_{t}dt)$（$\bar r_{t}=\theta+e^{-\kappa t}(r_{0}-\theta)$）に一致することを確かめよ。
+:::
+
+::: solution
+$\sigma=0$ では $A(T)=\theta(B(T)-T)$ で、$\log P=\theta(B-T)-Br_{0}=-\theta T-(r_{0}-\theta)B=-m_{T}$。$\int_{0}^{T}\bar r_{t}dt=\theta T+(r_{0}-\theta)B(T)=m_{T}$ なので一致する。金利が確定的なら、割引債の価格は金利の積分の指数にほかならない。
+:::
+
+::: problem {#econ:prob-va-numbers}
+$\kappa=0.5$, $\theta=0.03$, $\sigma=0.01$ のとき、長期の利回り $y_{\infty}$ を求めよ。また $r_{0}=0.01$ のとき、10 年の割引債の利回りを求めよ（$e^{-5}\approx0.0067$）。
+:::
+
+::: solution
+$y_{\infty}=0.03-\frac{0.0001}{2\times0.25}=0.03-0.0002=0.0298$。$B(10)=\frac{1-0.0067}{0.5}\approx1.9865$、$A(10)=0.0298\times(1.9865-10)-\frac{0.0001\times1.9865^{2}}{2}\approx-0.2388-0.0002=-0.2390$。$y(10)=\frac{1.9865\times0.01+0.2390}{10}\approx0.0259$（約 2.59%）。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 割引債の価格の計算は、短期金利のモデルが無裁定であることを使わない（定義から無裁定になる）。
+
+**前提を変えると（ここでは証明しない）.**
+- **コックス–インガソル–ロス・モデル**：$dr=\kappa(\theta-r)dt+\sigma\sqrt r\,dW$ では、$2\kappa\theta\ge\sigma^{2}$ なら金利は正のままで、割引債の価格はやはり $\exp(A-Br_{0})$ の形（$A,B$ はリッカチ方程式の解）になる（Cox–Ingersoll–Ross, Econometrica 53 (1985)）。
+- **ハル–ホワイト・モデル**：$\theta$ を時間の関数にすると、今日の観測されたイールド・カーブにモデルを正確に合わせられる。
+- **期間構造の主成分**：実際のイールド・カーブの変動の大部分は、水準・傾き・曲率の三つの成分で説明される、と一般に言われている。
+
+**出典.** Vasicek, "An Equilibrium Characterization of the Term Structure", J. Financ. Econ. 5 (1977)。
+
+**高い視点から：アフィン構造.** バシチェック・モデルの債券の価格が $\exp(A-Br_{0})$ と、状態変数の指数アフィン関数になるのは、短期金利の方程式の係数が状態について 1 次（アフィン）だからで、同じ構造をもつモデル（アフィン型の期間構造モデル）では、価格は常にこの形になり、$A$, $B$ は常微分方程式で決まる。比喩で言えば、金利はばねに繋がれた浮きで、債券の価格は「浮きが将来どの高さを通るか」の平均的な通行料である。ばねが強い（$\kappa$ が大きい）ほど、今の浮きの高さ $r_{0}$ の影響は早く忘れられ、遠い満期の利回りは浮きの平均の高さで決まる。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \ref[演習]{econ:sec-va-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=b5ace0d0"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
