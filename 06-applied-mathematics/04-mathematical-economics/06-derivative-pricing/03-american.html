@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>アメリカン・オプション | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/04-mathematical-economics/06-derivative-pricing/03-american.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# アメリカン・オプション {#econ:page-american-options keywords="American options in the binomial model, early exercise, discounted payoff process, Snell envelope U_t = max(G_t, E_Q[U_{t+1} | F_t]), smallest supermartingale dominating the payoff, optimal stopping time tau* = min{t : U_t = G_t}, value as sup over stopping times, superhedging via Doob decomposition and replication, minimal superhedging capital, American put early exercise example, American call on a non-dividend stock equals the European call (Merton) via Jensen and the submartingale property"}
+
+ヨーロピアン・オプションは満期にしか権利を行使できないが、**アメリカン・オプション**は満期までの好きな時点で行使できる。いつ行使するのが最善か、そしてその権利の価格はいくらか。これは**最適停止**の問題で、答えは**スネル包絡**（支払いを上から押さえる最小の優マルチンゲール）で与えられる。
+
+このページでは、\ref{econ:page-binomial-model} の枠組みの中で、(1) スネル包絡を後ろ向きの帰納法で定め、それが割り引いた支払いを上から押さえる最小の優マルチンゲールであること、(2) スネル包絡が初めて支払いに一致する時点で行使するのが最適で、その価値が「あらゆる停止時刻での割り引いた期待支払いの上限」に等しいこと、(3) 売り手は、この価値を元手に、いつ行使されても支払える自己資金調達的な戦略（**超過ヘッジ**）を作れ、それより少ない元手では作れないこと、を証明する。さらに、(4) 配当のない株のアメリカン・コールは、満期まで行使しないのが最適で、ヨーロピアン・コールと同じ価格になることを示す（一方、プットでは早期行使が最適になりうる）。
+
+## 記法と定義の確認 {#econ:sec-am-notation}
+
+::: notation
+- 記号（$q$, $Q$, $\mathcal F_{t}$, 自己資金調達的な戦略）は \ref{econ:binomial-model}, \ref{econ:binomial-risk-neutral}。
+- 停止時刻 $\tau$（$\{\tau=t\}\in\mathcal F_{t}$、値は $\{0,\dots,N\}$）、優マルチンゲール（$E[X_{t+1}\mid\mathcal F_{t}]\le X_{t}$）、任意抽出定理 \ref{prb:optional-stopping}、ドゥーブ分解 \ref{prb:doob-decomposition}。
+- 凸関数についての条件付きイェンセンの不等式 $E[\phi(X)\mid\mathcal F]\ge\phi(E[X\mid\mathcal F])$（ここでは $\phi(x)=(x-K)^{+}$ に、有限の確率空間で使う）。
+:::
+
+## スネル包絡 {#econ:sec-am-snell}
+
+::: definition アメリカン・オプションとスネル包絡 {#econ:snell-envelope keywords="adapted payoff process g_t (paid if exercised at t), discounted payoff G_t = g_t/(1 + r)^t; Snell envelope U_N = G_N, U_t = max(G_t, E_Q[U_{t+1} | F_t]); tau* = min{t : U_t = G_t}" index="アメリカン・オプション|あめりかんおぷしょん, スネル包絡|すねるほうらく, 最適停止|さいてきていし, 早期行使|そうきこうし" refname="アメリカン・オプションとスネル包絡"}
+二項モデルで、時点 $t$ に行使すると $g_{t}$（$\mathcal F_{t}$ 可測）を受け取れる契約を**アメリカン・オプション**という（例：プット $g_{t}=(K-S_{t})^{+}$）。割り引いた支払いを $G_{t}\defeq g_{t}/(1+r)^{t}$ とし、
+$$
+U_{N}\defeq G_{N},\qquad U_{t}\defeq\max\bigl(G_{t},E_{Q}[U_{t+1}\mid\mathcal F_{t}]\bigr)\quad(t=N-1,\dots,0)
+$$
+で定めた過程 $U$ を $G$ の**スネル包絡**という。$\tau^{*}\defeq\min\{t:U_{t}=G_{t}\}$ とする（$U_{N}=G_{N}$ なので $\tau^{*}\le N$）。
+:::
+
+::: intuition
+各時点で、「今行使して得られる額」と「行使せずに待った場合の価値」を比べ、大きい方をその時点の価値とする。待った場合の価値は、次の時点の価値の危険中立確率での期待値（割り引いた単位で）である。最後の時点では行使するしかない。
+:::
+
+::: theorem スネル包絡の性質 {#econ:snell-properties keywords="U is a Q-supermartingale with U >= G, and it is the smallest such: any supermartingale Y >= G satisfies Y >= U; the stopped process U_{t ^ tau*} is a martingale; U_0 = E_Q[G_{tau*}] = max over stopping times tau of E_Q[G_tau]" index="スネル包絡の最小性|すねるほうらくのさいしょうせい, 最適停止時刻|さいてきていしじこく" refname="スネル包絡の性質"}
+\ref{econ:snell-envelope} の設定で、
+1. $U$ は $Q$ のもとで優マルチンゲールで $U\ge G$。$Y\ge G$ をみたす任意の優マルチンゲール $Y$ について $Y\ge U$。
+2. 停止過程 $(U_{t\wedge\tau^{*}})_{t}$ はマルチンゲールである。
+3. $U_{0}=E_{Q}[G_{\tau^{*}}]=\max_{\tau}E_{Q}[G_{\tau}]$（$\tau$ は値が $\{0,\dots,N\}$ の停止時刻全体を動く）。
+:::
+
+::: intuition
+スネル包絡は「いつでも行使できる」ことの価値で、行使の機会がある限り、時間とともに平均して減る（優マルチンゲール）。支払いを上から押さえる優マルチンゲールの中で最小のものが、ちょうど最適な行使の価値になる。価値が支払いに追いつくまでは、待つことの価値が上回っているので、その間の価値は平均して変わらない（マルチンゲール）。
+:::
+
+::: proof
+**Step 1（1：優マルチンゲール）.** 定義から $U_{t}\ge E_{Q}[U_{t+1}\mid\mathcal F_{t}]$ かつ $U_{t}\ge G_{t}$。
+
+**Step 2（1：最小性）.** 【主張：$Y_{t}\ge U_{t}$】$t=N$ では $Y_{N}\ge G_{N}=U_{N}$。$Y_{t+1}\ge U_{t+1}$ なら、$Y_{t}\ge E_{Q}[Y_{t+1}\mid\mathcal F_{t}]\ge E_{Q}[U_{t+1}\mid\mathcal F_{t}]$ かつ $Y_{t}\ge G_{t}$ なので、$Y_{t}\ge U_{t}$。
+
+**Step 3（2）.** $U_{(t+1)\wedge\tau^{*}}-U_{t\wedge\tau^{*}}=\mathbf 1_{\{\tau^{*}>t\}}(U_{t+1}-U_{t})$。$\{\tau^{*}>t\}\in\mathcal F_{t}$ の上では $U_{t}>G_{t}$ なので $U_{t}=E_{Q}[U_{t+1}\mid\mathcal F_{t}]$。よって条件付き期待値は $\mathbf 1_{\{\tau^{*}>t\}}\bigl(E_{Q}[U_{t+1}\mid\mathcal F_{t}]-U_{t}\bigr)=0$。
+
+**Step 4（3）.** 2 から $U_{0}=E_{Q}[U_{\tau^{*}}]=E_{Q}[G_{\tau^{*}}]$（$U_{\tau^{*}}=G_{\tau^{*}}$）。任意の停止時刻 $\tau\le N$ について、\ref{prb:optional-stopping} の 2（優マルチンゲールに、符号を反転して適用）から $E_{Q}[U_{\tau}]\le U_{0}$、$U_{\tau}\ge G_{\tau}$ なので $E_{Q}[G_{\tau}]\le U_{0}$。
+:::
+
+## 超過ヘッジと価格 {#econ:sec-am-hedge}
+
+::: theorem アメリカン・オプションの価格と超過ヘッジ {#econ:american-superhedge keywords="the seller can, starting from capital U_0, follow a self-financing strategy whose discounted wealth W~ satisfies W~_t >= G_t for all t (superhedge); any self-financing strategy with W~_t >= G_t for all t has W_0 >= U_0; hence U_0 is the fair (arbitrage-free) price" index="超過ヘッジ|ちょうかへっじ, アメリカン・オプションの価格|あめりかんおぷしょんのかかく" refname="アメリカン・オプションの価格と超過ヘッジ"}
+\ref{econ:snell-envelope} の設定で、
+1. 初期の資金 $U_{0}$ から始めて、割り引いた価値 $\tilde W$ がすべての時点で $\tilde W_{t}\ge G_{t}$ をみたす自己資金調達的な戦略がある。
+2. すべての時点で $\tilde W_{t}\ge G_{t}$ をみたす自己資金調達的な戦略の初期の資金は $U_{0}$ 以上である。
+:::
+
+::: intuition
+売り手は、買い手がいつ行使しても支払えるように備えなければならない。スネル包絡を「平均して変わらない部分（マルチンゲール）」と「時間とともに減る部分」に分けると、前者は株と預金で複製でき、それはスネル包絡以上、したがって支払い以上の価値を保つ。逆に、それより少ない元手で備えると、買い手が最適な時点で行使したときに足りなくなる。
+:::
+
+::: proof
+**Step 1（ドゥーブ分解）.** \ref{prb:doob-decomposition} を $-U$（劣マルチンゲール）に適用すると、$U_{t}=U_{0}+M_{t}-A_{t}$ で、$M$ は $M_{0}=0$ のマルチンゲール、$A$ は $A_{0}=0$ の可予測な非減少過程。
+
+**Step 2（1：マルチンゲールの複製）.** 派生証券 $X\defeq(1+r)^{N}(U_{0}+M_{N})$ を考える。\ref{econ:binomial-replication} から、元手 $\frac{E_{Q}[X]}{(1+r)^{N}}=U_{0}$ でこれを複製する自己資金調達的な戦略があり、その割り引いた価値は $\tilde W_{t}=\frac{E_{Q}[X\mid\mathcal F_{t}]}{(1+r)^{N}}=U_{0}+M_{t}$。$A_{t}\ge0$ なので $\tilde W_{t}=U_{t}+A_{t}\ge U_{t}\ge G_{t}$。
+
+**Step 3（2）.** 割り引いた価値 $\tilde W$ は $Q$ マルチンゲール（\ref{econ:binomial-risk-neutral}）で、$\tilde W_{t}\ge G_{t}$。\ref{prb:optional-stopping} から $W_{0}=E_{Q}[\tilde W_{\tau^{*}}]\ge E_{Q}[G_{\tau^{*}}]=U_{0}$（\ref{econ:snell-properties} の 3）。
+:::
+
+## アメリカン・コール {#econ:sec-am-call}
+
+::: theorem 配当のない株のアメリカン・コールは早期行使しない {#econ:american-call-no-early-exercise keywords="if r >= 0 the discounted call payoff (S_t - K)^+/(1 + r)^t is a Q-submartingale (conditional Jensen), so E_Q[G_tau] <= E_Q[G_N] for every stopping time and the American call is worth exactly the European call; early exercise is never strictly better" index="アメリカン・コール|あめりかんこーる, 早期行使の不利|そうきこうしのふり" refname="配当のない株のアメリカン・コールは早期行使しない"}
+二項モデルで $r\ge0$ とし、$g_{t}=(S_{t}-K)^{+}$（$K>0$）とする。このとき $G_{t}=g_{t}/(1+r)^{t}$ は $Q$ 劣マルチンゲールで、すべての停止時刻 $\tau\le N$ について $E_{Q}[G_{\tau}]\le E_{Q}[G_{N}]$。したがってアメリカン・コールの価値 $U_{0}$ はヨーロピアン・コールの価格 $\frac{E_{Q}[(S_{N}-K)^{+}]}{(1+r)^{N}}$ に等しい。
+:::
+
+::: intuition
+コールを今行使すると $S_{t}-K$ を得るが、満期まで待てば、行使価格 $K$ の支払いを後に延ばせて利息の分だけ得をし、しかも株価が下がった場合の損失は避けられる（オプションの性質）。だから、配当がない限り、早く行使する理由がない。プットでは逆に、早く行使して $K$ を受け取れば利息が得られるので、早期行使が最適になりうる。
+:::
+
+::: proof
+**Step 1（劣マルチンゲール性）.** 【主張：$E_{Q}[g_{t+1}\mid\mathcal F_{t}]\ge(1+r)g_{t}$】条件付きイェンセンの不等式と \ref{econ:binomial-risk-neutral} の Step 2 から、
+$$
+E_{Q}[(S_{t+1}-K)^{+}\mid\mathcal F_{t}]\ge\bigl(E_{Q}[S_{t+1}\mid\mathcal F_{t}]-K\bigr)^{+}=\bigl((1+r)S_{t}-K\bigr)^{+}.
+$$
+$(1+r)S_{t}-K-(1+r)(S_{t}-K)=rK\ge0$ なので $(1+r)S_{t}-K\ge(1+r)(S_{t}-K)$。$x\mapsto x^{+}$ は非減少なので、右辺は $\bigl((1+r)(S_{t}-K)\bigr)^{+}=(1+r)g_{t}$ 以上。$(1+r)^{t+1}$ で割ると $E_{Q}[G_{t+1}\mid\mathcal F_{t}]\ge G_{t}$。
+
+**Step 2（停止時刻）.** \ref{prb:optional-stopping} の 2（劣マルチンゲール、$\tau\le N$）から $E_{Q}[G_{\tau}]\le E_{Q}[G_{N}]$。\ref{econ:snell-properties} の 3 から $U_{0}=\max_{\tau}E_{Q}[G_{\tau}]=E_{Q}[G_{N}]$。
+:::
+
+::: hypcheck
+- **有限の期間と二項モデル**：スネル包絡の後ろ向きの定義と、超過ヘッジの複製（Step 2、完備性）に使った。不完備な市場では、超過ヘッジの費用は危険中立測度の上限で与えられる（\ref[不完備市場]{econ:page-incomplete-markets}、予定）。
+- **$r\ge0$ と配当なし（コール）**：Step 1 の $rK\ge0$ に使った。配当があると株価の期待成長が下がり、配当の直前の早期行使が最適になりうる。負の金利ではプットとコールの役割の一部が入れ替わる。
+- **任意抽出定理**：停止時刻が有界（$\le N$）なので、そのまま使えた。
+:::
+
+## 問題 {#econ:sec-am-problems}
+
+::: problem {#econ:prob-am-put}
+\ref{econ:prob-bn-two-period} の設定（$S_{0}=100$, $u=1.2$, $d=0.9$, $r=0.05$, $N=2$）で、行使価格 $100$ のアメリカン・プットの価格と最適な行使の規則を求め、ヨーロピアン・プット（約 $4.31$）と比べよ。
+:::
+
+::: solution
+満期の支払いは $0,0,19$。時点 $1$ の上がった状態（$S=120$）では、待つ価値 $0$、行使 $0$ で価値 $0$。下がった状態（$S=90$）では、待つ価値 $\frac{0.5\cdot0+0.5\cdot19}{1.05}\approx9.05$、行使すれば $10$ なので行使が最適で価値 $10$。時点 $0$：待つ価値 $\frac{0.5(0+10)}{1.05}\approx4.76$、行使 $0$。価格は約 $4.76$ で、ヨーロピアン・プットより約 $0.45$ 高い。最適な規則は「最初に株価が下がったら直ちに行使」。
+:::
+
+::: problem {#econ:prob-am-bounds}
+任意のアメリカン・オプションについて、価格 $U_{0}$ が、同じ支払いのヨーロピアン・オプションの価格 $E_{Q}[G_{N}]$ 以上で、$\max_{t}$ の期待値 $E_{Q}[\max_{t}G_{t}]$ 以下であることを示せ。
+:::
+
+::: solution
+$U_{0}=\max_{\tau}E_{Q}[G_{\tau}]$（\ref{econ:snell-properties} の 3）で、$\tau=N$ を選べば下限。任意の $\tau$ で $G_{\tau}\le\max_{t}G_{t}$ なので上限。上限は「将来を見通して最も良い時点で行使できる」場合の価値で、実際の行使の規則は将来を知らないので、これより小さくなりうる。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** スネル包絡の性質（1〜3）は、二項モデルに固有の性質を使わず、有限の時点の任意のフィルトレーションと確率 $Q$ で成り立つ。二項モデルの構造は、超過ヘッジの複製（\ref{econ:american-superhedge} の Step 2）にだけ使った。
+
+**前提を変えると（ここでは証明しない）.**
+- **連続時間**：ブラック–ショールズのモデルでのアメリカン・プットの価格は、行使の境界（株価がそれを下回ったら行使する）が未知の自由境界問題として表され、閉じた式はない。
+- **最適停止の一般論**：無限の時点や連続時間では、スネル包絡の存在と最適停止時刻の存在に、可積分性などの追加の条件が必要になる。
+
+**出典.** 早期行使が配当のないコールで最適でないことは Merton, "Theory of Rational Option Pricing", Bell J. Econ. Manag. Sci. 4 (1973) による。
+
+**高い視点から：選択の権利は優マルチンゲール.** アメリカン・オプションの価値は、「いつでも止められる権利」を価格にしたもので、権利は使うまでの間、少しずつ目減りする（優マルチンゲール）。スネル包絡は、支払いの過程の「優マルチンゲールとしての凹包」と見ることができ、最適停止は、包絡と支払いが接する点で止まることである。比喩で言えば、スネル包絡は支払いの山並みに上からかぶせた最も低い天幕で、天幕が山に触れたところで登るのをやめればよい。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \ref[演習]{econ:sec-am-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=b5ace0d0"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
