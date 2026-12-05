@@ -1,6 +1,6 @@
-# Verification tracker: `01-foundations/05-proof-theory/02-incompleteness/09-formalized-sigma1-completeness.html`
+# Verification tracker: `01-foundations/05-proof-theory/02-incompleteness/07-formalized-sigma1-completeness.html`
 
-<!-- source: 01-foundations/05-proof-theory/02-incompleteness/09-formalized-sigma1-completeness.html -->
+<!-- source: 01-foundations/05-proof-theory/02-incompleteness/07-formalized-sigma1-completeness.html -->
 <!-- Managed by scripts/verify.py (GitHub Actions). To dispute an [Open] issue, add a line starting with
      **Opus Rebuttal:** at the end of that issue and push; the next run judges it. Do not edit other lines. -->
 

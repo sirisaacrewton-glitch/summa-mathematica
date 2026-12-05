@@ -183,12 +183,17 @@ Boolos の章末には演習がない。IN 系列は Boolos の方針（再帰�
 | IN-01 | 03F-proof-theory/02-incompleteness（pt-incompleteness）/ 01-peano-arithmetic.html | ペアノ算術と Σ 論理式 | B 2 章（PA, Σ 論理式, Σ₁ 完全性）; T 第 I 部 2 章 | B 1744–2244; T 3482–4148 || 完了 |
 | IN-02 | 同 / 02-beta-function.html | 除法・最小公倍数と β 関数 | B 2 章; T 1 章（中国剰余定理・β 関数） | B 2245–2639; T 3020–3290 || 完了 |
 | IN-03 | 同 / 03-sequence-coding.html | 有限列のコード化 | B 2 章; T 1.8 | B 2640–2794; T 3287–3330 || 完了 |
-| IN-04 | 同 / 04-arithmetization.html | 構文の算術化と証明可能性述語 | B 2 章; T 5 章前半 | B 2795–3159; T 5583–5931 || 完了 |
-| IN-05 | 同 / 05-derivability-d1-d2.html | 導出可能性条件 D1・D2 | T 5 章（定理 5.4–5.5）; B 2 章 | T 5910–6032 || 完了 |
-| IN-06 | 同 / 06-formalized-sigma1-completeness.html | 形式化された Σ₁ 完全性と D3 | T 5 章（定理 5.6, 補題 5.7） | T 6033–6330 || 完了 |
-| IN-07 | 同 / 07-diagonal-first-incompleteness.html | 対角化定理と第一不完全性定理 | B 3 章前半; T 3 章前半 | B 3160–3300; T 4413–5028 || 完了 |
-| IN-08 | 同 / 08-rosser-tarski.html | ロッサーの定理とタルスキの定理 | T 3 章後半 | T 5029–5254 || 完了 |
-| IN-09 | 同 / 09-second-incompleteness-lob.html | 第二不完全性定理とレーブの定理 | B 3 章; T 4 章 | B 3300–3485; T 5255–5582 || 完了 |
+| IN-04 | 同 / 05-arithmetization.html | 構文の算術化と証明可能性述語 | B 2 章; T 5 章前半 | B 2795–3159; T 5583–5931 || 完了 |
+| IN-05 | 同 / 06-derivability-d1-d2.html | 導出可能性条件 D1・D2 | T 5 章（定理 5.4–5.5）; B 2 章 | T 5910–6032 || 完了 |
+| IN-06 | 同 / 07-formalized-sigma1-completeness.html | 形式化された Σ₁ 完全性と D3 | T 5 章（定理 5.6, 補題 5.7） | T 6033–6330 || 完了 |
+| IN-07 | 同 / 08-diagonal-first-incompleteness.html | 対角化定理と第一不完全性定理 | B 3 章前半; T 3 章前半 | B 3160–3300; T 4413–5028 || 完了 |
+| IN-08 | 同 / 09-rosser-tarski.html | ロッサーの定理とタルスキの定理 | T 3 章後半 | T 5029–5254 || 完了 |
+| IN-09 | 同 / 10-second-incompleteness-lob.html | 第二不完全性定理とレーブの定理 | B 3 章; T 4 章 | B 3300–3485; T 5255–5582 || 完了 |
+| IN-10 | 同 / 11-pa-syntactic.html | PA の中の推論（構文論の部の始め。2026-12-03 作成、2026-12-05 に 02 から移動） | （構成は独自） | — || 完了 |
+| IN-11 | 同 / 12-pa-syntactic-sigma.html | 数項の計算と Σ 完全性の構文論（2026-12-05 に 03 から移動） | （構成は独自） | — || 完了 |
+| IN-12 | 同 / 13-syntactic-coding.html | 構文論による証明：β 関数と有限列（2026-12-05、02・03 の末尾の節を集めた） | （構成は独自） | — || 完了 |
+| IN-13 | 同 / 14-syntactic-representability.html | 構文論による証明：表現可能性・算術化・D1・D2（2026-12-05、04〜06 の末尾の節を集めた） | （構成は独自） | — || 完了 |
+| IN-14 | 同 / 15-syntactic-incompleteness.html | 構文論による証明：形式化された Σ 完全性と不完全性定理（2026-12-05、07〜09 の末尾の節を集めた） | （構成は独自） | — || 完了 |
 | PL-01 | 03F-proof-theory/03-provability-logic（pt-provability）/ 01-arithmetical-soundness.html | 算術的解釈と GL・GLS の健全性 | B 3 章後半 | B 3486–3831 || 完了 |
 | PL-02 | 同 / 02-letterless-normal-form.html | 閉様相論理式の標準形 | B 7 章前半 | B 4767–5021 | 完了 |
 | PL-03 | 同 / 03-reflection-incompactness.html | 反映原理・反復無矛盾性・非コンパクト性 | B 7 章後半 | B 5022–5225 | 完了 |
