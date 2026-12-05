@@ -1,6 +1,6 @@
-# Verification tracker: `01-foundations/04-set-theory/08-iterated-forcing/05-iterated-forcing.html`
+# Verification tracker: `01-foundations/04-set-theory/08-iterated-forcing/06-iterated-forcing.html`
 
-<!-- source: 01-foundations/04-set-theory/08-iterated-forcing/05-iterated-forcing.html -->
+<!-- source: 01-foundations/04-set-theory/08-iterated-forcing/06-iterated-forcing.html -->
 <!-- Managed by scripts/verify.py (GitHub Actions). To dispute an [Open] issue, add a line starting with
      **Opus Rebuttal:** at the end of that issue and push; the next run judges it. Do not edit other lines. -->
 
@@ -26,6 +26,7 @@
 - **Detail:** The text states: '𝟙 ⊩ π=π' (including agreement of maximum and order) implies P*π and P*π' are not necessarily isomorphic but have isomorphic completions.' If 𝟙 forces π=π' as partial orders with the same maximum, then the identity map on P × dom(π) is essentially an isomorphism of P*π and P*π' (the underlying sets of names may differ, but the resulting posets are isomorphic via the identity on conditions, since the order relation p ⊩ τ ≤_π σ is determined by the forced equality π=π'). The claim that they 'need not be isomorphic' is therefore false under the stated hypothesis (agreement of maximum and order).
 - **Proposed fix:** Correct to: 'If 𝟙 ⊩ π=π' (as partial orders with the same maximum), then P*π and P*π' are isomorphic. The completion remark is relevant only when π and π' are merely forced to name isomorphic posets without being forced equal.'
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** The claim is correct and is Kunen's remark (Ch. VIII §5, referring to his Exercise K1). The base set of P*π is {⟨p,τ⟩ : τ ∈ dom(π), p ⊩ τ ∈ π}, so it depends on dom(π), not only on the value of π. Simple counterexample: let P = {1}, let π name the one-point order with dom(π) = {τ_0}, and let π' have the same value but dom(π') = {τ_0, τ_1} with τ_1 ≠ τ_0 and 1 ⊩ τ_1 = τ_0. Then 1 ⊩ π = π' (with the same order and largest element), but P*π has one element and P*π' has two (⟨1,τ_0⟩ ≤ ⟨1,τ_1⟩ ≤ ⟨1,τ_0⟩, a non-strict p.o.), so they are not isomorphic; they only have isomorphic separative quotients/completions.
 
 ### ISSUE-0003 [Open] Backwards Easton forcing and Silver's theorem attribution
 - **Category:** Supplement/remark error
@@ -33,6 +34,7 @@
 - **Detail:** The text attributes to Kunen the claim that backwards Easton forcing was used by Silver to obtain consistency results about failures of GCH at large cardinals, and that such results cannot be obtained by forwards Easton forcing. This is a strong historical/mathematical attribution stated without proof and without a precise citation. Silver's theorem on GCH failures at large cardinals is usually proved by other methods (e.g. Radin forcing, or Silver's own methods), and the claim that forwards Easton forcing 'cannot' give such results is not a standard established fact in the literature in this generality. As stated it is an unsupported and likely overstated attribution.
 - **Proposed fix:** Soften to: 'According to Kunen, backwards Easton forcing is needed for certain consistency results on the failure of GCH at large cardinals (attributed to Silver); the precise statement and its comparison with forwards Easton forcing should be checked against the original source.'
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** The sentence is explicitly attributed to Kunen and reports his remark accurately: Kunen (Ch. VIII §5) says reverse (backwards) Easton forcing "was used by Silver to obtain consistency results on violations of GCH at weakly compact and larger cardinals" and that "such results are known not to be obtainable via forwards Easton forcing", referring to his exercises. Silver's consistency of the failure of GCH at a measurable cardinal is indeed obtained by a reverse Easton iteration; Radin forcing is a later, different method. The page states no more than Kunen does and marks it as his statement.
 
 ### ISSUE-0004 [Open] Fibre-bundle analogy: 'inverse limit' and 'subspace' link is misleading
 - **Category:** Supplement/remark error

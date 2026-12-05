@@ -1,6 +1,6 @@
-# Verification tracker: `01-foundations/04-set-theory/08-iterated-forcing/07-countable-iterations.html`
+# Verification tracker: `01-foundations/04-set-theory/08-iterated-forcing/08-countable-iterations.html`
 
-<!-- source: 01-foundations/04-set-theory/08-iterated-forcing/07-countable-iterations.html -->
+<!-- source: 01-foundations/04-set-theory/08-iterated-forcing/08-countable-iterations.html -->
 <!-- Managed by scripts/verify.py (GitHub Actions). To dispute an [Open] issue, add a line starting with
      **Opus Rebuttal:** at the end of that issue and push; the next run judges it. Do not edit other lines. -->
 
@@ -19,6 +19,7 @@
 - **Detail:** supplement は「一般の ω₁-閉 ω₂-c.c. な p.o. の可算台反復では ω₂-c.c. は保たれない」と述べる。しかし本文の ω₂-c.c. の保存（\ref{set:cs-ad-cc}）は、各段階の p.o. が ω₁-閉かつ ω₂-c.c. であること（および標準的な名前の形）から示されており、実際には ω₁-閉 ω₂-c.c. な p.o. の可算台反復は ω₂-c.c. を保つ（Shelah の反復定理の特別な場合）。本文冒頭でも「ω₂-c.c. かつ ω₁-閉な p.o. で強制する」ことが基数保存の方法として述べられている。したがってこの主張は過度に一般化された誤りである。
 - **Proposed fix:** Replace with: "\ref{set:cs-ad-cc} shows that the countable-support iteration of \emph{any} $\omega_{1}$-closed $\omega_{2}$-c.c. p.o.'s (with standard names) is again $\omega_{2}$-c.c.; what is special about the almost disjoint p.o. is that its first coordinate lies in the ground model, which makes the pigeonhole argument in Stage 2 work. The general preservation theorem for countable-support iterations of $\omega_{1}$-closed $\omega_{2}$-c.c. p.o.'s is a special case of Shelah's iteration theorem."
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** The claim is correct and is stated by Kunen (Exercise E6): omega_2-c.c. is not preserved in general by countable-support iterations of omega_1-closed omega_2-c.c. posets, even with names full for omega-sequences. The proof of set:cs-ad-cc does not use only omega_1-closure and omega_2-c.c. of the iterands; it uses the specific structure of the almost disjoint sets poset with standard names (first coordinates are countable sets in the ground model, and conditions with the same first coordinate are forced to be compatible). The supplement now cites Exercise E6 and says this explicitly.
 
 ### ISSUE-0002 [Open] 「固有な p.o. の可算台反復は固有」の帰属と「ω₁ を保つ」の位置づけ
 - **Category:** Supplement/remark error

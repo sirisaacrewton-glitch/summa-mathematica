@@ -112,9 +112,11 @@
 | VIII-02 | 08-iterated-forcing/02-cohen-model.html | コーエンモデル再論 | VIII §2 | 11790–11952 | 完了 |
 | VIII-03 | 08-iterated-forcing/03-kurepa-independence.html | クレパ仮説の独立性 | VIII §3 | 11953–12108 | 完了 |
 | VIII-04 | 08-iterated-forcing/04-easton-forcing.html | イーストン式強制 | VIII §4 | 12109–12374 | 完了 |
-| VIII-05 | 08-iterated-forcing/05-iterated-forcing.html | 反復強制法の一般論 | VIII §5 | 12375–12826 | 完了 |
-| VIII-06 | 08-iterated-forcing/06-ma-consistency.html | MA + ¬CH の無矛盾性 | VIII §6 | 12827–12982 | 完了 |
-| VIII-07 | 08-iterated-forcing/07-countable-iterations.html | 可算サポート反復 | VIII §7 | 12983–13235 | 完了 |
+| VIII-05 | 08-iterated-forcing/05-two-step-iteration.html | 二段階反復 | VIII §5（前半、5.1–5.7） | 12375–12581 | 完了 |
+| VIII-06 | 08-iterated-forcing/06-iterated-forcing.html | 反復強制法の一般論 | VIII §5（後半、5.8–5.14） | 12582–12826 | 完了 |
+| VIII-07 | 08-iterated-forcing/07-ma-consistency.html | MA + ¬CH の無矛盾性 | VIII §6 | 12827–12982 | 完了 |
+| VIII-08 | 08-iterated-forcing/08-countable-iterations.html | 可算台反復 | VIII §7 前半（定義 7.1〜補題 7.10） | 12983–13067, 13083–13191 | 完了 |
+| VIII-09 | 08-iterated-forcing/09-p1-consistency.html | 可算台反復の応用：ω₁ 上の極大概素族 | VIII §7 後半（定義 7.11〜） | 13068–13082, 13192–13235 | 完了 |
 
 * 章末の演習（IV: 6956–, V: 7664–, VI: 8401–, VII: 10974–, VIII: 13236–）は、関係する節のページで取り込む。
 * 節が長くて 1 ページに収まらないときは、ページを分けてよい。ファイル番号を詰め直し、この表を直す。

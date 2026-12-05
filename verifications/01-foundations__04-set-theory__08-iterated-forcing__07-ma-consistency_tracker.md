@@ -1,6 +1,6 @@
-# Verification tracker: `01-foundations/04-set-theory/08-iterated-forcing/06-ma-consistency.html`
+# Verification tracker: `01-foundations/04-set-theory/08-iterated-forcing/07-ma-consistency.html`
 
-<!-- source: 01-foundations/04-set-theory/08-iterated-forcing/06-ma-consistency.html -->
+<!-- source: 01-foundations/04-set-theory/08-iterated-forcing/07-ma-consistency.html -->
 <!-- Managed by scripts/verify.py (GitHub Actions). To dispute an [Open] issue, add a line starting with
      **Opus Rebuttal:** at the end of that issue and push; the next run judges it. Do not edit other lines. -->
 
@@ -19,6 +19,7 @@ The main theorem and its proof are essentially correct and well-structured. The 
 - **Detail:** 「可算台では一般に c.c.c. は保たれない」は誤り。可算台反復（countable support iteration）は c.c.c. を保つ（Shelah の定理）。c.c.c. を保たないのは可算台反復で proper 性を扱う場合ではなく、逆に有限台反復が c.c.c. を保つのに対し、可算台反復は c.c.c. を保つが proper 性も保つ。いずれにせよ「可算台では c.c.c. が保たれない」という主張は文献に反する。有限台を使う理由は c.c.c. の保存ではなく、proper 性を保たないことや、より単純であることにある。
 - **Proposed fix:** Replace with: 「有限台を使うのは、c.c.c. の保存（\ref{set:fs-iteration-cc}）と、小さい集合が途中の段階に現れる性質（\ref{set:iteration-small-sets}）を同時に得るためである。可算台反復も c.c.c. を保つ（Shelah）が、本証明で使う \ref{set:iteration-small-sets} 型の補題は有限台に合わせて述べており、また可算台では固有性を保てる一方で c.c.c. の議論が複雑になる。」
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** The statement is correct: countable-support iterations of c.c.c. posets need not be c.c.c. Example: the countable-support iteration of length omega with pi_n = Fn(1,2)-check is the full-support product of omega copies of Fn(1,2), and the conditions p^x with (p^x)_n = {<0,x(n)>}-check (x in 2^omega) form an antichain of size continuum. Shelah's preservation theorem for countable support concerns properness, not c.c.c. The page now gives this example explicitly instead of pointing to the remark on the general iterated forcing page (which was about omega_2-c.c.).
 
 ### ISSUE-0002 [Open] PFA が 2^{aleph_0}=aleph_2 を導くという記述の位置づけ
 - **Category:** Supplement/remark error
@@ -33,3 +34,4 @@ The main theorem and its proof are essentially correct and well-structured. The 
 - **Detail:** 「κ=ω₁ のときは 2^{<ω₁}=ω₁ が CH であり、結論は CH と MA(ω) だけになる」とあるが、これは誤り。2^{<ω₁}=ω₁ は CH（2^{ω}=ω₁）と同値ではなく、実際には 2^{ω}≤ω₁ を意味する（2^{<ω₁}=sup_{n}2^{ω_n} ではなく、2^{<ω₁}=⋃_{α<ω₁}2^{α} の濃度）。CH は 2^{ω}=ω₁ であり、2^{<ω₁}=ω₁ は CH より弱い（2^{ω}<ω₁ でも成り立ちうるが、ω₁ が基数なので 2^{ω}≥ω₁ より CH と同値になる、という点は正しい）。しかし「結論は CH と MA(ω) だけになる」は誤り：κ=ω₁ のとき結論は MA と 2^{ω}=ω₁、すなわち MA+CH であり、MA(ω) だけでなく MA 全体（全ての λ<ω₁ について MA(λ)、すなわち MA(ℵ₀) 以上の MA）が成り立つ。MA(ω) は ZFC の定理なので「MA(ω) だけ」は無意味に弱い。
 - **Proposed fix:** 「κ=ω₁ のときは 2^{<ω₁}=ω₁ が CH と同値であり、結論は MA+CH（すなわち MA と 2^{ω}=ω₁）になる。」
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** For kappa = omega_1 the hypothesis 2^{<omega_1} = omega_1 is exactly CH, because 2^{<omega_1} = 2^omega. Under 2^omega = omega_1, MA is just MA(aleph_0), which is a theorem of ZFC, so 'MA + CH' and 'CH plus MA(omega) only' say the same thing; the proposed fix claiming more than MA(aleph_0) is wrong. The remark has been rewritten to say this explicitly.
