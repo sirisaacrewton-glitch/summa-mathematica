@@ -1,6 +1,6 @@
-# Verification tracker: `05-geometry-topology/01-general-topology/09-topological-groups/02-group-uniformities.html`
+# Verification tracker: `05-geometry-topology/06-lie-groups/01-topological-groups/02-group-uniformities.html`
 
-<!-- source: 05-geometry-topology/01-general-topology/09-topological-groups/02-group-uniformities.html -->
+<!-- source: 05-geometry-topology/06-lie-groups/01-topological-groups/02-group-uniformities.html -->
 <!-- Managed by scripts/verify.py (GitHub Actions). To dispute an [Open] issue, add a line starting with
      **Opus Rebuttal:** at the end of that issue and push; the next run judges it. Do not edit other lines. -->
 

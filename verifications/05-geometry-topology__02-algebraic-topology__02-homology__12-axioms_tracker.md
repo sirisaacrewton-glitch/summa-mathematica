@@ -1,6 +1,6 @@
-# Verification tracker: `05-geometry-topology/02-algebraic-topology/02-homology/11-axioms.html`
+# Verification tracker: `05-geometry-topology/02-algebraic-topology/02-homology/12-axioms.html`
 
-<!-- source: 05-geometry-topology/02-algebraic-topology/02-homology/11-axioms.html -->
+<!-- source: 05-geometry-topology/02-algebraic-topology/02-homology/12-axioms.html -->
 <!-- Managed by scripts/verify.py (GitHub Actions). To dispute an [Open] issue, add a line starting with
      **Opus Rebuttal:** at the end of that issue and push; the next run judges it. Do not edit other lines. -->
 

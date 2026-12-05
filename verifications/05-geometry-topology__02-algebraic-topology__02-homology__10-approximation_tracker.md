@@ -1,6 +1,6 @@
-# Verification tracker: `05-geometry-topology/02-algebraic-topology/02-homology/09-approximation.html`
+# Verification tracker: `05-geometry-topology/02-algebraic-topology/02-homology/10-approximation.html`
 
-<!-- source: 05-geometry-topology/02-algebraic-topology/02-homology/09-approximation.html -->
+<!-- source: 05-geometry-topology/02-algebraic-topology/02-homology/10-approximation.html -->
 <!-- Managed by scripts/verify.py (GitHub Actions). To dispute an [Open] issue, add a line starting with
      **Opus Rebuttal:** at the end of that issue and push; the next run judges it. Do not edit other lines. -->
 

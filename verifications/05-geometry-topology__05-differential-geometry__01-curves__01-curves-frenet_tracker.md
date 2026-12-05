@@ -1,6 +1,6 @@
-# Verification tracker: `05-geometry-topology/04-differential-geometry/01-curves/01-curves-frenet.html`
+# Verification tracker: `05-geometry-topology/05-differential-geometry/01-curves/01-curves-frenet.html`
 
-<!-- source: 05-geometry-topology/04-differential-geometry/01-curves/01-curves-frenet.html -->
+<!-- source: 05-geometry-topology/05-differential-geometry/01-curves/01-curves-frenet.html -->
 <!-- Managed by scripts/verify.py (GitHub Actions). To dispute an [Open] issue, add a line starting with
      **Opus Rebuttal:** at the end of that issue and push; the next run judges it. Do not edit other lines. -->
 
