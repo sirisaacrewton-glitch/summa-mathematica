@@ -26,6 +26,7 @@
 - **Detail:** The hypcheck says the box topology on $\{0,1\}^{\N}$ is '無限離散空間' (an infinite discrete space). This is wrong: in the box topology on $\{0,1\}^{\N}$ every singleton is open, so the space is discrete, but it is a discrete space of cardinality $2^{\aleph_{0}}$ (uncountable), not 'infinite' in the sense of a countable discrete space, and more importantly it is not compact. Calling it 'an infinite discrete space' is imprecise; the relevant point is that it is a non-compact (uncountable) discrete space, showing the box topology fails Tychonoff.
 - **Proposed fix:** Replace with: '箱位相では $\{0,1\}^{\N}$ は（非可算）離散空間になり、コンパクトでない。'
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** With the box topology, {0,1}^N carries the discrete topology on an infinite set (of size continuum), which is not compact; "infinite discrete space" is accurate and the text never claimed it was countable. The hypcheck now adds "hence not compact" to make the point explicit.
 
 ### ISSUE-0003 [Open] Claim that {0,1}^R is not sequentially compact needs justification / is stated as obvious
 - **Category:** Supplement/remark error
