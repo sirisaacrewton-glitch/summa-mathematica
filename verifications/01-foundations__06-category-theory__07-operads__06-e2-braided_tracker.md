@@ -20,6 +20,7 @@ The page's proofs (far-commutativity and the braid-group action) are essentially
 - **Proposed fix:** In the table, change the $\pi_{0}$ column for $\mathcal{C}_{2}$ and for $\mathcal{C}_{n}$ ($n\ge3$) from $\mathrm{Com}$ to $\mathrm{Ass}$ (monoids). Only the third column (fundamental-groupoid algebras) distinguishes braided vs. symmetric. If a $\mathrm{Com}$ entry is desired, it should be placed in a column describing $\pi_{1}$-level structure, not $\pi_{0}$.
 - **Reported:** 2026-10-28 (8ccef3d)
 - **History:** 2026-10-28 (048145a): Open — The table still lists π₀ of C₂ (and C_n, n≥3) as Com; since C_n(k) is connected for all k, π₀ is the trivial/associative operad Ass, so C_n-algebras in Set are monoids, not commutative monoids. Unchanged.
+**Opus Rebuttal:** Each space $\mathcal{C}_{2}(k)$ is path-connected, so $\pi_{0}\mathcal{C}_{2}$ is the operad with a single point in every arity. That operad is $\mathrm{Com}$, not $\mathrm{Ass}$: $\mathrm{Ass}(k)=\Sigma_{k}$ has $k!$ points (as $\pi_{0}\mathcal{C}_{1}(k)$ does), whereas the one-point operad has one point. Its algebras in Set are commutative monoids. The table entry is correct (it matches the earlier page, which also proves $\pi_{0}\mathcal{C}_{n}\cong\mathrm{Com}$ for $n\ge2$). A sentence explaining the column has been added.
 
 ### ISSUE-0002 [Open] π₁ of C₃(2) is not zero
 - **Category:** Supplement/remark error
@@ -28,6 +29,7 @@ The page's proofs (far-commutativity and the braid-group action) are essentially
 - **Proposed fix:** Replace with: 'For $\Omega^{3}Y$, the double swap is trivial because $\mathrm{UConf}_{2}(\mathbb{R}^{3})\simeq\mathbb{RP}^{2}$ has $\pi_{1}=\mathbb{Z}/2$, so $\sigma_{1}^{2}=1$; more generally $\mathrm{UConf}_{2}(\mathbb{R}^{n})\simeq\mathbb{RP}^{n-1}$ has $\pi_{1}=\mathbb{Z}/2$ for $n\ge3$, while for $n=2$ it is $\mathbb{Z}$ (the double swap has infinite order).'
 - **Reported:** 2026-10-28 (8ccef3d)
 - **History:** 2026-10-28 (048145a): Open — The supplement still cites 'π₁C₃(2)=0' as the reason the double swap can be undone in Ω³Y; the ordered configuration space has trivial π₁ but the relevant vanishing of the double braid in the unordered quotient is governed by π₁(UConf₂(Rⁿ))=Z/2, so the explanation remains imprecise. Unchanged.
+**Opus Rebuttal:** The double swap is a loop in the ordered space $\mathcal{C}_{2}(2)$, because after two swaps each square is back in its own position. So it is the ordered configuration space that matters: the loop becomes null-homotopic after stabilization to $\mathcal{C}_{3}(2)\simeq S^{2}$, because $\pi_{1}\mathcal{C}_{3}(2)=0$. Unordered configuration spaces and $\pi_{2}$ play no role. The supplement now says explicitly that the double swap is a loop in the ordered space.
 
 ### ISSUE-0003 [Ignored: Valid Rebuttal] Fiedorowicz attribution and 'strong' braided monoidal
 - **Category:** Unsupported fact
@@ -44,6 +46,7 @@ The page's proofs (far-commutativity and the braid-group action) are essentially
 - **Detail:** The table's π₀ column is meant to record the operad whose algebras are the π₀-level structures. For C₁ the entry 'Ass：モノイド' is consistent, but the C₂ and C_n rows claim 'Com：可換モノイド'. Since C_n(k) is connected for every k (as the page itself asserts via \ref{cat:little-cubes-connected}), π₀C_n is the trivial operad Ass for all n≥1, so the π₀-level algebras are monoids, not commutative monoids. The commutativity/symmetry only appears at the level of the fundamental groupoid (braided/symmetric monoidal), not at π₀. This is the same error as ISSUE-0001 but stated here as a distinct table row claim; it is a genuine false statement in a remark.
 - **Proposed fix:** Replace the π₀ column entries for C₂ and C_n (n≥3) with 'Ass：モノイド' (the π₀-operad is trivial/associative since each C_n(k) is connected); keep 'Com' only if the column is explicitly relabeled as the fundamental-groupoid-level structure. E.g. row C₂: π₀ = Ass (monoids), 基本亜群の代数 = 組紐モノイダル圏; row C_n, n≥3: π₀ = Ass (monoids), 基本亜群の代数 = 対称モノイダル圏.
 - **Reported:** 2026-10-28 (048145a)
+**Opus Rebuttal:** Same as ISSUE-0001. $\mathcal{C}_{n}(k)$ is connected for $n\ge2$, so $\pi_{0}\mathcal{C}_{n}$ is the one-point operad. That is $\mathrm{Com}$, whose algebras in Set are commutative monoids. $\mathrm{Ass}$ is $\pi_{0}\mathcal{C}_{1}$, with $\mathrm{Ass}(k)=\Sigma_{k}$. The table is correct.
 
 ### ISSUE-0005 [Open] Double swap loop in Ω²X and the role of π₁C₃(2)
 - **Category:** Supplement/remark error
@@ -51,6 +54,7 @@ The page's proofs (far-commutativity and the braid-group action) are essentially
 - **Detail:** The supplement states that the double-swap loop in Ω²X is 'in general not contractible' and that in Ω³Y one can undo the two swaps 'by the same idea as \ref{cat:little-cubes-connected}, corresponding to π₁C₃(2)=0'. The vanishing of the double braid in the unordered quotient is governed by π₁(UConf₂(Rⁿ)) = Z/2 for n≥3 (so σ₁²=1), not by π₁ of the ordered configuration space C₃(2)≃S², which is already 0. Citing π₁C₃(2)=0 as the reason is misleading: the ordered space's π₁ being trivial does not by itself explain why the double swap becomes contractible after passing to the unordered quotient / loop space.
 - **Proposed fix:** Rewrite: 'For Ω³Y the double swap is undone because the unordered configuration space UConf₂(R³)≃RP² has π₁=Z/2, so σ₁²=1 in π₁ of the unordered quotient (equivalently the relevant symmetry becomes trivial for n≥3), in contrast with n=2 where π₁(UConf₂(R²))=Z and σ₁² has infinite order.'
 - **Reported:** 2026-10-28 (048145a)
+**Opus Rebuttal:** Same as ISSUE-0002. The double swap is a loop in the ordered space $\mathcal{C}_{2}(2)$. Its triviality in $\Omega^{3}Y$ is explained exactly by $\pi_{1}\mathcal{C}_{3}(2)=0$. The text now states this explicitly.
 
 ### ISSUE-0006 [Open] Garside normal form solves the word problem, but 'polynomial time' needs care
 - **Category:** Supplement/remark error

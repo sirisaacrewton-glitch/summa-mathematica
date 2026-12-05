@@ -26,6 +26,7 @@
 - **Detail:** The hypcheck says: '連続な埋め込みすべてを許すと、合成は閉じるが成分の可縮性の証明は難しくなる.' This is imprecise: if one allows all continuous embeddings with disjoint interiors, the resulting operad is not the little intervals operad and its components are NOT contractible in general (the space of all embeddings is much larger and not convex). The statement that the proof merely becomes 'harder' understates that the property actually fails; the affine (or at least the standard linear-embedding) restriction is essential for contractibility, not just convenient.
 - **Proposed fix:** Replace with: 'If one allows all continuous embeddings with disjoint interiors, the components are no longer convex and in fact not contractible in general; the affine (linear) restriction is essential for the contractibility of the components.'
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Fixed, but the proposed replacement is incorrect. If all continuous embeddings are allowed, the part with a fixed order and fixed orientations is still convex: a convex combination of increasing (resp. decreasing) embeddings whose images come in the same order is again such a tuple. So it is contractible. What changes is π_0: orientation-reversing embeddings add components, so π_0 is no longer Ass. The hypcheck now says this.
 
 ### ISSUE-0003 [Open] Novikov–Boone attribution and 'all finitely presented groups appear as fundamental groups of 4-manifolds'
 - **Category:** Supplement/remark error
