@@ -677,7 +677,11 @@
     // 動詞・形容詞の形の語（「矛盾する」「自由である」「すべての」など）も地の文に紛れるので結ばない
     var keys = Object.keys(termDefs || {}).filter(function (t) { return !TERM_STOP[t] && !/^[(（]/.test(t) && !/(する|である|ない|の|な)$/.test(t); })
       .sort(function (a, b) { return b.length - a.length; });
-    var re = keys.length ? new RegExp(keys.map(function (k) { return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|'), 'g') : null;
+    // 結ばない語（stop）も正規表現には入れて、一致したら読み飛ばす。こうしないと、stop の語の中の短い語が結ばれる
+    // （「コホモロジー」の中の「ホモロジー」など。2026-12-05）
+    var pat = keys.concat(Object.keys(TERM_STOP).filter(function (w) { return keys.indexOf(w) < 0; }))
+      .sort(function (a, b) { return b.length - a.length; });
+    var re = pat.length ? new RegExp(pat.map(function (k) { return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|'), 'g') : null;
     function second(dir) { return String(dir || '').split('/').slice(0, 2).join('/'); }
     function field(dir) { return fieldCode(dir); }
     function denied(l, term, P, Q) {
@@ -770,6 +774,7 @@
         if (m.index > 0 && TERM_PREFIX.indexOf(text.charAt(m.index - 1)) >= 0) { re.lastIndex = m.index + 1; continue; }
         // 直後が「性定理」なら定理の名前の一部（「コンパクト性定理」の「コンパクト」は位相のコンパクトではない。2026-10-22）
         if (text.substr(m.index + m[0].length, 3) === '性定理') { re.lastIndex = m.index + 1; continue; }
+        if (TERM_STOP[m[0]]) continue;
         out.push({ i: m.index, len: m[0].length, term: m[0] });
       }
       return out;
