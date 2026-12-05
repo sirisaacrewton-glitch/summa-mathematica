@@ -52,6 +52,7 @@ The page's main theorems and proofs are largely sound, but the supplement and si
 - **Detail:** The text says $R(\alpha)^{\mathbf{M}}\neq R(\alpha)$ for $\alpha>\omega$ because $R(\alpha)$ is uncountable. But $R(\omega)$ is already countably infinite (it is essentially $\mathrm{HF}$), and $R(\omega+1)$ has size $2^{\aleph_0}$ only in $\mathbf{V}$; the correct statement is that $R(\alpha)$ is uncountable for $\alpha\ge\omega+1$ (indeed $R(\omega+1)=\mathcal{P}(R(\omega))$ is uncountable). The condition '$\alpha>\omega$' is thus imprecise: $\alpha=\omega$ gives a countable $R(\omega)$, and the argument that $\mathbf{M}$ omits some element requires $R(\alpha)$ to be uncountable in $\mathbf{V}$.
 - **Proposed fix:** Replace with: '$R(\alpha)^{\mathbf{M}}\neq R(\alpha)$ for $\alpha\ge\omega+1$ (since $R(\alpha)$ is uncountable in $\mathbf{V}$ while $\mathbf{M}$ is countable, so some element of $R(\alpha)$ is missing from $\mathbf{M}$).'
 - **Reported:** 2026-10-28 (048145a)
+**Opus Rebuttal:** For ordinals, α>ω is the same condition as α≥ω+1, so the original condition was not imprecise: R(ω+1)=P(R(ω)) is uncountable and R(α)⊇R(ω+1) for every α>ω, while α=ω is already excluded. The text now spells out this argument and also notes that R(α)^M=R(α) for α≤ω.
 
 ### ISSUE-0006 [Open] Schoenfield absoluteness misattributed to Δ₁/Σ₁ absoluteness
 - **Category:** Supplement/remark error
