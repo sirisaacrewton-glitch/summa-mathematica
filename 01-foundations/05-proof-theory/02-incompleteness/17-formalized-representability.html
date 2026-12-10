@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>表現可能性定理と対角化定理の形式化 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/05-proof-theory/02-incompleteness/17-formalized-representability.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 表現可能性定理と対角化定理の形式化 {#pt:page-formalized-representability keywords="formalized representability theorem, uniform representability, formalized diagonal lemma, ISigma_1"}
+
+\tref{comp:page-representability}と \tref{pt:diagonal-lemma}は、どちらも数ごと・論理式ごとに「$\mathsf{Q}\vdash\cdots$」を言うメタ理論の主張だった。本ページでは、前のページの形式化された Σ 完全性（\tref{pt:formalized-sigma-completeness}）とその道具を使って、これらを内部理論 $U\supseteq\mathrm{I}\Sigma_{1}$ の中の「すべての $x$（すべてのコード $p$）について」の一様な形に言い直す。どこまでが $U$ の中で言え、どこからが本サイトで示していないかを、正確に分けて述べる。
+
+## 記法と定義の確認 {#pt:sec-fr-notation}
+
+::: notation
+- 構文の述語と関数、$\mathrm{Pf}_{T}$, $\mathrm{Bew}_{T}$, $\mathrm{Bew}_{T}[F]$ は \ref{pt:page-arithmetization}、HBL 条件の三層の形は \ref{pt:hbl-split}、構文の事実の一様な形・閉項の代入・導出の連結・D2・$\mathrm{Bew}[\cdot]$ の D1 と D2 は \ref{pt:page-derivability-d1-d2} のとおり。$\mathrm{ClTm}$, $\Godel{F}[\vec{w}]$ の記法も同ページによる。
+- 項と論理式のコードを作る関数を、\ref{pt:godel-number} のコードに合わせて $\mathrm{s}(t)\defeq\Godel{S(\cdot)}$ の形、$\mathrm{pl}(t,s)$, $\mathrm{tm}(t,s)$（項 $t+s$, $t\cdot s$ のコード）、$\mathrm{eq}(t,s)$, $\mathrm{lt}(t,s)$（論理式 $t=s$, $t<s$ のコード）、$\mathrm{imp},\mathrm{neg},\mathrm{all}$ と書く。$\Godel{S(t)}=\mathrm{s}(\Godel{t})$ で、$\mathrm{num}(S(a))=\mathrm{s}(\mathrm{num}(a))$ は $\mathrm{I}\Sigma_{1}$ の定理である（\ref{pt:hbl-syntax-uniform.1}）。
+- $\neg,\wedge,\vee,\leftrightarrow,\exists$ と有界量化子は $\bot,\to,\forall$ による略記で、コードは展開した論理式のものである。
+- Σ 論理式（\ref{pt:sigma-formula}）は記号の並びで定めたクラスで、有界論理式をすべて含み、$\wedge,\vee,\exists x,\forall x<t$ で閉じている。
+- $\mathcal{M}$ は $U$ の任意のモデル（意味論の別証明でだけ使う）。$\mathrm{I}\Sigma_{1}$ のモデルの中の帰納法は、Σ 論理式（パラメータつき）で定義できる集合にしか使えない（\ref{pt:model-induction}）。
+- **層**（\ref{pt:sec-three-levels}）：形式化された Σ 完全性は「$U\vdash\sigma\to\mathrm{Bew}_{M}[\sigma]$」の形で、$M$ と $U$ の二つの理論が現れる。D3 では、さらに内側に $\mathrm{Bew}_{T}$ の $T$ が現れて三つになる。証明は、(a) 論理式 $\sigma$ の構成についての**メタの帰納法**で $U$ の導出を組み立て、(b) その各場合で **$U$ の導出**を作り、(c) $U$ の導出の中で **$\mathrm{Bew}_{M}$ の中の推論**（$M$ の導出についての推論）を行う。(c) で $\mathrm{Bew}_{M}$ の中に入れる定理は $\mathsf{Q}$ の定理だけである。(b) で使う $U$ の帰納法の公理は、毎回 Σ 論理式にかけていることを確かめる。
+:::
+
+
+## 表現可能性定理と対角化定理の形式化 {#pt:sec-fsc-formalized}
+
+\tref{comp:page-representability}と \tref{pt:diagonal-lemma}は、どちらも「各 $n$（各論理式 $\psi$）について $\mathsf{Q}\vdash\cdots$」という、数ごと・論理式ごとのメタ理論の主張だった。本節では、それを $U$ の中の「すべての $x$（すべてのコード $p$）について」の一様な形にできるかを調べる。
+
+::: proposition 表現可能性定理の形式化 {#pt:fsc-representability keywords="formalized representability theorem, uniform representability" index="表現可能性定理の形式化|ひょうげんかのうせいていりのけいしきか"}
+$U\supseteq\mathrm{I}\Sigma_{1}$、$U$ は $M\supseteq\mathsf{Q}$ を知っているとする。$\varphi(\vec{x},y)$ を Σ 論理式とし（たとえば \ref{comp:page-representability} で関数 $f$ を $\mathsf{Q}$ で表現する Σ 論理式）、$z$ を新しい変数とする。
+1. **（存在の側）** $U\vdash\forall\vec{x}\,\forall y\,\bigl(\varphi(\vec{x},y)\to\mathrm{Bew}_{M}[\varphi(\vec{x},y)]\bigr)$。さらに $U\vdash\forall\vec{x}\,\exists y\,\varphi(\vec{x},y)$ なら、$U\vdash\forall\vec{x}\,\exists y\,\mathrm{Bew}_{M}[\varphi(\vec{x},y)]$。
+2. **（一意性の側）** $\chi_{\varphi}\defeq\forall\vec{x}\,\forall y\,\forall y'\,(\varphi(\vec{x},y)\wedge\varphi(\vec{x},y')\to y=y')$ とし、$U\vdash\mathrm{Bew}_{M}(\Godel{\chi_{\varphi}})$ とする。このとき $U\vdash\forall\vec{x}\,\forall y\,\bigl(\varphi(\vec{x},y)\to\mathrm{Bew}_{M}[\forall z\,(\varphi(\vec{x},z)\to z=y)]\bigr)$。
+
+どちらも $U$ の定理についてのメタ理論の主張で、$M$ と $U$ の二つの理論が現れる。
+:::
+
+::: proof
+**1.** 前半は \ref{pt:formalized-sigma-completeness} を $\varphi$ に使ったものである。後半は、$U$ の中で $\exists$E で $y$ をとって前半を使い、$\exists$I で締める。
+
+**2.** $\theta\defeq\chi_{\varphi}\to(\varphi(\vec{x},y)\to\forall z\,(\varphi(\vec{x},z)\to z=y))$ は論理の定理である（$\chi_{\varphi}$ に $\forall$E を使う）。$U$ の中で $\varphi(\vec{x},y)$ を仮定すると、1 より $\mathrm{Bew}_{M}(\Godel{\varphi(\vec{x},y)}_{\bullet})$ を得る。$\theta$ に $\mathrm{Bew}_{M}$ の中の推論（\ref{pt:internal-instance}）を使う。一つ目の前件は文 $\chi_{\varphi}$ のコードなので仮定 $\mathrm{Bew}_{M}(\Godel{\chi_{\varphi}})$ そのものであり、結論の引数は $\Godel{\forall z\,(\varphi(\vec{x},z)\to z=y)}_{\bullet}$ である。\ref{pt:fsc-code-unfolding.1} で $\mathrm{Bew}_{M}[\cdot]$ の形に戻す。
+:::
+
+::: remark 表現の強さの整理 {#pt:fsc-representability-strength}
+\ref{comp:page-representability} の表現 $\mathsf{Q}\vdash\varphi(\underline{\vec{n}},\underline{f(\vec{n})})$ と $\mathsf{Q}\vdash\forall z\,(\varphi(\underline{\vec{n}},z)\to z=\underline{f(\vec{n})})$ について、$U$ の中の一様な形がどこまで言えるかをまとめる。
+1. **存在の側**は、$M=\mathsf{Q}$ でも一様に言える（\ref{pt:fsc-representability.1}）。ただし $\forall\vec{x}\,\exists y$ の形にするには、$U$ が $f$ の全域性（$\forall\vec{x}\,\exists y\,\varphi$）を証明する必要がある。$f$ が原始再帰関数で $\varphi$ が \ref{pt:primitive-recursive-definable} の定義なら $U\supseteq\mathrm{I}\Sigma_{1}$ で成り立つが、一般の計算可能関数では $\mathrm{I}\Sigma_{1}$ が全域性を証明するとは限らない（\ref{pt:is1-provably-total}）。
+2. **一意性の側**は、$M$ が一意性の文 $\chi_{\varphi}$ を証明することを $U$ が知っていれば一様に言える（\ref{pt:fsc-representability.2}）。たとえば $M\supseteq\mathrm{I}\Sigma_{1}$ で $\mathrm{I}\Sigma_{1}\vdash\chi_{\varphi}$ なら（$\mathrm{Ax}_{M}$ が Σ で $\mathcal{N}$ で正しく、$U\supseteq\mathsf{Q}$ のとき D1 による）、この前提が成り立つ。
+3. **$M=\mathsf{Q}$ の一意性の側**は、本サイトでは示していない。$\chi_{\varphi}$ は一般に $\mathsf{Q}$ の定理でないので 2 は使えず、\ref{comp:page-representability} の $\mathsf{Q}$ の証明そのものを $\vec{x}$ について一様に $U$ の中で組み立て直す必要がある。初期関数の場合はそれができる。たとえば $\varphi\defeq(y=x_{1}+x_{2})$ なら、\ref{pt:internal-numerals.1} と論理の定理 $z=x_{1}+x_{2}\to(x_{1}+x_{2}=y\to z=y)$ から $U\vdash y=x_{1}+x_{2}\to\mathrm{Bew}_{\mathsf{Q}}[\forall z\,(z=x_{1}+x_{2}\to z=y)]$ を得る。しかし最小化の場合の $\mathsf{Q}$ の証明は「$z<\underline{n}$ なら $z$ は $\underline{0},\dots,\underline{n-1}$ のどれか」を使い、$n$ が超準的なとき、この選言は超準的な長さの論理式のコードになる。その証明の存在を $U$ の帰納法で示す議論は書いていないので、この場合の成否は本サイトでは確かめていない。
+:::
+
+対角化定理の形式化では、上の 2 の形の一意性を、対角化に使う関数のグラフについてだけ用いる。
+
+固定した二つの変数 $v\neq x$ をとる。$d(a)\defeq\mathrm{sub}(a,\Godel{x},\mathrm{num}(a))$ のグラフを、$\mathrm{sub}$ と $\mathrm{num}$ の標準の Σ 定義 $\mathrm{Sub}$, $\mathrm{Num}$（\ref{pt:syntax-predicates}）を合成の形に組み合わせた Σ 論理式 $\mathrm{Dg}(x,v)\defeq\exists n\,(\mathrm{Num}(x,n)\wedge\mathrm{Sub}(x,\underline{\Godel{x}},n,v))$ で表す（束縛変数は $v,x$ と異なるものにとる）。$w$ を新しい変数として $\chi_{\mathrm{Dg}}\defeq\forall v\,\forall x\,\forall w\,(\mathrm{Dg}(x,v)\wedge\mathrm{Dg}(x,w)\to v=w)$ とおく。$\mathrm{I}\Sigma_{1}$ は $\mathrm{Sub}$, $\mathrm{Num}$ の関数性を証明するので（第 14 ページの、標準の Σ 定義を扱う節。\ref{pt:syntax-functions-internal}）、合成について $\mathrm{I}\Sigma_{1}\vdash\chi_{\mathrm{Dg}}$ と $\mathrm{I}\Sigma_{1}\vdash\forall a\,\mathrm{Dg}(a,d(a))$ が成り立つ（\ref{pt:is1-sigma-function.3}）。自由変数が $v$ だけの論理式 $\psi$ に対し
+$$
+\theta_{\psi}\defeq\exists v\,(\mathrm{Dg}(x,v)\wedge\psi),\qquad D_{\psi}\defeq\theta_{\psi}[\underline{\Godel{\theta_{\psi}}}/x]
+$$
+とおく。$\mathcal{N}$ で $d(\Godel{\theta_{\psi}})=\Godel{D_{\psi}}$ であり、$D_{\psi}=\exists v\,(\mathrm{Dg}(\underline{\Godel{\theta_{\psi}}},v)\wedge\psi)$ である。この $D_{\psi}$ について言えることは、理論によって次のように分かれる。
+- $\mathrm{Dg}(\underline{\Godel{\theta_{\psi}}},\underline{\Godel{D_{\psi}}})$ は $\mathcal{N}$ で真な Σ 文なので $\mathsf{Q}$ で証明でき（\ref{pt:sigma-completeness}）、$\exists$I から $\mathsf{Q}\vdash\psi(\underline{\Godel{D_{\psi}}})\to D_{\psi}$（片方の向き）である。
+- 逆向きには一意性 $\forall v\,(\mathrm{Dg}(\underline{\Godel{\theta_{\psi}}},v)\to v=\underline{\Godel{D_{\psi}}})$（Π 文）が要る。$\mathrm{Dg}$ は標準の Σ 定義の合成なので、これが $\mathsf{Q}$ で証明できることは示されていない。$\mathrm{I}\Sigma_{1}\vdash\chi_{\mathrm{Dg}}$ から、$\mathrm{I}\Sigma_{1}\vdash D_{\psi}\leftrightarrow\psi(\underline{\Godel{D_{\psi}}})$ が得られる。
+- $\mathsf{Q}$ での同値 $\mathsf{Q}\vdash D\leftrightarrow\psi(\underline{\Godel{D}})$ は、$\mathrm{Dg}$ を表現可能性定理の論理式に取り替えた構成で得られる（\ref{pt:diagonal-lemma}）。本ページでは、$\mathrm{I}\Sigma_{1}$ が関数性を証明する $\mathrm{Dg}$ を使う。
+
+コードの上では、$\psi$ のコード $p$ から $\theta_{\psi}$ のコード $t(p)\defeq\Godel{\exists v\,(\mathrm{Dg}(x,v)\wedge\cdot)}$（$\cdot$ に $p$ を入れたもの。$\mathrm{imp},\mathrm{neg},\mathrm{all}$ と定数の合成）と $D_{p}\defeq d(t(p))$ が原始再帰的に計算される。$\mathrm{bic}(e,e')$ を $e\leftrightarrow e'$ のコードを作る関数とし、$\mathrm{Fm}_{v}(p)\defeq\mathrm{Fm}(p)\wedge\forall u<p\,(\mathrm{Fr}(u,p)\to u=\Godel{v})$（自由変数が $v$ だけの論理式のコード）とおく。
+
+::: theorem 対角化定理の形式化 {#pt:fsc-diagonal keywords="formalized diagonal lemma, uniform diagonal lemma" index="対角化定理の形式化|たいかくかほだいのけいしきか"}
+$U\supseteq\mathrm{I}\Sigma_{1}$、$U$ は $M\supseteq\mathsf{Q}$ を知っているとし、さらに $U\vdash\mathrm{Bew}_{M}(\Godel{\chi_{\mathrm{Dg}}})$ とする。このとき
+$$
+U\vdash\forall p\,\Bigl(\mathrm{Fm}_{v}(p)\to\mathrm{Bew}_{M}\bigl(\mathrm{bic}(D_{p},\mathrm{sub}(p,\Godel{v},\mathrm{num}(D_{p})))\bigr)\Bigr).
+$$
+とくに $M=\mathrm{I}\Sigma_{1}$（標準の $\mathrm{Ax}$）や、$\mathrm{Ax}_{M}$ が Σ で $M$ の公理を取りこぼさない $M\supseteq\mathrm{I}\Sigma_{1}$ について成り立つ（$\mathrm{I}\Sigma_{1}\vdash\chi_{\mathrm{Dg}}$ と D1 による）。各 $\psi$ について $p\defeq\Godel{\psi}$ を入れると、$U\vdash\mathrm{Bew}_{M}(\Godel{D_{\psi}\leftrightarrow\psi(\underline{\Godel{D_{\psi}}})})$ となる。
+:::
+
+::: intuition
+対角化定理は「どんな性質 $\psi$ についても、『自分は $\psi$ を満たす』と言う文がある」という主張だった。その文は $\psi$ から機械的に作れ、作った文が実際にそう言っていることの証明も機械的に作れる。$U$ はこのことを、超準的な「論理式」も含むすべてのコードについて一度に証明できる。
+:::
+
+::: proof
+$U$ の中で $\mathrm{Fm}_{v}(p)$ を仮定し、$a\defeq t(p)$, $c\defeq D_{p}=d(a)$ とおく。$\Delta_{\alpha}\defeq\Godel{\mathrm{Dg}(x,v)}_{[x\mapsto\alpha]}$ と書く（$v$ は代入せずに残す）。
+
+**Step 1.** 【主張：$c=\Godel{\exists v\,(\cdot\wedge\cdot)}$ の形の式 $\mathrm{ex}(\Godel{v},\mathrm{and}(\Delta_{\mathrm{num}(a)},p))$ に等しい】 $\mathrm{ex},\mathrm{and}$ は $\exists,\wedge$ の略記を展開したコードの関数である。$c=\mathrm{sub}(a,\Godel{x},\mathrm{num}(a))$ を、$\mathrm{sub}$ の定義の節（\ref{pt:hbl-syntax-uniform.1}）で外側から書き換える。$\exists v$ の部分は $v\neq x$ なので中へ進み、$\mathrm{Dg}(x,v)$ の部分は \ref{pt:fsc-code-unfolding.1} により $\Delta_{\mathrm{num}(a)}$ になる。$p$ の部分は、$\mathrm{Fm}_{v}(p)$ と $x\neq v$ から $\neg\mathrm{Fr}(\Godel{x},p)$ なので、\ref{pt:closed-term-substitution.4} により $p$ のままである。これは $U$ の導出の組み立てである。
+
+**Step 2.** 【主張：$\mathrm{Bew}_{M}(\mathrm{sub}(\Delta_{\mathrm{num}(a)},\Godel{v},\mathrm{num}(c)))$】 $U\vdash\mathrm{Dg}(a,d(a))$ であり、$\mathrm{Dg}$ は Σ 論理式なので、形式化された Σ 完全性（\ref{pt:formalized-sigma-completeness}）を $x\mapsto a$, $v\mapsto c$ で使う。引数は \ref{pt:fsc-code-unfolding.1} で主張の形に直る。これは $U$ の推論で、超準的な $a$ についても成り立つ。
+
+**Step 3.** 【主張：$\mathrm{ClTm}(\alpha)$, $\mathrm{ClTm}(\gamma)$ のもとで、$\mathrm{Bew}_{\varnothing}$ について次の論理式のコードの証明可能性が $U$ で導ける：$\chi_{\mathrm{Dg}}\to(\mathrm{Dg}(\alpha,\gamma)\to(\exists v\,(\mathrm{Dg}(\alpha,v)\wedge\psi)\leftrightarrow\psi[\gamma/v]))$。ここで $\psi$ はコード $p$ の論理式】 これは論理だけの導出（$T=\varnothing$）を、$p$ をパラメータとして $U$ の中で一様に作る段である。次の決まった形の自然演繹の導出を考える。
+- $\to$ の向き：$\exists v\,(\mathrm{Dg}(\alpha,v)\wedge\psi)$ から $\exists$E で $\mathrm{Dg}(\alpha,v)\wedge\psi$ を仮定する。$\chi_{\mathrm{Dg}}$ に $\forall$E を $v\mapsto v$, $x\mapsto\alpha$, $w\mapsto\gamma$ の順で使い、$\mathrm{Dg}(\alpha,\gamma)$ と合わせて $v=\gamma$ を得る。$=$E を論理式 $\psi$（変数 $v$）に使って $\psi[\gamma/v]$ を得る。
+- $\leftarrow$ の向き：$\psi[\gamma/v]$ と $\mathrm{Dg}(\alpha,\gamma)$ から $\wedge$I で $(\mathrm{Dg}(\alpha,v)\wedge\psi)[\gamma/v]$ を得て、項 $\gamma$ による $\exists$I で $\exists v\,(\mathrm{Dg}(\alpha,v)\wedge\psi)$ を得る。
+
+派生規則（$\wedge,\exists,\leftrightarrow$ の規則）は基本規則の決まった組み合わせに展開する。この導出は、$\psi$ を分解しない決まった有限個の行からなり、各行のコードは $p,\alpha,\gamma$ と定数で書いた $U$ の項である。$U$ の中で各行の $\mathrm{Line}$ を確かめるのに要る事実は、行の規則ごとに次のものに帰着する。
+- 論理式であること：$\mathrm{Fm}(p)$、$\mathrm{Fm}(\mathrm{sub}(p,\Godel{v},\gamma))$（\ref{pt:closed-term-substitution.3}）と、$\mathrm{imp},\mathrm{neg},\mathrm{all}$ の $\mathrm{Fm}$ の節（\ref{pt:hbl-syntax-uniform.1}）。
+- $\forall$E と $=$E の代入：$\mathrm{Sbl}(\gamma,\Godel{v},p)$、$\mathrm{Sbl}(\Godel{v},\Godel{v},p)$ と $\mathrm{sub}(p,\Godel{v},\Godel{v})=p$（\ref{pt:closed-term-substitution.2}, \ref[6]{pt:closed-term-substitution.6}）。$\chi_{\mathrm{Dg}}$ の $\forall$E は、最初の $v\mapsto v$ がコードを変えず（同じく 6）、後の二つが閉項の代入なので（2）、条件が満たされ、結果は \ref{pt:fsc-code-unfolding.3} により $\mathrm{Dg}(\alpha,v)\wedge\mathrm{Dg}(\alpha,\gamma)\to v=\gamma$ のコードになる。
+- $\exists$E の固有変数条件：$v$ は結論 $\psi[\gamma/v]$ にも、他の未解消の仮定 $\chi_{\mathrm{Dg}}$, $\mathrm{Dg}(\alpha,\gamma)$ にも自由に現れない（\ref{pt:closed-term-substitution.3}。$\alpha,\gamma$ は閉項のコード）。
+- $\wedge$I・$\exists$I のコード：$\mathrm{sub}(\mathrm{and}(\Delta_{\alpha},p),\Godel{v},\gamma)=\mathrm{and}(\mathrm{sub}(\Delta_{\alpha},\Godel{v},\gamma),\mathrm{sub}(p,\Godel{v},\gamma))$（$\mathrm{sub}$ の節）。
+
+これらはどれも $\mathrm{Fm}_{v}(p)$, $\mathrm{ClTm}(\alpha)$, $\mathrm{ClTm}(\gamma)$ のもとで $U$ の定理なので、行の列のコードは $U$ の中で $\mathrm{Deriv}$ を満たし（\ref{pt:derivation-concat}）、仮定のない最後の行の論理式が主張のコードになる。よって $\mathrm{Pf}_{\varnothing}$ と $\mathrm{Bew}_{\varnothing}$ が成り立つ。導出の行は $T=\varnothing$ の導出（$\mathrm{Bew}$ の中）、それが導出であることの確認は $U$ の導出である。
+
+**Step 4.** 【主張：結論が成り立つ】 Step 3 を $\alpha\defeq\mathrm{num}(a)$, $\gamma\defeq\mathrm{num}(c)$ で使い（\ref{pt:closed-term-substitution.1}）、\ref{pt:d2-split.2} で $\mathrm{Bew}_{M}$ に移す。前提の $\mathrm{Bew}_{M}(\Godel{\chi_{\mathrm{Dg}}})$ と Step 2 の $\mathrm{Bew}_{M}(\mathrm{sub}(\Delta_{\mathrm{num}(a)},\Godel{v},\mathrm{num}(c)))$ に D2 を二回使うと、$\mathrm{Bew}_{M}(\mathrm{bic}(\mathrm{ex}(\Godel{v},\mathrm{and}(\Delta_{\mathrm{num}(a)},p)),\mathrm{sub}(p,\Godel{v},\mathrm{num}(c))))$ を得る。Step 1 より第一成分は $c=D_{p}$ である。最後の主張は、$p\defeq\Godel{\psi}$ を入れ、$D_{\Godel{\psi}}=\Godel{D_{\psi}}$ と $\mathrm{sub}(\Godel{\psi},\Godel{v},\mathrm{num}(\Godel{D_{\psi}}))=\Godel{\psi(\underline{\Godel{D_{\psi}}})}$（\ref{pt:syntax-provable}）で書き換えればよい。
+
+::: hypcheck
+- **$U\vdash\mathrm{Bew}_{M}(\Godel{\chi_{\mathrm{Dg}}})$**：Step 4 で、$\to$ の向きの $v=\gamma$ を $\mathrm{Bew}_{M}$ の中で得るのに使う。これは \ref{pt:fsc-representability.2} の一意性の側の前提と同じものである。$M=\mathsf{Q}$ の場合にこれを外す方法は、本サイトでは示していない（\ref{pt:fsc-representability-strength.3} と同じ理由）。
+- **$U$ が $M\supseteq\mathsf{Q}$ を知っていること**：Step 2 の形式化された Σ 完全性。
+- **$\mathrm{Fm}_{v}(p)$**：Step 1 で $x$ が $p$ に自由に現れないこと、Step 3 で $\mathrm{Fm}(p)$ と $\exists$E の条件に使った。
+- **$U\supseteq\mathrm{I}\Sigma_{1}$**：$d$ の全域性と $\mathrm{Dg}(a,d(a))$、形式化された Σ 完全性、構文の事実の一様な形。Step 3 の中では帰納法を新しく使わない。
+- **メタの部分**：Step 3 の導出の形（行の並び）はメタ理論で一度だけ決める。$p$ に依存するのは各行のコードだけで、行の数は $p$ によらない。
+:::
+:::
+
+::: supplement
+**写像 $p\mapsto D_{p}$.** $D_{p}$ は $p$ から原始再帰的に計算され、$U$ の中の一つの項で書ける。本定理は、この項が「すべてのコード $p$ について」対角化の性質をもつことを、$M$ での証明可能性として $U$ が知っている、という主張である。図式の形の \tref{pt:diagonal-lemma}は $\psi$ ごとの主張で、超準的なコードについては何も言わない。
+
+**対角化定理の一意性.** $D_{\psi}$ は $\psi$ から決まる一つの文だが、$\mathsf{Q}\vdash D\leftrightarrow\psi(\underline{\Godel{D}})$ を満たす文 $D$ は一つとは限らない。本定理はこの特定の構成についての主張である（\ref{pt:diaglem-not-unique}）。
+:::
+
+
+## 問題 {#pt:sec-fr-problems}
+
+::: problem {#pt:prob-fr-successor}
+$U\supseteq\mathrm{I}\Sigma_{1}$ が $M\supseteq\mathsf{Q}$ を知っているとし、$\varphi(x,y)\defeq(y=S(x))$ とする。\ref{pt:fsc-representability} の 1 と 2 の結論がどちらも成り立つことを確かめよ。2 については、$\chi_{\varphi}$ について $U\vdash\mathrm{Bew}_{M}(\Godel{\chi_{\varphi}})$ となることも示せ。
+:::
+
+::: solution
+$\varphi$ は原子論理式なので有界論理式であり、したがって Σ 論理式である（\ref{pt:sigma-formula}）。ゆえに 1 は \ref{pt:fsc-representability.1} がそのまま当てはまる。2 の仮定を確かめる。$\chi_{\varphi}=\forall x\,\forall y\,\forall y'\,(y=S(x)\wedge y'=S(x)\to y=y')$ は等号の規則だけから導ける論理の定理である。そこで、公理を一つも使わない $\chi_{\varphi}$ の導出 $d$ を一つとる（メタ理論）。$d$ の各行は論理の公理か推論規則で得た行なので、$\mathrm{Ax}_{M}$ が何であっても $\mathcal{N}\models\mathrm{Pf}_{M}(\underline{\Godel{d}},\Godel{\chi_{\varphi}})$ である（\ref{pt:derivation-lines}）。$\mathrm{Ax}_{M}$ は Σ 論理式なので（\ref{pt:fsc-knows-q}）、この文は真な Σ 文である。ゆえに Σ 完全性（\ref{pt:sigma-completeness}）と $U\supseteq\mathsf{Q}$ から $U\vdash\mathrm{Pf}_{M}(\underline{\Godel{d}},\Godel{\chi_{\varphi}})$ であり、$\exists$I で $U\vdash\mathrm{Bew}_{M}(\Godel{\chi_{\varphi}})$ を得る。よって 2 の結論も成り立つ。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

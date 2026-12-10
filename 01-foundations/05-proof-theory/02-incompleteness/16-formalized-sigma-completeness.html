@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>形式化された Σ 完全性と D3 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/05-proof-theory/02-incompleteness/16-formalized-sigma-completeness.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 形式化された Σ 完全性と D3 {#pt:page-formalized-sigma1-completeness keywords="formalized Sigma_1 completeness, provable Sigma completeness, derivability condition D3, ISigma_1"}
+
+Σ 完全性（\ref{pt:sigma-completeness}）は「真な Σ 文は $\mathsf{Q}$ を含む理論で証明できる」というメタ理論の主張だった。本ページではこれを内部理論 $U\supseteq\mathrm{I}\Sigma_{1}$ の**中で**証明する：$U$ が「$M$ は $\mathsf{Q}$ を含む」ことを知っていれば、任意の Σ 論理式 $\sigma$ について
+$$
+U\vdash\sigma\to\mathrm{Bew}_{M}[\sigma].
+$$
+これが**形式化された Σ 完全性**である（\ref{pt:formalized-sigma-completeness}）。$\mathrm{Ax}_{T}$ が Σ 論理式なら $\mathrm{Bew}_{T}(x)$ は Σ 論理式なので、とくに三つの理論の形の D3：$U\vdash\mathrm{Bew}_{T}(\Godel{\varphi})\to\mathrm{Bew}_{M}(\Godel{\mathrm{Bew}_{T}(\Godel{\varphi})})$ が得られる（\ref{pt:d3}）。ここで対象理論 $T$ には $\mathsf{Q}$ を含むことさえ要らない。
+
+同じ道具で表現可能性定理と対角化定理を $U$ の中で一様に言い直すことは、次のページ（\see{pt:page-formalized-representability}）で行う。
+
+## 記法と定義の確認 {#pt:sec-fsc-notation}
+
+::: notation
+- 構文の述語と関数、$\mathrm{Pf}_{T}$, $\mathrm{Bew}_{T}$, $\mathrm{Bew}_{T}[F]$ は \ref{pt:page-arithmetization}、HBL 条件の三層の形は \ref{pt:hbl-split}、構文の事実の一様な形・閉項の代入・導出の連結・D2・$\mathrm{Bew}[\cdot]$ の D1 と D2 は \ref{pt:page-derivability-d1-d2} のとおり。$\mathrm{ClTm}$, $\Godel{F}[\vec{w}]$ の記法も同ページによる。
+- 項と論理式のコードを作る関数を、\ref{pt:godel-number} のコードに合わせて $\mathrm{s}(t)\defeq\Godel{S(\cdot)}$ の形、$\mathrm{pl}(t,s)$, $\mathrm{tm}(t,s)$（項 $t+s$, $t\cdot s$ のコード）、$\mathrm{eq}(t,s)$, $\mathrm{lt}(t,s)$（論理式 $t=s$, $t<s$ のコード）、$\mathrm{imp},\mathrm{neg},\mathrm{all}$ と書く。$\Godel{S(t)}=\mathrm{s}(\Godel{t})$ で、$\mathrm{num}(S(a))=\mathrm{s}(\mathrm{num}(a))$ は $\mathrm{I}\Sigma_{1}$ の定理である（\ref{pt:hbl-syntax-uniform.1}）。
+- $\neg,\wedge,\vee,\leftrightarrow,\exists$ と有界量化子は $\bot,\to,\forall$ による略記で、コードは展開した論理式のものである。
+- Σ 論理式（\ref{pt:sigma-formula}）は記号の並びで定めたクラスで、有界論理式をすべて含み、$\wedge,\vee,\exists x,\forall x<t$ で閉じている。
+- $\mathcal{M}$ は $U$ の任意のモデル（意味論の別証明でだけ使う）。$\mathrm{I}\Sigma_{1}$ のモデルの中の帰納法は、Σ 論理式（パラメータつき）で定義できる集合にしか使えない（\ref{pt:model-induction}）。
+- **層**（\ref{pt:sec-three-levels}）：形式化された Σ 完全性は「$U\vdash\sigma\to\mathrm{Bew}_{M}[\sigma]$」の形で、$M$ と $U$ の二つの理論が現れる。D3 では、さらに内側に $\mathrm{Bew}_{T}$ の $T$ が現れて三つになる。証明は、(a) 論理式 $\sigma$ の構成についての**メタの帰納法**で $U$ の導出を組み立て、(b) その各場合で **$U$ の導出**を作り、(c) $U$ の導出の中で **$\mathrm{Bew}_{M}$ の中の推論**（$M$ の導出についての推論）を行う。(c) で $\mathrm{Bew}_{M}$ の中に入れる定理は $\mathsf{Q}$ の定理だけである。(b) で使う $U$ の帰納法の公理は、毎回 Σ 論理式にかけていることを確かめる。
+:::
+
+## 内部の代入例 {#pt:sec-internal-instances}
+
+### コードの式
+
+::: definition コードの式 {#pt:fsc-code-expression keywords="code expression, code of a formula with substituted closed terms" index="コードの式|こーどのしき"}
+$\rho=[u_{1}\mapsto w_{1},\dots,u_{r}\mapsto w_{r}]$ を、互いに異なる変数 $u_{j}$ と $U$ の項 $w_{j}$（関数の略記を含んでよい）の組の有限列とする。項 $s$ と論理式 $F$（メタの対象）に対し、$U$ の項 $\Godel{s}_{\rho}$, $\Godel{F}_{\rho}$ を構成についての再帰で次のように定める。
+- $\Godel{u_{j}}_{\rho}\defeq w_{j}$。$\rho$ に現れない変数 $v$ については $\Godel{v}_{\rho}\defeq\Godel{v}$（数項）。$\Godel{0}_{\rho}\defeq\Godel{0}$。
+- $\Godel{S(s)}_{\rho}\defeq\mathrm{s}(\Godel{s}_{\rho})$、$\Godel{s+s'}_{\rho}\defeq\mathrm{pl}(\Godel{s}_{\rho},\Godel{s'}_{\rho})$、$\Godel{s\cdot s'}_{\rho}\defeq\mathrm{tm}(\Godel{s}_{\rho},\Godel{s'}_{\rho})$。
+- $\Godel{\bot}_{\rho}\defeq\Godel{\bot}$、$\Godel{s=s'}_{\rho}\defeq\mathrm{eq}(\Godel{s}_{\rho},\Godel{s'}_{\rho})$、$\Godel{s<s'}_{\rho}\defeq\mathrm{lt}(\Godel{s}_{\rho},\Godel{s'}_{\rho})$、$\Godel{F\to F'}_{\rho}\defeq\mathrm{imp}(\Godel{F}_{\rho},\Godel{F'}_{\rho})$。
+- $\Godel{\forall v\,F}_{\rho}\defeq\mathrm{all}(\Godel{v},\Godel{F}_{\rho\setminus v})$。ここで $\rho\setminus v$ は $\rho$ から $v$ の組を除いたものである。
+
+$\rho[u\mapsto w]$ は $\rho$ の $u$ の組を $u\mapsto w$ に替えた（なければ加えた）ものとする。$F$ の自由変数 $u$ をすべて $\mathrm{num}(u)$ に写す $\rho$ について $\Godel{F}_{\rho}$ を $\Godel{F}_{\bullet}$ と書き、$\bullet[u\mapsto w]$ も同様に使う。
+:::
+
+::: intuition
+「論理式の変数に閉項を代入した文のコード」を、$\mathrm{sub}$ を使わずに、変数の値に応じて動く $U$ の項として直接書いたものである。$\mathrm{Bew}_{M}[F]$ の引数を展開すると $\Godel{F}_{\bullet}$ になる。
+:::
+
+::: lemma コードの式の展開 {#pt:fsc-code-unfolding}
+$\rho=[u_{1}\mapsto w_{1},\dots,u_{r}\mapsto w_{r}]$ とし、$F$ の自由変数はすべて $u_{1},\dots,u_{r}$ の中にあるとする。
+1. $\mathrm{I}\Sigma_{1}\vdash\mathrm{ClTm}(w_{1})\wedge\cdots\wedge\mathrm{ClTm}(w_{r})\to\Godel{F}[\vec{w}\,]=\Godel{F}_{\rho}$（左辺は $F$ の自由変数への値だけを使う）。とくに $\mathrm{I}\Sigma_{1}\vdash\mathrm{Bew}_{M}[F]\leftrightarrow\mathrm{Bew}_{M}(\Godel{F}_{\bullet})$ であり、$\mathrm{ClTm}(\vec{w})$ のもとで $\Godel{F}_{\rho}$ と $\Godel{s}_{\rho}$ は $\mathrm{Fm}$, $\mathrm{ClTm}$ を満たす閉じたコードである。
+2. $u\notin\mathrm{FV}(F)$ なら、$\Godel{F}_{\rho[u\mapsto w]}$ と $\Godel{F}_{\rho}$ は同じ式である。
+3. 項 $s$ が $F$ の中で $y$ に代入可能で、$s$ の変数が $F$ の中で束縛されないなら、$\Godel{F[s/y]}_{\rho}$ と $\Godel{F}_{\rho[y\mapsto\Godel{s}_{\rho}]}$ は同じ式である。
+:::
+
+::: proof
+**Step 1.** 【主張：$u$ が $\rho$ に現れないとき、$\mathrm{ClTm}(w)$ と $\rho$ の各値の $\mathrm{ClTm}$ のもとで $\mathrm{sub}(\Godel{F}_{\rho},\Godel{u},w)=\Godel{F}_{\rho[u\mapsto w]}$（項と $\mathrm{subt}$ についても同じ）】 $F$ の構成についてのメタの帰納法で、各場合の $U$ の導出を組み立てる。$\mathrm{subt},\mathrm{sub}$ の定義の節（\ref{pt:hbl-syntax-uniform.1}）で外側から書き換える。変数 $u$ の場合は値 $w$ になる。$\rho$ の変数 $u_{j}$ の場合、$w_{j}$ は閉項のコードなので値は $w_{j}$ のままである（\ref{pt:closed-term-substitution} の項についての 4 の形）。それ以外の変数と $0$ の場合は値が変わらない（$\Godel{v}\neq\Godel{u}$ は具体的な数の事実）。$\forall v\,F_{1}$ の場合、$v=u$ なら節により値は変わらず、$\rho[u\mapsto w]\setminus u=\rho\setminus u$ なので右辺も同じ式である。$v\neq u$ なら節と帰納法の仮定（$\rho\setminus v$ について）から従う。
+
+**Step 2.** 【主張：1 が成り立つ】 $\rho=[\,]$ のとき $\Godel{F}_{[\,]}$ はコードを作る関数と数項だけで書いた閉じた式で、標準構造での値は $\Godel{F}$ である。よって $\mathsf{Q}\vdash\Godel{F}_{[\,]}=\Godel{F}$（\ref{pt:syntax-provable}）。あとは Step 1 を $F$ の自由変数について番号の順に使えばよい。$\rho$ の変数のうち自由でないものは 2 により効かない。後半の主張は、$w_{j}\defeq\mathrm{num}(u_{j})$ を入れ、\ref{pt:closed-term-substitution.1} で前件を外したものと、\ref{pt:closed-term-substitution.3} による。
+
+2 と 3 は、定義の再帰をたどるメタの帰納法で確かめられる。2 では $u$ の自由な出現がないので $u$ の値は使われない。3 では、$F[s/y]$ の中の $s$ の各出現は、$s$ の変数が束縛されない位置にあるので、$\rho$ を制限しても $\Godel{s}_{\rho}$ に写る。
+:::
+
+### $\mathsf{Q}$ を含むことを知っている理論
+
+::: definition U は M が Q を含むことを知っている {#pt:fsc-knows-q keywords="U knows that M contains Q" index="Q を含むことを知っている|きゅーをふくむことをしっている"}
+$M,U$ を理論、$\mathrm{Ax}_{M}$ を自由変数が $x$ だけの論理式とする。次の二つが成り立つとき、**$U$ は $M\supseteq\mathsf{Q}$ を知っている**という。
+1. $\mathrm{Ax}_{M}$ は Σ 論理式である。
+2. $\mathsf{Q}$ の各公理 $q$（\ref{pt:robinson-q} の 9 個の文）について、$U\vdash\mathrm{Bew}_{M}(\Godel{q})$。
+:::
+
+::: example
+$U\supseteq\mathsf{Q}$ で、$\mathrm{Ax}_{M}$ が Σ 論理式で $M$ の各公理を $\mathcal{N}$ で満たし、$M\vdash q$（$\mathsf{Q}$ の各公理 $q$）なら、D1（\ref{pt:d1}）より 2 が成り立つ。たとえば $M=\mathsf{Q}$（$\mathrm{Ax}_{\mathsf{Q}}$ は数項との等式の選言なので有界論理式）、$M=\mathrm{I}\Sigma_{1}$、$M=T$（$T\supseteq\mathsf{Q}$ で $\mathrm{Ax}_{T}$ が Σ で $\mathcal{N}$ で正しい）がそうである。後の証明で $\mathrm{Bew}_{M}$ の中に入れるのは (O3) 以外の 8 個の公理から導ける定理だけなので（\ref{pt:internal-numerals} の hypcheck）、2 は (O3) を除いた 8 個についてで足りる。
+:::
+
+::: lemma 内部の代入例 {#pt:internal-instance keywords="internal instantiation, reasoning inside Bew" index="内部の代入例|ないぶのだいにゅうれい"}
+$U\supseteq\mathrm{I}\Sigma_{1}$ とし、$U$ は $M\supseteq\mathsf{Q}$ を知っているとする。論理式 $\theta_{1},\dots,\theta_{k},\theta$ の自由変数は $u_{1},\dots,u_{r}$ の中にあり、$\mathsf{Q}\vdash\theta_{1}\to(\theta_{2}\to\cdots\to(\theta_{k}\to\theta)\cdots)$ とする。$\rho\defeq[u_{1}\mapsto w_{1},\dots,u_{r}\mapsto w_{r}]$ とおくと、
+$$
+\begin{aligned}
+U\vdash\forall\vec{w}\,\Bigl(&\mathrm{ClTm}(\vec{w})\to\bigl(\mathrm{Bew}_{M}(\Godel{\theta_{1}}_{\rho})\to\cdots\\
+&\to(\mathrm{Bew}_{M}(\Godel{\theta_{k}}_{\rho})\to\mathrm{Bew}_{M}(\Godel{\theta}_{\rho}))\cdots\bigr)\Bigr).
+\end{aligned}
+$$
+仮定の「$\mathsf{Q}\vdash$」は $\mathrm{Bew}_{M}$ の中で使う推論を、結論の「$U\vdash$」は内部理論の定理を表すメタ理論の主張である。
+:::
+
+::: intuition
+$\mathsf{Q}$ の定理を使う推論は、変数に任意の（超準的でもよい）閉項を入れても、証明可能性の中でそのまま使える。以下ではこの形の推論を「$\mathrm{Bew}_{M}$ の中の推論」と呼ぶ。
+:::
+
+::: proof
+$q^{\ast}$ を $\mathsf{Q}$ の 9 個の公理の連言とし、$\chi\defeq\theta_{1}\to(\cdots\to(\theta_{k}\to\theta)\cdots)$ とおく。
+
+**Step 1.** 【主張：$U\vdash\mathrm{Bew}_{M}(\Godel{q^{\ast}})$】 $q_{1}\to(q_{2}\to\cdots\to(q_{9}\to q^{\ast})\cdots)$ は論理の定理である。空の理論 $\varnothing$（\ref{pt:d2-split.2} の $\mathrm{Ax}_{\varnothing}$。有界論理式で、$\mathcal{N}$ で満たす公理はない）について D1（\ref{pt:d1}）を使うと、この文の $\mathrm{Bew}_{\varnothing}$ が $U$ で証明でき、\ref{pt:d2-split.2} で $\mathrm{Bew}_{M}$ に移る。定義 \ref{pt:fsc-knows-q.2} の 9 個の $\mathrm{Bew}_{M}(\Godel{q_{i}})$ と D2（\ref{pt:d2}）を 9 回使えば主張を得る。これは $U$ の導出を組み立てる段である。
+
+**Step 2.** 【主張：$\mathrm{ClTm}(\vec{w})$ のもとで $U\vdash\mathrm{Bew}_{M}(\Godel{\chi}_{\rho})$】 仮定と演繹定理（\ref{logic:derivability-basic.4}）から $q^{\ast}\to\chi$ は論理の定理である（メタ理論）。\ref{pt:bew-bracket-nec.1} を $T\defeq\varnothing$ に使うと、$\mathrm{ClTm}(\vec{w})$ のもとで $\mathrm{Bew}_{\varnothing}(\Godel{q^{\ast}\to\chi}[\vec{w}])$ が $U$ で導け、\ref{pt:d2-split.2} で $\mathrm{Bew}_{M}$ に移る。\ref{pt:fsc-code-unfolding.1} より引数は $\Godel{q^{\ast}\to\chi}_{\rho}=\mathrm{imp}(\Godel{q^{\ast}}_{\rho},\Godel{\chi}_{\rho})$ であり、$q^{\ast}$ は文なので $\Godel{q^{\ast}}_{\rho}$ は $\Godel{q^{\ast}}$ に等しい。Step 1 と D2 から主張を得る。
+
+**Step 3.** 【主張：結論が成り立つ】 定義から $\Godel{\chi}_{\rho}=\mathrm{imp}(\Godel{\theta_{1}}_{\rho},\Godel{\theta_{2}\to\cdots}_{\rho})$ は同じ式である。$\mathrm{Bew}_{M}(\Godel{\theta_{1}}_{\rho})$ を仮定し、D2 を使って $\mathrm{Bew}_{M}(\Godel{\theta_{2}\to\cdots}_{\rho})$ を得る。これを $k$ 回繰り返し、$\to$I で仮定を外す。
+
+::: hypcheck
+- **$U$ が $M\supseteq\mathsf{Q}$ を知っていること**：Step 1 で 2 を使う。1（$\mathrm{Ax}_{M}$ が Σ）は本補題では使わない（D2 は $\mathrm{Ax}_{M}$ を問わない）。
+- **$\mathsf{Q}\vdash\chi$**：Step 2 で、$\chi$ を論理の定理 $q^{\ast}\to\chi$ に直すのに使う。$\mathsf{Q}$ が有限個の公理をもつことが効いている。
+- **$U\supseteq\mathrm{I}\Sigma_{1}$**：\ref{pt:bew-bracket-nec} と D2 を通じて使う。
+:::
+:::
+
+## 数項の計算の形式化 {#pt:sec-internal-numerals}
+
+以下、本節と次節では $U\supseteq\mathrm{I}\Sigma_{1}$ とし、$U$ は $M\supseteq\mathsf{Q}$ を知っているとする。$x,y,z$ を互いに異なる変数とし、$U$ の項 $a,b,c$ に対し $\rho(a,b,c)\defeq[x\mapsto\mathrm{num}(a),y\mapsto\mathrm{num}(b),z\mapsto\mathrm{num}(c)]$ とおく（$z$ が現れない論理式では $\rho(a,b)$ と書く）。たとえば $\Godel{x<y}_{\rho(a,b)}=\mathrm{lt}(\mathrm{num}(a),\mathrm{num}(b))$ である。
+
+::: lemma 内部の数項の計算 {#pt:internal-numerals keywords="formalized numeral computation"}
+$a,b$ を変数とするとき、次は $U$ の定理である。
+1. $\mathrm{Bew}_{M}(\Godel{x+y=z}_{\rho(a,b,a+b)})$ と $\mathrm{Bew}_{M}(\Godel{x\cdot y=z}_{\rho(a,b,a\cdot b)})$。
+2. $a<b\to\mathrm{Bew}_{M}(\Godel{x<y}_{\rho(a,b)})$。
+3. $\neg\,a=b\to\mathrm{Bew}_{M}(\Godel{\neg\,x=y}_{\rho(a,b)})$。
+4. $\neg\,a<b\to\mathrm{Bew}_{M}(\Godel{\neg\,x<y}_{\rho(a,b)})$。
+:::
+
+::: intuition
+「数項の計算は $\mathsf{Q}$ で証明できる」（\ref{pt:q-numerals}）を、数 $a,b$ が超準的な場合も含めて $U$ の中で言い直したものである。数ごとに外から証明を作るのではなく、$U$ の帰納法で証明の存在を一度に示す。
+:::
+
+::: proof
+以下「$\mathrm{Bew}_{M}$ の中の推論」は \ref{pt:internal-instance} を指し、そこに渡す定理はどれも $\mathsf{Q}$ の定理である。各帰納法は $U$ の公理 $\mathrm{Ind}$ の代入例で、かける論理式 $\varphi$ が Σ 論理式（と論理的に同値）であることを確かめる。$\mathrm{Bew}_{M}$ は Σ 論理式であり（$\mathrm{Ax}_{M}$ が Σ。\ref{pt:bew-sigma}）、全域的な関数の値を引数にした $\mathrm{Bew}_{M}(f(\cdots))$ は $\exists e\,(f(\cdots)=e\wedge\mathrm{Bew}_{M}(e))$ の略記で、やはり Σ 論理式である。
+
+**Step 1.** 【主張：$\varphi(b)\defeq\mathrm{Bew}_{M}(\Godel{x+y=z}_{\rho(a,b,a+b)})$ について $U\vdash\forall b\,\varphi(b)$】 $a$ をパラメータとし、Σ 論理式 $\varphi$ に $U$ の帰納法を使う。$\varphi(0)$：(A1) の代入例 $x+0=x$ に $\mathrm{Bew}_{M}$ の中の推論を $x\mapsto\mathrm{num}(a)$ で使うと、$\mathrm{Bew}_{M}(\mathrm{eq}(\mathrm{pl}(\mathrm{num}(a),\Godel{0}),\mathrm{num}(a)))$ を得る。$U$ の中で $\mathrm{num}(0)=\Godel{0}$, $a+0=a$ なので、引数は $\Godel{x+y=z}_{\rho(a,0,a+0)}$ に等しい。$\varphi(b)\to\varphi(S(b))$：$\mathsf{Q}$ の定理 $x+y=z\to x+S(y)=S(z)$（(A2) と $=$E）に $\mathrm{Bew}_{M}$ の中の推論を $\rho(a,b,a+b)$ で使う。結論の引数は $\mathrm{eq}(\mathrm{pl}(\mathrm{num}(a),\mathrm{s}(\mathrm{num}(b))),\mathrm{s}(\mathrm{num}(a+b)))$ で、$U$ の中の等式 $\mathrm{num}(S(b))=\mathrm{s}(\mathrm{num}(b))$ と $S(a+b)=a+S(b)$ から $\Godel{x+y=z}_{\rho(a,S(b),a+S(b))}$ に等しい。
+
+**Step 2.** 【主張：積についての 1】 Σ 論理式 $\mathrm{Bew}_{M}(\Godel{x\cdot y=z}_{\rho(a,b,a\cdot b)})$ に $b$ についての帰納法を使う。基底は (M1) の代入例 $x\cdot0=0$ による。帰納法の段では、新しい変数 $w$ をとり、$\mathsf{Q}$ の定理 $x\cdot y=z\to(z+x=w\to x\cdot S(y)=w)$（(M2) と $=$E）に $\mathrm{Bew}_{M}$ の中の推論を $\rho(a,b,a\cdot b)[w\mapsto\mathrm{num}(a\cdot b+a)]$ で使う。二つ目の前件の引数は $\Godel{x+y=z}_{\rho(a\cdot b,a,a\cdot b+a)}$ と同じ式なので、Step 1 から得られる。結論の引数は、$U$ の中の $a\cdot b+a=a\cdot S(b)$ から $\Godel{x\cdot y=z}_{\rho(a,S(b),a\cdot S(b))}$ に等しい。
+
+**Step 3.** 【主張：2 が成り立つ】 $\varphi(b)\defeq(a<b\to\mathrm{Bew}_{M}(\Godel{x<y}_{\rho(a,b)}))$ は $\neg\,a<b\vee\mathrm{Bew}_{M}(\cdots)$ と同値で、有界論理式と Σ 論理式の選言なので Σ である。$\varphi(0)$ は $U$ の (O1) から前件が偽になることによる。$\varphi(b)$ と $a<S(b)$ を仮定すると、$U$ の (O2) より $a<b$ か $a=b$ である。$a<b$ なら、$\varphi(b)$ と $\mathsf{Q}$ の定理 $x<y\to x<S(y)$（(O2)）に $\mathrm{Bew}_{M}$ の中の推論を使う。$a=b$ なら、$\mathsf{Q}$ の定理 $x<S(x)$（(O2) の右辺の $x=x$ から）に $\mathrm{Bew}_{M}$ の中の推論を使い、$a=b$ で引数を書き換える。どちらも結論の引数は $\mathrm{lt}(\mathrm{num}(a),\mathrm{s}(\mathrm{num}(b)))=\Godel{x<y}_{\rho(a,S(b))}$ である。
+
+**Step 4.** 【主張：3 が成り立つ】 まず $d$ をパラメータとし、Σ 論理式 $\varphi(b)\defeq\mathrm{Bew}_{M}(\Godel{\neg\,x=y}_{\rho(b+S(d),b)})$ に $b$ についての帰納法を使う。$\varphi(0)$：$0+S(d)=S(d)$（$U$ の中で）であり、(S1) の代入例 $\neg\,S(x)=0$ に $x\mapsto\mathrm{num}(d)$ で $\mathrm{Bew}_{M}$ の中の推論を使えば、引数 $\mathrm{neg}(\mathrm{eq}(\mathrm{s}(\mathrm{num}(d)),\Godel{0}))=\Godel{\neg\,x=y}_{\rho(S(d),0)}$ を得る。$\varphi(b)\to\varphi(S(b))$：(S2) の対偶 $\neg\,x=y\to\neg\,S(x)=S(y)$ に $\mathrm{Bew}_{M}$ の中の推論を使い、$S(b+S(d))=S(b)+S(d)$ で引数を書き換える。次に $\neg\,a=b$ を仮定する。$U$ の (O3) より $a<b$ か $b<a$ であり、$b<a$ なら $a=b+S(d)$ となる $d$ があり（$\mathrm{I}\Delta_{0}$ の順序の性質。\ref{pt:page-isigma1}）、上の結果から主張が従う。$a<b$ なら、上の結果で $a,b$ を入れ替えたものと $\mathsf{Q}$ の定理 $\neg\,y=x\to\neg\,x=y$ を使う。
+
+**Step 5.** 【主張：4 が成り立つ】 $a$ をパラメータとし、$\varphi(c)\defeq(c\le a\to\mathrm{Bew}_{M}(\Godel{\neg\,x<y}_{\rho(a,c)}))$ に $c$ についての帰納法を使う（Step 3 と同じく Σ）。$\varphi(0)$ は (O1) の代入例 $\neg\,x<0$ による。$\varphi(c)$ と $S(c)\le a$ を仮定すると、$c<a$ なので $c\le a$ かつ $\neg\,a=c$ である。$\varphi(c)$ から $\mathrm{Bew}_{M}(\Godel{\neg\,x<y}_{\rho(a,c)})$、3 から $\mathrm{Bew}_{M}(\Godel{\neg\,x=y}_{\rho(a,c)})$ が得られる。$\mathsf{Q}$ の定理 $\neg\,x<y\to(\neg\,x=y\to\neg\,x<S(y))$（(O2) の左向きの対偶）に $\mathrm{Bew}_{M}$ の中の推論を使えば $\varphi(S(c))$ の結論を得る。最後に $\neg\,a<b$ なら (O3) より $b\le a$ なので、$c\defeq b$ とすればよい。
+
+::: hypcheck
+- **$U$ の帰納法**：Step 1〜5 の五つの帰納法。かける論理式はどれも Σ 論理式（$\mathrm{Bew}_{M}$ を含む論理式と有界論理式の選言）であることを確かめた。$\mathrm{Bew}_{M}$ を Σ にするために、\ref{pt:fsc-knows-q.1}（$\mathrm{Ax}_{M}$ が Σ）をここで使う。帰納法なしに、数ごとにメタの帰納法で導出を組み立てるだけでは、数項 $\underline{n}$ についての定理しか得られない。
+- **$\mathrm{Bew}_{M}$ の中に入れた定理**：(S1), (S2), (A1), (A2), (M1), (M2), (O1), (O2) の代入例と、それらと等号の論理から一行で出る式だけである。旧版で使った $\neg\,x<x$ や $y<x\to\neg\,x<y$ のような、帰納法がないと示せない全称の定理は使わない。そのために Step 4, 5 で、場合分けを $\mathrm{Bew}_{M}$ の外（$U$ の中）で行い、内側には数項の後者についての一歩ずつの事実だけを入れた。(O3) は内側では使わない。
+- **$U$ の側の算術**：(O1)〜(O3) と、$a+0=a$, $S(a+b)=a+S(b)$, $b<a\to\exists d\,(a=b+S(d))$ などの $\mathrm{I}\Delta_{0}$ の事実を $U$ の中で使った。
+:::
+:::
+
+::: lemma 項の値の内部の証明可能性 {#pt:internal-term-value}
+任意の項 $t$ について、$U\vdash\mathrm{Bew}_{M}(\mathrm{eq}(\Godel{t}_{\bullet},\mathrm{num}(t)))$。ここで $\Godel{t}_{\bullet}$ は $t$ の各変数 $u$ を $\mathrm{num}(u)$ に写した $\Godel{t}_{\rho}$ である。
+:::
+
+::: proof
+$t$ の構成についてのメタの帰納法で、$U$ の導出を組み立てる。$z,z_{1},z_{2}$ は $t$ に現れない新しい変数とする。$t$ が変数 $u$ の場合、引数は $\mathrm{eq}(\mathrm{num}(u),\mathrm{num}(u))$ であり、論理の定理 $z=z$ に $\mathrm{Bew}_{M}$ の中の推論を $z\mapsto\mathrm{num}(u)$ で使えば得られる。$t=0$ の場合は $\mathrm{num}(0)=\Godel{0}$ と定理 $0=0$ による。$t=S(t')$ の場合、帰納法の仮定と論理の定理 $z_{1}=z\to S(z_{1})=S(z)$ に、$z_{1}\mapsto\Godel{t'}_{\bullet}$（閉項のコード。\ref{pt:fsc-code-unfolding.1}）、$z\mapsto\mathrm{num}(t')$ で $\mathrm{Bew}_{M}$ の中の推論を使い、$\mathrm{num}(S(t'))=\mathrm{s}(\mathrm{num}(t'))$ で書き換える。$t=t_{1}+t_{2}$ の場合、論理の定理 $z_{1}=y_{1}\to(z_{2}=y_{2}\to(y_{1}+y_{2}=z\to z_{1}+z_{2}=z))$ に、$z_{i}\mapsto\Godel{t_{i}}_{\bullet}$, $y_{i}\mapsto\mathrm{num}(t_{i})$, $z\mapsto\mathrm{num}(t_{1}+t_{2})$ で $\mathrm{Bew}_{M}$ の中の推論を使う。前件の一つ目と二つ目は帰納法の仮定、三つ目は \ref{pt:internal-numerals.1} を $a\defeq t_{1}$, $b\defeq t_{2}$ に使ったものである（変数の名前が違っても引数は同じ式になる。\ref{pt:fsc-code-unfolding.3}）。$t=t_{1}\cdot t_{2}$ の場合も同様である。この帰納法はメタの帰納法で、$U$ の帰納法の公理は \ref{pt:internal-numerals} の中でしか使わない。
+:::
+
+## 形式化された Σ 完全性 {#pt:sec-fsc}
+
+::: lemma 有界全称量化の段 {#pt:fsc-bounded-forall keywords="formalized Sigma completeness, bounded universal quantifier step"}
+$G_{1}$ を論理式、$t$ を $x$ を含まない項とし、$G\defeq\forall x\,(x<t\to G_{1})$ とおく。$U\vdash G_{1}\to\mathrm{Bew}_{M}(\Godel{G_{1}}_{\bullet})$ なら、$U\vdash G\to\mathrm{Bew}_{M}(\Godel{G}_{\bullet})$。
+:::
+
+::: proof
+$G$ に現れない新しい変数 $y$ をとり、$B\defeq\forall x\,(x<y\to G_{1})$ とおく。$U$ の項 $s$ に対し $\Phi(s)\defeq\mathrm{Bew}_{M}(\Godel{B}_{\bullet[y\mapsto\mathrm{num}(s)]})$ と書く（$\bullet$ は $B$ の $y$ 以外の自由変数 $u$ を $\mathrm{num}(u)$ に写す）。
+
+**Step 1.** 【主張：$U\vdash\Phi(0)$】 $B[0/y]=\forall x\,(x<0\to G_{1})$ は (O1) から $\mathsf{Q}$ の定理である。$\mathrm{Bew}_{M}$ の中の推論（$k=0$）で $\mathrm{Bew}_{M}(\Godel{B[0/y]}_{\bullet})$ を得る。\ref{pt:fsc-code-unfolding.3} より引数は $\Godel{B}_{\bullet[y\mapsto\Godel{0}]}$ と同じ式で、$\mathrm{num}(0)=\Godel{0}$ なので $\Phi(0)$ である。これは $U$ の導出の組み立てで、(O1) は $\mathrm{Bew}_{M}$ の中で使う。
+
+**Step 2.** 【主張：$U\cup\{G\}\vdash y<t\wedge\Phi(y)\to\Phi(S(y))$】 $y<t$ と $\Phi(y)$ を仮定する。$G$ に $\forall$E を $y$ で使い、$G_{1}[y/x]$ を得る（外側の $U$ の推論）。仮定 $U\vdash G_{1}\to\mathrm{Bew}_{M}(\Godel{G_{1}}_{\bullet})$ に $\forall$I・$\forall$E で $x$ に $y$ を入れると、$\mathrm{Bew}_{M}(\Godel{G_{1}}_{\bullet[x\mapsto\mathrm{num}(y)]})$ を得る。一方 $\theta\defeq B\to(G_{1}[y/x]\to B[S(y)/y])$ は $\mathsf{Q}$ の定理である（$\mathsf{Q}$ の中で：$v<S(y)$ なら (O2) より $v<y$ か $v=y$ で、前者は $B$ から、後者は $G_{1}[y/x]$ と $=$E から $G_{1}[v/x]$ を得る）。$\theta$ に $\mathrm{Bew}_{M}$ の中の推論を $\bullet[y\mapsto\mathrm{num}(y)]$ で使う。\ref{pt:fsc-code-unfolding.3} より、二つ目の前件の引数は $\Godel{G_{1}}_{\bullet[x\mapsto\mathrm{num}(y)]}$、結論の引数は $\Godel{B}_{\bullet[y\mapsto\mathrm{s}(\mathrm{num}(y))]}$ と同じ式であり、$\mathrm{num}(S(y))=\mathrm{s}(\mathrm{num}(y))$ から結論は $\Phi(S(y))$ である。ここでは二つの層の推論が並ぶ：$\forall$E は $U$ の推論、$\theta$ の中の (O2) は $\mathrm{Bew}_{M}$ の中の $M$ の推論である。
+
+**Step 3.** 【主張：$U\cup\{G\}\vdash\Phi(t)$】 $\varphi(y)\defeq(y\le t\to\Phi(y))$ に $U$ の帰納法の公理を使う。$\varphi$ は有界論理式 $\neg\,y\le t$ と Σ 論理式 $\Phi(y)$ の選言と同値なので Σ であり、$\mathrm{I}\Sigma_{1}$ の帰納法の範囲にある。$\varphi(0)$ は Step 1 から従う。$\varphi(y)$ と $S(y)\le t$ を仮定すると、$y<t$ であり（$\mathrm{I}\Delta_{0}$ の順序の性質）、$\varphi(y)$ から $\Phi(y)$、Step 2 から $\Phi(S(y))$ を得る。$y$ は未解消の仮定 $G$ に自由に現れないので $\forall$I が使え、帰納法の公理から $\forall y\,\varphi(y)$ を得る。$\forall$E で $y$ に $t$ を入れ、$t\le t$ から $\Phi(t)$ を得る。$y$ は $U$ の変数なので、$\Phi(y)$ が語る $M$ の導出は、具体的に書き下された導出とは限らない。
+
+**Step 4.** 【主張：$U\vdash G\to\mathrm{Bew}_{M}(\Godel{G}_{\bullet})$】 論理の定理 $y=t\to(B\to G)$ に、$\mathrm{Bew}_{M}$ の中の推論を $\bullet[y\mapsto\mathrm{num}(t)]$ で使う。一つ目の前件の引数は $\mathrm{eq}(\mathrm{num}(t),\Godel{t}_{\bullet})$ で、\ref{pt:internal-term-value} と論理の定理 $z_{1}=z_{2}\to z_{2}=z_{1}$ から得られる。二つ目は Step 3 の $\Phi(t)$ である。$y\notin\mathrm{FV}(G)$ なので結論の引数は $\Godel{G}_{\bullet}$ と同じ式である（\ref{pt:fsc-code-unfolding.2}）。よって $U\cup\{G\}\vdash\mathrm{Bew}_{M}(\Godel{G}_{\bullet})$ であり、$\to$I で主張を得る。
+
+::: hypcheck
+- **$U$ の帰納法**：Step 3。かける論理式 $\varphi$ が Σ であることを確かめた。ここで $\mathrm{Ax}_{M}$ が Σ であること（\ref{pt:fsc-knows-q.1}）を使う。
+- **$\mathrm{Bew}_{M}$ の中に入れた定理**：(O1)（Step 1）、(O2) と等号の論理（Step 2）、等号の論理（Step 4）。どれも $\mathsf{Q}$ の定理である。
+- **$x\notin\mathrm{var}(t)$**：Step 2 で $G$ の $y$ による代入例が $y<t\to G_{1}[y/x]$ になること。
+- **$y$ が新しい変数であること**：Step 2 の \ref{pt:fsc-code-unfolding.3} と Step 3 の $\forall$I の固有変数条件。
+:::
+:::
+
+::: lemma 有界論理式の両側の形式化された完全性 {#pt:fsc-bounded keywords="formalized completeness for bounded formulas, both directions"}
+任意の有界論理式 $\delta$ について、
+$$
+U\vdash\delta\to\mathrm{Bew}_{M}(\Godel{\delta}_{\bullet}),\qquad U\vdash\neg\delta\to\mathrm{Bew}_{M}(\Godel{\neg\delta}_{\bullet}).
+$$
+:::
+
+::: proof
+二つの主張を合わせたものを $\mathrm{P}^{\pm}(\delta)$ と書き、有界論理式の構成についてのメタの帰納法で、各場合の $U$ の導出を組み立てる。$\mathrm{Bew}_{M}$ の中の推論は \ref{pt:internal-instance} を指す。
+
+**Step 1.** 【主張：原子論理式 $\delta$ について $\mathrm{P}^{\pm}(\delta)$】 $\delta=(t=s)$ とする。\ref{pt:internal-term-value} より $\mathrm{Bew}_{M}(\mathrm{eq}(\Godel{t}_{\bullet},\mathrm{num}(t)))$ と $\mathrm{Bew}_{M}(\mathrm{eq}(\Godel{s}_{\bullet},\mathrm{num}(s)))$ が導ける。$t=s$ を仮定すると $\mathrm{num}(t)=\mathrm{num}(s)$ なので、論理の定理 $z_{1}=y\to(z_{2}=y\to z_{1}=z_{2})$ に $z_{1}\mapsto\Godel{t}_{\bullet}$, $z_{2}\mapsto\Godel{s}_{\bullet}$, $y\mapsto\mathrm{num}(t)$ で $\mathrm{Bew}_{M}$ の中の推論を使い、$\mathrm{Bew}_{M}(\Godel{t=s}_{\bullet})$ を得る。$\neg\,t=s$ を仮定した場合は、\ref{pt:internal-numerals.3} の $\mathrm{Bew}_{M}(\Godel{\neg\,x=y}_{\rho(t,s)})$ と論理の定理 $z_{1}=y_{1}\to(z_{2}=y_{2}\to(\neg\,y_{1}=y_{2}\to\neg\,z_{1}=z_{2}))$ を使う。$t<s$ と $\neg\,t<s$ も、\ref{pt:internal-numerals.2}, \ref[4]{pt:internal-numerals.4} と同じ形の等号の定理で示せる。$\bot$ は偽なので前半は自明で、後半は論理の定理 $\neg\bot$ による。
+
+**Step 2.** 【主張：$\mathrm{P}^{\pm}$ は $\neg,\wedge,\vee,\to$ で保たれる】 $\delta=\neg\delta_{1}$ の前半は $\mathrm{P}^{\pm}(\delta_{1})$ の後半そのものである。後半は、$\neg\neg\delta_{1}$ から $U$ の中で $\delta_{1}$ を得て、$\mathrm{P}^{\pm}(\delta_{1})$ の前半と論理の定理 $\delta_{1}\to\neg\neg\delta_{1}$ を使う。$\to,\wedge,\vee$ では、$U$ の中で $\delta_{1}\vee\neg\delta_{1}$ と $\delta_{2}\vee\neg\delta_{2}$ で場合分けし、帰納法の仮定で得た $\mathrm{Bew}_{M}$ に論理の定理（たとえば $\neg\delta_{1}\to(\delta_{1}\to\delta_{2})$、$\delta_{1}\to(\neg\delta_{2}\to\neg(\delta_{1}\to\delta_{2}))$）を使う。
+
+**Step 3.** 【主張：$\mathrm{P}^{\pm}$ は $\forall x<t$ で保たれる】 $\delta=\forall x\,(x<t\to\delta_{1})$ とする。前半は $\mathrm{P}^{\pm}(\delta_{1})$ の前半と \ref{pt:fsc-bounded-forall} による。後半：$\neg\delta$ を仮定すると、$U$ の中の論理で $\exists x\,(x<t\wedge\neg\delta_{1})$ である。$\exists$E で $x$ をとると、Step 1 より $\mathrm{Bew}_{M}(\Godel{x<t}_{\bullet})$、帰納法の仮定より $\mathrm{Bew}_{M}(\Godel{\neg\delta_{1}}_{\bullet})$ を得る（$\bullet$ は $x\mapsto\mathrm{num}(x)$ を含む）。論理の定理 $x<t\to(\neg\delta_{1}\to\neg\delta)$ に $\mathrm{Bew}_{M}$ の中の推論を使うと $\mathrm{Bew}_{M}(\Godel{\neg\delta}_{\bullet})$ を得る。$x\notin\mathrm{FV}(\neg\delta)$ なので、$\exists$E の条件が満たされ、引数も $x$ の値によらない（\ref{pt:fsc-code-unfolding.2}）。
+
+**Step 4.** 【主張：$\mathrm{P}^{\pm}$ は $\exists x<t$ で保たれる】 $\delta=\exists x\,(x<t\wedge\delta_{1})$ とする。前半は、$\exists$E で証人 $x$ をとり、Step 1 の $\mathrm{Bew}_{M}(\Godel{x<t}_{\bullet})$、帰納法の仮定、論理の定理 $x<t\to(\delta_{1}\to\delta)$ を使う。後半：$\neg\delta$ から $U$ の中で $\forall x\,(x<t\to\neg\delta_{1})$ を得る。$\mathrm{P}^{\pm}(\delta_{1})$ の後半は $\neg\delta_{1}$ についての前半の形の主張なので、\ref{pt:fsc-bounded-forall} を $G_{1}\defeq\neg\delta_{1}$ に使えて $\mathrm{Bew}_{M}(\Godel{\forall x\,(x<t\to\neg\delta_{1})}_{\bullet})$ を得る。論理の定理 $\forall x\,(x<t\to\neg\delta_{1})\to\neg\delta$ で締める。
+
+::: hypcheck
+- **両側を同時に示すこと**：有界論理式は否定で閉じているので、$\neg$ の場合に帰納法の仮定の後半が要る。Σ 論理式は否定で閉じていないので、次の定理では前半だけでよい。
+- **$U$ の帰納法**：\ref{pt:fsc-bounded-forall} と \ref{pt:internal-numerals} の中でだけ使う。本補題の場合分けはメタの帰納法と、$U$ の中の排中律・$\exists$E である。
+:::
+:::
+
+::: theorem 形式化された Σ 完全性 {#pt:formalized-sigma-completeness keywords="formalized Sigma completeness, provable Sigma_1 completeness" index="形式化された Σ 完全性|けいしきかされたしぐまかんぜんせい"}
+$U\supseteq\mathrm{I}\Sigma_{1}$ とし、$U$ は $M\supseteq\mathsf{Q}$ を知っているとする（\ref{pt:fsc-knows-q}）。任意の Σ 論理式 $\sigma$ について
+$$
+U\vdash\sigma\to\mathrm{Bew}_{M}[\sigma].
+$$
+これは $\sigma$ ごとに $U$ の定理を与えるメタ理論の主張（定理の図式）で、$\mathrm{Bew}_{M}$ の中の理論 $M$ と外側の $U$ の二つが現れる。$\sigma$ の自由変数は $U$ の中で自由変数のまま（全称閉包をとれば $\forall$ の付いた一つの文）であり、変数の値が超準的な場合も含む。とくに $M=\mathsf{Q}$ でよい。
+:::
+
+::: intuition
+Σ 論理式が成り立つなら、それは（$\mathsf{Q}$ を含む理論 $M$ で）証明できる、ということを $U$ 自身が証明できる。外から見た Σ 完全性を、変数の値が超準的な場合も含めて $U$ の中で言い直したものである。
+:::
+
+::: proof
+**Step 1.** 【主張：$\mathrm{P}(\sigma):U\vdash\sigma\to\mathrm{Bew}_{M}(\Godel{\sigma}_{\bullet})$ を示せば十分である】 \ref{pt:fsc-code-unfolding.1} より $U\vdash\mathrm{Bew}_{M}[\sigma]\leftrightarrow\mathrm{Bew}_{M}(\Godel{\sigma}_{\bullet})$ である。以下、$\mathrm{P}$ が Σ 論理式の定義（\ref{pt:sigma-formula}）の生成元を含み、各操作で保たれることを、メタの帰納法で示す。
+
+**Step 2.** 【主張：有界論理式 $\delta$ について $\mathrm{P}(\delta)$】 \ref{pt:fsc-bounded} の前半である。
+
+**Step 3.** 【主張：$\mathrm{P}$ は $\wedge,\vee$ で保たれる】 $\sigma=\sigma_{1}\wedge\sigma_{2}$ なら、$U$ の中で $\wedge$E と帰納法の仮定で二つの $\mathrm{Bew}_{M}$ を得て、論理の定理 $\sigma_{1}\to(\sigma_{2}\to\sigma_{1}\wedge\sigma_{2})$ に $\mathrm{Bew}_{M}$ の中の推論を使う。$\vee$ は、$U$ の中の $\vee$E と論理の定理 $\sigma_{i}\to\sigma_{1}\vee\sigma_{2}$ による。
+
+**Step 4.** 【主張：$\mathrm{P}$ は $\exists x$ で保たれる】 $\sigma=\exists x\,\sigma_{1}$ とする。$U$ の中で $\exists$E により証人 $x$ をとると、帰納法の仮定より $\mathrm{Bew}_{M}(\Godel{\sigma_{1}}_{\bullet})$ を得る（$\bullet$ は $x\mapsto\mathrm{num}(x)$ を含む）。論理の定理 $\sigma_{1}\to\exists x\,\sigma_{1}$ に $\mathrm{Bew}_{M}$ の中の推論を使うと $\mathrm{Bew}_{M}(\Godel{\sigma}_{\bullet})$ を得る。$x\notin\mathrm{FV}(\sigma)$ なので引数は $x$ の値によらず、$\exists$E の条件も満たされる。この Step では、$\exists$I が $\mathrm{Bew}_{M}$ の中の $M$ の推論、$\exists$E が外側の $U$ の推論である。
+
+**Step 5.** 【主張：$\mathrm{P}$ は $\forall x<t$ で保たれる】 \ref{pt:fsc-bounded-forall} そのものである。
+
+Step 2〜5 と Σ 論理式の生成についてのメタの帰納法により、すべての Σ 論理式 $\sigma$ について $\mathrm{P}(\sigma)$ が成り立つ。$M=\mathsf{Q}$ のときは、\ref{pt:fsc-knows-q} の例のとおり前提が満たされる。
+
+::: hypcheck
+- **$U\supseteq\mathrm{I}\Sigma_{1}$**：$U$ の帰納法は \ref{pt:internal-numerals} と \ref{pt:fsc-bounded-forall}（Step 5 と、有界論理式の場合）で、どれも Σ 論理式にかけている。ほかに、\ref{pt:internal-instance} を通じて D2 と $\mathrm{Bew}[\cdot]$ の D1 を使う。
+- **$U$ は $M\supseteq\mathsf{Q}$ を知っている**：$\mathrm{Ax}_{M}$ が Σ であることは、帰納法をかける論理式を Σ にするのに使う。$\mathsf{Q}$ の公理の $\mathrm{Bew}_{M}$ は、$\mathrm{Bew}_{M}$ の中の推論（\ref{pt:internal-instance}）に使う。$M$ のそれ以外の内容（$M$ が無矛盾か、$\mathcal{N}$ で正しいか）は使わない。
+- **Σ の生成についての帰納法**：メタの帰納法で、$\sigma$ ごとに有限の導出を与える。$U$ の中で論理式の複雑さについて帰納法をしているのではない。
+- **否定を含まないこと**：Σ 論理式が $\wedge,\vee,\exists,\forall x<t$ でだけ有界論理式から作られることを使った。Π 文には成り立たない（問題 \ref{pt:prob-fsc-pi-fails}）。
+- **使わなかったもの**：完全性定理、$U$ のモデル、メタ理論の仮定 $\mathcal{N}\models U$。標準構造での真偽は、具体的な数の等式（\ref{pt:syntax-provable}）を通じて使うだけである。
+:::
+:::
+
+::: proof 別証明（意味論） {of="pt:formalized-sigma-completeness"}
+$\mathcal{M}\models U$ と、$\sigma$ の自由変数への $\mathcal{M}$ の元の割り当てを任意にとり、$\mathcal{M}\models\sigma$ なら $\mathcal{M}\models\mathrm{Bew}_{M}(\Godel{\sigma}_{\bullet})$ を、$\sigma$ の構成についてのメタの帰納法で示す。$\wedge,\vee,\exists$ の場合は、$\mathcal{M}$ の中で証人をとって上の Step 3, 4 と同じ推論をする。$\forall x<t$ の場合は、$t$ の値を $c$ とし、$\mathcal{M}$ の元 $n\le c$ についての帰納法で $\mathcal{M}\models\Phi(n)$ を示す（\ref{pt:fsc-bounded-forall} の Step 1〜3）。帰納法をかける集合 $\{n:\mathcal{M}\models n\le c\to\Phi(n)\}$ は、$\mathrm{Ax}_{M}$ が Σ なので Σ 論理式（パラメータつき）で定義でき、$\mathcal{M}\models\mathrm{I}\Sigma_{1}$ なので \ref{pt:model-induction} が使える。\ref{pt:internal-numerals} の帰納法も同じく Σ で定義できる集合にかける。$c$ が超準的な元でも議論は変わらない。$\mathcal{M}$ と割り当ては任意なので、完全性定理（\ref{logic:completeness}）より $U\vdash\sigma\to\mathrm{Bew}_{M}(\Godel{\sigma}_{\bullet})$ である。$\mathcal{M}$ についての議論はメタ理論で、完全性定理で $U$ の定理に移す。$U$ が $\mathrm{I}\Sigma_{1}$ しか含まないとき、Σ で定義できない集合（たとえば「$\mathcal{M}$ で $\mathrm{Bew}_{M}(\cdots)$ が成り立たない $n$ の集合」の補集合でないもの）について帰納法を使うことはできない点が、$\PA$ のモデルでの議論との違いである。
+:::
+
+## D3 {#pt:sec-fsc-split}
+
+::: corollary D3 {#pt:d3 keywords="derivability condition D3" index="D3（導出可能性条件）|でぃーすりー"}
+$T,M,U$ を理論とし、次を仮定する：$U\supseteq\mathrm{I}\Sigma_{1}$、$M\supseteq\mathsf{Q}$、$\mathrm{Ax}_{M}$ は Σ 論理式で $M$ の公理を取りこぼさない（\ref{pt:axiom-predicate.1}。$M$ の各公理 $a$ について $\mathcal{N}\models\mathrm{Ax}_{M}(\Godel{a})$）、$\mathrm{Ax}_{T}$ は Σ 論理式。
+1. $U\vdash\forall x\,\bigl(\mathrm{Bew}_{T}(x)\to\mathrm{Bew}_{M}[\mathrm{Bew}_{T}(x)]\bigr)$。
+2. $(\mathrm{D3})_{T,M,U}$ が成り立つ：任意の論理式 $\varphi$ について $U\vdash\mathrm{Bew}_{T}(\Godel{\varphi})\to\mathrm{Bew}_{M}(\Godel{\mathrm{Bew}_{T}(\Godel{\varphi})})$。
+3. $M$ についての仮定は「$U$ は $M\supseteq\mathsf{Q}$ を知っている」（\ref{pt:fsc-knows-q}）に弱めても 1, 2 は成り立つ。
+4. とくに、$T\supseteq\mathrm{I}\Sigma_{1}$ で、$\mathrm{Ax}_{T}$ が Σ 論理式で $T$ の公理を取りこぼさないなら、ふつうの D3：$T\vdash\mathrm{Bew}_{T}(\Godel{\varphi})\to\mathrm{Bew}_{T}(\Godel{\mathrm{Bew}_{T}(\Godel{\varphi})})$ が成り立つ（$T=M=U$）。
+
+1 は一つの $U$ の定理、2 は $U$ の定理の図式で、内側から $T,M,U$ の三つの理論が現れる。$T$ には $\mathrm{Ax}_{T}$ が Σ であること以外の条件はない。
+:::
+
+::: proof
+**Step 1.** 【主張：仮定のもとで $U$ は $M\supseteq\mathsf{Q}$ を知っている】 \ref{pt:fsc-knows-q} の 1 は仮定そのものである。2 について、$\mathsf{Q}$ の各公理 $q$ は $M\supseteq\mathsf{Q}$ より $M$ で証明でき、$U\supseteq\mathrm{I}\Sigma_{1}\supseteq\mathsf{Q}$ で、$\mathrm{Ax}_{M}$ は Σ で $M$ の公理を取りこぼさないので、D1（\ref{pt:d1}。$(\mathrm{D1})_{M,U}$）から $U\vdash\mathrm{Bew}_{M}(\Godel{q})$ を得る。これはメタ理論の推論である。
+
+**Step 2.** 【主張：1 が成り立つ】 $\mathrm{Ax}_{T}$ が Σ なので $\mathrm{Bew}_{T}(x)$ は Σ 論理式である（\ref{pt:bew-sigma}）。Step 1（3 の場合は仮定）のもとで \ref{pt:formalized-sigma-completeness} を $\sigma\defeq\mathrm{Bew}_{T}(x)$ に使えばよい。
+
+**Step 3.** 【主張：2 が成り立つ】 1 に $\forall$E で $\Godel{\varphi}$ を入れ、$\mathrm{Bew}_{M}[\mathrm{Bew}_{T}(x)]$ の引数 $\mathrm{sub}(\Godel{\mathrm{Bew}_{T}(x)},\Godel{x},\mathrm{num}(\Godel{\varphi}))$ が $\Godel{\mathrm{Bew}_{T}(\Godel{\varphi})}$ に等しいこと（\ref{pt:syntax-provable}。具体的な数の等式）で書き換える。3 は Step 2 が \ref{pt:fsc-knows-q} しか使わないことから従う。
+
+**Step 4.** 【主張：4 が成り立つ】 $M\defeq U\defeq T$ とおくと、$T\supseteq\mathrm{I}\Sigma_{1}\supseteq\mathsf{Q}$ なので 1〜2 の仮定がすべて成り立つ。
+
+::: hypcheck
+- **$\mathrm{Ax}_{T}$ が Σ 論理式であること**：Step 2 で $\mathrm{Bew}_{T}(x)$ を Σ 論理式にするのに欠かせない。「$\mathrm{I}\Sigma_{1}$ で Σ」（Σ 論理式 $\sigma_{T}$ と $U$ で同値）では足りない。同値 $\mathrm{Bew}_{T}\leftrightarrow\sigma_{T}$ を $\mathrm{Bew}_{M}$ の中で使うには、$M$ がその同値を証明しなければならず、$M\supseteq\mathsf{Q}$ だけでは保証されないからである。Σ 論理式を記号の並びで定めた理由の一つがここにある（\ref{pt:sigma-formula}）。
+- **$T$ への他の条件**：ない。$T\supseteq\mathsf{Q}$ も、$\mathrm{Ax}_{T}$ が $T$ の公理を取りこぼさないことも要らない。D3 は $\mathrm{Bew}_{T}$ を一つの Σ 論理式として扱うだけである。4 で $T$ に条件が付くのは、$T$ が $M$ と $U$ の役も兼ねるからである。
+- **$M\supseteq\mathsf{Q}$ と $\mathrm{Ax}_{M}$**：Step 1 で D1 を使うのに使う。$\mathrm{Ax}_{M}$ が Σ であることは、形式化された Σ 完全性の帰納法（\ref{pt:fsc-bounded-forall}）をかける論理式を Σ にするのにも使う。「取りこぼさない」は D1 にだけ使い、逆向き（$\mathrm{Ax}_{M}$ を満たすのは $M$ の公理だけ）は使わない。
+- **$U\supseteq\mathrm{I}\Sigma_{1}$**：形式化された Σ 完全性の帰納法。Step 1 では $U\supseteq\mathsf{Q}$ の部分だけを使う。
+:::
+:::
+
+::: remark
+\ref{pt:hbl-d3-vs-d1} で述べたとおり、2 は $(\mathrm{D1})_{T,M}$ の $U$ の中での形式化であり、1 はその一様な形である。D1・D2・D3 がそろったので、第二不完全性定理とレーブの定理は、$\mathrm{Bew}$ の定義の詳細に立ち入らず、この三条件と対角化定理だけから導ける（\see[後のページ]{pt:page-second-incompleteness-lob}）。
+:::
+
+::: proposition D3 から D1 へ戻る {#pt:d3-reflects-t}
+$T,M,U$ を理論とし、$\mathrm{Ax}_{M}$ は Σ 論理式で、$\mathcal{N}\models\mathrm{Ax}_{M}(\underline{n})$ となる $n$ はどれも $M$ のある公理のコードであるとする。$U$ は Σ 健全（\ref{pt:sigma-sound}）であり、$(\mathrm{D1})_{T,U}$ と $(\mathrm{D3})_{T,M,U}$ が成り立つとする。このとき $(\mathrm{D1})_{T,M}$ が成り立つ：$T\vdash\varphi$ ならば $M\vdash\mathrm{Bew}_{T}(\Godel{\varphi})$。
+:::
+
+::: intuition
+形式化された主張から元の主張へは、内部理論 $U$ が正しい Σ 文しか証明しないなら戻れる。D3 が成り立つなら、中間の理論 $M$ は「$T$ の定理は $T$ で証明できる」という真な Σ 文を実際に証明できるだけの力をもたなければならない。
+:::
+
+::: proof
+**Step 1.** 【主張：$T\vdash\varphi$ なら $U\vdash\mathrm{Bew}_{M}(\Godel{\mathrm{Bew}_{T}(\Godel{\varphi})})$】 $(\mathrm{D1})_{T,U}$ より $U\vdash\mathrm{Bew}_{T}(\Godel{\varphi})$ であり、$(\mathrm{D3})_{T,M,U}$ の例と $U$ の中の $\to$E で主張を得る。$T$ の導出可能性から $U$ の定理へ移るメタ理論の推論である。
+
+**Step 2.** 【主張：$\mathcal{N}\models\mathrm{Bew}_{M}(\Godel{\mathrm{Bew}_{T}(\Godel{\varphi})})$】 $\mathrm{Ax}_{M}$ が Σ なので $\mathrm{Bew}_{M}$ は Σ 論理式であり、Step 1 の文は Σ 文である。$U$ の Σ 健全性より、それは $\mathcal{N}$ で真である。$U$ の定理から $\mathcal{N}$ での真偽へ移るのはこの段である。
+
+**Step 3.** 【主張：$M\vdash\mathrm{Bew}_{T}(\Godel{\varphi})$】 $\psi\defeq\mathrm{Bew}_{T}(\Godel{\varphi})$ とおく。Step 2 より、ある自然数 $p$ で $\mathcal{N}\models\mathrm{Pf}_{M}(\underline{p},\Godel{\psi})$ となる。$p$ の最後の行の仮定は $\mathcal{N}$ で $\mathrm{Ax}_{M}$ を満たすので、前提より $M$ の公理のコードである。\ref{pt:bew-correct} の証明と同じく $p$ を導出の木に直すと、$M\vdash\psi$ を得る。これは $\mathcal{N}$ での真偽から $M$ の導出可能性へ移るメタ理論の推論である。
+
+::: hypcheck
+- **$U$ の Σ 健全性**：Step 2。$U$ が単に無矛盾なだけでは足りない。
+- **$\mathrm{Ax}_{M}$ が Σ で、$M$ の公理だけを定めること**：Step 2 と Step 3。\ref{pt:d1} とは逆の向き（「$\mathrm{Ax}_{M}$ を満たす数は $M$ の公理のコード」）を使う。
+- **$T$ への条件**：ない。$\mathrm{Bew}_{T}(\Godel{\varphi})$ が一つの文であれば足りる。
+:::
+:::
+
+::: table 導出可能性条件と前提 {#pt:table-hbl-conditions}
+| 条件 | 現れる理論と層 | $U$ への条件 | $M$ への条件 | $T$・$\mathrm{Ax}_{T}$ への条件 | 証明 |
+|---|---|---|---|---|---|
+| $(\mathrm{D1})_{T,U}$ | $T,U$。メタ理論の主張（三層にまたがる） | $U\supseteq\mathsf{Q}$ | — | $\mathrm{Ax}_{T}$ が Σ で $T$ の各公理を $\mathcal{N}$ で満たす。$T$ の内容は使わない | \ref{pt:d1} |
+| $(\mathrm{D2})_{T,U}$ | $T,U$。$U$ の定理 | $U\supseteq\mathrm{I}\Sigma_{1}$ | — | なし（$\mathrm{Ax}_{T}$ は任意） | \ref{pt:d2} |
+| $(\mathrm{D3})_{T,M,U}$ | $T,M,U$。$U$ の定理 | $U\supseteq\mathrm{I}\Sigma_{1}$ | $M\supseteq\mathsf{Q}$、$\mathrm{Ax}_{M}$ が Σ で $M$ の公理を取りこぼさない（\ref{pt:d3.3} の形に弱められる） | $\mathrm{Ax}_{T}$ が Σ。$T\supseteq\mathsf{Q}$ は不要 | \ref{pt:d3} |
+| 形式化された Σ 完全性 | $M,U$。$U$ の定理 | $U\supseteq\mathrm{I}\Sigma_{1}$ | $U$ は $M\supseteq\mathsf{Q}$ を知っている（\ref{pt:fsc-knows-q}） | — | \ref{pt:formalized-sigma-completeness} |
+| $\mathrm{Bew}_{T}[\cdot]$ の D1 | $T,U$。メタ理論の主張 | $U\supseteq\mathrm{I}\Sigma_{1}$ | — | D1 と同じ | \ref{pt:bew-bracket-nec} |
+:::
+
+::: supplement
+**ふつうの HBL 条件との関係.** $T=M=U$ とすると、D1 は「$\mathrm{Ax}_{T}$ が Σ で $\mathcal{N}$ で正しく $T\supseteq\mathsf{Q}$」、D2 は「$T\supseteq\mathrm{I}\Sigma_{1}$」、D3 は「$T\supseteq\mathrm{I}\Sigma_{1}$ で $\mathrm{Ax}_{T}$ が Σ で $\mathcal{N}$ で正しい」で成り立つ。第二不完全性定理（\see{pt:godel-second}）はこの三つと対角化定理を $T=M=U$ で使う。三理論の形を分けておくと、第二不完全性定理のどの段がどの理論の条件を使うかが見える。
+
+**弱い理論での形式化.** 本ページの証明で $U$ に Σ₁ 帰納法が要ったのは、帰納法をかける論理式 $\mathrm{Bew}_{M}(\cdots)$ が、証明のコードについての上限のない存在量化を含むからである（\ref{pt:internal-numerals}, \ref{pt:fsc-bounded-forall}）。証明のコードの大きさを指数関数を含む項で抑えれば、この量化子を有界にでき、有界な論理式の帰納法と指数関数の全域性をもつ $\mathsf{EA}$（\see{pt:weak-arithmetics}）で同じ形の議論が通り、$U=\mathsf{EA}$ で形式化された Σ 完全性と D2・D3 が成り立つことが知られている。本サイトではその評価を示していない。
+:::
+
+## 問題 {#pt:sec-fsc-problems}
+
+::: problem {#pt:prob-fsc-sentence}
+$U\supseteq\mathrm{I}\Sigma_{1}$ が $M\supseteq\mathsf{Q}$ を知っているとする。任意の Σ 文 $\sigma$ について $U\vdash\sigma\to\mathrm{Bew}_{M}(\Godel{\sigma})$ となることを確かめよ。さらに $\mathcal{N}\models U$ で、$\mathrm{Ax}_{M}$ が $\mathcal{N}$ で $M$ の公理だけを定めるとき、これから外側の Σ 完全性「$\mathcal{N}\models\sigma\Rightarrow M\vdash\sigma$」が出ることを示し、それが循環しない別証明かどうかを述べよ。
+:::
+
+::: solution
+文なら $\mathrm{Bew}_{M}[\sigma]=\mathrm{Bew}_{M}(\Godel{\sigma})$ なので、\ref{pt:formalized-sigma-completeness} の特別な場合である。$\mathcal{N}\models\sigma$ なら、$\mathcal{N}\models U$ と健全性定理から $\mathcal{N}\models\sigma\to\mathrm{Bew}_{M}(\Godel{\sigma})$、よって $\mathcal{N}\models\mathrm{Bew}_{M}(\Godel{\sigma})$ である。\ref{pt:d3-reflects-t} の Step 3 と同じく、$M\vdash\sigma$ を得る。ただし本系列では、形式化された版の証明の中で D1（したがって外側の Σ 完全性）を使っているので、これは循環しない別証明ではなく、両者が整合していることの確認である。
+:::
+
+::: problem {#pt:prob-fsc-pi-fails}
+$T\supseteq\mathrm{I}\Sigma_{1}$ とし、$\mathrm{Ax}_{T}$ は Σ で $\mathcal{N}$ で $T$ の公理をちょうど定め、$\mathcal{N}\models T$ とする。$\mathrm{Con}_{T}\defeq\neg\mathrm{Bew}_{T}(\Godel{\bot})$ とおく。後のページの形式化された第一不完全性定理と第二不完全性定理（\see{pt:formalized-first}, \see{pt:godel-second}）を先取りしてよいとして、$T\nvdash\mathrm{Con}_{T}\to\mathrm{Bew}_{T}(\Godel{\mathrm{Con}_{T}})$ を示し、形式化された Σ 完全性が Π 文には拡張できないことを確かめよ。
+:::
+
+::: solution
+$T\vdash\mathrm{Con}_{T}\to\mathrm{Bew}_{T}(\Godel{\mathrm{Con}_{T}})$ と仮定する。後のページの結果として $T\vdash\mathrm{Con}_{T}\to\neg\mathrm{Bew}_{T}(\Godel{\mathrm{Con}_{T}})$（第二不完全性定理の形式化された形）を先取りすると、二つから $T\vdash\neg\mathrm{Con}_{T}$、すなわち $T\vdash\mathrm{Bew}_{T}(\Godel{\bot})$ を得る。$\mathcal{N}\models T$ なので $\mathcal{N}\models\mathrm{Bew}_{T}(\Godel{\bot})$ となり、\ref{pt:bew-correct} より $T\vdash\bot$ である。これは $\mathcal{N}\models T$ に反する。$\mathrm{Con}_{T}$ は $\mathcal{N}$ で真な Π 文なので、Π 文 $\pi$ に対する $T\vdash\pi\to\mathrm{Bew}_{T}(\Godel{\pi})$ は一般には成り立たない。
+:::
+
+::: problem {#pt:prob-fsc-d3-empty}
+$T\defeq\varnothing$（$\mathrm{Ax}_{\varnothing}(x)\defeq\neg\,x=x$）、$M\defeq\mathsf{Q}$、$U\defeq\mathrm{I}\Sigma_{1}$ とする。$(\mathrm{D1})_{T,M}$ と $(\mathrm{D3})_{T,M,U}$ が成り立つことを確かめ、D3 が対象理論に算術の公理を求めないことを説明せよ。
+:::
+
+::: solution
+$\mathrm{Ax}_{\varnothing}$ は有界論理式で、$\mathcal{N}$ で満たす公理はないので、\ref{pt:d1} の前提が成り立ち、$M=\mathsf{Q}$ について $(\mathrm{D1})_{\varnothing,\mathsf{Q}}$ が成り立つ。$U=\mathrm{I}\Sigma_{1}$ は $\mathsf{Q}\supseteq\mathsf{Q}$ を知っている（\ref{pt:fsc-knows-q} の例）ので、\ref{pt:d3} より $(\mathrm{D3})_{\varnothing,\mathsf{Q},\mathrm{I}\Sigma_{1}}$ が成り立つ：論理だけで証明できるなら、そのことは $\mathsf{Q}$ で証明できる、ということを $\mathrm{I}\Sigma_{1}$ が証明する。$T=\varnothing$ は算術の公理を一つももたないが、D3 が求めるのは $\mathrm{Bew}_{T}$ が Σ 論理式であることだけで、算術の力は $\mathrm{Bew}_{T}(\Godel{\varphi})$ を証明する側の $M$ と、それを推論する $U$ が担う。
+:::
+
+::: supplement
+**高い視点から：Σ 完全性の自己反映.** 外側の Σ 完全性は「真な Σ 文には証明がある」、形式化された版は「$U$ 自身がそのことを証明できる」である。比喩で言えば、真な Σ 文には「証拠の束」（存在量化子の証人と、有界全称の各場合の確かめ）があり、その束から証明を組み立てる手続きは機械的で、組み立ての作業を一歩ずつ $U$ が見張れる。有界全称の場合だけは、束の大きさが外から見て有限とは限らない（超準的な上限）が、$U$ の帰納法が「一歩ずつ延ばしていけば最後まで届く」ことを保証する。この議論は Π 文には及ばない。真な Π 文 $\forall x\,\pi(x)$ の真理は上限のない無限個の場合に依存し、一歩ずつ延ばす帰納法では証明が組み上がらないからである（問題 \ref{pt:prob-fsc-pi-fails}）。D3 は、証明可能性という Σ の性質についてこの自己反映が成り立つことを述べている。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

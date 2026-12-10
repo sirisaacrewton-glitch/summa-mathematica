@@ -180,20 +180,25 @@ Boolos の章末には演習がない。IN 系列は Boolos の方針（再帰�
 | MO-05 | 同 / 05-canonical-models.html | カノニカルモデル | B 6 章 | B 4519–4766 || 完了 |
 | MO-06 | 同 / 06-trees-for-gl.html | GL のタブロー | B 10 章 | B 6579–6978 || 完了 |
 | MO-07 | 同 / 07-incomplete-modal-logic.html | 不完全な様相論理 | B 11 章 | B 6979–7268 || 完了 |
-| IN-01 | 03F-proof-theory/02-incompleteness（pt-incompleteness）/ 01-peano-arithmetic.html | ペアノ算術と Σ 論理式 | B 2 章（PA, Σ 論理式, Σ₁ 完全性）; T 第 I 部 2 章 | B 1744–2244; T 3482–4148 || 完了 |
-| IN-02 | 同 / 02-beta-function.html | 除法・最小公倍数と β 関数 | B 2 章; T 1 章（中国剰余定理・β 関数） | B 2245–2639; T 3020–3290 || 完了 |
-| IN-03 | 同 / 03-sequence-coding.html | 有限列のコード化 | B 2 章; T 1.8 | B 2640–2794; T 3287–3330 || 完了 |
-| IN-04 | 同 / 05-arithmetization.html | 構文の算術化と証明可能性述語 | B 2 章; T 5 章前半 | B 2795–3159; T 5583–5931 || 完了 |
-| IN-05 | 同 / 06-derivability-d1-d2.html | 導出可能性条件 D1・D2 | T 5 章（定理 5.4–5.5）; B 2 章 | T 5910–6032 || 完了 |
-| IN-06 | 同 / 07-formalized-sigma1-completeness.html | 形式化された Σ₁ 完全性と D3 | T 5 章（定理 5.6, 補題 5.7） | T 6033–6330 || 完了 |
-| IN-07 | 同 / 08-diagonal-first-incompleteness.html | 対角化定理と第一不完全性定理 | B 3 章前半; T 3 章前半 | B 3160–3300; T 4413–5028 || 完了 |
-| IN-08 | 同 / 09-rosser-tarski.html | ロッサーの定理とタルスキの定理 | T 3 章後半 | T 5029–5254 || 完了 |
-| IN-09 | 同 / 10-second-incompleteness-lob.html | 第二不完全性定理とレーブの定理 | B 3 章; T 4 章 | B 3300–3485; T 5255–5582 || 完了 |
-| IN-10 | 同 / 11-pa-syntactic.html | PA の中の推論（構文論の部の始め。2026-12-03 作成、2026-12-05 に 02 から移動） | （構成は独自） | — || 完了 |
-| IN-11 | 同 / 12-pa-syntactic-sigma.html | 数項の計算と Σ 完全性の構文論（2026-12-05 に 03 から移動） | （構成は独自） | — || 完了 |
-| IN-12 | 同 / 13-syntactic-coding.html | 構文論による証明：β 関数と有限列（2026-12-05、02・03 の末尾の節を集めた） | （構成は独自） | — || 完了 |
-| IN-13 | 同 / 14-syntactic-representability.html | 構文論による証明：表現可能性・算術化・D1・D2（2026-12-05、04〜06 の末尾の節を集めた） | （構成は独自） | — || 完了 |
-| IN-14 | 同 / 15-syntactic-incompleteness.html | 構文論による証明：形式化された Σ 完全性と不完全性定理（2026-12-05、07〜09 の末尾の節を集めた） | （構成は独自） | — || 完了 |
+| IN-01 | 03F-proof-theory/02-incompleteness（pt-incompleteness）/ 01-language-and-theories.html | 言語・理論 Q, IΓ, PA の定義と層（2026-12-10 全面書き直し） | B 2・3 章; T 第 I 部（構成は独自） | — || 完了 |
+| IN-02 | 同 / 02-internal-reasoning.html | 理論の中の推論（2026-12-10 全面書き直し） | B 2・3 章; T 第 I 部（構成は独自） | — || 完了 |
+| IN-03 | 同 / 03-sigma-formulas.html | Σ 論理式（記号の並び）と理論で Σ（2026-12-10 全面書き直し） | B 2・3 章; T 第 I 部（構成は独自） | — || 完了 |
+| IN-04 | 同 / 04-sigma-completeness.html | 有界文の決定性と Q の Σ 完全性（2026-12-10 全面書き直し） | B 2・3 章; T 第 I 部（構成は独自） | — || 完了 |
+| IN-05 | 同 / 05-beta-sequences.html | β 関数と有限列、ℕ で定義可能（2026-12-10 全面書き直し） | B 2・3 章; T 第 I 部（構成は独自） | — || 完了 |
+| IN-06 | 同 / 06-representability.html | 表現可能性定理（2026-12-10 全面書き直し） | B 2・3 章; T 第 I 部（構成は独自） | — || 完了 |
+| IN-07 | 同 / 07-syntax-coding.html | 構文のコード化（2026-12-10 全面書き直し） | B 2・3 章; T 第 I 部（構成は独自） | — || 完了 |
+| IN-08 | 同 / 08-arithmetization.html | 導出の算術化と証明可能性述語・D1（2026-12-10 全面書き直し） | B 2・3 章; T 第 I 部（構成は独自） | — || 完了 |
+| IN-09 | 同 / 09-diagonal-lemma.html | 対角化定理（2026-12-10 全面書き直し） | B 2・3 章; T 第 I 部（構成は独自） | — || 完了 |
+| IN-10 | 同 / 10-first-incompleteness.html | 第一不完全性定理（2026-12-10 全面書き直し） | B 2・3 章; T 第 I 部（構成は独自） | — || 完了 |
+| IN-11 | 同 / 11-rosser-tarski.html | ロッサーの定理とタルスキの定理（2026-12-10 全面書き直し） | B 2・3 章; T 第 I 部（構成は独自） | — || 完了 |
+| IN-12 | 同 / 12-isigma1.html | IΣ₁ と帰納法の変種（2026-12-10 全面書き直し） | B 2・3 章; T 第 I 部（構成は独自） | — || 完了 |
+| IN-13 | 同 / 13-isigma1-number-theory.html | IΣ₁ の中の数論（2026-12-10 全面書き直し） | B 2・3 章; T 第 I 部（構成は独自） | — || 完了 |
+| IN-14 | 同 / 14-isigma1-coding.html | IΣ₁ の中の列のコードと累積再帰（2026-12-10 全面書き直し） | B 2・3 章; T 第 I 部（構成は独自） | — || 完了 |
+| IN-15 | 同 / 15-hbl-d2.html | HBL 条件の三層と D2（2026-12-10 全面書き直し） | B 2・3 章; T 第 I 部（構成は独自） | — || 完了 |
+| IN-16 | 同 / 16-formalized-sigma-completeness.html | 形式化された Σ 完全性と D3（2026-12-10 全面書き直し） | B 2・3 章; T 第 I 部（構成は独自） | — || 完了 |
+| IN-17 | 同 / 17-formalized-representability.html | 形式化された表現可能性と対角化（2026-12-10 全面書き直し） | B 2・3 章; T 第 I 部（構成は独自） | — || 完了 |
+| IN-18 | 同 / 18-second-incompleteness.html | 第二不完全性定理（2026-12-10 全面書き直し） | B 2・3 章; T 第 I 部（構成は独自） | — || 完了 |
+| IN-19 | 同 / 19-lob-theorem.html | レーブの定理（2026-12-10 全面書き直し） | B 2・3 章; T 第 I 部（構成は独自） | — || 完了 |
 | PL-01 | 03F-proof-theory/03-provability-logic（pt-provability）/ 01-arithmetical-soundness.html | 算術的解釈と GL・GLS の健全性 | B 3 章後半 | B 3486–3831 || 完了 |
 | PL-02 | 同 / 02-letterless-normal-form.html | 閉様相論理式の標準形 | B 7 章前半 | B 4767–5021 | 完了 |
 | PL-03 | 同 / 03-reflection-incompactness.html | 反映原理・反復無矛盾性・非コンパクト性 | B 7 章後半 | B 5022–5225 | 完了 |
@@ -2201,3 +2206,4 @@ SCOPE.md §3 の到達目標（多様体上のストークス、ガウス＝ボ�
 - 2026-10-30 測度論（ME-01〜04, IN-01〜07, 06b, 演習 2）を完了。関数解析の割り当て表を作成（自律判断）し FA-01〜08 を執筆（バナッハ・ヒルベルト、ハーン–バナッハ、ベールの帰結、Lp の双対と弱位相、スペクトル、コンパクト作用素、自己共役コンパクトのスペクトル定理）。
 - 2026-10-30: 確率論を開始（割り当て表を作成、自律判断）。PR-01 完了（60 確率論が初めて公開、04-analysis/08-probability/01-foundations（id prb-foundations）、§8.2 確認済み）。
 - 2026-10-30: 確率論 PR-01〜12 と 3 系列の演習（prb-foundations / prb-martingales / prb-processes）を完了。フーリエ解析（FS-01〜04, FT-01〜04, 演習 2）と関数解析の演習も完了。反射原理（ブラウン運動の強マルコフ性）は未証明で補足のみ。
+- 2026-12-10（ユーザー指示「この系列全て書き直そう」「14ページは2ページに分けて」）不完全性の系列を 19 ページに全面書き直し。Q が中心の 01〜11、IΣ₁ が中心の 12〜19、PA は定義のみ。Σ 論理式は記号の並びで定め、「T で Σ・Δ」を別に定義。HBL 条件を (D1)_{T,U}・(D2)_{T,U}・(D3)_{T,M,U} の層で述べ、D3 は (D1)_{T,M} の U での形式化。証明は構文論を主、意味論の別証明を添えた。旧 15 ページは `_to_delete/2026-12-10-incompleteness-old/` に移した（REVIEW.md の旧ページの行はその旧ページについての記録）。他系列の参照を直した：ソロヴェイ（Pf は PA で Δ → 新設の pt:pf-delta-is1）、GLS の一様完全性（R* の決定は Σ 完全性で）、低基底、論理の理論、Artemov・Vardanyan（「狭義の Σ」の削除）。UNPROVED の台帳を作り直した。
