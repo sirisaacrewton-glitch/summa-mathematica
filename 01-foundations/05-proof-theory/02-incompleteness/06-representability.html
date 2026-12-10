@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>表現可能性定理 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/05-proof-theory/02-incompleteness/06-representability.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 表現可能性定理 {#comp:page-representability keywords="representability theorem, Robinson arithmetic Q, representable functions, numeralwise representable, strongly representable relations, Sigma formulas, Kleene's class of mu-recursive functions without primitive recursion, beta function, recursively enumerable sets are Sigma_1, uniform uniqueness, non-uniformity"}
+
+本ページでは、**すべての全域的な計算可能関数**が、帰納法の公理をまったく含まない有限公理系 $\mathsf{Q}$（\ref{pt:robinson-q}）で Σ 論理式によって**表現**されることを示す（**表現可能性定理**、\tref{comp:representability}）。すなわち、全域的な計算可能関数 $f$ のそれぞれに Σ 論理式 $F(\vec{x},y)$ があって、すべての $\vec{m}$ について
+$$
+\mathsf{Q}\vdash F(\underline{\vec{m}},\underline{f(\vec{m})}),\qquad\mathsf{Q}\vdash\forall y\,\bigl(F(\underline{\vec{m}},y)\to y=\underline{f(\vec{m})}\bigr)
+$$
+となる。証明は二段に分かれる。まず計算論の側で、全域的な計算可能関数は、和・積・大小の特性関数から**合成と正則な最小化だけで**作れることを示す（\ref{pt:kleene-class-computable}）。原始再帰は、β 関数（\ref{pt:beta}）を標準構造の中で使って最小化に置き換える。次に算術の側で、この二つの操作が $\mathsf{Q}$ での表現を保つことを、$\mathsf{Q}$ の導出を組み立てて示す。
+
+後半では、**表現の強さ**を整理する（\tref{pt:sec-rep-strength}）。$\mathsf{Q}$ が言えるのは基本的に「数項ごと」の主張である。ただし、表現する論理式の値の一意性は変数のまま（一様に）$\mathsf{Q}$ で証明できる（\ref{pt:rep-uniform-uniqueness}）。一方、値の存在を一様に言う $\forall\vec{x}\,\exists y\,F$ は、最小化を通る関数では一般に $\mathsf{Q}$ で証明できない。その具体例を、$\mathsf{Q}$ の超準的なモデルで示す（\ref{pt:rep-no-uniform-totality}）。最後に、$\mathcal{N}$ で Σ 論理式によって定義できる関係がちょうど半決定可能な関係であることを示す（\ref{comp:sigma-semidecidable}）。
+
+## 記法と定義の確認 {#comp:sec-rep-notation}
+
+::: notation
+- 算術の言語 $\mathcal{L}_{\mathrm{ar}}=\{0,S,+,\cdot,<\}$、標準構造 $\mathcal{N}$（\ref{pt:standard-model}）、数項 $\underline{n}$（\ref{pt:numeral}）、ロビンソン算術 $\mathsf{Q}$ の 9 個の公理 (S1), (S2), (A1), (A2), (M1), (M2), (O1), (O2), (O3)（\ref{pt:robinson-q}）は第 1 ページのとおり。$\vec{m}=(m_{1},\dots,m_{k})$ について、$\underline{\vec{m}}$ は $\underline{m_{1}},\dots,\underline{m_{k}}$ を代入することを表す。
+- 有界論理式・**Σ 論理式**・Π 論理式（\ref{pt:sigma-formula}）とその閉包性（\ref{pt:sigma-closure}）は第 3 ページのとおりで、純粋に記号の並びとして定義されている。Σ 論理式は有界論理式を含み、$\wedge,\vee,\exists x,\forall x<t$ で閉じている。
+- 第 3 ページの次の結果を使う。**数項の計算**（\ref{pt:q-numerals}）：任意の $n,m\in\N$ と閉項 $t$ について、$\mathsf{Q}\vdash\underline{n}+\underline{m}=\underline{n+m}$、$\mathsf{Q}\vdash\underline{n}\cdot\underline{m}=\underline{nm}$、$\mathsf{Q}\vdash t=\underline{t^{\mathcal{N}}}$。$n\neq m$ なら $\mathsf{Q}\vdash\neg\,\underline{n}=\underline{m}$。$n<m$ なら $\mathsf{Q}\vdash\underline{n}<\underline{m}$、$n\ge m$ なら $\mathsf{Q}\vdash\neg\,\underline{n}<\underline{m}$。さらに $\mathsf{Q}\vdash\forall x\,\bigl(x<\underline{n}\leftrightarrow x=\underline{0}\vee\cdots\vee x=\underline{n-1}\bigr)$（$n=0$ のとき右辺は $\bot$）。**Σ 完全性**（\ref{pt:q-sigma-completeness}）：$\mathcal{N}$ で真な Σ 文は $\mathsf{Q}$ で証明できる。意味論の別証明では、$\mathsf{Q}$ のモデル $\mathcal{M}$ の標準部分 $d(n)\defeq\underline{n}^{\mathcal{M}}$（\ref{pt:standard-part}）を使う：$d$ は和・積・後者を保ち、単射で順序を保ち、$d(n)$ より小さい $\mathcal{M}$ の元はある $k<n$ の $d(k)$ である。
+- $\mathsf{Q}$ の導出は、第 2 ページの「理論の中の推論」（\ref{pt:pa-internal-reasoning}）の規則で組み立てる。規則で書いた推論が導出になることは \ref{pt:translation-principle} による。本ページでは帰納法の規則（\ref{pt:syn-induction}）を一度も使わない。$\mathsf{Q}$ の公理は文なので、$\mathsf{Q}$ の公理 $\forall x\,\psi$ から数項の代入例 $\psi[\underline{n}/x]$ がいつでも得られ、自由変数 $y$ を仮定に置いて導いた結論に最後に全称導入を施せる。
+- β 関数 $\beta(a,b,i)=\mathrm{rm}(a,1+(i+1)b)$ と、任意の有限列 $a_{0},\dots,a_{n}$ に対し $\beta(a,b,i)=a_{i}$（$i\le n$）となる $a,b$ があること（\ref{pt:beta}, \tref{pt:beta-lemma}）は、第 5 ページで自然数について示した事実として使う。
+- 計算論の側：原始再帰関数（\ref{comp:primitive-recursive}）、部分再帰関数と最小化（\ref{comp:partial-recursive}）、部分再帰関数が計算可能であること（\ref{comp:recursive-to-L}）、クリーネの標準形（\ref{comp:normal-form}）、停止集合 $K$ の決定不能性（\ref{comp:halting-L}）は計算可能性の系列のとおり。関係 $R\subseteq\N^{k}$ が**半決定可能**とは、ある計算可能な部分関数の定義域であることをいう。関数 $g\colon\N^{k+1}\to\N$ の最小化 $\mu y\,[g(\vec{x},y)=0]$ が**正則**とは、$g$ が全域的で、すべての $\vec{x}$ に $g(\vec{x},y)=0$ となる $y$ があることをいう。
+- **層**（\ref{pt:three-levels}）：本ページには証明可能性述語が現れないので、最も内側の理論 $T$ は登場しない。「$\mathsf{Q}\vdash\cdots$」の $\mathsf{Q}$ は「$\vdash$ の左」の理論 $U$ の位置にある。主張はすべてメタ理論の主張で、二種類ある。一つは「各 $\vec{m}$ について $\mathsf{Q}\vdash\cdots$」「$\mathsf{Q}\vdash\forall\vec{x}\cdots$」の形（$U=\mathsf{Q}$ の定理についての主張）、もう一つは「$\mathcal{N}$ で Σ 論理式により定義できる」「半決定可能」の形（標準構造と計算についての主張で、どの理論の導出可能性も述べない）である。主の証明は、関数の構成についての**メタの帰納法**で、入力ごとに $\mathsf{Q}$ の導出を組み立てる。$\mathsf{Q}$ には帰納法の公理がないので、$\mathsf{Q}$ の導出の中の帰納法は一度も現れない。メタの帰納法と内部の帰納法の公理の区別は \ref{pt:syn-induction} の後の比較のとおりである。$\mathcal{N}\models\mathsf{Q}$ と健全性定理を使う段は、各 hypcheck で名指しする。
+:::
+
+## 関数的な論理式と表現 {#pt:sec-rep-definitions}
+
+::: definition T で関数的な論理式 {#pt:functional-formula keywords="provably functional formula, pterm, T-functional formula" index="関数的な論理式|かんすうてきなろんりしき"}
+$T$ を $\mathcal{L}_{\mathrm{ar}}$ の理論（文の集合）とする。論理式 $F(\vec{x},y)$ が **$T$ で関数的**であるとは、
+$$
+T\vdash\forall\vec{x}\,\exists y\,\bigl(F(\vec{x},y)\wedge\forall z\,(F(\vec{x},z)\to z=y)\bigr)
+$$
+となることをいう（$z$ は新しい変数）。このとき $T$ の各モデル $\mathcal{M}$ で $F$ は写像 $f^{\mathcal{M}}\colon M^{k}\to M$ を定める。$F$ が Σ 論理式なら、$f$ を **$T$ の Σ 関数**という。論理式 $\varphi(y)$ に対し $\varphi(f(\vec{x}))\defeq\exists y\,\bigl(F(\vec{x},y)\wedge\varphi(y)\bigr)$ と略記する。
+:::
+
+::: intuition
+「どの入力にも出力がちょうど一つある」ことが理論の中で証明できる論理式は、関数記号の代わりに使える。式の中に関数の値を書くのは、「その値を $y$ とおくと」という存在の略記である。
+:::
+
+::: remark
+$F$ が $T$ で関数的なら、$T\vdash\forall\vec{x}\,\bigl(\exists y\,(F(\vec{x},y)\wedge\varphi(y))\leftrightarrow\forall y\,(F(\vec{x},y)\to\varphi(y))\bigr)$ である。実際、$\to$ の向きは、証拠 $y_{0}$ と任意の $y$ について $F(\vec{x},y)$ から一意性で $y=y_{0}$ となり、$\varphi(y_{0})$ を書き換えて $\varphi(y)$ を得る。$\leftarrow$ の向きは、存在から $F(\vec{x},y_{0})$ となる $y_{0}$ をとり、$\varphi(y_{0})$ を得る。$\varphi$ が Σ 論理式なら前者は Σ 論理式、$\neg\varphi$ が Σ 論理式と同値なら後者の否定 $\exists y\,(F\wedge\neg\varphi)$ も Σ 論理式と同値である。以前の版の「$\PA$ で関数的」は $T=\PA$ の場合である。$\mathsf{Q}$ で関数的な論理式は少ない。表現可能性定理で作る論理式の多くは $\mathsf{Q}$ で関数的でない（\ref{pt:rep-no-uniform-totality}）。
+:::
+
+::: definition 表現 {#comp:representable keywords="representable function, numeralwise representable relation, strongly representable, weakly representable" index="表現可能（算術の理論で）|ひょうげんかのうさんじゅつのりろんで, 強く表現|つよくひょうげん"}
+$T$ を $\mathcal{L}_{\mathrm{ar}}$ の理論とする。
+1. 関数 $f\colon\N^{k}\to\N$ が論理式 $F(\vec{x},y)$ によって $T$ で**表現される**とは、すべての $\vec{m}\in\N^{k}$ について次の二つが成り立つことをいう。
+   - (a) $T\vdash F(\underline{\vec{m}},\underline{f(\vec{m})})$。
+   - (b) $T\vdash\forall y\,\bigl(F(\underline{\vec{m}},y)\to y=\underline{f(\vec{m})}\bigr)$。
+2. 関係 $R\subseteq\N^{k}$ が論理式 $\varphi(\vec{x})$ によって $T$ で**強く表現される**とは、すべての $\vec{m}$ について、$R(\vec{m})$ なら $T\vdash\varphi(\underline{\vec{m}})$、そうでなければ $T\vdash\neg\varphi(\underline{\vec{m}})$ となることをいう。
+3. 関係 $R$ が $\varphi(\vec{x})$ によって $T$ で**弱く表現される**とは、すべての $\vec{m}$ について $R(\vec{m})\iff T\vdash\varphi(\underline{\vec{m}})$ となることをいう。
+
+この定義の $T$ は「$\vdash$ の左」に立つ理論で、層の区別（\ref{pt:three-levels}）では外側の理論 $U$ の位置にある。
+:::
+
+::: intuition
+関数を表現するとは、具体的な入力の数ごとに、「出力はこの数である」ことと「出力はこの数以外にない」ことが理論で証明できることである。変数のままの一般法則は要求しない。
+:::
+
+::: remark
+- 1 の (a) と (b) を合わせたものは $T\vdash\forall y\,\bigl(F(\underline{\vec{m}},y)\leftrightarrow y=\underline{f(\vec{m})}\bigr)$ と同値である（$\leftarrow$ は (a) を $=$ の規則で書き換えたもの、逆に右辺から $y\defeq\underline{f(\vec{m})}$ を代入すれば (a) を得る）。以前の版はこの形で定義していた。
+- $T\subseteq T'$ なら、$T$ で表現・強く表現されるものは同じ論理式で $T'$ でも表現・強く表現される。
+- 2 は「$R$ の成否を $T$ が数ごとに決める」ことで、3 は「成り立つ場合だけ証明される」ことである。$T$ が無矛盾なら 2 から 3 が従う（$\neg R(\vec{m})$ のとき $T\vdash\neg\varphi(\underline{\vec{m}})$ なので $T\nvdash\varphi(\underline{\vec{m}})$）。
+:::
+
+## 原始再帰を使わない計算可能関数 {#pt:sec-kleene-class}
+
+::: definition クラス 𝒞 {#pt:kleene-class keywords="mu-recursive functions without primitive recursion, Kleene's basis" index="クラス 𝒞（表現可能性）|くらすしーひょうげんかのうせい"}
+$\mathcal{C}$ を、零関数 $Z^{k}$、後者 $S$、射影 $U^{k}_{i}$、和 $x+y$、積 $x\cdot y$、大小の特性関数 $\chi_{<}$ を含み、合成と**正則な**最小化で閉じた最小の関数のクラスとする（原始再帰は含めない）。$\chi_{R}\in\mathcal{C}$ となる関係 $R$ を **$\mathcal{C}$ 関係**という。$f\in\mathcal{C}$ の**構成**とは、$f$ を初期関数から合成と正則な最小化で作る手順（有限の木）の一つをいう。
+:::
+
+::: lemma 𝒞 の閉包性 {#pt:kleene-class-closure keywords="closure properties of the class C"}
+1. $x\mathbin{\dot{-}}y$、$\overline{\mathrm{sg}}(x)=1\mathbin{\dot{-}}x$、$\chi_{=}$ は $\mathcal{C}$ に属する。
+2. $\mathcal{C}$ 関係は $\neg,\wedge,\vee$ と、$\mathcal{C}$ の関数の代入で閉じている。
+3. $R$ が $\mathcal{C}$ 関係なら、$\mu z<y\,R(\vec{x},z)$（なければ $y$）は $\mathcal{C}$ に属し、$\exists z<y\,R(\vec{x},z)$, $\forall z<y\,R(\vec{x},z)$ は $\mathcal{C}$ 関係である。
+4. $\lfloor x/y\rfloor$ と剰余 $\mathrm{rm}(x,y)$（$y\ge1$。$y=0$ では任意の値に約束する）、したがって $\beta(a,b,i)$ は $\mathcal{C}$ に属する。
+5. $J(a,b)\defeq(a+b)\cdot(a+b)+a$ は単射で $a,b\le J(a,b)$ であり、$J(J_{1}(c),J_{2}(c))=c$ となる $c$ について成分を与える関数 $J_{1},J_{2}$ は $\mathcal{C}$ に属する。
+:::
+
+::: proof
+1. $x\mathbin{\dot{-}}y=\mu z\,[\chi_{<}(y+z,x)=0]$ である。実際、$\chi_{<}(y+z,x)=0\iff x\le y+z$ であり、これを満たす最小の $z$ は、$x\ge y$ なら $x-y$、$x<y$ なら $0$ である。$z=x$ で成り立つので、この最小化は正則である。$\overline{\mathrm{sg}}$ は定数 $1=S(Z(x))$ と $\dot{-}$ の合成で得られ、$\chi_{=}(x,y)=\overline{\mathrm{sg}}((x\mathbin{\dot{-}}y)+(y\mathbin{\dot{-}}x))$ と書ける。
+2. $\chi_{\neg R}=\overline{\mathrm{sg}}\circ\chi_{R}$、$\chi_{R\wedge R'}=\chi_{R}\cdot\chi_{R'}$ と書け、$R\vee R'$ は $\neg(\neg R\wedge\neg R')$ と同値である。代入は合成で表せる。
+3. $\mu z<y\,R(\vec{x},z)=\mu z\,[\overline{\mathrm{sg}}(\chi_{R}(\vec{x},z)+\chi_{=}(z,y))=0]$ である。右辺は $R(\vec{x},z)$ または $z=y$ となる最小の $z$ であり、$z=y$ で成り立つので正則である。さらに $\exists z<y\,R\iff\mu z<y\,R<y$ と $\forall z<y\,R\iff\neg\exists z<y\,\neg R$ が成り立つので、1・2 からこれらは $\mathcal{C}$ 関係である。
+4. $y\ge1$ なら $\lfloor x/y\rfloor=\mu q<x+1\,\bigl[x<(q+1)\cdot y\bigr]$ である（$q=x$ で $(x+1)y\ge x+1>x$ なので、上限 $x+1$ の手前で見つかる）。また $\mathrm{rm}(x,y)=x\mathbin{\dot{-}}y\lfloor x/y\rfloor$ である。β 関数で割る数は $1+(i+1)b\ge1$ なので、この約束に触れない。
+5. $s\defeq a+b$ とおくと $J$ の値は $s^{2},\dots,s^{2}+s$ の範囲にあり、$(s+1)^{2}>s^{2}+s$ なので異なる $s$ の範囲は重ならない。$s$ を固定すれば $J$ は $a$ で決まるので、$J$ は単射である。$a\le s^{2}+a=J$ であり、$b$ については $s\ge1$ なら $b\le s\le s^{2}\le J$、$s=0$ なら $b=0$ である。ゆえに $J_{1}(c)=\mu a<c+1\,[\exists b<c+1\,J(a,b)=c]$ とおけば 3 と 2 から $\mathcal{C}$ に属し、$J_{2}$ も同様である。
+:::
+
+::: theorem 全域的な計算可能関数は 𝒞 に属する {#pt:kleene-class-computable keywords="every total computable function is in C, elimination of primitive recursion by the beta function" index="β 関数による原始再帰の消去|べーたかんすうによるげんしさいきのしょうきょ"}
+1. 原始再帰関数は $\mathcal{C}$ に属する。
+2. 全域的な計算可能関数は $\mathcal{C}$ に属する。
+3. $\mathcal{C}$ の関数は計算可能である。したがって $\mathcal{C}$ は全域的な計算可能関数の全体と一致する。
+
+これは自然数の関数についての（メタ理論の）主張で、どの理論の導出可能性も述べない。
+:::
+
+::: proof
+**1.** 原始再帰関数の構成に関する（メタの）帰納法で示す。初期関数と合成は定義から $\mathcal{C}$ に属する。原始再帰 $f(\vec{x},0)=g(\vec{x})$, $f(\vec{x},y+1)=h(\vec{x},y,f(\vec{x},y))$（$g,h\in\mathcal{C}$）の場合を考える。関係
+$$
+\begin{aligned}
+B(\vec{x},y,c)\ :\iff\ &\beta(J_{1}c,J_{2}c,0)=g(\vec{x})\\
+&\wedge\forall i<y\ \beta(J_{1}c,J_{2}c,i+1)=h\bigl(\vec{x},i,\beta(J_{1}c,J_{2}c,i)\bigr)
+\end{aligned}
+$$
+は $\mathcal{C}$ 関係である（\ref{pt:kleene-class-closure}）。各 $(\vec{x},y)$ について、β 関数の補題（\tref{pt:beta-lemma}）を $y+1$ 個の値 $f(\vec{x},0),\dots,f(\vec{x},y)$ に使うと、$\beta(a,b,i)=f(\vec{x},i)$（$i\le y$）となる $a,b$ があり、$c\defeq J(a,b)$ について $B(\vec{x},y,c)$ が成り立つ。よって $w(\vec{x},y)\defeq\mu c\,[\overline{\mathrm{sg}}(\chi_{B}(\vec{x},y,c))=0]$ は正則な最小化で、$\mathcal{C}$ に属する。$B(\vec{x},y,c)$ なら、$i\le y$ に関する帰納法で $\beta(J_{1}c,J_{2}c,i)=f(\vec{x},i)$ である（$i=0$ は $B$ の第 1 成分、$i+1$ は第 2 成分と $f$ の再帰の等式による）。ゆえに $f(\vec{x},y)=\beta(J_{1}w(\vec{x},y),J_{2}w(\vec{x},y),y)$ であり、右辺は $\mathcal{C}$ の関数の合成なので $f\in\mathcal{C}$ である。
+
+**2.** $f=\varphi^{(k)}_{e}$ が全域的なら、クリーネの標準形（\ref{comp:normal-form}）から $f(\vec{m})=U(e,\vec{m},\mu t\,T_{k}(e,\vec{m},t))$ である。$U$ と $\chi_{T_{k}}$ は原始再帰的なので、1 により $\mathcal{C}$ に属する。$f$ が全域的なので最小化 $\mu t\,[\overline{\mathrm{sg}}(\chi_{T_{k}}(e,\vec{m},t))=0]$ は正則であり、$f$ はこれを $U$ に代入した合成として $\mathcal{C}$ に属する。
+
+**3.** 初期関数（和・積・$\chi_{<}$ は原始再帰的）は部分再帰関数であり、部分再帰関数は合成と最小化で閉じている（\ref{comp:partial-recursive}）。正則な最小化は最小化の特別な場合なので、$\mathcal{C}$ の関数は部分再帰関数であり、\ref{comp:recursive-to-L} により計算可能である。2 と合わせて一致がいえる。
+:::
+
+::: remark
+1 で「β 関数の補題を使う」とは、自然数についての中国剰余定理を使うことであり（第 5 ページはすべてメタ理論で行っている）、$\mathsf{Q}$ の強さとは関係しない。層でいえば、これはメタ理論の事実であり、外側の理論 $\mathsf{Q}$ の中の推論には入らない。$\mathsf{Q}$ が原始再帰の等式を変数のまま証明できないので、原始再帰をメタ理論の側で最小化に置き換えておくのである。
+:::
+
+## 表現可能性定理 {#pt:sec-representability}
+
+$f\in\mathcal{C}$ の構成を一つ固定し、それに沿って Σ 論理式 $F_{f}(\vec{x},y)$ を次のように定める（新しく使う束縛変数は、すでに現れている変数と異なるものをとる）。
+- $Z^{k}$：$y=0$。$S$：$y=S(x_{1})$。$U^{k}_{i}$：$y=x_{i}$。和：$y=x_{1}+x_{2}$。積：$y=x_{1}\cdot x_{2}$。
+- $\chi_{<}$：$F_{<}(x_{1},x_{2},y)\defeq(x_{1}<x_{2}\wedge y=\underline{1})\vee(\neg\,x_{1}<x_{2}\wedge y=\underline{0})$。
+- 合成 $f(\vec{x})=g(h_{1}(\vec{x}),\dots,h_{l}(\vec{x}))$：$F_{f}(\vec{x},y)\defeq\exists z_{1}\cdots\exists z_{l}\,\bigl(F_{h_{1}}(\vec{x},z_{1})\wedge\cdots\wedge F_{h_{l}}(\vec{x},z_{l})\wedge F_{g}(z_{1},\dots,z_{l},y)\bigr)$。
+- 正則な最小化 $f(\vec{x})=\mu y\,[g(\vec{x},y)=0]$：$F_{f}(\vec{x},y)\defeq F_{g}(\vec{x},y,\underline{0})\wedge\forall w<y\,\exists z\,\bigl(F_{g}(\vec{x},w,z)\wedge\neg\,z=\underline{0}\bigr)$。
+
+どの場合も、加える記号は原子論理式とその否定・$\wedge$・$\vee$・$\exists$・有界な $\forall w<y$ だけなので、$F_{f}$ は Σ 論理式である（\ref{pt:sigma-closure}）。$F_{f}$ は $f$ だけでなく構成にもよるが、以下では構成を固定して $F_{f}$ と書く。
+
+::: theorem 表現可能性定理 {#comp:representability keywords="representability theorem, every computable function is representable in Q" index="表現可能性定理|ひょうげんかのうせいていり" refname="表現可能性定理"}
+$\mathcal{C}$ の各関数 $f$（したがって全域的な計算可能関数）は、Σ 論理式 $F_{f}$ によって $\mathsf{Q}$ で表現される。すなわち、すべての $\vec{m}$ について
+$$
+\mathsf{Q}\vdash F_{f}(\underline{\vec{m}},\underline{f(\vec{m})}),\qquad\mathsf{Q}\vdash\forall y\,\bigl(F_{f}(\underline{\vec{m}},y)\to y=\underline{f(\vec{m})}\bigr).
+$$
+したがって、$\mathsf{Q}$ の公理をすべて定理にもつどの理論 $U$ でも、同じ論理式で表現される。
+
+層：これは「各 $\vec{m}$ について、ある文が外側の理論 $U=\mathsf{Q}$ の定理である」という形のメタ理論の主張である。
+:::
+
+::: intuition
+計算できる関数なら、どの具体的な入力についても、「出力はこの数で、それ以外ではない」ことが、帰納法をもたない弱い算術 $\mathsf{Q}$ ですでに証明できる。
+:::
+
+::: proof
+上の二つの式を $(\mathrm{R1})_{f}(\vec{m})$、$(\mathrm{R2})_{f}(\vec{m})$ と書く。$f$ の構成についてのメタの帰納法で、すべての $\vec{m}$ について両方の $\mathsf{Q}$ の導出を組み立てる。$(\mathrm{R2})$ は、自由変数 $y$ と仮定 $F_{f}(\underline{\vec{m}},y)$ を置いて $\mathsf{Q}$ の中で $y=\underline{f(\vec{m})}$ を導き、仮定を解消して $y$ について全称導入すれば得られる（$\mathsf{Q}$ の公理は文なので $y$ は公理に自由に現れない）。逆に $(\mathrm{R2})$ に項 $s$ を代入すると、$\mathsf{Q}$ と仮定 $F_{f}(\underline{\vec{m}},s)$ から $s=\underline{f(\vec{m})}$ が導ける（$s$ が $F_{f}$ の中で $y$ に代入可能なとき。数項はいつもそうである）。
+
+**Step 1（初期関数）.** 【主張：初期関数 $f$ について $(\mathrm{R1})_{f}(\vec{m})$ と $(\mathrm{R2})_{f}(\vec{m})$ の導出が組み立てられる】（層：$\mathsf{Q}$ の導出を組み立てる）$Z^{k},S,U^{k}_{i}$ の場合、$F_{f}(\underline{\vec{m}},y)$ は記号列として $y=\underline{f(\vec{m})}$ そのものである（$S(\underline{m})$ は定義から $\underline{m+1}$）。ゆえに $(\mathrm{R1})$ は $=$ の導入、$(\mathrm{R2})$ は仮定そのものから得られる。和の場合、数項の計算（\ref{pt:q-numerals}）から $\mathsf{Q}\vdash\underline{m_{1}}+\underline{m_{2}}=\underline{m_{1}+m_{2}}$ であり、対称律・推移律から $(\mathrm{R1})$ と、仮定 $y=\underline{m_{1}}+\underline{m_{2}}$ のもとでの $y=\underline{m_{1}+m_{2}}$ が導ける。積も同様である。$\chi_{<}$ の場合、$m_{1}<m_{2}$ とする（逆の場合は二つの選言肢の役割を入れ替える）。数項の計算から $\mathsf{Q}\vdash\underline{m_{1}}<\underline{m_{2}}$ であり、これと $\underline{1}=\underline{1}$ を $\wedge$ と $\vee$ で導入すれば $(\mathrm{R1})$ を得る。仮定 $F_{<}(\underline{m_{1}},\underline{m_{2}},y)$ を場合に分けると、第一の選言肢からは $y=\underline{1}$ が出る。第二の選言肢からは $\neg\,\underline{m_{1}}<\underline{m_{2}}$ が出て矛盾するので、背理法で $y=\underline{1}$ を得る。
+
+**Step 2（合成）.** 【主張：$g,h_{1},\dots,h_{l}$ について $(\mathrm{R1})$, $(\mathrm{R2})$ が導出できれば、合成 $f$ についても導出できる】（層：$\mathsf{Q}$ の導出を組み立てる。$g,h_{j}$ の導出が帰納法の仮定）$k_{j}\defeq h_{j}(\vec{m})$, $n\defeq f(\vec{m})=g(\vec{k})$ とおく。$(\mathrm{R1})$：$h_{j}$ と $g$ の $(\mathrm{R1})$ から $F_{h_{j}}(\underline{\vec{m}},\underline{k_{j}})$ と $F_{g}(\underline{\vec{k}},\underline{n})$ が導出でき、$\wedge$ の導入と、数項 $\underline{k_{j}}$ を証拠とする $\exists$ の導入を $l$ 回行えば $F_{f}(\underline{\vec{m}},\underline{n})$ を得る。$(\mathrm{R2})$：仮定 $F_{f}(\underline{\vec{m}},y)$ に $\exists$ の除去を $l$ 回使うので、仮定 $F_{h_{1}}(\underline{\vec{m}},z_{1})\wedge\cdots\wedge F_{g}(z_{1},\dots,z_{l},y)$ から $y=\underline{n}$ を導けばよい（$z_{j}$ は結論にも $\mathsf{Q}$ の公理にも自由に現れない）。$h_{j}$ の $(\mathrm{R2})$ に $z_{j}$ を代入して $z_{j}=\underline{k_{j}}$ を得て、等号で $l$ 回書き換えると $F_{g}(\underline{\vec{k}},y)$ となる。$g$ の $(\mathrm{R2})$ から $y=\underline{n}$ である。
+
+**Step 3（最小化の $(\mathrm{R1})$）.** 【主張：$g$ について $(\mathrm{R1})$, $(\mathrm{R2})$ が導出できれば、正則な最小化 $f$ について $\mathsf{Q}\vdash F_{f}(\underline{\vec{m}},\underline{f(\vec{m})})$】（層：$\mathsf{Q}$ の導出を組み立てる）$n\defeq f(\vec{m})$、$k<n$ について $c_{k}\defeq g(\vec{m},k)$ とおくと、$g(\vec{m},n)=0$ かつ $c_{k}\neq0$ である。第一成分 $F_{g}(\underline{\vec{m}},\underline{n},\underline{0})$ は $g$ の $(\mathrm{R1})$ である。第二成分のため、仮定 $w<\underline{n}$ を置くと、数項の計算の $\forall x\,(x<\underline{n}\leftrightarrow x=\underline{0}\vee\cdots\vee x=\underline{n-1})$ から $w=\underline{0}\vee\cdots\vee w=\underline{n-1}$ を得る。選言肢 $w=\underline{k}$ のもとでは、$g$ の $(\mathrm{R1})$ の $F_{g}(\underline{\vec{m}},\underline{k},\underline{c_{k}})$ と、数項の計算の $\neg\,\underline{c_{k}}=\underline{0}$ を $\wedge$ でまとめ、$\exists$ を導入し、等号で $\underline{k}$ を $w$ に書き戻す。$n=0$ のときは選言が $\bot$ なので何でも導ける。場合分けをまとめ、仮定 $w<\underline{n}$ を解消して $w$ について全称導入すれば第二成分を得る。
+
+**Step 4（最小化の $(\mathrm{R2})$）.** 【主張：同じ仮定のもとで、$\mathsf{Q}$ と仮定 $F_{f}(\underline{\vec{m}},y)$ から $y=\underline{f(\vec{m})}$ が導ける】（層：$\mathsf{Q}$ の導出を組み立てる）(O3) の代入例 $y<\underline{n}\vee y=\underline{n}\vee\underline{n}<y$ で場合に分ける。$y=\underline{n}$ ならそれが結論である。$y<\underline{n}$ なら、数項の計算から $y=\underline{k}$（$k<n$）のどれかであり、選言肢 $y=\underline{k}$ のもとでは、$F_{f}$ の第一成分 $F_{g}(\underline{\vec{m}},y,\underline{0})$ を書き換えて $F_{g}(\underline{\vec{m}},\underline{k},\underline{0})$ とし、$g$ の $(\mathrm{R2})$ に $\underline{0}$ を代入して $\underline{0}=\underline{c_{k}}$ を得る。これは数項の計算の $\neg\,\underline{c_{k}}=\underline{0}$ と矛盾するので、背理法で $y=\underline{n}$ を得る。$\underline{n}<y$ なら、$F_{f}$ の第二成分に $\underline{n}$ を代入して $\exists z\,(F_{g}(\underline{\vec{m}},\underline{n},z)\wedge\neg\,z=\underline{0})$ を得る。その証拠 $z$ をとると、$g$ の $(\mathrm{R2})$ から $z=\underline{0}$ となって矛盾し、背理法で $y=\underline{n}$ を得る。三つの場合をまとめれば主張が従う。
+
+Step 1〜4 と $\mathcal{C}$ の構成についてのメタの帰納法により、$\mathcal{C}$ のすべての関数について $(\mathrm{R1})$ と $(\mathrm{R2})$ が導出できる。\ref{pt:kleene-class-computable.2} から、全域的な計算可能関数についても導出できる。
+
+::: hypcheck
+- **(O3)**：Step 4 で、数項 $\underline{n}$ との三分律の代入例としてだけ使った。したがって (O3) を図式 $\forall x\,(x<\underline{n}\vee x=\underline{n}\vee\underline{n}<x)$（$n\in\N$）に弱めても同じ証明が通る。
+- **ほかの公理**：(S1), (S2) は異なる数項が異なること（Step 1, 3, 4 の $\neg\,\underline{c}=\underline{0}$ など）に、(A1)〜(M2) は数項の計算（Step 1）に、(O1), (O2) は数項より小さい元が数項であること（Step 3, 4）に、いずれも数項の計算（\ref{pt:q-numerals}）を通じて使った。
+- **帰納法**：$\mathsf{Q}$ の導出の中では一度も使っていない（$\mathsf{Q}$ には帰納法の公理がない）。帰納法はメタ理論での $\mathcal{C}$ の構成についての帰納法だけであり、\ref{pt:kleene-class-computable.1} の β 関数の補題もメタ理論で自然数について使った。
+- **正則性**：Step 3, 4 で $n=f(\vec{m})$ が存在することに使った。部分関数の最小化では、表現の定義そのものが意味をもたない。
+- **メタ理論の仮定**：$\mathcal{N}\models\mathsf{Q}$、健全性定理、完全性定理、$\mathsf{Q}$ の無矛盾性はどれも使っていない。導出は $f$ の構成と $\vec{m}$ から機械的に組み立てられる。
+:::
+:::
+
+::: proof 別証明（意味論）
+$\mathcal{M}\models\mathsf{Q}$ を任意にとり、標準部分 $d(n)\defeq\underline{n}^{\mathcal{M}}$（\ref{pt:standard-part}）を使う。$f$ の構成についての帰納法で、「$\mathcal{M}\models F_{f}[d(\vec{m}),b]\iff b=d(f(\vec{m}))$（すべての $b\in M$）」を示せば、完全性定理（\ref{logic:completeness}）から $(\mathrm{R1})$, $(\mathrm{R2})$ が従う。初期関数は、$d$ が和・積・後者を保ち、単射で順序を保つことから従う。合成は、証拠 $c_{j}$ が帰納法の仮定で $d(h_{j}(\vec{m}))$ に限られることから従う。最小化では $n\defeq f(\vec{m})$ とおく。$\Leftarrow$：$w<d(n)$ なら $w=d(k)$（$k<n$）なので、$z\defeq d(g(\vec{m},k))\neq d(0)$ が証拠になる。$\Rightarrow$：$\mathcal{M}\models F_{f}[d(\vec{m}),b]$ とすると、(O3) から $b<d(n)$, $b=d(n)$, $d(n)<b$ のいずれかである。$b<d(n)$ なら $b=d(k)$（$k<n$）で、第一成分と帰納法の仮定から $d(0)=d(g(\vec{m},k))$ となり単射性に反する。$d(n)<b$ なら第二成分を $w=d(n)$ に使うと、$z\neq d(0)$ かつ帰納法の仮定から $z=d(g(\vec{m},n))=d(0)$ となり矛盾する。ゆえに $b=d(n)$ である。この証明は、メタ理論で構造 $\mathcal{M}$ について議論し、完全性定理で $\mathsf{Q}$ の定理に移すものである。主の証明と違い、完全性定理（すべてのモデルについての議論）をメタ理論に要求する。
+:::
+
+::: corollary 決定可能な関係の強い表現 {#comp:decidable-representable keywords="decidable relations are strongly representable in Q" index="決定可能な関係の表現|けっていかのうなかんけいのひょうげん"}
+$R\subseteq\N^{k}$ を決定可能な関係とし、$F\defeq F_{\chi_{R}}$ を $\chi_{R}$ を表現する Σ 論理式とする。
+1. Σ 論理式 $\varphi_{R}(\vec{x})\defeq F(\vec{x},\underline{1})$ は $R$ を $\mathsf{Q}$ で強く表現する。
+2. Π 論理式 $\psi_{R}(\vec{x})\defeq\forall y\,(F(\vec{x},y)\to y=\underline{1})$ も $R$ を $\mathsf{Q}$ で強く表現し、$\mathsf{Q}\vdash\forall\vec{x}\,(\varphi_{R}(\vec{x})\to\psi_{R}(\vec{x}))$ である。
+
+層：1 と前半の 2 はメタ理論の主張（数項ごとの $\mathsf{Q}$ の定理）、2 の後半は一つの $\mathsf{Q}$ の定理である。
+:::
+
+::: proof
+**1.** $R(\vec{m})$ なら、$(\mathrm{R1})$ から $\mathsf{Q}\vdash F(\underline{\vec{m}},\underline{1})$ である。そうでなければ、$(\mathrm{R2})$ に $\underline{1}$ を代入した $F(\underline{\vec{m}},\underline{1})\to\underline{1}=\underline{0}$ と、数項の計算の $\neg\,\underline{1}=\underline{0}$ から $\mathsf{Q}\vdash\neg F(\underline{\vec{m}},\underline{1})$ である。
+
+**2.** $R(\vec{m})$ なら $\psi_{R}(\underline{\vec{m}})$ は $(\mathrm{R2})$ そのものである。そうでなければ、$(\mathrm{R1})$ の $F(\underline{\vec{m}},\underline{0})$ と、$\psi_{R}(\underline{\vec{m}})$ に $\underline{0}$ を代入した $F(\underline{\vec{m}},\underline{0})\to\underline{0}=\underline{1}$ から $\underline{0}=\underline{1}$ が出て、数項の計算と矛盾する。ゆえに $\mathsf{Q}\vdash\neg\psi_{R}(\underline{\vec{m}})$ である。最後の含意は、一意性の一様な形（\ref{pt:rep-uniform-uniqueness.1}）から従う：$F(\vec{x},\underline{1})$ と $F(\vec{x},y)$ を仮定すれば $y=\underline{1}$ である。
+:::
+
+## 表現の強さ {#pt:sec-rep-strength}
+
+表現可能性定理は「数項ごと」の主張である。この節では、$\mathsf{Q}$ が表現について何を一様に（変数のままで）言え、何を言えないかを整理する。
+
+::: proposition 一意性の一様性 {#pt:rep-uniform-uniqueness keywords="uniform uniqueness of representing formulas in Q" index="一意性の一様性（表現）|いちいせいのいちようせいひょうげん"}
+$f\in\mathcal{C}$ の構成を固定し、$F_{f}$ を表現可能性定理の論理式とする。
+1. $\mathsf{Q}\vdash\forall\vec{x}\,\forall y\,\forall y'\,\bigl(F_{f}(\vec{x},y)\wedge F_{f}(\vec{x},y')\to y=y'\bigr)$。
+2. 構成が最小化を使わないなら、$\mathsf{Q}\vdash\forall\vec{x}\,\exists y\,F_{f}(\vec{x},y)$ である。したがってこのとき $F_{f}$ は $\mathsf{Q}$ で関数的（\ref{pt:functional-formula}）であり、$f$ は $\mathsf{Q}$ の Σ 関数である。
+
+層：どちらも「一つの文が $U=\mathsf{Q}$ の定理である」というメタ理論の主張である。証明は構成についてのメタの帰納法で、変数を含む $\mathsf{Q}$ の導出を組み立てる。
+:::
+
+::: intuition
+表現する論理式は、変数のままでも「値は高々一つ」であることを $\mathsf{Q}$ が知っている。値が「少なくとも一つある」ことは、最小化を使わない関数なら $\mathsf{Q}$ が知っているが、最小化を使うと一般には知らない。
+:::
+
+::: proof
+**Step 1（初期関数）.** 【主張：初期関数について 1 と 2 が成り立つ】（層：$\mathsf{Q}$ の導出を組み立てる）$F_{f}$ が $y=t$（$t$ は項）の形の場合、1 は $y=t$, $y'=t$ から等号の規則で $y=y'$ を導けばよく、2 は $t=t$ から $\exists$ を導入すればよい。$F_{<}$ の場合、1 は二つの仮定をそれぞれ場合に分ける。同じ側の選言肢どうしなら $y$ と $y'$ はともに $\underline{1}$ かともに $\underline{0}$ であり、異なる側なら $x_{1}<x_{2}$ と $\neg\,x_{1}<x_{2}$ が矛盾する。2 は排中律 $x_{1}<x_{2}\vee\neg\,x_{1}<x_{2}$ で場合に分け、$\underline{1}$ または $\underline{0}$ を証拠にとる。どこでも論理の規則しか使わない。
+
+**Step 2（合成）.** 【主張：$g,h_{j}$ について 1（または 2）が成り立てば、合成 $f$ についても成り立つ】（層：$\mathsf{Q}$ の導出を組み立てる）1：$F_{f}(\vec{x},y)$ と $F_{f}(\vec{x},y')$ の証拠 $\vec{z}$, $\vec{z}'$ をとる。$h_{j}$ の 1 から $z_{j}=z'_{j}$ であり、$F_{g}(\vec{z}',y')$ を書き換えて $F_{g}(\vec{z},y')$ を得る。$g$ の 1 から $y=y'$ である。2：$h_{j}$ の 2 から $F_{h_{j}}(\vec{x},z_{j})$ となる $z_{j}$ をとり、$g$ の 2 から $F_{g}(\vec{z},y)$ となる $y$ をとれば、$F_{f}(\vec{x},y)$ の証拠がそろう。
+
+**Step 3（最小化の 1）.** 【主張：$g$ について 1 が成り立てば、最小化 $f$ について 1 が成り立つ】（層：$\mathsf{Q}$ の導出を組み立てる）$F_{f}(\vec{x},y)$ と $F_{f}(\vec{x},y')$ を仮定し、(O3) の代入例 $y<y'\vee y=y'\vee y'<y$ で場合に分ける。$y<y'$ なら、$F_{f}(\vec{x},y')$ の第二成分を $w\defeq y$ に使って、$F_{g}(\vec{x},y,z)$ かつ $\neg\,z=\underline{0}$ となる $z$ をとる。一方 $F_{f}(\vec{x},y)$ の第一成分は $F_{g}(\vec{x},y,\underline{0})$ なので、$g$ の 1 から $z=\underline{0}$ となり矛盾する。$y'<y$ も対称である。ゆえに $y=y'$ である。
+
+$\mathcal{C}$ の構成についてのメタの帰納法により、Step 1〜3 から 1 が、Step 1, 2 から 2 が従う。
+
+::: hypcheck
+- **(O3)**：Step 3 で、変数 $y,y'$ についての三分律として使った。ここでは数項との三分律では足りない。表現可能性定理（数項ごと）とは違い、一様な一意性には (O3) の一般の形が要る。
+- **帰納法**：$\mathsf{Q}$ の中では使っていない。帰納法は構成についてのメタの帰納法だけである。
+- **最小化を使わないこと**（2）：Step 2 の存在の議論は、最小化の場合には通らない。最小化で得た $F_{f}$ について存在が一様に言えない例が \ref{pt:rep-no-uniform-totality} である。
+:::
+:::
+
+::: proof 別証明（意味論） {of="pt:rep-uniform-uniqueness"}
+$\mathcal{M}\models\mathsf{Q}$ を任意にとり、$\mathcal{M}$ の元について同じ場合分けを行えばよい。1 の最小化の場合は、$\mathcal{M}$ の任意の元 $y,y'$ について (O3) で比べ、$y<y'$ なら $F_{f}[\vec{x},y']$ の第二成分を $w=y$ に使って矛盾を導く。標準部分は使わない。$\mathcal{M}$ は任意なので、完全性定理から $\mathsf{Q}$ の定理になる。
+:::
+
+::: proposition 一様な存在の失敗 {#pt:rep-no-uniform-totality keywords="Q does not prove totality of representing formulas, non-uniformity of representation" index="一様な存在の失敗|いちようなそんざいのしっぱい"}
+1. \ref{pt:kleene-class-closure.1} の構成 $x\mathbin{\dot{-}}y=\mu z\,[\chi_{<}(y+z,x)=0]$ に沿った表現の論理式 $F_{\dot{-}}(x,y,z)$ について、$\mathsf{Q}\nvdash\forall x\,\forall y\,\exists z\,F_{\dot{-}}(x,y,z)$。
+2. 和は $y=x_{1}+x_{2}$ によっても $y=x_{2}+x_{1}$ によっても $\mathsf{Q}$ で表現され、各 $m_{1},m_{2}$ について $\mathsf{Q}\vdash\forall y\,(y=\underline{m_{1}}+\underline{m_{2}}\leftrightarrow y=\underline{m_{2}}+\underline{m_{1}})$ だが、$\mathsf{Q}\nvdash\forall x_{1}\,\forall x_{2}\,\forall y\,(y=x_{1}+x_{2}\leftrightarrow y=x_{2}+x_{1})$。
+
+層：「$\mathsf{Q}\nvdash$」はメタ理論の主張である。導出が存在しないことを言うので、導出を組み立てる構文論の証明ではなく、$\mathsf{Q}$ のモデルと健全性定理で示す。
+:::
+
+::: proof
+**Step 1.** 【主張：次の構造 $\mathcal{M}$ は $\mathsf{Q}$ のモデルである】（層：メタ理論で構造について議論する）$M\defeq\N\cup\{a,b\}$（$a,b$ は新しい 2 元）とし、$\N$ の上では通常の後者・和・積・順序を与え、新しい元については次のように定める（$n\in\N$、$x\in M$ は任意）。
+- 後者：$S(a)=a$, $S(b)=b$ と定める。
+- 和：$a+n=a$, $b+n=b$ とし、$x+a=b$, $x+b=a$ と定める。
+- 積：$n\ge1$ なら $a\cdot n=b$, $b\cdot n=a$ とし、$a\cdot0=b\cdot0=0$。また $n\cdot a=n\cdot b=a$, $a\cdot a=a\cdot b=b$, $b\cdot a=b\cdot b=a$。
+- 順序：$n<a$, $n<b$, $a<a$, $b<b$, $a<b$ を真とし、$b<a$, $a<n$, $b<n$ を偽とする。
+
+(S1), (S2) は、$S$ が $\N$ の上で単射で $0$ に値をとらず、$a,b$ を自分自身に移すことから成り立つ。(A1) は $a+0=a$, $b+0=b$ から成り立つ。(A2) $x+S(y)=S(x+y)$ は、$y\in\N$ なら $a+S(n)=a=S(a+n)$（$b$ も同様）から、$y=a$ なら $x+S(a)=x+a=b=S(b)=S(x+a)$ から、$y=b$ も同様に成り立つ。(M1) は定義そのものである。(M2) $x\cdot S(y)=x\cdot y+x$ は、$y=n\in\N$ のとき、$x=a$ なら左辺 $b$、右辺は $n=0$ で $0+a=b$、$n\ge1$ で $b+a=b$ であり、$x=b$ も同様に両辺 $a$ である。$y\in\{a,b\}$ なら $S(y)=y$ なので $x\cdot y=x\cdot y+x$ を確かめればよく、$x\cdot y$ が $a$ なら $a+x=a$（$x\in\N$）か $a+b=a$、$b$ なら $b+a=b$ となって成り立つ（$x\in\N$ なら $x\cdot y=a$、$x=a$ なら $x\cdot y=b$、$x=b$ なら $x\cdot y=a$ である）。(O1) は $0$ より小さい元がないことから成り立つ。(O2) $x<S(y)\leftrightarrow x<y\vee x=y$ は、$y\in\N$ なら通常の順序と「$a,b$ はどの $n$ よりも小さくない」ことから、$y\in\{a,b\}$ なら $S(y)=y$ かつ $y<y$ が真であることから成り立つ。(O3) は $a<b$ と $n<a$, $n<b$ から従う。
+
+**Step 2.** 【主張：$\mathcal{M}\models\neg\exists z\,F_{\dot{-}}(a,0,z)$】（層：メタ理論で構造について議論する）構成に沿って $F_{\dot{-}}$ を書くと、等号の規則だけで $F_{<}(y+z,x,v)$ と同値な論理式 $G(x,y,z,v)$ を使って
+$$
+F_{\dot{-}}(x,y,z)=G(x,y,z,\underline{0})\wedge\forall w<z\,\exists v\,\bigl(G(x,y,w,v)\wedge\neg\,v=\underline{0}\bigr)
+$$
+となる。$\neg\,\underline{0}=\underline{1}$ が成り立つ構造では、第一成分は $\neg\,y+z<x$ と、第二成分は $\forall w<z\,(y+w<x)$ と同値である。$\mathcal{M}$ で $x=a$, $y=0$ とする。$z=n\in\N$ なら $0+n=n<a$ なので第一成分が偽である。$z=b$ なら $0+b=a$ で $a<a$ なので第一成分が偽である。$z=a$ なら $0+a=b$ で $b<a$ は偽なので第一成分は真だが、$w\defeq a$ は $a<a$ を満たし $0+a=b<a$ が偽なので、第二成分が偽である。ゆえにどの $z$ も $F_{\dot{-}}(a,0,z)$ を満たさない。
+
+**Step 3.** 【主張：1 と 2 が成り立つ】（層：メタ理論。健全性定理で導出の非存在を示す）Step 1, 2 から $\mathcal{M}\models\mathsf{Q}$ かつ $\mathcal{M}\not\models\forall x\,\forall y\,\exists z\,F_{\dot{-}}$ なので、健全性定理（\ref{logic:soundness}）より 1 が従う。2 の前半は、$y=x_{2}+x_{1}$ が $\mathsf{Q}$ で和を表現すること（\ref{comp:representability} の Step 1 と同じく数項の計算による）から従う。後半は、$\mathcal{M}$ で $a+0=a\neq b=0+a$ なので、$x_{1}=a$, $x_{2}=0$, $y=a$ で同値が偽になることと健全性定理から従う。
+:::
+
+::: remark
+1 は特定の構成についての主張である。同じ関数 $x\mathbin{\dot{-}}y$ を別の論理式で表現すれば、一様な存在が $\mathsf{Q}$ で証明できるかどうかは変わりうる（ここでは調べない）。言えるのは「表現可能性定理が構成に沿って与える論理式については、一様な存在を $\mathsf{Q}$ に期待できない」ことである。どの入力でも値が一つ見つかることを確かめるには、最小化の探索が必ず止まることを示す必要があり、それは「すべての数について」の推論だからである。
+:::
+
+::: table 表現の強さの整理 {#pt:table-rep-strength}
+| 主張（$F=F_{f}$） | 形 | $\mathsf{Q}$ で | 根拠 |
+|---|---|---|---|
+| $F(\underline{\vec{m}},\underline{f(\vec{m})})$ | 数項ごと、Σ 文 | :yes: | \ref{comp:representability} |
+| $\forall y\,(F(\underline{\vec{m}},y)\to y=\underline{f(\vec{m})})$ | 数項ごと、Π 文 | :yes: | \ref{comp:representability} |
+| $\forall\vec{x}\,\forall y\,\forall y'\,(F\wedge F'\to y=y')$ | 一様な一意性 | :yes: | \ref{pt:rep-uniform-uniqueness.1} |
+| $\forall\vec{x}\,\exists y\,F(\vec{x},y)$ | 一様な存在 | :partial: (1) | \ref{pt:rep-uniform-uniqueness.2}, \ref{pt:rep-no-uniform-totality.1} |
+| 同じ $f$ を表現する二つの論理式の同値 | 数項ごと／一様 | :partial: (2) | \ref{pt:rep-no-uniform-totality.2} |
+| $\mathsf{Q}\vdash F(\underline{\vec{m}},\underline{n})\Rightarrow n=f(\vec{m})$ | メタ理論の主張 | :partial: (3) | 下の説明 |
+| $\forall\vec{x}\,\forall y\,(F(\vec{x},y)\to\mathrm{Bew}(\Godel{F(\dot{\vec{x}},\dot{y})}))$ | 形式化 | :open: (4) | \see{pt:formalized-sigma-completeness} |
+:::
+
+表の備考を述べる。
+- (1) 最小化を使わない構成では証明できる。最小化を使う構成では一般に証明できない。より強い理論でも、一様な存在がいつも言えるわけではない。$\mathrm{I}\Sigma_{1}$ は原始再帰関数の（第 14 ページの）Σ 定義の全域性を証明する（\see{pt:primitive-recursive-definable}）が、$\mathrm{I}\Sigma_{1}$ が全域性を証明する Σ 定義の関数はちょうど原始再帰関数であることが知られている。したがって、たとえばアッカーマン関数（\ref{comp:ackermann-computable}）は、どの Σ 論理式で定義しても $\mathrm{I}\Sigma_{1}$ で全域性が証明できない。表現の一様な存在は、理論の強さと関数の増え方の釣り合いで決まる。
+- (2) 数項ごとには、(R1) と (R2) から $\mathsf{Q}\vdash\forall y\,(F(\underline{\vec{m}},y)\leftrightarrow F'(\underline{\vec{m}},y))$ が出る。一様な同値は一般に証明できない。
+- (3) $\mathsf{Q}\vdash F(\underline{\vec{m}},\underline{n})$ なら (R2) から $\mathsf{Q}\vdash\underline{n}=\underline{f(\vec{m})}$ である。$n\neq f(\vec{m})$ なら数項の計算で $\mathsf{Q}\vdash\neg\,\underline{n}=\underline{f(\vec{m})}$ なので、$\mathsf{Q}$ は矛盾する。ゆえにこの向きには $\mathsf{Q}$ の無矛盾性（メタ理論の事実。$\mathcal{N}\models\mathsf{Q}$ から従う）が要る。$\mathcal{N}\models\mathsf{Q}$ そのものは要らない。
+- (4) 外側の理論が $\mathrm{I}\Sigma_{1}$ を含み、$\mathrm{Bew}$ が $\mathsf{Q}$ を含む理論の証明可能性述語なら、形式化された Σ 完全性から従う（第 17 ページ）。外側の理論が $\mathsf{Q}$ のときは、本系列では扱わない。
+
+::: supplement
+**前提の検討.**
+- 表現可能性定理の証明が使う $\mathsf{Q}$ の性質は、数項の計算と、数項との三分律 $\forall x\,(x<\underline{n}\vee x=\underline{n}\vee\underline{n}<x)$ だけである。これらを数項ごとの公理図式として並べた体系でも、同じ証明で表現可能性定理が成り立つ。タルスキ–モストフスキ–ロビンソンの体系 $\mathsf{R}$ はこの種の体系で、2 変数以上の一般法則を含まないことが知られている（\ref{pt:weak-arithmetics}）。ただし一様な一意性（\ref{pt:rep-uniform-uniqueness.1}）は (O3) の一般の形を使うので、そのような体系では同じ証明は通らない。
+- (O3) を数項との三分律にも弱めずに外した体系でも、表現する論理式を工夫すれば表現可能性定理が成り立つとされる（未確認）。
+
+**高い視点から：計算は Σ、検証は有界.** 表現可能性定理の核心は、「計算が停止して値 $n$ を出す」ことが「ある有限の計算記録が存在し、その記録が正しいことは有界な検査で確かめられる」という形に書けることである。そして、具体的な数についての有界な検査が正しいことを確かめるには、帰納法すら要らず、数項についての有限個の計算規則（$\mathsf{Q}$）で足りる。比喩で言えば、$\mathsf{Q}$ は「電卓」である。具体的な数についての計算は何でも確かめられるが、「すべての数について」の一般法則（$x+y=y+x$ など）は知らない。本ページの整理（\ref{pt:table-rep-strength}）は、この電卓が「答えは一つしかない」という形の一般法則なら知っているが、「答えが必ずある」という形の一般法則は知らないことを示している。後者は計算が必ず止まるという主張であり、それを内部で証明するには帰納法（とその強さに応じた関数の増え方）が要る。
+:::
+
+## Σ 論理式で定義できる関係 {#comp:sec-sigma-definable}
+
+この節の主張は、標準構造 $\mathcal{N}$ と計算可能性についてのメタ理論の主張で、どの理論の導出可能性も述べない（ただし \ref{comp:sigma-semidecidable.3} の (c) を除く）。
+
+::: lemma Σ 論理式の標準形 {#comp:sigma-normal-form keywords="normal form for Sigma_1 relations, existential over primitive recursive" index="Σ 論理式の標準形|しぐまろんりしきのひょうじゅんけい"}
+Σ 論理式 $\varphi(\vec{x})$ のそれぞれに対し、原始再帰的な関係 $\theta(\vec{x},w)$ で、すべての $\vec{m}$ について $\mathcal{N}\models\varphi[\vec{m}]\iff\exists w\,\theta(\vec{m},w)$ となるものがある。
+:::
+
+::: proof
+Σ 論理式の構成に関する（メタの）帰納法で示す。$\pi,\pi_{1},\pi_{2}$ はカントールの\term[対関数]{comp:pairing-pr}（\ref{comp:pairing-pr}）、$\exp(v,s)$ は素因数分解での指数（\ref{comp:prime-sequence-code}）とする。
+- 有界論理式の場合、それが $\mathcal{N}$ で定める関係は原始再帰的である。実際、項の値は多項式なので原始再帰関数であり、原子論理式は原始再帰的な関係を定め、$\neg,\wedge,\vee,\to$ と、項 $t$ を上限とする有界量化は原始再帰的な関係を保つ（\ref{comp:pr-closure.1}, \ref[3]{comp:pr-closure.3}, \ref[6]{comp:pr-closure.6}）。$\theta$ はそれ自身とする（$w$ は使わない）。
+- $\varphi_{1}\wedge\varphi_{2}$ の場合、$\theta(\vec{x},w)\defeq\theta_{1}(\vec{x},\pi_{1}(w))\wedge\theta_{2}(\vec{x},\pi_{2}(w))$ とおく（$\pi$ は全単射なので、二つの証拠を一つの $w$ にまとめられる）。$\varphi_{1}\vee\varphi_{2}$ の場合は $\theta_{1}(\vec{x},w)\vee\theta_{2}(\vec{x},w)$ とおく。
+- $\exists y\,\varphi$ の場合、$\exists y\,\exists w\,\theta(\vec{x},y,w)\iff\exists v\,\theta(\vec{x},\pi_{1}(v),\pi_{2}(v))$ が成り立つので、$\theta(\vec{x},\pi_{1}(v),\pi_{2}(v))$ を新しい $\theta$ とする。
+- $\forall s<t\,\varphi$（$t$ は項）の場合、各 $s<t$ に証拠 $w_{s}$ を選び $v\defeq\prod_{s<t}p(s)^{w_{s}}$ とすれば $\exp(v,s)=w_{s}$ なので、次が成り立つ。
+$$
+\forall s<t\,\exists w\,\theta(\vec{x},s,w)\iff\exists v\,\forall s<t\,\theta\bigl(\vec{x},s,\exp(v,s)\bigr).
+$$
+右辺の $\exists v$ の中は原始再帰的である（\ref{comp:pr-closure}）。
+:::
+
+::: theorem Σ 定義可能性と半決定可能性 {#comp:sigma-semidecidable keywords="Sigma_1 definable iff semidecidable, graph characterization of computable functions" index="Σ 定義可能と半決定可能|しぐまていぎかのうとはんけっていかのう"}
+1. 関係 $R\subseteq\N^{k}$ について、$R$ が $\mathcal{N}$ で Σ 論理式により定義できることと、$R$ が半決定可能であることは同値である。
+2. 部分関数 $f$ が計算可能であることと、そのグラフが $\mathcal{N}$ で Σ 論理式により定義できることは同値である。
+3. 全域的な関数 $f$ について、(a) $f$ は計算可能、(b) $f$ のグラフは $\mathcal{N}$ で Σ 論理式により定義できる、は同値であり、このとき (c) $f$ はある論理式によって $\mathsf{Q}$ で表現される。（逆の (c)⇒(a) は構文の算術化を使うので、\see{pt:q-representable-computable} で示す。）
+
+層：「$\mathcal{N}$ で定義できる」は標準構造についてのメタ理論の主張である。導出可能性に触れるのは (c) だけである。
+:::
+
+::: proof
+1. ($\Rightarrow$) \ref{comp:sigma-normal-form} の $\theta$ について、$g(\vec{x})\simeq\mu w\,[\overline{\mathrm{sg}}(\chi_{\theta}(\vec{x},w))=0]$ は計算可能で、定義域は $R$ である。($\Leftarrow$) $R=\mathrm{dom}(\varphi^{(k)}_{e})$ なら、$R(\vec{m})\iff\exists t\,T_{k}(e,\vec{m},t)$ である（\ref{comp:normal-form}）。$\chi_{T_{k}}(e,\cdot,\cdot)$ を $\mathsf{Q}$ で表現する Σ 論理式 $G$（\ref{comp:representability}）は $\mathcal{N}$ でそのグラフを定義するので、$\exists t\,G(\vec{x},t,\underline{1})$ が $R$ を定義する。
+2. ($\Rightarrow$) $f=\varphi^{(k)}_{e}$ なら、$f(\vec{m})=n$ は「$t$ が $T_{k}(e,\vec{m},\cdot)$ を満たす最小の数で、$U(e,\vec{m},t)=n$ となる $t$ がある」と同値である。$\chi_{T_{k}}$ と $U$ を表現する論理式を、表現可能性定理の最小化と合成の場合の形に組み合わせれば、これを定義する Σ 論理式が得られる（$\mathcal{N}$ での正しさは 1 と同じ理由による）。($\Leftarrow$) \ref{comp:sigma-normal-form} の $\theta(\vec{x},y,w)$ について $f(\vec{x})\simeq\pi_{1}\bigl(\mu v\,[\overline{\mathrm{sg}}(\chi_{\theta}(\vec{x},\pi_{1}(v),\pi_{2}(v)))=0]\bigr)$ である（グラフの点は各 $\vec{x}$ に高々一つなので、$\pi_{1}(v)=f(\vec{x})$ となる）。
+3. (a)⇒(c) は \ref{comp:representability} であり、(a)⇔(b) は 2 である。
+
+::: hypcheck
+- **表現する論理式が $\mathcal{N}$ でグラフを定義すること**：1 の ($\Leftarrow$) と 2 の ($\Rightarrow$) で使った。$\mathcal{N}\models\mathsf{Q}$ と健全性定理から、(R1)・(R2) が $\mathcal{N}$ で成り立つことによる。メタ理論で $\mathsf{Q}$ の定理を $\mathcal{N}$ での真偽に移す段である。代わりに表現可能性定理の意味論の別証明を $\mathcal{M}\defeq\mathcal{N}$（$d$ は恒等写像）について行えば、健全性定理を使わずに同じことが得られる。
+- **標準形定理**：1 の ($\Leftarrow$) と 2 の ($\Rightarrow$) で、計算の停止を「原始再帰的な関係を満たす $t$ がある」に書き直すのに使った。逆向きでは \ref{comp:sigma-normal-form} が同じ役割をする。
+- **グラフの一意性**：2 の ($\Leftarrow$) で、見つかった $v$ の第一成分が $f(\vec{x})$ になることに使った。
+:::
+:::
+
+## 問題 {#comp:sec-rep-problems}
+
+::: problem {#comp:prob-pa-undecidable}
+（チャーチの定理の算術版）$T$ を $\mathsf{Q}\subseteq T$ かつ $\mathcal{N}\models T$ となる理論とする。$T$ で証明できる文のゲーデル数全体は決定不能であることを示せ。ただし、論理式に数項を代入する操作 $(\Godel{\varphi(x)},m)\mapsto\Godel{\varphi(\underline{m})}$ が計算可能であること（後のページ \see{pt:page-arithmetization} の内容）を先取りしてよい。
+:::
+
+::: solution
+$K$ は半決定可能なので、\ref{comp:sigma-semidecidable.1} より Σ 論理式 $\kappa(x)$ で $\mathcal{N}$ で定義できる。$m\in K$ なら、$\mathcal{N}\models\kappa[m]$ なので、Σ 完全性（\ref{pt:q-sigma-completeness}）と $\mathsf{Q}\subseteq T$ から $T\vdash\kappa(\underline{m})$ である（$\mathcal{N}$ での真偽から $T$ の定理へ）。$m\notin K$ なら $\mathcal{N}\not\models\kappa[m]$ であり、メタ理論の仮定 $\mathcal{N}\models T$ と健全性定理から $T\nvdash\kappa(\underline{m})$ である（$T$ の定理から $\mathcal{N}$ での真偽へ）。よって $m\in K\iff T\vdash\kappa(\underline{m})$ である。$T$ の定理のゲーデル数全体が決定可能だとすると、$m$ から $\Godel{\kappa(\underline{m})}$ を計算し、それが $T$ の定理かを判定すれば $m\in K$ が判定できる。ゆえに $K$ が決定可能になり、\ref{comp:halting-L} に矛盾する。
+:::
+
+::: problem {#comp:prob-complement-k-not-sigma}
+$\N\setminus K$ は $\mathcal{N}$ で Σ 論理式によって定義できないことを示せ。
+:::
+
+::: solution
+定義できれば、\ref{comp:sigma-semidecidable.1} から $K$ と $\N\setminus K$ はともに半決定可能である。$K=\mathrm{dom}(\varphi_{a})$, $\N\setminus K=\mathrm{dom}(\varphi_{b})$ として、$t=0,1,2,\dots$ の順に $T_{1}(a,m,t)$ と $T_{1}(b,m,t)$ を調べ、先に成り立った方で答えるプログラムは $\chi_{K}$ を計算する。これは \ref{comp:halting-L} に矛盾する。
+:::
+
+::: problem {#pt:prob-representable-decidable}
+$T$ を、定理全体が半決定可能で、無矛盾な $\mathcal{L}_{\mathrm{ar}}$ の理論とする。関係 $R$ がある論理式 $\varphi$ によって $T$ で強く表現されるなら、$R$ は決定可能であることを示せ。（前問と同じく、代入の計算可能性を先取りしてよい。）
+:::
+
+::: solution
+入力 $\vec{m}$ について、$\varphi(\underline{\vec{m}})$ と $\neg\varphi(\underline{\vec{m}})$ のゲーデル数を計算し、$T$ の定理を数え上げ、どちらかが現れるまで待ち、前者なら $1$、後者なら $0$ を出力する。強い表現の定義からどちらかは $T$ の定理なので停止する。$T$ が無矛盾なので両方が定理になることはなく、出力は $\chi_{R}(\vec{m})$ に等しい。したがって、$\mathsf{Q}$ を含む無矛盾で定理が半決定可能な理論で強く表現される関係は、ちょうど決定可能な関係である（\ref{comp:decidable-representable.1}）。
+:::
+
+::: problem {#pt:prob-rep-uniqueness-numeral}
+\ref{pt:rep-uniform-uniqueness.1} を使わずに、各 $\vec{m}$ について $\mathsf{Q}\vdash\forall y\,\forall y'\,\bigl(F_{f}(\underline{\vec{m}},y)\wedge F_{f}(\underline{\vec{m}},y')\to y=y'\bigr)$ を表現可能性定理から導け。この導出で (O3) は使われるか。
+:::
+
+::: solution
+(R2) に $y$ と $y'$ をそれぞれ代入すると、仮定 $F_{f}(\underline{\vec{m}},y)$, $F_{f}(\underline{\vec{m}},y')$ から $y=\underline{f(\vec{m})}$ と $y'=\underline{f(\vec{m})}$ を得て、対称律と推移律で $y=y'$ となる。仮定を解消して全称導入すればよい。(R2) の導出そのものは最小化の場合に (O3) の数項の代入例を使うが、この導出で新しく (O3) を使うことはない。数項ごとの一意性は (R2) から論理だけで出るのに対し、変数 $\vec{x}$ のままの一意性には (O3) の一般の形が要る（\ref{pt:rep-uniform-uniqueness} の hypcheck）。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

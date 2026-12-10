@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>対角化定理 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/05-proof-theory/02-incompleteness/09-diagonal-lemma.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 対角化定理 {#pt:page-diagonal-lemma keywords="diagonal lemma, fixed point lemma, self-reference, generalized diagonal lemma, Sigma fixed point, Pi fixed point, 対角化定理"}
+
+**対角化定理**は、自由変数が一つの論理式 $\psi(x)$ を与えると、「自分のコードは $\psi$ を満たす」と主張する文 $D$、すなわち $\mathsf{Q}\vdash D\leftrightarrow\psi(\Godel{D})$ となる文 $D$ を作れることを主張する。$\psi$ に「証明できない」「真でない」「反証より先に証明が見つかる」などを入れると、以下のページのゲーデル文・タルスキの定理・ロッサー文が得られる。本ページでは、表現可能性定理（\tref{comp:representability}）だけを使って、この同値を $\mathsf{Q}$ の導出として組み立てる。あわせて、主張がどの強さで言えるか（どの理論で証明されるか、$D$ をどんな形にとれるか、$D$ は一意か、$\psi\mapsto D$ は計算できるか）を整理し、それぞれに証明を与える。
+
+## 記法と定義の確認 {#pt:sec-diaglem-notation}
+
+::: notation
+- 言語 $\mathcal{L}_{\mathrm{ar}}=\{0,S,+,\cdot,<\}$、標準構造 $\mathcal{N}$、数項 $\underline{n}$（\ref{pt:numeral}）、ロビンソン算術 $\mathsf{Q}$（\ref{pt:robinson-q}）は前のページのとおりである。理論 $U$ が **$\mathsf{Q}$ を含む**（$U\supseteq\mathsf{Q}$）とは、$\mathsf{Q}$ の各公理が $U$ で証明できることをいう。このとき $\mathsf{Q}$ の定理はすべて $U$ の定理である。
+- ゲーデル数 $\Godel{\varphi}$ は \ref{pt:godel-number}、構文の関数 $\mathrm{sub}$（代入）と $\mathrm{num}$（数項のコード）は \ref{pt:syntax-predicates} のとおりで、$\mathcal{N}$ で正しい（\ref{pt:syntax-correct}）。論理式の中に $\Godel{\varphi}$ と書いたときは、その数項 $\underline{\Godel{\varphi}}$ を表す。
+- 有界論理式・Σ 論理式・Π 論理式とその閉包性は \ref{pt:sigma-formula}、\ref{pt:sigma-closure} のとおりである。Σ 論理式 $\sigma$ に対し、$\neg$ をド・モルガンの法則で内側へ押し込んだ Π 論理式を $\sigma^{\neg}$ と書く。すなわち、有界論理式 $\beta$ では $\beta^{\neg}\defeq\neg\beta$、$(\sigma_{1}\wedge\sigma_{2})^{\neg}\defeq\sigma_{1}^{\neg}\vee\sigma_{2}^{\neg}$、$(\sigma_{1}\vee\sigma_{2})^{\neg}\defeq\sigma_{1}^{\neg}\wedge\sigma_{2}^{\neg}$、$(\exists x\,\sigma)^{\neg}\defeq\forall x\,\sigma^{\neg}$、$(\forall x<t\,\sigma)^{\neg}\defeq\exists x<t\,\sigma^{\neg}$ と定める。$\sigma$ の構成についてのメタの帰納法で、$\sigma^{\neg}$ が Π 論理式であり、$\vdash\sigma^{\neg}\leftrightarrow\neg\sigma$（論理だけの導出。ド・モルガンの法則と \ref{logic:derived-quantifier}）であることが確かめられる。
+- 関数 $f\colon\N^{k}\to\N$ が論理式 $F(\vec{x},y)$ によって理論 $U$ で**表現される**とは、すべての $\vec{n}$ について
+$$
+U\vdash F(\underline{\vec{n}},\underline{f(\vec{n})}),\qquad U\vdash\forall y\,\bigl(F(\underline{\vec{n}},y)\to y=\underline{f(\vec{n})}\bigr)
+$$
+となることをいう（\ref{comp:representable}）。前者を表現の**存在の部分**、後者を**一意性の部分**と呼ぶ。全域的な計算可能関数はクラス $\mathcal{C}$ に属し（\ref{pt:kleene-class-computable}）、$\mathsf{Q}$ で Σ 論理式によって表現される（\tref{comp:representability}）。
+- 層（\ref{pt:three-levels}）：本ページには証明可能性述語が現れないので、**対象理論は現れない**。対角化定理の同値「$\mathsf{Q}\vdash D\leftrightarrow\psi(\Godel{D})$」は内部理論 $U=\mathsf{Q}$ の定理であり、「そのような文 $D$ がある」はメタ理論の主張である。$D$ を作ること（コードを計算すること）はメタ理論で行い、同値の導出は $U$ の中で組み立てる。$\psi$ が $\mathrm{Bew}_{T}$ を含む場合（次のページ以降）にはじめて、$\psi$ の中に対象理論 $T$ が現れる。
+- 主の証明は構文論による（\ref{pt:pa-internal-reasoning} の規則で $\mathsf{Q}$ の導出を組み立てる）。完全性定理（\ref{logic:completeness}）は意味論の別証明でだけ使う。
+:::
+
+## 代入関数 {#pt:sec-diaglem-substitution}
+
+論理式の変数に「自分自身のコードの数項」を代入する操作が、自己言及の仕掛けの中心である。この操作を $\mathsf{Q}$ の中で扱うために、表現可能性定理を使う。
+
+::: definition 代入関数と対角化関数 {#pt:diaglem-substitution-function keywords="substitution function, diagonal function, diagonalization" index="代入関数|だいにゅうかんすう, 対角化関数|たいかくかかんすう"}
+$x_{0},\dots,x_{n}$ を互いに異なる変数とする。自然数 $w,a_{0},\dots,a_{n}$ に対し、$w$ が論理式 $\varphi$ のコードなら
+$$
+\mathrm{su}_{\vec{x}}(w,a_{0},\dots,a_{n})\defeq\Godel{\varphi[\underline{a_{0}}/x_{0}]\cdots[\underline{a_{n}}/x_{n}]}
+$$
+とし、$w$ が論理式のコードでなければ $\mathrm{su}_{\vec{x}}(w,\vec{a})\defeq0$ と定める。これを**代入関数**という。$n=0$ のとき $d_{x}(w)\defeq\mathrm{su}_{x}(w,w)$ を**対角化関数**という。$d_{x}(\Godel{\varphi})$ は、$\varphi$ の $x$ に $\varphi$ 自身のコードの数項を代入した論理式のコードである。
+:::
+
+::: intuition
+「この文の $x$ のところに、この文自身の番号を書き込め」という操作を、番号から番号への関数にしたものである。数項は閉項なので、代入はいつでもでき（代入可能性の問題が起きない）、順に代入しても同時に代入しても結果は同じである。
+:::
+
+::: lemma 代入関数の表現 {#pt:diaglem-su-represented}
+$\mathrm{su}_{\vec{x}}$ は全域的な計算可能関数であり、$\mathsf{Q}$ である Σ 論理式 $\mathrm{Su}_{\vec{x}}(w,a_{0},\dots,a_{n},v)$ によって表現される。$\mathrm{Su}_{\vec{x}}$ の束縛変数は、あらかじめ指定した有限個の変数のどれとも異なるようにとれる。
+:::
+
+::: proof
+$\mathrm{su}_{\vec{x}}(w,\vec{a})$ は、論理式のコードであることを判定する述語 $\mathrm{Fm}$ による場合分けと、$\mathrm{sub}(\cdots\mathrm{sub}(w,\Godel{x_{0}},\mathrm{num}(a_{0}))\cdots,\Godel{x_{n}},\mathrm{num}(a_{n}))$ の合成で書ける（\ref{pt:syntax-correct.1} により、値は代入の結果のコードになる）。$\mathrm{Fm}$ は決定可能、$\mathrm{sub}$, $\mathrm{num}$ は計算可能であり（\ref{pt:syntax-correct.3}）、計算可能関数は合成と決定可能な条件による場合分けで閉じているので、$\mathrm{su}_{\vec{x}}$ も計算可能である。よって表現可能性定理（\tref{comp:representability}）から、$\mathsf{Q}$ で表現する Σ 論理式がある。束縛変数を付け替えた論理式は論理的に同値で（\ref{logic:derived-quantifier}）、Σ 論理式のままであり、表現の性質も保たれる。
+:::
+
+## 一般化された対角化定理 {#pt:sec-diaglem-main}
+
+::: theorem 一般化された対角化定理 {#pt:generalized-diagonal-lemma keywords="generalized diagonal lemma, simultaneous fixed points, fixed points with parameters" index="対角化定理（一般化された）|たいかくかほだいいっぱんかされた, 同時不動点|どうじふどうてん"}
+$y_{0},\dots,y_{n}$ と $\vec{z}=(z_{1},\dots,z_{m})$ を互いに異なる変数とし、$P_{0},\dots,P_{n}$ を自由変数が $y_{0},\dots,y_{n},\vec{z}$ の中にある論理式とする。このとき、自由変数が $\vec{z}$ の中にある論理式 $S_{0},\dots,S_{n}$ で、次を満たすものがある。
+1. 各 $i\le n$ について
+$$
+\mathsf{Q}\vdash S_{i}\leftrightarrow P_{i}(\Godel{S_{0}},\dots,\Godel{S_{n}},\vec{z})
+$$
+である（右辺は $y_{j}$ に数項 $\underline{\Godel{S_{j}}}$ を代入したもの）。したがって $\mathsf{Q}$ を含むどの理論 $U$ でも、同じ $S_{i}$ について同じ同値が証明できる。
+2. 各 $i$ ごとに独立に、$S_{i}$ を「$\exists$ 形」と「$\forall$ 形」（証明の中で定める）のどちらにもとれる。とくに、$P_{i}$ が Σ 論理式なら $S_{i}$ を Σ 論理式に、$P_{i}$ が Π 論理式なら $S_{i}$ を Π 論理式にとれる。
+
+1 は「各 $i$ について $\mathsf{Q}$ の定理がある」という形のメタ理論の主張で、同値そのものは内部理論 $U=\mathsf{Q}$ の定理である。2 は論理式の形についてのメタ理論の主張である。
+:::
+
+::: intuition
+どんな性質の組を与えても、「私たちのコードの組はこの性質を満たす」と互いに主張し合う論理式の組を作れる。しかもその同値は帰納法をもたない $\mathsf{Q}$ で証明でき、性質が「探せば見つかる」形（Σ）なら文もその形に、「すべてを調べる」形（Π）なら文もその形にできる。
+:::
+
+::: proof
+**準備.** 変数 $x_{0},\dots,x_{n}$ を、$\vec{y}$, $\vec{z}$ のどれとも異なり、どの $P_{i}$ にも自由に現れないようにとる。$\mathrm{Su}\defeq\mathrm{Su}_{\vec{x}}$ を \ref{pt:diaglem-su-represented} の Σ 論理式とする。変数 $w_{0},\dots,w_{n}$ を、どの $P_{i}$ にも $\mathrm{Su}$ にも現れず、$\vec{x}$, $\vec{z}$ と異なるようにとり、$P_{i}(\vec{w},\vec{z})\defeq P_{i}[w_{0}/y_{0}]\cdots[w_{n}/y_{n}]$ とおく（$w_{j}$ は $P_{i}$ に現れないので代入可能である）。$\mathrm{Su}$ の束縛変数は $\vec{x},\vec{w},\vec{z}$ と異なるようにとっておく。各 $i$ について二つの論理式
+$$
+\begin{aligned}
+D_{i}^{\exists}&\defeq\exists w_{0}\cdots\exists w_{n}\,\Bigl(\textstyle\bigwedge_{j\le n}\mathrm{Su}(x_{j},x_{0},\dots,x_{n},w_{j})\wedge P_{i}(\vec{w},\vec{z})\Bigr),\\
+D_{i}^{\forall}&\defeq\forall w_{0}\cdots\forall w_{n}\,\Bigl(\textstyle\bigvee_{j\le n}\mathrm{Su}^{\neg}(x_{j},x_{0},\dots,x_{n},w_{j})\vee P_{i}(\vec{w},\vec{z})\Bigr)
+\end{aligned}
+$$
+を考える。各 $i$ についてどちらか一方を選んで $D_{i}$ とし（選び方は $i$ ごとに自由）、$k_{i}\defeq\Godel{D_{i}}$、
+$$
+S_{i}\defeq D_{i}[\underline{k_{0}}/x_{0}]\cdots[\underline{k_{n}}/x_{n}],\qquad s_{i}\defeq\Godel{S_{i}}
+$$
+とおく。$D_{i}=D_{i}^{\exists}$ のとき $S_{i}$ を **$\exists$ 形**、$D_{i}=D_{i}^{\forall}$ のとき **$\forall$ 形**という。$D_{i}$ の自由変数は $\vec{x},\vec{z}$ の中にあるので、$S_{i}$ の自由変数は $\vec{z}$ の中にある。$x_{j}$ は $P_{i}(\vec{w},\vec{z})$ に自由に現れないので、代入で変わるのは $\mathrm{Su}$ の引数の $x_{j}$ だけである。そこで $\sigma_{j}(v)\defeq\mathrm{Su}(\underline{k_{j}},\underline{k_{0}},\dots,\underline{k_{n}},v)$ と書くと、
+$$
+S_{i}^{\exists}=\exists\vec{w}\,\Bigl(\textstyle\bigwedge_{j}\sigma_{j}(w_{j})\wedge P_{i}(\vec{w},\vec{z})\Bigr),\qquad S_{i}^{\forall}=\forall\vec{w}\,\Bigl(\textstyle\bigvee_{j}\sigma_{j}^{\neg}(w_{j})\vee P_{i}(\vec{w},\vec{z})\Bigr)
+$$
+である。示すべき右辺を $P_{i}(\underline{\vec{s}},\vec{z})\defeq P_{i}(\underline{s_{0}},\dots,\underline{s_{n}},\vec{z})$ と書く。
+
+**Step 1.** 【主張：各 $j$ について $\mathrm{su}_{\vec{x}}(k_{j},k_{0},\dots,k_{n})=s_{j}$】（メタ理論） $k_{j}$ は論理式 $D_{j}$ のコードなので、$\mathrm{su}_{\vec{x}}$ の定義から、左辺は $D_{j}$ の $x_{0},\dots,x_{n}$ に $\underline{k_{0}},\dots,\underline{k_{n}}$ を代入した論理式、すなわち $S_{j}$ のコードである。これは自然数の計算であり、どの理論の導出も使わない。
+
+**Step 2.** 【主張：各 $j$ について $\mathsf{Q}\vdash\sigma_{j}(\underline{s_{j}})$ かつ $\mathsf{Q}\vdash\forall v\,(\sigma_{j}(v)\to v=\underline{s_{j}})$】（メタ理論の事実から $U=\mathsf{Q}$ の定理へ） Step 1 と、$\mathrm{Su}$ が $\mathrm{su}_{\vec{x}}$ を $\mathsf{Q}$ で表現すること（\ref{pt:diaglem-su-represented}）の、存在の部分と一意性の部分をそれぞれ $\vec{n}=(k_{j},k_{0},\dots,k_{n})$ に使えばよい。
+
+**Step 3.** 【主張：$\mathsf{Q}\vdash S_{i}^{\exists}\leftrightarrow P_{i}(\underline{\vec{s}},\vec{z})$】（$U=\mathsf{Q}$ の導出を組み立てる） 左から右：$S_{i}^{\exists}$ を仮定し、$\exists$E（\ref{logic:derived-quantifier.2}）を外側から $n+1$ 回使って $w_{0},\dots,w_{n}$ をとり、$\sigma_{j}(w_{j})$（$j\le n$）と $P_{i}(\vec{w},\vec{z})$ を得る。Step 2 の一意性の部分に $\forall$E と $\to$E を使うと $w_{j}=\underline{s_{j}}$ を得るので、$=$E を $n+1$ 回使って $P_{i}(\underline{\vec{s}},\vec{z})$ を得る（数項は閉項なので代入可能である）。結論に $w_{j}$ は自由に現れず、$w_{j}$ は $\mathsf{Q}$ の公理（文）にも仮定 $S_{i}^{\exists}$ にも自由に現れないので、$\exists$E の固有変数条件は満たされる。右から左：$P_{i}(\underline{\vec{s}},\vec{z})$ を仮定し、Step 2 の存在の部分 $\sigma_{j}(\underline{s_{j}})$ と $\wedge$I でつなぎ、$\exists$I（\ref{logic:derived-quantifier.1}）で $\underline{s_{n}},\dots,\underline{s_{0}}$ を順に $w_{n},\dots,w_{0}$ に戻すと $S_{i}^{\exists}$ を得る。両方向に $\to$I を使えばよい。
+
+**Step 4.** 【主張：$\mathsf{Q}\vdash S_{i}^{\forall}\leftrightarrow P_{i}(\underline{\vec{s}},\vec{z})$】（$U=\mathsf{Q}$ の導出を組み立てる） 左から右：$S_{i}^{\forall}$ に $\forall$E を $w_{j}\mapsto\underline{s_{j}}$ で使うと、$\bigvee_{j}\sigma_{j}^{\neg}(\underline{s_{j}})\vee P_{i}(\underline{\vec{s}},\vec{z})$ を得る。$\sigma_{j}^{\neg}(\underline{s_{j}})$ は論理的に $\neg\sigma_{j}(\underline{s_{j}})$ と同値で、Step 2 の存在の部分と矛盾するので、$\vee$E で $P_{i}(\underline{\vec{s}},\vec{z})$ が残る。右から左：$P_{i}(\underline{\vec{s}},\vec{z})$ を仮定し、新しい $w_{0},\dots,w_{n}$ をとる。排中律で、ある $j$ について $\neg\sigma_{j}(w_{j})$ である場合と、すべての $j$ について $\sigma_{j}(w_{j})$ である場合に分ける。前者では $\sigma_{j}^{\neg}(w_{j})$ が従い、選言の一つが成り立つ。後者では Step 2 の一意性の部分から $w_{j}=\underline{s_{j}}$ となり、仮定に $=$E を使って $P_{i}(\vec{w},\vec{z})$ を得る。どちらの場合も選言が成り立つ。$w_{j}$ は仮定にも $\mathsf{Q}$ の公理にも自由に現れないので、$\forall$I を $n+1$ 回使える。
+
+**Step 5.** 【主張：$P_{i}$ が Σ なら $S_{i}^{\exists}$ は Σ、$P_{i}$ が Π なら $S_{i}^{\forall}$ は Π】（メタ理論） Σ 論理式は数項の代入と変数への変数の代入で閉じている（\ref{pt:sigma-closure}）ので、$\sigma_{j}(w_{j})$ は Σ 論理式である。$\sigma_{j}^{\neg}(w_{j})$ はその双対なので Π 論理式である（双対をとる操作と数項の代入は交換する）。$P_{i}$ が Σ なら $P_{i}(\vec{w},\vec{z})$ も Σ で、Σ 論理式は $\wedge,\exists$ で閉じているので $S_{i}^{\exists}$ は Σ である。$P_{i}$ が Π なら、Π 論理式は $\vee,\forall$ で閉じており（\ref{pt:sigma-formula}）、変数の代入でも閉じている（Σ の場合と同じメタの帰納法）ので、$S_{i}^{\forall}$ は Π である。
+
+Step 3, 4 が 1 を、Step 5 が 2 を与える。$U\supseteq\mathsf{Q}$ なら、$\mathsf{Q}$ の公理の $U$ からの導出を Step 3, 4 の導出の仮定の位置につなげば、$U$ での導出になる。
+
+::: hypcheck
+- **表現の存在の部分**（$\mathsf{Q}\vdash\sigma_{j}(\underline{s_{j}})$）：Step 3 の右から左と、Step 4 の左から右で使った。これは真な Σ 文なので、$\mathrm{su}$ のグラフを $\mathcal{N}$ で正しく定める Σ 論理式なら、表現しなくても Σ 完全性（\ref{pt:sigma-completeness}）で得られる。
+- **表現の一意性の部分**（$\mathsf{Q}\vdash\forall v\,(\sigma_{j}(v)\to v=\underline{s_{j}})$）：Step 3 の左から右と、Step 4 の右から左で使った。これは Π 文であり、Σ 完全性からは得られない。$\mathsf{Q}$ の強さが実質的に使われるのはここだけである。したがって、$\exists$ 形では「$\psi(\Godel{D})\to D$」の向きが、$\forall$ 形では「$D\to\psi(\Godel{D})$」の向きが、Σ 完全性だけで成り立つ。
+- **$\mathsf{Q}$ の公理**：Step 2 を通じてだけ使い、帰納法の公理は使わない。したがって、$\mathrm{su}_{\vec{x}}$ を表現できる理論なら $\mathsf{Q}$ でなくても同じ証明が通る。
+- **変数の条件**：$x_{j}$ が $P_{i}$ に自由に現れないことは、準備で $S_{i}$ の形を求めるのに使った（$P_{i}$ の中に自由な $x_{j}$ があると、そこにも数項が入ってしまう）。$w_{j}$ が新しいことは、Step 3 の $\exists$E と Step 4 の $\forall$I の固有変数条件に使った。
+- **層**：Step 1, 5 はメタ理論、Step 2 はメタの事実から $U$ の定理への移行（表現可能性定理の適用）、Step 3, 4 は $U=\mathsf{Q}$ の導出である。完全性定理、$\mathcal{N}\models\mathsf{Q}$、$\mathsf{Q}$ の無矛盾性はどこでも使っていない。
+:::
+:::
+
+::: proof 別証明（意味論）
+\ref{pt:generalized-diagonal-lemma.1} の同値を、$\mathsf{Q}$ の任意のモデル $\mathcal{M}$ と、$\vec{z}$ への任意の割り当てについて示す（メタ理論で $\mathcal{M}$ について議論する）。$\mathcal{M}\models\mathsf{Q}$ なので、健全性定理（\ref{logic:soundness}）により Step 2 の二つの文は $\mathcal{M}$ で成り立つ。よって $\mathcal{M}$ の元 $v$ で $\mathcal{M}\models\sigma_{j}[v]$ となるものは、ちょうど $\underline{s_{j}}^{\mathcal{M}}$ だけである。すると、$\mathcal{M}\models S_{i}^{\exists}$ は「$w_{j}=\underline{s_{j}}^{\mathcal{M}}$ で $P_{i}$ が成り立つ」と同値であり、$\mathcal{M}\models S_{i}^{\forall}$ も「$\sigma_{j}$ を満たす唯一の値 $\underline{s_{j}}^{\mathcal{M}}$ で $P_{i}$ が成り立つ」と同値である。代入補題により、どちらも $\mathcal{M}\models P_{i}(\underline{\vec{s}},\vec{z})$ と同値である。$\mathcal{M}$ と割り当ては任意なので、完全性定理（\ref{logic:completeness}）により同値は $\mathsf{Q}$ の定理である。モデルの中で使ったのは、$\sigma_{j}$ を満たす元がちょうど一つであることだけで、帰納法は使っていない。
+:::
+
+::: corollary 対角化定理 {#pt:diagonal-lemma keywords="diagonal lemma, fixed point lemma, Gödel's diagonal lemma, 対角化定理" index="対角化定理|たいかくかほだい, 対角化定理|たいかくかていり, 不動点補題|ふどうてんほだい" refname="対角化定理"}
+自由変数が $x$ だけの論理式 $\psi(x)$ に対し、
+$$
+\mathsf{Q}\vdash D\leftrightarrow\psi(\Godel{D})
+$$
+となる文 $D$ がある。$\psi$ が Σ 論理式なら $D$ を Σ 文に、$\psi$ が Π 論理式なら $D$ を Π 文にとれる。同じ $D$ について、$\mathsf{Q}$ を含むどの理論 $U$ でも $U\vdash D\leftrightarrow\psi(\Godel{D})$ である。
+
+同値は内部理論 $U=\mathsf{Q}$ の定理であり、$D$ の存在はメタ理論の主張である。$D$ を $\psi$ の**不動点**という。
+:::
+
+::: intuition
+嘘つきの文「この文は偽である」の「この文」は、自然言語では指示語で作れるが、算術の言語には指示語がない。対角化定理は、「“に自分の番号を書き込んだ文は $\psi$ を満たす”に自分の番号を書き込んだ文は $\psi$ を満たす」という形（クワインの構成）で、指示語の代わりを作る。
+:::
+
+::: proof
+\ref{pt:generalized-diagonal-lemma} で $n=0$、$\vec{z}$ を空とし、$y_{0}\defeq x$、$P_{0}\defeq\psi$ とする。$S_{0}$ の自由変数は $\vec{z}$ の中、すなわち空なので、$D\defeq S_{0}$ は文である。形についての主張は \ref{pt:generalized-diagonal-lemma.2} による。
+:::
+
+::: example 不動点の具体的な形
+$\exists$ 形の不動点は次のように書ける。$x_{0}$ を $\psi$ に自由に現れない変数、$w$ を新しい変数とし、$\theta(x_{0})\defeq\exists w\,(\mathrm{Su}_{x_{0}}(x_{0},x_{0},w)\wedge\psi(w))$、$k\defeq\Godel{\theta}$ とおくと、$D=\theta(\underline{k})=\exists w\,(\mathrm{Su}_{x_{0}}(\underline{k},\underline{k},w)\wedge\psi(w))$ であり、$d_{x_{0}}(k)=\Godel{D}$ である。$D$ は「対角化関数を $k$ に施した値（それは $D$ 自身のコード）は $\psi$ を満たす」と読める。$\forall$ 形は $\forall w\,(\mathrm{Su}_{x_{0}}^{\neg}(\underline{k'},\underline{k'},w)\vee\psi(w))$（$k'$ は対応する $\theta'$ のコード）で、「対角化関数の値が何であれ、それは $\psi$ を満たす」と読める。
+:::
+
+## 強さの整理 {#pt:sec-diaglem-strength}
+
+対角化定理の主張は、どの理論で証明されるか、$D$ の形、$D$ の一意性、構成の計算可能性、形式化の可否の各点で、強さを分けて言える。まとめると次の表になる。
+
+::: table 対角化定理の強さ {#pt:table-diaglem-strength}
+| 主張 | 成り立つ範囲 | 本サイトでの扱い |
+|---|---|---|
+| $D\leftrightarrow\psi(\Godel{D})$ | $\mathsf{Q}$ で証明される（$\mathsf{Q}$ を含むすべての理論で） | 証明（\ref{pt:generalized-diagonal-lemma.1}） |
+| 片方の向きだけ | 代入関数のグラフの、$\mathcal{N}$ で正しい Σ 定義と Σ 完全性だけで | 証明（\ref{pt:generalized-diagonal-lemma} の hypcheck） |
+| $\psi$ が Σ なら $D$ も Σ、Π なら Π | $\mathsf{Q}$ | 証明（\ref{pt:generalized-diagonal-lemma.2}） |
+| 同時不動点・パラメータつき | $\mathsf{Q}$ | 証明（\ref{pt:generalized-diagonal-lemma}） |
+| $D$ の一意性 | 一般には成り立たない | 証明（\ref{pt:diaglem-not-unique}） |
+| $\psi\mapsto D$ の計算可能性 | 計算可能 | 証明（\ref{pt:diaglem-map-computable}） |
+| 項の形 $t=\Godel{\psi(t)}$ | 関数記号を加えた言語 | 注意のみ（\ref{pt:diaglem-term-form}） |
+| 一様な形式化 | $\mathrm{I}\Sigma_{1}$ | 後のページ（\see{pt:page-formalized-sigma1-completeness}） |
+:::
+
+::: proposition 不動点は一意でない {#pt:diaglem-not-unique keywords="non-uniqueness of fixed points"}
+$c\defeq\Godel{0=0}$ とし、$\psi(x)\defeq(x=\underline{c})$ とおく。
+1. 文 $0=0$ は $\psi$ の不動点である：$\mathsf{Q}\vdash(0=0)\leftrightarrow\psi(\Godel{0=0})$。
+2. $0=0$ と異なる文 $D$ が $\psi$ の不動点なら、$\mathsf{Q}\vdash\neg D$ である。とくに \ref{pt:diagonal-lemma} の構成で得られる不動点 $D_{0}$ について $\mathsf{Q}\vdash\neg D_{0}$ である。
+3. $\mathsf{Q}$ が無矛盾なら $\mathsf{Q}\nvdash(0=0)\leftrightarrow D_{0}$。すなわち、不動点は $\mathsf{Q}$ での同値の意味でも一意でない。
+
+1, 2 は $U=\mathsf{Q}$ の定理を与えるメタ理論の主張、3 は $\mathsf{Q}$ の無矛盾性を仮定するメタ理論の主張である。
+:::
+
+::: proof
+**1.** $\psi(\Godel{0=0})$ は $\underline{c}=\underline{c}$ であり、$=$I で導ける。$0=0$ も $=$I で導けるので、両辺が導けて同値が導ける。
+
+**2.** $D\neq(0=0)$ なら、コードの単射性（\ref{pt:godel-injective}）より $\Godel{D}\neq c$ であり、異なる数の数項は $\mathsf{Q}$ で異なると証明できる（\ref{pt:q-numerals}）ので、$\mathsf{Q}\vdash\neg\,\underline{\Godel{D}}=\underline{c}$ である。不動点であることから $\mathsf{Q}\vdash D\to\underline{\Godel{D}}=\underline{c}$ なので、$\mathsf{Q}\vdash\neg D$ を得る。構成で得る $D_{0}$ は $\exists$ で始まる（または $\forall$ で始まる）文なので $0=0$ と異なる。
+
+**3.** $\mathsf{Q}\vdash(0=0)\leftrightarrow D_{0}$ なら、1 の $\mathsf{Q}\vdash0=0$ から $\mathsf{Q}\vdash D_{0}$ となり、2 と合わせて $\mathsf{Q}$ は矛盾する。
+
+::: hypcheck
+- **$\mathsf{Q}$ の無矛盾性**：3 でだけ使う。これはメタ理論の仮定で、$\mathcal{N}\models\mathsf{Q}$（\ref{pt:standard-model}）と健全性定理（\ref{logic:soundness}）から従う。$\mathsf{Q}$ が矛盾すれば、すべての文が互いに同値になり一意性は自明に成り立つ。
+- **数項の区別**：2 で、$\Godel{D}\ne c$ を $\mathsf{Q}$ の中の $\neg\,\underline{\Godel{D}}=\underline{c}$ に移すのに使う（(S1), (S2) による）。
+- $\mathcal{N}$ では $0=0$ は真、$D_{0}$ は偽なので、二つの不動点は真偽まで異なる。
+:::
+:::
+
+::: remark 一意になる場合
+$\psi(x)\defeq\neg\mathrm{Bew}_{T}(x)$（ゲーデル文）のように、どの不動点も互いに同値になる $\psi$ もある。$T\supseteq\mathrm{I}\Sigma_{1}$ なら、$T$ のゲーデル文はどれも $T$ の無矛盾性を表す文と $T$ で同値であることが、後で示される（\see{pt:formalized-first}）。一意になるかどうかは $\psi$ の性質であり、対角化定理そのものからは決まらない。
+:::
+
+::: proposition 対角化の写像の計算可能性 {#pt:diaglem-map-computable keywords="computability of the fixed point construction"}
+変数 $x$ を固定する。計算可能な関数 $\delta$ で、自由変数が $x$ だけの任意の論理式 $\psi$ について、$\delta(\Godel{\psi})$ が \ref{pt:diagonal-lemma} の $\exists$ 形の不動点 $D_{\psi}$ のコードになるものがある（$D_{\psi}$ を作るときの変数の選び方は、下の証明のように $\Godel{\psi}$ から決める）。$\forall$ 形についても同様である。これはメタ理論の主張である。
+:::
+
+::: proof
+$x_{0}$ を $x$ と異なる変数に固定し、$\mathrm{Su}\defeq\mathrm{Su}_{x_{0}}$ とする。$x_{0}$ の番号を $j_{0}$ とし、新しい変数 $w$ として変数 $v_{N}$（$N\defeq\Godel{\psi}+\Godel{\mathrm{Su}}+j_{0}+1$）をとる。論理式に現れる変数の番号はその論理式のコードより小さいので（\ref{pt:syntax-predicates}）、$w$ は $\psi$ にも $\mathrm{Su}$ にも現れず、$x_{0}$ とも異なる。$x_{0}$ は $\psi(w)\defeq\psi[w/x]$ に自由に現れない（その自由変数は $w$ だけである）。このとき
+$$
+\Godel{\theta_{\psi}}=\Godel{\exists w\,(\mathrm{Su}(x_{0},x_{0},w)\wedge\psi(w))}
+$$
+は、$\mathrm{sub}(\Godel{\psi},\Godel{x},\Godel{w})$ と定数 $\Godel{\mathrm{Su}(x_{0},x_{0},w)}$ から、$\wedge$ と $\exists$（略記を展開した $\neg,\to,\forall$）のコードを作る対の操作で計算される。$\Godel{w}$ は $N$ から計算でき、これらの操作はすべて計算可能である（\ref{pt:syntax-correct.3}）。最後に $\delta(\Godel{\psi})\defeq\mathrm{sub}(\Godel{\theta_{\psi}},\Godel{x_{0}},\mathrm{num}(\Godel{\theta_{\psi}}))$ とおけば、$\delta$ は計算可能で、値は $D_{\psi}$ のコードである。
+:::
+
+::: remark 一様な形式化の予告
+\ref{pt:diaglem-map-computable} の $\delta$ を使うと、「$p$ が 1 変数の論理式のコードなら、$D_{p}\leftrightarrow p(\Godel{D_{p}})$ のコードは $\mathsf{Q}$ で証明できる」を、$p$ を変数のままにした一つの文として述べられる。本ページの証明は $\psi$ ごとに $\mathsf{Q}$ の導出を作るので、この一様な形は直ちには得られない。$\mathrm{I}\Sigma_{1}$ がこの一様な形を証明することは、形式化された Σ 完全性を使って後で示す（\see{pt:page-formalized-sigma1-completeness}）。本ページの結果はこの予告に依存しない。
+:::
+
+::: remark 項の形の対角化定理 {#pt:diaglem-term-form}
+言語に原始再帰関数の関数記号があり、理論がその定義の等式を公理にもつ場合（原始再帰算術 $\mathsf{PRA}$ など）には、閉項 $t$ で $\vdash t=\underline{\Godel{\psi(t)}}$ となるものが作れることが知られている。要点は、対角化関数 $d$ の関数記号 $\mathsf{d}$ を使って $\theta(x)\defeq\psi(\mathsf{d}(x))$、$m\defeq\Godel{\theta}$、$t\defeq\mathsf{d}(\underline{m})$ とおくと、$\psi(t)=\theta(\underline{m})$ なので $d(m)=\Godel{\psi(t)}$ となり、理論が $\mathsf{d}(\underline{m})=\underline{d(m)}$ を計算できればよい、ということである。このとき $D\defeq\psi(t)$ は、文字どおり「自分のコードを値にもつ項」について $\psi$ を主張する。$\mathcal{L}_{\mathrm{ar}}$ にはそのような関数記号がないので、本系列では関数の代わりに表現する論理式 $\mathrm{Su}$ を使い、項の形は扱わない。
+:::
+
+::: supplement
+**より弱い理論で.** 証明で $\mathsf{Q}$ を使ったのは代入関数の表現（Step 2）だけなので、すべての計算可能関数を表現できる理論なら対角化定理が成り立つ。帰納法も (O3) ももたないロビンソンの理論 $\mathsf{R}$（\ref{pt:weak-arithmetics}）でも、計算可能関数が表現できることが知られており、対角化定理が成り立つ。
+
+**有界な $\psi$.** $\psi$ が有界論理式なら、不動点 $D$ は $\mathsf{Q}$ で決定される（問題 \ref{pt:prob-diaglem-bounded-decided}）。ゲーデル文の $\psi=\neg\mathrm{Bew}_{T}$ は有界ではなく、そのために不動点が決定されないことが起こる（\see{pt:page-diagonal-first-incompleteness}）。
+:::
+
+## 高い視点：自己言及は不動点である {#pt:sec-diaglem-viewpoint}
+
+::: intuition
+**比喩：コピー機の説明書.** 「次の説明を二回書き写せ。二回目は引用符で囲め：『次の説明を二回書き写せ。二回目は引用符で囲め：』」という指示を実行すると、指示そのものの全文が出てくる。指示は自分を直接指さしていないのに、「自分を書き写す」働きをもつ。対角化関数 $d$ がこの「二回書き写す」操作にあたり、$\theta(x_{0})$ が説明の本体、$D=\theta(\underline{\Godel{\theta}})$ が「説明に自分の引用を添えたもの」にあたる。
+:::
+
+::: supplement
+**計算論との対応.** 計算論の \tref{comp:recursion-theorem} は、「自分のプログラムを入力として受け取れる機械」を作る。対角化定理は「自分のコードについて語る文」を作る。どちらも「記述を受け取り、その記述に記述自身を代入する」操作（ここでは $d$）を一度合成するだけで不動点を得ており、同じ構成である。
+
+**圏論の不動点定理との対応.** カントールの対角線論法（\see{set:page-cantor}）と対角化定理は、圏論の \tref{cat:lawvere-fixed-point} の例として並べられる。この定理は「$A$ から $Y^{A}$ への点ごとに全射な写像があれば、$Y$ の任意の自己写像は不動点をもつ」と述べる。算術では、$A$ を 1 変数の論理式、$Y$ を文の $\mathsf{Q}$ での同値類、「論理式 $\theta(x_{0})$ に数項を代入する」操作を点全射の役、「$\psi$ を施す」操作を自己写像の役とみると、不動点が $D$ にあたる。これは類比であり、同じ圏の中の厳密な定理として述べたものではない。カントールの定理は否定 $\neg\colon2\to2$ が不動点をもたないことから全射の非存在を導き、対角化定理は不動点の存在を積極的に使う。$\psi=\neg\mathrm{Tr}$ と置けば「真理は定義できない」（\see{pt:tarski-undefinability}）、$\psi=\neg\mathrm{Bew}_{T}$ と置けばゲーデル文（\see{pt:godel-sentence}）が得られる。
+:::
+
+## 問題 {#pt:sec-diaglem-problems}
+
+::: problem {#pt:prob-diaglem-bounded-decided}
+$\psi(x)$ を有界論理式とし、$D$ を $\psi$ の不動点（$\mathsf{Q}\vdash D\leftrightarrow\psi(\Godel{D})$）とする。$\mathcal{N}\models\psi(\Godel{D})$ なら $\mathsf{Q}\vdash D$、そうでなければ $\mathsf{Q}\vdash\neg D$ であることを示せ。
+:::
+
+::: solution
+$\psi(\Godel{D})$ は有界な文なので、真なら $\mathsf{Q}$ で証明でき、偽なら否定が $\mathsf{Q}$ で証明できる（\ref{pt:delta-decidable}）。前者の場合、不動点の同値の右から左の向きで $\mathsf{Q}\vdash D$ を得る。後者の場合、左から右の向きの対偶で $\mathsf{Q}\vdash\neg D$ を得る。どちらも $\mathsf{Q}$ の導出を組み立てるだけで、$\mathcal{N}\models\mathsf{Q}$ は使わない。
+:::
+
+::: problem {#pt:prob-diaglem-mutual}
+自由変数が $x$ だけの論理式 $\psi(x)$, $\chi(x)$ に対し、$\mathsf{Q}\vdash S_{0}\leftrightarrow\psi(\Godel{S_{1}})$ かつ $\mathsf{Q}\vdash S_{1}\leftrightarrow\chi(\Godel{S_{0}})$ となる文 $S_{0},S_{1}$ があることを示せ。$\psi$ が Σ で $\chi$ が Π なら、$S_{0}$ を Σ 文、$S_{1}$ を Π 文にとれることも示せ。
+:::
+
+::: solution
+\ref{pt:generalized-diagonal-lemma} で $n=1$、$\vec{z}$ を空とし、$P_{0}(y_{0},y_{1})\defeq\psi(y_{1})$、$P_{1}(y_{0},y_{1})\defeq\chi(y_{0})$ とする（$\psi[y_{1}/x]$ などのことで、$y_{0},y_{1}$ は $\psi,\chi$ に現れない変数にとる）。1 より $\mathsf{Q}\vdash S_{0}\leftrightarrow P_{0}(\Godel{S_{0}},\Godel{S_{1}})$、すなわち $\mathsf{Q}\vdash S_{0}\leftrightarrow\psi(\Godel{S_{1}})$ であり、$S_{1}$ も同様である。2 は $i$ ごとに独立に形を選べるので、$S_{0}$ を $\exists$ 形、$S_{1}$ を $\forall$ 形にとればよい。
+:::
+
+::: problem {#pt:prob-diaglem-one-direction}
+$\mathrm{Sb}(w,a,v)$ を、$\mathrm{su}_{x_{0}}$ のグラフを $\mathcal{N}$ で正しく定める Σ 論理式とする（$\mathsf{Q}$ で表現するとは限らない）。$\exists$ 形の構成で $\mathrm{Su}$ の代わりに $\mathrm{Sb}$ を使って得た文 $D$ について、$\mathsf{Q}\vdash\psi(\Godel{D})\to D$ が成り立つことを示せ。逆向きを示すには何が足りないか述べよ。
+:::
+
+::: solution
+$D=\exists w\,(\mathrm{Sb}(\underline{k},\underline{k},w)\wedge\psi(w))$ で、$\mathrm{su}_{x_{0}}(k,k)=\Godel{D}$ である。$\mathrm{Sb}(\underline{k},\underline{k},\underline{\Godel{D}})$ は $\mathcal{N}$ で真な Σ 文なので、Σ 完全性（\ref{pt:sigma-completeness}）により $\mathsf{Q}$ で証明できる。$\psi(\Godel{D})$ を仮定し、これと $\wedge$I でつないで $\exists$I を使えば $D$ を得る。逆向きでは、$D$ の証拠 $w$ が $\Godel{D}$ に等しいことを示すために一意性 $\mathsf{Q}\vdash\forall v\,(\mathrm{Sb}(\underline{k},\underline{k},v)\to v=\underline{\Godel{D}})$ が要る。これは Π 文で、Σ 完全性からは得られず、$\mathrm{Sb}$ を表現可能性定理の論理式に取り替えることで得られる。あるいは、$\mathsf{Q}$ を含む理論 $U$ が $\mathrm{Sb}$ の関数性 $\forall w\,\forall a\,\forall v\,\forall v'\,(\mathrm{Sb}(w,a,v)\wedge\mathrm{Sb}(w,a,v')\to v=v')$ を証明するなら、$U$ の中で一意性が従い、$U\vdash D\leftrightarrow\psi(\Godel{D})$ を得る。$\mathrm{I}\Sigma_{1}$ で構文の関数の標準の Σ 定義を使う後のページの構成は、この形である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

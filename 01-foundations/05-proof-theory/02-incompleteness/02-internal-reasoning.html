@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>理論の中の推論 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/05-proof-theory/02-incompleteness/02-internal-reasoning.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 理論の中の推論 {#pt:page-internal-reasoning keywords="reasoning inside a theory, internal reasoning, syntactic proofs, translation principle, induction rule, meta-induction versus induction axiom, completeness theorem as a bridge"}
+
+本系列の主の証明は、「$U\vdash\varphi$」を**導出を組み立てて**示す構文論の証明である。しかし自然演繹の導出を木の形で書き下すのは長く、読みにくい。本ページでは、普通の数学の証明に近い書き方（「$x$ を任意にとる」「$\varphi$ と仮定する」「場合に分ける」「$x$ についての帰納法」）を、そのまま導出に書き直せる形に整える。それが**理論の中の推論**の規則（\ref{pt:pa-internal-reasoning}）であり、規則に従って書いた推論から導出が実際に組み立てられること（\ref{pt:translation-principle}）を示す。帰納法は、理論が帰納法の公理をもつ論理式についてだけ使える規則（\ref{pt:syn-induction}）として入る。後のページの構文論の証明は、すべてこの規則で書かれる。
+
+あわせて、二つの区別をはっきりさせる。一つは、メタ理論で数ごとに導出を作る**メタの帰納法**と、理論の導出の中で使う**帰納法の公理**の区別である（\ref{pt:sec-ir-two-inductions}）。もう一つは、構文論の主の証明と、モデルの中の議論から \ref{logic:completeness} で定理に移す**意味論の別証明**の関係である（\ref{pt:sec-ir-semantic-bridge}）。
+
+## 記法と定義の確認 {#pt:sec-ir-notation}
+
+::: notation
+- 言語 $\mathcal{L}_{\mathrm{ar}}$、標準構造 $\mathcal{N}$、数項 $\underline{n}$、理論 $\mathsf{Q}$, $\mathrm{IOpen}$, $\mathrm{I}\Gamma$ と帰納法の公理 $\mathrm{Ind}_{\varphi,x}$ は \ref{pt:lt-language}, \ref{pt:numeral}, \ref{pt:robinson-q}, \ref{pt:peano-arithmetic} のとおり。理論とは文の集合である。
+- 導出と $\Sigma\vdash\varphi$ は \ref{logic:deduction-system}, \ref{logic:derivability} のとおり。原始規則は $\to$I, $\to$E, RAA, $\forall$I, $\forall$E, $=$I, $=$E で、$\neg,\wedge,\vee,\leftrightarrow,\exists$ は略記である（\ref{logic:abbreviations}）。弱化・演繹定理・カット（\ref{logic:derivability-basic}）、爆発律（\ref{logic:consistency-basic}）、命題論理・量化子・等号の派生規則（\ref{logic:derived-propositional}, \ref{logic:derived-quantifier}, \ref{logic:derived-equality}）、$\vdash$ の水準での全称導入（\ref{logic:forall-intro-derivable}）を使う。
+- 代入 $\varphi[t/x]$、代入可能性、自由変数 $\mathrm{FV}$、項の変数 $\mathrm{var}$ は \ref{logic:substitution}, \ref{logic:substitutable} のとおり。論理式の集合 $\Gamma$ について、$x\notin\mathrm{FV}(\Gamma)$ は「$\Gamma$ のどの元にも $x$ が自由に現れない」ことを表す。
+- $T$ は理論、$\Gamma$ は論理式の**有限**集合を表す。$T\cup\Gamma\vdash\varphi$ を $T,\Gamma\vdash\varphi$ とも書く。$T$ の元は文なので、$x\notin\mathrm{FV}(T\cup\Gamma)$ と $x\notin\mathrm{FV}(\Gamma)$ は同じことである。これを (∗) と呼ぶ。
+- 層：層の区別は \ref{pt:three-levels} のとおり。本ページには証明可能性述語がまだ現れないので、登場するのは「$\vdash$ の左」の理論（内部理論 $U$ の役割。本ページでは $T$ と書く）とメタ理論だけである。本ページの主張（\ref{pt:ir-axiom-instance}, \ref{pt:syn-induction}, \ref{pt:translation-principle}, \ref{pt:ir-numeralwise-example}）は、「$T,\Gamma\vdash\varphi$ ならば $T,\Gamma\vdash\psi$」「$T\vdash\varphi$」「$T\nvdash\varphi$」の形のメタ理論の主張である。主の証明は、メタ理論で導出を組み立てる手続きを与え、その正しさを、文脈つきの行の番号や自然数についてのメタの帰納法で確かめる。完全性定理は主の証明では使わない。健全性定理と \ref{pt:standard-model} は、「導出できない」ことを示す段（hypcheck の反例と \ref{pt:ir-numeralwise-example.2}）でだけ使い、その都度名指しする。
+:::
+
+## 公理の例化と帰納法の規則 {#pt:sec-ir-induction}
+
+理論の中の推論の規則を定める前に、規則の正しさの確認に使う二つの派生規則を用意する。
+
+::: lemma 公理の例化 {#pt:ir-axiom-instance keywords="instantiation of universal axioms, simultaneous substitution" index="例化|れいか"}
+$\psi$ を量化子を含まない論理式、$x_{1},\dots,x_{k}$ を相異なる変数、$t_{1},\dots,t_{k}$ を項とする。$\psi,t_{1},\dots,t_{k}$ のどれにも現れない相異なる変数 $u_{1},\dots,u_{k}$ をとり（\ref{logic:fresh-variable}）、
+$$
+\psi(t_{1},\dots,t_{k})\defeq\psi[u_{1}/x_{1}]\cdots[u_{k}/x_{k}][t_{1}/u_{1}]\cdots[t_{k}/u_{k}]
+$$
+とおく（**同時代入**。$x_{i}$ の出現を一斉に $t_{i}$ に置き換えた論理式で、$u_{i}$ の選び方によらない）。このとき、$T\vdash\forall x_{1}\cdots\forall x_{k}\,\psi$ ならば $T\vdash\psi(t_{1},\dots,t_{k})$ である。
+
+これは、一つの導出からもう一つの導出を組み立てる手続きを与えるメタ理論の主張である。
+:::
+
+::: proof
+**Step 1.** 【主張：$\psi'\defeq\psi[u_{1}/x_{1}]\cdots[u_{k}/x_{k}]$ について $T\vdash\forall u_{1}\cdots\forall u_{k}\,\psi'$】（$T$ の導出を組み立てる） $\forall x_{1}\cdots\forall x_{k}\,\psi$ の導出に、項 $u_{1},\dots,u_{k}$ で順に $\forall$E を施す。$u_{i}$ はこの論理式に現れないので代入可能であり（\ref{logic:substitutable-sufficient.2}）、結論は $\psi'$ である。この導出の未解消の仮定は $T$ の元（文）だけなので $u_{i}$ を自由に含まず、$\forall$I を $u_{k},\dots,u_{1}$ の順に施せる（\ref{logic:forall-intro-derivable}）。
+
+**Step 2.** 【主張：$T\vdash\psi(t_{1},\dots,t_{k})$】（$T$ の導出を組み立てる） Step 1 の結論に、項 $t_{1},\dots,t_{k}$ で順に $\forall$E を施す。$i$ 回目の $\forall$E の対象は $\forall u_{i}\cdots\forall u_{k}\,\psi'[t_{1}/u_{1}]\cdots[t_{i-1}/u_{i-1}]$ で、その中の束縛変数は $u_{i+1},\dots,u_{k}$ だけである（$\psi$ は量化子を含まない）。$u_{j}$ は $t_{i}$ に現れないので、$t_{i}$ は代入可能である（\ref{logic:substitutable-sufficient.2}）。
+
+$u_{i}$ の選び方によらないことは、どの $u_{i}$ も $\psi$ と $t_{j}$ に現れないので、置き換えの結果が「$\psi$ の $x_{i}$ の各出現を $t_{i}$ にした記号列」になることから分かる。
+
+::: hypcheck
+- **$\psi$ が量化子を含まないこと**：Step 2 で代入可能性を保証するのに使った。量化子を含むと、$t_{i}$ の変数が $\psi$ の中で束縛されて捕獲が起きうる。そのときは先に束縛変数を付け替える（\ref{logic:derived-quantifier.4}）。$\mathsf{Q}$ の公理はすべて、この形（全称記号の列の後に量化子を含まない論理式）をしている。
+- **新しい変数を経由すること**：$\forall x\forall y\,(x+S(y)=S(x+y))$ で $x$ と $y$ を入れ替える例化のように、逐次代入 $[y/x][x/y]$ では意図した論理式にならない場合がある。
+:::
+:::
+
+::: proposition 帰納法の規則 {#pt:syn-induction keywords="induction rule, derived rule of induction" index="帰納法の規則|きのうほうのきそく"}
+$T$ を理論、$\varphi$ を論理式、$x$ を変数、$\Gamma$ を $x\notin\mathrm{FV}(\Gamma)$ となる論理式の有限集合とし、$T\vdash\mathrm{Ind}_{\varphi,x}$ とする（たとえば、あるクラス $\Gamma'$ について $\mathrm{I}\Gamma'\subseteq T$ で $\varphi\in\Gamma'$ のとき）。$T,\Gamma\vdash\varphi[0/x]$ かつ $T,\Gamma\cup\{\varphi\}\vdash\varphi[S(x)/x]$ ならば、$T,\Gamma\vdash\forall x\,\varphi$ である。
+
+これはメタ理論の主張で、仮定の二つの導出と $\mathrm{Ind}_{\varphi,x}$ の導出から、$\forall x\,\varphi$ の一つの導出を組み立てる手続きを与える。組み立てた導出の中で、帰納法の公理は $\mathrm{Ind}_{\varphi,x}$ の一つだけが（$T$ の公理または定理として）使われる。
+:::
+
+::: intuition
+「$0$ が性質 $\varphi$ をもつ。$x$ が $\varphi$ をもつと仮定すると $S(x)$ ももつ。ゆえにすべての $x$ が $\varphi$ をもつ」という普通の帰納法の推論は、その $\varphi$ についての帰納法の公理を一つ使った導出になる。$\Gamma$ はそのとき置いている他の仮定で、$x$ について何も言っていないことが条件である。どの $\varphi$ についてこの推論が許されるかは、理論がどの帰納法の公理をもつかで決まる。
+:::
+
+::: proof
+$\mathrm{FV}(\varphi)\setminus\{x\}=\{y_{1},\dots,y_{k}\}$ とし、$\theta\defeq\bigl(\varphi[0/x]\wedge\forall x\,(\varphi\to\varphi[S(x)/x])\to\forall x\,\varphi\bigr)$ とおく。定義より $\mathrm{Ind}_{\varphi,x}=\forall y_{1}\cdots\forall y_{k}\,\theta$ である。
+
+**Step 1.** 【主張：$T\vdash\theta$】（$T$ の導出を組み立てる） $T\vdash\mathrm{Ind}_{\varphi,x}$ を与える導出に、$\forall$E を項 $y_{1},\dots,y_{k}$ で順に施す。変数 $y_{i}$ は自分自身に代入可能であり（\ref{logic:substitutable-sufficient.3}）、どの論理式 $\chi$ でも $\chi[y_{i}/y_{i}]=\chi$ なので（\ref{logic:substitution-basic.2}）、$k$ 回の $\forall$E の結論は $\theta$ になる。
+
+**Step 2.** 【主張：$T,\Gamma\vdash\forall x\,(\varphi\to\varphi[S(x)/x])$】（$T$ の導出を組み立てる） 仮定 $T,\Gamma\cup\{\varphi\}\vdash\varphi[S(x)/x]$ に演繹定理（\ref{logic:derivability-basic.4}）を使うと、$T,\Gamma\vdash\varphi\to\varphi[S(x)/x]$ を得る。(∗) と仮定 $x\notin\mathrm{FV}(\Gamma)$ から、\ref{logic:forall-intro-derivable} により主張が従う。
+
+**Step 3.** 【主張：$T,\Gamma\vdash\forall x\,\varphi$】（$T$ の導出を組み立てる） 仮定 $T,\Gamma\vdash\varphi[0/x]$ と Step 2 から、$\wedge$I（\ref{logic:derived-propositional.3}）で前件 $\varphi[0/x]\wedge\forall x\,(\varphi\to\varphi[S(x)/x])$ が $T,\Gamma$ から導出できる。Step 1 の $\theta$ を弱化して $T,\Gamma$ から導き、二つの導出を $\to$E でつなげば $\forall x\,\varphi$ を得る。
+
+なお、$\varphi[0/x]$ と $\varphi[S(x)/x]$ はどちらも代入として意味をもつ。$0$ は閉項であり、$S(x)$ の変数は $x$ だけで、$\varphi$ の中の $x$ の自由な出現は $\forall x$ の作用域にないからである。
+
+::: hypcheck
+- **$T\vdash\mathrm{Ind}_{\varphi,x}$**：Step 1 で使った。外すと偽：$T=\mathsf{Q}$、$\varphi\defeq(0+x=x)$、$\Gamma=\varnothing$ とする。$\varphi[0/x]=(0+0=0)$ は (A1) の例化（\ref{pt:ir-axiom-instance}）で導ける。$\varphi[S(x)/x]=(0+S(x)=S(x))$ は、(A2) の例化 $0+S(x)=S(0+x)$ と、仮定 $0+x=x$ から等号の合同律（\ref{logic:derived-equality.2}）で得る $S(0+x)=S(x)$ を推移律でつないで導ける。しかし $\mathsf{Q}\nvdash\forall x\,(0+x=x)$ である（\ref{pt:q-countermodel.2}。健全性定理による）。
+- **$x\notin\mathrm{FV}(\Gamma)$**：Step 2 の全称導入で使った。外すと偽：$T=\mathrm{IOpen}$、$\varphi\defeq\neg\,x=S(0)$、$\Gamma=\{\neg\,S(x)=S(0)\}$ とする。$\varphi$ は開論理式なので $\mathrm{Ind}_{\varphi,x}\in T$ である。$\varphi[0/x]=\neg\,0=S(0)$ は (S1) の例化 $\neg\,S(0)=0$ と等号の対称律から導け、$\varphi[S(x)/x]=\neg\,S(x)=S(0)$ は $\Gamma$ の元そのものである。しかし $T,\Gamma\vdash\forall x\,\neg\,x=S(0)$ ではない。$\mathcal{N}$ で $x$ に $5$ を割り当てると $\Gamma$ は真、結論は偽であり、$\mathcal{N}\models\mathrm{IOpen}$（\ref{pt:standard-model}）と健全性定理に反するからである。
+:::
+:::
+
+::: proof 別証明（意味論）
+\ref{logic:completeness} より、$T\cup\Gamma\models\forall x\,\varphi$ を示せばよい（メタ理論で構造について議論する）。$\mathcal{M}\models T$ と、$\mathcal{M},v\models\Gamma$ となる割り当て $v$ をとり、$A\defeq\{a\in M:\mathcal{M},v[x\mapsto a]\models\varphi\}$ とおく。$x\notin\mathrm{FV}(\Gamma)$ なので、\ref{logic:coincidence} より、すべての $a$ について $\mathcal{M},v[x\mapsto a]\models\Gamma$ である。仮定の二つの導出に健全性定理（\ref{logic:soundness}）を使うと、$\mathcal{M},v\models\varphi[0/x]$ であり、$a\in A$ なら $\mathcal{M},v[x\mapsto a]\models\varphi[S(x)/x]$ である。意味論的代入補題（\ref{logic:semantic-substitution}）より、前者は $0^{\mathcal{M}}\in A$ を、後者は $S^{\mathcal{M}}(a)\in A$ を意味する。$\mathcal{M}\models\mathrm{Ind}_{\varphi,x}$（$T\vdash\mathrm{Ind}_{\varphi,x}$ と健全性定理による）を割り当て $v$ で読むと、これらから $\mathcal{M},v\models\forall x\,\varphi$ が従う。
+
+この証明が示すとおり、モデルの中で帰納法を使えるのは、**理論が帰納法の公理をもつ論理式で定義された集合** $A$ についてだけである。$\mathrm{I}\Sigma_{1}$ のモデルなら、Σ 論理式（パラメータつき）で定義される集合についてだけ使える（\see{pt:model-induction}）。
+:::
+
+## 理論の中の推論 {#pt:page-pa-syntactic}
+
+::: definition 理論の中の推論 {#pt:pa-internal-reasoning keywords="reasoning inside a theory, internal argument, contextual lines, translation rules" index="理論の中の推論|りろんのなかのすいろん, 文脈つきの行|ぶんみゃくつきのぎょう, PA の中の推論|ぴーえーのなかのすいろん"}
+$T$ を理論とする。論理式の有限集合 $\Gamma$ と論理式 $\varphi$ の組を**文脈つきの行**といい、$\Gamma\mathrel{\triangleright}\varphi$ と書く（「仮定 $\Gamma$ のもとで $\varphi$」と読む。$\Gamma=\varnothing$ なら $\mathrel{\triangleright}\varphi$ と書く）。文脈つきの行の有限列で、各行がそれより前の行（0 個以上）から次の規則のどれかで得られるものを、**$T$ の中の推論**という。各規則の後の「 」は、普通の数学の証明でその規則に当たる言い回しである。
+1. **（公理と既知の定理）** $\varphi\in T$ であるか、$T\vdash\varphi$ がすでに示されているなら、$\Gamma\mathrel{\triangleright}\varphi$。「公理より」「前に示したことから」
+2. **（仮定）** $\varphi\in\Gamma$ なら $\Gamma\mathrel{\triangleright}\varphi$。「$\varphi$ と仮定する」
+3. **（弱化）** $\Gamma\mathrel{\triangleright}\varphi$ と $\Gamma\subseteq\Gamma'$ から $\Gamma'\mathrel{\triangleright}\varphi$。
+4. **（含意と背理法）** $\Gamma\cup\{\varphi\}\mathrel{\triangleright}\psi$ から $\Gamma\mathrel{\triangleright}\varphi\to\psi$。$\Gamma\mathrel{\triangleright}\varphi\to\psi$ と $\Gamma\mathrel{\triangleright}\varphi$ から $\Gamma\mathrel{\triangleright}\psi$。$\Gamma\cup\{\neg\varphi\}\mathrel{\triangleright}\bot$ から $\Gamma\mathrel{\triangleright}\varphi$。「…ならば」「よって」「…でないとすると矛盾する。ゆえに」
+5. **（命題論理の派生規則）** 次の各規則。
+   - $\neg$I：$\Gamma\cup\{\varphi\}\mathrel{\triangleright}\bot$ から $\Gamma\mathrel{\triangleright}\neg\varphi$。$\neg$E：$\Gamma\mathrel{\triangleright}\varphi$ と $\Gamma\mathrel{\triangleright}\neg\varphi$ から $\Gamma\mathrel{\triangleright}\bot$。爆発律：$\Gamma\mathrel{\triangleright}\bot$ から $\Gamma\mathrel{\triangleright}\varphi$。二重否定除去：$\Gamma\mathrel{\triangleright}\neg\neg\varphi$ から $\Gamma\mathrel{\triangleright}\varphi$。
+   - $\wedge$I：$\Gamma\mathrel{\triangleright}\varphi$ と $\Gamma\mathrel{\triangleright}\psi$ から $\Gamma\mathrel{\triangleright}\varphi\wedge\psi$。$\wedge$E：$\Gamma\mathrel{\triangleright}\varphi\wedge\psi$ から $\Gamma\mathrel{\triangleright}\varphi$ と $\Gamma\mathrel{\triangleright}\psi$。
+   - $\vee$I：$\Gamma\mathrel{\triangleright}\varphi$ または $\Gamma\mathrel{\triangleright}\psi$ から $\Gamma\mathrel{\triangleright}\varphi\vee\psi$。$\vee$E：$\Gamma\mathrel{\triangleright}\varphi\vee\psi$、$\Gamma\cup\{\varphi\}\mathrel{\triangleright}\chi$、$\Gamma\cup\{\psi\}\mathrel{\triangleright}\chi$ から $\Gamma\mathrel{\triangleright}\chi$。排中律：$\Gamma\mathrel{\triangleright}\varphi\vee\neg\varphi$。
+   - $\leftrightarrow$I：$\Gamma\mathrel{\triangleright}\varphi\to\psi$ と $\Gamma\mathrel{\triangleright}\psi\to\varphi$ から $\Gamma\mathrel{\triangleright}\varphi\leftrightarrow\psi$。$\leftrightarrow$E：$\Gamma\mathrel{\triangleright}\varphi\leftrightarrow\psi$ から $\Gamma\mathrel{\triangleright}\varphi\to\psi$ と $\Gamma\mathrel{\triangleright}\psi\to\varphi$。
+
+   「場合に分ける」「両方が成り立つ」「同値である」
+6. **（任意の元）** $\Gamma\mathrel{\triangleright}\varphi$ で $x\notin\mathrm{FV}(\Gamma)$ なら、$\Gamma\mathrel{\triangleright}\forall x\,\varphi$。「$x$ は任意だったから」
+7. **（当てはめ）** $\Gamma\mathrel{\triangleright}\forall x\,\varphi$ で、$t$ が $\varphi$ の中で $x$ に代入可能なら、$\Gamma\mathrel{\triangleright}\varphi[t/x]$。また、$T\vdash\forall x_{1}\cdots\forall x_{k}\,\psi$（$\psi$ は量化子を含まない）なら、任意の項 $t_{1},\dots,t_{k}$ について $\Gamma\mathrel{\triangleright}\psi(t_{1},\dots,t_{k})$（\ref{pt:ir-axiom-instance} の同時代入）。「とくに $t$ について」「公理を $t_{1},\dots,t_{k}$ に当てはめて」
+8. **（証拠を示す）** $\Gamma\mathrel{\triangleright}\varphi[t/x]$ で、$t$ が $\varphi$ の中で $x$ に代入可能なら、$\Gamma\mathrel{\triangleright}\exists x\,\varphi$。「$t$ が求めるものである」
+9. **（証拠をとる）** $\Gamma\mathrel{\triangleright}\exists x\,\varphi$ と $\Gamma\cup\{\varphi\}\mathrel{\triangleright}\chi$ があり、$x\notin\mathrm{FV}(\chi)$ かつ $x\notin\mathrm{FV}(\Gamma)$ なら、$\Gamma\mathrel{\triangleright}\chi$。「そのような $x$ を一つとる」
+10. **（等号）** $\Gamma\mathrel{\triangleright}t=t$。$\Gamma\mathrel{\triangleright}s=t$ と $\Gamma\mathrel{\triangleright}\varphi[s/x]$ があり、$s,t$ が $\varphi$ の中で $x$ に代入可能なら、$\Gamma\mathrel{\triangleright}\varphi[t/x]$。さらに、対称律（$\Gamma\mathrel{\triangleright}s=t$ から $\Gamma\mathrel{\triangleright}t=s$）、推移律（$\Gamma\mathrel{\triangleright}r=s$ と $\Gamma\mathrel{\triangleright}s=t$ から $\Gamma\mathrel{\triangleright}r=t$）、合同律（$\Gamma\mathrel{\triangleright}s_{i}=t_{i}$（$i=1,\dots,n$）から、$n$ 変数の関数記号 $f$ について $\Gamma\mathrel{\triangleright}f(s_{1},\dots,s_{n})=f(t_{1},\dots,t_{n})$、関係記号 $P$ について $\Gamma\mathrel{\triangleright}P(s_{1},\dots,s_{n})$ から $\Gamma\mathrel{\triangleright}P(t_{1},\dots,t_{n})$）。「$s=t$ なので書き換える」
+11. **（帰納法）** $T\vdash\mathrm{Ind}_{\varphi,x}$ とする。$\Gamma\mathrel{\triangleright}\varphi[0/x]$ と $\Gamma\cup\{\varphi\}\mathrel{\triangleright}\varphi[S(x)/x]$ があり、$x\notin\mathrm{FV}(\Gamma)$ なら、$\Gamma\mathrel{\triangleright}\forall x\,\varphi$。「$x$ についての帰納法で」
+
+$\PA$ の中の推論、$\mathrm{I}\Sigma_{1}$ の中の推論なども、$T$ をその理論にとったものをいう。
+:::
+
+::: intuition
+普通の証明で「$x$ を任意にとる」「$\varphi$ と仮定する」「場合に分ける」と書くたびに、そのとき置いている仮定の一覧が変わる。文脈つきの行は、その一覧 $\Gamma$ と、そこで示した主張 $\varphi$ を一緒に書いたものである。\ref[規則 6]{pt:pa-internal-reasoning.6}・\ref[9]{pt:pa-internal-reasoning.9}・\ref[11]{pt:pa-internal-reasoning.11} の変数の条件は、「任意にとった $x$」について、仮定の一覧が何も言っていないことを確かめる欄にあたる。
+:::
+
+::: theorem 読み替えの原理 {#pt:translation-principle keywords="translation principle, soundness of internal reasoning" index="読み替えの原理|よみかえのげんり"}
+$T$ を理論とする。
+1. $T$ の中の推論のどの行 $\Gamma\mathrel{\triangleright}\varphi$ についても、$T\cup\Gamma\vdash\varphi$ である。とくに、最後の行が $\mathrel{\triangleright}\varphi$ なら $T\vdash\varphi$ である。
+2. $T'$ を理論とし、$T$ の中の推論の中で、\ref[規則 1]{pt:pa-internal-reasoning.1} で使ったすべての $\varphi$ について $T'\vdash\varphi$、\ref[規則 7]{pt:pa-internal-reasoning.7} の後半で使ったすべての全称文と\ref[規則 11]{pt:pa-internal-reasoning.11} で使ったすべての $\mathrm{Ind}_{\varphi,x}$ が $T'$ の定理であるとする。このとき同じ列は $T'$ の中の推論でもあり、1 の結論は $T'$ について成り立つ。
+
+これはメタ理論の主張で、$T$ の中の推論（メタ理論で書き下す、文脈つきの行の有限列）から、$T$ の導出を組み立てる手続きを与える。ここで $T$ は内部理論 $U$ の役割をもつ。
+:::
+
+::: intuition
+推論が上の 11 種類の段だけでできていれば、各段を対応する推論規則（または派生規則）に置き換え、上から順につなぐことで導出が得られる。2 は、推論が実際に使った公理だけを数えればよいことを言う。たとえば帰納法を開論理式にしか使わない推論は、$\PA$ の中で書いても $\mathrm{IOpen}$ の中の推論である。
+:::
+
+::: proof
+1 を、行の番号についてのメタの帰納法で示す。ある行より前のすべての行 $\Gamma'\mathrel{\triangleright}\varphi'$ について $T\cup\Gamma'\vdash\varphi'$ と仮定し、その行を得た規則で場合に分ける。
+
+**Step 1.** 【主張：\ref[規則 1]{pt:pa-internal-reasoning.1}〜\ref[5]{pt:pa-internal-reasoning.5} で得た行 $\Gamma\mathrel{\triangleright}\varphi$ について $T\cup\Gamma\vdash\varphi$】（メタ理論で行う。各場合に $T$ の導出を組み立てる） \ref[規則 1]{pt:pa-internal-reasoning.1} は、$\varphi\in T$ なら \ref{logic:derivability-basic.1} から、$T\vdash\varphi$ なら弱化（\ref{logic:derivability-basic.2}）から従う。\ref[規則 2]{pt:pa-internal-reasoning.2} は \ref{logic:derivability-basic.1}、\ref[規則 3]{pt:pa-internal-reasoning.3} は弱化による。\ref[規則 4]{pt:pa-internal-reasoning.4} は、順に演繹定理（\ref{logic:derivability-basic.4}）、二つの導出を $\to$E でつなぐこと、\ref{logic:consistency-basic.2}（$T\cup\Gamma\cup\{\neg\varphi\}$ が矛盾すれば $T\cup\Gamma\vdash\varphi$）による。\ref[規則 5]{pt:pa-internal-reasoning.5} のうち $\neg$I から排中律までは \ref{logic:derived-propositional} を $\Sigma\defeq T\cup\Gamma$ として使い、爆発律は \ref{logic:consistency-basic.1} を使う。$\leftrightarrow$I・$\leftrightarrow$E は、$\varphi\leftrightarrow\psi$ が $(\varphi\to\psi)\wedge(\psi\to\varphi)$ の略記なので、$\wedge$I・$\wedge$E そのものである。
+
+**Step 2.** 【主張：量化子の\ref[規則 6]{pt:pa-internal-reasoning.6}〜\ref[9]{pt:pa-internal-reasoning.9} で得た行についても $T\cup\Gamma\vdash\varphi$】（メタ理論で行う） \ref[規則 6]{pt:pa-internal-reasoning.6} の場合、帰納法の仮定 $T\cup\Gamma\vdash\varphi$ と (∗) から、\ref{logic:forall-intro-derivable} により $T\cup\Gamma\vdash\forall x\,\varphi$ である。\ref[規則 7]{pt:pa-internal-reasoning.7} の前半の場合、$T\cup\Gamma\vdash\forall x\,\varphi$ を与える導出に項 $t$ で $\forall$E を施せばよく、後半は \ref{pt:ir-axiom-instance} と弱化による。\ref[規則 8]{pt:pa-internal-reasoning.8} は \ref{logic:derived-quantifier.1} による。\ref[規則 9]{pt:pa-internal-reasoning.9} は、\ref{logic:derived-quantifier.2} を、その $\Gamma$ と $\Delta$ をともに $T\cup\Gamma$ として使う。その条件「$x\notin\mathrm{FV}(\chi)$ であり、$T\cup\Gamma$ の元に $x$ が自由に現れない」は、規則の条件と (∗) から成り立つ。
+
+**Step 3.** 【主張：等号と帰納法の\ref[規則 10]{pt:pa-internal-reasoning.10}・\ref[11]{pt:pa-internal-reasoning.11} で得た行についても $T\cup\Gamma\vdash\varphi$】（メタ理論で行う） \ref[規則 10]{pt:pa-internal-reasoning.10} の最初の形は $=$I に弱化を施したもの、次の形は二つの導出に $=$E を施したものである。対称律・推移律・合同律は、\ref{logic:derived-equality} の各項（たとえば $\{s=t\}\vdash t=s$）を弱化して $T\cup\Gamma\cup\{s=t\}\vdash t=s$ とし、帰納法の仮定 $T\cup\Gamma\vdash s=t$ とカット（\ref{logic:derivability-basic.5}）でつなげば得られる（前提が複数あるときはカットを繰り返す）。\ref[規則 11]{pt:pa-internal-reasoning.11} は、条件 $x\notin\mathrm{FV}(\Gamma)$ が満たされるので \ref{pt:syn-induction} による。
+
+以上より、どの行も $T\cup\Gamma\vdash\varphi$ を満たす。2 は、規則の定義で $T$ が現れるのが\ref[規則 1]{pt:pa-internal-reasoning.1}・\ref[7]{pt:pa-internal-reasoning.7}・\ref[11]{pt:pa-internal-reasoning.11} の条件だけであることから従う。
+
+::: hypcheck
+- **$T$ が文からなること**：(∗) として、Step 2 の\ref[規則 6]{pt:pa-internal-reasoning.6}・\ref[9]{pt:pa-internal-reasoning.9} と Step 3 の\ref[規則 11]{pt:pa-internal-reasoning.11} で使った。$T$ が自由変数を含む論理式をもつと、固有変数条件が $T$ の元にも及ぶ（本サイトの $\vdash$ は局所的な帰結関係に対応する。\ref{logic:global-consequence}）。理論の公理をすべて全称閉包にしたのはこのためである。
+- **\ref[規則 6]{pt:pa-internal-reasoning.6}・\ref[9]{pt:pa-internal-reasoning.9}・\ref[11]{pt:pa-internal-reasoning.11} の変数の条件**：固有変数条件そのものである。たとえば\ref[規則 6]{pt:pa-internal-reasoning.6} で条件を外すと、$\{x=0\}\mathrel{\triangleright}x=0$ から $\{x=0\}\mathrel{\triangleright}\forall x\,(x=0)$ が得られてしまう。しかし $\mathsf{Q}\cup\{x=0\}\vdash\forall x\,(x=0)$ ではない。$\mathcal{N}$ で $x$ に $0$ を割り当てると前提は真で結論は偽だからである（健全性定理と \ref{pt:standard-model}）。\ref[規則 9]{pt:pa-internal-reasoning.9} の $x\notin\mathrm{FV}(\chi)$ については問題 \ref{pt:prob-ir-exists-elim} を見よ。
+- **$\Gamma$ が有限であること**：証明では使っていない（$T\cup\Gamma$ は無限でもよい）。行を有限の記号列として扱い、推論全体をメタ理論の有限の対象にするための約束である。$T$ そのものは無限でもよく（$\mathrm{I}\Sigma_{1}$ など）、推論は $T$ を\ref[規則 1]{pt:pa-internal-reasoning.1}・\ref[7]{pt:pa-internal-reasoning.7}・\ref[11]{pt:pa-internal-reasoning.11} の条件を通してだけ参照する。
+- **完全性定理**：使っていない。各規則が導出の原始規則か派生規則に当たることだけを使った。
+:::
+:::
+
+::: remark 意味論の別証明を付けない理由
+読み替えの原理は、記号列の列（推論）から記号列の木（導出）を作る手続きについての主張であり、構造は登場しない。したがって意味論による別証明は自然でない。健全性定理を使えば「各行 $\Gamma\mathrel{\triangleright}\varphi$ について $T\cup\Gamma\models\varphi$」はすぐ分かり、完全性定理で 1 が従うが、それは導出を組み立てる手続きを与えないので、構文論の証明の代わりにはならない。
+:::
+
+::: supplement
+**層から見た読み替え.** 読み替えには、層（\ref{pt:sec-three-levels}）がそれぞれ別の形で関わる。
+1. $T$ の中の推論は、記号列の有限列としてメタ理論の中にある。行 $\Gamma\mathrel{\triangleright}\varphi$ は「$\varphi$ が成り立つ」という主張ではなく、これから組み立てる導出の設計図の一行である。
+2. \ref{pt:translation-principle} は、設計図の各行から内部理論 $U$（ここでは $U=T$）の導出を実際に組み立てる手続きを与え、その手続きが正しいことを行の番号についてのメタの帰納法で示す。
+3. 意味論の別証明（\ref{pt:sec-ir-semantic-bridge}）では、同じ議論を「$U$ の任意のモデルの中で」読み、\ref{logic:completeness} で $U\vdash\varphi$ に移す。この場合、導出は組み立てられず、その存在だけが分かる。
+
+**後のページで規則を足すとき.** 後のページでは、「$T,\Gamma\vdash\cdots$ ならば $T,\Gamma\vdash\cdots$」の形で示した派生規則（たとえば強い帰納法。\see{pt:pa-strong-induction}）を、理論の中の推論の規則として追加して使う。追加した規則についても \ref{pt:translation-principle} の Step 1〜3 と同じ確認（その規則が導出の組み立てを与えること）が済んでいるので、原理はそのまま成り立つ。
+:::
+
+## 推論の例 {#pt:sec-ir-examples}
+
+::: example Q の中の推論 {#pt:ex-ir-q-example}
+$\mathsf{Q}\vdash\forall x\,(x<\underline{1}\leftrightarrow x=0)$ を示す。$\underline{1}=S(0)$ である。帰納法は使わない。
+1. $\mathrel{\triangleright}x<S(0)\leftrightarrow x<0\vee x=0$（(O2) に\ref[規則 7]{pt:pa-internal-reasoning.7} の後半、$x\mapsto x$, $y\mapsto0$）。
+2. $\{x<S(0)\}\mathrel{\triangleright}x<0\vee x=0$（1 に\ref[規則 3]{pt:pa-internal-reasoning.3}、$\leftrightarrow$E、\ref[規則 2]{pt:pa-internal-reasoning.2} と\ref[規則 4]{pt:pa-internal-reasoning.4} の $\to$E）。
+3. $\{x<S(0),\,x<0\}\mathrel{\triangleright}x=0$（(O1) に\ref[規則 7]{pt:pa-internal-reasoning.7} で $\neg\,x<0$、\ref[規則 2]{pt:pa-internal-reasoning.2} の $x<0$ と $\neg$E で $\bot$、爆発律）。
+4. $\{x<S(0),\,x=0\}\mathrel{\triangleright}x=0$（\ref[規則 2]{pt:pa-internal-reasoning.2}）。
+5. $\{x<S(0)\}\mathrel{\triangleright}x=0$（2・3・4 に $\vee$E）。
+6. $\{x=0\}\mathrel{\triangleright}x<S(0)$（\ref[規則 2]{pt:pa-internal-reasoning.2} と $\vee$I で $x<0\vee x=0$、1 と $\leftrightarrow$E・$\to$E）。
+7. $\mathrel{\triangleright}x<S(0)\leftrightarrow x=0$（5・6 に\ref[規則 4]{pt:pa-internal-reasoning.4} の $\to$I、$\leftrightarrow$I）。
+8. $\mathrel{\triangleright}\forall x\,(x<S(0)\leftrightarrow x=0)$（\ref[規則 6]{pt:pa-internal-reasoning.6}。文脈は空）。
+
+\ref{pt:translation-principle} より $\mathsf{Q}\vdash\forall x\,(x<\underline{1}\leftrightarrow x=0)$ である。同じ形の主張を一般の数項 $\underline{n}$ について示すのは、$n$ についてのメタの帰納法による（\see{pt:q-numerals}）。
+:::
+
+::: example 読み替えの例：加法の簡約律 {#pt:ex-translation-cancellation}
+$\mathrm{IOpen}\vdash\forall y\forall z\forall x\,(y+x=z+x\to y=z)$ を示す。$\varphi\defeq(y+x=z+x\to y=z)$ とおくと、$\varphi$ は開論理式なので $\mathrm{Ind}_{\varphi,x}\in\mathrm{IOpen}$ である。$\varphi[0/x]=(y+0=z+0\to y=z)$、$\varphi[S(x)/x]=(y+S(x)=z+S(x)\to y=z)$ である。
+
+**基底**（「$x=0$ の場合は (A1) から $y=y+0=z+0=z$」）。$\Gamma_{0}\defeq\{y+0=z+0\}$ とおく。
+1. $\Gamma_{0}\mathrel{\triangleright}y+0=y$ と $\Gamma_{0}\mathrel{\triangleright}z+0=z$（(A1) に\ref[規則 7]{pt:pa-internal-reasoning.7}）。
+2. $\Gamma_{0}\mathrel{\triangleright}y+0=z+0$（\ref[規則 2]{pt:pa-internal-reasoning.2}）。
+3. $\Gamma_{0}\mathrel{\triangleright}y=z$（1・2 から\ref[規則 10]{pt:pa-internal-reasoning.10} の対称律・推移律）。
+4. $\mathrel{\triangleright}\varphi[0/x]$（\ref[規則 4]{pt:pa-internal-reasoning.4} の $\to$I）。
+
+**帰納の段**（「(A2) より $S(y+x)=S(z+x)$ で、(S2) より $y+x=z+x$、帰納法の仮定より $y=z$」）。$\Gamma_{1}\defeq\{\varphi,\ y+S(x)=z+S(x)\}$ とおく。
+
+5. $\Gamma_{1}\mathrel{\triangleright}y+S(x)=S(y+x)$ と $\Gamma_{1}\mathrel{\triangleright}z+S(x)=S(z+x)$（(A2) に\ref[規則 7]{pt:pa-internal-reasoning.7}）。
+6. $\Gamma_{1}\mathrel{\triangleright}S(y+x)=S(z+x)$（5 と $\Gamma_{1}$ の第二の元（\ref[規則 2]{pt:pa-internal-reasoning.2}）から\ref[規則 10]{pt:pa-internal-reasoning.10}）。
+7. $\Gamma_{1}\mathrel{\triangleright}y+x=z+x$（(S2) に\ref[規則 7]{pt:pa-internal-reasoning.7} で $S(y+x)=S(z+x)\to y+x=z+x$、6 と\ref[規則 4]{pt:pa-internal-reasoning.4} の $\to$E）。
+8. $\Gamma_{1}\mathrel{\triangleright}y=z$（$\Gamma_{1}$ の第一の元 $\varphi$（\ref[規則 2]{pt:pa-internal-reasoning.2}）と 7 から\ref[規則 4]{pt:pa-internal-reasoning.4} の $\to$E）。
+9. $\{\varphi\}\mathrel{\triangleright}\varphi[S(x)/x]$（\ref[規則 4]{pt:pa-internal-reasoning.4} の $\to$I）。
+
+**結論.** 4・9 に\ref[規則 11]{pt:pa-internal-reasoning.11} を使うと $\mathrel{\triangleright}\forall x\,\varphi$ が得られる（文脈は空なので変数の条件は満たされる）。さらに\ref[規則 6]{pt:pa-internal-reasoning.6} を二回使って $\mathrel{\triangleright}\forall y\forall z\forall x\,\varphi$ となり、\ref{pt:translation-principle} より結論を得る。使った公理は (A1), (A2), (S2) と $\mathrm{Ind}_{\varphi,x}$ だけである（\ref{pt:translation-principle.2}）。
+
+7 で (S2) を項 $y+x$, $z+x$ に当てはめるとき、(S2) の束縛変数 $y$ が項 $y+x$ に現れるので、逐次の $\forall$E では捕獲が起きる。\ref[規則 7]{pt:pa-internal-reasoning.7} の後半（\ref{pt:ir-axiom-instance}）が新しい変数を経由するのはこのためである。
+:::
+
+## メタの帰納法と帰納法の公理 {#pt:sec-ir-two-inductions}
+
+数学の証明で「$n$ についての帰納法」と書くとき、それがメタ理論の推論なのか、理論の導出の中の一行なのかで、得られるものがまったく違う。
+
+::: proposition 数項ごとの導出と一つの導出 {#pt:ir-numeralwise-example keywords="numeralwise derivations versus a single universal derivation, omega rule" index="ω 規則|おめがきそく"}
+1. 各 $n\in\N$ について $\mathsf{Q}\vdash0+\underline{n}=\underline{n}$ である。
+2. $\mathsf{Q}\nvdash\forall x\,(0+x=x)$ である。
+3. $\mathrm{IOpen}\vdash\forall x\,(0+x=x)$ である。
+
+いずれもメタ理論の主張である。1 は「$n$ ごとに別々の $\mathsf{Q}$ の導出 $D_{n}$ がある」という、導出の族についての主張であり、3 は一つの導出についての主張である。
+:::
+
+::: proof
+**Step 1.** 【主張：$\mathsf{Q}\vdash0+\underline{0}=\underline{0}$】（$\mathsf{Q}$ の導出 $D_{0}$ を組み立てる） $\underline{0}=0$ であり、(A1) に\ref[規則 7]{pt:pa-internal-reasoning.7} を使うと $0+0=0$ を得る。
+
+**Step 2.** 【主張：$\mathsf{Q}\vdash0+\underline{n}=\underline{n}$ を与える導出 $D_{n}$ から、$\mathsf{Q}\vdash0+\underline{n+1}=\underline{n+1}$ を与える導出 $D_{n+1}$ が組み立てられる】（メタの帰納法の一段。中身は $\mathsf{Q}$ の導出を組み立てる） $\underline{n+1}=S(\underline{n})$ である。(A2) に\ref[規則 7]{pt:pa-internal-reasoning.7}（$x\mapsto0$, $y\mapsto\underline{n}$）を使って $0+S(\underline{n})=S(0+\underline{n})$ を得る。$D_{n}$ の結論 $0+\underline{n}=\underline{n}$ に\ref[規則 10]{pt:pa-internal-reasoning.10} の合同律を使って $S(0+\underline{n})=S(\underline{n})$ を得る。推移律でつなげば $0+S(\underline{n})=S(\underline{n})$ である。
+
+Step 1・2 から、$n$ についてのメタの帰納法により、すべての $n$ について $D_{n}$ がある。これが 1 である。2 は \ref{pt:q-countermodel.2} である。
+
+**Step 3.** 【主張：$\mathrm{IOpen}\vdash\forall x\,(0+x=x)$】（$\mathrm{IOpen}$ の導出を組み立てる） $\varphi\defeq(0+x=x)$ は原子論理式なので開論理式であり、$\mathrm{Ind}_{\varphi,x}\in\mathrm{IOpen}$ である。$\mathrel{\triangleright}0+0=0$ は (A1) に\ref[規則 7]{pt:pa-internal-reasoning.7}、$\{0+x=x\}\mathrel{\triangleright}0+S(x)=S(x)$ は Step 2 の $\underline{n}$ を変数 $x$ に、$D_{n}$ の結論を\ref[規則 2]{pt:pa-internal-reasoning.2} の仮定に置き換えた同じ 3 行で得られる。\ref[規則 11]{pt:pa-internal-reasoning.11} で $\mathrel{\triangleright}\forall x\,(0+x=x)$ となり、\ref{pt:translation-principle} より 3 を得る。
+
+::: hypcheck
+- **健全性定理**：2 だけで使った（\ref{pt:q-countermodel} を通して）。1 と 3 は導出を組み立てるだけである。
+- **メタの帰納法の性質**：Step 1・2 のメタの帰納法は、与えられた $n$ について $D_{n}$ を具体的に書き下す手続きを与えるので、有限の立場で受け入れられる種類の推論である。ただし、その結論は $\mathsf{Q}$ の一つの定理ではない。
+:::
+:::
+
+::: intuition
+Step 2 と Step 3 の 3 行は、ほとんど同じに見える。違いは、Step 2 では「$\underline{n}$ についての主張がもう導出済みである」ことを**メタ理論が知っていて**、それを使って次の導出を作るのに対し、Step 3 では「$x$ について成り立つと仮定する」ことを**導出の中の仮定**として置き、最後にその仮定を帰納法の公理で解消することである。前者はいくらでも長い導出の列を作るが、どの一つも $\forall x$ を結論しない。後者は短い一つの導出で $\forall x$ を結論するが、その代わりに帰納法の公理という強い前提を一つ使う。
+:::
+
+::: supplement
+**二つの帰納法の層.**
+- **メタの帰納法**はメタ理論の推論である。\ref{pt:translation-principle} の証明の行の番号についての帰納法や、上の Step 1・2 がその例である。数 $n$ についてメタの帰納法を使うと、得られるのは「各 $n$ について $U\vdash\varphi_{n}$」というメタ理論の主張、すなわち導出の族である。
+- **帰納法の公理** $\mathrm{Ind}_{\varphi,x}$ は $U$ の公理で、$U$ の導出の中の一つの行として使われる。\ref[規則 11]{pt:pa-internal-reasoning.11} で得られるのは自由変数 $x$ についての一つの導出であり、その結論 $\forall x\,\varphi$ は $U$ の一つの定理である。
+
+**ω 規則.** 「すべての $n$ について $\varphi(\underline{n})$ から $\forall x\,\varphi(x)$ を導く」という無限個の前提をもつ規則を ω 規則という。上の命題の 1 と 2 は、ω 規則が $\mathsf{Q}$ の導出可能性について成り立たないこと（$\mathsf{Q}$ の派生規則でないこと）を示している。帰納法の公理は、ω 規則の代わりに有限の導出で全称文を得る手段であるが、使えるのは理論が公理としてもつ $\varphi$ についてだけである。
+
+**後のページとの関係.** 「各 $n$ について $U\vdash\varphi(\underline{n})$」を $U$ の中で一様に言う形「$U\vdash\forall x\,\mathrm{Bew}_{T}(\Godel{\varphi(\dot{x})})$」は、メタの帰納法を $U$ の中で形式化したものにあたる。第 I 部の結果は数項ごとの形で、第 II 部では $U\supseteq\mathrm{I}\Sigma_{1}$ のもとでその一様な形を示す（\see{pt:formalized-sigma-completeness}）。
+:::
+
+## 意味論の議論との対応 {#pt:sec-ir-semantics}
+
+::: remark 意味論の議論の読み替え方 {#pt:translation-dictionary}
+$\mathcal{M}\models T$ の中の議論を $T$ の中の推論に書き直すには、次のように読み替える。
+1. **元.** 議論の中で固定した元 $a,b,\dots$ は変数に置き換える。「任意の $\mathcal{M}\models T$ とその任意の元について成り立つ」という結論は、自由変数を含む行 $\mathrel{\triangleright}\varphi$ になる。全称閉包は\ref[規則 6]{pt:pa-internal-reasoning.6} で得られる。
+2. **定義可能な集合と関数.** 集合 $A=\{a:\mathcal{M},v[x\mapsto a]\models\varphi\}$ は論理式 $\varphi$ に、「$a\in A$」は $\varphi$（の $x$ に $a$ を表す変数を入れたもの）に置き換える。$T$ で関数的な論理式 $F(\vec{x},y)$（\see{pt:functional-formula}）が定める写像の値を含む主張 $\chi(f(\vec{x}))$ は、$\exists y\,(F(\vec{x},y)\wedge\chi(y))$ と読み、値を使う段では\ref[規則 9]{pt:pa-internal-reasoning.9} で $y$ をとる。
+3. **帰納法.** モデルの中で集合 $A$ について帰納法を使う段は\ref[規則 11]{pt:pa-internal-reasoning.11} に置き換わり、そのためには $T\vdash\mathrm{Ind}_{\varphi,x}$（$\varphi$ は $A$ を定める論理式）が要る。$T=\mathsf{Q}$ ならどの集合についても使えず、$T=\mathrm{I}\Sigma_{1}$ なら $A$ が Σ 論理式で定義されているときに使える（\see{pt:model-induction}）。
+4. **段ごとの対応.** 各段を \ref{pt:pa-internal-reasoning} の規則に当てはめる。モデルの中で各段が正しい理由（「$\mathcal{M}\models\sigma$ だから」「$\varphi$ と $\psi$ がともに成り立つから」）は、対応する規則が健全であること（\ref{logic:soundness} の証明の各場合）にあたる。
+5. **最後の段.** 「よって \ref{logic:completeness} より $T\vdash\varphi$」は、\ref{pt:translation-principle} に置き換える。
+
+読み替えそのものは機械的だが、元の議論がすべての段でこれらの規則だけを使っていることを確かめる必要がある。次の注意の道具を使う段があれば、その部分は読み替えられない。
+:::
+
+::: remark 読み替えられない道具 {#pt:external-tools}
+次の議論は \ref{pt:pa-internal-reasoning} の規則に当てはまらず、そのままでは導出に読み替えられない。
+1. **標準部分.** 写像 $d\colon\N\to M$、$n\mapsto\underline{n}^{\mathcal{M}}$（\see{pt:standard-part}）は、メタの自然数と $\mathcal{M}$ の元を結ぶ。「すべての $n\in\N$ について $d(n)$ は …」という主張は、一つの論理式ではなく、$n$ ごとの論理式の族についての主張である。これは、$n$ ごとの導出をメタの帰納法で作る議論に置き換える（\ref{pt:ir-numeralwise-example} の 1。\see{pt:q-numerals}）。
+2. **標準構造との比較.** 「Σ 論理式は $\mathcal{N}$ から $\mathcal{M}$ へ上に保たれる」（\see{pt:sigma-upward}）のように $\mathcal{N}$ での真偽から $\mathcal{M}$ での真偽を導く議論は、二つの構造を同時に見ている。これは、論理式の構成についてのメタの帰納法で導出を組み立てる議論に置き換える（\see{pt:q-sigma-completeness}）。
+3. **定義できない集合や、理論が帰納法をもたない集合についての帰納法.** 標準的な元の集合 $d[\N]$ のように論理式で定義できない部分集合や、$\mathrm{I}\Sigma_{1}$ のモデルで Σ 論理式では定義できない集合についての帰納法は、理論の帰納法の公理に対応しない。$\mathcal{M}_{ab}$（\ref{pt:q-countermodel}）では、$d[\N]=\N$ は $0$ を含み $S$ で閉じているのに全体ではない。
+4. **標準構造での真偽.** 「$\mathcal{N}\models\varphi$ だから」という段は、\ref[規則 1]{pt:pa-internal-reasoning.1} の代わりにならない。$\mathcal{N}$ で真な文がすべて証明できるわけではなく（\see{pt:godel-first}）、$\mathcal{N}$ での真理は算術の論理式で定義できない（\see{pt:tarski-undefinability}）。ただし、真な Σ 文は $\mathsf{Q}$ の導出に変えられる（\see{pt:sigma-completeness}）。
+5. **モデルについての場合分けと構成.** 「$\mathcal{M}$ が標準モデルなら …、超準モデルなら …」という場合分けや、新しいモデルを作る議論（コンパクト性定理など）は、一つの $\mathcal{M}$ の中での一階の推論ではない。
+:::
+
+## 完全性定理による橋渡し {#pt:sec-ir-semantic-bridge}
+
+本系列の多くの主張には、構文論の主の証明のあとに、意味論による別証明を添える。その型をここでまとめる。
+
+::: remark 意味論による別証明の型 {#pt:ir-semantic-bridge keywords="semantic proofs via the completeness theorem" index="意味論による別証明|いみろんによるべつしょうめい"}
+$U\vdash\varphi$ を意味論で示すには、次のように進める。
+1. **モデルをとる.** $\mathcal{M}\models U$ と割り当て $v$ を任意にとる（$\varphi$ が文なら割り当ては要らない）。
+2. **モデルの中で議論する.** $\mathcal{M},v\models\varphi$ を、普通の数学の推論で示す。$U$ の公理が $\mathcal{M}$ で真であることは自由に使える。帰納法は、$U$ が帰納法の公理をもつ論理式で**定義される**集合についてだけ使える（\ref{pt:syn-induction} の別証明）。$U\supseteq\mathrm{I}\Sigma_{1}$ のモデルでは、その集合が Σ 論理式（パラメータつき）で定義できることを毎回確かめる。
+3. **完全性定理で移す.** $\mathcal{M},v$ は任意なので $U\models\varphi$ であり、\ref{logic:completeness} より $U\vdash\varphi$ である。
+
+逆向きの「$U\vdash\varphi$ ならば $U$ のすべてのモデルで $\varphi$ が成り立つ」は健全性定理（\ref{logic:soundness}）である。本系列ではこれを、$U\nvdash\varphi$ を示すとき（$\varphi$ が偽になるモデルを作る。\ref{pt:q-countermodel}）と、仮定の定理をモデルの中の事実として使うときに用いる。
+
+**主の証明との違い.** 意味論の別証明は、2 の段で \ref{pt:external-tools} の道具（標準部分、$\mathcal{N}$ との比較など）も使えるので、短く直感的になることが多い。その代わり、3 の完全性定理は導出の存在だけを与え、導出そのものは組み立てない。また完全性定理の証明は、メタ理論で無限の構成（極大無矛盾な集合への拡大）を使う（\ref{pt:sec-pa-metatheory}）。主の証明は、導出を組み立てる手続きを与えるので、後のページでその手続き自体を $U$ の中で形式化する（\see{pt:formalized-sigma-completeness}）ときの土台になる。
+
+**別証明を付けない場合.** メタ理論だけの主張（\ref{pt:translation-principle} のように導出の組み立てそのものを述べる主張や、$\mathcal{N}$ についてだけの主張）には、意味論の別証明は付けない。その理由を各所で一言書く。
+:::
+
+::: supplement
+**高い視点：推論の「書き方」と「意味」.** 理論の中の推論は、プログラムを書くための高水準の言語にたとえられる。自然演繹の導出は機械語で、読み替えの原理は「高水準の言語で書いた推論を機械語に翻訳するコンパイラ」が正しく動くことの保証である。\ref[規則 11]{pt:pa-internal-reasoning.11} は、その言語に「ループ」（帰納法）を追加する命令にあたり、理論がどのループを許すか（どの帰納法の公理をもつか）で使える命令が決まる。一方、意味論の別証明は、プログラムを動かさずに「仕様を満たすはずだ」と数学的に論じることにあたる。完全性定理は「仕様を満たすプログラムがどこかにある」ことを保証するが、そのプログラムを書いてはくれない。本系列が構文論を主にするのは、後で「プログラムそのもの」（導出の組み立て）を理論の中で扱う必要があるからである。
+:::
+
+## 問題 {#pt:sec-ir-problems}
+
+::: problem {#pt:prob-ir-successor}
+$\mathrm{IOpen}\vdash\forall x\,\neg\,S(x)=x$ を、理論の中の推論で示せ。使う帰納法の公理を一つ挙げよ。また、$\mathsf{Q}\nvdash\forall x\,\neg\,S(x)=x$ であることを確かめよ。
+:::
+
+::: solution
+$\varphi\defeq\neg\,S(x)=x$ は開論理式なので $\mathrm{Ind}_{\varphi,x}\in\mathrm{IOpen}$ である。基底：(S1) に\ref[規則 7]{pt:pa-internal-reasoning.7} で $\neg\,S(0)=0$、すなわち $\mathrel{\triangleright}\varphi[0/x]$ である。帰納の段：$\Gamma\defeq\{\neg\,S(x)=x,\ S(S(x))=S(x)\}$ とおく。(S2) に\ref[規則 7]{pt:pa-internal-reasoning.7}（$x\mapsto S(x)$, $y\mapsto x$）で $S(S(x))=S(x)\to S(x)=x$ を得て、\ref[規則 2]{pt:pa-internal-reasoning.2} と $\to$E で $\Gamma\mathrel{\triangleright}S(x)=x$、\ref[規則 2]{pt:pa-internal-reasoning.2} の $\neg\,S(x)=x$ と $\neg$E で $\Gamma\mathrel{\triangleright}\bot$ である。$\neg$I で $\{\neg\,S(x)=x\}\mathrel{\triangleright}\neg\,S(S(x))=S(x)$、すなわち $\{\varphi\}\mathrel{\triangleright}\varphi[S(x)/x]$ を得る。\ref[規則 11]{pt:pa-internal-reasoning.11} で $\mathrel{\triangleright}\forall x\,\varphi$ となり、\ref{pt:translation-principle} より結論を得る。使う帰納法の公理は $\mathrm{Ind}_{\neg S(x)=x,\,x}$ である。$\mathsf{Q}\nvdash\forall x\,\neg\,S(x)=x$ は \ref{pt:q-countermodel.2} である（$\mathcal{M}_{ab}$ で $S(a)=a$）。
+:::
+
+::: problem {#pt:prob-ir-exists-elim}
+\ref[規則 9]{pt:pa-internal-reasoning.9} から条件 $x\notin\mathrm{FV}(\chi)$ を外すと、$\mathsf{Q}$ の中の推論として $\mathrel{\triangleright}\forall x\,(x=0)$ が得られてしまうことを示せ。それが \ref{pt:translation-principle} を壊すことを説明せよ。
+:::
+
+::: solution
+$\mathrel{\triangleright}0=0$（\ref[規則 10]{pt:pa-internal-reasoning.10}）に\ref[規則 8]{pt:pa-internal-reasoning.8}（$t\defeq0$、$\varphi\defeq(x=0)$）を使うと $\mathrel{\triangleright}\exists x\,(x=0)$ である。また $\{x=0\}\mathrel{\triangleright}x=0$（\ref[規則 2]{pt:pa-internal-reasoning.2}）である。条件 $x\notin\mathrm{FV}(\chi)$ を外した\ref[規則 9]{pt:pa-internal-reasoning.9} を $\chi\defeq(x=0)$、$\Gamma=\varnothing$ に使うと $\mathrel{\triangleright}x=0$ を得る（$x\notin\mathrm{FV}(\Gamma)$ は満たされている）。\ref[規則 6]{pt:pa-internal-reasoning.6} で $\mathrel{\triangleright}\forall x\,(x=0)$ となる。もし読み替えの原理が成り立てば $\mathsf{Q}\vdash\forall x\,(x=0)$ だが、$\mathcal{N}\models\mathsf{Q}$（\ref{pt:standard-model.1}）でこの文は偽なので、健全性定理に反する。したがって条件を外した規則は、\ref{pt:translation-principle} の Step 2 の確認（\ref{logic:derived-quantifier.2} の条件）を通らない。
+:::
+
+::: problem {#pt:prob-ir-q-two}
+$\mathsf{Q}\vdash\forall x\,(x<\underline{2}\to x=0\vee x=\underline{1})$ を、帰納法を使わない理論の中の推論で示せ。
+:::
+
+::: solution
+$\underline{2}=S(\underline{1})$ である。(O2) に\ref[規則 7]{pt:pa-internal-reasoning.7}（$x\mapsto x$, $y\mapsto\underline{1}$）で $x<S(\underline{1})\leftrightarrow x<\underline{1}\vee x=\underline{1}$ を得る。$\Gamma\defeq\{x<\underline{2}\}$ とおくと、$\leftrightarrow$E と $\to$E で $\Gamma\mathrel{\triangleright}x<\underline{1}\vee x=\underline{1}$ である。$\vee$E で場合に分ける。$x<\underline{1}$ の場合、\ref{pt:ex-ir-q-example} の結論（\ref[規則 1]{pt:pa-internal-reasoning.1}。既知の定理）に\ref[規則 7]{pt:pa-internal-reasoning.7} で $x<\underline{1}\leftrightarrow x=0$ を得て、$x=0$、$\vee$I で $x=0\vee x=\underline{1}$ である。$x=\underline{1}$ の場合は $\vee$I で同じ結論になる。$\to$I と\ref[規則 6]{pt:pa-internal-reasoning.6} で $\mathrel{\triangleright}\forall x\,(x<\underline{2}\to x=0\vee x=\underline{1})$ を得て、\ref{pt:translation-principle} より結論を得る。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
