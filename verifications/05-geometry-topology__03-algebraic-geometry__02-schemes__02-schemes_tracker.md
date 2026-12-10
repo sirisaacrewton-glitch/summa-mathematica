@@ -19,6 +19,7 @@
 - **Detail:** The remark states that Spec is the right adjoint of Γ: LRS → Ring^{op}. But theorem ag:morphisms-to-affine gives Hom_{LRS}(X, Spec A) ≅ Hom_{Ring}(A, Γ(X, O_X)), i.e. Hom_{LRS}(X, Spec A) ≅ Hom_{Ring^{op}}(Γ(X,O_X), A). This exhibits Spec as the LEFT adjoint of Γ (viewed as a functor LRS → Ring^{op}), not the right adjoint. The claim 'Spec は Γ の右随伴' is the opposite of what the theorem proves.
 - **Proposed fix:** Spec is the left adjoint of the global-sections functor $\Gamma:\mathrm{LRS}\to\mathbf{Ring}^{\mathrm{op}}$ (equivalently, $\Gamma$ is right adjoint to $\operatorname{Spec}$): the adjunction is $\operatorname{Hom}_{\mathrm{LRS}}(X,\operatorname{Spec}A)\cong\operatorname{Hom}_{\mathbf{Ring}^{\mathrm{op}}}(\Gamma(X,\mathcal{O}_{X}),A)$.
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** The remark is correct. An adjunction F ⊣ G means Hom_D(F c, d) ≅ Hom_C(c, G d). With Γ: LRS → Ring^op and Spec: Ring^op → LRS, the theorem gives Hom_{Ring^op}(Γ(X, O_X), A) = Hom_{Ring}(A, Γ(X, O_X)) ≅ Hom_{LRS}(X, Spec A), which is exactly Γ ⊣ Spec: Γ is the left adjoint and Spec is the right adjoint, as the page says. The issue's own displayed isomorphism shows this; it was misread. The page now writes the isomorphism in this form.
 
 ### ISSUE-0002 [Open] h_X(R) = {a : f(a)=0} only for a single equation in n variables
 - **Category:** Supplement/remark error
