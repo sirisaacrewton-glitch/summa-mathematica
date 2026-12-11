@@ -790,3 +790,9 @@
 | dollar-cost averaging / lump-sum investment / harmonic mean | ドルコスト平均法 / 一括投資 / 調和平均 | 定額購入法 / — / — | 2026-12-11（econ:page-dollar-cost-averaging） |
 | rebalancing / buy and hold / diversification return / constant-mix strategy | リバランス / 買い持ち / 分散の利得 / 一定比率の戦略 | リバランシング / バイ・アンド・ホールド / — / — | 2026-12-11（econ:page-rebalancing） |
 | proportional fee / front-end load / tax deferral / tax exemption | 信託報酬型の手数料 / 購入時手数料 / 課税の繰り延べ / 非課税 | 運用管理費用 / 販売手数料 / — / — | 2026-12-11（econ:page-costs-taxes） |
+| entropy / conditional entropy / mutual information / data-processing inequality / Fano's inequality | エントロピー / 条件付きエントロピー / 相互情報量 / データ処理不等式 / ファノの不等式 | — / — / — / — / — | 2026-12-11（info:page-entropy） |
+| prefix code / uniquely decodable / Kraft–McMillan inequality / Huffman code | 語頭符号 / 一意復号可能 / クラフト–マクミランの不等式 / ハフマン符号 | 瞬時符号・接頭符号 / — / — / — | 2026-12-11（info:page-source-coding） |
+| asymptotic equipartition property / typical set / fixed-length code / rate | 漸近等分割性 / 典型集合 / 固定長符号 / 符号化率 | AEP / — / — / レート | 2026-12-11（info:page-typical-sequences） |
+| discrete memoryless channel / channel capacity / binary symmetric channel / binary erasure channel | 離散無記憶通信路 / 通信路容量 / 二元対称通信路 / 二元消失通信路 | — / — / — / — | 2026-12-11（info:page-channel-capacity） |
+| joint typicality / random coding / expurgation / weak converse | 結合典型性 / ランダム符号化 / 符号語の間引き / 弱い逆 | — / — / — / — | 2026-12-11（info:page-channel-coding-theorem） |
+| differential entropy / Gaussian channel / power constraint / signal-to-noise ratio | 微分エントロピー / ガウス通信路 / 電力制約 / 信号対雑音比 | — / AWGN 通信路 / — / SN 比 | 2026-12-11（info:page-differential-entropy） |
