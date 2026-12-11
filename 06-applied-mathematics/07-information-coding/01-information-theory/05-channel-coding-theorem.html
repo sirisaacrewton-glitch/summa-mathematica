@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>通信路符号化定理 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/07-information-coding/01-information-theory/05-channel-coding-theorem.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 通信路符号化定理 {#info:page-channel-coding-theorem keywords="(M,n) channel code, rate log M / n, maximal and average error probability, achievable rate, jointly typical set, joint AEP: independent pair is jointly typical with probability <= 2^{-n(I-3 epsilon)}, random coding, typical-set decoding, expurgation, Shannon's channel coding theorem: every R < C is achievable, weak converse via Fano: P_e >= 1 - C/R - 1/(nR), I(X^n;Y^n) <= nC for memoryless channels"}
+
+前のページ（\ref{info:page-channel-capacity}）で、通信路の容量 $C$ を相互情報量の最大値として定めた。このページでは、シャノンの**通信路符号化定理**を証明する。$C$ より小さい任意の符号化率で、誤りの確率をいくらでも小さくしながら通信できる（達成可能性）。逆に、$C$ より大きい符号化率では、誤りの確率は $0$ から離れたままである（逆定理）。達成可能性の証明は、符号語をでたらめに選ぶという**ランダム符号化**の議論で、具体的なよい符号を一つも作らずに、よい符号の存在を示す。具体的な符号の構成は、符号理論の系列（\ref[ブロック符号]{code:page-block-codes} 以降）の主題である。
+
+## 記法と定義の確認 {#info:sec-ch-notation}
+
+::: notation
+- $W$ は有限集合 $\mathcal X$ から $\mathcal Y$ への\ref{info:dmc}、$C=C(W)$ はその容量（\ref{info:channel-capacity}）。$W^{n}(y^{n}\mid x^{n})=\prod_{i}W(y_{i}\mid x_{i})$。
+- 入力分布 $p$ について、$(X,Y)$ は同時分布 $p(x)W(y\mid x)$ をもつ確率変数の組で、$q$ は $Y$ の分布である。$H(X)$、$H(Y)$、$H(X,Y)$、$I\defeq I(X;Y)$ はこの組についての量である。
+- 長さ $n$ の列には、各座標ごとの積の確率 $p(x^{n})=\prod p(x_{i})$、$q(y^{n})=\prod q(y_{i})$、$p(x^{n},y^{n})=\prod p(x_{i})W(y_{i}\mid x_{i})$ を使う。
+- チェビシェフの不等式と \ref{info:aep} の証明の型を、このページでも使う。
+:::
+
+## 通信路符号 {#info:sec-ch-codes}
+
+::: definition 通信路符号と誤り確率 {#info:channel-code keywords="(M,n) code: encoder f : {1..M} -> X^n (codewords), decoder phi : Y^n -> {1..M}; lambda_m = P(phi(Y^n) != m | X^n = f(m)); maximal error max_m lambda_m; average error (1/M) sum lambda_m; rate (log M)/n" index="通信路符号|つうしんろふごう, 符号語|ふごうご, 最大誤り確率|さいだいあやまりかくりつ, 平均誤り確率|へいきんあやまりかくりつ" refname="通信路符号と誤り確率"}
+$M\ge1$、$n\ge1$ とする。**$(M,n)$ 符号**とは、写像の組 $f:\{1,\dots,M\}\to\mathcal X^{n}$（**符号化器**、$f(m)$ を**符号語**という）と $\varphi:\mathcal Y^{n}\to\{1,\dots,M\}$（**復号器**）である。メッセージ $m$ を送ったときの誤り確率を
+$$
+\lambda_{m}\defeq\sum_{y^{n}:\varphi(y^{n})\neq m}W^{n}(y^{n}\mid f(m))
+$$
+とし、$\lambda_{\max}\defeq\max_{m}\lambda_{m}$ を**最大誤り確率**、$\bar\lambda\defeq\frac1M\sum_{m}\lambda_{m}$ を**平均誤り確率**、$\frac{\log M}n$ を符号の**符号化率**という。
+:::
+
+::: intuition
+$M$ 通りのメッセージのどれかを、通信路を $n$ 回使って送る。通信路 1 回あたり $\frac{\log M}n$ ビットを送っていることになる。
+:::
+
+::: definition 達成可能な符号化率 {#info:achievable-rate keywords="R is achievable if there are (M_n, n) codes with M_n >= 2^{nR} and maximal error -> 0" index="達成可能な符号化率|たっせいかのうなふごうかりつ" refname="達成可能な符号化率"}
+$R>0$ について、$M_{n}\ge2^{nR}$ をみたす $(M_{n},n)$ 符号の列で $\lambda_{\max}^{(n)}\to0$（$n\to\infty$）となるものが存在するとき、$R$ は**達成可能**であるという。
+:::
+
+## 結合典型集合 {#info:sec-ch-joint-typicality}
+
+::: definition 結合典型集合 {#info:jointly-typical-set keywords="A_epsilon^(n) = pairs (x^n, y^n) with -(1/n) log p(x^n), -(1/n) log q(y^n), -(1/n) log p(x^n, y^n) each within epsilon of H(X), H(Y), H(X,Y)" index="結合典型集合|けつごうてんけいしゅうごう" refname="結合典型集合"}
+$\varepsilon>0$ について、次の 3 条件をすべてみたす $(x^{n},y^{n})\in\mathcal X^{n}\times\mathcal Y^{n}$ 全体を $A_{\varepsilon}^{(n)}$ と書き、**結合典型集合**という。
+$$
+\Bigl\vert-\tfrac1n\log p(x^{n})-H(X)\Bigr\vert\le\varepsilon,\quad\Bigl\vert-\tfrac1n\log q(y^{n})-H(Y)\Bigr\vert\le\varepsilon,\quad\Bigl\vert-\tfrac1n\log p(x^{n},y^{n})-H(X,Y)\Bigr\vert\le\varepsilon.
+$$
+（確率が $0$ の列では左辺が $+\infty$ で、条件はみたされないと約束する。）
+:::
+
+::: intuition
+入力の列も、出力の列も、その二つの組も、それぞれの意味で典型的であるような組である。通信路を通った本物の組はほとんど確実にこれに入るが、でたらめに選んだ無関係な組はめったに入らない。
+:::
+
+::: theorem 結合漸近等分割性 {#info:joint-aep keywords="(1) P((X^n, Y^n) in A) -> 1 for (X^n, Y^n) i.i.d. p(x)W(y|x); (2) |A| <= 2^{n(H(X,Y)+epsilon)}; (3) if X~^n ~ p^n and Y~^n ~ q^n are independent then P((X~^n, Y~^n) in A) <= 2^{-n(I(X;Y) - 3 epsilon)}" index="結合漸近等分割性|けつごうぜんきんとうぶんかつせい" refname="結合漸近等分割性"}
+$\varepsilon>0$、$A\defeq A_{\varepsilon}^{(n)}$ とする。
+1. $(X_{i},Y_{i})$（$i=1,\dots,n$）が独立に同時分布 $p(x)W(y\mid x)$ に従うなら、$P((X^{n},Y^{n})\in A)\to1$（$n\to\infty$）。
+2. $\abs{A}\le2^{n(H(X,Y)+\varepsilon)}$。
+3. $\tilde X^{n}$ が $p^{n}$ に、$\tilde Y^{n}$ が $q^{n}$ に従い、$\tilde X^{n}$ と $\tilde Y^{n}$ が独立なら、$P((\tilde X^{n},\tilde Y^{n})\in A)\le2^{-n(I-3\varepsilon)}$。
+:::
+
+::: intuition
+3 が鍵である。周辺の分布は本物と同じでも、無関係に選んだ組が結合典型的になる確率は、相互情報量 $I$ に応じて指数的に小さい。受信者は、届いた出力と「結合典型的」な符号語を探す。本物の符号語は見つかり、偽物の符号語がたまたま見つかる確率は $2^{-nI}$ 程度である。
+:::
+
+::: proof
+**Step 1（1：3 つの標本平均）.** 【主張：3 条件のそれぞれが破れる確率は $0$ に収束】$(X_{i},Y_{i})$ は確率 $1$ で $p(x)W(y\mid x)>0$ となる値をとり、そのとき $p(X_{i})>0$、$q(Y_{i})>0$ でもある。よって $-\log p(X_{i})$、$-\log q(Y_{i})$、$-\log p(X_{i},Y_{i})$ は確率 $1$ で有限個の有限値をとる独立同分布の確率変数の列で、平均はそれぞれ $H(X)$、$H(Y)$、$H(X,Y)$ である（$Y_{i}$ の分布が $q$ であることは $q(y)=\sum_{x}p(x)W(y\mid x)$ による）。\ref{info:aep} の証明と同じくチェビシェフの不等式を使うと、3 条件のそれぞれが破れる確率は $\frac{\sigma_{k}^{2}}{n\varepsilon^{2}}$（$\sigma_{k}^{2}$ は対応する分散、$k=1,2,3$）以下である。
+
+**Step 2（1：まとめる）.** 3 つの事象の和の確率は確率の和以下なので、$P((X^{n},Y^{n})\notin A)\le\frac{\sigma_{1}^{2}+\sigma_{2}^{2}+\sigma_{3}^{2}}{n\varepsilon^{2}}\to0$ である。
+
+**Step 3（2）.** $A$ の各元は $p(x^{n},y^{n})\ge2^{-n(H(X,Y)+\varepsilon)}$ をみたすので、$1\ge\sum_{A}p(x^{n},y^{n})\ge\abs{A}2^{-n(H(X,Y)+\varepsilon)}$ である。
+
+**Step 4（3）.** 【主張：$A$ 上で $p(x^{n})q(y^{n})\le2^{-n(H(X)+H(Y)-2\varepsilon)}$ を足し上げる】独立性から $P((\tilde X^{n},\tilde Y^{n})\in A)=\sum_{(x^{n},y^{n})\in A}p(x^{n})q(y^{n})$ である。$A$ の定義の第 1・第 2 条件から各項は $2^{-n(H(X)-\varepsilon)}2^{-n(H(Y)-\varepsilon)}$ 以下で、項の数は 2 から $2^{n(H(X,Y)+\varepsilon)}$ 以下である。$H(X)+H(Y)-H(X,Y)=I$（\ref{info:chain-rule} と相互情報量の定義）なので、和は $2^{-n(I-3\varepsilon)}$ 以下である。
+:::
+
+## 達成可能性 {#info:sec-ch-achievability}
+
+::: lemma 平均誤りから最大誤りへ {#info:expurgation keywords="from an (M,n) code with average error lambda-bar one gets a (ceil(M/2), n) code with maximal error <= 2 lambda-bar by discarding the worst half of the codewords" index="符号語の間引き|ふごうごのまびき" refname="平均誤りから最大誤りへ"}
+平均誤り確率 $\bar\lambda$ の $(M,n)$ 符号から、最大誤り確率 $2\bar\lambda$ 以下の $(\lceil M/2\rceil,n)$ 符号が作れる。
+:::
+
+::: intuition
+平均が小さければ、悪いメッセージは少ない。悪い半分を捨てればよい。
+:::
+
+::: proof
+**Step 1（悪いメッセージの数）.** 【主張：$\lambda_{m}>2\bar\lambda$ となる $m$ は $M/2$ 個未満】そのような $m$ の数を $k$ とすると $M\bar\lambda=\sum_{m}\lambda_{m}>k\cdot2\bar\lambda$ なので、$\bar\lambda>0$ なら $k<M/2$ である（$\bar\lambda=0$ なら $k=0$）。
+
+**Step 2（間引き）.** よって $\lambda_{m}\le2\bar\lambda$ となる $m$ は $M-k>M/2$ 個、つまり $\lceil M/2\rceil$ 個以上ある。そのうち $\lceil M/2\rceil$ 個を選び、それらの符号語だけを使う。復号器は元の $\varphi$ で、値が捨てたメッセージになった出力は、残したメッセージのどれかに写し直す。写し直しは、残したメッセージ $m$ について $\varphi(y^{n})=m$ となる出力の集合を広げるだけなので、$m$ の誤り確率は増えない。
+:::
+
+::: theorem 通信路符号化定理（達成可能性） {#info:channel-coding-achievability keywords="Shannon: every rate R < C is achievable; proof by random coding with i.i.d. codewords from a capacity-achieving p and joint-typicality decoding" index="通信路符号化定理|つうしんろふごうかていり, シャノンの通信路符号化定理|しゃのんのつうしんろふごうかていり, ランダム符号化|らんだむふごうか" refname="通信路符号化定理（達成可能性）"}
+$0<R<C$ なら、$R$ は達成可能である。
+:::
+
+::: intuition
+符号語をすべてでたらめに選んでも、平均すればよく働く。平均がよいなら、よく働く符号が少なくとも一つある。
+:::
+
+::: proof
+**Step 1（準備）.** $p$ を $I(p;W)=C$ となる入力分布とする（\ref{info:capacity-basic} で存在する）。$R'\defeq\frac{R+C}2$、$\varepsilon\defeq\frac{C-R'}4>0$ とし、$M\defeq\lceil2^{nR'}\rceil$ とおく。$A\defeq A_{\varepsilon}^{(n)}$ はこの $p$ と $W$ についての結合典型集合である。
+
+**Step 2（ランダムな符号と復号器）.** 【主張：符号語を独立に $p^{n}$ から選ぶ】確率変数 $\mathbf X(1),\dots,\mathbf X(M)\in\mathcal X^{n}$ を、互いに独立にそれぞれ $p^{n}$ に従うようにとり、符号化器を $f(m)\defeq\mathbf X(m)$ とする。復号器は、受信した $y^{n}$ について「$(\mathbf X(m),y^{n})\in A$ となる $m$ がちょうど一つならその $m$、そうでなければ $1$」と定める。こうして、符号 $\mathcal C=(\mathbf X(1),\dots,\mathbf X(M))$ に依存する誤り確率 $\lambda_{m}(\mathcal C)$ が定まる。
+
+**Step 3（誤りの事象）.** 【主張：$\lambda_{m}(\mathcal C)\le P(E_{m}^{c}\mid\mathcal C)+\sum_{m'\neq m}P(E_{m'}\mid\mathcal C)$】メッセージ $m$ を送り、出力 $Y^{n}$ が $W^{n}(\cdot\mid\mathbf X(m))$ に従うとする。$E_{k}\defeq\{(\mathbf X(k),Y^{n})\in A\}$ とおく。復号が $m$ にならないのは、$E_{m}$ が起こらないか、ある $m'\neq m$ で $E_{m'}$ が起こるときに限られる（$E_{m}$ が起こり他のどの $E_{m'}$ も起こらなければ、復号は $m$）。事象の和の確率の評価から主張を得る。
+
+**Step 4（符号について平均する）.** 【主張：$E[\lambda_{m}(\mathcal C)]\le\delta_{n}+(M-1)2^{-n(C-3\varepsilon)}$、$\delta_{n}\to0$】符号のランダムさについても平均をとる。このとき $(\mathbf X(m),Y^{n})$ の各座標は独立に $p(x)W(y\mid x)$ に従うので、\ref{info:joint-aep} の 1 から $\delta_{n}\defeq P(E_{m}^{c})\to0$ である（$\delta_{n}$ は $m$ によらない）。$m'\neq m$ なら、$\mathbf X(m')$ は $(\mathbf X(m),Y^{n})$ と独立で $p^{n}$ に従い、$Y^{n}$ の分布は $q^{n}$ である（各座標が独立に $q$ に従う）。よって \ref{info:joint-aep} の 3 から $P(E_{m'})\le2^{-n(C-3\varepsilon)}$ である（$I=C$）。
+
+**Step 5（平均誤り確率）.** $M-1<2^{nR'}$ なので、Step 4 から
+$$
+E\Bigl[\frac1M\sum_{m}\lambda_{m}(\mathcal C)\Bigr]\le\delta_{n}+2^{nR'}2^{-n(C-3\varepsilon)}=\delta_{n}+2^{-n\varepsilon}
+$$
+である（$R'-C+3\varepsilon=-4\varepsilon+3\varepsilon=-\varepsilon$）。確率変数の期待値がある値以下なら、その値以下の値をとる標本点が存在するので、平均誤り確率が $\delta_{n}+2^{-n\varepsilon}$ 以下の $(M,n)$ 符号（決まった符号）が存在する。
+
+**Step 6（最大誤りへ）.** \ref{info:expurgation} で、最大誤り確率が $2(\delta_{n}+2^{-n\varepsilon})\to0$ 以下の $(M_{n},n)$ 符号、$M_{n}\defeq\lceil M/2\rceil\ge2^{nR'-1}$ が得られる。$n(R'-R)\ge1$ となる $n$ では $M_{n}\ge2^{nR}$ である。それより小さい有限個の $n$ では、$M_{n}\ge2^{nR}$ をみたす任意の符号を使えばよい（極限には影響しない）。
+
+::: hypcheck
+- **容量を達成する $p$**：Step 1 で使った。存在は有限性とコンパクト性による（\ref{info:capacity-basic}）。$I(p;W)$ が $C$ に近い任意の $p$ でも、$\varepsilon$ を小さくとれば同じ証明が通る。
+- **無記憶性**：Step 4 で、$(\mathbf X(m),Y^{n})$ の座標が独立同分布になることに使った。
+- **符号語の独立性**：Step 4 で $\mathbf X(m')$ と $Y^{n}$ の独立性に使った。対ごとの独立性で十分である（線形符号のランダムな選び方でも同じ議論ができる理由）。
+- **反例の確認**：$R\ge C$ では Step 5 の $2^{n(R'-C+3\varepsilon)}$ が $0$ に収束しない。
+:::
+:::
+
+## 逆定理 {#info:sec-ch-converse}
+
+::: lemma 無記憶通信路の相互情報量 {#info:memoryless-mutual-information keywords="for any input distribution on X^n, I(X^n; Y^n) <= sum I(X_i; Y_i) <= nC" index="無記憶通信路の相互情報量|むきおくつうしんろのそうごじょうほうりょう" refname="無記憶通信路の相互情報量"}
+$X^{n}$ を $\mathcal X^{n}$ に値をとる任意の確率変数とし、$X^{n}=x^{n}$ のもとで $Y^{n}$ が $W^{n}(\cdot\mid x^{n})$ に従うとする。このとき $I(X^{n};Y^{n})\le\sum_{i=1}^{n}I(X_{i};Y_{i})\le nC$ である。
+:::
+
+::: intuition
+入力の記号どうしを相関させても、通信路は各記号を別々に扱うので、1 回あたり $C$ より多くは運べない。
+:::
+
+::: proof
+**Step 1（条件付きエントロピーは和に分かれる）.** 【主張：$H(Y^{n}\mid X^{n})=\sum_{i}H(Y_{i}\mid X_{i})$】$X^{n}=x^{n}$ のもとで $Y_{1},\dots,Y_{n}$ は独立で、$Y_{i}$ の分布は $W(\cdot\mid x_{i})$ である。独立な確率変数の組のエントロピーは、\ref{info:chain-rule}の各項で条件が効かない（独立なら条件付き分布が条件によらない）ので和になり、$H(Y^{n}\mid X^{n}=x^{n})=\sum_{i}H(W(\cdot\mid x_{i}))$ である。$x^{n}$ について平均すると、$\sum_{i}E[H(W(\cdot\mid X_{i}))]=\sum_{i}H(Y_{i}\mid X_{i})$ である（$X_{i}=x$ のもとで $Y_{i}$ の分布は $W(\cdot\mid x)$）。
+
+**Step 2（劣加法性）.** 連鎖律と「条件をつけるとエントロピーは減る」（\ref{info:mutual-information-nonnegative}）から $H(Y^{n})=\sum_{i}H(Y_{i}\mid Y_{1},\dots,Y_{i-1})\le\sum_{i}H(Y_{i})$ である。
+
+**Step 3（結論）.** $I(X^{n};Y^{n})=H(Y^{n})-H(Y^{n}\mid X^{n})\le\sum_{i}(H(Y_{i})-H(Y_{i}\mid X_{i}))=\sum_{i}I(X_{i};Y_{i})$ である。各 $(X_{i},Y_{i})$ の同時分布は（$X_{i}$ の分布）$\times W$ の形なので、$I(X_{i};Y_{i})\le C$ である。
+:::
+
+::: theorem 通信路符号化定理（弱い逆） {#info:channel-coding-converse keywords="for any (M,n) code with M >= 2 and uniformly distributed message, average error lambda-bar >= 1 - (nC + 1)/log M; so if M >= 2^{nR} with R > C then lambda-bar >= 1 - C/R - 1/(nR), and no R > C is achievable" index="通信路符号化定理の逆|つうしんろふごうかていりのぎゃく" refname="通信路符号化定理（弱い逆）"}
+$M\ge2$ とする。任意の $(M,n)$ 符号について
+$$
+\bar\lambda\ge1-\frac{nC+1}{\log M}
+$$
+である。特に、$M\ge2^{nR}$、$R>C$ なら $\bar\lambda\ge1-\frac CR-\frac1{nR}$ で、$R>C$ は達成可能でない。
+:::
+
+::: intuition
+送ったメッセージの不確かさ $\log M$ ビットのうち、通信路を通って受信者に届く情報は $nC$ ビット以下である。残りは、ファノの不等式によって、誤り確率の下界に化ける。
+:::
+
+::: proof
+**Step 1（確率モデル）.** メッセージ $U$ を $\{1,\dots,M\}$ 上の一様分布に従う確率変数とし、$X^{n}\defeq f(U)$、$X^{n}$ のもとで $Y^{n}$ は $W^{n}(\cdot\mid X^{n})$ に従うとする。$P(\varphi(Y^{n})\neq U)=\frac1M\sum_{m}\lambda_{m}=\bar\lambda$ である。
+
+**Step 2（ファノ）.** 【主張：$H(U\mid Y^{n})\le1+\bar\lambda\log M$】\ref{info:fano-inequality} を、推定 $\varphi(Y^{n})$ と $U$（値の数 $M\ge2$）に使う。
+
+**Step 3（データ処理）.** 【主張：$I(U;Y^{n})\le nC$】$Y^{n}$ の条件付き分布は $X^{n}$ だけで決まり $U$ によらないので、$U\to X^{n}\to Y^{n}$ はマルコフ連鎖（\ref{info:markov-chain-xyz}）であり、条件付き独立の定義は対称なので $Y^{n}\to X^{n}\to U$ もマルコフ連鎖である。\ref{info:data-processing-inequality} から $I(Y^{n};U)\le I(Y^{n};X^{n})$ で、\ref{info:memoryless-mutual-information} から右辺は $nC$ 以下である。
+
+**Step 4（合わせる）.** $\log M=H(U)=H(U\mid Y^{n})+I(U;Y^{n})\le1+\bar\lambda\log M+nC$ である。両辺を $\log M>0$ で割って整理すると主張の不等式を得る。$M\ge2^{nR}$ なら $\log M\ge nR$ なので、$\frac{nC+1}{\log M}\le\frac CR+\frac1{nR}$ である。$R>C$ なら右辺の下界は $1-\frac CR>0$ に収束するので、$\lambda_{\max}\ge\bar\lambda$ も $0$ に収束しない。
+
+::: hypcheck
+- **一様なメッセージ**：Step 1 で $H(U)=\log M$ と $P(\text{誤り})=\bar\lambda$ のために使った。
+- **無記憶性**：\ref{info:memoryless-mutual-information} の Step 1 で使った。記憶のある通信路では一般に $nC$ が別の量に替わる。
+- **帰還がないこと**：$X_{i}$ が過去の出力に依存しない（符号化器は $U$ だけの関数）ことを使った。帰還があっても離散無記憶通信路の容量は増えないことが知られている（ここでは証明しない）。
+- **強い逆**：実際には $R>C$ で $\bar\lambda\to1$ が成り立つ（ウォルフォヴィッツの強い逆定理。ここでは証明しない）。このページの議論は「$0$ に近づかない」ことだけを示す。
+:::
+:::
+
+::: corollary {#info:capacity-operational keywords="the supremum of achievable rates equals C" index="通信路容量の操作的な意味|つうしんろようりょうのそうさてきないみ" refname="容量の操作的な意味"}
+達成可能な符号化率の上限は、ちょうど $C$ である。
+:::
+
+::: proof
+\ref{info:channel-coding-achievability} から $(0,C)$ のすべての $R$ は達成可能で、\ref{info:channel-coding-converse} から $R>C$ は達成可能でない。
+:::
+
+::: example 二元対称通信路の数値
+誤り確率 $\varepsilon=0.11$ の\ref{info:bsc}では $C=1-h(0.11)\approx0.500$ である。よって、1 ビットを送るたびに 11% の確率でビットが反転する通信路でも、通信路 2 回あたり約 1 ビットの割合で、誤りの確率をいくらでも小さくして送れる。同じビットを 3 回繰り返して多数決で復号する単純な方法では、符号化率は $\tfrac13$ に落ちるのに、誤り確率は $3\varepsilon^{2}(1-\varepsilon)+\varepsilon^{3}\approx0.034$ までしか下がらない。
+:::
+
+## 問題 {#info:sec-ch-problems}
+
+::: problem {#info:prob-ch-repetition}
+二元対称通信路（誤り確率 $\varepsilon<\tfrac12$）で、1 ビットを $2k+1$ 回繰り返し、多数決で復号する符号を考える。誤り確率は $k\to\infty$ で $0$ に収束するが、符号化率は $0$ に収束することを示せ。
+:::
+
+::: solution
+受信した $2k+1$ ビットのうち反転したものの数を $S$ とすると、$S$ は二項分布 $B(2k+1,\varepsilon)$ に従い、誤るのは $S\ge k+1$ のときである。$\frac{S}{2k+1}$ は大数の弱法則で $\varepsilon<\tfrac12$ に確率収束するので、$P(S\ge k+1)\le P\bigl(\tfrac S{2k+1}-\varepsilon\ge\tfrac12-\varepsilon\bigr)\to0$ である。符号化率は $\frac{\log2}{2k+1}=\frac1{2k+1}\to0$ である。通信路符号化定理は、符号化率を $C$ 近くに保ったまま誤りを $0$ に近づけられる点で、繰り返し符号よりはるかに強い。
+:::
+
+::: problem {#info:prob-ch-bec-converse}
+消失確率 $\alpha$ の二元消失通信路で、符号化率 $R=0.8$、$\alpha=0.5$ の符号の平均誤り確率の下界を、\ref{info:channel-coding-converse} で $n=1000$ のときに求めよ。
+:::
+
+::: solution
+$C=1-\alpha=0.5$（\ref{info:bec}）なので、$\bar\lambda\ge1-\frac{0.5}{0.8}-\frac1{800}=1-0.625-0.00125=0.37375$ である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 達成可能性の証明は、容量を達成する入力分布の存在に頼ったが、本質的なのは $I(p;W)$ が $R$ を超える $p$ があることだけである。逆の証明は、通信路の有限性を $C<\infty$ のためだけに使う。
+
+**前提を変えると・関連する定理（ここでは証明しない）.**
+- **誤り指数**：$R<C$ のとき、最適な誤り確率は $2^{-nE(R)}$ の速さで $0$ に近づく（ギャラガーの誤り指数。$E(R)>0$）。
+- **情報源と通信路の分離定理**：エントロピー $H$ の情報源を容量 $C$ の通信路で送れるのは、おおむね $H<C$ のときで、そのとき情報源符号化と通信路符号化を別々に設計して最適にできる。
+- **ガウス通信路**：連続値の通信路でも同様の定理が成り立ち、容量は $\tfrac12\log(1+P/N)$ である（\ref[微分エントロピー]{info:page-differential-entropy}）。
+- **具体的な符号**：ランダム符号化の議論は存在しか示さない。容量に近づく具体的な符号として、ターボ符号、LDPC 符号、極符号などが知られている。極符号は E. Arıkan, Channel polarization: a method for constructing capacity-achieving codes for symmetric binary-input memoryless channels, IEEE Trans. Inform. Theory 55 (2009), 3051–3073 で導入され、題名のとおり入力が二元で対称な無記憶通信路の容量を達成する（書誌は 2026-12-11 に arXiv 0807.3917 の書誌ページなどの検索結果で確認。証明の中身は確認していない）。
+
+**高い視点から：高次元の球の詰め込み.** 出力空間 $\mathcal Y^{n}$ の典型的な部分には約 $2^{nH(Y)}$ 個の列があり、一つの符号語から雑音で広がる出力の「雲」は約 $2^{nH(Y\mid X)}$ 個の列からなる。重ならない雲は高々 $2^{n(H(Y)-H(Y\mid X))}=2^{nI}$ 個しか詰められない。これが逆定理の直観で、ランダム符号化は「でたらめに置いても高次元ではほとんど重ならない」ことを示している。比喩で言えば、とても広い部屋に、ぼやけた声で話す人を何人まで入れても会話が混線しないか、という問題である。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \ref[演習]{info:sec-ch-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
