@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>エントロピーと相互情報量 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/07-information-coding/01-information-theory/01-entropy.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# エントロピーと相互情報量 {#info:page-entropy keywords="Shannon entropy H(X) = - sum p log p, bits, joint entropy, conditional entropy, chain rule, relative entropy (Kullback-Leibler divergence) D(p||q) >= 0 (Gibbs inequality), 0 <= H(X) <= log |X|, mutual information I(X;Y) = D(p_XY || p_X p_Y), conditioning reduces entropy, conditional mutual information, chain rule for mutual information, Markov chain, data processing inequality, concavity of entropy, binary entropy function h(p), Fano's inequality"}
+
+確率変数がとる値を知ったとき、平均してどれだけの「情報」を得るか。シャノン（1948）はこれを**エントロピー** $H(X)=-\sum_{x}p(x)\log p(x)$ で測った。このページでは、有限の値をとる確率変数について、エントロピー・条件付きエントロピー・相互情報量・相対エントロピーを定義し、情報理論の基本的な不等式をすべて証明する：相対エントロピーの非負性（ギブスの不等式）、$0\le H(X)\le\log\abs{\mathcal X}$、連鎖律、「条件をつけるとエントロピーは減る」、データ処理不等式、ファノの不等式。これらは、後のページの情報源符号化定理と通信路符号化定理の道具になる。
+
+## 記法と定義の確認 {#info:sec-en-notation}
+
+::: notation
+- 確率変数 $X$ は有限集合 $\mathcal X$（**アルファベット**）に値をとり、$p(x)\defeq P(X=x)$ と書く。$(X,Y)$ の同時分布を $p(x,y)$、$p(x)>0$ のとき条件付き分布を $p(y\mid x)\defeq p(x,y)/p(x)$ と書く（どの確率変数の分布かは引数の文字で区別する）。
+- $\log$ は底 $2$ の対数とし、単位を**ビット**という。自然対数は $\ln$ と書く。$\log y=\frac{\ln y}{\ln2}$。
+- 約束：$0\log0\defeq0$、$0\log\frac0q\defeq0$（$q\ge0$）、$p\log\frac p0\defeq+\infty$（$p>0$）。$t\log t\to0$（$t\downarrow0$）なので、最初の約束は連続性と合う。
+- 基本の不等式：$y>0$ について $\ln y\le y-1$ で、等号は $y=1$ のときに限る。これは $\varphi(y)\defeq y-1-\ln y$ が $\varphi'(y)=1-\frac1y$ から $y=1$ で狭義の最小値 $0$ をとることによる。
+:::
+
+## エントロピー {#info:sec-en-entropy}
+
+::: definition エントロピー {#info:entropy keywords="Shannon entropy H(X) = - sum_x p(x) log p(x) = E[-log p(X)]; joint entropy H(X,Y); binary entropy h(p) = -p log p - (1-p) log(1-p)" index="エントロピー|えんとろぴー, シャノン・エントロピー|しゃのんえんとろぴー, 同時エントロピー|どうじえんとろぴー, 2 値エントロピー関数|にちえんとろぴーかんすう, ビット（情報量）|びっと" refname="エントロピー"}
+1. $X$ の**エントロピー**を $H(X)\defeq-\sum_{x\in\mathcal X}p(x)\log p(x)$ と定める。$p(x)>0$ の項だけの和であり、$H(X)=E[-\log p(X)]$ とも書ける。
+2. 組 $(X,Y)$ を一つの確率変数とみたエントロピー $H(X,Y)\defeq-\sum_{x,y}p(x,y)\log p(x,y)$ を**同時エントロピー**という。3 つ以上でも同様である。
+3. $0\le q\le1$ について $h(q)\defeq-q\log q-(1-q)\log(1-q)$ を **2 値エントロピー関数**という。これは確率 $q$ で $1$、確率 $1-q$ で $0$ をとる確率変数のエントロピーである。
+:::
+
+::: intuition
+$-\log p(x)$ は「確率 $p(x)$ の出来事が起きたと知ったときの驚きの大きさ」で、まれな出来事ほど大きい。エントロピーはその平均で、「結果を知るまでの不確かさ」を測る。公平な硬貨は 1 ビット、必ず表が出る硬貨は 0 ビットである。
+:::
+
+::: definition 相対エントロピー {#info:relative-entropy keywords="Kullback-Leibler divergence D(p||q) = sum_x p(x) log(p(x)/q(x)) for distributions p, q on the same finite set; +infinity if p(x) > 0 = q(x) for some x" index="相対エントロピー|そうたいえんとろぴー, カルバック–ライブラー情報量|かるばっくらいぶらーじょうほうりょう" refname="相対エントロピー"}
+同じ有限集合 $\mathcal X$ 上の確率分布 $p,q$ について、**相対エントロピー**（カルバック–ライブラー情報量）を
+$$
+D(p\Vert q)\defeq\sum_{x\in\mathcal X}p(x)\log\frac{p(x)}{q(x)}
+$$
+と定める（記法の約束に従い、$p(x)>0=q(x)$ となる $x$ があれば $+\infty$）。
+:::
+
+::: intuition
+本当の分布が $p$ なのに $q$ だと思っていたときの「見込み違いの大きさ」である。距離に似ているが、対称ではない。
+:::
+
+::: theorem ギブスの不等式 {#info:gibbs-inequality keywords="D(p||q) >= 0 with equality iff p = q; proof by ln y <= y - 1" index="ギブスの不等式|ぎぶすのふとうしき, 相対エントロピーの非負性|そうたいえんとろぴーのひふせい" refname="ギブスの不等式"}
+$D(p\Vert q)\ge0$ で、等号は $p=q$ のとき、またそのときに限る。
+:::
+
+::: intuition
+見込み違いの大きさは負にならず、見込みが正しいときだけ $0$ になる。
+:::
+
+::: proof
+**Step 1（無限大の場合）.** $p(x)>0=q(x)$ となる $x$ があれば $D=+\infty>0$ で、このとき $p\neq q$。以下、$p(x)>0$ ならば $q(x)>0$ と仮定する。$S\defeq\{x:p(x)>0\}$ とおく。
+
+**Step 2（不等式）.** 【主張：$-D(p\Vert q)\ln2\le\sum_{x\in S}q(x)-1\le0$】基本の不等式を $y=\frac{q(x)}{p(x)}>0$ に使うと、
+$$
+-D(p\Vert q)\ln2=\sum_{x\in S}p(x)\ln\frac{q(x)}{p(x)}\le\sum_{x\in S}p(x)\Bigl(\frac{q(x)}{p(x)}-1\Bigr)=\sum_{x\in S}q(x)-1
+$$
+となる。$q$ は確率分布なので $\sum_{x\in S}q(x)\le1$ である。よって $D(p\Vert q)\ge0$。
+
+**Step 3（等号）.** $D=0$ なら Step 2 の二つの不等号はともに等号である。一つ目が等号であることは、すべての $x\in S$ で $\frac{q(x)}{p(x)}=1$ であることと同値（基本の不等式の等号条件）。このとき $\sum_{x\in S}q(x)=\sum_{x\in S}p(x)=1$ なので、$S$ の外で $q=0$ となり、$p=q$ である。逆に $p=q$ なら各項が $0$ で $D=0$。
+
+::: hypcheck
+- **$q$ が確率分布であること**：Step 2 の最後で $\sum_{x\in S}q(x)\le1$ に使った。$q$ が総和 $1$ を超える測度なら $D$ は負になりうる。
+- **有限性**：$\mathcal X$ が可算でも、和が意味をもてば同じ証明が通る。一般の確率空間での形は \ref{prb:relative-entropy-properties}。
+:::
+:::
+
+::: proposition エントロピーの範囲 {#info:entropy-bounds keywords="0 <= H(X) <= log |X|; H(X) = 0 iff X is a.s. constant; H(X) = log |X| iff X is uniform; log |X| - H(X) = D(p || uniform)" index="エントロピーの最大値|えんとろぴーのさいだいち" refname="エントロピーの範囲"}
+1. $H(X)\ge0$ で、等号は $X$ がある値を確率 $1$ でとるとき、またそのときに限る。
+2. $H(X)\le\log\abs{\mathcal X}$ で、等号は $X$ が $\mathcal X$ 上の一様分布にしたがうとき、またそのときに限る。
+:::
+
+::: intuition
+不確かさは負にならず、結果が決まっているときだけ $0$ になる。値の候補が $n$ 個なら、不確かさが最大になるのは、どれも同じ確からしさのときで、そのとき $\log n$ ビットである。
+:::
+
+::: proof
+**Step 1（1）.** $0<p(x)\le1$ なら $-p(x)\log p(x)\ge0$ で、等号は $p(x)=1$ のときに限る。よって $H(X)\ge0$ で、$H(X)=0$ はすべての $x$ で $p(x)\in\{0,1\}$、すなわちある値を確率 $1$ でとることと同値である。
+
+**Step 2（2）.** 【主張：$\log\abs{\mathcal X}-H(X)=D(p\Vert u)$、$u$ は一様分布】$u(x)=\frac1{\abs{\mathcal X}}$ とおくと
+$$
+D(p\Vert u)=\sum_{x}p(x)\log p(x)+\sum_{x}p(x)\log\abs{\mathcal X}=-H(X)+\log\abs{\mathcal X}
+$$
+である。\ref{info:gibbs-inequality} から右辺は $0$ 以上で、$0$ になるのは $p=u$ のときに限る。
+:::
+
+## 条件付きエントロピーと連鎖律 {#info:sec-en-conditional}
+
+::: definition 条件付きエントロピー {#info:conditional-entropy keywords="H(Y|X=x) = - sum_y p(y|x) log p(y|x); H(Y|X) = sum_x p(x) H(Y|X=x) = - sum_{x,y} p(x,y) log p(y|x) = E[-log p(Y|X)]" index="条件付きエントロピー|じょうけんつきえんとろぴー" refname="条件付きエントロピー"}
+$p(x)>0$ となる $x$ について、$H(Y\mid X=x)\defeq-\sum_{y}p(y\mid x)\log p(y\mid x)$（$X=x$ のもとでの $Y$ の条件付き分布のエントロピー）とし、
+$$
+H(Y\mid X)\defeq\sum_{x:p(x)>0}p(x)H(Y\mid X=x)=-\sum_{x,y}p(x,y)\log p(y\mid x)
+$$
+を $X$ が与えられたときの $Y$ の**条件付きエントロピー**という（二つ目の等号は $p(x)p(y\mid x)=p(x,y)$ による）。$X$ や $Y$ が組 $(X_{1},X_{2})$ などでも同様に定める。
+:::
+
+::: intuition
+$X$ を知ったあとに $Y$ について残る不確かさの平均である。
+:::
+
+::: theorem 連鎖律 {#info:chain-rule keywords="H(X,Y) = H(X) + H(Y|X); H(X_1, ..., X_n) = sum_i H(X_i | X_1, ..., X_{i-1}); H(Y|X) = 0 iff Y is a function of X a.s." index="連鎖律（エントロピー）|れんさりつ" refname="連鎖律"}
+1. $H(X,Y)=H(X)+H(Y\mid X)$。
+2. $H(X_{1},\dots,X_{n})=\sum_{i=1}^{n}H(X_{i}\mid X_{1},\dots,X_{i-1})$（$i=1$ の項は $H(X_{1})$）。
+3. $H(Y\mid X)\ge0$ で、等号は $Y$ が（確率 $1$ で）$X$ の関数であるとき、またそのときに限る。
+:::
+
+::: intuition
+二つのことを同時に知る不確かさは、一つ目を知る不確かさと、一つ目を知ったあとに二つ目について残る不確かさの和である。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：対数の分解】$p(x,y)>0$ なら $p(x)>0$ で、$\log p(x,y)=\log p(x)+\log p(y\mid x)$ である。両辺に $-p(x,y)$ を掛けて $p(x,y)>0$ の組について足すと、左辺は $H(X,Y)$、右辺の第 2 項は $H(Y\mid X)$ になる。第 1 項は $-\sum_{x}\bigl(\sum_{y}p(x,y)\bigr)\log p(x)=H(X)$ である。
+
+**Step 2（2）.** $n$ についての帰納法による。$n=1$ は自明。$(X_{1},\dots,X_{n-1})$ を一つの確率変数とみて 1 を使うと、$H(X_{1},\dots,X_{n})=H(X_{1},\dots,X_{n-1})+H(X_{n}\mid X_{1},\dots,X_{n-1})$ となり、帰納法の仮定と合わせて主張を得る。
+
+**Step 3（3）.** 【主張：$H(Y\mid X)=0$ と「$Y$ が $X$ の関数」は同値】各 $H(Y\mid X=x)\ge0$ と $p(x)>0$ から $H(Y\mid X)\ge0$ である。等号はすべての $x$（$p(x)>0$）で $H(Y\mid X=x)=0$ となることと同値で、\ref{info:entropy-bounds} の 1 から、これは各 $x$ について条件付き分布 $p(\cdot\mid x)$ がある一点 $f(x)$ に集中すること、すなわち $Y=f(X)$（確率 $1$）と同値である。
+:::
+
+## 相互情報量 {#info:sec-en-mutual}
+
+::: definition 相互情報量 {#info:mutual-information keywords="I(X;Y) = H(X) + H(Y) - H(X,Y) = H(X) - H(X|Y) = H(Y) - H(Y|X); conditional mutual information I(X;Y|Z) = H(X|Z) - H(X|Y,Z)" index="相互情報量|そうごじょうほうりょう, 条件付き相互情報量|じょうけんつきそうごじょうほうりょう" refname="相互情報量"}
+1. $I(X;Y)\defeq H(X)+H(Y)-H(X,Y)$ を $X$ と $Y$ の**相互情報量**という。\ref{info:chain-rule} の 1 から、$I(X;Y)=H(X)-H(X\mid Y)=H(Y)-H(Y\mid X)$ である。
+2. $I(X;Y\mid Z)\defeq H(X\mid Z)-H(X\mid Y,Z)$ を、$Z$ が与えられたときの**条件付き相互情報量**という。
+:::
+
+::: intuition
+$Y$ を知ることで、$X$ についての不確かさがどれだけ減るかである。定義から、$X$ と $Y$ について対称である。
+:::
+
+::: theorem 相互情報量の非負性 {#info:mutual-information-nonnegative keywords="I(X;Y) = D(p_{XY} || p_X p_Y) >= 0, equality iff X and Y independent; hence H(X|Y) <= H(X) (conditioning reduces entropy) and H(X,Y) <= H(X) + H(Y); I(X;Y|Z) = sum_z p(z) I(X;Y|Z=z) >= 0, equality iff X, Y conditionally independent given Z" index="条件をつけるとエントロピーは減る|じょうけんをつけるとえんとろぴーはへる, エントロピーの劣加法性|えんとろぴーのれっかほうせい" refname="相互情報量の非負性"}
+1. $I(X;Y)=D(p_{XY}\Vert p_{X}p_{Y})$ である。ここで $p_{X}p_{Y}$ は $(x,y)\mapsto p(x)p(y)$ という積の分布である。
+2. $I(X;Y)\ge0$ で、等号は $X$ と $Y$ が独立なとき、またそのときに限る。特に $H(X\mid Y)\le H(X)$、$H(X,Y)\le H(X)+H(Y)$ である。
+3. $I(X;Y\mid Z)=\sum_{z:p(z)>0}p(z)I(X;Y\mid Z=z)\ge0$ である。ここで $I(X;Y\mid Z=z)$ は、$Z=z$ のもとでの $(X,Y)$ の条件付き分布についての相互情報量である。等号は、$p(z)>0$ となるすべての $z$ で、$Z=z$ のもとで $X$ と $Y$ が独立なとき、またそのときに限る。
+:::
+
+::: intuition
+何かを知って不確かさが増えることは、平均してはない。二つの量が無関係なときだけ、片方を知っても他方の不確かさは減らない。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：$I(X;Y)=\sum p(x,y)\log\frac{p(x,y)}{p(x)p(y)}$】$p(x,y)>0$ の組について $\log\frac{p(x,y)}{p(x)p(y)}=\log p(x,y)-\log p(x)-\log p(y)$ である。これに $p(x,y)$ を掛けて足すと、\ref{info:chain-rule} の Step 1 と同じ周辺化により $-H(X,Y)+H(X)+H(Y)=I(X;Y)$ となる。$p(x,y)>0$ なら $p(x)p(y)>0$ なので、無限大の項はない。
+
+**Step 2（2）.** 1 と \ref{info:gibbs-inequality} から $I(X;Y)\ge0$ で、等号は $p(x,y)=p(x)p(y)$（すべての $x,y$）、すなわち独立と同値である。$I(X;Y)=H(X)-H(X\mid Y)\ge0$ と $I(X;Y)=H(X)+H(Y)-H(X,Y)\ge0$ から残りの不等式が従う。
+
+**Step 3（3）.** 【主張：条件付き相互情報量は条件ごとの相互情報量の平均】$H(X\mid Z)=\sum_{z}p(z)H(X\mid Z=z)$（定義）である。$H(X\mid Y,Z)$ は、$(y,z)$ ごとの和を $z$ ごとにまとめると $\sum_{z}p(z)\sum_{y}p(y\mid z)H(X\mid Y=y,Z=z)$ と書け、内側の和は $Z=z$ のもとでの条件付き分布についての $H(X\mid Y)$ である。差をとると $I(X;Y\mid Z)=\sum_{z}p(z)I(X;Y\mid Z=z)$ となる。各項は 2 から $0$ 以上で、和が $0$ になるのは $p(z)>0$ の各 $z$ で項が $0$、すなわち条件付きで独立なときに限る。
+
+::: hypcheck
+- **有限性**：すべての和が有限和であることを使った。可算無限の値をとる場合は、エントロピーが有限であることを仮定すれば同じ議論が通る。
+:::
+:::
+
+::: proposition 相互情報量の連鎖律 {#info:mutual-information-chain-rule keywords="I(X; Y, Z) = I(X; Z) + I(X; Y | Z); more generally I(X; Y_1, ..., Y_n) = sum_i I(X; Y_i | Y_1, ..., Y_{i-1})" index="相互情報量の連鎖律|そうごじょうほうりょうのれんさりつ" refname="相互情報量の連鎖律"}
+$I(X;Y,Z)=I(X;Z)+I(X;Y\mid Z)$ である（左辺は $X$ と組 $(Y,Z)$ の相互情報量）。帰納的に $I(X;Y_{1},\dots,Y_{n})=\sum_{i=1}^{n}I(X;Y_{i}\mid Y_{1},\dots,Y_{i-1})$ である。
+:::
+
+::: proof
+**Step 1.** 定義から $I(X;Y,Z)=H(X)-H(X\mid Y,Z)=\bigl(H(X)-H(X\mid Z)\bigr)+\bigl(H(X\mid Z)-H(X\mid Y,Z)\bigr)$ で、右辺の二つの括弧はそれぞれ $I(X;Z)$ と $I(X;Y\mid Z)$ である。一般の場合は、$Z=(Y_{1},\dots,Y_{n-1})$, $Y=Y_{n}$ として帰納法を使う（条件付きの形 $I(X;Y,Z\mid W)=I(X;Z\mid W)+I(X;Y\mid Z,W)$ も同じ式変形で成り立つ）。
+:::
+
+## データ処理不等式 {#info:sec-en-data-processing}
+
+::: definition 三つの確率変数のマルコフ連鎖 {#info:markov-chain-xyz keywords="X -> Y -> Z: X and Z conditionally independent given Y, i.e. p(x,y,z) = p(x,y) p(z|y); in particular if Z = g(Y)" index="マルコフ性（三つの確率変数）|まるこふせい" refname="三つの確率変数のマルコフ連鎖"}
+$p(y)>0$ となるすべての $y$ で、$Y=y$ のもとで $X$ と $Z$ が独立なとき、$X\to Y\to Z$ はマルコフ連鎖をなすという。$Z=g(Y)$（$g$ は関数）なら、$X\to Y\to Z$ はマルコフ連鎖である（$Y=y$ のもとで $Z$ は定数だから）。
+:::
+
+::: theorem データ処理不等式 {#info:data-processing-inequality keywords="if X -> Y -> Z is a Markov chain then I(X;Z) <= I(X;Y); in particular I(X; g(Y)) <= I(X;Y): processing cannot increase information" index="データ処理不等式|でーたしょりふとうしき" refname="データ処理不等式"}
+$X\to Y\to Z$ がマルコフ連鎖なら $I(X;Z)\le I(X;Y)$ である。特に、任意の関数 $g$ について $I(X;g(Y))\le I(X;Y)$ である。
+:::
+
+::: intuition
+観測したデータをどのように加工しても、元の量についての情報は増えない。増えるように見えるのは、加工の中に別の情報源が入っているときだけである。
+:::
+
+::: proof
+**Step 1（二通りの展開）.** 【主張：$I(X;Y)+I(X;Z\mid Y)=I(X;Z)+I(X;Y\mid Z)$】\ref{info:mutual-information-chain-rule} を、組 $(Y,Z)$ の二つの順序で使うと、両辺はともに $I(X;Y,Z)$ に等しい。
+
+**Step 2（マルコフ性）.** \ref{info:mutual-information-nonnegative} の 3 から、$I(X;Z\mid Y)=0$ はマルコフ性と同値である。また $I(X;Y\mid Z)\ge0$ である。
+
+**Step 3（結論）.** Step 1 と Step 2 から $I(X;Y)=I(X;Z)+I(X;Y\mid Z)\ge I(X;Z)$ である。後半は \ref{info:markov-chain-xyz} の注意による。
+
+::: hypcheck
+- **マルコフ性**：Step 2 で $I(X;Z\mid Y)=0$ に使った。マルコフ性がないと結論は成り立たない：$X,Y$ を独立な公平な硬貨とし $Z\defeq X$ とすると、$I(X;Y)=0$ だが $I(X;Z)=H(X)=1$ である（$Y=y$ のもとで $X$ と $Z=X$ は独立でない）。
+:::
+:::
+
+## エントロピーの凹性とファノの不等式 {#info:sec-en-fano}
+
+::: proposition エントロピーの凹性 {#info:entropy-concave keywords="H is concave on the simplex of distributions: H(lambda p + (1-lambda) q) >= lambda H(p) + (1-lambda) H(q); h is concave with maximum h(1/2) = 1" index="エントロピーの凹性|えんとろぴーのおうせい" refname="エントロピーの凹性"}
+$\mathcal X$ 上の分布 $p,q$ と $0\le\lambda\le1$ について、分布のエントロピーを $H(\cdot)$ と書くと $H(\lambda p+(1-\lambda)q)\ge\lambda H(p)+(1-\lambda)H(q)$ である。特に $h$ は $[0,1]$ で凹で、最大値は $h(\frac12)=1$ である。
+:::
+
+::: intuition
+二つの分布を混ぜると、「どちらの分布から引いたか」という不確かさが加わるので、不確かさは平均より減らない。
+:::
+
+::: proof
+**Step 1（混合の表現）.** 【主張：混合分布は二段階の抽選で実現できる】確率 $\lambda$ で $1$、$1-\lambda$ で $2$ をとる $\Theta$ を作り、$\Theta=1$ なら分布 $p$、$\Theta=2$ なら $q$ にしたがう $X$ を引く（$0<\lambda<1$ とする。端点では主張は自明）。$X$ の分布は $\lambda p+(1-\lambda)q$ である。
+
+**Step 2（条件をつける）.** \ref{info:mutual-information-nonnegative} の 2 から $H(X)\ge H(X\mid\Theta)=\lambda H(p)+(1-\lambda)H(q)$ である。
+
+**Step 3（$h$）.** $h(q)$ は 2 点上の分布 $(q,1-q)$ のエントロピーなので、凹性は上から従う。\ref{info:entropy-bounds} の 2 から、最大値は一様分布のときの $\log2=1$ である。
+:::
+
+::: theorem ファノの不等式 {#info:fano-inequality keywords="if X-hat = g(Y) estimates X with error probability P_e = P(X-hat != X), then H(X|Y) <= h(P_e) + P_e log(|X| - 1) <= 1 + P_e log |X|" index="ファノの不等式|ふぁののふとうしき" refname="ファノの不等式"}
+$\abs{\mathcal X}\ge2$ とし、$g$ を $Y$ の値域から $\mathcal X$ への関数、$\hat X\defeq g(Y)$、$P_{e}\defeq P(\hat X\neq X)$ とする。このとき
+$$
+H(X\mid Y)\le h(P_{e})+P_{e}\log(\abs{\mathcal X}-1)
+$$
+である。特に $H(X\mid Y)\le1+P_{e}\log\abs{\mathcal X}$ である。
+:::
+
+::: intuition
+観測 $Y$ から $X$ をほとんど誤りなく当てられるなら、$Y$ を知ったあとに $X$ について残る不確かさは小さいはずである。逆に言えば、残る不確かさが大きいなら、どんな推定方法でも誤りの確率は小さくできない。通信路符号化定理の「逆」はこの形で使う。
+:::
+
+::: proof
+**Step 1（誤りの指示変数）.** 【主張：$H(X\mid Y)=H(E\mid Y)+H(X\mid E,Y)$】$E\defeq1$（$\hat X\neq X$ のとき）、$E\defeq0$（それ以外）とおく。$p(y)>0$ となる $y$ を固定し、$Y=y$ のもとでの条件付き分布について \ref{info:chain-rule} の 1 を組 $(X,E)$ に二通りに使うと、
+$$
+H(X\mid Y=y)+H(E\mid X,Y=y)=H(E\mid Y=y)+H(X\mid E,Y=y)
+$$
+となる。$Y=y$ のもとで $E$ は $X$ の関数（$E=1\iff X\neq g(y)$）なので、\ref{info:chain-rule} の 3 から左辺の第 2 項は $0$ である。$p(y)$ を掛けて $y$ について足すと主張を得る。
+
+**Step 2（第 1 項）.** \ref{info:mutual-information-nonnegative} の 2 から $H(E\mid Y)\le H(E)=h(P_{e})$ である。
+
+**Step 3（第 2 項）.** 【主張：$H(X\mid E,Y)\le P_{e}\log(\abs{\mathcal X}-1)$】$H(X\mid E,Y)=\sum_{e,y}P(E=e,Y=y)H(X\mid E=e,Y=y)$ である。$E=0$ かつ $Y=y$ のもとでは $X=g(y)$ と決まるので、エントロピーは $0$ である。$E=1$ かつ $Y=y$ のもとでは $X$ は $\mathcal X\setminus\{g(y)\}$（$\abs{\mathcal X}-1$ 個）に値をとるので、\ref{info:entropy-bounds} の 2 からエントロピーは $\log(\abs{\mathcal X}-1)$ 以下である。和をとると、$\sum_{y}P(E=1,Y=y)=P_{e}$ から主張を得る。
+
+**Step 4（後半）.** $h(P_{e})\le1$（\ref{info:entropy-concave}）と $\log(\abs{\mathcal X}-1)\le\log\abs{\mathcal X}$ による。
+
+::: hypcheck
+- **$\hat X$ が $Y$ の関数であること**：Step 1 で $H(E\mid X,Y=y)=0$ に、Step 3 で $E=0$ のとき $X$ が決まることに使った。推定に $(X,Y)$ と独立な乱数 $U$ も使う場合は、$Y$ を組 $(Y,U)$ に取り替えれば同じ議論が通り、$U$ の独立性から $H(X\mid Y,U)=H(X\mid Y)$ なので、同じ不等式が成り立つ（この等式はここでは確かめない）。
+- **$\abs{\mathcal X}\ge2$**：$\log(\abs{\mathcal X}-1)$ が定義されるために使った。
+:::
+:::
+
+## 問題 {#info:sec-en-problems}
+
+::: problem {#info:prob-en-dice}
+公平なさいころの目を $X$、$Y\defeq X\bmod2$（偶奇）とする。$H(X)$、$H(Y)$、$H(X\mid Y)$、$I(X;Y)$ を求めよ。
+:::
+
+::: solution
+$H(X)=\log6\approx2.585$、$H(Y)=1$ である。$Y$ は $X$ の関数なので $H(X,Y)=H(X)$（\ref{info:chain-rule} の 1 と 3）であり、$H(X\mid Y)=H(X,Y)-H(Y)=\log6-1=\log3\approx1.585$ となる。実際、偶奇を知ると残りは 3 通りが同じ確からしさで残る。$I(X;Y)=H(Y)-H(Y\mid X)=1-0=1$ ビットである。
+:::
+
+::: problem {#info:prob-en-kl-asymmetric}
+$\mathcal X=\{0,1\}$ 上の分布 $p=(\frac12,\frac12)$、$q=(\frac14,\frac34)$ について $D(p\Vert q)$ と $D(q\Vert p)$ を計算し、等しくないことを確かめよ。
+:::
+
+::: solution
+$D(p\Vert q)=\frac12\log2+\frac12\log\frac23=\frac12\log\frac43\approx0.2075$ である。$D(q\Vert p)=\frac14\log\frac12+\frac34\log\frac32=-\frac14+\frac34\log1.5\approx0.1887$ である。両者は異なるので、相対エントロピーは距離の公理（対称性）をみたさない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 対数の底は $2$ でなくてもよく、底を変えると全体が定数倍されるだけである（自然対数のときの単位はナット）。すべての結果は、エントロピーが有限な可算の値の確率変数にそのまま広がる。
+
+**前提を変えると（ここでは証明しない）.**
+- **エントロピーの公理的な特徴づけ**：連続性・対称性・一様分布での単調性・連鎖律（の形の加法性）をみたす関数は、定数倍を除いてエントロピーに限る（シャノン 1948、ヒンチン）。
+- 連続な分布については、密度の微分エントロピー $-\int f\log f$ を考える（\ref[微分エントロピー]{info:page-differential-entropy}）。それは負にもなりうる。
+
+**高い視点から：情報の幾何と凸性.** ギブスの不等式は $-\ln$ の凸性（イェンセンの不等式）の一つの形で、相互情報量・データ処理不等式・ファノの不等式はすべてそこから出てくる。相対エントロピーは、分布の空間の上の「距離のようなもの」で、データ処理不等式は「マルコフ核で写すと、二つの分布の見分けやすさは減る」という単調性の特別な場合である。比喩で言えば、伝言ゲームでは、途中の人がどれほど賢くても、元の文についての情報は伝わるたびに減ることはあっても増えることはない。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \ref[演習]{info:sec-en-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
