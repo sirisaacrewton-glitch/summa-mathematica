@@ -786,3 +786,7 @@
 | Cramér–Lundberg model / ruin probability / net profit condition / safety loading / adjustment coefficient / Lundberg inequality | クラメール–ルンドベリ・モデル / 破産確率 / 純益条件 / 安全付加率 / 調整係数 / ルンドベリの不等式 | — / — / — / — / — / — | 2026-12-10（econ:page-ruin-theory） |
 | pay-as-you-go / funded scheme / Aaron condition / dependency ratio / replacement rate / implicit pension debt | 賦課方式 / 積立方式 / アーロンの条件 / 扶養比率 / 置き換え率 / 暗黙の年金債務 | — / — / — / 老年人口指数（定義は異なる） / 所得代替率（定義は異なる） / — | 2026-12-10（econ:page-pension-schemes） |
 | reinsurance / quota share / stop-loss / retention / stop-loss transform / convex order | 再保険 / 比例再保険 / ストップロス再保険 / 保有額 / ストップロス変換 / 凸順序 | — / クォータ・シェア / — / — / — / — | 2026-12-10（econ:page-reinsurance） |
+| diversification / systematic risk / idiosyncratic risk / single-factor model | 分散投資 / 体系的な危険 / 個別の危険 / 一因子モデル | — / システマティック・リスク / 非システマティック・リスク（固有リスク） / シングル・ファクター・モデル | 2026-12-11（econ:page-diversification） |
+| dollar-cost averaging / lump-sum investment / harmonic mean | ドルコスト平均法 / 一括投資 / 調和平均 | 定額購入法 / — / — | 2026-12-11（econ:page-dollar-cost-averaging） |
+| rebalancing / buy and hold / diversification return / constant-mix strategy | リバランス / 買い持ち / 分散の利得 / 一定比率の戦略 | リバランシング / バイ・アンド・ホールド / — / — | 2026-12-11（econ:page-rebalancing） |
+| proportional fee / front-end load / tax deferral / tax exemption | 信託報酬型の手数料 / 購入時手数料 / 課税の繰り延べ / 非課税 | 運用管理費用 / 販売手数料 / — / — | 2026-12-11（econ:page-costs-taxes） |

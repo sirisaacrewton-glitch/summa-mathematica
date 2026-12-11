@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>情報源符号化 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/07-information-coding/01-information-theory/02-source-coding.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 情報源符号化 {#info:page-source-coding keywords="source code C : X -> {0,1}*, extension, nonsingular, uniquely decodable, prefix code (instantaneous code), Kraft inequality and its converse, McMillan inequality for uniquely decodable codes, expected length L >= H(X) with equality iff p(x) = 2^{-l(x)}, Shannon code lengths ceil(-log p(x)), L < H + 1, block coding of i.i.d. sources L_n/n -> H, Huffman code and its optimality, sibling property"}
+
+情報源の記号を 0 と 1 の列に置き換えて送るとき、平均で何ビット必要か。このページでは、どの一意に復号できる符号も平均の符号長がエントロピー $H(X)$ 以上であること、エントロピーより 1 ビット未満多いだけの符号が作れること、記号をまとめて符号化すれば 1 記号あたりの長さをいくらでも $H(X)$ に近づけられることを証明する。さらに、平均の符号長を最小にする符号をハフマンの方法で作れることを証明する。エントロピーが「情報の量」と呼ばれる理由は、この**情報源符号化定理**にある。
+
+## 記法と定義の確認 {#info:sec-sc-notation}
+
+::: notation
+- $X$ は有限集合 $\mathcal X$ に値をとり、$p(x)\defeq P(X=x)$。\ref{info:entropy} の $H(X)$、\ref{info:relative-entropy} の $D(p\Vert q)$、\ref{info:gibbs-inequality} を使う。$\log$ は底 $2$。
+- $\{0,1\}^{*}$ は 0 と 1 の有限列（空列を含む）全体、$\abs{w}$ は列 $w$ の長さ、$uv$ は連結である。$u$ が $v$ の**接頭辞**であるとは、ある $w$ で $v=uw$ となることをいう。
+- \ref{comp:kraft}（接頭辞なしの集合）：どの元も他の元の接頭辞でない $S\subseteq\{0,1\}^{*}$ について $\sum_{w\in S}2^{-\abs{w}}\le1$。
+:::
+
+## 符号の種類 {#info:sec-sc-codes}
+
+::: definition 符号・一意復号可能・語頭符号 {#info:source-code keywords="a code is a map C : X -> {0,1}^* with nonempty codewords; length l(x) = |C(x)|; expected length L(C) = sum p(x) l(x); extension C*(x_1...x_n) = C(x_1)...C(x_n); nonsingular if injective; uniquely decodable if C* is injective on X^*; prefix (instantaneous) code if no codeword is a prefix of another codeword" index="符号（情報源）|ふごう, 符号語|ふごうご, 平均符号長|へいきんふごうちょう, 一意復号可能|いちいふくごうかのう, 語頭符号|ごとうふごう, 瞬時符号|しゅんじふごう" refname="符号・一意復号可能・語頭符号"}
+1. 写像 $C:\mathcal X\to\{0,1\}^{*}\setminus\{\text{空列}\}$ を（2 元の）**符号**、$C(x)$ を**符号語**、$l(x)\defeq\abs{C(x)}$ を**符号長**、$L(C)\defeq\sum_{x}p(x)l(x)$ を**平均符号長**という。
+2. $C$ の**拡大**を $C^{*}(x_{1}\cdots x_{n})\defeq C(x_{1})\cdots C(x_{n})$（$\mathcal X$ の有限列から $\{0,1\}^{*}$ への写像）と定める。$C^{*}$ が単射のとき $C$ は**一意復号可能**であるという。
+3. $x\neq x'$ について $C(x)$ が $C(x')$ の接頭辞でない（特に $C$ は単射）とき、$C$ を**語頭符号**（接頭辞符号、瞬時符号）という。
+:::
+
+::: intuition
+一意復号可能とは、符号語を区切りなしで並べて送っても、受け手が元の記号列を一通りに読み戻せることである。語頭符号では、符号語の終わりが来た瞬間にそれと分かるので、先を読まずに復号できる。
+:::
+
+::: proposition 語頭符号は一意復号可能 {#info:prefix-uniquely-decodable keywords="every prefix code is uniquely decodable; the converse fails, e.g. 0, 01" index="語頭符号の一意復号可能性|ごとうふごうのいちいふくごうかのうせい" refname="語頭符号は一意復号可能"}
+語頭符号は一意復号可能である。逆は成り立たない：$\mathcal X=\{a,b\}$、$C(a)=0$、$C(b)=01$ は一意復号可能だが語頭符号でない。
+:::
+
+::: proof
+**Step 1（前半）.** 【主張：先頭の記号から順に決まる】$C^{*}(x_{1}\cdots x_{n})=C^{*}(y_{1}\cdots y_{m})$ とする。$n=0$ なら左辺は空列で、符号語は空でないので $m=0$。$n,m\ge1$ なら、$C(x_{1})$ と $C(y_{1})$ はともに同じ列の先頭部分なので、短い方が長い方の接頭辞である。語頭符号なので $x_{1}=y_{1}$ となり、残りの列についても同じ議論を繰り返す（長さについての帰納法）。
+
+**Step 2（反例）.** $C(b)=01$ は $C(a)=0$ で始まるので語頭符号でない。一意復号可能性：符号語の連結 $w$ の中の各 $1$ の直前は必ず $0$ で、その $01$ が $b$ に対応し、$1$ の直前でない $0$ が $a$ に対応する。この読み方は $w$ から一通りに決まるので、$C^{*}$ は単射である。
+:::
+
+## クラフト–マクミランの不等式 {#info:sec-sc-kraft}
+
+::: theorem クラフト–マクミランの不等式 {#info:kraft-mcmillan keywords="(1) every uniquely decodable code satisfies sum_x 2^{-l(x)} <= 1 (McMillan); (2) conversely, if positive integers l(x) satisfy sum 2^{-l(x)} <= 1 there is a prefix code with these lengths (Kraft)" index="マクミランの不等式|まくみらんのふとうしき, クラフトの不等式の逆|くらふとのふとうしきのぎゃく" refname="クラフト–マクミランの不等式"}
+1. 一意復号可能な符号の符号長は $\sum_{x\in\mathcal X}2^{-l(x)}\le1$ をみたす。
+2. 逆に、正の整数 $l(x)$（$x\in\mathcal X$）が $\sum_{x}2^{-l(x)}\le1$ をみたせば、符号長が $l(x)$ の語頭符号が存在する。
+:::
+
+::: intuition
+符号語の長さを短くしすぎると、符号語どうしが区別できなくなる。長さ $l$ の符号語は「全体の $2^{-l}$ の分」を占めると考えると、その合計は $1$ を超えられない。逆に合計が $1$ 以下なら、区間 $[0,1)$ を順に切り分けて符号語を作れる。
+:::
+
+::: proof
+**Step 1（1：冪をとる）.** 【主張：$\bigl(\sum_{x}2^{-l(x)}\bigr)^{k}=\sum_{m}A_{m}2^{-m}$、$A_{m}$ は総長 $m$ の $k$ 記号列の個数】$l_{\max}\defeq\max_{x}l(x)$ とおき、正の整数 $k$ を固定する。展開すると
+$$
+\Bigl(\sum_{x}2^{-l(x)}\Bigr)^{k}=\sum_{x_{1},\dots,x_{k}}2^{-(l(x_{1})+\cdots+l(x_{k}))}=\sum_{m=k}^{kl_{\max}}A_{m}2^{-m}
+$$
+となる。ここで $A_{m}$ は、$\abs{C^{*}(x_{1}\cdots x_{k})}=m$ となる $k$ 記号列の個数である。
+
+**Step 2（1：単射性）.** $C^{*}$ は単射なので、長さ $m$ の 2 元列（$2^{m}$ 個）に写る $k$ 記号列は高々 $2^{m}$ 個、すなわち $A_{m}\le2^{m}$ である。よって Step 1 の和は $kl_{\max}$ 以下である。
+
+**Step 3（1：$k\to\infty$）.** $S\defeq\sum_{x}2^{-l(x)}$ とおくと、すべての $k$ で $S^{k}\le kl_{\max}$、すなわち $S\le(kl_{\max})^{1/k}$ である。$(kl_{\max})^{1/k}=\exp\bigl(\frac{\ln k+\ln l_{\max}}k\bigr)\to1$（$k\to\infty$）なので $S\le1$。
+
+**Step 4（2：構成）.** 【主張：区間を順に切り分けると語頭符号ができる】$\mathcal X$ の元を $l$ の小さい順に $x_{1},\dots,x_{n}$ と並べ、$l_{i}\defeq l(x_{i})$、$a_{i}\defeq\sum_{j<i}2^{-l_{j}}$ とおく。$j<i$ なら $l_{j}\le l_{i}$ なので、$2^{-l_{j}}$ は $2^{-l_{i}}$ の整数倍であり、$a_{i}$ も $2^{-l_{i}}$ の整数倍である。また $a_{i}+2^{-l_{i}}\le\sum_{j}2^{-l_{j}}\le1$ である。よって $a_{i}=\sum_{t=1}^{l_{i}}b_{t}2^{-t}$（$b_{t}\in\{0,1\}$）と一通りに書け、$C(x_{i})\defeq b_{1}\cdots b_{l_{i}}$ と定める。
+
+**Step 5（2：語頭性）.** 長さ $l$ の列 $w=b_{1}\cdots b_{l}$ に区間 $I_{w}\defeq[0.w,\,0.w+2^{-l})$（$0.w\defeq\sum_{t}b_{t}2^{-t}$）を対応させると、$u$ が $w$ の接頭辞なら $I_{w}\subseteq I_{u}$ である。Step 4 の区間 $I_{C(x_{i})}=[a_{i},a_{i+1})$ は互いに交わらず空でない。もし $j\neq i$ で $C(x_{j})$ が $C(x_{i})$ の接頭辞なら $I_{C(x_{i})}\subseteq I_{C(x_{j})}$ となり、交わらないことに反する。
+
+::: hypcheck
+- **一意復号可能性**：Step 2 の $A_{m}\le2^{m}$ にだけ使った。単射でない符号ではクラフトの和は $1$ を超えうる（例：すべての記号に $0$ を割り当てる）。
+- **符号語が空でないこと**：Step 1 の $m\ge k$ に使った（なくても結論に影響しない）。
+- **2 元であること**：$D$ 元の符号なら、すべての $2$ を $D$ に替えて同じ証明が通る。
+:::
+:::
+
+## 平均符号長の限界 {#info:sec-sc-bounds}
+
+::: theorem 情報源符号化定理（1 記号） {#info:source-coding-theorem keywords="for every uniquely decodable code L(C) >= H(X), with equality iff p(x) = 2^{-l(x)} for all x; there is a prefix code (Shannon code, l(x) = ceil(-log p(x))) with L < H(X) + 1" index="情報源符号化定理|じょうほうげんふごうかていり, シャノン符号|しゃのんふごう" refname="情報源符号化定理（1 記号）"}
+$\abs{\mathcal X}\ge2$ とし、すべての $x$ で $p(x)>0$ とする。
+1. 一意復号可能な符号 $C$ について $L(C)\ge H(X)$ で、等号はすべての $x$ で $p(x)=2^{-l(x)}$ のとき、またそのときに限る。
+2. $l(x)\defeq\lceil-\log p(x)\rceil$ を符号長とする語頭符号が存在し、その平均符号長は $L<H(X)+1$ をみたす。
+:::
+
+::: intuition
+1 記号あたり平均 $H(X)$ ビットより短くは、どうやっても書けない。確率 $p(x)$ の記号に約 $-\log p(x)$ ビットを割り当てれば、その限界から 1 ビット以内に届く。まれな記号に長い符号語を、よく出る記号に短い符号語を与えるのが要点である。
+:::
+
+::: proof
+**Step 1（1：相対エントロピーで書く）.** 【主張：$L(C)-H(X)=D(p\Vert r)-\log S$】$S\defeq\sum_{x}2^{-l(x)}$、$r(x)\defeq2^{-l(x)}/S$ とおくと、$r$ は確率分布である。
+$$
+L(C)-H(X)=\sum_{x}p(x)\bigl(l(x)+\log p(x)\bigr)=\sum_{x}p(x)\log\frac{p(x)}{2^{-l(x)}}=D(p\Vert r)-\log S
+$$
+となる（$2^{-l(x)}=Sr(x)$ を代入した）。
+
+**Step 2（1：不等式と等号）.** \ref{info:gibbs-inequality} から $D(p\Vert r)\ge0$、\ref{info:kraft-mcmillan} の 1 から $S\le1$ なので $-\log S\ge0$ である。よって $L(C)\ge H(X)$ で、等号は $p=r$ かつ $S=1$、すなわち $p(x)=2^{-l(x)}$（すべての $x$）のときに限る。
+
+**Step 3（2）.** $\abs{\mathcal X}\ge2$ とすべての $p(x)>0$ から、各 $p(x)<1$ なので $-\log p(x)>0$ で、$l(x)=\lceil-\log p(x)\rceil\ge1$ は正の整数である。$l(x)\ge-\log p(x)$ から $2^{-l(x)}\le p(x)$ で、$\sum_{x}2^{-l(x)}\le1$ である。\ref{info:kraft-mcmillan} の 2 から、この符号長の語頭符号が存在する。$l(x)<-\log p(x)+1$ なので、$L<\sum_{x}p(x)(-\log p(x)+1)=H(X)+1$ である。
+
+::: hypcheck
+- **$p(x)>0$**：符号長 $\lceil-\log p(x)\rceil$ を有限にするのに使った。$p(x)=0$ の記号は符号化しないか、任意の長さを割り当てても $L$ に影響しない。
+- **$\abs{\mathcal X}\ge2$**：Step 3 で $l(x)\ge1$ に使った。$X$ が定数なら $H(X)=0$ だが符号語の長さは $1$ 以上なので $L\ge1=H+1$ となり、2 の狭義の不等式は成り立たない。
+:::
+:::
+:::
+
+::: corollary ブロック符号化 {#info:block-source-coding keywords="for i.i.d. X_1, ..., X_n, H(X_1, ..., X_n) = n H(X); the optimal expected length L_n* of a uniquely decodable code for blocks satisfies H(X) <= L_n*/n < H(X) + 1/n, so L_n*/n -> H(X)" index="ブロック符号化|ぶろっくふごうか" refname="ブロック符号化"}
+$X_{1},\dots,X_{n}$ を $X$ と同分布で独立とし、$\abs{\mathcal X}\ge2$ かつすべての $x$ で $p(x)>0$ とする。長さ $n$ の記号列 $(X_{1},\dots,X_{n})$ を一つの記号とみた一意復号可能な符号の平均符号長の最小値を $L_{n}^{*}$ とすると、
+$$
+H(X)\le\frac{L_{n}^{*}}n<H(X)+\frac1n
+$$
+である。特に $\frac{L_{n}^{*}}n\to H(X)$ である。
+:::
+
+::: proof
+**Step 1（ブロックのエントロピー）.** 【主張：$H(X_{1},\dots,X_{n})=nH(X)$】\ref{info:chain-rule} の 2 から $H(X_{1},\dots,X_{n})=\sum_{i}H(X_{i}\mid X_{1},\dots,X_{i-1})$ である。独立性から各条件付き分布は $X_{i}$ の分布に等しいので、$H(X_{i}\mid X_{1},\dots,X_{i-1})=H(X_{i})=H(X)$ である。
+
+**Step 2（最小値の存在と評価）.** \ref{info:source-coding-theorem} を、値 $(x_{1},\dots,x_{n})$ をとる確率変数 $(X_{1},\dots,X_{n})$ に使う（各値の確率は正で、値は $\abs{\mathcal X}^{n}\ge2$ 通り）。1 から、任意の一意復号可能な符号の平均符号長は $nH(X)$ 以上である。2 から、平均符号長が $nH(X)+1$ 未満の語頭符号がある。最小値 $L_{n}^{*}$ の存在は \ref{info:optimal-code-exists} による。これらを $n$ で割る。
+:::
+
+## ハフマン符号 {#info:sec-sc-huffman}
+
+::: lemma 最適な符号の存在 {#info:optimal-code-exists keywords="if all p(x) > 0, the minimum of L(C) over uniquely decodable codes exists and is attained by a prefix code; L depends only on the lengths" index="最適な符号|さいてきなふごう" refname="最適な符号の存在"}
+すべての $x$ で $p(x)>0$ とする。一意復号可能な符号の平均符号長の最小値は存在し、ある語頭符号で達成される。
+:::
+
+::: proof
+**Step 1（長さの組に帰着）.** 【主張：一意復号可能な符号の長さの組と、語頭符号の長さの組は同じ集合をなす】\ref{info:kraft-mcmillan} の 1 から一意復号可能な符号の長さの組はクラフトの不等式をみたし、2 からその長さの組をもつ語頭符号がある。逆に \ref{info:prefix-uniquely-decodable} である。$L$ は長さの組だけで決まる。
+
+**Step 2（有限個に絞る）.** すべての符号語の長さを $\lceil\log\abs{\mathcal X}\rceil$（$\ge1$ にとる）とする語頭符号が存在し、その平均符号長を $L_{0}$ とする。$L(C)\le L_{0}$ となる符号では、各 $x$ で $p(x)l(x)\le L_{0}$、すなわち $l(x)\le L_{0}/p_{\min}$（$p_{\min}\defeq\min_{x}p(x)>0$）である。このような長さの組は有限個なので、$L$ の最小値が存在する。
+:::
+
+::: definition ハフマン符号 {#info:huffman-code keywords="Huffman's algorithm: merge the two least probable symbols into one with summed probability, code the reduced source recursively, then extend the merged symbol's codeword by 0 and 1; for two symbols use 0 and 1" index="ハフマン符号|はふまんふごう" refname="ハフマン符号"}
+$\mathcal X$ の元の個数 $m\ge2$ についての再帰で、語頭符号 $C_{\mathrm{H}}$ を次のように定める。
+1. $m=2$ なら、二つの記号に $0$ と $1$ を割り当てる。
+2. $m\ge3$ なら、確率の最も小さい二つの記号 $a,b$（同じ確率のものがあれば任意に選ぶ）を、確率 $p(a)+p(b)$ をもつ新しい一つの記号 $c$ にまとめた $m-1$ 個の記号の分布 $p'$ を作る。$p'$ のハフマン符号 $C'$ をとり、$C_{\mathrm{H}}(a)\defeq C'(c)0$、$C_{\mathrm{H}}(b)\defeq C'(c)1$、それ以外は $C_{\mathrm{H}}(x)\defeq C'(x)$ と定める。
+:::
+
+::: intuition
+最もまれな二つの記号は、最も長い符号語を分け合い、最後の 1 ビットだけで区別すればよい。そこで二つをひとまとめにして、問題を一回り小さくする。
+:::
+
+::: lemma 最適な語頭符号の形 {#info:optimal-code-structure keywords="for p(x) > 0 there is an optimal prefix code in which the two least probable symbols have codewords of maximal length differing only in the last bit" index="兄弟の性質|きょうだいのせいしつ" refname="最適な語頭符号の形"}
+$m\ge2$、すべての $p(x)>0$ とし、$a,b$ を確率の最も小さい二つの記号（$p(a)\le p(b)\le p(x)$, $x\neq a,b$）とする。このとき、次をみたす最適な語頭符号が存在する：$C(a)$ と $C(b)$ は長さが等しく最大で、最後の 1 ビットだけが異なる。
+:::
+
+::: proof
+**Step 1（最長の符号語の兄弟）.** 【主張：最適な語頭符号で、最長の符号語 $w$ の最後のビットを反転した列 $\tilde w$ も符号語である】$w=w'\beta$（$\beta$ は最後のビット）とする。$\tilde w=w'(1-\beta)$ が符号語でないと仮定し、$w$ を $w'$ に置き換える。$w'$ が他の符号語 $v$ の接頭辞なら、$\abs{v}\le\abs{w}$ と $v\neq w'$（$w'$ は $w$ の接頭辞で、語頭性から符号語でない）から $v$ は $w$ か $\tilde w$ に限るが、どちらも置き換え後の他の符号語でない。他の符号語が $w'$ の接頭辞なら、それは $w$ の接頭辞にもなり語頭性に反する。よって置き換え後も語頭符号で、$w$ をもつ記号の確率は正なので平均符号長が真に減り、最適性に反する。$w'$ が空列になる場合（$\abs{w}=1$）は、$\tilde w$ が符号語でないなら符号語が $w$ 一つしかなく $m\ge2$ に反する。
+
+**Step 2（入れ替え）.** 【主張：符号語を入れ替えて、$a,b$ に最長の兄弟の組を持たせても最適なまま】\ref{info:optimal-code-exists} の最適な語頭符号をとり、最長の符号語 $w$ をもつ記号を $x$ とする。$a$ と $x$ の符号語を入れ替えると、平均符号長の変化は $p(a)(l(x)-l(a))+p(x)(l(a)-l(x))=(p(a)-p(x))(l(x)-l(a))$ で、$p(a)\le p(x)$ と $l(x)\ge l(a)$ から $0$ 以下である。符号語を並べ替えるだけなので語頭符号のままで、最適性から変化は $0$、すなわち最適なままである。Step 1 から、$w$ の兄弟 $\tilde w$ はある記号 $y\neq a$ の符号語で、長さは最大である。$y\neq b$ なら $b$ と $y$ の符号語を入れ替える。変化は $(p(b)-p(y))(l(y)-l(b))$ で、$y\neq a,b$ から $p(b)\le p(y)$、$l(y)$ は最大なので $0$ 以下であり、同じ理由で最適なままである。
+:::
+
+::: theorem ハフマン符号の最適性 {#info:huffman-optimal keywords="the Huffman code minimizes the expected length among all uniquely decodable codes" index="ハフマン符号の最適性|はふまんふごうのさいてきせい" refname="ハフマン符号の最適性"}
+すべての $p(x)>0$ とする。ハフマン符号 $C_{\mathrm{H}}$ は語頭符号で、一意復号可能な符号の中で平均符号長が最小である。
+:::
+
+::: intuition
+最適な符号の中に、最もまれな二つの記号が兄弟になっているものがあるので、それらをまとめた小さな問題の最適解から元の問題の最適解が得られる。
+:::
+
+::: proof
+**Step 1（$m=2$）.** 符号語の長さは 1 以上なので $L\ge1$ で、$C_{\mathrm{H}}$ は $L=1$ を達成する。
+
+**Step 2（まとめると平均符号長は $p(a)+p(b)$ だけ減る）.** 【主張：$L(C_{\mathrm{H}})=L(C')+p(a)+p(b)$】\ref{info:huffman-code} の記号で、$a,b$ の符号語は $C'(c)$ より 1 長く、他は同じなので、$L(C_{\mathrm{H}})-L(C')=(p(a)+p(b))(l'(c)+1)-p'(c)l'(c)=p(a)+p(b)$ である。$C'$ が語頭符号なら $C_{\mathrm{H}}$ も語頭符号である（$C'(c)0$ と $C'(c)1$ は互いに接頭辞でなく、他の符号語との関係は $C'(c)$ のものを引き継ぐ）。
+
+**Step 3（最適な符号を縮める）.** 【主張：最適な語頭符号 $C^{\circ}$ から、$p'$ の語頭符号で平均符号長が $L(C^{\circ})-p(a)-p(b)$ のものが作れる】\ref{info:optimal-code-structure} の $C^{\circ}$ をとり、$C^{\circ}(a)=w'0$, $C^{\circ}(b)=w'1$（またはその逆）とする。$c$ に $w'$ を割り当て、他はそのままとする。$w'$ が他の符号語の接頭辞なら、その符号語は長さが最大値以下なので $w'0$ か $w'1$ になり、それは $a,b$ のものに限る。他の符号語が $w'$ の接頭辞なら $C^{\circ}(a)$ の接頭辞にもなり矛盾。よって語頭符号で、平均符号長は Step 2 と同じ計算で $L(C^{\circ})-p(a)-p(b)$ である。
+
+**Step 4（帰納法）.** $m-1$ 個の記号では主張が成り立つと仮定する。$C'$ は $p'$ の最適な符号なので、Step 3 の符号の平均符号長以下である。Step 2 から $L(C_{\mathrm{H}})=L(C')+p(a)+p(b)\le L(C^{\circ})$ で、$C^{\circ}$ は最適なので等号であり、$C_{\mathrm{H}}$ も最適である。一意復号可能な符号全体での最小値は語頭符号で達成されるので（\ref{info:optimal-code-exists}）、$C_{\mathrm{H}}$ はその中でも最小である。
+
+::: hypcheck
+- **$p(x)>0$**：\ref{info:optimal-code-structure} の Step 1 で、符号語を短くすると平均符号長が「真に」減ることに使った。確率 $0$ の記号があっても、ハフマン符号の最適性自体は成り立つ（その記号を除いて考えればよい）。
+- **2 元であること**：$D$ 元では、まとめる記号の数を $D$ にし、必要なら確率 $0$ の記号を足して個数を調整する必要がある。
+:::
+:::
+
+::: example ハフマン符号の計算
+確率 $(0.4,0.2,0.2,0.1,0.1)$ の 5 記号 $a,b,c,d,e$ に使う。$d,e$ をまとめて $0.2$ とし、次に $0.2$ の三つのうち $c$ と $\{d,e\}$ をまとめて $0.4$ とし、次に最小の二つ $b$（$0.2$）と $\{c,d,e\}$（$0.4$）をまとめて $0.6$ とし、最後に $a$ と残りに $0,1$ を割り当てる。符号長は $(1,2,3,4,4)$ となり、平均符号長は $0.4+0.4+0.6+0.4+0.4=2.2$ ビットである。エントロピーは $H\approx2.122$ ビットで、$H\le2.2<H+1$ である。同じ確率の記号の選び方によって符号長の組は変わりうる（例えば $(2,2,2,3,3)$ も平均 $2.2$）が、平均符号長はどれも等しい。
+:::
+
+## 問題 {#info:sec-sc-problems}
+
+::: problem {#info:prob-sc-dyadic}
+確率 $(\frac12,\frac14,\frac18,\frac18)$ の情報源について、$L=H$ となる語頭符号を作れ。
+:::
+
+::: solution
+符号長を $(1,2,3,3)$ とすると、$p(x)=2^{-l(x)}$ なので \ref{info:source-coding-theorem} の 1 の等号の場合である。\ref{info:kraft-mcmillan} の構成では、$a_{i}=0,\frac12,\frac34,\frac78$ から $0,10,110,111$ となる。$L=H=1.75$ ビットである。
+:::
+
+::: problem {#info:prob-sc-kraft-fail}
+符号長 $(1,1,2)$ の一意復号可能な 2 元符号は存在しないことを示せ。
+:::
+
+::: solution
+$2^{-1}+2^{-1}+2^{-2}=\frac54>1$ なので、\ref{info:kraft-mcmillan} の 1 に反する。実際、長さ 1 の符号語は $0$ と $1$ しかなく、どちらも使うと長さ 2 の符号語は必ずどちらかで始まるので、語頭符号にもならない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{info:kraft-mcmillan} は確率を使わない組合せ論の結果である。情報源符号化定理の下界は、語頭符号に限らず一意復号可能な符号すべてについて成り立つ。
+
+**前提を変えると（ここでは証明しない）.**
+- 確率分布を知らずに符号化する**普遍符号**（レンペル–ジフ符号など）でも、定常エルゴード的な情報源に対しては 1 記号あたりの長さがエントロピー率に近づくことが知られている。
+- **算術符号**は、ブロック化せずに 1 記号あたり $H$ に近い長さを実現する。
+
+**高い視点から：符号長と確率の双対性.** クラフトの不等式は、符号長の組 $l$ を「確率に近いもの」$2^{-l}$ と同一視する辞書である。平均符号長を最小にすることは、分布 $p$ に最も近い「2 の冪の分布」を相対エントロピーで探すことと同じで、余分な長さ $L-H$ はちょうど $D(p\Vert2^{-l})$（とクラフトの余り）である。この同一視は、アルゴリズム的情報理論の接頭辞なし複雑性（\ref{comp:kraft}）でも中心的な役割を果たす。比喩で言えば、符号を作ることは、限られた土地（区間 $[0,1)$）を区画に分けて記号に配ることで、よく使う記号には広い区画（短い住所）を割り当てるほど、平均の住所は短くなる。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \ref[演習]{info:sec-sc-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
