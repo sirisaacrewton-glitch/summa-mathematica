@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ブロック符号と限界式 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/07-information-coding/02-coding-theory/01-block-codes.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ブロック符号と限界式 {#code:page-block-codes keywords="block code over an alphabet of size q, Hamming distance is a metric, weight, (n, M, d) code, minimum distance, rate, error detection d - 1, error correction floor((d-1)/2), Hamming ball volume V_q(n, r), A_q(n, d), sphere-packing (Hamming) bound, perfect code, Singleton bound, MDS code, Gilbert-Varshamov bound, q-ary entropy function H_q, volume of Hamming balls q^{n H_q(r/n)}, asymptotic Gilbert-Varshamov and Hamming bounds, no perfect binary code of length 90 and distance 5"}
+
+情報理論の系列（\ref{info:page-channel-coding-theorem}）では、よい符号の**存在**をランダム符号化で示した。この系列では、符号を**組合せ論的な対象**として扱う。長さ $n$ の語の集合の中から、互いに十分離れた語（符号語）をできるだけ多く選ぶ、という問題である。このページでは、ハミング距離と最小距離を定め、最小距離が誤りの検出と訂正の能力を決めることを示し、符号語の数 $M$ と最小距離 $d$ の間の基本的な限界式（ハミング限界、シングルトン限界、ギルバート–バルシャモフ限界）を証明する。長さ $n$ を大きくしたときの漸近形には、情報理論のエントロピー関数が現れる。
+
+## 記法と定義の確認 {#code:sec-bc-notation}
+
+::: notation
+- $Q$ は $q\ge2$ 個の元からなる有限集合（**アルファベット**）、$Q^{n}$ はその $n$ 個の組（**語**）全体である。$q=2$ のとき $Q=\{0,1\}$ とすることが多い。
+- 対数 $\log_{q}$ は底 $q$ の対数、$\abs{S}$ は有限集合 $S$ の元の数、$\binom nk$ は二項係数である。
+- 二値エントロピー関数 $h(t)=-t\log_{2}t-(1-t)\log_{2}(1-t)$（$h(0)=h(1)=0$）は \ref{info:page-entropy} の記法に従う。
+:::
+
+## ハミング距離と符号 {#code:sec-bc-distance}
+
+::: definition ハミング距離と重み {#code:hamming-distance keywords="d(x,y) = number of coordinates where x and y differ; weight w(x) = d(x, 0) when 0 is in Q" index="ハミング距離|はみんぐきょり, 重み（語）|おもみ, ハミング重み|はみんぐおもみ" refname="ハミング距離"}
+$x=(x_{1},\dots,x_{n})$、$y=(y_{1},\dots,y_{n})\in Q^{n}$ について、
+$$
+d(x,y)\defeq\abs{\{i:1\le i\le n,\ x_{i}\neq y_{i}\}}
+$$
+を $x$ と $y$ の**ハミング距離**という。$Q$ が加法群（例えば有限体）で $0$ を含むとき、$w(x)\defeq d(x,0)$（$0$ でない座標の数）を $x$ の**重み**という。
+:::
+
+::: intuition
+二つの語を並べて、食い違っている文字の数を数える。送った語が受信語になるまでに起きた誤りの数の、最も少ない見積もりである。
+:::
+
+::: proposition ハミング距離は距離 {#code:hamming-metric keywords="d is a metric on Q^n: d(x,y) >= 0 with equality iff x = y, symmetric, triangle inequality" index="ハミング距離の三角不等式|はみんぐきょりのさんかくふとうしき" refname="ハミング距離は距離"}
+$d$ は $Q^{n}$ 上の距離である。すなわち、$d(x,y)\ge0$ で等号は $x=y$ のときに限り、$d(x,y)=d(y,x)$ であり、$d(x,z)\le d(x,y)+d(y,z)$ が成り立つ。
+:::
+
+::: intuition
+$x$ から $z$ へ 1 文字ずつ書き換えるとき、途中で $y$ を経由すれば遠回りになることはあっても近道にはならない。
+:::
+
+::: proof
+**Step 1（非負性と対称性）.** 定義から $d(x,y)$ は集合の元の数なので $0$ 以上で、$0$ になるのはすべての $i$ で $x_{i}=y_{i}$ のとき、つまり $x=y$ のときに限る。条件 $x_{i}\neq y_{i}$ は $x$ と $y$ について対称である。
+
+**Step 2（三角不等式）.** 【主張：$\{i:x_{i}\neq z_{i}\}\subset\{i:x_{i}\neq y_{i}\}\cup\{i:y_{i}\neq z_{i}\}$】$x_{i}=y_{i}$ かつ $y_{i}=z_{i}$ なら $x_{i}=z_{i}$ である。その対偶から包含関係が従う。和集合の元の数は元の数の和以下なので、三角不等式を得る。
+:::
+
+::: definition ブロック符号と最小距離 {#code:block-code keywords="a code C is a nonempty subset of Q^n; codewords; (n, M, d) code: |C| = M >= 2 with minimum distance d = min d(x,y) over distinct codewords; rate (log_q M)/n" index="ブロック符号|ぶろっくふごう, 最小距離|さいしょうきょり, q 元符号|きゅーげんふごう, 二元符号|にげんふごう" refname="ブロック符号と最小距離"}
+$Q^{n}$ の空でない部分集合 $C$ を、$Q$ 上の長さ $n$ の**ブロック符号**（単に符号）といい、その元を**符号語**という。$q=2$ のとき**二元符号**という。$\abs C=M\ge2$ のとき
+$$
+d(C)\defeq\min\{d(x,y):x,y\in C,\ x\neq y\}
+$$
+を $C$ の**最小距離**といい、このような $C$ を **$(n,M,d)$ 符号**とよぶ。$\frac1n\log_{q}M$ を $C$ の**符号化率**という。
+:::
+
+::: intuition
+符号語どうしが互いに少なくとも $d$ 文字は違うように選んでおく。数 $M$ を増やすと送れる情報が増え、距離 $d$ を増やすと雑音に強くなる。この二つの綱引きが符号理論の中心の問題である。
+:::
+
+## 誤りの検出と訂正 {#code:sec-bc-detection-correction}
+
+::: definition 最近傍復号 {#code:nearest-neighbor-decoding keywords="decode a received word y to a codeword c minimizing d(c, y); e errors: received word at distance at most e from the sent codeword" index="最近傍復号|さいきんぼうふくごう, 最小距離復号|さいしょうきょりふくごう" refname="最近傍復号"}
+受信語 $y\in Q^{n}$ に対し、$d(c,y)$ を最小にする符号語 $c\in C$ を（一つ選んで）答える復号の方法を**最近傍復号**という。符号語 $c$ を送って $y$ を受信したとき、$d(c,y)$ を**誤りの数**という。
+:::
+
+::: intuition
+受信した語に最も似ている符号語を答える。誤りが少ないほど起こりやすい通信路では、これが最も起こりやすい送信語を推定することにあたる。
+:::
+
+::: theorem 最小距離と誤りの検出・訂正 {#code:detection-correction keywords="an (n,M,d) code detects any pattern of at most d-1 errors and nearest neighbor decoding corrects any pattern of at most e = floor((d-1)/2) errors; conversely if d <= 2e some pattern of e errors is decoded wrongly or ambiguously" index="誤り検出|あやまりけんしゅつ, 誤り訂正|あやまりていせい, e 重誤り訂正符号|いーじゅうあやまりていせいふごう" refname="最小距離と誤りの検出・訂正"}
+$C$ を $(n,M,d)$ 符号とし、$e\defeq\lfloor\frac{d-1}2\rfloor$ とする。
+1. （検出）符号語 $c$ を送り、誤りの数が $1$ 以上 $d-1$ 以下なら、受信語は符号語でない。
+2. （訂正）誤りの数が $e$ 以下なら、受信語 $y$ について $d(c',y)\le e$ となる符号語 $c'$ は送った $c$ だけであり、最近傍復号は $c$ を答える。
+3. （逆）$t\ge1$、$d\le2t$ なら、ある符号語 $c$ と、$d(c,y)\le t$ をみたすある $y$ について、$y$ にそれ以上近い、または同じ距離の別の符号語がある。
+:::
+
+::: intuition
+各符号語のまわりに半径 $e$ の球を描くと、球どうしは重ならない。誤りが $e$ 個以下なら受信語は送った語の球の中にとどまり、最も近い符号語として正しく戻せる。
+:::
+
+::: proof
+**Step 1（1）.** 受信語 $y$ が符号語なら、$y\neq c$（誤りが $1$ 個以上）なので $d(c,y)\ge d$ である。これは $d(c,y)\le d-1$ に反する。
+
+**Step 2（2）.** 【主張：$c'\neq c$ なら $d(c',y)>e$】三角不等式（\ref{code:hamming-metric}）から $d\le d(c,c')\le d(c,y)+d(y,c')\le e+d(y,c')$ なので $d(y,c')\ge d-e$ である。$2e\le d-1$ から $d-e\ge e+1$ である。一方 $d(c,y)\le e$ なので、$c$ が $y$ に最も近い唯一の符号語であり、最近傍復号は $c$ を答える。
+
+**Step 3（3）.** $d(c,c')=d$ となる符号語 $c\neq c'$ をとり、食い違う座標の集合を $D$（$\abs D=d$）とする。$D$ を $\lceil d/2\rceil$ 個と $\lfloor d/2\rfloor$ 個の部分 $D_{1}$、$D_{2}$ に分け、$y$ を「$D_{1}$ の座標では $c'$ と同じ、それ以外では $c$ と同じ」語とする。$d(c,y)=\lceil d/2\rceil\le t$（$d\le2t$ から）で、$d(c',y)=\lfloor d/2\rfloor\le d(c,y)$ である。
+
+::: hypcheck
+- **三角不等式**：Step 2 でだけ使った。
+- **最小距離を達成する組の存在**：Step 3 で使った（$M\ge2$ で有限集合なので最小値は達成される）。
+- **反例の確認**：$d=2$ の符号（例：偶数重みの二元語全体）は 1 個の誤りを検出できるが、訂正はできない（$e=0$）。
+:::
+:::
+
+## 球の体積とハミング限界 {#code:sec-bc-hamming-bound}
+
+::: definition 球の体積と最大の符号の大きさ {#code:ball-volume keywords="B_r(x) = {y : d(x,y) <= r}; V_q(n, r) = |B_r(x)| = sum_{i=0}^{r} binom(n,i) (q-1)^i; A_q(n, d) = max M such that an (n, M, d') code with d' >= d exists" index="ハミング球|はみんぐきゅう, 球の体積（ハミング距離）|きゅうのたいせき, A_q(n,d)" refname="球の体積と最大の符号の大きさ"}
+$x\in Q^{n}$、$r\ge0$ について $B_{r}(x)\defeq\{y\in Q^{n}:d(x,y)\le r\}$ を半径 $r$ の**球**といい、
+$$
+V_{q}(n,r)\defeq\sum_{i=0}^{\min\{r,n\}}\binom ni(q-1)^{i}
+$$
+とおく。$1\le d\le n$ について、最小距離が $d$ 以上の符号（符号語が 1 個の符号も含める）の元の数の最大値を $A_{q}(n,d)$ と書く。
+:::
+
+::: intuition
+球の体積は、中心からの誤りの数が $ 以下の受信語の数である。{q}(n,d)$ は、与えられた長さと最小距離で置ける符号語の最大数で、限界式はこれを上下から挟む。
+:::
+
+::: lemma 球の体積 {#code:ball-volume-formula keywords="|B_r(x)| = V_q(n, r), independent of the center" index="ハミング球の大きさ|はみんぐきゅうのおおきさ" refname="球の体積の公式"}
+任意の $x\in Q^{n}$ について $\abs{B_{r}(x)}=V_{q}(n,r)$ である。
+:::
+
+::: intuition
+中心からちょうど $i$ 文字違う語は、違う場所を $\binom ni$ 通り選び、各場所に元と違う文字を $q-1$ 通り入れて作る。
+:::
+
+::: proof
+**Step 1（距離がちょうど $i$ の語）.** 【主張：$d(x,y)=i$ となる $y$ は $\binom ni(q-1)^{i}$ 個】$y$ は、食い違う座標の集合 $S$（$\abs S=i$）と、各 $j\in S$ での値 $y_{j}\in Q\setminus\{x_{j}\}$ によってただ一つに決まり、逆にそのような選び方から $d(x,y)=i$ の $y$ が一つ得られる。選び方の数は $\binom ni(q-1)^{i}$ である。
+
+**Step 2（和）.** $B_{r}(x)$ は $i=0,1,\dots,\min\{r,n\}$ についての互いに素な和集合なので、Step 1 の数を足す。
+:::
+
+::: theorem ハミング限界 {#code:hamming-bound keywords="sphere-packing bound: if C has minimum distance d and e = floor((d-1)/2) then |C| V_q(n, e) <= q^n; A_q(n,d) <= q^n / V_q(n, e)" index="ハミング限界|はみんぐげんかい, 球詰め込み限界|きゅうつめこみげんかい" refname="ハミング限界"}
+$C\subset Q^{n}$ の最小距離が $d$ 以上で $e\defeq\lfloor\frac{d-1}2\rfloor$ なら、$\abs C\cdot V_{q}(n,e)\le q^{n}$ である。特に $A_{q}(n,d)\le\frac{q^{n}}{V_{q}(n,e)}$ である。
+:::
+
+::: intuition
+半径 $e$ の球は互いに重ならないので、それらの体積の和は空間全体の大きさを超えられない。
+:::
+
+::: proof
+**Step 1（球は互いに素）.** 【主張：符号語 $c\neq c'$ について $B_{e}(c)\cap B_{e}(c')=\emptyset$】共通の元 $y$ があれば、三角不等式から $d(c,c')\le d(c,y)+d(y,c')\le2e\le d-1$ となり、最小距離が $d$ 以上であることに反する。
+
+**Step 2（数える）.** 互いに素な $\abs C$ 個の球はどれも $V_{q}(n,e)$ 個の元をもち（\ref{code:ball-volume-formula}）、すべて $Q^{n}$ に含まれるので、$\abs C\cdot V_{q}(n,e)\le\abs{Q^{n}}=q^{n}$ である。
+:::
+
+::: definition 完全符号 {#code:perfect-code keywords="a code with minimum distance d = 2e+1 is perfect if the balls of radius e around codewords cover Q^n, i.e. equality |C| V_q(n,e) = q^n in the Hamming bound" index="完全符号|かんぜんふごう" refname="完全符号"}
+最小距離 $d=2e+1$ の符号 $C$ で、$\abs C\cdot V_{q}(n,e)=q^{n}$（ハミング限界の等号）が成り立つもの、つまり半径 $e$ の球が $Q^{n}$ を重なりなく覆い尽くすものを、**完全符号**（$e$ 重誤り訂正の完全符号）という。
+:::
+
+::: intuition
+空間を、符号語を中心とする同じ大きさの球で、すき間なくぴったり敷き詰めたものである。どの受信語も、ちょうど一つの符号語から距離 $e$ 以内にある。
+:::
+
+::: example 二元の繰り返し符号 {#code:repetition-code keywords="binary repetition code {00...0, 11...1} of odd length n = 2e+1 is perfect" index="繰り返し符号|くりかえしふごう" refname="二元の繰り返し符号"}
+$n=2e+1$ を奇数とし、$C\defeq\{00\cdots0,\ 11\cdots1\}\subset\{0,1\}^{n}$ とする。最小距離は $n=2e+1$ である。どの $y\in\{0,1\}^{n}$ も、$0$ の個数と $1$ の個数の少ない方が $e$ 以下なので、ちょうど一方の符号語から距離 $e$ 以内にある。実際 $2V_{2}(n,e)=2\sum_{i=0}^{e}\binom ni=\sum_{i=0}^{n}\binom ni=2^{n}$（二項係数の対称性 $\binom ni=\binom n{n-i}$ による）で、完全符号である。符号化率は $\frac1n$ と低い。
+:::
+
+::: proposition 長さ 90 の完全符号は存在しない {#code:no-perfect-90 keywords="V_2(90, 2) = 4096 = 2^12 satisfies the sphere-packing condition, but no binary (90, 2^78, 5) perfect code exists: counting weight 3 words containing two fixed coordinates gives 88 = 3k, impossible" index="完全符号の非存在（長さ 90）|かんぜんふごうのひそんざい" refname="長さ 90 の二元完全符号の非存在"}
+$V_{2}(90,2)=1+90+4005=2^{12}$ なので、$\abs C=2^{78}$ の二元 2 重誤り訂正完全符号はハミング限界の等号と矛盾しない。しかし、そのような長さ $90$、最小距離 $5$ の二元完全符号は存在しない。
+:::
+
+::: intuition
+数の上では敷き詰めが可能に見えても、組合せ的な細部で割り切れなさが生じる。重み 3 の語を、二つの座標を固定して数えると、3 で割り切れない数 88 が出てくる。
+:::
+
+::: proof
+**Step 1（平行移動）.** 【主張：$0\in C$ と仮定してよい】$C$ を完全符号とし、$c_{0}\in C$ をとる。$\{0,1\}^{n}$ の座標ごとの和 $+$（$\bmod2$）について $d(x+c_{0},y+c_{0})=d(x,y)$ なので、$C+c_{0}$ も同じ最小距離の完全符号で、$0$ を含む。
+
+**Step 2（重み 3 の語を覆う符号語）.** 【主張：重み 3 の語 $x$ ごとに、$x$ の 1 の位置をすべて含む重み 5 の符号語がちょうど一つある】$0$ 以外の符号語 $c$ は $w(c)=d(c,0)\ge5$ をみたす。重み 3 の語 $x$ と重み $w\ge5$ の語 $c$ について、$d(x,c)\ge w-3\ge2$ で、$d(x,c)=2$ となるのは $w=5$ かつ $x$ の 1 の位置がすべて $c$ の 1 の位置に含まれるときに限る。$d(x,0)=3>2$ である。完全性から $x$ は距離 $2$ 以内のちょうど一つの符号語をもつので、主張が従う。
+
+**Step 3（座標 1、2 を含む語を数える）.** 【主張：$88$ は $3$ の倍数でなければならない】座標 $1$、$2$ がともに 1 である重み 3 の語は $88$ 個ある。Step 2 から、各々はそれを含む重み 5 の符号語（座標 1、2 が 1）にちょうど一つずつ割り当てられる。逆に、座標 1、2 が 1 である重み 5 の符号語 $c$ は、残りの 3 個の 1 の位置から 1 つを選んで、ちょうど 3 個のそのような重み 3 の語を含み、Step 2 の一意性からそれらはすべて $c$ に割り当てられる。よって $88=3k$（$k$ はそのような符号語の数）となるが、$88=3\cdot29+1$ なので矛盾である。
+
+::: hypcheck
+- **完全性**：Step 2 で、重み 3 の語がちょうど一つの符号語に覆われることに使った。ハミング限界の等号だけでは足りない（数の条件はみたされている）。
+- **二元であること**：Step 1 の平行移動（加法群の構造）と、Step 2 の重みの計算に使った。
+:::
+:::
+
+::: remark
+完全符号は非常に少ない。二元または素数冪 $q$ 元の非自明な完全符号は、ハミング符号と同じパラメータのもの（1 重誤り訂正）と、2 つのゴレイ符号のパラメータのものに限られる（ティエタバイネンとファン・リントの定理。ここでは証明しない。ハミング符号は \ref[線形符号]{code:page-linear-codes}、ゴレイ符号は \ref[リード–ムラー符号とゴレイ符号]{code:page-reed-muller-golay} で扱う）。
+:::
+
+## シングルトン限界とギルバート–バルシャモフ限界 {#code:sec-bc-singleton-gv}
+
+::: theorem シングルトン限界 {#code:singleton-bound keywords="A_q(n,d) <= q^{n-d+1}: deleting d-1 coordinates is injective on a code of minimum distance d" index="シングルトン限界|しんぐるとんげんかい" refname="シングルトン限界"}
+$C\subset Q^{n}$ の最小距離が $d$ 以上なら $\abs C\le q^{n-d+1}$ である。
+:::
+
+::: intuition
+符号語から $d-1$ 文字を消しても、残りで符号語どうしをまだ区別できる。残りの $n-d+1$ 文字の並び方は $q^{n-d+1}$ 通りしかない。
+:::
+
+::: proof
+**Step 1（座標を消す写像）.** $\pi:Q^{n}\to Q^{n-d+1}$ を、最後の $d-1$ 個の座標を消す写像 $\pi(x)=(x_{1},\dots,x_{n-d+1})$ とする。
+
+**Step 2（単射）.** 【主張：$\pi$ は $C$ 上で単射】$c\neq c'$ が $\pi(c)=\pi(c')$ をみたすなら、$c$ と $c'$ は最後の $d-1$ 個の座標でしか食い違わないので $d(c,c')\le d-1$ で、最小距離が $d$ 以上であることに反する。よって $\abs C=\abs{\pi(C)}\le q^{n-d+1}$ である。
+:::
+
+::: definition MDS 符号 {#code:mds-code keywords="maximum distance separable: |C| = q^{n-d+1}, equality in the Singleton bound" index="MDS 符号|えむでぃーえすふごう, 最大距離分離符号|さいだいきょりぶんりふごう" refname="MDS 符号"}
+シングルトン限界の等号 $\abs C=q^{n-d+1}$ が成り立つ符号を **MDS 符号**（最大距離分離符号）という。
+:::
+
+::: intuition
+どの $n-d+1$ 個の座標を見ても、そこだけで符号語が決まるほど情報が均等に散らばった符号である。リード–ソロモン符号（\ref[BCH 符号とリード–ソロモン符号]{code:page-bch-reed-solomon}）がその代表である。
+:::
+
+::: theorem ギルバート–バルシャモフ限界 {#code:gilbert-varshamov keywords="Gilbert bound: A_q(n,d) >= q^n / V_q(n, d-1): a maximal code of minimum distance >= d has balls of radius d-1 covering Q^n; greedy construction" index="ギルバート–バルシャモフ限界|ぎるばーとばるしゃもふげんかい, ギルバート限界|ぎるばーとげんかい" refname="ギルバート–バルシャモフ限界"}
+$1\le d\le n$ なら $A_{q}(n,d)\ge\dfrac{q^{n}}{V_{q}(n,d-1)}$ である。
+:::
+
+::: intuition
+距離 $d$ 以上離れた語を、もう置けなくなるまで貪欲に置いていく。置けなくなったときには、半径 $d-1$ の球が空間全体を覆っているので、符号語は少なくとも「全体 ÷ 球の体積」個ある。ハミング限界とは、球の半径が $e$ か $d-1$ かだけが違う。
+:::
+
+::: proof
+**Step 1（極大な符号）.** 【主張：これ以上語を加えられない符号 $C$ がとれる】最小距離が $d$ 以上の符号（符号語 1 個の符号も含める）は存在し（例えば一つの語だけの符号）、$Q^{n}$ は有限なので、包含関係について極大なもの $C$ がとれる。
+
+**Step 2（球が全体を覆う）.** 【主張：$\bigcup_{c\in C}B_{d-1}(c)=Q^{n}$】もし $y\in Q^{n}$ がどの $B_{d-1}(c)$ にも入らなければ、すべての $c\in C$ について $d(c,y)\ge d$ で、$C\cup\{y\}$ も最小距離が $d$ 以上の符号になり、極大性に反する。
+
+**Step 3（数える）.** 和集合の元の数は元の数の和以下なので、$q^{n}\le\abs C\cdot V_{q}(n,d-1)$ である（\ref{code:ball-volume-formula}）。よって $A_{q}(n,d)\ge\abs C\ge\frac{q^{n}}{V_{q}(n,d-1)}$ である。
+:::
+
+::: example 小さな数値
+$q=2$、$n=7$、$d=3$ とする。$V_{2}(7,1)=8$、$V_{2}(7,2)=1+7+21=29$ なので、ハミング限界から $A_{2}(7,3)\le\frac{128}8=16$、ギルバート–バルシャモフ限界から $A_{2}(7,3)\ge\lceil\frac{128}{29}\rceil=5$ である。シングルトン限界は $A_{2}(7,3)\le2^{5}=32$ でこの場合は弱い。実際には $A_{2}(7,3)=16$ で、ハミング符号（\ref[線形符号]{code:page-linear-codes}）がハミング限界の等号を達成する完全符号である。
+:::
+
+## 漸近的な限界 {#code:sec-bc-asymptotic}
+
+::: definition q 元エントロピー関数 {#code:q-ary-entropy keywords="H_q(x) = x log_q(q-1) - x log_q x - (1-x) log_q(1-x) on [0,1]; H_q(x) = x log_q(q-1) + h(x)/log_2 q; increasing on [0, theta], theta = (q-1)/q, H_q(theta) = 1" index="q 元エントロピー関数|きゅーげんえんとろぴーかんすう" refname="q 元エントロピー関数"}
+$0\le x\le1$ について
+$$
+H_{q}(x)\defeq x\log_{q}(q-1)-x\log_{q}x-(1-x)\log_{q}(1-x)
+$$
+とおく（$0\log0=0$）。$H_{q}(x)=x\log_{q}(q-1)+\frac{h(x)}{\log_{2}q}$ で、$H_{2}=h$ である。$\theta\defeq\frac{q-1}q$ とおく。
+:::
+
+::: intuition
+$H_{q}(x)$ は、「各座標が確率 $x$ で誤り、誤ったときは $q-1$ 通りの別の文字に等しい確率で化ける」という雑音のエントロピーを、$q$ 元の文字の単位で測ったものである。
+:::
+
+::: lemma ハミング球の体積の指数 {#code:ball-volume-entropy keywords="for 0 <= lambda <= theta and real lambda n: V_q(n, floor(lambda n)) <= q^{n H_q(lambda)}; for every 0 <= r <= n: V_q(n, r) >= binom(n,r)(q-1)^r >= q^{n H_q(r/n)}/(n+1); hence (1/n) log_q V_q(n, floor(lambda n)) -> H_q(lambda)" index="ハミング球の体積の評価|はみんぐきゅうのたいせきのひょうか" refname="ハミング球の体積の指数"}
+1. $0\le\lambda\le\theta$ なら、すべての $n\ge1$ について $V_{q}(n,\lfloor\lambda n\rfloor)\le q^{nH_{q}(\lambda)}$。
+2. $0\le r\le n$ の整数について $V_{q}(n,r)\ge\binom nr(q-1)^{r}\ge\dfrac{q^{nH_{q}(r/n)}}{n+1}$。
+3. $0\le\lambda\le\theta$ なら $\dfrac1n\log_{q}V_{q}(n,\lfloor\lambda n\rfloor)\to H_{q}(\lambda)$（$n\to\infty$）。
+:::
+
+::: intuition
+半径 $\lambda n$ の球の体積は、指数の大きさで $q^{nH_{q}(\lambda)}$ である。情報理論の典型集合の大きさ $2^{nH}$（\ref{info:typical-set-properties}）と同じ現象を、数え上げだけで示す。
+:::
+
+::: proof
+**Step 1（1：$\lambda=0$ と準備）.** $\lambda=0$ なら両辺とも $1$ である。$0<\lambda\le\theta$ とする。$\lambda\le\theta$ は $\frac{\lambda}{(q-1)(1-\lambda)}\le1$ と同値である（$\lambda\le\frac{q-1}q\iff q\lambda\le q-1\iff\lambda\le(q-1)(1-\lambda)$）。$\lambda<1$ に注意する。
+
+**Step 2（1：二項定理と比べる）.** 【主張：$V_{q}(n,\lfloor\lambda n\rfloor)\,q^{-nH_{q}(\lambda)}\le1$】定義から $q^{-nH_{q}(\lambda)}=\bigl(\frac{\lambda}{q-1}\bigr)^{\lambda n}(1-\lambda)^{(1-\lambda)n}=\bigl(\frac{\lambda}{(q-1)(1-\lambda)}\bigr)^{\lambda n}(1-\lambda)^{n}$ である。$0\le i\le\lambda n$ なら、底が $1$ 以下なので $\bigl(\frac{\lambda}{(q-1)(1-\lambda)}\bigr)^{\lambda n}\le\bigl(\frac{\lambda}{(q-1)(1-\lambda)}\bigr)^{i}$ である。よって
+$$
+V_{q}(n,\lfloor\lambda n\rfloor)\,q^{-nH_{q}(\lambda)}\le\sum_{i=0}^{\lfloor\lambda n\rfloor}\binom ni(q-1)^{i}\Bigl(\frac{\lambda}{(q-1)(1-\lambda)}\Bigr)^{i}(1-\lambda)^{n}=\sum_{i=0}^{\lfloor\lambda n\rfloor}\binom ni\lambda^{i}(1-\lambda)^{n-i}
+$$
+で、右辺は二項定理 $\sum_{i=0}^{n}\binom ni\lambda^{i}(1-\lambda)^{n-i}=1$ の一部の和なので $1$ 以下である。
+
+**Step 3（2：二項分布の最大の項）.** 【主張：$p\defeq\frac rn$ について $T_{k}\defeq\binom nkp^{k}(1-p)^{n-k}$ は $k=r$ で最大】$r=0$ または $r=n$ なら $T_{r}=1$ で明らかである。$0<r<n$ なら $0<p<1$ で、$0\le k<n$ について $\frac{T_{k+1}}{T_{k}}=\frac{(n-k)p}{(k+1)(1-p)}$ である。$\frac{T_{k+1}}{T_{k}}\ge1$ は $(n-k)p\ge(k+1)(1-p)$、つまり $k\le np-(1-p)=r-1+p$ と同値である。よって $k\le r-1$ なら $T_{k+1}\ge T_{k}$、$k\ge r$ なら $k>r-1+p$ なので $T_{k+1}<T_{k}$ であり、最大は $k=r$ でとられる。
+
+**Step 4（2：結論）.** $n+1$ 個の項 $T_{0},\dots,T_{n}$ の和は二項定理から $1$ なので、最大の項 $T_{r}$ は $\frac1{n+1}$ 以上である。$p^{r}(1-p)^{n-r}=2^{-nh(p)}$ なので $\binom nr\ge\frac{2^{nh(r/n)}}{n+1}$ で、両辺に $(q-1)^{r}=q^{n\cdot\frac rn\log_{q}(q-1)}$ を掛けると、$2^{nh(x)}=q^{nh(x)/\log_{2}q}$ から $\binom nr(q-1)^{r}\ge\frac{q^{nH_{q}(r/n)}}{n+1}$ である。左の不等号は $V_{q}(n,r)$ の和の最後の項をとったものである。
+
+**Step 5（3）.** 1 から $\frac1n\log_{q}V_{q}(n,\lfloor\lambda n\rfloor)\le H_{q}(\lambda)$ である。2 を $r_{n}\defeq\lfloor\lambda n\rfloor$ で使うと $\frac1n\log_{q}V_{q}(n,r_{n})\ge H_{q}(\frac{r_{n}}n)-\frac{\log_{q}(n+1)}n$ である。$\frac{r_{n}}n\to\lambda$ で、$H_{q}$ は $[0,1]$ 上連続なので右辺は $H_{q}(\lambda)$ に収束する。
+:::
+
+::: theorem 漸近的なギルバート–バルシャモフ限界とハミング限界 {#code:asymptotic-bounds keywords="for 0 < delta <= theta and d_n = ceil(delta n): (1/n) log_q A_q(n, d_n) >= 1 - H_q(delta) for all n; limsup (1/n) log_q A_q(n, d_n) <= 1 - H_q(delta/2) for 0 < delta <= 1; and <= 1 - delta + 1/n (Singleton)" index="漸近的なギルバート–バルシャモフ限界|ぜんきんてきなぎるばーとばるしゃもふげんかい, 漸近的なハミング限界|ぜんきんてきなはみんぐげんかい" refname="漸近的な限界"}
+$0<\delta\le1$ とし、$d_{n}\defeq\lceil\delta n\rceil$ とする。
+1. （ギルバート–バルシャモフ）$\delta\le\theta$ なら、すべての $n$ について $\frac1n\log_{q}A_{q}(n,d_{n})\ge1-H_{q}(\delta)$。
+2. （ハミング）$\limsup_{n\to\infty}\frac1n\log_{q}A_{q}(n,d_{n})\le1-H_{q}(\frac\delta2)$。
+3. （シングルトン）すべての $n$ について $\frac1n\log_{q}A_{q}(n,d_{n})\le1-\delta+\frac1n$。
+:::
+
+::: intuition
+相対的な最小距離 $\delta$ を保ったまま長さを伸ばすと、達成できる最良の符号化率は $1-H_{q}(\delta)$ と $1-H_{q}(\delta/2)$ の間にある。下界と上界の間のどこに真の値があるかは、二元の場合でも分かっていない（ここでは証明しない。より強い上界として線形計画限界が知られている）。
+:::
+
+::: proof
+**Step 1（1）.** $d_{n}-1<\delta n$ なので $d_{n}-1\le\lfloor\delta n\rfloor$ で、$V_{q}(n,d_{n}-1)\le V_{q}(n,\lfloor\delta n\rfloor)\le q^{nH_{q}(\delta)}$ である（\ref{code:ball-volume-entropy} の 1）。\ref{code:gilbert-varshamov} から $A_{q}(n,d_{n})\ge q^{n-nH_{q}(\delta)}$ で、対数をとって $n$ で割る。
+
+**Step 2（2）.** 【主張：$e_{n}\defeq\lfloor\frac{d_{n}-1}2\rfloor$ について $\frac{e_{n}}n\to\frac\delta2$】$\frac{\delta n-1}2-1<e_{n}\le\frac{\delta n}2$ なので、$n$ で割って極限をとる。\ref{code:hamming-bound} と \ref{code:ball-volume-entropy} の 2 から
+$$
+\frac1n\log_{q}A_{q}(n,d_{n})\le1-\frac1n\log_{q}V_{q}(n,e_{n})\le1-H_{q}\Bigl(\frac{e_{n}}n\Bigr)+\frac{\log_{q}(n+1)}n
+$$
+である。$H_{q}$ の連続性から右辺は $1-H_{q}(\frac\delta2)$ に収束する。
+
+**Step 3（3）.** \ref{code:singleton-bound} から $A_{q}(n,d_{n})\le q^{n-d_{n}+1}\le q^{n-\delta n+1}$ である。
+:::
+
+::: remark
+二元の場合、1 の下界 $1-h(\delta)$ は、誤り確率 $\delta$ の\ref{info:bsc}の容量 $1-h(\delta)$と同じ式である。ただし意味は違う。通信路符号化定理は「ほとんどすべての誤りの型を訂正する」符号について、誤りの割合 $p$ に対し符号化率 $1-h(p)$ を約束する。最小距離による保証は「どんな誤りの型でも訂正する」もので、誤りの割合 $p$ を必ず訂正するには $\delta>2p$ が必要になり、ハミング限界からその符号化率は $1-h(p)$ 以下である。
+:::
+
+## 問題 {#code:sec-bc-problems}
+
+::: problem {#code:prob-bc-detect-correct}
+最小距離 $d$ の符号を、$t$ 個以下の誤りは訂正し、$t$ 個より多く $s$ 個以下の誤りは（訂正できなくても）検出する、という使い方をしたい（$t\le s$）。$d\ge t+s+1$ ならこれが可能であることを示せ。
+:::
+
+::: solution
+復号の規則を「受信語 $y$ から距離 $t$ 以内に符号語があればそれを答え、なければ誤りを検出したと報告する」とする。誤りの数が $t$ 以下なら、$d\ge2t+1$（$t\le s$ から $t+s+1\ge2t+1$）なので \ref{code:detection-correction} の 2 と同じ議論で、距離 $t$ 以内の符号語は送った語だけである。誤りの数 $k$ が $t<k\le s$ なら、送った語 $c$ は距離 $t$ 以内にない。別の符号語 $c'$ が距離 $t$ 以内にあれば $d(c,c')\le k+t\le s+t<d$ となって矛盾なので、距離 $t$ 以内に符号語はなく、誤りが検出される。
+:::
+
+::: problem {#code:prob-bc-singleton-binary}
+二元符号（$q=2$）で、シングルトン限界の等号をみたす符号は、$d=1$（$C=\{0,1\}^{n}$）、$d=n$（$\abs C=2$）、$d=2$（$\abs C=2^{n-1}$）のものに限られることを示せ。ただし $n\ge2$ とする。
+:::
+
+::: solution
+$\abs C=2^{n-d+1}$、$3\le d\le n-1$ と仮定して矛盾を導く。$k\defeq n-d+1$ とおくと $k\ge2$ である。\ref{code:singleton-bound} の証明は、消す $d-1$ 個の座標をどこに選んでも同じに通るので、最初の $k$ 個の座標への射影 $\pi$ は $C$ 上で単射であり、$\abs C=2^{k}$ から $C$ と $\{0,1\}^{k}$ の間の全単射である。$u\defeq(0,\dots,0)\in\{0,1\}^{k}$ と、$u$ の第 $k$ 座標、第 $k-1$ 座標だけを $1$ にした語 $u'$、$u''$ をとり、$\pi(a)=u$、$\pi(b)=u'$、$\pi(c)=u''$ となる符号語 $a,b,c$ をとる。$a$ と $b$ は最初の $k$ 個の座標のうち 1 個でしか食い違わないので、$d(a,b)\ge d$ から、残りの $d-1$ 個の座標すべてで食い違う。$a$ と $c$ についても同じである。二元なので、残りの座標で $b$ と $c$ はどちらも $a$ と逆の値をとり、一致する。よって $d(b,c)=2<d$ となり矛盾である。$d=1$、$d=2$、$d=n$ では、それぞれ $\{0,1\}^{n}$、偶数重みの語全体（$2^{n-1}$ 個、最小距離 $2$）、$n$ 個の $0$ と $n$ 個の $1$ からなる 2 語の符号が等号をみたす。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** このページの限界式は、アルファベットの構造（体であること）を一切使わない。体の構造は、次のページの線形符号で、符号を簡潔に記述し、ギルバート–バルシャモフ限界を線形符号で達成する（バルシャモフの議論）ために使う。
+
+**前提を変えると・関連する結果（ここでは証明しない）.**
+- **プロトキン限界**：$d>\theta n$ なら $A_{q}(n,d)\le\frac{d}{d-\theta n}$（\ref[リード–ムラー符号とゴレイ符号]{code:page-reed-muller-golay} で扱う予定）。
+- **線形計画限界**（デルサルト）：漸近的には、二元の場合 $\delta$ が小さいところでハミング限界より強い上界を与える（McEliece–Rodemich–Rumsey–Welch の限界）。
+- **代数幾何符号**：$q\ge49$ の平方数のとき、ある範囲の $\delta$ で漸近的なギルバート–バルシャモフ限界を超える符号の列がある（Tsfasman–Vlăduţ–Zink, 1982。van Lint の第 5.1 節の記述による）。
+
+**高い視点から：距離空間の詰め込みと被覆.** ハミング限界とギルバート–バルシャモフ限界は、有限な距離空間 $(Q^{n},d)$ での「詰め込み」と「被覆」の双対な議論である。半径 $e$ の球を重ならないように詰め込めば上界が、半径 $d-1$ の球で覆い尽くせば下界が得られる。比喩で言えば、駐車場に車（符号語）を何台止められるかという問題で、車のまわりに必要な空き（距離）を大きくとるほど、止められる台数は指数的に減る。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \ref[演習]{code:sec-bc-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
