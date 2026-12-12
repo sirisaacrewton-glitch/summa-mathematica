@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>線形符号 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/07-information-coding/02-coding-theory/02-linear-codes.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 線形符号 {#code:page-linear-codes keywords="linear code [n,k,d] over F_q, minimum distance equals minimum weight, generator matrix, parity-check matrix, systematic form [I | A] and check matrix [-A^T | I], dual code C^perp, dim C^perp = n - k, C^perp perp = C, minimum distance = smallest number of linearly dependent columns of H, syndrome, cosets and coset leaders, syndrome decoding is nearest neighbor decoding, Hamming codes are perfect single-error-correcting, simplex code constant weight q^{r-1}, Varshamov bound for linear codes, weight enumerator, MacWilliams identity via additive characters, weight distribution of the [7,4,3] Hamming code"}
+
+前のページ（\ref{code:page-block-codes}）では、符号を $Q^{n}$ の任意の部分集合として扱った。アルファベットを有限体 $\mathbb F_{q}$ にとり、符号を**部分空間**に限ると、符号は数本の基底ベクトル（生成行列）や連立 1 次方程式（検査行列）で記述でき、最小距離の計算も復号も線形代数の問題になる。このページでは、線形符号の基本（生成行列・検査行列・双対符号・シンドローム復号）を整え、ハミング符号が完全符号であること、線形符号でギルバート–バルシャモフ型の限界が達成できること、そして符号とその双対の重みの分布を結ぶマクウィリアムズの恒等式を証明する。
+
+## 記法と定義の確認 {#code:sec-lc-notation}
+
+::: notation
+- $q$ は素数の冪、$\mathbb F_{q}$ は $q$ 元の\ref{fld:page-finite-fields}、$p$ はその標数である。$\mathbb F_{q}^{n}$ の元は行ベクトルとし、$x^{\top}$ は転置である。
+- $x\cdot y\defeq\sum_{i}x_{i}y_{i}$ は $\mathbb F_{q}^{n}$ の標準的な双線形形式（内積に似たもの。$x\cdot x=0$ でも $x\neq0$ のことがある）である。
+- ハミング距離 $d$、重み $w$、球の体積 $V_{q}(n,r)$、完全符号は \ref{code:page-block-codes} の定義に従う。
+- 次元定理 \ref{lin:rank-nullity}（線形写像 $f:V\to W$ について $\dim V=\dim\ker f+\dim\operatorname{im}f$）を使う。
+:::
+
+## 線形符号と最小重み {#code:sec-lc-definition}
+
+::: definition 線形符号 {#code:linear-code keywords="an [n,k] code is a k-dimensional subspace of F_q^n; [n,k,d] if its minimum distance is d; it has q^k codewords and rate k/n" index="線形符号|せんけいふごう, [n,k,d] 符号|えぬけーでぃーふごう" refname="線形符号"}
+$\mathbb F_{q}^{n}$ の $k$ 次元部分空間 $C$ を、$\mathbb F_{q}$ 上の**線形符号**、または $[n,k]$ 符号という。$k\ge1$ で最小距離が $d$ のとき $[n,k,d]$ 符号という。$\abs C=q^{k}$ なので符号化率は $\frac kn$ である。
+:::
+
+::: intuition
+$k$ 個の情報の文字を、決まった線形の規則で $n$ 個の文字に「水増し」して送る。足した $n-k$ 個の文字が、誤りを見つけるための冗長性である。
+:::
+
+::: proposition 最小距離は最小重み {#code:min-distance-min-weight keywords="for a linear code d(C) = min{w(c) : c in C, c != 0}, since d(x,y) = w(x - y)" index="最小重み|さいしょうおもみ" refname="最小距離は最小重み"}
+線形符号 $C\neq\{0\}$ の最小距離は、$0$ でない符号語の重みの最小値に等しい。
+:::
+
+::: intuition
+線形符号はどの符号語から見ても同じ形をしている。だから、二つの符号語の距離を全部調べなくても、$0$ からの距離だけ調べればよい。
+:::
+
+::: proof
+**Step 1（距離は差の重み）.** $x_{i}\neq y_{i}$ と $x_{i}-y_{i}\neq0$ は同値なので $d(x,y)=w(x-y)$ である。
+
+**Step 2（集合が一致）.** 【主張：$\{d(x,y):x\neq y\in C\}=\{w(c):0\neq c\in C\}$】$x\neq y\in C$ なら $c\defeq x-y$ は $0$ でない符号語（$C$ は部分空間）で $d(x,y)=w(c)$ である。逆に $0\neq c\in C$ なら $w(c)=d(c,0)$ で $0\in C$ である。二つの集合の最小値は等しい。
+:::
+
+## 生成行列・検査行列・双対符号 {#code:sec-lc-matrices}
+
+::: definition 生成行列と検査行列 {#code:generator-check-matrix keywords="generator matrix G: k x n whose rows form a basis of C, C = {u G : u in F_q^k}; parity-check matrix H: (n-k) x n of rank n-k with C = {x : H x^T = 0}" index="生成行列|せいせいぎょうれつ, 検査行列|けんさぎょうれつ, パリティ検査行列|ぱりてぃけんさぎょうれつ" refname="生成行列と検査行列"}
+$[n,k]$ 符号 $C$ について、行が $C$ の基底をなす $k\times n$ 行列 $G$ を**生成行列**という。このとき $C=\{uG:u\in\mathbb F_{q}^{k}\}$ で、$u\mapsto uG$ は単射である。階数 $n-k$ の $(n-k)\times n$ 行列 $H$ で $C=\{x\in\mathbb F_{q}^{n}:Hx^{\top}=0\}$ となるものを**検査行列**という。
+:::
+
+::: intuition
+生成行列は符号を「作る」側（情報 $u$ を符号語 $uG$ に変える符号化）、検査行列は符号を「調べる」側（受け取った語が $n-k$ 本の検査式をみたすか）の記述である。
+:::
+
+::: definition 双対符号 {#code:dual-code keywords="C^perp = {x in F_q^n : x . c = 0 for all c in C}" index="双対符号|そうついふごう, 自己双対符号|じこそうついふごう" refname="双対符号"}
+線形符号 $C\subset\mathbb F_{q}^{n}$ について
+$$
+C^{\perp}\defeq\{x\in\mathbb F_{q}^{n}:\text{すべての }c\in C\text{ について }x\cdot c=0\}
+$$
+を $C$ の**双対符号**という。$C=C^{\perp}$ のとき $C$ は**自己双対**であるという。
+:::
+
+::: intuition
+$C$ のすべての符号語と「直交する」語の全体である。ただし有限体の上では、自分自身と直交する $0$ でない語がありうるので、$C$ と $C^{\perp}$ が共通部分をもつこともある。
+:::
+
+::: theorem 双対符号の次元と検査行列 {#code:dual-code-dimension keywords="if C is [n,k] with generator matrix G then C^perp = {x : G x^T = 0} has dimension n-k, (C^perp)^perp = C, and a generator matrix of C^perp is a parity-check matrix of C; if G = [I_k | A] then H = [-A^T | I_{n-k}]" index="双対符号の次元|そうついふごうのじげん, 組織符号|そしきふごう" refname="双対符号の次元と検査行列"}
+$C$ を生成行列 $G$ をもつ $[n,k]$ 符号とする。
+1. $C^{\perp}=\{x:Gx^{\top}=0\}$ で、$\dim C^{\perp}=n-k$。
+2. $(C^{\perp})^{\perp}=C$。
+3. $C^{\perp}$ の生成行列は $C$ の検査行列であり、特に検査行列は存在する。
+4. $G=[\,I_{k}\mid A\,]$（$A$ は $k\times(n-k)$ 行列）の形なら、$H=[\,-A^{\top}\mid I_{n-k}\,]$ は $C$ の検査行列である。
+:::
+
+::: intuition
+$k$ 本の独立な条件「$x\cdot g_{i}=0$」で切り取られる部分空間は、$n-k$ 次元である。この次元の数え上げから、双対をとる操作が 2 回で元に戻ることが従う。
+:::
+
+::: proof
+**Step 1（1：集合の記述）.** $x\cdot c=0$ がすべての $c\in C$ で成り立つことは、$C$ の基底（$G$ の行 $g_{1},\dots,g_{k}$）について $x\cdot g_{i}=0$ が成り立つことと同値である（$x\cdot c$ は $c$ について線形）。これは $Gx^{\top}=0$ と同じである。
+
+**Step 2（1：次元）.** 【主張：$f:\mathbb F_{q}^{n}\to\mathbb F_{q}^{k}$、$f(x)\defeq Gx^{\top}$ は全射】$G$ の行は 1 次独立なので $G$ の階数は $k$ で、列の空間（$f$ の像）は $k$ 次元、つまり $\mathbb F_{q}^{k}$ 全体である。次元定理（\ref{lin:rank-nullity}）から $\dim C^{\perp}=\dim\ker f=n-k$ である。
+
+**Step 3（2）.** $c\in C$ はすべての $x\in C^{\perp}$ について $x\cdot c=0$ をみたすので $C\subset(C^{\perp})^{\perp}$ である。1 を $C^{\perp}$（$n-k$ 次元）に使うと $\dim(C^{\perp})^{\perp}=n-(n-k)=k=\dim C$ なので、等号が成り立つ。
+
+**Step 4（3）.** $H$ を $C^{\perp}$ の生成行列とすると、$H$ は $(n-k)\times n$ で階数 $n-k$ であり、1 を $C^{\perp}$ に使うと $\{x:Hx^{\top}=0\}=(C^{\perp})^{\perp}=C$（2）である。
+
+**Step 5（4）.** 【主張：$H$ の行は $C^{\perp}$ の基底】$GH^{\top}=I_{k}(-A)+AI_{n-k}=0$ なので、$H$ の各行は $G$ の各行と直交し、$C^{\perp}$ に属する。$H$ は単位行列 $I_{n-k}$ を含むので階数 $n-k$ で、行は $n-k$ 次元の $C^{\perp}$ の基底になる。3 から $H$ は $C$ の検査行列である。
+
+::: hypcheck
+- **次元定理**：Step 2 でだけ使った。
+- **体であること**：Step 2 の階数の議論（行の 1 次独立と列の空間の次元が等しいこと）で、$\mathbb F_{q}$ が体であることを使った。環 $\mathbb Z/4\mathbb Z$ 上の「線形符号」では 1 がそのままは成り立たない。
+- **反例の確認**：$C^{\perp}\cap C=\{0\}$ は一般には成り立たない。二元の $C=\{00,11\}$ は $C^{\perp}=C$（自己双対）である。
+:::
+:::
+
+::: theorem 検査行列の列と最小距離 {#code:check-matrix-columns keywords="a linear code with check matrix H has minimum distance d iff every d-1 columns of H are linearly independent and some d columns are linearly dependent" index="検査行列の列の独立性|けんさぎょうれつのれつのどくりつせい" refname="検査行列の列と最小距離"}
+$C\neq\{0\}$ を検査行列 $H$ をもつ線形符号とする。$C$ の最小距離は、$H$ の列のうち 1 次従属になるものの最小の個数に等しい。特に、最小距離が $d$ 以上であることは、$H$ のどの $d-1$ 本の列も 1 次独立であることと同値である。
+:::
+
+::: intuition
+重み $w$ の符号語 $c$ があることは、$H$ の $w$ 本の列に $0$ でない係数を掛けて足すと $0$ になる、ということと同じである。
+:::
+
+::: proof
+**Step 1（符号語と列の関係）.** 【主張：$c\in C$ は $\sum_{i}c_{i}h_{i}=0$ と同値】$H$ の第 $i$ 列を $h_{i}$ とすると $Hc^{\top}=\sum_{i=1}^{n}c_{i}h_{i}$ である。
+
+**Step 2（重み $w$ の符号語から従属な $w$ 本の列）.** $0\neq c\in C$、$w(c)=w$ なら、$c_{i}\neq0$ となる $w$ 個の $i$ について $\sum c_{i}h_{i}=0$ で、これらの列は 1 次従属である。
+
+**Step 3（従属な $w$ 本の列から重み $w$ 以下の符号語）.** $h_{i_{1}},\dots,h_{i_{w}}$ が 1 次従属なら、全部は $0$ でない係数 $a_{j}$ で $\sum_{j}a_{j}h_{i_{j}}=0$ となる。$c_{i_{j}}\defeq a_{j}$、それ以外の $c_{i}\defeq0$ とすると $0\neq c\in C$ で $w(c)\le w$ である。
+
+**Step 4（結論）.** Step 2・3 から「重み $w$ 以下の $0$ でない符号語がある」と「$w$ 本以下の 1 次従属な列がある」は同値である。\ref{code:min-distance-min-weight} と合わせて、最小距離は 1 次従属な列の最小本数に等しい。
+:::
+
+## シンドローム復号 {#code:sec-lc-syndrome}
+
+::: definition シンドロームと剰余類の代表 {#code:syndrome keywords="syndrome s(y) = H y^T; cosets y + C; s is constant on cosets and induces a bijection F_q^n / C -> F_q^{n-k}; a coset leader is a vector of minimum weight in its coset" index="シンドローム|しんどろーむ, 剰余類の代表元（符号）|じょうよるいのだいひょうげん, コセットリーダー|こせっとりーだー" refname="シンドロームと剰余類の代表"}
+検査行列 $H$ をもつ $[n,k]$ 符号 $C$ について、$y\in\mathbb F_{q}^{n}$ の**シンドローム**を $s(y)\defeq Hy^{\top}\in\mathbb F_{q}^{n-k}$ と定める。剰余類 $y+C$ の中で重みが最小の元（一つ選ぶ）を、その剰余類の**代表**（コセットリーダー）という。
+:::
+
+::: intuition
+シンドロームは、受信語がどの検査式を、どれだけ破っているかの一覧表である。符号語ならすべて $0$ になる。誤りのパターンだけで決まり、どの符号語を送ったかにはよらない。
+:::
+
+::: theorem シンドローム復号 {#code:syndrome-decoding keywords="s(y) = s(y') iff y - y' in C; s is a bijection from cosets onto F_q^{n-k}; decoding y -> y - l(s(y)) with l(s) the coset leader of syndrome s is a nearest neighbor decoder" index="シンドローム復号|しんどろーむふくごう" refname="シンドローム復号"}
+1. $s(y)=s(y')$ は $y-y'\in C$ と同値であり、$s$ は剰余類全体 $\mathbb F_{q}^{n}/C$ から $\mathbb F_{q}^{n-k}$ への全単射を引き起こす。
+2. 各 $\sigma\in\mathbb F_{q}^{n-k}$ に対し、シンドロームが $\sigma$ の剰余類の代表を $\ell(\sigma)$ とする。受信語 $y$ を $\hat c(y)\defeq y-\ell(s(y))$ に写す復号は、\ref{code:nearest-neighbor-decoding}である。すなわち $\hat c(y)\in C$ で、すべての $c\in C$ について $d(y,\hat c(y))\le d(y,c)$。
+:::
+
+::: intuition
+受信語と符号語の差（誤りのパターン）は、受信語の剰余類の元である。最も起こりやすい誤りは重みの最小のもの、つまり剰余類の代表である。表を $q^{n-k}$ 行だけ用意すれば、$q^{n}$ 通りの受信語を復号できる。
+:::
+
+::: proof
+**Step 1（1）.** $s$ は線形写像で $\ker s=C$（検査行列の定義）なので、$s(y)=s(y')\iff y-y'\in C$ である。よって $s$ は剰余類の上で定まる単射を引き起こす。$H$ の階数は $n-k$ なので $s$ は全射で、引き起こされた写像も全射である。
+
+**Step 2（2：符号語であること）.** $\ell(s(y))$ は $y$ と同じ剰余類の元なので、$y-\ell(s(y))\in C$ である。
+
+**Step 3（2：最近傍）.** 【主張：$c\in C$ について $d(y,c)=w(y-c)\ge w(\ell(s(y)))=d(y,\hat c(y))$】$y-c$ は $y$ の剰余類 $y+C$ の元なので、その重みは代表の重み以上である。$d(y,\hat c(y))=w(\ell(s(y)))$ である。
+:::
+
+## ハミング符号 {#code:sec-lc-hamming}
+
+::: definition ハミング符号 {#code:hamming-code keywords="for r >= 2, n = (q^r - 1)/(q - 1): the q-ary Hamming code Ham(r,q) has a check matrix whose columns are one nonzero vector from each 1-dimensional subspace of F_q^r; binary: all nonzero vectors of F_2^r" index="ハミング符号|はみんぐふごう" refname="ハミング符号"}
+$r\ge2$ とし、$n\defeq\frac{q^{r}-1}{q-1}$ とする。$\mathbb F_{q}^{r}$ の 1 次元部分空間（全部で $n$ 個ある）のそれぞれから $0$ でないベクトルを一つずつ選び、それらを列とする $r\times n$ 行列を $H_{r}$ とする。$H_{r}$ を検査行列とする符号を**ハミング符号** $\mathrm{Ham}(r,q)$ という。$q=2$ では、$H_{r}$ の列は $\mathbb F_{2}^{r}$ の $0$ でないベクトル全部（$2^{r}-1$ 本）である。
+:::
+
+::: intuition
+二元の場合、検査行列の第 $i$ 列を「$i$ の 2 進表示」にとると、1 文字の誤りのシンドロームは、そのまま誤った位置の 2 進表示になる。
+:::
+
+::: theorem ハミング符号は完全符号 {#code:hamming-perfect keywords="Ham(r,q) is an [n, n-r, 3] code with n = (q^r-1)/(q-1) and is perfect single-error-correcting" index="ハミング符号の完全性|はみんぐふごうのかんぜんせい" refname="ハミング符号は完全符号"}
+$\mathrm{Ham}(r,q)$ は $[n,n-r,3]$ 符号であり、1 重誤り訂正の\ref{code:perfect-code}である。
+:::
+
+::: intuition
+どの 2 本の列も比例していないので 1 個の誤りの位置と大きさはシンドロームから決まり、しかもすべての $0$ でないシンドロームが 1 個の誤りに対応する。余りも不足もない、ぴったりの敷き詰めである。
+:::
+
+::: proof
+**Step 1（次元）.** $\mathbb F_{q}^{r}$ の 1 次元部分空間は、$0$ でないベクトル $q^{r}-1$ 個を、互いに $0$ でない定数倍のもの（$q-1$ 個ずつ）でまとめたものなので、ちょうど $n$ 個ある。$H_{r}$ は $\mathbb F_{q}^{r}$ の標準基底の定数倍を列に含むので階数 $r$ で、検査行列の条件をみたし、符号の次元は $n-r$ である（次元定理）。
+
+**Step 2（最小距離が 3 以上）.** 【主張：どの 2 本の列も 1 次独立】列は $0$ でなく、異なる 2 本は異なる 1 次元部分空間から選んだので比例しない。よって \ref{code:check-matrix-columns} から最小距離は $3$ 以上である。
+
+**Step 3（最小距離がちょうど 3）.** $e_{1}$、$e_{2}$、$e_{1}+e_{2}$（標準基底）が張る 1 次元部分空間の代表の列 $a e_{1}$、$b e_{2}$、$c(e_{1}+e_{2})$（$a,b,c\neq0$）は 1 次従属である（$r\ge2$ なのでこれらは定義できる）。よって最小距離は $3$ である。
+
+**Step 4（完全性）.** $e=1$ で、$\abs C\cdot V_{q}(n,1)=q^{n-r}(1+n(q-1))=q^{n-r}q^{r}=q^{n}$ なので、\ref{code:hamming-bound}の等号が成り立つ。
+:::
+
+::: proposition シンプレックス符号 {#code:simplex-code keywords="the dual of Ham(r,q) (generated by H_r) is the simplex code, an [n, r, q^{r-1}] code in which every nonzero codeword has weight q^{r-1}" index="シンプレックス符号|しんぷれっくすふごう" refname="シンプレックス符号"}
+$H_{r}$ を生成行列とする符号（$\mathrm{Ham}(r,q)^{\perp}$。**シンプレックス符号**という）の $0$ でない符号語の重みは、すべて $q^{r-1}$ である。
+:::
+
+::: intuition
+どの $0$ でない符号語も、ちょうど同じ数の位置で $0$ でない。符号語どうしの距離がすべて等しく、正単体の頂点のように並んでいる。
+:::
+
+::: proof
+**Step 1（符号語の成分）.** 【主張：$u\in\mathbb F_{q}^{r}$ について $uH_{r}$ の第 $j$ 成分は $u\cdot h_{j}$】$h_{j}$ を $H_{r}$ の第 $j$ 列とすると、行列の積の定義からそうなる。
+
+**Step 2（数える）.** $u\neq0$ とする。$\{v\in\mathbb F_{q}^{r}:u\cdot v\neq0\}$ は、線形写像 $v\mapsto u\cdot v$（$u\neq0$ なので全射で、核は $q^{r-1}$ 元）の核の補集合で、$q^{r}-q^{r-1}$ 個の元をもつ。この集合は $0$ でない定数倍で閉じているので、1 次元部分空間の $0$ でない元 $q-1$ 個ずつの和集合であり、$\frac{q^{r}-q^{r-1}}{q-1}=q^{r-1}$ 個の 1 次元部分空間からなる。$u\cdot h_{j}\neq0$ となる $j$ は、それらの部分空間の代表として選んだ列に対応するので、$w(uH_{r})=q^{r-1}$ である。
+:::
+
+## 線形符号のバルシャモフ限界 {#code:sec-lc-varshamov}
+
+::: theorem バルシャモフ限界 {#code:varshamov-bound keywords="if V_q(n-1, d-2) < q^{n-k} then there exists a linear [n, k] code with minimum distance at least d; build the check matrix column by column" index="バルシャモフ限界|ばるしゃもふげんかい" refname="バルシャモフ限界"}
+$2\le d\le n$、$1\le k\le n$ とする。$V_{q}(n-1,d-2)<q^{n-k}$ なら、最小距離が $d$ 以上の $[n,k]$ 線形符号が存在する。
+:::
+
+::: intuition
+検査行列の列を 1 本ずつ選ぶ。新しい列が、すでに選んだ列のうち $d-2$ 本以下の 1 次結合になっていなければ、どの $d-1$ 本も独立に保たれる。避けるべき 1 次結合の数が $\mathbb F_{q}^{n-k}$ の大きさより少なければ、いつでも選べる。
+:::
+
+::: proof
+**Step 1（列を順に選ぶ）.** 【主張：$\mathbb F_{q}^{n-k}$ の列 $h_{1},\dots,h_{n}$ で、どの $d-1$ 本も 1 次独立なものがとれる】$j=1,\dots,n$ の順に選ぶ。$h_{1},\dots,h_{j-1}$ まで選んだとき、そのうち $d-2$ 本以下の 1 次結合 $\sum a_{i}h_{i}$（$0$ でない係数の数が $d-2$ 以下。すべて $0$ の結合 $0$ も含む）として表せるベクトルの数は、係数の組の数 $\sum_{i=0}^{d-2}\binom{j-1}i(q-1)^{i}=V_{q}(j-1,d-2)$ 以下で、これは $V_{q}(n-1,d-2)<q^{n-k}$ 以下である。よって、そのどれでもない $h_{j}\in\mathbb F_{q}^{n-k}$ がとれる。
+
+**Step 2（独立性の確認）.** 【主張：選んだ列のどの $d-1$ 本以下も 1 次独立】ある $d-1$ 本以下の列が非自明な 1 次関係をみたすとし、その関係に $0$ でない係数で現れる列のうち番号の最大のものを $h_{j}$ とする。$h_{j}$ について解くと、$h_{j}$ はそれより前の $d-2$ 本以下の列の 1 次結合になり、Step 1 の選び方に反する。
+
+**Step 3（符号を作る）.** $H$ を $h_{1},\dots,h_{n}$ を列とする $(n-k)\times n$ 行列とし、$C'\defeq\{x:Hx^{\top}=0\}$ とする。次元定理から $\dim C'\ge n-(n-k)=k$ である。$C'$ の $k$ 次元部分空間 $C$ をとる。$C$ の $0$ でない元 $c$ は $\sum c_{i}h_{i}=0$ をみたすので、Step 2 から $w(c)\ge d$ である。\ref{code:min-distance-min-weight} から $C$ の最小距離は $d$ 以上である。
+:::
+
+::: remark
+バルシャモフ限界の条件は、\ref{code:gilbert-varshamov}とほぼ同じ強さである。$V_{q}(n-1,d-2)\le V_{q}(n,d-1)$ なので、$q^{k}<\frac{q^{n}}{V_{q}(n,d-1)}$ なら条件がみたされる。漸近的な下界 $1-H_{q}(\delta)$（\ref{code:asymptotic-bounds}）は、線形符号だけで達成できる。
+:::
+
+## 重み多項式とマクウィリアムズの恒等式 {#code:sec-lc-macwilliams}
+
+::: definition 重み多項式 {#code:weight-enumerator keywords="W_C(x,y) = sum_{c in C} x^{n - w(c)} y^{w(c)} = sum_i A_i x^{n-i} y^i, A_i the number of codewords of weight i" index="重み多項式|おもみたこうしき, 重み分布|おもみぶんぷ" refname="重み多項式"}
+長さ $n$ の符号 $C$ について、重み $i$ の符号語の数を $A_{i}$ とし、
+$$
+W_{C}(x,y)\defeq\sum_{c\in C}x^{n-w(c)}y^{w(c)}=\sum_{i=0}^{n}A_{i}x^{n-i}y^{i}
+$$
+を $C$ の**重み多項式**という。$(A_{0},\dots,A_{n})$ を**重み分布**という。
+:::
+
+::: intuition
+重み分布は、最小距離よりずっと細かい符号の「指紋」である。例えば、誤りを見逃す確率は重み分布で計算できる。
+:::
+
+::: lemma 加法的指標 {#code:additive-character keywords="there is a group homomorphism chi : (F_q, +) -> C^x with chi not identically 1; for b != 0, sum_{a in F_q} chi(ab) = 0" index="加法的指標|かほうてきしひょう" refname="加法的指標"}
+加法群 $(\mathbb F_{q},+)$ から乗法群 $\mathbb C^{\times}$ への準同型 $\chi$ で、恒等的に $1$ でないものが存在する。このような $\chi$ と $b\in\mathbb F_{q}\setminus\{0\}$ について $\sum_{a\in\mathbb F_{q}}\chi(ab)=0$ である。
+:::
+
+::: intuition
+$1$ の $p$ 乗根を体の元で「回す」と、和が打ち消し合って $0$ になる。フーリエ解析の直交性の、有限体版である。
+:::
+
+::: proof
+**Step 1（存在）.** $\mathbb F_{q}$ は素体 $\mathbb F_{p}$ 上の有限次元ベクトル空間なので、$0$ でない $\mathbb F_{p}$ 線形写像 $\lambda:\mathbb F_{q}\to\mathbb F_{p}=\mathbb Z/p\mathbb Z$ がある（基底をとり、第 1 座標を対応させる）。$\zeta\defeq e^{2\pi i/p}$ とし、$\chi(a)\defeq\zeta^{\lambda(a)}$ と定める（$\zeta^{p}=1$ なので $\lambda(a)\in\mathbb Z/p\mathbb Z$ の代表のとり方によらない）。$\lambda$ が加法的なので $\chi(a+a')=\chi(a)\chi(a')$ で、$\lambda(a)=1$ となる $a$ では $\chi(a)=\zeta\neq1$ である。
+
+**Step 2（和）.** 【主張：$S\defeq\sum_{a}\chi(ab)$ は $\chi(a_{0}b)S=S$ をみたす】$b\neq0$ なので $a\mapsto ab$ は $\mathbb F_{q}$ の全単射で、$\chi(a_{1})\neq1$ となる $a_{1}$ について $a_{0}\defeq a_{1}b^{-1}$ とすると $\chi(a_{0}b)\neq1$ である。$a\mapsto a+a_{0}$ も全単射なので $S=\sum_{a}\chi((a+a_{0})b)=\chi(a_{0}b)S$ である。$\chi(a_{0}b)\neq1$ から $S=0$ である。
+:::
+
+::: theorem マクウィリアムズの恒等式 {#code:macwilliams-identity keywords="for a linear code C over F_q: W_{C^perp}(x,y) = (1/|C|) W_C(x + (q-1)y, x - y)" index="マクウィリアムズの恒等式|まくうぃりあむずのこうとうしき" refname="マクウィリアムズの恒等式"}
+$C\subset\mathbb F_{q}^{n}$ を線形符号とすると、多項式として
+$$
+W_{C^{\perp}}(x,y)=\frac1{\abs C}W_{C}\bigl(x+(q-1)y,\ x-y\bigr)
+$$
+が成り立つ。
+:::
+
+::: intuition
+符号の重み分布が分かれば、双対符号の重み分布は計算で決まる。重み多項式に対するフーリエ変換が、符号を双対に移す操作にあたる。
+:::
+
+::: proof
+**Step 1（和の公式）.** 【主張：$f:\mathbb F_{q}^{n}\to\mathbb C$ と $\hat f(v)\defeq\sum_{u\in\mathbb F_{q}^{n}}\chi(u\cdot v)f(u)$ について、$\sum_{u\in C^{\perp}}f(u)=\frac1{\abs C}\sum_{v\in C}\hat f(v)$】$\chi$ は \ref{code:additive-character} のものとする。和の順序を入れ替えると $\sum_{v\in C}\hat f(v)=\sum_{u}f(u)\sum_{v\in C}\chi(u\cdot v)$ である。$u\in C^{\perp}$ なら内側の和は $\sum_{v\in C}\chi(0)=\abs C$ である。$u\notin C^{\perp}$ なら $v\mapsto u\cdot v$ は $C$ 上の $0$ でない線形写像なので $\mathbb F_{q}$ への全射で、各値 $a$ をちょうど $\frac{\abs C}q$ 個の $v$ でとる（核の剰余類）。よって内側の和は $\frac{\abs C}q\sum_{a}\chi(a)=0$（\ref{code:additive-character} で $b=1$）である。
+
+**Step 2（$f$ を選ぶ）.** 複素数 $x,y$ を固定し、$g(0)\defeq x$、$g(a)\defeq y$（$a\neq0$）、$f(u)\defeq\prod_{i=1}^{n}g(u_{i})=x^{n-w(u)}y^{w(u)}$ とおく。左辺は $\sum_{u\in C^{\perp}}f(u)=W_{C^{\perp}}(x,y)$ である。
+
+**Step 3（$\hat f$ を計算する）.** 【主張：$\hat f(v)=(x+(q-1)y)^{n-w(v)}(x-y)^{w(v)}$】$\chi(u\cdot v)=\prod_{i}\chi(u_{i}v_{i})$ なので、和を座標ごとに分けて $\hat f(v)=\prod_{i=1}^{n}\sum_{a\in\mathbb F_{q}}\chi(av_{i})g(a)$ である。$v_{i}=0$ なら因子は $x+(q-1)y$ である。$v_{i}\neq0$ なら因子は $x+y\sum_{a\neq0}\chi(av_{i})=x+y(0-1)=x-y$ である（\ref{code:additive-character}）。
+
+**Step 4（結論）.** Step 1〜3 から、すべての複素数 $x,y$ について $W_{C^{\perp}}(x,y)=\frac1{\abs C}\sum_{v\in C}(x+(q-1)y)^{n-w(v)}(x-y)^{w(v)}=\frac1{\abs C}W_{C}(x+(q-1)y,x-y)$ である。両辺は $x,y$ の多項式で、すべての複素数の値で一致するので、多項式として等しい。
+
+::: hypcheck
+- **線形性**：Step 1 で、$v\mapsto u\cdot v$ が $C$ 上の線形写像で、各値を同じ回数とることに使った。線形でない符号では、この恒等式は一般に成り立たない（双対符号も定義されない。非線形の符号には「距離分布」についての類似の不等式（デルサルトの線形計画限界）がある。ここでは証明しない）。
+- **指標の存在**：Step 1・3 で \ref{code:additive-character} を使った。
+:::
+:::
+
+::: example [7,4,3] ハミング符号の重み分布
+$\mathrm{Ham}(3,2)$ の双対（$H_{3}$ が生成する符号）を $S$ とすると、\ref{code:simplex-code} から $0$ でない 7 個の符号語の重みはすべて $4$、重み多項式は $x^{7}+7x^{3}y^{4}$ である。\ref{code:dual-code-dimension} の 2 から $\mathrm{Ham}(3,2)=S^{\perp}$ なので、マクウィリアムズの恒等式（$\abs C=8$）から
+$$
+W_{\mathrm{Ham}(3,2)}(x,y)=\frac18\bigl((x+y)^{7}+7(x+y)^{3}(x-y)^{4}\bigr)=x^{7}+7x^{4}y^{3}+7x^{3}y^{4}+y^{7}
+$$
+である。重み $3$ と $4$ の符号語が 7 個ずつ、重み $7$ の符号語が 1 個ある。
+:::
+
+## 問題 {#code:sec-lc-problems}
+
+::: problem {#code:prob-lc-hamming-decode}
+$\mathrm{Ham}(3,2)$ の検査行列の第 $i$ 列を $i$ の 2 進表示（上から $4,2,1$ の位）とする。受信語 $y=1011001$ を復号せよ。
+:::
+
+::: solution
+列は $h_{1}=001^{\top}$、$h_{2}=010^{\top}$、$h_{3}=011^{\top}$、$h_{4}=100^{\top}$、$h_{5}=101^{\top}$、$h_{6}=110^{\top}$、$h_{7}=111^{\top}$ である。$y$ の 1 の位置は $1,3,4,7$ なので、$s(y)=h_{1}+h_{3}+h_{4}+h_{7}=001+011+100+111=001$（各位を $\bmod2$ で足す）である。これは $h_{1}$ なので、重み 1 の剰余類の代表は第 1 座標だけが 1 の語で、復号結果は $0011001$ である。確かめ：$h_{3}+h_{4}+h_{7}=011+100+111=000$ である。
+:::
+
+::: problem {#code:prob-lc-extended}
+二元の $[n,k,d]$ 符号 $C$ の各符号語に、全体の和（偶奇の検査ビット）$c_{n+1}\defeq\sum_{i}c_{i}$ を付け加えた符号 $\hat C$ は、$d$ が奇数なら $[n+1,k,d+1]$ 符号であることを示せ。
+:::
+
+::: solution
+$c\mapsto(c,\sum c_{i})$ は単射な線形写像なので $\hat C$ は $[n+1,k]$ 符号である。$\hat C$ の符号語の重みは偶数である（$c$ の重みが奇数なら付け加えたビットが $1$）。$0\neq c$ について $w(\hat c)\ge w(c)\ge d$ で、$w(\hat c)$ は偶数、$d$ は奇数なので $w(\hat c)\ge d+1$ である。重み $d$ の $c$ では、付け加えたビットが $1$ になり $w(\hat c)=d+1$ である。\ref{code:min-distance-min-weight} から最小距離は $d+1$ である。例えば $\mathrm{Ham}(3,2)$ からは $[8,4,4]$ 符号（拡大ハミング符号）が得られる。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 生成行列と検査行列の議論は、体であれば有限である必要はない。マクウィリアムズの恒等式では、$\mathbb F_{q}$ の乗法の構造は Step 3 の「$a\mapsto av_{i}$ が全単射」の部分だけで使っている。
+
+**前提を変えると・関連する結果（ここでは証明しない）.**
+- **グリーソンの定理**：二元の自己双対符号で、すべての重みが 4 の倍数のものの重み多項式は、$x^{8}+14x^{4}y^{4}+y^{8}$（拡大ハミング符号）と $x^{4}y^{4}(x^{4}-y^{4})^{4}$ で生成される多項式環に属する。マクウィリアムズの恒等式の不変式論による応用である。
+- **環上の符号**：$\mathbb Z/4\mathbb Z$ 上の線形符号でも、適当な指標を使えば同様の恒等式が成り立ち、非線形の二元符号（ケルドック符号とプレパラータ符号）の「形式的な双対性」を説明する（van Lint 第 8 章の主題）。
+
+**高い視点から：ポントリャーギン双対としての双対符号.** 有限アーベル群 $G$ の部分群 $C$ について、指標群 $\hat G$ の中の「$C$ 上で自明な指標」の部分群が $C^{\perp}$ にあたる。マクウィリアムズの恒等式は、有限アーベル群でのポアソンの和公式（部分群上の和と、その直交補群上のフーリエ変換の和の関係）を、重みで決まる関数に使ったものである。比喩で言えば、符号を光で照らしたときの影（フーリエ変換）を見ると、双対符号の形が浮かび上がる。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \ref[演習]{code:sec-lc-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
