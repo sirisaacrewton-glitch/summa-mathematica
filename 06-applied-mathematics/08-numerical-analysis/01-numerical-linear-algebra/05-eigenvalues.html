@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>固有値の数値計算 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/01-numerical-linear-algebra/05-eigenvalues.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+
+# 固有値の数値計算 {#num:page-eigenvalues keywords="power method, convergence rate |lambda_2/lambda_1|^k for the angle, Rayleigh quotient error proportional to tan^2, inverse iteration with shift, Bauer-Fike theorem, condition number of the eigenvector matrix, sensitivity of a perturbed Jordan block eps^{1/n}, Weyl's inequality for symmetric matrices, QR algorithm, A_{k+1} = R_k Q_k is orthogonally similar to A_k, A^k = Q_0...Q_{k-1} R_{k-1}...R_0, first column performs the power method, last column performs inverse iteration"}
+
+固有値は特性多項式の根だが、5 次以上の多項式の根を有限回の四則と冪根で表す一般的な公式はない（ここでは証明しない）ので、固有値の計算は本質的に反復計算である。このページでは、最も基本的な冪乗法と、その変形である逆反復を解析する。次に、固有値が行列の摂動にどれだけ敏感かを、バウアー–ファイクの定理で評価し、対称行列の固有値は常に良条件である一方、対角化できない行列の固有値は極めて敏感になりうることを示す。最後に、実用の標準である QR 法の基本的な仕組み（相似変換であることと、冪乗法・逆反復との関係）を証明する。
+
+## 記法と定義の確認 {#num:sec-ev-notation}
+
+::: notation
+- $A$ は $n\times n$ 実行列である。$A$ が対称なら、正規直交な固有ベクトル $q_{1},\dots,q_{n}$ と実固有値 $\lambda_{1},\dots,\lambda_{n}$ がある（\ref{lin:spectral-theorem} の 3）。
+- $0$ でないベクトル $x$ について $\rho_{A}(x)\defeq\frac{x^{\top}Ax}{x^{\top}x}$ を**レイリー商**という。
+- $0$ でない $x$ と単位ベクトル $q$ のなす角 $\theta\in[0,\frac\pi2]$ を、$\cos\theta=\frac{\abs{q^{\top}x}}{\norm x_{2}}$ で定める（$x$ と $\pm q$ のうち近い方との角）。$\tan\theta=\frac{\norm{x-(q^{\top}x)q}_{2}}{\abs{q^{\top}x}}$ である。
+- ヴァイルの不等式 \ref{stat:courant-fischer-weyl}（対称行列 $A,B$ の小さい方から $k$ 番目の固有値の差は $\norm{A-B}_{2}$ 以下）と、\ref{lin:gershgorin} を使う。
+:::
+
+## 冪乗法と逆反復 {#num:sec-ev-power}
+
+::: theorem 冪乗法の収束 {#num:power-method keywords="for symmetric A with |lambda_1| > |lambda_2| >= ... and q_1^T x_0 != 0, tan of the angle between A^k x_0 and q_1 is at most |lambda_2/lambda_1|^k tan theta_0, and |rho(A^k x_0) - lambda_1| <= max_i |lambda_i - lambda_1| tan^2 theta_k" index="冪乗法|べきじょうほう, レイリー商|れいりーしょう" refname="冪乗法の収束"}
+$A$ を対称とし、固有値を $\abs{\lambda_{1}}>\abs{\lambda_{2}}\ge\dots\ge\abs{\lambda_{n}}$ と並べる。$q_{1}^{\top}x_{0}\neq0$ とし、$x_{k}\defeq A^{k}x_{0}$、$\theta_{k}$ を $x_{k}$ と $q_{1}$ のなす角とする。このとき
+$$
+\tan\theta_{k}\le\Bigl\lvert\frac{\lambda_{2}}{\lambda_{1}}\Bigr\rvert^{k}\tan\theta_{0},\qquad\abs{\rho_{A}(x_{k})-\lambda_{1}}\le\Bigl(\max_{i}\abs{\lambda_{i}-\lambda_{1}}\Bigr)\tan^{2}\theta_{k}
+$$
+である。特に $x_{k}$ の方向は $q_{1}$ の方向に、レイリー商は $\lambda_{1}$ に収束する。
+:::
+
+::: intuition
+$A$ を掛けるたびに、各固有ベクトルの成分は $\lambda_{i}$ 倍される。最大の固有値の成分が他を相対的に圧倒していくので、方向は第 1 固有ベクトルに近づく。レイリー商は方向の誤差の二乗でしか狂わないので、固有値は方向の二倍の桁数の精度で求まる。
+:::
+
+::: proof
+**Step 1（展開）.** 【主張：$x_{k}=\sum_{i}c_{i}\lambda_{i}^{k}q_{i}$、$c_{i}\defeq q_{i}^{\top}x_{0}$。】 $x_{0}=\sum_{i}c_{i}q_{i}$ で、$Aq_{i}=\lambda_{i}q_{i}$ による。$c_{1}\neq0$、$\lambda_{1}\neq0$ なので $q_{1}^{\top}x_{k}=c_{1}\lambda_{1}^{k}\neq0$ である。
+
+**Step 2（角の評価）.** 【主張：第 1 の不等式。】 記法の節の式から
+$$
+\tan^{2}\theta_{k}=\frac{\sum_{i\ge2}c_{i}^{2}\lambda_{i}^{2k}}{c_{1}^{2}\lambda_{1}^{2k}}\le\Bigl(\frac{\lambda_{2}}{\lambda_{1}}\Bigr)^{2k}\frac{\sum_{i\ge2}c_{i}^{2}}{c_{1}^{2}}=\Bigl(\frac{\lambda_{2}}{\lambda_{1}}\Bigr)^{2k}\tan^{2}\theta_{0}
+$$
+である（$i\ge2$ で $\lambda_{i}^{2}\le\lambda_{2}^{2}$）。
+
+**Step 3（レイリー商）.** 【主張：第 2 の不等式。】 $x\defeq x_{k}=\sum_{i}d_{i}q_{i}$（$d_{i}=c_{i}\lambda_{i}^{k}$）とおくと、$\rho_{A}(x)-\lambda_{1}=\frac{\sum_{i}(\lambda_{i}-\lambda_{1})d_{i}^{2}}{\sum_{i}d_{i}^{2}}$ で、$i=1$ の項は $0$ なので、絶対値は $\max_{i}\abs{\lambda_{i}-\lambda_{1}}\cdot\frac{\sum_{i\ge2}d_{i}^{2}}{\sum_{i}d_{i}^{2}}$ 以下である。$\frac{\sum_{i\ge2}d_{i}^{2}}{\sum_{i}d_{i}^{2}}=\sin^{2}\theta_{k}\le\tan^{2}\theta_{k}$ である。
+
+::: hypcheck
+- **$\abs{\lambda_{1}}>\abs{\lambda_{2}}$**：Step 2 で比が $1$ 未満になることに使った。$\lambda_{2}=-\lambda_{1}$ なら $x_{k}$ の方向は二つの方向の間を振動して収束しない。
+- **$q_{1}^{\top}x_{0}\neq0$**：Step 1 で使った。浮動小数点では丸め誤差が $q_{1}$ の成分を生むので、実際にはこの条件はほとんど問題にならないと一般に言われている。
+- **対称性**：固有ベクトルが正規直交であることに使った。対角化可能なだけなら、角の評価に固有ベクトル行列の条件数が掛かる。
+:::
+:::
+
+::: remark
+実際の計算では、$x_{k}$ がオーバーフローやアンダーフローを起こさないように、毎回 $x_{k+1}\defeq Ax_{k}/\norm{Ax_{k}}_{2}$ と正規化する。方向とレイリー商は正規化によらないので、\ref{num:power-method} はそのまま成り立つ。
+:::
+
+::: corollary 逆反復 {#num:inverse-iteration keywords="power method applied to (A - mu I)^{-1}: converges to the eigenvector whose eigenvalue is closest to the shift mu with rate |lambda_j - mu|/|lambda_l - mu|" index="逆反復|ぎゃくはんぷく, シフト|しふと" refname="逆反復"}
+$A$ を対称とし、$\mu$ は固有値でないとする。$\abs{\lambda_{j}-\mu}<\abs{\lambda_{i}-\mu}$（すべての $i\neq j$）で、$\lambda_{l}$ を $\mu$ に二番目に近い固有値とする。$q_{j}^{\top}x_{0}\neq0$ なら、$x_{k}\defeq(A-\mu I)^{-k}x_{0}$ と $q_{j}$ のなす角 $\theta_{k}$ について $\tan\theta_{k}\le\Bigl\lvert\frac{\lambda_{j}-\mu}{\lambda_{l}-\mu}\Bigr\rvert^{k}\tan\theta_{0}$ である。
+:::
+
+::: intuition
+$\mu$ が固有値 $\lambda_{j}$ に近いほど、$(A-\mu I)^{-1}$ の固有値 $\frac1{\lambda_{j}-\mu}$ は他より圧倒的に大きくなり、冪乗法は一回で大きく進む。おおよその固有値が分かれば、その固有ベクトルを数回の反復で得られる。
+:::
+
+::: proof
+$(A-\mu I)^{-1}$ は対称で、固有ベクトル $q_{i}$、固有値 $\frac1{\lambda_{i}-\mu}$ をもつ。その絶対値の最大は $\frac1{\abs{\lambda_{j}-\mu}}$、二番目は $\frac1{\abs{\lambda_{l}-\mu}}$ なので、\ref{num:power-method} を $(A-\mu I)^{-1}$ に使えばよい。
+:::
+
+## 固有値の摂動 {#num:sec-ev-perturbation}
+
+::: theorem バウアー–ファイクの定理 {#num:bauer-fike keywords="if A = V Lambda V^{-1} is diagonalizable then every eigenvalue mu of A + E satisfies min_i |mu - lambda_i| <= kappa_p(V) ||E||_p for p = 1, 2, infinity" index="バウアー–ファイクの定理|ばうあーふぁいくのていり" refname="バウアー–ファイクの定理"}
+$A=V\Lambda V^{-1}$（$\Lambda=\operatorname{diag}(\lambda_{1},\dots,\lambda_{n})$、$V$ は可逆な複素行列）と対角化できるとする。$p\in\{1,2,\infty\}$ について、$A+E$ の任意の固有値 $\mu$ は
+$$
+\min_{i}\abs{\mu-\lambda_{i}}\le\kappa_{p}(V)\norm E_{p}
+$$
+をみたす。
+:::
+
+::: intuition
+対角化できる行列の固有値の感度は、固有ベクトルたちがどれだけ「平行に近いか」（固有ベクトル行列の条件数）で決まる。固有ベクトルが直交していれば（対称行列）、固有値は摂動と同じ大きさしか動かない。
+:::
+
+::: proof
+$\mu$ が $A$ の固有値なら左辺は $0$ である。そうでないとし、$(A+E)x=\mu x$、$x\neq0$ とする。$y\defeq V^{-1}x\neq0$ とおくと $(\Lambda-\mu I)y=-V^{-1}EVy$ で、$\Lambda-\mu I$ は可逆なので $y=-(\Lambda-\mu I)^{-1}V^{-1}EVy$ である。ノルムをとると $1\le\norm{(\Lambda-\mu I)^{-1}}_{p}\norm{V^{-1}}_{p}\norm E_{p}\norm V_{p}$ である。対角行列の $p$ ノルム（$p=1,2,\infty$）は対角成分の絶対値の最大なので（\ref{num:induced-norm-formulas}。複素でも同じ証明が通る）、$\norm{(\Lambda-\mu I)^{-1}}_{p}=\frac1{\min_{i}\abs{\lambda_{i}-\mu}}$ で、主張を得る。
+
+::: hypcheck
+- **対角化可能性**：$V$ の存在に使った。対角化できない行列では、次の例のように固有値の動きは $\norm E$ に比例しない。
+- **$p$ の制限**：対角行列のノルムが対角成分の絶対値の最大になることだけを使った。この性質をもつノルムなら何でもよい。
+:::
+:::
+
+::: corollary 対称行列の固有値は良条件 {#num:symmetric-eigenvalue-perturbation keywords="for symmetric A and symmetric E the k-th eigenvalues differ by at most ||E||_2 (Weyl); for symmetric A and arbitrary E every eigenvalue of A + E is within ||E||_2 of an eigenvalue of A" index="対称行列の固有値の摂動|たいしょうぎょうれつのこゆうちのせつどう" refname="対称行列の固有値は良条件"}
+$A$ を対称とする。
+1. $E$ も対称なら、小さい方から $k$ 番目の固有値について $\abs{\lambda_{k}(A+E)-\lambda_{k}(A)}\le\norm E_{2}$ である。
+2. $E$ が任意の実行列なら、$A+E$ の任意の固有値 $\mu$ について $\min_{i}\abs{\mu-\lambda_{i}(A)}\le\norm E_{2}$ である。
+:::
+
+::: intuition
+対称行列の固有ベクトルは直交しているので、固有値は摂動の大きさと同じだけしか動かない。固有値を求める問題としては、対称行列は最も扱いやすい。
+:::
+
+::: proof
+1 は \ref{stat:courant-fischer-weyl} の 2 である。2 は、$A=Q\Lambda Q^{\top}$（$Q$ 直交、$\kappa_{2}(Q)=1$）として \ref{num:bauer-fike} を $p=2$ で使えばよい。
+:::
+
+::: example 摂動したジョルダン細胞 {#num:perturbed-jordan-block keywords="the n x n Jordan block J with eigenvalue 0 perturbed by eps in the lower left corner has characteristic polynomial t^n - eps and eigenvalues eps^{1/n} times n-th roots of unity" index="ジョルダン細胞の摂動|じょるだんさいぼうのせつどう" refname="摂動したジョルダン細胞"}
+$J$ を固有値 $0$ の $n\times n$ ジョルダン細胞（対角のすぐ上が $1$、他は $0$）とし、$\epsilon>0$ について $J_{\epsilon}\defeq J+\epsilon e_{n}e_{1}^{\top}$（左下の角だけを $\epsilon$ にしたもの）とする。$\det(tI-J_{\epsilon})$ を第 1 列で展開すると、$(1,1)$ 成分 $t$ に上三角の余因子 $t^{n-1}$ が掛かる項と、$(n,1)$ 成分 $-\epsilon$ に下三角（対角が $-1$）の余因子 $(-1)^{n-1}$ と符号 $(-1)^{n+1}$ が掛かる項で、$t^{n}-\epsilon$ になる。よって $J_{\epsilon}$ の固有値は $\epsilon^{1/n}e^{2\pi\mathrm ik/n}$（$k=0,\dots,n-1$）で、絶対値は $\epsilon^{1/n}$ である。$n=16$、$\epsilon=10^{-16}$ なら、大きさ $10^{-16}$ の摂動で固有値は $0$ から $0.1$ だけ動く。
+:::
+
+::: intuition
+対角化できない行列では、固有ベクトルが一本につぶれていて、その「つぶれ」は摂動で一気にほどける。固有値の動きは摂動の $n$ 乗根の大きさになり、\ref{num:bauer-fike} のような線形の評価は成り立たない。行列が対角化できても固有ベクトルが平行に近ければ、同じ現象が程度の差で起きる。
+:::
+
+## QR 法 {#num:sec-ev-qr}
+
+::: definition QR 法 {#num:qr-algorithm keywords="A_0 = A, A_k = Q_k R_k (QR factorization), A_{k+1} = R_k Q_k" index="QR 法|きゅーあーるほう" refname="QR 法"}
+$A_{0}\defeq A$ とし、$k=0,1,2,\dots$ について $A_{k}=Q_{k}R_{k}$（$Q_{k}$ は直交行列、$R_{k}$ は上三角行列。\ref{num:householder-qr}）と分解して、$A_{k+1}\defeq R_{k}Q_{k}$ とする。この反復を **QR 法**という。
+:::
+
+::: intuition
+分解して逆順に掛け直すだけの操作だが、これは直交行列による相似変換で、固有値を保ったまま行列を少しずつ上三角（対称なら対角）に近づけていく。
+:::
+
+::: theorem QR 法の基本的な性質 {#num:qr-algorithm-properties keywords="A_{k+1} = Q_k^T A_k Q_k; with P_k = Q_0 ... Q_{k-1} and S_k = R_{k-1} ... R_0, A_k = P_k^T A P_k and A^k = P_k S_k; the first column of P_k is proportional to A^k e_1 (power method); for symmetric invertible A the last column of P_k is proportional to A^{-k} e_n (inverse iteration)" index="同時反復|どうじはんぷく" refname="QR 法の基本的な性質"}
+$\mathcal P_{k}\defeq Q_{0}Q_{1}\cdots Q_{k-1}$、$\mathcal S_{k}\defeq R_{k-1}\cdots R_{1}R_{0}$（$\mathcal P_{0}=\mathcal S_{0}=I$）とおく。
+1. $A_{k+1}=Q_{k}^{\top}A_{k}Q_{k}$ で、$A_{k}=\mathcal P_{k}^{\top}A\mathcal P_{k}$。特に $A_{k}$ の固有値は $A$ の固有値と同じである。
+2. $A^{k}=\mathcal P_{k}\mathcal S_{k}$ で、$\mathcal S_{k}$ は上三角である。
+3. $A^{k}e_{1}=(\mathcal S_{k})_{11}\,\mathcal P_{k}e_{1}$。つまり $\mathcal P_{k}$ の第 1 列は、$e_{1}$ から始めた冪乗法の $k$ 回目の方向で、$(A_{k})_{11}=\rho_{A}(\mathcal P_{k}e_{1})$ はそのレイリー商である。
+4. $A$ が対称で可逆なら、$A^{-k}e_{n}=\bigl((\mathcal S_{k})_{nn}\bigr)^{-1}\mathcal P_{k}e_{n}$。つまり $\mathcal P_{k}$ の最後の列は、$e_{n}$ から始めた（シフトなしの）逆反復の $k$ 回目の方向である。
+:::
+
+::: intuition
+QR 法は、第 1 列で冪乗法を、最後の列で逆反復を、同時に行っている。逆反復はシフト $\mu$ を固有値に近づけると劇的に速くなるので、実用の QR 法では $A_{k}$ の右下の成分などをシフトに使って、最後の列を急速に固有ベクトルに収束させる。
+:::
+
+::: proof
+**Step 1（相似）.** 【主張：1。】 $R_{k}=Q_{k}^{\top}A_{k}$ なので $A_{k+1}=R_{k}Q_{k}=Q_{k}^{\top}A_{k}Q_{k}$ である。これを繰り返して $A_{k}=\mathcal P_{k}^{\top}A\mathcal P_{k}$ を得る。直交行列による相似変換は固有多項式を変えない。
+
+**Step 2（冪との関係）.** 【主張：2。】 $k$ についての帰納法で示す。$k=0$ は自明である。$A^{k}=\mathcal P_{k}\mathcal S_{k}$ とすると、1 から $A\mathcal P_{k}=\mathcal P_{k}A_{k}$ なので、$A^{k+1}=A\mathcal P_{k}\mathcal S_{k}=\mathcal P_{k}A_{k}\mathcal S_{k}=\mathcal P_{k}Q_{k}R_{k}\mathcal S_{k}=\mathcal P_{k+1}\mathcal S_{k+1}$ である。上三角行列の積は上三角である。
+
+**Step 3（第 1 列）.** 【主張：3。】 $\mathcal S_{k}$ は上三角なので $\mathcal S_{k}e_{1}=(\mathcal S_{k})_{11}e_{1}$ で、2 から $A^{k}e_{1}=\mathcal P_{k}\mathcal S_{k}e_{1}=(\mathcal S_{k})_{11}\mathcal P_{k}e_{1}$ である。$\mathcal P_{k}e_{1}$ は単位ベクトルなので、1 から $(A_{k})_{11}=e_{1}^{\top}\mathcal P_{k}^{\top}A\mathcal P_{k}e_{1}=\rho_{A}(\mathcal P_{k}e_{1})$ である。
+
+**Step 4（最後の列）.** 【主張：4。】 $A$ が可逆なら 2 から $\mathcal S_{k}$ も可逆で、$A^{-k}=\mathcal S_{k}^{-1}\mathcal P_{k}^{\top}$ である。$A$ が対称なら $A^{-k}$ も対称なので、転置して $A^{-k}=\mathcal P_{k}\mathcal S_{k}^{-\top}$ である。$\mathcal S_{k}^{-\top}$ は下三角なので $\mathcal S_{k}^{-\top}e_{n}=\bigl((\mathcal S_{k})_{nn}\bigr)^{-1}e_{n}$ で、主張を得る。
+
+::: hypcheck
+- **QR 分解の一意性は不要**：Step 2 は各段の分解が何であっても成り立つ。
+- **対称性と可逆性**：4 の Step 4 で、$A^{-k}$ を転置しても同じであることと、$\mathcal S_{k}$ の可逆性に使った。
+:::
+:::
+
+::: remark
+\ref{num:qr-algorithm-properties} の 3 と \ref{num:power-method} から、$A$ が対称で $\abs{\lambda_{1}}>\abs{\lambda_{2}}$、$q_{1}^{\top}e_{1}\neq0$ なら $(A_{k})_{11}\to\lambda_{1}$ である。より一般に、対称行列の固有値の絶対値がすべて異なり、ある非退化条件が成り立てば、$A_{k}$ は対角行列に収束することが知られている（ここでは証明しない）。実用の QR 法は、あらかじめ直交変換で $A$ をヘッセンベルグ形（対称なら三重対角）にしてから、シフトと減次を組み合わせて行う（ここでは扱わない）。
+:::
+
+## 問題 {#num:sec-ev-problems}
+
+::: problem {#num:prob-ev-power-step}
+$A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$、$x_{0}=(1,0)^{\top}$ で冪乗法を 1 回行い、$x_{1}$ のレイリー商と固有値 $3$ の誤差を求めよ。\ref{num:power-method} の評価と比べよ。
+:::
+
+::: solution
+$x_{1}=Ax_{0}=(2,1)^{\top}$、$Ax_{1}=(5,4)^{\top}$ なので $\rho_{A}(x_{1})=\frac{10+4}{5}=\frac{14}5=2.8$ で、誤差は $0.2$ である。固有値は $3,1$ で、$q_{1}=\frac1{\sqrt2}(1,1)^{\top}$ である。$x_{0}$ と $q_{1}$ のなす角は $45^{\circ}$ で $\tan\theta_{0}=1$、評価から $\tan\theta_{1}\le\frac13$ で（実際 $x_{1}=(2,1)$ では $\tan\theta_{1}=\frac{\abs{2-1}/\sqrt2}{3/\sqrt2}=\frac13$ で等号）、$\abs{\rho_{A}(x_{1})-3}\le\abs{1-3}\cdot\frac19=\frac29\approx0.222$ である。実際の誤差 $0.2$ はこの範囲に入っている。
+:::
+
+::: problem {#num:prob-ev-weyl-localization}
+$A=\operatorname{diag}(1,2,3)+E$ で、$E$ は $\norm E_{2}\le0.1$ の対称行列とする。$A$ の固有値が区間 $[0.9,1.1]$、$[1.9,2.1]$、$[2.9,3.1]$ に一つずつあることを示せ。
+:::
+
+::: solution
+$\operatorname{diag}(1,2,3)$ の固有値は小さい順に $1,2,3$ である。\ref{num:symmetric-eigenvalue-perturbation} の 1 から、$A$ の小さい方から $k$ 番目の固有値は $k$ から $0.1$ 以内にある。三つの区間は互いに交わらないので、各区間にちょうど一つずつある。\ref{lin:gershgorin} でも同様の局所化ができるが、そちらは $E$ の非対角成分の行ごとの和で評価するので、一般にはヴァイルの不等式の方が鋭い。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{num:power-method} は対称性を固有ベクトルの直交性にしか使っておらず、対角化可能な行列でも、定数を固有ベクトル行列の条件数で置き換えれば同じ形の収束が成り立つ。\ref{num:qr-algorithm-properties} の 1〜3 は対称性も可逆性も使わない。
+
+**変形と一般化.** レイリー商をシフトに使う逆反復（レイリー商反復）は、対称行列では多くの場合 3 次収束することが知られている（ここでは証明しない）。固有値の感度を一つずつ測るには、左右の固有ベクトル $y,x$ を使った条件数 $\frac{\norm x\norm y}{\abs{y^{*}x}}$ がある（ここでは証明しない）。非正規行列の固有値の感度を調べる道具に、擬スペクトル $\{\mu:\norm{(A-\mu I)^{-1}}\ge\varepsilon^{-1}\}$ がある（ここでは扱わない）。
+
+**高い視点から.** 冪乗法・逆反復・QR 法はすべて、部分空間を $A$ で繰り返し写したときに「最も強く伸びる方向」が残るという一つの原理の現れで、QR 法はそれを旗（入れ子になった部分空間の列）全体について同時に行い、直交化で数値的な安定性を保つ。固有値の感度は、固有ベクトルの配置という幾何で決まる。比喩で言えば、正規行列は互いに直交する梁で支えられた建物で、どこを押しても押した分しか動かないが、非正規行列はほとんど平行な梁で支えられた建物で、わずかな力で大きく傾く。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
