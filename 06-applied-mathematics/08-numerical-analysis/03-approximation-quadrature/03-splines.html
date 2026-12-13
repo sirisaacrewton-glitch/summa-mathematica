@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>スプライン | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/03-approximation-quadrature/03-splines.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# スプライン {#num:page-splines keywords="piecewise linear interpolation error h^2/8 ||f''||, uniform convergence for continuous f via modulus of continuity, cubic spline, natural and clamped end conditions, moments M_i = s''(x_i), tridiagonal system h_{i-1} M_{i-1} + 2(h_{i-1}+h_i) M_i + h_i M_{i+1} = 6(f[x_i,x_{i+1}] - f[x_{i-1},x_i]), strict diagonal dominance, existence and uniqueness, minimum curvature property (Holladay), orthogonality int (g''-s'') s'' = 0, error bound h^{3/2}/2 ||f''||_2, optimal h^4 bound 5/384"}
+
+前のページまでに見たように、1 本の多項式で広い区間を近似しようとして次数を上げると、節点の配置によっては近似が悪化する。このページでは、区間を細かく分け、各小区間で次数の低い多項式を使い、それらを滑らかにつなぐ方法を調べる。区分 1 次補間は連続関数なら必ず一様に収束する。3 次スプラインは 2 回連続微分可能につながる区分 3 次多項式で、三重対角の連立 1 次方程式を解くだけで計算でき、2 階導関数の二乗積分（曲がりのエネルギー）を最小にするという変分的な性質をもつ。
+
+## 記法と定義の確認 {#num:sec-sp-notation}
+
+::: notation
+- $a=x_{0}<x_{1}<\dots<x_{n}=b$ を分割、$h_{i}\defeq x_{i+1}-x_{i}$、$h\defeq\max_{i}h_{i}$ とする。値 $y_{i}=f(x_{i})$ が与えられているとする。
+- 1 階差分商 $f[x_{i},x_{i+1}]=\frac{y_{i+1}-y_{i}}{h_{i}}$ を使う（\ref{num:newton-divided-differences}）。
+- $\norm g_{2}\defeq\bigl(\int_{a}^{b}g^{2}\bigr)^{1/2}$ とする。
+- \ref{num:interpolation-error}、\ref{lin:gershgorin}、\ref{calc:substitution-parts}（部分積分）、\ref{calc:holder-integral}（$p=q=2$ でシュワルツの不等式）、\ref{calc:fundamental-theorem}、\ref{calc:mean-value-theorem} を使う。
+:::
+
+## 区分 1 次補間 {#num:sec-sp-linear}
+
+::: proposition 区分 1 次補間の誤差 {#num:piecewise-linear-error keywords="the piecewise linear interpolant I_h f satisfies ||f - I_h f|| <= h^2/8 ||f''|| for f in C^2, and ||f - I_h f|| <= omega(f, h) for continuous f, so it converges uniformly as h -> 0" index="区分 1 次補間|くぶんいちじほかん, 連続度|れんぞくど" refname="区分 1 次補間の誤差"}
+各小区間 $[x_{i},x_{i+1}]$ で $f$ の 1 次補間多項式に等しい連続関数を $I_{h}f$ とする。
+1. $f\in C^{2}[a,b]$ なら $\norm{f-I_{h}f}_{\infty}\le\frac{h^{2}}{8}\norm{f''}_{\infty}$ である。
+2. $f\in C[a,b]$ なら、連続度 $\omega(f,\delta)\defeq\sup\{\abs{f(x)-f(y)}:\abs{x-y}\le\delta\}$ について $\norm{f-I_{h}f}_{\infty}\le\omega(f,h)$ で、$h\to0$ のとき $I_{h}f\to f$（一様）である。
+:::
+
+::: intuition
+小区間ごとに直線で結ぶだけなら、誤差は小区間の幅の 2 乗で減り、次数を上げる必要はない。区分 1 次補間は節点の値の凸結合なので、値の範囲を超えて暴れることがなく、どんな連続関数でも細かくすれば必ず近づく。
+:::
+
+::: proof
+**Step 1（滑らかな場合）.** 【主張：1。】 $x\in[x_{i},x_{i+1}]$ について、\ref{num:interpolation-error} の 1 を $n=1$、節点 $x_{i},x_{i+1}$ で使うと $\abs{f(x)-I_{h}f(x)}\le\frac{\norm{f''}_{\infty}}{2}\abs{(x-x_{i})(x-x_{i+1})}$ である。$(x-x_{i})(x_{i+1}-x)$ は中点で最大値 $\frac{h_{i}^{2}}{4}$ をとるので、主張を得る。
+
+**Step 2（連続な場合）.** 【主張：2。】 $x\in[x_{i},x_{i+1}]$ を $x=(1-\lambda)x_{i}+\lambda x_{i+1}$（$0\le\lambda\le1$）と書くと $I_{h}f(x)=(1-\lambda)f(x_{i})+\lambda f(x_{i+1})$ なので、
+$$
+\abs{f(x)-I_{h}f(x)}\le(1-\lambda)\abs{f(x)-f(x_{i})}+\lambda\abs{f(x)-f(x_{i+1})}\le\omega(f,h)
+$$
+である。$f$ は $[a,b]$ で一様連続なので $\omega(f,h)\to0$ である。
+
+::: hypcheck
+- **$f\in C^{2}$**：Step 1 で誤差の公式を使うのに使った。
+- **$f$ の連続性**：Step 2 で一様連続性に使った。分割が一様である必要はなく、最大の幅 $h$ だけが効く。
+:::
+:::
+
+## 3 次スプライン {#num:sec-sp-cubic}
+
+::: definition 3 次スプライン {#num:cubic-spline keywords="s in C^2[a,b] whose restriction to each [x_i, x_{i+1}] is a cubic polynomial; interpolating s(x_i) = y_i; natural end conditions s''(a) = s''(b) = 0; clamped end conditions s'(a) = f'(a), s'(b) = f'(b)" index="3 次スプライン|さんじすぷらいん, 自然スプライン|しぜんすぷらいん, 端点条件|たんてんじょうけん" refname="3 次スプライン"}
+$s\in C^{2}[a,b]$ で、各 $[x_{i},x_{i+1}]$ への制限が 3 次以下の多項式であるものを、分割に関する **3 次スプライン**という。$s(x_{i})=y_{i}$（$0\le i\le n$）を満たすとき、補間 3 次スプラインという。端点での条件として、$s''(a)=s''(b)=0$ を**自然な端点条件**、与えられた $d_{a},d_{b}$ について $s'(a)=d_{a}$、$s'(b)=d_{b}$ を**固定端の条件**という（$d_{a}=f'(a)$、$d_{b}=f'(b)$ とすることが多い）。
+:::
+
+::: intuition
+3 次スプラインは、節点に釘を打ち、しなやかな定規（スプライン）を通したときの形を数学的に理想化したものである。各区間の 3 次式は 4 個の係数をもち、合計 $4n$ 個の自由度に対して、補間条件 $2n$ 個と、内部の節点での 1 階・2 階導関数の連続性 $2(n-1)$ 個を課すと、残り 2 個の自由度が端点条件で決まる。
+:::
+
+::: theorem 3 次スプラインの存在と一意性 {#num:spline-existence keywords="the interpolating cubic spline with natural or clamped end conditions exists uniquely; the moments M_i = s''(x_i) solve a strictly diagonally dominant tridiagonal system" index="3 次スプラインの存在と一意性|さんじすぷらいんのそんざいといちいせい, モーメント（スプライン）|もーめんとすぷらいん" refname="3 次スプラインの存在と一意性"}
+1. 実数 $M_{0},\dots,M_{n}$ について、各 $[x_{i},x_{i+1}]$ で
+$$
+s(x)=M_{i}\frac{(x_{i+1}-x)^{3}}{6h_{i}}+M_{i+1}\frac{(x-x_{i})^{3}}{6h_{i}}+\Bigl(y_{i}-\frac{M_{i}h_{i}^{2}}{6}\Bigr)\frac{x_{i+1}-x}{h_{i}}+\Bigl(y_{i+1}-\frac{M_{i+1}h_{i}^{2}}{6}\Bigr)\frac{x-x_{i}}{h_{i}}
+$$
+で定めた関数 $s$ は、$s(x_{i})=y_{i}$、$s''(x_{i})=M_{i}$ を満たす区分 3 次多項式で、$C^{1}$ 級であることと、$1\le i\le n-1$ について
+$$
+h_{i-1}M_{i-1}+2(h_{i-1}+h_{i})M_{i}+h_{i}M_{i+1}=6\bigl(f[x_{i},x_{i+1}]-f[x_{i-1},x_{i}]\bigr)
+$$
+が成り立つことは同値である。そのとき $s$ は補間 3 次スプラインで、逆に補間 3 次スプラインはすべてこの形に書ける。
+2. 自然な端点条件、または固定端の条件を満たす補間 3 次スプラインは、それぞれただ一つ存在する。
+:::
+
+::: intuition
+スプラインの 2 階導関数は各区間で 1 次式で、節点での値（モーメント）$M_{i}$ を決めれば全体が決まる。1 階導関数の連続性が、隣り合う三つのモーメントの間の 1 次方程式になる。その係数行列は対角成分が非対角成分の和の 2 倍もあるので、必ず解をもち、しかも安定に解ける。
+:::
+
+::: proof
+**Step 1（区間ごとの性質）.** 【主張：1 の式の $s$ は $[x_{i},x_{i+1}]$ で $s''(x)=M_{i}\frac{x_{i+1}-x}{h_{i}}+M_{i+1}\frac{x-x_{i}}{h_{i}}$、$s(x_{i})=y_{i}$、$s(x_{i+1})=y_{i+1}$。】 2 回微分すると 1 次の項は消え、3 次の項から主張の $s''$ を得る。$x=x_{i}$ を代入すると $M_{i}\frac{h_{i}^{2}}{6}+y_{i}-\frac{M_{i}h_{i}^{2}}{6}=y_{i}$ で、$x=x_{i+1}$ も同様である。特に $s$ は節点で隣の区間の式と同じ値をとるので連続で、$s''$ も節点で $M_{i}$ をとるので連続である。
+
+**Step 2（節点での 1 階導関数）.** 【主張：区間 $[x_{i},x_{i+1}]$ の式から計算した $s'$ は、左端で $f[x_{i},x_{i+1}]-\frac{h_{i}}{6}(2M_{i}+M_{i+1})$、右端で $f[x_{i},x_{i+1}]+\frac{h_{i}}{6}(M_{i}+2M_{i+1})$。】 微分すると
+$$
+s'(x)=-M_{i}\frac{(x_{i+1}-x)^{2}}{2h_{i}}+M_{i+1}\frac{(x-x_{i})^{2}}{2h_{i}}+f[x_{i},x_{i+1}]+\frac{(M_{i}-M_{i+1})h_{i}}{6}
+$$
+で、$x=x_{i}$ では $-\frac{M_{i}h_{i}}{2}+\frac{(M_{i}-M_{i+1})h_{i}}{6}=-\frac{h_{i}}{6}(2M_{i}+M_{i+1})$、$x=x_{i+1}$ では $\frac{M_{i+1}h_{i}}{2}+\frac{(M_{i}-M_{i+1})h_{i}}{6}=\frac{h_{i}}{6}(M_{i}+2M_{i+1})$ である。
+
+**Step 3（連続性の条件）.** 【主張：1 の同値性。】 内部の節点 $x_{i}$ で左の区間から計算した $s'$ と右の区間から計算した $s'$ が等しいという条件は、Step 2 から $f[x_{i-1},x_{i}]+\frac{h_{i-1}}{6}(M_{i-1}+2M_{i})=f[x_{i},x_{i+1}]-\frac{h_{i}}{6}(2M_{i}+M_{i+1})$ で、6 倍して整理すれば主張の方程式になる。$s$ と $s''$ の連続性は Step 1 で示したので、このとき $s\in C^{2}$ で補間 3 次スプラインである。逆に補間 3 次スプライン $\tilde s$ が与えられたら、$M_{i}\defeq\tilde s''(x_{i})$ とおく。$\tilde s''$ は各区間で 1 次式なので Step 1 の $s''$ と一致し、$\tilde s-s$ は各区間で 1 次式で両端で $0$ なので $0$ である。
+
+**Step 4（自然な端点条件）.** 【主張：2 の自然な場合。】 $M_{0}=M_{n}=0$ を代入すると、1 の方程式は $M_{1},\dots,M_{n-1}$ についての $n-1$ 元の連立 1 次方程式で、係数行列 $T$ は三重対角、第 $i$ 行の対角成分は $2(h_{i-1}+h_{i})$、非対角成分の絶対値の和は $h_{i-1}+h_{i}$ 以下である。\ref{lin:gershgorin} から $T$ の固有値 $\lambda$ はある $i$ で $\abs{\lambda-2(h_{i-1}+h_{i})}\le h_{i-1}+h_{i}$ を満たすので $\lambda\neq0$ で、$T$ は可逆である。解はただ一つで、Step 3 からスプラインもただ一つである。
+
+**Step 5（固定端の条件）.** 【主張：2 の固定端の場合。】 Step 2 から $s'(x_{0})=d_{a}$、$s'(x_{n})=d_{b}$ はそれぞれ
+$$
+2h_{0}M_{0}+h_{0}M_{1}=6\bigl(f[x_{0},x_{1}]-d_{a}\bigr),\qquad h_{n-1}M_{n-1}+2h_{n-1}M_{n}=6\bigl(d_{b}-f[x_{n-1},x_{n}]\bigr)
+$$
+と同値である。1 の $n-1$ 個の方程式と合わせた $M_{0},\dots,M_{n}$ の $n+1$ 元の方程式の係数行列も、各行で対角成分が非対角成分の絶対値の和の 2 倍なので、Step 4 と同様に可逆である。
+
+::: hypcheck
+- **節点が相異なること（$h_{i}>0$）**：Step 1〜3 の割り算と、Step 4、Step 5 の対角優位性に使った。
+- **端点条件**：Step 4 と Step 5 で方程式の個数を未知数の個数に合わせるのに使った。周期的な条件（$s,s',s''$ が両端で一致）でも同様に一意性が示せる。
+:::
+:::
+
+::: theorem 最小曲率性 {#num:spline-minimum-curvature keywords="among all g in C^2[a,b] with g(x_i) = y_i, the natural interpolating cubic spline minimizes int g''^2; among those also satisfying g'(a) = d_a, g'(b) = d_b the clamped spline does; int g''^2 = int s''^2 + int (g'' - s'')^2" index="最小曲率性|さいしょうきょくりつせい, ホラデイの定理|ほらでいのていり" refname="最小曲率性"}
+$s$ を自然な（または固定端の）補間 3 次スプラインとし、$g\in C^{2}[a,b]$ が $g(x_{i})=y_{i}$（$0\le i\le n$）を満たす（固定端の場合はさらに $g'(a)=d_{a}$、$g'(b)=d_{b}$ を満たす）とする。このとき
+$$
+\int_{a}^{b}g''(x)^{2}\,dx=\int_{a}^{b}s''(x)^{2}\,dx+\int_{a}^{b}\bigl(g''(x)-s''(x)\bigr)^{2}\,dx
+$$
+が成り立つ。特に $\int g''^{2}\ge\int s''^{2}$ で、等号は $g=s$ のときに限る。
+:::
+
+::: intuition
+$\int g''^{2}$ は、細い弾性棒を曲げたときのエネルギー（曲率の 2 乗の積分の近似）である。自然スプラインは、釘を通るすべての滑らかな曲線のうちで最も曲げのエネルギーが小さい曲線で、ちょうど定規が自然にとる形である。ピタゴラスの定理の形の等式は、$s''$ が「補間条件を変えない変化」と直交していることを示している。
+:::
+
+::: proof
+**Step 1（直交性の帰着）.** 【主張：$\int_{a}^{b}(g''-s'')s''=0$ を示せばよい。】 $g''^{2}=s''^{2}+(g''-s'')^{2}+2(g''-s'')s''$ を積分すればよい。
+
+**Step 2（区間ごとの部分積分）.** 【主張：$e\defeq g-s$ とすると $\int_{x_{i}}^{x_{i+1}}e''s''=\bigl[e's''\bigr]_{x_{i}}^{x_{i+1}}$。】 $[x_{i},x_{i+1}]$ では $s$ は 3 次式なので $s'''$ は定数 $c_{i}$ である。\ref{calc:substitution-parts} の部分積分（$e'$ と $s''$ はこの閉区間で $C^{1}$ 級）から
+$$
+\int_{x_{i}}^{x_{i+1}}e''s''=\bigl[e's''\bigr]_{x_{i}}^{x_{i+1}}-c_{i}\int_{x_{i}}^{x_{i+1}}e'=\bigl[e's''\bigr]_{x_{i}}^{x_{i+1}}-c_{i}\bigl(e(x_{i+1})-e(x_{i})\bigr)
+$$
+で、$e(x_{i})=e(x_{i+1})=0$ なので最後の項は $0$ である。
+
+**Step 3（和をとる）.** 【主張：$\int_{a}^{b}e''s''=e'(b)s''(b)-e'(a)s''(a)=0$。】 $e'$ と $s''$ は $[a,b]$ で連続なので、Step 2 を $i$ について足すと内部の節点の項は打ち消し合い、両端の項だけが残る。自然な場合は $s''(a)=s''(b)=0$、固定端の場合は $e'(a)=e'(b)=0$ なので $0$ である。
+
+**Step 4（等号の場合）.** 【主張：$\int g''^{2}=\int s''^{2}$ なら $g=s$。】 このとき $\int(g''-s'')^{2}=0$ で、$g''-s''$ は連続なので恒等的に $0$ である。$e$ は 1 次式で、$e(a)=e(b)=0$ から $e=0$ である。
+
+::: hypcheck
+- **$g\in C^{2}$**：Step 2 の部分積分と Step 4 の連続性に使った。$g'$ が絶対連続で $g''\in L^{2}$ の関数のクラス（ソボレフ空間 $H^{2}$）でも同じ証明が通る（ここでは扱わない）。
+- **端点条件**：Step 3 で境界の項を消すのに使った。自然な端点条件は、$g$ に端点の条件を課さない最小化問題から自動的に出てくる条件（自然境界条件）である。
+- **補間条件**：Step 2 で $e(x_{i})=0$ に使った。
+:::
+:::
+
+::: corollary スプライン補間の誤差 {#num:spline-error keywords="for f in C^2[a,b] and the natural or clamped (with f'(a), f'(b)) interpolating spline s, ||f'' - s''||_2 <= ||f''||_2 and ||f - s||_infinity <= (1/2) h^{3/2} ||f''||_2" index="スプライン補間の誤差|すぷらいんほかんのごさ" refname="スプライン補間の誤差"}
+$f\in C^{2}[a,b]$ とし、$s$ を $y_{i}=f(x_{i})$ に対する自然な補間 3 次スプライン、または $d_{a}=f'(a)$、$d_{b}=f'(b)$ に対する固定端の補間 3 次スプラインとする。このとき $\norm{f''-s''}_{2}\le\norm{f''}_{2}$ で、
+$$
+\norm{f-s}_{\infty}\le\frac12h^{3/2}\norm{f''}_{2}
+$$
+である。
+:::
+
+::: intuition
+最小曲率性から、誤差 $f-s$ の曲がりのエネルギーは $f$ 自身のエネルギーを超えない。誤差は各節点で $0$ なので、曲がりが抑えられていれば、節点の間で大きく離れることはできない。
+:::
+
+::: proof
+**Step 1（エネルギーの評価）.** 【主張：$\norm{f''-s''}_{2}\le\norm{f''}_{2}$。】 $g=f$ は \ref{num:spline-minimum-curvature} の条件を満たすので、$\norm{f''}_{2}^{2}=\norm{s''}_{2}^{2}+\norm{f''-s''}_{2}^{2}\ge\norm{f''-s''}_{2}^{2}$ である。
+
+**Step 2（1 階導関数の評価）.** 【主張：$e\defeq f-s$ とすると、$x\in[x_{i},x_{i+1}]$ で $\abs{e'(x)}\le h^{1/2}\norm{e''}_{2}$。】 $e(x_{i})=e(x_{i+1})=0$ なので、\ref{calc:mean-value-theorem} の 2（ロル）から $e'(\zeta)=0$ となる $\zeta\in(x_{i},x_{i+1})$ がある。$e\in C^{2}$ なので \ref{calc:fundamental-theorem} の 2 から $e'(x)=\int_{\zeta}^{x}e''$ で、\ref{calc:holder-integral} の 2（$p=q=2$、関数 $1$ と $\abs{e''}$）から $\abs{e'(x)}\le\abs{x-\zeta}^{1/2}\bigl\lvert\int_{\zeta}^{x}e''^{2}\bigr\rvert^{1/2}\le h^{1/2}\norm{e''}_{2}$ である。
+
+**Step 3（関数の評価）.** 【主張：$\abs{e(x)}\le\frac12h^{3/2}\norm{e''}_{2}$。】 $x$ に近い方の端点を $x_{j}$（$j=i$ または $i+1$）とすると $\abs{x-x_{j}}\le\frac{h}{2}$、$e(x_{j})=0$ で、$e(x)=\int_{x_{j}}^{x}e'$ と Step 2 から $\abs{e(x)}\le\frac{h}{2}h^{1/2}\norm{e''}_{2}$ である。Step 1 と合わせて主張を得る。
+
+::: hypcheck
+- **$f\in C^{2}$ と端点条件の一致**：Step 1 で \ref{num:spline-minimum-curvature} を $g=f$ に使うのに使った。固定端のスプラインでは $d_{a}=f'(a)$、$d_{b}=f'(b)$ でなければならない。
+- **補間条件**：Step 2 と Step 3 で $e$ の零点に使った。
+:::
+:::
+
+::: remark
+\ref{num:spline-error} は $f\in C^{2}$ だけを仮定した粗い評価である。$f\in C^{4}[a,b]$ で固定端（$d_{a}=f'(a)$、$d_{b}=f'(b)$）の場合には $\norm{f-s}_{\infty}\le\frac{5}{384}h^{4}\norm{f^{(4)}}_{\infty}$ が成り立ち、定数 $\frac{5}{384}$ は改良できないことが知られている（C. A. Hall, J. Approx. Theory 1 (1968) の解析を精密化した C. A. Hall, W. W. Meyer, J. Approx. Theory 16 (1976) 105–122 によるとされる。2026-12-13 に検索結果の二次情報で確認し、原論文の記述は確認していない。ここでは証明しない）。一方、自然な端点条件は $f''(a)=f''(b)=0$ でない $f$ に対しては端点の近くで精度を落とし、全体の誤差は一般に $O(h^{2})$ にとどまると言われている（ここでは証明しない）。
+:::
+
+## 問題 {#num:sec-sp-problems}
+
+::: problem {#num:prob-sp-natural-three}
+点 $(0,0),(1,1),(2,0)$ を通る自然な補間 3 次スプラインを求めよ。
+:::
+
+::: solution
+$h_{0}=h_{1}=1$、$M_{0}=M_{2}=0$ で、\ref{num:spline-existence} の方程式は $4M_{1}=6\bigl(f[1,2]-f[0,1]\bigr)=6(-1-1)=-12$、つまり $M_{1}=-3$ である。1 の式から、$[0,1]$ では $s(x)=-3\frac{x^{3}}{6}+\bigl(1+\frac36\bigr)x=-\frac{x^{3}}{2}+\frac32x$ で、対称性から $[1,2]$ では $s(x)=-\frac{(2-x)^{3}}{2}+\frac32(2-x)$ である。確かめると、$s(1)=1$、$s'(1)=-\frac32+\frac32=0$（両側で一致）、$s''(x)=-3x$ は $s''(0)=0$、$s''(1)=-3$ である。
+:::
+
+::: problem {#num:prob-sp-linear-count}
+$f(x)=\sin x$ を $[0,\pi]$ の等間隔の分割で区分 1 次補間するとき、誤差 $10^{-6}$ 以下を \ref{num:piecewise-linear-error} で保証するには何等分すればよいか。
+:::
+
+::: solution
+$\norm{f''}_{\infty}=1$ なので、$\frac{h^{2}}{8}\le10^{-6}$、つまり $h\le\sqrt{8}\times10^{-3}\approx2.828\times10^{-3}$ であればよい。$h=\frac{\pi}{n}$ なので $n\ge\frac{\pi}{2.828\times10^{-3}}\approx1110.7$、つまり $1111$ 等分すればよい。2 次収束なので、精度を 1 桁上げるには分割数を約 $\sqrt{10}\approx3.16$ 倍にする必要がある。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{num:spline-existence} は分割が等間隔であることを使わない。\ref{num:spline-minimum-curvature} は $g$ が区分的な多項式であることを使わず、$C^{2}$ 級の関数全体の中での最小性を述べている。\ref{num:piecewise-linear-error} の 2 は $f$ の微分可能性を使わない。
+
+**変形と一般化.** 次数 $k$ のスプライン（$C^{k-1}$ 級の区分 $k$ 次多項式）の空間は、局所的な台をもつ B スプラインと呼ばれる基底をもち、計算機での曲線・曲面の表現（CAD など）の標準になっていると一般に言われている（ここでは扱わない）。区分 3 次で $C^{1}$ 級の補間には、各節点で $f'$ の値を使う区分 3 次エルミート補間もあり、その誤差は \ref{num:hermite-interpolation} から各区間で $\frac{h^{4}}{384}\norm{f^{(4)}}_{\infty}$ 以下になる（$\max\abs{(x-x_{i})^{2}(x-x_{i+1})^{2}}=\frac{h_{i}^{4}}{16}$ と $4!=24$ による）。最小曲率性の議論は、平滑化スプライン（データへの当てはまりと曲がりのエネルギーの和を最小にする）にも拡張される。
+
+**高い視点から.** \ref{num:spline-minimum-curvature} は、$\int g''^{2}$ を最小にする変分問題のオイラー–ラグランジュ方程式 $g''''=0$（各区間で 3 次式）と、自然境界条件 $g''=0$ を、直交性の形で示したものと見ることができる。補間条件を満たす関数の集合はアフィン空間で、半ノルム $\norm{g''}_{2}$ に関する射影の足がスプラインである。比喩で言えば、スプラインは、釘を打たれた板の上で、柔らかい金属の定規が自分の曲げのエネルギーを最小にしようとして落ち着いた形で、釘の位置以外では誰にも押されていないので、節点の間ではそれ以上単純になれない 3 次式になる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

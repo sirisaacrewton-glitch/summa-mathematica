@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>演習：非線形方程式 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/02-nonlinear-equations/03-exercises.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 演習：非線形方程式 {#num:page-exercises-nonlinear-equations keywords="exercises, number of bisection steps for x^3 - x - 2, three fixed-point iterations for x^2 = 2 with g'(x*) = -1, 0.29, 0, Newton's method failing for x^{1/3} and sign(x)|x|^{1/2}, division-free reciprocal by Newton x(2 - a x) with 1 - a x_{k+1} = (1 - a x_k)^2, Newton-Schulz iteration for the matrix inverse, local uniqueness of a zero within 2/(beta gamma), Broyden's update on a linear map does not increase the Frobenius error"}
+
+この系列（非線形方程式）の各ページの内容を使う演習を、ページの順に並べた。各ページの末尾の「問題」はそのページの内容の確認で、ここに集めたのは計算練習や、仮定が崩れたときの振る舞いを調べるもの、二つ以上の道具を組み合わせるものである。難易度は ★（基本）・★★（標準）・★★★（発展）で示す。
+
+## 記法と定義の確認 {#num:sec-ene-notation}
+
+::: notation
+- 記号と用語は、各節の見出しの下に示した対応するページの約束に従う。
+- 数値は小数第 4〜6 位で丸めている。数値例は倍精度の浮動小数点でも確かめた。
+:::
+
+## 1 変数の方程式 {#num:sec-se-exercises}
+
+対応するページ：\ref{num:page-scalar-equations}
+
+::: problem ★ 基本：二分法の回数 {#num:ex-se-bisection-steps}
+$f(x)=x^{3}-x-2$ は $[1,2]$ に根をもつことを示し、\ref{num:bisection} で誤差 $10^{-6}$ 以下を保証するのに必要な反復回数を求めよ。
+:::
+
+::: solution
+$f(1)=-2<0<4=f(2)$ で $f$ は連続なので、\ref{num:bisection} が使える（根はおよそ $1.52138$）。$\frac{b-a}{2^{k+1}}=2^{-(k+1)}\le10^{-6}$ は $k+1\ge6\log_{2}10\approx19.93$、つまり $k\ge19$ と同値である。したがって $m_{19}$（区間の半分を 19 回とったあとの中点）で誤差 $10^{-6}$ 以下が保証される。この回数は $f$ の形によらず、区間の幅と目標の精度だけで決まる。
+:::
+
+::: problem ★★ 標準：同じ方程式の三つの不動点反復 {#num:ex-se-three-iterations}
+方程式 $x^{2}=2$（正の根 $\sqrt2$）を、次の三つの形の不動点反復で解く。
+$$
+g_{1}(x)\defeq\frac{2}{x},\qquad g_{2}(x)\defeq x-\frac{x^{2}-2}{4},\qquad g_{3}(x)\defeq\frac12\Bigl(x+\frac{2}{x}\Bigr)
+$$
+それぞれ $g_{i}'(\sqrt2)$ を求め、$x_{0}>0$（$x_{0}\neq\sqrt2$）からの反復の振る舞いを述べよ。$g_{2}$ については $x_{0}\in[1,2]$ とする。
+:::
+
+::: solution
+$g_{1}'(x)=-\frac{2}{x^{2}}$ なので $g_{1}'(\sqrt2)=-1$ で、\ref{num:local-fixed-point} は何も言わない。実際には $g_{1}(g_{1}(x))=x$ なので点列は $x_{0},\frac{2}{x_{0}},x_{0},\dots$ と振動し、収束しない。
+
+$g_{2}'(x)=1-\frac{x}{2}$ なので $g_{2}'(\sqrt2)=1-\frac{\sqrt2}{2}\approx0.293$ である。$[1,2]$ で $g_{2}'$ は $0$ 以上 $\frac12$ 以下なので $g_{2}$ は単調増加で、$g_{2}(1)=1.25$、$g_{2}(2)=1.5$ から $g_{2}([1,2])\subset[1,2]$ である。\ref{num:fixed-point-iteration} から $L=\frac12$ で収束し、\ref{num:local-fixed-point} の 1 から誤差の比は $0.293$ に近づく（1 次収束）。
+
+$g_{3}$ はニュートン法（\ref{num:prob-se-heron}）で、$g_{3}'(x)=\frac12\bigl(1-\frac{2}{x^{2}}\bigr)$ から $g_{3}'(\sqrt2)=0$ である。$g_{3}''(\sqrt2)=\frac{2}{(\sqrt2)^{3}}=\frac{1}{\sqrt2}\neq0$ なので、\ref{num:local-fixed-point} の 3 から 2 次収束で、漸近誤差定数は $\frac{1}{2\sqrt2}$ である。同じ根をもつ方程式でも、書き方によって収束しない、1 次収束、2 次収束と振る舞いが分かれる。
+:::
+
+::: problem ★★ 標準：ニュートン法が失敗する根 {#num:ex-se-newton-failure}
+$f(x)=x^{1/3}$（実数の 3 乗根）と $f(x)=\operatorname{sign}(x)\abs{x}^{1/2}$ について、$x_{0}\neq0$ からのニュートン法の点列を求めよ。\ref{calc:newton-method} のどの仮定が満たされていないか述べよ。
+:::
+
+::: solution
+$f(x)=x^{1/3}$ では $x\neq0$ で $f'(x)=\frac13x^{-2/3}$ なので $\frac{f(x)}{f'(x)}=3x$ で、$x_{k+1}=x_{k}-3x_{k}=-2x_{k}$ である。$\abs{x_{k}}=2^{k}\abs{x_{0}}\to\infty$ で発散する。$f(x)=\operatorname{sign}(x)\abs{x}^{1/2}$ では $x\neq0$ で $f'(x)=\frac12\abs{x}^{-1/2}$ なので $\frac{f(x)}{f'(x)}=2x$ で、$x_{k+1}=-x_{k}$ と振動する。どちらも根 $0$ で $f$ は微分可能でなく（導関数が $\infty$ に発散する）、\ref{calc:newton-method} の「$c$ を含む開区間で $C^{2}$ 級」と「$\abs{f''}\le M$」が満たされない。どれほど $0$ の近くから始めても収束しないので、局所収束の定理の滑らかさの仮定は外せない。二分法なら、どちらの関数でも根 $0$ に確実に収束する。
+:::
+
+::: problem ★★ 標準：割り算を使わない逆数の計算 {#num:ex-se-reciprocal}
+$a>0$ とし、$f(x)=\frac1x-a$ にニュートン法を使うと $x_{k+1}=x_{k}(2-ax_{k})$ となることを示せ。さらに $r_{k}\defeq1-ax_{k}$ について $r_{k+1}=r_{k}^{2}$ を示し、$x_{k}\to\frac1a$ となるための $x_{0}$ の必要十分条件を求めよ。
+:::
+
+::: solution
+$f'(x)=-\frac{1}{x^{2}}$ なので $x_{k+1}=x_{k}+x_{k}^{2}\bigl(\frac{1}{x_{k}}-a\bigr)=x_{k}(2-ax_{k})$ で、計算には掛け算と引き算しか使わない。$r_{k+1}=1-2ax_{k}+a^{2}x_{k}^{2}=(1-ax_{k})^{2}=r_{k}^{2}$ なので $r_{k}=r_{0}^{2^{k}}$ である。$x_{k}\to\frac1a$ は $r_{k}\to0$ と同値で、それは $\abs{r_{0}}<1$、つまり $0<x_{0}<\frac2a$ と同値である（$\abs{r_{0}}=1$ なら $k\ge1$ で $r_{k}=1$、$\abs{r_{0}}>1$ なら $r_{k}\to\infty$）。$\abs{r_{0}}<1$ のとき、相対誤差 $r_{k}$ は毎回 2 乗になる（2 次収束）。この反復は、割り算を掛け算に帰着させる計算機の除算の実装の考え方として知られている。
+:::
+
+## 多変数のニュートン法 {#num:sec-ns-exercises}
+
+対応するページ：\ref{num:page-newton-systems}
+
+::: problem ★★ 標準：逆行列のニュートン–シュルツ反復 {#num:ex-ns-newton-schulz}
+正方行列 $A$ と $X_{0}$ について $X_{k+1}\defeq X_{k}(2I-AX_{k})$ とし、$R_{k}\defeq I-AX_{k}$ とおく。$R_{k+1}=R_{k}^{2}$ を示し、ある誘導ノルムで $\norm{R_{0}}<1$ なら $A$ は可逆で $X_{k}\to A^{-1}$ となることを示せ。さらに $A$ が可逆なら、$X_{0}\defeq\frac{A^{\top}}{\norm{A}_{2}^{2}}$ が $\norm{R_{0}}_{2}<1$ を満たすことを示せ。
+:::
+
+::: solution
+$R_{k+1}=I-2AX_{k}+AX_{k}AX_{k}=(I-AX_{k})^{2}=R_{k}^{2}$ なので $R_{k}=R_{0}^{2^{k}}$ で、$\norm{R_{k}}\le\norm{R_{0}}^{2^{k}}\to0$ である。$\norm{R_{0}}<1$ なら \ref{num:perturbation-lemma} から $AX_{0}=I-R_{0}$ は可逆なので $A$ も可逆で、$A^{-1}-X_{k}=A^{-1}(I-AX_{k})=A^{-1}R_{k}\to0$ である。$A$ の特異値分解 $A=U\Sigma V^{\top}$（\ref{lin:svd}）を使うと $AA^{\top}=U\Sigma^{2}U^{\top}$ なので、$R_{0}=U\bigl(I-\Sigma^{2}/\sigma_{1}^{2}\bigr)U^{\top}$ の固有値は $1-\frac{\sigma_{i}^{2}}{\sigma_{1}^{2}}\in[0,1)$ で（$A$ は可逆なので $\sigma_{n}>0$）、$R_{0}$ は対称なので $\norm{R_{0}}_{2}=1-\frac{\sigma_{n}^{2}}{\sigma_{1}^{2}}<1$ である。この反復は 1 変数の \ref{num:ex-se-reciprocal} の行列版で、行列の積だけで逆行列を 2 次収束で求める。ただし $\norm{R_{0}}_{2}=1-\kappa_{2}(A)^{-2}$ なので、悪条件の行列では収束が始まるまでに多くの反復を要する。
+:::
+
+::: problem ★★ 標準：零点の局所的な一意性 {#num:ex-ns-local-uniqueness}
+$F(x^{\ast})=0$、$\norm{DF(x^{\ast})^{-1}}\le\beta$、$DF$ は凸集合 $S\ni x^{\ast}$ 上でリプシッツ連続（定数 $\gamma>0$）とする。$y\in S$、$F(y)=0$、$y\neq x^{\ast}$ なら $\abs{y-x^{\ast}}\ge\frac{2}{\beta\gamma}$ であることを示せ。特に \ref{num:newton-systems-local} の球 $\bar B(x^{\ast},\rho)$ の中に $x^{\ast}$ 以外の零点はない。
+:::
+
+::: solution
+$J_{\ast}\defeq DF(x^{\ast})$ とする。$F(y)=F(x^{\ast})=0$ なので、\ref{num:jacobian-lipschitz-remainder}（$x=x^{\ast}$）から $\abs{J_{\ast}(y-x^{\ast})}=\abs{F(y)-F(x^{\ast})-J_{\ast}(y-x^{\ast})}\le\frac{\gamma}{2}\abs{y-x^{\ast}}^{2}$ である。一方 $\abs{y-x^{\ast}}=\abs{J_{\ast}^{-1}J_{\ast}(y-x^{\ast})}\le\beta\abs{J_{\ast}(y-x^{\ast})}$ である。合わせて $\abs{y-x^{\ast}}\le\frac{\beta\gamma}{2}\abs{y-x^{\ast}}^{2}$ で、$\abs{y-x^{\ast}}>0$ で割ると主張を得る。\ref{num:newton-systems-local} では $\rho\le\frac{1}{2\beta\gamma}<\frac{2}{\beta\gamma}$ なので、その球に他の零点はない。
+:::
+
+::: problem ★★★ 発展：線形写像に対するブロイデンの更新 {#num:ex-ns-broyden-linear}
+$F(x)=Ax-b$（$A$ は可逆）に \ref{num:broyden-method} を使う。$s_{k}\neq0$ のとき $B_{k+1}-A=(B_{k}-A)\bigl(I-P_{k}\bigr)$（$P_{k}\defeq\frac{s_{k}s_{k}^{\top}}{s_{k}^{\top}s_{k}}$）を示し、$\norm{B_{k+1}-A}_{F}\le\norm{B_{k}-A}_{F}$ を導け。さらに $n=2$、$A=I$、$B_{0}=\operatorname{diag}(1,2)$、$s_{0}=(1,1)^{\top}$ のとき $B_{1}$ を求め、$B_{1}\neq A$ であることを確かめよ。
+:::
+
+::: solution
+$y_{k}=F(x_{k+1})-F(x_{k})=As_{k}$ なので
+$$
+B_{k+1}-A=B_{k}-A+\frac{(A-B_{k})s_{k}s_{k}^{\top}}{s_{k}^{\top}s_{k}}=(B_{k}-A)(I-P_{k})
+$$
+である。$I-P_{k}$ は $s_{k}$ の直交補空間への直交射影なので、\ref{num:broyden-least-change} の証明の Step 2 と同じ議論（各行を射影すると長さは増えない）で $\norm{(B_{k}-A)(I-P_{k})}_{F}\le\norm{B_{k}-A}_{F}$ である。例では $B_{0}-A=\operatorname{diag}(0,1)$、$I-P_{0}=\frac12\begin{pmatrix}1&-1\\-1&1\end{pmatrix}$ なので、$B_{1}-A=\frac12\begin{pmatrix}0&0\\-1&1\end{pmatrix}$、$B_{1}=\begin{pmatrix}1&0\\-\frac12&\frac32\end{pmatrix}$ である。$\norm{B_{1}-A}_{F}=\frac{1}{\sqrt2}<1=\norm{B_{0}-A}_{F}$ で減ってはいるが、$B_{1}\neq A$ である。ブロイデン法の行列はヤコビ行列の近似として悪化はしない（線形の場合）が、ヤコビ行列に一致するとは限らない。この「悪化しない」性質は、非線形の場合に誤差項を加えた形（有界悪化の性質）で、ブロイデン法の局所収束の証明に使われると一般に言われている。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{num:ex-se-three-iterations} の $g_{1}$ は、$\abs{g'(x^{\ast})}=1$ の場合に \ref{num:local-fixed-point} が結論を出さないことの具体例である。\ref{num:ex-ns-local-uniqueness} は $F$ の 2 階微分を使わず、ヤコビ行列のリプシッツ連続性だけで一意性の半径を出している。
+
+**変形と一般化.** \ref{num:ex-se-reciprocal} と \ref{num:ex-ns-newton-schulz} の残差が毎回 2 乗になる構造は、平方根の逆数 $\frac{1}{\sqrt a}$ を割り算なしで求める反復 $x_{k+1}=\frac{x_{k}}{2}(3-ax_{k}^{2})$ などにも共通する（これは $f(x)=\frac{1}{x^{2}}-a$ のニュートン法である）。\ref{num:ex-ns-broyden-linear} の線形の場合には、ブロイデンの一族の方法が、適当な条件の下で高々 $2n$ 回の反復で正確な解に達することが D. M. Gay, SIAM J. Numer. Anal. 16 (1979) 623–630 で示されている（ここでは証明しない。2026-12-13 に要旨の検索結果で確認したが、本文と条件の詳細は確認していない）。
+
+**高い視点から.** 演習の多くは、反復を「誤差を写す写像」として見ると一行で理解できる。逆数の計算では誤差の写像は $r\mapsto r^{2}$、線形の場合のブロイデン法では行列の誤差の写像は射影 $I-P_{k}$ を右から掛ける写像で、収束の速さや悪化しない性質は、その写像の形から読み取れる。比喩で言えば、反復法を設計することは、誤差という荷物を毎回どのような箱に詰め替えるかを決めることで、箱が荷物を 2 乗の大きさに縮めるなら 2 次収束、決まった割合で縮めるなら 1 次収束、縮めない方向が残るなら収束しない。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
