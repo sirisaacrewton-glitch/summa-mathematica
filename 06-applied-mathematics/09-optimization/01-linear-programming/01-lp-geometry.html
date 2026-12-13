@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>線形計画問題と基底解 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/01-linear-programming/01-lp-geometry.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 線形計画問題と基底解 {#opt:page-lp-geometry keywords="linear program in standard form min c^T x subject to Ax = b, x >= 0, conversion of general linear programs (slack variables, free variables), feasible set is a polyhedral set, removing redundant equality constraints, basic solutions and basic feasible solutions, extreme points (vertices), x is an extreme point iff the columns A_j with x_j > 0 are linearly independent iff x is a basic feasible solution, support reduction, fundamental theorem of linear programming: if feasible there is a basic feasible solution; if bounded below there is an optimal solution and an optimal basic feasible solution; at most binom(n, m) basic feasible solutions; degenerate basic feasible solutions"}
+
+線形計画問題は、線形の等式・不等式の制約の下で線形関数を最小化（または最大化）する問題である。許容領域は多面的集合で、目的関数は線形なので、最適解は許容領域の「角」（頂点）で達成されると期待される。このページでは、標準形の線形計画問題について、頂点を代数的に記述する基底許容解の概念を導入し、許容解があれば基底許容解があること、目的関数が下に有界なら最適解が存在し、しかも基底許容解の中に最適解があること（**線形計画の基本定理**）を証明する。基底許容解は有限個しかないので、この定理は線形計画問題を有限の探索に帰着させ、次のページの単体法の基礎になる。
+
+## 記法と定義の確認 {#opt:sec-lpg-notation}
+
+::: notation
+- $\R^{n}$ の元は列ベクトルとし、$x\ge0$ は全成分が $0$ 以上であることを表す。$x_{j}$ は $x$ の第 $j$ 成分である。
+- $A$ は $m\times n$ 実行列、$A_{j}$ はその第 $j$ 列、$b\in\R^{m}$、$c\in\R^{n}$ とする。添字の集合 $B\subset\{1,\dots,n\}$ について、$A_{B}$ は列 $A_{j}$（$j\in B$）を並べた行列、$x_{B}$ は成分 $x_{j}$（$j\in B$）を並べたベクトルである。
+- $x$ の**台**を $\operatorname{supp}x\defeq\{j:x_{j}\neq0\}$ とする。
+- 有限個の閉半空間の共通部分の定義は \ref{poly:polyhedral-set} に従う。
+:::
+
+## 標準形 {#opt:sec-lpg-standard-form}
+
+::: definition 標準形の線形計画問題 {#opt:standard-form keywords="linear program in standard form: minimize c^T x subject to Ax = b, x >= 0; feasible solution, feasible set P = {x : Ax = b, x >= 0}, optimal solution, optimal value, infeasible, unbounded (inf = -infinity)" index="線形計画問題|せんけいけいかくもんだい, 標準形（線形計画）|ひょうじゅんけいせんけいけいかく, 許容解|きょようかい, 最適解|さいてきかい, 実行不能|じっこうふのう" refname="標準形の線形計画問題"}
+問題
+$$
+\text{最小化 }c^{\top}x\qquad\text{制約 }Ax=b,\ x\ge0
+$$
+を**標準形の線形計画問題**という。$c^{\top}x$ を**目的関数**、制約を満たす $x$ を**許容解**、許容解の全体 $P\defeq\{x\in\R^{n}:Ax=b,\ x\ge0\}$ を**許容領域**という。$c^{\top}x^{\ast}=\inf_{x\in P}c^{\top}x$ となる $x^{\ast}\in P$ を**最適解**、$\inf_{x\in P}c^{\top}x$ を**最適値**という。$P=\varnothing$ のとき問題は**実行不能**、$\inf_{x\in P}c^{\top}x=-\infty$ のとき**非有界**であるという。
+:::
+
+::: intuition
+標準形は、変数がすべて非負で、それ以外の制約がすべて等式という、扱いやすい形である。等式制約 $Ax=b$ は $\R^{n}$ の中のアフィン部分空間を定め、それを非負の象限 $x\ge0$ で切り取ったものが許容領域である。
+:::
+
+::: proposition 一般の形から標準形への変換 {#opt:to-standard-form keywords="an inequality a^T x <= beta becomes a^T x + s = beta with slack s >= 0; a free variable x_j becomes x_j^+ - x_j^- with x_j^+, x_j^- >= 0; maximization of c^T x is minimization of -c^T x; the transformed problem has the same optimal value and optimal solutions correspond" index="スラック変数|すらっくへんすう" refname="一般の形から標準形への変換"}
+$\tilde A$ を $p\times q$ 行列、$\tilde b\in\R^{p}$、$\tilde c\in\R^{q}$ とし、問題「最小化 $\tilde c^{\top}u$、制約 $\tilde Au\le\tilde b$」（$u$ の符号は自由）を考える。$u=u^{+}-u^{-}$、$s\defeq\tilde b-\tilde Au$ とおくと、この問題は標準形の問題
+$$
+\text{最小化 }\tilde c^{\top}u^{+}-\tilde c^{\top}u^{-}\qquad\text{制約 }\tilde Au^{+}-\tilde Au^{-}+s=\tilde b,\ u^{+},u^{-},s\ge0
+$$
+と同じ最適値を持ち、$u$ が元の問題の最適解であることと、$u=u^{+}-u^{-}$ となるある最適解 $(u^{+},u^{-},s)$ があることは同値である。
+:::
+
+::: intuition
+不等式の「余裕」を新しい非負の変数（**スラック変数**）として等式に変え、符号が自由な変数を二つの非負の変数の差として書く。最大化は目的関数の符号を変えれば最小化になる。こうして、どんな線形計画問題も標準形で扱えば十分になる。
+:::
+
+::: proof
+**Step 1（許容解の対応）.** 【主張：$u$ が元の問題の許容解なら $(u^{+},u^{-},s)\defeq(\max(u,0),\max(-u,0),\tilde b-\tilde Au)$ は変換後の許容解で目的関数の値が等しく、逆に変換後の許容解 $(u^{+},u^{-},s)$ から $u\defeq u^{+}-u^{-}$ は元の許容解で値が等しい。】 前半：$\max$ は成分ごとにとり、$u=u^{+}-u^{-}$、$u^{\pm}\ge0$、$s\ge0$（$\tilde Au\le\tilde b$ による）で、等式は $s$ の定義そのものである。後半：$\tilde Au=\tilde b-s\le\tilde b$ である。どちらも目的関数の値は $\tilde c^{\top}u$ である。
+
+**Step 2（最適値と最適解）.** 【主張：結論。】 Step 1 から、二つの問題の目的関数の値の集合は一致するので、下限（最適値）も一致する。$u$ が元の最適解なら、Step 1 の前半の点は最適値を達成する変換後の最適解である。逆に $(u^{+},u^{-},s)$ が変換後の最適解なら、$u=u^{+}-u^{-}$ は元の許容解で値が最適値に等しいので最適解である。
+
+::: hypcheck
+- **変数の非負化**：Step 1 で $u^{\pm}$ を成分ごとの正部分・負部分として作るのに使った。$u=u^{+}-u^{-}$ の表し方は一意ではないが、Step 1 の後半はどの表し方でも成り立つので問題ない。
+:::
+:::
+
+::: remark
+標準形の $Ax=b$ の行が一次従属でも、問題が実行可能なら、従属な行を除いても許容領域は変わらない。実際、第 $i$ 行が他の行の一次結合 $a_{i}^{\top}=\sum_{l\neq i}\mu_{l}a_{l}^{\top}$ で、許容解 $\bar x$ があるなら $b_{i}=a_{i}^{\top}\bar x=\sum_{l\neq i}\mu_{l}b_{l}$ であり、他の等式を満たす任意の $x$ は $a_{i}^{\top}x=\sum_{l\neq i}\mu_{l}b_{l}=b_{i}$ も満たす。これをくり返せば行は一次独立になる。以下では、実行可能な問題について $\operatorname{rank}A=m$（$m\le n$）を仮定する。
+:::
+
+## 基底解と頂点 {#opt:sec-lpg-basic-solutions}
+
+::: definition 基底解と基底許容解 {#opt:basic-solution keywords="for rank A = m, a basis is a set B of m indices with A_B invertible; the basic solution x_B = A_B^{-1} b, x_N = 0; basic feasible solution if moreover x_B >= 0; degenerate if some basic variable is 0; basic and nonbasic variables" index="基底（線形計画）|きていせんけいけいかく, 基底解|きていかい, 基底許容解|きていきょようかい, 退化（基底解）|たいかきていかい" refname="基底解と基底許容解"}
+$\operatorname{rank}A=m$ とする。$m$ 個の添字の集合 $B$ で $A_{B}$ が正則なものを**基底**という。$N\defeq\{1,\dots,n\}\setminus B$ とし、$x_{B}\defeq A_{B}^{-1}b$、$x_{N}\defeq0$ で定まる $x$ を基底 $B$ に対する**基底解**という（$Ax=A_{B}x_{B}=b$ を満たす）。$x_{B}\ge0$ なら**基底許容解**という。$x_{j}$（$j\in B$）を**基底変数**、$x_{j}$（$j\in N$）を**非基底変数**という。基底変数のどれかが $0$ である基底許容解を**退化**しているという。
+:::
+
+::: intuition
+$n$ 個の変数のうち $n-m$ 個を $0$ に固定すると、残りの $m$ 個は $m$ 本の等式からただ一つに決まる（$A_{B}$ が正則なら）。これが基底解で、$0$ に固定した変数の非負制約がちょうど「効いている」点、すなわち許容領域の角に対応する。退化した基底許容解では、必要以上の非負制約が効いていて、一つの角に複数の基底が対応する。
+:::
+
+::: definition 端点 {#opt:extreme-point keywords="x in a convex set P is an extreme point (vertex) if x = (y + z)/2 with y, z in P implies y = z = x" index="端点（凸集合）|たんてんとつしゅうごう" refname="端点"}
+凸集合 $P$ の点 $x$ が、$y,z\in P$、$x=\frac{y+z}{2}$ なら $y=z=x$ となるとき、$x$ を $P$ の**端点**という。
+:::
+
+::: intuition
+端点は、$P$ の中の線分の内部に含まれない点、つまり $P$ の「とがった角」である。多面的集合では、端点は 0 次元の面（頂点）と一致する（ここでは \ref{poly:polyhedral-faces} の面の言葉は使わず、この定義だけを使う）。
+:::
+
+::: theorem 基底許容解と端点の同値 {#opt:bfs-vertex keywords="for x in P = {Ax = b, x >= 0} with rank A = m, the following are equivalent: (1) x is an extreme point of P; (2) the columns A_j, j in supp x, are linearly independent; (3) x is a basic feasible solution; extending an independent set of columns to a basis" index="基底許容解と端点|きていきょようかいとたんてん" refname="基底許容解と端点の同値"}
+$\operatorname{rank}A=m$ とし、$x\in P$ とする。次は同値である。
+1. $x$ は $P$ の端点である。
+2. 列 $A_{j}$（$j\in\operatorname{supp}x$）は一次独立である。
+3. $x$ は基底許容解である。
+:::
+
+::: intuition
+台の列が一次従属なら、$Ad=0$ で台が $x$ の台に含まれる $d\neq0$ があり、$x$ から $\pm d$ の方向に少し動いても許容領域にとどまるので、$x$ は線分の中点になり端点でない。逆に台の列が一次独立なら、$x$ は「$x$ の台の外の変数を $0$ にする」という条件から一意に決まるので、二つの許容解の中点にはなりえない。
+:::
+
+::: proof
+**Step 1（1 ⇒ 2）.** 【主張：台の列が一次従属なら $x$ は端点でない。】 $S\defeq\operatorname{supp}x$ とし、$\sum_{j\in S}d_{j}A_{j}=0$ となる $d_{j}$（$j\in S$）で全部は $0$ でないものがあるとする。$j\notin S$ では $d_{j}\defeq0$ とすると $Ad=0$、$d\neq0$ である。$\varepsilon\defeq\min_{j\in S,\ d_{j}\neq0}\frac{x_{j}}{\abs{d_{j}}}>0$ とすると、$j\in S$ では $x_{j}\pm\varepsilon d_{j}\ge x_{j}-\varepsilon\abs{d_{j}}\ge0$、$j\notin S$ では $x_{j}\pm\varepsilon d_{j}=0$ なので、$y\defeq x+\varepsilon d$、$z\defeq x-\varepsilon d$ は $P$ に属する（$Ay=Az=Ax=b$）。$x=\frac{y+z}{2}$ で $y\neq z$ なので、$x$ は端点でない。
+
+**Step 2（2 ⇒ 3）.** 【主張：台の列が一次独立なら、$S\subset B$ となる基底 $B$ があり、$x$ はその基底解。】 $\operatorname{rank}A=m$ なので $A$ の列は $\R^{m}$ を張る。一次独立な列 $A_{j}$（$j\in S$）に、列を一つずつ一次独立性を保ちながら加えていくと、$\R^{m}$ を張る列の中から $m$ 個の一次独立な列 $B\supset S$ が得られる（一次独立な集合は基底に延長できる）。$A_{B}$ は正則で、$x_{N}=0$（$N\cap S=\varnothing$）、$A_{B}x_{B}=Ax=b$ なので $x_{B}=A_{B}^{-1}b$ である。$x\ge0$ なので基底許容解である。
+
+**Step 3（3 ⇒ 1）.** 【主張：基底許容解は端点。】 $x$ を基底 $B$ の基底許容解とし、$x=\frac{y+z}{2}$（$y,z\in P$）とする。$j\in N$ では $0=x_{j}=\frac{y_{j}+z_{j}}{2}$ と $y_{j},z_{j}\ge0$ から $y_{j}=z_{j}=0$ である。したがって $A_{B}y_{B}=Ay=b$ で、$A_{B}$ が正則なので $y_{B}=A_{B}^{-1}b=x_{B}$ である。$z$ も同様で、$y=z=x$ である。
+
+::: hypcheck
+- **$x\ge0$（非負制約）**：Step 1 で $\varepsilon$ だけ動いても非負にとどまること、Step 3 で非基底成分が $0$ になることに使った。
+- **$\operatorname{rank}A=m$**：Step 2 で台の列を $m$ 個の一次独立な列に延長するのに使った。これがないと基底が存在しない。
+:::
+:::
+
+## 線形計画の基本定理 {#opt:sec-lpg-fundamental}
+
+::: lemma 台の縮小 {#opt:support-reduction keywords="for x in P whose support columns are dependent, there is x' in P with supp x' strictly contained in supp x and c^T x' <= c^T x, unless there is a direction d >= 0, Ad = 0, c^T d < 0 (unbounded ray)" index="台の縮小|だいのしゅくしょう" refname="台の縮小"}
+$x\in P$ で、列 $A_{j}$（$j\in\operatorname{supp}x$）が一次従属とする。このとき次のどちらかが成り立つ。
+1. $\operatorname{supp}x'\subsetneq\operatorname{supp}x$ かつ $c^{\top}x'\le c^{\top}x$ となる $x'\in P$ がある。
+2. $d\ge0$、$Ad=0$、$c^{\top}d<0$ となる $d$ があり、$x+td\in P$（$t\ge0$）で $c^{\top}(x+td)\to-\infty$（$t\to\infty$）である。
+:::
+
+::: intuition
+台の列が一次従属なら、台の中で動ける方向 $d$ がある。目的関数が増えない向きに $d$ をとって進むと、どこかの成分が $0$ に達して台が小さくなるか、どこまで進んでも非負のまま目的関数が減り続けるかのどちらかである。
+:::
+
+::: proof
+**Step 1（方向の選択）.** 【主張：$Ad=0$、$d\neq0$、$\operatorname{supp}d\subset\operatorname{supp}x$、$c^{\top}d\le0$ となる $d$ があり、$c^{\top}d=0$ なら $d$ は負の成分を持つとできる。】 \ref{opt:bfs-vertex} の Step 1 と同様に、$Ad=0$、$d\neq0$、$\operatorname{supp}d\subset\operatorname{supp}x$ となる $d$ がある。$c^{\top}d>0$ なら $d$ を $-d$ に替える。$c^{\top}d=0$ のとき、$d\neq0$ なので $d$ と $-d$ のどちらかは負の成分を持つ。
+
+**Step 2（負の成分がある場合）.** 【主張：$d$ が負の成分を持てば 1 が成り立つ。】 $t^{\ast}\defeq\min\{\frac{x_{j}}{-d_{j}}:d_{j}<0\}>0$ とし、最小を達成する $j$ を $j_{0}$ とする。$x'\defeq x+t^{\ast}d$ とすると、$d_{j}\ge0$ の成分は $x'_{j}\ge x_{j}\ge0$、$d_{j}<0$ の成分は $t^{\ast}$ の選び方から $x'_{j}\ge0$ で、$x'_{j_{0}}=0$ である。$Ax'=b$、$\operatorname{supp}d\subset\operatorname{supp}x$ から $\operatorname{supp}x'\subset\operatorname{supp}x$ で、$j_{0}\in\operatorname{supp}x$ が除かれるので真に小さい。$c^{\top}x'=c^{\top}x+t^{\ast}c^{\top}d\le c^{\top}x$ である。
+
+**Step 3（負の成分がない場合）.** 【主張：$d\ge0$ なら 2 が成り立つ。】 Step 1 から $d\ge0$ のとき $c^{\top}d<0$ である。$t\ge0$ で $x+td\ge0$、$A(x+td)=b$ なので $x+td\in P$ で、$c^{\top}(x+td)=c^{\top}x+tc^{\top}d\to-\infty$ である。
+
+::: hypcheck
+- **台の列の一次従属性**：Step 1 で方向 $d$ の存在に使った。
+- **$\operatorname{supp}d\subset\operatorname{supp}x$**：Step 2 で台が増えないことに使った。
+:::
+:::
+
+::: theorem 線形計画の基本定理 {#opt:fundamental-theorem-lp keywords="for a standard form LP with rank A = m: (1) if P is nonempty, P has a basic feasible solution; (2) if c^T x is bounded below on P, for every x in P there is a basic feasible solution x' with c^T x' <= c^T x, an optimal solution exists and some basic feasible solution is optimal; (3) there are at most binom(n, m) basic feasible solutions; so an LP is infeasible, unbounded or has an optimal basic feasible solution" index="線形計画の基本定理|せんけいけいかくのきほんていり" refname="線形計画の基本定理"}
+$\operatorname{rank}A=m$ とする。
+1. $P\neq\varnothing$ なら、$P$ は基底許容解を持つ。
+2. $c^{\top}x$ が $P$ 上で下に有界なら、各 $x\in P$ に対して $c^{\top}x'\le c^{\top}x$ となる基底許容解 $x'$ があり、最適解が存在し、基底許容解のどれかは最適解である。
+3. 基底許容解は高々 $\binom nm$ 個である。
+
+したがって、標準形の線形計画問題は、実行不能か、非有界か、基底許容解の中に最適解を持つかのいずれかである。
+:::
+
+::: intuition
+どんな許容解からも、目的関数を増やさずに台を小さくしていくと、有限回で台の列が一次独立な点、すなわち頂点に達する。頂点は有限個しかないので、その中で目的関数が最小のものが、すべての許容解に対して最小になる。「最適解は頂点にある」という直観の正確な形である。
+:::
+
+::: proof
+**Step 1（2 の前半）.** 【主張：$c^{\top}x$ が下に有界なら、各 $x\in P$ に $c^{\top}x'\le c^{\top}x$ となる基底許容解 $x'$ がある。】 $x^{(0)}\defeq x$ から始め、$x^{(i)}$ の台の列が一次従属である限り \ref{opt:support-reduction} を使う。下に有界なので 2 は起こらず、1 から $\operatorname{supp}x^{(i+1)}\subsetneq\operatorname{supp}x^{(i)}$、$c^{\top}x^{(i+1)}\le c^{\top}x^{(i)}$ となる $x^{(i+1)}\in P$ が得られる。台の大きさは真に減るので高々 $n$ 回で止まり、止まったときの点 $x'$ の台の列は一次独立である（台が空なら空集合の列として一次独立）。\ref{opt:bfs-vertex} の 2 ⇒ 3 から $x'$ は基底許容解である。
+
+**Step 2（1）.** 【主張：$P\neq\varnothing$ なら基底許容解がある。】 $c=0$ とすると目的関数は下に有界なので、Step 1 を任意の $x\in P$ に使えばよい。
+
+**Step 3（3）.** 【主張：基底許容解は高々 $\binom nm$ 個。】 基底許容解は基底 $B$ で一意に決まり（$x_{B}=A_{B}^{-1}b$、$x_{N}=0$）、基底は $m$ 元の部分集合なので高々 $\binom nm$ 個である。
+
+**Step 4（2 の後半）.** 【主張：基底許容解のうち目的関数が最小のものは最適解。】 Step 2 から基底許容解は少なくとも一つあり、Step 3 から有限個なので、その中で $c^{\top}x$ を最小にする $x^{\ast}$ がある。任意の $x\in P$ について、Step 1 の $x'$ は基底許容解なので $c^{\top}x^{\ast}\le c^{\top}x'\le c^{\top}x$ である。
+
+**Step 5（三者択一）.** 【主張：最後の主張。】 $P=\varnothing$ なら実行不能である。$P\neq\varnothing$ で下に有界でなければ非有界であり、下に有界なら Step 4 から基底許容解の中に最適解がある。
+
+::: hypcheck
+- **$\operatorname{rank}A=m$**：Step 1 で \ref{opt:bfs-vertex} の 2 ⇒ 3（基底への延長）を使うのに使った。
+- **下に有界であること**：Step 1 で \ref{opt:support-reduction} の 2 を排除するのに使った。
+- **基底許容解の有限性**：Step 4 で最小値の存在に使った。ここでコンパクト性や連続関数の最大値の定理は使っていない。許容領域が有界でなくても最適解が存在することがこの定理の要点である。
+:::
+:::
+
+::: example 2 変数の線形計画 {#opt:lp-example keywords="maximize x1 + x2 subject to x1 + 2 x2 <= 4, 3 x1 + x2 <= 6, x >= 0; standard form with slacks; four basic feasible solutions (0,0), (2,0), (0,2), (8/5, 6/5); optimum 14/5 at (8/5, 6/5)" refname="2 変数の線形計画"}
+最大化 $x_{1}+x_{2}$、制約 $x_{1}+2x_{2}\le4$、$3x_{1}+x_{2}\le6$、$x_{1},x_{2}\ge0$ を考える。スラック変数 $x_{3},x_{4}$ を入れると、標準形「最小化 $-x_{1}-x_{2}$、制約 $x_{1}+2x_{2}+x_{3}=4$、$3x_{1}+x_{2}+x_{4}=6$、$x\ge0$」になる（$m=2$、$n=4$）。基底は高々 $\binom42=6$ 個で、それぞれの基底解は次のとおりである。
+- $B=\{3,4\}$：$(x_{1},x_{2})=(0,0)$、$x_{3}=4$、$x_{4}=6$（許容）。
+- $B=\{1,3\}$：$x_{1}=2$、$x_{3}=2$（許容、$(2,0)$）。$B=\{1,4\}$：$x_{1}=4$、$x_{4}=-6$（非許容）。
+- $B=\{2,3\}$：$x_{2}=6$、$x_{3}=-8$（非許容）。$B=\{2,4\}$：$x_{2}=2$、$x_{4}=4$（許容、$(0,2)$）。
+- $B=\{1,2\}$：$x_{1}+2x_{2}=4$、$3x_{1}+x_{2}=6$ から $(x_{1},x_{2})=(\frac85,\frac65)$（許容）。
+
+4 つの基底許容解は、許容領域（四角形）の 4 つの頂点に対応する。$x_{1}+x_{2}$ の値は $0$、$2$、$2$、$\frac{14}{5}$ なので、\ref{opt:fundamental-theorem-lp} から最大値は $\frac{14}{5}$ で、$(\frac85,\frac65)$ で達成される。
+:::
+
+::: intuition
+2 変数の問題では、許容領域を平面に描き、目的関数の等高線（直線）を平行移動して、領域から離れる直前に触れる角を探せばよい。基底解の列挙は、この図形的な操作を、図を描かずに代数的に行うものである。
+:::
+
+## 問題 {#opt:sec-lpg-problems}
+
+::: problem {#opt:prob-lpg-unbounded}
+最小化 $-x_{1}$、制約 $x_{1}-x_{2}=1$、$x_{1},x_{2}\ge0$ が非有界であることを示し、\ref{opt:support-reduction} の 2 の方向 $d$ を求めよ。この問題の基底許容解をすべて求めよ。
+:::
+
+::: solution
+$x=(1+t,t)$（$t\ge0$）は許容解で、目的関数は $-1-t\to-\infty$ なので非有界である。$d=(1,1)$ は $d\ge0$、$Ad=1-1=0$、$c^{\top}d=-1<0$ を満たす。$m=1$ なので基底は $\{1\}$ と $\{2\}$ で、$B=\{1\}$ では $x_{1}=1$、$x_{2}=0$（許容）、$B=\{2\}$ では $-x_{2}=1$ から $x_{2}=-1$（非許容）である。基底許容解は $(1,0)$ ただ一つで、目的関数の値は $-1$ だが、最適解ではない。非有界な問題では、基底許容解が存在しても最適解とは限らない。
+:::
+
+::: problem {#opt:prob-lpg-degenerate}
+制約 $x_{1}+x_{2}+x_{3}=1$、$x_{1}+x_{2}+2x_{4}=1$、$x\ge0$ について、基底許容解 $x=(1,0,0,0)$ に対応する基底をすべて求めよ。
+:::
+
+::: solution
+$\operatorname{supp}x=\{1\}$ なので、$x$ に対応する基底は $1$ を含み、$A_{B}x_{B}=b$ を満たす。$A_{1}=(1,1)^{\top}$、$A_{2}=(1,1)^{\top}$、$A_{3}=(1,0)^{\top}$、$A_{4}=(0,2)^{\top}$ である。$\{1,2\}$ は $A_{1}=A_{2}$ なので基底でない。$\{1,3\}$、$\{1,4\}$ は正則で、どちらも $x_{1}=1$ と他の基底変数 $0$ を与える。したがって対応する基底は $\{1,3\}$ と $\{1,4\}$ の二つで、$x$ は退化した基底許容解である。一つの頂点に複数の基底が対応することは、次のページの単体法で巡回の原因になる。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{opt:fundamental-theorem-lp} の証明は、許容領域の有界性も、コンパクト性も、連続関数の最大値の定理も使わない。線形性（$t\mapsto c^{\top}(x+td)$ が一次関数であること）と、基底の有限性だけで最適解の存在が出る。これは線形計画に特有の性質で、非線形の目的関数（例えば $\R_{>0}$ 上の $e^{-x}$）では、下に有界でも最小値が達成されるとは限らない。$\operatorname{rank}A=m$ の仮定は、実行可能な問題では従属な行を除けば満たされる（上の注意）。
+
+**変形と一般化.** \ref{poly:minkowski-weyl} は有界な多面的集合が頂点の凸包であることを述べるが、有界でない場合には、許容領域 $P$ は基底許容解の凸包と、$\{d\ge0:Ad=0\}$ の端射線で生成される錐との和になる（分解定理。ここでは証明しない）。この形からも、目的関数が下に有界であることと、すべての端射線の方向 $d$ で $c^{\top}d\ge0$ であることの同値性が読み取れる。
+
+**高い視点から.** 線形計画の基本定理は、凸集合上の線形（より一般に凹）関数の最小値は端点で達成されるという原理の、多面的集合での有限的な形である。無限次元では、クライン–ミルマンの定理（コンパクト凸集合は端点の閉凸包）とバウアーの最大値原理が対応する。比喩で言えば、多面的集合という部屋の中で、ある方向へ一番遠くまで行こうとすると、壁に突き当たり、壁に沿って進むと辺に、辺に沿って進むと角に行き着く。頂点だけを調べればよいのは、この「次元を一つずつ落としていく」議論を台の縮小で行っているからである。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
