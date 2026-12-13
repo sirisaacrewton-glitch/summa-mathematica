@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>離散フーリエ変換と FFT | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/03-approximation-quadrature/06-fft.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 離散フーリエ変換と FFT {#num:page-fft keywords="discrete Fourier transform, roots of unity, orthogonality sum_j omega^{jk} = N [k = 0 mod N], inverse DFT, discrete Parseval identity, F_N^* F_N = N I, trigonometric interpolation at equispaced nodes with odd N = 2M+1, aliasing formula c_k = sum_l hat f(k + lN), interpolation error <= 2 sum_{|n|>M} |hat f(n)|, decay of Fourier coefficients of C^r periodic functions, fast Fourier transform, Cooley-Tukey radix-2 splitting into even and odd indices, (N/2) log_2 N multiplications and N log_2 N additions, cyclic convolution theorem, fast polynomial multiplication"}
+
+周期関数を等間隔の点での値から近似する問題では、多項式の代わりに三角多項式を使うのが自然である。このページでは、等間隔の点での値と三角多項式の係数を結ぶ離散フーリエ変換（DFT）を定義し、その直交性、三角多項式補間との関係、標本化によって高い周波数が低い周波数に化けるエイリアシングの公式を証明する。エイリアシングの公式から、滑らかな周期関数の三角多項式補間の誤差が、フーリエ係数の裾の和で抑えられることが分かる。最後に、$N$ 点の DFT を $O(N\log N)$ 回の演算で計算する高速フーリエ変換（FFT）と、巡回畳み込みの定理を示す。
+
+## 記法と定義の確認 {#num:sec-ft-notation}
+
+::: notation
+- 周期 $1$ の関数を考え、$e_{n}(x)\defeq e^{2\pi inx}$、$f\in C(\mathbb{T})$ のフーリエ係数を $\hat f(n)\defeq\int_{0}^{1}f(x)e^{-2\pi inx}dx$ とする（\ref{four:fourier-coefficients}）。次数 $M$ 以下の三角多項式とは $\sum_{\abs k\le M}c_{k}e_{k}$ の形の関数である。
+- $N\ge1$ について $\omega_{N}\defeq e^{2\pi i/N}$ とし、節点を $x_{j}\defeq\frac jN$（$0\le j\le N-1$）とする。$\C^{N}$ のベクトルの添字は $0,\dots,N-1$ とし、必要なら $N$ を法として読む。
+- \ref{four:absolutely-convergent}（$\sum\abs{\hat f(n)}<\infty$ なる連続関数のフーリエ級数は $f$ に一様収束する）、\ref{calc:substitution-parts} を使う。
+:::
+
+## 離散フーリエ変換 {#num:sec-ft-dft}
+
+::: definition 離散フーリエ変換 {#num:dft keywords="DFT (F_N y)_k = sum_{j=0}^{N-1} y_j omega_N^{-jk}, omega_N = e^{2 pi i/N}; inverse y_j = (1/N) sum_k hat y_k omega_N^{jk}" index="離散フーリエ変換|りさんふーりえへんかん, DFT|でぃーえふてぃー" refname="離散フーリエ変換"}
+$y=(y_{0},\dots,y_{N-1})\in\C^{N}$ について
+$$
+\hat y_{k}\defeq(F_{N}y)_{k}\defeq\sum_{j=0}^{N-1}y_{j}\,\omega_{N}^{-jk}\qquad(0\le k\le N-1)
+$$
+で定まる線形写像 $F_{N}\colon\C^{N}\to\C^{N}$ を**離散フーリエ変換**（DFT）という。
+:::
+
+::: intuition
+$\hat y_{k}$ は、データ $y$ が周波数 $k$ の波 $\omega_{N}^{jk}$ をどれだけ含むかを測る。$y_{j}=f(x_{j})$ なら $\frac1N\hat y_{k}$ は、フーリエ係数の積分 $\int_{0}^{1}f(x)e^{-2\pi ikx}dx$ を $N$ 点の台形則で近似したものである。
+:::
+
+::: proposition DFT の直交性と逆変換 {#num:dft-inverse keywords="sum_{j=0}^{N-1} omega_N^{jk} = N if N divides k, 0 otherwise; F_N^* F_N = N I; inverse formula; discrete Parseval sum |hat y_k|^2 = N sum |y_j|^2" index="DFT の逆変換|でぃーえふてぃーのぎゃくへんかん, 離散パーセヴァルの等式|りさんぱーせう゛ぁるのとうしき" refname="DFT の直交性と逆変換"}
+1. 整数 $k$ について、$\sum_{j=0}^{N-1}\omega_{N}^{jk}$ は $k$ が $N$ の倍数なら $N$、そうでなければ $0$ である。
+2. $F_{N}$ の随伴行列を $F_{N}^{\ast}$ とすると $F_{N}^{\ast}F_{N}=NI$ で、$y_{j}=\frac1N\sum_{k=0}^{N-1}\hat y_{k}\,\omega_{N}^{jk}$ である。
+3. $\sum_{k}\abs{\hat y_{k}}^{2}=N\sum_{j}\abs{y_{j}}^{2}$ である。
+:::
+
+::: intuition
+$N$ 個の波 $(\omega_{N}^{jk})_{j}$（$k=0,\dots,N-1$）は $\C^{N}$ の直交基底で、DFT はその基底での成分を求める操作である。正規化すればユニタリ行列なので、逆変換は共役をとるだけで得られ、長さ（エネルギー）が保たれる。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：1。】 $z\defeq\omega_{N}^{k}$ とする。$k$ が $N$ の倍数なら $z=1$ で和は $N$ である。そうでなければ $z\neq1$、$z^{N}=1$ なので $\sum_{j}z^{j}=\frac{z^{N}-1}{z-1}=0$ である。
+
+**Step 2（2）.** 【主張：2。】 $F_{N}$ の $(k,j)$ 成分は $\omega_{N}^{-jk}$ なので、$F_{N}^{\ast}F_{N}$ の $(j,j')$ 成分は $\sum_{k}\overline{\omega_{N}^{-jk}}\,\omega_{N}^{-j'k}=\sum_{k}\omega_{N}^{(j-j')k}$ で、1 から $j=j'$ なら $N$、そうでなければ $0$ である（$0\le j,j'\le N-1$ なので $j-j'$ が $N$ の倍数なのは $j=j'$ のときに限る）。したがって $F_{N}^{-1}=\frac1NF_{N}^{\ast}$ で、成分で書けば逆変換の式である。
+
+**Step 3（3）.** 【主張：3。】 $\sum_{k}\abs{\hat y_{k}}^{2}=\langle F_{N}y,F_{N}y\rangle=\langle F_{N}^{\ast}F_{N}y,y\rangle=N\sum_{j}\abs{y_{j}}^{2}$ である。
+
+::: hypcheck
+- **$\omega_{N}$ が 1 の原始 $N$ 乗根であること**：Step 1 で $z\neq1$ と $z^{N}=1$ に使った。有限体の原始 $N$ 乗根でも同じ議論が成り立ち、整数の剰余環の上の数論変換になる。
+:::
+:::
+
+## 三角多項式補間とエイリアシング {#num:sec-ft-interpolation}
+
+::: proposition 三角多項式補間 {#num:trig-interpolation keywords="for odd N = 2M+1 and data y_j at x_j = j/N, the unique trigonometric polynomial of degree <= M with p(x_j) = y_j is p = sum_{|k| <= M} c_k e_k with c_k = hat y_k / N (indices mod N)" index="三角多項式補間|さんかくたこうしきほかん" refname="三角多項式補間"}
+$N=2M+1$ を奇数とする。任意の $y\in\C^{N}$ について、$p(x_{j})=y_{j}$（$0\le j\le N-1$）を満たす次数 $M$ 以下の三角多項式 $p$ はただ一つあり、
+$$
+p=\sum_{\abs k\le M}c_{k}e_{k},\qquad c_{k}\defeq\frac1N\hat y_{k}=\frac1N\sum_{j=0}^{N-1}y_{j}e^{-2\pi ijk/N}
+$$
+である（$k<0$ では添字を $N$ を法として読む）。
+:::
+
+::: intuition
+次数 $M$ 以下の三角多項式は $2M+1=N$ 個の係数をもち、$N$ 個の点での値とちょうど同じ数の自由度がある。値から係数への変換が、まさに逆 DFT の逆、つまり DFT である。
+:::
+
+::: proof
+**Step 1（値の計算）.** 【主張：$p(x_{j})=y_{j}$。】 $e_{k}(x_{j})=\omega_{N}^{jk}$ は $k$ について周期 $N$ なので、$-M\le k\le M$ の和は $0\le k\le N-1$ の和に並べ替えられ（$\{-M,\dots,M\}$ は $N$ を法として $\{0,\dots,N-1\}$ と一対一に対応する）、$p(x_{j})=\frac1N\sum_{k=0}^{N-1}\hat y_{k}\omega_{N}^{jk}=y_{j}$ である（\ref{num:dft-inverse} の 2）。
+
+**Step 2（一意性）.** 【主張：$p$ はただ一つ。】 次数 $M$ 以下の三角多項式 $q$ が $q(x_{j})=0$（すべての $j$）を満たすとする。係数ベクトルを（$N$ を法として並べ替えて）$d\in\C^{N}$ とすると、$(q(x_{j}))_{j}=N F_{N}^{-1}d=0$ で、$F_{N}$ は可逆なので $d=0$ である。
+
+::: hypcheck
+- **$N$ が奇数であること**：Step 1 の並べ替えで $\{-M,\dots,M\}$ が剰余類の代表系になることに使った。$N$ が偶数なら $\pm\frac N2$ の項の扱いが必要で、通常は両者に係数を半分ずつ配る。
+:::
+:::
+
+::: theorem エイリアシングの公式 {#num:aliasing keywords="for continuous periodic f with sum |hat f(n)| < infinity, (1/N) sum_j f(x_j) e^{-2 pi i j k/N} = sum_{l in Z} hat f(k + lN); for N = 2M+1 the trigonometric interpolant p_N satisfies ||f - p_N||_infinity <= 2 sum_{|n| > M} |hat f(n)|" index="エイリアシング|えいりあしんぐ" refname="エイリアシングの公式"}
+$f\in C(\mathbb{T})$ で $\sum_{n\in\mathbb{Z}}\abs{\hat f(n)}<\infty$ とし、$y_{j}\defeq f(x_{j})$ とする。
+1. すべての整数 $k$ について $\frac1N\hat y_{k}=\sum_{l\in\mathbb{Z}}\hat f(k+lN)$ である。
+2. $N=2M+1$ のとき、\ref{num:trig-interpolation} の補間三角多項式 $p_{N}$ について、$\norm{f-p_{N}}_{\infty}\le2\sum_{\abs n>M}\abs{\hat f(n)}$ である。
+:::
+
+::: intuition
+等間隔の点だけを見ると、周波数 $k$ の波と周波数 $k+N$ の波は区別できない（どちらも節点で同じ値をとる）。そのため、標本から求めた係数には、$N$ だけずれた高い周波数の成分がすべて折り重なって混入する。関数が滑らかで高い周波数の成分が小さければ、この混入は小さく、補間も正確になる。
+:::
+
+::: proof
+**Step 1（フーリエ級数への展開）.** 【主張：$y_{j}=\sum_{n}\hat f(n)\omega_{N}^{jn}$（絶対収束）。】 \ref{four:absolutely-convergent} から $f(x)=\sum_{n}\hat f(n)e_{n}(x)$ がすべての $x$ で成り立ち、$e_{n}(x_{j})=\omega_{N}^{jn}$ である。
+
+**Step 2（1）.** 【主張：1。】 Step 1 を代入し、有限和と絶対収束する級数の順序を交換すると
+$$
+\frac1N\hat y_{k}=\sum_{n}\hat f(n)\,\frac1N\sum_{j=0}^{N-1}\omega_{N}^{j(n-k)}
+$$
+で、\ref{num:dft-inverse} の 1 から内側の和は $n\equiv k\pmod N$ なら $1$、そうでなければ $0$ である。$n=k+lN$ と書けばよい。
+
+**Step 3（2）.** 【主張：2。】 $c_{k}\defeq\frac1N\hat y_{k}$ とすると、1 から $c_{k}-\hat f(k)=\sum_{l\neq0}\hat f(k+lN)$ である。
+$$
+f-p_{N}=\sum_{\abs n>M}\hat f(n)e_{n}-\sum_{\abs k\le M}\bigl(c_{k}-\hat f(k)\bigr)e_{k}
+$$
+で、第 1 項の絶対値は $\sum_{\abs n>M}\abs{\hat f(n)}$ 以下である。第 2 項は $\sum_{\abs k\le M}\sum_{l\neq0}\abs{\hat f(k+lN)}$ 以下で、$\abs n>M$ なる整数 $n$ は $n=k+lN$（$\abs k\le M$、$l\neq0$）とただ一通りに書けるので、これも $\sum_{\abs n>M}\abs{\hat f(n)}$ に等しい。
+
+::: hypcheck
+- **$\sum\abs{\hat f(n)}<\infty$**：Step 1 で各点でのフーリエ級数の収束に、Step 2 で和の順序交換に使った。連続なだけではフーリエ級数は各点で収束するとは限らない。
+- **$N=2M+1$**：Step 3 で $\abs n>M$ の整数の一意な表示に使った。
+:::
+:::
+
+::: corollary 滑らかな周期関数の補間誤差 {#num:trig-interpolation-error keywords="for f of period 1 in C^r, r >= 2, |hat f(n)| <= ||f^{(r)}||/(2 pi |n|)^r and ||f - p_N|| <= 4 ||f^{(r)}|| / ((2 pi)^r (r-1) M^{r-1})" index="三角多項式補間の誤差|さんかくたこうしきほかんのごさ" refname="滑らかな周期関数の補間誤差"}
+$r\ge2$ とし、$f$ を周期 $1$ の $C^{r}$ 級関数とする。$n\neq0$ なら $\abs{\hat f(n)}\le\frac{\norm{f^{(r)}}_{\infty}}{(2\pi\abs n)^{r}}$ で、$N=2M+1$（$M\ge1$）のとき
+$$
+\norm{f-p_{N}}_{\infty}\le\frac{4\norm{f^{(r)}}_{\infty}}{(2\pi)^{r}(r-1)M^{r-1}}
+$$
+である。
+:::
+
+::: intuition
+関数が $r$ 回滑らかなら、フーリエ係数は $\abs n^{-r}$ の速さで減り、その裾の和は $M^{1-r}$ 程度になる。多項式補間のルンゲの現象とは異なり、等間隔の点での三角多項式補間は、滑らかな周期関数に対して点を増やすほど必ずよくなる。
+:::
+
+::: proof
+**Step 1（係数の減衰）.** 【主張：$\hat f(n)=\frac{\widehat{f^{(r)}}(n)}{(2\pi in)^{r}}$。】 $n\neq0$ について部分積分（\ref{calc:substitution-parts}）すると、周期性から境界の項が消えて $\hat f(n)=\int_{0}^{1}f(x)e^{-2\pi inx}dx=\frac{1}{2\pi in}\int_{0}^{1}f'(x)e^{-2\pi inx}dx=\frac{\widehat{f'}(n)}{2\pi in}$ である。$r$ 回繰り返せばよい。$\abs{\widehat{f^{(r)}}(n)}\le\norm{f^{(r)}}_{\infty}$ から評価を得る。
+
+**Step 2（裾の和）.** 【主張：系の評価。】 Step 1 から $\sum\abs{\hat f(n)}<\infty$ なので \ref{num:aliasing} が使える。$x^{-r}$ は減少関数なので $\sum_{n>M}n^{-r}\le\int_{M}^{\infty}x^{-r}dx=\frac{M^{1-r}}{r-1}$ で、$\sum_{\abs n>M}\abs{\hat f(n)}\le\frac{2\norm{f^{(r)}}_{\infty}}{(2\pi)^{r}}\cdot\frac{M^{1-r}}{r-1}$ である。\ref{num:aliasing} の 2 と合わせればよい。
+
+::: hypcheck
+- **周期性**：Step 1 で部分積分の境界の項が消えることに使った。周期的でない関数を周期関数とみなすと継ぎ目で不連続になり、係数は $\abs n^{-1}$ 程度でしか減らない。
+- **$r\ge2$**：Step 2 で裾の和が収束することに使った。
+:::
+:::
+
+## 高速フーリエ変換 {#num:sec-ft-fft}
+
+::: theorem 高速フーリエ変換 {#num:fft keywords="Cooley-Tukey radix-2: for N = 2M, with E = F_M(y_0, y_2, ...) and O = F_M(y_1, y_3, ...), hat y_k = E_k + omega_N^{-k} O_k and hat y_{k+M} = E_k - omega_N^{-k} O_k; for N = 2^p, at most (N/2) log_2 N complex multiplications and N log_2 N complex additions" index="高速フーリエ変換|こうそくふーりえへんかん, FFT|えふえふてぃー, バタフライ演算|ばたふらいえんざん" refname="高速フーリエ変換"}
+1. $N=2M$ とし、$y\in\C^{N}$ の偶数番目の成分 $(y_{0},y_{2},\dots,y_{N-2})$ と奇数番目の成分 $(y_{1},y_{3},\dots,y_{N-1})$ の $M$ 点の DFT をそれぞれ $E,O\in\C^{M}$ とする。$0\le k\le M-1$ について
+$$
+\hat y_{k}=E_{k}+\omega_{N}^{-k}O_{k},\qquad\hat y_{k+M}=E_{k}-\omega_{N}^{-k}O_{k}
+$$
+が成り立つ。
+2. $N=2^{p}$ のとき、1 を再帰的に使えば、$\omega_{N}^{-k}$ の値を既知として、$\frac N2\log_{2}N$ 回以下の複素数の乗算と $N\log_{2}N$ 回以下の複素数の加減算で $F_{N}y$ を計算できる。
+:::
+
+::: intuition
+定義どおりに計算すると $N^{2}$ 回の乗算が必要だが、偶数番目と奇数番目に分けると、半分の大きさの DFT 二つと、それらを組み合わせる $N$ 回程度の演算に帰着する。これを繰り返すと、段数は $\log_{2}N$ で、各段の演算は $N$ 回程度なので、合計 $N\log_{2}N$ 程度になる。$N=2^{20}\approx10^{6}$ では、$N^{2}$ に比べて約 5 万分の 1 の手間である。
+:::
+
+::: proof
+**Step 1（分割）.** 【主張：1。】 $\omega_{N}^{2}=\omega_{M}$ なので、偶数番目と奇数番目に分けると、任意の $k$ について
+$$
+\hat y_{k}=\sum_{m=0}^{M-1}y_{2m}\omega_{N}^{-2mk}+\sum_{m=0}^{M-1}y_{2m+1}\omega_{N}^{-(2m+1)k}=\sum_{m}y_{2m}\omega_{M}^{-mk}+\omega_{N}^{-k}\sum_{m}y_{2m+1}\omega_{M}^{-mk}
+$$
+である。右辺の二つの和は $k$ について周期 $M$ で、$0\le k\le M-1$ ではそれぞれ $E_{k}$、$O_{k}$ である。$k+M$ に対しては和は同じ値で、$\omega_{N}^{-(k+M)}=-\omega_{N}^{-k}$（$\omega_{N}^{M}=-1$）である。
+
+**Step 2（演算量）.** 【主張：2。】 $N=2^{p}$ 点の DFT の乗算と加減算の回数の上界を $\mu(N)$、$\alpha(N)$ とする。$N=1$ では DFT は恒等写像なので $\mu(1)=\alpha(1)=0$ である。1 から、$N$ 点の DFT は $\frac N2$ 点の DFT 二つと、$M=\frac N2$ 回の乗算 $\omega_{N}^{-k}O_{k}$、$N$ 回の加減算で計算できるので、$\mu(N)\le2\mu(\frac N2)+\frac N2$、$\alpha(N)\le2\alpha(\frac N2)+N$ である。$p$ についての帰納法で、$\mu(2^{p})\le2\cdot\frac{2^{p-1}(p-1)}{2}+2^{p-1}=\frac{2^{p}p}{2}$、$\alpha(2^{p})\le2\cdot2^{p-1}(p-1)+2^{p}=2^{p}p$ である。
+
+::: hypcheck
+- **$N$ が 2 の冪であること**：Step 2 の再帰で使った。$N$ が他の小さい素数の積でも、同様の分割で $O(N\sum_{i}p_{i})$（$p_{i}$ は素因数）の演算量になる（ここでは扱わない）。
+- **$\omega_{N}^{-k}$ の値**：既知として数えなかった。あらかじめ計算して表にしておく。
+:::
+:::
+
+::: remark
+この分割による計算法は J. W. Cooley と J. W. Tukey（Math. Comp. 19 (1965) 297–301）によって広く知られるようになったが、本質的に同じ方法は Gauss の未発表の手稿にすでに見られることが指摘されている（M. T. Heideman, D. H. Johnson, C. S. Burrus, Arch. Hist. Exact Sci. 34 (1985) 265–277。書誌は 2026-12-13 に検索結果で確認）。
+:::
+
+::: proposition 巡回畳み込みの定理 {#num:cyclic-convolution keywords="cyclic convolution (y * z)_j = sum_m y_m z_{j-m} (indices mod N); F_N(y * z) = F_N(y) F_N(z) componentwise; polynomial multiplication in O(N log N) via zero padding" index="巡回畳み込み|じゅんかいたたみこみ" refname="巡回畳み込みの定理"}
+$y,z\in\C^{N}$ の**巡回畳み込み**を $(y\ast z)_{j}\defeq\sum_{m=0}^{N-1}y_{m}z_{j-m}$（添字は $N$ を法とする）と定めると、$\widehat{(y\ast z)}_{k}=\hat y_{k}\hat z_{k}$（すべての $k$）である。特に $y\ast z=F_{N}^{-1}\bigl(F_{N}y\cdot F_{N}z\bigr)$（$\cdot$ は成分ごとの積）は、$N=2^{p}$ なら $O(N\log N)$ 回の演算で計算できる。
+:::
+
+::: intuition
+DFT は、巡回的なずらしと可換な線形写像（巡回行列）を同時に対角化する。畳み込みは周波数ごとの掛け算になるので、FFT で周波数の側に移れば $N^{2}$ 回の計算が $N\log N$ 回程度で済む。
+:::
+
+::: proof
+**Step 1（計算）.** 【主張：$\widehat{(y\ast z)}_{k}=\hat y_{k}\hat z_{k}$。】 $\omega_{N}^{-jk}=\omega_{N}^{-mk}\omega_{N}^{-(j-m)k}$ で、$\omega_{N}^{-(j-m)k}$ は $j-m$ を $N$ を法として読んでも変わらないので
+$$
+\widehat{(y\ast z)}_{k}=\sum_{j}\sum_{m}y_{m}z_{j-m}\omega_{N}^{-jk}=\sum_{m}y_{m}\omega_{N}^{-mk}\sum_{j}z_{j-m}\omega_{N}^{-(j-m)k}=\hat y_{k}\hat z_{k}
+$$
+である（各 $m$ について、$j-m$ は $j$ とともに $N$ を法とする剰余類をちょうど一回ずつ動く）。
+
+**Step 2（演算量）.** 【主張：$O(N\log N)$。】 DFT 二回、成分ごとの積 $N$ 回、逆 DFT 一回（$F_{N}^{-1}=\frac1NF_{N}^{\ast}$ で、共役をとれば DFT と同じ FFT で計算できる）で、\ref{num:fft} の 2 による。
+
+::: hypcheck
+- **添字を $N$ を法として読むこと**：Step 1 で和の変数をずらすことに使った。通常の（非巡回の）畳み込みは、長さを 2 倍以上にして $0$ を詰めれば巡回畳み込みとして計算できる。
+:::
+:::
+
+::: remark
+次数 $d$ の多項式二つの積の係数は通常の畳み込みで、長さ $N\ge2d+1$ の 2 の冪に $0$ を詰めて \ref{num:cyclic-convolution} を使えば、$O(d\log d)$ 回の複素数の演算で求まる（浮動小数点の丸め誤差の解析はここでは扱わない）。これは大きな整数の高速な乗算の基礎にもなっている。
+:::
+
+## 問題 {#num:sec-ft-problems}
+
+::: problem {#num:prob-ft-dft-four}
+$y=(1,2,3,4)$ の DFT を定義から計算し、\ref{num:fft} の 1 の分割（偶数番目 $(1,3)$、奇数番目 $(2,4)$）でも同じ結果になることを確かめよ。さらに \ref{num:dft-inverse} の 3 を確かめよ。
+:::
+
+::: solution
+$\omega_{4}=i$ なので $\hat y_{k}=\sum_{j}y_{j}(-i)^{jk}$ で、$\hat y_{0}=10$、$\hat y_{1}=1-2i-3+4i=-2+2i$、$\hat y_{2}=1-2+3-4=-2$、$\hat y_{3}=1+2i-3-4i=-2-2i$ である。分割では $E=F_{2}(1,3)=(4,-2)$、$O=F_{2}(2,4)=(6,-2)$ で、$\hat y_{0}=E_{0}+O_{0}=10$、$\hat y_{1}=E_{1}+(-i)O_{1}=-2+2i$、$\hat y_{2}=E_{0}-O_{0}=-2$、$\hat y_{3}=E_{1}-(-i)O_{1}=-2-2i$ で一致する。$\sum\abs{\hat y_{k}}^{2}=100+8+4+8=120$、$4\sum\abs{y_{j}}^{2}=4\cdot30=120$ である。
+:::
+
+::: problem {#num:prob-ft-aliasing-cos}
+$f(x)=\cos(2\pi\cdot7x)$ を $N=5$ 点 $x_{j}=\frac j5$ で標本化し、次数 $2$ 以下の三角多項式で補間すると、何が得られるか。\ref{num:aliasing} で説明せよ。
+:::
+
+::: solution
+$\hat f(\pm7)=\frac12$ で他は $0$ である。\ref{num:aliasing} の 1 から $c_{k}=\sum_{l}\hat f(k+5l)$ で、$7=2+5$、$-7=-2-5$ なので $c_{2}=c_{-2}=\frac12$、他の $c_{k}$（$\abs k\le2$）は $0$ である。したがって補間三角多項式は $p_{5}(x)=\cos(2\pi\cdot2x)$ で、周波数 $7$ の波が周波数 $2$ の波に化けている（実際、$\cos\frac{14\pi j}{5}=\cos\frac{4\pi j}{5}$ である）。標本化の点の数が足りないと、高い周波数を正しく捉えられない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{num:dft-inverse} と \ref{num:fft} と \ref{num:cyclic-convolution} は、複素数であることを、$\omega_{N}$ が 1 の原始 $N$ 乗根であることにしか使っていない。したがって、1 の原始 $N$ 乗根と $N$ の逆元をもつ任意の可換環（例えば適当な素数 $q$ についての $\mathbb Z/q\mathbb Z$）でも成り立ち、丸め誤差のない整数の畳み込みに使える。\ref{num:aliasing} は $f$ の滑らかさを直接は使わず、フーリエ係数の絶対総和可能性だけを使う。
+
+**変形と一般化.** 実数のデータに対しては、$\hat y_{N-k}=\overline{\hat y_{k}}$ を利用して計算量をほぼ半分にでき、余弦変換（DCT）は\ref{num:chebyshev-polynomials} による展開（$x=\cos\theta$ と置く）の係数を FFT で求めることにつながる（ここでは扱わない）。FFT の浮動小数点での誤差は、相対誤差で $O(u\log N)$ 程度と小さいことが知られている（ここでは証明しない）。
+
+**高い視点から.** DFT は、巡回群 $\mathbb{Z}/N\mathbb{Z}$ の指標 $j\mapsto\omega_{N}^{jk}$ による展開、すなわち有限アーベル群上のフーリエ変換であり、直交性は指標の直交関係そのものである。FFT は、群 $\mathbb{Z}/N\mathbb{Z}$ が部分群 $2\mathbb{Z}/N\mathbb{Z}$ とその剰余類に分かれることを使って、大きな群のフーリエ変換を小さな群のフーリエ変換に分解する算法で、エイリアシングは $\mathbb{Z}\to\mathbb{Z}/N\mathbb{Z}$ という商写像で周波数が同一視されることの表れである。比喩で言えば、DFT は合唱を聴いて各声部の音量を聞き分ける作業で、FFT は合唱団を偶数番目と奇数番目の二つの組に分け、それぞれの組で聞き分けてから結果を組み合わせることを繰り返して、一人ずつ聞くよりはるかに速く全体を把握する方法である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
