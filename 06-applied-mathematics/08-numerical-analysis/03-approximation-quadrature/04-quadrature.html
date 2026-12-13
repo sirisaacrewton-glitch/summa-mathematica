@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数値積分 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/03-approximation-quadrature/04-quadrature.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 数値積分 {#num:page-quadrature keywords="quadrature rule, degree of exactness, interpolatory quadrature w_i = int l_i, Newton-Cotes rules, trapezoidal rule error -(b-a)^3/12 f'', Simpson's rule error -h^5/90 f^{(4)}, Peano kernel theorem, kernel of constant sign, composite trapezoidal rule -(b-a) h^2/12 f'', composite Simpson rule -(b-a) h^4/180 f^{(4)}, negative Newton-Cotes weights for n = 8, Gaussian quadrature with nodes at zeros of orthogonal polynomials, exactness degree 2n-1, optimality, positive weights w_i = int l_i^2 w, Gauss error f^{(2n)}/(2n)! int pi_n^2 w, convergence for continuous functions, two- and three-point Gauss-Legendre rules"}
+
+定積分 $\int_{a}^{b}f(x)w(x)\,dx$ を、有限個の点での関数の値の重みつき和 $\sum_{i}w_{i}f(x_{i})$ で近似するのが数値積分である。このページでは、補間多項式を積分して得られる補間型の公式を調べ、その誤差をペアノ核の定理とエルミート補間の誤差公式から導く。台形則とシンプソン則の誤差、区間を分割した複合則の誤差を求めた後、節点の位置まで最適化したガウス求積が、$n$ 点で次数 $2n-1$ までの多項式を正確に積分し、重みがすべて正で、すべての連続関数について収束することを証明する。
+
+## 記法と定義の確認 {#num:sec-qd-notation}
+
+::: notation
+- 重み関数 $w$ と内積 $\langle\ ,\ \rangle_{w}$、モニック直交多項式 $\pi_{n}$ は \ref{num:weighted-inner-product} と \ref{num:three-term-recurrence} のとおりとする。$w=1$ の場合が通常の積分である。$I(f)\defeq\int_{a}^{b}f(x)w(x)\,dx$ とおく。
+- 相異なる節点 $x_{1},\dots,x_{n}\in[a,b]$ と実数の重み $w_{1},\dots,w_{n}$ による $Q(f)\defeq\sum_{i}w_{i}f(x_{i})$ を**求積公式**、$E(f)\defeq I(f)-Q(f)$ をその誤差という。$E(p)=0$ がすべての $p\in\mathcal P_{m}$ で成り立つ最大の $m$ を、$Q$ の**正確さの次数**という。
+- \ref{num:interpolating-polynomial}、\ref{num:hermite-interpolation}、\ref{num:orthogonal-polynomial-zeros}、\ref{calc:taylor-integral}、\ref{calc:normal-domain-integral}、\ref{calc:integral-properties}、\ref{top:intermediate-value}、\ref{top:weierstrass-approximation} を使う。
+:::
+
+## 補間型の求積公式 {#num:sec-qd-interpolatory}
+
+::: proposition 補間型の求積公式 {#num:interpolatory-quadrature keywords="a rule with n distinct nodes has degree of exactness at least n-1 iff it is interpolatory, w_i = I(l_i); Newton-Cotes rules: trapezoidal (b-a)/2 (f(a)+f(b)), Simpson (b-a)/6 (f(a)+4f(c)+f(b)); the degree of exactness of an n-point rule is at most 2n-1" index="求積公式|きゅうせきこうしき, 正確さの次数|せいかくさのじすう, ニュートン–コーツ則|にゅーとんこーつそく, 台形則|だいけいそく, シンプソン則|しんぷそんそく" refname="補間型の求積公式"}
+1. 相異なる $n$ 個の節点をもつ求積公式の正確さの次数が $n-1$ 以上であることと、$w_{i}=I(\ell_{i})$（$\ell_{i}$ はラグランジュの基本多項式）であることは同値である。このとき $Q(f)=I(I_{n-1}f)$ である（**補間型**）。
+2. $n$ 点の求積公式の正確さの次数は $2n-1$ 以下である。
+3. $w=1$ で節点を $[a,b]$ の等間隔の点（両端を含む）にとった補間型の公式を（閉じた）**ニュートン–コーツ則**という。2 点では**台形則** $\frac{b-a}{2}\bigl(f(a)+f(b)\bigr)$、3 点では**シンプソン則** $\frac{b-a}{6}\bigl(f(a)+4f(c)+f(b)\bigr)$（$c\defeq\frac{a+b}2$）であり、シンプソン則の正確さの次数は $3$ である。
+:::
+
+::: intuition
+節点での値から補間多項式を作り、それを正確に積分すれば、補間で再現できる多項式は正確に積分される。逆に $n$ 個の点の値だけでは、すべての節点で $0$ になる $2n$ 次の非負の多項式 $\prod(x-x_{i})^{2}$ を見分けられないので、どんなに工夫しても次数 $2n$ の多項式は正確に積分できない。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：1。】 正確さの次数が $n-1$ 以上なら、$\ell_{i}\in\mathcal P_{n-1}$ で $\ell_{i}(x_{k})=\delta_{ik}$ なので $I(\ell_{i})=Q(\ell_{i})=w_{i}$ である。逆に $w_{i}=I(\ell_{i})$ なら、$Q(f)=\sum_{i}f(x_{i})I(\ell_{i})=I\bigl(\sum_{i}f(x_{i})\ell_{i}\bigr)=I(I_{n-1}f)$ で、$p\in\mathcal P_{n-1}$ なら $I_{n-1}p=p$ なので $Q(p)=I(p)$ である。
+
+**Step 2（2）.** 【主張：2。】 $p(x)\defeq\prod_{i}(x-x_{i})^{2}\in\mathcal P_{2n}$ について $Q(p)=0$ だが、$p\ge0$ で $0$ でないので、\ref{num:least-squares-projection} の Step 1 と同じ議論で $I(p)>0$ である。
+
+**Step 3（台形則とシンプソン則）.** 【主張：3。】 台形則の重みは $\int_{a}^{b}\frac{b-x}{b-a}dx=\int_{a}^{b}\frac{x-a}{b-a}dx=\frac{b-a}{2}$ である。シンプソン則については、変数を $x=c+s$、$h\defeq\frac{b-a}{2}$ と移すと、重みは $\int_{-h}^{h}\frac{s(s-h)}{2h^{2}}ds=\frac{h}{3}$、$\int_{-h}^{h}\frac{h^{2}-s^{2}}{h^{2}}ds=\frac{4h}{3}$、$\int_{-h}^{h}\frac{s(s+h)}{2h^{2}}ds=\frac{h}{3}$ で、$\frac{h}{3}=\frac{b-a}{6}$ である。1 から $\mathcal P_{2}$ で正確である。さらに $(x-c)^{3}$ は、積分も（$c$ について奇関数なので）公式の値も（$c$ で $0$、$a,b$ で打ち消し合う）$0$ なので正確で、$\mathcal P_{3}=\mathcal P_{2}+\R(x-c)^{3}$ から正確さの次数は $3$ 以上である。$(x-c)^{4}$ では積分 $\frac{2h^{5}}{5}$ と公式の値 $\frac{2h^{5}}{3}$ が異なるので、ちょうど $3$ である。
+
+::: hypcheck
+- **節点が相異なること**：Step 1 でラグランジュの基本多項式を定義するのに使った。
+- **$w>0$**：Step 2 で $I(p)>0$ に使った。
+:::
+:::
+
+::: remark
+ニュートン–コーツ則の重みは、点数を増やすと負になるものが現れる。$[0,1]$ での閉じたニュートン–コーツ則の重みを有理数で厳密に計算すると、$n+1$ 点（$n$ 等分）の規則で $n\le7$ と $n=9$ ではすべて正、$n=8$ と $n=10$ では負の重みを含む（2026-12-13 に有理数演算で確認）。負の重みは、関数の値の誤差を増幅し、収束を保証しなくなる原因になるので、高次のニュートン–コーツ則は実用にはあまり使われないと一般に言われている。
+:::
+
+## 誤差の表示 {#num:sec-qd-error}
+
+::: theorem ペアノ核の定理 {#num:peano-kernel keywords="if E vanishes on P_m and f in C^{m+1}[a,b] (w = 1), then E(f) = int_a^b K(t) f^{(m+1)}(t) dt with the Peano kernel K(t) = E_x[(x-t)_+^m]/m!; if K has constant sign, E(f) = f^{(m+1)}(xi) E(x^{m+1})/(m+1)!" index="ペアノ核|ぺあのかく" refname="ペアノ核の定理"}
+$w=1$ とし、求積公式 $Q$ の誤差 $E$ がすべての $p\in\mathcal P_{m}$ で $E(p)=0$ を満たすとする。$(x-t)_{+}^{m}$ を、$x\ge t$ で $(x-t)^{m}$、$x<t$ で $0$ と定め（$m=0$ では $x\ge t$ で $1$）、
+$$
+K(t)\defeq\frac{1}{m!}\Bigl(\int_{a}^{b}(x-t)_{+}^{m}\,dx-\sum_{i}w_{i}(x_{i}-t)_{+}^{m}\Bigr)
+$$
+を**ペアノ核**という。
+1. $f\in C^{m+1}[a,b]$ なら $E(f)=\int_{a}^{b}K(t)f^{(m+1)}(t)\,dt$ である。
+2. さらに $K$ が $[a,b]$ で符号を変えない（つねに $\ge0$ または $\le0$）なら、$\xi\in[a,b]$ があって $E(f)=\frac{f^{(m+1)}(\xi)}{(m+1)!}E\bigl(x^{m+1}\bigr)$ である。
+:::
+
+::: intuition
+$f$ をテイラー展開すると、多項式の部分は公式で正確に積分されて誤差に寄与しない。残りの剰余項は「点 $t$ での $f^{(m+1)}$ の値」を重ね合わせたもので、ペアノ核はその重ね合わせに誤差 $E$ がどう反応するかを表す。核が符号を変えなければ、誤差は $f^{(m+1)}$ のある点での値と、$x^{m+1}$ の誤差だけで決まる。
+:::
+
+::: proof
+**Step 1（テイラー展開）.** 【主張：$f(x)=T(x)+R(x)$、$T\in\mathcal P_{m}$、$R(x)\defeq\frac{1}{m!}\int_{a}^{b}(x-t)_{+}^{m}f^{(m+1)}(t)\,dt$。】 \ref{calc:taylor-integral} を中心 $a$ で使うと、剰余項は $\frac{1}{m!}\int_{a}^{x}f^{(m+1)}(t)(x-t)^{m}dt$ で、$t>x$ では $(x-t)_{+}^{m}=0$ なので $R(x)$ に等しい。
+
+**Step 2（誤差を剰余項に移す）.** 【主張：$E(f)=E(R)$。】 $E$ は線形で $E(T)=0$ である。
+
+**Step 3（積分の順序交換）.** 【主張：$\int_{a}^{b}R(x)\,dx=\frac{1}{m!}\int_{a}^{b}f^{(m+1)}(t)\int_{a}^{b}(x-t)_{+}^{m}dx\,dt$。】 三角形 $\Delta\defeq\{(x,t):a\le t\le x\le b\}$ は、$x$ を固定して $a\le t\le x$ と見ても、$t$ を固定して $t\le x\le b$ と見ても縦線集合で、その上で $(x-t)^{m}f^{(m+1)}(t)$ は連続である。\ref{calc:normal-domain-integral} を二通りに使うと
+$$
+\int_{a}^{b}\Bigl(\int_{a}^{x}(x-t)^{m}f^{(m+1)}(t)\,dt\Bigr)dx=\int_{\Delta}(x-t)^{m}f^{(m+1)}(t)=\int_{a}^{b}f^{(m+1)}(t)\Bigl(\int_{t}^{b}(x-t)^{m}dx\Bigr)dt
+$$
+で、両辺の内側の積分は $(x-t)_{+}^{m}$ による積分に等しい。
+
+**Step 4（1 の結論）.** 【主張：1。】 Step 3 と、$R(x_{i})=\frac{1}{m!}\int_{a}^{b}(x_{i}-t)_{+}^{m}f^{(m+1)}(t)\,dt$ から、$E(R)=\int_{a}^{b}R-\sum_{i}w_{i}R(x_{i})=\int_{a}^{b}K(t)f^{(m+1)}(t)\,dt$ である。Step 2 から主張を得る。
+
+**Step 5（2）.** 【主張：2。】 $K\le0$ の場合を示す（$K\ge0$ も同様）。$\mu\defeq\min f^{(m+1)}$、$M\defeq\max f^{(m+1)}$ とすると、$K f^{(m+1)}$ は $MK$ と $\mu K$ の間にあり、\ref{calc:integral-properties} の 2 から $E(f)$ は $M\int K$ と $\mu\int K$ の間にある。$\int K\neq0$ なら $\frac{E(f)}{\int K}\in[\mu,M]$ で、\ref{top:intermediate-value} から $f^{(m+1)}(\xi)=\frac{E(f)}{\int K}$ となる $\xi$ がある（$\int K=0$ なら $E(f)$ は $0$ と $0$ の間にあるので $E(f)=0$ で、任意の $\xi$ でよい）。最後に、1 を $f=x^{m+1}$（$f^{(m+1)}=(m+1)!$）に使うと $\int K=\frac{E(x^{m+1})}{(m+1)!}$ である。
+
+::: hypcheck
+- **$E$ が $\mathcal P_{m}$ で $0$**：Step 2 で使った。$m$ を正確さの次数より小さくとっても定理は成り立つが、核の符号の条件が変わる。
+- **$f\in C^{m+1}$**：Step 1 の積分形の剰余項と、Step 3 の被積分関数の連続性に使った。
+- **核の符号**：Step 5 だけで使った。
+:::
+:::
+
+::: corollary 台形則とシンプソン則の誤差 {#num:trapezoid-simpson-error keywords="trapezoidal rule: E(f) = -(b-a)^3/12 f''(xi) for f in C^2, Peano kernel (t-a)(t-b)/2 <= 0; Simpson's rule: E(f) = -h^5/90 f^{(4)}(xi) with h = (b-a)/2 for f in C^4, via Hermite interpolation at a, c, c, b; composite trapezoidal rule -(b-a) h^2/12 f''(xi), composite Simpson rule -(b-a) h^4/180 f^{(4)}(xi)" index="複合台形則|ふくごうだいけいそく, 複合シンプソン則|ふくごうしんぷそんそく" refname="台形則とシンプソン則の誤差"}
+$w=1$ とする。
+1. $f\in C^{2}[a,b]$ なら、台形則の誤差は $-\frac{(b-a)^{3}}{12}f''(\xi)$（$\xi\in[a,b]$）である。
+2. $f\in C^{4}[a,b]$ なら、シンプソン則の誤差は $-\frac{h^{5}}{90}f^{(4)}(\xi)$（$h\defeq\frac{b-a}{2}$、$\xi\in[a,b]$）である。
+3. $[a,b]$ を $N$ 等分（幅 $h\defeq\frac{b-a}{N}$）し、各小区間で台形則を使った**複合台形則** $T_{h}(f)\defeq h\bigl(\frac{f(a)+f(b)}{2}+\sum_{j=1}^{N-1}f(a+jh)\bigr)$ の誤差は $-\frac{(b-a)h^{2}}{12}f''(\xi)$ である。$N=2M$ を偶数とし、各 $[a+2jh,a+2(j+1)h]$ でシンプソン則を使った**複合シンプソン則**の誤差は $-\frac{(b-a)h^{4}}{180}f^{(4)}(\xi)$ である。
+:::
+
+::: intuition
+台形則は $f$ を直線で、シンプソン則は放物線で置き換える。シンプソン則は対称性のおかげで 3 次式まで正確なので、誤差は小区間の幅の 5 乗、複合則では 4 乗で減る。複合台形則は幅を半分にすると誤差が約 $\frac14$、複合シンプソン則では約 $\frac{1}{16}$ になる。
+:::
+
+::: proof
+**Step 1（台形則）.** 【主張：1。】 台形則は $\mathcal P_{1}$ で正確なので、\ref{num:peano-kernel} を $m=1$ で使う。$t\in[a,b]$ について
+$$
+K(t)=\int_{t}^{b}(x-t)\,dx-\frac{b-a}{2}\bigl((a-t)_{+}+(b-t)_{+}\bigr)=\frac{(b-t)^{2}}{2}-\frac{(b-a)(b-t)}{2}=\frac{(b-t)(a-t)}{2}\le0
+$$
+である（$(a-t)_{+}=0$）。$E(x^{2})=\frac{b^{3}-a^{3}}{3}-\frac{(b-a)(a^{2}+b^{2})}{2}=-\frac{(b-a)^{3}}{6}$ なので、\ref{num:peano-kernel} の 2 から誤差は $\frac{f''(\xi)}{2}\cdot\bigl(-\frac{(b-a)^{3}}{6}\bigr)$ である。
+
+**Step 2（シンプソン則のエルミート補間への帰着）.** 【主張：$H\in\mathcal P_{3}$ を $H(a)=f(a)$、$H(c)=f(c)$、$H'(c)=f'(c)$、$H(b)=f(b)$ を満たすエルミート補間多項式とすると、シンプソン則の誤差は $\int_{a}^{b}(f-H)$ に等しい。】 $H$ は \ref{num:hermite-interpolation} の 1 から存在する。シンプソン則は $a,c,b$ での値しか使わないので $f$ と $H$ に同じ値を与え、$\mathcal P_{3}$ で正確なのでその値は $\int_{a}^{b}H$ である。
+
+**Step 3（シンプソン則の誤差）.** 【主張：2。】 \ref{num:hermite-interpolation} の 2 から、各 $x$ で $f(x)-H(x)=\frac{f^{(4)}(\xi_{x})}{24}\Omega(x)$、$\Omega(x)\defeq(x-a)(x-c)^{2}(x-b)\le0$ である。$\mu,M$ を $f^{(4)}$ の最小値と最大値とすると、$f-H$ は $\frac{M}{24}\Omega$ と $\frac{\mu}{24}\Omega$ の間にある。$x=c+s$ と置換すると $\int_{a}^{b}\Omega=\int_{-h}^{h}s^{2}(s^{2}-h^{2})\,ds=-\frac{4h^{5}}{15}$ なので、$\int(f-H)$ は $-\frac{4h^{5}}{15}\cdot\frac{M}{24}$ と $-\frac{4h^{5}}{15}\cdot\frac{\mu}{24}$ の間にあり、\ref{top:intermediate-value} から $\int(f-H)=-\frac{4h^{5}}{15\cdot24}f^{(4)}(\xi)=-\frac{h^{5}}{90}f^{(4)}(\xi)$ となる $\xi$ がある。
+
+**Step 4（複合則）.** 【主張：3。】 複合台形則の誤差は、各小区間の誤差 $-\frac{h^{3}}{12}f''(\xi_{j})$ の和である。$\frac1N\sum_{j}f''(\xi_{j})$ は $f''$ の最小値と最大値の間にあるので、中間値の定理から $f''(\xi)$ と書け、和は $-\frac{Nh^{3}}{12}f''(\xi)=-\frac{(b-a)h^{2}}{12}f''(\xi)$ である。複合シンプソン則では、幅 $2h$ の $M$ 個の区間の誤差 $-\frac{h^{5}}{90}f^{(4)}(\xi_{j})$ を同様にまとめて $-\frac{Mh^{5}}{90}f^{(4)}(\xi)=-\frac{(b-a)h^{4}}{180}f^{(4)}(\xi)$ を得る。
+
+::: hypcheck
+- **滑らかさ**：1 と 3 の台形則では $C^{2}$、2 と 3 のシンプソン則では $C^{4}$ を使った。$f$ が $C^{2}$ 級でしかなければ、シンプソン則の誤差も一般には $O(h^{2})$ でしか減らない。
+- **$x\mapsto\xi_{x}$ の連続性**：Step 3 では使っていない。各点での不等式を積分するだけで済ませた。
+:::
+:::
+
+## ガウス求積 {#num:sec-qd-gauss}
+
+::: theorem ガウス求積 {#num:gauss-quadrature keywords="nodes = zeros of the monic orthogonal polynomial pi_n, weights w_i = I(l_i): exact on P_{2n-1}, the only n-point rule with this property, w_i = I(l_i^2) > 0, sum w_i = I(1); error f^{(2n)}(xi)/(2n)! int pi_n^2 w for f in C^{2n}; Q_n(f) -> I(f) for every continuous f" index="ガウス求積|がうすきゅうせき, ガウス–ルジャンドル則|がうするじゃんどるそく" refname="ガウス求積"}
+$n\ge1$ とし、$\pi_{n}$ の零点 $x_{1},\dots,x_{n}\in(a,b)$（\ref{num:orthogonal-polynomial-zeros}）を節点、$w_{i}\defeq I(\ell_{i})$ を重みとする補間型の求積公式を $Q_{n}$ とする（**ガウス求積**）。
+1. $Q_{n}$ は $\mathcal P_{2n-1}$ で正確である。逆に、$n$ 点の求積公式で $\mathcal P_{2n-1}$ で正確なものは $Q_{n}$ だけである。
+2. $w_{i}=I(\ell_{i}^{2})>0$ で、$\sum_{i}w_{i}=I(1)$ である。
+3. $f\in C^{2n}[a,b]$ なら、$\xi\in[a,b]$ で $E(f)=\frac{f^{(2n)}(\xi)}{(2n)!}\int_{a}^{b}\pi_{n}^{2}w$ となる。
+4. すべての $f\in C[a,b]$ について $Q_{n}(f)\to I(f)$（$n\to\infty$）である。
+:::
+
+::: intuition
+$n$ 個の節点と $n$ 個の重みで $2n$ 個の自由度があるので、$2n$ 次元の $\mathcal P_{2n-1}$ を正確に積分できると期待される。そのためには、節点で $0$ になる多項式 $\pi_{n}$ が低次の多項式すべてと直交していればよい。重みが正なので、ガウス求積は関数の値の誤差を増幅せず、連続関数なら何でも、次数を上げるにつれて正しい積分に近づく。
+:::
+
+::: proof
+**Step 1（次数 $2n-1$ まで正確）.** 【主張：1 の前半。】 $p\in\mathcal P_{2n-1}$ を $\pi_{n}$ で割って $p=\pi_{n}q+r$（$q,r\in\mathcal P_{n-1}$）とする。直交性から $I(\pi_{n}q)=\langle\pi_{n},q\rangle_{w}=0$ である。$\pi_{n}(x_{i})=0$ なので $Q_{n}(\pi_{n}q)=0$ である。$Q_{n}$ は補間型なので \ref{num:interpolatory-quadrature} の 1 から $Q_{n}(r)=I(r)$ で、$Q_{n}(p)=I(r)=I(p)$ である。
+
+**Step 2（一意性）.** 【主張：1 の後半。】 節点 $y_{1},\dots,y_{n}$、重み $v_{i}$ の公式が $\mathcal P_{2n-1}$ で正確だとする。$\omega(x)\defeq\prod_{i}(x-y_{i})$ と任意の $q\in\mathcal P_{n-1}$ について $\omega q\in\mathcal P_{2n-1}$ なので、$\langle\omega,q\rangle_{w}=I(\omega q)=\sum_{i}v_{i}\omega(y_{i})q(y_{i})=0$ である。$\omega$ はモニックな $n$ 次の多項式で $\mathcal P_{n-1}$ に直交するので、\ref{num:three-term-recurrence} の一意性から $\omega=\pi_{n}$、つまり節点は同じである。$\mathcal P_{n-1}$ で正確なので、\ref{num:interpolatory-quadrature} の 1 から重みも同じである。
+
+**Step 3（重みの正値性）.** 【主張：2。】 $\ell_{i}^{2}\in\mathcal P_{2n-2}$ なので Step 1 から $I(\ell_{i}^{2})=Q_{n}(\ell_{i}^{2})=\sum_{k}w_{k}\ell_{i}(x_{k})^{2}=w_{i}$ である。$\ell_{i}^{2}\ge0$ で $0$ でないので $w_{i}>0$ である。$1\in\mathcal P_{0}$ に Step 1 を使えば $\sum_{i}w_{i}=I(1)$ である。
+
+**Step 4（誤差）.** 【主張：3。】 \ref{num:hermite-interpolation} を各 $x_{i}$ の重複度 $2$（$N=2n-1$）で使い、$H\in\mathcal P_{2n-1}$ を $f$ と各節点で値と 1 階導関数が一致する多項式とする。$Q_{n}(f)=Q_{n}(H)=I(H)$ なので $E(f)=I(f-H)$ で、$f(x)-H(x)=\frac{f^{(2n)}(\xi_{x})}{(2n)!}\pi_{n}(x)^{2}$ である。$\pi_{n}^{2}w\ge0$ なので、\ref{num:trapezoid-simpson-error} の Step 3 と同じく、$f^{(2n)}$ の最小値と最大値で挟んで積分し、中間値の定理を使えばよい（$f-H$ は連続で $\abs{(f-H)w}\le\norm{f-H}_{\infty}w$ なので、広義積分も収束する）。
+
+**Step 5（収束）.** 【主張：4。】 $\varepsilon>0$ について、\ref{top:weierstrass-approximation} の 1 から $\norm{f-p}_{\infty}<\varepsilon$ となる多項式 $p$ があり、その次数を $d$ とする。$2n-1\ge d$ なら Step 1 から $E(p)=0$ なので、Step 3 の $w_{i}>0$、$\sum w_{i}=I(1)$ を使って
+$$
+\abs{E(f)}=\abs{E(f-p)}\le\abs{I(f-p)}+\sum_{i}w_{i}\abs{(f-p)(x_{i})}\le2I(1)\,\norm{f-p}_{\infty}<2I(1)\varepsilon
+$$
+である。
+
+::: hypcheck
+- **節点が $\pi_{n}$ の零点であること**：Step 1 で $Q_{n}(\pi_{n}q)=0$ に使った。零点が相異なり $[a,b]$ にあることは \ref{num:orthogonal-polynomial-zeros} による。
+- **重みの正値性**：Step 5 で $\sum\abs{w_{i}}=I(1)$ が $n$ によらず有界であることに本質的に使った。負の重みをもつ公式の列では、$\sum\abs{w_{i}}$ が発散すると収束しない連続関数が存在する（ここでは証明しない）。
+- **$f\in C^{2n}$**：Step 4 だけで使った。
+:::
+:::
+
+::: example ガウス–ルジャンドル則 {#num:gauss-legendre-examples keywords="w = 1 on [-1,1]: two-point rule nodes +-1/sqrt 3, weights 1, error f^{(4)}(xi)/135; three-point rule nodes 0, +-sqrt(3/5), weights 8/9, 5/9" index="ガウス–ルジャンドル則の例|がうするじゃんどるそくのれい" refname="ガウス–ルジャンドル則"}
+$w=1$、$[-1,1]$ では、\ref{num:legendre-chebyshev-orthogonal} の $\pi_{2}=x^{2}-\frac13$ から、2 点の規則は節点 $\pm\frac{1}{\sqrt3}$、重みはともに $1$（対称性と $\sum w_{i}=2$）である。誤差は $\frac{f^{(4)}(\xi)}{24}\int_{-1}^{1}\pi_{2}^{2}=\frac{f^{(4)}(\xi)}{24}\cdot\frac{8}{45}=\frac{f^{(4)}(\xi)}{135}$ である。$\pi_{3}=x^{3}-\frac35x$ から、3 点の規則は節点 $0,\pm\sqrt{3/5}$ で、中央の重みは $\int_{-1}^{1}\frac{x^{2}-3/5}{-3/5}dx=2-\frac{10}{9}=\frac89$、両側の重みは $\frac12\bigl(2-\frac89\bigr)=\frac59$ である。
+:::
+
+::: intuition
+2 点のガウス則は、2 点の値だけで 3 次式まで正確に積分する。同じ 2 点を使う台形則（1 次式まで）より、節点を内側に寄せるだけで 2 次分も精度が上がる。
+:::
+
+## 問題 {#num:sec-qd-problems}
+
+::: problem {#num:prob-qd-compare}
+$\int_{-1}^{1}e^{x}\,dx=e-e^{-1}$ を、台形則、シンプソン則、2 点および 3 点のガウス–ルジャンドル則で近似し、誤差を比べよ。2 点のガウス則とシンプソン則の誤差が、\ref{num:gauss-legendre-examples} と \ref{num:trapezoid-simpson-error} の評価の範囲にあることを確かめよ。
+:::
+
+::: solution
+真値は約 $2.350402$ である。台形則は $e+e^{-1}\approx3.086161$（誤差 $-0.7358$）、シンプソン則は $\frac13(e^{-1}+4+e)\approx2.362054$（誤差 $-0.01165$）、2 点のガウス則は $e^{1/\sqrt3}+e^{-1/\sqrt3}\approx2.342696$（誤差 $0.00771$）、3 点のガウス則は $\frac89+\frac59(e^{\sqrt{0.6}}+e^{-\sqrt{0.6}})\approx2.350337$（誤差 $6.5\times10^{-5}$）である（倍精度で計算）。$f^{(4)}=e^{x}\in[e^{-1},e]$ なので、2 点のガウス則の誤差 $\frac{f^{(4)}(\xi)}{135}$ は $[0.0027,0.0201]$ に、シンプソン則（$h=1$）の誤差 $-\frac{f^{(4)}(\xi)}{90}$ は $[-0.0302,-0.0041]$ にあり、実際の誤差はどちらも範囲内である。2 点のガウス則は 3 点を使うシンプソン則より精度がよい。
+:::
+
+::: problem {#num:prob-qd-composite-ratio}
+$\int_{0}^{1}e^{x}\,dx$ を複合台形則で $N=4$、$N=8$ として計算すると、誤差はそれぞれ約 $-8.94\times10^{-3}$、$-2.24\times10^{-3}$ になる（倍精度での計算）。比が約 $4$ になることを \ref{num:trapezoid-simpson-error} から説明せよ。
+:::
+
+::: solution
+誤差は $-\frac{h^{2}}{12}f''(\xi_{h})$（$b-a=1$）で、$f''=e^{x}$ は連続なので、$h$ を半分にしたときの比は $\frac{h^{2}f''(\xi_{h})}{(h/2)^{2}f''(\xi_{h/2})}=4\frac{e^{\xi_{h}}}{e^{\xi_{h/2}}}$ である。この評価だけでは $\xi_{h}$ と $\xi_{h/2}$ が一致する保証はないが、比は $4e^{-1}$ と $4e$ の間にある。実際には比は $4.00$ に近く、これは誤差が $c\,h^{2}+O(h^{4})$ の形に展開できること（次のページのオイラー–マクローリンの公式、$c=-\frac{1}{12}(f'(1)-f'(0))$）による。実際 $-\frac{1}{12}(e-1)\cdot\frac{1}{16}\approx-8.95\times10^{-3}$ で、$N=4$ の誤差によく一致する。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{num:gauss-quadrature} の 1 と 2 は $f$ について何も仮定しない。4 の収束は、重みの正値性と正確さの次数 $\to\infty$ だけを使い、ガウス求積に特有の性質は使わない（重みが正で $\sum w_{i}$ が有界な補間型の公式の列なら同様）。\ref{num:peano-kernel} の 1 は核の符号を使わない。
+
+**変形と一般化.** 端点を節点に含めたガウス–ロバット則やガウス–ラダウ則は、それぞれ次数 $2n-3$、$2n-2$ まで正確になる（ここでは証明しない）。ガウス則の節点と重みは、3 項漸化式の係数から作る三重対角行列の固有値と固有ベクトルから計算できる（ゴループ–ウェルシュ法、ここでは扱わない）。区間を適応的に分割して誤差の大きいところだけを細かくする適応型求積が、実用では広く使われている（ここでは扱わない）。
+
+**高い視点から.** 求積公式は、積分という線形汎関数 $I$ を、有限個の点評価汎関数 $\delta_{x_{i}}$ の線形結合で近似したもので、ペアノ核の定理は、$\mathcal P_{m}$ を零化する汎関数が $f^{(m+1)}$ の汎関数として核で表現される、というリースの表現定理に似た構造をもつ。ガウス求積は、積分という測度 $w\,dx$ を、同じ $2n$ 個のモーメントをもつ $n$ 点の離散測度で置き換えたものである。比喩で言えば、補間型の公式は決められた位置に置いた測量士たちの報告を重みつきで平均する方法で、ガウス求積は測量士の立つ位置まで最適に選ぶことで、同じ人数で 2 倍の情報を引き出している。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
