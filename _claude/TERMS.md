@@ -807,3 +807,4 @@
 | induced norm / condition number / backward error / forward error / residual | 誘導ノルム / 条件数 / 後退誤差 / 前進誤差 / 残差 | 作用素ノルム / — / — / — / — | 2026-12-13（num:page-conditioning） |
 | pivot / partial pivoting / growth factor / backward stable / Cholesky factorization | ピボット / 部分ピボット選択 / 増大率 / 後退安定 / コレスキー分解 | 枢軸 / 部分ピボッティング / 増大因子 / — / — | 2026-12-13（num:page-gaussian-elimination） |
 | least squares / normal equations / Householder reflection / pseudoinverse / minimum-norm solution | 最小二乗問題 / 正規方程式 / ハウスホルダー変換 / 擬似逆行列 / 最小ノルム解 | — / — / ハウスホルダー鏡映 / 一般逆行列（広い意味） / — | 2026-12-13（num:page-least-squares） |
+| spectral radius / Jacobi method / Gauss–Seidel method / successive over-relaxation / conjugate gradient method / Krylov subspace | スペクトル半径 / ヤコビ法 / ガウス–ザイデル法 / SOR 法 / 共役勾配法 / クリロフ部分空間 | — / — / — / 逐次過緩和法 / CG 法 / — | 2026-12-13（num:page-iterative-methods） |
