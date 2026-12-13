@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>演習：常微分方程式の数値解法 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/04-ode-numerics/05-exercises.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 演習：常微分方程式の数値解法 {#num:page-exercises-ode-numerics keywords="exercises, one-step convergence with variable step sizes, second-order Taylor method, Runge-Kutta methods for quadrature problems y' = g(t), Kutta's third-order method, deriving the two-step Adams-Bashforth method by integrating the interpolating polynomial, the family of explicit two-step methods: order 2 and zero-stable iff -1 <= a < 1, order 3 forces a = -5, real stability interval of the classical Runge-Kutta method [-2.785, 0], positivity of even Taylor polynomials of e^x, implicit midpoint rule preserves the norm for skew-symmetric linear systems while explicit Euler increases it"}
+
+この系列（常微分方程式の数値解法）の各ページの内容を使う演習を、ページの順に並べた。各ページの末尾の「問題」はそのページの内容の確認で、ここに集めたのは計算練習や、仮定を変えたときの振る舞いを調べるもの、二つ以上のページの道具を組み合わせるものである。難易度は ★（基本）・★★（標準）・★★★（発展）で示す。
+
+## 記法と定義の確認 {#num:sec-eon-notation}
+
+::: notation
+- 記号と用語は、各節の見出しの下に示した対応するページの約束に従う。
+- 数値は小数第 3〜4 位で丸めている。数値例は倍精度の浮動小数点でも確かめた。
+:::
+
+## 一段法の収束 {#num:sec-os-exercises}
+
+対応するページ：\ref{num:page-one-step}
+
+::: problem ★★ 標準：可変刻み幅での収束 {#num:ex-os-variable-step}
+格子 $t_{0}<t_{1}<\dots<t_{N}=T$、$h_{n}\defeq t_{n+1}-t_{n}$、$h\defeq\max_{n}h_{n}$ について、一段法 $y_{n+1}=y_{n}+h_{n}\Phi(t_{n},y_{n},h_{n})$ を考える。$\Phi$ が $y$ について定数 $\Lambda>0$ でリプシッツ連続で、$\abs{\tau_{n+1}}\le Ch^{p}$（$\tau_{n+1}\defeq\frac{y(t_{n+1})-y(t_{n})}{h_{n}}-\Phi(t_{n},y(t_{n}),h_{n})$）なら、$y_{0}=y(t_{0})$ のとき $\max_{n}\abs{e_{n}}\le\frac{e^{\Lambda(T-t_{0})}-1}{\Lambda}Ch^{p}$ であることを示せ。
+:::
+
+::: solution
+\ref{num:one-step-convergence} の Step 1 と同様に、$\abs{e_{n+1}}\le(1+h_{n}\Lambda)\abs{e_{n}}+h_{n}Ch^{p}$ である。$\Pi_{n}\defeq\prod_{m<n}(1+h_{m}\Lambda)$ とし、帰納法で $\abs{e_{n}}\le\frac{\Pi_{n}-1}{\Lambda}Ch^{p}$ を示す。$n=0$ では両辺 $0$ である。$n$ で成り立てば
+$$
+\abs{e_{n+1}}\le(1+h_{n}\Lambda)\frac{\Pi_{n}-1}{\Lambda}Ch^{p}+h_{n}Ch^{p}=\frac{\Pi_{n+1}-1-h_{n}\Lambda+h_{n}\Lambda}{\Lambda}Ch^{p}=\frac{\Pi_{n+1}-1}{\Lambda}Ch^{p}
+$$
+である。$1+x\le e^{x}$ から $\Pi_{n}\le e^{\Lambda\sum_{m<n}h_{m}}=e^{\Lambda(t_{n}-t_{0})}\le e^{\Lambda(T-t_{0})}$ で、主張を得る。刻み幅が一定であることは、収束定理にとって本質的でない。
+:::
+
+::: problem ★ 基本：2 次のテイラー法 {#num:ex-os-taylor}
+$d=1$、$f\in C^{2}$ とし、$f$ とその偏導関数 $f_{t}$、$f_{y}$ は有界とする。増分関数 $\Phi(t,y,h)\defeq f(t,y)+\frac h2\bigl(f_{t}(t,y)+f_{y}(t,y)f(t,y)\bigr)$ の一段法（2 次のテイラー法）が次数 $2$ で整合的であることを示せ。
+:::
+
+::: solution
+解 $y$ について $y'=f(t,y)$、$y''=f_{t}(t,y)+f_{y}(t,y)y'=f_{t}+f_{y}f$ である（\ref{calc:multivariable-chain-rule}）。$f\in C^{2}$ なので $y''$ は $C^{1}$ 級、すなわち $y\in C^{3}$ である。\ref{calc:taylor-lagrange} を 2 次まで使うと $y(t_{n+1})=y(t_{n})+hy'(t_{n})+\frac{h^{2}}{2}y''(t_{n})+\frac{h^{3}}{6}y'''(\xi)$ なので、$\tau_{n+1}=\frac{h^{2}}{6}y'''(\xi)$ で、$\abs{\tau_{n+1}}\le\frac{h^{2}}{6}\max_{[t_{0},T]}\abs{y'''}$ である。方程式の右辺の導関数を使えば次数を上げられるが、高次では導関数の式が急速に複雑になる。これを避けるのがルンゲ–クッタ法である。
+:::
+
+## ルンゲ–クッタ法 {#num:sec-rk-exercises}
+
+対応するページ：\ref{num:page-runge-kutta}
+
+::: problem ★ 基本：求積問題への帰着 {#num:ex-rk-quadrature}
+$f(t,y)=g(t)$（$y$ によらない）のとき、陽的ルンゲ–クッタ法の一歩は求積公式 $y_{n+1}=y_{n}+h\sum_{i}b_{i}g(t_{n}+c_{i}h)$ になることを示せ。古典的ルンゲ–クッタ法では、これがシンプソン則になることを確かめよ。また、この場合の局所打ち切り誤差を $O(h^{3})$ にするには $\sum b_{i}c_{i}^{q-1}=\frac1q$（$q=1,2,3$）が必要十分であることを示せ。
+:::
+
+::: solution
+$k_{i}=f(t+c_{i}h,\cdot)=g(t+c_{i}h)$ なので、前半は定義から従う。古典的ルンゲ–クッタ法では $h\bigl(\frac16g(t)+\frac13g(t+\frac h2)+\frac13g(t+\frac h2)+\frac16g(t+h)\bigr)=\frac h6\bigl(g(t)+4g(t+\frac h2)+g(t+h)\bigr)$ で、これはシンプソン則である（\ref{num:trapezoid-simpson-error}）。後半：$g$ を $C^{3}$ 級として $t$ のまわりで展開すると、$\frac1h\int_{t}^{t+h}g=\sum_{q=1}^{3}\frac{h^{q-1}}{q!}g^{(q-1)}(t)+O(h^{3})$、$\sum_{i}b_{i}g(t+c_{i}h)=\sum_{q=1}^{3}\frac{h^{q-1}}{(q-1)!}\Bigl(\sum_{i}b_{i}c_{i}^{q-1}\Bigr)g^{(q-1)}(t)+O(h^{3})$ である。差が $O(h^{3})$ となるのは、$g=1,t,t^{2}$ を代入して比べればわかるように、$\frac1{q!}=\frac1{(q-1)!}\sum b_{i}c_{i}^{q-1}$、すなわち $\sum b_{i}c_{i}^{q-1}=\frac1q$ のときに限る。これは \ref{num:rk-order-conditions} の条件のうち、$f$ が $y$ によらないときにも現れるものである。
+:::
+
+::: problem ★ 基本：クッタの 3 次法 {#num:ex-rk-kutta-three}
+$c=(0,\frac12,1)$、$a_{21}=\frac12$、$a_{31}=-1$、$a_{32}=2$、$b=(\frac16,\frac23,\frac16)$ の 3 段法が行和条件と次数 $3$ の条件を満たすことを確かめ、安定性関数を求めよ。
+:::
+
+::: solution
+行和条件は $a_{21}=\frac12=c_{2}$、$a_{31}+a_{32}=1=c_{3}$ である。$\sum b_{i}=\frac16+\frac23+\frac16=1$、$\sum b_{i}c_{i}=\frac23\cdot\frac12+\frac16\cdot1=\frac12$、$\sum b_{i}c_{i}^{2}=\frac23\cdot\frac14+\frac16=\frac13$、$\sum b_{i}a_{ij}c_{j}=b_{3}(a_{31}c_{1}+a_{32}c_{2})=\frac16\cdot(0+1)=\frac16$ なので、\ref{num:rk-order-conditions} から次数 $3$ である。\ref{num:rk-stability-function} から $b^{\top}A\mathbf{1}=\sum b_{i}c_{i}=\frac12$、$b^{\top}A^{2}\mathbf{1}=b_{3}a_{32}a_{21}=\frac16\cdot2\cdot\frac12=\frac16$ で、$R(z)=1+z+\frac{z^{2}}{2}+\frac{z^{3}}{6}$ である。
+:::
+
+## 線形多段法 {#num:sec-ms-exercises}
+
+対応するページ：\ref{num:page-multistep}
+
+::: problem ★★ 標準：アダムス–バッシュフォース法の導出 {#num:ex-ms-adams-derivation}
+$y(t_{n+2})-y(t_{n+1})=\int_{t_{n+1}}^{t_{n+2}}f(t,y(t))\,dt$ の被積分関数を、$(t_{n},f_{n})$ と $(t_{n+1},f_{n+1})$ を通る 1 次式で置き換えると、2 段アダムス–バッシュフォース法が得られることを示せ。
+:::
+
+::: solution
+この 2 点を通る 1 次式は $p(t)=f_{n+1}+\frac{f_{n+1}-f_{n}}{h}(t-t_{n+1})$ である（\ref{num:interpolating-polynomial}）。$s=t-t_{n+1}$ とおくと
+$$
+\int_{t_{n+1}}^{t_{n+2}}p(t)\,dt=\int_{0}^{h}\Bigl(f_{n+1}+\frac{f_{n+1}-f_{n}}{h}s\Bigr)ds=hf_{n+1}+\frac h2(f_{n+1}-f_{n})=h\Bigl(\frac32f_{n+1}-\frac12f_{n}\Bigr)
+$$
+で、$y_{n+2}=y_{n+1}+h\bigl(\frac32f_{n+1}-\frac12f_{n}\bigr)$ を得る。補間点の外（$[t_{n+1},t_{n+2}]$）で補間多項式を使う補外である。
+:::
+
+::: problem ★★★ 発展：陽的 2 段法の族 {#num:ex-ms-two-step-family}
+$\rho(\zeta)=(\zeta-1)(\zeta-a)$（$a\in\R$）を持つ陽的 2 段法 $y_{n+2}-(1+a)y_{n+1}+ay_{n}=h(\beta_{1}f_{n+1}+\beta_{0}f_{n})$ を考える。次数が $2$ 以上になる $\beta_{0}$、$\beta_{1}$ を $a$ で表し、零安定かつ次数 $2$ となる $a$ の範囲を求めよ。また、次数 $3$ となるのは $a=-5$ のときに限り、そのとき零安定でないことを示せ。
+:::
+
+::: solution
+$\alpha=(a,-1-a,1)$ で、$C_{0}=\rho(1)=0$ である。$C_{1}=(-1-a)+2-(\beta_{0}+\beta_{1})=1-a-\beta_{0}-\beta_{1}$、$C_{2}=(-1-a)+4-2\beta_{1}=3-a-2\beta_{1}$ なので、次数 $2$ 以上は $\beta_{1}=\frac{3-a}{2}$、$\beta_{0}=1-a-\beta_{1}=-\frac{1+a}{2}$ と同値である。$a=0$ が 2 段アダムス–バッシュフォース法である。このとき $C_{3}=(-1-a)+8-3\beta_{1}=7-a-\frac{3(3-a)}{2}=\frac{5+a}{2}$ なので、次数 $3$ は $a=-5$ と同値で、これは \ref{num:multistep-examples} の最後の例である。根条件は、根 $1$ と $a$ について $\abs a\le1$ かつ $a\neq1$（$a=1$ なら $1$ が重根）なので、零安定かつ次数 $2$ は $-1\le a<1$ と同値である。$a=-5$ は $\abs a>1$ なので零安定でない。陽的 2 段法の自由度を次数 $3$ に使い切ると零安定性が失われ（\ref{num:dahlquist-equivalence} から収束しない）、\ref{num:prob-ms-unstable} の数値例のような発散が起こる。
+:::
+
+## 硬い問題と A 安定性 {#num:sec-st-exercises}
+
+対応するページ：\ref{num:page-stiff}
+
+::: problem ★★ 標準：古典的ルンゲ–クッタ法の実軸上の安定区間 {#num:ex-st-rk4-interval}
+古典的ルンゲ–クッタ法の安定性関数 $R(x)=1+x+\frac{x^{2}}{2}+\frac{x^{3}}{6}+\frac{x^{4}}{24}$（\ref{num:prob-rk-rk4-linear}）について、すべての実数 $x$ で $R(x)>0$ であることを示し、$S\cap\R=[x_{0},0]$（$x_{0}\approx-2.785$ は $q(x)\defeq1+\frac x2+\frac{x^{2}}{6}+\frac{x^{3}}{24}$ のただ一つの実根）であることを示せ。
+:::
+
+::: solution
+**正値性.** $R$ は 4 次で最高次の係数が正なので、実数上で最小値をとる。最小点 $x^{\ast}$ では $R'(x^{\ast})=1+x^{\ast}+\frac{(x^{\ast})^{2}}{2}+\frac{(x^{\ast})^{3}}{6}=0$ なので、$R(x^{\ast})=R'(x^{\ast})+\frac{(x^{\ast})^{4}}{24}=\frac{(x^{\ast})^{4}}{24}\ge0$ である。等号は $x^{\ast}=0$ のときだけだが、$R'(0)=1\neq0$ なので $x^{\ast}\neq0$ で、$R(x)\ge R(x^{\ast})>0$ である。
+
+**安定区間.** 正値性から $\abs{R(x)}\le1$ は $R(x)\le1$、すなわち $xq(x)\le0$ と同値である。$q'(x)=\frac12+\frac x3+\frac{x^{2}}{8}$ の判別式は $\frac19-4\cdot\frac18\cdot\frac12=\frac19-\frac14<0$ なので $q'>0$ で、$q$ は狭義単調増加、ただ一つの実根 $x_{0}$ を持つ。$q(0)=1>0$ なので $x_{0}<0$ である。$x\le0$ では $xq(x)\le0\iff q(x)\ge0\iff x\ge x_{0}$、$x>0$ では $q(x)>0$ なので $xq(x)>0$ である。したがって $S\cap\R=[x_{0},0]$ で、二分法で $x_{0}\approx-2.7853$ である。陽的オイラー法やホイン法の $[-2,0]$（\ref{num:prob-st-heun-region}）より広いが、有界であることは \ref{num:explicit-not-a-stable} のとおりである。
+:::
+
+::: problem ★★ 標準：陰的中点則とノルムの保存 {#num:ex-st-implicit-midpoint}
+$K\in M_{d}(\R)$ を交代行列（$K^{\top}=-K$）とし、$y'=Ky$ を考える。真の解は $\abs{y(t)}_{2}$ を保存することを示せ。陰的中点則 $y_{n+1}=y_{n}+hK\frac{y_{n}+y_{n+1}}{2}$ は $\abs{y_{n+1}}_{2}=\abs{y_{n}}_{2}$ を満たし、陽的オイラー法は $\abs{y_{n+1}}_{2}^{2}=\abs{y_{n}}_{2}^{2}+h^{2}\abs{Ky_{n}}_{2}^{2}$ を満たすことを示せ。
+:::
+
+::: solution
+交代行列では $\langle Ku,u\rangle=\langle u,K^{\top}u\rangle=-\langle u,Ku\rangle$ なので $\langle Ku,u\rangle=0$ である。真の解では $\frac{d}{dt}\abs y_{2}^{2}=2\langle Ky,y\rangle=0$ である。陰的中点則では、$u\defeq y_{n}+y_{n+1}$ とおくと $y_{n+1}-y_{n}=\frac h2Ku$ で、両辺と $u$ の内積をとると $\abs{y_{n+1}}_{2}^{2}-\abs{y_{n}}_{2}^{2}=\frac h2\langle Ku,u\rangle=0$ である（$I-\frac h2K$ は、$\langle(I-\frac h2K)v,v\rangle=\abs v_{2}^{2}$ から単射なので可逆で、$y_{n+1}$ はただ一つ定まる）。陽的オイラー法では $\abs{y_{n}+hKy_{n}}_{2}^{2}=\abs{y_{n}}_{2}^{2}+2h\langle Ky_{n},y_{n}\rangle+h^{2}\abs{Ky_{n}}_{2}^{2}$ で、中央の項は $0$ である。陽的オイラー法は振動する解を毎歩少しずつ外側へ渦巻かせるが、陰的中点則は（安定性関数が台形則と同じ $\frac{1+z/2}{1-z/2}$ で、虚軸を単位円に写すことに対応して）ノルムを正確に保つ。このように方程式の構造（ここでは保存量）を保つ方法の研究を幾何学的数値積分という。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{num:ex-os-variable-step} は、刻み幅が一定であることが収束にとって本質的でないことを示している。\ref{num:ex-st-implicit-midpoint} では A 安定性そのものではなく、交代行列の構造（$\langle Ku,u\rangle=0$）を直接使った。
+
+**変形と一般化.** \ref{num:ex-ms-two-step-family} の結論は、零安定な陽的 $k$ 段法の次数は高々 $k$ であるという一般的な事実（ここでは証明しない）の $k=2$ の場合の確認になっている。\ref{num:ex-st-rk4-interval} の正値性の議論は、$e^{x}$ のテイラー多項式のうち偶数次のものが実数上で正であることの証明として、そのまま一般の偶数次に通用する（最小点で $T_{2m}=T_{2m}'+\frac{x^{2m}}{(2m)!}=\frac{x^{2m}}{(2m)!}$）。
+
+**高い視点から.** この系列の 4 ページは、「局所的な誤差（整合性・次数）」と「誤差の伝わり方（安定性）」の二つの軸で整理できる。一段法・ルンゲ–クッタ法では安定性は自動的で、主な問題は次数の実現だった。多段法では零安定性が新たな制約となり、硬い問題では有限の刻み幅での安定性（絶対安定性）が主役になった。比喩で言えば、数値解法の設計は、目的地への方角の正確さ（次数）と、路面の凹凸で転ばないこと（安定性）の両立であり、どちらを重視すべきかは道（問題）の性質で決まる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
