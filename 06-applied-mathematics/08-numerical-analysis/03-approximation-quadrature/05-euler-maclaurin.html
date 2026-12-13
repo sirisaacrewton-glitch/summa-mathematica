@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>オイラー–マクローリンの公式と補外 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/03-approximation-quadrature/05-euler-maclaurin.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# オイラー–マクローリンの公式と補外 {#num:page-euler-maclaurin keywords="Bernoulli polynomials B_k with B_k' = k B_{k-1} and zero mean, B_k(1) = B_k(0) for k >= 2, symmetry B_k(1-x) = (-1)^k B_k(x), odd Bernoulli numbers vanish, Euler-Maclaurin formula for the composite trapezoidal rule, asymptotic expansion in even powers of h with coefficients B_{2k}/(2k)! (f^{(2k-1)}(b) - f^{(2k-1)}(a)), sum of squares, Richardson extrapolation, Romberg integration, R(j,1) is composite Simpson, error O(h^{2k+2}), periodic trapezoidal rule exact for trigonometric polynomials of degree < N, spectral accuracy, int e^{cos x}"}
+
+前のページで、複合台形則の誤差は刻み幅 $h$ の 2 乗に比例することを示した。このページでは、その誤差が $h^{2},h^{4},h^{6},\dots$ の冪の和として展開でき、係数が区間の端での $f$ の奇数階導関数の値だけで決まることを示す（オイラー–マクローリンの公式）。この展開から、刻み幅の異なる複合台形則の値を組み合わせて誤差の主要項を順に消すロンバーグ法の精度が導かれる。また、周期関数では端の項がすべて打ち消し合うので、等間隔の台形則が驚くほど高い精度をもつことも分かる。
+
+## 記法と定義の確認 {#num:sec-em-notation}
+
+::: notation
+- $[a,b]$ を $N$ 等分し、$h\defeq\frac{b-a}{N}$、$x_{j}\defeq a+jh$ とする。複合台形則を $T_{h}(f)\defeq h\bigl(\frac{f(a)+f(b)}{2}+\sum_{j=1}^{N-1}f(x_{j})\bigr)$、$I(f)\defeq\int_{a}^{b}f$ とする（\ref{num:trapezoid-simpson-error}）。
+- 関数 $g$ について $\Delta g\defeq g(1)-g(0)$ と書く。
+- \ref{calc:substitution-parts}（部分積分と置換積分）、\ref{calc:integral-properties} を使う。
+:::
+
+## ベルヌーイ多項式 {#num:sec-em-bernoulli}
+
+::: definition ベルヌーイ多項式 {#num:bernoulli-polynomials keywords="B_0 = 1, B_k' = k B_{k-1}, int_0^1 B_k = 0 for k >= 1; B_1 = x - 1/2, B_2 = x^2 - x + 1/6, B_3 = x^3 - 3x^2/2 + x/2, B_4 = x^4 - 2x^3 + x^2 - 1/30; Bernoulli numbers B_k = B_k(0)" index="ベルヌーイ多項式|べるぬーいたこうしき" refname="ベルヌーイ多項式"}
+$B_{0}(x)\defeq1$ とし、$k\ge1$ について $B_{k}$ を、$B_{k}'=kB_{k-1}$ と $\int_{0}^{1}B_{k}=0$ を満たす多項式と定める。これは帰納的にただ一つ定まる（$B_{k}(x)=c+k\int_{0}^{x}B_{k-1}$ の形で、定数 $c$ は積分の条件で一つに決まる）。$B_{k}$ を**ベルヌーイ多項式**、$B_{k}\defeq B_{k}(0)$ を**ベルヌーイ数**という。計算すると
+$$
+B_{1}(x)=x-\frac12,\quad B_{2}(x)=x^{2}-x+\frac16,\quad B_{3}(x)=x^{3}-\frac32x^{2}+\frac12x,\quad B_{4}(x)=x^{4}-2x^{3}+x^{2}-\frac{1}{30}
+$$
+である。
+:::
+
+::: intuition
+ベルヌーイ多項式は、「微分すると一つ前のものになり、区間 $[0,1]$ での平均が $0$」という条件で決まる多項式の列である。部分積分を繰り返すときに、境界の項をきれいに整理するための道具として現れる。
+:::
+
+::: proposition ベルヌーイ多項式の性質 {#num:bernoulli-properties keywords="B_k(1) = B_k(0) for k >= 2; B_k(1-x) = (-1)^k B_k(x); B_k = 0 for odd k >= 3; B_1(1) = 1/2 = -B_1(0)" index="ベルヌーイ数（数値解析）|べるぬーいすうすうちかいせき" refname="ベルヌーイ多項式の性質"}
+1. $k\ge2$ なら $B_{k}(1)=B_{k}(0)$ である。
+2. $B_{k}(1-x)=(-1)^{k}B_{k}(x)$ である。
+3. $k\ge3$ が奇数なら $B_{k}=B_{k}(0)=B_{k}(1)=0$ である。
+:::
+
+::: intuition
+ベルヌーイ多項式は区間の中点について対称（偶数番目）または反対称（奇数番目）で、端点での値は両端で同じになる。奇数番目のものは両端で $0$ になるので、オイラー–マクローリンの公式には偶数番目のベルヌーイ数だけが残る。
+:::
+
+::: proof
+**Step 1（両端の値）.** 【主張：1。】 $B_{k}(1)-B_{k}(0)=\int_{0}^{1}B_{k}'=k\int_{0}^{1}B_{k-1}$ で、$k-1\ge1$ なので定義から $0$ である。
+
+**Step 2（対称性）.** 【主張：2。】 $C_{k}(x)\defeq(-1)^{k}B_{k}(1-x)$ とおく。$C_{0}=1$ で、$C_{k}'(x)=(-1)^{k}\cdot(-1)\cdot kB_{k-1}(1-x)=kC_{k-1}(x)$、$\int_{0}^{1}C_{k}=(-1)^{k}\int_{0}^{1}B_{k}=0$（$k\ge1$、置換 $x\mapsto1-x$）である。定義の一意性から、帰納的に $C_{k}=B_{k}$ である。
+
+**Step 3（奇数番目）.** 【主張：3。】 $k$ が奇数なら 2 で $x=0$ として $B_{k}(1)=-B_{k}(0)$ で、$k\ge3$ なら 1 から $B_{k}(1)=B_{k}(0)$ なので、両方とも $0$ である。
+
+::: hypcheck
+- **$k\ge2$**：Step 1 で $\int B_{k-1}=0$ を使うのに必要である。$k=1$ では $B_{1}(1)=\frac12\neq-\frac12=B_{1}(0)$ である。
+:::
+:::
+
+::: remark
+ここで定義した $B_{k}$ は、生成関数 $\frac{t}{e^{t}-1}=\sum_{k}B_{k}\frac{t^{k}}{k!}$ で定義される \ref{nt:bernoulli-numbers} と一致する（例えば $B_{2}=\frac16$、$B_{4}=-\frac{1}{30}$ は両方の定義で一致する。一般の一致の証明はここでは扱わない）。このページの議論は上の定義だけを使う。
+:::
+
+## オイラー–マクローリンの公式 {#num:sec-em-formula}
+
+::: theorem オイラー–マクローリンの公式 {#num:euler-maclaurin keywords="for f in C^{2m}[a,b], T_h(f) - I(f) = sum_{k=1}^m B_{2k}/(2k)! h^{2k} (f^{(2k-1)}(b) - f^{(2k-1)}(a)) + R_m with |R_m| <= C_m (b-a) h^{2m} ||f^{(2m)}||, C_m = int_0^1 |B_{2m}|/(2m)!" index="オイラー–マクローリンの公式|おいらーまくろーりんのこうしき" refname="オイラー–マクローリンの公式"}
+$m\ge1$、$f\in C^{2m}[a,b]$ とする。このとき
+$$
+T_{h}(f)-I(f)=\sum_{k=1}^{m}\frac{B_{2k}}{(2k)!}h^{2k}\bigl(f^{(2k-1)}(b)-f^{(2k-1)}(a)\bigr)+R_{m},\qquad R_{m}\defeq-h^{2m+1}\sum_{j=0}^{N-1}\int_{0}^{1}\frac{B_{2m}(t)}{(2m)!}f^{(2m)}(x_{j}+th)\,dt
+$$
+が成り立ち、$\abs{R_{m}}\le C_{m}(b-a)h^{2m}\norm{f^{(2m)}}_{\infty}$、$C_{m}\defeq\int_{0}^{1}\frac{\abs{B_{2m}(t)}}{(2m)!}dt$ である。
+:::
+
+::: intuition
+台形則の誤差は、各小区間で $f$ を直線で置き換えたことによる。部分積分を繰り返すと、その誤差は端点での導関数の値の差の和に書き直され、内部の節点での項は隣の小区間と打ち消し合って、区間全体の両端の値だけが残る。
+:::
+
+::: proof
+**Step 1（1 区間での恒等式）.** 【主張：$g\in C^{2m}[0,1]$ について、$P_{k}\defeq\frac{B_{k}}{k!}$ とおくと $\frac{g(0)+g(1)}{2}-\int_{0}^{1}g=\sum_{k=1}^{m}P_{2k}(0)\,\Delta g^{(2k-1)}-\int_{0}^{1}P_{2m}g^{(2m)}$。】 $P_{k}'=P_{k-1}$、$P_{0}=1$、$P_{1}(x)=x-\frac12$ である。部分積分（\ref{calc:substitution-parts}）から $\int_{0}^{1}g=\bigl[P_{1}g\bigr]_{0}^{1}-\int_{0}^{1}P_{1}g'=\frac{g(0)+g(1)}{2}-\int_{0}^{1}P_{1}g'$ なので、$J_{1}\defeq\int_{0}^{1}P_{1}g'$ が右辺に等しいことを示せばよい。$1\le k\le2m-1$ について部分積分すると
+$$
+\int_{0}^{1}P_{k}g^{(k)}=\bigl[P_{k+1}g^{(k)}\bigr]_{0}^{1}-\int_{0}^{1}P_{k+1}g^{(k+1)}
+$$
+である。\ref{num:bernoulli-properties} から、境界の項は $k+1$ が偶数なら $P_{k+1}(0)\Delta g^{(k)}$、$k+1\ge3$ が奇数なら $0$ である。$k=1,2,\dots,2m-1$ と順に代入すると、$J_{1}=P_{2}(0)\Delta g'-\int P_{2}g''$、$\int P_{2}g''=-\int P_{3}g'''$、$\int P_{3}g'''=P_{4}(0)\Delta g'''-\int P_{4}g''''$ のように、偶数番目の境界の項だけが符号 $+$ で残り、帰納的に主張を得る。
+
+**Step 2（1 小区間への移行）.** 【主張：$h\frac{f(x_{j})+f(x_{j+1})}{2}-\int_{x_{j}}^{x_{j+1}}f=\sum_{k=1}^{m}P_{2k}(0)h^{2k}\bigl(f^{(2k-1)}(x_{j+1})-f^{(2k-1)}(x_{j})\bigr)-h^{2m+1}\int_{0}^{1}P_{2m}(t)f^{(2m)}(x_{j}+th)\,dt$。】 $g(t)\defeq f(x_{j}+th)$ とすると $g^{(k)}(t)=h^{k}f^{(k)}(x_{j}+th)$ で、置換積分から $\int_{x_{j}}^{x_{j+1}}f=h\int_{0}^{1}g$ である。Step 1 の両辺に $h$ を掛ければよい。
+
+**Step 3（和と評価）.** 【主張：定理の主張。】 Step 2 を $j=0,\dots,N-1$ について足すと、左辺は $T_{h}(f)-I(f)$ で、右辺の差 $f^{(2k-1)}(x_{j+1})-f^{(2k-1)}(x_{j})$ の和は $f^{(2k-1)}(b)-f^{(2k-1)}(a)$ になる。$P_{2k}(0)=\frac{B_{2k}}{(2k)!}$ である。剰余項は $\abs{R_{m}}\le h^{2m+1}N\,C_{m}\norm{f^{(2m)}}_{\infty}=C_{m}(b-a)h^{2m}\norm{f^{(2m)}}_{\infty}$ と評価できる。
+
+::: hypcheck
+- **$f\in C^{2m}$**：Step 1 で部分積分を $2m-1$ 回行うこと（$g^{(2m-1)}$ が $C^{1}$ 級）に使った。
+- **等間隔の分割**：Step 3 で各小区間の係数 $h^{2k}$ が共通で、内部の項が打ち消し合うことに使った。
+- **$m$ を大きくすれば収束するか**：主張していない。この展開は一般に $m\to\infty$ で収束しない漸近展開である。
+:::
+:::
+
+::: corollary 台形則の誤差の漸近展開 {#num:trapezoid-expansion keywords="T_h(f) = I(f) + c_1 h^2 + c_2 h^4 + ... + c_m h^{2m} + O(h^{2m+2}) for f in C^{2m+2}, with c_k = B_{2k}/(2k)! (f^{(2k-1)}(b) - f^{(2k-1)}(a)) independent of h; c_1 = (f'(b) - f'(a))/12" index="台形則の漸近展開|だいけいそくのぜんきんてんかい" refname="台形則の誤差の漸近展開"}
+$f\in C^{2m+2}[a,b]$ なら、$h$ によらない定数 $c_{k}\defeq\frac{B_{2k}}{(2k)!}\bigl(f^{(2k-1)}(b)-f^{(2k-1)}(a)\bigr)$ と、$h$ によらない定数 $C$ があって、すべての $h=\frac{b-a}{N}$ で
+$$
+\Bigl\lvert T_{h}(f)-I(f)-\sum_{k=1}^{m}c_{k}h^{2k}\Bigr\rvert\le Ch^{2m+2}
+$$
+が成り立つ。特に $c_{1}=\frac{f'(b)-f'(a)}{12}$ である。
+:::
+
+::: intuition
+台形則の誤差は $h$ の偶数冪だけで展開でき、奇数冪は現れない。この性質があるので、刻み幅を半分にした値と組み合わせると、誤差の主要項を正確に消せる。
+:::
+
+::: proof
+**Step 1（展開）.** 【主張：系の不等式。】 \ref{num:euler-maclaurin} を $m+1$ で使うと、$k=m+1$ の項 $c_{m+1}h^{2m+2}$ と剰余項 $R_{m+1}$ が残り、どちらも $\abs{c_{m+1}}h^{2m+2}$、$C_{m+1}(b-a)h^{2m+2}\norm{f^{(2m+2)}}_{\infty}$ で抑えられる。$C\defeq\abs{c_{m+1}}+C_{m+1}(b-a)\norm{f^{(2m+2)}}_{\infty}$ とすればよい。$c_{1}$ は $B_{2}=\frac16$ による。
+
+::: hypcheck
+- **$f\in C^{2m+2}$**：Step 1 で定理を $m+1$ で使うのに使った。
+:::
+:::
+
+## リチャードソン補外とロンバーグ法 {#num:sec-em-extrapolation}
+
+::: theorem ロンバーグ法 {#num:romberg keywords="Richardson extrapolation (4^k A(h/2) - A(h))/(4^k - 1) eliminates the h^{2k} term; Romberg table R(j,0) = T_{h_j}, h_j = (b-a)/2^j, R(j,k) = (4^k R(j,k-1) - R(j-1,k-1))/(4^k - 1); for f in C^{2m+2} and k <= m, |R(j,k) - I(f)| <= C' h_j^{2k+2}; R(j,1) is the composite Simpson rule" index="リチャードソン補外|りちゃーどそんほがい, ロンバーグ法|ろんばーぐほう" refname="ロンバーグ法"}
+$h_{j}\defeq\frac{b-a}{2^{j}}$ とし、$R(j,0)\defeq T_{h_{j}}(f)$、$1\le k\le j$ について
+$$
+R(j,k)\defeq\frac{4^{k}R(j,k-1)-R(j-1,k-1)}{4^{k}-1}
+$$
+と定める（**ロンバーグ法**）。$f\in C^{2m+2}[a,b]$、$0\le k\le m$ なら、$j$ によらない定数 $C_{k}'$ があって、$k\le j$ なるすべての $j$ で
+$$
+\abs{R(j,k)-I(f)}\le C_{k}'h_{j}^{2k+2}
+$$
+が成り立つ。さらに $R(j,1)$ は、幅 $h_{j}$ の複合シンプソン則に等しい。
+:::
+
+::: intuition
+誤差の展開 $c_{1}h^{2}+c_{2}h^{4}+\cdots$ の係数は刻み幅によらないので、$h$ と $\frac h2$ の値の適当な重みつき平均をとれば、$h^{2}$ の項を正確に消せる。これを繰り返すと、$h^{4}$、$h^{6}$ の項も順に消え、少ない関数の計算で高い精度が得られる。これはリチャードソン補外を台形則に繰り返し使ったものである。
+:::
+
+::: proof
+**Step 1（帰納法の主張）.** 【主張：$k\le m$ について、$h$ によらない定数 $c_{l}^{(k)}$（$k+1\le l\le m$）と $D_{k}$ があって、$k\le j$ で $\bigl\lvert R(j,k)-I(f)-\sum_{l=k+1}^{m}c_{l}^{(k)}h_{j}^{2l}\bigr\rvert\le D_{k}h_{j}^{2m+2}$。】 $k=0$ は \ref{num:trapezoid-expansion}（$c_{l}^{(0)}\defeq c_{l}$、$D_{0}\defeq C$）である。
+
+**Step 2（帰納法の段階）.** 【主張：$k-1$ で成り立てば $k$ で成り立つ。】 $h_{j-1}=2h_{j}$ なので、$R(j,k)-I(f)=\frac{4^{k}(R(j,k-1)-I(f))-(R(j-1,k-1)-I(f))}{4^{k}-1}$ の主要部は
+$$
+\sum_{l=k}^{m}c_{l}^{(k-1)}\frac{4^{k}h_{j}^{2l}-(2h_{j})^{2l}}{4^{k}-1}=\sum_{l=k}^{m}c_{l}^{(k-1)}\frac{4^{k}-4^{l}}{4^{k}-1}h_{j}^{2l}
+$$
+で、$l=k$ の項は $0$ である。$c_{l}^{(k)}\defeq c_{l}^{(k-1)}\frac{4^{k}-4^{l}}{4^{k}-1}$ とおく。残りの部分は $\frac{4^{k}D_{k-1}h_{j}^{2m+2}+D_{k-1}(2h_{j})^{2m+2}}{4^{k}-1}$ 以下なので、$D_{k}\defeq\frac{4^{k}+2^{2m+2}}{4^{k}-1}D_{k-1}$ とすればよい。
+
+**Step 3（結論）.** 【主張：定理の評価。】 Step 1 の式で、和の各項は $\abs{c_{l}^{(k)}}h_{j}^{2l}\le\abs{c_{l}^{(k)}}(b-a)^{2l-2k-2}h_{j}^{2k+2}$（$h_{j}\le b-a$、$l\ge k+1$）なので、$C_{k}'\defeq\sum_{l}\abs{c_{l}^{(k)}}(b-a)^{2l-2k-2}+D_{k}(b-a)^{2m-2k}$ とすればよい。
+
+**Step 4（シンプソン則との一致）.** 【主張：$R(j,1)$ は幅 $h_{j}$ の複合シンプソン則。】 $h\defeq h_{j}$ とし、幅 $2h$ の 1 つの小区間 $[x,x+2h]$ について、$T_{2h}$ の寄与は $h\bigl(f(x)+f(x+2h)\bigr)$、$T_{h}$ の寄与は $\frac h2\bigl(f(x)+2f(x+h)+f(x+2h)\bigr)$ である。$\frac{4T_{h}-T_{2h}}{3}$ の寄与は $\frac{h}{3}\bigl(f(x)+4f(x+h)+f(x+2h)\bigr)$ で、これはシンプソン則そのものである。
+
+::: hypcheck
+- **$f\in C^{2m+2}$**：Step 1 で \ref{num:trapezoid-expansion} を使うのに使った。$f$ の滑らかさが足りないと、補外を重ねても精度は上がらない。
+- **刻み幅の比が $2$**：Step 2 の係数 $4^{k}$ に使った。比が $r$ なら $r^{2k}$ を使う。
+- **誤差が偶数冪で展開されること**：Step 2 で、各段で消すべき項が $h^{2k}$ であることに使った。
+:::
+:::
+
+## 周期関数の台形則 {#num:sec-em-periodic}
+
+::: proposition 周期関数の台形則 {#num:periodic-trapezoid keywords="for f of period b-a in C^{2m}, T_h(f) - I(f) = R_m = O(h^{2m}); the N-point trapezoidal rule on [0, 2 pi] integrates e^{ikx} exactly unless k is a nonzero multiple of N, hence trigonometric polynomials of degree < N exactly" index="周期関数の台形則|しゅうきかんすうのだいけいそく" refname="周期関数の台形則"}
+1. $f$ が $\R$ 上の周期 $b-a$ の $C^{2m}$ 級関数なら、すべての $h=\frac{b-a}{N}$ で $\abs{T_{h}(f)-I(f)}\le C_{m}(b-a)h^{2m}\norm{f^{(2m)}}_{\infty}$ である。
+2. $[a,b]=[0,2\pi]$、$h=\frac{2\pi}{N}$ とする。整数 $k$ について、$k$ が $N$ の $0$ でない倍数でなければ $T_{h}(e^{ikx})=\int_{0}^{2\pi}e^{ikx}dx$ である。特に、次数 $N-1$ 以下の三角多項式は正確に積分される。
+:::
+
+::: intuition
+周期関数では区間の両端が同じ点なので、オイラー–マクローリンの公式の端の項がすべて消え、誤差は任意の冪で小さくなる。等間隔の点は、周期 $\frac{2\pi}{N}$ より細かく振動しない成分を完全に見分けるので、それらを正確に積分する。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：1。】 周期性から $f^{(2k-1)}(b)=f^{(2k-1)}(a)$ なので、\ref{num:euler-maclaurin} の和の項はすべて $0$ で、$T_{h}(f)-I(f)=R_{m}$ である。
+
+**Step 2（2）.** 【主張：2。】 周期性から $T_{h}(f)=h\sum_{j=0}^{N-1}f(jh)$ である。$z\defeq e^{ikh}$ とおく。$k$ が $N$ の倍数でなければ $z\neq1$ で、$z^{N}=e^{2\pi ik}=1$ なので $\sum_{j=0}^{N-1}z^{j}=\frac{z^{N}-1}{z-1}=0$ であり、積分も $0$ である。$k=0$ なら両辺とも $2\pi$ である。実部と虚部をとれば、$\cos kx$、$\sin kx$（$\abs k\le N-1$）について正確である。
+
+::: hypcheck
+- **周期性と滑らかさ**：1 の Step 1 で端の項を消すのに使った。$f$ が周期的でも、周期の継ぎ目で滑らかでなければ精度は落ちる。
+- **$k$ が $N$ の倍数の場合**：$e^{iNx}$ は節点ですべて $1$ になり、台形則は $2\pi$ を返すが積分は $0$ である（エイリアシング。次のページで扱う）。
+:::
+:::
+
+::: example 周期関数の台形則の精度 {#num:periodic-trapezoid-example keywords="int_0^{2 pi} e^{cos x} dx = 2 pi I_0(1) approx 7.954927; the N-point trapezoidal rule errors 1.74, 3.4e-2, 1.3e-6, 1.8e-15 for N = 2, 4, 8, 16" index="周期関数の台形則の例|しゅうきかんすうのだいけいそくのれい" refname="周期関数の台形則の精度"}
+$\int_{0}^{2\pi}e^{\cos x}dx=2\pi\sum_{k\ge0}\frac{1}{4^{k}(k!)^{2}}\approx7.954927$ を $N$ 点の台形則で計算すると、誤差は $N=2,4,8,16$ でそれぞれ約 $1.74$、$3.4\times10^{-2}$、$1.3\times10^{-6}$、$1.8\times10^{-15}$ になる（倍精度で計算した値）。点数を 2 倍にするごとに正しい桁数がほぼ 2 倍になり、$h$ のどの冪よりも速い。
+:::
+
+::: intuition
+$e^{\cos x}$ はすべての階数で滑らかな周期関数なので、\ref{num:periodic-trapezoid} の 1 がすべての $m$ で使える。実際には、$f$ が実軸の近くの帯状領域で解析的なら誤差は $N$ について指数関数的に減ることが知られている（ここでは証明しない）。
+:::
+
+## 問題 {#num:sec-em-problems}
+
+::: problem {#num:prob-em-sum-squares}
+\ref{num:euler-maclaurin} を $f(x)=x^{2}$、$[a,b]=[0,N]$、$h=1$ に使って、$\sum_{j=0}^{N}j^{2}=\frac{N(N+1)(2N+1)}{6}$ を導け。
+:::
+
+::: solution
+$h=1$ なので $T_{1}(f)=\sum_{j=0}^{N}j^{2}-\frac{N^{2}}{2}$（端点の重みが $\frac12$）である。$m=2$ とすると $f''''=0$ なので剰余項は $0$ で、$f'''=0$ なので $k=2$ の項も $0$ である。$k=1$ の項は $\frac{B_{2}}{2}\bigl(f'(N)-f'(0)\bigr)=\frac{1}{12}\cdot2N=\frac N6$ である。$I(f)=\frac{N^{3}}{3}$ なので、$\sum_{j=0}^{N}j^{2}=\frac{N^{3}}{3}+\frac{N^{2}}{2}+\frac{N}{6}=\frac{N(N+1)(2N+1)}{6}$ である。
+:::
+
+::: problem {#num:prob-em-romberg-exp}
+$\int_{0}^{1}e^{x}\,dx=e-1$ について $R(j,k)$（$0\le k\le j\le3$）を計算し、その誤差の大きさを \ref{num:romberg} の評価と比べよ。
+:::
+
+::: solution
+倍精度で計算すると、誤差 $R(j,k)-I$ は次のようになる。$k=0$ の列（複合台形則）は $j=0,1,2,3$ で $1.41\times10^{-1}$、$3.56\times10^{-2}$、$8.94\times10^{-3}$、$2.24\times10^{-3}$ で、$j$ が 1 増えるごとに約 $\frac14$ になる（$h^{2}$）。$k=1$ の列は $5.79\times10^{-4}$、$3.70\times10^{-5}$、$2.33\times10^{-6}$ で約 $\frac{1}{16}$ ずつ（$h^{4}$）、$k=2$ の列は $8.59\times10^{-7}$、$1.38\times10^{-8}$ で約 $\frac{1}{64}$ ずつ（$h^{6}$）減り、$R(3,3)$ の誤差は $3.35\times10^{-10}$ である。これは \ref{num:romberg} の $h_{j}^{2k+2}$ の評価と一致する。関数の値は 9 回しか計算していない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{num:bernoulli-properties} と \ref{num:euler-maclaurin} は、ベルヌーイ数の生成関数を使わない。\ref{num:periodic-trapezoid} の 2 は $f$ の滑らかさを使わない（三角多項式についての主張である）。
+
+**変形と一般化.** \ref{num:euler-maclaurin} を $a=0$、$b=n$、$h=1$ で使うと、和 $\sum_{j}f(j)$ を積分と端の補正で近似する公式になり、\ref{calc:stirling} の精密化やゼータ関数の解析接続に使われる（ここでは扱わない）。剰余項について、$B_{2m}(t)-B_{2m}$ が $[0,1]$ で符号を変えないことから、$R_{m}$ を最初に省いた項の定数倍で表す精密な形も知られている（ここでは証明しない）。リチャードソン補外は、誤差が刻み幅の冪で展開できるあらゆる方法（数値微分、常微分方程式の数値解法など）に使える。
+
+**高い視点から.** オイラー–マクローリンの公式は、和と積分の差、すなわち離散と連続の差を、微分作用素 $D$ の冪級数 $\frac{D}{e^{D}-1}$（シフト作用素 $e^{hD}$ による形式的な表示）で表したものと解釈できる。ベルヌーイ数はその係数として現れる。比喩で言えば、台形則は階段で坂道の面積を測るようなもので、オイラー–マクローリンの公式は、階段と坂道のずれが坂の両端の傾きの変化だけで決まると教え、周期的な坂道では始点と終点の傾きが一致するので、ずれがほとんど消えてしまう。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
