@@ -817,4 +817,4 @@
 | quadrature rule / degree of exactness / Newton–Cotes rules / trapezoidal rule / Simpson's rule / Peano kernel / Gaussian quadrature | 求積公式 / 正確さの次数 / ニュートン–コーツ則 / 台形則 / シンプソン則 / ペアノ核 / ガウス求積 | 数値積分公式 / 代数的精度 / ニュートン–コーツ公式 / 台形公式 / シンプソン公式 / — / ガウス型積分公式 | 2026-12-13（num:page-quadrature） |
 | Bernoulli polynomials / Euler–Maclaurin formula / Richardson extrapolation / Romberg integration | ベルヌーイ多項式 / オイラー–マクローリンの公式 / リチャードソン補外 / ロンバーグ法 | — / オイラー–マクローリン展開 / リチャードソンの補外法 / ロンバーグ積分 | 2026-12-13（num:page-euler-maclaurin） |
 | discrete Fourier transform / trigonometric interpolation / aliasing / fast Fourier transform / cyclic convolution | 離散フーリエ変換 / 三角多項式補間 / エイリアシング / 高速フーリエ変換 / 巡回畳み込み | — / 三角補間 / 折り返し / — / 循環畳み込み | 2026-12-13（num:page-fft） |
-| 一段法・局所打ち切り誤差・整合性 | num:one-step-method | 65L05 |
+| one-step method / local truncation error / consistency / stability / explicit Euler method / Heun's method | 一段法 / 局所打ち切り誤差 / 整合性 / 安定性 / オイラー法 / ホイン法 | 1 段法 / 局所離散化誤差 / 適合性 / — / 前進オイラー法 / 改良オイラー法 | 2026-12-13（num:page-one-step） |
