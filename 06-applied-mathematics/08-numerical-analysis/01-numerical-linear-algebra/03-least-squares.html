@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>最小二乗問題と QR 分解 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/01-numerical-linear-algebra/03-least-squares.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+
+# 最小二乗問題と QR 分解 {#num:page-least-squares keywords="linear least squares min ||Ax - b||_2, normal equations A^T A x = A^T b, uniqueness iff full column rank, orthogonality of the residual, Householder reflection I - 2 v v^T/v^T v, choice of sign to avoid cancellation, Householder QR factorization, operation count 2mn^2 - 2n^3/3, solving least squares by QR, condition number of A^T A is kappa(A)^2, Lauchli matrix, Moore-Penrose pseudoinverse via SVD, minimum norm least squares solution, line fitting"}
+
+方程式の数が未知数より多い連立 1 次方程式 $Ax=b$（$A$ は $m\times n$、$m>n$）は一般に解をもたないので、残差 $\norm{Ax-b}_{2}$ を最小にする $x$ を求める。これが**最小二乗問題**で、データへの直線や曲線の当てはめ（回帰）の基本である。このページでは、最小二乗解の特徴づけ（正規方程式）を証明し、正規方程式を直接解くと条件数が二乗されて精度を失うことを示す。代わりに、直交変換（ハウスホルダー変換）で $A$ を $QR$ と分解して解く方法を構成し、さらに階数が落ちる場合の最小ノルム解を特異値分解と擬似逆行列で与える。
+
+## 記法と定義の確認 {#num:sec-ls-notation}
+
+::: notation
+- $A$ は $m\times n$ 実行列で $m\ge n$、$b\in\mathbb R^{m}$ とする。$\norm\cdot_{2}$ はユークリッドノルム、$\kappa_{2}$ は 2 ノルムの条件数（\ref{num:condition-number}）である。
+- 列が 1 次独立な（階数 $n$ の）$A$ を**列フルランク**という。このとき特異値 $\sigma_{1}\ge\dots\ge\sigma_{n}$ はすべて正で、$\kappa_{2}(A)\defeq\sigma_{1}/\sigma_{n}$ と定める（正方でない行列への拡張）。
+- 特異値分解 $A=U\Sigma V^{\top}$ は \ref{lin:svd} の 3、直交行列が長さを保つことは \ref{num:page-conditioning} の記法の節による。
+- 部分空間 $W$ の直交補空間を $W^{\perp}$ と書き、$\mathbb R^{m}=\operatorname{im}A\oplus(\operatorname{im}A)^{\perp}$、$(\operatorname{im}A)^{\perp}=\ker A^{\top}$ を使う（$y\perp Ax$ がすべての $x$ で成り立つことは $x^{\top}A^{\top}y=0$、つまり $A^{\top}y=0$ と同値）。
+:::
+
+## 最小二乗解と正規方程式 {#num:sec-ls-normal}
+
+::: theorem 最小二乗解の特徴づけ {#num:least-squares-normal-equations keywords="x minimizes ||Ax - b||_2 iff A^T A x = A^T b iff the residual b - Ax is orthogonal to im A; a minimizer always exists; it is unique iff A has full column rank, and then x = (A^T A)^{-1} A^T b" index="最小二乗問題|さいしょうにじょうもんだい, 最小二乗解|さいしょうにじょうかい, 正規方程式|せいきほうていしき" refname="最小二乗解の特徴づけ"}
+次の 3 つは同値である。
+1. $x$ は $\norm{Ax-b}_{2}$ を最小にする（**最小二乗解**）。
+2. $A^{\top}Ax=A^{\top}b$（**正規方程式**）。
+3. 残差 $r=b-Ax$ は $\operatorname{im}A$ に直交する。
+
+最小二乗解は常に存在し、$A$ が列フルランクのときに限り一意で、そのとき $x=(A^{\top}A)^{-1}A^{\top}b$ である。
+:::
+
+::: intuition
+$\operatorname{im}A$ は $A$ の列が張る平面で、$Ax$ はその上を動く。$b$ に最も近い点は $b$ から平面に下ろした垂線の足で、そのとき残差は平面に垂直である。「垂直」を式で書いたものが正規方程式である。
+:::
+
+::: proof
+**Step 1（2 と 3 の同値）.** 【主張：$A^{\top}(b-Ax)=0$ と $b-Ax\in(\operatorname{im}A)^{\perp}$ は同値。】 記法の節の $(\operatorname{im}A)^{\perp}=\ker A^{\top}$ による。
+
+**Step 2（3 なら 1）.** 【主張：$r=b-Ax\perp\operatorname{im}A$ なら、任意の $y$ で $\norm{Ay-b}_{2}^{2}=\norm{A(y-x)}_{2}^{2}+\norm r_{2}^{2}\ge\norm{Ax-b}_{2}^{2}$。】 $Ay-b=A(y-x)-r$ で、$A(y-x)\in\operatorname{im}A$ と $r$ は直交するので、ピタゴラスの定理から主張の等式を得る。
+
+**Step 3（存在と 1 なら 3）.** 【主張：3 をみたす $x$ が存在し、1 をみたす $x$ はすべて 3 をみたす。】 $b=b_{1}+b_{2}$（$b_{1}\in\operatorname{im}A$、$b_{2}\in(\operatorname{im}A)^{\perp}$）と分解し、$Ax_{0}=b_{1}$ となる $x_{0}$ をとると、$b-Ax_{0}=b_{2}$ なので $x_{0}$ は 3 をみたす。$x$ が 1 をみたせば、Step 2 を $x_{0}$ に使って $\norm{Ax-b}_{2}^{2}=\norm{A(x-x_{0})}_{2}^{2}+\norm{b_{2}}_{2}^{2}$ で、最小性から $\norm{Ax-b}_{2}\le\norm{Ax_{0}-b}_{2}=\norm{b_{2}}_{2}$ なので $A(x-x_{0})=0$、つまり $Ax=Ax_{0}$ で $b-Ax=b_{2}\perp\operatorname{im}A$ である。
+
+**Step 4（一意性）.** 【主張：最小二乗解が一意であることと、$A$ が列フルランクであることは同値。】 Step 3 から最小二乗解の全体は $x_{0}+\ker A$ である。これが一点であることは $\ker A=0$ と同値である。このとき $A^{\top}A$ は可逆（$A^{\top}Ax=0$ なら $\norm{Ax}_{2}^{2}=x^{\top}A^{\top}Ax=0$ で $x=0$）なので、正規方程式から $x=(A^{\top}A)^{-1}A^{\top}b$ である。
+
+::: hypcheck
+- **2 ノルム**：Step 2 のピタゴラスの定理に使った。1 ノルムや ∞ ノルムの最小化は線形計画の問題になり、解は一般に一意でない。
+- **$m\ge n$**：どこでも使っていない。$m<n$ でも主張は成り立つが、列フルランクにはならないので解は一意でない。
+:::
+:::
+
+::: proposition 正規方程式は条件数を二乗する {#num:normal-equations-condition keywords="for A of full column rank, kappa_2(A^T A) = kappa_2(A)^2, since the eigenvalues of A^T A are sigma_i^2" index="正規方程式の条件数|せいきほうていしきのじょうけんすう" refname="正規方程式は条件数を二乗する"}
+$A$ が列フルランクなら $\kappa_{2}(A^{\top}A)=\kappa_{2}(A)^{2}$ である。
+:::
+
+::: intuition
+$A^{\top}A$ を作ると、$A$ が引き伸ばす方向はさらに引き伸ばされ、つぶす方向はさらにつぶされる。伸び縮みの比が二乗になる。
+:::
+
+::: proof
+$A=U\Sigma V^{\top}$ とすると $A^{\top}A=V(\Sigma^{\top}\Sigma)V^{\top}$ で、$\Sigma^{\top}\Sigma$ は対角成分 $\sigma_{1}^{2}\ge\dots\ge\sigma_{n}^{2}>0$ の $n\times n$ 対角行列である。これは $A^{\top}A$ の特異値分解でもあるので、\ref{num:induced-norm-formulas} の 3 から $\kappa_{2}(A^{\top}A)=\sigma_{1}^{2}/\sigma_{n}^{2}$ である。
+:::
+
+::: example ロイヒリの行列 {#num:lauchli-example keywords="A = [[1, 1], [eps, 0], [0, eps]] with eps = 1e-8: A^T A = [[1 + eps^2, 1], [1, 1 + eps^2]] rounds to a singular matrix in double precision, while QR solves the problem" index="ロイヒリの行列|ろいひりのぎょうれつ" refname="ロイヒリの行列"}
+$\epsilon>0$ とし、$A=\begin{pmatrix}1&1\\\epsilon&0\\0&\epsilon\end{pmatrix}$、$b=(2,\epsilon,\epsilon)^{\top}$ とする。$Ax=b$ は $x=(1,1)^{\top}$ で厳密に解けるので、これが最小二乗解である。$A^{\top}A=\begin{pmatrix}1+\epsilon^{2}&1\\1&1+\epsilon^{2}\end{pmatrix}$ の固有値は $2+\epsilon^{2}$ と $\epsilon^{2}$ なので、$A$ の特異値は $\sqrt{2+\epsilon^{2}}$ と $\epsilon$ で、$\kappa_{2}(A)=\sqrt{2+\epsilon^{2}}/\epsilon$ である。$\epsilon=10^{-8}$ なら $\kappa_{2}(A)\approx1.4\times10^{8}$ で、倍精度で十分扱える大きさだが、$\epsilon^{2}=10^{-16}$ は $u\approx1.1\times10^{-16}$ より小さく、$1+\epsilon^{2}$ は $1$ に丸められる。計算した $A^{\top}A$ は $\begin{pmatrix}1&1\\1&1\end{pmatrix}$ で特異になり、正規方程式は解けない。一方、後で述べる QR 分解による方法では $(1,1)^{\top}$ が得られる（NumPy で確かめた）。
+:::
+
+::: intuition
+正規方程式を作った瞬間に、$A$ の小さい特異値 $\epsilon$ の情報が $\epsilon^{2}$ の大きさになり、丸め誤差の中に埋もれてしまう。$A$ のままで扱えば、情報は $\epsilon$ の大きさで残っている。
+:::
+
+## ハウスホルダー変換と QR 分解 {#num:sec-ls-householder}
+
+::: definition ハウスホルダー変換 {#num:householder-reflection keywords="H = I - 2 v v^T/(v^T v) for v != 0: symmetric, orthogonal, H^2 = I, reflection in the hyperplane orthogonal to v" index="ハウスホルダー変換|はうすほるだーへんかん, 鏡映|きょうえい" refname="ハウスホルダー変換"}
+$0\neq v\in\mathbb R^{l}$ について $H\defeq I-\dfrac{2vv^{\top}}{v^{\top}v}$ を**ハウスホルダー変換**という。
+:::
+
+::: intuition
+$H$ は $v$ に垂直な超平面に関する鏡映である。$v$ 方向の成分の符号だけを反転し、超平面内の成分はそのままにする。
+:::
+
+::: proposition ハウスホルダー変換の性質 {#num:householder-properties keywords="H is symmetric and orthogonal; for x != 0 with v = x + sgn(x_1) ||x|| e_1, H x = -sgn(x_1) ||x|| e_1; the sign choice avoids cancellation" index="ハウスホルダーベクトル|はうすほるだーべくとる" refname="ハウスホルダー変換の性質"}
+1. $H$ は対称な直交行列で、$H^{2}=I$ である。
+2. $0\neq x\in\mathbb R^{l}$ とし、$s\defeq1$（$x_{1}\ge0$）、$s\defeq-1$（$x_{1}<0$）、$v\defeq x+s\norm x_{2}e_{1}$ とおく。このとき $v\neq0$ で、$Hx=-s\norm x_{2}e_{1}$ である。
+:::
+
+::: intuition
+$x$ を $e_{1}$ 軸の上に移すには、$x$ と目標の点 $\mp\norm xe_{1}$ を結ぶ線分の垂直二等分面で折り返せばよい。目標を $x$ から遠い側（$x_{1}$ と逆の符号）にとると、$v=x-(\text{目標})$ の計算で引き算が起きず、桁落ちしない。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：$H^{\top}=H$、$H^{\top}H=I$。】 $vv^{\top}$ は対称なので $H$ も対称である。$\beta\defeq2/(v^{\top}v)$ とおくと、$H^{2}=I-2\beta vv^{\top}+\beta^{2}v(v^{\top}v)v^{\top}=I-2\beta vv^{\top}+2\beta vv^{\top}=I$ で、$H^{\top}H=H^{2}=I$ である。
+
+**Step 2（2）.** 【主張：$v\neq0$、$Hx=-s\norm x_{2}e_{1}$。】 $v$ の第 1 成分は $x_{1}+s\norm x_{2}$ で、$s$ と $x_{1}$ の符号が同じ（$x_{1}=0$ なら $s=1$）なので絶対値は $\abs{x_{1}}+\norm x_{2}>0$ である。$\nu\defeq\norm x_{2}$ とおくと、$v^{\top}x=\nu^{2}+s\nu x_{1}$、$v^{\top}v=\nu^{2}+2s\nu x_{1}+\nu^{2}=2(\nu^{2}+s\nu x_{1})$ なので $\frac{2v^{\top}x}{v^{\top}v}=1$ で、$Hx=x-v=-s\nu e_{1}$ である。
+
+::: hypcheck
+- **$x\neq0$**：Step 2 で $v\neq0$ に使った。
+- **符号の選び方**：Step 2 の $v\neq0$ に使ったのは $x_{1}=0$ の場合だけで、逆の符号 $v=x-s\nu e_{1}$ でも $x$ が $e_{1}$ の正の倍数でなければ $v\neq0$ で、$Hx=s\nu e_{1}$ となる。ただし $x$ が $e_{1}$ 方向に近いと $x_{1}-s\nu$ で桁落ちが起き、数値的に不安定になる。
+:::
+:::
+
+::: theorem ハウスホルダー変換による QR 分解 {#num:householder-qr keywords="every m x n matrix (m >= n) is A = Q R with Q = H_1 ... H_n orthogonal and R upper trapezoidal; columns are zeroed below the diagonal one at a time by Householder reflections" index="ハウスホルダー QR 分解|はうすほるだーきゅーあーるぶんかい" refname="ハウスホルダー変換による QR 分解"}
+$m\ge n$ とする。任意の $m\times n$ 行列 $A$ について、直交行列 $Q$（高々 $n$ 個のハウスホルダー変換の積）と、$R=\begin{pmatrix}R_{1}\\0\end{pmatrix}$（$R_{1}$ は $n\times n$ 上三角）により $A=QR$ と書ける。$A$ が列フルランクなら $R_{1}$ は可逆である。
+:::
+
+::: intuition
+第 1 列を鏡映で $e_{1}$ 軸に移し、残りの右下の部分に同じことを繰り返す。ガウスの消去法の「行の定数倍を引く」代わりに「鏡で折り返す」ので、長さが変わらず、成分が増大しない。
+:::
+
+::: proof
+**Step 1（帰納法の一段）.** 【主張：直交行列 $H_{1}$ で $H_{1}A=\begin{pmatrix}\alpha&w^{\top}\\0&A'\end{pmatrix}$（$A'$ は $(m-1)\times(n-1)$）となる。】 $A$ の第 1 列を $x$ とする。$x=0$ なら $H_{1}=I$ とする。$x\neq0$ なら \ref{num:householder-properties} の 2 の $H$ を $H_{1}$ とすると、第 1 列が $-s\norm x_{2}e_{1}$ になる。
+
+**Step 2（帰納法）.** 【主張：結論の分解がある。】 $n$ についての帰納法で示す。$n=1$ は Step 1 で終わる。$n\ge2$ なら、Step 1 の $A'$（$m-1\ge n-1$）に帰納法の仮定を使って $A'=Q'R'$ とし、$\tilde Q\defeq\begin{pmatrix}1&0\\0&Q'\end{pmatrix}$（直交行列）とおくと、
+$$
+\tilde Q^{\top}H_{1}A=\begin{pmatrix}\alpha&w^{\top}\\0&R'\end{pmatrix}
+$$
+は上台形である。$Q\defeq H_{1}\tilde Q$（$H_{1}^{\top}=H_{1}$）とおけば $A=QR$ である。$Q'$ がハウスホルダー変換の積なら、$\tilde Q$ も（$v$ の先頭に $0$ を付けた）ハウスホルダー変換の積である。
+
+**Step 3（$R_{1}$ の可逆性）.** 【主張：列フルランクなら $R_{1}$ は可逆。】 $Q$ は可逆なので $R=Q^{\top}A$ の階数は $n$ で、$R$ の下の $m-n$ 行は $0$ なので $R_{1}$ の階数も $n$ である。
+:::
+
+::: proposition ハウスホルダー QR の演算回数 {#num:householder-qr-count keywords="applying I - beta v v^T to a vector of length l costs 4l operations; Householder QR costs 2mn^2 - 2n^3/3 + O(mn) operations, twice Gaussian elimination when m = n" index="演算回数（QR 分解）|えんざんかいすう" refname="ハウスホルダー QR の演算回数"}
+長さ $l$ のベクトル $y$ に $H=I-\beta vv^{\top}$ を掛ける計算を $w\defeq v^{\top}y$、$y-(\beta w)v$ と行い、$4l$ 回の演算と数える（$v$ と $\beta$ を作る費用は除く）。このとき、\ref{num:householder-qr} の構成で $R$ を作る演算回数は $2mn^{2}-\frac23n^{3}+O(mn)$ である。
+:::
+
+::: intuition
+$m=n$ では約 $\frac43n^{3}$ 回で、ガウスの消去法の約 $\frac23n^{3}$ 回の 2 倍である。直交変換の安定性の代わりに、手間が倍になる。
+:::
+
+::: proof
+第 $k$ 段（$k=1,\dots,n$）では、長さ $m-k+1$ の $n-k+1$ 本の列に $H_{k}$ を掛けるので、$4(m-k+1)(n-k+1)$ 回の演算を使う。$j\defeq n-k+1$ とおくと $m-k+1=m-n+j$ で、合計は
+$$
+4\sum_{j=1}^{n}(m-n+j)j=2(m-n)n(n+1)+\frac23n(n+1)(2n+1)=2mn^{2}-\frac23n^{3}+O(mn)
+$$
+である（$m\ge n$ なので $n^{2}=O(mn)$）。
+:::
+
+::: theorem QR 分解による最小二乗問題の解法 {#num:qr-least-squares keywords="if A = Q [R_1; 0] with R_1 invertible and Q^T b = (c_1, c_2), the least squares solution is x = R_1^{-1} c_1 and the minimal residual is ||c_2||_2" index="QR 分解による最小二乗法|きゅーあーるぶんかいによるさいしょうにじょうほう" refname="QR 分解による最小二乗問題の解法"}
+$A$ を列フルランクとし、$A=QR$、$R=\begin{pmatrix}R_{1}\\0\end{pmatrix}$ を \ref{num:householder-qr} の分解とする。$Q^{\top}b=\begin{pmatrix}c_{1}\\c_{2}\end{pmatrix}$（$c_{1}\in\mathbb R^{n}$）とおくと、最小二乗解は $x=R_{1}^{-1}c_{1}$ で、最小の残差は $\norm{c_{2}}_{2}$ である。
+:::
+
+::: intuition
+直交変換で座標を回すと、残差の長さは変わらず、方程式は「上の $n$ 本は三角方程式、下の $m-n$ 本は $0=c_{2}$」に分かれる。下の部分はどうやっても合わないので、それが残る残差である。
+:::
+
+::: proof
+直交行列は長さを保つので、
+$$
+\norm{Ax-b}_{2}^{2}=\norm{Q^{\top}(Ax-b)}_{2}^{2}=\Bigl\lVert\begin{pmatrix}R_{1}x-c_{1}\\-c_{2}\end{pmatrix}\Bigr\rVert_{2}^{2}=\norm{R_{1}x-c_{1}}_{2}^{2}+\norm{c_{2}}_{2}^{2}
+$$
+である。右辺は $R_{1}x=c_{1}$ のとき、そのときに限り最小で、$R_{1}$ は可逆（\ref{num:householder-qr}）なので $x=R_{1}^{-1}c_{1}$、最小値は $\norm{c_{2}}_{2}^{2}$ である。
+:::
+
+::: remark
+ハウスホルダー変換による QR 分解とそれによる最小二乗法は、浮動小数点で後退安定である（計算した解は、$A$ と $b$ を相対的に $mn\,u$ 程度の定数倍だけ変えた問題の厳密な最小二乗解になる）ことが知られている（ここでは証明しない）。一方、正規方程式による方法の誤差は \ref{num:normal-equations-condition} により $\kappa_{2}(A)^{2}u$ の大きさになりうる。ただし最小二乗問題そのものの条件数も、残差が大きい場合には $\kappa_{2}(A)^{2}$ に比例する項を含むことが知られており（ここでは証明しない）、両者の差が効くのは残差が小さい問題である。
+:::
+
+## 擬似逆行列と最小ノルム解 {#num:sec-ls-pseudoinverse}
+
+::: definition 擬似逆行列 {#num:pseudoinverse keywords="Moore-Penrose pseudoinverse A^+ = V Sigma^+ U^T where Sigma^+ inverts the nonzero singular values and transposes" index="擬似逆行列|ぎじぎゃくぎょうれつ, ムーア–ペンローズの逆行列|むーあぺんろーずのぎゃくぎょうれつ" refname="擬似逆行列"}
+$A=U\Sigma V^{\top}$ を特異値分解とし、$\Sigma$ の $0$ でない対角成分 $\sigma_{1},\dots,\sigma_{r}$（$r=\operatorname{rank}A$）を $\frac1{\sigma_{1}},\dots,\frac1{\sigma_{r}}$ に置き換えて転置した $n\times m$ 行列を $\Sigma^{+}$ とする。$A^{+}\defeq V\Sigma^{+}U^{\top}$ を $A$ の**擬似逆行列**という。
+:::
+
+::: intuition
+$A$ は、ある正規直交基底を別の正規直交基底に、伸び縮みしながら写す。擬似逆行列は、伸ばした方向は縮めて戻し、つぶした方向（核）は戻しようがないので $0$ にする、という「できる範囲の逆」である。
+:::
+
+::: theorem 最小ノルムの最小二乗解 {#num:minimum-norm-solution keywords="x = A^+ b is the unique least squares solution of minimal Euclidean norm; it does not depend on the choice of SVD; for full column rank A^+ = (A^T A)^{-1} A^T" index="最小ノルム解|さいしょうのるむかい" refname="最小ノルムの最小二乗解"}
+$x^{+}\defeq A^{+}b$ は最小二乗解であり、最小二乗解のうちユークリッドノルムが最小のものはただ一つで、それが $x^{+}$ である。特に $A^{+}b$ は特異値分解の選び方によらない。$A$ が列フルランクなら $A^{+}=(A^{\top}A)^{-1}A^{\top}$ である。
+:::
+
+::: intuition
+最小二乗解は $x_{0}+\ker A$ という平行な平面をなす。その中で原点に最も近い点は、$\ker A$ に垂直な点である。擬似逆行列は核の方向の成分を $0$ にするので、ちょうどその点を選ぶ。
+:::
+
+::: proof
+**Step 1（座標の変換）.** 【主張：$\norm{Ax-b}_{2}^{2}=\sum_{i\le r}(\sigma_{i}y_{i}-c_{i})^{2}+\sum_{i>r}c_{i}^{2}$、ここで $y\defeq V^{\top}x$、$c\defeq U^{\top}b$。】 直交行列が長さを保つことから $\norm{Ax-b}_{2}=\norm{U^{\top}(U\Sigma V^{\top}x-b)}_{2}=\norm{\Sigma y-c}_{2}$ で、$\Sigma y$ の第 $i$ 成分は $i\le r$ で $\sigma_{i}y_{i}$、$i>r$ で $0$ である。
+
+**Step 2（最小二乗解の全体）.** 【主張：$x$ が最小二乗解であることは、$i\le r$ について $y_{i}=c_{i}/\sigma_{i}$ であることと同値。】 Step 1 の右辺の第 2 項は $x$ によらず、第 1 項はこの条件のとき、そのときに限り $0$（最小）である。$y_{r+1},\dots,y_{n}$ は自由である。
+
+**Step 3（最小ノルム）.** 【主張：最小ノルムの解は $y_{i}=0$（$i>r$）のものに限り、それは $x^{+}$。】 $\norm x_{2}=\norm y_{2}$ で、$\norm y_{2}^{2}=\sum_{i\le r}(c_{i}/\sigma_{i})^{2}+\sum_{i>r}y_{i}^{2}$ は $y_{i}=0$（$i>r$）のとき、そのときに限り最小である。このとき $y=\Sigma^{+}c$ なので $x=Vy=V\Sigma^{+}U^{\top}b=A^{+}b$ である。最小ノルムの最小二乗解は特異値分解を使わずに定まる対象なので、$A^{+}b$ は特異値分解の選び方によらない。
+
+**Step 4（列フルランクの場合）.** 【主張：$A^{+}=(A^{\top}A)^{-1}A^{\top}$。】 列フルランクなら最小二乗解は一意で $(A^{\top}A)^{-1}A^{\top}b$ に等しい（\ref{num:least-squares-normal-equations}）。Step 3 からそれは $A^{+}b$ に等しく、すべての $b$ で成り立つので行列として等しい。
+:::
+
+## 問題 {#num:sec-ls-problems}
+
+::: problem {#num:prob-ls-line-fit}
+3 点 $(t,y)=(0,1),(1,2),(2,2)$ に直線 $y=a+bt$ を最小二乗で当てはめよ。残差が $A$ の列に直交することを確かめよ。
+:::
+
+::: solution
+$A=\begin{pmatrix}1&0\\1&1\\1&2\end{pmatrix}$、$y=(1,2,2)^{\top}$ で、$A^{\top}A=\begin{pmatrix}3&3\\3&5\end{pmatrix}$、$A^{\top}y=(5,6)^{\top}$ である。$\det A^{\top}A=6$ なので、正規方程式を解くと $a=\frac{5\cdot5-3\cdot6}6=\frac76$、$b=\frac{3\cdot6-3\cdot5}6=\frac12$ である（\ref{num:least-squares-normal-equations}。$A$ は列フルランクなので解は一意）。残差は $r=y-A(a,b)^{\top}=(-\frac16,\frac13,-\frac16)^{\top}$ で、第 1 列との内積は $-\frac16+\frac13-\frac16=0$、第 2 列との内積は $0+\frac13-\frac13=0$ である。
+:::
+
+::: problem {#num:prob-ls-householder}
+$x=(3,4)^{\top}$ を $e_{1}$ 軸の上に移すハウスホルダー変換を \ref{num:householder-properties} の 2 に従って作り、$Hx$ を計算せよ。
+:::
+
+::: solution
+$x_{1}=3\ge0$ なので $s=1$、$\norm x_{2}=5$、$v=x+5e_{1}=(8,4)^{\top}$ である。$v^{\top}x=24+16=40$、$v^{\top}v=64+16=80$ なので $Hx=x-\frac{2\cdot40}{80}v=(3,4)^{\top}-(8,4)^{\top}=(-5,0)^{\top}$ で、確かに $-s\norm x_{2}e_{1}$ である。行列で書くと $H=I-\frac{2}{80}\begin{pmatrix}64&32\\32&16\end{pmatrix}=\begin{pmatrix}-\frac35&-\frac45\\-\frac45&\frac35\end{pmatrix}$ である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{num:least-squares-normal-equations} の証明は $m\ge n$ を使わない。\ref{num:householder-qr} は列フルランクを仮定せず、どんな行列も QR 分解できる（$R_{1}$ が可逆とは限らない）。\ref{num:minimum-norm-solution} も階数についての仮定はいらない。
+
+**変形と一般化.** グラム–シュミットの直交化（\ref{lin:gram-schmidt}）でも QR 分解は得られるが、そのままの形（古典的グラム–シュミット）では浮動小数点で $Q$ の直交性が失われやすいことが知られている（ここでは証明しない）。ギブンス回転（$2\times2$ の回転を一つずつ施す）は、疎な行列で有効である。階数が落ちる、あるいはほぼ落ちる問題では、小さい特異値を $0$ とみなす打ち切り特異値分解や、正則化 $\min\norm{Ax-b}_{2}^{2}+\lambda\norm x_{2}^{2}$（チホノフ正則化。解は $(A^{\top}A+\lambda I)^{-1}A^{\top}b$）が使われる。擬似逆行列は、四つの等式 $AA^{+}A=A$、$A^{+}AA^{+}=A^{+}$、$(AA^{+})^{\top}=AA^{+}$、$(A^{+}A)^{\top}=A^{+}A$ で一意に特徴づけられることが知られている（ここでは証明しない）。
+
+**高い視点から.** 最小二乗法は、ヒルベルト空間での直交射影の有限次元版である。$AA^{+}$ は $\operatorname{im}A$ への直交射影、$A^{+}A$ は $(\ker A)^{\perp}$ への直交射影で、擬似逆行列は「核を捨て、像に射影してから逆をとる」という、できる限りの逆写像である。数値的には、直交変換は長さ（したがって誤差の大きさ）を保つので、どれだけ重ねても誤差を増幅しない。比喩で言えば、ガウスの消去法は「伸び縮みするゴムの定規」で測り直す操作、ハウスホルダー変換は「鏡で折り返す」操作で、鏡は何度使っても長さを狂わせない。正規方程式は、ぼやけた写真（小さい特異値）をもう一度撮影し直す（二乗する）ようなもので、細部が完全に失われることがある。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
