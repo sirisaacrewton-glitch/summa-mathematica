@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>多変数のニュートン法 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/02-nonlinear-equations/02-newton-systems.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 多変数のニュートン法 {#num:page-newton-systems keywords="Newton's method for systems F(x) = 0, Jacobian, Lipschitz continuous Jacobian, quadratic remainder bound gamma/2 |y-x|^2, local quadratic convergence with radius 1/(2 beta gamma), Kantorovich theorem, majorizing sequence, quadratic majorant p(t) = gamma/2 t^2 - t/beta + eta/beta, h = beta gamma eta <= 1/2, semilocal convergence and existence of a solution, quasi-Newton methods, secant equation, Broyden's update, least change property in the Frobenius norm, Sherman-Morrison formula, Dennis-More condition for superlinear convergence"}
+
+連立非線形方程式 $F(x)=0$（$F\colon\R^{n}\to\R^{n}$）に対するニュートン法は、各段で $F$ をヤコビ行列による 1 次近似で置き換え、連立 1 次方程式を解いて次の点を決める。このページでは、ヤコビ行列のリプシッツ連続性だけを仮定して、解の近くでの 2 次収束を半径まで明示して証明する。次に、解の存在を仮定せず、初期点での量だけから解の存在と収束を同時に保証するカントロヴィッチの定理を、2 次関数による優関数の方法で証明する。最後に、ヤコビ行列を毎回計算しない準ニュートン法として、ブロイデン法の更新式の最小変更性と、超 1 次収束の十分条件（デニス–モレの条件）を示す。
+
+## 記法と定義の確認 {#num:sec-ns-notation}
+
+::: notation
+- $\abs{x}$ は $\R^{n}$ のユークリッドノルム、$\norm A$ は行列 $A$ のそれから誘導される作用素ノルム $\norm A_{2}$ である（\ref{num:induced-norm}）。$\bar B(x,r)\defeq\{y:\abs{y-x}\le r\}$ とする。
+- $D\subset\R^{n}$ を開集合、$F\colon D\to\R^{n}$ を微分可能とし、$x$ でのヤコビ行列を $DF(x)$ と書く。
+- $DF$ が集合 $S$ 上で**リプシッツ連続**（定数 $\gamma$）とは、すべての $x,y\in S$ で $\norm{DF(x)-DF(y)}\le\gamma\abs{x-y}$ となることをいう。
+- **ニュートン法**は、$DF(x_{k})$ が可逆である限り $x_{k+1}\defeq x_{k}-DF(x_{k})^{-1}F(x_{k})$ で点列を作る方法である。実際には逆行列を作らず、連立 1 次方程式 $DF(x_{k})s_{k}=-F(x_{k})$ を解いて $x_{k+1}\defeq x_{k}+s_{k}$ とする。
+- 行列のフロベニウスノルムを $\norm A_{F}\defeq\bigl(\sum_{i,j}a_{ij}^{2}\bigr)^{1/2}$ とする。これは内積 $\langle A,B\rangle_{F}\defeq\operatorname{tr}(A^{\top}B)=\sum_{i,j}a_{ij}b_{ij}$ から来るノルムである。
+- \ref{num:perturbation-lemma}（$\norm E<1$ なら $I+E$ は可逆で $\norm{(I+E)^{-1}}\le\frac{1}{1-\norm E}$）、\ref{calc:multivariable-chain-rule}、\ref{calc:mean-value-theorem} を使う。
+:::
+
+## 局所 2 次収束 {#num:sec-ns-local}
+
+::: lemma 1 次近似の誤差 {#num:jacobian-lipschitz-remainder keywords="if F is differentiable on an open set containing the segment [x,y] and DF is gamma-Lipschitz on the segment, then |F(y) - F(x) - DF(x)(y-x)| <= gamma/2 |y-x|^2" index="ヤコビ行列のリプシッツ連続性|やこびぎょうれつのりぷしっつれんぞくせい" refname="1 次近似の誤差"}
+$F$ が $D$ で微分可能で、$x,y\in D$ を結ぶ線分 $[x,y]$ が $D$ に含まれ、$DF$ が $[x,y]$ 上でリプシッツ連続（定数 $\gamma$）なら、
+$$
+\abs{F(y)-F(x)-DF(x)(y-x)}\le\frac{\gamma}{2}\abs{y-x}^{2}
+$$
+が成り立つ。
+:::
+
+::: intuition
+$F$ を 1 次近似で置き換えた誤差は、線分に沿ってヤコビ行列がどれだけ変化するかで決まる。ヤコビ行列の変化が距離に比例するなら、それを距離について積み上げた誤差は距離の 2 乗に比例する。
+:::
+
+::: proof
+**Step 1（1 変数への帰着）.** 【主張：単位ベクトル $u$ について $\phi(t)\defeq u^{\top}\bigl(F(x+th)-F(x)-t\,DF(x)h\bigr)$（$h\defeq y-x$）は $[0,1]$ で微分可能で、$\abs{\phi'(t)}\le\gamma t\abs{h}^{2}$。】 $D$ は開集合なので、$t\mapsto x+th$ は $[0,1]$ を含む開区間で $D$ に値をとる。\ref{calc:multivariable-chain-rule} の 2 から $\frac{d}{dt}F(x+th)=DF(x+th)h$ なので、$\phi'(t)=u^{\top}\bigl(DF(x+th)-DF(x)\bigr)h$ である。コーシー–シュワルツの不等式と作用素ノルムの定義から $\abs{\phi'(t)}\le\norm{DF(x+th)-DF(x)}\abs{h}\le\gamma\abs{th}\abs{h}=\gamma t\abs{h}^{2}$ である。
+
+**Step 2（積分を使わない評価）.** 【主張：$\phi(1)\le\frac{\gamma}{2}\abs{h}^{2}$。】 $\chi(t)\defeq\phi(t)-\frac{\gamma}{2}\abs{h}^{2}t^{2}$ とおくと、Step 1 から $\chi'(t)=\phi'(t)-\gamma\abs{h}^{2}t\le0$ である。\ref{calc:mean-value-theorem} の 3 から $\chi(1)-\chi(0)=\chi'(\xi)\le0$ となる $\xi\in(0,1)$ があり、$\chi(0)=\phi(0)=0$ なので $\phi(1)\le\frac{\gamma}{2}\abs{h}^{2}$ である。
+
+**Step 3（ベクトルへの復帰）.** 【主張：補題の不等式。】 $v\defeq F(y)-F(x)-DF(x)h$ とする。$v=0$ なら明らかである。そうでなければ $u\defeq\frac{v}{\abs v}$ とすると $\phi(1)=u^{\top}v=\abs v$ で、Step 2 から主張を得る。
+
+::: hypcheck
+- **線分が $D$ に含まれること**：Step 1 で $F(x+th)$ が定義され微分できることに使った。
+- **$DF$ のリプシッツ連続性**：Step 1 の評価で使った。$DF$ の連続性さえ仮定していないが、リプシッツ連続性から連続性は従う。
+- **ユークリッドノルム**：Step 3 で $u^{\top}v=\abs v$、Step 1 で $\abs{u^{\top}w}\le\abs w$ に使った。一般のノルムでも、双対ノルムが $1$ の線形汎関数で同じ議論ができる（ここでは扱わない）。
+:::
+:::
+
+::: remark
+ベクトル値の関数では、平均値の定理の等式 $F(y)-F(x)=DF(\xi)(y-x)$ は一般には成り立たず、不等式の形 \ref{calc:mean-value-inequality} に弱めて使う。上の証明は、方向 $u$ を先に固定してスカラーの関数に帰着させることで、この困難を避けている。
+:::
+
+::: theorem 多変数のニュートン法の局所 2 次収束 {#num:newton-systems-local keywords="if F(x*) = 0, DF(x*) is invertible with ||DF(x*)^{-1}|| <= beta, DF is gamma-Lipschitz on the closed ball of radius rho <= 1/(2 beta gamma) around x*, then Newton's method from x_0 in the ball is well defined, stays in the ball and satisfies |e_{k+1}| <= beta gamma |e_k|^2 <= |e_k|/2" index="多変数のニュートン法|たへんすうのにゅーとんほう" refname="多変数のニュートン法の局所 2 次収束"}
+$F(x^{\ast})=0$、$DF(x^{\ast})$ が可逆で $\norm{DF(x^{\ast})^{-1}}\le\beta$ とする。$\gamma>0$ と $0<\rho\le\frac{1}{2\beta\gamma}$ について、$\bar B(x^{\ast},\rho)\subset D$ で、$DF$ がそこでリプシッツ連続（定数 $\gamma$）とする。このとき $x_{0}\in\bar B(x^{\ast},\rho)$ からのニュートン法は定義され続け、すべての $k$ で $x_{k}\in\bar B(x^{\ast},\rho)$ で、$e_{k}\defeq x_{k}-x^{\ast}$ について
+$$
+\abs{e_{k+1}}\le\beta\gamma\abs{e_{k}}^{2}\le\frac12\abs{e_{k}}
+$$
+が成り立つ。特に $x_{k}\to x^{\ast}$ で、$\abs{e_{k}}\le2^{-k}\abs{e_{0}}$ である。
+:::
+
+::: intuition
+解の近くでは、ヤコビ行列は解でのヤコビ行列とほとんど変わらないので可逆で、その逆行列の大きさも $2$ 倍程度に抑えられる。1 次近似の誤差は距離の 2 乗なので、ニュートン法の誤差も 2 乗で減る。収束が保証される半径 $\frac{1}{2\beta\gamma}$ は、ヤコビ行列の逆が大きい（解が悪条件）ほど、またヤコビ行列の変化が速い（非線形性が強い）ほど小さい。
+:::
+
+::: proof
+**Step 1（ヤコビ行列の可逆性）.** 【主張：$x\in\bar B(x^{\ast},\rho)$ なら $DF(x)$ は可逆で、$\norm{DF(x)^{-1}}\le2\beta$。】 $J_{\ast}\defeq DF(x^{\ast})$、$E\defeq J_{\ast}^{-1}\bigl(DF(x)-J_{\ast}\bigr)$ とおくと $DF(x)=J_{\ast}(I+E)$ である。リプシッツ連続性から
+$$
+\norm E\le\norm{J_{\ast}^{-1}}\,\norm{DF(x)-J_{\ast}}\le\beta\gamma\abs{x-x^{\ast}}\le\beta\gamma\rho\le\frac12
+$$
+である。\ref{num:perturbation-lemma} から $I+E$ は可逆で $\norm{(I+E)^{-1}}\le2$ なので、$DF(x)^{-1}=(I+E)^{-1}J_{\ast}^{-1}$ で $\norm{DF(x)^{-1}}\le2\beta$ である。
+
+**Step 2（誤差の式）.** 【主張：$x_{k}\in\bar B(x^{\ast},\rho)$ なら $e_{k+1}=DF(x_{k})^{-1}\bigl(F(x^{\ast})-F(x_{k})-DF(x_{k})(x^{\ast}-x_{k})\bigr)$。】 Step 1 から $x_{k+1}$ は定義される。$F(x^{\ast})=0$ なので、右辺は $DF(x_{k})^{-1}\bigl(-F(x_{k})+DF(x_{k})e_{k}\bigr)=e_{k}-DF(x_{k})^{-1}F(x_{k})=x_{k+1}-x^{\ast}$ である。
+
+**Step 3（評価）.** 【主張：$\abs{e_{k+1}}\le\beta\gamma\abs{e_{k}}^{2}\le\frac12\abs{e_{k}}$ で、$x_{k+1}\in\bar B(x^{\ast},\rho)$。】 閉球は凸なので線分 $[x_{k},x^{\ast}]$ は閉球に含まれる。Step 2、Step 1、\ref{num:jacobian-lipschitz-remainder}（$x=x_{k}$、$y=x^{\ast}$）から
+$$
+\abs{e_{k+1}}\le2\beta\cdot\frac{\gamma}{2}\abs{e_{k}}^{2}=\beta\gamma\abs{e_{k}}^{2}
+$$
+である。$\abs{e_{k}}\le\rho\le\frac{1}{2\beta\gamma}$ なので右辺は $\frac12\abs{e_{k}}$ 以下で、特に $\abs{e_{k+1}}\le\rho$ である。$k$ についての帰納法で、すべての主張が従う。
+
+::: hypcheck
+- **$DF(x^{\ast})$ の可逆性と $\beta$**：Step 1 で近くのヤコビ行列の可逆性を導くのに使った。
+- **$DF$ のリプシッツ連続性**：Step 1 と、Step 3 での \ref{num:jacobian-lipschitz-remainder} に使った。$DF$ が連続なだけなら超 1 次収束までは言えるが、2 次収束は言えない（ここでは証明しない）。
+- **$\rho\le\frac{1}{2\beta\gamma}$**：Step 1 で $\norm E\le\frac12$ に、Step 3 で $x_{k+1}$ が球にとどまることに使った。
+:::
+:::
+
+## カントロヴィッチの定理 {#num:sec-ns-kantorovich}
+
+\ref{num:newton-systems-local} は解 $x^{\ast}$ の存在と、そこでの量 $\beta$ を前提にしているが、実際には解の位置は分からない。次の定理は、初期点 $x_{0}$ で計算できる量だけから、解の存在と収束を同時に保証する。L. V. Kantorovich が 1948 年ごろに関数空間の方程式に対して示したものとされている（Uspekhi Mat. Nauk 3 (1948) 89–185、および Trudy Mat. Inst. Steklov 28 (1949) 104–144 が典拠として挙げられることが多い。2026-12-13 に二次文献の検索結果で確認したが、原論文の該当箇所は確認していない）。
+
+::: theorem カントロヴィッチの定理 {#num:kantorovich keywords="Kantorovich theorem: DF gamma-Lipschitz on a convex set D_0, ||DF(x_0)^{-1}|| <= beta, |DF(x_0)^{-1} F(x_0)| <= eta, h = beta gamma eta <= 1/2, t* = (1 - sqrt(1 - 2h))/(beta gamma); if the closed ball B(x_0, t*) lies in D_0, Newton iterates stay in it and converge to a zero x* with |x* - x_k| <= t* - t_k, where t_k is Newton's method for the majorant p(t) = gamma/2 t^2 - t/beta + eta/beta from t_0 = 0" index="カントロヴィッチの定理|かんとろびっちのていり, 優数列|ゆうすうれつ" refname="カントロヴィッチの定理"}
+$D_{0}\subset D$ を凸集合とし、$DF$ が $D_{0}$ 上でリプシッツ連続（定数 $\gamma>0$）とする。$x_{0}\in D_{0}$ で $DF(x_{0})$ が可逆、$\norm{DF(x_{0})^{-1}}\le\beta$、$\abs{DF(x_{0})^{-1}F(x_{0})}\le\eta$ で、
+$$
+h\defeq\beta\gamma\eta\le\frac12
+$$
+とする。2 次関数 $p(t)\defeq\frac{\gamma}{2}t^{2}-\frac{t}{\beta}+\frac{\eta}{\beta}$ の小さい方の根を $t^{\ast}\defeq\frac{1-\sqrt{1-2h}}{\beta\gamma}$ とし、$t_{0}\defeq0$、$t_{k+1}\defeq t_{k}-\frac{p(t_{k})}{p'(t_{k})}$ とする。$\bar B(x_{0},t^{\ast})\subset D_{0}$ なら、次が成り立つ。
+1. ニュートン法の点列 $(x_{k})$ は定義され続け、すべての $k$ で $\abs{x_{k+1}-x_{k}}\le t_{k+1}-t_{k}$、$x_{k}\in\bar B(x_{0},t^{\ast})$ である。
+2. $(t_{k})$ は単調増加で $t^{\ast}$ に収束し、$(x_{k})$ は $\bar B(x_{0},t^{\ast})$ のある点 $x^{\ast}$ に収束して、$F(x^{\ast})=0$、$\abs{x^{\ast}-x_{k}}\le t^{\ast}-t_{k}$ である。
+3. $h<\frac12$ なら $t^{\ast}-t_{k+1}\le\frac{\beta\gamma}{2\sqrt{1-2h}}(t^{\ast}-t_{k})^{2}$（2 次収束）で、$h=\frac12$ なら $t^{\ast}-t_{k}=2^{-k}t^{\ast}$ である。
+:::
+
+::: intuition
+1 次元の 2 次関数 $p$ は、$F$ の「最悪の場合」の模型である。$p$ の初期値、初期の傾き、曲がり具合は、$F$ の初期の残差、初期のヤコビ行列の逆、ヤコビ行列の変化率に合わせてある。$p$ にニュートン法を使ったときの一歩の長さが、$F$ に使ったときの一歩の長さを常に上回るので、1 次元の数列 $t_{k}$ が収束すれば、$\R^{n}$ の点列も収束する。$h\le\frac12$ は、最悪の場合の模型 $p$ がまだ実根をもつという条件である。
+:::
+
+::: proof
+**Step 1（優関数 $p$ の性質）.** 【主張：$p(t^{\ast})=0$、$0<t^{\ast}\le\frac{1}{\beta\gamma}$ で、$0\le t<t^{\ast}$ なら $p(t)>0$、$p'(t)<0$。】 $p(t)=0$ は $\beta\gamma t^{2}-2t+2\eta=0$ と同値で、根は $\frac{1\pm\sqrt{1-2h}}{\beta\gamma}$ である（$h\le\frac12$ から実根）。$\eta>0$ なら $h>0$ で $t^{\ast}>0$ である（$\eta=0$ なら $F(x_{0})=0$ で $x_{k}=x_{0}$ が続くので、以下 $\eta>0$ とする）。$\sqrt{1-2h}\ge0$ から $t^{\ast}\le\frac{1}{\beta\gamma}$ である。$p'(t)=\gamma t-\frac1\beta$ は $t<\frac{1}{\beta\gamma}$ で負である。$p(0)=\frac{\eta}{\beta}>0$ で、$[0,t^{\ast})$ に $p$ の根はないので、そこで $p>0$ である。
+
+**Step 2（数列 $t_{k}$）.** 【主張：$0\le t_{k}<t^{\ast}$、$t_{k}<t_{k+1}$、$t^{\ast}-t_{k+1}=\frac{\gamma(t^{\ast}-t_{k})^{2}}{2\abs{p'(t_{k})}}$ で、$t_{k}\to t^{\ast}$。】 $t_{k}\in[0,t^{\ast})$ と仮定する。Step 1 から $p(t_{k})>0$、$p'(t_{k})<0$ なので $t_{k+1}>t_{k}$ である。$p$ は 2 次式なので、$t_{k}$ のまわりの展開は厳密に
+$$
+0=p(t^{\ast})=p(t_{k})+p'(t_{k})(t^{\ast}-t_{k})+\frac{\gamma}{2}(t^{\ast}-t_{k})^{2}
+$$
+である。$t^{\ast}-t_{k+1}=t^{\ast}-t_{k}+\frac{p(t_{k})}{p'(t_{k})}=\frac{p'(t_{k})(t^{\ast}-t_{k})+p(t_{k})}{p'(t_{k})}$ に代入すると、分子は $-\frac{\gamma}{2}(t^{\ast}-t_{k})^{2}$ で、$p'(t_{k})<0$ から主張の式を得る。右辺は正なので $t_{k+1}<t^{\ast}$ で、帰納法が回る。$(t_{k})$ は単調増加で上に有界なので極限 $s\le t^{\ast}$ をもつ。$p(t_{k})=-p'(t_{k})(t_{k+1}-t_{k})$ で、$\abs{p'(t_{k})}\le\frac1\beta$、$t_{k+1}-t_{k}\to0$ なので $p(s)=\lim p(t_{k})=0$ である。$[0,t^{\ast})$ に根はないので $s=t^{\ast}$ である。
+
+**Step 3（帰納法の主張）.** 【主張：すべての $k$ で、(a) $DF(x_{k})$ は可逆で $\norm{DF(x_{k})^{-1}}\le-\frac{1}{p'(t_{k})}$、(b) $\abs{x_{k+1}-x_{k}}\le t_{k+1}-t_{k}$。】 $k=0$ では $-\frac{1}{p'(0)}=\beta$、$t_{1}-t_{0}=-\frac{p(0)}{p'(0)}=\eta$ なので、仮定そのものである。以下、$j\le k$ で (a) (b) が成り立つとして、$k+1$ で示す。
+
+**Step 4（点が球にとどまること）.** 【主張：$\abs{x_{k+1}-x_{0}}\le t_{k+1}<t^{\ast}$。】 (b) を $j=0,\dots,k$ で足して三角不等式を使えば $\abs{x_{k+1}-x_{0}}\le t_{k+1}-t_{0}=t_{k+1}$ で、Step 2 から $t_{k+1}<t^{\ast}$ である。特に $x_{k+1}\in\bar B(x_{0},t^{\ast})\subset D_{0}$ である。
+
+**Step 5（(a) の $k+1$ での成立）.** 【主張：$\norm{DF(x_{k+1})^{-1}}\le-\frac{1}{p'(t_{k+1})}$。】 $E\defeq DF(x_{0})^{-1}\bigl(DF(x_{k+1})-DF(x_{0})\bigr)$ とおくと、Step 4 とリプシッツ連続性から $\norm E\le\beta\gamma t_{k+1}<\beta\gamma t^{\ast}\le1$ である（Step 1）。\ref{num:perturbation-lemma} から $DF(x_{k+1})=DF(x_{0})(I+E)$ は可逆で
+$$
+\norm{DF(x_{k+1})^{-1}}\le\frac{\beta}{1-\beta\gamma t_{k+1}}=\frac{1}{\frac{1}{\beta}-\gamma t_{k+1}}=-\frac{1}{p'(t_{k+1})}
+$$
+である。
+
+**Step 6（残差の評価）.** 【主張：$\abs{F(x_{k+1})}\le p(t_{k+1})$。】 ニュートン法の定義から $F(x_{k})+DF(x_{k})(x_{k+1}-x_{k})=0$ なので、$F(x_{k+1})=F(x_{k+1})-F(x_{k})-DF(x_{k})(x_{k+1}-x_{k})$ である。$x_{k},x_{k+1}$ は凸集合 $D_{0}$ の点なので、\ref{num:jacobian-lipschitz-remainder} と (b) から $\abs{F(x_{k+1})}\le\frac{\gamma}{2}(t_{k+1}-t_{k})^{2}$ である。一方、$t_{k+1}$ の定義から $p(t_{k})+p'(t_{k})(t_{k+1}-t_{k})=0$ で、$p$ は 2 次式なので
+$$
+p(t_{k+1})=p(t_{k})+p'(t_{k})(t_{k+1}-t_{k})+\frac{\gamma}{2}(t_{k+1}-t_{k})^{2}=\frac{\gamma}{2}(t_{k+1}-t_{k})^{2}
+$$
+である。
+
+**Step 7（(b) の $k+1$ での成立）.** 【主張：$\abs{x_{k+2}-x_{k+1}}\le t_{k+2}-t_{k+1}$。】 Step 5 と Step 6 から $\abs{x_{k+2}-x_{k+1}}=\abs{DF(x_{k+1})^{-1}F(x_{k+1})}\le-\frac{p(t_{k+1})}{p'(t_{k+1})}=t_{k+2}-t_{k+1}$ である。これで帰納法が完結し、1 が示された。
+
+**Step 8（収束と解）.** 【主張：2。】 $m>k$ なら (b) から $\abs{x_{m}-x_{k}}\le t_{m}-t_{k}$ で、$(t_{k})$ は収束するのでコーシー列であり、$(x_{k})$ もコーシー列である。$\R^{n}$ は完備なので極限 $x^{\ast}$ があり、$m\to\infty$ として $\abs{x^{\ast}-x_{k}}\le t^{\ast}-t_{k}$ を得る。$k=0$ として $x^{\ast}\in\bar B(x_{0},t^{\ast})$ である。Step 6 から $\abs{F(x_{k})}\le p(t_{k})\to p(t^{\ast})=0$（$k\ge1$）で、$F$ は微分可能なので連続であり、$F(x^{\ast})=0$ である。
+
+**Step 9（速さ）.** 【主張：3。】 $p'$ は増加関数なので、$t_{k}<t^{\ast}$ から $\abs{p'(t_{k})}\ge\abs{p'(t^{\ast})}=\frac1\beta-\gamma t^{\ast}=\frac{\sqrt{1-2h}}{\beta}$ である。$h<\frac12$ なら、Step 2 の式から 3 の前半を得る。$h=\frac12$ なら $t^{\ast}=\frac{1}{\beta\gamma}$ で $\abs{p'(t_{k})}=\gamma(t^{\ast}-t_{k})$ なので、Step 2 の式は $t^{\ast}-t_{k+1}=\frac12(t^{\ast}-t_{k})$ となる。
+
+::: hypcheck
+- **$D_{0}$ の凸性と $\bar B(x_{0},t^{\ast})\subset D_{0}$**：Step 4〜6 で、点と線分がリプシッツ条件の成り立つ範囲にあることに使った。
+- **$h\le\frac12$**：Step 1 で $p$ が実根をもつことに使い、Step 2 と Step 8 の収束はすべてそれに依存する。
+- **$F(x_{0})$ や $DF(x_{0})$ 以外の解の情報**：一切使っていない。解の存在は結論として得られる。
+- **$\R^{n}$ の完備性**：Step 8 で使った。証明は、$\R^{n}$ をバナッハ空間に、行列を有界線形作用素に置き換えてもそのまま通る（ただし \ref{num:jacobian-lipschitz-remainder} のノルムに関する部分は、双対空間の汎関数による議論に置き換える必要がある）。
+:::
+:::
+
+::: remark
+\ref{num:kantorovich} の仮定の下で、解は $\bar B(x_{0},t^{\ast})$ の中で（$h<\frac12$ なら、さらに広い範囲で）ただ一つであることも知られている（ここでは証明しない）。この定理は、計算機で求めた近似解 $x_{0}$ の近くに真の解が確かに存在することを、$\beta,\eta,\gamma$ の上界を（区間演算などで）厳密に評価して示す「精度保証付き数値計算」の基本的な道具として使われていると一般に言われている。
+:::
+
+## 準ニュートン法 {#num:sec-ns-quasi-newton}
+
+ニュートン法は各段でヤコビ行列 $DF(x_{k})$（$n^{2}$ 個の偏導関数）を計算し、連立 1 次方程式を $O(n^{3})$ の演算で解く必要がある。準ニュートン法は、ヤコビ行列の近似 $B_{k}$ を前の段の情報から安く更新していく方法である。
+
+::: definition ブロイデン法 {#num:broyden-method keywords="quasi-Newton step B_k s_k = -F(x_k), x_{k+1} = x_k + s_k, y_k = F(x_{k+1}) - F(x_k), secant equation B_{k+1} s_k = y_k, Broyden's update B_{k+1} = B_k + (y_k - B_k s_k) s_k^T/(s_k^T s_k)" index="準ニュートン法|じゅんにゅーとんほう, 割線方程式|かっせんほうていしき, ブロイデン法|ぶろいでんほう" refname="ブロイデン法"}
+可逆な行列 $B_{k}$ を使って $B_{k}s_{k}=-F(x_{k})$ を解き、$x_{k+1}\defeq x_{k}+s_{k}$ とする方法を**準ニュートン法**という。$y_{k}\defeq F(x_{k+1})-F(x_{k})$ とおき、次の行列が満たすべき条件
+$$
+B_{k+1}s_{k}=y_{k}
+$$
+を**割線方程式**という。$s_{k}\neq0$ のとき
+$$
+B_{k+1}\defeq B_{k}+\frac{(y_{k}-B_{k}s_{k})s_{k}^{\top}}{s_{k}^{\top}s_{k}}
+$$
+と更新する方法を**ブロイデン法**という（C. G. Broyden, Math. Comp. 19 (1965) 577–593。2026-12-13 に書誌情報を AMS の記録の検索結果で確認）。
+:::
+
+::: intuition
+1 変数の割線法では、直前の 2 点を結ぶ直線の傾きを導関数の代わりに使った。多変数では、方向 $s_{k}$ に沿った変化 $y_{k}$ だけが新しく分かるので、その方向についてだけ正しく、他の方向については前の近似をそのまま残すように行列を直す。ブロイデンの更新は、$s_{k}$ に直交する方向では $B_{k+1}$ と $B_{k}$ が一致する、階数 $1$ の修正である。
+:::
+
+::: theorem ブロイデンの更新の最小変更性 {#num:broyden-least-change keywords="Broyden's update satisfies the secant equation and is the unique minimizer of ||B - B_k||_F over all B with B s_k = y_k; it agrees with B_k on the orthogonal complement of s_k" index="最小変更性|さいしょうへんこうせい" refname="ブロイデンの更新の最小変更性"}
+$s\neq0$、$y\in\R^{n}$、$n\times n$ 行列 $B_{0}$ について、$B_{+}\defeq B_{0}+\frac{(y-B_{0}s)s^{\top}}{s^{\top}s}$ とおく。
+1. $B_{+}s=y$ で、$s^{\top}w=0$ なら $B_{+}w=B_{0}w$ である。
+2. $B_{+}$ は、$Bs=y$ を満たす行列 $B$ のうちで $\norm{B-B_{0}}_{F}$ を最小にするただ一つの行列である。
+:::
+
+::: intuition
+割線方程式を満たす行列は無数にあり、その中で今までの近似から最も変化の小さいものを選ぶ。変化 $B-B_{0}$ は、$s$ 方向の情報だけで決まる部分（階数 $1$）を必ず含み、それ以外の成分を持つと余計に大きくなる。
+:::
+
+::: proof
+**Step 1（割線方程式と直交方向）.** 【主張：1。】 $B_{+}s=B_{0}s+(y-B_{0}s)\frac{s^{\top}s}{s^{\top}s}=y$ である。$s^{\top}w=0$ なら第 2 項は $w$ に $0$ を返すので $B_{+}w=B_{0}w$ である。
+
+**Step 2（フロベニウスノルムと射影）.** 【主張：任意の行列 $A$ と、$P\defeq\frac{ss^{\top}}{s^{\top}s}$ について $\norm{AP}_{F}\le\norm{A}_{F}$。】 $A$ の第 $i$ 行を $a_{i}^{\top}$ とすると、$AP$ の第 $i$ 行は $(Pa_{i})^{\top}$ である（$P$ は対称）。$P$ は $s$ の張る直線への直交射影なので $\abs{Pa_{i}}\le\abs{a_{i}}$ であり、二乗して $i$ について足せばよい。
+
+**Step 3（最小性）.** 【主張：$Bs=y$ なら $\norm{B_{+}-B_{0}}_{F}\le\norm{B-B_{0}}_{F}$。】 $Bs=y$ から $y-B_{0}s=(B-B_{0})s$ なので、$B_{+}-B_{0}=(B-B_{0})P$ である。Step 2 から主張を得る。
+
+**Step 4（一意性）.** 【主張：最小値を与える行列は $B_{+}$ だけ。】 割線方程式を満たす $B,B'$ がともに最小値 $\mu$ を与えたとする。$\frac12(B+B')$ も割線方程式を満たすので $\norm{\frac12(B+B')-B_{0}}_{F}\ge\mu$ である。フロベニウスノルムは内積から来るので中線定理が成り立ち、$U\defeq B-B_{0}$、$U'\defeq B'-B_{0}$ について
+$$
+\Bigl\lVert\frac{U+U'}{2}\Bigr\rVert_{F}^{2}=\frac{\norm U_{F}^{2}+\norm{U'}_{F}^{2}}{2}-\Bigl\lVert\frac{U-U'}{2}\Bigr\rVert_{F}^{2}=\mu^{2}-\frac14\norm{B-B'}_{F}^{2}
+$$
+である。左辺は $\mu^{2}$ 以上なので $B=B'$ である。Step 3 から $B_{+}$ は最小値を与えるので、それがただ一つの最小点である。
+
+::: hypcheck
+- **$s\neq0$**：更新式の割り算と、$P$ の定義に使った。
+- **フロベニウスノルムであること**：Step 2 の行ごとの計算と、Step 4 の中線定理に使った。作用素ノルム $\norm{\cdot}_{2}$ でも $B_{+}$ は最小値を与える（$\norm{AP}_{2}\le\norm A_{2}$ による）が、一意性は一般に失われる。
+:::
+:::
+
+::: lemma シャーマン–モリソンの公式 {#num:sherman-morrison keywords="for invertible A and vectors u, v, A + u v^T is invertible iff 1 + v^T A^{-1} u != 0, and then (A + u v^T)^{-1} = A^{-1} - A^{-1} u v^T A^{-1}/(1 + v^T A^{-1} u)" index="シャーマン–モリソンの公式|しゃーまんもりそんのこうしき" refname="シャーマン–モリソンの公式"}
+$A$ を可逆な $n\times n$ 行列、$u,v\in\R^{n}$ とする。$A+uv^{\top}$ が可逆であることと $1+v^{\top}A^{-1}u\neq0$ は同値で、このとき
+$$
+(A+uv^{\top})^{-1}=A^{-1}-\frac{A^{-1}uv^{\top}A^{-1}}{1+v^{\top}A^{-1}u}
+$$
+である。
+:::
+
+::: intuition
+階数 $1$ の修正をした行列の逆は、元の逆の階数 $1$ の修正で書ける。ブロイデン法で $B_{k}^{-1}$ を直接更新すれば、各段で連立 1 次方程式を解き直す $O(n^{3})$ の手間が、行列とベクトルの積の $O(n^{2})$ で済む。
+:::
+
+::: proof
+**Step 1（十分性）.** 【主張：$\sigma\defeq1+v^{\top}A^{-1}u\neq0$ なら、右辺 $C$ は $A+uv^{\top}$ の逆。】 直接掛けると、$v^{\top}A^{-1}u=\sigma-1$ がスカラーであることから
+$$
+(A+uv^{\top})C=I+uv^{\top}A^{-1}-\frac{uv^{\top}A^{-1}+u(\sigma-1)v^{\top}A^{-1}}{\sigma}=I+uv^{\top}A^{-1}-\frac{\sigma\,uv^{\top}A^{-1}}{\sigma}=I
+$$
+である。正方行列では右逆は逆行列である。
+
+**Step 2（必要性）.** 【主張：$\sigma=0$ なら $A+uv^{\top}$ は可逆でない。】 $\sigma=0$ なら $u\neq0$ で（$u=0$ なら $\sigma=1$）、$z\defeq A^{-1}u\neq0$ について $(A+uv^{\top})z=u+u(v^{\top}A^{-1}u)=\sigma u=0$ である。
+
+::: hypcheck
+- **$A$ の可逆性**：両方の Step で $A^{-1}$ を使った。
+:::
+:::
+
+::: theorem デニス–モレの条件 {#num:dennis-more keywords="for a quasi-Newton sequence x_k -> x* with x_k != x*, F(x*) = 0, DF(x*) invertible and DF Lipschitz near x*: if ||(B_k - DF(x*)) s_k||/|s_k| -> 0 then the convergence is superlinear" index="デニス–モレの条件|でにすもれのじょうけん, 超 1 次収束（多変数）|ちょういちじしゅうそくたへんすう" refname="デニス–モレの条件"}
+$F(x^{\ast})=0$、$J_{\ast}\defeq DF(x^{\ast})$ は可逆で $\norm{J_{\ast}^{-1}}\le\beta$、$DF$ は $\bar B(x^{\ast},\rho)\subset D$ 上でリプシッツ連続（定数 $\gamma$）とする。可逆行列 $B_{k}$ による準ニュートン法の点列 $(x_{k})$ が $x^{\ast}$ に収束し、すべての $k$ で $x_{k}\neq x^{\ast}$、$s_{k}\neq0$ で、
+$$
+\lim_{k\to\infty}\frac{\abs{(B_{k}-J_{\ast})s_{k}}}{\abs{s_{k}}}=0
+$$
+なら、$\frac{\abs{e_{k+1}}}{\abs{e_{k}}}\to0$（超 1 次収束）である。
+:::
+
+::: intuition
+近似行列 $B_{k}$ がヤコビ行列そのものに収束する必要はなく、実際に進む方向 $s_{k}$ についてだけ正しくなっていけば、ニュートン法並みの速さ（超 1 次）が得られる。ブロイデン法は割線方程式で方向 $s_{k}$ の情報を取り込むので、この条件を満たすことが示せる（ここでは証明しない。下の注意を参照）。
+:::
+
+::: proof
+**Step 1（誤差の式）.** 【主張：$J_{\ast}e_{k+1}=-(B_{k}-J_{\ast})s_{k}-\bigl(F(x_{k})-F(x^{\ast})-J_{\ast}e_{k}\bigr)$。】 $B_{k}s_{k}=-F(x_{k})$ と $s_{k}=e_{k+1}-e_{k}$ から
+$$
+(B_{k}-J_{\ast})s_{k}=-F(x_{k})-J_{\ast}e_{k+1}+J_{\ast}e_{k}
+$$
+で、$F(x^{\ast})=0$ を使って移項すれば主張を得る。
+
+**Step 2（評価）.** 【主張：$\varepsilon_{k}\defeq\frac{\abs{(B_{k}-J_{\ast})s_{k}}}{\abs{s_{k}}}$ とおくと、$x_{k}\in\bar B(x^{\ast},\rho)$ なら $\abs{e_{k+1}}\le\beta\varepsilon_{k}\bigl(\abs{e_{k}}+\abs{e_{k+1}}\bigr)+\frac{\beta\gamma}{2}\abs{e_{k}}^{2}$。】 Step 1 に $J_{\ast}^{-1}$ を掛けてノルムをとり、\ref{num:jacobian-lipschitz-remainder}（$x=x^{\ast}$、$y=x_{k}$、線分は閉球に含まれる）と $\abs{s_{k}}\le\abs{e_{k}}+\abs{e_{k+1}}$ を使う。
+
+**Step 3（極限）.** 【主張：$\frac{\abs{e_{k+1}}}{\abs{e_{k}}}\to0$。】 $x_{k}\to x^{\ast}$ なので十分大きな $k$ で $x_{k}\in\bar B(x^{\ast},\rho)$ で、$\varepsilon_{k}\to0$ なので $\beta\varepsilon_{k}<1$ である。Step 2 を $\abs{e_{k+1}}$ について解いて $\abs{e_{k}}>0$ で割ると
+$$
+\frac{\abs{e_{k+1}}}{\abs{e_{k}}}\le\frac{\beta\varepsilon_{k}+\frac{\beta\gamma}{2}\abs{e_{k}}}{1-\beta\varepsilon_{k}}
+$$
+で、右辺は $0$ に収束する。
+
+::: hypcheck
+- **$J_{\ast}$ の可逆性**：Step 2 で $J_{\ast}^{-1}$ を掛けることに使った。
+- **リプシッツ連続性**：Step 2 で 1 次近似の誤差を $\abs{e_{k}}^{2}$ で抑えるのに使った。$DF$ が $x^{\ast}$ で連続なだけでも、その誤差は $o(\abs{e_{k}})$ なので結論は成り立つ（その場合は \ref{num:jacobian-lipschitz-remainder} の代わりに微分可能性の定義を使う）。
+- **収束 $x_{k}\to x^{\ast}$**：仮定として使った。この定理は収束の速さについての主張で、収束そのものは保証しない。
+- **$s_{k}\neq0$**：$\varepsilon_{k}$ の定義に使った。$s_{k}=0$ なら $F(x_{k})=0$ である。
+:::
+:::
+
+::: remark
+デニス–モレの条件は、実は超 1 次収束の必要十分条件でもあり（J. E. Dennis, J. J. Moré, Math. Comp. 28 (1974) 549–560）、ブロイデン法は、$x_{0}$ が解に、$B_{0}$ が $J_{\ast}$ に十分近ければ定義され続けて超 1 次収束することが知られている（C. G. Broyden, J. E. Dennis, J. J. Moré, IMA J. Appl. Math. 12 (1973) 223–245）。いずれもここでは証明しない（書誌情報は 2026-12-13 に出版社の記録の検索結果で確認）。ブロイデン法は一般に $B_{k}\to J_{\ast}$ とはならないので、「方向についてだけ正しくなる」というデニス–モレの条件の形が本質的である。
+:::
+
+## 問題 {#num:sec-ns-problems}
+
+::: problem {#num:prob-ns-circle-line}
+$F(x,y)\defeq(x^{2}+y^{2}-2,\ x-y)$ の零点 $(1,1)$ をニュートン法で求める。$x_{0}=(2,0)$ から 3 回反復し、$e_{k}$ の大きさを求めよ。$k\ge1$ で点が直線 $x=y$ 上にあることを使って、2 次収束の漸近誤差定数を求めよ。
+:::
+
+::: solution
+$DF(x,y)=\begin{pmatrix}2x&2y\\1&-1\end{pmatrix}$ である。$x_{0}=(2,0)$ では $F=(2,2)$ で、$4s_{1}=-2$、$s_{1}-s_{2}=-2$ から $s=(-0.5,1.5)$、$x_{1}=(1.5,1.5)$ である。$x=y=t$ の点では $F=(2t^{2}-2,0)$、$DF=\begin{pmatrix}2t&2t\\1&-1\end{pmatrix}$ で、第 2 式から $s_{1}=s_{2}$、第 1 式から $4ts_{1}=-(2t^{2}-2)$ なので、新しい点も直線上にあり、$t\mapsto t-\frac{t^{2}-1}{2t}$ という 1 変数 $t^{2}-1$ のニュートン法になる。$t_{1}=1.5$、$t_{2}=\frac{13}{12}\approx1.0833$、$t_{3}=\frac{313}{312}\approx1.003205$ である。$\abs{e_{k}}=\sqrt2\abs{t_{k}-1}$ なので、$\abs{e_{1}}\approx0.707$、$\abs{e_{2}}\approx0.118$、$\abs{e_{3}}\approx4.5\times10^{-3}$ である。1 変数では $t_{k+1}-1=\frac{(t_{k}-1)^{2}}{2t_{k}}$ なので、$\frac{\abs{e_{k+1}}}{\abs{e_{k}}^{2}}=\frac{\sqrt2(t_{k}-1)^{2}/(2t_{k})}{2(t_{k}-1)^{2}}=\frac{1}{2\sqrt2\,t_{k}}\to\frac{1}{2\sqrt2}\approx0.354$ である。
+:::
+
+::: problem {#num:prob-ns-kantorovich-sharp}
+$f(x)=x^{2}-2$（$n=1$）、$x_{0}=1.5$ に \ref{num:kantorovich} を使い、$\beta,\gamma,\eta,h,t^{\ast}$ を求めよ。さらに $\abs{x_{0}-\sqrt2}=t^{\ast}$、つまり誤差の評価が等号で成り立つことを示せ。
+:::
+
+::: solution
+$f'(x)=2x$ は定数 $\gamma=2$ でリプシッツ連続である。$f'(1.5)=3$ なので $\beta=\frac13$、$f(1.5)=0.25$ なので $\eta=\frac{0.25}{3}=\frac1{12}$ である。$h=\frac13\cdot2\cdot\frac1{12}=\frac1{18}\le\frac12$ で、$t^{\ast}=\frac{1-\sqrt{1-1/9}}{2/3}=\frac32\Bigl(1-\frac{2\sqrt2}{3}\Bigr)=\frac32-\sqrt2\approx0.0858$ である。したがって $t^{\ast}=1.5-\sqrt2=\abs{x_{0}-\sqrt2}$ で、$k=0$ の評価 $\abs{x^{\ast}-x_{0}}\le t^{\ast}-t_{0}$ は等号で成り立つ。理由は、$p(t)=t^{2}-3t+\frac14$ が $f(x_{0}-t)=(1.5-t)^{2}-2$ に一致する、つまり 2 次関数 $f$ は自身が最悪の場合の模型になっていることにある。実際、ニュートン法の点列も $x_{k}=x_{0}-t_{k}$ となり、すべての $k$ で等号が成り立つ。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{num:jacobian-lipschitz-remainder} は $DF$ の連続性を別に仮定せず、積分も使わない。\ref{num:newton-systems-local} と \ref{num:kantorovich} は $F$ の 2 階微分の存在を仮定せず、ヤコビ行列のリプシッツ連続性だけを使う。\ref{num:dennis-more} はリプシッツ連続性を $x^{\ast}$ での微分可能性に弱められる。
+
+**変形と一般化.** \ref{num:kantorovich} は証明をほとんど変えずにバナッハ空間の非線形作用素方程式に拡張でき、もともとカントロヴィッチはその形で示したとされる。ヤコビ行列を $DF(x_{0})$ に固定して更新しない簡易ニュートン法についても、同様の条件で 1 次収束が示せる（ここでは証明しない）。初期点が遠い場合には、ステップ幅を残差 $\abs{F}$ が減るように調節する直線探索や信頼領域法で大域的な収束を図るのが一般的であると言われている（ここでは扱わない）。最適化の文脈では、対称性を保つ BFGS 更新が準ニュートン法の代表として広く使われている（ここでは扱わない）。
+
+**高い視点から.** ニュートン法は「線形化して解く」という操作の繰り返しで、微分 $DF(x)$ は点 $x$ での接空間の間の線形写像である。カントロヴィッチの定理は、無限次元の問題の振る舞いを 1 次元の 2 次関数という単純な模型に写し、模型の収束から本体の収束を引き出す「優関数の方法」の典型例で、常微分方程式の解の存在の証明における優級数の方法と同じ発想である。比喩で言えば、暗闇の中の山道を下るとき、その道がどの地点でも、ある決まった形の滑り台より急には曲がらないと分かっていれば、滑り台を滑り降りる距離を計算するだけで、自分が必ず谷底にたどり着き、その距離も滑り台の長さ以下であると分かる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
