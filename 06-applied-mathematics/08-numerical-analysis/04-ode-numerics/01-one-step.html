@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一段法の収束 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/04-ode-numerics/01-one-step.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 一段法の収束 {#num:page-one-step keywords="initial value problem y' = f(t,y), one-step method y_{n+1} = y_n + h Phi(t_n, y_n, h), increment function, explicit Euler method, local truncation error, consistency of order p, Lipschitz stability of the increment function, discrete Gronwall inequality, global error bound e^{Lambda T} |e_0| + (e^{Lambda T} - 1)/Lambda (tau(h) + eps/h), convergence from consistency and stability, Phi(t,y,0) = f(t,y), Euler method has order 1, effect of rounding errors and the optimal step size, Heun's method order 2 on linear problems"}
+
+常微分方程式の初期値問題 $y'=f(t,y)$、$y(t_{0})=y_{0}$ の解を、時刻を刻み幅 $h$ で区切った格子点での近似値の列として計算するのが、常微分方程式の数値解法である。このページでは、次の格子点の値を直前の格子点の値だけから計算する一段法を扱う。一段法の局所的な誤差（局所打ち切り誤差）が $h^{p}$ の速さで小さくなり（整合性）、方法を定める関数が $y$ についてリプシッツ連続であれば（安定性）、格子全体での誤差も $h^{p}$ の速さで $0$ に近づくこと（収束）を証明する。この「整合性と安定性から収束」という構造は、数値解析の多くの場面に現れる。さらに、各段の丸め誤差を考えると、刻み幅を小さくしすぎるとかえって精度が落ちることも示す。
+
+## 記法と定義の確認 {#num:sec-os-notation}
+
+::: notation
+- $\R^{d}$ のノルムは最大値ノルム $\abs{y}\defeq\max_{i}\abs{y_{i}}$ とする。
+- $f\colon[t_{0},T]\times\R^{d}\to\R^{d}$ は連続で、$y$ について定数 $L$ でリプシッツ連続、すなわち $\abs{f(t,y)-f(t,z)}\le L\abs{y-z}$ とする（\ref{ode:lipschitz-condition}）。初期値問題 $y'=f(t,y)$、$y(t_{0})=y_{0}$ の解 $y$ が $[t_{0},T]$ 上に存在するとする（局所的な存在と一意性は \ref{ode:picard-lindelof}）。
+- $N\ge1$ について $h\defeq\frac{T-t_{0}}{N}$、$t_{n}\defeq t_{0}+nh$（$0\le n\le N$）とする。
+- \ref{calc:taylor-lagrange}、\ref{calc:mean-value-theorem} を使う。
+:::
+
+## 一段法と局所打ち切り誤差 {#num:sec-os-definitions}
+
+::: definition 一段法と局所打ち切り誤差 {#num:one-step-method keywords="one-step method y_{n+1} = y_n + h Phi(t_n, y_n, h) with increment function Phi; explicit Euler Phi = f; local truncation error tau_{n+1}(h) = (y(t_{n+1}) - y(t_n))/h - Phi(t_n, y(t_n), h); consistent if max_n |tau_n(h)| -> 0, consistent of order p if max_n |tau_n(h)| <= C h^p; global error e_n = y(t_n) - y_n" index="一段法|いちだんほう, オイラー法|おいらーほう, 局所打ち切り誤差|きょくしょうちきりごさ, 整合性（数値解法）|せいごうせいすうちかいほう" refname="一段法と局所打ち切り誤差"}
+連続関数 $\Phi\colon[t_{0},T]\times\R^{d}\times[0,h_{0}]\to\R^{d}$（**増分関数**）を使って
+$$
+y_{n+1}\defeq y_{n}+h\,\Phi(t_{n},y_{n},h)\qquad(0\le n\le N-1)
+$$
+で近似値の列を作る方法を**一段法**という。$\Phi(t,y,h)\defeq f(t,y)$ のものを（陽的）**オイラー法**という。真の解を代入したときのずれ
+$$
+\tau_{n+1}(h)\defeq\frac{y(t_{n+1})-y(t_{n})}{h}-\Phi(t_{n},y(t_{n}),h)
+$$
+を**局所打ち切り誤差**、$\tau(h)\defeq\max_{1\le n\le N}\abs{\tau_{n}(h)}$ とする。$h\to0$ で $\tau(h)\to0$ のとき**整合的**といい、$\tau(h)\le Ch^{p}$（$C$ は $h$ によらない）のとき**次数 $p$ で整合的**という。$e_{n}\defeq y(t_{n})-y_{n}$ を**大域誤差**という。
+:::
+
+::: intuition
+局所打ち切り誤差は、真の解の上から一歩だけ方法を使ったときに生じるずれ（を $h$ で割ったもの）である。大域誤差は、そのずれが $N$ 歩の間に積み重なり、さらに前の歩のずれが後の歩で増幅されたものである。収束の解析とは、局所的なずれの積み重なり方を制御することである。
+:::
+
+## 整合性と安定性から収束 {#num:sec-os-convergence}
+
+::: theorem 一段法の収束 {#num:one-step-convergence keywords="if Phi is Lipschitz in y with constant Lambda > 0 and the computed values satisfy y~_{n+1} = y~_n + h Phi(t_n, y~_n, h) + delta_{n+1} with |delta_n| <= eps, then |y(t_n) - y~_n| <= e^{Lambda(t_n - t_0)} |e_0| + (e^{Lambda(t_n - t_0)} - 1)/Lambda (tau(h) + eps/h); consistency plus stability implies convergence, with order p" index="一段法の収束|いちだんほうのしゅうそく, 離散グロンウォールの不等式|りさんぐろんうぉーるのふとうしき" refname="一段法の収束"}
+増分関数 $\Phi$ が $y$ について定数 $\Lambda>0$ でリプシッツ連続、すなわち $\abs{\Phi(t,y,h)-\Phi(t,z,h)}\le\Lambda\abs{y-z}$ とする。実際に計算された値 $\tilde y_{n}$ が、各段の誤差（丸め誤差など）$\delta_{n}$ を含めて
+$$
+\tilde y_{n+1}=\tilde y_{n}+h\,\Phi(t_{n},\tilde y_{n},h)+\delta_{n+1},\qquad\abs{\delta_{n}}\le\varepsilon
+$$
+を満たすとする。$\tilde e_{n}\defeq y(t_{n})-\tilde y_{n}$ とすると、$0\le n\le N$ で
+$$
+\abs{\tilde e_{n}}\le e^{\Lambda(t_{n}-t_{0})}\abs{\tilde e_{0}}+\frac{e^{\Lambda(t_{n}-t_{0})}-1}{\Lambda}\Bigl(\tau(h)+\frac{\varepsilon}{h}\Bigr)
+$$
+が成り立つ。特に $\varepsilon=0$、$\tilde e_{0}=0$ なら、方法が整合的なら $\max_{n}\abs{e_{n}}\to0$（**収束**）で、次数 $p$ で整合的なら $\max_{n}\abs{e_{n}}\le\frac{e^{\Lambda(T-t_{0})}-1}{\Lambda}Ch^{p}$ である。
+:::
+
+::: intuition
+一歩ごとに、それまでの誤差は高々 $1+h\Lambda$ 倍に増幅され、新たに $h\tau+\delta$ の誤差が加わる。$(1+h\Lambda)^{n}\le e^{\Lambda nh}$ なので、増幅は有限の時間区間では指数関数的な定数倍にとどまり、局所的な誤差の総和 $N\cdot h\tau=(T-t_{0})\tau$ と同程度の大域誤差しか生じない。丸め誤差 $\varepsilon$ は歩数 $N\propto\frac1h$ に比例して積み重なるので、$\frac{\varepsilon}{h}$ の形で効く。
+:::
+
+::: proof
+**Step 1（1 歩の誤差の漸化式）.** 【主張：$\abs{\tilde e_{n+1}}\le(1+h\Lambda)\abs{\tilde e_{n}}+h\tau(h)+\varepsilon$。】 局所打ち切り誤差の定義から $y(t_{n+1})=y(t_{n})+h\Phi(t_{n},y(t_{n}),h)+h\tau_{n+1}(h)$ である。計算値の式を引くと
+$$
+\tilde e_{n+1}=\tilde e_{n}+h\bigl(\Phi(t_{n},y(t_{n}),h)-\Phi(t_{n},\tilde y_{n},h)\bigr)+h\tau_{n+1}(h)-\delta_{n+1}
+$$
+で、リプシッツ連続性と三角不等式から主張を得る。
+
+**Step 2（離散グロンウォールの不等式）.** 【主張：$a_{n+1}\le(1+h\Lambda)a_{n}+b$（$a_{n}\ge0$、$b\ge0$）なら $a_{n}\le(1+h\Lambda)^{n}a_{0}+\frac{(1+h\Lambda)^{n}-1}{h\Lambda}b$。】 $n$ についての帰納法による。$n=0$ では等式である。$n$ で成り立てば
+$$
+a_{n+1}\le(1+h\Lambda)^{n+1}a_{0}+\frac{(1+h\Lambda)^{n+1}-(1+h\Lambda)}{h\Lambda}b+b=(1+h\Lambda)^{n+1}a_{0}+\frac{(1+h\Lambda)^{n+1}-1}{h\Lambda}b
+$$
+である。
+
+**Step 3（指数関数による評価）.** 【主張：定理の不等式。】 Step 2 を $a_{n}=\abs{\tilde e_{n}}$、$b=h\tau(h)+\varepsilon$ で使う。$x\ge0$ で $1+x\le e^{x}$ なので $(1+h\Lambda)^{n}\le e^{\Lambda nh}=e^{\Lambda(t_{n}-t_{0})}$ であり、$\frac{b}{h\Lambda}=\frac{1}{\Lambda}\bigl(\tau(h)+\frac{\varepsilon}{h}\bigr)$ である。
+
+**Step 4（収束と次数）.** 【主張：後半の主張。】 $\varepsilon=0$、$\tilde e_{0}=0$ では、Step 3 から $\max_{n}\abs{e_{n}}\le\frac{e^{\Lambda(T-t_{0})}-1}{\Lambda}\tau(h)$ で、右辺は整合性から $0$ に収束し、次数 $p$ で整合的なら $Ch^{p}$ の定数倍である。
+
+::: hypcheck
+- **$\Phi$ の $y$ についてのリプシッツ連続性（安定性）**：Step 1 で前の段の誤差の増幅を $1+h\Lambda$ 倍に抑えるのに使った。これが本質的な安定性の条件である。
+- **整合性**：Step 4 で $\tau(h)\to0$ に使った。
+- **区間が有界であること**：Step 3 の定数 $e^{\Lambda(T-t_{0})}$ が有限であることに使った。長い時間区間では、この評価は急速に悲観的になる。
+- **$f$ のリプシッツ連続性**：この定理では直接は使わず、$\Phi$ の性質として仮定した。オイラー法では $\Phi=f$ なので $\Lambda=L$ である。
+:::
+:::
+
+::: proposition 整合性の判定とオイラー法の次数 {#num:euler-order keywords="a one-step method with continuous Phi is consistent iff Phi(t, y, 0) = f(t, y) along the solution (sufficient: for all t, y); explicit Euler has tau(h) <= (h/2) max |y''| when y is C^2, so it converges with order 1 and error <= (e^{L(T-t_0)} - 1)/L (h/2) max |y''|" index="オイラー法の次数|おいらーほうのじすう" refname="整合性の判定とオイラー法の次数"}
+1. $\Phi$ が連続で、すべての $t,y$ で $\Phi(t,y,0)=f(t,y)$ なら、一段法は整合的である。
+2. 解 $y$ が $C^{2}$ 級なら、オイラー法は $\tau(h)\le\frac{h}{2}\max_{[t_{0},T]}\abs{y''}$ を満たし、次数 $1$ で整合的である。したがって $\max_{n}\abs{e_{n}}\le\frac{e^{L(T-t_{0})}-1}{L}\cdot\frac{h}{2}\max\abs{y''}$ である（$L>0$）。
+:::
+
+::: intuition
+増分関数は、刻み幅が $0$ の極限で微分方程式の右辺そのものになっていれば、少なくとも正しい方向に進む。オイラー法は解を接線で延ばすので、一歩のずれは解の曲がり（2 階導関数）と $h^{2}$ の積程度で、それを $h$ で割った局所打ち切り誤差は $h$ に比例する。
+:::
+
+::: proof
+**Step 1（整合性）.** 【主張：1。】 各成分 $i$ について、\ref{calc:mean-value-theorem} の 3 から $\theta\in(0,1)$ で $\frac{y_{i}(t_{n+1})-y_{i}(t_{n})}{h}=y_{i}'(t_{n}+\theta h)=f_{i}(t_{n}+\theta h,y(t_{n}+\theta h))$ である（$\theta$ は $i$ と $n$ に依存する）。したがって
+$$
+\abs{\tau_{n+1}(h)}\le\max_{i}\sup_{0\le s\le h}\bigl\lvert f_{i}(t_{n}+s,y(t_{n}+s))-\Phi_{i}(t_{n},y(t_{n}),h)\bigr\rvert
+$$
+である。関数 $(t,s,h)\mapsto f(t+s,y(t+s))-\Phi(t,y(t),h)$ は $\{(t,s,h):t_{0}\le t\le t+s\le T,\ 0\le s\le h\le h_{0}\}$ （コンパクト集合）上で連続なので一様連続であり、$s=h=0$ では仮定から $0$ である。したがって右辺は $n$ について一様に、$h\to0$ で $0$ に収束する。
+
+**Step 2（オイラー法の局所打ち切り誤差）.** 【主張：$\abs{\tau_{n+1}(h)}\le\frac h2\max\abs{y''}$。】 各成分に \ref{calc:taylor-lagrange} を $n=1$ で使うと、$y_{i}(t_{n+1})=y_{i}(t_{n})+hy_{i}'(t_{n})+\frac{h^{2}}{2}y_{i}''(\xi_{i})$ で、$y_{i}'(t_{n})=f_{i}(t_{n},y(t_{n}))=\Phi_{i}(t_{n},y(t_{n}),h)$ なので、$\tau_{n+1,i}=\frac h2y_{i}''(\xi_{i})$ である。最大値ノルムをとればよい。
+
+**Step 3（大域誤差）.** 【主張：2 の後半。】 オイラー法の増分関数 $f$ は定数 $L$ でリプシッツ連続なので、\ref{num:one-step-convergence} を $\Lambda=L$、$\varepsilon=0$、$\tilde e_{0}=0$ で使えばよい。
+
+::: hypcheck
+- **$\Phi$ の連続性**：Step 1 の一様連続性に使った。
+- **解の $C^{2}$ 級**：Step 2 で使った。$f$ が $C^{1}$ 級なら、$y''=\partial_{t}f+(\partial_{y}f)f$ から解は $C^{2}$ 級になる。
+- **最大値ノルム**：Step 1 と Step 2 で成分ごとの平均値の定理とテイラーの定理を使うのに便利だった。有限次元ではどのノルムでも、定数を変えれば同じ結論が成り立つ。
+:::
+:::
+
+::: remark
+\ref{num:one-step-convergence} の評価で $\tau(h)\le Ch^{p}$、$\tilde e_{0}=0$ とすると、誤差の上界は $\frac{e^{\Lambda(T-t_{0})}-1}{\Lambda}\bigl(Ch^{p}+\frac{\varepsilon}{h}\bigr)$ で、これは $h=\bigl(\frac{\varepsilon}{pC}\bigr)^{1/(p+1)}$ で最小になる。つまり、各段の丸め誤差 $\varepsilon$ があると、刻み幅を小さくしすぎると歩数が増えて丸め誤差が積み重なり、かえって精度が落ちる。ただし、上界の最小点が実際の誤差の最小点と一致する保証はなく、丸め誤差は実際には打ち消し合うことも多いので、これはあくまで最悪の場合の目安である。
+:::
+
+::: example 線形の問題での一段法 {#num:one-step-linear-example keywords="for y' = lambda y, Euler gives y_n = (1 + h lambda)^n y_0 and Heun's method Phi = (f(t,y) + f(t+h, y + h f(t,y)))/2 gives (1 + h lambda + h^2 lambda^2/2)^n y_0 with local truncation error O(h^2)" index="ホイン法|ほいんほう" refname="線形の問題での一段法"}
+$y'=\lambda y$（$\lambda\in\R$）、$y(0)=1$ の解は $e^{\lambda t}$ である。オイラー法では $y_{n+1}=(1+h\lambda)y_{n}$ なので $y_{n}=(1+h\lambda)^{n}$ である。**ホイン法** $\Phi(t,y,h)\defeq\frac12\bigl(f(t,y)+f(t+h,y+hf(t,y))\bigr)$ では $\Phi=\lambda y\bigl(1+\frac{h\lambda}{2}\bigr)$ で、$y_{n+1}=\bigl(1+h\lambda+\frac{h^{2}\lambda^{2}}{2}\bigr)y_{n}$ である。局所打ち切り誤差は、$e^{\lambda t_{n}}$ を括り出すと
+$$
+\tau_{n+1}(h)=e^{\lambda t_{n}}\Bigl(\frac{e^{h\lambda}-1}{h}-\lambda-\frac{h\lambda^{2}}{2}\Bigr)
+$$
+で、$e^{h\lambda}$ のテイラー展開から括弧内は $\frac{h^{2}\lambda^{3}}{6}e^{\theta h\lambda}$（$0<\theta<1$）であり、$T$ までの区間で $\tau(h)\le\frac{h^{2}\abs\lambda^{3}}{6}e^{2\abs\lambda T}$、つまり次数 $2$ で整合的である。ホイン法の増分関数は $\Lambda=L+\frac{h_{0}L^{2}}{2}$ でリプシッツ連続なので、\ref{num:one-step-convergence} から次数 $2$ で収束する。
+:::
+
+::: intuition
+ホイン法は、まずオイラー法で一歩先を予想し、その点での傾きと出発点での傾きの平均を使って一歩進む。傾きを区間の両端で平均することで、台形則と同様に誤差の主要項が打ち消される。
+:::
+
+## 問題 {#num:sec-os-problems}
+
+::: problem {#num:prob-os-euler-exp}
+$y'=y$、$y(0)=1$ を $[0,1]$ でオイラー法で解くと $y_{N}=(1+\frac1N)^{N}$ となることを示せ。\ref{num:euler-order} の誤差の上界と、実際の誤差 $e-(1+\frac1N)^{N}$ を $N=10,100,1000$ で比べよ。
+:::
+
+::: solution
+\ref{num:one-step-linear-example} で $\lambda=1$、$h=\frac1N$ とすればよい。$L=1$、$\max_{[0,1]}\abs{y''}=e$ なので、上界は $(e-1)\cdot\frac{e}{2N}\approx\frac{2.335}{N}$ である。実際の誤差は $N=10,100,1000$ でそれぞれ約 $0.1245$、$0.01347$、$0.001358$ で（倍精度で計算）、$N$ 倍すると $1.245$、$1.347$、$1.358$ と $\frac e2\approx1.359$ に近づく。上界は実際の誤差の約 $1.7$ 倍で、1 次収束であることも、定数の大きさの程度も正しく捉えている。
+:::
+
+::: problem {#num:prob-os-stability-needed}
+$d=1$、$f(t,y)=0$（解は定数 $y_{0}$）とし、増分関数 $\Phi(t,y,h)\defeq\frac yh$（$h>0$）を考える。この方法は整合的か、また収束するか。\ref{num:one-step-convergence} のどの仮定が満たされていないか述べよ。
+:::
+
+::: solution
+$\Phi(t,y,h)=\frac yh$ は $h=0$ で定義されず、\ref{num:euler-order} の 1 の判定は使えない。局所打ち切り誤差は $\tau_{n+1}=\frac{y_{0}-y_{0}}{h}-\frac{y_{0}}{h}=-\frac{y_{0}}{h}$ で、$y_{0}\neq0$ なら整合的でない。実際 $y_{n+1}=y_{n}+h\cdot\frac{y_{n}}{h}=2y_{n}$ なので $y_{N}=2^{N}y_{0}$ で、$N\to\infty$ で発散し、収束しない。リプシッツ定数は $\Lambda=\frac1h$ で、$h$ によらない定数で抑えられないので、安定性の仮定も満たされない（$e^{\Lambda T}=e^{T/h}$ が発散する）。整合性と安定性のどちらが欠けても収束は保証されない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{num:one-step-convergence} は $f$ について何も仮定せず、増分関数 $\Phi$ のリプシッツ連続性と局所打ち切り誤差の大きさだけを使う。刻み幅が一定であることも本質的ではなく、可変の刻み幅 $h_{n}$ でも、$h=\max h_{n}$ として同じ評価が成り立つ（Step 2 を $\prod(1+h_{k}\Lambda)$ で行う）。
+
+**変形と一般化.** 陰的オイラー法 $y_{n+1}=y_{n}+hf(t_{n+1},y_{n+1})$ も一段法で、$hL<1$ なら $y_{n+1}$ は縮小写像の不動点としてただ一つ定まり、次数 $1$ で収束する（\ref{top:banach-fixed-point} を使って示せる。詳しくは硬い問題のページで扱う）。より高い次数の一段法は、次のページのルンゲ–クッタ法で体系的に作られる。
+
+**高い視点から.** 「整合性と安定性から収束」は、ラックスの同値定理（線形の偏微分方程式の差分法について、整合的なら安定性と収束が同値）に代表される数値解析の基本原理の、常微分方程式での最も簡単な形である。安定性は、離散化した問題の解が、問題の小さな摂動（局所打ち切り誤差や丸め誤差）に対して一様に連続に依存することにほかならず、連続問題でのグロンウォールの不等式（\ref{ode:gronwall-difference}）の離散版として現れる。比喩で言えば、一段法は暗い道を少しずつ歩く旅で、整合性は一歩ごとの方向が正しいこと、安定性は小さな踏み外しが後で雪だるま式に膨らまないことで、この二つがそろえば、目的地にいくらでも近く到着できる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
