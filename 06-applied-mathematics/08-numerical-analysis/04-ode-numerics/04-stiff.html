@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>硬い問題と A 安定性 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/04-ode-numerics/04-stiff.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 硬い問題と A 安定性 {#num:page-stiff keywords="stiff differential equations, test equation y' = lambda y with complex lambda, stability function R(z), region of absolute stability {z : |R(z)| <= 1}, explicit Euler disk |1 + z| <= 1 and step-size restriction h <= 2/|lambda|, A-stability, explicit Runge-Kutta methods are never A-stable since R is a nonconstant polynomial, implicit Euler R = 1/(1 - z) is A-stable and L-stable, trapezoidal rule R = (1 + z/2)/(1 - z/2) is A-stable but not L-stable, theta-method A-stable iff theta >= 1/2, linear systems y' = Ay with diagonalizable A, bound kappa(P) |y_0| uniform in h, one-sided Lipschitz condition and contractivity of implicit Euler for any h, second Dahlquist barrier"}
+
+前の 2 ページで示した収束定理は、$h\to0$ の極限での振る舞いを述べるもので、誤差の評価に現れる定数 $e^{\Lambda(T-t_{0})}$ はリプシッツ定数が大きいと天文学的な大きさになる。ところが実際の問題には、解そのものは緩やかに変化するのに、リプシッツ定数（ヤコビ行列の固有値の大きさ）が非常に大きいものが多い。このような**硬い問題**では、陽的な方法は、精度の要求とは無関係に、安定性のためだけに非常に小さな刻み幅を強いられる。このページでは、テスト方程式 $y'=\lambda y$ を使って絶対安定性と A 安定性を定義し、陽的ルンゲ–クッタ法は A 安定になりえないこと、陰的オイラー法と台形則は A 安定であることを証明する。さらに、片側リプシッツ条件の下では、陰的オイラー法が刻み幅によらず解の縮小性を保つことを示す。
+
+## 記法と定義の確認 {#num:sec-st-notation}
+
+::: notation
+- $\C^{-}\defeq\{z\in\C:\operatorname{Re}z\le0\}$ とする。
+- $\R^{d}$ や $\C^{d}$ の内積を $\langle u,v\rangle$、ユークリッドノルムを $\abs{u}_{2}$ と書く。行列 $X$ について $\norm{X}_{2}$ は $\abs{\cdot}_{2}$ から誘導されるノルムで、可逆な $P$ について $\kappa_{2}(P)\defeq\norm{P}_{2}\norm{P^{-1}}_{2}$ とする。
+- 方法の記法は \ref{num:page-one-step}、\ref{num:page-runge-kutta} に従う。特に \ref{num:rk-stability-function} の安定性関数を使う。
+- 係数が実数の方法は、複素数値の $y$ に対してもそのまま適用できる（$\C\cong\R^{2}$ とみなす）。
+:::
+
+## テスト方程式と絶対安定性 {#num:sec-st-absolute-stability}
+
+::: definition 絶対安定領域と A 安定性 {#num:a-stability keywords="for a method that gives y_{n+1} = R(h lambda) y_n on y' = lambda y (lambda in C), R is the stability function, S = {z in C : |R(z)| <= 1} is the region of absolute stability, the method is A-stable if C^- subset S, L-stable if moreover R(z) -> 0 as |z| -> infinity" index="絶対安定領域|ぜったいあんていりょういき, A 安定|えーあんてい, L 安定|えるあんてい, テスト方程式|てすとほうていしき" refname="絶対安定領域と A 安定性"}
+一段法をテスト方程式 $y'=\lambda y$（$\lambda\in\C$）に適用したとき、有理関数 $R$ によって $y_{n+1}=R(h\lambda)y_{n}$ となるとする（$R$ の極では定義しない）。$R$ を方法の**安定性関数**、$S\defeq\{z\in\C:R(z)\text{ が定義され }\abs{R(z)}\le1\}$ を**絶対安定領域**という。$\C^{-}\subset S$ のとき方法は **A 安定**であるという。A 安定で、さらに $\abs z\to\infty$ で $R(z)\to0$ のとき **L 安定**であるという。
+:::
+
+::: intuition
+$\operatorname{Re}\lambda\le0$ なら真の解 $e^{\lambda t}y_{0}$ の大きさは増えない。絶対安定領域は、刻み幅 $h$ でこの性質を数値解も保つための $h\lambda$ の範囲である。A 安定な方法は、減衰する成分がどれほど急速に減衰していても（$\abs\lambda$ がどれほど大きくても）、どんな刻み幅でも数値解を増大させない。L 安定性は、急速に減衰する成分を数値解でも急速に減衰させるという、さらに強い性質である。
+:::
+
+::: example 基本的な方法の安定性関数 {#num:stability-functions-examples keywords="explicit Euler R(z) = 1 + z, S is the closed disk |z + 1| <= 1; implicit Euler y_{n+1} = y_n + h f(t_{n+1}, y_{n+1}), R(z) = 1/(1 - z); trapezoidal rule R(z) = (1 + z/2)/(1 - z/2); theta-method R(z) = (1 + (1 - theta) z)/(1 - theta z)" index="陰的オイラー法|いんてきおいらーほう, θ 法|しーたほう" refname="基本的な方法の安定性関数"}
+- 陽的オイラー法は $y_{n+1}=(1+h\lambda)y_{n}$ なので $R(z)=1+z$ で、$S$ は中心 $-1$、半径 $1$ の閉円板である。
+- **陰的オイラー法** $y_{n+1}=y_{n}+hf(t_{n+1},y_{n+1})$ は $y_{n+1}=y_{n}+h\lambda y_{n+1}$ なので $R(z)=\frac1{1-z}$ である。
+- 台形則 $y_{n+1}=y_{n}+\frac h2(f_{n}+f_{n+1})$ は $R(z)=\frac{1+z/2}{1-z/2}$ である。
+- $0\le\theta\le1$ について **$\theta$ 法** $y_{n+1}=y_{n}+h\bigl((1-\theta)f_{n}+\theta f_{n+1}\bigr)$ は $R(z)=\frac{1+(1-\theta)z}{1-\theta z}$ で、$\theta=0,1,\frac12$ がそれぞれ陽的オイラー法、陰的オイラー法、台形則である。
+:::
+
+::: intuition
+陽的な方法では $y_{n+1}$ が $h\lambda$ の多項式倍になり、陰的な方法では分母に $1-\theta h\lambda$ が現れる。多項式は無限遠で必ず大きくなるが、有理関数は分母が分子と同じ速さで大きくなれば有界にとどまる。これが陰的な方法が硬い問題に強い理由である。
+:::
+
+::: theorem 陽的ルンゲ–クッタ法の絶対安定領域は有界 {#num:explicit-not-a-stable keywords="the stability function of a consistent explicit Runge-Kutta method is a polynomial R(z) = 1 + z + ... of degree m >= 1, so |R(z)| -> infinity as |z| -> infinity, S is bounded, the method is not A-stable, and for real lambda < 0 one needs h |lambda| bounded; explicit Euler requires h <= 2/|lambda|" index="陽的ルンゲ–クッタ法の絶対安定領域|ようてきるんげくったほうのぜったいあんていりょういき" refname="陽的ルンゲ–クッタ法の絶対安定領域は有界"}
+$\sum_{i}b_{i}=1$ を満たす陽的ルンゲ–クッタ法の絶対安定領域 $S$ は有界であり、方法は A 安定ではない。特に、$r\defeq\sup\{\abs z:z\in S\}<\infty$ とすると、$\lambda<0$ のテスト方程式で数値解が増大しない（$\abs{R(h\lambda)}\le1$）ためには $h\le\frac{r}{\abs\lambda}$ が必要である。陽的オイラー法では、$\lambda<0$ について $\abs{R(h\lambda)}\le1$ と $h\le\frac2{\abs\lambda}$ は同値である。
+:::
+
+::: intuition
+陽的な方法の一歩は、現在の値に $h\lambda$ の多項式を掛けるだけなので、$h\lambda$ が大きいと必ず増幅が起きる。硬い問題では $\abs\lambda$ が大きい成分があるので、その成分がすでに減衰しきって解に何の寄与もしていなくても、$h\abs\lambda$ を小さく保つことを強いられる。
+:::
+
+::: proof
+**Step 1（$R$ は次数 $1$ 以上の多項式）.** 【主張：$R(z)=1+z+\sum_{m=2}^{s}\gamma_{m}z^{m}$。】 \ref{num:rk-stability-function} から $R(z)=1+\sum_{m=1}^{s}z^{m}b^{\top}A^{m-1}\mathbf{1}$ で、$z$ の係数は $b^{\top}\mathbf{1}=\sum b_{i}=1$ である。
+
+**Step 2（無限遠での増大）.** 【主張：$\abs z\to\infty$ で $\abs{R(z)}\to\infty$。】 $R$ の次数を $m\ge1$、最高次の係数を $\gamma_{m}\neq0$ とすると、$\abs z\ge1$ で
+$$
+\abs{R(z)}\ge\abs{\gamma_{m}}\abs z^{m}-\Bigl(\sum_{l<m}\abs{\gamma_{l}}\Bigr)\abs z^{m-1}=\abs z^{m-1}\Bigl(\abs{\gamma_{m}}\abs z-\sum_{l<m}\abs{\gamma_{l}}\Bigr)
+$$
+（$\gamma_{0}=1$、$\gamma_{1}=1$）で、右辺は $\abs z\to\infty$ で $\infty$ に発散する。
+
+**Step 3（有界性と A 安定でないこと）.** 【主張：$S$ は有界で、$\C^{-}\not\subset S$。】 Step 2 から、ある $\rho_{0}$ があって $\abs z>\rho_{0}$ なら $\abs{R(z)}>1$、すなわち $S\subset\{\abs z\le\rho_{0}\}$ である。$\C^{-}$ は有界でないので $S$ に含まれない。$h\lambda\in S$ なら $h\abs\lambda\le r$ である。
+
+**Step 4（陽的オイラー法）.** 【主張：$\lambda<0$ で $\abs{1+h\lambda}\le1\iff h\le\frac2{\abs\lambda}$。】 $h\lambda\le0$ なので $1+h\lambda\le1$ は常に成り立ち、$1+h\lambda\ge-1$ は $h\abs\lambda\le2$ と同値である。
+
+::: hypcheck
+- **陽的であること**：Step 1 で $R$ が多項式であることに使った（\ref{num:rk-stability-function}）。
+- **$\sum b_{i}=1$**：Step 1 で $R$ が定数でないことに使った。整合的でない場合でも $R$ が定数でなければ同じ結論が成り立つ。
+:::
+:::
+
+::: theorem 陰的オイラー法と台形則の A 安定性 {#num:implicit-a-stable keywords="the theta-method is A-stable iff theta >= 1/2, by |1 + (1 - theta) z|^2 - |1 - theta z|^2 = 2 Re z + (1 - 2 theta) |z|^2; implicit Euler (theta = 1) is L-stable; the trapezoidal rule (theta = 1/2) satisfies |R(z)| <= 1 iff Re z <= 0 and R(z) -> -1 as |z| -> infinity, so it is A-stable but not L-stable" index="台形則の A 安定性|だいけいそくのえーあんていせい" refname="陰的オイラー法と台形則の A 安定性"}
+1. $\theta$ 法が A 安定であるための必要十分条件は $\theta\ge\frac12$ である。
+2. 陰的オイラー法（$\theta=1$）は L 安定である。
+3. 台形則（$\theta=\frac12$）の絶対安定領域はちょうど $\C^{-}$ で、$\abs z\to\infty$ で $R(z)\to-1$ なので、A 安定だが L 安定ではない。
+:::
+
+::: intuition
+$\theta\ge\frac12$ は、陰的な部分（分母）の重みが陽的な部分（分子）の重み以上であることを意味する。台形則は両者がちょうど釣り合っているので、虚軸（減衰も増大もしない振動）を正確に虚軸上の大きさ $1$ の倍率に写すが、急速に減衰する成分を減衰させる力は弱く、符号を反転させながらほとんど減衰しない数値的な振動として残す。
+:::
+
+::: proof
+**Step 1（基本の恒等式）.** 【主張：$\abs{1+(1-\theta)z}^{2}-\abs{1-\theta z}^{2}=2\operatorname{Re}z+(1-2\theta)\abs z^{2}$。】 $\abs{1+w}^{2}=1+2\operatorname{Re}w+\abs w^{2}$ を $w=(1-\theta)z$ と $w=-\theta z$ に使って引くと、左辺は $2(1-\theta)\operatorname{Re}z+2\theta\operatorname{Re}z+\bigl((1-\theta)^{2}-\theta^{2}\bigr)\abs z^{2}$ で、$(1-\theta)^{2}-\theta^{2}=1-2\theta$ から主張を得る。
+
+**Step 2（十分性）.** 【主張：$\theta\ge\frac12$ なら A 安定。】 $z\in\C^{-}$ とする。$\theta>0$ なら $1-\theta z$ の実部は $1-\theta\operatorname{Re}z\ge1>0$ なので $R(z)$ は定義される。Step 1 の右辺は $\operatorname{Re}z\le0$、$1-2\theta\le0$ から $0$ 以下なので、$\abs{1+(1-\theta)z}\le\abs{1-\theta z}$、すなわち $\abs{R(z)}\le1$ である。
+
+**Step 3（必要性）.** 【主張：$\theta<\frac12$ なら A 安定でない。】 $y>0$ について $z=iy\in\C^{-}$ とすると、Step 1 の右辺は $(1-2\theta)y^{2}>0$ なので $\abs{R(iy)}>1$ である（$\theta=0$ でも分母は $1$ で定義される）。
+
+**Step 4（陰的オイラー法）.** 【主張：2。】 Step 2 から A 安定で、$\abs{R(z)}=\frac1{\abs{1-z}}\le\frac1{\abs z-1}\to0$（$\abs z\to\infty$）である。
+
+**Step 5（台形則）.** 【主張：3。】 $\theta=\frac12$ では Step 1 の右辺は $2\operatorname{Re}z$ なので、$\abs{R(z)}\le1\iff\operatorname{Re}z\le0$ である（$z=2$ は極で、$\operatorname{Re}z>0$ の側にある）。また $R(z)=\frac{1/z+1/2}{1/z-1/2}\to\frac{1/2}{-1/2}=-1$ である。
+
+::: hypcheck
+- **$\theta\ge\frac12$**：Step 2 で右辺の符号を決めるのに使い、Step 3 でそれが必要であることを示した。
+- **$\theta>0$**：Step 2 で $R$ が $\C^{-}$ 上で定義されることに使った（$\theta\ge\frac12$ なら自動的に満たされる）。
+:::
+:::
+
+## 線形系への応用 {#num:sec-st-linear-systems}
+
+::: theorem A 安定な方法と線形系 {#num:a-stable-linear-systems keywords="if a method applied to y' = Ay gives y_{n+1} = Q(hA)^{-1} P(hA) y_n with R = P/Q having no poles in C^-, A = V D V^{-1} diagonalizable with all eigenvalues in C^-, and the method is A-stable, then |y_n|_2 <= kappa_2(V) |y_0|_2 for all n and all h > 0" index="A 安定な方法と線形系|えーあんていなほうほうとせんけいけい" refname="A 安定な方法と線形系"}
+$R=\frac{P}{Q}$（$P$、$Q$ は多項式、$Q$ は $\C^{-}$ に零点を持たない）を安定性関数とする A 安定な方法が、線形系 $y'=Ay$（$A\in M_{d}(\C)$）に対して $y_{n+1}=Q(hA)^{-1}P(hA)y_{n}$ を与えるとする。$A=VDV^{-1}$（$D=\operatorname{diag}(\lambda_{1},\dots,\lambda_{d})$）と対角化でき、すべての固有値が $\C^{-}$ にあるなら、すべての $h>0$ と $n\ge0$ で
+$$
+\abs{y_{n}}_{2}\le\kappa_{2}(V)\abs{y_{0}}_{2}
+$$
+が成り立つ。
+:::
+
+::: intuition
+対角化すると、線形系は固有値ごとの独立なテスト方程式の集まりになる。A 安定性から各成分は増大しないので、座標変換による歪み $\kappa_{2}(V)$ を除いて、数値解は刻み幅によらず有界にとどまる。陽的な方法では、最大の $\abs{\lambda_{i}}$ で刻み幅が制限される（\ref{num:explicit-not-a-stable}）ことと対照的である。
+:::
+
+::: proof
+**Step 1（行列の多項式の共役）.** 【主張：多項式 $P$ について $P(hA)=VP(hD)V^{-1}$、$P(hD)=\operatorname{diag}(P(h\lambda_{i}))$。】 $(hA)^{m}=V(hD)^{m}V^{-1}$（$V^{-1}V=I$ が打ち消し合う）の一次結合をとればよい。対角行列のべきは対角成分のべきである。
+
+**Step 2（逆行列）.** 【主張：$Q(hA)$ は可逆で、$Q(hA)^{-1}P(hA)=V\operatorname{diag}(R(h\lambda_{i}))V^{-1}$。】 $h\lambda_{i}\in\C^{-}$ なので $Q(h\lambda_{i})\neq0$ で、Step 1 から $Q(hA)=VQ(hD)V^{-1}$ は可逆、その逆行列は $VQ(hD)^{-1}V^{-1}$ である。$Q(hD)^{-1}P(hD)=\operatorname{diag}(R(h\lambda_{i}))$ から主張を得る。
+
+**Step 3（評価）.** 【主張：結論。】 Step 2 から $y_{n}=V\operatorname{diag}(R(h\lambda_{i})^{n})V^{-1}y_{0}$ である。A 安定性から $\abs{R(h\lambda_{i})}\le1$ なので、対角行列 $\operatorname{diag}(R(h\lambda_{i})^{n})$ の $\norm{\cdot}_{2}$ は $\max_{i}\abs{R(h\lambda_{i})}^{n}\le1$ である。したがって $\abs{y_{n}}_{2}\le\norm{V}_{2}\cdot1\cdot\norm{V^{-1}}_{2}\abs{y_{0}}_{2}$ である。
+
+::: hypcheck
+- **A 安定性**：Step 3 で $\abs{R(h\lambda_{i})}\le1$ に使った。
+- **固有値が $\C^{-}$ にあること**：Step 2 と Step 3 で $h\lambda_{i}\in\C^{-}$ に使った。
+- **対角化可能性**：Step 1 で使った。対角化できない場合は、ジョルダン細胞の部分で $n$ についての多項式的な増大が起こりうるので、評価は $\kappa_{2}(V)$ だけでは済まない。
+:::
+:::
+
+::: example 硬い問題の数値例 {#num:stiff-example keywords="y' = -1000 (y - cos t) - sin t, y(0) = 0, solution cos t - e^{-1000 t}; explicit Euler blows up for N < 500 on [0,1] and works for N > 500, implicit Euler is accurate for all N" index="硬い問題|かたいもんだい" refname="硬い問題の数値例"}
+$y'=-1000(y-\cos t)-\sin t$、$y(0)=0$ の解は $y(t)=\cos t-e^{-1000t}$ で、$t\ge0.01$ ではほぼ $\cos t$ という緩やかな関数である。$[0,1]$ を $N$ 等分して $y(1)$ の誤差を倍精度で計算すると、次のようになる。陽的オイラー法では $N=100$、$400$、$490$ で誤差はそれぞれ約 $2.7\times10^{95}$、$2.7\times10^{70}$、$3.3\times10^{8}$ と爆発し、$N=510$、$1000$、$10000$ で約 $5.3\times10^{-7}$、$2.7\times10^{-7}$、$2.7\times10^{-8}$ となる。陰的オイラー法では $N=100$、$400$、$1000$、$10000$ で約 $2.7\times10^{-6}$、$6.8\times10^{-7}$、$2.7\times10^{-7}$、$2.7\times10^{-8}$ である。陽的オイラー法の境目 $N=500$ は、$h\le\frac{2}{1000}$（\ref{num:explicit-not-a-stable}）に対応する。精度だけなら $N=100$ で十分なのに、陽的な方法は安定性のために $5$ 倍以上の歩数を強いられる。
+:::
+
+::: intuition
+この問題の解は、緩やかな成分 $\cos t$ と、一瞬で消える成分 $e^{-1000t}$ からなる。陽的な方法は、すでに消えた成分を追いかけるためだけに細かい刻み幅を使わされる。これが「硬さ」の正体で、時間スケールが大きく異なる成分が共存することから生じる。
+:::
+
+::: remark
+「硬い問題」には、広く受け入れられた厳密な定義はない（ここでの説明は、ヤコビ行列の固有値の実部が大きく負で、解の変化の時間スケールより安定性の制約が厳しい状況を指す一般的な言い方である）。A 安定な線形多段法の次数は高々 $2$ で、次数 $2$ の A 安定な線形多段法の中では台形則の誤差定数が最小である（**ダールキストの第 2 障壁**。ここでは証明しない。G. Dahlquist, A special stability problem for linear multistep methods, BIT 3 (1963) 27–43。2026-12-13 に Springer の書誌情報と、要旨を紹介する二次文献で確認したが、論文本文は確認していない）。このため、高次の A 安定な方法には陰的ルンゲ–クッタ法が使われる。
+:::
+
+## 非線形の問題と片側リプシッツ条件 {#num:sec-st-one-sided}
+
+::: theorem 陰的オイラー法の縮小性 {#num:implicit-euler-contractive keywords="if <f(t,y) - f(t,z), y - z> <= nu |y - z|_2^2 (one-sided Lipschitz with constant nu) then exact solutions satisfy |y(t) - z(t)|_2 <= e^{nu (t - s)} |y(s) - z(s)|_2, and two implicit Euler sequences satisfy |y_{n+1} - z_{n+1}|_2 <= |y_n - z_n|_2/(1 - h nu) whenever h nu < 1; for nu <= 0 this holds for every h > 0, and the implicit Euler step has at most one solution" index="片側リプシッツ条件|かたがわりぷしっつじょうけん, 陰的オイラー法の縮小性|いんてきおいらーほうのしゅくしょうせい" refname="陰的オイラー法の縮小性"}
+$f\colon[t_{0},T]\times\R^{d}\to\R^{d}$ が連続で、ある $\nu\in\R$ について**片側リプシッツ条件**
+$$
+\langle f(t,y)-f(t,z),y-z\rangle\le\nu\abs{y-z}_{2}^{2}\qquad(t\in[t_{0},T],\ y,z\in\R^{d})
+$$
+を満たすとする。
+1. $y$、$z$ が $[s,t]$ 上の $y'=f(t,y)$ の解なら $\abs{y(t)-z(t)}_{2}\le e^{\nu(t-s)}\abs{y(s)-z(s)}_{2}$ である。
+2. $h\nu<1$ とし、$y_{n+1}=y_{n}+hf(t_{n+1},y_{n+1})$、$z_{n+1}=z_{n}+hf(t_{n+1},z_{n+1})$ とすると、$\abs{y_{n+1}-z_{n+1}}_{2}\le\frac{1}{1-h\nu}\abs{y_{n}-z_{n}}_{2}$ である。特に $y_{n}$ を与えたとき、$y_{n+1}$ は（存在すれば）ただ一つである。
+:::
+
+::: intuition
+片側リプシッツ条件は、ベクトル場が二つの解を（$\nu$ の分を除いて）互いに引き離さないという条件である。リプシッツ定数がいくら大きくても、$\nu$ は $0$ 以下でありうる（例えば $f(y)=-1000y$ では $L=1000$、$\nu=-1000$）。陰的オイラー法は、この「引き離さない」性質を刻み幅によらずそのまま受け継ぐ。陽的オイラー法の評価がリプシッツ定数 $L$ に依存して $1+hL$ 倍だったことと対照的である。
+:::
+
+::: proof
+**Step 1（真の解の縮小性）.** 【主張：1。】 $u(\tau)\defeq y(\tau)-z(\tau)$ とすると、$\frac{d}{d\tau}\abs{u}_{2}^{2}=2\langle u',u\rangle=2\langle f(\tau,y)-f(\tau,z),u\rangle\le2\nu\abs u_{2}^{2}$ である。したがって $\frac{d}{d\tau}\bigl(e^{-2\nu\tau}\abs{u}_{2}^{2}\bigr)=e^{-2\nu\tau}\bigl(\frac{d}{d\tau}\abs u_{2}^{2}-2\nu\abs u_{2}^{2}\bigr)\le0$ で、$e^{-2\nu\tau}\abs{u(\tau)}_{2}^{2}$ は単調非増加である（\ref{calc:mean-value-theorem}）。$\tau=s$ と $\tau=t$ を比べて平方根をとればよい。
+
+**Step 2（陰的オイラー法）.** 【主張：2 の不等式。】 $w\defeq y_{n+1}-z_{n+1}$ とすると、二つの式を引いて $w-h\bigl(f(t_{n+1},y_{n+1})-f(t_{n+1},z_{n+1})\bigr)=y_{n}-z_{n}$ である。$w$ との内積をとり、片側リプシッツ条件とコーシー–シュワルツの不等式を使うと
+$$
+(1-h\nu)\abs w_{2}^{2}\le\abs w_{2}^{2}-h\langle f(t_{n+1},y_{n+1})-f(t_{n+1},z_{n+1}),w\rangle=\langle y_{n}-z_{n},w\rangle\le\abs{y_{n}-z_{n}}_{2}\abs w_{2}
+$$
+である。$w\neq0$ なら両辺を $(1-h\nu)\abs w_{2}>0$ で割ればよく、$w=0$ なら自明である。
+
+**Step 3（一意性）.** 【主張：2 の後半。】 Step 2 を $z_{n}=y_{n}$ で使うと $\abs{y_{n+1}-z_{n+1}}_{2}\le0$ である。
+
+::: hypcheck
+- **片側リプシッツ条件**：Step 1 と Step 2 の不等式で使った。$f$ のリプシッツ連続性は使っていない。
+- **$h\nu<1$**：Step 2 で $1-h\nu>0$ で割るのに使った。$\nu\le0$ ならすべての $h>0$ で満たされる。
+- **解の存在**：1 では解の存在を、2 では陰的オイラー法の各ステップの解の存在を仮定した。$f$ が連続で片側リプシッツ条件と $h\nu<1$ を満たすとき、各ステップの方程式が解を持つことは知られているが、ここでは証明しない（$f$ がリプシッツ連続で $hL<1$ なら \ref{top:banach-fixed-point} から存在がわかるが、それでは硬い問題の利点が失われる）。
+:::
+:::
+
+## 問題 {#num:sec-st-problems}
+
+::: problem {#num:prob-st-trapezoid-damping}
+台形則を $y'=\lambda y$（$\lambda=-1000$）に刻み幅 $h=0.01$ で適用すると、一歩あたりの倍率はいくらか。陰的オイラー法と比べ、急速に減衰する成分の扱いの違いを述べよ。
+:::
+
+::: solution
+$z=h\lambda=-10$ なので、台形則では $R(-10)=\frac{1-5}{1+5}=-\frac23$、陰的オイラー法では $R(-10)=\frac1{11}$ である。真の倍率は $e^{-10}\approx4.5\times10^{-5}$ である。どちらも $\abs R\le1$ で増大はしないが、台形則では急速に減衰すべき成分が一歩ごとに符号を変えながら $\frac23$ 倍にしか減衰せず、10 歩後でも $(\frac23)^{10}\approx0.017$ 倍残る。陰的オイラー法では 1 歩で $\frac1{11}$ 倍になる。$h\lambda\to-\infty$ では台形則の倍率は $-1$ に近づき（\ref{num:implicit-a-stable}）、L 安定性の有無がこの違いとして現れる。
+:::
+
+::: problem {#num:prob-st-heun-region}
+ホイン法の安定性関数 $R(z)=1+z+\frac{z^{2}}{2}$ について、実軸上の絶対安定区間 $S\cap\R$ を求めよ。
+:::
+
+::: solution
+$x\in\R$ で $R(x)=\frac12\bigl((x+1)^{2}+1\bigr)\ge\frac12>-1$ なので、$\abs{R(x)}\le1$ は $R(x)\le1$、すなわち $x+\frac{x^{2}}{2}\le0$、$x(x+2)\le0$ と同値で、$-2\le x\le0$ である。したがって $S\cap\R=[-2,0]$ で、陽的オイラー法と同じく、$\lambda<0$ では $h\le\frac2{\abs\lambda}$ が必要である。次数を上げても実軸上の安定区間は広がっていない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{num:a-stable-linear-systems} は方法の次数にも整合性にも依存せず、安定性関数の性質だけを使う。\ref{num:implicit-euler-contractive} は $f$ の大域的なリプシッツ連続性を使わない点が本質的で、リプシッツ定数が大きくても $\nu$ が小さければ評価は刻み幅によらない。
+
+**変形と一般化.** 片側リプシッツ条件の下で、刻み幅によらず $\abs{y_{n+1}-z_{n+1}}\le\abs{y_{n}-z_{n}}$（$\nu\le0$）を満たすルンゲ–クッタ法を B 安定という。陰的ルンゲ–クッタ法のうちガウス点に基づくものは B 安定であることが知られている（ここでは証明しない）。A 安定性を弱めて、$\C^{-}$ のうち負の実軸のまわりの扇形だけを含む A($\alpha$) 安定性という概念もあり、3 段以上の後退差分公式はこの意味で使われる。
+
+**高い視点から.** テスト方程式による解析は、線形系を固有空間に分解し、各固有値 $\lambda$ に対して数値的な倍率 $R(h\lambda)$ と真の倍率 $e^{h\lambda}$ を比べることである。言い換えれば、方法は指数関数 $e^{z}$ の有理近似 $R(z)$ で、次数は原点の近くでの近似の良さ、A 安定性は左半平面全体での $\abs{R}\le1$ という大域的な性質である。陽的な方法は多項式近似しか作れず、定数でない多項式は無限遠で必ず発散する（\ref{num:explicit-not-a-stable} の Step 2）ので、左半平面全体で有界にはなりえない。比喩で言えば、陽的な方法は足元の地面の傾きだけを見て歩くので、急な崖（大きな $\abs\lambda$）では小股にならざるをえないが、陰的な方法は一歩先の着地点の傾きを見てから足を出すので、崖でも大股で安全に降りられる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
