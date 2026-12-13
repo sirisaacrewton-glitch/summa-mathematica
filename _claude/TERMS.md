@@ -796,3 +796,10 @@
 | discrete memoryless channel / channel capacity / binary symmetric channel / binary erasure channel | 離散無記憶通信路 / 通信路容量 / 二元対称通信路 / 二元消失通信路 | — / — / — / — | 2026-12-11（info:page-channel-capacity） |
 | joint typicality / random coding / expurgation / weak converse | 結合典型性 / ランダム符号化 / 符号語の間引き / 弱い逆 | — / — / — / — | 2026-12-11（info:page-channel-coding-theorem） |
 | differential entropy / Gaussian channel / power constraint / signal-to-noise ratio | 微分エントロピー / ガウス通信路 / 電力制約 / 信号対雑音比 | — / AWGN 通信路 / — / SN 比 | 2026-12-11（info:page-differential-entropy） |
+| Hamming distance / minimum distance / nearest neighbor decoding / perfect code / MDS code | ハミング距離 / 最小距離 / 最近傍復号 / 完全符号 / MDS 符号 | — / — / 最小距離復号 / — / 最大距離分離符号 | 2026-12-12（code:page-block-codes） |
+| Hamming bound / Singleton bound / Gilbert–Varshamov bound | ハミング限界 / シングルトン限界 / ギルバート–バルシャモフ限界 | 球充填限界 / — / — | 2026-12-12（code:page-block-codes） |
+| linear code / generator matrix / parity-check matrix / dual code / syndrome / coset leader | 線形符号 / 生成行列 / 検査行列 / 双対符号 / シンドローム / 剰余類の代表 | — / — / パリティ検査行列 / — / — / コセット・リーダー | 2026-12-12（code:page-linear-codes） |
+| Hamming code / simplex code / weight enumerator / MacWilliams identity | ハミング符号 / シンプレックス符号 / 重み多項式 / マクウィリアムズの恒等式 | — / — / 重み列挙多項式 / — | 2026-12-12（code:page-linear-codes） |
+| cyclic code / generator polynomial / check polynomial / cyclotomic coset / defining set | 巡回符号 / 生成多項式 / 検査多項式 / 円分剰余類 / 定義集合 | — / — / パリティ検査多項式 / 円分類 / — | 2026-12-13（code:page-cyclic-codes） |
+| BCH bound / BCH code / designed distance / Reed–Solomon code / Berlekamp–Welch decoding | BCH 限界 / BCH 符号 / 設計距離 / リード–ソロモン符号 / バーレカンプ–ウェルチの復号 | — / — / — / RS 符号 / — | 2026-12-13（code:page-bch-reed-solomon） |
+| Plotkin bound / Reed–Muller code / extended Golay code / binary Golay code | プロトキン限界 / リード–ムラー符号 / 拡大ゴレイ符号 / 二元ゴレイ符号 | — / RM 符号 / — / — | 2026-12-13（code:page-reed-muller-golay） |
