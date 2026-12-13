@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>多項式補間 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/03-approximation-quadrature/01-interpolation.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 多項式補間 {#num:page-interpolation keywords="polynomial interpolation, Lagrange basis polynomials, divided differences as leading coefficients, Neville recursion, Newton form of the interpolating polynomial, generalized Rolle theorem with multiplicities, Hermite interpolation existence uniqueness and error formula, interpolation error f^{(n+1)}(xi)/(n+1)! omega_{n+1}(x), divided difference mean value theorem, Lebesgue constant, near-best approximation (1 + Lambda_n) E_n(f), Runge phenomenon 1/(1+25x^2), Chebyshev polynomials, monic polynomial of least maximum norm 2^{1-n} T_n, Chebyshev nodes, Faber theorem"}
+
+有限個の点での値（と導関数の値）から関数を多項式で近似することは、数値積分・数値微分・常微分方程式の数値解法など、数値解析の多くの方法の土台である。このページでは、補間多項式の存在と一意性、計算に便利なニュートンの形と差分商、誤差の公式を、導関数の値も合わせるエルミート補間まで含めて証明する。誤差の公式は、点の配置が近似の質を大きく左右することを示しており、等間隔の点では次数を上げると近似が悪化するルンゲの現象が起こりうる一方、チェビシェフ点は誤差の公式の点に依存する因子を最小にすることを示す。
+
+## 記法と定義の確認 {#num:sec-ip-notation}
+
+::: notation
+- $\mathcal P_{n}$ は次数 $n$ 以下の実係数多項式全体で、$n+1$ 次元の実ベクトル空間である。
+- 相異なる点 $x_{0},\dots,x_{n}$ を**節点**という。$\omega_{0}(x)\defeq1$、$\omega_{k}(x)\defeq\prod_{j=0}^{k-1}(x-x_{j})$ とおく（$\omega_{k}$ は $k$ 次のモニック多項式）。
+- $[a,b]$ 上の連続関数の最大値ノルムを $\norm f_{\infty}\defeq\max_{a\le x\le b}\abs{f(x)}$ と書く。
+- \ref{lin:interpolation}（相異なる $n+1$ 点で値を指定する次数 $n$ 以下の多項式はただ一つで、次数 $n$ 以下の $0$ でない多項式の根は $n$ 個以下）、\ref{calc:mean-value-theorem}（ロルの定理）を使う。
+:::
+
+## ラグランジュ補間とニュートンの形 {#num:sec-ip-lagrange}
+
+::: definition 補間多項式 {#num:interpolating-polynomial keywords="the unique p in P_n with p(x_i) = f(x_i), Lagrange basis l_i(x) = prod_{j != i} (x - x_j)/(x_i - x_j), p = sum f(x_i) l_i" index="補間多項式|ほかんたこうしき, ラグランジュの基本多項式|らぐらんじゅのきほんたこうしき" refname="補間多項式"}
+相異なる節点 $x_{0},\dots,x_{n}$ と関数 $f$ について、$p(x_{i})=f(x_{i})$（$0\le i\le n$）を満たす $p\in\mathcal P_{n}$ はただ一つある（\ref{lin:interpolation}）。これを $f$ の**補間多項式**といい、$I_{n}f$ と書く。**ラグランジュの基本多項式**
+$$
+\ell_{i}(x)\defeq\prod_{j\neq i}\frac{x-x_{j}}{x_{i}-x_{j}}\qquad(0\le i\le n)
+$$
+は $\ell_{i}(x_{k})=\delta_{ik}$ を満たすので、$I_{n}f=\sum_{i=0}^{n}f(x_{i})\ell_{i}$ である。
+:::
+
+::: intuition
+各節点でだけ $1$ になり、他の節点では $0$ になる多項式を用意しておけば、それらに値を掛けて足すだけで、すべての節点を通る多項式ができる。写像 $f\mapsto I_{n}f$ は線形で、$\mathcal P_{n}$ の元をそのまま返す。
+:::
+
+::: theorem 差分商とニュートンの形 {#num:newton-divided-differences keywords="define f[x_0,...,x_k] as the coefficient of x^k in the interpolating polynomial on x_0,...,x_k; it is symmetric, f[x_i] = f(x_i), f[x_0,...,x_k] = (f[x_1,...,x_k] - f[x_0,...,x_{k-1}])/(x_k - x_0) (Neville), and I_n f = sum_k f[x_0,...,x_k] omega_k" index="差分商|さぶんしょう, ネヴィルの漸化式|ねう゛ぃるのぜんかしき, ニュートンの補間公式|にゅーとんのほかんこうしき" refname="差分商とニュートンの形"}
+相異なる点 $x_{0},\dots,x_{k}$ での $f$ の補間多項式（$\mathcal P_{k}$ の元）の $x^{k}$ の係数を $f[x_{0},\dots,x_{k}]$ と書き、**$k$ 階差分商**という。
+1. $f[x_{0},\dots,x_{k}]$ は点の順序によらず、$f[x_{i}]=f(x_{i})$ である。
+2. $k\ge1$ なら $f[x_{0},\dots,x_{k}]=\frac{f[x_{1},\dots,x_{k}]-f[x_{0},\dots,x_{k-1}]}{x_{k}-x_{0}}$ である。
+3. $I_{n}f(x)=\sum_{k=0}^{n}f[x_{0},\dots,x_{k}]\,\omega_{k}(x)$ である（**ニュートンの形**）。
+:::
+
+::: intuition
+節点を一つ加えると、補間多項式は、それまでの節点で $0$ になる多項式 $\omega_{k}$ の定数倍だけ修正される。その係数が差分商で、1 階の差分商は傾き、高階の差分商は「傾きの変化の割合」である。2 の漸化式から差分商は表の形で順に計算でき、節点を後から追加しても前の計算が無駄にならない。
+:::
+
+::: proof
+**Step 1（対称性と 0 階）.** 【主張：1。】 補間多項式は節点の集合と値だけで決まり、順序によらない。1 点での補間多項式は定数 $f(x_{i})$ である。
+
+**Step 2（ネヴィルの漸化式）.** 【主張：2。】 $q$ を $x_{1},\dots,x_{k}$ での、$r$ を $x_{0},\dots,x_{k-1}$ での $f$ の補間多項式（ともに $\mathcal P_{k-1}$ の元）とし、
+$$
+P(x)\defeq\frac{(x-x_{0})q(x)-(x-x_{k})r(x)}{x_{k}-x_{0}}
+$$
+とおく。$P\in\mathcal P_{k}$ である。$x=x_{0}$ では $P(x_{0})=\frac{-(x_{0}-x_{k})r(x_{0})}{x_{k}-x_{0}}=f(x_{0})$、$x=x_{k}$ では $P(x_{k})=q(x_{k})=f(x_{k})$ である。$1\le i\le k-1$ では $q(x_{i})=r(x_{i})=f(x_{i})$ なので $P(x_{i})=\frac{(x_{k}-x_{0})f(x_{i})}{x_{k}-x_{0}}=f(x_{i})$ である。一意性から $P$ は $x_{0},\dots,x_{k}$ での補間多項式で、その $x^{k}$ の係数は $\frac{f[x_{1},\dots,x_{k}]-f[x_{0},\dots,x_{k-1}]}{x_{k}-x_{0}}$ である。
+
+**Step 3（ニュートンの形）.** 【主張：3。】 $p_{k}$ を $x_{0},\dots,x_{k}$ での補間多項式とする。$p_{k}-p_{k-1}\in\mathcal P_{k}$ は $x_{0},\dots,x_{k-1}$ で $0$ で、$x^{k}$ の係数は $f[x_{0},\dots,x_{k}]$ である。したがって $p_{k}-p_{k-1}-f[x_{0},\dots,x_{k}]\omega_{k}$ は $\mathcal P_{k-1}$ の元で $k$ 個の点 $x_{0},\dots,x_{k-1}$ で $0$ になるので、\ref{lin:interpolation} から $0$ である。$p_{0}=f[x_{0}]$ から始めて $k=1,\dots,n$ で足し合わせればよい。
+
+::: hypcheck
+- **節点が相異なること**：補間多項式の一意性（Step 1、Step 2、Step 3）と、Step 2 の $x_{k}-x_{0}\neq0$ に使った。
+- **$f$ についての仮定**：何も使っていない。差分商は節点での値だけで決まる。
+:::
+:::
+
+::: remark
+2 階差分商については、ここでの定義と \ref{num:divided-difference} の定義は一致する。実際 2 から $f[a,b,d]=\frac{f[b,d]-f[a,b]}{d-a}$ で、これは \ref{num:divided-difference} の $\frac{f[a,b]-f[b,d]}{a-d}$ と同じである。
+:::
+
+## 誤差の公式とエルミート補間 {#num:sec-ip-error}
+
+重複した節点（導関数の値の指定）を扱うために、零点の重複度を数える。$g$ が $z$ の近くで $C^{m-1}$ 級で $g(z)=g'(z)=\dots=g^{(m-1)}(z)=0$ のとき、$z$ を $g$ の**重複度 $m$ 以上の零点**という。
+
+::: lemma 重複度つきのロルの定理 {#num:generalized-rolle keywords="if g is C^r on [a,b] and has zeros of total multiplicity M >= r+1 (each multiplicity at most r), then g' has zeros of total multiplicity at least M - 1 and g^{(r)} vanishes somewhere in (min zero, max zero) or at a zero" index="ロルの定理（重複度つき）|ろるのていりじゅうふくどつき" refname="重複度つきのロルの定理"}
+$r\ge1$ とし、$g$ を $[a,b]$ で $C^{r}$ 級とする。$g$ が相異なる点 $z_{1}<\dots<z_{s}$ でそれぞれ重複度 $m_{i}$ 以上の零点をもち（$1\le m_{i}\le r$）、$M\defeq\sum_{i}m_{i}$ とする。
+1. $g'$ は $[z_{1},z_{s}]$ に、重複度の合計が $M-1$ 以上の零点をもつ。
+2. $M\ge r+1$ なら、$g^{(r)}(\xi)=0$ となる $\xi\in[z_{1},z_{s}]$ がある。
+:::
+
+::: intuition
+ロルの定理は「二つの零点の間に導関数の零点がある」という主張だった。重なった零点は、無限に近い二つの零点が合体したものと考えれば、微分しても重複度が一つ減るだけで残る。微分するたびに零点の合計は一つずつしか減らないので、$r+1$ 個の零点があれば、$r$ 回微分してもまだ零点が残る。
+:::
+
+::: proof
+**Step 1（重複した零点の寄与）.** 【主張：$m_{i}\ge2$ なら $z_{i}$ は $g'$ の重複度 $m_{i}-1$ 以上の零点。】 $g'$ は $C^{r-1}$ 級で、$m_{i}-2\le r-1$ なので、$g'(z_{i})=\dots=(g')^{(m_{i}-2)}(z_{i})=0$ は定義から従う。
+
+**Step 2（隣り合う零点の間の寄与）.** 【主張：各 $1\le i\le s-1$ について、$g'$ は $(z_{i},z_{i+1})$ に零点をもつ。】 $g(z_{i})=g(z_{i+1})=0$ なので、\ref{calc:mean-value-theorem} の 2（ロル）による。
+
+**Step 3（合計）.** 【主張：1。】 Step 1 の零点は $z_{i}$、Step 2 の零点は開区間の中にあるので、互いに異なる点である。重複度の合計は $\sum_{i}(m_{i}-1)+(s-1)=M-1$ 以上である（$m_{i}=1$ の点は Step 1 では何も寄与しない）。
+
+**Step 4（繰り返し）.** 【主張：2。】 1 を $g,g',\dots$ に順に使う。$g^{(j)}$ は $C^{r-j}$ 級で、重複度の合計が $M-j$ 以上の零点をもつ。ただし 1 を $g^{(j)}$ に使うには各重複度が $r-j$ 以下である必要があり、$g^{(j)}$ の零点 $z_{i}$ の重複度は $m_{i}-j$ 以下に数えているので、$m_{i}\le r$ から $m_{i}-j\le r-j$ で満たされる（重複度が $0$ になった点は零点として数えない）。$j=r-1$ まで繰り返すと、$g^{(r-1)}$ は重複度の合計が $M-r+1\ge2$ 以上の零点をもつ。各重複度は $1$ 以下なので相異なる 2 点以上で $0$ になり、ロルの定理から $g^{(r)}$ はその間で $0$ になる。
+
+::: hypcheck
+- **$g\in C^{r}$**：Step 1 で $g'$ の重複度を定義することと、Step 4 で $r$ 階まで微分することに使った。
+- **$m_{i}\le r$**：Step 1 と Step 4 で、重複度の定義に必要な階数の導関数が存在することに使った。
+:::
+:::
+
+::: theorem エルミート補間 {#num:hermite-interpolation keywords="for distinct nodes x_0,...,x_s with multiplicities m_i and N + 1 = sum m_i, there is a unique H in P_N with H^{(j)}(x_i) = f^{(j)}(x_i), j < m_i; if f is C^{N+1} on [a,b] then f(x) - H(x) = f^{(N+1)}(xi)/(N+1)! prod (x - x_i)^{m_i}" index="エルミート補間|えるみーとほかん" refname="エルミート補間"}
+$[a,b]$ の相異なる点 $x_{0},\dots,x_{s}$ と正の整数 $m_{0},\dots,m_{s}$ について $N+1\defeq\sum_{i}m_{i}$ とし、$\Omega(x)\defeq\prod_{i=0}^{s}(x-x_{i})^{m_{i}}$ とおく。
+1. 任意の実数 $c_{i,j}$（$0\le i\le s$、$0\le j<m_{i}$）について、$H^{(j)}(x_{i})=c_{i,j}$ を満たす $H\in\mathcal P_{N}$ がただ一つある。
+2. $f$ が $[a,b]$ で $C^{N+1}$ 級で、$H$ が $c_{i,j}=f^{(j)}(x_{i})$ に対するものなら、各 $x\in[a,b]$ について、$x$ と節点を含む最小の閉区間の中の $\xi$ で
+$$
+f(x)-H(x)=\frac{f^{(N+1)}(\xi)}{(N+1)!}\Omega(x)
+$$
+となるものがある。
+:::
+
+::: intuition
+値だけでなく導関数の値まで合わせる補間は、節点が重なった極限と考えられる。誤差の公式は、$f$ の $N+1$ 階導関数（補間で合わせきれない「曲がり」）と、節点の配置だけで決まる因子 $\Omega$ の積になっている。
+:::
+
+::: proof
+**Step 1（零点の多い多項式は 0）.** 【主張：$p\in\mathcal P_{N}$ が重複度の合計 $N+1$ 以上の零点をもてば $p=0$。】 $N$ についての帰納法で示す。$N=0$ なら $p$ は定数で、零点をもつので $0$ である。$N\ge1$ とする。$p$ のある零点の重複度が $N+1$ 以上なら、その点で $p,\dots,p^{(N)}$ が $0$ で、多項式のテイラー展開（\ref{calc:taylor-lagrange} で剰余項は $p^{(N+1)}=0$ により $0$）から $p=0$ である。そうでなければ各重複度は $N$ 以下なので、\ref{num:generalized-rolle} の 1 から $p'\in\mathcal P_{N-1}$ は重複度の合計 $N$ 以上の零点をもち、帰納法の仮定から $p'=0$ である。$p$ は定数で零点をもつので $p=0$ である。
+
+**Step 2（存在と一意性）.** 【主張：1。】 線形写像 $\Phi\colon\mathcal P_{N}\to\R^{N+1}$、$H\mapsto(H^{(j)}(x_{i}))_{i,j}$ を考える。$\Phi(H)=0$ なら $H$ は各 $x_{i}$ で重複度 $m_{i}$ 以上の零点をもち、合計は $N+1$ なので Step 1 から $H=0$ である。$\Phi$ は単射で、両辺の次元はともに $N+1$ なので全単射である。
+
+**Step 3（誤差の公式）.** 【主張：2。】 $x$ が節点なら両辺は $0$ である。そうでなければ $\Omega(x)\neq0$ なので、$K\defeq\frac{f(x)-H(x)}{\Omega(x)}$ とおき、$g(t)\defeq f(t)-H(t)-K\,\Omega(t)$ とする。$g$ は $C^{N+1}$ 級で、$\Omega^{(j)}(x_{i})=0$（$j<m_{i}$）から各 $x_{i}$ で重複度 $m_{i}$ 以上の零点をもち、さらに $g(x)=0$ である。重複度の合計は $N+2$ で、各重複度は $N+1$ 以下なので、\ref{num:generalized-rolle} の 2（$r=N+1$）から $g^{(N+1)}(\xi)=0$ となる $\xi$ がある。$H^{(N+1)}=0$、$\Omega^{(N+1)}=(N+1)!$ なので $f^{(N+1)}(\xi)=K(N+1)!$ で、主張を得る。
+
+::: hypcheck
+- **節点が相異なること**：$\Omega$ の零点の重複度を正しく数えることに使った。
+- **$f\in C^{N+1}$**：Step 3 で \ref{num:generalized-rolle} を $r=N+1$ で使うのに使った。
+- **$\xi$ の位置**：\ref{num:generalized-rolle} から、$\xi$ は $g$ の零点（節点と $x$）の最小値と最大値の間にある。$\xi$ は $x$ に依存し、一般に $x$ の関数として連続とは限らない。
+:::
+:::
+
+::: corollary ラグランジュ補間の誤差と差分商 {#num:interpolation-error keywords="f(x) - I_n f(x) = f^{(n+1)}(xi)/(n+1)! omega_{n+1}(x); |f - I_n f| <= ||f^{(n+1)}||/(n+1)! |omega_{n+1}|; f[x_0,...,x_n] = f^{(n)}(xi)/n!; f(x) - I_n f(x) = f[x_0,...,x_n,x] omega_{n+1}(x)" index="補間誤差|ほかんごさ" refname="ラグランジュ補間の誤差と差分商"}
+節点 $x_{0},\dots,x_{n}\in[a,b]$ は相異なるとする。
+1. $f$ が $[a,b]$ で $C^{n+1}$ 級なら、各 $x\in[a,b]$ について $\xi\in[a,b]$ で $f(x)-I_{n}f(x)=\frac{f^{(n+1)}(\xi)}{(n+1)!}\omega_{n+1}(x)$ となる。特に $\norm{f-I_{n}f}_{\infty}\le\frac{\norm{f^{(n+1)}}_{\infty}}{(n+1)!}\norm{\omega_{n+1}}_{\infty}$ である。
+2. 節点でない $x$ について $f(x)-I_{n}f(x)=f[x_{0},\dots,x_{n},x]\,\omega_{n+1}(x)$ である。
+3. $f$ が $[a,b]$ で $C^{n}$ 級なら、$f[x_{0},\dots,x_{n}]=\frac{f^{(n)}(\xi)}{n!}$ となる $\xi\in[a,b]$ がある。
+:::
+
+::: intuition
+差分商は導関数を割った値の「平均」であり、補間の誤差は、$x$ を節点に加えたときに増える項そのものである。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：1。】 \ref{num:hermite-interpolation} の 2 で $m_{i}=1$（$N=n$、$\Omega=\omega_{n+1}$）とすればよい。
+
+**Step 2（2）.** 【主張：2。】 節点に $x_{n+1}\defeq x$ を加えて \ref{num:newton-divided-differences} の 3 を使うと、$x_{0},\dots,x_{n},x$ での補間多項式は $I_{n}f+f[x_{0},\dots,x_{n},x]\omega_{n+1}$ で、$x$ では $f(x)$ に等しい。
+
+**Step 3（3）.** 【主張：3。】 $n=0$ は自明なので $n\ge1$ とする。節点 $x_{0},\dots,x_{n-1}$ での補間多項式 $I_{n-1}f$ に 2 を $x=x_{n}$ で使うと $f(x_{n})-I_{n-1}f(x_{n})=f[x_{0},\dots,x_{n}]\omega_{n}(x_{n})$ で、1 を（$n-1$ 次の補間で）使うと左辺は $\frac{f^{(n)}(\xi)}{n!}\omega_{n}(x_{n})$ である。$\omega_{n}(x_{n})\neq0$ で割ればよい。
+
+::: hypcheck
+- **滑らかさ**：1 では $C^{n+1}$、3 では $C^{n}$ を使った。2 は $f$ に何も仮定しない。
+:::
+:::
+
+## 点の配置：ルベーグ定数とチェビシェフ点 {#num:sec-ip-nodes}
+
+::: theorem ルベーグ定数と近似の質 {#num:lebesgue-constant keywords="Lebesgue constant Lambda_n = max_x sum |l_i(x)| is the operator norm of I_n on C[a,b] with the maximum norm; ||f - I_n f|| <= (1 + Lambda_n) inf_{q in P_n} ||f - q||" index="ルベーグ定数|るべーぐていすう" refname="ルベーグ定数と近似の質"}
+$[a,b]$ の相異なる節点 $x_{0},\dots,x_{n}$ について、**ルベーグ定数**を $\Lambda_{n}\defeq\max_{a\le x\le b}\sum_{i=0}^{n}\abs{\ell_{i}(x)}$ と定める。
+1. $[a,b]$ 上のすべての連続関数 $f$ について $\norm{I_{n}f}_{\infty}\le\Lambda_{n}\norm f_{\infty}$ で、等号を満たす $f\neq0$ がある。
+2. $E_{n}(f)\defeq\inf_{q\in\mathcal P_{n}}\norm{f-q}_{\infty}$ とおくと、$\norm{f-I_{n}f}_{\infty}\le(1+\Lambda_{n})E_{n}(f)$ である。
+:::
+
+::: intuition
+ルベーグ定数は、節点での値の誤差（測定誤差や丸め誤差）が補間多項式で最大何倍に増幅されるかを表す、補間という問題の条件数である。$\Lambda_{n}$ が小さい節点を使えば、補間多項式は、次数 $n$ の多項式による最良の近似から $1+\Lambda_{n}$ 倍以上は悪くならない。
+:::
+
+::: proof
+**Step 1（上からの評価）.** 【主張：$\norm{I_{n}f}_{\infty}\le\Lambda_{n}\norm f_{\infty}$。】 $\abs{I_{n}f(x)}=\bigl\lvert\sum_{i}f(x_{i})\ell_{i}(x)\bigr\rvert\le\norm f_{\infty}\sum_{i}\abs{\ell_{i}(x)}\le\Lambda_{n}\norm f_{\infty}$ である。
+
+**Step 2（等号）.** 【主張：等号を満たす $f$ がある。】 $\sum_{i}\abs{\ell_{i}}$ は連続なので最大値をとる点 $x^{\ast}$ がある。$\varepsilon_{i}\defeq\operatorname{sign}\ell_{i}(x^{\ast})\in\{-1,0,1\}$ とし、$f$ を、節点で $f(x_{i})=\varepsilon_{i}$、節点の間で 1 次関数、$[a,x_{\min}]$ と $[x_{\max},b]$ で定数となる連続関数とする（節点を小さい順に並べて考える）。$\norm f_{\infty}\le1$ で、$I_{n}f(x^{\ast})=\sum_{i}\varepsilon_{i}\ell_{i}(x^{\ast})=\Lambda_{n}$ なので、$\norm{I_{n}f}_{\infty}\ge\Lambda_{n}\ge\Lambda_{n}\norm f_{\infty}$ である。$\Lambda_{n}\ge\sum_{i}\abs{\ell_{i}(x_{0})}=1$ なので $f\neq0$ で、Step 1 と合わせて等号が成り立つ。
+
+**Step 3（ほぼ最良）.** 【主張：2。】 任意の $q\in\mathcal P_{n}$ について $I_{n}q=q$（一意性）なので、$f-I_{n}f=(f-q)-I_{n}(f-q)$ で、Step 1 から $\norm{f-I_{n}f}_{\infty}\le(1+\Lambda_{n})\norm{f-q}_{\infty}$ である。$q$ について下限をとればよい。
+
+::: hypcheck
+- **$f$ の連続性**：Step 2 で最大値ノルムの意味で $C[a,b]$ の中で考えることに使った。Step 1 と Step 3 は有界な関数でも成り立つ。
+- **$E_{n}(f)$ が達成されるか**：使っていない。下限で十分である（実際には達成される。次のページで扱う）。
+:::
+:::
+
+::: example ルンゲの現象 {#num:runge-phenomenon keywords="f(x) = 1/(1+25x^2) on [-1,1]: interpolation at equally spaced nodes has maximum error about 0.43, 1.92, 59.8 for n = 5, 10, 20, while Chebyshev nodes give 0.56, 0.11, 0.015" index="ルンゲの現象|るんげのげんしょう" refname="ルンゲの現象"}
+$f(x)=\frac{1}{1+25x^{2}}$ を $[-1,1]$ で補間する。等間隔の節点 $x_{i}=-1+\frac{2i}{n}$ では、最大誤差 $\norm{f-I_{n}f}_{\infty}$ は $n=5,10,20$ で約 $0.43$、$1.92$、$59.8$ と増大し、誤差は区間の端の近くで大きくなる。一方、次の定理のチェビシェフ点 $x_{i}=\cos\frac{(2i+1)\pi}{2n+2}$ では、約 $0.56$、$0.11$、$0.015$ と減少する（いずれも 20001 点での倍精度の計算による値）。等間隔の節点で $n\to\infty$ のとき端の近くで誤差が発散することは C. Runge が示した（Z. Math. Phys. 46 (1901) 224–243。書誌は 2026-12-13 に検索結果で確認）が、ここでは証明しない。
+:::
+
+::: intuition
+$f$ はどの階数まででも滑らかだが、複素数の $x=\pm\frac{i}{5}$ に極があり、その高階導関数は階乗より速く増える。誤差の公式の $\frac{\norm{f^{(n+1)}}}{(n+1)!}$ が減らないので、節点に依存する因子 $\norm{\omega_{n+1}}_{\infty}$ の小ささが勝負になり、等間隔の点ではこの因子が端の近くで大きすぎる。
+:::
+
+::: definition チェビシェフ多項式 {#num:chebyshev-polynomials keywords="T_0 = 1, T_1 = x, T_{n+1} = 2x T_n - T_{n-1}; T_n(cos theta) = cos(n theta); leading coefficient 2^{n-1}; zeros cos((2k+1) pi/(2n)); |T_n| <= 1 on [-1,1] with alternating extrema at cos(k pi/n)" index="チェビシェフ多項式|ちぇびしぇふたこうしき, チェビシェフ点|ちぇびしぇふてん" refname="チェビシェフ多項式"}
+$T_{0}(x)\defeq1$、$T_{1}(x)\defeq x$、$T_{n+1}(x)\defeq2xT_{n}(x)-T_{n-1}(x)$ で定まる多項式 $T_{n}$ を**チェビシェフ多項式**という。$T_{n}$ の零点 $\cos\frac{(2k+1)\pi}{2n}$（$0\le k\le n-1$）を（$n$ 個の）**チェビシェフ点**という。
+:::
+
+::: intuition
+$T_{n}$ は、単位円周上を $n$ 倍速で回る点の横座標を、1 倍速で回る点の横座標の関数として表したものである。$[-1,1]$ で $-1$ と $1$ の間を $n$ 回波打ち、山の高さがすべて等しい。
+:::
+
+::: theorem チェビシェフ多項式の最小性 {#num:chebyshev-minimax keywords="T_n(cos theta) = cos(n theta), T_n has degree n and leading coefficient 2^{n-1}; every monic polynomial q of degree n >= 1 satisfies max_{[-1,1]} |q| >= 2^{1-n}, with equality for 2^{1-n} T_n; Chebyshev nodes minimize ||omega_{n+1}||, giving ||f - I_n f|| <= ||f^{(n+1)}||/(2^n (n+1)!) on [-1,1]" index="チェビシェフ多項式の最小性|ちぇびしぇふたこうしきのさいしょうせい" refname="チェビシェフ多項式の最小性"}
+1. すべての実数 $\theta$ で $T_{n}(\cos\theta)=\cos n\theta$ で、$n\ge1$ なら $T_{n}$ は次数 $n$、最高次の係数 $2^{n-1}$ である。$[-1,1]$ で $\abs{T_{n}}\le1$ で、$\eta_{k}\defeq\cos\frac{k\pi}{n}$（$0\le k\le n$）で $T_{n}(\eta_{k})=(-1)^{k}$ である。
+2. $n\ge1$ 次のモニック多項式 $q$ はすべて $\max_{-1\le x\le1}\abs{q(x)}\ge2^{1-n}$ を満たし、$q=2^{1-n}T_{n}$ で等号が成り立つ。
+3. 節点を $T_{n+1}$ の零点（$n+1$ 個のチェビシェフ点）にとると $\omega_{n+1}=2^{-n}T_{n+1}$ で、$\norm{\omega_{n+1}}_{\infty}=2^{-n}$ は $[-1,1]$ の $n+1$ 個の節点の選び方のうちで最小である。特に $f\in C^{n+1}[-1,1]$ なら $\norm{f-I_{n}f}_{\infty}\le\frac{\norm{f^{(n+1)}}_{\infty}}{2^{n}(n+1)!}$ である。
+:::
+
+::: intuition
+モニック多項式は、最高次の項 $x^{n}$ が $[-1,1]$ の端で大きくなろうとするのを、低次の項で打ち消して小さく抑えようとする。最も上手に打ち消したものは、すべての山の高さが等しく、どの山も他の山を下げるために使えない状態になる。それがチェビシェフ多項式である。
+:::
+
+::: proof
+**Step 1（余弦による表示）.** 【主張：1。】 $T_{n}(\cos\theta)=\cos n\theta$ を $n$ についての帰納法で示す。$n=0,1$ は定義そのものである。加法定理から $\cos(n+1)\theta+\cos(n-1)\theta=2\cos\theta\cos n\theta$ なので、$n$ と $n-1$ で成り立てば $T_{n+1}(\cos\theta)=2\cos\theta\cos n\theta-\cos(n-1)\theta=\cos(n+1)\theta$ である。次数と最高次の係数は、漸化式から $T_{1}=x$ を出発点として帰納的に分かる（$n\ge1$ で $T_{n+1}$ の最高次の係数は $T_{n}$ のそれの $2$ 倍）。$x\in[-1,1]$ は $x=\cos\theta$ と書けるので $\abs{T_{n}(x)}\le1$ で、$T_{n}(\eta_{k})=\cos k\pi=(-1)^{k}$ である。
+
+**Step 2（下界）.** 【主張：2 の不等式。】 $\max\abs q<2^{1-n}$ となるモニック多項式 $q$ があったと仮定し、$r\defeq2^{1-n}T_{n}-q$ とする。最高次の項が打ち消し合うので $r\in\mathcal P_{n-1}$ である。$\eta_{k}$ で $2^{1-n}T_{n}(\eta_{k})=(-1)^{k}2^{1-n}$ で、$\abs{q(\eta_{k})}<2^{1-n}$ なので、$r(\eta_{k})$ は $0$ でなく符号が $(-1)^{k}$ である。$\eta_{0}>\eta_{1}>\dots>\eta_{n}$ の隣り合う点の間で $r$ の符号が変わるので、連続関数 $r$ は各区間 $(\eta_{k+1},\eta_{k})$ に零点をもち（\ref{top:intermediate-value}）、合わせて $n$ 個の相異なる零点をもつ。$r\in\mathcal P_{n-1}$ なので \ref{lin:interpolation} から $r=0$ で、$q=2^{1-n}T_{n}$ の最大値は $2^{1-n}$ となり、仮定に矛盾する。
+
+**Step 3（等号）.** 【主張：2 の等号。】 1 から $2^{1-n}T_{n}$ はモニックで、最大値は $2^{1-n}$ である。
+
+**Step 4（チェビシェフ点）.** 【主張：3。】 $T_{n+1}$ の $n+1$ 個の零点はすべて相異なる（$\frac{(2k+1)\pi}{2n+2}$ は $(0,\pi)$ の相異なる点で、$\cos$ はそこで狭義単調）。$\omega_{n+1}$ と $2^{-n}T_{n+1}$ はともに同じ零点をもつ $n+1$ 次のモニック多項式なので、差は $\mathcal P_{n}$ の元で $n+1$ 個の零点をもち、$0$ である。1 から $\norm{\omega_{n+1}}_{\infty}=2^{-n}$ で、2 から他のどの節点に対する $\omega_{n+1}$（$n+1$ 次のモニック）も $2^{-n}$ 以上である。誤差の評価は \ref{num:interpolation-error} の 1 による。
+
+::: hypcheck
+- **区間 $[-1,1]$**：一般の $[a,b]$ では 1 次変換 $x=\frac{a+b}{2}+\frac{b-a}{2}t$ で移すと、$\omega_{n+1}$ は $\bigl(\frac{b-a}{2}\bigr)^{n+1}$ 倍になり、最小値は $2^{-n}\bigl(\frac{b-a}{2}\bigr)^{n+1}$ となる。
+- **最大値ノルム**：Step 2 の交代の議論はこのノルムに特有である。$L^{2}$ のノルムで最小のモニック多項式はルジャンドル多項式の定数倍になる（次のページ）。
+:::
+:::
+
+::: remark
+2 の等号を満たすモニック多項式は $2^{1-n}T_{n}$ だけであることも知られている（ここでは証明しない。次のページの交代定理から従う）。ルベーグ定数は、チェビシェフ点では $\frac{2}{\pi}\log n$ 程度でしか増えないが、等間隔の点では指数関数的に増大することが知られている（ここでは証明しない）。さらに、どのような節点の列を選んでも、補間多項式が一様に収束しない連続関数が存在する（G. Faber, Jahresber. Deutsch. Math.-Verein. 23 (1914) 192–210。書誌は 2026-12-13 に検索結果で確認。ここでは証明しない）。
+:::
+
+## 問題 {#num:sec-ip-problems}
+
+::: problem {#num:prob-ip-newton-form}
+点 $(0,1),(1,3),(2,7),(3,13)$ を通る次数 $3$ 以下の多項式を、差分商の表を作ってニュートンの形で求めよ。
+:::
+
+::: solution
+1 階差分商は $f[0,1]=2$、$f[1,2]=4$、$f[2,3]=6$、2 階は $f[0,1,2]=\frac{4-2}{2}=1$、$f[1,2,3]=\frac{6-4}{2}=1$、3 階は $f[0,1,2,3]=\frac{1-1}{3}=0$ である（\ref{num:newton-divided-differences} の 2）。したがって $I_{3}f(x)=1+2x+1\cdot x(x-1)+0=x^{2}+x+1$ で、実は次数 $2$ である。3 階差分商が $0$ であることは、データが 2 次式から来ていることを示している（\ref{num:interpolation-error} の 3 から、2 次式の 3 階差分商は $0$）。
+:::
+
+::: problem {#num:prob-ip-sine-error}
+$f(x)=\sin x$ を節点 $0,\frac{\pi}{4},\frac{\pi}{2}$ で 2 次の多項式で補間するとき、$[0,\frac{\pi}{2}]$ での誤差を \ref{num:interpolation-error} で評価せよ。
+:::
+
+::: solution
+$\abs{f'''}=\abs{\cos}\le1$ なので、誤差は $\frac{1}{6}\max\abs{\omega_{3}}$ 以下である。$h\defeq\frac{\pi}{4}$、$t\defeq x-h$ とおくと $\omega_{3}(x)=(t+h)t(t-h)=t^{3}-h^{2}t$ で、$[-h,h]$ での $\abs{t^{3}-h^{2}t}$ の最大は、導関数 $3t^{2}-h^{2}$ が $0$ となる $t=\pm\frac{h}{\sqrt3}$ でとられ、値は $\frac{2h^{3}}{3\sqrt3}$ である（端では $0$）。したがって誤差は $\frac{2h^{3}}{18\sqrt3}=\frac{h^{3}}{9\sqrt3}\approx0.0311$ 以下である。倍精度で計算した実際の最大誤差は約 $0.0235$ で、評価は 1.3 倍程度の過大評価にとどまる。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{num:newton-divided-differences} と \ref{num:lebesgue-constant} の 1 の上界と 2 は、$f$ の連続性すら使わず、節点での値だけを使う。\ref{num:hermite-interpolation} の誤差の公式は、各点で $f^{(N+1)}$ が存在すれば（連続でなくても）\ref{num:generalized-rolle} の証明を微分可能性だけで行えば成り立つが、ここでは簡単のため $C^{N+1}$ を仮定した。
+
+**変形と一般化.** 差分商の定義を重複した節点に連続的に延長すると、$f[x,x]=f'(x)$、一般に $k+1$ 個の同じ点での差分商は $\frac{f^{(k)}(x)}{k!}$ となり、エルミート補間もニュートンの形で書ける（ここでは扱わない）。実用の補間多項式の評価には、ラグランジュの形を変形した重心公式 $I_{n}f(x)=\frac{\sum_{i}\frac{w_{i}}{x-x_{i}}f(x_{i})}{\sum_{i}\frac{w_{i}}{x-x_{i}}}$（$w_{i}=\prod_{j\neq i}(x_{i}-x_{j})^{-1}$）が数値的に安定であるとして推奨されている（この恒等式の確認は易しいが、安定性の解析はここでは扱わない）。多変数の補間では、節点の配置によっては一意性が成り立たない（例えば平面の 3 点が一直線上にあると、1 次式による補間は一意でない）。
+
+**高い視点から.** 補間は、関数の空間から有限次元の部分空間 $\mathcal P_{n}$ への射影 $I_{n}$ であり、節点での値をとる線形汎関数 $f\mapsto f(x_{i})$ の組が $\mathcal P_{n}$ の双対空間の基底をなすこと（ラグランジュの基本多項式はその双対基底）と言い換えられる。ルベーグ定数はこの射影の作用素ノルムで、ファーバーの定理は、ルベーグ定数が必ず発散すること（と一様有界性の原理）の帰結として理解できると一般に説明されている。比喩で言えば、補間はいくつかの杭に糸を結んで曲線を張る作業で、杭（節点）が等間隔だと糸は端のほうで大きくはためき、端に杭を密に打つ（チェビシェフ点）と全体が落ち着く。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
