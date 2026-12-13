@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>線形多段法とダールキストの同値定理 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/04-ode-numerics/03-multistep.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 線形多段法とダールキストの同値定理 {#num:page-multistep keywords="linear k-step method sum alpha_j y_{n+j} = h sum beta_j f_{n+j}, explicit and implicit, characteristic polynomials rho and sigma, order conditions C_q = sum alpha_j j^q - q sum beta_j j^{q-1} = 0, local residual O(h^{p+1}), consistency rho(1) = 0 and rho'(1) = sigma(1), root condition and zero-stability, companion matrix, bounded powers via Jordan form, convergence theorem with starting errors, Dahlquist equivalence theorem: convergent iff consistent and zero-stable, Adams-Bashforth, Adams-Moulton, BDF2, unstable third-order two-step method, first Dahlquist barrier"}
+
+一段法は次の値を直前の一つの値だけから作るが、それまでに計算した数個の値（とそこでの $f$ の値）を使えば、一歩あたりの $f$ の計算を 1 回に抑えたまま次数を上げられる。これが線形多段法である。しかし多段法では、局所打ち切り誤差が小さい（整合的である）だけでは収束しない。差分方程式そのものが、微分方程式にはない「寄生的な解」を持ち、それが爆発的に増大しうるからである。このページでは、収束するための条件が、特性多項式の根の条件（零安定性）と整合性の組であること、すなわち**ダールキストの同値定理**を、十分性と必要性の両方について証明する。
+
+## 記法と定義の確認 {#num:sec-ms-notation}
+
+::: notation
+- $\R^{d}$ のノルムは最大値ノルムとする。$f\colon[t_{0},T]\times\R^{d}\to\R^{d}$ は連続で、$y$ について定数 $L$ でリプシッツ連続とする。
+- $h\defeq\frac{T-t_{0}}{N}$、$t_{n}\defeq t_{0}+nh$ とする。$f_{n}\defeq f(t_{n},y_{n})$ と書く。
+- 行列 $X\in M_{k}(\C)$ について、$\norm{X}_{\infty}\defeq\max_{i}\sum_{l}\abs{X_{il}}$（最大値ノルムから誘導されるノルム）とする。
+- \ref{lin:jordan-normal-form}、\ref{calc:taylor-lagrange}、\ref{top:banach-fixed-point} を使う。
+:::
+
+## 線形多段法と次数 {#num:sec-ms-definition}
+
+::: definition 線形多段法 {#num:linear-multistep keywords="linear k-step method sum_{j=0}^k alpha_j y_{n+j} = h sum_{j=0}^k beta_j f(t_{n+j}, y_{n+j}) with alpha_k = 1, |alpha_0| + |beta_0| > 0; explicit if beta_k = 0, implicit otherwise; rho(zeta) = sum alpha_j zeta^j, sigma(zeta) = sum beta_j zeta^j; C_q = sum alpha_j j^q - q sum beta_j j^{q-1}; order p if C_0 = ... = C_p = 0; consistent if order >= 1, i.e. rho(1) = 0 and rho'(1) = sigma(1)" index="線形多段法|せんけいたたんほう, 特性多項式（多段法）|とくせいたこうしきたたんほう, 陽的多段法|ようてきたたんほう, 陰的多段法|いんてきたたんほう" refname="線形多段法"}
+$k\ge1$ とし、実数 $\alpha_{j}$、$\beta_{j}$（$0\le j\le k$、$\alpha_{k}=1$、$\abs{\alpha_{0}}+\abs{\beta_{0}}>0$）を与える。出発値 $y_{0},\dots,y_{k-1}$ から
+$$
+\sum_{j=0}^{k}\alpha_{j}y_{n+j}=h\sum_{j=0}^{k}\beta_{j}f_{n+j}\qquad(0\le n\le N-k)
+$$
+で $y_{k},\dots,y_{N}$ を定める方法を**線形 $k$ 段法**という。$\beta_{k}=0$ なら**陽的**、$\beta_{k}\neq0$ なら**陰的**という。**特性多項式**を
+$$
+\rho(\zeta)\defeq\sum_{j=0}^{k}\alpha_{j}\zeta^{j},\qquad\sigma(\zeta)\defeq\sum_{j=0}^{k}\beta_{j}\zeta^{j}
+$$
+とする。$C_{q}\defeq\sum_{j}\alpha_{j}j^{q}-q\sum_{j}\beta_{j}j^{q-1}$（$q\ge0$、$0^{0}\defeq1$）とし、$C_{0}=\dots=C_{p}=0$ のとき**次数 $p$** であるという。次数が $1$ 以上、すなわち $\rho(1)=0$ かつ $\rho'(1)=\sigma(1)$ のとき**整合的**という。
+:::
+
+::: intuition
+$C_{q}=0$ は、解が $t^{q}$ の多項式のときに差分式が正確に成り立つという条件である。一段法の局所打ち切り誤差と同じく、真の解を差分式に代入したときの残差の小ささを測っている。整合性の二つの条件は、定数と一次関数を正しく扱えることを意味する。
+:::
+
+::: example 代表的な多段法 {#num:multistep-examples keywords="two-step Adams-Bashforth y_{n+2} = y_{n+1} + h(3/2 f_{n+1} - 1/2 f_n), order 2; trapezoidal rule (one-step Adams-Moulton) y_{n+1} = y_n + h/2 (f_n + f_{n+1}), order 2; BDF2 y_{n+2} - 4/3 y_{n+1} + 1/3 y_n = 2/3 h f_{n+2}, order 2; y_{n+2} + 4 y_{n+1} - 5 y_n = h(4 f_{n+1} + 2 f_n), order 3 but rho has root -5" index="アダムス–バッシュフォース法|あだむすばっしゅふぉーすほう, アダムス–モールトン法|あだむすもーるとんほう, 後退差分公式|こうたいさぶんこうしき" refname="代表的な多段法"}
+- **2 段アダムス–バッシュフォース法** $y_{n+2}=y_{n+1}+h\bigl(\frac32f_{n+1}-\frac12f_{n}\bigr)$：$\rho(\zeta)=\zeta^{2}-\zeta$、$C_{0}=C_{1}=C_{2}=0$、$C_{3}=\frac52\neq0$ なので次数 $2$ である。
+- **台形則**（1 段のアダムス–モールトン法）$y_{n+1}=y_{n}+\frac h2(f_{n}+f_{n+1})$：陰的で、次数 $2$ である。
+- **2 段後退差分公式（BDF2）** $y_{n+2}-\frac43y_{n+1}+\frac13y_{n}=\frac23hf_{n+2}$：$\rho(\zeta)=(\zeta-1)(\zeta-\frac13)$、$C_{3}=-\frac43\neq0$ で次数 $2$ である。
+- $y_{n+2}+4y_{n+1}-5y_{n}=h(4f_{n+1}+2f_{n})$：$C_{0}=\dots=C_{3}=0$、$C_{4}=4$ で、陽的 2 段法として次数 $3$ を持つが、$\rho(\zeta)=(\zeta-1)(\zeta+5)$ は根 $-5$ を持つ。\ref{num:prob-ms-unstable} で見るように、この方法は収束しない。
+:::
+
+::: intuition
+アダムス法は、過去の $f$ の値を補間する多項式（\ref{num:interpolating-polynomial}）を一歩の区間で積分して作られ、$\rho(\zeta)=\zeta^{k}-\zeta^{k-1}$ という最も素直な $\rho$ を持つ。最後の例は、係数の自由度をすべて次数を上げることに使った結果、$\rho$ に危険な根が生じたものである。
+:::
+
+::: proposition 局所残差の評価 {#num:multistep-residual keywords="if the method has order p >= 1 and y is C^{p+1}, the residual ell_n = sum alpha_j y(t_{n+j}) - h sum beta_j y'(t_{n+j}) satisfies |ell_n| <= K h^{p+1} with K = M_{p+1} sum_j (|alpha_j| j^{p+1}/(p+1)! + |beta_j| j^p/p!)" index="局所残差（多段法）|きょくしょざんさたたんほう" refname="局所残差の評価"}
+方法が次数 $p\ge1$ で、$y\in C^{p+1}([t_{0},T];\R^{d})$、$M_{p+1}\defeq\max\abs{y^{(p+1)}}$ とする。残差
+$$
+\ell_{n}\defeq\sum_{j=0}^{k}\alpha_{j}y(t_{n+j})-h\sum_{j=0}^{k}\beta_{j}y'(t_{n+j})
+$$
+は $\abs{\ell_{n}}\le Kh^{p+1}$、$K\defeq M_{p+1}\sum_{j}\Bigl(\frac{\abs{\alpha_{j}}j^{p+1}}{(p+1)!}+\frac{\abs{\beta_{j}}j^{p}}{p!}\Bigr)$ を満たす。
+:::
+
+::: intuition
+真の解を $t_{n}$ のまわりでテイラー展開すると、残差は $h^{q}y^{(q)}(t_{n})$ の一次結合になり、その係数がちょうど $\frac{C_{q}}{q!}$ である。次数 $p$ の条件はこれらの係数を $q\le p$ で消すので、残るのは剰余項だけになる。
+:::
+
+::: proof
+**Step 1（テイラー展開）.** 【主張：各成分 $i$ で、$y_{i}(t_{n}+jh)=\sum_{q=0}^{p}\frac{(jh)^{q}}{q!}y_{i}^{(q)}(t_{n})+r_{ij}$、$y_{i}'(t_{n}+jh)=\sum_{q=1}^{p}\frac{(jh)^{q-1}}{(q-1)!}y_{i}^{(q)}(t_{n})+r_{ij}'$ で、$\abs{r_{ij}}\le\frac{(jh)^{p+1}}{(p+1)!}M_{p+1}$、$\abs{r_{ij}'}\le\frac{(jh)^{p}}{p!}M_{p+1}$。】 $y_{i}$ と $y_{i}'$ に \ref{calc:taylor-lagrange} をそれぞれ $p$ 次、$p-1$ 次まで使えばよい（$j=0$ では剰余は $0$）。
+
+**Step 2（係数の整理）.** 【主張：$\ell_{n,i}=\sum_{q=0}^{p}\frac{h^{q}}{q!}C_{q}y_{i}^{(q)}(t_{n})+\sum_{j}(\alpha_{j}r_{ij}-h\beta_{j}r_{ij}')$。】 Step 1 を代入し、$h\beta_{j}\frac{(jh)^{q-1}}{(q-1)!}=\frac{h^{q}}{q!}\,q\beta_{j}j^{q-1}$ に注意して $h^{q}y_{i}^{(q)}$ の係数をまとめればよい。
+
+**Step 3（結論）.** 【主張：$\abs{\ell_{n}}\le Kh^{p+1}$。】 $C_{0}=\dots=C_{p}=0$ なので Step 2 の第 1 項は消え、第 2 項を Step 1 の剰余の評価で抑えればよい。
+
+::: hypcheck
+- **次数 $p$**：Step 3 で主要項を消すのに使った。
+- **$y\in C^{p+1}$**：Step 1 の剰余の評価に使った。
+:::
+:::
+
+## 零安定性 {#num:sec-ms-zero-stability}
+
+::: definition 根条件と零安定性 {#num:multistep-root-condition keywords="root condition: every root of rho satisfies |zeta| <= 1 and roots with |zeta| = 1 are simple; zero-stable method; companion matrix C of rho" index="根条件|こんじょうけん, 零安定性|れいあんていせい, コンパニオン行列|こんぱにおんぎょうれつ" refname="根条件と零安定性"}
+$\rho$ のすべての根 $\zeta\in\C$ が $\abs\zeta\le1$ を満たし、$\abs\zeta=1$ の根はすべて単根であるとき、$\rho$ は**根条件**を満たすといい、方法は**零安定**であるという。$\rho$ の**コンパニオン行列**を、第 1 行が $(-\alpha_{k-1},-\alpha_{k-2},\dots,-\alpha_{0})$、第 $i$ 行（$i\ge2$）が第 $i-1$ 列だけ $1$ で他が $0$ の $k$ 次正方行列 $C$ とする。
+:::
+
+::: intuition
+$f=0$ のとき多段法は線形漸化式 $\sum\alpha_{j}y_{n+j}=0$ になり、その解は $\zeta^{n}$（重根なら $n\zeta^{n}$ なども）の一次結合である。$\rho(1)=0$ の根 $1$ は微分方程式の解に対応する「本物の」解だが、それ以外の根は寄生的な解を生む。根条件は、どの寄生的な解も増大しないことを保証する。
+:::
+
+::: lemma コンパニオン行列のべきの有界性 {#num:companion-bounded keywords="det(zeta I - C) = rho(zeta); if rho satisfies the root condition then sup_m ||C^m||_infty < infinity, via the Jordan normal form: blocks for |lambda| < 1 have powers tending to 0, roots on the unit circle are simple so their blocks are 1 x 1" index="コンパニオン行列のべき|こんぱにおんぎょうれつのべき" refname="コンパニオン行列のべきの有界性"}
+1. $\det(\zeta I-C)=\rho(\zeta)$ である。
+2. $\rho$ が根条件を満たすなら、$M\defeq\sup_{m\ge0}\norm{C^{m}}_{\infty}<\infty$ である。
+:::
+
+::: intuition
+$C$ は漸化式を一歩進める行列なので、$C^{m}$ が有界であることは、$f=0$ のときの漸化式の解が出発値に対して一様に有界にとどまることと同じである。ジョルダン標準形の言葉では、単位円の内側の固有値の部分は減衰し、単位円上の固有値の部分は大きさを保つ。単位円上に重根があると、ジョルダン細胞が $2$ 次以上になって $m\lambda^{m}$ のような多項式的な増大が起こる。
+:::
+
+::: proof
+**Step 1（固有多項式）.** 【主張：1。】 $k$ についての帰納法による。$k=1$ では $C=(-\alpha_{0})$ で $\det(\zeta-C)=\zeta+\alpha_{0}$ である。$k\ge2$ とし、$\zeta I-C$ を最後の列について余因子展開する。最後の列の成分は第 1 行の $\alpha_{0}$ と第 $k$ 行の $\zeta$ だけである。第 $k$ 行・第 $k$ 列を除いた小行列は、$\zeta^{k-1}+\alpha_{k-1}\zeta^{k-2}+\dots+\alpha_{1}$ のコンパニオン行列 $C'$ についての $\zeta I-C'$ で、帰納法の仮定から行列式はこの多項式に等しい。第 1 行・第 $k$ 列を除いた小行列は、対角成分がすべて $-1$ で対角より下が $0$ の上三角行列なので、行列式は $(-1)^{k-1}$ である。したがって
+$$
+\det(\zeta I-C)=\zeta\bigl(\zeta^{k-1}+\alpha_{k-1}\zeta^{k-2}+\dots+\alpha_{1}\bigr)+(-1)^{1+k}(-1)^{k-1}\alpha_{0}=\rho(\zeta)
+$$
+である。
+
+**Step 2（ジョルダン細胞のべき）.** 【主張：$\abs\lambda<1$ なら $J_{e}(\lambda)^{m}$ の成分は $m$ について有界で、$\abs\lambda=1$ なら $J_{1}(\lambda)^{m}=\lambda^{m}$ は大きさ $1$。】 $J_{e}(\lambda)=\lambda I+E$（$E$ は対角のすぐ上が $1$ の冪零行列、$E^{e}=0$）で、$\lambda I$ と $E$ は可換なので二項定理から $J_{e}(\lambda)^{m}=\sum_{i=0}^{e-1}\binom{m}{i}\lambda^{m-i}E^{i}$ である。各成分は $\binom mi\lambda^{m-i}$（$i<e$）か $0$ で、$\abs\lambda<1$ なら $\binom mi\abs\lambda^{m-i}\le m^{i}\abs\lambda^{m-i}\to0$（$m\to\infty$）なので有界である。
+
+**Step 3（有界性）.** 【主張：2。】 \ref{lin:jordan-normal-form} の 1 から、$\C$ 上で $C=PJP^{-1}$（$J$ はジョルダン細胞の直和）と書ける。Step 1 と \ref{lin:jordan-normal-form} の 3 から、固有値 $\lambda$ の細胞の大きさの和は $\rho$ の根としての $\lambda$ の重複度に等しい。根条件から、$\abs\lambda=1$ の固有値は単根なので細胞は $1$ 次で、$\abs\lambda<1$ の細胞のべきは Step 2 から有界である。したがって $J^{m}$ の成分は $m$ について有界で、$C^{m}=PJ^{m}P^{-1}$ の成分も有界である。
+
+::: hypcheck
+- **根条件の「$\abs\zeta\le1$」**：Step 3 で、すべての細胞が Step 2 のどちらかの場合に入ることに使った。
+- **根条件の「単位円上の根は単根」**：Step 3 で単位円上の細胞を $1$ 次にするのに使った。
+- **ジョルダン標準形の存在**：$\C$ は代数的閉体なので、\ref{lin:jordan-normal-form} の前提（固有多項式が一次式に分解する）が満たされる。
+:::
+:::
+
+## 収束定理 {#num:sec-ms-convergence}
+
+::: theorem 零安定で整合的な多段法の収束 {#num:multistep-convergence keywords="if rho satisfies the root condition, the method has order p >= 1, y is C^{p+1}, and h <= h_1 with M h L B (k+1) <= 1/2 where B = max |beta_j|, then max_n |y(t_n) - y_n| <= 2M e^{Gamma(T - t_0)} (delta + (T - t_0) K h^p), Gamma = 4 M L B (k+1), delta = max of starting errors; vector recurrence with companion matrix and discrete Gronwall in sum form" index="多段法の収束|たたんほうのしゅうそく" refname="零安定で整合的な多段法の収束"}
+方法が零安定で次数 $p\ge1$ とし、解 $y$ が $C^{p+1}$ 級とする。$M$ を \ref{num:companion-bounded} の定数、$B\defeq\max_{j}\abs{\beta_{j}}$、$K$ を \ref{num:multistep-residual} の定数とし、$MhLB(k+1)\le\frac12$ とする。数列 $y_{0},\dots,y_{N}$ が $0\le n\le N-k$ で多段法の式を満たすとし、$\delta\defeq\max_{0\le j\le k-1}\abs{y(t_{j})-y_{j}}$ とする。このとき
+$$
+\max_{0\le n\le N}\abs{y(t_{n})-y_{n}}\le2Me^{\Gamma(T-t_{0})}\bigl(\delta+(T-t_{0})Kh^{p}\bigr),\qquad\Gamma\defeq4MLB(k+1)
+$$
+が成り立つ。特に、出発値の誤差が $O(h^{p})$ なら大域誤差も $O(h^{p})$ である。
+:::
+
+::: intuition
+誤差は、コンパニオン行列で一歩ずつ運ばれながら、各歩で残差と $f$ の差の分だけ新たに加わる。零安定性は「運ばれる間に増幅されない」ことを保証し、$f$ の差は誤差自身のリプシッツ定数倍なのでグロンウォール型の評価で処理できる。局所残差 $O(h^{p+1})$ が $N\propto\frac1h$ 歩分積み重なって $O(h^{p})$ になる構造は、一段法と同じである。
+:::
+
+::: proof
+**Step 1（誤差の漸化式）.** 【主張：$e_{n}\defeq y(t_{n})-y_{n}$ について、$e_{n+k}=-\sum_{j<k}\alpha_{j}e_{n+j}+hg_{n}+\ell_{n}$、$\abs{g_{n}}\le LB\sum_{j=0}^{k}\abs{e_{n+j}}$。】 $y'(t)=f(t,y(t))$ なので、残差の定義から $\sum\alpha_{j}y(t_{n+j})=h\sum\beta_{j}f(t_{n+j},y(t_{n+j}))+\ell_{n}$ である。多段法の式を引き、$g_{n}\defeq\sum_{j}\beta_{j}\bigl(f(t_{n+j},y(t_{n+j}))-f(t_{n+j},y_{n+j})\bigr)$ とおけば、$\alpha_{k}=1$ から主張の式を得る。$g_{n}$ の評価は $f$ のリプシッツ連続性による。
+
+**Step 2（ベクトル形）.** 【主張：$E_{n}\defeq(e_{n+k-1},\dots,e_{n})\in(\R^{d})^{k}$、$\abs{E_{n}}\defeq\max_{j}\abs{e_{n+j}}$ について、$\abs{E_{n}}\le M\abs{E_{0}}+M\sum_{m<n}\bigl(h\abs{g_{m}}+\abs{\ell_{m}}\bigr)$（$0\le n\le N-k+1$）。】 Step 1 から、$E_{n+1}$ の第 1 ブロックは $e_{n+k}=-\sum_{j<k}\alpha_{j}e_{n+j}+hg_{n}+\ell_{n}$ で、残りのブロックは $E_{n}$ のブロックを一つずらしたものである。$C$ を各ブロックに作用させる写像を $\hat C$ と書く（$(\hat CE)^{(i)}\defeq\sum_{l}C_{il}E^{(l)}$）と、
+$$
+E_{n+1}=\hat CE_{n}+\bigl(hg_{n}+\ell_{n},0,\dots,0\bigr)
+$$
+である。$\hat C^{m}=\widehat{C^{m}}$ で、$\abs{\widehat{C^{m}}E}\le\norm{C^{m}}_{\infty}\abs E\le M\abs E$ である（各ブロックで三角不等式を使う）。漸化式をくり返し使うと $E_{n}=\hat C^{n}E_{0}+\sum_{m<n}\hat C^{n-1-m}(hg_{m}+\ell_{m},0,\dots,0)$ で、ノルムをとれば主張を得る。
+
+**Step 3（陰的な項の処理）.** 【主張：$\abs{E_{n}}\le2M\delta+2M(T-t_{0})Kh^{p}+h\Gamma\sum_{m<n}\abs{E_{m}}$。】 Step 1 から $\abs{g_{m}}\le LB(k+1)\max(\abs{E_{m}},\abs{E_{m+1}})\le LB(k+1)(\abs{E_{m}}+\abs{E_{m+1}})$ である。$\abs{E_{0}}=\delta$、$\abs{\ell_{m}}\le Kh^{p+1}$（\ref{num:multistep-residual}）、$nh\le T-t_{0}$ を Step 2 に代入すると
+$$
+\abs{E_{n}}\le M\delta+M(T-t_{0})Kh^{p}+MhLB(k+1)\Bigl(2\sum_{m<n}\abs{E_{m}}+\abs{E_{n}}\Bigr)
+$$
+である。$MhLB(k+1)\le\frac12$ なので右辺の $\abs{E_{n}}$ の項を左辺に移し、両辺を $2$ 倍すればよい。
+
+**Step 4（和の形の離散グロンウォール）.** 【主張：$a_{n}\le A+h\Gamma\sum_{m<n}a_{m}$（$a_{m}\ge0$）なら $a_{n}\le Ae^{\Gamma nh}$。】 $S_{n}\defeq A+h\Gamma\sum_{m<n}a_{m}$ とおくと $a_{n}\le S_{n}$ で、$S_{n+1}=S_{n}+h\Gamma a_{n}\le(1+h\Gamma)S_{n}$ である。$S_{0}=A$ から $S_{n}\le(1+h\Gamma)^{n}A\le e^{\Gamma nh}A$ である（$1+x\le e^{x}$）。
+
+**Step 5（結論）.** 【主張：定理の評価。】 Step 3、Step 4 を $A=2M\bigl(\delta+(T-t_{0})Kh^{p}\bigr)$ で使うと、$\abs{E_{n}}\le Ae^{\Gamma(T-t_{0})}$ である。$0\le n\le N$ の各 $e_{n}$ はいずれかの $E_{m}$（$0\le m\le N-k+1$）の成分である。
+
+::: hypcheck
+- **零安定性**：Step 2 で $\norm{C^{m}}_{\infty}\le M$ を使うのに使った（\ref{num:companion-bounded}）。これが本質的な安定性の条件である。
+- **次数 $p$ と $y\in C^{p+1}$**：Step 3 で残差の評価 \ref{num:multistep-residual} に使った。
+- **$f$ のリプシッツ連続性**：Step 1 の $g_{n}$ の評価に使った。
+- **刻み幅の制限 $MhLB(k+1)\le\frac12$**：Step 3 で、陰的な項（$e_{n+k}$ が $g_{n}$ に入ること）を左辺に移すのに使った。陽的な方法でも、この証明では同じ制限を課しているが、$\beta_{k}=0$ なら Step 1 の和から $j=k$ が消えるので、制限なしに同様の評価ができる。
+- **数列の存在**：陰的な方法では、$\abs{h\beta_{k}}L<1$ なら各ステップの方程式 $y_{n+k}=h\beta_{k}f(t_{n+k},y_{n+k})+(\text{既知の量})$ の右辺は $y_{n+k}$ について縮小写像なので、\ref{top:banach-fixed-point} から解がただ一つ存在する。定理ではこの数列の存在を仮定した。
+:::
+:::
+
+## ダールキストの同値定理 {#num:sec-ms-dahlquist}
+
+::: definition 多段法の収束 {#num:multistep-convergent keywords="a linear multistep method is convergent if for every d, every f in C^1 that is globally Lipschitz in y, every initial value and every choice of starting values with max_{j<k} |y(t_j) - y_j| -> 0 as h -> 0, we have max_n |y(t_n) - y_n| -> 0" index="多段法の収束性|たたんほうのしゅうそくせい" refname="多段法の収束"}
+線形多段法が**収束する**とは、任意の $d$、任意の $C^{1}$ 級で $y$ について大域的にリプシッツ連続な $f$、任意の初期値、および $h\to0$ で $\max_{j<k}\abs{y(t_{j})-y_{j}}\to0$ となる任意の出発値の選び方について、$h\to0$ で $\max_{n}\abs{y(t_{n})-y_{n}}\to0$ となることをいう（陰的な方法では十分小さい $h$ について考える）。
+:::
+
+::: intuition
+収束の定義には「出発値に小さな誤差があっても大丈夫」であることが含まれている。実際の計算では出発値は別の方法で作るので誤差を含み、その誤差が増幅されないことが本質的だからである。
+:::
+
+::: theorem ダールキストの同値定理 {#num:dahlquist-equivalence keywords="a linear multistep method is convergent iff it is consistent and zero-stable; necessity via f = 0 with starting values h zeta^j or h j zeta^j (real and imaginary parts in R^2), f = 0 with y_0 = 1 giving rho(1) = 0, and f = 1 with y_n = n h sigma(1)/rho'(1) giving rho'(1) = sigma(1)" index="ダールキストの同値定理|だーるきすとのどうちていり" refname="ダールキストの同値定理"}
+線形多段法が収束するための必要十分条件は、整合的かつ零安定であることである。
+:::
+
+::: intuition
+十分性は、局所的な正しさ（整合性）と誤差が増幅されないこと（零安定性）から収束が出るという、一段法と同じ構造である。必要性は、最も簡単な方程式 $y'=0$ と $y'=1$ を試すだけでわかる。$y'=0$ で寄生的な解が増大すれば収束せず、$y'=0$ と $y'=1$ を正しく解けなければ整合的でない。
+:::
+
+::: proof
+**Step 1（十分性）.** 【主張：整合的かつ零安定なら収束する。】 $f\in C^{1}$ なら、解 $y$ は $y'=f(t,y)$ の右辺が $C^{1}$ 級になるので $C^{2}$ 級である。整合的とは次数 $1$ 以上であることなので、\ref{num:multistep-convergence} を $p=1$ で使うと、$\max_{n}\abs{e_{n}}\le2Me^{\Gamma(T-t_{0})}\bigl(\delta(h)+(T-t_{0})Kh\bigr)\to0$ である。
+
+**Step 2（根条件の必要性：単位円の外の根）.** 【主張：収束するなら $\rho$ の根は $\abs\zeta\le1$。】 $\abs\zeta>1$ の根 $\zeta$ があるとする。$d=2$、$f=0$、初期値 $0$ とすると解は $y\equiv0$ である。$y_{n}\defeq h(\operatorname{Re}\zeta^{n},\operatorname{Im}\zeta^{n})$ とすると、$\rho(\zeta)=0$ と $\alpha_{j}$ が実数であることから $\sum\alpha_{j}\zeta^{n+j}=\zeta^{n}\rho(\zeta)=0$ の実部と虚部をとって、$y_{n}$ は多段法の式（右辺 $0$）を満たす。出発値の誤差は $\max_{j<k}\abs{y_{j}}\le h\abs\zeta^{k-1}\to0$ である。一方、$\max(\abs{\operatorname{Re}w},\abs{\operatorname{Im}w})\ge\frac{\abs w}{\sqrt2}$ なので
+$$
+\abs{y_{N}}\ge\frac{h\abs\zeta^{N}}{\sqrt2}=\frac{(T-t_{0})\abs\zeta^{N}}{\sqrt2\,N}\to\infty\qquad(N\to\infty)
+$$
+で、収束しない。
+
+**Step 3（根条件の必要性：単位円上の重根）.** 【主張：収束するなら単位円上の根は単根。】 $\abs\zeta=1$ の重根 $\zeta$ があるとすると $\rho(\zeta)=\rho'(\zeta)=0$ である。$\sum_{j}\alpha_{j}(n+j)\zeta^{n+j}=\zeta^{n}\bigl(n\rho(\zeta)+\zeta\rho'(\zeta)\bigr)=0$ なので、Step 2 と同じ設定で $y_{n}\defeq hn(\operatorname{Re}\zeta^{n},\operatorname{Im}\zeta^{n})$ は多段法の式を満たし、出発値の誤差は $h(k-1)\to0$ である。しかし $\abs{y_{N}}\ge\frac{hN}{\sqrt2}=\frac{T-t_{0}}{\sqrt2}$ は $0$ に収束しない。
+
+**Step 4（$\rho(1)=0$ の必要性）.** 【主張：収束するなら $\rho(1)=0$。】 $d=1$、$f=0$、初期値 $1$ とすると解は $y\equiv1$ である。正確な出発値 $y_{j}=1$ から作った数列は、収束から $\max_{n}\abs{y_{n}-1}\to0$ を満たす。多段法の式 $\sum_{j}\alpha_{j}y_{N-k+j}=0$ で $h\to0$ とすると、左辺は $\sum_{j}\alpha_{j}=\rho(1)$ に収束するので $\rho(1)=0$ である。
+
+**Step 5（$\rho'(1)=\sigma(1)$ の必要性）.** 【主張：収束するなら $\rho'(1)=\sigma(1)$。】 Step 2〜4 から $1$ は単位円上の $\rho$ の根で単根なので $\rho'(1)\neq0$ である。$\kappa\defeq\frac{\sigma(1)}{\rho'(1)}$ とする。$d=1$、$t_{0}=0$、$f=1$、初期値 $0$ とすると解は $y(t)=t$ である。$y_{n}\defeq nh\kappa$ とすると
+$$
+\sum_{j}\alpha_{j}(n+j)h\kappa=h\kappa\bigl(n\rho(1)+\rho'(1)\bigr)=h\sigma(1)=h\sum_{j}\beta_{j}\cdot1
+$$
+なので多段法の式を満たし、出発値の誤差は $\max_{j<k}jh\abs{\kappa-1}\to0$ である。収束から $y_{N}=T\kappa\to T$、すなわち $\kappa=1$ である。
+
+**Step 6（結論）.** 【主張：定理。】 Step 1 が十分性、Step 2〜5 が必要性（零安定性と整合性）である。
+
+::: hypcheck
+- **収束の定義に出発値の誤差を許すこと**：Step 2、Step 3、Step 5 で、出発値に $O(h)$ の誤差を持つ数列を使うのに本質的に使った。
+- **任意の $d$ を許すこと**：Step 2、Step 3 で複素数の根を $\R^{2}$ の実数列で表すのに使った。$d=1$ に限っても、$\operatorname{Re}\zeta^{n}$ の部分列を使う議論で同じ結論が得られるが、ここでは扱わない。
+- **$f\in C^{1}$**：Step 1 で解が $C^{2}$ 級になることに使った。必要性の証明では $f=0$、$f=1$ しか使わない。
+:::
+:::
+
+::: remark
+零安定性は、到達できる次数を制限する。零安定な線形 $k$ 段法の次数は、$k$ が奇数なら高々 $k+1$、偶数なら高々 $k+2$ である（**ダールキストの第 1 障壁**。ここでは証明しない。G. Dahlquist, Convergence and stability in the numerical integration of ordinary differential equations, Math. Scand. 4 (1956) 33–53 が出典として知られる。2026-12-13 に雑誌の書誌情報で巻・頁を確認したが、論文本文は確認していない）。\ref{num:multistep-examples} の最後の例は、$k=2$ の陽的な方法で次数 $3$ を達成するために零安定性を失っている。
+:::
+
+## 問題 {#num:sec-ms-problems}
+
+::: problem {#num:prob-ms-ab2}
+2 段アダムス–バッシュフォース法が零安定で次数 $2$ であることを確かめ、$y'=-y$、$y(0)=1$ を $[0,1]$ で、正確な出発値 $y_{1}=e^{-h}$ を使って解いたときの誤差の振る舞いを述べよ。
+:::
+
+::: solution
+$\rho(\zeta)=\zeta(\zeta-1)$ の根は $0$ と $1$（単根）なので零安定である。$\alpha=(0,-1,1)$、$\beta=(-\frac12,\frac32,0)$ から $C_{0}=0$、$C_{1}=1-(\frac32-\frac12)=0$、$C_{2}=(-1+4)-2\cdot\frac32=0$、$C_{3}=(-1+8)-3\cdot\frac32=\frac52\neq0$ で次数 $2$ である。\ref{num:multistep-convergence} から誤差は $O(h^{2})$ である。倍精度で計算すると、$N=10,20,40,80$ での $\abs{y_{N}-e^{-1}}$ は約 $1.46\times10^{-3}$、$3.75\times10^{-4}$、$9.48\times10^{-5}$、$2.38\times10^{-5}$ で、$N^{2}$ 倍すると $0.146$、$0.150$、$0.152$、$0.153$ とほぼ一定になり、2 次収束が確認できる。
+:::
+
+::: problem {#num:prob-ms-unstable}
+\ref{num:multistep-examples} の方法 $y_{n+2}+4y_{n+1}-5y_{n}=h(4f_{n+1}+2f_{n})$ で $y'=-y$、$y(0)=1$ を $[0,1]$ で、正確な出発値を使って解くとどうなるか。理由とともに述べよ。
+:::
+
+::: solution
+$\rho(\zeta)=(\zeta-1)(\zeta+5)$ は根 $-5$ を持つので根条件を満たさず、\ref{num:dahlquist-equivalence} から収束しない。実際、出発値が正確でも、各ステップの局所残差（と丸め誤差）が寄生的な解 $(-5)^{n}$ の成分を生み、それが毎歩およそ $5$ 倍に増幅される。倍精度で計算すると、$N=10,20,40,80$ での $\abs{y_{N}-e^{-1}}$ は約 $7.0$、$4.7\times10^{6}$、$2.9\times10^{19}$、$1.7\times10^{46}$ で、刻み幅を小さくするほど悪くなる。次数 $3$ という局所的な高精度は、零安定性の欠如を補えない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{num:multistep-convergence} の刻み幅の制限は、陽的な方法では不要である（上の hypcheck を参照）。$\abs{\alpha_{0}}+\abs{\beta_{0}}>0$ は「実質的に $k$ 段である」ことを保証する規約で、証明では使っていない。収束の定義で $f\in C^{1}$ を要求したのは十分性の証明を簡単にするためで、$f$ が連続でリプシッツ連続なだけでも、残差が $o(h)$ であることを $y'$ の一様連続性から示せば同じ結論が得られる。
+
+**変形と一般化.** 一段法は $k=1$ の場合とみなせ、$\rho(\zeta)=\zeta-1$ は常に根条件を満たすので、一段法では零安定性の問題が表に出なかった。「整合性 + 安定性 ⇔ 収束」は、線形の偏微分方程式の差分法についてのラックスの同値定理と同じ形をしている。零安定性は $h\to0$ の極限での安定性で、有限の $h$ で $y'=\lambda y$（$\operatorname{Re}\lambda<0$）の減衰を再現できるかという絶対安定性は別の概念であり、次のページで扱う。
+
+**高い視点から.** 多段法の式は、数列の空間に作用するずらし作用素 $S$（$(Sy)_{n}=y_{n+1}$）を使って $\rho(S)y=h\sigma(S)f$ と書ける。$f=0$ での解空間は $\rho(S)$ の核で、これは \ref{lin:jordan-normal-form} によって $\rho$ の根ごとの一般化固有空間に分解される。零安定性とは、この核の上でのずらし作用素のべきが一様有界であること、すなわち「$\rho(S)$ の核の上で $S$ がべき有界」であることにほかならない。比喩で言えば、多段法は数歩前の足跡を参照しながら歩く方法で、参照の仕方（$\rho$）によっては、足跡に紛れ込んだ小さな揺れが歩くたびに共鳴して増幅される。根条件は、その共鳴が起きない参照の仕方の条件である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
