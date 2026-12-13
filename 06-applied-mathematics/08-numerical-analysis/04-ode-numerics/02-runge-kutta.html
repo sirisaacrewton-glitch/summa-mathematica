@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ルンゲ–クッタ法 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/04-ode-numerics/02-runge-kutta.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ルンゲ–クッタ法 {#num:page-runge-kutta keywords="explicit Runge-Kutta method with s stages, Butcher tableau (c, A, b), stages k_i = f(t + c_i h, y + h sum_j a_ij k_j), increment function Lipschitz constant, consistency iff sum b_i = 1, order conditions up to order 3: sum b_i = 1, sum b_i c_i = 1/2, sum b_i c_i^2 = 1/3, sum b_i a_ij c_j = 1/6, elementary differentials f'f, f''(f,f), f'f'f, autonomization and row-sum condition c_i = sum_j a_ij, stability function R(z) for y' = lambda y, explicit s-stage method has order at most s, classical fourth-order Runge-Kutta method, Heun and midpoint methods"}
+
+一段法の次数を上げる素朴な方法は、解のテイラー展開を高次まで使うことだが、それには $f$ の高階導関数が必要になる。ルンゲ–クッタ法は、$f$ の値を一歩の中の数か所で計算し、それらを適当な重みで組み合わせることで、導関数を使わずにテイラー展開と同じ次数を実現する。このページでは、陽的ルンゲ–クッタ法が前のページの意味で安定であることを示し、次数 $3$ までの次数条件を導く。さらに、線形の問題を使って、$s$ 段の陽的ルンゲ–クッタ法の次数は高々 $s$ であることを証明する。
+
+## 記法と定義の確認 {#num:sec-rk-notation}
+
+::: notation
+- 前のページ \ref{num:page-one-step} の記法（最大値ノルム、局所打ち切り誤差 $\tau(h)$、次数）を使う。
+- $f\colon[t_{0},T]\times\R^{d}\to\R^{d}$ は連続で、$y$ について定数 $L$ でリプシッツ連続とする。
+- $f\colon\R^{d}\to\R^{d}$ が $C^{2}$ 級のとき、$f'(y)$ はヤコビ行列、$f''(y)(u,v)$ は 2 階微分（成分 $i$ が $\sum_{j,k}\partial_{j}\partial_{k}f_{i}(y)u_{j}v_{k}$ の対称双線形写像）を表す。
+- \ref{num:one-step-convergence}、\ref{calc:taylor-lagrange}、\ref{calc:multivariable-chain-rule} を使う。
+:::
+
+## 陽的ルンゲ–クッタ法 {#num:sec-rk-definition}
+
+::: definition 陽的ルンゲ–クッタ法 {#num:explicit-runge-kutta keywords="explicit s-stage Runge-Kutta method: k_1 = f(t, y), k_i = f(t + c_i h, y + h sum_{j<i} a_ij k_j), Phi = sum b_i k_i; Butcher tableau with strictly lower triangular A; row-sum condition c_i = sum_j a_ij" index="ルンゲ–クッタ法|るんげくったほう, ブッチャー表|ぶっちゃーひょう, 段（ルンゲ–クッタ法）|だんるんげくったほう" refname="陽的ルンゲ–クッタ法"}
+$s\ge1$ とし、実数 $c_{i}$、$b_{i}$（$1\le i\le s$）と $a_{ij}$（$1\le j<i\le s$）を与える。$0\le c_{i}\le1$ とする。
+$$
+k_{1}\defeq f(t,y),\qquad k_{i}\defeq f\Bigl(t+c_{i}h,\ y+h\sum_{j=1}^{i-1}a_{ij}k_{j}\Bigr)\quad(2\le i\le s)
+$$
+とし、増分関数を $\Phi(t,y,h)\defeq\sum_{i=1}^{s}b_{i}k_{i}$ とする一段法を **$s$ 段の陽的ルンゲ–クッタ法**という。$k_{i}$ を**段**、係数を並べた表
+$$
+\begin{array}{c|c}c&A\\\hline&b^{\top}\end{array}
+$$
+（$A=(a_{ij})$ は対角とその上が $0$ の下三角行列）を**ブッチャー表**という。以下では**行和条件** $c_{i}=\sum_{j<i}a_{ij}$ を仮定する（$c_{1}=0$）。
+:::
+
+::: intuition
+各段は「途中までの傾きの情報で一歩の途中の点を予想し、そこでの傾きを測る」操作である。最後にそれらの傾きを重み $b_{i}$ で平均して一歩進む。数値積分で節点と重みを選ぶのと同じように、節点 $c_{i}$ と重みを、テイラー展開の低次の項が正しく再現されるように選ぶ。
+:::
+
+::: example 低次のルンゲ–クッタ法 {#num:rk-examples keywords="Euler: s = 1, b = 1; explicit midpoint: c_2 = 1/2, a_21 = 1/2, b = (0, 1); Heun: c_2 = 1, a_21 = 1, b = (1/2, 1/2); classical RK4: c = (0, 1/2, 1/2, 1), a_21 = a_32 = 1/2, a_43 = 1, b = (1/6, 1/3, 1/3, 1/6)" index="古典的ルンゲ–クッタ法|こてんてきるんげくったほう, 中点法（常微分方程式）|ちゅうてんほうじょうびぶんほうていしき" refname="低次のルンゲ–クッタ法"}
+- $s=1$、$b_{1}=1$ はオイラー法である。
+- $s=2$、$c_{2}=a_{21}=\frac12$、$b=(0,1)$ を（陽的）**中点法**という。$y$ から半歩だけオイラー法で進んだ点での傾きで一歩進む。
+- $s=2$、$c_{2}=a_{21}=1$、$b=(\frac12,\frac12)$ は \ref{num:one-step-linear-example} のホイン法である。
+- $s=4$、$c=(0,\frac12,\frac12,1)$、$a_{21}=a_{32}=\frac12$、$a_{43}=1$（他の $a_{ij}$ は $0$）、$b=(\frac16,\frac13,\frac13,\frac16)$ を**古典的ルンゲ–クッタ法**という。$f$ が $t$ だけに依存するとき、これはシンプソン則になる。
+:::
+
+::: intuition
+古典的ルンゲ–クッタ法の重み $\frac16,\frac13,\frac13,\frac16$ は、中点での二つの傾きをまとめるとシンプソン則の重み $\frac16,\frac46,\frac16$ になる。ルンゲ–クッタ法は、未知の解に沿って積分する数値積分公式の一般化と見ることができる。
+:::
+
+## 安定性と整合性 {#num:sec-rk-stability}
+
+::: proposition ルンゲ–クッタ法の安定性と整合性 {#num:rk-stability keywords="for an explicit Runge-Kutta method and 0 < h <= h_0, |k_i(y) - k_i(z)| <= L gamma_i |y - z| with gamma_1 = 1, gamma_i = 1 + h_0 L sum_j |a_ij| gamma_j, so Phi is Lipschitz with Lambda = L sum |b_i| gamma_i; the method is consistent iff sum b_i = 1 (for f not identically 0), and then converges" index="ルンゲ–クッタ法の収束|るんげくったほうのしゅうそく" refname="ルンゲ–クッタ法の安定性と整合性"}
+1. $\gamma_{1}\defeq1$、$\gamma_{i}\defeq1+h_{0}L\sum_{j<i}\abs{a_{ij}}\gamma_{j}$ とすると、$0\le h\le h_{0}$ で増分関数 $\Phi$ は $y$ について定数 $\Lambda\defeq L\sum_{i}\abs{b_{i}}\gamma_{i}$ でリプシッツ連続である。
+2. $\sum_{i}b_{i}=1$ なら、陽的ルンゲ–クッタ法は整合的で、したがって収束する。
+:::
+
+::: intuition
+各段は前の段の値を $f$ に入れたものなので、$f$ のリプシッツ連続性が段から段へ伝わり、増幅の度合いは $h_{0}$ の多項式で抑えられる。$h\to0$ ではすべての段が $f(t,y)$ になるので、重みの和が $1$ であることが、正しい傾きを再現する条件になる。
+:::
+
+::: proof
+**Step 1（段のリプシッツ評価）.** 【主張：$\abs{k_{i}(y)-k_{i}(z)}\le L\gamma_{i}\abs{y-z}$。】 $t$、$h$ を固定し、$y$ と $z$ に対する段を $k_{i}(y)$、$k_{i}(z)$ と書く。$i$ についての帰納法による。$i=1$ では $f$ のリプシッツ連続性そのものである。$i$ 未満で成り立てば、$f$ のリプシッツ連続性と三角不等式から
+$$
+\abs{k_{i}(y)-k_{i}(z)}\le L\Bigl(\abs{y-z}+h\sum_{j<i}\abs{a_{ij}}\,L\gamma_{j}\abs{y-z}\Bigr)\le L\gamma_{i}\abs{y-z}
+$$
+である（$h\le h_{0}$ を使った）。
+
+**Step 2（増分関数）.** 【主張：1。】 $\abs{\Phi(t,y,h)-\Phi(t,z,h)}\le\sum_{i}\abs{b_{i}}\abs{k_{i}(y)-k_{i}(z)}$ に Step 1 を使えばよい。
+
+**Step 3（整合性）.** 【主張：2。】 $h=0$ ではすべての段が $f(t,y)$ になるので $\Phi(t,y,0)=\bigl(\sum_{i}b_{i}\bigr)f(t,y)=f(t,y)$ である。また $\Phi$ は $f$ と連続関数の合成で作られるので連続である。\ref{num:euler-order} の 1 から整合的で、1 と \ref{num:one-step-convergence} から収束する。
+
+::: hypcheck
+- **$f$ のリプシッツ連続性**：Step 1 の各段で使った。
+- **刻み幅の上限 $h_{0}$**：Step 1 で $\gamma_{i}$ を $h$ によらない定数にするのに使った。
+- **$\sum b_{i}=1$**：Step 3 でのみ使った。
+- **行和条件**：この命題では使っていない。
+:::
+:::
+
+## 次数条件 {#num:sec-rk-order-conditions}
+
+::: theorem 次数 3 までの次数条件 {#num:rk-order-conditions keywords="for autonomous y' = f(y) with f in C^3, an explicit Runge-Kutta method satisfying the row-sum condition has order 1 if sum b_i = 1, order 2 if moreover sum b_i c_i = 1/2, order 3 if moreover sum b_i c_i^2 = 1/3 and sum b_i a_ij c_j = 1/6; proof by expanding the stages in h: k_i = f + h c_i f'f + h^2 (c_i^2/2 f''(f,f) + sum_j a_ij c_j f'f'f) + O(h^3)" index="次数条件|じすうじょうけん" refname="次数 3 までの次数条件"}
+$f\colon\R^{d}\to\R^{d}$ を $C^{3}$ 級とし、自励系 $y'=f(y)$ の解 $y$ が $[t_{0},T]$ 上に存在するとする。行和条件を満たす陽的ルンゲ–クッタ法について、次が成り立つ。
+1. $\sum_{i}b_{i}=1$ なら次数 $1$ で整合的である。
+2. さらに $\sum_{i}b_{i}c_{i}=\frac12$ なら次数 $2$ で整合的である。
+3. さらに $\sum_{i}b_{i}c_{i}^{2}=\frac13$ かつ $\sum_{i}\sum_{j<i}b_{i}a_{ij}c_{j}=\frac16$ なら次数 $3$ で整合的である。
+:::
+
+::: intuition
+真の解の差分商 $\frac{y(t+h)-y(t)}{h}$ も、増分関数 $\Phi$ も、$h$ のべき級数のように展開できる。どちらの係数も、$f$ とその導関数を組み合わせた同じ種類の量（$f$、$f'f$、$f''(f,f)$、$f'f'f$）で書けるので、それぞれの量の係数を一致させる条件が次数条件になる。$f''(f,f)$ と $f'f'f$ は一般には無関係な量なので、次数 $3$ では条件が二つに分かれる。
+:::
+
+::: proof
+**Step 1（真の解の展開）.** 【主張：$\frac{y(t+h)-y(t)}{h}=f+\frac h2f'f+\frac{h^{2}}{6}\bigl(f''(f,f)+f'f'f\bigr)+R_{0}$、$\abs{R_{0}}\le C_{0}h^{3}$。】 ここで $f$ などは $y(t)$ での値で、$f'f'f$ は $f'(y)\bigl(f'(y)f(y)\bigr)$ を表す。$y'=f(y)$ を \ref{calc:multivariable-chain-rule} で微分すると $y''=f'(y)y'=f'(y)f(y)$、さらに微分すると $y'''=f''(y)(y',f(y))+f'(y)\bigl(f'(y)y'\bigr)=f''(y)(f,f)+f'f'f$ である（$f''$ の対称性を使った）。$f\in C^{3}$ なので $y\in C^{4}$ で、各成分に \ref{calc:taylor-lagrange} を 3 次まで使うと、剰余は $\frac{h^{4}}{24}y_{i}^{(4)}(\xi_{i})$ で、$h$ で割れば $\abs{R_{0}}\le\frac{h^{3}}{24}\max_{[t_{0},T]}\abs{y^{(4)}}$ である。
+
+**Step 2（段の $h$ についての微分）.** 【主張：$\kappa_{i}(h)\defeq k_{i}(y,h)$ について、$\kappa_{i}(0)=f$、$\kappa_{i}'(0)=c_{i}f'f$、$\kappa_{i}''(0)=c_{i}^{2}f''(f,f)+2\sum_{j<i}a_{ij}c_{j}f'f'f$。】 $g_{i}(h)\defeq y+h\sum_{j<i}a_{ij}\kappa_{j}(h)$ とおくと $\kappa_{i}=f\circ g_{i}$ で、$i$ についての帰納法から $\kappa_{i}$、$g_{i}$ は $C^{3}$ 級である。積の微分から
+$$
+g_{i}'=\sum_{j<i}a_{ij}\kappa_{j}+h\sum_{j<i}a_{ij}\kappa_{j}',\qquad g_{i}''=2\sum_{j<i}a_{ij}\kappa_{j}'+h\sum_{j<i}a_{ij}\kappa_{j}''
+$$
+で、連鎖律から $\kappa_{i}'=f'(g_{i})g_{i}'$、$\kappa_{i}''=f''(g_{i})(g_{i}',g_{i}')+f'(g_{i})g_{i}''$ である。$h=0$ では $g_{i}(0)=y$ である。帰納法の仮定 $\kappa_{j}(0)=f$ と行和条件から $g_{i}'(0)=c_{i}f$、したがって $\kappa_{i}'(0)=c_{i}f'f$ である。さらに $\kappa_{j}'(0)=c_{j}f'f$ から $g_{i}''(0)=2\sum_{j<i}a_{ij}c_{j}f'f$ で、
+$$
+\kappa_{i}''(0)=c_{i}^{2}f''(f,f)+2\sum_{j<i}a_{ij}c_{j}f'f'f
+$$
+である。
+
+**Step 3（増分関数の展開と剰余の一様評価）.** 【主張：$\Phi=\sum_{i}b_{i}\bigl(\kappa_{i}(0)+h\kappa_{i}'(0)+\frac{h^{2}}{2}\kappa_{i}''(0)\bigr)+R_{1}$、$\abs{R_{1}}\le C_{1}h^{3}$（$C_{1}$ は $t$ によらない）。】 各成分に \ref{calc:taylor-lagrange} を 2 次まで使うと、剰余は $\frac{h^{3}}{6}\kappa_{i}'''(\eta)$ の形である。$\kappa_{i}'''(h)$ は $(y,h)$ について連続で（$f\in C^{3}$ と帰納法による）、$(y,h)$ はコンパクト集合 $\{y(t):t\in[t_{0},T]\}\times[0,h_{0}]$ を動くので有界である。
+
+**Step 4（係数の比較）.** 【主張：1〜3。】 Step 2、Step 3 から
+$$
+\Phi=\Bigl(\sum b_{i}\Bigr)f+h\Bigl(\sum b_{i}c_{i}\Bigr)f'f+h^{2}\Bigl(\frac12\sum b_{i}c_{i}^{2}\,f''(f,f)+\sum_{i}\sum_{j<i}b_{i}a_{ij}c_{j}\,f'f'f\Bigr)+R_{1}
+$$
+で、Step 1 との差が $\tau$ である。1 の条件の下では $h^{0}$ の項が打ち消し合い、$\abs\tau$ は $h$ の定数倍で抑えられる（$h^{1}$、$h^{2}$ の項の係数は有界な量である）。2 では $h^{1}$ の項も打ち消し合い、3 では $\frac12\cdot\frac13=\frac16$ と $\frac16$ により $h^{2}$ の項も打ち消し合う。
+
+::: hypcheck
+- **$f\in C^{3}$**：Step 1 で $y\in C^{4}$ を得るのと、Step 3 で $\kappa_{i}'''$ の連続性を得るのに使った。次数 $p$ の評価だけなら $f\in C^{p}$ で足りる。
+- **行和条件**：Step 2 で $g_{i}'(0)=c_{i}f$ とするのに使った。
+- **自励系であること**：Step 1、Step 2 の計算を簡単にするために使った。非自励系は \ref{num:rk-autonomization} で自励系に帰着する。
+- **コンパクト性**：Step 3 で剰余の定数を $t$ によらないものにするのに使った。
+:::
+:::
+
+::: remark
+3 の条件は、すべての $C^{3}$ 級の $f$ に対して次数 $3$ となるためには必要でもある。$\sum b_{i}=1$、$\sum b_{i}c_{i}=\frac12$、$\sum b_{i}a_{ij}c_{j}=\frac16$ の必要性は \ref{num:rk-stability-function} の証明で $y'=y$ を使って示す。$\sum b_{i}c_{i}^{2}=\frac13$ の必要性は、自励化した $(t,u)'=(1,t^{2})$ を考えると、局所打ち切り誤差の $u$ 成分が $t=0$ で $h^{2}\bigl(\frac13-\sum b_{i}c_{i}^{2}\bigr)$ になることからわかる。
+:::
+
+::: proposition 自励化 {#num:rk-autonomization keywords="applying a Runge-Kutta method satisfying the row-sum condition to the autonomous system (t, y)' = (1, f(t, y)) produces exactly the same y-values as applying it to y' = f(t, y)" index="自励化|じれいか" refname="自励化"}
+行和条件を満たす陽的ルンゲ–クッタ法を、$Y=(t,y)$ についての自励系 $Y'=F(Y)$、$F(t,y)\defeq(1,f(t,y))$ に適用すると、$t$ 成分は $t_{n}$ に一致し、$y$ 成分は非自励系 $y'=f(t,y)$ に直接適用したものに一致する。
+:::
+
+::: intuition
+時刻を状態の一つとして扱うと、時刻の方程式 $t'=1$ はどの段でも正確に解かれる。行和条件は、各段で使う時刻 $t+c_{i}h$ が、自励化したときに状態の $t$ 成分として自動的に計算される時刻と一致するための条件である。
+:::
+
+::: proof
+**Step 1（段の $t$ 成分）.** 【主張：自励系の段は $K_{i}=(1,k_{i})$ の形で、段の中の状態の $t$ 成分は $t+c_{i}h$。】 $i$ についての帰納法による。$K_{j}=(1,k_{j})$（$j<i$）なら、$i$ 段目の状態の $t$ 成分は $t+h\sum_{j<i}a_{ij}\cdot1=t+c_{i}h$（行和条件）で、$y$ 成分は $y+h\sum_{j<i}a_{ij}k_{j}$ である。したがって $K_{i}=F(\cdots)=(1,k_{i})$ である。
+
+**Step 2（一歩の結果）.** 【主張：結論。】 $Y_{n+1}=Y_{n}+h\sum b_{i}K_{i}$ の $t$ 成分は $t_{n}+h\sum b_{i}$ で、$\sum b_{i}=1$ のとき $t_{n+1}$ に一致する。$y$ 成分は直接適用したものと同じ式である。
+
+::: hypcheck
+- **行和条件**：Step 1 で使った。
+- **$\sum b_{i}=1$**：Step 2 で $t$ 成分が $t_{n+1}$ になるのに使った。
+:::
+:::
+
+## 線形の問題と次数の上限 {#num:sec-rk-stability-function}
+
+::: theorem 安定性関数と次数の上限 {#num:rk-stability-function keywords="for y' = lambda y an explicit s-stage Runge-Kutta method gives y_{n+1} = R(h lambda) y_n with a polynomial R(z) = 1 + z b^T 1 + z^2 b^T A 1 + ... + z^s b^T A^{s-1} 1 of degree at most s; if the method has order p for this problem then R(z) - e^z = O(z^{p+1}), hence p <= s; order 3 requires sum b_i = 1, sum b_i c_i = 1/2, sum b_i a_ij c_j = 1/6" index="安定性関数|あんていせいかんすう, ルンゲ–クッタ法の次数の上限|るんげくったほうのじすうのじょうげん" refname="安定性関数と次数の上限"}
+$\mathbf{1}\defeq(1,\dots,1)^{\top}\in\R^{s}$ とする。陽的ルンゲ–クッタ法を $y'=\lambda y$（$\lambda\in\R$、$d=1$）に適用すると、$y_{n+1}=R(h\lambda)y_{n}$ である。ここで
+$$
+R(z)\defeq1+\sum_{m=1}^{s}z^{m}\,b^{\top}A^{m-1}\mathbf{1}
+$$
+は次数 $s$ 以下の多項式で、**安定性関数**という。$\lambda\neq0$ のこの問題について次数 $p$ で整合的なら、$p\le s$ であり、$1\le m\le p$ で $b^{\top}A^{m-1}\mathbf{1}=\frac{1}{m!}$ である。特に、陽的 $s$ 段のルンゲ–クッタ法の次数は高々 $s$ である。
+:::
+
+::: intuition
+線形の問題では、一歩は $y_{n}$ に $h\lambda$ の多項式を掛ける操作になる。真の解は $e^{h\lambda}$ を掛けるので、次数 $p$ とは、多項式 $R$ が $e^{z}$ のテイラー展開と $z^{p}$ まで一致することである。$s$ 段では段を作るたびに $z$ の次数が $1$ ずつしか上がらないので、$R$ は高々 $s$ 次で、$e^{z}$ の $z^{s+1}$ の項は再現できない。
+:::
+
+::: proof
+**Step 1（段の形）.** 【主張：$k=(k_{1},\dots,k_{s})^{\top}$ について $k=\lambda y(I-zA)^{-1}\mathbf{1}$、$z\defeq h\lambda$。】 $f(t,y)=\lambda y$ なので、段の定義は $k=\lambda y\mathbf{1}+zAk$ と書ける。$A$ は対角が $0$ の下三角行列なので冪零で $A^{s}=0$、したがって $(I-zA)^{-1}=\sum_{m=0}^{s-1}z^{m}A^{m}$ である（右辺に $I-zA$ を掛けると $I-z^{s}A^{s}=I$ になる）。
+
+**Step 2（安定性関数）.** 【主張：$y_{n+1}=R(z)y_{n}$。】 $y_{n+1}=y_{n}+hb^{\top}k=y_{n}\bigl(1+z\,b^{\top}\sum_{m=0}^{s-1}z^{m}A^{m}\mathbf{1}\bigr)$ で、これは $R$ の定義そのものである。
+
+**Step 3（局所打ち切り誤差）.** 【主張：$\tau_{n+1}(h)=e^{\lambda t_{n}}\frac{e^{z}-R(z)}{h}y_{0}$。】 真の解 $y(t)=e^{\lambda(t-t_{0})}y_{0}$（以下 $t_{0}=0$）を代入すると、$\Phi(t_{n},y(t_{n}),h)=\frac{R(z)-1}{h}y(t_{n})$ なので、定義から主張を得る。
+
+**Step 4（係数の比較）.** 【主張：$b^{\top}A^{m-1}\mathbf{1}=\frac1{m!}$（$m\le p$）と $p\le s$。】 $y_{0}=1$ とする。$e^{z}-R(z)=\sum_{m\ge0}\beta_{m}z^{m}$（$\beta_{0}=0$、$\beta_{m}=\frac1{m!}-b^{\top}A^{m-1}\mathbf{1}$（$1\le m\le s$）、$\beta_{m}=\frac1{m!}$（$m>s$））とし、$\beta_{m}\neq0$ となる最小の $m$ を $m_{0}$ とする（$\beta_{s+1}\neq0$ なので存在し、$m_{0}\le s+1$）。$n=0$ では
+$$
+\frac{\tau_{1}(h)}{h^{m_{0}-1}}=\lambda^{m_{0}}\Bigl(\beta_{m_{0}}+\sum_{m>m_{0}}\beta_{m}z^{m-m_{0}}\Bigr)\to\lambda^{m_{0}}\beta_{m_{0}}\neq0\qquad(h\to0)
+$$
+である。次数 $p$ で整合的なら $\abs{\tau_{1}(h)}\le Ch^{p}$ なので、$p\le m_{0}-1$ である。したがって $m\le p$ で $\beta_{m}=0$ であり、$p\le m_{0}-1\le s$ である。
+
+::: hypcheck
+- **陽的であること（$A$ が狭義下三角）**：Step 1 で $A$ が冪零であることに使った。これが次数の上限の源である。
+- **$\lambda\neq0$**：Step 4 で極限が $0$ でないことに使った。
+- **行和条件**：使っていない。ただし行和条件があれば $A\mathbf{1}=c$ なので、$m=2,3$ の条件は $\sum b_{i}c_{i}=\frac12$、$\sum b_{i}a_{ij}c_{j}=\frac16$ になる。
+:::
+:::
+
+::: remark
+古典的ルンゲ–クッタ法は $\sum b_{i}=1$、$\sum b_{i}c_{i}=\frac13\cdot\frac12\cdot2+\frac16=\frac12$、$\sum b_{i}c_{i}^{2}=\frac13\cdot\frac14\cdot2+\frac16=\frac13$、$\sum b_{i}a_{ij}c_{j}=\frac13\cdot\frac12\cdot\frac12+\frac16\cdot1\cdot\frac12=\frac16$ を満たすので、\ref{num:rk-order-conditions} から少なくとも次数 $3$ である。実際には次数 $4$ である（次数 $4$ の条件は 8 個あり、ここでは証明しない）。\ref{num:rk-stability-function} から次数 $p$ には $p$ 段以上が必要だが、$p\ge5$ ではこの下限は達成されず、次数 $5$ の陽的ルンゲ–クッタ法には 6 段が必要であることが知られている（ここでは証明しない。J. C. Butcher, On the attainable order of Runge-Kutta methods, Math. Comp. 19 (1965) 408–417 が通常の出典として引用される。2026-12-13 に AMS の書誌情報と、それを引用する二次文献で確認したが、論文本文は確認していない）。
+:::
+
+## 問題 {#num:sec-rk-problems}
+
+::: problem {#num:prob-rk-two-stage}
+行和条件を満たす 2 段の陽的ルンゲ–クッタ法で、次数 $2$ のものをすべて求めよ。また、2 段の陽的ルンゲ–クッタ法で次数 $3$ のものは存在しないことを示せ。
+:::
+
+::: solution
+未知数は $c_{2}=a_{21}$、$b_{1}$、$b_{2}$ である（$c_{1}=0$）。\ref{num:rk-order-conditions} の条件は $b_{1}+b_{2}=1$、$b_{2}c_{2}=\frac12$ なので、$c_{2}=\alpha\neq0$ を任意にとって $b_{2}=\frac1{2\alpha}$、$b_{1}=1-\frac1{2\alpha}$ である。$\alpha=\frac12$ が中点法、$\alpha=1$ がホイン法である。逆に次数 $2$ なら、\ref{num:rk-stability-function} から $\sum b_{i}=1$、$b^{\top}A\mathbf{1}=b_{2}a_{21}=\frac12$ が必要なので、上のものに限る。次数 $3$ は \ref{num:rk-stability-function} から $p\le s=2$ なので存在しない（直接には、$b^{\top}A^{2}\mathbf{1}=0\neq\frac16$）。
+:::
+
+::: problem {#num:prob-rk-rk4-linear}
+古典的ルンゲ–クッタ法の安定性関数が $R(z)=1+z+\frac{z^{2}}{2}+\frac{z^{3}}{6}+\frac{z^{4}}{24}$ であることを示せ。
+:::
+
+::: solution
+\ref{num:rk-stability-function} の公式を使う。$b^{\top}\mathbf{1}=1$、$A\mathbf{1}=c=(0,\frac12,\frac12,1)^{\top}$ で $b^{\top}A\mathbf{1}=\frac12$ である（上の注意）。$A^{2}\mathbf{1}=Ac=(0,0,a_{32}c_{2},a_{43}c_{3})^{\top}=(0,0,\frac14,\frac12)^{\top}$ で、$b^{\top}A^{2}\mathbf{1}=\frac13\cdot\frac14+\frac16\cdot\frac12=\frac16$ である。$A^{3}\mathbf{1}=A(0,0,\frac14,\frac12)^{\top}=(0,0,0,a_{43}\cdot\frac14)^{\top}=(0,0,0,\frac14)^{\top}$ で、$b^{\top}A^{3}\mathbf{1}=\frac16\cdot\frac14=\frac1{24}$ である。したがって $R$ は $e^{z}$ のテイラー展開の 4 次までの部分である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{num:rk-stability} は $f$ のリプシッツ連続性だけで成り立ち、滑らかさは不要である。\ref{num:rk-order-conditions} の $f\in C^{3}$ は次数 $3$ の評価のためで、解が滑らかでないと（例えば $f$ が $C^{1}$ 級にすぎないと）、高次の方法でも実際の収束次数は下がることがある。$0\le c_{i}\le1$ は $f$ を区間 $[t_{0},T]$ の外で評価しないための便宜である。
+
+**変形と一般化.** $A$ を下三角に限らない一般の行列にすると陰的ルンゲ–クッタ法になり、各ステップで非線形方程式を解く必要があるが、$s$ 段で次数 $2s$ まで達成できる（ガウス点を使うもの。\ref{num:gauss-quadrature} と関係する。ここでは証明しない）。次数条件の一般論はブッチャーの根付き木の理論で、次数 $p$ の条件は位数 $p$ 以下の根付き木と一対一に対応する（次数 $3$ までの 4 条件は、頂点数 $1,2,3,3$ の 4 本の根付き木に対応する）。刻み幅の自動制御には、同じ段を共有する次数の異なる二つの方法（埋め込み型の組）の差を誤差の推定値として使う。
+
+**高い視点から.** \ref{num:rk-order-conditions} で現れた $f'f$、$f''(f,f)$、$f'f'f$ は、ベクトル場 $f$ をそれ自身に作用させてできる「初等微分」で、根付き木で添字付けられる。ブッチャーは、ルンゲ–クッタ法全体が根付き木の上の関数のなす群（ブッチャー群）を作り、方法の合成が群の積に対応することを示した。この群は、のちに場の量子論のくりこみに現れるコンヌ–クライマーのホップ代数と同じ構造であることが見出されている（ここでは証明しない。C. Brouder, Runge–Kutta methods and renormalization, Eur. Phys. J. C 12 (2000) 521–534。2026-12-13 に Springer と arXiv（hep-th/9904014）の書誌情報と要旨で確認したが、本文は確認していない）。比喩で言えば、ルンゲ–クッタ法の設計は、未知の曲がり道を数か所の道しるべ（段）だけから推測する術で、次数条件は、どんな曲がり方（初等微分）に対しても推測が正しくなるための、道しるべの置き方と重みの帳尻合わせである。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
