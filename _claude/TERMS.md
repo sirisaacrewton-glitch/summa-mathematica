@@ -803,3 +803,5 @@
 | cyclic code / generator polynomial / check polynomial / cyclotomic coset / defining set | 巡回符号 / 生成多項式 / 検査多項式 / 円分剰余類 / 定義集合 | — / — / パリティ検査多項式 / 円分類 / — | 2026-12-13（code:page-cyclic-codes） |
 | BCH bound / BCH code / designed distance / Reed–Solomon code / Berlekamp–Welch decoding | BCH 限界 / BCH 符号 / 設計距離 / リード–ソロモン符号 / バーレカンプ–ウェルチの復号 | — / — / — / RS 符号 / — | 2026-12-13（code:page-bch-reed-solomon） |
 | Plotkin bound / Reed–Muller code / extended Golay code / binary Golay code | プロトキン限界 / リード–ムラー符号 / 拡大ゴレイ符号 / 二元ゴレイ符号 | — / RM 符号 / — / — | 2026-12-13（code:page-reed-muller-golay） |
+| floating-point number / unit roundoff / standard model / catastrophic cancellation | 浮動小数点数 / 単位丸め誤差 / 標準モデル / 桁落ち | — / マシンイプシロン（定義が 2 倍異なる流儀あり） / — / — | 2026-12-13（num:page-conditioning） |
+| induced norm / condition number / backward error / forward error / residual | 誘導ノルム / 条件数 / 後退誤差 / 前進誤差 / 残差 | 作用素ノルム / — / — / — / — | 2026-12-13（num:page-conditioning） |
