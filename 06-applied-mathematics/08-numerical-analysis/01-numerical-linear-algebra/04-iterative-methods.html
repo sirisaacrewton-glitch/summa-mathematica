@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>反復法 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/01-numerical-linear-algebra/04-iterative-methods.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+
+# 反復法 {#num:page-iterative-methods keywords="spectral radius, for every epsilon there is a norm with ||M|| <= rho(M) + epsilon (via Schur decomposition), M^k -> 0 iff rho(M) < 1, stationary iterations from a splitting A = M - N, Jacobi, Gauss-Seidel, SOR, strictly diagonally dominant matrices, Kahan's bound rho(G_SOR) >= |omega - 1|, Ostrowski-Reich theorem for symmetric positive definite matrices, energy norm, Krylov subspaces, conjugate gradient method, orthogonal residuals and A-conjugate directions, finite termination, CG minimizes the energy norm of the error, Chebyshev polynomials, convergence bound 2((sqrt kappa - 1)/(sqrt kappa + 1))^k"}
+
+大きな疎行列（成分のほとんどが $0$ の行列）の連立 1 次方程式では、ガウスの消去法（\ref{num:page-gaussian-elimination}）は $0$ の成分を埋めてしまい、記憶も手間もかかりすぎる。そこで、行列とベクトルの積だけを使って近似解を少しずつ改良する**反復法**を使う。このページでは、まず反復が収束する条件をスペクトル半径で特徴づけ、ヤコビ法・ガウス–ザイデル法・SOR 法の収束を対角優位や正定値性から証明する。後半では、正定値対称行列に対する共役勾配法を導き、それがクリロフ部分空間の上での最良近似であることと、チェビシェフ多項式による収束の速さの評価を証明する。
+
+## 記法と定義の確認 {#num:sec-it-notation}
+
+::: notation
+- この節の行列は実正方行列だが、固有値・固有ベクトルは複素数の範囲で考える。$\mathbb C^{n}$ の元 $x$ の共役転置を $x^{*}$ と書く。
+- 正方行列 $M$ の固有値の絶対値の最大値 $\rho(M)$ を $M$ の**スペクトル半径**という。
+- シューア分解 \ref{lin:schur-decomposition}（複素正方行列はユニタリ行列で上三角行列に相似）を使う。
+- $\mathbb C^{n}$ 上の任意の二つのノルムは同値（定数 $c,c'>0$ で $c\norm x\le\norm x'\le c'\norm x$）であることを使う。証明は実の場合（\ref{num:induced-norm-properties} の Step 1）と同じく、単位球面のコンパクト性による。
+- $A$ が正定値対称のとき、$\langle x,y\rangle_{A}\defeq x^{\top}Ay$ は内積で、$\norm x_{A}\defeq\sqrt{x^{\top}Ax}$ を**エネルギーノルム**という。
+:::
+
+## スペクトル半径と反復の収束 {#num:sec-it-spectral-radius}
+
+::: lemma スペクトル半径に近いノルム {#num:spectral-radius-norm keywords="for every square matrix M and epsilon > 0 there is a vector norm whose induced norm satisfies ||M|| <= rho(M) + epsilon; also rho(M) <= ||M|| for every induced norm" index="スペクトル半径|すぺくとるはんけい" refname="スペクトル半径に近いノルム"}
+$M$ を $n\times n$ 行列とする。
+1. 任意の誘導ノルムで $\rho(M)\le\norm M$ である。
+2. 任意の $\varepsilon>0$ について、$\mathbb C^{n}$ 上のあるノルムが存在し、その誘導ノルムで $\norm M\le\rho(M)+\varepsilon$ である。
+:::
+
+::: intuition
+固有ベクトルの方向では $M$ はちょうど $\abs\lambda$ 倍するので、ノルムはスペクトル半径より小さくなれない。逆に、上三角化したうえで座標の尺度を極端に変えると、対角より上の成分をいくらでも小さく見せられ、ノルムは対角成分（固有値）の大きさにほぼ等しくなる。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：$\rho(M)\le\norm M$。】 $Mx=\lambda x$、$x\neq0$ なら $\abs\lambda\norm x=\norm{Mx}\le\norm M\norm x$ である。
+
+**Step 2（尺度の変更）.** 【主張：$\delta\in(0,1]$ と $D_{\delta}\defeq\operatorname{diag}(1,\delta,\dots,\delta^{n-1})$ について、$\norm{D_{\delta}^{-1}TD_{\delta}}_{\infty}\le\rho(M)+\delta\max_{i}\sum_{j>i}\abs{t_{ij}}$。】 シューア分解 $M=QTQ^{*}$（$Q$ ユニタリ、$T$ 上三角）をとる。$T$ の対角成分は $M$ の固有値である（$\det(tI-M)=\det(tI-T)=\prod(t-t_{ii})$）。$D_{\delta}^{-1}TD_{\delta}$ の $(i,j)$ 成分は $t_{ij}\delta^{j-i}$ で、$j>i$ では絶対値が $\delta\abs{t_{ij}}$ 以下である。行の和をとれば主張を得る（\ref{num:induced-norm-formulas} の 2。複素行列でも同じ証明が通る）。
+
+**Step 3（ノルムの構成）.** 【主張：2。】 $\delta$ を Step 2 の右辺が $\rho(M)+\varepsilon$ 以下になるように選び、$\norm x_{*}\defeq\norm{D_{\delta}^{-1}Q^{*}x}_{\infty}$ とおく。$D_{\delta}^{-1}Q^{*}$ は可逆なので、これは $\mathbb C^{n}$ 上のノルムである。$y\defeq D_{\delta}^{-1}Q^{*}x$ とおくと $\norm{Mx}_{*}=\norm{D_{\delta}^{-1}TD_{\delta}y}_{\infty}\le(\rho(M)+\varepsilon)\norm y_{\infty}=(\rho(M)+\varepsilon)\norm x_{*}$ である。
+:::
+
+::: theorem 反復の収束とスペクトル半径 {#num:stationary-convergence keywords="for x_{k+1} = M x_k + c, the iteration converges to the unique fixed point for every x_0 and c iff rho(M) < 1 iff M^k -> 0; the error satisfies ||e_k||^{1/k} -> at most rho(M)" index="反復法の収束|はんぷくほうのしゅうそく" refname="反復の収束とスペクトル半径"}
+$M$ を $n\times n$ 実行列、$c\in\mathbb R^{n}$ とし、$x_{k+1}\defeq Mx_{k}+c$ とする。次は同値である。
+1. $\rho(M)<1$。
+2. $M^{k}\to0$（$k\to\infty$）。
+3. 任意の $x_{0}$ と $c$ について $x_{k}$ は収束する。
+
+$\rho(M)<1$ なら $I-M$ は可逆で、極限は不動点 $x^{*}=(I-M)^{-1}c$ である。さらに任意の $\varepsilon>0$ について、ある定数 $C$ で $\norm{x_{k}-x^{*}}\le C(\rho(M)+\varepsilon)^{k}\norm{x_{0}-x^{*}}$ である。
+:::
+
+::: intuition
+誤差 $e_{k}=x_{k}-x^{*}$ は $e_{k+1}=Me_{k}$ をみたすので、$e_{k}=M^{k}e_{0}$ である。誤差が消えるかどうかは、$M$ を何度も掛けたときに縮むかどうか、つまり最大の固有値の大きさだけで決まる。収束の速さも、一回あたりおよそ $\rho(M)$ 倍である。
+:::
+
+::: proof
+**Step 1（1 なら 2 と誤差の評価）.** 【主張：$\rho(M)<1$ なら $M^{k}\to0$。】 $\varepsilon>0$ を $\rho(M)+\varepsilon<1$ となるようにとり、\ref{num:spectral-radius-norm} の 2 のノルムを使うと $\norm{M^{k}}_{*}\le\norm M_{*}^{k}\le(\rho(M)+\varepsilon)^{k}\to0$ である。ノルムの同値性から、任意のノルムで $M^{k}\to0$ で、$\norm{M^{k}x}\le C(\rho(M)+\varepsilon)^{k}\norm x$ となる定数 $C$ がある。
+
+**Step 2（2 なら 3）.** 【主張：$M^{k}\to0$ なら、$I-M$ は可逆で $x_{k}\to x^{*}$。】 $Mx=x$ なら $x=M^{k}x\to0$ なので $x=0$ で、$I-M$ は単射、したがって可逆である。$x^{*}\defeq(I-M)^{-1}c$ は $x^{*}=Mx^{*}+c$ をみたすので、$x_{k}-x^{*}=M^{k}(x_{0}-x^{*})\to0$ である。誤差の評価は Step 1 から従う。
+
+**Step 3（3 なら 1）.** 【主張：$\rho(M)\ge1$ なら、収束しない $x_{0}$ と $c$ がある。】 $c=0$ とし、$Mv=\lambda v$、$\abs\lambda\ge1$、$0\neq v\in\mathbb C^{n}$ とする。$v=a+\mathrm ib$（$a,b\in\mathbb R^{n}$）と書く。もし $x_{0}=a$ と $x_{0}=b$ のどちらでも $x_{k}=M^{k}x_{0}$ が収束するなら、$M^{k}v=\lambda^{k}v$ も収束する。$\abs\lambda>1$ なら $\abs{\lambda^{k}}\norm v\to\infty$ で矛盾する。$\abs\lambda=1$ で $\lambda\neq1$ なら、$\lambda^{k}v$ の収束から $\lambda^{k}$ が収束し、極限 $\mu$ は $\abs\mu=1$ と $\mu=\lambda\mu$ をみたして $\lambda=1$ となり矛盾する。$\lambda=1$ なら、$c=0$ の代わりに $c\defeq v$ の実部か虚部の $0$ でない方 $w$（$Mw=w$）、$x_{0}=0$ とすると $x_{k}=kw$ は収束しない。
+:::
+
+## ヤコビ法・ガウス–ザイデル法・SOR 法 {#num:sec-it-classical}
+
+::: definition 分離による反復法 {#num:splitting-methods keywords="splitting A = M - N with M easy to invert gives M x_{k+1} = N x_k + b with iteration matrix G = M^{-1} N; A = D + L + U; Jacobi M = D; Gauss-Seidel M = D + L; SOR M = D/omega + L" index="ヤコビ法|やこびほう, ガウス–ザイデル法|がうすざいでるほう, SOR 法|えすおーあーるほう, 緩和係数|かんわけいすう" refname="分離による反復法"}
+可逆な $A$ を、逆の計算が易しい可逆な $M$ と $N\defeq M-A$ に分け、$Mx_{k+1}=Nx_{k}+b$ で反復する。**反復行列** $G\defeq M^{-1}N$ について $x_{k+1}=Gx_{k}+M^{-1}b$ で、不動点は $Ax=b$ の解である。$A=D+L+U$（$D$ は対角部分、$L$ は狭義下三角部分、$U$ は狭義上三角部分）とし、$D$ の対角成分は $0$ でないとする。
+- **ヤコビ法**：$M=D$、$G_{J}=-D^{-1}(L+U)$。
+- **ガウス–ザイデル法**：$M=D+L$、$G_{GS}=-(D+L)^{-1}U$。
+- **SOR 法**（緩和係数 $\omega\neq0$）：$M=\frac1\omega D+L$、$G_{\omega}=(\frac1\omega D+L)^{-1}\bigl((\frac1\omega-1)D-U\bigr)$。$\omega=1$ はガウス–ザイデル法である。
+:::
+
+::: intuition
+ヤコビ法は、第 $i$ 式を $x_{i}$ について解き、右辺には前の近似を全部代入する。ガウス–ザイデル法は、すでに更新した成分をすぐに使う。SOR 法は、ガウス–ザイデル法の更新量を $\omega$ 倍に伸ばして（$\omega>1$ なら行き過ぎを許して）加速する。
+:::
+
+::: theorem 対角優位な行列での収束 {#num:diagonal-dominance-convergence keywords="if A is strictly row diagonally dominant then ||G_J||_inf < 1 and ||G_GS||_inf < 1, so Jacobi and Gauss-Seidel converge" index="対角優位|たいかくゆうい" refname="対角優位な行列での収束"}
+$A$ が行について狭義の対角優位（すべての $i$ で $\abs{a_{ii}}>\sum_{j\neq i}\abs{a_{ij}}$）なら、$\norm{G_{J}}_{\infty}<1$、$\norm{G_{GS}}_{\infty}<1$ で、ヤコビ法とガウス–ザイデル法は任意の初期値から収束する。
+:::
+
+::: intuition
+各式で自分の未知数の係数が他の係数の合計より大きいので、他の未知数の誤差が自分の未知数に伝わるときに必ず縮む。
+:::
+
+::: proof
+**Step 1（ヤコビ法）.** 【主張：$\norm{G_{J}}_{\infty}<1$。】 $G_{J}$ の第 $i$ 行は $-a_{ij}/a_{ii}$（$j\neq i$）と $0$ なので、\ref{num:induced-norm-formulas} の 2 から $\norm{G_{J}}_{\infty}=\max_{i}\sum_{j\neq i}\abs{a_{ij}}/\abs{a_{ii}}<1$ である。
+
+**Step 2（ガウス–ザイデル法）.** 【主張：$\norm{G_{GS}}_{\infty}\le\max_{i}\frac{\sum_{j>i}\abs{a_{ij}}}{\abs{a_{ii}}-\sum_{j<i}\abs{a_{ij}}}<1$。】 $y\defeq G_{GS}x$ とすると $(D+L)y=-Ux$、つまり $a_{ii}y_{i}=-\sum_{j<i}a_{ij}y_{j}-\sum_{j>i}a_{ij}x_{j}$ である。$\abs{y_{i}}=\norm y_{\infty}$ となる $i$ をとると
+$$
+\abs{a_{ii}}\norm y_{\infty}\le\sum_{j<i}\abs{a_{ij}}\norm y_{\infty}+\sum_{j>i}\abs{a_{ij}}\norm x_{\infty}
+$$
+である。対角優位から $\abs{a_{ii}}-\sum_{j<i}\abs{a_{ij}}>\sum_{j>i}\abs{a_{ij}}\ge0$ なので、移項して割ると主張の評価を得る。右辺の比は各 $i$ で $1$ 未満である。
+
+収束は \ref{num:spectral-radius-norm} の 1 から $\rho(G)\le\norm G_{\infty}<1$ と \ref{num:stationary-convergence} による。
+:::
+
+::: proposition カハンの評価 {#num:kahan-bound keywords="det G_omega = (1 - omega)^n, hence rho(G_omega) >= |omega - 1| and SOR can converge for all initial values only if 0 < omega < 2" index="カハンの評価|かはんのひょうか" refname="カハンの評価"}
+$\rho(G_{\omega})\ge\abs{\omega-1}$ である。したがって SOR 法が任意の初期値から収束するなら $0<\omega<2$ である。
+:::
+
+::: intuition
+SOR の反復行列の固有値の積は $(1-\omega)^{n}$ と決まっている。積がこの大きさなら、少なくとも一つの固有値の絶対値は $\abs{1-\omega}$ 以上である。
+:::
+
+::: proof
+三角行列の行列式は対角成分の積なので、$\det(\frac1\omega D+L)=\prod_{i}\frac{a_{ii}}\omega$、$\det((\frac1\omega-1)D-U)=\prod_{i}(\frac1\omega-1)a_{ii}$ で、$\det G_{\omega}=(1-\omega)^{n}$ である。$\det G_{\omega}$ は固有値（重複を込めて $n$ 個）の積なので、その絶対値の最大値は $\abs{1-\omega}$ 以上である。収束には $\rho(G_{\omega})<1$ が必要（\ref{num:stationary-convergence}）なので、$\abs{1-\omega}<1$、つまり $0<\omega<2$ である。
+:::
+
+::: theorem オストロフスキー–ライヒの定理 {#num:ostrowski-reich keywords="if A is symmetric positive definite and 0 < omega < 2 then rho(G_omega) < 1; in particular Gauss-Seidel converges; proof via A - G^T A G = F^T (M + M^T - A) F" index="オストロフスキー–ライヒの定理|おすとろふすきーらいひのていり" refname="オストロフスキー–ライヒの定理"}
+$A$ が正定値対称で $0<\omega<2$ なら $\rho(G_{\omega})<1$ で、SOR 法（特にガウス–ザイデル法）は任意の初期値から収束する。
+:::
+
+::: intuition
+正定値対称行列には自然な「エネルギー」$x^{\top}Ax$ があり、SOR 法の一回の反復は誤差のエネルギーを必ず減らす。減る量は $(\frac2\omega-1)D$ という正の量で測られ、$0<\omega<2$ がちょうどその正値性の条件である。
+:::
+
+::: proof
+**Step 1（恒等式）.** 【主張：$M\defeq\frac1\omega D+L$、$F\defeq M^{-1}A$、$G\defeq I-F=G_{\omega}$ について、$A-G^{\top}AG=F^{\top}(M+M^{\top}-A)F$。】 $G=M^{-1}(M-A)=I-M^{-1}A$ である。展開すると $G^{\top}AG=A-AM^{-1}A-AM^{-\top}A+AM^{-\top}AM^{-1}A$ である。一方 $F^{\top}(M+M^{\top}-A)F=AM^{-\top}(M+M^{\top}-A)M^{-1}A=AM^{-\top}A+AM^{-1}A-AM^{-\top}AM^{-1}A$ で、両者から主張を得る。
+
+**Step 2（真ん中の行列は正定値）.** 【主張：$M+M^{\top}-A=(\frac2\omega-1)D$ は正定値。】 $A$ は対称なので $A=D+L+L^{\top}$ で、$M+M^{\top}-A=\frac2\omega D+L+L^{\top}-(D+L+L^{\top})=(\frac2\omega-1)D$ である。$A$ が正定値なので $a_{ii}=e_{i}^{\top}Ae_{i}>0$ で、$0<\omega<2$ から $\frac2\omega-1>0$ である。
+
+**Step 3（固有値の評価）.** 【主張：$G$ の固有値 $\lambda$ は $\abs\lambda<1$。】 $Gx=\lambda x$、$0\neq x\in\mathbb C^{n}$ とする。Step 1 の恒等式を $x^{*}(\cdot)x$ で挟むと
+$$
+(1-\abs\lambda^{2})\,x^{*}Ax=(Fx)^{*}\Bigl(\frac2\omega-1\Bigr)D(Fx)
+$$
+である。$A$、$M$ は可逆（$M$ は対角成分 $a_{ii}/\omega\neq0$ の下三角行列）なので $Fx\neq0$ で、右辺は正である（Step 2。複素ベクトル $z=p+\mathrm iq$ について $z^{*}Dz=p^{\top}Dp+q^{\top}Dq$ で、実の場合に帰着する）。同様に $x^{*}Ax>0$ なので $\abs\lambda<1$ である。
+
+::: hypcheck
+- **対称性**：Step 2 で $U=L^{\top}$ とするのに使った。対称でない行列では $M+M^{\top}-A$ は対角行列にならない。
+- **正定値性**：Step 2 で $a_{ii}>0$ に、Step 3 で $x^{*}Ax>0$ に使った。
+- **$0<\omega<2$**：Step 2 の $\frac2\omega-1>0$ に使った。\ref{num:kahan-bound} から、この範囲は SOR 法の収束に必要でもある。
+:::
+:::
+
+## 共役勾配法 {#num:sec-it-cg}
+
+::: definition クリロフ部分空間と共役勾配法 {#num:conjugate-gradient keywords="Krylov space K_k = span{r_0, A r_0, ..., A^{k-1} r_0}; CG: alpha_k = r_k^T r_k/p_k^T A p_k, x_{k+1} = x_k + alpha_k p_k, r_{k+1} = r_k - alpha_k A p_k, beta_k = r_{k+1}^T r_{k+1}/r_k^T r_k, p_{k+1} = r_{k+1} + beta_k p_k" index="クリロフ部分空間|くりろふぶぶんくうかん, 共役勾配法|きょうやくこうばいほう" refname="クリロフ部分空間と共役勾配法"}
+$A$ を正定値対称とし、$x_{0}$ を初期値、$r_{0}\defeq b-Ax_{0}$ とする。$\mathcal K_{k}\defeq\operatorname{span}\{r_{0},Ar_{0},\dots,A^{k-1}r_{0}\}$ を**クリロフ部分空間**という。$p_{0}\defeq r_{0}$ とし、$r_{k}\neq0$ である限り
+$$
+\alpha_{k}\defeq\frac{r_{k}^{\top}r_{k}}{p_{k}^{\top}Ap_{k}},\quad x_{k+1}\defeq x_{k}+\alpha_{k}p_{k},\quad r_{k+1}\defeq r_{k}-\alpha_{k}Ap_{k},\quad\beta_{k}\defeq\frac{r_{k+1}^{\top}r_{k+1}}{r_{k}^{\top}r_{k}},\quad p_{k+1}\defeq r_{k+1}+\beta_{k}p_{k}
+$$
+で反復し、$r_{k}=0$ になったら止めることを、**共役勾配法**（CG 法）という。
+:::
+
+::: intuition
+一回の反復で使うのは、行列とベクトルの積 $Ap_{k}$ が一回と、内積が二回だけである。それでいて、これまでに探索したすべての方向の中で最良の近似を、短い漸化式で更新し続ける。
+:::
+
+::: theorem 共役勾配法の性質 {#num:cg-properties keywords="as long as the residuals are nonzero: span of residuals = span of directions = Krylov space, residuals are mutually orthogonal, directions are A-conjugate, x_k minimizes the energy norm of the error over x_0 + K_k, and CG terminates in at most n steps in exact arithmetic" index="A 共役|えーきょうやく" refname="共役勾配法の性質"}
+$r_{0},\dots,r_{k-1}\neq0$ とする（厳密な計算）。このとき $\alpha_{0},\dots,\alpha_{k-1}$ は定義でき、次が成り立つ。
+1. $r_{j}=b-Ax_{j}$、$x_{j}\in x_{0}+\mathcal K_{j}$（$j\le k$）。
+2. $\operatorname{span}\{r_{0},\dots,r_{j}\}=\operatorname{span}\{p_{0},\dots,p_{j}\}=\mathcal K_{j+1}$（$j\le k-1$）。
+3. $r_{i}^{\top}r_{j}=0$、$p_{i}^{\top}Ap_{j}=0$（$i\neq j$、$i,j\le k$）。
+4. $x_{k}$ は $x_{0}+\mathcal K_{k}$ の中で $\norm{x-x^{*}}_{A}$ を最小にするただ一つの点である（$x^{*}=A^{-1}b$）。
+5. ある $k\le n$ で $r_{k}=0$、つまり $x_{k}=x^{*}$ となる。
+:::
+
+::: intuition
+残差は互いに直交し、探索方向は「$A$ について直交」する。どの方向も一度最適化したら二度とやり直す必要がないので、$n$ 次元の空間は高々 $n$ 回で探索し尽くされる。
+:::
+
+::: proof
+1 は帰納法で直ちに分かる：$r_{j+1}=r_{j}-\alpha_{j}Ap_{j}=b-A(x_{j}+\alpha_{j}p_{j})$ で、$p_{j}\in\mathcal K_{j+1}$（2 による）から $x_{j+1}\in x_{0}+\mathcal K_{j+1}$ である。2 と 3 を $k$ についての帰納法で示す。$k=1$ では $p_{0}=r_{0}$ で、$\operatorname{span}\{r_{0}\}=\mathcal K_{1}$ である。$r_{0},\dots,r_{k}\neq0$ として、$k$ までの主張から $k+1$ までの主張を導く（$r_{k+1}$ は $0$ でもよい）。
+
+**Step 1（$p_{k}$ と $\alpha_{k}$）.** 【主張：$p_{k}^{\top}r_{k}=r_{k}^{\top}r_{k}>0$ で、$\alpha_{k}$ は定義でき、$r_{k}^{\top}Ap_{k}=p_{k}^{\top}Ap_{k}$。】 $k\ge1$ なら $p_{k}=r_{k}+\beta_{k-1}p_{k-1}$ で、$p_{k-1}\in\operatorname{span}\{r_{0},\dots,r_{k-1}\}$ は帰納法の仮定の 3 から $r_{k}$ に直交するので、$p_{k}^{\top}r_{k}=r_{k}^{\top}r_{k}>0$ である。特に $p_{k}\neq0$ で、$A$ は正定値なので $p_{k}^{\top}Ap_{k}>0$ である。また $r_{k}^{\top}Ap_{k}=(p_{k}-\beta_{k-1}p_{k-1})^{\top}Ap_{k}=p_{k}^{\top}Ap_{k}$（$A$ 共役性）である。$k=0$ では $p_{0}=r_{0}$ で同じことが成り立つ。
+
+**Step 2（残差の直交性）.** 【主張：$r_{k+1}^{\top}r_{j}=0$（$j\le k$）。】 $j=k$ なら Step 1 から $r_{k}^{\top}r_{k+1}=r_{k}^{\top}r_{k}-\alpha_{k}r_{k}^{\top}Ap_{k}=r_{k}^{\top}r_{k}-\alpha_{k}p_{k}^{\top}Ap_{k}=0$ である。$j<k$ なら $r_{j}\in\operatorname{span}\{p_{0},\dots,p_{j}\}$ なので $A$ 共役性から $r_{j}^{\top}Ap_{k}=0$ で、$r_{j}^{\top}r_{k}=0$ と合わせて $r_{j}^{\top}r_{k+1}=0$ である。
+
+**Step 3（方向の $A$ 共役性）.** 【主張：$p_{k+1}^{\top}Ap_{j}=0$（$j\le k$）。】 $j<k$ なら $Ap_{j}=(r_{j}-r_{j+1})/\alpha_{j}$ は $r_{j},r_{j+1}$（添字は $k$ 以下）の 1 次結合なので Step 2 と帰納法の仮定から $r_{k+1}^{\top}Ap_{j}=0$ で、$p_{k}^{\top}Ap_{j}=0$ と合わせて $p_{k+1}^{\top}Ap_{j}=0$ である。$j=k$ なら $r_{k+1}^{\top}Ap_{k}=r_{k+1}^{\top}(r_{k}-r_{k+1})/\alpha_{k}=-r_{k+1}^{\top}r_{k+1}\,p_{k}^{\top}Ap_{k}/r_{k}^{\top}r_{k}$ で、これは $-\beta_{k}p_{k}^{\top}Ap_{k}$ に等しいので、$p_{k+1}^{\top}Ap_{k}=0$ である。
+
+**Step 4（張る空間）.** 【主張：$r_{k+1}\neq0$ なら $\operatorname{span}\{r_{0},\dots,r_{k+1}\}=\operatorname{span}\{p_{0},\dots,p_{k+1}\}=\mathcal K_{k+2}$。】 $r_{k}\in\mathcal K_{k+1}$、$Ap_{k}\in A\mathcal K_{k+1}\subset\mathcal K_{k+2}$ なので $r_{k+1}\in\mathcal K_{k+2}$ である。Step 2 から $r_{k+1}$ は $\mathcal K_{k+1}=\operatorname{span}\{r_{0},\dots,r_{k}\}$ に直交し $0$ でないので、そこに属さない。よって $r_{0},\dots,r_{k+1}$ は 1 次独立で、$\dim\mathcal K_{k+2}\le k+2$ から $\mathcal K_{k+2}$ を張る。$p_{k+1}=r_{k+1}+\beta_{k}p_{k}$ から $p$ の張る空間も同じである。
+
+**Step 5（最良近似）.** 【主張：4。】 $e_{k}\defeq x_{k}-x^{*}$ とおくと $Ae_{k}=-r_{k}$ で、3 から $r_{k}$ は $\mathcal K_{k}=\operatorname{span}\{r_{0},\dots,r_{k-1}\}$ に直交する。よって任意の $z\in\mathcal K_{k}$ で $\langle e_{k},z\rangle_{A}=-r_{k}^{\top}z=0$ で、$x=x_{k}+z$ について $\norm{x-x^{*}}_{A}^{2}=\norm{e_{k}}_{A}^{2}+\norm z_{A}^{2}$（エネルギー内積でのピタゴラスの定理）である。これは $z=0$ のとき、そのときに限り最小である。
+
+**Step 6（有限回での終了）.** 【主張：5。】 $0$ でない $r_{0},r_{1},\dots$ は互いに直交するので 1 次独立で、$\mathbb R^{n}$ の中に高々 $n$ 個しかない。よってある $k\le n$ で $r_{k}=0$ で、1 から $Ax_{k}=b$ である。
+
+::: hypcheck
+- **対称性**：Step 3 で $r_{k+1}^{\top}Ap_{j}=(Ar_{k+1})^{\top}p_{j}$ などの入れ替えと、Step 5 でエネルギー内積が内積であることに使った。
+- **正定値性**：Step 1 で $p_{k}^{\top}Ap_{k}>0$（$\alpha_{k}$ の分母）に、Step 5 で $\norm\cdot_{A}$ がノルムであることに使った。
+- **厳密な計算**：浮動小数点では直交性が徐々に失われ、5 の有限回の終了は一般に成り立たない。実用上は反復法として、残差が十分小さくなったところで止める。
+:::
+:::
+
+::: theorem 共役勾配法の収束の速さ {#num:cg-convergence keywords="||e_k||_A = min over polynomials p of degree <= k with p(0) = 1 of ||p(A) e_0||_A <= max over eigenvalues |p(lambda)| ||e_0||_A <= 2((sqrt kappa - 1)/(sqrt kappa + 1))^k ||e_0||_A, by Chebyshev polynomials" index="チェビシェフ多項式|ちぇびしぇふたこうしき" refname="共役勾配法の収束の速さ"}
+\ref{num:cg-properties} の状況で $e_{k}\defeq x_{k}-x^{*}$、$\kappa\defeq\kappa_{2}(A)=\lambda_{\max}/\lambda_{\min}$ とする。
+1. $\norm{e_{k}}_{A}=\min\{\norm{p(A)e_{0}}_{A}:p\text{ は次数 }k\text{ 以下の多項式で }p(0)=1\}$。
+2. $\norm{e_{k}}_{A}\le\max_{\lambda}\abs{p(\lambda)}\cdot\norm{e_{0}}_{A}$（$\lambda$ は $A$ の固有値を動く）が、1 の任意の $p$ で成り立つ。
+3. $\norm{e_{k}}_{A}\le2\Bigl(\dfrac{\sqrt\kappa-1}{\sqrt\kappa+1}\Bigr)^{k}\norm{e_{0}}_{A}$。
+:::
+
+::: intuition
+共役勾配法は、固有値の上で $0$ では $1$、固有値の集まる区間では小さい多項式を、自動的に最適に選ぶ。区間 $[\lambda_{\min},\lambda_{\max}]$ の上で最も小さく振れる多項式はチェビシェフ多項式で、その減り方が $\frac{\sqrt\kappa-1}{\sqrt\kappa+1}$ を決める。単純な反復法の減り方がおよそ $\frac{\kappa-1}{\kappa+1}$ であるのに比べ、$\kappa$ が $\sqrt\kappa$ に置き換わる。
+:::
+
+::: proof
+**Step 1（多項式による表示）.** 【主張：1。】 $x\in x_{0}+\mathcal K_{k}$ は、次数 $k-1$ 以下の多項式 $q$ で $x=x_{0}+q(A)r_{0}$ と書ける点全体である。$r_{0}=-Ae_{0}$ なので $x-x^{*}=e_{0}-q(A)Ae_{0}=p(A)e_{0}$（$p(t)\defeq1-tq(t)$）で、$p$ は次数 $k$ 以下、$p(0)=1$ の多項式全体を動く。\ref{num:cg-properties} の 4 から主張を得る。
+
+**Step 2（固有値による評価）.** 【主張：2。】 $A=Q\Lambda Q^{\top}$（\ref{lin:spectral-theorem} の 3）と直交対角化し、$e_{0}=\sum_{i}c_{i}q_{i}$ と展開する。$p(A)e_{0}=\sum_{i}p(\lambda_{i})c_{i}q_{i}$ で、$\norm{p(A)e_{0}}_{A}^{2}=\sum_{i}\lambda_{i}p(\lambda_{i})^{2}c_{i}^{2}\le\max_{i}p(\lambda_{i})^{2}\sum_{i}\lambda_{i}c_{i}^{2}=\max_{i}p(\lambda_{i})^{2}\norm{e_{0}}_{A}^{2}$ である。
+
+**Step 3（チェビシェフ多項式）.** 【主張：$T_{k}(\cos\theta)=\cos k\theta$ をみたす次数 $k$ の多項式 $T_{k}$ があり、$[-1,1]$ で $\abs{T_{k}}\le1$、$t\ge1$ で $T_{k}(t)=\frac12\bigl[(t+\sqrt{t^{2}-1})^{k}+(t-\sqrt{t^{2}-1})^{k}\bigr]$。】 $T_{0}\defeq1$、$T_{1}(t)\defeq t$、$T_{k+1}(t)\defeq2tT_{k}(t)-T_{k-1}(t)$ とおくと、加法定理 $\cos(k+1)\theta+\cos(k-1)\theta=2\cos\theta\cos k\theta$ から帰納法で $T_{k}(\cos\theta)=\cos k\theta$ である。$[-1,1]$ の点は $\cos\theta$ と書けるので $\abs{T_{k}}\le1$ である。$t\ge1$ で $z_{\pm}\defeq t\pm\sqrt{t^{2}-1}$ とおくと $z_{+}+z_{-}=2t$、$z_{+}z_{-}=1$ なので、$S_{k}\defeq\frac12(z_{+}^{k}+z_{-}^{k})$ は $S_{0}=1$、$S_{1}=t$、$S_{k+1}=2tS_{k}-S_{k-1}$（$z_{\pm}^{2}=2tz_{\pm}-1$ による）をみたし、$T_{k}(t)=S_{k}$ である。
+
+**Step 4（評価の完成）.** 【主張：3。】 $a\defeq\lambda_{\min}$、$b\defeq\lambda_{\max}$ とする。$a=b$ なら $A=aI$ で $e_{1}=0$ なので主張は自明である。$a<b$ なら
+$$
+p(\lambda)\defeq\frac{T_{k}\bigl(\frac{b+a-2\lambda}{b-a}\bigr)}{T_{k}\bigl(\frac{b+a}{b-a}\bigr)}
+$$
+は次数 $k$ で $p(0)=1$ である（分母は $t_{0}\defeq\frac{b+a}{b-a}=\frac{\kappa+1}{\kappa-1}>1$ での値で、Step 3 の式から正）。$\lambda\in[a,b]$ では $\frac{b+a-2\lambda}{b-a}\in[-1,1]$ なので $\abs{p(\lambda)}\le1/T_{k}(t_{0})$ である。$t_{0}+\sqrt{t_{0}^{2}-1}=\frac{\kappa+1+2\sqrt\kappa}{\kappa-1}=\frac{(\sqrt\kappa+1)^{2}}{(\sqrt\kappa-1)(\sqrt\kappa+1)}=\frac{\sqrt\kappa+1}{\sqrt\kappa-1}$ なので、Step 3 から $T_{k}(t_{0})\ge\frac12\bigl(\frac{\sqrt\kappa+1}{\sqrt\kappa-1}\bigr)^{k}$ である。2 と合わせて主張を得る。
+
+::: hypcheck
+- **固有値の位置**：Step 4 で使ったのは、固有値がすべて $[\lambda_{\min},\lambda_{\max}]$ に入ることだけである。固有値が少数の塊に集まっていれば、2 でより良い $p$ を選べ、評価 3 よりずっと速く収束しうる（\ref{num:prob-it-cg-two-eigenvalues}）。
+- **$e_{1}=0$ の場合**：$a=b$ のとき、$r_{0}=-Ae_{0}=-ae_{0}$ で、$x_{1}=x_{0}+\alpha_{0}r_{0}$ について Step 5 の最良性から $\norm{e_{1}}_{A}\le\norm{e_{0}+\frac1a r_{0}}_{A}=0$ である。
+:::
+:::
+
+## 問題 {#num:sec-it-problems}
+
+::: problem {#num:prob-it-jacobi-gs}
+$A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$ について、ヤコビ法とガウス–ザイデル法の反復行列のスペクトル半径を求めよ。
+:::
+
+::: solution
+$G_{J}=-D^{-1}(L+U)=\begin{pmatrix}0&-\frac12\\-\frac12&0\end{pmatrix}$ で、固有値は $\pm\frac12$、$\rho(G_{J})=\frac12$ である。$G_{GS}=-(D+L)^{-1}U$ で、$(D+L)^{-1}=\begin{pmatrix}\frac12&0\\-\frac14&\frac12\end{pmatrix}$、$U=\begin{pmatrix}0&1\\0&0\end{pmatrix}$ なので $G_{GS}=\begin{pmatrix}0&-\frac12\\0&\frac14\end{pmatrix}$、固有値は $0,\frac14$、$\rho(G_{GS})=\frac14=\rho(G_{J})^{2}$ である。ガウス–ザイデル法はこの例ではヤコビ法の 2 倍の速さで収束する（誤差が同じだけ減るのに必要な反復回数が半分）。
+:::
+
+::: problem {#num:prob-it-cg-two-eigenvalues}
+正定値対称行列 $A$ の相異なる固有値が $\lambda_{1},\lambda_{2}$ の二つだけなら、共役勾配法は（厳密な計算で）高々 2 回の反復で解に到達することを示せ。
+:::
+
+::: solution
+$p(t)\defeq(1-t/\lambda_{1})(1-t/\lambda_{2})$ は次数 $2$ で $p(0)=1$、$p(\lambda_{1})=p(\lambda_{2})=0$ である。$r_{0},r_{1}\neq0$ なら（そうでなければそれ以前に解に到達している）、\ref{num:cg-convergence} の 2 から $\norm{e_{2}}_{A}\le\max_{i}\abs{p(\lambda_{i})}\norm{e_{0}}_{A}=0$ で、$x_{2}=x^{*}$ である。一般に、相異なる固有値が $s$ 個なら高々 $s$ 回で解に到達する。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{num:stationary-convergence} は $M$ が分離から来たものであることを使わない。\ref{num:diagonal-dominance-convergence} は行の対角優位を使ったが、列の対角優位でも、$A^{\top}$ についての同様の議論と 1 ノルムで同じ結論が出る。\ref{num:ostrowski-reich} の証明は $D$ が対角であることを本質的には使っておらず、$M+M^{\top}-A$ が正定値でありさえすればよい。
+
+**変形と一般化.** 「狭義の」対角優位を、既約な行列での「弱い」対角優位に弱めても、ヤコビ法とガウス–ザイデル法は収束することが知られている（ここでは証明しない）。特別な構造（一貫順序）をもつ行列では、SOR 法の最適な緩和係数がヤコビ法のスペクトル半径から $\omega_{\mathrm{opt}}=2/(1+\sqrt{1-\rho(G_{J})^{2}})$ と求まる（ヤングの理論。ここでは証明しない）。共役勾配法の実用では、$A$ の条件数を下げる前処理が重要である。対称でない行列には GMRES 法などのクリロフ部分空間法がある（ここでは扱わない）。
+
+**高い視点から.** 定常反復は、写像 $x\mapsto Gx+c$ の不動点を縮小写像の原理で求める方法で、収束の速さはスペクトル半径という「最も遅い固有モードの減衰率」で決まる。共役勾配法は、クリロフ部分空間という「$A$ を何回掛けたかで測った近さ」の中での最良近似で、背後には多項式近似の問題（$0$ で $1$、スペクトルの上で小さい多項式）がある。比喩で言えば、定常反復は同じ歩幅で坂を下り続ける登山者、共役勾配法は一歩ごとにそれまでの全行程を振り返って最短の道を選び直す登山者で、後者は山（行列）の形が細長い（条件数が大きい）ときほど大きな差をつける。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
