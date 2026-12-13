@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1 変数の方程式 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/02-nonlinear-equations/01-scalar.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 1 変数の方程式 {#num:page-scalar-equations keywords="order of convergence, linear convergence with rate, quadratic convergence, bisection method error bound (b-a)/2^{k+1}, fixed-point iteration, contraction on an interval, a priori and a posteriori error bounds, local convergence when |g'(x*)| < 1, repelling fixed point when |g'(x*)| > 1, order p when g' = ... = g^{(p-1)} = 0 at the fixed point, Newton's method asymptotic error constant f''/(2f'), Newton's method cycle, multiple root linear convergence (m-1)/m, modified Newton x - m f/f', divided differences, secant method error relation e_{k+1} = f[x_{k-1},x_k,c]/f[x_{k-1},x_k] e_k e_{k-1}, Fibonacci numbers, golden ratio order, condition of a root epsilon/|f'|"}
+
+方程式 $f(x)=0$ の根を有限回の四則で表せることはまれなので、数値計算では根に収束する点列を作る。このページでは、1 変数の連続関数の根を求める基本的な反復法を、収束するための条件と収束の速さの両面から解析する。最も素朴で確実な二分法から始め、反復法を不動点の問題として統一的に扱い、ニュートン法の誤差の漸近形、重根での速度の低下とその回復、導関数を使わない割線法の黄金比の次数を証明する。最後に、関数の値の誤差が根の精度をどこまで制限するかを評価する。
+
+## 記法と定義の確認 {#num:sec-se-notation}
+
+::: notation
+- $f$ は区間上の実数値関数で、$f(c)=0$ となる $c$ を $f$ の**根**という。$f'(c)\neq0$ なら単根という。
+- 点列 $(x_{k})$ が $c$ に収束するとき、$e_{k}\defeq x_{k}-c$ を第 $k$ 段の誤差という。
+- 関数 $g$ について $g(x^{\ast})=x^{\ast}$ となる $x^{\ast}$ を $g$ の不動点、$x_{k+1}\defeq g(x_{k})$ を**不動点反復**という。
+- \ref{calc:mean-value-theorem}、\ref{calc:taylor-lagrange}、\ref{top:banach-fixed-point}、\ref{calc:newton-method} を使う。
+:::
+
+::: definition 収束の次数 {#num:convergence-order keywords="x_k -> c with x_k != c: linear convergence with rate C in (0,1) if |e_{k+1}|/|e_k| -> C; order p > 1 with asymptotic error constant C if |e_{k+1}|/|e_k|^p -> C in (0, infinity); superlinear if |e_{k+1}|/|e_k| -> 0" index="収束の次数|しゅうそくのじすう, 1 次収束|いちじしゅうそく, 超 1 次収束|ちょういちじしゅうそく" refname="収束の次数"}
+$x_{k}\to c$ で、すべての $k$ で $x_{k}\neq c$ とする。
+1. $\frac{\abs{e_{k+1}}}{\abs{e_{k}}}\to C$ で $0<C<1$ のとき、比 $C$ で **1 次収束**するという。$C=0$ のとき**超 1 次収束**するという。
+2. $p>1$ について $\frac{\abs{e_{k+1}}}{\abs{e_{k}}^{p}}\to C$ で $0<C<\infty$ のとき、**次数** $p$ で収束するといい、$C$ を漸近誤差定数という。$p=2$ のとき 2 次収束という。
+:::
+
+::: intuition
+1 次収束では、誤差は毎回ほぼ一定の割合で減るので、正しい桁数は反復の回数に比例して増える。次数 $p$ の収束では、正しい桁数が毎回ほぼ $p$ 倍になる。2 次収束なら、1 桁、2 桁、4 桁、8 桁と増え、数回で倍精度の限界に達する。
+:::
+
+## 二分法 {#num:sec-se-bisection}
+
+::: theorem 二分法 {#num:bisection keywords="for continuous f on [a,b] with f(a) f(b) < 0, halving the interval and keeping the half with a sign change produces midpoints m_k with |m_k - c| <= (b-a)/2^{k+1} for some root c" index="二分法|にぶんほう" refname="二分法"}
+$f$ を $[a,b]$ で連続、$f(a)<0<f(b)$ とする。$a_{0}\defeq a$、$b_{0}\defeq b$ とし、$m_{k}\defeq\frac{a_{k}+b_{k}}2$ について、$f(m_{k})<0$ なら $(a_{k+1},b_{k+1})\defeq(m_{k},b_{k})$、$f(m_{k})>0$ なら $(a_{k+1},b_{k+1})\defeq(a_{k},m_{k})$ とし、$f(m_{k})=0$ ならそこで止める。止まらない場合、$f$ の根 $c\in[a,b]$ があって、すべての $k$ で
+$$
+\abs{m_{k}-c}\le\frac{b-a}{2^{k+1}}
+$$
+が成り立つ。特に $\abs{m_{k}-c}\le\varepsilon$ を保証するには、$k\ge\log_{2}\frac{b-a}{\varepsilon}-1$ であればよい。
+:::
+
+::: intuition
+符号が変わる区間を半分にし続ければ、根を挟んだまま区間の幅は毎回半分になる。1 回で 2 進 1 桁ずつ確実に精度が上がり、関数がどれほど複雑でも、連続でさえあれば失敗しない。そのかわり、関数の滑らかさを利用しないので速くはならない。
+:::
+
+::: proof
+**Step 1（区間の性質）.** 【主張：すべての $k$ で $f(a_{k})<0<f(b_{k})$、$a_{k}\le a_{k+1}\le b_{k+1}\le b_{k}$、$b_{k}-a_{k}=\frac{b-a}{2^{k}}$。】 $k$ についての帰納法による。$k=0$ では仮定そのものである。$k$ で成り立てば、$m_{k}$ は $a_{k}$ と $b_{k}$ の中点なので、どちらの場合も新しい区間は古い区間に含まれ、幅は半分になる。符号の条件は、$f(m_{k})<0$ なら左端を、$f(m_{k})>0$ なら右端を $m_{k}$ に取り替えたことから保たれる。
+
+**Step 2（極限の存在）.** 【主張：$a_{k}$ と $b_{k}$ は同じ極限 $c\in[a,b]$ に収束する。】 $(a_{k})$ は単調増加で $b$ 以下、$(b_{k})$ は単調減少で $a$ 以上なので、実数の完備性（有界な単調数列は収束する）からそれぞれ極限をもつ。Step 1 の幅の式から $b_{k}-a_{k}\to0$ なので、二つの極限は一致する。
+
+**Step 3（極限は根）.** 【主張：$f(c)=0$。】 $f$ の連続性から $f(c)=\lim f(a_{k})\le0$ かつ $f(c)=\lim f(b_{k})\ge0$ なので、$f(c)=0$ である。
+
+**Step 4（誤差の評価）.** 【主張：$\abs{m_{k}-c}\le\frac{b-a}{2^{k+1}}$。】 Step 1 と Step 2 から $a_{k}\le c\le b_{k}$ で、$m_{k}$ はこの区間の中点なので、$\abs{m_{k}-c}\le\frac{b_{k}-a_{k}}2=\frac{b-a}{2^{k+1}}$ である。$\frac{b-a}{2^{k+1}}\le\varepsilon$ は $k\ge\log_{2}\frac{b-a}{\varepsilon}-1$ と同値である。
+
+::: hypcheck
+- **$f$ の連続性**：Step 3 だけで使った。連続でないと、$f(x)=-1$（$x<0$）、$f(x)=1$（$x\ge0$）のように、符号は変わるのに根がない。
+- **端点での符号の違い**：Step 1 の出発点として使った。$[a,b]$ に根が複数あれば、どれに収束するかは区間の取り方で決まる。
+- **実数の完備性**：Step 2 で使った。有理数の範囲では $x^{2}-2$ に二分法を行っても極限が存在しない。
+:::
+:::
+
+::: remark
+この証明は \ref{top:intermediate-value} を使わずに、実数の完備性と連続性だけで根の存在まで示しており、区間上の関数についてはその定理の一つの証明にもなっている。浮動小数点では、$a_{k}$ と $b_{k}$ が隣り合う浮動小数点数になると $m_{k}$ がどちらかに丸められて区間がそれ以上縮まないので、実装では幅が十分小さくなったら止める。
+:::
+
+## 不動点反復 {#num:sec-se-fixed-point}
+
+::: theorem 区間上の縮小写像 {#num:fixed-point-iteration keywords="if g maps [a,b] into itself and |g(x)-g(y)| <= L|x-y| with L < 1, then g has a unique fixed point, every orbit converges, |x_k - x*| <= L^k |x_0 - x*| <= L^k/(1-L) |x_1 - x_0| and |x_k - x*| <= L/(1-L) |x_k - x_{k-1}|; a sufficient condition is |g'| <= L on (a,b)" index="不動点反復|ふどうてんはんぷく, 縮小写像|しゅくしょうしゃぞう" refname="区間上の縮小写像"}
+$g$ が $[a,b]$ を $[a,b]$ に写し、ある $0\le L<1$ ですべての $x,y\in[a,b]$ について $\abs{g(x)-g(y)}\le L\abs{x-y}$ とする。このとき $g$ は $[a,b]$ にただ一つの不動点 $x^{\ast}$ をもち、任意の $x_{0}\in[a,b]$ からの不動点反復は $x^{\ast}$ に収束して、次の二つの評価が成り立つ。
+$$
+\abs{x_{k}-x^{\ast}}\le L^{k}\abs{x_{0}-x^{\ast}}\le\frac{L^{k}}{1-L}\abs{x_{1}-x_{0}},\qquad\abs{x_{k}-x^{\ast}}\le\frac{L}{1-L}\abs{x_{k}-x_{k-1}}
+$$
+$g$ が $[a,b]$ で連続、$(a,b)$ で微分可能で $\abs{g'}\le L$ なら、上の条件の不等式が成り立つ。
+:::
+
+::: intuition
+距離を一定の割合で縮める写像を繰り返し使えば、どこから始めても点はただ一つの点に吸い寄せられる。第 1 の評価は反復を始める前に必要な回数を見積もるのに、第 2 の評価は計算の途中で隣り合う反復の差から誤差を見積もるのに使える。
+:::
+
+::: proof
+**Step 1（存在・一意性・収束）.** 【主張：不動点がただ一つあり、反復はそれに収束する。】 $[a,b]$ は $\R$ の閉集合なので、通常の距離で完備な距離空間である。$g$ はそこでの縮小写像なので、\ref{top:banach-fixed-point} から主張が従う。
+
+**Step 2（第 1 の評価）.** 【主張：$\abs{x_{k}-x^{\ast}}\le L^{k}\abs{x_{0}-x^{\ast}}\le\frac{L^{k}}{1-L}\abs{x_{1}-x_{0}}$。】 $x^{\ast}=g(x^{\ast})$ なので $\abs{x_{k}-x^{\ast}}=\abs{g(x_{k-1})-g(x^{\ast})}\le L\abs{x_{k-1}-x^{\ast}}$ で、これを繰り返して前半を得る。三角不等式から
+$$
+\abs{x_{0}-x^{\ast}}\le\abs{x_{0}-x_{1}}+\abs{x_{1}-x^{\ast}}\le\abs{x_{1}-x_{0}}+L\abs{x_{0}-x^{\ast}}
+$$
+なので、$1-L>0$ で割って $\abs{x_{0}-x^{\ast}}\le\frac{1}{1-L}\abs{x_{1}-x_{0}}$ である。
+
+**Step 3（第 2 の評価）.** 【主張：$\abs{x_{k}-x^{\ast}}\le\frac{L}{1-L}\abs{x_{k}-x_{k-1}}$。】 Step 2 の後半を、$x_{k-1}$ を出発点とみなして使うと $\abs{x_{k-1}-x^{\ast}}\le\frac{1}{1-L}\abs{x_{k}-x_{k-1}}$ で、$\abs{x_{k}-x^{\ast}}\le L\abs{x_{k-1}-x^{\ast}}$ と合わせればよい。
+
+**Step 4（導関数による十分条件）.** 【主張：$\abs{g'}\le L$ なら条件の不等式が成り立つ。】 $x\neq y$ なら、\ref{calc:mean-value-theorem} の 3 から $x$ と $y$ の間の $\xi$ で $g(x)-g(y)=g'(\xi)(x-y)$ となり、$\abs{g'(\xi)}\le L$ である。
+
+::: hypcheck
+- **$g([a,b])\subset[a,b]$**：反復が定義され続けることと、Step 1 で $g$ を $[a,b]$ からそれ自身への写像とみなすことに使った。これがないと、$x_{k}$ が区間から出て、そこでは縮小性が保証されない。
+- **$L<1$**：Step 1 と Step 2 の割り算で使った。$g(x)=x+\frac1x$ を閉集合 $[1,\infty)$（有界ではないが完備）で考えると、$\abs{g(x)-g(y)}<\abs{x-y}$（$x\neq y$）だが一様な $L<1$ はなく、不動点もない。
+- **区間が閉であること**：Step 1 の完備性で使った。
+:::
+:::
+
+::: theorem 不動点の局所的な性質 {#num:local-fixed-point keywords="g C^1 near a fixed point x*: if |g'(x*)| < 1 the iteration converges locally, linearly with rate |g'(x*)| when g'(x*) != 0; if |g'(x*)| > 1 no orbit converges to x* unless it lands on x*; if g is C^p, g'(x*) = ... = g^{(p-1)}(x*) = 0 and g^{(p)}(x*) != 0 then the order is p with constant |g^{(p)}(x*)|/p!" index="吸引的不動点|きゅういんてきふどうてん, 反発的不動点|はんぱつてきふどうてん" refname="不動点の局所的な性質"}
+$g$ を不動点 $x^{\ast}$ を含む開区間で $C^{1}$ 級とする。
+1. $\abs{g'(x^{\ast})}<1$ なら、$\delta>0$ があって、$x_{0}\in I\defeq[x^{\ast}-\delta,x^{\ast}+\delta]$ からの不動点反復は $I$ にとどまって $x^{\ast}$ に収束する。さらにすべての $k$ で $x_{k}\neq x^{\ast}$ なら、$\frac{\abs{e_{k+1}}}{\abs{e_{k}}}\to\abs{g'(x^{\ast})}$ である。
+2. $\abs{g'(x^{\ast})}>1$ なら、不動点反復が $x^{\ast}$ に収束するのは、ある $k$ で $x_{k}=x^{\ast}$ となる場合に限る。
+3. $p\ge2$ とし、$g$ が $C^{p}$ 級で $g'(x^{\ast})=\dots=g^{(p-1)}(x^{\ast})=0$、$g^{(p)}(x^{\ast})\neq0$ とする。1 の $x_{0}$ から始めて、すべての $k$ で $x_{k}\neq x^{\ast}$ なら、次数 $p$、漸近誤差定数 $\frac{\abs{g^{(p)}(x^{\ast})}}{p!}$ で収束する。
+:::
+
+::: intuition
+不動点の近くでは $g$ はほぼ $1$ 次関数 $x^{\ast}+g'(x^{\ast})(x-x^{\ast})$ で、誤差は毎回ほぼ $g'(x^{\ast})$ 倍される。その絶対値が $1$ より小さければ吸い込まれ、大きければはじき出される。$g'(x^{\ast})=0$ なら $1$ 次の項が消えて、誤差は誤差の冪に比例するようになり、収束が加速する。
+:::
+
+::: proof
+**Step 1（局所収束）.** 【主張：1 の前半。】 $g'$ は連続で $\abs{g'(x^{\ast})}<1$ なので、$L\defeq\frac{1+\abs{g'(x^{\ast})}}2<1$ に対して $\delta>0$ を、$I$ が $g$ の定義域に含まれ、$I$ 上で $\abs{g'}\le L$ となるようにとれる。$x\in I$ なら、\ref{calc:mean-value-theorem} の 3 から $\abs{g(x)-x^{\ast}}=\abs{g(x)-g(x^{\ast})}\le L\abs{x-x^{\ast}}\le\delta$ なので $g(I)\subset I$ である。\ref{num:fixed-point-iteration} を $I$ 上の $g$ に使えばよい。
+
+**Step 2（1 次収束の比）.** 【主張：1 の後半。】 $x_{k}\neq x^{\ast}$ なので、平均値の定理から $x_{k}$ と $x^{\ast}$ の間の $\xi_{k}$ で $e_{k+1}=g(x_{k})-g(x^{\ast})=g'(\xi_{k})e_{k}$ となる。$x_{k}\to x^{\ast}$ から $\xi_{k}\to x^{\ast}$ で、$g'$ の連続性から $\frac{\abs{e_{k+1}}}{\abs{e_{k}}}=\abs{g'(\xi_{k})}\to\abs{g'(x^{\ast})}$ である。
+
+**Step 3（反発的な場合）.** 【主張：2。】 $L'\defeq\frac{1+\abs{g'(x^{\ast})}}2>1$ とし、$\delta>0$ を $[x^{\ast}-\delta,x^{\ast}+\delta]$ 上で $\abs{g'}\ge L'$ となるようにとる。$x_{k}\to x^{\ast}$ で、どの $k$ でも $x_{k}\neq x^{\ast}$ と仮定する。ある $K$ 以降 $\abs{e_{k}}\le\delta$ なので、Step 2 と同じく平均値の定理から $\abs{e_{k+1}}\ge L'\abs{e_{k}}$ で、$\abs{e_{k}}\ge L'^{\,k-K}\abs{e_{K}}$ である。$\abs{e_{K}}>0$、$L'>1$ なので右辺は $\infty$ に発散し、$e_{k}\to0$ に矛盾する。
+
+**Step 4（高次の収束）.** 【主張：3。】 $g'(x^{\ast})=0$ なので 1 から $x_{k}\to x^{\ast}$ である。\ref{calc:taylor-lagrange} を $n=p-1$ で $a=x^{\ast}$、$x=x_{k}$ に使うと、$g^{(j)}(x^{\ast})=0$（$1\le j\le p-1$）から、$x_{k}$ と $x^{\ast}$ の間の $\xi_{k}$ で
+$$
+e_{k+1}=g(x_{k})-g(x^{\ast})=\frac{g^{(p)}(\xi_{k})}{p!}e_{k}^{p}
+$$
+となる。$\xi_{k}\to x^{\ast}$ と $g^{(p)}$ の連続性から $\frac{\abs{e_{k+1}}}{\abs{e_{k}}^{p}}\to\frac{\abs{g^{(p)}(x^{\ast})}}{p!}$ で、これは $0$ でない有限の値である。
+
+::: hypcheck
+- **$g'$ の連続性**：Step 1 と Step 3 で、$x^{\ast}$ での不等式を近傍に広げるのに使った。Step 2 と Step 4 では極限を取るのに使った。
+- **$x_{k}\neq x^{\ast}$**：Step 2 と Step 4 で誤差の比を定義するのに使った。ある段で $x_{k}=x^{\ast}$ になれば、以後は $x^{\ast}$ にとどまる。
+- **$\abs{g'(x^{\ast})}=1$ の場合**：この定理は何も言わない。$g(x)=\sin x$ は $x^{\ast}=0$ で $g'(0)=1$ だが、$x_{0}\in(0,\frac{\pi}{2}]$ からの反復は単調減少して $0$ に収束する（1 次より遅い）。一方 $g(x)=x+x^{3}$ では $0$ に近い $x_{0}\neq0$ から $0$ に収束しない。
+:::
+:::
+
+## ニュートン法 {#num:sec-se-newton}
+
+ニュートン法 $x_{k+1}=x_{k}-\frac{f(x_{k})}{f'(x_{k})}$ の局所 2 次収束と、増加する凸関数での単調収束は \ref{calc:newton-method} で示した。ここでは、漸近誤差定数、大域的な振る舞いの例、重根での振る舞いを調べる。
+
+::: theorem ニュートン法の漸近誤差定数 {#num:newton-asymptotic keywords="for a simple root c of a C^2 function and Newton iterates x_k -> c with x_k != c, e_{k+1} = f''(xi_k)/(2 f'(x_k)) e_k^2 and e_{k+1}/e_k^2 -> f''(c)/(2 f'(c)); order exactly 2 if f''(c) != 0, superquadratic if f''(c) = 0" index="漸近誤差定数|ぜんきんごさていすう" refname="ニュートン法の漸近誤差定数"}
+$f$ を $c$ を含む開区間で $C^{2}$ 級、$f(c)=0$、$f'(c)\neq0$ とし、\ref{calc:newton-method} の 1 の条件の下で $x_{0}$ からのニュートン法の点列を $(x_{k})$ とする。すべての $k$ で $x_{k}\neq c$ なら、$x_{k}$ と $c$ の間の $\xi_{k}$ で
+$$
+e_{k+1}=\frac{f''(\xi_{k})}{2f'(x_{k})}e_{k}^{2}
+$$
+となり、$\frac{e_{k+1}}{e_{k}^{2}}\to\frac{f''(c)}{2f'(c)}$ である。特に $f''(c)\neq0$ なら次数 $2$、漸近誤差定数 $\frac{\abs{f''(c)}}{2\abs{f'(c)}}$ で収束し、$f''(c)=0$ なら $\frac{\abs{e_{k+1}}}{\abs{e_{k}}^{2}}\to0$ である。
+:::
+
+::: intuition
+ニュートン法は $f$ を接線で置き換えて根を求めるので、誤差は接線と $f$ のずれ、つまり $f$ の曲がり具合 $f''$ に比例する。接線の傾き $f'$ が急なほど、そのずれが根の位置に与える影響は小さい。
+:::
+
+::: proof
+**Step 1（誤差の厳密な式）.** 【主張：$e_{k+1}=\frac{f''(\xi_{k})}{2f'(x_{k})}e_{k}^{2}$。】 \ref{calc:newton-method} の 1 から $x_{k}$ は区間 $J$ にあり、$J$ 上で $f'\neq0$ である。\ref{calc:taylor-lagrange} を $n=1$、$a=x_{k}$、$x=c$ に使うと、$x_{k}$ と $c$ の間の $\xi_{k}$ で
+$$
+0=f(c)=f(x_{k})+f'(x_{k})(c-x_{k})+\frac{f''(\xi_{k})}{2}(c-x_{k})^{2}
+$$
+となる。$f'(x_{k})$ で割って移項すると、$x_{k}-\frac{f(x_{k})}{f'(x_{k})}-c=\frac{f''(\xi_{k})}{2f'(x_{k})}(x_{k}-c)^{2}$、つまり主張を得る。
+
+**Step 2（極限）.** 【主張：$\frac{e_{k+1}}{e_{k}^{2}}\to\frac{f''(c)}{2f'(c)}$。】 \ref{calc:newton-method} の 1 から $x_{k}\to c$ で、$\xi_{k}\to c$ でもある。$f'$ と $f''$ は連続で $f'(c)\neq0$ なので、Step 1 の係数は $\frac{f''(c)}{2f'(c)}$ に収束する。
+
+::: hypcheck
+- **$f\in C^{2}$**：Step 1 でラグランジュの剰余項を使うことと、Step 2 で $f''$ の連続性を使うことに使った。
+- **単根 $f'(c)\neq0$**：Step 1 の割り算と Step 2 の極限で使った。重根では \ref{num:newton-multiple-root} のように 1 次収束に落ちる。
+- **初期値の近さ**：収束 $x_{k}\to c$ は \ref{calc:newton-method} の 1 に頼っており、初期値が遠いと収束しない（\ref{num:newton-cycle}）。
+:::
+:::
+
+::: remark
+ニュートン法は、$g(x)\defeq x-\frac{f(x)}{f'(x)}$ の不動点反復でもある。$f$ が $C^{2}$ 級で単根なら $g'(x)=\frac{f(x)f''(x)}{f'(x)^{2}}$ なので $g'(c)=0$ で、\ref{num:local-fixed-point} の 3 の考え方からも 2 次収束が予想される。ただしその 3 を $p=2$ でそのまま使うには $g\in C^{2}$、つまり $f\in C^{3}$ が必要になるので、上の証明では $f\in C^{2}$ で済むように直接 \ref{calc:taylor-lagrange} を使った。
+:::
+
+::: example ニュートン法の周期軌道 {#num:newton-cycle keywords="f(x) = x^3 - 2x + 2: Newton's method from x_0 = 0 alternates 0, 1, 0, 1, ... and never converges, although f has a real root near -1.769" index="ニュートン法の周期軌道|にゅーとんほうのしゅうききどう" refname="ニュートン法の周期軌道"}
+$f(x)=x^{3}-2x+2$、$x_{0}=0$ とする。$f(0)=2$、$f'(0)=-2$ なので $x_{1}=0-\frac{2}{-2}=1$ である。$f(1)=1$、$f'(1)=1$ なので $x_{2}=1-1=0$ である。したがって点列は $0,1,0,1,\dots$ と繰り返し、収束しない。一方 $f(-2)=-2<0<2=f(0)$ なので、\ref{num:bisection} から $f$ は $(-2,0)$ に根をもつ（数値的には約 $-1.769$）。
+:::
+
+::: intuition
+ニュートン法の保証は局所的なものにすぎず、初期値が根から遠いと、接線がたどる先は根とは無関係になる。実用では、二分法のような確実な方法で根を十分狭く挟んでからニュートン法に切り替える、といった組み合わせが使われる。
+:::
+
+::: theorem 重根でのニュートン法 {#num:newton-multiple-root keywords="f(x) = (x-c)^m h(x) with m >= 2, h C^1, h(c) != 0: Newton's method converges locally linearly with rate (m-1)/m; the modified iteration x - m f(x)/f'(x) converges quadratically with constant |h'(c)|/(m|h(c)|) when h'(c) != 0" index="重根でのニュートン法|じゅうこんでのにゅーとんほう, 修正ニュートン法|しゅうせいにゅーとんほう" refname="重根でのニュートン法"}
+$m\ge2$ を整数とし、$c$ を含む開区間で $f(x)=(x-c)^{m}h(x)$、$h$ は $C^{1}$ 級で $h(c)\neq0$ とする。
+1. $\delta>0$ があって、$x_{0}\in[c-\delta,c+\delta]$、$x_{0}\neq c$ からのニュートン法は $c$ に収束し、すべての $k$ で $x_{k}\neq c$ で、$\frac{\abs{e_{k+1}}}{\abs{e_{k}}}\to\frac{m-1}{m}$ である。
+2. 修正した反復 $x_{k+1}\defeq x_{k}-m\frac{f(x_{k})}{f'(x_{k})}$ については、$\delta>0$ があって、$x_{0}\in[c-\delta,c+\delta]$ から始めれば $c$ に収束し、すべての $k$ で $x_{k}\neq c$ なら $\frac{e_{k+1}}{e_{k}^{2}}\to\frac{h'(c)}{m\,h(c)}$ である。
+:::
+
+::: intuition
+$m$ 重根の近くでは $f$ はほぼ $(x-c)^{m}h(c)$ で、その接線は根の位置の $\frac{1}{m}$ だけしか進まないので、誤差は毎回 $\frac{m-1}{m}$ 倍にしかならない。重複度が分かっていれば、ステップを $m$ 倍に伸ばすことで、この縮みすぎを正確に補正できる。
+:::
+
+::: proof
+**Step 1（誤差の式）.** 【主張：$x\neq c$ が $c$ に十分近ければ、$x-\mu\frac{f(x)}{f'(x)}-c=e\,\phi_{\mu}(e)$。ここで $e\defeq x-c$、$\phi_{\mu}(e)\defeq\frac{(m-\mu)h(c+e)+e\,h'(c+e)}{m\,h(c+e)+e\,h'(c+e)}$、$\mu$ は $1$ または $m$。】 積の微分から $f'(x)=(x-c)^{m-1}\bigl(m\,h(x)+(x-c)h'(x)\bigr)$ である。分母 $D(e)\defeq m\,h(c+e)+e\,h'(c+e)$ は連続で $D(0)=m\,h(c)\neq0$ なので、$\abs{e}$ が十分小さければ $D(e)\neq0$ で、$x\neq c$ なら $f'(x)\neq0$ である。このとき $\frac{f(x)}{f'(x)}=\frac{e\,h(c+e)}{D(e)}$ で、
+$$
+x-\mu\frac{f(x)}{f'(x)}-c=e-\frac{\mu\,e\,h(c+e)}{D(e)}=e\cdot\frac{D(e)-\mu\,h(c+e)}{D(e)}=e\,\phi_{\mu}(e)
+$$
+である。
+
+**Step 2（局所収束）.** 【主張：1 と 2 の収束。】 $\phi_{\mu}$ は $e=0$ の近くで連続で、$\phi_{1}(0)=\frac{m-1}{m}<1$、$\phi_{m}(0)=0$ である。$L\defeq\frac{1+\phi_{\mu}(0)}{2}<1$ に対し、$\delta>0$ を $\abs{e}\le\delta$ で $D(e)\neq0$ かつ $\abs{\phi_{\mu}(e)}\le L$ となるようにとる。$\abs{e_{k}}\le\delta$ かつ $e_{k}\neq0$ なら、Step 1 から $\abs{e_{k+1}}\le L\abs{e_{k}}\le\delta$ である。帰納法で $\abs{e_{k}}\le L^{k}\abs{e_{0}}\to0$ を得る（途中で $e_{k}=0$ になれば以後 $c$ にとどまる）。
+
+**Step 3（$\mu=1$ で根に到達しないこと）.** 【主張：1 では $x_{0}\neq c$ ならすべての $k$ で $x_{k}\neq c$。】 $m\ge2$ なので $\phi_{1}(0)=\frac{m-1}{m}>0$ で、$\delta$ を小さくとり直せば $\abs{e}\le\delta$ で $\phi_{1}(e)>0$ としてよい。すると $e_{k}\neq0$ から $e_{k+1}=e_{k}\phi_{1}(e_{k})\neq0$ である。
+
+**Step 4（比の極限）.** 【主張：1 と 2 の極限。】 1 では Step 1 から $\frac{\abs{e_{k+1}}}{\abs{e_{k}}}=\abs{\phi_{1}(e_{k})}\to\phi_{1}(0)=\frac{m-1}{m}$ である。2 では $\phi_{m}(e)=\frac{e\,h'(c+e)}{D(e)}$ なので、$\frac{e_{k+1}}{e_{k}^{2}}=\frac{h'(c+e_{k})}{D(e_{k})}\to\frac{h'(c)}{m\,h(c)}$ である。
+
+::: hypcheck
+- **$h\in C^{1}$、$h(c)\neq0$**：Step 1 で $f'$ を計算することと、$D(0)\neq0$ に使った。Step 2 と Step 4 では $\phi_{\mu}$ の連続性に使った。
+- **$m\ge2$**：Step 3 で $\phi_{1}(0)>0$ に使った。$m=1$ なら 1 は単根の場合で、比は $0$（超 1 次）になる。
+- **重複度 $m$ を知っていること**：2 の修正反復でだけ使う。$m$ を誤ると $\phi_{\mu}(0)=\frac{m-\mu}{m}\neq0$ で、$\abs{m-\mu}<m$ なら 1 次収束に戻る。
+:::
+:::
+
+::: remark
+$f(x)=(x-1)^{2}(x+2)$、$x_{0}=2$ で実際に計算すると、ニュートン法の誤差の比 $\frac{e_{k+1}}{e_{k}}$ は $0.556,0.536,0.522,0.512,\dots$ と $\frac{1}{2}$ に近づく。修正反復（$m=2$）では誤差が $0.111$、$1.9\times10^{-3}$、$6.3\times10^{-7}$、$6.7\times10^{-14}$ と 2 次収束し、比 $\frac{e_{k+1}}{e_{k}^{2}}$ は $\frac{h'(1)}{2h(1)}=\frac16$ に近づく（いずれも倍精度の浮動小数点で計算した値）。
+:::
+
+## 割線法 {#num:sec-se-secant}
+
+::: definition 差分商と割線法 {#num:divided-difference keywords="first divided difference f[a,b] = (f(b)-f(a))/(b-a), second divided difference f[a,b,d] = (f[a,b]-f[b,d])/(a-d); secant method x_{k+1} = x_k - f(x_k)/f[x_{k-1},x_k]" index="差分商|さぶんしょう, 割線法|かっせんほう" refname="差分商と割線法"}
+相異なる $a,b,d$ について、**1 階差分商** $f[a,b]\defeq\frac{f(b)-f(a)}{b-a}$ と **2 階差分商** $f[a,b,d]\defeq\frac{f[a,b]-f[b,d]}{a-d}$ を定める。$f[a,b]=f[b,a]$ である。$x_{0}\neq x_{1}$ から始めて
+$$
+x_{k+1}\defeq x_{k}-\frac{f(x_{k})}{f[x_{k-1},x_{k}]}
+$$
+で点列を作る方法を**割線法**という。$x_{k+1}$ は、2 点 $(x_{k-1},f(x_{k-1}))$ と $(x_{k},f(x_{k}))$ を通る直線と横軸の交点である。
+:::
+
+::: intuition
+割線法は、ニュートン法の接線の傾き $f'(x_{k})$ を、直前の 2 点を結ぶ直線の傾きで置き換えたものである。導関数の計算がいらず、1 回の反復で関数の値を 1 回しか計算しない。
+:::
+
+::: lemma 割線法の誤差の式 {#num:secant-error keywords="for C^2 f and distinct a,b,d in an interval, f[a,b,d] = f''(xi)/2 for some xi in the interval; for the secant method with x_{k-1}, x_k, c distinct, e_{k+1} = f[x_{k-1},x_k,c]/f[x_{k-1},x_k] e_k e_{k-1}" index="差分商の平均値の定理|さぶんしょうのへいきんちのていり" refname="割線法の誤差の式"}
+$f$ を閉区間 $J$ で $C^{2}$ 級とする。
+1. 相異なる $a,b,d\in J$ について、$f[a,b]=f'(\eta)$ となる $\eta$ が $a$ と $b$ の間にあり、$f[a,b,d]=\frac{f''(\xi)}{2}$ となる $\xi$ が $a,b,d$ の最小値と最大値の間にある。
+2. $f(c)=0$ とし、$x_{k-1},x_{k},c\in J$ が相異なり、$f[x_{k-1},x_{k}]\neq0$ なら、割線法の $x_{k+1}$ について
+$$
+e_{k+1}=\frac{f[x_{k-1},x_{k},c]}{f[x_{k-1},x_{k}]}e_{k}e_{k-1}
+$$
+が成り立つ。
+:::
+
+::: intuition
+1 階差分商は平均の傾き、2 階差分商は平均の曲がり具合で、どちらもどこかの点での導関数に等しい。割線法の誤差は、直前の二つの誤差の積に、ニュートン法と同じ「曲がり具合÷傾き」の係数を掛けたものになる。
+:::
+
+::: proof
+**Step 1（1 階差分商）.** 【主張：$f[a,b]=f'(\eta)$。】 \ref{calc:mean-value-theorem} の 3 による。
+
+**Step 2（補間多項式）.** 【主張：$p(t)\defeq f(b)+f[a,b](t-b)+f[a,b,d](t-a)(t-b)$ は $p(a)=f(a)$、$p(b)=f(b)$、$p(d)=f(d)$ を満たす。】 $p(b)=f(b)$ と $p(a)=f(b)+(f(a)-f(b))=f(a)$ は直接分かる。2 階差分商の定義から $f[a,b,d](d-a)=f[b,d]-f[a,b]$ なので、
+$$
+p(d)=f(b)+f[a,b](d-b)+\bigl(f[b,d]-f[a,b]\bigr)(d-b)=f(b)+f[b,d](d-b)=f(d)
+$$
+である。
+
+**Step 3（2 階差分商）.** 【主張：$f[a,b,d]=\frac{f''(\xi)}{2}$。】 $r\defeq f-p$ は $J$ で $C^{2}$ 級で、Step 2 から相異なる 3 点 $a,b,d$ で $0$ になる。3 点を小さい順に $t_{1}<t_{2}<t_{3}$ と並べ、\ref{calc:mean-value-theorem} の 2（ロル）を $[t_{1},t_{2}]$ と $[t_{2},t_{3}]$ で使うと、$r'$ の零点 $s_{1}<s_{2}$ がそれぞれの開区間にある。もう一度ロルを $[s_{1},s_{2}]$ で $r'$ に使うと、$r''(\xi)=0$ となる $\xi\in(t_{1},t_{3})$ がある。$p''=2f[a,b,d]$ なので $f''(\xi)=2f[a,b,d]$ である。
+
+**Step 4（誤差の式）.** 【主張：2。】 $f(c)=0$ から $f(x_{k})=f(x_{k})-f(c)=f[x_{k},c]\,e_{k}$ である。これを割線法の式に入れると
+$$
+e_{k+1}=e_{k}-\frac{f[x_{k},c]\,e_{k}}{f[x_{k-1},x_{k}]}=e_{k}\cdot\frac{f[x_{k-1},x_{k}]-f[x_{k},c]}{f[x_{k-1},x_{k}]}
+$$
+となる。2 階差分商の定義を $a=x_{k-1}$、$b=x_{k}$、$d=c$ で使うと、分子は $(x_{k-1}-c)f[x_{k-1},x_{k},c]=e_{k-1}f[x_{k-1},x_{k},c]$ である。
+
+::: hypcheck
+- **$f\in C^{2}$**：Step 3 でロルの定理を $r$ と $r'$ に使うのに使った（$r'$ の連続性と $r''$ の存在）。1 の前半は $f\in C^{1}$ で足りる。
+- **3 点が相異なること**：差分商を定義するのと、Step 3 で 3 つの零点を区別するのに使った。
+:::
+:::
+
+::: theorem 割線法の収束 {#num:secant-convergence keywords="near a simple root of a C^2 function with |f'| >= m, |f''| <= M on J = [c-delta, c+delta] and K delta < 1 (K = M/(2m)), the secant method from x_0 != x_1 in J stays in J and K|e_k| <= (K delta)^{F_k} with Fibonacci numbers F_0 = F_1 = 1, hence K|e_k| <= (K delta)^{phi^{k-1}} with phi = (1+sqrt 5)/2" index="フィボナッチ数|ふぃぼなっちすう, 黄金比|おうごんひ" refname="割線法の収束"}
+$f$ を $c$ を含む開区間で $C^{2}$ 級、$f(c)=0$ とし、$\delta>0$ を、$J\defeq[c-\delta,c+\delta]$ で $\abs{f'}\ge m>0$、$\abs{f''}\le M$ かつ $q\defeq K\delta<1$（$K\defeq\frac{M}{2m}$）となるようにとる。相異なる $x_{0},x_{1}\in J$ から割線法を行い、どの段でも $x_{k}\neq c$ とする（$x_{k}=c$ となればそこで止める）。このとき、すべての $k$ で $x_{k}\in J$、$x_{k+1}\neq x_{k}$ で、
+$$
+K\abs{e_{k}}\le q^{F_{k}}\le q^{\varphi^{k-1}}
+$$
+が成り立つ。ここで $F_{0}=F_{1}=1$、$F_{k+1}=F_{k}+F_{k-1}$ はフィボナッチ数、$\varphi\defeq\frac{1+\sqrt5}2$ は黄金比である。特に $x_{k}\to c$ である。
+:::
+
+::: intuition
+誤差が直前の二つの誤差の積で抑えられるので、誤差の指数はフィボナッチ数のように増える。フィボナッチ数は毎回ほぼ $\varphi\approx1.618$ 倍になるので、割線法は次数ほぼ $1.618$ で収束する。1 回あたりの関数の計算が 1 回で済むので、関数 1 回あたりの効率で比べると、1 回に $f$ と $f'$ を計算するニュートン法（次数 $2$ を 2 回の計算で得る）より速いことが多い。
+:::
+
+::: proof
+**Step 1（帰納法の設定）.** 【主張：$k\ge1$ について、$x_{k-1},x_{k}\in J$ が相異なり、$K\abs{e_{k-1}}\le q^{F_{k-1}}$、$K\abs{e_{k}}\le q^{F_{k}}$ なら、$x_{k+1}$ についても同じことが成り立つ。】 $k=1$ では、$x_{0},x_{1}\in J$ から $K\abs{e_{j}}\le K\delta=q=q^{F_{j}}$（$j=0,1$）なので、仮定は満たされる。
+
+**Step 2（割線法が定義できること）.** 【主張：$f[x_{k-1},x_{k}]\neq0$ で、$x_{k+1}\neq x_{k}$。】 \ref{num:secant-error} の 1 から $f[x_{k-1},x_{k}]=f'(\eta)$（$\eta\in J$）で、$\abs{f'(\eta)}\ge m>0$ である。$x_{k}\neq c$ で、$J$ 上で $f'\neq0$ から $f$ は $J$ で狭義単調なので $f(x_{k})\neq f(c)=0$ であり、$x_{k+1}-x_{k}=-\frac{f(x_{k})}{f[x_{k-1},x_{k}]}\neq0$ である。
+
+**Step 3（誤差の評価）.** 【主張：$K\abs{e_{k+1}}\le q^{F_{k+1}}$ で、$x_{k+1}\in J$。】 $x_{k-1},x_{k},c$ は相異なる $J$ の点なので、\ref{num:secant-error} の 2 と 1 から、$J$ の点 $\xi,\eta$ で
+$$
+\abs{e_{k+1}}=\frac{\abs{f''(\xi)}}{2\abs{f'(\eta)}}\abs{e_{k}}\abs{e_{k-1}}\le K\abs{e_{k}}\abs{e_{k-1}}
+$$
+である。両辺に $K$ を掛けると $K\abs{e_{k+1}}\le(K\abs{e_{k}})(K\abs{e_{k-1}})\le q^{F_{k}+F_{k-1}}=q^{F_{k+1}}$ である。$F_{k+1}\ge1$、$0\le q<1$ なので $K\abs{e_{k+1}}\le q=K\delta$、つまり $\abs{e_{k+1}}\le\delta$ で $x_{k+1}\in J$ である（$M=0$ の場合は $K=0$ で、Step 3 の不等式から $e_{k+1}=0$、つまり $x_{k+1}=c$ となり、そこで止まる）。
+
+**Step 4（フィボナッチ数の評価）.** 【主張：$F_{k}\ge\varphi^{k-1}$。】 $\varphi^{2}=\varphi+1$ である。$F_{0}=1\ge\varphi^{-1}$、$F_{1}=1=\varphi^{0}$ で、$F_{k}\ge\varphi^{k-1}$、$F_{k-1}\ge\varphi^{k-2}$ なら $F_{k+1}\ge\varphi^{k-2}(\varphi+1)=\varphi^{k}$ である。$0\le q<1$ なので $q^{F_{k}}\le q^{\varphi^{k-1}}$ で、$\varphi^{k-1}\to\infty$ から $e_{k}\to0$ である。
+
+::: hypcheck
+- **$f\in C^{2}$**：Step 3 で \ref{num:secant-error} を使うのに使った。
+- **$J$ 上で $\abs{f'}\ge m>0$**：Step 2 で差分商が $0$ でないことと $f(x_{k})\neq0$ に、Step 3 で係数を $K$ で抑えるのに使った。
+- **$K\delta<1$**：Step 3 で $x_{k+1}$ が $J$ にとどまることと、Step 4 で $q^{F_{k}}\to0$ に使った。
+- **$x_{0}\neq x_{1}$**：最初の差分商を定義するのに使った。以後の相異なることは Step 2 で保たれる。
+:::
+:::
+
+::: remark
+\ref{num:secant-convergence} が示すのは、誤差が次数 $\varphi$ の数列で上から抑えられることである。$f''(c)\neq0$ のときには、さらに $\frac{\abs{e_{k+1}}}{\abs{e_{k}}^{\varphi}}\to\Bigl\lvert\frac{f''(c)}{2f'(c)}\Bigr\rvert^{\varphi-1}$ となり、\ref{num:convergence-order} の意味でちょうど次数 $\varphi$ で収束することが知られている（ここでは証明しない）。
+:::
+
+## 関数の値の誤差と根の精度 {#num:sec-se-conditioning}
+
+::: proposition 根の条件数 {#num:root-condition keywords="if |f'| >= m on J, c in J is a root of f and x~ in J is a root of a perturbed function with |f~ - f| <= eps on J, then |x~ - c| <= eps/m; for f(x) = (x-1)^m perturbed by eps the root moves by eps^{1/m}" index="根の条件数|こんのじょうけんすう" refname="根の条件数"}
+$f$ を閉区間 $J$ で $C^{1}$ 級、$J$ 上で $\abs{f'}\ge m>0$、$c\in J$ で $f(c)=0$ とする。関数 $\tilde f$ が $J$ 上で $\abs{\tilde f-f}\le\varepsilon$ を満たし、$\tilde x\in J$ で $\tilde f(\tilde x)=0$ なら、$\abs{\tilde x-c}\le\frac{\varepsilon}{m}$ である。
+:::
+
+::: intuition
+関数の値を誤差 $\varepsilon$ でしか計算できなければ、根の位置は $\abs{f}\le\varepsilon$ となる範囲の中でしか決まらない。その範囲の幅は、根での傾きが急なほど狭い。$\frac{1}{\abs{f'(c)}}$ が根を求める問題の条件数の役割をする。
+:::
+
+::: proof
+**Step 1（下からの評価）.** 【主張：$\abs{f(\tilde x)}\ge m\abs{\tilde x-c}$。】 $\tilde x=c$ なら明らかである。そうでなければ \ref{calc:mean-value-theorem} の 3 から、$\tilde x$ と $c$ の間の $\xi\in J$ で $f(\tilde x)=f(\tilde x)-f(c)=f'(\xi)(\tilde x-c)$ で、$\abs{f'(\xi)}\ge m$ である。
+
+**Step 2（上からの評価）.** 【主張：$\abs{f(\tilde x)}\le\varepsilon$。】 $\tilde f(\tilde x)=0$ なので $\abs{f(\tilde x)}=\abs{f(\tilde x)-\tilde f(\tilde x)}\le\varepsilon$ である。Step 1 と合わせて $\abs{\tilde x-c}\le\frac{\varepsilon}{m}$ を得る。
+
+::: hypcheck
+- **$J$ 上で $\abs{f'}\ge m$**：Step 1 で使った。根の近くで $f'$ が $0$ に近づくと評価は意味を失う（下の例）。
+- **$\tilde f$ の連続性は不要**：Step 2 では $\tilde x$ での値しか使っていない。浮動小数点で計算した $f$ は連続ではないので、この点は実用上重要である。
+:::
+:::
+
+::: example 重根の悪条件 {#num:multiple-root-ill-conditioning keywords="(x-1)^m - eps has the real root 1 + eps^{1/m}; with eps = 10^{-16} and m = 2 the root moves by 10^{-8}" index="重根の悪条件|じゅうこんのあくじょうけん" refname="重根の悪条件"}
+$f(x)=(x-1)^{m}$、$\tilde f(x)=(x-1)^{m}-\varepsilon$（$\varepsilon>0$）とすると、$\abs{\tilde f-f}=\varepsilon$ で、$\tilde f$ は根 $1+\varepsilon^{1/m}$ をもつ。$m=2$、$\varepsilon=10^{-16}$ なら根は $10^{-8}$ も動く。倍精度の丸めの単位は約 $1.1\times10^{-16}$ なので、重根は一般に丸めの単位の $\frac{1}{m}$ 乗程度の精度でしか決まらない。
+:::
+
+::: intuition
+重根では $f$ のグラフが横軸に接しているので、グラフをわずかに上下させるだけで、根は大きく動いたり消えたりする。重根を高い精度で求めたければ、問題を重根の出ない形に書き直す必要がある。
+:::
+
+## 問題 {#num:sec-se-problems}
+
+::: problem {#num:prob-se-heron}
+$a>0$ とする。$f(x)=x^{2}-a$ にニュートン法を使うと $x_{k+1}=\frac12\bigl(x_{k}+\frac{a}{x_{k}}\bigr)$ になることを示せ。さらに、任意の $x_{0}>0$ から $x_{k}\to\sqrt a$ となること、$\frac{e_{k+1}}{e_{k}^{2}}\to\frac{1}{2\sqrt a}$ であることを示せ。$a=2$、$x_{0}=1$ で 4 回反復したときの誤差を答えよ。
+:::
+
+::: solution
+$f'(x)=2x$ なので $x_{k+1}=x_{k}-\frac{x_{k}^{2}-a}{2x_{k}}=\frac12\bigl(x_{k}+\frac{a}{x_{k}}\bigr)$ である。$x_{k}>0$ なら相加相乗平均の不等式から $x_{k+1}\ge\sqrt{a}$ である（等号は $x_{k}=\sqrt a$ のとき）。したがって $x_{1}\ge\sqrt a$ で、$x_{1}=\sqrt a$ なら以後一定である。$x_{1}>\sqrt a$ なら、$f$ は $[\sqrt a,\infty)$ で $f'>0$、$f''=2\ge0$ なので、\ref{calc:newton-method} の 2 を区間 $[\sqrt a,x_{1}]$ に使って、$(x_{k})_{k\ge1}$ は単調減少して $\sqrt a$ に収束する。$f''(\sqrt a)=2$、$f'(\sqrt a)=2\sqrt a$ なので、\ref{num:newton-asymptotic} から $\frac{e_{k+1}}{e_{k}^{2}}\to\frac{2}{2\cdot2\sqrt a}=\frac{1}{2\sqrt a}$ である（\ref{calc:newton-method} の 1 の条件は、$x_{k}$ が $\sqrt a$ に十分近づいた段から先で満たされる）。実際、この例では $e_{k+1}=\frac{(x_{k}-\sqrt a)^{2}}{2x_{k}}$ が直接確かめられる。$a=2$、$x_{0}=1$ では $x_{1}=1.5$、$x_{2}=1.41\overline{6}$、$x_{3}=1.414215686\ldots$、$x_{4}=1.41421356237469\ldots$ で、誤差は順に約 $8.6\times10^{-2}$、$2.5\times10^{-3}$、$2.1\times10^{-6}$、$1.6\times10^{-12}$ である。比 $\frac{e_{3}}{e_{2}^{2}}\approx0.353$ は $\frac{1}{2\sqrt2}\approx0.354$ に近い。
+:::
+
+::: problem {#num:prob-se-cosine}
+$g(x)=\cos x$ が $[0,1]$ を $[0,1]$ に写し、そこで縮小写像であることを示せ。$x_{0}=0$ からの不動点反復について、\ref{num:fixed-point-iteration} の第 1 の評価で誤差 $10^{-6}$ 以下を保証する反復回数を求め、\ref{num:local-fixed-point} の 1 による漸近的な収束の比と比べよ。
+:::
+
+::: solution
+$\cos$ は $[0,1]$ で単調減少なので $g([0,1])=[\cos1,1]\subset[0,1]$ である（$\cos1\approx0.540$）。$(0,1)$ で $\abs{g'(x)}=\sin x\le\sin1\defeq L\approx0.841$ なので、\ref{num:fixed-point-iteration} の最後の主張から縮小写像である。$x_{1}=1$ なので第 1 の評価は $\abs{x_{k}-x^{\ast}}\le\frac{L^{k}}{1-L}$ で、$\frac{L^{k}}{1-L}\le10^{-6}$ は $k\ge\frac{\log(10^{-6}(1-L))}{\log L}\approx90.7$、つまり $k\ge91$ である。一方、不動点は $x^{\ast}\approx0.739085$ で、\ref{num:local-fixed-point} の 1 から誤差の比は $\abs{g'(x^{\ast})}=\sin x^{\ast}\approx0.674$ に近づく。$L$ より小さい比で減るので、実際には $k=33$ で初めて誤差が $10^{-6}$ 以下になる（倍精度の浮動小数点で計算した）。区間全体での最悪の縮小率 $L$ に基づく評価は安全だが、悲観的である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{num:bisection} は連続性しか使わず、微分可能性はいらない。\ref{num:fixed-point-iteration} は微分可能性を使わず、リプシッツ条件だけで足りる。\ref{num:newton-asymptotic} は $f\in C^{2}$ で足り、$f\in C^{3}$ を仮定して不動点反復の一般論に帰着させる必要はない。\ref{num:root-condition} は摂動した関数 $\tilde f$ の連続性を使わない。
+
+**変形と一般化.** 1 次収束する点列 $(x_{k})$ から $x_{k}-\frac{(x_{k+1}-x_{k})^{2}}{x_{k+2}-2x_{k+1}+x_{k}}$ を作るエイトケンの $\Delta^{2}$ 加速や、それを不動点反復に組み込んだステフェンセン法は、導関数を使わずに 2 次収束を得る方法として知られている（ここでは証明しない）。二分法の確実さと割線法や逆 2 次補間の速さを組み合わせた方法（ブレント法など）が、実用の 1 変数の方程式の解法の標準として広く使われていると一般に言われている。多項式の根をすべて求めるには、コンパニオン行列の固有値を \ref{num:qr-algorithm} で求める方法がある（ここでは扱わない）。多変数への拡張は次のページで扱う。
+
+**高い視点から.** すべての反復法は、根を不動点とする写像 $g$ を設計し、その不動点での微分 $g'(x^{\ast})$ をできるだけ小さくする工夫として統一的に理解できる。二分法は点ではなく区間に働く反復で、割線法は 2 点から 1 点を作る写像 $(x_{k-1},x_{k})\mapsto(x_{k},x_{k+1})$ の不動点反復である。収束の次数は、不動点での写像の「平らさ」の度合いで決まる。比喩で言えば、反復法は谷底を探すボールのようなもので、$g'(x^{\ast})$ は谷の斜面の傾きにあたり、斜面が緩やかなほど（$\abs{g'}$ が小さいほど）ボールはすぐに止まり、ニュートン法は谷底を完全に平らにして、ボールが一気に止まるように地形を作り替える方法である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

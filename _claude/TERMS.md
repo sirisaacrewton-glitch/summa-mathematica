@@ -809,3 +809,4 @@
 | least squares / normal equations / Householder reflection / pseudoinverse / minimum-norm solution | 最小二乗問題 / 正規方程式 / ハウスホルダー変換 / 擬似逆行列 / 最小ノルム解 | — / — / ハウスホルダー鏡映 / 一般逆行列（広い意味） / — | 2026-12-13（num:page-least-squares） |
 | spectral radius / Jacobi method / Gauss–Seidel method / successive over-relaxation / conjugate gradient method / Krylov subspace | スペクトル半径 / ヤコビ法 / ガウス–ザイデル法 / SOR 法 / 共役勾配法 / クリロフ部分空間 | — / — / — / 逐次過緩和法 / CG 法 / — | 2026-12-13（num:page-iterative-methods） |
 | power method / inverse iteration / Rayleigh quotient / Bauer–Fike theorem / QR algorithm | 冪乗法 / 逆反復 / レイリー商 / バウアー–ファイクの定理 / QR 法 | べき乗法 / 逆反復法 / — / — / QR アルゴリズム | 2026-12-13（num:page-eigenvalues） |
+| order of convergence / bisection method / fixed-point iteration / secant method / divided difference / multiple root | 収束の次数 / 二分法 / 不動点反復 / 割線法 / 差分商 / 重根 | — / 区間二分法 / 反復法 / はさみうち法とは別 / 差分商（均差） / 多重根 | 2026-12-13（num:page-scalar-equations） |
