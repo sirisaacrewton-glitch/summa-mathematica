@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>射影勾配法と劣勾配法 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/03-algorithms/03-projection-subgradient.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 射影勾配法と劣勾配法 {#opt:page-projection-subgradient keywords="metric projection onto a closed convex set, variational characterization <x - P(x), y - P(x)> <= 0, firm nonexpansiveness |P(x) - P(y)|^2 <= <x - y, P(x) - P(y)>, projections onto balls and boxes, projected gradient method, O(1/k) rate for convex L-smooth functions on closed convex sets, subgradient method, O(RG/sqrt(k)) rate, step size R/(G sqrt(k+1)), subgradient steps need not decrease f, Lipschitz functions have bounded subgradients, quadratic penalty method, convergence of penalty minimizers, augmented Lagrangian method of multipliers"}
+
+\ref{opt:page-gradient-descent}で扱った方法を、制約のある問題「最小化 $f(x)$、$x\in C$」と、微分できない凸関数に広げる。制約集合 $C$ が閉凸集合なら、勾配の方向に進んだ後に $C$ へ最も近い点に戻す**射影勾配法**が使え、勾配法と同じ $O(1/k)$ の評価が成り立つ。微分できない凸関数では、勾配の代わりに劣勾配を使う**劣勾配法**があるが、関数値は単調に減るとは限らず、収束の速さは $O(1/\sqrt k)$ に落ちる。最後に、等式制約を目的関数に罰として取り込む罰金法を扱う。
+
+## 記法と定義の確認 {#opt:sec-ps-notation}
+
+::: notation
+- $\R^{n}$ の内積を $\langle u,v\rangle=u^{\top}v$、ユークリッドノルムを $\abs u$ と書く。
+- $C\subset\R^{n}$ は空でない閉凸集合とする（定義は \ref{poly:convex-set}）。
+- 劣勾配・劣微分 $\partial f(x)$ は \ref{opt:subgradient} に従う。
+- \ref{poly:nearest-point-separation}、\ref{opt:descent-lemma}、\ref{opt:convex-differentiable}、\ref{opt:subdifferential-properties}、\ref{lin:cauchy-schwarz} を使う。
+:::
+
+## 凸集合への射影 {#opt:sec-ps-projection}
+
+::: theorem 凸集合への射影 {#opt:projection keywords="for a nonempty closed convex set C each x has a unique nearest point P_C(x); p = P_C(x) iff p in C and <x - p, y - p> <= 0 for all y in C; P_C is firmly nonexpansive and 1-Lipschitz" index="射影（凸集合への）|しゃえいとつしゅうごうへの, 最近点写像|さいきんてんしゃぞう, 非拡大写像|ひかくだいしゃぞう" refname="凸集合への射影"}
+各 $x\in\R^{n}$ について、$\abs{x-p}$ を最小にする $p\in C$ がただ一つある。これを $P_{C}(x)$ と書き、$P_{C}$ を $C$ への**射影**という。
+1. $p\in C$ について、$p=P_{C}(x)$ であることと、すべての $y\in C$ で $\langle x-p,y-p\rangle\le0$ であることは同値である。
+2. すべての $x,y$ で $\abs{P_{C}(x)-P_{C}(y)}^{2}\le\langle x-y,P_{C}(x)-P_{C}(y)\rangle$ であり、特に $\abs{P_{C}(x)-P_{C}(y)}\le\abs{x-y}$ である。
+:::
+
+::: intuition
+$x$ から $C$ へ最も近い点 $p$ では、$x$ から $p$ へのベクトルと、$p$ から $C$ の他の点へのベクトルが鈍角をなす。凸集合の外から光を当てたときの影のように、射影は距離を縮めることはあっても伸ばすことはない。
+:::
+
+::: proof
+**Step 1（存在と一意性、1 の「ならば」）.** 【主張：$x\notin C$ なら既に示した。】 $x\notin C$ のときは \ref{poly:nearest-point-separation} の 1 がそのまま主張である。$x\in C$ なら $\abs{x-p}=0$ となる $p=x$ が唯一の最小点で、$\langle x-p,y-p\rangle=0$ である。
+
+**Step 2（1 の「逆」）.** 【主張：変分不等式を満たす点は最近点である。】 $p\in C$ がすべての $y\in C$ で $\langle x-p,y-p\rangle\le0$ を満たすとする。$y\in C$ について
+$$
+\abs{x-y}^{2}=\abs{(x-p)-(y-p)}^{2}=\abs{x-p}^{2}-2\langle x-p,y-p\rangle+\abs{y-p}^{2}\ge\abs{x-p}^{2}
+$$
+なので $p$ は最近点であり、一意性から $p=P_{C}(x)$ である。
+
+**Step 3（2 の証明）.** 【主張：二つの変分不等式を足す。】 $p\defeq P_{C}(x)$、$q\defeq P_{C}(y)$ とする。1 を $x$ と $y=q\in C$ に、$y$ と $p\in C$ に使うと $\langle x-p,q-p\rangle\le0$、$\langle y-q,p-q\rangle\le0$ である。足すと $\langle(x-y)-(p-q),q-p\rangle\le0$、すなわち $\abs{p-q}^{2}\le\langle x-y,p-q\rangle$ である。右辺は \ref{lin:cauchy-schwarz} から $\abs{x-y}\abs{p-q}$ 以下なので、$p\neq q$ なら割って $\abs{p-q}\le\abs{x-y}$ を得る（$p=q$ なら自明）。
+
+::: hypcheck
+- **$C$ が閉であること**：Step 1 で最近点の存在に使った（\ref{poly:nearest-point-separation} の仮定）。開集合では最近点がないことがある。
+- **$C$ の凸性**：Step 1 で一意性と変分不等式に使った。凸でない集合（円周など）では、最近点が複数ありうる。
+- **ユークリッドノルム**：Step 2 と Step 3 で内積の展開に使った。他のノルムでは最近点は一意とは限らず、射影は非拡大とは限らない。
+:::
+:::
+
+::: example 球と箱への射影 {#opt:projection-examples}
+半径 $r$ の閉球 $C=\{x:\abs x\le r\}$ への射影は、$\abs x\le r$ なら $x$、$\abs x>r$ なら $\frac{r}{\abs x}x$ である。箱 $C=\{x:a_{i}\le x_{i}\le b_{i}\}$ への射影は、各成分を区間に切り詰めた $P_{C}(x)_{i}=\min(\max(x_{i},a_{i}),b_{i})$ である。どちらも \ref{opt:projection} の 1 の変分不等式を確かめれば示せる（\ref{opt:prob-ps-projection-formulas}）。
+:::
+
+::: intuition
+射影が簡単に計算できる集合（球・箱・非負象限・単体など）では、射影勾配法は勾配法とほとんど同じ手間で使える。一般の凸集合への射影はそれ自体が最適化問題で、計算は簡単とは限らない。
+:::
+
+## 射影勾配法 {#opt:sec-ps-projected-gradient}
+
+::: theorem 射影勾配法の収束 {#opt:projected-gradient keywords="projected gradient x_{k+1} = P_C(x_k - t grad f(x_k)) for convex L-smooth f with a minimizer x* over C and 0 < t <= 1/L: f(x_k) is nonincreasing, |x_k - x*| is nonincreasing, f(x_k) - f* <= |x_0 - x*|^2 / (2 t k)" index="射影勾配法|しゃえいこうばいほう" refname="射影勾配法の収束"}
+$f\colon\R^{n}\to\R$ を $L$ 平滑な凸関数とし、$f$ の $C$ 上の最小点 $x^{\ast}$ が存在するとし、$f^{\ast}\defeq f(x^{\ast})$ とおく。$x_{0}\in C$、$0<t\le\frac1L$ として
+$$
+x_{k+1}\defeq P_{C}\bigl(x_{k}-t\nabla f(x_{k})\bigr)
+$$
+とする（**射影勾配法**）。このとき $(f(x_{k}))$ と $(\abs{x_{k}-x^{\ast}})$ は単調非増加で、すべての $k\ge1$ で
+$$
+f(x_{k})-f^{\ast}\le\frac{\abs{x_{0}-x^{\ast}}^{2}}{2tk}
+$$
+である。
+:::
+
+::: intuition
+制約の外へ出てしまう分を射影で押し戻しても、最小点 $x^{\ast}$ は $C$ の中にあるので、押し戻しは最小点への距離を増やさない（射影の非拡大性）。そのため、制約のない場合（\ref{opt:gd-convex}）と同じ評価がそのまま成り立つ。
+:::
+
+::: proof
+$x\defeq x_{k}$、$g\defeq\nabla f(x)$、$x^{+}\defeq x_{k+1}$ と書く。$x_{k}\in C$ は帰納法で明らかである。
+
+**Step 1（射影の変分不等式）.** 【主張：すべての $z\in C$ で $\langle g,x^{+}-z\rangle\le\frac1t\langle x-x^{+},x^{+}-z\rangle$ である。】 \ref{opt:projection} の 1 を点 $x-tg$ と $y=z$ に使うと $\langle x-tg-x^{+},z-x^{+}\rangle\le0$ である。展開して $t>0$ で割ると主張を得る。
+
+**Step 2（関数値の単調性）.** 【主張：$f(x^{+})\le f(x)-\frac1{2t}\abs{x^{+}-x}^{2}$ である。】 \ref{opt:descent-lemma} の 1 と $L\le\frac1t$ から $f(x^{+})\le f(x)+\langle g,x^{+}-x\rangle+\frac1{2t}\abs{x^{+}-x}^{2}$ である。Step 1 を $z=x\in C$ に使うと $\langle g,x^{+}-x\rangle\le-\frac1t\abs{x^{+}-x}^{2}$ なので、代入して主張を得る。
+
+**Step 3（1 段の評価）.** 【主張：$f(x^{+})-f^{\ast}\le\frac1{2t}\bigl(\abs{x-x^{\ast}}^{2}-\abs{x^{+}-x^{\ast}}^{2}\bigr)$ である。】 凸性の 1 階の特徴付け（\ref{opt:convex-differentiable} の 1）から $f(x)\le f^{\ast}+\langle g,x-x^{\ast}\rangle$ である。これを Step 2 の前半の不等式に足すと
+$$
+f(x^{+})\le f^{\ast}+\langle g,x^{+}-x^{\ast}\rangle+\frac1{2t}\abs{x^{+}-x}^{2}
+$$
+である。Step 1 を $z=x^{\ast}$ に使うと $\langle g,x^{+}-x^{\ast}\rangle\le\frac1t\langle x-x^{+},x^{+}-x^{\ast}\rangle$ である。$a\defeq x-x^{\ast}$、$b\defeq x^{+}-x^{\ast}$ とおくと $x-x^{+}=a-b$ で、
+$$
+2\langle a-b,b\rangle+\abs{a-b}^{2}=\abs a^{2}-\abs b^{2}
+$$
+なので、主張を得る。
+
+**Step 4（結論）.** 【主張：\ref{opt:gd-convex} の Step 2〜4 と同じである。】 $x^{+}\in C$ なので Step 3 の左辺は $0$ 以上で、距離は増えない。Step 3 を $k$ 段分足すと $\sum_{i=1}^{k}(f(x_{i})-f^{\ast})\le\frac{\abs{x_{0}-x^{\ast}}^{2}}{2t}$ で、Step 2 の単調性から左辺は $k(f(x_{k})-f^{\ast})$ 以上である。
+
+::: hypcheck
+- **$C$ が閉凸であること**：射影が定義されること（\ref{opt:projection}）と、Step 1 の変分不等式に使った。
+- **$L$ 平滑性と $t\le\frac1L$**：Step 2 の降下補題に使った。
+- **凸性**：Step 3 でのみ使った。
+- **$x^{\ast}\in C$**：Step 1 を $z=x^{\ast}$ に使うことと、Step 4 で左辺が $0$ 以上であることに使った。
+:::
+:::
+
+## 劣勾配法 {#opt:sec-ps-subgradient}
+
+::: theorem 劣勾配法の収束 {#opt:subgradient-method keywords="subgradient method x_{k+1} = P_C(x_k - t_k g_k), g_k in partial f(x_k), for convex f : R^n -> R with |g| <= G for all subgradients at points of C: min_{i<=k} f(x_i) - f* <= (R^2 + G^2 sum t_i^2)/(2 sum t_i), R = |x_0 - x*|; with constant t = R/(G sqrt(k+1)) the bound is RG/sqrt(k+1); a G-Lipschitz convex f has all subgradients bounded by G" index="劣勾配法|れっこうばいほう" refname="劣勾配法の収束"}
+$f\colon\R^{n}\to\R$ を凸関数とし、$f$ の $C$ 上の最小点 $x^{\ast}$ が存在するとし、$f^{\ast}\defeq f(x^{\ast})$、$x_{0}\in C$、$R\defeq\abs{x_{0}-x^{\ast}}$ とおく。$G>0$ について、$C$ の各点のすべての劣勾配 $g$ が $\abs g\le G$ を満たすとする。$g_{k}\in\partial f(x_{k})$ と $t_{k}>0$ をとり、$x_{k+1}\defeq P_{C}(x_{k}-t_{k}g_{k})$ とする（**劣勾配法**）。
+1. $\partial f(x_{k})$ は空でなく、劣勾配法は定義される。
+2. すべての $k\ge0$ で
+$$
+\min_{0\le i\le k}f(x_{i})-f^{\ast}\le\frac{R^{2}+G^{2}\sum_{i=0}^{k}t_{i}^{2}}{2\sum_{i=0}^{k}t_{i}}
+$$
+である。特に、一定の刻み幅 $t_{i}=\frac{R}{G\sqrt{k+1}}$（$0\le i\le k$）なら右辺は $\frac{RG}{\sqrt{k+1}}$ である。
+3. $f$ が $\R^{n}$ 上で $G$ リプシッツ（$\abs{f(x)-f(y)}\le G\abs{x-y}$）なら、すべての劣勾配は $\abs g\le G$ を満たす。
+:::
+
+::: intuition
+劣勾配の逆向きに進んでも関数値が減るとは限らないが、最小点への距離は（刻み幅が小さければ）必ず縮む。凸性から「劣勾配は最小点と反対側を指す」からである。距離の 2 乗が縮む量は誤差 $f(x_{i})-f^{\ast}$ に比例し、刻み幅の 2 乗に比例する「行き過ぎ」の分だけ損をする。刻み幅を小さくすると行き過ぎは減るが進みも遅くなり、その釣り合いから $1/\sqrt k$ の速さが出る。
+:::
+
+::: proof
+**Step 1（1 の証明）.** 【主張：\ref{opt:subdifferential-properties} の 1 による。】 $\R^{n}$ は開凸集合なので、すべての点で劣微分は空でない。
+
+**Step 2（距離の評価）.** 【主張：$\abs{x_{i+1}-x^{\ast}}^{2}\le\abs{x_{i}-x^{\ast}}^{2}-2t_{i}(f(x_{i})-f^{\ast})+t_{i}^{2}G^{2}$ である。】 $x^{\ast}\in C$ なので $P_{C}(x^{\ast})=x^{\ast}$ で、\ref{opt:projection} の 2 から
+$$
+\abs{x_{i+1}-x^{\ast}}^{2}\le\abs{x_{i}-t_{i}g_{i}-x^{\ast}}^{2}=\abs{x_{i}-x^{\ast}}^{2}-2t_{i}\langle g_{i},x_{i}-x^{\ast}\rangle+t_{i}^{2}\abs{g_{i}}^{2}
+$$
+である。劣勾配の定義（\ref{opt:subgradient}）を $y=x^{\ast}$ に使うと $f^{\ast}\ge f(x_{i})+\langle g_{i},x^{\ast}-x_{i}\rangle$、すなわち $\langle g_{i},x_{i}-x^{\ast}\rangle\ge f(x_{i})-f^{\ast}$ である。これと $\abs{g_{i}}\le G$ を代入して主張を得る。
+
+**Step 3（2 の証明）.** 【主張：望遠鏡和をとる。】 Step 2 を $i=0,\dots,k$ について足すと
+$$
+2\sum_{i=0}^{k}t_{i}\bigl(f(x_{i})-f^{\ast}\bigr)\le R^{2}-\abs{x_{k+1}-x^{\ast}}^{2}+G^{2}\sum_{i=0}^{k}t_{i}^{2}\le R^{2}+G^{2}\sum_{i=0}^{k}t_{i}^{2}
+$$
+である。左辺は $2\bigl(\sum t_{i}\bigr)\bigl(\min_{i}f(x_{i})-f^{\ast}\bigr)$ 以上なので、割って 2 を得る。一定の刻み幅 $t=\frac{R}{G\sqrt{k+1}}$ では、右辺は $\frac{R^{2}+G^{2}(k+1)t^{2}}{2(k+1)t}=\frac{2R^{2}}{2(k+1)\frac{R}{G\sqrt{k+1}}}=\frac{RG}{\sqrt{k+1}}$ である。
+
+**Step 4（3 の証明）.** 【主張：劣勾配の方向に動かして比べる。】 $g\in\partial f(x)$ とすると、劣勾配の定義を $y=x+g$ に使って $f(x+g)\ge f(x)+\abs g^{2}$ である。一方リプシッツ性から $f(x+g)-f(x)\le G\abs g$ である。したがって $\abs g^{2}\le G\abs g$ で、$\abs g\le G$ を得る。
+
+::: hypcheck
+- **凸性**：Step 1 で劣勾配の存在に、Step 2 で劣勾配の不等式に使った。
+- **劣勾配の有界性**：Step 2 で $t_{i}^{2}\abs{g_{i}}^{2}$ の評価に使った。
+- **$C$ が閉凸で $x^{\ast}\in C$**：Step 2 で射影の非拡大性と $P_{C}(x^{\ast})=x^{\ast}$ に使った。
+- **微分可能性・平滑性**：使っていない。その代わりに、関数値の単調性も、$\min$ ではなく最後の点 $f(x_{k})$ での評価も得られない。
+- **$R$ を知っていること**：最適な一定刻み幅を選ぶときにだけ使った。$t_{i}=\frac{c}{\sqrt{i+1}}$ とすれば、$R$ を知らなくても $O\bigl(\frac{\log k}{\sqrt k}\bigr)$ の評価が 2 から得られる。
+:::
+:::
+
+::: example 劣勾配法は降下法ではない {#opt:subgradient-not-descent}
+$f(x)\defeq\abs{x_{1}}+2\abs{x_{2}}$（$x\in\R^{2}$）と $x=(1,0)$ を考える。劣勾配の定義から $g=(1,2)$ は $x$ での劣勾配である。実際、すべての $y$ で $\abs{y_{1}}\ge y_{1}$、$2\abs{y_{2}}\ge2y_{2}$ なので $f(y)\ge y_{1}+2y_{2}=f(x)+\langle g,y-x\rangle$ である。ところが $0<t<1$ について $x-tg=(1-t,-2t)$ で、$f(x-tg)=(1-t)+4t=1+3t>f(x)$ となる。どれほど小さい刻み幅でも、この劣勾配の方向に進むと関数値は増える。一方、最小点 $x^{\ast}=0$ までの距離の 2 乗は $(1-t)^{2}+4t^{2}=1-2t+5t^{2}$ で、$0<t<\frac25$ なら $1$ より小さく、\ref{opt:subgradient-method} の Step 2 の通り距離は縮む。
+:::
+
+::: intuition
+劣勾配は「この方向に進めば $f$ が減る」ことは保証しないが、「最小点はこちら側にある」ことは保証する。劣勾配法の解析が関数値ではなく最小点までの距離を見張るのは、そのためである。
+:::
+
+劣勾配法の $O(1/\sqrt k)$ は、リプシッツ連続な凸関数に劣勾配の情報だけを使う方法としては、次元に比べて反復回数が少ない範囲で改善できないことが知られている（ここでは証明しない。A. S. Nemirovsky, D. B. Yudin, Problem Complexity and Method Efficiency in Optimization, Wiley, 1983 に始まる計算量の下界の理論による。書誌と結果の概要は 2026-12-16 に論文や講義資料などの二次文献で確認し、原著は確認していない）。
+
+## 罰金法と乗数法 {#opt:sec-ps-penalty}
+
+::: theorem 2 次罰金法 {#opt:quadratic-penalty keywords="for the problem min f(x) s.t. h(x) = 0 with f, h continuous and a minimizer x*, minimizers x_rho of f + (rho/2)|h|^2 satisfy f(x_rho) <= f*, |h(x_rho)|^2 <= 2(f* - f(x_rho))/rho, and every limit point of x_{rho_k} with rho_k -> infinity is a minimizer of the constrained problem" index="罰金法|ばっきんほう, 2 次罰金法|にじばっきんほう, 罰金関数|ばっきんかんすう" refname="2 次罰金法"}
+$f\colon\R^{n}\to\R$、$h\colon\R^{n}\to\R^{p}$ を連続とし、問題「最小化 $f(x)$、制約 $h(x)=0$」が最小点 $x^{\ast}$ を持つとし、$f^{\ast}\defeq f(x^{\ast})$ とおく。$\rho>0$ について、$Q_{\rho}(x)\defeq f(x)+\frac\rho2\abs{h(x)}^{2}$ の $\R^{n}$ 上の最小点 $x_{\rho}$ が存在するとする。
+1. $f(x_{\rho})\le f^{\ast}$ かつ $\abs{h(x_{\rho})}^{2}\le\frac2\rho\bigl(f^{\ast}-f(x_{\rho})\bigr)$ である。
+2. $\rho_{k}\to\infty$ で $x_{\rho_{k}}\to\bar x$ なら、$\bar x$ は制約付き問題の最小点である。
+:::
+
+::: intuition
+制約を守ることを強制する代わりに、破った量の 2 乗に比例する罰金 $\frac\rho2\abs h^{2}$ を払わせる。罰金の係数 $\rho$ を大きくするほど、罰金付きの問題の最小点は制約を守る方向に押しやられ、極限で本来の問題の最小点になる。
+:::
+
+::: proof
+**Step 1（1 の証明）.** 【主張：$x^{\ast}$ と比べる。】 $h(x^{\ast})=0$ なので $Q_{\rho}(x^{\ast})=f^{\ast}$ で、$x_{\rho}$ の最小性から $f(x_{\rho})+\frac\rho2\abs{h(x_{\rho})}^{2}\le f^{\ast}$ である。罰金の項は $0$ 以上なので $f(x_{\rho})\le f^{\ast}$ で、移項すれば第 2 の不等式を得る。
+
+**Step 2（極限の許容性）.** 【主張：$h(\bar x)=0$ である。】 $f$ の連続性から $f(x_{\rho_{k}})\to f(\bar x)$ なので、$f^{\ast}-f(x_{\rho_{k}})$ は有界である。1 から $\abs{h(x_{\rho_{k}})}^{2}\le\frac2{\rho_{k}}\bigl(f^{\ast}-f(x_{\rho_{k}})\bigr)\to0$ で、$h$ の連続性から $h(\bar x)=0$ である。
+
+**Step 3（極限の最適性）.** 【主張：$f(\bar x)\le f^{\ast}$ である。】 1 の $f(x_{\rho_{k}})\le f^{\ast}$ で $k\to\infty$ とすれば、$f$ の連続性から $f(\bar x)\le f^{\ast}$ である。Step 2 から $\bar x$ は許容なので $f(\bar x)\ge f^{\ast}$ でもあり、$\bar x$ は最小点である。
+
+::: hypcheck
+- **$f$、$h$ の連続性**：Step 2 と Step 3 で極限をとるのに使った。
+- **制約付き問題の最小点の存在**：Step 1 で比較の点として使った。
+- **罰金付き問題の最小点の存在と点列の収束**：仮定として置いた。点列が有界であることは、例えば $f$ が強圧的（$\abs x\to\infty$ で $f(x)\to\infty$）なら 1 の $f(x_{\rho})\le f^{\ast}$ から従う。
+- **凸性・微分可能性**：使っていない。
+:::
+:::
+
+罰金法では、$\rho$ を大きくするほど $Q_{\rho}$ のヘッセ行列の条件数が悪くなり、数値的に解きにくくなる。これを避けるのが**拡張ラグランジュ法**（乗数法）で、$\mathcal L_{\rho}(x,\lambda)\defeq f(x)+\lambda^{\top}h(x)+\frac\rho2\abs{h(x)}^{2}$ を $x$ について最小化したあと $\lambda\leftarrow\lambda+\rho h(x)$ と乗数を更新する。1 の評価と同様の考察から $\rho h(x_{\rho})$ がラグランジュ乗数の近似になっていることがわかり、乗数の更新はそれを取り込むものである。適当な条件の下で、$\rho$ を有限に保ったまま収束することが知られている（ここでは証明しない。M. R. Hestenes, Multiplier and gradient methods, J. Optim. Theory Appl. 4 (1969) 303–320; M. J. D. Powell, A method for nonlinear constraints in minimization problems, in: R. Fletcher (ed.), Optimization, Academic Press, 1969。2026-12-16 に検索で書誌を確認した。パウエルの論文の頁は確認できなかった）。凸問題では、乗数の更新は双対関数（\ref{opt:lagrange-dual}）を平滑化したものの勾配上昇法と見なせる（ここでは証明しない）。
+
+## 問題 {#opt:sec-ps-problems}
+
+::: problem {#opt:prob-ps-projection-formulas}
+\ref{opt:projection-examples} の球と箱への射影の公式を、\ref{opt:projection} の 1 を使って証明せよ。
+:::
+
+::: solution
+**球.** $\abs x\le r$ なら $x\in C$ で $P_{C}(x)=x$ である。$\abs x>r$ のとき $p\defeq\frac r{\abs x}x\in C$ とし、$y\in C$ をとる。$x-p=\bigl(1-\frac r{\abs x}\bigr)x$ で、係数 $1-\frac{r}{\abs x}$ は正である。$\langle x,y-p\rangle=\langle x,y\rangle-r\abs x\le\abs x\abs y-r\abs x\le0$（\ref{lin:cauchy-schwarz} と $\abs y\le r$）なので、$\langle x-p,y-p\rangle\le0$ で、1 から $p=P_{C}(x)$ である。
+
+**箱.** $p_{i}\defeq\min(\max(x_{i},a_{i}),b_{i})$ とすると $p\in C$ で、$\langle x-p,y-p\rangle=\sum_{i}(x_{i}-p_{i})(y_{i}-p_{i})$ である。各 $i$ で、$a_{i}\le x_{i}\le b_{i}$ なら $x_{i}-p_{i}=0$、$x_{i}>b_{i}$ なら $p_{i}=b_{i}$ で $x_{i}-p_{i}>0$、$y_{i}-p_{i}\le0$、$x_{i}<a_{i}$ なら $p_{i}=a_{i}$ で $x_{i}-p_{i}<0$、$y_{i}-p_{i}\ge0$ である。どの場合も項は $0$ 以下なので、和も $0$ 以下で、1 から $p=P_{C}(x)$ である。
+:::
+
+::: problem {#opt:prob-ps-penalty-example}
+問題「最小化 $x_{1}^{2}+x_{2}^{2}$、制約 $x_{1}+x_{2}=1$」に 2 次罰金法を使い、$x_{\rho}$ を求めよ。$\rho\to\infty$ で $x_{\rho}\to x^{\ast}$、$\rho h(x_{\rho})\to\lambda^{\ast}$（KKT 条件のラグランジュ乗数）となることを確かめよ。
+:::
+
+::: solution
+$Q_{\rho}(x)=x_{1}^{2}+x_{2}^{2}+\frac\rho2(x_{1}+x_{2}-1)^{2}$ は狭義凸な 2 次関数で、勾配が $0$ の点がただ一つの最小点である。$2x_{i}+\rho(x_{1}+x_{2}-1)=0$（$i=1,2$）から $x_{1}=x_{2}\eqdef s$ で、$2s+\rho(2s-1)=0$ より $s=\frac{\rho}{2+2\rho}$ である。したがって $x_{\rho}=\bigl(\frac\rho{2(1+\rho)},\frac\rho{2(1+\rho)}\bigr)\to(\frac12,\frac12)=x^{\ast}$ である。$h(x_{\rho})=2s-1=-\frac1{1+\rho}$ なので $\rho h(x_{\rho})=-\frac\rho{1+\rho}\to-1$ である。一方、KKT 条件 $2x_{i}^{\ast}+\lambda^{\ast}=0$ から $\lambda^{\ast}=-1$ で、極限と一致する。制約の破れ $\abs{h(x_{\rho})}=\frac1{1+\rho}$ は $\rho$ に反比例してしか減らない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{opt:projection} は有限次元を本質的には使わず、ヒルベルト空間の閉凸集合でも、最近点の存在（完備性と中線定理による）を示せば同じ結論が成り立つ。\ref{opt:subgradient-method} は $f$ の微分可能性を使わない。\ref{opt:quadratic-penalty} は凸性を使わない。
+
+**変形と一般化.** 射影勾配法は、$f=g+h$（$g$ は平滑、$h$ は凸で微分できないが「近接写像」$\operatorname{prox}_{th}(z)\defeq\operatorname{argmin}_{x}\bigl(h(x)+\frac1{2t}\abs{x-z}^{2}\bigr)$ が計算しやすい）に対する近接勾配法 $x_{k+1}=\operatorname{prox}_{th}(x_{k}-t\nabla g(x_{k}))$ の特別な場合（$h$ が $C$ の指示関数）である。$h=\lambda\norm{\cdot}_{1}$ なら近接写像は成分ごとの軟しきい値処理で、スパースな解を求める方法（ISTA）になる。加速版（FISTA）は $O(1/k^{2})$ を達成することが知られている（ここでは証明しない）。拡張ラグランジュ法を変数ごとに分けて行うのが ADMM である。
+
+**高い視点から.** 射影 $P_{C}$ と近接写像は、どちらも「非拡大写像」であり、多くの最適化算法は非拡大写像（あるいはその平均）の不動点反復として統一的に理解できる。最小点は $x^{\ast}=P_{C}(x^{\ast}-t\nabla f(x^{\ast}))$ を満たす不動点で、射影勾配法はその不動点を反復で探す方法である。これは \ref{top:banach-fixed-point} の、縮小ではなく非拡大な場合への拡張と見られる。比喩で言えば、射影は壁に囲まれた部屋の中を歩く人を、壁の外へ出るたびに最寄りの壁際に引き戻す見えない手で、その手は人と人の距離を決して広げない。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
