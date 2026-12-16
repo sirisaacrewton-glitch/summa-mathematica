@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>線形計画の双対理論 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/01-linear-programming/03-duality.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 線形計画の双対理論 {#opt:page-lp-duality keywords="dual linear program max b^T y subject to A^T y <= c, symmetric pair min c^T x, Ax >= b, x >= 0 and max b^T y, A^T y <= c, y >= 0, dual of the dual, weak duality, finitely generated cones are closed, Farkas lemma via projection onto a closed convex cone, strong duality from the final simplex basis, the four cases (both feasible, one infeasible and the other unbounded, both infeasible), complementary slackness, sensitivity analysis and shadow prices, the optimal value function is convex and piecewise linear in b"}
+
+線形計画問題には、同じデータ $(A,b,c)$ から作られる**双対問題**が対応する。最小化問題の任意の許容解の値は、双対の最大化問題の任意の許容解の値以上であり（弱双対性）、一方に最適解があれば両者の最適値は一致する（強双対性）。このページでは、強双対性を前のページの単体法の停止時の基底から構成的に証明し、ファルカスの補題を凸錐への射影で証明して、主問題と双対問題の実行可能性・有界性の 4 つの場合を完全に分類する。さらに、最適解の特徴付けである相補性条件と、双対の最適解が右辺の変化に対する最適値の変化率（影の価格）を与えることを示す。経済数学のページ \ref{econ:lp-strong-duality} で扱った双対定理の、実行不能・非有界の場合を含む一般の形である。
+
+## 記法と定義の確認 {#opt:sec-du-notation}
+
+::: notation
+- \ref{opt:page-lp-geometry} の標準形「最小化 $c^{\top}x$、制約 $Ax=b$、$x\ge0$」（$A$ は $m\times n$）を**主問題**という。$P\defeq\{x:Ax=b,\ x\ge0\}$ とする。
+- ベクトルの不等号は成分ごとである。$\R^{m}$ の内積を $\langle u,v\rangle=u^{\top}v$ と書く。
+- \ref{opt:fundamental-theorem-lp}、\ref{opt:simplex-termination}、\ref{opt:reduced-cost-identity}、\ref{poly:nearest-point-separation} を使う。
+:::
+
+## 双対問題と弱双対性 {#opt:sec-du-weak}
+
+::: definition 双対問題 {#opt:dual-lp keywords="the dual of min c^T x, Ax = b, x >= 0 is max b^T y subject to A^T y <= c with y free; dual feasible set D = {y : A^T y <= c}" index="双対問題（線形計画）|そうついもんだいせんけいけいかく" refname="双対問題"}
+主問題に対し、問題
+$$
+\text{最大化 }b^{\top}y\qquad\text{制約 }A^{\top}y\le c
+$$
+（$y\in\R^{m}$ の符号は自由）を**双対問題**という。$D\defeq\{y:A^{\top}y\le c\}$ をその許容領域とする。
+:::
+
+::: intuition
+等式制約 $Ax=b$ の各行に重み $y_{i}$ を掛けて足すと $y^{\top}Ax=y^{\top}b$ である。重みを $A^{\top}y\le c$ となるように選べば、$x\ge0$ のとき $c^{\top}x\ge y^{\top}Ax=b^{\top}y$ となり、主問題の目的関数の下界 $b^{\top}y$ が得られる。双対問題は、こうして得られる下界のうち最良のものを探す問題である。
+:::
+
+::: proposition 弱双対性 {#opt:weak-duality keywords="for x in P and y in D, b^T y <= c^T x, with gap (c - A^T y)^T x >= 0; if equality holds both are optimal; if the primal is unbounded the dual is infeasible and vice versa" index="弱双対性（線形計画）|じゃくそうついせいせんけいけいかく" refname="弱双対性"}
+$x\in P$、$y\in D$ なら
+$$
+c^{\top}x-b^{\top}y=(c-A^{\top}y)^{\top}x\ge0
+$$
+である。特に、$c^{\top}x=b^{\top}y$ なら $x$ と $y$ はそれぞれの問題の最適解である。また、主問題が非有界なら双対問題は実行不能で、双対問題が非有界（$\sup=+\infty$）なら主問題は実行不能である。
+:::
+
+::: intuition
+双対の許容解はどれも主問題の下界を与え、主問題の許容解はどれも双対問題の上界を与える。両者の値が一致すれば、どちらももう改善できない。主問題の値がいくらでも小さくなるなら、下界を与える双対の許容解は存在しえない。
+:::
+
+::: proof
+**Step 1（差の表示）.** 【主張：等式と不等式。】 $Ax=b$ から $b^{\top}y=(Ax)^{\top}y=x^{\top}A^{\top}y$ なので、$c^{\top}x-b^{\top}y=x^{\top}(c-A^{\top}y)$ である。$x\ge0$ と $c-A^{\top}y\ge0$ から各項が $0$ 以上である。
+
+**Step 2（最適性）.** 【主張：等号なら最適。】 任意の $x'\in P$ について、Step 1 を $(x',y)$ に使うと $c^{\top}x'\ge b^{\top}y=c^{\top}x$ なので $x$ は最適である。$y$ も同様である。
+
+**Step 3（非有界と実行不能）.** 【主張：後半。】 $y\in D$ が一つでもあれば、Step 1 から $c^{\top}x\ge b^{\top}y$（$x\in P$）で主問題は下に有界である。対偶をとればよい。双対側も同様である。
+
+::: hypcheck
+- **$x\ge0$ と $A^{\top}y\le c$**：Step 1 で各項の符号に使った。双対変数 $y$ の符号は使っていない（等式制約に対応する双対変数は符号が自由）。
+:::
+:::
+
+::: proposition 対称な形の双対 {#opt:symmetric-dual keywords="the dual of min c^T x, Ax >= b, x >= 0 is max b^T y, A^T y <= c, y >= 0, obtained via slack variables; the dual of the dual is the primal" index="対称な双対|たいしょうなそうつい" refname="対称な形の双対"}
+問題「最小化 $c^{\top}x$、制約 $Ax\ge b$、$x\ge0$」を、余剰変数 $s\defeq Ax-b\ge0$ で標準形「最小化 $c^{\top}x$、制約 $Ax-s=b$、$x,s\ge0$」に直すと、その双対問題は「最大化 $b^{\top}y$、制約 $A^{\top}y\le c$、$y\ge0$」である。さらに、この双対問題を最小化 $(-b)^{\top}y$、制約 $(-A^{\top})y\ge-c$、$y\ge0$ と書き直して同じ操作をすると、元の問題に戻る。
+:::
+
+::: intuition
+不等式制約には符号の決まった双対変数が、等式制約には符号が自由な双対変数が対応する。対称な形では主問題と双対問題が同じ形をしていて、双対の双対は元に戻る。
+:::
+
+::: proof
+**Step 1（双対の計算）.** 【主張：前半。】 標準形の係数行列は $(A\ {-I})$、費用は $(c,0)$ なので、\ref{opt:dual-lp} から、これに対応する問題は「最大化 $b^{\top}y$、制約 $A^{\top}y\le c$、$-y\le0$」で、これは主張の問題である。
+
+**Step 2（双対の双対）.** 【主張：後半。】 Step 1 を $A\to-A^{\top}$、$b\to-c$、$c\to-b$ で使うと、双対は「最大化 $(-c)^{\top}x$、制約 $(-A^{\top})^{\top}x\le-b$、$x\ge0$」、すなわち「最小化 $c^{\top}x$、制約 $Ax\ge b$、$x\ge0$」である。
+
+::: hypcheck
+- **余剰変数の非負性**：Step 1 で $-y\le0$ の制約が現れる理由である。
+:::
+:::
+
+## 強双対性 {#opt:sec-du-strong}
+
+::: theorem 強双対性 {#opt:strong-duality keywords="if the primal has an optimal solution, the dual has an optimal solution with the same value; proof: remove redundant rows, run the simplex method with Bland's rule to an optimal basis with rbar >= 0, then y^T = c_B^T A_B^{-1} is dual feasible and b^T y = c^T x" index="強双対性（線形計画）|きょうそうついせいせんけいけいかく, 双対定理（線形計画）|そうついていりせんけいけいかく" refname="強双対性"}
+主問題が最適解を持つなら、双対問題も最適解を持ち、両者の最適値は等しい。
+:::
+
+::: intuition
+単体法が最適な基底で止まったとき、被約費用がすべて $0$ 以上であることは、単体乗数 $y$ が双対問題の制約 $A^{\top}y\le c$ を満たすことにほかならない。しかもその値 $b^{\top}y$ は主問題の最適値に等しい。最適性の証明書が、そのまま双対の最適解になっている。
+:::
+
+::: proof
+**Step 1（従属な行の除去）.** 【主張：$\operatorname{rank}A=m$ と仮定してよい。】 主問題は実行可能なので、\ref{opt:page-lp-geometry} の注意から、従属な行を除いた $A'x=b'$（$A'$ は $A$ の行の部分集合 $I$ からなり、行は一次独立）は同じ許容領域を持つ。$A'$ に対する双対の許容解 $y'$ から、$i\in I$ で $y_{i}\defeq y'_{i}$、それ以外で $y_{i}\defeq0$ とすると、$A^{\top}y=A'^{\top}y'$、$b^{\top}y=b'^{\top}y'$ なので、$y$ は元の双対の許容解で値も等しい。したがって $A'$ について定理を示せば、元の問題についても成り立つ（元の双対の最適性は \ref{opt:weak-duality} の Step 2 からわかる）。
+
+**Step 2（最適な基底）.** 【主張：$\bar c\ge0$ となる基底 $B$ の基底許容解が最適解としてある。】 主問題は実行可能なので、\ref{opt:fundamental-theorem-lp} の 1 から基底許容解がある。そこからブランドの規則で単体法を実行すると、\ref{opt:simplex-termination} から有限回で停止する。主問題は最適解を持つので非有界ではなく、停止は $\bar c_{N}\ge0$ によるものである。基底変数では $\bar c_{B}=0$ なので $\bar c\ge0$ である。
+
+**Step 3（双対の許容解）.** 【主張：$y^{\top}\defeq c_{B}^{\top}A_{B}^{-1}$ は $D$ に属する。】 \ref{opt:reduced-cost} から $\bar c=c-A^{\top}y$ で、Step 2 から $\bar c\ge0$、すなわち $A^{\top}y\le c$ である。
+
+**Step 4（値の一致）.** 【主張：$b^{\top}y=c^{\top}x$。】 $b^{\top}y=y^{\top}b=c_{B}^{\top}A_{B}^{-1}b=c_{B}^{\top}x_{B}=c^{\top}x$ である（$x_{N}=0$）。\ref{opt:weak-duality} から $y$ は双対の最適解で、最適値は等しい。
+
+::: hypcheck
+- **主問題の最適解の存在**：Step 2 で、単体法の停止が非有界の判定でないことに使った。
+- **ブランドの規則**：Step 2 で、退化がある場合にも単体法が停止することに使った（\ref{opt:simplex-termination} の 2）。
+- **$\operatorname{rank}A=m$**：Step 2 で基底の存在に使い、Step 1 でこの仮定を外した。
+- **循環の確認**：ここで使った基本定理と単体法の有限停止は、どちらも双対性を使わずに証明されている。
+:::
+:::
+
+::: lemma 有限生成錐は閉 {#opt:finitely-generated-cone-closed keywords="the cone C = {Ax : x >= 0} generated by finitely many vectors is closed: every element is a nonnegative combination of linearly independent columns (conic Caratheodory via support reduction), each such cone is the image of an orthant under an injective linear map, hence closed, and C is a finite union of them" index="有限生成錐|ゆうげんせいせいすい, 錐的カラテオドリの定理|すいてきからておどりのていり" refname="有限生成錐は閉"}
+$A$ の列で生成される錐 $C\defeq\{Ax:x\in\R^{n},\ x\ge0\}\subset\R^{m}$ は閉集合である。
+:::
+
+::: intuition
+錐の元は、一次独立な列だけを使った非負結合で書ける（台を縮小できる）。一次独立な列の非負結合全体は、象限を単射な線形写像で写したもので閉である。有限個の閉集合の和は閉である。
+:::
+
+::: proof
+**Step 1（一次独立な列での表示）.** 【主張：$v\in C$ は、$A_{j}$（$j\in S$）が一次独立な $S$ と $z\ge0$（$\operatorname{supp}z\subset S$）で $v=Az$ と書ける。】 $v=Ax$（$x\ge0$）のうち台が最小のものをとる。台の列が一次従属なら、\ref{opt:support-reduction} を「制約 $Az=v$、$z\ge0$、目的関数 $0$」に使うと（目的関数 $0$ では 2 は起こらない）、台が真に小さい表示が得られ、最小性に反する。
+
+**Step 2（各部分錐は閉）.** 【主張：一次独立な列の集合 $S$ について $C_{S}\defeq\{A_{S}w:w\ge0\}$ は閉。】 $A_{S}$ の列は一次独立なので、$w\mapsto A_{S}w$ は単射な線形写像で、その像の上への逆写像 $L$ は（有限次元の線形写像なので）連続である。$v_{k}=A_{S}w_{k}\in C_{S}$、$v_{k}\to v$ なら、$v_{k}$ は像に属し像は閉（有限次元の部分空間）なので $v$ も像に属し、$w_{k}=L(v_{k})\to L(v)\eqdef w$ である。$w_{k}\ge0$ から $w\ge0$ で、$v=A_{S}w\in C_{S}$ である。
+
+**Step 3（結論）.** 【主張：$C$ は閉。】 Step 1 から $C=\bigcup_{S}C_{S}$（$S$ は一次独立な列の添字集合全体）で、これは有限個の閉集合の和なので閉である。
+
+::: hypcheck
+- **生成元が有限個であること**：Step 3 で有限個の和にするのに使った。無限個の生成元で生成される錐は閉とは限らない。
+- **有限次元**：Step 2 で、線形写像の連続性と部分空間が閉であることに使った。
+:::
+:::
+
+::: theorem ファルカスの補題 {#opt:farkas keywords="Farkas lemma: exactly one of (a) there is x >= 0 with Ax = b, (b) there is y with A^T y >= 0 and b^T y < 0; proof by projecting b onto the closed convex cone C = {Ax : x >= 0}" index="ファルカスの補題（標準形）|ふぁるかすのほだいひょうじゅんけい" refname="ファルカスの補題"}
+次のうち、ちょうど一方が成り立つ。
+1. $Ax=b$ となる $x\ge0$ がある。
+2. $A^{\top}y\ge0$ かつ $b^{\top}y<0$ となる $y\in\R^{m}$ がある。
+:::
+
+::: intuition
+1 は「$b$ が列の生成する錐 $C$ に属する」ことである。$b$ が $C$ に属さなければ、$C$ と $b$ を超平面で分けられる。その超平面の法線 $y$ は、$C$ の生成元（列）とは非負の内積を持ち、$b$ とは負の内積を持つ。$y$ は「$b$ が錐に入らないことの証明書」である。経済数学のページの \ref{econ:farkas-lemma} は、不等式系についての同値な形である。
+:::
+
+::: proof
+**Step 1（両方は成り立たない）.** 【主張：1 と 2 は両立しない。】 両方成り立てば、$b^{\top}y=x^{\top}A^{\top}y\ge0$（$x\ge0$、$A^{\top}y\ge0$）で、$b^{\top}y<0$ に反する。
+
+**Step 2（最近点）.** 【主張：1 が成り立たなければ、$p\in C$ で、すべての $v\in C$ について $\langle b-p,v-p\rangle\le0$ となるものがある。】 $C$ は凸で（非負結合の非負結合は非負結合）、\ref{opt:finitely-generated-cone-closed} から閉、$0\in C$ で空でない。1 が成り立たないことは $b\notin C$ を意味するので、\ref{poly:nearest-point-separation} の 1 から主張の $p$ がある。
+
+**Step 3（錐の性質を使う）.** 【主張：$\langle b-p,p\rangle=0$ で、すべての $v\in C$ について $\langle b-p,v\rangle\le0$。】 $C$ は錐なので $0\in C$、$2p\in C$ である。$v=0$ で $-\langle b-p,p\rangle\le0$、$v=2p$ で $\langle b-p,p\rangle\le0$ なので $\langle b-p,p\rangle=0$ である。これを Step 2 の不等式に代入すると $\langle b-p,v\rangle\le0$ である。
+
+**Step 4（証明書の構成）.** 【主張：$y\defeq p-b$ は 2 を満たす。】 Step 3 で $v=A_{j}\in C$ とすると $\langle y,A_{j}\rangle=-\langle b-p,A_{j}\rangle\ge0$、すなわち $A^{\top}y\ge0$ である。また
+$$
+b^{\top}y=\langle b,p-b\rangle=\langle b-p,p-b\rangle+\langle p,p-b\rangle=-\abs{b-p}^{2}-\langle b-p,p\rangle=-\abs{b-p}^{2}<0
+$$
+である（Step 3 と $b\neq p$ を使った）。
+
+::: hypcheck
+- **$C$ が閉であること**：Step 2 で最近点の存在に使った（\ref{opt:finitely-generated-cone-closed}）。ここが証明の要点で、閉でなければ最近点が存在しないことがある。
+- **$C$ が錐であること**：Step 3 で $0,2p\in C$ に使った。
+- **循環の確認**：この証明は強双対性を使わない。逆に強双対性からファルカスの補題を導くこともできる（主問題「最小化 $0$、制約 $Ax=b$、$x\ge0$」に使う）が、ここでは独立に証明した。
+:::
+:::
+
+::: theorem 双対性の 4 つの場合 {#opt:duality-cases keywords="for the primal-dual pair exactly one of: (i) both feasible, both optimal with equal values; (ii) primal feasible, dual infeasible, primal unbounded; (iii) primal infeasible, dual feasible, dual unbounded; (iv) both infeasible; the cases (ii) and (iii) use strong duality and Farkas" index="双対性の 4 つの場合|そうついせいのよっつのばあい" refname="双対性の 4 つの場合"}
+主問題と双対問題について、次のうちちょうど一つが成り立つ。
+1. 両方が実行可能で、両方が最適解を持ち、最適値は等しい。
+2. 主問題は実行可能で双対問題は実行不能であり、主問題は非有界である。
+3. 主問題は実行不能で双対問題は実行可能であり、双対問題は非有界である。
+4. 両方が実行不能である。
+:::
+
+::: intuition
+主問題と双対問題は、片方の値がもう片方の値を挟み込む関係にあるので、両方が実行可能なら値は有限に挟まれて一致する。片方だけが実行可能なら、挟み込む相手がいないので、実行可能な方はいくらでも良くなる。両方とも実行不能という退屈な場合も実際に起こる。
+:::
+
+::: proof
+**Step 1（場合分けの網羅）.** 【主張：実行可能性の 4 通りに 1〜4 が対応する。】 主問題・双対問題それぞれの実行可能性で 4 通りに分かれるので、各場合に結論を示せばよい。
+
+**Step 2（両方実行可能）.** 【主張：1。】 \ref{opt:weak-duality} から主問題は下に有界なので、\ref{opt:fundamental-theorem-lp}（従属な行を除いて使う）から最適解を持つ。\ref{opt:strong-duality} から双対も最適解を持ち値は等しい。
+
+**Step 3（主問題だけ実行可能）.** 【主張：2。】 主問題が下に有界なら、Step 2 と同様に最適解を持ち、\ref{opt:strong-duality} から双対が実行可能になって矛盾する。したがって非有界である。
+
+**Step 4（双対だけ実行可能）.** 【主張：3。】 主問題が実行不能なので、\ref{opt:farkas} から $A^{\top}y\ge0$、$b^{\top}y<0$ となる $y$ がある。$w\defeq-y$ とすると $A^{\top}w\le0$、$b^{\top}w>0$ である。双対の許容解 $y_{0}$ について、$t\ge0$ で $A^{\top}(y_{0}+tw)\le c$ なので $y_{0}+tw\in D$ で、$b^{\top}(y_{0}+tw)=b^{\top}y_{0}+tb^{\top}w\to+\infty$ である。
+
+**Step 5（両方実行不能）.** 【主張：4 は起こりうる。】 $A=\begin{pmatrix}1&-1\\-1&1\end{pmatrix}$、$b=(1,1)^{\top}$、$c=(-1,-1)^{\top}$ とする。$Ax=b$ の 2 式を足すと $0=2$ で主問題は実行不能である。$A^{\top}y\le c$ は $y_{1}-y_{2}\le-1$、$-y_{1}+y_{2}\le-1$ で、足すと $0\le-2$ となり双対も実行不能である。
+
+::: hypcheck
+- **ファルカスの補題**：Step 4 でのみ使った。主問題が実行不能のとき、双対の非有界方向を作るのに必要である。
+- **強双対性**：Step 2 と Step 3 で使った。
+:::
+:::
+
+## 相補性条件と感度 {#opt:sec-du-complementary}
+
+::: corollary 相補性条件 {#opt:complementary-slackness keywords="feasible x and y are both optimal iff x_j (c_j - A_j^T y) = 0 for all j, i.e. x_j > 0 implies the j-th dual constraint is tight" index="相補性条件（線形計画）|そうほせいじょうけんせんけいけいかく" refname="相補性条件"}
+$x\in P$、$y\in D$ がともに最適解であるための必要十分条件は、すべての $j$ で $x_{j}(c_{j}-A_{j}^{\top}y)=0$ であること、すなわち $x_{j}>0$ なら双対の第 $j$ 制約が等号で成り立つことである。
+:::
+
+::: intuition
+主問題で実際に使われている変数（$x_{j}>0$）については、その費用 $c_{j}$ が、双対変数で測った「価値」$A_{j}^{\top}y$ にちょうど等しくなければならない。費用が価値を上回る変数は使われない。
+:::
+
+::: proof
+**Step 1（十分性）.** 【主張：条件が成り立てば最適。】 \ref{opt:weak-duality} の差 $c^{\top}x-b^{\top}y=\sum_{j}x_{j}(c_{j}-A_{j}^{\top}y)$ が $0$ になるので、同命題から両方最適である。
+
+**Step 2（必要性）.** 【主張：両方最適なら条件が成り立つ。】 \ref{opt:duality-cases} の 1 から $c^{\top}x=b^{\top}y$ で、差 $\sum_{j}x_{j}(c_{j}-A_{j}^{\top}y)=0$ の各項は $0$ 以上なので、すべて $0$ である。
+
+::: hypcheck
+- **強双対性**：Step 2 で、最適値が一致することに使った（\ref{opt:duality-cases} 経由）。
+:::
+:::
+
+::: theorem 感度と影の価格 {#opt:shadow-prices keywords="the optimal value v(b) = min{c^T x : Ax = b, x >= 0} is convex on {b : v(b) finite} (it equals max_{y in D} b^T y there); if B is an optimal basis with x_B = A_B^{-1} b > 0 (nondegenerate), then for small Delta b the basis B stays optimal and v(b + Delta b) = v(b) + y^T Delta b, so y_i = partial v/partial b_i is the shadow price of constraint i" index="影の価格|かげのかかく, 感度分析|かんどぶんせき" refname="感度と影の価格"}
+$D\neq\varnothing$ とし、$b'\in\R^{m}$ について $v(b')\defeq\inf\{c^{\top}x:Ax=b',\ x\ge0\}$ とする。
+1. $v(b')<+\infty$ なら $v(b')=\max_{y\in D}b'^{\top}y$ で、$v$ は集合 $\{b':v(b')<+\infty\}$（凸集合）の上で凸関数である。
+2. $\operatorname{rank}A=m$ とし、$B$ を $b$ に対する最適な基底で $\bar c\ge0$、$x_{B}=A_{B}^{-1}b>0$（非退化）とし、$y^{\top}\defeq c_{B}^{\top}A_{B}^{-1}$ とする。このとき、$\abs{\Delta b}$ が十分小さければ $B$ は $b+\Delta b$ に対しても最適な基底で、$v(b+\Delta b)=v(b)+y^{\top}\Delta b$ である。特に $v$ は $b$ で微分可能で、$\frac{\partial v}{\partial b_{i}}(b)=y_{i}$ である。
+:::
+
+::: intuition
+双対の許容領域 $D$ は右辺 $b$ によらないので、最適値は「$b$ の一次関数 $b^{\top}y$ の、$y\in D$ についての最大値」で、一次関数の最大値は凸である。非退化な最適基底では、右辺を少し動かしても同じ基底が最適のままで、最適値は単体乗数 $y$ を係数とする一次関数として変化する。$y_{i}$ は、第 $i$ 制約の右辺（資源の量）を 1 単位増やしたときに最適値がどれだけ変わるかを表す**影の価格**である。
+:::
+
+::: proof
+**Step 1（1 の表示）.** 【主張：$v(b')<+\infty$（主問題が実行可能）なら $v(b')=\max_{y\in D}b'^{\top}y$。】 右辺 $b'$ の主問題は実行可能で、その双対の許容領域は $D\neq\varnothing$ なので、\ref{opt:duality-cases} の 1 から両方に最適解があり、最適値は一致する。
+
+**Step 2（凸性）.** 【主張：$v$ は凸。】 $v(b')$、$v(b'')$ が有限で $0\le\lambda\le1$ とする。$x'$、$x''$ をそれぞれの許容解とすると $\lambda x'+(1-\lambda)x''\ge0$ は右辺 $\lambda b'+(1-\lambda)b''$ の許容解なので、定義域は凸である。Step 1 から
+$$
+v(\lambda b'+(1-\lambda)b'')=\max_{y\in D}\bigl(\lambda b'^{\top}y+(1-\lambda)b''^{\top}y\bigr)\le\lambda\max_{y\in D}b'^{\top}y+(1-\lambda)\max_{y\in D}b''^{\top}y=\lambda v(b')+(1-\lambda)v(b'')
+$$
+である。
+
+**Step 3（基底の許容性が保たれる）.** 【主張：$\abs{\Delta b}$ が小さければ $A_{B}^{-1}(b+\Delta b)>0$。】 $x_{B}=A_{B}^{-1}b>0$ で、$\Delta b\mapsto A_{B}^{-1}(b+\Delta b)$ は連続なので、$\Delta b=0$ の近傍で正のままである。
+
+**Step 4（最適性が保たれる）.** 【主張：$B$ は $b+\Delta b$ に対して最適で、$v(b+\Delta b)=v(b)+y^{\top}\Delta b$。】 被約費用 $\bar c=c-A^{\top}y$ は $b$ によらないので $\bar c\ge0$ のままであり、Step 3 から $B$ の基底解は許容なので、\ref{opt:reduced-cost-identity} から最適である。その値は $c_{B}^{\top}A_{B}^{-1}(b+\Delta b)=y^{\top}b+y^{\top}\Delta b=v(b)+y^{\top}\Delta b$ である。
+
+**Step 5（偏微分）.** 【主張：$\frac{\partial v}{\partial b_{i}}=y_{i}$。】 Step 4 から、$b$ の近傍で $v$ は一次関数 $b'\mapsto v(b)+y^{\top}(b'-b)$ に一致するので、微分可能で勾配は $y$ である。
+
+::: hypcheck
+- **$D\neq\varnothing$**：Step 1 で、主問題が実行可能なら最適値が有限で双対の最大値に等しいことに使った。
+- **非退化性 $x_{B}>0$**：Step 3 で、右辺を両方向に動かしても基底が許容のままであることに使った。退化していると、$v$ は $b$ で微分可能とは限らず、片側の方向微分だけが存在する。
+- **被約費用が $b$ によらないこと**：Step 4 で最適性が保たれることに使った。
+:::
+:::
+
+::: example 影の価格の計算 {#opt:shadow-price-example keywords="for max x1 + x2 subject to x1 + 2x2 <= 4, 3x1 + x2 <= 6, the shadow prices are 2/5 and 1/5; increasing the first right-hand side to 4 + delta gives optimum (14 + 2 delta)/5" refname="影の価格の計算"}
+\ref{opt:simplex-example} の最適な基底 $\{2,1\}$ は非退化（$x_{B}=(\frac65,\frac85)>0$）で、単体乗数は $y=(-\frac25,-\frac15)$ である。\ref{opt:shadow-prices} から、最小化問題の最適値 $v$ は $\frac{\partial v}{\partial b_{1}}=-\frac25$、$\frac{\partial v}{\partial b_{2}}=-\frac15$ を満たす。元の最大化問題では符号が反転し、第 1 の資源（$x_{1}+2x_{2}\le4$ の右辺）を 1 単位増やすと最大値は $\frac25$ 増え、第 2 の資源では $\frac15$ 増える。直接確かめると、右辺を $4+\delta$ にしたとき、2 本の制約の交点は $x_{1}=\frac{8-\delta}{5}$、$x_{2}=\frac{6+3\delta}{5}$ で、$x_{1}+x_{2}=\frac{14+2\delta}{5}$ である（$\abs\delta$ が小さく交点が許容である範囲で）。
+:::
+
+::: intuition
+影の価格は、資源の「限界的な価値」である。最適解で余っている資源（等号で成り立たない制約）の影の価格は相補性条件から $0$ で、足りなくて効いている資源ほど影の価格が高い。経済学では、これが資源の効率的な価格付けの基礎になる。
+:::
+
+## 問題 {#opt:sec-du-problems}
+
+::: problem {#opt:prob-du-symmetric-example}
+問題「最大化 $x_{1}+x_{2}$、制約 $x_{1}+2x_{2}\le4$、$3x_{1}+x_{2}\le6$、$x\ge0$」の双対問題を \ref{opt:symmetric-dual} の形で書き、$y^{\ast}=(\frac25,\frac15)$ が双対の最適解であることを、相補性条件を使って確かめよ。
+:::
+
+::: solution
+最小化 $-x_{1}-x_{2}$、制約 $-x_{1}-2x_{2}\ge-4$、$-3x_{1}-x_{2}\ge-6$、$x\ge0$ と書き直すと、双対は「最大化 $-4w_{1}-6w_{2}$、制約 $-w_{1}-3w_{2}\le-1$、$-2w_{1}-w_{2}\le-1$、$w\ge0$」、すなわち「最小化 $4w_{1}+6w_{2}$、制約 $w_{1}+3w_{2}\ge1$、$2w_{1}+w_{2}\ge1$、$w\ge0$」である。$w=y^{\ast}=(\frac25,\frac15)$ では $w_{1}+3w_{2}=1$、$2w_{1}+w_{2}=1$ で許容であり、値は $\frac85+\frac65=\frac{14}{5}$ で、主問題の最大値 $\frac{14}{5}$ に等しい。相補性条件で確かめると、主問題の最適解 $x^{\ast}=(\frac85,\frac65)$ は $x_{1},x_{2}>0$ で、双対の 2 本の制約はどちらも等号で成り立つ。また $w_{1},w_{2}>0$ で、主問題の 2 本の制約はどちらも等号（$\frac85+\frac{12}5=4$、$\frac{24}5+\frac65=6$）で成り立つ。標準形に直したときの条件（スラック変数を含む）がすべて満たされるので、\ref{opt:complementary-slackness} から両方最適である。
+:::
+
+::: problem {#opt:prob-du-farkas-certificate}
+連立方程式 $x_{1}+x_{2}=1$、$x_{1}-x_{2}=3$ が非負の解を持たないことを、\ref{opt:farkas} の 2 の証明書 $y$ を具体的に与えて示せ。
+:::
+
+::: solution
+$A=\begin{pmatrix}1&1\\1&-1\end{pmatrix}$、$b=(1,3)^{\top}$ で、$A^{\top}y=(y_{1}+y_{2},\ y_{1}-y_{2})^{\top}$、$b^{\top}y=y_{1}+3y_{2}$ である。$y=(1,-\frac12)$ とすると $A^{\top}y=(\frac12,\frac32)^{\top}\ge0$、$b^{\top}y=1-\frac32=-\frac12<0$ なので、\ref{opt:farkas} から非負の解はない。実際、ただ一つの解は $(x_{1},x_{2})=(2,-1)$ で $x_{2}<0$ である。証明書の意味は、2 本の式に重み $1$ と $-\frac12$ を掛けて足すと $\frac12x_{1}+\frac32x_{2}=-\frac12$ となり、左辺は $x\ge0$ なら $0$ 以上なのに右辺は負、ということである。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{opt:strong-duality} の証明では単体法を使ったが、これはその主張の証明の一つの方法にすぎない。\ref{opt:farkas} を使って、主問題と双対問題の制約と「$c^{\top}x\le b^{\top}y$」を連立させた系の可解性から示すこともできる。\ref{opt:shadow-prices} の 1 は非退化性を必要としない。
+
+**変形と一般化.** 線形計画の双対性は、凸最適化のラグランジュ双対性（次の系列で扱う）の特別な場合で、線形計画ではスレーター条件のような制約想定が不要である（ファルカスの補題が有限生成錐の閉性に支えられているため）。無限次元や一般の凸錐の上の線形計画（半正定値計画など）では、錐が閉であっても像が閉とは限らず、双対ギャップが生じうる。ゲーム理論のミニマックス定理（\ref{econ:minimax-theorem}）は線形計画の双対性から導かれる。
+
+**高い視点から.** 双対問題は、主問題の制約を「価格」で評価し直したものである。圏論的に言えば、$A$ による線形写像 $\R^{n}\to\R^{m}$ とその転置 $A^{\top}\colon\R^{m}\to\R^{n}$ の随伴関係 $\langle Ax,y\rangle=\langle x,A^{\top}y\rangle$ が、主問題と双対問題を結びつけている。弱双対性はこの随伴の等式に符号の情報を加えたものにすぎず、強双対性とファルカスの補題は、錐が閉であるという位相的な事実によって「隙間がない」ことを保証する。比喩で言えば、主問題は「できるだけ安く作る」生産者、双対問題は「できるだけ高く資源を評価する」鑑定士で、鑑定士の評価額はどんな生産計画の費用も上回れず、最良の鑑定と最良の生産計画では両者がちょうど一致する。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
