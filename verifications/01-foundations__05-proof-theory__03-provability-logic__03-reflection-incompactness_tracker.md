@@ -27,6 +27,7 @@ The main theorems and proofs (pigeonhole lemma, Leivant, reflection/iterated con
 - **Detail:** The supplement says the fixed-point theorem (\ref{pt:page-fixed-point-theorem}) states that solutions of equations in which p occurs only under modalities can be expressed by letterless formulas or formulas not containing p. This misstates the theorem: Solovay/GL fixed-point theorem gives an explicit fixed point in the same language (possibly containing other variables), not necessarily letterless nor free of other variables. The phrase '閉様相論理式や p 以外の変数の論理式で表せる' is imprecise/false as a characterization.
 - **Proposed fix:** Replace with: 'the fixed-point theorem states that every modalized equation A(p) has an explicit solution (a fixed point) B with the same propositional variables as A minus p, and this B is unique up to GL-provable equivalence.'
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the supplement now says that for A in which p occurs only inside boxes, the solution H of '⊡(p↔A)' contains no p and only the variables of A other than p (H is letterless exactly when A has no variable besides p), and that H is unique up to GL-equivalence; it does not claim that H is always letterless.
 
 ### ISSUE-0003 [Open] 1-consistency weakening claim in hypcheck/supplement
 - **Category:** Supplement/remark error
