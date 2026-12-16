@@ -832,3 +832,4 @@
 | Newton's method / damped Newton method / quadratic convergence / quasi-Newton method / secant equation / BFGS update / curvature condition | ニュートン法 / 減衰ニュートン法 / 2 次収束 / 準ニュートン法 / セカント条件 / BFGS 公式 / 曲率条件 | — / — / — / — / 割線条件 / — / — | 2026-12-16（opt:page-newton-quasi-newton） |
 | projection onto a convex set / nonexpansive map / projected gradient method / subgradient method / quadratic penalty method / augmented Lagrangian method | 凸集合への射影 / 非拡大写像 / 射影勾配法 / 劣勾配法 / 2 次罰金法 / 拡張ラグランジュ法 | 最近点写像 / — / — / — / 罰関数法 / 乗数法 | 2026-12-16（opt:page-projection-subgradient） |
 | exercises in optimization algorithms | 演習：最適化の算法 | — | 2026-12-16（opt:page-exercises-optimization-algorithms） |
+| Newtonian system / equations of motion / Galilean transformation / Galilean invariance / conservation of momentum / angular momentum / conservative force | ニュートン系 / 運動方程式 / ガリレイ変換 / ガリレイ不変性 / 運動量保存則 / 角運動量 / 保存力 | — / — / — / — / — / — / — | 2026-12-16（phys:page-newton-axioms） |
