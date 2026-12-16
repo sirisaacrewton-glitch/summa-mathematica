@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ラグランジュ双対 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/02-convex-optimization/03-lagrange-duality.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ラグランジュ双対 {#opt:page-lagrange-duality keywords="Lagrangian L(x, mu, lambda) = f + mu^T g + lambda^T h, dual function q = inf over X, q is concave, Lagrange dual problem, weak duality d* <= p*, duality gap, linear programming duality as a special case, interior of the closure of a convex set with nonempty interior, strong duality under Slater's condition by a supporting hyperplane to the set {(u, t) : g(x) <= u, f(x) <= t}, attainment of the dual, complementary slackness, saddle point theorem, examples with a duality gap (discrete set, convex problem without Slater point)"}
+
+制約付き最小化問題から、制約に「価格」$\mu,\lambda$ を付けたラグランジアンを作り、それを $x$ について最小化したものを価格の関数として最大化すると、**ラグランジュ双対問題**が得られる。双対問題は元の問題が凸でなくても常に凹関数の最大化（凸最適化）であり、その最適値は元の問題の最適値の下界を与える（弱双対性）。このページでは、凸問題でスレーター条件が成り立てば下界が最適値に一致し、双対問題の最適解が存在すること（強双対性）を、凸集合の支持超平面から証明する。さらに、強双対性と最適解の組がラグランジアンの鞍点と同値であることを示し、線形計画の双対（\ref{opt:page-lp-duality}）がこの特別な場合であることを確かめる。凸でない問題や、スレーター条件の成り立たない凸問題では、双対ギャップが生じうることも例で見る。
+
+## 記法と定義の確認 {#opt:sec-ld-notation}
+
+::: notation
+- $X\subset\R^{n}$ を集合、$f\colon X\to\R$、$g=(g_{1},\dots,g_{m})\colon X\to\R^{m}$、$h=(h_{1},\dots,h_{p})\colon X\to\R^{p}$ とし、**主問題**
+$$
+\text{最小化 }f(x)\qquad\text{制約 }x\in X,\ g(x)\le0,\ h(x)=0
+$$
+を考える。その最適値（下限）を $p^{\ast}\in[-\infty,+\infty]$ とする（実行不能なら $p^{\ast}=+\infty$）。
+- ベクトルの不等号は成分ごとである。$\R^{m}_{\ge0}\defeq\{\mu\in\R^{m}:\mu\ge0\}$ とする。
+- \ref{poly:supporting-hyperplane-exists}、\ref{poly:relative-interior}、\ref{opt:convex-function} を使う。
+:::
+
+## 双対関数と弱双対性 {#opt:sec-ld-weak}
+
+::: definition ラグランジュ双対問題 {#opt:lagrange-dual keywords="Lagrangian L(x, mu, lambda) = f(x) + mu^T g(x) + lambda^T h(x), dual function q(mu, lambda) = inf_{x in X} L(x, mu, lambda) in [-infinity, infinity), Lagrange dual problem: maximize q(mu, lambda) subject to mu >= 0, optimal value d*; duality gap p* - d*" index="ラグランジュ双対問題|らぐらんじゅそうついもんだい, 双対関数|そうついかんすう, 双対ギャップ|そうついぎゃっぷ" refname="ラグランジュ双対問題"}
+$\mathcal L(x,\mu,\lambda)\defeq f(x)+\mu^{\top}g(x)+\lambda^{\top}h(x)$（$x\in X$、$\mu\in\R^{m}$、$\lambda\in\R^{p}$）を**ラグランジアン**、
+$$
+q(\mu,\lambda)\defeq\inf_{x\in X}\mathcal L(x,\mu,\lambda)\in[-\infty,+\infty)
+$$
+を**双対関数**という（$X\neq\varnothing$ とする）。問題「最大化 $q(\mu,\lambda)$、制約 $\mu\ge0$」を**ラグランジュ双対問題**、その最適値（上限）を $d^{\ast}$、$p^{\ast}-d^{\ast}$ を**双対ギャップ**という。
+:::
+
+::: intuition
+制約を守ることを強制する代わりに、制約を破った量 $g(x)$、$h(x)$ に単価 $\mu$、$\lambda$ を掛けて罰金として目的関数に加え、$x$ を自由に選ばせる。$\mu\ge0$ なので、制約を守る $x$ では罰金は $0$ 以下で、罰金込みの最小値は元の最適値を超えない。双対問題は、この下界が最も高くなる単価を探す問題である。
+:::
+
+::: proposition 双対関数の凹性と弱双対性 {#opt:weak-duality-lagrange keywords="q is concave and upper semicontinuous where finite (infimum of affine functions of (mu, lambda)); for feasible x and mu >= 0, q(mu, lambda) <= L(x, mu, lambda) <= f(x), hence d* <= p*" index="弱双対性（ラグランジュ双対）|じゃくそうついせいらぐらんじゅそうつい" refname="双対関数の凹性と弱双対性"}
+1. $q$ は凹関数である。すなわち、$q(\mu,\lambda)>-\infty$ となる $(\mu,\lambda)$ の集合は凸で、その上で $q$ は凹（$-q$ が凸）である。
+2. 主問題の許容解 $x$ と $\mu\ge0$、任意の $\lambda$ について $q(\mu,\lambda)\le f(x)$ である。したがって $d^{\ast}\le p^{\ast}$ である。
+:::
+
+::: intuition
+各 $x$ を固定すると、ラグランジアンは $(\mu,\lambda)$ の一次関数で、双対関数はその下限（下側の包絡線）なので凹になる。主問題がどれほど非凸でも、双対問題は凸最適化である。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：凹性。】 $(\mu,\lambda)$、$(\mu',\lambda')$ と $0\le t\le1$ について、各 $x\in X$ で $\mathcal L$ は $(\mu,\lambda)$ について一次なので
+$$
+\mathcal L(x,(1-t)(\mu,\lambda)+t(\mu',\lambda'))=(1-t)\mathcal L(x,\mu,\lambda)+t\mathcal L(x,\mu',\lambda')\ge(1-t)q(\mu,\lambda)+tq(\mu',\lambda')
+$$
+である。$x$ について下限をとると $q((1-t)(\mu,\lambda)+t(\mu',\lambda'))\ge(1-t)q(\mu,\lambda)+tq(\mu',\lambda')$ で、右辺が有限なら左辺も有限である。
+
+**Step 2（2）.** 【主張：弱双対性。】 $x$ が許容で $\mu\ge0$ なら $\mu^{\top}g(x)\le0$、$h(x)=0$ なので $q(\mu,\lambda)\le\mathcal L(x,\mu,\lambda)\le f(x)$ である。許容な $x$ について下限、$\mu\ge0$、$\lambda$ について上限をとれば $d^{\ast}\le p^{\ast}$ である。
+
+::: hypcheck
+- **$\mu\ge0$**：Step 2 で罰金の項が許容点で $0$ 以下になることに使った。
+- **凸性**：どこにも使っていない。弱双対性と双対関数の凹性は、任意の問題で成り立つ。
+:::
+:::
+
+::: example 線形計画の双対との一致 {#opt:lagrange-dual-lp keywords="for min c^T x subject to Ax = b with X = {x >= 0}, with L = c^T x + lambda^T (b - A x), q(lambda) = b^T lambda if A^T lambda <= c and -infinity otherwise, recovering the LP dual" refname="線形計画の双対との一致"}
+標準形の線形計画「最小化 $c^{\top}x$、制約 $Ax=b$、$x\ge0$」で、$X\defeq\R^{n}_{\ge0}$、等式制約を $h(x)\defeq b-Ax=0$ とする。ラグランジアンは $\mathcal L(x,\lambda)=c^{\top}x+\lambda^{\top}(b-Ax)=b^{\top}\lambda+(c-A^{\top}\lambda)^{\top}x$ で、$x\ge0$ について下限をとると、$c-A^{\top}\lambda\ge0$ なら $x=0$ で下限 $b^{\top}\lambda$、ある成分が負ならその成分の $x_{j}\to\infty$ で $-\infty$ である。したがって
+$$
+q(\lambda)=\begin{cases}b^{\top}\lambda&(A^{\top}\lambda\le c)\\-\infty&(\text{それ以外})\end{cases}
+$$
+で、ラグランジュ双対問題は \ref{opt:dual-lp} に一致する。
+:::
+
+::: intuition
+線形計画の双対は、等式制約に符号が自由な価格を付けたラグランジュ双対そのものである。非負制約 $x\ge0$ を $X$ に入れたことで、双対関数が有限になる条件として $A^{\top}\lambda\le c$ が自然に現れる。
+:::
+
+## 強双対性 {#opt:sec-ld-strong}
+
+::: lemma 凸集合の閉包の内部 {#opt:interior-closure-convex keywords="for a convex set K in R^N with nonempty interior: if w in cl K and k in int K then (1 - s) w + s k is in int K for 0 < s <= 1; hence int cl K = int K" index="凸集合の閉包の内部|とつしゅうごうのへいほうのないぶ" refname="凸集合の閉包の内部"}
+$K\subset\R^{N}$ を内部が空でない凸集合とする。
+1. $w\in\overline K$、$k\in\operatorname{int}K$、$0<s\le1$ なら $(1-s)w+sk\in\operatorname{int}K$ である。
+2. $\operatorname{int}\overline K=\operatorname{int}K$ である。
+:::
+
+::: intuition
+内点と閉包の点を結ぶ線分は、閉包の点の端を除いてすべて内部に入る。内点のまわりの球を、線分に沿って閉包の点の方へ縮めながら運ぶと、どの点のまわりにも球が残るからである。したがって、凸集合の閉包をとっても内部は増えない。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：$p\defeq(1-s)w+sk$ のまわりに $K$ に含まれる球がある。】 $B(k,r)\subset K$ となる $r>0$ をとる。$w\in\overline K$ なので、$\abs{w-w'}<\frac{sr}{2}$ となる $w'\in K$ がある（$s=1$ なら $p=k$ で自明なので $s<1$ とする）。$\abs{e}<\frac{sr}{2}$ となる任意の $e$ について
+$$
+p+e=(1-s)w'+s\Bigl(k+\frac{(1-s)(w-w')+e}{s}\Bigr)
+$$
+で、括弧内の点と $k$ の距離は $\frac{(1-s)\abs{w-w'}+\abs e}{s}<\frac{(1-s)sr/2+sr/2}{s}\le r$ なので $K$ に属する。$K$ の凸性から $p+e\in K$ である。したがって $B(p,\frac{sr}{2})\subset K$ である。
+
+**Step 2（2）.** 【主張：$\operatorname{int}\overline K\subset\operatorname{int}K$。】 逆の包含は自明である。$z\in\operatorname{int}\overline K$ とし、$k\in\operatorname{int}K$ をとる。$z=k$ なら自明なので $z\neq k$ とする。$z$ は $\overline K$ の内点なので、小さい $\delta>0$ で $w\defeq z+\delta(z-k)\in\overline K$ である。$z=\frac{1}{1+\delta}w+\frac{\delta}{1+\delta}k$ なので、1 を $s=\frac{\delta}{1+\delta}$ で使うと $z\in\operatorname{int}K$ である。
+
+::: hypcheck
+- **$K$ の凸性**：Step 1 で $p+e\in K$ に使った。
+- **内部が空でないこと**：Step 1 で $k$ をとるのに使った。内部が空な凸集合では、相対的内部で同じことが成り立つ。
+:::
+:::
+
+::: theorem スレーター条件の下での強双対性 {#opt:strong-duality-slater keywords="for X convex, f and g_i convex, no explicit equality constraints (affine equalities can be put into X), and a Slater point x hat in X with g(x hat) < 0: if p* is finite then d* = p* and the dual optimum is attained; proof: A = {(u, t) : exists x in X, g(x) <= u, f(x) <= t} is convex with nonempty interior, (0, p*) is not interior, supporting hyperplane (a, alpha) with a >= 0, alpha > 0 by Slater, mu = a/alpha" index="強双対性（ラグランジュ双対）|きょうそうついせいらぐらんじゅそうつい, スレーター条件（強双対性）|すれーたーじょうけんきょうそうついせい" refname="スレーター条件の下での強双対性"}
+$X$ を凸集合、$f$、$g_{1},\dots,g_{m}$ を $X$ 上の凸関数とし、等式制約はないとする（アフィンな等式制約は $X$ に含めればよい）。$g(\hat x)<0$ となる $\hat x\in X$ があり（**スレーター条件**）、$p^{\ast}$ が有限なら、$d^{\ast}=p^{\ast}$ で、$q(\mu^{\ast})=d^{\ast}$ となる $\mu^{\ast}\ge0$ が存在する。
+:::
+
+::: intuition
+$x$ を動かしたときの「制約の値と目的関数の値の組」を上に膨らませた集合 $\mathcal A$ は、凸性から凸集合になる。点 $(0,p^{\ast})$ はその境界にあり、そこで $\mathcal A$ を支える超平面の傾きが、双対の最適解 $\mu^{\ast}$ を与える。スレーター条件は、この超平面が「垂直」にならないこと、すなわち傾きとして $\mu^{\ast}$ が読み取れることを保証する。
+:::
+
+::: proof
+**Step 1（集合 $\mathcal A$）.** 【主張：$\mathcal A\defeq\{(u,t)\in\R^{m}\times\R:\exists x\in X,\ g(x)\le u,\ f(x)\le t\}$ は内部が空でない凸集合。】 $(u,t),(u',t')\in\mathcal A$ をそれぞれ $x,x'$ で実現し、$0\le s\le1$ とすると、$X$ の凸性から $x_{s}\defeq(1-s)x+sx'\in X$ で、凸性から $g(x_{s})\le(1-s)g(x)+sg(x')\le(1-s)u+su'$、$f(x_{s})\le(1-s)t+st'$ である。また、$(u,t)$ で $u>g(\hat x)$、$t>f(\hat x)$ となるものはすべて $\mathcal A$ に属するので、$\mathcal A$ は開集合を含む。
+
+**Step 2（$(0,p^{\ast})$ は内点でない）.** 【主張：$z\defeq(0,p^{\ast})\in\overline{\mathcal A}\setminus\operatorname{int}\mathcal A$。】 $p^{\ast}$ の定義から、許容な $x_{k}$ で $f(x_{k})\to p^{\ast}$ となるものがあり、$(0,f(x_{k}))\in\mathcal A$ なので $z\in\overline{\mathcal A}$ である。$z\in\operatorname{int}\mathcal A$ なら、小さい $\varepsilon>0$ で $(0,p^{\ast}-\varepsilon)\in\mathcal A$、すなわち $g(x)\le0$、$f(x)\le p^{\ast}-\varepsilon$ となる $x\in X$ があり、$p^{\ast}$ の定義に反する。
+
+**Step 3（支持超平面）.** 【主張：$(a,\alpha)\neq0$ で、すべての $(u,t)\in\mathcal A$ について $a^{\top}u+\alpha t\ge\alpha p^{\ast}$ となるものがある。】 \ref{opt:interior-closure-convex} の 2 から $z\notin\operatorname{int}\overline{\mathcal A}$ である。$\overline{\mathcal A}$ は内部が空でない閉凸集合なので、アフィン包は全体で、\ref{poly:relative-interior} は内部に一致し、$z$ は $\overline{\mathcal A}$ の相対的境界にある。\ref{poly:supporting-hyperplane-exists} から $z$ を通る支持超平面があり、その法線を $\overline{\mathcal A}$ が正の側にくるように $(a,\alpha)$ とすれば、$a^{\top}u+\alpha t\ge a^{\top}0+\alpha p^{\ast}$ である。
+
+**Step 4（符号）.** 【主張：$a\ge0$、$\alpha\ge0$。】 $\mathcal A$ は $u$ の各成分と $t$ について上に開いている（$(u,t)\in\mathcal A$ なら成分を大きくしても $\mathcal A$ に属する）ので、ある成分 $a_{i}<0$ なら $u_{i}\to\infty$ で左辺が $-\infty$ に発散して矛盾する。$\alpha$ も同様である。
+
+**Step 5（超平面は垂直でない）.** 【主張：$\alpha>0$。】 $\alpha=0$ とすると $a\neq0$、$a\ge0$ で、$(g(\hat x),f(\hat x))\in\mathcal A$ から $a^{\top}g(\hat x)\ge0$ である。しかし $g(\hat x)<0$ の全成分が負で、$a\ge0$ は少なくとも一つの正の成分を持つので $a^{\top}g(\hat x)<0$ となり矛盾する。
+
+**Step 6（双対の最適解）.** 【主張：$\mu^{\ast}\defeq\frac a\alpha$ について $q(\mu^{\ast})\ge p^{\ast}$。】 $x\in X$ について $(g(x),f(x))\in\mathcal A$ なので、Step 3 を $\alpha$ で割ると $f(x)+(\mu^{\ast})^{\top}g(x)\ge p^{\ast}$ である。$x$ について下限をとれば $q(\mu^{\ast})\ge p^{\ast}$ である。
+
+**Step 7（結論）.** 【主張：$d^{\ast}=p^{\ast}=q(\mu^{\ast})$。】 Step 4 から $\mu^{\ast}\ge0$ なので、\ref{opt:weak-duality-lagrange} から $p^{\ast}\le q(\mu^{\ast})\le d^{\ast}\le p^{\ast}$ である。
+
+::: hypcheck
+- **$X$、$f$、$g_{i}$ の凸性**：Step 1 で $\mathcal A$ の凸性に使った。凸でない問題では $\mathcal A$ が凸でなく、双対ギャップが生じうる（\ref{opt:duality-gap-examples}）。
+- **スレーター条件**：Step 1 で内部が空でないことに、Step 5 で $\alpha>0$ に使った。
+- **$p^{\ast}$ の有限性**：Step 2 で点 $z$ を作るのに使った。$p^{\ast}=-\infty$ なら弱双対性から $d^{\ast}=-\infty$ で、等号は自明に成り立つ（双対の最適解の存在は主張しない）。
+- **$f$、$g$ の連続性・微分可能性**：使っていない。
+:::
+:::
+
+## 鞍点と相補性 {#opt:sec-ld-saddle}
+
+::: theorem 鞍点定理 {#opt:saddle-point-theorem keywords="(x*, mu*) in X x R^m_{>=0} is a saddle point of L (L(x*, mu) <= L(x*, mu*) <= L(x, mu*)) iff x* is primal optimal, mu* is dual optimal and p* = d*; then mu*_i g_i(x*) = 0 (complementary slackness) and x* minimizes L(., mu*) over X" index="鞍点定理|あんてんていり, 鞍点（ラグランジアン）|あんてんらぐらんじあん" refname="鞍点定理"}
+等式制約はないとする。$x^{\ast}\in X$、$\mu^{\ast}\ge0$ について、次は同値である。
+1. $(x^{\ast},\mu^{\ast})$ はラグランジアンの**鞍点**である：すべての $x\in X$、$\mu\ge0$ で $\mathcal L(x^{\ast},\mu)\le\mathcal L(x^{\ast},\mu^{\ast})\le\mathcal L(x,\mu^{\ast})$。
+2. $x^{\ast}$ は主問題の最適解、$\mu^{\ast}$ は双対問題の最適解で、$p^{\ast}=d^{\ast}$ である。
+
+このとき $\mu_{i}^{\ast}g_{i}(x^{\ast})=0$（**相補性**）が成り立つ。
+:::
+
+::: intuition
+鞍点は、$x$ の方向には最小、$\mu$ の方向には最大になっている点で、「価格を決める側」と「生産量を決める側」のどちらも、相手の選択に対して自分の選択を変える動機がない均衡である。この均衡と、主・双対の最適解の組（双対ギャップなし）は同じものである。
+:::
+
+::: proof
+**Step 1（1 ⇒ 許容性と相補性）.** 【主張：1 なら $x^{\ast}$ は許容で $\mu^{\ast\top}g(x^{\ast})=0$。】 左側の不等式は、すべての $\mu\ge0$ で $\mu^{\top}g(x^{\ast})\le\mu^{\ast\top}g(x^{\ast})$ ということである。ある $g_{i}(x^{\ast})>0$ なら $\mu_{i}\to\infty$ で矛盾するので $g(x^{\ast})\le0$ である。$\mu=0$ とすると $0\le\mu^{\ast\top}g(x^{\ast})$ で、$\mu^{\ast}\ge0$、$g(x^{\ast})\le0$ から $\mu^{\ast\top}g(x^{\ast})\le0$ なので $\mu^{\ast\top}g(x^{\ast})=0$ である。各項 $\mu^{\ast}_{i}g_{i}(x^{\ast})\le0$ の和が $0$ なので、各項が $0$ である。
+
+**Step 2（1 ⇒ 2）.** 【主張：最適性と $p^{\ast}=d^{\ast}$。】 右側の不等式から $q(\mu^{\ast})=\mathcal L(x^{\ast},\mu^{\ast})$ で、Step 1 から $\mathcal L(x^{\ast},\mu^{\ast})=f(x^{\ast})$ である。$x^{\ast}$ は許容なので、\ref{opt:weak-duality-lagrange} から $f(x^{\ast})\ge p^{\ast}\ge d^{\ast}\ge q(\mu^{\ast})=f(x^{\ast})$ で、すべて等号である。
+
+**Step 3（2 ⇒ 1）.** 【主張：鞍点である。】 $x^{\ast}$ は許容なので $\mu^{\ast\top}g(x^{\ast})\le0$ で、
+$$
+f(x^{\ast})=p^{\ast}=d^{\ast}=q(\mu^{\ast})\le\mathcal L(x^{\ast},\mu^{\ast})=f(x^{\ast})+\mu^{\ast\top}g(x^{\ast})\le f(x^{\ast})
+$$
+となり、すべて等号である。したがって $\mu^{\ast\top}g(x^{\ast})=0$ で、$\mathcal L(x^{\ast},\mu^{\ast})=q(\mu^{\ast})\le\mathcal L(x,\mu^{\ast})$（すべての $x\in X$）が右側の不等式である。左側は、$\mu\ge0$ について $\mathcal L(x^{\ast},\mu)=f(x^{\ast})+\mu^{\top}g(x^{\ast})\le f(x^{\ast})=\mathcal L(x^{\ast},\mu^{\ast})$ である。
+
+::: hypcheck
+- **凸性**：使っていない。鞍点定理は任意の問題で成り立つ。凸性とスレーター条件は、鞍点の存在（\ref{opt:strong-duality-slater} と主問題の最適解の存在から従う）のために必要になる。
+- **$\mu\ge0$**：Step 1、Step 3 で使った。
+:::
+:::
+
+::: corollary スレーター条件の下での最適解の特徴付け {#opt:slater-optimality keywords="under the hypotheses of strong duality with Slater, x* in X is optimal iff there is mu* >= 0 with x* minimizing f + mu*^T g over X, g(x*) <= 0 and mu*^T g(x*) = 0; for differentiable problems this is the KKT system" index="スレーター条件の下での最適性|すれーたーじょうけんのもとでのさいてきせい" refname="スレーター条件の下での最適解の特徴付け"}
+\ref{opt:strong-duality-slater} の仮定の下で、$x^{\ast}\in X$ が主問題の最適解であることと、$\mu^{\ast}\ge0$ で「$x^{\ast}$ は $X$ 上で $f+\mu^{\ast\top}g$ を最小化し、$g(x^{\ast})\le0$、$\mu^{\ast\top}g(x^{\ast})=0$」となるものがあることは同値である。
+:::
+
+::: intuition
+スレーター条件の下では、制約付きの問題が、適切な価格 $\mu^{\ast}$ の下での制約なしの問題（$X$ 上のラグランジアンの最小化）に置き換えられる。微分可能な場合、$X$ 上の最小化の条件を勾配で書けば KKT 条件（\ref{opt:kkt-convex}）になる。
+:::
+
+::: proof
+**Step 1（必要性）.** 【主張：最適なら条件を満たす $\mu^{\ast}$ がある。】 $x^{\ast}$ が最適なら $p^{\ast}=f(x^{\ast})$ は有限で、\ref{opt:strong-duality-slater} から双対の最適解 $\mu^{\ast}$ があり $p^{\ast}=d^{\ast}$ である。\ref{opt:saddle-point-theorem} の 2 ⇒ 1 と相補性から、条件が成り立つ。
+
+**Step 2（十分性）.** 【主張：条件を満たせば最適。】 条件は、$\mathcal L(x^{\ast},\mu^{\ast})\le\mathcal L(x,\mu^{\ast})$（すべての $x\in X$）と、\ref{opt:saddle-point-theorem} の Step 3 の左側の不等式の証明（$g(x^{\ast})\le0$、$\mu^{\ast\top}g(x^{\ast})=0$ から従う）により、$(x^{\ast},\mu^{\ast})$ が鞍点であることを意味する。同定理の 1 ⇒ 2 から $x^{\ast}$ は最適である。
+
+::: hypcheck
+- **スレーター条件と凸性**：Step 1 で強双対性に使った。Step 2（十分性）では使っていない。
+:::
+:::
+
+::: example 双対ギャップの例 {#opt:duality-gap-examples keywords="discrete X = {0, 2}, minimize x subject to 1 - x <= 0: p* = 2, q(mu) = min(mu, 2 - mu), d* = 1; convex problem minimize e^{-x1} subject to x1^2/x2 <= 0 on x2 > 0: p* = 1, d* = 0 since Slater fails" refname="双対ギャップの例"}
+- **凸でない問題**：$X\defeq\{0,2\}$、最小化 $x$、制約 $1-x\le0$ とする。許容点は $2$ だけなので $p^{\ast}=2$ である。$q(\mu)=\min\{0+\mu,\ 2-\mu\}$ で、$\mu\ge0$ での最大値は $\mu=1$ での $1$ なので $d^{\ast}=1$、双対ギャップは $1$ である。$X$ が凸でないため、\ref{opt:strong-duality-slater} の Step 1 の集合 $\mathcal A$ が凸でない。
+- **スレーター条件の成り立たない凸問題**：$X\defeq\{x\in\R^{2}:x_{2}>0\}$、最小化 $e^{-x_{1}}$、制約 $g(x)\defeq\frac{x_{1}^{2}}{x_{2}}\le0$ とする。$g$ は $X$ 上で凸である（\ref{opt:prob-ld-quad-over-lin}）。許容点は $x_{1}=0$ だけなので $p^{\ast}=1$ である。$\mu\ge0$ について、$x_{1}=s$、$x_{2}=s^{3}$（$s>0$）とすると $\mathcal L=e^{-s}+\frac{\mu}{s}\to0$（$s\to\infty$）で、$\mathcal L>0$ なので $q(\mu)=0$、$d^{\ast}=0$、双対ギャップは $1$ である。$g(x)<0$ となる点はないので、スレーター条件が成り立たない。
+:::
+
+::: intuition
+双対ギャップは、集合 $\mathcal A$ の「下側の凸包」と $\mathcal A$ 自身のずれである。双対問題は $\mathcal A$ を下から支える超平面しか見ないので、$\mathcal A$ の凸でないくぼみ（第 1 例）や、支える超平面が垂直に近づいて傾きが読めない状況（第 2 例）では、最適値を正しく捉えられない。
+:::
+
+## 問題 {#opt:sec-ld-problems}
+
+::: problem {#opt:prob-ld-quad-over-lin}
+$g(x)\defeq\frac{x_{1}^{2}}{x_{2}}$ が $X=\{x\in\R^{2}:x_{2}>0\}$ 上で凸であることを示せ。
+:::
+
+::: solution
+$\partial_{1}g=\frac{2x_{1}}{x_{2}}$、$\partial_{2}g=-\frac{x_{1}^{2}}{x_{2}^{2}}$ で、
+$$
+\nabla^{2}g=\frac{2}{x_{2}^{3}}\begin{pmatrix}x_{2}^{2}&-x_{1}x_{2}\\-x_{1}x_{2}&x_{1}^{2}\end{pmatrix}=\frac{2}{x_{2}^{3}}\begin{pmatrix}x_{2}\\-x_{1}\end{pmatrix}\begin{pmatrix}x_{2}&-x_{1}\end{pmatrix}
+$$
+である。$x_{2}>0$ なので、$v^{\top}\nabla^{2}gv=\frac{2}{x_{2}^{3}}(x_{2}v_{1}-x_{1}v_{2})^{2}\ge0$ で半正定値である。$X$ は開凸集合なので、\ref{opt:convex-differentiable} の 3 から $g$ は凸である。
+:::
+
+::: problem {#opt:prob-ld-least-norm}
+$A$ を行が一次独立な $m\times n$ 行列とし、最小化 $\frac12\abs x^{2}$、制約 $Ax=b$ のラグランジュ双対問題を求め、強双対性を確かめて最適解を求めよ。
+:::
+
+::: solution
+$\mathcal L(x,\lambda)=\frac12\abs x^{2}+\lambda^{\top}(Ax-b)$ は $x$ について強凸で、$\nabla_{x}\mathcal L=x+A^{\top}\lambda=0$ の $x=-A^{\top}\lambda$ で最小になる（\ref{opt:convex-minimizers} の 3）。したがって $q(\lambda)=-\frac12\lambda^{\top}AA^{\top}\lambda-b^{\top}\lambda$ である。$AA^{\top}$ は正定値（行の一次独立性から）なので、$q$ は $\lambda^{\ast}=-(AA^{\top})^{-1}b$ で最大になり、$d^{\ast}=\frac12b^{\top}(AA^{\top})^{-1}b$ である。一方 $x^{\ast}\defeq-A^{\top}\lambda^{\ast}=A^{\top}(AA^{\top})^{-1}b$ は $Ax^{\ast}=b$ を満たし、$\frac12\abs{x^{\ast}}^{2}=\frac12b^{\top}(AA^{\top})^{-1}AA^{\top}(AA^{\top})^{-1}b=d^{\ast}$ なので、弱双対性から $x^{\ast}$ は最適で $p^{\ast}=d^{\ast}$ である。$x^{\ast}$ は最小ノルム解で、$A^{\top}(AA^{\top})^{-1}$ は $A$ の擬似逆行列である（\ref{num:page-least-squares} と関係する）。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{opt:strong-duality-slater} は $f$、$g$ の連続性も微分可能性も仮定しない。凸性とスレーター条件だけで、支持超平面の幾何から強双対性が出る。等式制約は $X$ に含めたが、等式制約をラグランジアンに入れたままでも、アフィンで、スレーター点が $X$ の相対的内部にあるなら同じ結論が成り立つ（ここでは証明しない）。線形計画では制約がすべてアフィンなので、スレーター条件なしで \ref{opt:strong-duality} が成り立つ。
+
+**変形と一般化.** 制約関数の値の空間を一般の凸錐（半正定値行列の錐など）に替えると、錐計画の双対理論になる。双対関数 $q$ は、ルジャンドル–フェンシェル共役を使って $q(\mu)=-\sup_{x}(-\mu^{\top}g(x)-f(x))$ と書け、ラグランジュ双対はフェンシェル双対の特別な場合と見られる。主問題の最適値を制約の右辺の関数 $v(u)\defeq\inf\{f(x):g(x)\le u\}$ と見ると、双対の最適解は $-\mu^{\ast}\in\partial v(0)$ を満たし、線形計画の影の価格（\ref{opt:shadow-prices}）の一般化になっている（ここでは証明しない）。
+
+**高い視点から.** ラグランジュ双対は、ミニマックスの順序交換 $\sup_{\mu\ge0}\inf_{x}\mathcal L\le\inf_{x}\sup_{\mu\ge0}\mathcal L$ である（右辺は、許容な $x$ では $f(x)$、許容でない $x$ では $+\infty$ なので主問題そのもの）。弱双対性はこの不等式の一般的な成立、強双対性は等号の成立で、ゲーム理論のミニマックス定理（\ref{econ:minimax-theorem}）と同じ構造を持つ。比喩で言えば、主問題は規則を守って最安値を探す買い手、双対問題は規則違反に罰金の単価を設定する監督官で、監督官がうまく単価を決めれば、買い手は罰金を払うよりも規則を守ることを自発的に選び、そのときの費用が真の最安値に一致する。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
