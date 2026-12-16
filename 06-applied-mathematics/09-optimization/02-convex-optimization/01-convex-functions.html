@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>凸関数 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/02-convex-optimization/01-convex-functions.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 凸関数 {#opt:page-convex-functions keywords="convex function on a convex subset of R^n, epigraph, strict and strong convexity, restriction to lines, multivariable Jensen inequality, first-order characterization f(y) >= f(x) + grad f(x)^T (y - x), second-order characterization Hessian positive semidefinite, strong convexity iff Hessian >= mu I, convex functions on open sets are locally Lipschitz, local minima are global, the set of minimizers is convex, strict convexity gives uniqueness, existence and uniqueness of minimizers for strongly convex functions on closed convex sets, variational inequality grad f(x*)^T (y - x*) >= 0, subgradients and subdifferential, nonempty subdifferential at interior points via a supporting hyperplane to the epigraph, subdifferential of a differentiable function, 0 in subdifferential iff minimum, log-sum-exp, quadratic functions"}
+
+凸最適化の理論は、凸集合上の凸関数の最小化を扱う。凸関数は、局所的な最小点が大域的な最小点でもあり、最適性が 1 階の条件で特徴付けられるという、最適化にとって理想的な性質を持つ。このページでは、多変数の凸関数を直線への制限によって 1 変数の場合（\ref{calc:convex-properties}）に帰着させ、1 階・2 階の特徴付け、開集合上での局所リプシッツ連続性、最小点の性質を証明する。さらに、微分できない凸関数に対しても使える劣勾配を導入し、内点では劣勾配が必ず存在することをエピグラフの支持超平面から示す。
+
+## 記法と定義の確認 {#opt:sec-cf-notation}
+
+::: notation
+- $\R^{n}$ の内積を $\langle u,v\rangle=u^{\top}v$、ユークリッドノルムを $\abs u$、最大値ノルムを $\abs u_{\infty}$ と書く。
+- 対称行列 $H$ が**半正定値**とは、すべての $v$ で $v^{\top}Hv\ge0$ となることをいい、$H\succeq\mu I$ は $H-\mu I$ が半正定値であることを表す。
+- $C^{2}$ 級関数 $f$ のヘッセ行列を $\nabla^{2}f$ と書く（\ref{calc:hessian}）。
+- 集合の凸性の定義は \ref{poly:convex-set} に従う。\ref{calc:convex-properties}、\ref{calc:multivariable-chain-rule}、\ref{top:extreme-value}、\ref{poly:supporting-hyperplane-exists} を使う。
+:::
+
+## 定義と直線への制限 {#opt:sec-cf-definition}
+
+::: definition 凸関数 {#opt:convex-function keywords="f : C -> R on a convex set C is convex if f((1-t)x + ty) <= (1-t) f(x) + t f(y); strictly convex if strict for x != y, 0 < t < 1; mu-strongly convex if f - (mu/2)|x|^2 is convex; epigraph epi f = {(x, s) : x in C, s >= f(x)}; f is convex iff epi f is convex" index="凸関数（多変数）|とつかんすうたへんすう, 狭義凸関数|きょうぎとつかんすう, 強凸関数|きょうとつかんすう, エピグラフ|えぴぐらふ" refname="凸関数"}
+$C\subset\R^{n}$ を凸集合とする。$f\colon C\to\R$ が、すべての $x,y\in C$、$0\le t\le1$ で
+$$
+f((1-t)x+ty)\le(1-t)f(x)+tf(y)
+$$
+を満たすとき**凸**、$x\neq y$、$0<t<1$ で常に不等号が狭義なら**狭義凸**であるという。$\mu>0$ について $f-\frac\mu2\abs{\cdot}^{2}$ が凸のとき、$f$ は **$\mu$ 強凸**であるという。集合 $\operatorname{epi}f\defeq\{(x,s)\in C\times\R:s\ge f(x)\}$ を $f$ の**エピグラフ**という。
+:::
+
+::: intuition
+凸関数のグラフは、どの 2 点を結ぶ弦よりも下にある。エピグラフ（グラフの上側）が凸集合であることと同値で、凸関数の理論は凸集合の理論の言い換えでもある。強凸関数は、少なくとも放物線 $\frac\mu2\abs x^{2}$ と同じだけ曲がっている関数である。
+:::
+
+::: proposition 凸性の基本的な言い換え {#opt:convex-basic keywords="f is convex iff epi f is convex; f is convex iff every restriction phi(t) = f(x + t v) to a line is convex on its interval; Jensen's inequality f(sum t_i x_i) <= sum t_i f(x_i)" index="イェンセンの不等式（多変数）|いぇんせんのふとうしきたへんすう" refname="凸性の基本的な言い換え"}
+$C$ を凸集合、$f\colon C\to\R$ とする。
+1. $f$ が凸であることと、$\operatorname{epi}f$ が凸集合であることは同値である。
+2. $f$ が凸であることと、すべての $x\in C$、$v\in\R^{n}$ について $\varphi(t)\defeq f(x+tv)$ が区間 $I_{x,v}\defeq\{t:x+tv\in C\}$ 上で凸であることは同値である。
+3. （イェンセンの不等式）$f$ が凸、$x_{1},\dots,x_{k}\in C$、$t_{i}\ge0$、$\sum t_{i}=1$ なら $f\bigl(\sum t_{i}x_{i}\bigr)\le\sum t_{i}f(x_{i})$ である。
+:::
+
+::: intuition
+凸性は「2 点とその間の線分」だけで決まる性質なので、線分を含む直線に制限して調べれば十分である。このおかげで、1 変数の凸関数について知っていることが多変数にそのまま持ち込める。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：エピグラフとの同値。】 $f$ が凸で $(x,s),(y,r)\in\operatorname{epi}f$ なら、$f((1-t)x+ty)\le(1-t)f(x)+tf(y)\le(1-t)s+tr$ なので $(1-t)(x,s)+t(y,r)\in\operatorname{epi}f$ である。逆に $\operatorname{epi}f$ が凸なら、$(x,f(x))$、$(y,f(y))$ の凸結合 $((1-t)x+ty,(1-t)f(x)+tf(y))$ が $\operatorname{epi}f$ に属することが凸性の不等式そのものである。
+
+**Step 2（2）.** 【主張：直線への制限との同値。】 $I_{x,v}$ は凸集合 $C$ の直線との共通部分の逆像なので区間である。$f$ が凸なら、$s,r\in I_{x,v}$ について $\varphi((1-t)s+tr)=f((1-t)(x+sv)+t(x+rv))\le(1-t)\varphi(s)+t\varphi(r)$ である。逆に、$x,y\in C$ について $v\defeq y-x$ とすると $0,1\in I_{x,v}$ で、$\varphi$ の凸性から $f((1-t)x+ty)=\varphi(t)=\varphi((1-t)\cdot0+t\cdot1)\le(1-t)f(x)+tf(y)$ である。
+
+**Step 3（3）.** 【主張：イェンセンの不等式。】 $k$ についての帰納法による。$k=1$ は自明である。$k\ge2$ で $t_{k}<1$ なら（$t_{k}=1$ なら他の $t_{i}$ は $0$ で自明）、$z\defeq\sum_{i<k}\frac{t_{i}}{1-t_{k}}x_{i}\in C$ とすると $\sum t_{i}x_{i}=(1-t_{k})z+t_{k}x_{k}$ で、凸性と帰納法の仮定から
+$$
+f\Bigl(\sum t_{i}x_{i}\Bigr)\le(1-t_{k})f(z)+t_{k}f(x_{k})\le(1-t_{k})\sum_{i<k}\frac{t_{i}}{1-t_{k}}f(x_{i})+t_{k}f(x_{k})=\sum_{i}t_{i}f(x_{i})
+$$
+である。
+
+::: hypcheck
+- **$C$ の凸性**：Step 2 で $I_{x,v}$ が区間であることに、Step 3 で $z\in C$ に使った。
+:::
+:::
+
+## 1 階と 2 階の特徴付け {#opt:sec-cf-characterization}
+
+::: theorem 微分可能な凸関数の特徴付け {#opt:convex-differentiable keywords="for f differentiable on an open convex set C: f convex iff f(y) >= f(x) + <grad f(x), y - x> iff <grad f(y) - grad f(x), y - x> >= 0 (monotone gradient); mu-strongly convex iff f(y) >= f(x) + <grad f(x), y - x> + (mu/2)|y - x|^2; for C^2: convex iff Hessian positive semidefinite, mu-strongly convex iff Hessian >= mu I" index="凸関数の 1 階の特徴付け|とつかんすうのいっかいのとくちょうづけ, 凸関数の 2 階の特徴付け|とつかんすうのにかいのとくちょうづけ" refname="微分可能な凸関数の特徴付け"}
+$C\subset\R^{n}$ を開凸集合、$f\colon C\to\R$ を微分可能とする。
+1. 次は同値である。(a) $f$ は凸。(b) すべての $x,y\in C$ で $f(y)\ge f(x)+\langle\nabla f(x),y-x\rangle$。(c) すべての $x,y\in C$ で $\langle\nabla f(y)-\nabla f(x),y-x\rangle\ge0$。
+2. $f$ が $\mu$ 強凸であることと、すべての $x,y\in C$ で $f(y)\ge f(x)+\langle\nabla f(x),y-x\rangle+\frac\mu2\abs{y-x}^{2}$ であることは同値である。
+3. $f$ が $C^{2}$ 級なら、$f$ が凸であることと、すべての $x\in C$ で $\nabla^{2}f(x)$ が半正定値であることは同値であり、$f$ が $\mu$ 強凸であることと、すべての $x\in C$ で $\nabla^{2}f(x)\succeq\mu I$ であることは同値である。
+:::
+
+::: intuition
+1 階の条件は、凸関数のグラフが各点の接平面より上にあることを言う。接平面は大域的な下界を与えるので、勾配が $0$ の点は自動的に大域最小点になる。2 階の条件は、すべての方向に上に曲がっていることである。どちらも、直線に制限すれば 1 変数の事実（接線が下にある、$f''\ge0$）そのものである。
+:::
+
+::: proof
+**Step 1（直線への制限の微分）.** 【主張：$x,y\in C$、$v\defeq y-x$、$\varphi(t)\defeq f(x+tv)$ とすると、$\varphi$ は $0$ と $1$ を内部に含む開区間上で微分可能で $\varphi'(t)=\langle\nabla f(x+tv),v\rangle$。$f\in C^{2}$ なら $\varphi''(t)=v^{\top}\nabla^{2}f(x+tv)v$。】 $C$ は開凸なので $I_{x,v}$ は $[0,1]$ を含む開区間である。\ref{calc:multivariable-chain-rule} から $\varphi'(t)=\sum_{i}\partial_{i}f(x+tv)v_{i}$ で、もう一度微分すると $\varphi''(t)=\sum_{i,j}\partial_{j}\partial_{i}f(x+tv)v_{i}v_{j}$ である。
+
+**Step 2（1：(a) ⇒ (b)）.** 【主張：凸なら接平面が下界。】 \ref{opt:convex-basic} の 2 から $\varphi$ は凸で、\ref{calc:convex-properties} の 3 から $\varphi(1)\ge\varphi(0)+\varphi'(0)$、すなわち $f(y)\ge f(x)+\langle\nabla f(x),y-x\rangle$ である。
+
+**Step 3（1：(b) ⇒ (c)）.** 【主張：勾配の単調性。】 (b) を $(x,y)$ と $(y,x)$ に使って足すと、$0\ge\langle\nabla f(x),y-x\rangle+\langle\nabla f(y),x-y\rangle=-\langle\nabla f(y)-\nabla f(x),y-x\rangle$ である。
+
+**Step 4（1：(c) ⇒ (a)）.** 【主張：単調なら凸。】 Step 1 の $\varphi$ について、$s<r$（$s,r\in I_{x,v}$）なら (c) を $x+sv$、$x+rv$ に使って $\varphi'(r)-\varphi'(s)=\frac{1}{r-s}\langle\nabla f(x+rv)-\nabla f(x+sv),(r-s)v\rangle\ge0$ である。$\varphi'$ は単調増加なので、\ref{calc:convex-properties} の 3 から $\varphi$ は凸である。すべての $x$、$v$（$x+tv\in C$ となる $t$ の区間上で同じ議論ができる）でこれが成り立つので、\ref{opt:convex-basic} の 2 から $f$ は凸である。
+
+**Step 5（2）.** 【主張：強凸性の 1 階の特徴付け。】 $h\defeq f-\frac\mu2\abs\cdot^{2}$ とすると $\nabla h(x)=\nabla f(x)-\mu x$ で、1 の (a) ⇔ (b) を $h$ に使うと、$h$ が凸であることは
+$$
+f(y)-\tfrac\mu2\abs y^{2}\ge f(x)-\tfrac\mu2\abs x^{2}+\langle\nabla f(x)-\mu x,y-x\rangle
+$$
+と同値である。$\frac\mu2\bigl(\abs y^{2}-\abs x^{2}-2\langle x,y-x\rangle\bigr)=\frac\mu2\abs{y-x}^{2}$ なので、これは主張の不等式と同値である。
+
+**Step 6（3）.** 【主張：2 階の特徴付け。】 $f$ が凸なら、$x\in C$、$v\in\R^{n}$ について $\varphi(t)=f(x+tv)$ は $0$ の近傍で凸な $C^{2}$ 級関数なので、\ref{calc:convex-properties} の 3 と Step 1 から $\varphi''(0)=v^{\top}\nabla^{2}f(x)v\ge0$ である。逆に $\nabla^{2}f$ が常に半正定値なら、Step 1 から各 $\varphi$ は $\varphi''\ge0$ で凸なので、\ref{opt:convex-basic} の 2 から $f$ は凸である。強凸性は、$\nabla^{2}h=\nabla^{2}f-\mu I$ に同じ議論を使えばよい。
+
+::: hypcheck
+- **$C$ が開集合であること**：Step 1 で $\varphi$ が $[0,1]$ を含む開区間上で微分可能であることに使った。閉集合の境界では勾配が定義されないことがある。
+- **$C$ の凸性**：Step 1 で線分が $C$ に含まれることに使った。
+- **$f\in C^{2}$**：Step 6 でのみ使った。
+:::
+:::
+
+## 連続性 {#opt:sec-cf-continuity}
+
+::: theorem 凸関数の局所リプシッツ連続性 {#opt:convex-locally-lipschitz keywords="a convex function on an open convex set is locally Lipschitz: on a cube Q = x0 + [-delta, delta]^n it is bounded above by the maximum over the 2^n vertices and bounded below via the reflection 2 x0 - y, and on the half cube it is Lipschitz with constant 4K/delta in the max norm" index="凸関数の連続性|とつかんすうのれんぞくせい" refname="凸関数の局所リプシッツ連続性"}
+$C\subset\R^{n}$ を開凸集合、$f\colon C\to\R$ を凸とする。各 $x_{0}\in C$ について、$Q\defeq\{y:\abs{y-x_{0}}_{\infty}\le\delta\}\subset C$ となる $\delta>0$ をとり、$K\defeq\sup_{Q}\abs f$ とすると、$K<\infty$ であり、$Q'\defeq\{y:\abs{y-x_{0}}_{\infty}\le\frac\delta2\}$ 上で
+$$
+\abs{f(y)-f(z)}\le\frac{4K}{\delta}\abs{y-z}_{\infty}\qquad(y,z\in Q')
+$$
+が成り立つ。特に $f$ は $C$ 上で連続である。
+:::
+
+::: intuition
+凸関数は、立方体の頂点での値で上から抑えられ、中心に関して反対側の点を使うと下からも抑えられる。有界な凸関数は、弦の傾きの単調性から、内側では傾きが有界、すなわちリプシッツ連続になる。境界まで含めると連続とは限らない（例えば $[0,1]$ 上で端点だけ値を大きくした関数）ので、開集合であることが本質的である。
+:::
+
+::: proof
+**Step 1（立方体は頂点の凸包）.** 【主張：$y\in Q$ は $Q$ の $2^{n}$ 個の頂点 $w_{\varepsilon}\defeq x_{0}+\delta(2\varepsilon-\mathbf{1})$（$\varepsilon\in\{0,1\}^{n}$）の凸結合。】 $y_{i}=x_{0,i}+\delta(2\lambda_{i}-1)$ となる $\lambda_{i}\in[0,1]$ をとり、$\pi_{\varepsilon}\defeq\prod_{i}\lambda_{i}^{\varepsilon_{i}}(1-\lambda_{i})^{1-\varepsilon_{i}}\ge0$ とする。$\sum_{\varepsilon}\pi_{\varepsilon}=\prod_{i}(\lambda_{i}+1-\lambda_{i})=1$ である。$\sum_{\varepsilon}\pi_{\varepsilon}w_{\varepsilon}$ の第 $i$ 成分は、$\varepsilon_{i}=1$ となる $\varepsilon$ の重みの和が $\lambda_{i}$ であることから $x_{0,i}+\delta(2\lambda_{i}-1)=y_{i}$ である。
+
+**Step 2（上からの有界性）.** 【主張：$Q$ 上で $f\le M\defeq\max_{\varepsilon}f(w_{\varepsilon})$。】 Step 1 と \ref{opt:convex-basic} の 3 から $f(y)\le\sum_{\varepsilon}\pi_{\varepsilon}f(w_{\varepsilon})\le M$ である。
+
+**Step 3（下からの有界性）.** 【主張：$Q$ 上で $f\ge2f(x_{0})-M$、したがって $K<\infty$。】 $y\in Q$ なら $2x_{0}-y\in Q$ で、$x_{0}=\frac12y+\frac12(2x_{0}-y)$ なので $f(x_{0})\le\frac12f(y)+\frac12f(2x_{0}-y)\le\frac12f(y)+\frac12M$ である。
+
+**Step 4（リプシッツ評価）.** 【主張：$y,z\in Q'$ で $f(z)-f(y)\le\frac{4K}{\delta}\abs{z-y}_{\infty}$。】 $y\neq z$ とし、$\rho\defeq\abs{z-y}_{\infty}$、$w\defeq z+\frac{\delta}{2\rho}(z-y)$ とする。$\abs{w-x_{0}}_{\infty}\le\abs{z-x_{0}}_{\infty}+\frac\delta2\le\delta$ なので $w\in Q$ である。$\theta\defeq\frac{\rho}{\rho+\delta/2}\in(0,1)$ とすると $z=(1-\theta)y+\theta w$ である（実際 $(1-\theta)y+\theta w=y+\theta(w-y)$ で、$w-y=\bigl(1+\frac{\delta}{2\rho}\bigr)(z-y)$、$\theta\bigl(1+\frac\delta{2\rho}\bigr)=1$）。凸性から
+$$
+f(z)-f(y)\le\theta\bigl(f(w)-f(y)\bigr)\le\theta\cdot2K\le\frac{\rho}{\delta/2}\cdot2K=\frac{4K}{\delta}\rho
+$$
+である。$y$ と $z$ を入れ替えれば絶対値の評価を得る。
+
+**Step 5（連続性）.** 【主張：$f$ は連続。】 Step 4 から $f$ は各点の近傍でリプシッツ連続なので連続である。
+
+::: hypcheck
+- **$C$ が開集合であること**：$x_{0}$ のまわりに立方体 $Q\subset C$ をとるのに使った。
+- **凸性**：Step 2、Step 3、Step 4 で使った。
+- **有限次元**：Step 1 で頂点が有限個（$2^{n}$ 個）であることに使った。無限次元のノルム空間では、凸関数は不連続でありうる（不連続な線形汎関数）。
+:::
+:::
+
+## 最小点 {#opt:sec-cf-minimizers}
+
+::: theorem 凸関数の最小点 {#opt:convex-minimizers keywords="for convex f on convex S: every local minimizer is global, the set of minimizers is convex, a strictly convex f has at most one minimizer; for differentiable convex f on an open set containing S, x* minimizes f over S iff <grad f(x*), y - x*> >= 0 for all y in S; a differentiable mu-strongly convex f on R^n has a unique minimizer on each nonempty closed convex S" index="凸関数の最小点|とつかんすうのさいしょうてん, 変分不等式（最適性条件）|へんぶんふとうしきさいてきせいじょうけん" refname="凸関数の最小点"}
+$S\subset\R^{n}$ を空でない凸集合、$f\colon S\to\R$ を凸とする。
+1. $f$ の $S$ 上の局所最小点（ある $\varepsilon>0$ で $y\in S$、$\abs{y-x^{\ast}}<\varepsilon$ なら $f(y)\ge f(x^{\ast})$）は大域最小点である。
+2. 最小点の集合は凸である。$f$ が狭義凸なら、最小点は高々一つである。
+3. $f$ が $S$ を含む開凸集合 $C$ 上の微分可能な凸関数の制限なら、$x^{\ast}\in S$ が $S$ 上の最小点であることと、すべての $y\in S$ で $\langle\nabla f(x^{\ast}),y-x^{\ast}\rangle\ge0$ であることは同値である。特に $x^{\ast}$ が $C$ の内点として $S=C$ なら、これは $\nabla f(x^{\ast})=0$ と同値である。
+4. $f\colon\R^{n}\to\R$ が微分可能で $\mu$ 強凸、$S$ が空でない閉凸集合なら、$f$ の $S$ 上の最小点がただ一つ存在する。
+:::
+
+::: intuition
+凸関数では、局所的に最小なら大域的にも最小である。局所最小点より低い点が遠くにあれば、そこへ向かう線分上で関数は弦の下にあるので、局所最小点のすぐそばにも低い点ができてしまうからである。強凸関数は遠くで放物線のように増大するので、閉集合の上で最小点が存在する。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：局所最小は大域最小。】 $f(y)<f(x^{\ast})$ となる $y\in S$ があるとする。$0<t\le1$ について $z_{t}\defeq(1-t)x^{\ast}+ty\in S$ で、$f(z_{t})\le(1-t)f(x^{\ast})+tf(y)<f(x^{\ast})$ である。$t$ を小さくとれば $\abs{z_{t}-x^{\ast}}=t\abs{y-x^{\ast}}<\varepsilon$ なので、局所最小性に反する。
+
+**Step 2（2）.** 【主張：最小点の集合は凸で、狭義凸なら高々一点。】 最小値を $m$ とし、$x,y$ を最小点とすると、$f((1-t)x+ty)\le(1-t)m+tm=m$ なので $(1-t)x+ty$ も最小点である。狭義凸で $x\neq y$ なら $f(\frac{x+y}{2})<m$ となり矛盾する。
+
+**Step 3（3：十分性）.** 【主張：条件が成り立てば最小。】 \ref{opt:convex-differentiable} の 1 から $f(y)\ge f(x^{\ast})+\langle\nabla f(x^{\ast}),y-x^{\ast}\rangle\ge f(x^{\ast})$ である。
+
+**Step 4（3：必要性）.** 【主張：最小なら条件が成り立つ。】 $y\in S$ について $\varphi(t)\defeq f(x^{\ast}+t(y-x^{\ast}))$ は $t\in[0,1]$ で $\varphi(t)\ge\varphi(0)$ であり、$0$ で微分可能なので $\varphi'(0)=\lim_{t\downarrow0}\frac{\varphi(t)-\varphi(0)}{t}\ge0$ である。\ref{opt:convex-differentiable} の証明の Step 1 から $\varphi'(0)=\langle\nabla f(x^{\ast}),y-x^{\ast}\rangle$ である。$S=C$ で $x^{\ast}$ が内点なら、$y=x^{\ast}\pm\varepsilon e_{i}$ をとって $\partial_{i}f(x^{\ast})=0$ を得る。逆に $\nabla f(x^{\ast})=0$ なら条件は自明に成り立つ。
+
+**Step 5（4：存在）.** 【主張：最小点が存在する。】 $x_{0}\in S$ をとる。\ref{opt:convex-differentiable} の 2 とコーシー–シュワルツの不等式から、すべての $y$ で
+$$
+f(y)\ge f(x_{0})-\abs{\nabla f(x_{0})}\abs{y-x_{0}}+\tfrac\mu2\abs{y-x_{0}}^{2}
+$$
+である。$R\defeq\frac{2\abs{\nabla f(x_{0})}}{\mu}+1$ とすると、$\abs{y-x_{0}}>R$ なら右辺は $f(x_{0})$ より大きい。$S_{R}\defeq S\cap\{y:\abs{y-x_{0}}\le R\}$ は有界閉集合で空でない（$x_{0}$ を含む）ので、ハイネ–ボレルの定理からコンパクトであり、\ref{opt:convex-locally-lipschitz} から連続な $f$ は \ref{top:extreme-value} により $S_{R}$ 上で最小値をとる。その最小点 $x^{\ast}$ は、$S_{R}$ の外の $y\in S$ に対して $f(y)>f(x_{0})\ge f(x^{\ast})$ なので、$S$ 上の最小点である。
+
+**Step 6（4：一意性）.** 【主張：最小点はただ一つ。】 $\mu$ 強凸なら狭義凸である。実際 $h=f-\frac\mu2\abs\cdot^{2}$ は凸で、$\abs\cdot^{2}$ は $\abs{(1-t)x+ty}^{2}=(1-t)\abs x^{2}+t\abs y^{2}-t(1-t)\abs{x-y}^{2}$ から狭義凸なので、和 $f=h+\frac\mu2\abs\cdot^{2}$ は狭義凸である。Step 2 から最小点は高々一つである。
+
+::: hypcheck
+- **$f$ と $S$ の凸性**：Step 1、Step 2 で使った。凸でない関数では局所最小点は大域最小点とは限らない。
+- **微分可能性と開集合 $C$**：Step 3、Step 4 で勾配を使うのに使った。
+- **$S$ が閉であること**：Step 5 で $S_{R}$ がコンパクトであることに使った。開集合上では最小点が存在しないことがある（$(0,1)$ 上の $x^{2}$）。
+- **強凸性**：Step 5 で遠方での増大（強圧性）に、Step 6 で一意性に使った。単なる凸関数では最小点が存在しないことがある（$e^{x}$）。
+:::
+:::
+
+## 劣勾配 {#opt:sec-cf-subgradient}
+
+::: definition 劣勾配と劣微分 {#opt:subgradient keywords="g is a subgradient of a convex f : C -> R at x if f(y) >= f(x) + <g, y - x> for all y in C; the subdifferential partial f(x) is the set of subgradients; it is closed and convex" index="劣勾配|れっこうばい, 劣微分|れつびぶん" refname="劣勾配と劣微分"}
+凸関数 $f\colon C\to\R$ と $x\in C$ について、すべての $y\in C$ で $f(y)\ge f(x)+\langle g,y-x\rangle$ となる $g\in\R^{n}$ を $x$ での**劣勾配**といい、その全体 $\partial f(x)$ を**劣微分**という。
+:::
+
+::: intuition
+劣勾配は、グラフを下から支える平面（支持平面）の傾きである。微分可能な点では支持平面は接平面ただ一つだが、$\abs x$ の原点のような角では、傾き $-1$ から $1$ までのすべての直線がグラフを下から支える。
+:::
+
+::: theorem 劣微分の基本性質 {#opt:subdifferential-properties keywords="for convex f on an open convex set C: partial f(x) is nonempty for every x in C (supporting hyperplane to the epigraph over a closed cube); if f is differentiable at x then partial f(x) = {grad f(x)}; x minimizes f over C iff 0 in partial f(x)" index="劣微分の存在|れつびぶんのそんざい" refname="劣微分の基本性質"}
+$C\subset\R^{n}$ を開凸集合、$f\colon C\to\R$ を凸とする。
+1. すべての $x\in C$ で $\partial f(x)\neq\varnothing$ である。
+2. $f$ が $x$ で微分可能なら $\partial f(x)=\{\nabla f(x)\}$ である。
+3. $x$ が $C$ 上の $f$ の最小点であることと、$0\in\partial f(x)$ であることは同値である。
+:::
+
+::: intuition
+エピグラフは凸集合で、点 $(x,f(x))$ はその境界にあるので、そこで支持超平面が引ける。その超平面が「垂直」でないこと（劣勾配として表せること）は、$x$ が内点であることから従う。境界点では支持超平面が垂直になりうるので、劣勾配が存在しないことがある（例えば $[0,1]$ 上の $-\sqrt x$ の $0$）。
+:::
+
+::: proof
+**Step 1（局所的な閉凸集合）.** 【主張：$x\in C$ のまわりの閉立方体 $Q\subset C$ 上のエピグラフ $E\defeq\{(y,s):y\in Q,\ s\ge f(y)\}$ は内部を持つ閉凸集合で、$(x,f(x))$ はその境界にある。】 凸性は \ref{opt:convex-basic} の 1 と同様である。$f$ は \ref{opt:convex-locally-lipschitz} から $Q$ 上で連続なので $E$ は閉である。$Q$ の内点 $x$ と $s>f(x)$ について、連続性から $(x,s)$ の近傍は $E$ に含まれるので、$E$ は内部を持ち、アフィン包は $\R^{n+1}$ 全体なので、\ref{poly:relative-interior} は通常の内部に一致する。$(x,f(x)-\varepsilon)\notin E$ なので、$(x,f(x))$ は内部の点ではなく、相対的境界にある。
+
+**Step 2（支持超平面）.** 【主張：$(a,\alpha)\neq0$ で、すべての $(y,s)\in E$ について $\langle a,y-x\rangle+\alpha(s-f(x))\ge0$ となるものがある。】 Step 1 と \ref{poly:supporting-hyperplane-exists} から、$(x,f(x))$ を含む $E$ の支持超平面がある。その法線ベクトルを、$E$ が正の側にくるように向きを決めて $(a,\alpha)$ とすればよい。
+
+**Step 3（超平面は垂直でない）.** 【主張：$\alpha>0$。】 $(x,s)\in E$（$s\to\infty$）で $\alpha(s-f(x))\ge0$ なので $\alpha\ge0$ である。$\alpha=0$ なら $a\neq0$ で、すべての $y\in Q$ で $\langle a,y-x\rangle\ge0$ となるが、$x$ は $Q$ の内点なので $y=x-\varepsilon a\in Q$ をとると $-\varepsilon\abs a^{2}\ge0$ となり矛盾する。
+
+**Step 4（局所的な劣勾配）.** 【主張：$g\defeq-\frac a\alpha$ について、$y\in Q$ で $f(y)\ge f(x)+\langle g,y-x\rangle$。】 Step 2 で $s=f(y)$ とし $\alpha>0$ で割ればよい。
+
+**Step 5（大域化）.** 【主張：1。】 $y\in C$ を任意にとる。$0<\lambda\le1$ を小さくとって $z\defeq x+\lambda(y-x)\in Q$ とすると、凸性から $f(z)\le(1-\lambda)f(x)+\lambda f(y)$、Step 4 から $f(z)\ge f(x)+\lambda\langle g,y-x\rangle$ である。合わせて $\lambda$ で割ると $f(y)\ge f(x)+\langle g,y-x\rangle$ である。
+
+**Step 6（2）.** 【主張：微分可能なら劣勾配は勾配だけ。】 $\nabla f(x)\in\partial f(x)$ を示す。$y\in C$ について $\varphi(t)\defeq f(x+t(y-x))$ は凸で、\ref{calc:convex-properties} の 1 から $0<t\le1$ で $\frac{\varphi(t)-\varphi(0)}{t}\le\varphi(1)-\varphi(0)$ である。$f$ は $x$ で微分可能なので、$t\downarrow0$ で左辺は $\langle\nabla f(x),y-x\rangle$ に収束し、$f(y)\ge f(x)+\langle\nabla f(x),y-x\rangle$ を得る。逆に $g\in\partial f(x)$、$v\in\R^{n}$ とすると、小さい $t>0$ で $f(x\pm tv)-f(x)\ge\pm t\langle g,v\rangle$ である。$t$ で割って $t\downarrow0$ とすると、$\langle\nabla f(x),v\rangle\ge\langle g,v\rangle$ と $-\langle\nabla f(x),v\rangle\ge-\langle g,v\rangle$ で、$\langle\nabla f(x)-g,v\rangle=0$ がすべての $v$ で成り立つので $g=\nabla f(x)$ である。
+
+**Step 7（3）.** 【主張：最適性条件。】 $0\in\partial f(x)$ は、すべての $y$ で $f(y)\ge f(x)$ であることの言い換えである。
+
+::: hypcheck
+- **$C$ が開集合であること**：Step 1 で立方体 $Q$ をとること、Step 3 で $x$ が内点であることに使った。境界点では劣微分が空になりうる。
+- **凸性**：Step 1 で $E$ の凸性に、Step 5 で大域化に使った。
+- **連続性**：Step 1 で $E$ が閉であることに使い、それは \ref{opt:convex-locally-lipschitz} から従う。
+:::
+:::
+
+::: example ノルムの劣微分 {#opt:subdifferential-norm keywords="partial |x|_1 at 0 is the cube [-1,1]^n; at x, g_i = sign x_i where x_i != 0 and g_i in [-1,1] where x_i = 0; partial |x| at 0 is the closed unit ball" refname="ノルムの劣微分"}
+$f(x)=\abs x_{1}=\sum_{i}\abs{x_{i}}$ とする。$g\in\partial f(x)$ であるための必要十分条件は、$x_{i}\neq0$ なら $g_{i}=\operatorname{sign}x_{i}$、$x_{i}=0$ なら $\abs{g_{i}}\le1$ である。特に $\partial f(0)=[-1,1]^{n}$ である。実際、$f$ は各成分の関数 $\abs{x_{i}}$ の和なので、劣勾配の不等式は成分ごとの不等式 $\abs{y_{i}}\ge\abs{x_{i}}+g_{i}(y_{i}-x_{i})$（すべての $y_{i}$）に分解される（$y$ の他の成分を $x$ と同じにとれば必要性が、成分ごとの不等式を足せば十分性がわかる）。1 変数の $\abs t$ について、$t\neq0$ では微分可能なので劣勾配は $\operatorname{sign}t$ だけで（\ref{opt:subdifferential-properties} の 2）、$t=0$ では $\abs s\ge gs$（すべての $s$）が $\abs g\le1$ と同値である。同様に、ユークリッドノルム $\abs x$ の原点での劣微分は閉単位球 $\{g:\abs g\le1\}$ である（コーシー–シュワルツの不等式と $s=g$ の代入による）。
+:::
+
+::: intuition
+$\ell^{1}$ ノルムの原点での劣微分が立方体という「太い」集合になることは、$\ell^{1}$ ノルムを罰則とする最適化（ラッソ回帰など）で解の多くの成分がちょうど $0$ になる（疎になる）理由である。$0\in\partial(\text{目的関数})$ という条件が、$0$ の成分については幅のある条件になるからである。
+:::
+
+## 問題 {#opt:sec-cf-problems}
+
+::: problem {#opt:prob-cf-log-sum-exp}
+$f(x)\defeq\log\sum_{i=1}^{n}e^{x_{i}}$ が $\R^{n}$ 上で凸であることを、ヘッセ行列を計算して示せ。強凸か。
+:::
+
+::: solution
+$p_{i}\defeq\frac{e^{x_{i}}}{\sum_{k}e^{x_{k}}}$ とすると $p_{i}>0$、$\sum p_{i}=1$ で、$\partial_{i}f=p_{i}$、$\partial_{j}p_{i}=p_{i}\delta_{ij}-p_{i}p_{j}$ なので $\nabla^{2}f=\operatorname{diag}(p)-pp^{\top}$ である。$v\in\R^{n}$ について
+$$
+v^{\top}\nabla^{2}f\,v=\sum_{i}p_{i}v_{i}^{2}-\Bigl(\sum_{i}p_{i}v_{i}\Bigr)^{2}
+$$
+で、コーシー–シュワルツの不等式 $\bigl(\sum p_{i}v_{i}\bigr)^{2}=\bigl(\sum\sqrt{p_{i}}\cdot\sqrt{p_{i}}v_{i}\bigr)^{2}\le\sum p_{i}\sum p_{i}v_{i}^{2}=\sum p_{i}v_{i}^{2}$ から $0$ 以上である（確率 $p$ の下での $v$ の分散と見てもよい）。\ref{opt:convex-differentiable} の 3 から凸である。$v=\mathbf{1}$ では $v^{\top}\nabla^{2}fv=1-1=0$ なので、どの $\mu>0$ についても $\nabla^{2}f\succeq\mu I$ ではなく、強凸ではない。実際 $f(x+t\mathbf{1})=f(x)+t$ は $\mathbf{1}$ 方向に一次関数である。
+:::
+
+::: problem {#opt:prob-cf-quadratic}
+$Q$ を正定値対称行列、$b\in\R^{n}$ とし、$f(x)\defeq\frac12x^{\top}Qx-b^{\top}x$ とする。$f$ は $Q$ の最小固有値 $\lambda_{\min}$ について $\lambda_{\min}$ 強凸であることを示し、$\R^{n}$ 上の最小点を求めよ。
+:::
+
+::: solution
+$\nabla f(x)=Qx-b$、$\nabla^{2}f=Q$ である。対称行列のスペクトル分解から $v^{\top}Qv\ge\lambda_{\min}\abs v^{2}$ なので $Q\succeq\lambda_{\min}I$ で、\ref{opt:convex-differentiable} の 3 から $\lambda_{\min}$ 強凸である。\ref{opt:convex-minimizers} の 4 から最小点はただ一つで、3 から $\nabla f(x^{\ast})=0$、すなわち $x^{\ast}=Q^{-1}b$ である。最小値は $f(x^{\ast})=-\frac12b^{\top}Q^{-1}b$ である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{opt:convex-minimizers} の 1、2 は、$f$ の連続性も微分可能性も使わない。\ref{opt:convex-locally-lipschitz} の証明で最大値ノルムの立方体を使ったのは頂点が有限個で計算しやすいからで、有限次元ではどのノルムでも同じ結論が成り立つ。\ref{opt:convex-minimizers} の 4 の微分可能性は、強凸関数の遠方での増大を 1 階の不等式で示すために使ったもので、劣勾配（\ref{opt:subdifferential-properties} の 1）を使えば不要である。
+
+**変形と一般化.** 値として $+\infty$ を許す拡張実数値の凸関数を考えると、制約集合を関数に取り込める（制約の外で $+\infty$ とする指示関数）。その理論では、エピグラフが閉であること（下半連続性）と、ルジャンドル–フェンシェル共役 $f^{\ast}(g)\defeq\sup_{x}(\langle g,x\rangle-f(x))$ が中心的な役割を果たし、閉凸関数は $f^{\ast\ast}=f$ を満たす（フェンシェル–モローの定理。ここでは証明しない）。劣微分は $g\in\partial f(x)\iff x\in\partial f^{\ast}(g)$ という双対性を持つ。
+
+**高い視点から.** 凸関数は「下から平面で支えられる関数」、すなわちアフィン関数の上限として書ける関数である（\ref{opt:subdifferential-properties} の 1 は、内点でこの支えが実際に存在することを述べている）。これは、閉凸集合が閉半空間の共通部分として書けることの関数版である。比喩で言えば、凸関数は形の良いお椀で、どこに置いた定規（支持平面）もお椀の外側に触れるだけで内側に食い込まない。お椀の底（最小点）では水平な定規が置けて、それが $0\in\partial f(x)$ という条件である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
