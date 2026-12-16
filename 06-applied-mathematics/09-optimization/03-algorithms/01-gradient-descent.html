@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>勾配法 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/03-algorithms/01-gradient-descent.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 勾配法 {#opt:page-gradient-descent keywords="gradient descent x_{k+1} = x_k - t grad f(x_k), L-smooth functions with Lipschitz gradient, descent lemma f(y) <= f(x) + grad f(x)^T (y - x) + (L/2)|y - x|^2, sufficient decrease, stationarity rate min |grad f|^2 = O(1/k) for nonconvex functions, O(1/k) rate for convex functions, Polyak-Lojasiewicz inequality, linear convergence (1 - mu/L)^k for strongly convex functions, condition number, Armijo backtracking line search, exact line search and orthogonal gradients, Nesterov acceleration and the lower bound O(1/k^2)"}
+
+制約のない最小化問題「最小化 $f(x)$、$x\in\R^{n}$」に対する最も基本的な反復法が、現在の点から勾配の逆向きに進む**勾配法**（最急降下法）である。このページでは、勾配がリプシッツ連続な関数（$L$ 平滑な関数）について、勾配法の各段で関数値が確実に減ることを示す降下補題を証明し、それをもとに、凸でない関数では勾配が $0$ に近づく速さ、凸関数では関数値の誤差が $O(1/k)$ で減ること、強凸関数では誤差が等比数列的に減ること（線形収束）を示す。さらに、$L$ を知らなくても使える刻み幅の選び方としてアルミホのバックトラッキングを扱う。
+
+## 記法と定義の確認 {#opt:sec-gd-notation}
+
+::: notation
+- $\R^{n}$ の内積を $\langle u,v\rangle=u^{\top}v$、ユークリッドノルムを $\abs u$ と書く。
+- $f\colon\R^{n}\to\R$ を微分可能な関数とし、$f^{\ast}\defeq\inf_{x}f(x)$ と書く。最小点が存在するときは、その一つを $x^{\ast}$ と書く。
+- $\mu$ 強凸性の定義と 1 階の特徴付けは \ref{opt:convex-function} と \ref{opt:convex-differentiable} に従う。
+- \ref{calc:multivariable-chain-rule}、\ref{calc:fundamental-theorem}、\ref{lin:cauchy-schwarz}、\ref{opt:convex-minimizers} を使う。
+:::
+
+## 平滑な関数と降下補題 {#opt:sec-gd-smooth}
+
+::: definition 平滑な関数と勾配法 {#opt:l-smooth keywords="f is L-smooth if |grad f(x) - grad f(y)| <= L |x - y| for all x, y; gradient descent with step size t_k: x_{k+1} = x_k - t_k grad f(x_k)" index="L 平滑|えるへいかつ, 勾配法|こうばいほう, 最急降下法|さいきゅうこうかほう, 刻み幅（最適化）|きざみはばさいてきか" refname="平滑な関数と勾配法"}
+$L>0$ とする。微分可能な $f\colon\R^{n}\to\R$ が、すべての $x,y$ で
+$$
+\abs{\nabla f(x)-\nabla f(y)}\le L\abs{x-y}
+$$
+を満たすとき、$f$ は **$L$ 平滑**であるという。初期点 $x_{0}$ と正の数列 $(t_{k})$（**刻み幅**）について、
+$$
+x_{k+1}\defeq x_{k}-t_{k}\nabla f(x_{k})\qquad(k=0,1,2,\dots)
+$$
+で点列を作る方法を**勾配法**という。
+:::
+
+::: intuition
+勾配の逆向き $-\nabla f(x)$ は、$f$ が最も速く減る方向である。ただし、その方向へ進んでよいのは勾配がほとんど変わらない範囲だけで、$L$ 平滑性は「勾配がどれだけ速く変わりうるか」の上限 $L$ を与える。$L$ が大きい関数ほど曲がり方が急で、一度に進める距離（刻み幅）は小さくなる。
+:::
+
+::: lemma 降下補題 {#opt:descent-lemma keywords="for L-smooth f: f(y) <= f(x) + <grad f(x), y - x> + (L/2)|y - x|^2; one gradient step with step size t gives f(x - t grad f(x)) <= f(x) - t(1 - Lt/2)|grad f(x)|^2" index="降下補題|こうかほだい" refname="降下補題"}
+$f$ を $L$ 平滑とする。
+1. すべての $x,y$ で $f(y)\le f(x)+\langle\nabla f(x),y-x\rangle+\frac L2\abs{y-x}^{2}$ である。
+2. すべての $x$ と $t>0$ で、$x^{+}\defeq x-t\nabla f(x)$ について
+$$
+f(x^{+})\le f(x)-t\Bigl(1-\frac{Lt}{2}\Bigr)\abs{\nabla f(x)}^{2}
+$$
+である。特に $0<t\le\frac1L$ なら $f(x^{+})\le f(x)-\frac t2\abs{\nabla f(x)}^{2}$ である。
+:::
+
+::: intuition
+$L$ 平滑な関数のグラフは、各点で、接平面に開き具合 $L$ の放物面を足したものより下にある。勾配法の 1 段は、この上からの放物面を最小にする点（$t=\frac1L$ のとき）へ進むことに当たり、上界の放物面が下がる分だけ $f$ も確実に下がる。
+:::
+
+::: proof
+**Step 1（直線への制限）.** 【主張：$f(y)-f(x)=\int_{0}^{1}\langle\nabla f(x+s(y-x)),y-x\rangle\,ds$ である。】 $v\defeq y-x$、$\varphi(s)\defeq f(x+sv)$ とおく。連鎖律（\ref{calc:multivariable-chain-rule}）から $\varphi'(s)=\langle\nabla f(x+sv),v\rangle$ である。$\nabla f$ はリプシッツ連続なので連続であり、したがって $\varphi'$ は $[0,1]$ 上で連続である。\ref{calc:fundamental-theorem}から $\varphi(1)-\varphi(0)=\int_{0}^{1}\varphi'(s)\,ds$ で、これが主張である。
+
+**Step 2（1 の証明）.** 【主張：1 次の項との差は $\frac L2\abs v^{2}$ 以下である。】 Step 1 から
+$$
+f(y)-f(x)-\langle\nabla f(x),v\rangle=\int_{0}^{1}\langle\nabla f(x+sv)-\nabla f(x),v\rangle\,ds
+$$
+である。被積分関数は、\ref{lin:cauchy-schwarz}と $L$ 平滑性から $\abs{\nabla f(x+sv)-\nabla f(x)}\,\abs v\le Ls\abs v^{2}$ 以下である。$\int_{0}^{1}Ls\,ds=\frac L2$ なので、右辺は $\frac L2\abs v^{2}$ 以下である。
+
+**Step 3（2 の証明）.** 【主張：1 に $y=x^{+}$ を代入すればよい。】 $y-x=-t\nabla f(x)$ を 1 に代入すると
+$$
+f(x^{+})\le f(x)-t\abs{\nabla f(x)}^{2}+\frac{Lt^{2}}{2}\abs{\nabla f(x)}^{2}=f(x)-t\Bigl(1-\frac{Lt}2\Bigr)\abs{\nabla f(x)}^{2}
+$$
+である。$0<t\le\frac1L$ なら $1-\frac{Lt}2\ge\frac12$ なので後半を得る。
+
+::: hypcheck
+- **$L$ 平滑性**：Step 1 で $\varphi'$ の連続性（積分で書けること）に、Step 2 で被積分関数の評価に使った。勾配が連続でさえあれば Step 1 は成り立つが、Step 2 の 2 次の上界にはリプシッツ性が要る。
+- **凸性**：使っていない。降下補題は凸でない関数でも成り立つ。
+:::
+:::
+
+## 凸でない関数での勾配法 {#opt:sec-gd-nonconvex}
+
+::: theorem 凸でない関数での勾配法 {#opt:gd-nonconvex keywords="for L-smooth f bounded below and constant step 0 < t < 2/L, f(x_k) decreases, sum |grad f(x_k)|^2 < infinity, min_{i<k} |grad f(x_i)|^2 <= (f(x_0) - f*) / (k t (1 - Lt/2)), so grad f(x_k) -> 0" index="勾配法の収束（非凸）|こうばいほうのしゅうそくひとつ" refname="凸でない関数での勾配法"}
+$f$ を $L$ 平滑で下に有界（$f^{\ast}>-\infty$）とし、一定の刻み幅 $t_{k}=t\in(0,\frac2L)$ で勾配法を行う。$c_{t}\defeq t(1-\frac{Lt}2)>0$ とおくと、
+1. $f(x_{k+1})\le f(x_{k})-c_{t}\abs{\nabla f(x_{k})}^{2}$ で、$(f(x_{k}))$ は単調減少である。
+2. すべての $k\ge1$ で
+$$
+\min_{0\le i\le k-1}\abs{\nabla f(x_{i})}^{2}\le\frac{f(x_{0})-f^{\ast}}{c_{t}\,k}
+$$
+であり、$\nabla f(x_{k})\to0$ である。
+:::
+
+::: intuition
+凸でない関数では、勾配法が大域最小点に行き着く保証はない。それでも、関数値は毎回「勾配の大きさの 2 乗」に比例する分だけ下がり、下がれる総量は $f(x_{0})-f^{\ast}$ で限られているので、勾配の大きい段をいつまでも続けることはできない。保証されるのは「いつかは平らな場所（停留点の近く）に来る」ことである。
+:::
+
+::: proof
+**Step 1（1 の証明）.** 【主張：降下補題そのものである。】 \ref{opt:descent-lemma} の 2 を $x=x_{k}$ に使えばよい。$0<t<\frac2L$ なので $c_{t}>0$ で、関数値は減る。
+
+**Step 2（和の評価）.** 【主張：$c_{t}\sum_{i=0}^{k-1}\abs{\nabla f(x_{i})}^{2}\le f(x_{0})-f^{\ast}$ である。】 Step 1 の不等式を $i=0,\dots,k-1$ について足すと、左辺の差が打ち消し合って
+$$
+c_{t}\sum_{i=0}^{k-1}\abs{\nabla f(x_{i})}^{2}\le f(x_{0})-f(x_{k})\le f(x_{0})-f^{\ast}
+$$
+を得る。最後の不等号で下に有界であることを使った。
+
+**Step 3（2 の証明）.** 【主張：最小値は平均以下である。】 $k$ 個の数の最小値はその平均以下なので、Step 2 を $c_{t}k$ で割って 2 の不等式を得る。また、Step 2 で $k\to\infty$ とすると級数 $\sum\abs{\nabla f(x_{i})}^{2}$ が収束するので、その項は $0$ に収束する。
+
+::: hypcheck
+- **$L$ 平滑性**：Step 1 で降下補題を使うのに使った。
+- **$t<\frac2L$**：Step 1 で $c_{t}>0$ に使った。$t\ge\frac2L$ では 2 次関数でも発散しうる（\ref{opt:prob-gd-step-too-large}）。
+- **下に有界であること**：Step 2 でのみ使った。
+- **凸性・最小点の存在**：使っていない。
+:::
+:::
+
+## 凸関数での収束の速さ {#opt:sec-gd-convex}
+
+::: theorem 凸関数での勾配法 {#opt:gd-convex keywords="for convex L-smooth f with a minimizer x* and constant step 0 < t <= 1/L: |x_k - x*| is nonincreasing and f(x_k) - f* <= |x_0 - x*|^2 / (2 t k); with t = 1/L, f(x_k) - f* <= L |x_0 - x*|^2 / (2k)" index="勾配法の収束（凸）|こうばいほうのしゅうそくとつ" refname="凸関数での勾配法"}
+$f$ を $L$ 平滑な凸関数とし、最小点 $x^{\ast}$ が存在するとする。一定の刻み幅 $t\in(0,\frac1L]$ で勾配法を行うと、
+1. $\abs{x_{k}-x^{\ast}}$ は $k$ について単調非増加である。
+2. すべての $k\ge1$ で
+$$
+f(x_{k})-f^{\ast}\le\frac{\abs{x_{0}-x^{\ast}}^{2}}{2tk}
+$$
+である。特に $t=\frac1L$ なら $f(x_{k})-f^{\ast}\le\frac{L\abs{x_{0}-x^{\ast}}^{2}}{2k}$ である。
+:::
+
+::: intuition
+凸関数では、接平面が大域的な下界なので、勾配の向きは必ず最小点の側を向いている（最小点から遠ざかる成分を持たない）。そのため勾配法の各段は最小点に近づき、関数値の誤差は、最小点までの距離の 2 乗の減り方で抑えられる。距離の 2 乗の減少の合計は初めの距離の 2 乗を超えられないので、誤差の和が有界になり、誤差そのものは $1/k$ の速さで減る。
+:::
+
+::: proof
+以下 $g_{k}\defeq\nabla f(x_{k})$ と書く。
+
+**Step 1（1 段の評価）.** 【主張：$f(x_{k+1})-f^{\ast}\le\frac1{2t}\bigl(\abs{x_{k}-x^{\ast}}^{2}-\abs{x_{k+1}-x^{\ast}}^{2}\bigr)$ である。】 \ref{opt:descent-lemma} の 2 と $t\le\frac1L$ から $f(x_{k+1})\le f(x_{k})-\frac t2\abs{g_{k}}^{2}$ である。凸性の 1 階の特徴付け（\ref{opt:convex-differentiable} の 1 の (b) で $x=x_{k}$、$y=x^{\ast}$）から $f(x_{k})\le f^{\ast}+\langle g_{k},x_{k}-x^{\ast}\rangle$ である。二つを合わせると
+$$
+f(x_{k+1})-f^{\ast}\le\langle g_{k},x_{k}-x^{\ast}\rangle-\frac t2\abs{g_{k}}^{2}
+$$
+である。一方、$x_{k+1}-x^{\ast}=(x_{k}-x^{\ast})-tg_{k}$ を展開すると
+$$
+\abs{x_{k+1}-x^{\ast}}^{2}=\abs{x_{k}-x^{\ast}}^{2}-2t\langle g_{k},x_{k}-x^{\ast}\rangle+t^{2}\abs{g_{k}}^{2}
+$$
+なので、$\langle g_{k},x_{k}-x^{\ast}\rangle-\frac t2\abs{g_{k}}^{2}=\frac1{2t}\bigl(\abs{x_{k}-x^{\ast}}^{2}-\abs{x_{k+1}-x^{\ast}}^{2}\bigr)$ である。これを代入して主張を得る。
+
+**Step 2（1 の証明）.** 【主張：距離は増えない。】 Step 1 の左辺は $f^{\ast}$ が最小値なので $0$ 以上である。したがって右辺も $0$ 以上で、$\abs{x_{k+1}-x^{\ast}}\le\abs{x_{k}-x^{\ast}}$ である。
+
+**Step 3（望遠鏡和）.** 【主張：$\sum_{i=1}^{k}(f(x_{i})-f^{\ast})\le\frac{\abs{x_{0}-x^{\ast}}^{2}}{2t}$ である。】 Step 1 を $k=0,\dots,k-1$ について足すと、右辺の差が打ち消し合って $\frac1{2t}\bigl(\abs{x_{0}-x^{\ast}}^{2}-\abs{x_{k}-x^{\ast}}^{2}\bigr)$ 以下になり、これは $\frac1{2t}\abs{x_{0}-x^{\ast}}^{2}$ 以下である。
+
+**Step 4（2 の証明）.** 【主張：単調性から最後の項は平均以下である。】 \ref{opt:descent-lemma} の 2 から $f(x_{i})$ は $i$ について単調非増加なので、$k(f(x_{k})-f^{\ast})\le\sum_{i=1}^{k}(f(x_{i})-f^{\ast})$ である。Step 3 と合わせ、$k$ で割って 2 を得る。
+
+::: hypcheck
+- **$L$ 平滑性と $t\le\frac1L$**：Step 1 で $f(x_{k+1})\le f(x_{k})-\frac t2\abs{g_{k}}^{2}$ に、Step 4 で単調性に使った。
+- **凸性**：Step 1 の 1 階の下界でのみ使った。これが「勾配が最小点の側を向く」ことの正確な形である。
+- **最小点の存在**：Step 1 で $x^{\ast}$ を使うのに使った。最小点がなくても、任意の点 $z$ について $f(x_{k})-f(z)\le\frac{\abs{x_{0}-z}^{2}}{2tk}$ が同じ証明で成り立つ。
+:::
+:::
+
+## 強凸関数での線形収束 {#opt:sec-gd-strongly-convex}
+
+::: theorem 強凸関数での勾配法 {#opt:gd-strongly-convex keywords="for mu-strongly convex L-smooth f: mu <= L, the Polyak-Lojasiewicz inequality |grad f(x)|^2 >= 2 mu (f(x) - f*), and gradient descent with t = 1/L gives f(x_k) - f* <= (1 - mu/L)^k (f(x_0) - f*) and |x_k - x*|^2 <= (2/mu)(1 - mu/L)^k (f(x_0) - f*)" index="線形収束|せんけいしゅうそく, ポリャク–ウォヤシェヴィチの不等式|ぽりゃくうぉやしぇう゛ぃちのふとうしき, 条件数（最適化）|じょうけんすうさいてきか" refname="強凸関数での勾配法"}
+$f$ を $L$ 平滑で $\mu$ 強凸とする。このとき最小点 $x^{\ast}$ がただ一つ存在し、
+1. $\mu\le L$ である。
+2. （**ポリャク–ウォヤシェヴィチの不等式**）すべての $x$ で $\abs{\nabla f(x)}^{2}\ge2\mu\bigl(f(x)-f^{\ast}\bigr)$ である。
+3. 刻み幅 $t=\frac1L$ の勾配法は、すべての $k$ で
+$$
+f(x_{k})-f^{\ast}\le\Bigl(1-\frac\mu L\Bigr)^{k}\bigl(f(x_{0})-f^{\ast}\bigr),\qquad\abs{x_{k}-x^{\ast}}^{2}\le\frac2\mu\Bigl(1-\frac\mu L\Bigr)^{k}\bigl(f(x_{0})-f^{\ast}\bigr)
+$$
+を満たす。
+:::
+
+::: intuition
+強凸関数は下から放物面で、$L$ 平滑な関数は上から放物面で挟まれる。二つの開き具合の比 $\kappa\defeq\frac L\mu$（**条件数**）が $1$ に近いほど関数は丸いお椀に近く、勾配はまっすぐ最小点を指す。各段で誤差は一定の割合 $1-\frac1\kappa$ 倍以下になるので、誤差を $\varepsilon$ 倍にするのに必要な反復回数はおよそ $\kappa\log\frac1\varepsilon$ である。
+:::
+
+::: proof
+**Step 1（最小点の存在と一意性）.** 【主張：既に示した。】 \ref{opt:convex-minimizers} の 4 を $S=\R^{n}$ に使えばよい。$\nabla f(x^{\ast})=0$ であることは同じ定理の 3 による。
+
+**Step 2（1 の証明）.** 【主張：下からの放物面は上からの放物面を超えない。】 \ref{opt:convex-differentiable} の 2 と \ref{opt:descent-lemma} の 1 から、すべての $x\neq y$ で
+$$
+\frac\mu2\abs{y-x}^{2}\le f(y)-f(x)-\langle\nabla f(x),y-x\rangle\le\frac L2\abs{y-x}^{2}
+$$
+であり、$\abs{y-x}^{2}>0$ で割って $\mu\le L$ を得る。
+
+**Step 3（2 の証明）.** 【主張：下からの放物面の最小値を比べる。】 \ref{opt:convex-differentiable} の 2 から、すべての $y$ で $f(y)\ge f(x)+\langle\nabla f(x),y-x\rangle+\frac\mu2\abs{y-x}^{2}$ である。右辺は $y$ の 2 次関数で、平方完成
+$$
+\langle\nabla f(x),y-x\rangle+\frac\mu2\abs{y-x}^{2}=\frac\mu2\Bigl\lvert y-x+\frac1\mu\nabla f(x)\Bigr\rvert^{2}-\frac1{2\mu}\abs{\nabla f(x)}^{2}
+$$
+から、右辺は $f(x)-\frac1{2\mu}\abs{\nabla f(x)}^{2}$ 以上である。$y=x^{\ast}$ とすれば $f^{\ast}\ge f(x)-\frac1{2\mu}\abs{\nabla f(x)}^{2}$ で、これは 2 である。
+
+**Step 4（関数値の線形収束）.** 【主張：誤差は毎段 $1-\frac\mu L$ 倍以下になる。】 \ref{opt:descent-lemma} の 2（$t=\frac1L$）と 2 から
+$$
+f(x_{k+1})-f^{\ast}\le f(x_{k})-f^{\ast}-\frac1{2L}\abs{\nabla f(x_{k})}^{2}\le\Bigl(1-\frac\mu L\Bigr)\bigl(f(x_{k})-f^{\ast}\bigr)
+$$
+である。1 から $0\le1-\frac\mu L<1$ で、これを繰り返して 3 の第 1 式を得る。
+
+**Step 5（点の収束）.** 【主張：距離は関数値の誤差で抑えられる。】 \ref{opt:convex-differentiable} の 2 を $x=x^{\ast}$、$y=x_{k}$ に使い、$\nabla f(x^{\ast})=0$ を使うと $f(x_{k})-f^{\ast}\ge\frac\mu2\abs{x_{k}-x^{\ast}}^{2}$ である。Step 4 と合わせて 3 の第 2 式を得る。
+
+::: hypcheck
+- **強凸性**：Step 1 で最小点の存在に、Step 2・Step 3・Step 5 で下からの放物面に使った。
+- **$L$ 平滑性**：Step 2 と Step 4 で上からの放物面に使った。
+- **$\R^{n}$ 全体で定義されていること**：Step 1 で $S=\R^{n}$ として最小点の存在に使い、Step 3 で $y=x^{\ast}$ が定義域に入ることに使った。
+- **凸性そのもの（強凸性の代わりに）**：Step 4 で使ったのは 2 の不等式だけである。したがって 3 の第 1 式は、2 を満たす（凸とは限らない）$L$ 平滑な関数でも成り立つ。
+:::
+:::
+
+::: example 2 次関数での勾配法 {#opt:gd-quadratic-example}
+$0<\mu<L$ として $f(x)\defeq\frac12(\mu x_{1}^{2}+Lx_{2}^{2})$ を考える。$\nabla f(x)=(\mu x_{1},Lx_{2})$ なので $f$ は $L$ 平滑で $\mu$ 強凸、$x^{\ast}=0$、$f^{\ast}=0$ である。刻み幅 $t$ の勾配法は
+$$
+x_{k+1}=\bigl((1-t\mu)x_{k,1},\ (1-tL)x_{k,2}\bigr)
+$$
+となる。$t=\frac1L$ なら第 2 成分は 1 段で $0$ になり、第 1 成分は $(1-\frac\mu L)^{k}x_{0,1}$ である。したがって $x_{0,1}\neq0$ なら $k\ge1$ で $f(x_{k})=\frac\mu2(1-\frac\mu L)^{2k}x_{0,1}^{2}$ で、誤差の減る割合 $(1-\frac\mu L)^{2}$ は \ref{opt:gd-strongly-convex} の評価 $1-\frac\mu L$ と同じ程度であり、条件数 $\kappa=\frac L\mu$ が大きいと収束が遅いことが実際に起こる。一定の刻み幅の中で両成分の縮小率の大きい方 $\max(\abs{1-t\mu},\abs{1-tL})$ を最小にするのは $t=\frac2{\mu+L}$ で、その値は $\frac{\kappa-1}{\kappa+1}$ である。どの $t$ を選んでも、二つの成分のどちらかは $\frac{\kappa-1}{\kappa+1}$ 倍以上でしか縮まない。
+:::
+
+::: intuition
+細長いお椀（$\kappa$ が大きい）では、勾配は谷の壁の方を向き、谷底に沿った方向の成分が小さい。急な壁の方向に合わせて小さい刻み幅をとらざるをえないので、なだらかな谷底方向にはなかなか進めない。これが勾配法の遅さの典型的な原因である。
+:::
+
+## 刻み幅の選び方 {#opt:sec-gd-armijo}
+
+::: theorem アルミホのバックトラッキング {#opt:armijo keywords="Armijo condition f(x - t g) <= f(x) - c t |g|^2; backtracking t = t_bar beta^j with the smallest j; for L-smooth f the condition holds for all t <= 2(1 - c)/L, so the accepted step satisfies t_k >= min(t_bar, 2 beta (1 - c)/L); with c >= 1/2 and convex f the O(1/k) rate holds without knowing L" index="アルミホ条件|あるみほじょうけん, バックトラッキング|ばっくとらっきんぐ, 直線探索|ちょくせんたんさく" refname="アルミホのバックトラッキング"}
+定数 $\bar t>0$、$0<\beta<1$、$0<c<1$ を固定する。点 $x$ で $g\defeq\nabla f(x)$ とし、$t=\bar t,\bar t\beta,\bar t\beta^{2},\dots$ の順に**アルミホ条件**
+$$
+f(x-tg)\le f(x)-ct\abs g^{2}
+$$
+を調べ、初めて満たした $t$ を刻み幅とする。$f$ が $L$ 平滑なら、
+1. アルミホ条件は $0<t\le\frac{2(1-c)}L$ のすべての $t$ で成り立ち、探索は有限回で終わり、選ばれた刻み幅は $t\ge t_{\min}\defeq\min\bigl(\bar t,\frac{2\beta(1-c)}L\bigr)$ を満たす。
+2. この刻み幅で勾配法を行い、$f$ が下に有界なら、$\min_{0\le i\le k-1}\abs{\nabla f(x_{i})}^{2}\le\frac{f(x_{0})-f^{\ast}}{c\,t_{\min}\,k}$ である。
+3. さらに $c\ge\frac12$ で、$f$ が凸で最小点 $x^{\ast}$ を持つなら、$f(x_{k})-f^{\ast}\le\frac{\abs{x_{0}-x^{\ast}}^{2}}{2t_{\min}k}$ である。
+:::
+
+::: intuition
+刻み幅を大きめから試し、関数値が「勾配から期待される減少の $c$ 倍」以上減るまで半分（$\beta$ 倍）ずつ縮める。降下補題から、十分小さい刻み幅では必ず条件が満たされ、しかも縮めすぎることもない。利点は、$L$ を知らなくても、$L$ を知っているときと同じ程度の速さが保証されることである。
+:::
+
+::: proof
+**Step 1（1 の証明）.** 【主張：降下補題から十分条件が出る。】 \ref{opt:descent-lemma} の 2 から $f(x-tg)\le f(x)-t(1-\frac{Lt}2)\abs g^{2}$ である。$t\le\frac{2(1-c)}L$ なら $1-\frac{Lt}2\ge c$ なので、アルミホ条件が成り立つ。$\bar t\beta^{j}\to0$ なので、ある $j$ で $\bar t\beta^{j}\le\frac{2(1-c)}L$ となり、探索は遅くともそこで終わる。選ばれた $t$ が $\bar t$ でなければ、その一つ前の $\frac t\beta$ は条件を満たさなかったので、前半から $\frac t\beta>\frac{2(1-c)}L$、すなわち $t>\frac{2\beta(1-c)}L$ である。どちらの場合も $t\ge t_{\min}$ である。
+
+**Step 2（2 の証明）.** 【主張：\ref{opt:gd-nonconvex} と同じ議論である。】 $k$ 段目の刻み幅を $t_{k}$ とすると、アルミホ条件と 1 から $f(x_{k+1})\le f(x_{k})-ct_{k}\abs{\nabla f(x_{k})}^{2}\le f(x_{k})-ct_{\min}\abs{\nabla f(x_{k})}^{2}$ である。これを $k$ 段分足し、\ref{opt:gd-nonconvex} の Step 2・Step 3 と同様に評価すればよい。
+
+**Step 3（3 の証明）.** 【主張：可変の刻み幅で \ref{opt:gd-convex} の議論を行う。】 $c\ge\frac12$ なので、アルミホ条件から $f(x_{k+1})\le f(x_{k})-\frac{t_{k}}2\abs{g_{k}}^{2}$ である。\ref{opt:gd-convex} の Step 1 の議論で $t$ を $t_{k}$ に置き換えると $f(x_{k+1})-f^{\ast}\le\frac1{2t_{k}}\bigl(\abs{x_{k}-x^{\ast}}^{2}-\abs{x_{k+1}-x^{\ast}}^{2}\bigr)$ を得る。両辺に $t_{k}$ を掛けて $k=0,\dots,k-1$ について足すと
+$$
+\sum_{i=0}^{k-1}t_{i}\bigl(f(x_{i+1})-f^{\ast}\bigr)\le\frac12\abs{x_{0}-x^{\ast}}^{2}
+$$
+である。$f(x_{i})$ は単調非増加なので左辺は $\bigl(\sum_{i=0}^{k-1}t_{i}\bigr)(f(x_{k})-f^{\ast})\ge kt_{\min}(f(x_{k})-f^{\ast})$ 以上であり、3 を得る。
+
+::: hypcheck
+- **$L$ 平滑性**：Step 1 でのみ使った。アルゴリズム自体は $L$ を使わない。$L$ は保証される刻み幅の下限 $t_{\min}$ に現れるだけである。
+- **$c<1$**：Step 1 で $\frac{2(1-c)}L>0$ に使った。
+- **$c\ge\frac12$**：Step 3 で $\frac{t_{k}}2$ の減少量を得るのに使った。$0<c<\frac12$ でも、定数を変えれば $O(1/k)$ の評価が得られる（ここでは扱わない）。
+- **凸性と最小点の存在**：Step 3 でのみ使った。
+:::
+:::
+
+## 加速法と下界 {#opt:sec-gd-acceleration}
+
+凸で $L$ 平滑な関数について、\ref{opt:gd-convex} の $O(1/k)$ は改善できる。ネステロフは、前の点との差を使って勾配を評価する点をずらす方法（加速勾配法）で、$f(x_{k})-f^{\ast}=O\bigl(L\abs{x_{0}-x^{\ast}}^{2}/k^{2}\bigr)$ を示した（ここでは証明しない。Yu. E. Nesterov, A method of solving a convex programming problem with convergence rate $O(1/k^{2})$, Dokl. Akad. Nauk SSSR 269 (1983), no. 3, 543–547。2026-12-16 に Math-Net.ru の書誌情報を検索で確認した）。
+
+逆に、$x_{k}\in x_{0}+\operatorname{span}\{\nabla f(x_{0}),\dots,\nabla f(x_{k-1})\}$ となるどの方法についても、$1\le k\le\frac{n-1}2$ なら、$L$ 平滑な凸関数（3 重対角行列の 2 次関数）で
+$$
+f(x_{k})-f^{\ast}\ge\frac{3L\abs{x_{0}-x^{\ast}}^{2}}{32(k+1)^{2}}
+$$
+となるものがあることが知られている（ここでは証明しない。Yu. Nesterov, Introductory Lectures on Convex Optimization, Kluwer, 2004 の定理 2.1.7 とされる。2026-12-16 に検索で確認したのは、この定理を引用する大学の講義資料などの二次文献の記述で、原著の該当箇所は確認していない）。したがって次数 $1/k^{2}$ は、勾配の情報だけを使う方法としては改善できない。勾配法の $1/k$ と加速法の $1/k^{2}$ の差は、強凸の場合には反復回数 $\kappa\log\frac1\varepsilon$ と $\sqrt\kappa\log\frac1\varepsilon$ の差として現れることが一般に知られている（ここでは証明しない）。
+
+## 問題 {#opt:sec-gd-problems}
+
+::: problem {#opt:prob-gd-step-too-large}
+$f(x)=\frac L2x^{2}$（$x\in\R$）に一定の刻み幅 $t$ の勾配法を使う。$x_{0}\neq0$ のとき、$t<\frac2L$ なら $x_{k}\to0$、$t=\frac2L$ なら $x_{k}$ は $\pm x_{0}$ を往復し、$t>\frac2L$ なら $\abs{x_{k}}\to\infty$ となることを示せ。
+:::
+
+::: solution
+$f'(x)=Lx$ なので $x_{k+1}=x_{k}-tLx_{k}=(1-tL)x_{k}$、したがって $x_{k}=(1-tL)^{k}x_{0}$ である。$0<t<\frac2L$ なら $\abs{1-tL}<1$ で $x_{k}\to0$、$t=\frac2L$ なら $1-tL=-1$ で $x_{k}=(-1)^{k}x_{0}$、$t>\frac2L$ なら $\abs{1-tL}>1$ で $\abs{x_{k}}\to\infty$ である。したがって \ref{opt:gd-nonconvex} の条件 $t<\frac2L$ は、一定の刻み幅については改善できない。
+:::
+
+::: problem {#opt:prob-gd-exact-line-search}
+$A$ を正定値対称行列、$f(x)=\frac12x^{\top}Ax-b^{\top}x$ とする。各段で $t_{k}$ を $t\mapsto f(x_{k}-t\nabla f(x_{k}))$ の最小点に選ぶ（厳密な直線探索）と、$g_{k}\defeq\nabla f(x_{k})\neq0$ のとき $t_{k}=\frac{g_{k}^{\top}g_{k}}{g_{k}^{\top}Ag_{k}}$ で、$\langle g_{k+1},g_{k}\rangle=0$ となることを示せ。
+:::
+
+::: solution
+$\nabla f(x)=Ax-b$ なので、$\psi(t)\defeq f(x_{k}-tg_{k})=f(x_{k})-tg_{k}^{\top}g_{k}+\frac{t^{2}}2g_{k}^{\top}Ag_{k}$ である。$g_{k}^{\top}Ag_{k}>0$ なので $\psi$ は上に開いた 2 次関数で、$\psi'(t)=-g_{k}^{\top}g_{k}+tg_{k}^{\top}Ag_{k}=0$ の $t_{k}=\frac{g_{k}^{\top}g_{k}}{g_{k}^{\top}Ag_{k}}$ で最小になる。一方、連鎖律から $\psi'(t)=-\langle\nabla f(x_{k}-tg_{k}),g_{k}\rangle$ なので、$\psi'(t_{k})=0$ は $\langle g_{k+1},g_{k}\rangle=0$ を意味する。連続する探索方向が直交するので、細長い等高線の上では点列はジグザグに進む。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{opt:descent-lemma} と \ref{opt:gd-nonconvex} は凸性を使わない。\ref{opt:gd-strongly-convex} の 3 の第 1 式で使ったのはポリャク–ウォヤシェヴィチの不等式（2）だけで、強凸性はそれを導くためにだけ使った。この不等式は凸でない関数でも成り立ちうるので、線形収束はより広いクラスで成り立つ（H. Karimi, J. Nutini, M. Schmidt, Linear convergence of gradient and proximal-gradient methods under the Polyak–Łojasiewicz condition, arXiv:1608.04636, 2016 は、凸性を仮定せずにこの形の線形収束を述べている。2026-12-16 に要旨を検索で確認し、本文の例は確認していない）。\ref{opt:gd-convex} の最小点の存在は、比較の点 $z$ を任意にとれば不要である。
+
+**変形と一般化.** 刻み幅をユークリッド距離ではなく別の距離で測ると、ミラー降下法や前処理付き勾配法になる。前処理行列 $P$ を使う $x_{k+1}=x_{k}-tP^{-1}\nabla f(x_{k})$ は、座標を $P^{1/2}$ で変換した関数への勾配法で、条件数が $P^{-1/2}\nabla^{2}fP^{-1/2}$ の条件数に置き換わる。$P=\nabla^{2}f(x_{k})$ と毎段変えるのがニュートン法で、次のページで扱う。勾配の代わりに不偏な推定量を使うのが確率的勾配法で、刻み幅を減らしていく必要がある。
+
+**高い視点から.** 勾配法は、勾配流 $\dot x=-\nabla f(x)$ という常微分方程式をオイラー法（\ref{num:page-one-step}）で離散化したものである。勾配流に沿って $\frac d{ds}f(x(s))=-\abs{\nabla f}^{2}\le0$ で、降下補題はその離散版が刻み幅 $\frac2L$ 未満で保たれることを述べている。刻み幅の上限 $\frac2L$ は、2 次関数 $\frac L2x^{2}$ に対する陽的オイラー法の安定性の条件そのもので、細長いお椀（条件数の大きな問題）が遅いことは、硬い方程式（\ref{num:page-stiff}）で陽的解法の刻み幅が最も速い成分に縛られることと同じ現象である。比喩で言えば、勾配法は霧の中で足元の傾きだけを頼りに山を下る登山者で、$L$ は「どれだけ歩けば傾きが変わってしまうか」、条件数は谷の細長さである。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
