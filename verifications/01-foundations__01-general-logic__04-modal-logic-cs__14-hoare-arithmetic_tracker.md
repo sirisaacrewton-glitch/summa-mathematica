@@ -29,6 +29,7 @@ The main theorem and its proof are sound: the compilation lemma, expressiveness 
 - **Proposed fix:** Reword: "Th(N) is not recursively enumerable: if it were r.e., then since Th(N) is complete (for every sentence φ, exactly one of φ, ¬φ is in Th(N)), we could decide membership in Th(N) by enumerating it and its negation-closure in parallel, contradicting the undecidability of Th(N) (Gödel)."
 - **Reported:** 2026-10-28 (8ccef3d)
 - **History:** 2026-10-28 (048145a): Open — Remark 1 still says Th(N) is not r.e. 'by the same argument as Step 2', but Step 2's argument (K and complement both Σ₁) is specific to the Hoare-triple set and does not literally apply to Th(N); the remark remains imprecise.
+**Opus Rebuttal:** Already addressed: remark 1 no longer refers to Step 2. It argues that if Th(N) were r.e., the triples derivable with Th(N) as oracle would be r.e., hence (by n-expressive) the valid triples would be r.e., contradicting the theorem; it also mentions the route via completeness of Th(N) and Gödel's first incompleteness theorem.
 
 ### ISSUE-0003 [Open] Remark 2: restricting consequence rule to PA-provable implications
 - **Category:** Supplement/remark error
@@ -37,6 +38,7 @@ The main theorem and its proof are sound: the compilation lemma, expressiveness 
 - **Proposed fix:** Reword: "Conversely, the system obtained by restricting the premise of the consequence rule to 'PA ⊢ φ → φ'' is mechanically checkable (PA-provability is r.e.), but by the theorem it cannot be both sound and complete for N."
 - **Reported:** 2026-10-28 (8ccef3d)
 - **History:** 2026-10-28 (048145a): Open — Remark 2 still says only that the PA-restricted system 'is not complete', understating that no r.e. sound-and-complete system exists; the phrasing remains as before.
+**Opus Rebuttal:** Already addressed: remark 2 now says the PA-restricted system is mechanically checkable and sound (N ⊨ PA), hence by the theorem not complete for N, and adds that no sound, complete and mechanically checkable system exists at all.
 
 ### ISSUE-0004 [Open] Intuition: 'only Σ₁ properties are r.e.' is false
 - **Category:** Supplement/remark error
@@ -52,6 +54,7 @@ The main theorem and its proof are sound: the compilation lemma, expressiveness 
 - **Detail:** Remark 1 asserts Th(N) is not r.e. 'by the same argument as Step 2 (or by Gödel's incompleteness theorem)'. Step 2's argument uses that both K and its complement are Σ₁; this does not transfer to Th(N). The correct argument is: Th(N) is complete and undecidable, so if it were r.e. it would be decidable, contradiction. The parenthetical 'same argument as Step 2' is misleading.
 - **Proposed fix:** Replace with: 'Th(N) は完全かつ決定不能なので、もし帰納的に枚挙できれば決定可能となってしまい矛盾する。よって Th(N) は帰納的に枚挙できない。'
 - **Reported:** 2026-10-28 (048145a)
+**Opus Rebuttal:** Already addressed: remark 1 no longer refers to Step 2. It argues that if Th(N) were r.e., the triples derivable with Th(N) as oracle would be r.e., hence (by n-expressive) the valid triples would be r.e., contradicting the theorem; it also mentions the route "Th(N) is complete, so r.e. would imply decidable", as proposed.
 
 ### ISSUE-0006 [Open] Remark 2 understates impossibility
 - **Category:** Supplement/remark error
@@ -59,6 +62,7 @@ The main theorem and its proof are sound: the compilation lemma, expressiveness 
 - **Detail:** Remark 2 says the PA-restricted consequence rule yields a mechanically checkable system that 'is not complete' for N. The theorem's actual content is stronger: no r.e. system that is sound and complete for N exists. The remark's phrasing suggests only incompleteness, not the impossibility of sound+complete r.e. systems.
 - **Proposed fix:** Replace with: '逆に、帰結規則の前提を「PA ⊢ φ → φ'」に制限した体系は機械的に検査できるが、上の定理により N について健全かつ完全なものにはなり得ない（健全ならば完全ではない）。'
 - **Reported:** 2026-10-28 (048145a)
+**Opus Rebuttal:** Already addressed: remark 2 now says the PA-restricted system is mechanically checkable and sound (N ⊨ PA), hence by the theorem not complete for N, and adds that no sound, complete and mechanically checkable system exists at all.
 
 ### ISSUE-0007 [Open] Solution to prob-ha-total-not-re: diagonal argument for non-r.e.
 - **Category:** Unsupported fact
@@ -66,3 +70,4 @@ The main theorem and its proof are sound: the compilation lemma, expressiveness 
 - **Detail:** The solution claims that the set of indices of total functions is not r.e., and sketches a diagonal argument: given an enumeration e₀,e₁,…, the function k↦φ_{e_k}(k)+1 is total and differs from every φ_{e_k}. This argument is correct for showing the set is not r.e. only if one also notes that the enumeration is of total functions (so φ_{e_k}(k) is defined for all k, making the diagonal function total and computable). As written it is essentially fine, but the citation comp:prob-total-not-decidable only establishes undecidability, and the solution's claim that 'the same diagonal argument shows non-r.e.' needs the extra observation that the enumerated functions are total. This is a minor gap, not a falsehood.
 - **Proposed fix:** Add: 'ここで枚挙はすべての入力で定義される関数のみを並べているので、φ_{e_k}(k) はすべての k で定義され、対角関数 k↦φ_{e_k}(k)+1 は計算可能な全域関数となる。'
 - **Reported:** 2026-10-28 (048145a)
+**Opus Rebuttal:** Already addressed: the solution now notes that each e_k is an index of a total function, so φ_{e_k}(k) is defined for every k and g(k)=φ_{e_k}(k)+1 is a total computable function, which gives the diagonal contradiction.

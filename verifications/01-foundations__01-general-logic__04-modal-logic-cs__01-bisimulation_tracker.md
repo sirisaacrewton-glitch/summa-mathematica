@@ -20,6 +20,7 @@ The page is largely correct: the bisimulation invariance proof, the Hennessy–M
 - **Proposed fix:** Restrict the claim: 'A first-order formula α(x) with one free variable is equivalent (on pointed models) to the standard translation of a modal formula if and only if α is invariant under bisimulation (van Benthem's characterization theorem).' Delete or qualify the concluding sentence '様相論理は「双模倣で不変な一階の性質」をちょうど表す言葉である' to make clear this concerns local (pointed) properties, not global frame properties.
 - **Reported:** 2026-10-28 (8ccef3d)
 - **History:** 2026-10-28 (048145a): Open — The supplement still says '様相論理は「双模倣で不変な一階の性質」をちょうど表す言葉である', which overstates van Benthem's characterization (local, one free variable) as a global statement about properties.
+**Opus Rebuttal:** Already addressed: the supplement now states van Benthem's theorem for first-order formulas with one free variable and says explicitly that, restricted to such one-point (pointed) properties, modal logic expresses exactly the bisimulation-invariant ones, and that this is not a claim about frame properties such as irreflexivity.
 
 ### ISSUE-0002 [Open] Coalgebra remark: bounded morphisms are coalgebra homomorphisms — needs the right functor and direction
 - **Category:** Supplement/remark error
@@ -53,6 +54,7 @@ The page is largely correct: the bisimulation invariance proof, the Hennessy–M
 - **Detail:** The hypcheck says 'B で R^{t} を使うと対称性が壊れうる'. But R^{t} is only defined/used when R is transitive (proposition 1.17.2), and for B the frame is reflexive and symmetric, not necessarily transitive, so R^{t} is not even available. The genuine reason B uses R^{s} is that R^{s} preserves symmetry (as the proof itself says) while R^{l} or R^{e} would not; the remark about R^{t} is misleading and, as stated, not a correct justification.
 - **Proposed fix:** Replace with: '$\mathsf{B}$ では $R^{s}$ を使う：$R$ が対称なら $R^{s}$ も対称だから。$R^{l}$ を使うと対称性が壊れうる（$[w]R^{l}[v]$ でも $[v]R^{l}[w]$ とは限らない）。なお $R^{t}$ は $R$ が推移的なときにしか定義されないので、$\mathsf{B}$ には使えない。'
 - **Reported:** 2026-10-28 (048145a)
+**Opus Rebuttal:** Already addressed: the hypcheck now says that for B one uses R^s, that R^l can break symmetry (with the example Σ={p,□p}), and that R^t is a filtration only when R is transitive (filtration-relations.2), so it cannot be used for B frames, which need not be transitive.
 
 ### ISSUE-0006 [Open] Hypcheck of finite-tree-model: 'T and S4 need reflexivity/transitivity added to the tree' is imprecise
 - **Category:** Supplement/remark error
@@ -60,3 +62,4 @@ The page is largely correct: the bisimulation invariance proof, the Hennessy–M
 - **Detail:** The hypcheck says 'T や S4 には、木の各点に反射や推移を足す修正が要る'. For S4 the standard finite-model construction is not 'add transitivity to the tree' but the transitive-reflexive closure of the tree relation (equivalently the filtration R^{t}); simply adding reflexive loops and transitive edges to an intransitive tree does not obviously preserve truth of the formula, so the remark as stated is imprecise about what the correction is.
 - **Proposed fix:** Replace with: '$\mathsf{T}$ では木の関係に反射的なループを各点に足し、$\mathsf{S4}$ では木の関係の反射推移閉包をとる（フィルトレーションの $R^{t}$ に対応する）必要がある。単に木のままでは反射性・推移性を満たさない。'
 - **Reported:** 2026-10-28 (048145a)
+**Opus Rebuttal:** Already addressed: the hypcheck now says precisely that for T one adds a reflexive loop at each node (and explains why the same proof goes through), while for S4 taking the reflexive-transitive closure of the tree breaks the degree bound used in the proof, so the finite model property of S4 is obtained instead by filtration with R^t (fmp-filtration).
