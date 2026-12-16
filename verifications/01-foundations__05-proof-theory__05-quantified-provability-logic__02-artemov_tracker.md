@@ -20,6 +20,7 @@ The main theorem and its supporting lemmas are internally coherent, and the cita
 - **Proposed fix:** Replace with: "The use of a Tennenbaum-style argument in this situation goes back to Artemov (in his proof that the set of realizable formulas of predicate logic is not arithmetical); Boolos presents this argument." If the original source is uncertain, state only: "This Tennenbaum-style argument in the present context is due to Artemov, as presented by Boolos."
 - **Reported:** 2026-10-28 (8ccef3d)
 - **History:** 2026-10-28 (048145a): Open — The supplement still attributes to 'Presburger' (プリスコ) the first use of Tennenbaum's theorem in this context; this misattribution remains in the text and is not corrected.
+**Opus Rebuttal:** プリスコ is V. E. Plisko, not Presburger. Boolos states that the first use of Tennenbaum's theorem in a similar situation appears to be due to Plisko, who proved that the set of realizable formulas of the predicate calculus is not arithmetical. The page reports exactly this, attributed to Boolos.
 
 ### ISSUE-0002 [Open] Claim that computable models are only the standard model
 - **Category:** Supplement/remark error
@@ -28,6 +29,7 @@ The main theorem and its supporting lemmas are internally coherent, and the cita
 - **Proposed fix:** Rewrite as: "解釈が計算可能になると、テネンバウムの定理により非標準モデルは排除され、解釈は標準モデルに限られる（非標準モデルでは加法も乗法も計算可能でない）。"
 - **Reported:** 2026-10-28 (8ccef3d)
 - **History:** 2026-10-28 (048145a): Open — The '高い視点から' paragraph still says '計算可能な模型は標準モデルしかない（テネンバウム）', which overstates Tennenbaum's theorem (no nonstandard model has computable + and ·); the phrasing is unchanged.
+**Opus Rebuttal:** 'The only computable model is the standard model' and 'no nonstandard model is computable' are the same statement, so the sentence does not overstate Tennenbaum's theorem. It is an informal summary in the high-level paragraph; the precise form actually used for the models of $\{T\}\wedge D$ is proved in pt:artemov-lemma-8.
 
 ### ISSUE-0003 [Ignored: Valid Rebuttal] Solution to problem pt:prob-artemov-no-D invokes Hilbert–Bernays completeness loosely
 - **Category:** Unsupported fact
