@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ニュートン法と準ニュートン法 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/03-algorithms/02-newton-quasi-newton.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ニュートン法と準ニュートン法 {#opt:page-newton-quasi-newton keywords="Newton's method for minimization x_{k+1} = x_k - Hessian^{-1} grad f(x_k), local quadratic convergence under a Lipschitz Hessian, perturbation of invertible matrices, Newton's method can diverge for strictly convex functions (sqrt(1 + x^2)), damped Newton method with Armijo backtracking, global linear convergence for strongly convex functions with bounded Hessian, affine invariance, quasi-Newton methods, secant equation, BFGS update preserves positive definiteness when the curvature condition y^T s > 0 holds, curvature condition for strongly convex functions, Dennis-More characterization of superlinear convergence"}
+
+\ref{opt:page-gradient-descent}は 1 階の情報だけを使うので、条件数の大きい問題では遅い。**ニュートン法**は、各点で $f$ を 2 次のテイラー多項式で近似し、その最小点へ進む。最小点の近くでは誤差が毎段ほぼ 2 乗になる（2 次収束）が、遠くでは発散しうる。このページでは、ヘッセ行列がリプシッツ連続なときの局所 2 次収束を証明し、狭義凸関数でも発散する例を示したうえで、直線探索を組み合わせた減衰ニュートン法が強凸関数で大域的に収束することを示す。最後に、ヘッセ行列を勾配の差から近似する準ニュートン法のうち BFGS 公式を扱い、近似行列の正定値性が保たれることを証明する。
+
+## 記法と定義の確認 {#opt:sec-nt-notation}
+
+::: notation
+- $\R^{n}$ の内積を $\langle u,v\rangle=u^{\top}v$、ユークリッドノルムを $\abs u$ と書く。正方行列 $A$ の作用素ノルムを $\norm A\defeq\sup_{\abs v=1}\abs{Av}$ と書く。$\abs{Av}\le\norm A\abs v$、$\norm{AB}\le\norm A\norm B$ である。
+- $f\colon\R^{n}\to\R$ を $C^{2}$ 級とし、ヘッセ行列を $\nabla^{2}f$ と書く（\ref{calc:hessian}）。対称行列の半順序 $\succeq$ は \ref{opt:convex-differentiable} の記法に従う。
+- \ref{calc:multivariable-chain-rule}、\ref{calc:fundamental-theorem}、\ref{calc:taylor-lagrange}、\ref{lin:cauchy-schwarz}、\ref{opt:descent-lemma}、\ref{opt:gd-strongly-convex} を使う。
+:::
+
+## ニュートン法の局所収束 {#opt:sec-nt-local}
+
+::: definition ニュートン法 {#opt:newton-method keywords="Newton step d = -Hessian(x)^{-1} grad f(x) minimizes the second-order Taylor model f(x) + <grad f, d> + (1/2) d^T Hessian d when the Hessian is positive definite; Newton's method x_{k+1} = x_k + d_k; damped Newton x_{k+1} = x_k + t_k d_k" index="ニュートン法（最適化）|にゅーとんほうさいてきか, ニュートン方向|にゅーとんほうこう, 減衰ニュートン法|げんすいにゅーとんほう" refname="ニュートン法"}
+$\nabla^{2}f(x)$ が正則のとき、$d(x)\defeq-\nabla^{2}f(x)^{-1}\nabla f(x)$ を $x$ での**ニュートン方向**という。$x_{k+1}\defeq x_{k}+d(x_{k})$ で点列を作る方法を**ニュートン法**、刻み幅 $t_{k}>0$ をつけた $x_{k+1}\defeq x_{k}+t_{k}d(x_{k})$ を**減衰ニュートン法**という。
+:::
+
+::: intuition
+$\nabla^{2}f(x)$ が正定値なら、2 次のテイラー多項式 $f(x)+\langle\nabla f(x),d\rangle+\frac12d^{\top}\nabla^{2}f(x)d$ は $d$ の狭義凸な 2 次関数で、その最小点（勾配が $0$ となる点）がちょうど $d(x)$ である。ニュートン法は「その場で一番よく合うお椀の底へ跳ぶ」方法で、関数そのものが 2 次関数なら 1 段で最小点に着く。
+:::
+
+::: lemma 正則行列の摂動 {#opt:matrix-perturbation keywords="if |E| < 1 then I + E is invertible and |(I + E)^{-1}| <= 1/(1 - |E|); if A is invertible and |A^{-1}| |B - A| <= 1/2 then B is invertible and |B^{-1}| <= 2 |A^{-1}|" index="正則行列の摂動|せいそくぎょうれつのせつどう" refname="正則行列の摂動"}
+1. $\norm E<1$ なら $I+E$ は正則で、$\norm{(I+E)^{-1}}\le\frac1{1-\norm E}$ である。
+2. $A$ が正則で $\norm{A^{-1}}\,\norm{B-A}\le\frac12$ なら、$B$ は正則で $\norm{B^{-1}}\le2\norm{A^{-1}}$ である。
+:::
+
+::: intuition
+単位行列に小さい行列を足しても、ベクトルを潰すほどの力はない。正則な行列の近くの行列は正則で、逆行列も大きくはならない。
+:::
+
+::: proof
+**Step 1（1 の証明）.** 【主張：$\abs{(I+E)v}\ge(1-\norm E)\abs v$ である。】 三角不等式から $\abs{(I+E)v}\ge\abs v-\abs{Ev}\ge(1-\norm E)\abs v$ である。したがって $(I+E)v=0$ なら $v=0$ で、$I+E$ は単射、有限次元なので正則である。$w\defeq(I+E)v$ とすると $\abs{(I+E)^{-1}w}=\abs v\le\frac{\abs w}{1-\norm E}$ で、作用素ノルムの評価を得る。
+
+**Step 2（2 の証明）.** 【主張：$B=A(I+E)$ と書く。】 $E\defeq A^{-1}(B-A)$ とおくと $B=A(I+E)$ で、$\norm E\le\norm{A^{-1}}\norm{B-A}\le\frac12$ である。1 から $I+E$ は正則で $\norm{(I+E)^{-1}}\le2$ なので、$B^{-1}=(I+E)^{-1}A^{-1}$ が存在して $\norm{B^{-1}}\le2\norm{A^{-1}}$ である。
+
+::: hypcheck
+- **有限次元**：Step 1 で「単射なら正則」に使った。無限次元でもノイマン級数で同じ結論が得られるが、ここでは使わない。
+:::
+:::
+
+::: theorem ニュートン法の局所 2 次収束 {#opt:newton-local keywords="if grad f(x*) = 0, Hessian(x*) is invertible with |Hessian(x*)^{-1}| <= beta and the Hessian is M-Lipschitz on the ball B(x*, r), then for |x_0 - x*| <= delta = min(r, 1/(2 beta M)) Newton's method is well defined, stays in the ball and |x_{k+1} - x*| <= beta M |x_k - x*|^2" index="2 次収束|にじしゅうそく, ニュートン法の局所収束|にゅーとんほうのきょくしょしゅうそく" refname="ニュートン法の局所 2 次収束"}
+$x^{\ast}$ で $\nabla f(x^{\ast})=0$、$\nabla^{2}f(x^{\ast})$ が正則で $\norm{\nabla^{2}f(x^{\ast})^{-1}}\le\beta$ とし、ある $r>0$、$M>0$ について、閉球 $\bar B(x^{\ast},r)$ の点 $x,y$ で
+$$
+\norm{\nabla^{2}f(x)-\nabla^{2}f(y)}\le M\abs{x-y}
+$$
+とする。$\delta\defeq\min\bigl(r,\frac1{2\beta M}\bigr)$ とおく。$\abs{x_{0}-x^{\ast}}\le\delta$ なら、ニュートン法の点列はすべて定義されて $\bar B(x^{\ast},\delta)$ に留まり、
+$$
+\abs{x_{k+1}-x^{\ast}}\le\beta M\abs{x_{k}-x^{\ast}}^{2}\le\frac12\abs{x_{k}-x^{\ast}}
+$$
+を満たす。特に $x_{k}\to x^{\ast}$ である。
+:::
+
+::: intuition
+最小点の近くでは、ニュートン法の誤差は前の誤差の 2 乗に比例する。誤差が $10^{-2}$ なら次は $10^{-4}$ 程度、その次は $10^{-8}$ 程度と、正しい桁数が毎段ほぼ倍になる。代わりに、この保証は $x^{\ast}$ の近く（半径 $\delta$）でしか成り立たない。
+:::
+
+::: proof
+$H(x)\defeq\nabla^{2}f(x)$、$H_{\ast}\defeq H(x^{\ast})$ と書き、$\abs{x-x^{\ast}}\le\delta$ とする。
+
+**Step 1（ヘッセ行列の正則性）.** 【主張：$H(x)$ は正則で $\norm{H(x)^{-1}}\le2\beta$ である。】 リプシッツ条件から $\norm{H_{\ast}^{-1}}\norm{H(x)-H_{\ast}}\le\beta M\abs{x-x^{\ast}}\le\beta M\delta\le\frac12$ である。\ref{opt:matrix-perturbation} の 2 から主張を得る。
+
+**Step 2（勾配の差の積分表示）.** 【主張：$v\defeq x-x^{\ast}$ について $\nabla f(x)=\int_{0}^{1}H(x^{\ast}+sv)v\,ds$ である。】 $\nabla f(x^{\ast})=0$ に注意する。第 $i$ 成分 $\psi_{i}(s)\defeq\partial_{i}f(x^{\ast}+sv)$ は、連鎖律（\ref{calc:multivariable-chain-rule}）から $\psi_{i}'(s)=\sum_{j}\partial_{j}\partial_{i}f(x^{\ast}+sv)v_{j}=(H(x^{\ast}+sv)v)_{i}$ で、$f\in C^{2}$ なのでこれは連続である。\ref{calc:fundamental-theorem} から $\psi_{i}(1)-\psi_{i}(0)=\int_{0}^{1}\psi_{i}'(s)\,ds$ で、これを成分ごとに並べたものが主張である。
+
+**Step 3（誤差の式）.** 【主張：$x^{+}-x^{\ast}=H(x)^{-1}\int_{0}^{1}\bigl(H(x)-H(x^{\ast}+sv)\bigr)v\,ds$ である。】 $x^{+}\defeq x-H(x)^{-1}\nabla f(x)$ とすると、$x^{+}-x^{\ast}=H(x)^{-1}\bigl(H(x)v-\nabla f(x)\bigr)$ である。$H(x)v=\int_{0}^{1}H(x)v\,ds$ と Step 2 を代入すれば主張を得る。
+
+**Step 4（ベクトル値の積分の評価）.** 【主張：連続なベクトル値関数 $w$ について $\bigl\lvert\int_{0}^{1}w(s)\,ds\bigr\rvert\le\int_{0}^{1}\abs{w(s)}\,ds$ である。】 $W\defeq\int_{0}^{1}w(s)\,ds\neq0$ のとき $u\defeq W/\abs W$ とおくと、積分の線形性と \ref{lin:cauchy-schwarz} から $\abs W=\langle u,W\rangle=\int_{0}^{1}\langle u,w(s)\rangle\,ds\le\int_{0}^{1}\abs{w(s)}\,ds$ である。
+
+**Step 5（2 次の評価）.** 【主張：$\abs{x^{+}-x^{\ast}}\le\beta M\abs{x-x^{\ast}}^{2}$ である。】 $x$ と $x^{\ast}+sv$ はともに $\bar B(x^{\ast},r)$ に入り、その差は $(1-s)v$ なので、リプシッツ条件から $\abs{(H(x)-H(x^{\ast}+sv))v}\le M(1-s)\abs v^{2}$ である。Step 4 から積分のノルムは $\int_{0}^{1}M(1-s)\,ds\,\abs v^{2}=\frac M2\abs v^{2}$ 以下で、Step 1 と Step 3 から $\abs{x^{+}-x^{\ast}}\le2\beta\cdot\frac M2\abs v^{2}=\beta M\abs v^{2}$ である。
+
+**Step 6（帰納法）.** 【主張：点列は球に留まり、誤差は半分以下になる。】 $\abs v\le\delta\le\frac1{2\beta M}$ なので、Step 5 から $\abs{x^{+}-x^{\ast}}\le\beta M\abs v\cdot\abs v\le\frac12\abs v\le\delta$ である。したがって $x_{k}\in\bar B(x^{\ast},\delta)$ なら $x_{k+1}$ も定義されて同じ球に入り、帰納法ですべての $k$ について主張が成り立つ。$\abs{x_{k}-x^{\ast}}\le2^{-k}\abs{x_{0}-x^{\ast}}\to0$ である。
+
+::: hypcheck
+- **$\nabla f(x^{\ast})=0$**：Step 2 で使った。
+- **$\nabla^{2}f(x^{\ast})$ の正則性**：Step 1 で使った。正則でない（退化した）停留点では、ニュートン法は一般に 1 次収束にしかならない（$f(x)=x^{4}$ では $x_{k+1}=\frac23x_{k}$）。
+- **ヘッセ行列のリプシッツ性**：Step 1 と Step 5 で使った。ヘッセ行列が連続なだけなら、同じ議論で超 1 次収束（$\abs{x_{k+1}-x^{\ast}}/\abs{x_{k}-x^{\ast}}\to0$）が得られる。
+- **凸性**：使っていない。ニュートン法は極大点や鞍点にも同じように引き寄せられ、最小点だけを探すわけではない。
+:::
+:::
+
+::: example 狭義凸関数で発散するニュートン法 {#opt:newton-divergence-example}
+$f(x)\defeq\sqrt{1+x^{2}}$（$x\in\R$）は $f''(x)=(1+x^{2})^{-3/2}>0$ なので狭義凸で、最小点は $x^{\ast}=0$ である。$f'(x)=x(1+x^{2})^{-1/2}$ なので、ニュートン法は
+$$
+x_{k+1}=x_{k}-\frac{f'(x_{k})}{f''(x_{k})}=x_{k}-x_{k}(1+x_{k}^{2})=-x_{k}^{3}
+$$
+となる。したがって $\abs{x_{0}}<1$ なら $x_{k}\to0$（しかも 3 次の速さで）、$\abs{x_{0}}=1$ なら $\pm1$ を往復し、$\abs{x_{0}}>1$ なら $\abs{x_{k}}\to\infty$ となる。
+:::
+
+::: intuition
+この関数は遠方ではほとんど直線（$\abs x$ に近い）で、曲がり具合 $f''$ がとても小さい。2 次近似のお椀は非常に平たくなり、その底は遥か遠くにある。ニュートン法は「お椀を信じすぎる」ので、遠くでは跳びすぎる。刻み幅を制御する必要がある理由である。
+:::
+
+## 減衰ニュートン法の大域収束 {#opt:sec-nt-damped}
+
+::: theorem 減衰ニュートン法 {#opt:damped-newton keywords="for C^2 f with mu I <= Hessian <= L I, the Newton direction is a descent direction with <grad f, d> <= -|grad f|^2 / L; Armijo backtracking from t = 1 along d accepts t >= tau = min(1, 2 beta mu (1 - c)/L); f(x_k) - f* <= (1 - 2 c tau mu / L)^k (f(x_0) - f*)" index="減衰ニュートン法の大域収束|げんすいにゅーとんほうのたいいきしゅうそく" refname="減衰ニュートン法"}
+$f$ を $C^{2}$ 級とし、$0<\mu\le L$ について、すべての $x$ で $\mu I\preceq\nabla^{2}f(x)\preceq LI$ とする。$0<c<\frac12$、$0<\beta<1$ を固定し、各段で $g_{k}\defeq\nabla f(x_{k})$、$d_{k}\defeq d(x_{k})$ とし、$t=1,\beta,\beta^{2},\dots$ の順に
+$$
+f(x_{k}+td_{k})\le f(x_{k})+ct\langle g_{k},d_{k}\rangle
+$$
+を調べて初めて満たした $t$ を $t_{k}$ とし、$x_{k+1}\defeq x_{k}+t_{k}d_{k}$ とする。このとき最小点 $x^{\ast}$ がただ一つ存在し、
+1. $\langle g_{k},d_{k}\rangle\le-\frac1L\abs{g_{k}}^{2}$ である。
+2. $t_{k}\ge\tau\defeq\min\bigl(1,\frac{2\beta\mu(1-c)}L\bigr)$ である。
+3. すべての $k$ で
+$$
+f(x_{k})-f^{\ast}\le\Bigl(1-\frac{2c\tau\mu}{L}\Bigr)^{k}\bigl(f(x_{0})-f^{\ast}\bigr)
+$$
+である。
+:::
+
+::: intuition
+ニュートン方向は、ヘッセ行列が正定値である限り必ず下り坂の方向を向いている。そこで、まず刻み幅 $1$（純粋なニュートン法）を試し、十分に減らなければ縮める。こうすると、どこから始めても少なくとも勾配法と同じ程度の速さで最小点に近づく。
+:::
+
+::: proof
+$H\defeq\nabla^{2}f(x_{k})$、$g\defeq g_{k}$、$d\defeq d_{k}$ と書く。
+
+**Step 1（最小点の存在と正則性）.** 【主張：$f$ は $\mu$ 強凸で最小点を持ち、$H$ は正則である。】 \ref{opt:convex-differentiable} の 3 から $f$ は $\mu$ 強凸で、\ref{opt:convex-minimizers} の 4 から最小点がただ一つ存在する。$Hv=0$ なら $0=v^{\top}Hv\ge\mu\abs v^{2}$ なので $v=0$ で、$H$ は正則である。
+
+**Step 2（1 の証明）.** 【主張：$H$ で定めた内積のコーシー–シュワルツの不等式を使う。】 $H$ は正定値対称なので $\langle u,v\rangle_{H}\defeq u^{\top}Hv$ は内積である。$w\defeq H^{-1}g=-d$ とすると $\abs g^{2}=g^{\top}Hw=\langle g,w\rangle_{H}$ で、\ref{lin:cauchy-schwarz} から
+$$
+\abs g^{2}\le\sqrt{g^{\top}Hg}\sqrt{w^{\top}Hw}\le\sqrt L\abs g\sqrt{g^{\top}H^{-1}g}
+$$
+である（$w^{\top}Hw=g^{\top}H^{-1}g$、$g^{\top}Hg\le L\abs g^{2}$ を使った）。$g\neq0$ なら $\abs g$ で割って 2 乗し、$\abs g^{2}\le L\,g^{\top}H^{-1}g=-L\langle g,d\rangle$ を得る。$g=0$ なら自明である。
+
+**Step 3（直線上の上界）.** 【主張：$f(x_{k}+td)\le f(x_{k})+t\langle g,d\rangle\bigl(1-\frac{Lt}{2\mu}\bigr)$ である。】 $\varphi(s)\defeq f(x_{k}+sd)$ とすると、連鎖律から $\varphi'(s)=\langle\nabla f(x_{k}+sd),d\rangle$、$\varphi''(s)=d^{\top}\nabla^{2}f(x_{k}+sd)d\le L\abs d^{2}$ である。\ref{calc:taylor-lagrange} から、ある $\xi\in(0,t)$ で $\varphi(t)=\varphi(0)+t\varphi'(0)+\frac{t^{2}}2\varphi''(\xi)\le f(x_{k})+t\langle g,d\rangle+\frac{Lt^{2}}2\abs d^{2}$ である。さらに $\mu\abs d^{2}\le d^{\top}Hd=-\langle g,d\rangle$（$Hd=-g$ を使った）なので、$\abs d^{2}\le-\frac1\mu\langle g,d\rangle$ を代入して主張を得る。
+
+**Step 4（2 の証明）.** 【主張：\ref{opt:armijo} の 1 と同じ議論である。】 $\langle g,d\rangle\le0$ なので、$1-\frac{Lt}{2\mu}\ge c$、すなわち $t\le\frac{2\mu(1-c)}L$ なら Step 3 から条件が成り立つ。$t_{k}=1$ でなければ $\frac{t_{k}}\beta$ は条件を満たさなかったので $\frac{t_{k}}\beta>\frac{2\mu(1-c)}L$ で、どちらの場合も $t_{k}\ge\tau$ である。
+
+**Step 5（3 の証明）.** 【主張：ポリャク–ウォヤシェヴィチの不等式で関数値の誤差に戻す。】 条件、Step 4、1 から $f(x_{k+1})\le f(x_{k})+ct_{k}\langle g,d\rangle\le f(x_{k})-\frac{c\tau}L\abs g^{2}$ である。\ref{opt:gd-strongly-convex} の 2 の証明（Step 3）は $\mu$ 強凸性だけを使うので、$\abs g^{2}\ge2\mu(f(x_{k})-f^{\ast})$ が成り立つ。代入して
+$$
+f(x_{k+1})-f^{\ast}\le\Bigl(1-\frac{2c\tau\mu}L\Bigr)\bigl(f(x_{k})-f^{\ast}\bigr)
+$$
+を得る。$c<\frac12$、$\tau\le1$、$\mu\le L$ から $0<\frac{2c\tau\mu}L<1$ で、繰り返して 3 を得る。
+
+::: hypcheck
+- **$\nabla^{2}f\succeq\mu I$（$\mu>0$）**：Step 1 で強凸性・最小点の存在・正則性に、Step 3 で $\abs d^{2}$ の評価に、Step 5 でポリャク–ウォヤシェヴィチの不等式に使った。
+- **$\nabla^{2}f\preceq LI$**：Step 2 と Step 3 で使った。
+- **$c<\frac12$**：Step 5 で縮小率が $0$ 以上であることにだけ使った。$\frac12\le c<1$ でも 1・2 は成り立つ。$c<\frac12$ が本質的になるのは、最小点の近くで刻み幅 $1$ が受け入れられることを示すときである（下の注意）。
+- **ヘッセ行列のリプシッツ性**：使っていない。
+:::
+:::
+
+この定理の評価は、勾配法と同じく条件数 $\frac L\mu$ に依存し、ニュートン法の利点を表していない。実際には、ヘッセ行列がリプシッツ連続で $c<\frac12$ なら、有限回の後は刻み幅 $1$ が常に受け入れられ、\ref{opt:newton-local} の 2 次収束の段階に入ることが知られている（ここでは証明しない）。さらに、自己整合関数と呼ばれるクラスでは、条件数に依存しない反復回数の評価が得られ、内点法の解析の基礎になっている（ここでは証明しない）。
+
+## 準ニュートン法と BFGS 公式 {#opt:sec-nt-bfgs}
+
+::: definition BFGS 公式 {#opt:bfgs-update keywords="quasi-Newton method x_{k+1} = x_k - t_k B_k^{-1} grad f(x_k); s = x_{k+1} - x_k, y = grad f(x_{k+1}) - grad f(x_k); secant equation B_{k+1} s = y; BFGS update B_+ = B - (B s s^T B)/(s^T B s) + (y y^T)/(y^T s); curvature condition y^T s > 0" index="準ニュートン法|じゅんにゅーとんほう, セカント条件|せかんとじょうけん, BFGS 公式|びーえふじーえすこうしき, 曲率条件|きょくりつじょうけん" refname="BFGS 公式"}
+正定値対称行列 $B_{k}$ を使って $x_{k+1}\defeq x_{k}-t_{k}B_{k}^{-1}\nabla f(x_{k})$ とし、$B_{k}$ を順に更新する方法を**準ニュートン法**という。$s\defeq x_{k+1}-x_{k}$、$y\defeq\nabla f(x_{k+1})-\nabla f(x_{k})$ とおき、$B_{k+1}s=y$ を**セカント条件**、$y^{\top}s>0$ を**曲率条件**という。$B\defeq B_{k}$ から
+$$
+B_{+}\defeq B-\frac{Bss^{\top}B}{s^{\top}Bs}+\frac{yy^{\top}}{y^{\top}s}
+$$
+を作って $B_{k+1}\defeq B_{+}$ とする更新を **BFGS 公式**という。
+:::
+
+::: intuition
+ヘッセ行列を毎段計算して連立方程式を解く代わりに、「勾配がどれだけ変わったか」から曲がり具合を推定する。1 変数なら、セカント条件は $B_{+}=\frac{f'(x_{k+1})-f'(x_{k})}{x_{k+1}-x_{k}}$、つまり 2 階導関数を差分商で置き換えることそのものである。多変数ではセカント条件だけでは $B_{+}$ が決まらないので、前の $B$ をなるべく変えない更新を選ぶ。BFGS 公式は、$s$ 方向の情報を古いものから新しいものに入れ替える階数 2 の修正である。
+:::
+
+::: theorem BFGS 公式の性質 {#opt:bfgs-positive keywords="if B is symmetric positive definite and y^T s > 0, the BFGS update B_+ is symmetric positive definite and satisfies the secant equation B_+ s = y; for mu-strongly convex f the curvature condition holds automatically: y^T s >= mu |s|^2" index="BFGS 公式の正定値性|びーえふじーえすこうしきのせいていちせい" refname="BFGS 公式の性質"}
+1. $B$ が正定値対称、$s\neq0$、$y^{\top}s>0$ なら、$B_{+}$ は対称で、セカント条件 $B_{+}s=y$ を満たし、正定値である。
+2. $f$ が微分可能で $\mu$ 強凸なら、$s\neq0$ のとき $y^{\top}s\ge\mu\abs s^{2}>0$ である。
+:::
+
+::: intuition
+曲率条件 $y^{\top}s>0$ は「$s$ 方向に進んだら、その方向の傾きが増えた」、つまりその方向に下に凸に曲がっていることを表す。この条件が満たされる限り、BFGS 公式はお椀の形（正定値性）を壊さないので、$-B^{-1}\nabla f$ はいつも下り坂の方向になる。
+:::
+
+::: proof
+**Step 1（対称性とセカント条件）.** 【主張：直接の計算である。】 $Bss^{\top}B=(Bs)(Bs)^{\top}$ と $yy^{\top}$ は対称なので $B_{+}$ は対称である。また
+$$
+B_{+}s=Bs-\frac{Bs\,(s^{\top}Bs)}{s^{\top}Bs}+\frac{y\,(y^{\top}s)}{y^{\top}s}=y
+$$
+である。分母 $s^{\top}Bs$ は $B$ が正定値で $s\neq0$ なので正、$y^{\top}s$ は仮定から正である。
+
+**Step 2（2 次形式の分解）.** 【主張：$v^{\top}B_{+}v=\Bigl(v^{\top}Bv-\frac{(s^{\top}Bv)^{2}}{s^{\top}Bs}\Bigr)+\frac{(y^{\top}v)^{2}}{y^{\top}s}$ である。】 $v^{\top}Bss^{\top}Bv=(s^{\top}Bv)^{2}$、$v^{\top}yy^{\top}v=(y^{\top}v)^{2}$ を代入すればよい。
+
+**Step 3（正定値性）.** 【主張：$v\neq0$ なら $v^{\top}B_{+}v>0$ である。】 $\langle u,w\rangle_{B}\defeq u^{\top}Bw$ は内積なので、\ref{lin:cauchy-schwarz} から $(s^{\top}Bv)^{2}\le(s^{\top}Bs)(v^{\top}Bv)$ で、Step 2 の第 1 項は $0$ 以上であり、等号は $v$ と $s$ が平行なときに限る。$v$ が $s$ と平行でなければ第 1 項が正、第 2 項が $0$ 以上なので和は正である。$v=\alpha s$（$\alpha\neq0$）なら第 1 項は $0$ で、第 2 項は $\frac{\alpha^{2}(y^{\top}s)^{2}}{y^{\top}s}=\alpha^{2}y^{\top}s>0$ である。
+
+**Step 4（2 の証明）.** 【主張：強凸性の不等式を二つ足す。】 \ref{opt:convex-differentiable} の 2 を、2 点 $x_{k}$、$x_{k+1}$ について両方の順で使って足すと、$0\ge-\langle\nabla f(x_{k+1})-\nabla f(x_{k}),x_{k+1}-x_{k}\rangle+\mu\abs s^{2}$、すなわち $y^{\top}s\ge\mu\abs s^{2}$ である。
+
+::: hypcheck
+- **$B$ の正定値性**：Step 1 で分母が正であることに、Step 3 で $B$ 内積のコーシー–シュワルツの不等式に使った。
+- **曲率条件 $y^{\top}s>0$**：Step 1 の分母と Step 3 の $v=\alpha s$ の場合に使った。$y^{\top}s\le0$ なら、$v=s$ で $s^{\top}B_{+}s=y^{\top}s\le0$ となり、正定値性は必ず失われる。
+- **強凸性**：Step 4 でのみ使った。凸でない関数では、曲率条件はウルフ条件を満たす直線探索で保証するのが普通である（ここでは扱わない）。
+:::
+:::
+
+BFGS 公式は、ブロイデン、フレッチャー、ゴールドファーブ、シャンノが 1970 年にそれぞれ独立に発表した（C. G. Broyden, J. Inst. Math. Appl. 6 (1970) 76–90; R. Fletcher, Comput. J. 13 (1970) 317–322; D. Goldfarb, Math. Comp. 24 (1970) 23–26; D. F. Shanno, Math. Comp. 24 (1970) 647–656。2026-12-16 に検索で書誌を確認した。シャンノの論文の終頁は資料により 656 と 657 の表記がある）。適当な条件の下で BFGS 法が超 1 次収束することは、デニス–モレの特徴付け（$\abs{(B_{k}-\nabla^{2}f(x^{\ast}))s_{k}}/\abs{s_{k}}\to0$ が超 1 次収束と同値であること）を使って示される（ここでは証明しない。J. E. Dennis, J. J. Moré, Math. Comp. 28 (1974) 549–560。2026-12-16 に書誌と要旨を検索で確認した）。
+
+## 問題 {#opt:sec-nt-problems}
+
+::: problem {#opt:prob-nt-affine-invariance}
+$A$ を正則行列、$b\in\R^{n}$ とし、$h(z)\defeq f(Az+b)$ とする。$h$ にニュートン法を $z_{0}$ から、$f$ にニュートン法を $x_{0}\defeq Az_{0}+b$ から行うと、すべての $k$ で $x_{k}=Az_{k}+b$ となることを示せ（ヘッセ行列は常に正則とする）。勾配法ではこれが成り立たないことを、例で確かめよ。
+:::
+
+::: solution
+連鎖律から $\nabla h(z)=A^{\top}\nabla f(Az+b)$、$\nabla^{2}h(z)=A^{\top}\nabla^{2}f(Az+b)A$ である。$x_{k}=Az_{k}+b$ と仮定すると
+$$
+z_{k+1}=z_{k}-A^{-1}\nabla^{2}f(x_{k})^{-1}(A^{\top})^{-1}A^{\top}\nabla f(x_{k})=z_{k}-A^{-1}\nabla^{2}f(x_{k})^{-1}\nabla f(x_{k})
+$$
+なので、$Az_{k+1}+b=x_{k}-\nabla^{2}f(x_{k})^{-1}\nabla f(x_{k})=x_{k+1}$ である。帰納法で主張を得る。勾配法では $z_{k+1}=z_{k}-tA^{\top}\nabla f(x_{k})$ なので $Az_{k+1}+b=x_{k}-tAA^{\top}\nabla f(x_{k})$ となり、$AA^{\top}\neq I$ なら一般に一致しない。例えば $n=1$、$f(x)=\frac12x^{2}$、$A=2$、$b=0$ なら、$f$ への刻み幅 $1$ の勾配法は 1 段で $0$ に着くが、$h(z)=2z^{2}$ への同じ刻み幅の勾配法は $z_{k+1}=-3z_{k}$ で発散する。ニュートン法は座標の取り方（スケーリング）に依存しないので、条件数の影響を受けない。
+:::
+
+::: problem {#opt:prob-qn-secant-1d}
+$n=1$ のとき、BFGS 公式の $B_{+}$ は $\frac{y}{s}$（差分商）に等しいことを示せ。これにより、1 変数の準ニュートン法（刻み幅 $1$）は $f'$ の零点を求めるセカント法（割線法）になることを確かめよ。
+:::
+
+::: solution
+$n=1$ では $B$、$s$、$y$ は数で、$\frac{Bss^{\top}B}{s^{\top}Bs}=\frac{B^{2}s^{2}}{Bs^{2}}=B$、$\frac{yy^{\top}}{y^{\top}s}=\frac{y^{2}}{ys}=\frac ys$ なので、$B_{+}=B-B+\frac ys=\frac ys$ である。したがって $B_{k}=\frac{f'(x_{k})-f'(x_{k-1})}{x_{k}-x_{k-1}}$ で、刻み幅 $1$ の反復は
+$$
+x_{k+1}=x_{k}-\frac{x_{k}-x_{k-1}}{f'(x_{k})-f'(x_{k-1})}f'(x_{k})
+$$
+となる。これは $f'$ のグラフ上の 2 点を結ぶ直線の零点を次の点とするセカント法である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{opt:newton-local} は凸性も最小点であることも使わず、非退化な停留点の近くで成り立つ。同じ証明は、$\nabla f$ を一般の写像 $F\colon\R^{n}\to\R^{n}$、ヘッセ行列をヤコビ行列に置き換えれば、非線形方程式 $F(x)=0$ のニュートン法の局所 2 次収束を与える（\ref{num:page-newton-systems} と同じ内容である）。\ref{opt:damped-newton} はヘッセ行列のリプシッツ性を使わない。
+
+**変形と一般化.** ヘッセ行列が正定値でない点では、$\nabla^{2}f+\lambda I$ で置き換える（レーベンバーグ–マーカート法）か、2 次近似を半径 $\Delta$ の球の中だけで最小化する（信頼領域法）。大規模な問題では、BFGS 法の行列を直近の $m$ 組の $(s,y)$ だけから作る L-BFGS 法が使われる。ニュートン方向を求める連立方程式を共役勾配法で近似的に解くのが、ニュートン–CG 法である。
+
+**高い視点から.** ニュートン法がアフィン変換で不変であること（\ref{opt:prob-nt-affine-invariance}）は、ニュートン法が座標に依存しない幾何学的な対象であることを示している。勾配 $\nabla f$ は「ユークリッド内積で測った」最急降下方向で、ニュートン方向は「その点のヘッセ行列を内積（計量）として測った」最急降下方向である。リーマン幾何の言葉では、ニュートン法は $f$ 自身が決める計量での勾配法であり、準ニュートン法はその計量を観測から少しずつ学ぶ方法である。比喩で言えば、勾配法が「どの方向も同じ物差しで測る」のに対し、ニュートン法は「急な方向は細かく、緩やかな方向は粗く」測る物差しを地形に合わせて毎回作り直す。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

@@ -829,3 +829,4 @@
 | Lagrangian dual problem / dual function / duality gap / Slater's condition / saddle point theorem | ラグランジュ双対問題 / 双対関数 / 双対ギャップ / スレーター条件 / 鞍点定理 | ラグランジュ双対 / — / 双対間隙 / スレイター条件 / 鞍点定理 | 2026-12-16（opt:page-lagrange-duality） |
 | exercises in convex optimization / water-filling / maximum entropy distribution | 演習：凸最適化 / 注水 / 最大エントロピー分布 | — / — / — | 2026-12-16（opt:page-exercises-convex-optimization） |
 | gradient descent / L-smooth / descent lemma / Polyak–Łojasiewicz inequality / Armijo backtracking / condition number | 勾配法 / L 平滑 / 降下補題 / ポリャク–ウォヤシェヴィチの不等式 / アルミホのバックトラッキング / 条件数 | 最急降下法 / — / — / PL 不等式 / — / — | 2026-12-16（opt:page-gradient-descent） |
+| Newton's method / damped Newton method / quadratic convergence / quasi-Newton method / secant equation / BFGS update / curvature condition | ニュートン法 / 減衰ニュートン法 / 2 次収束 / 準ニュートン法 / セカント条件 / BFGS 公式 / 曲率条件 | — / — / — / — / 割線条件 / — / — | 2026-12-16（opt:page-newton-quasi-newton） |
