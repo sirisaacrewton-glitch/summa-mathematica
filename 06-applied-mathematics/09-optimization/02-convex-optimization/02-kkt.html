@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KKT 条件 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/02-convex-optimization/02-kkt.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# KKT 条件 {#opt:page-kkt keywords="nonlinear program min f(x) subject to g_i(x) <= 0, h_j(x) = 0, active set, tangent cone, linearized cone, first-order necessary condition on the tangent cone, the tangent cone is contained in the linearized cone, linear independence constraint qualification (LICQ) gives equality via the implicit function theorem, Karush-Kuhn-Tucker conditions from Farkas lemma, uniqueness of multipliers under LICQ, a counterexample without constraint qualification, sufficiency of KKT for convex problems, necessity under Slater's condition for convex problems, Lagrangian, critical cone, second-order sufficient condition"}
+
+不等式と等式の制約の下での最小化問題で、最小点が満たす 1 階の条件が **KKT 条件**（カルーシュ–キューン–タッカー条件）である。これは等式制約だけの場合のラグランジュの未定乗数法（\ref{calc:lagrange-multipliers}）を不等式制約に拡張したもので、不等式制約の乗数は非負になり、効いていない制約の乗数は $0$ になる（相補性）。このページでは、最小点では目的関数が接錐の方向に減らないことから出発し、制約想定（LICQ）の下で接錐が線形化錐に一致することを陰関数定理で示し、\ref{opt:farkas} で乗数の存在を導く。凸問題では、KKT 条件は最適性の十分条件でもあり、スレーター条件の下では LICQ なしで必要条件にもなる。最後に、2 次の十分条件を証明する。
+
+## 記法と定義の確認 {#opt:sec-kkt-notation}
+
+::: notation
+- $U\subset\R^{n}$ を開集合とし、$f,g_{1},\dots,g_{m},h_{1},\dots,h_{p}\colon U\to\R$ を $C^{1}$ 級とする。問題
+$$
+\text{最小化 }f(x)\qquad\text{制約 }g_{i}(x)\le0\ (1\le i\le m),\quad h_{j}(x)=0\ (1\le j\le p)
+$$
+を考え、許容領域を $F\defeq\{x\in U:g_{i}(x)\le0,\ h_{j}(x)=0\}$ とする。
+- $x^{\ast}\in F$ が**局所最小点**とは、ある $\varepsilon>0$ で $x\in F$、$\abs{x-x^{\ast}}<\varepsilon$ なら $f(x)\ge f(x^{\ast})$ となることをいう。
+- $x^{\ast}\in F$ での**有効な制約**の添字集合を $\mathcal A(x^{\ast})\defeq\{i:g_{i}(x^{\ast})=0\}$ とする。
+- \ref{opt:farkas}、\ref{calc:implicit-function-theorem}、\ref{calc:taylor-lagrange}、\ref{opt:convex-differentiable} を使う。
+:::
+
+## 接錐と線形化錐 {#opt:sec-kkt-cones}
+
+::: definition 接錐と線形化錐 {#opt:tangent-cone keywords="tangent cone T(x*) = {d : there are x_k in F, x_k -> x*, t_k > 0, t_k -> 0 with (x_k - x*)/t_k -> d}; linearized cone L(x*) = {d : <grad g_i, d> <= 0 for active i, <grad h_j, d> = 0}" index="接錐|せっすい, 線形化錐|せんけいかすい, 有効な制約|ゆうこうなせいやく" refname="接錐と線形化錐"}
+$x^{\ast}\in F$ とする。$x_{k}\in F$、$x_{k}\to x^{\ast}$、$t_{k}>0$、$t_{k}\to0$ で $\frac{x_{k}-x^{\ast}}{t_{k}}\to d$ となるものがあるような $d$ の全体 $T(x^{\ast})$ を**接錐**という。
+$$
+L(x^{\ast})\defeq\{d\in\R^{n}:\langle\nabla g_{i}(x^{\ast}),d\rangle\le0\ (i\in\mathcal A(x^{\ast})),\ \langle\nabla h_{j}(x^{\ast}),d\rangle=0\ (1\le j\le p)\}
+$$
+を**線形化錐**という。
+:::
+
+::: intuition
+接錐は、許容領域の中を通って $x^{\ast}$ に近づく点列の「方向」全体で、許容領域の幾何だけで決まる。線形化錐は、有効な制約を 1 次近似して得られる方向の集合で、制約関数の式で決まる。両者は一般には異なり、一致するための条件が制約想定である。
+:::
+
+::: proposition 1 階の必要条件と錐の包含 {#opt:tangent-cone-necessary keywords="if x* is a local minimizer then <grad f(x*), d> >= 0 for all d in T(x*); always T(x*) is contained in L(x*)" index="接錐上の 1 階の必要条件|せっすいじょうのいっかいのひつようじょうけん" refname="1 階の必要条件と錐の包含"}
+$x^{\ast}\in F$ とする。
+1. $x^{\ast}$ が局所最小点なら、すべての $d\in T(x^{\ast})$ で $\langle\nabla f(x^{\ast}),d\rangle\ge0$ である。
+2. $T(x^{\ast})\subset L(x^{\ast})$ である。
+:::
+
+::: intuition
+許容領域の中を通って近づく方向に沿って、目的関数は（1 次の近似で）減ってはならない。また、許容領域の中を通る方向は、制約を 1 次近似したものも当然満たす。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：局所最小点では接錐の方向に $f$ は減らない。】 $d\in T(x^{\ast})$ とし、$x_{k}$、$t_{k}$ を定義のとおりとる。$f$ は $x^{\ast}$ で微分可能なので $f(x_{k})-f(x^{\ast})=\langle\nabla f(x^{\ast}),x_{k}-x^{\ast}\rangle+o(\abs{x_{k}-x^{\ast}})$ である。$k$ が大きければ左辺は $0$ 以上なので、$t_{k}$ で割って $k\to\infty$ とすると、$\frac{\abs{x_{k}-x^{\ast}}}{t_{k}}\to\abs d$ は有界だから $\frac{o(\abs{x_{k}-x^{\ast}})}{t_{k}}\to0$ で、$\langle\nabla f(x^{\ast}),d\rangle\ge0$ である。
+
+**Step 2（2）.** 【主張：$T\subset L$。】 同じ $x_{k}$、$t_{k}$ について、$i\in\mathcal A(x^{\ast})$ なら $0\ge g_{i}(x_{k})=g_{i}(x_{k})-g_{i}(x^{\ast})=\langle\nabla g_{i}(x^{\ast}),x_{k}-x^{\ast}\rangle+o(\abs{x_{k}-x^{\ast}})$ で、$t_{k}$ で割って極限をとると $\langle\nabla g_{i}(x^{\ast}),d\rangle\le0$ である。$h_{j}$ では $0=h_{j}(x_{k})-h_{j}(x^{\ast})$ から同様に $\langle\nabla h_{j}(x^{\ast}),d\rangle=0$ である。
+
+::: hypcheck
+- **$x^{\ast}$ での微分可能性**：Step 1、Step 2 の 1 次近似に使った。
+- **有効な制約であること**：Step 2 で $g_{i}(x^{\ast})=0$ を引くのに使った。有効でない制約は $L$ の定義に入らない。
+:::
+:::
+
+::: theorem LICQ の下での接錐 {#opt:licq-tangent-cone keywords="linear independence constraint qualification: the gradients of the active inequality constraints and of the equality constraints at x* are linearly independent; under LICQ, T(x*) = L(x*), proof by solving c(x* + t d + J^T z) = 0 for z with the implicit function theorem" index="LICQ|えるあいしーきゅー, 一次独立制約想定|いちじどくりつせいやくそうてい, 制約想定|せいやくそうてい" refname="LICQ の下での接錐"}
+$x^{\ast}\in F$ で、ベクトル $\nabla g_{i}(x^{\ast})$（$i\in\mathcal A(x^{\ast})$）と $\nabla h_{j}(x^{\ast})$（$1\le j\le p$）が一次独立であるとする（**一次独立制約想定**、**LICQ**）。このとき $T(x^{\ast})=L(x^{\ast})$ である。
+:::
+
+::: intuition
+線形化錐の方向 $d$ に沿って直進すると、等式制約や、ちょうど境界に沿う方向の不等式制約から少しずれる。勾配が一次独立なら、そのずれを勾配の方向への小さな補正で打ち消すことができ（陰関数定理）、許容領域の中を通る曲線で $d$ の方向に出発するものが作れる。
+:::
+
+::: proof
+**Step 1（設定）.** 【主張：記号の準備。】 \ref{opt:tangent-cone-necessary} の 2 から $L\subset T$ を示せばよい。$d\in L(x^{\ast})$ とし、$\mathcal A_{0}\defeq\{i\in\mathcal A(x^{\ast}):\langle\nabla g_{i}(x^{\ast}),d\rangle=0\}$ とする。$c\colon U\to\R^{q}$ を、$g_{i}$（$i\in\mathcal A_{0}$）と $h_{j}$（$1\le j\le p$）を並べた写像とし、$J\defeq Dc(x^{\ast})$（$q\times n$）とする。LICQ から $J$ の行は一次独立で、$Jd=0$ である。
+
+**Step 2（陰関数定理）.** 【主張：$0$ の近傍の $t$ で定義された $C^{1}$ 級の $z(t)\in\R^{q}$ で、$z(0)=0$、$z'(0)=0$、$c(x^{\ast}+td+J^{\top}z(t))=0$ となるものがある。】 $\Phi(t,z)\defeq c(x^{\ast}+td+J^{\top}z)$ は $(0,0)$ の近傍で $C^{1}$ 級で、$\Phi(0,0)=c(x^{\ast})=0$（有効な制約と等式制約）である。$D_{z}\Phi(0,0)=JJ^{\top}$ は、$J$ の行が一次独立なので正則である（$JJ^{\top}w=0$ なら $\abs{J^{\top}w}^{2}=0$ で $J^{\top}w=0$、行の一次独立性から $w=0$）。\ref{calc:implicit-function-theorem} から主張の $z(t)$ があり、$z'(0)=-(JJ^{\top})^{-1}D_{t}\Phi(0,0)=-(JJ^{\top})^{-1}Jd=0$ である。
+
+**Step 3（曲線の許容性）.** 【主張：$x(t)\defeq x^{\ast}+td+J^{\top}z(t)$ は小さい $t>0$ で $F$ に属する。】 等式制約と $i\in\mathcal A_{0}$ の制約は Step 2 から $0$ である。$x'(0)=d+J^{\top}z'(0)=d$ なので、$i\in\mathcal A(x^{\ast})\setminus\mathcal A_{0}$ では $g_{i}(x(t))=t\langle\nabla g_{i}(x^{\ast}),d\rangle+o(t)$ で、$\langle\nabla g_{i}(x^{\ast}),d\rangle<0$（$d\in L$ でかつ $\mathcal A_{0}$ に入らない）から小さい $t>0$ で負である。有効でない制約は $g_{i}(x^{\ast})<0$ と連続性から小さい $t$ で負のままである。$U$ は開なので小さい $t$ で $x(t)\in U$ である。
+
+**Step 4（接錐に属する）.** 【主張：$d\in T(x^{\ast})$。】 $t_{k}\defeq\frac1k$、$x_{k}\defeq x(t_{k})$ とすると、Step 3 から十分大きい $k$ で $x_{k}\in F$、$x_{k}\to x^{\ast}$ で、$\frac{x_{k}-x^{\ast}}{t_{k}}\to x'(0)=d$ である。
+
+::: hypcheck
+- **LICQ**：Step 2 で $JJ^{\top}$ の正則性に使った。ここが証明の要点である。
+- **$C^{1}$ 級**：Step 2 の陰関数定理と Step 3 の 1 次近似に使った。
+- **$U$ が開集合であること**：Step 3 で曲線が $U$ にとどまることに使った。
+:::
+:::
+
+## KKT 条件 {#opt:sec-kkt-conditions}
+
+::: theorem KKT 条件の必要性 {#opt:kkt-necessary keywords="if x* is a local minimizer and LICQ holds at x*, there are mu_i >= 0 and lambda_j with grad f + sum mu_i grad g_i + sum lambda_j grad h_j = 0 and mu_i g_i(x*) = 0; more generally it suffices that <grad f(x*), d> >= 0 for all d in L(x*); the multipliers are unique under LICQ" index="KKT 条件|けーけーてぃーじょうけん, カルーシュ–キューン–タッカー条件|かるーしゅきゅーんたっかーじょうけん, ラグランジュ乗数|らぐらんじゅじょうすう" refname="KKT 条件の必要性"}
+$x^{\ast}\in F$ で、すべての $d\in L(x^{\ast})$ について $\langle\nabla f(x^{\ast}),d\rangle\ge0$ とする。このとき、$\mu_{1},\dots,\mu_{m}\ge0$ と $\lambda_{1},\dots,\lambda_{p}\in\R$ で
+$$
+\nabla f(x^{\ast})+\sum_{i=1}^{m}\mu_{i}\nabla g_{i}(x^{\ast})+\sum_{j=1}^{p}\lambda_{j}\nabla h_{j}(x^{\ast})=0,\qquad\mu_{i}g_{i}(x^{\ast})=0\ (1\le i\le m)
+$$
+となるもの（**KKT 条件**）がある。特に、$x^{\ast}$ が局所最小点で LICQ を満たすなら KKT 条件が成り立ち、このとき乗数 $(\mu,\lambda)$ は一意である。
+:::
+
+::: intuition
+最小点では、目的関数の勾配の逆向き $-\nabla f$（最も速く減る方向）が、有効な制約の勾配の非負結合と等式制約の勾配の一次結合で書ける。言い換えると、減らしたい方向へ進もうとしても、有効な制約の「壁」に押し返される。乗数 $\mu_{i}$ はその壁が押し返す力の大きさで、壁に触れていない制約（$g_{i}<0$）は力を出さない（$\mu_{i}=0$）。
+:::
+
+::: proof
+**Step 1（ファルカスの補題の形への書き換え）.** 【主張：$\mu_{i}\ge0$（$i\in\mathcal A(x^{\ast})$）、$\lambda_{j}^{+},\lambda_{j}^{-}\ge0$ で $-\nabla f(x^{\ast})=\sum_{i\in\mathcal A}\mu_{i}\nabla g_{i}(x^{\ast})+\sum_{j}(\lambda_{j}^{+}-\lambda_{j}^{-})\nabla h_{j}(x^{\ast})$ となるものがあれば、KKT 条件が成り立つ。】 $i\notin\mathcal A(x^{\ast})$ では $\mu_{i}\defeq0$、$\lambda_{j}\defeq\lambda_{j}^{+}-\lambda_{j}^{-}$ とすれば、等式と $\mu_{i}g_{i}(x^{\ast})=0$（$i\in\mathcal A$ では $g_{i}=0$、それ以外では $\mu_{i}=0$）が成り立つ。
+
+**Step 2（ファルカスの補題）.** 【主張：Step 1 の表示がある。】 列が $\nabla g_{i}(x^{\ast})$（$i\in\mathcal A$）、$\nabla h_{j}(x^{\ast})$、$-\nabla h_{j}(x^{\ast})$ の行列を $M$、$\beta\defeq-\nabla f(x^{\ast})$ とする。Step 1 の表示は「$Mw=\beta$、$w\ge0$」の解である。解がないとすると、\ref{opt:farkas} から $M^{\top}y\ge0$、$\beta^{\top}y<0$ となる $y$ がある。$d\defeq-y$ とすると、$\langle\nabla g_{i}(x^{\ast}),d\rangle\le0$（$i\in\mathcal A$）、$\pm\langle\nabla h_{j}(x^{\ast}),d\rangle\le0$ すなわち $\langle\nabla h_{j}(x^{\ast}),d\rangle=0$ で、$d\in L(x^{\ast})$ である。しかし $\langle\nabla f(x^{\ast}),d\rangle=\beta^{\top}y<0$ で、仮定に反する。
+
+**Step 3（局所最小点と LICQ）.** 【主張：局所最小点で LICQ なら仮定が成り立つ。】 \ref{opt:licq-tangent-cone} から $L=T$ で、\ref{opt:tangent-cone-necessary} の 1 から $T$ 上で $\langle\nabla f(x^{\ast}),d\rangle\ge0$ である。
+
+**Step 4（乗数の一意性）.** 【主張：LICQ なら $(\mu,\lambda)$ は一意。】 二組の乗数の差をとると、$\sum_{i\in\mathcal A}(\mu_{i}-\mu'_{i})\nabla g_{i}(x^{\ast})+\sum_{j}(\lambda_{j}-\lambda'_{j})\nabla h_{j}(x^{\ast})=0$ である（$i\notin\mathcal A$ では相補性から $\mu_{i}=\mu'_{i}=0$）。LICQ から係数はすべて $0$ である。
+
+::: hypcheck
+- **線形化錐上の不等式**：Step 2 で、ファルカスの補題の 2 番目の選択肢を排除するのに使った。
+- **LICQ**：Step 3 で $L=T$ に、Step 4 で一意性に使った。KKT 条件の存在だけなら、$L$ 上の不等式が成り立てば LICQ は不要である（\ref{opt:kkt-convex} の 2 はその例）。
+- **循環の確認**：\ref{opt:farkas} は凸錐への射影で証明されていて、この定理を使っていない。
+:::
+:::
+
+::: example 制約想定が成り立たない例 {#opt:kkt-counterexample keywords="minimize x subject to x^2 <= 0: the only feasible point x* = 0 is optimal, grad g(0) = 0 violates LICQ, T = {0} but L = R, and 1 + mu * 0 = 0 has no solution" refname="制約想定が成り立たない例"}
+$n=1$ で、最小化 $x$、制約 $g(x)\defeq x^{2}\le0$ を考える。許容領域は $\{0\}$ なので $x^{\ast}=0$ は最小点である。$\nabla g(0)=0$ なので LICQ は成り立たず、$T(0)=\{0\}$ だが $L(0)=\R$ である。KKT 条件は $1+\mu\cdot0=0$ で、満たす $\mu$ は存在しない。制約想定は、最小点で KKT 条件が成り立つために本当に必要である。
+:::
+
+::: intuition
+制約 $x^{2}\le0$ は $x=0$ と同じ集合を表すが、その表し方が「退化」していて、1 次近似で制約が消えてしまう。KKT 条件は許容領域そのものではなく制約の式の 1 次近似で書かれているので、式の選び方が悪いと最小点の性質を捉えられない。
+:::
+
+## 凸問題 {#opt:sec-kkt-convex}
+
+::: theorem 凸問題での KKT 条件 {#opt:kkt-convex keywords="for a convex problem (f, g_i convex differentiable, h_j affine), a KKT point is a global minimizer; under Slater's condition (some x hat with g_i(x hat) < 0 and h_j(x hat) = 0) every minimizer satisfies the KKT conditions, without LICQ" index="スレーター条件|すれーたーじょうけん, 凸計画問題|とつけいかくもんだい" refname="凸問題での KKT 条件"}
+$U$ を開凸集合、$f,g_{i}$ を $U$ 上の微分可能な凸関数、$h_{j}(x)=a_{j}^{\top}x-\beta_{j}$ をアフィン関数とする。
+1. $x^{\ast}\in F$ が乗数 $\mu\ge0$、$\lambda$ とともに KKT 条件を満たすなら、$x^{\ast}$ は $F$ 上の大域最小点である。
+2. （**スレーター条件**）$g_{i}(\hat x)<0$（すべての $i$）、$h_{j}(\hat x)=0$（すべての $j$）となる $\hat x\in U$ があるとする。$x^{\ast}$ が $F$ 上の局所最小点なら、$x^{\ast}$ で KKT 条件が成り立つ。
+:::
+
+::: intuition
+凸問題では、各制約関数と目的関数の接平面が大域的な下界になるので、KKT 条件という局所的な情報から大域的な最適性が従う。スレーター条件は、許容領域が「厚み」を持ち、すべての不等式制約を真に満たす点があるという条件で、これがあれば制約の式が退化することはない。
+:::
+
+::: proof
+**Step 1（1：十分性）.** 【主張：KKT 点は大域最小。】 $x\in F$ とする。\ref{opt:convex-differentiable} の 1 から
+$$
+f(x)\ge f(x^{\ast})+\langle\nabla f(x^{\ast}),x-x^{\ast}\rangle=f(x^{\ast})-\sum_{i}\mu_{i}\langle\nabla g_{i}(x^{\ast}),x-x^{\ast}\rangle-\sum_{j}\lambda_{j}\langle a_{j},x-x^{\ast}\rangle
+$$
+である。$\langle a_{j},x-x^{\ast}\rangle=h_{j}(x)-h_{j}(x^{\ast})=0$ である。凸性から $\langle\nabla g_{i}(x^{\ast}),x-x^{\ast}\rangle\le g_{i}(x)-g_{i}(x^{\ast})$ で、$\mu_{i}\ge0$、$\mu_{i}g_{i}(x^{\ast})=0$ から $\mu_{i}\langle\nabla g_{i}(x^{\ast}),x-x^{\ast}\rangle\le\mu_{i}g_{i}(x)\le0$ である。したがって $f(x)\ge f(x^{\ast})$ である。
+
+**Step 2（2：方向の摂動）.** 【主張：$d\in L(x^{\ast})$、$\varepsilon>0$ について $d_{\varepsilon}\defeq d+\varepsilon(\hat x-x^{\ast})$ は、$\langle\nabla g_{i}(x^{\ast}),d_{\varepsilon}\rangle<0$（$i\in\mathcal A(x^{\ast})$）、$\langle a_{j},d_{\varepsilon}\rangle=0$ を満たす。】 $i\in\mathcal A(x^{\ast})$ なら、凸性から $\langle\nabla g_{i}(x^{\ast}),\hat x-x^{\ast}\rangle\le g_{i}(\hat x)-g_{i}(x^{\ast})=g_{i}(\hat x)<0$ で、$\langle\nabla g_{i}(x^{\ast}),d\rangle\le0$ と合わせて主張を得る。$\langle a_{j},\hat x-x^{\ast}\rangle=h_{j}(\hat x)-h_{j}(x^{\ast})=0$ と $\langle a_{j},d\rangle=0$ から後半を得る。
+
+**Step 3（2：線形化錐上の不等式）.** 【主張：$d\in L(x^{\ast})$ で $\langle\nabla f(x^{\ast}),d\rangle\ge0$。】 Step 2 の $d_{\varepsilon}$ について、小さい $t>0$ で $x^{\ast}+td_{\varepsilon}\in F$ である。実際、等式制約はアフィンなので $h_{j}(x^{\ast}+td_{\varepsilon})=t\langle a_{j},d_{\varepsilon}\rangle=0$、有効な制約は $g_{i}(x^{\ast}+td_{\varepsilon})=t\langle\nabla g_{i}(x^{\ast}),d_{\varepsilon}\rangle+o(t)<0$、有効でない制約は連続性から負のままである。局所最小性から $f(x^{\ast}+td_{\varepsilon})\ge f(x^{\ast})$ で、$t$ で割って $t\downarrow0$ とすると $\langle\nabla f(x^{\ast}),d_{\varepsilon}\rangle\ge0$ である。$\varepsilon\to0$ として $\langle\nabla f(x^{\ast}),d\rangle\ge0$ を得る。
+
+**Step 4（2：結論）.** 【主張：KKT 条件が成り立つ。】 Step 3 から \ref{opt:kkt-necessary} の仮定が成り立つ。
+
+::: hypcheck
+- **$f$、$g_{i}$ の凸性**：Step 1 で接平面による下界に、Step 2 で $g_{i}(\hat x)<0$ を勾配の符号に変えるのに使った。Step 3 では $f$ の凸性は使っていない（局所最小性だけ）。
+- **$h_{j}$ がアフィンであること**：Step 1、Step 2、Step 3 で、等式制約が直線に沿って正確に保たれることに使った。非線形の等式制約は一般に非凸な許容領域を作る。
+- **スレーター条件**：Step 2 で、線形化錐の方向を「真に内側を向く」方向で近似するのに使った。
+- **LICQ**：使っていない。\ref{opt:kkt-counterexample} の問題は凸だが、許容点 $0$ 以外に $x^{2}<0$ となる点がなく、スレーター条件も成り立たない。
+:::
+:::
+
+## 2 次の十分条件 {#opt:sec-kkt-second-order}
+
+::: theorem 2 次の十分条件 {#opt:second-order-sufficient keywords="with f, g, h in C^2, Lagrangian L(x) = f + sum mu_i g_i + sum lambda_j h_j at a KKT point, critical cone C = {d in L(x*) : <grad f(x*), d> = 0}; if d^T Hess L(x*) d > 0 for all nonzero d in C then x* is a strict local minimizer" index="2 次の十分条件|にじのじゅうぶんじょうけん, ラグランジアン|らぐらんじあん, 臨界錐|りんかいすい" refname="2 次の十分条件"}
+$f,g_{i},h_{j}$ を $C^{2}$ 級とし、$x^{\ast}\in F$ が乗数 $\mu\ge0$、$\lambda$ とともに KKT 条件を満たすとする。**ラグランジアン** $\mathcal L(x)\defeq f(x)+\sum_{i}\mu_{i}g_{i}(x)+\sum_{j}\lambda_{j}h_{j}(x)$ と、**臨界錐** $\mathcal C\defeq\{d\in L(x^{\ast}):\langle\nabla f(x^{\ast}),d\rangle=0\}$ を考える。すべての $d\in\mathcal C\setminus\{0\}$ で $d^{\top}\nabla^{2}\mathcal L(x^{\ast})d>0$ なら、$x^{\ast}$ は狭義の局所最小点である（ある $\varepsilon>0$ で、$x\in F$、$0<\abs{x-x^{\ast}}<\varepsilon$ なら $f(x)>f(x^{\ast})$）。
+:::
+
+::: intuition
+1 次の条件で判定がつかない方向は、目的関数が 1 次では増えも減りもしない臨界錐の方向だけである。その方向に、ラグランジアン（制約の曲がりを乗数で取り込んだ目的関数）が 2 次で上に曲がっていれば、どの方向にも $x^{\ast}$ から離れると値が増える。制約のない場合の「勾配 $0$ でヘッセ行列が正定値なら狭義極小」（\ref{calc:second-derivative-test}）の一般化である。
+:::
+
+::: proof
+**Step 1（背理法の設定）.** 【主張：結論が成り立たないとすると、$x_{k}\in F$、$x_{k}\neq x^{\ast}$、$x_{k}\to x^{\ast}$、$f(x_{k})\le f(x^{\ast})$ で、$d_{k}\defeq\frac{x_{k}-x^{\ast}}{s_{k}}$（$s_{k}\defeq\abs{x_{k}-x^{\ast}}$）が単位ベクトル $d$ に収束するものがある。】 結論の否定から $x_{k}$ がとれ、単位球面はコンパクトなので部分列をとって $d_{k}\to d$ としてよい。
+
+**Step 2（$d$ は臨界錐に属する）.** 【主張：$d\in\mathcal C$。】 $t_{k}\defeq s_{k}$ とすると $d\in T(x^{\ast})\subset L(x^{\ast})$ である（\ref{opt:tangent-cone-necessary} の 2）。$f(x_{k})-f(x^{\ast})\le0$ を 1 次近似して $s_{k}$ で割ると $\langle\nabla f(x^{\ast}),d\rangle\le0$ である。一方、KKT 条件から $\langle\nabla f(x^{\ast}),d\rangle=-\sum_{i\in\mathcal A}\mu_{i}\langle\nabla g_{i}(x^{\ast}),d\rangle-\sum_{j}\lambda_{j}\langle\nabla h_{j}(x^{\ast}),d\rangle\ge0$（$d\in L$、$\mu_{i}\ge0$、$i\notin\mathcal A$ では $\mu_{i}=0$）なので、$\langle\nabla f(x^{\ast}),d\rangle=0$ である。
+
+**Step 3（ラグランジアンの比較）.** 【主張：$\mathcal L(x_{k})\le\mathcal L(x^{\ast})$。】 $x_{k}\in F$ なので $h_{j}(x_{k})=0$、$\mu_{i}g_{i}(x_{k})\le0$ で $\mathcal L(x_{k})\le f(x_{k})\le f(x^{\ast})$ である。相補性と $h_{j}(x^{\ast})=0$ から $\mathcal L(x^{\ast})=f(x^{\ast})$ である。
+
+**Step 4（テイラー展開）.** 【主張：$d^{\top}\nabla^{2}\mathcal L(x^{\ast})d\le0$。】 $\varphi(t)\defeq\mathcal L(x^{\ast}+t(x_{k}-x^{\ast}))$ に \ref{calc:taylor-lagrange} を 1 次まで使うと、ある $\theta_{k}\in(0,1)$ で $\varphi(1)=\varphi(0)+\varphi'(0)+\frac12\varphi''(\theta_{k})$ である。KKT 条件は $\nabla\mathcal L(x^{\ast})=0$ なので $\varphi'(0)=0$ で、$\varphi''(\theta_{k})=(x_{k}-x^{\ast})^{\top}\nabla^{2}\mathcal L(\xi_{k})(x_{k}-x^{\ast})$（$\xi_{k}\defeq x^{\ast}+\theta_{k}(x_{k}-x^{\ast})$）である。Step 3 から $\frac12s_{k}^{2}d_{k}^{\top}\nabla^{2}\mathcal L(\xi_{k})d_{k}\le0$ で、$s_{k}^{2}$ で割って $k\to\infty$ とすると、$\nabla^{2}\mathcal L$ の連続性と $\xi_{k}\to x^{\ast}$ から主張を得る。
+
+**Step 5（矛盾）.** 【主張：結論。】 Step 2 から $d\in\mathcal C$、$\abs d=1$ なので、仮定から $d^{\top}\nabla^{2}\mathcal L(x^{\ast})d>0$ であり、Step 4 に反する。
+
+::: hypcheck
+- **$C^{2}$ 級**：Step 4 のテイラー展開と $\nabla^{2}\mathcal L$ の連続性に使った。
+- **KKT 条件（$\mu\ge0$ と相補性）**：Step 2 で $\langle\nabla f(x^{\ast}),d\rangle\ge0$ に、Step 3 で $\mathcal L(x_{k})\le f(x_{k})$ と $\mathcal L(x^{\ast})=f(x^{\ast})$ に、Step 4 で $\nabla\mathcal L(x^{\ast})=0$ に使った。
+- **制約想定**：使っていない。十分条件には制約想定は不要である。
+:::
+:::
+
+## 問題 {#opt:sec-kkt-problems}
+
+::: problem {#opt:prob-kkt-projection}
+最小化 $(x_{1}-2)^{2}+(x_{2}-1)^{2}$、制約 $x_{1}+x_{2}\le1$、$x_{1}\ge0$、$x_{2}\ge0$ を KKT 条件で解け。
+:::
+
+::: solution
+$g_{1}\defeq x_{1}+x_{2}-1$、$g_{2}\defeq-x_{1}$、$g_{3}\defeq-x_{2}$ とする。目的関数は強凸、制約はアフィンで、スレーター条件（$\hat x=(\frac14,\frac14)$）も成り立つので、\ref{opt:kkt-convex} から KKT 点がちょうど最小点である。制約のない最小点 $(2,1)$ は許容でないので、$g_{1}$ が有効と予想する。$g_{1}$ だけが有効（$\mu_{2}=\mu_{3}=0$）とすると、$2(x_{1}-2)+\mu_{1}=0$、$2(x_{2}-1)+\mu_{1}=0$、$x_{1}+x_{2}=1$ から $x_{1}-x_{2}=1$ で $x=(1,0)$、$\mu_{1}=2$ である。このとき $x_{2}=0$ なので $g_{3}$ も有効だが、$\mu_{3}=0$ としても KKT 条件（$\mu\ge0$、相補性）はすべて満たされる。したがって $x^{\ast}=(1,0)$ が最小点で、最小値は $1+1=2$ である。これは点 $(2,1)$ の許容領域（三角形）への射影である。
+:::
+
+::: problem {#opt:prob-kkt-second-order}
+最小化 $f(x)\defeq x_{1}^{2}-x_{2}^{2}$、制約 $h(x)\defeq x_{2}=0$ について、$x^{\ast}=0$ は KKT 点で、ヘッセ行列 $\nabla^{2}f(0)$ は正定値でないが、\ref{opt:second-order-sufficient} から狭義の局所最小点であることを示せ。
+:::
+
+::: solution
+$\nabla f(0)=0$、$\nabla h=(0,1)$ なので $\lambda=0$ で KKT 条件が成り立つ。$\mathcal L=f$ で $\nabla^{2}\mathcal L(0)=\operatorname{diag}(2,-2)$ は不定値である。臨界錐は $\mathcal C=\{d:d_{2}=0\}$ で、$d=(d_{1},0)\neq0$ について $d^{\top}\nabla^{2}\mathcal L(0)d=2d_{1}^{2}>0$ なので、\ref{opt:second-order-sufficient} から狭義の局所最小点である。実際、許容領域 $\{x_{2}=0\}$ 上で $f=x_{1}^{2}$ である。ヘッセ行列が負になる方向 $(0,1)$ は、制約によって排除されている。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{opt:kkt-necessary} の本体（乗数の存在）は、線形化錐上の 1 次の不等式だけから出て、LICQ も凸性も使わない。LICQ は、局所最小性からこの不等式を導くための一つの十分条件にすぎない。\ref{opt:second-order-sufficient} は制約想定を使わない。
+
+**変形と一般化.** LICQ より弱い制約想定として、マンガサリアン–フロモヴィッツの制約想定（等式制約の勾配が一次独立で、$\langle\nabla g_{i},d\rangle<0$（有効な $i$）、$\langle\nabla h_{j},d\rangle=0$ となる $d$ がある）があり、その下でも KKT 条件は必要条件になる（ここでは証明しない。\ref{opt:kkt-convex} の Step 2、Step 3 の議論と陰関数定理を組み合わせて示される）。制約想定を一切仮定しない形がフリッツ・ジョンの条件で、目的関数の勾配にも非負の係数 $\mu_{0}$ を付けて $(\mu_{0},\mu)\neq0$ を主張するもので、\ref{opt:ex-du-gordan} のゴルダンの定理から導かれる。
+
+**高い視点から.** KKT 条件は、「$-\nabla f(x^{\ast})$ が許容領域の $x^{\ast}$ での法錐に属する」という幾何的な条件を、制約の式を使って書き下したものである。法錐は接錐の極錐（\ref{poly:polar-set} の錐版）で、制約想定は、許容領域の接錐（幾何）と線形化錐（代数）が一致することを保証する条件である。ファルカスの補題は、線形化錐の極錐が有効な制約の勾配の生成する錐に一致することを述べていて、これが乗数の存在に変わる。比喩で言えば、谷底の小石は、重力（$-\nabla f$）が壁の押し返す力（$\mu_{i}\nabla g_{i}$）と釣り合っているときに止まっていて、触れていない壁は力を出さない。制約想定は、壁の向きが正しく測れることを保証する条件である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
