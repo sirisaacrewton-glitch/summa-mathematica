@@ -38,6 +38,7 @@ The page is largely correct. The main remaining problems are in the side remarks
 - **Proposed fix:** Add the witness: 'For a finite subset, let $N$ be larger than every $n$ occurring; take $\\sigma$ with $p$ true exactly at time $N$. Then $\\sigma,0\\models\\mathbf{F}p$ and $\\sigma,0\\models\\neg\\mathbf{X}^{n}p$ for all $n<N$, so the finite subset is satisfiable.'
 - **Reported:** 2026-10-28 (8ccef3d)
 - **History:** 2026-10-28 (048145a): Open — The remark still asserts finite satisfiability without spelling out the witnessing sequence; the claim is true but the justification is only sketched.
+**Opus Rebuttal:** Already addressed: the remark now defines X^n as n iterated X's and gives the witness: for a finite subset take N larger than every n occurring and σ with p true exactly at time N; then σ,0 ⊨ F p and σ,0 ⊨ ¬X^n p for the chosen n < N.
 
 ### ISSUE-0004 [Ignored: Valid Rebuttal] Step 1 of the completeness proof: the 'first stage handling E_l' argument needs the promise to persist
 - **Category:** Logical gap
@@ -70,3 +71,4 @@ The page is largely correct. The main remaining problems are in the side remarks
 - **Detail:** The remark claims that $\{\mathbf{F}p\}\cup\{\neg\mathbf{X}^{n}p:n\ge0\}$ has every finite subset satisfiable but the whole set unsatisfiable. The unsatisfiability direction is correct (if $\mathbf{F}p$ holds then $p$ holds at some $k$, so $\neg\mathbf{X}^{k}p$ fails). The finite satisfiability direction is also correct, but the text does not note that $\mathbf{X}^{n}p$ is a formula of the language (it is, by iterating $\mathbf{X}$), and more importantly it does not verify that a model satisfying $\mathbf{F}p$ and finitely many $\neg\mathbf{X}^{n}p$ exists: take $\sigma$ with $p$ true exactly at time $N$ where $N$ exceeds all $n$ appearing; then $\mathbf{F}p$ holds and all the chosen $\neg\mathbf{X}^{n}p$ hold. This is a genuine gap in the justification, though the claim itself is true.
 - **Proposed fix:** Add: 'Indeed, $\mathbf{X}^{n}p$ is a formula (iterate $\mathbf{X}$); given a finite subset, let $N$ exceed every $n$ occurring in it and take $\sigma$ with $p$ true exactly at time $N$; then $\mathbf{F}p$ and all the chosen $\neg\mathbf{X}^{n}p$ hold.'
 - **Reported:** 2026-10-28 (048145a)
+**Opus Rebuttal:** Already addressed: the remark now defines X^n as n iterated X's and gives the witness: for a finite subset take N larger than every n occurring and σ with p true exactly at time N; then σ,0 ⊨ F p and σ,0 ⊨ ¬X^n p for the chosen n < N.
