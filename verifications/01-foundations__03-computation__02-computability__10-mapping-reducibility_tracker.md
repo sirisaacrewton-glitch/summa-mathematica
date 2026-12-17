@@ -19,6 +19,7 @@ The main text (definitions, propositions, the EQ_TM theorem, the MPCP/PCP reduct
 - **Detail:** The supplement claims PCP is decidable for at most 2 domino types and undecidable for 5 or more types. The known result is that PCP is decidable for at most 2 domino types and undecidable already for 7 types (and the bound has been lowered to 5 in recent work). Saying "5 or more" is wrong: the undecidability for 5 types is a recent sharp result, not a classical threshold, and the phrasing "5 種類以上（最近の結果ではさらに少数）" is internally inconsistent (5 is already the minimum known).
 - **Proposed fix:** ポストの対応問題は、ドミノが $2$ 種類以下なら決定可能、$7$ 種類以上で決定不能であることが古典的に知られており、近年では $5$ 種類でも決定不能であることが示されている。
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the text now says PCP with a fixed number of domino types is decidable for at most 2 types and undecidable for 5 or more, and explains that the bound stood at 7 for a long time and was recently lowered to 5; this is the content of the proposed fix, and the wording is no longer inconsistent.
 
 ### ISSUE-0002 [Open] Decidable languages do not form a single minimal class
 - **Category:** Supplement/remark error
@@ -34,3 +35,4 @@ The main text (definitions, propositions, the EQ_TM theorem, the MPCP/PCP reduct
 - **Detail:** The supplement says the question of how many classes lie between the decidable class and $A_{\mathsf{TM}}$ is "ポストの問題" and is handled in the theory of Turing degrees. Post's problem concerns the existence of a c.e. set that is neither computable nor complete with respect to Turing reducibility (Turing degrees), not many-one degrees. The number of many-one degrees between the computable degree and the complete c.e. many-one degree is a different (and also nontrivial) question; attributing it to Post's problem and to Turing degree theory is imprecise.
 - **Proposed fix:** この二つの間の類の構造（特に、計算可能でも完全でもない認識可能な言語の存在）はポストの問題として知られ、チューリング次数の理論で扱われる。
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the text now separates the two questions: for many-one reducibility Post himself answered it with simple sets (comp:simple-not-complete), and Post's problem is the same question for Turing reducibility, solved by the priority method (comp:friedberg-muchnik).
