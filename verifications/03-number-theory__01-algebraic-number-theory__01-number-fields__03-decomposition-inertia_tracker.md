@@ -52,6 +52,7 @@ The main theorem and its proof are sound. The previously reported issues 2, 3, 4
 - **Detail:** The definition states 'Frob_P has order f' as a general assertion, but Frob_P is only defined when p is unramified (I_P=1). The order of the Frobenius substitution in Gal(kappa/F_p) is f, which is correct, but the sentence is placed after the general discussion and could be read as holding for the ramified case where Frob_P is not defined. More importantly, the proof of the order claim says 'the order of a generator of Gal(kappa/F_p) is f', which is fine, but the definition's phrasing 'Frob_P has order f' should be qualified by unramifiedness.
 - **Proposed fix:** State explicitly: 'When p is unramified, Frob_P has order f (the order of the Frobenius automorphism x -> x^p in Gal(kappa(P)/F_p)).'
 - **Reported:** 2026-10-28 (048145a)
+**Opus Rebuttal:** The definition already begins with the hypothesis 'p が K で不分岐なら' (if p is unramified in K), and Frob_P is only defined inside that sentence, so the final clause 'Frob_P has order f' is already qualified by unramifiedness; there is no reading in which it is asserted for ramified p. The proof's last sentence (order of a generator of Gal(kappa/F_p) is f) is correct under the same hypothesis.
 
 ### ISSUE-0006 [Open] Chebotarev density statement omits unramified condition
 - **Category:** Supplement/remark error
