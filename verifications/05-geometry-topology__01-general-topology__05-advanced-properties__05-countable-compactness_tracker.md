@@ -27,6 +27,7 @@ The main theorems and proofs are correct. The problems lie in the supplement and
 - **Detail:** 「距離空間が第一可算かつ（可算コンパクトなら）第二可算でリンデレーフである」は誤り。可算コンパクトな距離空間はコンパクト（本ページの問題）であり、コンパクト距離空間は全有界かつ完備で第二可算・リンデレーフになるが、これは「可算コンパクトなら」ではなく「コンパクトなら」によるもので、しかも距離空間が第二可算なのはコンパクト性（全有界性）から出るのであって、単に可算コンパクトだから第二可算という含意は一般の距離空間では成り立たない（例：離散距離空間は第二可算でないが、これは可算コンパクトでないので条件は空虚だが、論理の向きが逆）。より明確に、一般の距離空間は第一可算だが第二可算とは限らず、リンデレーフとも限らない。
 - **Proposed fix:** Replace with: 「距離空間は第一可算であり、可算コンパクトな距離空間は実はコンパクト（本ページの問題）で、コンパクト距離空間は全有界ゆえ第二可算・リンデレーフである。このことから本ページの 3, 4 を通して距離空間での同値を見直すこともできる。」
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the supplement no longer says that countably compact metric spaces are second countable 'because' they are metric. It now argues: metric spaces are first countable, so by 3 countably compact implies sequentially compact; a countably compact metric space is totally bounded (otherwise a sequence with pairwise distances at least ε has no cluster point), hence separable, hence second countable and Lindelöf, so by 4 it is compact.
 
 ### ISSUE-0003 [Open] hypcheck の「極大でない概素族では擬コンパクトでない」の構成の不備
 - **Category:** Supplement/remark error
@@ -34,3 +35,4 @@ The main theorems and proofs are correct. The problems lie in the supplement and
 - **Detail:** hypcheck は「極大でない概素族 $\mathcal{A}$ では、どの元とも有限にしか交わらない無限集合 $B=\{b_{1}<b_{2}<\cdots\}$ について $f(b_{k})=k$、それ以外で $0$ とした $f$ は連続」と述べるが、$B$ が $\mathcal{A}$ のどの元とも有限にしか交わらないだけでは、$f$ が各 $A\in\mathcal{A}$ で連続であるためには $A\cap B$ が有限でなければならない（$A\cap B$ が無限なら $f$ は $A$ の集積点で不連続になりうる）。極大でないことから存在するのは「$\mathcal{A}$ に属さず、どの元とも有限にしか交わらない無限集合」であり、これは $A\cap B$ が有限という条件を満たすので結論自体は正しいが、hypcheck の記述は「どの元とも有限にしか交わらない」としか書いておらず、$f$ の連続性の根拠（各 $A$ との交わりが有限であること）を明示していない。また $f$ の非有界性は正しい。
 - **Proposed fix:** In the hypcheck, replace with: 「極大でない概素族 $\mathcal{A}$ では、$\mathcal{A}$ に属さず各 $A\in\mathcal{A}$ と有限にしか交わらない無限集合 $B=\{b_{1}<b_{2}<\cdots\}$ がとれる。$f(b_{k})\defeq k$、それ以外の点で $0$ と定めると、各 $A$ では $A\cap B$ が有限なので $A$ の近傍 $\{A\}\cup(A\setminus B)$ 上で $f=0$ となり $f$ は $A$ で連続、$\N$ の点では孤立点なので連続。よって $f$ は連続かつ非有界で、$\Psi(\mathcal{A})$ は擬コンパクトでない。」
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the hypcheck now takes B with A∪{B} a strictly larger almost disjoint family, i.e. A∩B finite for every A in the family, and justifies continuity at each A explicitly: since A∩B is finite, {A}∪(A∖B) is a basic open neighbourhood of A on which f=0; points of N are isolated; f is unbounded, so Ψ is not pseudocompact.

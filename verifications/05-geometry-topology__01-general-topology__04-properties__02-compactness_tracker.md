@@ -35,6 +35,7 @@ The main body (definitions, equivalences, basic properties, tube lemma, Heine–
 - **Detail:** The claim "コンパクト集合は閉とは限らず（補有限位相）、二つのコンパクト集合の共通部分がコンパクトとは限らない" is acceptable as a statement that Hausdorff is needed, but the parenthetical only justifies the first part. More importantly, in the cofinite topology every subset is compact, so the intersection of two compact sets there IS compact; the second claim needs a genuine example (e.g. in a non-Hausdorff space two compact sets whose intersection is not compact). As written it suggests the cofinite topology witnesses both failures, which is false.
 - **Proposed fix:** コンパクト集合は閉とは限らない（補有限位相の無限集合では任意の部分集合がコンパクトで、閉でないものもある）。またハウスドルフ性を外すと二つのコンパクト集合の共通部分がコンパクトになるとは限らない（反例は別途、非ハウスドルフ空間で与えられる）。
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the supplement now says explicitly that the cofinite topology is not an example for the intersection claim (every subset is compact there) and gives a genuine example, the line with two origins, where the images I_0, I_1 of [-1,1]×{0} and [-1,1]×{1} are compact but I_0 ∩ I_1 corresponds to [-1,1]∖{0} in an open copy of R and is not compact.
 
 ### ISSUE-0004 [Open] Hypcheck comment on 5⇒3 overstated
 - **Category:** Supplement/remark error
@@ -42,3 +43,4 @@ The main body (definitions, equivalences, basic properties, tube lemma, Heine–
 - **Detail:** The hypcheck says that without the ultrafilter lemma, "すべての超フィルターが収束する" is "自明に近い（単項超フィルターしかないことがありうる）ので、コンパクト性を導かない". This is imprecise: in ZF it is not the case that only principal ultrafilters can exist in general; the correct statement is that without some choice principle one cannot prove that every filter extends to an ultrafilter, so condition 5 may hold vacuously or fail to capture compactness. The phrasing "単項超フィルターしかないことがありうる" as a general fact is misleading.
 - **Proposed fix:** **5 ⇒ 3** は超フィルター補題を使う。超フィルター補題がない（選択公理が使えない）世界では、任意のフィルターが超フィルターに拡張できるとは限らないため、「すべての超フィルターが収束する」からコンパクト性を導くこの論法は使えない。
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the hypcheck now first gives the reason proposed here (without the ultrafilter lemma a filter need not extend to an ultrafilter, so 5 does not yield compactness) and then only asserts the existence of a model of ZF in which every ultrafilter on every set is principal (a known result of Blass); it no longer suggests that this happens in ZF in general. In such a model every ultrafilter converges, so condition 5 holds in a non-compact infinite discrete space.

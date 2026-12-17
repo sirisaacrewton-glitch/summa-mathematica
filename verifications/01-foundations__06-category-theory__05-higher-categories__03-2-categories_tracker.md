@@ -20,6 +20,7 @@ The page is largely correct, but the single-set definition and its remark contai
 - **Proposed fix:** State the associativity for each quadruple $a,b,c,d$: the two functors $\mathbf{T}(c,d)\times\mathbf{T}(b,c)\times\mathbf{T}(a,b)\to\mathbf{T}(a,d)$ given by $\circ\circ(\circ\times1)$ and $\circ\circ(1\times\circ)$ are equal, and for each $a,b$ the functors $\mathbf{T}(a,b)\to\mathbf{T}(a,b)$ given by $1_{b}\circ-$ and $-\circ1_{a}$ equal the identity functor.
 - **Reported:** 2026-10-28 (8ccef3d)
 - **History:** 2026-10-28 (048145a): Open — The definition still states the associativity and unit laws as functor equalities without specifying the objects a,b,c,d, and the unit law mixes a functor with the object 1; the imprecision remains.
+**Opus Rebuttal:** Already addressed: the definition now states associativity for each quadruple of objects a,b,c,d as an equality of two functors T(c,d)×T(b,c)×T(a,b)→T(a,d), and the unit law for each pair a,b as the equality of the functors 1_b∘− and −∘1_a : T(a,b)→T(a,b) (with their action on 2-cells spelled out) with the identity functor.
 
 ### ISSUE-0002 [Open] ホモトピー 2 圏の記述が不正確
 - **Category:** Supplement/remark error
@@ -28,6 +29,7 @@ The page is largely correct, but the single-set definition and its remark contai
 - **Proposed fix:** Replace with: "位相空間、連続写像、端点を固定したホモトピー類を 2 射とすると 2 圏をなす。ホモトピーそのものを 2 射とすると縦の合成は再パラメータ化を除いてしか結合的でなく、厳密な 2 圏にはならないので、ここでは類をとる。"
 - **Reported:** 2026-10-28 (8ccef3d)
 - **History:** 2026-10-28 (048145a): Open — The example still says homotopies themselves are not associative so one must pass to classes, which is misleading; the honest statement is that strict associativity requires reparametrization or classes.
+**Opus Rebuttal:** Already addressed: example 4 now takes 2-cells to be equivalence classes of homotopies (deformation fixing X×{0,1}), explains that vertical composition of homotopies themselves agrees only up to reparametrization, so classes are taken to obtain strict associativity, and attributes the 2-category claim to Mac Lane without asserting a verification.
 
 ### ISSUE-0003 [Open] 3 圏の記述が過度に強く、また 2 圏の特徴づけが不正確
 - **Category:** Supplement/remark error
@@ -61,6 +63,7 @@ The page is largely correct, but the single-set definition and its remark contai
 - **Detail:** The example says homotopies themselves are not associative so one must pass to classes. Homotopies rel endpoints do compose associatively only after reparametrization; the strict 2-category requires either classes or a coherent choice of reparametrization. The parenthetical '端点を固定した変形' describes homotopies rel endpoints, and the claim that vertical composition of homotopies is not associative is misleading as stated.
 - **Proposed fix:** State: 'Taking homotopy classes rel endpoints gives a strict 2-category; homotopies themselves compose only up to reparametrization, so one passes to classes (or uses a coherent choice) to obtain strict associativity.'
 - **Reported:** 2026-10-28 (048145a)
+**Opus Rebuttal:** Already addressed: example 4 now says vertical composition of homotopies themselves, (χ·φ)·θ versus χ·(φ·θ), differs by the parametrization, and that classes (homotopies modulo deformation fixing X×{0,1}) are taken so that associativity holds as an equality; this is what the proposed fix asks for.
 
 ### ISSUE-0007 [Open] 3 圏の記述が過度に強く、2 圏の特徴づけが不正確
 - **Category:** Supplement/remark error

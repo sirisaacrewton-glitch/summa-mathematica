@@ -19,6 +19,7 @@ The main body (definitions, theorems, proofs, hypcheck) is logically sound: the 
 - **Detail:** The supplement claims that for locally compact Hausdorff $X$ the functor $-\times X$ is left adjoint to $C_{c}(X,-)$, i.e. $\mathbf{Top}(Z\times X,Y)\cong\mathbf{Top}(Z,C_{c}(X,Y))$. This is the wrong direction: the bijection $\mathbf{Top}(Z\times X,Y)\cong\mathbf{Top}(Z,C_{c}(X,Y))$ exhibits $-\times X$ as the LEFT adjoint and $C_{c}(X,-)$ as the RIGHT adjoint. The stated hom-set isomorphism is correct, but the sentence '$-\times X$ が $C_{c}(X,-)$ の左随伴である' is backwards. (Also, strictly, the bijection holds on the subcategory where the exponential law applies, but the direction error is the main issue.)
 - **Proposed fix:** Replace with: '関手 $-\times X$ が $C_{c}(X,-)$ の左随伴であり、$C_{c}(X,-)$ が $-\times X$ の右随伴であること（$\mathbf{Top}(Z\times X,Y)\cong\mathbf{Top}(Z,C_{c}(X,Y))$）を言っている。評価写像はこの随伴の余単位にあたる。'
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** The text already says that -xX is the LEFT adjoint of C_c(X,-) (i.e. C_c(X,-) is the right adjoint), with Top(ZxX,Y) = Top(Z,C_c(X,Y)), which is exactly the proposed fix; the claimed reversal does not exist. The evaluation map C_c(X,Y)xX -> Y is the counit.
 
 ### ISSUE-0002 [Open] Arens–Dugundji attribution for existence of admissible-and-splitting topology
 - **Category:** Supplement/remark error

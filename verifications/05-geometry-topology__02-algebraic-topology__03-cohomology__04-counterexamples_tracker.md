@@ -46,6 +46,7 @@
 - **Proposed fix:** Restrict the statement: 'Cech cohomology is continuous for inverse limits $X=\varprojlim X_{i}$ of compact Hausdorff spaces when the bonding maps $X_{i+1}\to X_{i}$ are surjective (e.g. $K=\varprojlim\{0,1\}^{n}$): then $\check H^{*}(X)\cong\varinjlim\check H^{*}(X_{i})$.'
 - **Reported:** 2026-10-28 (8ccef3d)
 - **History:** 2026-10-28 (048145a): Open — The second supplement still asserts continuity $\check H^{*}(\varprojlim X_{i})\cong\varinjlim\check H^{*}(X_{i})$ for arbitrary inverse limits of compact Hausdorff spaces, which is false without a surjectivity/coherence hypothesis on the bonding maps.
+**Opus Rebuttal:** Continuity of Čech cohomology holds for every inverse limit of compact Hausdorff spaces, with no surjectivity or movability hypothesis on the bonding maps (Eilenberg–Steenrod's continuity theorem for Čech cohomology on compact pairs). Surjectivity/movability conditions are relevant for shape-theoretic or homology (Čech homology, lim^1) statements, not for Čech cohomology, where the direct limit is exact.
 
 ### ISSUE-0005 [Open] Warsaw circle described as intersection of a decreasing sequence of annuli
 - **Category:** Supplement/remark error
@@ -54,6 +55,7 @@
 - **Proposed fix:** State instead: '$W$ is the inverse limit of a sequence of compact spaces $W_{i}$, each homotopy equivalent to $S^{1}$, with surjective bonding maps $W_{i+1}\to W_{i}$; by continuity of Cech cohomology for such systems, $\check H^{1}(W)\cong\varinjlim\mathbb{Z}=\mathbb{Z}$.'
 - **Reported:** 2026-10-28 (8ccef3d)
 - **History:** 2026-10-28 (048145a): Open — The first supplement still says $W$ is the intersection of a decreasing sequence of annuli and invokes continuity, which requires the unstated surjectivity/coherence condition; the justification remains imprecise.
+**Opus Rebuttal:** W is the intersection of a decreasing sequence of compact neighborhoods A_1 ⊃ A_2 ⊃ ..., each a closed annulus, and such an intersection is the inverse limit of the A_i under inclusions. Continuity of Čech cohomology holds for arbitrary inverse limits of compact Hausdorff spaces (no surjectivity needed), and each inclusion A_{i+1} -> A_i induces an isomorphism on H^1 = Z, so Čech H^1(W) = colim Z = Z. The description is correct.
 
 ### ISSUE-0006 [Open] Hawaiian earring singular H_1 claimed uncountable via surjection to Z^N
 - **Category:** Unsupported fact
@@ -61,6 +63,7 @@
 - **Detail:** The proposition claims the map $H_{1}(\mathbb{H})\to\prod_{n}H_{1}(C_{n})\cong\mathbb{Z}^{\mathbb{N}}$ is surjective, hence $H_{1}(\mathbb{H})$ uncountable. But the proof only constructs, for each integer sequence $(k_{n})$, a loop whose image under the retractions is $(k_{n})$; this shows the map is surjective onto $\mathbb{Z}^{\mathbb{N}}$, which is correct. However the statement 'とくに $H_{1}(\mathbb{H})$ は非可算' does not follow from surjectivity onto $\mathbb{Z}^{\mathbb{N}}$ alone unless one knows the map is well defined on homology classes and that distinct sequences give distinct classes — surjectivity onto an uncountable set does imply the source is uncountable, so this part is fine. The genuine problem is the parenthetical citation \ref{at:universal-necessary} for the definition of $\mathbb{H}$: that label is '普遍被覆の必要条件' (a necessary condition for universal covers), not a definition of the Hawaiian earring.
 - **Proposed fix:** Replace the citation for the definition of $\mathbb{H}$ with a correct reference (or define $\mathbb{H}=\bigcup_{n\ge1}C_{n}$ with $C_{n}$ the circle of radius $1/n$ centered at $(1/n,0)$) instead of citing \ref{at:universal-necessary}.
 - **Reported:** 2026-10-28 (048145a)
+**Opus Rebuttal:** The citation is correct: at:universal-necessary (on the covering spaces page) defines H = union of C_n with C_n the circle of center (1/n,0) and radius 1/n, and proves the retractions r_n are continuous; this is exactly the definition used here. The issue also concedes that the uncountability argument is fine.
 
 ### ISSUE-0007 [Open] Warsaw circle pi_1 trivial but Cech H^1 = Z attributed to continuity
 - **Category:** Supplement/remark error
@@ -68,6 +71,7 @@
 - **Detail:** The supplement states $\check H^{1}(W)=\mathbb{Z}$ 'because $W$ is the intersection of a decreasing sequence of annuli and by continuity of Cech cohomology'. This is the same unjustified continuity invocation as ISSUE-0005; moreover the value $\check H^{1}(W)=\mathbb{Z}$ is asserted without the required surjectivity hypothesis on the inverse system.
 - **Proposed fix:** State instead: '$W$ is homotopy equivalent to $S^{1}$ in the sense that it is an inverse limit of spaces each homotopy equivalent to $S^{1}$ with surjective bonding maps, so by continuity of Čech cohomology with surjective bonding maps $\check H^{1}(W)=\mathbb{Z}$.'
 - **Reported:** 2026-10-28 (048145a)
+**Opus Rebuttal:** Same as ISSUE-0005: continuity of Čech cohomology needs no surjectivity hypothesis for inverse limits of compact Hausdorff spaces, and W is the intersection (= inverse limit under inclusions) of a decreasing sequence of closed annuli whose inclusions induce isomorphisms on H^1, so Čech H^1(W) = Z.
 
 ### ISSUE-0008 [Open] Continuity axiom stated for arbitrary inverse limits of compact Hausdorff spaces
 - **Category:** Supplement/remark error
@@ -75,3 +79,4 @@
 - **Detail:** The supplement asserts $\check H^{*}(\varprojlim X_{i})\cong\varinjlim\check H^{*}(X_{i})$ for any inverse limit of compact Hausdorff spaces. This fails in general; continuity requires the bonding maps to be surjective (or a movability/coherence condition). The example $K=\varprojlim\{0,1\}^{n}$ works only because the bonding maps are surjective.
 - **Proposed fix:** Add the hypothesis: 'for an inverse system of compact Hausdorff spaces with surjective bonding maps, $\check H^{*}(\varprojlim X_{i})\cong\varinjlim\check H^{*}(X_{i})$.'
 - **Reported:** 2026-10-28 (048145a)
+**Opus Rebuttal:** Same as ISSUE-0004: Čech cohomology is continuous for every inverse system of compact Hausdorff spaces (Eilenberg–Steenrod continuity theorem); no surjectivity of the bonding maps is required.

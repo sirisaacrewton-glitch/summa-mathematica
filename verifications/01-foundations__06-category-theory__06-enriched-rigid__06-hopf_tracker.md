@@ -19,6 +19,7 @@
 - **Detail:** The supplement claims that for $k[G]$ with finite $G$, the action on $M\otimes N$ can be computed as a Kronecker product of $(\dim M)(\dim N)$-order matrices. The action of $g$ on $M\otimes N$ is $g\mapsto \rho_{M}(g)\otimes\rho_{N}(g)$, which is the Kronecker product of a $\dim M$-matrix and a $\dim N$-matrix, hence a matrix of order $(\dim M)(\dim N)$. That part is fine, but the phrasing '$(\dim M)(\dim N)$ 次の行列のクロネッカー積' is ambiguous; more importantly the claim that 'the action of the $R$-matrix is a product of matrices of the same size' is imprecise: for $k[G]$ the universal $R$-matrix is $1\otimes1$ (trivial), so there is no nontrivial $R$-matrix action. The statement is misleading rather than a clean mathematical error, but it overstates the role of an $R$-matrix for $k[G]$.
 - **Proposed fix:** Replace with: 'For $k[G]$ with $G$ finite, the action on $M\otimes N$ is given by the Kronecker product $\rho_{M}(g)\otimes\rho_{N}(g)$, a matrix of order $(\dim M)(\dim N)$. For the group algebra $k[G]$ the universal $R$-matrix is $1\otimes1$, so the induced braiding is the ordinary symmetry $\tau$.'
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the supplement now says the action of g on M⊗N is the Kronecker product of the dim M matrix ρ_M(g) and the dim N matrix ρ_N(g), of order (dim M)(dim N), and that for k[G] with R=1⊗1 the braiding is just the swap matrix.
 
 ### ISSUE-0002 [Open] Overstated claim that infinite-dimensional modules have no dual
 - **Category:** Supplement/remark error

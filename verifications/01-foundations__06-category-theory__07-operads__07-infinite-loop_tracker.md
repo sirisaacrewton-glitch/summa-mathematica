@@ -29,6 +29,7 @@
 - **Proposed fix:** Replace with: 'たとえば $K_{0}(\mathbb{Z}[G])$（有限群の整数群環）は、極大整環の類群やスワン部分群と関係し、計算は一般には難しい。'
 - **Reported:** 2026-10-28 (8ccef3d)
 - **History:** 2026-10-28 (048145a): Open — The supplement still claims K_{0}(Z[G]) for finite G 'includes the computation of the class number', conflating the Grothendieck group of projective Z[G]-modules (related to the class group of the maximal order / Swan subgroup) with the class number of a number field.
+**Opus Rebuttal:** Already addressed: the supplement no longer speaks of 'the class number'. It now says that for a cyclic group $G$ of prime order $p$, computing $K_{0}(\mathbb{Z}[G])$ includes computing the ideal class group of the cyclotomic field $\mathbb{Q}(\zeta_{p})$; this is correct, since the reduced group $\tilde K_{0}(\mathbb{Z}[C_{p}])$ is isomorphic to the class group of $\mathbb{Z}[\zeta_{p}]$.
 
 ### ISSUE-0003 [Resolved] K_{1}(R) = GL(R)^{ab} stated without the stable/limit caveat
 - **Category:** Unsupported fact

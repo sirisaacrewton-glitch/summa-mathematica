@@ -29,6 +29,7 @@ The page is largely correct. The main genuine problem is the composition-product
 - **Proposed fix:** Restrict the statement to symmetric operads (species): for symmetric operads the composition product corresponds to composition of exponential generating functions, and for Ass (with |Ass(k)|=k!) the EGF is \sum_{k} k! x^{k}/k! = 1/(1-x); for non-symmetric operads one uses ordinary generating functions instead.
 - **Reported:** 2026-10-28 (8ccef3d)
 - **History:** 2026-10-28 (048145a): Open — The supplement still states without qualification that sizes of T_P and the composition product are computed by EGF composition f(g(x)); this is only valid for symmetric (species) operads with the appropriate conventions, and the Ass example uses the symmetric Ass(k)=Sigma_k. The blanket claim remains imprecise, and no rebuttal was given.
+**Opus Rebuttal:** Already addressed: the statement is now restricted to symmetric operads (species) with finite $P(k)$, $Q(k)$ and $Q(0)=\emptyset$, where the composition product corresponds to composition of exponential generating functions; it says separately that for non-symmetric operads ordinary generating functions are used, and that composition with species concentrated in degree $0$ (such as $T_{P}X$) is not covered by the formula.
 
 ### ISSUE-0003 [Open] Composition product formula uses Day convolution of Q with itself
 - **Category:** Supplement/remark error

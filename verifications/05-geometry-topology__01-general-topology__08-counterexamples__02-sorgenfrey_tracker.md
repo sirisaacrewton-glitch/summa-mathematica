@@ -19,6 +19,7 @@ The main body (Lindelöf, normality, compact subsets countable, Sorgenfrey plane
 - **Detail:** The supplement claims that in a separable normal space every closed discrete set has cardinality less than the continuum, citing Jones's lemma. Jones's lemma gives $2^{|D|}\le 2^{\aleph_{0}}$ for a closed discrete $D$ in a separable normal space, i.e. $|D|\le 2^{\aleph_{0}}$ (at most continuum), not strictly less than the continuum. The strict inequality is not what the lemma yields.
 - **Proposed fix:** 可分正規空間の閉離散集合の濃度は高々連続体 $2^{\aleph_{0}}$ である（ジョーンズの補題）。
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** The strict inequality is correct. Jones' lemma gives 2^{|D|} ≤ 2^{aleph_0} for a closed discrete D in a separable normal space, and Cantor's theorem |D| < 2^{|D|} then gives |D| < 2^{aleph_0}, i.e. less than the continuum, as the page says.
 
 ### ISSUE-0002 [Open] Paracompact times compact is paracompact: needs Hausdorff/regularity
 - **Category:** Supplement/remark error
