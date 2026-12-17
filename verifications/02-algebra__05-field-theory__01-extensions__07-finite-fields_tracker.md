@@ -19,6 +19,7 @@
 - **Detail:** The supplement says Berlekamp's algorithm (1967) factors polynomials over $\mathbb{F}_{q}$ in polynomial time in $q$ and the degree. This is false: Berlekamp's algorithm runs in time polynomial in $\log q$ and the degree (it works with the field $\mathbb{F}_{q}$ given, e.g. by a polynomial basis, and does not enumerate $q$ elements). The claim that it is polynomial in $q$ is a misstatement of the standard complexity result, and it also makes the contrast with Cantor–Zassenhaus (polynomial in $\log q$) meaningless.
 - **Proposed fix:** Berlekamp's algorithm (1967) factors polynomials over $\mathbb{F}_{q}$ in time polynomial in $\log q$ and the degree (assuming field arithmetic in $\mathbb{F}_{q}$ is available); the Cantor–Zassenhaus algorithm (1981) achieves the same, and with randomization it is polynomial in $\log q$ and the degree.
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** The sentence is correct and the proposed fix is not. Berlekamp's original deterministic algorithm, after finding the Berlekamp subalgebra by linear algebra, splits f by computing gcd(f, g-s) for all s in F_q, so its running time is polynomial in q (and the degree), not in log q; no deterministic algorithm polynomial in log q is known in general. Polynomial time in log q is obtained only with randomization, which is exactly the contrast the sentence draws with Cantor–Zassenhaus.
 
 ### ISSUE-0002 [Open] Fixed points of Frobenius on varieties: imprecise statement
 - **Category:** Supplement/remark error
