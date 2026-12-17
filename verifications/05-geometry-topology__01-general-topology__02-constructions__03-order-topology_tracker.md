@@ -19,6 +19,7 @@ The core definitions, propositions and proofs (order topology base, Hausdorff, o
 - **Detail:** The example claims the lexicographic square $I^{2}$ is first countable. This is false. At a point $(a,0)$ with $0<a\le1$ (or more precisely at points $(a,b)$ where $a$ is not the successor of a point in the first coordinate and $b=0$), there is no countable local base: any neighborhood of $(a,0)$ must contain a whole interval $\{a'\}\times[0,1]$ for $a'$ approaching $a$ from below, and uncountably many such vertical lines are needed. Indeed the lexicographic square is the standard example of a compact, non-separable, non-metrizable space that is *not* first countable (it is first countable only at points $(a,b)$ with $b>0$ or $a=0$). The claim 'first countable' is wrong.
 - **Proposed fix:** Replace '第一可算である' with: 'この空間は第一可算ではない（例えば $(a,0)$（$0<a\le1$）は可算な基本近傍系をもたない）。コンパクト・非可分・距離化不能な空間の例として使われる。'
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** The lexicographic square is first countable. At (a,0) with a>0 the intervals ((a-1/n,1),(a,1/n)) (n large) form a countable base: any basic neighbourhood ((p,q),(a,c)) with p<a contains them for large n. Points (a,b) with 0<b<1 lie in the open vertical segment, which is homeomorphic to an interval; (a,1) is symmetric to (a,0); the endpoints are handled similarly. Nothing forces uncountably many vertical lines.
 
 ### ISSUE-0002 [Open] Suslin problem mischaracterized as about order topologies / independence phrasing
 - **Category:** Supplement/remark error
