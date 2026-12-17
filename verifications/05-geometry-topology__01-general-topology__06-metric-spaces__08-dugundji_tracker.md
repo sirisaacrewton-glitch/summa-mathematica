@@ -27,3 +27,4 @@ The main theorem, its proof, the shadow-point lemma, the partition-of-unity lemm
 - **Detail:** The sentence "$c_{0}$ は $\ell^{\infty}$ は $\ell^{\infty}$ で補完可能でない" is grammatically broken (repeats "$\ell^{\infty}$ は"). As written it is not a well-formed mathematical claim, and combined with the misattribution above it is misleading.
 - **Proposed fix:** Correct to a single well-formed statement, e.g. "$c_{0}$ は $(c_{0})^{**}\cong(\ell^{\infty})^{*}$ の中で補完可能でない（フィリップスの定理）".
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the garbled repetition is gone; the supplement now reads 'c_0 は ℓ^∞ の中で補完可能でない' (Phillips), at the end of the spelled-out argument with P = id − Ext∘ρ.

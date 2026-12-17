@@ -19,6 +19,7 @@
 - **Detail:** The supplement claims the Sorgenfrey plane is separable and that Jones' lemma applies to it. The Sorgenfrey line is separable (rationals are dense), but the Sorgenfrey plane is NOT separable: the antidiagonal $\{(x,-x)\}$ is an uncountable closed discrete subspace, and any dense set must meet each basic open set $[x,x+1)\times[-x,-x+1)$, which are pairwise disjoint, so a dense set has size at least continuum. Hence Jones' lemma (which requires a dense subset) cannot be applied to conclude non-normality of the Sorgenfrey plane. The standard proof of non-normality of the Sorgenfrey plane uses the antidiagonal and a Baire category argument, not Jones' lemma.
 - **Proposed fix:** Replace with: ゾルゲンフライ平面（\ref{top:page-order-topology} のゾルゲンフライ直線の平方）は正規でない。ただしゾルゲンフライ平面は可分でない（反対角線 $\{(x,-x)\}$ が非可算閉離散集合で、各点の基本近傍は互いに交わらない）ので、ジョーンズの補題は直接には使えず、非正規性は反対角線とベールのカテゴリー定理による別の議論で示される。
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** The Sorgenfrey plane is separable: Q×Q is dense, because every basic set [a,b)×[c,d) contains a point with rational coordinates. The sets [x,x+1)×[−x,−x+1) are not pairwise disjoint (for x and x+1/2 they meet); only their traces on the antidiagonal are singletons. So Jones' lemma applies: the antidiagonal is a closed discrete set of cardinality 2^{aleph_0} in a separable space, and 2^{2^{aleph_0}} ≤ 2^{aleph_0} is impossible.
 
 ### ISSUE-0002 [Open] Subspace with countable boundary need not be normal
 - **Category:** Supplement/remark error
