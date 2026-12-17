@@ -19,6 +19,7 @@ The page is mathematically sound overall: the Kraft inequality, the optimal pref
 - **Detail:** The supplement claims Ω is not computable and cites \ref{comp:page-martin-lof} (Martin-Löf randomness page). That page is about Martin-Löf randomness, not about the uncomputability of Ω; the citation does not support the claim. Moreover the statement is asserted without proof. The claim itself is true, but the justification is a wrong pointer.
 - **Proposed fix:** Either remove the citation and state it as a known fact with a correct reference, or replace with: 'Ω is left-c.e. but not computable (this follows from the fact that from Ω one could decide the halting problem / from a left-c.e. approximation one could solve the halting set).'
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** The pointer is correct: the cited page \ref{comp:page-martin-lof} contains the lemma comp:omega-not-computable ("Ω is not computable"), with a full proof (from a computable approximation of Ω one decides dom(U), hence the halting set K, contradicting comp:halting-L). The supplement here only announces the fact and points forward to that proof; nothing is asserted without proof on the site.
 
 ### ISSUE-0002 [Open] Symmetry of information stated with H(x) as conditioning
 - **Category:** Supplement/remark error
