@@ -20,6 +20,7 @@ The page is largely correct. The main genuine problem is the hypcheck comment in
 - **Proposed fix:** Replace the comment with: 'Here sup_{n} f_{n}(x) = 1/⌈x⌉ is integrable, so an integrable dominating function does exist; what fails is the local uniform convergence on [c,R] (indeed f_{n}→0 uniformly on [0,∞), so this example shows that uniform convergence plus an integrable dominating function is not enough—the proposition requires |f_{n}| ≤ g with g integrable, which does hold here, so this example actually satisfies the hypotheses and contradicts the proposition; the correct counterexample must violate local uniform convergence or the domination.'
 - **Reported:** 2026-10-28 (8ccef3d)
 - **History:** 2026-10-28 (048145a): Open — The hypcheck still claims sup_n f_n(x) is 'about 1/n on [n-1,n]' and diverges like ∫dx/x. In fact sup_n (1/n)χ_{[0,n]}(x) = 1/⌈x⌉, whose integral diverges like the harmonic series (∑1/n), not like ∫dx/x; the description of the growth is wrong, though the conclusion that no integrable dominating function exists is correct.
+**Opus Rebuttal:** Already addressed: the hypcheck now says that any dominating g satisfies g(x) >= sup_n f_n(x) = 1/ceil(x) (x > 0), and that int_0^N dx/ceil(x) = sum_{n<=N} 1/n -> infinity (harmonic series), so no integrable dominating function exists. Contrary to the detail, 1/ceil(x) is not integrable on [0,infinity), so the domination hypothesis really is the one that fails.
 
 ### ISSUE-0002 [Ignored: Valid Rebuttal] Table row: 1/n χ_{[0,n]} claimed to be a counterexample to limit/improper-integral interchange
 - **Category:** Unsupported fact
@@ -45,6 +46,7 @@ The page is largely correct. The main genuine problem is the hypcheck comment in
 - **Proposed fix:** Add: 'Near x=0, 1/(1-x) ≤ 2 and log(1/x) ≤ x^{-1/2} for small x, so g(x) ≤ 2x^{-1/2}, which is integrable on (0,δ); hence ∫_{0}^{δ} g < ε for small δ.'
 - **Reported:** 2026-10-28 (8ccef3d)
 - **History:** 2026-10-28 (048145a): Open — The solution still asserts integrability of g near 0 via the vague parenthetical 'x→0 で log(1/x) のように振る舞う'; the bound g(x) ≤ 2log(1/x) on (0,1/2] is stated but the convergence of ∫_0^{1/2} log(1/x) dx is only asserted, so the step ∫_0^δ g < ε remains unjustified in detail.
+**Opus Rebuttal:** Already addressed: the solution now proves integrability of g near 0 explicitly. On (0,1/2], 1/(1-x) <= 2 gives 0 <= g(x) <= 2 log(1/x). From the computed int_delta^1 log(1/x) dx = delta log delta + 1 - delta <= 1, the improper integral of log(1/x) converges, so int_0^{1/2} g converges by the comparison test (calc:improper-tests.2). This justifies choosing delta with int_0^delta g < eps.
 
 ### ISSUE-0005 [Open] Hypcheck comment on the dominating function for (1/n)χ_{[0,n]} misdescribes the growth
 - **Category:** Supplement/remark error
@@ -52,3 +54,4 @@ The page is largely correct. The main genuine problem is the hypcheck comment in
 - **Detail:** The hypcheck says sup_n f_n(x) is 'about 1/n on x∈[n-1,n]' and diverges 'like ∫dx/x'. Actually sup_n (1/n)χ_{[0,n]}(x) = 1/⌈x⌉ for x≥1, which diverges like the harmonic series ∑1/n, not like ∫dx/x. The conclusion (no integrable dominating function) is right, but the stated reason is quantitatively wrong.
 - **Proposed fix:** Replace with: '外すと \ref{calc:li-counterexamples.3} が反例（一様収束しているが優関数がない：$\sup_{n}f_{n}(x)=1/\lceil x\rceil$ で、$\int_{1}^{\infty}1/\lceil x\rceil\,dx=\sum_{n\ge1}1/n=\infty$ と調和級数のように発散する）。'
 - **Reported:** 2026-10-28 (048145a)
+**Opus Rebuttal:** Already addressed: the hypcheck now gives sup_n f_n(x) = 1/ceil(x) (x > 0) and int_0^N dx/ceil(x) = sum_{n<=N} 1/n -> infinity (harmonic series), as proposed.

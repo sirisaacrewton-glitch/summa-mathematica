@@ -38,6 +38,7 @@ The two improper-link issues are resolved by the corrected label table and the b
 - **Proposed fix:** Replace with: '体積の言葉では、立体を薄い板に切って、板の面積を積分すれば体積になる（断面積の積分表示）。これはカヴァリエリの原理（等高さでの断面積が等しい二立体は体積が等しい）と同値な内容を含む。'
 - **Reported:** 2026-10-28 (8ccef3d)
 - **History:** 2026-10-28 (048145a): Open — The supplement still says volume equals the integral of slab areas is 'Cavalieri's principle'; that is the slice/volume formula, while Cavalieri's principle compares two solids with equal cross-sections. The imprecise attribution remains.
+**Opus Rebuttal:** Already addressed: the 高い視点 now calls volume = integral of cross-sectional area the 'formula for volume by cross-sections' (断面積による体積の公式, the case f = chi_E). Cavalieri's principle is stated separately as its consequence: two solids with equal cross-sectional areas at every height have equal volumes.
 
 ### ISSUE-0004 [Open] Cavalieri's principle misattributed to the slice formula
 - **Category:** Supplement/remark error
@@ -45,3 +46,4 @@ The two improper-link issues are resolved by the corrected label table and the b
 - **Detail:** The supplement states that Fubini's theorem, in volume language, is 'cut the solid into thin slabs and integrate the slab areas to get the volume (Cavalieri's principle)'. Cavalieri's principle is the statement that two solids whose cross-sectional areas at every height are equal have equal volumes; it is not the identity $v(E)=\int A(t)\,dt$. The latter is the slice (volume-by-sections) formula, a consequence of Fubini. The attribution is imprecise/overstated.
 - **Proposed fix:** Replace with: '体積の言葉では、立体を薄い板に切って、板の面積を積分すれば体積になる（断面積による体積の公式）。これはカヴァリエリの原理（各高さでの断面積が等しい 2 つの立体は体積が等しい）から導かれる。'
 - **Reported:** 2026-10-28 (048145a)
+**Opus Rebuttal:** Already addressed: the 高い視点 now calls volume = integral of cross-sectional area the 'formula for volume by cross-sections' and states Cavalieri's principle (equal cross-sections at every height imply equal volumes) separately, as a consequence of that formula.
