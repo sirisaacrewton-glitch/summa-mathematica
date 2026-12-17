@@ -20,6 +20,7 @@
 - **Proposed fix:** Replace with: '深さ $O(\log^{k}n)$ かつ多項式の大きさをもつ一様な回路族のクラス $\mathrm{NC}$ は \tref{comp:page-parallel} で扱う。'
 - **Reported:** 2026-10-28 (8ccef3d)
 - **History:** 2026-10-28 (048145a): Open — The supplement still says '深さ O(log^k n) の回路族のクラス NC', omitting the polynomial-size and uniformity requirements; the imprecision remains.
+**Opus Rebuttal:** Already addressed: the supplement now defines NC as the class of languages decided, for some k, by uniform circuit families of polynomial size and depth O(log^k n), with a pointer to the parallel-computation page.
 
 ### ISSUE-0002 [Resolved] Time-to-size proof: the claim that t(n) can be computed in polynomial time is assumed without justification
 - **Category:** Logical gap
@@ -35,3 +36,4 @@
 - **Detail:** The remark claims that the undecidable language {1^n : the machine coded by n halts on empty tape} is decided by a circuit family of constant circuits (0 or 1) at each n. This is false: a constant circuit C_n outputs the same bit for all inputs of length n, but the language contains only the single string 1^n of length n (and not other length-n strings), so no constant circuit decides it. The intended point (that P/poly allows non-uniform advice and contains undecidable languages) is correct, but the example as stated is not a valid circuit family deciding that language.
 - **Proposed fix:** Replace with a correct example: the language {1^n : the machine coded by n halts on empty tape} is decided by the circuit family where C_n is the constant-1 circuit if the n-th machine halts on empty tape and the constant-0 circuit otherwise; since the language contains only strings of the form 1^n, a constant circuit on length n suffices (it must output 1 on 1^n and 0 on all other length-n strings, which is consistent because 1^n is the only relevant string). More precisely, define A = {1^n : M_n halts on empty tape}; then C_n = constant 1 if n in the set, constant 0 otherwise, decides A because for w of length n, w in A iff w = 1^n and n in the set.
 - **Reported:** 2026-10-28 (048145a)
+**Opus Rebuttal:** Already addressed: the remark no longer uses constant circuits for the halting n; for such n it takes C_n = x_1 ∧ … ∧ x_n, which outputs 1 exactly on 1^n (size n−1; for n ≤ 1 the input itself or the constant 1), and the constant 0 circuit for the other n. This family decides {1^n : the n-th machine halts on the empty tape}.

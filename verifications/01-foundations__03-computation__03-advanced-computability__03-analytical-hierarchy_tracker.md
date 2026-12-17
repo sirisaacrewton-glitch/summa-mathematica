@@ -27,6 +27,7 @@
 - **Detail:** The text says 'the set of Σ¹₁ well-founded trees has depth bounded below ω₁^{CK}'. The standard Spector boundedness result concerns the set of *computable* well-founded trees (or the Π¹₁ set WT): its ranks are bounded by ω₁^{CK}, and moreover every Σ¹₁ (resp. Π¹₁) well-founded tree has rank < ω₁^{CK}. The phrase 'Σ¹₁ の整礎木の集合の深さはその手前で有界' is imprecise: the relevant bound is that the ranks of well-founded trees in WT (a Π¹₁ set) are bounded by ω₁^{CK}, and this is exactly Spector's theorem. As written it conflates Σ¹₁ with the Π¹₁ set WT and is vague about what is bounded.
 - **Proposed fix:** The ranks (depths) of the well-founded trees in WT are bounded by ω₁^{CK}; more generally, every Σ¹₁ (equivalently Π¹₁) well-founded tree has rank < ω₁^{CK}. This is Spector's boundedness theorem.
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the text no longer speaks of 'the set of Σ¹₁ well-founded trees'; it now says that computable well-founded trees have ranks with supremum ω₁^CK and that for any Σ¹₁ subset of WT the ranks of the indexed trees are uniformly bounded by some ordinal below ω₁^CK, which is exactly Spector's boundedness theorem.
 
 ### ISSUE-0003 [Open] Π¹₁-CA₀ characterized as admitting existence of Π¹₁-complete sets
 - **Category:** Supplement/remark error

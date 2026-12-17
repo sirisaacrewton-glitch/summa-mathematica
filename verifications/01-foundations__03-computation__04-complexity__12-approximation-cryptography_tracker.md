@@ -19,6 +19,7 @@ The main body (approximation algorithms, one-time pad, key-length proposition, o
 - **Detail:** The supplement says that in bipartite graphs the inequality "matching size ≤ vertex cover size" (from Step 5 of comp:vc-2-approx) becomes an equality. This is false as stated: Step 5's inequality |M| ≤ |Y| holds for every matching M and every vertex cover Y, and in a bipartite graph a small matching and a large cover can coexist (e.g. a path with 3 vertices: a single edge is a matching of size 1, but the minimum cover has size 2). König's theorem says that the *maximum* matching size equals the *minimum* vertex cover size, not that the inequality is an equality for arbitrary M and Y.
 - **Proposed fix:** In bipartite graphs, König's theorem states that the maximum size of a matching equals the minimum size of a vertex cover; i.e., the inequality |M| ≤ |Y| of Step 5 becomes an equality when M is a maximum matching and Y is a minimum vertex cover.
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the supplement now says that in bipartite graphs the maximum matching size equals the minimum vertex cover size (König's theorem), and adds explicitly that equality does not hold for an arbitrary matching and an arbitrary cover.
 
 ### ISSUE-0002 [Open] Claim that the same proof works under NP ⊆ BPP is unsupported/wrong
 - **Category:** Supplement/remark error

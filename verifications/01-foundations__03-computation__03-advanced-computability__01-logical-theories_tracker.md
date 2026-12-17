@@ -27,3 +27,4 @@ The page is largely correct. The main genuine concern is the supplement's comple
 - **Detail:** The claim that quantifier elimination requires adding predicates 'k で割った余りが r' is imprecise: one must add, for each modulus, the divisibility/congruence predicates (e.g. k | x, or x ≡ r mod k) uniformly for all k, and the resulting language must be expanded accordingly. As stated it is vague but essentially correct in spirit; however the phrasing 'k で割った余りが r' without specifying that all moduli k are needed is imprecise.
 - **Proposed fix:** State: '量化子消去には、各 k に対する合同式 x ≡ r (mod k)（割り切れることを含む）を言語に加える必要がある。'
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the supplement now says that for quantifier elimination one must add, for every k ≥ 2 and every 0 ≤ r < k, the congruence predicate x ≡ r (mod k), i.e. all moduli uniformly, and illustrates why (evenness is not quantifier-free definable in {0,1,+,<}).
