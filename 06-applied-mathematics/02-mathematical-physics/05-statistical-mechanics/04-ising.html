@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>イジング模型と相転移 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/02-mathematical-physics/05-statistical-mechanics/04-ising.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# イジング模型と相転移 {#phys:page-ising-model keywords="Ising model on a finite graph, spins plus or minus one, coupling J and field h, magnetization, one-dimensional periodic chain, transfer matrix, Z_N = lambda_+^N + lambda_-^N, free energy per site, magnetization sinh(beta h)/sqrt(sinh^2(beta h) + e^{-4 beta J}), no spontaneous magnetization in one dimension, correlation (tanh beta J)^r, Curie-Weiss mean-field model, binomial entropy bounds, variational formula for the free energy, concentration of magnetization, m = tanh(beta J m), critical temperature kT_c = J, spontaneous symmetry breaking, Peierls argument, Onsager 1944, 3d Ising critical exponents"}
+
+磁石は、高温では磁化をもたないが、ある温度（キュリー温度）より低くなると、外部磁場がなくても自発的に磁化する。このような**相転移**は、多数の微視的な自由度が協力して巨視的な秩序を作る現象で、統計力学の中心的な主題の一つである。このページでは、最も簡単な模型であるイジング模型を扱う。一次元の鎖では転送行列を使って分配関数を正確に計算し、正の温度では自発磁化がないことを示す。次に、すべてのスピンが互いに同じ強さで相互作用する平均場模型（キュリー–ワイス模型）では、粒子数 $N\to\infty$ の極限で、温度 $kT_{\mathrm c}=J$ を境に磁化の分布が $0$ の近くに集中する相と $\pm m^{*}\neq0$ の近くに集中する相に分かれること（相転移）を証明する。
+
+## 記法と定義の確認 {#phys:sec-is-notation}
+
+::: notation
+- 記号 $k$、$\beta=\frac1{kT}>0$、$p_{\beta}$、$Z$ は \ref{phys:page-statistical-ensembles} と同じである。
+- $\ln$ は自然対数、$0\ln0\defeq0$ とする。$q\in[0,1]$ について $\eta(q)\defeq-q\ln q-(1-q)\ln(1-q)$（二値エントロピー、自然対数）とおく。
+- $m\in[-1,1]$ について $s(m)\defeq\eta\bigl(\frac{1+m}2\bigr)$ とおく。これは平均が $m$ の $\pm1$ 値の確率変数のエントロピー（を $k$ で割ったもの）である。$s$ は $[-1,1]$ で連続、$(-1,1)$ で $C^{\infty}$ 級で、$s'(m)=-\frac12\ln\frac{1+m}{1-m}=-\operatorname{artanh}m$ である（$\eta'(q)=\ln\frac{1-q}q$ と連鎖律から）。
+:::
+
+::: definition イジング模型 {#phys:ising-model keywords="finite graph (V, B), configurations sigma in {-1, 1}^V, Hamiltonian H(sigma) = -J sum_{bonds} sigma_x sigma_y - h sum_x sigma_x, ferromagnetic J > 0, magnetization M = sum sigma_x" index="イジング模型|いじんぐもけい, 強磁性|きょうじせい, 磁化|じか" refname="イジング模型"}
+$V$ を有限集合、$B$ を $V$ の二点からなる部分集合（結合）の集合とする。**スピン配置**の集合 $\Omega\defeq\{-1,1\}^{V}$ 上のエネルギー
+$$
+H(\sigma)\defeq-J\sum_{\{x,y\}\in B}\sigma_{x}\sigma_{y}-h\sum_{x\in V}\sigma_{x}
+$$
+（$J>0$ は**結合定数**、$h\in\mathbb R$ は**外部磁場**）をもつ系を**イジング模型**、$M(\sigma)\defeq\sum_{x}\sigma_{x}$ を**磁化**とよぶ。
+:::
+
+::: intuition
+各点 $x$ に上向き（$+1$）か下向き（$-1$）の小さな磁石があり、結合で結ばれた隣どうしは同じ向きのほうがエネルギーが低く（$J>0$）、外部磁場 $h>0$ は上向きを好む。低温ではエネルギーの効果が勝ってスピンがそろおうとし、高温ではエントロピーの効果が勝ってばらばらになろうとする。そのせめぎあいで相転移が起こるかどうかが問題である。
+:::
+
+## 一次元イジング模型 {#phys:sec-is-one-dimension}
+
+$V=\mathbb Z/N\mathbb Z$（$N\ge2$）、$B=\{\{i,i+1\}\}$ とする（周期境界条件の鎖）。
+
+::: theorem 一次元イジング模型の分配関数 {#phys:ising-1d-partition keywords="transfer matrix T(s, s') = exp(beta J s s' + beta h (s + s')/2), Z_N = tr T^N = lambda_+^N + lambda_-^N with lambda_pm = e^{beta J} cosh(beta h) pm sqrt(e^{2 beta J} sinh^2(beta h) + e^{-2 beta J}), and 0 < lambda_- < lambda_+" index="転送行列|てんそうぎょうれつ" refname="一次元イジング模型の分配関数"}
+$s,s'\in\{-1,1\}$ について $T(s,s')\defeq e^{\beta Jss'+\beta h(s+s')/2}$ で $2\times2$ の対称行列 $T$（**転送行列**）を定める。このとき $Z_{N}=\operatorname{tr}T^{N}=\lambda_{+}^{N}+\lambda_{-}^{N}$ で、
+$$
+\lambda_{\pm}=e^{\beta J}\cosh(\beta h)\pm\sqrt{e^{2\beta J}\sinh^{2}(\beta h)+e^{-2\beta J}}
+$$
+は $T$ の固有値であり、$0<\lambda_{-}<\lambda_{+}$ を満たす。
+:::
+
+::: intuition
+鎖の分配関数は、隣どうしの重みを順に掛けて一周する和で、それは転送行列の積のトレースになる。こうして $2^{N}$ 個の配置の和が $2\times2$ 行列の固有値の計算に帰着する。
+:::
+
+::: proof
+**Step 1（トレースによる表示）.** 【主張：$Z_{N}=\operatorname{tr}T^{N}$。】 $h\sum_{i}\sigma_{i}=\sum_{i}\frac h2(\sigma_{i}+\sigma_{i+1})$（周期境界条件で各 $\sigma_{i}$ はちょうど二回現れる）なので、$e^{-\beta H(\sigma)}=\prod_{i\in\mathbb Z/N\mathbb Z}T(\sigma_{i},\sigma_{i+1})$ である。$\sigma$ について足すと、これは行列の積の定義から $\sum_{\sigma_{1},\dots,\sigma_{N}}T(\sigma_{1},\sigma_{2})\cdots T(\sigma_{N},\sigma_{1})=\operatorname{tr}T^{N}$ である。
+
+**Step 2（固有値）.** 【主張：$T$ の固有値は $\lambda_{\pm}$。】 $a\defeq e^{\beta J}$、$b\defeq e^{-\beta J}$、$x\defeq\beta h$ とおくと $T=\begin{pmatrix}ae^{x}&b\\b&ae^{-x}\end{pmatrix}$ で、$\operatorname{tr}T=2a\cosh x$、$\det T=a^{2}-b^{2}$ である。固有方程式 $\lambda^{2}-2a\cosh x\,\lambda+a^{2}-b^{2}=0$ の解は $\lambda=a\cosh x\pm\sqrt{a^{2}\cosh^{2}x-a^{2}+b^{2}}=a\cosh x\pm\sqrt{a^{2}\sinh^{2}x+b^{2}}$ である。
+
+**Step 3（大小と正値性）.** 【主張：$0<\lambda_{-}<\lambda_{+}$。】 根号の中は $b^{2}>0$ 以上なので $\lambda_{-}<\lambda_{+}$ である。$\lambda_{+}\lambda_{-}=\det T=a^{2}-b^{2}>0$（$J>0$、$\beta>0$ から $a>1>b$）で $\lambda_{+}>0$ なので、$\lambda_{-}>0$ である。
+
+**Step 4（トレース）.** 【主張：$\operatorname{tr}T^{N}=\lambda_{+}^{N}+\lambda_{-}^{N}$。】 $T$ は実対称行列なので、\ref{lin:spectral-theorem} から直交行列 $O$ で $T=O\operatorname{diag}(\lambda_{+},\lambda_{-})O^{\mathsf T}$ と書け、$T^{N}=O\operatorname{diag}(\lambda_{+}^{N},\lambda_{-}^{N})O^{\mathsf T}$ で、トレースは相似で不変である。
+
+::: hypcheck
+- **周期境界条件**：Step 1 でトレースの形にするのに使った。自由端の鎖では $Z_{N}$ は $T^{N-1}$ の成分の和になり、$N\to\infty$ の極限での一粒子あたりの量は同じになる（ここでは証明しない）。
+- **$J>0$**：Step 3 で $\lambda_{-}>0$ を示すのに使った。反強磁性（$J<0$）では $\lambda_{-}<0$ になりうるが、$\abs{\lambda_{-}}<\lambda_{+}$ は成り立つ。
+:::
+:::
+
+::: theorem 一次元では自発磁化がない {#phys:ising-1d-magnetization keywords="the magnetization per site m_N(h) = <M>/N converges to m(h) = sinh(beta h)/sqrt(sinh^2(beta h) + e^{-4 beta J}), which is real analytic in h with m(0) = 0; so there is no spontaneous magnetization and no phase transition at positive temperature in one dimension" index="自発磁化|じはつじか" refname="一次元では自発磁化がない"}
+$\beta>0$ を固定し、$m_{N}(h)\defeq\frac1N\langle M\rangle_{p_{\beta}}$ とおく。$N\to\infty$ のとき、すべての $h\in\mathbb R$ で
+$$
+m_{N}(h)\to m(h)\defeq\frac{\sinh(\beta h)}{\sqrt{\sinh^{2}(\beta h)+e^{-4\beta J}}}
+$$
+で、$m$ は $h$ について連続で $m(0)=0$ である。したがって $\lim_{h\to0}\lim_{N\to\infty}m_{N}(h)=0$ で、一次元の鎖では正の温度で自発磁化は生じない。
+:::
+
+::: intuition
+自発磁化があるとは、ごく弱い正の磁場をかけて $N\to\infty$ としたあとに磁場を $0$ にしても、磁化が正のまま残ることである。一次元では、鎖の一か所でスピンの向きが反転する「境界」を作るエネルギーは $2J$ で有限だが、その位置の選び方は $N$ 通りあり、エントロピーの得が $\ln N$ で増えるので、どんな低温でも長い鎖は向きのそろった区間に分断される。これが自発磁化がない直感的な理由である（ランダウの議論として知られる）。
+:::
+
+::: proof
+**Step 1（磁化と分配関数）.** 【主張：$m_{N}(h)=\frac1{N\beta}\frac{\partial}{\partial h}\ln Z_{N}$。】 \ref{phys:canonical-thermodynamic-quantities} の 5 を $\lambda=h$ に使うと、$\partial_{h}H=-M$ なので $\partial_{h}F=-\langle M\rangle$ で、$F=-\frac1\beta\ln Z_{N}$ から主張を得る。
+
+**Step 2（$\lambda_{-}$ の寄与の消滅）.** 【主張：$m_{N}(h)-\frac1\beta\partial_{h}\ln\lambda_{+}\to0$。】 $r\defeq\frac{\lambda_{-}}{\lambda_{+}}\in(0,1)$（\ref{phys:ising-1d-partition}）とおくと $\ln Z_{N}=N\ln\lambda_{+}+\ln(1+r^{N})$ である。$\lambda_{\pm}$ は $h$ について $C^{1}$ 級（根号の中は正）なので $r$ も $C^{1}$ 級で、$\frac1N\partial_{h}\ln(1+r^{N})=\frac{r^{N-1}\partial_{h}r}{1+r^{N}}$ である。$h$ を固定すると $0<r<1$ なので、これは $N\to\infty$ で $0$ に収束する。Step 1 から主張を得る。
+
+**Step 3（微分の計算）.** 【主張：$\frac1\beta\partial_{h}\ln\lambda_{+}=m(h)$。】 \ref{phys:ising-1d-partition} の証明の Step 2 と同じ $a,b,x$ を使い、$R\defeq\sqrt{a^{2}\sinh^{2}x+b^{2}}$ とおく。$\partial_{x}\lambda_{+}=a\sinh x+\frac{a^{2}\sinh x\cosh x}R=\frac{a\sinh x\,(R+a\cosh x)}R=\frac{a\sinh x}R\lambda_{+}$ なので、$\partial_{x}\ln\lambda_{+}=\frac{a\sinh x}R=\frac{\sinh x}{\sqrt{\sinh^{2}x+b^{2}/a^{2}}}$ で、$\frac{b^{2}}{a^{2}}=e^{-4\beta J}$、$\partial_{h}=\beta\partial_{x}$ である。
+
+**Step 4（結論）.** 【主張：$m$ は連続で $m(0)=0$。】 分母は $e^{-2\beta J}>0$ 以上なので $m$ は連続で、$\sinh0=0$ から $m(0)=0$ である。
+
+::: hypcheck
+- **$\beta>0$（正の温度）**：Step 2 で $r<1$、Step 4 で分母が正であることに使った。$\beta\to\infty$（$T\to0$）では $m(h)\to\operatorname{sgn}(h)$ となり、$h=0$ で不連続になる。
+- **$N\to\infty$ の極限を先にとること**：主張の $\lim_{h\to0}\lim_{N\to\infty}$ の順序に使った。有限の $N$ では、$h=0$ で $M$ の分布は $\sigma\mapsto-\sigma$ の対称性から $0$ について対称で、つねに $m_{N}(0)=0$ である。
+:::
+:::
+
+## キュリー–ワイス模型 {#phys:sec-is-curie-weiss}
+
+すべての二点の組が結合をもち、結合定数が $\frac JN$ の模型を考える。
+
+::: definition キュリー–ワイス模型 {#phys:curie-weiss-model keywords="Omega_N = {-1,1}^N, H_N(sigma) = -(J/2N) M^2 - h M with M = sum sigma_i, magnetization per spin m_N = M/N, function psi(m) = beta J m^2/2 + beta h m + s(m)" index="キュリー–ワイス模型|きゅりーわいすもけい, 平均場近似|へいきんばきんじ" refname="キュリー–ワイス模型"}
+$N\ge1$ について $\Omega_{N}\defeq\{-1,1\}^{N}$、$M(\sigma)\defeq\sum_{i=1}^{N}\sigma_{i}$、
+$$
+H_{N}(\sigma)\defeq-\frac J{2N}M(\sigma)^{2}-hM(\sigma)
+$$
+とする（$J>0$、$h\in\mathbb R$）。一スピンあたりの磁化を $m_{N}\defeq\frac MN$ とおく。$m\in[-1,1]$ について $\psi(m)\defeq\frac{\beta J}2m^{2}+\beta hm+s(m)$ と定める。
+:::
+
+::: intuition
+$\frac J{2N}M^{2}=\frac JN\sum_{i<j}\sigma_{i}\sigma_{j}+\frac J2$ なので、これは完全グラフ上のイジング模型（に定数を加えたもの）である。各スピンは他のすべてのスピンの平均（平均場）$m$ から有効な磁場 $Jm$ を受ける。$\psi(m)$ は、一スピンあたりの「$-\beta\times$エネルギー＋エントロピー」で、$N$ が大きいとき、磁化 $m$ の起こりやすさは $e^{N\psi(m)}$ にほぼ比例する。
+:::
+
+::: lemma 二項係数のエントロピー評価 {#phys:binomial-entropy-bounds keywords="for 0 <= j <= N: e^{N eta(j/N)}/(N+1) <= binom(N, j) <= e^{N eta(j/N)}" index="二項係数の評価|にこうけいすうのひょうか" refname="二項係数のエントロピー評価"}
+$0\le j\le N$、$q\defeq\frac jN$ について $\frac1{N+1}e^{N\eta(q)}\le\binom Nj\le e^{N\eta(q)}$ である。
+:::
+
+::: proof
+**Step 1（上からの評価）.** 【主張：$\binom Njq^{j}(1-q)^{N-j}\le1$。】 二項定理から $1=(q+(1-q))^{N}=\sum_{i=0}^{N}t_{i}$、$t_{i}\defeq\binom Niq^{i}(1-q)^{N-i}\ge0$ なので、$t_{j}\le1$ である（$0^{0}=1$ とする）。$q^{j}(1-q)^{N-j}=e^{-N\eta(q)}$（$q\in\{0,1\}$ でも $0\ln0=0$ の規約で成り立つ）なので、上からの評価を得る。
+
+**Step 2（$t_{j}$ が最大の項）.** 【主張：$t_{j}=\max_{i}t_{i}$。】 $q\in\{0,1\}$ なら $t_{j}=1$ で自明である。$0<q<1$ とする。$0\le i<N$ について $\frac{t_{i+1}}{t_{i}}=\frac{N-i}{i+1}\cdot\frac{j}{N-j}$ で、これが $1$ 以上であることは $(N-i)j\ge(i+1)(N-j)$、すなわち $i\le j-1+\frac jN$ と同値である。$i\le j-1$ ならこれは成り立ち、$i\ge j$ なら $i\ge j-1+\frac jN$（$\frac jN\le1$）なので比は $1$ 以下である。よって $t_{i}$ は $i\le j$ で増加、$i\ge j$ で減少し、$t_{j}$ が最大である。
+
+**Step 3（下からの評価）.** 【主張：$t_{j}\ge\frac1{N+1}$。】 $N+1$ 個の項の和が $1$ で、Step 2 から $t_{j}$ が最大なので $t_{j}\ge\frac1{N+1}$ であり、Step 1 と同じ書き換えで下からの評価を得る。
+
+::: hypcheck
+- 仮定は $0\le j\le N$ だけである。
+:::
+:::
+
+::: theorem キュリー–ワイス模型の自由エネルギー {#phys:curie-weiss-free-energy keywords="lim (1/N) ln Z_N = max over [-1,1] of psi; for a closed set A not meeting the maximizers of psi, P_N(m_N in A) -> 0 exponentially fast" index="大偏差原理（キュリー–ワイス模型）|だいへんさげんりきゅりーわいすもけい" refname="キュリー–ワイス模型の自由エネルギー"}
+$\beta>0$、$h\in\mathbb R$ とし、$\psi^{*}\defeq\max_{[-1,1]}\psi$、$\mathcal M\defeq\{m:\psi(m)=\psi^{*}\}$ とおく。
+1. $\lim_{N\to\infty}\frac1N\ln Z_{N}=\psi^{*}$。
+2. $A\subset[-1,1]$ が閉集合で $A\cap\mathcal M=\emptyset$ なら、$c\defeq\psi^{*}-\sup_{A}\psi>0$（$A=\emptyset$ なら $c=\infty$）で、十分大きい $N$ について $p_{\beta}(m_{N}\in A)\le(N+1)^{2}e^{-Nc/2}$ である。
+:::
+
+::: intuition
+$2^{N}$ 個の配置の和は、磁化の値 $m$ ごとにまとめると $N+1$ 項の和になり、各項は $e^{N\psi(m)}$ 程度の大きさである。$N$ が大きいと、指数の最も大きい項が和を支配する（ラプラスの方法の離散版）。したがって磁化はほぼ確実に $\psi$ の最大点の近くにある。
+:::
+
+::: proof
+**Step 1（磁化ごとの和）.** 【主張：$Z_{N}=\sum_{j=0}^{N}\binom Nje^{N(\psi(m_{j})-s(m_{j}))}$、$m_{j}\defeq\frac{2j-N}N$。】 $+1$ のスピンが $j$ 個の配置は $\binom Nj$ 個あり、そのとき $M=2j-N=Nm_{j}$ で、$-\beta H_{N}=\frac{\beta J}{2N}N^{2}m_{j}^{2}+\beta hNm_{j}=N(\psi(m_{j})-s(m_{j}))$ である。
+
+**Step 2（各項の評価）.** 【主張：第 $j$ 項 $a_{j}$ は $\frac1{N+1}e^{N\psi(m_{j})}\le a_{j}\le e^{N\psi(m_{j})}$ を満たす。】 $\frac jN=\frac{1+m_{j}}2$ なので $\eta(\frac jN)=s(m_{j})$ で、\ref{phys:binomial-entropy-bounds} から従う。
+
+**Step 3（1 の上からの評価）.** 【主張：$\frac1N\ln Z_{N}\le\psi^{*}+\frac{\ln(N+1)}N$。】 Step 2 から $Z_{N}\le(N+1)e^{N\psi^{*}}$ である。
+
+**Step 4（1 の下からの評価）.** 【主張：$\frac1N\ln Z_{N}\ge\psi^{*}-\epsilon_{N}-\frac{\ln(N+1)}N$、$\epsilon_{N}\to0$。】 $\psi$ は連続でコンパクト集合 $[-1,1]$ 上で最大値をとるので $\mathcal M\neq\emptyset$ で、$\hat m\in\mathcal M$ をとる。点 $m_{j}$ は間隔 $\frac2N$ で $[-1,1]$ を覆うので、$\abs{m_{j}-\hat m}\le\frac1N$ となる $j$ がある。$\psi$ は $[-1,1]$ 上一様連続なので、$\epsilon_{N}\defeq\sup\{\abs{\psi(m)-\psi(m')}:\abs{m-m'}\le\frac1N\}\to0$ である。Step 2 から $Z_{N}\ge a_{j}\ge\frac1{N+1}e^{N(\psi^{*}-\epsilon_{N})}$ である。Step 3 とあわせて 1 を得る。
+
+**Step 5（2）.** 【主張：集中の評価。】 $A$ はコンパクトで $\psi$ は連続なので、$A\ne\emptyset$ なら $\sup_{A}\psi$ は $A$ のある点で達成され、その点は $\mathcal M$ に属さないので $c>0$ である。Step 2 から $\sum_{j:m_{j}\in A}a_{j}\le(N+1)e^{N(\psi^{*}-c)}$ で、Step 4 から $Z_{N}\ge\frac1{N+1}e^{N(\psi^{*}-\epsilon_{N})}$ なので、
+$$
+p_{\beta}(m_{N}\in A)=\frac{\sum_{j:m_{j}\in A}a_{j}}{Z_{N}}\le(N+1)^{2}e^{-N(c-\epsilon_{N})}
+$$
+である。$\epsilon_{N}\le\frac c2$ となる $N$ で主張を得る。
+
+::: hypcheck
+- **$\psi$ の連続性と $[-1,1]$ のコンパクト性**：Step 4 の最大点の存在と一様連続性、Step 5 の $c>0$ に使った。
+- **$A$ が閉集合**：Step 5 で $\sup_{A}\psi$ が達成されることに使った。開集合では、最大点に近づく点列で $\sup_{A}\psi=\psi^{*}$ になりうる。
+- **$\beta>0$**：使っていない。$\beta$ の符号によらず成り立つ。
+:::
+:::
+
+::: theorem キュリー–ワイス模型の相転移 {#phys:curie-weiss-phase-transition keywords="for h = 0: if beta J <= 1 the unique maximizer of psi is 0; if beta J > 1 the maximizers are exactly plus and minus m*, where m* in (0,1) is the unique positive solution of m = tanh(beta J m); so the magnetization concentrates near 0 above T_c = J/k and near plus or minus m*, each with probability tending to 1/2, below T_c" index="相転移|そうてんい, 臨界温度|りんかいおんど, キュリー温度|きゅりーおんど, 自発的対称性の破れ|じはつてきたいしょうせいのやぶれ" refname="キュリー–ワイス模型の相転移"}
+$h=0$ とする。
+1. $\beta J\le1$ なら $\mathcal M=\{0\}$ で、すべての $\delta>0$ について $p_{\beta}(\abs{m_{N}}\le\delta)\to1$ である。
+2. $\beta J>1$ なら、方程式 $m=\tanh(\beta Jm)$ は $(0,1)$ にただ一つの解 $m^{*}$ をもち、$\mathcal M=\{-m^{*},m^{*}\}$ である。さらに $0<\delta<m^{*}$ について、$p_{\beta}(\abs{m_{N}-m^{*}}\le\delta)\to\frac12$、$p_{\beta}(\abs{m_{N}+m^{*}}\le\delta)\to\frac12$ である。
+:::
+
+::: intuition
+温度 $T_{\mathrm c}\defeq\frac Jk$ より高温（$\beta J<1$）では、磁化はほぼ確実に $0$ の近くにある。低温では、磁化は $+m^{*}$ の近くか $-m^{*}$ の近くのどちらかに、それぞれ確率 $\frac12$ で集中する。模型は上下の反転について対称だが、個々の実現（巨視的な状態）はどちらか一方を選んで対称性を破っている。これが**自発的対称性の破れ**で、$m=\tanh(\beta Jm)$ は平均場の自己無撞着方程式である（各スピンが有効磁場 $Jm$ のもとで平均 $\tanh(\beta Jm)$ をもつ）。
+:::
+
+::: proof
+**Step 1（導関数）.** 【主張：$(-1,1)$ で $\psi'(m)=\beta Jm-\operatorname{artanh}m$、$(0,1)$ で $\psi''(m)=\beta J-\frac1{1-m^{2}}$。】 記法の $s'$ の式と、$\operatorname{artanh}'(m)=\frac1{1-m^{2}}$ から従う。$\psi$ は偶関数（$s$ が偶関数で $h=0$）である。
+
+**Step 2（$\beta J\le1$）.** 【主張：$\mathcal M=\{0\}$。】 $0<m<1$ で $\frac1{1-m^{2}}>1\ge\beta J$ なので $\psi''<0$ で、$\psi'$ は $[0,1)$ で狭義単調減少、$\psi'(0)=0$ から $(0,1)$ で $\psi'<0$ である。$\psi$ は $[0,1]$ で連続なので狭義単調減少で、$[0,1]$ 上の最大点は $0$ だけである。偶関数なので $[-1,1]$ でも同じである。
+
+**Step 3（$\beta J>1$：$\psi'$ の符号）.** 【主張：$(0,1)$ にただ一つの $m^{*}$ があって、$(0,m^{*})$ で $\psi'>0$、$(m^{*},1)$ で $\psi'<0$。】 $m_{0}\defeq\sqrt{1-\frac1{\beta J}}\in(0,1)$ とおくと、Step 1 から $\psi''>0$ が $(0,m_{0})$ で、$\psi''<0$ が $(m_{0},1)$ で成り立つ。$\psi'(0)=0$ なので $\psi'$ は $(0,m_{0}]$ で正である。$(m_{0},1)$ では $\psi'$ は狭義単調減少で、$m\to1$ のとき $\operatorname{artanh}m\to\infty$ から $\psi'(m)\to-\infty$ である。中間値の定理と単調性から、$\psi'$ は $(m_{0},1)$ にただ一つの零点 $m^{*}$ をもち、主張の符号が成り立つ。$(0,1)$ の他の点に零点はない。
+
+**Step 4（$\beta J>1$：最大点と方程式）.** 【主張：$\mathcal M=\{\pm m^{*}\}$ で、$m^{*}$ は $m=\tanh(\beta Jm)$ の $(0,1)$ でのただ一つの解。】 Step 3 から $\psi$ は $[0,m^{*}]$ で狭義増加、$[m^{*},1]$ で狭義減少（$1$ での連続性を使う）なので、$[0,1]$ 上の最大点は $m^{*}$ だけで、$\psi(m^{*})>\psi(0)$ である。偶関数なので $\mathcal M=\{\pm m^{*}\}$ である。$m\in(0,1)$ について $\psi'(m)=0\iff\beta Jm=\operatorname{artanh}m\iff m=\tanh(\beta Jm)$ なので、Step 3 から方程式の $(0,1)$ での解は $m^{*}$ だけである。
+
+**Step 5（集中）.** 【主張：確率の極限。】 1 の場合は、$A\defeq[-1,-\delta]\cup[\delta,1]$ に \ref{phys:curie-weiss-free-energy} の 2 を使えば $p_{\beta}(\abs{m_{N}}>\delta)\to0$ である。2 の場合は、$A\defeq[-1,1]\setminus\bigl((-m^{*}-\delta,-m^{*}+\delta)\cup(m^{*}-\delta,m^{*}+\delta)\bigr)$ は閉集合で $\mathcal M$ と交わらないので、$m_{N}$ が二つの区間のどちらかにある確率は $1$ に収束する。$\delta<m^{*}$ なので二つの閉区間 $\abs{m\mp m^{*}}\le\delta$ は交わらない。$\sigma\mapsto-\sigma$ は $H_{N}$（$h=0$）を保つ全単射なので $m_{N}$ の分布は $0$ について対称で、二つの確率は等しく、どちらも $\frac12$ に収束する。
+
+::: hypcheck
+- **$h=0$**：Step 1 の偶関数性と Step 5 の対称性に使った。$h\neq0$ なら最大点はただ一つになり（ここでは証明しない）、磁化は $h$ の符号の側に集中する。
+- **$J>0$**：$\beta J>1$ となる $\beta$ が存在するために使った。
+- **極限の順序**：有限の $N$ ではつねに $\langle m_{N}\rangle=0$（対称性）で、対称性の破れは $N\to\infty$ の極限で磁化の分布が二つに分かれることとして現れる。
+:::
+:::
+
+## 実験との整合と反証可能性 {#phys:sec-is-experiment}
+
+文献の情報は 2026-12-17 にウェブ検索で確かめた範囲で書き、確認の範囲を明記した。
+
+**二次元イジング模型.** オンサーガーは、正方格子上の二次元イジング模型の $h=0$ での分配関数を厳密に計算し、$N\to\infty$ の極限で相転移があり、転移点が $\sinh(2J/kT_{\mathrm c})=1$（縦横の結合が等しい場合）で与えられ、比熱がそこで発散することを示した（Phys. Rev. 65 (1944) 117–149。書誌と要旨を確認）。したがって、一次元（\ref{phys:ising-1d-magnetization}）と二次元では振る舞いが本質的に異なる。
+
+**臨界指数.** キュリー–ワイス模型では、臨界点の近くで自発磁化が $(T_{\mathrm c}-T)^{1/2}$ のように振る舞う（\ref{phys:prob-is-critical-exponent}）。実際の三次元の強磁性体や、三次元イジング模型の数値計算では、この指数は $\frac12$ ではなく約 $0.33$ になり、平均場近似は臨界点の近くでは定量的に正しくない、と一般に言われている。三次元イジング模型の臨界指数は共形ブートストラップ法で高精度に計算されていて、たとえば El-Showk らの論文（arXiv:1403.4545、2014）は相関長の指数を $\nu=0.62999(5)$ と報告している（検索結果に示された表の値。本文の全体は確認していない）。
+
+**反証の形.** 平均場模型の予言（$T_{\mathrm c}=\frac Jk$、指数 $\frac12$）は、相互作用の到達距離が長い系や高次元の系の近似として検証されるべきもので、短距離相互作用の三次元の系での不一致は、平均場近似の仮定（すべてのスピンが同じ強さで相互作用する）の破れとして理解される。
+
+## 問題 {#phys:sec-is-problems}
+
+::: problem {#phys:prob-is-open-chain-correlation}
+自由端の鎖 $V=\{1,\dots,N\}$、$B=\{\{i,i+1\}:1\le i<N\}$、$h=0$ のイジング模型で、$\tau_{i}\defeq\sigma_{i}\sigma_{i+1}$（$1\le i<N$）とおく。正準分布のもとで $\sigma_{1},\tau_{1},\dots,\tau_{N-1}$ が独立で、$\langle\tau_{i}\rangle=\tanh(\beta J)$ であることを示し、$1\le r<N$ について $\langle\sigma_{1}\sigma_{1+r}\rangle=\tanh(\beta J)^{r}$ を導け。
+:::
+
+::: solution
+$\sigma\mapsto(\sigma_{1},\tau_{1},\dots,\tau_{N-1})$ は $\{-1,1\}^{N}$ から $\{-1,1\}^{N}$ への全単射（$\sigma_{i+1}=\sigma_{i}\tau_{i}$ で逆が決まる）で、$e^{-\beta H}=\prod_{i}e^{\beta J\tau_{i}}$ は $\sigma_{1}$ によらない積の形なので、$\sigma_{1}$ は一様で、$\tau_{i}$ は独立にそれぞれ確率 $\frac{e^{\pm\beta J}}{2\cosh\beta J}$ で $\pm1$ をとる。$\langle\tau_{i}\rangle=\frac{e^{\beta J}-e^{-\beta J}}{2\cosh\beta J}=\tanh\beta J$ である。$\sigma_{1}\sigma_{1+r}=\tau_{1}\cdots\tau_{r}$（$\sigma_{1}^{2}=1$）なので、独立性から $\langle\sigma_{1}\sigma_{1+r}\rangle=\tanh(\beta J)^{r}$ である。$\tanh\beta J<1$ なので相関は距離について指数関数的に減衰し、相関長は $-\frac1{\ln\tanh\beta J}$ である。
+:::
+
+::: problem {#phys:prob-is-critical-exponent}
+$h=0$、$\beta J>1$ とし、$m^{*}(\beta)$ を \ref{phys:curie-weiss-phase-transition} の解とする。$\beta J\downarrow1$ のとき $m^{*}\to0$ で、$\frac{(m^{*})^{2}}{3(\beta J-1)}\to1$ であることを示せ。
+:::
+
+::: solution
+$t\defeq\beta J$ とおく。$\operatorname{artanh}m=m+\frac{m^{3}}3+R(m)$、$0\le R(m)\le Cm^{5}$（$0\le m\le\frac12$、$C$ は定数）と書ける（級数 $\operatorname{artanh}m=\sum_{k\ge0}\frac{m^{2k+1}}{2k+1}$ の $k\ge2$ の部分は $m^{5}\sum_{j\ge0}m^{2j}\le\frac43m^{5}$ 以下）。まず $m^{*}\to0$ を示す。$0<\epsilon<1$ を固定すると、$\psi'(\epsilon)=t\epsilon-\operatorname{artanh}\epsilon$ は $t\downarrow1$ で $\epsilon-\operatorname{artanh}\epsilon<0$ に収束するので、$t$ が $1$ に近ければ $\psi'(\epsilon)<0$ で、証明の Step 3 から $m^{*}<\epsilon$ である。次に、$tm^{*}=\operatorname{artanh}m^{*}$ を $m^{*}$ で割ると $t-1=\frac{(m^{*})^{2}}3+\frac{R(m^{*})}{m^{*}}$ で、$0\le\frac{R(m^{*})}{m^{*}}\le C(m^{*})^{4}$ なので、$\frac{t-1}{(m^{*})^{2}/3}=1+O((m^{*})^{2})\to1$ である。したがって $m^{*}\sim\sqrt{3(\beta J-1)}$ で、$\beta J-1=\frac{T_{\mathrm c}-T}T$ から $m^{*}\sim\sqrt{3(T_{\mathrm c}-T)/T_{\mathrm c}}$（指数 $\frac12$）である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{phys:curie-weiss-free-energy} は $J>0$ も $\beta>0$ も使わない。相転移の存在（\ref{phys:curie-weiss-phase-transition}）にだけ $J>0$ が効く。\ref{phys:ising-1d-magnetization} の結論は周期境界条件によらない（ここでは証明しない）。
+
+**変形と一般化.** 二次元以上の格子上の最近接相互作用のイジング模型では、十分低温で自発磁化が生じる。これはパイエルスの議論（全部 $+$ の境界条件のもとで、原点のスピンが $-$ になる確率を、$-$ の領域を囲む閉曲線（輪郭）の長さ $\ell$ ごとに $e^{-2\beta J\ell}$ と輪郭の個数 $\le\ell\cdot3^{\ell}$ で評価する）で証明されるが、輪郭の幾何学的な性質の証明が必要なので、ここでは証明しない。$h\neq0$ では、どの次元でも相転移は起こらないことが、リー–ヤンの定理（分配関数の零点が複素磁場の虚軸上にある）から従う（ここでは証明しない）。キュリー–ワイス模型の結果は、一般の $\pm1$ 値以外のスピンについても、$s$ を対応するエントロピー関数（クラメールの定理のレート関数）に置き換えて成り立つ。
+
+**高い視点から.** 相転移は、有限の $N$ では決して起こらない。$Z_{N}$ は $\beta$ と $h$ の解析関数の有限和で、自由エネルギーは解析的だからである。相転移は $N\to\infty$ の極限で初めて、自由エネルギーの非解析性（キュリー–ワイス模型では $\max\psi$ の最大点が一つから二つに分かれること）として現れる。数学的には、最大値をとる関数の族の「分岐」（ピッチフォーク分岐）である。比喩で言えば、$\psi$ は磁化 $m$ を横軸にとった「起こりやすさの地形」で、高温では谷底（山頂）が一つだが、温度が $T_{\mathrm c}$ を下回ると頂上が二つに割れ、系はどちらかの頂上に落ち着く。どちらを選ぶかは、ごく小さな外部磁場やゆらぎが決める。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
