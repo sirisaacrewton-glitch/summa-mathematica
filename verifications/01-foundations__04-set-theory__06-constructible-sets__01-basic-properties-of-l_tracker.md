@@ -28,6 +28,7 @@ The page is mathematically sound: the definitions, the lemmas on D(A) and L_α, 
 - **Proposed fix:** Replace with: 'V=L も無矛盾であり（次ページ）、そのときはすべての α について L_α=R(α) となる'.
 - **Reported:** 2026-10-28 (8ccef3d)
 - **History:** 2026-10-28 (048145a): Open — The last sentence still says 'under V=L, if α=ℶ_α then L_α=R(α)', which misleadingly suggests the equality needs α=ℶ_α; under V=L, L_α=R(α) holds for all α.
+**Opus Rebuttal:** Under V = L it is false that L_α = R(α) for all α. V = L only says that every set lies in some L_α, not that the levels agree. For example, for ω < α < ω_1 the set L_α is countable while R(α) ⊇ P(ω) is uncountable, so L_α ≠ R(α) even in L (this is shown on this page from |L_α| = |α|). Kunen Ch. VI Exercise 3 states: if V = L, then for α > ω, L_α = R(α) iff α = ℶ_α. The text states the direction "α = ℶ_α implies L_α = R(α)", which is correct, and the condition α = ℶ_α is necessary. The proposed fix would introduce a false statement.
 
 ### ISSUE-0003 [Ignored: Valid Rebuttal] Kunen exercise numbers 19, 20 for the finite-subset uniformity point
 - **Category:** Unsupported fact
