@@ -27,6 +27,7 @@ The main theorem and its proof are essentially correct and well-structured. The 
 - **Detail:** PFA が 2^{\aleph_{0}}=\aleph_{2} を導くこと自体は正しい（MA を含み、MA から 2^{\aleph_{0}} が正則、かつ PFA は 2^{\aleph_{0}}\le\aleph_{2} を強制する）。しかし「超コンパクト基数を仮定」と併記した直後に「PFA は 2^{\aleph_{0}}=\aleph_{2} を導く」と書くと、PFA の無矛盾性の前提（超コンパクト）と混同されやすい。また PFA の無矛盾性は超コンパクト基数の存在から従うという主張は正しいが、正確には「超コンパクト基数の存在を仮定すれば PFA の無矛盾性が示せる」であり、PFA 単独が 2^{\aleph_{0}}=\aleph_{2} を導くのは ZFC の定理（PFA からの帰結）である。文意は取れるが、前提と帰結の区別が曖昧。
 - **Proposed fix:** 「超コンパクト基数の存在を仮定すると PFA の無矛盾性が示せる。さらに PFA（したがって MA）から 2^{\aleph_{0}}=\aleph_{2} が従う。」と前提と帰結を分けて述べる。
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the text now separates the two: the supercompact cardinal is 'the assumption used for the consistency proof' of PFA, and 'separately, PFA (which includes MA) implies 2^{aleph_0}=aleph_2 in ZFC'.
 
 ### ISSUE-0003 [Open] κ=ω₁ のときの結論の記述
 - **Category:** Supplement/remark error

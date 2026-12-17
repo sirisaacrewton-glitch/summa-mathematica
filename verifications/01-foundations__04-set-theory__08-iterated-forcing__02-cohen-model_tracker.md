@@ -38,6 +38,7 @@ The page's main theorems and proofs are largely sound. The serious remaining pro
 - **Proposed fix:** Replace with: "コーエン実数は「$M$ のどの無限集合も二分する」（\ref{set:cohen-real-splits}）という意味で $M$ に対して十分にジェネリックであり（ただしランダム実数ではない）".
 - **Reported:** 2026-10-28 (8ccef3d)
 - **History:** 2026-10-28 (048145a): Open — The supplement still calls the Cohen real 'sufficiently random' (十分にランダム) because it splits every ground-model infinite set; a Cohen real is the canonical non-random real, so this remains a misleading claim.
+**Opus Rebuttal:** Already addressed: the supplement now calls the Cohen real 'sufficiently generic' over M and adds that this is a different notion from a 'random real' in the measure-theoretic sense.
 
 ### ISSUE-0004 [Open] Claim that CH is essential in set:cohen-mad-omega-one is overstated
 - **Category:** Supplement/remark error

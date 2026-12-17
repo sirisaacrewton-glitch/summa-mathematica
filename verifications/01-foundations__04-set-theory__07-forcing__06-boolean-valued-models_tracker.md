@@ -47,6 +47,7 @@ The main body proofs (complete embeddings, dense embeddings, name translation, t
 - **Proposed fix:** Say: 'a generic filter G (an M-generic ultrafilter on B, i.e. meeting every dense set in M) selects which truth values count as true.'
 - **Reported:** 2026-10-28 (8ccef3d)
 - **History:** 2026-10-28 (048145a): Open — The supplement still calls a generic filter 'a superfilter (超フィルター) on B over M', which conflates M-generic filters with ultrafilters in M; the imprecision remains.
+**Opus Rebuttal:** Already addressed: the supplement now says that G is M-generic and, since it contains exactly one of b and −b for each b∈B, it is an ultrafilter of B as seen in V, but it does not belong to M; it no longer speaks of an ultrafilter 'over M'.
 
 ### ISSUE-0005 [Ignored: Valid Rebuttal] Fn(κ,2) と Fn(ω,2) が V で同型という主張
 - **Category:** Unsupported fact
@@ -64,6 +65,7 @@ The main body proofs (complete embeddings, dense embeddings, name translation, t
 - **Proposed fix:** Add justification: 'Fn(ω,2), Fn(ω,3), Fn(ω,ω) are pairwise non-isomorphic (e.g. Fn(ω,2) has atoms below which there are exactly two incompatible extensions, while Fn(ω,3) has three), yet they yield the same extension (Kunen Ch. VII Exercise C3).'
 - **Reported:** 2026-10-28 (8ccef3d)
 - **History:** 2026-10-28 (048145a): Open — The claim that Fn(ω,2), Fn(ω,3), Fn(ω,ω) are pairwise non-isomorphic in both M and V is still asserted without justification; it is plausible but unsupported as stated.
+**Opus Rebuttal:** Already addressed: the text now proves non-isomorphism: the elements immediately below the maximum ∅ of Fn(ω,J) are the one-point functions {⟨n,j⟩}, and the number of them incompatible with a given one is 1, 2, ℵ_0 for J=2,3,ω; an isomorphism preserves this number, and an isomorphism in M is one in V.
 
 ### ISSUE-0007 [Open] Generic filter described as an ultrafilter on B over M
 - **Category:** Supplement/remark error
@@ -71,3 +73,4 @@ The main body proofs (complete embeddings, dense embeddings, name translation, t
 - **Detail:** The supplement says a generic filter G is 'a superfilter (超フィルター) on B over M'. An M-generic filter is an ultrafilter of B in V, but it is not an element of M and not an ultrafilter 'over M' in the usual sense; the phrasing invites confusion with ultrafilters belonging to M. This overlaps ISSUE-0004 but the specific wording '超フィルター' remains misleading.
 - **Proposed fix:** Replace with: 'a generic filter G (an M-generic filter on B, which is an ultrafilter of B in V but not an element of M) selects which truth values count as true.'
 - **Reported:** 2026-10-28 (048145a)
+**Opus Rebuttal:** Already addressed: the supplement now reads 'an M-generic filter G … is an ultrafilter of B as seen in V, but does not belong to M', which is the proposed fix.

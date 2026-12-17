@@ -27,6 +27,7 @@
 - **Detail:** The bullet says 'the theory of names does not use the order of $\PP$; the order first matters in the forcing relation on the next page.' But the definition of $\PP$-name uses $p\in\PP$ (the underlying set), and more importantly the value $\mathrm{val}(\tau,G)$ and results like \ref{set:check-name-val} use $\mathbf{1}\in G$, which is a property of the order (maximal element) and the filter. Also \ref{set:generic-not-in-m} uses compatibility ($\perp$), which is defined via the order. So the order is already used on this page.
 - **Proposed fix:** Weaken to: 'The definition of $\PP$-name itself refers only to the underlying set $\PP$, not to $\le$; but the value $\mathrm{val}(\tau,G)$ and the lemmas on this page already use $\mathbf{1}\in G$ and compatibility. The forcing relation on the next page makes systematic use of $\le$.'
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the bullet now says that only the definitions of P-names and of the value τ_G use just the set P (not ≤), that set:check-name-val through set:m-g-easy-axioms use only 1 and 1∈G, and that genericity, compatibility and density (hence set:generic-not-in-m, set:generic-dense-below) do use the order.
 
 ### ISSUE-0003 [Open] Overstated analogy: generic filter 'is not any particular set in M'
 - **Category:** Supplement/remark error
@@ -34,3 +35,4 @@
 - **Detail:** The analogy states that $G$ 'satisfies every dense request in $M$ but is not any particular set in $M$ (\ref{set:generic-not-in-m})'. However \ref{set:generic-not-in-m} requires the splitting condition \eqref{set:eq-splitting}; without it a generic filter can belong to $M$ (as the text itself notes via Kunen exercise A1). The parenthetical citation thus overstates the generality of $G\notin M$.
 - **Proposed fix:** Add the hypothesis: 'provided $\PP$ satisfies \eqref{set:eq-splitting}, $G\notin M$ (\ref{set:generic-not-in-m}); in general a generic filter may lie in $M$.'
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the analogy now says G is not any particular set of M only when P satisfies the splitting condition (set:generic-not-in-m), and adds that without this condition G∈M can happen.
