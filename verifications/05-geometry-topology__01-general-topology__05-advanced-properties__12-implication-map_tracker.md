@@ -110,6 +110,7 @@ All previously reported improper-link issues are resolved by the corrected label
 - **Proposed fix:** Clarify: '$[0,\omega_{1}]$ は第一可算でないが $[0,1]$ は第一可算である（第一可算性）'.
 - **Reported:** 2026-10-28 (8ccef3d)
 - **History:** 2026-10-28 (048145a): Open — The supplement still reads '$[0,\omega_{1}]$ と $[0,1]$（第一可算性）'. This is correct in substance ([0,ω₁] is not first countable, [0,1] is), so the example is acceptable; but the parenthetical is terse. No mathematical error remains, so this can be treated as resolved in substance.
+**Opus Rebuttal:** Already addressed: the example now reads '[0,ω_1] is not first countable at the point ω_1, while [0,1] is first countable'.
 
 ### ISSUE-0012 [Open] Supplement claims R and R² differ by 'connectedness after removing a point'
 - **Category:** Supplement/remark error
@@ -117,6 +118,7 @@ All previously reported improper-link issues are resolved by the corrected label
 - **Detail:** The supplement says 'R と R²（一点を除いた連結性。\ref{top:connected} の考え方）'. This is correct in substance (R minus a point is disconnected, R² minus a point is connected), but the map on this page contains no property 'connectedness after removing a point'; the supplement presents it as if it were one of the map's properties ('地図のどれか一つの性質が一方にあって他方にないことを示せばよい'). Removing a point is not a topological invariant of the space itself but of a derived space, so the sentence overstates that this is an instance of the map's method.
 - **Proposed fix:** Replace with: '例：$[0,1]$ と $(0,1)$（コンパクト性）、$\R$ と $\R^{2}$（一点を除いた空間の連結性という、地図の性質から導かれる不変量。\ref{top:connected} の考え方）、$[0,\omega_{1}]$ と $[0,1]$（第一可算性：前者は $\omega_{1}$ で第一可算でなく、後者は第一可算）。'
 - **Reported:** 2026-10-28 (048145a)
+**Opus Rebuttal:** Already addressed: the R versus R^2 example is now presented separately as applying a map property (connectedness) to the subspace obtained by removing a point: R minus a point is disconnected, R^2 minus any point is connected, so R and R^2 are not homeomorphic.
 
 ### ISSUE-0013 [Open] Supplement's functional-analysis remark mislabels the weak-* unit ball as 'not metrizable but compact' region
 - **Category:** Supplement/remark error
@@ -124,3 +126,4 @@ All previously reported improper-link issues are resolved by the corrected label
 - **Detail:** The supplement says the weak-* unit ball being compact (Banach–Alaoglu) is an instance of the map's '距離化可能でないがコンパクト' region. But the weak-* unit ball of the dual of a separable Banach space IS metrizable (in the weak-* topology); it is metrizable precisely when the predual is separable. So the claim that this is an instance of 'not metrizable but compact' is false in general (e.g. for separable Banach spaces). The non-metrizability holds only for non-separable preduals.
 - **Proposed fix:** Replace with: '弱 * 位相の単位球がコンパクトであること（バナッハ–アラオグル）。これは（前双対が可分でないとき）「コンパクトだが距離化可能でない」の例であり、前双対が可分なときは距離化可能である。'
 - **Reported:** 2026-10-28 (048145a)
+**Opus Rebuttal:** Already addressed: the supplement now says that the weak-* unit ball is a metrizable compact space when the Banach space is separable, and a compact non-metrizable space when it is not separable.

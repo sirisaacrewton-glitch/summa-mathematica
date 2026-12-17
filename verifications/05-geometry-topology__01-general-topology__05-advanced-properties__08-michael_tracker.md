@@ -27,6 +27,7 @@
 - **Detail:** The text says "ゾルゲンフライ平面（その二乗）は正規でないのでパラコンパクトでない。パラコンパクト性は有限直積でも保たれない。" This is a non sequitur: the Sorgenfrey plane is the square of the Sorgenfrey line, and the Sorgenfrey line is itself paracompact (it is Lindelöf and regular). So the Sorgenfrey plane is exactly a finite product of paracompact spaces that fails to be paracompact — that part is fine — but the reasoning given ("not normal hence not paracompact") is correct only because paracompact Hausdorff ⇒ normal. The real issue is that the sentence as written suggests the failure is due to the factors not being paracompact, which is false. More importantly, the claim "パラコンパクト性は有限直積でも保たれない" is correct, but the justification via the Sorgenfrey plane requires noting the Sorgenfrey line is paracompact, which is not stated and is non-obvious from the cited results.
 - **Proposed fix:** Rewrite: "ゾルゲンフライ直線はリンデレーフかつ正則なのでパラコンパクトである（\ref{top:regular-lindelof-paracompact}）。しかしその二乗であるゾルゲンフライ平面は正規でなく（\ref{top:sorgenfrey-plane}）、\ref{top:paracompact-normal} によりパラコンパクトでない。よってパラコンパクト性は有限直積で保たれない。"
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the text now says that the Sorgenfrey line is T3 (top:sorgenfrey-basic) and Lindelöf (top:sorgenfrey-lindelof), hence paracompact by top:regular-lindelof-paracompact, while its square is not normal (top:sorgenfrey-plane) and hence not paracompact by top:paracompact-normal.
 
 ### ISSUE-0003 [Open] Hypcheck claim about well-ordered index set is imprecise
 - **Category:** Supplement/remark error
@@ -34,3 +35,4 @@
 - **Detail:** The hypcheck says the argument works for any well-ordered index set, but Step 4 needs that the set of indices $m \le n$ below any given $n$ is finite, which fails for a general well-ordered set (e.g. $\omega+1$: the predecessor set of the top element is infinite). So the remark overstates the generality.
 - **Proposed fix:** Replace with: "添字集合が有限の predecessor をもつ整列集合（例えば $\N$）なら同じ議論が通る。一般の整列集合では $n$ より前の段が無限個になりうるので Step 4 が破綻する。"
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the hypcheck now says that Step 2 uses that each stage has only finitely many earlier stages (index set N), and that for a general well-ordered set such as ω+1 a stage can have infinitely many predecessors, so the infinite intersection need not be open and the argument fails.

@@ -19,6 +19,7 @@ The main theorems and proofs (Whitehead, Kuratowski, the counterexample, the con
 - **Detail:** The supplement says: for a continuous map f between Hausdorff spaces, f is perfect iff f×1_Z is closed for all Z, and adds that 'Y being T1 suffices'. The page's own theorem (top:kuratowski-perfect) requires only Y to be T1 (plus f continuous surjective). The supplement's phrasing 'between Hausdorff spaces' is a strictly stronger hypothesis than needed, and the parenthetical 'Y が T1 なら十分' is confusing/incorrect as a weakening statement: the actual theorem needs Y T1 (and X arbitrary), not Hausdorff. Also the theorem requires f to be a surjection; the supplement omits surjectivity. This is an imprecise/overstated restatement.
 - **Proposed fix:** For a continuous surjection $f\colon X\to Y$ with $Y$ a $T_{1}$ space, $f$ is perfect iff $f\times1_{Z}$ is closed for every space $Z$ (Kuratowski's theorem, \tref{top:kuratowski-perfect}). No Hausdorff assumption on $X$ or $Y$ beyond $T_{1}$ on $Y$ is needed.
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the supplement now states the theorem exactly as proposed: for a continuous surjection f from X onto a T1 space Y, f is perfect iff f×1_Z is closed for every space Z (top:kuratowski-perfect), with no separation axiom on X.
 
 ### ISSUE-0002 [Open] Claim that -×Z is a left adjoint
 - **Category:** Supplement/remark error
