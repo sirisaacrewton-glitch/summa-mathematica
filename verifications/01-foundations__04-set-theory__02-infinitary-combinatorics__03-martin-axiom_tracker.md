@@ -47,6 +47,7 @@
 - **Proposed fix:** Clarify: 'MA は「すべての $\kappa<2^{\aleph_{0}}$ について MA($\kappa$)」という形の主張のうち矛盾しない最強のものである（より強い原理 PFA や MM は別の形をとる）。'
 - **Reported:** 2026-10-28 (8ccef3d)
 - **History:** 2026-10-28 (048145a): Open — The intuition still says MA is 'the strongest consistent principle of this form'; as written this is an overstatement since PFA/MM are stronger consistent principles implying MA. The intended restriction to the MA(kappa) family is not made explicit.
+**Opus Rebuttal:** Already addressed: the intuition now says MA is the strongest consistent choice only in the sense of how far κ in MA(κ) may be required (MA(2^ℵ0) is false), and explicitly notes that axioms of a different form such as PFA are stronger than MA.
 
 ### ISSUE-0005 [Open] Baire category supplement misidentifies the poset and the dense sets
 - **Category:** Supplement/remark error
@@ -54,6 +55,7 @@
 - **Detail:** The supplement says that for X a nonempty complete metric or compact Hausdorff space, taking PP to be the nonempty open sets ordered by inclusion, 'this theorem's argument is exactly the proof of the Baire category theorem', with D_n={p | closure(p) ⊆ U_n}. But with PP = nonempty open sets ordered by ⊆, the filter G produced by MA(omega) is a family of open sets closed upward and directed downward, and ⋃G need not be a single point; the standard Baire proof uses the poset of nonempty open sets with the *reverse* inclusion (p ≤ q iff p ⊆ q is the wrong direction for 'extension'), or better the poset of pairs (open set, radius bound) with reverse inclusion, and the filter's union is a point only because of the metric completeness / compactness argument, which is not carried out. As stated, 'the argument is exactly the Baire proof' is imprecise: the dense sets D_n = {p | closure(p) ⊆ U_n} are dense in the reverse-inclusion poset, not in the ⊆-poset as literally written (in the ⊆-poset, density requires extending upward, which fails).
 - **Proposed fix:** Replace with: 'Take PP to be the nonempty open sets ordered by reverse inclusion (p ≤ q iff p ⊆ q). For a dense open U_n, D_n = {p | closure(p) ⊆ U_n} (and in the complete metric case also diam(p) < 1/(n+1)) is dense in PP. A filter meeting all D_n yields, via completeness (or compactness), a point in ⋂_n U_n; this is the Baire category theorem argument.'
 - **Reported:** 2026-10-28 (048145a)
+**Opus Rebuttal:** Already addressed: the supplement orders the nonempty open sets by p≤q iff p⊆q (smaller open sets are stronger conditions), so D_n={p | cl(p)⊆U_n} (with diam(p)<1/(n+1) in the metric case) is dense in that order, and the point of ⋂U_n comes from the intersection of closures of the descending sequence.
 
 ### ISSUE-0006 [Open] 'MA is the strongest consistent principle of this form' overstated
 - **Category:** Supplement/remark error
@@ -61,6 +63,7 @@
 - **Detail:** The intuition states 'MA はこの形の主張のうち矛盾しない最強のものである'. Read literally this claims MA is the strongest consistent combinatorial principle of this type, which is false: PFA and MM are consistent (relative to large cardinals) and strictly stronger than MA. Only within the family {MA(kappa) : kappa < 2^{aleph_0}} is MA the strongest consistent member, and this restriction is not stated.
 - **Proposed fix:** 'MA は MA(kappa)（kappa < 2^{aleph_0}）という形の主張のうち矛盾しない最強のものである（より強い原理 PFA や MM は MA を導くが，それらは別の形の公理である）。'
 - **Reported:** 2026-10-28 (048145a)
+**Opus Rebuttal:** Already addressed: the intuition now restricts the 'strongest consistent' statement to the family MA(κ) (how far κ may go) and explicitly notes that PFA, of a different form, is stronger than MA.
 
 ### ISSUE-0007 [Open] Solovay–Tennenbaum fact: kappa > aleph_1 vs kappa >= aleph_1 and role of regularity
 - **Category:** Unsupported fact
@@ -68,6 +71,7 @@
 - **Detail:** The fact states the general Solovay–Tennenbaum result for 'kappa > aleph_1 regular with 2^{<kappa}=kappa'. The case kappa = aleph_1 is excluded by 'kappa > aleph_1', yet MA + 2^{aleph_0} = aleph_1 is exactly CH + MA, which holds under CH (corollary set:ch-implies-ma), so the theorem's conclusion is true at kappa = aleph_1 as well; the strict inequality is a harmless but slightly misleading restriction. More importantly, the accompanying supplement (ISSUE-0001) draws the false conclusion that regularity is essential; the fact itself is correct for regular kappa, but the surrounding text misuses it.
 - **Proposed fix:** State: 'kappa >= aleph_1 regular with 2^{<kappa} = kappa (equivalently kappa^{<kappa} = kappa)'. And in the supplement, remove the claim that regularity is essential; instead note only that the construction requires 2^{<kappa} = kappa.
 - **Reported:** 2026-10-28 (048145a)
+**Opus Rebuttal:** Already addressed: set:ma-consistency now remarks that the case κ=ℵ_1 is omitted only because MA+2^ℵ0=ℵ_1 is equivalent to CH (set:ch-implies-ma). The supplement's claim that regularity is essential is correct: MA implies 2^κ=2^ℵ0 for κ<2^ℵ0, hence cf(2^ℵ0)=cf(2^κ)>κ for all such κ, so 2^ℵ0 is regular.
 
 ### ISSUE-0008 [Open] Hypcheck comment on DC in set:ma-omega is imprecise
 - **Category:** Supplement/remark error
@@ -75,3 +79,4 @@
 - **Detail:** The hypcheck says 'what is actually needed is DC, and if PP is well-orderable (e.g. countable) then c can be replaced by the least element of a well-ordering, so ZF suffices'. This is imprecise: the recursion p_{n+1} = c({q in D_n | q <= p_n}) is a recursion along omega choosing one element from each nonempty set, which is exactly DC (dependent choice) in general; if PP is well-orderable, one needs a well-ordering of PP to pick the least element, and the existence of a well-ordering is not automatic in ZF without AC, so 'ZF suffices' is only true when a well-ordering of PP is given. The claim as stated ('PP が整列可能なら…ZF で済む') is acceptable if read as 'given a well-ordering', but the phrase 'ZF で済む' without qualification is misleading.
 - **Proposed fix:** '実際に必要なのは従属選択公理 (DC) である。PP に整列順序が与えられていれば（たとえば PP が可算なら），c を整列順序の最小元で置き換えられ，その場合は ZF で済む。'
 - **Reported:** 2026-10-28 (048145a)
+**Opus Rebuttal:** Already addressed: the hypcheck now says DC is what is needed, and that ZF suffices when a well-ordering of P is given (e.g. P countable with a fixed injection P→ω), as proposed.

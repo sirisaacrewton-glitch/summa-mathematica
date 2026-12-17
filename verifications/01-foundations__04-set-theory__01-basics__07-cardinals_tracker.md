@@ -19,6 +19,7 @@ The page's main proofs (Schröder–Bernstein, cardinality properties, pigeonhol
 - **Detail:** 「$\beta\approx A$ かつ $\beta>\alpha_{0}$ なる $\beta$ は、最小元より大きい」という文は無意味/誤りである。$\beta>\alpha_{0}$ なる $\beta$ が $\{\beta\in\alpha_{0}+1\mid\beta\approx A\}$ の最小元より大きいことは自明ではなく、実際には $\alpha_{0}$ がその集合の最小元であることから従う（$\beta>\alpha_{0}$ なら $\beta\ge\alpha_{0}$）。議論の筋（$\alpha_{0}+1$ 内の最小元がクラス全体の最小元）は正しいが、この一文は論理的に逆で、根拠になっていない。
 - **Proposed fix:** Replace with: "$\beta\approx A$ かつ $\beta>\alpha_{0}$ なら $\beta\ge\alpha_{0}$ であり、$\alpha_{0}$ 自身が $\beta\approx A$ を満たすので、$\{\beta\in\alpha_{0}+1\mid\beta\approx A\}$ の最小元は $\alpha\approx A$ となる順序数全体の最小元でもある。"
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the text now argues that for β≈A, either β≤α_0 (then β lies in the set and α_1≤β) or β>α_0≥α_1, so the least element α_1 of {β∈α_0+1 | β≈A} is the least ordinal equinumerous with A. (A typo α≈A→β≈A in that sentence was also corrected.)
 
 ### ISSUE-0002 [Open] 全射版の反例の記述が不正確
 - **Category:** Supplement/remark error
@@ -42,6 +43,7 @@ The page's main proofs (Schröder–Bernstein, cardinality properties, pigeonhol
 - **Detail:** 「$\lvert A\rvert\ge\omega$ なら $\omega\preccurlyeq A$ で、$\omega$ の像の上で $n\mapsto n+1$ とずらせば真部分集合への全単射が作れる」とあるが、$\omega\preccurlyeq A$ から得られる単射 $i\colon\omega\to A$ の像 $i[\omega]$ 上で $i(n)\mapsto i(n+1)$ とずらし、$A\setminus i[\omega]$ 上では恒等とすることで初めて $A$ から真部分集合への全単射になる。像の上だけでずらすと $A$ 全体の写像にならず、記述が不完全。
 - **Proposed fix:** Replace with: "$\omega\preccurlyeq A$ なら単射 $i\colon\omega\to A$ をとり、$i(n)\mapsto i(n+1)$（$n\in\omega$）、$x\mapsto x$（$x\in A\setminus i[\omega]$）と定めれば、$A$ から真部分集合 $A\setminus\{i(0)\}$ への全単射が得られる。"
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the supplement now takes an injection i: ω→A and defines i(n)↦i(n+1) on i[ω] and the identity on A∖i[ω], obtaining a bijection from A onto the proper subset A∖{i(0)}, exactly as proposed.
 
 ### ISSUE-0005 [Open] 「$\omega+\omega$ や $\omega\cdot\omega$ も $\omega$ と対等」の根拠が不適切
 - **Category:** Supplement/remark error
@@ -49,6 +51,7 @@ The page's main proofs (Schröder–Bernstein, cardinality properties, pigeonhol
 - **Detail:** 「$\omega+\omega$ や $\omega\cdot\omega$ も $\omega$ と対等で、基数ではない（\ref{set:kappa-times-kappa} を参照）」とあるが、\ref{set:kappa-times-kappa}（ヘッセンベルクの定理）は基数 $\kappa$ について $\kappa\times\kappa\approx\kappa$ を述べるもので、$\omega+\omega$ や $\omega\cdot\omega$ が $\omega$ と対等であることの直接の根拠にはならない（$\omega\cdot\omega$ は $\omega\times\omega$ の順序型で、ヘッセンベルクの定理を $\kappa=\omega$ に適用すれば $\omega\times\omega\approx\omega$ は言えるが、$\omega+\omega$ については別途議論が必要）。引用が主張を支えていない。
 - **Proposed fix:** Replace with: "同様に $\omega+\omega$ や $\omega\cdot\omega$ も $\omega$ と対等で基数ではない（$\omega\cdot\omega$ は $\omega\times\omega$ の順序型であり、$\omega$ が基数であることと \ref{set:kappa-times-kappa} から $\omega\times\omega\approx\omega$、$\omega+\omega$ は $\omega\times 2$ と対等で同様）。"
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the example now gives explicit bijections ω+ω→ω (n↦2n, ω+n↦2n+1, via set:ordinal-addition-structure) and notes ω·ω≈ω×ω≈ω (via set:ordinal-multiplication-structure); set:kappa-times-kappa is cited only for the general κ×κ≈κ.
 
 ### ISSUE-0006 [Open] 「$H(\omega_{1})$ は冪集合の公理以外の $\ZFC$ の公理を満たす」の過大な主張
 - **Category:** Supplement/remark error

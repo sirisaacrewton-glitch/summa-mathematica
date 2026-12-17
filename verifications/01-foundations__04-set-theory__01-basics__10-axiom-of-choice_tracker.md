@@ -19,6 +19,7 @@ The page is largely correct. The main concerns are in the supplements: the attri
 - **Detail:** The supplement says that in the Feferman–Levy model a family of countably many 2-element sets without a choice function exists, and that this is consistent with ZF. But in that model $\R$ is a countable union of countable sets, which already implies a countable family of 2-element sets without a choice function (a countable union of pairs without a selector follows from a countable union of countable sets being non-well-orderable in the relevant sense). More importantly, the claim as stated ("countably many pairs without a choice function is consistent with ZF") is true but is not a consequence of the Feferman–Levy model in the way stated; the standard reference for pairs is Cohen's model, not Feferman–Levy. The attribution is imprecise.
 - **Proposed fix:** Replace with: "同様に、可算個の 2 元集合の族で選択関数をもたないものが存在することも ZF と無矛盾である（コーエンのモデル；Jech 前掲書を参照）。"
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the supplement now says the consistency of a countable family of pairs without a choice function is realized not in the Feferman–Levy model but in a different symmetric model due to Cohen (see Jech).
 
 ### ISSUE-0002 [Open] Hausdorff-space Tychonoff strictly weaker than AC
 - **Category:** Supplement/remark error
@@ -26,6 +27,7 @@ The page is largely correct. The main concerns are in the supplements: the attri
 - **Detail:** The text says the Hausdorff-space version of Tychonoff is strictly weaker than AC, citing Halpern–Lévy. Halpern–Lévy (1971) showed that the Tychonoff theorem for compact Hausdorff spaces is strictly weaker than AC, so the attribution is essentially right, but the statement as written ("コンパクト空間の任意の直積はコンパクト" is equivalent to AC, and the Hausdorff version is strictly weaker) needs the hypothesis that the spaces are compact Hausdorff and that the product is taken with the product topology; as stated it is acceptable. No change strictly required, but the phrasing "ハウスドルフ空間に限った版" should read "コンパクトハウスドルフ空間に限った版".
 - **Proposed fix:** Change "ハウスドルフ空間に限った版" to "コンパクトハウスドルフ空間に限った版".
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the Tychonoff bullet now reads 'the version restricted to compact Hausdorff spaces' (コンパクトハウスドルフ空間に限った版), as proposed.
 
 ### ISSUE-0003 [Open] Solovay model and aleph_1 reals
 - **Category:** Supplement/remark error

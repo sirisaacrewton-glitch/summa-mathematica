@@ -27,6 +27,7 @@
 - **Detail:** The intuition says hypothesis (4.2) is 'clearly necessary' and that the theorem states this 'obvious obstruction is the only obstruction'. The necessity direction is fine, but the phrase 'the only obstruction' is an overstatement: the hypothesis is sufficient for the conclusion, but it is not claimed (and not true in the sense implied) that any failure of the conclusion is captured solely by (4.2) for arbitrary $\mathcal{A},\mathcal{C}$; the theorem is a sufficient condition, not a characterization.
 - **Proposed fix:** Rephrase: 'Hypothesis (4.2) is clearly necessary for the conclusion. The theorem shows that, within the size bound $\lvert\mathcal{A}\rvert,\lvert\mathcal{C}\rvert\le\kappa$, this condition is sufficient.'
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the intuition says the hypothesis is necessary and that, within the range |A|,|C|≤κ, it is also sufficient. Necessary plus sufficient within that range is exactly 'no other obstruction' there; no characterization beyond the size bound is claimed.
 
 ### ISSUE-0003 [Open] GCH failure statement at aleph_0
 - **Category:** Supplement/remark error
@@ -34,3 +35,4 @@
 - **Detail:** The bullet says 'under $\mathrm{MA}+\lnot\mathrm{CH}$, $2^{\aleph_{0}}\ge\aleph_{2}>\aleph_{0}^{+}$ so GCH fails at $\aleph_{0}$'. GCH at $\aleph_{0}$ is the statement $2^{\aleph_{0}}=\aleph_{1}$; its failure is exactly $2^{\aleph_{0}}\ne\aleph_{1}$, which $\lnot\mathrm{CH}$ gives. The inequality $\aleph_{2}>\aleph_{0}^{+}$ is correct but the phrasing 'GCH fails at $\aleph_{0}$' is fine; however the subsequent claim 'if $2^{\aleph_{0}}=\aleph_{2}$ then $2^{\aleph_{1}}=\aleph_{2}=\aleph_{1}^{+}$ and GCH holds at $\aleph_{1}$' is correct. The real issue: the statement '$2^{<2^{\aleph_{0}}}=2^{\aleph_{0}}$' is asserted as if it follows, but $2^{<2^{\aleph_{0}}}=\sup_{\mu<2^{\aleph_{0}}}2^{\mu}$; this equals $2^{\aleph_{0}}$ only because $2^{\mu}=2^{\aleph_{0}}$ for all infinite $\mu<2^{\aleph_{0}}$ under MA, which requires the theorem for all such $\mu$ — true, but the text presents it as immediate. This is a minor imprecision rather than an error.
 - **Proposed fix:** Add: 'Indeed $2^{<2^{\aleph_{0}}}=\sup_{\mu<2^{\aleph_{0}}}2^{\mu}=2^{\aleph_{0}}$, since $2^{\mu}=2^{\aleph_{0}}$ for every infinite $\mu<2^{\aleph_{0}}$ by the theorem.'
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the bullet now computes 2^{<2^ℵ0}=sup_{μ<2^ℵ0}2^μ=2^ℵ0, noting 2^μ<ω for finite μ and 2^μ=2^ℵ0 for infinite μ<2^ℵ0 by MA(μ) and the theorem.
