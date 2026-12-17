@@ -19,6 +19,7 @@ The main results (Kleene normal form, universal function, halting problem, smn t
 - **Detail:** The supplement claims that any two acceptable numberings are related by a computable bijection (ロジャーズの同型定理). Rogers' isomorphism theorem states that two acceptable numberings are isomorphic via a *computable permutation* (a bijection that is computable and whose inverse is also computable), not merely a computable bijection. A computable bijection with non-computable inverse does not preserve the induced numbering structure (e.g. it need not map indices to indices in a way that is effective in both directions). The statement as written is too strong/imprecise.
 - **Proposed fix:** 許容的な番号付けどうしは計算可能な全単射で移り合う（ロジャーズの同型定理）→ 許容的な番号付けどうしは計算可能な置換（逆も計算可能な全単射）で移り合う（ロジャーズの同型定理）。
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the text now notes that the inverse of a computable bijection f is computable (search for x with f(x)=y), so a computable bijection is the same as a computable permutation; the statement of Rogers' isomorphism theorem is therefore exact.
 
 ### ISSUE-0002 [Open] Rice's theorem attributed to 'Turing machine version' of comp:rice
 - **Category:** Supplement/remark error

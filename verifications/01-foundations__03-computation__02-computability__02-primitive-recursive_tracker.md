@@ -19,6 +19,7 @@ The main body (definitions, closure proposition, pairing, simultaneous recursion
 - **Detail:** The claim that restricting to parameter-free primitive recursion (f(0)=c, f(y+1)=h(y,f(y))) still yields the same class using tuple coding is not correct as stated: parameter-free recursion alone (with composition) does not give the full class of primitive recursive functions without additional closure properties; the standard result (Robinson) concerns a specific restricted schema and requires care. Stated as 'same class' it is overstated.
 - **Proposed fix:** Replace with: 'It is known (Robinson) that a restricted form of recursion without parameters, combined with suitable closure properties, yields the same class; the precise statement is not verified on this site.'
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the text now proves that parameter-free recursion with initial functions 1-3 gives a strictly smaller class (every such function depends on a single argument, so x+y is not obtained), and says only, marked as unverified, that adding addition, pairing etc. as initial functions recovers the same class.
 
 ### ISSUE-0002 [Open] Loop-depth hierarchy indexing
 - **Category:** Supplement/remark error
