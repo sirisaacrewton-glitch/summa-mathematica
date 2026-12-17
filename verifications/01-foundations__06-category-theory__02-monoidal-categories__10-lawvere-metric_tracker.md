@@ -19,6 +19,7 @@ The main theorems, proofs, and hypcheck are logically sound: the closed-structur
 - **Detail:** The supplement says \ref{cat:metric-yoneda-embedding.2} is 'the same form as the Kuratowski embedding used in the construction of the completion (proof of \ref{top:completion-exists})'. But \ref{cat:metric-yoneda-embedding.2} requires $X$ bounded to land in $\ell^{\infty}(X)$; the Kuratowski embedding used for completion works for arbitrary metric spaces (via $d(a,\cdot)-d(x_{0},\cdot)$ or into bounded functions). Calling them 'the same form' without noting the boundedness restriction is imprecise, and the completion construction does not use the bounded-only version.
 - **Proposed fix:** The Kuratowski embedding used in the completion construction applies to arbitrary metric spaces (e.g. $a\mapsto d(a,\cdot)-d(x_{0},\cdot)$ into $\ell^{\infty}(X)$), whereas \ref{cat:metric-yoneda-embedding.2} as stated requires $X$ bounded; the two coincide in form only after this adjustment.
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the supplement now notes that d(a,-) is not bounded unless X is bounded, and that the completion construction (top:completion-exists, which indeed uses a ↦ d(a,·) − d(a_0,·) into bounded functions) fixes a base point a_0. It checks that this is bounded (|d(a,b) − d(a_0,b)| ≤ d(a,a_0)) and isometric by the same computation as item 2.
 
 ### ISSUE-0002 [Open] Lawvere's Cauchy completion claim overstated
 - **Category:** Supplement/remark error
