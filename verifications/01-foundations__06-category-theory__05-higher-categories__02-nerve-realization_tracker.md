@@ -27,6 +27,7 @@ The main body (adjunction, extension, free cocompletion, density theorem) is log
 - **Detail:** The supplement says the Dold–Kan correspondence (simplicial abelian groups and chain complexes) "is also obtained from an adjunction of the same type." The Dold–Kan correspondence is an equivalence of categories (between simplicial abelian groups and nonnegatively graded chain complexes), not an instance of the nerve/realization adjunction $|-|_K\dashv N_K$ for a functor $K$ into a cocomplete category. Calling it "the same type of adjunction" is imprecise/overstated.
 - **Proposed fix:** Replace with: "The Dold–Kan correspondence is an equivalence between simplicial abelian groups and nonnegatively graded chain complexes; it is related to, but not an instance of, the nerve–realization adjunction."
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the supplement now calls Dold–Kan an equivalence between simplicial abelian groups and nonnegatively graded chain complexes, says only that one of its functors can be written as the nerve N_K for K = normalized chains of the standard simplices, and states explicitly that the equivalence does not follow from the general nerve–realization theory.
 
 ### ISSUE-0003 [Open] Fundamental category claim for Cat-nerve realization
 - **Category:** Supplement/remark error
