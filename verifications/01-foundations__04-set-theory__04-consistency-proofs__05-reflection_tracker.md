@@ -35,6 +35,7 @@
 - **Detail:** The supplement states NBG is finitely axiomatizable and a conservative extension of ZF, adding 'it is generally said so; not treated here'. The conservative-extension claim is correct (NBG is a conservative extension of ZF for sentences in the language of ZF), and finite axiomatizability of NBG is correct. However the hedge 'generally said' is misleading for a precise theorem, and more importantly the finite axiomatizability of NBG is only true for NBG with the restriction that comprehension applies to formulas not quantifying over proper classes (i.e. the usual finitely axiomatizable NBG); the statement as given is acceptable but the 'generally said' framing understates a definite theorem. This is a minor precision issue rather than a falsehood.
 - **Proposed fix:** State it as a definite theorem: 'NBG（クラスを対象に含むフォン・ノイマン–ベルナイス–ゲーデルの集合論）は有限公理化可能であり、$\ZF$ の保存拡大である（本サイトでは扱わない）。'
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the supplement now states as known (without the hedge "generally said") that NBG is finitely axiomatizable and a conservative extension of ZF for sentences of the language of ZF, and says the site does not treat it.
 
 ### ISSUE-0004 [Open] R(β) and countable A as 'elementary substructures' of V
 - **Category:** Supplement/remark error
@@ -42,3 +43,4 @@
 - **Detail:** The supplement says that in model-theoretic terms R(β) and the countable A are 'elementary substructures' of V for the given finitely many formulas. This is imprecise: R(β) is only an elementary substructure of V with respect to the finite set of formulas listed (a partial elementary substructure), not an elementary substructure in the usual sense (which requires all formulas). Calling it '初等部分構造' without the qualifier 'for these finitely many formulas' overstates the result; the qualifier appears earlier in the sentence but the phrase 'にあたり' reads as an unqualified identification.
 - **Proposed fix:** Make the qualification explicit: 'モデル理論の言葉では、$R(\beta)$ や可算な $A$ は、与えられた有限個の論理式 $\varphi_{1},\dots,\varphi_{n}$ に関する限りにおいて $\mathbf{V}$ の初等部分構造とみなせる（すべての論理式についての初等部分構造ではない）。'
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the sentence now says R(β) and the countable A behave like elementary substructures of V only for the given finitely many formulas φ_1,…,φ_n, and adds explicitly that they are not elementary substructures for all formulas.

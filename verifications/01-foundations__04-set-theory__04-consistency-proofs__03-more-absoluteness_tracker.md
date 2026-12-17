@@ -20,6 +20,7 @@ The page's main theorems and proofs are largely sound, but the supplement and si
 - **Proposed fix:** Replace with: 'The characterization of ordinals used in \ref{set:absolute-ordinals.a} (transitive and ∈ is transitive on it) is proved in $\ZF-\mathrm{P}$, i.e. already assuming Foundation. Without Foundation, a transitive set on which ∈ is a linear order need not be well-ordered by ∈, so the equivalence with the von Neumann characterization (transitive and well-ordered by ∈) can fail.'
 - **Reported:** 2026-10-28 (8ccef3d)
 - **History:** 2026-10-28 (048145a): Open — The supplement still says Foundation is used essentially in (a) and that without it a transitive set linearly ordered by ∈ need not be an ordinal; this misidentifies what fails (the von Neumann characterization), and the proof of (a) uses only \ref{set:ordinal-foundation} which is stated for ZF−P (with Foundation).
+**Opus Rebuttal:** Already addressed: the first bullet now says that without Foundation "transitive and ∈ is a transitive relation on it" (the Δ₀ characterization used in (a)) does not imply being an ordinal (defined as transitive and well-ordered by ∈), with the Quine atom x = {x} as example; it no longer mentions linear order.
 
 ### ISSUE-0002 [Open] Replacement used in well-order absoluteness
 - **Category:** Supplement/remark error
@@ -28,6 +29,7 @@ The page's main theorems and proofs are largely sound, but the supplement and si
 - **Proposed fix:** Clarify: 'The upward direction of \ref{set:absolute-well-order.a} uses that $\mathbf{M}$ satisfies Replacement, since the order type $\alpha$ and the isomorphism $f$ must exist inside $\mathbf{M}$; the downward direction \ref{set:well-order-downward} needs no such assumption.'
 - **Reported:** 2026-10-28 (8ccef3d)
 - **History:** 2026-10-28 (048145a): Open — The second bullet still leaves the role of Replacement ambiguous; it should attach the order-type existence to the upward direction, not the downward one.
+**Opus Rebuttal:** Already addressed: the second bullet now attaches Replacement (existence of the order type in M) and the absoluteness of "ordinal" to the upward direction "well-order in M ⇒ really a well-order", and says the downward direction is proved without them in set:well-order-downward.
 
 ### ISSUE-0003 [Ignored: Valid Rebuttal] Converse of AC absoluteness claim
 - **Category:** Unsupported fact
@@ -45,6 +47,7 @@ The page's main theorems and proofs are largely sound, but the supplement and si
 - **Proposed fix:** State: 'For a countable transitive model $\mathbf{M}$ and infinite $x$, $\mathcal{P}(x)$ is uncountable while $\mathbf{M}$ is countable, so $\mathcal{P}(x)^{\mathbf{M}}=\mathcal{P}(x)\cap\mathbf{M}\subset\mathcal{P}(x)$ properly; similarly $R(\alpha)$ is uncountable for $\alpha>\omega$, so $R(\alpha)^{\mathbf{M}}\subset R(\alpha)$ properly.'
 - **Reported:** 2026-10-28 (8ccef3d)
 - **History:** 2026-10-28 (048145a): Open — The parenthetical still says only 'α>ω' for R(α)^M ≠ R(α) without noting R(α) is uncountable for α>ω, and the P(x) argument remains compressed.
+**Opus Rebuttal:** Already addressed: the text now argues that x ⊆ M is countably infinite so P(x) is uncountable while P(x)^M = P(x) ∩ M ⊆ M is countable, and that for α > ω (i.e. α ≥ ω+1) R(α) ⊇ R(ω+1) = P(R(ω)) is uncountable while R(α)^M is countable; it also notes R(α)^M = R(α) for α ≤ ω.
 
 ### ISSUE-0005 [Open] Wrong claim that R(α) is uncountable for α>ω
 - **Category:** Supplement/remark error
@@ -60,6 +63,7 @@ The page's main theorems and proofs are largely sound, but the supplement and si
 - **Detail:** The supplement says the concepts shown absolute here are later organized into the general forms 'Δ₁ concepts are absolute' and 'Σ₁ concepts are preserved upward' (such as Schoenfield's absoluteness theorem). Schoenfield's absoluteness theorem is a much stronger and different result (Σ¹₂ absoluteness for well-founded models containing all countable ordinals), not the elementary Δ₁/Σ₁ absoluteness of Lévy. Citing it as an instance of 'Δ₁ absolute / Σ₁ upward' is a misattribution.
 - **Proposed fix:** Replace with: 'These are later organized into the general Lévy hierarchy facts: Δ₁ concepts (over ZF−P) are absolute for transitive models, and Σ₁ concepts are preserved upward. (Schoenfield's absoluteness theorem is a different, stronger result and is not treated here.)'
 - **Reported:** 2026-10-28 (048145a)
+**Opus Rebuttal:** Already addressed: the supplement now attributes the Δ₁-absolute / Σ₁-upward facts to the Lévy hierarchy and says explicitly that Shoenfield's absoluteness theorem (Σ¹₂ statements about reals) is a different, more advanced result.
 
 ### ISSUE-0007 [Open] Converse AC claim stated as fact without proof
 - **Category:** Unsupported fact
@@ -67,6 +71,7 @@ The page's main theorems and proofs are largely sound, but the supplement and si
 - **Detail:** The text asserts that the converse $\mathrm{AC}^{\mathbf{WF}}\to\mathrm{AC}$ is not provable, i.e. it is consistent with $\ZF^{-}$ that every well-founded set is well-orderable but some non-well-founded set is not, attributing this to Kunen's Chapter IV exercises. This is a substantive metamathematical claim stated without proof and without precise hypotheses; it should be flagged or softened.
 - **Proposed fix:** Soften to: 'The converse $\mathrm{AC}^{\mathbf{WF}}\to\mathrm{AC}$ is not provable in $\ZF^{-}$ (see Kunen, Chapter IV exercises); we do not prove this here.'
 - **Reported:** 2026-10-28 (048145a)
+**Opus Rebuttal:** Already addressed: the text states the hypothesis Con(ZFC^-), cites Kunen IV Exercise 25 (which indeed asks to show, from Con(ZFC^-), that ¬AC + AC^WF is consistent with ZF^-), outlines the Fraenkel–Mostowski method of Exercise 24, and says the site does not prove it.
 
 ### ISSUE-0008 [Open] Reference-transparency analogy overstates absoluteness
 - **Category:** Supplement/remark error
@@ -74,3 +79,4 @@ The page's main theorems and proofs are largely sound, but the supplement and si
 - **Detail:** The analogy says that absoluteness of recursively defined functions is like 'referential transparency': the same program returns the same result in any environment. But absoluteness requires the model to be transitive and to contain the relevant data (pred(x) ∈ M), and the recursion must be well-founded; without these the 'same program' can give different results (e.g. rank computed via the cumulative hierarchy uses the power set and is not absolute in a model without Power Set). The analogy as stated is overstated.
 - **Proposed fix:** Add the caveat: 'This holds only when the model is transitive and contains the required data (the predecessors), and the recursion is well-founded; otherwise the same recurrence can yield different results (as with the cumulative-hierarchy definition of rank, which uses the power set).'
 - **Reported:** 2026-10-28 (048145a)
+**Opus Rebuttal:** Already addressed: the analogy now says it holds only under the hypotheses of set:absolute-wf-recursion (well-foundedness, transitivity, pred(x) ∈ M, M ⊨ ZF−P) and gives the cumulative-hierarchy definition of rank, which uses Power Set, as an example where it fails.
