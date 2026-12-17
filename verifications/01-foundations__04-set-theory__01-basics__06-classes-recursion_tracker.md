@@ -35,3 +35,4 @@
 - **Detail:** The claim that the least fixed point of β↦ω^β is ε_0 = sup{ω, ω^ω, ω^{ω^ω}, ...} is correct, but the supplement states it as a bare assertion without proof and without a citation. Since it is a nontrivial fact (it requires showing the sup is a fixed point and is least), stating it without justification is an unsupported claim in a supplement.
 - **Proposed fix:** Either add a one-line justification: 'The sequence α_0=ω, α_{n+1}=ω^{α_n} is increasing; its sup ε_0 satisfies ω^{ε_0}=sup_n ω^{α_n}=ε_0 by continuity, and any fixed point δ≥ω satisfies α_n≤δ for all n, hence ε_0≤δ.' or cite a result establishing it.
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the supplement now proves the claim. With α_0=ω, α_{n+1}=ω^{α_n} (a strictly increasing sequence), continuity gives ω^{ε_0}=sup_n ω^{α_{n}}=sup_n α_{n+1}=ε_0; and any fixed point δ satisfies δ≥ω and, by induction, α_n≤δ for all n, so ε_0≤δ.

@@ -51,6 +51,7 @@ The main body (definitions, König's lemma, the Aronszajn construction, well-pru
 - **Detail:** The supplement claims chains and antichains of a subtree are chains and antichains of the original tree, hence a κ-subtree of a κ-Suslin (κ-Aronszajn) tree is again κ-Suslin (κ-Aronszajn). For Aronszajn this is fine, but for Suslin it needs that the subtree has size κ (given) AND that all its chains/antichains are < κ — true since they are subsets of the original ones. However the phrase 'κ-部分木' is used loosely: T'' is a κ-tree, not merely a κ-sized subtree, and the argument that T'' is a κ-tree was established in the lemma. The claim is essentially correct but the justification '部分木の鎖・反鎖はもとの木の鎖・反鎖' alone does not give |T''| = κ without the κ-tree property; as written it is slightly imprecise.
 - **Proposed fix:** Since T'' is a κ-tree (previous lemma) we have |T''| = κ, and every chain/antichain of T'' is one of T, hence of size < κ; so T'' is again κ-Suslin (κ-Aronszajn).
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the supplement now says explicitly that T'' is a κ-tree, so |T''|=κ by set:kappa-tree-size, and that chains and antichains of T'' are chains and antichains of T; hence T'' is again κ-Suslin (κ-Aronszajn).
 
 ### ISSUE-0006 [Open] Generalization to λ < κ uses Fodor incorrectly
 - **Category:** Supplement/remark error
@@ -58,3 +59,4 @@ The main body (definitions, König's lemma, the Aronszajn construction, well-pru
 - **Detail:** The supplement says that assuming only branching below λ one finds for each α with cf(α)=λ a stage q(α) < α below which no branching to α occurs, and then applies Fodor's lemma (set:fodor) to derive a contradiction. Fodor's lemma applies to regressive functions on a stationary subset of a regular cardinal; here the set of α with cf(α)=λ is not stationary in κ in general (it is not stationary when λ < κ and κ is regular, e.g. the set of α<κ with cf(α)=λ can be non-stationary), so the cited application is not justified as stated.
 - **Proposed fix:** The correct argument uses that {α < κ : cf(α) = λ} is stationary in κ when λ < κ is regular (a standard fact), and then Fodor's lemma applied to the regressive map α ↦ q(α) yields the contradiction.
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the sketch now states that {α<κ | cf(α)=λ} is stationary in κ (set:cf-stationary) before applying Fodor's lemma (set:fodor) to α↦q(α), as proposed.

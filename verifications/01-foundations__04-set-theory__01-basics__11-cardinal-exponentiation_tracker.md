@@ -27,6 +27,7 @@ The main body (definitions, lemma on function sets, exponent laws, the $\kappa^{
 - **Detail:** The text says that for the function $\kappa\mapsto 2^{\kappa}$ on regular cardinals, "単調性とこの制約以外に ZFC から従う制約がない" (no constraints other than monotonicity and $\cf(2^{\aleph_{0}})>\aleph_{0}$). Easton's theorem gives: any function on regular cardinals satisfying (i) monotonicity ($\kappa\le\lambda\Rightarrow 2^{\kappa}\le 2^{\lambda}$) and (ii) König's constraint $\cf(2^{\kappa})>\kappa$ for all regular $\kappa$ is realized. The page states only the single instance $\cf(2^{\aleph_{0}})>\aleph_{0}$, omitting the general König constraint $\cf(2^{\kappa})>\kappa$ for every regular $\kappa$, which is an essential hypothesis of Easton's theorem. As written the claim is false (e.g. $2^{\aleph_{1}}=\aleph_{1}$ would violate $\cf(2^{\aleph_{1}})>\aleph_{1}$).
 - **Proposed fix:** Replace with: "正則基数上の関数 $\kappa\mapsto 2^{\kappa}$ については、単調性とケーニッヒの定理による制約 $\cf(2^{\kappa})>\kappa$（各正則基数 $\kappa$ について）以外に ZFC から従う制約がないことがイーストンの定理（\ref{set:easton}）で知られている。"
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the supplement now states that, on regular cardinals, monotonicity and the constraint cf(2^κ)>κ for every regular κ are the only constraints provable in ZFC (Easton, set:easton); the general König constraint is stated, not only the instance at ℵ_0.
 
 ### ISSUE-0003 [Open] Converse of strong-limit characterization of beth numbers is imprecise
 - **Category:** Supplement/remark error
@@ -42,6 +43,7 @@ The main body (definitions, lemma on function sets, exponent laws, the $\kappa^{
 - **Detail:** The supplement states that the set-form GCH "任意の無限集合 $X$ について $X\prec Y\prec\mathcal{P}(X)$ となる $Y$ はない" implies AC in ZF (Sierpiński 1947). This is essentially correct (Sierpiński's theorem: if $2^{\mathfrak{m}}=\mathfrak{m}^{+}$ for all infinite $\mathfrak{m}$ in the sense that there is no cardinal strictly between $\lvert X\rvert$ and $\lvert\mathcal{P}(X)\rvert$, then AC holds), but the phrasing "$X\prec Y\prec\mathcal{P}(X)$" uses $\prec$ between sets, which is not defined on this page (only $\preccurlyeq$ and $\approx$ are). The statement should be phrased in terms of cardinalities to be precise.
 - **Proposed fix:** Replace with: "集合の形で「任意の無限集合 $X$ について、$\lvert X\rvert<\lvert Y\rvert<\lvert\mathcal{P}(X)\rvert$ となる集合 $Y$ は存在しない」と述べた GCH は、ZF において選択公理を導く（シェルピンスキ 1947）。"
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the set form of GCH is now stated with ≼ and ≈ only (for infinite X and any Y, X≼Y≼P(X) implies Y≈X or Y≈P(X)), so no undefined relation ≺ between sets is used.
 
 ### ISSUE-0005 [Open] Continuity argument: 'continuous functions determined by values on Q' needs density and completeness
 - **Category:** Supplement/remark error
@@ -49,3 +51,4 @@ The main body (definitions, lemma on function sets, exponent laws, the $\kappa^{
 - **Detail:** The example claims $\lvert C(\R,\R)\rvert=2^{\aleph_{0}}$ via injectivity of $f\mapsto f\restr{\Q}$, citing only that $\Q$ is dense in $\R$. Injectivity of the restriction map for continuous functions requires that $\Q$ be dense *and* that $\R$ be Hausdorff (so that two continuous functions agreeing on a dense set agree everywhere). The argument is correct, but the stated justification "$\Q$ は $\R$ で稠密" alone is insufficient; the Hausdorff property of $\R$ is also needed. This is a minor gap in a side comment.
 - **Proposed fix:** Replace "連続関数は $\Q$ 上の値で決まる（$\Q$ は $\R$ で稠密）" with "連続関数は $\Q$ 上の値で決まる（$\Q$ は $\R$ で稠密で、$\R$ はハウスドルフなので、稠密集合上で一致する連続関数は一致する）".
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the example now justifies injectivity of f↦f|Q by sequences: every real x is a limit of rationals q_n, and continuity gives f(x)=lim f(q_n), so f is determined by f|Q (uniqueness of limits in R is the Hausdorff property).
