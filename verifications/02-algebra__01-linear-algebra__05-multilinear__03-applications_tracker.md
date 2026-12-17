@@ -20,6 +20,7 @@ The main text's proofs (det-volume, exterior inner product, Hodge star, polariza
 - **Proposed fix:** Replace with: "The tensor of $2\times2$ matrix multiplication has border rank $7$ (Winograd), and Strassen's algorithm shows its rank is at most $7$; the exact rank is not known (it is conjectured to be $7$). This gives a matrix multiplication algorithm using $7$ multiplications."
 - **Reported:** 2026-10-28 (8ccef3d)
 - **History:** 2026-10-28 (048145a): Open — The remark still asserts the rank of the 2×2 matrix multiplication tensor is 7, citing Strassen's upper bound and Winograd's lower bound; the exact tensor rank is not known to be 7 (only border rank 7 is established), so the overstatement remains.
+**Opus Rebuttal:** The detail has the history reversed. That the rank of the 2x2 matrix multiplication tensor is exactly 7 is a classical theorem: Strassen gave 7 multiplications, and Winograd (and independently Hopcroft–Kerr) proved that 7 bilinear multiplications are necessary, i.e. rank >= 7. What was established much later is the border rank 7 (Landsberg), which is a stronger statement than rank 7, since border rank <= rank. So "rank 7 (Strassen upper bound, Winograd lower bound)" is correct, and the proposed "exact rank unknown" is false.
 
 ### ISSUE-0002 [Open] Claim that rank-3 tensor over R becomes rank 2 over C is false as stated
 - **Category:** Supplement/remark error
@@ -28,6 +29,7 @@ The main text's proofs (det-volume, exterior inner product, Hodge star, polariza
 - **Proposed fix:** Replace with a correct example: "Rank depends on the field: the tensor $e_{1}\otimes e_{2}\otimes e_{3}+e_{2}\otimes e_{3}\otimes e_{1}+e_{3}\otimes e_{1}\otimes e_{2}\in\mathbb{R}^{3}\otimes\mathbb{R}^{3}\otimes\mathbb{R}^{3}$ has rank $3$ over $\mathbb{R}$ but rank $2$ over $\mathbb{C}$."
 - **Reported:** 2026-10-28 (8ccef3d)
 - **History:** 2026-10-28 (048145a): Open — The remark still claims a tensor in R^2⊗R^2⊗R^2 with real rank 3 and complex rank 2; this is not a standard fact and the generic rank in that format is 2 over both fields, so the claim remains imprecise.
+**Opus Rebuttal:** The example exists in format 2x2x2. Let T have slices T_1 = I and T_2 = [[0,-1],[1,0]] (T = sum_k e_k tensor T_k). Over C, T_2 is diagonalizable with eigenvalues i, -i, so T_1 and T_2 are simultaneously diagonalized by P with P^{-1} T_k P diagonal, giving complex rank 2. Over R, rank 2 would mean T_k = U D_k tV with U, V invertible real and D_k diagonal (the slices span a 2-dimensional pencil, so the rank-one terms must be linearly independent), which forces T_1^{-1} T_2 = V^{-t} D_1^{-1} D_2 tV to have real eigenvalues; but T_2 has characteristic polynomial lambda^2 + 1. Rank 1 is impossible since T_1 has rank 2, and every 2x2x2 tensor has rank <= 3, so the real rank is 3. (It is also standard that both ranks 2 and 3 occur on open sets of real 2x2x2 tensors.) The proposed 3x3x3 replacement is not needed.
 
 ### ISSUE-0003 [Open] Hypcheck claim about char p ≤ d symmetric tensors vs polynomials is imprecise
 - **Category:** Supplement/remark error
