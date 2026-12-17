@@ -27,3 +27,4 @@
 - **Detail:** 「固有な p.o. の可算台反復は固有であり ω₁ を保つことが知られている」という記述は、固有性の可算台反復保存（Shelah）自体は正しいが、ω₁ の保存は固有性からではなく可算台反復が適切（proper）であることから従う、という点が混同されている。また「ボレル予想の無矛盾性（ラヴァー）」は固有強制の枠組みより前の結果であり、固有強制の理論の帰結として挙げるのは帰属として不正確である。
 - **Proposed fix:** Rewrite: "Countable-support iterations of proper p.o.'s are proper (Shelah), hence preserve $\omega_{1}$; this yields the consistency of PFA. The consistency of the Borel conjecture (Laver) predates and does not rely on the general theory of proper forcing."
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the text now says that countable-support iterations of proper p.o.'s are proper and that proper p.o.'s preserve ω_1, and that Laver's consistency proof of the Borel conjecture uses countable-support iteration but predates the general theory of proper forcing and was later recast in it.
