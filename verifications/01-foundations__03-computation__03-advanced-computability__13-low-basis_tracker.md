@@ -19,6 +19,7 @@
 - **Detail:** The supplement says that relativizing the low basis theorem yields a path that is 'hyperimmune-free' (ハイパー免疫自由). This is not a relativization of the low basis theorem; hyperimmune-freeness is a different property (every function computed by X is dominated by a computable function), and the standard result is that every infinite computable binary tree has a hyperimmune-free path (a consequence of the hyperimmune-free basis theorem, proved by a different argument, not by relativizing the low-basis forcing). Presenting it as 'the same method relativized' is an overstatement/misattribution.
 - **Proposed fix:** Replace with: 'さらに、別の基底定理（ハイパー免疫自由基底定理）により、道としてハイパー免疫自由なものもとれることが知られている（ここでは扱わない）。'
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the supplement no longer presents hyperimmune-freeness as a relativization of the low basis argument; it says that by a forcing argument different from the low basis theorem one can take a hyperimmune-free path (hyperimmune-free basis theorem), or a path not computing a given noncomputable C (cone avoidance), and that these are not treated here.
 
 ### ISSUE-0002 [Open] Avoiding a noncomputable set C is not always possible
 - **Category:** Supplement/remark error

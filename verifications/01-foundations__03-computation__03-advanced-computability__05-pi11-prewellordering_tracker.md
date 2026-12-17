@@ -43,6 +43,7 @@ The core theorems (prewellordering, reduction, separation, number uniformization
 - **Detail:** The supplement says that relativizing gives: coanalytic prewellordering, coanalytic reduction (Kuratowski), and analytic separation (Lusin). The coanalytic (boldface Π¹₁) reduction property is due to Kuratowski, and analytic separation (boldface Σ¹₁ separation) is due to Lusin—these attributions are essentially correct. However the claim that '前整列性・縮小性・分離定理はそれぞれ…になる' pairs them as if the boldface prewellordering for coanalytic sets is a separate named result; the coanalytic prewellordering property is standard but the parallel is stated loosely. This is borderline; the main issue is that the boldface Σ¹₁ separation theorem (Lusin) requires the sets to be disjoint analytic, which is fine. I flag only the loose parallel, low severity.
 - **Proposed fix:** Clarify: "相対化すると、余解析集合の前整列性、余解析集合の縮小性（クラトフスキー）、交わらない解析集合の分離定理（ルジン）が得られる。"
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the supplement now reads 'coanalytic prewellordering, coanalytic reduction (Kuratowski), and separation of disjoint analytic sets by a Borel set (Lusin)', which is the proposed clarification (disjointness and the Borel separating set are stated).
 
 ### ISSUE-0005 [Open] Hypcheck claim that countable choice is used only for number-quantifier closure
 - **Category:** Supplement/remark error

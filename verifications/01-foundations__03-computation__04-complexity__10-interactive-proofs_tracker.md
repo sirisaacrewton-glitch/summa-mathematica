@@ -29,6 +29,7 @@ All five previously reported issues were re-checked: ISSUE-0005 is correctly reb
 - **Proposed fix:** 「MIP = NEXP（Babai–Fortnow–Lund）が知られている。PCP 定理（NP の証明は定数個のビットを乱数で読むだけで検査できる）はこれとは別個の（関連するが独立な）結果である」。
 - **Reported:** 2026-10-28 (8ccef3d)
 - **History:** 2026-10-28 (048145a): Open — The supplement still asserts that MIP=NEXP 'leads to' the PCP theorem, which overstates the connection; PCP is not a direct corollary of MIP=NEXP.
+**Opus Rebuttal:** Already addressed: the supplement now says only that, historically, this line of research led to the discovery of the PCP theorem, and states explicitly that the PCP theorem is not an immediate corollary of MIP = NEXP.
 
 ### ISSUE-0003 [Open] グラフ非同型の証明系がゼロ知識の典型例であるという記述
 - **Category:** Supplement/remark error
@@ -37,6 +38,7 @@ All five previously reported issues were re-checked: ISSUE-0005 is correctly reb
 - **Proposed fix:** 「グラフ非同型にはゼロ知識証明も知られており（Goldreich–Micali–Wigderson）、検証者が挑戦を出す型の代表例である。ただし本ページの手続き自体がゼロ知識であることを示すには別の議論（シミュレータ）が必要である」。
 - **Reported:** 2026-10-28 (8ccef3d)
 - **History:** 2026-10-28 (048145a): Open — The supplement still calls the GNI protocol a typical example of zero-knowledge proof; the protocol as presented here is not zero-knowledge (the verifier learns the challenge index i), so the claim remains misleading.
+**Opus Rebuttal:** Already addressed: the supplement no longer calls the protocol a typical zero-knowledge proof; it says that an honest verifier only checks that the prover's answer j equals the i it already knows, so it is an example of the idea of zero knowledge, and that zero knowledge against verifiers who deviate from the protocol needs an extra device (not treated here). The verifier does not learn i from the protocol: it chose i itself.
 
 ### ISSUE-0004 [Open] IP ⊆ PSPACE と AP ⊆ PSPACE の「和 vs 最大」の対応の不正確さ
 - **Category:** Supplement/remark error
@@ -45,6 +47,7 @@ All five previously reported issues were re-checked: ISSUE-0005 is correctly reb
 - **Proposed fix:** 「証明者の節点では最大（存在に対応）、検証者の乱数で分岐する節点では和（平均）をとる点が、AP ⊆ PSPACE のゲーム木評価（存在＝最大、全称＝最小）との違いである」。
 - **Reported:** 2026-10-28 (8ccef3d)
 - **History:** 2026-10-28 (048145a): Open — The supplement still describes the only difference from AP⊆PSPACE as replacing 'max' by 'sum' at the verifier's random nodes, omitting that the prover's nodes are max (existential) and the verifier's message nodes are sum; the description remains imprecise.
+**Opus Rebuttal:** Already addressed: the supplement now states both correspondences: taking the maximum at the prover's nodes is the same as at existential nodes (OR, max), and taking the sum (average) at the verifier's random nodes is what differs from universal nodes (AND, min).
 
 ### ISSUE-0005 [Ignored: Valid Rebuttal] 問題の解答におけるプラットの証明書と素数探索の記述
 - **Category:** Unsupported fact
