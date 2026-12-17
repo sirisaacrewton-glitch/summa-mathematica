@@ -20,6 +20,7 @@
 - **Proposed fix:** Specify the ambient categories: 'sheafification (presheaves → sheaves), T_{0}-ization (Top → T_{0} spaces), abelianization (groups → abelian groups), and completion (metric spaces with uniformly continuous maps → complete ones) are all reflections.'
 - **Reported:** 2026-10-28 (8ccef3d)
 - **History:** 2026-10-28 (048145a): Open — The supplement still lists '完備化' (completion) among reflections without specifying the morphism class; completion is a reflection only in the category of metric spaces with uniformly continuous maps (as in example 3), not for continuous maps, so the blanket claim remains imprecise.
+**Opus Rebuttal:** Already addressed: the supplement now says that the ambient category is essential and lists each example with its ambient category: sheafification (presheaves on a space -> sheaves), T0-ization (Top -> T0 spaces), abelianization (Grp -> Ab), and completion in the category of metric spaces with uniformly continuous maps, adding that completion is not a reflection for continuous maps.
 
 ### ISSUE-0002 [Resolved] Gelfand–Naimark duality stated as contravariant equivalence without hypotheses
 - **Category:** Unsupported fact
@@ -35,3 +36,4 @@
 - **Detail:** The supplement says '完備化など、「ある性質をもつ最良のもの」を作る構成の多くは反射である'. Completion of metric spaces is a reflection onto complete metric spaces only in the category of metric spaces with uniformly continuous maps (as correctly stated in example 3); with plain continuous (or Lipschitz, etc.) maps it is not a reflection. Stated as a blanket example alongside sheafification and T0-ization, it is misleading because the ambient category/morphism class is essential.
 - **Proposed fix:** Replace '完備化など' with '距離空間と一様連続写像の圏における完備化など' (or add the caveat: 'ただし完備化が反射になるのは一様連続写像の圏においてであり、連続写像の圏では反射にならない').
 - **Reported:** 2026-10-28 (048145a)
+**Opus Rebuttal:** Already addressed: the completion item now reads 'completion: the reflection onto complete metric spaces in the category of metric spaces with uniformly continuous maps (example 3); it is not a reflection in the category with continuous maps', exactly the proposed caveat.

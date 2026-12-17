@@ -35,6 +35,7 @@ The main theorems and proofs (special initial object theorem, SAFT, CHaus reflec
 - **Detail:** The dual form is stated as: a cocomplete, co-well-powered category with a small generating set, and a functor preserving colimits, has a right adjoint. But the dual of theorem cat:saft also requires the *target* category to be locally small (the dual of "X is locally small"), which is needed for the solution-set/cogenerator set to be small. Without it the statement is not justified by the dual argument.
 - **Proposed fix:** State: "Dually, if A is cocomplete, locally small, co-well-powered with a small generating set, and X is locally small, then a functor A → X preserving small colimits has a right adjoint."
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the dual form now reads 'if A is cocomplete, locally small, co-well-powered, has a small generating set, and X is locally small, then a functor A -> X preserving small colimits has a right adjoint', which includes the local smallness of X.
 
 ### ISSUE-0004 [Open] Claim that SAFT construction gives no concrete description of βX
 - **Category:** Supplement/remark error
@@ -42,3 +43,4 @@ The main theorems and proofs (special initial object theorem, SAFT, CHaus reflec
 - **Detail:** The remark says the SAFT construction only shows existence and gives no concrete form of βX. But the very construction in the proof does: βX is the initial object R of (X ↓ K), obtained as the intersection of all subobjects of ∏_{q∈Q} q = [0,1]^{C(X,[0,1])} (with Q = {[0,1]}), i.e. a closed subspace of the cube — precisely the classical closure description the supplement itself mentions. So the remark contradicts the supplement and is imprecise.
 - **Proposed fix:** Replace with: "The SAFT construction exhibits βX as the initial object of (X ↓ K), namely the intersection of all subobjects of the product [0,1]^{C(X,[0,1])}; this is the abstract counterpart of the classical closure construction, though it does not by itself identify βX with the space of ultrafilters."
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the remark no longer says that no concrete form is obtained. It now traces the construction: the cogenerating set Q' is indexed by C(X,[0,1]), so q_0 is the cube [0,1]^{C(X,[0,1])} with the evaluation map, the subobjects correspond to closed subspaces containing the image, and the intersection R is the closure of the image, i.e. the classical construction. It adds that the ultrafilter description does not follow directly.
