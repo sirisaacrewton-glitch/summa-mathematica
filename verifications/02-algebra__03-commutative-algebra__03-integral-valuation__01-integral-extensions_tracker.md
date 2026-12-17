@@ -35,3 +35,4 @@ The page is largely correct: the proofs of the integrality criterion, transitivi
 - **Detail:** Item 5 says '$k[t^{2}]\subset k[t]$ で $k[t^{2}]$ は正規（多項式環）'. $k[t^{2}]$ is isomorphic to a polynomial ring $k[u]$ (via $u\mapsto t^{2}$), so it is normal, but the parenthetical '多項式環' is only correct up to isomorphism; as a subring of $k[t]$ it is not literally a polynomial ring in the ambient variable. This is a minor imprecision but the justification as written ('polynomial ring') does not directly apply to $k[t^{2}]$ as given.
 - **Proposed fix:** Say '$k[t^{2}]\cong k[u]$ is a polynomial ring, hence a UFD and normal (\ref{ring:ufd-normal})'.
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: item 5 now says that k[t^2] is isomorphic to the polynomial ring k[u] via u ↦ t^2, hence is a UFD and therefore normal (ring:ufd-normal).

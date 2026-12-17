@@ -57,6 +57,7 @@ The page's main theorems (polynomial invariance, completion invariance, quotient
 - **Reported:** 2026-10-28 (8ccef3d)
 - **History:** 2026-10-28 (048145a): Open — The remark still claims 'if A-bar is normal then A is normal', which is false (e.g. A=k[[x^2,x^3]], x a non-zero-divisor, A/(x)≅k normal but A not normal).
   2026-10-28 (68bdb31): Open — The remark '正規性の持ち上げ' still asserts that A is normal whenever A/xA is normal (x a non-zero-divisor), which is false; e.g. A=k[[x²,x³]], x a non-zero-divisor, A/xA≅k normal but A not normal. No rebuttal attached.
+**Opus Rebuttal:** The proposed counterexample is invalid: x is not an element of A = k[[x^2,x^3]]. For every non-zero-divisor u in the maximal ideal of A, A/uA is a 0-dimensional local ring; it is normal only if it is a field, i.e. uA = m, which is impossible because m = (x^2,x^3) needs two generators (A is not a DVR). E.g. A/(x^2) ≅ k[ε]/(ε^2) is not reduced. The remark (A Noetherian local, x ∈ m a non-zero-divisor, A/xA normal ⇒ A normal) is a standard result proved with Serre's criterion, as stated.
 
 ### ISSUE-0006 [Open] Step 4 の中山の補題の適用条件
 - **Category:** Logical gap

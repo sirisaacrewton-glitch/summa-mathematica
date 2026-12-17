@@ -27,6 +27,7 @@ The main theorems and proofs are essentially correct. The genuine problems are i
 - **Detail:** The text says a finite-dimensional algebra over $K$ is Artinian because 'ideals are $K$-subspaces so descending chains stop'. But a descending chain of ideals is a descending chain of subspaces, and subspaces of a finite-dimensional space satisfy the descending chain condition, so the conclusion is right; however the stated reason 'ideals are subspaces' alone does not give the DCC unless one notes finite dimension. More importantly, the parenthetical is imprecise: it should say that ideals are $K$-subspaces of a finite-dimensional space, hence any descending chain of ideals is a descending chain of subspaces, which stabilizes by finite dimension. As written ('イデアルは $K$ 部分空間なので降鎖は止まる') the inference is missing the finite-dimensionality step, which is the essential hypothesis.
 - **Proposed fix:** Rewrite as: '（イデアルは有限次元 $K$ ベクトル空間の部分空間であり、部分空間の降鎖は次元が真に減少しない限り止まるので、イデアルの降鎖も止まる。）'
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the example now says that ideals of a finite-dimensional K-algebra B are subspaces of the finite-dimensional K-vector space B, so a strictly descending chain strictly decreases the dimension and stops after finitely many steps (as in Step 2 of ring:product-of-maximals-zero).
 
 ### ISSUE-0003 [Open] Hypcheck claim that 2⇒1 needs no choice is questionable
 - **Category:** Supplement/remark error
