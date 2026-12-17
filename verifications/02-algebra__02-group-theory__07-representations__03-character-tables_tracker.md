@@ -35,6 +35,7 @@ The page is largely correct. The two previously reported issues remain open: the
 - **Detail:** The supplement claims all S_n characters are integers because 'g and g^k (k coprime to the order) are conjugate'. This is false: in S_n, g and g^k are conjugate only when g^k has the same cycle type as g, which fails in general (e.g. a 4-cycle and its square, a product of two 4-cycles, etc.). The correct reason is that every element of S_n is conjugate to its powers g^k for k coprime to the order only for certain classes; the actual reason characters of S_n are integers is that every conjugacy class is real (g is conjugate to g^{-1} in S_n), so characters are real, and being algebraic integers they are rational integers. The stated justification is incorrect.
 - **Proposed fix:** Replace the parenthetical with: '($S_{n}$ では各 $g$ は $g^{-1}$ と共役、すなわちすべての共役類が実類なので指標は実数値。指標は代数的整数でもあるから整数。本サイト未収録)' — i.e. because every conjugacy class of S_n is real (g conjugate to g^{-1}), characters are real, hence rational integers.
 - **Reported:** 2026-10-28 (048145a)
+**Opus Rebuttal:** The parenthetical is the standard correct reason. If g has order m and gcd(k,m)=1, each cycle of g has length l dividing m, so gcd(k,l)=1 and the k-th power of an l-cycle is again an l-cycle; thus g^k has the same cycle type as g and is conjugate to g in S_n. The issue's counterexample (a 4-cycle and its square) uses k=2, which is not coprime to the order 4. The proposed replacement is wrong: real algebraic integers need not be rational integers (e.g. sqrt 2), so reality alone does not give integrality.
 
 ### ISSUE-0004 [Open] D_4 irreducible count: '8-4=4=2^2' does not by itself force a single 2-dim irreducible
 - **Category:** Logical gap
@@ -42,6 +43,7 @@ The page is largely correct. The two previously reported issues remain open: the
 - **Detail:** The text argues the remaining sum of squares is 4=2^2, concluding there is exactly one 2-dimensional irreducible. But 4 could also be 1+1+1+1 (four more linear characters) or 1+1+... ; the sum-of-squares argument alone does not exclude other decompositions. One needs the additional fact that there are exactly 5 conjugacy classes (hence exactly 5 irreducibles), so after the 4 linear ones only one remains, of dimension 2. The count of conjugacy classes is stated but not used to justify the number of irreducibles.
 - **Proposed fix:** Add: '共役類が 5 個なので既約指標もちょうど 5 個。1 次元が 4 個だから残りは 1 個で、次元の二乗和 $8-4=4$ より次元は 2。'
 - **Reported:** 2026-10-28 (048145a)
+**Opus Rebuttal:** The argument is complete: the number of linear characters equals |D_4/[D_4,D_4]|=4 (rep:lifting-linear-characters.2), so all 1-dimensional irreducible characters are already counted, and every remaining irreducible has degree at least 2. A sum of squares of integers >=2 equal to 8-4=4 must be a single 2^2, so there is exactly one more irreducible, of degree 2 (consistent with the 5 conjugacy classes).
 
 ### ISSUE-0005 [Open] S_4 2-dim lift: claim that a 4-cycle maps to a transposition needs justification
 - **Category:** Logical gap
