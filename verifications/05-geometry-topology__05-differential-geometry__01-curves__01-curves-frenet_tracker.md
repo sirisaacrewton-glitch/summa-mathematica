@@ -19,3 +19,4 @@ The page is largely correct and well organized. The main genuine problem is in t
 - **Detail:** The supplement claims that for a C^n curve, e_k (k ≤ n-1) is C^{n-k} and e_n is C^{1}. But e_n is built from the cofactors of e_1,…,e_{n-1}, which are polynomials in their components; since e_{n-1} is only C^{1}, the cofactor w (hence e_n) is only C^{0} in general, not C^{1}. So the stated regularity of e_n is too strong.
 - **Proposed fix:** Replace "$e_{n}$ はその余因子から作るので $C^{1}$ 級になり" by "$e_{n}$ はその余因子から作るので $C^{0}$ 級（連続）になり". (The Frenet–Serret formula still holds with continuous coefficients.)
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** e_n is C^1. Its components are polynomials (cofactors) in the components of e_1,...,e_{n-1}, all of which are at least C^1 (e_k is C^{n-k}, so e_{n-1} is C^1). Sums and products of C^1 functions are C^1, so e_n is C^1, not merely C^0. The issue's step 'e_{n-1} is only C^1, hence the cofactor is only C^0' is wrong.

@@ -19,6 +19,7 @@
 - **Detail:** The remark states that Hartshorne's definition (closed immersion into $\mathbb{P}^{n}_{Y}$) and EGA II's definition (Proj of a quasi-coherent graded $\mathcal{O}_{Y}$-algebra, equivalently a closed immersion into $\mathbb{P}(\mathcal{E})$) agree when $Y$ is affine, 'more generally when $Y$ is a quasi-compact scheme with an ample line bundle'. This is false as stated. The standard correct statement is that the two notions agree when $Y$ is quasi-compact and has an ample line bundle AND the morphism is of finite type (or at least quasi-compact); without a finiteness/quasi-compactness hypothesis the EGA notion is strictly more general. Even with an ample line bundle, a non-quasi-compact Proj construction can fail to embed into any projective bundle over $Y$. The parenthetical overstates the range of agreement.
 - **Proposed fix:** Replace with: '両者は一般には異なる。$Y$ がアフィンなら一致する。より一般に、$Y$ が準コンパクトで豊富な直線束をもち、かつ射が有限型（あるいは少なくとも準コンパクト）なら一致することが知られている。'
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the remark now defines EGA's projective morphisms via P(E) with E quasi-coherent of finite type (so the morphisms are of finite type) and notes that the finite-type condition cannot be dropped; under this definition agreement for quasi-compact Y with an ample line bundle is the standard statement.
 
 ### ISSUE-0002 [Open] Claim that $\Gamma_{*}(\mathcal{F})$ recovers $\mathcal{F}$ is stated without the needed hypothesis
 - **Category:** Supplement/remark error
@@ -26,6 +27,7 @@
 - **Detail:** The supplement says 'また $\Gamma_{*}(\mathcal{F})=\bigoplus_{n}\Gamma(\mathcal{F}(n))$ から $\mathcal{F}$ が復元される'. As stated this is imprecise: the natural map $\widetilde{\Gamma_{*}(\mathcal{F})}\to\mathcal{F}$ is an isomorphism only under hypotheses (e.g. $S$ finitely generated in degree 1 over a Noetherian $S_{0}$ and $\mathcal{F}$ coherent, or more generally when $\mathcal{F}$ is quasi-coherent and the relevant generation/vanishing holds). Without such hypotheses the reconstruction can fail. Since the preceding sentence already imposes 'Noetherian, finitely generated in degree 1', the recovery claim should be tied explicitly to those hypotheses.
 - **Proposed fix:** State: '上と同じ仮定（$S_{0}$ ネーター、$S$ は $S_{1}$ で有限生成）のもとで、連接層 $\mathcal{F}$ に対し自然な射 $\widetilde{\Gamma_{*}(\mathcal{F})}\to\mathcal{F}$ は同型で、$\mathcal{F}$ は $\Gamma_{*}(\mathcal{F})$ から復元される。'
 - **Reported:** 2026-10-28 (8ccef3d)
+**Opus Rebuttal:** Already addressed: the recovery statement is now stated under the hypothesis that S is generated over S_0 by finitely many elements of S_1, for quasi-coherent F (the natural map from the sheaf associated with Γ_*(F) to F is an isomorphism).
 
 ### ISSUE-0003 [Open] Hypcheck claim that $\mathcal{O}(1)$ is not invertible for $S=k[x,y]$ with $\deg x=1,\deg y=2$ is imprecise
 - **Category:** Supplement/remark error
