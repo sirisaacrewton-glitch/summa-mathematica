@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>標本化定理 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/05-music-acoustics/05-digital-audio/01-sampling-theorem.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 標本化定理 {#mus:page-sampling-theorem keywords="band-limited signal f(t) = int_{-B}^{B} g(xi) e^{2 pi i t xi} d xi with g in L^2, sampling frequency f_s >= 2B, sampling period T = 1/f_s, energy identity T sum |f(nT)|^2 = ||f||_2^2, reconstruction f(t) = sum f(nT) sinc(f_s t - n) uniformly and in L^2, uniqueness from samples, non-uniqueness when f_s < 2B, Nyquist rate, Whittaker 1915, Kotelnikov 1933, Shannon 1949, CD 44.1 kHz"}
+
+連続な音の信号をコンピュータで扱うには、一定の時間間隔 $T$ ごとの値（標本）だけを記録する。このページでは、振動数が $B$ 以下の成分だけからなる信号（帯域制限された信号）は、標本化周波数 $f_{s}=1/T$ が $2B$ 以上なら、標本だけから完全に復元できることを証明する（標本化定理）。復元は標本に sinc 関数を掛けて足し合わせる式で与えられ、その級数は一様にも $L^{2}$ でも収束する。標本の二乗和が信号のエネルギーに等しいことも示す。逆に $f_{s}<2B$ なら、標本が一致する異なる帯域制限された信号があることを示す。証明は \ref{four:ex-ip-3}（帯域 $\frac12$、間隔 $1$ の場合）と同じ方法による。
+
+## 記法と定義の確認 {#mus:sec-sm-notation}
+
+::: notation
+- 時刻を $t\in\mathbb R$、振動数を $\xi\in\mathbb R$（単位はヘルツ）で表す。フーリエ変換は $\hat f(\xi)=\int f(t)e^{-2\pi it\xi}dt$、逆変換は $\check g(t)=\int g(\xi)e^{2\pi it\xi}d\xi$ で、$L^{2}$ 上のフーリエ変換 $\mathcal F$ と逆変換 $\mathcal F^{-}$ は \ref{four:plancherel} のとおりである。
+- $\operatorname{sinc}(y)\defeq\frac{\sin(\pi y)}{\pi y}$（$y\ne0$）、$\operatorname{sinc}(0)\defeq1$ とする。
+- $\mathbb T=\mathbb R/\mathbb Z$ と $L^{2}(\mathbb T)$、フーリエ係数 $\hat G(n)=\int_{-1/2}^{1/2}G(u)e^{-2\pi inu}du$、部分和 $S_{N}G=\sum_{\abs n\le N}\hat G(n)e^{2\pi inu}$ は \ref{four:l2-theory} のとおりである。
+:::
+
+## 帯域制限された信号 {#mus:sec-sm-bandlimited}
+
+::: definition 帯域制限された信号 {#mus:band-limited keywords="for B > 0, f is band-limited to B if f(t) = int_{-B}^{B} g(xi) e^{2 pi i t xi} d xi for some g in L^2 vanishing outside [-B, B]; g is the spectrum" index="帯域制限された信号|たいいきせいげんされたしんごう, 標本化|ひょうほんか" refname="帯域制限された信号"}
+$B>0$ とする。$[-B,B]$ の外で $0$ となる $g\in L^{2}(\mathbb R)$ によって
+$$
+f(t)=\int_{-B}^{B}g(\xi)e^{2\pi it\xi}d\xi\qquad(t\in\mathbb R)
+$$
+と表される関数 $f$ を、**帯域 $B$ に制限された信号**とよび、$g$ をその**スペクトル**とよぶ。正の数 $T$ について、値 $f(nT)$（$n\in\mathbb Z$）を $f$ の間隔 $T$ の標本、$f_{s}\defeq1/T$ を**標本化周波数**とよぶ。
+:::
+
+::: intuition
+音は多くの振動数の正弦波の重ね合わせで、$g(\xi)$ は振動数 $\xi$ の成分の振幅と位相を表す。人の可聴域の上限は 20 kHz 程度と一般に言われているので、可聴域の音だけを扱うなら、$B=20\,000$ の帯域制限された信号とみなしてよい、というのが標本化定理を音声に使う考え方である。
+:::
+
+::: lemma 帯域制限された信号の基本性質 {#mus:band-limited-basic keywords="g is in L^1 cap L^2, f is continuous and bounded by sqrt(2B) ||g||_2, f is in L^2 with F f = g and ||f||_2 = ||g||_2; int_{-1/2}^{1/2} e^{2 pi i y u} du = sinc(y)" refname="帯域制限された信号の基本性質"}
+$f$ を帯域 $B$ に制限された信号、$g$ をそのスペクトルとする。
+1. $g\in L^{1}\cap L^{2}$ で、$f$ は連続で $\abs{f(t)}\le\sqrt{2B}\,\norm{g}_{2}$ を満たす。
+2. $f\in L^{2}(\mathbb R)$、$\mathcal Ff=g$（a.e.）、$\norm{f}_{2}=\norm{g}_{2}$ である。
+3. すべての実数 $y$ で $\int_{-1/2}^{1/2}e^{2\pi iyu}du=\operatorname{sinc}(y)$ である。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：可積分性・連続性・有界性。】 コーシー–シュワルツの不等式から $\int\abs g=\int_{-B}^{B}\abs g\cdot1\le\sqrt{2B}\,\norm g_{2}<\infty$ なので $g\in L^{1}\cap L^{2}$ である。$f=\check g$ で、$\check g(t)=\hat g(-t)$ は \ref{four:transform-basic} の 1 から連続である。$\abs{f(t)}\le\int\abs g\le\sqrt{2B}\norm g_{2}$ である。
+
+**Step 2（2）.** 【主張：$L^{2}$ の性質。】 \ref{four:plancherel} の 1 の $\mathcal F^{-}$ は $L^{1}\cap L^{2}$ 上で $g\mapsto\check g$ なので、$f=\mathcal F^{-}g\in L^{2}$ である。\ref{four:plancherel} の 2 から $\mathcal Ff=\mathcal F\mathcal F^{-}g=g$ で、$\mathcal F^{-}$ が等長なので $\norm f_{2}=\norm g_{2}$ である。
+
+**Step 3（3）.** 【主張：sinc の積分表示。】 $y=0$ なら積分は $1=\operatorname{sinc}(0)$ である。$y\ne0$ なら $\int_{-1/2}^{1/2}e^{2\pi iyu}du=\frac{e^{\pi iy}-e^{-\pi iy}}{2\pi iy}=\frac{\sin(\pi y)}{\pi y}$ である。
+
+::: hypcheck
+- Step 1 と Step 2 で、$g$ が有界区間の外で $0$ かつ $L^{2}$ であることを使い、\ref{four:plancherel} の仮定 $g\in L^{1}\cap L^{2}$ を確かめた。
+:::
+:::
+
+## 標本化定理 {#mus:sec-sm-theorem}
+
+::: theorem 標本化定理 {#mus:sampling-theorem keywords="if f is band-limited to B and f_s = 1/T >= 2B then T sum_n |f(nT)|^2 = ||f||_2^2 and the partial sums sum_{|n| <= N} f(nT) sinc(f_s t - n) converge to f(t) uniformly on R and in L^2(R); in particular f is determined by its samples" index="標本化定理|ひょうほんかていり, シャノンの標本化定理|しゃのんのひょうほんかていり, ナイキスト周波数|ないきすとしゅうはすう" refname="標本化定理"}
+$f$ を帯域 $B$ に制限された信号とし、$f_{s}=1/T\ge2B$ とする。
+1. $T\sum_{n\in\mathbb Z}\abs{f(nT)}^{2}=\norm f_{2}^{2}$ である。
+2. $N\to\infty$ のとき、次の二つが成り立つ。
+$$
+\sup_{t\in\mathbb R}\Bigl\lvert f(t)-\sum_{\abs n\le N}f(nT)\operatorname{sinc}(f_{s}t-n)\Bigr\rvert\to0,\qquad\Bigl\|f-\sum_{\abs n\le N}f(nT)\operatorname{sinc}(f_{s}\cdot{}-n)\Bigr\|_{2}\to0.
+$$
+3. とくに、帯域 $B$ に制限された二つの信号の標本がすべて一致すれば、二つの信号は等しい。
+:::
+
+::: intuition
+標本の列から、各標本を高さとする sinc 関数（標本の時刻で $1$、他の標本の時刻で $0$ となる山）を並べて足し合わせると、もとの連続な信号がぴったり戻る。条件 $f_{s}\ge2B$ は「最も速い振動の一周期に少なくとも二つの標本」という意味で、$2B$ はナイキスト・レートとよばれる。
+:::
+
+::: proof
+**Step 1（周期関数への移し替え）.** 【主張：$G(u)\defeq g(f_{s}u)$（$\abs u\le\frac12$）を周期 $1$ に延長した関数は $L^{2}(\mathbb T)$ に属し、$\hat G(n)=Tf(-nT)$。】 $f_{s}\ge2B$ なので $\abs\xi\le B$ は $\abs{\xi/f_{s}}\le\frac12$ を導き、$g$ の台は $[-\frac{f_{s}}2,\frac{f_{s}}2]$ に含まれる。変数変換 $\xi=f_{s}u$ から $\int_{-1/2}^{1/2}\abs{G}^{2}du=T\int\abs g^{2}<\infty$ である。同じ変数変換で次を得る。
+$$
+\hat G(n)=\int_{-1/2}^{1/2}g(f_{s}u)e^{-2\pi inu}du=T\int_{-f_{s}/2}^{f_{s}/2}g(\xi)e^{-2\pi i(-nT)\xi}d\xi=Tf(-nT).
+$$
+
+**Step 2（1）.** 【主張：エネルギーの等式。】 \ref{four:l2-theory} の 2 から $\sum_{n}\abs{\hat G(n)}^{2}=\int_{-1/2}^{1/2}\abs G^{2}$ で、Step 1 から左辺は $T^{2}\sum_{n}\abs{f(nT)}^{2}$、右辺は $T\norm g_{2}^{2}$ である。$T$ で割り、\ref{mus:band-limited-basic} の 2 の $\norm g_{2}=\norm f_{2}$ を使う。
+
+**Step 3（部分和の積分表示）.** 【主張：$f_{s}\int_{-1/2}^{1/2}S_{N}G(u)e^{2\pi if_{s}tu}du=\sum_{\abs m\le N}f(mT)\operatorname{sinc}(f_{s}t-m)$。】 Step 1 から $S_{N}G(u)=\sum_{\abs n\le N}Tf(-nT)e^{2\pi inu}$ で、有限和と積分を交換し、\ref{mus:band-limited-basic} の 3 を使うと、左辺は $f_{s}T\sum_{\abs n\le N}f(-nT)\operatorname{sinc}(f_{s}t+n)$ である。$f_{s}T=1$ で、$m=-n$ と置き換えると右辺になる。
+
+**Step 4（剰余の表示）.** 【主張：$R_{N}\defeq G-S_{N}G$ について、剰余は $f_{s}\int_{-1/2}^{1/2}R_{N}(u)e^{2\pi if_{s}tu}du$。】 変数変換 $\xi=f_{s}u$ から $f(t)=\int_{-f_{s}/2}^{f_{s}/2}g(\xi)e^{2\pi it\xi}d\xi=f_{s}\int_{-1/2}^{1/2}G(u)e^{2\pi if_{s}tu}du$ で、Step 3 との差をとればよい。
+
+**Step 5（一様収束）.** 【主張：剰余は $t$ について一様に $0$ に収束する。】 コーシー–シュワルツの不等式から、すべての $t$ で剰余の絶対値は $f_{s}\bigl(\int_{-1/2}^{1/2}\abs{R_{N}}^{2}\bigr)^{1/2}$ 以下で、\ref{four:l2-theory} の 2 からこれは $0$ に収束する。
+
+**Step 6（$L^{2}$ 収束）.** 【主張：剰余の $L^{2}$ ノルムは $0$ に収束する。】 $\rho_{N}(\xi)\defeq R_{N}(\xi/f_{s})\mathbf 1_{[-f_{s}/2,f_{s}/2]}(\xi)$ とおくと、Step 4 の剰余は変数変換で $\int\rho_{N}(\xi)e^{2\pi it\xi}d\xi=\check\rho_{N}(t)$ に等しい。$\rho_{N}\in L^{1}\cap L^{2}$ で、$\check\rho_{N}(t)=\overline{\widehat{\overline{\rho_{N}}}(t)}$ なので、\ref{four:plancherel-identity} から $\norm{\check\rho_{N}}_{2}=\norm{\rho_{N}}_{2}=\bigl(f_{s}\int_{-1/2}^{1/2}\abs{R_{N}}^{2}\bigr)^{1/2}\to0$ である。
+
+**Step 7（3）.** 【主張：標本による一意性。】 二つの信号の差 $h$ も帯域 $B$ に制限された信号で、標本はすべて $0$ である。2 から $h$ は $0$ に一様収束する列の極限なので $h\equiv0$ である。
+
+::: hypcheck
+- Step 1 で $f_{s}\ge2B$ を使い、$g$ の台を周期 $f_{s}$ の一周期に収めた。これが定理の本質的な仮定である。
+- Step 5 と Step 6 で \ref{four:l2-theory} の $L^{2}$ 収束を、Step 6 で \ref{four:plancherel-identity} を使った。
+:::
+:::
+
+::: proposition 標本化周波数が足りない場合 {#mus:undersampling keywords="if f_s < 2B there are distinct signals band-limited to B with the same samples: spectra 1_{[a, a+delta]} and its translate by -f_s, with a = B - delta and 0 < delta <= 2B - f_s" refname="標本化周波数が足りない場合"}
+$f_{s}=1/T<2B$ なら、帯域 $B$ に制限された異なる信号 $f_{1}\ne f_{2}$ で、すべての $n$ について $f_{1}(nT)=f_{2}(nT)$ となるものがある。
+:::
+
+::: proof
+**Step 1（スペクトルの選び方）.** 【主張：$0<\delta\le\min(2B-f_{s},B)$、$a\defeq B-\delta$ について、$g_{1}\defeq\mathbf 1_{[a,a+\delta]}$ と $g_{2}\defeq\mathbf 1_{[a-f_{s},a-f_{s}+\delta]}$ はともに $[-B,B]$ の外で $0$。】 $a+\delta=B$、$a\ge0>-B$ である。また $a-f_{s}=B-\delta-f_{s}\ge B-(2B-f_{s})-f_{s}=-B$ で、$a-f_{s}+\delta=B-f_{s}<B$ である。
+
+**Step 2（標本の一致）.** 【主張：$f_{j}\defeq\check g_{j}$ の標本は一致する。】 変数変換 $\xi=\eta-f_{s}$ から $f_{2}(nT)=\int_{a}^{a+\delta}e^{2\pi inT(\eta-f_{s})}d\eta=e^{-2\pi in}f_{1}(nT)=f_{1}(nT)$ である（$Tf_{s}=1$）。
+
+**Step 3（異なること）.** 【主張：$f_{1}\ne f_{2}$。】 \ref{mus:band-limited-basic} の 2 から $\mathcal Ff_{j}=g_{j}$ で、$g_{1}-g_{2}$ は区間 $(\max(a,a-f_{s}+\delta),a+\delta]$ の上で $1$ である（そこでは $g_{1}=1$、$g_{2}=0$）。この区間の長さは $\min(\delta,f_{s})>0$ なので、$g_{1}\ne g_{2}$（a.e. の意味でも）である。$\mathcal F$ は単射なので $f_{1}\ne f_{2}$ である。
+
+::: hypcheck
+- Step 1 で $f_{s}<2B$ を使い、$\delta>0$ をとれるようにした。
+:::
+:::
+
+::: intuition
+振動数 $\xi$ と $\xi-f_{s}$ の成分は、間隔 $T$ の標本の上では区別できない（$e^{2\pi inT(\xi-f_{s})}=e^{2\pi inT\xi}$）。$f_{s}\ge2B$ ならスペクトルの範囲 $[-B,B]$ の中にそのような対は（端点を除いて）ないが、$f_{s}<2B$ なら範囲の中で重なりが起こる。これが次のページの折り返しの現象である。
+:::
+
+## 実験との整合と反証可能性 {#mus:sec-sm-experiment}
+
+文献の情報は 2026-12-18 にウェブ検索で確かめた範囲で書き、確認の範囲を明記した。
+
+**歴史.** 標本化定理は、E. T. Whittaker（1915 年）、V. A. Kotelnikov（1933 年）、C. E. Shannon（「Communication in the Presence of Noise」、Proceedings of the IRE 37(1), 10–21、1949 年）らによって独立に得られたとされ、WKS 定理などの名でもよばれる。Nyquist の 1928 年の電信の研究が先駆とされることも多い（H. D. Lüke の 1999 年の解説「The Origins of the Sampling Theorem」の抄録と、Shannon の論文の再録版の冒頭、科学史のウェブサイトで確認。Lüke の解説の本文は確認していない）。
+
+**CD の標本化周波数.** 音楽 CD の標本化周波数 44.1 kHz は、可聴域の上限 20 kHz の 2 倍を少し上回るように選ばれ、20 kHz と標本化周波数の半分 22.05 kHz の間の幅が、帯域制限のためのフィルタの遷移帯域に使われる、と説明される。44.1 kHz という具体的な値は、初期の録音に使われたビデオテープの装置の都合に由来するとされる（英語版ウィキペディアの「44,100 Hz」の項目とコロンビア大学のウェブページの解説で確認。規格 IEC 60908 の本文は確認していない）。
+
+**モデルと現実の差.** 定理の仮定「帯域制限」は理想化で、有限の時間だけ続く信号は帯域制限されない（帯域制限された信号は解析的な関数に延び、恒等的に $0$ でなければ有限区間の外で $0$ にはならないことが知られている。ここでは証明しない）。実際の装置は、帯域制限のフィルタで高い振動数を減衰させてから標本化し、sinc 関数の無限和の代わりに有限の長さのフィルタで補間する。したがって実際の誤差は、フィルタの設計と量子化（この系列の 3 ページ目で扱う）で決まり、定理はその誤差が原理的に $0$ にできる極限を示すものである。
+
+**反証の形.** 定理そのものは数学の定理である。「44.1 kHz の標本化で可聴域の情報が失われない」という応用上の主張は、可聴域の上限についての経験的な主張に依存し、20 kHz を超える成分の有無を聞き分けられるかを調べる聴取実験で検証される。そのような実験の結果は、ここでは確認していない。
+
+## 問題 {#mus:sec-sm-problems}
+
+::: problem {#mus:prob-sm-sinc-samples}
+$f(t)=\operatorname{sinc}(f_{s}t)$ が帯域 $f_{s}/2$ に制限された信号であることを示し、その標本を求めよ。\ref{mus:sampling-theorem} の 1 から $\int\operatorname{sinc}(f_{s}t)^{2}dt$ を求めよ。
+:::
+
+::: solution
+$g=T\mathbf 1_{[-f_{s}/2,f_{s}/2]}$ とおくと、変数変換 $\xi=f_{s}u$ と \ref{mus:band-limited-basic} の 3 から $\int g(\xi)e^{2\pi it\xi}d\xi=\int_{-1/2}^{1/2}e^{2\pi if_{s}tu}du=\operatorname{sinc}(f_{s}t)$ である。標本は $f(nT)=\operatorname{sinc}(n)$ で、$n=0$ では $1$、$n\ne0$ では $\sin(\pi n)=0$ から $0$ である。\ref{mus:sampling-theorem} の 1（$B=f_{s}/2$）から $\int\operatorname{sinc}(f_{s}t)^{2}dt=T\cdot1=1/f_{s}$ である。
+:::
+
+::: problem {#mus:prob-sm-oversampling}
+$f$ が帯域 $B$ に制限されているとき、$f_{s}\ge2B$ の範囲で $f_{s}$ をどう選んでも、$T\sum_{n}\abs{f(nT)}^{2}$ の値は変わらないことを確かめよ。
+:::
+
+::: solution
+\ref{mus:sampling-theorem} の 1 から、この値は $f_{s}\ge2B$ である限り $\norm f_{2}^{2}$ に等しく、$f_{s}$ によらない。標本の数は $f_{s}$ に比例して増えるが、各標本の重み $T=1/f_{s}$ がそれを打ち消す。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{mus:sampling-theorem} の証明で、$f_{s}\ge2B$ は Step 1 だけで使い、帯域 $B$ の値そのものは結論に現れない（$B=f_{s}/2$ の場合が最も広い）。音声であることは使っていない。
+
+**変形と一般化.** スペクトルが $[-B,B]$ ではなく、長さ $f_{s}$ の任意の区間に含まれる信号（帯域通過信号）も、補間の核を変調した sinc 関数に替えれば同様に復元できる（ここでは証明しない）。sinc 関数の減衰は $1/\abs t$ 程度と遅いので、$f_{s}>2B$ として余裕をとり、より速く減衰する核で補間する方法が実用上使われる（ここでは扱わない）。\ref{mus:sampling-theorem} の 1 は、$\{\sqrt T\operatorname{sinc}(f_{s}t-n)\}_{n}$ が帯域制限された信号の空間の正規直交基底であることの言い換えである。
+
+**高い視点から.** 標本化定理は、帯域 $f_{s}/2$ に制限された信号の空間と数列の空間 $\ell^{2}(\mathbb Z)$ の間のユニタリ同型である。フーリエ変換で信号の空間は区間 $[-f_{s}/2,f_{s}/2]$ 上の $L^{2}$ に移り、そこでのフーリエ級数の係数が標本にあたる。比喩で言えば、帯域制限された信号は「目の細かさに上限のある布」で、その上限の 2 倍の密度で糸を数えれば、布全体が完全に記録される。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
