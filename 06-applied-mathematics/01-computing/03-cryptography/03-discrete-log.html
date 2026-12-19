@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>離散対数とディフィー–ヘルマン | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/01-computing/03-cryptography/03-discrete-log.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 離散対数とディフィー–ヘルマン {#acs:page-discrete-log keywords="finite cyclic group, discrete logarithm problem DLP, computational and decisional Diffie-Hellman CDH and DDH, Diffie-Hellman key exchange, ElGamal encryption, ElGamal is IND-CPA secure if DDH is hard (exact reduction), baby-step giant-step in O(sqrt n) operations, Pohlig-Hellman reduction to prime-order subgroups, DDH fails in (Z/pZ)^x via Euler's criterion and the Legendre symbol, prime-order subgroups, Diffie-Hellman 1976, ElGamal 1985, RFC 7919, Logjam 2015"}
+
+二人が公開の通信路だけを使って共通の秘密の鍵を作ることは、一見不可能に思える。ディフィー–ヘルマンの鍵共有は、巡回群の冪乗が計算しやすく、その逆（離散対数）が難しいと考えられていることを使って、これを実現する。このページでは、鍵共有とエルガマル暗号の正しさを示し、エルガマル暗号の識別不能性を「決定ディフィー–ヘルマン問題が難しい」という仮定に厳密に帰着する。逆に、離散対数を計算する一般的な方法として、ベビーステップ・ジャイアントステップ（群の位数の平方根に比例する手間）と、位数の素因数分解を使うポーリッヒ–ヘルマンの帰着を証明する。さらに、群の選び方を誤ると（$\mathbb{Z}/p\mathbb{Z}$ の乗法群全体を使うと）決定ディフィー–ヘルマン問題が平方剰余を調べるだけで解けてしまうことを示す。
+
+## 記法と定義の確認 {#acs:sec-dl-notation}
+
+::: notation
+- $G$ は乗法的に書いた有限巡回群で、生成元 $g$、位数 $n$ をもつ。$G=\{g^{0},g^{1},\dots,g^{n-1}\}$ で、$g^{x}=g^{y}$ と $x\equiv y\pmod{n}$ は同値である。
+- 「一様に選ぶ」は有限集合の上の一様分布からの独立な選択を表す。$\mathbb{Z}_{n}\defeq\{0,1,\dots,n-1\}$ とする。
+- 奇素数 $p$ と $p\nmid a$ について、ルジャンドル記号 $\left(\frac{a}{p}\right)$ は、$a$ が法 $p$ の平方剰余なら $1$、そうでなければ $-1$ である。
+:::
+
+## 問題と鍵共有 {#acs:sec-dl-problems-dh}
+
+::: definition 離散対数とディフィー–ヘルマン問題 {#acs:dlp-cdh-ddh keywords="DLP: given h = g^x find x mod n; CDH: given g^a, g^b find g^{ab}; DDH: distinguish (g^a, g^b, g^{ab}) from (g^a, g^b, g^c) for uniform a, b, c; advantage of a distinguisher" index="離散対数問題|りさんたいすうもんだい, ディフィー–ヘルマン問題|でぃふぃーへるまんもんだい" refname="離散対数とディフィー–ヘルマン問題"}
+1. **離散対数問題**（DLP）：$h\in G$ が与えられたとき、$g^{x}=h$ となる $x\in\mathbb{Z}_{n}$（**離散対数**）を求める。
+2. **計算ディフィー–ヘルマン問題**（CDH）：$g^{a},g^{b}$ が与えられたとき、$g^{ab}$ を求める。
+3. **決定ディフィー–ヘルマン問題**（DDH）：$a,b,c\in\mathbb{Z}_{n}$ を一様に選び、組 $(g^{a},g^{b},g^{ab})$（**本物**）と $(g^{a},g^{b},g^{c})$（**偽物**）を見分ける。$0$ か $1$ を出力する手続き $D$ の**優位**を、$\lvert\Pr[D(g^{a},g^{b},g^{ab})=1]-\Pr[D(g^{a},g^{b},g^{c})=1]\rvert$ と定める。
+:::
+
+::: intuition
+DLP が解ければ $g^{a}$ から $a$ がわかり、$g^{ab}=(g^{b})^{a}$ が計算できるので CDH も解ける。CDH が解ければ $g^{ab}$ を計算して三つ目と比べられるので DDH も解ける。したがって仮定の強さは「DDH が難しい」が最も強く、「DLP が難しい」が最も弱い。
+:::
+
+::: proposition ディフィー–ヘルマンの鍵共有とエルガマル暗号の正しさ {#acs:dh-elgamal-correct keywords="Alice sends g^a, Bob sends g^b, both compute g^{ab}; ElGamal: public key h = g^x, Enc(m; r) = (g^r, m h^r), Dec(c_1, c_2) = c_2 (c_1^x)^{-1}" index="ディフィー–ヘルマン鍵共有|でぃふぃーへるまんかぎきょうゆう, エルガマル暗号|えるがまるあんごう" refname="ディフィー–ヘルマンの鍵共有とエルガマル暗号の正しさ"}
+1. （鍵共有）A は $a$、B は $b$ を $\mathbb{Z}_{n}$ から選び、$g^{a}$ と $g^{b}$ を公開の通信路で送り合う。A は $(g^{b})^{a}$、B は $(g^{a})^{b}$ を計算すると、両者は等しい（$=g^{ab}$）。
+2. （エルガマル暗号）秘密鍵を $x\in\mathbb{Z}_{n}$、公開鍵を $h\defeq g^{x}$ とする。平文 $m\in G$ を、$r\in\mathbb{Z}_{n}$ を一様に選んで $\mathrm{Enc}(m)\defeq(g^{r},mh^{r})$ と暗号化し、$(c_{1},c_{2})$ を $\mathrm{Dec}(c_{1},c_{2})\defeq c_{2}(c_{1}^{x})^{-1}$ と復号すると、$\mathrm{Dec}(\mathrm{Enc}(m))=m$ である。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：指数法則。】 $(g^{b})^{a}=g^{ab}=g^{ba}=(g^{a})^{b}$ である（整数の積の可換性）。
+
+**Step 2（2）.** 【主張：$c_{1}^{x}=h^{r}$。】 $c_{1}^{x}=(g^{r})^{x}=g^{rx}=(g^{x})^{r}=h^{r}$ なので、$c_{2}(c_{1}^{x})^{-1}=mh^{r}(h^{r})^{-1}=m$ である。
+:::
+
+::: theorem エルガマル暗号の識別不能性の帰着 {#acs:elgamal-ind-cpa keywords="from any IND-CPA adversary A against ElGamal with success probability 1/2 + epsilon one builds a DDH distinguisher D with the same running time up to one group multiplication and advantage exactly |epsilon|" index="エルガマル暗号の安全性|えるがまるあんごうのあんぜんせい" refname="エルガマル暗号の識別不能性の帰着"}
+\ref{acs:ind-cpa} の識別の遊びでエルガマル暗号に対して $b$ を確率 $\frac12+\varepsilon$ で当てる攻撃者 $A$ があれば、$A$ を一回呼び出し、群の乗算を一回加えるだけの DDH の判別者 $D$ で、優位がちょうど $\lvert\varepsilon\rvert$ のものが作れる。したがって、$G$ で DDH が難しい（効率的な判別者の優位がいずれも無視できる）なら、エルガマル暗号は IND-CPA 安全である。
+:::
+
+::: proof
+**Step 1（判別者の構成）.** 【主張：組を公開鍵と暗号文に埋め込む。】 $D$ は入力 $(X,Y,Z)$ を受け取り、$A$ に公開鍵 $X$ を渡す。$A$ が平文 $m_{0},m_{1}$ を選んだら、$D$ はビット $\beta$ を一様に選び、暗号文 $(Y,m_{\beta}Z)$ を $A$ に渡す。$A$ の出力 $\beta'$ が $\beta$ に等しければ $1$、そうでなければ $0$ を出力する。
+
+**Step 2（本物の組のとき）.** 【主張：$A$ は本来の遊びをしている。】 $(X,Y,Z)=(g^{a},g^{b},g^{ab})$ なら、$X$ は秘密鍵 $a$ の公開鍵、$(Y,m_{\beta}Z)=(g^{b},m_{\beta}X^{b})$ は乱数 $b$ による $m_{\beta}$ の暗号文で、$a,b$ は一様、$\beta$ は一様で独立である。これは識別の遊びとまったく同じ分布なので、$\Pr[D=1]=\Pr[\beta'=\beta]=\frac12+\varepsilon$ である。
+
+**Step 3（偽物の組のとき）.** 【主張：暗号文は $\beta$ について何も伝えない。】 $Z=g^{c}$ で $c$ が一様かつ $a,b,\beta$ と独立なら、$Z$ は $G$ 上で一様である。$G$ の元 $m_{\beta}$ を掛ける写像は $G$ の全単射なので、$m_{\beta}Z$ も一様で、$(X,Y,m_{\beta}Z)$ の分布は $\beta$ によらない。したがって $A$ の出力 $\beta'$ は $\beta$ と独立で、$\Pr[\beta'=\beta]=\frac12$、すなわち $\Pr[D=1]=\frac12$ である。
+
+**Step 4（優位）.** 【主張：差は $\lvert\varepsilon\rvert$。】 Step 2 と 3 から $D$ の優位は $\lvert(\frac12+\varepsilon)-\frac12\rvert=\lvert\varepsilon\rvert$ である。$D$ の手間は $A$ の手間に乗算一回とビットの選択・比較を加えたものである。結論の後半は対偶による：エルガマル暗号の優位が無視できない攻撃者があれば、優位が無視できない DDH の判別者がある。
+
+::: hypcheck
+- Step 3 で、$G$ が群であること（$m_{\beta}$ を掛ける写像が全単射）と、$c$ が独立に一様であることを使った。
+- 帰着は $A$ の内部について何も仮定しない（$A$ が確率的でもよい）。$A$ が $m_{0},m_{1}$ を公開鍵に依存して選んでもよい。
+:::
+:::
+
+::: intuition
+攻撃者に、本物の組から作った暗号文と、偽物の組から作った「中身と無関係な乱数で覆われた」暗号文を見せる。偽物の場合は誰にも中身がわからないので、攻撃者がエルガマル暗号を破れるとしたら、その腕前はそのまま本物と偽物の見分けに使える。安全性の証明とは、このように「破る方法」を「難しいと仮定した問題を解く方法」に変換することである。
+:::
+
+## 離散対数を計算する方法 {#acs:sec-dl-algorithms}
+
+::: theorem ベビーステップ・ジャイアントステップ {#acs:bsgs keywords="with m = ceil(sqrt n), store g^j for 0 <= j < m, then test h g^{-mi} for i = 0, 1, ..., m - 1; a match gives x = i m + j; at most 2m group operations and m stored elements" index="ベビーステップ・ジャイアントステップ|べびーすてっぷじゃいあんとすてっぷ" refname="ベビーステップ・ジャイアントステップ"}
+$m\defeq\lceil\sqrt n\rceil$ とする。表 $T\defeq\{(g^{j},j)\mid0\le j<m\}$ を作り、$i=0,1,\dots,m-1$ の順に $y_{i}\defeq h\cdot(g^{-m})^{i}$ が表に現れるかを調べる。最初に $y_{i}=g^{j}$ となったとき $x\defeq im+j$ を出力すると、$g^{x}=h$ である。群の演算は $2m$ 回程度、記憶する元は $m$ 個である。
+:::
+
+::: proof
+**Step 1（必ず見つかる）.** 【主張：$x$ を $m$ 進で二桁に書く。】 $h=g^{x_{0}}$（$0\le x_{0}<n$）とする。$n\le m^{2}$ なので $x_{0}=im+j$（$0\le i,j<m$）と書ける。このとき $y_{i}=g^{x_{0}-im}=g^{j}$ は表に現れる。
+
+**Step 2（出力は正しい）.** 【主張：一致から指数が求まる。】 $y_{i}=g^{j}$ なら $hg^{-im}=g^{j}$ で $h=g^{im+j}$ である。
+
+**Step 3（手間）.** 【主張：数える。】 表の作成に $m-1$ 回、$g^{-m}$ の計算に（$g^{m}$ の逆元として）高々 $O(\log m)$ 回、各 $y_{i}$ は前の値に $g^{-m}$ を掛けて $1$ 回ずつ、合計 $2m+O(\log m)$ 回である。表を探すのは、ハッシュ表や整列によって効率的に行えるとする。
+:::
+
+::: theorem ポーリッヒ–ヘルマンの帰着 {#acs:pohlig-hellman keywords="if n = prod p_i^{e_i}, the discrete logarithm in G reduces to e_i discrete logarithms in subgroups of order p_i, combined by the Chinese remainder theorem; the cost is governed by the largest prime factor of n" index="ポーリッヒ–ヘルマンの帰着|ぽーりっひへるまんのきちゃく" refname="ポーリッヒ–ヘルマンの帰着"}
+$n=\prod_{i}p_{i}^{e_{i}}$ を素因数分解とする。$G$ での離散対数は、各 $i$ について位数 $p_{i}$ の部分群での離散対数を $e_{i}$ 回解くことと、冪乗の計算と、中国剰余定理による組み立てに帰着される。
+:::
+
+::: proof
+**Step 1（素数冪の部分への射影）.** 【主張：$x\bmod p^{e}$ は位数 $p^{e}$ の部分群の離散対数。】 $p^{e}\parallel n$ とし、$k\defeq n/p^{e}$、$g_{1}\defeq g^{k}$、$h_{1}\defeq h^{k}$ とする。$g_{1}$ の位数は $p^{e}$ で、$h_{1}=g^{xk}=g_{1}^{x}$ なので、$h_{1}=g_{1}^{y}$ となる $y\in\mathbb{Z}_{p^{e}}$ は $y\equiv x\pmod{p^{e}}$ を満たす（$g_{1}^{y}=g_{1}^{x}$ と $y\equiv x\pmod{p^{e}}$ は同値）。
+
+**Step 2（桁ごとに求める）.** 【主張：$y=\sum_{s<e}y_{s}p^{s}$（$0\le y_{s}<p$）の各桁は位数 $p$ の離散対数。】 $\gamma\defeq g_{1}^{p^{e-1}}$ は位数 $p$ である。$y_{0},\dots,y_{s-1}$ が求まったとして、$h_{1}g_{1}^{-(y_{0}+\cdots+y_{s-1}p^{s-1})}=g_{1}^{y_{s}p^{s}+\cdots}$ を $p^{e-1-s}$ 乗すると、$p^{e}$ 以上の指数の項は消えて $\gamma^{y_{s}}$ になる。したがって $y_{s}$ は $\gamma$ を底とする離散対数で、位数 $p$ の部分群の問題を一回解けば求まる。$s=0,1,\dots,e-1$ の順に $e$ 回で $y$ が求まる。
+
+**Step 3（組み立て）.** 【主張：中国剰余定理。】 各 $i$ について $x\bmod p_{i}^{e_{i}}$ が求まれば、$p_{i}^{e_{i}}$ は互いに素なので、中国剰余定理（\ref{ring:crt-integers}）から $x\bmod n$ が一意に定まり、\ref{acs:extended-euclid} で計算できる。
+
+::: hypcheck
+- $n$ の素因数分解がわかっていることを仮定した。暗号では群の位数とその素因数は公開されているのが普通である。
+- 位数 $p$ の問題を \ref{acs:bsgs} で解けば、全体の手間は $\sum_{i}e_{i}\sqrt{p_{i}}$ に冪乗の手間を加えた程度になり、最大の素因数で決まる。
+:::
+:::
+
+::: intuition
+位数が小さな素数の積なら、群は小さな部品の直積に分解でき、離散対数は部品ごとに解ける。したがって暗号に使う群は、位数が大きな素数で割り切れ、その素数の位数の部分群で計算を行うように選ぶ。
+:::
+
+::: proposition 乗法群全体では DDH が破れる {#acs:ddh-fails-zp keywords="if g generates (Z/pZ)^x for an odd prime p, Euler's criterion reveals the parity of a from g^a; g^{ab} is a quadratic residue iff a or b is even; the resulting distinguisher has advantage 1/2" refname="乗法群全体では DDH が破れる"}
+$p$ を奇素数、$g$ を $(\mathbb{Z}/p\mathbb{Z})^{\times}$ の生成元（原始根）とし、$G=(\mathbb{Z}/p\mathbb{Z})^{\times}$（$n=p-1$）とする。入力 $(X,Y,Z)$ について、$\left(\frac{X}{p}\right)=-1$ かつ $\left(\frac{Y}{p}\right)=-1$ のときに限り $\left(\frac{Z}{p}\right)=-1$ が成り立つなら $1$、そうでなければ $0$ を出力する判別者 $D$ は、DDH の優位 $1/2$ をもつ。ルジャンドル記号はオイラーの規準 $\left(\frac{a}{p}\right)\equiv a^{(p-1)/2}\pmod{p}$（\ref{nt:euler-criterion}）により冪乗一回で計算できる。
+:::
+
+::: proof
+**Step 1（ルジャンドル記号と指数の偶奇）.** 【主張：$\left(\frac{g^{x}}{p}\right)=(-1)^{x}$。】 原始根 $g$ は平方剰余でない（平方剰余 $u^{2}$ の位数は $(p-1)/2$ を割るが、$g$ の位数は $p-1$）ので $\left(\frac{g}{p}\right)=-1$ で、ルジャンドル記号の乗法性（\ref{nt:euler-criterion}）から $\left(\frac{g^{x}}{p}\right)=(-1)^{x}$ である。$x$ は $p-1$（偶数）を法として決まるので、偶奇は代表のとり方によらない。
+
+**Step 2（本物の組）.** 【主張：$D$ は必ず $1$。】 $Z=g^{ab}$ なら $\left(\frac{Z}{p}\right)=(-1)^{ab}$ で、これが $-1$ なのは $a,b$ がともに奇数のとき、すなわち $\left(\frac{X}{p}\right)=\left(\frac{Y}{p}\right)=-1$ のときに限る。よって $\Pr[D=1]=1$ である。
+
+**Step 3（偽物の組）.** 【主張：$D=1$ の確率は $1/2$。】 $c$ は $a,b$ と独立に $\mathbb{Z}_{p-1}$ で一様なので、その偶奇は確率 $1/2$ ずつで $a,b$ と独立である。$D=1$ となるのは $(-1)^{c}$ が $(-1)^{ab}$ と一致するときで、その確率は $1/2$ である。よって優位は $1-\frac12=\frac12$ である。
+:::
+
+::: intuition
+$\mathbb{Z}/p\mathbb{Z}$ の乗法群全体を使うと、指数の偶奇という一ビットが平方剰余かどうかとして外から見えてしまう。この一ビットだけで、本物の組と偽物の組を半分の確率で見分けられる。位数が素数 $q$ の部分群（例えば $p=2q+1$ のときの平方剰余の群）に制限すれば、この漏れはなくなる。DLP や CDH が難しいと信じられている群でも、DDH は群の選び方しだいで易しくなりうる。
+:::
+
+::: example 小さな群での計算 {#acs:ex-dl-small keywords="p = 23, g = 5 generator of order 22, h = 8: baby-step giant-step with m = 5 finds x = 6 at i = 1, j = 1; Pohlig-Hellman: x mod 2 = 0 from h^11 = 1, x mod 11 = 6 from (g^2, h^2), combined x = 6; Legendre symbols for a = 3, b = 4"}
+$p=23$、$g=5$（$(\mathbb{Z}/23\mathbb{Z})^{\times}$ の生成元、$n=22$）、$h=8$ とする。ベビーステップ・ジャイアントステップでは $m=\lceil\sqrt{22}\rceil=5$、表は $g^{0},\dots,g^{4}=1,5,2,10,4$ である。$y_{0}=8$ は表になく、$y_{1}=8\cdot5^{-5}\equiv5=g^{1}$ なので $x=1\cdot5+1=6$ である（$5^{6}\equiv8\pmod{23}$）。ポーリッヒ–ヘルマンでは $22=2\cdot11$ で、$h^{11}\equiv1$ から $x$ は偶数、$g^{2}$ を底とする $h^{2}$ の離散対数（位数 $11$ の部分群）は $6$ で、$x\equiv0\pmod2$、$x\equiv6\pmod{11}$ から $x=6$ を得る。$a=3$、$b=4$ では $(g^{a})^{11}\equiv-1$、$(g^{b})^{11}\equiv1$、$(g^{ab})^{11}\equiv1$ で、\ref{acs:ddh-fails-zp} の判定と整合する（数値は計算機で確かめた）。
+:::
+
+## 実験との整合と反証可能性 {#acs:sec-dl-evidence}
+
+文献と規格の情報は 2026-12-19 にウェブ検索で確かめた範囲で書き、確認の範囲を明記した。
+
+**モデルの帰結.** \ref{acs:elgamal-ind-cpa} は、エルガマル暗号の安全性を DDH の難しさという一つの仮定に帰着する。\ref{acs:bsgs} と \ref{acs:pohlig-hellman} から、どんな群でも離散対数は位数の最大の素因数の平方根程度の手間で求まるので、その素因数は十分大きくなければならない。\ref{acs:ddh-fails-zp} は、群の選び方を誤ると安全性の仮定そのものが成り立たないことを示す。これらは一般の群について成り立つ下限・上限で、$\mathbb{Z}/p\mathbb{Z}$ に特有の、より速い方法（指数計算法や数体ふるい）はこのページでは扱わない。
+
+**原論文.** Diffie と Hellman の論文 "New Directions in Cryptography"（IEEE Transactions on Information Theory IT-22(6), 1976, pp. 644–654）が鍵共有を提案し、ElGamal の論文 "A Public Key Cryptosystem and a Signature Scheme Based on Discrete Logarithms"（同 31(4), 1985, pp. 469–472）が暗号と署名を提案した（書誌情報で確認）。
+
+**実際の失敗.** Adrian らの論文 "Imperfect Forward Secrecy: How Diffie-Hellman Fails in Practice"（ACM CCS 2015）は、輸出用の弱い 512 ビットの群に TLS の接続を格下げさせる攻撃（Logjam）を示し、特定の 512 ビットの群について約一週間の事前計算をすれば、その後は個々の離散対数を約一分で計算できたと報告している（要旨と公式の解説ページで確認）。同じ論文は 1024 ビットの群が国家規模の資源で破られうると見積もっているが、この見積もりの実際上の意味については Ronen と Shamir による批判的な検討もある（二次資料で確認。批判の論文は確かめていない）。多くの接続が少数の同じ群を使っていたことが、事前計算を割に合うものにした。
+
+**規格.** RFC 7919（2016 年 8 月）は、TLS で使う有限体のディフィー–ヘルマンの群を、各実装が独自に選ぶのではなく、名前の付いた標準の群（ffdhe2048 など）から交渉して選ぶ方式を定めた（RFC の本文の冒頭と登録表で確認）。
+
+**議論の分かれる点.** 標準の群を共有すると、事前計算の標的が絞られるという Logjam の教訓と、独自の群を選ぶと誤った群（位数の素因数が小さいなど）を使う危険があるという教訓は、互いに逆向きの圧力をかける。どちらを重視するかは状況に依存する。
+
+## 問題 {#acs:sec-dl-problems}
+
+::: problem {#acs:prob-dl-mitm}
+ディフィー–ヘルマンの鍵共有で、通信路の途中にいる攻撃者 E が、A から B への $g^{a}$ を $g^{e}$ に、B から A への $g^{b}$ を $g^{e'}$ に差し替えると、A と B はそれぞれ誰と鍵を共有することになるか。
+:::
+
+::: solution
+A は $(g^{e'})^{a}=g^{ae'}$ を、B は $(g^{e})^{b}=g^{be}$ を鍵とする。E は $e,e'$ を知っているので、$(g^{a})^{e'}$ と $(g^{b})^{e}$ を計算でき、A とも B とも別々に鍵を共有する。A と B は互いと共有したと思っているが、実際は E と共有している。\ref{acs:dh-elgamal-correct} は受け取った値が相手のものであることを保証しないので、公開鍵の真正性（署名など）が別に必要である。
+:::
+
+::: problem {#acs:prob-dl-elgamal-mult}
+エルガマル暗号の暗号文 $(c_{1},c_{2})$ から、平文を知らずに「平文を $k\in G$ 倍した平文」の暗号文を作れることを示せ。これは \ref{acs:elgamal-ind-cpa} と矛盾するか。
+:::
+
+::: solution
+$(c_{1},kc_{2})=(g^{r},(km)h^{r})$ は $km$ の暗号文である。これは IND-CPA 安全性とは矛盾しない（識別の遊びでは攻撃者は復号を頼めない）。しかし、復号を頼める選択暗号文攻撃に対しては、\ref{acs:rsa-malleability} と同じ方法で破れる。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{acs:elgamal-ind-cpa} は群の具体的な形を使わず、群の公理と $c$ の一様性だけを使う。\ref{acs:bsgs} は群が可換であることを使っていない（巡回群はいずれにせよ可換）。\ref{acs:pohlig-hellman} の Step 2 は位数 $p$ の離散対数の解き方を指定しない。
+
+**変形と一般化.** 一般の群の演算だけを使う（元の表し方を利用しない）アルゴリズムのモデルでは、位数が素数 $q$ の群の離散対数に $\sqrt q$ 程度の手間が必要であることが知られている（ショウプの下界。ここでは証明しない）。したがって \ref{acs:bsgs} はそのモデルの中で本質的に最適である。メモリをほとんど使わない方法として、ポラードのロー法がある（ここでは扱わない）。
+
+**高い視点から.** 巡回群 $G$ は、指数の写像 $\mathbb{Z}/n\mathbb{Z}\to G$、$x\mapsto g^{x}$ によって加法群 $\mathbb{Z}/n\mathbb{Z}$ と同型である。暗号は、この同型の一方向（冪乗）は易しく逆方向（離散対数）は難しい、という計算量の非対称に依存している。数学的には同じ群が、表し方によって「見える」情報が変わる。$\mathbb{Z}/p\mathbb{Z}$ の乗法群では、商 $G\to G/G^{2}\cong\{\pm1\}$（平方剰余かどうか）が易しく計算できるので、同型の像の偶奇が漏れる。ポーリッヒ–ヘルマンは中国剰余定理による直積の分解 $\mathbb{Z}/n\mathbb{Z}\cong\prod\mathbb{Z}/p_{i}^{e_{i}}\mathbb{Z}$ を、離散対数の計算に移したものである。比喩で言えば、同じ建物（群）でも、ある窓（平方剰余）から中の一部屋が丸見えなら、そこから家全体の様子が少しずつ漏れる。安全な群とは、どの窓も磨りガラスになっている建物である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
