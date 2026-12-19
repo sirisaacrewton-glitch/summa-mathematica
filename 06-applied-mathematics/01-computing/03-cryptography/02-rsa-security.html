@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>教科書的 RSA の弱点 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/01-computing/03-cryptography/02-rsa-security.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 教科書的 RSA の弱点 {#acs:page-rsa-security keywords="textbook RSA, knowing d factors N with probability at least 1/2 per random base (square roots of 1), 2-adic valuation of orders, common modulus attack via Bezout, Hastad broadcast attack with e = 3 and the Chinese remainder theorem, deterministic public-key encryption is not IND-CPA secure, multiplicative malleability and a chosen-ciphertext attack, RSA 1978, Bleichenbacher 1998, OAEP, RFC 8017"}
+
+\ref{comp:rsa-correct} は、RSA の暗号化 $w\mapsto w^{e}\bmod N$ を秘密の $d$ で正しく元に戻せることを示した。しかし「正しく戻せる」ことと「安全である」ことは別である。このページでは、暗号化をそのまま $w^{e}\bmod N$ とする RSA（教科書的 RSA）について、使い方を誤ると実際に破れることを定理として証明する。秘密の指数 $d$ を知ることは $N$ を因数分解することと（確率的な手続きのもとで）同じくらい強いこと、同じ法を二人で使う・同じ平文を小さい指数で三人に送る・決定的に暗号化する・暗号文を掛け合わせられる、のそれぞれが攻撃につながることを示す。実際の規格が暗号化の前に乱数を混ぜる詰め物を使うのはこのためである。
+
+## 記法と定義の確認 {#acs:sec-rs-notation}
+
+::: notation
+- $p,q$ は異なる奇素数、$N=pq$、$\varphi=(p-1)(q-1)$、$ed\equiv1\pmod{\varphi}$、暗号化 $\mathrm{Enc}(w)\defeq w^{e}\bmod N$、復号 $\mathrm{Dec}(c)\defeq c^{d}\bmod N$ とする（\ref{comp:rsa-correct}）。
+- $(\mathbb{Z}/N\mathbb{Z})^{\times}$ は法 $N$ の既約剰余類の群である。整数の中国剰余定理（\ref{ring:crt-integers}）から、環の同型 $\mathbb{Z}/N\mathbb{Z}\cong\mathbb{Z}/p\mathbb{Z}\times\mathbb{Z}/q\mathbb{Z}$ があり、単元の群の同型 $(\mathbb{Z}/N\mathbb{Z})^{\times}\cong(\mathbb{Z}/p\mathbb{Z})^{\times}\times(\mathbb{Z}/q\mathbb{Z})^{\times}$ を導く。
+- 整数 $x\ne0$ の 2 進付値 $v_{2}(x)$ は、$x$ を割る 2 の最大の冪の指数である。群の元 $g$ の位数を $\mathrm{ord}(g)$ と書く。
+:::
+
+## 秘密の指数と因数分解 {#acs:sec-rs-factoring}
+
+::: definition 秘密の指数からの因数分解の手続き {#acs:factor-from-d keywords="write ed - 1 = 2^t u with u odd; pick g in (Z/NZ)^x; if some x = g^{2^i u} satisfies x != +-1 and x^2 = 1 mod N, output gcd(x - 1, N)" refname="秘密の指数からの因数分解の手続き"}
+$ed-1=2^{t}u$（$u$ は奇数）と書く。$1\le g<N$ を一様に選び、$\gcd(g,N)>1$ ならそれを出力する。そうでなければ $x_{i}\defeq g^{2^{i}u}\bmod N$（$0\le i\le t$）を計算し、$x_{i}\not\equiv\pm1$ かつ $x_{i+1}\equiv1\pmod{N}$ となる $i$ があれば $\gcd(x_{i}-1,N)$ を出力し、なければ失敗とする。
+:::
+
+::: theorem 秘密の指数を知れば因数分解できる {#acs:factor-from-d-correct keywords="the procedure outputs p or q whenever it does not fail; for g uniform in (Z/NZ)^x the success probability is at least 1/2, so repeating gives failure probability at most 2^{-r} after r trials" index="RSA の秘密鍵と因数分解|あーるえすえーのひみつかぎといんすうぶんかい" refname="秘密の指数を知れば因数分解できる"}
+1. \ref{acs:factor-from-d} の出力は、失敗でなければ $p$ か $q$ である。
+2. $g$ が $(\mathbb{Z}/N\mathbb{Z})^{\times}$ の中で一様なとき、成功の確率は $1/2$ 以上である。したがって独立に $r$ 回試せば、すべて失敗する確率は $2^{-r}$ 以下である。
+:::
+
+::: proof
+**Step 1（1：1 の非自明な平方根）.** 【主張：$x^{2}\equiv1$、$x\not\equiv\pm1$ なら $\gcd(x-1,N)\in\{p,q\}$。】 $N\mid(x-1)(x+1)$ で、$p$ は素数なので $p\mid x-1$ か $p\mid x+1$、$q$ も同様である。$p,q$ がともに $x-1$ を割れば $N\mid x-1$、ともに $x+1$ を割れば $N\mid x+1$ となり、仮定に反する。ゆえに一方が $x-1$ を割り、他方は割らない（他方は $x+1$ を割り、$x-1$ と $x+1$ の差 $2$ を割らない奇素数だから）。したがって $\gcd(x-1,N)$ はちょうど一方の素数である。$\gcd(g,N)>1$ の場合の出力は、$1\le g<N$ から $p$ か $q$ である。
+
+**Step 2（2：$x_{t}=1$）.** 【主張：$g^{ed-1}\equiv1\pmod{N}$。】 $\varphi\mid ed-1$ で、$(p-1)\mid\varphi$ なので、フェルマーの小定理（\ref{comp:rsa-correct} の証明の Step 1）から $g^{ed-1}\equiv1\pmod{p}$、同様に法 $q$ でも成り立ち、$N$ で割り切れる。よって $x_{t}=1$ で、$x_{0},\dots,x_{t}$ は前の項の二乗である。
+
+**Step 3（2：成功の条件）.** 【主張：成功は $i_{p}\ne i_{q}$ と同値。ここで $i_{p}\defeq v_{2}(\mathrm{ord}_{p}(g))$、$i_{q}$ も同様。】 $\mathrm{ord}_{p}(g)$ は法 $p$ での $g$ の位数で、Step 2 から $2^{t}u$ を割る。$u$ は奇数なので、$\mathrm{ord}_{p}(g^{u})=\mathrm{ord}_{p}(g)/\gcd(\mathrm{ord}_{p}(g),u)$ は $2^{i_{p}}$ に等しい。したがって法 $p$ では、$x_{i}\equiv1$ となるのは $i\ge i_{p}$ のとき、$i_{p}\ge1$ なら $x_{i_{p}-1}$ は位数 $2$ の元で、$\mathbb{Z}/p\mathbb{Z}$ は体なので $x_{i_{p}-1}\equiv-1\pmod{p}$ である。$i_{p}<i_{q}$ なら、$j\defeq i_{q}-1$ で $x_{j}\equiv1\pmod{p}$（$j\ge i_{p}$）、$x_{j}\equiv-1\pmod{q}$ なので、$x_{j}\not\equiv\pm1\pmod{N}$、$x_{j+1}\equiv1$ で成功する。$i_{p}>i_{q}$ も同様である。$i_{p}=i_{q}=i_{0}$ なら、各 $i$ で $x_{i}$ は法 $p$ と法 $q$ で同時に $1$ になり（$i\ge i_{0}$）、その直前では同時に $-1$ なので、条件を満たす $i$ はなく失敗する。
+
+**Step 4（2：一つの素数での分布）.** 【主張：$p-1=2^{a}m$（$m$ 奇数、$a\ge1$）とすると、$g$ が $(\mathbb{Z}/p\mathbb{Z})^{\times}$ で一様なとき、各 $i$ で $\Pr[i_{p}=i]\le1/2$。】 \ref{nt:primitive-root-prime} から $(\mathbb{Z}/p\mathbb{Z})^{\times}$ は位数 $p-1$ の巡回群で、生成元 $h$ により $g=h^{s}$（$0\le s<p-1$）と一意に書ける。$\mathrm{ord}(h^{s})=(p-1)/\gcd(s,p-1)$ なので、$v_{2}(\mathrm{ord}(h^{s}))=a$ となるのは $s$ が奇数のときに限り、それはちょうど半数である。よって $\Pr[i_{p}=a]=1/2$ で、残りの値の確率の合計も $1/2$ なので、どの $i$ でも $\Pr[i_{p}=i]\le1/2$ である。
+
+**Step 5（2：結論）.** 【主張：$\Pr[i_{p}=i_{q}]\le1/2$。】 中国剰余定理の同型から、$g$ が $(\mathbb{Z}/N\mathbb{Z})^{\times}$ で一様なら、$(g\bmod p,g\bmod q)$ は直積で一様で、二つの成分は独立である。Step 4 を $q$ にも使うと
+$$
+\Pr[i_{p}=i_{q}]=\sum_{i}\Pr[i_{p}=i]\Pr[i_{q}=i]\le\frac{1}{2}\sum_{i}\Pr[i_{p}=i]=\frac{1}{2}
+$$
+である。Step 3 から成功の確率は $1/2$ 以上である。独立な試行の結論は確率の積による。
+
+::: hypcheck
+- $p,q$ が奇数であること（$a\ge1$）を Step 4 で使った。$a\ge1$ でないと「$s$ が奇数のとき」という半分の集合が作れない。
+- \ref{nt:primitive-root-prime} を Step 4 で、中国剰余定理を Step 5 で使った。
+- Step 1 で $q$ が奇数であること（$2$ を割らない）を使った。
+:::
+:::
+
+::: intuition
+$d$ を知ると $\varphi$ の倍数 $ed-1$ がわかり、すべての元をその冪で $1$ にできる。そこへ向かう途中で二乗を一段ずつ戻すと、法 $p$ と法 $q$ で「$1$ になる時刻」がずれる元があり、その時刻には一方では $1$、他方では $-1$ という、$\pm1$ 以外の $1$ の平方根が現れる。その数から $1$ を引けば一方の素数でだけ割り切れる。時刻がずれる元は少なくとも半分ある。
+:::
+
+::: corollary 法の共有は危険 {#acs:shared-modulus keywords="if several users share N with different (e_i, d_i), any one of them can factor N and compute all other private exponents" refname="法の共有は危険"}
+同じ $N$ を、異なる鍵の組 $(e_{i},d_{i})$ をもつ複数の利用者が使うと、そのうちの一人は \ref{acs:factor-from-d-correct} で $N$ を因数分解でき、$\varphi$ を求めて他の利用者の $d_{j}$（$e_{j}$ の法 $\varphi$ での逆元）を計算できる。
+:::
+
+::: proof
+**Step 1.** 【主張：因数分解から $\varphi$ と $d_{j}$。】 $p,q$ がわかれば $\varphi=(p-1)(q-1)$ で、$e_{j}$ は $\varphi$ と互いに素なので、\ref{acs:modular-inverse} で $d_{j}=e_{j}^{-1}\bmod\varphi$ が求まる。法 $\varphi$ での逆元は一意なので、これは本来の $d_{j}$ と法 $\varphi$ で合同で、復号に使える。
+:::
+
+## 平文と暗号文の関係を使う攻撃 {#acs:sec-rs-attacks}
+
+::: proposition 共通の法の攻撃 {#acs:common-modulus-attack keywords="if the same m with gcd(m, N) = 1 is encrypted under (N, e_1) and (N, e_2) with gcd(e_1, e_2) = 1, then m = c_1^a c_2^b mod N where a e_1 + b e_2 = 1" refname="共通の法の攻撃"}
+同じ $N$ と、$\gcd(e_{1},e_{2})=1$ となる二つの公開指数について、同じ平文 $m$（$\gcd(m,N)=1$）の暗号文 $c_{1}=m^{e_{1}}\bmod N$、$c_{2}=m^{e_{2}}\bmod N$ が得られたとする。$ae_{1}+be_{2}=1$ となる整数 $a,b$ をとると、$m\equiv c_{1}^{a}c_{2}^{b}\pmod{N}$ である（負の冪は法 $N$ での逆元の冪とする）。秘密の指数は使わない。
+:::
+
+::: proof
+**Step 1.** 【主張：指数の計算。】 $\gcd(m,N)=1$ から $c_{1},c_{2}$ は法 $N$ で可逆で、負の冪が意味をもつ。$c_{1}^{a}c_{2}^{b}\equiv m^{ae_{1}+be_{2}}=m\pmod{N}$ である。$a,b$ は \ref{acs:extended-euclid} で求まる。
+:::
+
+::: proposition 小さい指数の同報攻撃 {#acs:hastad-broadcast keywords="if m is encrypted with e = 3 under pairwise coprime N_1, N_2, N_3 with m < min N_i, the Chinese remainder theorem gives C = m^3 exactly in [0, N_1 N_2 N_3), and m is the integer cube root of C" index="同報攻撃|どうほうこうげき" refname="小さい指数の同報攻撃"}
+互いに素な法 $N_{1},N_{2},N_{3}$ と共通の公開指数 $e=3$ で、同じ平文 $0\le m<\min_{i}N_{i}$ を暗号化した $c_{i}=m^{3}\bmod N_{i}$ が得られたとする。中国剰余定理で $C\equiv c_{i}\pmod{N_{i}}$（$i=1,2,3$）、$0\le C<N_{1}N_{2}N_{3}$ となる $C$ を求めると、$C=m^{3}$（整数としての等式）であり、$m$ は $C$ の整数の 3 乗根として求まる。
+:::
+
+::: proof
+**Step 1（合同式）.** 【主張：$m^{3}$ も同じ合同式を満たす。】 $m^{3}\equiv c_{i}\pmod{N_{i}}$ である。$N_{i}$ は互いに素なので、中国剰余定理（\ref{ring:crt-integers}）から、$0\le x<N_{1}N_{2}N_{3}$ で三つの合同式を満たす $x$ はただ一つである。
+
+**Step 2（大きさ）.** 【主張：$0\le m^{3}<N_{1}N_{2}N_{3}$。】 $m<N_{i}$ が各 $i$ で成り立つので $m^{3}<N_{1}N_{2}N_{3}$ である。よって Step 1 の一意性から $C=m^{3}$ である。整数の 3 乗根は二分探索などで多項式時間で求まる。
+
+::: hypcheck
+- 法が互いに素でなければ、二つの法の最大公約数（\ref{acs:euclid-lame} の互除法で計算できる）が共通の素因数を与え、別の意味で破れる。
+- 鍵ごとに異なる乱数を混ぜてから暗号化すれば、三つの暗号文は同じ $m^{3}$ の剰余ではなくなり、この議論は使えない。
+:::
+:::
+
+::: definition 選択平文攻撃に対する識別不能性 {#acs:ind-cpa keywords="IND-CPA game: the adversary sees the public key, chooses m_0, m_1, receives c = Enc(m_b) for a secret uniform bit b and outputs b'; advantage |Pr[b' = b] - 1/2|" index="識別不能性|しきべつふのうせい" refname="選択平文攻撃に対する識別不能性"}
+公開鍵暗号について、次の**識別の遊び**を考える：攻撃者は公開鍵を受け取り、同じ長さの平文 $m_{0}\ne m_{1}$ を選ぶ。挑戦者は一様な秘密のビット $b$ を選んで $c=\mathrm{Enc}(m_{b})$ を渡し、攻撃者はビット $b'$ を出力する。$\lvert\Pr[b'=b]-1/2\rvert$ を攻撃者の**優位**という。効率的な攻撃者の優位がいずれも無視できるほど小さいとき、暗号は選択平文攻撃に対して識別不能（IND-CPA 安全）であるという（無視できるの正確な意味は \ref{comp:one-way-function} と同様に定める）。
+:::
+
+::: proposition 決定的な公開鍵暗号は識別不能でない {#acs:deterministic-not-ind-cpa keywords="if Enc is a deterministic function of the public key and the message, the adversary that encrypts m_0 itself and compares with c has advantage 1/2, i.e. guesses b with probability 1" refname="決定的な公開鍵暗号は識別不能でない"}
+暗号化が公開鍵と平文の（乱数を使わない）関数であり、正しく復号できる（したがって単射である）とする。このとき、自分で $\mathrm{Enc}(m_{0})$ を計算して $c$ と比べ、等しければ $b'=0$、そうでなければ $b'=1$ を出力する攻撃者は、確率 $1$ で $b$ を当てる（優位 $1/2$）。教科書的 RSA はこの場合にあたる。
+:::
+
+::: proof
+**Step 1.** 【主張：比較で判別できる。】 $b=0$ なら $c=\mathrm{Enc}(m_{0})$ で一致し、$b'=0$ である。$b=1$ なら $c=\mathrm{Enc}(m_{1})$ で、正しく復号できることから $\mathrm{Enc}$ は単射なので $\mathrm{Enc}(m_{1})\ne\mathrm{Enc}(m_{0})$ となり、$b'=1$ である。公開鍵暗号では誰でも暗号化できるので、この計算は攻撃者に可能である。
+:::
+
+::: proposition 乗法性による選択暗号文攻撃 {#acs:rsa-malleability keywords="Enc(m_1) Enc(m_2) = Enc(m_1 m_2 mod N); given a target c, choose r with gcd(r, N) = 1, ask for the decryption of c r^e mod N, obtain m r, and divide by r" index="展性|てんせい" refname="乗法性による選択暗号文攻撃"}
+教科書的 RSA では $\mathrm{Enc}(m_{1})\mathrm{Enc}(m_{2})\equiv\mathrm{Enc}(m_{1}m_{2}\bmod N)\pmod{N}$ である。目標の暗号文 $c=\mathrm{Enc}(m)$ について、$\gcd(r,N)=1$ となる $r$ を選び、$c'\defeq cr^{e}\bmod N$（$c'\ne c$ となるよう $r$ を選ぶ）の復号を（$c$ 以外なら復号してくれる相手に）頼んで $m'$ を得ると、$m\equiv m'r^{-1}\pmod{N}$ である。
+:::
+
+::: proof
+**Step 1（乗法性）.** 【主張：指数法則。】 $m_{1}^{e}m_{2}^{e}=(m_{1}m_{2})^{e}$ を法 $N$ で読めばよい。
+
+**Step 2（攻撃）.** 【主張：復号は掛け算を保つ。】 $c'\equiv m^{e}r^{e}=(mr)^{e}\pmod{N}$ なので、\ref{comp:rsa-correct} から $m'=\mathrm{Dec}(c')\equiv mr\pmod{N}$ である。$r$ は可逆なので $m\equiv m'r^{-1}$ である。$r\equiv1$ 以外なら通常 $c'\ne c$ で、$c'=c$ となるのは $r^{e}\equiv1$ の場合に限られる。
+:::
+
+::: intuition
+教科書的 RSA は、きれいな代数構造（乗法の準同型）をもつ。その構造が、暗号文を見ただけで「中身を $r$ 倍した暗号文」を作ることを許し、さらに同じ平文はいつも同じ暗号文になる。実用の暗号では、暗号化の前に乱数と冗長性を混ぜる詰め物によって、この構造をわざと壊す。
+:::
+
+::: example 小さな数での攻撃 {#acs:ex-toy-rsa-attacks keywords="N = 3233, e = 17, d = 2753: ed - 1 = 2^4 * 2925; base 3 gives x = 794, gcd(793, 3233) = 61; base 2 fails; 62.5 percent of bases succeed; common modulus with e = 17, 7 recovers 65; broadcast with N = 2773, 3233, 4757 recovers 1000"}
+$N=3233$、$e=17$、$d=2753$（\ref{acs:ex-toy-crt-rsa}）では、$ed-1=46800=2^{4}\cdot2925$ である。$g=3$ では $x_{0}=2256$、$x_{1}=794$、$x_{2}=1$ で、$\gcd(793,3233)=61$ が得られる。$g=2$ では $x_{0}=1514$、$x_{1}=3232\equiv-1$ で失敗する。$(\mathbb{Z}/3233\mathbb{Z})^{\times}$ の $3120$ 個の元のうち成功するのは $1950$ 個（$62.5\%$）で、\ref{acs:factor-from-d-correct} の $1/2$ 以上と一致する。共通の法の攻撃では、$e_{1}=17$、$e_{2}=7$、$m=65$ で $c_{1}=2790$、$c_{2}=1317$、$17\cdot(-2)+7\cdot5=1$ から $c_{1}^{-2}c_{2}^{5}\equiv65$ となる。同報攻撃では、$N_{i}=2773,3233,4757$、$m=1000$ で $c_{i}=740,770,2488$、中国剰余定理で $C=10^{9}$、その 3 乗根 $1000$ が得られる（数値は計算機で確かめた）。
+:::
+
+## 実験との整合と反証可能性 {#acs:sec-rs-evidence}
+
+文献と規格の情報は 2026-12-19 にウェブ検索で確かめた範囲で書き、確認の範囲を明記した。
+
+**モデルの帰結.** このページの定理は、教科書的 RSA の弱点を数学的に確定させる。一方で、\ref{acs:factor-from-d-correct} は逆向きの主張（$N$ の因数分解が難しければ $d$ を求めるのも難しい）も与える：$d$ を求める効率的な方法があれば、それを使って $N$ を因数分解できるからである。ただし、$d$ を経由せずに暗号文を復号する方法が因数分解と同じくらい難しいかどうかは、このページの議論からは何もわからない。
+
+**原論文.** RSA は Rivest、Shamir、Adleman の論文 "A Method for Obtaining Digital Signatures and Public-Key Cryptosystems"（Communications of the ACM 21(2), 1978, pp. 120–126）で提案され、安全性は $N$ の因数分解の難しさに部分的に依存すると述べられている（書誌情報と要旨を確認）。
+
+**詰め物と攻撃の歴史.** Bleichenbacher の論文 "Chosen Ciphertext Attacks Against Protocols Based on the RSA Encryption Standard PKCS #1"（CRYPTO '98, LNCS 1462, pp. 1–12）は、復号した結果の形式が正しいかどうかだけを教えてくれる相手がいれば、PKCS #1 版 1.5 の詰め物を使う RSA に対して秘密鍵の操作を行えることを示し、SSL 3.0 を影響を受ける例に挙げた（書誌情報と要旨を確認）。これは \ref{acs:rsa-malleability} の乗法性を、形式の正否という一ビットの情報と組み合わせた攻撃である。RFC 8017（PKCS #1 版 2.2、2016 年 11 月）は、暗号化の方式として RSAES-OAEP と RSAES-PKCS1-v1_5 の両方を定めている（RFC の書誌と概要で確認）。さらに、IRTF の作業部会 CFRG の文書案（draft-irtf-cfrg-rsa-guidance。2026 年 3 月付の版 08 を確認）は、RSAES-PKCS1-v1_5 による暗号化を新しい用途では使わないよう定めることを提案している。ただしこれは文書案で、最終的な扱いは確かめていない。
+
+**議論の分かれる点.** RSA の安全性が因数分解の難しさと同値であるか（$e$ 乗根をとる問題が因数分解より易しい可能性）は、一般の場合について未解決とされている（ここでは確かめていない）。
+
+## 問題 {#acs:sec-rs-problems}
+
+::: problem {#acs:prob-rs-phi}
+$N$ と $\varphi=(p-1)(q-1)$ がわかれば、$p,q$ が二次方程式を解いて求まることを示し、$N=3233$、$\varphi=3120$ で確かめよ。
+:::
+
+::: solution
+$p+q=N-\varphi+1$、$pq=N$ なので、$p,q$ は $X^{2}-(N-\varphi+1)X+N=0$ の二根である。$N=3233$、$\varphi=3120$ では $p+q=114$ で、$X^{2}-114X+3233=0$ の判別式は $114^{2}-4\cdot3233=12996-12932=64$、根は $(114\pm8)/2=61,53$ である。
+:::
+
+::: problem {#acs:prob-rs-small-message}
+平文の候補が少数（例えば「はい」と「いいえ」）しかないとき、教科書的 RSA の暗号文から平文がわかることを説明し、\ref{acs:deterministic-not-ind-cpa} との関係を述べよ。
+:::
+
+::: solution
+攻撃者は公開鍵で候補をすべて暗号化し、得られた暗号文と比べればよい。暗号化は決定的なので、一致した候補が平文である。これは \ref{acs:deterministic-not-ind-cpa} の攻撃を候補の数だけ繰り返したもので、候補が多項式個なら効率的である。暗号化に乱数を混ぜれば、同じ平文の暗号文が毎回変わるので、この比較は使えなくなる。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{acs:factor-from-d-correct} は $e$ が小さいことも、$d$ が特定の値であることも使わず、$\varphi\mid ed-1$ だけを使う（したがって $\varphi$ の任意の倍数を知れば同じことができる）。\ref{acs:deterministic-not-ind-cpa} は RSA の構造を使わず、決定性と単射性だけを使う。
+
+**変形と一般化.** 1 の非自明な平方根から因数分解する考え方は、ミラー–ラビン判定（\ref{comp:mr-composite-many-witnesses}）の証人の議論と同じ構造である。小さい指数の同報攻撃は、平文に既知の一次式の変換を施して送る場合にも、格子の方法で拡張されることが知られている（ここでは扱わない）。選択暗号文攻撃に対しても安全であること（IND-CCA）を、乱数による詰め物とハッシュ関数を理想化したモデルで示す研究がある（ここでは扱わない）。
+
+**高い視点から.** 教科書的 RSA の弱点はすべて、暗号化が群 $(\mathbb{Z}/N\mathbb{Z})^{\times}$ の準同型 $x\mapsto x^{e}$ であること、すなわち「構造が多すぎる」ことに由来する。準同型であることは乗法の攻撃を、決定的な写像であることは比較の攻撃を、中国剰余定理による直積の分解は $1$ の平方根の攻撃を許す。安全な暗号化は、写像の代数的な性質を乱数で覆い隠し、外から見ると構造のない一様なものに見せる必要がある。比喩で言えば、教科書的 RSA は丈夫だが透明な金庫で、中身は見えなくても形と重さが外からわかり、同じ形の金庫を並べて比べられてしまう。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
