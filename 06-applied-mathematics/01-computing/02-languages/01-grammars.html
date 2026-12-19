@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文法と曖昧さ | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/01-computing/02-languages/01-grammars.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 文法と曖昧さ {#acs:page-grammars keywords="BNF as notation for context-free grammars, parse trees for epsilon-free grammars and their yields, splitting lemma for derivations, derivations and parse trees, ambiguous grammar, E -> E+E | E*E | (E) | a is ambiguous, layered grammar E -> E+T | T, T -> T*F | F, F -> (E) | a generates the same language and is unambiguous (last top-level operator), precedence and left associativity, dangling else, Backus and Naur ALGOL 60 report, Python PEG parser PEP 617"}
+
+プログラムは文字の列として書かれるが、処理系はそれを「どの部分がどの部分の中にあるか」という木の構造として理解しなければならない。その規則を与えるのが文法である。このページでは、プログラミング言語の文法を書く記法（BNF）が文脈自由文法（\ref{comp:cfg}）であることを確かめ、文字列に対する構文木を定義する。同じ文字列に二つの構文木があるとき文法は曖昧であるといい、曖昧な文法では「$a+a*a$ を $(a+a)*a$ と読むか $a+(a*a)$ と読むか」が決まらない。素朴な算術式の文法が曖昧であることを示したうえで、演算子の優先順位を層に分けた文法が同じ言語を生成し、しかも曖昧でないことを証明する。最後に、if 文の「ぶら下がり else」の曖昧さを見る。
+
+## 記法と定義の確認 {#acs:sec-gr-notation}
+
+::: notation
+- 文脈自由文法 $G=(V,\Sigma,R,S)$、一段の生成 $\Rightarrow$、導出 $\Rightarrow^{\ast}$、生成する言語 $L(G)$ は \ref{comp:cfg} の定義に従う。$u\Rightarrow^{m}v$ は $m$ 段の導出があることを表す。
+- このページでは、すべての規則 $A\to w$ で $w$ が空でない文法（**ε 規則のない文法**）だけを考える。
+- **BNF**（バッカス–ナウア記法）では、規則 $A\to w_{1}$、…、$A\to w_{n}$ をまとめて $A\to w_{1}\mid\dots\mid w_{n}$ と書く。
+- $\Sigma$ が括弧 `(`、`)` を含むとき、文字列 $w=c_{1}\cdots c_{n}$ の位置 $i$ の**深さ**を、$c_{1},\dots,c_{i-1}$ の中の `(` の個数から `)` の個数を引いた数とする。深さ $0$ の位置を**最上位**とよぶ。$w$ が**釣り合っている**とは、すべての接頭辞で `(` の個数が `)` の個数以上で、全体で等しいことをいう。
+:::
+
+## 構文木と曖昧さ {#acs:sec-gr-trees}
+
+::: definition 構文木 {#acs:parse-tree keywords="parse tree of an epsilon-free CFG: a leaf labelled by a terminal, or a root labelled by a variable A with a rule A -> Y_1 ... Y_k and subtrees with roots Y_1, ..., Y_k; yield is the concatenation of the leaves; G is ambiguous if some w in L(G) has two distinct parse trees with root S" index="構文木（一般の文法）|こうぶんぎいっぱんのぶんぽう, 曖昧な文法|あいまいなぶんぽう" refname="構文木"}
+ε 規則のない文法 $G$ について、記号 $Y\in V\cup\Sigma$ を根とする**構文木**とその**収穫**を帰納的に定める。
+1. $a\in\Sigma$ について、一点 $a$ だけの木は構文木で、収穫は $a$ である。
+2. 規則 $A\to Y_{1}\cdots Y_{k}$ と、$Y_{i}$ を根とする構文木 $\tau_{i}$（$i=1,\dots,k$）について、根 $A$ の下に $\tau_{1},\dots,\tau_{k}$ を左から順に並べた木は構文木で、収穫は $\tau_{1},\dots,\tau_{k}$ の収穫をこの順につなげたものである。
+
+二つの構文木は、使った規則と部分木がすべて一致するとき等しいとする。$w\in L(G)$ で、根が $S$ で収穫が $w$ の構文木が二つ以上あるものが存在するとき、$G$ は**曖昧**であるという。
+:::
+
+::: intuition
+構文木は「この文字列をどう組み立てたか」の設計図である。導出は書き換えの順序まで含むので、同じ設計図に多くの導出が対応するが、構文木は順序を忘れて構造だけを残す。曖昧さとは、設計図そのものが二通りあることである。
+:::
+
+::: lemma 導出と構文木 {#acs:derivation-tree keywords="splitting lemma: if Y_1 ... Y_k =>^m w then w = w_1 ... w_k with Y_i =>^{m_i} w_i and sum m_i = m; X =>* w (w terminal) iff there is a parse tree with root X and yield w" refname="導出と構文木"}
+ε 規則のない文法 $G$ について次が成り立つ。
+1. （分割）$Y_{1},\dots,Y_{k}\in V\cup\Sigma$、$w\in\Sigma^{\ast}$ で $Y_{1}\cdots Y_{k}\Rightarrow^{m}w$ なら、$w=w_{1}\cdots w_{k}$ と分けて、各 $i$ で $Y_{i}\Rightarrow^{m_{i}}w_{i}$、$\sum_{i}m_{i}=m$ とできる。
+2. $X\in V\cup\Sigma$、$w\in\Sigma^{\ast}$ について、$X\Rightarrow^{\ast}w$ であることと、根が $X$ で収穫が $w$ の構文木があることは同値である。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：$m$ についての帰納法。】 $m=0$ なら $Y_{1}\cdots Y_{k}=w$ は終端記号の列で、$w_{i}=Y_{i}$、$m_{i}=0$ とすればよい。$m\ge1$ なら、最初の一段はある $Y_{j}$（変数）を規則 $Y_{j}\to Z_{1}\cdots Z_{r}$ で書き換え、$Y_{1}\cdots Y_{j-1}Z_{1}\cdots Z_{r}Y_{j+1}\cdots Y_{k}\Rightarrow^{m-1}w$ である。この記号の列に帰納法の仮定を使うと、$w$ は $Y_{i}$（$i\ne j$）に対応する部分 $w_{i}$ と $Z_{l}$ に対応する部分 $x_{l}$ に分かれ、$Y_{i}\Rightarrow^{m_{i}}w_{i}$、$Z_{l}\Rightarrow^{n_{l}}x_{l}$、段数の和は $m-1$ である。$w_{j}\defeq x_{1}\cdots x_{r}$ とおき、$Z_{1},\dots,Z_{r}$ の導出を順に（$\Rightarrow$ は文脈によらない書き換えなので、列の中で）行えば $Z_{1}\cdots Z_{r}\Rightarrow^{\sum_{l}n_{l}}w_{j}$ で、$Y_{j}\Rightarrow^{1+\sum_{l}n_{l}}w_{j}$ である。段数の和は $(m-1)+1=m$ である。
+
+**Step 2（2：構文木から導出）.** 【主張：木の高さについての帰納法。】 一点の木なら $X=w\in\Sigma$ で $0$ 段の導出がある。根の規則が $X\to Y_{1}\cdots Y_{k}$ で部分木の収穫が $w_{i}$ なら、帰納法の仮定から $Y_{i}\Rightarrow^{\ast}w_{i}$ で、$\Rightarrow$ は文脈によらない書き換えなので、$X\Rightarrow Y_{1}\cdots Y_{k}\Rightarrow^{\ast}w_{1}Y_{2}\cdots Y_{k}\Rightarrow^{\ast}\cdots\Rightarrow^{\ast}w_{1}\cdots w_{k}=w$ である。
+
+**Step 3（2：導出から構文木）.** 【主張：段数についての帰納法。】 $X\Rightarrow^{0}w$ なら $X=w\in\Sigma$（ε 規則がなく $w$ は空でないので $X$ は一文字）で、一点の木がある。$X\Rightarrow^{m}w$（$m\ge1$）なら、最初の一段は規則 $X\to Y_{1}\cdots Y_{k}$ で、$Y_{1}\cdots Y_{k}\Rightarrow^{m-1}w$ である。1 から $w=w_{1}\cdots w_{k}$、$Y_{i}\Rightarrow^{m_{i}}w_{i}$（$m_{i}\le m-1$）で、帰納法の仮定から根 $Y_{i}$、収穫 $w_{i}$ の構文木がある。それらを根 $X$ の下に並べればよい。
+
+::: hypcheck
+- ε 規則がないことは Step 3 の $m=0$ の場合（空の収穫が現れない）を簡単にするために使った。ε 規則を許しても、葉に ε を許す構文木で同じ主張が成り立つ（ここでは扱わない）。
+:::
+:::
+
+## 算術式の文法 {#acs:sec-gr-arithmetic}
+
+::: definition 二つの算術式の文法 {#acs:expression-grammars keywords="G_1: E -> E+E | E*E | (E) | a; G_2: E -> E+T | T, T -> T*F | F, F -> (E) | a; terminals a, +, *, (, )" index="演算子の優先順位|えんざんしのゆうせんじゅんい" refname="二つの算術式の文法"}
+終端記号を $\Sigma=\{a,+,*,(,)\}$ とする。
+- $G_{1}$：変数 $E$ だけで、規則は $E\to E+E\mid E*E\mid(E)\mid a$。
+- $G_{2}$：変数 $E,T,F$（開始は $E$）で、規則は $E\to E+T\mid T$、$T\to T*F\mid F$、$F\to(E)\mid a$。
+
+$G_{2}$ で変数 $X$ から導出される終端記号の列の全体を $L_{X}$ と書く。
+:::
+
+::: intuition
+$G_{2}$ は、式（$E$）を項（$T$）の和、項を因子（$F$）の積、因子を括弧つきの式か $a$ として、優先順位の低い演算子ほど木の上のほうに現れるように層を分けた文法である。
+:::
+
+::: proposition 素朴な文法の曖昧さ {#acs:g1-ambiguous keywords="a+a*a has two parse trees in G_1: (a+a)*a and a+(a*a)" refname="素朴な文法の曖昧さ"}
+$G_{1}$ は曖昧である。実際、$a+a*a$ には根が $E$ の構文木が二つある。
+:::
+
+::: proof
+**Step 1（二つの木）.** 【主張：根の規則が異なる二つの木がある。】 一つ目は根の規則を $E\to E+E$ とし、左の子 $E$ から $a$、右の子 $E$ から規則 $E\to E*E$ で $a*a$ を作る木である。二つ目は根の規則を $E\to E*E$ とし、左の子 $E$ から規則 $E\to E+E$ で $a+a$、右の子 $E$ から $a$ を作る木である。どちらも収穫は $a+a*a$ で、根の規則が異なるので異なる木である。
+:::
+
+::: lemma 層をもつ文法の性質 {#acs:g2-properties keywords="every string in L_E, L_T, L_F is balanced; strings in L_T have no top-level +; strings in L_F have no top-level + or *; L_F consists of a and strings (u) with u in L_E" refname="層をもつ文法の性質"}
+1. $L_{E}$、$L_{T}$、$L_{F}$ の列はすべて釣り合っている。
+2. $L_{T}$ の列は最上位に `+` をもたない。$L_{F}$ の列は最上位に `+` も `*` ももたない。
+:::
+
+::: proof
+**Step 1（構文木の高さについての帰納法）.** 【主張：1 と 2 を同時に示す。】 \ref{acs:derivation-tree} の 2 から、各 $L_{X}$ の列は根が $X$ の構文木の収穫なので、木の高さについての帰納法で示す。根の規則ごとに見る。$F\to a$：$a$ は釣り合っていて、演算子をもたない。$F\to(E)$：$u\in L_{E}$ が釣り合っているので $(u)$ も釣り合い、$u$ の文字はすべて深さ $1$ 以上にあるので、最上位の文字は両端の括弧だけである。$T\to F$、$E\to T$：帰納法の仮定そのもの（$L_{F}$ の列は最上位に `+` をもたない）。$T\to T*F$：$u*v$（$u\in L_{T}$、$v\in L_{F}$）は、$u$ が釣り合っているので `*` と $v$ の各文字の深さは $v$ の中での深さと等しく、全体も釣り合う。最上位の文字は $u$ の最上位の文字、`*`、$v$ の最上位の文字で、帰納法の仮定からどれも `+` でない。$E\to E+T$：同様に $u+v$ は釣り合う。
+:::
+
+::: theorem 層をもつ文法の正しさ {#acs:g2-correct keywords="L(G_1) = L(G_2) (both equal the set of alternating sequences of atoms and operators); G_2 is unambiguous: the root rule and the split are determined by the last top-level + (for E) and the last top-level * (for T)" refname="層をもつ文法の正しさ"}
+1. $L(G_{1})=L(G_{2})$ である。
+2. $G_{2}$ は曖昧でない。さらに、各 $X\in\{E,T,F\}$ と各 $w\in L_{X}$ について、根が $X$ で収穫が $w$ の構文木はただ一つである。
+:::
+
+::: proof
+**Step 1（1：$L(G_{2})\subset L(G_{1})$）.** 【主張：変数を同一視する。】 $G_{2}$ の導出で $E,T,F$ をすべて $E$ に置き換えると、規則 $E\to E+T$、$T\to T*F$、$F\to(E)$、$F\to a$ は $G_{1}$ の規則になり、$E\to T$、$T\to F$ は何もしない段になる。何もしない段を除けば $G_{1}$ の導出になる。
+
+**Step 2（1：中間の集合）.** 【主張：$L(G_{1})\subset\mathcal S\subset L_{E}$ となる集合 $\mathcal S$ がある。】 長さについて帰納的に、**原子**を「$a$、または $u\in\mathcal S$ についての $(u)$」とし、$\mathcal S$ を「$A_{1}o_{1}A_{2}o_{2}\cdots o_{k-1}A_{k}$（$k\ge1$、$A_{i}$ は原子、$o_{i}\in\{+,*\}$）の形の列」の全体とする。$a\in\mathcal S$ で、$u,v\in\mathcal S$ なら $u+v$、$u*v$ は原子の列を演算子でつないだ形なので $\mathcal S$ に属し、$(u)$ は原子なので $\mathcal S$ に属する。$G_{1}$ の構文木の高さについての帰納法（\ref{acs:derivation-tree} の 2）から $L(G_{1})\subset\mathcal S$ である。
+
+**Step 3（1：$\mathcal S\subset L_{E}$）.** 【主張：長さについての帰納法。】 $w=A_{1}o_{1}\cdots A_{k}\in\mathcal S$ とする。各原子 $A_{i}$ は $L_{F}$ に属する：$a\in L_{F}$ で、$(u)$ なら $u\in\mathcal S$ は $w$ より短いので帰納法の仮定から $u\in L_{E}$、$F\to(E)$ から $(u)\in L_{F}$ である。次に $w$ を `+` の位置で区切ると、各区間は $A_{i}*A_{i+1}*\cdots*A_{j}$ の形で、$T\to F$ と $T\to T*F$ を左から使えば $L_{T}$ に属する。最後に、それらの区間 $t_{1},\dots,t_{r}$ について、$E\to T$ と $E\to E+T$ を左から使えば $t_{1}+\cdots+t_{r}\in L_{E}$ である。Step 1〜3 から $L(G_{1})\subset\mathcal S\subset L_{E}=L(G_{2})\subset L(G_{1})$ で、すべて等しい。
+
+**Step 4（2：$F$ の場合）.** 【主張：根が $F$ の木は一つ。】 以下、$w$ の長さについての帰納法で、三つの変数についての主張を同時に示す。$w\in L_{F}$ の根の規則は、$w=a$ なら $F\to a$、$w$ が `(` で始まるなら $F\to(E)$ で、$w$ の最初の文字で決まる。後者なら部分木は $E$ を根とし収穫 $w$ の両端を除いた列で、帰納法の仮定から一つに決まる。
+
+**Step 5（2：$T$ の場合）.** 【主張：最後の最上位の `*` で決まる。】 $w\in L_{T}$ の根の規則が $T\to T*F$ で部分木の収穫が $u$、`*`、$v$ だとすると、\ref{acs:g2-properties} から $v\in L_{F}$ は最上位に `*` をもたず、$u$ が釣り合っているので、この `*` は $w$ の最上位の `*` のうち最後のものである。根の規則が $T\to F$ なら、$w\in L_{F}$ は最上位に `*` をもたない。したがって、$w$ が最上位に `*` をもてば根の規則は $T\to T*F$ で、分け方は最後の最上位の `*` で一つに決まり、もたなければ根の規則は $T\to F$ である。部分木は帰納法の仮定（より短い列、または $T\to F$ の場合は同じ列の $F$ についての主張で、Step 4 は $T$ の主張を使わない）から一つに決まる。
+
+**Step 6（2：$E$ の場合）.** 【主張：最後の最上位の `+` で決まる。】 Step 5 と同じ議論を、`*` を `+` に、$F$ を $T$ に置き換えて行う（\ref{acs:g2-properties} の 2 の $L_{T}$ についての主張を使う）。$S=E$ なので $G_{2}$ は曖昧でない。
+
+::: hypcheck
+- Step 5・6 で、部分木の収穫が釣り合っていること（\ref{acs:g2-properties} の 1）を使った。これにより、部分の中での深さと全体での深さが一致する。
+- Step 5 の $T\to F$ の場合は同じ長さの列に戻るが、$F$ についての主張（Step 4）は $T$ の主張に依存しないので循環はない。
+:::
+:::
+
+::: intuition
+$G_{2}$ の構文木では、式の最後に現れる最上位の `+` が根になり、その左がそれまでの式、右が最後の項になる。これは `+` が左結合（$a+a+a=(a+a)+a$）で、`*` が `+` より強く結びつく（$a+a*a=a+(a*a)$）という約束を、文法の形で表したものである。曖昧さを取り除くには、どちらの読み方をとるかを決めて、文法に書き込む必要がある。
+:::
+
+::: proposition ぶら下がり else {#acs:dangling-else keywords="grammar S -> if c then S | if c then S else S | o is ambiguous: if c then if c then o else o has two parse trees (else attached to the inner or the outer if)" index="ぶら下がり else|ぶらさがりえるす" refname="ぶら下がり else"}
+終端記号を $\{\mathtt{if},c,\mathtt{then},\mathtt{else},o\}$ とし、$S\to\mathtt{if}\ c\ \mathtt{then}\ S\mid\mathtt{if}\ c\ \mathtt{then}\ S\ \mathtt{else}\ S\mid o$ とする。この文法は曖昧で、$\mathtt{if}\ c\ \mathtt{then}\ \mathtt{if}\ c\ \mathtt{then}\ o\ \mathtt{else}\ o$ には根が $S$ の構文木が二つある。
+:::
+
+::: proof
+**Step 1（二つの木）.** 【主張：else がどの if に属するかで二通り。】 一つ目は、根の規則を $S\to\mathtt{if}\ c\ \mathtt{then}\ S$ とし、その $S$ から規則 $S\to\mathtt{if}\ c\ \mathtt{then}\ S\ \mathtt{else}\ S$ で $\mathtt{if}\ c\ \mathtt{then}\ o\ \mathtt{else}\ o$ を作る（else は内側の if に属する）。二つ目は、根の規則を $S\to\mathtt{if}\ c\ \mathtt{then}\ S\ \mathtt{else}\ S$ とし、最初の $S$ から $\mathtt{if}\ c\ \mathtt{then}\ o$、二番目の $S$ から $o$ を作る（else は外側の if に属する）。収穫は等しく、根の規則が異なる。
+:::
+
+::: intuition
+二つの読み方は、プログラムの意味が実際に異なる（外側の条件が偽のとき、二つ目の読み方でだけ else の部分が実行される）。多くの言語は「else は最も近い if に属する」と決めており、文法を書き換えるか、構文解析器の側でこの約束を実装する、と一般に説明されている。
+:::
+
+## 実装との対応 {#acs:sec-gr-implementation}
+
+文献と公式文書の情報は 2026-12-19 にウェブ検索で確かめた範囲で書き、確認の範囲を明記した。
+
+**BNF の由来.** BNF の記法は J. Backus が ALGOL 58 についての報告で導入し、P. Naur が ALGOL 60 の報告で改訂して使った、と説明されている。ALGOL 60 の報告は Naur を編者として 1960 年に Communications of the ACM 3(5), 299–314 と Numerische Mathematik 2, 106–136 に掲載された（Wikipedia の記事と文献の記録で確認。報告の本文は確認していない）。「バッカス–ナウア記法」という名は、D. E. Knuth の提案によるとされる（同じ記事による）。記法の功績の帰属には解釈の違いがある。
+
+**実際の言語の文法.** CPython（Python の標準的な処理系）は、版 3.9 で、LL(1) の構文解析器（この系列の次のページで扱う種類）を PEG（解析表現文法）に基づく構文解析器に置き換えた、と提案文書 PEP 617 と開発者向けの文書で説明されている。理由の一つは、Python の文法のいくつかの規則が LL(1) でなく、回避策が必要だったことと説明されている。PEG は選択肢に順序をつけることで曖昧さを生じない形式で、このページの文脈自由文法とは異なる形式である（PEG の理論はここでは扱わない）。
+
+**モデルの範囲.** 実際の言語の構文は、字句（キーワード・識別子・数値）への分割、字下げの規則（Python）、型名と変数名の区別（C の一部の構文）など、文脈自由文法の外にある要素を含む、と一般に説明されている。このページの定理は、文脈自由な部分についての数学的な結果である。
+
+## 問題 {#acs:sec-gr-problems}
+
+::: problem {#acs:prob-gr-count-trees}
+$G_{1}$ で $a+a+a$ の根が $E$ の構文木はいくつあるか。$G_{2}$ ではどうか。
+:::
+
+::: solution
+$G_{1}$ では、根の規則 $E\to E+E$ で左右に $a$ と $a+a$、または $a+a$ と $a$ のどちらを置くかで 2 通り、$a+a$ の木は 1 通りなので、合計 2 個である（根の規則は `+` が二つあるので $E\to E*E$ や $E\to(E)$ ではあり得ない）。$G_{2}$ では \ref{acs:g2-correct} の 2 から 1 個で、それは $(a+a)+a$ の読み方（最後の `+` が根）である。
+:::
+
+::: problem {#acs:prob-gr-right-assoc}
+$G_{2}$ の規則 $E\to E+T$ を $E\to T+E$ に変えた文法 $G_{2}'$ も $L(G_{1})$ を生成し、曖昧でないことを示せ。$a+a+a$ はどう読まれるか。
+:::
+
+::: solution
+\ref{acs:g2-correct} の証明の Step 3 で、項の列 $t_{1},\dots,t_{r}$ から $E\to T$ と $E\to T+E$ を右から使えば $t_{1}+\cdots+t_{r}\in L_{E}$ が得られ、Step 1 の同一視も同じく成り立つので、言語は等しい。\ref{acs:g2-properties} は同じ証明で成り立つ。曖昧でないことは、Step 6 で「最後の」最上位の `+` のかわりに「最初の」最上位の `+` で分け方が決まる（左の部分木の収穫 $L_{T}$ は最上位に `+` をもたないので）ことから従う。$a+a+a$ は $a+(a+a)$（右結合）と読まれる。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{acs:g2-correct} の 2 の証明は、`+` と `*` の意味（結合法則など）を使っていない。文法の曖昧さは構文だけの性質で、意味が同じでも（$a+a+a$ の二つの読み方は値が等しい）曖昧さは曖昧さである。ε 規則がないことは本質的でない。
+
+**変形と一般化.** 任意の文脈自由文法が曖昧かどうかを判定する一般的な手順はない（決定不能である）ことが知られている（ここでは証明しない）。また、どの文法で生成しても曖昧になる文脈自由言語（本質的に曖昧な言語）があり、$\{a^{i}b^{j}c^{k}\mid i=j\text{ または }j=k\}$ がその例として知られている（ここでは証明しない）。ぶら下がり else は、「対応のとれた文」と「対応のとれていない文」の二つの変数に分けた文法で曖昧さなしに書ける、と一般に説明されている（ここでは扱わない）。
+
+**高い視点から.** 構文木は、文法を「多ソートの代数のシグネチャ」とみたときの自由代数（項代数）の元で、収穫をとる写像は項を文字列に平らにする準同型である。文法が曖昧でないとは、この写像が単射であること、すなわち文字列から項を一意に復元できることにほかならない。比喩で言えば、文法は文字列という一本の糸から木の形の模型を組み立てる説明書で、曖昧な説明書では同じ糸から二つの違う模型ができてしまう。括弧と優先順位の約束は、説明書に「どちらで組み立てるか」を書き足すことである。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
