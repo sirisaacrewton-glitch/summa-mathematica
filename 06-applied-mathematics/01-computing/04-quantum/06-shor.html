@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ショアのアルゴリズム | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/01-computing/04-quantum/06-shor.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ショアのアルゴリズム {#acs:page-shor keywords="order finding, modular multiplication unitary U_a |y> = |a y mod N>, eigenvectors |u_s> with eigenvalues e^{2 pi i s/r}, uniform superposition of eigenvectors equals |1>, phase estimation on |1> gives s/r for uniform s, t >= 2 log2 N makes s/r the unique fraction with denominator < N near m/2^t, continued fractions (efficiency cited), lcm of two denominators equals r with probability at least 1/2, reduction of factoring N = pq to order finding with success probability at least 1/2, 2-adic valuations of orders, N = 15 and a = 7, Shor 1994, Vandersypen 2001, Smolin-Smith-Vargo 2013, Gidney 2025 resource estimate"}
+
+RSA 暗号（\ref{acs:page-rsa-security}）の安全性は、大きな合成数の素因数分解が難しいことに依存している。ショアのアルゴリズムは、量子計算機でこれを多項式時間で解く。その構造は二段になっている。第一段は、素因数分解を「$a$ の法 $N$ での位数 $r$ を求める問題」に帰着する古典的な議論で、第二段は、その位数を位相推定（\ref{acs:page-fourier-phase-estimation}）で求める量子的な部分である。このページでは、両方の段を証明する。素因数分解の帰着は、RSA で使われる二つの異なる奇素数の積 $N=pq$ の場合に、原始根の存在だけを使って示す。
+
+## 記法と定義の確認 {#acs:sec-shor-notation}
+
+::: notation
+- $N\ge3$ は整数、$\mathbb{Z}_{N}^{\times}$ は法 $N$ で可逆な剰余類の乗法群である。$a\in\mathbb{Z}_{N}^{\times}$ の**位数** $\mathrm{ord}_{N}(a)$ は $a^{r}\equiv1\pmod{N}$ となる最小の正の整数 $r$ である。
+- 正の整数 $k$ の $2$ 進付値 $v_{2}(k)$ は、$2^{v}$ が $k$ を割り切る最大の $v$ である。
+- 記号は \ref{acs:phase-estimation} と \ref{acs:phase-estimation-accuracy} に従う。$\log$ の底は $2$ とする。
+:::
+
+## 位数発見 {#acs:sec-shor-order-finding}
+
+::: definition 剰余の掛け算のユニタリ {#acs:modular-multiplication keywords="for a coprime to N, U_a |y> = |a y mod N> for 0 <= y < N and U_a |y> = |y> for N <= y < 2^L, a permutation matrix on L = ceil(log2 N) qubits" index="位数発見|いすうはっけん" refname="剰余の掛け算のユニタリ"}
+$a\in\mathbb{Z}_{N}^{\times}$、$L\defeq\lceil\log N\rceil$ とし、$L$ 量子ビットの上の行列 $U_{a}$ を、$0\le y<N$ なら $U_{a}\lvert y\rangle\defeq\lvert ay\bmod N\rangle$、$N\le y<2^{L}$ なら $U_{a}\lvert y\rangle\defeq\lvert y\rangle$ と定める。$a$ が可逆なので $y\mapsto ay\bmod N$ は $\{0,\dots,N-1\}$ の置換で、$U_{a}$ は置換行列、したがってユニタリである。$U_{a}^{2^{j}}=U_{a^{2^{j}}\bmod N}$ であり、$a^{2^{j}}\bmod N$ は二乗の繰り返し（\ref{acs:square-and-multiply}）で古典的に求められる。
+:::
+
+::: lemma 掛け算の固有ベクトル {#acs:modular-eigenvectors keywords="with r = ord_N(a), |u_s> = r^{-1/2} sum_{k<r} e^{-2 pi i s k/r} |a^k mod N> (s = 0..r-1) are orthonormal eigenvectors of U_a with eigenvalue e^{2 pi i s/r}, and r^{-1/2} sum_s |u_s> = |1>" refname="掛け算の固有ベクトル"}
+$r\defeq\mathrm{ord}_{N}(a)$ とし、$s=0,\dots,r-1$ について $\lvert u_{s}\rangle\defeq r^{-1/2}\sum_{k=0}^{r-1}e^{-2\pi isk/r}\lvert a^{k}\bmod N\rangle$ とおく。
+
+1. $\lvert u_{0}\rangle,\dots,\lvert u_{r-1}\rangle$ は正規直交である。
+2. $U_{a}\lvert u_{s}\rangle=e^{2\pi is/r}\lvert u_{s}\rangle$ である。
+3. $r^{-1/2}\sum_{s=0}^{r-1}\lvert u_{s}\rangle=\lvert1\rangle$ である。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：$a^{k}\bmod N$（$0\le k<r$）は相異なる。】 $a^{k}\equiv a^{k'}$（$0\le k<k'<r$）なら $a^{k'-k}\equiv1$ で、$0<k'-k<r$ は位数の最小性に反する。よって $\lvert a^{k}\bmod N\rangle$ は正規直交で、$\langle u_{s'}\vert u_{s}\rangle=r^{-1}\sum_{k}e^{2\pi i(s'-s)k/r}$ は、\ref{acs:qft-unitary} の証明と同じ等比級数の計算で $s=s'$ なら $1$、それ以外なら $0$ である。
+
+**Step 2（2）.** 【主張：添字のずらし。】 $U_{a}\lvert a^{k}\bmod N\rangle=\lvert a^{k+1}\bmod N\rangle$ で、$a^{r}\equiv1$ なので $k=r-1$ の項は $\lvert1\rangle=\lvert a^{0}\bmod N\rangle$ に移る。添字を $k'=k+1\pmod r$ とずらすと、$e^{-2\pi isk/r}=e^{2\pi is/r}e^{-2\pi isk'/r}$（$e^{-2\pi is}=1$ により $k'=0$ の場合も成り立つ）なので、$U_{a}\lvert u_{s}\rangle=e^{2\pi is/r}\lvert u_{s}\rangle$ である。
+
+**Step 3（3）.** 【主張：$s$ についての和。】 $r^{-1/2}\sum_{s}\lvert u_{s}\rangle=r^{-1}\sum_{k}\bigl(\sum_{s}e^{-2\pi isk/r}\bigr)\lvert a^{k}\bmod N\rangle$ で、内側の和は $k=0$ なら $r$、$0<k<r$ なら $0$ なので、結果は $\lvert a^{0}\bmod N\rangle=\lvert1\rangle$ である。
+:::
+
+::: theorem 位数発見の一回の実行 {#acs:order-finding-run keywords="phase estimation of U_a on |1> with t counting qubits gives outcome m with probability (1/r) sum_s P_{s/r}(m): equivalently s is uniform in {0..r-1} and m is a phase estimate of s/r; if 2^t >= N^2, then with probability at least 4/pi^2 (given s), m/2^t is within 2^{-(t+1)} of s/r and s/r in lowest terms is the unique fraction with denominator < N within that distance" refname="位数発見の一回の実行"}
+$U=U_{a}$、第二のレジスタの初期状態を $\lvert1\rangle$ として \ref{acs:phase-estimation} を行う。
+
+1. 結果 $m$ の分布は、$s$ を $\{0,\dots,r-1\}$ から一様に選び、$\lvert u_{s}\rangle$ に対して位相推定を行ったときの $m$ の分布に等しい。
+2. $2^{t}\ge N^{2}$ とする。各 $s$ について、確率 $4/\pi^{2}$ 以上で $\lvert m/2^{t}-s/r\rvert\le2^{-(t+1)}$ となる。このとき、分母が $N$ 未満の既約分数で $m/2^{t}$ との距離が $2^{-(t+1)}$ 以下のものはただ一つで、それは $s/r$ を既約分数にしたもの $s'/r'$（$r'=r/\gcd(s,r)$）である。
+:::
+
+::: proof
+**Step 1（1：線形性）.** 【主張：固有ベクトルごとに分かれる。】 \ref{acs:modular-eigenvectors} の 3 から初期状態は $r^{-1/2}\sum_{s}\lvert0^{t}\rangle\lvert u_{s}\rangle$ である。\ref{acs:phase-estimation-amplitude} の証明から、$\lvert0^{t}\rangle\lvert u_{s}\rangle$ は手順の後に $\lvert\Phi_{s}\rangle\lvert u_{s}\rangle$（$\lvert\Phi_{s}\rangle=\sum_{m}\alpha^{(s)}_{m}\lvert m\rangle$、$\alpha^{(s)}_{m}$ は $\varphi=s/r$ の振幅）になる。線形性から最終状態は $r^{-1/2}\sum_{s}\lvert\Phi_{s}\rangle\lvert u_{s}\rangle$ で、$\lvert u_{s}\rangle$ の正規直交性（\ref{acs:modular-eigenvectors} の 1）から、$m$ の確率は $\lVert r^{-1/2}\sum_{s}\alpha^{(s)}_{m}\lvert u_{s}\rangle\rVert^{2}=r^{-1}\sum_{s}\lvert\alpha^{(s)}_{m}\rvert^{2}$ である。これは 1 の分布である。
+
+**Step 2（2：近さ）.** 【主張：確率 $4/\pi^{2}$ 以上で近い。】 \ref{acs:phase-estimation-accuracy} の 2 から、確率 $4/\pi^{2}$ 以上で $m=b$（$2^{t}s/r$ に最も近い整数）で、そのとき $\lvert m/2^{t}-s/r\rvert\le2^{-(t+1)}$ である（なお $b=2^{t}$ となることはない。そうなるには $s/r\ge1-2^{-(t+1)}\ge1-1/(2N^{2})$ が必要だが、$s\le r-1$ と $r<N$ から $s/r\le1-1/r<1-1/N$ で、$1/N>1/(2N^{2})$ だから矛盾する）。
+
+**Step 3（2：一意性）.** 【主張：分母が $N$ 未満の異なる分数は $1/N^{2}$ より離れている。】 異なる既約分数 $p_{1}/q_{1}\ne p_{2}/q_{2}$（$1\le q_{1},q_{2}<N$）について、$\lvert p_{1}/q_{1}-p_{2}/q_{2}\rvert=\lvert p_{1}q_{2}-p_{2}q_{1}\rvert/(q_{1}q_{2})\ge1/(q_{1}q_{2})>1/N^{2}$ である。どちらも $m/2^{t}$ から $2^{-(t+1)}\le1/(2N^{2})$ 以内なら、三角不等式から互いの距離は $1/N^{2}$ 以下で、矛盾する。$s'/r'$ は $r'\le r<N$（$r$ は $\mathbb{Z}_{N}^{\times}$ の元の位数で、群の位数 $<N$ を割る）を満たし、Step 2 の距離の条件を満たすので、それがただ一つの分数である。
+
+::: hypcheck
+- $2^{t}\ge N^{2}$ を Step 3 の $2^{-(t+1)}\le1/(2N^{2})$ で使った。
+- $\lvert u_{s}\rangle$ の正規直交性を Step 1 で使った。これにより、異なる $s$ の寄与が干渉せず、確率が単純な平均になる。
+:::
+:::
+
+::: remark 連分数による計算（ここでは証明しない）
+条件を満たす分数 $s'/r'$ は、$m/2^{t}$ の連分数展開の近似分数の中に現れ、$t$ の多項式の時間で求められることが知られている（ルジャンドルの定理による。**ここでは証明しない**）。\ref{acs:order-finding-run} の正しさはこの事実を使わず、使うのは計算の効率の評価だけである。
+:::
+
+::: proposition 二つの分母の最小公倍数 {#acs:lcm-two-denominators keywords="for independent uniform s_1, s_2 in {0..r-1}, lcm(r/gcd(s_1,r), r/gcd(s_2,r)) = r with probability at least 1/2, by a union bound over primes p | r with sum_p 1/p^2 <= 1/2" refname="二つの分母の最小公倍数"}
+$s_{1},s_{2}$ を $\{0,\dots,r-1\}$ から独立かつ一様に選び、$r'_{i}\defeq r/\gcd(s_{i},r)$（$\gcd(0,r)=r$）とする。$\mathrm{lcm}(r'_{1},r'_{2})=r$ となる確率は $1/2$ 以上である。
+:::
+
+::: proof
+**Step 1（条件の言い換え）.** 【主張：$\mathrm{lcm}(r'_{1},r'_{2})=r\iff\gcd(g_{1},g_{2})=1$（$g_{i}\defeq\gcd(s_{i},r)$）。】 素因数 $p$ ごとの指数で、$r$ の指数を $e$、$g_{i}$ の指数を $c_{i}\le e$ とすると、$\mathrm{lcm}(r/g_{1},r/g_{2})$ の指数は $\max(e-c_{1},e-c_{2})=e-\min(c_{1},c_{2})$ である。これがすべての $p$ で $e$ に等しいことは、$\min(c_{1},c_{2})=0$、すなわち $\gcd(g_{1},g_{2})=1$ と同値である。
+
+**Step 2（素数ごとの確率）.** 【主張：$p\mid r$ について $\Pr[p\mid s_{1}\text{ かつ }p\mid s_{2}]=1/p^{2}$。】 $\gcd(g_{1},g_{2})>1$ なら、$r$ のある素因数 $p$ が $s_{1}$ と $s_{2}$ の両方を割る。$p\mid r$ なので、$\{0,\dots,r-1\}$ のうち $p$ の倍数はちょうど $r/p$ 個で、確率は $1/p$、独立性から両方で $1/p^{2}$ である。
+
+**Step 3（和の評価）.** 【主張：$\sum_{p}1/p^{2}\le1/2$。】 素数 $p$ は $2$ か奇数なので、$\sum_{p}p^{-2}\le\frac{1}{4}+\sum_{k\ge1}(2k+1)^{-2}$ である。$(2k+1)^{2}\ge4k(k+1)$ から $\sum_{k\ge1}(2k+1)^{-2}\le\frac{1}{4}\sum_{k\ge1}\bigl(\frac{1}{k}-\frac{1}{k+1}\bigr)=\frac{1}{4}$ である。確率の劣加法性から失敗の確率は $1/2$ 以下である。
+:::
+
+::: corollary 位数発見のアルゴリズム {#acs:order-finding-algorithm keywords="run order finding twice with 2^t >= N^2, recover the denominators, take L = lcm and accept if a^L = 1 mod N; each pair of runs yields r with probability at least (4/pi^2)^2/2 > 0.08, and the minimum accepted L over repetitions equals r once a pair succeeds" refname="位数発見のアルゴリズム"}
+\ref{acs:order-finding-run} を $2^{t}\ge N^{2}$ で独立に二回実行し、各回の $m_{i}/2^{t}$ から分母が $N$ 未満の近い分数の分母 $q_{i}$ を求め、$L\defeq\mathrm{lcm}(q_{1},q_{2})$ について $a^{L}\equiv1\pmod N$ なら $L$ を候補とする。一組の実行で $L=r$ となる確率は $(4/\pi^{2})^{2}/2>0.08$ 以上である。また、受理された候補はすべて $r$ の倍数なので、何組か繰り返して受理された候補の最小値をとれば、一組でも成功していればそれは $r$ に等しい。
+:::
+
+::: proof
+**Step 1（成功確率）.** 【主張：二つの事象の積。】 \ref{acs:order-finding-run} の 1 により、各回は一様な $s_{i}$ を選んでから位相推定をしたものと同じ分布をもつ。$s_{1},s_{2}$ を固定したとき、二回とも Step 2 の近さが成り立つ確率は（独立性から）$(4/\pi^{2})^{2}$ 以上で、そのとき $q_{i}=r'_{i}$ である（\ref{acs:order-finding-run} の 2）。$s_{1},s_{2}$ について平均し、\ref{acs:lcm-two-denominators} を使うと、$L=\mathrm{lcm}(r'_{1},r'_{2})=r$ となる確率は $(4/\pi^{2})^{2}\cdot\frac{1}{2}\approx0.082$ 以上である。$a^{r}\equiv1$ なので $r$ は受理される。
+
+**Step 2（候補の最小値）.** 【主張：$a^{L}\equiv1$ なら $r\mid L$。】 $L=qr+c$（$0\le c<r$）と割ると $a^{c}\equiv a^{L}(a^{r})^{-q}\equiv1$ で、位数の最小性から $c=0$ である。よって受理された候補は $r$ 以上の $r$ の倍数で、$r$ が一度でも受理されれば最小値は $r$ である。
+:::
+
+::: intuition
+位数 $r$ の掛け算の繰り返しは、周期 $r$ の回転である。その固有値は $1$ の $r$ 乗根 $e^{2\pi is/r}$ で、位相推定はランダムな $s$ について $s/r$ を高い精度で読み出す。精度が分母の大きさの二乗程度まで細かければ、読み出した小数から分数 $s/r$ が一意に復元でき、分母から周期 $r$ の約数がわかる。二回分の約数の最小公倍数をとれば、高い確率で周期そのものが得られる。
+:::
+
+## 素因数分解の帰着 {#acs:sec-shor-reduction}
+
+::: lemma 位数から因数を得る {#acs:order-to-factor keywords="if r = ord_N(a) is even and a^{r/2} != -1 mod N, then gcd(a^{r/2} - 1, N) is a nontrivial factor of N" refname="位数から因数を得る"}
+$r=\mathrm{ord}_{N}(a)$ が偶数で $a^{r/2}\not\equiv-1\pmod N$ なら、$\gcd(a^{r/2}-1,N)$ は $N$ の $1$ でも $N$ でもない約数である。
+:::
+
+::: proof
+**Step 1.** 【主張：$N$ は積を割るが、どちらの因数も割らない。】 $x\defeq a^{r/2}$ とおくと $x^{2}-1=(x-1)(x+1)\equiv0\pmod N$ である。位数の最小性から $x\not\equiv1$、仮定から $x\not\equiv-1$ なので、$N\nmid x-1$ かつ $N\nmid x+1$ である。
+
+**Step 2.** 【主張：最大公約数は非自明。】 $d\defeq\gcd(x-1,N)$ とする。$d=N$ なら $N\mid x-1$ で矛盾する。$d=1$ なら、$N\mid(x-1)(x+1)$ と $\gcd(N,x-1)=1$ から $N\mid x+1$ で矛盾する。よって $1<d<N$ である。
+:::
+
+::: lemma 位数の 2 進付値の分布 {#acs:order-2-adic keywords="for an odd prime p and uniform a in Z_p^x, write p - 1 = 2^e o with o odd; then v_2(ord_p(a)) = e with probability exactly 1/2, so every value is taken with probability at most 1/2" refname="位数の 2 進付値の分布"}
+$p$ を奇素数、$p-1=2^{e}o$（$o$ は奇数、$e\ge1$）とする。$a$ を $\mathbb{Z}_{p}^{\times}$ から一様に選ぶと、$v_{2}(\mathrm{ord}_{p}(a))=e$ となる確率はちょうど $1/2$ であり、したがって任意の整数 $j$ について $\Pr[v_{2}(\mathrm{ord}_{p}(a))=j]\le1/2$ である。
+:::
+
+::: proof
+**Step 1（原始根）.** 【主張：$a=g^{k}$、$k$ は一様。】 \ref{nt:primitive-root-prime} により、$\mathbb{Z}_{p}^{\times}$ は位数 $p-1$ の元 $g$ をもつ巡回群で、$k\mapsto g^{k}$ は $\{0,\dots,p-2\}$ から $\mathbb{Z}_{p}^{\times}$ への全単射である。よって $k$ は一様である。
+
+**Step 2（位数の公式）.** 【主張：$\mathrm{ord}(g^{k})=(p-1)/\gcd(k,p-1)$。】 $(g^{k})^{j}=1\iff(p-1)\mid kj\iff\frac{p-1}{\gcd(k,p-1)}\mid j$ である。
+
+**Step 3（$k$ の偶奇）.** 【主張：$k$ が奇数 $\iff v_{2}(\mathrm{ord})=e$。】 Step 2 から $v_{2}(\mathrm{ord}(g^{k}))=e-v_{2}(\gcd(k,p-1))=e-\min(v_{2}(k),e)$（$k=0$ なら $\gcd=p-1$ で値は $0$）である。$e\ge1$ なので、これが $e$ に等しいのは $v_{2}(k)=0$、すなわち $k$ が奇数のときに限る。$p-1$ は偶数なので、$\{0,\dots,p-2\}$ の半分が奇数で、確率は $1/2$ である。他の値 $j\ne e$ の確率の合計は $1/2$ なので、どれも $1/2$ 以下である。
+:::
+
+::: theorem 素因数分解の位数発見への帰着 {#acs:factoring-reduction keywords="for N = pq with distinct odd primes and a uniform in Z_N^x, r = ord_N(a) is even and a^{r/2} != -1 mod N with probability at least 1/2; the bad event forces v_2(ord_p a) = v_2(ord_q a)" refname="素因数分解の位数発見への帰着"}
+$N=pq$（$p,q$ は異なる奇素数）とし、$a$ を $\mathbb{Z}_{N}^{\times}$ から一様に選ぶ。$r\defeq\mathrm{ord}_{N}(a)$ が偶数で、かつ $a^{r/2}\not\equiv-1\pmod N$ となる確率は $1/2$ 以上である。そのとき \ref{acs:order-to-factor} により $N$ の素因数が得られる。
+:::
+
+::: proof
+**Step 1（中国剰余定理）.** 【主張：$a$ は独立で一様な組 $(a_{1},a_{2})$ に対応する。】 \ref{ring:crt-integers} により $\mathbb{Z}_{N}\cong\mathbb{Z}_{p}\times\mathbb{Z}_{q}$ で、可逆元どうしが対応するので $\mathbb{Z}_{N}^{\times}\cong\mathbb{Z}_{p}^{\times}\times\mathbb{Z}_{q}^{\times}$ である。一様な $a$ に対し、$a_{1}\defeq a\bmod p$、$a_{2}\defeq a\bmod q$ は独立に一様である。$r_{1}\defeq\mathrm{ord}_{p}(a_{1})$、$r_{2}\defeq\mathrm{ord}_{q}(a_{2})$ とすると、$a^{j}\equiv1\pmod N\iff r_{1}\mid j$ かつ $r_{2}\mid j$ なので、$r=\mathrm{lcm}(r_{1},r_{2})$ である。
+
+**Step 2（悪い事象なら付値が等しい）.** 【主張：$r$ が奇数か $a^{r/2}\equiv-1$ なら $v_{2}(r_{1})=v_{2}(r_{2})$。】 $r$ が奇数なら $r_{1},r_{2}$ も奇数で、ともに付値 $0$ である。$r$ が偶数で $a^{r/2}\equiv-1\pmod N$ なら、法 $p$ で $a_{1}^{r/2}\equiv-1\not\equiv1$（$p$ は奇数）なので $r_{1}\nmid r/2$ である。一方 $r_{1}\mid r$ なので、$r_{1}$ の $2$ の指数は $r$ の $2$ の指数 $v_{2}(r)$ に等しい（そうでなければ $r_{1}\mid r/2$ となる）。同様に $v_{2}(r_{2})=v_{2}(r)$ で、両者は等しい。
+
+**Step 3（確率）.** 【主張：$\Pr[v_{2}(r_{1})=v_{2}(r_{2})]\le1/2$。】 $a_{1},a_{2}$ の独立性と \ref{acs:order-2-adic} から、次のようになる。
+
+$$
+\Pr[v_{2}(r_{1})=v_{2}(r_{2})]=\sum_{j}\Pr[v_{2}(r_{1})=j]\Pr[v_{2}(r_{2})=j]\le\frac{1}{2}\sum_{j}\Pr[v_{2}(r_{2})=j]=\frac{1}{2}.
+$$
+
+Step 2 から、悪い事象の確率は $1/2$ 以下である。
+
+::: hypcheck
+- $N$ が二つの異なる奇素数の積であることを Step 1（中国剰余定理）と Step 2（$-1\not\equiv1\pmod p$）で使った。$N$ が素数の冪のときは、この方法では因数が得られないことがある（古典的に別に判定する）。
+- 原始根の存在（\ref{nt:primitive-root-prime}）を \ref{acs:order-2-adic} で使った。三つ以上の素因数をもつ $N$ や素数の冪の因数を含む $N$ にも、法 $p^{k}$ の乗法群が巡回群であることを使えば同様の議論が成り立つことが知られている（ここでは証明しない）。
+:::
+:::
+
+::: example $N=15$、$a=7$ {#acs:ex-shor-15 keywords="ord_15(7) = 4 since 7^2 = 49 = 4 and 7^4 = 16 = 1 mod 15; 7^2 = 4 != -1, gcd(3, 15) = 3, gcd(5, 15) = 5; with t = 8 the phase estimates are exactly m = 64 s for s = 0, 1, 2, 3"}
+$7^{2}=49\equiv4$、$7^{4}\equiv16\equiv1\pmod{15}$ なので $r=4$ である。$7^{2}\equiv4\not\equiv-1$ なので、\ref{acs:order-to-factor} から $\gcd(4-1,15)=3$ と $\gcd(4+1,15)=5$ が因数として得られる。量子的な部分では $2^{t}\ge15^{2}=225$ から $t=8$ とする。位相 $s/4$ は $2^{8}s/4=64s$ が整数なので、\ref{acs:phase-estimation-accuracy} の 1 により $m=64s$（$s=0,1,2,3$）が正確に得られ、$m/256$ は $0,1/4,1/2,3/4$ である。分母は $1,4,2,4$ で、たとえば $s_{1}=1$（分母 $4$）が一度出れば $r=4$ がわかる。
+:::
+
+## 実験との整合と反証可能性 {#acs:sec-shor-evidence}
+
+文献の情報は 2026-12-19 にウェブ検索で確かめた範囲で書き、確認の範囲を明記した。
+
+**モデルの帰結.** \ref{acs:order-finding-algorithm} と \ref{acs:factoring-reduction} により、$N=pq$ の素因数分解は、位相推定の回路（制御 $U_{a}^{2^{j}}$ の冪乗の計算が主な費用）を定数回の期待値で実行すれば成功する。回路の大きさは $\log N$ の多項式である。これは誤りのない量子計算機についての帰結で、実際には誤り訂正（次のページ）の費用が加わる。
+
+**提案の文献.** P. W. Shor, "Polynomial-time algorithms for prime factorization and discrete logarithms on a quantum computer"（SIAM Journal on Computing 26, 1997、arXiv: quant-ph/9508027）は、1994 年 11 月の第 35 回 FOCS の予稿集に載った予備的な版を拡張したものである（論文の前書きと arXiv の記録で確認）。
+
+**小さな数の実演とその限界.** L. M. K. Vandersypen らは、七つの核スピンをもつ分子を使った核磁気共鳴の実験で $15$ を素因数分解したと報告した（Nature 414, 2001。書誌情報と IBM の記事で確認）。一方、J. A. Smolin, G. Smith, A. Vargo（Nature 499, 2013。arXiv の版の題は "Pretending to factor large numbers on a quantum computer"）は、答えを知っていることを使って回路を簡単にした「コンパイルされた」版のショアのアルゴリズムでは、大きな数の素因数分解の実演も見かけ上できてしまうと指摘し、こうした実演の意義に疑問を呈した（arXiv の要旨と二次資料で確認）。小さな数の実演は、アルゴリズムの部品の動作確認であって、大きな数を分解できる能力の証拠ではない。
+
+**資源の見積もり.** C. Gidney, "How to factor 2048 bit RSA integers with less than a million noisy qubits"（arXiv: 2505.15917、2025 年 5 月）は、ゲートの誤り率 $0.1\%$、表面符号の一周期 $1$ マイクロ秒などの仮定のもとで、$2048$ ビットの RSA の法を $100$ 万個未満の誤りのある物理量子ビットで一週間未満で分解できると見積もっている。2019 年の Gidney と Ekerå の見積もり（$2000$ 万量子ビットで $8$ 時間）からの改善である（arXiv の要旨で確認。見積もりの詳細は確かめていない）。
+
+**議論の分かれる点.** このような見積もりの規模の量子計算機がいつ実現するかについては、予測が大きく分かれている。ただし、暗号化されたデータを今保存しておき、将来解読するという脅威があるため、量子計算機に耐える暗号（\ref{acs:page-hash-signatures} など）への移行は、量子計算機の実現の時期とは独立に議論されている、と一般に説明されている。
+
+## 問題 {#acs:sec-shor-problems}
+
+::: problem {#acs:prob-shor-21}
+$N=21$、$a=2$ について位数 $r$ を求め、\ref{acs:order-to-factor} で $21$ の因数を求めよ。
+:::
+
+::: solution
+$2^{1},\dots,2^{6}$ を法 $21$ で計算すると $2,4,8,16,11,1$ なので $r=6$ である。$2^{3}=8\not\equiv-1\equiv20$ なので、$\gcd(8-1,21)=7$、$\gcd(8+1,21)=3$ が得られ、$21=3\cdot7$ である。
+:::
+
+::: problem {#acs:prob-shor-bad}
+$N=15$ で、\ref{acs:factoring-reduction} の悪い事象（$r$ が奇数、または $a^{r/2}\equiv-1$）が起こる $a\in\mathbb{Z}_{15}^{\times}$ をすべて求め、その割合が $1/2$ 以下であることを確かめよ。
+:::
+
+::: solution
+$\mathbb{Z}_{15}^{\times}=\{1,2,4,7,8,11,13,14\}$ である。$a=1$ は $r=1$（奇数）で悪い。$a=14\equiv-1$ は $r=2$ で $a^{1}\equiv-1$ なので悪い。$a=4$ は $r=2$ で $4\not\equiv-1$、$a=11$ は $r=2$ で $11\not\equiv-1$ なので良い。$a=2,7,8,13$ は $r=4$ で、$a^{2}$ はそれぞれ $4,4,4,4$（$2^{2}=4$、$7^{2}=49\equiv4$、$8^{2}=64\equiv4$、$13^{2}=169\equiv4$）で $-1\equiv14$ でないので良い。悪いのは $\{1,14\}$ の $2$ 個で、割合は $2/8=1/4\le1/2$ である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{acs:order-finding-run} は $N$ の素因数分解の形を使わない（位数発見は任意の $N$ と $a$ で働く）。\ref{acs:lcm-two-denominators} の評価 $1/2$ は粗く、素数の逆数の二乗の和の正確な値（約 $0.452$）を使えば少し改善するが、ここでは初等的な評価で足りる。
+
+**変形と一般化.** 離散対数（\ref{acs:page-discrete-log}）も、二変数の関数 $(x,y)\mapsto g^{x}h^{-y}$ の周期を求める形で、同じ方法により多項式時間で解ける。楕円曲線の離散対数（\ref{acs:page-ecc-signatures}）も同様である。これらはすべて、有限生成アーベル群の隠れた部分群問題の例である。
+
+**高い視点から.** ショアのアルゴリズムの核心は、数論の問題（位数）を、表現論の問題（巡回群の作用の固有値）に置き換えたことにある。掛け算の写像 $U_{a}$ は群 $\mathbb{Z}/r\mathbb{Z}$ の表現を定め、その固有空間は $1$ の $r$ 乗根ごとに分かれる。初期状態 $\lvert1\rangle$ はすべての固有空間に等しく広がっており、位相推定はその中から一つの周波数をランダムに選んで読み出す。周期のわからない音を聞いて、スペクトルの一本の線の位置から基本周波数を推理するのに似ている。線の位置が十分正確にわかれば、それがどの分数かは一通りに決まる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
