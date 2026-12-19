@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>量子化 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/05-music-acoustics/05-digital-audio/03-quantization.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 量子化 {#mus:page-quantization keywords="uniform quantizer Q(x) = Delta floor(x/Delta + 1/2), quantization error e(x) = Q(x) - x in (-Delta/2, Delta/2], b-bit quantizer Delta = 2A/2^b, signals below Delta/2 are lost, dither U uniform on [-Delta/2, Delta/2) independent of X, subtractive dither: Q(X+U) - U - X is uniform and independent of X, variance Delta^2/12, non-subtractive dither makes the output unbiased E[Q(x+U)] = x, signal-to-noise ratio of a full-scale sine 6.02 b + 1.76 dB (98.09 dB for 16 bits), Widrow and Kollar quantization noise model, Lipshitz Wannamaker Vanderkooy 1992"}
+
+標本化した値をコンピュータに記録するには、有限個の値のどれかに丸める必要がある（量子化）。丸めによる誤差（量子化雑音）は、教科書では「誤差は一様分布に従い、信号と独立な雑音である」とモデル化されることが多いが、これは一般には正しくない。たとえば一定の信号の誤差は一定である。このページでは、一様な量子化の誤差の範囲を示す。次に、丸める前に一様分布の乱数（ディザ）を加え、丸めた後にその乱数を引く「減算型ディザ」を使えば、誤差が入力によらず厳密に一様分布に従い、入力と独立になることを証明する。最後に、このモデルの下での信号対雑音比の公式 $6.02b+1.76$ dB を導く。
+
+## 記法と定義の確認 {#mus:sec-qt-notation}
+
+::: notation
+- $\Delta>0$ を量子化の刻み幅とする。確率変数は一つの確率空間の上で考え、$\mathbb P$、$\mathbb E$ は確率と期待値、$\lambda$ はルベーグ測度である。
+- $U\sim\mathrm{Unif}[a,b)$ は、$U$ が区間 $[a,b)$ 上の一様分布に従う（$\mathbb P(U\in A)=\lambda(A\cap[a,b))/(b-a)$）ことを表す。
+- デシベルは、パワーの比 $r$ を $10\log_{10}r$ で表したものである。
+:::
+
+## 一様な量子化と誤差 {#mus:sec-qt-uniform}
+
+::: definition 一様な量子化 {#mus:uniform-quantizer keywords="Q(x) = Delta floor(x/Delta + 1/2) (rounding to the nearest multiple of Delta, ties upward), error e(x) = Q(x) - x; a b-bit quantizer on [-A, A) uses Delta = 2A / 2^b and 2^b levels" index="量子化|りょうしか, 量子化誤差|りょうしかごさ, 量子化雑音|りょうしかざつおん" refname="一様な量子化"}
+実数 $x$ について $Q(x)\defeq\Delta\lfloor x/\Delta+\frac12\rfloor$（$\Delta$ の倍数のうち最も近いものへの丸め。ちょうど中間なら大きい方）を**一様な量子化**とよび、$e(x)\defeq Q(x)-x$ を**量子化誤差**とよぶ。振幅の範囲 $[-A,A)$ を $2^{b}$ 個の値で表すとき、$\Delta=2A/2^{b}$ とし、これを **$b$ ビットの量子化**とよぶ。
+:::
+
+::: intuition
+物差しの目盛りが $\Delta$ ごとにしかないとき、測った値を最も近い目盛りで読むのが量子化である。$b$ ビットなら目盛りは $2^{b}$ 本で、1 ビット増やすごとに目盛りの間隔は半分になる。
+:::
+
+::: proposition 量子化誤差の性質 {#mus:quantization-error keywords="e(x) lies in (-Delta/2, Delta/2]; e is periodic with period Delta; -e(x) is the representative of x modulo Delta in [-Delta/2, Delta/2); without dither, Q(x) = 0 for |x| < Delta/2 so small signals are lost" refname="量子化誤差の性質"}
+1. すべての $x$ で $-\frac\Delta2<e(x)\le\frac\Delta2$ である。
+2. $e(x+\Delta)=e(x)$ である。
+3. $-e(x)$ は、$x$ と $\Delta$ の整数倍だけ異なる $[-\frac\Delta2,\frac\Delta2)$ の唯一の元である。
+4. $-\frac\Delta2\le x<\frac\Delta2$ なら $Q(x)=0$ である。
+:::
+
+::: proof
+**Step 1（1 と 3）.** 【主張：誤差の範囲。】 $j\defeq\lfloor x/\Delta+\frac12\rfloor$ は $j\le x/\Delta+\frac12<j+1$ を満たすので、$-\frac12\le x/\Delta-j<\frac12$、すなわち $-e(x)=x-j\Delta\in[-\frac\Delta2,\frac\Delta2)$ である。これは 1 を導く。$[-\frac\Delta2,\frac\Delta2)$ は長さ $\Delta$ の半開区間なので、$x+\Delta\mathbb Z$ と一点でだけ交わり、3 が従う。
+
+**Step 2（2）.** 【主張：周期性。】 $\lfloor(x+\Delta)/\Delta+\frac12\rfloor=\lfloor x/\Delta+\frac12\rfloor+1$ なので $Q(x+\Delta)=Q(x)+\Delta$ で、$e(x+\Delta)=e(x)$ である。
+
+**Step 3（4）.** 【主張：小さな信号は $0$ になる。】 $-\frac\Delta2\le x<\frac\Delta2$ なら $0\le x/\Delta+\frac12<1$ で、$\lfloor x/\Delta+\frac12\rfloor=0$ である。
+
+::: hypcheck
+- 床関数の定義だけを使った。
+:::
+:::
+
+## ディザ {#mus:sec-qt-dither}
+
+::: theorem 減算型ディザ {#mus:subtractive-dither keywords="if U is uniform on [-Delta/2, Delta/2) and independent of the input X (with any distribution), then the total error E = Q(X+U) - U - X is uniform on (-Delta/2, Delta/2] and independent of X; hence E[E] = 0 and Var(E) = Delta^2/12; also E[Q(x+U)] = x for every fixed x (non-subtractive dither is unbiased)" index="ディザ|でぃざ, 減算型ディザ|げんさんがたでぃざ" refname="減算型ディザ"}
+$X$ を任意の実数値確率変数、$U\sim\mathrm{Unif}[-\frac\Delta2,\frac\Delta2)$ を $X$ と独立な確率変数とし、$E\defeq Q(X+U)-U-X$ とおく。
+1. $E$ は $(-\frac\Delta2,\frac\Delta2]$ 上の一様分布に従い、$X$ と独立である。
+2. $\mathbb E[E]=0$、$\mathbb E[E^{2}]=\frac{\Delta^{2}}{12}$ である。
+3. 各実数 $x$ について $\mathbb E[Q(x+U)]=x$ である。
+:::
+
+::: intuition
+丸める前に目盛りの間隔ぶんの幅の乱数を足すと、「入力が目盛りのどこにあるか」の情報が乱数でかき消され、丸めの誤差は入力によらず目盛りの間隔の中で一様に散らばる。足した乱数を後で引けば、残る誤差は入力と無関係な一様な雑音だけになる。乱数を引かない場合でも、出力の平均は入力に一致する。
+:::
+
+::: proof
+**Step 1（固定した入力での誤差の分布）.** 【主張：各実数 $x$ と、$(-\frac\Delta2,\frac\Delta2]$ の任意のボレル集合 $A$ について、$\mathbb P(e(x+U)\in A)=\lambda(A)/\Delta$。】 $E$ の定義から、$X=x$ のときの誤差は $Q(x+U)-(x+U)=e(x+U)$ である。$x+U$ は区間 $I\defeq[x-\frac\Delta2,x+\frac\Delta2)$ 上の一様分布に従う。\ref{mus:quantization-error} の 3 から、写像 $\psi(y)\defeq-e(y)$ は $y$ を $\Delta\mathbb Z$ の元だけ平行移動して $J\defeq[-\frac\Delta2,\frac\Delta2)$ に移す。$I$ は長さ $\Delta$ の半開区間なので、$I$ は高々二つの区間 $I_{1},I_{2}$ に分かれ、$\psi$ は各 $I_{l}$ の上で一定の平行移動 $y\mapsto y-j_{l}\Delta$ で、像 $\psi(I_{1})$、$\psi(I_{2})$ は $J$ を交わらずに覆う（$\psi$ は $I$ から $J$ への全単射である。単射性は \ref{mus:quantization-error} の 3 の一意性から、全射性は $J$ の各点の $\Delta\mathbb Z$ による平行移動がちょうど一つ $I$ に入ることから従う）。平行移動はルベーグ測度を保つので、$J$ のボレル集合 $A'$ について $\lambda(\psi^{-1}(A'))=\lambda(A')$ で、$\psi(x+U)$ は $J$ 上の一様分布に従う。$e(x+U)=-\psi(x+U)$ で、$-J=(-\frac\Delta2,\frac\Delta2]$ なので主張が従う。
+
+**Step 2（独立性と分布）.** 【主張：1。】 $X$ と $U$ が独立なので、$(X,U)$ の分布は分布の積であり、フビニの定理から、ボレル集合 $B\subset\mathbb R$ と $A\subset(-\frac\Delta2,\frac\Delta2]$ について次が成り立つ。
+$$
+\mathbb P(X\in B,\ E\in A)=\int_{B}\mathbb P(e(x+U)\in A)\,\mathbb P_{X}(dx)=\frac{\lambda(A)}{\Delta}\,\mathbb P(X\in B).
+$$
+最後の等号は Step 1 による。$B=\mathbb R$ とおくと $\mathbb P(E\in A)=\lambda(A)/\Delta$ で、$E$ は一様分布に従い、上の式は $\mathbb P(X\in B,E\in A)=\mathbb P(X\in B)\mathbb P(E\in A)$、すなわち独立性を表す。
+
+**Step 3（2）.** 【主張：平均と分散。】 1 から $\mathbb E[E]=\frac1\Delta\int_{-\Delta/2}^{\Delta/2}s\,ds=0$、$\mathbb E[E^{2}]=\frac1\Delta\int_{-\Delta/2}^{\Delta/2}s^{2}ds=\frac1\Delta\cdot\frac{2}{3}\bigl(\frac\Delta2\bigr)^{3}=\frac{\Delta^{2}}{12}$ である。
+
+**Step 4（3）.** 【主張：減算しない場合の平均。】 $Q(x+U)=x+U+e(x+U)$ で、$\mathbb E[U]=0$、Step 1 から $e(x+U)$ は $(-\frac\Delta2,\frac\Delta2]$ 上の一様分布に従うので $\mathbb E[e(x+U)]=0$ である。したがって $\mathbb E[Q(x+U)]=x$ である。
+
+::: hypcheck
+- Step 1 で $U$ の分布が刻み幅 $\Delta$ とちょうど同じ幅の一様分布であることを使った。幅が $\Delta$ と異なると、$x+U$ の範囲が $\Delta$ の周期と合わず、結論は一般に成り立たない。
+- Step 2 で $X$ と $U$ の独立性を使った。$X$ の分布については何も仮定していない。
+:::
+:::
+
+## 信号対雑音比 {#mus:sec-qt-snr}
+
+::: proposition 正弦波の信号対雑音比 {#mus:quantization-snr keywords="for a sine of amplitude A (time-average power A^2/2) and error variance Delta^2/12 with Delta = 2A/2^b, SNR = (3/2) 2^{2b}, i.e. 10 log10(3/2) + 20 b log10 2 = 1.761 + 6.021 b dB; 98.09 dB for b = 16, 146.25 dB for b = 24" index="信号対雑音比|しんごうたいざつおんひ" refname="正弦波の信号対雑音比"}
+振幅 $A$ の正弦波 $x(t)=A\sin(2\pi f_{0}t+\phi)$ の時間平均パワー $P_{x}\defeq\frac{1}{T_{0}}\int_{0}^{T_{0}}x(t)^{2}dt$（$T_{0}=1/f_{0}$）と、分散 $\frac{\Delta^{2}}{12}$ の誤差について、$\Delta=2A/2^{b}$ のとき次が成り立つ。
+$$
+\frac{P_{x}}{\Delta^{2}/12}=\frac32\cdot2^{2b},\qquad10\log_{10}\Bigl(\frac32\cdot2^{2b}\Bigr)=10\log_{10}\frac32+20b\log_{10}2.
+$$
+数値では、これは約 $1.761+6.021b$ デシベルで、$b=16$ で約 $98.09$、$b=24$ で約 $146.25$ デシベルである。
+:::
+
+::: proof
+**Step 1（信号のパワー）.** 【主張：$P_{x}=A^{2}/2$。】 $\sin^{2}\theta=\frac{1-\cos2\theta}{2}$ で、$\cos(4\pi f_{0}t+2\phi)$ の一周期 $T_{0}$ にわたる積分は（二周期分なので）$0$ である。したがって $P_{x}=\frac{A^{2}}{T_{0}}\cdot\frac{T_{0}}{2}=\frac{A^{2}}{2}$ である。
+
+**Step 2（比）.** 【主張：公式。】 $\Delta^{2}/12=\frac{4A^{2}}{12\cdot2^{2b}}=\frac{A^{2}}{3\cdot2^{2b}}$ なので、比は $\frac{A^{2}}{2}\cdot\frac{3\cdot2^{2b}}{A^{2}}=\frac32\cdot2^{2b}$ である。対数をとると第 2 式になる。
+
+::: hypcheck
+- 誤差の分散が $\Delta^{2}/12$ であることは、ディザを加えて後で引く場合は \ref{mus:subtractive-dither} の 2 で証明した。ディザを使わない場合は、これはモデルの仮定である。
+- 正弦波がディザを加えた後も量子化の範囲に収まることを暗に仮定している（範囲の外では切り詰めが起こる）。
+:::
+:::
+
+::: intuition
+1 ビット増やすと刻み幅が半分になり、誤差のパワーは $\frac14$ 倍、すなわち約 6 デシベル下がる。音楽 CD の 16 ビットで約 98 デシベルという値は、最大振幅の正弦波と量子化雑音の比で、実際に聞こえる雑音の大きさは再生の音量や雑音の周波数分布にもよる。
+:::
+
+## 実験との整合と反証可能性 {#mus:sec-qt-experiment}
+
+文献の情報は 2026-12-19 にウェブ検索で確かめた範囲で書き、確認の範囲を明記した。
+
+**一様雑音のモデルの適用条件.** B. Widrow と I. Kollár『Quantization Noise』（Cambridge University Press、2008 年）は、量子化の誤差を入力と独立な一様分布の加法的雑音とみなすモデルが成り立つための入力の条件（量子化定理）を与えている（出版社の章の抄録と著者のウェブページの説明で確認。定理の正確な仮定は確認していない）。このページの \ref{mus:subtractive-dither} は、入力の条件の代わりにディザを使って、モデルを厳密に成り立たせる場合である。
+
+**ディザの理論.** S. P. Lipshitz、R. A. Wannamaker、J. Vanderkooy「Quantization and Dither: A Theoretical Survey」（Journal of the Audio Engineering Society 40(5), 355–375、1992 年）は、減算型と非減算型のディザの系で、誤差と出力の統計的性質を一次と二次の統計量で調べている（AES 電子図書館の書誌と抄録で確認。本文は確認していない）。非減算型ディザで、三角分布のディザを使うと誤差の平均と分散が入力によらなくなることがこの分野で知られているが、このページでは証明しない。
+
+**知覚との関係.** ディザを加えると雑音の全体のパワーは増えるが、誤差が信号に依存する歪みから信号に依存しない雑音に変わり、聴感上は好ましいとされることが多い（一般にこう言われているが、このページでは聴取実験の文献を確認していない）。
+
+**反証の形.** \ref{mus:subtractive-dither} は確率論の定理で、計算機での模擬実験（多数の乱数での誤差のヒストグラム）で確かめられる。ディザのない量子化で誤差が入力に依存することは、\ref{mus:quantization-error} の 4（小さな信号が消える）が示す反例である。
+
+## 問題 {#mus:sec-qt-problems}
+
+::: problem {#mus:prob-qt-small-signal}
+$\Delta=1$ とし、一定の入力 $x=0.3$ を考える。ディザなしの出力、減算型ディザの出力 $Q(x+U)-U$ の平均、非減算型ディザの出力 $Q(x+U)$ の分布をそれぞれ求めよ。
+:::
+
+::: solution
+ディザなしでは \ref{mus:quantization-error} の 4 から $Q(0.3)=0$ で、入力の情報は失われる。減算型では \ref{mus:subtractive-dither} の 1、2 から出力は $0.3+E$ で、平均は $0.3$ である。非減算型では $x+U$ は $[-0.2,0.8)$ 上で一様で、$Q(x+U)$ は $x+U<0.5$ のとき $0$、$x+U\ge0.5$ のとき $1$ なので、$\mathbb P(Q=1)=0.3$、$\mathbb P(Q=0)=0.7$ である。平均は $0.3$ で、\ref{mus:subtractive-dither} の 3 と合う。
+:::
+
+::: problem {#mus:prob-qt-bits}
+信号対雑音比を $120$ デシベル以上にするには、\ref{mus:quantization-snr} のモデルで何ビット必要か。
+:::
+
+::: solution
+$1.761+6.021b\ge120$ は $b\ge(120-1.761)/6.021\approx19.64$ と同値なので、$20$ ビット必要である。$b=20$ では約 $122.17$ デシベル、$b=19$ では約 $116.15$ デシベルである。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{mus:subtractive-dither} は入力 $X$ の分布について何も仮定しない。また、標本化された信号の各標本に独立なディザを使えば、誤差の列は独立同分布の一様な列になる（ここでは証明しない）。\ref{mus:quantization-snr} の数値は、正弦波の振幅が量子化の範囲いっぱいである場合のもので、小さな振幅では比は振幅の二乗に比例して下がる。
+
+**変形と一般化.** 誤差を周波数の上で可聴域の感度の低い帯域に寄せる「ノイズ・シェーピング」は、オーバーサンプリング（\ref{mus:page-aliasing}）と組み合わせて使われる（ここでは扱わない）。対数的な量子化（μ 則など）は、小さな信号の相対誤差を小さくするために電話の音声で使われてきた（ここでは扱わない）。
+
+**高い視点から.** 一様な量子化の誤差は、実数を円周 $\mathbb R/\Delta\mathbb Z$ の点として見たときの「位置」の情報で、減算型ディザは円周上の一様分布（ハール測度）を足すことで、どの点から出発しても一様分布になるという性質（ハール測度の平行移動不変性）を使っている。比喩で言えば、ルーレットの盤を一様にでたらめに回してから球の位置を読めば、最初にどこに球を置いても読みは一様にばらつく、ということである。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
