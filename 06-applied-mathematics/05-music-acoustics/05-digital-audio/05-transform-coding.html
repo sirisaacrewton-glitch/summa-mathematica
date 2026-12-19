@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>変換符号化と圧縮 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/05-music-acoustics/05-digital-audio/05-transform-coding.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 変換符号化と圧縮 {#mus:page-transform-coding keywords="transform coding, high-resolution distortion model D_i = c sigma_i^2 2^{-2 b_i}, optimal bit allocation b_i = B/n + (1/2) log2(sigma_i^2 / G) by the AM-GM inequality, geometric mean G, coding gain A/G >= 1, orthogonal transforms preserve total variance and mean squared error, Karhunen-Loeve transform maximizes coding gain via Hadamard's inequality det C <= prod c_ii, modified discrete cosine transform MDCT, time-domain aliasing cancellation TDAC, Princen-Bradley conditions w_n^2 + w_{M+n}^2 = 1 and symmetric window, sine window, critical sampling, pre-echo, MPEG-1 Audio Layer III, psychoacoustic masking"}
+
+録音された音をそのまま \ref{mus:page-quantization} の一様量子化で記録すると、どの標本にも同じビット数が要る。変換符号化は、標本の列を直交変換してから量子化し、分散の大きい成分に多く、小さい成分に少なくビットを配ることで、同じ総ビット数でより小さい誤差を得る方法である。このページでは、まず誤差の模型のもとで最適なビット配分を相加相乗平均の不等式から求め、利得が「分散の相加平均と相乗平均の比」であることを示す。次に、直交変換の中でこの利得を最大にするのが共分散行列を対角化する変換（カルーネン–レーヴェ変換）であることを、アダマールの不等式から証明する。最後に、音声の符号化で広く使われる修正離散コサイン変換（MDCT）を定義し、隣り合うブロックの重ね合わせで時間領域の折り返しが打ち消され、入力が完全に復元されることを証明する。
+
+## 記法と定義の確認 {#mus:sec-tc-notation}
+
+::: notation
+- $\log_{2}$ は 2 を底とする対数、$\ln$ は自然対数である。
+- ベクトル $v\in\mathbb R^{n}$ の長さを $\abs v\defeq(\sum_{i}v_{i}^{2})^{1/2}$ と書く。$n$ 次の実正方行列 $Q$ が**直交行列**であるとは ${}^{t}QQ=I$ のことで、このとき $\abs{Qv}=\abs v$ である。
+- 正の数 $a_{1},\dots,a_{n}$ の相加平均を $A(a)\defeq\frac1n\sum_{i}a_{i}$、相乗平均を $G(a)\defeq(\prod_{i}a_{i})^{1/n}$ と書く。
+- 確率変数の期待値を $E$ で表す。平均 $0$ の確率ベクトル $x\in\mathbb R^{n}$ の共分散行列を $C\defeq(E[x_{i}x_{j}])_{i,j}$ と書く。
+- $\delta_{ij}$ は $i=j$ で $1$、それ以外で $0$ をとる記号である。
+:::
+
+## 相加相乗平均の不等式 {#mus:sec-tc-amgm}
+
+::: lemma 相加相乗平均の不等式 {#mus:tc-am-gm keywords="for positive a_1, ..., a_n, G(a) <= A(a), with equality if and only if all a_i are equal; proof from ln t <= t - 1" index="相加相乗平均の不等式|そうかそうじょうへいきんのふとうしき" refname="相加相乗平均の不等式"}
+正の数 $a_{1},\dots,a_{n}$ について $G(a)\le A(a)$ であり、等号はすべての $a_{i}$ が等しいときに限る。
+:::
+
+::: proof
+**Step 1（対数の不等式）.** 【主張：$t>0$ で $\ln t\le t-1$、等号は $t=1$ に限る。】 $f(t)\defeq t-1-\ln t$ とおくと $f'(t)=1-\frac1t$ で、$f'$ は $0<t<1$ で負、$t>1$ で正である。よって $f$ は $(0,1]$ で狭義減少、$[1,\infty)$ で狭義増加で、$f(1)=0$ から $t\ne1$ で $f(t)>0$ である。
+
+**Step 2（和をとる）.** 【主張：$\prod_{i}a_{i}\le A^{n}$。】 $A\defeq A(a)>0$ とし、Step 1 を $t=a_{i}/A$ に使って $i$ について和をとると、次を得る。
+$$
+\sum_{i=1}^{n}\ln\frac{a_{i}}{A}\le\sum_{i=1}^{n}\Bigl(\frac{a_{i}}{A}-1\Bigr)=\frac{nA}{A}-n=0.
+$$
+左辺は $\ln\bigl(\prod_{i}a_{i}/A^{n}\bigr)$ なので $\prod_{i}a_{i}\le A^{n}$、すなわち $G(a)\le A$ である。
+
+**Step 3（等号）.** 【主張：等号はすべて等しいときに限る。】 等号が成り立てば、Step 2 の各項で Step 1 の等号が成り立つので $a_{i}/A=1$ である。逆にすべて等しければ両辺は明らかに等しい。
+
+::: hypcheck
+- Step 1 で $t>0$ を使った（$a_{i}>0$ と $A>0$ から $a_{i}/A>0$）。
+:::
+:::
+
+::: intuition
+相乗平均は「掛け算の意味での平均」で、ばらつきがあると相加平均より小さくなる。変換符号化の利得は、まさにこの差から生まれる。
+:::
+
+## 最適なビット配分 {#mus:sec-tc-allocation}
+
+::: definition 高分解能の誤差模型 {#mus:tc-distortion-model keywords="n components with variances sigma_i^2 > 0 quantized with b_i bits (b_i real); distortion D_i = c sigma_i^2 2^{-2 b_i} with a common constant c > 0; total budget sum b_i = B; with subtractive dither and loading factor k, c = k^2/3" index="ビット配分|びっとはいぶん, 変換符号化|へんかんふごうか" refname="高分解能の誤差模型"}
+分散 $\sigma_{1}^{2},\dots,\sigma_{n}^{2}>0$ の $n$ 個の成分を、それぞれ $b_{i}$ ビット（$b_{i}\in\mathbb R$）で量子化するとき、成分 $i$ の平均二乗誤差が
+$$
+D_{i}=c\,\sigma_{i}^{2}\,2^{-2b_{i}}
+$$
+で与えられると仮定する（$c>0$ はすべての成分に共通の定数）。この仮定を**高分解能の誤差模型**とよぶ。総ビット数 $B\defeq\sum_{i}b_{i}$ を固定したとき、$\sum_{i}D_{i}$ を最小にする $(b_{i})$ を求めることを**ビット配分**の問題という。
+:::
+
+::: intuition
+この模型は次の考えから来ている。成分 $i$ を範囲 $[-k\sigma_{i},k\sigma_{i})$ の $b_{i}$ ビットの一様量子化器（\ref{mus:uniform-quantizer}）で量子化すると、刻みは $\Delta_{i}=2k\sigma_{i}/2^{b_{i}}$ で、引き算型ディザー（\ref{mus:subtractive-dither}）を使えば誤差の分散は $\Delta_{i}^{2}/12=\frac{k^{2}}{3}\sigma_{i}^{2}2^{-2b_{i}}$ となる。範囲からはみ出す確率を無視すれば $c=k^{2}/3$ である。1 ビット増やすと誤差が $1/4$ になる（約 $6.02$ デシベル改善する）ことは \ref{mus:quantization-snr} と同じ現象である。
+:::
+
+::: theorem 最適なビット配分 {#mus:tc-bit-allocation keywords="under the high-resolution model with sum b_i = B, sum D_i >= n c G 2^{-2B/n} where G is the geometric mean of the variances; equality exactly when b_i = B/n + (1/2) log2(sigma_i^2/G); then every D_i equals c G 2^{-2B/n}" refname="最適なビット配分"}
+\ref{mus:tc-distortion-model} の仮定のもとで、$G\defeq G(\sigma^{2})=(\prod_{i}\sigma_{i}^{2})^{1/n}$ とおく。$\sum_{i}b_{i}=B$ を満たす任意の実数 $b_{1},\dots,b_{n}$ について
+$$
+\sum_{i=1}^{n}D_{i}\ge n\,c\,G\,2^{-2B/n}
+$$
+が成り立ち、等号は
+$$
+b_{i}=\frac Bn+\frac12\log_{2}\frac{\sigma_{i}^{2}}{G}\qquad(i=1,\dots,n)
+$$
+のときに限る。このとき各成分の誤差はすべて $cG2^{-2B/n}$ に等しい。
+:::
+
+::: proof
+**Step 1（相加相乗平均を使う）.** 【主張：下からの評価。】 $D_{i}>0$ なので \ref{mus:tc-am-gm} から $\sum_{i}D_{i}=nA(D)\ge nG(D)$ である。積を計算すると、次のとおりである。
+$$
+\prod_{i=1}^{n}D_{i}=c^{n}\Bigl(\prod_{i}\sigma_{i}^{2}\Bigr)2^{-2\sum_{i}b_{i}}=c^{n}G^{n}2^{-2B}.
+$$
+よって $G(D)=cG2^{-2B/n}$ で、主張の不等式を得る。ここで $\sum_{i}b_{i}=B$ を使った。
+
+**Step 2（等号の条件）.** 【主張：等号は主張の $b_{i}$ に限る。】 \ref{mus:tc-am-gm} の等号条件から、等号はすべての $D_{i}$ が等しいとき、すなわち $D_{i}=G(D)=cG2^{-2B/n}$ のときに限る。$c\sigma_{i}^{2}2^{-2b_{i}}=cG2^{-2B/n}$ を $b_{i}$ について解くと $2^{2b_{i}}=\frac{\sigma_{i}^{2}}{G}2^{2B/n}$、両辺の $\log_{2}$ をとって 2 で割ると主張の式になる。逆にこの $b_{i}$ は $\sum_{i}\log_{2}(\sigma_{i}^{2}/G)=\log_{2}(G^{n}/G^{n})=0$ から $\sum_{i}b_{i}=B$ を満たし、すべての $D_{i}$ を等しくする。
+
+::: hypcheck
+- Step 1 で $\sigma_{i}^{2}>0$ と $c>0$ を使った（$D_{i}>0$ でないと \ref{mus:tc-am-gm} が使えない）。
+- $b_{i}$ を実数として扱ったので、最適な $b_{i}$ が負や非整数になることがある。これは模型の範囲外で、実際の符号化では切り捨てや整数への丸めが必要になる（補足を参照）。
+:::
+:::
+
+::: intuition
+最適な配分では、どの成分の誤差も同じ大きさになる。分散が 4 倍の成分には 1 ビット多く与える（$\frac12\log_{2}4=1$）。誤差を「水位」にたとえると、すべての成分の誤差を同じ水位にそろえるのが最善である。
+:::
+
+::: definition 符号化利得 {#mus:tc-coding-gain keywords="coding gain A(sigma^2)/G(sigma^2) >= 1: ratio of the distortion of equal allocation b_i = B/n to the optimal distortion; equality iff all variances are equal" index="符号化利得|ふごうかりとく" refname="符号化利得"}
+\ref{mus:tc-distortion-model} の仮定のもとで、すべての成分に同じ $B/n$ ビットを与えたときの誤差の和と、\ref{mus:tc-bit-allocation} の最小値の比
+$$
+\frac{\sum_{i}c\sigma_{i}^{2}2^{-2B/n}}{ncG2^{-2B/n}}=\frac{A(\sigma^{2})}{G(\sigma^{2})}
+$$
+を**符号化利得**とよぶ。\ref{mus:tc-am-gm} から符号化利得は $1$ 以上で、$1$ に等しいのはすべての分散が等しいときに限る。
+:::
+
+::: example ビット配分の数値例 {#mus:tc-allocation-example keywords="variances 16, 4, 1, 1/4 with B = 8: G = 2, A = 5.3125, optimal bits 3.5, 2.5, 1.5, 0.5, coding gain 2.656 (about 4.24 dB)"}
+分散が $16,4,1,\frac14$ の 4 成分に総計 $B=8$ ビットを配る。$G=(16\cdot4\cdot1\cdot\frac14)^{1/4}=16^{1/4}=2$、$A=\frac{21.25}{4}=5.3125$ である。\ref{mus:tc-bit-allocation} の最適な配分は $b_{i}=2+\frac12\log_{2}(\sigma_{i}^{2}/2)$ で、順に $3.5,2.5,1.5,0.5$（和は $8$）である。符号化利得は $5.3125/2=2.65625$ で、デシベルでは $10\log_{10}2.65625\approx4.24$ である。
+:::
+
+## 直交変換とカルーネン–レーヴェ変換 {#mus:sec-tc-klt}
+
+::: proposition 直交変換は誤差を保つ {#mus:tc-orthogonal-preserves keywords="for y = Qx with Q orthogonal and any quantized y-hat, the reconstruction x-hat = Q^t y-hat satisfies |x-hat - x| = |y-hat - y|; the sum of variances of y equals trace C, the sum of variances of x" refname="直交変換は誤差を保つ"}
+$Q$ を $n$ 次の直交行列、$x\in\mathbb R^{n}$ を平均 $0$ で共分散行列 $C$ の確率ベクトルとし、$y\defeq Qx$ とする。
+1. $y$ の各成分を量子化した $\hat y$ から $\hat x\defeq{}^{t}Q\hat y$ と復元すると、$\abs{\hat x-x}=\abs{\hat y-y}$ である。特に、$x$ の平均二乗誤差の和 $E\abs{\hat x-x}^{2}$ は成分ごとの誤差の和 $\sum_{i}E[(\hat y_{i}-y_{i})^{2}]$ に等しい。
+2. $y$ の共分散行列は $QC\,{}^{t}Q$ で、分散の和は $\sum_{i}E[y_{i}^{2}]=\operatorname{tr}C=\sum_{i}E[x_{i}^{2}]$ である。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：誤差の長さが保たれる。】 ${}^{t}QQ=I$ から $x={}^{t}Qy$ なので、$\hat x-x={}^{t}Q(\hat y-y)$ である。${}^{t}Q$ も直交行列（$Q\,{}^{t}Q=I$ は ${}^{t}QQ=I$ と同値）なので長さを保ち、$\abs{\hat x-x}=\abs{\hat y-y}$ である。両辺を二乗して期待値をとれば後半を得る。
+
+**Step 2（2）.** 【主張：分散の和は不変。】 $E[y\,{}^{t}y]=QE[x\,{}^{t}x]\,{}^{t}Q=QC\,{}^{t}Q$ である。対角成分の和は、$\operatorname{tr}(XY)=\operatorname{tr}(YX)$ から $\operatorname{tr}(QC\,{}^{t}Q)=\operatorname{tr}(C\,{}^{t}QQ)=\operatorname{tr}C$ である。
+
+::: hypcheck
+- Step 1 で $Q$ が直交であることを使った。直交でない可逆な変換では誤差の長さが変わり、成分ごとの誤差の和は $x$ の誤差と一致しない。
+:::
+:::
+
+::: intuition
+直交変換は座標軸を回すだけなので、エネルギー（分散の和）も誤差の大きさも変えない。変えるのはエネルギーの「配り方」だけで、変換符号化の利得はその配り方の偏りから来る。
+:::
+
+::: theorem カルーネン–レーヴェ変換の最適性 {#mus:tc-klt-optimal keywords="for positive definite covariance C and orthogonal Q, the geometric mean of the diagonal of Q C Q^t is at least (det C)^{1/n} (Hadamard's inequality for positive definite matrices), with equality iff Q C Q^t is diagonal; hence the Karhunen-Loeve transform maximizes the coding gain, which equals A/(det C)^{1/n}" index="カルーネン–レーヴェ変換|かるーねんれーゔぇへんかん, アダマールの不等式|あだまーるのふとうしき" refname="カルーネン–レーヴェ変換の最適性"}
+$C$ を正定値な実対称行列とする。
+1. （アダマールの不等式）正定値な実対称行列 $S=(s_{ij})$ について $\det S\le\prod_{i}s_{ii}$ で、等号は $S$ が対角行列のときに限る。
+2. 直交行列 $Q$ について $S\defeq QC\,{}^{t}Q$ の対角成分を $\sigma_{i}^{2}(Q)\defeq s_{ii}$ とすると、$G(\sigma^{2}(Q))\ge(\det C)^{1/n}$ で、等号は $S$ が対角行列のときに限る。一方 $A(\sigma^{2}(Q))=\frac1n\operatorname{tr}C$ は $Q$ によらない。
+3. $QC\,{}^{t}Q$ を対角行列にする直交行列 $Q$ が存在し、そのような $Q$ が符号化利得を最大にする。最大値は $\frac{\operatorname{tr}C/n}{(\det C)^{1/n}}$ である。
+:::
+
+::: proof
+**Step 1（1：対角を 1 にそろえる）.** 【主張：$s_{ii}>0$ で、$P\defeq D^{-1/2}SD^{-1/2}$（$D\defeq\operatorname{diag}(s_{11},\dots,s_{nn})$）は対角成分がすべて $1$ の正定値な実対称行列。】 $S$ は正定値なので $s_{ii}={}^{t}e_{i}Se_{i}>0$（$e_{i}$ は第 $i$ 標準基底）である。$D^{-1/2}$ は対角成分 $s_{ii}^{-1/2}$ の対角行列で、$P$ は対称、$(P)_{ii}=s_{ii}^{-1/2}s_{ii}s_{ii}^{-1/2}=1$ である。$v\ne0$ なら $D^{-1/2}v\ne0$ なので ${}^{t}vPv={}^{t}(D^{-1/2}v)S(D^{-1/2}v)>0$ である。
+
+**Step 2（1：固有値で書く）.** 【主張：$\det P\le1$、等号は $P=I$ に限る。】 \ref{lin:spectral-theorem} の 3 から、直交行列 $R$ と実対角行列 $\Lambda=\operatorname{diag}(\mu_{1},\dots,\mu_{n})$ で $P=R\Lambda\,{}^{t}R$ と書ける。$Pv=\mu_{j}v$（$v=Re_{j}\ne0$）から $\mu_{j}\abs v^{2}={}^{t}vPv>0$ なので $\mu_{j}>0$ である。$\det P=\det\Lambda=\prod_{j}\mu_{j}$、$\operatorname{tr}P=\operatorname{tr}\Lambda=\sum_{j}\mu_{j}$ で、Step 1 から $\operatorname{tr}P=n$ である。\ref{mus:tc-am-gm} から $\prod_{j}\mu_{j}\le(\frac1n\sum_{j}\mu_{j})^{n}=1$ で、等号はすべての $\mu_{j}$ が等しく、和が $n$ であることから $\mu_{j}=1$、すなわち $\Lambda=I$、$P=RI\,{}^{t}R=I$ のときに限る。
+
+**Step 3（1：もとに戻す）.** 【主張：アダマールの不等式。】 $\det P=\det S/\prod_{i}s_{ii}$ なので、Step 2 から $\det S\le\prod_{i}s_{ii}$ で、等号は $P=I$ のときに限る。$P=I$ は $S=D$、すなわち $S$ が対角行列であることと同値である。
+
+**Step 4（2）.** 【主張：相乗平均の下限。】 $S=QC\,{}^{t}Q$ は正定値な実対称行列で（$v\ne0$ なら ${}^{t}Qv\ne0$ なので ${}^{t}vSv={}^{t}({}^{t}Qv)C({}^{t}Qv)>0$）、$\det S=\det Q\det C\det{}^{t}Q=\det C$（$(\det Q)^{2}=\det({}^{t}QQ)=1$）である。1 から $\prod_{i}\sigma_{i}^{2}(Q)\ge\det C$、$n$ 乗根をとって主張を得る。$A$ が $Q$ によらないことは \ref{mus:tc-orthogonal-preserves} の 2 である。
+
+**Step 5（3）.** 【主張：最大化する変換の存在。】 \ref{lin:spectral-theorem} の 3 から、直交行列 $R$ と実対角行列 $\Lambda$ で $C=R\Lambda\,{}^{t}R$ と書ける。$Q\defeq{}^{t}R$ とすれば $QC\,{}^{t}Q=\Lambda$ は対角行列である。符号化利得 $A/G$ の分子は $Q$ によらず、分母は 2 から $(\det C)^{1/n}$ 以上で、対角化する $Q$ でこの値に達するので、主張の最大値を得る。
+
+::: hypcheck
+- Step 1・Step 2 で $C$（したがって $S$、$P$）が正定値であることを使った（$s_{ii}>0$ と $\mu_{j}>0$ が要る）。半正定値で $\det C=0$ の場合は、$G\ge0$ が自明な評価になり、ある成分の分散が $0$ になる。
+- Step 2・Step 5 で \ref{lin:spectral-theorem} の 3（実対称行列の直交対角化）を使った。
+:::
+:::
+
+::: intuition
+共分散行列を対角化する変換は、相関のある成分を相関のない成分に分け、エネルギーをできるだけ少数の成分に寄せる。相加平均はエネルギーの総和で決まり、相乗平均は偏りが大きいほど小さくなるので、偏りを最大にする変換が利得を最大にする。
+:::
+
+::: example 相関のある 2 標本 {#mus:tc-two-samples keywords="C = sigma^2 [[1, rho], [rho, 1]], Q = (1/sqrt 2)[[1, 1], [1, -1]] (sum and difference) diagonalizes C with variances sigma^2 (1 + rho), sigma^2 (1 - rho); coding gain 1/sqrt(1 - rho^2), 2.294 (3.61 dB) for rho = 0.9"}
+隣り合う 2 標本 $x=(x_{1},x_{2})$ が分散 $\sigma^{2}$、相関係数 $\rho$（$\abs\rho<1$）をもつとし、$C=\sigma^{2}\begin{pmatrix}1&\rho\\\rho&1\end{pmatrix}$ とする。和と差の変換 $Q=\frac{1}{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}$ について、次が成り立つ。
+$$
+QC\,{}^{t}Q=\sigma^{2}\begin{pmatrix}1+\rho&0\\0&1-\rho\end{pmatrix}.
+$$
+$A=\sigma^{2}$、$G=\sigma^{2}\sqrt{1-\rho^{2}}$ で、\ref{mus:tc-klt-optimal} の 3 から最大の符号化利得は $1/\sqrt{1-\rho^{2}}$ である。$\rho=0.9$ では約 $2.294$（約 $3.61$ デシベル）である。
+:::
+
+## 修正離散コサイン変換 {#mus:sec-tc-mdct}
+
+音声の符号化では、ブロックの境界で生じる不連続を避けるため、隣り合うブロックが半分ずつ重なる変換が使われる。その代表が次の変換である。
+
+::: definition 修正離散コサイン変換 {#mus:mdct keywords="MDCT of a windowed block x-tilde_n = w_n x_n of length 2M: X_k = sum_{n=0}^{2M-1} x-tilde_n c_{k,n}, c_{k,n} = cos((pi/M)(n + 1/2 + M/2)(k + 1/2)), k = 0, ..., M-1; inverse y_n = (2/M) sum_k X_k c_{k,n}; output z_n = w_n y_n; blocks hop by M samples and are overlap-added" index="修正離散コサイン変換|しゅうせいりさんこさいんへんかん, MDCT|えむでぃーしーてぃー" refname="修正離散コサイン変換"}
+$M\ge1$ を整数とし、長さ $2M$ の**窓** $w=(w_{0},\dots,w_{2M-1})\in\mathbb R^{2M}$ を固定する。$n=0,\dots,2M-1$、$k=0,\dots,M-1$ について
+$$
+c_{k,n}\defeq\cos\Bigl(\frac\pi M\Bigl(n+\frac12+\frac M2\Bigr)\Bigl(k+\frac12\Bigr)\Bigr)
+$$
+とおく。長さ $2M$ のブロック $x$ について、$\tilde x_{n}\defeq w_{n}x_{n}$ とし、
+$$
+X_{k}\defeq\sum_{n=0}^{2M-1}\tilde x_{n}c_{k,n}\qquad(k=0,\dots,M-1)
+$$
+を $x$ の**修正離散コサイン変換**（MDCT）という。逆の操作として $y_{n}\defeq\frac2M\sum_{k=0}^{M-1}X_{k}c_{k,n}$、$z_{n}\defeq w_{n}y_{n}$（$n=0,\dots,2M-1$）と定める。信号 $s=(s_{j})_{j\in\mathbb Z}$ に対しては、第 $t$ ブロックを $x^{(t)}_{n}\defeq s_{tM+n}$ として、各ブロックの $z^{(t)}$ を $M$ ずつずらして足し合わせた $u_{j}\defeq\sum_{t}z^{(t)}_{j-tM}$（$0\le j-tM\le2M-1$ の $t$ についての和）を出力とする。
+:::
+
+::: intuition
+ブロックの長さは $2M$ だが、係数は $M$ 個しかない。したがって一つのブロックだけからは入力を復元できない。しかし $M$ 標本ずつ進むたびに $M$ 個の係数が得られるので、全体として係数の数は標本の数と等しい（**臨界標本化**）。失われた情報は、隣のブロックと足し合わせたときに取り戻される。
+:::
+
+::: lemma 半整数の余弦和 {#mus:tc-cosine-sum keywords="sum_{k=0}^{M-1} cos(phi (k + 1/2)) = sin(M phi) / (2 sin(phi/2)) for phi not in 2 pi Z, and M (-1)^l for phi = 2 pi l" refname="半整数の余弦和"}
+実数 $\varphi$ について $S(\varphi)\defeq\sum_{k=0}^{M-1}\cos(\varphi(k+\frac12))$ とおく。$\varphi\notin2\pi\mathbb Z$ なら $S(\varphi)=\frac{\sin(M\varphi)}{2\sin(\varphi/2)}$ で、$\varphi=2\pi l$（$l\in\mathbb Z$）なら $S(\varphi)=M(-1)^{l}$ である。
+:::
+
+::: proof
+**Step 1（$\varphi\notin2\pi\mathbb Z$）.** 【主張：等比数列の和の実部。】 $r\defeq e^{i\varphi}\ne1$ なので、次の計算ができる。
+$$
+\sum_{k=0}^{M-1}e^{i\varphi(k+\frac12)}=e^{i\varphi/2}\frac{r^{M}-1}{r-1}=\frac{e^{iM\varphi}-1}{e^{i\varphi/2}-e^{-i\varphi/2}}=\frac{e^{iM\varphi}-1}{2i\sin(\varphi/2)}.
+$$
+ここで $\sin(\varphi/2)\ne0$ である。分子は $(\cos M\varphi-1)+i\sin M\varphi$ なので、$2i\sin(\varphi/2)$ で割った実部は $\frac{\sin M\varphi}{2\sin(\varphi/2)}$ で、これが $S(\varphi)$ である。
+
+**Step 2（$\varphi=2\pi l$）.** 【主張：各項は $(-1)^{l}$。】 $\cos(2\pi l(k+\frac12))=\cos(\pi l(2k+1))=(-1)^{l(2k+1)}=(-1)^{l}$ なので、和は $M(-1)^{l}$ である。
+:::
+
+::: proposition 時間領域の折り返し {#mus:tc-tdac-aliasing keywords="sum_k c_{k,n} c_{k,m} = (M/2)(delta_{nm} - delta_{n+m, M-1} + delta_{n+m, 3M-1}); hence y_n = x-tilde_n - x-tilde_{M-1-n} for 0 <= n <= M-1 and y_n = x-tilde_n + x-tilde_{3M-1-n} for M <= n <= 2M-1" index="時間領域の折り返し|じかんりょういきのおりかえし" refname="時間領域の折り返し"}
+1. $0\le n,m\le2M-1$ について、次が成り立つ。
+$$
+\sum_{k=0}^{M-1}c_{k,n}c_{k,m}=\frac M2\bigl(\delta_{nm}-\delta_{n+m,M-1}+\delta_{n+m,3M-1}\bigr).
+$$
+2. \ref{mus:mdct} の $y$ は、$0\le n\le M-1$ で $y_{n}=\tilde x_{n}-\tilde x_{M-1-n}$、$M\le n\le2M-1$ で $y_{n}=\tilde x_{n}+\tilde x_{3M-1-n}$ である。
+:::
+
+::: proof
+**Step 1（積和の公式）.** 【主張：二つの余弦和に分かれる。】 $a_{n}\defeq n+\frac12+\frac M2$ とおくと $a_{n}-a_{m}=n-m$、$a_{n}+a_{m}=n+m+1+M$ である。$\cos\alpha\cos\beta=\frac12(\cos(\alpha-\beta)+\cos(\alpha+\beta))$ から、\ref{mus:tc-cosine-sum} の記号で次のように書ける。
+$$
+\sum_{k}c_{k,n}c_{k,m}=\frac12S\Bigl(\frac{\pi(n-m)}{M}\Bigr)+\frac12S\Bigl(\frac{\pi(n+m+1+M)}{M}\Bigr).
+$$
+
+**Step 2（第 1 項）.** 【主張：$S(\pi(n-m)/M)=M\delta_{nm}$。】 $\abs{n-m}\le2M-1$ なので、$\pi(n-m)/M\in2\pi\mathbb Z$ となるのは $n=m$ のときだけで、そのとき \ref{mus:tc-cosine-sum} から $S(0)=M$ である。それ以外では $\sin(M\cdot\pi(n-m)/M)=\sin(\pi(n-m))=0$ なので $S=0$ である。
+
+**Step 3（第 2 項）.** 【主張：$S(\pi p/M)=M(-\delta_{n+m,M-1}+\delta_{n+m,3M-1})$（$p\defeq n+m+1+M$）。】 $M+1\le p\le5M-1$ なので、$\pi p/M\in2\pi\mathbb Z$ となるのは $p=2M$（$l=1$、すなわち $n+m=M-1$）と $p=4M$（$l=2$、すなわち $n+m=3M-1$）のときだけで、\ref{mus:tc-cosine-sum} からそれぞれ $-M$ と $M$ である。それ以外では $\sin(\pi p)=0$ から $S=0$ である。Step 1〜3 を合わせて 1 を得る。
+
+**Step 4（2）.** 【主張：$y$ の式。】 定義に代入して和の順序を入れ替えると、1 から次を得る。
+$$
+y_{n}=\frac2M\sum_{m=0}^{2M-1}\tilde x_{m}\sum_{k}c_{k,m}c_{k,n}=\tilde x_{n}-[\,0\le M-1-n\,]\,\tilde x_{M-1-n}+[\,3M-1-n\le2M-1\,]\,\tilde x_{3M-1-n}.
+$$
+ここで $[\,\cdot\,]$ は条件が成り立つとき $1$、そうでないとき $0$ を表し、$m$ が $0\le m\le2M-1$ の範囲にあるときだけ項が残ることを表す。$0\le n\le M-1$ なら $M-1-n\in[0,M-1]$ で、$3M-1-n\ge2M$ は範囲外である。$M\le n\le2M-1$ なら $M-1-n<0$ は範囲外で、$3M-1-n\in[M,2M-1]$ である。
+:::
+
+::: intuition
+MDCT のあと逆変換しても入力は戻らず、ブロックの前半では「入力から、前半を左右反転したもの」を引いたもの、後半では「入力に、後半を左右反転したもの」を足したものが出てくる。これが時間領域の折り返しである。前半と後半で符号が逆であることが、次の定理で打ち消しに使われる。
+:::
+
+::: theorem 時間領域の折り返しの打ち消し（TDAC） {#mus:tc-tdac keywords="overlap-add output u_{tM+n} = (w_n^2 + w_{M+n}^2) s_{tM+n} + (w_{M+n} w_{2M-1-n} - w_n w_{M-1-n}) s_{tM+M-1-n}; perfect reconstruction iff (i) w_n^2 + w_{M+n}^2 = 1 and (ii) w_{M+n} w_{2M-1-n} = w_n w_{M-1-n} for n != M-1-n; a symmetric window satisfies (ii); Princen-Bradley 1986" index="時間領域の折り返しの打ち消し|じかんりょういきのおりかえしのうちけし, TDAC|てぃーでぃーえーしー, 完全再構成|かんぜんさいこうせい" refname="TDAC"}
+\ref{mus:mdct} の記号で、$0\le n\le M-1$ と整数 $t$ について次が成り立つ。
+$$
+u_{tM+n}=\bigl(w_{n}^{2}+w_{M+n}^{2}\bigr)s_{tM+n}+\bigl(w_{M+n}w_{2M-1-n}-w_{n}w_{M-1-n}\bigr)s_{tM+M-1-n}.
+$$
+したがって、窓が次の二条件を満たせば、すべての信号 $s$ について $u=s$（**完全再構成**）である。
+- (i) $w_{n}^{2}+w_{M+n}^{2}=1$（$0\le n\le M-1$）。
+- (ii) $w_{M+n}w_{2M-1-n}=w_{n}w_{M-1-n}$（$0\le n\le M-1$）。
+
+特に、窓が対称（$w_{i}=w_{2M-1-i}$）なら (ii) は自動的に成り立つ。逆に、すべての信号で $u=s$ なら、$n\ne M-1-n$ を満たす $n$ について (i) と (ii) が成り立つ。
+:::
+
+::: proof
+**Step 1（どのブロックが寄与するか）.** 【主張：$u_{tM+n}=z^{(t)}_{n}+z^{(t-1)}_{M+n}$。】 $j=tM+n$（$0\le n\le M-1$）について、$0\le j-t'M\le2M-1$ を満たす整数 $t'$ は $t'=t$（位置 $n$）と $t'=t-1$（位置 $M+n$）の二つだけである。
+
+**Step 2（第 $t$ ブロックの寄与）.** 【主張：$z^{(t)}_{n}=w_{n}^{2}s_{tM+n}-w_{n}w_{M-1-n}s_{tM+M-1-n}$。】 \ref{mus:tc-tdac-aliasing} の 2（前半）から $y^{(t)}_{n}=\tilde x^{(t)}_{n}-\tilde x^{(t)}_{M-1-n}=w_{n}s_{tM+n}-w_{M-1-n}s_{tM+M-1-n}$ で、$w_{n}$ を掛ければよい。
+
+**Step 3（第 $t-1$ ブロックの寄与）.** 【主張：$z^{(t-1)}_{M+n}=w_{M+n}^{2}s_{tM+n}+w_{M+n}w_{2M-1-n}s_{tM+M-1-n}$。】 \ref{mus:tc-tdac-aliasing} の 2（後半）を位置 $M+n$ に使うと、$3M-1-(M+n)=2M-1-n$ なので $y^{(t-1)}_{M+n}=\tilde x^{(t-1)}_{M+n}+\tilde x^{(t-1)}_{2M-1-n}$ である。$x^{(t-1)}_{M+n}=s_{(t-1)M+M+n}=s_{tM+n}$、$x^{(t-1)}_{2M-1-n}=s_{tM+M-1-n}$ なので、$w_{M+n}$ を掛けて主張を得る。
+
+**Step 4（足し合わせ）.** 【主張：出力の式と十分性。】 Step 1〜3 を足すと主張の式になる。(i) と (ii) のもとで係数は $1$ と $0$ になり、$u_{tM+n}=s_{tM+n}$ である。$t$ と $n$ は任意なので $u=s$ である。
+
+**Step 5（対称な窓）.** 【主張：対称なら (ii)。】 $w_{i}=w_{2M-1-i}$ なら $w_{2M-1-n}=w_{n}$、$w_{M+n}=w_{2M-1-(M+n)}=w_{M-1-n}$ なので、(ii) の左辺は $w_{M-1-n}w_{n}$ で右辺と等しい。
+
+**Step 6（必要性）.** 【主張：$n\ne M-1-n$ なら (i)(ii) は必要。】 $n\ne M-1-n$ なら、$s_{tM+n}=1$、それ以外の $s_{j}=0$ とした信号で出力の式から $w_{n}^{2}+w_{M+n}^{2}=1$、$s_{tM+M-1-n}=1$、それ以外を $0$ とした信号で $u_{tM+n}=0$ から (ii) を得る。
+
+::: hypcheck
+- Step 1 で、ブロックが $M$ ずつずれて長さ $2M$ であること（ちょうど 2 枚が重なること）を使った。
+- Step 6 で $n\ne M-1-n$ を使った。$M$ が奇数で $n=\frac{M-1}{2}$ のときは $s_{tM+n}$ と $s_{tM+M-1-n}$ が同じ標本なので、二つの係数の和 $w_{M+n}^{2}+w_{M+n}w_{2M-1-n}=2w_{M+n}^{2}$（$2M-1-n=M+n$ を使った）が $1$ であることだけが必要になる。
+:::
+:::
+
+::: intuition
+前のブロックの後半と今のブロックの前半は同じ標本を見ているが、逆変換で生じる「左右反転した影」の符号が逆である。窓が対称なら影の大きさがそろって打ち消し合い、窓の二乗の和が $1$ なら本体の大きさが元に戻る。
+:::
+
+::: proposition 正弦窓 {#mus:tc-sine-window keywords="sine window w_n = sin(pi (n + 1/2)/(2M)) is symmetric and satisfies w_n^2 + w_{M+n}^2 = 1, hence gives perfect reconstruction with the MDCT" index="正弦窓|せいげんまど" refname="正弦窓"}
+$w_{n}\defeq\sin\bigl(\frac{\pi(n+\frac12)}{2M}\bigr)$（$n=0,\dots,2M-1$）は、\ref{mus:tc-tdac} の (i) と対称性を満たす。したがってこの窓で MDCT は完全再構成を与える。
+:::
+
+::: proof
+**Step 1（(i)）.** 【主張：$w_{M+n}=\cos(\frac{\pi(n+\frac12)}{2M})$。】 $\frac{\pi(M+n+\frac12)}{2M}=\frac{\pi(n+\frac12)}{2M}+\frac\pi2$ と $\sin(\theta+\frac\pi2)=\cos\theta$ から従い、$\sin^{2}+\cos^{2}=1$ で (i) を得る。
+
+**Step 2（対称性）.** 【主張：$w_{2M-1-n}=w_{n}$。】 $\frac{\pi(2M-1-n+\frac12)}{2M}=\pi-\frac{\pi(n+\frac12)}{2M}$ と $\sin(\pi-\theta)=\sin\theta$ から従う。\ref{mus:tc-tdac} の Step 5 から (ii) も成り立つ。
+:::
+
+## 実験との整合と反証可能性 {#mus:sec-tc-experiment}
+
+文献の情報は 2026-12-19 にウェブ検索で確かめた範囲で書き、確認の範囲を明記した。
+
+**数学的な帰結（模型の内部で証明したこと）.**
+- \ref{mus:tc-bit-allocation} と \ref{mus:tc-klt-optimal} は、\ref{mus:tc-distortion-model} の仮定のもとでの厳密な帰結である。模型そのもの（すべての成分で同じ $c$、はみ出しの無視、実数のビット数）は近似で、低いビット数では成り立たない。
+- \ref{mus:tc-tdac} は代数的な恒等式で、量子化しなければ浮動小数点の誤差を除いて入力が厳密に戻る。正弦窓と $M=1,2,3,4,8$ でランダムな信号に対し、復元誤差が $3\times10^{-15}$ 以下であることを計算機で確かめた。
+- MDCT の係数を量子化すると、係数の誤差 $e_{k}$ は $\frac2Mw_{n}\sum_{k}e_{k}c_{k,n}$ として長さ $2M$ のブロック全体に広がる。これは定義から直ちに従う。打楽器の立ち上がりのような急な変化の前にも雑音が広がる現象は**プリエコー**とよばれ、$M$ を小さくすれば広がりは短くなる。
+
+**文献での位置づけ.**
+- TDAC は J. P. Princen と A. B. Bradley「Analysis/Synthesis Filter Bank Design Based on Time Domain Aliasing Cancellation」（IEEE Transactions on Acoustics, Speech, and Signal Processing 34(5), 1153–1161、1986 年）に遡るとされる（書誌情報と要旨で確認。本文は確認していない）。
+- MDCT の名で知られる形は、Princen・Johnson・Bradley の 1987 年の ICASSP の論文（pp. 2161–2164）で導入されたと説明されている（Wikipedia の記事による二次情報）。
+- MPEG-1 Audio（ISO/IEC 11172-3）の Layer III は、ポリフェーズのフィルタバンクと MDCT を組み合わせた混合型のフィルタバンクを使い、プリエコーを抑えるために長い窓と短い窓を切り替える、と大学の講義資料で説明されている（規格の本文は確認していない）。
+- 同じ規格は心理音響モデル 1 と 2 を参考として示し、Layer III ではモデル 2 が推奨される、と解説書で説明されている（二次情報）。
+
+**模型と知覚の食い違い.** 実際の知覚符号化では、成分の誤差の目標は $\sigma_{i}^{2}$ に比例する一定の水位ではなく、ある周波数の強い音が近くの周波数の弱い音を聞こえにくくする**同時マスキング**から見積もった閾値 $T_{i}$ である、と一般に説明されている。\ref{mus:tc-bit-allocation} の証明の考え方を「$D_{i}\le T_{i}$ を満たす最小のビット数」に置き換えると $b_{i}\approx\frac12\log_{2}(c\sigma_{i}^{2}/T_{i})$ の形になるが、マスキングの閾値の模型は心理音響の実験に基づくもので、このページでは証明しない。
+
+**決着していない点・反証の形.** ある符号化方式があるビットレートで原音と聞き分けられないかどうかは、聴取実験で決まる経験的な問題で、数学の定理からは従わない。具体的な数値は確認できた資料がないので挙げない。数学的な主張（\ref{mus:tc-bit-allocation}・\ref{mus:tc-klt-optimal}・\ref{mus:tc-tdac}）は、計算機で直接確かめられる。
+
+## 問題 {#mus:sec-tc-problems}
+
+::: problem {#mus:prob-tc-correlated}
+\ref{mus:tc-two-samples} で $\rho=0.95$ のときの最大の符号化利得をデシベルで求めよ。また、和と差の変換のかわりに恒等変換（変換しない）を使うと利得はいくらか。
+:::
+
+::: solution
+$1/\sqrt{1-0.95^{2}}=1/\sqrt{0.0975}\approx3.203$ で、デシベルでは $10\log_{10}3.203\approx5.05$ である。恒等変換では二つの分散がともに $\sigma^{2}$ で $A=G$ なので、利得は $1$（$0$ デシベル）である。
+:::
+
+::: problem {#mus:prob-tc-mdct-one}
+$M=1$ の MDCT を具体的に書き、\ref{mus:tc-tdac-aliasing} の 2 を直接確かめよ。さらに、$M=1$ で完全再構成を与える窓 $(w_{0},w_{1})$ の条件を求め、正弦窓がそれを満たすことを確かめよ。
+:::
+
+::: solution
+$M=1$ では $c_{0,n}=\cos(\pi(n+1)/2)$ で、$c_{0,0}=0$、$c_{0,1}=-1$ である。よって $X_{0}=-\tilde x_{1}$、$y_{0}=2X_{0}c_{0,0}=0$、$y_{1}=2X_{0}c_{0,1}=2\tilde x_{1}$ である。\ref{mus:tc-tdac-aliasing} の 2 は $y_{0}=\tilde x_{0}-\tilde x_{0}=0$、$y_{1}=\tilde x_{1}+\tilde x_{1}=2\tilde x_{1}$ を与え、一致する。$n=0$ は $n=M-1-n$ を満たすので、\ref{mus:tc-tdac} の出力の式は $u_{t}=(w_{0}^{2}+w_{1}^{2}+w_{1}^{2}-w_{0}^{2})s_{t}=2w_{1}^{2}s_{t}$ で、完全再構成の条件は $w_{1}^{2}=\frac12$ だけである（$w_{0}$ は任意）。正弦窓は $w_{0}=\sin\frac\pi4$、$w_{1}=\sin\frac{3\pi}4=\frac{1}{\sqrt2}$ で、条件を満たす。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{mus:tc-bit-allocation} では成分の独立性も正規分布も使っていない。使ったのは誤差の模型と、誤差が足し合わされることだけである。\ref{mus:tc-orthogonal-preserves} の 1 は確率を使わない恒等式である。\ref{mus:tc-tdac} では窓が正であることも、MDCT の係数が量子化されることも使っていない。
+
+**変形と一般化.** $b_{i}\ge0$ の制約を課すと、分散が水位より小さい成分にはビットを与えない「逆注水」の形の解になる、と情報理論の教科書で説明されている（ここでは証明しない）。ガウス過程についてはレート歪み理論が同じ形の式を与える（ここでは扱わない）。正弦窓で MDCT を連ねた変換は、全体として直交変換（重なりのある直交変換、Malvar の lapped orthogonal transform）になる、と一般に説明されている（ここでは証明しない）。そうであれば \ref{mus:tc-orthogonal-preserves} と同じ理由で、係数の量子化誤差の和と復元の誤差の和が一致する。窓の条件 (i) を満たす別の窓として、Kaiser–Bessel 由来の窓などが実用されている（ここでは扱わない）。
+
+**高い視点から.** 変換符号化の利得は、正定値行列の上の二つの関数、トレース（相加平均）と行列式（相乗平均）の比で、直交群の作用 $C\mapsto QC\,{}^{t}Q$ はトレースと行列式を保つが対角成分を変える。対角成分の積が最小になるのは、軌道の中で対角行列（固有値）に達したときである。TDAC は、一つのブロックでは単射でない写像 $\mathbb R^{2M}\to\mathbb R^{M}$ を、隣り合うブロックで組み合わせると全体として可逆になるという、「局所的には情報が欠けているが、大域的には欠けていない」構造である。比喩で言えば、半分ずつ重なった瓦を一枚ずつ見ると下の半分が隠れているが、屋根全体では隠れた部分がちょうど隣の瓦で見えている。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
