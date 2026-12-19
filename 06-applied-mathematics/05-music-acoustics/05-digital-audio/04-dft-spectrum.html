@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>離散フーリエ変換とスペクトル | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/05-music-acoustics/05-digital-audio/04-dft-spectrum.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 離散フーリエ変換とスペクトル {#mus:page-dft-spectrum keywords="DFT of a sampled complex sinusoid e^{2 pi i nu j/N}, Dirichlet kernel D_N(x) = sum_{j<N} e^{2 pi i x j/N}, |D_N(x)| = |sin(pi x)|/|sin(pi x/N)|, integer bins give a single nonzero coefficient, non-integer bins leak into every bin with |D_N(x)| <= N/(2|x|), Hann window w_j = sin^2(pi j/N) acts as the kernel (-1/4, 1/2, -1/4), closed form of the Hann leakage and the bound pi^2 N / (16 |x| (x^2 - 1)), frequency resolution f_s/N, zero padding samples the DTFT, Harris 1978"}
+
+録音された音の振動数の成分を調べるには、有限個の標本に \ref{num:dft}（DFT）を施す。このページでは、標本化された正弦波の DFT を正確に計算し、振動数が DFT の格子（$f_{s}/N$ の整数倍）に乗っていれば成分はただ一つの係数に集まるが、乗っていなければすべての係数に広がる（スペクトル漏れ）ことを示す。漏れの大きさはディリクレ核で与えられ、格子からの距離に反比例してしか減らない。次に、ハン窓を掛けると、漏れが距離の三乗に反比例して減ることを、閉じた式と不等式で証明する。最後に、周波数分解能とゼロ詰めの意味を確かめる。
+
+## 記法と定義の確認 {#mus:sec-df-notation}
+
+::: notation
+- $N\ge2$ を標本の数、$\omega\defeq\omega_{N}=e^{2\pi i/N}$ とし、$y\in\mathbb C^{N}$ の DFT を $\hat y_{k}=\sum_{j=0}^{N-1}y_{j}\omega^{-jk}$（\ref{num:dft}）とする。添字は $N$ を法として読む。
+- 標本化周波数を $f_{s}$ とすると、振動数 $f$ の正弦波の標本は $e^{2\pi ifj/f_{s}}=e^{2\pi i\nu j/N}$（$\nu\defeq fN/f_{s}$）と書ける。$\nu$ を**ビン単位の振動数**とよぶ。
+:::
+
+## 正弦波の DFT とディリクレ核 {#mus:sec-df-dirichlet}
+
+::: definition 離散のディリクレ核 {#mus:dirichlet-kernel-dft keywords="D_N(x) = sum_{j=0}^{N-1} e^{2 pi i x j/N} for real x; D_N(x) = N if x in N Z and (e^{2 pi i x} - 1)/(e^{2 pi i x/N} - 1) otherwise" index="離散のディリクレ核|りさんのでぃりくれかく, スペクトル漏れ|すぺくとるもれ" refname="離散のディリクレ核"}
+実数 $x$ について $D_{N}(x)\defeq\sum_{j=0}^{N-1}e^{2\pi ixj/N}$ と定める。
+:::
+
+::: proposition 正弦波の DFT {#mus:sinusoid-dft keywords="for y_j = e^{2 pi i nu j/N}, hat y_k = D_N(nu - k); if nu is an integer, hat y_k = N for k = nu mod N and 0 otherwise; if nu is not an integer, every hat y_k is nonzero, |hat y_k| = |sin(pi(nu - k))| / |sin(pi(nu - k)/N)|, and |D_N(x)| <= N/(2|x|) for 0 < |x| <= N/2" refname="正弦波の DFT"}
+$y_{j}\defeq e^{2\pi i\nu j/N}$（$\nu\in\mathbb R$）とする。
+1. $\hat y_{k}=D_{N}(\nu-k)$ である。
+2. $x\in N\mathbb Z$ なら $D_{N}(x)=N$、そうでなければ $D_{N}(x)=\frac{e^{2\pi ix}-1}{e^{2\pi ix/N}-1}$ で、$\abs{D_{N}(x)}=\frac{\abs{\sin\pi x}}{\abs{\sin(\pi x/N)}}$ である。
+3. $\nu$ が整数なら、$\hat y_{k}$ は $k\equiv\nu\pmod N$ で $N$、それ以外で $0$ である。$\nu$ が整数でなければ、すべての $k$ で $\hat y_{k}\ne0$ である。
+4. $0<\abs x\le N/2$ なら $\abs{D_{N}(x)}\le\frac{N}{2\abs x}$ である。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：DFT は核の値。】 $\hat y_{k}=\sum_{j}e^{2\pi i\nu j/N}e^{-2\pi ijk/N}=\sum_{j}e^{2\pi i(\nu-k)j/N}=D_{N}(\nu-k)$ である。
+
+**Step 2（2）.** 【主張：閉じた式。】 $r\defeq e^{2\pi ix/N}$ とおく。$x\in N\mathbb Z$ なら $r=1$ で和は $N$ である。そうでなければ $r\ne1$ で、等比数列の和から $D_{N}(x)=\frac{r^{N}-1}{r-1}=\frac{e^{2\pi ix}-1}{e^{2\pi ix/N}-1}$ である。$\abs{e^{i\theta}-1}=2\abs{\sin(\theta/2)}$ から絶対値の式を得る。
+
+**Step 3（3）.** 【主張：整数と非整数の場合。】 $\nu$ が整数なら、$\nu-k\in N\mathbb Z$ は $k\equiv\nu$ と同値で、そのとき $N$、そうでなければ $\nu-k$ は $N$ の倍数でない整数で $\sin\pi(\nu-k)=0$ から $0$ である。$\nu$ が整数でなければ、$\nu-k$ は整数でなく、$\sin\pi(\nu-k)\ne0$ なので 2 から $\hat y_{k}\ne0$ である。
+
+**Step 4（4）.** 【主張：$1/\abs x$ の評価。】 $0\le\theta\le\frac\pi2$ で $\sin\theta\ge\frac{2}{\pi}\theta$（$\sin$ はこの区間で凹で、両端で直線 $\frac2\pi\theta$ と一致するから）。$0<\abs x\le N/2$ なら $\abs{\pi x/N}\le\frac\pi2$ なので $\abs{\sin(\pi x/N)}\ge\frac{2\abs x}{N}$ である。$x\in N\mathbb Z$ はこの範囲で起こらないので 2 が使え、$\abs{D_{N}(x)}\le\frac{1}{2\abs x/N}=\frac{N}{2\abs x}$ である。
+
+::: hypcheck
+- Step 4 で、$x$ を $N$ を法として $\abs x\le N/2$ の代表元にとった（$D_{N}$ は周期 $N$ をもつ）。
+:::
+:::
+
+::: intuition
+DFT は、$N$ 個の標本の区間にちょうど整数回振動する正弦波だけを「基底」として持っている。振動数が格子に乗った正弦波は一つの基底と一致するのでただ一本の線になるが、格子からずれた正弦波は区間の端で不連続につながる周期関数とみなされ、その不連続が全ての振動数に漏れを生む。漏れは格子からの距離 $\abs x$ に反比例してしか減らない。
+:::
+
+## 窓関数 {#mus:sec-df-window}
+
+::: definition ハン窓 {#mus:hann-window keywords="Hann window w_j = sin^2(pi j/N) = 1/2 - omega^j/4 - omega^{-j}/4; the DFT of the windowed signal is (1/2) hat y_k - (1/4) hat y_{k-1} - (1/4) hat y_{k+1}" index="窓関数|まどかんすう, ハン窓|はんまど" refname="ハン窓"}
+$w_{j}\defeq\sin^{2}(\pi j/N)$（$j=0,\dots,N-1$）を**ハン窓**とよぶ。標本 $y$ に窓を掛けた列 $(w_{j}y_{j})_{j}$ の DFT を $\widehat{(wy)}_{k}$ と書く。
+:::
+
+::: theorem ハン窓の漏れ {#mus:hann-leakage keywords="for y_j = e^{2 pi i nu j/N}, the Hann-windowed DFT is H_N(nu - k) with H_N(x) = D_N(x)/2 - D_N(x+1)/4 - D_N(x-1)/4; for integer nu it has three nonzero bins N/2, -N/4, -N/4; for non-integer x, |H_N(x)| = |sin(pi x)| sin^2(pi/N) |cos(pi x/N)| / (2 |sin(pi x/N) sin(pi(x+1)/N) sin(pi(x-1)/N)|), and |H_N(x)| <= pi^2 N / (16 |x| (x^2 - 1)) for 1 < |x| <= N/2 - 1" refname="ハン窓の漏れ"}
+$y_{j}=e^{2\pi i\nu j/N}$ とし、$H_{N}(x)\defeq\frac12D_{N}(x)-\frac14D_{N}(x+1)-\frac14D_{N}(x-1)$ とおく。
+1. $\widehat{(wy)}_{k}=H_{N}(\nu-k)$ である。
+2. $\nu$ が整数なら、$\widehat{(wy)}_{k}$ は $k\equiv\nu$ で $\frac N2$、$k\equiv\nu\pm1$ で $-\frac N4$、それ以外で $0$ である（$N\ge3$ のとき）。
+3. $x$ が整数でなければ、次が成り立つ。
+$$
+\abs{H_{N}(x)}=\frac{\abs{\sin\pi x}\,\sin^{2}(\pi/N)\,\abs{\cos(\pi x/N)}}{2\,\abs{\sin(\pi x/N)\sin(\pi(x+1)/N)\sin(\pi(x-1)/N)}}.
+$$
+4. $x$ が整数でなく $1<\abs x\le N/2-1$ なら、$\abs{H_{N}(x)}\le\frac{\pi^{2}N}{16\abs x(x^{2}-1)}$ である。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：窓は三項の畳み込み。】 $\sin^{2}\theta=\frac{1-\cos2\theta}{2}$ と $\cos\theta=\frac{e^{i\theta}+e^{-i\theta}}2$ から $w_{j}=\frac12-\frac14\omega^{j}-\frac14\omega^{-j}$ である。$\omega^{\pm j}\omega^{-jk}=\omega^{-j(k\mp1)}$ なので、$\widehat{(wy)}_{k}=\frac12\hat y_{k}-\frac14\hat y_{k-1}-\frac14\hat y_{k+1}$ である。\ref{mus:sinusoid-dft} の 1 から $\hat y_{k\mp1}=D_{N}(\nu-k\pm1)$ で、$x=\nu-k$ とおけば $H_{N}(x)$ になる。
+
+**Step 2（2）.** 【主張：整数の場合。】 \ref{mus:sinusoid-dft} の 3 から、$D_{N}(x)$（$x$ は整数）は $x\equiv0$ で $N$、それ以外で $0$ である。$N\ge3$ なら $x$、$x+1$、$x-1$ のうち $N$ の倍数は高々一つなので、主張の値を得る。
+
+**Step 3（3：代数的な恒等式）.** 【主張：$x\notin\mathbb Z$ のとき、$z\defeq e^{2\pi ix/N}$、$q\defeq\omega$ について $H_{N}(x)=(e^{2\pi ix}-1)\cdot\frac{-z(q-1)^{2}(z+1)}{4(z-1)(qz-1)(z-q)}$。】 $x$、$x\pm1$ は整数でないので $N$ の倍数でなく、\ref{mus:sinusoid-dft} の 2 と $e^{2\pi i(x\pm1)}=e^{2\pi ix}$ から、$D_{N}(x\pm1)=\frac{e^{2\pi ix}-1}{zq^{\pm1}-1}$ である。$\frac{1}{zq^{-1}-1}=\frac{q}{z-q}$ なので、$H_{N}(x)=(e^{2\pi ix}-1)\bigl(\frac{1}{2(z-1)}-\frac{1}{4(qz-1)}-\frac{q}{4(z-q)}\bigr)$ である。括弧の中を通分すると、分母は $4(z-1)(qz-1)(z-q)$、分子は次である。
+$$
+2(qz-1)(z-q)-(z-1)(z-q)-q(z-1)(qz-1).
+$$
+展開すると、第 1 項は $2qz^{2}-2q^{2}z-2z+2q$、第 2 項は $-z^{2}+(q+1)z-q$、第 3 項は $-q^{2}z^{2}+q(q+1)z-q$ で、和は $z^{2}$ の係数が $-(q-1)^{2}$、$z$ の係数が $-q^{2}+2q-1=-(q-1)^{2}$、定数項が $0$ なので、$-(q-1)^{2}z(z+1)$ である。
+
+**Step 4（3：絶対値）.** 【主張：絶対値の式。】 $\abs{e^{i\theta}-1}=2\abs{\sin(\theta/2)}$、$\abs{e^{i\theta}+1}=2\abs{\cos(\theta/2)}$、$\abs z=\abs q=1$、$\abs{z-q}=\abs{zq^{-1}-1}$ を Step 3 に使うと、分子の絶対値は $2\abs{\sin\pi x}\cdot4\sin^{2}(\pi/N)\cdot2\abs{\cos(\pi x/N)}$、分母は $4\cdot2\abs{\sin(\pi x/N)}\cdot2\abs{\sin(\pi(x+1)/N)}\cdot2\abs{\sin(\pi(x-1)/N)}$ で、約分して主張の式を得る。
+
+**Step 5（4）.** 【主張：$1/\abs x^{3}$ の評価。】 $1<\abs x\le N/2-1$ なら $\abs x$、$\abs{x\pm1}$ はいずれも $N/2$ 以下で正なので、\ref{mus:sinusoid-dft} の証明の Step 4 の不等式から $\abs{\sin(\pi t/N)}\ge2\abs t/N$（$t=x,x\pm1$）である。また $\sin(\pi/N)\le\pi/N$、$\abs{\sin\pi x}\le1$、$\abs{\cos(\pi x/N)}\le1$ である。3 に代入すると次を得る。
+$$
+\abs{H_{N}(x)}\le\frac{(\pi/N)^{2}}{2\cdot\frac{2\abs x}{N}\cdot\frac{2\abs{x+1}}{N}\cdot\frac{2\abs{x-1}}{N}}=\frac{\pi^{2}N}{16\abs x\abs{x^{2}-1}}.
+$$
+$\abs x>1$ なので $\abs{x^{2}-1}=x^{2}-1$ である。
+
+::: hypcheck
+- Step 3 で $x\notin\mathbb Z$ を使い、分母の三つの因子が $0$ でないことを確かめた。
+- Step 5 で $\abs x\le N/2-1$ を使い、$x\pm1$ にもジョルダンの不等式が使える範囲にした。
+:::
+:::
+
+::: example 漏れの数値 {#mus:leakage-numbers keywords="N = 64, nu = 10.5: rectangular |hat y_k| = 40.75, 13.59, 8.17, 3.75, 2.03, 1.18 at distances 0.5, 1.5, 2.5, 5.5, 10.5, 20.5; Hann 27.16, 5.43, 0.776, 0.0633, 0.0088, 0.0011" refname="スペクトル漏れの数値例"}
+$N=64$、$\nu=10.5$（格子の真ん中）のとき、格子からの距離 $\abs x=0.5,1.5,2.5,5.5,10.5,20.5$ の係数の絶対値を計算機で求めると、窓なしでは約 $40.75$、$13.59$、$8.17$、$3.75$、$2.03$、$1.18$、ハン窓では約 $27.16$、$5.43$、$0.776$、$0.0633$、$0.0088$、$0.0011$ である。窓なしの値は \ref{mus:sinusoid-dft} の 4 の上界 $N/(2\abs x)$（$\abs x=5.5$ で約 $5.82$）以下で、ハン窓の値は \ref{mus:hann-leakage} の 4 の上界（$\abs x=5.5$ で約 $0.245$、$\abs x=20.5$ で約 $0.0046$）以下である。ハン窓は中心の値を下げ、隣の係数への広がりを増やす代わりに、遠くへの漏れを大きく減らす。
+:::
+
+## 周波数分解能とゼロ詰め {#mus:sec-df-resolution}
+
+::: proposition 分解能とゼロ詰め {#mus:resolution-zero-padding keywords="the DFT grid spacing is f_s/N; two sinusoids with distinct integer bin frequencies are separated exactly; zero padding y to length M computes the DTFT Y(theta) = sum y_j e^{-2 pi i j theta} at theta = k/M, which interpolates the same function and does not change the underlying resolution" index="周波数分解能|しゅうはすうぶんかいのう, ゼロ詰め|ぜろづめ" refname="分解能とゼロ詰め"}
+1. DFT の係数 $\hat y_{k}$ は振動数 $kf_{s}/N$ に対応し、格子の間隔は $f_{s}/N$ である。整数 $\nu_{1}\not\equiv\nu_{2}\pmod N$ について、$y_{j}=a_{1}e^{2\pi i\nu_{1}j/N}+a_{2}e^{2\pi i\nu_{2}j/N}$ の DFT は $k\equiv\nu_{1}$ で $Na_{1}$、$k\equiv\nu_{2}$ で $Na_{2}$、それ以外で $0$ である。
+2. $M\ge N$ とし、$y$ の後ろに $0$ を $M-N$ 個付け加えた列 $\tilde y\in\mathbb C^{M}$ の DFT は、$Y(\theta)\defeq\sum_{j=0}^{N-1}y_{j}e^{-2\pi ij\theta}$ について $\hat{\tilde y}_{k}=Y(k/M)$ である。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：二つの正弦波の分離。】 DFT は線形なので、\ref{mus:sinusoid-dft} の 3 を二つの項に使い、足し合わせればよい。$\nu_{1}\not\equiv\nu_{2}$ なので、二つの係数は異なる $k$ に現れる。
+
+**Step 2（2）.** 【主張：ゼロ詰めは DTFT の標本。】 $\hat{\tilde y}_{k}=\sum_{j=0}^{M-1}\tilde y_{j}e^{-2\pi ijk/M}=\sum_{j=0}^{N-1}y_{j}e^{-2\pi ijk/M}=Y(k/M)$ である。
+
+::: hypcheck
+- 1 で、振動数が格子に乗っていることを仮定した。乗っていなければ \ref{mus:sinusoid-dft} の 3 の漏れが重なる。
+:::
+:::
+
+::: intuition
+ゼロ詰めは、同じ関数 $Y(\theta)$ をより細かい間隔で標本化して見るだけで、$Y$ そのもの（$N$ 個の標本の情報）は変わらない。二つの近い振動数を見分ける力は、記録の長さ $N/f_{s}$ 秒で決まり、間隔 $f_{s}/N$ ヘルツより近い振動数は、ゼロ詰めをしても一般には分離できない。
+:::
+
+## 実験との整合と反証可能性 {#mus:sec-df-experiment}
+
+文献の情報は 2026-12-19 にウェブ検索で確かめた範囲で書き、確認の範囲を明記した。
+
+**窓関数の文献.** F. J. Harris「On the Use of Windows for Harmonic Analysis with the Discrete Fourier Transform」（Proceedings of the IEEE 66(1), 51–83、1978 年）は窓関数の性質を比較した標準的な文献とされる。ハン窓の最大の側帯の高さは約 $-31.5$ デシベル、側帯の減衰は 1 オクターブあたり約 18 デシベルと説明されている（スタンフォード大学 CCRMA の J. O. Smith のオンライン教科書と、Harris の表を引用する講義資料で確認。Harris の論文の本文は確認していない）。1 オクターブあたり 18 デシベルは、距離が 2 倍になると振幅が約 $1/8$ になることで、\ref{mus:hann-leakage} の 4 の $1/\abs x^{3}$ の減衰と整合する（$20\log_{10}8\approx18.06$）。
+
+**音の分析での意味.** 楽音の倍音の振幅を DFT で測るとき、窓なしでは強い倍音の漏れが弱い倍音を覆い隠しうる。\ref{mus:page-timbre-spectrum} で扱った振幅スペクトル（\ref{mus:amplitude-spectrum}）を実際の録音から推定するには、窓関数の選択が結果に影響する。これは数学的な帰結で、どの窓が聴覚の分析に近いかは別の問題である（ここでは扱わない）。
+
+**反証の形.** \ref{mus:sinusoid-dft} と \ref{mus:hann-leakage} は代数的な恒等式と不等式で、計算機で直接確かめられる（\ref{mus:leakage-numbers}）。
+
+## 問題 {#mus:sec-df-problems}
+
+::: problem {#mus:prob-df-resolution}
+標本化周波数 $f_{s}=44.1$ kHz、$N=4096$ の DFT の周波数の格子の間隔を求めよ。440 Hz と 445 Hz の二つの正弦波を、格子の間隔の意味で分離するには、少なくとも何秒分の標本が必要か。
+:::
+
+::: solution
+間隔は $44100/4096\approx10.77$ Hz である。二つの振動数の差 $5$ Hz を格子の間隔以上にするには $f_{s}/N\le5$、すなわち $N\ge8820$ で、記録の長さ $N/f_{s}\ge0.2$ 秒が必要である。
+:::
+
+::: problem {#mus:prob-df-half-bin}
+\ref{mus:sinusoid-dft} の 2 を使って、$\nu=k_{0}+\frac12$（$k_{0}$ は整数）のとき、最も近い二つの係数 $\abs{\hat y_{k_{0}}}=\abs{\hat y_{k_{0}+1}}$ を求め、$N\to\infty$ で $\frac{2N}{\pi}$ に近づくことを示せ。
+:::
+
+::: solution
+$x=\pm\frac12$ で $\abs{\sin\pi x}=1$ なので、$\abs{\hat y_{k_{0}}}=\abs{D_{N}(\frac12)}=\frac{1}{\sin(\pi/(2N))}$ で、$\hat y_{k_{0}+1}$ も $\abs{D_{N}(-\frac12)}$ で同じ値である。$\sin t/t\to1$（$t\to0$）から $\frac{1}{\sin(\pi/(2N))}\cdot\frac{\pi}{2N}\to1$、すなわち値は $\frac{2N}{\pi}$ に近づく。格子に乗った場合の $N$ に比べて約 $0.637$ 倍（約 $-3.9$ デシベル）で、これは窓なしの DFT の「スカロップ損失」とよばれる。$N=64$ では約 $40.75$ で、\ref{mus:leakage-numbers} と一致する。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{mus:sinusoid-dft} と \ref{mus:hann-leakage} は複素正弦波についての恒等式で、実の正弦波 $\cos$ は二つの複素正弦波の和として、線形性から同じ議論が使える。\ref{mus:page-sampling-theorem} は使っていない。
+
+**変形と一般化.** ハン窓は $\frac12-\frac12\cos$ の形の窓の一つで、係数を変えたハミング窓などは最大の側帯を下げる代わりに遠くの減衰を遅くする（ここでは扱わない）。一般に、窓の両端での滑らかさ（何回微分まで $0$ に近づくか）が遠くの漏れの減衰の速さを決める、と一般に説明されている（ここでは証明しない）。ハン窓の三項の畳み込みは、窓の DFT が $(\dots,0,-\frac N4,\frac N2,-\frac N4,0,\dots)$ であることと \ref{num:cyclic-convolution} の双対版にあたる。
+
+**高い視点から.** DFT は巡回群 $\mathbb Z/N$ のフーリエ変換で、その基底は群の指標である。$\mathbb R$ 上の正弦波を有限の区間で切り取ることは、指標でない関数を指標で展開することで、漏れはその「群の不一致」の現れである。比喩で言えば、円周 $N$ のトラックを走る選手の位置を一周ごとに記録すると、トラックの長さと選手の歩幅が合わないとき、記録はすべての周回の位置にぼやける。窓関数は、トラックの継ぎ目での段差を滑らかにして、ぼやけを近くに閉じ込める工夫である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
