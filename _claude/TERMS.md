@@ -891,6 +891,7 @@
 
 
 
+
 | electromagnetic field 2-form / current 3-form / Lorentz boost / Lorentz invariance / field invariants | 電磁場の 2 形式 / 電流の 3 形式 / ローレンツブースト / ローレンツ不変性 / 場の不変量 | 電磁場テンソル / 4 元電流 / — / — / — | 2026-12-17（phys:page-covariant-form） |
 | electromagnetic wave / plane wave / transverse wave / polarization / circular polarization / standing wave / radiation pressure | 電磁波 / 平面波 / 横波 / 偏光 / 円偏光 / 定在波 / 放射圧 | — / — / — / 偏波 / — / 定常波 / 光圧 | 2026-12-17（phys:page-em-waves） |
 | scalar potential / gauge transformation / Lorenz gauge / d'Alembertian / retarded potential / Aharonov–Bohm effect | スカラーポテンシャル / ゲージ変換 / ローレンツゲージ / ダランベール作用素 / 遅延ポテンシャル / アハロノフ–ボーム効果 | — / — / ローレンスゲージ / ダランベルシアン / — / AB 効果 | 2026-12-17（phys:page-potentials-gauge） |
