@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>演習：高級言語と処理系 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/01-computing/02-languages/08-exercises.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 演習：高級言語と処理系 {#acs:page-exercises-languages keywords="exercises, parse trees of a+...+a in G1 counted by Catalan numbers, unambiguous grammar of nonempty palindromes, LL(1) grammar for a^n b^n, left factoring the dangling else does not give an LL(1) grammar, small-step count 2n+1 for a countdown loop, a for loop equals a while loop with a counter up to the counter variable, need and naive depth of a concrete expression, naive depth at most the number of leaves, evaluation of a typed term, an unsound typing rule for if breaks preservation and safety, order independence of reference counting, marking without mutator ends with black = reachable, cost (3^n - 1)/2 for tripling by name, a constant branch makes call-by-value diverge"}
+
+この系列（高級言語と処理系）の各ページの内容を使う演習を、ページの順に並べた。各ページの末尾の「問題」はそのページの内容の確認で、ここに集めたのは計算練習や、仮定を変えたときの振る舞いを調べるもの、二つ以上のページの道具を組み合わせるものである。難易度は ★（基本）・★★（標準）・★★★（発展）で示す。
+
+## 記法と定義の確認 {#acs:sec-elg-notation}
+
+::: notation
+- 記号と用語は、各節の見出しの下に示した対応するページの約束に従う。
+- $C_{m}\defeq\frac{1}{m+1}\binom{2m}{m}$ は第 $m$ カタラン数で、$C_{0}=1$、$C_{m+1}=\sum_{i=0}^{m}C_{i}C_{m-i}$ を満たす（ここでは証明しない。以下では漸化式のほうだけを使う）。
+:::
+
+## 文法と構文木 {#acs:sec-gr-exercises}
+
+対応するページ：\ref{acs:page-grammars}
+
+::: problem ★ 基本：回文の文法 {#acs:ex-gr-palindrome}
+文法 $S\to aSa\mid bSb\mid a\mid b\mid aa\mid bb$（$\Sigma=\{a,b\}$）は、空でない回文（逆から読んでも同じ文字列）全体を生成し、曖昧でないことを示せ。
+:::
+
+::: solution
+**生成するものは回文.** 導出の段数についての帰納法で、$S$ から導出される列は $uSu^{R}$（$u^{R}$ は $u$ の逆順）か、空でない回文であることがわかる。各規則はこの形を保つ。
+
+**回文はすべて生成される.** 長さについての帰納法で示す。長さ $1$、$2$ の回文は $a,b,aa,bb$ で、それぞれ一つの規則で得られる。長さ $3$ 以上の回文は $w=cuc$（$c\in\{a,b\}$、$u$ は長さ $1$ 以上の回文）と書け、$S\to cSc$ と帰納法の仮定から得られる。
+
+**曖昧でない.** 根が $S$ で収穫が $w$ の木（\ref{acs:parse-tree}）がただ一つであることを長さについての帰納法で示す。規則 $S\to cSc$ を根に使う木の収穫は長さ $3$ 以上で、他の規則の収穫は長さ $2$ 以下である。したがって長さ $2$ 以下では根の規則は $w$ そのもので決まり、木は一つである。長さ $3$ 以上では根の規則は $S\to cSc$ で、$c$ は $w$ の最初の文字、真ん中の部分木の収穫は $w$ の両端を除いた部分に決まり、帰納法の仮定からその部分木も一つである。
+:::
+
+::: problem ★★ 標準：和だけの式の構文木の数 {#acs:ex-gr-catalan}
+\ref{acs:expression-grammars} の文法 $G_{1}$ で、$a$ を $n$ 個（$n\ge1$）$+$ でつないだ文字列 $a+a+\cdots+a$ の、根が $E$ の構文木の数 $T(n)$ は $C_{n-1}$ であることを示せ。
+:::
+
+::: solution
+収穫に $*$ も括弧も含まれないので、根の規則は $E\to a$ か $E\to E+E$ である。$n=1$ では前者だけで $T(1)=1=C_{0}$ である。$n\ge2$ では後者で、左の部分木の収穫は最初の $k$ 個の $a$（$1\le k\le n-1$）、右は残りの $n-k$ 個である（根の $+$ がどの $+$ かで $k$ が決まる）。$k$ が違えば木は異なり、$k$ を固定すると左右の部分木は独立に選べるので、$T(n)=\sum_{k=1}^{n-1}T(k)T(n-k)$ である。帰納法の仮定 $T(j)=C_{j-1}$（$j<n$）を代入すると、$i\defeq k-1$ として $T(n)=\sum_{i=0}^{n-2}C_{i}C_{n-2-i}=C_{n-1}$ である。$n=3$ では $C_{2}=2$ で、\ref{acs:prob-gr-count-trees} の答えと一致する。
+:::
+
+## LL(1) 構文解析 {#acs:sec-ll-exercises}
+
+対応するページ：\ref{acs:page-ll-parsing}
+
+::: problem ★ 基本：$a^{n}b^{n}$ の LL(1) 文法 {#acs:ex-ll-anbn}
+文法 $S\to aSb\mid\varepsilon$ が LL(1) であることを示し、予測構文解析器を入力 $aabb$ に対して動かせ。
+:::
+
+::: solution
+$\mathrm{PRED}(S\to aSb)=\{a\}$ である。$\mathrm{PRED}(S\to\varepsilon)=\mathrm{FOLLOW}(S)$ で、$\mathrm{Fol}(S)\defeq\{b,\$\}$ は \ref{acs:follow-upper-bound} の条件を満たす（$\$\in\mathrm{Fol}(S)$ と、規則 $S\to aSb$ の $S$ について $\mathrm{FIRST}(b)=\{b\}\subset\mathrm{Fol}(S)$）。よって $\mathrm{FOLLOW}(S)\subset\{b,\$\}$ で、$\{a\}$ と交わらない。様相は $(aabb\$,S\$)$、展開して $(aabb\$,aSb\$)$、照合して $(abb\$,Sb\$)$、展開して $(abb\$,aSbb\$)$、照合して $(bb\$,Sbb\$)$、先読み $b$ で $S\to\varepsilon$ と展開して $(bb\$,bb\$)$、照合を三回して受理する。
+:::
+
+::: problem ★★ 標準：ぶら下がり else と左くくり出し {#acs:ex-ll-dangling}
+文法 $S\to iS\mid iSeS\mid o$ は LL(1) でないことを示せ。左くくり出しで $S\to iST\mid o$、$T\to eS\mid\varepsilon$ と書き換えても LL(1) にならないことを示し、その理由を \ref{acs:ll-correct} と \ref{acs:dangling-else} から説明せよ。
+:::
+
+::: solution
+初めの文法では、$S\to iS$ と $S\to iSeS$ の予測集合がともに $i$ を含む。書き換えた文法では、$\mathrm{PRED}(T\to eS)=\{e\}$、$\mathrm{PRED}(T\to\varepsilon)=\mathrm{FOLLOW}(T)$ で、$S\$\Rightarrow iST\$\Rightarrow iSeS\$\Rightarrow iiSTeS\$$ から $e\in\mathrm{FOLLOW}(T)$ なので、二つが交わる。書き換えた文法は、$iioeo$ に二つの構文木（$e$ を内側の $i$ に付けるか外側に付けるか）をもち曖昧である（\ref{acs:dangling-else} と同じ現象）。一方、\ref{acs:ll-correct} の 2 から LL(1) 文法では最左導出が一意なので、曖昧な文法は LL(1) になりえない。実際の構文解析器は、$T$ の展開で先読みが $e$ なら $T\to eS$ を選ぶ、と決めて衝突を解消することが多い（これは文法の外での取り決めである）。
+:::
+
+## 意味論とインタプリタ {#acs:sec-sem-exercises}
+
+対応するページ：\ref{acs:page-semantics}
+
+::: problem ★ 基本：数え下げのループの歩数 {#acs:ex-sem-countdown}
+$W\defeq\mathtt{while}\ x_{1}\neq0\ \mathtt{do}\ x_{1}:=x_{1}\mathbin{\dot{-}}1\ \mathtt{od}$ と $\sigma(x_{1})=n$ の状態 $\sigma$ について、$\langle W,\sigma\rangle$ から終端の構成までの $\to$ の歩数を求めよ。
+:::
+
+::: solution
+$P\defeq x_{1}:=x_{1}\mathbin{\dot{-}}1$ とする。$\sigma(x_{1})=m\ge1$ なら、$\langle W,\sigma\rangle\to\langle P;W,\sigma\rangle$（規則 5）、$\to\langle W,\sigma[x_{1}\mapsto m-1]\rangle$（規則 1 と 3）の 2 歩で $x_{1}$ が一つ減る。$x_{1}=0$ では 1 歩で終わる（規則 5）。$n$ についての帰納法で、歩数は $2n+1$ である。
+:::
+
+::: problem ★★★ 発展：for ループを while ループで書く {#acs:ex-sem-for-as-while}
+変数 $y$ は $x$ と異なり $y\notin\mathrm{var}(P)$ とする。$F\defeq\mathtt{for}\ x\ \mathtt{do}\ P\ \mathtt{od}$ と $F'\defeq(y:=x;\ \mathtt{while}\ y\neq0\ \mathtt{do}\ (P;\ y:=y\mathbin{\dot{-}}1)\ \mathtt{od})$ について、すべての状態 $\sigma$ で、$[\![F]\!](\sigma)$ と $[\![F']\!](\sigma)$ は一方が定義されることと他方が定義されることが同値で、定義されるときは $y$ 以外の変数で値が一致することを示せ。
+:::
+
+::: solution
+$Q\defeq(P;y:=y\mathbin{\dot{-}}1)$、$W\defeq\mathtt{while}\ y\neq0\ \mathtt{do}\ Q\ \mathtt{od}$ とする。状態 $\tau,\tau'$ が $y$ 以外で一致することを $\tau\approx\tau'$ と書く。
+
+**Step 1（$Q$ の働き）.** \ref{comp:L-locality} の 1 から $P$ は $y$ を変えない。2 から、$\tau\approx\tau'$ なら $[\![P]\!](\tau)$ と $[\![P]\!](\tau')$ は一方が定義されれば他方も定義され、$\mathrm{var}(P)$ 上で一致し、$\mathrm{var}(P)$ の外ではそれぞれ $\tau,\tau'$ と一致する。よって $\tau(y)=m\ge1$ のとき、$[\![Q]\!](\tau)$ は $[\![P]\!](\tau)$ と同時に定義され、$[\![Q]\!](\tau)\approx[\![P]\!](\tau)$、$[\![Q]\!](\tau)(y)=m-1$ である。
+
+**Step 2（$W$ の働き）.** $\tau(y)=m$ について、「$[\![W]\!](\tau)$ と $[\![P]\!]^{m}(\tau)$ は同時に定義され、定義されれば $[\![W]\!](\tau)\approx[\![P]\!]^{m}(\tau)$ かつ $[\![W]\!](\tau)(y)=0$」を $m$ についての帰納法で示す。$m=0$ なら $[\![W]\!](\tau)=\tau=[\![P]\!]^{0}(\tau)$ である。$m\ge1$ なら、\ref{comp:L-semantics} の規則 6 とその逆向きの読み取りから $[\![W]\!](\tau)\simeq[\![W]\!]([\![Q]\!](\tau))$ である。$\tau_{1}\defeq[\![Q]\!](\tau)$（$\tau_{1}(y)=m-1$）に帰納法の仮定を使うと、$[\![W]\!](\tau_{1})\approx[\![P]\!]^{m-1}(\tau_{1})$ である。Step 1 の $\approx$ の保存を $m-1$ 回使うと、$[\![P]\!]^{m-1}(\tau_{1})\approx[\![P]\!]^{m-1}([\![P]\!](\tau))=[\![P]\!]^{m}(\tau)$ で、定義されることも同時である。
+
+**Step 3（結論）.** $[\![F']\!](\sigma)\simeq[\![W]\!](\sigma[y\mapsto\sigma(x)])$ で、Step 2（$m=\sigma(x)$）から $\approx[\![P]\!]^{\sigma(x)}(\sigma[y\mapsto\sigma(x)])\approx[\![P]\!]^{\sigma(x)}(\sigma)$（最後は Step 1 の保存を繰り返す）。\ref{acs:denotation-adequacy} から $[\![F]\!](\sigma)\simeq\mathcal{D}[\![P]\!]^{\sigma(x)}(\sigma)=[\![P]\!]^{\sigma(x)}(\sigma)$ なので、主張が従う。$y=x$ を許すと $y:=y\mathbin{\dot{-}}1$ が $x$ を壊すので、仮定 $y\ne x$ は必要である。
+:::
+
+## 式のコンパイル {#acs:sec-cmp-exercises}
+
+対応するページ：\ref{acs:page-compilation}
+
+::: problem ★ 基本：エルショフ数と素直な深さ {#acs:ex-cmp-concrete}
+$e\defeq(u\mathbin{\dot{-}}((a*b)+(c*d)))$ について、$\mathrm{need}(e)$ と、素直なコンパイルの深さ $d(e)$ を求めよ。
+:::
+
+::: solution
+$\mathrm{need}(a*b)=\mathrm{need}(c*d)=2$ で等しいので、$\mathrm{need}((a*b)+(c*d))=3$、$\mathrm{need}(e)=\max(1,3)=3$ である。$d(a*b)=d(c*d)=2$、$d((a*b)+(c*d))=\max(2,1+2)=3$、$d(e)=\max(1,1+3)=4$ である。\ref{acs:optimal-depth} の $C^{\ast}(e)$ は右の部分式を先に計算して $\mathtt{SWAP}$ を使い、深さ $3$ を達成する。
+:::
+
+::: problem ★★ 標準：素直な深さは葉の数以下 {#acs:ex-cmp-depth-leaves}
+葉が $m$ 個の式 $e$ について $d(e)\le m$ であることを示し、等号が成り立つ例を挙げよ。
+:::
+
+::: solution
+構成に関する帰納法で示す。葉では $d=1=m$ である。$e=(e_{1}\ \mathrm{op}\ e_{2})$ で葉の数が $m_{1},m_{2}$（いずれも $1$ 以上）なら、$d(e)=\max(d(e_{1}),1+d(e_{2}))\le\max(m_{1},1+m_{2})\le m_{1}+m_{2}=m$ である（$m_{1}\ge1$ を使った）。等号の例は \ref{acs:ershov-leaves} の $R_{m}$ で、$d(R_{m})=m$ である。
+:::
+
+## 型安全性 {#acs:sec-ts-exercises}
+
+対応するページ：\ref{acs:page-type-safety}
+
+::: problem ★ 基本：型の付いた項の評価 {#acs:ex-ts-evaluate}
+$t\defeq\mathsf{pred}\ (\mathsf{succ}\ (\mathsf{if}\ \mathsf{iszero}\ \mathsf{0}\ \mathsf{then}\ \mathsf{succ}\ \mathsf{0}\ \mathsf{else}\ \mathsf{0}))$ の型を求め、評価の列を書いて \ref{acs:type-safety} と照合せよ。
+:::
+
+::: solution
+$\mathsf{iszero}\ \mathsf{0}:\mathsf{Bool}$、二つの枝はともに $\mathsf{Nat}$ なので $\mathsf{if}$ の項は $\mathsf{Nat}$、$t:\mathsf{Nat}$ である。評価は、E-Pred・E-Succ・E-If の中で E-IszeroZero を使って $\mathsf{pred}\ (\mathsf{succ}\ (\mathsf{if}\ \mathsf{true}\ \mathsf{then}\ \mathsf{succ}\ \mathsf{0}\ \mathsf{else}\ \mathsf{0}))$、E-IfTrue で $\mathsf{pred}\ (\mathsf{succ}\ (\mathsf{succ}\ \mathsf{0}))$、E-PredSucc で $\mathsf{succ}\ \mathsf{0}$ となる。最後は型 $\mathsf{Nat}$ の値（数値）で、定理と一致する。
+:::
+
+::: problem ★★ 標準：健全でない型付け規則 {#acs:ex-ts-unsound-rule}
+型付け規則 T-If を、「$t_{1}:\mathsf{Bool}$、$t_{2}:T_{2}$、$t_{3}:T_{3}$ なら $\mathsf{if}\ t_{1}\ \mathsf{then}\ t_{2}\ \mathsf{else}\ t_{3}:T_{2}$」に弱めると、保存と型安全性がともに崩れることを示せ。
+:::
+
+::: solution
+新しい規則のもとで $\mathsf{if}\ \mathsf{false}\ \mathsf{then}\ \mathsf{0}\ \mathsf{else}\ \mathsf{true}:\mathsf{Nat}$ である。これは E-IfFalse で $\mathsf{true}$ に進み、$\mathsf{true}$ の型は $\mathsf{Bool}$ だけなので、保存が崩れる。さらに $t\defeq\mathsf{succ}\ (\mathsf{if}\ \mathsf{false}\ \mathsf{then}\ \mathsf{0}\ \mathsf{else}\ \mathsf{true}):\mathsf{Nat}$ は $\mathsf{succ}\ \mathsf{true}$ に進み、これは行き詰まった項なので、型安全性も崩れる。\ref{acs:preservation} の証明の Step 2 で二つの枝の型が同じであることを使った箇所が、ちょうど成り立たなくなる。
+:::
+
+## メモリ管理と到達可能性 {#acs:sec-mm-exercises}
+
+対応するページ：\ref{acs:page-memory-management}
+
+::: problem ★ 基本：解放の順序 {#acs:ex-mm-order}
+連鎖的な解放の結果（残るオブジェクトの集合）が、解放する順序によらないことを示せ。
+:::
+
+::: solution
+\ref{acs:rc-safety} の 3 から、残る到達可能なオブジェクトはもとの到達可能なオブジェクト全体である。\ref{acs:rc-leftover} から、残るごみは「もとのヒープのごみの中の循環から辿れるごみ」全体である。どちらも、もとのヒープだけで決まり、解放の順序には依存しない。
+:::
+
+::: problem ★★ 標準：ミューテータのないマーキング {#acs:ex-mm-no-mutator}
+ミューテータの操作を行わずにマーキングの一歩だけを繰り返すと、高々 $|O|$ 回で灰がなくなり、そのとき黒のオブジェクトの全体が到達可能なオブジェクトの全体に一致することを示せ。
+:::
+
+::: solution
+マーキングの一歩ごとに灰のオブジェクトが一つ黒になり、色は戻らない（\ref{acs:tricolor-invariant}）ので、一歩は高々 $|O|$ 回しか行えず、行えなくなったとき灰はない。\ref{acs:sweep-correct} の 1 から、到達可能なオブジェクトはすべて黒である。逆に、「白でないオブジェクトは到達可能」が保たれる：初めは $r$ だけで、一歩で新たに灰になるのは灰の（したがって到達可能な）$g$ の行き先で、到達可能である。辺は変わらないので到達可能性も変わらない。ゆえに黒は到達可能である。
+:::
+
+## 評価戦略の比較 {#acs:sec-es-exercises}
+
+対応するページ：\ref{acs:page-evaluation-strategies}
+
+::: problem ★ 基本：三倍の関数の費用 {#acs:ex-es-triple}
+定義 $t(x)=(x+(x+x))$ のもとで、$a_{0}\defeq1$、$a_{n+1}\defeq t(a_{n})$ の値と、値呼び・名前呼びの導出の費用を求めよ。
+:::
+
+::: solution
+値は $3^{n}$ である。値呼びの費用は、\ref{acs:es-cost-gap} の 1 と同じ議論で $n$ である。名前呼びの費用 $N(n)$ は、本体で引数が三回使われるので $N(0)=0$、$N(n+1)=3N(n)+1$ で、帰納法から $N(n)=(3^{n}-1)/2$ である（$3\cdot\frac{3^{n}-1}{2}+1=\frac{3^{n+1}-1}{2}$）。
+:::
+
+::: problem ★★ 標準：実行されない枝の引数 {#acs:ex-es-dead-branch}
+定義 $g(x)=g(x)$、$k(x)=\mathsf{if0}\ 0\ \mathsf{then}\ 1\ \mathsf{else}\ x$ のもとで、$k(g(0))$ は名前呼びで値 $1$ をもつが、値呼びでは値をもたないことを示せ。$k$ の本体に $x$ が現れているにもかかわらずこうなる理由を述べよ。
+:::
+
+::: solution
+名前呼びでは、$b_{k}[x:=g(0)]=\mathsf{if0}\ 0\ \mathsf{then}\ 1\ \mathsf{else}\ g(0)$ で、条件 $0$ の値が $0$ なので then の枝 $1$ だけが評価され、値は $1$ である。値呼びでは、$k(g(0))$ の導出の前提に $g(0)\Downarrow_{\mathrm{V}}m$ が要るが、\ref{acs:cbv-implies-cbn} の 2 の Step 4 と同じ最短の導出の議論からそれはない。$x$ が現れるのは実行されない else の枝だけなので、名前呼びでは引数が一度も評価されない。本体に変数が「現れる」ことと、評価の中で「使われる」ことは別である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{acs:ex-sem-for-as-while} では、$P$ が停止するかどうかについて何も仮定していない（定義されることの同値性まで含めて示した）。\ref{acs:ex-mm-order} は \ref{acs:rc-leftover} の特徴づけだけを使い、解放の手続きの細部には依存しない。
+
+**変形と一般化.** \ref{acs:ex-gr-catalan} の議論は、二項演算だけからなる曖昧な文法の構文木の数が二分木の数（カタラン数）になることの例で、括弧の付け方の数え上げと同じである。\ref{acs:ex-ll-dangling} は、文法の衝突を文法の外の取り決め（優先規則）で解消するという、構文解析器の生成系で広く使われる方法の典型例である、と一般に説明されている。\ref{acs:ex-ts-unsound-rule} は、型付け規則を一つ緩めるだけで健全性が失われうることを示し、実際の言語で見つかる型の健全性の反例（\ref{acs:page-type-safety} の「実験との整合と反証可能性」）の小さな模型になっている。
+
+**高い視点から.** この系列は、プログラムを文字列として読み（文法・構文解析）、意味を与え（意味論）、別の機械の言葉に翻訳し（コンパイル）、実行前に性質を保証し（型）、実行中の資源を管理し（メモリ）、設計上の選択を比べる（評価戦略）、という処理系の流れに沿って、それぞれを証明できる命題として扱った。どの段階でも、帰納法（構造・導出・歩数）と不変条件が主役で、限界は反例の構成で示された。比喩で言えば、処理系は翻訳者・検査官・倉庫番を兼ねる一人の職人で、その仕事の一つ一つに「なぜ正しいか」の説明書が付けられる、というのがこの系列の主張である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
