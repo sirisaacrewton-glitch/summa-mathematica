@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>評価戦略の比較 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/01-computing/02-languages/07-evaluation-strategies.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 評価戦略の比較 {#acs:page-evaluation-strategies keywords="first-order functional language with numerals, addition, if0 and calls of one-argument functions, call-by-value and call-by-name big-step semantics, substitution without capture, determinism and uniqueness of derivations, substitution lemma for call-by-name, call-by-value termination implies call-by-name termination with the same value, converse fails for a constant function applied to a diverging argument, cost as number of calls, doubling function: call-by-value n calls vs call-by-name 2^n - 1 calls, ALGOL 60 call by name and value parameters, Haskell non-strict semantics and laziness"}
+
+関数を呼び出すとき、引数を先に計算してから値を渡すか（値呼び）、引数の式をそのまま渡して必要になったときに計算するか（名前呼び）は、言語ごとに異なる設計上の選択である。このページでは、自然数・足し算・条件分岐・一引数の関数呼び出しだけをもつ小さな言語に二つの評価戦略を定め、両者の関係を証明する。値呼びで値が得られるなら名前呼びでも同じ値が得られるが、逆は成り立たない。一方で、計算の手間については、名前呼びが値呼びより指数的に多くの呼び出しを必要とする例と、逆に値呼びが任意に多くの呼び出しを無駄にする例がある。言語の比較を、好みではなく証明できる命題として述べることがこのページの目的である。
+
+## 記法と定義の確認 {#acs:sec-es-notation}
+
+::: notation
+- 自然数 $n$ を表す記号（数字）も同じ文字 $n$ で書く。
+- 関数名の有限集合 $\mathcal{F}$ と、各 $f\in\mathcal{F}$ の**定義** $f(x)=b_{f}$ を固定する。本体 $b_{f}$ は、変数として $x$ だけを含む式である（これらを合わせて**プログラム**という）。
+- $e[x:=e']$ は、式 $e$ の中の $x$ をすべて式 $e'$ に置き換えた式である。式の中には変数を束縛する構文がないので、置き換えで変数の衝突は起こらない。
+:::
+
+## 言語と二つの評価戦略 {#acs:sec-es-language}
+
+::: definition 式と二つの評価 {#acs:two-strategies keywords="expressions n | x | (e1 + e2) | if0 e1 then e2 else e3 | f(e1); closed expressions; call-by-value rule: f(e1) evaluates to k if e1 evaluates to m and b_f[x := m] evaluates to k; call-by-name rule: f(e1) evaluates to k if b_f[x := e1] evaluates to k" index="値呼び|あたいよび, 名前呼び|なまえよび, 評価戦略|ひょうかせんりゃく" refname="式と二つの評価"}
+1. **式**を次の規則で帰納的に定める：数字 $n$ と変数 $x$ は式であり、$e_{1},e_{2},e_{3}$ が式で $f\in\mathcal{F}$ なら、$(e_{1}+e_{2})$、$\mathsf{if0}\ e_{1}\ \mathsf{then}\ e_{2}\ \mathsf{else}\ e_{3}$、$f(e_{1})$ は式である。変数を含まない式を**閉じた式**という。
+2. 閉じた式 $e$ と自然数 $k$ の関係 $e\Downarrow_{\mathrm{V}}k$（**値呼び**）と $e\Downarrow_{\mathrm{N}}k$（**名前呼び**）を、それぞれ次の規則で閉じた最小の関係とする（$\Downarrow$ は $\Downarrow_{\mathrm{V}}$ か $\Downarrow_{\mathrm{N}}$ のどちらか一方を表す）。
+   - (数) $n\Downarrow n$。
+   - (和) $e_{1}\Downarrow k_{1}$ かつ $e_{2}\Downarrow k_{2}$ なら $(e_{1}+e_{2})\Downarrow k_{1}+k_{2}$。
+   - (分岐) $e_{1}\Downarrow0$ かつ $e_{2}\Downarrow k$ なら $\mathsf{if0}\ e_{1}\ \mathsf{then}\ e_{2}\ \mathsf{else}\ e_{3}\Downarrow k$。$e_{1}\Downarrow m$（$m\ge1$）かつ $e_{3}\Downarrow k$ なら $\mathsf{if0}\ e_{1}\ \mathsf{then}\ e_{2}\ \mathsf{else}\ e_{3}\Downarrow k$。
+   - (呼び出し・値) $e_{1}\Downarrow_{\mathrm{V}}m$ かつ $b_{f}[x:=m]\Downarrow_{\mathrm{V}}k$ なら $f(e_{1})\Downarrow_{\mathrm{V}}k$。
+   - (呼び出し・名前) $b_{f}[x:=e_{1}]\Downarrow_{\mathrm{N}}k$ なら $f(e_{1})\Downarrow_{\mathrm{N}}k$。
+3. 導出の中で呼び出しの規則が使われる回数を、その導出の費用という。
+:::
+
+::: intuition
+値呼びでは、関数に入る前に引数を計算し、その結果の数を本体に埋め込む。名前呼びでは、引数の式を計算せずにそのまま本体に埋め込み、本体の中で必要になったところで（必要になった回数だけ）計算する。引数が一度も使われなければ一度も計算されず、二度使われれば二度計算される。
+:::
+
+::: lemma 決定性と導出の一意性 {#acs:es-determinism keywords="for each strategy, a closed expression has at most one value and at most one derivation" refname="決定性と導出の一意性"}
+どちらの戦略でも、閉じた式 $e$ について、$e\Downarrow k$ の導出は（$k$ も含めて）高々一つである。特に $e\Downarrow k$ かつ $e\Downarrow k'$ なら $k=k'$ である。
+:::
+
+::: proof
+**Step 1（導出に関する帰納法）.** 【主張：最後の規則は式の形と部分式の値で決まる。】 $e\Downarrow k$ の一つの導出に関する帰納法で、「$e$ の導出はこれ一つ」を示す。数・和・呼び出しでは、式の最も外側の形に当てはまる規則は一つだけで、前提の式も一つに決まる（値呼びでは、前提 $e_{1}\Downarrow_{\mathrm{V}}m$ の導出が帰納法の仮定から一つなので $m$ が決まり、二つ目の前提の式 $b_{f}[x:=m]$ も決まる）。帰納法の仮定から前提の導出も一つである。分岐では二つの規則があるが、$e_{1}$ の導出は帰納法の仮定から一つで、その値が $0$ かどうかで規則が一つに決まる。
+:::
+
+## 停止性と値の比較 {#acs:sec-es-termination}
+
+::: lemma 名前呼びの代入補題 {#acs:cbn-substitution keywords="if e' is closed with e' evaluating by name to m, and e has free variables among x with e[x := m] evaluating by name to k, then e[x := e'] evaluates by name to k" refname="名前呼びの代入補題"}
+$e'$ を閉じた式で $e'\Downarrow_{\mathrm{N}}m$ とする。変数として高々 $x$ を含む式 $e$ について、$e[x:=m]\Downarrow_{\mathrm{N}}k$ なら $e[x:=e']\Downarrow_{\mathrm{N}}k$ である。
+:::
+
+::: proof
+**Step 1（帰納法の枠組み）.** 【主張：導出の高さに関する帰納法を、すべての $e$ について同時に行う。】 「高さ $h$ 以下の導出 $e[x:=m]\Downarrow_{\mathrm{N}}k$ があれば $e[x:=e']\Downarrow_{\mathrm{N}}k$」を、すべての $e$（変数は高々 $x$）と $k$ について $h$ に関する帰納法で示す。$e$ の形で場合分けする。
+
+**Step 2（数と変数）.** 【主張：置き換える場所そのもの。】 $e=n$ なら両辺の式は同じ $n$ である。$e=x$ なら $e[x:=m]=m$ で、規則（数）しか当てはまらないので $k=m$ であり、$e[x:=e']=e'\Downarrow_{\mathrm{N}}m$ は仮定である。
+
+**Step 3（和と分岐）.** 【主張：前提ごとに帰納法の仮定。】 $e=(e_{1}+e_{2})$ なら、$e[x:=m]=(e_{1}[x:=m]+e_{2}[x:=m])$ の導出の前提は $e_{i}[x:=m]\Downarrow_{\mathrm{N}}k_{i}$ で、高さはより小さい。帰納法の仮定から $e_{i}[x:=e']\Downarrow_{\mathrm{N}}k_{i}$ で、規則（和）を使う。分岐も同じである（条件の値が同じなので、同じ規則が使える）。
+
+**Step 4（呼び出し）.** 【主張：本体への代入と入れ替える。】 $e=g(e_{1})$ なら $e[x:=m]=g(e_{1}[x:=m])$ で、導出の前提は $b_{g}[y:=e_{1}[x:=m]]\Downarrow_{\mathrm{N}}k$（$g$ の引数の変数を $y$ と書く）で、高さはより小さい。$b_{g}$ の変数は $y$ だけなので、$b_{g}[y:=e_{1}[x:=m]]=(b_{g}[y:=e_{1}])[x:=m]$ であり、式 $b_{g}[y:=e_{1}]$ の変数は高々 $x$ である。帰納法の仮定をこの式に使うと $(b_{g}[y:=e_{1}])[x:=e']\Downarrow_{\mathrm{N}}k$ で、これは $b_{g}[y:=e_{1}[x:=e']]$ に等しい。規則（呼び出し・名前）から $g(e_{1}[x:=e'])=e[x:=e']\Downarrow_{\mathrm{N}}k$ である。
+
+::: hypcheck
+- Step 4 で帰納法の仮定を $e$ とは別の式 $b_{g}[y:=e_{1}]$ に使っている。式の構成に関する帰納法では足りず、導出の高さに関する帰納法をすべての式について同時に行う必要があるのはこのためである。
+- 置き換えの入れ替え $b_{g}[y:=e_{1}[x:=m]]=(b_{g}[y:=e_{1}])[x:=m]$ は、$b_{g}$ が $x$ を含まない（変数は $y$ だけ）ことと、式に束縛の構文がないことによる。
+:::
+:::
+
+::: theorem 値呼びで止まれば名前呼びでも止まる {#acs:cbv-implies-cbn keywords="for closed e, if e evaluates by value to k then e evaluates by name to k; the converse fails: with f(x) = 0 and g(x) = g(x), f(g(0)) evaluates by name to 0 but has no call-by-value value" index="評価戦略の比較|ひょうかせんりゃくのひかく" refname="値呼びで止まれば名前呼びでも止まる"}
+1. 閉じた式 $e$ について、$e\Downarrow_{\mathrm{V}}k$ なら $e\Downarrow_{\mathrm{N}}k$ である。
+2. 定義 $f(x)=0$、$g(x)=g(x)$ をもつプログラムで、$f(g(0))\Downarrow_{\mathrm{N}}0$ であるが、どの $k$ についても $f(g(0))\Downarrow_{\mathrm{V}}k$ ではない。
+:::
+
+::: proof
+**Step 1（1：導出に関する帰納法）.** 【主張：呼び出し以外は規則が同じ。】 $e\Downarrow_{\mathrm{V}}k$ の導出に関する帰納法で示す。数・和・分岐の規則は二つの戦略で同じ形なので、帰納法の仮定から前提が名前呼びでも成り立ち、同じ規則が使える。
+
+**Step 2（1：呼び出し）.** 【主張：代入補題を使う。】 $e=f(e_{1})$ で、前提が $e_{1}\Downarrow_{\mathrm{V}}m$ と $b_{f}[x:=m]\Downarrow_{\mathrm{V}}k$ のとき、帰納法の仮定から $e_{1}\Downarrow_{\mathrm{N}}m$ と $b_{f}[x:=m]\Downarrow_{\mathrm{N}}k$ である。\ref{acs:cbn-substitution} を $e'=e_{1}$、$e=b_{f}$ に使うと $b_{f}[x:=e_{1}]\Downarrow_{\mathrm{N}}k$ で、規則（呼び出し・名前）から $f(e_{1})\Downarrow_{\mathrm{N}}k$ である。
+
+**Step 3（2：名前呼び）.** 【主張：引数は使われない。】 $b_{f}[x:=g(0)]=0\Downarrow_{\mathrm{N}}0$ なので、規則（呼び出し・名前）から $f(g(0))\Downarrow_{\mathrm{N}}0$ である。
+
+**Step 4（2：値呼び）.** 【主張：最短の導出をとって矛盾。】 $f(g(0))\Downarrow_{\mathrm{V}}k$ の導出があれば、その前提に $g(0)\Downarrow_{\mathrm{V}}m$ の導出がある。そこで、$g(0)\Downarrow_{\mathrm{V}}m$ の導出（$m$ は任意）のうち高さ最小のものをとる。最後の規則は（呼び出し・値）で、前提に $0\Downarrow_{\mathrm{V}}0$ と $b_{g}[x:=0]=g(0)\Downarrow_{\mathrm{V}}m$ があり、後者はより低い導出をもつ。これは最小性に矛盾する。
+:::
+
+::: intuition
+値呼びは、使わないかもしれない引数まで律儀に計算するので、その計算が止まらなければ全体も止まらない。名前呼びは必要なものしか計算しないので、値呼びで止まる計算はすべて名前呼びでも止まり、結果も同じである。どちらかで値が出たなら同じ値になるという意味で、二つの戦略は「答え」については食い違わず、食い違うのは「答えが出るかどうか」と「手間」である。
+:::
+
+## 費用の比較 {#acs:sec-es-cost}
+
+::: proposition 費用の差は両方向に非有界 {#acs:es-cost-gap keywords="with d(x) = (x + x) and e_n = d(d(...d(1))), call-by-value costs n calls and call-by-name costs 2^n - 1 calls, both with value 2^n; with f(x) = 0 and an argument costing c calls by value, call-by-value costs c + 1 and call-by-name costs 1" refname="費用の差は両方向に非有界"}
+1. 定義 $d(x)=(x+x)$ のもとで、$e_{0}\defeq1$、$e_{n+1}\defeq d(e_{n})$ とする。$e_{n}$ はどちらの戦略でも値 $2^{n}$ をもち、その導出の費用は、値呼びで $n$、名前呼びで $2^{n}-1$ である。
+2. 定義 $f(x)=0$ のもとで、閉じた式 $a$ が値呼びで費用 $c$ の導出をもつなら、$f(a)$ の導出の費用は値呼びで $c+1$、名前呼びで $1$ である。
+:::
+
+::: proof
+**Step 1（1：値呼び）.** 【主張：$n$ についての帰納法。】 $e_{0}=1$ は費用 $0$ で値 $1$ である。$e_{n}\Downarrow_{\mathrm{V}}2^{n}$ の導出が費用 $n$ なら、$e_{n+1}=d(e_{n})$ の導出は、それと $b_{d}[x:=2^{n}]=(2^{n}+2^{n})\Downarrow_{\mathrm{V}}2^{n+1}$（費用 $0$）を前提とし、呼び出しを一回加えるので、費用は $n+1$ である。\ref{acs:es-determinism} から導出はこれ一つである。
+
+**Step 2（1：名前呼び）.** 【主張：引数の式が二回計算される。】 $e_{n+1}=d(e_{n})$ の名前呼びの導出は、$b_{d}[x:=e_{n}]=(e_{n}+e_{n})$ の導出に呼び出しを一回加えたもので、和の導出は $e_{n}$ の導出を二つ含む。$N(n)$ を $e_{n}$ の名前呼びの導出の費用とすると、$N(0)=0$、$N(n+1)=2N(n)+1$ で、$n$ についての帰納法から $N(n)=2^{n}-1$ である（$2(2^{n}-1)+1=2^{n+1}-1$）。値は和の規則から $2^{n}+2^{n}=2^{n+1}$ である。
+
+**Step 3（2）.** 【主張：引数を計算するかどうか。】 値呼びでは、前提に $a$ の導出（費用 $c$）と $0$ の導出（費用 $0$）があり、呼び出しを一回加えて $c+1$ である。名前呼びでは、前提は $b_{f}[x:=a]=0$ の導出（費用 $0$）だけで、費用は $1$ である。
+:::
+
+::: intuition
+名前呼びは「必要なものだけ計算する」が、「必要になるたびに計算し直す」ので、同じ引数を何度も使う関数を入れ子にすると手間が倍々に増える。値呼びは「一度だけ計算する」が、「不要でも計算する」。必要なときに一度だけ計算し、結果を覚えておく方式（必要呼び、遅延評価）は両方の長所を狙ったものである。
+:::
+
+## 実装との対応 {#acs:sec-es-implementation}
+
+文献と公式文書の情報は 2026-12-19 にウェブ検索で確かめた範囲で書き、確認の範囲を明記した。
+
+**モデルの帰結.** \ref{acs:cbv-implies-cbn} から、副作用のない言語では、評価戦略を値呼びから名前呼びに変えても、値が出る計算の値は変わらず、止まる計算が増えるだけである。\ref{acs:es-cost-gap} から、どちらの戦略も手間について一様に優れてはいない。
+
+**歴史的な言語.** ALGOL 60 の改訂報告では、手続きの仮引数は既定で名前呼びとして扱われ、`value` と指定した仮引数だけが値呼びになる、と説明されている。名前呼びは、手続きの本体を呼び出しの場所に写し、仮引数を実引数の式で置き換える「写しの規則」で定められている（報告の該当節 4.7.3 の構成は講義資料などの二次資料で確認し、本文の文言そのものは確かめていない）。ALGOL 60 には代入があるので、このページの副作用のない言語とは異なり、名前呼びと値呼びで結果の値そのものが変わる例がある。
+
+**現代の言語.** Haskell 2010 の言語報告は、Haskell の特徴として非正格な意味論を挙げている（報告の序文の要約で確認）。遅延評価は非正格な意味論を実現する代表的な実装方法で、言語仕様そのものが遅延評価を要求しているわけではない、と HaskellWiki で説明されている（二次資料）。一方、C・Java・Python などの多くの言語では、関数を呼ぶ前に引数を計算する（値呼びに近い）と一般に説明されている。
+
+**議論の分かれる点.** 必要呼びは費用の点で両者の長所をあわせもつが、どの時点で何が計算されるかが分かりにくくなり、メモリの使用量の予測が難しくなる、と一般に説明されている。どちらを既定とするかは言語の設計方針による選択である。
+
+## 問題 {#acs:sec-es-problems}
+
+::: problem {#acs:prob-es-if}
+定義 $h(x)=\mathsf{if0}\ x\ \mathsf{then}\ 0\ \mathsf{else}\ (x+x)$ と、\ref{acs:es-cost-gap} の $e_{n}$ について、$h(e_{n})$（$n\ge1$）の導出の費用を値呼びと名前呼びで求めよ。
+:::
+
+::: solution
+値は $2^{n+1}$（$e_{n}$ の値 $2^{n}\ge1$ なので else の枝）。値呼びでは、$e_{n}$ の費用 $n$ と、$b_{h}[x:=2^{n}]$ の評価（費用 $0$）に呼び出しを一回加えて $n+1$ である。名前呼びでは、$b_{h}[x:=e_{n}]$ の評価で、条件の $e_{n}$ を一回、else の枝で $e_{n}$ を二回計算するので、費用は $1+3(2^{n}-1)=3\cdot2^{n}-2$ である。
+:::
+
+::: problem {#acs:prob-es-strict}
+$\mathcal{F}=\{d\}$、$d(x)=(x+x)$ のプログラムでは、閉じた式が値呼びで値をもつことと名前呼びで値をもつことが同値であり、値も一致することを示せ。
+:::
+
+::: solution
+\ref{acs:cbv-implies-cbn} の 1 から、値呼びで値をもてば名前呼びでも同じ値をもつ。逆に、閉じた式 $e$ が名前呼びで値をもつとき、$e$ の構成に関する帰納法で値呼びでも値をもつことを示す。数・和・分岐は帰納法の仮定から従う。$e=d(e_{1})$ なら、名前呼びの導出の前提は $(e_{1}+e_{1})\Downarrow_{\mathrm{N}}k$ で、和の規則から $e_{1}\Downarrow_{\mathrm{N}}k_{1}$（$k=2k_{1}$）である。帰納法の仮定から $e_{1}\Downarrow_{\mathrm{V}}k'$ となり、\ref{acs:cbv-implies-cbn} の 1 と \ref{acs:es-determinism} から $k'=k_{1}$ である。$(k_{1}+k_{1})\Downarrow_{\mathrm{V}}k$ なので、$d(e_{1})\Downarrow_{\mathrm{V}}k$ である。$d$ の本体は引数を必ず使うので、引数が止まらなければ名前呼びでも止まらない。これが \ref{acs:cbv-implies-cbn} の 2 の $f$ との違いである。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{acs:cbv-implies-cbn} の 1 は決定性（\ref{acs:es-determinism}）を使わない。関数の引数を一つに限ったのは記法の簡単のためで、複数の引数でも同じ議論が成り立つ。言語に副作用がないことは本質的で、代入や入出力があると、名前呼びでは引数の副作用が何度起こるかが変わり、値そのものが変わりうる。
+
+**変形と一般化.** 型のない λ 計算では、値呼びの λ 計算と名前呼びの λ 計算がそれぞれ定義され、両者の関係（一方を他方に翻訳する継続渡し変換など）が詳しく研究されている、と一般に説明されている（ここでは扱わない）。必要呼び（遅延評価）は、名前呼びと同じ値を与えつつ、各引数を高々一回しか計算しないように共有を導入したものとして定式化される（ここでは証明しない）。
+
+**高い視点から.** 値呼びと名前呼びの違いは、「計算を値として渡すか、計算の手順として渡すか」の違いである。表示的意味論の言葉では、名前呼びは止まらない計算を表す特別な値 $\bot$ を引数に受け取っても値を返しうる関数（非正格な関数）を許し、値呼びはすべての関数を正格にする。比喩で言えば、値呼びは料理を頼まれたら材料をすべて先に買い揃える人で、使わない材料の買い出しで道に迷えば料理は永遠に出てこない。名前呼びは必要になるたびに店へ走る人で、同じ材料が何度も要るレシピでは、店と台所の往復で日が暮れる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
