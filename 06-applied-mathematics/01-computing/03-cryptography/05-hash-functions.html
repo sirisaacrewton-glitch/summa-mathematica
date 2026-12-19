@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ハッシュ関数 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/01-computing/03-cryptography/05-hash-functions.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ハッシュ関数 {#acs:page-hash-functions keywords="cryptographic hash function, collision, collision resistance as explicit reductions, second-preimage resistance follows from collision resistance, birthday bound: q uniform samples from N values collide with probability between 1 - exp(-q(q-1)/2N) and q(q-1)/2N, 23 people and 365 days, generic collision search in about 2^{n/2}, Merkle-Damgard construction with length padding, collision of H yields collision of the compression function, length extension attack, H(K || m) is not a MAC, HMAC RFC 2104, SHA-3 FIPS 202 sponge, Merkle trees, inclusion proofs of logarithmic length, forged inclusion proof yields a collision, domain separation RFC 6962, SHAttered SHA-1 collision 2017"}
+
+ハッシュ関数は、任意の長さのデータを決まった長さの短い値に縮める関数であり、デジタル署名（\ref{acs:page-ecc-signatures}）ではメッセージの代わりにハッシュ値に署名し、仮想通貨ではブロックの連結と作業証明の土台になる。出力が短い以上、異なる入力が同じ値になる組（衝突）は必ず存在するので、求められるのは「衝突を見つけるのが難しい」ことである。このページでは、まず誕生日の議論によって、どんなハッシュ関数でも出力の長さの半分のビット数程度の手間で衝突が見つかることを上下から評価する。次に、広く使われてきたメルクル–ダムゴール構成について、全体の衝突から部品（圧縮関数）の衝突が計算できることを証明し、同じ構成が「長さ拡張」という弱点をもつことも示す。最後に、多数のデータを一つの値にまとめるメルクル木と、その包含証明の安全性を証明する。
+
+## 記法と定義の確認 {#acs:sec-hash-notation}
+
+::: notation
+- $\{0,1\}^{n}$ は長さ $n$ のビット列全体、$\{0,1\}^{*}$ は有限の長さのビット列全体である。$\lvert x\rvert$ は $x$ の長さ、$x\Vert y$ は連結を表す。
+- $\langle\ell\rangle_{64}$ は $0\le\ell<2^{64}$ を $64$ ビットの二進数で書いたビット列である。
+- 「計算できる」とは、与えられた関数を決まった回数だけ呼び出す具体的な手順があることをいう。手間は関数の呼び出し回数で数える。
+:::
+
+::: definition ハッシュ関数と衝突 {#acs:hash-collision keywords="hash function H from {0,1}^* (or a large domain) to {0,1}^n; collision: x != x' with H(x) = H(x'); second preimage: given x find x' != x with H(x') = H(x); preimage: given y find x with H(x) = y" index="ハッシュ関数|はっしゅかんすう, 衝突|しょうとつ, 第二原像|だいにげんぞう" refname="ハッシュ関数と衝突"}
+**ハッシュ関数**とは、関数 $H\colon D\to\{0,1\}^{n}$（$D$ は $\{0,1\}^{*}$ または $\{0,1\}^{n}$ より大きい集合）である。$x\ne x'$ で $H(x)=H(x')$ となる組を $H$ の**衝突**という。与えられた $x$ に対し、$x'\ne x$ で $H(x')=H(x)$ となる $x'$ を、$x$ の**第二原像**という。
+:::
+
+::: remark 衝突困難性の扱い {#acs:hash-cr-remark}
+$D$ が $\{0,1\}^{n}$ より大きければ、鳩の巣原理により衝突は必ず存在し、したがって衝突を出力するだけの手順も（中身を知らないだけで）存在する。このため、決まった一つの関数について「衝突を見つける効率のよい手順は存在しない」と数学的に定義することは素直にはできない。このページでは安全性を「ある関数の衝突が与えられたら、別の関数の衝突が計算できる」という具体的な帰着の形で述べ、この問題を避ける。
+:::
+
+::: intuition
+ハッシュ値は、データの「指紋」のようなものである。指紋は人の数より種類が少なければ必ず重複するが、狙って同じ指紋の二人を見つけ出すのが現実的に不可能であれば、指紋で本人を確かめてよい。安全性はこの「狙って見つけられない」ことにだけかかっている。
+:::
+
+::: proposition 衝突の困難さは第二原像の困難さを導く {#acs:cr-implies-spr keywords="any procedure that finds a second preimage of a given x yields a collision (x, x') at the cost of one run" refname="衝突の困難さは第二原像の困難さを導く"}
+$x$ を受け取って $x$ の第二原像を返す手順 $\mathcal{B}$ があれば、$\mathcal{B}$ を一回動かすだけで $H$ の衝突が計算できる。
+:::
+
+::: proof
+**Step 1.** 【主張：入力と出力の組が衝突。】 任意の $x\in D$ を選び、$x'\defeq\mathcal{B}(x)$ とする。第二原像の定義から $x'\ne x$ かつ $H(x')=H(x)$ なので、$(x,x')$ は衝突である。
+:::
+
+## 誕生日の評価 {#acs:sec-hash-birthday}
+
+::: theorem 誕生日の評価 {#acs:birthday-bound keywords="q independent uniform values in a set of size N: probability of some collision is at most q(q-1)/(2N) and at least 1 - exp(-q(q-1)/(2N)); in particular at least 1/2 when q(q-1) >= 2N ln 2" index="誕生日の評価|たんじょうびのひょうか, 誕生日のパラドックス|たんじょうびのぱらどっくす" refname="誕生日の評価"}
+大きさ $N$ の集合から $q\ge2$ 個の値 $y_{1},\dots,y_{q}$ を独立かつ一様に選ぶ。ある $i<j$ で $y_{i}=y_{j}$ となる確率を $C(N,q)$ とすると、次が成り立つ。
+
+$$
+1-\exp\Bigl(-\frac{q(q-1)}{2N}\Bigr)\le C(N,q)\le\frac{q(q-1)}{2N}.
+$$
+
+特に $q(q-1)\ge2N\ln2$ なら $C(N,q)\ge1/2$ である。
+:::
+
+::: proof
+**Step 1（上からの評価）.** 【主張：組ごとの和で抑える。】 $i<j$ を固定すると、$y_{i}$ と $y_{j}$ は独立で一様なので、$y_{i}=y_{j}$ となる確率は、$y_{i}$ の値 $a$ ごとに $\Pr[y_{j}=a]=1/N$ を平均して $1/N$ である。衝突の事象は、$\binom{q}{2}=q(q-1)/2$ 個の事象 $\{y_{i}=y_{j}\}$ の和集合なので、確率の劣加法性により $C(N,q)\le q(q-1)/(2N)$ である。
+
+**Step 2（衝突しない確率の積表示）.** 【主張：$1-C(N,q)=\prod_{i=0}^{q-1}(1-i/N)$（$q\le N$ のとき）。】 $y_{1},\dots,y_{q}$ がすべて異なるのは、各 $k=1,\dots,q$ について $y_{k}$ が $y_{1},\dots,y_{k-1}$ のどれとも異なるときである。$y_{1},\dots,y_{k-1}$ が互いに異なる値をとるという条件のもとで、独立な $y_{k}$ がそれら $k-1$ 個の値を避ける確率は $(N-k+1)/N=1-(k-1)/N$ である。条件付き確率を順に掛けて、$i=k-1$ と置けば主張を得る。$q>N$ なら鳩の巣原理で必ず衝突し、$C(N,q)=1$ で下からの評価は自明に成り立つ。
+
+**Step 3（不等式 $1-x\le e^{-x}$）.** 【主張：$x\ge0$ で $1-x\le e^{-x}$。】 $g(x)\defeq e^{-x}-1+x$ とおくと $g(0)=0$、$g'(x)=1-e^{-x}\ge0$（$x\ge0$）なので、$g$ は $[0,\infty)$ で単調非減少であり、$g(x)\ge0$ である。
+
+**Step 4（下からの評価）.** 【主張：積を指数で抑える。】 $q\le N$ のとき、Step 2 と Step 3（$x=i/N\ge0$ に適用）から、次が成り立つ。
+
+$$
+1-C(N,q)=\prod_{i=0}^{q-1}\Bigl(1-\frac{i}{N}\Bigr)\le\prod_{i=0}^{q-1}e^{-i/N}=\exp\Bigl(-\frac{1}{N}\sum_{i=0}^{q-1}i\Bigr)=\exp\Bigl(-\frac{q(q-1)}{2N}\Bigr).
+$$
+
+各因子 $1-i/N$ が $0$ 以上なので、不等式を掛け合わせてよい。
+
+**Step 5（確率 1/2）.** 【主張：$q(q-1)\ge2N\ln2$ なら $C\ge1/2$。】 このとき指数は $-\ln2$ 以下なので、Step 4 から $C(N,q)\ge1-e^{-\ln2}=1/2$ である。
+
+::: hypcheck
+- 独立性を Step 1（組ごとの確率 $1/N$）と Step 2（条件付き確率）で使った。上からの評価は二つずつの独立性だけで成り立つ。
+- 一様性を Step 1 と Step 2 で使った。一様でない分布では、衝突の確率は一様のときより大きくなりうることが知られている（ここでは証明しない）。
+:::
+:::
+
+::: example 23 人と 365 日 {#acs:ex-birthday-365 keywords="N = 365, q = 23: q(q-1) = 506 >= 2 * 365 * ln 2 = 505.98, so the collision probability is at least 1/2; exact value about 0.507"}
+$N=365$、$q=23$ とすると $q(q-1)=506$、$2N\ln2\approx505.98$ なので、\ref{acs:birthday-bound} から、誕生日が一様で独立なら $23$ 人の中に同じ誕生日の二人がいる確率は $1/2$ 以上である。積の公式で正確に計算すると約 $0.507$ で、上からの評価は約 $0.693$ である（数値は計算機で確かめた）。
+:::
+
+::: intuition
+衝突は「特定の値と一致すること」ではなく「どれか二つが一致すること」なので、比べる組の数 $q^{2}/2$ が値の種類 $N$ に達するころに起こる。$n$ ビットのハッシュ値なら、どんな関数でも約 $2^{n/2}$ 回の計算で衝突が見つかる。衝突に対して $n/2$ ビットの安全性しか期待できないのはこのためである。
+:::
+
+## メルクル–ダムゴール構成 {#acs:sec-hash-md}
+
+::: definition メルクル–ダムゴール構成 {#acs:merkle-damgard keywords="compression function f: {0,1}^n x {0,1}^b -> {0,1}^n, fixed IV; padding pad(m) = m || 1 || 0^j || <|m|>_64 of length a multiple of b, for |m| < 2^64; blocks M_1..M_L, h_0 = IV, h_i = f(h_{i-1}, M_i), H(m) = h_L" index="メルクル–ダムゴール構成|めるくるだむごーるこうせい, 圧縮関数|あっしゅくかんすう" refname="メルクル–ダムゴール構成"}
+$b\ge65$ とし、関数 $f\colon\{0,1\}^{n}\times\{0,1\}^{b}\to\{0,1\}^{n}$（**圧縮関数**）と初期値 $\mathrm{IV}\in\{0,1\}^{n}$ を固定する。$\lvert m\rvert<2^{64}$ のメッセージ $m$ に対し、$j\ge0$ を $\lvert m\rvert+1+j+64$ が $b$ の倍数になる最小の数として、$\mathrm{pad}(m)\defeq m\Vert1\Vert0^{j}\Vert\langle\lvert m\rvert\rangle_{64}$ とおく。$\mathrm{pad}(m)$ を長さ $b$ のブロック $M_{1},\dots,M_{L}$ に区切り、$h_{0}\defeq\mathrm{IV}$、$h_{i}\defeq f(h_{i-1},M_{i})$ として $H(m)\defeq h_{L}$ と定める。
+:::
+
+::: intuition
+長いメッセージをブロックに切り、決まった大きさの「要約」を一ブロックずつ更新していく。最後のブロックにメッセージの長さを書き込んでおく点が、次の定理の要になる。
+:::
+
+::: theorem 圧縮関数の衝突への帰着 {#acs:md-collision keywords="from a collision m != m' of the Merkle-Damgard hash H one computes a collision of f with at most L + L' evaluations of f: if |m| != |m'| the last blocks differ; otherwise walk back to the last differing input" refname="圧縮関数の衝突への帰着"}
+$H$ の衝突 $m\ne m'$ が与えられれば、$f$ を高々 $L+L'$ 回呼び出して $f$ の衝突（$f(u)=f(u')$ となる $u\ne u'$）が計算できる。ここで $L$、$L'$ は $\mathrm{pad}(m)$、$\mathrm{pad}(m')$ のブロック数である。
+:::
+
+::: proof
+$m$ のブロックと連鎖値を $M_{i}$、$h_{i}$、$m'$ のそれを $M'_{i}$、$h'_{i}$ とし、$f$ を $L+L'$ 回呼び出してすべて計算しておく。仮定から $h_{L}=H(m)=H(m')=h'_{L'}$ である。
+
+**Step 1（長さが異なる場合）.** 【主張：最後の圧縮が衝突。】 $\lvert m\rvert\ne\lvert m'\rvert$ なら、$M_{L}$ の末尾 $64$ ビットは $\langle\lvert m\rvert\rangle_{64}$、$M'_{L'}$ の末尾 $64$ ビットは $\langle\lvert m'\rvert\rangle_{64}$ で、$\lvert m\rvert,\lvert m'\rvert<2^{64}$ なのでこの二つは異なる。よって $(h_{L-1},M_{L})\ne(h'_{L'-1},M'_{L'})$ で、$f(h_{L-1},M_{L})=h_{L}=h'_{L'}=f(h'_{L'-1},M'_{L'})$ なので、これは $f$ の衝突である。
+
+**Step 2（長さが等しい場合の準備）.** 【主張：$L=L'$ で、ある $i$ で $M_{i}\ne M'_{i}$。】 $\lvert m\rvert=\lvert m'\rvert$ なら、$j$ と末尾の $\langle\lvert m\rvert\rangle_{64}$ は長さだけで決まるので、$\mathrm{pad}(m)=m\Vert s$、$\mathrm{pad}(m')=m'\Vert s$ と同じ $s$ で書け、$L=L'$ である。$m\ne m'$ なので $\mathrm{pad}(m)\ne\mathrm{pad}(m')$ であり、あるブロックで $M_{i}\ne M'_{i}$ となる。
+
+**Step 3（最後に食い違う入力）.** 【主張：その位置の圧縮が衝突。】 $(h_{i-1},M_{i})\ne(h'_{i-1},M'_{i})$ となる $i\in\{1,\dots,L\}$ は Step 2 により存在するので、その最大のものを $i^{*}$ とする。$h_{i^{*}}=h'_{i^{*}}$ を示す。$i^{*}=L$ なら $h_{L}=h'_{L}$ は仮定である。$i^{*}<L$ なら、最大性から $(h_{i^{*}},M_{i^{*}+1})=(h'_{i^{*}},M'_{i^{*}+1})$ なので、特に $h_{i^{*}}=h'_{i^{*}}$ である。よって $f(h_{i^{*}-1},M_{i^{*}})=h_{i^{*}}=h'_{i^{*}}=f(h'_{i^{*}-1},M'_{i^{*}})$ で、入力は異なるので $f$ の衝突である。
+
+::: hypcheck
+- 長さを最後のブロックに書き込むことを Step 1 で、$\lvert m\rvert<2^{64}$（書き込みが単射であること）も Step 1 で使った。
+- 埋め草がメッセージの長さだけで決まることを Step 2 で使った。
+- 初期値が両方で同じ $\mathrm{IV}$ であることは、Step 3 で $i^{*}=1$ となる場合に $(h_{0},M_{1})\ne(h'_{0},M'_{1})$ が $M_{1}\ne M'_{1}$ を意味することに含まれているが、証明には直接は使っていない（初期値が異なっても入力の組は異なるので、衝突として成り立つ）。
+:::
+:::
+
+::: theorem 長さ拡張 {#acs:length-extension keywords="from H(m) and |m| alone, without m, one can compute H(m || s(|m|) || y) for any y, where m || s(|m|) = pad(m), by continuing the chain from h_L = H(m); hence H(K || m) is not a secure MAC" index="長さ拡張攻撃|ながさかくちょうこうげき" refname="長さ拡張"}
+$\mathrm{pad}(m)=m\Vert s(\lvert m\rvert)$ と書く（$s$ は長さだけで決まる埋め草）。$u\defeq\mathrm{pad}(m)$ とおくと、任意の $y$（$\lvert u\rvert+\lvert y\rvert<2^{64}$）について、$H(u\Vert y)$ は $H(m)$、$\lvert m\rvert$、$y$ だけから、$m$ を知らずに計算できる。
+:::
+
+::: proof
+**Step 1.** 【主張：$\mathrm{pad}(u\Vert y)$ の先頭は $u$ のブロック。】 $\mathrm{pad}(u\Vert y)=u\Vert y\Vert s(\lvert u\rvert+\lvert y\rvert)$ であり、$\lvert u\rvert=Lb$ は $b$ の倍数なので、最初の $L$ ブロックは $u=\mathrm{pad}(m)$ のブロック $M_{1},\dots,M_{L}$ そのもので、残りは $y\Vert s(Lb+\lvert y\rvert)$ を区切ったブロックである。$L$ と残りのブロックは $\lvert m\rvert$ と $y$ から計算できる。
+
+**Step 2.** 【主張：連鎖を続ければよい。】 最初の $L$ ブロックを処理した連鎖値は $h_{L}=H(m)$ である。そこから残りのブロックで $f$ を順に適用すれば $H(u\Vert y)$ が得られ、この計算には $m$ を使わない。
+:::
+
+::: intuition
+メルクル–ダムゴール構成の出力は、内部の「要約」をそのまま見せている。だから出力を知る人は、そこから要約の更新を勝手に続けられる。秘密の鍵 $K$ を先頭に付けた $H(K\Vert m)$ でメッセージを認証しようとすると、鍵を知らない人が $m$ の後ろに文字を付け足した偽のメッセージの正しい値を作れてしまう。
+:::
+
+## メルクル木 {#acs:sec-hash-merkle-tree}
+
+::: definition メルクル木と包含証明 {#acs:merkle-tree keywords="n = 2^d leaves x_1..x_n, leaf nodes H(0 || x_i), internal nodes H(1 || left || right), root; inclusion proof for index i: the d sibling values along the path; verification recomputes the root, using bit j of i to decide left or right" index="メルクル木|めるくるぎ, 包含証明|ほうがんしょうめい" refname="メルクル木と包含証明"}
+$H\colon\{0,1\}^{*}\to\{0,1\}^{n}$ と $N=2^{d}$ 個のデータ $x_{0},\dots,x_{N-1}$ に対し、葉の値を $H(0\Vert x_{i})$、内部の節点の値を左の子の値 $\ell$ と右の子の値 $r$ から $H(1\Vert\ell\Vert r)$ として、深さ $d$ の完全二分木の根の値を**メルクル根**という。添字 $i$ の**包含証明**とは、葉から根への道に沿った各段の兄弟の値の列 $(t_{0},\dots,t_{d-1})$ である。検証では、$a_{0}\defeq H(0\Vert x)$ から始めて、$i$ の二進表示の下から $j$ 番目のビットが $0$ なら $a_{j+1}\defeq H(1\Vert a_{j}\Vert t_{j})$、$1$ なら $a_{j+1}\defeq H(1\Vert t_{j}\Vert a_{j})$ とし、$a_{d}$ が根の値に等しいかを調べる。
+:::
+
+::: intuition
+$N$ 個のデータを一つの値（根）にまとめ、どれか一つが含まれていることを、全データではなく $d=\log_{2}N$ 個の値だけで示せる。百万個のデータでも $20$ 個のハッシュ値で済む。
+:::
+
+::: theorem 包含証明の偽造は衝突を生む {#acs:merkle-inclusion-sound keywords="if a proof (t'_j) verifies some x' != x_i at index i against the honest root, comparing the honest and forged paths at the last level where hash inputs differ gives a collision of H, with 2(d+1) evaluations" refname="包含証明の偽造は衝突を生む"}
+正しく作られたメルクル根 $\rho$ に対し、添字 $i$ と $x'\ne x_{i}$ と、検証を通る包含証明 $(t'_{0},\dots,t'_{d-1})$ が与えられれば、$H$ を $2(d+1)$ 回呼び出して $H$ の衝突が計算できる。
+:::
+
+::: proof
+正しい証明 $(t_{0},\dots,t_{d-1})$ は木から取り出せる（木を作るときに計算済みの値なので、ここでは呼び出しに数えない）。正しい側と偽造側の検証で $H$ に渡す入力を、段 $j=0,\dots,d$ ごとに $w_{j}$、$w'_{j}$ とおく。すなわち $w_{0}=0\Vert x_{i}$、$w'_{0}=0\Vert x'$ で、$j\ge1$ では $w_{j}$ は $1\Vert a_{j-1}\Vert t_{j-1}$ または $1\Vert t_{j-1}\Vert a_{j-1}$（どちらかは $i$ のビットで決まり、偽造側も同じ順序）であり、$a_{j}=H(w_{j})$、$a'_{j}=H(w'_{j})$ である。両方を計算するのに $H$ を $2(d+1)$ 回呼ぶ。
+
+**Step 1.** 【主張：根で一致し、葉で食い違う。】 正しい証明は検証を通るので $a_{d}=\rho$、偽造も通るので $a'_{d}=\rho$ である。また $x'\ne x_{i}$ から $w'_{0}\ne w_{0}$ である。
+
+**Step 2.** 【主張：最後に食い違う段で衝突。】 $w_{j}\ne w'_{j}$ となる最大の $j$ を $j^{*}$ とする（Step 1 から $j=0$ が候補なので存在する）。$a_{j^{*}}=a'_{j^{*}}$ を示す。$j^{*}=d$ なら Step 1 そのものである。$j^{*}<d$ なら $w_{j^{*}+1}=w'_{j^{*}+1}$ であり、これらは長さ $1+2n$ の列で、$a_{j^{*}}$ と $a'_{j^{*}}$ は同じ位置（$i$ のビットで決まる左または右の $n$ ビット）にあるので、$a_{j^{*}}=a'_{j^{*}}$ である。よって $H(w_{j^{*}})=H(w'_{j^{*}})$ かつ $w_{j^{*}}\ne w'_{j^{*}}$ で、これは $H$ の衝突である。
+
+::: hypcheck
+- ハッシュ値の長さが $n$ に固定されていることを Step 2（連結の列を左右に一意に切り分けること）で使った。
+- 偽造側が正しい側と同じ添字 $i$ を使い、左右の順序が一致することを Step 2 で使った。
+- 葉と内部の節点の先頭の $0$ と $1$（領域の分離）は、この証明では使っていない。補足を参照。
+:::
+:::
+
+## 実験との整合と反証可能性 {#acs:sec-hash-evidence}
+
+文献と規格の情報は 2026-12-19 にウェブ検索で確かめた範囲で書き、確認の範囲を明記した。
+
+**モデルの帰結.** \ref{acs:birthday-bound} から、出力が $160$ ビットのハッシュ関数では、関数の構造を使わない一般の方法の衝突探索に約 $2^{80}$ 回の計算が必要である。\ref{acs:md-collision} から、メルクル–ダムゴール構成のハッシュ関数の衝突は、必ずその圧縮関数の衝突を含む。
+
+**SHA-1 の衝突.** 2017 年 2 月 23 日、Google と CWI の研究者は、SHA-1（出力 $160$ ビット、メルクル–ダムゴール構成）の値が等しく内容の異なる二つの PDF ファイルを公表した（Google のセキュリティブログで確認）。論文 M. Stevens, E. Bursztein, P. Karpman, A. Albertini, Y. Markov, "The first collision for full SHA-1"（CRYPTO 2017）の要旨によれば、計算量は SHA-1 の圧縮関数の約 $2^{63.1}$ 回の呼び出しに相当する（要旨と機関のリポジトリの記載で確認。本文は確かめていない）。これは誕生日の評価による一般の方法の $2^{80}$ よりはるかに少なく、圧縮関数の構造を使った攻撃である。誕生日の評価は一般の方法についての下限ではなく、特定の関数の安全性を保証しないことと整合している。また \ref{acs:md-collision} により、この衝突から SHA-1 の圧縮関数の衝突が計算できる。
+
+**長さ拡張への対策.** RFC 2104（H. Krawczyk, M. Bellare, R. Canetti、1997 年 2 月、情報文書）は、鍵付きの認証符号 HMAC を、ハッシュ関数を二重に入れ子にした形 $H(K\oplus\mathrm{opad}\Vert H(K\oplus\mathrm{ipad}\Vert m))$ で定める（RFC の情報ページで確認）。外側のハッシュが内側の出力を隠すので、\ref{acs:length-extension} の手順は直接には使えない（HMAC の安全性はこのページでは証明しない）。FIPS 202（NIST、2015 年 8 月）は SHA-3 を、置換に基づくスポンジ構成として定める（NIST の文書の概要で確認）。スポンジ構成は内部状態の一部しか出力しないので長さ拡張が直接には成り立たない、と一般に説明されているが、FIPS 202 の本文でこの点を確かめてはいない。なお RFC 9861（2025 年 10 月）は、そこで定める TurboSHAKE と KangarooTwelve が、SHA-256 や SHA-512 と異なり長さ拡張の弱点をもたないと述べている（検索結果の抜粋で確認）。
+
+**領域の分離.** 証明書の透明性のログ（RFC 6962）のメルクル木は、葉を $\mathrm{HASH}(\mathtt{0x00}\Vert d)$、内部の節点を $\mathrm{HASH}(\mathtt{0x01}\Vert\cdots)$ として区別し、これが第二原像に対する安全性のために必要だとしている（後継の草案の本文と実装の文書で確認。公開された RFC 6962 の本文は確かめていない）。
+
+**議論の分かれる点.** 衝突困難性の形式的な定義（\ref{acs:hash-cr-remark} の問題）をどう扱うのが適切かについては、鍵付きの関数の族として定義する方法や、具体的な帰着として述べる方法など、複数の立場がある。
+
+## 問題 {#acs:sec-hash-problems}
+
+::: problem {#acs:prob-hash-birthday-16}
+出力が $16$ ビット（$N=2^{16}$）のハッシュ関数の値が一様で独立だとみなすとき、\ref{acs:birthday-bound} の十分条件 $q(q-1)\ge2N\ln2$ を満たす最小の $q$ を求めよ。
+:::
+
+::: solution
+$2N\ln2=131072\ln2\approx90852.0$ である。$301\cdot300=90300<90852.0$、$302\cdot301=90902\ge90852.0$ なので、最小の $q$ は $302$ である。このとき衝突の確率は $1/2$ 以上で、積の公式で正確に計算すると約 $0.5007$ である（数値は計算機で確かめた）。
+:::
+
+::: problem {#acs:prob-hash-no-length}
+メルクル–ダムゴール構成で、埋め草を「ブロック長の倍数になるまで $0$ を付け足すだけ」に変えると、$f$ の衝突がなくても $H$ の衝突がすぐに見つかることを示せ。
+:::
+
+::: solution
+長さ $1$ の $m=1$ と長さ $2$ の $m'=10$ は、どちらも埋め草のあと $10\cdots0$（長さ $b$）という同じ一ブロックになるので、$f$ によらず $H(m)=H(m')$ で、$m\ne m'$ である。\ref{acs:md-collision} の証明では、Step 1 で末尾の長さが異なることを、Step 2 で埋め草が単射の形 $m\Vert s$ であることを使っており、この変更でその両方が壊れる。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{acs:merkle-inclusion-sound} では葉と内部の節点の先頭のビットを使っていない。これは、検証者が木の深さ $d$ と添字 $i$ を固定しているからである。深さを固定しない場合、内部の節点の値の組 $(\ell,r)$ を「葉のデータ」として示す偽造が考えられ、先頭のビットはそれを防ぐ。\ref{acs:md-collision} では初期値が両方で同じことは本質的でない。\ref{acs:birthday-bound} の上からの評価は、二つずつの独立性と一様性だけで成り立つ。
+
+**変形と一般化.** 衝突は、値を保存せずに見つけることもできる。$y\mapsto H(y)$ を繰り返して得られる列は有限集合の中でいつか循環に入り、循環の入り口で衝突が起こる。フロイドの循環検出法を使うと、約 $\sqrt N$ 回の計算と定数個の記憶で見つかることが知られている（ここでは証明しない）。また、メルクル–ダムゴール構成では、一つの衝突から多数の衝突を作る多重衝突の構成が知られている（ジューの多重衝突。ここでは証明しない）。
+
+**高い視点から.** \ref{acs:md-collision} と \ref{acs:merkle-inclusion-sound} は同じ形の議論である。二つの計算の過程を並べ、最後は一致し最初は食い違うので、「最後に食い違う段」が必ずあり、そこで一段の関数の衝突が起こる。これは、離散的な道の上の中間値の定理のようなものである。長い鎖のどこかが切れていれば、切れ目は鎖の輪の一つにある。安全性の証明は、全体を信じる理由を、各輪を信じる理由に帰着させている。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
