@@ -10,3 +10,8 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 01-foundations/02-model-theory/05-linear-orders/03-scattered-orders.html ― 2026-12-19 ― 問題なし
 - 01-foundations/02-model-theory/05-linear-orders/04-ef-linear-orders.html ― 2026-12-19 ― 修正 1 件：系「有限順序の n 同値類の個数」（2^n−1 個）に n≥1 を追加（n=0 では類は 1 個で式と合わない）
 - 01-foundations/02-model-theory/05-linear-orders/05-decidability.html ― 2026-12-19 ― 修正 1 件：整列順序の理論の決定可能性の Step 4（3）が「W≡‖g‖ となる整列項 g」を使っていたが、Step 3 の g は n に依存し W=ω^ω では存在しない。ω^ω の倍数の吸収（前ページ）による W≡ω^ω+γ と、ω^ω+γ≡_n ω^n+γ で証明し直し、記法の「前ページから使う結果」と hypcheck に追記
+- 01-foundations/04-set-theory/03-well-founded-sets/05-wf-recursion.html ― 2026-12-19 ― 問題なし
+- 01-foundations/04-set-theory/08-iterated-forcing/05-two-step-iteration.html ― 2026-12-19 ― 問題なし
+- 01-foundations/04-set-theory/08-iterated-forcing/09-p1-consistency.html ― 2026-12-19 ― 問題なし
+- 01-foundations/04-set-theory/09-new-foundations/01-typed-set-theory.html ― 2026-12-19 ― 修正 2 件：問題（d）の「この式は x∈x と同値」を「{x}∈x と同値」に訂正、補足の「TSTI はマックレーンの集合論と同じ強さ（未確認）」に出典（Mathias 2001、McLarty arXiv:1102.1773 の要約で確認）を追記
+- 01-foundations/04-set-theory/09-new-foundations/02-nf-axioms.html ― 2026-12-19 ― 修正 1 件：自然数の基本性質の hypcheck で、S(m)≠∅ を外したときの例「m,n がともに元を足せない基数」（そのような基数は |V| だけで m=n になる）を、m=∅ と n=|V| の例に差し替え
