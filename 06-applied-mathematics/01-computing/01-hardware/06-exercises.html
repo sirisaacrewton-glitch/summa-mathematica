@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>演習：ハードウェアの実装 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/01-computing/01-hardware/06-exercises.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 演習：ハードウェアの実装 {#acs:page-exercises-hardware keywords="exercises, 6 monotone and 8 affine Boolean functions of two variables, Zhegalkin polynomial of the majority function xy + yz + zx, negating -128 in 8-bit two's complement overflows, unsigned comparison by the carry of x + not y + 1, NAND latch stable states, a Mealy machine counting ones modulo 3 needs 3 states, number of configurations of a small fixed-width machine, copying a register on the idealized machine, Belady's anomaly for FIFO (9 misses with 3 frames, 10 with 4), stack property of LRU and monotonicity of its misses in the cache size"}
+
+この系列（ハードウェアの実装）の各ページの内容を使う演習を、ページの順に並べた。各ページの末尾の「問題」はそのページの内容の確認で、ここに集めたのは計算練習や、仮定を変えたときの振る舞いを調べるもの、二つ以上のページの道具を組み合わせるものである。難易度は ★（基本）・★★（標準）・★★★（発展）で示す。
+
+## 記法と定義の確認 {#acs:sec-ehw-notation}
+
+::: notation
+- 記号と用語は、各節の見出しの下に示した対応するページの約束に従う。$\langle a\rangle$ は 2 進法の値、$[a]$ は 2 の補数の値、$\mathrm{OPT}$ はページングの最小のミスの回数である。
+:::
+
+## ブール関数と論理回路 {#acs:sec-bf-exercises}
+
+対応するページ：\ref{acs:page-boolean-functions}
+
+::: problem ★ 基本：2 変数の単調関数とアフィン関数 {#acs:ex-bf-two-variables}
+2 変数のブール関数のうち、単調なもの、アフィンなもの、その両方であるものの個数をそれぞれ求めよ。
+:::
+
+::: solution
+単調性は $f(0,0)\le f(0,1)\le f(1,1)$ と $f(0,0)\le f(1,0)\le f(1,1)$ と同値である（$\mathbb B^{2}$ の順序で比べられる組はこれらから従う）。$f(0,0)=1$ なら全部 $1$ で 1 個、$f(0,0)=0$ で $f(1,1)=0$ なら全部 $0$ で 1 個、$f(0,0)=0$ で $f(1,1)=1$ なら $f(0,1)$、$f(1,0)$ は自由で 4 個（$x\wedge y$、$x$、$y$、$x\vee y$）、合計 6 個である。アフィンな関数は $c_{0}\oplus c_{1}x\oplus c_{2}y$ の $8$ 個で、\ref{acs:zhegalkin} の 1 の一意性からどれも異なる。両方であるものは、単調な 6 個のうちアフィンなもので、$0$、$1$、$x$、$y$ の 4 個である（$x\wedge y$ は \ref{acs:closed-classes} の証明の Step 5 でアフィンでないことを示した。$x\vee y=x\oplus y\oplus xy$ は \ref{acs:zhegalkin} の 2 から次数 2 でアフィンでない）。
+:::
+
+::: problem ★★ 標準：多数決関数のジェガルキン多項式 {#acs:ex-bf-majority-anf}
+$\mathrm{maj}(x,y,z)=xy\oplus yz\oplus zx$ を示し、多数決関数がアフィンでないことを結論せよ。
+:::
+
+::: solution
+$n\defeq x+y+z$ とすると、$xy+yz+zx$（整数の和）は $\{x,y,z\}$ の中で $1$ である二つの組の個数 $\binom n2$ である。$n=0,1,2,3$ で $\binom n2=0,0,1,3$ で、その偶奇は $0,0,1,1$、すなわち $n\ge2$ のときに限り $1$ である。$\oplus$ は和の偶奇なので $xy\oplus yz\oplus zx=\mathrm{maj}(x,y,z)$ である。\ref{acs:zhegalkin} の 1 からこれが唯一の表示で、次数 2 の項があるので、その 2 から多数決関数はアフィンでない。
+:::
+
+## 加算器と 2 の補数 {#acs:sec-ad-exercises}
+
+対応するページ：\ref{acs:page-adders}
+
+::: problem ★ 基本：最小の負の数の符号反転 {#acs:ex-ad-negate-min}
+$n=8$ で $x=10000000$（上位の桁から書く）とする。$[x]$ を求め、$\neg x$ に $1$ を足した結果 $s$ と $[s]$ を求めよ。これは $-[x]$ に等しいか。
+:::
+
+::: solution
+$[x]=-2^{7}=-128$ である。$\neg x=01111111$ で、$1$ を足すと下の 7 桁で桁上げが続き $s=10000000$、$[s]=-128$ である。$-[x]=128$ は 8 ビットの範囲 $[-128,127]$ の外にあり、\ref{acs:signed-overflow} の 3 から $[s]\equiv0-[x]=128\pmod{256}$ は成り立つが等号は成り立たない。最小の負の数の符号反転は必ずあふれる。
+:::
+
+::: problem ★★ 標準：符号なしの比較と桁上げ {#acs:ex-ad-unsigned-compare}
+$x,y\in\mathbb B^{n}$ について、$x$、$\neg y$、$c_{0}=1$ を \ref{acs:ripple-carry} の加算器に入れたときの最後の桁上げを $c_{n}$ とする。$c_{n}=1$ が $\langle x\rangle\ge\langle y\rangle$ と同値であることを示せ。
+:::
+
+::: solution
+\ref{acs:twos-basic} の証明の Step 3 から $\langle\neg y\rangle=2^{n}-1-\langle y\rangle$ である。\ref{acs:ripple-carry} から次を得る。
+$$
+\langle s\rangle+2^{n}c_{n}=\langle x\rangle+\langle\neg y\rangle+1=\langle x\rangle-\langle y\rangle+2^{n}.
+$$
+$0\le\langle s\rangle<2^{n}$ なので、$c_{n}=1$ なら $\langle x\rangle-\langle y\rangle=\langle s\rangle\ge0$ で、$c_{n}=0$ なら $\langle x\rangle-\langle y\rangle=\langle s\rangle-2^{n}<0$ である。引き算の桁上げは「借りがない」ことを表す。
+:::
+
+## 順序回路と記憶 {#acs:sec-sq-exercises}
+
+対応するページ：\ref{acs:page-sequential-circuits}
+
+::: problem ★ 基本：NAND のラッチ {#acs:ex-sq-nand-latch}
+二つの NAND ゲートを交差させ、状態の更新を $(q,r)\mapsto(\neg(a\wedge r),\neg(b\wedge q))$（入力 $a,b\in\mathbb B$）とする。各入力 $(a,b)$ について、どちらの非同期的な更新でも変わらない状態を求めよ。
+:::
+
+::: solution
+状態が変わらない条件は $q=\neg(a\wedge r)$ かつ $r=\neg(b\wedge q)$ である。$(a,b)=(1,1)$ では $q=\neg r$、$r=\neg q$ で $(1,0)$ と $(0,1)$ の二つ（記憶）。$(0,1)$ では $q=1$、$r=\neg q=0$ で $(1,0)$ だけ。$(1,0)$ では対称に $(0,1)$ だけ。$(0,0)$ では $q=r=1$ だけである。NOR のラッチ（\ref{acs:sr-latch-fixed}）と比べ、入力の $0$ と $1$ の役割が入れ替わっている（入力が $0$ のときに働く）。
+:::
+
+::: problem ★★ 標準：1 の個数を 3 で割った余り {#acs:ex-sq-mod-three}
+入力 $u_{t}\in\mathbb B$ に対し、$u_{0}+\dots+u_{t}$ が $3$ の倍数のときに限り出力 $v_{t}=1$ となるミーリ機械は、状態が 3 個以上必要であることを示せ。したがって、これを実現する同期式の順序回路には状態のビットが 2 個以上要る。
+:::
+
+::: solution
+入力列 $1^{i}$（$1$ を $i$ 個）を読んだ後の状態を $q^{(i)}$ とする。$0\le i<j\le2$ で $q^{(i)}=q^{(j)}$ だったとする。$m\defeq3-j\in\{1,2\}$ とし、どちらの後にも $1^{m}$ を読ませると、同じ状態から同じ入力なので最後の出力は等しい。しかし $1^{j+m}$ の 1 の個数 $3$ は $3$ の倍数で出力 $1$、$1^{i+m}$ の個数 $i+3-j$ は $1\le j-i\le2$ から $3$ の倍数でなく出力 $0$ で、矛盾である。よって $q^{(0)},q^{(1)},q^{(2)}$ は異なり、状態は 3 個以上である。\ref{acs:circuit-mealy-equivalence} の 1 から $k$ ビットの回路は $2^{k}$ 状態のミーリ機械なので $2^{k}\ge3$、$k\ge2$ である。逆に $k=2$ で足りることは同じ定理の 2 から従う。
+:::
+
+## 命令セットと CPU {#acs:sec-is-exercises}
+
+対応するページ：\ref{acs:page-instruction-set}
+
+::: problem ★ 基本：様相の数 {#acs:ex-is-configurations}
+$w=2$、$K=2$、$N=3$ の固定長の機械について、\ref{acs:fixed-width-finite} の $C$ を求めよ。
+:::
+
+::: solution
+$C=(3+1)\cdot2^{2\cdot2}\cdot2^{2\cdot2^{2}}=4\cdot16\cdot256=16384$ である。メモリの部分 $2^{w2^{w}}$ が $w$ について二重指数的に増えることに注意する。
+:::
+
+::: problem ★★ 標準：レジスタの複写 {#acs:ex-is-copy}
+理想化した機械で、$R_{0}=a$、$R_{1}=R_{2}=0$ から始めて、停止したとき $R_{0}=R_{1}=a$ となるプログラムを書き、正しさを示せ（$R_{2}$ は作業用で、停止時に $0$ に戻すこと）。
+:::
+
+::: solution
+$R_{3}$ を定数 $1$、$R_{4}$ を定数 $0$（無条件の分岐用）に使う。$J_{0}=\mathtt{li}\ 3,1$、$J_{1}=\mathtt{li}\ 4,0$、$J_{2}=\mathtt{bz}\ 0,7$、$J_{3}=\mathtt{sub}\ 0,0,3$、$J_{4}=\mathtt{add}\ 1,1,3$、$J_{5}=\mathtt{add}\ 2,2,3$、$J_{6}=\mathtt{bz}\ 4,2$、$J_{7}=\mathtt{bz}\ 2,12$、$J_{8}=\mathtt{sub}\ 2,2,3$、$J_{9}=\mathtt{add}\ 0,0,3$、$J_{10}=\mathtt{bz}\ 4,7$、$J_{11}=\mathtt{li}\ 4,0$（到達しない）とし、$N=12$ である。第一の繰り返し（$J_{2}$〜$J_{6}$）では「$J_{2}$ の直前に $R_{0}+R_{1}=a$ かつ $R_{1}=R_{2}$」が保たれ、$R_{0}$ が一周ごとに $1$ 減るので $a$ 周で $R_{0}=0$、$R_{1}=R_{2}=a$ となって $J_{7}$ に進む。第二の繰り返し（$J_{7}$〜$J_{10}$）では「$J_{7}$ の直前に $R_{0}+R_{2}=a$ かつ $R_{1}=a$」が保たれ、$a$ 周で $R_{2}=0$、$R_{0}=a$ となり、$J_{7}$ で $p=12=N$ に飛んで停止する。$\mathtt{sub}$ は $R_{0}>0$（または $R_{2}>0$）のときだけ実行されるので、切り捨ては起こらない。
+:::
+
+## キャッシュとページング {#acs:sec-ca-exercises}
+
+対応するページ：\ref{acs:page-caches}
+
+::: problem ★ 基本：FIFO の逆説 {#acs:ex-ca-belady-anomaly}
+$\sigma=(1,2,3,4,1,2,5,1,2,3,4,5)$ について、到着の古い順に追い出す規則 FIFO のミスの回数を $k=3$ と $k=4$ で求めよ。
+:::
+
+::: solution
+$k=3$：$1,2,3,4$ でミス（$4$ で $1$ を追い出し $\{2,3,4\}$）、$1$ でミス（$2$ を追い出す）、$2$ でミス（$3$ を追い出す）、$5$ でミス（$4$ を追い出し $\{1,2,5\}$）、$1,2$ はヒット、$3$ でミス（$1$ を追い出す）、$4$ でミス（$2$ を追い出す）、$5$ はヒット。ミスは $9$ 回である。$k=4$：$1,2,3,4$ でミス、$1,2$ はヒット、$5$ でミス（$1$ を追い出す）、$1$ でミス（$2$）、$2$ でミス（$3$）、$3$ でミス（$4$）、$4$ でミス（$5$）、$5$ でミス（$1$）。ミスは $10$ 回である（計算機でも確かめた）。キャッシュを大きくしてミスが増えるこの現象は**ベラーディの逆説**とよばれる、と一般に説明されている。
+:::
+
+::: problem ★★★ 発展：LRU の包含性 {#acs:ex-ca-lru-stack}
+LRU のキャッシュの大きさ $k$ のときの時刻 $t$ のキャッシュを $C_{t}^{(k)}$ とする。$C_{t}^{(k)}$ は、時刻 $t$ までに要求された異なるページのうち最後の要求が新しい順に $\min(k,d_{t})$ 個（$d_{t}$ はそれまでの異なるページの数）であることを示し、$C_{t}^{(k)}\subset C_{t}^{(k+1)}$ と、LRU のミスの回数が $k$ について増えないこと（ベラーディの逆説が起こらないこと）を導け。
+:::
+
+::: solution
+$t$ についての帰納法で示す。$t=0$ では両辺とも空である。時刻 $t+1$ の要求を $y$ とする。(a) $y\in C_{t}^{(k)}$ ならヒットでキャッシュは変わらない。新しい順の並びでは $y$ が先頭に移るだけで、上位 $\min(k,d_{t+1})$ 個の集合（$d_{t+1}=d_{t}$）は、$y$ がすでに上位にあったので変わらない。(b) $y\notin C_{t}^{(k)}$ で $\abs{C_{t}^{(k)}}<k$ なら、帰納法の仮定から $C_{t}^{(k)}$ はそれまでのページ全部なので $y$ は初めてのページで、$C_{t+1}^{(k)}$ はページ全部（$d_{t+1}=d_{t}+1\le k$ 個）である。(c) $y\notin C_{t}^{(k)}$ で満杯なら、LRU は上位 $k$ 個のうち最後の要求が最も古いもの（第 $k$ 位）を追い出して $y$ を入れる。新しい並びでは $y$ が先頭、続いて元の上位 $k-1$ 個が来るので、上位 $k$ 個の集合と一致する。よって主張が成り立つ。上位 $\min(k,d_{t})$ 個は上位 $\min(k+1,d_{t})$ 個に含まれるので $C_{t}^{(k)}\subset C_{t}^{(k+1)}$ である。時刻 $t+1$ が $k$ でヒット（$\sigma_{t+1}\in C_{t}^{(k)}$）なら $k+1$ でもヒットなので、$k+1$ のミスの回数は $k$ のミスの回数以下である。\ref{acs:ex-ca-belady-anomaly} の $\sigma$ では、LRU のミスは $k=3$ で $10$ 回、$k=4$ で $8$ 回である（計算機で確かめた）。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{acs:ex-sq-mod-three} の下界の議論は、入力の列 $1^{i}$ だけを使っており、$0$ の入力の扱いには依存しない。\ref{acs:ex-ca-lru-stack} は LRU の同点の扱い（最後の要求の時刻は異なるページで必ず異なる）だけを使い、\ref{acs:lru-competitive} は使わない。
+
+**変形と一般化.** \ref{acs:ex-sq-mod-three} の議論は、マイヒル–ネローデの同値関係（\ref{comp:nerode-equivalence}）による状態数の下界の特別な場合である。\ref{acs:ex-ca-lru-stack} の性質をもつ規則は**スタックアルゴリズム**とよばれ、FIF もこの性質をもつ、と一般に説明されている（ここでは証明しない）。包含性があると、一度の走査ですべてのキャッシュの大きさのミスの回数を計算できる。
+
+**高い視点から.** この系列は、計算機を下から順に、関数（論理回路）、算術（加算器）、記憶（順序回路）、制御（命令セット）、階層（キャッシュ）として、それぞれを数学的な対象として扱った。各層で、正しさは帰納法や不変条件で、限界は数え上げ（ゲートの数・様相の数）や敵対的な構成で示された。比喩で言えば、計算機は「有限の部品の有限の組み合わせ」でありながら、どこまで理想化するか（記憶の容量、将来の知識）によって、できることの境界が動く建物である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
