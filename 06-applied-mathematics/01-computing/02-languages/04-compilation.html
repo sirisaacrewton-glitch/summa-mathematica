@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>式のコンパイル | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/01-computing/02-languages/04-compilation.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 式のコンパイル {#acs:page-compilation keywords="arithmetic expressions with natural numbers, variables, +, *, monus; stack machine with PUSH, LOAD, OP, SWAP; compilation of expressions by post-order traversal; correctness exec(C(e), s) = s . A[[e]]sigma; height profile, self-contained code, maximum stack depth; order-choosing compilations; Ershov number need(e) as optimal stack depth; evaluate the subtree with larger need first; right comb needs depth equal to the number of leaves with naive order but only 2 with optimal order; need(e) <= log2(leaves) + 1; Sethi-Ullman 1970; JVM max_stack; Bruno-Sethi NP-completeness for DAGs"}
+
+\ref{comp:L-to-rm-correct} では L のプログラムをレジスタ機械に翻訳し、その正しさを示した。そこで扱った基本命令は一つずつの足し引きだけだったが、実際の言語には $x*(y+3)$ のような入れ子の式がある。このページでは、算術式をスタック機械の命令列にコンパイルする方法を定め、その正しさを証明する。さらに、二つの部分式のどちらを先に計算するかでスタックの最大の深さが変わることを示し、その最小値がエルショフ数と呼ばれる木の量に一致することを証明する。素直な順序では葉の数だけの深さが要る式が、順序を変えると深さ $2$ で済む例も見る。
+
+## 記法と定義の確認 {#acs:sec-cmp-notation}
+
+::: notation
+- 状態 $\sigma\colon\mathrm{Var}\to\N$ は \ref{comp:page-language-L} のとおり。$a\mathbin{\dot{-}}b\defeq\max(a-b,0)$。
+- 有限列 $s=(v_{1},\dots,v_{k})$ を**スタック**とし、右端を先頭（一番上）とする。$s\cdot v$ は $s$ の右端に $v$ を付けた列、$|s|$ は長さである。
+- 命令の列（**コード**）$c,c_{1},c_{2}$ の連結を $c_{1}c_{2}$ と書き、命令 $i$ 一つからなるコードも $i$ と書く。空のコードを $\varepsilon$ と書く。
+- 部分関数の値を含む式の等式 $\simeq$ は \ref{comp:page-language-L} のクリーネの等号である。
+:::
+
+## 式とスタック機械 {#acs:sec-cmp-machine}
+
+::: definition 算術式とスタック機械 {#acs:stack-machine keywords="expressions e ::= n | x | (e1 op e2) with op in {+, *, monus}; value A[[e]]sigma; instructions PUSH n, LOAD x, OP op, SWAP; exec(c, s) partial, undefined on stack underflow" index="スタック機械|すたっくきかい" refname="算術式とスタック機械"}
+1. **式**を次の規則で帰納的に定める：自然数 $n$ と変数 $x$ は式であり、$e_{1},e_{2}$ が式で $\mathrm{op}\in\{+,*,\mathbin{\dot{-}}\}$ なら $(e_{1}\ \mathrm{op}\ e_{2})$ は式である。$n$ と $x$ を**葉**と呼ぶ。式の値 $A[\![e]\!]\sigma\in\N$ を、$A[\![n]\!]\sigma\defeq n$、$A[\![x]\!]\sigma\defeq\sigma(x)$、$A[\![(e_{1}\ \mathrm{op}\ e_{2})]\!]\sigma\defeq A[\![e_{1}]\!]\sigma\ \mathrm{op}\ A[\![e_{2}]\!]\sigma$ で定める。
+2. 命令は $\mathtt{PUSH}\ n$、$\mathtt{LOAD}\ x$、$\mathtt{OP}\ \mathrm{op}$、$\mathtt{SWAP}$ の四種類とする。状態 $\sigma$ を固定し、命令 $i$ によるスタックの変化 $\mathrm{step}(i,s)$ を次で定める：$\mathtt{PUSH}\ n$ は $s\cdot n$、$\mathtt{LOAD}\ x$ は $s\cdot\sigma(x)$、$\mathtt{OP}\ \mathrm{op}$ は $s=s'\cdot a\cdot b$ なら $s'\cdot(a\ \mathrm{op}\ b)$、$\mathtt{SWAP}$ は $s=s'\cdot a\cdot b$ なら $s'\cdot b\cdot a$。$|s|<2$ での $\mathtt{OP}$ と $\mathtt{SWAP}$ は定義されない。
+3. コードの実行 $\mathrm{exec}(c,s)$ を、$\mathrm{exec}(\varepsilon,s)\defeq s$、$\mathrm{exec}(ic,s)\simeq\mathrm{exec}(c,\mathrm{step}(i,s))$ で定める（途中で定義されない命令に出会えば定義されない）。
+:::
+
+::: intuition
+スタック機械は、計算の途中結果を皿のように積み上げていく機械である。数を読むと一枚積み、演算をすると上の二枚を取って結果を一枚積む。$\mathtt{OP}$ はスタックの二番目 $a$ を左、一番上 $b$ を右の引数にするので、引き算のように順序の効く演算では積む順序が大事になる。
+:::
+
+::: definition 素直なコンパイル {#acs:naive-compilation keywords="C(n) = PUSH n, C(x) = LOAD x, C((e1 op e2)) = C(e1) C(e2) OP op, the post-order traversal of the expression tree" index="コンパイル（式の）|こんぱいるしきの" refname="素直なコンパイル"}
+式 $e$ のコード $C(e)$ を、$C(n)\defeq\mathtt{PUSH}\ n$、$C(x)\defeq\mathtt{LOAD}\ x$、$C((e_{1}\ \mathrm{op}\ e_{2}))\defeq C(e_{1})\,C(e_{2})\,\mathtt{OP}\ \mathrm{op}$ で定める。
+:::
+
+::: lemma 連結の実行 {#acs:exec-concat keywords="exec(c1 c2, s) = exec(c2, exec(c1, s))" refname="連結の実行"}
+すべてのコード $c_{1},c_{2}$ とスタック $s$ について、$\mathrm{exec}(c_{1}c_{2},s)\simeq\mathrm{exec}(c_{2},\mathrm{exec}(c_{1},s))$ である（右辺は $\mathrm{exec}(c_{1},s)$ が定義されないとき定義されないものとする）。
+:::
+
+::: proof
+**Step 1（$c_{1}$ の長さについての帰納法）.** 【主張：一命令ずつはがす。】 $c_{1}=\varepsilon$ なら両辺とも $\mathrm{exec}(c_{2},s)$ である。$c_{1}=ic_{1}'$ なら、$\mathrm{step}(i,s)$ が定義されなければ両辺とも定義されない。定義されれば $s'\defeq\mathrm{step}(i,s)$ として、左辺は $\mathrm{exec}(c_{1}'c_{2},s')$、右辺は $\mathrm{exec}(c_{2},\mathrm{exec}(c_{1}',s'))$ で、帰納法の仮定から等しい。
+:::
+
+## 正しさと深さ {#acs:sec-cmp-correctness}
+
+::: definition 順序を選ぶコンパイルと深さ {#acs:order-choosing keywords="the set K(e) of codes: for (e1 op e2), either k1 k2 OP op or k2 k1 SWAP OP op with k_i in K(e_i); height profile h_j; self-contained code; depth D(c) = max h_j and net change Delta(c)" index="スタックの深さ|すたっくのふかさ" refname="順序を選ぶコンパイルと深さ"}
+1. 式 $e$ に対し、コードの集合 $\mathcal{K}(e)$ を次で定める：葉では $\mathcal{K}(n)\defeq\{\mathtt{PUSH}\ n\}$、$\mathcal{K}(x)\defeq\{\mathtt{LOAD}\ x\}$。$e=(e_{1}\ \mathrm{op}\ e_{2})$ では、$k_{1}\in\mathcal{K}(e_{1})$、$k_{2}\in\mathcal{K}(e_{2})$ について、$k_{1}k_{2}\,\mathtt{OP}\ \mathrm{op}$ と $k_{2}k_{1}\,\mathtt{SWAP}\,\mathtt{OP}\ \mathrm{op}$ の全体を $\mathcal{K}(e)$ とする。$C(e)\in\mathcal{K}(e)$ である。
+2. 命令の**高さの変化** $\delta$ を、$\mathtt{PUSH}$ と $\mathtt{LOAD}$ で $+1$、$\mathtt{OP}$ で $-1$、$\mathtt{SWAP}$ で $0$ とする。コード $c=i_{1}\cdots i_{m}$ の**高さの列**を $h_{0}\defeq0$、$h_{j}\defeq h_{j-1}+\delta(i_{j})$ で定め、$\Delta(c)\defeq h_{m}$、$D(c)\defeq\max_{0\le j\le m}h_{j}$（深さ）とする。
+3. $c$ が**自立している**とは、すべての $j$ で $h_{j}\ge0$ であり、$i_{j}$ が $\mathtt{OP}$ か $\mathtt{SWAP}$ のときは $h_{j-1}\ge2$ であることをいう。
+:::
+
+::: intuition
+高さの列は、コードが始まったときのスタックから見て、自分で何枚積んだかを数えたものである。自立しているコードは、自分で積んだ皿だけを使い、もともと積んであった皿には触れない。深さは、そのコードが一番高く積み上げる枚数である。
+:::
+
+::: lemma 自立したコードの実行 {#acs:self-contained-exec keywords="a self-contained code runs from every stack s without underflow, and after j instructions the stack is s . t_j with |t_j| = h_j; so the maximum stack length is |s| + D(c)" refname="自立したコードの実行"}
+$c=i_{1}\cdots i_{m}$ が自立しているなら、すべてのスタック $s$ について、$c$ を $s$ から実行すると途中で止まらず、$j$ 個の命令を実行した後のスタックは $s\cdot t_{j}$（$|t_{j}|=h_{j}$）の形をしている。特に、実行中のスタックの長さの最大値は $|s|+D(c)$ である。
+:::
+
+::: proof
+**Step 1（$j$ についての帰納法）.** 【主張：$s$ は触られない。】 $j=0$ では $t_{0}=\varepsilon$ である。$j-1$ まで成り立つとする。$i_{j}$ が $\mathtt{PUSH}$ か $\mathtt{LOAD}$ なら $t_{j}=t_{j-1}\cdot v$ で長さは $h_{j-1}+1=h_{j}$ である。$\mathtt{OP}$ か $\mathtt{SWAP}$ なら、自立性から $|t_{j-1}|=h_{j-1}\ge2$ なので、命令は定義されて $t_{j-1}$ の上の二つだけを使い、$t_{j}$ の長さは $h_{j-1}-1$ または $h_{j-1}$、すなわち $h_{j}$ である。
+:::
+
+::: lemma 高さの列の合成 {#acs:profile-composition keywords="if c1, c2 are self-contained then c1 c2 is self-contained with Delta = Delta1 + Delta2 and D = max(D1, Delta1 + D2); appending OP to a self-contained code with Delta = 2, or SWAP OP, keeps it self-contained with Delta = 1 and the same depth" refname="高さの列の合成"}
+1. $c_{1},c_{2}$ が自立しているなら、$c_{1}c_{2}$ も自立していて、$\Delta(c_{1}c_{2})=\Delta(c_{1})+\Delta(c_{2})$、$D(c_{1}c_{2})=\max(D(c_{1}),\Delta(c_{1})+D(c_{2}))$ である。
+2. $c$ が自立していて $\Delta(c)=2$ なら、$c\,\mathtt{OP}\ \mathrm{op}$ と $c\,\mathtt{SWAP}\,\mathtt{OP}\ \mathrm{op}$ も自立していて、$\Delta$ は $1$、深さは $D(c)$ である。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：後半の高さは $\Delta(c_{1})$ だけずれる。】 $c_{1}c_{2}$ の高さの列は、$c_{1}$ の高さの列に、$c_{2}$ の高さの列の各項に $\Delta(c_{1})$ を足したものを続けたものである。$c_{1}$ が自立しているので $\Delta(c_{1})\ge0$ で、後半の各項は $c_{2}$ の対応する項以上である。ゆえに、非負であることと $\mathtt{OP}$・$\mathtt{SWAP}$ の直前で $2$ 以上であることが保たれる。$\Delta$ と $D$ の式は列の形から直ちに従う。
+
+**Step 2（2）.** 【主張：付け加えた部分の高さ。】 $c$ の後の高さは $2$ で、$\mathtt{OP}$ の直前は $2$ なので条件を満たし、その後は $1$ になる。$\mathtt{SWAP}$ を挟む場合も、$\mathtt{SWAP}$ の直前と直後は $2$ である。付け加えた部分の高さは $2$ 以下で、$c$ は $\Delta(c)=2$ の高さに達するので $D(c)\ge2$ であり、深さは変わらない。
+:::
+
+::: theorem コンパイルの正しさ {#acs:compilation-correct keywords="every k in K(e), in particular C(e), is self-contained with Delta(k) = 1 and exec(k, s) = s . A[[e]]sigma for every stack s" index="コンパイルの正しさ|こんぱいるのただしさ" refname="コンパイルの正しさ"}
+すべての式 $e$ と $k\in\mathcal{K}(e)$ について、$k$ は自立していて $\Delta(k)=1$ であり、すべてのスタック $s$ について $\mathrm{exec}(k,s)=s\cdot A[\![e]\!]\sigma$ である。特に $C(e)$ はこれを満たす。
+:::
+
+::: proof
+**Step 1（葉）.** 【主張：一命令。】 $\mathtt{PUSH}\ n$ の高さの列は $0,1$ で自立しており、$\mathrm{exec}=s\cdot n=s\cdot A[\![n]\!]\sigma$ である。$\mathtt{LOAD}\ x$ も同様である。
+
+**Step 2（構造：高さ）.** 【主張：\ref{acs:profile-composition} を使う。】 $e=(e_{1}\ \mathrm{op}\ e_{2})$ とし、帰納法の仮定から $k_{1},k_{2}$ は自立していて $\Delta=1$ である。1 から $k_{1}k_{2}$ と $k_{2}k_{1}$ は自立していて $\Delta=2$、2 から $\mathtt{OP}$ または $\mathtt{SWAP}\,\mathtt{OP}$ を付けたものは自立していて $\Delta=1$ である。
+
+**Step 3（構造：値）.** 【主張：\ref{acs:exec-concat} を使う。】 $v_{i}\defeq A[\![e_{i}]\!]\sigma$ とする。帰納法の仮定（任意のスタックについて成り立つ形）から、$\mathrm{exec}(k_{1}k_{2},s)=\mathrm{exec}(k_{2},s\cdot v_{1})=s\cdot v_{1}\cdot v_{2}$ で、$\mathtt{OP}\ \mathrm{op}$ により $s\cdot(v_{1}\ \mathrm{op}\ v_{2})$ になる。もう一方は $\mathrm{exec}(k_{2}k_{1},s)=s\cdot v_{2}\cdot v_{1}$ で、$\mathtt{SWAP}$ で $s\cdot v_{1}\cdot v_{2}$、$\mathtt{OP}\ \mathrm{op}$ で $s\cdot(v_{1}\ \mathrm{op}\ v_{2})$ になる。いずれも $s\cdot A[\![e]\!]\sigma$ である。
+
+::: hypcheck
+- Step 3 で帰納法の仮定を $s$ 以外のスタック（$s\cdot v_{1}$ など）に使っている。主張を「すべてのスタック $s$ について」の形にしておいたのはそのためである。
+- $\mathtt{SWAP}$ を使う形が正しいのは、$\mathtt{OP}$ の引数の順序（二番目が左）を $\mathtt{SWAP}$ で直しているからで、$\mathrm{op}$ が可換であることは使っていない。
+:::
+:::
+
+## 最適な深さとエルショフ数 {#acs:sec-cmp-ershov}
+
+::: definition エルショフ数 {#acs:ershov-number keywords="need(leaf) = 1; need((e1 op e2)) = max(n1, n2) if n1 != n2 and n1 + 1 if n1 = n2; also called the Strahler number of the tree" index="エルショフ数|えるしょふすう" refname="エルショフ数"}
+式 $e$ の**エルショフ数** $\mathrm{need}(e)$ を次で定める：葉では $1$。$e=(e_{1}\ \mathrm{op}\ e_{2})$ で $n_{i}\defeq\mathrm{need}(e_{i})$ とするとき、$n_{1}\ne n_{2}$ なら $\max(n_{1},n_{2})$、$n_{1}=n_{2}$ なら $n_{1}+1$。
+:::
+
+::: intuition
+二つの部分式のうち先に計算したほうの値は、もう一方を計算している間ずっとスタックに残り、皿を一枚余分に占める。だから「たくさん皿を使うほうを先に、少ないほうを後に」計算すれば、余分な一枚は少ないほうの計算にしかかからない。両方が同じだけ使うときだけ、どうしても一枚増える。
+:::
+
+::: theorem 最適な深さ {#acs:optimal-depth keywords="every k in K(e) has depth D(k) >= need(e); the compilation C*(e) evaluating the subexpression with larger need first lies in K(e) and has depth exactly need(e); the naive C(e) has depth d(e) with d((e1 op e2)) = max(d1, 1 + d2)" index="エルショフ数の最適性|えるしょふすうのさいてきせい" refname="最適な深さ"}
+1. すべての $k\in\mathcal{K}(e)$ について $D(k)\ge\mathrm{need}(e)$ である。
+2. $C^{\ast}(e)$ を、葉では $C(e)$ と同じとし、$e=(e_{1}\ \mathrm{op}\ e_{2})$ では、$\mathrm{need}(e_{1})\ge\mathrm{need}(e_{2})$ なら $C^{\ast}(e_{1})\,C^{\ast}(e_{2})\,\mathtt{OP}\ \mathrm{op}$、そうでなければ $C^{\ast}(e_{2})\,C^{\ast}(e_{1})\,\mathtt{SWAP}\,\mathtt{OP}\ \mathrm{op}$ と定める。このとき $C^{\ast}(e)\in\mathcal{K}(e)$ で、$D(C^{\ast}(e))=\mathrm{need}(e)$ である。
+3. $d(e)$ を、葉では $1$、$d((e_{1}\ \mathrm{op}\ e_{2}))\defeq\max(d(e_{1}),1+d(e_{2}))$ で定めると、$D(C(e))=d(e)$ である。
+:::
+
+::: proof
+**Step 1（深さの漸化式）.** 【主張：$D(k_{1}k_{2}\,\mathtt{OP})=\max(D_{1},1+D_{2})$、$D(k_{2}k_{1}\,\mathtt{SWAP}\,\mathtt{OP})=\max(D_{2},1+D_{1})$。】 $D_{i}\defeq D(k_{i})$ とする。\ref{acs:compilation-correct} から $k_{i}$ は自立していて $\Delta(k_{i})=1$ なので、\ref{acs:profile-composition} の 1 から $D(k_{1}k_{2})=\max(D_{1},1+D_{2})$、2 からそれに $\mathtt{OP}$（または $\mathtt{SWAP}\,\mathtt{OP}$）を付けても深さは変わらない。もう一方の順序も同じである。葉の深さは $1$ である。
+
+**Step 2（1：下界）.** 【主張：構造についての帰納法と場合分け。】 帰納法の仮定から $D_{i}\ge n_{i}$ である。$k_{1}$ を先に計算する形では $D(k)=\max(D_{1},1+D_{2})\ge\max(n_{1},1+n_{2})$ である。$n_{1}>n_{2}$ なら右辺は $n_{1}=\mathrm{need}(e)$ 以上、$n_{1}<n_{2}$ なら $1+n_{2}>n_{2}=\mathrm{need}(e)$、$n_{1}=n_{2}$ なら $1+n_{2}=\mathrm{need}(e)$ である。$k_{2}$ を先に計算する形は、添字を入れ替えて同じ議論である。
+
+**Step 3（2：上界の達成）.** 【主張：大きいほうを先に。】 $C^{\ast}(e)\in\mathcal{K}(e)$ は定義から明らかである。帰納法の仮定から $D(C^{\ast}(e_{i}))=n_{i}$ である。$n_{1}>n_{2}$ なら $\max(n_{1},1+n_{2})=n_{1}$、$n_{1}=n_{2}$ なら $\max(n_{1},1+n_{1})=n_{1}+1$、$n_{1}<n_{2}$ なら $\max(n_{2},1+n_{1})=n_{2}$ で、いずれも $\mathrm{need}(e)$ に等しい。
+
+**Step 4（3）.** 【主張：Step 1 の前半の式そのもの。】 $C(e)$ は常に左の部分式を先に計算するので、Step 1 の前半から $D(C(e))=\max(D(C(e_{1})),1+D(C(e_{2})))$ で、帰納法から $d(e)$ に一致する。
+
+::: hypcheck
+- 1 の下界は、コードの集合 $\mathcal{K}(e)$（部分式を一つずつ計算し終えてから演算する形）の中での最適性である。部分式の計算を途中で切り替えるコードや、メモリへの一時保存を使うコードは比較の対象に入れていない。
+- 演算の可換性や結合性は使っていない。式の形を変える（例えば結合法則で木を組み替える）と、エルショフ数そのものが変わりうる。
+:::
+:::
+
+::: proposition 葉の数との関係 {#acs:ershov-leaves keywords="an expression with need(e) = n has at least 2^(n-1) leaves, so need(e) <= log2(number of leaves) + 1; the right comb x1 op (x2 op (... op xm)) has naive depth m but need 2" refname="葉の数との関係"}
+1. $\mathrm{need}(e)=n$ なら、$e$ の葉の数は $2^{n-1}$ 以上である。したがって、葉の数を $m$ とすると $\mathrm{need}(e)\le\log_{2}m+1$ である。
+2. $m\ge2$ 個の変数を右に寄せて並べた式 $R_{m}\defeq(x_{1}+(x_{2}+(\cdots+(x_{m-1}+x_{m})\cdots)))$ について、$d(R_{m})=m$、$\mathrm{need}(R_{m})=2$ である。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：構造についての帰納法。】 葉では $n=1$、葉の数は $1=2^{0}$ である。$e=(e_{1}\ \mathrm{op}\ e_{2})$ で $n_{1}=n_{2}$ なら、$n=n_{1}+1$ で、帰納法の仮定から葉の数は $2^{n_{1}-1}+2^{n_{1}-1}=2^{n-1}$ 以上である。$n_{1}\ne n_{2}$ なら $n=\max(n_{1},n_{2})$ で、大きいほうの部分式だけで $2^{n-1}$ 個以上の葉がある。
+
+**Step 2（2）.** 【主張：$m$ についての帰納法。】 $R_{2}=(x_{1}+x_{2})$ では $d=\max(1,1+1)=2$、$\mathrm{need}=1+1=2$ である。$R_{m+1}=(x_{1}+R_{m}')$（$R_{m}'$ は変数の名前をずらした $R_{m}$）では、$d=\max(1,1+m)=m+1$、$\mathrm{need}=\max(1,2)=2$ である。
+:::
+
+::: example 具体的なコード {#acs:ex-compile-code keywords="for e = (x - (y * (z + 3))), naive code LOAD x LOAD y LOAD z PUSH 3 OP+ OP* OP- has depth 4 and the optimal code has depth 2"}
+$e\defeq(x\mathbin{\dot{-}}(y*(z+3)))$ を考える。素直なコンパイルは $C(e)=\mathtt{LOAD}\ x\ \mathtt{LOAD}\ y\ \mathtt{LOAD}\ z\ \mathtt{PUSH}\ 3\ \mathtt{OP}{+}\ \mathtt{OP}{*}\ \mathtt{OP}{\dot{-}}$ で、高さの列は $0,1,2,3,4,3,2,1$、深さは $4$ である。一方、$\mathrm{need}(z+3)=2$、$\mathrm{need}(y*(z+3))=\max(1,2)=2$、$\mathrm{need}(e)=\max(1,2)=2$ で、$C^{\ast}(e)=\mathtt{LOAD}\ z\ \mathtt{PUSH}\ 3\ \mathtt{OP}{+}\ \mathtt{LOAD}\ y\ \mathtt{SWAP}\ \mathtt{OP}{*}\ \mathtt{LOAD}\ x\ \mathtt{SWAP}\ \mathtt{OP}{\dot{-}}$ の高さの列は $0,1,2,1,2,2,1,2,2,1$、深さは $2$ である。
+:::
+
+## 実装との対応 {#acs:sec-cmp-implementation}
+
+文献と公式文書の情報は 2026-12-19 にウェブ検索で確かめた範囲で書き、確認の範囲を明記した。
+
+**モデルの帰結.** \ref{acs:compilation-correct} は、後置順でのコンパイルがどんなスタックの上でも正しく働くことを保証し、\ref{acs:optimal-depth} は、部分式の計算の順序を選ぶだけでスタックの深さをエルショフ数まで減らせ、それ以上は減らせないことを示す。深さはコードを見るだけで（実行せずに）計算できる。
+
+**スタックの深さの申告.** Java 仮想機械の仕様では、クラスファイルのメソッドのコードに、実行中のオペランドスタックの最大の深さを表す項目 `max_stack` を記録する。このことは、OpenJDK で公開されている仕様の改訂案の本文と、クラスファイルを扱うライブラリ（Apache Commons BCEL）の説明で確かめた（Oracle の仕様の正式版の該当箇所の本文は確かめていない）。\ref{acs:self-contained-exec} の $D(c)$ は、この種の値をコードから求める方法の最も簡単な場合にあたる。
+
+**レジスタの数.** エルショフ数は、式を一時保存なしで計算するのに必要なレジスタの最小数として、Ershov の 1958 年の論文に現れると説明されている（二次資料で確認。原論文は確かめていない）。Sethi と Ullman（"The Generation of Optimal Code for Arithmetic Expressions", J. ACM 17(4), 1970, pp. 715–728）は、レジスタが $N$ 個ある機械で式の木を最少の命令数で計算する方法を与えた（書誌情報と要旨を確認）。共通の部分式を共有する場合（木ではなく有向非巡回グラフの場合）には、最短のコードを求める問題が NP 完全になることが Bruno と Sethi（J. ACM 23(3), 1976, pp. 502–510）で示されている（書誌情報と二次資料での説明を確認）。
+
+**モデルとの食い違い.** 実際のコンパイラでは、命令の種類ごとの費用の違い、メモリへの一時保存、レジスタの割り当てと命令の並べ替えの相互作用などがあり、このページの「深さの最小化」はその一面だけを取り出したものである。どの目的関数を重視するかは機械と用途によって異なる。
+
+## 問題 {#acs:sec-cmp-problems}
+
+::: problem {#acs:prob-cmp-need-balanced}
+葉が $2^{n}$ 個の完全二分木の形の式 $B_{n}$（$B_{0}$ は変数一つ、$B_{n+1}=(B_{n}+B_{n}')$、$B_{n}'$ は変数の名前をずらしたもの）について、$\mathrm{need}(B_{n})$ と $d(B_{n})$ を求めよ。
+:::
+
+::: solution
+$\mathrm{need}(B_{0})=1$ で、二つの部分式のエルショフ数が等しいので $\mathrm{need}(B_{n+1})=\mathrm{need}(B_{n})+1$、ゆえに $\mathrm{need}(B_{n})=n+1$ である。$d(B_{n+1})=\max(d(B_{n}),1+d(B_{n}))=1+d(B_{n})$、$d(B_{0})=1$ から $d(B_{n})=n+1$ である。この場合は素直なコンパイルがすでに最適で、\ref{acs:ershov-leaves} の 1 の評価 $\mathrm{need}\le\log_{2}2^{n}+1$ は等号で成り立つ。
+:::
+
+::: problem {#acs:prob-cmp-left-comb}
+左に寄せて並べた式 $L_{m}\defeq((\cdots((x_{1}+x_{2})+x_{3})\cdots)+x_{m})$（$m\ge2$）について、$d(L_{m})$ を求めよ。
+:::
+
+::: solution
+$d(L_{2})=\max(1,2)=2$、$d(L_{m+1})=\max(d(L_{m}),1+1)=d(L_{m})$ なので、$d(L_{m})=2$ である。$\mathrm{need}(L_{m})=2$ も同様にわかり（$\mathrm{need}(L_{m+1})=\max(2,1)=2$）、素直なコンパイルが最適である。右に寄せた $R_{m}$（\ref{acs:ershov-leaves}）とは対照的で、素直なコンパイルの深さは式の木の形に強く依存する。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 演算の可換性・結合性はどこでも使っていない（$\mathtt{SWAP}$ で順序を直すため）。$\mathtt{SWAP}$ がない機械でも、可換な演算については順序を入れ替えて同じ深さを達成できるが、$\mathbin{\dot{-}}$ のような非可換な演算では $\mathtt{SWAP}$（またはそれに代わる命令）が要る。状態 $\sigma$ は実行中に変わらないので、式の計算に副作用がないことを使っている。
+
+**変形と一般化.** レジスタが $N$ 個の機械では、$\mathrm{need}(e)\le N$ なら一時保存なしに計算でき、そうでなければ一時保存が必要になる、と説明される（Sethi–Ullman の設定。ここでは証明しない）。エルショフ数は、河川の分岐の解析で使われるホートン–ストレーラー数と同じ漸化式で定義される。部分式の計算の途中切り替えを許すと比較の対象が広がるが、スタック機械では後から積んだものを先に使い切る必要があるため、このページの $\mathcal{K}(e)$ の形に帰着できると考えられる（これは推測で、ここでは証明していない）。
+
+**高い視点から.** コンパイルは、式の木という構文から命令の列という別の構文への翻訳で、正しさの定理は「翻訳してから実行する」ことと「直接計算する」ことが一致するという可換図式である。比喩で言えば、エルショフ数は狭い台所で料理を作るときに必要な調理台の数で、手間のかかる下ごしらえを先に済ませて脇に置き、簡単なものを後から作れば、調理台は最小で済む。同じ手間の料理が二つあるときだけ、一つ余分な調理台がどうしても要る。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

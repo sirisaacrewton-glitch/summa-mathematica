@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>意味論とインタプリタ | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/01-computing/02-languages/03-semantics-interpreters.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 意味論とインタプリタ {#acs:page-semantics keywords="small-step structural operational semantics for the language L, determinism and progress of the step relation, equivalence of big-step and small-step semantics, divergence as an infinite run, denotational semantics with partial maps ordered by graph inclusion, while loop as the least fixed point of a monotone operator, union of the Kleene chain, adequacy: denotation equals big-step meaning, compositionality and congruence, W;W equals W, non-least fixed points, Plotkin SOS 1981, Kahn natural semantics 1987, WebAssembly formal semantics"}
+
+\ref{comp:page-language-L} では、プログラミング言語 L の意味を大きいステップの意味論 $\Downarrow$ で定めた。それは「実行すると最後にどの状態になるか」だけを述べる。インタプリタを作る立場からは、ほかにも二つの見方が自然である。一つは、計算を一歩ずつの書き換えの列として述べる小さいステップの意味論で、機械の一歩一歩をまねるインタプリタに対応する。もう一つは、各プログラムに状態の上の部分写像を部品から組み立てて割り当てる表示的意味論で、プログラムの等しさを部品ごとに論じるのに向く。このページでは三つの意味論を L について定義し、すべて同じ意味を与えることを証明する。while ループの表示は単調な作用素の最小不動点として定まり、最小でない不動点を選ぶと誤った意味になる例も見る。
+
+## 記法と定義の確認 {#acs:sec-sem-notation}
+
+::: notation
+- L のプログラム、状態 $\sigma\colon\mathrm{Var}\to\N$、$\sigma[x\mapsto n]$、大きいステップの意味 $\langle P,\sigma\rangle\Downarrow\tau$ と部分写像 $[\![P]\!]$ は、\ref{comp:L-syntax}、\ref{comp:L-semantics}、\ref{comp:L-determinism} のとおりとする。状態全体を $\mathrm{St}$ と書く。
+- このページでは逐次実行 $P;Q$ を二つのプログラムから作る構成として扱い、括弧を省かない（小さいステップの意味論は、どちらが左の成分かによる）。
+- 基本命令 $b$（$x:=0$、$x:=x+1$、$x:=x\mathbin{\dot{-}}1$、$x:=y$）について、\ref{comp:L-semantics} の規則 1〜3 から $[\![b]\!]$ は $\mathrm{St}$ 上の全域写像である。
+- $\mathrm{St}$ 上の部分写像をそのグラフ（$\mathrm{St}\times\mathrm{St}$ の部分集合で、各 $\sigma$ について $(\sigma,\tau)$ の形の元が高々一つのもの）と同一視し、グラフの包含を $f\sqsubseteq g$ と書く。どこでも定義されない部分写像を $\emptyset$ と書く。部分写像の合成 $(g\circ f)(\sigma)$ は、$f(\sigma)$ と $g(f(\sigma))$ がともに定義されるときに限り定義される。
+- $P^{n}$（$n\ge1$）を $P^{1}\defeq P$、$P^{n+1}\defeq(P;P^{n})$ で定める。
+:::
+
+## 小さいステップの意味論 {#acs:sec-sem-small-step}
+
+::: definition 小さいステップの意味論 {#acs:small-step keywords="configurations <P, sigma> and terminal states; rules: basic instruction steps to its result; left component of P;Q steps; for loop with sigma(x) = n unfolds to P^n or stops when n = 0; while loop stops when sigma(x) = 0 and otherwise unfolds to P;W" index="小さいステップの意味論|ちいさいすてっぷのいみろん, 構造的操作的意味論|こうぞうてきそうさてきいみろん" refname="小さいステップの意味論"}
+構成とは、組 $\langle P,\sigma\rangle$（$P$ はプログラム、$\sigma$ は状態）または状態 $\sigma$ 単独（**終端の構成**）のことをいう。組から構成への関係 $\to$ を、次の規則で閉じた最小の関係として定める（$F\defeq\mathtt{for}\ x\ \mathtt{do}\ P\ \mathtt{od}$、$W\defeq\mathtt{while}\ x\neq0\ \mathtt{do}\ P\ \mathtt{od}$）。
+1. （基本命令）$\langle b,\sigma\rangle\to[\![b]\!](\sigma)$。
+2. （逐次実行の左）$\langle P,\sigma\rangle\to\langle P',\sigma'\rangle$ なら $\langle P;Q,\sigma\rangle\to\langle P';Q,\sigma'\rangle$。
+3. （逐次実行の切り替え）$\langle P,\sigma\rangle\to\sigma'$ なら $\langle P;Q,\sigma\rangle\to\langle Q,\sigma'\rangle$。
+4. （for）$\sigma(x)=0$ なら $\langle F,\sigma\rangle\to\sigma$。$\sigma(x)=n\ge1$ なら $\langle F,\sigma\rangle\to\langle P^{n},\sigma\rangle$。
+5. （while）$\sigma(x)=0$ なら $\langle W,\sigma\rangle\to\sigma$。$\sigma(x)\ne0$ なら $\langle W,\sigma\rangle\to\langle P;W,\sigma\rangle$。
+
+$k$ 回の $\to$ を $\to^{k}$、有限回（$0$ 回を含む）を $\to^{\ast}$ と書く。
+:::
+
+::: intuition
+小さいステップの意味論では、プログラムの残りの部分そのものが「これから何をするか」を表す。for ループは入ったときの回数 $n$ だけ本体を並べたものに置き換わり、while ループは「本体を一回やってから、もう一度同じループ」に置き換わる。機械が命令を一つずつ実行していく様子を、プログラムの書き換えとして表したものである。
+:::
+
+::: lemma 決定性と進行 {#acs:step-deterministic keywords="every configuration <P, sigma> has exactly one successor under the step relation" refname="決定性と進行"}
+各組 $\langle P,\sigma\rangle$ について、$\langle P,\sigma\rangle\to C$ となる構成 $C$ はちょうど一つある。
+:::
+
+::: proof
+**Step 1（構成に関する帰納法）.** 【主張：$P$ の形ごとに適用できる規則とその結果が一つに決まる。】 $P$ の構成に関する帰納法で示す。$\to$ は最小の関係なので、$\langle P,\sigma\rangle\to C$ が成り立つのは、それが規則のどれかの結論として導かれるときに限る。
+
+**Step 2（各場合）.** 【主張：場合分け。】 基本命令には規則 1 だけが当てはまり、結果は $[\![b]\!](\sigma)$ である。$P;Q$ には規則 2 と 3 だけが当てはまる。帰納法の仮定から $\langle P,\sigma\rangle$ の行き先はちょうど一つで、それが組なら規則 2 だけ、終端なら規則 3 だけが使え、結果は一つに決まる。for と while には規則 4、5 だけが当てはまり、$\sigma(x)=0$ かどうかで前半と後半のどちらか一方が使える。
+:::
+
+::: lemma 逐次実行の分解 {#acs:seq-decomposition keywords="if <P,sigma> ->^k <P',sigma'> then <P;Q,sigma> ->^k <P';Q,sigma'>; if <P,sigma> ->^k sigma' then <P;Q,sigma> ->^k <Q,sigma'>; if <P;Q,sigma> ->^k tau then for some 1 <= j < k, <P,sigma> ->^j sigma' and <Q,sigma'> ->^(k-j) tau" refname="逐次実行の分解"}
+1. $\langle P,\sigma\rangle\to^{k}\langle P',\sigma'\rangle$ なら、$\langle P;Q,\sigma\rangle\to^{k}\langle P';Q,\sigma'\rangle$ である。
+2. $\langle P,\sigma\rangle\to^{k}\sigma'$ なら、$\langle P;Q,\sigma\rangle\to^{k}\langle Q,\sigma'\rangle$ である。
+3. $\langle P;Q,\sigma\rangle\to^{k}\tau$（$\tau$ は状態）なら、$1\le j<k$ と状態 $\sigma'$ で、$\langle P,\sigma\rangle\to^{j}\sigma'$ かつ $\langle Q,\sigma'\rangle\to^{k-j}\tau$ となるものがある。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：$k$ についての帰納法。】 $k=0$ は自明である。$\langle P,\sigma\rangle\to^{k}\langle P'',\sigma''\rangle\to\langle P',\sigma'\rangle$ なら、帰納法の仮定と規則 2 から従う。
+
+**Step 2（2）.** 【主張：最後の一歩だけ規則 3。】 終端の構成からは一歩も進めないので、$k\ge1$ で、$\langle P,\sigma\rangle\to^{k-1}\langle P'',\sigma''\rangle\to\sigma'$ と書ける。1 で $\langle P;Q,\sigma\rangle\to^{k-1}\langle P'';Q,\sigma''\rangle$ とし、規則 3 を使う。
+
+**Step 3（3）.** 【主張：$k$ についての帰納法。】 $\langle P;Q,\sigma\rangle$ は終端でないので $k\ge1$ である。最初の一歩は規則 2 か 3 による。規則 3 なら $\langle P,\sigma\rangle\to\sigma'$、$\langle Q,\sigma'\rangle\to^{k-1}\tau$ で $j=1$ とすればよい。このとき $\langle Q,\sigma'\rangle$ も終端でないので $k-1\ge1$、すなわち $j<k$ である。規則 2 なら $\langle P,\sigma\rangle\to\langle P',\sigma''\rangle$、$\langle P';Q,\sigma''\rangle\to^{k-1}\tau$ で、帰納法の仮定から $\langle P',\sigma''\rangle\to^{j'}\sigma'$、$\langle Q,\sigma'\rangle\to^{k-1-j'}\tau$（$1\le j'<k-1$）となる。$j\defeq j'+1$ とすればよい。
+:::
+
+::: theorem 大きいステップと小さいステップの一致 {#acs:big-small-equivalence keywords="<P,sigma> big-step evaluates to tau iff <P,sigma> ->* tau; P diverges from sigma iff the run from <P,sigma> is infinite" index="意味論の一致|いみろんのいっち" refname="大きいステップと小さいステップの一致"}
+1. すべてのプログラム $P$ と状態 $\sigma,\tau$ について、$\langle P,\sigma\rangle\Downarrow\tau$ と $\langle P,\sigma\rangle\to^{\ast}\tau$ は同値である。
+2. $[\![P]\!](\sigma)$ が定義されないことと、$\langle P,\sigma\rangle$ から始まる $\to$ の列が無限に続くことは同値である。
+:::
+
+::: proof
+**Step 1（$\Downarrow$ から $\to^{\ast}$：基本命令と逐次実行）.** 【主張：導出に関する帰納法。】 $\langle P,\sigma\rangle\Downarrow\tau$ の導出に関する帰納法で $\langle P,\sigma\rangle\to^{\ast}\tau$ を示す。規則 1〜3 なら、規則 1（小さいステップ）の一歩である。規則 4（$P=P_{1};P_{2}$、$\langle P_{1},\sigma\rangle\Downarrow\sigma'$、$\langle P_{2},\sigma'\rangle\Downarrow\tau$）なら、帰納法の仮定から $\langle P_{1},\sigma\rangle\to^{\ast}\sigma'$ で、\ref{acs:seq-decomposition} の 2 から $\langle P_{1};P_{2},\sigma\rangle\to^{\ast}\langle P_{2},\sigma'\rangle$、さらに帰納法の仮定から $\to^{\ast}\tau$ である。
+
+**Step 2（$\Downarrow$ から $\to^{\ast}$：for）.** 【主張：$P^{m}$ を後ろから組み立てる。】 規則 5 で $n=\sigma(x)$、$\sigma_{0}=\sigma,\dots,\sigma_{n}=\tau$、$\langle P,\sigma_{i}\rangle\Downarrow\sigma_{i+1}$ とする。$n=0$ なら一歩 $\langle F,\sigma\rangle\to\sigma=\tau$ である。$n\ge1$ のとき、$1\le m\le n$ について $\langle P^{m},\sigma_{n-m}\rangle\to^{\ast}\sigma_{n}$ を $m$ についての帰納法で示す。$m=1$ は前提についての帰納法の仮定である。$P^{m+1}=P;P^{m}$ については、$\langle P,\sigma_{n-m-1}\rangle\to^{\ast}\sigma_{n-m}$ と \ref{acs:seq-decomposition} の 2 から $\langle P^{m+1},\sigma_{n-m-1}\rangle\to^{\ast}\langle P^{m},\sigma_{n-m}\rangle$ で、あとは $m$ の場合を使う。$m=n$ とし、最初に規則 4 の後半の一歩 $\langle F,\sigma\rangle\to\langle P^{n},\sigma\rangle$ を付ければよい。
+
+**Step 3（$\Downarrow$ から $\to^{\ast}$：while）.** 【主張：一回展開してから逐次実行。】 規則 6 の前半なら一歩 $\langle W,\sigma\rangle\to\sigma$ である。後半（$\sigma(x)\ne0$、$\langle P,\sigma\rangle\Downarrow\sigma'$、$\langle W,\sigma'\rangle\Downarrow\tau$）なら、$\langle W,\sigma\rangle\to\langle P;W,\sigma\rangle\to^{\ast}\langle W,\sigma'\rangle\to^{\ast}\tau$ である（二つ目は帰納法の仮定と \ref{acs:seq-decomposition} の 2、三つ目は帰納法の仮定）。
+
+**Step 4（$\to^{\ast}$ から $\Downarrow$）.** 【主張：歩数 $k$ に関する帰納法。】 「すべての $P,\sigma,\tau$ について、$\langle P,\sigma\rangle\to^{k}\tau$ なら $\langle P,\sigma\rangle\Downarrow\tau$」を $k$ に関する（累積的な）帰納法で示す。最初の一歩で場合分けする。基本命令なら $k=1$、$\tau=[\![b]\!](\sigma)$ で、大きいステップの規則 1〜3 が当てはまる。$P_{1};P_{2}$ なら、\ref{acs:seq-decomposition} の 3 から $\langle P_{1},\sigma\rangle\to^{j}\sigma'$、$\langle P_{2},\sigma'\rangle\to^{k-j}\tau$（$1\le j<k$）で、帰納法の仮定と規則 4 から従う。
+
+**Step 5（$\to^{\ast}$ から $\Downarrow$：ループ）.** 【主張：逐次実行の逆向きの読み取り。】 まず「$\langle P^{n},\sigma\rangle\Downarrow\tau$ なら、$\sigma_{0}=\sigma,\dots,\sigma_{n}=\tau$ で $\langle P,\sigma_{i}\rangle\Downarrow\sigma_{i+1}$ となる列がある」ことを $n$ についての帰納法で確かめる。$n=1$ は自明で、$P^{n+1}=P;P^{n}$ の導出の最後の規則は 4 しかないので、$\langle P,\sigma\rangle\Downarrow\sigma_{1}$、$\langle P^{n},\sigma_{1}\rangle\Downarrow\tau$ に分かれる。さて $F$ で $\sigma(x)=0$ なら $k=1$、$\tau=\sigma$ で規則 5（$n=0$）が当てはまる。$\sigma(x)=n\ge1$ なら $\langle P^{n},\sigma\rangle\to^{k-1}\tau$ で、帰納法の仮定から $\langle P^{n},\sigma\rangle\Downarrow\tau$、上の読み取りと規則 5 から $\langle F,\sigma\rangle\Downarrow\tau$ である。$W$ で $\sigma(x)=0$ なら規則 6 の前半である。$\sigma(x)\ne0$ なら $\langle P;W,\sigma\rangle\to^{k-1}\tau$、帰納法の仮定から $\langle P;W,\sigma\rangle\Downarrow\tau$ で、その導出の最後の規則 4 から $\langle P,\sigma\rangle\Downarrow\sigma'$、$\langle W,\sigma'\rangle\Downarrow\tau$ を得て、規則 6 の後半から $\langle W,\sigma\rangle\Downarrow\tau$ である。
+
+**Step 6（2）.** 【主張：実行の列はただ一つ。】 \ref{acs:step-deterministic} から、$\langle P,\sigma\rangle$ から始まる $\to$ の列は一つに決まり、終端の構成に達するまで続けられる。終端に達すればそれが $\tau$ で、1 から $[\![P]\!](\sigma)=\tau$ である。逆に $[\![P]\!](\sigma)=\tau$ なら 1 から有限歩で終端に達し、列は有限である。したがって定義されないことと無限に続くことは同値である。
+
+::: hypcheck
+- Step 4・5 の帰納法は歩数 $k$ について行い、プログラムの大きさについては行っていない。for ループは本体を並べた長いプログラム $P^{n}$ に変わるので、プログラムの大きさについての帰納法は使えない。
+- Step 6 で \ref{acs:step-deterministic} を使った。進行がなければ、無限に続かずに途中で止まる（行き詰まる）列がありえて、2 は成り立たなくなる。
+:::
+:::
+
+::: intuition
+大きいステップの意味論は「最後にどうなるか」の記録で、小さいステップの意味論は「途中の様子をすべて」の記録である。停止する計算ではどちらも同じ結果を与える。停止しない計算については、大きいステップの意味論は「導出がない」としか言えないが、小さいステップの意味論では無限に続く列として目に見える形になる。
+:::
+
+## 表示的意味論 {#acs:sec-sem-denotational}
+
+::: lemma 最小不動点 {#acs:least-fixed-point keywords="Phi(f)(sigma) = sigma if sigma(x) = 0 and f(g(sigma)) otherwise is monotone; f_n = Phi^n(empty) is an increasing chain; its union is a partial map, a fixed point of Phi, and below every h with Phi(h) below h" index="最小不動点|さいしょうふどうてん" refname="最小不動点"}
+変数 $x$ と部分写像 $g$ を固定し、部分写像 $f$ に対して部分写像 $\Phi(f)$ を
+- $\sigma(x)=0$ なら $\Phi(f)(\sigma)\defeq\sigma$、
+- $\sigma(x)\ne0$ なら $\Phi(f)(\sigma)\simeq f(g(\sigma))$
+で定める。$f_{0}\defeq\emptyset$、$f_{n+1}\defeq\Phi(f_{n})$ とする。このとき次が成り立つ。
+1. $f\sqsubseteq f'$ なら $\Phi(f)\sqsubseteq\Phi(f')$（単調性）。
+2. $f_{0}\sqsubseteq f_{1}\sqsubseteq f_{2}\sqsubseteq\cdots$ で、$f_{\infty}\defeq\bigcup_{n}f_{n}$ は部分写像である。
+3. $\Phi(f_{\infty})=f_{\infty}$ である。
+4. $\Phi(h)\sqsubseteq h$ となる部分写像 $h$ について $f_{\infty}\sqsubseteq h$ である。特に $f_{\infty}$ は $\Phi$ の最小の不動点である。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：一点ごとに確かめる。】 $\Phi(f)(\sigma)=\tau$ とする。$\sigma(x)=0$ なら $\tau=\sigma=\Phi(f')(\sigma)$ である。$\sigma(x)\ne0$ なら $g(\sigma)=\sigma'$、$f(\sigma')=\tau$ で、$f\sqsubseteq f'$ から $f'(\sigma')=\tau$、ゆえに $\Phi(f')(\sigma)=\tau$ である。
+
+**Step 2（2）.** 【主張：帰納法と鎖の和。】 $f_{0}=\emptyset\sqsubseteq f_{1}$ で、$f_{n}\sqsubseteq f_{n+1}$ なら 1 から $f_{n+1}\sqsubseteq f_{n+2}$ である。$(\sigma,\tau),(\sigma,\tau')\in f_{\infty}$ なら、それぞれ $f_{m}$、$f_{m'}$ に属し、鎖なので両方とも $f_{\max(m,m')}$ に属する。これは部分写像なので $\tau=\tau'$ である。
+
+**Step 3（3）.** 【主張：両方向の包含。】 各 $n$ で $f_{n}\sqsubseteq f_{\infty}$ だから 1 から $f_{n+1}=\Phi(f_{n})\sqsubseteq\Phi(f_{\infty})$ で、$f_{0}=\emptyset$ と合わせて $f_{\infty}\sqsubseteq\Phi(f_{\infty})$ である。逆に $\Phi(f_{\infty})(\sigma)=\tau$ とする。$\sigma(x)=0$ なら $\tau=\sigma=f_{1}(\sigma)$ である。$\sigma(x)\ne0$ なら $g(\sigma)=\sigma'$、$f_{\infty}(\sigma')=\tau$ で、ある $n$ で $f_{n}(\sigma')=\tau$、したがって $f_{n+1}(\sigma)=\Phi(f_{n})(\sigma)=\tau$ である。$\Phi(f)(\sigma)$ が $f$ の一点 $g(\sigma)$ での値だけで決まることをここで使った。
+
+**Step 4（4）.** 【主張：$f_{n}\sqsubseteq h$ を帰納法で。】 $f_{0}=\emptyset\sqsubseteq h$ で、$f_{n}\sqsubseteq h$ なら 1 から $f_{n+1}=\Phi(f_{n})\sqsubseteq\Phi(h)\sqsubseteq h$ である。和をとって $f_{\infty}\sqsubseteq h$ を得る。不動点 $h$ は $\Phi(h)\sqsubseteq h$ を満たすので、$f_{\infty}$ はそれらすべての下にある。
+:::
+
+::: definition 表示的意味論 {#acs:denotational-semantics keywords="D[[b]] = [[b]]; D[[P;Q]] = D[[Q]] o D[[P]]; D[[for x do P od]](sigma) = D[[P]]^(sigma(x))(sigma); D[[while x != 0 do P od]] = least fixed point f_infinity of Phi built from x and g = D[[P]]" index="表示的意味論|ひょうじてきいみろん" refname="表示的意味論"}
+各プログラム $P$ に部分写像 $\mathcal{D}[\![P]\!]$ を、$P$ の構成に関して次で割り当てる。
+1. $\mathcal{D}[\![b]\!]\defeq[\![b]\!]$（基本命令）。
+2. $\mathcal{D}[\![P;Q]\!]\defeq\mathcal{D}[\![Q]\!]\circ\mathcal{D}[\![P]\!]$。
+3. $\mathcal{D}[\![\mathtt{for}\ x\ \mathtt{do}\ P\ \mathtt{od}]\!](\sigma)\simeq\mathcal{D}[\![P]\!]^{\sigma(x)}(\sigma)$（$\mathcal{D}[\![P]\!]$ の $\sigma(x)$ 回の合成。$0$ 回は恒等写像）。
+4. $\mathcal{D}[\![\mathtt{while}\ x\neq0\ \mathtt{do}\ P\ \mathtt{od}]\!]\defeq f_{\infty}$。ここで $f_{\infty}$ は、$x$ と $g\defeq\mathcal{D}[\![P]\!]$ から \ref{acs:least-fixed-point} で作った部分写像である。
+:::
+
+::: intuition
+表示的意味論では、プログラムの意味は部品の意味だけから組み立てられる。while ループの意味は「$\Phi(f)=f$ を満たす $f$」、すなわち「一回展開しても変わらない」もののうち最も情報の少ないものである。$f_{n}$ は「ループの判定を $n$ 回以内に済ませて終わる場合だけを知っている近似」で、近似を限りなく良くしたものが真の意味になる。
+:::
+
+::: theorem 表示と操作的意味の一致 {#acs:denotation-adequacy keywords="for every program P, D[[P]] = [[P]]: the denotational meaning coincides with the big-step meaning" index="表示と操作の一致|ひょうじとそうさのいっち" refname="表示と操作的意味の一致"}
+すべてのプログラム $P$ について $\mathcal{D}[\![P]\!]=[\![P]\!]$ である。
+:::
+
+::: proof
+**Step 1（帰納法の枠組み）.** 【主張：$P$ の構成に関する帰納法。】 $P$ の構成に関する帰納法で示す。$\Downarrow$ は最小の関係なので、$\langle P,\sigma\rangle\Downarrow\tau$ の導出の最後の規則は $P$ の形（while では $\sigma(x)=0$ かどうかも）で決まる、ということを以下の各場合で使う。
+
+**Step 2（基本命令・逐次実行）.** 【主張：定義どおり。】 基本命令は定義 1 である。逐次実行では、$\langle P;Q,\sigma\rangle\Downarrow\tau$ は、ある $\sigma'$ で $\langle P,\sigma\rangle\Downarrow\sigma'$ かつ $\langle Q,\sigma'\rangle\Downarrow\tau$ となることと同値である（規則 4 と、最後の規則が 4 しかないこと）。帰納法の仮定から、これは $\mathcal{D}[\![Q]\!](\mathcal{D}[\![P]\!](\sigma))=\tau$ と同値である。
+
+**Step 3（for）.** 【主張：回数は入ったときの値。】 $n=\sigma(x)$ とする。規則 5 とその逆向きの読み取りから、$\langle F,\sigma\rangle\Downarrow\tau$ は、列 $\sigma_{0}=\sigma,\dots,\sigma_{n}=\tau$ で $[\![P]\!](\sigma_{i})=\sigma_{i+1}$ となるものがあることと同値である。帰納法の仮定 $[\![P]\!]=\mathcal{D}[\![P]\!]$ から、これは $\mathcal{D}[\![P]\!]^{n}(\sigma)=\tau$ と同値である。
+
+**Step 4（while：近似は正しい）.** 【主張：$f_{n}\sqsubseteq[\![W]\!]$。】 帰納法の仮定から $g=\mathcal{D}[\![P]\!]=[\![P]\!]$ である。$n$ についての帰納法で示す。$f_{0}=\emptyset$ は明らかである。$f_{n+1}(\sigma)=\tau$ とする。$\sigma(x)=0$ なら $\tau=\sigma$ で、規則 6 の前半から $\langle W,\sigma\rangle\Downarrow\sigma$ である。$\sigma(x)\ne0$ なら $[\![P]\!](\sigma)=\sigma'$、$f_{n}(\sigma')=\tau$ で、帰納法の仮定から $\langle W,\sigma'\rangle\Downarrow\tau$、規則 6 の後半から $\langle W,\sigma\rangle\Downarrow\tau$ である。
+
+**Step 5（while：近似で尽きる）.** 【主張：$[\![W]\!]\sqsubseteq f_{\infty}$。】 $\langle W,\sigma\rangle\Downarrow\tau$ の導出に関する帰納法で、ある $n$ で $f_{n}(\sigma)=\tau$ となることを示す。最後の規則が 6 の前半なら $\sigma(x)=0$、$\tau=\sigma=f_{1}(\sigma)$ である。後半なら $\langle P,\sigma\rangle\Downarrow\sigma'$、$\langle W,\sigma'\rangle\Downarrow\tau$ で、導出に関する帰納法の仮定から $f_{n}(\sigma')=\tau$ となる $n$ があり、$g(\sigma)=\sigma'$ と合わせて $f_{n+1}(\sigma)=\tau$ である。
+
+**Step 6（結論）.** 【主張：$\mathcal{D}[\![W]\!]=[\![W]\!]$。】 Step 4 から $f_{\infty}\sqsubseteq[\![W]\!]$、Step 5 から $[\![W]\!]\sqsubseteq f_{\infty}$ である。
+
+::: hypcheck
+- Step 4・5 では、本体の意味 $g$ が操作的意味と一致すること（構成に関する帰納法の仮定）を使い、$f_{\infty}$ が不動点であること（\ref{acs:least-fixed-point} の 3）は使っていない。不動点であることは、この定理と合わせて「while ループの意味は一回展開しても変わらない」ことを保証する。
+- Step 5 は、while ループ $W$ を固定した導出に関する帰納法である。前提の $\langle P,\sigma\rangle\Downarrow\sigma'$ の部分は、構成に関する帰納法の仮定（$g=[\![P]\!]$）で処理した。
+:::
+:::
+
+::: corollary 合成性 {#acs:compositionality keywords="if [[P]] = [[P']] then replacing P by P' inside P;Q, Q;P, a for loop or a while loop does not change the meaning; programs with the same meaning are interchangeable in every context" index="合成性（意味論の）|ごうせいせいいみろんの" refname="合成性"}
+$[\![P]\!]=[\![P']\!]$ なら、$[\![P;Q]\!]=[\![P';Q]\!]$、$[\![Q;P]\!]=[\![Q;P']\!]$、$[\![\mathtt{for}\ x\ \mathtt{do}\ P\ \mathtt{od}]\!]=[\![\mathtt{for}\ x\ \mathtt{do}\ P'\ \mathtt{od}]\!]$、$[\![\mathtt{while}\ x\neq0\ \mathtt{do}\ P\ \mathtt{od}]\!]=[\![\mathtt{while}\ x\neq0\ \mathtt{do}\ P'\ \mathtt{od}]\!]$ である。したがって、プログラムの一部分を同じ意味の部分に置き換えても、全体の意味は変わらない。
+:::
+
+::: proof
+**Step 1（表示に移す）.** 【主張：表示は部品の表示だけで決まる。】 \ref{acs:denotation-adequacy} から $\mathcal{D}[\![P]\!]=\mathcal{D}[\![P']\!]$ である。\ref{acs:denotational-semantics} の 2〜4 で、$\mathcal{D}$ の値は部品の $\mathcal{D}$ の値（と $x$）だけから定まるので、四つの等式の両辺の表示は等しく、ふたたび \ref{acs:denotation-adequacy} から操作的意味も等しい。最後の主張は、部分を含む構成の深さについての帰納法で四つの等式を繰り返し使えば得られる。
+:::
+
+::: example ループの二重化と最小でない不動点 {#acs:ex-while-twice keywords="[[W;W]] = [[W]] because W ends with x = 0; for W = while x1 != 0 do x1 := x1 + 1 od, the map sending sigma to sigma[x1 -> 0] is a fixed point of Phi which is not least, and choosing it would wrongly predict termination"}
+1. $W=\mathtt{while}\ x\neq0\ \mathtt{do}\ P\ \mathtt{od}$ について、$[\![W]\!](\sigma)=\tau$ なら $\tau(x)=0$ であり、$[\![W;W]\!]=[\![W]\!]$ が成り立つ。
+2. $W_{1}\defeq\mathtt{while}\ x_{1}\neq0\ \mathtt{do}\ x_{1}:=x_{1}+1\ \mathtt{od}$ について、$\mathcal{D}[\![W_{1}]\!]$ は $\sigma(x_{1})=0$ の $\sigma$ でだけ定義される恒等写像である。一方、$h(\sigma)\defeq\sigma[x_{1}\mapsto0]$（全域写像）も $\Phi$ の不動点である。
+:::
+
+::: proof
+**Step 1（1：終わるときは $x=0$）.** 【主張：近似 $f_{n}$ についての帰納法。】 $f_{n}(\sigma)=\tau$ なら $\tau(x)=0$ を $n$ についての帰納法で示す。$\sigma(x)=0$ なら $\tau=\sigma$ である。そうでなければ $f_{n-1}(\sigma')=\tau$ で、帰納法の仮定から $\tau(x)=0$ である。\ref{acs:denotation-adequacy} から $[\![W]\!]=f_{\infty}$ なので主張が従う。
+
+**Step 2（1：二重化）.** 【主張：二回目のループは何もしない。】 $[\![W]\!](\sigma)=\tau$ なら $\tau(x)=0$ なので、規則 6 の前半から $[\![W]\!](\tau)=\tau$、ゆえに $[\![W;W]\!](\sigma)=\tau$ である。$[\![W]\!](\sigma)$ が定義されなければ、$[\![W;W]\!](\sigma)$ も定義されない。
+
+**Step 3（2：最小不動点）.** 【主張：$f_{n}=f_{1}$。】 $g(\sigma)=\sigma[x_{1}\mapsto\sigma(x_{1})+1]$ である。$f_{1}=\Phi(\emptyset)$ は $\sigma(x_{1})=0$ の $\sigma$ でだけ定義される恒等写像である。$\sigma(x_{1})\ne0$ なら $g(\sigma)(x_{1})\ne0$ なので $f_{1}(g(\sigma))$ は定義されず、$f_{2}=\Phi(f_{1})=f_{1}$、以下同様に $f_{n}=f_{1}$ である。
+
+**Step 4（2：別の不動点）.** 【主張：$\Phi(h)=h$。】 $\sigma(x_{1})=0$ なら $\Phi(h)(\sigma)=\sigma=\sigma[x_{1}\mapsto0]=h(\sigma)$ である。$\sigma(x_{1})\ne0$ なら $\Phi(h)(\sigma)=h(g(\sigma))=\sigma[x_{1}\mapsto0]=h(\sigma)$ である。
+:::
+
+::: intuition
+不動点の方程式「一回展開しても変わらない」だけでは、ループの意味は決まらない。$h$ は「いつか $x_{1}$ が $0$ になって終わる」と主張する意味で、方程式とは矛盾しないが、実際の実行（$x_{1}$ は増え続ける）とは合わない。最小の不動点を選ぶことは、「有限回の展開で確かめられることだけを信じる」という約束である。
+:::
+
+## 実装との対応 {#acs:sec-sem-implementation}
+
+文献の情報は 2026-12-19 にウェブ検索で確かめた範囲で書き、確認の範囲を明記した。
+
+**モデルの帰結.** \ref{acs:big-small-equivalence} と \ref{acs:denotation-adequacy} から、L のインタプリタを三通りに書いても同じ結果になる：構成を一歩ずつ書き換える機械（小さいステップ）、プログラムの構造に沿って再帰的に評価する関数（大きいステップ）、部品の意味を組み立てる関数（表示）。ただし表示の while は無限の和 $f_{\infty}$ なので、そのまま計算に使うには、近似 $f_{n}$ を順に試す必要がある。これは \ref{comp:fuel-semantics} の燃料つきの実行と同じ考え方で、その正しさが \ref{comp:fuel-adequacy} である。
+
+**文献.** 小さいステップの意味論（構造的操作的意味論）は Plotkin のオーフス大学の講義録 "A Structural Approach to Operational Semantics"（DAIMI FN-19, 1981）で広まったと説明されている（書誌情報と講義の資料での説明を確認）。大きいステップの意味論は Kahn の "Natural semantics"（STACS 87, LNCS 247, Springer, 1987, pp. 22–39）で「自然意味論」と名付けられ、Plotkin の方法をもとにしたものと説明されている（書誌情報と要旨を確認）。実用の言語の例として、WebAssembly の仕様（版 1.0、W3C 勧告 2019-12-05）は実行の意味を形式的な規則で定めている。それがスタックと命令列の構成についての小さいステップの書き換えであることは、Haas らの論文（PLDI 2017）と、仕様を定理証明支援系 Isabelle で形式化した論文などの二次資料で確かめた（勧告の本文は確かめていない）。
+
+**モデルの限界と議論の分かれる点.** 実際の言語には、入出力・例外・並行性・未定義の動作などがあり、L の意味論はそれらを扱わない。小さいステップの意味論は並行性や停止しない計算を述べやすく、大きいステップの意味論はインタプリタに近く短く書ける、と一般に説明されているが、どちらを使うかは目的による選択で、優劣は数学からは決まらない。
+
+## 問題 {#acs:sec-sem-problems}
+
+::: problem {#acs:prob-sem-for-run}
+$F\defeq\mathtt{for}\ x_{1}\ \mathtt{do}\ x_{2}:=x_{2}+1\ \mathtt{od}$ と、$\sigma(x_{1})=2$、$\sigma(x_{2})=0$ の状態 $\sigma$ について、$\langle F,\sigma\rangle$ からの $\to$ の列を書け。
+:::
+
+::: solution
+$P\defeq x_{2}:=x_{2}+1$ とすると $P^{2}=P;P$ で、$\langle F,\sigma\rangle\to\langle P;P,\sigma\rangle$（規則 4）、$\to\langle P,\sigma[x_{2}\mapsto1]\rangle$（規則 1 と 3）、$\to\sigma[x_{2}\mapsto2]$（規則 1）の 3 歩で終わる。
+:::
+
+::: problem {#acs:prob-sem-fixed-points}
+\ref{acs:ex-while-twice} の $W_{1}$ について、部分写像 $h$ が $\Phi$ の不動点であるための必要十分条件を述べよ。
+:::
+
+::: solution
+$\Phi(h)=h$ は、(i) $\sigma(x_{1})=0$ なら $h(\sigma)=\sigma$、(ii) $\sigma(x_{1})\ne0$ なら $h(\sigma)\simeq h(\sigma[x_{1}\mapsto\sigma(x_{1})+1])$、の二つと同値である（$\Phi$ の定義をそのまま書いたもの）。(ii) を繰り返すと、$x_{1}$ 以外の値が同じで $x_{1}$ の値が $1$ 以上の状態の上で、$h$ は一斉に定義されないか、一斉に同じ値をとる。逆に、そのように各「$x_{1}$ 以外の値の組」ごとに値（または未定義）を勝手に選び、(i) を満たすようにしたものは不動点である。最小の不動点はすべて未定義を選んだもので、$\mathcal{D}[\![W_{1}]\!]$ に一致する。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{acs:least-fixed-point} は、$g$ が任意の部分写像で成り立ち、$g$ がプログラムの意味であることを使わない。また、一般の完備半順序の上の不動点定理は使わず、$\Phi(f)(\sigma)$ が $f$ の一点での値だけで決まるという、この $\Phi$ に特有の性質（Step 3）で済ませた。\ref{acs:big-small-equivalence} の 1 は決定性を使わず、2 だけが決定性と進行を使う。
+
+**変形と一般化.** 部分写像の集合は包含について、鎖が上限をもつ順序集合（完備半順序）であり、上限を保つ単調写像は最小不動点 $\bigcup_{n}\Phi^{n}(\emptyset)$ をもつ（クリーネの不動点定理。ここでは証明しない）。上の補題はその特別な場合である。非決定性や並行性を加えると、状態から状態の集合への写像を考える必要があり、順序の選び方にいくつかの流儀がある（ここでは扱わない）。プログラムの等しさを「どの文脈に入れても観測が同じ」と定める文脈同値は、合成的な意味論の一致（\ref{acs:compositionality}）から導けるが、逆向き（文脈同値なら表示が等しいこと、完全抽象性）は、高階の言語ではしばしば成り立たないことが知られている（ここでは証明しない）。
+
+**高い視点から.** 三つの意味論は、同じ対象を違う解像度で見たものである。小さいステップは動画、大きいステップは最初と最後の写真、表示は「どの写真がどの写真に移るか」を記した対応表にあたる。圏論の言葉で言えば、表示的意味論はプログラムの構文から部分写像の圏への構造を保つ写像（合成は合成に移る）であり、合成性はその関手性の言い換えである。while ループの最小不動点は、近似の列の極限（余極限）として得られ、「有限の観測の積み重ね」以外の情報を含まない。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
