@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>合意形成 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/01-computing/03-cryptography/08-consensus.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 合意形成 {#acs:page-consensus keywords="distributed consensus, longest chain rule, double-spend attack, block race as a Bernoulli sequence, gambler's ruin: an attacker z blocks behind with share q < p catches up with probability (q/p)^z, and with probability 1 if q >= p, negative binomial number of attacker blocks, exact double-spend success probability, Nakamoto's Poisson approximation, Grunspan and Perez-Marco, Byzantine fault tolerance, quorums of size n - f, quorum intersection, n >= 3f + 1, Lamport-Shostak-Pease 1982"}
+
+仮想通貨の台帳は、互いを信用しない多数の参加者が「どの取引の記録が正しいか」に合意しなければ成り立たない。ビットコインは、\ref{acs:page-proof-of-work}で作られたブロックの鎖のうち最も長いもの（正確には作業量の合計が最大のもの）を正しいとみなす規則によって、これを確率的に実現する。このページでは、攻撃者が秘密裏に別の鎖を伸ばして支払いを取り消す「二重支払い」の成功確率を、ランダムウォークの破産問題に帰着して正確に求める。攻撃者の計算能力が半分未満なら、成功確率は待つブロックの数とともに指数的に小さくなり、半分以上なら必ず成功する（同じ破産問題の基本形は、経済学の側から \ref{econ:page-digital-money} でも扱っている。このページではそれに加えて、待つ間の攻撃者の進み具合を負の二項分布で正確に扱う）。後半では、参加者の数が決まっている場合の古典的な合意の方式について、投票の定足数が交わることから安全性が導かれ、そのために $n\ge3f+1$ が必要になることを示す。
+
+## 記法と定義の確認 {#acs:sec-cons-notation}
+
+::: notation
+- 攻撃者の計算能力の割合を $q$、正直な参加者全体の割合を $p\defeq1-q$ とし、$0<q<1$ とする。$r\defeq q/p$ とおく。
+- $\binom{a}{b}$ は二項係数である。
+- 確率変数の列が**独立同分布**であるとは、互いに独立で同じ分布に従うことをいう。
+:::
+
+::: definition ブロックの競争のモデル {#acs:block-race-model keywords="blocks are found one at a time; each block is honest with probability p and the attacker's with probability q, independently (justified by the exponential race and memorylessness); deficit D = honest blocks minus attacker blocks since the fork" index="最長鎖規則|さいちょうさきそく" refname="ブロックの競争のモデル"}
+分岐の時点から、ブロックは一つずつ見つかり、各ブロックは独立に確率 $p$ で正直な鎖に、確率 $q$ で攻撃者の鎖に加わるとする。これは、\ref{acs:exponential-race}と無記憶性から、一つのブロックが見つかるたびに競争が新しく始まるとみなしたモデルである。正直な鎖のブロック数から攻撃者の鎖のブロック数を引いた差を**遅れ**という。攻撃者は遅れが $0$ 以下になれば自分の鎖を公開して、正直な鎖を置き換えられるとする（同じ長さのときに攻撃者が勝つとする単純化であり、白書の慣習に従う）。
+:::
+
+::: intuition
+二つの鎖の長さの差は、一歩ごとに確率 $p$ で $1$ 増え、確率 $q$ で $1$ 減る。正直な側が強ければ差は平均して広がっていくが、たまたま攻撃者が続けて勝つと縮まる。問題は、差が一度でも $0$ に届くかどうかである。
+:::
+
+## 破産問題 {#acs:sec-cons-ruin}
+
+::: theorem 追いつく確率 {#acs:gamblers-ruin keywords="random walk with steps +1 (prob p) and -1 (prob q) started at z >= 0: the probability of ever reaching 0 is (q/p)^z if q < p and 1 if q >= p; proof via the finite interval (0, N), the recurrence f(z) = p f(z+1) + q f(z-1), uniqueness, and N -> infinity" index="破産問題|はさんもんだい" refname="追いつく確率"}
+遅れを $z\ge0$ から始め、各段で独立に確率 $p$ で $+1$、確率 $q$ で $-1$ 変わるとする。遅れがいつか $0$ に達する確率を $a(z)$ とすると、$q<p$ なら $a(z)=r^{z}$、$q\ge p$ なら $a(z)=1$ である。
+:::
+
+::: proof
+$N>z$ を固定し、遅れが $N$ に達するより前に $0$ に達する確率を $f_{N}(z)$ とする（$f_{N}(0)=1$、$f_{N}(N)=0$）。
+
+**Step 1（いつかは端に達する）.** 【主張：$0$ と $N$ のどちらにも達しない確率は $0$。】 $0<z<N$ のどこにいても、続く $N$ 段がすべて $+1$ なら $N$ に達する。その確率は $p^{N}>0$ で、段は独立なので、$kN$ 段たっても端に達していない確率は $(1-p^{N})^{k}$ 以下であり、$k\to\infty$ で $0$ に近づく。
+
+**Step 2（一段目で場合分け）.** 【主張：$0<z<N$ で $f_{N}(z)=pf_{N}(z+1)+qf_{N}(z-1)$。】 一段目が $+1$ なら、その後の段は一段目と独立で同じ分布をもつので、そこからは $z+1$ から始めた場合と同じ確率 $f_{N}(z+1)$ で先に $0$ に達する。$-1$ の場合も同様である。全確率の公式で主張を得る。
+
+**Step 3（解の形）.** 【主張：$r\ne1$ なら $f_{N}(z)=(r^{z}-r^{N})/(1-r^{N})$、$r=1$ なら $f_{N}(z)=1-z/N$。】 まず、この式が Step 2 の漸化式と境界の値を満たすことを確かめる。定数は漸化式を満たす。$r\ne1$ のとき $z\mapsto r^{z}$ は、$pr^{2}+q=q^{2}/p+q=q(q+p)/p=r$ から次のように漸化式を満たす。
+
+$$
+pr^{z+1}+qr^{z-1}=r^{z-1}(pr^{2}+q)=r^{z}.
+$$
+
+$r=1$（$p=q=1/2$）のとき $z\mapsto z$ も漸化式を満たす。境界の値 $1$ と $0$ は代入して確かめられる。次に一意性を示す。漸化式と境界の値を満たす二つの関数の差 $g$ は、漸化式と $g(0)=g(N)=0$ を満たす。漸化式は $g(z+1)=(g(z)-qg(z-1))/p$ と書け、$g$ は $g(0)$ と $g(1)$ で決まり、それについて線形である。$g(0)=0$、$g(1)=1$ から決まる解を $u$ とすると、$u(z)=(r^{z}-1)/(r-1)$（$r\ne1$）または $u(z)=z$（$r=1$）で、どちらも $z\ge1$ で正である。$g=g(1)u$ と $g(N)=0$、$u(N)>0$ から $g(1)=0$、よって $g\equiv0$ である。Step 1 により $f_{N}$ は確率として定まり、漸化式と境界の値を満たすので、$f_{N}$ は上の式に等しい。
+
+**Step 4（$N\to\infty$）.** 【主張：$a(z)=\lim_{N}f_{N}(z)$。】 事象 $A_{N}\defeq\{N$ より前に $0$ に達する$\}$ は $N$ について増加し、その和集合は「いつか $0$ に達する」事象に等しい（時刻 $t$ に $0$ に達するなら、それまでの遅れは $z+t$ 以下なので、$N>z+t$ なら $A_{N}$ に入る）。確率の下からの連続性により $a(z)=\lim_{N\to\infty}f_{N}(z)$ である。$r<1$ なら $r^{N}\to0$ で極限は $r^{z}$ である。$r>1$ なら $f_{N}(z)=(r^{z-N}-1)/(r^{-N}-1)\to(0-1)/(0-1)=1$ である。$r=1$ なら $1-z/N\to1$ である。
+
+::: hypcheck
+- 段の独立性を Step 1（確率の積）と Step 2（一段目の後が新しい歩みと同じ分布をもつこと）で使った。
+- $p>0$ を Step 1 と Step 3（$p$ で割ること）で使った。$q>0$ は使っていない（$q=0$ なら $z>0$ で $a(z)=0=r^{z}$ となり、式はそのまま成り立つ）。
+:::
+:::
+
+::: intuition
+攻撃者の計算能力が半分未満なら、$z$ ブロック遅れた攻撃者が追いつく確率は $(q/p)^{z}$ で、遅れが一つ増えるごとに $q/p$ 倍になる。半分以上なら、どれほど遅れていても、いつかは必ず追いつく。「51% 攻撃」という言葉の数学的な中身はこれである。
+:::
+
+## 二重支払いの成功確率 {#acs:sec-cons-double-spend}
+
+::: theorem 二重支払いの成功確率 {#acs:double-spend-probability keywords="the merchant waits for z honest blocks; the number K of attacker blocks found meanwhile is negative binomial, Pr[K = k] = C(k+z-1, k) p^z q^k; the success probability is Pr[K >= z] + sum_{k<z} Pr[K = k] (q/p)^{z-k} for q < p" refname="二重支払いの成功確率"}
+\ref{acs:block-race-model} のモデルで、取引を含むブロックから数えて正直な鎖に $z\ge1$ 個のブロックが加わるまで商人が待ち、攻撃者は分岐の時点から秘密の鎖を伸ばすとする。その間に攻撃者が見つけたブロックの数を $K$ とする。
+
+1. $k\ge0$ について $\Pr[K=k]=\binom{k+z-1}{k}p^{z}q^{k}$ である。
+2. $q<p$ なら、攻撃者がいつか遅れを $0$ 以下にする確率は次のとおりである。
+
+$$
+P(z)=\Pr[K\ge z]+\sum_{k=0}^{z-1}\binom{k+z-1}{k}p^{z}q^{k}\,r^{z-k}.
+$$
+:::
+
+::: proof
+**Step 1（1）.** 【主張：負の二項分布。】 $K=k$ となるのは、最初の $k+z-1$ 個のブロックのうちちょうど $k$ 個が攻撃者のもので、$k+z$ 番目が正直なものであるときに限る。前者の並び方は $\binom{k+z-1}{k}$ 通りで、各並びの確率は独立性から $q^{k}p^{z-1}$、最後のブロックの確率は $p$ である。
+
+**Step 2（その後の歩み）.** 【主張：$K=k$ のもとで、その後は遅れ $z-k$ から始まる独立な歩み。】 事象 $\{K=k\}$ は最初の $k+z$ 個のブロックだけで決まり、その時点の遅れは $z-k$ である。ブロックは独立同分布なので、$k+z+1$ 番目以降のブロックは事象 $\{K=k\}$ と独立で、\ref{acs:gamblers-ruin} の歩みと同じ分布をもつ。
+
+**Step 3（場合分けして合計）.** 【主張：$P(z)$ の式。】 $k\ge z$ なら遅れはすでに $0$ 以下で、攻撃者は成功する。$k<z$ なら、Step 2 と \ref{acs:gamblers-ruin} から、条件付きの成功確率は $r^{z-k}$ である。全確率の公式で Step 1 の確率を掛けて足せば主張を得る。
+
+::: hypcheck
+- ブロックの独立同分布性（モデルの仮定）を Step 1 と Step 2 で使った。
+- $q<p$ を Step 3 で \ref{acs:gamblers-ruin} の $r^{z-k}$ を使うときに使った。$q\ge p$ なら同じ議論で $P(z)=1$ である。
+- 攻撃者が分岐の時点から攻撃を始め、同じ長さで勝つという単純化を使った。
+:::
+:::
+
+::: example 計算能力 10% の攻撃者 {#acs:ex-double-spend-10 keywords="q = 0.1: the exact formula gives P(5) about 0.00178 and P(6) about 0.00059, while Nakamoto's Poisson approximation gives about 0.00091 at z = 5 and 0.00024 at z = 6; the naive (q/p)^z ignores the attacker's progress"}
+$q=0.1$ とすると、\ref{acs:double-spend-probability} の式から $P(5)\approx0.00178$、$P(6)\approx0.00059$ である。一方、待つ間の攻撃者のブロック数を平均 $zq/p$ のポアソン分布で近似した式（白書の方法、後述）では、$z=5$ で約 $0.00091$、$z=6$ で約 $0.00024$ となる。待つ間の攻撃者の進み具合を無視した $r^{z}$ は、$z=6$ で約 $1.9\times10^{-6}$ にすぎず、大きく過小評価する（数値はどれも計算機で確かめた）。成功確率を $0.1\%$ 未満にするのに必要な $z$ は、ポアソン近似では $5$、正確な式では $6$ である。
+:::
+
+## 定足数による合意 {#acs:sec-cons-quorum}
+
+参加者の数 $n$ が決まっていて、そのうち高々 $f$ 人が任意の振る舞い（嘘、沈黙、相手ごとに異なる発言）をしうる場合を考える。このような参加者を**ビザンチン**な参加者、それ以外を正直な参加者という。
+
+::: definition 定足数 {#acs:quorum keywords="a quorum is any set of at least Q participants; a value is certified when a quorum votes for it; honest participants vote for at most one value per round; liveness requires Q <= n - f since f participants may stay silent" index="定足数|ていそくすう, ビザンチン障害|びざんちんしょうがい" refname="定足数"}
+大きさ $Q$ 以上の参加者の集合を**定足数**という。ある回の投票で、定足数の参加者がある値に投票したとき、その値は**認証された**という。正直な参加者は、一回の投票で高々一つの値に投票する。
+:::
+
+::: theorem 定足数の交わりと $n\ge3f+1$ {#acs:quorum-intersection keywords="if 2Q - n >= f + 1, two quorums share an honest participant, so two different values cannot both be certified in one round; liveness forces Q <= n - f, and together these give n >= 3f + 1; with n = 3f and Q = 2f two conflicting certificates exist" refname="定足数の交わりと n≥3f+1"}
+1. $2Q-n\ge f+1$ なら、同じ回で異なる二つの値が両方とも認証されることはない。
+2. $f$ 人が沈黙しても認証が可能であるために $Q\le n-f$ を課すと、1 の条件と両立するのは $n\ge3f+1$ のときに限る。$n\ge3f+1$ なら $Q=n-f$ が両方を満たす。
+3. $n=3f$（$f\ge1$）、$Q=2f$ では、同じ回で異なる二つの値が両方とも認証されうる。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：二つの定足数は正直な参加者を共有する。】 値 $x$ と $y$（$x\ne y$）がそれぞれ定足数 $A$、$B$ に認証されたとする。包除原理から $\lvert A\cap B\rvert=\lvert A\rvert+\lvert B\rvert-\lvert A\cup B\rvert\ge2Q-n\ge f+1$ である。ビザンチンな参加者は高々 $f$ 人なので、$A\cap B$ には正直な参加者がいる。その参加者は同じ回で $x$ と $y$ の両方に投票したことになり、正直な参加者の定義に反する。
+
+**Step 2（2）.** 【主張：不等式を組み合わせる。】 $Q\le n-f$ と $2Q-n\ge f+1$ から $2(n-f)-n\ge2Q-n\ge f+1$、すなわち $n\ge3f+1$ である。逆に $n\ge3f+1$ で $Q=n-f$ とすると $2Q-n=n-2f\ge f+1$ である。
+
+**Step 3（3）.** 【主張：分割による反例。】 $n=3f$ の参加者を大きさ $f$ の三つの組 $P_{1}$、$P_{2}$、$C$ に分け、$C$ をビザンチンとする。$P_{1}$ は $x$ に、$P_{2}$ は $y$ に投票し、$C$ の参加者は $x$ と $y$ の両方に投票する。すると $P_{1}\cup C$ と $P_{2}\cup C$ はどちらも大きさ $2f=Q$ の定足数で、$x$ と $y$ がともに認証される。正直な参加者はそれぞれ一つの値にしか投票していない。
+
+::: hypcheck
+- ビザンチンな参加者が高々 $f$ 人であることを Step 1 で使った。
+- 正直な参加者が一回に一つの値にしか投票しないことを Step 1 で使った。署名などで投票の主を偽れないことも暗に仮定している（他人の名前で投票できれば、数え方そのものが成り立たない）。
+:::
+:::
+
+::: intuition
+定足数を過半数より大きく取れば、二つの定足数は必ず誰かを共有する。ビザンチンな参加者は二枚舌を使えるので、共有する部分には少なくとも一人の正直者が要る。一方、黙っている $f$ 人を待ち続けるわけにはいかないので、定足数は $n-f$ 以下でなければならない。この二つの要求の板挟みから $n\ge3f+1$ が出てくる。
+:::
+
+## 実験との整合と反証可能性 {#acs:sec-cons-evidence}
+
+文献の情報は 2026-12-19 にウェブ検索で確かめた範囲で書き、確認の範囲を明記した。
+
+**モデルの帰結.** \ref{acs:gamblers-ruin} と \ref{acs:double-spend-probability} は、ブロックの競争を独立な試行の列とみなすモデルのもとで、攻撃が成功する確率が待つブロックの数とともに小さくなり、攻撃者の割合が半分以上なら $1$ になることを示す。ネットワークの遅延、利己的な採掘などの戦略、計算能力の変動は、このモデルに含まれていない。
+
+**白書の計算とその修正.** Nakamoto の白書（2008 年）の第 11 節は、追いつく確率を $(q/p)^{z}$ とし、待つ間の攻撃者の進み具合を平均 $zq/p$ のポアソン分布で近似して成功確率を計算している（白書の第 11 節を解説する複数の二次資料で確認）。C. Grunspan と R. Pérez-Marco の論文 "Double spend races"（International Journal of Theoretical and Applied Finance, 2018。arXiv の記録で確認）は、攻撃者のブロック数は負の二項分布に従うべきで、ポアソン近似は正確でないとして閉じた式を与え、$z\ge2$ では正しい確率が白書の値より大きいと報告している（論文の要旨と、それを紹介する概説論文で確認。本文は確かめていない）。\ref{acs:ex-double-spend-10} で計算した値もこの方向と一致し、成功確率を $0.1\%$ 未満にする $z$ が $q=0.1$ で $5$ から $6$ に増えることは、同論文の表の値として二次資料に記載されたものと一致する。
+
+**ビザンチン将軍問題.** L. Lamport, R. Shostak, M. Pease, "The Byzantine Generals Problem"（ACM TOPLAS 4(3), 1982）は、口頭の伝言（署名のない通信）だけを使う場合、この問題は忠実な将軍が三分の二より多いとき、かつそのときに限り解ける、すなわち $n\ge3f+1$ が必要十分であること、偽造できない署名を使えば任意の数の裏切り者に対して解けることを示している（論文の要旨で確認）。\ref{acs:quorum-intersection} は定足数による投票という特定の形の方式についての議論であり、この一般的な不可能性の定理より弱い主張である。部分同期の通信のモデルは C. Dwork, N. Lynch, L. Stockmeyer, "Consensus in the presence of partial synchrony"（J. ACM 35(2), 1988）で導入された（書誌情報で確認。その中の個々の限界の値は確かめていない）。
+
+**議論の分かれる点.** 確認のために何ブロック待てば十分かは、攻撃者の計算能力の見積もりと取引の金額に依存し、決まった答えはない。また、作業証明の鎖による合意と、定足数による古典的な合意のどちらが適するかは、参加者が開かれているか、最終性（取り消されないこと）をどの程度求めるかによって評価が分かれる。
+
+## 問題 {#acs:sec-cons-problems}
+
+::: problem {#acs:prob-cons-overtake}
+攻撃者が正直な鎖を置き換えるには、同じ長さでなく、一つ長くなる必要があるとする。\ref{acs:gamblers-ruin} の設定で、$z$ ブロック遅れた攻撃者が成功する確率を求めよ（$q<p$）。
+:::
+
+::: solution
+一つ長くなることは、遅れが $-1$ に達することである。遅れを $1$ ずらして考えると、$z+1$ から $0$ に達する確率に等しいので、\ref{acs:gamblers-ruin} から $r^{z+1}$ である。
+:::
+
+::: problem {#acs:prob-cons-quorum-size}
+$n=10$ のとき、\ref{acs:quorum-intersection} の方式で許されるビザンチンな参加者の数 $f$ の最大値と、そのときの定足数の大きさを求めよ。
+:::
+
+::: solution
+$n\ge3f+1$ から $f\le3$ で、最大値は $f=3$ である。定足数は $Q=n-f=7$ とすればよく、$2Q-n=4=f+1$ で 1 の条件を満たす。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{acs:gamblers-ruin} は $q>0$ を使わない。\ref{acs:quorum-intersection} の 1 は通信の同期性を何も仮定せず、投票の数え方だけから従う。同期性や時間の仮定は、認証が実際に起こること（進行）を示すときに必要になる。
+
+**変形と一般化.** 攻撃者が先に何ブロックか掘り溜めてから攻撃を始める場合や、ブロックの伝搬に遅延がある場合には、成功確率は大きくなる。利己的な採掘（見つけたブロックを隠しておく戦略）では、半分未満の計算能力でも能力の割合を超える報酬を得られる場合があることが知られている（アイヤル–シラー。ここでは証明しない）。定足数の議論は、重み付きの投票（持ち分に比例する票）にもそのまま一般化でき、$n$ を総重み、$f$ をビザンチンな重みとして同じ不等式が成り立つ。
+
+**高い視点から.** 二つの合意の方式は、同じ「交わり」の原理の二つの姿である。定足数の方式では、二つの定足数が正直者を共有することが空間的な交わりとして安全性を保証する。最長鎖の方式では、正直な鎖が攻撃者の鎖より速く伸びるという時間的な優位が、遅れが $0$ に戻る確率を指数的に小さくする。前者は満場一致に近い名簿の上の議決で、後者は誰でも参加できる長距離走である。長距離走では、走る時間（待つブロックの数）を延ばすほど、遅れた走者が追いつく見込みは幾何級数的に減っていく。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
