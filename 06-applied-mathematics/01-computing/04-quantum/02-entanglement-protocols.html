@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>もつれと通信の手順 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/01-computing/04-quantum/02-entanglement-protocols.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# もつれと通信の手順 {#acs:page-entanglement-protocols keywords="partial measurement and post-measurement state, Bell basis is orthonormal, Bell measurement by CNOT and Hadamard, quantum teleportation: outcomes uniform with probability 1/4 and Bob's state X^{m2} Z^{m1} psi, correction Z^{m1} X^{m2}, density matrix, Pauli twirl: sum over I, X, Z, XZ of P rho P^dagger = 2 tr(rho) I, no-signalling in teleportation, superdense coding: two classical bits with one qubit, Bennett et al 1993, Bennett-Wiesner 1992, Micius ground-to-satellite teleportation 2017"}
+
+もつれた状態（\ref{acs:product-state-criterion}）は、量子計算と量子通信の資源である。このページでは、もつれた二量子ビットを共有した二人が、古典的な二ビットの通信だけで未知の量子状態を送れること（量子テレポーテーション）と、逆に一量子ビットを送るだけで古典的な二ビットを伝えられること（超高密度符号化）を、計算によって証明する。テレポーテーションでは、古典的な通信が届く前の受け手の状態からは、送るべき状態について何もわからないことも示す。これは、もつれを使っても光より速く情報を送れないことの具体的な形である。
+
+## 記法と定義の確認 {#acs:sec-ep-notation}
+
+::: notation
+- 記法は \ref{acs:page-qubits-gates} に従う。$X,Z,H$ はパウリ行列とアダマール行列、$\mathrm{CNOT}$ は第一量子ビットを制御とする制御 $X$ ゲートである。
+- 量子ビットを左から $1,2,3$ と番号づけ、$X_{3}$ は第三量子ビットに $X$ を作用させる行列（他は恒等行列とのテンソル積）を表す。
+- $\mathrm{tr}$ は行列の跡である。
+:::
+
+::: definition 一部の量子ビットの測定 {#acs:partial-measurement keywords="measuring the first k qubits of |psi> in the standard basis gives m with probability || (<m| x I) |psi> ||^2 and leaves the remaining qubits in (<m| x I)|psi> divided by its norm" index="部分的な測定|ぶぶんてきなそくてい" refname="一部の量子ビットの測定"}
+$\lvert\psi\rangle\in(\mathbb{C}^{2})^{\otimes k}\otimes(\mathbb{C}^{2})^{\otimes l}$ の最初の $k$ 量子ビットを標準基底で測定すると、$m\in\{0,1\}^{k}$ が確率 $p_{m}\defeq\lVert(\langle m\vert\otimes I)\lvert\psi\rangle\rVert^{2}$ で得られ、そのとき残りの $l$ 量子ビットの状態は $(\langle m\vert\otimes I)\lvert\psi\rangle/\sqrt{p_{m}}$ になる（$p_{m}>0$ のとき）。これは\ref{phys:page-quantum-axioms}の射影測定を標準基底の場合に書いたものである。
+:::
+
+::: remark
+$\lvert\psi\rangle=\sum_{m}\lvert m\rangle\otimes\lvert\chi_{m}\rangle$（$\lvert\chi_{m}\rangle$ は正規化されていない）と展開すると、$(\langle m\vert\otimes I)\lvert\psi\rangle=\lvert\chi_{m}\rangle$ なので、確率は $\lVert\chi_{m}\rVert^{2}$、測定後の状態は $\lvert\chi_{m}\rangle/\lVert\chi_{m}\rVert$ である。以下ではこの形で計算する。
+:::
+
+::: intuition
+一部の量子ビットだけを測ると、全体の状態のうち、測った結果と矛盾しない部分だけが残り、長さを $1$ に正規化し直される。残りの量子ビットの状態は、どの結果が出たかによって変わる。
+:::
+
+## ベル基底 {#acs:sec-ep-bell}
+
+::: definition ベル状態 {#acs:bell-states keywords="Phi^{+-} = (|00> +- |11>)/sqrt2, Psi^{+-} = (|01> +- |10>)/sqrt2; |beta_{ab}> = CNOT (H x I)|a b>" index="ベル状態|べるじょうたい, ベル基底|べるきてい" refname="ベル状態"}
+$a,b\in\{0,1\}$ について、$\lvert\beta_{ab}\rangle\defeq\mathrm{CNOT}\,(H\otimes I)\lvert ab\rangle$ と定める。具体的には $\lvert\beta_{00}\rangle=(\lvert00\rangle+\lvert11\rangle)/\sqrt2$、$\lvert\beta_{01}\rangle=(\lvert01\rangle+\lvert10\rangle)/\sqrt2$、$\lvert\beta_{10}\rangle=(\lvert00\rangle-\lvert11\rangle)/\sqrt2$、$\lvert\beta_{11}\rangle=(\lvert01\rangle-\lvert10\rangle)/\sqrt2$ である。これらを**ベル状態**という。
+:::
+
+::: proposition ベル基底 {#acs:bell-basis keywords="the four Bell states form an orthonormal basis of C^2 x C^2, and (H x I) CNOT maps |beta_{ab}> back to |ab>, so measuring after this circuit distinguishes them perfectly; also |beta_{ab}> = (I x X^b Z^a)|beta_00>" refname="ベル基底"}
+1. 四つのベル状態は $\mathbb{C}^{2}\otimes\mathbb{C}^{2}$ の正規直交基底をなす。
+2. $(H\otimes I)\,\mathrm{CNOT}\,\lvert\beta_{ab}\rangle=\lvert ab\rangle$ であり、この回路の後で標準基底で測定すれば、ベル状態の添字 $ab$ が確率 $1$ で得られる。
+3. $\lvert\beta_{ab}\rangle=(Z^{a}X^{b}\otimes I)\lvert\beta_{00}\rangle$ である。
+:::
+
+::: proof
+**Step 1（1 と 2）.** 【主張：ユニタリによる正規直交基底の像。】 $U\defeq\mathrm{CNOT}\,(H\otimes I)$ はユニタリ行列の積なのでユニタリで、標準基底 $\{\lvert ab\rangle\}$ を $\{\lvert\beta_{ab}\rangle\}$ に移す。ユニタリは内積を保つので、像も正規直交基底である。$U^{-1}=U^{\dagger}=(H\otimes I)\,\mathrm{CNOT}$（$H$ と $\mathrm{CNOT}$ はエルミートかつ自分自身の逆）なので、$(H\otimes I)\,\mathrm{CNOT}\,\lvert\beta_{ab}\rangle=\lvert ab\rangle$ である。
+
+**Step 2（3）.** 【主張：第一量子ビットへのパウリ行列。】 $X\otimes I$ は $\lvert\beta_{00}\rangle$ を $(\lvert10\rangle+\lvert01\rangle)/\sqrt2=\lvert\beta_{01}\rangle$ に、$Z\otimes I$ は $\lvert\beta_{00}\rangle$ を $\lvert\beta_{10}\rangle$ に、$\lvert\beta_{01}\rangle$ を $(\lvert01\rangle-\lvert10\rangle)/\sqrt2=\lvert\beta_{11}\rangle$ に移す。よって $(Z^{a}X^{b}\otimes I)\lvert\beta_{00}\rangle=\lvert\beta_{ab}\rangle$ である。
+:::
+
+## 量子テレポーテーション {#acs:sec-ep-teleportation}
+
+::: theorem 量子テレポーテーション {#acs:teleportation keywords="Alice holds |psi> = alpha|0> + beta|1> (qubit 1) and qubit 2 of |beta_00> shared with Bob (qubit 3); after CNOT_{12}, H_1 and measuring qubits 1, 2 with outcome (m1, m2), each outcome has probability 1/4 and Bob's qubit is X^{m2} Z^{m1} |psi>; applying Z^{m1} X^{m2} recovers |psi>" index="量子テレポーテーション|りょうしてれぽーてーしょん" refname="量子テレポーテーション"}
+送り手は未知の状態 $\lvert\psi\rangle=\alpha\lvert0\rangle+\beta\lvert1\rangle$（第一量子ビット）と、ベル状態 $\lvert\beta_{00}\rangle$ の第二量子ビットをもち、受け手はその第三量子ビットをもつ。送り手が第一・第二量子ビットに $\mathrm{CNOT}$（第一を制御）と $H_{1}$ を順に作用させ、第一・第二量子ビットを測定して結果 $(m_{1},m_{2})$ を得たとする。
+
+1. 各結果 $(m_{1},m_{2})\in\{0,1\}^{2}$ の確率は、$\alpha,\beta$ によらず $1/4$ である。
+2. 結果が $(m_{1},m_{2})$ のとき、受け手の量子ビットの状態は $X^{m_{2}}Z^{m_{1}}\lvert\psi\rangle$ である。
+3. 送り手が $(m_{1},m_{2})$ を古典的に伝え、受け手が $Z^{m_{1}}X^{m_{2}}$ を作用させると、受け手の量子ビットは $\lvert\psi\rangle$ になる。
+:::
+
+::: proof
+**Step 1（初期状態）.** 【主張：展開。】 初期状態は次のとおりである。
+
+$$
+\lvert\psi\rangle\lvert\beta_{00}\rangle=\frac{1}{\sqrt2}\bigl(\alpha\lvert0\rangle(\lvert00\rangle+\lvert11\rangle)+\beta\lvert1\rangle(\lvert00\rangle+\lvert11\rangle)\bigr).
+$$
+
+**Step 2（CNOT）.** 【主張：第一量子ビットが $1$ の項で第二量子ビットが反転。】 $\mathrm{CNOT}_{12}$ を作用させると、次のようになる。
+
+$$
+\frac{1}{\sqrt2}\bigl(\alpha\lvert0\rangle(\lvert00\rangle+\lvert11\rangle)+\beta\lvert1\rangle(\lvert10\rangle+\lvert01\rangle)\bigr).
+$$
+
+**Step 3（アダマール）.** 【主張：第一・第二量子ビットの基底で整理。】 $H\lvert0\rangle=(\lvert0\rangle+\lvert1\rangle)/\sqrt2$、$H\lvert1\rangle=(\lvert0\rangle-\lvert1\rangle)/\sqrt2$ を代入して展開し、第一・第二量子ビットの基底ごとにまとめると、次のようになる。
+
+$$
+\frac{1}{2}\Bigl(\lvert00\rangle(\alpha\lvert0\rangle+\beta\lvert1\rangle)+\lvert01\rangle(\alpha\lvert1\rangle+\beta\lvert0\rangle)+\lvert10\rangle(\alpha\lvert0\rangle-\beta\lvert1\rangle)+\lvert11\rangle(\alpha\lvert1\rangle-\beta\lvert0\rangle)\Bigr).
+$$
+
+**Step 4（受け手の状態）.** 【主張：各項は $X^{m_{2}}Z^{m_{1}}\lvert\psi\rangle$ の $1/2$ 倍。】 $Z\lvert\psi\rangle=\alpha\lvert0\rangle-\beta\lvert1\rangle$、$X\lvert\psi\rangle=\alpha\lvert1\rangle+\beta\lvert0\rangle$、$XZ\lvert\psi\rangle=\alpha\lvert1\rangle-\beta\lvert0\rangle$ なので、Step 3 の状態は $\frac{1}{2}\sum_{m_{1},m_{2}}\lvert m_{1}m_{2}\rangle\otimes X^{m_{2}}Z^{m_{1}}\lvert\psi\rangle$ と書ける。
+
+**Step 5（1 と 2）.** 【主張：測定の規則を適用。】 \ref{acs:partial-measurement} の後の注意により、結果 $(m_{1},m_{2})$ の確率は $\lVert\frac{1}{2}X^{m_{2}}Z^{m_{1}}\lvert\psi\rangle\rVert^{2}=\frac{1}{4}$（$X,Z$ はユニタリで $\lVert\psi\rVert=1$）、測定後の受け手の状態は $X^{m_{2}}Z^{m_{1}}\lvert\psi\rangle$ である。
+
+**Step 6（3）.** 【主張：補正。】 $X^{2}=Z^{2}=I$ なので $Z^{m_{1}}X^{m_{2}}X^{m_{2}}Z^{m_{1}}\lvert\psi\rangle=\lvert\psi\rangle$ である。
+
+::: hypcheck
+- 共有されている状態が正確に $\lvert\beta_{00}\rangle$ であることを Step 1 で使った。もつれが不完全なら、受け手の状態は $\lvert\psi\rangle$ に近いだけになる。
+- 測定の結果を古典的に正しく伝えることを Step 6 で使った。結果を知らなければ補正の仕方が決まらない（次の定理）。
+- $\lvert\psi\rangle$ を送り手が知っていることは使っていない。手順は $\alpha,\beta$ によらない。
+:::
+:::
+
+::: intuition
+送り手は、未知の状態を測定して読み取ることはできない（読み取れば壊れ、複製もできない。\ref{acs:no-cloning}）。テレポーテーションでは、未知の状態ともつれの片割れをまとめて測ることで、状態そのものは受け手の側へ移り、送り手の手元には「受け手の状態がどのパウリ行列だけずれているか」という二ビットの情報だけが残る。送り手の元の状態は測定で失われるので、複製不可能定理には反しない。
+:::
+
+## 信号を送れないこと {#acs:sec-ep-no-signalling}
+
+::: lemma パウリ行列による平均 {#acs:pauli-twirl keywords="for every 2x2 matrix rho, rho + X rho X + Z rho Z + (XZ) rho (XZ)^dagger = 2 tr(rho) I; proof via the basis I, X, Y, Z" refname="パウリ行列による平均"}
+任意の $2\times2$ 複素行列 $\rho$ について、次が成り立つ。
+
+$$
+\rho+X\rho X+Z\rho Z+(XZ)\rho(XZ)^{\dagger}=2\,\mathrm{tr}(\rho)\,I.
+$$
+:::
+
+::: proof
+**Step 1（基底による分解）.** 【主張：$I,X,Y,Z$ は $2\times2$ 行列の基底。】 $\rho=\begin{pmatrix}p&c\\d&s\end{pmatrix}$ は、$\rho=\frac{p+s}{2}I+\frac{c+d}{2}X+\frac{i(c-d)}{2}Y+\frac{p-s}{2}Z$ と書ける（$Y$ の $(1,2)$ 成分が $-i$ であることから、右辺の $(1,2)$ 成分は $\frac{c+d}{2}+\frac{c-d}{2}=c$、$(2,1)$ 成分は $\frac{c+d}{2}-\frac{c-d}{2}=d$ で、対角成分も一致する）。
+
+**Step 2（各基底の元の変換）.** 【主張：$I$ 以外は打ち消し合う。】 $P\in\{I,X,Z,XZ\}$ について $P\sigma P^{\dagger}$（$\sigma\in\{I,X,Y,Z\}$）を求める。$XYX=-Y$、$XZX=-Z$、$ZXZ=-X$、$ZYZ=-Y$ は行列の積で確かめられ、$(XZ)\sigma(XZ)^{\dagger}=X(Z\sigma Z)X$ である。よって、$\sigma=X$ の符号は $P=I,X,Z,XZ$ の順に $+,+,-,-$、$\sigma=Y$ では $+,-,-,+$、$\sigma=Z$ では $+,-,+,-$ で、いずれも和が $0$ になる。$\sigma=I$ は四つとも $I$ である。
+
+**Step 3（合計）.** 【主張：$2\mathrm{tr}(\rho)I$。】 Step 1 と Step 2 から、和は $4\cdot\frac{p+s}{2}I=2(p+s)I=2\,\mathrm{tr}(\rho)\,I$ である。
+:::
+
+::: theorem テレポーテーションで信号は送れない {#acs:teleportation-no-signalling keywords="before learning (m1, m2), any measurement Bob performs on his qubit in an orthonormal basis gives each outcome with probability 1/2, independently of psi" refname="テレポーテーションで信号は送れない"}
+\ref{acs:teleportation} で、受け手が $(m_{1},m_{2})$ を知る前に、自分の量子ビットを任意の正規直交基底 $\{\lvert b_{0}\rangle,\lvert b_{1}\rangle\}$ で測定すると、各結果が出る確率は $\lvert\psi\rangle$ によらず $1/2$ である。
+:::
+
+::: proof
+**Step 1（結果について平均）.** 【主張：確率は四つの場合の平均。】 \ref{acs:teleportation} から、確率 $1/4$ ずつで受け手の状態は $P\lvert\psi\rangle$（$P\in\{I,X,Z,XZ\}$）であり、そのとき $\lvert b_{j}\rangle$ が得られる確率は $\lvert\langle b_{j}\vert P\psi\rangle\rvert^{2}=\langle b_{j}\vert P\rho P^{\dagger}\vert b_{j}\rangle$（$\rho\defeq\lvert\psi\rangle\langle\psi\rvert$）である。全確率の公式から、求める確率は次のとおりである。
+
+$$
+\frac{1}{4}\sum_{P}\langle b_{j}\vert P\rho P^{\dagger}\vert b_{j}\rangle=\frac{1}{4}\langle b_{j}\vert\,2\,\mathrm{tr}(\rho)I\,\vert b_{j}\rangle=\frac{1}{2}.
+$$
+
+ここで \ref{acs:pauli-twirl} と $\mathrm{tr}(\rho)=\langle\psi\vert\psi\rangle=1$、$\langle b_{j}\vert b_{j}\rangle=1$ を使った。
+:::
+
+::: intuition
+送り手が測定した瞬間に受け手の量子ビットの状態は変わるが、どのパウリ行列だけずれたかがわからない受け手から見ると、四つの可能性を平均した「まったく偏りのない」状態にしか見えない。情報は、古典的な二ビットが届いて初めて取り出せる。もつれは相関を作るが、それだけでは信号を送れない。
+:::
+
+## 超高密度符号化 {#acs:sec-ep-superdense}
+
+::: theorem 超高密度符号化 {#acs:superdense-coding keywords="sharing |beta_00>, Alice encodes two bits (a, b) by applying Z^a X^b to her qubit and sends it; Bob applies (H x I) CNOT and measures, obtaining (a, b) with certainty" index="超高密度符号化|ちょうこうみつどふごうか" refname="超高密度符号化"}
+送り手と受け手が $\lvert\beta_{00}\rangle$ を共有している（送り手が第一量子ビット）。送り手が二ビット $(a,b)$ に応じて自分の量子ビットに $Z^{a}X^{b}$ を作用させて受け手に送り、受け手が二つの量子ビットに $(H\otimes I)\,\mathrm{CNOT}$ を作用させて標準基底で測定すると、確率 $1$ で $(a,b)$ が得られる。
+:::
+
+::: proof
+**Step 1.** 【主張：送り手の操作でベル状態が切り替わる。】 \ref{acs:bell-basis} の 3 から、送り手の操作の後の状態は $(Z^{a}X^{b}\otimes I)\lvert\beta_{00}\rangle=\lvert\beta_{ab}\rangle$ である。
+
+**Step 2.** 【主張：受け手の復号。】 \ref{acs:bell-basis} の 2 から、$(H\otimes I)\,\mathrm{CNOT}\,\lvert\beta_{ab}\rangle=\lvert ab\rangle$ で、これを測定すれば確率 $1$ で $(a,b)$ が得られる。
+:::
+
+::: intuition
+一つの量子ビットだけでは古典的な情報を一ビットまでしか確実に送れないことが知られているが（ホレボの限界。ここでは証明しない）、事前にもつれを共有していれば、一量子ビットで二ビットを送れる。テレポーテーションと超高密度符号化は互いに逆向きの交換で、「もつれ一組＋古典二ビット＝量子一ビット」「もつれ一組＋量子一ビット＝古典二ビット」という資源の勘定になっている。
+:::
+
+## 実験との整合と反証可能性 {#acs:sec-ep-evidence}
+
+文献の情報は 2026-12-19 にウェブ検索で確かめた範囲で書き、確認の範囲を明記した。
+
+**モデルの帰結.** \ref{acs:teleportation} は、完全なもつれと理想的なゲート・測定のもとで、送られる状態が正確に再現されることを予測する。実際の装置では、もつれの不完全さや光子の損失のため、再現の忠実度（元の状態との重なりの二乗の平均）は $1$ より小さくなる。古典的な手段（測定して結果を送るだけ）で達成できる平均の忠実度には上限があることが知られており、実験はそれを超えるかどうかで量子的なテレポーテーションの実現を判定する（上限の値と証明はここでは扱わない）。
+
+**提案の文献.** テレポーテーションは C. H. Bennett, G. Brassard, C. Crépeau, R. Jozsa, A. Peres, W. K. Wootters（Physical Review Letters 70, 1993）、超高密度符号化は C. H. Bennett, S. J. Wiesner（Physical Review Letters 69, 1992）で提案された（書誌情報で確認）。
+
+**長距離の実験.** J.-G. Ren らの "Ground-to-satellite quantum teleportation"（arXiv: 1707.00934、2017 年）は、チベットの地上局から人工衛星「墨子」へ、最大約 $1400$ キロメートルの距離で単一光子の量子ビットをテレポートし、相互に偏りのない基底の六つの入力状態について忠実度 $0.80\pm0.01$ を得て、古典的な限界を十分上回ったと報告している（arXiv の要旨で確認。掲載誌の版と本文は確かめていない）。
+
+**議論の分かれる点.** テレポーテーションで「何が移ったのか」（状態か、情報か、物理的な実在か）という解釈の問題は、量子力学の解釈の立場によって説明が異なる。このページの定理は、どの解釈でも同じ測定の確率を予測する。
+
+## 問題 {#acs:sec-ep-problems}
+
+::: problem {#acs:prob-ep-psi-minus}
+$\lvert\beta_{11}\rangle$ は、二つの量子ビットに同じユニタリ $U\otimes U$ を作用させても大域位相 $\det U$ しか変わらないことを示せ。
+:::
+
+::: solution
+$\lvert\beta_{11}\rangle=(\lvert01\rangle-\lvert10\rangle)/\sqrt2$ は、$\lvert u\rangle\lvert v\rangle$ に $u_{0}v_{1}-u_{1}v_{0}$（$2\times2$ の行列式）を対応させる反対称な形に対応する。成分で書くと $(U\otimes U)\lvert\beta_{11}\rangle$ の $\lvert jk\rangle$ の係数は $(U_{j0}U_{k1}-U_{j1}U_{k0})/\sqrt2$ で、$j=k$ なら $0$、$(j,k)=(0,1)$ なら $\det U/\sqrt2$、$(1,0)$ なら $-\det U/\sqrt2$ である。よって $(U\otimes U)\lvert\beta_{11}\rangle=\det U\cdot\lvert\beta_{11}\rangle$ である。
+:::
+
+::: problem {#acs:prob-ep-wrong-correction}
+テレポーテーションで、受け手が結果 $(1,1)$ に対して誤って $X$ だけを作用させたとき、受け手の状態は何か。また、元の状態と区別できるか。
+:::
+
+::: solution
+受け手の状態は $X\cdot XZ\lvert\psi\rangle=Z\lvert\psi\rangle=\alpha\lvert0\rangle-\beta\lvert1\rangle$ である。標準基底で測ると確率は元と同じ $\lvert\alpha\rvert^{2},\lvert\beta\rvert^{2}$ だが、$H$ を作用させてから測ると、$\lvert\psi\rangle$ では $\lvert0\rangle$ の確率が $\lvert\alpha+\beta\rvert^{2}/2$、$Z\lvert\psi\rangle$ では $\lvert\alpha-\beta\rvert^{2}/2$ となり、$\mathrm{Re}(\alpha\bar\beta)\ne0$ なら異なる。相対的な位相のずれは大域位相と違って観測できる。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{acs:pauli-twirl} は $\rho$ がエルミートであることも正定値であることも使わない。\ref{acs:teleportation} は $\lvert\psi\rangle$ が純粋な状態であることを本質的には使わず、第一量子ビットが他の系ともつれている場合も、そのもつれごと受け手に移る（もつれの交換。ここでは証明しない）。
+
+**変形と一般化.** $d$ 次元の量子系（クディット）でも、$d^{2}$ 個の一般化されたパウリ行列 $X^{a}Z^{b}$（$X$ は巡回置換、$Z$ は $1$ の $d$ 乗根の対角行列）を使って、同じ形のテレポーテーションと超高密度符号化が成り立つ。\ref{acs:teleportation-no-signalling} は一般に、一方の系への任意の操作が他方の系の縮約された密度行列を変えないこと（信号を送れない原理）の特別な場合である。
+
+**高い視点から.** テレポーテーションは、テンソル積の圏での「ジグザグ等式」の物理的な実現とみなせる。ベル状態の準備（カップ）とベル測定（キャップ）を続けると、補正を除いて一本の線（恒等写像）に引き伸ばされる。これは、有限次元のベクトル空間 $V$ とその双対 $V^{*}$ の間の評価写像と余評価写像の関係で、コンパクト閉圏の言葉で表される。比喩で言えば、もつれた一組は、二つの部屋をつなぐ見えない管で、管だけでは何も流れないが、古典的な合図で栓の開け方を教えると、量子状態がその管を通り抜ける。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
