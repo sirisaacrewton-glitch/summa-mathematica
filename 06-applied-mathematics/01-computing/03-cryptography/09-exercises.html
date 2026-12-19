@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>演習：暗号と仮想通貨 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/01-computing/03-cryptography/09-exercises.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 演習：暗号と仮想通貨 {#acs:page-exercises-cryptography keywords="exercises, 3^45 mod 7 by square-and-multiply with 8 multiplications, inverse of 17 mod 3120 by the extended Euclidean algorithm, recovering p and q from n and phi, shared prime factor by gcd, baby-step giant-step for 2^x = 9 mod 11, ElGamal re-randomization, doubling (5,1) on y^2 = x^3 + 2x + 2 over F_17, ECDSA with a leaked nonce, birthday bound for 128-bit hashes about 2^64.24, Merkle trees without domain separation, two Lamport signatures with k = 2, unbiased mean interval with n - 1, P(1) = 2q for the double spend, quorums for n = 7"}
+
+この系列（暗号と仮想通貨）の各ページの内容を使う演習を、ページの順に並べた。各ページの末尾の「問題」はそのページの内容の確認で、ここに集めたのは計算練習や、仮定を変えたときの振る舞いを調べるもの、二つ以上のページの道具を組み合わせるものである。難易度は ★（基本）・★★（標準）・★★★（発展）で示す。数値の答えはすべて計算機で確かめた。
+
+## 記法と定義の確認 {#acs:sec-ecx-notation}
+
+::: notation
+- 記号と用語は、各節の見出しの下に示した対応するページの約束に従う。
+- $a\bmod m$ は $a$ を $m$ で割った余り（$0$ 以上 $m$ 未満）、$\gcd$ は最大公約数である。
+:::
+
+## 剰余の計算 {#acs:sec-ecx-modular}
+
+対応するページ：\ref{acs:page-modular-algorithms}
+
+::: problem ★ 基本：二乗と掛け算 {#acs:ecx-square-multiply}
+\ref{acs:square-and-multiply} で $3^{45}\bmod7$ を計算し、使った乗算の回数が \ref{acs:square-and-multiply-correct} の値と一致することを確かめよ。
+:::
+
+::: solution
+$45$ の二進表示は $101101$ で、最上位の桁の番号は $k=5$、$1$ の個数は $\mathrm{wt}(45)=4$ である。$y=3$ から始め、下位へ向かって桁 $0,1,1,0,1$ を読む。最初の桁 $0$ では二乗だけを行い、$y=9\equiv2$ となる。次の桁 $1$ では二乗で $y=4$、掛け算で $y=12\equiv5$ となる。次の桁 $1$ では二乗で $y=25\equiv4$、掛け算で $y=12\equiv5$ となる。次の桁 $0$ では二乗だけで $y=25\equiv4$ となる。最後の桁 $1$ では二乗で $y=16\equiv2$、掛け算で $y=6$ となる。よって $3^{45}\bmod7=6$ である。二乗は $5$ 回、掛け算は $3$ 回で、合計 $8=k+\mathrm{wt}(e)-1$ 回である。検算として、フェルマーの小定理から $3^{6}\equiv1$ で、$45=6\cdot7+3$ より $3^{45}\equiv3^{3}=27\equiv6$ である。
+:::
+
+::: problem ★ 基本：拡張ユークリッドの互除法 {#acs:ecx-inverse}
+\ref{acs:extended-euclid} で $17$ の法 $3120$ での逆元を求めよ。
+:::
+
+::: solution
+割り算を繰り返すと $3120=17\cdot183+9$、$17=9\cdot1+8$、$9=8\cdot1+1$ である。逆にたどると、次のようになる。
+
+$$
+1=9-8=9-(17-9)=2\cdot9-17=2\,(3120-183\cdot17)-17=2\cdot3120-367\cdot17.
+$$
+
+よって $17\cdot(-367)\equiv1\pmod{3120}$ で、逆元は $-367+3120=2753$ である。これは \ref{acs:ex-toy-crt-rsa} の秘密の指数 $d$ に一致する。
+:::
+
+## RSA の安全性 {#acs:sec-ecx-rsa}
+
+対応するページ：\ref{acs:page-rsa-security}
+
+::: problem ★★ 標準：$\varphi(n)$ からの素因数分解 {#acs:ecx-phi-factor}
+$n=pq=3233$ と $\varphi(n)=(p-1)(q-1)=3120$ が知られたとき、$p$ と $q$ を求めよ。一般に $n$ と $\varphi(n)$ から $p,q$ が求まる理由も述べよ。
+:::
+
+::: solution
+$\varphi(n)=pq-(p+q)+1$ から $p+q=n-\varphi(n)+1=3233-3120+1=114$ である。$p,q$ は $t^{2}-114t+3233=0$ の二つの解で、判別式は $114^{2}-4\cdot3233=12996-12932=64=8^{2}$ なので、$t=(114\pm8)/2$、すなわち $p=61$、$q=53$ である。一般に、$p+q$ と $pq$ がわかれば $p,q$ は二次方程式の解として求まるので、$\varphi(n)$ を知ることは素因数分解と同じだけの情報を与える。
+:::
+
+::: problem ★★ 標準：共通の素因数 {#acs:ecx-shared-prime}
+二つの RSA の法 $n_{1}=3233$ と $n_{2}=3599$ が、乱数生成の不具合で素因数を一つ共有していたとする。両方を素因数分解せよ。
+:::
+
+::: solution
+ユークリッドの互除法で $\gcd(3599,3233)$ を求める。$3599=3233\cdot1+366$、$3233=366\cdot8+305$、$366=305\cdot1+61$、$305=61\cdot5$ なので、$\gcd=61$ である。よって $n_{1}=61\cdot53$、$n_{2}=61\cdot59$ である。互除法は素因数分解よりはるかに速いので、多数の公開鍵の組ごとに $\gcd$ をとるだけで、素因数を共有する鍵が見つかる。
+:::
+
+## 離散対数 {#acs:sec-ecx-dlog}
+
+対応するページ：\ref{acs:page-discrete-log}
+
+::: problem ★ 基本：ベビーステップ・ジャイアントステップ {#acs:ecx-bsgs}
+$p=11$、$g=2$（位数 $10$）で、$2^{x}\equiv9\pmod{11}$ を \ref{acs:bsgs} で解け。
+:::
+
+::: solution
+$m=\lceil\sqrt{10}\rceil=4$ とする。ベビーステップは $2^{j}$（$j=0,1,2,3$）で、$1,2,4,8$ である。$2^{4}=16\equiv5$ で、$5\cdot9=45\equiv1$ から $2^{-4}\equiv9$ である。ジャイアントステップは $9\cdot9^{i}$ で、$i=0$ で $9$（表にない）、$i=1$ で $81\equiv4=2^{2}$ である。よって $x=4\cdot1+2=6$ で、実際 $2^{6}=64=55+9\equiv9$ である。
+:::
+
+::: problem ★★ 標準：エルガマル暗号の再乱数化 {#acs:ecx-elgamal-rerandomize}
+エルガマル暗号の暗号文 $(c_{1},c_{2})=(g^{s},mh^{s})$（$h=g^{x}$ は公開鍵）に、秘密鍵を知らない第三者が一様な $t$ を選んで $(c_{1}g^{t},c_{2}h^{t})$ を作ると、同じ $m$ の暗号文で、乱数 $s+t$ を使ったものと同じ分布をもつことを示せ。
+:::
+
+::: solution
+$(c_{1}g^{t},c_{2}h^{t})=(g^{s+t},mh^{s+t})$ なので、乱数 $s+t$ で $m$ を暗号化したものそのものであり、復号すると $m$ になる。群の位数を $q$ とすると、$t$ が $\mathbb{Z}_{q}$ で一様なら、$s$ を固定したとき $s+t\bmod q$ も一様である（$t\mapsto s+t$ は $\mathbb{Z}_{q}$ の全単射）。よって新しい暗号文は、新たに暗号化した暗号文と同じ分布をもつ。これは、暗号文を中身を知らずに作り直せることを意味し、匿名化の仕組みに使われる一方、暗号文が改変されうること（展性）の表れでもある。
+:::
+
+## 楕円曲線と署名 {#acs:sec-ecx-ecc}
+
+対応するページ：\ref{acs:page-ecc-signatures}
+
+::: problem ★ 基本：点の二倍 {#acs:ecx-ec-double}
+$\mathbb{F}_{17}$ 上の $y^{2}=x^{3}+2x+2$ で、$P=(5,1)$ の二倍 $[2]P$ を接線の公式で計算し、\ref{acs:ex-ec-f17} の値と一致することを確かめよ。
+:::
+
+::: solution
+接線の傾きは $\lambda=(3x^{2}+A)/(2y)=(75+2)/2=77/2$ である。$77\equiv9$、$2^{-1}\equiv9$（$2\cdot9=18\equiv1$）なので $\lambda\equiv81\equiv13$ である。$x_{3}=\lambda^{2}-2x=169-10=159\equiv6$、$y_{3}=\lambda(x-x_{3})-y=13\cdot(5-6)-1=-14\equiv3$ である。よって $[2]P=(6,3)$ で、\ref{acs:ex-ec-f17} と一致する。
+:::
+
+::: problem ★★ 標準：ECDSA のノンスの漏洩 {#acs:ecx-ecdsa-leak}
+\ref{acs:ecdsa} の署名 $(r,s)$ について、メッセージのハッシュ値 $z$ とノンス $k$ が知られると、秘密鍵 $d$ が求まることを示せ。
+:::
+
+::: solution
+$s\equiv k^{-1}(z+rd)\pmod{n}$ の両辺に $k$ を掛けて $sk\equiv z+rd$、すなわち $rd\equiv sk-z$ である。署名の定義により $r\ne0$ で、$n$ は素数なので $r$ は逆元をもち、$d\equiv(sk-z)r^{-1}$ である。ノンスは秘密鍵と同じ重みの秘密であり、\ref{acs:ecdsa-correct-nonce} の再利用の攻撃も、二つの式から $k$ を求めたあとでこの計算に帰着している。
+:::
+
+## ハッシュ関数 {#acs:sec-ecx-hash}
+
+対応するページ：\ref{acs:page-hash-functions}
+
+::: problem ★★ 標準：128 ビットのハッシュの誕生日の評価 {#acs:ecx-birthday-128}
+出力が $128$ ビットのハッシュ関数の値が一様で独立だとみなすとき、\ref{acs:birthday-bound} の十分条件 $q(q-1)\ge2N\ln2$ を満たす $q$ はおよそ $2$ の何乗か。
+:::
+
+::: solution
+$N=2^{128}$ なので $2N\ln2=2^{129}\ln2$ である。$q(q-1)\approx q^{2}$ とすると $q\approx\sqrt{2^{129}\ln2}=2^{64.5}\sqrt{\ln2}$ で、$\sqrt{\ln2}\approx0.8326=2^{-0.264}$ なので、$q\approx2^{64.24}$ である。$q$ がこの大きさでは $q(q-1)$ と $q^{2}$ の比は $1-1/q$ で $1$ にきわめて近く、近似の誤差は無視できる。$128$ ビットのハッシュ関数は、衝突に対しては約 $64$ ビットの安全性しかもたない。
+:::
+
+::: problem ★★ 標準：領域の分離をしないメルクル木 {#acs:ecx-merkle-no-prefix}
+葉を $H(x_{i})$、内部の節点を $H(\ell\Vert r)$ として（先頭の $0$、$1$ を付けずに）メルクル木を作る。検証者が木の深さを固定しない場合、$4$ 個のデータ $x_{0},\dots,x_{3}$ の根と同じ根をもつ、$2$ 個のデータからなる木が作れることを示せ。
+:::
+
+::: solution
+$a_{i}\defeq H(x_{i})$ とすると、$4$ 個の木の根は $H(H(a_{0}\Vert a_{1})\Vert H(a_{2}\Vert a_{3}))$ である。$2$ 個のデータ $y_{0}\defeq a_{0}\Vert a_{1}$、$y_{1}\defeq a_{2}\Vert a_{3}$ の木の根は $H(H(y_{0})\Vert H(y_{1}))$ で、同じ値である。$y_{0}$ は元のデータのどれとも異なりうるので、根に含まれないデータ $y_{0}$ の包含証明（深さ $1$）が検証を通ってしまう。葉と節点に異なる先頭を付ければ、$H(0\Vert y_{0})$ と $H(1\Vert a_{0}\Vert a_{1})$ は入力が異なるので、一致すれば $H$ の衝突になる（\ref{acs:page-hash-functions} の補足の論点）。
+:::
+
+## ハッシュに基づく署名 {#acs:sec-ecx-hash-sig}
+
+対応するページ：\ref{acs:page-hash-signatures}
+
+::: problem ★ 基本：二回使ったランポート鍵 {#acs:ecx-lamport-two}
+$k=2$ のランポート鍵で、要約 $00$ と $01$ に署名した。漏れた秘密鍵の成分はどれか。また、それらを使って新たに署名できる要約はあるか。
+:::
+
+::: solution
+$00$ への署名は $x_{1,0},x_{2,0}$ を、$01$ への署名は $x_{1,0},x_{2,1}$ を含むので、漏れた成分は $x_{1,0},x_{2,0},x_{2,1}$ である。$x_{1,1}$ が漏れていないので、第一ビットが $1$ の要約 $10,11$ には署名できず、署名できるのは既に署名された $00,01$ だけである。\ref{acs:prob-hs-random-two} の記号では、ビットが異なる位置の数が $T=1$ で、署名できる要約は $2^{T}=2$ 個である。
+:::
+
+## 作業証明 {#acs:sec-ecx-pow}
+
+対応するページ：\ref{acs:page-proof-of-work}
+
+::: problem ★★★ 発展：平均間隔を偏りなく合わせる調整 {#acs:ecx-difficulty-unbiased}
+\ref{acs:difficulty-bias} の設定で、調整の規則を $p'\defeq p\cdot S/((n-1)\tau)$ に変えると、新しい平均間隔について $\mathbb{E}[1/\lambda']=\tau$ となることを示せ。このとき $\mathbb{E}[\lambda']$ はどうなるか。
+:::
+
+::: solution
+$\lambda'=hp'=\lambda S/((n-1)\tau)$ なので $1/\lambda'=(n-1)\tau/(\lambda S)$ である。\ref{acs:difficulty-bias} の 1 の $\mathbb{E}[1/S]=\lambda/(n-1)$ から、$\mathbb{E}[1/\lambda']=((n-1)\tau/\lambda)\cdot\lambda/(n-1)=\tau$ である。一方、$\mathbb{E}[S]=n/\lambda$ から $\mathbb{E}[\lambda']=\lambda\cdot(n/\lambda)/((n-1)\tau)=n/((n-1)\tau)$ で、率は目標 $1/\tau$ の $n/(n-1)$ 倍になる。平均間隔と率の両方を同時に偏りなく合わせることはできない。
+:::
+
+## 合意形成 {#acs:sec-ecx-consensus}
+
+対応するページ：\ref{acs:page-consensus}
+
+::: problem ★★ 標準：一ブロック待つ場合 {#acs:ecx-double-spend-one}
+\ref{acs:double-spend-probability} で $z=1$ のとき、$P(1)=2q$ となることを示せ（$q<p$）。
+:::
+
+::: solution
+$z=1$ では $\Pr[K=k]=p\,q^{k}$ である。$\Pr[K\ge1]=1-\Pr[K=0]=1-p=q$ で、和の項は $k=0$ だけで $p\cdot r^{1}=p\cdot q/p=q$ である。よって $P(1)=q+q=2q$ である。たとえば $q=0.1$ なら $0.2$ で、\ref{acs:ex-double-spend-10} と同じ式の $z=1$ の値に一致する。待つ間に攻撃者が一つ見つける確率 $q$ と、正直な側が先に見つけた後で攻撃者が一つ取り返す確率 $q$ の和である。
+:::
+
+::: problem ★★ 標準：七人の定足数 {#acs:ecx-quorum-seven}
+$n=7$、$f=2$、$Q=5$ のとき、二つの定足数が少なくとも何人の正直な参加者を共有するか。また $f=3$ なら \ref{acs:quorum-intersection} の条件を満たす $Q$ はあるか。
+:::
+
+::: solution
+二つの定足数の共通部分は $2Q-n=3$ 人以上で、ビザンチンな参加者は高々 $2$ 人なので、少なくとも $1$ 人の正直な参加者を共有する。$f=3$ なら、進行のための $Q\le n-f=4$ と安全性のための $2Q-n\ge f+1=4$、すなわち $Q\ge5.5$ が両立しないので、条件を満たす $Q$ はない（$7<3\cdot3+1$）。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{acs:ecx-bsgs} と \ref{acs:ecx-ec-double} は小さな例であり、実際の安全性とは無関係な大きさである。\ref{acs:ecx-shared-prime} の攻撃は、鍵の生成の不具合という前提に依存し、RSA の数学的な構造の弱点ではない。\ref{acs:ecx-merkle-no-prefix} は、ハッシュ関数 $H$ の性質を何も使わずに成り立つ。
+
+**変形と一般化.** \ref{acs:ecx-elgamal-rerandomize} の再乱数化は、暗号文を混ぜ合わせて送り主を隠す仕組み（再暗号化による混合）の基本になる、と一般に説明されている。\ref{acs:ecx-difficulty-unbiased} は、凸関数と期待値の交換ができないこと（イェンセンの不等式）の具体例である。\ref{acs:ecx-double-spend-one} の値は、白書のポアソン近似の値（$z=1$ で約 $0.2046$）よりわずかに小さい。正確な式とポアソン近似の大小は $z$ によって入れ替わり、$z\ge2$ では正確な値のほうが大きい（\ref{acs:ex-double-spend-10} の数値を参照）。
+
+**高い視点から.** この系列は、整数の剰余の計算から始めて、数論的な仮定（素因数分解と離散対数）に立つ暗号、ハッシュ関数だけに立つ署名、確率モデルに立つ作業証明と合意へと進んだ。どのページでも、安全性は「ある問題が解ければ別の問題が解ける」という帰着の形で述べられ、攻撃は帰着の前提（ノンスの一様性、状態の管理、計算能力の割合）が崩れたところで起こった。比喩で言えば、暗号の安全性は一本の太い柱ではなく、帰着という梁でつながれた何本もの柱で支えられた建物であり、攻撃者はいつも、梁がつながっていない柱を探している。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
