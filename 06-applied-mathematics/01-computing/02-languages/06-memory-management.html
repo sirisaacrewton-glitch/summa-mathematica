@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>メモリ管理と到達可能性 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/01-computing/02-languages/06-memory-management.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# メモリ管理と到達可能性 {#acs:page-memory-management keywords="heap as a finite directed multigraph with a root object, reachability, garbage, reference counting with cascading frees, reference counting is safe, the garbage left by reference counting is exactly the garbage reachable from a garbage cycle, tri-colour marking white grey black, invariant no black to white edge, incremental marking with a mutator, Dijkstra insertion write barrier, allocation black, garbage at the start of marking stays white, counterexample without barrier, Dijkstra Lamport et al. 1978 on-the-fly garbage collection, CPython reference counting and cyclic gc"}
+
+プログラムは実行中にメモリ上に多数のオブジェクトを作り、それらはポインタで互いを指し合う。もう使われないオブジェクトの領域を自動的に回収するのがごみ集め（ガベージコレクション）である。このページでは、メモリの状態を有向グラフとして表し、「プログラムから辿れない」ことをごみの定義とする。そのうえで、二つの代表的な方式について何が保証されるかを証明する。参照カウント方式は辿れるオブジェクトを決して回収しないが、回収し損ねるごみはちょうど「ごみの循環から辿れるもの」であることを示す。三色マーキング方式では、プログラムが並行してポインタを書き換えても、書き込みバリアと呼ばれる小さな仕掛けがあれば、辿れるオブジェクトが回収されないことを示す。バリアがないと実際に誤った回収が起こる例も見る。
+
+## 記法と定義の確認 {#acs:sec-mm-notation}
+
+::: notation
+- 有限集合 $O$（**オブジェクト**）と、その元 $r$（**根**）を考える。プログラムの変数などから直接指されているオブジェクトは、$r$ から指されているものとして表す。
+- $E\colon O\times O\to\N$ を**ポインタの数**とし、$E(a,b)$ は $a$ のフィールドのうち $b$ を指すものの個数である。$E(a,b)\ge1$ のとき $a\to b$（**辺**）と書く。
+- $a$ から $b$ への**道**とは、$a=v_{0}\to v_{1}\to\cdots\to v_{k}=b$（$k\ge0$）となる列である。
+:::
+
+## 到達可能性と参照カウント {#acs:sec-mm-rc}
+
+::: definition ヒープと到達可能性 {#acs:heap keywords="heap (O, r, E); o is reachable if there is a path from the root r to o; garbage G = the set of unreachable objects; reference count rc(o) = sum over a of E(a, o)" index="ヒープ|ひーぷ, 到達可能（ヒープの）|とうたつかのうひーぷの, ごみ（メモリの）|ごみめもりの, 参照カウント|さんしょうかうんと" refname="ヒープと到達可能性"}
+組 $(O,r,E)$ を**ヒープ**という。$r$ から $o$ への道があるとき $o$ は到達可能であるといい、到達可能でないオブジェクトを**ごみ**と呼び、その全体を $G$ と書く。$o$ の**参照カウント**を $\mathrm{rc}(o)\defeq\sum_{a\in O}E(a,o)$ と定める。
+:::
+
+::: intuition
+プログラムが今後使えるオブジェクトは、変数から出発してポインタを辿って行き着けるものに限られる。辿れないオブジェクトは、たとえメモリに残っていても二度と使われないので、回収してよい。参照カウントは、各オブジェクトが何本のポインタから指されているかを数えたものである。
+:::
+
+::: definition 参照カウント方式 {#acs:reference-counting keywords="freeing an object o other than r with rc(o) = 0 removes o and its outgoing pointers; the cascade repeats this until no such object remains" index="参照カウント方式|さんしょうかうんとほうしき" refname="参照カウント方式"}
+ヒープ $(O,r,E)$ で、$o\ne r$ かつ $\mathrm{rc}(o)=0$ のオブジェクト $o$ を**解放する**とは、$O$ から $o$ を除き、$E$ を $O\setminus\{o\}$ に制限することをいう（$o$ から出る辺も消え、その行き先の参照カウントが減る）。$o\ne r$ かつ $\mathrm{rc}(o)=0$ のオブジェクトがなくなるまで解放を繰り返すことを**連鎖的な解放**という。$O$ は有限なので、連鎖的な解放は有限回で終わる。
+:::
+
+::: lemma 参照カウント方式の安全性 {#acs:rc-safety keywords="an object o other than r with rc(o) = 0 is garbage; freeing a garbage object does not change which of the remaining objects are reachable; hence the cascade frees only garbage and preserves reachability" refname="参照カウント方式の安全性"}
+1. $o\ne r$ かつ $\mathrm{rc}(o)=0$ なら、$o$ はごみである。
+2. ごみ $o$ を除いても、残りのオブジェクトのそれぞれが到達可能かどうかは変わらない。
+3. したがって、連鎖的な解放で解放されるのはもとのヒープのごみだけであり、解放の後のヒープで到達可能なオブジェクトは、もとのヒープで到達可能なオブジェクトと一致する。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：道の最後の辺。】 $o\ne r$ への道は長さ $1$ 以上で、最後の辺 $v_{k-1}\to o$ は $E(v_{k-1},o)\ge1$ を意味し、$\mathrm{rc}(o)\ge1$ となる。$\mathrm{rc}(o)=0$ ならそのような道はない。
+
+**Step 2（2）.** 【主張：到達可能な道はごみを通らない。】 $r$ から $x$ への道が途中でごみ $o$ を通れば、その手前までの道で $o$ に到達できてしまう。したがって $r$ から $x$ への道はどれも $o$ を通らず、$o$ を除いたヒープでもそのまま道である。逆に、$o$ を除いたヒープの道はもとのヒープでも道である。
+
+**Step 3（3）.** 【主張：解放の回数についての帰納法。】 各回で解放するオブジェクトは、そのときのヒープで 1 からごみであり、2 から到達可能性は変わらない。帰納法により、解放されるオブジェクトはその時点で（したがってもとのヒープで）ごみであり、残ったオブジェクトの到達可能性はもとと同じである。
+:::
+
+::: theorem 参照カウント方式が残すごみ {#acs:rc-leftover keywords="after the cascade, a garbage object remains iff it is reachable, inside the garbage subgraph of the original heap, from a cycle of garbage objects; if the garbage subgraph is acyclic, reference counting frees all garbage" index="循環参照|じゅんかんさんしょう" refname="参照カウント方式が残すごみ"}
+もとのヒープのごみ全体 $G$ と、$G$ の中の辺だけからなるグラフを考える。連鎖的な解放の後に残るごみ $o\in G$ は、ちょうど次の条件を満たすものである：$G$ の中に循環（長さ $1$ 以上の閉じた道）$C$ があり、$C$ の点から $o$ への $G$ の中の道がある。特に、$G$ の中に循環がなければ、連鎖的な解放はすべてのごみを解放する。
+:::
+
+::: proof
+**Step 1（条件を満たすものは残る）.** 【主張：最初に解放される点を考える。】 $C$ の点と、$C$ から $o$ への道の点の集合を $U$ とする。$U$ の各点は、$U$ の中に辺でそれを指す点（前の点）をもつ（循環の点は循環の一つ前、道の点は道の一つ前）。$U$ のどれかが解放されたとして、最初に解放されたもの $u$ を考える。$u$ を解放するとき $\mathrm{rc}(u)=0$ でなければならないが、$u$ の前の点はまだ解放されておらず、その辺が残っているので $\mathrm{rc}(u)\ge1$ であり、矛盾する。ゆえに $U$ の点はどれも解放されず、特に $o$ は残る。
+
+**Step 2（残るものは条件を満たす：前の点を辿る）.** 【主張：残ったごみは、残ったごみに指されている。】 連鎖的な解放が終わったヒープを考える。残った $p\in G$ は $p\ne r$（$r$ は到達可能）で、終わったことから $\mathrm{rc}(p)\ge1$ なので、残ったオブジェクト $q$ で $q\to p$ となるものがある。$q$ が到達可能なら $p$ も到達可能になるが、\ref{acs:rc-safety} の 3 から解放の後の到達可能性はもとと同じで、$p\in G$ に矛盾する。ゆえに $q\in G$ であり、辺 $q\to p$ はもとのヒープの $G$ の中の辺である。
+
+**Step 3（循環を見つける）.** 【主張：有限集合での後ろ向きの列。】 Step 2 を繰り返して、残ったごみの列 $o=p_{0}\leftarrow p_{1}\leftarrow p_{2}\leftarrow\cdots$（$p_{i+1}\to p_{i}$）を作る。$G$ は有限なので、ある $i<j$ で $p_{i}=p_{j}$ となる。$p_{j}\to p_{j-1}\to\cdots\to p_{i}$ は $G$ の中の循環で、$p_{i}\to p_{i-1}\to\cdots\to p_{0}=o$ はその点から $o$ への $G$ の中の道である。
+
+::: hypcheck
+- Step 1 で使ったのは、解放の条件 $\mathrm{rc}(u)=0$ と、解放されていない点からの辺が残ることだけである。
+- Step 2 で \ref{acs:rc-safety} の 3（解放しても到達可能性が変わらないこと）を使った。
+- $O$ が有限であることを、連鎖的な解放が終わること（\ref{acs:reference-counting}）と Step 3 の両方で使った。
+:::
+:::
+
+::: intuition
+参照カウントは「誰かに指されている限り生きている」と判断する。ごみ同士が輪になって指し合っていると、輪の外からは誰も指していないのに、各メンバーは互いに指されているので生きていると見なされ続ける。輪から垂れ下がったオブジェクトも道連れになる。回収し損ねるのはこれでちょうど全部である。
+:::
+
+## 三色マーキングと書き込みバリア {#acs:sec-mm-tricolor}
+
+::: definition 三色マーキング {#acs:tricolor-marking keywords="colours white, grey, black; initially r grey and all other objects white; marking step blackens a grey object after greying its white successors; mutator operations: store a pointer a -> b with the insertion barrier greying b if white, delete a pointer, allocate a new black object n pointed to by an existing a; sweep frees white objects when no grey object remains" index="三色マーキング|さんしょくまーきんぐ, 書き込みバリア|かきこみばりあ" refname="三色マーキング"}
+ヒープの各オブジェクトに色（白・灰・黒）を付ける。初めは $r$ を灰、他をすべて白とし、次の操作を任意の順序で何回でも行う。
+1. （マーキングの一歩）灰のオブジェクト $g$ を一つ選び、$g\to b$ となる白の $b$ をすべて灰にし、$g$ を黒にする。
+2. （ポインタの書き込み）オブジェクト $a,b$ について $E(a,b)$ を $1$ 増やす。**書き込みバリア**として、$b$ が白なら $b$ を灰にする。
+3. （ポインタの削除）$E(a,b)\ge1$ なら $E(a,b)$ を $1$ 減らす。
+4. （割り当て）新しいオブジェクト $n$ を黒として $O$ に加え、既存のオブジェクト $a$ について $E(a,n)\defeq1$ とする（$n$ から出る辺はない）。
+
+2〜4 は、マーキングと並行して動くプログラム（**ミューテータ**）の操作を表す。2 で、プログラムは $b$ を指すポインタをどこかから読み出して書き込むので、$b$ はその時点で到達可能であると仮定する（**ミューテータの仮定**）。灰のオブジェクトがなくなった時点で白のオブジェクトをすべて解放することを**掃除**という。
+:::
+
+::: intuition
+白は「まだ見ていない」、灰は「見つけたが中身をまだ調べていない」、黒は「中身まで調べ終えた」である。マーキングは灰の前線を広げていく。ミューテータが黒のオブジェクトに白のオブジェクトへのポインタを書き込むと、調べ終えたはずの場所に未発見のものが紛れ込む。書き込みバリアは、そのとき相手を灰にして前線に加えることで、見落としを防ぐ。
+:::
+
+::: lemma 三色の不変条件 {#acs:tricolor-invariant keywords="the invariant 'no edge from a black object to a white object' holds initially and is preserved by marking steps, barriered stores, deletions and black allocation; colours never decrease and r is never white" refname="三色の不変条件"}
+次の性質 (I) は初めに成り立ち、\ref{acs:tricolor-marking} の操作 1〜4 で保たれる。
+- (I) 黒のオブジェクトから白のオブジェクトへの辺はない。
+
+また、どの操作でもオブジェクトの色は白から灰、灰から黒の向きにしか変わらず、$r$ が白になることはない。
+:::
+
+::: proof
+**Step 1（初め）.** 【主張：黒がない。】 初めは黒のオブジェクトがないので (I) は成り立つ。
+
+**Step 2（マーキングの一歩）.** 【主張：新しい黒には白の行き先がない。】 新たに黒になるのは $g$ だけで、その白の行き先はすべて灰になったので、$g$ から白への辺はない。他の色の変化は白から灰だけで、黒から白への辺を新たに作らない。
+
+**Step 3（書き込み）.** 【主張：バリアが新しい辺を守る。】 新しい辺 $a\to b$ について、操作の後の $b$ は白でない（白なら灰にした）。色の変化は白から灰だけである。
+
+**Step 4（削除と割り当て）.** 【主張：違反する辺は増えない。】 削除は辺を減らすだけである。割り当てで増える辺は $a\to n$ だけで、$n$ は黒なので白への辺ではない。$n$ から出る辺はない。
+
+**Step 5（色の向き）.** 【主張：定義を見る。】 どの操作も、白を灰に、灰を黒にする以外の色の変化をしない。$r$ は初め灰なので、以後白にならない。
+:::
+
+::: theorem 掃除の正しさ {#acs:sweep-correct keywords="when no grey object remains, every object reachable from r is black, so the sweep frees only unreachable objects; under the mutator assumption, every object that was garbage when marking started is still white and is freed" index="掃除の正しさ|そうじのただしさ" refname="掃除の正しさ"}
+\ref{acs:tricolor-marking} の操作を何回か行った後、灰のオブジェクトがなくなったとする。
+1. その時点で到達可能なオブジェクトはすべて黒である。したがって掃除で解放されるのは、その時点で到達不能なオブジェクトだけである。
+2. ミューテータの仮定のもとで、マーキングを始めた時点のごみ全体 $G_{0}$ の元は、すべてその時点でも白であり、掃除で解放される。
+:::
+
+::: proof
+**Step 1（1：道に沿った帰納法）.** 【主張：黒は道に沿って伝わる。】 \ref{acs:tricolor-invariant} から $r$ は白でなく、灰がないので $r$ は黒である。$r=v_{0}\to v_{1}\to\cdots\to v_{k}$ を道とし、$v_{i}$ が黒なら、(I) から $v_{i+1}$ は白でなく、灰もないので黒である。帰納法から $v_{k}$ は黒である。
+
+**Step 2（2：$G_{0}$ を指す辺は $G_{0}$ からしか来ない）.** 【主張：$G_{0}$ はずっと外から指されない。】 初めの時点で $a\to x$、$x\in G_{0}$ なら $a\in G_{0}$ である（$a$ が到達可能なら $x$ も到達可能）。以後、$G_{0}$ の元を指す辺が増えるのは操作 2 だけだが、ミューテータの仮定から書き込む相手 $b$ はその時点で到達可能でなければならない。操作の回数についての帰納法で「$G_{0}$ の元を指す辺はすべて $G_{0}$ の元から出ている。したがって $G_{0}$ の元はどれも到達不能のままである」を示す。辺の削除と割り当て（新しい $n\notin G_{0}$ への辺）はこれを崩さず、書き込みは $b\notin G_{0}$ のときにしか起こらない（帰納法の仮定から $G_{0}$ の元は到達不能）。
+
+**Step 3（2：$G_{0}$ の元は色が付かない）.** 【主張：最初に色が付く時点を考える。】 $G_{0}$ の元のどれかが白でなくなったとして、最初にそうなった操作を考える。マーキングの一歩なら、それは灰の $g$ の行き先として灰になったので、Step 2 から $g\in G_{0}$ であり、$g$ はそれより前に白でなくなっていて、最初であることに矛盾する（初めに灰の $r$ は $G_{0}$ に属さない）。書き込みのバリアなら $b$ は到達可能で $G_{0}$ に属さない。割り当てで色が付くのは新しいオブジェクトだけである。ゆえに $G_{0}$ の元は白のまま掃除で解放される。
+
+::: hypcheck
+- 1 は (I) と「灰がない」ことだけを使い、ミューテータの仮定は使わない。2 はミューテータの仮定を本質的に使う。
+- マーキング中にごみになったオブジェクトは、黒のまま残って次の回収まで解放されないことがある（いわゆる浮遊ごみ）。この定理はそれを解放するとは主張していない。
+:::
+:::
+
+::: example バリアがない場合の誤った回収 {#acs:ex-no-barrier keywords="objects r, a, b with r -> a -> b; after blackening r, the mutator adds r -> b and deletes a -> b without barrier; marking ends with b white although b is reachable"}
+オブジェクト $r,a,b$ と辺 $r\to a$、$a\to b$ を考える。マーキングの一歩で $r$ を黒、$a$ を灰にする。ここでミューテータが、書き込みバリアなしで辺 $r\to b$ を加え（$b$ は $a$ 経由で到達可能なので、ミューテータの仮定は満たす）、辺 $a\to b$ を削除する。次のマーキングの一歩で $a$ を黒にすると（$a$ から出る辺はない）、灰がなくなる。このとき $b$ は白だが、$r\to b$ によって到達可能であり、掃除で解放されてしまう。辺 $r\to b$ を加えた瞬間に、黒から白への辺ができて (I) が崩れたことが原因である。
+:::
+
+## 実装との対応 {#acs:sec-mm-implementation}
+
+文献と公式文書の情報は 2026-12-19 にウェブ検索で確かめた範囲で書き、確認の範囲を明記した。
+
+**モデルの帰結.** \ref{acs:rc-leftover} は、参照カウントだけでは循環するごみを回収できず、回収し損ねるものが正確にどれかを示す。\ref{acs:sweep-correct} は、書き込みバリアのもとでは、マーキングとプログラムを交互に進めても、到達可能なオブジェクトを解放しないことを示す。
+
+**参照カウントと循環検出の併用.** Python の標準ライブラリの文書（`gc` モジュール、版 3.13 の文書で確認）は、循環を検出するごみ集めが Python がすでに使っている参照カウントを「補う」ものであり、プログラムが循環参照を作らないと確信できるなら無効にしてよい、と説明している。これは \ref{acs:rc-leftover} が示す参照カウントの限界と整合する。
+
+**並行するごみ集め.** Dijkstra、Lamport、Martin、Scholten、Steffens の論文 "On-the-fly Garbage Collection: An Exercise in Cooperation"（Communications of the ACM 21(11), 1978, pp. 966–975）は、計算を行うプロセッサと並行してごみ集めを行う方法を示した最初の論文と説明されている（Microsoft Research の Lamport の論文一覧での説明と、Dijkstra の原稿の文書庫で確認）。同じ一覧での Lamport の解説によれば、最初の正しさの議論には誤りがあり、二つの操作の順序を入れ替えて修正された。このページのモデルでは各操作が一度に（不可分に）行われるとしたが、実際の並行実装ではその仮定自体が成り立たず、正しさの議論ははるかに繊細になる。
+
+**議論の分かれる点.** 自動的なごみ集めと手動のメモリ管理、あるいは所有権を型で追跡する方式のどれを選ぶかは、停止時間・処理量・メモリ使用量・プログラマの負担などの兼ね合いで決まり、一般的な優劣は定まっていない、と一般に説明されている。
+
+## 問題 {#acs:sec-mm-problems}
+
+::: problem {#acs:prob-mm-rc-example}
+オブジェクト $r,a,b,c,d,e$ と辺 $r\to a$、$b\to c$、$c\to b$、$c\to d$、$e\to b$ のヒープで、連鎖的な解放の後に残るオブジェクトを求め、\ref{acs:rc-leftover} と照合せよ。
+:::
+
+::: solution
+ごみは $G=\{b,c,d,e\}$ である。参照カウントが $0$ で $r$ でないのは $e$ だけなので $e$ を解放する。すると $\mathrm{rc}(b)=1$（$c$ から）で、$b,c,d$ の参照カウントはいずれも $1$ 以上となり、解放は終わる。残るごみは $b,c,d$ である。$G$ の中の循環 $b\to c\to b$ から辿れるのは $b,c,d$ で、$e$ は循環から辿れないので、定理と一致する。
+:::
+
+::: problem {#acs:prob-mm-white-allocation}
+\ref{acs:tricolor-marking} の割り当てで、新しいオブジェクト $n$ を黒ではなく白にすると、到達可能なオブジェクトが掃除で解放されうることを例で示せ。
+:::
+
+::: solution
+オブジェクト $r$ だけから始め、マーキングの一歩で $r$ を黒にする（灰はなくなる）。ここで $n$ を白として割り当て、辺 $r\to n$ を加える。灰がないので掃除が行われ、白の $n$ は解放されるが、$n$ は $r$ から到達可能である。辺 $r\to n$ は黒から白への辺で、(I) が崩れている。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{acs:rc-safety} と \ref{acs:rc-leftover} は、解放の順序によらない（どの順序で解放しても、残るものは同じになる）。根を一つのオブジェクト $r$ にまとめたのは記法の簡単のためで、根が複数あっても同じ議論が成り立つ。\ref{acs:sweep-correct} の 1 は、ミューテータの仮定を使わない。
+
+**変形と一般化.** 書き込みバリアには、新しく書き込まれる相手を灰にするもの（このページの形）のほかに、上書きされて消えるポインタの古い相手を灰にするもの（削除バリア）などがあり、それぞれ別の不変条件（例えば「マーキング開始時点で到達可能だったものはすべて黒になる」）を保つ、と一般に説明されている（ここでは証明しない）。参照カウント方式の循環の問題には、\ref{acs:rc-leftover} が特定した部分だけを調べ直す循環検出の方法が組み合わされることが多い。
+
+**高い視点から.** 到達可能な集合は、根を含み辺について閉じた最小の集合であり、マーキングはそれを下から計算する手続きである（\ref{acs:least-fixed-point} と同じ構造）。参照カウントは逆に「指されていない」ものを外側から削っていく手続きで、削りきった後に残るのは、辺について後ろ向きに閉じた最大の集合になり、ごみの循環はそこに引っかかって残る。比喩で言えば、マーキングは入口から懐中電灯で照らせる部屋を数える方法で、参照カウントは「誰も扉を開けていない部屋」から順に片付ける方法である。互いの扉を開け合っている部屋の組は、どちらの側からも片付けられない。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
