@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>神託を使うアルゴリズム | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/01-computing/04-quantum/03-oracle-algorithms.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 神託を使うアルゴリズム {#acs:page-oracle-algorithms keywords="query model, oracle U_f |x>|y> = |x>|y xor f(x)>, phase kickback with |->, Hadamard transform H^{tensor n}|x> = 2^{-n/2} sum (-1)^{x.z}|z>, Deutsch-Jozsa with one query, deterministic classical lower bound 2^{n-1} + 1, randomized classical error 2^{1-k}, Bernstein-Vazirani recovers s from one query, classical lower bound n by linear algebra, Simon's problem: each run gives a uniform z orthogonal to s, n - 1 + k runs span s-perp with probability at least 1 - 2^{-k}, Deutsch-Jozsa 1992, Simon 1997, Bernstein-Vazirani 1997"}
+
+量子アルゴリズムの速さを最もはっきり示せるのは、関数 $f$ を「中身の見えない箱（神託）」として与え、その呼び出し回数を数える模型である。この模型では、古典的な計算との差を下界まで含めて証明できる。このページでは、アダマール変換の公式と「位相の蹴り返し」という仕組みを準備し、ドイチュ–ジョザ、バーンスタイン–ヴァジラニ、サイモンの三つのアルゴリズムの正しさを証明する。前二者については、古典的な決定的アルゴリズムに必要な呼び出し回数の下界も示す。サイモンのアルゴリズムは、次の量子フーリエ変換とショアのアルゴリズム（素因数分解）へつながる考え方を含んでいる。
+
+## 記法と定義の確認 {#acs:sec-or-notation}
+
+::: notation
+- 記法は \ref{acs:page-qubits-gates} と \ref{acs:page-entanglement-protocols} に従う。$\lvert{-}\rangle\defeq(\lvert0\rangle-\lvert1\rangle)/\sqrt2$ である。
+- $x,z\in\{0,1\}^{n}$ を体 $\mathbb{F}_{2}$ 上のベクトルとみなし、$x\cdot z\defeq\sum_{i}x_{i}z_{i}\bmod2$、$x\oplus z$ を成分ごとの排他的論理和（$\mathbb{F}_{2}^{n}$ の和）とする。
+- $0^{n}$ はすべて $0$ の列である。
+:::
+
+::: definition 神託 {#acs:oracle keywords="for f: {0,1}^n -> {0,1}^m, the oracle U_f |x>|y> = |x>|y xor f(x)> is a permutation matrix, hence unitary; query complexity counts the applications of U_f" index="神託|しんたく, 呼び出しの計算量|よびだしのけいさんりょう" refname="神託"}
+関数 $f\colon\{0,1\}^{n}\to\{0,1\}^{m}$ の**神託**とは、$U_{f}\lvert x\rangle\lvert y\rangle\defeq\lvert x\rangle\lvert y\oplus f(x)\rangle$（$x\in\{0,1\}^{n}$、$y\in\{0,1\}^{m}$）を線形に拡張した行列である。基底ベクトルの置換なのでユニタリである（$U_{f}U_{f}=I$）。アルゴリズムの**呼び出しの回数**とは、$U_{f}$（古典的なアルゴリズムでは $f$ の値の問い合わせ）を使う回数である。
+:::
+
+::: intuition
+神託は、$f$ の計算の中身を隠し、「$x$ を入れると $f(x)$ が出る」ことだけを許す箱である。量子計算では、この箱に重ね合わせの状態を入れることができる。一回の呼び出しで多くの $x$ に「同時に」問い合わせられるが、得られた状態から何を読み取れるかには、測定による制約がある。
+:::
+
+## 二つの道具 {#acs:sec-or-tools}
+
+::: lemma 位相の蹴り返し {#acs:phase-kickback keywords="for f with one output bit, U_f |x>|-> = (-1)^{f(x)} |x>|->" index="位相の蹴り返し|いそうのけりかえし" refname="位相の蹴り返し"}
+$m=1$ のとき、$U_{f}\lvert x\rangle\lvert{-}\rangle=(-1)^{f(x)}\lvert x\rangle\lvert{-}\rangle$ である。
+:::
+
+::: proof
+**Step 1.** 【主張：$f(x)$ で場合分け。】 $U_{f}\lvert x\rangle\lvert{-}\rangle=\lvert x\rangle(\lvert f(x)\rangle-\lvert1\oplus f(x)\rangle)/\sqrt2$ である。$f(x)=0$ なら $\lvert x\rangle\lvert{-}\rangle$、$f(x)=1$ なら $\lvert x\rangle(\lvert1\rangle-\lvert0\rangle)/\sqrt2=-\lvert x\rangle\lvert{-}\rangle$ である。
+:::
+
+::: lemma アダマール変換 {#acs:hadamard-transform keywords="H^{tensor n}|x> = 2^{-n/2} sum_z (-1)^{x.z} |z>, and sum_x (-1)^{x.z} = 2^n if z = 0 and 0 otherwise" index="アダマール変換|あだまーるへんかん" refname="アダマール変換"}
+1. $x\in\{0,1\}^{n}$ について、$H^{\otimes n}\lvert x\rangle=2^{-n/2}\sum_{z\in\{0,1\}^{n}}(-1)^{x\cdot z}\lvert z\rangle$ である。
+2. $z\in\{0,1\}^{n}$ について、$\sum_{x\in\{0,1\}^{n}}(-1)^{x\cdot z}$ は $z=0^{n}$ なら $2^{n}$、それ以外なら $0$ である。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：一量子ビットの式の積。】 $H\lvert a\rangle=2^{-1/2}\sum_{b\in\{0,1\}}(-1)^{ab}\lvert b\rangle$（$a\in\{0,1\}$）は $H$ の定義そのものである。テンソル積を展開すると、次のようになる。
+
+$$
+H^{\otimes n}\lvert x_{1}\cdots x_{n}\rangle=\bigotimes_{i=1}^{n}\Bigl(2^{-1/2}\sum_{z_{i}}(-1)^{x_{i}z_{i}}\lvert z_{i}\rangle\Bigr)=2^{-n/2}\sum_{z}(-1)^{\sum_{i}x_{i}z_{i}}\lvert z\rangle.
+$$
+
+$(-1)^{k}$ は $k$ の偶奇だけで決まるので、指数を $x\cdot z$ に置き換えてよい。
+
+**Step 2（2）.** 【主張：一成分ずつの和の積。】 $\sum_{x}(-1)^{x\cdot z}=\prod_{i=1}^{n}\sum_{x_{i}\in\{0,1\}}(-1)^{x_{i}z_{i}}$ で、各因子は $z_{i}=0$ なら $2$、$z_{i}=1$ なら $1-1=0$ である。
+:::
+
+## ドイチュ–ジョザのアルゴリズム {#acs:sec-or-dj}
+
+::: theorem ドイチュ–ジョザのアルゴリズム {#acs:deutsch-jozsa keywords="promise: f: {0,1}^n -> {0,1} is constant or balanced; H^{n+1} on |0^n>|1>, one query, H^n on the first register, measure: outcome 0^n with probability 1 if constant and 0 if balanced" index="ドイチュ–ジョザのアルゴリズム|どいちゅじょざのあるごりずむ" refname="ドイチュ–ジョザのアルゴリズム"}
+$f\colon\{0,1\}^{n}\to\{0,1\}$ は定数であるか、ちょうど半分の入力で $1$ をとる（**釣り合っている**）かのどちらかであると約束されているとする。状態 $\lvert0^{n}\rangle\lvert{-}\rangle$ に $H^{\otimes n}\otimes I$、$U_{f}$、$H^{\otimes n}\otimes I$ を順に作用させて最初の $n$ 量子ビットを測定すると、$f$ が定数なら確率 $1$ で $0^{n}$ が得られ、釣り合っていれば確率 $0$ で $0^{n}$ が得られる。呼び出しは一回である。
+:::
+
+::: proof
+**Step 1（重ね合わせと蹴り返し）.** 【主張：位相が付いた一様な重ね合わせ。】 \ref{acs:hadamard-transform} の 1（$x=0^{n}$）から $H^{\otimes n}\lvert0^{n}\rangle=2^{-n/2}\sum_{x}\lvert x\rangle$ で、\ref{acs:phase-kickback} と線形性から、$U_{f}$ の後の状態は $2^{-n/2}\sum_{x}(-1)^{f(x)}\lvert x\rangle\lvert{-}\rangle$ である。
+
+**Step 2（$0^{n}$ の振幅）.** 【主張：振幅は $f$ の値の平均。】 再び \ref{acs:hadamard-transform} の 1 を使うと、最初の $n$ 量子ビットの状態は $2^{-n}\sum_{z}\bigl(\sum_{x}(-1)^{f(x)+x\cdot z}\bigr)\lvert z\rangle$ で、$\lvert0^{n}\rangle$ の振幅は $c\defeq2^{-n}\sum_{x}(-1)^{f(x)}$ である。第 $n+1$ 量子ビットは $\lvert{-}\rangle$ との積になっているので、\ref{acs:partial-measurement} により $0^{n}$ の確率は $\lvert c\rvert^{2}$ である。
+
+**Step 3（二つの場合）.** 【主張：$\lvert c\rvert^{2}$ は $1$ または $0$。】 定数なら $c=\pm1$ で確率 $1$、釣り合っていれば $(-1)^{f(x)}$ の値 $+1$ と $-1$ が同数で $c=0$ である。
+
+::: hypcheck
+- 約束（定数か釣り合っているか）を Step 3 で使った。約束がなければ確率 $\lvert c\rvert^{2}$ は $0$ と $1$ の間の値をとり、判定は確率的になる。
+:::
+:::
+
+::: proposition 決定的な古典アルゴリズムの下界 {#acs:dj-classical-lower-bound keywords="every deterministic classical algorithm needs 2^{n-1} + 1 queries in the worst case: answering 0 to the first 2^{n-1} queries is consistent with both the zero function and a balanced function; 2^{n-1} + 1 queries suffice" refname="決定的な古典アルゴリズムの下界"}
+ドイチュ–ジョザの問題を常に正しく解く決定的な古典アルゴリズムは、最悪の場合に $2^{n-1}+1$ 回の問い合わせを必要とし、$2^{n-1}+1$ 回で十分である。
+:::
+
+::: proof
+**Step 1（敵対的な答え）.** 【主張：$2^{n-1}$ 回では足りない。】 問い合わせが $2^{n-1}$ 回以下のアルゴリズムに対し、すべての問い合わせに $0$ と答える。アルゴリズムは決定的なので、問い合わせる点の集合 $Q$（$\lvert Q\rvert\le2^{n-1}$）と最終的な答えは、この答え方で決まる。定数関数 $0$ はこの答えと矛盾しない。また、$Q$ を含む大きさ $2^{n-1}$ の集合 $S$ を選び、$S$ 上で $0$、その外で $1$ とする関数は釣り合っていて、やはり矛盾しない。二つの関数で正しい答えが異なるので、どちらかで誤る。
+
+**Step 2（十分性）.** 【主張：$2^{n-1}+1$ 回の値がすべて等しければ定数。】 異なる $2^{n-1}+1$ 点で問い合わせ、値が二種類現れれば釣り合っている（定数でないから）。すべて等しければ、釣り合った関数は各値を $2^{n-1}$ 回しかとらないので、定数である。
+:::
+
+::: remark 確率的な古典アルゴリズム
+一様で独立な $k$ 点で問い合わせ、値がすべて等しければ「定数」と答える方法は、定数なら必ず正しく、釣り合っていれば値がすべて等しくなる確率が $2\cdot2^{-k}$ なので、誤りの確率は $2^{1-k}$ 以下である。誤りを少し許せば、古典的にも定数回の問い合わせで足りる。ドイチュ–ジョザのアルゴリズムの利点は、誤りなしで一回で済むことにある。
+:::
+
+::: intuition
+一様な重ね合わせに $f$ の値を符号として刻み、もう一度アダマール変換をかけると、$\lvert0^{n}\rangle$ の振幅は符号の平均になる。すべて同じ符号なら強め合い、半々なら完全に打ち消し合う。干渉によって、全体の性質（定数か釣り合いか）を一回で読み取っている。
+:::
+
+## バーンスタイン–ヴァジラニのアルゴリズム {#acs:sec-or-bv}
+
+::: theorem バーンスタイン–ヴァジラニのアルゴリズム {#acs:bernstein-vazirani keywords="for f(x) = s.x, the Deutsch-Jozsa circuit outputs s with probability 1 using one query; every deterministic classical algorithm needs n queries" index="バーンスタイン–ヴァジラニのアルゴリズム|ばーんすたいんゔぁじらにのあるごりずむ" refname="バーンスタイン–ヴァジラニのアルゴリズム"}
+1. 未知の $s\in\{0,1\}^{n}$ について $f(x)=s\cdot x$ とする。\ref{acs:deutsch-jozsa} と同じ回路で最初の $n$ 量子ビットを測定すると、確率 $1$ で $s$ が得られる。
+2. $s$ を常に正しく求める決定的な古典アルゴリズムは、$n$ 回以上の問い合わせを必要とする。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：状態は $\lvert s\rangle$ になる。】 \ref{acs:deutsch-jozsa} の証明の Step 1 から、$U_{f}$ の後の最初の $n$ 量子ビットの状態は $2^{-n/2}\sum_{x}(-1)^{s\cdot x}\lvert x\rangle$ で、\ref{acs:hadamard-transform} の 1 からこれは $H^{\otimes n}\lvert s\rangle$ に等しい。$H^{\otimes n}H^{\otimes n}=I$ なので、二回目のアダマール変換の後の状態は $\lvert s\rangle$ である。
+
+**Step 2（2）.** 【主張：$n-1$ 回以下では二つの $s$ が区別できない。】 決定的なアルゴリズムが $k\le n-1$ 回で常に正しいとする。真の $s=0^{n}$ のときの問い合わせ点を $x_{1},\dots,x_{k}$ とする（答えはすべて $0$）。$\mathbb{F}_{2}^{n}$ の連立一次方程式 $x_{j}\cdot t=0$（$j=1,\dots,k$）は、方程式が $n$ 個未満なので非自明な解 $t\ne0$ をもつ。$s=t$ のとき、アルゴリズムは同じ点を同じ順に問い合わせ（答えがすべて $0$ で、$s=0^{n}$ のときと同じだから）、同じ答えを出す。$t\ne0^{n}$ なので、どちらかで誤る。
+:::
+
+## サイモンのアルゴリズム {#acs:sec-or-simon}
+
+::: theorem サイモンのアルゴリズムの一回の実行 {#acs:simon-one-run keywords="promise: f(x) = f(y) iff y in {x, x xor s} with s != 0; H^n, U_f on |0^n>|0^m>, H^n, measure the first register: z is uniform on {z : z.s = 0}" index="サイモンのアルゴリズム|さいもんのあるごりずむ" refname="サイモンのアルゴリズムの一回の実行"}
+$s\in\{0,1\}^{n}$、$s\ne0^{n}$ について、$f\colon\{0,1\}^{n}\to\{0,1\}^{m}$ は「$f(x)=f(y)\iff y\in\{x,x\oplus s\}$」を満たすと約束されているとする。$\lvert0^{n}\rangle\lvert0^{m}\rangle$ に $H^{\otimes n}\otimes I$、$U_{f}$、$H^{\otimes n}\otimes I$ を順に作用させて最初の $n$ 量子ビットを測定すると、結果 $z$ は $s^{\perp}\defeq\{z:z\cdot s=0\}$ の上の一様分布に従う。
+:::
+
+::: proof
+**Step 1（状態）.** 【主張：$z$ ごとの展開。】 $U_{f}$ の後の状態は $2^{-n/2}\sum_{x}\lvert x\rangle\lvert f(x)\rangle$ で、\ref{acs:hadamard-transform} の 1 から、最後の状態は $\sum_{z}\lvert z\rangle\otimes\lvert\chi_{z}\rangle$、$\lvert\chi_{z}\rangle\defeq2^{-n}\sum_{x}(-1)^{x\cdot z}\lvert f(x)\rangle$ である。\ref{acs:partial-measurement} の後の注意から、$z$ の確率は $\lVert\chi_{z}\rVert^{2}$ である。
+
+**Step 2（像ごとにまとめる）.** 【主張：$\lvert\chi_{z}\rangle$ の計算。】 約束から $f$ の各値 $w$ の原像はちょうど二点 $\{x_{w},x_{w}\oplus s\}$ で、値は $2^{n-1}$ 種類ある。$(x_{w}\oplus s)\cdot z=x_{w}\cdot z+s\cdot z$ なので、次のようになる。
+
+$$
+\lvert\chi_{z}\rangle=2^{-n}\sum_{w}(-1)^{x_{w}\cdot z}\bigl(1+(-1)^{s\cdot z}\bigr)\lvert w\rangle.
+$$
+
+**Step 3（確率）.** 【主張：$s\cdot z=1$ なら $0$、$s\cdot z=0$ なら $2^{-(n-1)}$。】 $s\cdot z=1$ なら括弧が $0$ で $\lvert\chi_{z}\rangle=0$ である。$s\cdot z=0$ なら、異なる $w$ の $\lvert w\rangle$ は直交するので、$\lVert\chi_{z}\rVert^{2}=2^{-2n}\cdot2^{n-1}\cdot4=2^{-(n-1)}$ である。$s\ne0$ なので $s^{\perp}$ は $\mathbb{F}_{2}^{n}$ の $n-1$ 次元の部分空間で、$2^{n-1}$ 個の元をもつ。よって $z$ は $s^{\perp}$ 上で一様である。
+:::
+
+::: lemma 一様な標本が部分空間を張る確率 {#acs:uniform-spanning keywords="t independent uniform vectors in a d-dimensional F_2-space W span W with probability at least 1 - 2^{d-t}: a non-spanning set lies in one of 2^d - 1 hyperplanes, each containing all t samples with probability 2^{-t}" refname="一様な標本が部分空間を張る確率"}
+$W$ を $\mathbb{F}_{2}$ 上の $d$ 次元のベクトル空間（$d\ge1$）とし、$W$ から独立かつ一様に $t$ 個の元を選ぶ。それらが $W$ を張る確率は $1-2^{d-t}$ 以上である。
+:::
+
+::: proof
+**Step 1（張らなければ超平面に入る）.** 【主張：真の部分空間は超平面に含まれる。】 選んだ元が $W$ を張らなければ、それらの張る空間 $V$ は $W$ の真の部分空間で、$V$ の基底を $W$ の基底に延ばすことで、$V$ を含む $d-1$ 次元の部分空間（超平面）がとれる。
+
+**Step 2（和集合の評価）.** 【主張：超平面ごとの確率の和で抑える。】 超平面 $K$ は $W$ の元のちょうど半分を含むので、$t$ 個がすべて $K$ に入る確率は $2^{-t}$ である。$W$ の超平面は、零でない線形形式 $W\to\mathbb{F}_{2}$ の核として $2^{d}-1$ 個ある。確率の劣加法性から、張らない確率は $(2^{d}-1)2^{-t}<2^{d-t}$ 以下である。
+:::
+
+::: theorem サイモンのアルゴリズム {#acs:simon-algorithm keywords="run the circuit n - 1 + k times; with probability at least 1 - 2^{-k} the outcomes span s-perp, and s is then the unique nonzero solution of z_j . s = 0, found by Gaussian elimination" refname="サイモンのアルゴリズム"}
+\ref{acs:simon-one-run} の回路を独立に $n-1+k$ 回実行し、得られた $z_{1},\dots,z_{n-1+k}$ について連立一次方程式 $z_{j}\cdot t=0$ を解く。確率 $1-2^{-k}$ 以上で、この方程式の零でない解はただ一つで、それは $s$ である。呼び出しは $n-1+k$ 回で、方程式は掃き出し法で $n$ の多項式の時間で解ける。
+:::
+
+::: proof
+**Step 1（張る確率）.** 【主張：$z_{j}$ が $s^{\perp}$ を張る確率は $1-2^{-k}$ 以上。】 \ref{acs:simon-one-run} から各 $z_{j}$ は $s^{\perp}$（$n-1$ 次元）上で独立に一様なので、\ref{acs:uniform-spanning}（$d=n-1$、$t=n-1+k$）から従う。
+
+**Step 2（解の一意性）.** 【主張：張るなら零でない解は $s$ だけ。】 $z_{j}$ が $s^{\perp}$ を張るとき、方程式の解空間は $(s^{\perp})^{\perp}$ である。部分空間 $V\subseteq\mathbb{F}_{2}^{n}$ について $V^{\perp}$ は、$t$ に $V$ 上の線形形式 $v\mapsto v\cdot t$ を対応させる写像の核であり、この写像は全射（標準基底の座標関数の制限が $V$ の双対空間を張るから）なので、次元公式から $\dim V^{\perp}=n-\dim V$ である。$V=s^{\perp}$ に適用して $\dim(s^{\perp})^{\perp}=1$ で、$s\in(s^{\perp})^{\perp}$ だから $(s^{\perp})^{\perp}=\{0,s\}$ である。
+
+::: hypcheck
+- 約束（各値の原像がちょうど二点）を \ref{acs:simon-one-run} の Step 2 で、$s\ne0$ を同じ証明の Step 3（$s^{\perp}$ の次元）で使った。
+- 実行が独立であることを Step 1 で使った。
+:::
+:::
+
+::: intuition
+一回の実行では、$s$ そのものではなく、「$s$ と直交する」というランダムな一次方程式が一つ得られる。$n-1$ 個の独立な方程式が集まれば、$s$ は一意に決まる。古典的には、$f(x)=f(y)$ となる組を偶然見つけるまで $s$ について何もわからず、それには誕生日の議論（\ref{acs:birthday-bound}）程度の約 $2^{n/2}$ 回の問い合わせが必要になる（下界の証明はここでは扱わない）。
+:::
+
+## 実験との整合と反証可能性 {#acs:sec-or-evidence}
+
+文献の情報は 2026-12-19 にウェブ検索で確かめた範囲で書き、確認の範囲を明記した。
+
+**モデルの帰結.** このページの速さの差は、神託の呼び出し回数という限られた資源についての証明された差である。神託を実際の回路で実装した場合、その回路の大きさは呼び出し回数とは別に数えなければならず、呼び出し回数の差がそのまま計算時間の差になるわけではない。ドイチュ–ジョザの問題は、誤りを少し許す古典的な確率的アルゴリズムなら定数回で解ける（\ref{acs:dj-classical-lower-bound} の後の注意）ので、量子計算の優位の決定的な証拠にはならない。
+
+**文献.** D. Deutsch, R. Jozsa, "Rapid solution of problems by quantum computation"（Proceedings of the Royal Society of London A, 1992）は、古典的および確率的な方法より量子計算で効率よく解ける問題の類を示した。D. R. Simon, "On the power of quantum computation"（SIAM Journal on Computing 26(5), 1997）は、ドイチュとジョザの仕事を最初の手がかりとして挙げ、ショアがこの仕事を素因数分解と離散対数の多項式時間のアルゴリズムに利用したと述べている。E. Bernstein, U. Vazirani, "Quantum complexity theory"（SIAM Journal on Computing 26(5), 1997）は、効率のよい万能量子チューリング機械の存在などを示した（いずれも書誌情報と要旨で確認）。
+
+**議論の分かれる点.** 神託の模型での分離（量子と古典の差）が、神託なしの実際の計算量クラスの分離（BPP と BQP が異なるかどうか）を示唆するかどうかは、未解決の問題であり、評価が分かれている。
+
+## 問題 {#acs:sec-or-problems}
+
+::: problem {#acs:prob-or-deutsch}
+$n=1$ のドイチュ–ジョザのアルゴリズム（ドイチュのアルゴリズム）で、$f(0)=0$、$f(1)=1$ のとき、測定の直前の最初の量子ビットの状態を求めよ。
+:::
+
+::: solution
+\ref{acs:deutsch-jozsa} の証明の Step 1 から、$U_{f}$ の後の最初の量子ビットは $(\lvert0\rangle-\lvert1\rangle)/\sqrt2=\lvert{-}\rangle$ で、$H\lvert{-}\rangle=\lvert1\rangle$ である。よって確率 $1$ で $1$ が測定され、$f$ は釣り合っている（$f(0)\ne f(1)$）と判定される。
+:::
+
+::: problem {#acs:prob-or-simon-small}
+$n=2$、$s=11$ のサイモンの問題で、一回の実行で得られうる $z$ をすべて挙げ、$s$ を求めるのに必要な実行回数（線形独立な $z$ が一つ得られるまで）の期待値を求めよ。
+:::
+
+::: solution
+$z\cdot s=z_{1}+z_{2}=0$ となる $z$ は $00$ と $11$ で、それぞれ確率 $1/2$ である（\ref{acs:simon-one-run}）。$n-1=1$ 個の線形独立な $z$、すなわち $z=11$ が出るまでの回数は成功確率 $1/2$ の幾何分布に従い、期待値は $2$ である（\ref{acs:pow-geometric} の 2 と同じ計算）。$z=11$ が出れば、$11\cdot t=0$ の零でない解は $t=11$ で、$s=11$ と求まる。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{acs:bernstein-vazirani} の 1 は、$f$ が一次式であることだけを使い、約束の形は必要ない。\ref{acs:uniform-spanning} は $\mathbb{F}_{2}$ であることを超平面の大きさ（ちょうど半分）にだけ使い、$\mathbb{F}_{q}$ なら $1/q$ に置き換えて同じ議論が成り立つ。
+
+**変形と一般化.** サイモンの問題は、有限アーベル群 $G$ 上の関数 $f$ が部分群 $K$ の剰余類ごとに一定で異なる値をとるとき、$K$ を求める「隠れた部分群問題」の $G=\mathbb{F}_{2}^{n}$ の場合である。ショアのアルゴリズムは $G=\mathbb{Z}$（実際には $\mathbb{Z}/2^{t}\mathbb{Z}$ で近似）の場合にあたり、アダマール変換の代わりに量子フーリエ変換を使う。古典的なサイモンの問題の下界 $\Omega(2^{n/2})$ は、確率的なアルゴリズムに対しても成り立つことが知られている（ここでは証明しない）。
+
+**高い視点から.** アダマール変換は、群 $\mathbb{F}_{2}^{n}$ 上のフーリエ変換である。指標 $x\mapsto(-1)^{x\cdot z}$ が群の双対 $\widehat{\mathbb{F}_{2}^{n}}\cong\mathbb{F}_{2}^{n}$ をなし、\ref{acs:hadamard-transform} の 2 は指標の直交関係そのものである。サイモンのアルゴリズムでは、$s$ で周期的な関数のフーリエ変換が、周期の「双対」$s^{\perp}$ の上に集中する。周期を直接探す代わりに、周波数の側から周期の手がかりを一つずつ拾い集める。音の高さを波形の周期から測る代わりに、スペクトルの線の位置から読み取るようなものである。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
