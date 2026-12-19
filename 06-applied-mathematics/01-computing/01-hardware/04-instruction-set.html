@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>命令セットと CPU | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/01-computing/01-hardware/04-instruction-set.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 命令セットと CPU {#acs:page-instruction-set keywords="toy instruction set architecture with w-bit words, K registers and 2^w memory words: li, add, sub (mod 2^w), ld, st, bz; configuration (pc, R, mem) and the step function; a fixed-width machine has at most (N+1) 2^{wK + w 2^w} configurations, so it halts within that many steps or never and its halting problem is decidable; idealized machine with unbounded natural-number registers and truncated subtraction simulates register machines one instruction per instruction, hence is Turing complete; finiteness vs Turing completeness; von Neumann 1945 EDVAC report; RISC-V RV32I"}
+
+CPU は、メモリに置かれた命令を一つずつ読み出して実行する順序回路である。このページでは、小さな命令セット（加算・減算・メモリの読み書き・条件分岐）を数学的に定義し、その実行を「様相（機械の状態全体）の上の関数の反復」として定める。そのうえで、二つの対照的な結果を証明する。語の長さ（ビット数）が固定された機械は様相の数が有限なので、停止するかどうかを判定でき、計算できることに限界がある。一方、レジスタが任意の大きさの自然数を保持できると理想化した機械は、\ref{comp:register-machine} を一命令ずつ模倣でき、したがってチューリング完全である。現実の計算機を「チューリング完全」とよぶとき、どのような理想化がされているかを明らかにすることがこのページの目的である。
+
+## 記法と定義の確認 {#acs:sec-is-notation}
+
+::: notation
+- $\mathbb N=\{0,1,2,\dots\}$ とする。$w\ge1$ について $W_{w}\defeq\{0,1,\dots,2^{w}-1\}$ を $w$ ビットの語の集合とし、$\langle\cdot\rangle$ によって $\mathbb B^{w}$ と同一視する（\ref{acs:page-adders}）。$W_{w}$ 上の和と差は $2^{w}$ を法として計算する。
+- 自然数の切り捨ての差を $a\mathbin{\dot-}b\defeq\max(a-b,0)$ と書く。
+- レジスタ機械、その様相、停止、計算する部分関数は \ref{comp:register-machine} の定義に従う。チューリング完全は \ref{comp:turing-complete} の定義に従う。
+:::
+
+## 命令セットと実行 {#acs:sec-is-semantics}
+
+::: definition 小さな命令セット {#acs:toy-isa keywords="instructions li r, c; add r, s, t; sub r, s, t; ld r, s; st s, r; bz r, l over a value domain V with registers R_0, ..., R_{K-1} and memory mem: V -> V; program I_0, ..., I_{N-1}; configuration (p, R, mem); step function; halting when p >= N; fixed-width machine V = W_w with arithmetic mod 2^w; idealized machine V = N with truncated subtraction" index="命令セット|めいれいせっと, プログラムカウンタ|ぷろぐらむかうんた" refname="小さな命令セット"}
+値の集合 $V$ と、$V$ 上の二つの演算 $\boxplus$、$\boxminus$ と、レジスタの個数 $K\ge1$ を固定する。命令は次の 6 種類である（$r,s,t\in\{0,\dots,K-1\}$、$c\in V$、$l\in\mathbb N$）。
+- $\mathtt{li}\ r,c$：$R_{r}\leftarrow c$。
+- $\mathtt{add}\ r,s,t$：$R_{r}\leftarrow R_{s}\boxplus R_{t}$。$\mathtt{sub}\ r,s,t$：$R_{r}\leftarrow R_{s}\boxminus R_{t}$。
+- $\mathtt{ld}\ r,s$：$R_{r}\leftarrow\mathrm{mem}(R_{s})$。$\mathtt{st}\ s,r$：$\mathrm{mem}(R_{s})\leftarrow R_{r}$。
+- $\mathtt{bz}\ r,l$：$R_{r}=0$ なら $l$ 番の命令に飛び、そうでなければ次の命令に進む。
+
+**プログラム**は命令の有限列 $I_{0},\dots,I_{N-1}$ である。様相は組 $(p,R,\mathrm{mem})$（$p\in\mathbb N$、$R\in V^{K}$、$\mathrm{mem}\colon V\to V$）で、$p\ge N$ のとき**停止している**とする。$p<N$ のとき、次の様相を $I_{p}$ に従って定める：$\mathtt{bz}$ 以外の命令では指示どおりにレジスタかメモリの一か所を書き換えて $p$ を $p+1$ にし、$\mathtt{bz}\ r,l$ では $R$ と $\mathrm{mem}$ を変えずに、$R_{r}=0$ なら $p$ を $l$ に、そうでなければ $p+1$ にする。この写像を**一歩の実行**とよぶ。
+
+二つの場合を考える。
+- **固定長の機械**：$V=W_{w}$、$\boxplus$ と $\boxminus$ は $2^{w}$ を法とする和と差。
+- **理想化した機械**：$V=\mathbb N$、$\boxplus$ は通常の和、$\boxminus$ は切り捨ての差 $\mathbin{\dot-}$。メモリは $\mathbb N\to\mathbb N$ の写像（有限個の番地を除いて $0$）とする。
+:::
+
+::: intuition
+これは実際の命令セットを極端に削ったものだが、本質的な部品はそろっている：定数の読み込み、算術、メモリの番地を値で指定する間接的な読み書き、条件分岐。固定長の機械では、レジスタもメモリの番地も $w$ ビットに収まる。理想化した機械では、レジスタが「いくらでも大きな数」を保持できる。
+:::
+
+::: proposition 実行は決定的 {#acs:isa-deterministic keywords="the step function is a function on configurations, so each starting configuration determines a unique run; if a run reaches a halting configuration, it is unique" refname="実行は決定的"}
+どちらの機械でも、一歩の実行は様相の集合からそれ自身への写像（停止している様相では定義しない部分写像）である。したがって、初期の様相から始まる実行の列はただ一つに決まり、停止するならその停止した様相もただ一つである。
+:::
+
+::: proof
+**Step 1（写像であること）.** 【主張：次の様相は一意。】 $p<N$ なら命令 $I_{p}$ はただ一つで、その指示はレジスタとメモリの現在の値だけから新しい値と次の $p$ をただ一つ定める。$\boxplus$、$\boxminus$ は写像なので、新しい値も一意である。
+
+**Step 2（実行の列）.** 【主張：列は一意。】 時刻についての帰納法で、時刻 $t$ の様相が一意なら時刻 $t+1$ の様相も一意である（停止していれば列はそこで終わる）。
+:::
+
+## 固定長の機械の有限性 {#acs:sec-is-finite}
+
+::: theorem 固定長の機械は有限状態 {#acs:fixed-width-finite keywords="a fixed-width machine with a program of length N has at most C = (N+1) 2^{wK} 2^{w 2^w} distinct configurations with p <= N after normalizing p >= N to N; a run halts within C steps or never halts; hence halting is decidable for fixed-width machines, and the run is eventually periodic if it does not halt" refname="固定長の機械は有限状態"}
+固定長の機械とその長さ $N$ のプログラムを考え、停止している様相の $p$ をすべて $N$ とみなす。
+1. 様相の数は $C\defeq(N+1)\cdot2^{wK}\cdot2^{w2^{w}}$ 以下である。
+2. 初期の様相から始まる実行は、$C-1$ 歩以内に停止するか、決して停止しないかのどちらかである。停止しない場合、実行の列は（ある時刻から先は）周期的である。
+3. 「与えられたプログラムと初期の様相について、実行が停止するか」は、$C$ 歩までの実行を計算すれば判定できる。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：様相の数え上げ。】 $p$ は（停止しているものを $N$ にまとめると）$N+1$ 通り、$R\in W_{w}^{K}$ は $2^{wK}$ 通り、$\mathrm{mem}\colon W_{w}\to W_{w}$ は $(2^{w})^{2^{w}}=2^{w2^{w}}$ 通りである。
+
+**Step 2（2：鳩の巣原理）.** 【主張：$C$ 歩で停止しなければ永遠に停止しない。】 時刻 $0,1,\dots,C-1$ でまだ停止していないとすると、時刻 $0,\dots,C$ の $C+1$ 個の様相（時刻 $C$ で停止しているかどうかは問わない）のうち、時刻 $0,\dots,C-1$ の $C$ 個はいずれも停止していない様相である。停止していない様相は高々 $C-1$ 個（$p=N$ の様相を除く）なので、鳩の巣原理から $0\le t<t'\le C-1$ で同じ様相が現れる。\ref{acs:isa-deterministic} から、時刻 $t$ 以降の実行は時刻 $t'$ 以降の実行と一致し、実行は周期 $t'-t$ で繰り返し、時刻 $C-1$ までに停止しなかったのだから決して停止しない。
+
+**Step 3（3）.** 【主張：判定の手順。】 一歩の実行は有限の表の計算なので、$C$ 歩まで実際に計算でき、2 からその間に停止したかどうかで答えが決まる。
+
+::: hypcheck
+- Step 2 で、様相が有限集合に属すること（語の長さ $w$ と $K$ の固定、メモリの番地も $W_{w}$ に限られること）と、実行が決定的であること（\ref{acs:isa-deterministic}）を使った。
+:::
+:::
+
+::: intuition
+語の長さが決まった機械は、どれほど大きなメモリを持っていても、可能な状態の総数が有限である。したがって、十分長く動かせば必ず同じ状態に戻り、そこから先は同じことを繰り返す。理論の上では停止問題が解けてしまうが、$C$ は天文学的な数（$w=8$ でもメモリだけで $2^{2048}$ 通り）なので、この判定法は実用的な意味をもたない。
+:::
+
+## 理想化した機械のチューリング完全性 {#acs:sec-is-turing}
+
+::: theorem 理想化した機械はレジスタ機械を模倣する {#acs:idealized-simulates-rm keywords="translate a register machine program with registers x_0, ..., x_{K-2} into the idealized ISA: first li ONE, 1, then inc(r) -> add r, r, ONE, dec(r) -> sub r, r, ONE, jz(r, l) -> bz r, l+1; step-by-step simulation (p, sigma) -> (p+1, R = sigma, ONE = 1); the machine halts iff the register machine halts with the same output; hence the idealized ISA (with only li, add, sub, bz) is Turing complete" refname="理想化した機械はレジスタ機械を模倣する"}
+レジスタ機械 $M$（命令 $I_{0},\dots,I_{N-1}$）が使うレジスタが $x_{0},\dots,x_{K-2}$ に含まれるとする。理想化した機械（レジスタ $K$ 個）のプログラム $M'$ を、$J_{0}\defeq\mathtt{li}\ (K-1),1$ と、$i=0,\dots,N-1$ について次の $J_{i+1}$ で定める。
+- $I_{i}=\mathtt{inc}(r)$ なら $J_{i+1}\defeq\mathtt{add}\ r,r,K-1$。
+- $I_{i}=\mathtt{dec}(r)$ なら $J_{i+1}\defeq\mathtt{sub}\ r,r,K-1$。
+- $I_{i}=\mathtt{jz}(r,l)$ なら $J_{i+1}\defeq\mathtt{bz}\ r,l+1$。
+
+レジスタ機械の状態 $\sigma$ に対し、$R(\sigma)\defeq(\sigma(x_{0}),\dots,\sigma(x_{K-2}),1)$ とおく。
+1. $M$ で $(p,\sigma)\to_{M}(p',\sigma')$（$p<N$）なら、$M'$ は様相 $(p+1,R(\sigma),\mathrm{mem})$ を一歩で $(p'+1,R(\sigma'),\mathrm{mem})$ に移す。
+2. $M'$ を $(0,(\sigma(x_{0}),\dots,\sigma(x_{K-2}),0),\mathrm{mem})$ から始めると、$M$ が $\sigma$ から停止して $\tau$ を出すことと、$M'$ が停止してレジスタ $R(\tau)$ をもつことは同値である。
+3. 理想化した機械（$\mathtt{li}$、$\mathtt{add}$、$\mathtt{sub}$、$\mathtt{bz}$ だけを使うもの）は、入力をレジスタ $R_{0},\dots$ に置き、出力をレジスタ $R_{0}$ から読む約束で、チューリング完全である。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：一命令ずつの対応。】 $I_{p}=\mathtt{inc}(r)$ なら $J_{p+1}=\mathtt{add}\ r,r,K-1$ で、$R_{K-1}=1$ なので $R_{r}$ は $\sigma(x_{r})+1$ になり、$p+1$ は $p+2=(p+1)+1$ になる。これは $(p+1,\sigma[x_{r}\mapsto\sigma(x_{r})+1])$ に対応する。$\mathtt{dec}(r)$ も同様で、$\mathbin{\dot-}$ の定義と \ref{comp:register-machine} の $\sigma(x_{r})\mathbin{\dot-}1$ が一致する。$I_{p}=\mathtt{jz}(r,l)$ なら、$\sigma(x_{r})=0$ のとき $M$ は $(l,\sigma)$、$M'$ は $\mathtt{bz}\ r,l+1$ で $p+1$ を $l+1$ にし、そうでないとき $M$ は $(p+1,\sigma)$、$M'$ は $p+2$ に進む。いずれも 1 の形である。$R_{K-1}$ はどの命令でも書き換えられない（$r\le K-2$）ので $1$ のままである。
+
+**Step 2（2：停止の対応）.** 【主張：停止は同値。】 $M'$ の最初の一歩 $J_{0}$ で様相は $(1,R(\sigma),\mathrm{mem})$ になる。1 と歩数についての帰納法から、$(0,\sigma)\to_{M}^{s}(p,\rho)$ なら $M'$ は $s+1$ 歩で $(p+1,R(\rho),\mathrm{mem})$ に達する。$M$ の様相が停止している（$p\ge N$）ことと、$M'$ の様相が停止している（$p+1\ge N+1$）ことは同値である。$M$ が停止しなければ、$M'$ の実行は各時刻で停止していない様相を通るので停止しない。逆に $M'$ が停止すれば、その時刻の様相は $M$ のある時刻の様相に対応し（\ref{acs:isa-deterministic} から $M'$ の実行はこの対応する列そのもの）、$M$ もその時刻に停止している。出力のレジスタの値は対応から $R(\tau)$ である。
+
+**Step 3（3）.** 【主張：チューリング完全。】 L で計算可能な部分関数 $f$ をとる。\ref{comp:models-equivalence} の 1 の (a) から (c) により、$f$ を計算するレジスタ機械 $M$ がある。$M$ が使うレジスタの添字の最大値に $2$ を足した数を $K$ として 2 を使えば、$M'$ は入力 $\vec m$ について、$f(\vec m)$ が定義されるときに限り停止し、そのとき $R_{0}=\tau(x_{0})=f(\vec m)$ を出す。入力の符号化（自然数の組をレジスタに置く）と出力の復号（$R_{0}$ を読む）は計算可能なので、\ref{comp:turing-complete} の意味でチューリング完全である。
+
+::: hypcheck
+- Step 1 で、理想化した機械の $\boxminus$ が切り捨ての差であることを使った。固定長の機械の $2^{w}$ を法とする差では $\mathtt{dec}$ の $0\mathbin{\dot-}1=0$ と一致せず、また値が $2^{w}$ で折り返すので模倣にならない。
+- Step 3 で \ref{comp:models-equivalence} の 1（L で計算可能ならレジスタ機械で計算可能）を使った。ここで循環はない：その定理は計算論の系列で、このページの命令セットとは独立に証明されている。
+- $\mathtt{ld}$ と $\mathtt{st}$ は使わなかった。無限の大きさのレジスタが有限個あれば足りる。
+:::
+:::
+
+::: intuition
+レジスタ機械は「数を一つ増やす・減らす・0 かどうかで分岐する」だけの機械で、それでもすべての計算ができる。CPU の命令はその上位互換なので、一命令ずつ翻訳できる。ただし、チューリング完全性を得るのに必要だったのは命令の豊かさではなく、「いくらでも大きな数を保持できる」という理想化である。\ref{acs:fixed-width-finite} と合わせると、現実の計算機の計算能力の限界は、命令の種類ではなく記憶の容量で決まることが分かる。
+:::
+
+## 実装との対応 {#acs:sec-is-implementation}
+
+文献と仕様の情報は 2026-12-19 にウェブ検索で確かめた範囲で書き、確認の範囲を明記した。
+
+**プログラム内蔵方式.** 命令をデータと同じメモリに置く方式（プログラム内蔵方式）の論理設計を初めて公刊した文書として、J. von Neumann「First Draft of a Report on the EDVAC」（1945 年 6 月 30 日付、ペンシルベニア大学ムーア校）が挙げられる（Wikipedia の記事と、公開されている複写の表紙で確認）。ただし、その考えが EDVAC の計画の他の参加者との議論に由来するとして、功績の帰属には異論がある、と同じ記事で説明されている。このページのモデルではプログラム $I_{0},\dots,I_{N-1}$ をメモリとは別に置いたが、プログラムをメモリに置き、命令を数として符号化して読み出す機械（万能機械）も同じ命令セットで書けると一般に説明されている（ここでは証明しない。万能性の数学は \ref{comp:page-universal-smn} を参照）。
+
+**実際の命令セットの例.** RISC-V の 32 ビットの基本整数命令セット RV32I は、32 ビットの汎用レジスタ 32 個（$x_{0}$ は常に $0$ を読む）とプログラムカウンタをもち、40 個の命令からなる、と RISC-V の公式の仕様書（docs.riscv.org の非特権アーキテクチャ、RV32I 第 2.1 版）で説明されている。このページの命令は、RV32I の $\mathtt{addi}$（$\mathtt{li}$ にあたる）、$\mathtt{add}$、$\mathtt{sub}$、$\mathtt{lw}$、$\mathtt{sw}$、$\mathtt{beq}$ にほぼ対応する（対応は筆者の解釈で、各命令の細部は仕様書を確認していない）。RV32I は $w=32$ の固定長の機械なので、\ref{acs:fixed-width-finite} が当てはまる。
+
+**モデルと実装の食い違い.** 実際の計算機には入出力（外部記憶・ネットワーク）があり、外部記憶を必要に応じて増やせるなら、記憶の容量の上限は実行の途中で変わりうる。「現実の計算機はチューリング完全か」という問いの答えは、この点をどう理想化するかによって変わり、数学の定理だけでは決まらない。
+
+## 問題 {#acs:sec-is-problems}
+
+::: problem {#acs:prob-is-multiply}
+理想化した機械で、$R_{0}=a$、$R_{1}=b$ から $R_{2}=ab$ を計算して停止するプログラムを書き、その正しさを示せ（他のレジスタは $0$ から始まるとする）。
+:::
+
+::: solution
+$R_{3}$ を定数 $1$ に使う。プログラムは次の 7 命令である：$J_{0}=\mathtt{li}\ 3,1$、$J_{1}=\mathtt{bz}\ 1,7$、$J_{2}=\mathtt{add}\ 2,2,0$、$J_{3}=\mathtt{sub}\ 1,1,3$、$J_{4}=\mathtt{li}\ 4,0$、$J_{5}=\mathtt{bz}\ 4,1$、$J_{6}=\mathtt{li}\ 4,0$（$J_{6}$ には到達しない）。$J_{4}$・$J_{5}$ は無条件の分岐の代わりである。不変条件として「$J_{1}$ を実行する直前に $R_{2}+R_{0}R_{1}=ab$」を示す。最初は $R_{2}=0$、$R_{1}=b$ で成り立つ。$R_{1}\ne0$ なら $J_{2}$ と $J_{3}$ で $R_{2}$ は $R_{0}$ 増え $R_{1}$ は $1$ 減るので、$R_{2}+R_{0}R_{1}$ は変わらず、$J_{5}$ で $J_{1}$ に戻る。$R_{1}$ は一周ごとに $1$ 減るので $b$ 周で $0$ になり、$J_{1}$ で $p=7\ge N=7$ に飛んで停止する。そのとき不変条件から $R_{2}=ab$ である。
+:::
+
+::: problem {#acs:prob-is-count-configs}
+$w=1$、$K=1$、$N=2$ の固定長の機械の様相の数の上限 $C$ を \ref{acs:fixed-width-finite} の式で求めよ。また、プログラム $J_{0}=\mathtt{bz}\ 0,0$、$J_{1}=\mathtt{li}\ 0,0$ を $R_{0}=0$ と $R_{0}=1$ から始めたときの実行をそれぞれ求めよ。
+:::
+
+::: solution
+$C=(2+1)\cdot2^{1\cdot1}\cdot2^{1\cdot2^{1}}=3\cdot2\cdot4=24$ である。$R_{0}=0$ なら $J_{0}$ は $p=0$ に飛び続け、様相は時刻 $0$ から変わらない（周期 1）ので停止しない。$R_{0}=1$ なら $J_{0}$ で $p=1$ に進み、$J_{1}$ で $R_{0}=0$、$p=2$ となって停止する。前者は \ref{acs:fixed-width-finite} の 2 の「停止しない場合」で、同じ様相が時刻 $0$ と $1$ に現れることで判定できる。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{acs:idealized-simulates-rm} では $\mathtt{ld}$・$\mathtt{st}$ とメモリを使わず、\ref{acs:fixed-width-finite} では命令の種類を使わず、様相の数が有限であることと実行が決定的であることだけを使った。後者は、どのような命令セットでも語の長さとメモリの大きさが有限なら成り立つ。
+
+**変形と一般化.** 理想化の仕方は一通りではない。レジスタは固定長のまま、メモリの番地だけを無限にする（番地を相対的に動かす命令を加える）と、チューリング機械のテープを模倣でき、やはりチューリング完全になる、と一般に説明されている（ここでは証明しない）。逆に、レジスタが 2 個だけの無限の大きさのレジスタ機械でもチューリング完全である（ミンスキー）と一般に知られている（ここでは証明しない）。\ref{acs:fixed-width-finite} の評価から、固定長の機械が計算する関数は、入力の大きさが限られる限り、有限の表で書ける。
+
+**高い視点から.** CPU の実行は、様相の集合 $\mathcal C$ の上の写像 $\Phi\colon\mathcal C\to\mathcal C$ の反復で、計算とはこの力学系の軌道である。$\mathcal C$ が有限なら、軌道は必ず周期軌道に吸い込まれ（\ref{acs:fixed-width-finite}）、停止は「固定点への到達」として判定できる。$\mathcal C$ が無限になると、軌道はどこまでも新しい点を訪れうるので、停止問題は決定不能になりうる。比喩で言えば、有限の部屋数の迷路では歩き続ければいつか同じ部屋に戻ることが分かっているが、無限に部屋のある迷路では、出口に着くかどうかを歩き続ける以外の方法で知ることは一般にできない。命令セットの豊かさは迷路の通路の形を決めるだけで、部屋の数（記憶）が計算の力の限界を決める。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
