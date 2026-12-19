@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>演習：デジタル音声 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/05-music-acoustics/05-digital-audio/06-exercises.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 演習：デジタル音声 {#mus:page-exercises-digital keywords="exercises, Nyquist rate 40 kHz for a 20 kHz band, CD data rate 1411200 bit/s, sum of sinc(n/2)^2 = 2 and sum over odd n of 1/n^2 = pi^2/8 from the sampling energy identity, frequencies aliasing to 1 kHz at 44.1 kHz, band-limiting a box function with error at most 2/(pi^2 B), 20 bits for 120 dB, non-subtractive dither mean and variance 3 Delta^2/16 at x = Delta/4, off-grid 1 kHz tone with N = 4096 at 48 kHz, Hann window sums N/2 and 3N/8 and equivalent noise bandwidth 1.5 bins, bit allocation for variances 9 and 1, MDCT rows are orthogonal with norm M"}
+
+この系列（デジタル音声）の各ページの内容を使う演習を、ページの順に並べた。各ページの末尾の「問題」はそのページの内容の確認で、ここに集めたのは計算練習や、仮定を変えたときの振る舞いを調べるもの、二つ以上のページの道具を組み合わせるものである。難易度は ★（基本）・★★（標準）・★★★（発展）で示す。
+
+## 記法と定義の確認 {#mus:sec-eda-notation}
+
+::: notation
+- 記号と用語は、各節の見出しの下に示した対応するページの約束に従う。$f_{s}=1/T$ は標本化周波数、$\operatorname{sinc}(y)=\frac{\sin\pi y}{\pi y}$、$\langle x\rangle$ は $x$ から最も近い整数までの距離、$Q$ は一様な量子化、$D_{N}$ は離散のディリクレ核、$c_{k,n}$ は MDCT の余弦である。
+- フーリエ変換は $\mathcal Ff(\xi)=\int f(t)e^{-2\pi it\xi}dt$ の約束に従う。
+:::
+
+## 標本化定理 {#mus:sec-sm-exercises}
+
+対応するページ：\ref{mus:page-sampling-theorem}
+
+::: problem ★ 基本：CD の標本化周波数とデータ量 {#mus:ex-sm-cd-rate}
+帯域 $20$ kHz に制限された信号を \ref{mus:sampling-theorem} で復元するのに必要な最小の標本化周波数はいくらか。標本化周波数 $44.1$ kHz、16 ビット、2 チャンネルで記録するとき、1 秒あたりのビット数を求めよ。
+:::
+
+::: solution
+\ref{mus:sampling-theorem} の仮定は $f_{s}\ge2B$ なので、$B=20$ kHz では $f_{s}\ge40$ kHz が必要である。$40$ kHz 未満では \ref{mus:undersampling} から標本が一致する異なる信号があり、復元は一意でない。1 秒あたりのビット数は $44100\times16\times2=1411200$ で、約 $1.41$ メガビットである。$44.1$ kHz は $40$ kHz より大きく、その差は実際の低域通過フィルタが急に減衰できないことへの余裕と説明される（この理由づけは一般的な説明で、ここでは証明しない）。
+:::
+
+::: problem ★★ 標準：エネルギーの等式から級数の値 {#mus:ex-sm-odd-squares}
+$f(t)\defeq\operatorname{sinc}(t)$ は帯域 $\frac12$ に制限された信号で $\norm f_{2}=1$ であることを示せ。次に、\ref{mus:sampling-theorem} の 1 を間隔 $T=\frac12$ で使って、$\sum_{n\in\mathbb Z}\operatorname{sinc}(n/2)^{2}=2$ を示し、そこから $\sum_{m\ge0}\frac{1}{(2m+1)^{2}}=\frac{\pi^{2}}{8}$ を導け。
+:::
+
+::: solution
+**Step 1（帯域制限）.** \ref{mus:band-limited-basic} の 3 から $f(t)=\int_{-1/2}^{1/2}e^{2\pi itu}du$ で、スペクトルは $g=\mathbf 1_{[-1/2,1/2]}\in L^{2}$ である。よって $f$ は帯域 $\frac12$ に制限され、\ref{mus:band-limited-basic} の 2 から $\norm f_{2}=\norm g_{2}=1$ である。
+
+**Step 2（エネルギーの等式）.** $T=\frac12$ では $f_{s}=2\ge2\cdot\frac12$ なので \ref{mus:sampling-theorem} の 1 が使え、$\frac12\sum_{n}\operatorname{sinc}(n/2)^{2}=1$、すなわち和は $2$ である。
+
+**Step 3（値の計算）.** $n=0$ で $\operatorname{sinc}(0)=1$、$0$ でない偶数 $n$ で $\sin(\pi n/2)=0$ から $0$、奇数 $n$ で $\abs{\sin(\pi n/2)}=1$ から $\operatorname{sinc}(n/2)^{2}=\frac{4}{\pi^{2}n^{2}}$ である。正負の奇数をまとめると、次を得る。
+$$
+2=1+2\sum_{m\ge0}\frac{4}{\pi^{2}(2m+1)^{2}}.
+$$
+整理して $\sum_{m\ge0}\frac{1}{(2m+1)^{2}}=\frac{\pi^{2}}{8}$ である。$T=1$ で同じことをすると、$\operatorname{sinc}(n)=\delta_{n0}$ から $1=1$ となり何も得られない。標本化周波数を上げた（過剰標本化した）ことで、標本の値に情報が現れた。
+:::
+
+## 折り返し {#mus:sec-al-exercises}
+
+対応するページ：\ref{mus:page-aliasing}
+
+::: problem ★ 基本：1 kHz に折り返す振動数 {#mus:ex-al-one-khz}
+標本化周波数 $f_{s}=44.1$ kHz で、余弦波 $\cos(2\pi ft)$ の標本が $1$ kHz の余弦波の標本と一致する $f\in[0,100]$（kHz）をすべて求めよ。
+:::
+
+::: solution
+\ref{mus:sinusoid-alias} の 2 から、条件は $f\equiv1$ または $f\equiv-1\pmod{44.1}$ である。$[0,100]$ では $f=1$、$44.1-1=43.1$、$44.1+1=45.1$、$88.2-1=87.2$、$88.2+1=89.2$（kHz）の五つである。いずれも \ref{mus:sinusoid-alias} の 3 の $f_{a}=f_{s}\langle f/f_{s}\rangle$ が $1$ kHz になることで確かめられる（たとえば $87.2/44.1\approx1.977$ で、最も近い整数 $2$ との距離は $1/44.1$）。
+:::
+
+::: problem ★★ 標準：箱形の信号の帯域制限 {#mus:ex-al-box}
+$f\defeq\mathbf 1_{[-1/2,1/2]}$ とする。\ref{mus:lowpass-best-approximation} の $f_{B}$ について $\norm{f-f_{B}}_{2}^{2}\le\frac{2}{\pi^{2}B}$ を示せ。$B=20$ のとき、相対誤差 $\norm{f-f_{B}}_{2}^{2}/\norm f_{2}^{2}$ はいくら以下か。
+:::
+
+::: solution
+$\mathcal Ff(\xi)=\int_{-1/2}^{1/2}e^{-2\pi it\xi}dt=\operatorname{sinc}(-\xi)=\operatorname{sinc}(\xi)$ である（\ref{mus:band-limited-basic} の 3 を $y=-\xi$ で使い、sinc が偶関数であることを使った）。\ref{mus:lowpass-best-approximation} の 2 から次を得る。
+$$
+\norm{f-f_{B}}_{2}^{2}=\int_{\abs\xi>B}\frac{\sin^{2}(\pi\xi)}{\pi^{2}\xi^{2}}d\xi\le\int_{\abs\xi>B}\frac{d\xi}{\pi^{2}\xi^{2}}=\frac{2}{\pi^{2}B}.
+$$
+$\norm f_{2}^{2}=1$ なので、$B=20$ では相対誤差は $\frac{1}{10\pi^{2}}\approx0.0101$ 以下である。不連続な信号は帯域を広げても誤差が $1/B$ の速さでしか減らない。これは \ref{mus:page-dft-spectrum} の漏れが距離に反比例してしか減らないことと同じ現象である。
+:::
+
+## 量子化 {#mus:sec-qt-exercises}
+
+対応するページ：\ref{mus:page-quantization}
+
+::: problem ★ 基本：120 デシベルに必要なビット数 {#mus:ex-qt-120db}
+\ref{mus:quantization-snr} の値を $120$ デシベル以上にするには、何ビット必要か。そのビット数での値を求めよ。
+:::
+
+::: solution
+$10\log_{10}\frac32+20b\log_{10}2\ge120$ を解くと $b\ge\frac{120-1.761}{6.021}\approx19.64$ で、整数では $b=20$ である。$b=20$ では約 $1.761+120.41\approx122.18$ デシベルである。
+:::
+
+::: problem ★★ 標準：引き算しないディザの平均と分散 {#mus:ex-qt-dither-quarter}
+$x=\Delta/4$ とし、$U\sim\mathrm{Unif}[-\frac\Delta2,\frac\Delta2)$ とする。$Q(x+U)$ の分布を直接求め、$E[Q(x+U)]=x$（\ref{mus:subtractive-dither} の 3）を確かめよ。また誤差 $Q(x+U)-x$ の二乗平均を求め、ディザなしの誤差 $Q(x)-x$ の二乗、引き算型ディザの $\frac{\Delta^{2}}{12}$ と比べよ。
+:::
+
+::: solution
+$x+U\in[-\frac\Delta4,\frac{3\Delta}4)$ である。$Q(y)=\Delta\lfloor y/\Delta+\frac12\rfloor$ は $-\frac\Delta2\le y<\frac\Delta2$ で $0$、$\frac\Delta2\le y<\frac{3\Delta}2$ で $\Delta$ なので、$Q(x+U)=\Delta$ となるのは $U\ge\frac\Delta4$ のとき（確率 $\frac{\Delta/4}{\Delta}=\frac14$）、それ以外は $0$（確率 $\frac34$）である。平均は $\frac14\Delta=x$ で一致する。誤差は確率 $\frac34$ で $-\frac\Delta4$、確率 $\frac14$ で $\frac{3\Delta}4$ なので、二乗平均は次である。
+$$
+\frac34\cdot\frac{\Delta^{2}}{16}+\frac14\cdot\frac{9\Delta^{2}}{16}=\frac{12\Delta^{2}}{64}=\frac{3\Delta^{2}}{16}.
+$$
+ディザなしでは $Q(\Delta/4)=0$ で誤差は $-\frac\Delta4$、二乗は $\frac{\Delta^{2}}{16}$ である。三つを比べると $\frac{\Delta^{2}}{16}<\frac{\Delta^{2}}{12}<\frac{3\Delta^{2}}{16}$ である。ディザなしの誤差は小さいが入力に依存した偏りをもち、引き算しないディザは偏りをなくす代わりに誤差が大きく、引き算型ディザは偏りがなく誤差も入力によらない。
+:::
+
+## 離散フーリエ変換とスペクトル {#mus:sec-df-exercises}
+
+対応するページ：\ref{mus:page-dft-spectrum}
+
+::: problem ★ 基本：格子に乗らない 1 kHz {#mus:ex-df-off-grid}
+$f_{s}=48$ kHz で $1$ kHz の複素正弦波を $N$ 標本とる。$N=4800$ と $N=4096$ のそれぞれで、ビン単位の振動数 $\nu$ を求めよ。$N=4096$ のとき、最も近い係数の絶対値は $N$ の何倍か（\ref{mus:sinusoid-dft} を使え）。
+:::
+
+::: solution
+$\nu=fN/f_{s}$ なので、$N=4800$ では $\nu=100$（整数）で、\ref{mus:sinusoid-dft} の 3 から係数は $k=100$ だけに集まる。$N=4096$ では $\nu=\frac{256}{3}\approx85.33$ で整数でなく、すべての係数が $0$ でない。最も近い $k=85$ では $x=\nu-85=\frac13$ で、\ref{mus:sinusoid-dft} の 2 から次を得る。
+$$
+\frac{\abs{\hat y_{85}}}{N}=\frac{\sin(\pi/3)}{N\sin(\pi/(3N))}\approx0.827.
+$$
+次に近い $k=86$ では $x=-\frac23$ で約 $0.413$ である（計算機で確かめた）。
+:::
+
+::: problem ★★ 標準：ハン窓の和と等価雑音帯域幅 {#mus:ex-df-hann-sums}
+$N\ge3$ とし、\ref{mus:hann-window} の $w_{j}=\sin^{2}(\pi j/N)$ について $\sum_{j}w_{j}=\frac N2$、$\sum_{j}w_{j}^{2}=\frac{3N}{8}$ を示せ。さらに $N\sum_{j}w_{j}^{2}/(\sum_{j}w_{j})^{2}$（等価雑音帯域幅、ビン単位）を求めよ。
+:::
+
+::: solution
+$\theta_{j}=\pi j/N$ とおく。$\sum_{j=0}^{N-1}\cos(2\pi mj/N)=\operatorname{Re}\sum_{j}\omega^{mj}$ は、$m$ が $N$ の倍数でなければ等比数列の和で $0$ である。$w_{j}=\frac12-\frac12\cos2\theta_{j}$ で、$m=1$ は $N$ の倍数でないので $\sum_{j}w_{j}=\frac N2$ である。次に $\sin^{4}\theta=\bigl(\frac{1-\cos2\theta}{2}\bigr)^{2}=\frac14-\frac12\cos2\theta+\frac14\cos^{2}2\theta$ と $\cos^{2}2\theta=\frac{1+\cos4\theta}2$ から、次の式を得る。
+$$
+w_{j}^{2}=\frac38-\frac12\cos2\theta_{j}+\frac18\cos4\theta_{j}.
+$$
+$N\ge3$ なら $m=1,2$ は $N$ の倍数でないので、$\sum_{j}w_{j}^{2}=\frac{3N}{8}$ である。等価雑音帯域幅は $N\cdot\frac{3N}{8}\big/\frac{N^{2}}{4}=\frac32$ ビンである。窓なし（$w_{j}=1$）では $1$ ビンで、ハン窓は漏れを減らす代わりに雑音を受け取る幅が $1.5$ 倍になる。$N=2$ では $w=(0,1)$ で $\sum w_{j}^{2}=1\ne\frac34$ となり、$N\ge3$ の仮定が要る。
+:::
+
+## 変換符号化と圧縮 {#mus:sec-tc-exercises}
+
+対応するページ：\ref{mus:page-transform-coding}
+
+::: problem ★ 基本：二成分のビット配分 {#mus:ex-tc-two-components}
+分散 $9$ と $1$ の二成分に総計 $B=4$ ビットを配る。\ref{mus:tc-bit-allocation} の最適な配分と、符号化利得（デシベル）を求めよ。
+:::
+
+::: solution
+$G=\sqrt{9\cdot1}=3$、$A=5$ である。最適な配分は $b_{1}=2+\frac12\log_{2}3\approx2.792$、$b_{2}=2-\frac12\log_{2}3\approx1.208$（和は $4$）で、どちらの誤差も $c\cdot3\cdot2^{-4}$ になる。符号化利得は $\frac53$ で、$10\log_{10}\frac53\approx2.22$ デシベルである。整数のビット数に限ると $(3,1)$ の誤差の和は $c(9\cdot2^{-6}+2^{-2})=c\cdot\frac{25}{64}$、$(2,2)$ では $c\cdot\frac{10}{16}=c\cdot\frac{40}{64}$ なので、$(3,1)$ の方がよい。最適な実数解 $c\cdot\frac{24}{64}$ との差は小さい。
+:::
+
+::: problem ★★★ 発展：MDCT の行の直交性 {#mus:ex-tc-mdct-rows}
+\ref{mus:mdct} の $c_{k,n}$ について、$0\le k,l\le M-1$ で $\sum_{n=0}^{2M-1}c_{k,n}c_{l,n}=M\delta_{kl}$ を示せ。これを使って、窓を $w_{n}=1$ とし、一つのブロックの係数 $X_{k}$ に誤差 $e_{k}$ が加わったとき、逆変換の出力の誤差 $\frac2M\sum_{k}e_{k}c_{k,n}$ の二乗和が $\frac4M\sum_{k}e_{k}^{2}$ に等しいことを示せ。
+:::
+
+::: solution
+**Step 1（積和の公式）.** $\beta_{n}\defeq n+\frac12+\frac M2$ とおくと、次のように分かれる。
+$$
+c_{k,n}c_{l,n}=\frac12\cos\Bigl(\frac{\pi(k-l)}{M}\beta_{n}\Bigr)+\frac12\cos\Bigl(\frac{\pi(k+l+1)}{M}\beta_{n}\Bigr).
+$$
+
+**Step 2（$2M$ 個の連続した和）.** 整数 $d$ が $2M$ の倍数でなければ $\sum_{n=0}^{2M-1}\cos(\pi d\beta_{n}/M)=0$ である。実際、$r\defeq e^{i\pi d/M}\ne1$ で $r^{2M}=e^{2\pi id}=1$ なので、$\sum_{n}e^{i\pi d\beta_{n}/M}=e^{i\pi d\beta_{0}/M}\frac{r^{2M}-1}{r-1}=0$ で、その実部をとればよい。$d=0$ なら和は $2M$ である。
+
+**Step 3（直交性）.** $k\ne l$ なら $0<\abs{k-l}\le M-1$、また $1\le k+l+1\le2M-1$ なので、どちらも $2M$ の倍数でなく、和は $0$ である。$k=l$ なら第 1 項の和が $\frac12\cdot2M=M$、第 2 項は $1\le2k+1\le2M-1$ から $0$ で、和は $M$ である。
+
+**Step 4（誤差の二乗和）.** $\epsilon_{n}\defeq\frac2M\sum_{k}e_{k}c_{k,n}$ について、Step 3 から次を得る。
+$$
+\sum_{n=0}^{2M-1}\epsilon_{n}^{2}=\frac{4}{M^{2}}\sum_{k,l}e_{k}e_{l}\sum_{n}c_{k,n}c_{l,n}=\frac{4}{M^{2}}\cdot M\sum_{k}e_{k}^{2}=\frac4M\sum_{k}e_{k}^{2}.
+$$
+\ref{mus:tc-tdac-aliasing} の 1 は $k$ についての和（列の関係）で、ここで示したのは $n$ についての和（行の関係）である。行は直交するが、行の数 $M$ は列の数 $2M$ より少ないので、一つのブロックの MDCT は単射でない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{mus:ex-sm-odd-squares} では \ref{mus:sampling-theorem} の 2（復元の級数の収束）は使わず、1（エネルギーの等式）だけを使った。\ref{mus:ex-tc-mdct-rows} は窓の条件 (i)(ii) を使わない。窓を掛けると $\epsilon_{n}$ に $w_{n}$ が掛かり、二乗和は一般に $\frac4M\sum e_{k}^{2}$ にならない。
+
+**変形と一般化.** \ref{mus:ex-sm-odd-squares} の方法で、間隔を $T=\frac1m$ にすると $\sum_{n}\operatorname{sinc}(n/m)^{2}=m$ が得られる。\ref{mus:ex-al-box} の $1/B$ の評価は、信号が $k$ 回微分可能で微分が十分速く減衰すれば $1/B^{2k+1}$ に改善される、と一般に説明されている（ここでは証明しない）。\ref{mus:ex-df-hann-sums} の等価雑音帯域幅 $1.5$ ビンは、Harris（1978）の窓関数の表で与えられている値と一致すると説明されている（\ref{mus:page-dft-spectrum} の「実験との整合と反証可能性」で述べた範囲の確認で、論文の表は直接確認していない）。
+
+**高い視点から.** この系列の数学は、連続と離散の間を行き来する三つの写像からなる：標本化（$\mathbb R$ から $\mathbb Z$ への制限で、双対側では $\mathbb R$ から円周 $\mathbb R/f_{s}\mathbb Z$ への周期化）、量子化（$\mathbb R$ から $\Delta\mathbb Z$ への丸め）、有限の窓での DFT（$\mathbb Z$ から $\mathbb Z/N$ への切り取り）。変換符号化はこれらを組み合わせ、誤差を見えにくい方向に押しやる工夫である。比喩で言えば、写真を縮小し（標本化）、色数を減らし（量子化）、細部の多いところに色を多く割り当てる（ビット配分）ことにあたる。どこまで縮めても元が分かるかは、数学（標本化定理・符号化利得）と人の知覚（マスキング）の両方で決まる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
