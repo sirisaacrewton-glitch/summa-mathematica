@@ -1,0 +1,12 @@
+# Claude による通読の記録
+
+DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1 ページずつ通読して点検した記録。
+2026-12-19 ユーザー指示「b で行こう。検証済みは省いてね」（DeepSeek の検証はやめた）。
+
+各行：ページ ― 点検日 ― 結果（問題なし／修正 N 件／要相談）。修正の内容は短く書く。
+
+- 01-foundations/02-model-theory/05-linear-orders/01-order-types.html ― 2026-12-19 ― 修正 1 件：問題 ω+ω* の解答で、後半の始部分 {(1,m)|m≥k} を「上に閉じていない部分」と書いていたのを「下に閉じた部分」に訂正
+- 01-foundations/02-model-theory/05-linear-orders/02-countable-orders.html ― 2026-12-19 ― 修正 2 件：補足の ℵ1≤2^ℵ0 に「選択公理のもとで」を追記（ZF では証明できない）、可算散在的順序型が 2^ℵ0 個あることを「とされる」から次ページの命題への \see に変更
+- 01-foundations/02-model-theory/05-linear-orders/03-scattered-orders.html ― 2026-12-19 ― 問題なし
+- 01-foundations/02-model-theory/05-linear-orders/04-ef-linear-orders.html ― 2026-12-19 ― 修正 1 件：系「有限順序の n 同値類の個数」（2^n−1 個）に n≥1 を追加（n=0 では類は 1 個で式と合わない）
+- 01-foundations/02-model-theory/05-linear-orders/05-decidability.html ― 2026-12-19 ― 修正 1 件：整列順序の理論の決定可能性の Step 4（3）が「W≡‖g‖ となる整列項 g」を使っていたが、Step 3 の g は n に依存し W=ω^ω では存在しない。ω^ω の倍数の吸収（前ページ）による W≡ω^ω+γ と、ω^ω+γ≡_n ω^n+γ で証明し直し、記法の「前ページから使う結果」と hypcheck に追記
