@@ -15,3 +15,7 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 01-foundations/04-set-theory/08-iterated-forcing/09-p1-consistency.html ― 2026-12-19 ― 問題なし
 - 01-foundations/04-set-theory/09-new-foundations/01-typed-set-theory.html ― 2026-12-19 ― 修正 2 件：問題（d）の「この式は x∈x と同値」を「{x}∈x と同値」に訂正、補足の「TSTI はマックレーンの集合論と同じ強さ（未確認）」に出典（Mathias 2001、McLarty arXiv:1102.1773 の要約で確認）を追記
 - 01-foundations/04-set-theory/09-new-foundations/02-nf-axioms.html ― 2026-12-19 ― 修正 1 件：自然数の基本性質の hypcheck で、S(m)≠∅ を外したときの例「m,n がともに元を足せない基数」（そのような基数は |V| だけで m=n になる）を、m=∅ と n=|V| の例に差し替え
+- 01-foundations/04-set-theory/09-new-foundations/03-nf-ordinals.html ― 2026-12-19 ― 修正 1 件：ブラリ＝フォルティの議論の NF 版 Step 3 の言い回し（「もう一度 T を二回」→「T を二回」）。数学的内容は問題なし
+- 01-foundations/04-set-theory/09-new-foundations/04-nfu-consistency.html ― 2026-12-19 ― 修正 1 件：自己同型モデルの hypcheck で、$g$ を作るのに使う公理を「置換公理」から「分出公理（$V_{\alpha}\times V_{\alpha}$ から切り出す）」に訂正
+- 01-foundations/04-set-theory/09-new-foundations/05-specker.html ― 2026-12-19 ― 修正 1 件：対数の最大の不動点の Step 1 で、log-basic.3 を使う前提 $\sigma\in T[\mathrm{NC}]$（t-image.2 による）を補った
+- 01-foundations/04-set-theory/09-new-foundations/06-nf-consistency.html ― 2026-12-19 ― 修正 1 件：NF の無矛盾性（fact）とホームズの TTT（1995）に出典 arXiv:1503.01406 と確認日を追記（検索結果の要約による）
