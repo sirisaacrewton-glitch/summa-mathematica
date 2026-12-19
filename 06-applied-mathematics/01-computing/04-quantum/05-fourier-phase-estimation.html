@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>量子フーリエ変換と位相推定 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/01-computing/04-quantum/05-fourier-phase-estimation.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 量子フーリエ変換と位相推定 {#acs:page-fourier-phase-estimation keywords="quantum Fourier transform on Z/2^n, unitarity from orthogonality of characters, product formula with binary fractions 0.j_{n-l+1}...j_n, circuit with n Hadamards and n(n-1)/2 controlled phase rotations, phase estimation with t counting qubits and controlled U^{2^m}, exact output when 2^t phi is an integer, success probability at least 4/pi^2 for the nearest t-bit approximation, tail bound Pr[|error| > e] <= 1/(2e - 1), example phi = 0.3 with t = 3, Coppersmith 1994, Kitaev 1995"}
+
+\ref{acs:hadamard-transform}は群 $\mathbb{F}_{2}^{n}$ 上のフーリエ変換だった。素因数分解に必要なのは、巡回群 $\mathbb{Z}/2^{n}\mathbb{Z}$ 上のフーリエ変換、すなわち量子フーリエ変換である。このページでは、量子フーリエ変換が $n$ 個の一量子ビットの状態のテンソル積に分解できることを示し、それを使って $O(n^{2})$ 個のゲートの回路で実現できることを証明する。続いて、ユニタリ行列の固有値の位相を量子フーリエ変換で読み取る「位相推定」を定義し、その成功確率の下界と、誤差が大きくなる確率の裾の評価を証明する。位相推定は、次のページのショアのアルゴリズムの中心となる部品である。
+
+## 記法と定義の確認 {#acs:sec-qft-notation}
+
+::: notation
+- 記法は \ref{acs:page-qubits-gates} と \ref{acs:page-oracle-algorithms} に従う。$N=2^{n}$、$\omega_{N}\defeq e^{2\pi i/N}$ とする。
+- 整数 $0\le j<N$ を $n$ ビットの二進表示 $j=\sum_{i=1}^{n}j_{i}2^{n-i}$（$j_{1}$ が最上位）で表し、$\lvert j\rangle=\lvert j_{1}\cdots j_{n}\rangle$ と書く。
+- 二進小数を $0.j_{a}j_{a+1}\cdots j_{n}\defeq\sum_{i=a}^{n}j_{i}2^{-(i-a+1)}$ と書く。
+- 一量子ビットの位相ゲートを $R_{m}\defeq\mathrm{diag}(1,e^{2\pi i/2^{m}})$ とする。
+:::
+
+## 量子フーリエ変換 {#acs:sec-qft-definition}
+
+::: definition 量子フーリエ変換 {#acs:qft keywords="QFT_N |j> = N^{-1/2} sum_k omega_N^{jk} |k>, the discrete Fourier transform on Z/NZ, N = 2^n" index="量子フーリエ変換|りょうしふーりえへんかん" refname="量子フーリエ変換"}
+$N$ 次元の**量子フーリエ変換**を、$F_{N}\lvert j\rangle\defeq N^{-1/2}\sum_{k=0}^{N-1}\omega_{N}^{jk}\lvert k\rangle$（$0\le j<N$）を線形に拡張した行列と定める。
+:::
+
+::: proposition 量子フーリエ変換はユニタリ {#acs:qft-unitary keywords="sum_k omega_N^{(j - j')k} = N if j = j' and 0 otherwise, so F_N is unitary" refname="量子フーリエ変換はユニタリ"}
+$F_{N}$ はユニタリである。
+:::
+
+::: proof
+**Step 1.** 【主張：列の内積。】 $\langle F_{N}j'\vert F_{N}j\rangle=N^{-1}\sum_{k}\omega_{N}^{(j-j')k}$ である。$j=j'$ なら $1$ である。$j\ne j'$ なら $q\defeq\omega_{N}^{j-j'}\ne1$（$0<\lvert j-j'\rvert<N$）で $q^{N}=1$ なので、等比級数の和は $(q^{N}-1)/(q-1)=0$ である。列が正規直交なので $F_{N}^{\dagger}F_{N}=I$ である。
+:::
+
+::: theorem 積の公式 {#acs:qft-product-formula keywords="F_N |j_1...j_n> = tensor over l = 1..n of (|0> + e^{2 pi i 0.j_{n-l+1}...j_n}|1>)/sqrt2, the l-th output qubit depending only on the last l input bits" refname="積の公式"}
+$F_{N}\lvert j_{1}\cdots j_{n}\rangle$ は、第 $l$ 量子ビット（$l=1,\dots,n$）が $(\lvert0\rangle+e^{2\pi i\,0.j_{n-l+1}\cdots j_{n}}\lvert1\rangle)/\sqrt2$ であるような積状態に等しい。
+:::
+
+::: proof
+**Step 1（指数の分解）.** 【主張：$\omega_{N}^{jk}=\prod_{l}e^{2\pi ijk_{l}/2^{l}}$。】 $k=\sum_{l=1}^{n}k_{l}2^{n-l}$ なので、$jk/N=\sum_{l}jk_{l}2^{n-l}/2^{n}=\sum_{l}jk_{l}/2^{l}$ である。
+
+**Step 2（和の分解）.** 【主張：積状態になる。】 $\lvert k\rangle=\lvert k_{1}\rangle\otimes\cdots\otimes\lvert k_{n}\rangle$ で、和 $\sum_{k}$ は各 $k_{l}\in\{0,1\}$ についての和の積なので、次のようになる。
+
+$$
+F_{N}\lvert j\rangle=\bigotimes_{l=1}^{n}\Bigl(\frac{1}{\sqrt2}\sum_{k_{l}\in\{0,1\}}e^{2\pi ijk_{l}/2^{l}}\lvert k_{l}\rangle\Bigr)=\bigotimes_{l=1}^{n}\frac{\lvert0\rangle+e^{2\pi ij/2^{l}}\lvert1\rangle}{\sqrt2}.
+$$
+
+**Step 3（整数部分を落とす）.** 【主張：$e^{2\pi ij/2^{l}}=e^{2\pi i\,0.j_{n-l+1}\cdots j_{n}}$。】 $j/2^{l}=\sum_{i=1}^{n}j_{i}2^{n-i-l}$ のうち、$i\le n-l$ の項は整数で、$e^{2\pi i(\text{整数})}=1$ なので落とせる。残りは $\sum_{i=n-l+1}^{n}j_{i}2^{n-i-l}=0.j_{n-l+1}\cdots j_{n}$ である。
+:::
+
+::: theorem 量子フーリエ変換の回路 {#acs:qft-circuit keywords="F_N is implemented by n Hadamard gates and n(n-1)/2 controlled R_m gates followed by reversing the qubit order; H on j_a gives the phase e^{2 pi i 0.j_a} and controlled R_m from j_{a+m-1} adds the bit j_{a+m-1} 2^{-m}" refname="量子フーリエ変換の回路"}
+次の回路は $F_{N}$ を実現する。$a=1,2,\dots,n$ の順に、第 $a$ 量子ビットに $H$ を作用させ、続いて $m=2,\dots,n-a+1$ について、第 $a+m-1$ 量子ビットを制御とする制御 $R_{m}$ を第 $a$ 量子ビットに作用させる。最後に量子ビットの順序を逆にする（第 $a$ と第 $n+1-a$ を入れ替える）。ゲートの数は、$H$ が $n$ 個、制御位相ゲートが $n(n-1)/2$ 個、入れ替えが $\lfloor n/2\rfloor$ 個である。
+:::
+
+::: proof
+**Step 1（一つの量子ビットの処理）.** 【主張：第 $a$ 量子ビットは $(\lvert0\rangle+e^{2\pi i\,0.j_{a}\cdots j_{n}}\lvert1\rangle)/\sqrt2$ になる。】 $H\lvert j_{a}\rangle=(\lvert0\rangle+(-1)^{j_{a}}\lvert1\rangle)/\sqrt2$ で、$(-1)^{j_{a}}=e^{2\pi i\,0.j_{a}}$ である。制御 $R_{m}$ は、制御の量子ビットが $j_{a+m-1}=1$ のとき、第 $a$ 量子ビットの $\lvert1\rangle$ の成分に $e^{2\pi i/2^{m}}$ を掛けるので、指数に $j_{a+m-1}2^{-m}$ が加わる。$m=2,\dots,n-a+1$ について加えると、指数は $2\pi i(j_{a}2^{-1}+j_{a+1}2^{-2}+\cdots+j_{n}2^{-(n-a+1)})=2\pi i\,0.j_{a}\cdots j_{n}$ になる。
+
+**Step 2（処理の順序）.** 【主張：制御に使う量子ビットはまだ変わっていない。】 第 $a$ 量子ビットの処理で制御に使うのは第 $a+1,\dots,n$ 量子ビットで、これらはその時点で処理されておらず、標準基底の値 $j_{a+1},\dots,j_{n}$ のままである。また第 $a$ 量子ビットは以後の処理で制御にしか使われず、制御位相ゲートは制御の量子ビットの状態を（基底ごとの位相を除いて）変えないので、Step 1 の結果は保たれる。よって、$n$ 個の処理の後、第 $a$ 量子ビットは $(\lvert0\rangle+e^{2\pi i\,0.j_{a}\cdots j_{n}}\lvert1\rangle)/\sqrt2$ である。
+
+**Step 3（順序の反転）.** 【主張：積の公式と一致。】 \ref{acs:qft-product-formula} で第 $l$ 量子ビットに来るべきものは、$a=n-l+1$ の処理の結果である。順序を逆にすると第 $n+1-a=l$ 量子ビットに移るので、一致する。入力が基底ベクトルのとき一致し、どちらも線形なので、すべての入力で一致する。
+
+**Step 4（数）.** 【主張：ゲートの数。】 第 $a$ 量子ビットの処理は制御位相ゲートを $n-a$ 個使うので、合計は $\sum_{a=1}^{n}(n-a)=n(n-1)/2$ 個である。
+
+::: hypcheck
+- Step 2 で、制御位相ゲートが標準基底のベクトルを位相倍するだけ（対角行列）であることを使った。これにより、制御の量子ビットとして使われる量子ビットが重ね合わせになっていても、基底ごとに議論してから線形性でまとめてよい。
+:::
+:::
+
+::: intuition
+古典的な高速フーリエ変換は $N$ 個の数を $O(N\log N)$ 回の演算で変換するが、量子フーリエ変換は $N=2^{n}$ 個の振幅を $O(n^{2})=O((\log N)^{2})$ 個のゲートで変換する。ただし振幅は測定で一つずつしか読めないので、これは「フーリエ係数を全部求める」計算ではない。量子フーリエ変換が役に立つのは、変換した状態から周期や位相の情報を一回の測定で読み取れるように、問題が整えられているときである。
+:::
+
+## 位相推定 {#acs:sec-qft-phase-estimation}
+
+::: definition 位相推定 {#acs:phase-estimation keywords="given an eigenvector |u> of a unitary U with eigenvalue e^{2 pi i phi}, phi in [0,1): apply H^t to t counting qubits, controlled U^{2^{t-l}} from the l-th counting qubit, then the inverse QFT, and measure the counting register to get m; m/2^t estimates phi" index="位相推定|いそうすいてい" refname="位相推定"}
+ユニタリ $U$ と、その固有ベクトル $\lvert u\rangle$（固有値 $e^{2\pi i\varphi}$、$\varphi\in[0,1)$）が与えられたとする。$t$ 個の量子ビット（数えるレジスタ）を $\lvert0^{t}\rangle$ とし、$\lvert0^{t}\rangle\lvert u\rangle$ に次を行う。
+
+1. 数えるレジスタに $H^{\otimes t}$ を作用させる。
+2. $l=1,\dots,t$ について、数えるレジスタの第 $l$ 量子ビットを制御として、$U^{2^{t-l}}$ を第二のレジスタに作用させる。
+3. 数えるレジスタに $F_{2^{t}}^{\dagger}$ を作用させ、測定して整数 $m\in\{0,\dots,2^{t}-1\}$ を得る。
+
+$m/2^{t}$ を $\varphi$ の推定値とする。
+:::
+
+::: lemma 位相推定の振幅 {#acs:phase-estimation-amplitude keywords="before the inverse QFT the state is 2^{-t/2} sum_k e^{2 pi i phi k}|k>|u>; the amplitude of outcome m is 2^{-t} sum_k e^{2 pi i k (phi - m/2^t)}, of modulus |sin(pi 2^t d)| / (2^t |sin(pi d)|) with d = phi - m/2^t not an integer" refname="位相推定の振幅"}
+$M\defeq2^{t}$ とする。
+
+1. 手順 2 の後の状態は $M^{-1/2}\sum_{k=0}^{M-1}e^{2\pi i\varphi k}\lvert k\rangle\lvert u\rangle$ である。
+2. 結果 $m$ の確率は $\lvert\alpha_{m}\rvert^{2}$、$\alpha_{m}\defeq M^{-1}\sum_{k=0}^{M-1}e^{2\pi ik d_{m}}$（$d_{m}\defeq\varphi-m/M$）であり、$d_{m}$ が整数でなければ $\lvert\alpha_{m}\rvert=\lvert\sin(\pi Md_{m})\rvert/(M\lvert\sin(\pi d_{m})\rvert)$ である。
+:::
+
+::: proof
+**Step 1（1：位相の蹴り返し）.** 【主張：制御 $U^{2^{t-l}}$ は位相を付けるだけ。】 $\lvert u\rangle$ は $U^{2^{t-l}}$ の固有ベクトルで固有値は $e^{2\pi i\varphi2^{t-l}}$ なので、制御の量子ビットが $\lvert k_{l}\rangle$ のとき、全体に $e^{2\pi i\varphi k_{l}2^{t-l}}$ が掛かり、$\lvert u\rangle$ は変わらない。$k=\sum_{l}k_{l}2^{t-l}$ なので、$\lvert k\rangle\lvert u\rangle$ には $e^{2\pi i\varphi k}$ が掛かる。手順 1 の後の状態 $M^{-1/2}\sum_{k}\lvert k\rangle\lvert u\rangle$ に線形性で適用すれば 1 を得る。
+
+**Step 2（2：逆フーリエ変換）.** 【主張：振幅の和。】 $F_{M}^{\dagger}\lvert k\rangle=M^{-1/2}\sum_{m}\omega_{M}^{-km}\lvert m\rangle$（$F_{M}$ の行列は対称なので、随伴は成分の共役）を使うと、数えるレジスタの $\lvert m\rangle$ の振幅は $M^{-1}\sum_{k}e^{2\pi i\varphi k}e^{-2\pi ikm/M}=\alpha_{m}$ で、第二のレジスタは $\lvert u\rangle$ との積なので、確率は $\lvert\alpha_{m}\rvert^{2}$ である。
+
+**Step 3（等比級数）.** 【主張：絶対値の公式。】 $q\defeq e^{2\pi id_{m}}\ne1$ なら $\sum_{k=0}^{M-1}q^{k}=(q^{M}-1)/(q-1)$ で、$\lvert e^{2\pi ix}-1\rvert=2\lvert\sin(\pi x)\rvert$（実数 $x$）から主張を得る。
+:::
+
+::: theorem 位相推定の精度 {#acs:phase-estimation-accuracy keywords="if 2^t phi is an integer the output is exactly 2^t phi; otherwise the nearest integer b to 2^t phi is output with probability at least 4/pi^2; for integer e >= 1 the probability that the output differs from b by more than e (cyclically) is at most 1/(2e - 1)" refname="位相推定の精度"}
+\ref{acs:phase-estimation} で、$M=2^{t}$、$b$ を $M\varphi$ に最も近い整数（$M$ を法として考え、$b=M$ なら $0$）、$\delta\defeq\varphi-b/M$（$\lvert\delta\rvert\le1/(2M)$）とする。
+
+1. $\delta=0$ なら、確率 $1$ で $m=b$ が得られる。
+2. 一般に、$m=b$ が得られる確率は $4/\pi^{2}$ 以上である。
+3. 整数 $e\ge1$ について、得られる $m$ を $m\equiv b+l\pmod M$、$-M/2<l\le M/2$ と書くとき、$\lvert l\rvert>e$ となる確率は $1/(2e-1)$ 以下である。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：$d_{b}=\delta=0$ なら $\alpha_{b}=1$。】 \ref{acs:phase-estimation-amplitude} の 2 で、すべての項が $1$ なので $\alpha_{b}=1$ である。
+
+**Step 2（正弦の評価）.** 【主張：$\lvert x\rvert\le1/2$ なら $\lvert\sin(\pi x)\rvert\ge2\lvert x\rvert$、また常に $\lvert\sin(\pi x)\rvert\le\pi\lvert x\rvert$。】 $g(x)\defeq\sin(\pi x)-2x$ は $[0,1/2]$ で凹（$g''=-\pi^{2}\sin(\pi x)\le0$）で、$g(0)=g(1/2)=0$ なので $g\ge0$ である。奇関数なので $\lvert x\rvert\le1/2$ に広がる。後者は $\lvert\sin y\rvert\le\lvert y\rvert$ による。
+
+**Step 3（2）.** 【主張：$\lvert\alpha_{b}\rvert\ge2/\pi$。】 $\delta\ne0$ のとき、$\lvert M\delta\rvert\le1/2$ なので、\ref{acs:phase-estimation-amplitude} と Step 2 から、次のようになる。
+
+$$
+\lvert\alpha_{b}\rvert=\frac{\lvert\sin(\pi M\delta)\rvert}{M\lvert\sin(\pi\delta)\rvert}\ge\frac{2M\lvert\delta\rvert}{M\pi\lvert\delta\rvert}=\frac{2}{\pi}.
+$$
+
+二乗して $4/\pi^{2}$ 以上を得る。
+
+**Step 4（3：一つの $l$ の振幅）.** 【主張：$1\le\lvert l\rvert\le M/2$ なら $\lvert\alpha_{b+l}\rvert\le1/(2\lvert l\rvert-1)$。】 $d\defeq\delta-l/M$ とおく。分子は $\lvert\sin(\pi Md)\rvert\le1$ である。$\lvert\sin(\pi d)\rvert$ は $d$ に最も近い整数との距離 $\mathrm{dist}(d,\mathbb{Z})$ を使って、Step 2 から $2\,\mathrm{dist}(d,\mathbb{Z})$ 以上である（$\lvert\sin\pi d\rvert$ は周期 $1$ をもつ）。$\lvert d\rvert\ge\lvert l\rvert/M-1/(2M)=(\lvert l\rvert-1/2)/M$ であり、$0$ 以外の整数との距離は $1-\lvert d\rvert\ge1-1/2-1/(2M)=(M-1)/(2M)\ge(\lvert l\rvert-1/2)/M$（$\lvert l\rvert\le M/2$ による）である。よって $\mathrm{dist}(d,\mathbb{Z})\ge(\lvert l\rvert-1/2)/M$ で、$\lvert\alpha_{b+l}\rvert\le1/(M\cdot2(\lvert l\rvert-1/2)/M)=1/(2\lvert l\rvert-1)$ である。
+
+**Step 5（3：裾の和）.** 【主張：確率は $1/(2e-1)$ 以下。】 $l$ と $-l$ をまとめて、確率は $2\sum_{l=e+1}^{\infty}(2l-1)^{-2}$ 以下である。$x\mapsto(2x-1)^{-2}$ は $x>1/2$ で減少するので、$l\ge2$ について $(2l-1)^{-2}\le\int_{l-1}^{l}(2x-1)^{-2}\,dx$ である。よって次のようになる。
+
+$$
+2\sum_{l=e+1}^{\infty}\frac{1}{(2l-1)^{2}}\le2\int_{e}^{\infty}\frac{dx}{(2x-1)^{2}}=2\cdot\frac{1}{2(2e-1)}=\frac{1}{2e-1}.
+$$
+
+::: hypcheck
+- $\lvert u\rangle$ が固有ベクトルであることを Step 1 と \ref{acs:phase-estimation-amplitude} の Step 1 で使った。固有ベクトルの重ね合わせを入れると、各固有値の位相の推定がそれぞれの重みの確率で得られる（次のページのショアのアルゴリズムで使う）。
+- 制御 $U^{2^{t-l}}$ が実現できることを仮定した。その費用は $U$ によって異なり、ショアのアルゴリズムでは冪乗の計算の費用になる。
+:::
+:::
+
+::: example $\varphi=0.3$、$t=3$ {#acs:ex-phase-estimation-03 keywords="M = 8, M phi = 2.4, b = 2, delta = 0.05: Pr[m = 2] about 0.578 >= 4/pi^2 about 0.405, Pr[m = 3] about 0.259, Pr[m = 1] about 0.052; outcomes with |l| > 2 have total probability about 0.049 <= 1/3"}
+$M=8$ で $M\varphi=2.4$ なので $b=2$、$\delta=0.05$ である。\ref{acs:phase-estimation-amplitude} の式で計算すると、$m=2$ の確率は約 $0.578$ で、\ref{acs:phase-estimation-accuracy} の下界 $4/\pi^{2}\approx0.405$ を上回る。次に大きいのは $m=3$（約 $0.259$）と $m=1$（約 $0.052$）である。$\lvert l\rvert>2$ となる $m=5,6,7$ の確率の合計は約 $0.049$ で、評価 $1/(2\cdot2-1)=1/3$ よりかなり小さい（数値は計算機で確かめた）。
+:::
+
+::: intuition
+$U$ を $1,2,4,\dots$ 回作用させると、固有値の位相は $\varphi,2\varphi,4\varphi,\dots$ と倍々になり、数えるレジスタの各量子ビットに $\varphi$ の二進小数の各桁の情報が刻まれる。逆フーリエ変換は、それを二進表示の整数に読み替える。$\varphi$ がちょうど $t$ 桁の二進小数なら正確に読め、そうでなければ最も近い値が高い確率で読める。
+:::
+
+## 実験との整合と反証可能性 {#acs:sec-qft-evidence}
+
+文献の情報は 2026-12-19 にウェブ検索で確かめた範囲で書き、確認の範囲を明記した。
+
+**モデルの帰結.** \ref{acs:qft-circuit} は、量子フーリエ変換が $O(n^{2})$ 個のゲートで正確に実現できることを示す。回路の制御位相ゲート $R_{m}$ の角度 $2\pi/2^{m}$ は $m$ とともに急速に小さくなるので、$m$ の大きいゲートを省いても誤差は小さいことが知られており（近似量子フーリエ変換。ここでは証明しない）、実装ではゲートの数を $O(n\log n)$ 程度に減らせる。
+
+**文献.** D. Coppersmith の IBM の研究報告 RC 19642（1994 年 7 月）"An approximate Fourier transform useful in quantum factoring" は、近似的なフーリエ変換を定義し、ショアが当時研究していた量子計算機での素因数分解に役立ちうると述べている。A. Yu. Kitaev, "Quantum measurements and the Abelian stabilizer problem"（arXiv: quant-ph/9511026、1995 年 11 月）は、ユニタリ作用素の固有値を測る手順に基づいて、素因数分解と離散対数を含む問題の多項式時間の量子アルゴリズムを与え、任意の有限アーベル群の量子フーリエ変換も述べている（いずれも arXiv の記録と報告の写しで確認）。
+
+**議論の分かれる点.** 位相推定を誤り訂正なしの現在の装置でどこまで実用的に使えるかについては、さまざまな見解があり、変分法など深い回路を避ける方法との比較も議論されている。
+
+## 問題 {#acs:sec-qft-problems}
+
+::: problem {#acs:prob-qft-n2}
+$N=4$ の量子フーリエ変換の行列を書き、$F_{4}\lvert1\rangle$ が積の公式と一致することを確かめよ。
+:::
+
+::: solution
+$\omega_{4}=i$ なので、$F_{4}$ の $(k,j)$ 成分は $i^{jk}/2$ で、$F_{4}=\frac{1}{2}\begin{pmatrix}1&1&1&1\\1&i&-1&-i\\1&-1&1&-1\\1&-i&-1&i\end{pmatrix}$ である。$F_{4}\lvert1\rangle=\frac{1}{2}(\lvert0\rangle+i\lvert1\rangle-\lvert2\rangle-i\lvert3\rangle)$ である。一方 $j=1=(j_{1}j_{2})=(01)$ で、積の公式は第一量子ビットが $(\lvert0\rangle+e^{2\pi i\,0.j_{2}}\lvert1\rangle)/\sqrt2=(\lvert0\rangle-\lvert1\rangle)/\sqrt2$、第二量子ビットが $(\lvert0\rangle+e^{2\pi i\,0.j_{1}j_{2}}\lvert1\rangle)/\sqrt2=(\lvert0\rangle+i\lvert1\rangle)/\sqrt2$ を与える。テンソル積は $\frac{1}{2}(\lvert00\rangle+i\lvert01\rangle-\lvert10\rangle-i\lvert11\rangle)$ で、一致する。
+:::
+
+::: problem {#acs:prob-qft-repeat}
+位相推定を独立に $r$ 回繰り返し、得られた値の多数決（最も多く出た値）をとる。\ref{acs:phase-estimation-accuracy} の 2 だけを使って、$b$ がちょうど過半数を占める確率は $r\to\infty$ で $1$ に近づくとは言えないことを説明せよ。また、どう修正すればよいか。
+:::
+
+::: solution
+2 は $m=b$ の確率が $4/\pi^{2}\approx0.405$ 以上であることしか保証せず、これは $1/2$ 未満なので、$b$ が過半数を占めるとは限らない（たとえば $b$ と $b+1$ が同程度の確率で出る場合）。修正としては、3 を使って「$b$ から $e$ 以内」の確率が $1-1/(2e-1)$ 以上であることに注目する。$e=2$ なら $2/3$ 以上で $1/2$ より大きいので、各回の結果が $b$ の $\pm2$ 以内に入る回数は、大数の法則により過半数を占める確率が $1$ に近づく。たとえば得られた値の中央値をとれば、それが $b$ の $\pm2$ 以内に入る確率は $1$ に近づく。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{acs:qft-product-formula} は $N$ が $2$ の冪であることを本質的に使う（二進表示による分解）。一般の $N$ では積の公式はそのままは成り立たないが、近似的な回路が知られている。\ref{acs:phase-estimation-accuracy} の 3 の評価は粗く、例のように実際の裾はずっと小さい。
+
+**変形と一般化.** 数えるレジスタを一量子ビットに減らし、測定と古典的な処理を繰り返して一桁ずつ位相を求める方法（反復的な位相推定）がある。量子フーリエ変換は、任意の有限アーベル群に一般化され、隠れた部分群問題の可換な場合を解く。非可換な群（対称群など）への一般化は、グラフの同型問題との関係などで研究されているが、効率のよいアルゴリズムは一般には知られていない。
+
+**高い視点から.** 量子フーリエ変換は、巡回群の指標による基底の取り替えである。積の公式は、$\mathbb{Z}/2^{n}\mathbb{Z}$ の指標が、各桁ごとの「回転」の積に分解するという、二進数の構造の反映である。位相推定は、ユニタリ作用素 $U$ が生成する巡回的な作用（$\mathbb{Z}$ の表現）を、その固有空間ごとに分解し、各固有空間に付いた周波数を読み取る操作で、スペクトル分解を測定として実行するものと言える。時計の針の位置を、一周、二周、四周…と速く回した針の向きから一桁ずつ読み取るようなものである。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
