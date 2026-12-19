@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>順序回路と記憶 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/01-computing/01-hardware/03-sequential-circuits.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 順序回路と記憶 {#acs:page-sequential-circuits keywords="SR latch of two cross-coupled NOR gates as a dynamical system, fixed points for each input (S, R), two stable states (memory) for S = R = 0, synchronous oscillation (0,0) <-> (1,1) and race under asynchronous updates, metastability, synchronous sequential circuit with k state bits is a Mealy machine with 2^k states and conversely every Mealy machine with at most 2^k states is realized, languages recognized by clocked circuits are regular, n-bit counter of half adders with period 2^n, multiplexer MUX_n, essential variables, fan-in 2 circuits depending on N variables need N - 1 gates, 2^n + n - 1 <= size of MUX_n <= 4(2^n - 1), Chaney-Molnar 1973, SRAM 6T and DRAM 1T1C cells"}
+
+\ref{acs:page-boolean-functions} と \ref{acs:page-adders} の回路は、入力が決まれば出力が決まる「組み合わせ回路」だった。計算機が値を覚えておくには、出力を入力に戻す帰還が要る。このページでは、まず二つの NOR ゲートを交差させたラッチを、状態の更新の写像（離散力学系）として解析し、入力によって固定点が二つになること（1 ビットの記憶）と、更新の順序によって結果が変わる「競合」が起こりうることを示す。次に、クロックに同期して状態を更新する順序回路が、ミーリ機械（出力つきの有限オートマトン）とちょうど同じものであることを証明し、その帰結として、そのような回路で判定できる言語は正規言語に限られることを示す。最後に、カウンタの正しさを確かめ、メモリの読み出しにあたるマルチプレクサの回路の大きさが $2^{n}$ の定数倍の範囲に決まることを、上下からの評価で証明する。
+
+## 記法と定義の確認 {#acs:sec-sq-notation}
+
+::: notation
+- 記号 $\mathbb B$、$\wedge,\vee,\neg,\oplus$、$x\downarrow y=\neg(x\vee y)$（NOR）は \ref{acs:page-boolean-functions} の約束に従う。$\langle a\rangle$ は \ref{acs:page-adders} の 2 進法の値である。
+- 有限集合 $\Sigma$ の元の有限列（文字列）の全体を $\Sigma^{\ast}$、空でない文字列の全体を $\Sigma^{+}$ と書く。決定性有限オートマトン（DFA）と正規言語は \ref{comp:dfa}・\ref{comp:regular-language} の定義に従う。
+- 回路のゲートは、入力が高々 2 個の任意のブール関数とする（このページの下界の評価は、ゲートの種類によらない）。
+:::
+
+## ラッチ {#acs:sec-sq-latch}
+
+::: definition SR ラッチ {#acs:sr-latch keywords="SR latch: two NOR gates with feedback, state (q, r) in B^2, inputs S (set) and R (reset), synchronous update Phi_{S,R}(q, r) = (R nor r, S nor q); asynchronous update changes only one coordinate at a time" index="ラッチ|らっち, SR ラッチ|えすあーるらっち, 帰還|きかん" refname="SR ラッチ"}
+二つの NOR ゲートの出力 $q$、$r$ を互いの入力に戻した回路を **SR ラッチ**とよぶ。入力を $S$（セット）、$R$（リセット）とし、状態 $(q,r)\in\mathbb B^{2}$ の**同期的な更新**を
+$$
+\Phi_{S,R}(q,r)\defeq\bigl(R\downarrow r,\ S\downarrow q\bigr)
+$$
+で定める。二つのゲートのうち一方だけの値を更新すること（$(q,r)\mapsto(R\downarrow r,r)$ または $(q,r)\mapsto(q,S\downarrow q)$）を**非同期的な更新**とよぶ。状態 $(q,r)$ がどちらの更新でも変わらないとき、ラッチの状態として安定であるという。
+:::
+
+::: intuition
+組み合わせ回路はゲートの値を前から順に一度計算すれば終わるが、帰還のある回路では「ゲートの値が自分自身に依存する」ので、値がいつ落ち着くかを考える必要がある。ここでは時間を離散的に区切り、各時刻にゲートの値を入力から計算し直す、という最も単純なモデルを使う。両方を同時に計算し直すのが同期的、片方ずつが非同期的な更新である。
+:::
+
+::: proposition SR ラッチの安定状態 {#acs:sr-latch-fixed keywords="stable states: (S, R) = (0,0): (1,0) and (0,1) (memory); (1,0): only (1,0), reached from any state within 2 synchronous steps; (0,1): only (0,1); (1,1): only (0,0); for (S, R) = (0,0) synchronous updates alternate (0,0) <-> (1,1), while one asynchronous update from (0,0) or (1,1) reaches a stable state that depends on which gate updates first" refname="SR ラッチの安定状態"}
+1. 安定な状態は、$(S,R)=(0,0)$ のとき $(1,0)$ と $(0,1)$ の二つ、$(1,0)$ のとき $(1,0)$ だけ、$(0,1)$ のとき $(0,1)$ だけ、$(1,1)$ のとき $(0,0)$ だけである。
+2. $(S,R)=(1,0)$ なら、どの状態から始めても同期的な更新 2 回以内に $(1,0)$ に達する。$(0,1)$ でも同様に $(0,1)$ に達する。
+3. $(S,R)=(0,0)$ のとき、同期的な更新は $(0,0)\mapsto(1,1)\mapsto(0,0)$ と振動する。一方、$(0,0)$ から $q$ だけを更新すると $(1,0)$、$r$ だけを更新すると $(0,1)$ に移り、どちらも安定である。$(1,1)$ から $q$ だけを更新すると $(0,1)$、$r$ だけを更新すると $(1,0)$ に移る。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：安定状態の決定。】 $(q,r)$ が安定であることは、$q=R\downarrow r=\neg(R\vee r)$ かつ $r=S\downarrow q=\neg(S\vee q)$ と同値である。$(S,R)=(0,0)$ では $q=\neg r$ かつ $r=\neg q$ で、解は $(1,0)$ と $(0,1)$ である。$(1,0)$ では $r=\neg(1\vee q)=0$、$q=\neg(0\vee0)=1$ で、解は $(1,0)$ だけである。$(0,1)$ は $q$ と $r$ の役割を入れ替えて $(0,1)$ だけである。$(1,1)$ では $q=r=0$ だけである。
+
+**Step 2（2）.** 【主張：2 回で落ち着く。】 $(S,R)=(1,0)$ では、任意の $(q,r)$ について一回の更新で $r'=\neg(1\vee q)=0$ となる。二回目の更新で $q''=\neg(0\vee r')=1$、$r''=\neg(1\vee q')=0$ である。$(0,1)$ は対称である。
+
+**Step 3（3）.** 【主張：振動と競合。】 $(S,R)=(0,0)$ では $\Phi(q,r)=(\neg r,\neg q)$ なので、$\Phi(0,0)=(1,1)$、$\Phi(1,1)=(0,0)$ である。非同期的な更新は、$(0,0)$ から $q$ を更新すれば $q=\neg0=1$ で $(1,0)$、$r$ を更新すれば $(0,1)$ で、1 からどちらも安定である。$(1,1)$ から $q$ を更新すれば $q=\neg1=0$ で $(0,1)$、$r$ を更新すれば $(1,0)$ である。
+
+::: hypcheck
+- このモデルはゲートの遅延を時刻の 1 刻みとし、値は常に $0$ か $1$ であると仮定している。実際の回路の中間的な電圧（下の「実装との対応」の準安定状態）はモデルの外にある。
+:::
+:::
+
+::: intuition
+入力が $(0,0)$ のとき、ラッチは二つの安定な状態のどちらかに留まり続ける。$(1,0)$ を一瞬与えれば $(1,0)$ に、$(0,1)$ を与えれば $(0,1)$ に移り、入力を $(0,0)$ に戻してもその状態を覚えている。これが 1 ビットの記憶である。ただし、二つのゲートが「同時に」反応すると振動し、「どちらが先か」で行き先が変わる。$(1,1)$ から $(0,0)$ に入力を戻したときがその危険な場合で、ラッチの使い方の規則で $(1,1)$ が禁止される理由である。
+:::
+
+## 同期式の順序回路とミーリ機械 {#acs:sec-sq-mealy}
+
+::: definition ミーリ機械 {#acs:mealy-machine keywords="Mealy machine (Q, Sigma, Gamma, delta, lambda, q_0) with finite Q, transition delta: Q x Sigma -> Q and output lambda: Q x Sigma -> Gamma; run q_{t+1} = delta(q_t, a_t), output b_t = lambda(q_t, a_t); the output map Sigma^* -> Gamma^*" index="ミーリ機械|みーりきかい, 順序機械|じゅんじょきかい" refname="ミーリ機械"}
+**ミーリ機械**とは、組 $(Q,\Sigma,\Gamma,\delta,\lambda,q_{0})$ で、$Q,\Sigma,\Gamma$ は空でない有限集合、$\delta\colon Q\times\Sigma\to Q$（遷移）、$\lambda\colon Q\times\Sigma\to\Gamma$（出力）、$q_{0}\in Q$ であるものをいう。入力列 $a_{0}a_{1}\cdots a_{T-1}\in\Sigma^{\ast}$ に対し、$q_{t+1}\defeq\delta(q_{t},a_{t})$、$b_{t}\defeq\lambda(q_{t},a_{t})$ と定め、出力列 $b_{0}\cdots b_{T-1}\in\Gamma^{\ast}$ を対応させる。
+:::
+
+::: definition 同期式の順序回路 {#acs:synchronous-circuit keywords="synchronous sequential circuit: k state bits (flip-flops), m input bits, l output bits, combinational next-state circuit d: B^k x B^m -> B^k and output circuit e: B^k x B^m -> B^l, initial state; at each clock tick the state register loads d(state, input)" index="順序回路|じゅんじょかいろ, 同期式|どうきしき, フリップフロップ|ふりっぷふろっぷ" refname="同期式の順序回路"}
+$k,m,l\ge1$ とする。**同期式の順序回路**とは、組み合わせ回路で計算される二つの写像 $d\colon\mathbb B^{k}\times\mathbb B^{m}\to\mathbb B^{k}$（次の状態）、$e\colon\mathbb B^{k}\times\mathbb B^{m}\to\mathbb B^{l}$（出力）と、初期状態 $z_{0}\in\mathbb B^{k}$ の組である。時刻 $t$ の入力を $u_{t}\in\mathbb B^{m}$ とし、状態を $z_{t+1}\defeq d(z_{t},u_{t})$、出力を $v_{t}\defeq e(z_{t},u_{t})$ と定める。状態を保持する $k$ 個の記憶素子を**フリップフロップ**とよぶ。
+:::
+
+::: intuition
+フリップフロップは、クロックの刻みごとに入力の値を取り込み、次の刻みまでそれを保持する素子で、ラッチを二段に組んで作られると一般に説明されている。この抽象化によって、前節の振動や競合の問題は「クロックの周期を、組み合わせ回路の値が落ち着くのに十分な長さにとる」という設計の規則に押し込められ、論理的には状態の列の漸化式だけを考えればよくなる。
+:::
+
+::: theorem 順序回路とミーリ機械の同値 {#acs:circuit-mealy-equivalence keywords="a synchronous circuit with k state bits is a Mealy machine with Q = B^k, Sigma = B^m, Gamma = B^l; conversely, for every Mealy machine with |Q| <= 2^k, an injective encoding of Q into B^k and encodings of Sigma, Gamma give a synchronous circuit with the same input-output behavior; the language of inputs whose last output is 1 is regular" refname="順序回路とミーリ機械の同値"}
+1. 同期式の順序回路は、$Q=\mathbb B^{k}$、$\Sigma=\mathbb B^{m}$、$\Gamma=\mathbb B^{l}$、$\delta=d$、$\lambda=e$、$q_{0}=z_{0}$ のミーリ機械と同じ入出力の対応を与える。
+2. 逆に、ミーリ機械 $(Q,\Sigma,\Gamma,\delta,\lambda,q_{0})$ と、単射 $\iota\colon\Sigma\to\mathbb B^{m}$、$\kappa\colon\Gamma\to\mathbb B^{l}$ が与えられ、$\abs Q\le2^{k}$ とする。このとき単射 $\epsilon\colon Q\to\mathbb B^{k}$ と同期式の順序回路で、すべての入力列 $a_{0}\cdots a_{T-1}$ について、入力 $u_{t}=\iota(a_{t})$ に対する回路の出力が $v_{t}=\kappa(b_{t})$（$b_{t}$ はミーリ機械の出力）となるものがある。状態は $z_{t}=\epsilon(q_{t})$ を満たす。
+3. ミーリ機械について、$\Gamma=\mathbb B$ のとき、言語 $L\defeq\{w\in\Sigma^{+}\mid w$ に対する出力列の最後の文字が $1\}$ は正規言語である。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：定義の書き換え。】 二つの定義の漸化式 $z_{t+1}=d(z_{t},u_{t})$、$v_{t}=e(z_{t},u_{t})$ と $q_{t+1}=\delta(q_{t},a_{t})$、$b_{t}=\lambda(q_{t},a_{t})$ は、記号を置き換えれば同じである。
+
+**Step 2（2：回路の構成）.** 【主張：符号化した遷移と出力は回路で計算できる。】 $\abs Q\le2^{k}$ なので単射 $\epsilon\colon Q\to\mathbb B^{k}$ がある。$(\epsilon(q),\iota(a))$ の形の点で $d(\epsilon(q),\iota(a))\defeq\epsilon(\delta(q,a))$、$e(\epsilon(q),\iota(a))\defeq\kappa(\lambda(q,a))$ と定め、それ以外の点では $0$ と定める。$\epsilon$ と $\iota$ が単射なので、これは $\mathbb B^{k}\times\mathbb B^{m}$ 上の写像としてうまく定義されている。$d$ と $e$ の各成分はブール関数なので、\ref{acs:dnf} の 3 から組み合わせ回路で計算できる。初期状態を $z_{0}\defeq\epsilon(q_{0})$ とする。
+
+**Step 3（2：時刻についての帰納法）.** 【主張：$z_{t}=\epsilon(q_{t})$ で、$v_{t}=\kappa(b_{t})$。】 $t=0$ では定義そのものである。$z_{t}=\epsilon(q_{t})$ なら、$v_{t}=e(\epsilon(q_{t}),\iota(a_{t}))=\kappa(\lambda(q_{t},a_{t}))=\kappa(b_{t})$、$z_{t+1}=d(\epsilon(q_{t}),\iota(a_{t}))=\epsilon(\delta(q_{t},a_{t}))=\epsilon(q_{t+1})$ である。
+
+**Step 4（3：DFA の構成）.** 【主張：最後の出力を状態に持たせる。】 DFA $D\defeq(Q\times\mathbb B,\Sigma,\delta_{D},(q_{0},0),Q\times\{1\})$ を、$\delta_{D}((q,c),a)\defeq(\delta(q,a),\lambda(q,a))$ で定める。長さ $T\ge1$ の $w=a_{0}\cdots a_{T-1}$ について、\ref{comp:dfa} の $\hat\delta_{D}$ の定義から帰納的に $\hat\delta_{D}((q_{0},0),a_{0}\cdots a_{t-1})=(q_{t},b_{t-1})$（$1\le t\le T$）が成り立つ。よって $D$ が $w$ を受理することは $b_{T-1}=1$ と同値である。空列は、開始状態 $(q_{0},0)$ が受理状態でないので受理されない。よって $L(D)=L$ で、$L$ は正規言語である。
+
+::: hypcheck
+- Step 2 で \ref{acs:dnf} の 3（$\{\wedge,\vee,\neg\}$ の完全性）を使った。符号化の外の点の値は任意でよく、そこを工夫すると回路を小さくできる（ここでは扱わない）。
+- Step 2 で $\abs Q\le2^{k}$ を使った（単射 $\epsilon$ の存在）。
+:::
+:::
+
+::: intuition
+クロックで動く回路は、どれほど大きくても状態の数が $2^{k}$ の有限オートマトンにすぎない。したがって、正規でない言語、たとえば \ref{comp:ex-0n1n} の $\{0^{n}1^{n}\}$ を任意の長さで判定することはできない。実際の計算機がチューリング機械のように振る舞えるのは、記憶の容量が問題の大きさに応じて増やせると理想化したときだけである（次のページで扱う予定）。
+:::
+
+::: proposition カウンタ {#acs:counter keywords="n-bit counter: state q in B^n, next state s_i = q_i xor c_i, c_{i+1} = q_i and c_i, c_0 = 1; then <s> = (<q> + 1) mod 2^n, so starting from 0 the state at time t has value t mod 2^n and the period is exactly 2^n; 2n - 1 gates" index="カウンタ|かうんた" refname="カウンタ"}
+$n\ge1$ とし、入力のない同期式の順序回路（$m$ を形式的に $1$ とし入力を使わない）で、状態 $z\in\mathbb B^{n}$ の次の状態 $s$ を $c_{0}\defeq1$、$s_{i}\defeq z_{i}\oplus c_{i}$、$c_{i+1}\defeq z_{i}\wedge c_{i}$（$i=0,\dots,n-1$）で定める。
+1. $\langle s\rangle\equiv\langle z\rangle+1\pmod{2^{n}}$ である。
+2. $z_{0}=(0,\dots,0)$ から始めると $\langle z_{t}\rangle=t\bmod2^{n}$ で、状態の列の最小の周期は $2^{n}$ である。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：$y=0$、$c_{0}=1$ の加算器。】 \ref{acs:ripple-carry} で $x=z$、$y=(0,\dots,0)$、$c_{0}=1$ とすると、$z_{i}\oplus0\oplus c_{i}=z_{i}\oplus c_{i}$、$\mathrm{maj}(z_{i},0,c_{i})=z_{i}\wedge c_{i}$ なので、この回路と一致する。その定理から $\langle z\rangle+1=\langle s\rangle+2^{n}c_{n}$ である。
+
+**Step 2（2）.** 【主張：時刻 $t$ の値と周期。】 1 と $t$ についての帰納法から $\langle z_{t}\rangle\equiv t\pmod{2^{n}}$ で、$\langle z_{t}\rangle\in\{0,\dots,2^{n}-1\}$ なので $\langle z_{t}\rangle=t\bmod2^{n}$ である。$\langle\cdot\rangle$ は単射なので $z_{t}=z_{t'}$ は $t\equiv t'\pmod{2^{n}}$ と同値で、最小の周期は $2^{n}$ である。
+:::
+
+## メモリの読み出しとマルチプレクサ {#acs:sec-sq-memory}
+
+::: definition マルチプレクサ {#acs:multiplexer keywords="multiplexer MUX_n(a, M) = M_{<a>} with address a in B^n and data M in B^{2^n}; decoder outputs the minterms m_c(a); a variable x_i is essential for f if f changes when only x_i is flipped at some input" index="マルチプレクサ|まるちぷれくさ, 本質的な変数|ほんしつてきなへんすう, アドレス|あどれす" refname="マルチプレクサ"}
+$n\ge1$ とし、アドレス $a\in\mathbb B^{n}$ とデータ $M=(M_{0},\dots,M_{2^{n}-1})\in\mathbb B^{2^{n}}$ の $n+2^{n}$ 変数のブール関数 $\mathrm{MUX}_{n}(a,M)\defeq M_{\langle a\rangle}$ を**マルチプレクサ**とよぶ。一般に、ブール関数 $f$ の変数 $x_{i}$ が**本質的**であるとは、ある入力で $x_{i}$ だけを反転すると $f$ の値が変わることをいう。
+:::
+
+::: intuition
+$2^{n}$ 語のメモリから 1 ビットを読み出す操作は、アドレスで指定された番地の値を選び出すことで、まさにマルチプレクサである。問題は、アドレスが長くなるとこの選択の回路がどれだけ大きくなるかである。
+:::
+
+::: lemma 本質的な変数の数とゲートの数 {#acs:essential-variables-bound keywords="in a circuit of gates of fan-in at most 2, every essential variable of the output function has a path to the output gate; if the output depends essentially on N variables then the circuit has at least N - 1 gates" refname="本質的な変数の数とゲートの数"}
+入力が高々 2 個のゲートからなる回路が関数 $f$ を計算するとする。
+1. $f$ の本質的な変数は、出力ゲートへの有向の道をもつ。
+2. $f$ が $N$ 個の本質的な変数をもつなら、回路のゲートの数は $N-1$ 以上である。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：道のない変数には依存しない。】 $x_{i}$ から道をもたないゲートの全体を考え、ゲートの順についての帰納法で、それらのゲートの値は $x_{i}$ だけを反転しても変わらないことを示す。そのようなゲートの引数は、$x_{i}$ 以外の入力変数か、やはり $x_{i}$ から道をもたない前のゲートである（引数が $x_{i}$ 自身や $x_{i}$ から道をもつゲートなら、そのゲートも $x_{i}$ から道をもつ）。帰納法の仮定から引数の値は変わらないので、ゲートの値も変わらない。出力ゲートが $x_{i}$ から道をもたなければ $f$ は $x_{i}$ に依存せず、$x_{i}$ は本質的でない。
+
+**Step 2（2：辺を数える）.** 【主張：$\abs D\ge N-1$。】 出力ゲートへの道をもつゲート（出力ゲート自身を含む）の集合を $D$ とする。$D$ のゲートへ入る辺（引数の位置ごとに一本）を数える。各ゲートの引数は高々 2 個なので、辺の数は $2\abs D$ 以下である。一方、1 から $N$ 個の本質的な変数はそれぞれ出力への道をもち、その道の最初の辺は $D$ のゲートに入る。また $D$ の出力ゲート以外の各ゲートは、出力への道の最初の辺で $D$ のゲートに入る。これらの辺は出発点がすべて異なるので、互いに異なる。よって $N+(\abs D-1)\le2\abs D$、すなわち $\abs D\ge N-1$ で、回路のゲートの数はその $\abs D$ 以上である。
+
+::: hypcheck
+- Step 2 でゲートの入力が高々 2 個であることを使った。入力の数に制限がなければ、一つのゲートで任意の関数が計算でき、下界は成り立たない。
+:::
+:::
+
+::: theorem マルチプレクサの回路の大きさ {#acs:mux-size keywords="every variable of MUX_n is essential, so any fan-in-2 circuit for MUX_n has at least 2^n + n - 1 gates; the recursion MUX_n = (not a_{n-1} and MUX_{n-1}(low)) or (a_{n-1} and MUX_{n-1}(high)) gives a circuit over {and, or, not} with at most 4(2^n - 1) gates" refname="マルチプレクサの回路の大きさ"}
+$n\ge1$ とする。
+1. $\mathrm{MUX}_{n}$ の $n+2^{n}$ 個の変数はすべて本質的で、入力が高々 2 個のゲートの回路で $\mathrm{MUX}_{n}$ を計算するには $2^{n}+n-1$ 個以上のゲートが要る。
+2. $\{\wedge,\vee,\neg\}$ 上の $4(2^{n}-1)$ 個以下のゲートの回路で $\mathrm{MUX}_{n}$ を計算できる。
+:::
+
+::: proof
+**Step 1（1：データの変数）.** 【主張：$M_{j}$ は本質的。】 $\langle a\rangle=j$ となる $a$ をとると、$\mathrm{MUX}_{n}(a,M)=M_{j}$ なので、$M_{j}$ だけを反転すれば値が変わる。
+
+**Step 2（1：アドレスの変数）.** 【主張：$a_{i}$ は本質的。】 任意の $a$ をとり、$a_{i}$ だけを反転したものを $a'$ とすると $\langle a\rangle\ne\langle a'\rangle$ である。$M_{\langle a\rangle}=1$、それ以外の $M_{j}=0$ とすれば、$\mathrm{MUX}_{n}(a,M)=1$、$\mathrm{MUX}_{n}(a',M)=0$ である。Step 1・2 と \ref{acs:essential-variables-bound} の 2 から、ゲートは $n+2^{n}-1$ 個以上である。
+
+**Step 3（2：再帰的な構成）.** 【主張：$C(n)\le4(2^{n}-1)$。】 $M$ を、$\langle a\rangle$ の最上位のビット $a_{n-1}$ が $0$ の番地の部分 $M^{\mathrm{lo}}=(M_{0},\dots,M_{2^{n-1}-1})$ と $1$ の部分 $M^{\mathrm{hi}}=(M_{2^{n-1}},\dots,M_{2^{n}-1})$ に分け、$a'\defeq(a_{0},\dots,a_{n-2})$ とする。$\langle a\rangle=\langle a'\rangle+2^{n-1}a_{n-1}$ なので、次が成り立つ。
+$$
+\mathrm{MUX}_{n}(a,M)=\bigl(\neg a_{n-1}\wedge\mathrm{MUX}_{n-1}(a',M^{\mathrm{lo}})\bigr)\vee\bigl(a_{n-1}\wedge\mathrm{MUX}_{n-1}(a',M^{\mathrm{hi}})\bigr).
+$$
+ここで $\mathrm{MUX}_{0}(\,,M)\defeq M_{0}$ はゲートなしで得られる（$n=1$ のとき）。$\mathrm{MUX}_{n}$ に要するゲートの数を $C(n)$ とすると、$C(0)=0$、$C(n)\le2C(n-1)+4$（NOT、AND 二つ、OR）である。$C(n)+4\le2(C(n-1)+4)$ から $C(n)+4\le2^{n}(C(0)+4)=4\cdot2^{n}$ で、主張を得る。
+:::
+
+::: intuition
+メモリの読み出しの回路は、番地の数 $2^{n}$ にほぼ比例する大きさが必要で、それで足りる。すべてのデータのビットが出力に影響しうるので、どのビットからも出力までの配線が要る、というのが下界の理由である。
+:::
+
+## 実装との対応 {#acs:sec-sq-implementation}
+
+文献の情報は 2026-12-19 にウェブ検索で確かめた範囲で書き、確認の範囲を明記した。
+
+**モデルの帰結.** \ref{acs:sr-latch-fixed} は、ゲートの値が $0$ か $1$ で、遅延が一定の刻みであるという離散モデルの中での結果である。\ref{acs:circuit-mealy-equivalence}・\ref{acs:counter}・\ref{acs:mux-size} は、クロックの周期が十分長いという理想化のもとでの論理的な結果である。
+
+**準安定状態.** 実際のラッチやフリップフロップでは、入力がクロックの直前に変化すると、出力が $0$ と $1$ の中間の電圧に長い時間留まる「準安定状態」が起こりうる。T. J. Chaney と C. E. Molnar「Anomalous Behavior of Synchronizer and Arbiter Circuits」（IEEE Transactions on Computers C-22(4), 421–422、1973 年）がこの現象を実験的に示した論文として引用される（書誌情報は論文の記録と Wikipedia の記事で確認。号は資料によって 3 と 4 の違いがある。本文は確認していない）。これは \ref{acs:sr-latch-fixed} の 3 の振動と競合の、連続的な電圧のモデルでの対応物と見ることができるが、二つのモデルの関係はこのページでは証明していない（これは解釈である）。
+
+**記憶素子.** SRAM の 1 ビットは、交差させた二つのインバータ（4 個のトランジスタ）と、読み書きのための 2 個のトランジスタの計 6 個からなり、電源がある限り再書き込みなしに値を保つ、と説明されている。DRAM の 1 ビットは 1 個のトランジスタと 1 個のコンデンサからなり、電荷が漏れるため定期的な再書き込み（リフレッシュ）が必要である、と説明されている（特許文書と arXiv の論文 1405.4232 による。教科書は確認していない）。SRAM の記憶は \ref{acs:sr-latch-fixed} の「二つの安定状態」と同じ原理で、DRAM の記憶は帰還を使わない別の原理である。
+
+## 問題 {#acs:sec-sq-problems}
+
+::: problem {#acs:prob-sq-parity}
+入力 $u_{t}\in\mathbb B$ を受け取り、出力 $v_{t}$ が $u_{0}\oplus\dots\oplus u_{t}$ になる同期式の順序回路を、状態 1 ビットで作れ。対応するミーリ機械の状態の数はいくつか。
+:::
+
+::: solution
+状態 $z\in\mathbb B$、$z_{0}=0$、$d(z,u)=z\oplus u$、$e(z,u)=z\oplus u$ とする。$t$ についての帰納法で $z_{t}=u_{0}\oplus\dots\oplus u_{t-1}$ が成り立つので、$v_{t}=z_{t}\oplus u_{t}=u_{0}\oplus\dots\oplus u_{t}$ である。ミーリ機械の状態は $2$ 個（偶数・奇数）で、\ref{acs:circuit-mealy-equivalence} の 3 の言語は、1 の個数が奇数の空でない列の全体で、\ref{comp:ex-even-ones} と同じ種類の正規言語である。
+:::
+
+::: problem {#acs:prob-sq-decoder}
+アドレス $a\in\mathbb B^{n}$ から $2^{n}$ 個の最小項 $m_{c}(a)$（$c\in\mathbb B^{n}$）をすべて出力する回路（**復号器**）を考える。入力が高々 2 個のゲートの回路で、出力はどの二つも異なる関数なので、ゲートは $2^{n}$ 個以上要ることを示せ（$n\ge1$）。
+:::
+
+::: solution
+各出力は回路のどれかのゲートの値として出すと約束する（$n=1$ の $m_{1}(a)=a_{0}$ のように入力変数に一致する場合も同じ）。\ref{acs:dnf} の 1 から、$c\ne c'$ なら $m_{c}(c)=1\ne0=m_{c'}(c)$ で、$m_{c}$ と $m_{c'}$ は異なる関数である。一つのゲートは一つの関数しか計算しないので、$2^{n}$ 個の異なる出力には $2^{n}$ 個以上のゲートが要る。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{acs:essential-variables-bound} はゲートの種類を使わず、入力の数が高々 2 であることだけを使う。したがって \ref{acs:mux-size} の 1 の下界は、どんな 2 入力ゲートの集合に対しても成り立つ。\ref{acs:circuit-mealy-equivalence} の 2 では $\Sigma$ の符号化 $\iota$ が単射であることを使ったが、全射である必要はない。
+
+**変形と一般化.** 出力が状態だけで決まる（$\lambda(q,a)$ が $a$ によらない）ものは**ムーア機械**とよばれ、ミーリ機械と互いに模倣できる（出力が 1 刻み遅れる）、と一般に説明されている（ここでは証明しない）。\ref{acs:mux-size} の上下の評価の比は $4$ に近づく。最適な定数は回路のモデル（ゲートの種類、出力の共有）によって変わり、ここでは扱わない。\ref{acs:essential-variables-bound} の評価は、本質的な変数の数による下界として最も単純なもので、多くの関数ではずっと弱い（\ref{comp:shannon-lower-bound} は、ほとんどの関数が $2^{n}/(4n)$ を超える大きさを必要とすることを示す）。
+
+**高い視点から.** 帰還のある回路は、有限集合 $\mathbb B^{k}$ の上の写像の反復（離散力学系）で、記憶は「複数の固定点（安定状態）」、ラッチの振動は「周期 2 の軌道」として現れる。同期式の順序回路は、入力の列で駆動される力学系で、これがミーリ機械（オートマトン）の定義そのものである。比喩で言えば、組み合わせ回路が「計算機の手」なら、帰還のある回路は「計算機の記憶」で、クロックは手と記憶のやりとりを一拍ずつに区切る指揮者である。指揮者の拍が速すぎる（値が落ち着く前に次の拍が来る）と、記憶は中途半端な値をつかむ。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
