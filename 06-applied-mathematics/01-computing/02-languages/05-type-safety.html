@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>型安全性 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/01-computing/02-languages/05-type-safety.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 型安全性 {#acs:page-type-safety keywords="typed arithmetic language with booleans and natural numbers, small-step evaluation, stuck terms, values and numeric values, typing rules Bool and Nat, inversion lemma, canonical forms, progress, preservation, type safety (well-typed terms do not get stuck), termination by term size, determinism, uniqueness of types, type checking algorithm, typing is sound but incomplete, if true then 0 else false, Milner 1978, Wright-Felleisen syntactic approach 1994, Amin-Tate Java and Scala unsound 2016"}
+
+プログラムの実行中に「真偽値に 1 を足す」のような意味のない操作に出会うと、計算はそこで行き詰まる。静的な型検査は、実行する前にプログラムを調べ、そうした行き詰まりが決して起こらないことを保証しようとする。このページでは、真偽値と自然数だけをもつ小さな言語について、型の付いた項は決して行き詰まらないこと（型安全性）を、進行と保存という二つの性質に分けて証明する。型を付ける手続きが決定的に計算できることと、型安全性の保証と引き換えに、実際には安全な項の一部が型検査で拒否されることも示す。関数を含む言語の型の保存は \ref{logic:subject-reduction} で扱われている。
+
+## 記法と定義の確認 {#acs:sec-ts-notation}
+
+::: notation
+- 項 $t,t_{1},t_{2},t_{3}$ は下の定義の構文の元で、型 $T$ は $\mathsf{Bool}$ か $\mathsf{Nat}$ である。
+- $t\to t'$ は一段の評価、$\to^{\ast}$ はその反射推移閉包である。$t$ が**正規形**であるとは、$t\to t'$ となる $t'$ がないことをいう。
+- 関係を「規則で閉じた最小の関係」として定めたとき、その関係の各事例には規則の有限回の適用（導出）があり、導出の最後の規則についての場合分けと、導出に関する帰納法が使える（\ref{comp:L-semantics} の説明と同じ）。
+:::
+
+## 言語と評価 {#acs:sec-ts-language}
+
+::: definition 項と評価 {#acs:arith-language keywords="terms true, false, if t then t else t, 0, succ t, pred t, iszero t; values true, false and numeric values nv ::= 0 | succ nv; evaluation rules E-IfTrue, E-IfFalse, E-If, E-Succ, E-PredZero, E-PredSucc, E-Pred, E-IszeroZero, E-IszeroSucc, E-Iszero; stuck term = normal form that is not a value" index="行き詰まった項|いきづまったこう, 値（項の）|あたいこうの" refname="項と評価"}
+1. **項**を次の規則で帰納的に定める：$\mathsf{true}$、$\mathsf{false}$、$\mathsf{0}$ は項であり、$t_{1},t_{2},t_{3}$ が項なら $\mathsf{if}\ t_{1}\ \mathsf{then}\ t_{2}\ \mathsf{else}\ t_{3}$、$\mathsf{succ}\ t_{1}$、$\mathsf{pred}\ t_{1}$、$\mathsf{iszero}\ t_{1}$ は項である。
+2. **数値** $nv$ を、$\mathsf{0}$ は数値、$nv$ が数値なら $\mathsf{succ}\ nv$ は数値、として定める。**値**とは、$\mathsf{true}$、$\mathsf{false}$、数値のいずれかである。
+3. 一段の評価 $\to$ を、次の規則で閉じた最小の関係とする（$nv$ は数値）。
+   - (E-IfTrue) $\mathsf{if}\ \mathsf{true}\ \mathsf{then}\ t_{2}\ \mathsf{else}\ t_{3}\to t_{2}$。(E-IfFalse) $\mathsf{if}\ \mathsf{false}\ \mathsf{then}\ t_{2}\ \mathsf{else}\ t_{3}\to t_{3}$。
+   - (E-If) $t_{1}\to t_{1}'$ なら $\mathsf{if}\ t_{1}\ \mathsf{then}\ t_{2}\ \mathsf{else}\ t_{3}\to\mathsf{if}\ t_{1}'\ \mathsf{then}\ t_{2}\ \mathsf{else}\ t_{3}$。
+   - (E-Succ) $t_{1}\to t_{1}'$ なら $\mathsf{succ}\ t_{1}\to\mathsf{succ}\ t_{1}'$。
+   - (E-PredZero) $\mathsf{pred}\ \mathsf{0}\to\mathsf{0}$。(E-PredSucc) $\mathsf{pred}\ (\mathsf{succ}\ nv)\to nv$。(E-Pred) $t_{1}\to t_{1}'$ なら $\mathsf{pred}\ t_{1}\to\mathsf{pred}\ t_{1}'$。
+   - (E-IszeroZero) $\mathsf{iszero}\ \mathsf{0}\to\mathsf{true}$。(E-IszeroSucc) $\mathsf{iszero}\ (\mathsf{succ}\ nv)\to\mathsf{false}$。(E-Iszero) $t_{1}\to t_{1}'$ なら $\mathsf{iszero}\ t_{1}\to\mathsf{iszero}\ t_{1}'$。
+4. 正規形であって値でない項を**行き詰まった項**という。
+:::
+
+::: intuition
+評価は、条件分岐の条件や演算の引数を先に計算し、それが値になったら演算そのものを行う。$\mathsf{succ}\ \mathsf{true}$ や $\mathsf{if}\ \mathsf{0}\ \mathsf{then}\ \mathsf{true}\ \mathsf{else}\ \mathsf{false}$ はどの規則も当てはまらず、しかも値でもない。これが「意味のない操作に出会って止まった」状態で、実際の処理系ならば実行時エラーや未定義の動作にあたる。
+:::
+
+::: lemma 値は正規形・評価は決定的・評価は停止する {#acs:arith-basic keywords="values are normal forms; if t -> t' and t -> t'' then t' = t''; the size of a term strictly decreases at each step, so every evaluation sequence is finite" refname="評価の基本性質"}
+1. 値は正規形である。
+2. $t\to t'$ かつ $t\to t''$ なら $t'=t''$ である。
+3. 項 $t$ の大きさ $|t|$（構成子の個数）は、$t\to t'$ なら $|t'|<|t|$ を満たす。したがって、どの項から始めても、評価の列は有限回で正規形に達する。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：数値についての帰納法。】 $\mathsf{true}$、$\mathsf{false}$、$\mathsf{0}$ を左辺にもつ規則はない。$\mathsf{succ}\ nv$ に当てはまりうるのは E-Succ だけで、それには $nv\to t'$ が要るが、帰納法の仮定から $nv$ は正規形である。
+
+**Step 2（2）.** 【主張：$t\to t'$ の導出に関する帰納法。】 最後の規則で場合分けする。E-IfTrue なら、$t=\mathsf{if}\ \mathsf{true}\ \cdots$ に当てはまる規則は E-IfTrue と、$\mathsf{true}\to t_{1}'$ を要する E-If だけで、1 から後者は使えない。E-IfFalse も同様である。E-If なら、$t_{1}\to t_{1}'$ なので $t_{1}$ は値でなく（1）、E-IfTrue・E-IfFalse は使えない。$t\to t''$ も E-If で、帰納法の仮定から $t_{1}$ の行き先は一つである。E-Succ は唯一の規則である。E-PredZero と E-PredSucc は、$\mathsf{pred}$ の引数が値なので E-Pred とは重ならず（1）、互いにも重ならない。E-Pred は帰納法の仮定による。$\mathsf{iszero}$ の規則も同じである。
+
+**Step 3（3）.** 【主張：各規則で大きさが減る。】 E-IfTrue・E-IfFalse では部分項に移るので減る。E-PredZero では $2$ から $1$、E-PredSucc では $|nv|+2$ から $|nv|$、E-IszeroZero・E-IszeroSucc では値 $\mathsf{true}$ または $\mathsf{false}$（大きさ $1$）に移るので減る（引数の大きさは $1$ 以上）。合同の規則（E-If、E-Succ、E-Pred、E-Iszero）では、帰納法の仮定から部分項の大きさが減る。大きさは自然数なので、評価の列は有限である。
+:::
+
+## 型 {#acs:sec-ts-typing}
+
+::: definition 算術式の型付け {#acs:arith-typing keywords="typing relation t : T as the least relation closed under T-True, T-False, T-If (t1 : Bool, t2 : T, t3 : T), T-Zero, T-Succ, T-Pred, T-IsZero" index="型付け（算術式）|かたづけさんじゅつしき" refname="算術式の型付け"}
+関係 $t:T$（「$t$ は型 $T$ をもつ」）を、次の規則で閉じた最小の関係とする。
+- (T-True) $\mathsf{true}:\mathsf{Bool}$。(T-False) $\mathsf{false}:\mathsf{Bool}$。(T-Zero) $\mathsf{0}:\mathsf{Nat}$。
+- (T-If) $t_{1}:\mathsf{Bool}$、$t_{2}:T$、$t_{3}:T$ なら $\mathsf{if}\ t_{1}\ \mathsf{then}\ t_{2}\ \mathsf{else}\ t_{3}:T$。
+- (T-Succ)・(T-Pred) $t_{1}:\mathsf{Nat}$ なら $\mathsf{succ}\ t_{1}:\mathsf{Nat}$、$\mathsf{pred}\ t_{1}:\mathsf{Nat}$。
+- (T-IsZero) $t_{1}:\mathsf{Nat}$ なら $\mathsf{iszero}\ t_{1}:\mathsf{Bool}$。
+
+ある $T$ で $t:T$ となるとき、$t$ は**型が付く**という。
+:::
+
+::: intuition
+型は、値の種類を前もって予想したものである。$\mathsf{if}$ の二つの枝は同じ型をもつことを要求する。どちらの枝が実行されるかは一般には前もってわからないので、どちらになっても予想が外れないようにするためである。
+:::
+
+::: lemma 逆転と標準形 {#acs:arith-inversion keywords="inversion: if (if t1 then t2 else t3) : T then t1 : Bool, t2 : T, t3 : T; succ t1 : T implies T = Nat and t1 : Nat; etc. canonical forms: a value of type Bool is true or false, a value of type Nat is a numeric value" index="標準形の補題|ひょうじゅんけいのほだい" refname="逆転と標準形"}
+1. （逆転）$\mathsf{true}:T$ なら $T=\mathsf{Bool}$、$\mathsf{false}$ も同様、$\mathsf{0}:T$ なら $T=\mathsf{Nat}$。$\mathsf{if}\ t_{1}\ \mathsf{then}\ t_{2}\ \mathsf{else}\ t_{3}:T$ なら $t_{1}:\mathsf{Bool}$、$t_{2}:T$、$t_{3}:T$。$\mathsf{succ}\ t_{1}:T$ または $\mathsf{pred}\ t_{1}:T$ なら $T=\mathsf{Nat}$ かつ $t_{1}:\mathsf{Nat}$。$\mathsf{iszero}\ t_{1}:T$ なら $T=\mathsf{Bool}$ かつ $t_{1}:\mathsf{Nat}$。
+2. （標準形）値 $v$ について、$v:\mathsf{Bool}$ なら $v$ は $\mathsf{true}$ か $\mathsf{false}$、$v:\mathsf{Nat}$ なら $v$ は数値である。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：最後の規則は項の形で決まる。】 型付けは最小の関係なので、$t:T$ には導出があり、その最後の規則の結論の形は $t$ の最も外側の構成子で一つに決まる（各構成子にちょうど一つの規則がある）。その規則の前提と結論を読めば主張が得られる。
+
+**Step 2（2）.** 【主張：値の形で場合分け。】 値は $\mathsf{true}$、$\mathsf{false}$、数値のいずれかである。$v:\mathsf{Bool}$ のとき、$v$ が数値なら $\mathsf{0}$ か $\mathsf{succ}\ nv$ で、1 から型は $\mathsf{Nat}$ となり矛盾する。$v:\mathsf{Nat}$ のとき、$v$ が $\mathsf{true}$ か $\mathsf{false}$ なら 1 から型は $\mathsf{Bool}$ となり矛盾する。
+:::
+
+::: theorem 進行 {#acs:progress keywords="if t : T then t is a value or t -> t' for some t'" index="進行（型安全性）|しんこうかたあんぜんせい" refname="進行"}
+$t:T$ なら、$t$ は値であるか、$t\to t'$ となる $t'$ がある。
+:::
+
+::: proof
+**Step 1（帰納法の枠組み）.** 【主張：$t:T$ の導出に関する帰納法。】 最後の規則で場合分けする。T-True、T-False、T-Zero なら $t$ は値である。
+
+**Step 2（T-If）.** 【主張：条件が値なら分岐、そうでなければ条件を進める。】 $t=\mathsf{if}\ t_{1}\ \mathsf{then}\ t_{2}\ \mathsf{else}\ t_{3}$、$t_{1}:\mathsf{Bool}$ である。帰納法の仮定から、$t_{1}$ は値か、$t_{1}\to t_{1}'$ である。値なら \ref{acs:arith-inversion} の 2 から $\mathsf{true}$ か $\mathsf{false}$ で、E-IfTrue か E-IfFalse が使える。そうでなければ E-If が使える。
+
+**Step 3（T-Succ、T-Pred、T-IsZero）.** 【主張：引数が数値なら演算、そうでなければ引数を進める。】 $t_{1}:\mathsf{Nat}$ で、帰納法の仮定から $t_{1}$ は値か、一段進める。進めるなら E-Succ、E-Pred、E-Iszero が使える。値なら標準形から数値 $nv$ である。$\mathsf{succ}\ nv$ は値である。$\mathsf{pred}\ nv$ は、$nv=\mathsf{0}$ なら E-PredZero、$nv=\mathsf{succ}\ nv'$ なら E-PredSucc で進める。$\mathsf{iszero}\ nv$ も E-IszeroZero か E-IszeroSucc で進める。
+
+::: hypcheck
+- 標準形の補題（\ref{acs:arith-inversion} の 2）が本質的に使われている。型が付いていない $\mathsf{succ}\ \mathsf{true}$ では、引数が値でも数値でないので、どの規則も使えない。
+:::
+:::
+
+::: theorem 保存 {#acs:preservation keywords="if t : T and t -> t' then t' : T (subject reduction)" index="保存（型安全性）|ほぞんかたあんぜんせい" refname="保存"}
+$t:T$ かつ $t\to t'$ なら $t':T$ である。
+:::
+
+::: proof
+**Step 1（帰納法の枠組み）.** 【主張：$t:T$ の導出に関する帰納法。】 最後の規則で場合分けし、各場合で $t\to t'$ に使われうる評価規則を調べる。T-True、T-False、T-Zero では $t$ は値で、\ref{acs:arith-basic} の 1 から $t\to t'$ は起こらない。
+
+**Step 2（T-If）.** 【主張：三つの評価規則。】 前提は $t_{1}:\mathsf{Bool}$、$t_{2}:T$、$t_{3}:T$ である。E-IfTrue なら $t'=t_{2}:T$、E-IfFalse なら $t'=t_{3}:T$ である。E-If なら $t_{1}\to t_{1}'$ で、帰納法の仮定から $t_{1}':\mathsf{Bool}$、T-If から $t':T$ である。
+
+**Step 3（T-Succ）.** 【主張：合同の規則だけ。】 使える評価規則は E-Succ だけで、帰納法の仮定から $t_{1}':\mathsf{Nat}$、T-Succ から $t':\mathsf{Nat}$ である。
+
+**Step 4（T-Pred）.** 【主張：三つの評価規則。】 前提は $t_{1}:\mathsf{Nat}$ である。E-PredZero なら $t'=\mathsf{0}:\mathsf{Nat}$ である。E-PredSucc なら $t_{1}=\mathsf{succ}\ nv$、$t'=nv$ で、$\mathsf{succ}\ nv:\mathsf{Nat}$ に \ref{acs:arith-inversion} の 1 を使って $nv:\mathsf{Nat}$ である。E-Pred なら帰納法の仮定と T-Pred による。
+
+**Step 5（T-IsZero）.** 【主張：結果は真偽値。】 E-IszeroZero、E-IszeroSucc なら $t'$ は $\mathsf{true}$ か $\mathsf{false}$ で型は $\mathsf{Bool}$ である。E-Iszero なら帰納法の仮定と T-IsZero による。
+
+::: hypcheck
+- T-If の規則で二つの枝に同じ型 $T$ を要求したことが、Step 2 の E-IfTrue・E-IfFalse の場合に使われている。枝の型が違ってよいとすると、評価の後で型が変わりうる。
+:::
+:::
+
+::: corollary 型安全性 {#acs:type-safety keywords="if t : T then every evaluation sequence from t ends in a value v with v : T; well-typed terms never get stuck" index="型安全性|かたあんぜんせい" refname="型安全性"}
+$t:T$ なら、$t\to^{\ast}t''$ となるどの $t''$ も行き詰まった項ではなく、$t''$ は型 $T$ をもつ。さらに、$t$ からの評価は有限回で値 $v$ に達し、$v:T$ である（$T=\mathsf{Bool}$ なら $v$ は $\mathsf{true}$ か $\mathsf{false}$、$T=\mathsf{Nat}$ なら $v$ は数値）。
+:::
+
+::: proof
+**Step 1（型は保たれる）.** 【主張：歩数についての帰納法。】 $t\to^{k}t''$ の $k$ についての帰納法で、\ref{acs:preservation} を一歩ずつ使えば $t'':T$ である。
+
+**Step 2（行き詰まらない）.** 【主張：進行。】 $t'':T$ なので、\ref{acs:progress} から $t''$ は値か一段進める。したがって正規形なら値であり、行き詰まった項ではない。
+
+**Step 3（値に達する）.** 【主張：停止性と合わせる。】 \ref{acs:arith-basic} の 3 から、$t$ からの評価の列は有限回で正規形 $v$ に達し、Step 1・2 から $v$ は型 $T$ の値で、標準形の補題から最後の主張が従う。
+:::
+
+::: intuition
+進行は「型が付いていれば今この瞬間は止まっていない」、保存は「一歩進んでも型が付いたまま」を述べる。二つを交互に使えば、どこまで進んでも止まっていない、すなわち行き詰まらない。型は、実行のどの時点でも成り立つ不変量として働いている。
+:::
+
+## 型検査とその限界 {#acs:sec-ts-checking}
+
+::: proposition 型検査の手続き {#acs:type-checking keywords="typeof computed by structural recursion; typeof(t) = T iff t : T; types are unique; typability is decidable" index="型検査|かたけんさ" refname="型検査の手続き"}
+項 $t$ に対し、$\mathrm{typeof}(t)\in\{\mathsf{Bool},\mathsf{Nat},\mathrm{fail}\}$ を構成に関して次で定める：$\mathsf{true}$、$\mathsf{false}$ は $\mathsf{Bool}$、$\mathsf{0}$ は $\mathsf{Nat}$。$\mathsf{if}\ t_{1}\ \mathsf{then}\ t_{2}\ \mathsf{else}\ t_{3}$ は、$\mathrm{typeof}(t_{1})=\mathsf{Bool}$ かつ $\mathrm{typeof}(t_{2})=\mathrm{typeof}(t_{3})=T\ne\mathrm{fail}$ なら $T$、そうでなければ $\mathrm{fail}$。$\mathsf{succ}\ t_{1}$ と $\mathsf{pred}\ t_{1}$ は $\mathrm{typeof}(t_{1})=\mathsf{Nat}$ なら $\mathsf{Nat}$、$\mathsf{iszero}\ t_{1}$ は $\mathrm{typeof}(t_{1})=\mathsf{Nat}$ なら $\mathsf{Bool}$、それ以外は $\mathrm{fail}$。このとき、型 $T$ について $\mathrm{typeof}(t)=T$ と $t:T$ は同値である。特に、各項の型は高々一つで、型が付くかどうかは決定可能である。
+:::
+
+::: proof
+**Step 1（$\mathrm{typeof}(t)=T$ なら $t:T$）.** 【主張：$t$ の構成に関する帰納法。】 $\mathrm{typeof}(t)=T$ となるのは、各場合で部分項の $\mathrm{typeof}$ が指定の値をとるときだけで、帰納法の仮定から部分項にその型が付き、対応する型付け規則から $t:T$ である。
+
+**Step 2（$t:T$ なら $\mathrm{typeof}(t)=T$）.** 【主張：導出に関する帰納法。】 T-If なら、帰納法の仮定から $\mathrm{typeof}(t_{1})=\mathsf{Bool}$、$\mathrm{typeof}(t_{2})=\mathrm{typeof}(t_{3})=T$ で、定義から $\mathrm{typeof}(t)=T$ である。他の規則も同様である。
+
+**Step 3（一意性と決定可能性）.** 【主張：$\mathrm{typeof}$ は関数。】 $\mathrm{typeof}$ は構成に関する再帰で定まる関数なので、$t:T$ かつ $t:T'$ なら $T=\mathrm{typeof}(t)=T'$ である。$\mathrm{typeof}$ は部分項の値から有限回の比較で計算できるので、型が付くかどうかは決定可能である。
+:::
+
+::: proposition 型検査は安全な項の一部を拒否する {#acs:typing-incomplete keywords="t = if true then 0 else false evaluates to the value 0 but has no type; typing is sound but not complete" refname="型検査は安全な項の一部を拒否する"}
+$t_{0}\defeq\mathsf{if}\ \mathsf{true}\ \mathsf{then}\ \mathsf{0}\ \mathsf{else}\ \mathsf{false}$ は一段で値 $\mathsf{0}$ に評価されるが、型が付かない。
+:::
+
+::: proof
+**Step 1（評価）.** 【主張：E-IfTrue。】 $t_{0}\to\mathsf{0}$ である。
+
+**Step 2（型が付かない）.** 【主張：逆転の補題。】 $t_{0}:T$ とすると、\ref{acs:arith-inversion} の 1 から $\mathsf{0}:T$ かつ $\mathsf{false}:T$ で、前者から $T=\mathsf{Nat}$、後者から $T=\mathsf{Bool}$ となり矛盾する。
+:::
+
+::: intuition
+型検査は「どの枝が実行されても大丈夫か」を調べるので、実際には実行されない枝の不整合でも拒否する。安全だと保証できるものだけを通す、慎重すぎる門番である。この言語では評価が必ず止まる（\ref{acs:arith-basic} の 3）ので、行き詰まるかどうかは実際に評価すれば判定できるが、ループや再帰をもつ言語ではそうはいかない。
+:::
+
+## 実験との整合と反証可能性 {#acs:sec-ts-evidence}
+
+文献の情報は 2026-12-19 にウェブ検索で確かめた範囲で書き、確認の範囲を明記した。
+
+**モデルの帰結.** \ref{acs:type-safety} は、このページの言語について、型検査を通った項は実行時に行き詰まらないことを証明する。この主張は、言語の定義（評価規則と型付け規則）が実装と一致している限りで、実装についての主張になる。
+
+**文献.** Milner の論文 "A Theory of Type Polymorphism in Programming"（Journal of Computer and System Sciences 17(3), 1978, pp. 348–375）は、多相型をもつ言語の型付けと、型の付いたプログラムが実行時に型の違反を起こさないという健全性の定理を述べている（書誌情報と二次資料の要約で確認。本文の該当箇所は確かめていない）。「型の付いたプログラムは失敗しない」という標語はこの論文に由来すると一般に説明されている。進行と保存に分けて型安全性を示す方法は、Wright と Felleisen の "A Syntactic Approach to Type Soundness"（Information and Computation 115, 1994, pp. 38–94）にさかのぼるとされ、現在では標準的な方法と説明されている（二次資料で確認。刊行年を 1992 とする資料もあったが、巻と頁は 1994 年の号と一致する）。
+
+**反証の例.** 型安全性は、実際の言語では言語の定義全体について確かめなければならず、反例が見つかることがある。Amin と Tate の論文 "Java and Scala's Type Systems are Unsound: The Existential Crisis of Null Pointers"（OOPSLA 2016）は、キャストを使わずに任意の型の値を別の任意の型として扱える短いプログラムを Java と Scala で示した。同じ要旨によれば、Java 仮想機械自体はこの問題の影響を受けない（要旨を確認）。
+
+**議論の分かれる点.** 型安全性を完全に保証することと、表現力や使いやすさのどちらを優先するかは、言語の設計方針によって異なる。健全性を意図的に保証しない型システムをもつ言語もあると一般に説明されている。
+
+## 問題 {#acs:sec-ts-problems}
+
+::: problem {#acs:prob-ts-stuck}
+次の項が行き詰まった項であるか、値であるか、一段進めるかを判定し、型が付くかどうかも答えよ。(a) $\mathsf{pred}\ (\mathsf{succ}\ (\mathsf{pred}\ \mathsf{0}))$、(b) $\mathsf{succ}\ (\mathsf{iszero}\ \mathsf{0})$、(c) $\mathsf{iszero}\ (\mathsf{if}\ \mathsf{false}\ \mathsf{then}\ \mathsf{true}\ \mathsf{else}\ \mathsf{0})$。
+:::
+
+::: solution
+(a) $\mathsf{succ}\ (\mathsf{pred}\ \mathsf{0})$ は数値でないので E-PredSucc は使えず、E-Pred の中で E-Succ と E-PredZero を使って $\mathsf{pred}\ (\mathsf{succ}\ \mathsf{0})$ に進む。型は $\mathsf{Nat}$ である。(b) E-Succ の中で E-IszeroZero を使って $\mathsf{succ}\ \mathsf{true}$ に進み、それは行き詰まった項である。型は付かない（逆転の補題から $\mathsf{iszero}\ \mathsf{0}:\mathsf{Nat}$ が要るが、その型は $\mathsf{Bool}$）。(c) E-Iszero の中で E-IfFalse を使って $\mathsf{iszero}\ \mathsf{0}$、さらに $\mathsf{true}$ に進む。型は付かない（$\mathsf{if}$ の枝の型が異なる）。(c) は \ref{acs:typing-incomplete} と同じく、安全だが拒否される項の例である。
+:::
+
+::: problem {#acs:prob-ts-big-step}
+大きいステップの評価 $t\Downarrow v$ を、規則 $v\Downarrow v$（$v$ は値）、$t_{1}\Downarrow\mathsf{true}$ かつ $t_{2}\Downarrow v$ なら $\mathsf{if}\ t_{1}\ \mathsf{then}\ t_{2}\ \mathsf{else}\ t_{3}\Downarrow v$、などで定めると、$t:T$ ならある値 $v$ で $t\Downarrow v$ となることを、\ref{acs:type-safety} を使って説明せよ（大きいステップと小さいステップの一致は認めてよい）。
+:::
+
+::: solution
+\ref{acs:type-safety} から $t\to^{\ast}v$ となる値 $v$（$v:T$）がある。二つの意味論の一致（\ref{acs:big-small-equivalence} と同じ形の主張で、この言語でも同様に示せる）を認めれば $t\Downarrow v$ である。大きいステップの意味論だけでは「行き詰まる」と「止まらない」を区別できないので、型安全性は小さいステップの意味論で述べるのが普通である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{acs:progress} と \ref{acs:preservation} は、評価の決定性（\ref{acs:arith-basic} の 2）も停止性（同 3）も使わない。停止性は \ref{acs:type-safety} の「値に達する」の部分だけで使った。型の一意性（\ref{acs:type-checking}）も型安全性には使っていない。
+
+**変形と一般化.** 関数・変数・再帰を加えた言語でも、進行と保存の形で型安全性が示されることが多い。保存の証明には代入の補題（\ref{logic:typing-basic}）が、進行には関数型の値の標準形の補題が要る。再帰を加えると評価は停止しなくなるが、進行と保存はそのまま成り立ち、「止まるならば値で止まる」という形の型安全性が得られる。言語がチューリング完全なら、「行き詰まらない」ことそのものは一般に決定不能（ライスの定理による。ここでは証明しない）なので、決定可能な型検査は必ず安全な項の一部を拒否する。
+
+**高い視点から.** 型安全性は、型付けされた項の集合が評価について閉じていて（保存）、その中に行き詰まった項がない（進行）という、不変集合の議論である。力学系の言葉で言えば、型は状態空間の中の「安全な領域」を切り出し、評価の流れがその領域から出ていかないことを保証する。比喩で言えば、型検査は工事現場の入場審査で、安全帯を着けた人だけを通し、中では誰もが安全帯を着けたまま作業を続けるので、事故（行き詰まり）は起こらない。安全帯なしでも事故を起こさなかったはずの熟練者が門前払いされるのが、型検査の不完全性である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
