@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>量子ビットと量子ゲート | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/01-computing/04-quantum/01-qubits-gates.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 量子ビットと量子ゲート {#acs:page-qubits-gates keywords="qubit, Dirac notation, global phase, Bloch sphere parameterization, tensor product, product and entangled states, criterion alpha_00 alpha_11 = alpha_01 alpha_10, Pauli matrices, Hadamard, rotations R_y and R_z, SU(2) matrices, ZYZ Euler decomposition of every 2x2 unitary, controlled gates, CNOT = (I x H) CZ (I x H), no-cloning theorem, cloning orthogonal states with CNOT, DiVincenzo criteria, superconducting circuits, Nobel Prize in Physics 2025"}
+
+量子計算の状態は複素ベクトルで、計算の一歩はユニタリ行列である。計算量の系列では、BQP を定めるために量子回路を最小限の形で導入した（\ref{comp:quantum-circuit}）。この系列では、量子アルゴリズムと誤り訂正を有限次元の線形代数だけで扱う。このページはその準備として、二量子ビットの状態が積の形に分解できる条件、任意の一量子ビットのゲートが二種類の回転の積に分解できること（オイラー分解）、制御ゲートの間の関係を示す。最後に、未知の量子状態を複製するユニタリ変換は存在しないこと（複製不可能定理）を証明する。
+
+## 記法と定義の確認 {#acs:sec-qg-notation}
+
+::: notation
+- $\lvert\psi\rangle$ は $\mathbb{C}^{d}$ の列ベクトル、$\langle\varphi\vert$ はその共役転置、$\langle\varphi\vert\psi\rangle$ は内積で、第一変数について共役線形とする。$\lVert\psi\rVert=\sqrt{\langle\psi\vert\psi\rangle}$ である。
+- $\lvert0\rangle,\lvert1\rangle$ は $\mathbb{C}^{2}$ の標準基底、$\lvert\pm\rangle\defeq(\lvert0\rangle\pm\lvert1\rangle)/\sqrt2$ である。
+- $U^{\dagger}$ は共役転置で、$U^{\dagger}U=I$ となる正方行列 $U$ を**ユニタリ**という。$2\times2$ のユニタリ行列全体を $\mathrm{U}(2)$、そのうち行列式が $1$ のものを $\mathrm{SU}(2)$ と書く。
+- パウリ行列とアダマール行列を、次で定める。
+
+$$
+X=\begin{pmatrix}0&1\\1&0\end{pmatrix},\quad Y=\begin{pmatrix}0&-i\\i&0\end{pmatrix},\quad Z=\begin{pmatrix}1&0\\0&-1\end{pmatrix},\quad H=\frac{1}{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}.
+$$
+
+- 実数 $\theta$ について、回転を次で定める。
+
+$$
+R_{z}(\theta)=\begin{pmatrix}e^{-i\theta/2}&0\\0&e^{i\theta/2}\end{pmatrix},\qquad R_{y}(\theta)=\begin{pmatrix}\cos\frac{\theta}{2}&-\sin\frac{\theta}{2}\\\sin\frac{\theta}{2}&\cos\frac{\theta}{2}\end{pmatrix}.
+$$
+:::
+
+## 量子ビットと合成系 {#acs:sec-qg-states}
+
+::: definition 量子ビットの状態と測定 {#acs:qubit-state keywords="n-qubit state: unit vector in (C^2)^{tensor n} with basis |y>, y in {0,1}^n; measuring in the standard basis gives y with probability |alpha_y|^2; states differing by a global phase e^{i alpha} give identical probabilities after any unitary" index="量子ビット|りょうしびっと, 大域位相|たいいきいそう, 振幅|しんぷく" refname="量子ビットの状態と測定"}
+$n$ 量子ビットの状態とは、$(\mathbb{C}^{2})^{\otimes n}\cong\mathbb{C}^{2^{n}}$ の長さ $1$ のベクトル $\lvert\psi\rangle=\sum_{y\in\{0,1\}^{n}}\alpha_{y}\lvert y\rangle$ である（\ref{comp:quantum-circuit} と同じ）。標準基底で**測定する**と、$y$ が確率 $\lvert\alpha_{y}\rvert^{2}$ で得られる。$\lvert\psi\rangle$ と $e^{i\alpha}\lvert\psi\rangle$（$\alpha$ は実数）の違いを**大域位相**という。
+:::
+
+::: proposition 大域位相は観測できない {#acs:global-phase keywords="for any unitary U and real alpha, measuring U e^{i alpha}|psi> and U|psi> gives the same distribution" refname="大域位相は観測できない"}
+任意のユニタリ $U$ と実数 $\alpha$ について、$Ue^{i\alpha}\lvert\psi\rangle$ と $U\lvert\psi\rangle$ を標準基底で測定した結果の分布は等しい。
+:::
+
+::: proof
+**Step 1.** 【主張：振幅の絶対値が同じ。】 $U\lvert\psi\rangle=\sum_{y}\beta_{y}\lvert y\rangle$ とすると、線形性から $Ue^{i\alpha}\lvert\psi\rangle=\sum_{y}e^{i\alpha}\beta_{y}\lvert y\rangle$ で、$\lvert e^{i\alpha}\beta_{y}\rvert^{2}=\lvert\beta_{y}\rvert^{2}$ である。
+:::
+
+::: intuition
+量子ビットは、$0$ と $1$ のそれぞれに複素数の重みを付けたものである。重み全体に同じ複素数 $e^{i\alpha}$ を掛けても、どんな操作の後の確率も変わらないので、物理的には同じ状態とみなす。一方、$\lvert0\rangle+\lvert1\rangle$ と $\lvert0\rangle-\lvert1\rangle$ のような相対的な位相の違いは、アダマールゲートを通すと確率の違いとして現れる。
+:::
+
+::: proposition 積状態の判定 {#acs:product-state-criterion keywords="a two-qubit state sum alpha_{ab}|ab> is a tensor product of one-qubit vectors iff alpha_00 alpha_11 = alpha_01 alpha_10; the Bell state (|00> + |11>)/sqrt2 is entangled" index="もつれ|もつれ, 積状態|せきじょうたい" refname="積状態の判定"}
+二量子ビットの状態 $\lvert\psi\rangle=\sum_{a,b\in\{0,1\}}\alpha_{ab}\lvert ab\rangle$ が、$\lvert u\rangle\otimes\lvert v\rangle$（$\lvert u\rangle,\lvert v\rangle\in\mathbb{C}^{2}$）の形に書けるための必要十分条件は、$\alpha_{00}\alpha_{11}=\alpha_{01}\alpha_{10}$ である。このように書ける状態を**積状態**、書けない状態を**もつれた**状態という。
+:::
+
+::: proof
+係数を $2\times2$ 行列 $A=(\alpha_{ab})$ に並べる。条件は $\det A=0$ である。
+
+**Step 1（必要性）.** 【主張：積状態なら $A$ の階数は $1$ 以下。】 $\lvert u\rangle=u_{0}\lvert0\rangle+u_{1}\lvert1\rangle$、$\lvert v\rangle=v_{0}\lvert0\rangle+v_{1}\lvert1\rangle$ なら $\alpha_{ab}=u_{a}v_{b}$ なので、$\alpha_{00}\alpha_{11}=u_{0}v_{0}u_{1}v_{1}=\alpha_{01}\alpha_{10}$ である。
+
+**Step 2（十分性）.** 【主張：$\det A=0$ なら $A=uv^{\mathsf{T}}$ と書ける。】 $\lvert\psi\rangle\ne0$ なので $A\ne0$ である。$\det A=0$ なら $A$ の階数は $1$ で、列空間は一つのベクトル $u\ne0$ で張られ、$A$ の各列は $u$ のスカラー倍 $v_{b}u$ である。すなわち $\alpha_{ab}=u_{a}v_{b}$ で、$\lvert\psi\rangle=\lvert u\rangle\otimes\lvert v\rangle$ である。
+:::
+
+::: example ベル状態はもつれている {#acs:ex-bell-entangled keywords="(|00> + |11>)/sqrt2 has alpha_00 alpha_11 = 1/2 != 0 = alpha_01 alpha_10"}
+$\lvert\Phi^{+}\rangle\defeq(\lvert00\rangle+\lvert11\rangle)/\sqrt2$ では $\alpha_{00}\alpha_{11}=1/2$、$\alpha_{01}\alpha_{10}=0$ なので、\ref{acs:product-state-criterion} によりもつれた状態である。一方、$\lvert{+}\rangle\otimes\lvert{+}\rangle=(\lvert00\rangle+\lvert01\rangle+\lvert10\rangle+\lvert11\rangle)/2$ は積状態で、確かに $1/4=1/4$ を満たす。
+:::
+
+## 一量子ビットのゲート {#acs:sec-qg-single}
+
+::: lemma SU(2) の行列の形 {#acs:su2-form keywords="V in SU(2) iff V = [[a, -conj b],[b, conj a]] with |a|^2 + |b|^2 = 1; every U in U(2) is e^{i phi/2} V with det U = e^{i phi}" refname="SU(2) の行列の形"}
+$V\in\mathrm{SU}(2)$ であるための必要十分条件は、$\lvert a\rvert^{2}+\lvert b\rvert^{2}=1$ を満たす複素数 $a,b$ によって、$V$ が次の形に書けることである。
+
+$$
+V=\begin{pmatrix}a&-\bar b\\b&\bar a\end{pmatrix}.
+$$
+
+また、任意の $U\in\mathrm{U}(2)$ は、$\det U=e^{i\varphi}$ とおくと $U=e^{i\varphi/2}V$（$V\in\mathrm{SU}(2)$）と書ける。
+:::
+
+::: proof
+**Step 1（逆行列の二つの表示）.** 【主張：$V\in\mathrm{SU}(2)$ なら上の形。】 $V=\begin{pmatrix}v_{11}&v_{12}\\v_{21}&v_{22}\end{pmatrix}$ とする。$\det V=1$ なので、余因子の公式から $V^{-1}=\begin{pmatrix}v_{22}&-v_{12}\\-v_{21}&v_{11}\end{pmatrix}$ である。ユニタリなので $V^{-1}=V^{\dagger}=\begin{pmatrix}\bar v_{11}&\bar v_{21}\\\bar v_{12}&\bar v_{22}\end{pmatrix}$ である。成分を比べて $v_{22}=\bar v_{11}$、$v_{12}=-\bar v_{21}$ を得る。$a\defeq v_{11}$、$b\defeq v_{21}$ とおけば上の形で、$\det V=\lvert a\rvert^{2}+\lvert b\rvert^{2}=1$ である。
+
+**Step 2（逆）.** 【主張：上の形なら $\mathrm{SU}(2)$。】 直接の計算で $\det V=\lvert a\rvert^{2}+\lvert b\rvert^{2}=1$ であり、$V^{\dagger}V$ の対角成分は $\lvert a\rvert^{2}+\lvert b\rvert^{2}=1$、非対角成分は $\bar a(-\bar b)+\bar b\bar a=0$ とその共役なので、$V^{\dagger}V=I$ である。
+
+**Step 3（$\mathrm{U}(2)$ の場合）.** 【主張：位相をくくり出す。】 $U$ がユニタリなら $\lvert\det U\rvert^{2}=\det(U^{\dagger}U)=1$ なので $\det U=e^{i\varphi}$ と書ける。$V\defeq e^{-i\varphi/2}U$ はユニタリで、$2\times2$ なので $\det V=e^{-i\varphi}\det U=1$ である。
+:::
+
+::: theorem オイラー分解 {#acs:zyz-decomposition keywords="every U in U(2) equals e^{i alpha} R_z(beta) R_y(gamma) R_z(delta) for real alpha, beta, gamma, delta" index="オイラー分解|おいらーぶんかい" refname="オイラー分解"}
+任意の $U\in\mathrm{U}(2)$ について、実数 $\alpha,\beta,\gamma,\delta$ が存在して、$U=e^{i\alpha}R_{z}(\beta)R_{y}(\gamma)R_{z}(\delta)$ となる。
+:::
+
+::: proof
+**Step 1（回転の積の計算）.** 【主張：積の成分。】 $c\defeq\cos(\gamma/2)$、$s\defeq\sin(\gamma/2)$ とおく。$R_{y}(\gamma)R_{z}(\delta)$ は $R_{y}(\gamma)$ の第一列に $e^{-i\delta/2}$、第二列に $e^{i\delta/2}$ を掛けたもので、それに左から $R_{z}(\beta)$ を掛けると第一行に $e^{-i\beta/2}$、第二行に $e^{i\beta/2}$ が掛かる。よって次のようになる。
+
+$$
+R_{z}(\beta)R_{y}(\gamma)R_{z}(\delta)=\begin{pmatrix}c\,e^{-i(\beta+\delta)/2}&-s\,e^{-i(\beta-\delta)/2}\\s\,e^{i(\beta-\delta)/2}&c\,e^{i(\beta+\delta)/2}\end{pmatrix}.
+$$
+
+**Step 2（$\mathrm{SU}(2)$ の行列の極表示）.** 【主張：$a,b$ を角度で表す。】 \ref{acs:su2-form} により $U=e^{i\varphi/2}V$、$V=\begin{pmatrix}a&-\bar b\\b&\bar a\end{pmatrix}$ と書ける。$\lvert a\rvert^{2}+\lvert b\rvert^{2}=1$ かつ $\lvert a\rvert,\lvert b\rvert\ge0$ なので、$\gamma\in[0,\pi]$ を $\cos(\gamma/2)=\lvert a\rvert$ となるように選べば $\sin(\gamma/2)=\lvert b\rvert$ である。極形式で $a=\lvert a\rvert e^{i\theta_{1}}$、$b=\lvert b\rvert e^{i\theta_{2}}$ と書く（$a=0$ や $b=0$ なら偏角は任意に選ぶ）。
+
+**Step 3（角度を解く）.** 【主張：$\beta=\theta_{2}-\theta_{1}$、$\delta=-\theta_{1}-\theta_{2}$ とすればよい。】 このとき $-(\beta+\delta)/2=\theta_{1}$、$(\beta-\delta)/2=\theta_{2}$ なので、Step 1 の行列の第一列は $(ce^{i\theta_{1}},se^{i\theta_{2}})^{\mathsf{T}}=(a,b)^{\mathsf{T}}$、第二列は $(-se^{-i\theta_{2}},ce^{-i\theta_{1}})^{\mathsf{T}}=(-\bar b,\bar a)^{\mathsf{T}}$ である。よって Step 1 の積は $V$ に等しく、$\alpha\defeq\varphi/2$ とおけば $U=e^{i\alpha}R_{z}(\beta)R_{y}(\gamma)R_{z}(\delta)$ である。
+
+::: hypcheck
+- $U$ のユニタリ性を Step 2 で（\ref{acs:su2-form} を通じて）使った。ユニタリでない行列は回転の積では書けない（回転の積はユニタリだから）。
+- 行列のサイズが $2$ であることを、\ref{acs:su2-form} の Step 3（$\det(e^{-i\varphi/2}U)=e^{-i\varphi}\det U$）で使った。
+:::
+:::
+
+::: example アダマールゲートの分解 {#acs:ex-hadamard-zyz keywords="H = e^{i pi/2} R_z(0) R_y(pi/2) R_z(pi), up to checking: R_y(pi/2) R_z(pi) times i"}
+$H$ は $\det H=-1=e^{i\pi}$ なので $\varphi=\pi$、$V=e^{-i\pi/2}H=-iH$ で、$a=-i/\sqrt2$、$b=-i/\sqrt2$ である。$\lvert a\rvert=\lvert b\rvert=1/\sqrt2$ から $\gamma=\pi/2$、偏角は $\theta_{1}=\theta_{2}=-\pi/2$ である。\ref{acs:zyz-decomposition} の証明の式から $\beta=0$、$\delta=\pi$ となり、$H=e^{i\pi/2}R_{y}(\pi/2)R_{z}(\pi)$ である。実際、$R_{y}(\pi/2)R_{z}(\pi)$ の第一列は $(-i/\sqrt2,-i/\sqrt2)^{\mathsf{T}}$ で、$e^{i\pi/2}=i$ を掛けると $(1/\sqrt2,1/\sqrt2)^{\mathsf{T}}$、すなわち $H$ の第一列になる（第二列も同様に確かめられる）。
+:::
+
+::: intuition
+一量子ビットのゲートは、大域位相を除けば三次元の回転と同じだけの自由度（三つの角度）をもつ。どんな回転も「$z$ 軸のまわり、$y$ 軸のまわり、また $z$ 軸のまわり」の三回の回転で作れるという剛体のオイラー角の事実が、そのまま量子ゲートについても成り立っている。
+:::
+
+## 制御ゲート {#acs:sec-qg-controlled}
+
+::: definition 制御ゲート {#acs:controlled-gate keywords="controlled-U on two qubits: |0><0| x I + |1><1| x U; CNOT = controlled-X, CZ = controlled-Z" index="制御ゲート|せいぎょげーと, CNOT ゲート|しーのっとげーと" refname="制御ゲート"}
+一量子ビットのゲート $U$ について、二量子ビットの**制御 $U$ ゲート**を $C(U)\defeq\lvert0\rangle\langle0\rvert\otimes I+\lvert1\rangle\langle1\rvert\otimes U$ と定める。第一量子ビットが $\lvert1\rangle$ のときだけ第二量子ビットに $U$ を作用させる。$\mathrm{CNOT}\defeq C(X)$、$\mathrm{CZ}\defeq C(Z)$ と書く。
+:::
+
+::: proposition CNOT と CZ の関係 {#acs:cnot-cz keywords="CNOT = (I x H) CZ (I x H), since H Z H = X" refname="CNOT と CZ の関係"}
+$\mathrm{CNOT}=(I\otimes H)\,\mathrm{CZ}\,(I\otimes H)$ である。
+:::
+
+::: proof
+**Step 1.** 【主張：$HZH=X$ と $HH=I$。】 行列の積を計算すると $HZ=\frac{1}{\sqrt2}\begin{pmatrix}1&-1\\1&1\end{pmatrix}$ で、$HZH=\frac{1}{2}\begin{pmatrix}0&2\\2&0\end{pmatrix}=X$ である。同様に $HH=I$ である。
+
+**Step 2.** 【主張：テンソル積の積。】 $(A\otimes B)(C\otimes D)=AC\otimes BD$ を使うと、次のようになる。
+
+$$
+(I\otimes H)\,\mathrm{CZ}\,(I\otimes H)=\lvert0\rangle\langle0\rvert\otimes HIH+\lvert1\rangle\langle1\rvert\otimes HZH=\lvert0\rangle\langle0\rvert\otimes I+\lvert1\rangle\langle1\rvert\otimes X.
+$$
+
+これは $\mathrm{CNOT}$ である。
+:::
+
+## 複製不可能定理 {#acs:sec-qg-no-cloning}
+
+::: theorem 複製不可能定理 {#acs:no-cloning keywords="there is no unitary U on C^d x C^d and fixed |e> with U(|psi> x |e>) = |psi> x |psi> for all unit |psi> (d >= 2): inner products would satisfy <phi|psi> = <phi|psi>^2" index="複製不可能定理|ふくせいふかのうていり" refname="複製不可能定理"}
+$d\ge2$ とする。ユニタリ行列 $U$ と単位ベクトル $\lvert e\rangle\in\mathbb{C}^{d}$ で、すべての単位ベクトル $\lvert\psi\rangle\in\mathbb{C}^{d}$ について $U(\lvert\psi\rangle\otimes\lvert e\rangle)=\lvert\psi\rangle\otimes\lvert\psi\rangle$ となるものは存在しない。
+:::
+
+::: proof
+そのような $U$ と $\lvert e\rangle$ があったとして矛盾を導く。
+
+**Step 1（内積の保存）.** 【主張：$\langle\varphi\vert\psi\rangle=\langle\varphi\vert\psi\rangle^{2}$。】 単位ベクトル $\lvert\varphi\rangle,\lvert\psi\rangle$ について、$U$ はユニタリなので内積を保つ。テンソル積の内積は各成分の内積の積であることから、次のようになる。
+
+$$
+\langle\varphi\vert\psi\rangle\langle e\vert e\rangle=\bigl\langle U(\varphi\otimes e)\big\vert U(\psi\otimes e)\bigr\rangle=\langle\varphi\otimes\varphi\vert\psi\otimes\psi\rangle=\langle\varphi\vert\psi\rangle^{2}.
+$$
+
+$\langle e\vert e\rangle=1$ なので、$\langle\varphi\vert\psi\rangle=\langle\varphi\vert\psi\rangle^{2}$ である。
+
+**Step 2（矛盾）.** 【主張：内積が $0$ でも $1$ でもない二つの状態がある。】 Step 1 から $\langle\varphi\vert\psi\rangle\in\{0,1\}$ でなければならない。しかし $d\ge2$ なので、標準基底の最初の二つのベクトル $\lvert0\rangle$ と $\lvert{+}\rangle=(\lvert0\rangle+\lvert1\rangle)/\sqrt2$ をとると、$\langle0\vert{+}\rangle=1/\sqrt2$ で、これは矛盾である。
+
+::: hypcheck
+- $U$ のユニタリ性（内積の保存）を Step 1 で使った。
+- 複製が**すべて**の状態についてできるという仮定を、Step 2 で内積が $1/\sqrt2$ の二つの状態に適用するところで使った。この仮定は本質的である（次の例を参照）。
+:::
+:::
+
+::: example 直交する状態は複製できる {#acs:ex-cnot-copies-basis keywords="CNOT |a>|0> = |a>|a> for a in {0,1}, but CNOT |+>|0> = Bell state, not |+>|+>"}
+$\mathrm{CNOT}\lvert a\rangle\lvert0\rangle=\lvert a\rangle\lvert a\rangle$（$a\in\{0,1\}$）なので、互いに直交する $\lvert0\rangle,\lvert1\rangle$ は複製できる。しかし線形性から $\mathrm{CNOT}\lvert{+}\rangle\lvert0\rangle=(\lvert00\rangle+\lvert11\rangle)/\sqrt2=\lvert\Phi^{+}\rangle$ で、これは \ref{acs:ex-bell-entangled} によりもつれた状態であり、積状態 $\lvert{+}\rangle\lvert{+}\rangle$ ではない。古典的なビットは複製できるが、重ね合わせの状態は複製できない。
+:::
+
+::: intuition
+複製の機械があれば、未知の状態を何枚も複写して何度も測定し、状態を完全に読み取れてしまう。複製不可能定理はそれを禁じる。量子状態は、一回測ると壊れ、写しを取って残しておくこともできない情報である。この性質は、盗聴を検出できる量子鍵配送の安全性の根拠であり、同時に、古典的な誤り訂正（写しを取って多数決）をそのまま使えない理由でもある（量子誤り訂正はこの系列の後のページで扱う）。
+:::
+
+## 実装との対応 {#acs:sec-qg-implementation}
+
+文献の情報は 2026-12-19 にウェブ検索で確かめた範囲で書き、確認の範囲を明記した。
+
+**モデルの帰結.** このページの結果は有限次元の線形代数の定理であり、どの物理系で量子ビットを実現するかにはよらない。\ref{acs:zyz-decomposition} は、一量子ビットのゲートとしては二種類の回転を任意の角度で実現できれば十分であることを示す。
+
+**物理的な実現の要件.** D. P. DiVincenzo, "The physical implementation of quantum computation"（Fortschritte der Physik、2000 年の特集号。arXiv: quant-ph/0002077）は、量子計算の実現の要件として、よく特徴づけられた量子ビットの拡張可能な系、簡単な初期状態への初期化、普遍的なゲートの集合、量子ビットごとの測定、十分長いコヒーレンス時間の五つ（と量子通信のための二つ）を挙げている（arXiv の版と二次資料で確認）。このページの言葉では、三つ目はゲートの分解の定理の物理的な前提にあたる。
+
+**超伝導回路.** 2025 年のノーベル物理学賞は、J. Clarke, M. H. Devoret, J. M. Martinis に、電気回路における巨視的な量子トンネル効果とエネルギーの量子化の発見に対して授与された（ノーベル財団の発表で確認）。財団の発表は、この研究が量子計算機などの次世代の量子技術の機会を開いたと述べている。超伝導回路は、現在の量子計算機の主要な実現方法の一つである、と一般に説明されている。
+
+**複製不可能定理の文献.** W. K. Wootters, W. H. Zurek, "A single quantum cannot be cloned"（Nature 299, 1982）と D. Dieks, "Communication by EPR devices"（Physics Letters A 92, 1982）が、同じ年に独立に示したとされる（書誌情報と二次資料で確認）。どちらが先かや、それ以前の関連する結果の評価については、資料によって説明が異なる。
+
+**議論の分かれる点.** どの物理系（超伝導回路、イオンの捕獲、光、中性原子など）が大規模な量子計算機に最も適するかは、現時点で決着していない。
+
+## 問題 {#acs:sec-qg-problems}
+
+::: problem {#acs:prob-qg-xyz}
+$XZ=-iY$ を確かめ、$X$、$Y$、$Z$ がどれも $R_{y}$ と $R_{z}$ の積に大域位相を掛けたもので書けることを、\ref{acs:zyz-decomposition} を使わずに示せ。
+:::
+
+::: solution
+$XZ=\begin{pmatrix}0&-1\\1&0\end{pmatrix}$、$-iY=\begin{pmatrix}0&-1\\1&0\end{pmatrix}$ で等しい。定義から $R_{z}(\pi)=\mathrm{diag}(-i,i)=-iZ$ なので $Z=iR_{z}(\pi)$ である。$R_{y}(\pi)=\begin{pmatrix}0&-1\\1&0\end{pmatrix}=XZ=-iY$ なので $Y=iR_{y}(\pi)$ である。$X=XZ\cdot Z=R_{y}(\pi)\cdot iR_{z}(\pi)=iR_{y}(\pi)R_{z}(\pi)$ である（$Z^{2}=I$ を使った）。
+:::
+
+::: problem {#acs:prob-qg-swap}
+三つの CNOT（向きを交互に変える）の積が、二量子ビットの入れ替え $\lvert ab\rangle\mapsto\lvert ba\rangle$ になることを示せ。
+:::
+
+::: solution
+第一量子ビットを制御とする CNOT は $\lvert a,b\rangle\mapsto\lvert a,a\oplus b\rangle$、第二量子ビットを制御とするものは $\lvert a,b\rangle\mapsto\lvert a\oplus b,b\rangle$ である。順に作用させると $\lvert a,b\rangle\mapsto\lvert a,a\oplus b\rangle\mapsto\lvert a\oplus(a\oplus b),a\oplus b\rangle=\lvert b,a\oplus b\rangle\mapsto\lvert b,(a\oplus b)\oplus b\rangle=\lvert b,a\rangle$ である。基底ベクトルで一致する線形写像は等しいので、積は入れ替えである。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{acs:no-cloning} の証明は $U$ の線形性さえ使わず、内積の保存だけを使う。逆に、線形性だけからも、\ref{acs:ex-cnot-copies-basis} のように基底の複製が重ね合わせの複製を許さないことがわかる。\ref{acs:product-state-criterion} は状態の長さが $1$ であることを使わない。
+
+**変形と一般化.** $n$ 量子ビットの任意のユニタリ行列は、一量子ビットのゲートと CNOT の積で正確に書けることが知られている（ここでは証明しない）。また、有限個のゲート $\{H,T,\mathrm{CNOT}\}$（$T=\mathrm{diag}(1,e^{i\pi/4})$）で任意のユニタリを任意の精度で近似でき、近似に要するゲートの数は精度の対数の多項式で済む（ソロヴェイ–キタエフの定理。ここでは証明しない）。二部系の一般の状態の判定は、\ref{acs:product-state-criterion} の行列の階数をシュミット分解（特異値分解）に置き換えることで一般化される。
+
+**高い視点から.** $\mathrm{SU}(2)$ は三次元の球面であり、三次元の回転群 $\mathrm{SO}(3)$ を二重に覆う。量子ビットの状態から大域位相を除いた空間は二次元の球面（ブロッホ球面）で、一量子ビットのゲートはその回転として働く。複製不可能定理は、テンソル積という構造が対角写像 $\psi\mapsto\psi\otimes\psi$（線形でない）をもたないことの表れで、集合の圏の直積には対角写像があるのに、ヒルベルト空間の圏のテンソル積にはない、という対比で理解できる。古典的な情報はコピー機にかけられるが、量子的な情報は一冊しかない本で、読むか、そのまま手渡すかしかできない。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
