@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>キャッシュとページング | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/01-computing/01-hardware/05-caches.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# キャッシュとページング {#acs:page-caches keywords="paging problem with cache size k and request sequence sigma, demand paging, misses, offline optimum OPT, furthest-in-future rule (Belady's MIN) is optimal by an exchange argument, online algorithms, least recently used LRU, phase partition with k distinct pages, LRU(sigma) <= k OPT(sigma) from empty caches, adversary lower bound A(sigma) >= k OPT(sigma) - k^2 for every deterministic online algorithm with k+1 pages, competitive ratio k, Belady 1966, Sleator-Tarjan 1985"}
+
+計算機の記憶装置は、速く小さいもの（キャッシュ）と遅く大きいもの（主記憶・外部記憶）の階層になっている。必要なデータが速い記憶になければ（ミス）、遅い記憶から運び込み、そのとき速い記憶が満杯なら何かを追い出さなければならない。このページでは、この状況を「ページング問題」として定式化し、二つの定理を証明する。第一に、要求の列が前もってすべて分かっているなら、「次に要求されるのが最も遠い将来であるもの」を追い出す規則がミスの回数を最小にする（ベラーディ）。第二に、将来の分からない現実の状況で使われる「最も長く使われていないもの」を追い出す規則（LRU）は、最適な回数の $k$ 倍以内のミスで済み（$k$ はキャッシュの大きさ）、どのような決定的な規則もこの $k$ 倍より良い保証はもてない（スリーター–タージャン）。
+
+## 記法と定義の確認 {#acs:sec-ca-notation}
+
+::: notation
+- $k\ge1$ をキャッシュの大きさ、$P$ をページの集合とする。**要求の列**は $\sigma=(\sigma_{1},\dots,\sigma_{T})\in P^{T}$ である。
+- 時刻 $t$ の要求の「次の要求」とは、$\mathrm{next}_{t}(p)\defeq\min\{s>t\mid\sigma_{s}=p\}$（そのような $s$ がなければ $\infty$）のことである。$\mathrm{last}_{t}(p)\defeq\max\{s\le t\mid\sigma_{s}=p\}$ を時刻 $t$ までの最後の要求の時刻とする。
+:::
+
+## ページング問題 {#acs:sec-ca-problem}
+
+::: definition ページング問題 {#acs:paging keywords="demand paging schedule: caches C_0 = empty, C_1, ..., C_T with |C_t| <= k; at time t a hit keeps the cache, a miss adds sigma_t and, if the cache is full, evicts one page; cost = number of misses; OPT(sigma) = minimum cost; online if each eviction depends only on sigma_1, ..., sigma_t; furthest-in-future FIF and least-recently-used LRU" index="ページング|ぺーじんぐ, キャッシュ|きゃっしゅ, ミス|みす, オンラインアルゴリズム|おんらいんあるごりずむ" refname="ページング問題"}
+要求の列 $\sigma$ に対する**スケジュール**とは、$P$ の部分集合の列 $C_{0}=\emptyset,C_{1},\dots,C_{T}$ で、各 $t$ について次のどれかが成り立つものをいう。
+- **ヒット**：$\sigma_{t}\in C_{t-1}$ で、$C_{t}=C_{t-1}$。
+- **ミス（空きあり）**：$\sigma_{t}\notin C_{t-1}$、$\abs{C_{t-1}}<k$ で、$C_{t}=C_{t-1}\cup\{\sigma_{t}\}$。
+- **ミス（追い出し）**：$\sigma_{t}\notin C_{t-1}$、$\abs{C_{t-1}}=k$ で、ある $e\in C_{t-1}$ について $C_{t}=(C_{t-1}\setminus\{e\})\cup\{\sigma_{t}\}$。
+
+ミスの回数をスケジュールの**費用**とし、$\sigma$ に対する費用の最小値を $\mathrm{OPT}(\sigma)$ と書く。追い出すページを決める規則を**アルゴリズム**とよび、時刻 $t$ の選択が $\sigma_{1},\dots,\sigma_{t}$ だけで決まるものを**オンライン**であるという。次の二つの規則を考える（同点のときは $P$ に固定した順序で決める）。
+- **FIF**（最も遠い将来）：$\mathrm{next}_{t}(e)$ が最大の $e\in C_{t-1}$ を追い出す。
+- **LRU**（最も長く使われていない）：$\mathrm{last}_{t-1}(e)$ が最小の $e\in C_{t-1}$ を追い出す。
+
+アルゴリズム $A$ のスケジュールの費用を $A(\sigma)$ と書く。
+:::
+
+::: intuition
+キャッシュは $k$ 席の小さな机で、要求されたページは必ず机の上になければならない。机が満杯で新しいページが来たら一冊を書棚に戻す。どれを戻すかの規則によって、書棚まで歩く回数（ミス）が変わる。FIF は将来の要求を知っている必要があるのでオンラインではないが、LRU は過去だけを見るのでオンラインである。
+:::
+
+## 将来が分かる場合：ベラーディの規則 {#acs:sec-ca-belady}
+
+::: lemma 交換の補題 {#acs:fif-exchange keywords="if a schedule S agrees with FIF on the first j requests (same caches), there is a schedule S' that agrees with FIF on the first j+1 requests and has cost at most that of S" refname="交換の補題"}
+スケジュール $S$ が最初の $j$ 個の要求で FIF と一致する（$t\le j$ で $C^{S}_{t}=C^{\mathrm{FIF}}_{t}$）とする（$0\le j<T$）。このとき、最初の $j+1$ 個の要求で FIF と一致し、費用が $S$ の費用以下のスケジュール $S'$ がある。
+:::
+
+::: proof
+**Step 1（同じ動きの場合）.** 【主張：時刻 $j+1$ で同じなら $S'=S$。】 $X\defeq C_{j}^{S}=C_{j}^{\mathrm{FIF}}$ とする。$\sigma_{j+1}\in X$ なら両者ともヒット、$\sigma_{j+1}\notin X$ で $\abs X<k$ なら両者とも同じ追加をするので、$C_{j+1}^{S}=C_{j+1}^{\mathrm{FIF}}$ で $S'\defeq S$ とすればよい。追い出しのミスで追い出すページが同じ場合も同様である。
+
+**Step 2（異なる場合の設定）.** 【主張：一ページだけ異なる状態を作る。】 残るのは、$\abs X=k$、$\sigma_{j+1}\notin X$ で、$S$ が $f$ を、FIF が $e\ne f$ を追い出す場合である。$S'$ は時刻 $j+1$ まで FIF と同じ動き（$e$ を追い出す）をする。$Z\defeq(X\setminus\{e,f\})\cup\{\sigma_{j+1}\}$ とすると $C_{j+1}^{S}=Z\cup\{e\}$、$C_{j+1}^{S'}=Z\cup\{f\}$ である。以後 $S'$ を次のように定め、時刻 $t$ までのミスの回数の差を $\delta_{t}\defeq(S\text{ のミス})-(S'\text{ のミス})$ とする。二つのキャッシュが一度等しくなれば、以後 $S'$ は $S$ とまったく同じ動きをする。等しくなる前は、次の**不変条件**を保つ：ある集合 $Z_{t}$ とページ $u_{t}$ について $C_{t}^{S}=Z_{t}\cup\{e\}$、$C_{t}^{S'}=Z_{t}\cup\{u_{t}\}$、$e,u_{t}\notin Z_{t}$、$e\ne u_{t}$、$\abs{Z_{t}}=k-1$、$\delta_{t}\ge0$ で、さらに $\delta_{t}=0$ なら $u_{t}=f$ かつ時刻 $j+2,\dots,t$ に $e$ も $f$ も要求されていない。$t=j+1$ では $\delta_{j+1}=0$、$u_{j+1}=f$ で成り立つ。
+
+**Step 3（要求が $e$ でも $u$ でもない場合）.** 【主張：同じ動きで不変条件を保つ。】 時刻 $t+1$ の要求 $y\notin\{e,u_{t}\}$ について、$y\in C_{t}^{S}\iff y\in Z_{t}\iff y\in C_{t}^{S'}$ なので、両者は同時にヒットかミスである。ミスなら両方とも満杯で、$S$ が追い出すページを $z$ とする。$z=e$ なら $S'$ は $u_{t}$ を追い出し、両者は $Z_{t}\cup\{y\}$ で等しくなる。$z\in Z_{t}$ なら $S'$ も $z$ を追い出し、$Z_{t+1}=(Z_{t}\setminus\{z\})\cup\{y\}$、$u_{t+1}=u_{t}$ で不変条件が保たれる（$\delta$ は変わらず、$y\notin\{e,f\}$ の場合だけ $\delta=0$ の条件に関わるが、$\delta_{t}=0$ なら $u_{t}=f$ なので $y\ne f$ である）。
+
+**Step 4（要求が $u$ の場合）.** 【主張：$S'$ が得をする。】 $y=u_{t}$ なら $S$ はミス、$S'$ はヒットで $\delta_{t+1}=\delta_{t}+1\ge1$ である。$S$ が追い出すページを $z$ とする。$z=e$ なら $C_{t+1}^{S}=Z_{t}\cup\{u_{t}\}=C_{t+1}^{S'}$ で等しくなる。$z\in Z_{t}$ なら $Z_{t+1}\defeq(Z_{t}\setminus\{z\})\cup\{u_{t}\}$、$u_{t+1}\defeq z$ とすれば $C_{t+1}^{S}=Z_{t+1}\cup\{e\}$、$C_{t+1}^{S'}=Z_{t+1}\cup\{z\}$ で、$\delta_{t+1}\ge1$ なので不変条件が成り立つ。
+
+**Step 5（要求が $e$ の場合）.** 【主張：$\delta_{t}\ge1$ なので一回の損で等しくなる。】 $y=e$ とする。もし $\delta_{t}=0$ なら、不変条件から $u_{t}=f$ で、$e$ は時刻 $j+2,\dots,t$ に要求されず時刻 $t+1$ に要求され、$f$ は時刻 $t+1$ 以前に（$j+1$ より後に）要求されていない。よって $\mathrm{next}_{j+1}(e)=t+1<\mathrm{next}_{j+1}(f)$ で、FIF が時刻 $j+1$ に $f$ より次の要求の早い $e$ を追い出したことに矛盾する。したがって $\delta_{t}\ge1$ である。$S$ はヒット、$S'$ はミスで、$S'$ は（満杯なので）$u_{t}$ を追い出して $e$ を入れる。両者は $Z_{t}\cup\{e\}$ で等しくなり、$\delta_{t+1}=\delta_{t}-1\ge0$ である。
+
+**Step 6（結論）.** 【主張：$S'$ は条件を満たす。】 Step 3〜5 の各場合で $S'$ は \ref{acs:paging} の三つの動きのどれかをしているので、スケジュールである。時刻 $j+1$ まで FIF と一致する。最後まで等しくならなければ $\delta_{T}\ge0$、等しくなった時刻以降は $\delta$ は変わらないので、いずれにしても $S'$ の費用は $S$ の費用以下である。
+
+::: hypcheck
+- Step 5 で FIF の選び方（次の要求が最も遠いものを追い出す）を使った。これが FIF の最適性の唯一の源である。
+- Step 3〜5 で、二つのキャッシュの大きさが常に $k$ であることを使った（追い出しが起こる時点ですでに満杯で、以後ヒットか追い出しのミスしか起こらない）。
+:::
+:::
+
+::: theorem ベラーディの最適性 {#acs:belady-optimal keywords="FIF (Belady's MIN, furthest in future) is an optimal offline paging algorithm: FIF(sigma) = OPT(sigma) for every request sequence" index="ベラーディのアルゴリズム|べらーでぃのあるごりずむ" refname="ベラーディの最適性"}
+すべての要求の列 $\sigma$ について $\mathrm{FIF}(\sigma)=\mathrm{OPT}(\sigma)$ である。
+:::
+
+::: proof
+**Step 1（最適なスケジュールの存在）.** 【主張：費用が $\mathrm{OPT}(\sigma)$ のスケジュールがある。】 各時刻の選択肢は有限個（高々 $k$ 通り）なので、スケジュールは有限個で、費用の最小値を達成するもの $S_{0}$ がある。
+
+**Step 2（交換の繰り返し）.** 【主張：$S_{T}=$ FIF。】 $S_{0}$ は最初の $0$ 個の要求で FIF と一致する。\ref{acs:fif-exchange} を $j=0,1,\dots,T-1$ に順に使って、最初の $j+1$ 個で FIF と一致し費用が増えないスケジュール $S_{j+1}$ を得る。$S_{T}$ はすべての時刻で FIF と一致するので FIF のスケジュールそのものであり、その費用は $S_{0}$ の費用 $\mathrm{OPT}(\sigma)$ 以下である。逆向きの不等式は $\mathrm{OPT}$ の定義から明らかである。
+:::
+
+::: intuition
+最も遠い将来まで使わないページを追い出せば、そのページの不在で困るのは最も遅い時点になる。交換の補題は、別のページを追い出した最適なスケジュールがあっても、それを FIF の選択に置き換えて損をしないことを、差が一ページしかない二つの机を並べて比べることで示している。
+:::
+
+## 将来が分からない場合：LRU の競合比 {#acs:sec-ca-lru}
+
+::: definition 相 {#acs:phase keywords="phase partition of sigma: the first phase starts at sigma_1 and each phase is the longest segment containing at most k distinct pages; every phase except possibly the last contains exactly k distinct pages, and the first request of the next phase is not among them" index="相|そう" refname="相"}
+$\sigma$ を次のように連続する区間（**相**）に分ける。第 1 相は $\sigma_{1}$ から始まり、各相は、そこに現れる異なるページの数が $k$ 以下である範囲で最も長くとる。次の相は、その直後の要求から始まる。最後の相以外のすべての相にはちょうど $k$ 個の異なるページが現れ、次の相の最初の要求はそれらのどれでもない。
+:::
+
+::: intuition
+相は「机の大きさ $k$ にちょうど収まる仕事のまとまり」である。一つの相の中だけを見れば、$k$ 席の机で最初に全部を並べてしまえば、その後はミスが起こらない。
+:::
+
+::: theorem LRU の競合比 {#acs:lru-competitive keywords="from empty caches, LRU(sigma) <= k OPT(sigma): LRU misses at most once per distinct page in each phase (at most k per phase), while OPT misses at least once in each of the m - 1 disjoint segments consisting of a phase minus its first request plus the first request of the next phase, and once at the very first request, so OPT >= m" refname="LRU の競合比"}
+$\sigma$ が空でないとき、$\sigma$ の相の数を $m$ とする。
+1. LRU は各相で高々 $k$ 回ミスする。特に $\mathrm{LRU}(\sigma)\le km$ である。
+2. $\mathrm{OPT}(\sigma)\ge m$ である。
+3. したがって $\mathrm{LRU}(\sigma)\le k\cdot\mathrm{OPT}(\sigma)$ である。
+:::
+
+::: proof
+**Step 1（1：同じ相で同じページは二度ミスしない）.** 【主張：相の中で $p$ が時刻 $s<t$ に要求されれば、時刻 $t$ はヒット。】 時刻 $t$ がミスだとすると、$p$ は時刻 $s$ の後、ある時刻 $u\in(s,t)$ の追い出しのミスで LRU に追い出されている。そのときキャッシュは満杯で $k$ 個のページからなり、$p$ は $\mathrm{last}_{u-1}$ が最小のものである。$\mathrm{last}_{u-1}(p)\ge s$ なので、キャッシュの他の $k-1$ 個のページはいずれも時刻 $s$ より後、$u$ より前に要求されている。時刻 $u$ の要求 $\sigma_{u}$ はキャッシュになかったので、これら $k$ 個とも異なる。よって時刻 $s,\dots,u$（いずれも $s$ と $t$ の間で同じ相の中）に $p$、$k-1$ 個のページ、$\sigma_{u}$ の $k+1$ 個の異なるページが現れ、相の定義に矛盾する。
+
+**Step 2（1：相あたり $k$ 回）.** 【主張：$\mathrm{LRU}(\sigma)\le km$。】 Step 1 から、各相で LRU がミスするのは、相の中の各ページの最初の要求に限られる。相の中の異なるページは $k$ 個以下なので、ミスは $k$ 回以下である。
+
+**Step 3（2：互いに交わらない区間）.** 【主張：$i=1,\dots,m-1$ について、第 $i$ 相から最初の要求を除き、第 $i+1$ 相の最初の要求を加えた区間 $J_{i}$ で、OPT のスケジュールは少なくとも一度ミスする。】 第 $i$ 相の最初の要求のページを $p$、第 $i+1$ 相の最初の要求のページを $q$ とする。第 $i$ 相には $k$ 個の異なるページが現れるので、$p$ 以外に $k-1$ 個の異なるページがあり、それらは $J_{i}$ に現れる（第 $i$ 相の最初の要求は $p$ だから）。$q$ は第 $i$ 相のどのページとも異なる。よって $J_{i}$ には $p$ 以外の $k$ 個の異なるページが要求される。$J_{i}$ の直前（第 $i$ 相の最初の要求の直後）に任意のスケジュールのキャッシュは $p$ を含むので、他のページは高々 $k-1$ 個しか含まない。$J_{i}$ で要求される $p$ 以外の $k$ 個のページがすべてヒットになるには、それらすべてが $J_{i}$ の間にキャッシュに入っている必要があり、途中でミスなしに新しいページは入らないので、少なくとも一度ミスがある。
+
+**Step 4（2：数え上げ）.** 【主張：$\mathrm{OPT}(\sigma)\ge m$。】 区間 $J_{1},\dots,J_{m-1}$ は互いに交わらず、どれも時刻 $1$ を含まない。時刻 $1$ はキャッシュが空なので必ずミスである。よって任意のスケジュールのミスは $(m-1)+1=m$ 回以上である。
+
+**Step 5（3）.** 【主張：結論。】 1 と 2 から $\mathrm{LRU}(\sigma)\le km\le k\cdot\mathrm{OPT}(\sigma)$ である。
+
+::: hypcheck
+- Step 1 で LRU の規則（最後の要求が最も古いものを追い出す）と、追い出しがキャッシュが満杯のときだけ起こることを使った。
+- Step 4 で、キャッシュが空の状態から始まることを使った。初期のキャッシュが任意なら、評価は $\mathrm{LRU}(\sigma)\le k\cdot\mathrm{OPT}(\sigma)+k$ のような形になる（ここでは扱わない）。
+:::
+:::
+
+::: intuition
+LRU は相ごとに最悪でも机の席の数 $k$ だけミスし、最適な規則でも相ごとに一度はミスを避けられない。最悪の場合の比は $k$ で、机が大きいほど将来を知らないことの損が大きくなりうる。
+:::
+
+::: theorem 決定的なオンラインアルゴリズムの下界 {#acs:online-lower-bound keywords="for every deterministic online algorithm A and every T >= k, with k+1 pages there is a request sequence of length T with A(sigma) = T and OPT(sigma) <= k + ceil((T - k)/k); hence A(sigma) >= k OPT(sigma) - k^2 and no deterministic online algorithm has competitive ratio less than k" refname="決定的なオンラインアルゴリズムの下界"}
+$\abs P\ge k+1$ とし、$A$ を決定的なオンラインアルゴリズムとする。$T\ge k$ について、長さ $T$ の要求の列 $\sigma$ で、次を満たすものがある。
+$$
+A(\sigma)=T,\qquad\mathrm{OPT}(\sigma)\le k+\Bigl\lceil\frac{T-k}{k}\Bigr\rceil.
+$$
+特に $A(\sigma)\ge k\cdot\mathrm{OPT}(\sigma)-k^{2}$ で、$T\to\infty$ とすれば、ある定数 $c<k$、$b$ について常に $A(\sigma)\le c\cdot\mathrm{OPT}(\sigma)+b$ となることはない。
+:::
+
+::: proof
+**Step 1（敵対的な列）.** 【主張：$A$ が毎回ミスする列。】 $k+1$ 個のページ $p_{1},\dots,p_{k+1}$ だけを使う。最初の $k$ 個の要求を $p_{1},\dots,p_{k}$ とし、$A$ はこれらで（キャッシュが空なので）毎回ミスする。時刻 $t>k$ では、$A$ のキャッシュは $k$ 個のページからなるので、$k+1$ 個のうちキャッシュにないページがちょうど一つあり、それを $\sigma_{t}$ とする。$A$ は決定的でオンラインなので、そのキャッシュは $\sigma_{1},\dots,\sigma_{t-1}$ から決まり、この定義は帰納的にうまくいく。$A$ はすべての時刻でミスし、$A(\sigma)=T$ である。
+
+**Step 2（FIF のミスの間隔）.** 【主張：時刻 $k$ より後の FIF のミスは、互いに $k$ 以上離れている。】 FIF が時刻 $t>k$ にミスするとき、キャッシュは満杯で、$k+1$ 個のページのうち $\sigma_{t}$ 以外の $k$ 個からなる。FIF は $\mathrm{next}_{t}$ が最大のページ $e$ を追い出し、その後キャッシュにないのは $e$ だけなので、次のミスは $e$ の次の要求の時刻 $\mathrm{next}_{t}(e)$ である。$\mathrm{next}_{t}(e)=\infty$ ならそれ以後ミスはない。そうでなければ、追い出し前のキャッシュの $e$ 以外の $k-1$ 個のページ $x$ はいずれも $\mathrm{next}_{t}(x)\le\mathrm{next}_{t}(e)$ を満たし、ページが異なるので時刻も異なり、$\mathrm{next}_{t}(e)$ とも異なる。よって時刻 $t$ と $\mathrm{next}_{t}(e)$ の間に $k-1$ 個の異なる時刻があり、$\mathrm{next}_{t}(e)\ge t+k$ である。
+
+**Step 3（評価）.** 【主張：OPT の上界と結論。】 FIF は最初の $k$ 回は（空きありの）ミスで、時刻 $k+1,\dots,T$ のミスは Step 2 から互いに $k$ 以上離れているので高々 $\lceil(T-k)/k\rceil$ 回である。$\mathrm{OPT}(\sigma)\le\mathrm{FIF}(\sigma)$ から主張の上界を得る。$\lceil(T-k)/k\rceil\le(T-k)/k+1$ から $k\cdot\mathrm{OPT}(\sigma)\le k^{2}+T-k+k=T+k^{2}$、すなわち $A(\sigma)=T\ge k\cdot\mathrm{OPT}(\sigma)-k^{2}$ である。もし $A(\sigma)\le c\cdot\mathrm{OPT}(\sigma)+b$（$c<k$）が常に成り立てば、$T\le c(k+1+(T-k)/k)+b$ が任意の $T$ で成り立つが、$T$ の係数を比べると $1\le c/k<1$ となり矛盾である。
+
+::: hypcheck
+- Step 1 で $A$ が決定的であることを使った（乱択のアルゴリズムでは敵対者が次のキャッシュを知ることができない）。
+- Step 3 で $\mathrm{OPT}\le\mathrm{FIF}$ だけを使い、\ref{acs:belady-optimal} は使っていない。
+:::
+:::
+
+::: intuition
+将来を知らない規則は、敵対者が「いまちょうど机にないページ」を要求し続ければ毎回ミスする。一方、将来を知る規則は、机にないページが一つしかない状況で、最も遅く要求されるものを外しておけば、$k$ 回に一回しかミスしない。この差 $k$ 倍が、将来を知らないことの最悪の代価である。
+:::
+
+## 実装との対応 {#acs:sec-ca-implementation}
+
+文献の情報は 2026-12-19 にウェブ検索で確かめた範囲で書き、確認の範囲を明記した。
+
+**モデルの帰結.** \ref{acs:belady-optimal}・\ref{acs:lru-competitive}・\ref{acs:online-lower-bound} は、ページの大きさがすべて等しく、ミスの費用が一定で、キャッシュのどの場所にもどのページでも置ける（完全連想）というモデルの中の定理である。
+
+**文献.** 最も遠い将来を追い出す最適な規則は L. A. Belady「A Study of Replacement Algorithms for a Virtual-Storage Computer」（IBM Systems Journal 5(2), 78–101、1966 年）に遡るとされ、MIN あるいは OPT とよばれる（書誌情報と内容の要約を文献のデータベースと Wikipedia の記事で確認。本文は確認していない。このページの交換による証明はその後の教科書で標準的なもので、Belady の論文の証明と同じかどうかは確認していない）。D. D. Sleator と R. E. Tarjan「Amortized Efficiency of List Update and Paging Rules」（Communications of the ACM 28(2), 202–208、1985 年）は、LRU などのオンラインの規則と MIN の差が速い記憶の大きさに依存する比で抑えられ、どのオンラインの規則もそれより良くできないことを示した、と要旨で説明されている（要旨を確認。比が $k$ であることは 2007 年のウォータールー大学の技術報告の記述で確認し、論文の本文では確認していない）。
+
+**モデルと実装の食い違い.** 実際のプロセッサのキャッシュは、各ページ（キャッシュでは「ライン」）を置ける場所が限られた集合連想方式をとり、厳密な LRU のかわりにその近似（擬似 LRU）を使うことが多い、と一般に説明されている。また、実際のプログラムの要求の列は敵対的ではなく、最近使ったものをまた使う傾向（局所性）があるので、LRU は競合比 $k$ が示すよりずっと良く働くと一般に言われている。\ref{acs:online-lower-bound} は最悪の場合の保証で、典型的な場合の性能は実測で評価される経験的な問題である。
+
+## 問題 {#acs:sec-ca-problems}
+
+::: problem {#acs:prob-ca-example}
+$k=2$、$\sigma=(a,b,c,a,b,c)$ について、FIF と LRU のミスの回数を求め、\ref{acs:lru-competitive} の相の分け方と比べよ。
+:::
+
+::: solution
+FIF：$a$、$b$ はミス（空きあり）、$c$ でミスし、$\mathrm{next}(a)=4<\mathrm{next}(b)=5$ なので $b$ を追い出す（キャッシュ $\{a,c\}$）。$a$ はヒット、$b$ でミスし、$\mathrm{next}(a)=\infty$、$\mathrm{next}(c)=6$ なので $a$ を追い出す。$c$ はヒット。ミスは 4 回である。LRU：$a,b$ ミス、$c$ で $a$ を追い出し $\{b,c\}$、$a$ で $b$ を追い出し $\{c,a\}$、$b$ で $c$ を追い出し $\{a,b\}$、$c$ で $a$ を追い出す。すべての要求でミスし、6 回である。相は $(a,b)$、$(c,a)$、$(b,c)$ の $m=3$ 個で、$\mathrm{LRU}=6\le km=6$、$\mathrm{OPT}=\mathrm{FIF}=4\ge m=3$ である。
+:::
+
+::: problem {#acs:prob-ca-fifo}
+到着の古い順に追い出す規則 FIFO でも、各相で高々 $k$ 回しかミスしないことを示し、$\mathrm{FIFO}(\sigma)\le k\cdot\mathrm{OPT}(\sigma)$ を導け。
+:::
+
+::: solution
+相の中で FIFO がミスする時刻を $t_{1}<t_{2}<\dots$ とする。ミスで入るページは異なる時刻に入る。相の中でページ $p$ が二度ミスしたとすると、最初のミス（時刻 $s$）で $p$ が入り、その後 $p$ が追い出されたのは、$p$ より後に入った $k-1$ 個のページと、追い出しを起こしたページの、計 $k$ 個の $p$ と異なるページが時刻 $s$ より後に入ったとき（すなわちそれらが要求されてミスしたとき）である。これらは同じ相の中で要求されているので、相に $k+1$ 個の異なるページが現れ矛盾する。したがって相の中で各ページは高々一度ミスし、ミスは $k$ 回以下である。\ref{acs:lru-competitive} の 2 と合わせて $\mathrm{FIFO}(\sigma)\le km\le k\cdot\mathrm{OPT}(\sigma)$ である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{acs:lru-competitive} の 1 の証明が使ったのは「相の中で一度要求されたページは、その相のうちは追い出されない」という性質だけで、\ref{acs:prob-ca-fifo} のように FIFO もこの性質をもつ。このような規則は**保守的**とよばれ、同じ競合比 $k$ をもつ、と一般に説明されている（ここでは定義の一般形は扱わない）。\ref{acs:belady-optimal} は $P$ が有限であることを使っておらず、要求の列が有限であることだけを使う。
+
+**変形と一般化.** 乱択のアルゴリズムでは、敵対者が乱数を知らないとき、競合比を $k$ から調和数 $H_{k}=1+\frac12+\dots+\frac1k\approx\ln k$ の程度まで下げられる、と一般に知られている（ここでは証明しない）。オンラインのアルゴリズムが $k$ 席、最適なものが $h\le k$ 席で比べると、比は $\frac{k}{k-h+1}$ になる、とも説明されている（ここでは証明しない）。キャッシュを大きくすることは、将来を知らないことの損を補う一つの方法である。
+
+**高い視点から.** \ref{acs:fif-exchange} は、組合せ最適化の「交換による貪欲法の最適性の証明」の典型で、最適解を一歩ずつ貪欲解に変形しても悪くならないことを示す。競合比は、オンラインの意思決定を「将来を決める敵対者とのゲーム」とみて、最悪の場合の後悔の比を測るもので、ゲーム理論の最大最小の考え方に属する。比喩で言えば、FIF は翌日の予定表を見て荷物を詰める旅行者、LRU は最近使った物を手元に残す習慣で旅をする旅行者で、意地の悪い旅程を組まれると後者は最大で $k$ 倍の回数だけ荷物を取りに戻ることになるが、それ以上悪くなることはない。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
