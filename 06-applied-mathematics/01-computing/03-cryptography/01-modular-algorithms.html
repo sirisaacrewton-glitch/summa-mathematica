@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>冪乗と逆元の計算 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/01-computing/03-cryptography/01-modular-algorithms.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 冪乗と逆元の計算 {#acs:page-modular-algorithms keywords="square-and-multiply exponentiation, number of modular multiplications k + (popcount - 1) <= 2k, addition chains need at least log2 e multiplications, extended Euclidean algorithm and Bezout coefficients, Lame's bound via Fibonacci numbers, modular inverse, RSA decryption with the Chinese remainder theorem (dP, dQ, qInv, Garner), cost model, fault attack on CRT-RSA: gcd(s'^e - m, N) = p, verifying signatures before output, Boneh-DeMillo-Lipton 1997, RFC 8017"}
+
+RSA の正しさ（\ref{comp:rsa-correct}）は、$w^{ed}\equiv w\pmod{N}$ という合同式の主張である。それを実際の計算機で使うには、数百桁の数の冪乗や逆元を速く計算する方法と、その計算が何回の演算で済むかの保証が要る。このページでは、二乗と掛け算による冪乗が指数の桁数に比例する回数の乗算で済み、それより本質的に少なくはできないことを示す。拡張ユークリッドの互除法が逆元を与え、その反復の回数がフィボナッチ数で抑えられること（ラメの評価）も示す。さらに、中国剰余定理を使って RSA の復号を速くする方法を正当化し、その高速化が計算の誤りに弱いことを、誤った署名一つから法 $N$ が因数分解できるという定理として証明する。
+
+## 記法と定義の確認 {#acs:sec-ma-notation}
+
+::: notation
+- $a\bmod m$ は $a$ を $m$ で割った余り（$0\le a\bmod m<m$）、$\gcd$ は最大公約数である。
+- 正の整数 $e$ の 2 進表示を $e=\sum_{i=0}^{k}e_{i}2^{i}$（$e_{i}\in\{0,1\}$、$e_{k}=1$）とし、$k=\lfloor\log_{2}e\rfloor$、$\mathrm{wt}(e)\defeq\sum_{i}e_{i}$（1 の個数）とする。
+- フィボナッチ数を $F_{1}=F_{2}=1$、$F_{m+2}=F_{m+1}+F_{m}$、黄金比を $\phi\defeq(1+\sqrt5)/2$ とする（$\phi^{2}=\phi+1$）。
+- RSA の記号 $N=pq$、$\varphi=(p-1)(q-1)$、$ed\equiv1\pmod{\varphi}$ は \ref{comp:rsa-correct} のとおりとし、このページでは $p,q$ を異なる奇素数とする。
+:::
+
+## 冪乗の計算 {#acs:sec-ma-exponentiation}
+
+::: definition 二乗と掛け算による冪乗 {#acs:square-and-multiply keywords="left-to-right binary exponentiation: y = x; for i = k-1 down to 0, y = y^2 mod N and, if e_i = 1, y = y x mod N" index="二乗と掛け算による冪乗|にじょうとかけざんによるべきじょう" refname="二乗と掛け算による冪乗"}
+整数 $x$、法 $N\ge2$、指数 $e\ge1$ について、$y\leftarrow x\bmod N$ とし、$i=k-1,k-2,\dots,0$ の順に次を行う：$y\leftarrow y^{2}\bmod N$ とし、$e_{i}=1$ ならさらに $y\leftarrow yx\bmod N$ とする。最後の $y$ を出力する。
+:::
+
+::: intuition
+指数の 2 進表示を上の桁から読み、一桁進むたびに指数を 2 倍し（二乗）、その桁が 1 なら 1 を足す（$x$ を掛ける）。指数 $e$ を作るのに、1 から始めて「2 倍」と「1 足す」を桁の数だけ繰り返しているのと同じである。
+:::
+
+::: theorem 冪乗の正しさと乗算の回数 {#acs:square-and-multiply-correct keywords="the algorithm outputs x^e mod N using exactly k + wt(e) - 1 <= 2k modular multiplications (squarings included)" refname="冪乗の正しさと乗算の回数"}
+\ref{acs:square-and-multiply} の出力は $x^{e}\bmod N$ で、使う法 $N$ での乗算（二乗を含む）はちょうど $k+\mathrm{wt}(e)-1$ 回、したがって $2k$ 回以下である。
+:::
+
+::: proof
+**Step 1（不変条件）.** 【主張：$i$ の段の後で $y\equiv x^{\lfloor e/2^{i}\rfloor}\pmod{N}$。】 初めは $y\equiv x=x^{\lfloor e/2^{k}\rfloor}$ である（$\lfloor e/2^{k}\rfloor=e_{k}=1$）。$i+1$ の段の後で成り立つとすると、$\lfloor e/2^{i}\rfloor=2\lfloor e/2^{i+1}\rfloor+e_{i}$ なので、二乗の後は $x^{2\lfloor e/2^{i+1}\rfloor}$、$e_{i}=1$ なら掛け算の後は $x^{2\lfloor e/2^{i+1}\rfloor+1}$ となり、いずれも $x^{\lfloor e/2^{i}\rfloor}$ と合同である。
+
+**Step 2（出力）.** 【主張：$i=0$ の段の後。】 $\lfloor e/2^{0}\rfloor=e$ なので、出力は $x^{e}$ と合同で、$0$ 以上 $N$ 未満だから $x^{e}\bmod N$ である。
+
+**Step 3（回数）.** 【主張：二乗 $k$ 回と掛け算 $\mathrm{wt}(e)-1$ 回。】 二乗は各段で一回ずつ $k$ 回、掛け算は $e_{i}=1$（$i<k$）の個数で $\mathrm{wt}(e)-e_{k}=\mathrm{wt}(e)-1$ 回である。$\mathrm{wt}(e)-1\le k$ なので合計は $2k$ 以下である。
+:::
+
+::: proposition 乗算の回数の下界 {#acs:addition-chain-lower-bound keywords="an addition chain 1 = a_0, a_1, ..., a_r = e with each a_j = a_s + a_t (s, t < j) satisfies a_j <= 2^j, hence r >= log2 e: computing x^e by multiplications of previously computed powers needs at least ceil(log2 e) multiplications" index="加法連鎖|かほうれんさ" refname="乗算の回数の下界"}
+自然数の列 $1=a_{0},a_{1},\dots,a_{r}=e$ で、各 $j\ge1$ について $a_{j}=a_{s}+a_{t}$ となる $s,t<j$ があるもの（**加法連鎖**）を考える。このとき $a_{j}\le2^{j}$ であり、したがって $r\ge\lceil\log_{2}e\rceil$ である。$x$ から始めて、すでに計算した冪どうしの乗算だけで $x^{e}$ を作る計算は、指数の列が加法連鎖をなすので、少なくとも $\lceil\log_{2}e\rceil$ 回の乗算を要する。
+:::
+
+::: proof
+**Step 1（帰納法）.** 【主張：$a_{j}\le2^{j}$。】 $a_{0}=1=2^{0}$ である。$j\ge1$ で、$s,t<j$ について帰納法の仮定から $a_{s},a_{t}\le2^{j-1}$ なので、$a_{j}=a_{s}+a_{t}\le2^{j}$ である。
+
+**Step 2（結論）.** 【主張：回数の評価。】 $e=a_{r}\le2^{r}$ から $r\ge\log_{2}e$ で、$r$ は整数なので $r\ge\lceil\log_{2}e\rceil$ である。冪 $x^{a}$ と $x^{b}$ の積は $x^{a+b}$ なので、乗算一回ごとに指数の列に一項が加わり、それは加法連鎖になる。
+:::
+
+::: intuition
+一回の乗算では指数は高々 2 倍にしかならないので、指数 $e$ に届くには少なくとも $\log_{2}e$ 回が要る。二乗と掛け算の方法はその 2 倍以内に収まっており、指数の桁数に比例するという意味で最適である。数百桁の指数でも、乗算は千回程度で済む。
+:::
+
+## 拡張ユークリッドの互除法 {#acs:sec-ma-euclid}
+
+::: definition 拡張ユークリッドの互除法 {#acs:extended-euclid keywords="r_0 = a, r_1 = b, r_{i+1} = r_{i-1} mod r_i with quotients q_i; s_0 = 1, s_1 = 0, t_0 = 0, t_1 = 1, s_{i+1} = s_{i-1} - q_i s_i, t_{i+1} = t_{i-1} - q_i t_i; stop when r_{n+1} = 0" index="拡張ユークリッドの互除法|かくちょうゆーくりっどのごじょほう" refname="拡張ユークリッドの互除法"}
+整数 $a\ge b\ge1$ について、$r_{0}\defeq a$、$r_{1}\defeq b$ とし、$r_{i}\ne0$ である限り $r_{i-1}=q_{i}r_{i}+r_{i+1}$（$0\le r_{i+1}<r_{i}$）と割り算を続け、$r_{n+1}=0$ となったところで止める（$n$ は割り算の回数）。同時に $s_{0}=1$、$s_{1}=0$、$t_{0}=0$、$t_{1}=1$、$s_{i+1}\defeq s_{i-1}-q_{i}s_{i}$、$t_{i+1}\defeq t_{i-1}-q_{i}t_{i}$ と定める。余りは真に減るので、この手続きは止まる。
+:::
+
+::: theorem 互除法の正しさとラメの評価 {#acs:euclid-lame keywords="r_n = gcd(a, b) = s_n a + t_n b; if n divisions are performed then b >= F_{n+1} >= phi^{n-1}, so n <= 1 + log_phi b; consecutive Fibonacci numbers attain the bound" index="ラメの定理|らめのていり" refname="互除法の正しさとラメの評価"}
+\ref{acs:extended-euclid} について次が成り立つ。
+1. $r_{n}=\gcd(a,b)$ であり、$r_{n}=s_{n}a+t_{n}b$ である。
+2. $b\ge F_{n+1}\ge\phi^{n-1}$ であり、したがって $n\le1+\log_{\phi}b$ である。
+3. $a=F_{m+2}$、$b=F_{m+1}$（$m\ge1$）のとき、割り算の回数はちょうど $m$ である。
+:::
+
+::: proof
+**Step 1（最大公約数の不変性）.** 【主張：$\gcd(r_{i-1},r_{i})=\gcd(r_{i},r_{i+1})$。】 $r_{i+1}=r_{i-1}-q_{i}r_{i}$ なので、$r_{i-1}$ と $r_{i}$ の公約数は $r_{i+1}$ を割り、$r_{i}$ と $r_{i+1}$ の公約数は $r_{i-1}=q_{i}r_{i}+r_{i+1}$ を割る。公約数の集合が等しいので最大公約数も等しい。よって $\gcd(a,b)=\gcd(r_{n},r_{n+1})=\gcd(r_{n},0)=r_{n}$ である。
+
+**Step 2（ベズーの係数）.** 【主張：$r_{i}=s_{i}a+t_{i}b$。】 $i=0,1$ では定義どおりである。$i-1,i$ で成り立てば、$r_{i+1}=r_{i-1}-q_{i}r_{i}=(s_{i-1}-q_{i}s_{i})a+(t_{i-1}-q_{i}t_{i})b$ である。
+
+**Step 3（2：余りの下からの評価）.** 【主張：$r_{n-j}\ge F_{j+2}$（$0\le j\le n-1$）。】 $j=0$ では $r_{n}\ge1=F_{2}$ である。$j=1$（$n\ge2$ のとき）では、$r_{n+1}=0$ から $r_{n-1}=q_{n}r_{n}$ で、$n-1\ge1$ なので余りの真の減少から $r_{n-1}>r_{n}$、したがって $q_{n}\ge2$ で $r_{n-1}\ge2=F_{3}$ である。$2\le j\le n-1$ では、$n-j\ge1$ なので $r_{n-j}>r_{n-j+1}$ で $q_{n-j+1}\ge1$ となり、$r_{n-j}=q_{n-j+1}r_{n-j+1}+r_{n-j+2}\ge F_{j+1}+F_{j}=F_{j+2}$ である（帰納法の仮定）。
+
+**Step 4（2：結論）.** 【主張：$b\ge F_{n+1}\ge\phi^{n-1}$。】 Step 3 を $j=n-1$ に使うと $b=r_{1}\ge F_{n+1}$ である。また $F_{m}\ge\phi^{m-2}$（$m\ge1$）が帰納法でわかる：$F_{1}=1\ge\phi^{-1}$、$F_{2}=1=\phi^{0}$、$F_{m}=F_{m-1}+F_{m-2}\ge\phi^{m-3}+\phi^{m-4}=\phi^{m-4}(\phi+1)=\phi^{m-2}$。ゆえに $b\ge\phi^{n-1}$、両辺の $\log_{\phi}$ をとって $n\le1+\log_{\phi}b$ である。
+
+**Step 5（3）.** 【主張：フィボナッチ数では商がすべて 1。】 $m\ge2$ なら $F_{m+2}=1\cdot F_{m+1}+F_{m}$、$0\le F_{m}<F_{m+1}$ なので、最初の割り算の余りは $F_{m}$ で、組 $(F_{m+1},F_{m})$ に移る。$m=1$ では $(F_{3},F_{2})=(2,1)$ で、一回で余り $0$ になる。$m$ についての帰納法で回数は $m$ である。
+
+::: hypcheck
+- Step 3 では添字 $1$ 以上の余り（$r_{1}=b$ 以下）だけを使い、$r_{0}=a$ は使っていない。したがって 2 の評価に $a\ge b$ は使っていない（$a\ge b$ は、最初の割り算で $a$ と $b$ が入れ替わる無駄な一回を避けるための約束である）。
+:::
+:::
+
+::: corollary 逆元の計算 {#acs:modular-inverse keywords="if gcd(a, m) = 1 then s a + t m = 1 from the extended Euclidean algorithm gives a^{-1} = s mod m, computed in O(log m) divisions" refname="逆元の計算"}
+$m\ge2$、$1\le a<m$、$\gcd(a,m)=1$ なら、\ref{acs:extended-euclid} を $(m,a)$ に使って得た $t_{n}$ について、$t_{n}\bmod m$ は $a$ の法 $m$ での逆元である。割り算の回数は $1+\log_{\phi}a$ 以下である。
+:::
+
+::: proof
+**Step 1.** 【主張：ベズーの等式を法 $m$ で読む。】 \ref{acs:euclid-lame} の 1 から $1=\gcd(m,a)=s_{n}m+t_{n}a$ なので $t_{n}a\equiv1\pmod{m}$ である。回数の評価は同定理の 2 による。
+:::
+
+## 中国剰余定理による復号と故障攻撃 {#acs:sec-ma-crt}
+
+::: definition CRT による RSA の計算 {#acs:crt-rsa keywords="dP = d mod (p-1), dQ = d mod (q-1), qInv = q^{-1} mod p; m_p = c^{dP} mod p, m_q = c^{dQ} mod q, h = qInv (m_p - m_q) mod p, output m_q + h q" index="CRT-RSA|しーあーるてぃーあーるえすえー" refname="CRT による RSA の計算"}
+$d_{p}\defeq d\bmod(p-1)$、$d_{q}\defeq d\bmod(q-1)$、$q_{\mathrm{inv}}\defeq q^{-1}\bmod p$ をあらかじめ計算しておく。$0\le c<N$ に対し、$m_{p}\defeq c^{d_{p}}\bmod p$、$m_{q}\defeq c^{d_{q}}\bmod q$、$h\defeq q_{\mathrm{inv}}(m_{p}-m_{q})\bmod p$ とし、$\mathrm{CRT}(c)\defeq m_{q}+hq$ を出力する。
+:::
+
+::: theorem CRT による計算の正しさ {#acs:crt-rsa-correct keywords="for distinct odd primes p, q, CRT(c) = c^d mod N; dP and dQ are positive because d is prime to p - 1 and q - 1" refname="CRT による計算の正しさ"}
+$p,q$ を異なる奇素数とすると、すべての $0\le c<N$ について $\mathrm{CRT}(c)=c^{d}\bmod N$ である。
+:::
+
+::: proof
+**Step 1（$d_{p}\ge1$）.** 【主張：$d$ は $p-1$ と互いに素。】 $ed\equiv1\pmod{\varphi}$ で $(p-1)\mid\varphi$ なので、$d$ と $p-1$ の公約数は $1$ を割る。$p$ は奇素数なので $p-1\ge2$ で、$d\bmod(p-1)=0$ なら $p-1$ が $d$ を割り、公約数 $p-1\ge2$ をもつことになって矛盾する。同様に $d_{q}\ge1$ である。
+
+**Step 2（$c^{d}\equiv m_{p}\pmod{p}$）.** 【主張：フェルマーの小定理。】 $d=d_{p}+\ell(p-1)$（$\ell\ge0$）と書く。$p\nmid c$ なら、\ref{comp:rsa-correct} の証明の Step 1（フェルマーの小定理）から $c^{d}=c^{d_{p}}(c^{p-1})^{\ell}\equiv c^{d_{p}}\pmod{p}$ である。$p\mid c$ なら、$d,d_{p}\ge1$ なので両辺とも $0$ と合同である。同様に $c^{d}\equiv m_{q}\pmod{q}$ である。
+
+**Step 3（ガーナーの組み立て）.** 【主張：出力は両方の合同式を満たし、$0$ 以上 $N$ 未満。】 $\mathrm{CRT}(c)\equiv m_{q}\pmod{q}$ は明らかである。$\mathrm{CRT}(c)\equiv m_{q}+q\cdot q_{\mathrm{inv}}(m_{p}-m_{q})\equiv m_{q}+(m_{p}-m_{q})=m_{p}\pmod{p}$ である。また $0\le m_{q}\le q-1$、$0\le h\le p-1$ から $0\le\mathrm{CRT}(c)\le(q-1)+(p-1)q=N-1$ である。
+
+**Step 4（一意性）.** 【主張：中国剰余定理。】 $c^{d}\bmod N$ も Step 2 から同じ二つの合同式を満たし、$0$ 以上 $N$ 未満である。二つの数の差は $p$ と $q$ で割り切れ、\ref{comp:rsa-correct} の証明の Step 4 と同じ議論で $N$ で割り切れる。差の絶対値は $N$ 未満なので等しい。
+
+::: hypcheck
+- $p,q$ が奇数であることを Step 1 で使った（$p=2$ なら $d_{p}=0$ で、$c$ が偶数のとき Step 2 が崩れる）。
+- $\gcd(c,N)=1$ は仮定していない（Step 2 で $p\mid c$ の場合を別に扱った）。
+:::
+:::
+
+::: remark 速さの見積もり {#acs:crt-rsa-speed}
+法の桁数を $L$ とし、仮に「桁数 $L$ の数どうしの剰余乗算の費用が $cL^{2}$」とモデル化する。$c^{d}\bmod N$ は \ref{acs:square-and-multiply-correct} から約 $2L$ 回以下の乗算で費用は高々 $2cL^{3}$ 程度、CRT による計算は桁数 $L/2$ の冪乗を二回行うので高々 $2\cdot2c(L/2)^{3}=cL^{3}/2$ 程度で、約 4 分の 1 になる。これはモデルの仮定のもとでの見積もりで、実際の速さは乗算の実装による。
+:::
+
+::: theorem CRT-RSA への故障攻撃 {#acs:crt-fault-attack keywords="if a CRT signature s' of a known message m is computed with the correct m_p but a wrong m_q (m_q' != m_q mod q), then gcd(s'^e - m mod N, N) = p: one faulty signature factors N" index="故障攻撃|こしょうこうげき" refname="CRT-RSA への故障攻撃"}
+署名 $s=m^{d}\bmod N$（$0\le m<N$ は公開されている）を \ref{acs:crt-rsa} で計算する途中で、$m_{p}$ は正しく、$m_{q}$ だけが $m_{q}'\not\equiv m_{q}\pmod{q}$ と誤って計算され、ガーナーの組み立てはそのまま行われて $s'$ が出力されたとする。このとき
+$$
+\gcd\bigl((s'^{e}-m)\bmod N,\ N\bigr)=p
+$$
+である。
+:::
+
+::: proof
+**Step 1（法 $p$ では正しい）.** 【主張：$s'\equiv s\pmod{p}$、ゆえに $p\mid s'^{e}-m$。】 \ref{acs:crt-rsa-correct} の Step 3 と同じ計算で $s'\equiv m_{p}\equiv s\pmod{p}$ である。$s^{e}=m^{de}\equiv m\pmod{p}$（\ref{comp:rsa-correct} の証明の Step 2）なので、$s'^{e}\equiv m\pmod{p}$ である。
+
+**Step 2（法 $q$ では誤り）.** 【主張：$q\nmid s'^{e}-m$。】 $s'\equiv m_{q}'\not\equiv m_{q}\equiv s\pmod{q}$ である。もし $s'^{e}\equiv m\equiv s^{e}\pmod{q}$ なら、両辺を $d$ 乗して $s'^{ed}\equiv s^{ed}\pmod{q}$ で、\ref{comp:rsa-correct} の証明の Step 3（$w^{ed}\equiv w\pmod{q}$ がすべての $w$ で成り立つ）から $s'\equiv s\pmod{q}$ となり、矛盾する。
+
+**Step 3（結論）.** 【主張：最大公約数は $p$。】 $(s'^{e}-m)\bmod N$ は $s'^{e}-m$ と $N$ を法として合同なので、$p$ で割り切れ $q$ で割り切れない。$N=pq$ の約数は $1,p,q,N$ なので、最大公約数は $p$ である。
+:::
+
+::: intuition
+CRT による計算は、二つの小さな世界（法 $p$ と法 $q$）で別々に答えを出して貼り合わせる。片方の世界だけで計算を誤ると、出てきた署名は「法 $p$ では正しく、法 $q$ では間違っている」という不釣り合いな数になる。正しい答えとの差を見れば、どちらの世界で間違ったかが、つまり $p$ そのものがわかってしまう。出力する前に $s^{e}\equiv m$ を確かめれば、この攻撃は防げる。
+:::
+
+::: example 小さな数での計算 {#acs:ex-toy-crt-rsa keywords="p = 61, q = 53, N = 3233, e = 17, d = 2753, dP = 53, dQ = 49, qInv = 38; c = 2790 decrypts to 65 via m_p = 4, m_q = 12, h = 1; a faulty CRT signature of 65 gives gcd = 61"}
+$p=61$、$q=53$、$N=3233$、$e=17$ とすると $\varphi=3120$、$d=2753$、$d_{p}=53$、$d_{q}=49$、$q_{\mathrm{inv}}=38$ である。$m=65$ の暗号文は $c=65^{17}\bmod3233=2790$ で、復号は $m_{p}=2790^{53}\bmod61=4$、$m_{q}=2790^{49}\bmod53=12$、$h=38\cdot(4-12)\bmod61=1$、$\mathrm{CRT}(c)=12+53=65$ となる。$d=2753$ の 2 進表示は $101011000001$ で $k=11$、$\mathrm{wt}(d)=5$ なので、\ref{acs:square-and-multiply} は $15$ 回の乗算を使う。$m=65$ の正しい署名は $s=588$（$m_{p}=39$、$m_{q}=5$）で、$m_{q}$ を誤って $6$ とすると $s'=1808$ となり、$\gcd((1808^{17}-65)\bmod3233,3233)=61$ である（数値は計算機で確かめた）。
+:::
+
+## 実験との整合と反証可能性 {#acs:sec-ma-evidence}
+
+文献と規格の情報は 2026-12-19 にウェブ検索で確かめた範囲で書き、確認の範囲を明記した。
+
+**モデルの帰結.** \ref{acs:square-and-multiply-correct} と \ref{acs:euclid-lame} は、RSA の鍵の生成・暗号化・復号が鍵の桁数の多項式回の演算で済むことを保証する。\ref{acs:crt-fault-attack} は、CRT による高速化を検算なしに使うと、計算の誤りが一つあるだけで秘密鍵が失われることを示す。
+
+**規格.** RSA の規格 PKCS #1 版 2.2 は 2016 年 11 月に RFC 8017 として公開され、RFC 3447 を置き換えた（RFC の書誌情報で確認）。秘密鍵の表し方として、このページの $d_{p}$、$d_{q}$、$q_{\mathrm{inv}}$ に相当する値（dP・dQ・qInv。dP は $e\cdot\mathrm{dP}\equiv1\pmod{p-1}$ を満たす数）を含む形が定められている（定義の文言は前の版 RFC 3447 の本文の断片で確認し、RFC 8017 の該当箇所は確かめていない）。
+
+**故障攻撃の文献.** Boneh、DeMillo、Lipton の論文 "On the Importance of Checking Cryptographic Protocols for Faults"（EUROCRYPT '97, LNCS 1233, pp. 37–51）は、CRT による RSA の署名の実装では、誤った署名一つから秘密鍵がすべて漏れることを示した。拡張版は Journal of Cryptology 14 (2001), pp. 101–119 に掲載された（書誌情報と要旨を確認）。このページの \ref{acs:crt-fault-attack} のように、正しい署名を知らなくても公開された $m$ だけで $p$ を求める形は、Lenstra による変形として一般に紹介されているが、その原典は確かめていない。
+
+**ラメの評価.** 互除法の割り算の回数が小さいほうの数の 10 進の桁数の 5 倍を超えないことは、Lamé が 1844 年に示したと説明されている（二次資料で確認。原論文は確かめていない）。$\log_{\phi}10\approx4.785$ なので、\ref{acs:euclid-lame} の 2 からこの主張が従う。
+
+**議論の分かれる点.** 実装で故障攻撃をどこまで防ぐべきか（検算・冗長な計算・物理的な対策）は、想定する攻撃者と費用の兼ね合いによる。
+
+## 問題 {#acs:sec-ma-problems}
+
+::: problem {#acs:prob-ma-euclid-run}
+$a=240$、$b=46$ に拡張ユークリッドの互除法を適用し、$\gcd$ とベズーの係数を求めよ。$46$ の法 $240$ での逆元は存在するか。
+:::
+
+::: solution
+$240=5\cdot46+10$、$46=4\cdot10+6$、$10=1\cdot6+4$、$6=1\cdot4+2$、$4=2\cdot2+0$ で、$n=5$、$\gcd=2$ である。係数は $(s,t)$ が $(1,0)$、$(0,1)$、$(1,-5)$、$(-4,21)$、$(5,-26)$、$(-9,47)$ と進み、$2=-9\cdot240+47\cdot46$ である。$\gcd=2\ne1$ なので逆元は存在しない。ラメの評価 $n\le1+\log_{\phi}46\approx8.96$ を満たす。
+:::
+
+::: problem {#acs:prob-ma-fault-other}
+\ref{acs:crt-fault-attack} で、逆に $m_{q}$ が正しく $m_{p}$ だけが誤っていたら、$\gcd((s'^{e}-m)\bmod N,N)$ は何になるか。誤りが $m_{p}$ と $m_{q}$ の両方にあるときはどうか。
+:::
+
+::: solution
+ガーナーの組み立てでは常に $s'\equiv m_{q}'\pmod{q}$、$s'\equiv m_{p}'\pmod{p}$ なので、役割を入れ替えた同じ議論で $\gcd=q$ である。両方が誤っていれば、Step 2 の議論から $p\nmid s'^{e}-m$ かつ $q\nmid s'^{e}-m$ なので、$\gcd=1$ で何もわからない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{acs:square-and-multiply-correct} は $N$ の性質を何も使わない（任意のモノイドで成り立つ）。\ref{acs:crt-fault-attack} は誤った値 $m_{q}'$ の分布を何も仮定せず、法 $q$ で正しい値と異なることだけを使う。$e$ が小さいことも使っていない。
+
+**変形と一般化.** 二乗と掛け算の方法を、$2^{w}$ 進表示で一度に $w$ 桁ずつ処理する窓の方法にすると、掛け算の回数をさらに減らせる（ここでは扱わない）。加法連鎖の最短の長さを求める問題は古くから研究されている（ここでは扱わない）。冪乗の計算時間が指数の各桁に依存すると、時間の測定から秘密鍵の桁がわかる（時間差攻撃）ので、実装では桁によらず同じ操作をすることが多い、と一般に説明されている。
+
+**高い視点から.** 二乗と掛け算は、整数 $e$ の 2 進表示が「倍にする」と「1 を足す」の合成で $e$ を書く方法であることを、乗法の世界に写したものである。CRT による計算は、環の同型 $\mathbb{Z}/N\mathbb{Z}\cong\mathbb{Z}/p\mathbb{Z}\times\mathbb{Z}/q\mathbb{Z}$（\ref{ring:crt-integers}）に沿って計算を二つの成分に分け、最後に戻すものである。故障攻撃は、この直積の一方の成分だけが壊れると、壊れた成分の座標軸（素数 $q$ で割り切れる方向）が差として浮かび上がる、という直積の幾何をそのまま使っている。比喩で言えば、二人の通訳に別々に訳させて突き合わせる方式で、一人だけが誤訳すると、誤訳の箇所からその通訳の担当範囲が割り出されてしまう。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
