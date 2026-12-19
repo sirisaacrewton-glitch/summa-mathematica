@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>量子誤り訂正 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/01-computing/04-quantum/07-error-correction.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 量子誤り訂正 {#acs:page-error-correction keywords="three-qubit bit-flip code, syndrome measurement Z1Z2 and Z2Z3, logical failure probability 3p^2 - 2p^3 < p for p < 1/2, phase-flip code by Hadamard conjugation, Pauli operators X^x Z^z and their commutation rule, stabilizer group, code space, syndrome, correctability condition: E^dagger F proportional to a stabilizer or anticommuting with a generator, discretization of errors by linearity, Shor nine-qubit code corrects every single-qubit error, degenerate errors, threshold theorem (cited), surface code below threshold 2024"}
+
+量子状態は、複製できず（\ref{acs:no-cloning}）、測定すると壊れ、しかも位相の誤りという古典にない種類の誤りや、連続的な大きさの誤りを受ける。このため、古典的な誤り訂正の「写しを取って多数決」はそのままは使えない。それでも量子誤り訂正は可能である。このページでは、三量子ビットのビット反転符号で基本的な仕組み（状態を読まずに誤りの種類だけを測る症候の測定）を示し、安定化子という代数的な枠組みで、誤りの集合が訂正できるための十分条件を証明する。この条件と線形性から、連続的な誤りも有限個のパウリ行列の誤りに「離散化」されることがわかる。最後に、ショアの九量子ビット符号が任意の一量子ビットの誤りを訂正することを証明する。
+
+## 記法と定義の確認 {#acs:sec-qec-notation}
+
+::: notation
+- 記法は \ref{acs:page-qubits-gates} と \ref{acs:page-entanglement-protocols} に従う。$X_{j},Y_{j},Z_{j}$ は第 $j$ 量子ビットに作用するパウリ行列（他は恒等行列）である。
+- $x,z\in\mathbb{F}_{2}^{n}$ について $X^{x}\defeq\prod_{j}X_{j}^{x_{j}}$、$Z^{z}\defeq\prod_{j}Z_{j}^{z_{j}}$ とする。$\lambda X^{x}Z^{z}$（$\lambda\in\{\pm1,\pm i\}$）の形の行列を $n$ 量子ビットの**パウリ作用素**という。その**重み**は $x_{j}=1$ または $z_{j}=1$ となる $j$ の個数である。
+- $x\cdot z$ は \ref{acs:page-oracle-algorithms} の $\mathbb{F}_{2}$ 上の内積である。
+:::
+
+## ビット反転符号 {#acs:sec-qec-bit-flip}
+
+::: definition ビット反転符号 {#acs:bit-flip-code keywords="encode alpha|0> + beta|1> as alpha|000> + beta|111>; measure Z1Z2 and Z2Z3 (syndrome) and apply the corresponding X" index="ビット反転符号|びっとはんてんふごう" refname="ビット反転符号"}
+一量子ビットの状態 $\alpha\lvert0\rangle+\beta\lvert1\rangle$ を、三量子ビットの状態 $\alpha\lvert000\rangle+\beta\lvert111\rangle$ に**符号化**する。訂正では、可換なエルミート行列 $Z_{1}Z_{2}$ と $Z_{2}Z_{3}$ の固有値 $\pm1$ の組（症候）を測定し、症候が $(-1,+1)$ なら $X_{1}$、$(-1,-1)$ なら $X_{2}$、$(+1,-1)$ なら $X_{3}$ を作用させ、$(+1,+1)$ なら何もしない。
+:::
+
+::: theorem ビット反転符号の訂正 {#acs:bit-flip-correct keywords="for E in {I, X1, X2, X3} the syndrome of E(alpha|000> + beta|111>) is deterministic and identifies E, and the correction restores the encoded state without learning alpha, beta; with independent flips of probability p the logical failure probability is 3p^2 - 2p^3, smaller than p iff p < 1/2" refname="ビット反転符号の訂正"}
+1. $E\in\{I,X_{1},X_{2},X_{3}\}$ について、$E(\alpha\lvert000\rangle+\beta\lvert111\rangle)$ の症候は確率 $1$ で決まった値をとり、四つの $E$ で互いに異なる。訂正の後の状態は $\alpha\lvert000\rangle+\beta\lvert111\rangle$ である。症候の測定は $\alpha,\beta$ について何の情報も与えない。
+2. 各量子ビットが独立に確率 $p$ で $X$ を受けるとき、訂正の後に符号化された状態が正しく戻らない確率は $3p^{2}-2p^{3}$ であり、$0<p<1/2$ ならこれは $p$ より小さい。
+:::
+
+::: proof
+**Step 1（1：症候）.** 【主張：誤りを受けた状態は症候の固有ベクトル。】 $Z_{1}Z_{2}$ は $\lvert abc\rangle$ に $(-1)^{a+b}$、$Z_{2}Z_{3}$ は $(-1)^{b+c}$ を掛ける。$X_{1}$ を受けた状態 $\alpha\lvert100\rangle+\beta\lvert011\rangle$ の二つの項は、どちらも $a+b\equiv1$、$b+c\equiv0$ なので、この状態は $Z_{1}Z_{2}$ の固有値 $-1$、$Z_{2}Z_{3}$ の固有値 $+1$ の固有ベクトルである。同様に、$I,X_{2},X_{3}$ を受けた状態の症候は $(+1,+1)$、$(-1,-1)$、$(+1,-1)$ である。固有ベクトルを測定すると、その固有値が確率 $1$ で得られ、状態は変わらない。
+
+**Step 2（1：訂正と情報）.** 【主張：訂正で元に戻り、測定結果は $\alpha,\beta$ によらない。】 症候は $E$ を一意に決め、決まった $E$ を再び作用させると $E^{2}=I$ から元の状態に戻る。症候の値は $E$ だけで決まり、$\alpha,\beta$ によらないので、測定から $\alpha,\beta$ について何もわからない。
+
+**Step 3（2）.** 【主張：失敗は二つ以上の反転。】 反転が一つ以下なら Step 1・2 で正しく戻る。反転が二つ（例えば $X_{1}X_{2}$）なら症候は $(+1,-1)$ で、$X_{3}$ が作用して $X_{1}X_{2}X_{3}$ が掛かった状態 $\alpha\lvert111\rangle+\beta\lvert000\rangle$ になり、三つなら症候は $(+1,+1)$ で、やはり $X_{1}X_{2}X_{3}$ が掛かったままになる。これは符号化された状態に論理的な $X$ を作用させたもので、一般に元とは異なる。よって失敗の確率は、二つ以上反転する確率 $3p^{2}(1-p)+p^{3}=3p^{2}-2p^{3}$ である。$3p^{2}-2p^{3}<p\iff2p^{2}-3p+1>0\iff(2p-1)(p-1)>0$ で、$0<p<1/2$ ではどちらの因数も負なので成り立つ。
+
+::: hypcheck
+- 誤りが一つ以下であることを 1 の仮定として使った。
+- 誤りが各量子ビットに独立に起こることを Step 3 の確率の計算で使った。相関のある誤りでは評価が変わる。
+- 症候の測定そのものに誤りがないことを仮定した（実際の装置ではこれも誤りうる）。
+:::
+:::
+
+::: example 確率 1% の反転 {#acs:ex-bit-flip-001 keywords="p = 0.01 gives logical failure 3p^2 - 2p^3 = 0.000298"}
+$p=0.01$ なら、失敗の確率は $3\cdot10^{-4}-2\cdot10^{-6}=0.000298$ で、符号化しない場合の $0.01$ の約 $1/34$ になる。
+:::
+
+::: intuition
+症候の測定は「各量子ビットの値」ではなく「隣どうしの値が等しいか」だけを尋ねる。符号化された状態の二つの項 $\lvert000\rangle$ と $\lvert111\rangle$ は、この質問に同じ答えを返すので、重ね合わせは壊れない。一方、どこで反転が起きたかは答えに現れる。量子誤り訂正の要点は、情報を見ずに、誤りだけを見ることである。
+:::
+
+## パウリ作用素と安定化子 {#acs:sec-qec-stabilizer}
+
+::: lemma パウリ作用素の交換関係 {#acs:pauli-commutation keywords="X^x Z^z and X^{x'} Z^{z'} commute if x.z' + z.x' = 0 and anticommute otherwise; each Pauli operator squares to a multiple of I and Hermitian ones have eigenvalues +-1" refname="パウリ作用素の交換関係"}
+$P=X^{x}Z^{z}$、$Q=X^{x'}Z^{z'}$ について、$x\cdot z'+z\cdot x'=0$ なら $PQ=QP$、$=1$ なら $PQ=-QP$ である。
+:::
+
+::: proof
+**Step 1（一量子ビット）.** 【主張：$ZX=-XZ$。】 行列の積で $XZ=\begin{pmatrix}0&-1\\1&0\end{pmatrix}$、$ZX=\begin{pmatrix}0&1\\-1&0\end{pmatrix}$ なので $ZX=-XZ$ である。異なる量子ビットに作用する行列は可換である。
+
+**Step 2（入れ替えの符号）.** 【主張：符号は入れ替えた $X$ と $Z$ の組の偶奇。】 $PQ$ を $QP$ の順に並べ替えるには、$P$ の $Z_{j}^{z_{j}}$ を $Q$ の $X_{j}^{x'_{j}}$ の前後で入れ替え、$Q$ の $Z_{j}^{z'_{j}}$ を $P$ の $X_{j}^{x_{j}}$ と入れ替える必要があり、同じ量子ビットで $X$ と $Z$ を入れ替えるたびに符号が $-1$ になる（Step 1）。入れ替えの回数は $\sum_{j}(z_{j}x'_{j}+x_{j}z'_{j})$ で、その偶奇が $x\cdot z'+z\cdot x'$ である。
+:::
+
+::: definition 安定化子符号 {#acs:stabilizer-code keywords="an abelian group S of Hermitian Pauli operators not containing -I, generated by g_1..g_k; code space C = {psi : g psi = psi for all g in S}; the syndrome of a Pauli E is the vector of signs s_i with E g_i = s_i g_i E" index="安定化子|あんていかし, 安定化子符号|あんていかしふごう" refname="安定化子符号"}
+互いに可換なエルミートのパウリ作用素 $g_{1},\dots,g_{k}$ が生成する群 $S$ が $-I$ を含まないとき、$S$ を**安定化子**といい、$C\defeq\{\psi:g\psi=\psi\ (g\in S)\}$ を**符号空間**という。パウリ作用素 $E$ について、$Eg_{i}=s_{i}g_{i}E$（$s_{i}\in\{\pm1\}$、\ref{acs:pauli-commutation}）となる符号の組 $\sigma(E)\defeq(s_{1},\dots,s_{k})$ を $E$ の**症候**という。
+:::
+
+::: theorem 訂正可能性の十分条件 {#acs:stabilizer-correctable keywords="if for all E, F in a set of Pauli errors, E^dagger F is lambda s with s in S or anticommutes with some generator, then measuring the generators and applying E_sigma^dagger for a chosen error of syndrome sigma corrects every linear combination of errors from the set; continuous errors are discretized" refname="訂正可能性の十分条件"}
+$\mathcal{E}$ をパウリ作用素の集合で、すべての $E,F\in\mathcal{E}$ について、(a) $E^{\dagger}F=\lambda s$（$s\in S$、$\lambda\in\{\pm1,\pm i\}$）であるか、(b) $E^{\dagger}F$ がある $g_{i}$ と反可換であるか、のどちらかが成り立つとする。症候 $\sigma$ ごとに $\sigma(E_{\sigma})=\sigma$ となる $E_{\sigma}\in\mathcal{E}$ を一つ選んでおく。$\psi\in C$（$\lVert\psi\rVert=1$）と、$\mathcal{E}$ の元の線形結合 $A=\sum_{E\in\mathcal{E}}c_{E}E$ について、$A\psi\ne0$ とする。$A\psi/\lVert A\psi\rVert$ について $g_{1},\dots,g_{k}$ を測定して症候 $\sigma$ を得たのち $E_{\sigma}^{\dagger}$ を作用させると、状態は（大域位相を除いて）$\psi$ になる。
+:::
+
+::: proof
+**Step 1（誤りを受けた状態の症候）.** 【主張：$E\psi$ は各 $g_{i}$ の固有値 $s_{i}$ の固有ベクトル。】 $g_{i}E\psi=s_{i}Eg_{i}\psi=s_{i}E\psi$（$g_{i}\psi=\psi$）である。$g_{i}$ はエルミートかつユニタリなので $g_{i}^{2}=g_{i}g_{i}^{\dagger}=I$ で、固有値は $\pm1$ であり、異なる固有値の固有空間は直交する。
+
+**Step 2（同じ症候の誤りは同じ状態を作る）.** 【主張：$\sigma(E)=\sigma(F)$ なら $F\psi=\lambda E\psi$（$\lvert\lambda\rvert=1$）。】 $\sigma(E)=\sigma(F)$ なら、$E^{\dagger}F$ はすべての $g_{i}$ と可換である（符号が二回掛かって打ち消す）。よって (b) は成り立たず、(a) から $E^{\dagger}F=\lambda s$ で、$s\psi=\psi$ なので $E^{\dagger}F\psi=\lambda\psi$ である。$E$ はユニタリ（パウリ作用素）なので $F\psi=\lambda E\psi$ である。
+
+**Step 3（症候ごとの分解）.** 【主張：$A\psi=\sum_{\sigma}d_{\sigma}E_{\sigma}\psi$。】 $A\psi=\sum_{E}c_{E}E\psi$ の項を症候ごとにまとめ、Step 2 で各 $E\psi$ を $\lambda_{E}E_{\sigma(E)}\psi$ に置き換えると、$d_{\sigma}\defeq\sum_{E:\sigma(E)=\sigma}c_{E}\lambda_{E}$ として主張を得る。Step 1 から、異なる $\sigma$ の $E_{\sigma}\psi$ は $g_{1},\dots,g_{k}$ の同時固有空間のうち異なるものに属し、互いに直交する。
+
+**Step 4（測定と訂正）.** 【主張：症候 $\sigma$ を得た後の状態は $E_{\sigma}\psi$ の位相倍。】 $g_{1},\dots,g_{k}$ を測定することは、同時固有空間への射影測定である。Step 3 の分解で、症候 $\sigma$ の同時固有空間への射影は $d_{\sigma}E_{\sigma}\psi$ なので、$\sigma$ が得られたとき（$d_{\sigma}\ne0$）の状態は $d_{\sigma}E_{\sigma}\psi/\lvert d_{\sigma}\rvert$ である（$\lVert E_{\sigma}\psi\rVert=1$）。$E_{\sigma}^{\dagger}$ を作用させると $(d_{\sigma}/\lvert d_{\sigma}\rvert)\psi$ で、大域位相を除いて $\psi$ である。
+
+::: hypcheck
+- 条件 (a)・(b) を Step 2 で使った。(a) を満たす異なる誤り（$E\ne F$ で $E^{\dagger}F\in S$）は同じ症候をもつが同じ訂正で直る。このような誤りを**縮退した**誤りという。
+- 生成元の可換性を Step 1（同時固有空間の存在）と Step 4（同時に測定できること）で使った。
+- $A$ が $\mathcal{E}$ の線形結合であることを Step 3 で使った。$A$ は連続的なパラメータをもってよく、ユニタリでなくてもよい。
+:::
+:::
+
+::: intuition
+誤りの行列 $A$ が連続的でも、それをパウリ作用素の線形結合に展開すれば、症候の測定が状態を「どれか一つのパウリ誤りを受けた状態」に射影する。連続的な誤りが、測定によって離散的な誤りの一つに確定し、その誤りは訂正できる。これが、アナログな誤りを受ける量子状態をデジタルに守れる理由である。
+:::
+
+## ショアの九量子ビット符号 {#acs:sec-qec-shor}
+
+::: definition ショアの符号 {#acs:shor-code keywords="nine qubits in three blocks; stabilizer generated by Z1Z2, Z2Z3, Z4Z5, Z5Z6, Z7Z8, Z8Z9, X1...X6, X4...X9; |0_L> = (|000> + |111>)^{tensor 3}/(2 sqrt2), |1_L> = (|000> - |111>)^{tensor 3}/(2 sqrt2)" index="ショアの符号|しょあのふごう" refname="ショアの符号"}
+九量子ビットを三つのブロック $\{1,2,3\},\{4,5,6\},\{7,8,9\}$ に分け、次の八つのパウリ作用素が生成する群を $S$ とする：各ブロック $\{3b+1,3b+2,3b+3\}$（$b=0,1,2$）の $Z_{3b+1}Z_{3b+2}$ と $Z_{3b+2}Z_{3b+3}$、および $X_{1}\cdots X_{6}$ と $X_{4}\cdots X_{9}$。論理的な状態を次で定める。
+
+$$
+\lvert0_{L}\rangle\defeq\frac{(\lvert000\rangle+\lvert111\rangle)^{\otimes3}}{2\sqrt2},\qquad\lvert1_{L}\rangle\defeq\frac{(\lvert000\rangle-\lvert111\rangle)^{\otimes3}}{2\sqrt2}.
+$$
+:::
+
+::: theorem ショアの符号は任意の一量子ビットの誤りを訂正する {#acs:shor-code-corrects keywords="S is abelian without -I, |0_L>, |1_L> lie in the code space, and the set {I} together with X_j, Y_j, Z_j satisfies the correctability condition: a Pauli of weight <= 2 commuting with all generators is proportional to I or to Z_i Z_j within one block, which lies in S; hence every error acting on one qubit is corrected" refname="ショアの符号は任意の一量子ビットの誤りを訂正する"}
+1. 八つの生成元は互いに可換で、$S$ は $-I$ を含まず、$\alpha\lvert0_{L}\rangle+\beta\lvert1_{L}\rangle$ は符号空間に属する。
+2. $\mathcal{E}\defeq\{I\}\cup\{X_{j},Y_{j},Z_{j}:1\le j\le9\}$ は \ref{acs:stabilizer-correctable} の条件を満たす。
+3. したがって、一つの量子ビットだけに作用する任意の $2\times2$ 行列の誤り（を他の量子ビットの恒等行列とテンソル積したもの）$A$ は、$A\psi\ne0$ である限り訂正できる。
+:::
+
+::: proof
+**Step 1（1：可換性）.** 【主張：生成元は可換。】 $Z$ 型どうし、$X$ 型どうしは可換である。$Z_{i}Z_{j}$（同じブロック）と $X_{1}\cdots X_{6}$ または $X_{4}\cdots X_{9}$ は、重なる量子ビットの数が $0$ か $2$ なので、\ref{acs:pauli-commutation} により可換である。
+
+**Step 2（1：$-I$ を含まない）.** 【主張：$S$ の元は $\pm X^{x}Z^{z}$ の形で、$-I$ になる積はない。】 生成元はどれも符号が $+1$ で、$X$ 型と $Z$ 型の生成元が可換なので、$S$ の任意の元は $X$ 型の生成元の積と $Z$ 型の生成元の積の積 $X^{x}Z^{z}$（符号 $+1$）と書ける。これが $\pm I$ になるのは $x=z=0$ のときで、そのとき元は $+I$ である。
+
+**Step 3（1：論理的な状態）.** 【主張：$\lvert0_{L}\rangle,\lvert1_{L}\rangle$ は生成元で固定される。】 $Z$ 型の生成元は各ブロックの $\lvert000\rangle$ と $\lvert111\rangle$ をどちらも固定する。$X_{1}\cdots X_{6}$ は第一・第二ブロックの $\lvert000\rangle\pm\lvert111\rangle$ をそれぞれ $\lvert111\rangle\pm\lvert000\rangle=\pm(\lvert000\rangle\pm\lvert111\rangle)$ に移し、符号が二回掛かるので両方の論理的な状態を固定する。$X_{4}\cdots X_{9}$ も同様である。線形性から重ね合わせも固定される。
+
+**Step 4（2：重みの小さい作用素）.** 【主張：重み $2$ 以下のパウリ作用素 $P\propto X^{x}Z^{z}$ がすべての生成元と可換なら、$P\propto I$ か、$P\propto Z_{i}Z_{j}$（同じブロック）で、後者は $S$ の元。】 $Z_{3b+1}Z_{3b+2}$ と $Z_{3b+2}Z_{3b+3}$ と可換であることは、\ref{acs:pauli-commutation} により $x_{3b+1}=x_{3b+2}=x_{3b+3}$ と同値である。重みが $2$ 以下なので各ブロックで $x$ は $000$ で、$x=0$ である。次に、各ブロックの $z$ の成分の和を $\pi_{b}\in\mathbb{F}_{2}$ とすると、$X_{1}\cdots X_{6}$、$X_{4}\cdots X_{9}$ と可換であることは $\pi_{0}+\pi_{1}=0$、$\pi_{1}+\pi_{2}=0$ と同値である。$\pi_{0}=\pi_{1}=\pi_{2}=1$ には重み $3$ 以上が必要なので、すべて $0$ で、$z$ は各ブロックで偶数の重みをもつ。重みが $2$ 以下なので、$z=0$ か、ある一つのブロックの二つの量子ビットだけで $z_{i}=z_{j}=1$ である。後者の $Z_{i}Z_{j}$ はそのブロックの $Z$ 型の生成元の積（$Z_{3b+1}Z_{3b+3}=(Z_{3b+1}Z_{3b+2})(Z_{3b+2}Z_{3b+3})$）で $S$ の元である。
+
+**Step 5（2：条件の確認）.** 【主張：(a) か (b) が成り立つ。】 $E,F\in\mathcal{E}$ について、$E^{\dagger}F$ は重み $2$ 以下のパウリ作用素の定数倍である（$Y=iXZ$ を使う）。すべての生成元と可換なら、Step 4 により $E^{\dagger}F=\lambda s$（$s\in S$）で (a) が成り立ち、そうでなければある生成元と反可換で (b) が成り立つ（\ref{acs:pauli-commutation} により、可換でなければ反可換）。
+
+**Step 6（3）.** 【主張：一量子ビットの任意の誤りは $\mathcal{E}$ の線形結合。】 第 $j$ 量子ビットの $2\times2$ 行列は、\ref{acs:pauli-twirl} の証明の Step 1 により $I,X,Y,Z$ の線形結合で、$A=c_{0}I+c_{1}X_{j}+c_{2}Y_{j}+c_{3}Z_{j}$ と書ける。\ref{acs:stabilizer-correctable} を適用すればよい。
+:::
+
+::: intuition
+ショアの符号は二段の繰り返し符号である。各ブロックの中の三量子ビットはビット反転符号として $X$ 誤りを見張り、三つのブロックの間の符号の関係は位相反転符号として $Z$ 誤りを見張る。同じブロック内の二つの量子ビットの $Z$ 誤りは区別できないが、どちらも同じ訂正で直る（縮退）ので問題にならない。
+:::
+
+## 実験との整合と反証可能性 {#acs:sec-qec-evidence}
+
+文献の情報は 2026-12-19 にウェブ検索で確かめた範囲で書き、確認の範囲を明記した。
+
+**モデルの帰結.** \ref{acs:bit-flip-correct} の 2 は、物理的な誤り率が一定の値（この例では $1/2$）より小さければ、符号化によって論理的な誤り率が下がることを示す。より一般に、符号の距離を大きくし、誤りに耐える方法でゲートと測定を行えば、物理的な誤り率がある閾値より小さい限り、論理的な誤り率を任意に小さくできることが知られている（閾値定理。**ここでは証明しない**）。その場合、符号の距離を大きくするごとに論理的な誤り率が一定の比で下がることが予測される。
+
+**文献.** P. W. Shor, "Scheme for reducing decoherence in quantum computer memory"（Physical Review A 52, 1995）は、各量子ビットに独立に作用するデコヒーレンスのもとで、量子メモリーの情報への影響を減らす方法を示した。D. Gottesman の博士論文 "Stabilizer codes and quantum error correction"（カリフォルニア工科大学、1997 年、arXiv: quant-ph/9705052）は、安定化子の形式を展開し、九量子ビット符号の安定化子も扱っている（いずれも書誌情報と要旨・目次で確認）。
+
+**閾値以下の動作の実験.** Google Quantum AI らの "Quantum error correction below the surface code threshold"（Nature、2024 年 12 月、arXiv: 2408.13687）は、超伝導の量子ビットのプロセッサーで表面符号を動作させ、符号の距離を $2$ 増やすごとに論理的な誤り率が $\Lambda=2.14\pm0.02$ 倍小さくなったこと、距離 $7$（$101$ 量子ビット）の符号で誤り訂正の一周期あたりの誤り $0.143\%\pm0.003\%$ を得たことを報告している。また、距離 $29$ までの繰り返し符号の実験では、およそ一時間に一回起こるまれな相関のある誤りが性能を制限した、としている（arXiv の要旨と二次資料で確認）。距離とともに誤りが指数的に下がることは閾値定理の予測と整合し、相関のある誤りは独立な誤りの模型（\ref{acs:bit-flip-correct} の仮定）の外にある現象である。
+
+**議論の分かれる点.** 大規模な誤り訂正に必要な物理量子ビットの数と、どの符号（表面符号、量子 LDPC 符号など）が最も有利かについては、研究が進行中で見解が分かれている。
+
+## 問題 {#acs:sec-qec-problems}
+
+::: problem {#acs:prob-qec-phase-flip}
+状態を $\alpha\lvert{+}{+}{+}\rangle+\beta\lvert{-}{-}{-}\rangle$ に符号化する位相反転符号について、安定化子の生成元を求め、$Z_{1},Z_{2},Z_{3}$ の誤りが訂正できることを示せ。
+:::
+
+::: solution
+$H^{\otimes3}$ でビット反転符号と移り合う。$HZH=X$、$HXH=Z$ から、生成元は $H^{\otimes3}(Z_{1}Z_{2})H^{\otimes3}=X_{1}X_{2}$ と $X_{2}X_{3}$ である。誤り $Z_{j}$ は $H^{\otimes3}$ で $X_{j}$ に移るので、\ref{acs:bit-flip-correct} の 1 から訂正できる。\ref{acs:stabilizer-correctable} の形で言えば、$Z_{i}Z_{j}$（$i\ne j$）は $X_{1}X_{2}$ か $X_{2}X_{3}$ の少なくとも一方と反可換で、条件 (b) が成り立つ。
+:::
+
+::: problem {#acs:prob-qec-two-errors}
+ショアの符号で、$X_{1}X_{4}$（異なるブロックの二つのビット反転）は訂正できるが、$X_{1}X_{2}$ を $I$ と同じ扱いにはできないことを、症候で説明せよ（$\mathcal{E}$ を $\{I,X_{1}X_{4}\}$ や $\{I,X_{1}X_{2}\}$ に変えて考えよ）。
+:::
+
+::: solution
+$X_{1}X_{4}$ は $Z_{1}Z_{2}$ と $Z_{4}Z_{5}$ と反可換なので、症候は $I$ と異なり、条件 (b) が成り立つ。$\mathcal{E}=\{I,X_{1}X_{4}\}$ は条件を満たし、訂正できる。$X_{1}X_{2}$ は $Z_{2}Z_{3}$ と反可換（重なりは第二量子ビットの一つ）で症候は $I$ と異なるので、$\{I,X_{1}X_{2}\}$ も条件を満たす。ただし、$X_{1}X_{2}$ の症候は $X_{3}$ の症候（$Z_{2}Z_{3}$ だけと反可換）と同じで、$X_{3}^{\dagger}X_{1}X_{2}=X_{1}X_{2}X_{3}$ は $S$ の元でもなく、どの生成元とも可換なので、$\{X_{3},X_{1}X_{2}\}$ は条件を満たさない。一つの誤りと二つの誤りを同時に訂正することはできない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{acs:stabilizer-correctable} は誤り $A$ がユニタリであることを使わず、一般の線形写像でよい（ただし $A\psi\ne0$）。\ref{acs:shor-code-corrects} の Step 4 は「重み $2$ 以下」だけを使い、$E,F$ が一量子ビットの誤りであることはその形でしか使っていない。
+
+**変形と一般化.** \ref{acs:stabilizer-correctable} の条件は、一般の誤りについてのクニル–ラフラムの条件「$PE^{\dagger}FP=c_{EF}P$（$P$ は符号空間への射影）」の特別な場合で、クニル–ラフラムの条件は訂正可能性の必要十分条件であることが知られている（ここでは証明しない）。重み $t$ 以下の誤りを訂正できる符号は、重み $2t$ 以下の作用素について同じ議論が成り立つ符号である。五量子ビットで任意の一量子ビットの誤りを訂正する符号が知られており、それが最小であることも知られている（量子ハミング限界。ここでは証明しない）。
+
+**高い視点から.** 安定化子符号は、$\mathbb{F}_{2}^{2n}$ の上の古典的な線形符号で、シンプレクティック形式 $\langle(x,z),(x',z')\rangle=x\cdot z'+z\cdot x'$ について自己直交なもの（等方的な部分空間）と一対一に対応する。\ref{acs:pauli-commutation} はこの対応の要で、パウリ作用素の非可換性が、シンプレクティック形式として線形代数に取り込まれている。訂正可能性は、誤りの差が「等方的な部分空間の直交補空間に入るが部分空間そのものには入らない」ことがない、という条件になる。比喩で言えば、量子誤り訂正は、手紙の中身を読まずに封筒の形の歪みだけを測って直す郵便局員の仕事であり、安定化子はその封筒の形を決める型紙である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
