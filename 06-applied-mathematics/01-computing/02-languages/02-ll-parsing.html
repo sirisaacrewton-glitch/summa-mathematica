@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LL(1) 構文解析 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/01-computing/02-languages/02-ll-parsing.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# LL(1) 構文解析 {#acs:page-ll-parsing keywords="end marker $, nullable, FIRST and FOLLOW sets, predict set of a rule, LL(1) grammar, predictive parser with a stack and one symbol of lookahead, the parser accepts exactly L(G) and follows the unique leftmost derivation, LL(1) grammars have unique leftmost derivations, upper bounds for FOLLOW by closure conditions, left recursion violates LL(1), expression grammar E -> T E', E' -> + T E' | epsilon, T -> F T', T' -> * F T' | epsilon, F -> (E) | a is LL(1), recursive descent, GCC hand-written recursive descent parsers"}
+
+\ref{acs:page-grammars} で、曖昧でない文法なら文字列から構文木が一意に決まることを見た。しかし、その木を実際に効率よく見つけるには、もう一段の工夫が要る。このページでは、入力を左から一文字ずつ読み、「次の一文字」だけを見てどの規則を使うかを決める予測構文解析器を定義する。それがうまく働くための文法の条件（LL(1) 条件）を FIRST 集合と FOLLOW 集合で述べ、条件を満たす文法では、構文解析器が受理する列はちょうど文法の言語であり、しかもその列の最左導出がただ一つであることを証明する。左再帰をもつ文法は LL(1) でないことも示し、算術式の文法を書き換えて LL(1) にした例を確かめる。
+
+## 記法と定義の確認 {#acs:sec-ll-notation}
+
+::: notation
+- 文脈自由文法 $G=(V,\Sigma,R,S)$、$\Rightarrow$、$\Rightarrow^{\ast}$、最左の一段 $\Rightarrow_{\mathrm{lm}}$ は \ref{comp:cfg} の定義に従う。このページでは ε 規則（$A\to\varepsilon$）を許す。
+- 入力の終わりを表す記号 $\$\notin V\cup\Sigma$ を用意し、$\Sigma_{\$}\defeq\Sigma\cup\{\$\}$ とする。$\$$ は終端記号として扱い、$S\$$ から導出される列を考える。
+- $\alpha\in(V\cup\Sigma_{\$})^{\ast}$ について、$\alpha$ の最初の文字を $\mathrm{hd}(\alpha)$ と書く（$\alpha$ が空でないとき）。
+:::
+
+## FIRST・FOLLOW と LL(1) 文法 {#acs:sec-ll-first-follow}
+
+::: definition FIRST と FOLLOW {#acs:first-follow keywords="nullable(alpha) iff alpha =>* epsilon; FIRST(alpha) = {a in Sigma_$ : alpha =>* a beta}; FOLLOW(A) = {a in Sigma_$ : S$ =>* beta A a gamma}; predict set PREDICT(A -> alpha) = FIRST(alpha) together with FOLLOW(A) when alpha is nullable; G is LL(1) if distinct rules for the same variable have disjoint predict sets" index="FIRST 集合|ふぁーすとしゅうごう, FOLLOW 集合|ふぉろーしゅうごう, LL(1) 文法|えるえるわんぶんぽう" refname="FIRST と FOLLOW"}
+$\alpha\in(V\cup\Sigma_{\$})^{\ast}$、$A\in V$ について次のように定める。
+- $\alpha$ が**空になりうる**とは、$\alpha\Rightarrow^{\ast}\varepsilon$ のことをいう。
+- $\mathrm{FIRST}(\alpha)\defeq\{a\in\Sigma_{\$}\mid\alpha\Rightarrow^{\ast}a\beta\text{ となる }\beta\text{ がある}\}$。
+- $\mathrm{FOLLOW}(A)\defeq\{a\in\Sigma_{\$}\mid S\$\Rightarrow^{\ast}\beta Aa\gamma\text{ となる }\beta,\gamma\text{ がある}\}$。
+- 規則 $A\to\alpha$ の**予測集合** $\mathrm{PRED}(A\to\alpha)$ は、$\alpha$ が空になりえなければ $\mathrm{FIRST}(\alpha)$、空になりうれば $\mathrm{FIRST}(\alpha)\cup\mathrm{FOLLOW}(A)$ とする。
+
+同じ変数 $A$ の異なる二つの規則の予測集合がつねに交わらないとき、$G$ は **LL(1) 文法**であるという。
+:::
+
+::: intuition
+$\mathrm{FIRST}(\alpha)$ は「$\alpha$ から作られる列の先頭に来うる文字」、$\mathrm{FOLLOW}(A)$ は「$A$ の直後に来うる文字」である。変数 $A$ を展開しなければならない時点で次の入力の文字が $a$ なら、使える規則は $a$ を先頭に作れるもの、あるいは空になって $A$ の後ろに $a$ を譲れるものに限られる。それがつねに一つに絞れるのが LL(1) 文法である。
+:::
+
+::: lemma FIRST の基本性質 {#acs:first-basic keywords="if beta =>* beta' then FIRST(beta') is contained in FIRST(beta); FIRST(alpha beta) is FIRST(alpha) together with FIRST(beta) if alpha is nullable; if alpha beta =>* a delta then either alpha =>* a delta' or alpha is nullable and beta =>* a delta''" refname="FIRST の基本性質"}
+1. $\beta\Rightarrow^{\ast}\beta'$ なら $\mathrm{FIRST}(\beta')\subset\mathrm{FIRST}(\beta)$ である。
+2. $\alpha\beta\Rightarrow^{\ast}u$（$u\in\Sigma_{\$}^{\ast}$）なら、$u=u_{1}u_{2}$、$\alpha\Rightarrow^{\ast}u_{1}$、$\beta\Rightarrow^{\ast}u_{2}$ と分けられる。
+3. $\mathrm{FIRST}(\alpha\beta)\subset\mathrm{FIRST}(\alpha)\cup\mathrm{FIRST}(\beta)$ で、$\alpha$ が空になりえなければ $\mathrm{FIRST}(\alpha\beta)\subset\mathrm{FIRST}(\alpha)$ である。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：導出をつなげる。】 $\beta'\Rightarrow^{\ast}a\gamma$ なら $\beta\Rightarrow^{\ast}\beta'\Rightarrow^{\ast}a\gamma$ である。
+
+**Step 2（2）.** 【主張：分割。】 \ref{acs:derivation-tree} の 1 の証明は ε 規則の有無を使っていないので、記号の列 $\alpha\beta$ に使えば、$u$ は $\alpha$ の各記号の部分と $\beta$ の各記号の部分に分かれ、前半をつなげたものを $u_{1}$、後半を $u_{2}$ とすればよい（各記号の導出を順に行えば $\alpha\Rightarrow^{\ast}u_{1}$、$\beta\Rightarrow^{\ast}u_{2}$）。
+
+**Step 3（3）.** 【主張：先頭の文字の出どころ。】 $\alpha\beta\Rightarrow^{\ast}a\gamma$ とする。$\Rightarrow$ は文脈によらず、記号の列 $\alpha\beta$ の各記号から独立に導出されるので、2 と同じ分割の議論を（終端記号の列に限らず）使うと、$a\gamma=u_{1}u_{2}$、$\alpha\Rightarrow^{\ast}u_{1}$、$\beta\Rightarrow^{\ast}u_{2}$ である。$u_{1}$ が空でなければ $\mathrm{hd}(u_{1})=a$ で $a\in\mathrm{FIRST}(\alpha)$、空なら $\alpha$ は空になりえて $a\in\mathrm{FIRST}(\beta)$ である。
+
+::: hypcheck
+- Step 3 の分割は、\ref{acs:derivation-tree} の 1 の証明が導出の行き先が終端記号の列であることを実際には使っていない（各段で書き換えた記号がどの $Y_{i}$ に由来するかを追跡するだけ）ことによる。
+:::
+:::
+
+## 予測構文解析器 {#acs:sec-ll-parser}
+
+::: definition 予測構文解析器 {#acs:predictive-parser keywords="configuration (remaining input y$, stack gamma); start (w$, S$); match: top terminal equal to next input symbol is popped and consumed; expand: top variable A with next input a is replaced by alpha for the unique rule with a in PRED(A -> alpha); accept at ($, $); otherwise reject" index="予測構文解析|よそくこうぶんかいせき, 再帰下降構文解析|さいきかこうこうぶんかいせき" refname="予測構文解析器"}
+LL(1) 文法 $G$ と入力 $w\in\Sigma^{\ast}$ について、様相を（残りの入力 $y\in\Sigma^{\ast}\$$、スタック $\gamma\in(V\cup\Sigma_{\$})^{\ast}$）の組とし、$(w\$,S\$)$ から始めて次の操作を繰り返す（スタックの先頭を左に書く）。
+- **照合**：$\gamma=b\gamma'$（$b\in\Sigma_{\$}$）で $\mathrm{hd}(y)=b$ なら、$(y,\gamma)$ を $(y',\gamma')$（$y=by'$）にする。ただし $b=\$$ なら受理して止まる。
+- **展開**：$\gamma=A\gamma'$（$A\in V$）で、$\mathrm{hd}(y)\in\mathrm{PRED}(A\to\alpha)$ となる規則 $A\to\alpha$ があれば（LL(1) 条件からそれは高々一つ）、$(y,\alpha\gamma')$ にする。
+- それ以外の場合は拒否して止まる。
+:::
+
+::: intuition
+スタックには「これから読むべきものの予定」が積まれている。予定の先頭が文字なら入力と照らし合わせ、変数なら次の一文字を見て展開の仕方を決める。これを関数の呼び出しで書いたものが、手書きの構文解析器でよく使われる再帰下降構文解析である。
+:::
+
+::: theorem 予測構文解析器の正しさ {#acs:ll-correct keywords="for an LL(1) grammar, if S$ =>lm* x A gamma =>lm x alpha gamma =>lm* x y with y = a y' then a is in PRED(A -> alpha); hence every leftmost derivation of w$ from S$ is the run of the predictive parser, leftmost derivations are unique, and the parser accepts w iff w in L(G)" refname="予測構文解析器の正しさ"}
+$G$ を LL(1) 文法とする。
+1. （予測の補題）$x\in\Sigma^{\ast}$、$y\in\Sigma^{\ast}\$$ について、最左導出 $S\$\Rightarrow_{\mathrm{lm}}^{\ast}xA\gamma\Rightarrow_{\mathrm{lm}}x\alpha\gamma\Rightarrow_{\mathrm{lm}}^{\ast}xy$（二段目で規則 $A\to\alpha$ を使う）があれば、$\mathrm{hd}(y)\in\mathrm{PRED}(A\to\alpha)$ である。
+2. 各 $w\in\Sigma^{\ast}$ について、$S\$$ から $w\$$ への最左導出は高々一つである。
+3. 予測構文解析器が $w$ を受理することは、$w\in L(G)$ と同値である。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：先頭の文字は $\alpha$ から来るか、$\alpha$ が消えて後ろから来る。】 $a\defeq\mathrm{hd}(y)$ とする（$y$ は $\$$ で終わるので空でない）。$\alpha\gamma\Rightarrow^{\ast}y$ に \ref{acs:first-basic} の 2 を使うと、$y=u_{1}u_{2}$、$\alpha\Rightarrow^{\ast}u_{1}$、$\gamma\Rightarrow^{\ast}u_{2}$ である。$u_{1}$ が空でなければ $a=\mathrm{hd}(u_{1})\in\mathrm{FIRST}(\alpha)$ である。$u_{1}$ が空なら $\alpha$ は空になりえて、$u_{2}=y=ay'$ である。このとき $S\$\Rightarrow^{\ast}xA\gamma\Rightarrow^{\ast}xAay'$ なので $a\in\mathrm{FOLLOW}(A)$ である。いずれの場合も $a\in\mathrm{PRED}(A\to\alpha)$ である。
+
+**Step 2（2）.** 【主張：最左導出の各段は一つに決まる。】 $S\$$ から $w\$$ への二つの最左導出が、ある段まで一致し、その段の列が $xA\gamma$（$x\in\Sigma^{\ast}$）だったとする。次の段で使う規則を $A\to\alpha$、$A\to\alpha'$ とすると、最終的な列は $w\$=xy$ なので、1 から $\mathrm{hd}(y)$ は両方の予測集合に属し、LL(1) 条件から $\alpha=\alpha'$ である。最左導出では列の書き換える位置が一つに決まるので、二つの導出は次の段も一致し、帰納法からすべての段で一致する。導出の終わり（終端記号だけの列）も一致する。
+
+**Step 3（3：受理なら言語に属する）.** 【主張：不変条件 $S\$\Rightarrow_{\mathrm{lm}}^{\ast}x\gamma$。】 構文解析器の様相 $(y,\gamma)$ で、それまでに読んだ入力を $x$（$w\$=xy$）とする。「$S\$\Rightarrow_{\mathrm{lm}}^{\ast}x\gamma$」が保たれることを示す。初めは $x=\varepsilon$、$\gamma=S\$$ で成り立つ。照合では $x\gamma$ は変わらない（$b$ が $x$ の側に移るだけ）。展開では $x A\gamma'\Rightarrow_{\mathrm{lm}}x\alpha\gamma'$（$x$ は終端記号だけなので最左の一段）である。受理するとき $\gamma=\$$、$y=\$$ なので $S\$\Rightarrow^{\ast}w\$$ で、\ref{acs:first-basic} の 2 から $S\Rightarrow^{\ast}w$、すなわち $w\in L(G)$ である。
+
+**Step 4（3：言語に属するなら受理）.** 【主張：構文解析器は最左導出をなぞる。】 $w\in L(G)$ なら、\ref{comp:leftmost-derivation} から最左導出 $S\Rightarrow_{\mathrm{lm}}^{\ast}w$ があり、各列の後ろに $\$$ を付ければ $S\$\Rightarrow_{\mathrm{lm}}^{\ast}w\$$ である。その列を $x_{i}\gamma_{i}$（$x_{i}\in\Sigma^{\ast}$、$\gamma_{i}$ は空か変数で始まる、または $\$$ だけ）と書く。構文解析器が、照合を何回か行った後に様相 $(y_{i},\gamma_{i})$（$w\$=x_{i}y_{i}$）に達することを $i$ についての帰納法で示す。$\gamma_{i}=A\gamma'$ なら、次の段で使う規則 $A\to\alpha$ について 1 から $\mathrm{hd}(y_{i})\in\mathrm{PRED}(A\to\alpha)$ なので、構文解析器はまさにこの規則で展開し、続いて $\alpha\gamma'$ の先頭の終端記号の並び（$x_{i+1}$ の $x_{i}$ より後の部分）を照合して $(y_{i+1},\gamma_{i+1})$ に達する。最後の列 $w\$$ では $\gamma=\$$、$y=\$$ で、照合により受理する。
+
+::: hypcheck
+- Step 2 と Step 4 で LL(1) 条件を使った（展開の規則が次の一文字で一つに決まること）。
+- Step 4 は \ref{comp:leftmost-derivation}（最左導出の存在）を使う。その補題は ε 規則の有無によらずに示されている。
+- 構文解析器が $w\notin L(G)$ で必ず停止することはここでは示していない（拒否で止まるか、照合をせずに展開を無限に続けるかのどちらかで、いずれにせよ受理しない）。
+:::
+:::
+
+::: intuition
+LL(1) 文法では、正しい最左導出の各段の選択が、すでに読んだ部分と次の一文字だけで決まってしまう。構文解析器は、その強制された選択をそのまま実行しているだけなので、正しい導出があれば必ずそれを見つけ、なければ受理できない。副産物として、最左導出の一意性、すなわち文法が曖昧でないことも得られる。
+:::
+
+## FOLLOW の評価と左再帰 {#acs:sec-ll-tools}
+
+::: proposition FOLLOW の上からの評価 {#acs:follow-upper-bound keywords="if sets Fol(X) satisfy $ in Fol(S) and, for each rule Y -> alpha_1 X alpha_2, FIRST(alpha_2) is contained in Fol(X) and Fol(Y) is contained in Fol(X) when alpha_2 is nullable, then FOLLOW(X) is contained in Fol(X)" refname="FOLLOW の上からの評価"}
+各変数 $X$ に $\Sigma_{\$}$ の部分集合 $\mathrm{Fol}(X)$ が与えられ、次を満たすとする：(i) $\$\in\mathrm{Fol}(S)$。(ii) 各規則 $Y\to\alpha_{1}X\alpha_{2}$（$X$ の各出現）について $\mathrm{FIRST}(\alpha_{2})\subset\mathrm{Fol}(X)$ で、$\alpha_{2}$ が空になりうれば $\mathrm{Fol}(Y)\subset\mathrm{Fol}(X)$。このとき、すべての $X$ で $\mathrm{FOLLOW}(X)\subset\mathrm{Fol}(X)$ である。
+:::
+
+::: proof
+**Step 1（不変条件）.** 【主張：$S\$$ から導出される列で、$X$ の各出現の直後の部分 $\delta$ は $\mathrm{FIRST}(\delta)\subset\mathrm{Fol}(X)$ を満たす。】 導出の段数についての帰納法で示す。$S\$$ では $S$ の直後は $\$$ で、(i) から成り立つ。列 $\mu Y\nu$ で $Y$ を規則 $Y\to\alpha$ で書き換えて $\mu\alpha\nu$ を得たとする。
+
+**Step 2（$\alpha$ の外の出現）.** 【主張：直後の部分の FIRST は増えない。】 $\mu$ の中の $X$ の出現の直後の部分は $\mu'Y\nu$ から $\mu'\alpha\nu$ に変わり、$\mu'Y\nu\Rightarrow\mu'\alpha\nu$ なので \ref{acs:first-basic} の 1 から FIRST は増えない。$\nu$ の中の出現の直後の部分は変わらない。
+
+**Step 3（$\alpha$ の中の出現）.** 【主張：(ii) から従う。】 $\alpha=\alpha_{1}X\alpha_{2}$ の $X$ の直後の部分は $\alpha_{2}\nu$ である。\ref{acs:first-basic} の 3 から $\mathrm{FIRST}(\alpha_{2}\nu)\subset\mathrm{FIRST}(\alpha_{2})\cup\mathrm{FIRST}(\nu)$ で、後者は $\alpha_{2}$ が空になりうるときだけ必要である。(ii) から $\mathrm{FIRST}(\alpha_{2})\subset\mathrm{Fol}(X)$、また帰納法の仮定から $\mathrm{FIRST}(\nu)\subset\mathrm{Fol}(Y)\subset\mathrm{Fol}(X)$ である。
+
+**Step 4（結論）.** 【主張：$\mathrm{FOLLOW}(X)\subset\mathrm{Fol}(X)$。】 $a\in\mathrm{FOLLOW}(X)$ なら $S\$\Rightarrow^{\ast}\beta Xa\gamma$ で、Step 1 から $a\in\mathrm{FIRST}(a\gamma)\subset\mathrm{Fol}(X)$ である。
+:::
+
+::: proposition 左再帰は LL(1) でない {#acs:left-recursion-not-ll1 keywords="if A -> A alpha and A -> beta are rules with FIRST(beta) nonempty, then PRED(A -> A alpha) and PRED(A -> beta) share FIRST(beta), so the grammar is not LL(1)" index="左再帰|ひださいき" refname="左再帰は LL(1) でない"}
+規則 $A\to A\alpha$ と $A\to\beta$ があり、$\mathrm{FIRST}(\beta)\ne\emptyset$ なら、$G$ は LL(1) でない。
+:::
+
+::: proof
+**Step 1（共通の元）.** 【主張：$\mathrm{FIRST}(\beta)$ は両方の予測集合に含まれる。】 $A\alpha\Rightarrow\beta\alpha$ なので \ref{acs:first-basic} の 1 と、$\beta\alpha\Rightarrow^{\ast}b\delta\alpha$（$b\in\mathrm{FIRST}(\beta)$、$\beta\Rightarrow^{\ast}b\delta$）から、$\mathrm{FIRST}(\beta)\subset\mathrm{FIRST}(\beta\alpha)\subset\mathrm{FIRST}(A\alpha)\subset\mathrm{PRED}(A\to A\alpha)$ である。また $\mathrm{FIRST}(\beta)\subset\mathrm{PRED}(A\to\beta)$ である。二つは異なる規則で、予測集合は空でない共通部分をもつ。
+:::
+
+::: intuition
+左再帰 $E\to E+T$ を予測構文解析器で使うと、$E$ を展開しても先頭がまた $E$ で、次の文字を一つも読まずに同じ選択を迫られる。どちらの規則も同じ文字で始まりうるので、一文字の先読みでは決められない。
+:::
+
+::: example LL(1) な算術式の文法 {#acs:ll1-expression-grammar keywords="G_3: E -> T E', E' -> + T E' | epsilon, T -> F T', T' -> * F T' | epsilon, F -> (E) | a; Fol(E) = Fol(E') = {), $}, Fol(T) = Fol(T') = {+, ), $}, Fol(F) = {*, +, ), $}; predict sets {+} vs {), $}, {*} vs {+, ), $}, {(} vs {a}; G_3 is LL(1)"}
+$G_{3}$ を、規則 $E\to TE'$、$E'\to+TE'\mid\varepsilon$、$T\to FT'$、$T'\to*FT'\mid\varepsilon$、$F\to(E)\mid a$ の文法とする（\ref{acs:expression-grammars} の $G_{2}$ の左再帰を取り除いたもの）。$G_{3}$ は LL(1) である。
+:::
+
+::: proof
+**Step 1（FIRST）.** 【主張：$\mathrm{FIRST}(E')\subset\{+\}$、$\mathrm{FIRST}(T')\subset\{*\}$。】 $E'$ からの導出の最初の段は $E'\to+TE'$ か $E'\to\varepsilon$ なので、空でない結果は $+$ で始まる。$T'$ も同様である。また $\mathrm{FIRST}(+TE')=\{+\}$、$\mathrm{FIRST}(*FT')=\{*\}$、$\mathrm{FIRST}((E))=\{(\}$、$\mathrm{FIRST}(a)=\{a\}$ は明らかである。
+
+**Step 2（FOLLOW の上界）.** 【主張：$\mathrm{FOLLOW}(E')\subset\{),\$\}$、$\mathrm{FOLLOW}(T')\subset\{+,),\$\}$。】 $\mathrm{Fol}(E)=\mathrm{Fol}(E')\defeq\{),\$\}$、$\mathrm{Fol}(T)=\mathrm{Fol}(T')\defeq\{+,),\$\}$、$\mathrm{Fol}(F)\defeq\{*,+,),\$\}$ が \ref{acs:follow-upper-bound} の条件を満たすことを確かめる。(i) $\$\in\mathrm{Fol}(E)$。(ii) $E\to TE'$ の $T$：$\mathrm{FIRST}(E')\subset\{+\}\subset\mathrm{Fol}(T)$、$E'$ は空になりうるので $\mathrm{Fol}(E)\subset\mathrm{Fol}(T)$ も要り、成り立つ。$E'$：直後は空で $\mathrm{Fol}(E)\subset\mathrm{Fol}(E')$。$E'\to+TE'$ も同様（$\mathrm{Fol}(E')\subset\mathrm{Fol}(T)$）。$T\to FT'$ の $F$ については $\mathrm{FIRST}(T')\subset\{*\}\subset\mathrm{Fol}(F)$ と $\mathrm{Fol}(T)\subset\mathrm{Fol}(F)$ が成り立つ。$T'$ については $\mathrm{Fol}(T)\subset\mathrm{Fol}(T')$ が成り立つ。$T'\to*FT'$ も同様。$F\to(E)$ の $E$：直後は $)$ で空になりえず、$\{)\}\subset\mathrm{Fol}(E)$。
+
+**Step 3（予測集合）.** 【主張：交わらない。】 $E'$ の二つの規則の予測集合は $\{+\}$ と、$\mathrm{FIRST}(\varepsilon)\cup\mathrm{FOLLOW}(E')\subset\{),\$\}$ で、交わらない。$T'$ では $\{*\}$ と $\subset\{+,),\$\}$、$F$ では $\{(\}$ と $\{a\}$ で、交わらない。他の変数は規則が一つである。
+:::
+
+## 実装との対応 {#acs:sec-ll-implementation}
+
+文献と公式文書の情報は 2026-12-19 にウェブ検索で確かめた範囲で書き、確認の範囲を明記した。
+
+**モデルの帰結.** \ref{acs:ll-correct} は、LL(1) 文法については一文字の先読みで決定的に構文解析でき、受理の判定が正しく、構文木が一意であることを保証する。
+
+**手書きの再帰下降構文解析器.** GCC は、C++ の構文解析器を版 3.4 で、C の構文解析器を版 4.1 で、Bison（構文解析器の生成系）による構文解析器から手書きの再帰下降構文解析器に置き換えた、と GCC の変更点の記録と開発者のメーリングリストで説明されている。同じメーリングリストでは、C++ の文法は LL(1) でなく、この構文解析器は一文字より多い先読みや後戻りを使う、とも説明されている（いずれもメーリングリストの投稿で確認。リリースノートの本文は検索結果の引用で確認）。CPython は版 3.9 で LL(1) の構文解析器を PEG に基づくものに置き換えた（\ref{acs:page-grammars} の「実装との対応」を参照）。
+
+**モデルと実装の食い違い.** 実際の言語の文法の多くは LL(1) でなく、構文解析器は先読みの数を増やす、規則の選択を試して失敗したら戻る、LR 法のような下からの構文解析を使う、などの方法をとる、と一般に説明されている。どの方法が優れているかは、誤りの報告の分かりやすさ・速度・保守のしやすさなどの観点で評価が分かれ、数学の定理からは決まらない。
+
+## 問題 {#acs:sec-ll-problems}
+
+::: problem {#acs:prob-ll-run}
+$G_{3}$ の予測構文解析器を入力 $a+a$ に対して動かし、様相の列を書け。
+:::
+
+::: solution
+$(a+a\$,E\$)$ → 展開 $E\to TE'$：$(a+a\$,TE'\$)$ → 展開 $T\to FT'$：$(a+a\$,FT'E'\$)$ → 展開 $F\to a$（先読み $a$）：$(a+a\$,aT'E'\$)$ → 照合：$(+a\$,T'E'\$)$ → 展開 $T'\to\varepsilon$（先読み $+\in\mathrm{FOLLOW}(T')$）：$(+a\$,E'\$)$ → 展開 $E'\to+TE'$：$(+a\$,+TE'\$)$ → 照合：$(a\$,TE'\$)$ → 展開 $T\to FT'$、$F\to a$、照合：$(\$,T'E'\$)$ → 展開 $T'\to\varepsilon$、$E'\to\varepsilon$（先読み $\$$）：$(\$,\$)$ → 照合で受理。
+:::
+
+::: problem {#acs:prob-ll-not-ll1}
+規則 $S\to aS\mid a$ の文法は LL(1) でないことを示し、同じ言語 $\{a^{n}\mid n\ge1\}$ を生成する LL(1) 文法を一つ与えよ。
+:::
+
+::: solution
+$\mathrm{PRED}(S\to aS)=\{a\}=\mathrm{PRED}(S\to a)$ なので LL(1) でない。$S\to aS'$、$S'\to aS'\mid\varepsilon$ とすると、$\mathrm{PRED}(S'\to aS')=\{a\}$、$\mathrm{PRED}(S'\to\varepsilon)=\mathrm{FOLLOW}(S')$ で、\ref{acs:follow-upper-bound} を $\mathrm{Fol}(S)=\mathrm{Fol}(S')=\{\$\}$ で使うと $\mathrm{FOLLOW}(S')\subset\{\$\}$（(ii) は $S\to aS'$、$S'\to aS'$ の $S'$ で直後が空なので $\mathrm{Fol}(S)\subset\mathrm{Fol}(S')$、$\mathrm{Fol}(S')\subset\mathrm{Fol}(S')$）であり、交わらない。生成する言語は、$S'$ から $a^{m}$（$m\ge0$）が導出されることから $\{a^{n}\mid n\ge1\}$ である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{acs:ll-correct} の 2（最左導出の一意性）は、構文解析器の停止を使わない。\ref{acs:follow-upper-bound} は上界だけを与え、LL(1) であることを示すにはそれで十分である（予測集合を小さめに見積もると誤るが、大きめに見積もって交わらなければ正しい）。
+
+**変形と一般化.** 先読みを $k$ 文字に増やした LL($k$) 文法、入力を左から読みながら最右導出を逆にたどる LR($k$) 文法がある。LR($k$) 文法で生成される言語は（終わりの記号を付けて）ちょうど \ref{comp:page-dcfl} で扱う言語のクラスと一致することが知られている（同ページの補足を参照。ここでは証明しない）。LL(1) で書ける言語は LR(1) で書ける言語より真に狭いことも知られている（ここでは証明しない）。左再帰の除去は、$A\to A\alpha\mid\beta$ を $A\to\beta A'$、$A'\to\alpha A'\mid\varepsilon$ に変える一般的な手続きの例で、生成する言語は変わらないが、構文木の形（結合の向き）は変わる。
+
+**高い視点から.** 予測構文解析器は、文法から作った非決定性のプッシュダウンオートマトン（\ref{comp:cfg-to-pda}）の非決定性を、一文字の先読みで解消したものである。LL(1) 条件は「どの分岐点でも、次の一文字という局所的な情報だけで未来の道が一本に決まる」ことを要求する。比喩で言えば、道しるべの立った迷路で、分かれ道ごとに次の一歩先の床の色を見れば正しい道が一つに決まるなら、迷わずに出口まで歩ける。左再帰は、同じ分かれ道に戻ってくるのに床の色が変わらない、道しるべの役に立たない輪である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
