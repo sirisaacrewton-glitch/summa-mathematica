@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ブール関数と論理回路 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/01-computing/01-hardware/01-boolean-functions.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ブール関数と論理回路 {#acs:page-boolean-functions keywords="Boolean function f: {0,1}^n -> {0,1}, 2^{2^n} functions of n variables, circuits over a gate basis Omega, functional completeness, disjunctive normal form via minterms, {AND, OR, NOT} is complete, NAND alone is complete, size n 2^n + n - 1 of the DNF circuit, classes closed under composition, monotone functions and {AND, OR, 0, 1} is not complete, affine functions and {XOR, NOT, 0, 1} is not complete, 0-preserving functions, Zhegalkin polynomial (algebraic normal form) and its uniqueness, Post's lattice, Shannon 1938, CMOS NAND gate"}
+
+計算機の中のあらゆる計算は、最終的には $0$ と $1$ の値をとる信号に対する少数の種類の演算（ゲート）の組み合わせで実現される。このページでは、まず $n$ 個の $0$・$1$ の入力から $0$・$1$ を出す関数（ブール関数）が $2^{2^{n}}$ 個あることを確かめ、どのブール関数も AND・OR・NOT の三種類のゲートだけで作れること（選言標準形）、さらに NAND ゲート一種類だけで作れることを証明する。逆に、AND と OR だけ、あるいは XOR と NOT だけでは作れない関数があることを、「組み合わせで閉じた関数の類」という考え方で示す。最後に、すべてのブール関数が $\mathbb F_{2}$ 上の多項式としてただ一通りに書けること（ジェガルキン多項式）を確かめる。
+
+## 記法と定義の確認 {#acs:sec-bf-notation}
+
+::: notation
+- $\mathbb B\defeq\{0,1\}$ とする。$x,y\in\mathbb B$ について、$x\wedge y$（AND）は $x=y=1$ のときだけ $1$、$x\vee y$（OR）は $x=y=0$ のときだけ $0$、$\neg x$（NOT）は $1-x$ である。$x\oplus y$（XOR）は $x+y$ を $2$ で割った余りで、$\mathbb B$ を体 $\mathbb F_{2}$ とみたときの和である。$x\wedge y$ は $\mathbb F_{2}$ の積 $xy$ に等しい。
+- $x\in\mathbb B$、$a\in\mathbb B$ について $x^{a}$ を、$a=1$ なら $x$、$a=0$ なら $\neg x$ と定める。$x^{a}=1$ と $x=a$ は同値である。
+- $\mathbb B^{n}$ の元 $x=(x_{1},\dots,x_{n})$、$y$ について、すべての $i$ で $x_{i}\le y_{i}$ のとき $x\le y$ と書く。
+:::
+
+## ブール関数と回路 {#acs:sec-bf-circuits}
+
+::: definition ブール関数 {#acs:boolean-function keywords="an n-ary Boolean function is a map f: B^n -> B (n >= 1); there are 2^{2^n} of them; projections p_i(x) = x_i" index="ブール関数|ぶーるかんすう, 射影|しゃえい" refname="ブール関数"}
+$n\ge1$ について、写像 $f\colon\mathbb B^{n}\to\mathbb B$ を **$n$ 変数のブール関数**とよぶ。$p_{i}(x)\defeq x_{i}$ を**射影**とよぶ。$n$ 変数のブール関数は全部で $2^{2^{n}}$ 個ある。
+:::
+
+::: intuition
+ブール関数は真理値表そのものである。$\mathbb B^{n}$ は $2^{n}$ 個の行をもち、各行に $0$ か $1$ を書き込む方法が $2^{2^{n}}$ 通りある。$n=2$ で $16$ 個、$n=5$ ですでに約 $43$ 億個である。
+:::
+
+::: definition ゲートの集合の上の回路 {#acs:circuit-over-basis keywords="a circuit over a set Omega of Boolean functions (gates): a sequence of gates, each an element of Omega applied to input variables or earlier gates; [Omega]_n is the set of n-ary functions computed; Omega is functionally complete if every Boolean function of every arity n >= 1 is computed; constants are not allowed as inputs unless they belong to Omega as 0-ary gates" index="関数的に完全|かんすうてきにかんぜん, 論理回路|ろんりかいろ" refname="ゲートの集合の上の回路"}
+$\Omega$ をブール関数の集合（ゲートの種類）とする。必要なら定数 $0$、$1$ も 0 変数の関数として $\Omega$ に入れてよい。$n$ 入力の **$\Omega$ 上の回路**とは、列 $g_{1},\dots,g_{s}$ で、各 $g_{i}$ が $\Omega$ の $m$ 変数の元 $\omega$ と、$m$ 個の引数（入力変数 $x_{1},\dots,x_{n}$ またはより前の $g_{1},\dots,g_{i-1}$）の組であるものをいう。入力 $x$ について各 $g_{i}$ の値を順に $\omega$（引数の値）で定め、最後の $g_{s}$ の値を回路の出力とする。この回路は $n$ 変数のブール関数を計算する。$\Omega$ 上の回路で計算できる $n$ 変数のブール関数の集合を $[\Omega]_{n}$ と書く。すべての $n\ge1$ で $[\Omega]_{n}$ が $n$ 変数のブール関数全体になるとき、$\Omega$ は**関数的に完全**であるという。
+:::
+
+::: intuition
+$\Omega=\{\wedge,\vee,\neg\}$ のとき、この定義は \ref{comp:boolean-circuit} の回路から定数の入力を除いたものである。定数を自由に使えるかどうかで「作れる関数」が変わる（\ref{acs:closed-classes} の 3）ので、ここでは定数を使いたいときは明示的に $\Omega$ に入れる約束にする。
+:::
+
+## 選言標準形と完全性 {#acs:sec-bf-dnf}
+
+::: theorem 選言標準形 {#acs:dnf keywords="minterm m_a(x) = AND_i x_i^{a_i} equals 1 iff x = a; every Boolean function f equals OR_{f(a)=1} m_a (and the zero function equals x_1 AND NOT x_1); hence {AND, OR, NOT} is functionally complete, with a circuit of at most n 2^n + n - 1 gates" index="選言標準形|せんげんひょうじゅんけい, 最小項|さいしょうこう" refname="選言標準形"}
+$n\ge1$ とし、$a\in\mathbb B^{n}$ について**最小項** $m_{a}(x)\defeq x_{1}^{a_{1}}\wedge\dots\wedge x_{n}^{a_{n}}$ を定める。
+1. $m_{a}(x)=1$ となるのは $x=a$ のとき、そのときに限る。
+2. $f$ が $n$ 変数のブール関数で $f\not\equiv0$ なら、$S\defeq\{a\mid f(a)=1\}$ について、すべての $x$ で次が成り立つ（**選言標準形**）。
+$$
+f(x)=\bigvee_{a\in S}m_{a}(x).
+$$
+$f\equiv0$ なら $f(x)=x_{1}\wedge\neg x_{1}$ である。
+3. $\{\wedge,\vee,\neg\}$ は関数的に完全である。さらに、どの $n$ 変数のブール関数も、$n2^{n}+n-1$ 個以下のゲートの $\{\wedge,\vee,\neg\}$ 上の回路で計算できる。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：最小項は一点だけで 1。】 $\wedge$ の定義から $m_{a}(x)=1$ はすべての $i$ で $x_{i}^{a_{i}}=1$、すなわち（記法の約束から）すべての $i$ で $x_{i}=a_{i}$ と同値である。
+
+**Step 2（2）.** 【主張：両辺が同じ点で 1。】 $\vee$ の定義から、右辺が $1$ になるのは、ある $a\in S$ で $m_{a}(x)=1$ のとき、すなわち Step 1 から $x\in S$ のとき、すなわち $f(x)=1$ のときである。両辺は $\mathbb B$ の値をとるので等しい。$S$ が空でないことを使って、右辺は空でない OR になっている。$f\equiv0$ の場合は $x_{1}\wedge\neg x_{1}$ が恒等的に $0$ であることから従う。
+
+**Step 3（3：回路の構成）.** 【主張：ゲート数の評価。】 まず $\neg x_{1},\dots,\neg x_{n}$ を $n$ 個の NOT ゲートで作る。各最小項は $n$ 個のリテラル $x_{i}^{a_{i}}$ の AND で、$n-1$ 個の AND ゲートで作れる。$\abs S\le2^{n}$ 個の最小項の OR は $\abs S-1\le2^{n}-1$ 個の OR ゲートで作れる。合計は $n+2^{n}(n-1)+2^{n}-1=n2^{n}+n-1$ 以下である。$f\equiv0$ の場合はゲート 2 個（NOT と AND）で、$n\ge1$ なら $2\le n2^{n}+n-1$ である。
+
+::: hypcheck
+- Step 2 で $f\not\equiv0$（$S\ne\emptyset$）を使い、$f\equiv0$ を別に扱った。空の OR を許せば定数 $0$ が必要になり、定数を入力に使わないという \ref{acs:circuit-over-basis} の約束に反する。
+- 定理の中で定数は使っていない。$n\ge1$ は $f\equiv0$ を $x_{1}\wedge\neg x_{1}$ で表すのに使った。
+:::
+:::
+
+::: intuition
+真理値表の $1$ の行を一つずつ「この行だけで点灯するランプ」（最小項）で表し、それらを OR でつなげば表全体が再現できる。証明は構成的だが、作られる回路は一般に指数的に大きい。\ref{comp:shannon-lower-bound} によれば、ほとんどの関数は実際に $2^{n}/(4n)$ を超える大きさの回路を必要とするので、指数的な大きさは避けられない。
+:::
+
+::: proposition NAND の完全性 {#acs:nand-complete keywords="NAND(x, y) = NOT(x AND y); NOT x = NAND(x, x), x AND y = NAND(NAND(x, y), NAND(x, y)), x OR y = NAND(NAND(x, x), NAND(y, y)); hence {NAND} is functionally complete" index="NAND|なんど, 否定論理積|ひていろんりせき" refname="NAND の完全性"}
+$\uparrow$ を $x\uparrow y\defeq\neg(x\wedge y)$（NAND）と定める。すべての $x,y\in\mathbb B$ で次が成り立ち、$\{\uparrow\}$ は関数的に完全である。
+$$
+\neg x=x\uparrow x,\qquad x\wedge y=(x\uparrow y)\uparrow(x\uparrow y),\qquad x\vee y=(x\uparrow x)\uparrow(y\uparrow y).
+$$
+:::
+
+::: proof
+**Step 1（三つの恒等式）.** 【主張：NOT・AND・OR が NAND で書ける。】 $x\uparrow x=\neg(x\wedge x)=\neg x$ である。これを使うと $(x\uparrow y)\uparrow(x\uparrow y)=\neg(x\uparrow y)=\neg\neg(x\wedge y)=x\wedge y$ である。最後に $(x\uparrow x)\uparrow(y\uparrow y)=\neg(\neg x\wedge\neg y)$ で、ド・モルガンの法則 $\neg(\neg x\wedge\neg y)=x\vee y$（四通りの $(x,y)$ で確かめられる）から $x\vee y$ である。
+
+**Step 2（完全性）.** 【主張：$\{\uparrow\}$ は完全。】 \ref{acs:dnf} の 3 から、任意のブール関数は $\{\wedge,\vee,\neg\}$ 上の回路で計算できる。その各ゲートを Step 1 の NAND の回路（NOT は 1 個、AND は 2 個、OR は 3 個のゲート）で置き換えると、同じ関数を計算する $\{\uparrow\}$ 上の回路が得られる。
+:::
+
+::: intuition
+NAND は「否定」と「結合」を一つのゲートに同居させている。否定を作れて、AND も作れるので、選言標準形の材料がすべてそろう。実際の集積回路で NAND が基本的な部品として扱われる理由の一つと説明されている（「実装との対応」の節を参照）。
+:::
+
+## 組み合わせで閉じた類と不完全性 {#acs:sec-bf-closed}
+
+::: definition 合成で閉じた類 {#acs:closed-class keywords="a class K of Boolean functions is closed if it contains all projections and g(h_1, ..., h_m) is in K whenever g in K is m-ary and h_1, ..., h_m in K are n-ary; monotone functions, affine functions c_0 + sum c_i x_i over F_2, 0-preserving functions f(0, ..., 0) = 0, self-dual functions" index="単調なブール関数|たんちょうなぶーるかんすう, アフィンなブール関数|あふぃんなぶーるかんすう" refname="合成で閉じた類"}
+ブール関数の集合 $K$ が**合成で閉じている**とは、すべての射影を含み、$K$ の $m$ 変数の元 $g$ と $K$ の $n$ 変数の元 $h_{1},\dots,h_{m}$ について $x\mapsto g(h_{1}(x),\dots,h_{m}(x))$ が $K$ に属することをいう（0 変数の定数を $K$ に入れるときは、$m=0$ の場合も含めて同じ条件を課す）。次の類を考える。
+- **単調**：$x\le y\Rightarrow f(x)\le f(y)$ を満たす $f$ の全体 $\mathcal M$。
+- **アフィン**：$c_{0},\dots,c_{n}\in\mathbb F_{2}$ で $f(x)=c_{0}\oplus c_{1}x_{1}\oplus\dots\oplus c_{n}x_{n}$ と書ける $f$ の全体 $\mathcal L$。
+- **0 を保つ**：$f(0,\dots,0)=0$ を満たす $f$ の全体 $\mathcal T_{0}$。
+:::
+
+::: intuition
+合成で閉じた類は、ある性質が「部品から完成品へ遺伝する」ことを表す。すべての部品がその性質をもてば、どう組み合わせても完成品はその性質をもつので、その性質をもたない関数は作れない。
+:::
+
+::: theorem 閉じた類と不完全性 {#acs:closed-classes keywords="if every gate of Omega lies in a closed class K then every function computed by an Omega-circuit lies in K; M, L, T_0 are closed; {AND, OR, 0, 1} cannot compute NOT; {XOR, NOT, 0, 1} cannot compute AND; {AND, XOR} without the constant 1 cannot compute NOT" refname="閉じた類と不完全性"}
+1. $K$ が合成で閉じていて $\Omega\subset K$ なら、$\Omega$ 上の回路が計算する関数はすべて $K$ に属する。
+2. $\mathcal M$、$\mathcal L$、$\mathcal T_{0}$ は合成で閉じている（$\mathcal M$ と $\mathcal L$ には定数も含めてよい）。
+3. 次の三つの集合はいずれも関数的に完全でない：$\{\wedge,\vee,0,1\}$（$\neg$ を計算できない）、$\{\oplus,\neg,0,1\}$（$\wedge$ を計算できない）、$\{\wedge,\oplus\}$（$\neg$ を計算できない）。
+:::
+
+::: proof
+**Step 1（1：ゲートについての帰納法）.** 【主張：各ゲートの値は $x$ の関数として $K$ に属する。】 回路を $g_{1},\dots,g_{s}$ とし、$g_{i}$ の値を $x$ の関数とみたものを $G_{i}$ とする。$i$ について帰納法で $G_{i}\in K$ を示す。$g_{i}$ のゲートの種類を $\omega\in\Omega\subset K$（$m$ 変数）とすると、$G_{i}=\omega(H_{1},\dots,H_{m})$ で、各 $H_{j}$ は射影 $p_{k}$（入力変数のとき）か、帰納法の仮定から $K$ に属する $G_{j'}$（$j'<i$）である。$K$ は射影を含み合成で閉じているので $G_{i}\in K$ である。出力は $G_{s}$ である。
+
+**Step 2（2：単調）.** 【主張：$\mathcal M$ は閉じている。】 射影と定数は単調である。$g$、$h_{j}$ が単調で $x\le y$ なら、各 $j$ で $h_{j}(x)\le h_{j}(y)$ なので $(h_{j}(x))_{j}\le(h_{j}(y))_{j}$ で、$g$ の単調性から $g(h(x))\le g(h(y))$ である。
+
+**Step 3（2：アフィン）.** 【主張：$\mathcal L$ は閉じている。】 射影と定数はアフィンである。$g(z)=d_{0}\oplus\bigoplus_{j}d_{j}z_{j}$、$h_{j}(x)=c_{j0}\oplus\bigoplus_{i}c_{ji}x_{i}$ なら、$\mathbb F_{2}$ の分配法則から次が成り立ち、これはアフィンである。
+$$
+g(h(x))=\Bigl(d_{0}\oplus\bigoplus_{j}d_{j}c_{j0}\Bigr)\oplus\bigoplus_{i}\Bigl(\bigoplus_{j}d_{j}c_{ji}\Bigr)x_{i}.
+$$
+
+**Step 4（2：0 を保つ）.** 【主張：$\mathcal T_{0}$ は閉じている。】 射影は $0$ を保つ。$g$、$h_{j}$ が $0$ を保てば $g(h_{1}(0),\dots,h_{m}(0))=g(0,\dots,0)=0$ である。
+
+**Step 5（3）.** 【主張：三つの反例。】 (a) $\wedge,\vee,0,1$ は単調だが、$\neg$ は $0\le1$ で $\neg0=1>0=\neg1$ なので単調でない。(b) $\oplus$、$\neg x=1\oplus x$、定数はアフィンだが、$\wedge$ はアフィンでない：$x\wedge y=c_{0}\oplus c_{1}x\oplus c_{2}y$ とすると、$(0,0)$ で $c_{0}=0$、$(1,0)$ で $c_{1}=0$、$(0,1)$ で $c_{2}=0$ となり、$(1,1)$ で $1=0$ の矛盾である。(c) $\wedge$ と $\oplus$ は $0$ を保つが、$\neg0=1$ なので $\neg$ は $0$ を保たない。いずれも 1 から計算できない。
+
+::: hypcheck
+- Step 1 は、回路の引数が入力変数かより前のゲートであること（\ref{acs:circuit-over-basis}）を使った。定数を引数に使えるなら、定数が $K$ に属することが要る。(c) で定数 $1$ を許すと $\neg x=x\oplus1$ が作れてしまい、結論は成り立たない。
+:::
+:::
+
+::: intuition
+AND と OR だけの回路は「入力を増やして出力が減る」ことが決してない。XOR と NOT だけの回路は「線形」で、二つの入力がともに $1$ であることを検出できない。完全性は、こうした遺伝する性質をすべて破るゲートを持つことで初めて得られる。
+:::
+
+::: proposition ジェガルキン多項式 {#acs:zhegalkin keywords="every Boolean function f of n variables can be written uniquely as f(x) = sum_{S subset [n]} a_S x_S over F_2 with x_S = prod_{i in S} x_i (algebraic normal form); f is affine iff a_S = 0 for |S| >= 2; {AND, XOR, 1} is functionally complete" index="ジェガルキン多項式|じぇがるきんたこうしき, 代数的標準形|だいすうてきひょうじゅんけい" refname="ジェガルキン多項式"}
+1. $n$ 変数のブール関数 $f$ は、$\mathbb F_{2}$ の元 $a_{S}$（$S\subset\{1,\dots,n\}$）を用いて、ただ一通りに次の形に書ける。ここで $x_{S}\defeq\prod_{i\in S}x_{i}$（$x_{\emptyset}\defeq1$）である。
+$$
+f(x)=\bigoplus_{S\subset\{1,\dots,n\}}a_{S}x_{S}.
+$$
+2. $f$ がアフィンであることは、$\abs S\ge2$ のすべての $S$ で $a_{S}=0$ であることと同値である。
+3. $\{\wedge,\oplus,1\}$ は関数的に完全である。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：単項式は関数の空間の基底。】 $n$ 変数のブール関数の全体を、値の並び（$\mathbb B^{n}$ の $2^{n}$ 個の点での値）によって $\mathbb F_{2}^{2^{n}}$ と同一視する。この同一視で関数の $\oplus$ はベクトルの和である。\ref{code:boolean-monomial-basis} の 1（$m=n$）から、$2^{n}$ 個の単項式 $x_{S}$ の値の並びは $\mathbb F_{2}^{2^{n}}$ の基底なので、$f$ はその一次結合としてただ一通りに書ける。
+
+**Step 2（2）.** 【主張：アフィンと次数 1 以下。】 アフィンの定義の形は $\abs S\le1$ の単項式の一次結合である。1 の一意性から、$f$ がアフィンなら、その表示は 1 の表示と一致し、$\abs S\ge2$ の係数は $0$ である。逆は定義そのものである。
+
+**Step 3（3）.** 【主張：多項式は $\{\wedge,\oplus,1\}$ で作れる。】 $x_{S}$ は $\abs S-1$ 個の $\wedge$ で（$S=\emptyset$ なら定数 $1$ で）作れ、1 の和は $\oplus$ で作れる。$f\equiv0$ は $1\oplus1$ である。
+:::
+
+::: intuition
+真理値表は、$0$・$1$ の世界の上の「多項式関数」として、各変数について高々一次の多項式でちょうど一通りに表される。選言標準形が OR を使った「点ごとの」表示なら、ジェガルキン多項式は XOR を使った「代数的な」表示である。アフィン関数はその次数が $1$ 以下のものにほかならない。
+:::
+
+## 実装との対応 {#acs:sec-bf-implementation}
+
+文献の情報は 2026-12-19 にウェブ検索で確かめた範囲で書き、確認の範囲を明記した。
+
+**モデルの帰結（このページで証明したこと）.** \ref{acs:dnf}・\ref{acs:nand-complete}・\ref{acs:closed-classes}・\ref{acs:zhegalkin} は、$\mathbb B$ の上の関数についての数学的な定理で、どのような物理的な部品で実装するかによらない。
+
+**歴史.** スイッチとリレーの回路をブール代数で解析する方法は、C. E. Shannon「A Symbolic Analysis of Relay and Switching Circuits」（Transactions of the American Institute of Electrical Engineers 57(12), 713–723、1938 年）に遡るとされる。この論文は 1937 年の MIT の修士論文を短くしたものと説明されている（書誌情報は Wikipedia の記事と論文の記録で確認。本文は確認していない。DOI は資料によって異なる値が示されていたので挙げない）。どのゲートの集合が関数的に完全かの完全な分類は E. L. Post『The Two-Valued Iterative Systems of Mathematical Logic』（Annals of Mathematics Studies 5、Princeton University Press、1941 年）による、とされる（書誌情報は書評の記録で確認。本文と分類の内容は確認していない）。
+
+**CMOS での実装.** 2 入力の CMOS の NAND ゲートは、並列につないだ 2 個の p 型 MOS トランジスタ（出力を電源側に引き上げる）と、直列につないだ 2 個の n 型 MOS トランジスタ（出力を接地側に引き下げる）の合計 4 個からなる、と大学の講義資料で説明されている。$n$ 入力の NAND は $2n$ 個である。直列の n 型の経路が両方とも導通するのは両入力が $1$ のときだけで、そのとき出力が $0$ になる。これは $x\uparrow y=0\iff x=y=1$ という NAND の定義と一致する。CMOS では一段のゲートで反転を伴う関数（NAND・NOR）が自然に作られ、AND は NAND と NOT の二段になる、と一般に説明されている。
+
+**モデルと実装の食い違い.** このページのモデルは、信号が瞬時に $0$ か $1$ に決まり、ゲートの遅延がないものとしている。実際の回路では遅延と、入力が切り替わる途中の一時的な誤った出力（ハザード）が問題になる。帰還のある回路（順序回路）のモデルは、この系列の後のページで扱う予定である。
+
+## 問題 {#acs:sec-bf-problems}
+
+::: problem {#acs:prob-bf-nor}
+$x\downarrow y\defeq\neg(x\vee y)$（NOR）について、$\{\downarrow\}$ が関数的に完全であることを示せ。
+:::
+
+::: solution
+$x\downarrow x=\neg x$、$(x\downarrow y)\downarrow(x\downarrow y)=\neg(x\downarrow y)=x\vee y$、$(x\downarrow x)\downarrow(y\downarrow y)=\neg(\neg x\vee\neg y)=x\wedge y$（ド・モルガンの法則）である。よって $\{\wedge,\vee,\neg\}$ の回路の各ゲートを NOR の回路に置き換えられ、\ref{acs:dnf} の 3 から完全である。
+:::
+
+::: problem {#acs:prob-bf-majority}
+$f$ が**自己双対**であるとは、すべての $x$ で $f(\neg x_{1},\dots,\neg x_{n})=\neg f(x)$ が成り立つことをいう。自己双対な関数の全体が合成で閉じていることを示し、3 変数の多数決関数 $\mathrm{maj}(x,y,z)$（$x+y+z\ge2$ のとき $1$）と $\neg$ からなる $\{\mathrm{maj},\neg\}$ が関数的に完全でないことを示せ。
+:::
+
+::: solution
+射影は自己双対である。$g$、$h_{j}$ が自己双対なら、$\bar x\defeq(\neg x_{1},\dots,\neg x_{n})$ について $g(h_{1}(\bar x),\dots,h_{m}(\bar x))=g(\neg h_{1}(x),\dots,\neg h_{m}(x))=\neg g(h_{1}(x),\dots,h_{m}(x))$ なので、合成も自己双対である。$\neg$ は自己双対で、$\mathrm{maj}$ も自己双対である（$x+y+z\ge2$ と $(1-x)+(1-y)+(1-z)\le1$ は同値）。一方 $\wedge$ は $(0,1)$ で $\neg0\wedge\neg1=0$ だが $\neg(0\wedge1)=1$ なので自己双対でない。\ref{acs:closed-classes} の 1 から、$\{\mathrm{maj},\neg\}$ 上の回路は $\wedge$ を計算できない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{acs:dnf} は回路の深さを問題にしていないが、構成された回路は深さが $n$ に比例する（AND と OR を一列につないだ場合）。木の形につなげば深さは $O(\log n)$ になる。\ref{acs:closed-classes} の 1 は回路が非巡回（ゲートが前のゲートだけを使う）であることを使っており、帰還のある回路（順序回路）には適用できない。
+
+**変形と一般化.** ポストの分類によれば、$\Omega$ が関数的に完全であるのは、$\Omega$ が五つの類（0 を保つ、1 を保つ、単調、自己双対、アフィン）のどれにも含まれないとき、そのときに限る、と一般に説明されている（ここでは証明しない。上で述べたとおり Post の本文は確認していない）。このページの \ref{acs:closed-classes} と \ref{acs:prob-bf-majority} は、この条件の「必要性」の部分の五つのうち四つ（1 を保つ類を除く）を示したことになる。選言標準形と双対な**連言標準形**（最大項の AND）も同じ方法で示せる。
+
+**高い視点から.** 合成で閉じた類は**クローン**とよばれ、普遍代数学では「代数 $(\mathbb B,\Omega)$ の項で表せる関数」の全体として現れる。完全性は「クローンが全体になる」ことで、閉じた類による不完全性の証明は、ある関係（$\le$、アフィン部分空間、$0$ という一点など）を保つ関数の全体がクローンになることの利用である（ガロア対応「多項式関数と不変関係」の最も簡単な場合）。比喩で言えば、限られた種類のレゴブロックで何が作れるかは、どのブロックにも共通する「癖」（どれも上に凸、どれも左右対称など）で決まり、その癖をもたない形は決して作れない。どの癖ももたないブロック（NAND）が一つあれば、何でも作れる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
