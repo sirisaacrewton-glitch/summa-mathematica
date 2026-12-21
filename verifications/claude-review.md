@@ -79,3 +79,9 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 03-number-theory/02-elementary-number-theory/01-congruences/03-exercises.html ― 2026-12-21 ― 問題なし
 - 03-number-theory/02-elementary-number-theory/02-primitive-roots-reciprocity/01-primitive-roots.html ― 2026-12-21 ― 問題なし
 - 03-number-theory/02-elementary-number-theory/02-primitive-roots-reciprocity/02-quadratic-residues.html ― 2026-12-21 ― 修正 1 件：補足「高い視点」で p の Q(√q*) での分解を表すのは (q/p) ではなく (q*/p)=(p/q) なので訂正
+- 03-number-theory/02-elementary-number-theory/02-primitive-roots-reciprocity/03-gauss-jacobi-sums.html ― 2026-12-21 ― 修正 1 件：ヤコビ和の定理 1 で J(χ,χ^{-1})=-χ(-1) に χ≠ε の条件が掛かることを明示（χ=ε では J=p）
+- 03-number-theory/02-elementary-number-theory/02-primitive-roots-reciprocity/04-exercises.html ― 2026-12-21 ― 修正 1 件：位数 3 の指標の問題で「p=7 で確かめよ」の解答が恒等式の一例だけだったので、J(χ,χ)=-1-3ω を実際に計算して 7=a²-ab+b² を確認する形に直した
+- 03-number-theory/02-elementary-number-theory/03-arithmetic-functions/01-multiplicative-functions.html ― 2026-12-21 ― 問題なし
+- 03-number-theory/02-elementary-number-theory/03-arithmetic-functions/02-sums-of-squares.html ― 2026-12-21 ― 修正 2 件：4 平方定理 Step 5 の「0=0²·4」を 0=0²+0²+0²+0² に、補足のウェアリング問題でヒルベルトの結果（g(k) の有限性）と値 g(2)=4, g(3)=9 を分けて書いた
+- 03-number-theory/02-elementary-number-theory/03-arithmetic-functions/03-exercises.html ― 2026-12-21 ― 問題なし
+- 03-number-theory/02-elementary-number-theory/04-continued-fractions/01-continued-fractions.html ― 2026-12-21 ― 修正 1 件：フルヴィッツの定理の keywords にあった書きかけの「among any two consecutive convergents ...」を「three ... at least one」に直した（本文は正しい）
