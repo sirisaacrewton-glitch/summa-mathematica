@@ -18,7 +18,7 @@
 
 前ページ（\ref[集合論のモデルと無矛盾性の上界]{logic:page-lean-set-model}）では、集合論の中に Lean の型理論のモデルを作り、型理論の無矛盾性を「$\ZFC$ ＋到達不能基数」の無矛盾性で上から押さえた。本ページでは逆向きに、**型理論の中に $\ZFC$ のモデルを作る**。考え方はアクゼル（P. Aczel）によるとされるもので、集合を「添字の型 $\alpha$ と、各添字に元を割り当てる関数 $\alpha\to(\text{集合})$ の組」という整礎な木として表し（**前集合**、\ref{logic:pset}）、同じ元をもつ木を同一視する（\ref{logic:zfset}）。$\ZFC$ の各公理は型理論の構成で確かめられ（\ref{logic:zfset-zfc}）、そこでは命題外延性・商型・選択という三つの公理（\ref[三つの公理と古典論理]{logic:page-lean-axioms}）がそれぞれ別の場所で使われる。さらに宇宙を一段上げると、下の段の集合全体がグロタンディーク宇宙になり、到達不能基数が一つ増える（\ref{logic:zfset-universe}, \ref{logic:zfset-n-inaccessibles}）。これが無矛盾性の強さの**下界**であり、前ページの上界と合わせて Lean と「$\ZFC$ ＋有限個の到達不能基数」の等無矛盾性が得られる（\ref{logic:lean-equiconsistency}）。
 
-> 資料なし（標準的な内容を本サイトで組み立てた）。構成はアクゼルの論文（1978 年とされる）と Werner の論文「Sets in Types, Types in Sets」（1997 年とされる）の内容とされるもの、および Mathlib の `PSet`・`ZFSet` にあるとされる構成に沿うが、いずれも未確認である。Lean 4 の規則（宇宙の規則、帰納型、商型、公理の型）は記憶によるもので、Lean 4 の実装・文書とは照合していない。
+> 資料なし（標準的な内容を本サイトで組み立てた）。構成の源は P. Aczel, The type theoretic interpretation of constructive set theory, *Logic Colloquium '77*（North-Holland, Studies in Logic and the Foundations of Mathematics 96, 1978, pp. 55–66）と B. Werner, Sets in Types, Types in Sets（TACS '97, LNCS 1281, 1997）である（書誌は 2026-12-21 に検索で確認。論文の本文は読んでいない）。Mathlib の `PSet`（`Type u` の添字の型と族からなる構造で、`PSet.{u} : Type (u+1)`）と `PSet.Equiv`（本ページの \ref{logic:pset-equiv} と同じ再帰の定義）は、Mathlib4 のファイル `Mathlib/SetTheory/ZFC/PSet.lean` で確認した（2026-12-21 確認）。Lean 4 の規則（宇宙の規則、帰納型、商型、公理の型）は記憶によるもので、Lean 4 の実装・文書とは照合していない。
 
 ## 記法と定義の確認 {#logic:sec-zl-notation}
 
@@ -27,7 +27,7 @@
 - **帰納型**とその再帰子・帰納法、ι 簡約は \ref[帰納型]{logic:lean-inductive} のとおり。依存関数型は \ref{logic:pi-type} にならって $\prod_{x:A}B(x)$ と書き、値が命題のときは $\forall x{:}A,\ P(x)$ とも書く。$\exists$、$\land$、$\lor$、$\leftrightarrow$、$\lnot$、$\mathsf{False}$ は $\mathsf{Prop}$ の中の論理結合子、$=$ は $\mathsf{Eq}$（等号の型）で、$a=b$ と $P(a)$ から $P(b)$ を得る代入（$\mathsf{Eq}$ の除去）を使う。
 - **三つの公理**：命題外延性 $\mathsf{propext}$（\ref[命題外延性]{logic:lean-propext}。$(P\leftrightarrow Q)\to P=Q$）、商型 $\mathsf{Quot}$（\ref[商型]{logic:lean-quot}）、選択 $\mathsf{choice}:\mathsf{Nonempty}\,\alpha\to\alpha$（\ref[選択の公理]{logic:lean-choice}）。商型について使うのは次の四つである：関係 $r:\alpha\to\alpha\to\mathsf{Prop}$ に対し、型 $\mathsf{Quot}\,r$、$\mathsf{mk}:\alpha\to\mathsf{Quot}\,r$（$[a]$ と書く）、$f:\alpha\to\beta$ が $r\,a\,b\to f\,a=f\,b$ を満たすときの持ち上げ $\mathsf{lift}\,f:\mathsf{Quot}\,r\to\beta$（計算規則 $\mathsf{lift}\,f\,[a]\equiv f\,a$）、帰納法 $\mathsf{ind}$（$P:\mathsf{Quot}\,r\to\mathsf{Prop}$ について $\forall a,\,P[a]$ から $\forall q,\,P\,q$）、健全性 $\mathsf{sound}$（$r\,a\,b\to[a]=[b]$）。
 - これらから導かれる関数外延性 $\mathsf{funext}$（\ref[商型からの関数外延性]{logic:lean-funext-from-quot}）と排中律 $\mathsf{em}$（\ref[ディアコネスクの定理]{logic:diaconescu}）を使う。
-- $\mathsf{0}_{u},\mathsf{1}_{u},\mathsf{2}_{u}:\mathsf{Type}\,u$ は元が 0, 1, 2 個の帰納型、$\mathbb{N}:\mathsf{Type}\,0$ は自然数の型である。$\mathsf{ULift}\,\alpha$ は $\alpha:\mathsf{Type}\,u$ を一段上の $\mathsf{Type}(u+1)$ に持ち上げた型で、構成子 $\mathsf{up}:\alpha\to\mathsf{ULift}\,\alpha$ ただ一つの帰納型として定める。$\mathsf{down}(\mathsf{up}\,a)\equiv a$（ι 簡約）であり、$\mathsf{up}(\mathsf{down}\,c)=c$ は $c$ についての帰納法で示せるので、$\mathsf{up}$ と $\mathsf{down}$ は互いに逆の全単射である。
+- $\mathsf{0}_{u},\mathsf{1}_{u},\mathsf{2}_{u}:\mathsf{Type}\,u$ は元が 0, 1, 2 個の帰納型、$\mathbb{N}:\mathsf{Type}\,0$ は自然数の型である。$\mathsf{ULift}\,\alpha$ は $\alpha:\mathsf{Type}\,u$ を上の宇宙に持ち上げた型で（\ref{logic:pset-lift} では一段上の $\mathsf{Type}(u+1)$ へ、\ref{logic:zfset-zfc} の Step 5 では $\mathbb{N}:\mathsf{Type}\,0$ を $\mathsf{Type}\,u$ へ持ち上げる）、構成子 $\mathsf{up}:\alpha\to\mathsf{ULift}\,\alpha$ ただ一つの帰納型として定める。$\mathsf{down}(\mathsf{up}\,a)\equiv a$（ι 簡約）であり、$\mathsf{up}(\mathsf{down}\,c)=c$ は $c$ についての帰納法で示せるので、$\mathsf{up}$ と $\mathsf{down}$ は互いに逆の全単射である。
 - 集合論の側：$\ZFC$ の公理は \ref{set:zfc}、自然演繹による導出は \ref{logic:deduction-system}、宇宙（グロタンディーク宇宙）は \ref{cat:universe}、強到達不能基数は \ref{set:inaccessible} のとおり。累積階層は集合論の系列では $R(\alpha)$ と書くが（\ref{set:cumulative-hierarchy}）、本ページでは現代の標準に合わせて $V_{\alpha}$ と書く。
 - **メタ理論**：「Lean で証明できる」とは、Lean の型理論（三つの公理を含む）で、その命題の型をもつ閉じた項が作れることをいい、$\mathsf{Lean}\vdash P$ と書く。宇宙の段 $u$ は固定した自然数（または宇宙変数）とする。
 :::
@@ -197,7 +197,7 @@ $x=\mathsf{mk}\,\alpha\,A$, $y$ を前集合、$Z$ を $\mathsf{ZFSet}_{u}$ の�
 **Step 4（像）.** 【主張：6 が成り立つ】 各 $b$ について $\mathsf{Nonempty}\{w_{b}:\mathsf{PSet}_{u}\mid[w_{b}]=F(b)\}$ が成り立つ（\ref{logic:zfset-basic.1}）。$\mathsf{choice}$ でその元を取り出して $G(b)$ とし、$w\defeq\mathsf{mk}\,\beta\,G$ とおく。\ref{logic:zfset-basic.3} から $Z\in[w]\iff\exists b,\ Z=[G(b)]=F(b)$ である。
 
 ::: hypcheck
-- **$\mathsf{Prop}$ の非可述性**：Step 3 で、$\alpha\to\mathsf{Prop}$ が $\alpha$ と同じ宇宙 $\mathsf{Type}\,u$ に入ることを使った。述語 $p\,a\defeq([A(a)]\in Z)$ は大きな型 $\mathsf{ZFSet}_{u}$ の元 $Z$ に言及するが、命題なので $\mathsf{Prop}$ に属する。宇宙が可述的で「命題」が $\mathsf{Type}\,0$ の型として表される体系（マルティン＝レーフ型理論で命題を型と読む場合）では、$\alpha\to\mathsf{Type}\,0$ は $\mathsf{Type}\,1$ に上がり、同じ段の冪集合が作れない。
+- **$\mathsf{Prop}$ の非可述性**：Step 3 で、$\alpha\to\mathsf{Prop}$ が $\alpha$ と同じ宇宙 $\mathsf{Type}\,u$ に入ることを使った。述語 $p\,a\defeq([A(a)]\in Z)$ は大きな型 $\mathsf{ZFSet}_{u}$ の元 $Z$ に言及するが、命題なので $\mathsf{Prop}$ に属する。宇宙が可述的で「命題」を型として表す体系（マルティン＝レーフ型理論で命題を型と読む場合）では、$Z$ の添字の型（$\mathsf{Type}\,u$ の元）の上の量化を含む命題 $[A(a)]\in Z$ は $\mathsf{Type}\,u$ の型になり、述語の型 $\alpha\to\mathsf{Type}\,u$ は $\mathsf{Type}(u+1)$ に上がるので、同じ段の冪集合が作れない（$u=0$ なら $\alpha\to\mathsf{Type}\,0:\mathsf{Type}\,1$）。
 - **選択公理**：Step 4 だけで使った。$F(b)$ は商の元であり、その代表元という**型の元**を $b$ ごとに選ぶには、$\mathsf{Prop}$ の中の存在の除去では足りない（\ref{logic:pset-equiv-equivalence} の hypcheck）。
 - 命題外延性と $\mathsf{sound}$ は Step 3 の最後（同じ元をもつ集合が等しい）で使った。
 :::
@@ -231,7 +231,7 @@ Lean の中で、前集合の木のうち同じ元をもつものどうしを同
 ::: hypcheck
 - **命題外延性**：所属を $\mathsf{ZFSet}_{u}$ に持ち上げる段階（\ref{logic:zfset-basic}）で使い、以後のすべての Step はその上に立つ。
 - **商の健全性**：Step 1（外延性）で、$\approx$ を等号 $=$ に変えるのに使った。等号が $\mathsf{Eq}$ なので、Step 7 の「$X=X'$ なら $c(X)=c(X')$」は関数の性質として自動的に成り立つ。$\mathsf{sound}$ がなく前集合のまま扱うと、関数 $c$ が $\approx$ を保つかどうかを別に示さなければならず、一般には保たない。
-- **選択**：Step 6（置換）と Step 7（選択）、および \ref{logic:zfset-constructions.6} で使った。Step 6 は、値が一意（$\exists!$）であっても代表元の前集合は一意でないので、選択なしでは作れない。
+- **選択**：Step 6（置換）と Step 7（選択）、および \ref{logic:zfset-constructions.6} で使った。Step 6 では、値が一意（$\exists!$）であっても代表元の前集合は一意でなく、$\mathsf{Prop}$ の $\exists!$ から型の元を取り出す手段がないので、この構成では選択を使う（選択なしで置換が示せないことまでは本ページでは示していない）。
 - **排中律**：Step 2 の背理法、Step 7 の場合分け、および \ref{logic:zf-translation-sound} の Step 2 で使った。
 - **$\mathsf{Prop}$ の非可述性**：Step 4（冪集合）で、\ref{logic:zfset-constructions.5} を通じて使った。
 - **宇宙の段**：$\mathsf{ZFSet}_{u}$ は $\mathsf{Type}(u+1)$ の型で、集合の添字の型は $\mathsf{Type}\,u$ に限られる。置換で作った $Y$ の添字の型は $A$ と同じ $\alpha$ なので段は上がらない。これが「置換は宇宙の型による」ということの中身である：像の大きさは添字の型で押さえられ、それが同じ宇宙に属するから集合になる。
@@ -241,7 +241,7 @@ Lean の中で、前集合の木のうち同じ元をもつものどうしを同
 ::: supplement
 **分出と置換は図式より強い.** Step 3, 6 では、述語 $P$ や関係 $\varphi$ は論理式の翻訳である必要がなく、任意の $\mathsf{ZFSet}_{u}\to\mathsf{Prop}$（関係なら二引数）でよい。すなわち $\mathsf{ZFSet}_{u}$ では、「クラス」を述語 $\mathsf{ZFSet}_{u}\to\mathsf{Prop}$ と読むと、クラスについての分出と置換が一つの定理として成り立つ。これはモース＝ケリーの集合論（\ref{set:nbg-mk}）のクラスに近い。大域的選択と合わせた形は次ページ（\see{logic:page-global-choice}）で扱う。
 
-**直観主義的な場合.** 選択と排中律を使わず、存在を $\mathsf{Prop}$ の $\exists$ でなく Σ 型で表すと、同じ構成から構成的集合論 CZF のモデルが得られるとされる（アクゼルの元の目的はこちらで、マルティン＝レーフ型理論の中の解釈である。未確認）。その場合、冪集合の代わりに部分集合の集まりについての弱い公理しか成り立たない。
+**直観主義的な場合.** 選択と排中律を使わず、存在を $\mathsf{Prop}$ の $\exists$ でなく Σ 型で表すと、同じ構成から構成的集合論 CZF のモデルが得られる（アクゼルの 1978 年の論文の目的はこちらで、マルティン＝レーフ型理論の中への CZF の解釈である。論文の題と主題は 2026-12-21 に検索で確認、本文は読んでいない）。その場合、冪集合の代わりに部分集合の集まりについての弱い公理しか成り立たない。
 
 **高い視点.** $\mathsf{PSet}_{u}$ は関手 $X\mapsto\sum_{\alpha:\mathsf{Type}\,u}(\alpha\to X)$ の始代数（W 型）であり、$\approx$ はその上の最大の双模倣である。$\mathsf{ZFSet}_{u}$ を始代数を双模倣で割ったものと見ると、外延性は「双模倣な木は等しい」こと、基礎の公理は始代数の帰納法に当たる。
 :::
@@ -388,7 +388,7 @@ Lean の宇宙を一段ふやすことと、集合論に到達不能基数を一
 :::
 
 ::: supplement
-**文献の述べ方.** Lean の型理論が $\ZFC+\{$「$n$ 個の到達不能基数がある」$:n<\omega\}$ と等無矛盾であることは、Carneiro の修士論文『The Type Theory of Lean』（2019 年とされる）に述べられているとされる（未確認）。そこでの宇宙の数と到達不能基数の数の対応の細部は確認していない。Werner（1997 年とされる）は Coq の体系について同種の結果を示したとされる（未確認）。
+**文献の述べ方.** Lean の型理論が $\ZFC+\{$「$n$ 個の到達不能基数がある」$:n<\omega\}$ と等無矛盾であることは、Carneiro の修士論文『The Type Theory of Lean』（Carnegie Mellon University、2019 年）で示され、要旨にも「各 $n$ について $\ZFC$ ＋『$n$ 個の到達不能基数がある』に相対的な無矛盾性」とそれが最良であることが述べられている（2026-12-21 に検索で確認。要旨と Carneiro 自身の Lean Zulip での説明による。本文は読んでいない）。そこでの宇宙の数と到達不能基数の数の対応の細部は確認していない。Werner（TACS '97）は Coq の体系（構成の計算）について同種の相互の解釈を与えたとされる（内容は未確認）。
 
 **一段上げると何が増えるか.** \ref{logic:zfset-universe} の証明で、宇宙の各条件の源は次のとおりだった：推移性と対・和集合は持ち上げの計算、冪集合は $\mathsf{Prop}$ の非可述性、置換は選択と「添字の型が同じ宇宙に残る」こと。到達不能基数の強極限性・正則性は、それぞれ冪集合・置換での閉包から出てくる（\ref{logic:universe-inaccessible} の Step 4, 5）。
 :::
