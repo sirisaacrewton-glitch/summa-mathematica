@@ -404,3 +404,40 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 06-applied-mathematics/03-statistics/05-time-series-extremes/02-autoregressive.html ― 2026-12-21 ― 修正 2 件：選択公理の記述を追加（リース–フィッシャーの代表元の選択で可算選択、独立な列の存在・強法則も）／hypcheck の Step 参照がどの証明か曖昧だったので \ref を付けた
 - 06-applied-mathematics/03-statistics/05-time-series-extremes/03-extreme-values.html ― 2026-12-21 ― 修正 2 件：選択公理の記述を追加／正規分布の最大値の証明 Step 3 で b_n>0 は n≥3 で成り立つ（b_2=0）ことを明記
 - 06-applied-mathematics/03-statistics/05-time-series-extremes/04-heavy-tails.html ― 2026-12-21 ― 修正 4 件：選択公理の記述を追加／安定分布への収束に中心化（α≥1）と正規化尺度の条件を補った／破産確率の「べき的」を正則変動の場合に限定した／Foss–Korshunov–Zachary の章を「第 2 章」から「第 2・3 章」に（劣指数分布は第 3 章、目次で確認）
+- 06-applied-mathematics/03-statistics/05-time-series-extremes/05-exercises.html ― 2026-12-21 ― 修正 3 件：選択公理の記述を追加／パレート分布の和の演習の結論（「比は 1 に近くなく収束は遅い」）を、正確な値 2/x+2log(x-1)/x² の計算（x=100 で比 約 1.05）と評価の幅（約 0.995〜1.37）の説明に訂正／項目参照の形式（\ref{…} の 1 → \ref{….1}）
+- 06-applied-mathematics/04-mathematical-economics/01-markets/01-preferences-utility.html ― 2026-12-21 ― 修正 3 件：選択公理の記述を追加（辞書式選好の有理数の選択は Q の番号づけで不要）／区間の連結性の参照先を中間値の定理から top:connected-intervals に訂正し Step 2 にも付けた／期待効用の一意性「線形変換を除いて」を「正のアフィン変換を除いて」に訂正
+- 06-applied-mathematics/04-mathematical-economics/01-markets/02-consumer.html ― 2026-12-21 ― 修正 5 件：選択公理の記述を追加／コブ–ダグラス型の需要の例に最大点で予算を使い切る理由を補った／スルツキー方程式の仮定（需要・ヒックスの需要が近傍で 1 点、e(·,ū) が p のまわりで C²）を明確化／アフリアットの定理の条件を「強公理」から GARP に訂正／項目参照の形式
+- 06-applied-mathematics/04-mathematical-economics/01-markets/03-producer.html ― 2026-12-21 ― 修正 4 件：選択公理の記述を追加／収穫一定の命題で 0∈Y の理由（空でない錐）を補った／補足の比喩「届く点は滑らかに移る」を「跳ぶこともある」に訂正／項目参照の形式
+- 06-applied-mathematics/04-mathematical-economics/01-markets/04-partial-equilibrium.html ― 2026-12-21 ― 修正 1 件：選択公理の記述を追加（引用するフビニの定理を通じた可算選択への依存と、リーマン積分なら不要であること）
+- 06-applied-mathematics/04-mathematical-economics/01-markets/05-general-equilibrium.html ― 2026-12-21 ― 修正 3 件：選択公理の記述を追加（ブラウワーは ZF、補足の角谷も辞書式最小の点で ZF）／ゲール–二階堂–ドブリューの補題の「特に」の部分に局所非飽和の仮定を加え、交換経済への当てはめ（ワルラス法則の成立と配分の実行可能性）を Step 4 として補った／項目参照の形式
+- 06-applied-mathematics/04-mathematical-economics/01-markets/06-welfare-theorems.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（分離定理は R^n なので AC 不要と明記）
+- 06-applied-mathematics/04-mathematical-economics/01-markets/07-exercises.html ― 2026-12-21 ― 修正 2 件：記法に体系・選択公理の行を追加；価格調整写像の不動点の演習の解答で「定理から」を、任意の不動点について成り立つ証明の Step 2・3 の引用に直した
+- 06-applied-mathematics/04-mathematical-economics/02-market-failures/01-externalities.html ― 2026-12-21 ― 修正 2 件：記法に体系・選択公理の行を追加；線形の例で d'(0)=0 が定義の d'>0 に反する点に、証明で使うのは d'(q^m)>0 だけである旨を注記
+- 06-applied-mathematics/04-mathematical-economics/02-market-failures/02-public-goods.html ― 2026-12-21 ― 修正 1 件：記法に体系・選択公理の行を追加
+- 06-applied-mathematics/04-mathematical-economics/02-market-failures/03-monopoly-oligopoly.html ― 2026-12-21 ― 修正 2 件：記法に体系・選択公理の行を追加；完全価格差別の問題で「生産量が q^c に一致」に要る最大点の一意性を補った
+- 06-applied-mathematics/04-mathematical-economics/02-market-failures/04-asymmetric-information.html ― 2026-12-21 ― 修正 2 件：記法に体系・選択公理の行を追加；誘因と保険のトレードオフの Step 4・5 で、最小点の一意性（主張は「…で与えられる」）を示すため g を狭義増加に強め、比較の順序を D→A に変えて値域が部分区間の場合（CARA・平方根の問題）にも通るようにした
+- 06-applied-mathematics/04-mathematical-economics/02-market-failures/05-exercises.html ― 2026-12-21 ― 修正 2 件：記法に体系・選択公理の行を追加；異なる人々のただ乗りの解答で、消費者 1・2 が負担する場合・誰も負担しない場合を排除する議論と均衡であることの確認を補った
+- 06-applied-mathematics/04-mathematical-economics/03-economic-systems/01-keynesian.html ― 2026-12-21 ― 修正 4 件：選択公理の行を追加、【主張】を補う・陰関数定理の項目参照をリンク化、hypcheck の「c≥1 なら発散」を c>1／c=1 に分けて正確化、既存ページへの参照の「予定」を削除
+- 06-applied-mathematics/04-mathematical-economics/03-economic-systems/02-redistribution.html ― 2026-12-21 ― 修正 3 件：選択公理の行を追加、【主張】を補う・項目参照をリンク化、マーリーズ模型の「最高能力の限界税率 0」に有界分布の条件と出典（Sadka 1976, Seade 1977）を追加
+- 06-applied-mathematics/04-mathematical-economics/03-economic-systems/03-planning.html ― 2026-12-21 ― 修正 3 件：選択公理の行を追加、【主張】を補う・項目参照をリンク化、補足の「圏論的に言えば」のこじつけを双対空間の説明に置換
+- 06-applied-mathematics/04-mathematical-economics/03-economic-systems/04-marxian.html ― 2026-12-21 ― 修正 3 件：選択公理の行を追加、【主張】を補う・項目参照をリンク化、導入の文意の崩れた一文を直し既存ページへの参照の「予定」を削除
+- 06-applied-mathematics/04-mathematical-economics/03-economic-systems/05-endogenous-change.html ― 2026-12-21 ― 修正 4 件：選択公理の行を追加（ポアソン過程経由で可算選択）、創造的破壊の定理 4 の λ についての狭義減少に 0<n<L の条件を追加、【主張】を補う・項目参照をリンク化、出典追加（Meltzer–Richard 1981、Lindert 2004）と「予定」の削除
+- 06-applied-mathematics/04-mathematical-economics/03-economic-systems/06-exercises.html ― 2026-12-21 ― 修正 3 件：選択公理の行を追加、2 能力の最適税率の問題で ψ=log(1+V) の定義域から τ∈[0,1] に制限し最大点であることの確認を追加、打ち切り誤差の解答の θ の説明（「最も自給的でない産業の自己消費」）を正確化
+- 06-applied-mathematics/04-mathematical-economics/04-games/01-nash.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の行を追加、単体の積の不動点性 Step 2 の合成写像を明示（F(y)=Φ(f(Φ^{-1}(y)+c)−c)）
+- 06-applied-mathematics/04-mathematical-economics/04-games/02-minimax.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の行を追加、じゃんけんの最適戦略の一意性の理由（「1/3 より多い手に勝つ手」は反例あり）を期待利得の和が 0 の議論に修正
+- 06-applied-mathematics/04-mathematical-economics/04-games/03-extensive.html ― 2026-12-21 ― 修正 4 件：記法に選択公理の行を追加、ツェルメロの定理 Step 3 の排他性を w の値による特徴づけで補強、hypcheck の古い「予定」を削除、補足の不完全情報での部分ゲーム完全均衡の存在に完全記憶の条件を追加
+- 06-applied-mathematics/04-mathematical-economics/04-games/04-repeated.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の行を追加、フォーク定理の条件で d_i>u_i(a) の主体がない場合を明記
+- 06-applied-mathematics/04-mathematical-economics/04-games/05-auctions.html ― 2026-12-21 ― 修正 3 件：記法に選択公理の行を追加（ルベーグ測度経由の可算選択を明記）、第二価格の定理の証明に真に大きくなる場合を足して弱支配を完結、最適オークションの記述に仮想評価の増加（正則性）の条件を追加
+- 06-applied-mathematics/04-mathematical-economics/04-games/06-mechanism-matching.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の行を追加、ゲール–シャプレー Step 5 の「達成可能な相手」の主語のあいまいさを修正
+- 06-applied-mathematics/04-mathematical-economics/04-games/07-exercises.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の行を追加、しっぺ返しの解答で δ=2/3 でも（D,D）の履歴で一回逸脱が得をする（5δ/(1+δ)=2>1）ことを追加し、どの δ でも部分ゲーム完全均衡でないと訂正
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/01-money-definition.html ― 2026-12-21 ― 修正 5 件：ハーンの問題の帰納法の主張を「s>t のすべてで q_s=0 なら q_t=0」に強めて Step 1・2 を整合、導入の「N/2 倍だけ減る」を「2/N 倍に減る」に、交換比率の逆の主張に正値を明記、清滝–ライトの位置づけの記述を修正し古い「予定」を削除、選択公理の行を追加
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/02-overlapping-generations.html ― 2026-12-21 ― 修正 3 件：補題の狭義不等号の根拠を e_2/R>0 に、年金ページ参照の古い「予定」を削除、選択公理の行を追加
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/03-kiyotaki-wright.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（数学・計算は問題なし）
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/04-quantity-inflation.html ― 2026-12-21 ― 修正 3 件：予告の問題の解で時点 0 の跳ねを明記、hypcheck の「価格に鈍感」を「インフレ率に鈍感」に、選択公理の行を追加
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/05-banking.html ― 2026-12-21 ― 修正 2 件：効用関数の仮定を「$[0,\infty)$ で連続、$(0,\infty)$ で $C^{1}$」に（$u'\to\infty$ の仮定と矛盾していた）、選択公理の行を追加
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/06-digital-money.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（独立な列の存在は可算選択に依存）
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/07-exercises-money.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/08-solow.html ― 2026-12-21 ― 修正 2 件：黄金律 Step 3 の $c(k(t))>c(k^{*}(s))$ を $\ge$（等号は $t=0$）に、選択公理の行を追加
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/09-ramsey.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/10-lucas-critique.html ― 2026-12-21 ― 修正 2 件：供給ショック $u_{t}$ に分散有限を仮定（回帰・分散の計算に必要）、選択公理の行を追加
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/11-exercises-growth.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加
