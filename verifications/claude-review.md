@@ -290,3 +290,9 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 05-geometry-topology/04-manifolds/01-topological-manifolds/05-plane-graphs.html ― 2026-12-21 ― 修正 1 件：選択公理の記述を追加（どの補題がシェーンフリースを通して可算選択に依存するか）
 - 05-geometry-topology/04-manifolds/01-topological-manifolds/06-rado.html ― 2026-12-21 ― 修正 3 件：ラドーの定理 Step 1 の座標近傍の取り方を有限個の選択で済む形に、good-curve の有限性に孤立頂点を明記、選択公理の記述を追加（第二可算性は不要、可算選択はリーマンの写像定理から）
 - 05-geometry-topology/04-manifolds/01-topological-manifolds/07-polygon-schemes.html ― 2026-12-21 ― 修正 1 件：選択公理の記述を追加（surface-one-word だけがラドーを通して可算選択に依存）
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/08-classification-surfaces.html ― 2026-12-21 ― 修正 4 件：選択公理の記述を追加、標準形の証明 Step 4 の「1 増え」を「少なくとも 1 増え」に、連結和のモノイドの記述が未証明であることを明記、オイラー標数と向き付け可能性で決まることの根拠を胞体ホモロジー（cw-homology-consequences.2・surface-homology）に差し替え（単体複体の位相不変性は多角形の胞体分割に直接は当てはまらない）。語の書き換え・問題はすべて検算済み
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/09-triangulation-smoothing.html ― 2026-12-21 ― 修正 3 件：位相多様体の参照を第二可算性を含む mfd:topological-manifold に（第二可算でない曲面では三角形分割の事実が偽）、モイーズ 1952・ミルナー 1961・カービー–ジーベンマン 1969 の誌名・巻を書誌で確認して記載、後の系列への参照 2 か所を \see に
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/10-exercises.html ― 2026-12-21 ― 修正 1 件：ex-pgw-3 の確認文の参照先を正確に（「このページの問題」→ ex-pgw-1・prob-ps2-vertex-count）。全解答を検算（頂点の類は python で確認）
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/01-smooth-manifolds.html ― 2026-12-21 ― 修正 2 件：選択公理の記述を追加、後のページへの参照（smooth-structure-facts）を \see に
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/02-partitions-submanifolds.html ― 2026-12-21 ― 修正 5 件：1 の分割の選択公理の記述を「各段の有限個の選択と α(j) の選択（可算回）＋近似列の DC」に正確化し Step 2 の文もそれに合わせた、コンパクトな多様体の埋め込みの解答で全点の座標近傍を選ばない形に、原点が二つある直線の参照先を manifold-axiom-examples.1 に、サード・ホイットニーの記述に \see を追加
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/03-forms-on-manifolds.html ― 2026-12-21 ― 修正 2 件：選択公理の記述を追加、補足の「カルタンの公式は本サイト未収録」を \see{mfd:cartan-formula} に、ド・ラームの定理に \see を追加
