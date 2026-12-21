@@ -272,3 +272,9 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/09-global-analysis/02-elliptic-hodge/01-principal-symbol.html ― 2026-12-21 ― 問題なし
 - 04-analysis/09-global-analysis/02-elliptic-hodge/02-ellipticity.html ― 2026-12-21 ― 修正 2 件：gl:torus-estimate-converse に仮定 s+k≥1 を追加（k=s=0 では C=1 で任意の A_0 について評価が成り立ち反例、証明の最後の項も 0 に近づかない）と hypcheck 追記、「\ref{mfd:interior-product-properties} の 2・3」を項目参照に
 - 04-analysis/09-global-analysis/02-elliptic-hodge/03-frozen-coefficients.html ― 2026-12-21 ― 問題なし
+- 04-analysis/09-global-analysis/02-elliptic-hodge/04-elliptic-estimate.html ― 2026-12-21 ― 修正 1 件：補間不等式の hypcheck「選択は使わない」を「新しい選択は使わない」に（プランシュレル等の引用結果を除くため）
+- 04-analysis/09-global-analysis/02-elliptic-hodge/05-weak-regularity.html ― 2026-12-21 ― 修正 2 件：導入で差分商の局所正則性を前のページに帰していたのを gl:page-frozen-coefficients に訂正／核と像の定理の hypcheck にレリッヒ（DC）と完備性（可算選択）の使用を追記
+- 04-analysis/09-global-analysis/02-elliptic-hodge/06-spectral-theory.html ― 2026-12-21 ― 修正 1 件：スペクトル分解 Step 1 の「一つの点を中心に半径をずらした」閉球は同心で交わるので、互いに交わらない閉球を具体的に構成し直した
+- 04-analysis/09-global-analysis/02-elliptic-hodge/07-spectral-examples.html ― 2026-12-21 ― 問題なし（S² の固有値 l(l+1)・dim 𝓗_l=2l+1・S³ の次元式・積分値・r₂(n) を sympy で検算）
+- 04-analysis/09-global-analysis/02-elliptic-hodge/08-hodge-theorem.html ― 2026-12-21 ― 修正 1 件：調和射影の評価の定数名 C_s と c_s の不一致を c_s に統一
+- 04-analysis/09-global-analysis/02-elliptic-hodge/09-hodge-consequences.html ― 2026-12-21 ― 問題なし（星作用素の符号計算・トーラスの δ の式・ホッジ分解の問題の解答を検算）
