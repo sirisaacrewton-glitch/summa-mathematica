@@ -572,3 +572,21 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 07-combinatorics/02-graph-theory/02-matching-flows/04-menger.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加
 - 07-combinatorics/02-graph-theory/02-matching-flows/05-dilworth.html ― 2026-12-21 ― 修正 2 件：補足の無限版ディルワースに「選択公理を使う」と ZF で成り立たない例（選択関数のない 2 元集合の列）を追加、選択公理の行を追加
 - 07-combinatorics/02-graph-theory/02-matching-flows/06-exercises.html ― 2026-12-21 ― 修正 2 件：記法の「無限グラフの節を除き」（その節はない）を削除、選択公理の行を追加
+- 07-combinatorics/02-graph-theory/03-planarity/01-plane-graphs.html ― 2026-12-21 ― 修正 3 件：辺の数の上界の非連結な場合の帰着（「外側の面で成分を辺で結ぶ」）を成分ごとの不等式の和に置換、オイラーの公式の橋の場合の成分数の根拠を補足、選択公理の行を追加（馴らし経由で可算選択に依存）
+- 07-combinatorics/02-graph-theory/03-planarity/02-face-boundaries.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加。要相談：耳分解（graph-matching-flows）が prereq にない
+- 07-combinatorics/02-graph-theory/03-planarity/03-kuratowski.html ― 2026-12-21 ― 修正 5 件：面への描き足しの外部の場合（「回転で 0 を避ける」は不成立）を点と折れ線の選び方で書き直し、3 連結の場合 Step 4 の部分グラフの面の補題の向き違いを直接の議論に、極大グラフの分離補題の「通り道 2 か所以下」の根拠を明記、3 連結性補題 Step 3 の道の本数の数え方を S 上の分岐点込みで修正、選択公理の行を追加
+- 07-combinatorics/02-graph-theory/03-planarity/04-duality.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加
+- 07-combinatorics/02-graph-theory/03-planarity/05-exercises.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加、存在しない「無限グラフの節」への言及を削除
+- 07-combinatorics/02-graph-theory/04-coloring/01-vertex-coloring.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（tame-graph 経由の可算選択の依存を明記）
+- 07-combinatorics/02-graph-theory/04-coloring/02-edge-list-coloring.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加
+- 07-combinatorics/02-graph-theory/04-coloring/03-perfect-graphs.html ― 2026-12-21 ― 修正 3 件：パーフェクトグラフ定理 Step 2 の G_x を「パーフェクトグラフ」から完全グラフ K^{k(x)} に訂正、perfect の意味の「完全」をパーフェクトに統一、選択公理の行を追加
+- 07-combinatorics/02-graph-theory/04-coloring/04-flows-coloring.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加
+- 07-combinatorics/02-graph-theory/04-coloring/05-four-colour.html ― 2026-12-21 ― 修正 4 件：系の引用を「1, 3, 4」に、5 頂点配置を「可約ではない」と断定していた箇所を「ケンペ鎖では可約性を示せない」に、アッペル–ハーケンの配置数（1936→1476）を補足、選択公理の行を追加
+- 07-combinatorics/02-graph-theory/04-coloring/06-exercises.html ― 2026-12-21 ― 修正 3 件：存在しない「無限グラフの節」への言及を削除、K^{2m-1} の χ'=2m-1 に m≥2 を追加、選択公理の行を追加
+- 07-combinatorics/02-graph-theory/05-hamilton-infinite/01-hamilton-cycles.html ― 2026-12-21 ― 修正 2 件：フヴァータルの定理 Step 2 で i=d(u)=0 の場合の欠落を補う、記法に選択公理の行（有限グラフのみ・ZF）
+- 07-combinatorics/02-graph-theory/05-hamilton-infinite/02-infinite-graphs.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の行（ツォルン／ケーニッヒは有限集合の可算族からの選択／チコノフは超フィルター補題相当）、ハリンの定理の主張の「各 k」を「すべての k」に
+- 07-combinatorics/02-graph-theory/05-hamilton-infinite/03-exercises.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の行、無限二部グラフの直接証明で成分ごとの代表選びに選択公理が要ることを明記
+- 07-combinatorics/02-graph-theory/06-minors-wqo/01-well-quasi-ordering.html ― 2026-12-21 ― 修正 3 件：記法に選択公理の行（極小な悪い列で DC ほか）、問題の解答の極小性の向きの誤り（y_j<y_i → y_i<y_j）、略記「D」を Diestel に
+- 07-combinatorics/02-graph-theory/06-minors-wqo/02-tree-width.html ― 2026-12-21 ― 修正 3 件：記法に選択公理の行、連結木分解の記述の出典を Diestel 第 12 章で確認し閉路の値 ⌈n/2⌉ を添える、クールセルの定理の前提（木幅が定数）を補う
+- 07-combinatorics/02-graph-theory/06-minors-wqo/03-graph-minor-theorem.html ― 2026-12-21 ― 修正 4 件：記法に選択公理の行と極小元の存在の理由（頂点数+辺数）、証明概略 Step B の「木幅の回数だけ繰り返す」を正確な記述に、結び目なし判定の記述を Diestel の原文に合わせる、略記「D」を Diestel に
+- 07-combinatorics/02-graph-theory/06-minors-wqo/04-exercises.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行
