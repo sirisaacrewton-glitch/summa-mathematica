@@ -163,3 +163,9 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/05-partial-differential-equations/01-classical/14-wave-kirchhoff.html ― 2026-12-21 ― 問題なし
 - 04-analysis/05-partial-differential-equations/01-classical/15-wave-energy.html ― 2026-12-21 ― 修正 1 件：補足のフーリエ表示をサイトの規約（e^{-2πix·ξ}）に合わせ cos(2πt|ξ|), sin(2πt|ξ|)/(2π|ξ|), 4π²|ξ|² に直した
 - 04-analysis/05-partial-differential-equations/01-classical/16-wave-general-dimension.html ― 2026-12-21 ― 修正 1 件：補足の「尾の減り方 t^{-(n-1)} はエネルギーの球面への広がりと合う」を、波面の振幅 t^{-(n-1)/2} との比較に直した
+- 04-analysis/05-partial-differential-equations/01-classical/17-separation.html ― 2026-12-21 ― 修正 1 件：熱方程式の補足で角まで C^{2j,j} 級に必要な条件を f^{(2i)}(0)=0（i<j）から（0≤i≤j）に訂正（j=1 で f''(0)=0 が要るという直前の記述と整合させた）
+- 04-analysis/05-partial-differential-equations/01-classical/18-separation-laplace.html ― 2026-12-21 ― 問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/19-exercises.html ― 2026-12-21 ― 修正 1 件：ケルヴィン変換の解答で aligned の改行位置が崩れて「x·∇w=…」が前の式に繋がって読めた箇所を、別の式に分けて導出を一文補った
+- 04-analysis/05-partial-differential-equations/01-classical/20-exercises-b.html ― 2026-12-21 ― 修正 1 件：デュアメルの原理の解答で aligned の改行位置が崩れていた ∂_t u, ∂_i u の式を 2 行に整えた
+- 04-analysis/05-partial-differential-equations/02-functional/01-weak-elliptic.html ― 2026-12-21 ― 問題なし
+- 04-analysis/05-partial-differential-equations/02-functional/02-regularity.html ― 2026-12-21 ― 問題なし
