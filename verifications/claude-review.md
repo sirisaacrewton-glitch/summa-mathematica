@@ -181,3 +181,9 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/05-partial-differential-equations/02-functional/12-well-posedness.html ― 2026-12-21 ― 修正 2 件：補足の「$0\le\beta<1$ では C¹ で達成されない」を $0<\beta<1$ に（$\beta=0$ では $y=x$ が達成）／ディリクレ積分無限大の例の hypcheck の「$\sum|\alpha_{k}|$ の収束よりわずかに速く減衰するときに限る」を、二条件が互いに独立である正しい記述（反例つき）に差し替え
 - 04-analysis/05-partial-differential-equations/02-functional/13-exercises.html ― 2026-12-21 ― 問題なし
 - 04-analysis/05-partial-differential-equations/02-functional/14-exercises-b.html ― 2026-12-21 ― 問題なし
+- 04-analysis/06-harmonic-analysis/01-fourier-series/01-coefficients-convolution.html ― 2026-12-21 ― 修正 1 件：総和核の hypcheck でディリクレ核が条件 3 を「一部満たす」とあったのを、絶対値なしの形では満たし絶対値つきでは満たさないと明確化
+- 04-analysis/06-harmonic-analysis/01-fourier-series/02-fejer.html ― 2026-12-21 ― 修正 2 件：記法の選択公理の記述に L² の完備性（\ref{meas:riesz-fischer}）の証明が可算選択を使うことを追記、hypcheck の「選択公理も使っていない」を訂正
+- 04-analysis/06-harmonic-analysis/01-fourier-series/03-pointwise.html ― 2026-12-21 ― 問題なし
+- 04-analysis/06-harmonic-analysis/01-fourier-series/04-applications.html ― 2026-12-21 ― 修正 2 件：等周不等式の等号条件に L>0 を追加（L=0 の定数曲線でも等号）、ワイルの多項式の一様分布の条件を「定数項以外の係数の少なくとも一つが無理数」に訂正
+- 04-analysis/06-harmonic-analysis/01-fourier-series/05-exercises.html ― 2026-12-21 ― 修正 1 件：ポアソン核の一様収束（ex-cc-3.3）を、列を選ぶ背理法（可算選択）から直接評価に書き換え
+- 04-analysis/06-harmonic-analysis/02-fourier-transform/01-l1-transform.html ― 2026-12-21 ― 問題なし
