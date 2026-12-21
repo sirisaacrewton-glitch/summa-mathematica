@@ -284,3 +284,9 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/09-global-analysis/02-elliptic-hodge/13-exercises.html ― 2026-12-21 ― 修正 1 件：ex-el-2 の 3 で σ_{P2}(m_l/|m_l|) の符号（-|m_l|^{-2} → |m_l|^{-2}）
 - 05-geometry-topology/02-algebraic-topology/02-homology/08-cw-homotopy-extension.html ― 2026-12-21 ― 問題なし
 - 05-geometry-topology/04-manifolds/01-topological-manifolds/01-basics.html ― 2026-12-21 ― 修正 4 件：長い直線の定義（ω₁×[0,1) は境界つき。最小元を除く）、連結でない場合の 3 ⇒ 4 の証明を補足、選択公理の記述を追加、後のページへの \ref 2 か所を \see に
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/02-polygonal-schoenflies.html ― 2026-12-21 ― 修正 2 件：対角線の補題 Step 3 の「底辺の両端は頂点でない」を h(x)=0（底辺が [u,w]）の場合も含む形に、選択公理の記述を追加（使わない）
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/03-schoenflies.html ― 2026-12-21 ― 修正 2 件：「cx:simply-connected-equivalents の 2 ⇒ 6」を項目参照に、選択公理の記述を追加（リーマンの写像定理を通して可算選択）
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/04-tame-arcs.html ― 2026-12-21 ― 修正 2 件：二重被覆の hypcheck「端点がほかの点なら二つの弧」は端点が 0 だけのとき偽なので「0 も ∞ も含まなければ」に、選択公理の記述を追加（シェーンフリースを通して可算選択）
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/05-plane-graphs.html ― 2026-12-21 ― 修正 1 件：選択公理の記述を追加（どの補題がシェーンフリースを通して可算選択に依存するか）
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/06-rado.html ― 2026-12-21 ― 修正 3 件：ラドーの定理 Step 1 の座標近傍の取り方を有限個の選択で済む形に、good-curve の有限性に孤立頂点を明記、選択公理の記述を追加（第二可算性は不要、可算選択はリーマンの写像定理から）
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/07-polygon-schemes.html ― 2026-12-21 ― 修正 1 件：選択公理の記述を追加（surface-one-word だけがラドーを通して可算選択に依存）
