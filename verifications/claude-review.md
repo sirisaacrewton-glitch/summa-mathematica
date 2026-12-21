@@ -315,3 +315,14 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 05-geometry-topology/04-manifolds/04-de-rham/04-consequences.html ― 2026-12-21 ― 修正 5 件：選択公理の項を追加、導入とモーザーの行の symp への \ref を \see に、「Bott–Tu 第 5 章」を「第 I 章 §5」に、体積形式の系に境界なし・n≥1 を明記、有限次元性の証明に dim 0 の場合を追加。要相談：例「シンプレクティック構造とケーラー構造の障害」が後の系列 symp（mfd-de-rham を前提にもつ）の結果を論理的に使う
 - 05-geometry-topology/04-manifolds/04-de-rham/05-products.html ― 2026-12-21 ― 修正 2 件：選択公理の項を追加、Bredon の節番号を未確認と明記
 - 05-geometry-topology/04-manifolds/04-de-rham/06-exercises.html ― 2026-12-21 ― 修正 2 件：選択公理の項を追加、「\ref{mfd:ex-drc-2} の 1」を \ref{mfd:ex-drc-2.1} に
+- 05-geometry-topology/05-differential-geometry/01-curves/04-exercises.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の項を追加（解答は sympy で検算済み、誤りなし）
+- 05-geometry-topology/05-differential-geometry/02-surfaces/07-exercises.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の項を追加、ex-gb-2 の問題文の余分な「（χ<0 のとき）」を削除（χ≤0 で成り立ち、解答も χ=0 を扱う）。曲率・測地線は sympy で検算済み
+- 05-geometry-topology/05-differential-geometry/03-riemannian/01-riemannian-metrics.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の項を追加、distance-metric Step 1 の「d≥0 は明らか」に理由を補う
+- 05-geometry-topology/05-differential-geometry/03-riemannian/02-connections.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の項を追加（接続・計量接続の存在は 1 の分割経由で DC・可算選択）、平行移動の証明に【主張】を追加
+- 05-geometry-topology/05-differential-geometry/03-riemannian/03-levi-civita.html ― 2026-12-21 ― 修正 3 件：記法に選択公理の項を追加、基本定理の証明に【主張】を追加、「明らか」2 か所に理由を補う（コシュールの公式・Γ の公式は検算済み）
+- 05-geometry-topology/05-differential-geometry/03-riemannian/04-curvature.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の項を追加、curvature-symmetries の項目参照 4 か所を \ref{L.N} に（符号規約・成分の式・対称性・ビアンキ・S^2/H^2 の曲率は sympy で検算、他ページの規約とも一致）
+- 05-geometry-topology/05-differential-geometry/03-riemannian/07-convex-neighborhoods.html ― 2026-12-21 ― 修正 3 件：good-cover-exists の Step 1・2 を「条件を満たす球すべての族＋開基の元ごとに可算個を選ぶ」形に（可算選択で足りる）、hypcheck と記法の選択公理の項を合わせる、prob-cx-sphere-hemisphere の解答を r>π（B=S^2）と r=π の場合も正しくなるように直す
+- 05-geometry-topology/04-manifolds/04-de-rham/01-de-rham-theorem.html ― 2026-12-21 ― 修正 1 件：選択公理の項の良い被覆の存在の記述を、riem:good-cover-exists の新しい証明（開基の元ごとに凸な球を可算個選ぶ＝可算選択公理）に合わせる
+- 05-geometry-topology/04-manifolds/04-de-rham/02-smooth-singular.html ― 2026-12-21 ― 修正 1 件：選択公理の項の良い被覆の存在の記述を、riem:good-cover-exists の新しい証明（開基の元ごとに凸な球を可算個選ぶ＝可算選択公理）に合わせる
+- 05-geometry-topology/04-manifolds/04-de-rham/03-integration.html ― 2026-12-21 ― 修正 1 件：選択公理の項の良い被覆の存在の記述を、riem:good-cover-exists の新しい証明（開基の元ごとに凸な球を可算個選ぶ＝可算選択公理）に合わせる
+- 05-geometry-topology/04-manifolds/04-de-rham/05-products.html ― 2026-12-21 ― 修正 1 件：選択公理の項の良い被覆の存在の記述を、riem:good-cover-exists の新しい証明（開基の元ごとに凸な球を可算個選ぶ＝可算選択公理）に合わせる
