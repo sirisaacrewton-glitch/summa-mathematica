@@ -493,3 +493,22 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 06-applied-mathematics/05-music-acoustics/03-harmony-jazz/04-jazz-harmony.html ― 2026-12-21 ― 修正 1 件：増三和音・減七の和音を「メシアンの移調の限られた旋法の例」とした補足を正確な表現に。選択公理の行を追加
 - 06-applied-mathematics/05-music-acoustics/03-harmony-jazz/05-voice-leading.html ― 2026-12-21 ― 問題なし（選択公理の行を追加）
 - 06-applied-mathematics/05-music-acoustics/03-harmony-jazz/06-exercises.html ― 2026-12-21 ― 修正 2 件：属七の連鎖の解答で G7 を「第 2 項（偶数番目）」とした数え方の食い違いを訂正、「トネッツ」を表記統一し参照名の重複を解消。選択公理の行を追加
+- 06-applied-mathematics/05-music-acoustics/05-digital-audio/01-sampling-theorem.html ― 2026-12-21 ― 修正 3 件：標本化定理 Step 1 の表示式の指数の符号（e^{-2πi(-nT)ξ}→e^{2πi(-nT)ξ}）、項目参照を \ref{L.K} 形式に、選択公理の行を追加
+- 06-applied-mathematics/05-music-acoustics/05-digital-audio/02-aliasing.html ― 2026-12-21 ― 修正 4 件：「連続性は明らか」に理由を補う、系列外の mus:dissonance-axiom を \see に、項目参照を \ref{L.K} 形式に、選択公理の行を追加
+- 06-applied-mathematics/05-music-acoustics/05-digital-audio/03-quantization.html ― 2026-12-21 ― 修正 3 件：24 ビットの SNR の数値 146.25→146.26 dB（146.255 の丸め）、項目参照を \ref{L.K} 形式に、選択公理の行を追加
+- 06-applied-mathematics/05-music-acoustics/05-digital-audio/04-dft-spectrum.html ― 2026-12-21 ― 修正 3 件：系列外の音色ページへの参照を \see に、項目参照を \ref{L.K} 形式に、選択公理の行を追加（ZF）
+- 06-applied-mathematics/05-music-acoustics/05-digital-audio/05-transform-coding.html ― 2026-12-21 ― 修正 4 件：用語「引き算型ディザー」→「減算型ディザ」（量子化のページに合わせる）、相加相乗平均の等号の「明らか」に理由を補う、項目参照を \ref{L.K} 形式に、選択公理の行を追加
+- 06-applied-mathematics/05-music-acoustics/05-digital-audio/06-exercises.html ― 2026-12-21 ― 修正 4 件：20 ビットの SNR 122.18→122.17 dB、補足の「k 回微分可能なら 1/B^{2k+1}」を正しい条件（k−1 回連続微分可能で k 階導関数が区分的に滑らか）に、用語「引き算型」→「減算型」、項目参照を \ref{L.K} 形式に・選択公理の行を追加
+- 06-applied-mathematics/07-information-coding/01-information-theory/01-entropy.html ― 2026-12-21 ― 修正 2 件：相互情報量の連鎖律の直感の文字の取り違え（X,Y が Z について→Y,Z が X について）、選択公理の行を追加
+- 06-applied-mathematics/07-information-coding/01-information-theory/02-source-coding.html ― 2026-12-21 ― 修正 2 件：情報源符号化定理の証明末尾の余分な ::: を削除、選択公理の行を追加
+- 06-applied-mathematics/07-information-coding/01-information-theory/03-typical-sequences.html ― 2026-12-21 ― 修正 3 件：R=H の場合の hypcheck の不正確な記述（n^{-1/2} の項）を 2 次の漸近の記述に直す、hypcheck の Step 参照先を明示、選択公理の行を追加
+- 06-applied-mathematics/07-information-coding/01-information-theory/04-channel-capacity.html ― 2026-12-21 ― 修正 2 件：「前々ページ」の誤り（定義は 3 ページ前）を直す、選択公理の行を追加
+- 06-applied-mathematics/07-information-coding/01-information-theory/05-channel-coding-theorem.html ― 2026-12-21 ― 修正 2 件：補足の誤り指数の記述（ギャラガー指数を最適指数と言い切っていた）を直す、選択公理の行を追加
+- 06-applied-mathematics/07-information-coding/01-information-theory/06-differential-entropy.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（ルベーグ測度を通じた可算選択への依存を明記）
+- 06-applied-mathematics/07-information-coding/01-information-theory/07-exercises.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（数値はすべて python で再計算し一致）
+- 06-applied-mathematics/07-information-coding/02-coding-theory/01-block-codes.html ― 2026-12-21 ― 修正 3 件：直感の文の壊れ（$r$・$A_{q}(n,d)$ の欠落）を復元、シングルトン限界に 1≤d≤n を明記、MRRW 限界がハミング限界より強い範囲を「δ が小さいところ」から 0<δ<1/2 に訂正。選択公理の行を追加
+- 06-applied-mathematics/07-information-coding/02-coding-theory/02-linear-codes.html ― 2026-12-21 ― 問題なし（選択公理の行を追加）
+- 06-applied-mathematics/07-information-coding/02-coding-theory/03-cyclic-codes.html ― 2026-12-21 ― 問題なし（選択公理の行を追加）
+- 06-applied-mathematics/07-information-coding/02-coding-theory/04-bch-reed-solomon.html ― 2026-12-21 ― 修正 1 件：巡回リード–ソロモン符号を BCH 符号とみなすのは k<n のとき（δ≥2）と明記。選択公理の行を追加
+- 06-applied-mathematics/07-information-coding/02-coding-theory/05-reed-muller-golay.html ― 2026-12-21 ― 修正 1 件：G_23 の最小距離がちょうど 7 である論証の欠落（8 の可能性を排除していなかった）を、G の最後の行から重み 7 の語を作って補った。選択公理の行を追加
+- 06-applied-mathematics/07-information-coding/02-coding-theory/06-exercises.html ― 2026-12-21 ― 修正 1 件：[15,5,7] の hypcheck の文意の乱れを修正。選択公理の行を追加
