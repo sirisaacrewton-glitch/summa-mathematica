@@ -530,3 +530,12 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 06-applied-mathematics/08-numerical-analysis/03-approximation-quadrature/01-interpolation.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（内容は問題なし）
 - 06-applied-mathematics/08-numerical-analysis/03-approximation-quadrature/02-best-approximation.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（内容は問題なし）
 - 06-applied-mathematics/08-numerical-analysis/03-approximation-quadrature/03-splines.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（内容は問題なし）
+- 06-applied-mathematics/08-numerical-analysis/03-approximation-quadrature/04-quadrature.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（数学的誤りなし。数値例・NC 重みの符号を python で再計算して一致）
+- 06-applied-mathematics/08-numerical-analysis/03-approximation-quadrature/05-euler-maclaurin.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（数学的誤りなし。e^{cos x} の誤差表・ロンバーグ表を python で再計算して一致）
+- 06-applied-mathematics/08-numerical-analysis/03-approximation-quadrature/06-fft.html ― 2026-12-21 ― 修正 3 件：記法に選択公理の行を追加／補足「任意の可換環でも成り立つ」を体に限定し、一般の可換環で要る条件と反例を追記／hypcheck の「整数の剰余環」を「素数を法とする剰余体」に
+- 06-applied-mathematics/08-numerical-analysis/03-approximation-quadrature/07-exercises.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の行を追加／補足の DFT 固有値の重複度の記述（「N mod 4 で決まる」）を正確に言い直し
+- 06-applied-mathematics/08-numerical-analysis/04-ode-numerics/01-one-step.html ― 2026-12-21 ― 修正 2 件：記法に体系・選択公理の行を追加；補足の「可変刻み幅でも h=max h_n で同じ評価」に、丸め誤差の項は ε/h を ε/min h_n に替える必要があることを補い、演習への参照を \see にした
+- 06-applied-mathematics/08-numerical-analysis/04-ode-numerics/02-runge-kutta.html ― 2026-12-21 ― 修正 1 件：記法に体系・選択公理の行を追加
+- 06-applied-mathematics/08-numerical-analysis/04-ode-numerics/03-multistep.html ― 2026-12-21 ― 修正 1 件：記法に体系・選択公理の行を追加
+- 06-applied-mathematics/08-numerical-analysis/04-ode-numerics/04-stiff.html ― 2026-12-21 ― 修正 2 件：記法に体系・選択公理の行を追加；補足の「3 段以上の後退差分公式は A(α) 安定性の意味で使われる」を 3〜6 段に限定（7 段以上は零安定でない）
+- 06-applied-mathematics/08-numerical-analysis/04-ode-numerics/05-exercises.html ― 2026-12-21 ― 修正 1 件：記法に体系・選択公理の行を追加
