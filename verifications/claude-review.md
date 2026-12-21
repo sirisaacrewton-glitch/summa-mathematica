@@ -59,3 +59,8 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 02-algebra/06-homological-algebra/03-group-cohomology/01-group-cohomology.html ― 2026-12-21 ― 修正 2 件：巡回拡大で [K^×:N L^×]=|G| の参照先を一般の局所類体論（不分岐の場合は既存の定理）に直した、BG のコホモロジーとの一致の出典を Br II §4（ホモロジー）と III §1（コホモロジー）に分けた
 - 02-algebra/06-homological-algebra/03-group-cohomology/02-change-of-groups.html ― 2026-12-21 ― 問題なし
 - 02-algebra/06-homological-algebra/03-group-cohomology/03-extensions.html ― 2026-12-21 ― 修正 3 件：問題（Z/4 の因子団）の解答で c(0)=0 を f(0,0)=0 から導く段を補った（c(0) を落としていた）、分類定理の単射性で取り替えた切断が正規化されていることを補った、非可換核のシューア–ツァッセンハウスでファイト–トンプソンが要るのは存在ではなく共役性の方であると訂正
+- 02-algebra/06-homological-algebra/03-group-cohomology/04-tate-cohomology.html ― 2026-12-21 ― 修正 1 件：例 2 で Ĥ^1(G,U_L)=1（不分岐）の出典を Se V §2（U_K=N(U_L) までしか述べない）から Se XII §3 に訂正し、帰着の筋を一言添えた
+- 02-algebra/06-homological-algebra/03-group-cohomology/05-cup-products-galois.html ― 2026-12-21 ― 修正 2 件：クンマーの同型の hypcheck を証明に合わせて訂正（標数・μ_n⊆L の前提は同型自体には使っていない）、supplement の H^1(G_K,μ_n)≅K^×/K^×n に「n が標数で割れないとき」を補った
+- 02-algebra/06-homological-algebra/03-group-cohomology/06-exercises.html ― 2026-12-21 ― 問題なし
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/01-absolute-values.html ― 2026-12-21 ― 問題なし
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/02-extensions.html ― 2026-12-21 ― 修正 2 件：クラスナーの補題で β も分離的と明記（β を含む有限次ガロア拡大 M をとるため。hypcheck に一般の β の注を追加）、絶対値の拡張 Step 1 で x=0 を別扱い（\ref{nt:hensel-corollaries} の 3 は a_0≠0 が前提）
