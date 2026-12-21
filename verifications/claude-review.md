@@ -362,3 +362,9 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 06-applied-mathematics/02-mathematical-physics/03-relativity/05-einstein-equations.html ― 2026-12-21 ― 修正 2 件：選択公理の記述を追加、「\ref{L} の N」を項目参照に（9 か所）（(+,−,−,−) での G−Λg=κT の符号、Ric_00=ΔΦ/c²−|∇Φ|²/(c⁴e) と ΔΦ=4πGρ の係数を sympy で検算）
 - 06-applied-mathematics/02-mathematical-physics/03-relativity/06-schwarzschild.html ― 2026-12-21 ― 修正 3 件：選択公理の記述を追加、「\ref{L} の N」を項目参照に（11 か所）、GPS の誤差「1 日に数 km」を「約 11 km」に（静的球対称の曲率、Ric=0、シュワルツシルト–ド・ジッターの Ric=−Λg を sympy で検算。43″/世紀・1.75″・38.5 µs/日を再計算）
 - 06-applied-mathematics/02-mathematical-physics/03-relativity/07-exercises.html ― 2026-12-21 ― 修正 2 件：選択公理の記述を追加、「\ref{L} の N」を項目参照に（5 か所）（全解答を sympy／数値で検算）
+- 06-applied-mathematics/02-mathematical-physics/04-quantum-mechanics/01-axioms.html ― 2026-12-21 ― 修正 3 件：記法に選択公理の項を追加、ハミルトニアンの定義の重複した「とよぶ」を整理、「\ref{L} の N」14 か所を \ref{L.N} に。要相談：phys:discrete-born-rule → lin:spectral-theorem（前提知識にない系列）
+- 06-applied-mathematics/02-mathematical-physics/04-quantum-mechanics/02-position-momentum.html ― 2026-12-21 ― 修正 3 件：記法に選択公理の項を追加、不確定性原理の直感に four:heisenberg（e^{-2πixξ} 規約）との換算 σ_P = h‖ξψ̂‖ を追記、「\ref{L} の N」18 か所を \ref{L.N} に
+- 06-applied-mathematics/02-mathematical-physics/04-quantum-mechanics/03-harmonic-oscillator.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の項を追加、「\ref{L} の N」15 か所を \ref{L.N} に（エルミート関数の正規化・固有値・昇降・Var(X)=3ℓ²/2 を sympy で検算、誤りなし）
+- 06-applied-mathematics/02-mathematical-physics/04-quantum-mechanics/04-angular-momentum.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の項を追加、「\ref{L} の N」9 か所を \ref{L.N} に
+- 06-applied-mathematics/02-mathematical-physics/04-quantum-mechanics/05-hydrogen.html ― 2026-12-21 ― 修正 3 件：補足の「C_c^∞(R³∖{0}) 上で本質的自己共役（加藤の定理）」は誤り（3 次元では l=0 成分で不足指数が出る）なので C_c^∞(R³)・定義域 H² に訂正、記法に選択公理の項を追加、「\ref{L} の N」を \ref{L.N} に（動径解 n≤5・縮退度 n²・数値を sympy/python で検算）
+- 06-applied-mathematics/02-mathematical-physics/04-quantum-mechanics/06-bell.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の項を追加、「\ref{L} の N」6 か所を \ref{L.N} に
