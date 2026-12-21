@@ -103,3 +103,9 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 03-number-theory/04-quadratic-forms/01-rational-forms/04-local-forms.html ― 2026-12-21 ― 修正 9 件：【主張】の欠落 7 か所、等方性の判定と数の表現の主張の「〜のときに限る」を同値（⇔）に明確化
 - 03-number-theory/04-quadratic-forms/01-rational-forms/05-hasse-minkowski.html ― 2026-12-21 ― 修正 11 件：【主張】の欠落 11 か所を補った（数学の誤りなし）
 - 03-number-theory/04-quadratic-forms/01-rational-forms/06-three-squares.html ― 2026-12-21 ― 修正 7 件：【主張】の欠落 4 か所、hypcheck の「5 変数以上（k≥4）」を「4 変数以上」に、補足の「類数 1 の形式だけで局所大域原理が成り立つ」の「だけ」（逆は未確認）を除いて理由を付記、15 定理の内容を補った
+- 03-number-theory/04-quadratic-forms/01-rational-forms/07-exercises.html ― 2026-12-21 ― 問題なし
+- 03-number-theory/04-quadratic-forms/02-unimodular-lattices/01-unimodular-lattices.html ― 2026-12-21 ― 修正 1 件：hypcheck の「n≡0 (mod 4) は 2e∈E_1（和 n/2 が偶数）」は誤り（2e の和は n）で、実際の使用箇所（e·e=n/4 の整数性、e+E_1 の和の偶奇）に直した
+- 03-number-theory/04-quadratic-forms/02-unimodular-lattices/02-indefinite-lattices.html ― 2026-12-21 ― 修正 1 件：補足の「前者は」（指す対象が曖昧）を「この 2 つの格子は」に
+- 03-number-theory/04-quadratic-forms/02-unimodular-lattices/03-exercises.html ― 2026-12-21 ― 問題なし
+- 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/01-modular-group.html ― 2026-12-21 ― 問題なし
+- 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/02-modular-forms.html ― 2026-12-21 ― 修正 3 件：次数公式の積分路の向き・点の配置が矛盾（A を右に置くと時計回り、B'C の偏角と不整合）→ Serre と同じ配置に直した；G_2 の和の順序が逆（外側 n では -2πiz の変換則が成り立たないことを数値で確認）→ 外側 m に；記法の注意で Serre の用語「指数 k」を「添字 k（重さ 2k）」に
