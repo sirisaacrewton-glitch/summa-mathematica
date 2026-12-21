@@ -97,3 +97,9 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 03-number-theory/03-analytic-number-theory/03-dedekind-zeta/01-dedekind-zeta.html ― 2026-12-21 ― 問題なし
 - 03-number-theory/03-analytic-number-theory/03-dedekind-zeta/02-class-number-formula.html ― 2026-12-21 ― 修正 1 件：円板の格子点の補題で基本領域を $0$ を含む基本平行四辺形に限定（一般の基本領域では包含が偽）
 - 03-number-theory/03-analytic-number-theory/03-dedekind-zeta/03-exercises.html ― 2026-12-21 ― 修正 1 件：「Step 1 の対応」の参照先を明記
+- 03-number-theory/04-quadratic-forms/01-rational-forms/01-quadratic-spaces.html ― 2026-12-21 ― 修正 7 件：【主張】の欠落 7 か所を補った（数学の誤りなし）
+- 03-number-theory/04-quadratic-forms/01-rational-forms/02-finite-fields.html ― 2026-12-21 ― 修正 6 件：【主張】の欠落 6 か所を補った（数学の誤りなし）
+- 03-number-theory/04-quadratic-forms/01-rational-forms/03-hilbert-symbol.html ― 2026-12-21 ― 修正 9 件：【主張】の欠落 6 か所、「(a,b)=1 なら (aa',b)=(a',b)」を基本性質の参照先にない性質として導出を明記、hypcheck の「mod 4 の 5」の曖昧な記述、一般の局所体の平方類の個数の出典（Se V §3 → Se 第 XIV 章 §4 演習 3）
+- 03-number-theory/04-quadratic-forms/01-rational-forms/04-local-forms.html ― 2026-12-21 ― 修正 9 件：【主張】の欠落 7 か所、等方性の判定と数の表現の主張の「〜のときに限る」を同値（⇔）に明確化
+- 03-number-theory/04-quadratic-forms/01-rational-forms/05-hasse-minkowski.html ― 2026-12-21 ― 修正 11 件：【主張】の欠落 11 か所を補った（数学の誤りなし）
+- 03-number-theory/04-quadratic-forms/01-rational-forms/06-three-squares.html ― 2026-12-21 ― 修正 7 件：【主張】の欠落 4 か所、hypcheck の「5 変数以上（k≥4）」を「4 変数以上」に、補足の「類数 1 の形式だけで局所大域原理が成り立つ」の「だけ」（逆は未確認）を除いて理由を付記、15 定理の内容を補った
