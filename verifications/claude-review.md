@@ -456,3 +456,20 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 06-applied-mathematics/04-mathematical-economics/07-portfolio-risk/05-vasicek.html ― 2026-12-21 ― 修正 2 件：選択公理の行を追加、イールド・カーブの主成分の記述に出典（Litterman–Scheinkman 1991、記憶による）を添える（ほか【主張】を追加）
 - 06-applied-mathematics/04-mathematical-economics/07-portfolio-risk/06-credit.html ― 2026-12-21 ― 修正 2 件：選択公理の行を追加、短期スプレッドの証明で記号 x(T) を主張の前で定義（ほか【主張】を追加）
 - 06-applied-mathematics/04-mathematical-economics/07-portfolio-risk/07-exercises.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（解答はすべて再計算して正しい）
+- 06-applied-mathematics/04-mathematical-economics/08-actuarial/01-life-tables.html ― 2026-12-21 ― 修正 2 件：問題 econ:prob-lt-exponential の「等号の場合」を「狭義の単調性（余命は年齢によらない）」に訂正、選択公理の行を追加
+- 06-applied-mathematics/04-mathematical-economics/08-actuarial/02-premiums.html ― 2026-12-21 ― 修正 2 件：仮定の確認の破産理論への参照の古い「予定」を削除、選択公理の行を追加
+- 06-applied-mathematics/04-mathematical-economics/08-actuarial/03-ruin.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（数学・数値は問題なし）
+- 06-applied-mathematics/04-mathematical-economics/08-actuarial/04-pensions.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（数学・数値は問題なし）
+- 06-applied-mathematics/04-mathematical-economics/08-actuarial/05-reinsurance.html ― 2026-12-21 ― 修正 2 件：指数分布の例の「分散は約 1/4 以下」を「比例再保険の約 0.23 倍」に明確化、選択公理の行を追加
+- 06-applied-mathematics/04-mathematical-economics/08-actuarial/06-exercises.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（全解答の数値を再計算し一致）
+- 06-applied-mathematics/04-mathematical-economics/09-investing/01-diversification.html ― 2026-12-21 ― 修正 3 件：補足の非等加重の評価に w_i≥0（空売りなし）の前提を追加、注意の L² 収束に Var(e_i) 有界の前提を追加、記法に選択公理の行を追加
+- 06-applied-mathematics/04-mathematical-economics/09-investing/02-dollar-cost-averaging.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（数学・数値は問題なし）
+- 06-applied-mathematics/04-mathematical-economics/09-investing/03-rebalancing.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（数学・数値は問題なし）
+- 06-applied-mathematics/04-mathematical-economics/09-investing/04-costs-taxes.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（数学・数値は問題なし。日本の制度の記述は既存の出典・日付つきのまま）
+- 06-applied-mathematics/04-mathematical-economics/09-investing/05-exercises.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（全解答を再計算し問題なし）
+- 06-applied-mathematics/05-music-acoustics/01-acoustics/01-string.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の行を追加（pde:sep-string の 4 と pde:sep-string-series が four:l2-theory 経由で可算選択に依存することを明記）、非一様な弦の振動数が「整数倍にならない」を「一般には」に弱めた（hypcheck・補足）
+- 06-applied-mathematics/05-music-acoustics/01-acoustics/02-air-columns.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（four:l2-theory・ルベーグ積分経由の可算選択）
+- 06-applied-mathematics/05-music-acoustics/01-acoustics/03-timbre.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（four:l2-theory 経由の可算選択）
+- 06-applied-mathematics/05-music-acoustics/01-acoustics/04-beats-consonance.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の行を追加、補足の |x|^α 型の粗さで条件不要とする記述に「一致する対の振幅の積が正である限り」を補った
+- 06-applied-mathematics/05-music-acoustics/01-acoustics/05-loudness.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加
+- 06-applied-mathematics/05-music-acoustics/01-acoustics/06-exercises.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加
