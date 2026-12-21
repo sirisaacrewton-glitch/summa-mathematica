@@ -278,3 +278,9 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/09-global-analysis/02-elliptic-hodge/07-spectral-examples.html ― 2026-12-21 ― 問題なし（S² の固有値 l(l+1)・dim 𝓗_l=2l+1・S³ の次元式・積分値・r₂(n) を sympy で検算）
 - 04-analysis/09-global-analysis/02-elliptic-hodge/08-hodge-theorem.html ― 2026-12-21 ― 修正 1 件：調和射影の評価の定数名 C_s と c_s の不一致を c_s に統一
 - 04-analysis/09-global-analysis/02-elliptic-hodge/09-hodge-consequences.html ― 2026-12-21 ― 問題なし（星作用素の符号計算・トーラスの δ の式・ホッジ分解の問題の解答を検算）
+- 04-analysis/09-global-analysis/02-elliptic-hodge/10-heat-semigroup.html ― 2026-12-21 ― 修正 2 件：補足の散逸性の根拠「1 から」を \ref{gl:elliptic-resolvent.1} に、選択公理の記述に核の有限次元性（DC）・像の閉性（可算選択）を追記
+- 04-analysis/09-global-analysis/02-elliptic-hodge/11-heat-kernel.html ― 2026-12-21 ― 修正 1 件：選択公理の記述を前のページに揃えた（可算選択を追記）
+- 04-analysis/09-global-analysis/02-elliptic-hodge/12-heat-asymptotics.html ― 2026-12-21 ― 修正 1 件：選択公理の記述を前のページに揃えた（可算選択・ホッジの定理の有限個の選択を追記）
+- 04-analysis/09-global-analysis/02-elliptic-hodge/13-exercises.html ― 2026-12-21 ― 修正 1 件：ex-el-2 の 3 で σ_{P2}(m_l/|m_l|) の符号（-|m_l|^{-2} → |m_l|^{-2}）
+- 05-geometry-topology/02-algebraic-topology/02-homology/08-cw-homotopy-extension.html ― 2026-12-21 ― 問題なし
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/01-basics.html ― 2026-12-21 ― 修正 4 件：長い直線の定義（ω₁×[0,1) は境界つき。最小元を除く）、連結でない場合の 3 ⇒ 4 の証明を補足、選択公理の記述を追加、後のページへの \ref 2 か所を \see に
