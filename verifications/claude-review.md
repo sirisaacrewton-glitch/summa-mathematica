@@ -441,3 +441,18 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 06-applied-mathematics/04-mathematical-economics/05-money-macro/09-ramsey.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加
 - 06-applied-mathematics/04-mathematical-economics/05-money-macro/10-lucas-critique.html ― 2026-12-21 ― 修正 2 件：供給ショック $u_{t}$ に分散有限を仮定（回帰・分散の計算に必要）、選択公理の行を追加
 - 06-applied-mathematics/04-mathematical-economics/05-money-macro/11-exercises-growth.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加
+- 06-applied-mathematics/04-mathematical-economics/06-derivative-pricing/01-ftap.html ― 2026-12-21 ― 修正 2 件：NFLVR の訳が逆の意味に読める表現を修正、選択公理の行を追加（ZF）
+- 06-applied-mathematics/04-mathematical-economics/06-derivative-pricing/02-binomial.html ― 2026-12-21 ― 修正 2 件：既存ページへの参照の「予定」を削除（2 か所）、選択公理の行を追加（ZF）
+- 06-applied-mathematics/04-mathematical-economics/06-derivative-pricing/03-american.html ― 2026-12-21 ― 修正 2 件：参照の「予定」を削除、選択公理の行を追加（ZF）
+- 06-applied-mathematics/04-mathematical-economics/06-derivative-pricing/04-black-scholes.html ― 2026-12-21 ― 修正 3 件：取引費用でデルタヘッジの費用が発散する理由を正確化、参照の「予定」を削除、選択公理の行を追加（引用を通じて可算選択・従属選択）
+- 06-applied-mathematics/04-mathematical-economics/06-derivative-pricing/05-greeks-pde.html ― 2026-12-21 ― 修正 4 件：ファインマン–カッツの検証定理の仮定を C^{1,2} から引用する伊藤の公式（C^2(R^2)）に合う「(-δ,T)×(0,∞) の C^2 関数に延長可能」に変更し証明の切り落としを明記、一意性の条件を「1〜3」に、参照の「予定」削除・文言修正、選択公理の行を追加
+- 06-applied-mathematics/04-mathematical-economics/06-derivative-pricing/06-barrier.html ― 2026-12-21 ― 修正 2 件：誤字（「イン とアウト」）、選択公理の行を追加（引用を通じて可算選択・従属選択）
+- 06-applied-mathematics/04-mathematical-economics/06-derivative-pricing/07-incomplete.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（ZF）
+- 06-applied-mathematics/04-mathematical-economics/06-derivative-pricing/08-exercises.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（数値はすべて再計算で一致）
+- 06-applied-mathematics/04-mathematical-economics/07-portfolio-risk/01-mean-variance.html ― 2026-12-21 ― 修正 3 件：選択公理の行を追加、hypcheck の Step 参照の取り違え（定理と証明の区別）を修正、存在するページへの参照の「予定」を削除（ほか【主張】を追加）
+- 06-applied-mathematics/04-mathematical-economics/07-portfolio-risk/02-capm-apt.html ― 2026-12-21 ― 修正 2 件：選択公理の行を追加、近似 APT の有界性の主張の出典を Huberman (1982) に修正し「ある λ について」を補う（ほか【主張】を追加）
+- 06-applied-mathematics/04-mathematical-economics/07-portfolio-risk/03-kelly.html ― 2026-12-21 ― 修正 4 件：選択公理の行を追加、二値の賭けの定理に 0<p<1 を追加、B_t/t→0 の根拠を prb:ex-bm-2 に結び連続時刻の補いを明記、出典のない「半分ケリー」の記述を未確認と明記（ほか【主張】を追加）
+- 06-applied-mathematics/04-mathematical-economics/07-portfolio-risk/04-risk-measures.html ― 2026-12-21 ― 修正 2 件：選択公理の行を追加、問題の解答の「共単調な場合にだけ等号」（偽）を「共単調なら等号、逆は不成立」に修正（ほか【主張】を追加）
+- 06-applied-mathematics/04-mathematical-economics/07-portfolio-risk/05-vasicek.html ― 2026-12-21 ― 修正 2 件：選択公理の行を追加、イールド・カーブの主成分の記述に出典（Litterman–Scheinkman 1991、記憶による）を添える（ほか【主張】を追加）
+- 06-applied-mathematics/04-mathematical-economics/07-portfolio-risk/06-credit.html ― 2026-12-21 ― 修正 2 件：選択公理の行を追加、短期スプレッドの証明で記号 x(T) を主張の前で定義（ほか【主張】を追加）
+- 06-applied-mathematics/04-mathematical-economics/07-portfolio-risk/07-exercises.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（解答はすべて再計算して正しい）
