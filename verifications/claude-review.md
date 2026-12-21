@@ -512,3 +512,21 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 06-applied-mathematics/07-information-coding/02-coding-theory/04-bch-reed-solomon.html ― 2026-12-21 ― 修正 1 件：巡回リード–ソロモン符号を BCH 符号とみなすのは k<n のとき（δ≥2）と明記。選択公理の行を追加
 - 06-applied-mathematics/07-information-coding/02-coding-theory/05-reed-muller-golay.html ― 2026-12-21 ― 修正 1 件：G_23 の最小距離がちょうど 7 である論証の欠落（8 の可能性を排除していなかった）を、G の最後の行から重み 7 の語を作って補った。選択公理の行を追加
 - 06-applied-mathematics/07-information-coding/02-coding-theory/06-exercises.html ― 2026-12-21 ― 修正 1 件：[15,5,7] の hypcheck の文意の乱れを修正。選択公理の行を追加
+- 06-applied-mathematics/05-music-acoustics/04-rhythm-systems/01-rhythm-necklaces.html ― 2026-12-21 ― 修正 2 件：補足のペラン数の数列の対応（2a_n+a_{n-3} は n≥3 の項）を正確に、選択公理の行を追加
+- 06-applied-mathematics/05-music-acoustics/04-rhythm-systems/02-euclidean-rhythms.html ― 2026-12-21 ― 修正 2 件：例の E(7,12)=T_{11}D を T_{1}D に訂正、選択公理の行を追加
+- 06-applied-mathematics/05-music-acoustics/04-rhythm-systems/03-deep-rhythms.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（内容は問題なし）
+- 06-applied-mathematics/05-music-acoustics/04-rhythm-systems/04-raga-tala.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（内容は問題なし）
+- 06-applied-mathematics/05-music-acoustics/04-rhythm-systems/05-maqam-gamelan.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（内容は問題なし）
+- 06-applied-mathematics/05-music-acoustics/04-rhythm-systems/06-exercises.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（内容は問題なし）
+- 06-applied-mathematics/08-numerical-analysis/01-numerical-linear-algebra/01-conditioning.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（数学的誤りなし、数値例は python で再確認）
+- 06-applied-mathematics/08-numerical-analysis/01-numerical-linear-algebra/02-gaussian-elimination.html ― 2026-12-21 ― 修正 2 件：部分ピボット選択の後退誤差の系に「計算したピボットが 0 でなく最後まで進む」仮定を追加、選択公理の行を追加
+- 06-applied-mathematics/08-numerical-analysis/01-numerical-linear-algebra/03-least-squares.html ― 2026-12-21 ― 修正 2 件：ハウスホルダーの hypcheck で逆符号の v が 0 になる条件を「e_1 の正の倍数」→「定数倍」に訂正、選択公理の行を追加
+- 06-applied-mathematics/08-numerical-analysis/01-numerical-linear-algebra/04-iterative-methods.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加
+- 06-applied-mathematics/08-numerical-analysis/01-numerical-linear-algebra/05-eigenvalues.html ― 2026-12-21 ― 修正 2 件：ワイルの不等式の引用（stat:courant-fischer-weyl は大きい順）に合わせ「小さい方から k 番目」→「大きい方から k 番目」（記法・系・問題の解答）、選択公理の行を追加。要相談：stat:courant-fischer-weyl の系列 stat-regression が _meta の prereq にない
+- 06-applied-mathematics/08-numerical-analysis/01-numerical-linear-algebra/06-exercises.html ― 2026-12-21 ― 修正 2 件：階数 1 の擬似逆行列の注意で「射影」→「直交射影」、選択公理の行を追加
+- 06-applied-mathematics/08-numerical-analysis/02-nonlinear-equations/01-scalar.html ― 2026-12-21 ― 修正 2 件：重根の修正ニュートン法で x_k=c のとき反復が定義されない点を明記（主張 2 と Step 2）、記法に選択公理の行を追加
+- 06-applied-mathematics/08-numerical-analysis/02-nonlinear-equations/02-newton-systems.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（内容は問題なし）
+- 06-applied-mathematics/08-numerical-analysis/02-nonlinear-equations/03-exercises.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（内容は問題なし）
+- 06-applied-mathematics/08-numerical-analysis/03-approximation-quadrature/01-interpolation.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（内容は問題なし）
+- 06-applied-mathematics/08-numerical-analysis/03-approximation-quadrature/02-best-approximation.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（内容は問題なし）
+- 06-applied-mathematics/08-numerical-analysis/03-approximation-quadrature/03-splines.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（内容は問題なし）
