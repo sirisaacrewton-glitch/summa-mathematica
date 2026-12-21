@@ -266,3 +266,9 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/09-global-analysis/01-integration-sobolev/03-sobolev-manifolds.html ― 2026-12-21 ― 修正 1 件：導入の「負の階数の空間とトーラスは次のページで扱う」を「その次のページ」に（実際は 05 で扱う）
 - 04-analysis/09-global-analysis/01-integration-sobolev/04-sobolev-sections.html ― 2026-12-21 ― 問題なし
 - 04-analysis/09-global-analysis/01-integration-sobolev/05-negative-sobolev-torus.html ― 2026-12-21 ― 修正 2 件：gl:torus-sobolev の hypcheck「選択公理は使わない」を、1 の分割 (ρ_a) を通じて DC に依存すると訂正（Step 番号の誤指示も直す）、「\ref{fa:orthonormal-basis}（1 ⇒ 基底、4）」を \ref{fa:orthonormal-basis.1}・\ref{fa:orthonormal-basis.4} に
+- 04-analysis/09-global-analysis/01-integration-sobolev/06-embeddings.html ― 2026-12-21 ― 修正 2 件：記法の節と gl:rellich-manifold の hypcheck の「部分列は引用定理の具体的な手順で決まる」を訂正（fa:rellich-kondrachov の証明は DC、L^q・W^{k,p} の完備性は meas:riesz-fischer を通して可算選択に依存）
+- 04-analysis/09-global-analysis/01-integration-sobolev/07-poincare-torus.html ― 2026-12-21 ― 修正 1 件：gl:torus-direct の hypcheck「選択公理は使わない」を、Step 3 の完備性（gl:sobolev-manifold-complete.2 → meas:riesz-fischer）が可算選択に依存すると訂正（記法の節も同様に補足）
+- 04-analysis/09-global-analysis/01-integration-sobolev/08-exercises.html ― 2026-12-21 ― 修正 1 件：gl:ex-pw-2 の最後の「gl:torus-direct.3 と合わせると」を「2 を u−u_M に使うと」に（実際の根拠）。全解答を sympy/mpmath で検算済み
+- 04-analysis/09-global-analysis/02-elliptic-hodge/01-principal-symbol.html ― 2026-12-21 ― 問題なし
+- 04-analysis/09-global-analysis/02-elliptic-hodge/02-ellipticity.html ― 2026-12-21 ― 修正 2 件：gl:torus-estimate-converse に仮定 s+k≥1 を追加（k=s=0 では C=1 で任意の A_0 について評価が成り立ち反例、証明の最後の項も 0 に近づかない）と hypcheck 追記、「\ref{mfd:interior-product-properties} の 2・3」を項目参照に
+- 04-analysis/09-global-analysis/02-elliptic-hodge/03-frozen-coefficients.html ― 2026-12-21 ― 問題なし
