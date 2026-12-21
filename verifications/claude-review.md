@@ -85,3 +85,9 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 03-number-theory/02-elementary-number-theory/03-arithmetic-functions/02-sums-of-squares.html ― 2026-12-21 ― 修正 2 件：4 平方定理 Step 5 の「0=0²·4」を 0=0²+0²+0²+0² に、補足のウェアリング問題でヒルベルトの結果（g(k) の有限性）と値 g(2)=4, g(3)=9 を分けて書いた
 - 03-number-theory/02-elementary-number-theory/03-arithmetic-functions/03-exercises.html ― 2026-12-21 ― 問題なし
 - 03-number-theory/02-elementary-number-theory/04-continued-fractions/01-continued-fractions.html ― 2026-12-21 ― 修正 1 件：フルヴィッツの定理の keywords にあった書きかけの「among any two consecutive convergents ...」を「three ... at least one」に直した（本文は正しい）
+- 03-number-theory/02-elementary-number-theory/04-continued-fractions/02-quadratic-irrationals.html ― 2026-12-21 ― 修正 1 件：ラグランジュの定理 Step 2 で暗黙に使っていた $A\neq0$（$D$ 非平方から）と $\alpha'$ が $f(x,1)$ のもう一つの根であることを明記
+- 03-number-theory/02-elementary-number-theory/04-continued-fractions/03-exercises.html ― 2026-12-21 ― 問題なし
+- 03-number-theory/03-analytic-number-theory/01-zeta-l-functions/01-dirichlet-series.html ― 2026-12-21 ― 修正 3 件：ζ の上下評価で足す範囲（下界は $n\ge1$、上界は $n\ge2$）を区別、直交関係 Step 3 の誤字「1 の χ'」→「1 つの χ'」、hypcheck の「Re s=1 ではオイラー積は収束しない」を「絶対収束せず、s=1 で発散」に訂正
+- 03-number-theory/03-analytic-number-theory/01-zeta-l-functions/02-dirichlet-theorem.html ― 2026-12-21 ― 修正 3 件：収束座標の定義の文言、リンニクの定理の出典（Da 21 章→Da 30 章で紹介のみ。21 章はジーゲル）、ディリクレの原証明の記述（素数の法はガウスの円分の結果、一般の法は類数公式。Da 1 章）
+- 03-number-theory/03-analytic-number-theory/01-zeta-l-functions/03-functional-equation.html ― 2026-12-21 ― 修正 1 件：index の読み「原始指標|げんしかんすう」→「げんししひょう」
+- 03-number-theory/03-analytic-number-theory/01-zeta-l-functions/04-exercises.html ― 2026-12-21 ― 修正 1 件：零点の対称性の問題を「自明でない零点の集合」に限定（零点全体は Re s=1/2 について対称でない）
