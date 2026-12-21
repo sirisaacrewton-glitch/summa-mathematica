@@ -133,3 +133,9 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/03-measure-theory/02-integration/07-monotone-functions.html ― 2026-12-21 ― 問題なし（ルベーグ–スティルチェス測度・単調関数の微分可能性の証明に【主張】を追加したのみ）
 - 04-analysis/03-measure-theory/02-integration/08-change-of-variables.html ― 2026-12-21 ― 修正 2 件：記法欄「選択公理：使わない」を訂正（Step 5 と補足で引用するボレル版 \ref{meas:borel-version} が可算選択公理を使う）；2 進立方体分解で l≥0 を明記（l に下限がないと U=ℝⁿ で極大な立方体が存在しない）；変数変換公式の証明に【主張】を追加
 - 04-analysis/03-measure-theory/02-integration/09-exercises.html ― 2026-12-21 ― 問題なし（全問の計算を再確認）
+- 04-analysis/04-ordinary-differential-equations/01-basics/01-initial-value-problems.html ― 2026-12-21 ― 問題なし
+- 04-analysis/04-ordinary-differential-equations/01-basics/02-existence-uniqueness.html ― 2026-12-21 ― 修正 1 件：補足の「ルジェの例」（出典不明）をラヴレンチェフの例（Math. Z. 23, 1925）に差し替え
+- 04-analysis/04-ordinary-differential-equations/01-basics/03-maximal-solutions.html ― 2026-12-21 ― 問題なし
+- 04-analysis/04-ordinary-differential-equations/01-basics/04-linear.html ― 2026-12-21 ― 問題なし
+- 04-analysis/04-ordinary-differential-equations/01-basics/05-dependence.html ― 2026-12-21 ― 修正 2 件：連続依存性の証明で (t_0,ξ)∈D の確認を追加、区間を広げたときの定数 L の取り直しを明記
+- 04-analysis/04-ordinary-differential-equations/01-basics/06-flows.html ― 2026-12-21 ― 問題なし
