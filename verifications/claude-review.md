@@ -205,3 +205,9 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/06-harmonic-analysis/04-groups/03-group-algebra.html ― 2026-12-21 ― 問題なし
 - 04-analysis/06-harmonic-analysis/04-groups/04-compact-groups.html ― 2026-12-21 ― 修正 1 件：補足「2 で Ĝ が有限個で済めば（たとえばリー群の場合）」は誤り（リー群の Ĝ は無限）なので、「有限個の既約表現で点が分離できれば一つの U(n) に埋め込める。コンパクト・リー群はこの場合」に直した
 - 04-analysis/06-harmonic-analysis/04-groups/05-compact-su2.html ― 2026-12-21 ― 問題なし（指標・ワイルの積分公式の定数 2/π を数値で確認）
+- 04-analysis/06-harmonic-analysis/04-groups/06-lca-duality.html ― 2026-12-21 ― 修正 2 件：双対群の位相の定理の hypcheck に Step 2・3 の DC を追記、C(X) の環準同型の補足の証明で点ごとの選択を不要な形に書き換え
+- 04-analysis/06-harmonic-analysis/04-groups/07-bochner-plancherel.html ― 2026-12-21 ― 修正 1 件：群 C* 環の補足で ‖f̂‖∞ がノルムであること（一意性）が次ページの問題によることを注記
+- 04-analysis/06-harmonic-analysis/04-groups/08-inversion-plancherel.html ― 2026-12-21 ― 問題なし
+- 04-analysis/06-harmonic-analysis/04-groups/09-pontryagin-duality.html ― 2026-12-21 ― 問題なし
+- 04-analysis/06-harmonic-analysis/04-groups/10-exercises.html ― 2026-12-21 ― 問題なし
+- 04-analysis/07-functional-analysis/01-banach-hilbert/01-normed-spaces.html ― 2026-12-21 ― 修正 3 件：記法の選択公理の記述（DC・可算選択の使用を追記）、有限次元の定理 4 の |Tx| を ‖Tx‖ に、非有界汎関数の補足を「選択公理のもとで」と限定し ZF での無矛盾性の出典を未確認と明記
