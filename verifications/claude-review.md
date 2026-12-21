@@ -193,3 +193,9 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/06-harmonic-analysis/02-fourier-transform/05-exercises.html ― 2026-12-21 ― 修正 1 件：記法の「選択公理：使わない」に、引用するプランシュレルの定理と L²(T) の理論が L² の完備性（可算選択）を経由する旨を追記
 - 04-analysis/06-harmonic-analysis/03-real-variable/01-interpolation.html ― 2026-12-21 ― 修正 1 件：記法の「選択公理：使わない」に、リース–ソーリンの Step 4（延長）で引用する L^q の完備性の証明が可算選択を使う旨を追記
 - 04-analysis/06-harmonic-analysis/03-real-variable/02-maximal-functions.html ― 2026-12-21 ― 問題なし
+- 04-analysis/06-harmonic-analysis/03-real-variable/03-poisson-fejer.html ― 2026-12-21 ― 修正 1 件：円周上の核の極大評価の主張文に欠けていた「次が成り立つ」を補った（数学的内容は問題なし。Poisson 核の定数・フーリエ変換・調和性、Fejér/Poisson の優関数の積分値を再計算して確認）
+- 04-analysis/06-harmonic-analysis/03-real-variable/04-hilbert-transform.html ― 2026-12-21 ― 修正 3 件：記法と弱 (1,1)・Lp 有界性の hypcheck の「選択公理：使わない」に、L² 上の F による H の定義・部分列・Lp への延長で引用する L^p の完備性（meas:riesz-fischer）の証明が可算選択を使う旨を追記（乗数 −i sgn ξ、弱 (1,1) 定数 10+8/π、ヘルマンダー条件の 2/π は再計算で確認）
+- 04-analysis/06-harmonic-analysis/03-real-variable/05-conjugate-function.html ― 2026-12-21 ― 修正 3 件：記法・M. リースの定理・部分和の Lp 収束の選択公理の記述に、延長で使う L^p(T) の完備性と L² 理論が可算選択を使う旨を追記
+- 04-analysis/06-harmonic-analysis/03-real-variable/06-singular-integrals.html ― 2026-12-21 ― 修正 3 件：記法・CZ 作用素の有界性の選択公理の記述に L^p の完備性・L² 上の F の可算選択を追記、斉次核の hypcheck の「riesz-fischer の証明の具体的な選び方による（選択不要）」を訂正（その証明は代表元の選択に可算選択を使う）
+- 04-analysis/06-harmonic-analysis/03-real-variable/07-multipliers-lp.html ― 2026-12-21 ― 修正 4 件：記法と 3 つの hypcheck の「選択公理：使わない」に、L² 上の F、ミフリンの Step 3 の L²({|x|>r}) の完備性、Lp への延長の完備性が可算選択を使う旨を追記（ミフリンの仮定 ⌊n/2⌋+1 階、定数の和、e^{iπ|ξ|²} の反例の計算は確認）
+- 04-analysis/06-harmonic-analysis/03-real-variable/08-fractional-integration.html ― 2026-12-21 ― 問題なし
