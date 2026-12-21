@@ -303,3 +303,9 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 05-geometry-topology/04-manifolds/02-smooth-manifolds/08-whitney.html ― 2026-12-21 ― 修正 3 件：強い形の fact にホイットニー 1944 の書誌（検索で確認）、問題の解答で S^n を「部分多様体として定義した」を正則値定理の例に訂正、選択公理の記述を追加
 - 05-geometry-topology/04-manifolds/02-smooth-manifolds/09-smooth-structures.html ― 2026-12-21 ― 修正 3 件：前提にない系列（mfd-topological §6・§9）への言及 3 か所を \see に、事実の出典確認状況を明記、選択公理の記述を追加
 - 05-geometry-topology/04-manifolds/01-topological-manifolds/10-exercises.html（ex-tbx-3） ― 2026-12-21 ― 修正 1 件：Step 2 を「K_i ⊂ B_1∪…∪B_N となる最小の N」で定めて選択を不要に、記法に選択公理の記述を追加
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/10-exercises.html ― 2026-12-21 ― 修正 1 件：選択公理の記述を追加（1 の分割・ストークス・カルタンの公式経由の DC と可算選択、サード・ホイットニー経由の可算選択、ex-wh-3 Step 3 の点列による連続性）。解答はすべて検算（リー括弧・S^3 の正規直交枠は sympy）
+- 05-geometry-topology/04-manifolds/03-fiber-bundles/01-fiber-bundles.html ― 2026-12-21 ― 修正 3 件：選択公理の記述を追加（コサイクルからの構成 Step 3 の座標近傍の選択、可算部分被覆で可算選択）、hypcheck の「可算な部分被覆をもつ」に可算選択を明記、後のページ（page-reduction）への参照を \see に
+- 05-geometry-topology/04-manifolds/03-fiber-bundles/02-principal-bundles.html ― 2026-12-21 ― 修正 3 件：選択公理の記述を追加、付随束の構造 2 の証明で「つまり」の対象を Λ に訂正、問題の解答の参照を bundle-principal-correspondence.1 から .2・.3 に
+- 05-geometry-topology/04-manifolds/03-fiber-bundles/03-vector-bundles.html ― 2026-12-21 ― 修正 3 件：選択公理の記述を追加、「\ref{L} の 1・2」を項目参照に、余接束の参照箇所「後の注意」を「最後の文」に
+- 05-geometry-topology/04-manifolds/03-fiber-bundles/04-reduction.html ― 2026-12-21 ― 修正 4 件：選択公理の記述を追加（1 の分割経由の DC・可算選択、正規直交フレームの可算個の選択）、「\ref{L} の 1 ⇒ 2」など 3 か所を項目参照に
+- 05-geometry-topology/04-manifolds/03-fiber-bundles/05-exercises.html ― 2026-12-21 ― 修正 2 件：選択公理の記述を追加、「\ref{L} の 1 ⇔ 3」を項目参照に。解答はすべて検算（極座標の推移関数・グラム–シュミット・Λ^k の準同型性は sympy）
