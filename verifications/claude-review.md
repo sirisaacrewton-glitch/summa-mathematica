@@ -169,3 +169,9 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/05-partial-differential-equations/01-classical/20-exercises-b.html ― 2026-12-21 ― 修正 1 件：デュアメルの原理の解答で aligned の改行位置が崩れていた ∂_t u, ∂_i u の式を 2 行に整えた
 - 04-analysis/05-partial-differential-equations/02-functional/01-weak-elliptic.html ― 2026-12-21 ― 問題なし
 - 04-analysis/05-partial-differential-equations/02-functional/02-regularity.html ― 2026-12-21 ― 問題なし
+- 04-analysis/05-partial-differential-equations/02-functional/03-regularity-boundary.html ― 2026-12-21 ― 修正 1 件：境界まで滑らかな解の Step 2 で未定義だった指数 p の出所を明記（数学的内容は問題なし）
+- 04-analysis/05-partial-differential-equations/02-functional/04-regularity-counterexamples.html ― 2026-12-21 ― 修正 1 件：L 字型の例の z^{2/3} の枝を偏角 (-π/2,3π/2) から (-π/4,7π/4) に変更（旧の枝は θ=3π/2 の辺で切れており、Step 2 の「閉包まで実解析的」が成り立たなかった）
+- 04-analysis/05-partial-differential-equations/02-functional/05-maximum-eigen.html ― 2026-12-21 ― 問題なし
+- 04-analysis/05-partial-differential-equations/02-functional/06-principal-eigen.html ― 2026-12-21 ― 修正 1 件：境界まで滑らかかどうかの参照先を内部正則性のページから境界正則性のページに変更
+- 04-analysis/05-partial-differential-equations/02-functional/07-parabolic.html ― 2026-12-21 ― 修正 1 件：存在定理の hypcheck の選択公理の記述を明確化（弱収束部分列は最小番号の対角線論法で選択公理不要。依存は固有関数の基底だけ）
+- 04-analysis/05-partial-differential-equations/02-functional/08-parabolic-semigroup.html ― 2026-12-21 ― 修正 1 件：(R) が成り立つ根拠の参照を内部正則性のページから reg-boundary-h2 と存在定理の H^1 評価に変更
