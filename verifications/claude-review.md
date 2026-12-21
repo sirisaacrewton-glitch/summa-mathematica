@@ -217,3 +217,9 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/07-functional-analysis/01-banach-hilbert/05-duality-weak-topologies.html ― 2026-12-21 ― 修正 3 件：Lᵖ の回帰性の証明で Φ の向き（L^p→(L^q)^* と L^q→(L^p)^*）が逆で式が型として合わなかったのを修正、アラオグルで使うチコノフをハウスドルフ版（超フィルター補題）に、選択公理の記述に一様有界性原理（DC）と可分の場合を追記
 - 04-analysis/07-functional-analysis/01-banach-hilbert/06-exercises.html ― 2026-12-21 ― 問題なし（全解答を検算）
 - 04-analysis/07-functional-analysis/02-operators/01-spectrum.html ― 2026-12-21 ― 修正 2 件：非空性の証明で R(0)=a^{-1} となっていたのを R(0)=(-a)^{-1} に、選択公理の記述にスペクトル半径公式の一様有界性原理（DC）を追記
+- 04-analysis/07-functional-analysis/02-operators/02-compact-operators.html ― 2026-12-21 ― 問題なし
+- 04-analysis/07-functional-analysis/02-operators/03-spectral-theorem-compact.html ― 2026-12-21 ― 修正 2 件：選択公理の記述（最大固有値の点列選択＝可算選択、帰納的構成＝DC を追記）、問題 fa:prob-st-rayleigh の最大値の存在の言い回し（μ を定義前に使っていた）
+- 04-analysis/07-functional-analysis/02-operators/04-exercises.html ― 2026-12-21 ― 問題なし（解答を sympy・数値で検算）
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/01-distributions.html ― 2026-12-21 ― 修正 3 件：滑らかなウリゾーンの補題で δ=dist/3 だと台が U からはみ出しうる（K={0}, U=B(0,3)）ので δ=dist/4 に、軟化 4 の C^∞ 性（Ω_ε の外）の証明を補足、選択公理の記述に引用結果の注記
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/02-sobolev-spaces.html ― 2026-12-21 ― 修正 1 件：選択公理「使わない」に、完備性が L^p の完備性（可算選択）に依存することを追記
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/03-extension-trace.html ― 2026-12-21 ― 修正 3 件：延長作用素の台が ∪supp ζ_i に入るという主張は誤り（折り返した部分がはみ出す）なので ∪U_i に、選択公理の記述（トレース延長での L^p 完備性）、ガリアルドの定理を 1<p<∞ に限定し p=1 では像が L^1 全体と補足
