@@ -157,3 +157,9 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/05-partial-differential-equations/01-classical/08-perron.html ― 2026-12-21 ― 修正 1 件：障壁の節の補足「滑らかな g でも解けない」の根拠が 2⇒1 の対偶だけでは不十分だったので、g=|η-ξ|² で Step 3 が通ることを書き足した
 - 04-analysis/05-partial-differential-equations/01-classical/09-perron-irregular.html ― 2026-12-21 ― 問題なし
 - 04-analysis/05-partial-differential-equations/01-classical/10-heat-equation.html ― 2026-12-21 ― 問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/11-heat-uniqueness.html ― 2026-12-21 ― 修正 1 件：全空間の最大値原理の hypcheck（t=0 での連続性）の反例を、増大条件も破る熱核から u=1 (t>0), u(·,0)=0 に替えた
+- 04-analysis/05-partial-differential-equations/01-classical/12-heat-regularity.html ― 2026-12-21 ― 問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/13-wave-equation.html ― 2026-12-21 ― 問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/14-wave-kirchhoff.html ― 2026-12-21 ― 問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/15-wave-energy.html ― 2026-12-21 ― 修正 1 件：補足のフーリエ表示をサイトの規約（e^{-2πix·ξ}）に合わせ cos(2πt|ξ|), sin(2πt|ξ|)/(2π|ξ|), 4π²|ξ|² に直した
+- 04-analysis/05-partial-differential-equations/01-classical/16-wave-general-dimension.html ― 2026-12-21 ― 修正 1 件：補足の「尾の減り方 t^{-(n-1)} はエネルギーの球面への広がりと合う」を、波面の振幅 t^{-(n-1)/2} との比較に直した
