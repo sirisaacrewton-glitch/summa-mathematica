@@ -127,3 +127,9 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/03-measure-theory/02-integration/01-integral.html ― 2026-12-21 ― 修正 1 件：補足の「二重級数の順序交換の別証明」に、単調収束定理がその特別な場合（有限和との交換）を使っていることを注記
 - 04-analysis/03-measure-theory/02-integration/02-dominated-convergence.html ― 2026-12-21 ― 修正 1 件：パラメータ積分の微分（2）で、導関数の優関数評価の零集合が t によらないことを仮定に明記（平均値の定理の ξ が x ごとに変わるため必要）、hypcheck に理由を追加
 - 04-analysis/03-measure-theory/02-integration/03-fubini.html ― 2026-12-21 ― 修正 2 件：記法欄「選択公理を使わない」は誤り（ボレル版の補題で B_q の選択と可測包に可算選択公理を使う）→ 直した／反例 2 の ℕ={1,2,…} を明記
+- 04-analysis/03-measure-theory/02-integration/04-lp-spaces.html ― 2026-12-21 ― 修正 4 件：記法欄・hypcheck の「選択公理を使わない」を訂正（リース–フィッシャーで同値類の列から代表元を同時に選ぶので可算選択公理）；リース–フィッシャー Step 1 の部分列の選び方（「条件を満たす最小の番号」では存在が保証されない）をコーシー条件の最小番号 N_k から n_k=max(N_1..N_k)+k と明示；C_c の稠密性で U を有界な U∩{|x|<r} に替えると A⊂U が崩れ |φ−1_A|≤1_{U∖K} が偽になる点を、元の開集合 U_0 で評価するよう修正；主要な証明に【主張】を追加
+- 04-analysis/03-measure-theory/02-integration/05-radon-nikodym.html ― 2026-12-21 ― 修正 4 件：ラドン–ニコディムの一意性 Step 5 で E={f>g}∩X_k∩{g≤k} の添字が一つで {f>g} を覆わない → X_k∩{g≤j} の二重添字に；問題（測度の変換）の仮定に μ の σ 有限性を明記；補足の比喩の文の誤り（「人のいない所には面積 0 の所にも人がいない」→「面積 0 の所には人がいない」）；記法欄の使っていない「π-λ」を削除；主要な証明に【主張】を追加
+- 04-analysis/03-measure-theory/02-integration/06-differentiation.html ― 2026-12-21 ― 修正 1 件：記法欄の選択公理の記述に、引用する結果（ルベーグ測度の構成・正則性・ラドン–ニコディム）が可算選択公理を使うことを付記（数学の誤りなし）；ルベーグの微分定理の証明に【主張】を追加
+- 04-analysis/03-measure-theory/02-integration/07-monotone-functions.html ― 2026-12-21 ― 問題なし（ルベーグ–スティルチェス測度・単調関数の微分可能性の証明に【主張】を追加したのみ）
+- 04-analysis/03-measure-theory/02-integration/08-change-of-variables.html ― 2026-12-21 ― 修正 2 件：記法欄「選択公理：使わない」を訂正（Step 5 と補足で引用するボレル版 \ref{meas:borel-version} が可算選択公理を使う）；2 進立方体分解で l≥0 を明記（l に下限がないと U=ℝⁿ で極大な立方体が存在しない）；変数変換公式の証明に【主張】を追加
+- 04-analysis/03-measure-theory/02-integration/09-exercises.html ― 2026-12-21 ― 問題なし（全問の計算を再確認）
