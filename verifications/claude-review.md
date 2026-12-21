@@ -539,3 +539,15 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 06-applied-mathematics/08-numerical-analysis/04-ode-numerics/03-multistep.html ― 2026-12-21 ― 修正 1 件：記法に体系・選択公理の行を追加
 - 06-applied-mathematics/08-numerical-analysis/04-ode-numerics/04-stiff.html ― 2026-12-21 ― 修正 2 件：記法に体系・選択公理の行を追加；補足の「3 段以上の後退差分公式は A(α) 安定性の意味で使われる」を 3〜6 段に限定（7 段以上は零安定でない）
 - 06-applied-mathematics/08-numerical-analysis/04-ode-numerics/05-exercises.html ― 2026-12-21 ― 修正 1 件：記法に体系・選択公理の行を追加
+- 06-applied-mathematics/09-optimization/01-linear-programming/01-lp-geometry.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加
+- 06-applied-mathematics/09-optimization/01-linear-programming/02-simplex.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加
+- 06-applied-mathematics/09-optimization/01-linear-programming/03-duality.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（最近点の存在は有限次元で ZF）
+- 06-applied-mathematics/09-optimization/01-linear-programming/04-exercises.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加
+- 06-applied-mathematics/09-optimization/02-convex-optimization/01-convex-functions.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（有限次元の支持超平面は選択なしで得られることを明記）
+- 06-applied-mathematics/09-optimization/02-convex-optimization/02-kkt.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（2 次の十分条件の点列を選択なしにとる方法を明記）
+- 06-applied-mathematics/09-optimization/02-convex-optimization/03-lagrange-duality.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の行を追加；強双対性 Step 2 の点列の選択を ε ごとの議論に置換
+- 06-applied-mathematics/09-optimization/02-convex-optimization/04-exercises.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加
+- 06-applied-mathematics/09-optimization/03-algorithms/01-gradient-descent.html ― 2026-12-21 ― 修正 2 件：選択公理の行を追加、望遠鏡和の添字の衝突（k=0,…,k-1）を i に直す（2 か所）
+- 06-applied-mathematics/09-optimization/03-algorithms/02-newton-quasi-newton.html ― 2026-12-21 ― 修正 2 件：選択公理の行を追加、BFGS の hypcheck で y^T s=0 の場合（公式が定義されない）を区別
+- 06-applied-mathematics/09-optimization/03-algorithms/03-projection-subgradient.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（射影・劣勾配の存在は有限次元で ZF、劣勾配の選び方にも言及）
+- 06-applied-mathematics/09-optimization/03-algorithms/04-exercises.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加
