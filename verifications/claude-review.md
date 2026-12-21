@@ -211,3 +211,9 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/06-harmonic-analysis/04-groups/09-pontryagin-duality.html ― 2026-12-21 ― 問題なし
 - 04-analysis/06-harmonic-analysis/04-groups/10-exercises.html ― 2026-12-21 ― 問題なし
 - 04-analysis/07-functional-analysis/01-banach-hilbert/01-normed-spaces.html ― 2026-12-21 ― 修正 3 件：記法の選択公理の記述（DC・可算選択の使用を追記）、有限次元の定理 4 の |Tx| を ‖Tx‖ に、非有界汎関数の補足を「選択公理のもとで」と限定し ZF での無矛盾性の出典を未確認と明記
+- 04-analysis/07-functional-analysis/01-banach-hilbert/02-hilbert-spaces.html ― 2026-12-21 ― 修正 1 件：記法欄の選択公理の記述を補った（射影定理の最小化列と「非零項は可算個」（有限集合の可算和）で可算選択公理を使う。可分な場合の基底は選択不要）
+- 04-analysis/07-functional-analysis/01-banach-hilbert/03-hahn-banach.html ― 2026-12-21 ― 修正 3 件：可分なら延長定理のノルム版が選択公理なしで示せることを記法欄に追記、分離定理 Step 1 で未定義だった半径 r を導入、問題（閉凸集合と半空間）の K=∅ の場合の誤った言い回しを修正
+- 04-analysis/07-functional-analysis/01-banach-hilbert/04-baire-consequences.html ― 2026-12-21 ― 修正 2 件：選択公理の記述をページの全定理（ベール経由で DC）に広げた、補足で参照先の問題が主張（各点有界だが一様有界でない列）を示していなかったので c00 上の具体例に差し替え
+- 04-analysis/07-functional-analysis/01-banach-hilbert/05-duality-weak-topologies.html ― 2026-12-21 ― 修正 3 件：Lᵖ の回帰性の証明で Φ の向き（L^p→(L^q)^* と L^q→(L^p)^*）が逆で式が型として合わなかったのを修正、アラオグルで使うチコノフをハウスドルフ版（超フィルター補題）に、選択公理の記述に一様有界性原理（DC）と可分の場合を追記
+- 04-analysis/07-functional-analysis/01-banach-hilbert/06-exercises.html ― 2026-12-21 ― 問題なし（全解答を検算）
+- 04-analysis/07-functional-analysis/02-operators/01-spectrum.html ― 2026-12-21 ― 修正 2 件：非空性の証明で R(0)=a^{-1} となっていたのを R(0)=(-a)^{-1} に、選択公理の記述にスペクトル半径公式の一様有界性原理（DC）を追記
