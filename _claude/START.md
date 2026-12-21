@@ -183,6 +183,7 @@
 | `ring` | 可換環 13-commutative-algebra/13A・13F・13H・13D | `ode` / `pde` | 34-…/34A ／ 35-…/35A |
 | `ag` | 代数幾何 14-algebraic-geometry/14A | `surf` | 曲線と曲面 53-differential-geometry/53A |
 | `lin` | 線形代数 15-linear-algebra/15A | `riem` | リーマン幾何 53/53C |
+| `soc` | 政治・社会と数学 91B・91A（06-applied-mathematics/06-social-sciences、2026-12-21） | | |
 | `mod` | 加群・非可換環 16-associative-rings/16D | `top` | 一般位相 54-general-topology/54D |
 | `cat` | 圏論 18-category-theory/18A・18B | `at` | 代数的位相幾何 55-algebraic-topology/55N・55P |
 | `ha` | ホモロジー代数 18/18G | `mfd` | 多様体論（位相多様体・可微分多様体）57・58A（2026-10-29 から 05-geometry-topology/04-manifolds） |
