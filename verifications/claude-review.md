@@ -59,3 +59,474 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 02-algebra/06-homological-algebra/03-group-cohomology/01-group-cohomology.html ― 2026-12-21 ― 修正 2 件：巡回拡大で [K^×:N L^×]=|G| の参照先を一般の局所類体論（不分岐の場合は既存の定理）に直した、BG のコホモロジーとの一致の出典を Br II §4（ホモロジー）と III §1（コホモロジー）に分けた
 - 02-algebra/06-homological-algebra/03-group-cohomology/02-change-of-groups.html ― 2026-12-21 ― 問題なし
 - 02-algebra/06-homological-algebra/03-group-cohomology/03-extensions.html ― 2026-12-21 ― 修正 3 件：問題（Z/4 の因子団）の解答で c(0)=0 を f(0,0)=0 から導く段を補った（c(0) を落としていた）、分類定理の単射性で取り替えた切断が正規化されていることを補った、非可換核のシューア–ツァッセンハウスでファイト–トンプソンが要るのは存在ではなく共役性の方であると訂正
+- 02-algebra/06-homological-algebra/03-group-cohomology/04-tate-cohomology.html ― 2026-12-21 ― 修正 1 件：例 2 で Ĥ^1(G,U_L)=1（不分岐）の出典を Se V §2（U_K=N(U_L) までしか述べない）から Se XII §3 に訂正し、帰着の筋を一言添えた
+- 02-algebra/06-homological-algebra/03-group-cohomology/05-cup-products-galois.html ― 2026-12-21 ― 修正 2 件：クンマーの同型の hypcheck を証明に合わせて訂正（標数・μ_n⊆L の前提は同型自体には使っていない）、supplement の H^1(G_K,μ_n)≅K^×/K^×n に「n が標数で割れないとき」を補った
+- 02-algebra/06-homological-algebra/03-group-cohomology/06-exercises.html ― 2026-12-21 ― 問題なし
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/01-absolute-values.html ― 2026-12-21 ― 問題なし
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/02-extensions.html ― 2026-12-21 ― 修正 2 件：クラスナーの補題で β も分離的と明記（β を含む有限次ガロア拡大 M をとるため。hypcheck に一般の β の注を追加）、絶対値の拡張 Step 1 で x=0 を別扱い（\ref{nt:hensel-corollaries} の 3 は a_0≠0 が前提）
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/03-unramified-ramified.html ― 2026-12-21 ― 修正 3 件：不分岐拡大の構造 2 の「特に」（剰余体が同じなら一致）の証明を補った／最大不分岐部分拡大で L/L_0 が完全分岐になるのは ℓ/k 分離的なときに限ると明記／【主張】の欠けた Step 7 か所に追加
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/04-ramification-groups.html ― 2026-12-21 ― 修正 2 件：「阿部–斎藤の分岐理論」を「アッベス–斎藤（Abbes–Saito）」に訂正／【主張】の欠けた Step 7 か所に追加
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/05-local-class-field-theory.html ― 2026-12-21 ― 修正 2 件：出典の対応を訂正（Se XIV §7 は局所クロネッカー–ウェーバー、ルービン–テイトは Ne V §4–§5）／【主張】の欠けた Step 4 か所に追加
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/06-exercises.html ― 2026-12-21 ― 修正 1 件：Q_p の 1 の冪根の演習で「位数が素数で割れない」から位数無限への推論を明示
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/01-places-adeles.html ― 2026-12-21 ― 修正 3 件：積公式 Step 4「x は Q 上整」→「代数的」／hypcheck の「Q̄ では完備化は R 上無限次元になりうる」は誤り（オストロフスキーの定理で常に R か C）なので書き直し／強近似定理の出典を Ne III §1 演習 1 に訂正（CF II の節番号は未確認と明記）
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/02-ideles.html ― 2026-12-21 ― 問題なし
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/03-galois-ideles.html ― 2026-12-21 ― 問題なし
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/04-first-inequality.html ― 2026-12-21 ― 修正 1 件：分解しない素点の系 Step 3 で近似に使う U_v^(m_v) の m_v≥1 を明示（m_v=0 だと α_v x^{-1} が単元にならない）
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/05-global-class-field-theory.html ― 2026-12-21 ― 修正 4 件：円分体の相互写像 Step 3 で k_p≥1 を明示（k_p=0 だと近似後の成分が単元にならない）／クロネッカー–ウェーバー Step 1 で m≥2 を保証（2∈T）／直感の「積公式の非可換でない版」を「ヒルベルト記号の積公式の一般化」に／CF VII の節番号を未確認と明記、C_K/D_K の記述を整理
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/06-exercises.html ― 2026-12-21 ― 問題なし
+- 03-number-theory/02-elementary-number-theory/01-congruences/01-divisibility.html ― 2026-12-21 ― 修正 2 件：ラメの定理の主張の「2 の n」を \ref 付きに、素数の逆数の和の証明で Step 1 と Step 2 が同じ段落につながっていたのを分離
+- 03-number-theory/02-elementary-number-theory/01-congruences/02-congruences.html ― 2026-12-21 ― 問題なし
+- 03-number-theory/02-elementary-number-theory/01-congruences/03-exercises.html ― 2026-12-21 ― 問題なし
+- 03-number-theory/02-elementary-number-theory/02-primitive-roots-reciprocity/01-primitive-roots.html ― 2026-12-21 ― 問題なし
+- 03-number-theory/02-elementary-number-theory/02-primitive-roots-reciprocity/02-quadratic-residues.html ― 2026-12-21 ― 修正 1 件：補足「高い視点」で p の Q(√q*) での分解を表すのは (q/p) ではなく (q*/p)=(p/q) なので訂正
+- 03-number-theory/02-elementary-number-theory/02-primitive-roots-reciprocity/03-gauss-jacobi-sums.html ― 2026-12-21 ― 修正 1 件：ヤコビ和の定理 1 で J(χ,χ^{-1})=-χ(-1) に χ≠ε の条件が掛かることを明示（χ=ε では J=p）
+- 03-number-theory/02-elementary-number-theory/02-primitive-roots-reciprocity/04-exercises.html ― 2026-12-21 ― 修正 1 件：位数 3 の指標の問題で「p=7 で確かめよ」の解答が恒等式の一例だけだったので、J(χ,χ)=-1-3ω を実際に計算して 7=a²-ab+b² を確認する形に直した
+- 03-number-theory/02-elementary-number-theory/03-arithmetic-functions/01-multiplicative-functions.html ― 2026-12-21 ― 問題なし
+- 03-number-theory/02-elementary-number-theory/03-arithmetic-functions/02-sums-of-squares.html ― 2026-12-21 ― 修正 2 件：4 平方定理 Step 5 の「0=0²·4」を 0=0²+0²+0²+0² に、補足のウェアリング問題でヒルベルトの結果（g(k) の有限性）と値 g(2)=4, g(3)=9 を分けて書いた
+- 03-number-theory/02-elementary-number-theory/03-arithmetic-functions/03-exercises.html ― 2026-12-21 ― 問題なし
+- 03-number-theory/02-elementary-number-theory/04-continued-fractions/01-continued-fractions.html ― 2026-12-21 ― 修正 1 件：フルヴィッツの定理の keywords にあった書きかけの「among any two consecutive convergents ...」を「three ... at least one」に直した（本文は正しい）
+- 03-number-theory/02-elementary-number-theory/04-continued-fractions/02-quadratic-irrationals.html ― 2026-12-21 ― 修正 1 件：ラグランジュの定理 Step 2 で暗黙に使っていた $A\neq0$（$D$ 非平方から）と $\alpha'$ が $f(x,1)$ のもう一つの根であることを明記
+- 03-number-theory/02-elementary-number-theory/04-continued-fractions/03-exercises.html ― 2026-12-21 ― 問題なし
+- 03-number-theory/03-analytic-number-theory/01-zeta-l-functions/01-dirichlet-series.html ― 2026-12-21 ― 修正 3 件：ζ の上下評価で足す範囲（下界は $n\ge1$、上界は $n\ge2$）を区別、直交関係 Step 3 の誤字「1 の χ'」→「1 つの χ'」、hypcheck の「Re s=1 ではオイラー積は収束しない」を「絶対収束せず、s=1 で発散」に訂正
+- 03-number-theory/03-analytic-number-theory/01-zeta-l-functions/02-dirichlet-theorem.html ― 2026-12-21 ― 修正 3 件：収束座標の定義の文言、リンニクの定理の出典（Da 21 章→Da 30 章で紹介のみ。21 章はジーゲル）、ディリクレの原証明の記述（素数の法はガウスの円分の結果、一般の法は類数公式。Da 1 章）
+- 03-number-theory/03-analytic-number-theory/01-zeta-l-functions/03-functional-equation.html ― 2026-12-21 ― 修正 1 件：index の読み「原始指標|げんしかんすう」→「げんししひょう」
+- 03-number-theory/03-analytic-number-theory/01-zeta-l-functions/04-exercises.html ― 2026-12-21 ― 修正 1 件：零点の対称性の問題を「自明でない零点の集合」に限定（零点全体は Re s=1/2 について対称でない）
+- 03-number-theory/03-analytic-number-theory/02-prime-number-theorem/01-chebyshev.html ― 2026-12-21 ― 修正 1 件：チェビシェフの評価 Step 3 の定数（各項 $\le x^{1/3}\log x$・個数 $\le2\log x$ では主張の $x^{1/3}(\log x)^{2}$ が出ないため、$\frac13\log x$・$\frac32\log x$ に精密化）
+- 03-number-theory/03-analytic-number-theory/02-prime-number-theorem/02-prime-number-theorem.html ― 2026-12-21 ― 修正 2 件：hypcheck の反例を実数値の $f=\sin t$ に（定理は実数値の $f$）、ウィーナー–池原の定理の前提に留数 $c$ を明記
+- 03-number-theory/03-analytic-number-theory/02-prime-number-theorem/03-exercises.html ― 2026-12-21 ― 問題なし
+- 03-number-theory/03-analytic-number-theory/03-dedekind-zeta/01-dedekind-zeta.html ― 2026-12-21 ― 問題なし
+- 03-number-theory/03-analytic-number-theory/03-dedekind-zeta/02-class-number-formula.html ― 2026-12-21 ― 修正 1 件：円板の格子点の補題で基本領域を $0$ を含む基本平行四辺形に限定（一般の基本領域では包含が偽）
+- 03-number-theory/03-analytic-number-theory/03-dedekind-zeta/03-exercises.html ― 2026-12-21 ― 修正 1 件：「Step 1 の対応」の参照先を明記
+- 03-number-theory/04-quadratic-forms/01-rational-forms/01-quadratic-spaces.html ― 2026-12-21 ― 修正 7 件：【主張】の欠落 7 か所を補った（数学の誤りなし）
+- 03-number-theory/04-quadratic-forms/01-rational-forms/02-finite-fields.html ― 2026-12-21 ― 修正 6 件：【主張】の欠落 6 か所を補った（数学の誤りなし）
+- 03-number-theory/04-quadratic-forms/01-rational-forms/03-hilbert-symbol.html ― 2026-12-21 ― 修正 9 件：【主張】の欠落 6 か所、「(a,b)=1 なら (aa',b)=(a',b)」を基本性質の参照先にない性質として導出を明記、hypcheck の「mod 4 の 5」の曖昧な記述、一般の局所体の平方類の個数の出典（Se V §3 → Se 第 XIV 章 §4 演習 3）
+- 03-number-theory/04-quadratic-forms/01-rational-forms/04-local-forms.html ― 2026-12-21 ― 修正 9 件：【主張】の欠落 7 か所、等方性の判定と数の表現の主張の「〜のときに限る」を同値（⇔）に明確化
+- 03-number-theory/04-quadratic-forms/01-rational-forms/05-hasse-minkowski.html ― 2026-12-21 ― 修正 11 件：【主張】の欠落 11 か所を補った（数学の誤りなし）
+- 03-number-theory/04-quadratic-forms/01-rational-forms/06-three-squares.html ― 2026-12-21 ― 修正 7 件：【主張】の欠落 4 か所、hypcheck の「5 変数以上（k≥4）」を「4 変数以上」に、補足の「類数 1 の形式だけで局所大域原理が成り立つ」の「だけ」（逆は未確認）を除いて理由を付記、15 定理の内容を補った
+- 03-number-theory/04-quadratic-forms/01-rational-forms/07-exercises.html ― 2026-12-21 ― 問題なし
+- 03-number-theory/04-quadratic-forms/02-unimodular-lattices/01-unimodular-lattices.html ― 2026-12-21 ― 修正 1 件：hypcheck の「n≡0 (mod 4) は 2e∈E_1（和 n/2 が偶数）」は誤り（2e の和は n）で、実際の使用箇所（e·e=n/4 の整数性、e+E_1 の和の偶奇）に直した
+- 03-number-theory/04-quadratic-forms/02-unimodular-lattices/02-indefinite-lattices.html ― 2026-12-21 ― 修正 1 件：補足の「前者は」（指す対象が曖昧）を「この 2 つの格子は」に
+- 03-number-theory/04-quadratic-forms/02-unimodular-lattices/03-exercises.html ― 2026-12-21 ― 問題なし
+- 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/01-modular-group.html ― 2026-12-21 ― 問題なし
+- 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/02-modular-forms.html ― 2026-12-21 ― 修正 3 件：次数公式の積分路の向き・点の配置が矛盾（A を右に置くと時計回り、B'C の偏角と不整合）→ Serre と同じ配置に直した；G_2 の和の順序が逆（外側 n では -2πiz の変換則が成り立たないことを数値で確認）→ 外側 m に；記法の注意で Serre の用語「指数 k」を「添字 k（重さ 2k）」に
+- 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/03-q-expansions.html ― 2026-12-21 ― 修正 3 件：係数の増大度 3 は「十分大きな n で」の限定が抜けていた（例 a_1=0 となる f がある）→ 主張と Step 4 を直し評価を明示；補足の Ap 3 の記述（η の変換則の証明を楕円関数によると誤読させる）を Serre・Apostol に合わせて修正；主要な証明の Step に【主張】を追加
+- 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/04-hecke-operators.html ― 2026-12-21 ― 修正 1 件：関係式 Step 1 の「明らか」を埋め、主要な証明の Step に【主張】を追加（数値 τ(4),τ(6),τ(8),T(2)E_4 は python で確認、問題なし）
+- 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/05-theta-functions.html ― 2026-12-21 ― 修正 1 件：主要な証明の Step に【主張】を追加（階数 24 の c_L, E_8 のベクトル数は python で確認、問題なし）
+- 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/06-exercises.html ― 2026-12-21 ― 問題なし
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/01-complex-tori.html ― 2026-12-21 ― 修正 2 件：虚数乗法の条件を「整数環の分数イデアル」→「ω1/ω2 が虚 2 次（整環の分数イデアル）」に（Z+2iZ が反例）；Step に【主張】を追加
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/02-group-law.html ― 2026-12-21 ― 修正 4 件：Δ=0 の曲線の非特異点の群に非分裂結節点（2 次拡大のノルム 1 群）を追加；Q_p→C の埋め込みについての「選択公理が要る」を「選択公理を使って構成される」に弱めた；モーデルの定理のページの範囲を「2 等分点がすべて有理的」に正確化；Step に【主張】を追加
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/03-torsion.html ― 2026-12-21 ― 修正 4 件：E(p^ν) の判定法を ord s ≥ 3ν に訂正（ord t ≥ ν は E(p) の外で偽、反例 y²=x³−60 の (4,2)）し、t 座標の加法性に P₁+P₂∈E(p^ν) を加えて部分群性の証明を修正；ナゲル–ルッツの逆の反例を条件をみたす点 y²=x³+8 の (1,3) に差し替え；形式群と p𝐙_p の同型の記述を正確化（p 奇、p=2 は 4𝐙₂）
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/04-heights-descent.html ― 2026-12-21 ― 修正 1 件：降下定理 Step 3 の「ある n で h(P_n) ≤ κ+κ'」を有限性条件から厳密に導く形に補強（恒等式・倍加公式・2P,3P は sympy/分数で再計算し一致）
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/05-mordell.html ― 2026-12-21 ― 問題なし
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/06-exercises.html ― 2026-12-21 ― 問題なし
+- 04-analysis/03-measure-theory/01-measures/01-sigma-algebras.html ― 2026-12-21 ― 修正 1 件：「選択公理を使わない」を訂正（完備化の可算和・測度性と問題の解答で可算選択公理を使う）
+- 04-analysis/03-measure-theory/01-measures/02-caratheodory.html ― 2026-12-21 ― 修正 1 件：拡張定理の hypcheck で、Step 2・5 の有限分解の可算個同時選択に可算選択公理が要ることを明記
+- 04-analysis/03-measure-theory/01-measures/03-lebesgue-measure.html ― 2026-12-21 ― 修正 1 件：正則性 3 (b)⇒(c) の開集合列の選択に可算選択公理を使うことを明記し、記法欄の選択公理の記述を合わせた
+- 04-analysis/03-measure-theory/01-measures/04-measurable-functions.html ― 2026-12-21 ― 問題なし
+- 04-analysis/03-measure-theory/01-measures/05-exercises.html ― 2026-12-21 ― 問題なし
+- 04-analysis/03-measure-theory/02-integration/01-integral.html ― 2026-12-21 ― 修正 1 件：補足の「二重級数の順序交換の別証明」に、単調収束定理がその特別な場合（有限和との交換）を使っていることを注記
+- 04-analysis/03-measure-theory/02-integration/02-dominated-convergence.html ― 2026-12-21 ― 修正 1 件：パラメータ積分の微分（2）で、導関数の優関数評価の零集合が t によらないことを仮定に明記（平均値の定理の ξ が x ごとに変わるため必要）、hypcheck に理由を追加
+- 04-analysis/03-measure-theory/02-integration/03-fubini.html ― 2026-12-21 ― 修正 2 件：記法欄「選択公理を使わない」は誤り（ボレル版の補題で B_q の選択と可測包に可算選択公理を使う）→ 直した／反例 2 の ℕ={1,2,…} を明記
+- 04-analysis/03-measure-theory/02-integration/04-lp-spaces.html ― 2026-12-21 ― 修正 4 件：記法欄・hypcheck の「選択公理を使わない」を訂正（リース–フィッシャーで同値類の列から代表元を同時に選ぶので可算選択公理）；リース–フィッシャー Step 1 の部分列の選び方（「条件を満たす最小の番号」では存在が保証されない）をコーシー条件の最小番号 N_k から n_k=max(N_1..N_k)+k と明示；C_c の稠密性で U を有界な U∩{|x|<r} に替えると A⊂U が崩れ |φ−1_A|≤1_{U∖K} が偽になる点を、元の開集合 U_0 で評価するよう修正；主要な証明に【主張】を追加
+- 04-analysis/03-measure-theory/02-integration/05-radon-nikodym.html ― 2026-12-21 ― 修正 4 件：ラドン–ニコディムの一意性 Step 5 で E={f>g}∩X_k∩{g≤k} の添字が一つで {f>g} を覆わない → X_k∩{g≤j} の二重添字に；問題（測度の変換）の仮定に μ の σ 有限性を明記；補足の比喩の文の誤り（「人のいない所には面積 0 の所にも人がいない」→「面積 0 の所には人がいない」）；記法欄の使っていない「π-λ」を削除；主要な証明に【主張】を追加
+- 04-analysis/03-measure-theory/02-integration/06-differentiation.html ― 2026-12-21 ― 修正 1 件：記法欄の選択公理の記述に、引用する結果（ルベーグ測度の構成・正則性・ラドン–ニコディム）が可算選択公理を使うことを付記（数学の誤りなし）；ルベーグの微分定理の証明に【主張】を追加
+- 04-analysis/03-measure-theory/02-integration/07-monotone-functions.html ― 2026-12-21 ― 問題なし（ルベーグ–スティルチェス測度・単調関数の微分可能性の証明に【主張】を追加したのみ）
+- 04-analysis/03-measure-theory/02-integration/08-change-of-variables.html ― 2026-12-21 ― 修正 2 件：記法欄「選択公理：使わない」を訂正（Step 5 と補足で引用するボレル版 \ref{meas:borel-version} が可算選択公理を使う）；2 進立方体分解で l≥0 を明記（l に下限がないと U=ℝⁿ で極大な立方体が存在しない）；変数変換公式の証明に【主張】を追加
+- 04-analysis/03-measure-theory/02-integration/09-exercises.html ― 2026-12-21 ― 問題なし（全問の計算を再確認）
+- 04-analysis/04-ordinary-differential-equations/01-basics/01-initial-value-problems.html ― 2026-12-21 ― 問題なし
+- 04-analysis/04-ordinary-differential-equations/01-basics/02-existence-uniqueness.html ― 2026-12-21 ― 修正 1 件：補足の「ルジェの例」（出典不明）をラヴレンチェフの例（Math. Z. 23, 1925）に差し替え
+- 04-analysis/04-ordinary-differential-equations/01-basics/03-maximal-solutions.html ― 2026-12-21 ― 問題なし
+- 04-analysis/04-ordinary-differential-equations/01-basics/04-linear.html ― 2026-12-21 ― 問題なし
+- 04-analysis/04-ordinary-differential-equations/01-basics/05-dependence.html ― 2026-12-21 ― 修正 2 件：連続依存性の証明で (t_0,ξ)∈D の確認を追加、区間を広げたときの定数 L の取り直しを明記
+- 04-analysis/04-ordinary-differential-equations/01-basics/06-flows.html ― 2026-12-21 ― 問題なし
+- 04-analysis/04-ordinary-differential-equations/01-basics/07-exercises.html ― 2026-12-21 ― 問題なし
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/01-stability.html ― 2026-12-21 ― 問題なし
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/02-lasalle.html ― 2026-12-21 ― 修正 2 件：発散 0 の定理 Step 3 の開被覆を点ごとの選択なしの族 {N_s} に書き換え／ω 極限集合の補題 Step 4 の時刻列を閉集合の最小元で選ぶ旨を追記（記法欄・hypcheck の AC 記述も更新）
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/03-planar-systems.html ― 2026-12-21 ― 修正 4 件：ポアンカレ–ベンディクソン Step 2 の点列選択（可算選択）を 1 点の存在に置き換え／横断線交点の有限性の開被覆を選択なしの族に／極限集合の連結性・吸引性の時刻列を閉集合の最小元で選ぶ旨を追記／補足「連結閉集合の減少列の共通部分は連結」にコンパクトハウスドルフの前提を追加
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/04-limit-cycles.html ― 2026-12-21 ― 修正 2 件：「選択公理を使わない」を、ルベーグ測度の変数変換公式（構成に可算選択）を引用する旨に訂正（記法欄・ベンディクソン–デュラックの hypcheck）／補足例 3 の線形系の ω 極限集合に固有値 0 の場合を追加
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/05-sturm-liouville.html ― 2026-12-21 ― 修正 3 件：e_n の符号を境界条件から一意に決める注記（選択不要）／L^2 の完備性・ルベーグ測度で可算選択を使う旨を記法欄に追記／不定値重みの例で μ_k^{-1} が「相異なる」ことの根拠（固有空間の有限次元性）を追加
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/06-eigenfunction-expansion.html ― 2026-12-21 ― 問題なし
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/07-exercises.html ― 2026-12-21 ― 修正 1 件：ex-stb-1 の解答 3 で、エネルギー $E$ とラサールの原理の集合 $E$ の記号が衝突していた箇所を「$\{\dot E=0\}\cap K_{c}$ に含まれる最大の不変集合」と書き直した
+- 04-analysis/05-partial-differential-equations/01-classical/01-characteristics.html ― 2026-12-21 ― 問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/02-burgers.html ― 2026-12-21 ― 問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/03-harmonic-functions.html ― 2026-12-21 ― 問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/04-harmonic-estimates.html ― 2026-12-21 ― 問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/05-green-functions.html ― 2026-12-21 ― 修正 1 件：グリーン関数の対称性の検査欄で、ノイマン関数の対称性には境界積分の正規化が要ることを明記（境界項 c∫(v-w)dS が残るため）
+- 04-analysis/05-partial-differential-equations/01-classical/06-poisson-integrals.html ― 2026-12-21 ― 問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/07-holder-poisson.html ― 2026-12-21 ― 問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/08-perron.html ― 2026-12-21 ― 修正 1 件：障壁の節の補足「滑らかな g でも解けない」の根拠が 2⇒1 の対偶だけでは不十分だったので、g=|η-ξ|² で Step 3 が通ることを書き足した
+- 04-analysis/05-partial-differential-equations/01-classical/09-perron-irregular.html ― 2026-12-21 ― 問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/10-heat-equation.html ― 2026-12-21 ― 問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/11-heat-uniqueness.html ― 2026-12-21 ― 修正 1 件：全空間の最大値原理の hypcheck（t=0 での連続性）の反例を、増大条件も破る熱核から u=1 (t>0), u(·,0)=0 に替えた
+- 04-analysis/05-partial-differential-equations/01-classical/12-heat-regularity.html ― 2026-12-21 ― 問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/13-wave-equation.html ― 2026-12-21 ― 問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/14-wave-kirchhoff.html ― 2026-12-21 ― 問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/15-wave-energy.html ― 2026-12-21 ― 修正 1 件：補足のフーリエ表示をサイトの規約（e^{-2πix·ξ}）に合わせ cos(2πt|ξ|), sin(2πt|ξ|)/(2π|ξ|), 4π²|ξ|² に直した
+- 04-analysis/05-partial-differential-equations/01-classical/16-wave-general-dimension.html ― 2026-12-21 ― 修正 1 件：補足の「尾の減り方 t^{-(n-1)} はエネルギーの球面への広がりと合う」を、波面の振幅 t^{-(n-1)/2} との比較に直した
+- 04-analysis/05-partial-differential-equations/01-classical/17-separation.html ― 2026-12-21 ― 修正 1 件：熱方程式の補足で角まで C^{2j,j} 級に必要な条件を f^{(2i)}(0)=0（i<j）から（0≤i≤j）に訂正（j=1 で f''(0)=0 が要るという直前の記述と整合させた）
+- 04-analysis/05-partial-differential-equations/01-classical/18-separation-laplace.html ― 2026-12-21 ― 問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/19-exercises.html ― 2026-12-21 ― 修正 1 件：ケルヴィン変換の解答で aligned の改行位置が崩れて「x·∇w=…」が前の式に繋がって読めた箇所を、別の式に分けて導出を一文補った
+- 04-analysis/05-partial-differential-equations/01-classical/20-exercises-b.html ― 2026-12-21 ― 修正 1 件：デュアメルの原理の解答で aligned の改行位置が崩れていた ∂_t u, ∂_i u の式を 2 行に整えた
+- 04-analysis/05-partial-differential-equations/02-functional/01-weak-elliptic.html ― 2026-12-21 ― 問題なし
+- 04-analysis/05-partial-differential-equations/02-functional/02-regularity.html ― 2026-12-21 ― 問題なし
+- 04-analysis/05-partial-differential-equations/02-functional/03-regularity-boundary.html ― 2026-12-21 ― 修正 1 件：境界まで滑らかな解の Step 2 で未定義だった指数 p の出所を明記（数学的内容は問題なし）
+- 04-analysis/05-partial-differential-equations/02-functional/04-regularity-counterexamples.html ― 2026-12-21 ― 修正 1 件：L 字型の例の z^{2/3} の枝を偏角 (-π/2,3π/2) から (-π/4,7π/4) に変更（旧の枝は θ=3π/2 の辺で切れており、Step 2 の「閉包まで実解析的」が成り立たなかった）
+- 04-analysis/05-partial-differential-equations/02-functional/05-maximum-eigen.html ― 2026-12-21 ― 問題なし
+- 04-analysis/05-partial-differential-equations/02-functional/06-principal-eigen.html ― 2026-12-21 ― 修正 1 件：境界まで滑らかかどうかの参照先を内部正則性のページから境界正則性のページに変更
+- 04-analysis/05-partial-differential-equations/02-functional/07-parabolic.html ― 2026-12-21 ― 修正 1 件：存在定理の hypcheck の選択公理の記述を明確化（弱収束部分列は最小番号の対角線論法で選択公理不要。依存は固有関数の基底だけ）
+- 04-analysis/05-partial-differential-equations/02-functional/08-parabolic-semigroup.html ― 2026-12-21 ― 修正 1 件：(R) が成り立つ根拠の参照を内部正則性のページから reg-boundary-h2 と存在定理の H^1 評価に変更
+- 04-analysis/05-partial-differential-equations/02-functional/09-hyperbolic.html ― 2026-12-21 ― 修正 2 件：一意性の hypcheck の「選択公理は使わない」を、座標の補題が固有関数基底（従属選択・可算選択）を経由する旨に訂正／一意性 Step 3 の「$s=0$ の場合」を「$X_{0}$ の場合」に（時刻の $s$ と紛れるため）
+- 04-analysis/05-partial-differential-equations/02-functional/10-hyperbolic-propagation.html ― 2026-12-21 ― 問題なし
+- 04-analysis/05-partial-differential-equations/02-functional/11-comparison.html ― 2026-12-21 ― 問題なし
+- 04-analysis/05-partial-differential-equations/02-functional/12-well-posedness.html ― 2026-12-21 ― 修正 2 件：補足の「$0\le\beta<1$ では C¹ で達成されない」を $0<\beta<1$ に（$\beta=0$ では $y=x$ が達成）／ディリクレ積分無限大の例の hypcheck の「$\sum|\alpha_{k}|$ の収束よりわずかに速く減衰するときに限る」を、二条件が互いに独立である正しい記述（反例つき）に差し替え
+- 04-analysis/05-partial-differential-equations/02-functional/13-exercises.html ― 2026-12-21 ― 問題なし
+- 04-analysis/05-partial-differential-equations/02-functional/14-exercises-b.html ― 2026-12-21 ― 問題なし
+- 04-analysis/06-harmonic-analysis/01-fourier-series/01-coefficients-convolution.html ― 2026-12-21 ― 修正 1 件：総和核の hypcheck でディリクレ核が条件 3 を「一部満たす」とあったのを、絶対値なしの形では満たし絶対値つきでは満たさないと明確化
+- 04-analysis/06-harmonic-analysis/01-fourier-series/02-fejer.html ― 2026-12-21 ― 修正 2 件：記法の選択公理の記述に L² の完備性（\ref{meas:riesz-fischer}）の証明が可算選択を使うことを追記、hypcheck の「選択公理も使っていない」を訂正
+- 04-analysis/06-harmonic-analysis/01-fourier-series/03-pointwise.html ― 2026-12-21 ― 問題なし
+- 04-analysis/06-harmonic-analysis/01-fourier-series/04-applications.html ― 2026-12-21 ― 修正 2 件：等周不等式の等号条件に L>0 を追加（L=0 の定数曲線でも等号）、ワイルの多項式の一様分布の条件を「定数項以外の係数の少なくとも一つが無理数」に訂正
+- 04-analysis/06-harmonic-analysis/01-fourier-series/05-exercises.html ― 2026-12-21 ― 修正 1 件：ポアソン核の一様収束（ex-cc-3.3）を、列を選ぶ背理法（可算選択）から直接評価に書き換え
+- 04-analysis/06-harmonic-analysis/02-fourier-transform/01-l1-transform.html ― 2026-12-21 ― 問題なし
+- 04-analysis/06-harmonic-analysis/02-fourier-transform/02-inversion-plancherel.html ― 2026-12-21 ― 修正 1 件：記法の「選択公理：使わない」に、引用する \ref{meas:riesz-fischer}（L² の完備性・a.e. 収束部分列。反転公式とプランシュレルの Step 1 で使用）の証明が可算選択を使う旨を追記
+- 04-analysis/06-harmonic-analysis/02-fourier-transform/03-schwartz-distributions.html ― 2026-12-21 ― 修正 2 件：記法の不等式 ⟨x⟩^{-d-1} ≤ ∏(1+|x_j|)^{-(d+1)/d} は偽（d=1, x=1 で 1/2 > 1/4）なので定数 2^{(d+1)/2} を補い根拠を添えた／選択公理の記述に、L² の整合性でプランシュレル（L² の完備性、可算選択）を経由する旨を追記
+- 04-analysis/06-harmonic-analysis/02-fourier-transform/04-poisson-uncertainty.html ― 2026-12-21 ― 問題なし
+- 04-analysis/06-harmonic-analysis/02-fourier-transform/05-exercises.html ― 2026-12-21 ― 修正 1 件：記法の「選択公理：使わない」に、引用するプランシュレルの定理と L²(T) の理論が L² の完備性（可算選択）を経由する旨を追記
+- 04-analysis/06-harmonic-analysis/03-real-variable/01-interpolation.html ― 2026-12-21 ― 修正 1 件：記法の「選択公理：使わない」に、リース–ソーリンの Step 4（延長）で引用する L^q の完備性の証明が可算選択を使う旨を追記
+- 04-analysis/06-harmonic-analysis/03-real-variable/02-maximal-functions.html ― 2026-12-21 ― 問題なし
+- 04-analysis/06-harmonic-analysis/03-real-variable/03-poisson-fejer.html ― 2026-12-21 ― 修正 1 件：円周上の核の極大評価の主張文に欠けていた「次が成り立つ」を補った（数学的内容は問題なし。Poisson 核の定数・フーリエ変換・調和性、Fejér/Poisson の優関数の積分値を再計算して確認）
+- 04-analysis/06-harmonic-analysis/03-real-variable/04-hilbert-transform.html ― 2026-12-21 ― 修正 3 件：記法と弱 (1,1)・Lp 有界性の hypcheck の「選択公理：使わない」に、L² 上の F による H の定義・部分列・Lp への延長で引用する L^p の完備性（meas:riesz-fischer）の証明が可算選択を使う旨を追記（乗数 −i sgn ξ、弱 (1,1) 定数 10+8/π、ヘルマンダー条件の 2/π は再計算で確認）
+- 04-analysis/06-harmonic-analysis/03-real-variable/05-conjugate-function.html ― 2026-12-21 ― 修正 3 件：記法・M. リースの定理・部分和の Lp 収束の選択公理の記述に、延長で使う L^p(T) の完備性と L² 理論が可算選択を使う旨を追記
+- 04-analysis/06-harmonic-analysis/03-real-variable/06-singular-integrals.html ― 2026-12-21 ― 修正 3 件：記法・CZ 作用素の有界性の選択公理の記述に L^p の完備性・L² 上の F の可算選択を追記、斉次核の hypcheck の「riesz-fischer の証明の具体的な選び方による（選択不要）」を訂正（その証明は代表元の選択に可算選択を使う）
+- 04-analysis/06-harmonic-analysis/03-real-variable/07-multipliers-lp.html ― 2026-12-21 ― 修正 4 件：記法と 3 つの hypcheck の「選択公理：使わない」に、L² 上の F、ミフリンの Step 3 の L²({|x|>r}) の完備性、Lp への延長の完備性が可算選択を使う旨を追記（ミフリンの仮定 ⌊n/2⌋+1 階、定数の和、e^{iπ|ξ|²} の反例の計算は確認）
+- 04-analysis/06-harmonic-analysis/03-real-variable/08-fractional-integration.html ― 2026-12-21 ― 問題なし
+- 04-analysis/06-harmonic-analysis/03-real-variable/09-exercises.html ― 2026-12-21 ― 修正 1 件：演習「端点 p = n/α での破綻」2 の「x→0 で I_α f→∞」を、点列を選ぶ（可算選択）背理法から、|y|≥2|x| の部分の直接の下からの評価 (3/2)^{α−n} nω_n log(1+log(1/(2|x|))) に替えた（ページの「選択公理を使わない」と整合させるため）。全演習の数値を mpmath/sympy で検算
+- 04-analysis/06-harmonic-analysis/04-groups/01-radon-measures.html ― 2026-12-21 ― 問題なし
+- 04-analysis/06-harmonic-analysis/04-groups/02-haar-measure.html ― 2026-12-21 ― 修正 1 件：ヴェイユの証明の補足で「選択公理の一形態」を、閉区間の直積のコンパクト性は ZF で証明できずブール素イデアル定理と同値（AC より真に弱い）と正確にした
+- 04-analysis/06-harmonic-analysis/04-groups/03-group-algebra.html ― 2026-12-21 ― 問題なし
+- 04-analysis/06-harmonic-analysis/04-groups/04-compact-groups.html ― 2026-12-21 ― 修正 1 件：補足「2 で Ĝ が有限個で済めば（たとえばリー群の場合）」は誤り（リー群の Ĝ は無限）なので、「有限個の既約表現で点が分離できれば一つの U(n) に埋め込める。コンパクト・リー群はこの場合」に直した
+- 04-analysis/06-harmonic-analysis/04-groups/05-compact-su2.html ― 2026-12-21 ― 問題なし（指標・ワイルの積分公式の定数 2/π を数値で確認）
+- 04-analysis/06-harmonic-analysis/04-groups/06-lca-duality.html ― 2026-12-21 ― 修正 2 件：双対群の位相の定理の hypcheck に Step 2・3 の DC を追記、C(X) の環準同型の補足の証明で点ごとの選択を不要な形に書き換え
+- 04-analysis/06-harmonic-analysis/04-groups/07-bochner-plancherel.html ― 2026-12-21 ― 修正 1 件：群 C* 環の補足で ‖f̂‖∞ がノルムであること（一意性）が次ページの問題によることを注記
+- 04-analysis/06-harmonic-analysis/04-groups/08-inversion-plancherel.html ― 2026-12-21 ― 問題なし
+- 04-analysis/06-harmonic-analysis/04-groups/09-pontryagin-duality.html ― 2026-12-21 ― 問題なし
+- 04-analysis/06-harmonic-analysis/04-groups/10-exercises.html ― 2026-12-21 ― 問題なし
+- 04-analysis/07-functional-analysis/01-banach-hilbert/01-normed-spaces.html ― 2026-12-21 ― 修正 3 件：記法の選択公理の記述（DC・可算選択の使用を追記）、有限次元の定理 4 の |Tx| を ‖Tx‖ に、非有界汎関数の補足を「選択公理のもとで」と限定し ZF での無矛盾性の出典を未確認と明記
+- 04-analysis/07-functional-analysis/01-banach-hilbert/02-hilbert-spaces.html ― 2026-12-21 ― 修正 1 件：記法欄の選択公理の記述を補った（射影定理の最小化列と「非零項は可算個」（有限集合の可算和）で可算選択公理を使う。可分な場合の基底は選択不要）
+- 04-analysis/07-functional-analysis/01-banach-hilbert/03-hahn-banach.html ― 2026-12-21 ― 修正 3 件：可分なら延長定理のノルム版が選択公理なしで示せることを記法欄に追記、分離定理 Step 1 で未定義だった半径 r を導入、問題（閉凸集合と半空間）の K=∅ の場合の誤った言い回しを修正
+- 04-analysis/07-functional-analysis/01-banach-hilbert/04-baire-consequences.html ― 2026-12-21 ― 修正 2 件：選択公理の記述をページの全定理（ベール経由で DC）に広げた、補足で参照先の問題が主張（各点有界だが一様有界でない列）を示していなかったので c00 上の具体例に差し替え
+- 04-analysis/07-functional-analysis/01-banach-hilbert/05-duality-weak-topologies.html ― 2026-12-21 ― 修正 3 件：Lᵖ の回帰性の証明で Φ の向き（L^p→(L^q)^* と L^q→(L^p)^*）が逆で式が型として合わなかったのを修正、アラオグルで使うチコノフをハウスドルフ版（超フィルター補題）に、選択公理の記述に一様有界性原理（DC）と可分の場合を追記
+- 04-analysis/07-functional-analysis/01-banach-hilbert/06-exercises.html ― 2026-12-21 ― 問題なし（全解答を検算）
+- 04-analysis/07-functional-analysis/02-operators/01-spectrum.html ― 2026-12-21 ― 修正 2 件：非空性の証明で R(0)=a^{-1} となっていたのを R(0)=(-a)^{-1} に、選択公理の記述にスペクトル半径公式の一様有界性原理（DC）を追記
+- 04-analysis/07-functional-analysis/02-operators/02-compact-operators.html ― 2026-12-21 ― 問題なし
+- 04-analysis/07-functional-analysis/02-operators/03-spectral-theorem-compact.html ― 2026-12-21 ― 修正 2 件：選択公理の記述（最大固有値の点列選択＝可算選択、帰納的構成＝DC を追記）、問題 fa:prob-st-rayleigh の最大値の存在の言い回し（μ を定義前に使っていた）
+- 04-analysis/07-functional-analysis/02-operators/04-exercises.html ― 2026-12-21 ― 問題なし（解答を sympy・数値で検算）
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/01-distributions.html ― 2026-12-21 ― 修正 3 件：滑らかなウリゾーンの補題で δ=dist/3 だと台が U からはみ出しうる（K={0}, U=B(0,3)）ので δ=dist/4 に、軟化 4 の C^∞ 性（Ω_ε の外）の証明を補足、選択公理の記述に引用結果の注記
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/02-sobolev-spaces.html ― 2026-12-21 ― 修正 1 件：選択公理「使わない」に、完備性が L^p の完備性（可算選択）に依存することを追記
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/03-extension-trace.html ― 2026-12-21 ― 修正 3 件：延長作用素の台が ∪supp ζ_i に入るという主張は誤り（折り返した部分がはみ出す）なので ∪U_i に、選択公理の記述（トレース延長での L^p 完備性）、ガリアルドの定理を 1<p<∞ に限定し p=1 では像が L^1 全体と補足
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/04-embeddings.html ― 2026-12-21 ― 修正 3 件：高階の埋め込み 1 の帰納法の条件（「jp<n なら q_j<n」は誤りで「(j+1)p<n なら q_j<n」）、hypcheck の未定義記号 p_j を q_j に、近似列の添字 k が階数 k と衝突していたので u_l に（GNS の定数 p(n−1)/(n−p)・指数 p*、モレーの指数 1−n/p、スケーリングは sympy で検算）
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/05-compactness.html ― 2026-12-21 ― 修正 3 件：レリッヒ–コンドラショフの 2 の証明が n=1 で成り立たない（1≤r<n がとれない）ので n=1 の場合を補足、選択公理の記述（「アスコリの証明の対角線論法で具体的に決まる」は誤りで、引用するアスコリの証明と部分列の逐次選択で DC、L^q 完備性で可算選択）、記法の節の括弧の脱落
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/06-lax-milgram.html ― 2026-12-21 ― 修正 1 件：選択公理「使わない」を、リースの表現定理・直交分解（最短点の存在で可算選択）と、固有関数展開ではレリッヒ–コンドラショフ・コンパクト作用素のスペクトル定理（DC）を経由して使う、に訂正
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/07-exercises.html ― 2026-12-21 ― 修正 1 件：選択公理の記述（ポアンカレ–ヴィルティンガー経由の DC、ラックス–ミルグラム経由の可算選択を追記）。解答は sympy・mpmath で検算（∫|sin kx|=4、log log の勾配ノルム 2π、グリーン関数・e^{−|x|}/2 の基本解、有限要素の節点一致、立方体の最良定数）
+- 04-analysis/07-functional-analysis/04-spectral-theory/01-functional-calculus.html ― 2026-12-21 ― 修正 3 件：問題 fa:prob-fc-multiplication の ‖x_k‖≥1/√2 は λ が 1 に近いと偽なので区間を [λ−1/k,λ+1/k]∩[0,1] に、\ref{fa:polynomial-spectral-mapping.2} の証明をスペクトル半径の公式（HB・DC 依存）を使わない形に、選択公理「使わない」を直交分解経由の可算選択に訂正
+- 04-analysis/07-functional-analysis/04-spectral-theory/02-spectral-measures.html ― 2026-12-21 ― 修正 2 件：複素測度の定義が正の測度 4 個に限っていた（和や g dν で個数が増える）ので有限個に、選択公理「使わない」をリースの表現定理・直交射影経由の可算選択に訂正（可分性は掛け算作用素表示の 2 だけで使い、スペクトル測度の構成には不要）
+- 04-analysis/07-functional-analysis/04-spectral-theory/03-unbounded-operators.html ― 2026-12-21 ― 修正 3 件：選択公理の記述（「使わない」→リース表現・直交分解で可算選択、閉グラフ定理・ディリクレの例で従属選択）、σ(S)∖{0}={1/λ_k} の根拠を補足、カトー–レリッヒの仮定（T 自己共役・D(V)⊃D(T)）を補う
+- 04-analysis/07-functional-analysis/04-spectral-theory/04-unbounded-spectral.html ― 2026-12-21 ― 修正 3 件：選択公理の記述（関数計算・平方根経由で可算選択）、前提にない確率の系列への参照 2 か所（変数変換の公式・指数関数の評価）をその場の短い証明に置換
+- 04-analysis/07-functional-analysis/04-spectral-theory/05-semigroups.html ― 2026-12-21 ― 修正 2 件：ベクトル値の微積分の基本定理を HB なしの証明で記法の節に追加（「汎関数を施す」は HB を使うため）、選択公理の記述（ストーン・共役半群で可算選択、熱半群で従属選択）
+- 04-analysis/07-functional-analysis/04-spectral-theory/06-exercises.html ― 2026-12-21 ― 修正 2 件：選択公理の記述（引用結果と解答中の列の選択で可算選択）、確率の系列への参照を像測度の積分の短い説明に置換（解答は sympy/mpmath で検算）
+- 04-analysis/08-probability/01-foundations/01-random-variables.html ― 2026-12-21 ― 修正 3 件：選択公理の記述（ルベーグ測度の構成で可算選択）、分位点関数の近似列を具体的に X(u)+1/n と取る、イェンセンの hypcheck の端点の説明
+- 04-analysis/08-probability/01-foundations/02-independence.html ― 2026-12-21 ― 修正 3 件：選択公理の記述（ルベーグ測度・積測度の構成で可算選択）、無限積確率測度を「コルモゴロフ拡張定理の特別な場合」とした誤りを訂正、問題の n≥2 を明記
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/05-compactness.html ― 2026-12-21 ― 修正 1 件：fa:zero-gradient の Step 1 で W^{k,p} 向けの補題を L¹_loc に当てていた点を、試験関数 ρ_ε(x−·) で直接示す形に修正
+- 04-analysis/08-probability/01-foundations/03-law-of-large-numbers.html ― 2026-12-21 ― 修正 2 件：選択公理「使わない」に、独立な列の存在（ルベーグ測度・積測度の構成）を経由する可算選択を追記、強法則の hypcheck に同分布の使用箇所（Step 3 の E[Y_k]↑μ）を追記（エテマディの各段の定数 4μ・4/((1−α^{-2})k²) を確認）
+- 04-analysis/08-probability/01-foundations/04-convergence.html ― 2026-12-21 ― 修正 2 件：部分列判定（⇒）で「最小の n をとり必要なら大きくする」は大きくすると条件が崩れうるので「n_{k−1} より大きい最小の n」に、選択公理の記述（ルベーグ測度経由の可算選択）
+- 04-analysis/08-probability/01-foundations/05-central-limit-theorem.html ― 2026-12-21 ― 修正 1 件：選択公理の記述（一意性の証明で使う独立な列の存在が可算選択に依存）。テイラー評価・リンデベルグの定数・一意性→連続性定理の順序（循環なし）を確認
+- 04-analysis/08-probability/01-foundations/06-exercises.html ― 2026-12-21 ― 修正 1 件：選択公理の記述（独立な列の存在・スコロホッドの表現経由の可算選択）。全解答を sympy・数値で検算（カントール分布の分散 1/8、クーポン 50H_50≈225、リャプノフの評価など）
+- 04-analysis/08-probability/02-martingales/01-conditional-expectation.html ― 2026-12-21 ― 修正 4 件：選択公理「使わない」をラドン–ニコディム（DC・可算選択）と L² の完備性・直交分解（可算選択）経由の依存に訂正、同時密度の例で ∫|x|f(x,y)dx=∞ の y を h=0 に含め零集合であることを補足、hypcheck の「Z が可積分でないと」を「ZX が」に、補足の L¹ 射影による特徴づけ（T1=1 が抜けていて偽）を反例付きで修正し出典を未確認と明記
+- 04-analysis/08-probability/02-martingales/02-martingales-stopping.html ― 2026-12-21 ― 修正 2 件：選択公理の記述（条件付き期待値の存在経由）、hypcheck の反例で τ<∞ の根拠を「後のページで示す予定」から同ページのギャンブラーの破産（P≥a/(a+1)）に
+- 04-analysis/08-probability/02-martingales/03-convergence-theorems.html ― 2026-12-21 ― 修正 2 件：選択公理の記述（条件付き期待値・ルベーグ測度経由の依存）、補足のラドン–ニコディムの別証に有限分割の具体式で循環しないことを補記。上向き横断不等式・L^p の定数 p/(p−1)・一様可積分⇔L¹収束・逆マルチンゲール・強法則の別証（0-1 法則は前のページで独立に証明済み）を確認
+- 04-analysis/08-probability/02-martingales/04-applications.html ― 2026-12-21 ― 修正 4 件：選択公理の記述、hypcheck の「±1 は条件 2・3 を満たさず」（実際は 1・2 を満たし 3 だけ不成立）を訂正し条件 1・2 を省けない例を追加、ケステン–スティガムに 1<μ<∞ を明記、補足のポリアの定理を \see に・レヴィの同値定理の「3 級数定理から導かれる」を削除
+- 04-analysis/08-probability/02-martingales/05-exercises.html ― 2026-12-21 ― 修正 1 件：選択公理の記述。全解答を sympy・数値で検算（非対称破産時間の p→1/2 極限 ab、到達時刻の母関数とカタラン係数、投票定理と E|S_n|/n ≤ 1/√n を n≤12 で全列挙、継起の法則の 1/(6(n+2))、分枝過程の分散）
+- 04-analysis/08-probability/03-processes/01-markov-chains.html ― 2026-12-21 ― 修正 2 件：選択公理の記述（一様乱数列・ルベーグ積分経由）、構成の式の添字範囲 k≤n→1≤k≤n。再帰判定・定常分布（サイクル測度）・非周期性の補題・カップリング（非周期性は積連鎖の既約性に、既約性は到達に使用）を確認
+- 04-analysis/08-probability/03-processes/02-kolmogorov-extension.html ― 2026-12-21 ― 修正 1 件：選択公理「使わない」を訂正（内部正則性の F_j,U_j の選択、拡張定理の K_n・表示の選択、可算個の有限集合の和の数え上げで可算選択を使う）
+- 04-analysis/08-probability/03-processes/03-brownian-motion.html ― 2026-12-21 ― 修正 3 件：選択公理の記述、後のページ（強マルコフ性）への \ref を \see に、問題の解答で法則収束の根拠（a.s.→確率→法則）を補足。レヴィ–シエルスキの構成の定数・2 次変分の分散 2t²2^{-n}・微分不可能性の評価 512M³/√n を確認
+- 04-analysis/08-probability/03-processes/04-strong-markov.html ― 2026-12-21 ― 修正 2 件：選択公理「使わない」をブラウン運動の存在・ルベーグ積分経由の可算選択への依存に訂正、B_{τ_a}=a の根拠を列の選択から零点集合の閉性に（2 進近似 τ_n・結合分布の補題・反射原理・最大値の同時密度・到達時刻の密度・E M_t=√(2t/π) を sympy で検算）
+- 04-analysis/08-probability/03-processes/05-exercises.html ― 2026-12-21 ― 修正 2 件：選択公理の記述（独立な列・拡張定理・ドゥーブの不等式経由の依存）、補足の \ref{prb:quadratic-variation.2} 進分割（項目 2 は有界変動でないこと）を「\ref{…} の 2 進分割」に。全解答を検算（エーレンフェスト 2^N・12.56、キング 420/3=140、破産確率、グリーン関数 1/(p−q)・q/(p−q)²、C の固有値 −1,2,2）
+- 04-analysis/08-probability/04-stochastic-calculus/01-continuous-martingales.html ― 2026-12-21 ― 修正 5 件：選択公理の記述を追加（完備性の Step 3 の代表の選択で可算選択、引用経由の依存）、到達時刻の X_{τ_F}∈F を閉集合の下限で、完備性の最後の主張（部分列の一様収束）の証明を補足、補足の「M_T^2 は平均 0 の L^2(F_T) と同型」を閉部分空間に訂正、後のページへの \ref を \see に・項目参照を \ref{L.K} 形式に
+- 04-analysis/08-probability/04-stochastic-calculus/02-ito-integral.html ― 2026-12-21 ― 修正 3 件：選択公理の記述を追加（局所化 3 で各 n の積分の代表の選択に可算選択）、英語混じりの文（for Z∼N）を修正、後のページへの \ref を \see に・項目参照を \ref{L.K} 形式に（等長性・稠密性の 3 段・停止との関係・局所化を確認）
+- 04-analysis/08-probability/04-stochastic-calculus/03-ito-formula.html ― 2026-12-21 ― 修正 5 件：選択公理の記述を追加（Step 7・8 の代表の選択）、Step 3 で可測とは限らない ζ_i に代えて連続性の度合い w(max|ΔX|) で評価、hypcheck の「C^1 だけでは」（|x| は C^1 でない）を「C^2 でないと」に、索引の「ドレアン–ドレイド」を「ドレアン–ダード」に、\see・項目参照の形式（x^4・x^3・tB_t・指数マルチンゲールの定数を sympy で検算）
+- 04-analysis/08-probability/04-stochastic-calculus/04-sde.html ― 2026-12-21 ― 修正 4 件：選択公理の記述を追加（逐次近似の代表の選択と OU の階段関数近似で可算選択）、幾何ブラウン運動の B_t/t→0 を「証明しない」から既存の演習 \ref{prb:ex-bm-2.3} の参照に、スコロホッドの弱解存在に線形増大条件を補足、\see・項目参照の形式（定数 2(T+4)L²・6L²(T+4)・Picard の (ct)^n/n!、GBM・OU の解と分散・定常分散を sympy で検算）
+- 04-analysis/08-probability/04-stochastic-calculus/05-girsanov.html ― 2026-12-21 ― 修正 5 件：選択公理の記述を追加（ページ内は選択なし、伊藤積分・条件付き期待値・ルベーグ測度経由の依存）、定理の外にあった hypcheck をギルサノフの定理の証明の中へ移し Z が真のマルチンゲールであることの使用箇所（Step 1・3）とノビコフの条件の場合を補記、例の切り捨てを正負の部分に分ける形に、レヴィの特徴づけに M₀=0、後のページへの \ref を \see に・「\ref{L} の N」を \ref{L.N} に
+- 04-analysis/08-probability/04-stochastic-calculus/06-exercises.html ― 2026-12-21 ― 修正 2 件：選択公理の記述を追加、「\ref{L} の N」を \ref{L.N} に。全解答を sympy で検算（∫BdB の分散 t²/2、偶数次モーメント n≤5、E_Q B_T²、E Z_T²=e^{μ²T}、エルミート展開）
+- 04-analysis/08-probability/05-large-deviations/01-cramer.html ― 2026-12-21 ― 修正 4 件：選択公理の記述を追加、hypcheck の Q^c の例を「下界が成り立たない」例として正確に、Dembo–Zeitouni の定理番号を未確認と明記、\see・\ref{L.N} の形式。レート関数（正規・ベルヌーイ・ポアソン・指数）と問題の数値を sympy で検算
+- 04-analysis/08-probability/05-large-deviations/02-ldp.html ― 2026-12-21 ― 修正 4 件：選択公理の記述を追加（縮約原理 Step 1 の点列 x_k の選択で可算選択）、指数的同等性の条件を「超指数的」（limsup (1/n)log P(d>δ)=−∞）と良いレート関数に訂正、DZ の定理番号を未確認と明記、\see・\ref{L.N} の形式
+- 04-analysis/08-probability/05-large-deviations/03-sanov.html ― 2026-12-21 ― 修正 2 件：選択公理の記述を追加（縮約原理経由の可算選択を含む）、\see・\ref{L.N} の形式。型の評価・さいころの −log 3・変分表示を mpmath で検算
+- 04-analysis/08-probability/05-large-deviations/04-cramer-multidim.html ― 2026-12-21 ― 修正 4 件：選択公理の記述を追加、ガルトナー–エリスの仮定に下半連続性、DZ の節番号とバナッハ空間版の帰属を未確認と明記、\see・\ref{L.N} の形式。多次元正規・多項分布のレート関数を mpmath で検算
+- 04-analysis/08-probability/05-large-deviations/05-exercises.html ― 2026-12-21 ― 修正 3 件：記法の節に体系と選択公理の記述を追加（01〜04 に合わせ、縮約原理の点列選択と独立な列・ルベーグ積分を通じた可算選択への依存を明記）、「\ref{L} の N」3 か所を \ref{L.N} に、式だけの文を 1 つ地の文に（解答 8 問は sympy/mpmath で検算、すべて正しい）
+- 04-analysis/09-global-analysis/01-integration-sobolev/01-riemannian-measure.html ― 2026-12-21 ― 問題なし
+- 04-analysis/09-global-analysis/01-integration-sobolev/02-divergence-green.html ― 2026-12-21 ― 問題なし
+- 04-analysis/09-global-analysis/01-integration-sobolev/03-sobolev-manifolds.html ― 2026-12-21 ― 修正 1 件：導入の「負の階数の空間とトーラスは次のページで扱う」を「その次のページ」に（実際は 05 で扱う）
+- 04-analysis/09-global-analysis/01-integration-sobolev/04-sobolev-sections.html ― 2026-12-21 ― 問題なし
+- 04-analysis/09-global-analysis/01-integration-sobolev/05-negative-sobolev-torus.html ― 2026-12-21 ― 修正 2 件：gl:torus-sobolev の hypcheck「選択公理は使わない」を、1 の分割 (ρ_a) を通じて DC に依存すると訂正（Step 番号の誤指示も直す）、「\ref{fa:orthonormal-basis}（1 ⇒ 基底、4）」を \ref{fa:orthonormal-basis.1}・\ref{fa:orthonormal-basis.4} に
+- 04-analysis/09-global-analysis/01-integration-sobolev/06-embeddings.html ― 2026-12-21 ― 修正 2 件：記法の節と gl:rellich-manifold の hypcheck の「部分列は引用定理の具体的な手順で決まる」を訂正（fa:rellich-kondrachov の証明は DC、L^q・W^{k,p} の完備性は meas:riesz-fischer を通して可算選択に依存）
+- 04-analysis/09-global-analysis/01-integration-sobolev/07-poincare-torus.html ― 2026-12-21 ― 修正 1 件：gl:torus-direct の hypcheck「選択公理は使わない」を、Step 3 の完備性（gl:sobolev-manifold-complete.2 → meas:riesz-fischer）が可算選択に依存すると訂正（記法の節も同様に補足）
+- 04-analysis/09-global-analysis/01-integration-sobolev/08-exercises.html ― 2026-12-21 ― 修正 1 件：gl:ex-pw-2 の最後の「gl:torus-direct.3 と合わせると」を「2 を u−u_M に使うと」に（実際の根拠）。全解答を sympy/mpmath で検算済み
+- 04-analysis/09-global-analysis/02-elliptic-hodge/01-principal-symbol.html ― 2026-12-21 ― 問題なし
+- 04-analysis/09-global-analysis/02-elliptic-hodge/02-ellipticity.html ― 2026-12-21 ― 修正 2 件：gl:torus-estimate-converse に仮定 s+k≥1 を追加（k=s=0 では C=1 で任意の A_0 について評価が成り立ち反例、証明の最後の項も 0 に近づかない）と hypcheck 追記、「\ref{mfd:interior-product-properties} の 2・3」を項目参照に
+- 04-analysis/09-global-analysis/02-elliptic-hodge/03-frozen-coefficients.html ― 2026-12-21 ― 問題なし
+- 04-analysis/09-global-analysis/02-elliptic-hodge/04-elliptic-estimate.html ― 2026-12-21 ― 修正 1 件：補間不等式の hypcheck「選択は使わない」を「新しい選択は使わない」に（プランシュレル等の引用結果を除くため）
+- 04-analysis/09-global-analysis/02-elliptic-hodge/05-weak-regularity.html ― 2026-12-21 ― 修正 2 件：導入で差分商の局所正則性を前のページに帰していたのを gl:page-frozen-coefficients に訂正／核と像の定理の hypcheck にレリッヒ（DC）と完備性（可算選択）の使用を追記
+- 04-analysis/09-global-analysis/02-elliptic-hodge/06-spectral-theory.html ― 2026-12-21 ― 修正 1 件：スペクトル分解 Step 1 の「一つの点を中心に半径をずらした」閉球は同心で交わるので、互いに交わらない閉球を具体的に構成し直した
+- 04-analysis/09-global-analysis/02-elliptic-hodge/07-spectral-examples.html ― 2026-12-21 ― 問題なし（S² の固有値 l(l+1)・dim 𝓗_l=2l+1・S³ の次元式・積分値・r₂(n) を sympy で検算）
+- 04-analysis/09-global-analysis/02-elliptic-hodge/08-hodge-theorem.html ― 2026-12-21 ― 修正 1 件：調和射影の評価の定数名 C_s と c_s の不一致を c_s に統一
+- 04-analysis/09-global-analysis/02-elliptic-hodge/09-hodge-consequences.html ― 2026-12-21 ― 問題なし（星作用素の符号計算・トーラスの δ の式・ホッジ分解の問題の解答を検算）
+- 04-analysis/09-global-analysis/02-elliptic-hodge/10-heat-semigroup.html ― 2026-12-21 ― 修正 2 件：補足の散逸性の根拠「1 から」を \ref{gl:elliptic-resolvent.1} に、選択公理の記述に核の有限次元性（DC）・像の閉性（可算選択）を追記
+- 04-analysis/09-global-analysis/02-elliptic-hodge/11-heat-kernel.html ― 2026-12-21 ― 修正 1 件：選択公理の記述を前のページに揃えた（可算選択を追記）
+- 04-analysis/09-global-analysis/02-elliptic-hodge/12-heat-asymptotics.html ― 2026-12-21 ― 修正 1 件：選択公理の記述を前のページに揃えた（可算選択・ホッジの定理の有限個の選択を追記）
+- 04-analysis/09-global-analysis/02-elliptic-hodge/13-exercises.html ― 2026-12-21 ― 修正 1 件：ex-el-2 の 3 で σ_{P2}(m_l/|m_l|) の符号（-|m_l|^{-2} → |m_l|^{-2}）
+- 05-geometry-topology/02-algebraic-topology/02-homology/08-cw-homotopy-extension.html ― 2026-12-21 ― 問題なし
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/01-basics.html ― 2026-12-21 ― 修正 4 件：長い直線の定義（ω₁×[0,1) は境界つき。最小元を除く）、連結でない場合の 3 ⇒ 4 の証明を補足、選択公理の記述を追加、後のページへの \ref 2 か所を \see に
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/02-polygonal-schoenflies.html ― 2026-12-21 ― 修正 2 件：対角線の補題 Step 3 の「底辺の両端は頂点でない」を h(x)=0（底辺が [u,w]）の場合も含む形に、選択公理の記述を追加（使わない）
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/03-schoenflies.html ― 2026-12-21 ― 修正 2 件：「cx:simply-connected-equivalents の 2 ⇒ 6」を項目参照に、選択公理の記述を追加（リーマンの写像定理を通して可算選択）
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/04-tame-arcs.html ― 2026-12-21 ― 修正 2 件：二重被覆の hypcheck「端点がほかの点なら二つの弧」は端点が 0 だけのとき偽なので「0 も ∞ も含まなければ」に、選択公理の記述を追加（シェーンフリースを通して可算選択）
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/05-plane-graphs.html ― 2026-12-21 ― 修正 1 件：選択公理の記述を追加（どの補題がシェーンフリースを通して可算選択に依存するか）
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/06-rado.html ― 2026-12-21 ― 修正 3 件：ラドーの定理 Step 1 の座標近傍の取り方を有限個の選択で済む形に、good-curve の有限性に孤立頂点を明記、選択公理の記述を追加（第二可算性は不要、可算選択はリーマンの写像定理から）
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/07-polygon-schemes.html ― 2026-12-21 ― 修正 1 件：選択公理の記述を追加（surface-one-word だけがラドーを通して可算選択に依存）
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/08-classification-surfaces.html ― 2026-12-21 ― 修正 4 件：選択公理の記述を追加、標準形の証明 Step 4 の「1 増え」を「少なくとも 1 増え」に、連結和のモノイドの記述が未証明であることを明記、オイラー標数と向き付け可能性で決まることの根拠を胞体ホモロジー（cw-homology-consequences.2・surface-homology）に差し替え（単体複体の位相不変性は多角形の胞体分割に直接は当てはまらない）。語の書き換え・問題はすべて検算済み
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/09-triangulation-smoothing.html ― 2026-12-21 ― 修正 3 件：位相多様体の参照を第二可算性を含む mfd:topological-manifold に（第二可算でない曲面では三角形分割の事実が偽）、モイーズ 1952・ミルナー 1961・カービー–ジーベンマン 1969 の誌名・巻を書誌で確認して記載、後の系列への参照 2 か所を \see に
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/10-exercises.html ― 2026-12-21 ― 修正 1 件：ex-pgw-3 の確認文の参照先を正確に（「このページの問題」→ ex-pgw-1・prob-ps2-vertex-count）。全解答を検算（頂点の類は python で確認）
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/01-smooth-manifolds.html ― 2026-12-21 ― 修正 2 件：選択公理の記述を追加、後のページへの参照（smooth-structure-facts）を \see に
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/02-partitions-submanifolds.html ― 2026-12-21 ― 修正 5 件：1 の分割の選択公理の記述を「各段の有限個の選択と α(j) の選択（可算回）＋近似列の DC」に正確化し Step 2 の文もそれに合わせた、コンパクトな多様体の埋め込みの解答で全点の座標近傍を選ばない形に、原点が二つある直線の参照先を manifold-axiom-examples.1 に、サード・ホイットニーの記述に \see を追加
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/03-forms-on-manifolds.html ― 2026-12-21 ― 修正 2 件：選択公理の記述を追加、補足の「カルタンの公式は本サイト未収録」を \see{mfd:cartan-formula} に、ド・ラームの定理に \see を追加
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/04-integration-stokes.html ― 2026-12-21 ― 修正 4 件：項目参照 2 か所を \ref{L.N} 形式に、系 3 の証明で体積形式の定める向きを明示、発散定理の例で台をコンパクトにする断り、選択公理の記述を追加
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/05-tangent-bundle.html ― 2026-12-21 ― 修正 3 件：貼り合わせ補題 Step 1 の座標変換の向き（φ_β∘φ_α^{-1}）、余接束で可算個の座標近傍に制限する断り、選択公理の記述（開基ごとの座標近傍の選択で可算選択）を追加
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/06-flows-lie-derivative.html ― 2026-12-21 ― 修正 4 件：完備性の Step 8 の t の範囲（b−ε/2 < t）、Step 6 で t_1+ε/2<b を導く、補足の「第 1 式」の出所、選択公理の記述を追加
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/07-sard.html ― 2026-12-21 ― 修正 4 件：hypcheck の C^r の場合の誤った評価（r≥m/n+1 で回る）を削除、補足の最良性の言い方、測度 0 の像の補題の立方体被覆の説明、選択公理の記述を追加
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/08-whitney.html ― 2026-12-21 ― 修正 3 件：強い形の fact にホイットニー 1944 の書誌（検索で確認）、問題の解答で S^n を「部分多様体として定義した」を正則値定理の例に訂正、選択公理の記述を追加
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/09-smooth-structures.html ― 2026-12-21 ― 修正 3 件：前提にない系列（mfd-topological §6・§9）への言及 3 か所を \see に、事実の出典確認状況を明記、選択公理の記述を追加
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/10-exercises.html（ex-tbx-3） ― 2026-12-21 ― 修正 1 件：Step 2 を「K_i ⊂ B_1∪…∪B_N となる最小の N」で定めて選択を不要に、記法に選択公理の記述を追加
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/10-exercises.html ― 2026-12-21 ― 修正 1 件：選択公理の記述を追加（1 の分割・ストークス・カルタンの公式経由の DC と可算選択、サード・ホイットニー経由の可算選択、ex-wh-3 Step 3 の点列による連続性）。解答はすべて検算（リー括弧・S^3 の正規直交枠は sympy）
+- 05-geometry-topology/04-manifolds/03-fiber-bundles/01-fiber-bundles.html ― 2026-12-21 ― 修正 3 件：選択公理の記述を追加（コサイクルからの構成 Step 3 の座標近傍の選択、可算部分被覆で可算選択）、hypcheck の「可算な部分被覆をもつ」に可算選択を明記、後のページ（page-reduction）への参照を \see に
+- 05-geometry-topology/04-manifolds/03-fiber-bundles/02-principal-bundles.html ― 2026-12-21 ― 修正 3 件：選択公理の記述を追加、付随束の構造 2 の証明で「つまり」の対象を Λ に訂正、問題の解答の参照を bundle-principal-correspondence.1 から .2・.3 に
+- 05-geometry-topology/04-manifolds/03-fiber-bundles/03-vector-bundles.html ― 2026-12-21 ― 修正 3 件：選択公理の記述を追加、「\ref{L} の 1・2」を項目参照に、余接束の参照箇所「後の注意」を「最後の文」に
+- 05-geometry-topology/04-manifolds/03-fiber-bundles/04-reduction.html ― 2026-12-21 ― 修正 4 件：選択公理の記述を追加（1 の分割経由の DC・可算選択、正規直交フレームの可算個の選択）、「\ref{L} の 1 ⇒ 2」など 3 か所を項目参照に
+- 05-geometry-topology/04-manifolds/03-fiber-bundles/05-exercises.html ― 2026-12-21 ― 修正 2 件：選択公理の記述を追加、「\ref{L} の 1 ⇔ 3」を項目参照に。解答はすべて検算（極座標の推移関数・グラム–シュミット・Λ^k の準同型性は sympy）
+- 05-geometry-topology/04-manifolds/04-de-rham/01-de-rham-theorem.html ― 2026-12-21 ― 修正 3 件：記法に選択公理の項を追加（可算選択・1 の分割の DC・良い被覆の存在）、ド・ラームの定理の hypcheck の「微分同相写像を固定すれば選択不要」を「その固定自体が可算個の選択」に訂正し Step 6（at:cech-good-cover）の可算選択を追記、後のページへの \ref を \see に
+- 05-geometry-topology/04-manifolds/04-de-rham/02-smooth-singular.html ― 2026-12-21 ― 修正 1 件：記法の選択公理の項（「使うところで明記する」）を前バッチの書き方の要約に
+- 05-geometry-topology/04-manifolds/04-de-rham/03-integration.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の項を追加
+- 05-geometry-topology/04-manifolds/04-de-rham/04-consequences.html ― 2026-12-21 ― 修正 5 件：選択公理の項を追加、導入とモーザーの行の symp への \ref を \see に、「Bott–Tu 第 5 章」を「第 I 章 §5」に、体積形式の系に境界なし・n≥1 を明記、有限次元性の証明に dim 0 の場合を追加。要相談：例「シンプレクティック構造とケーラー構造の障害」が後の系列 symp（mfd-de-rham を前提にもつ）の結果を論理的に使う
+- 05-geometry-topology/04-manifolds/04-de-rham/05-products.html ― 2026-12-21 ― 修正 2 件：選択公理の項を追加、Bredon の節番号を未確認と明記
+- 05-geometry-topology/04-manifolds/04-de-rham/06-exercises.html ― 2026-12-21 ― 修正 2 件：選択公理の項を追加、「\ref{mfd:ex-drc-2} の 1」を \ref{mfd:ex-drc-2.1} に
+- 05-geometry-topology/05-differential-geometry/01-curves/04-exercises.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の項を追加（解答は sympy で検算済み、誤りなし）
+- 05-geometry-topology/05-differential-geometry/02-surfaces/07-exercises.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の項を追加、ex-gb-2 の問題文の余分な「（χ<0 のとき）」を削除（χ≤0 で成り立ち、解答も χ=0 を扱う）。曲率・測地線は sympy で検算済み
+- 05-geometry-topology/05-differential-geometry/03-riemannian/01-riemannian-metrics.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の項を追加、distance-metric Step 1 の「d≥0 は明らか」に理由を補う
+- 05-geometry-topology/05-differential-geometry/03-riemannian/02-connections.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の項を追加（接続・計量接続の存在は 1 の分割経由で DC・可算選択）、平行移動の証明に【主張】を追加
+- 05-geometry-topology/05-differential-geometry/03-riemannian/03-levi-civita.html ― 2026-12-21 ― 修正 3 件：記法に選択公理の項を追加、基本定理の証明に【主張】を追加、「明らか」2 か所に理由を補う（コシュールの公式・Γ の公式は検算済み）
+- 05-geometry-topology/05-differential-geometry/03-riemannian/04-curvature.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の項を追加、curvature-symmetries の項目参照 4 か所を \ref{L.N} に（符号規約・成分の式・対称性・ビアンキ・S^2/H^2 の曲率は sympy で検算、他ページの規約とも一致）
+- 05-geometry-topology/05-differential-geometry/03-riemannian/07-convex-neighborhoods.html ― 2026-12-21 ― 修正 3 件：good-cover-exists の Step 1・2 を「条件を満たす球すべての族＋開基の元ごとに可算個を選ぶ」形に（可算選択で足りる）、hypcheck と記法の選択公理の項を合わせる、prob-cx-sphere-hemisphere の解答を r>π（B=S^2）と r=π の場合も正しくなるように直す
+- 05-geometry-topology/04-manifolds/04-de-rham/01-de-rham-theorem.html ― 2026-12-21 ― 修正 1 件：選択公理の項の良い被覆の存在の記述を、riem:good-cover-exists の新しい証明（開基の元ごとに凸な球を可算個選ぶ＝可算選択公理）に合わせる
+- 05-geometry-topology/04-manifolds/04-de-rham/02-smooth-singular.html ― 2026-12-21 ― 修正 1 件：選択公理の項の良い被覆の存在の記述を、riem:good-cover-exists の新しい証明（開基の元ごとに凸な球を可算個選ぶ＝可算選択公理）に合わせる
+- 05-geometry-topology/04-manifolds/04-de-rham/03-integration.html ― 2026-12-21 ― 修正 1 件：選択公理の項の良い被覆の存在の記述を、riem:good-cover-exists の新しい証明（開基の元ごとに凸な球を可算個選ぶ＝可算選択公理）に合わせる
+- 05-geometry-topology/04-manifolds/04-de-rham/05-products.html ― 2026-12-21 ― 修正 1 件：選択公理の項の良い被覆の存在の記述を、riem:good-cover-exists の新しい証明（開基の元ごとに凸な球を可算個選ぶ＝可算選択公理）に合わせる
+- 05-geometry-topology/05-differential-geometry/03-riemannian/05-geodesics.html ― 2026-12-21 ― 修正 5 件：測地線の最短性の証明 2 の場合分け（第 1 の場合は $c(b)=q\notin U_{\rho}$ で起こらない）を一般の主張に書き直し、証明 3 の $r=\varepsilon$ で閉球が正規球に入らない隙間を $r'<r$ で解消、ガウスの補題 Step 1 の引用を $t\in I$ 全体で成り立つ geodesic-existence.3 に直し両 Step に【主張】、ホップ–リノウの (a)〜(d) を箇条書きに、選択公理の記述を追加
+- 05-geometry-topology/05-differential-geometry/03-riemannian/06-hodge.html ― 2026-12-21 ― 修正 3 件：「\ref{lin:hodge-star} の 1・2」を項目参照に、「$\delta=0$ on $\Omega^{0}$」を日本語に、選択公理の記述を追加（⋆⋆ の符号・δ の符号 $(-1)^{n(k+1)+1}$・随伴性の指数計算・Δ の符号は確認済み）
+- 05-geometry-topology/05-differential-geometry/03-riemannian/08-exercises.html ― 2026-12-21 ― 修正 2 件：「同命題の 2」を項目参照に、選択公理の記述を追加（全解答を sympy で検算：クリストッフェル記号・共形計量・$\mathbb{H}^{n}$ の曲率と 2 階共変微分・回転面の $K$・ヘッセ形式・$\mathbb{H}^{2}$ の測地線と距離・球面のラプラシアン・⋆δ の符号）
+- 05-geometry-topology/05-differential-geometry/04-symplectic/01-linear-algebra.html ― 2026-12-21 ― 修正 1 件：選択公理の記述を追加（シンプレクティック基底・補空間の次元・$\det A=1$・両立する複素構造の構成は確認済み）
+- 05-geometry-topology/05-differential-geometry/04-symplectic/02-symplectic-manifolds.html ― 2026-12-21 ― 修正 3 件：「\ref{mfd:orientable-equivalents} の 3 ⇒ 1」を項目参照に、基本性質 2 の $k=0$ の場合を補足、選択公理の記述を追加（$\omega=-d\lambda=\sum dq_{i}\wedge dp_{i}$ はサイト内（演習・物理数学）と一致）
+- 05-geometry-topology/05-differential-geometry/04-symplectic/03-darboux.html ― 2026-12-21 ― 修正 4 件：問題（体積形式のモーザー）の解答で $s_{1}\in(b-\varepsilon,b)$ では $s_{1}+\varepsilon/2>b$ が出ないので $(b-\varepsilon/2,b)$ に、$\mu_{t}$ が $[0,1]$ を含む開区間で体積形式であることを補足、「示す予定」と問題文の「示した」の食い違いを \ref{mfd:volume-forms-cohomologous} に統一、選択公理の記述を追加
+- 05-geometry-topology/05-differential-geometry/04-symplectic/04-kahler.html ― 2026-12-21 ― 修正 5 件：選択公理の記述を追加、導入と例 4 の「射影代数多様体」を「非特異な射影代数多様体」に、ハード・レフシェッツの定理にコンパクト性と 0≤k≤n を明記、両立する概複素構造の証明の「成分の行列（の転置の符号違い）」を「転置（＝符号を変えたもの）」に、「\ref{L} の 2」を項目参照に（ω(u,v)=g(Ju,v)・g=ω(·,J·) は symp:02 の ω=Σdq∧dp と一致、ℂ^n の Im h=−ω_0 は検算済み）
+- 05-geometry-topology/05-differential-geometry/04-symplectic/05-exercises.html ― 2026-12-21 ― 修正 1 件：選択公理の記述を追加（全解答を sympy で検算：ブロック行列・ω∧ω・ex-sla-3 の J と g_J・角運動量の括弧と [X_{L1},X_{L2}]=−X_{L3}・e^{tK}・極座標のダルブー座標・面積 π・J_A。誤りなし）
+- 05-geometry-topology/06-lie-groups/01-topological-groups/03-categorical-viewpoint.html ― 2026-12-21 ― 修正 1 件：選択公理の記述を追加。要相談：top:group-object-examples.4 が前提知識にない系列 cat-operads の cat:monoid-in-monoids を使う（prereq に足すか、証明を書くか）
+- 05-geometry-topology/06-lie-groups/02-lie-groups/01-lie-group-basics.html ― 2026-12-21 ― 修正 1 件：選択公理の記述を追加（O(n)・U(n)・SL・Sp の正則値の計算と次元は確認済み）
+- 05-geometry-topology/06-lie-groups/02-lie-groups/02-lie-algebras.html ― 2026-12-21 ― 修正 3 件：選択公理の記述を追加、lie-algebra-of-group 2 の証明に「Y も同様」を補う、古典群のリー環の u(n) が gl(n,ℂ)⊂gl(2n,ℝ) の部分環であることを明記（左不変で AB−BA・右不変で BA−AB、so(3) とベクトル積は確認済み）
+- 05-geometry-topology/06-lie-groups/02-lie-groups/03-exponential.html ― 2026-12-21 ― 修正 2 件：選択公理の記述を追加、補足の「両側不変な計量をもたない群では exp は全射でない」を「全射とは限らない（例 SL(2,ℝ)）」に直し riem:exponential-map への参照を \see に（SL(2,ℝ) の例は sympy で検算）
+- 05-geometry-topology/06-lie-groups/02-lie-groups/04-closed-subgroups.html ― 2026-12-21 ― 修正 1 件：選択公理の記述を追加（transversal-separation の列 Y_k は可算選択。積公式・横断方向の分離・スライス座標・系・問題の各段を確認、ワーナー 3.39 は math_books で確認）
+- 05-geometry-topology/06-lie-groups/02-lie-groups/05-homogeneous-spaces.html ― 2026-12-21 ― 修正 3 件：選択公理の記述を追加、homogeneous-diffeo の Step 4 に r≤dim G/H を補う、hypcheck に第二可算性を外した反例（離散位相の ℝ の平行移動）と多様体の定義への参照（Gr(k,n) の次元は sympy で検算）
+- 05-geometry-topology/06-lie-groups/02-lie-groups/06-exercises.html ― 2026-12-21 ― 修正 1 件：選択公理の記述を追加（全解答を sympy で検算：ハイゼンベルク群の積・逆元・括弧・exp・BCH、su(2) の括弧と tr、ad(X_k)=E_k、e^{θK}、O(p,q) の A_t、ホップ写像の公式。誤りなし）
+- 06-applied-mathematics/02-mathematical-physics/01-classical-mechanics/01-newton-axioms.html ― 2026-12-21 ― 修正 5 件：選択公理の記述を追加、「定義から明らか」に理由、「角運動量は保存しない」→「保存するとは限らない」、水星の近日点を「強い重力の下で」反証→「精密な観測によって」、「\ref{L} の 1」を \ref{L.1} に（2 か所）
+- 06-applied-mathematics/02-mathematical-physics/01-classical-mechanics/02-central-force.html ― 2026-12-21 ― 修正 4 件：選択公理の記述を追加、h=0 の衝突の記述（時間の少なくとも一方の向きで）、「\ref{L} の N」を \ref{L.N} に（4 か所）（ビネの式・e²=1+2Eμh²/k²・楕円の方程式・∫(1+e cos)^{-2}・T²=4π²μa³/k・ルンゲ–レンツの保存と大きさ μke・円軌道・フック・非一意の例を sympy で検算）
+- 06-applied-mathematics/02-mathematical-physics/01-classical-mechanics/03-lagrangian.html ― 2026-12-21 ― 修正 5 件：選択公理の記述を追加、ダランベールの原理の同値条件を「各時刻の拘束面に垂直（仮想仕事 0）」に、非ホロノミック拘束の言い方、riem:page-geodesics への \ref を \see に、「\ref{L} の N」を \ref{L.N} に（3 か所）（S[εη]・振り子・極座標・電磁場のラグランジアン→ローレンツ力を sympy で検算）
+- 06-applied-mathematics/02-mathematical-physics/01-classical-mechanics/04-noether.html ― 2026-12-21 ― 修正 4 件：選択公理の記述を追加、「\ref{L} の N」「同じ定理の 5」を \ref{L.N} に（6 か所）、補足の $MX-Pt$ の $X$ が重心（生成ベクトル場でない）と明記、symp:page-symplectic-manifolds への \ref を \see に（ネーターの保存量・並進/回転/らせんの保存量・エネルギー関数 h と h=T+V は確認済み）
+- 06-applied-mathematics/02-mathematical-physics/01-classical-mechanics/05-hamiltonian.html ― 2026-12-21 ― 修正 4 件：選択公理の記述を追加（リウヴィル 3 の meas:change-of-variables は可算選択）、「\ref{L} の N」を項目参照に（7 か所）、ι_{X_H}ω=dH の「符号の約束による」を symp:poisson-bracket と同じ約束で {F,G}=X_G F が一致する旨に、symp への \ref を \see に（ルジャンドル変換・正準方程式・調和振動子の流れと det=1・{l1,l2}=l3・{l_k,H}=0 を sympy で検算。要相談：meas-integration は前提知識にない）
+- 06-applied-mathematics/02-mathematical-physics/01-classical-mechanics/06-small-oscillations.html ― 2026-12-21 ― 修正 5 件：選択公理の記述を追加、線形化の段落で未定義だった M_0・K を定義、「\ref{L} の N」を項目参照に（6 か所）、不安定性の hypcheck に C^2 で足りること（ode の定理は C^1 のベクトル場でよい）を追記、補足の逆問題を「極小をとらない平衡点」に直し（未確認）を付記（連成振動子の固有値・うなりの式を sympy で検算。要相談：lin-forms・ode-stability は前提知識にない）
+- 06-applied-mathematics/02-mathematical-physics/01-classical-mechanics/07-exercises.html ― 2026-12-21 ― 修正 2 件：選択公理の記述を追加、「\ref{L} の N」「同じ定理の 2」「定義と 4」を項目参照に（15 か所）（全解答を sympy で検算：ラグランジュ–ヤコビ・活力の式・U_eff''・磁場の EL 方程式・正準角運動量の保存・H=|p-eA|^2/2m と {π1,π2}=eB3・LRL の保存と A·q・二重振り子の M・K・固有値・固有ベクトル。誤りなし）
+- 06-applied-mathematics/02-mathematical-physics/02-electromagnetism/01-maxwell-axioms.html ― 2026-12-21 ― 修正 2 件：選択公理の記述を追加、「\ref{L} の N」を項目参照に（5 か所）（SI 単位で一貫、連続の方程式の導出・ポインティング・平面波・双対性を sympy で検算）
+- 06-applied-mathematics/02-mathematical-physics/02-electromagnetism/02-electrostatics.html ― 2026-12-21 ― 修正 3 件：選択公理の記述を追加、「\ref{L} の N」を項目参照に（3 か所）、多重極展開の hypcheck「|x|>R でも定数を変えて」を「|x|/2 を |x|-R に替えた評価」に（1/(4πε0) と pde の基本解 1/(4π|x|) は整合、一意性は無限遠での減衰を仮定、Q=64π/315 ρ0a^3・双極子の調和性・f'' の評価を sympy で検算）
+- 06-applied-mathematics/02-mathematical-physics/02-electromagnetism/03-magnetostatics.html ― 2026-12-21 ― 修正 2 件：選択公理の記述を追加、「\ref{L} の N」を項目参照に（3 か所）（μ0/(4π) は μ0Φ*J と整合、ベクトルポテンシャルは星形性＋ポアンカレの補題、クーロンゲージはコンパクト台の J について構成で示す。一様磁場の 2 つのゲージ・双極子場の回転・双極子の項 m×x を sympy／手計算で検算）
+- 06-applied-mathematics/02-mathematical-physics/02-electromagnetism/04-potentials-gauge.html ― 2026-12-21 ― 修正 3 件：選択公理の記述を追加（遅延積分の連続性の点列の議論に注記）、「\ref{L} の N」を項目参照に（5 か所）、アハロノフ–ボームの書誌（Phys. Rev. 115 (1959) 485）を検索で確認して記入（ポアンカレの補題の K と A の式、遅延積分の c=1 への帰着・デュアメル形・キルヒホッフ公式 pde:wave-kirchhoff.1 (g=0, h∈C^2) との整合を確認。ローレンツゲージは遅延ポテンシャルについて連続の方程式から示しており、一般の存在主張はない）
+- 06-applied-mathematics/02-mathematical-physics/02-electromagnetism/05-em-waves.html ― 2026-12-21 ― 修正 2 件：選択公理の記述を追加、「\ref{L} の N」を項目参照に（7 か所）（キルヒホッフ表示の c の入れ方、平面波の同値性、定在波・円偏光の問題を sympy で検算）
+- 06-applied-mathematics/02-mathematical-physics/02-electromagnetism/06-covariant-form.html ― 2026-12-21 ― 修正 3 件：選択公理の記述を追加、「\ref{L} の N」を項目参照に（8 か所）、不変量の問題の「純粋な電場」に E≠0 を明記（計量 c²dt²−|dx|² は相対論のページの (+,−,−,−) と一致。ブーストによる 2 形式・電流 3 形式の引き戻し、E·B と |E|²−c²|B|² の不変性、双対との可換性を sympy で検算）
+- 06-applied-mathematics/02-mathematical-physics/02-electromagnetism/07-exercises.html ― 2026-12-21 ― 修正 2 件：選択公理の記述を追加、「\ref{L} の N」「同じ命題の 1」を項目参照に（7 か所）（全解答を sympy／手計算で検算：サイクロトロン、静電エネルギーの境界項 32πC²/R、トルク、円柱電流の境界 ∂σ、太陽光 E0≈1.0×10³ V/m、定在波の分解、速度の合成。誤りなし）
+- 06-applied-mathematics/02-mathematical-physics/03-relativity/01-special-relativity-axioms.html ― 2026-12-21 ― 修正 3 件：選択公理の記述を追加、「\ref{L} の 1・2」を項目参照に（2 か所）、空間 1 次元で「同じ結論が出る」とした hypcheck と補足を訂正（Step 6 は n≥2 が要り、R^2 では (x0,x1)↦(x1,x0) が λ=−1 の反例）
+- 06-applied-mathematics/02-mathematical-physics/03-relativity/02-kinematics.html ― 2026-12-21 ― 修正 3 件：選択公理の記述を追加、「\ref{L} の N」を項目参照に（8 か所）、補足の「因果的な曲線を許すと固有時の下限は存在しない」を「世界線では下限 0 は達成されない／光的な折れ線を許すと 0 が達成される」に訂正（逆向きの三角不等式の向き・時間の遅れ・同時の相対性・長さの収縮・速度の合成・演習を検算）
+- 06-applied-mathematics/02-mathematical-physics/03-relativity/03-dynamics.html ― 2026-12-21 ― 修正 3 件：選択公理の記述を追加、「\ref{L} の N」を項目参照に（10 か所）、E=cp_0 が定義で物理的なエネルギーとの同一視は実験で確かめる主張であることを直感に明記（質量殻・テイラー剰余・しきい 7m_pc²・コンプトン・共変ローレンツ力 A(E',B')=Λ⁻¹AΛ を sympy で検算）
+- 06-applied-mathematics/02-mathematical-physics/03-relativity/04-lorentzian-geometry.html ― 2026-12-21 ― 修正 2 件：選択公理の記述を追加、「\ref{L} の N」を項目参照に（17 か所）（曲率の規約は riem:curvature-tensor と一致、Ric_jk=Σ R^i_kij、コシュールの公式・縮約ビアンキを手計算、演習を sympy で検算）
+- 06-applied-mathematics/02-mathematical-physics/03-relativity/05-einstein-equations.html ― 2026-12-21 ― 修正 2 件：選択公理の記述を追加、「\ref{L} の N」を項目参照に（9 か所）（(+,−,−,−) での G−Λg=κT の符号、Ric_00=ΔΦ/c²−|∇Φ|²/(c⁴e) と ΔΦ=4πGρ の係数を sympy で検算）
+- 06-applied-mathematics/02-mathematical-physics/03-relativity/06-schwarzschild.html ― 2026-12-21 ― 修正 3 件：選択公理の記述を追加、「\ref{L} の N」を項目参照に（11 か所）、GPS の誤差「1 日に数 km」を「約 11 km」に（静的球対称の曲率、Ric=0、シュワルツシルト–ド・ジッターの Ric=−Λg を sympy で検算。43″/世紀・1.75″・38.5 µs/日を再計算）
+- 06-applied-mathematics/02-mathematical-physics/03-relativity/07-exercises.html ― 2026-12-21 ― 修正 2 件：選択公理の記述を追加、「\ref{L} の N」を項目参照に（5 か所）（全解答を sympy／数値で検算）
+- 06-applied-mathematics/02-mathematical-physics/04-quantum-mechanics/01-axioms.html ― 2026-12-21 ― 修正 3 件：記法に選択公理の項を追加、ハミルトニアンの定義の重複した「とよぶ」を整理、「\ref{L} の N」14 か所を \ref{L.N} に。要相談：phys:discrete-born-rule → lin:spectral-theorem（前提知識にない系列）
+- 06-applied-mathematics/02-mathematical-physics/04-quantum-mechanics/02-position-momentum.html ― 2026-12-21 ― 修正 3 件：記法に選択公理の項を追加、不確定性原理の直感に four:heisenberg（e^{-2πixξ} 規約）との換算 σ_P = h‖ξψ̂‖ を追記、「\ref{L} の N」18 か所を \ref{L.N} に
+- 06-applied-mathematics/02-mathematical-physics/04-quantum-mechanics/03-harmonic-oscillator.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の項を追加、「\ref{L} の N」15 か所を \ref{L.N} に（エルミート関数の正規化・固有値・昇降・Var(X)=3ℓ²/2 を sympy で検算、誤りなし）
+- 06-applied-mathematics/02-mathematical-physics/04-quantum-mechanics/04-angular-momentum.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の項を追加、「\ref{L} の N」9 か所を \ref{L.N} に
+- 06-applied-mathematics/02-mathematical-physics/04-quantum-mechanics/05-hydrogen.html ― 2026-12-21 ― 修正 3 件：補足の「C_c^∞(R³∖{0}) 上で本質的自己共役（加藤の定理）」は誤り（3 次元では l=0 成分で不足指数が出る）なので C_c^∞(R³)・定義域 H² に訂正、記法に選択公理の項を追加、「\ref{L} の N」を \ref{L.N} に（動径解 n≤5・縮退度 n²・数値を sympy/python で検算）
+- 06-applied-mathematics/02-mathematical-physics/04-quantum-mechanics/06-bell.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の項を追加、「\ref{L} の N」6 か所を \ref{L.N} に
+- 06-applied-mathematics/02-mathematical-physics/04-quantum-mechanics/07-exercises.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の項を追加、「\ref{L} の N」12 か所を \ref{L.N} に（spin-half-properties の「2 の証明から」は主張 2 に P_± があるので \ref{…2} に）（全解答を sympy で検算：コーシー分布、干渉項、ロバートソン、h_n の分散とビリアル、重ね合わせの ⟨X⟩、j=3/2 の Var(J_1)、cos²(ωt/2) と 23.5 ns、⟨1/r⟩=1/a と運動エネルギー R、He⁺ 30.38 nm、CHSH の S(θ) と (√3−1)/2、月形の面積 2θ。誤りなし。01-axioms の hypcheck が予告する ψ∉D(A) の例は ex-qa-cauchy にある）
+- 06-applied-mathematics/02-mathematical-physics/05-statistical-mechanics/01-ensembles.html ― 2026-12-21 ― 修正 4 件：導入の「三つの分布（小正準分布・正準分布）」を「二つの分布」に、記法に選択公理の項を追加、後のページ（equivalence-of-ensembles・page-thermodynamic-limit・grand-canonical-distribution・entropy-legendre-duality）への \ref 4 か所を \see に、「\ref{L} の 3」2 か所を \ref{L.3} に（ギブス分布の最大エントロピー性・変分原理は相対エントロピーの非負性で示しラグランジュ乗数は使わない。二準位系 β=−ln3/ε を sympy で検算）
+- 06-applied-mathematics/02-mathematical-physics/05-statistical-mechanics/02-canonical.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の項を追加、「\ref{L} の N」「の 1〜4」「の 2〜4」を項目参照に（8 か所）（F=−kT ln Z、∂F/∂T=−S、C=kβ²Var(E)（⟨E²⟩−⟨E⟩²=kT²C）、振動子の Z・U・C、ガウス積分と ⟨p²⟩=mkT、ショットキー、g(x)=1+x²/12+… を sympy で検算。書誌は既記載の確認範囲のまま）
+- 06-applied-mathematics/02-mathematical-physics/05-statistical-mechanics/03-thermodynamics.html ― 2026-12-21 ― 修正 4 件：記法に選択公理の項を追加、「\ref{L} の N」「同じ定理の 5」「5 を使う」を項目参照に（7 か所）、page-thermodynamic-limit への \ref を \see に、実験の節で自由エネルギーの減少を述べるのは markov-h-theorem でなく second-law-markov なので参照先を訂正（H 定理は定常で正の π だけを使い詳細つり合い不要、収束は既約・非周期で prb:markov-convergence。s'(U)=β・メトロポリスの二準位の P を sympy で検算。_meta.json に prb-processes を追加）
+- 06-applied-mathematics/02-mathematical-physics/05-statistical-mechanics/04-ising.html ― 2026-12-21 ― 修正 4 件：記法に選択公理の項を追加、\ref{lin:spectral-theorem} を項目 3（実対称行列の直交対角化）に、hypcheck の自由端の鎖の Z_N に両端の磁場の重みを補う、「\ref{L} の N」2 か所を \ref{L.N} に（固有値 λ±・Z_N=λ+^N+λ−^N（N=5 の総和と照合）・m(h)・開いた鎖の相関 tanh^r・m*²/(3(βJ−1))→1 を sympy/数値で検算。_meta.json に lin-forms を追加）
+- 06-applied-mathematics/02-mathematical-physics/05-statistical-mechanics/05-quantum-statistics.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の項を追加、「\ref{L} の N」5 か所を \ref{L.N} に（∫x³/(e^x−1)=π⁴/15、u=π²k⁴T⁴/(15ħ³c³)、σ=π²k⁴/(60ħ³c²)=5.670374×10⁻⁸、x_W=2.8214、g(2.82)・g(2.83)、CMB のピーク 160.2 GHz を mpmath で検算。ボース凝縮の ζ(3/2) とフェルミエネルギーの公式はこのページにない）
+- 06-applied-mathematics/02-mathematical-physics/05-statistical-mechanics/06-thermodynamic-limit.html ― 2026-12-21 ― 修正 3 件：選択公理の記述を追加、「\ref{L} の N」を \ref{L.N} に（(S1)(S2) は項目キーがないので据え置き）、Step 5 の「任意の部分列」を「任意の列」に
+- 06-applied-mathematics/02-mathematical-physics/05-statistical-mechanics/07-exercises.html ― 2026-12-21 ― 修正 3 件：選択公理の記述を追加、項目参照を \ref{L.N} に（「同じ定理の 2」もリンクに）、一次元イジングの問題に β>0 を明記（全解答を sympy で検算）
+- 06-applied-mathematics/03-statistics/01-estimation/01-sampling.html ― 2026-12-21 ― 修正 3 件：選択公理の記述を追加、項目参照を \ref{L.N} に、E[Z⁴]=3 の理由を追記（χ²・t の密度の定数は sympy で検算）。グラム–シュミットのため _meta.json の prereq に lin-forms を追加
+- 06-applied-mathematics/03-statistics/01-estimation/02-point-estimation.html ― 2026-12-21 ― 修正 3 件：選択公理の記述を追加、Var(S²) の引用先を正規標本の定理 2 と χ² の分散に、ベルヌーイの k=0,n の最尤推定量に Θ=[0,1] の前提を明記
+- 06-applied-mathematics/03-statistics/01-estimation/03-efficiency.html ― 2026-12-21 ― 修正 4 件：選択公理の記述を追加、離散の十分性 Step 2 の k を [0,1] に切り詰め、完備性の定義に可積分性と「すべての θ で P_θ-a.s.」を明記、指数型分布族の完備性に「自然パラメータの範囲が開集合を含む」条件を追加
+- 06-applied-mathematics/03-statistics/01-estimation/04-asymptotics.html ― 2026-12-21 ― 修正 4 件：選択公理の記述を追加、項目参照を \ref{L.N} に、後のページ（05-mle-theory）への \ref 5 か所を \see に、hypcheck の n(θ−M) の極限の引用先を該当する問題に
+- 06-applied-mathematics/03-statistics/01-estimation/05-mle-theory.html ― 2026-12-21 ― 修正 7 件：選択公理の記述を追加（コンパクト距離空間の可分性で可算選択）、ワルドの定理 Step 2 の近傍を最小の k で定めて θ ごとの選択を除去、「\ref{L} の N」と「同じ補題の N」を項目参照に、後のページへの \ref 2 件（multivariate-clt-smooth・ex-as-sample-variance）を \see に、テイラー剰余の定数の説明を訂正、hypcheck の混合正規の例を正確に、式だけの文 3 件
+- 06-applied-mathematics/03-statistics/01-estimation/06-confidence-intervals.html ― 2026-12-21 ― 修正 4 件：選択公理の記述を追加、「\ref{L} の N」3 件を項目参照に、双対性の「扱う予定」を \see{stat:test-ci-duality} に、最短区間の主張に条件（長さが枢軸量の範囲に比例）を追加
+- 06-applied-mathematics/03-statistics/01-estimation/07-exercises.html ― 2026-12-21 ― 修正 2 件：体系と選択公理の記述を追加、\ref{stat:tightness-from-weak-convergence} を項目 2 への参照に（全解答を mpmath・numpy で検算、誤りなし）
+- 06-applied-mathematics/03-statistics/02-testing/01-framework.html ― 2026-12-21 ― 修正 2 件：選択公理の記述を追加、多重検定の「扱う予定」を \see{stat:page-multiple-testing} に
+- 06-applied-mathematics/03-statistics/02-testing/02-neyman-pearson.html ― 2026-12-21 ― 修正 2 件：選択公理の記述を追加（ラドン–ニコディム経由）、「\ref{L} の N」3 件を項目参照に
+- 06-applied-mathematics/03-statistics/02-testing/03-normal-tests.html ― 2026-12-21 ― 修正 2 件：選択公理の記述を追加、「\ref{L} の N」3 件を項目参照に（t 検定の大きさ・両側 t 検定の不偏性・χ² 検定の大きさを数値で確認）
+- 06-applied-mathematics/03-statistics/02-testing/04-likelihood-ratio-chi-square.html ― 2026-12-21 ― 修正 4 件：ウィルクスの定理 Step 1 の $\hat\theta_{n}=\theta_{0}$ の場合の $Q_{n}$ の定義（主張の不等式が崩れていた）、選択公理の記述を追加、出典の Billingsley への帰属（未確認）を Lindeberg（1922）由来に、「\ref{L} の N」形式を項目参照に
+- 06-applied-mathematics/03-statistics/02-testing/05-multiple-testing.html ― 2026-12-21 ― 修正 3 件：選択公理の記述を追加、ホルム法 Step 2 の $j_{0}$ の定め方（同順位）を明確化、PRDS の条件と Benjamini–Yekutieli（2001）の出典を明記
+- 06-applied-mathematics/03-statistics/02-testing/06-exercises.html ― 2026-12-21 ― 修正 2 件：体系と選択公理の記述を追加、ポアソンのウィルクス統計量の解答で確率有界性の項目参照と連続写像定理を補う（数値はすべて mpmath・numpy で検算）
+- 06-applied-mathematics/03-statistics/03-regression/01-least-squares.html ― 2026-12-21 ― 修正 4 件：選択公理の記述を追加、Step 4 の一意性の根拠（$X$ の列の一次独立）、ランク落ちの場合の扱い（正規方程式の可解性・推定可能関数・RSS/(n−r)）を hypcheck に追記、後のページへの \ref を \see に
+- 06-applied-mathematics/03-statistics/03-regression/02-gauss-markov.html ― 2026-12-21 ― 修正 4 件：選択公理の記述を追加、「次の系列」のリッジ回帰を同じ系列の後のページへの \see に、実対称な平方根の実性を補足、「\ref{L} の N」形式を項目参照に
+- 06-applied-mathematics/03-statistics/03-regression/03-normal-linear-model.html ― 2026-12-21 ― 修正 3 件：選択公理の記述を追加、「過学習（次のページ）」を正則化のページへの \see に（次のページは主成分分析）、「\ref{L} の N」形式を項目参照に
+- 06-applied-mathematics/03-statistics/03-regression/04-pca.html ― 2026-12-21 ― 修正 5 件：選択公理の記述を追加、「\ref{L} の N」形式を項目参照に（5 か所）、母集団の主成分と標本の主成分の区別を注意に追記、エッカート–ヤングの定理のノルム（作用素ノルム・ユニタリ不変ノルム＝ミルスキー）と再構成誤差の定理との対応を補足、Jolliffe の章（標本の主成分は第 3 章）を「第 1〜3 章」に、式だけの文 1 件
+- 06-applied-mathematics/03-statistics/03-regression/05-regularization.html ― 2026-12-21 ― 修正 3 件：選択公理の記述を追加、「\ref{L} の N」形式を項目参照に、ラッソの劣微分による最適性条件・当てはめ値の一意性・一意性の十分条件（列が一般の位置、Tibshirani 2013）を hypcheck に追記
+- 06-applied-mathematics/03-statistics/03-regression/06-exercises.html ― 2026-12-21 ― 修正 2 件：選択公理の記述を追加、「\ref{L} の N」形式を項目参照に（全問の数値を numpy/sympy で検算、誤りなし）
+- 06-applied-mathematics/03-statistics/04-bayes/01-bayes-theorem.html ― 2026-12-21 ― 修正 5 件：選択公理の記述を追加（正則条件付き分布の存在定理の選択依存も）、事後密度の定義で $m(x)=\infty$ の場合を除外（ベイズの公式の 1 と証明も合わせた）、密度のない一般の場合の事後分布＝正則条件付き分布（ポーランド空間で存在）を補足に追記、後のページへの \ref を \see に（2 か所）、「\ref{L} の N」形式を項目参照に
+- 06-applied-mathematics/03-statistics/04-bayes/02-conjugate-priors.html ― 2026-12-21 ― 修正 1 件：選択公理の記述を追加（ベータ–2 項・ガンマ–ポアソン・正規–正規の事後パラメータ、予測分布、一定リスクの例を sympy で検算、誤りなし）
+- 06-applied-mathematics/03-statistics/04-bayes/03-posterior-consistency.html ― 2026-12-21 ― 修正 5 件：選択公理の記述を追加、有限の場合の定理に「共通の」σ 有限測度を明記、一般の一致性の注意をドゥーブ（標準ボレル・識別可能性）・シュヴァルツ（相対エントロピーの台・一様一致検定）・BvM（2 次平均微分可能・事前密度の連続性と正値性・確率収束）の仮定つきに書き直し、反例にフリードマン（1963）を追加、モデルの誤特定の有限の場合に必要な条件（最近点の一意性・相対エントロピー有限）を追記、「\ref{L} の N」形式を項目参照に
+- 06-applied-mathematics/03-statistics/04-bayes/04-mcmc.html ― 2026-12-21 ― 修正 4 件：選択公理の記述を追加（連鎖の存在・収束定理のカップリングがルベーグ測度・積測度経由で可算選択に依存）／格子の例でデータ数 n と連鎖の長さが同じ n だったのを M に分けた／hypcheck の「Step 1」「Step 3」がどの証明か曖昧だったので \ref を付けた／「推移行列」を「遷移行列」に統一
+- 06-applied-mathematics/03-statistics/04-bayes/05-exercises.html ― 2026-12-21 ― 修正 4 件：選択公理の記述を追加／未定義の記号 H(·|·) を期待値の式に書き換えた／ギブスの演習の参照先（収束の速さの注意は gibbs-sampler ではなく節末の hypcheck）を直した／「右に裾の長い分布では中央値は平均より小さい」を一般には成り立たないので弱めた
+- 06-applied-mathematics/03-statistics/05-time-series-extremes/01-poisson-process.html ― 2026-12-21 ― 修正 2 件：選択公理の記述を追加（独立な列の存在・変数変換・フビニ–トネリ・強法則が可算選択に依存）／無記憶性の問題の解答で 0<G(1)<1 の理由が抜けていたのを補った
+- 06-applied-mathematics/03-statistics/05-time-series-extremes/02-autoregressive.html ― 2026-12-21 ― 修正 2 件：選択公理の記述を追加（リース–フィッシャーの代表元の選択で可算選択、独立な列の存在・強法則も）／hypcheck の Step 参照がどの証明か曖昧だったので \ref を付けた
+- 06-applied-mathematics/03-statistics/05-time-series-extremes/03-extreme-values.html ― 2026-12-21 ― 修正 2 件：選択公理の記述を追加／正規分布の最大値の証明 Step 3 で b_n>0 は n≥3 で成り立つ（b_2=0）ことを明記
+- 06-applied-mathematics/03-statistics/05-time-series-extremes/04-heavy-tails.html ― 2026-12-21 ― 修正 4 件：選択公理の記述を追加／安定分布への収束に中心化（α≥1）と正規化尺度の条件を補った／破産確率の「べき的」を正則変動の場合に限定した／Foss–Korshunov–Zachary の章を「第 2 章」から「第 2・3 章」に（劣指数分布は第 3 章、目次で確認）
+- 06-applied-mathematics/03-statistics/05-time-series-extremes/05-exercises.html ― 2026-12-21 ― 修正 3 件：選択公理の記述を追加／パレート分布の和の演習の結論（「比は 1 に近くなく収束は遅い」）を、正確な値 2/x+2log(x-1)/x² の計算（x=100 で比 約 1.05）と評価の幅（約 0.995〜1.37）の説明に訂正／項目参照の形式（\ref{…} の 1 → \ref{….1}）
+- 06-applied-mathematics/04-mathematical-economics/01-markets/01-preferences-utility.html ― 2026-12-21 ― 修正 3 件：選択公理の記述を追加（辞書式選好の有理数の選択は Q の番号づけで不要）／区間の連結性の参照先を中間値の定理から top:connected-intervals に訂正し Step 2 にも付けた／期待効用の一意性「線形変換を除いて」を「正のアフィン変換を除いて」に訂正
+- 06-applied-mathematics/04-mathematical-economics/01-markets/02-consumer.html ― 2026-12-21 ― 修正 5 件：選択公理の記述を追加／コブ–ダグラス型の需要の例に最大点で予算を使い切る理由を補った／スルツキー方程式の仮定（需要・ヒックスの需要が近傍で 1 点、e(·,ū) が p のまわりで C²）を明確化／アフリアットの定理の条件を「強公理」から GARP に訂正／項目参照の形式
+- 06-applied-mathematics/04-mathematical-economics/01-markets/03-producer.html ― 2026-12-21 ― 修正 4 件：選択公理の記述を追加／収穫一定の命題で 0∈Y の理由（空でない錐）を補った／補足の比喩「届く点は滑らかに移る」を「跳ぶこともある」に訂正／項目参照の形式
+- 06-applied-mathematics/04-mathematical-economics/01-markets/04-partial-equilibrium.html ― 2026-12-21 ― 修正 1 件：選択公理の記述を追加（引用するフビニの定理を通じた可算選択への依存と、リーマン積分なら不要であること）
+- 06-applied-mathematics/04-mathematical-economics/01-markets/05-general-equilibrium.html ― 2026-12-21 ― 修正 3 件：選択公理の記述を追加（ブラウワーは ZF、補足の角谷も辞書式最小の点で ZF）／ゲール–二階堂–ドブリューの補題の「特に」の部分に局所非飽和の仮定を加え、交換経済への当てはめ（ワルラス法則の成立と配分の実行可能性）を Step 4 として補った／項目参照の形式
+- 06-applied-mathematics/04-mathematical-economics/01-markets/06-welfare-theorems.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（分離定理は R^n なので AC 不要と明記）
+- 06-applied-mathematics/04-mathematical-economics/01-markets/07-exercises.html ― 2026-12-21 ― 修正 2 件：記法に体系・選択公理の行を追加；価格調整写像の不動点の演習の解答で「定理から」を、任意の不動点について成り立つ証明の Step 2・3 の引用に直した
+- 06-applied-mathematics/04-mathematical-economics/02-market-failures/01-externalities.html ― 2026-12-21 ― 修正 2 件：記法に体系・選択公理の行を追加；線形の例で d'(0)=0 が定義の d'>0 に反する点に、証明で使うのは d'(q^m)>0 だけである旨を注記
+- 06-applied-mathematics/04-mathematical-economics/02-market-failures/02-public-goods.html ― 2026-12-21 ― 修正 1 件：記法に体系・選択公理の行を追加
+- 06-applied-mathematics/04-mathematical-economics/02-market-failures/03-monopoly-oligopoly.html ― 2026-12-21 ― 修正 2 件：記法に体系・選択公理の行を追加；完全価格差別の問題で「生産量が q^c に一致」に要る最大点の一意性を補った
+- 06-applied-mathematics/04-mathematical-economics/02-market-failures/04-asymmetric-information.html ― 2026-12-21 ― 修正 2 件：記法に体系・選択公理の行を追加；誘因と保険のトレードオフの Step 4・5 で、最小点の一意性（主張は「…で与えられる」）を示すため g を狭義増加に強め、比較の順序を D→A に変えて値域が部分区間の場合（CARA・平方根の問題）にも通るようにした
+- 06-applied-mathematics/04-mathematical-economics/02-market-failures/05-exercises.html ― 2026-12-21 ― 修正 2 件：記法に体系・選択公理の行を追加；異なる人々のただ乗りの解答で、消費者 1・2 が負担する場合・誰も負担しない場合を排除する議論と均衡であることの確認を補った
+- 06-applied-mathematics/04-mathematical-economics/03-economic-systems/01-keynesian.html ― 2026-12-21 ― 修正 4 件：選択公理の行を追加、【主張】を補う・陰関数定理の項目参照をリンク化、hypcheck の「c≥1 なら発散」を c>1／c=1 に分けて正確化、既存ページへの参照の「予定」を削除
+- 06-applied-mathematics/04-mathematical-economics/03-economic-systems/02-redistribution.html ― 2026-12-21 ― 修正 3 件：選択公理の行を追加、【主張】を補う・項目参照をリンク化、マーリーズ模型の「最高能力の限界税率 0」に有界分布の条件と出典（Sadka 1976, Seade 1977）を追加
+- 06-applied-mathematics/04-mathematical-economics/03-economic-systems/03-planning.html ― 2026-12-21 ― 修正 3 件：選択公理の行を追加、【主張】を補う・項目参照をリンク化、補足の「圏論的に言えば」のこじつけを双対空間の説明に置換
+- 06-applied-mathematics/04-mathematical-economics/03-economic-systems/04-marxian.html ― 2026-12-21 ― 修正 3 件：選択公理の行を追加、【主張】を補う・項目参照をリンク化、導入の文意の崩れた一文を直し既存ページへの参照の「予定」を削除
+- 06-applied-mathematics/04-mathematical-economics/03-economic-systems/05-endogenous-change.html ― 2026-12-21 ― 修正 4 件：選択公理の行を追加（ポアソン過程経由で可算選択）、創造的破壊の定理 4 の λ についての狭義減少に 0<n<L の条件を追加、【主張】を補う・項目参照をリンク化、出典追加（Meltzer–Richard 1981、Lindert 2004）と「予定」の削除
+- 06-applied-mathematics/04-mathematical-economics/03-economic-systems/06-exercises.html ― 2026-12-21 ― 修正 3 件：選択公理の行を追加、2 能力の最適税率の問題で ψ=log(1+V) の定義域から τ∈[0,1] に制限し最大点であることの確認を追加、打ち切り誤差の解答の θ の説明（「最も自給的でない産業の自己消費」）を正確化
+- 06-applied-mathematics/04-mathematical-economics/04-games/01-nash.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の行を追加、単体の積の不動点性 Step 2 の合成写像を明示（F(y)=Φ(f(Φ^{-1}(y)+c)−c)）
+- 06-applied-mathematics/04-mathematical-economics/04-games/02-minimax.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の行を追加、じゃんけんの最適戦略の一意性の理由（「1/3 より多い手に勝つ手」は反例あり）を期待利得の和が 0 の議論に修正
+- 06-applied-mathematics/04-mathematical-economics/04-games/03-extensive.html ― 2026-12-21 ― 修正 4 件：記法に選択公理の行を追加、ツェルメロの定理 Step 3 の排他性を w の値による特徴づけで補強、hypcheck の古い「予定」を削除、補足の不完全情報での部分ゲーム完全均衡の存在に完全記憶の条件を追加
+- 06-applied-mathematics/04-mathematical-economics/04-games/04-repeated.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の行を追加、フォーク定理の条件で d_i>u_i(a) の主体がない場合を明記
+- 06-applied-mathematics/04-mathematical-economics/04-games/05-auctions.html ― 2026-12-21 ― 修正 3 件：記法に選択公理の行を追加（ルベーグ測度経由の可算選択を明記）、第二価格の定理の証明に真に大きくなる場合を足して弱支配を完結、最適オークションの記述に仮想評価の増加（正則性）の条件を追加
+- 06-applied-mathematics/04-mathematical-economics/04-games/06-mechanism-matching.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の行を追加、ゲール–シャプレー Step 5 の「達成可能な相手」の主語のあいまいさを修正
+- 06-applied-mathematics/04-mathematical-economics/04-games/07-exercises.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の行を追加、しっぺ返しの解答で δ=2/3 でも（D,D）の履歴で一回逸脱が得をする（5δ/(1+δ)=2>1）ことを追加し、どの δ でも部分ゲーム完全均衡でないと訂正
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/01-money-definition.html ― 2026-12-21 ― 修正 5 件：ハーンの問題の帰納法の主張を「s>t のすべてで q_s=0 なら q_t=0」に強めて Step 1・2 を整合、導入の「N/2 倍だけ減る」を「2/N 倍に減る」に、交換比率の逆の主張に正値を明記、清滝–ライトの位置づけの記述を修正し古い「予定」を削除、選択公理の行を追加
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/02-overlapping-generations.html ― 2026-12-21 ― 修正 3 件：補題の狭義不等号の根拠を e_2/R>0 に、年金ページ参照の古い「予定」を削除、選択公理の行を追加
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/03-kiyotaki-wright.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（数学・計算は問題なし）
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/04-quantity-inflation.html ― 2026-12-21 ― 修正 3 件：予告の問題の解で時点 0 の跳ねを明記、hypcheck の「価格に鈍感」を「インフレ率に鈍感」に、選択公理の行を追加
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/05-banking.html ― 2026-12-21 ― 修正 2 件：効用関数の仮定を「$[0,\infty)$ で連続、$(0,\infty)$ で $C^{1}$」に（$u'\to\infty$ の仮定と矛盾していた）、選択公理の行を追加
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/06-digital-money.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（独立な列の存在は可算選択に依存）
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/07-exercises-money.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/08-solow.html ― 2026-12-21 ― 修正 2 件：黄金律 Step 3 の $c(k(t))>c(k^{*}(s))$ を $\ge$（等号は $t=0$）に、選択公理の行を追加
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/09-ramsey.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/10-lucas-critique.html ― 2026-12-21 ― 修正 2 件：供給ショック $u_{t}$ に分散有限を仮定（回帰・分散の計算に必要）、選択公理の行を追加
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/11-exercises-growth.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加
+- 06-applied-mathematics/04-mathematical-economics/06-derivative-pricing/01-ftap.html ― 2026-12-21 ― 修正 2 件：NFLVR の訳が逆の意味に読める表現を修正、選択公理の行を追加（ZF）
+- 06-applied-mathematics/04-mathematical-economics/06-derivative-pricing/02-binomial.html ― 2026-12-21 ― 修正 2 件：既存ページへの参照の「予定」を削除（2 か所）、選択公理の行を追加（ZF）
+- 06-applied-mathematics/04-mathematical-economics/06-derivative-pricing/03-american.html ― 2026-12-21 ― 修正 2 件：参照の「予定」を削除、選択公理の行を追加（ZF）
+- 06-applied-mathematics/04-mathematical-economics/06-derivative-pricing/04-black-scholes.html ― 2026-12-21 ― 修正 3 件：取引費用でデルタヘッジの費用が発散する理由を正確化、参照の「予定」を削除、選択公理の行を追加（引用を通じて可算選択・従属選択）
+- 06-applied-mathematics/04-mathematical-economics/06-derivative-pricing/05-greeks-pde.html ― 2026-12-21 ― 修正 4 件：ファインマン–カッツの検証定理の仮定を C^{1,2} から引用する伊藤の公式（C^2(R^2)）に合う「(-δ,T)×(0,∞) の C^2 関数に延長可能」に変更し証明の切り落としを明記、一意性の条件を「1〜3」に、参照の「予定」削除・文言修正、選択公理の行を追加
+- 06-applied-mathematics/04-mathematical-economics/06-derivative-pricing/06-barrier.html ― 2026-12-21 ― 修正 2 件：誤字（「イン とアウト」）、選択公理の行を追加（引用を通じて可算選択・従属選択）
+- 06-applied-mathematics/04-mathematical-economics/06-derivative-pricing/07-incomplete.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（ZF）
+- 06-applied-mathematics/04-mathematical-economics/06-derivative-pricing/08-exercises.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（数値はすべて再計算で一致）
+- 06-applied-mathematics/04-mathematical-economics/07-portfolio-risk/01-mean-variance.html ― 2026-12-21 ― 修正 3 件：選択公理の行を追加、hypcheck の Step 参照の取り違え（定理と証明の区別）を修正、存在するページへの参照の「予定」を削除（ほか【主張】を追加）
+- 06-applied-mathematics/04-mathematical-economics/07-portfolio-risk/02-capm-apt.html ― 2026-12-21 ― 修正 2 件：選択公理の行を追加、近似 APT の有界性の主張の出典を Huberman (1982) に修正し「ある λ について」を補う（ほか【主張】を追加）
+- 06-applied-mathematics/04-mathematical-economics/07-portfolio-risk/03-kelly.html ― 2026-12-21 ― 修正 4 件：選択公理の行を追加、二値の賭けの定理に 0<p<1 を追加、B_t/t→0 の根拠を prb:ex-bm-2 に結び連続時刻の補いを明記、出典のない「半分ケリー」の記述を未確認と明記（ほか【主張】を追加）
+- 06-applied-mathematics/04-mathematical-economics/07-portfolio-risk/04-risk-measures.html ― 2026-12-21 ― 修正 2 件：選択公理の行を追加、問題の解答の「共単調な場合にだけ等号」（偽）を「共単調なら等号、逆は不成立」に修正（ほか【主張】を追加）
+- 06-applied-mathematics/04-mathematical-economics/07-portfolio-risk/05-vasicek.html ― 2026-12-21 ― 修正 2 件：選択公理の行を追加、イールド・カーブの主成分の記述に出典（Litterman–Scheinkman 1991、記憶による）を添える（ほか【主張】を追加）
+- 06-applied-mathematics/04-mathematical-economics/07-portfolio-risk/06-credit.html ― 2026-12-21 ― 修正 2 件：選択公理の行を追加、短期スプレッドの証明で記号 x(T) を主張の前で定義（ほか【主張】を追加）
+- 06-applied-mathematics/04-mathematical-economics/07-portfolio-risk/07-exercises.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（解答はすべて再計算して正しい）
+- 06-applied-mathematics/04-mathematical-economics/08-actuarial/01-life-tables.html ― 2026-12-21 ― 修正 2 件：問題 econ:prob-lt-exponential の「等号の場合」を「狭義の単調性（余命は年齢によらない）」に訂正、選択公理の行を追加
+- 06-applied-mathematics/04-mathematical-economics/08-actuarial/02-premiums.html ― 2026-12-21 ― 修正 2 件：仮定の確認の破産理論への参照の古い「予定」を削除、選択公理の行を追加
+- 06-applied-mathematics/04-mathematical-economics/08-actuarial/03-ruin.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（数学・数値は問題なし）
+- 06-applied-mathematics/04-mathematical-economics/08-actuarial/04-pensions.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（数学・数値は問題なし）
+- 06-applied-mathematics/04-mathematical-economics/08-actuarial/05-reinsurance.html ― 2026-12-21 ― 修正 2 件：指数分布の例の「分散は約 1/4 以下」を「比例再保険の約 0.23 倍」に明確化、選択公理の行を追加
+- 06-applied-mathematics/04-mathematical-economics/08-actuarial/06-exercises.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（全解答の数値を再計算し一致）
+- 06-applied-mathematics/04-mathematical-economics/09-investing/01-diversification.html ― 2026-12-21 ― 修正 3 件：補足の非等加重の評価に w_i≥0（空売りなし）の前提を追加、注意の L² 収束に Var(e_i) 有界の前提を追加、記法に選択公理の行を追加
+- 06-applied-mathematics/04-mathematical-economics/09-investing/02-dollar-cost-averaging.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（数学・数値は問題なし）
+- 06-applied-mathematics/04-mathematical-economics/09-investing/03-rebalancing.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（数学・数値は問題なし）
+- 06-applied-mathematics/04-mathematical-economics/09-investing/04-costs-taxes.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（数学・数値は問題なし。日本の制度の記述は既存の出典・日付つきのまま）
+- 06-applied-mathematics/04-mathematical-economics/09-investing/05-exercises.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（全解答を再計算し問題なし）
+- 06-applied-mathematics/05-music-acoustics/01-acoustics/01-string.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の行を追加（pde:sep-string の 4 と pde:sep-string-series が four:l2-theory 経由で可算選択に依存することを明記）、非一様な弦の振動数が「整数倍にならない」を「一般には」に弱めた（hypcheck・補足）
+- 06-applied-mathematics/05-music-acoustics/01-acoustics/02-air-columns.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（four:l2-theory・ルベーグ積分経由の可算選択）
+- 06-applied-mathematics/05-music-acoustics/01-acoustics/03-timbre.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（four:l2-theory 経由の可算選択）
+- 06-applied-mathematics/05-music-acoustics/01-acoustics/04-beats-consonance.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の行を追加、補足の |x|^α 型の粗さで条件不要とする記述に「一致する対の振幅の積が正である限り」を補った
+- 06-applied-mathematics/05-music-acoustics/01-acoustics/05-loudness.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加
+- 06-applied-mathematics/05-music-acoustics/01-acoustics/06-exercises.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加
+- 06-applied-mathematics/04-mathematical-economics/10-ai-economy/01-ai-tasks.html ― 2026-12-21 ― 修正 4 件：選択公理の行を追加、hypcheck の「x=1 で V が α について微分不能」を「V は微分可能・W が微分不能」に訂正、完全自動化の系の直感に条件 α≥AK/(AK+L) が A の増加で崩れる注意を追加、「予定」の残りを削除
+- 06-applied-mathematics/04-mathematical-economics/10-ai-economy/02-ai-growth.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（Trammell–Korinek の Annu. Rev. Econ. 18 掲載を再確認）
+- 06-applied-mathematics/04-mathematical-economics/10-ai-economy/03-ai-wages.html ― 2026-12-21 ― 修正 4 件：選択公理の行を追加、模倣の命題に割引率 r>0 を明記、シナリオ B の証明の「余った計算資本は捨てる」を制約 K_i+K_x=K と整合する形に、「予定」の残り 2 か所を削除
+- 06-applied-mathematics/04-mathematical-economics/10-ai-economy/04-ubi.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加
+- 06-applied-mathematics/04-mathematical-economics/10-ai-economy/05-oshi-economy.html ― 2026-12-21 ― 修正 2 件：選択公理の行を追加、「代替の弾力性は測られていない」という断定を「確立した推定値は見当たらない（未確認）」に
+- 06-applied-mathematics/04-mathematical-economics/10-ai-economy/06-ai-finance.html ― 2026-12-21 ― 修正 3 件：選択公理の行を追加、Chow–Halperin–Mazlish に論考名・数値（30 年物実質金利 2022 年末約 1.6%）・確認日を付記、Andrews–Farboodi の内容の誤った要約（消費の危険で金利が下がりうる）を検索で確かめた要旨（AI モデル公開前後の利回り低下、NBER WP 34243）に差し替え
+- 06-applied-mathematics/04-mathematical-economics/10-ai-economy/07-ai-market-stability.html ― 2026-12-21 ― 修正 6 件：選択公理の行を追加、無取引定理の費用つきの主張に共有知識の仮定を明記、安定性の証明で複素根の場合の実数解の非収束を補完、グロスマン–スティグリッツ原論文の要約（B(1)=0 を示した）を訂正、N 社のベルトランの 1 期均衡の注記、IMF GFSR 2024 第 3 章の題・ブログ・確認日を付記
+- 06-applied-mathematics/04-mathematical-economics/10-ai-economy/08-exercises.html ― 2026-12-21 ― 修正 2 件：選択公理の行を追加、演習の解答の「上限の 2 倍弱」を「K=1 のときの 2 倍弱」に訂正
+- 06-applied-mathematics/05-music-acoustics/02-tuning/01-pythagorean.html ― 2026-12-21 ― 修正 2 件：五度の列の稠密性 Step 2・3 の「距離 δ 未満」を「δ 以下」に（x=0 で等号）、選択公理の行を追加
+- 06-applied-mathematics/05-music-acoustics/02-tuning/02-just-intonation.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（内容は問題なし）
+- 06-applied-mathematics/05-music-acoustics/02-tuning/03-equal-temperament.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（内容は問題なし）
+- 06-applied-mathematics/05-music-acoustics/02-tuning/04-pitch-classes.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（内容は問題なし）
+- 06-applied-mathematics/05-music-acoustics/02-tuning/05-scales.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（内容は問題なし）
+- 06-applied-mathematics/05-music-acoustics/02-tuning/06-exercises.html ― 2026-12-21 ― 修正 2 件：選択公理の行を追加、フルヴィッツの定理の参照「等号の場合」を「の 2」に
+- 06-applied-mathematics/05-music-acoustics/03-harmony-jazz/01-diatonic-triads.html ― 2026-12-21 ― 修正 3 件：共通音の個数が音程クラスごとに異なるという主張の訂正（クラス 6 と 1 が一致）、直感の同旨の訂正、成分がすべて異なる音程ベクトルを全音階に限るとした誤った記述を全数計算の結果に差し替え。選択公理の行を追加
+- 06-applied-mathematics/05-music-acoustics/03-harmony-jazz/02-functional-harmony.html ― 2026-12-21 ― 問題なし（選択公理の行を追加）
+- 06-applied-mathematics/05-music-acoustics/03-harmony-jazz/03-neo-riemannian.html ― 2026-12-21 ― 問題なし（選択公理の行を追加）
+- 06-applied-mathematics/05-music-acoustics/03-harmony-jazz/04-jazz-harmony.html ― 2026-12-21 ― 修正 1 件：増三和音・減七の和音を「メシアンの移調の限られた旋法の例」とした補足を正確な表現に。選択公理の行を追加
+- 06-applied-mathematics/05-music-acoustics/03-harmony-jazz/05-voice-leading.html ― 2026-12-21 ― 問題なし（選択公理の行を追加）
+- 06-applied-mathematics/05-music-acoustics/03-harmony-jazz/06-exercises.html ― 2026-12-21 ― 修正 2 件：属七の連鎖の解答で G7 を「第 2 項（偶数番目）」とした数え方の食い違いを訂正、「トネッツ」を表記統一し参照名の重複を解消。選択公理の行を追加
+- 06-applied-mathematics/05-music-acoustics/05-digital-audio/01-sampling-theorem.html ― 2026-12-21 ― 修正 3 件：標本化定理 Step 1 の表示式の指数の符号（e^{-2πi(-nT)ξ}→e^{2πi(-nT)ξ}）、項目参照を \ref{L.K} 形式に、選択公理の行を追加
+- 06-applied-mathematics/05-music-acoustics/05-digital-audio/02-aliasing.html ― 2026-12-21 ― 修正 4 件：「連続性は明らか」に理由を補う、系列外の mus:dissonance-axiom を \see に、項目参照を \ref{L.K} 形式に、選択公理の行を追加
+- 06-applied-mathematics/05-music-acoustics/05-digital-audio/03-quantization.html ― 2026-12-21 ― 修正 3 件：24 ビットの SNR の数値 146.25→146.26 dB（146.255 の丸め）、項目参照を \ref{L.K} 形式に、選択公理の行を追加
+- 06-applied-mathematics/05-music-acoustics/05-digital-audio/04-dft-spectrum.html ― 2026-12-21 ― 修正 3 件：系列外の音色ページへの参照を \see に、項目参照を \ref{L.K} 形式に、選択公理の行を追加（ZF）
+- 06-applied-mathematics/05-music-acoustics/05-digital-audio/05-transform-coding.html ― 2026-12-21 ― 修正 4 件：用語「引き算型ディザー」→「減算型ディザ」（量子化のページに合わせる）、相加相乗平均の等号の「明らか」に理由を補う、項目参照を \ref{L.K} 形式に、選択公理の行を追加
+- 06-applied-mathematics/05-music-acoustics/05-digital-audio/06-exercises.html ― 2026-12-21 ― 修正 4 件：20 ビットの SNR 122.18→122.17 dB、補足の「k 回微分可能なら 1/B^{2k+1}」を正しい条件（k−1 回連続微分可能で k 階導関数が区分的に滑らか）に、用語「引き算型」→「減算型」、項目参照を \ref{L.K} 形式に・選択公理の行を追加
+- 06-applied-mathematics/07-information-coding/01-information-theory/01-entropy.html ― 2026-12-21 ― 修正 2 件：相互情報量の連鎖律の直感の文字の取り違え（X,Y が Z について→Y,Z が X について）、選択公理の行を追加
+- 06-applied-mathematics/07-information-coding/01-information-theory/02-source-coding.html ― 2026-12-21 ― 修正 2 件：情報源符号化定理の証明末尾の余分な ::: を削除、選択公理の行を追加
+- 06-applied-mathematics/07-information-coding/01-information-theory/03-typical-sequences.html ― 2026-12-21 ― 修正 3 件：R=H の場合の hypcheck の不正確な記述（n^{-1/2} の項）を 2 次の漸近の記述に直す、hypcheck の Step 参照先を明示、選択公理の行を追加
+- 06-applied-mathematics/07-information-coding/01-information-theory/04-channel-capacity.html ― 2026-12-21 ― 修正 2 件：「前々ページ」の誤り（定義は 3 ページ前）を直す、選択公理の行を追加
+- 06-applied-mathematics/07-information-coding/01-information-theory/05-channel-coding-theorem.html ― 2026-12-21 ― 修正 2 件：補足の誤り指数の記述（ギャラガー指数を最適指数と言い切っていた）を直す、選択公理の行を追加
+- 06-applied-mathematics/07-information-coding/01-information-theory/06-differential-entropy.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（ルベーグ測度を通じた可算選択への依存を明記）
+- 06-applied-mathematics/07-information-coding/01-information-theory/07-exercises.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（数値はすべて python で再計算し一致）
+- 06-applied-mathematics/07-information-coding/02-coding-theory/01-block-codes.html ― 2026-12-21 ― 修正 3 件：直感の文の壊れ（$r$・$A_{q}(n,d)$ の欠落）を復元、シングルトン限界に 1≤d≤n を明記、MRRW 限界がハミング限界より強い範囲を「δ が小さいところ」から 0<δ<1/2 に訂正。選択公理の行を追加
+- 06-applied-mathematics/07-information-coding/02-coding-theory/02-linear-codes.html ― 2026-12-21 ― 問題なし（選択公理の行を追加）
+- 06-applied-mathematics/07-information-coding/02-coding-theory/03-cyclic-codes.html ― 2026-12-21 ― 問題なし（選択公理の行を追加）
+- 06-applied-mathematics/07-information-coding/02-coding-theory/04-bch-reed-solomon.html ― 2026-12-21 ― 修正 1 件：巡回リード–ソロモン符号を BCH 符号とみなすのは k<n のとき（δ≥2）と明記。選択公理の行を追加
+- 06-applied-mathematics/07-information-coding/02-coding-theory/05-reed-muller-golay.html ― 2026-12-21 ― 修正 1 件：G_23 の最小距離がちょうど 7 である論証の欠落（8 の可能性を排除していなかった）を、G の最後の行から重み 7 の語を作って補った。選択公理の行を追加
+- 06-applied-mathematics/07-information-coding/02-coding-theory/06-exercises.html ― 2026-12-21 ― 修正 1 件：[15,5,7] の hypcheck の文意の乱れを修正。選択公理の行を追加
+- 06-applied-mathematics/05-music-acoustics/04-rhythm-systems/01-rhythm-necklaces.html ― 2026-12-21 ― 修正 2 件：補足のペラン数の数列の対応（2a_n+a_{n-3} は n≥3 の項）を正確に、選択公理の行を追加
+- 06-applied-mathematics/05-music-acoustics/04-rhythm-systems/02-euclidean-rhythms.html ― 2026-12-21 ― 修正 2 件：例の E(7,12)=T_{11}D を T_{1}D に訂正、選択公理の行を追加
+- 06-applied-mathematics/05-music-acoustics/04-rhythm-systems/03-deep-rhythms.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（内容は問題なし）
+- 06-applied-mathematics/05-music-acoustics/04-rhythm-systems/04-raga-tala.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（内容は問題なし）
+- 06-applied-mathematics/05-music-acoustics/04-rhythm-systems/05-maqam-gamelan.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（内容は問題なし）
+- 06-applied-mathematics/05-music-acoustics/04-rhythm-systems/06-exercises.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（内容は問題なし）
+- 06-applied-mathematics/08-numerical-analysis/01-numerical-linear-algebra/01-conditioning.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（数学的誤りなし、数値例は python で再確認）
+- 06-applied-mathematics/08-numerical-analysis/01-numerical-linear-algebra/02-gaussian-elimination.html ― 2026-12-21 ― 修正 2 件：部分ピボット選択の後退誤差の系に「計算したピボットが 0 でなく最後まで進む」仮定を追加、選択公理の行を追加
+- 06-applied-mathematics/08-numerical-analysis/01-numerical-linear-algebra/03-least-squares.html ― 2026-12-21 ― 修正 2 件：ハウスホルダーの hypcheck で逆符号の v が 0 になる条件を「e_1 の正の倍数」→「定数倍」に訂正、選択公理の行を追加
+- 06-applied-mathematics/08-numerical-analysis/01-numerical-linear-algebra/04-iterative-methods.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加
+- 06-applied-mathematics/08-numerical-analysis/01-numerical-linear-algebra/05-eigenvalues.html ― 2026-12-21 ― 修正 2 件：ワイルの不等式の引用（stat:courant-fischer-weyl は大きい順）に合わせ「小さい方から k 番目」→「大きい方から k 番目」（記法・系・問題の解答）、選択公理の行を追加。要相談：stat:courant-fischer-weyl の系列 stat-regression が _meta の prereq にない
+- 06-applied-mathematics/08-numerical-analysis/01-numerical-linear-algebra/06-exercises.html ― 2026-12-21 ― 修正 2 件：階数 1 の擬似逆行列の注意で「射影」→「直交射影」、選択公理の行を追加
+- 06-applied-mathematics/08-numerical-analysis/02-nonlinear-equations/01-scalar.html ― 2026-12-21 ― 修正 2 件：重根の修正ニュートン法で x_k=c のとき反復が定義されない点を明記（主張 2 と Step 2）、記法に選択公理の行を追加
+- 06-applied-mathematics/08-numerical-analysis/02-nonlinear-equations/02-newton-systems.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（内容は問題なし）
+- 06-applied-mathematics/08-numerical-analysis/02-nonlinear-equations/03-exercises.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（内容は問題なし）
+- 06-applied-mathematics/08-numerical-analysis/03-approximation-quadrature/01-interpolation.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（内容は問題なし）
+- 06-applied-mathematics/08-numerical-analysis/03-approximation-quadrature/02-best-approximation.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（内容は問題なし）
+- 06-applied-mathematics/08-numerical-analysis/03-approximation-quadrature/03-splines.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（内容は問題なし）
