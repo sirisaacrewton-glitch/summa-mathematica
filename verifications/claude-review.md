@@ -473,3 +473,23 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 06-applied-mathematics/05-music-acoustics/01-acoustics/04-beats-consonance.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の行を追加、補足の |x|^α 型の粗さで条件不要とする記述に「一致する対の振幅の積が正である限り」を補った
 - 06-applied-mathematics/05-music-acoustics/01-acoustics/05-loudness.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加
 - 06-applied-mathematics/05-music-acoustics/01-acoustics/06-exercises.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加
+- 06-applied-mathematics/04-mathematical-economics/10-ai-economy/01-ai-tasks.html ― 2026-12-21 ― 修正 4 件：選択公理の行を追加、hypcheck の「x=1 で V が α について微分不能」を「V は微分可能・W が微分不能」に訂正、完全自動化の系の直感に条件 α≥AK/(AK+L) が A の増加で崩れる注意を追加、「予定」の残りを削除
+- 06-applied-mathematics/04-mathematical-economics/10-ai-economy/02-ai-growth.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（Trammell–Korinek の Annu. Rev. Econ. 18 掲載を再確認）
+- 06-applied-mathematics/04-mathematical-economics/10-ai-economy/03-ai-wages.html ― 2026-12-21 ― 修正 4 件：選択公理の行を追加、模倣の命題に割引率 r>0 を明記、シナリオ B の証明の「余った計算資本は捨てる」を制約 K_i+K_x=K と整合する形に、「予定」の残り 2 か所を削除
+- 06-applied-mathematics/04-mathematical-economics/10-ai-economy/04-ubi.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加
+- 06-applied-mathematics/04-mathematical-economics/10-ai-economy/05-oshi-economy.html ― 2026-12-21 ― 修正 2 件：選択公理の行を追加、「代替の弾力性は測られていない」という断定を「確立した推定値は見当たらない（未確認）」に
+- 06-applied-mathematics/04-mathematical-economics/10-ai-economy/06-ai-finance.html ― 2026-12-21 ― 修正 3 件：選択公理の行を追加、Chow–Halperin–Mazlish に論考名・数値（30 年物実質金利 2022 年末約 1.6%）・確認日を付記、Andrews–Farboodi の内容の誤った要約（消費の危険で金利が下がりうる）を検索で確かめた要旨（AI モデル公開前後の利回り低下、NBER WP 34243）に差し替え
+- 06-applied-mathematics/04-mathematical-economics/10-ai-economy/07-ai-market-stability.html ― 2026-12-21 ― 修正 6 件：選択公理の行を追加、無取引定理の費用つきの主張に共有知識の仮定を明記、安定性の証明で複素根の場合の実数解の非収束を補完、グロスマン–スティグリッツ原論文の要約（B(1)=0 を示した）を訂正、N 社のベルトランの 1 期均衡の注記、IMF GFSR 2024 第 3 章の題・ブログ・確認日を付記
+- 06-applied-mathematics/04-mathematical-economics/10-ai-economy/08-exercises.html ― 2026-12-21 ― 修正 2 件：選択公理の行を追加、演習の解答の「上限の 2 倍弱」を「K=1 のときの 2 倍弱」に訂正
+- 06-applied-mathematics/05-music-acoustics/02-tuning/01-pythagorean.html ― 2026-12-21 ― 修正 2 件：五度の列の稠密性 Step 2・3 の「距離 δ 未満」を「δ 以下」に（x=0 で等号）、選択公理の行を追加
+- 06-applied-mathematics/05-music-acoustics/02-tuning/02-just-intonation.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（内容は問題なし）
+- 06-applied-mathematics/05-music-acoustics/02-tuning/03-equal-temperament.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（内容は問題なし）
+- 06-applied-mathematics/05-music-acoustics/02-tuning/04-pitch-classes.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（内容は問題なし）
+- 06-applied-mathematics/05-music-acoustics/02-tuning/05-scales.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（内容は問題なし）
+- 06-applied-mathematics/05-music-acoustics/02-tuning/06-exercises.html ― 2026-12-21 ― 修正 2 件：選択公理の行を追加、フルヴィッツの定理の参照「等号の場合」を「の 2」に
+- 06-applied-mathematics/05-music-acoustics/03-harmony-jazz/01-diatonic-triads.html ― 2026-12-21 ― 修正 3 件：共通音の個数が音程クラスごとに異なるという主張の訂正（クラス 6 と 1 が一致）、直感の同旨の訂正、成分がすべて異なる音程ベクトルを全音階に限るとした誤った記述を全数計算の結果に差し替え。選択公理の行を追加
+- 06-applied-mathematics/05-music-acoustics/03-harmony-jazz/02-functional-harmony.html ― 2026-12-21 ― 問題なし（選択公理の行を追加）
+- 06-applied-mathematics/05-music-acoustics/03-harmony-jazz/03-neo-riemannian.html ― 2026-12-21 ― 問題なし（選択公理の行を追加）
+- 06-applied-mathematics/05-music-acoustics/03-harmony-jazz/04-jazz-harmony.html ― 2026-12-21 ― 修正 1 件：増三和音・減七の和音を「メシアンの移調の限られた旋法の例」とした補足を正確な表現に。選択公理の行を追加
+- 06-applied-mathematics/05-music-acoustics/03-harmony-jazz/05-voice-leading.html ― 2026-12-21 ― 問題なし（選択公理の行を追加）
+- 06-applied-mathematics/05-music-acoustics/03-harmony-jazz/06-exercises.html ― 2026-12-21 ― 修正 2 件：属七の連鎖の解答で G7 を「第 2 項（偶数番目）」とした数え方の食い違いを訂正、「トネッツ」を表記統一し参照名の重複を解消。選択公理の行を追加
