@@ -380,3 +380,9 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 06-applied-mathematics/03-statistics/01-estimation/02-point-estimation.html ― 2026-12-21 ― 修正 3 件：選択公理の記述を追加、Var(S²) の引用先を正規標本の定理 2 と χ² の分散に、ベルヌーイの k=0,n の最尤推定量に Θ=[0,1] の前提を明記
 - 06-applied-mathematics/03-statistics/01-estimation/03-efficiency.html ― 2026-12-21 ― 修正 4 件：選択公理の記述を追加、離散の十分性 Step 2 の k を [0,1] に切り詰め、完備性の定義に可積分性と「すべての θ で P_θ-a.s.」を明記、指数型分布族の完備性に「自然パラメータの範囲が開集合を含む」条件を追加
 - 06-applied-mathematics/03-statistics/01-estimation/04-asymptotics.html ― 2026-12-21 ― 修正 4 件：選択公理の記述を追加、項目参照を \ref{L.N} に、後のページ（05-mle-theory）への \ref 5 か所を \see に、hypcheck の n(θ−M) の極限の引用先を該当する問題に
+- 06-applied-mathematics/03-statistics/01-estimation/05-mle-theory.html ― 2026-12-21 ― 修正 7 件：選択公理の記述を追加（コンパクト距離空間の可分性で可算選択）、ワルドの定理 Step 2 の近傍を最小の k で定めて θ ごとの選択を除去、「\ref{L} の N」と「同じ補題の N」を項目参照に、後のページへの \ref 2 件（multivariate-clt-smooth・ex-as-sample-variance）を \see に、テイラー剰余の定数の説明を訂正、hypcheck の混合正規の例を正確に、式だけの文 3 件
+- 06-applied-mathematics/03-statistics/01-estimation/06-confidence-intervals.html ― 2026-12-21 ― 修正 4 件：選択公理の記述を追加、「\ref{L} の N」3 件を項目参照に、双対性の「扱う予定」を \see{stat:test-ci-duality} に、最短区間の主張に条件（長さが枢軸量の範囲に比例）を追加
+- 06-applied-mathematics/03-statistics/01-estimation/07-exercises.html ― 2026-12-21 ― 修正 2 件：体系と選択公理の記述を追加、\ref{stat:tightness-from-weak-convergence} を項目 2 への参照に（全解答を mpmath・numpy で検算、誤りなし）
+- 06-applied-mathematics/03-statistics/02-testing/01-framework.html ― 2026-12-21 ― 修正 2 件：選択公理の記述を追加、多重検定の「扱う予定」を \see{stat:page-multiple-testing} に
+- 06-applied-mathematics/03-statistics/02-testing/02-neyman-pearson.html ― 2026-12-21 ― 修正 2 件：選択公理の記述を追加（ラドン–ニコディム経由）、「\ref{L} の N」3 件を項目参照に
+- 06-applied-mathematics/03-statistics/02-testing/03-normal-tests.html ― 2026-12-21 ― 修正 2 件：選択公理の記述を追加、「\ref{L} の N」3 件を項目参照に（t 検定の大きさ・両側 t 検定の不偏性・χ² 検定の大きさを数値で確認）
