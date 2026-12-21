@@ -199,3 +199,9 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/06-harmonic-analysis/03-real-variable/06-singular-integrals.html ― 2026-12-21 ― 修正 3 件：記法・CZ 作用素の有界性の選択公理の記述に L^p の完備性・L² 上の F の可算選択を追記、斉次核の hypcheck の「riesz-fischer の証明の具体的な選び方による（選択不要）」を訂正（その証明は代表元の選択に可算選択を使う）
 - 04-analysis/06-harmonic-analysis/03-real-variable/07-multipliers-lp.html ― 2026-12-21 ― 修正 4 件：記法と 3 つの hypcheck の「選択公理：使わない」に、L² 上の F、ミフリンの Step 3 の L²({|x|>r}) の完備性、Lp への延長の完備性が可算選択を使う旨を追記（ミフリンの仮定 ⌊n/2⌋+1 階、定数の和、e^{iπ|ξ|²} の反例の計算は確認）
 - 04-analysis/06-harmonic-analysis/03-real-variable/08-fractional-integration.html ― 2026-12-21 ― 問題なし
+- 04-analysis/06-harmonic-analysis/03-real-variable/09-exercises.html ― 2026-12-21 ― 修正 1 件：演習「端点 p = n/α での破綻」2 の「x→0 で I_α f→∞」を、点列を選ぶ（可算選択）背理法から、|y|≥2|x| の部分の直接の下からの評価 (3/2)^{α−n} nω_n log(1+log(1/(2|x|))) に替えた（ページの「選択公理を使わない」と整合させるため）。全演習の数値を mpmath/sympy で検算
+- 04-analysis/06-harmonic-analysis/04-groups/01-radon-measures.html ― 2026-12-21 ― 問題なし
+- 04-analysis/06-harmonic-analysis/04-groups/02-haar-measure.html ― 2026-12-21 ― 修正 1 件：ヴェイユの証明の補足で「選択公理の一形態」を、閉区間の直積のコンパクト性は ZF で証明できずブール素イデアル定理と同値（AC より真に弱い）と正確にした
+- 04-analysis/06-harmonic-analysis/04-groups/03-group-algebra.html ― 2026-12-21 ― 問題なし
+- 04-analysis/06-harmonic-analysis/04-groups/04-compact-groups.html ― 2026-12-21 ― 修正 1 件：補足「2 で Ĝ が有限個で済めば（たとえばリー群の場合）」は誤り（リー群の Ĝ は無限）なので、「有限個の既約表現で点が分離できれば一つの U(n) に埋め込める。コンパクト・リー群はこの場合」に直した
+- 04-analysis/06-harmonic-analysis/04-groups/05-compact-su2.html ― 2026-12-21 ― 問題なし（指標・ワイルの積分公式の定数 2/π を数値で確認）
