@@ -69,3 +69,8 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 03-number-theory/01-algebraic-number-theory/02-local-fields/05-local-class-field-theory.html ― 2026-12-21 ― 修正 2 件：出典の対応を訂正（Se XIV §7 は局所クロネッカー–ウェーバー、ルービン–テイトは Ne V §4–§5）／【主張】の欠けた Step 4 か所に追加
 - 03-number-theory/01-algebraic-number-theory/02-local-fields/06-exercises.html ― 2026-12-21 ― 修正 1 件：Q_p の 1 の冪根の演習で「位数が素数で割れない」から位数無限への推論を明示
 - 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/01-places-adeles.html ― 2026-12-21 ― 修正 3 件：積公式 Step 4「x は Q 上整」→「代数的」／hypcheck の「Q̄ では完備化は R 上無限次元になりうる」は誤り（オストロフスキーの定理で常に R か C）なので書き直し／強近似定理の出典を Ne III §1 演習 1 に訂正（CF II の節番号は未確認と明記）
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/02-ideles.html ― 2026-12-21 ― 問題なし
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/03-galois-ideles.html ― 2026-12-21 ― 問題なし
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/04-first-inequality.html ― 2026-12-21 ― 修正 1 件：分解しない素点の系 Step 3 で近似に使う U_v^(m_v) の m_v≥1 を明示（m_v=0 だと α_v x^{-1} が単元にならない）
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/05-global-class-field-theory.html ― 2026-12-21 ― 修正 4 件：円分体の相互写像 Step 3 で k_p≥1 を明示（k_p=0 だと近似後の成分が単元にならない）／クロネッカー–ウェーバー Step 1 で m≥2 を保証（2∈T）／直感の「積公式の非可換でない版」を「ヒルベルト記号の積公式の一般化」に／CF VII の節番号を未確認と明記、C_K/D_K の記述を整理
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/06-exercises.html ― 2026-12-21 ― 問題なし
