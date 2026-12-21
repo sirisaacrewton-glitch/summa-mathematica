@@ -91,3 +91,9 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 03-number-theory/03-analytic-number-theory/01-zeta-l-functions/02-dirichlet-theorem.html ― 2026-12-21 ― 修正 3 件：収束座標の定義の文言、リンニクの定理の出典（Da 21 章→Da 30 章で紹介のみ。21 章はジーゲル）、ディリクレの原証明の記述（素数の法はガウスの円分の結果、一般の法は類数公式。Da 1 章）
 - 03-number-theory/03-analytic-number-theory/01-zeta-l-functions/03-functional-equation.html ― 2026-12-21 ― 修正 1 件：index の読み「原始指標|げんしかんすう」→「げんししひょう」
 - 03-number-theory/03-analytic-number-theory/01-zeta-l-functions/04-exercises.html ― 2026-12-21 ― 修正 1 件：零点の対称性の問題を「自明でない零点の集合」に限定（零点全体は Re s=1/2 について対称でない）
+- 03-number-theory/03-analytic-number-theory/02-prime-number-theorem/01-chebyshev.html ― 2026-12-21 ― 修正 1 件：チェビシェフの評価 Step 3 の定数（各項 $\le x^{1/3}\log x$・個数 $\le2\log x$ では主張の $x^{1/3}(\log x)^{2}$ が出ないため、$\frac13\log x$・$\frac32\log x$ に精密化）
+- 03-number-theory/03-analytic-number-theory/02-prime-number-theorem/02-prime-number-theorem.html ― 2026-12-21 ― 修正 2 件：hypcheck の反例を実数値の $f=\sin t$ に（定理は実数値の $f$）、ウィーナー–池原の定理の前提に留数 $c$ を明記
+- 03-number-theory/03-analytic-number-theory/02-prime-number-theorem/03-exercises.html ― 2026-12-21 ― 問題なし
+- 03-number-theory/03-analytic-number-theory/03-dedekind-zeta/01-dedekind-zeta.html ― 2026-12-21 ― 問題なし
+- 03-number-theory/03-analytic-number-theory/03-dedekind-zeta/02-class-number-formula.html ― 2026-12-21 ― 修正 1 件：円板の格子点の補題で基本領域を $0$ を含む基本平行四辺形に限定（一般の基本領域では包含が偽）
+- 03-number-theory/03-analytic-number-theory/03-dedekind-zeta/03-exercises.html ― 2026-12-21 ― 修正 1 件：「Step 1 の対応」の参照先を明記
