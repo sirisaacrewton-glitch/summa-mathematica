@@ -229,3 +229,10 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/07-functional-analysis/03-distributions-sobolev/07-exercises.html ― 2026-12-21 ― 修正 1 件：選択公理の記述（ポアンカレ–ヴィルティンガー経由の DC、ラックス–ミルグラム経由の可算選択を追記）。解答は sympy・mpmath で検算（∫|sin kx|=4、log log の勾配ノルム 2π、グリーン関数・e^{−|x|}/2 の基本解、有限要素の節点一致、立方体の最良定数）
 - 04-analysis/07-functional-analysis/04-spectral-theory/01-functional-calculus.html ― 2026-12-21 ― 修正 3 件：問題 fa:prob-fc-multiplication の ‖x_k‖≥1/√2 は λ が 1 に近いと偽なので区間を [λ−1/k,λ+1/k]∩[0,1] に、\ref{fa:polynomial-spectral-mapping.2} の証明をスペクトル半径の公式（HB・DC 依存）を使わない形に、選択公理「使わない」を直交分解経由の可算選択に訂正
 - 04-analysis/07-functional-analysis/04-spectral-theory/02-spectral-measures.html ― 2026-12-21 ― 修正 2 件：複素測度の定義が正の測度 4 個に限っていた（和や g dν で個数が増える）ので有限個に、選択公理「使わない」をリースの表現定理・直交射影経由の可算選択に訂正（可分性は掛け算作用素表示の 2 だけで使い、スペクトル測度の構成には不要）
+- 04-analysis/07-functional-analysis/04-spectral-theory/03-unbounded-operators.html ― 2026-12-21 ― 修正 3 件：選択公理の記述（「使わない」→リース表現・直交分解で可算選択、閉グラフ定理・ディリクレの例で従属選択）、σ(S)∖{0}={1/λ_k} の根拠を補足、カトー–レリッヒの仮定（T 自己共役・D(V)⊃D(T)）を補う
+- 04-analysis/07-functional-analysis/04-spectral-theory/04-unbounded-spectral.html ― 2026-12-21 ― 修正 3 件：選択公理の記述（関数計算・平方根経由で可算選択）、前提にない確率の系列への参照 2 か所（変数変換の公式・指数関数の評価）をその場の短い証明に置換
+- 04-analysis/07-functional-analysis/04-spectral-theory/05-semigroups.html ― 2026-12-21 ― 修正 2 件：ベクトル値の微積分の基本定理を HB なしの証明で記法の節に追加（「汎関数を施す」は HB を使うため）、選択公理の記述（ストーン・共役半群で可算選択、熱半群で従属選択）
+- 04-analysis/07-functional-analysis/04-spectral-theory/06-exercises.html ― 2026-12-21 ― 修正 2 件：選択公理の記述（引用結果と解答中の列の選択で可算選択）、確率の系列への参照を像測度の積分の短い説明に置換（解答は sympy/mpmath で検算）
+- 04-analysis/08-probability/01-foundations/01-random-variables.html ― 2026-12-21 ― 修正 3 件：選択公理の記述（ルベーグ測度の構成で可算選択）、分位点関数の近似列を具体的に X(u)+1/n と取る、イェンセンの hypcheck の端点の説明
+- 04-analysis/08-probability/01-foundations/02-independence.html ― 2026-12-21 ― 修正 3 件：選択公理の記述（ルベーグ測度・積測度の構成で可算選択）、無限積確率測度を「コルモゴロフ拡張定理の特別な場合」とした誤りを訂正、問題の n≥2 を明記
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/05-compactness.html ― 2026-12-21 ― 修正 1 件：fa:zero-gradient の Step 1 で W^{k,p} 向けの補題を L¹_loc に当てていた点を、試験関数 ρ_ε(x−·) で直接示す形に修正
