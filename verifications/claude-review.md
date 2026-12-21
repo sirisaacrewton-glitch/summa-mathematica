@@ -296,3 +296,10 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 05-geometry-topology/04-manifolds/02-smooth-manifolds/01-smooth-manifolds.html ― 2026-12-21 ― 修正 2 件：選択公理の記述を追加、後のページへの参照（smooth-structure-facts）を \see に
 - 05-geometry-topology/04-manifolds/02-smooth-manifolds/02-partitions-submanifolds.html ― 2026-12-21 ― 修正 5 件：1 の分割の選択公理の記述を「各段の有限個の選択と α(j) の選択（可算回）＋近似列の DC」に正確化し Step 2 の文もそれに合わせた、コンパクトな多様体の埋め込みの解答で全点の座標近傍を選ばない形に、原点が二つある直線の参照先を manifold-axiom-examples.1 に、サード・ホイットニーの記述に \see を追加
 - 05-geometry-topology/04-manifolds/02-smooth-manifolds/03-forms-on-manifolds.html ― 2026-12-21 ― 修正 2 件：選択公理の記述を追加、補足の「カルタンの公式は本サイト未収録」を \see{mfd:cartan-formula} に、ド・ラームの定理に \see を追加
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/04-integration-stokes.html ― 2026-12-21 ― 修正 4 件：項目参照 2 か所を \ref{L.N} 形式に、系 3 の証明で体積形式の定める向きを明示、発散定理の例で台をコンパクトにする断り、選択公理の記述を追加
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/05-tangent-bundle.html ― 2026-12-21 ― 修正 3 件：貼り合わせ補題 Step 1 の座標変換の向き（φ_β∘φ_α^{-1}）、余接束で可算個の座標近傍に制限する断り、選択公理の記述（開基ごとの座標近傍の選択で可算選択）を追加
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/06-flows-lie-derivative.html ― 2026-12-21 ― 修正 4 件：完備性の Step 8 の t の範囲（b−ε/2 < t）、Step 6 で t_1+ε/2<b を導く、補足の「第 1 式」の出所、選択公理の記述を追加
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/07-sard.html ― 2026-12-21 ― 修正 4 件：hypcheck の C^r の場合の誤った評価（r≥m/n+1 で回る）を削除、補足の最良性の言い方、測度 0 の像の補題の立方体被覆の説明、選択公理の記述を追加
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/08-whitney.html ― 2026-12-21 ― 修正 3 件：強い形の fact にホイットニー 1944 の書誌（検索で確認）、問題の解答で S^n を「部分多様体として定義した」を正則値定理の例に訂正、選択公理の記述を追加
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/09-smooth-structures.html ― 2026-12-21 ― 修正 3 件：前提にない系列（mfd-topological §6・§9）への言及 3 か所を \see に、事実の出典確認状況を明記、選択公理の記述を追加
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/10-exercises.html（ex-tbx-3） ― 2026-12-21 ― 修正 1 件：Step 2 を「K_i ⊂ B_1∪…∪B_N となる最小の N」で定めて選択を不要に、記法に選択公理の記述を追加
