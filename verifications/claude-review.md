@@ -175,3 +175,9 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/05-partial-differential-equations/02-functional/06-principal-eigen.html ― 2026-12-21 ― 修正 1 件：境界まで滑らかかどうかの参照先を内部正則性のページから境界正則性のページに変更
 - 04-analysis/05-partial-differential-equations/02-functional/07-parabolic.html ― 2026-12-21 ― 修正 1 件：存在定理の hypcheck の選択公理の記述を明確化（弱収束部分列は最小番号の対角線論法で選択公理不要。依存は固有関数の基底だけ）
 - 04-analysis/05-partial-differential-equations/02-functional/08-parabolic-semigroup.html ― 2026-12-21 ― 修正 1 件：(R) が成り立つ根拠の参照を内部正則性のページから reg-boundary-h2 と存在定理の H^1 評価に変更
+- 04-analysis/05-partial-differential-equations/02-functional/09-hyperbolic.html ― 2026-12-21 ― 修正 2 件：一意性の hypcheck の「選択公理は使わない」を、座標の補題が固有関数基底（従属選択・可算選択）を経由する旨に訂正／一意性 Step 3 の「$s=0$ の場合」を「$X_{0}$ の場合」に（時刻の $s$ と紛れるため）
+- 04-analysis/05-partial-differential-equations/02-functional/10-hyperbolic-propagation.html ― 2026-12-21 ― 問題なし
+- 04-analysis/05-partial-differential-equations/02-functional/11-comparison.html ― 2026-12-21 ― 問題なし
+- 04-analysis/05-partial-differential-equations/02-functional/12-well-posedness.html ― 2026-12-21 ― 修正 2 件：補足の「$0\le\beta<1$ では C¹ で達成されない」を $0<\beta<1$ に（$\beta=0$ では $y=x$ が達成）／ディリクレ積分無限大の例の hypcheck の「$\sum|\alpha_{k}|$ の収束よりわずかに速く減衰するときに限る」を、二条件が互いに独立である正しい記述（反例つき）に差し替え
+- 04-analysis/05-partial-differential-equations/02-functional/13-exercises.html ― 2026-12-21 ― 問題なし
+- 04-analysis/05-partial-differential-equations/02-functional/14-exercises-b.html ― 2026-12-21 ― 問題なし
