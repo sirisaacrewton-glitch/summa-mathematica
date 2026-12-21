@@ -187,3 +187,9 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/06-harmonic-analysis/01-fourier-series/04-applications.html ― 2026-12-21 ― 修正 2 件：等周不等式の等号条件に L>0 を追加（L=0 の定数曲線でも等号）、ワイルの多項式の一様分布の条件を「定数項以外の係数の少なくとも一つが無理数」に訂正
 - 04-analysis/06-harmonic-analysis/01-fourier-series/05-exercises.html ― 2026-12-21 ― 修正 1 件：ポアソン核の一様収束（ex-cc-3.3）を、列を選ぶ背理法（可算選択）から直接評価に書き換え
 - 04-analysis/06-harmonic-analysis/02-fourier-transform/01-l1-transform.html ― 2026-12-21 ― 問題なし
+- 04-analysis/06-harmonic-analysis/02-fourier-transform/02-inversion-plancherel.html ― 2026-12-21 ― 修正 1 件：記法の「選択公理：使わない」に、引用する \ref{meas:riesz-fischer}（L² の完備性・a.e. 収束部分列。反転公式とプランシュレルの Step 1 で使用）の証明が可算選択を使う旨を追記
+- 04-analysis/06-harmonic-analysis/02-fourier-transform/03-schwartz-distributions.html ― 2026-12-21 ― 修正 2 件：記法の不等式 ⟨x⟩^{-d-1} ≤ ∏(1+|x_j|)^{-(d+1)/d} は偽（d=1, x=1 で 1/2 > 1/4）なので定数 2^{(d+1)/2} を補い根拠を添えた／選択公理の記述に、L² の整合性でプランシュレル（L² の完備性、可算選択）を経由する旨を追記
+- 04-analysis/06-harmonic-analysis/02-fourier-transform/04-poisson-uncertainty.html ― 2026-12-21 ― 問題なし
+- 04-analysis/06-harmonic-analysis/02-fourier-transform/05-exercises.html ― 2026-12-21 ― 修正 1 件：記法の「選択公理：使わない」に、引用するプランシュレルの定理と L²(T) の理論が L² の完備性（可算選択）を経由する旨を追記
+- 04-analysis/06-harmonic-analysis/03-real-variable/01-interpolation.html ― 2026-12-21 ― 修正 1 件：記法の「選択公理：使わない」に、リース–ソーリンの Step 4（延長）で引用する L^q の完備性の証明が可算選択を使う旨を追記
+- 04-analysis/06-harmonic-analysis/03-real-variable/02-maximal-functions.html ― 2026-12-21 ― 問題なし
