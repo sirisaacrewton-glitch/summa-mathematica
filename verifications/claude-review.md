@@ -309,3 +309,9 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 05-geometry-topology/04-manifolds/03-fiber-bundles/03-vector-bundles.html ― 2026-12-21 ― 修正 3 件：選択公理の記述を追加、「\ref{L} の 1・2」を項目参照に、余接束の参照箇所「後の注意」を「最後の文」に
 - 05-geometry-topology/04-manifolds/03-fiber-bundles/04-reduction.html ― 2026-12-21 ― 修正 4 件：選択公理の記述を追加（1 の分割経由の DC・可算選択、正規直交フレームの可算個の選択）、「\ref{L} の 1 ⇒ 2」など 3 か所を項目参照に
 - 05-geometry-topology/04-manifolds/03-fiber-bundles/05-exercises.html ― 2026-12-21 ― 修正 2 件：選択公理の記述を追加、「\ref{L} の 1 ⇔ 3」を項目参照に。解答はすべて検算（極座標の推移関数・グラム–シュミット・Λ^k の準同型性は sympy）
+- 05-geometry-topology/04-manifolds/04-de-rham/01-de-rham-theorem.html ― 2026-12-21 ― 修正 3 件：記法に選択公理の項を追加（可算選択・1 の分割の DC・良い被覆の存在）、ド・ラームの定理の hypcheck の「微分同相写像を固定すれば選択不要」を「その固定自体が可算個の選択」に訂正し Step 6（at:cech-good-cover）の可算選択を追記、後のページへの \ref を \see に
+- 05-geometry-topology/04-manifolds/04-de-rham/02-smooth-singular.html ― 2026-12-21 ― 修正 1 件：記法の選択公理の項（「使うところで明記する」）を前バッチの書き方の要約に
+- 05-geometry-topology/04-manifolds/04-de-rham/03-integration.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の項を追加
+- 05-geometry-topology/04-manifolds/04-de-rham/04-consequences.html ― 2026-12-21 ― 修正 5 件：選択公理の項を追加、導入とモーザーの行の symp への \ref を \see に、「Bott–Tu 第 5 章」を「第 I 章 §5」に、体積形式の系に境界なし・n≥1 を明記、有限次元性の証明に dim 0 の場合を追加。要相談：例「シンプレクティック構造とケーラー構造の障害」が後の系列 symp（mfd-de-rham を前提にもつ）の結果を論理的に使う
+- 05-geometry-topology/04-manifolds/04-de-rham/05-products.html ― 2026-12-21 ― 修正 2 件：選択公理の項を追加、Bredon の節番号を未確認と明記
+- 05-geometry-topology/04-manifolds/04-de-rham/06-exercises.html ― 2026-12-21 ― 修正 2 件：選択公理の項を追加、「\ref{mfd:ex-drc-2} の 1」を \ref{mfd:ex-drc-2.1} に
