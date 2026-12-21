@@ -590,3 +590,22 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 07-combinatorics/02-graph-theory/06-minors-wqo/02-tree-width.html ― 2026-12-21 ― 修正 3 件：記法に選択公理の行、連結木分解の記述の出典を Diestel 第 12 章で確認し閉路の値 ⌈n/2⌉ を添える、クールセルの定理の前提（木幅が定数）を補う
 - 07-combinatorics/02-graph-theory/06-minors-wqo/03-graph-minor-theorem.html ― 2026-12-21 ― 修正 4 件：記法に選択公理の行と極小元の存在の理由（頂点数+辺数）、証明概略 Step B の「木幅の回数だけ繰り返す」を正確な記述に、結び目なし判定の記述を Diestel の原文に合わせる、略記「D」を Diestel に
 - 07-combinatorics/02-graph-theory/06-minors-wqo/04-exercises.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行
+- 07-combinatorics/03-extremal-probabilistic/01-extremal/01-turan.html ― 2026-12-21 ― 修正 4 件：選択公理の行を追加、KST の証明でイェンセンを開区間の条件に合わせ φ(x)=max(x,0)^t に、C^4 の射影平面構成の出典（Diestel に記載なし）を差し替え、高い視点の「T^{r-1}(n) に入る⇔K^{r-1} への準同型」に n≥(r-1)|H| を追加
+- 07-combinatorics/03-extremal-probabilistic/01-extremal/02-regularity-lemma.html ― 2026-12-21 ― 修正 3 件：選択公理の行を追加、典型的な頂点の補題の証明で ε≤1 を明示、弱正則性補題の説明（「例外を許す」は不正確）を修正
+- 07-combinatorics/03-extremal-probabilistic/01-extremal/03-regularity-applications.html ― 2026-12-21 ― 修正 2 件：選択公理の行を追加、セメレディの定理 k≥4 と超グラフ除去補題の記述を「除去補題による方法では」と正確化
+- 07-combinatorics/03-extremal-probabilistic/01-extremal/04-exercises.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（数学の内容は問題なし）
+- 07-combinatorics/03-extremal-probabilistic/03-probabilistic/01-probabilistic-method.html ― 2026-12-21 ― 修正 3 件：選択公理の行を追加、明示的ラムゼーグラフの構成の記述を出典付きに（Li 2023、要旨で確認）、ハミルトン道の定義の文を明確化
+- 07-combinatorics/03-extremal-probabilistic/03-probabilistic/02-thresholds.html ― 2026-12-21 ― 修正 5 件：選択公理の行を追加、拡張性 Step 2 の (U,W) の個数評価（空集合を含む数え方）を訂正し hypcheck も合わせた、系の Step 2 で k=0 を除外、p=c/n の例の誤り（c≥1 では閉路を含む確率が 1 に近づく）を長さ固定のポアソン極限の形に訂正し p=1/(n log n) の長さを問わない主張を証明付きに、「鋭い閾値」の説明を修正
+- 07-combinatorics/03-extremal-probabilistic/03-probabilistic/03-exercises.html ― 2026-12-21 ― 修正 2 件：選択公理の行を追加、S_k トーナメントの解答の文を修正
+- 07-combinatorics/04-designs-matroids/01-designs/01-block-designs.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加
+- 07-combinatorics/04-designs-matroids/01-designs/02-projective-planes.html ― 2026-12-21 ― 修正 3 件：「位数 q≥9 の素数冪には非デザルグ平面がある」（素数位数では未知で偽の言い方）を位数 9 の例と素数位数では未知という記述に修正、高次元射影空間の座標を「体」→「斜体」、選択公理の行を追加
+- 07-combinatorics/04-designs-matroids/01-designs/03-exercises.html ― 2026-12-21 ― 修正 1 件：記法に体系と選択公理の行を追加
+- 07-combinatorics/04-designs-matroids/02-matroids/01-matroid-axioms.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（無限マトロイドの基の存在にはツォルンの補題を使う旨も）
+- 07-combinatorics/04-designs-matroids/02-matroids/02-duality-greedy.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加
+- 07-combinatorics/04-designs-matroids/02-matroids/03-exercises.html ― 2026-12-21 ― 修正 1 件：記法に体系と選択公理の行を追加
+- 07-combinatorics/05-algebraic-combinatorics/01-spectral/01-graph-spectra.html ― 2026-12-21 ― 修正 3 件：選択公理の行を追加、項目参照「\ref{L} の k」10 か所を \ref{L.k} に、主要定理の証明 4 本の Step に【主張】を追加
+- 07-combinatorics/05-algebraic-combinatorics/01-spectral/02-laplacian-matrix-tree.html ― 2026-12-21 ― 修正 4 件：フィードラーの不等式 μ2≤κ に「完全グラフでなければ」を補う（K^n で偽）、木の特徴づけの参照を項目 5 に、項目参照 3 か所、選択公理の行と【主張】を追加
+- 07-combinatorics/05-algebraic-combinatorics/01-spectral/03-exercises.html ― 2026-12-21 ― 修正 1 件：体系・選択公理の行を追加（解答はすべて検算済み）
+- 07-combinatorics/05-algebraic-combinatorics/02-tableaux/01-young-tableaux.html ― 2026-12-21 ― 修正 3 件：付け加えられる角の定義に箱 (ℓ+1,1) を含める旨を補う、項目参照 1 か所、選択公理の行と【主張】を追加
+- 07-combinatorics/05-algebraic-combinatorics/02-tableaux/02-hook-length.html ― 2026-12-21 ― 修正 3 件：「ワイルの次元公式の対称群版」という不正確な記述をフック内容公式と GL_m の次元公式の対応に改める、直感の「角の数」を「根元の箱 u の数」に、選択公理の行を追加
+- 07-combinatorics/05-algebraic-combinatorics/02-tableaux/03-exercises.html ― 2026-12-21 ― 修正 2 件：体系・選択公理の行を追加、項目参照 1 か所
