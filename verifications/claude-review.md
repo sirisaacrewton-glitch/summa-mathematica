@@ -109,3 +109,9 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 03-number-theory/04-quadratic-forms/02-unimodular-lattices/03-exercises.html ― 2026-12-21 ― 問題なし
 - 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/01-modular-group.html ― 2026-12-21 ― 問題なし
 - 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/02-modular-forms.html ― 2026-12-21 ― 修正 3 件：次数公式の積分路の向き・点の配置が矛盾（A を右に置くと時計回り、B'C の偏角と不整合）→ Serre と同じ配置に直した；G_2 の和の順序が逆（外側 n では -2πiz の変換則が成り立たないことを数値で確認）→ 外側 m に；記法の注意で Serre の用語「指数 k」を「添字 k（重さ 2k）」に
+- 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/03-q-expansions.html ― 2026-12-21 ― 修正 3 件：係数の増大度 3 は「十分大きな n で」の限定が抜けていた（例 a_1=0 となる f がある）→ 主張と Step 4 を直し評価を明示；補足の Ap 3 の記述（η の変換則の証明を楕円関数によると誤読させる）を Serre・Apostol に合わせて修正；主要な証明の Step に【主張】を追加
+- 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/04-hecke-operators.html ― 2026-12-21 ― 修正 1 件：関係式 Step 1 の「明らか」を埋め、主要な証明の Step に【主張】を追加（数値 τ(4),τ(6),τ(8),T(2)E_4 は python で確認、問題なし）
+- 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/05-theta-functions.html ― 2026-12-21 ― 修正 1 件：主要な証明の Step に【主張】を追加（階数 24 の c_L, E_8 のベクトル数は python で確認、問題なし）
+- 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/06-exercises.html ― 2026-12-21 ― 問題なし
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/01-complex-tori.html ― 2026-12-21 ― 修正 2 件：虚数乗法の条件を「整数環の分数イデアル」→「ω1/ω2 が虚 2 次（整環の分数イデアル）」に（Z+2iZ が反例）；Step に【主張】を追加
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/02-group-law.html ― 2026-12-21 ― 修正 4 件：Δ=0 の曲線の非特異点の群に非分裂結節点（2 次拡大のノルム 1 群）を追加；Q_p→C の埋め込みについての「選択公理が要る」を「選択公理を使って構成される」に弱めた；モーデルの定理のページの範囲を「2 等分点がすべて有理的」に正確化；Step に【主張】を追加
