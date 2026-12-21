@@ -622,3 +622,28 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 07-combinatorics/06-discrete-geometry/03-face-numbers/01-euler-dehn-sommerville.html ― 2026-12-21 ― 修正 2 件：選択公理の行を追加、補足の「Σ(-1)^i h_i がオイラー標数を与える」（誤り）を h_0=1 とオイラーの関係式の対応に訂正
 - 07-combinatorics/06-discrete-geometry/03-face-numbers/02-upper-lower-bound.html ― 2026-12-21 ― 修正 2 件：選択公理の行を追加、d=2 の注記の式を訂正（3-f_0）
 - 07-combinatorics/06-discrete-geometry/03-face-numbers/03-exercises.html ― 2026-12-21 ― 修正 3 件：選択公理の行を追加、単体的 3・4 多面体の演習で多項式の係数と h_i の対応が逆になっていたのを訂正（結論は不変）
+- 01-foundations/01-general-logic/02-first-order-logic/07-completeness.html ― 2026-12-21 ― 選択公理の判定：ヘンキン拡大 Step 4 の濃度評価を、e_{0} を固定して単射 e_{n} を再帰で一意に定める形に書き換え（set:kappa-finite-sequences の標準的な J, j を使用）。主張と hypcheck の AC 記述を「|L| を基数として定めるところだけ」に変更
+- 01-foundations/02-model-theory/02-types-and-countable-models/04-indiscernibles.html ― 2026-12-21 ― 選択公理の判定：ラムゼーの定理の証明で X⊆N のとき等質集合と色を一意に定める形にし（最小の色）、「各段で一つを選ぶ。従属選択」を削除。supplement を「X を N に縮めるところ（可算選択の一部）だけ、X⊆N なら ZF」に変更
+- 01-foundations/02-model-theory/05-linear-orders/03-scattered-orders.html ― 2026-12-21 ― 選択公理の判定：dense-subset-eta の Step 3 の引用を（AC）付きの model:cantor-dlo から ZF の model:cantor-back-and-forth に替え、hypcheck を「Step 2 の選択関数だけ、L 可算なら ZF」に変更
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/14-partition-relations.html ― 2026-12-21 ― 選択公理の判定：無限ラムゼーの定理の証明で等質集合 H_{n}(B,f) を一意に定める形にし（n=1 は無限となる最小の色、仕上げも最小の色）、hypcheck を「従属選択公理」から「使わない（ZF）」に変更
+- 02-algebra/02-group-theory/03-sylow/06-preservation-table.html ― 2026-12-21 ― 選択公理の判定：無限直積の非可算性で、無限集合 I から可算個の添字を選ぶのにも可算選択公理を使うことを明記
+- 02-algebra/06-homological-algebra/05-derived-categories/05-resolutions.html ― 2026-12-21 ― 選択公理の判定：分解の構成で P', P'' を自由加群からの標準的な全射、J', J'' を十分な入射対象の証明の標準的な埋め込みに固定し、「各段の選択に使った」を「構成は一意に定まり、選択公理は自由加群の射影性（ha:projective-basic.3）と可除群の入射性（ha:injective-divisible.1）を通じて使う」に改めた（Step 1・2・4 と hypcheck）。
+- 04-analysis/03-measure-theory/03-hausdorff-measures/01-hausdorff-measure.html ― 2026-12-21 ― 選択公理の判定：基本性質 Step 3（閉包の直径）で点列 x_k→x を選んでいた（一般の距離空間では可算選択）のを、ε ごとに二点を選ぶ議論に改めた（ZF）。
+- 04-analysis/05-partial-differential-equations/02-functional/01-weak-elliptic.html ― 2026-12-21 ― 選択公理の判定：pde:weak-hilbert-fredholm の hypcheck。Step 1 の部分列の取り出しは閉包がコンパクトな集合の点列なので top:compact-metric-equivalents の 1⇒3（ZF）で足りると明記し、DC は fa:compact-ideal.3 とリース–シャウダー理論を通した依存とした。
+- 04-analysis/07-functional-analysis/04-spectral-theory/06-exercises.html ― 2026-12-21 ― 選択公理の判定：fa:ex-sm2-3 Step 3 の連続関数の列 g_j を「有理数係数の多項式の固定した数え上げで最初のもの」に固定し、記法の節の可算選択公理の使用箇所からこれを外した（fa:ex-fc-2 Step 1 の単位ベクトル列の CC と引用経由の依存は残る）。
+- 04-analysis/08-probability/04-stochastic-calculus/04-sde.html ― 2026-12-21 ― 選択公理の判定：オルンシュタイン–ウーレンベック過程 Step 1 の階段関数の近似列 h_n を「有理数値の 2 進階段関数の固定した数え上げで ‖h_n−h‖<1/n となる最初のもの」に固定し、記法の節の可算選択公理の使用箇所からこれを外した（逐次近似の代表選択の CC は残る）。
+- 05-geometry-topology/01-general-topology/05-advanced-properties/12-implication-map.html ― 2026-12-21 ― 選択公理の判定：命題「可算順序数の空間」Step 1 の $a_{n},b_{n}$ を最小元として一意に定め（DC を除去）、hypcheck を「選択公理を使わない。$\gamma<\omega_{1}$ には可算選択」に直した。
+- 05-geometry-topology/02-algebraic-topology/03-cohomology/02-cup-product.html ― 2026-12-21 ― 選択公理の判定：次数付き可換性の Step 2 でモデル Δ^n の縮約を錐（at:convex-cone-contraction、重心）で明示し、非輪状モデルの定理を縮約付きで使う形にした。AC 行を「従属選択」→「使わない（ZF）」。
+- 05-geometry-topology/02-algebraic-topology/03-cohomology/03-cech-comparison.html ― 2026-12-21 ― 選択公理の判定：AC 行に、at:cech-good-cover の Step 3 で無限個の U_σ ごとに可縮化を固定するのに選択公理（可算なら CC）を使うことを追記（hypcheck と食い違っていた）。hypcheck に理由（可縮化を一意に選べない）を追記。
+- 05-geometry-topology/03-algebraic-geometry/01-varieties/01-affine-sets.html ― 2026-12-21 ― 選択公理の判定：AC 行「使わない」→ 既約分解の存在（Step 2）で DC を使う、に修正（証明本文・hypcheck と食い違っていた）。
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/10-exercises.html ― 2026-12-21 ― 選択公理の判定：ex-wh-3 Step 3 の逆写像の連続性を点列でなく ε-δ（近傍）で直接示す形に書き換え、AC 行の「点列で確かめるところで可算選択」を「そこでは使わない」に。
+- 05-geometry-topology/06-lie-groups/02-lie-groups/04-closed-subgroups.html ― 2026-12-21 ― 選択公理の判定：transversal-separation の Y_k を「C∩閉球のノルム最大の元のうち辞書式最小のもの」として一意に定め、AC 行から Y_k の可算選択を削除（指数写像等を通じた CC/DC 依存は残す）。
+- 06-applied-mathematics/02-mathematical-physics/02-electromagnetism/04-potentials-gauge.html ― 2026-12-21 ― 選択公理の判定：遅延積分の微分の Step 3 の連続性を、点列（優収束定理）による議論からコンパクト集合上の一様連続性による直接の評価に書き換え、記法の節の選択公理の記述を「点列連続から連続を導く可算選択は要らない」と確定した形に直した（結論は ZF のまま、引用する測度論の結果を除く）。
+- 07-combinatorics/02-graph-theory/06-minors-wqo/01-well-quasi-ordering.html ― 2026-12-21 ― 選択公理の判定：記法の選択公理の行に、整擬順序の言い換えの 1 ⇒ 3 は 2 ⇒ 3 の Step 3 で得る反鎖・減少列がそれ自体添字づけられた悪い列なので 1 ⇒ 2（可算選択）を経由せず ZF で成り立ち、ディクソンの補題はこれだけを使う、と追記（ディクソンの補題を ZF とする記述の根拠を補った）。
+- 07-combinatorics/06-discrete-geometry/01-convex-sets/02-faces-polarity.html ― 2026-12-21 ― 選択公理の判定：支持超平面の存在の Step 1 で、外から近づく点列 x_{k} を「L の基底を固定し、x+Σq_{i}b_{i}（q∈Q^{d}）の形の点のうち Q^{d} の固定した数え上げで最初に条件を満たすもの」と一意に定め、体系 ZF の主張と整合させた。
+- 04-analysis/03-measure-theory/01-measures/03-lebesgue-measure.html ― 2026-12-21 ― 選択公理の判定：補足「ボレル集合族の濃度は連続体濃度」に選択公理（可算選択公理）を使うことを明記。
+- 04-analysis/03-measure-theory/02-integration/08-change-of-variables.html ― 2026-12-21 ― 選択公理の判定：極座標の hypcheck「使わない」に、引用する積測度・トネリ・ルベーグ測度を通じた可算選択公理への依存を追記。
+- 04-analysis/05-partial-differential-equations/02-functional/01-weak-elliptic.html ― 2026-12-21 ― 選択公理の判定：存在定理までの「使わない」に、リースの表現定理・ラックス–ミルグラムが最短点の存在を通じて可算選択公理に依存することを追記（記法と存在定理の hypcheck）。
+- 04-analysis/05-partial-differential-equations/02-functional/03-regularity-boundary.html ― 2026-12-21 ― 選択公理の判定：弱解の存在を通じた可算選択公理への依存を記法と hypcheck に追記。
+- 04-analysis/05-partial-differential-equations/02-functional/11-comparison.html ― 2026-12-21 ― 選択公理の判定：$b=0$, $c\ge0$ の場合の「使わない」に、ラックス–ミルグラムを通じた可算選択公理への依存を追記。
+- 04-analysis/05-partial-differential-equations/02-functional/12-well-posedness.html ― 2026-12-21 ― 選択公理の判定：引用する弱解の存在・ディリクレの原理は「使わない」としていたのを、最短点の存在を通じて可算選択公理に依存すると訂正。
