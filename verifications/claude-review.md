@@ -561,3 +561,14 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 07-combinatorics/01-enumerative-combinatorics/02-generating-functions/03-partitions.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（数学的誤りなし）
 - 07-combinatorics/01-enumerative-combinatorics/02-generating-functions/04-polya-counting.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の行を追加；対称群の巡回指数の Step 1 で係数の安定性の根拠（引用先 Step 3 は内容が違った）を直接の計算に差し替え
 - 07-combinatorics/01-enumerative-combinatorics/02-generating-functions/05-exercises.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（解答の数値はすべて再計算で一致）
+- 07-combinatorics/02-graph-theory/01-basics/01-graphs.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（有限グラフのみ・不要、無限グラフは別ページ）
+- 07-combinatorics/02-graph-theory/01-basics/02-trees-bipartite.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（有限の全域木は不要、無限グラフの全域木は選択公理を使うことを明記）
+- 07-combinatorics/02-graph-theory/01-basics/03-cycle-space.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（有限次元線形代数のみ）
+- 07-combinatorics/02-graph-theory/01-basics/04-minors.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の行を追加／位相的マイナー定理 (2) の Step 2 で孤立点 x（端点なし）の場合の c_x の取り方を補足
+- 07-combinatorics/02-graph-theory/01-basics/05-exercises.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の行を追加／存在しない「無限グラフの節」への言及を削除
+- 07-combinatorics/02-graph-theory/02-matching-flows/01-bipartite-matching.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（有限なので不使用。無限版ホールの定理は選択公理が必要な理由も添えた）
+- 07-combinatorics/02-graph-theory/02-matching-flows/02-general-matching.html ― 2026-12-21 ― 修正 2 件：分解定理の証明 Step 1 の使われていない「|G| の帰納法で示す」を削除、選択公理の行を追加
+- 07-combinatorics/02-graph-theory/02-matching-flows/03-network-flows.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（補足の実数容量で使う有限次元のコンパクト性も ZF で足りる）
+- 07-combinatorics/02-graph-theory/02-matching-flows/04-menger.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加
+- 07-combinatorics/02-graph-theory/02-matching-flows/05-dilworth.html ― 2026-12-21 ― 修正 2 件：補足の無限版ディルワースに「選択公理を使う」と ZF で成り立たない例（選択関数のない 2 元集合の列）を追加、選択公理の行を追加
+- 07-combinatorics/02-graph-theory/02-matching-flows/06-exercises.html ― 2026-12-21 ― 修正 2 件：記法の「無限グラフの節を除き」（その節はない）を削除、選択公理の行を追加
