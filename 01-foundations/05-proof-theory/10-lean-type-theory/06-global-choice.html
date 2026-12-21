@@ -18,7 +18,7 @@
 
 Lean の選択の公理 $\mathsf{choice}:\mathsf{Nonempty}\,\alpha\to\alpha$（\ref[選択の公理]{logic:lean-choice}）は、集合論の \ref{set:ax-choice} よりも形の上ではずっと強い。集合論の選択公理は「各集合ごとに選択関数が**存在する**」と言うだけだが、$\mathsf{choice}$ は一つの項として、宇宙の**すべての**空でない型から一斉に元を選ぶ。これはヒルベルトの ε 記号（\ref{logic:hilbert-epsilon}）そのものであり（\ref{logic:epsilon-spec}）、前ページの集合のモデル $\mathsf{ZFSet}_{u}$ では**大域的選択**、すなわち空でないすべての集合から元を選ぶ一つの関数を与える（\ref{logic:zfset-nbg-gc}）。一方、$\ZFC$ の中では大域的選択は一般に論理式で書けない。大域的な整列順序が（パラメータなしの）論理式で定義できることは $\mathbf{V}=\mathbf{HOD}$ と同値であり（\ref{logic:vhod-definable-wo}）、$\mathbf{V}=\mathbf{L}$ ならそれが成り立つが（\ref{logic:vl-implies-vhod}）、$\ZFC$ からは証明できない（\ref{logic:zfc-no-definable-gc}）。クラスを対象にもつ NBG に大域的選択を加えても、集合についての定理は $\ZFC$ と変わらない（\ref{logic:nbg-gc-conservative}）。本ページはこれらを並べて、Lean の選択が無矛盾性の強さを上げない理由を集合論の側から見る。
 
-> 資料なし（標準的な内容を本サイトで組み立てた）。Lean 4 の `Classical.choice`・`Classical.epsilon` などの名前と型は記憶によるもので、Lean 4 の実装・文書とは照合していない。大域的選択の保存性などの文献の帰属は未確認である（本文で個別に記す）。
+> 資料なし（標準的な内容を本サイトで組み立てた）。Lean 4 の `Classical.epsilon`（`{α : Sort u} [h : Nonempty α] (p : α → Prop) : α`）、その定義に使う `Classical.strongIndefiniteDescription`（値の型は部分型 `{x : α // (∃ y, p y) → p x}`）、`Classical.axiomOfChoice` は、Lean 4 のソース `src/Init/Classical.lean` で確認した（2026-12-21 確認）。Lean の `epsilon` は、存在するかどうかで場合分けしてから選ぶ形で定義されており、本ページの \ref{logic:hilbert-epsilon}（部分型に直接 $\mathsf{choice}$ を使う形）とは定義の書き方が異なるが、型と基本性質は同じである。`Classical.choice` の宣言そのもの（`Init/Prelude.lean` にあると記憶している）は照合していない。文献の帰属は本文で個別に記す。
 
 ## 記法と定義の確認 {#logic:sec-gc-notation}
 
@@ -84,7 +84,7 @@ Lean の選択は、ヒルベルトの ε 記号と同じものである。ε �
 ::: proposition 型理論での選択関数 {#logic:lean-choice-functions keywords="type-theoretic axiom of choice in Prop, choice functions from Classical.choice" index="型理論の選択公理（Prop）|かたりろんのせんたくこうりぷろっぷ"}
 $I:\mathsf{Sort}\,u$, $B:I\to\mathsf{Sort}\,v$ とする。
 1. $(\forall i,\ \mathsf{Nonempty}(B\,i))\to\mathsf{Nonempty}\bigl(\prod_{i:I}B\,i\bigr)$。
-2. $R:\prod_{i:I}B\,i\to\mathsf{Prop}$ について、$(\forall i,\ \exists b,\ R\,i\,b)\to\exists f:\prod_{i:I}B\,i,\ \forall i,\ R\,i\,(f\,i)$。
+2. $R:\prod_{i:I}(B\,i\to\mathsf{Prop})$ について、$(\forall i,\ \exists b,\ R\,i\,b)\to\exists f:\prod_{i:I}B\,i,\ \forall i,\ R\,i\,(f\,i)$。
 3. 一つの項 $\lambda\alpha\,h.\,\mathsf{choice}\,h:\prod_{\alpha:\mathsf{Sort}\,u}\mathsf{Nonempty}\,\alpha\to\alpha$ が、宇宙 $\mathsf{Sort}\,u$ のすべての空でない型から同時に元を選ぶ。
 :::
 
@@ -95,7 +95,7 @@ $I:\mathsf{Sort}\,u$, $B:I\to\mathsf{Sort}\,v$ とする。
 ::: supplement
 **Σ 型との違い.** 存在を Σ 型 $\sum_{b}R\,i\,b$ で表すマルティン＝レーフ型理論では、2 の形の選択は公理なしに証明できる（\ref{logic:type-theoretic-choice}）。Lean の $\exists$ は $\mathsf{Prop}$ の中にあり、証明から証拠を取り出して型の元を作ることは許されない（\ref[部分単集合除去]{logic:lean-subsingleton-elimination}）ので、2 には $\mathsf{choice}$ が要る。
 
-**ε 計算.** 一階論理に ε 項と臨界公理 \ref{logic:epsilon-spec.1} を加えた体系は、元の一階論理の保存拡大であることが知られている（第一 ε 定理。ヒルベルトとベルナイスの『数学の基礎』第 2 巻によるとされる。未確認）。この意味で、ε は一階論理の中では「何も新しいことを言わない」。
+**ε 計算.** 一階論理に ε 項と臨界公理 \ref{logic:epsilon-spec.1} を加えた体系は、元の一階論理の保存拡大である（第二 ε 定理。ε を含まない論理式については、ε 計算で導けるものは通常の述語論理で導ける。量化子のない場合の同種の主張が第一 ε 定理である。どちらもヒルベルトとベルナイスの『数学の基礎』第 2 巻（1939 年）に収められている。Stanford Encyclopedia of Philosophy の項目「The Epsilon Calculus」による。2026-12-21 に検索結果の要約で確認し、原典は読んでいない）。この意味で、ε は一階論理の中では「何も新しいことを言わない」。
 :::
 
 ## 集合論の大域的選択 {#logic:sec-gc-set-theory}
@@ -204,7 +204,7 @@ NBG の言語で、次の文を**大域的選択の公理**（GC）という：�
 :::
 
 ::: fact 大域的選択の保存性 {#logic:nbg-gc-conservative keywords="NBG plus global choice is conservative over ZFC, Felgner" index="大域的選択の保存性|たいいきてきせんたくのほぞんせい"}
-NBG+GC は $\ZFC$ の保存拡大である：集合の変数だけを含む文 $\varphi$ について、NBG+GC $\vdash\varphi$ ならば $\ZFC\vdash\varphi$。（Felgner（1971 年とされる）による結果とされる。未確認。）
+NBG+GC は $\ZFC$ の保存拡大である：集合の変数だけを含む文 $\varphi$ について、NBG+GC $\vdash\varphi$ ならば $\ZFC\vdash\varphi$。（U. Felgner, Comparison of the axioms of local and universal choice, *Fundamenta Mathematicae* 71 (1971), 43–62 による結果とされる。書誌は 2026-12-21 に検索で確認したが、論文の本文は読んでおらず、この形の主張が論文のどの定理に当たるかは確認していない。）
 :::
 
 ::: supplement
@@ -239,6 +239,7 @@ Lean の中に作った集合の世界では、「集合の性質」をすべて
 
 ::: hypcheck
 - **選択**：Step 2（関係から関数を作る部分と、\ref{logic:zfset-constructions.6}）と Step 3（ε）で使った。
+- **挙げていない MK の公理**：クラスによる分出（集合 $X$ とクラス $C$ について $\{W\in X\mid C\,W\}$ が集合）は、\ref{logic:zfset-constructions.4} の $P$ が任意の述語でよいことから従う。クラスの基礎（空でないクラス $C$ は $\in$-極小元をもつ）は、\ref{logic:zfset-zfc} の Step 2 の議論を $P(X)\defeq\lnot C\,X$ に使えば同様に従う（排中律を使う）。\ref{logic:con-lean-mk-gc} ではこれらも合わせて使う。
 - **命題外延性・関数外延性**：Step 1 のクラスの外延性で使った。
 - **$\mathsf{Prop}$ の非可述性**：Step 1 の 3 で、クラスを量化する内包（MK の内包）を述語として作るのに使った。NBG の内包（集合だけを量化する論理式）なら、量化は $\mathsf{ZFSet}_{u}$ の上だけなので、$\mathsf{ZFSet}_{u}:\mathsf{Type}(u+1)$ 上の量化が $\mathsf{Prop}$ に入るという同じ規則で足りる。
 :::
