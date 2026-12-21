@@ -64,3 +64,8 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 02-algebra/06-homological-algebra/03-group-cohomology/06-exercises.html ― 2026-12-21 ― 問題なし
 - 03-number-theory/01-algebraic-number-theory/02-local-fields/01-absolute-values.html ― 2026-12-21 ― 問題なし
 - 03-number-theory/01-algebraic-number-theory/02-local-fields/02-extensions.html ― 2026-12-21 ― 修正 2 件：クラスナーの補題で β も分離的と明記（β を含む有限次ガロア拡大 M をとるため。hypcheck に一般の β の注を追加）、絶対値の拡張 Step 1 で x=0 を別扱い（\ref{nt:hensel-corollaries} の 3 は a_0≠0 が前提）
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/03-unramified-ramified.html ― 2026-12-21 ― 修正 3 件：不分岐拡大の構造 2 の「特に」（剰余体が同じなら一致）の証明を補った／最大不分岐部分拡大で L/L_0 が完全分岐になるのは ℓ/k 分離的なときに限ると明記／【主張】の欠けた Step 7 か所に追加
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/04-ramification-groups.html ― 2026-12-21 ― 修正 2 件：「阿部–斎藤の分岐理論」を「アッベス–斎藤（Abbes–Saito）」に訂正／【主張】の欠けた Step 7 か所に追加
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/05-local-class-field-theory.html ― 2026-12-21 ― 修正 2 件：出典の対応を訂正（Se XIV §7 は局所クロネッカー–ウェーバー、ルービン–テイトは Ne V §4–§5）／【主張】の欠けた Step 4 か所に追加
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/06-exercises.html ― 2026-12-21 ― 修正 1 件：Q_p の 1 の冪根の演習で「位数が素数で割れない」から位数無限への推論を明示
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/01-places-adeles.html ― 2026-12-21 ― 修正 3 件：積公式 Step 4「x は Q 上整」→「代数的」／hypcheck の「Q̄ では完備化は R 上無限次元になりうる」は誤り（オストロフスキーの定理で常に R か C）なので書き直し／強近似定理の出典を Ne III §1 演習 1 に訂正（CF II の節番号は未確認と明記）
