@@ -74,3 +74,8 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/04-first-inequality.html ― 2026-12-21 ― 修正 1 件：分解しない素点の系 Step 3 で近似に使う U_v^(m_v) の m_v≥1 を明示（m_v=0 だと α_v x^{-1} が単元にならない）
 - 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/05-global-class-field-theory.html ― 2026-12-21 ― 修正 4 件：円分体の相互写像 Step 3 で k_p≥1 を明示（k_p=0 だと近似後の成分が単元にならない）／クロネッカー–ウェーバー Step 1 で m≥2 を保証（2∈T）／直感の「積公式の非可換でない版」を「ヒルベルト記号の積公式の一般化」に／CF VII の節番号を未確認と明記、C_K/D_K の記述を整理
 - 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/06-exercises.html ― 2026-12-21 ― 問題なし
+- 03-number-theory/02-elementary-number-theory/01-congruences/01-divisibility.html ― 2026-12-21 ― 修正 2 件：ラメの定理の主張の「2 の n」を \ref 付きに、素数の逆数の和の証明で Step 1 と Step 2 が同じ段落につながっていたのを分離
+- 03-number-theory/02-elementary-number-theory/01-congruences/02-congruences.html ― 2026-12-21 ― 問題なし
+- 03-number-theory/02-elementary-number-theory/01-congruences/03-exercises.html ― 2026-12-21 ― 問題なし
+- 03-number-theory/02-elementary-number-theory/02-primitive-roots-reciprocity/01-primitive-roots.html ― 2026-12-21 ― 問題なし
+- 03-number-theory/02-elementary-number-theory/02-primitive-roots-reciprocity/02-quadratic-residues.html ― 2026-12-21 ― 修正 1 件：補足「高い視点」で p の Q(√q*) での分解を表すのは (q/p) ではなく (q*/p)=(p/q) なので訂正
