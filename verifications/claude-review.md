@@ -115,3 +115,9 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/06-exercises.html ― 2026-12-21 ― 問題なし
 - 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/01-complex-tori.html ― 2026-12-21 ― 修正 2 件：虚数乗法の条件を「整数環の分数イデアル」→「ω1/ω2 が虚 2 次（整環の分数イデアル）」に（Z+2iZ が反例）；Step に【主張】を追加
 - 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/02-group-law.html ― 2026-12-21 ― 修正 4 件：Δ=0 の曲線の非特異点の群に非分裂結節点（2 次拡大のノルム 1 群）を追加；Q_p→C の埋め込みについての「選択公理が要る」を「選択公理を使って構成される」に弱めた；モーデルの定理のページの範囲を「2 等分点がすべて有理的」に正確化；Step に【主張】を追加
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/03-torsion.html ― 2026-12-21 ― 修正 4 件：E(p^ν) の判定法を ord s ≥ 3ν に訂正（ord t ≥ ν は E(p) の外で偽、反例 y²=x³−60 の (4,2)）し、t 座標の加法性に P₁+P₂∈E(p^ν) を加えて部分群性の証明を修正；ナゲル–ルッツの逆の反例を条件をみたす点 y²=x³+8 の (1,3) に差し替え；形式群と p𝐙_p の同型の記述を正確化（p 奇、p=2 は 4𝐙₂）
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/04-heights-descent.html ― 2026-12-21 ― 修正 1 件：降下定理 Step 3 の「ある n で h(P_n) ≤ κ+κ'」を有限性条件から厳密に導く形に補強（恒等式・倍加公式・2P,3P は sympy/分数で再計算し一致）
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/05-mordell.html ― 2026-12-21 ― 問題なし
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/06-exercises.html ― 2026-12-21 ― 問題なし
+- 04-analysis/03-measure-theory/01-measures/01-sigma-algebras.html ― 2026-12-21 ― 修正 1 件：「選択公理を使わない」を訂正（完備化の可算和・測度性と問題の解答で可算選択公理を使う）
+- 04-analysis/03-measure-theory/01-measures/02-caratheodory.html ― 2026-12-21 ― 修正 1 件：拡張定理の hypcheck で、Step 2・5 の有限分解の可算個同時選択に可算選択公理が要ることを明記
