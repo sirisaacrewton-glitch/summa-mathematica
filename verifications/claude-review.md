@@ -242,3 +242,9 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/08-probability/01-foundations/06-exercises.html ― 2026-12-21 ― 修正 1 件：選択公理の記述（独立な列の存在・スコロホッドの表現経由の可算選択）。全解答を sympy・数値で検算（カントール分布の分散 1/8、クーポン 50H_50≈225、リャプノフの評価など）
 - 04-analysis/08-probability/02-martingales/01-conditional-expectation.html ― 2026-12-21 ― 修正 4 件：選択公理「使わない」をラドン–ニコディム（DC・可算選択）と L² の完備性・直交分解（可算選択）経由の依存に訂正、同時密度の例で ∫|x|f(x,y)dx=∞ の y を h=0 に含め零集合であることを補足、hypcheck の「Z が可積分でないと」を「ZX が」に、補足の L¹ 射影による特徴づけ（T1=1 が抜けていて偽）を反例付きで修正し出典を未確認と明記
 - 04-analysis/08-probability/02-martingales/02-martingales-stopping.html ― 2026-12-21 ― 修正 2 件：選択公理の記述（条件付き期待値の存在経由）、hypcheck の反例で τ<∞ の根拠を「後のページで示す予定」から同ページのギャンブラーの破産（P≥a/(a+1)）に
+- 04-analysis/08-probability/02-martingales/03-convergence-theorems.html ― 2026-12-21 ― 修正 2 件：選択公理の記述（条件付き期待値・ルベーグ測度経由の依存）、補足のラドン–ニコディムの別証に有限分割の具体式で循環しないことを補記。上向き横断不等式・L^p の定数 p/(p−1)・一様可積分⇔L¹収束・逆マルチンゲール・強法則の別証（0-1 法則は前のページで独立に証明済み）を確認
+- 04-analysis/08-probability/02-martingales/04-applications.html ― 2026-12-21 ― 修正 4 件：選択公理の記述、hypcheck の「±1 は条件 2・3 を満たさず」（実際は 1・2 を満たし 3 だけ不成立）を訂正し条件 1・2 を省けない例を追加、ケステン–スティガムに 1<μ<∞ を明記、補足のポリアの定理を \see に・レヴィの同値定理の「3 級数定理から導かれる」を削除
+- 04-analysis/08-probability/02-martingales/05-exercises.html ― 2026-12-21 ― 修正 1 件：選択公理の記述。全解答を sympy・数値で検算（非対称破産時間の p→1/2 極限 ab、到達時刻の母関数とカタラン係数、投票定理と E|S_n|/n ≤ 1/√n を n≤12 で全列挙、継起の法則の 1/(6(n+2))、分枝過程の分散）
+- 04-analysis/08-probability/03-processes/01-markov-chains.html ― 2026-12-21 ― 修正 2 件：選択公理の記述（一様乱数列・ルベーグ積分経由）、構成の式の添字範囲 k≤n→1≤k≤n。再帰判定・定常分布（サイクル測度）・非周期性の補題・カップリング（非周期性は積連鎖の既約性に、既約性は到達に使用）を確認
+- 04-analysis/08-probability/03-processes/02-kolmogorov-extension.html ― 2026-12-21 ― 修正 1 件：選択公理「使わない」を訂正（内部正則性の F_j,U_j の選択、拡張定理の K_n・表示の選択、可算個の有限集合の和の数え上げで可算選択を使う）
+- 04-analysis/08-probability/03-processes/03-brownian-motion.html ― 2026-12-21 ― 修正 3 件：選択公理の記述、後のページ（強マルコフ性）への \ref を \see に、問題の解答で法則収束の根拠（a.s.→確率→法則）を補足。レヴィ–シエルスキの構成の定数・2 次変分の分散 2t²2^{-n}・微分不可能性の評価 512M³/√n を確認
