@@ -609,3 +609,16 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 07-combinatorics/05-algebraic-combinatorics/02-tableaux/01-young-tableaux.html ― 2026-12-21 ― 修正 3 件：付け加えられる角の定義に箱 (ℓ+1,1) を含める旨を補う、項目参照 1 か所、選択公理の行と【主張】を追加
 - 07-combinatorics/05-algebraic-combinatorics/02-tableaux/02-hook-length.html ― 2026-12-21 ― 修正 3 件：「ワイルの次元公式の対称群版」という不正確な記述をフック内容公式と GL_m の次元公式の対応に改める、直感の「角の数」を「根元の箱 u の数」に、選択公理の行を追加
 - 07-combinatorics/05-algebraic-combinatorics/02-tableaux/03-exercises.html ― 2026-12-21 ― 修正 2 件：体系・選択公理の行を追加、項目参照 1 か所
+- 07-combinatorics/03-extremal-probabilistic/02-ramsey/01-ramsey-numbers.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の行を追加、補足の CGMS（arXiv:2303.09521, Annals 2026）と R(5,5)≤46（Angeltveit–McKay, arXiv:2409.15709）の出典・確認日を追加
+- 07-combinatorics/03-extremal-probabilistic/02-ramsey/02-van-der-waerden.html ― 2026-12-21 ― 修正 4 件：選択公理の行（コンパクト性原理はチコノフ＝超フィルター補題で足り、可算なら ZF）、シューアの定理の多色ラムゼー数の有限性の帰納法を「k について」から「引数の和について」に訂正（k=1 も明記）、平面の彩色数の出典（de Grey 2018）、シェラー・ガワーズの上界に年と「記憶による」を明記
+- 07-combinatorics/03-extremal-probabilistic/02-ramsey/03-induced-ramsey.html ― 2026-12-21 ― 修正 2 件：選択公理の行を追加、補足の頂点彩色版「H の写しを多数置くだけ」は誤り（反例あり）なので頂点の置き換えの反復による構成に訂正
+- 07-combinatorics/03-extremal-probabilistic/02-ramsey/04-exercises.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（演習の解答はすべて確認）
+- 07-combinatorics/06-discrete-geometry/01-convex-sets/01-convex-sets.html ― 2026-12-21 ― 修正 3 件：選択公理の行を追加、閉包の凸性を点列（可算選択）でなく近傍で証明、ヘリーの問題に「3 本以上」を追加
+- 07-combinatorics/06-discrete-geometry/01-convex-sets/02-faces-polarity.html ― 2026-12-21 ― 修正 6 件：選択公理の行を追加、支持超平面の存在で点列・部分列を選択公理なしに具体的に定義、双極定理 Step 4 で閉球が C に含まれる理由を補足、円板の演習で端点が必須である理由を補足、補足の「端点↔ファセット」を凸多面体の頂点↔ファセットに訂正
+- 07-combinatorics/06-discrete-geometry/01-convex-sets/03-exercises.html ― 2026-12-21 ― 修正 3 件：選択公理の行を追加、線分の内部が空である理由の言い回しを訂正、ヘリーの演習に「3 個以上」を追加
+- 07-combinatorics/06-discrete-geometry/02-polytopes/01-polytopes-polyhedra.html ― 2026-12-21 ― 修正 4 件：選択公理の行を追加、凸多面体の特徴づけ 2 に「x_i は相異なる」を追加（重複があると偽）、露出面の証明で D が閉であることを点列でなく直交射影の逆像で証明、⟨p,l⟩=0 の理由を明確化
+- 07-combinatorics/06-discrete-geometry/02-polytopes/02-simple-cyclic.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（数学的な誤りなし）
+- 07-combinatorics/06-discrete-geometry/02-polytopes/03-exercises.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（解答の数値は全数検査で確認）
+- 07-combinatorics/06-discrete-geometry/03-face-numbers/01-euler-dehn-sommerville.html ― 2026-12-21 ― 修正 2 件：選択公理の行を追加、補足の「Σ(-1)^i h_i がオイラー標数を与える」（誤り）を h_0=1 とオイラーの関係式の対応に訂正
+- 07-combinatorics/06-discrete-geometry/03-face-numbers/02-upper-lower-bound.html ― 2026-12-21 ― 修正 2 件：選択公理の行を追加、d=2 の注記の式を訂正（3-f_0）
+- 07-combinatorics/06-discrete-geometry/03-face-numbers/03-exercises.html ― 2026-12-21 ― 修正 3 件：選択公理の行を追加、単体的 3・4 多面体の演習で多項式の係数と h_i の対応が逆になっていたのを訂正（結論は不変）
