@@ -260,3 +260,9 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/08-probability/05-large-deviations/02-ldp.html ― 2026-12-21 ― 修正 4 件：選択公理の記述を追加（縮約原理 Step 1 の点列 x_k の選択で可算選択）、指数的同等性の条件を「超指数的」（limsup (1/n)log P(d>δ)=−∞）と良いレート関数に訂正、DZ の定理番号を未確認と明記、\see・\ref{L.N} の形式
 - 04-analysis/08-probability/05-large-deviations/03-sanov.html ― 2026-12-21 ― 修正 2 件：選択公理の記述を追加（縮約原理経由の可算選択を含む）、\see・\ref{L.N} の形式。型の評価・さいころの −log 3・変分表示を mpmath で検算
 - 04-analysis/08-probability/05-large-deviations/04-cramer-multidim.html ― 2026-12-21 ― 修正 4 件：選択公理の記述を追加、ガルトナー–エリスの仮定に下半連続性、DZ の節番号とバナッハ空間版の帰属を未確認と明記、\see・\ref{L.N} の形式。多次元正規・多項分布のレート関数を mpmath で検算
+- 04-analysis/08-probability/05-large-deviations/05-exercises.html ― 2026-12-21 ― 修正 3 件：記法の節に体系と選択公理の記述を追加（01〜04 に合わせ、縮約原理の点列選択と独立な列・ルベーグ積分を通じた可算選択への依存を明記）、「\ref{L} の N」3 か所を \ref{L.N} に、式だけの文を 1 つ地の文に（解答 8 問は sympy/mpmath で検算、すべて正しい）
+- 04-analysis/09-global-analysis/01-integration-sobolev/01-riemannian-measure.html ― 2026-12-21 ― 問題なし
+- 04-analysis/09-global-analysis/01-integration-sobolev/02-divergence-green.html ― 2026-12-21 ― 問題なし
+- 04-analysis/09-global-analysis/01-integration-sobolev/03-sobolev-manifolds.html ― 2026-12-21 ― 修正 1 件：導入の「負の階数の空間とトーラスは次のページで扱う」を「その次のページ」に（実際は 05 で扱う）
+- 04-analysis/09-global-analysis/01-integration-sobolev/04-sobolev-sections.html ― 2026-12-21 ― 問題なし
+- 04-analysis/09-global-analysis/01-integration-sobolev/05-negative-sobolev-torus.html ― 2026-12-21 ― 修正 2 件：gl:torus-sobolev の hypcheck「選択公理は使わない」を、1 の分割 (ρ_a) を通じて DC に依存すると訂正（Step 番号の誤指示も直す）、「\ref{fa:orthonormal-basis}（1 ⇒ 基底、4）」を \ref{fa:orthonormal-basis.1}・\ref{fa:orthonormal-basis.4} に
