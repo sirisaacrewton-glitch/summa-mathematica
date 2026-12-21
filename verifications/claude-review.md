@@ -386,3 +386,9 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 06-applied-mathematics/03-statistics/02-testing/01-framework.html ― 2026-12-21 ― 修正 2 件：選択公理の記述を追加、多重検定の「扱う予定」を \see{stat:page-multiple-testing} に
 - 06-applied-mathematics/03-statistics/02-testing/02-neyman-pearson.html ― 2026-12-21 ― 修正 2 件：選択公理の記述を追加（ラドン–ニコディム経由）、「\ref{L} の N」3 件を項目参照に
 - 06-applied-mathematics/03-statistics/02-testing/03-normal-tests.html ― 2026-12-21 ― 修正 2 件：選択公理の記述を追加、「\ref{L} の N」3 件を項目参照に（t 検定の大きさ・両側 t 検定の不偏性・χ² 検定の大きさを数値で確認）
+- 06-applied-mathematics/03-statistics/02-testing/04-likelihood-ratio-chi-square.html ― 2026-12-21 ― 修正 4 件：ウィルクスの定理 Step 1 の $\hat\theta_{n}=\theta_{0}$ の場合の $Q_{n}$ の定義（主張の不等式が崩れていた）、選択公理の記述を追加、出典の Billingsley への帰属（未確認）を Lindeberg（1922）由来に、「\ref{L} の N」形式を項目参照に
+- 06-applied-mathematics/03-statistics/02-testing/05-multiple-testing.html ― 2026-12-21 ― 修正 3 件：選択公理の記述を追加、ホルム法 Step 2 の $j_{0}$ の定め方（同順位）を明確化、PRDS の条件と Benjamini–Yekutieli（2001）の出典を明記
+- 06-applied-mathematics/03-statistics/02-testing/06-exercises.html ― 2026-12-21 ― 修正 2 件：体系と選択公理の記述を追加、ポアソンのウィルクス統計量の解答で確率有界性の項目参照と連続写像定理を補う（数値はすべて mpmath・numpy で検算）
+- 06-applied-mathematics/03-statistics/03-regression/01-least-squares.html ― 2026-12-21 ― 修正 4 件：選択公理の記述を追加、Step 4 の一意性の根拠（$X$ の列の一次独立）、ランク落ちの場合の扱い（正規方程式の可解性・推定可能関数・RSS/(n−r)）を hypcheck に追記、後のページへの \ref を \see に
+- 06-applied-mathematics/03-statistics/03-regression/02-gauss-markov.html ― 2026-12-21 ― 修正 4 件：選択公理の記述を追加、「次の系列」のリッジ回帰を同じ系列の後のページへの \see に、実対称な平方根の実性を補足、「\ref{L} の N」形式を項目参照に
+- 06-applied-mathematics/03-statistics/03-regression/03-normal-linear-model.html ― 2026-12-21 ― 修正 3 件：選択公理の記述を追加、「過学習（次のページ）」を正則化のページへの \see に（次のページは主成分分析）、「\ref{L} の N」形式を項目参照に
