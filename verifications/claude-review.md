@@ -139,3 +139,9 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/04-ordinary-differential-equations/01-basics/04-linear.html ― 2026-12-21 ― 問題なし
 - 04-analysis/04-ordinary-differential-equations/01-basics/05-dependence.html ― 2026-12-21 ― 修正 2 件：連続依存性の証明で (t_0,ξ)∈D の確認を追加、区間を広げたときの定数 L の取り直しを明記
 - 04-analysis/04-ordinary-differential-equations/01-basics/06-flows.html ― 2026-12-21 ― 問題なし
+- 04-analysis/04-ordinary-differential-equations/01-basics/07-exercises.html ― 2026-12-21 ― 問題なし
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/01-stability.html ― 2026-12-21 ― 問題なし
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/02-lasalle.html ― 2026-12-21 ― 修正 2 件：発散 0 の定理 Step 3 の開被覆を点ごとの選択なしの族 {N_s} に書き換え／ω 極限集合の補題 Step 4 の時刻列を閉集合の最小元で選ぶ旨を追記（記法欄・hypcheck の AC 記述も更新）
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/03-planar-systems.html ― 2026-12-21 ― 修正 4 件：ポアンカレ–ベンディクソン Step 2 の点列選択（可算選択）を 1 点の存在に置き換え／横断線交点の有限性の開被覆を選択なしの族に／極限集合の連結性・吸引性の時刻列を閉集合の最小元で選ぶ旨を追記／補足「連結閉集合の減少列の共通部分は連結」にコンパクトハウスドルフの前提を追加
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/04-limit-cycles.html ― 2026-12-21 ― 修正 2 件：「選択公理を使わない」を、ルベーグ測度の変数変換公式（構成に可算選択）を引用する旨に訂正（記法欄・ベンディクソン–デュラックの hypcheck）／補足例 3 の線形系の ω 極限集合に固有値 0 の場合を追加
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/05-sturm-liouville.html ― 2026-12-21 ― 修正 3 件：e_n の符号を境界条件から一意に決める注記（選択不要）／L^2 の完備性・ルベーグ測度で可算選択を使う旨を記法欄に追記／不定値重みの例で μ_k^{-1} が「相異なる」ことの根拠（固有空間の有限次元性）を追加
