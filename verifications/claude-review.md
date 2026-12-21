@@ -151,3 +151,9 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/05-partial-differential-equations/01-classical/02-burgers.html ― 2026-12-21 ― 問題なし
 - 04-analysis/05-partial-differential-equations/01-classical/03-harmonic-functions.html ― 2026-12-21 ― 問題なし
 - 04-analysis/05-partial-differential-equations/01-classical/04-harmonic-estimates.html ― 2026-12-21 ― 問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/05-green-functions.html ― 2026-12-21 ― 修正 1 件：グリーン関数の対称性の検査欄で、ノイマン関数の対称性には境界積分の正規化が要ることを明記（境界項 c∫(v-w)dS が残るため）
+- 04-analysis/05-partial-differential-equations/01-classical/06-poisson-integrals.html ― 2026-12-21 ― 問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/07-holder-poisson.html ― 2026-12-21 ― 問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/08-perron.html ― 2026-12-21 ― 修正 1 件：障壁の節の補足「滑らかな g でも解けない」の根拠が 2⇒1 の対偶だけでは不十分だったので、g=|η-ξ|² で Step 3 が通ることを書き足した
+- 04-analysis/05-partial-differential-equations/01-classical/09-perron-irregular.html ― 2026-12-21 ― 問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/10-heat-equation.html ― 2026-12-21 ― 問題なし
