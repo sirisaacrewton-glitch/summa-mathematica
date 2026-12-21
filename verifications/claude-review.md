@@ -236,3 +236,9 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/08-probability/01-foundations/01-random-variables.html ― 2026-12-21 ― 修正 3 件：選択公理の記述（ルベーグ測度の構成で可算選択）、分位点関数の近似列を具体的に X(u)+1/n と取る、イェンセンの hypcheck の端点の説明
 - 04-analysis/08-probability/01-foundations/02-independence.html ― 2026-12-21 ― 修正 3 件：選択公理の記述（ルベーグ測度・積測度の構成で可算選択）、無限積確率測度を「コルモゴロフ拡張定理の特別な場合」とした誤りを訂正、問題の n≥2 を明記
 - 04-analysis/07-functional-analysis/03-distributions-sobolev/05-compactness.html ― 2026-12-21 ― 修正 1 件：fa:zero-gradient の Step 1 で W^{k,p} 向けの補題を L¹_loc に当てていた点を、試験関数 ρ_ε(x−·) で直接示す形に修正
+- 04-analysis/08-probability/01-foundations/03-law-of-large-numbers.html ― 2026-12-21 ― 修正 2 件：選択公理「使わない」に、独立な列の存在（ルベーグ測度・積測度の構成）を経由する可算選択を追記、強法則の hypcheck に同分布の使用箇所（Step 3 の E[Y_k]↑μ）を追記（エテマディの各段の定数 4μ・4/((1−α^{-2})k²) を確認）
+- 04-analysis/08-probability/01-foundations/04-convergence.html ― 2026-12-21 ― 修正 2 件：部分列判定（⇒）で「最小の n をとり必要なら大きくする」は大きくすると条件が崩れうるので「n_{k−1} より大きい最小の n」に、選択公理の記述（ルベーグ測度経由の可算選択）
+- 04-analysis/08-probability/01-foundations/05-central-limit-theorem.html ― 2026-12-21 ― 修正 1 件：選択公理の記述（一意性の証明で使う独立な列の存在が可算選択に依存）。テイラー評価・リンデベルグの定数・一意性→連続性定理の順序（循環なし）を確認
+- 04-analysis/08-probability/01-foundations/06-exercises.html ― 2026-12-21 ― 修正 1 件：選択公理の記述（独立な列の存在・スコロホッドの表現経由の可算選択）。全解答を sympy・数値で検算（カントール分布の分散 1/8、クーポン 50H_50≈225、リャプノフの評価など）
+- 04-analysis/08-probability/02-martingales/01-conditional-expectation.html ― 2026-12-21 ― 修正 4 件：選択公理「使わない」をラドン–ニコディム（DC・可算選択）と L² の完備性・直交分解（可算選択）経由の依存に訂正、同時密度の例で ∫|x|f(x,y)dx=∞ の y を h=0 に含め零集合であることを補足、hypcheck の「Z が可積分でないと」を「ZX が」に、補足の L¹ 射影による特徴づけ（T1=1 が抜けていて偽）を反例付きで修正し出典を未確認と明記
+- 04-analysis/08-probability/02-martingales/02-martingales-stopping.html ― 2026-12-21 ― 修正 2 件：選択公理の記述（条件付き期待値の存在経由）、hypcheck の反例で τ<∞ の根拠を「後のページで示す予定」から同ページのギャンブラーの破産（P≥a/(a+1)）に
