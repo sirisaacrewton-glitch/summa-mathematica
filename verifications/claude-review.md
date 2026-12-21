@@ -551,3 +551,13 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 06-applied-mathematics/09-optimization/03-algorithms/02-newton-quasi-newton.html ― 2026-12-21 ― 修正 2 件：選択公理の行を追加、BFGS の hypcheck で y^T s=0 の場合（公式が定義されない）を区別
 - 06-applied-mathematics/09-optimization/03-algorithms/03-projection-subgradient.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加（射影・劣勾配の存在は有限次元で ZF、劣勾配の選び方にも言及）
 - 06-applied-mathematics/09-optimization/03-algorithms/04-exercises.html ― 2026-12-21 ― 修正 1 件：選択公理の行を追加
+- 07-combinatorics/01-enumerative-combinatorics/01-basic-counting/01-binomial-coefficients.html ― 2026-12-21 ― 修正 1 件：記法の選択公理の行を「**選択公理**」形式に整え、引用先（集合論の有限集合の結果・二項定理）が ZF であることを明記
+- 07-combinatorics/01-enumerative-combinatorics/01-basic-counting/02-inclusion-exclusion.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（指数関数の級数の引用も含めて不要と明記）
+- 07-combinatorics/01-enumerative-combinatorics/01-basic-counting/03-twelvefold-way.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加
+- 07-combinatorics/01-enumerative-combinatorics/01-basic-counting/04-mobius-inversion.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（有限体の引用は分解体の中の議論で不要と明記）
+- 07-combinatorics/01-enumerative-combinatorics/01-basic-counting/05-exercises.html ― 2026-12-21 ― 修正 2 件：選択公理の行を「**選択公理**」形式に；ex-bc-2 に前提 0≤k≤n を追加（k≥n+2 で二項係数の上の数が負になり定義外）
+- 07-combinatorics/01-enumerative-combinatorics/02-generating-functions/01-formal-power-series.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（数学的誤りなし）
+- 07-combinatorics/01-enumerative-combinatorics/02-generating-functions/02-generating-functions.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（代数学の基本定理の証明も AC 不要と明記。数学的誤りなし）
+- 07-combinatorics/01-enumerative-combinatorics/02-generating-functions/03-partitions.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（数学的誤りなし）
+- 07-combinatorics/01-enumerative-combinatorics/02-generating-functions/04-polya-counting.html ― 2026-12-21 ― 修正 2 件：記法に選択公理の行を追加；対称群の巡回指数の Step 1 で係数の安定性の根拠（引用先 Step 3 は内容が違った）を直接の計算に差し替え
+- 07-combinatorics/01-enumerative-combinatorics/02-generating-functions/05-exercises.html ― 2026-12-21 ― 修正 1 件：記法に選択公理の行を追加（解答の数値はすべて再計算で一致）
