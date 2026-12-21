@@ -121,3 +121,9 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/06-exercises.html ― 2026-12-21 ― 問題なし
 - 04-analysis/03-measure-theory/01-measures/01-sigma-algebras.html ― 2026-12-21 ― 修正 1 件：「選択公理を使わない」を訂正（完備化の可算和・測度性と問題の解答で可算選択公理を使う）
 - 04-analysis/03-measure-theory/01-measures/02-caratheodory.html ― 2026-12-21 ― 修正 1 件：拡張定理の hypcheck で、Step 2・5 の有限分解の可算個同時選択に可算選択公理が要ることを明記
+- 04-analysis/03-measure-theory/01-measures/03-lebesgue-measure.html ― 2026-12-21 ― 修正 1 件：正則性 3 (b)⇒(c) の開集合列の選択に可算選択公理を使うことを明記し、記法欄の選択公理の記述を合わせた
+- 04-analysis/03-measure-theory/01-measures/04-measurable-functions.html ― 2026-12-21 ― 問題なし
+- 04-analysis/03-measure-theory/01-measures/05-exercises.html ― 2026-12-21 ― 問題なし
+- 04-analysis/03-measure-theory/02-integration/01-integral.html ― 2026-12-21 ― 修正 1 件：補足の「二重級数の順序交換の別証明」に、単調収束定理がその特別な場合（有限和との交換）を使っていることを注記
+- 04-analysis/03-measure-theory/02-integration/02-dominated-convergence.html ― 2026-12-21 ― 修正 1 件：パラメータ積分の微分（2）で、導関数の優関数評価の零集合が t によらないことを仮定に明記（平均値の定理の ξ が x ごとに変わるため必要）、hypcheck に理由を追加
+- 04-analysis/03-measure-theory/02-integration/03-fubini.html ― 2026-12-21 ― 修正 2 件：記法欄「選択公理を使わない」は誤り（ボレル版の補題で B_q の選択と可測包に可算選択公理を使う）→ 直した／反例 2 の ℕ={1,2,…} を明記
