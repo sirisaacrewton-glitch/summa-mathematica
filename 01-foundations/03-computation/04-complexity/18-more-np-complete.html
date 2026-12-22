@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>彩色・ハミルトン路の NP 完全性と最適化 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/03-computation/04-complexity/18-more-np-complete.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 彩色・ハミルトン路の NP 完全性と最適化 {#comp:page-more-np-complete keywords="3-colorability is NP-complete, directed Hamiltonian path is NP-complete, OR gadget, diamond gadget, minimum vertex cover by binary search, self-reducibility"}
+
+\ref{comp:page-np-complete-problems}では、3SAT からの還元でクリーク・頂点被覆・部分和の NP 完全性を示した。本ページでは同じ方法で、グラフの **3 彩色**（\ref{comp:3color-complete}）と有向グラフの**ハミルトン路**（\ref{comp:hampath-complete}）が NP 完全であることを証明する。3 彩色では「どちらかが真」を色の制約で表す**論理和の部品**を、ハミルトン路では変数の真偽を「列を左右どちら向きにたどるか」で表す**菱形の部品**を使う。最後に、NP 完全な判定問題の答えを使えば、最小の頂点被覆の大きさとその被覆そのものが求まること（\ref{comp:min-vc-search}）を示す。
+
+## 記法と定義の確認 {#comp:sec-mnp-notation}
+
+::: notation
+- NP、多項式時間還元 $\le_{\mathrm{P}}$、NP 完全、3SAT の NP 完全性（\ref{comp:3sat-complete}）は \ref{comp:page-np} のとおり。NP 完全な $B$ について $B\le_{\mathrm{P}}C$ かつ $C\in\mathrm{NP}$ なら $C$ も NP 完全である（\ref{comp:np-complete} の後の系）。
+- 3CNF の各節はちょうど $3$ 個のリテラルをもつとしてよい（\ref{comp:page-np-complete-problems} の記法の約束）。
+- 無向グラフはループと多重辺をもたない。頂点被覆と $\mathrm{VC}$ は \ref{comp:vc-complete} のとおり。$\mathrm{3COLOR}$ は問題 \ref{comp:prob-3color} の言語、$\mathrm{HAMPATH}$ は有向グラフ $G$ と頂点 $s,t$ の組で、$s$ から $t$ へのすべての頂点をちょうど一度ずつ通る有向路（**ハミルトン路**）があるもの全体である（\ref{comp:class-np} の直後の例）。
+:::
+
+## 3 彩色 {#comp:sec-mnp-3color}
+
+グラフの頂点に色を塗り、辺で結ばれた二頂点の色が異なるとき、その塗り方を**正しい彩色**という。
+
+::: lemma 論理和の部品 {#comp:or-gadget keywords="OR gadget for 3-coloring reductions" index="論理和の部品|ろんりわのぶひん"}
+三色を $\mathsf{T},\mathsf{F},\mathsf{B}$ とする。グラフの二頂点 $a,b$ に、新しい頂点 $p,q,o$ と辺 $ap$, $bq$, $pq$, $po$, $qo$ を付け加えたもの（$o$ を**出力**とよぶ）を考える。
+1. 正しい彩色で $a,b$ がともに $\mathsf{F}$ なら、$o$ は $\mathsf{F}$ である。
+2. $a,b$ の色がともに $\{\mathsf{T},\mathsf{F}\}$ に属し、少なくとも一方が $\mathsf{T}$ なら、$p,q,o$ を $o$ が $\mathsf{T}$ となるように正しく塗れる。$a,b$ がともに $\mathsf{F}$ なら、$p,q,o$ を（$o$ が $\mathsf{F}$ となるように）正しく塗れる。
+:::
+
+::: proof
+**1.** $p$ は $a$ と、$q$ は $b$ と結ばれているので、どちらも $\mathsf{F}$ でない。$p,q$ は結ばれているので色が異なり、$\{p,q\}$ の色はちょうど $\{\mathsf{T},\mathsf{B}\}$ である。$o$ は $p,q$ の両方と結ばれているので、$o$ の色は $\mathsf{F}$ である。
+
+**2.** 新しい頂点に関わる制約は、$p\neq a$, $q\neq b$ と、三角形 $p,q,o$ の三色が相異なることだけである。$o=\mathsf{T}$ とする場合、$\{p,q\}=\{\mathsf{F},\mathsf{B}\}$ と塗ればよく、次のように選べる：$a=\mathsf{T}$, $b=\mathsf{F}$ なら $p=\mathsf{F}$, $q=\mathsf{B}$。$a=\mathsf{T}$, $b=\mathsf{T}$ なら $p=\mathsf{B}$, $q=\mathsf{F}$。$a=\mathsf{F}$, $b=\mathsf{T}$ なら $p=\mathsf{B}$, $q=\mathsf{F}$。どれも $p\neq a$, $q\neq b$ を満たす。$a=b=\mathsf{F}$ なら $o=\mathsf{F}$, $p=\mathsf{T}$, $q=\mathsf{B}$ とすればよい。
+:::
+
+::: theorem 3COLOR は NP 完全 {#comp:3color-complete keywords="3-colorability (3COLOR) is NP-complete" index="3 彩色|さんさいしょく, 3COLOR|すりーからー"}
+$\mathrm{3COLOR}\defeq\{\langle G\rangle:G\text{ は 3 色で正しく彩色できる}\}$ は NP 完全である。
+:::
+
+::: intuition
+地図の塗り分けのように、隣どうしが違う色になるように三色で塗れるかを判定する問題は、どんな NP の問題とも同じくらい難しい。論理式の変数の真偽を「真の色か偽の色か」で、節の条件を「三つのうち一つは真の色」という塗り分けの制約で表せるからである。
+:::
+
+::: proof
+$\mathrm{3COLOR}\in\mathrm{NP}$ は問題 \ref{comp:prob-3color} で示した。3SAT $\le_{\mathrm{P}}$ 3COLOR を示す。
+
+3CNF $\varphi=C_{1}\wedge\cdots\wedge C_{k}$（変数 $x_{1},\dots,x_{m}$、$C_{j}=\ell_{j1}\vee\ell_{j2}\vee\ell_{j3}$）からグラフ $G$ を次のように作る。
+- **パレット**：三頂点 $\mathsf{T},\mathsf{F},\mathsf{B}$ と、それらを結ぶ三角形の辺。
+- **変数**：各 $x_{i}$ について二頂点 $x_{i}$, $\overline{x_{i}}$ と、三角形 $x_{i},\overline{x_{i}},\mathsf{B}$ の辺。リテラル $\ell$ に対応する頂点も $\ell$ と書く（$\ell=\neg x_{i}$ なら頂点 $\overline{x_{i}}$）。
+- **節**：各 $C_{j}$ について、論理和の部品（\ref{comp:or-gadget}）を入力 $\ell_{j1},\ell_{j2}$ に付けてその出力を $r_{j}$ とし、さらに論理和の部品を入力 $r_{j},\ell_{j3}$ に付けてその出力を $s_{j}$ とする（部品ごとに新しい頂点をとる）。最後に辺 $s_{j}\mathsf{F}$, $s_{j}\mathsf{B}$ を加える。
+
+$G$ の頂点は $3+2m+6k$ 個、辺は $3+3m+12k$ 本で、$f(\langle\varphi\rangle)\defeq\langle G\rangle$ は多項式時間で計算できる。
+
+**Step 1（充足するなら塗れる）.** 【主張：$\varphi$ を充足する付値 $v$ があれば、$G$ は 3 色で正しく彩色できる】 パレットの頂点をそれぞれの名前の色で塗る。リテラルの頂点 $\ell$ は、$v$ のもとで $\ell$ が真なら $\mathsf{T}$、偽なら $\mathsf{F}$ で塗る。$x_{i}$ と $\overline{x_{i}}$ は異なる色になり、どちらも $\mathsf{B}$ でないので、変数の三角形は正しく塗られている。各節 $C_{j}$ について、$\ell_{j1},\ell_{j2}$ の色は $\{\mathsf{T},\mathsf{F}\}$ に属するので、\ref{comp:or-gadget.2} により一つ目の部品を、$r_{j}$ の色が「$\ell_{j1}\vee\ell_{j2}$ が真なら $\mathsf{T}$、偽なら $\mathsf{F}$」となるように塗れる。次に $r_{j},\ell_{j3}$ の色も $\{\mathsf{T},\mathsf{F}\}$ に属し、$C_{j}$ は真なので少なくとも一方が $\mathsf{T}$ である。ゆえに同じ補題で二つ目の部品を $s_{j}=\mathsf{T}$ となるように塗れる。$s_{j}$ は $\mathsf{F}$, $\mathsf{B}$ と異なる色なので、辺 $s_{j}\mathsf{F}$, $s_{j}\mathsf{B}$ も正しい。部品の頂点は自分の部品の頂点とその入力・出力にしか結ばれていないので、これで $G$ のすべての辺が正しく塗られている。
+
+**Step 2（付値の読み取り）.** 【主張：$G$ の正しい 3 彩色があれば、各 $x_{i}$ の頂点の色は $\mathsf{T}$ か $\mathsf{F}$ で、$x_{i}$ と $\overline{x_{i}}$ の一方が $\mathsf{T}$、他方が $\mathsf{F}$ である。ここで三色の名前は、パレットの頂点 $\mathsf{T},\mathsf{F},\mathsf{B}$ の色をそれぞれ $\mathsf{T},\mathsf{F},\mathsf{B}$ とよぶことで定める】 パレットは三角形なので三頂点は相異なる色をもち、名前の付け方は矛盾しない。$x_{i},\overline{x_{i}},\mathsf{B}$ も三角形なので、$x_{i}$ と $\overline{x_{i}}$ の色は $\mathsf{B}$ と異なり、互いに異なる。よって一方が $\mathsf{T}$、他方が $\mathsf{F}$ である。
+
+**Step 3（塗れるなら充足する）.** 【主張：$G$ の正しい 3 彩色があれば、$v(x_{i})\defeq1\iff$ 頂点 $x_{i}$ が $\mathsf{T}$ で定めた付値 $v$ は $\varphi$ を充足する】 Step 2 から、各リテラルの頂点 $\ell$ について「$\ell$ が $\mathsf{T}$ $\iff$ $v$ のもとで $\ell$ が真」である（$\ell=\neg x_{i}$ なら、$\overline{x_{i}}$ が $\mathsf{T}$ $\iff$ $x_{i}$ が $\mathsf{F}$ $\iff$ $v(x_{i})=0$）。ある節 $C_{j}$ が偽だと仮定すると、三つのリテラルの頂点はすべて $\mathsf{F}$ である。\ref{comp:or-gadget.1} から、一つ目の部品で $r_{j}$ は $\mathsf{F}$ となり、二つ目の部品の入力 $r_{j},\ell_{j3}$ がともに $\mathsf{F}$ なので $s_{j}$ も $\mathsf{F}$ となる。これは辺 $s_{j}\mathsf{F}$ に反する。ゆえにすべての節が真である。
+
+Step 1 と Step 3 から $\langle\varphi\rangle\in\mathrm{3SAT}\iff f(\langle\varphi\rangle)\in\mathrm{3COLOR}$ であり、3SAT は NP 完全（\ref{comp:3sat-complete}）なので、3COLOR も NP 完全である。
+
+::: hypcheck
+- **パレットの三角形**：Step 2 で、色の名前を頂点で固定するのに使った。これがないと「真の色」が彩色ごとに決まらない。
+- **変数の三角形の頂点 $\mathsf{B}$**：Step 2 で、リテラルの頂点が $\mathsf{T}$ か $\mathsf{F}$ のどちらかになることに使った。Step 1 で論理和の部品の塗り方（\ref{comp:or-gadget.2}）を使う前提にもなっている。
+- **辺 $s_{j}\mathsf{F}$, $s_{j}\mathsf{B}$**：Step 3 で、$s_{j}$ を $\mathsf{T}$ に強制し、節が偽である場合を排除するのに使った。
+- **各節のリテラルが 3 個**：部品を二つ連ねる形に使っただけで、本質的ではない。リテラルが $r$ 個の節には部品を $r-1$ 個連ねればよい。
+:::
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 色の数 $3$ は本質的である。2 色の場合は多項式時間で判定できる（問題 \ref{comp:prob-3color}）。一方、$q\ge3$ について $q$ 彩色は NP 完全である：$G$ に新しい $q-3$ 個の頂点を加え、それらを互いに、また $G$ のすべての頂点と結べば、新しい頂点は相異なる $q-3$ 色を使い切るので、$G$ が 3 色で塗れることと新しいグラフが $q$ 色で塗れることは同値になる。
+
+**変形と一般化.** 平面グラフに限っても 3 彩色は NP 完全であることが知られている（ストックマイヤー、SIGACT News 1973 の論文とされる。書誌は検索で確かめたが本文は読んでいない。辺の交差を取り除く部品を使う。ここでは証明しない）。他方、平面グラフはつねに 4 色で塗れる（四色定理）ので、平面グラフの 4 彩色の判定は自明である。
+
+**高い視点から.** 論理和の部品は、色を「信号」とみた小さな回路である。$\mathsf{F}$ が二つ入ると出力が $\mathsf{F}$ に固定され、それ以外では出力を $\mathsf{T}$ にする自由が残る。グラフの塗り分けという局所的な制約の集まりで、論理回路の計算をまるごと表せることが、NP 完全性の源である。比喩で言えば、隣どうしが違う色という規則だけで、配線と論理素子を組める電子工作の部品箱になっている。
+:::
+
+## 有向ハミルトン路 {#comp:sec-mnp-hampath}
+
+::: theorem HAMPATH は NP 完全 {#comp:hampath-complete keywords="directed Hamiltonian path (HAMPATH) is NP-complete, diamond gadgets" index="ハミルトン路|はみるとんろ, HAMPATH|はむぱす"}
+$\mathrm{HAMPATH}$ は NP 完全である。
+:::
+
+::: intuition
+有向グラフで、出発点から終点まで、すべての頂点をちょうど一度ずつ通る道があるかを判定する問題は、NP の中で最も難しい。各変数の真偽を「一列に並んだ頂点を左から右へたどるか、右から左へたどるか」で表し、各節を、正しい向きにたどったときだけ寄り道できる頂点で表すからである。
+:::
+
+::: proof
+$\mathrm{HAMPATH}\in\mathrm{NP}$ は \ref{comp:class-np} の直後の例で示した。3SAT $\le_{\mathrm{P}}$ HAMPATH を示す。
+
+**構成.** 3CNF $\varphi$ をとる。ある変数とその否定をともに含む節はつねに真なので、そのような節を取り除いても充足可能性は変わらない。取り除いた結果、節がなくなれば $\varphi$ は充足可能なので、固定した $\mathrm{HAMPATH}$ の元（頂点 $s,t$ と辺 $s\to t$ だけのグラフ）を出力する。以下、$\varphi=C_{1}\wedge\cdots\wedge C_{k}$（$k\ge1$、変数 $x_{1},\dots,x_{m}$）で、どの節も同じ変数の肯定と否定を同時には含まないとする。
+
+有向グラフ $G$ を次のように作る（辺 $u\leftrightarrow v$ は $u\to v$ と $v\to u$ の両方を表す）。
+- 頂点 $h_{1},\dots,h_{m+1}$。$s\defeq h_{1}$, $t\defeq h_{m+1}$ とおく。
+- 各変数 $x_{i}$ について、**列** $d_{i,0},a_{i,1},b_{i,1},d_{i,1},a_{i,2},b_{i,2},d_{i,2},\dots,a_{i,k},b_{i,k},d_{i,k}$（$3k+1$ 頂点）をとり、列の隣り合う頂点を $\leftrightarrow$ で結ぶ。さらに辺 $h_{i}\to d_{i,0}$, $h_{i}\to d_{i,k}$, $d_{i,0}\to h_{i+1}$, $d_{i,k}\to h_{i+1}$ を加える（$h_{i}$, 列、$h_{i+1}$ が**菱形の部品**をなす）。$d_{i,0}$ を列の**左端**、$d_{i,k}$ を**右端**とよぶ。
+- 各節 $C_{j}$ について頂点 $c_{j}$ をとる。$x_{i}$ が $C_{j}$ に肯定で現れれば辺 $a_{i,j}\to c_{j}$, $c_{j}\to b_{i,j}$ を、否定で現れれば辺 $b_{i,j}\to c_{j}$, $c_{j}\to a_{i,j}$ を加える。
+
+$G$ の頂点は $(m+1)+m(3k+1)+k$ 個で、$f(\langle\varphi\rangle)\defeq\langle G,s,t\rangle$ は多項式時間で計算できる。各頂点の隣接関係を確認しておく：$a_{i,j}$ に入る辺は $d_{i,j-1}$, $b_{i,j}$ から（否定で現れれば $c_{j}$ からも）、出る辺は $d_{i,j-1}$, $b_{i,j}$ へ（肯定で現れれば $c_{j}$ へも）である。$b_{i,j}$ に入る辺は $a_{i,j}$, $d_{i,j}$ から（肯定なら $c_{j}$ からも）、出る辺は $a_{i,j}$, $d_{i,j}$ へ（否定なら $c_{j}$ へも）である。$1\le j<k$ の $d_{i,j}$ は列の隣 $b_{i,j}$, $a_{i,j+1}$ とだけ両向きに結ばれる。$h_{i}$ から出る辺は $d_{i,0}$, $d_{i,k}$ へ、$h_{i+1}$ に入る辺は $d_{i,0}$, $d_{i,k}$ からである。
+
+**Step 1（充足するなら路がある）.** 【主張：$\varphi$ を充足する付値 $v$ があれば、$G$ に $s$ から $t$ へのハミルトン路がある】 $i=1,\dots,m$ の順に、$v(x_{i})=1$ なら $h_{i}\to d_{i,0}\to a_{i,1}\to b_{i,1}\to\cdots\to d_{i,k}\to h_{i+1}$（左から右）、$v(x_{i})=0$ なら $h_{i}\to d_{i,k}\to b_{i,k}\to a_{i,k}\to\cdots\to d_{i,0}\to h_{i+1}$（右から左）とたどる。これは $c_{j}$ 以外のすべての頂点をちょうど一度ずつ通る。各節 $C_{j}$ について、$v$ で真になるリテラルを一つ選び、その変数を $x_{i}$ とする。リテラルが $x_{i}$ なら列 $i$ は左から右にたどられ、路は $a_{i,j}\to b_{i,j}$ を含むので、これを $a_{i,j}\to c_{j}\to b_{i,j}$ に置き換える。リテラルが $\neg x_{i}$ なら列 $i$ は右から左で、路は $b_{i,j}\to a_{i,j}$ を含むので、$b_{i,j}\to c_{j}\to a_{i,j}$ に置き換える。どちらの辺も構成に含まれる。各 $c_{j}$ はちょうど一度挿入されるので、得られる路はハミルトン路である。
+
+**Step 2（寄り道は同じ対に戻る）.** 【主張：$s$ から $t$ へのハミルトン路 $P$ が $a_{i,j}\to c_{j}$ を含めば $c_{j}\to b_{i,j}$ も含み、$b_{i,j}\to c_{j}$ を含めば $c_{j}\to a_{i,j}$ も含む】 前半を示す。$P$ が $a_{i,j}\to c_{j}\to y$（$y\neq b_{i,j}$）を含むと仮定する。辺 $a_{i,j}\to c_{j}$ があるので $x_{i}$ は $C_{j}$ に肯定で現れ、否定では現れない。$b_{i,j}$ は $s,t$ でないので $P$ に前後の頂点をもつ。$b_{i,j}$ に入る辺の始点 $a_{i,j},d_{i,j},c_{j}$ のうち、$a_{i,j}$ と $c_{j}$ の $P$ での次の頂点は $b_{i,j}$ でないので、$b_{i,j}$ の前は $d_{i,j}$ である。$b_{i,j}$ から出る辺の終点は $a_{i,j},d_{i,j}$ で、$d_{i,j}$ はすでに通ったので、$b_{i,j}$ の次は $a_{i,j}$ である。こうして $P$ は $d_{i,j}\to b_{i,j}\to a_{i,j}\to c_{j}$ を含む。
+
+$j\ge2$ の場合、$d_{i,j-1}$ を考える。その前の頂点は $a_{i,j}$ か $b_{i,j-1}$ だが、$a_{i,j}$ の次は $c_{j}$ なので $b_{i,j-1}$ である。その次の頂点も $a_{i,j}$ か $b_{i,j-1}$ だが、$a_{i,j}$ の前は $b_{i,j}$ なので $b_{i,j-1}$ である。前と次が同じ頂点になり、$P$ が頂点を一度しか通らないことに反する。
+
+$j=1$ の場合、$d_{i,0}$ の前は $h_{i}$ か $a_{i,1}$、次は $a_{i,1}$ か $h_{i+1}$ だが、上と同じ理由で $a_{i,1}$ は除かれ、$P$ は $h_{i}\to d_{i,0}\to h_{i+1}$ を含む。すると右端 $d_{i,k}$（$k\ge1$ なので $d_{i,0}$ と異なる）の前は $h_{i}$ か $b_{i,k}$ だが $h_{i}$ の次は $d_{i,0}$ なので $b_{i,k}$、次は $b_{i,k}$ か $h_{i+1}$ だが $h_{i+1}$ の前は $d_{i,0}$ なので $b_{i,k}$ となり、やはり矛盾する。後半は、列の左右（$a$ と $b$、$d_{i,j-1}$ と $d_{i,j}$、左端と右端）を入れ替えた同じ議論で示せる。
+
+**Step 3（路の形）.** 【主張：ハミルトン路 $P$ から各寄り道 $u\to c_{j}\to u'$ を辺 $u\to u'$ に置き換えた路 $P'$ は、$i=1,\dots,m$ の順に、$h_{i}$ から列 $i$ の一端に入り、列 $i$ を端から端まで一方向にたどって他端から $h_{i+1}$ へ出る】 Step 2 から、寄り道は $a_{i,j}\to c_{j}\to b_{i,j}$ か $b_{i,j}\to c_{j}\to a_{i,j}$ の形で、置き換えた辺は列の辺なので $P'$ は $G$ の路であり、$c_{j}$ 以外の頂点をちょうど一度ずつ通る。$P'$ が $h_{i}$ に達した時点で通った頂点が $h_{1},\dots,h_{i}$ と列 $1,\dots,i-1$ のすべてであると仮定する（$i=1$ では $h_{1}=s$ だけ）。$P'$ の上では、列 $i$ の頂点に列の外から入る辺は $h_{i}$ からのものだけであり、$h_{i}$ の次は列 $i$ の端の一方である。列 $i$ を一度出ると、列 $i$ に戻る辺の始点 $h_{i}$ はもう使えないので、列 $i$ の頂点はすべて、出る前に通らなければならない。列の頂点は一本の道の形に並んでいるので、一端から入ってすべての頂点を一度ずつ通るには、端から順にたどるしかない（まだ通っていない頂点は、つねに今いる頂点の先に一続きに並ぶ）。他端から出る辺は $h_{i+1}$ へのものだけなので、$P'$ は次に $h_{i+1}$ に達し、仮定が $i+1$ について成り立つ。帰納法から主張が従う。
+
+**Step 4（路があるなら充足する）.** 【主張：$s$ から $t$ へのハミルトン路があれば、$\varphi$ は充足可能である】 Step 3 の $P'$ で列 $i$ を左から右にたどるとき $v(x_{i})\defeq1$、右から左のとき $v(x_{i})\defeq0$ と定める。各 $c_{j}$ は $P$ に現れ、Step 2 から寄り道 $a_{i,j}\to c_{j}\to b_{i,j}$ か $b_{i,j}\to c_{j}\to a_{i,j}$ に含まれる。前者なら辺 $a_{i,j}\to c_{j}$ があるので $x_{i}$ は $C_{j}$ に肯定で現れ、$P'$ は $a_{i,j}\to b_{i,j}$ を含むので列 $i$ は左から右、すなわち $v(x_{i})=1$ で $C_{j}$ は真である。後者なら $\neg x_{i}$ が $C_{j}$ に現れ、列 $i$ は右から左なので $v(x_{i})=0$ で、やはり $C_{j}$ は真である。
+
+Step 1 と Step 4 から $\langle\varphi\rangle\in\mathrm{3SAT}\iff f(\langle\varphi\rangle)\in\mathrm{HAMPATH}$ であり（節を取り除く前処理は充足可能性を変えない）、HAMPATH は NP 完全である。
+
+::: hypcheck
+- **列の区切りの頂点 $d_{i,j}$**：Step 2 で、寄り道が別の対に戻ると $d_{i,j-1}$ の前後が同じ頂点になる、という矛盾を作るのに使った。区切りがないと、寄り道で別の列へ飛ぶ路が作れてしまう。
+- **同じ変数の肯定と否定を含む節の除去**：Step 2 で、$b_{i,j}$ から $c_{j}$ への辺がないこと（$b_{i,j}$ の出る辺が $a_{i,j},d_{i,j}$ だけであること）に使った。
+- **$k\ge1$**：Step 2 の $j=1$ の場合で、左端と右端が異なることに使った。
+- **路の向き**：Step 3 で、列への入り口が $h_{i}$ だけであることに使った。辺の向きを忘れた無向グラフでは、この議論はそのままでは通らない。
+:::
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 各節のリテラルの数は 3 である必要はない。節ごとに $c_{j}$ を一つ置き、現れるリテラルの数だけ寄り道の辺を加えれば、CNF の充足可能性からの還元になる。
+
+**変形と一般化.** 無向グラフのハミルトン路、ハミルトン閉路（すべての頂点を一度ずつ通って戻る閉路）、巡回セールスマン問題の判定版も NP 完全である。カープの 1972 年の論文（*Complexity of Computer Computations* 所収）が、ハミルトン閉路や彩色を含む 21 の問題の NP 完全性を示したことは、二次資料で確かめた（論文の本文は読んでいない。ここでは証明しない）。
+
+**高い視点から.** 菱形の部品は「スイッチ」で、列を右に流すか左に流すかが変数の値を表す。節の頂点は、流れの向きが合うときだけ立ち寄れる「駅」である。Step 2 の議論は、駅に寄った列車は同じ線路に戻らなければ必ずどこかの駅で立ち往生する、という形をしている。比喩で言えば、一筆書きという大域的な条件が、局所的な部品の配線によって論理式の充足という条件に翻訳されている。
+:::
+
+## 判定から最適化と探索へ {#comp:sec-mnp-search}
+
+NP 完全性は判定問題（答えが「はい」か「いいえ」）について述べたものである。次の命題は、判定問題が解ければ、最適な値と最適な解そのものも求まることを示す。以下、$\mathrm{VC}$ への問い合わせが一回 $1$ 段でできるとして手続きの段数を数える（すなわち $\mathrm{VC}$ を神託とする。\ref{comp:oracle-tm} と同じ考え方）。$G-v$ は $G$ から頂点 $v$ とそれに接する辺を取り除いたグラフ、$\tau(G)$ は $G$ の頂点被覆の大きさの最小値とする。
+
+::: proposition 最小頂点被覆の探索 {#comp:min-vc-search keywords="minimum vertex cover by binary search and self-reducibility using a VC decision oracle" index="二分探索（頂点被覆）|にぶんたんさくちょうてんひふく, 自己帰着|じこききゃく"}
+$N$ 頂点のグラフ $G$ について次が成り立つ。
+1. $\tau(G)$ は、$\mathrm{VC}$ への問い合わせ $O(\log(N+1))$ 回と多項式時間の計算で求まる。
+2. 大きさ $\tau(G)$ の頂点被覆は、$\mathrm{VC}$ への問い合わせ $O(N^{2})$ 回と多項式時間の計算で求まる。
+3. とくに $\mathrm{P}=\mathrm{NP}$ なら、最小の頂点被覆は多項式時間で求まる。
+:::
+
+::: proof
+**Step 1（単調性）.** 【主張：$0\le k\le N$ について、$\langle G,k\rangle\in\mathrm{VC}\iff k\ge\tau(G)$】 $\langle G,k\rangle\in\mathrm{VC}$ なら大きさ $k$ の頂点被覆があるので $k\ge\tau(G)$ である。逆に $\tau(G)\le k\le N$ なら、大きさ $\tau(G)$ の頂点被覆に頂点を $k-\tau(G)$ 個加えたものも頂点被覆である（どの辺も、元の被覆の頂点で覆われたままである）。
+
+**Step 2（二分探索）.** 【主張：1 が成り立つ】 全頂点の集合は頂点被覆なので $\tau(G)\le N$ である。区間 $[\mathit{lo},\mathit{hi}]$ を $[0,N]$ から始め、$\mathit{lo}<\mathit{hi}$ の間、$\mathit{mid}\defeq\lfloor(\mathit{lo}+\mathit{hi})/2\rfloor$ について $\langle G,\mathit{mid}\rangle\in\mathrm{VC}$ を問い合わせ、「はい」なら $\mathit{hi}\defeq\mathit{mid}$、「いいえ」なら $\mathit{lo}\defeq\mathit{mid}+1$ とする。Step 1 から、つねに $\tau(G)\in[\mathit{lo},\mathit{hi}]$ が保たれる。区間の長さは一回でほぼ半分以下になるので、$O(\log(N+1))$ 回で $\mathit{lo}=\mathit{hi}=\tau(G)$ となる。
+
+**Step 3（一つずつ決める）.** 【主張：2 が成り立つ】 1 で $k^{\ast}\defeq\tau(G)$ を求め、$H\defeq G$, $k\defeq k^{\ast}$, $S\defeq\varnothing$ から始めて、$k\ge1$ の間、次を繰り返す：$H$ の頂点 $v$ を順に試し、$\langle H-v,k-1\rangle\in\mathrm{VC}$ となる最初の $v$ について $S\defeq S\cup\{v\}$, $H\defeq H-v$, $k\defeq k-1$ とする。不変条件「$\tau(H)=k$、かつ $H$ の任意の頂点被覆 $C$ について $S\cup C$ は $G$ の頂点被覆、かつ $\lvert S\rvert=k^{\ast}-k$」を示す。初めは成り立つ。$k\ge1$ のとき、$H$ の大きさ $k$ の頂点被覆 $C_{0}$ の元 $u$ をとると、$C_{0}\setminus\{u\}$ は $H-u$ の頂点被覆なので $\langle H-u,k-1\rangle\in\mathrm{VC}$ であり、試す $v$ は必ず見つかる。見つかった $v$ について、$H-v$ の頂点被覆 $C$ に $v$ を加えれば $H$ の頂点被覆になるので $\tau(H)\le\tau(H-v)+1$ であり、$\tau(H-v)\le k-1$ と合わせて $\tau(H-v)=k-1$ となる。また $H-v$ の頂点被覆 $C$ について $S\cup\{v\}\cup C$ は $S\cup(C\cup\{v\})$ であり、$C\cup\{v\}$ は $H$ の頂点被覆なので $G$ の頂点被覆である。ゆえに不変条件は保たれる。$k$ は一回ごとに $1$ 減るので $k^{\ast}\le N$ 回で $k=0$ となり、そのとき $\tau(H)=0$ なので $H$ には辺がなく、$\varnothing$ は $H$ の頂点被覆である。不変条件から $S$ は $G$ の頂点被覆で、$\lvert S\rvert=k^{\ast}=\tau(G)$ である。問い合わせは一回の繰り返しで高々 $N$ 回なので、全体で $O(N^{2})$ 回である。
+
+**3.** $\mathrm{P}=\mathrm{NP}$ なら $\mathrm{VC}\in\mathrm{NP}=\mathrm{P}$ なので、各問い合わせを多項式時間の判定で置き換えればよい。問い合わせる $\langle H-v,k-1\rangle$ の長さは $\langle G\rangle$ の長さの多項式で抑えられるので、全体も多項式時間である。
+
+::: hypcheck
+- **単調性（Step 1）**：Step 2 で、二分探索が正しく $\tau(G)$ に収束することに使った。大きさ「ちょうど $k$」の被覆が「$k$ 以下」と同値であることがここで効いている。
+- **$H-v$ も VC の入力であること（自己帰着性）**：Step 3 で、部分問題を同じ判定問題で問えることに使った。
+- **最初に $\tau(G)$ を求めること**：Step 3 の不変条件 $\tau(H)=k$ の出発点に使った。
+:::
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 頂点被覆である必要はない。NP 完全な問題は互いに多項式時間で還元できるので、SAT の判定ができれば充足する付値が、CLIQUE の判定ができれば最大のクリークが、同じように「一つずつ決めて残りを判定で確かめる」方法で求まる（充足する付値については \see{comp:sat-extension-language} も見よ）。
+
+**変形と一般化.** 最小値を求める問題は、判定問題よりも難しく見えるが、Step 2 の二分探索により、問い合わせの回数は答えの桁数（$\log N$）程度で済む。一般に、値の範囲が $2^{p(n)}$ 以下の最適化問題は、判定版への $p(n)+1$ 回程度の問い合わせで解ける。
+
+**高い視点から.** 判定問題が解ければ探索問題も解ける、という性質を**自己帰着性**という。NP 完全な問題は自己帰着性をもつので、「答えがあるかどうか」と「答えを見つけること」は多項式の差しかない。比喩で言えば、宝が埋まっているかどうかを教えてくれる占い師がいれば、地図を半分ずつ区切って尋ねることで、宝の場所そのものを突き止められる。
+:::
+
+## 問題 {#comp:sec-mnp-problems}
+
+::: problem {#comp:prob-4color}
+$4\mathrm{COLOR}\defeq\{\langle G\rangle:G\text{ は 4 色で正しく彩色できる}\}$ が NP 完全であることを、\ref{comp:3color-complete} から導け。
+:::
+
+::: solution
+証明書を色の割り当てとすれば、各辺の両端の色を比べるだけなので $4\mathrm{COLOR}\in\mathrm{NP}$ である。3COLOR $\le_{\mathrm{P}}$ 4COLOR を示す。$G$ に新しい頂点 $z$ を加え、$z$ を $G$ のすべての頂点と結んだグラフを $G^{+}$ とする。$G$ が 3 色で塗れるなら、$z$ に第 4 の色を塗れば $G^{+}$ が 4 色で塗れる。逆に $G^{+}$ が 4 色で塗れるなら、$G$ の頂点はすべて $z$ と結ばれているので $z$ の色を使わず、残りの 3 色で $G$ が正しく塗られている。$G\mapsto G^{+}$ は多項式時間で計算できるので、3COLOR の NP 完全性（\ref{comp:3color-complete}）から 4COLOR も NP 完全である。
+:::
+
+::: problem {#comp:prob-hamcycle}
+有向グラフ $G$ に、すべての頂点をちょうど一度ずつ通って出発点に戻る有向閉路（**ハミルトン閉路**）があるかを問う言語 $\mathrm{HAMCYCLE}$ が NP 完全であることを、\ref{comp:hampath-complete} から導け。
+:::
+
+::: solution
+証明書を頂点の並びとすれば、辺の有無と各頂点が一度ずつ現れることを調べるだけなので $\mathrm{HAMCYCLE}\in\mathrm{NP}$ である。HAMPATH $\le_{\mathrm{P}}$ HAMCYCLE を示す。$\langle G,s,t\rangle$ から、新しい頂点 $z$ と辺 $t\to z$, $z\to s$ を加えた $G^{\ast}$ を作る。$G$ に $s$ から $t$ へのハミルトン路があれば、それに $t\to z\to s$ をつなげて $G^{\ast}$ のハミルトン閉路が得られる。逆に $G^{\ast}$ のハミルトン閉路は $z$ を通り、$z$ に入る辺は $t\to z$、出る辺は $z\to s$ だけなので、閉路は $t\to z\to s$ を含む。閉路から $z$ を除くと、$s$ から始まり $t$ で終わり、$G$ のすべての頂点を一度ずつ通る路が残る。$G\mapsto G^{\ast}$ は多項式時間で計算できる（$s=t$ の入力は、頂点が一つのときに限り HAMPATH に属するので、直接判定して固定の元か非元を出力する）。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
