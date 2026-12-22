@@ -330,7 +330,7 @@
 | HO4 | 08 L225 補足（細部は省く） | 向き付け不可能な場合も二重被覆の不変形式でホッジの定理が成り立つ | B | 1–2p | 正しい **済（2026-12-22、gl:hodge-nonorientable, mfd:orientation-cover-forms）** |
 | HO5 | 08 L227 同 | ケーラー多様体のホッジ分解、楕円型複体のコホモロジーは有限次元 | C | — | 正しい **済（2026-12-22、gl:kahler-hodge-decomposition, gl:elliptic-complex-hodge）** |
 | HC1 | 09-hodge-consequences L75 補足 | レフシェッツ双対性 | C | 境界値問題の系列 | 正しい |
-| HC2 | 09 L77 同 | 星作用素の同型とキャップ積の同型の一致。セール双対性 | C | — | 正しい |
+| HC2 | 09 L77 同 | 星作用素の同型とキャップ積の同型の一致。セール双対性 | C | — | 正しい **一部（2026-12-22、セール双対性 gl:serre-duality-dolbeault は済。星作用素とキャップ積の同型の一致は残る）** |
 | HC3 | 09 L117 補足 | 符号数作用素の指数は符号数 | C | — | 正しい **済（2026-12-22、gl:signature-operator-index（ほかに gl:manifold-signature, gl:selfdual-harmonic-signature, gl:）** |
 | HC4 | 09 L119 同 | ガウス–ボネ–チャーン、アティヤ–シンガー | C | — | 正しい |
 | HC5 | 09 L185 例の補足 | リッチ曲率が正なら $b_1=0$（ボホナーの方法） | B | ボホナーの公式、3p | 正しい **済（2026-12-22、gl:bochner-vanishing（ほかに gl:bochner-formula, gl:bochner-integral, gl:bo-divergen）** |
