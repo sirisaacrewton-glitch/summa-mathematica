@@ -319,7 +319,7 @@
 | EH11 | 06-spectral-theory L95 補足 | 楕円性を保つ変形で指数は不変。閉リーマン面のコーシー–リーマン作用素の指数（リーマン–ロッホ）。境界にはロパチンスキー–シャピロ条件 | B／C | 指数の不変性は B（EH9）、リーマン–ロッホと境界は C | 正しい **済（2026-12-22、fa:fr-elliptic-lower-order, fa:fr-elliptic-homotopy への参照）** |
 | EH12 | 06 L97 同 | アティヤ–シンガーの指数定理 | C | — | 正しい |
 | EH13 | 06 L192 スペクトル分解の補足 | ワイルの漸近公式 $N(\lambda)\sim(2\pi)^{-n}\omega_n\operatorname{vol}(M)\lambda^{n/2}$ | B | ミニマックス＋ディリクレ–ノイマンの挟み込み、またはトーラスとの比較、5p | 正しい **済（2026-12-22、ワイルの漸近公式（02-elliptic-hodge/15-weyl-law））** |
-| EH14 | 06 L192 同 | 等長でないのに同じスペクトルをもつ 16 次元平坦トーラス（ミルナー） | C／D | 偶ユニモジュラー格子 $E_8\oplus E_8$ と $D_{16}^+$ | 正しい |
+| EH14 | 06 L192 同 | 等長でないのに同じスペクトルをもつ 16 次元平坦トーラス（ミルナー） | C／D | 偶ユニモジュラー格子 $E_8\oplus E_8$ と $D_{16}^+$ | 正しい **済（2026-12-22、gl:milnor-isospectral-tori（ほかに gl:flat-torus-lattice, gl:flat-torus-covering, gl:flat-toru）** |
 | ES1 | 07-spectral-examples L41 hypcheck | 補間で、すべての $s\ge0$ で $H^s$ ノルムが固有値の重みで表される | B | 複素補間、3p | 正しい。範囲の注記で A ではない **済（2026-12-22、gl:spectral-sobolev-real）** |
 | ES2 | 07 L138 球面調和関数の補足 | $S^n$ の固有値 $l(l+n-1)$、固有空間の次元 $\binom{n+l}{n}-\binom{n+l-2}{n}$ | B | $S^2$ の補題の一般化、2p | 正しい（確かめた） **済（2026-12-22、S^n の球面調和関数（17-spherical-harmonics-higher））** |
 | ES3 | 07 L185 補足 | リヒネロヴィッツ $\lambda_1\ge nK$、チーガーの不等式 $\lambda_1\ge h^2/4$ | B | ボホナーの公式 3p。チーガーは余面積が要り C 寄り | 正しい **済（2026-12-22、gl:lichnerowicz）** |
@@ -331,7 +331,7 @@
 | HO5 | 08 L227 同 | ケーラー多様体のホッジ分解、楕円型複体のコホモロジーは有限次元 | C | — | 正しい **済（2026-12-22、gl:kahler-hodge-decomposition, gl:elliptic-complex-hodge）** |
 | HC1 | 09-hodge-consequences L75 補足 | レフシェッツ双対性 | C | 境界値問題の系列 | 正しい |
 | HC2 | 09 L77 同 | 星作用素の同型とキャップ積の同型の一致。セール双対性 | C | — | 正しい |
-| HC3 | 09 L117 補足 | 符号数作用素の指数は符号数 | C | — | 正しい |
+| HC3 | 09 L117 補足 | 符号数作用素の指数は符号数 | C | — | 正しい **済（2026-12-22、gl:signature-operator-index（ほかに gl:manifold-signature, gl:selfdual-harmonic-signature, gl:）** |
 | HC4 | 09 L119 同 | ガウス–ボネ–チャーン、アティヤ–シンガー | C | — | 正しい |
 | HC5 | 09 L185 例の補足 | リッチ曲率が正なら $b_1=0$（ボホナーの方法） | B | ボホナーの公式、3p | 正しい **済（2026-12-22、gl:bochner-vanishing（ほかに gl:bochner-formula, gl:bochner-integral, gl:bo-divergen）** |
 | HC6 | 09 L187 同 | 閉リーマン面の調和 1 形式 ↔ 正則 1 形式（$h\mapsto h+i\star h$） | B | 1–2p | 正しい **済（2026-12-22、cx:harmonic-split, cx:conformal-metric.1, cx:genus-holomorphic-differentials への参照）** |
