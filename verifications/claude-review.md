@@ -1969,3 +1969,34 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 02-algebra/04-associative-rings/02-noncommutative-rings/03-wedderburn-artin.html ― 2026-12-22 ― 選択公理の判定：simple-artinian を（AC）→（DC）（Step 3 を有限個の直和に帰着して書き直し、hypcheck 追加）。semisimple-algebra-closed の（AC）を外し hypcheck 追加。記法の選択公理を更新。
 - 02-algebra/06-homological-algebra/01-abelian-categories/05-freyd-mitchell.html ― 2026-12-22 ― 選択公理の判定：small-abelian-subcategory の（AC）を外し、Step 1 をスコットのトリック（ランク最小の核・余核・双積をすべて加える）で書き直した。hypcheck 追加。記法の選択公理を更新。
 - 05-geometry-topology/01-general-topology/05-advanced-properties/07-rationals-characterization.html ― 2026-12-22 ― 選択公理の判定：sierpinski-q の（AC）を外した（列挙と距離を一つ固定すれば構成は一意、引用するカントールの定理 model:cantor-dlo も ZF）。記法・hypcheck を更新。
+- 02-algebra/05-field-theory/02-galois-theory/02-fundamental-theorem.html ― 2026-12-22 ― 選択公理の判定：ページ全体 ZF。Step 6 を正規性から直接 σ(M)=M を示す形に書き換え（代数的閉体なし）。推進定理の Ω は前提（L,F を含む体があれば足りる）
+- 02-algebra/05-field-theory/02-galois-theory/03-cyclotomic.html ― 2026-12-22 ― 選択公理の判定：「使わない（ZF）」に明記
+- 02-algebra/05-field-theory/02-galois-theory/04-norm-kummer.html ― 2026-12-22 ― 選択公理の判定：ページ全体 ZF（Ω は前提）。fld:root-multiplicity の証明を fld:separable-root-count に置き換え、fld:norm-trace-tower の証明を τ の延長の数え上げ（Ω の自己同型への延長なし）に書き換え。Ω を有限次分解体に置き換えられるので Ω を含まない主張（trace-conjugates 1・3、trace-separable、tower、hilbert-90）は Ω なしで ZF
+- 02-algebra/05-field-theory/02-galois-theory/05-solvability.html ― 2026-12-22 ― 選択公理の判定：Ω の存在だけ。それ以外 ZF と明記
+- 02-algebra/05-field-theory/02-galois-theory/06-discriminant.html ― 2026-12-22 ― 選択公理の判定：ZF と明記
+- 02-algebra/05-field-theory/02-galois-theory/07-constructions.html ― 2026-12-22 ― 選択公理の判定：ZF と明記（正規閉包・原始元定理も ZF）
+- 02-algebra/05-field-theory/03-advanced-galois-theory/01-galois-connection.html ― 2026-12-22 ― 選択公理の判定：ZF と明記
+- 02-algebra/05-field-theory/03-advanced-galois-theory/02-etale-algebras.html ― 2026-12-22 ― 選択公理の判定：K̄ の存在だけ（etale-closure の係数拡大は埋め込みも）。etale-equivalent Step 3 の単射性を A の有限基底で示し K̄ の基底を不要に。galois-tensor は ZF
+- 02-algebra/05-field-theory/03-advanced-galois-theory/03-grothendieck-galois.html ― 2026-12-22 ― 選択公理の判定：fld:split-etale の数え上げを K̄ でなく L の中で行う形に書き換え、ページ全体 ZF
+- 02-algebra/05-field-theory/04-transcendental-extensions/02-separably-generated.html ― 2026-12-22 ― 選択公理の判定：ZF と明記
+- 02-algebra/03-commutative-algebra/03-integral-valuation/04-integral-closure-finiteness.html ― 2026-12-22 ― 選択公理の判定：noether-finiteness ZF（Step 3 を分解体の中で）、integral-closure-finite.3 は pid-torsion-free-free を通して DC（ユークリッド環なら ZF）を追記
+- 05-geometry-topology/03-algebraic-geometry/03-morphisms-differentials/04-nonsingular-differentials.html ― 2026-12-22 ― 選択公理の判定：kahler-zero-field・coefficient-field-square-zero・cotangent-differentials（Step 3・4 を m/m² 値の導分で左逆を作る形に書き換え、基底の延長を除去）・jacobian-differentials を ZF に（AC 除去）。free-locus-open に（DC）と hypcheck を追加。regular-iff-free の hypcheck を次元論に
+- 05-geometry-topology/03-algebraic-geometry/03-morphisms-differentials/01-kahler-differentials.html ― 2026-12-22 ― 選択公理の判定：原始元定理が ZF になったので注記を更新
+- 05-geometry-topology/03-algebraic-geometry/01-varieties/06-nonsingular.html ― 2026-12-22 ― 選択公理の判定：AC の出どころを次元論・正則局所環・ヤコビアン判定法に限定（体論の引用は ZF）
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/03-properties.html ― 2026-12-22 ― 選択公理の判定：tensor-separable-reduced の AC は ring:nilradical のみ（原始元定理は ZF）
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/02-extensions.html ― 2026-12-22 ― 選択公理の判定：クラスナーの補題の M・基本定理・正規閉包が ZF であることを追記
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/03-unramified-ramified.html ― 2026-12-22 ― 選択公理の判定：体論の引用（normal-equivalent など）が ZF であることを追記
+- 02-algebra/04-associative-rings/02-noncommutative-rings/07-wedderburn-principal.html ― 2026-12-22 ― 選択公理の判定：ZF（有限次元なので根基・ウェダーバーン＝アルティンは ZF、nil-in-radical・原始元定理 ZF）を明記
+- 02-algebra/04-associative-rings/03-central-simple-algebras/05-crossed-products.html ― 2026-12-22 ― 選択公理の判定：ZF と明記
+- 01-foundations/06-category-theory/09-topos-theory/09-etale-site.html ― 2026-12-22 ― 選択公理の判定：cat:grothendieck-galois-infinite と cat:etale-sheaves-field に（AC）（制限 G→Gal(N/K) の全射性＝finite-galois-exhaustion.3 を Step 1〜3 で使う。Ω/K 有限次・Ω 可算で数え上げ固定なら ZF）。連続 G 集合の層の部分は ZF
+- 02-algebra/03-commutative-algebra/05-dedekind-domains/08-local-global.html ― 2026-12-22 ― 選択公理の判定：fp-locally-free-projective と projective-rank-locally-constant の hypcheck に、projective-characterization を 1⇒3 と有限階数の自由加群の 4⇒1 だけで使う（有限個の選択、ZF）ことを明記。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/05-quasi-coherent.html ― 2026-12-22 ― 選択公理の判定：局所自由層の hypcheck に、Step 3 の 4⇒1 は有限階数の自由加群なので ZF と明記（AC の他の源は残る）。
+- 01-foundations/06-category-theory/07-operads/07-infinite-loop.html ― 2026-12-22 ― 選択公理の判定：hypcheck に、4⇒1 は R^3 の直和因子なので有限個の選択と明記。
+- 01-foundations/06-category-theory/06-enriched-rigid/04-rigid-pivotal.html ― 2026-12-22 ― 選択公理の判定：記法の欄に、bimodule-duals は 1⇒3 だけを使う（ZF）と明記。
+- 01-foundations/06-category-theory/02-monoidal-categories/11-symmetric-monoidal-closed.html ― 2026-12-22 ― 選択公理の判定：記法の欄に、dualizable-modules は 1⇒3 と有限階数の 4⇒1 だけ（ZF）と明記。
+- 01-foundations/06-category-theory/10-model-categories/01-lifting.html ― 2026-12-22 ― 選択公理の判定：mc-module-wfs に（AC）。AC は Step 2（R^{(Y)} の 4⇒1）だけで、持ち上げ部分（Step 1）は ZF と hypcheck を訂正（従来は σ,t が自由加群の射影性に依ると誤記）。
+- 01-foundations/06-category-theory/10-model-categories/06-chain-complexes.html ― 2026-12-22 ― 選択公理の判定：記法の欄を訂正（AC は分解のコファイブレーション性＝自由加群の 4⇒1、持ち上げは DC で自由加群を通らない）。chain-lifting に（DC）、factor-1・factor-2・chain-model・chain-ho・base-change に（AC）、chain-homotopy の 3 に（選択公理を使う）。factor-1 に hypcheck を新設（1：AC、2：CC）、factor-2 の hypcheck「使わない」を Step 3 で AC に訂正、chain-model の hypcheck に AC 項目を追加。
+- 05-geometry-topology/03-algebraic-geometry/03-morphisms-differentials/05-smooth-etale.html ― 2026-12-22 ― 選択公理の判定：ag:unramified-criterion の依存元を訂正（ag:cotangent-differentials・ag:kahler-zero-field は ZF。AC は Step 1 の ag:differentials-affine.2＝スキームの基本結果を通して残る）。記法の欄と hypcheck を更新。
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/03-galois-ideles.html ― 2026-12-22 ― 選択公理の判定：fld:norm-trace-embeddings が ZF になったので、記法の欄の回避策を「ZF で示してある（Ω は分解体に置換可、ガロアなら L 自身）」に簡略化。hypcheck の直接の確かめ（数学）は残し、前置きだけ変更。
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/04-ramification-discriminant.html ― 2026-12-22 ― 選択公理の判定：fld:trace-conjugates.3 が ZF になったので、記法の欄と nt:dedekind-discriminant の hypcheck の回避策（有限体で Ω を R_i に置換）を削り、「ZF で示してある」に簡略化。
+- 01-foundations/06-category-theory/10-model-categories/07-exercises.html ― 2026-12-22 ― 選択公理の判定：AC の出所を訂正（cat:mc-chain-trivial-fibration は ZF。AC は cat:mc-chain-model・cat:mc-chain-base-change が分解の補題（自由加群の射影性）と持ち上げ（DC）を通して使う）。
