@@ -1800,25 +1800,25 @@
 | SN8 | 04 | 一般の A で P^n_A → Spec A が普遍的に閉（中山の補題による証明） | B | 残 **済（2026-12-22、ag:projective-space-proper）** |
 | SN9 | 04 | 実効的な零点定理（次数の評価） | C | 残 |
 | SN10 | 04 | 「コンパクト連結複素多様体上の正則関数は定数」（似た定理） | C（複素解析） | 残 |
-| SN11 | 04 | 局所整域なら付値環でなくても一意性が成り立つ（hypcheck） | B（同じ証明で済むと本文に書いてある） | 本文で根拠あり |
+| SN11 | 04 | 局所整域なら付値環でなくても一意性が成り立つ（hypcheck） | B（同じ証明で済むと本文に書いてある） | 本文で根拠あり **済（2026-12-22、ag:valuative-separated-local-domain）** |
 | SN12 | 05 | 一般の O_X 加群ではアフィン上でも Γ が完全でない | B（反例の構成） | 残 **済（2026-12-22、ag:gamma-not-exact-non-qc）** |
 | SN13 | 05 | 一般のスキームで閉部分スキーム ⇔ 準連接なイデアル層 | B（アフィンの定理を貼り合わせる。1 ページ程度） | 残 **済（2026-12-22、ag:closed-subschemes-ideal-sheaves）** |
 | SN14 | 05 | 準コンパクト・準分離な射による準連接層の順像は準連接 | B | 残 **済（2026-12-22、ag:qc-pushforward）** |
 | SN15 | 05 | 準連接層の圏はグロタンディーク圏（移入的分解が使える） | C | 残 |
 | SN16 | 05 | ガブリエルの再構成定理（とその拡張） | C | 残 |
 | SN17 | 05 | セール FAC（1955）・岡・カルタンの歴史 | D | 残 |
-| SN18 | 05 | スワンの定理／アフィン上の局所自由層と有限生成射影加群の対応 | C／B | 残 |
+| SN18 | 05 | スワンの定理／アフィン上の局所自由層と有限生成射影加群の対応 | C／B | 残 **済（2026-12-22、ag:locally-free-projective-affine）** |
 | SN19 | 05 | 加群の圏はザリスキ位相についてスタック（高い視点） | C | 残 |
 | SN20 | 06 | 次数付き加群の層 $\widetilde{M}$ の茎と $D_{+}(f)$ 上の形、準連接性（ねじれ層の性質の証明が依存） | A | 済（2026-12-05、補題 ag:graded-tilde-local） |
 | SN21 | 06 | A=k のとき Proj k[x] の閉点 ⇔ P^n の点、射影多様体 ⇔ Proj S/p の閉点 | B（零点定理） | 残 **済（2026-12-22、ag:projective-space-closed-points）** |
 | SN22 | 06 | S が S₁ の有限個で生成されれば Proj S → Spec S₀ は固有 | B（SN2 による） | 残 **済（2026-12-22、ag:proj-proper）** |
 | SN23 | 06 | 全射な次数付き準同型 S→T で Proj T → Proj S は閉埋め込み、P^n_A の閉部分スキームは Proj A[x]/I | B | 残 **済（2026-12-22、ag:proj-closed-immersion, ag:closed-subschemes-projective-space）** |
 | SN24 | 06 | ハーツホーンと EGA の射影的な射の定義の一致範囲 | C | 残 |
-| SN25 | 06 | P^n の普遍性（可逆層と生成する切断の組） | B（φ^* の定義が要る。別ページ候補） | 残 |
+| SN25 | 06 | P^n の普遍性（可逆層と生成する切断の組） | B（φ^* の定義が要る。別ページ候補） | 残 **済（2026-12-22、ag:pullback-module, ag:pullback-basic, ag:projective-space-universal）** |
 | SN26 | 06 | P(1,1,2) の O(1) は可逆でない（hypcheck） | B | 残 **済（2026-12-22、ag:twisting-not-invertible）** |
 | SN27 | 06 | 相対 Proj・爆発 | C | 残 |
-| SN28 | 06 | セールの定理（F(n) は n≫0 で大域切断で生成される） | B（1〜2 ページ。別ページ候補） | 残 |
-| SN29 | 06 | Γ_*(F) から F が復元される | B | 残 |
+| SN28 | 06 | セールの定理（F(n) は n≫0 で大域切断で生成される） | B（1〜2 ページ。別ページ候補） | 残 **済（2026-12-22、ag:twisted-sheaf, ag:twist-local-form, ag:twist-extension, ag:serre-global-gener）** |
+| SN29 | 06 | Γ_*(F) から F が復元される | B | 残 **済（2026-12-22、ag:gamma-star, ag:graded-tilde-twist, ag:gamma-star-recovers）** |
 | SO1 | 07 | $\mathcal{L}(D)$ が可逆層で代表によらず、$\mathcal{L}(D)\cdot\mathcal{L}(D')=\mathcal{L}(D+D')$（ag:picard-group。ag:cacl-pic が依存） | A | 済（2026-12-05、定義の中に理由を書いた） |
 | SO2 | 07 | $\mathbb{P}^{n}_{k}$ は局所分解的（ag:pic-projective-space） | A | 済（2026-12-05、一意分解環の局所化で示し、ring:regular-ufd への依存を外した） |
 | SO3 | 07 | $\mathcal{L}(D)\otimes\mathcal{L}(D')\cong\mathcal{L}(D+D')$ で ag:cacl-pic は群の同型（注意「群の構造」） | B | 残（層のテンソル積が未定義。別ページ候補） **済（2026-12-22、ag:sheaf-tensor-product, ag:sheaf-tensor-basic, ag:pic-cocycle, ag:dual-invertib）** |
