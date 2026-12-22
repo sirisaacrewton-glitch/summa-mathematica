@@ -51,12 +51,12 @@
 
 | # | 位置 | 主張 | 区分 | 道具・分量 | 確度 |
 |---|---|---|---|---|---|
-| BU1 | L84 衝撃波の補足 | 粘性バーガース方程式の $\varepsilon\to0$ の極限はエントロピー解 | C | コール–ホップ変換＋ラプラスの方法 | 正しい |
+| BU1 | L84 衝撃波の補足 | 粘性バーガース方程式の $\varepsilon\to0$ の極限はエントロピー解 | C | コール–ホップ変換＋ラプラスの方法 | 正しい **済（2026-12-22、pde:burgers-vanishing-viscosity）** |
 | BU2 | L86 同 | 圧縮性オイラー方程式も有限時間で壊れうる | C | — | 正しい |
-| BU3 | L225–233 `::: fact` pde:entropy-uniqueness | 有界な初期値のバーガース方程式のエントロピー解の存在と一意性（ラックス／オレイニクの条件） | C | ラックス–オレイニクの公式（Evans 第3章）、8p 程度 | 正しい。問題 L317 は条件 .1 の定義だけを使い、定理には依存しない |
-| BU4 | L237 弱解の補足 | 多次元のスカラー保存則のエントロピー解の一意性（クルジコフ） | C | — | 正しい |
+| BU3 | L225–233 `::: fact` pde:entropy-uniqueness | 有界な初期値のバーガース方程式のエントロピー解の存在と一意性（ラックス／オレイニクの条件） | C | ラックス–オレイニクの公式（Evans 第3章）、8p 程度 | 正しい。問題 L317 は条件 .1 の定義だけを使い、定理には依存しない **一部（2026-12-22、pde:entropy-well-posed。オレイニク条件の弱解の一意性は未証明）** |
+| BU4 | L237 弱解の補足 | 多次元のスカラー保存則のエントロピー解の一意性（クルジコフ） | C | — | 正しい **済（2026-12-22、pde:kruzhkov-contraction）** |
 | BU5 | L270 完全非線形の補足 | 非特性条件のもとで特性帯から $C^2$ の局所解（Evans 第3章） | B | pde:quasilinear-local-existence と同じ逆関数定理、4p | 正しい **済（2026-12-22、pde:fully-nonlinear-admissible, pde:fully-nonlinear-local-existence）** |
-| BU6 | L276 同 | 粘性解（クランドール–リオンス）、凸な $H(p)$ ではホップ–ラックスの公式 | C | — | 正しい |
+| BU6 | L276 同 | 粘性解（クランドール–リオンス）、凸な $H(p)$ ではホップ–ラックスの公式 | C | — | 正しい **済（2026-12-22、pde:viscosity-comparison, pde:hopf-lax-viscosity）** |
 
 ### 05-partial-differential-equations/01-classical/03-harmonic-functions.html
 
