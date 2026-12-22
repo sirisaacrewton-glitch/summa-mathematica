@@ -128,7 +128,7 @@ $X_{C},X_{D}\subset S$ を入力とする。
 
 ::: remark
 1. 計算量は CTL の論理式の大きさとモデルの大きさの**積**で、どちらについても線形である。実際の検証では $\lvert S\rvert$ が状態爆発で巨大になるので、状態の集合を二分決定図（BDD）で表し、\ref{logic:finite-fixpoint} のくり返しをそのまま集合の演算で行う**記号的モデル検査**（McMillan 1993）が使われる。このサイトでは扱わない。
-2. **公平性**：「無限回 $f$ を通る経路だけを考える」という制約（公平性制約）のもとでの CTL のモデル検査も、強連結成分を使って多項式時間（CTL の論理式・モデル・制約の個数の積の程度）でできることが知られている（Clarke–Emerson–Sistla 1986, Emerson–Lei 1986）。このサイトでは証明していない。
+2. **公平性**：「無限回 $f$ を通る経路だけを考える」という制約（公平性制約）のもとでの CTL のモデル検査も、多項式時間でできる（\ref{logic:fair-ctl-polynomial}）。文献では強連結成分を使って、CTL の論理式・モデル・制約の個数の積の程度の時間で行う方法が知られている（Clarke–Emerson–Sistla 1986, Emerson–Lei 1986）。
 3. LTL に対するモデル検査（「すべての経路で $\varphi$」の判定）は PSPACE 完全で（Sistla–Clarke 1985）、CTL* に対するモデル検査も PSPACE 完全であることが知られている（CTL* の充足可能性の判定が 2EXPTIME 完全であることとは別の問題である）。CTL が線形時間で済むのは、各部分論理式が状態の集合として独立に計算できる（経路の記憶が要らない）からである。
 :::
 
@@ -136,6 +136,83 @@ $X_{C},X_{D}\subset S$ を入力とする。
 **印をつけて広げる。** CheckEU は「ゴールから逆向きに、条件を満たす状態へ印を広げる」探索、CheckEG は「行き止まりを順に刈り取る」除去である。前者は最小不動点を下から（空集合から）積み上げ、後者は最大不動点を上から（$X_{C}$ から）削っている。\ref{logic:finite-fixpoint} のくり返しを素直に行うと各段で全体を見直すので $O(\lvert S\rvert\cdot(\lvert S\rvert+\lvert R\rvert))$ かかるが、変化した場所の周りだけを見直す（待ち行列）ことで線形になる。
 
 **高い視点：不動点の計算と束。** 状態の集合 $\mathcal{P}(S)$ は完備束で、CTL の各演算子はこの束の上の単調な写像の最小・最大の不動点である。モデル検査はこの束の中での不動点の計算であり、どの不動点も束の高さ（$\lvert S\rvert$）回のくり返しで求まる。最小と最大の不動点を入れ子にした一般の式（μ 計算）では、入れ子の深さに応じてくり返しが掛け算で増え、それをどう減らすかが μ 計算のモデル検査（パリティゲーム）の問題になる。
+:::
+
+## 公平性制約のもとでのモデル検査 {#logic:sec-ctlmc-fairness}
+
+実際の系では、「ある部品は無限に待たされることはない」といった仮定のもとで性質を確かめたいことが多い。そのような仮定を満たす経路だけを考えると、経路の量化子の意味が変わるが、検査はやはり多項式時間でできる。
+
+::: definition 公平な経路と公平な CTL {#logic:fair-ctl keywords="fairness constraints, fair paths, fair CTL operators E_f X, E_f U, E_f G" index="公平性制約|こうへいせいせいやく, 公平な経路|こうへいなけいろ"}
+有限のモデル $\mathcal{M}=(S,R,V)$ と、$S$ の部分集合の有限列 $\mathcal{F}=(F_{1},\dots,F_{k})$（$k\ge1$、**公平性制約**）をとる。経路 $\pi$ が**公平**であるとは、各 $i\le k$ について $\pi(n)\in F_{i}$ となる $n$ が無限個あることをいう。CTL の論理式に、論理式 $C,D$ から $\mathbf{E}_{f}\mathbf{X}C$, $\mathbf{E}_{f}(C\,\mathbf{U}\,D)$, $\mathbf{E}_{f}\mathbf{G}C$ を作る規則を加え、真理を次で定める。
+- $s\models\mathbf{E}_{f}\mathbf{X}C\iff$ $s$ からの公平な経路 $\pi$ で $\pi(1)\models C$ となるものがある。
+- $s\models\mathbf{E}_{f}(C\,\mathbf{U}\,D)\iff$ $s$ からの公平な経路 $\pi$ と $n$ で、$\pi(n)\models D$ かつ $i<n$ で $\pi(i)\models C$ となるものがある。
+- $s\models\mathbf{E}_{f}\mathbf{G}C\iff$ $s$ からの公平な経路 $\pi$ で、すべての $n$ で $\pi(n)\models C$ となるものがある。
+
+$\mathrm{Fair}\defeq\{s:s$ からの公平な経路がある$\}$ とおく。
+:::
+
+::: intuition
+「どの制約集合も無限回訪れる」経路だけを、存在の量化子が見るようにしたものである。有限の前置きをつけ替えても公平性は変わらないので、難しいのは「ずっと $C$」と公平性を同時に満たす経路を探す $\mathbf{E}_{f}\mathbf{G}$ だけで、そこを不動点で捕まえる。
+:::
+
+::: lemma 公平な EG の不動点による特徴づけ {#logic:fair-eg-fixpoint keywords="E_f G C is the greatest fixed point of C cap bigcap_i pre_exists E(C U (Z cap F_i))" index="公平な EG|こうへいないーじー"}
+$X_{C}\subset S$ とし、$X,Y\subset S$ について
+$$
+\mathrm{EU}(X,Y)\defeq\{s:s=s_{0}Rs_{1}R\cdots Rs_{n}\ (n\ge0)\text{ で }s_{n}\in Y\text{、}i<n\text{ で }s_{i}\in X\text{ となる列がある}\}
+$$
+とおく。写像
+$$
+\tau(Z)\defeq X_{C}\cap\bigcap_{i=1}^{k}\mathrm{pre}_{\exists}\bigl(\mathrm{EU}(X_{C},Z\cap F_{i})\bigr)
+$$
+は単調で、その最大の不動点は $P\defeq\{s:s$ からの公平な経路で、すべての位置が $X_{C}$ に属するものがある$\}$ に等しい。
+:::
+
+この補題の $\mathrm{EU}(X,Y)$ は列の存在で定めた集合で、$\tau$ は集合 $Z$ を、$C$ を満たしつつ各制約集合を通って $Z$ に戻れる状態の集合へ移す。
+
+::: proof
+**Step 1（単調性）.** 【主張：$Z\subset Z'$ なら $\tau(Z)\subset\tau(Z')$】 $\mathrm{EU}(X,Y)$ は $Y$ について単調で（同じ列が使える）、$\mathrm{pre}_{\exists}$ も単調なので、共通部分も単調である。
+
+**Step 2（$P$ は後不動点）.** 【主張：$P\subset\tau(P)$】 $s\in P$ とし、$\pi$ を $s$ からの公平な経路で、すべての位置が $X_{C}$ に属するものとする。$s=\pi(0)\in X_{C}$ である。各 $m$ について、$\pi$ の $m$ 以降の部分は $\pi(m)$ からの経路で、やはり公平（各 $F_{i}$ に無限回入ることは有限個の位置を除いても変わらない）で、すべての位置が $X_{C}$ に属するので、$\pi(m)\in P$ である。各 $i$ について、$\pi(n)\in F_{i}$ となる $n\ge1$ がある（無限個あるから）。列 $\pi(1),\dots,\pi(n)$ は、$\pi(n)\in P\cap F_{i}$、$1\le j<n$ で $\pi(j)\in X_{C}$ を満たすので、$\pi(1)\in\mathrm{EU}(X_{C},P\cap F_{i})$ であり、$sR\pi(1)$ から $s\in\mathrm{pre}_{\exists}(\mathrm{EU}(X_{C},P\cap F_{i}))$ である。よって $s\in\tau(P)$。
+
+**Step 3（後不動点は $P$ に含まれる）.** 【主張：$Y\subset\tau(Y)$ なら $Y\subset P$】 $S$ に順序を一つ固定し、選ぶ所ではいつも条件を満たす最初のもの（列については、長さが最小で、その中で辞書式に最初のもの）をとる。$y\in Y$ と $i$ について、$y\in\tau(Y)$ から、$yRt$ かつ $t\in\mathrm{EU}(X_{C},Y\cap F_{i})$ となる $t$ と、その列 $t=t_{0}R\cdots Rt_{n}$（$t_{n}\in Y\cap F_{i}$、$j<n$ で $t_{j}\in X_{C}$）がある。$y$ の後にこの列をつないだ $y,t_{0},\dots,t_{n}$ を**$i$ 番目の区間**とよぶ。$s\in Y$ を任意にとり、$y_{0}\defeq s$ から始めて、$y_{0}$ から 1 番目の区間をたどって $y_{1}\defeq t_{n}\in Y$ に着き、$y_{1}$ から 2 番目、…、$y_{k-1}$ から $k$ 番目、$y_{k}$ から再び 1 番目、と番号を $1,\dots,k$ の順にくり返して区間をつなぐ。各区間は $1$ 歩以上進むので、これで $s$ からの経路 $\pi$ が得られる。区間の始点 $y_{j}$ は $Y\subset\tau(Y)\subset X_{C}$ に属し、途中の $t_{j}$（$j<n$）は $X_{C}$ に、終点は $Y\subset X_{C}$ に属するので、$\pi$ のすべての位置は $X_{C}$ に属する。$i$ 番目の区間の終点は $F_{i}$ に属し、$i$ 番目の区間は無限回現れるので、$\pi$ は公平である。よって $s\in P$。
+
+**Step 4（結論）.** 【主張：$P$ は $\tau$ の最大の不動点】 Step 2 と単調性から $\tau(P)\subset\tau(\tau(P))$ で、Step 3 を $Y=\tau(P)$ に使うと $\tau(P)\subset P$。Step 2 と合わせて $P=\tau(P)$ であり、Step 3 からどの不動点も $P$ に含まれる。
+
+::: hypcheck
+- **単調性**：Step 4 で $\tau(P)$ が後不動点であることに使った。
+- **公平性の定義が「無限回」であること**：Step 2 で、$1$ 以降の位置にも $F_{i}$ の点があることと、後ろの部分も公平であることに使った。「少なくとも一回」に変えると後ろの部分が公平とは限らず、Step 2 が崩れる。
+- **$\mathrm{EU}$ の列を $Z\cap F_{i}$ で終わらせたこと**：Step 3 で、区間の終点から次の区間を始められる（終点が $Y$ に属する）ことに使った。$F_{i}$ だけで終わらせると、終点から先へ続けられるとは限らない。
+- **選択公理**：モデルが有限なので、順序で最初のものを選べば足りる。
+:::
+:::
+
+::: theorem 公平な CTL のモデル検査は多項式時間 {#logic:fair-ctl-polynomial keywords="model checking CTL with fairness constraints in polynomial time O(|F| k |S| (|S|+|R|))" index="公平性制約のもとでのモデル検査|こうへいせいせいやくのもとでのもでるけんさ" refname="公平な CTL のモデル検査の計算量"}
+有限のモデル $\mathcal{M}$、公平性制約 $(F_{1},\dots,F_{k})$、\ref{logic:fair-ctl} の演算子を含む論理式 $F$ について、$\llbracket F\rrbracket$ は $O(\lvert F\rvert\cdot k\cdot\lvert S\rvert\cdot(\lvert S\rvert+\lvert R\rvert))$ 回の基本操作で計算できる。
+:::
+
+::: intuition
+公平な $\mathbf{EG}$ は「$C$ の中で各制約集合を通って戻ってこられる」状態の最大の集合で、これは CheckEU を $k$ 回ずつ使うくり返しで、上から削って求まる。公平な $\mathbf{EX}$ と $\mathbf{EU}$ は、行き先を「そこから公平な経路が出る状態」に制限するだけで、ふつうの演算子に帰着する。
+:::
+
+::: proof
+**Step 1（列と経路）.** 【主張：CheckEU$(X,Y)$ は $\mathrm{EU}(X,Y)$ を $O(\lvert S\rvert+\lvert R\rvert)$ で返す】 返す集合を $Z$ とする。$Z\subset\mathrm{EU}(X,Y)$：$Z$ に入るのは $Y$ の元か、すでに $Z$ にある $t$ の前者 $s\in X$ だけで、$t\in\mathrm{EU}(X,Y)$ の列の前に $s$ をつければ $s$ の列になるので、入った順の帰納法で従う。$\mathrm{EU}(X,Y)\subset Z$：$s$ の列 $s_{0},\dots,s_{n}$ について、$j=n,n-1,\dots,0$ の順に $s_{j}\in Z$ を示す。$s_{n}\in Y\subset Z$ であり、$s_{j+1}\in Z$ なら $s_{j+1}$ はいつか $Q$ から取り出され、そのとき前者 $s_{j}\in X$ は（まだなら）$Z$ に加えられる。これは \ref{logic:ctl-eu-eg-correct.1} の証明 Step 1 と同じ議論である。計算量は \ref{logic:ctl-eu-eg-correct.3}。
+
+**Step 2（公平な EG）.** 【主張：$\llbracket\mathbf{E}_{f}\mathbf{G}C\rrbracket$ は $\llbracket C\rrbracket$ から $O(k\lvert S\rvert(\lvert S\rvert+\lvert R\rvert))$ で計算できる】 定義から $\llbracket\mathbf{E}_{f}\mathbf{G}C\rrbracket$ は \ref{logic:fair-eg-fixpoint} の $P$（$X_{C}=\llbracket C\rrbracket$）であり、$\tau$ の最大の不動点である。\ref{logic:finite-fixpoint.2} から、$Z'_{0}=S$ から $\tau$ を $\lvert S\rvert$ 回施せば求まる。$\tau(Z)$ の計算は、各 $i$ について $Z\cap F_{i}$（$O(\lvert S\rvert)$）、CheckEU（Step 1）、$\mathrm{pre}_{\exists}$（後続のリストの走査で $O(\lvert S\rvert+\lvert R\rvert)$）を行い、共通部分をとるので、$O(k(\lvert S\rvert+\lvert R\rvert))$ である。
+
+**Step 3（公平な EX と EU）.** 【主張：$\llbracket\mathbf{E}_{f}\mathbf{X}C\rrbracket=\mathrm{pre}_{\exists}(\llbracket C\rrbracket\cap\mathrm{Fair})$、$\llbracket\mathbf{E}_{f}(C\,\mathbf{U}\,D)\rrbracket=\mathrm{EU}(\llbracket C\rrbracket,\llbracket D\rrbracket\cap\mathrm{Fair})$、$\mathrm{Fair}=\llbracket\mathbf{E}_{f}\mathbf{G}\top\rrbracket$】 最後の等式は定義そのものである。EU について、⊂：公平な経路 $\pi$ と $n$ があれば、$\pi$ の $n$ 以降の部分は $\pi(n)$ からの公平な経路なので $\pi(n)\in\mathrm{Fair}$ で、列 $\pi(0),\dots,\pi(n)$ が条件を満たす。⊃：列 $s=s_{0}R\cdots Rs_{n}$（$s_{n}\in\llbracket D\rrbracket\cap\mathrm{Fair}$、$i<n$ で $s_{i}\models C$）と、$s_{n}$ からの公平な経路 $\rho$ をとる。$s_{0},\dots,s_{n-1}$ の後に $\rho$ をつないだものは $s$ からの経路で（$s_{n-1}Rs_{n}=\rho(0)$）、有限個の位置を前につけただけなので公平であり、位置 $n$ で $D$ が真、それより前で $C$ が真である。EX も同様で、$n=1$ の場合にあたる。
+
+**Step 4（全体）.** 【主張：主張の計算量で $\llbracket F\rrbracket$ が求まる】 \ref{logic:ctl-labelling} と同様に部分論理式を小さい順に処理する。ふつうの演算子は $O(\lvert S\rvert+\lvert R\rvert)$（\ref{logic:ctl-labelling} の証明 Step 2）。$\mathrm{Fair}$ は最初に一度 Step 2 で求めておく。公平な演算子は Step 2・3 から、$\mathbf{E}_{f}\mathbf{G}$ が $O(k\lvert S\rvert(\lvert S\rvert+\lvert R\rvert))$、$\mathbf{E}_{f}\mathbf{X}$ と $\mathbf{E}_{f}\mathbf{U}$ が $O(\lvert S\rvert+\lvert R\rvert)$ である。部分論理式は $\lvert F\rvert$ 個以下なので、合計は主張のとおりである。
+
+::: hypcheck
+- **$\mathrm{Fair}$ による制限**：Step 3 の ⊃ で、列の終点から公平な経路を延ばせることに使った。制限しないと、終点からの経路がすべて不公平な場合に誤る。
+- **最大の不動点を上から求めること**：Step 2 で \ref{logic:finite-fixpoint.2} を使った。$\tau$ の最小の不動点は一般に $P$ より小さい（たとえば $\varnothing$ は常に $\tau(\varnothing)=\varnothing$ を満たす）。
+- **有限性**：くり返しの回数を $\lvert S\rvert$ で抑えるのに使った。
+:::
+:::
+
+::: remark
+1. 上の計算量は、強連結成分を使う文献の方法（Step 2 の部分が $O(k(\lvert S\rvert+\lvert R\rvert))$ 程度になる）より $\lvert S\rvert$ 倍だけ粗いが、多項式であることには変わりない。強連結成分の計算はこのサイトでは扱っていない。
+2. 全称の公平な演算子は $\mathbf{A}_{f}\mathbf{X}C\defeq\neg\mathbf{E}_{f}\mathbf{X}\neg C$、$\mathbf{A}_{f}\mathbf{F}C\defeq\neg\mathbf{E}_{f}\mathbf{G}\neg C$ のように否定で定めれば、上の演算子に帰着する。
 :::
 
 ## 問題 {#logic:sec-ctlmc-problems}
