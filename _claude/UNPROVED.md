@@ -512,14 +512,14 @@
 | AX7 | 12 | コホモロジー版の比較定理 | B | **済（2026-12-22、at:cohomology-theory（定義）, at:cohomology-comparison-theorem）** |
 | AX8 | 12 | カントール集合の H0 | C | **済（2026-12-22、既に参照あり（以前の作業） への参照）** |
 | AX9 | 12 |  | D |  |
-| UI1 | 13 | ミルナー完全列 | C |  |
-| UI2 | 13 | 通常のコホモロジーで lim^1 が消える（理由は本文）/ UI3 C 望遠鏡とホモトピー余極限 | B |  |
+| UI1 | 13 | ミルナー完全列 | C | **済（2026-12-22、at:milnor-sequence）** |
+| UI2 | 13 | 通常のコホモロジーで lim^1 が消える（理由は本文）/ UI3 C 望遠鏡とホモトピー余極限 | B | **済（2026-12-22、at:milnor-sequence, at:cohomology-skeleton-iso, at:cohomology-comparison-infinite, at:coth）** |
 | UI4 | 13 | 有限加法性では一意性が保証されない | C |  |
 | UI5 | 13 |  | D |  |
 | KU1 | 14 | AW 写像とシャッフル写像を θ,ψ に | B | **済（2026-12-22、at:shuffle-map, at:shuffle-chain-map（新しい節 at:sec-ku-shuffle））** |
 | KU2 | 14 | プリズム作用素は q=1 のシャッフル写像 | B | **済（2026-12-22、at:prism-is-shuffle）** |
 | KU3 | 14 | 非輪状モデルでホモトピー不変性・カップ積 | B | **済（2026-12-22、at:acyclic-homotopy-invariance）** |
-| KU4 | 14 | 有限 CW なら AC なし（別ページ候補）/ KU5 C キュネットのスペクトル系列 | B |  |
+| KU4 | 14 | 有限 CW なら AC なし（別ページ候補）/ KU5 C キュネットのスペクトル系列 | B | **済（2026-12-22、at:finite-free-model, at:tensor-free-quasi-iso, at:kunneth-finite-cw（新しい節 at:sec-ku-finite）** |
 | KU6 | 14 | E∞ 余代数とスティーンロッド平方 | C | **済（2026-12-22、既に参照あり（以前の作業） への参照）** |
 | KU7 | 14 | χ(X×Y)=χ(X)χ(Y) は有限 CW の積が有限 CW であることに依存 | B | **済（2026-12-22、at:eilenberg-zilber の後の例 4）** |
 | MC1 | 15 | まつわり複体が球面・円板なら境界付き多様体 | B | **済（2026-12-22、at:vertex-link-disk-boundary）** |
@@ -530,7 +530,7 @@
 | MC7 | 15 | 二重懸垂定理 | C |  |
 | MC8 | 15 | 三角形分割の可能性 | C |  |
 | MC9 | 15 | 多様体の CW 構造 | C |  |
-| MC10 | 15 | 局所有限な複体への拡張 | B |  |
+| MC10 | 15 | 局所有限な複体への拡張 | B | **済（2026-12-22、at:locally-finite-complex, at:locally-finite-complex-basic, at:locally-finite-complex-mani）** |
 | MC11 | 15 |  | D |  |
 
 ### 01-foundations/04-set-theory/01-basics（2026-11-14 の見直しで作成）
