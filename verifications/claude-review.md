@@ -3286,3 +3286,131 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 05-geometry-topology/03-algebraic-geometry/04-duality-surfaces/02-dualizing-sheaf.html ― 2026-12-22 ― 選択公理の判定：ag:serre-duality-projective-space を（AC）から（超フィルター補題・DC）に（最後の h^r との一致だけ（AC））。Step 2 で cohomology-projective-space の 5 を引かず、cech-graded-twist と、その証明の Step 2・8 の複体の計算を引く形にした。記法の確認と hypcheck を更新。
 - 01-foundations/04-set-theory/10-descriptive-set-theory/03-analytic-sets.html ― 2026-12-22 ― 選択公理の判定：新しい補題 set:nn-closed-image（N^N の閉集合の最左の枝によるレトラクション、交互の並べによる N^N×N^N≅N^N。ZF）を追加。set:analytic-characterizations の証明を 1⇒4⇒3⇒1, 1⇔2, 4⇒5⇒2 に組み替え、1〜4 の同値（閉集合の射影は解析集合）を ZF に、5⇒2 だけ CC（top:polish-closure.1・2）と明記。set:borel-is-delta11 の Step 1 を 4⇒1 だけで（polish-closure.1 なしで）示し、hypcheck に選択の項（全体は analytic-closure.3 を通して CC）を追加。set:analytic-not-coanalytic の hypcheck の誤り（polish-image-of-nn を通じて DC）を直した：1 と 2 の「解析的だが余解析的でない」は ZF、ボレルでないことは CC。set:analytic-non-borel-reals の同相写像を top:irrationals-nn（DC）から top:irrationals-continued-fraction.4（ZF）に替えた。記法の確認を書き直した。
 - 04-analysis/07-functional-analysis/02-operators/01-spectrum.html ― 2026-12-22 ― 選択公理の判定：spectral-radius の Step 2 が fa:bidual-embedding（ハーン–バナッハ）も使うことを記法の確認に反映。spectrum-nonempty-compact の 4 に（超フィルター補題）、spectral-radius に（超フィルター補題・DC）を付け、hypcheck に選択の項を追加（A が稠密な列をもてば HB は ZF、A* も稠密な列をもてば全体 ZF）。
+- 02-algebra/03-commutative-algebra/05-dedekind-domains/05-preservation-table.html ― 2026-12-22 ― 典拠の点検：修正 2 件：注 15（完全体上の被約代数のテンソル積）に Bourbaki Algebra II, V §15 no.5 Th.3 d) を math_books 本文で確認して付記；注 30（ネーター正規 ⇒ 冪級数環正規）に Bourbaki Commutative Algebra V §1 no.4 Prop.14 と演習 27 を確認して付記。未確認のまま 0 件。
+- 02-algebra/03-commutative-algebra/01-basics/03-prime-maximal.html ― 2026-12-22 ― 典拠の点検：修正 2 件：ホッジス 1979 の書誌（J. London Math. Soc. (2) 19, 285–287）を付記；素イデアル存在 ⇔ BPI に nLab（検索要約）を付記。未確認のまま 1 件：「零環でない可換環は素イデアルをもつ ⇒ 超フィルター補題」の一次資料（Banaschewski 1983 / Erné 1997 は検索要約で書誌のみ、該当主張は確認できず）。
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/01-places-adeles.html ― 2026-12-22 ― 典拠の点検：修正 3 件：「完備アルキメデス付値体は R か C」に Neukirch II (4.2) を付記（math_books で確認）；未定義の略号 Ne/CF を書名に展開；強近似定理の CF II §15 を目次（検索要約）で確認、Ne III §1 演習 1 を math_books で確認；CF XV＝テイトの学位論文を確認。未確認 0 件。
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/03-galois-ideles.html ― 2026-12-22 ― 典拠の点検：問題なし（外部典拠なし）。未確認のまま 1 件：\ref{ha:tate-independence} の選択公理の扱い（典拠の問題でなく公理判定の問題として残す）。
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/04-first-inequality.html ― 2026-12-22 ― 典拠の点検：修正 3 件：Ne の略号を展開し、Ne VI §3 を「演習 1」と特定（math_books で確認）、類構造の公理を IV (6.1) と特定；ウェーバー／シュヴァレー（1940）の帰属に出典（英語版 Wikipedia、検索要約）を付記。未確認のまま 2 件：シュヴァレーの原論文、ha:tate-independence の公理判定。
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/05-global-class-field-theory.html ― 2026-12-22 ― 典拠の点検：修正 3 件：Ne/CF の略号を展開（Ne VI §4–6, §7 は math_books で確認）、CF VII がテイトの章であることを目次（検索要約）で確認；Cox の書誌と第 2 章の題を付記。未確認のまま 2 件：Cox で Q(√-5) の例が載る節、ha:tate-independence。
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/06-exercises.html ― 2026-12-22 ― 典拠の点検：問題なし（外部典拠なし）。未確認のまま 1 件：ha:tate-independence の公理判定。
+- 04-analysis/02-complex-analysis/05-several-variables/02-hartogs.html ― 2026-12-22 ― 典拠の点検：修正 4 件：Ehrenpreis（BAMS 67 (1961) 507–509）、Hartogs（Math. Ann. 62 (1906) 1–88）、Hörmander（Acta 113 (1965) 89–152）の頁と確認日を付記；Hörmander の本の第 2 章の題を確認。未確認のまま 2 件：両原論文の本文。
+- 04-analysis/02-complex-analysis/05-several-variables/03-holomorphic-convexity.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Cartan–Thullen の題・頁（Math. Ann. 106 (1932) 617–647）と確認日を付記。GTM 38 第 II 章 §7–8 は math_books の目次で確認。未確認のまま 1 件：原論文の本文。
+- 04-analysis/02-complex-analysis/05-several-variables/04-plurisubharmonic.html ― 2026-12-22 ― 典拠の点検：修正 2 件：Hörmander Acta の頁と確認日、本の第 4 章の題を付記。未確認のまま 1 件：岡・Bremermann・Norguet の原論文（二次資料のみ）。
+- 04-analysis/02-complex-analysis/05-several-variables/05-weierstrass-preparation.html ― 2026-12-22 ― 典拠の点検：問題なし（GTM 38 第 III 章は math_books の目次で確認）。未確認のまま 1 件：ワイエルシュトラス 1886 の原典。
+- 04-analysis/04-ordinary-differential-equations/01-basics/02-existence-uniqueness.html ― 2026-12-22 ― 典拠の点検：問題なし（Lavrentieff の書誌は 2026-12-21 確認済み）。未確認のまま 1 件：構成の詳細。
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/08-courant-nodal.html ― 2026-12-22 ― 典拠の点検：修正 1 件：プライエルの定理を「n≥2」から「平面領域」に正し（Pleijel CPAM 9 (1956) 543–550）、高次元はベラール–メイエル（1982）によるとされる（未確認）とした。未確認のまま 2 件：Courant 1923 の書誌（検索で見つからず）、Bérard–Meyer の内容。
+- 04-analysis/08-probability/02-martingales/01-conditional-expectation.html ― 2026-12-22 ― 典拠の点検：修正 1 件：ダグラスの定理に Douglas, Pacific J. Math. 15 (1965) 443–462 を付記。未確認のまま 1 件：本文の形がそのまま同論文の定理であること。
+- 04-analysis/08-probability/05-large-deviations/02-ldp.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Dembo–Zeitouni の書誌（第 2 版 1998）と、ヴァラダンの補題＝定理 4.3.1（英語版 Wikipedia、検索要約）を付記。未確認のまま 1 件：裾の条件の正確な形。
+- 04-analysis/08-probability/05-large-deviations/04-cramer-multidim.html ― 2026-12-22 ― 典拠の点検：修正 2 件：Dembo–Zeitouni の版を付記；無限次元のクラメールの定理の帰属に Bahadur–Zabell, Ann. Probab. 7 (1979) 587–621 を付記。未確認のまま 2 件：DZ 第 2.2 節のガウス雑音の流儀、ドンスカー–ヴァラダンの寄与。
+- 04-analysis/08-probability/05-large-deviations/01-cramer.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Dembo–Zeitouni の版を付記。未確認のまま 1 件：DZ の定理番号（本は math_books になく、目次も検索で確認できず）。
+- 04-analysis/10-dynamical-systems/01-ergodic-theory/02-recurrence-ergodicity.html ― 2026-12-22 ― 典拠の点検：修正 1 件：カラテオドリ 1919 の掲載誌（Sitzungsber. Preuß. Akad.）を引用文献経由で付記。未確認のまま 1 件：原論文の題と本文。
+- 04-analysis/07-functional-analysis/01-banach-hilbert/01-normed-spaces.html ― 2026-12-22 ― 典拠の点検：修正 1 件：「出典は未確認」を Wright (BAMS 79 (1973) 1247–1250)・Solovay (Ann. of Math. 92 (1970) 1–56)・ガルニール–ライトの閉グラフ定理で置き換え（検索要約）。未確認のまま 1 件：定理の正確な仮定。
+- 04-analysis/07-functional-analysis/01-banach-hilbert/02-hilbert-spaces.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Blackadar–Farah–Karagila（Münster J. Math. 2024, arXiv:2304.09602）が ZF で closest vector property を扱うことを付記（完備性の定義が異なるとみられる）。未確認のまま 1 件：fa:closest-point の存在部分の一般の ZF 状態（論文本文に到達できず。自分の議論では解決しない）。
+- 04-analysis/07-functional-analysis/05-locally-convex/05-mackey-barrelled.html ― 2026-12-22 ― 典拠の点検：修正 1 件：アレンスの寄与の書誌 Duke Math. J. 14 (1947) 787–794 を付記。未確認のまま 1 件：本文。
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/08-whitney.html ― 2026-12-22 ― 典拠の点検：問題なし（変更なし）。未確認のまま 1 件：RP^{2^k} が R^{2n-1} に埋め込めないことの出典の箇所（Milnor–Stasheff の該当箇所を検索で特定できず、math_books にもなし）。
+- 07-combinatorics/01-enumerative-combinatorics/01-basic-counting/04-mobius-inversion.html ― 2026-12-22 ― 典拠の点検：修正 1 件：ロタ 1964 の掲載誌・巻・ページを補う（zbMATH で確認）
+- 07-combinatorics/01-enumerative-combinatorics/02-generating-functions/03-partitions.html ― 2026-12-22 ― 典拠の点検：修正 1 件：ハーディ–ラマヌジャン 1918 と Andrews 1976 の書誌を補う（zbMATH）。未確認のまま 1 件：Andrews の該当章
+- 07-combinatorics/02-graph-theory/02-matching-flows/01-bipartite-matching.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Gale–Shapley 1962 の書誌（zbMATH）
+- 07-combinatorics/02-graph-theory/02-matching-flows/03-network-flows.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Edmonds–Karp 1972 の書誌（zbMATH）。未確認のまま 1 件：無理数容量で止まらない例（出典なしの「知られている」）
+- 07-combinatorics/02-graph-theory/02-matching-flows/04-menger.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Aharoni–Berger 2009 の書誌（zbMATH）
+- 07-combinatorics/02-graph-theory/03-planarity/02-face-boundaries.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Tutte 1961 の書誌と Diestel 第 5 版の定理 3.2.5 を明記（本文で照合）
+- 07-combinatorics/02-graph-theory/03-planarity/03-kuratowski.html ― 2026-12-22 ― 典拠の点検：修正 2 件：Kuratowski 1930・Wagner 1937・Hopcroft–Tarjan 1974 の書誌（zbMATH）。Diestel の方針（補題 4.4.3/4.4.5）を本文で照合。未確認のまま 1 件：射影平面の禁止マイナー 35 個
+- 07-combinatorics/02-graph-theory/03-planarity/04-duality.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Whitney 1932 の書誌と Diestel 定理 4.6.3
+- 07-combinatorics/02-graph-theory/04-coloring/01-vertex-coloring.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Appel–Haken（1976 予告・1977 本論）と RSST 1997 の書誌、グレッチュは Diestel 定理 5.1.3
+- 07-combinatorics/02-graph-theory/04-coloring/02-edge-list-coloring.html ― 2026-12-22 ― 典拠の点検：修正 2 件：Thomassen 1994・Voigt 1993 の書誌、Diestel 定理 5.4.2
+- 07-combinatorics/02-graph-theory/04-coloring/03-perfect-graphs.html ― 2026-12-22 ― 典拠の点検：修正 1 件：強パーフェクトグラフ定理の書誌（Ann. of Math. 164）
+- 07-combinatorics/02-graph-theory/04-coloring/04-flows-coloring.html ― 2026-12-22 ― 典拠の点検：修正 3 件：双対性はタット 1954・Diestel 定理 6.5.3 と明記、Jaeger 1979・Seymour 1981 の書誌、フロー予想の状況を「Diestel 第 5 版（2017）時点で予想」と時点つきに（3 フロー予想は Diestel では「1 本または 3 本のカットなし」の形と注記）。未確認のまま 1 件：2017 年以降の状況
+- 07-combinatorics/02-graph-theory/04-coloring/05-four-colour.html ― 2026-12-22 ― 典拠の点検：修正 6 件：fact の典拠を「Diestel 第 5 章の注」から項目ごとに分ける（Diestel の注はバーコフ・633・32・ゴンティエを述べていないため）。アッペル–ハーケンの配置数「最初 1936、のちに 1476」を削り Diestel の 1482 を明記。Birkhoff 1913・Appel–Haken 1977・RSST 1997・Gonthier 2008・Tait 1880・Heawood 1890・Ringel–Youngs 1968 の書誌。未確認のまま 3 件：バーコフのダイヤモンドが 1913 年論文にあること、633/32 の個数、Coq という名前（要旨に無し）
+- 07-combinatorics/02-graph-theory/05-hamilton-infinite/01-hamilton-cycles.html ― 2026-12-22 ― 典拠の点検：修正 2 件：Tutte 1956・1946、Chvátal 1973 の書誌、Diestel 定理 10.1.4、タフネス予想は 2017 年時点で未解決と時点つきに
+- 07-combinatorics/02-graph-theory/05-hamilton-infinite/02-infinite-graphs.html ― 2026-12-22 ― 典拠の点検：修正 1 件：fact の典拠を Diestel 第 8 章の節・番号（8.1、定理 8.2.5、命題 8.6.1）まで照合して明記
+- 07-combinatorics/02-graph-theory/06-minors-wqo/01-well-quasi-ordering.html ― 2026-12-22 ― 典拠の点検：修正 3 件：Simpson の書名を典拠から外し、フリードマンの結果を Simpson 1985（Arch. Math. Logik）と Gallier 1991 の書評要約で裏づけ、位相的マイナーの非整擬性は Diestel 第 12 章の演習 10 と明記。Diestel 命題 12.1.1 がラムゼーを使うことを照合
+- 07-combinatorics/02-graph-theory/06-minors-wqo/02-tree-width.html ― 2026-12-22 ― 典拠の点検：修正 2 件：fact の各項目を Diestel の定理 12.4.3・12.6.3・命題 12.6.2・定理 12.4.2 に照合、クールセル 1990 の書誌。未確認のまま 1 件：クールセルの定理の正確な形
+- 07-combinatorics/02-graph-theory/06-minors-wqo/03-graph-minor-theorem.html ― 2026-12-22 ― 典拠の点検：修正 6 件：未定義の略号「D」を Diestel 第 5 版と明記（3 か所）、結び目なし埋め込みについて「長く知られていなかった」を Diestel の記述「知られていない」に合わせ時点つきに、Graph Minors XX（2004）の書誌、非可算グラフの反例 Thomas 1988、自己マイナー予想の演習 54。未確認のまま 2 件：射影平面の 35 個、トーラスの禁止マイナーの数
+- 07-combinatorics/03-extremal-probabilistic/01-extremal/01-turan.html ― 2026-12-22 ― 典拠の点検：修正 2 件：Erdős–Stone 1946 の書誌と Diestel 定理 7.1.2、極性グラフの原論文（ERS 1966・Brown 1966）と arXiv:1403.4489 の書誌
+- 07-combinatorics/03-extremal-probabilistic/01-extremal/03-regularity-applications.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Roth 1953 の書誌
+- 07-combinatorics/03-extremal-probabilistic/02-ramsey/01-ramsey-numbers.html ― 2026-12-22 ― 典拠の点検：修正 3 件：Greenwood–Gleason 1955 の書誌と R(3,3,3)=17・R(3,5)=14・R(4,4)=18 を zbMATH 書評で確認、Campos ほかの Annals 掲載ページ、Angeltveit–McKay の J. Graph Theory 掲載。未確認のまま 1 件：R(3,3,3) の下界の構成についての「一般には言われている」
+- 07-combinatorics/03-extremal-probabilistic/02-ramsey/02-van-der-waerden.html ― 2026-12-22 ― 典拠の点検：修正 2 件：Shelah 1988・Gowers 2001 の書誌（「記憶による」を置換）、de Grey の掲載ページ。未確認のまま 1 件：ガワーズの上界の式の形
+- 07-combinatorics/03-extremal-probabilistic/02-ramsey/03-induced-ramsey.html ― 2026-12-22 ― 典拠の点検：修正 2 件：Oporowski–Oxley–Thomas 1993 の書誌と Diestel 定理 9.4.3–9.4.5、Nešetřil–Rödl 1981 と Diestel 第 9.3 節第 2 証明
+- 07-combinatorics/03-extremal-probabilistic/02-ramsey/04-exercises.html ― 2026-12-22 ― 典拠の点検：問題なし（R(3,5)=14 は Greenwood–Gleason の zbMATH 書評で確認済み）
+- 07-combinatorics/03-extremal-probabilistic/03-probabilistic/01-probabilistic-method.html ― 2026-12-22 ― 典拠の点検：修正 2 件：Li の論文の arXiv 番号・FOCS 2023、Szele 1943 の書誌。未確認のまま 1 件：局所補題からの下界（出典なし）
+- 07-combinatorics/03-extremal-probabilistic/03-probabilistic/02-thresholds.html ― 2026-12-22 ― 典拠の点検：修正 4 件：Bollobás 1988・Erdős–Rényi 1960・Bollobás 1981・Bollobás–Thomason 1987・Erdős–Rényi 1963 の書誌。未確認のまま 2 件：ポアソン分布収束・進化の段階（出典なし）
+- 07-combinatorics/04-designs-matroids/01-designs/01-block-designs.html ― 2026-12-22 ― 典拠の点検：修正 2 件：Kirkman 1847 を Graver–Watkins 第 IX 章 C 節で照合、Keevash arXiv:1401.3665、Ray-Chaudhuri–Wilson 1975 の書誌
+- 07-combinatorics/04-designs-matroids/01-designs/02-projective-planes.html ― 2026-12-22 ― 典拠の点検：修正 5 件：Graver–Watkins 第 IX 章 D 節を照合。ボースの年を「1938 とされる」とし Graver–Watkins の典拠（Ann. Eugenics 1939）を明記、タリーの年（JFM は 1900、Graver–Watkins は 1901）を併記、Bruck–Ryser・BSP 1960・Lam ほか 1989 の書誌。未確認のまま 2 件：ボース 1938 の論文、位数 9 の平面が 4 個
+- 07-combinatorics/04-designs-matroids/02-matroids/01-matroid-axioms.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Whitney 1935 の書誌
+- 07-combinatorics/04-designs-matroids/02-matroids/02-duality-greedy.html ― 2026-12-22 ― 典拠の点検：問題なし（「知られている」5 件は出典なしのまま。未確認のまま 5 件：ホイットニーのグラフ的双対、マッチングマトロイド、マトロイド交差定理、タットの 2 元マトロイド、劣モジュラ最小化）
+- 07-combinatorics/05-algebraic-combinatorics/01-spectral/01-graph-spectra.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Bondy–Murty 演習 3.1.12 を本文で照合、Hoffman–Singleton 1960 の書誌と一意性を zbMATH 書評で確認。未確認のまま 1 件：k=57 の現状
+- 07-combinatorics/05-algebraic-combinatorics/01-spectral/02-laplacian-matrix-tree.html ― 2026-12-22 ― 典拠の点検：問題なし（未確認のまま 2 件：有向行列木定理・チーガー不等式の「知られている」）
+- 07-combinatorics/05-algebraic-combinatorics/02-tableaux/01-young-tableaux.html ― 2026-12-22 ― 典拠の点検：修正 2 件：Stanley EC2（1999）第 7 章＝対称関数を zbMATH 書評で確認し節は未確認と明記、Baik–Deift–Johansson 1999 の書誌
+- 07-combinatorics/05-algebraic-combinatorics/02-tableaux/02-hook-length.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Frame–Robinson–Thrall 1954・Greene–Nijenhuis–Wilf 1979 の書誌。未確認のまま 2 件：シフト形フック公式、フック内容公式
+- 07-combinatorics/06-discrete-geometry/01-convex-sets/01-convex-sets.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Bárány 1982・Tverberg 1966 の書誌
+- 07-combinatorics/06-discrete-geometry/01-convex-sets/02-faces-polarity.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Straszewicz 1935 の書誌
+- 07-combinatorics/06-discrete-geometry/02-polytopes/01-polytopes-polyhedra.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Ziegler の「Theorem 1.2」を確かめられないため削り、第 1 章（zbMATH の章の一覧で確認）とする
+- 07-combinatorics/06-discrete-geometry/02-polytopes/02-simple-cyclic.html ― 2026-12-22 ― 典拠の点検：修正 2 件：Balinski 1961・Blind–Mani 1987・Kalai 1988 の書誌。Brøndsted Cor 14.5・11.3・Thm 12.19 を本文で照合（一致）。未確認のまま 1 件：シュタイニッツの定理（出典なし）
+- 07-combinatorics/06-discrete-geometry/03-face-numbers/01-euler-dehn-sommerville.html ― 2026-12-22 ― 典拠の点検：問題なし（Brøndsted Thm 16.2・17.3 を本文で照合、一致）
+- 07-combinatorics/06-discrete-geometry/03-face-numbers/02-upper-lower-bound.html ― 2026-12-22 ― 典拠の点検：修正 4 件：McMullen 1970・Barnette 1971/1973・Billera–Lee 1981（予告 1980）・Stanley 1980 の書誌、Ziegler 第 8 章が上限定理の章であることを確認し該当節は未確認と明記。Brøndsted Thm 19.1・Cor 19.6 を照合
+- 04-analysis/07-functional-analysis/01-banach-hilbert/02-hilbert-spaces.html ― 2026-12-22 ― 典拠の点検：修正 3 件：Blackadar–Farah–Karagila（arXiv:2304.09602 v3 の本文を読んだ）により最短点の存在の ZF での状況を確定（σ-完備性 Def 1.0.1(ii)・Thm 1.0.2・Def 2.0.1・Thm 2.0.4 で ZF 証明、Cauchy 完備のみの H_0（Example 6.0.6、CF 集合は 5.5.2＋Prop 5.2.8）では 2.0.4–2.0.6 が成り立たない（7.0.4））。未確認を「ZF では示せない（反例モデルあり、本サイトでは未証明）」に置換。題名を arXiv の題 "Hilbert spaces without countable AC" に、未確認の「2024 年」を「掲載予定（arXiv コメント）、巻・年未確認」に直した。hypcheck の未確認も同様に更新
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/02-ideles.html ― 2026-12-22 ― 典拠の点検：修正 1 件：略号「CF II」を Cassels–Fröhlich 編 Algebraic Number Theory 第 II 章（Global Fields, 42–84）に展開（zbMATH）。その章の議論順序は未確認と明記
+- 01-foundations/01-general-logic/01-propositional-logic/03-compactness.html ― 2026-12-22 ― 典拠の点検：未確認のまま 1 件：Henkin 1954 BAMS 要旨は zbMATH に記録なし
+- 01-foundations/01-general-logic/02-first-order-logic/07-completeness.html ― 2026-12-22 ― 典拠の点検：未確認のまま 1 件：同上（Henkin 要旨）
+- 01-foundations/01-general-logic/02-first-order-logic/09-craig-robinson.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Diaconescu 2008 書誌を zbMATH で確認（内容は要約のまま）
+- 01-foundations/01-general-logic/04-modal-logic-cs/18-mu-simultaneous-substitution.html ― 2026-12-22 ― 典拠の点検：修正 2 件：Stoughton 1988（書誌＋書評）、Kozen 1983 を zbMATH で確認
+- 01-foundations/01-general-logic/04-modal-logic-cs/19-van-benthem.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Modal Logic and Classical Logic の年を 1983→1985（zbMATH）。未確認のまま 2 件：博士論文の書誌、BdRV 2.6 節の題
+- 01-foundations/02-model-theory/01-elementary-extensions/01-elementary-substructures.html ― 2026-12-22 ― 典拠の点検：未確認のまま 1 件：Karagila のノート（zbMATH/arXiv になし）
+- 01-foundations/02-model-theory/01-elementary-extensions/07-sturm.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Ben-Or–Kozen–Reif 書誌を zbMATH で確認
+- 01-foundations/02-model-theory/01-elementary-extensions/08-rcf-qe.html ― 2026-12-22 ― 典拠の点検：修正 3 件：Artin（JFM は 1926 年と注記）・Robinson・Collins・Wilkie を zbMATH で確認
+- 01-foundations/02-model-theory/02-types-and-countable-models/04-indiscernibles.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Morley 1965 のページ 256–273→265–273（zbMATH）、書評で Thm 3.1 の内容を確認
+- 01-foundations/02-model-theory/03-ultraproducts/02-ultrapower-saturation.html ― 2026-12-22 ― 典拠の点検：修正 2 件：Kunen のページ 299–306 を補う、Shelah Vive la différence I の掲載先（MSRI Publ. 26, 1992, 357–405）を補い arXiv 要旨で主張確認
+- 01-foundations/02-model-theory/04-uncountable-categoricity/06-dimension.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Hrushovski 1993・Hrushovski–Zilber（1–56 を補う）を zbMATH で確認
+- 01-foundations/02-model-theory/05-linear-orders/02-countable-orders.html ― 2026-12-22 ― 典拠の点検：修正 2 件：Cantor 1895（JFM）、Silver 1994（書誌＋書評：創始者はハウスドルフ 1914 とする）。未確認のまま 1 件：Souslin Problème 3（zbMATH に記録なし）
+- 01-foundations/02-model-theory/05-linear-orders/03-scattered-orders.html ― 2026-12-22 ― 典拠の点検：修正 3 件：Rosenstein・Hausdorff 1908・Laver 1971 を zbMATH で確認
+- 01-foundations/02-model-theory/05-linear-orders/04-ef-linear-orders.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Feferman–Vaught 書誌を zbMATH で確認。未確認のまま 1 件：Shelah 合成法の記述
+- 01-foundations/02-model-theory/05-linear-orders/05-decidability.html ― 2026-12-22 ― 典拠の点検：修正 4 件：Doner–Mostowski–Tarski、Läuchli–Leonard、Rabin（書評で可算線形順序のモナディック理論を確認）、Gurevich–Shelah の巻・年・頁（Ann. Math. Logic 23 (1982), 179–198）を補う。未確認のまま 2 件：Mostowski–Tarski 1949 要旨、Ehrenfeucht 1959 要旨（zbMATH になし）
+- 01-foundations/02-model-theory/06-stability-theory/02-stable-theories.html ― 2026-12-22 ― 典拠の点検：未確認のまま 1 件：Classification Theory 第 III 章の内容
+- 01-foundations/02-model-theory/06-stability-theory/05-independence.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Kim–Pillay のページ 149–164 を補う
+- 01-foundations/02-model-theory/06-stability-theory/06-nip.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Laskowski 1992 の書誌（J. London Math. Soc. (2) 45, 377–384）を補う（zbMATH）
+- 01-foundations/04-set-theory/01-basics/01-axioms-overview.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Holmes–Wilshaw arXiv v23（2025-06）を arXiv で確認。Lean 完了報道は要約のまま
+- 01-foundations/04-set-theory/01-basics/15-choice-principles.html ― 2026-12-22 ― 典拠の点検：修正 2 件：Carneiro arXiv:1506.03533 本文と Specker 1954（zbMATH 書評）で確認、Lindenbaum–Tarski 1926（JFM）。未確認のまま 1 件：Jensen 1967
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/11-ulam-fodor.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Foreman–Magidor–Shelah 書誌（訂正 129 (1989) 651 を補う）
+- 01-foundations/04-set-theory/03-well-founded-sets/02-size-of-wf.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Kaye–Wong 書誌と書評（推移的集合の公理を加える）
+- 01-foundations/04-set-theory/03-well-founded-sets/03-well-founded-relations.html ― 2026-12-22 ― 典拠の点検：修正 2 件：Mathias "Weak systems…" は「プレプリント 2005 年ごろ」→ Trends in Math., Birkhäuser 2006, 149–224 に訂正；Mac Lane 論文を zbMATH で確認
+- 01-foundations/04-set-theory/09-new-foundations/01-typed-set-theory.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Specker 1962（書誌＋書評で主張）。未確認のまま 1 件：SEP の記述
+- 01-foundations/04-set-theory/09-new-foundations/02-nf-axioms.html ― 2026-12-22 ― 典拠の点検：修正 2 件：Rosser 1953・Hailperin 1944 書誌。未確認のまま 1 件：Beeson プレプリント
+- 01-foundations/04-set-theory/09-new-foundations/03-nf-ordinals.html ― 2026-12-22 ― 典拠の点検：修正 1 件：「The axiom of infinity in Quine's NF」の著者・書誌（Rosser, JSL 17 (1952), 238–242）を補い書評で主張確認
+- 01-foundations/04-set-theory/09-new-foundations/04-nfu-consistency.html ― 2026-12-22 ― 典拠の点検：修正 3 件：Jensen（zbMATH は 1968）、Holmes 2012（571–580）、Holmes 2001（JSL 66, 87–116）。未確認のまま 1 件：Holmes–Solovay の強さ
+- 01-foundations/04-set-theory/09-new-foundations/05-specker.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Specker 1953 書誌（内容は要約のまま）
+- 01-foundations/04-set-theory/09-new-foundations/06-nf-consistency.html ― 2026-12-22 ― 典拠の点検：修正 3 件：Specker 1962、Holmes 1995（178–190）、歴史節の書誌。未確認のまま 3 件：Lean 完了報道・論文要旨（2 か所）
+- 01-foundations/04-set-theory/10-descriptive-set-theory/05-perfect-sets.html ― 2026-12-22 ― 典拠の点検：修正 3 件：Solovay（書評で到達不能基数の仮定）、Bendixson 1883（JFM）。未確認のまま 1 件：ゲーデルへの帰属
+- 01-foundations/04-set-theory/12-choice-models/06-feferman-model.html ― 2026-12-22 ― 典拠の点検：修正 2 件：Feferman 1965・Blass 1977（書評で内容）
+- 01-foundations/05-proof-theory/08-ordinal-analysis/03-gentzen-bound.html ― 2026-12-22 ― 典拠の点検：修正 2 件：Gentzen 1936・Schütte 1951 書誌。未確認のまま 2 件：現代の定式化・Lorenzen の経緯
+- 01-foundations/05-proof-theory/10-lean-type-theory/02-lean-axioms.html ― 2026-12-22 ― 典拠の点検：修正 2 件：Diaconescu 1975・Goodman–Myhill 1978
+- 01-foundations/05-proof-theory/10-lean-type-theory/03-lean-defeq.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Abel–Coquand を arXiv v4 本文で確認（Lean 3.4.2 の反例、propext 版）
+- 01-foundations/05-proof-theory/10-lean-type-theory/06-global-choice.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Hilbert–Bernays II（1939）書誌。ε 定理の内容は SEP の要約のまま
+- 02-algebra/03-commutative-algebra/01-basics/03-prime-maximal.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Hodges 1979（書評：UFD の形）。未確認のまま 1 件：nLab の素イデアル定理
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/01-places-adeles.html ― 2026-12-22 ― 典拠の点検：修正 1 件：テイトの学位論文 = 第 XV 章（305–347）を zbMATH で確認。未確認のまま 1 件：Global Fields §15
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/04-first-inequality.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Chevalley 1940 の書誌を補い、C–F 書評でイデールによる純代数的叙述を確認（第二不等式の所在は未確認）
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/05-global-class-field-theory.html ― 2026-12-22 ― 典拠の点検：修正 1 件：C–F 第 VII 章 Tate（162–203）を zbMATH で確認。未確認のまま 1 件：Cox 第 2 章の題
+- 04-analysis/02-complex-analysis/05-several-variables/02-hartogs.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Hartogs 1906 の題を補う（JFM）。未確認のまま 1 件：Hörmander 第 2 章の題
+- 04-analysis/02-complex-analysis/05-several-variables/04-plurisubharmonic.html ― 2026-12-22 ― 典拠の点検：未確認のまま 1 件：Hörmander 第 4 章の題
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/08-courant-nodal.html ― 2026-12-22 ― 典拠の点検：修正 2 件：Pleijel（書評で主結果）、Bérard–Meyer（題を補う）
+- 04-analysis/07-functional-analysis/01-banach-hilbert/01-normed-spaces.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Wright 1973・Solovay を zbMATH 書評で確認（ZF+DC+BP、可分ヒルベルト空間）
+- 04-analysis/07-functional-analysis/05-locally-convex/05-mackey-barrelled.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Arens 1947 書誌を zbMATH で確認
+- 04-analysis/08-probability/05-large-deviations/02-ldp.html ― 2026-12-22 ― 典拠の点検：未確認のまま 1 件：Dembo–Zeitouni 定理 4.3.1
+- 04-analysis/08-probability/05-large-deviations/04-cramer-multidim.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Bahadur–Zabell 書誌
+- 04-analysis/10-dynamical-systems/01-ergodic-theory/02-recurrence-ergodicity.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Carathéodory 1919 の題・頁（Über den Wiederkehrsatz von Poincaré, 580–584）を JFM で確認し内容（零集合を除く再帰）を書評で確認
+- 01-foundations/03-computation/07-hyperarithmetic-theory/05-harrison.html ― 2026-12-22 ― 選択公理の判定：引用する記述集合論の結果（閉集合の射影、開集合・閉集合が解析集合であること、$E_{0}$ が解析集合で余解析集合でないこと）が ZF になったので、ボールド体の有界性定理と系の（CC）を外し、ページ全体を ZF とした（和は二つの集合についてだけ）。
+- 01-foundations/04-set-theory/10-descriptive-set-theory/04-separation-suslin.html ― 2026-12-22 ― 選択公理の判定：\ref{top:polish-image-of-nn} を従属選択公理と書いていたのを訂正（ZF）。解析集合の頁を通じた依存は可算選択公理。
+- 05-geometry-topology/04-manifolds/04-de-rham/04-consequences.html ― 2026-12-22 ― 選択公理の判定：mfd:sphere-de-rham・mfd:top-de-rham・mfd:volume-forms-cohomologous を ZF に。新設 mfd:de-rham-homotopy-formula（式で与えたホモトピー作用素 Q）、mfd:de-rham-cylinder（H(N×R)≅H(N)）、mfd:circle-product-de-rham（b_k(S^1×N)=b_k(N)+b_{k-1}(N)、MV）、mfd:compact-poincare-cube（立方体上のコンパクト台ポアンカレの補題）。球面は立体射影の二つの座標近傍＋高さ x_{n+1} の関数で式で与えた 1 の分割＋MV＋帰納法、最高次は正の立方体近傍すべての族の有限部分被覆＋連結性による立方体の鎖＋有限の 1 の分割（ド・ラームの定理・普遍係数定理を使わない）。top-de-rham の仮定に「空でない」を補った（空集合は連結とする約束のため）。例 mfd:de-rham-applications の 2 と問題 mfd:prob-dc-torus を circle-product で ZF に。mfd:real-cohomology-dual・mfd:de-rham-kunneth は AC のまま（理由を記法欄に記載）。
+- 05-geometry-topology/04-manifolds/04-de-rham/06-exercises.html ― 2026-12-22 ― 選択公理の判定：sphere-de-rham・top-de-rham・prob-dc-torus は ZF になったと記法欄を更新（UCT 依存は real-cohomology-dual・de-rham-kunneth・ex-dri-3 Step 3 のみ）。
+- 05-geometry-topology/04-manifolds/04-de-rham/07-orientation-cover.html ― 2026-12-22 ― 選択公理の判定：mfd:nonorientable-top-cohomology を ZF に（コンパクトなので orientation-cover-manifold は ZF、top-de-rham も ZF）。
+- 05-geometry-topology/04-manifolds/05-transversality/05-oriented-degree.html ― 2026-12-22 ― 選択公理の判定：top-de-rham が ZF になったので、ページ全体 ZF。
+- 05-geometry-topology/04-manifolds/05-transversality/07-poincare-hopf.html ― 2026-12-22 ― 選択公理の判定：写像度を使う index-sum-domain〜height-gradient-field は ZF。poincare-hopf-fact は euler-characteristic-rational（real-cohomology-dual の UCT）を通して AC のまま。記法欄と hypcheck を更新。
+- 05-geometry-topology/04-manifolds/05-transversality/08-exercises.html ― 2026-12-22 ― 選択公理の判定：写像度・向きつき交点数・指数の和の公式は ZF（top-de-rham を含め）と訂正。CC は 1 次元多様体の分類・mod 2 写像度・mod 2 交点数を使う解答だけ。
+- 05-geometry-topology/05-differential-geometry/06-connections-chern-weil/05-gauss-bonnet.html ― 2026-12-22 ― 選択公理の判定：写像度の部分は ZF に。gauss-bonnet-intrinsic の 2 は poincare-hopf-fact（euler-characteristic-rational の UCT）を通して AC のまま。
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/06-integration-formula.html ― 2026-12-22 ― 選択公理の判定：degree-integral-formula 経由の AC を削除（ZF）。weyl-integration-formula は前ページ・ハール測度の CC だけ。
+- 04-analysis/09-global-analysis/02-elliptic-hodge/09-hodge-consequences.html ― 2026-12-22 ― 選択公理の判定：sphere-de-rham が ZF なので gl:sphere-surface-harmonic.1 はホッジの定理の CC だけ。記法欄と hypcheck を更新。
+- 04-analysis/09-global-analysis/02-elliptic-hodge/13-exercises.html ― 2026-12-22 ― 選択公理の判定：球面のベッチ数（sphere-de-rham）は ZF と更新。
+- 04-analysis/09-global-analysis/02-elliptic-hodge/12-heat-asymptotics.html ― 2026-12-22 ― 選択公理の判定：問題 gl:prob-hk-sphere-forms はホッジの定理の CC だけ（sphere-de-rham は ZF）。
+- 04-analysis/09-global-analysis/02-elliptic-hodge/22-signature-operator.html ― 2026-12-22 ― 選択公理の判定：S^4 の例はホッジの定理の CC だけ（sphere-de-rham は ZF）。
+- 04-analysis/09-global-analysis/04-kahler-hodge/06-hard-lefschetz.html ― 2026-12-22 ― 選択公理の判定：T^2×S^4, T^2×S^6 のベッチ数を de-rham-kunneth から mfd:circle-product-de-rham＋sphere-de-rham に替えて ZF に。projective-betti（UCT）の AC は残る。
+- 04-analysis/02-complex-analysis/04-riemann-surfaces/03-harmonic-differentials.html ― 2026-12-22 ― 選択公理の判定：cx:genus-topological の AC 源を real-cohomology-dual（Step 1・2）に限定（top-de-rham 自体は ZF）。AC は残る。
+- 05-geometry-topology/04-manifolds/05-transversality/06-intersection-numbers.html ― 2026-12-22 ― 選択公理の判定：例の $\chi(T^{2})$ の計算を \ref{mfd:de-rham-kunneth}（AC）から \ref{mfd:circle-product-de-rham}（ZF）に替えた。
