@@ -762,7 +762,7 @@
 | CS1 | 02 | 可算距離空間は完全不連結 | B | **済（2026-11-15）** |
 | CS2 | 02 | 2^I の閉集合の連続像 | B | **済（2026-11-15）** |
 | CS3 | 02 | 2^I の可算鎖条件 | C | **済（2026-12-22、（補足内））** |
-| CS4 | 02 | ハーン–マズルキェヴィチ | C |  |
+| CS4 | 02 | ハーン–マズルキェヴィチ | C | **済（2026-12-22、top:hahn-mazurkiewicz）** |
 | CS6 | 02 | 準成分と連結成分 | B | **済（2026-12-22、top:quasi-component, top:quasi-components-components）** |
 | PM1 | 03 | 距離空間の完全像の距離化可能性 | C |  |
 | PM2 | 03 | 完全写像とパラコンパクト性 | B | **済（2026-12-22、top:perfect-locally-finite, top:perfect-paracompact）** |
@@ -1728,7 +1728,7 @@
 | GP17 | 04 | $X$ がコンパクトでない局所コンパクトハウスドルフ空間なら、一点コンパクト化は最小、$\beta X$ は最大のコンパクト化 | B | 残す（本文は「知られている」） **済（2026-12-22、top:one-point-minimal）** |
 | GP18 | 04 | $\N$ の一点コンパクト化は $\{0\}\cup\{1/n\}$、$\omega+1$ と同相 | B | 一意性の命題と top:order-topology-base の例で足りる（「同様に」のまま） **済（2026-12-22、（例の本文））** |
 | GP19 | 04 | 局所コンパクトでもハウスドルフでなければ、コンパクトな閉近傍があるとは限らない | B | 証明済み（2026-12-05、hypcheck に特定点位相の例） **済（2026-12-22、top:lch-neighborhood-base への参照）** |
-| GQ1 | 05 | ハウスドルフ空間では弧状連結 ⇔ 弧連結（Engelking） | C | 残（知られている。反例は追加済み） |
+| GQ1 | 05 | ハウスドルフ空間では弧状連結 ⇔ 弧連結（Engelking） | C | 残（知られている。反例は追加済み） **済（2026-12-22、top:hausdorff-path-arc, top:path-contains-arc）** |
 | GQ2 | 05 | 局所弧状連結なら連結成分＝弧状連結成分で、成分は開 | B | 09 の top:path-components-open で証明済み（\see） **済（2026-12-22、top:path-components-open への参照）** |
 | GQ3 | 05 | カントール集合・カントール空間は完全不連結 | B | **済（2026-12-05）** |
 | GQ4 | 05 | ハウスドルフ性を外すと弧状連結でも弧連結でない | B | **済（2026-12-05）**（二点空間の例） |
@@ -1755,9 +1755,9 @@
 | GR14 | 08-paracompactness | 1 の分割の使いどころ（リーマン計量、ベクトル束の内積、ド・ラームの定理） | C | 残す |
 | GR15 | 08-paracompactness | ゾルゲンフライ直線はパラコンパクト、ゾルゲンフライ平面は正規でない | C | 残す（反例の系列 top:sorgenfrey-paracompact・top:sorgenfrey-plane） **済（2026-12-22、既に参照あり（以前の作業） への参照）** |
 | GR16 | 09-local-connectedness | 位相幾何学者のサイン曲線は y 軸上の点で局所連結でない | B | 済（2026-12-05、例 3 に証明） |
-| GR17 | 09-local-connectedness | ハーン–マズルキェヴィチの定理（ペアノ連続体は [0,1] の連続像） | C | 残す |
+| GR17 | 09-local-connectedness | ハーン–マズルキェヴィチの定理（ペアノ連続体は [0,1] の連続像） | C | 残す **済（2026-12-22、top:hahn-mazurkiewicz）** |
 | GR18 | 09-local-connectedness | [0,1] の連続像でハウスドルフなものは距離化可能 | C | 残す **済（2026-12-22、top:perfect-image-metrizable への参照）** |
-| GR19 | 09-local-connectedness | マズルキェヴィチ–ムーアの定理（局所連結なコンパクト距離空間の連結な開集合の二点は弧で結べる） | C | 残す |
+| GR19 | 09-local-connectedness | マズルキェヴィチ–ムーアの定理（局所連結なコンパクト距離空間の連結な開集合の二点は弧で結べる） | C | 残す **済（2026-12-22、top:mazurkiewicz-moore）** |
 | GR20 | 09-local-connectedness | 同じ方法で [0,1] から [0,1]^n・[0,1]^N への連続な全射が作れる | B | 残す（方法は補足に書いた。直積位相が距離 Σ2^{-n}∣s_n−t_n∣ で与えられることは示していない） **済（2026-12-22、top:hilbert-cube-curve）** |
 | GR21 | 09-local-connectedness | 次元（被覆次元など）は同相写像で保たれ、連続な全射は次元を上げうる | C | 残す |
 | GR22 | 09-local-connectedness | {0,1}^N のコンパクト性は選択公理を使わずに示せる | B | 残す **済（2026-12-22、top:cantor-space-compact-zf）** |
