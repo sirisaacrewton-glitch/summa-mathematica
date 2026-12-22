@@ -84,7 +84,7 @@
 | # | 位置 | 主張 | 区分 | 道具・分量 | 確度 |
 |---|---|---|---|---|---|
 | IP1 | L66 マルチンキェヴィチの補足 | 制限弱型でも結論は同じ（スタイン–ワイス） | B | four:marcinkiewicz の証明の変形、3p | 正しい |
-| IP2 | L68 同 | ヤノの外挿定理（$L\log L\to L^1$） | B | 3p | 正しい |
+| IP2 | L68 同 | ヤノの外挿定理（$L\log L\to L^1$） | B | 3p | 正しい **済（2026-12-22、four:yano-extrapolation）** |
 | IP3 | L70 同 | $(L^{p_0},L^{p_1})_{\theta,q}=L^{p,q}$（実補間とローレンツ空間） | B | 減少再配列の基礎が要る、4p | 正しい（ノルムの同値まで） |
 | IP4 | L88 リース–ソーリンの補足 | 帯でのフラグメン–リンデレーフ（$|F|\le\exp(Ae^{a|y|})$、$a<\pi$） | B | 証明の方針は書いてある、1p | 正しい。$a=\pi$ の例も合う。**済（2026-11-13）** |
 | IP5 | L123 同 | リース–ソーリンは $1\le p_i,q_i\le\infty$ のすべてで成り立つ | B | 2p | 正しい **済（2026-12-22、four:lp-norm-duality, four:riesz-thorin-general）** |
@@ -162,7 +162,7 @@
 | SI9 | L239 同 | 平行移動・拡大と可換で回転についてベクトルとして変換する組はリース変換の定数倍だけ | B | CJ2 の $n$ 次元版、2p | 正しい **済（2026-12-22、four:mt-riesz-unique）** |
 | SI10 | L264 CZ 評価の hypcheck（$1<p<\infty$） | $p=1,\infty$ では評価は偽（$x_1x_2\log\log\frac1{|x|}$ の例） | **A2** | 直接の計算、1p | 正しい（$\Delta u$ は有界、$\partial_1\partial_2u$ は非有界になることを確かめた）。**済（2026-11-13、four:si-cz-endpoint）** |
 | SI11 | L270 CZ 評価の補足 | 評価は $W^{2,p}$ に延びる | B | 稠密性、0.5p | 正しい。**済（2026-11-13）** |
-| SI12 | L274 同 | シャウダー評価：$\Delta u\in C^\alpha\Rightarrow\partial_i\partial_ju\in C^\alpha$（$0<\alpha<1$） | B | ニュートン・ポテンシャルのヘルダー評価、4p | 正しい（$\alpha=0,1$ では偽、も正しい） |
+| SI12 | L274 同 | シャウダー評価：$\Delta u\in C^\alpha\Rightarrow\partial_i\partial_ju\in C^\alpha$（$0<\alpha<1$） | B | ニュートン・ポテンシャルのヘルダー評価、4p | 正しい（$\alpha=0,1$ では偽、も正しい） **済（2026-12-22、four:si-holder-cz, four:si-schauder）** |
 
 ### 06-harmonic-analysis/03-real-variable/07-multipliers-lp.html
 
@@ -172,11 +172,11 @@
 | ML2 | L56 同 | $M_1$ = 有限ボレル測度のフーリエ変換、$\|\hat\mu\|_{M_1}=\|\mu\|$ | B | $C_0$ の双対（RM3）、近似単位元、3p | 正しい **一部（2026-12-22、測度の変換が L^1 乗数であることは four:mt-l1-multipliers で証明。逆向きは未証明）** |
 | ML3 | L58 同 | 平行移動と可換な $L^p$ 上の有界作用素は乗数作用素（ヘルマンダー） | B | 3p | 正しい（$1\le p<\infty$） **済（2026-12-22、four:mt-l2-structure, four:mt-translation-invariant）** |
 | ML4 | L187 ミフリンの hypcheck（微分の評価） | 単位球の指示関数は $p\ne2$ の乗数でない（フェファーマン） | **A2** | フェファーマンの定理なら C。代案：チャープ $e^{i\pi|\xi|^2}$ をガウス関数の拡大族で試す反例なら four:gaussian-transform で 1p | 正しい。**済（2026-11-13、チャープとガウスの初等的な反例）** |
-| ML5 | L204 ミフリンの補足 | マルチンキェヴィチの乗数定理、ヘルマンダーの乗数定理（$H^s$, $s>n/2$） | B | ヘルマンダー版はこの証明の重みつき $L^2$ の形で 2p、マルチンキェヴィチ版は 4p | 正しい |
+| ML5 | L204 ミフリンの補足 | マルチンキェヴィチの乗数定理、ヘルマンダーの乗数定理（$H^s$, $s>n/2$） | B | ヘルマンダー版はこの証明の重みつき $L^2$ の形で 2p、マルチンキェヴィチ版は 4p | 正しい **一部（2026-12-22、ヘルマンダーの乗数定理は four:ml-hormander で証明。マルチンキェヴィチの乗数定理は未証明）** |
 | ML6 | L207 同 | $n\ge2$ の球は乗数でない（フェファーマン） | C | ML4 と同じ | 正しい |
 | ML7 | L209 同 | $|\xi|^{i\tau}$ の核は原点の外で $c_\tau|x|^{-n-i\tau}$ | B | 斉次超関数のフーリエ変換、2p | 正しい |
 | ML8 | L219 同 | 整数階のベッセル・ポテンシャル空間と $W^{k,p}$ の一致（細部は略す） | B | four:ml-mihlin、2p（FI6 と同じ） | 正しい **済（2026-12-22、L^{k,p}=W^{k,p}）** |
-| ML9 | L261 二乗関数の hypcheck（$\psi$ の滑らかさ） | $n=1$ では鋭い切り方でも成り立つ | B | four:ht-lp、ML5、2p | 正しい。A ではない |
+| ML9 | L261 二乗関数の hypcheck（$\psi$ の滑らかさ） | $n=1$ では鋭い切り方でも成り立つ | B | four:ht-lp、ML5、2p | 正しい。A ではない **済（2026-12-22、four:ml-mz-extension, four:ml-square-eta, four:ml-sharp-lp）** |
 | ML10 | L262 同（$1<p<\infty$） | $\int f\ne0$ の $f\in\mathcal{S}$ では $Sf\notin L^1$ | **A2** | 直接の評価（大きな尺度で $Sf\gtrsim|x|^{-n}$）、1p | 正しい。**済（2026-11-13、$Sf\notin L^{1}$）** |
 | ML11 | L268 二乗関数の補足 | ヒンチンの不等式 | B | 2p | 正しい **済（2026-12-22、four:ml-khintchine）** |
 | ML12 | L271 同 | $\|Sf\|_1\approx\|f\|_{H^1}$ | C | ハーディ空間の系列 | 正しい |
