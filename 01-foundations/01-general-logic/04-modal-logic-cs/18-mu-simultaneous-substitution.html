@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>同時代入と α 同値（μ 計算） | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/01-general-logic/04-modal-logic-cs/18-mu-simultaneous-substitution.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 同時代入と α 同値（μ 計算） {#logic:page-mu-simultaneous-substitution keywords="simultaneous substitution in the modal mu-calculus, Stoughton-style substitution, composition of substitutions, alpha-equivalence is preserved by substitution, Kozen axiom system, derived rules for arbitrary formulas, converse unfolding, coinduction rule"}
+
+μ 計算の代入 $A[B/X]$（\ref{logic:mu-substitution}）は、束縛変数を必要なときだけ付け替える。このため、代入を二回続けた $A[C/X][D/X]$ と一回の $A[C[D/X]/X]$ を比べるには、付け替えがどこで起きたかを追う必要があり、束縛変数の名前の付け方（α 同値，\ref{logic:mu-alpha}）を除いて一致することを示すにも準備が要る。\ref{logic:page-mu-calculus-logic} では、$X$ が不動点演算子の内側に自由に現れない論理式に限って、代入の単調性・展開の逆向き・$\nu$ の不動点・余帰納規則をコーゼンの公理系で導いた（\ref{logic:kozen-simple-rules}）。このページでは、変数の有限個を一斉に置き換える**同時代入**を、束縛変数をいつも付け替える形で定義し、その合成が文字どおりの等式になること、α 同値な前論理式に同じ代入をすると結果が文字どおり一致すること、一回の代入が同時代入と α 同値であることを証明する。それを使って、同じ四つの原理を**任意の**論理式について導く。
+
+> 参考：同時代入をいつも付け替える形で定め、代入の合成と α 同値を構造についての帰納法で扱う方法は、ラムダ計算について A. Stoughton, *Substitution revisited*, Theoret. Comput. Sci. 59 (1988) 317–325 が与えたものとされる（書誌とキーワード（simultaneous substitution, alpha congruence, structural induction）だけを確認した。本文は未確認で、このページの証明はそれによらず μ 計算について書き下したものである）。コーゼンの公理系は Kozen, *Results on the propositional μ-calculus*, Theoret. Comput. Sci. 27 (1983) による。
+
+## 記法と定義の確認 {#logic:sec-musim-notation}
+
+::: notation
+- 前論理式・自由変数 $\mathrm{FV}$・深さ $d$（\ref{logic:mu-preformula}）、正値性 $\mathrm{pos}$, $\mathrm{neg}$（\ref{logic:mu-positivity}）、論理式（\ref{logic:mu-formula}）、一回の代入 $A[B/X]$（\ref{logic:mu-substitution}）、α 変換・α 同値（\ref{logic:mu-alpha}）、$\nu$（\ref{logic:mu-nu}）は \ref{logic:page-mu-calculus} のとおり。「新しい変数」は、変数の固定した並びで、与えられた有限集合に属さない最初のものである。
+- \ref{logic:mu-substitution-syntax} と \ref{logic:mu-alpha-invariance} から、次のことを使う：$X\notin\mathrm{FV}(A)$ なら $A[B/X]=A$。$A,B$ が論理式なら $A[B/X]$ も論理式。α 同値な前論理式は自由変数・極性が等しく、一方が論理式なら他方も論理式。また \ref{logic:mu-substitution} から、変数 $Z$ について $d(C[Z/Y])=d(C)$。
+- $P\equiv_{\alpha}Q$ で「$P$ と $Q$ は α 同値」を表す。α 同値は α 変換とその逆の有限列で定めたので同値関係であり、前論理式の一つの部分での α 変換は全体での α 変換でもあるから、$C\equiv_{\alpha}C'$, $D\equiv_{\alpha}D'$ なら $\neg C\equiv_{\alpha}\neg C'$、$C\wedge D\equiv_{\alpha}C'\wedge D'$、$\langle a\rangle C\equiv_{\alpha}\langle a\rangle C'$、$\mu Y.C\equiv_{\alpha}\mu Y.C'$ が成り立つ（**合同性**）。
+- コーゼンの公理系・$\vdash$ は \ref{logic:kozen-axioms} のとおり。$P\leftrightarrow Q$ は $(P\to Q)\wedge(Q\to P)$ の略記である。
+- **公理系**：$\ZF$。**選択公理**：使わない（ZF）。新しい変数は固定した並びで最初のものとして一意に定まる。
+:::
+
+## 同時代入 {#logic:sec-musim-definition}
+
+::: definition 同時代入 {#logic:mu-simsub keywords="simultaneous substitution A[sigma] with renaming of every bound variable (Stoughton style)" index="同時代入（μ 計算）|どうじだいにゅうみゅーけいさん"}
+写像 $\sigma\colon\mathrm{VAR}\to\{\text{前論理式}\}$ を**代入写像**という。恒等的な代入写像 $\iota(W)\defeq W$ と、$Y$ での値だけを $B$ に変えた $\sigma[Y\mapsto B]$ を使う。変数の有限集合 $U$ について
+$$
+\mathrm{FV}_{\sigma}(U)\defeq\bigcup_{W\in U}\mathrm{FV}(\sigma(W))
+$$
+とおく。前論理式 $A$ に $\sigma$ を**同時代入**した前論理式 $A[\sigma]$ を、$A$ の構成についての再帰で（すべての $\sigma$ について同時に）定める。
+1. 変数 $W$ について $W[\sigma]\defeq\sigma(W)$。
+2. $(\neg C)[\sigma]\defeq\neg(C[\sigma])$、$(C\wedge D)[\sigma]\defeq C[\sigma]\wedge D[\sigma]$、$(\langle a\rangle C)[\sigma]\defeq\langle a\rangle(C[\sigma])$。
+3. $(\mu Y.C)[\sigma]\defeq\mu Z.(C[\sigma[Y\mapsto Z]])$。ここで $Z$ は $\mathrm{FV}_{\sigma}(\mathrm{FV}(\mu Y.C))$ に対する新しい変数である。
+
+代入写像の**合成** $\sigma;\tau$ を $(\sigma;\tau)(W)\defeq\sigma(W)[\tau]$ で定める。
+:::
+
+::: intuition
+同時代入は、自由変数 $W$ のすべてを一斉にそれぞれの $\sigma(W)$ に置き換える操作である。$\mu$ をくぐるたびに束縛変数を、差し込むものに自由に現れない名前へいつも付け替える。付け替え先は「差し込まれる論理式の自由変数」だけで決まるので、もとの束縛変数の名前に左右されない。
+:::
+
+::: example
+変数の並びを $v_{0},v_{1},v_{2},\dots$ とする。$A\defeq\mu v_{1}.v_{1}$ について $\mathrm{FV}(A)=\varnothing$ なので、新しい変数は $v_{0}$ であり、$A[\iota]=\mu v_{0}.(v_{1}[\iota[v_{1}\mapsto v_{0}]])=\mu v_{0}.v_{0}$ となる。このように恒等的な代入写像でも束縛変数は付け替わり、$A[\iota]$ は $A$ と文字どおりには一致しない（α 同値ではある，\ref{logic:mu-simsub-alpha.3}）。
+:::
+
+::: lemma 同時代入の自由変数と一致の補題 {#logic:mu-simsub-fv keywords="free variables of A[sigma]; A[sigma] depends only on sigma restricted to FV(A); free variables of a composite"}
+前論理式 $A$、代入写像 $\sigma,\tau$、変数の有限集合 $U$ について：
+1. $\mathrm{FV}(A[\sigma])=\mathrm{FV}_{\sigma}(\mathrm{FV}(A))$。
+2. $\sigma$ と $\tau$ が $\mathrm{FV}(A)$ の上で一致すれば $A[\sigma]=A[\tau]$。
+3. $\mathrm{FV}_{\sigma;\tau}(U)=\mathrm{FV}_{\tau}(\mathrm{FV}_{\sigma}(U))$。
+:::
+
+::: proof
+1 と 2 は $A$ の構成についての帰納法で（すべての $\sigma,\tau$ について同時に）示す。変数の場合は定義そのものであり、$\neg,\wedge,\langle a\rangle$ の場合は、$\mathrm{FV}_{\sigma}$ が和集合を和集合に移すことと帰納法の仮定から従う。$A=\mu Y.C$ の場合を考え、$Z$ を定義の 3 の新しい変数、$\sigma'\defeq\sigma[Y\mapsto Z]$ とおく。
+
+1 について。帰納法の仮定から $\mathrm{FV}(C[\sigma'])=\mathrm{FV}_{\sigma'}(\mathrm{FV}(C))$ であり、これは $\mathrm{FV}_{\sigma}(\mathrm{FV}(C)\setminus\{Y\})$ に、$Y\in\mathrm{FV}(C)$ のときだけ $\{Z\}$ を加えたものである。$\mathrm{FV}(C)\setminus\{Y\}=\mathrm{FV}(A)$ で、$Z$ の選び方から $Z\notin\mathrm{FV}_{\sigma}(\mathrm{FV}(A))$ である。ゆえに $Z$ を除くと $\mathrm{FV}(A[\sigma])=\mathrm{FV}(C[\sigma'])\setminus\{Z\}=\mathrm{FV}_{\sigma}(\mathrm{FV}(A))$ を得る。
+
+2 について。$\sigma,\tau$ は $\mathrm{FV}(A)$ の上で一致するので $\mathrm{FV}_{\sigma}(\mathrm{FV}(A))=\mathrm{FV}_{\tau}(\mathrm{FV}(A))$ であり、新しい変数 $Z$ は両者で同じである。$\sigma[Y\mapsto Z]$ と $\tau[Y\mapsto Z]$ は $\mathrm{FV}(C)\subset\mathrm{FV}(A)\cup\{Y\}$ の上で一致するので、帰納法の仮定から本体も一致する。
+
+3 について。1 から $\mathrm{FV}(\sigma(W)[\tau])=\mathrm{FV}_{\tau}(\mathrm{FV}(\sigma(W)))$ なので、$W\in U$ について和をとれば、$\mathrm{FV}_{\tau}$ が和集合を保つことから主張を得る。
+:::
+
+::: theorem 同時代入の合成 {#logic:mu-simsub-composition keywords="composition of simultaneous substitutions holds literally: A[sigma][tau] = A[sigma;tau]" index="代入の合成（μ 計算）|だいにゅうのごうせいみゅーけいさん" refname="同時代入の合成則（μ 計算）"}
+すべての前論理式 $A$ と代入写像 $\sigma,\tau$ について、次の等式が文字どおりに成り立つ：
+$$
+A[\sigma][\tau]=A[\sigma;\tau].
+$$
+:::
+
+::: intuition
+二回続けて同時代入するのと、「一回目に差し込むものに二回目の代入をしておいてから」一回だけ同時代入するのは、束縛変数の名前まで含めてまったく同じ結果になる。束縛変数の付け替え先が自由変数だけで決まり、その自由変数が両辺で同じになるからである。
+:::
+
+::: proof
+$A$ の構成についての帰納法で、すべての $\sigma,\tau$ について同時に示す。変数 $W$ の場合は $W[\sigma][\tau]=\sigma(W)[\tau]=(\sigma;\tau)(W)=W[\sigma;\tau]$ であり、$\neg,\wedge,\langle a\rangle$ の場合は帰納法の仮定から従う。$A=\mu Y.C$ とし、$A[\sigma]=\mu Z.(C[\sigma'])$、$\sigma'\defeq\sigma[Y\mapsto Z]$ と書く。
+
+**Step 1（束縛変数がそろう）.** 【主張：$A[\sigma][\tau]$ と $A[\sigma;\tau]$ の先頭の束縛変数は同じ変数 $Z'$ である】 $A[\sigma][\tau]=\mu Z'.(C[\sigma'][\tau'])$、$\tau'\defeq\tau[Z\mapsto Z']$ で、$Z'$ は $\mathrm{FV}_{\tau}(\mathrm{FV}(A[\sigma]))$ に対する新しい変数である。\ref{logic:mu-simsub-fv.1} と \ref{logic:mu-simsub-fv.3} から、この集合は $\mathrm{FV}_{\tau}(\mathrm{FV}_{\sigma}(\mathrm{FV}(A)))=\mathrm{FV}_{\sigma;\tau}(\mathrm{FV}(A))$ に等しい。一方 $A[\sigma;\tau]$ の束縛変数は $\mathrm{FV}_{\sigma;\tau}(\mathrm{FV}(A))$ に対する新しい変数なので、同じ $Z'$ であり、$A[\sigma;\tau]=\mu Z'.(C[(\sigma;\tau)[Y\mapsto Z']])$ となる。
+
+**Step 2（本体がそろう）.** 【主張：$C[\sigma'][\tau']=C[(\sigma;\tau)[Y\mapsto Z']]$】 帰納法の仮定から $C[\sigma'][\tau']=C[\sigma';\tau']$ である。$\sigma';\tau'$ と $(\sigma;\tau)[Y\mapsto Z']$ を $\mathrm{FV}(C)$ の上で比べる。$Y$ では $Z[\tau']=\tau'(Z)=Z'$ で一致する。$W\in\mathrm{FV}(C)\setminus\{Y\}=\mathrm{FV}(A)$ では、左は $\sigma(W)[\tau']$、右は $\sigma(W)[\tau]$ である。$Z$ の選び方から $Z\notin\mathrm{FV}(\sigma(W))$ なので、$\tau'$ と $\tau$ は $\mathrm{FV}(\sigma(W))$ の上で一致し、\ref{logic:mu-simsub-fv.2} から両者は等しい。ゆえに \ref{logic:mu-simsub-fv.2} から主張を得る。
+
+**Step 3.** 【主張：$A[\sigma][\tau]=A[\sigma;\tau]$】 Step 1 と Step 2 から、両辺は同じ束縛変数 $Z'$ と同じ本体をもつ。
+
+::: hypcheck
+- **付け替え先が $\mathrm{FV}_{\sigma}(\mathrm{FV}(\mu Y.C))$ だけで決まること**：Step 1 で両辺の束縛変数が一致するのに使った。\ref{logic:mu-substitution} のように「必要なときだけ付け替える」定義では、片方だけで付け替えが起きることがあり、等式は α 同値を除いてしか成り立たない。
+- **$Z\notin\mathrm{FV}(\sigma(W))$**：Step 2 で、二回目の代入で $Z$ を $Z'$ に替えても $\sigma(W)$ の中が変わらないことに使った。
+- 正値性や論理式であることは使っていない。前論理式についての等式である。
+:::
+:::
+
+::: lemma 同時代入と極性 {#logic:mu-simsub-polarity keywords="polarity of variables in A[sigma]; simultaneous substitution of formulas into a formula yields a formula"}
+前論理式 $A$、代入写像 $\sigma$、変数 $W$ について、$V\in\mathrm{FV}(A)$ に対する条件を
+- $P^{+}(V)$：「$\mathrm{pos}(V,A)$ かつ $\mathrm{pos}(W,\sigma(V))$」または「$\mathrm{neg}(V,A)$ かつ $\mathrm{neg}(W,\sigma(V))$」
+- $P^{-}(V)$：「$\mathrm{pos}(V,A)$ かつ $\mathrm{neg}(W,\sigma(V))$」または「$\mathrm{neg}(V,A)$ かつ $\mathrm{pos}(W,\sigma(V))$」
+
+とおく。
+1. $W\in\mathrm{FV}(\sigma(V))$ となるすべての $V\in\mathrm{FV}(A)$ で $P^{+}(V)$ が成り立てば $\mathrm{pos}(W,A[\sigma])$ であり、すべてで $P^{-}(V)$ が成り立てば $\mathrm{neg}(W,A[\sigma])$ である。
+2. $A$ が論理式で、すべての $V\in\mathrm{FV}(A)$ について $\sigma(V)$ が論理式ならば、$A[\sigma]$ は論理式である。
+:::
+
+::: proof
+**Step 1（1 の変数と結合子）.** 【主張：$A$ が変数・$\neg C$・$C\wedge D$・$\langle a\rangle C$ のとき、$A$ の成分についての 1 から $A$ についての 1 が従う】 1 は $A$ の構成についての帰納法で、すべての $\sigma,W$ について pos と neg を同時に示す。$A$ が変数 $V$ なら $A[\sigma]=\sigma(V)$ である。$W\notin\mathrm{FV}(\sigma(V))$ なら $\mathrm{pos}(W,\sigma(V))$ と $\mathrm{neg}(W,\sigma(V))$ はどちらも真である（\ref{logic:mu-positivity}）。$W\in\mathrm{FV}(\sigma(V))$ なら仮定が $V$ に当てはまり、$\mathrm{pos}(V,V)$ は真、$\mathrm{neg}(V,V)$ は偽なので、$P^{+}(V)$ は $\mathrm{pos}(W,\sigma(V))$ を、$P^{-}(V)$ は $\mathrm{neg}(W,\sigma(V))$ を意味する。$A=\neg C$ なら、$\mathrm{pos}(V,\neg C)=\mathrm{neg}(V,C)$ などから $A$ についての $P^{+}$ は $C$ についての $P^{-}$ と同じであり、$\mathrm{pos}(W,\neg(C[\sigma]))=\mathrm{neg}(W,C[\sigma])$ なので $C$ の neg の主張に帰着する。$A=C\wedge D$ なら、$V\in\mathrm{FV}(C)$ は $V\in\mathrm{FV}(A)$ で、$\mathrm{pos}(V,A)$ から $\mathrm{pos}(V,C)$、$\mathrm{neg}(V,A)$ から $\mathrm{neg}(V,C)$ が従うので、$C$ についての仮定が成り立ち、$D$ も同じである。$\langle a\rangle C$ は $C$ と極性が同じである。
+
+**Step 2（1 の $\mu$）.** 【主張：$A=\mu Y.C$ のときも 1 が成り立つ】 $A[\sigma]=\mu Z.(C[\sigma'])$、$\sigma'\defeq\sigma[Y\mapsto Z]$ とする。$W=Z$ なら $\mathrm{pos}(Z,\mu Z.\cdots)$ と $\mathrm{neg}(Z,\mu Z.\cdots)$ は真である。$W\ne Z$ なら、$C$ と $\sigma'$ について帰納法の仮定の前提を確かめればよい。$W\in\mathrm{FV}(\sigma'(V))$ となる $V\in\mathrm{FV}(C)$ をとる。$V=Y$ は $\sigma'(Y)=Z\ne W$ なので起きない。$V\ne Y$ なら $V\in\mathrm{FV}(A)$、$\sigma'(V)=\sigma(V)$ で、$\mathrm{pos}(V,A)=\mathrm{pos}(V,C)$、$\mathrm{neg}(V,A)=\mathrm{neg}(V,C)$ なので、$A$ についての仮定が $C$ についての条件になる。
+
+**Step 3（2）.** 【主張：論理式に論理式を同時代入すると論理式】 $A$ の構成についての帰納法で示す。変数 $V$ の場合は $\sigma(V)$ が論理式という仮定そのものであり、$\neg,\wedge,\langle a\rangle$ の場合、全体の $\mu$ の部分は成分の $\mu$ の部分なので帰納法の仮定から従う。$A=\mu Y.C$ の場合、$\sigma'(V)$（$V\in\mathrm{FV}(C)$）は変数 $Z$ か $V\in\mathrm{FV}(A)$ での $\sigma(V)$ なので論理式であり、帰納法の仮定から $C[\sigma']$ は論理式である。残るのは $\mathrm{pos}(Z,C[\sigma'])$ である。1 を $W=Z$ に使う。$Z\in\mathrm{FV}(\sigma'(V))$ となる $V\in\mathrm{FV}(C)$ は、$Z$ の選び方から $V\ne Y$ では起きず、$V=Y$ だけである。そこで $\mathrm{pos}(Y,C)$（$A$ は論理式）と $\mathrm{pos}(Z,Z)$ から $P^{+}(Y)$ が成り立つので、$\mathrm{pos}(Z,C[\sigma'])$ を得る。
+
+::: hypcheck
+- **$Z\notin\mathrm{FV}_{\sigma}(\mathrm{FV}(\mu Y.C))$**：Step 3 で、新しい束縛変数 $Z$ が差し込んだ $\sigma(V)$ の中に自由に現れず、$Z$ の現れ方が $Y$ の現れ方だけで決まることに使った。
+- **$\sigma(V)$ が論理式であること**：Step 3 の変数の場合に使った。$V\notin\mathrm{FV}(A)$ での値は結果に現れないので（\ref{logic:mu-simsub-fv.2}）、条件は $\mathrm{FV}(A)$ の上だけでよい。
+:::
+:::
+
+## 一回の代入との関係と α 同値 {#logic:sec-musim-single}
+
+::: lemma 一回の代入の自由変数 {#logic:mu-single-fv keywords="exact free variables of the single substitution A[B/X]"}
+すべての前論理式 $A,B$ と変数 $X$ について $\mathrm{FV}(A[B/X])=\mathrm{FV}_{\iota[X\mapsto B]}(\mathrm{FV}(A))$ である。すなわち $X\notin\mathrm{FV}(A)$ なら $\mathrm{FV}(A)$、$X\in\mathrm{FV}(A)$ なら $(\mathrm{FV}(A)\setminus\{X\})\cup\mathrm{FV}(B)$ である。さらに、すべての代入写像 $\sigma$ について
+$$
+\iota[X\mapsto B];\sigma=\sigma[X\mapsto B[\sigma]],\qquad\mathrm{FV}_{\sigma}(\mathrm{FV}(A[B/X]))=\mathrm{FV}_{\sigma[X\mapsto B[\sigma]]}(\mathrm{FV}(A))
+$$
+が成り立つ。
+:::
+
+::: proof
+$\theta\defeq\iota[X\mapsto B]$ と書く。変数の有限集合 $U$ について、$\mathrm{FV}_{\theta}(U)$ は $X\notin U$ なら $U$、$X\in U$ なら $(U\setminus\{X\})\cup\mathrm{FV}(B)$ である。一つ目の等式を $A$ の深さについての帰納法で（すべての $B$ について同時に）示す。変数と $\neg,\wedge,\langle a\rangle$ の場合は定義から従う。$A=\mu Y.C$ の場合は \ref{logic:mu-substitution} の三つの場合に分ける。
+- \ref[3(i)]{logic:mu-substitution.3} の場合、$X\notin\mathrm{FV}(A)$ で $A[B/X]=A$ なので成り立つ。
+- \ref[3(ii)]{logic:mu-substitution.3} の場合、$X\in\mathrm{FV}(C)$, $X\ne Y$, $Y\notin\mathrm{FV}(B)$ である。帰納法の仮定から $\mathrm{FV}(C[B/X])\setminus\{Y\}=((\mathrm{FV}(C)\setminus\{X\})\cup\mathrm{FV}(B))\setminus\{Y\}$ であり、$Y\notin\mathrm{FV}(B)$ なのでこれは $(\mathrm{FV}(A)\setminus\{X\})\cup\mathrm{FV}(B)$ に等しい。
+- \ref[3(iii)]{logic:mu-substitution.3} の場合、$Z$ は $\mathrm{FV}(B)\cup\mathrm{FV}(C)\cup\{X\}$ に対する新しい変数である。帰納法の仮定を $C$（変数 $Z$ の代入）と $C[Z/Y]$（深さ $d(C)$）に使うと、$\mathrm{FV}(C[Z/Y])$ は $\mathrm{FV}(C)\setminus\{Y\}$ に、$Y\in\mathrm{FV}(C)$ のときだけ $Z$ を加えたものである。これは $X$ を含み（$X\in\mathrm{FV}(C)$, $X\ne Y$）、$Z\ne X$ なので、$\mathrm{FV}(C[Z/Y][B/X])$ は $(\mathrm{FV}(C)\setminus\{X,Y\})\cup\mathrm{FV}(B)$ に $Z$ を加えたものか、それ自身である。$Z\notin\mathrm{FV}(C)\cup\mathrm{FV}(B)$ なので $Z$ を除くと $(\mathrm{FV}(A)\setminus\{X\})\cup\mathrm{FV}(B)$ を得る。
+
+二つ目の等式は、$X$ では両辺 $B[\sigma]$、$W\ne X$ では両辺 $W[\sigma]=\sigma(W)$ であることから従う。三つ目は、一つ目と \ref{logic:mu-simsub-fv.3} から $\mathrm{FV}_{\sigma}(\mathrm{FV}_{\theta}(\mathrm{FV}(A)))=\mathrm{FV}_{\theta;\sigma}(\mathrm{FV}(A))$ となり、二つ目の等式を使えばよい。
+:::
+
+::: theorem 一回の代入の後の同時代入 {#logic:mu-simsub-single keywords="A[B/X][sigma] = A[sigma[X -> B[sigma]]] holds literally" index="代入と同時代入の関係|だいにゅうとどうじだいにゅうのかんけい" refname="一回の代入と同時代入の等式（μ 計算）"}
+すべての前論理式 $A,B$、変数 $X$、代入写像 $\sigma$ について、次の等式が文字どおりに成り立つ：
+$$
+A[B/X][\sigma]=A[\sigma[X\mapsto B[\sigma]]].
+$$
+:::
+
+::: intuition
+一回の代入で $X$ に $B$ を入れてから全体に同時代入するのは、「$X$ には $B$ に同時代入したものを、ほかの変数にはもとの値を」一斉に入れるのと同じである。一回の代入がどこでどう束縛変数を付け替えたかは、後の同時代入がすべて付け替え直すので結果に残らない。
+:::
+
+::: proof
+$A$ の深さについての帰納法で、すべての $B,X,\sigma$ について同時に示す（構成についての帰納法では足りない。\ref[3(iii)]{logic:mu-substitution.3} の $C[Z_{0}/Y]$ は $A$ の成分ではないが、深さは $d(C)$ である）。$\sigma_{X}\defeq\sigma[X\mapsto B[\sigma]]$ と書く。$A$ が変数 $Y$ の場合、$Y=X$ なら両辺 $B[\sigma]$、$Y\ne X$ なら両辺 $\sigma(Y)$ である。$\neg,\wedge,\langle a\rangle$ の場合は帰納法の仮定から従う。$A=\mu Y.C$ とする。
+
+**Step 1（\ref[3(i)]{logic:mu-substitution.3}）.** 【主張：$X\notin\mathrm{FV}(A)$ なら成り立つ】 左辺は $A[\sigma]$ である。$\sigma$ と $\sigma_{X}$ は $X$ 以外で一致するので $\mathrm{FV}(A)$ の上で一致し、\ref{logic:mu-simsub-fv.2} から $A[\sigma]=A[\sigma_{X}]$ である。
+
+**Step 2（束縛変数がそろう）.** 【主張：$X\in\mathrm{FV}(A)$ なら、左辺と右辺の先頭の束縛変数は同じ変数 $Z$ である】 左辺は $(A[B/X])[\sigma]$ なので、その束縛変数は $\mathrm{FV}_{\sigma}(\mathrm{FV}(A[B/X]))$ に対する新しい変数である。右辺の束縛変数は $\mathrm{FV}_{\sigma_{X}}(\mathrm{FV}(A))$ に対する新しい変数である。\ref{logic:mu-single-fv} の最後の等式から、二つの集合は等しい。
+
+**Step 3（\ref[3(ii)]{logic:mu-substitution.3}）.** 【主張：$X\in\mathrm{FV}(A)$, $Y\notin\mathrm{FV}(B)$ なら本体がそろう】 このとき $Y\ne X$, $A[B/X]=\mu Y.(C[B/X])$ である。左辺の本体は $C[B/X][\sigma[Y\mapsto Z]]$ であり、帰納法の仮定から $C[\sigma[Y\mapsto Z][X\mapsto B[\sigma[Y\mapsto Z]]]]$ に等しい。$Y\notin\mathrm{FV}(B)$ と \ref{logic:mu-simsub-fv.2} から $B[\sigma[Y\mapsto Z]]=B[\sigma]$ であり、$X\ne Y$ なので更新の順序を入れ替えて、これは右辺の本体 $C[\sigma_{X}[Y\mapsto Z]]$ に等しい。
+
+**Step 4（\ref[3(iii)]{logic:mu-substitution.3}）.** 【主張：$X\in\mathrm{FV}(A)$, $Y\in\mathrm{FV}(B)$ なら本体がそろう】 $Z_{0}$ を $\mathrm{FV}(B)\cup\mathrm{FV}(C)\cup\{X\}$ に対する新しい変数として $A[B/X]=\mu Z_{0}.(C[Z_{0}/Y][B/X])$ である。左辺の本体は $C[Z_{0}/Y][B/X][\sigma[Z_{0}\mapsto Z]]$ である。帰納法の仮定を $C[Z_{0}/Y]$（深さ $d(C)$）に使い、$Z_{0}\notin\mathrm{FV}(B)$ から $B[\sigma[Z_{0}\mapsto Z]]=B[\sigma]$ であることに注意すると、これは $C[Z_{0}/Y][\rho]$、$\rho\defeq\sigma[Z_{0}\mapsto Z][X\mapsto B[\sigma]]$ に等しい。もう一度帰納法の仮定を $C$（$B$ を $Z_{0}$、$X$ を $Y$ として）に使うと、$Z_{0}\ne X$ から $Z_{0}[\rho]=Z$ なので、これは $C[\rho[Y\mapsto Z]]$ に等しい。$\rho[Y\mapsto Z]$ と $\sigma_{X}[Y\mapsto Z]$ は $Z_{0}$（$\ne X,Y$）以外で一致し、$Z_{0}\notin\mathrm{FV}(C)$ なので、\ref{logic:mu-simsub-fv.2} から右辺の本体 $C[\sigma_{X}[Y\mapsto Z]]$ に等しい。
+
+::: hypcheck
+- **深さについての帰納法**：Step 4 で、成分でない $C[Z_{0}/Y]$ に帰納法の仮定を使った。$d(C[Z_{0}/Y])=d(C)<d(A)$（\ref{logic:mu-substitution}）がこれを支える。
+- **$Z_{0}$ の条件**：$Z_{0}\notin\mathrm{FV}(B)$ と $Z_{0}\ne X$ は Step 4 の途中の書き換えに、$Z_{0}\notin\mathrm{FV}(C)$ は最後に $Z_{0}$ での値の違いを消すのに使った。
+- **Step 2**：\ref{logic:mu-single-fv} の等式（自由変数が包含ではなく等号で求まること）を使った。\ref{logic:mu-substitution-syntax.2} の包含だけでは束縛変数がそろうことが言えない。
+:::
+:::
+
+::: theorem 同時代入と α 同値 {#logic:mu-simsub-alpha keywords="alpha-equivalent pre-formulas have identical substitution instances; substitution respects alpha-equivalence of the substituted formulas; A[iota] is alpha-equivalent to A" index="α 同値と代入|あるふぁどうちとだいにゅう" refname="同時代入と α 同値の基本性質（μ 計算）"}
+前論理式 $A,A'$ と代入写像 $\sigma,\sigma'$ について：
+1. $A\equiv_{\alpha}A'$ ならば $A[\sigma]=A'[\sigma]$（文字どおりの等式）。
+2. すべての $W\in\mathrm{FV}(A)$ で $\sigma(W)\equiv_{\alpha}\sigma'(W)$ ならば $A[\sigma]\equiv_{\alpha}A[\sigma']$。
+3. $A[\iota]\equiv_{\alpha}A$。
+:::
+
+::: intuition
+束縛変数の名前の付け方だけが違う二つの前論理式は、同時代入すると完全に同じものになる。差し込むものを α 同値なものに替えても結果は α 同値で、恒等的な代入は束縛変数の名前を付け替えるだけである。
+:::
+
+::: proof
+**Step 1（先頭での α 変換）.** 【主張：$D=\mu Y.C$、$D'=\mu Z.(C[Z/Y])$、$Z\notin\mathrm{FV}(C)$ なら $D[\sigma]=D'[\sigma]$】 \ref{logic:mu-alpha-invariance} から $\mathrm{FV}(D)=\mathrm{FV}(D')$ なので、両辺の束縛変数は同じ新しい変数 $U$ である。$D[\sigma]$ の本体は $C[\sigma[Y\mapsto U]]$、$D'[\sigma]$ の本体は $C[Z/Y][\sigma[Z\mapsto U]]$ である。\ref{logic:mu-simsub-single} から後者は $C[\sigma[Z\mapsto U][Y\mapsto U]]$ に等しい（$Z[\sigma[Z\mapsto U]]=U$）。$\sigma[Z\mapsto U][Y\mapsto U]$ と $\sigma[Y\mapsto U]$ は $Z$ 以外で一致し、$Z\notin\mathrm{FV}(C)$ なので、\ref{logic:mu-simsub-fv.2} から本体も一致する（$Z=Y$ のときは二つの代入写像は同じである）。
+
+**Step 2（1）.** 【主張：一つの部分での α 変換で同時代入の結果は変わらず、したがって 1 が成り立つ】 $P'$ が $P$ の一つの部分での α 変換で得られるとき、すべての $\sigma$ で $P[\sigma]=P'[\sigma]$ であることを $P$ の構成についての帰納法で示す。変換する部分が $P$ 自身なら Step 1 である。そうでなければ、部分は $P$ の成分の中にある。$P=\neg Q$, $Q\wedge R$, $\langle a\rangle Q$ なら帰納法の仮定から従う。$P=\mu Y.Q$、$P'=\mu Y.Q'$（$Q'$ は $Q$ の部分での α 変換）なら、\ref{logic:mu-alpha-invariance} から $\mathrm{FV}(P)=\mathrm{FV}(P')$ なので束縛変数は同じ $U$ であり、本体は帰納法の仮定（代入写像 $\sigma[Y\mapsto U]$）から一致する。α 同値は α 変換とその逆の有限列なので、等式を順につなげて 1 を得る。
+
+**Step 3（2）.** 【主張：差し込むものを α 同値なものに替えても結果は α 同値】 $A$ の構成についての帰納法で、すべての $\sigma,\sigma'$ について示す。変数の場合は仮定そのものであり、$\neg,\wedge,\langle a\rangle$ の場合は帰納法の仮定と合同性から従う。$A=\mu Y.C$ の場合、\ref{logic:mu-alpha-invariance} から $W\in\mathrm{FV}(A)$ で $\mathrm{FV}(\sigma(W))=\mathrm{FV}(\sigma'(W))$ なので、$\mathrm{FV}_{\sigma}(\mathrm{FV}(A))=\mathrm{FV}_{\sigma'}(\mathrm{FV}(A))$ で、束縛変数は同じ $Z$ である。$\sigma[Y\mapsto Z]$ と $\sigma'[Y\mapsto Z]$ は $\mathrm{FV}(C)$ の上で値ごとに α 同値なので、帰納法の仮定と合同性から $\mu Z.(C[\sigma[Y\mapsto Z]])\equiv_{\alpha}\mu Z.(C[\sigma'[Y\mapsto Z]])$ となる。
+
+**Step 4（3）.** 【主張：恒等的な代入は α 同値を除いて何も変えない】 $A$ の深さについての帰納法で示す。変数では $W[\iota]=W$ であり、$\neg,\wedge,\langle a\rangle$ の場合は帰納法の仮定と合同性から従う。$A=\mu Y.C$ とし、$Z$ を $\mathrm{FV}_{\iota}(\mathrm{FV}(A))=\mathrm{FV}(A)$ に対する新しい変数とする。$Z=Y$ なら $\iota[Y\mapsto Y]=\iota$ なので $A[\iota]=\mu Y.(C[\iota])$ であり、帰納法の仮定と合同性から $A$ と α 同値である。$Z\ne Y$ なら、$Z\notin\mathrm{FV}(C)\setminus\{Y\}$ と合わせて $Z\notin\mathrm{FV}(C)$ である。\ref{logic:mu-simsub-single}（$\sigma=\iota$）から $C[Z/Y][\iota]=C[\iota[Y\mapsto Z]]$ であり、帰納法の仮定（$d(C[Z/Y])=d(C)$）から $C[Z/Y][\iota]\equiv_{\alpha}C[Z/Y]$ である。合同性から $A[\iota]=\mu Z.(C[\iota[Y\mapsto Z]])\equiv_{\alpha}\mu Z.(C[Z/Y])$ であり、右辺は $A$ の α 変換なので $A[\iota]\equiv_{\alpha}A$ を得る。
+
+::: hypcheck
+- **\ref{logic:mu-simsub-single}**：Step 1 と Step 4 で、α 変換に現れる一回の代入 $C[Z/Y]$ を同時代入に直すのに使った。α 同値は一回の代入で定義されているので、この橋渡しが要る。
+- **\ref{logic:mu-alpha-invariance}（α 同値な前論理式の自由変数は等しい）**：Step 1〜3 で、両辺の束縛変数が同じ新しい変数になることに使った。
+- **$Z\notin\mathrm{FV}(C)$**：Step 1 で、$Z$ での値の違いを消すのに使った（α 変換の条件そのもの）。
+:::
+:::
+
+::: corollary 一回の代入を同時代入に直す {#logic:mu-single-as-simsub keywords="single substitution is alpha-equivalent to simultaneous substitution; A[C/X][D/X] alpha-equivalent to A[C[D/X]/X]; unfolding a renamed bound variable"}
+前論理式 $A,B,C,D,E$、変数 $X,Y,Z$、代入写像 $\rho$ について：
+1. $A[B/X]\equiv_{\alpha}A[\iota[X\mapsto B]]$。
+2. $A[C/X][D/X]\equiv_{\alpha}A[C[D/X]/X]$。
+3. すべての $V\in\mathrm{FV}(E)\setminus\{Y\}$ で $Z\notin\mathrm{FV}(\rho(V))$ ならば、$E[\rho[Y\mapsto Z]][B/Z]\equiv_{\alpha}E[\rho[Y\mapsto B]]$。
+:::
+
+::: proof
+**1.** \ref{logic:mu-simsub-alpha.3} から $A[B/X]\equiv_{\alpha}A[B/X][\iota]$ であり、\ref{logic:mu-simsub-single} から右辺は $A[\iota[X\mapsto B[\iota]]]$ に等しい。$B[\iota]\equiv_{\alpha}B$（\ref{logic:mu-simsub-alpha.3}）なので、\ref{logic:mu-simsub-alpha.2} からこれは $A[\iota[X\mapsto B]]$ と α 同値である。
+
+**2.** 1 から $A[C/X][D/X]\equiv_{\alpha}A[C/X][\iota[X\mapsto D]]$ である。1 から $A[C/X]\equiv_{\alpha}A[\iota[X\mapsto C]]$ なので、\ref{logic:mu-simsub-alpha.1} から $A[C/X][\iota[X\mapsto D]]=A[\iota[X\mapsto C]][\iota[X\mapsto D]]$ であり、\ref{logic:mu-simsub-composition} からこれは $A[\iota[X\mapsto C];\iota[X\mapsto D]]$ に等しい。この合成の値は、$X$ では $C[\iota[X\mapsto D]]$ で、1 からこれは $C[D/X]$ と α 同値である。$V\ne X$ では $V[\iota[X\mapsto D]]=V$ である。ゆえに \ref{logic:mu-simsub-alpha.2} から $A[\iota[X\mapsto C[D/X]]]$ と α 同値であり、1 からこれは $A[C[D/X]/X]$ と α 同値である。
+
+**3.** $P\defeq E[\rho[Y\mapsto Z]]$ とおく。1 と \ref{logic:mu-simsub-composition} から $P[B/Z]\equiv_{\alpha}P[\iota[Z\mapsto B]]=E[\rho[Y\mapsto Z];\iota[Z\mapsto B]]$ である。この合成の $\mathrm{FV}(E)$ の上の値は、$Y$ では $Z[\iota[Z\mapsto B]]=B$ である。$V\ne Y$ では $\rho(V)[\iota[Z\mapsto B]]$ で、$Z\notin\mathrm{FV}(\rho(V))$ と \ref{logic:mu-simsub-fv.2} から $\rho(V)[\iota]$ に等しく、\ref{logic:mu-simsub-alpha.3} から $\rho(V)$ と α 同値である。ゆえに \ref{logic:mu-simsub-alpha.2} から主張を得る。
+:::
+
+::: remark
+2 は、$X$ について単純な論理式について \ref{logic:x-simple} の後の注意で述べた等式 $A[C/X][D/X]=A[C[D/X]/X]$ を、一般の前論理式について α 同値を除いて言い直したものである。一回目の代入で付け替えが起きるかどうかは $C$ の自由変数で決まり、右辺では $C[D/X]$ の自由変数で決まるので、両辺の付け替えを直接比べるのは煩雑である。ここでは文字どおりの等式が成り立つかどうかは調べず、以下の証明に足りる α 同値を除いた形で述べた。3 は、同時代入で付け替えた束縛変数 $Z$ に後から論理式を入れることが、最初からその論理式を $Y$ に入れることと α 同値を除いて同じであることを言う。次の節で、不動点公理とパークの帰納規則を同時代入の形で使うときにこれを使う。
+:::
+
+## 任意の論理式についての導出原理 {#logic:sec-musim-kozen}
+
+::: lemma α 同値な論理式の置き換え {#logic:kozen-alpha-replace keywords="alpha-equivalent formulas can be exchanged in derivable implications in Kozen's system"}
+$A\equiv_{\alpha}A'$, $B\equiv_{\alpha}B'$ が論理式で $\vdash A\to B$ ならば、$\vdash A'\to B'$ である。
+:::
+
+::: proof
+α 公理（\ref{logic:kozen-axioms.4}）から $\vdash A\leftrightarrow A'$ と $\vdash B\leftrightarrow B'$ である。恒真式 $(A\leftrightarrow A')\to((B\leftrightarrow B')\to((A\to B)\to(A'\to B')))$ にモーダスポネンスを三回使えば $\vdash A'\to B'$ を得る。
+:::
+
+::: lemma 同時代入の単調性（導出） {#logic:kozen-subst-monotone keywords="derivable monotonicity of simultaneous substitution in a positive variable, for arbitrary formulas, proved by structural induction with the substitution as a parameter"}
+$A$ を論理式、$X$ を変数とし、代入写像 $\sigma,\tau$ が次を満たすとする。
+- $X$ 以外のすべての変数 $W$ で $\sigma(W)=\tau(W)$。
+- $V\in\mathrm{FV}(A)\cup\{X\}$ について $\sigma(V)$ と $\tau(V)$ は論理式。
+- $\vdash\sigma(X)\to\tau(X)$。
+
+このとき $\mathrm{pos}(X,A)$ なら $\vdash A[\sigma]\to A[\tau]$、$\mathrm{neg}(X,A)$ なら $\vdash A[\tau]\to A[\sigma]$ である。
+:::
+
+::: proof
+$A[\sigma]$ と $A[\tau]$ は \ref{logic:mu-simsub-polarity.2} から論理式である。$A$ の構成についての帰納法で、**すべての代入写像の組 $(\sigma,\tau)$ について同時に**（$X$ は固定して）pos と neg の主張を示す。帰納法の尺度は $A$ の構成（深さ $d(A)$）であり、$\mu$ の場合に帰納法の仮定を成分 $E$ と別の代入写像の組に使う。
+
+**Step 1（$X$ が自由でない場合と結合子）.** 【主張：$X\notin\mathrm{FV}(A)$ の場合と、$A$ が $X$・$\neg C$・$C\wedge D$・$\langle a\rangle C$ の場合に成り立つ】 $X\notin\mathrm{FV}(A)$ なら、$\sigma,\tau$ は $\mathrm{FV}(A)$ の上で一致するので \ref{logic:mu-simsub-fv.2} から $A[\sigma]=A[\tau]$ であり、示す式は恒真式 $A[\sigma]\to A[\sigma]$ である。$A=X$ なら示す式は仮定そのものである（$\mathrm{neg}(X,X)$ は偽なので neg の場合はない）。$A=\neg C$ なら、$\mathrm{pos}(X,\neg C)=\mathrm{neg}(X,C)$ なので帰納法の仮定から $\vdash C[\tau]\to C[\sigma]$ であり、対偶の恒真式から $\vdash\neg(C[\sigma])\to\neg(C[\tau])$ を得る（neg も同じ）。$A=C\wedge D$ なら二つの帰納法の仮定を恒真式でまとめ、$A=\langle a\rangle C$ なら帰納法の仮定に ⟨a⟩ の単調性の規則を使う。
+
+**Step 2（$\mu$ の場合の帰納法の仮定）.** 【主張：$A=\mu Y.E$, $X\in\mathrm{FV}(A)$, $\mathrm{pos}(X,A)$ とし、$M\defeq A[\tau]$ とおくと、$\vdash E[\sigma[Y\mapsto M]]\to E[\tau[Y\mapsto M]]$】 $X\in\mathrm{FV}(A)$ なので $Y\ne X$ であり、$\mathrm{pos}(X,A)=\mathrm{pos}(X,E)$ である。代入写像の組 $(\sigma[Y\mapsto M],\tau[Y\mapsto M])$ は前提を満たす：$Y\ne X$ なので $X$ での値は $\sigma(X)$, $\tau(X)$ のままで、$X$ 以外では一致する。$\mathrm{FV}(E)\cup\{X\}$ の上の値は、$Y$ では論理式 $M$、ほかでは $\mathrm{FV}(A)\cup\{X\}$ での $\sigma,\tau$ の値なので論理式である。$E$ は $A$ の成分なので、帰納法の仮定から主張を得る。
+
+**Step 3（展開した形への移し替え）.** 【主張：$A[\sigma]=\mu Z.(E[\sigma'])$, $\sigma'\defeq\sigma[Y\mapsto Z]$、$M=\mu Z'.(E[\tau'])$, $\tau'\defeq\tau[Y\mapsto Z']$ と書くと、$\vdash E[\sigma'][M/Z]\to E[\tau'][M/Z']$】 $Z$ は $\mathrm{FV}_{\sigma}(\mathrm{FV}(A))$ に対する新しい変数なので、$V\in\mathrm{FV}(E)\setminus\{Y\}=\mathrm{FV}(A)$ で $Z\notin\mathrm{FV}(\sigma(V))$ である。\ref{logic:mu-single-as-simsub.3} から $E[\sigma'][M/Z]\equiv_{\alpha}E[\sigma[Y\mapsto M]]$ となる。同じく $E[\tau'][M/Z']\equiv_{\alpha}E[\tau[Y\mapsto M]]$ である。$A[\sigma]$, $M$ は論理式なので $E[\sigma']$, $E[\tau']$ も論理式であり、これらの四つの前論理式は \ref{logic:mu-substitution-syntax.4} と \ref{logic:mu-simsub-polarity.2} から論理式である。Step 2 と \ref{logic:kozen-alpha-replace} から主張を得る。
+
+**Step 4（不動点公理とパークの帰納規則）.** 【主張：$\vdash A[\sigma]\to A[\tau]$】 $M=\mu Z'.(E[\tau'])$ は論理式なので $\mathrm{pos}(Z',E[\tau'])$ であり、不動点公理から $\vdash E[\tau'][M/Z']\to M$ である。Step 3 と恒真式（推移律）から $\vdash E[\sigma'][M/Z]\to M$ を得る。$A[\sigma]=\mu Z.(E[\sigma'])$ も論理式なので $\mathrm{pos}(Z,E[\sigma'])$ であり、$M$ は論理式なので、パークの帰納規則から $\vdash\mu Z.(E[\sigma'])\to M$、すなわち $\vdash A[\sigma]\to A[\tau]$ を得る。
+
+**Step 5（neg の場合）.** 【主張：$A=\mu Y.E$, $X\in\mathrm{FV}(A)$, $\mathrm{neg}(X,A)$ なら $\vdash A[\tau]\to A[\sigma]$】 $\mathrm{neg}(X,E)$ であり、$M'\defeq A[\sigma]$ とおくと、Step 2 と同じく帰納法の仮定（neg）から $\vdash E[\tau[Y\mapsto M']]\to E[\sigma[Y\mapsto M']]$ である。Step 3 と同じく $\vdash E[\tau'][M'/Z']\to E[\sigma'][M'/Z]$ を得る。不動点公理を $M'=\mu Z.(E[\sigma'])$ に使って $\vdash E[\tau'][M'/Z']\to M'$ となり、パークの帰納規則を $\mu Z'.(E[\tau'])$ に使って $\vdash A[\tau]\to A[\sigma]$ を得る。
+
+::: hypcheck
+- **代入写像を帰納法の仮定の中で動かすこと**：Step 2 で、帰納法の仮定を $E$ と新しい組 $(\sigma[Y\mapsto M],\tau[Y\mapsto M])$ に使った。一回の代入 $A[C/X]$ だけで主張を立てると、ここで帰納法の仮定を構造的に小さくない $E[M/Y]$ の形の前論理式に使うことになり、構成についての帰納法が回らない。同時代入で主張を一般化したのはこのためである。
+- **$\mathrm{pos}(X,A)$**：Step 2 で $\mathrm{pos}(X,E)$ を得るのに使った。neg の場合は Step 5 で同じく $\mathrm{neg}(X,E)$ を使った。
+- **値が論理式であること**：Step 3・4 で、α 公理・不動点公理・パークの帰納規則を論理式に使うために使った。
+- **$Z$ の選び方**：Step 3 で \ref{logic:mu-single-as-simsub.3} の前提として使った。
+- **$\sigma(W)=\tau(W)$（$W\ne X$）**：Step 1 の $X\notin\mathrm{FV}(A)$ の場合と、Step 2 で新しい組がまた前提を満たすことに使った。
+:::
+:::
+
+::: theorem 任意の論理式についての導出原理 {#logic:kozen-general-rules keywords="for arbitrary formulas: monotonicity of substitution, converse unfolding, nu-fixpoint and coinduction rule are derivable in Kozen's system" index="余帰納規則（一般の論理式）|よきのうきそくいっぱんのろんりしき" refname="コーゼンの公理系での導出原理（一般の論理式）"}
+$A$ を論理式、$X$ を変数とする（$X$ について単純でなくてよい）。
+1. （代入の単調性）$C,D$ を論理式とし $\vdash C\to D$ とする。$\mathrm{pos}(X,A)$ なら $\vdash A[C/X]\to A[D/X]$、$\mathrm{neg}(X,A)$ なら $\vdash A[D/X]\to A[C/X]$。
+2. （展開の逆向き）$\mathrm{pos}(X,A)$ なら $\vdash\mu X.A\to A[\mu X.A/X]$。よって $\vdash\mu X.A\leftrightarrow A[\mu X.A/X]$。
+3. （$\nu$ の不動点）$\mathrm{pos}(X,A)$ なら $\vdash\nu X.A\to A[\nu X.A/X]$。
+4. （余帰納規則）$\mathrm{pos}(X,A)$, $B$ が論理式で $\vdash B\to A[B/X]$ ならば $\vdash B\to\nu X.A$。
+5. $\mathrm{pos}(X,A)$ なら $\vdash\nu X.A\leftrightarrow A[\nu X.A/X]$。
+:::
+
+::: intuition
+コーゼンの公理系では、どんな論理式についても、「正に現れる場所に強いものを入れれば全体も強くなる」「最小不動点はその展開と同値」「最大不動点はその展開と同値で、展開について閉じた論理式はすべて最大不動点に含まれる」が導ける。不動点演算子の内側に変数が現れても、束縛変数の名前の違いを α 公理で吸収すれば、単純な場合と同じ議論が通る。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：代入の単調性】 \ref{logic:mu-single-as-simsub.1} から $A[C/X]\equiv_{\alpha}A[\iota[X\mapsto C]]$、$A[D/X]\equiv_{\alpha}A[\iota[X\mapsto D]]$ であり、四つとも論理式である（\ref{logic:mu-substitution-syntax.4}, \ref{logic:mu-simsub-polarity.2}）。$\sigma\defeq\iota[X\mapsto C]$, $\tau\defeq\iota[X\mapsto D]$ は \ref{logic:kozen-subst-monotone} の前提を満たす（$X$ 以外では変数そのもの、$X$ では $C,D$）。ゆえに $\mathrm{pos}(X,A)$ なら $\vdash A[\sigma]\to A[\tau]$ であり、\ref{logic:kozen-alpha-replace} から $\vdash A[C/X]\to A[D/X]$ を得る。neg の場合も同じである。
+
+**Step 2（2）.** 【主張：展開の逆向き】 $M\defeq\mu X.A$、$B\defeq A[M/X]$ とおく。$B$ は論理式である（\ref{logic:mu-substitution-syntax.4}）。不動点公理から $\vdash B\to M$ であり、Step 1 から $\vdash A[B/X]\to A[M/X]$、すなわち $\vdash A[B/X]\to B$ である。パークの帰納規則から $\vdash M\to B$ を得る。両向きを恒真式でまとめれば $\leftrightarrow$ である。
+
+**Step 3（3）.** 【主張：$\nu$ の不動点】 $E\defeq\neg(A[\neg X/X])$、$K\defeq\mu X.E$、$N\defeq\nu X.A=\neg K$ とおく。\ref{logic:mu-unfolding.1} から $N$ は論理式なので、$E$ は論理式で $\mathrm{pos}(X,E)$ である。不動点公理から $\vdash E[K/X]\to K$ である。代入の定義から $E[K/X]=\neg(A[\neg X/X][K/X])$ であり、\ref{logic:mu-single-as-simsub.2} から $A[\neg X/X][K/X]\equiv_{\alpha}A[(\neg X)[K/X]/X]=A[\neg K/X]=A[N/X]$ である。合同性から $E[K/X]\equiv_{\alpha}\neg(A[N/X])$ であり、\ref{logic:kozen-alpha-replace} から $\vdash\neg(A[N/X])\to K$ となる。対偶と二重否定の恒真式から $\vdash\neg K\to A[N/X]$、すなわち $\vdash N\to A[N/X]$ を得る。
+
+**Step 4（4）.** 【主張：余帰納規則】 Step 3 の記号を使い、パークの帰納規則を $\mu X.E$ と論理式 $\neg B$ に使うための前提 $\vdash E[\neg B/X]\to\neg B$ を導く。Step 3 と同じく、\ref{logic:mu-single-as-simsub.2} と合同性から $E[\neg B/X]=\neg(A[\neg X/X][\neg B/X])\equiv_{\alpha}\neg(A[\neg\neg B/X])$ である。恒真式 $B\to\neg\neg B$ と Step 1 から $\vdash A[B/X]\to A[\neg\neg B/X]$ であり、仮定 $\vdash B\to A[B/X]$ と合わせて $\vdash B\to A[\neg\neg B/X]$ を得る。対偶から $\vdash\neg(A[\neg\neg B/X])\to\neg B$ であり、\ref{logic:kozen-alpha-replace} から $\vdash E[\neg B/X]\to\neg B$ となる。パークの帰納規則から $\vdash K\to\neg B$ であり、対偶から $\vdash B\to\neg K$、すなわち $\vdash B\to N$ を得る。
+
+**Step 5（5）.** 【主張：$\nu$ の展開も同値】 $B\defeq A[N/X]$ とおく。Step 3 から $\vdash N\to B$ である。Step 1 から $\vdash A[N/X]\to A[B/X]$、すなわち $\vdash B\to A[B/X]$ であり、Step 4 から $\vdash B\to N$ を得る。
+
+::: hypcheck
+- **$\mathrm{pos}(X,A)$**：Step 1 で \ref{logic:kozen-subst-monotone} の pos の場合に、Step 2・4 でパークの帰納規則の条件（Step 4 では $\mathrm{pos}(X,E)$ として）に使った。1 の neg の場合は 2〜5 では使っていない。
+- **単純さを使わない理由**：\ref{logic:kozen-simple-rules} の証明で単純さを使ったのは、(a) 代入の単調性の $\mu$ の場合と、(b) 続けて行った代入 $A[\neg X/X][M/X]=A[\neg M/X]$ の二か所だった。(a) は \ref{logic:kozen-subst-monotone}（同時代入による一般化）で、(b) は \ref{logic:mu-single-as-simsub.2}（α 同値を除いた等式）と α 公理で置き換えた。
+- **α 公理**：Step 1・3・4 で \ref{logic:kozen-alpha-replace} を通して使った。α 公理を除いた体系でこれらが導けるかどうかは、このページでは扱わない。
+:::
+:::
+
+::: remark
+\ref{logic:kozen-simple-rules} は、$X$ について単純な $A$ についてのこの定理の特別な場合である。\ref{logic:kozen-derives-pdl-star} や \ref{logic:prob-kozen-nu-diamond} のように単純な論理式だけを扱う場面では前ページの証明で足りるが、たとえば $\mu X.\mu Y.(p\vee\langle a\rangle X\vee\langle b\rangle Y)$ のように $X$ が内側の不動点に自由に現れる論理式の展開には、このページの定理が要る。
+:::
+
+## 問題 {#logic:sec-musim-problems}
+
+::: problem ★ 同時代入の計算 {#logic:prob-musim-compute}
+変数の並びを $v_{0},v_{1},v_{2},\dots$ とし、$A\defeq\mu v_{0}.(v_{0}\wedge v_{1})$ とする。(1) $A[\iota[v_{1}\mapsto v_{0}]]$ を求めよ。(2) 一回の代入 $A[v_{0}/v_{1}]$（\ref{logic:mu-substitution}）を求め、(1) と α 同値であることを確かめよ。
+:::
+
+::: solution
+(1) $\sigma\defeq\iota[v_{1}\mapsto v_{0}]$ とおく。$\mathrm{FV}(A)=\{v_{1}\}$ なので $\mathrm{FV}_{\sigma}(\mathrm{FV}(A))=\{v_{0}\}$ であり、新しい変数は $v_{1}$ である。ゆえに $A[\sigma]=\mu v_{1}.((v_{0}\wedge v_{1})[\sigma[v_{0}\mapsto v_{1}]])=\mu v_{1}.(v_{1}\wedge v_{0})$ である。(2) $v_{1}\in\mathrm{FV}(A)$、束縛変数 $v_{0}$ は代入する $v_{0}$ に自由に現れるので \ref[3(iii)]{logic:mu-substitution.3} の場合であり、$\{v_{0}\}\cup\{v_{0},v_{1}\}\cup\{v_{1}\}$ に対する新しい変数 $v_{2}$ をとって $A[v_{0}/v_{1}]=\mu v_{2}.((v_{0}\wedge v_{1})[v_{2}/v_{0}][v_{0}/v_{1}])=\mu v_{2}.(v_{2}\wedge v_{0})$ となる。$v_{2}\notin\mathrm{FV}(v_{1}\wedge v_{0})$ なので、$\mu v_{1}.(v_{1}\wedge v_{0})$ の α 変換 $\mu v_{2}.((v_{1}\wedge v_{0})[v_{2}/v_{1}])=\mu v_{2}.(v_{2}\wedge v_{0})$ が (2) の結果であり、二つは α 同値である（\ref{logic:mu-single-as-simsub.1} の例になっている）。
+:::
+
+::: problem ★★ 単純でない論理式での代入の単調性 {#logic:prob-musim-monotone-direct}
+$A\defeq\mu Y.(X\vee\langle a\rangle Y)$（$X\ne Y$）は $X$ について単純でない。論理式 $C,D$ が $Y\notin\mathrm{FV}(C)\cup\mathrm{FV}(D)$ と $\vdash C\to D$ を満たすとき、$\vdash A[C/X]\to A[D/X]$ を、不動点公理とパークの帰納規則から直接導け。また、この導出で、帰納法の仮定にあたる部分がどの代入写像の組についての主張になっているかを、\ref{logic:kozen-subst-monotone} の Step 2 と比べて述べよ。
+:::
+
+::: solution
+$Y\notin\mathrm{FV}(C)$ なので \ref[3(ii)]{logic:mu-substitution.3} の場合であり、$A[C/X]=\mu Y.(C\vee\langle a\rangle Y)$、同じく $M_{D}\defeq A[D/X]=\mu Y.(D\vee\langle a\rangle Y)$ である（$\vee$ は $\neg,\wedge$ の略記なので、代入は略記の中をそのまま通る）。$(C\vee\langle a\rangle Y)[M_{D}/Y]=C[M_{D}/Y]\vee\langle a\rangle M_{D}$ であり、$Y\notin\mathrm{FV}(C)$ から $C[M_{D}/Y]=C$ である（\ref{logic:mu-substitution-syntax.1}）。不動点公理から $\vdash D\vee\langle a\rangle M_{D}\to M_{D}$ であり、$\vdash C\to D$ と恒真式から $\vdash C\vee\langle a\rangle M_{D}\to D\vee\langle a\rangle M_{D}$ である。合わせて $\vdash(C\vee\langle a\rangle Y)[M_{D}/Y]\to M_{D}$ となり、$\mathrm{pos}(Y,C\vee\langle a\rangle Y)$ なのでパークの帰納規則から $\vdash A[C/X]\to M_{D}$ を得る。
+
+途中の $\vdash C\vee\langle a\rangle M_{D}\to D\vee\langle a\rangle M_{D}$ は、本体 $E\defeq X\vee\langle a\rangle Y$ に代入写像の組 $(\iota[X\mapsto C][Y\mapsto M_{D}],\ \iota[X\mapsto D][Y\mapsto M_{D}])$ を同時代入した二つの論理式の間の含意であり、\ref{logic:kozen-subst-monotone} の Step 2 で $\sigma=\iota[X\mapsto C]$, $\tau=\iota[X\mapsto D]$, $M=A[\tau]$ としたものにあたる。$X$ と $Y$ に同時に入れるので、一回の代入だけで帰納法を立てると、本体に $M_{D}$ を先に入れた $E[M_{D}/Y]$ についての主張が要るが、$E[M_{D}/Y]$ は $A$ より構造的に小さいとは限らず、帰納法の仮定が使えない。同時代入では、主張の対象は成分 $E$ のままで、動くのは代入写像の組だけである。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{logic:mu-simsub-composition}・\ref{logic:mu-simsub-single}・\ref{logic:mu-simsub-alpha} は前論理式についての構文的な等式で、正値性も意味論も使っていない。\ref{logic:kozen-general-rules} の 1 の neg の場合は 2〜5 では使っていない。代入写像は $\mathrm{VAR}$ 全体で定義された写像としたが、結果は $\mathrm{FV}(A)$ の上の値だけで決まる（\ref{logic:mu-simsub-fv.2}）ので、有限個の変数の上でだけ値が変数と異なるものに限っても同じである。新しい変数を「固定した並びで最初のもの」としたのは選択公理を避けるためで、どの選び方でも、選び方が $\mathrm{FV}_{\sigma}(\mathrm{FV}(\mu Y.C))$ だけで決まりさえすれば同じ議論が通る。
+
+**変形と一般化.** 同じ定義と証明は、束縛子を一つもつどの構文（ラムダ計算、一階述語論理の量化子）でもそのまま通り、「代入の合成は文字どおりの等式」「α 同値な項は同じ代入の結果をもつ」が成り立つ（Stoughton の論文はラムダ計算についてこれを扱ったとされる。上の参考の注のとおり本文は未確認）。α 同値な前論理式を同一視した商の上で代入を定めれば、\ref{logic:mu-simsub-alpha.1} から代入は商の上で定まり、合成則は商の上の等式になる。ド・ブラウン指数のように束縛変数を名前でなく番号で表す方法では、α 同値は文字どおりの等式になり、このページの議論の多くは番号の付け替えの計算に置き換わる（ここでは証明しない）。
+
+**高い視点から.** 束縛変数の名前は、引っ越しのたびに付け替える部屋番号のようなものである。一回の代入は「ぶつかったときだけ部屋を替える」ので、どの部屋に誰がいるかは引っ越しの順序に左右される。同時代入は「毎回、空いている最初の部屋に全員を入れ直す」ので、最終的な部屋割りは住人の顔ぶれ（自由変数）だけで決まり、順序によらない。この「正規化してから比べる」発想が、合成則を文字どおりの等式にした。圏論の言葉では、同時代入は前論理式を作るモナドのクライスリ合成にあたり、\ref{logic:mu-simsub-composition} はその結合律、\ref{logic:mu-simsub-alpha.3} は（α 同値を除いた）単位律である。コーゼンの公理系の側では、α 公理がこの名前の違いを吸収する役目を担い、それさえあれば不動点の議論は変数の現れ方の制限なしに通る。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
