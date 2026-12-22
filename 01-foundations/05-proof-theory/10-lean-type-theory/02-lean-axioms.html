@@ -18,7 +18,7 @@
 
 前ページ（\ref{logic:page-lean-core}）の核の規則だけでは、Lean で普通の数学を行うには足りない。Lean 4 の標準のライブラリは、核にさらに三つの公理を加える：命題は論理的に同値なら等しいという**命題外延性**（\ref{logic:lean-propext}）、商型の構成子と、関係で結ばれた元の像が等しいという公理（\ref{logic:lean-quot}, \ref{logic:lean-quot-sound}）、空でない型から元を一つ取り出す**選択**（\ref{logic:lean-choice}）である。本ページでは、商型の計算規則と関数の η から**関数外延性**が証明できること（\ref{logic:lean-funext-from-quot}）、選択と命題外延性と関数外延性から**排中律**が証明できること（\tref{logic:diaconescu}）、そしてその結果、どんな命題にも（計算できない）判定が与えられること（\ref{logic:lean-prop-decidable}）を示す。前の系列では関数外延性は証明できず（\ref{logic:funext-independent}）、排中律も直観主義論理では導けなかった。Lean の数学が古典論理で行えるのは、これら三つの公理による。
 
-> 資料：参考書なし（標準的に説明される内容を本サイトで組み立てた）。公理と定数の名前・型（`propext`、`Quot`、`Quot.sound`、`Classical.choice`、`Nonempty`、`Decidable` など）と、標準ライブラリでの証明の進め方は記憶によるもので、**Lean 4 の実装・文書とは照合していない**。
+> 資料：参考書なし（標準的に説明される内容を本サイトで組み立てた）。公理と定数の名前・型（`propext`、`Quot`、`Quot.sound`、`Classical.choice`、`Nonempty`、`Decidable` など）と、標準ライブラリでの証明の進め方は記憶によるもので、**Lean 4 の実装・文書とは照合していない**。ただし、公理 `propext`・`Quot.sound`・`Classical.choice` と帰納型 `Nonempty` の宣言の型は、GitHub の leanprover/lean4 のタグ v4.9.0 の `src/Init/Prelude.lean` と `src/Init/Core.lean` で確かめた（2026-12-22 確認）。
 
 ## 記法と定義の確認 {#logic:sec-la-notation}
 
@@ -27,7 +27,7 @@
 - $a=b$ は Lean の等号 $\mathsf{Eq}$ で、大きな除去をもつ。そこから次が作れる（いずれも $\mathsf{Eq.rec}$ で定める。作り方は \ref{logic:path-operations} と同じ）：対称性 $\mathsf{Eq.symm}$、推移性 $\mathsf{Eq.trans}$、関数の適用 $\mathsf{congrArg}\,f:a=b\to f\,a=f\,b$、輸送 $\mathsf{Eq.mp}:(A=B)\to A\to B$（$A,B:\mathsf{Sort}\,u$）。
 - $\neg p\defeq(p\to\mathsf{False})$。$a\leftrightarrow b$ は構造 $\mathsf{Iff}$（フィールド $\mathsf{mp}:a\to b$ と $\mathsf{mpr}:b\to a$）で、命題である。$a\ne b\defeq\neg(a=b)$。
 - 部分型 $\{x:\alpha\mathrel{/\!/}P\,x\}$ は構造 $\mathsf{Subtype}$ で、元は $\langle x,h\rangle$、射影は $\mathsf{val}$ と $\mathsf{property}$ である（\ref{logic:lean-defeq-rules} の例 3）。
-- 本ページの「公理」は、型だけが与えられ定義（δ で展開される中身）をもたない定数である。定理がどの公理に依存するかは、Lean では命令 `#print axioms` で調べられるとされる（未確認）。
+- 本ページの「公理」は、型だけが与えられ定義（δ で展開される中身）をもたない定数である。定理がどの公理に依存するかは、Lean では命令 `#print axioms` で調べられる（leanprover/lean4 のタグ v4.9.0 の `src/Lean/Elab/Print.lean` にこの命令の実装があり、依存する公理の一覧を表示する。2026-12-22 確認）。
 - **選択公理**：集合論の選択公理はメタ理論では使わない（主張は体系の中の導出についての構文的な主張である）。体系の中の公理 $\mathsf{choice}$（\ref{logic:lean-choice}）を使う箇所は各 hypcheck に書く。
 :::
 
@@ -273,7 +273,7 @@ $$
 :::
 
 ::: supplement
-**類似の定理.** 同じ形の定理は、トポスでは「選択公理を満たすトポスはブール的である」（R. Diaconescu による。1975 年とされる。未確認）、直観主義的な集合論では「選択公理から排中律が従う」（N. Goodman と J. Myhill による。未確認）として知られている。前の系列の \tref{logic:type-theoretic-choice} は直観主義的な体系で証明できる選択原理だが、排中律を導かない（\see{logic:excluded-middle-not-derivable}）。違いは、そこでは存在が Σ 型（証人を含む）で読まれ、選択関数が「存在の証明」に依存してよいのに対し、ここでの $\mathsf{choice}$ は証明を区別しない（Step 4）ことにある。
+**類似の定理.** 同じ形の定理は、トポスでは「選択公理を満たすトポスはブール的である」（R. Diaconescu, "Axiom of choice and complementation", *Proc. Amer. Math. Soc.* 51 (1975), 176–178。書誌は 2026-12-22 に出版社の書誌の検索結果の要約で確認）、直観主義的な集合論では「選択公理から排中律が従う」（N. D. Goodman, J. Myhill, "Choice implies excluded middle", *Z. Math. Logik Grundlag. Math.* 24 (1978), 461。書誌は 2026-12-22 に検索結果の要約で確認。どちらも論文の本文は読んでいない）として知られている。前の系列の \tref{logic:type-theoretic-choice} は直観主義的な体系で証明できる選択原理だが、排中律を導かない（\see{logic:excluded-middle-not-derivable}）。違いは、そこでは存在が Σ 型（証人を含む）で読まれ、選択関数が「存在の証明」に依存してよいのに対し、ここでの $\mathsf{choice}$ は証明を区別しない（Step 4）ことにある。
 
 **前提を変えると.** Step 4 の「選択の値は述語だけで決まる」は、命題外延性と関数外延性がないと使えない（$U$ と $V$ は式として異なる）。外延性のない体系では、選択と排中律の関係はこの形では成り立たない。
 
@@ -336,7 +336,7 @@ $$
 :::
 
 ::: supplement
-**計算できないこと.** $\mathsf{propDecidable}\,p$ は公理 $\mathsf{choice}$ の適用なので、どの簡約規則でも $\mathsf{isTrue}\,\_$ や $\mathsf{isFalse}\,\_$ の形にならない（\ref{logic:lean-axioms-block-reduction} と同じ理由）。Lean は、このような定義からは実行できるコードを作れないので、`noncomputable` と印を付けることを求めるとされる（未確認）。たとえば「計算可能な関数 $f:\mathsf{Nat}\to\mathsf{Bool}$ について $\exists n,f\,n=\mathsf{true}$ かどうか」にも $\mathsf{propDecidable}$ で判定が与えられるが、これを計算する手続きはありえない（停止問題の決定不能性。\see{comp:atm-undecidable}）。
+**計算できないこと.** $\mathsf{propDecidable}\,p$ は公理 $\mathsf{choice}$ の適用なので、どの簡約規則でも $\mathsf{isTrue}\,\_$ や $\mathsf{isFalse}\,\_$ の形にならない（\ref{logic:lean-axioms-block-reduction} と同じ理由）。Lean は、このような定義からは実行できるコードを作れないので、`noncomputable` と印を付けることを求める（J. Avigad ほか『Theorem Proving in Lean 4』の章 Axioms and Computation による。GitHub の leanprover/theorem_proving_in_lean4 の master の `book/TPiL/AxiomsComputation.lean` で 2026-12-22 確認）。たとえば「計算可能な関数 $f:\mathsf{Nat}\to\mathsf{Bool}$ について $\exists n,f\,n=\mathsf{true}$ かどうか」にも $\mathsf{propDecidable}$ で判定が与えられるが、これを計算する手続きはありえない（停止問題の決定不能性。\see{comp:atm-undecidable}）。
 
 **古典的な判定と構成的な判定の一致.** \ref{logic:lean-decidable-basic.2} から、ある命題 $p$ に構成的な判定 $d$（公理を使わずに作った $\mathsf{Decidable}\,p$ の元）があれば、$\mathsf{propDecidable}\,p=d$ である。したがって、二つの判定で場合分けした定義は、命題としては同じ値をとる。定義的には一般に異なるので、計算の結果を $\mathsf{rfl}$ で確かめたいときは構成的な判定を使う。
 :::
@@ -344,7 +344,7 @@ $$
 ::: fact 公理の独立性と無矛盾性 {#logic:lean-axioms-independent keywords="independence of propext, funext and excluded middle from the Lean kernel; consistency of Lean's axioms" index="Lean の公理の独立性|りーんのこうりのどくりつせい"}
 次の 1 は知られているとされる（本サイトでは確かめていない）。2 は、宇宙を制限した各断片について後のページで証明する。
 1. 前ページの核の規則だけからは、命題外延性も、（商型の公理を除いた場合の）関数外延性も、排中律も証明できない。
-2. 核の規則に三つの公理を加えた体系は、$\ZFC$ に十分な数の到達不能基数を加えた理論が無矛盾なら無矛盾である。宇宙を $n+1$ 段（$\mathsf{Sort}\,0,\dots,\mathsf{Sort}\,n$）に制限した断片については、$\ZFC$ に到達不能基数を $n$ 個加えた理論の無矛盾性から従うことを後のページで証明する（\see{logic:lean-consistency-upper-bound}）。宇宙を制限しない Lean 全体への拡張は、同じページの補足のとおり、宇宙の変数への代入の扱いに確かめていない点が残る。
+2. 核の規則に三つの公理を加えた体系は、$\ZFC$ に十分な数の到達不能基数を加えた理論が無矛盾なら無矛盾である（M. Carneiro の修士論文 *The Type Theory of Lean*（2019）の要旨は、各 $n<\omega$ について「$n$ 個の到達不能基数がある」を加えた $\ZFC$ に相対的な無矛盾性を述べる。2026-12-22 に本文で確認）。宇宙を $n+1$ 段（$\mathsf{Sort}\,0,\dots,\mathsf{Sort}\,n$）に制限した断片については、$\ZFC$ に到達不能基数を $n$ 個加えた理論の無矛盾性から従うことを後のページで証明する（\see{logic:lean-consistency-upper-bound}）。宇宙を制限しない Lean 全体への拡張は、同じページの補足のとおり、宇宙の変数への代入の扱いに確かめていない点が残る。
 :::
 
 ## 問題 {#logic:sec-la-problems}
