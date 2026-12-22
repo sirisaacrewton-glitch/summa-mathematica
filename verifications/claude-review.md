@@ -5,6 +5,8 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 
 各行：ページ ― 点検日 ― 結果（問題なし／修正 N 件／要相談）。修正の内容は短く書く。
 
+2026-12-22 から、典拠・引用の点検（`_claude/START.md` §6「典拠・引用の点検」の 1〜7）の結果も同じ形で記録する。結果は「典拠の点検：」で始め、確認できずに残した項目は「未確認のまま K 件：…」と書く。選択公理の判定の結果は「選択公理の判定：」で始める。
+
 - 01-foundations/02-model-theory/05-linear-orders/01-order-types.html ― 2026-12-19 ― 修正 1 件：問題 ω+ω* の解答で、後半の始部分 {(1,m)|m≥k} を「上に閉じていない部分」と書いていたのを「下に閉じた部分」に訂正
 - 01-foundations/02-model-theory/05-linear-orders/02-countable-orders.html ― 2026-12-19 ― 修正 2 件：補足の ℵ1≤2^ℵ0 に「選択公理のもとで」を追記（ZF では証明できない）、可算散在的順序型が 2^ℵ0 個あることを「とされる」から次ページの命題への \see に変更
 - 01-foundations/02-model-theory/05-linear-orders/03-scattered-orders.html ― 2026-12-19 ― 問題なし
@@ -2083,3 +2085,30 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 01-foundations/02-model-theory/03-ultraproducts/03-ax-grothendieck.html ― 2026-12-22 ― 選択公理の判定：F_p の代数閉包は ZF（fld:artin-step の可算な場合）と記法・hypcheck を更新。超積の方法はウォシュの定理で選択公理を使うまま。
 - 03-number-theory/01-algebraic-number-theory/02-local-fields/03-unramified-ramified.html ― 2026-12-22 ― 選択公理の判定：引用先 fld:normal-equivalent の記述を「Ω を前提（存在は超フィルター補題）」に。
 - 03-number-theory/04-quadratic-forms/01-rational-forms/02-finite-fields.html ― 2026-12-22 ― 選択公理の判定：fld:finite-multiplicative-cyclic は引用先で ZF（古い「代数閉包を通して選択公理」を削除）。
+- 01-foundations/03-computation/07-hyperarithmetic-theory/05-harrison.html ― 2026-12-22 ― 選択公理の判定：第 4 節の「DC（analytic-characterizations 経由）」は古い根拠だったので CC に改めた。page 内の選択は有限（二集合の和・共通部分）。依存は analytic-characterizations 4⇒1 と borel-is-delta11 Step 1 が使う top:polish-closure.1（部分空間の可分性に CC）、および analytic-not-coanalytic。comp:boldface-boundedness と comp:boldface-boundedness-wo に（CC）を付け、hypcheck に選択の行を追加。
+- 01-foundations/01-general-logic/05-modal-correspondence/04-modal-algebras.html ― 2026-12-22 ― 選択公理の判定：公理系 ZFC → ZF＋超フィルター補題。jonsson-tarski, jonsson-tarski-validity, ultrafilter-extension-truth, ultrafilter-extension-reflection の（AC）→（超フィルター補題）。可算なブール代数では ZF（固定した数え上げで b_n か -b_n を加える）を hypcheck に追記。
+- 01-foundations/01-general-logic/05-modal-correspondence/06-mckinsey-not-first-order.html ― 2026-12-22 ― 選択公理の判定：mckinsey-not-first-order の証明を書き直して ZF に（初等部分構造＋下降 LS の代わりに、(F_M,w) の理論の可算モデルを logic:ls-downward-weak（可算言語・ZF）でとり、一階の性質 (a)〜(d) だけで対角線の付値を作る）。mckinsey-not-first-order と mckinsey-not-sahlqvist の（AC）を外し、modal-definable-necessary を（超フィルター補題）に。問題 prob-mck-elementary-equivalence の解答も ZF に直し（AC）を外した。公理系 ZFC → ZF。
+- 01-foundations/01-general-logic/05-modal-correspondence/07-exercises.html ― 2026-12-22 ― 選択公理の判定：記法の選択公理の行を「どの問題の解答も使わない（ZF）」に（（AC）の付いた問題は元からなかった）。
+- 01-foundations/01-general-logic/06-temporal-complexity/06-ctl-elimination.html ― 2026-12-22 ― 選択公理の判定：DC は据え置き。ctl-realized-survive の hypcheck に、補題 4 が全モデルで成り立つことは DC を導く（A(p U ⊥) と無限経路のない全域関係）ので DC は外せないことを追記。
+- 06-applied-mathematics/03-statistics/05-time-series-extremes/02-autoregressive.html ― 2026-12-22 ― 選択公理の判定：定常解の Step 1 に「部分和は関数の列なので riesz-fischer の証明（最小番号の部分列・収束点での極限）をそのまま当てはめれば代表元の選択は要らない」を追記。記法の行の「L^2 の完備性で CC を使う」を、ここでは不要と訂正（残る CC は独立同分布列の存在・強法則の土台のルベーグ測度のみ）。
+- 06-applied-mathematics/03-statistics/05-time-series-extremes/05-exercises.html ― 2026-12-22 ― 選択公理の判定：ar1-prediction の土台の L^2 完備性による CC の記述を、上の変更に合わせて「代表元の選択は要らない」に訂正。
+- 06-applied-mathematics/03-statistics/01-estimation/05-mle-theory.html ― 2026-12-22 ― 選択公理の判定：ワルドの一致性定理の CC（コンパクト距離空間の可分性）は一般には維持。Θ が R^p のコンパクト集合の場合（global-mle-asymptotic-normality、Θ=[a,b] の演習）は、C∩閉球(q,1/k) の辞書式最小元（q∈Q^p, k∈N の固定した数え上げ）で稠密な可算部分集合が選択なしに定まるので ZF、を記法の行に追記。
+- 06-applied-mathematics/04-mathematical-economics/07-portfolio-risk/05-vasicek.html ― 2026-12-22 ― 選択公理の判定：ornstein-uhlenbeck の CC の出所を「階段関数の近似列をとるところ」としていた古い記述を訂正（引用元では近似列は固定した数え上げで一意。CC は伊藤積分の代表の選択とブラウン運動・ルベーグ測度の土台から）。
+- 04-analysis/03-measure-theory/02-integration/02-dominated-convergence.html ― 2026-12-22 ― 選択公理の判定：meas:parameter-integrals の 2（微分）を、有理数での上限 h_δ と固定列 δ=1/n で優収束定理に帰着させる証明に書き換え ZF に。1 は一般の場合（t0 での連続性のみ）CC のまま、t0 の近傍で連続なら ZF という注意と証明を追加。記法の行・hypcheck を更新。
+- 04-analysis/08-probability/03-processes/02-kolmogorov-extension.html ― 2026-12-22 ― 選択公理の判定：CC のまま。辞書式最小の点が J_n の並べ方に依存すること（T が全順序なら不要）と、従属選択公理は不要であることを記法の行に明記。
+- 04-analysis/06-harmonic-analysis/03-real-variable/05-conjugate-function.html ― 2026-12-22 ― 選択公理の判定：four:ht-partial-sums-endpoint の hypcheck の「ZF」を修正。一様有界性原理自体は ZF（fa:baire-consequences-separable.1）だが、L^1(T) の完備性（meas:riesz-fischer）で CC を使うことを明記。
+- 04-analysis/06-harmonic-analysis/01-fourier-series/05-exercises.html ― 2026-12-22 ― 選択公理の判定：「使わない」を、解答内は使わないがルベーグ測度の構成と L^2(T) の完備性（パーセヴァル）を通じて CC に依存する、に修正。
+- 04-analysis/09-global-analysis/04-kahler-hodge/01-complex-forms.html ― 2026-12-22 ― 選択公理の判定：ZF のまま。例 3 で引用する cx:dbar-compact-support のルベーグ積分経由の可算選択公理を明記。
+- 04-analysis/09-global-analysis/04-kahler-hodge/02-dbar-laplacian.html ― 2026-12-22 ― 選択公理の判定：ZF（L^2 内積・形式的随伴に使う測度論の CC を除く）と明記。
+- 04-analysis/09-global-analysis/04-kahler-hodge/03-dolbeault-hodge.html ― 2026-12-22 ― 選択公理の判定：dolbeault-hodge-theorem の hypcheck を「CC（DC なし）＋有限個の選択」に精密化。問題の解のリーマン計量の存在はコンパクトなので ZF と注記。
+- 04-analysis/09-global-analysis/04-kahler-hodge/04-kahler-identities.html ― 2026-12-22 ― 選択公理の判定：ZF（L^2 内積・形式的随伴に使う測度論の CC を除く）と明記。
+- 04-analysis/09-global-analysis/04-kahler-hodge/05-kahler-hodge-decomposition.html ― 2026-12-22 ― 選択公理の判定：曖昧な「前のページの選択」を「前の系列の CC のみ、DC なし、新しい選択は有限個」に精密化。
+- 04-analysis/09-global-analysis/04-kahler-hodge/06-hard-lefschetz.html ― 2026-12-22 ― 選択公理の判定：主定理は CC のみ（DC なし）、sl2 補題 ZF。例のベッチ数（特異ホモロジー→ド・ラームの定理、de-rham-kunneth）の CC 依存を明記。
+- 04-analysis/09-global-analysis/04-kahler-hodge/07-kahler-examples.html ― 2026-12-22 ― 選択公理の判定：CC のみ（DC なし）。projective-hodge-numbers が mfd:projective-betti（特異ホモロジー）をド・ラームの定理経由で使う CC 依存を明記。
+- 04-analysis/09-global-analysis/04-kahler-hodge/08-exercises.html ― 2026-12-22 ― 選択公理の判定：「CC のみ、DC なし」に精密化。
+- 04-analysis/05-partial-differential-equations/01-classical/03-harmonic-functions.html ― 2026-12-22 ― 選択公理の判定：meas:parameter-integrals の微分の部分が ZF になったのに合わせ、CC の出所の記述を修正
+- 04-analysis/05-partial-differential-equations/01-classical/05-green-functions.html ― 2026-12-22 ― 選択公理の判定：meas:parameter-integrals の微分の部分が ZF になったのに合わせ、CC の出所の記述を修正
+- 04-analysis/05-partial-differential-equations/01-classical/06-poisson-integrals.html ― 2026-12-22 ― 選択公理の判定：meas:parameter-integrals の微分の部分が ZF になったのに合わせ、CC の出所の記述を修正
+- 04-analysis/05-partial-differential-equations/01-classical/07-holder-poisson.html ― 2026-12-22 ― 選択公理の判定：meas:parameter-integrals の微分の部分が ZF になったのに合わせ、CC の出所の記述を修正
+- 04-analysis/05-partial-differential-equations/01-classical/10-heat-equation.html ― 2026-12-22 ― 選択公理の判定：meas:parameter-integrals の微分の部分が ZF になったのに合わせ、CC の出所の記述を修正
+- 04-analysis/05-partial-differential-equations/01-classical/11-heat-uniqueness.html ― 2026-12-22 ― 選択公理の判定：meas:parameter-integrals の微分の部分が ZF になったのに合わせ、CC の出所の記述を修正
