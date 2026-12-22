@@ -1861,3 +1861,12 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/06-harmonic-analysis/04-groups/12-radon-haar-complements.html ― 2026-12-22 ― 選択公理の判定：rc-lie-haar の hypcheck（J は ZF、hm.3 は DC なし・CC のみ）、記法の AC 行に一文。
 - 04-analysis/06-harmonic-analysis/04-groups/04-compact-groups.html ― 2026-12-22 ― 選択公理の判定：ピーター–ワイルの hypcheck に、距離化可能・第二可算なら Step 1・4 の DC が消えること、μ の CC は円周群でも除けないこと、Step 3 等の DC は未確認であることを追記（ページの AC 行は一般の G について正しいので変更なし）。
 - 05-geometry-topology/06-lie-groups/03-compact-lie-groups/{01,03,04,05,06,07,08}-*.html ― 2026-12-22 ― 選択公理の判定：「ハール測度による平均は hm を通じて DC と CC」→「CC（G は第二可算なのでウリゾーンは rm-urysohn-zf で ZF）」。06 は ω_G の汎関数が ZF であることも追記。
+- 04-analysis/06-harmonic-analysis/04-groups/04-compact-groups.html ― 2026-12-22 ― 選択公理の判定：新しい補題 four:cg-dense-sequence（第二可算・開基の数え上げを固定 → ウリゾーン関数 f_{K_j,U_F}（rm-urysohn-zf.2）の Q 係数多項式で C(G)・L²(G) の稠密な列を ZF で構成、Stone–Weierstrass）。four:cg-convolution-operator に項目 5（有界列の像が一様収束部分列をもつ、ascoli-classical.2 で ZF）を追加、Step を 6 つに（Step 3 のコンパクト性に第二可算時の fa:compact-sequential-separable の道、Step 6 の有限次元性を Bessel の不等式による次元評価 dim E_λ ≤ ‖ψ‖∞²/|λ|² に置き換え DC を除去＝一般の G で ZF）。Peter–Weyl Step 3 に第二可算時の fa:compact-selfadjoint-spectral-separable の道。記法の AC 行と hypcheck を更新（第二可算なら 1・2 は DC 不要、CC は残る、3 は AC）。
+- 04-analysis/06-harmonic-analysis/04-groups/05-compact-su2.html ― 2026-12-22 ― 選択公理の判定：SU(2) は第二可算なので Peter–Weyl.1 経由の DC は不要、CC だけと AC 行・hypcheck を更新。
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/01-compact-lie-groups.html ― 2026-12-22 ― 選択公理の判定：Peter–Weyl・separation.1 は第二可算な G で DC 不要と AC 行を更新、本文の固有空間分解に可分版を併記。
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/03-maximal-tori.html ― 2026-12-22 ― 選択公理の判定：「CC と DC に依存」→「CC に依存」、Peter–Weyl の DC 不要の一文を追加。
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/04-weyl-group.html ― 2026-12-22 ― 選択公理の判定：同上（faithful-representation は CC）。
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/05-roots.html ― 2026-12-22 ― 選択公理の判定：同上。
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/06-integration-formula.html ― 2026-12-22 ― 選択公理の判定：同上（de Rham 経由の依存の記述は維持）。
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/07-character-formula.html ― 2026-12-22 ― 選択公理の判定：同上（指標の完全性は CC）。
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/02-tori.html ― 2026-12-22 ― 選択公理の判定：T/H は第二可算なので four:cg-separation.1 は DC なし、CC のみ
