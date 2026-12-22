@@ -37,7 +37,7 @@
 |---|---|---|---|---|---|
 | EE1 | L140 比較定理の補足 | 行列値の方程式の共役点の比較定理（ヤコビの条件） | C | 変分法の系列 | 正しい |
 | EE2 | L142 同 | ラウチの比較定理はこの定理の幾何版 | C | リーマン幾何の系列 | 正しい **済（2026-12-22、riem:rauch への参照）** |
-| EE3 | L266 振動定理の補足 | ディリクレ・ラプラシアンの第 $n$ 固有関数の節領域は $n$ 個以下（クーラン） | B | fa:dirichlet-eigenfunctions、ミニマックス、一意接続（未）、3p | 正しい |
+| EE3 | L266 振動定理の補足 | ディリクレ・ラプラシアンの第 $n$ 固有関数の節領域は $n$ 個以下（クーラン） | B | fa:dirichlet-eigenfunctions、ミニマックス、一意接続（未）、3p | 正しい **済（2026-12-22、ode:courant-nodal-domain）** |
 
 ### 05-partial-differential-equations/01-classical/01-characteristics.html
 
@@ -182,7 +182,7 @@
 | ML12 | L271 同 | $\|Sf\|_1\approx\|f\|_{H^1}$ | C | ハーディ空間の系列 | 正しい |
 | ML13 | L272 同 | 任意の区間で切った二乗関数（ルビオ・デ・フランシア、$p\ge2$）、$p<2$ では偽 | C | — | 正しい |
 | ML14 | L275 同 | 空隙級数の $L^p$ ノルムは $\ell^2$ ノルムと同程度（ジグムント） | B | 3p | 正しい（$0<p<\infty$） **済（2026-12-22、four:ml-lacunary）** |
-| ML15 | L276 同 | スタインの $g$ 関数の $L^p$ 同値 | B | ベクトル値 CZ（four:ml-cz-vector）、3p | 正しい |
+| ML15 | L276 同 | スタインの $g$ 関数の $L^p$ 同値 | B | ベクトル値 CZ（four:ml-cz-vector）、3p | 正しい **済（2026-12-22、four:gf-g-lp）** |
 
 ### 06-harmonic-analysis/03-real-variable/08-fractional-integration.html
 
@@ -1770,7 +1770,7 @@
 |---|---|---|---|---|
 | SK1 | 01 | 非可換環では素イデアルの逆像が素とは限らない（Spec が関手的にならない） | B | 証明済み（2026-12-05、補足。$k\times k\subset M_{2}(k)$） **済（2026-12-22、（補足内））** |
 | SK2 | 01 | 体上の有限生成代数どうしの代数の準同型で、極大イデアルの逆像は極大（零点定理） | B | 残す（remark。零点定理は前提の系列 ag-varieties） **済（2026-12-22、ag:maximal-preimage-finite-type）** |
-| SK3 | 01 | 体上有限生成代数なら、選択公理を使う箇所の多くは零点定理で避けられる | B | 残す（hypcheck の注意） |
+| SK3 | 01 | 体上有限生成代数なら、選択公理を使う箇所の多くは零点定理で避けられる | B | 残す（hypcheck の注意） **済（2026-12-22、ag:fg-algebra-choice-free, ag:spec-fg-choice-free）** |
 | SK4 | 01 | Spec Z[x] の分類で使う、原始的既約多項式の生成する主イデアルが Q[x] 側の素イデアルの縮約になる（ガウスの補題） | B | 残す（解答の中で名前で引用。ラベル未付与） **済（2026-12-22、（解答内））** |
 | SK5 | 01 | 閉点と既約成分は準素分解で計算できる | C | 残す（ag:page-affine-sets の補足へ） |
 | SK6 | 01 | ゲルファント双対性（コンパクトハウスドルフ空間と可換 C* 環） | C | 残す（高い視点） **済（2026-12-22、fa:gelfand-ck, fa:commutative-gelfand-naimark への参照）** |
@@ -1850,7 +1850,7 @@
 | SO29 | 09 | 非特異平面曲線の種数 $(d-1)(d-2)/2$ | B | 残（SO17 に依存） **済（2026-12-22、ag:plane-curve-genus（04-duality-surfaces/03） への参照）** |
 | SO30 | 09 | $k=\mathbb{C}$ で種数は位相的種数 | C | 残 |
 | SO31 | 09 | 非特異射影モデルの存在 | C | 残 |
-| SO32 | 09 | 特異曲線のカルティエ因子のリーマン–ロッホ（算術種数）（hypcheck） | B | 残 |
+| SO32 | 09 | 特異曲線のカルティエ因子のリーマン–ロッホ（算術種数）（hypcheck） | B | 残 **済（2026-12-22、ag:integral-curve-points, ag:curve-local-order, ag:cartier-degree, ag:cartier-degree-well-）** |
 | SO33 | 09 | 一般の体で $\chi(D)=\deg D+\chi(\mathcal{O}_{X})$（hypcheck） | B | 済（2026-12-05、同じ議論で従うことと、$1-g$ と書ける条件を明記） |
 | SO34 | 09 | 曲面のリーマン–ロッホ、ヒルツェブルフ–リーマン–ロッホ（補足） | C | 残 **済（2026-12-22、ag:surface-riemann-roch への参照）** |
 | SO35 | 09 | テイト・ワイルによる代数体のリーマン–ロッホの類似（補足） | C | 残 |
@@ -1890,7 +1890,7 @@
 | SN43 | 11・12 | O_X 加群のテンソル積の結合法則・右完全性、F は O(-n)^N の商 | B | **済（2026-12-22、ag:sheaf-tensor-stalk, ag:serre-quotient-of-twists）** |
 | SN44 | 12 | セールの定理の hypcheck の反例（ねじりと直和の交換を使っていた）** | B（hypcheck の反例なので区分 A2 にもあたる）** | **済（2026-12-22、ag:serre-global-generation の hypcheck で直接証明）** |
 | SN45 | 12 | セールの対応（次数付き加群の圏を有限次数で割ったものと準連接層の圏） | C | 残 |
-| SN46 | 13 | 任意のスキーム T 上の P^n_T の普遍性 | B（1〜2 ページ） | 残 |
+| SN46 | 13 | 任意のスキーム T 上の P^n_T の普遍性 | B（1〜2 ページ） | **済（2026-12-22、ag:projective-space-universal-relative）** |
 | SN47 | 13 | グラスマン多様体の普遍性 | C（系列規模） | 残 |
 | ML4 | 07-multipliers-lp のミフリンの hypcheck | 有界性だけでは $L^p$ 乗数にならない（フェファーマンの球） | 必要性の根拠。今は C の定理に頼っている | チャープ $e^{i\pi|\xi|^2}$ とガウス関数の拡大族の反例なら 1p | 反例を初等的なものに替える。**済（2026-11-13）** |
 | ML10 | 07-multipliers-lp の二乗関数の hypcheck（$1<p<\infty$） | $\int f\ne0$ なら $Sf\notin L^1$ | 必要性の根拠 | 直接の評価、1p | 評価を書く。**済（2026-11-13）** |
