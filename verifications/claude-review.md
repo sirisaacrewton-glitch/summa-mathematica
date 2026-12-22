@@ -1949,3 +1949,9 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 01-foundations/01-general-logic/04-modal-logic-cs/10-mu-calculus-logic.html ― 2026-12-22 ― 選択公理の判定：AC 行に同じ注を追記。
 - 07-combinatorics/02-graph-theory/06-minors-wqo/03-graph-minor-theorem.html ― 2026-12-22 ― 選択公理の判定：prob-gm-wqo-forb (⇒) の DC 使用箇所を解答に明記し、X が整列されていれば ZF と注記。AC 行に追記。
 - 01-foundations/02-model-theory/02-types-and-countable-models/07-vaught-never-two.html ― 2026-12-22 ― 選択公理の判定：model:ryll-nardzewski が ZF になったことに合わせて記述を修正（ページの判定は AC のまま）
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/03-properties.html ― 2026-12-22 ― 選択公理の判定：ag:locally-noetherian.3 の（AC）を外した（Step 4 を書き直し、閉集合 Z を √I ではなく Z の点の共通部分 J で表してネーター環の昇鎖条件だけで示す。Step 5 に一般の場合を分けた）。ag:closed-immersion-affine.2 は V(I)=V(√I) を素イデアルの定義から直接示して前半を ZF にし、（AC）を「同型でない」部分だけに移した。準コンパクト性（spec-topology.4）に依存していた ag:affine-communication と ag:locally-noetherian.1・2 に、抜けていた（AC）を付けた。記法の選択公理の項と hypcheck を更新。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/10-valuative-criteria.html ― 2026-12-22 ― 選択公理の判定：ag:noetherian-quasi-compact-morphism を（DC）に（対角射の部分だけ、ファイバー積の存在を通して（AC））。hypcheck と記法の項を更新。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/16-reduced-affineness.html ― 2026-12-22 ― 選択公理の判定：ag:noetherian-closed-point を（AC）から（DC）に（極小な閉集合の選択だけ）。hypcheck を新設、記法の項を更新。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/01-spectrum.html ― 2026-12-22 ― 選択公理の判定：構造層の例 3 の誤った（AC）（冪零根基はすべての素イデアルに含まれる）を外した。hypcheck に、数え上げの与えられた可算環でも ZF である旨（ring:radical-properties の hypcheck、ring:maximal-ideal-countable）を追記。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/02-schemes.html ― 2026-12-22 ― 選択公理の判定：記法の項に、A が体上有限生成または可算（数え上げつき）なら ag:morphisms-to-affine の 2（と、そのような環の間で 3）が ZF である注を追加（使うのは O(D(g))=A_g だけ）。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/05-quasi-coherent.html ― 2026-12-22 ― 選択公理の判定：hypcheck に、A が体上有限生成または可算（数え上げつき）なら ag:tilde-properties の 3・5 が ZF である注を追加。
