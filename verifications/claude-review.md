@@ -1816,3 +1816,17 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/05-partial-differential-equations/02-functional/10-hyperbolic-propagation.html ― 2026-12-22 ― 選択公理の判定：AC 行：ストーンの定理はユニタリ群なのでベール（DC）不要
 - 04-analysis/05-partial-differential-equations/02-functional/14-exercises-b.html ― 2026-12-22 ― 選択公理の判定：AC 行：fa:dirichlet-eigenfunctions も DC 不要
 - 04-analysis/04-ordinary-differential-equations/02-stability-boundary/08-courant-nodal.html ― 2026-12-22 ― 選択公理の判定：AC 行と hypcheck：fa:dirichlet-eigenfunctions も DC 不要
+- 06-applied-mathematics/02-mathematical-physics/04-quantum-mechanics/01-axioms.html ― 2026-12-22 ― 選択公理の判定：ストーンの定理は DC に依存しない（縮小半群）と訂正。稠密な列をもつ H では最短点も ZF、L²(R^n) はルベーグ測度経由の CC が残ることを明記
+- 04-analysis/07-functional-analysis/04-spectral-theory/06-exercises.html ― 2026-12-22 ― 選択公理の判定：ex-sm2-2（稠密な列をもつ H では可分版スペクトル定理で DC 不要）、ex-sg-3（X が稠密な列をもてば semigroup-basic.1 が ZF）の注記。一般の判定は維持
+- 04-analysis/09-global-analysis/02-elliptic-hodge/10-heat-semigroup.html ― 2026-12-22 ― 選択公理の判定：引用するルーマー–フィリップスの定理が DC を使わないことを明記
+- 04-analysis/07-functional-analysis/01-banach-hilbert/05-duality-weak-topologies.html ― 2026-12-22 ― 選択公理の判定：weak-convergence-basic.3 の一様有界性原理は X* 上なので、X* が稠密な列をもてば DC 不要と注記（一般の判定は維持）
+- 04-analysis/07-functional-analysis/02-operators/01-spectrum.html ― 2026-12-22 ― 選択公理の判定：spectral-radius Step 2 の一様有界性原理は A* 上なので、A* が稠密な列をもつときだけ DC を除けると注記（一般の判定は維持）
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/05-compactness.html ― 2026-12-22 ― 選択公理の判定：「コンパクト作用素」の言い換えは定義域が稠密な列をもてば compact-sequential-separable で ZF、ベールの帰結は使わないと注記
+- 04-analysis/06-harmonic-analysis/03-real-variable/05-conjugate-function.html ― 2026-12-22 ― 選択公理の判定：ht-partial-sums-endpoint の一様有界性原理を L¹(T) の稠密な列（Q+iQ 係数の三角多項式）で ZF（稠密な列）に。記法の行と hypcheck を更新
+- 04-analysis/07-functional-analysis/01-banach-hilbert/04-baire-consequences.html ― 2026-12-22 ― 選択公理の判定：発散するフーリエ級数の存在は C(T) の稠密な列で DC 不要（ルベーグ積分の CC のみ）に。記法の行と hypcheck を更新
+- 04-analysis/07-functional-analysis/01-banach-hilbert/06-exercises.html ― 2026-12-22 ― 選択公理の判定：ex-bc-1 はグラフの稠密な列（有理数係数の多項式 (p,p')）を示して baire-consequences-separable.3 で ZF に。ex-bc-3 は一般の X で DC、稠密な列をもつヒルベルト空間なら ZF と注記
+- 04-analysis/07-functional-analysis/02-operators/02-compact-operators.html ― 2026-12-22 ― 選択公理の判定：fredholm-alternative の注の有界逆写像定理の DC が「一般の場合」であることを注記（判定は ZF のまま）
+- 04-analysis/07-functional-analysis/07-fredholm/01-fredholm-operators.html ― 2026-12-22 ― 選択公理の判定：有界逆写像定理を通じた DC（定義域が稠密な列をもてば ZF）を記法の行に追加（判定は DC のまま）
+- 04-analysis/07-functional-analysis/07-fredholm/03-index.html ― 2026-12-22 ― 選択公理の判定：有界逆写像定理の DC に可分な場合の注記
+- 04-analysis/07-functional-analysis/07-fredholm/06-exercises.html ― 2026-12-22 ― 選択公理の判定：ex-fr-ei-1 の有界逆写像定理は H²(T) の稠密な列で ZF と注記（全体の判定は引用する一般論のため維持）
+- 04-analysis/09-global-analysis/02-elliptic-hodge/06-spectral-theory.html ― 2026-12-22 ― 選択公理の判定：H^s(M;E) は稠密な列をもつので有界逆写像定理を使っても ZF と注記
