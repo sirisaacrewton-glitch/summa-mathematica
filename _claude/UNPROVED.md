@@ -328,7 +328,7 @@
 | HO2 | 08 L176 補足 | ホッジ–モーリー–フリードリクス分解、相対・絶対コホモロジー | C | 境界値問題の系列 | 正しい |
 | HO3 | 08 L178 同 | 有限次元の分解とキルヒホッフの法則 | D | 解釈の注記 | — |
 | HO4 | 08 L225 補足（細部は省く） | 向き付け不可能な場合も二重被覆の不変形式でホッジの定理が成り立つ | B | 1–2p | 正しい **済（2026-12-22、gl:hodge-nonorientable, mfd:orientation-cover-forms）** |
-| HO5 | 08 L227 同 | ケーラー多様体のホッジ分解、楕円型複体のコホモロジーは有限次元 | C | — | 正しい |
+| HO5 | 08 L227 同 | ケーラー多様体のホッジ分解、楕円型複体のコホモロジーは有限次元 | C | — | 正しい **済（2026-12-22、gl:kahler-hodge-decomposition, gl:elliptic-complex-hodge）** |
 | HC1 | 09-hodge-consequences L75 補足 | レフシェッツ双対性 | C | 境界値問題の系列 | 正しい |
 | HC2 | 09 L77 同 | 星作用素の同型とキャップ積の同型の一致。セール双対性 | C | — | 正しい |
 | HC3 | 09 L117 補足 | 符号数作用素の指数は符号数 | C | — | 正しい |
@@ -471,13 +471,13 @@
 | S3-5 | 03 | 細分の個数と直径 | B | **済（2026-12-22、at:small-chains-homotopy-equivalence）** |
 | JB1 | 04 | n=2 のシェーンフリース | C | **済（2026-12-22、mfd:sphere-schoenflies への参照）** |
 | JB2 | 04 | アレクサンダーの角付き球面 | C |  |
-| JB3 | 04 | アレクサンダー双対性 | C |  |
+| JB3 | 04 | アレクサンダー双対性 | C | **済（2026-12-22、at:alexander-duality-general）** |
 | JB4 | 04 | 境界の不変性（14 で証明済み）/ JB5 B k>n で D^k→S^n の連続単射はない（数行）/ JB6 D | B | **済（2026-12-22、at:boundary-invariance への参照）** |
 | DG1 | 05 | ポアンカレ–ホップ | C | **一部（2026-12-22、—）** |
 | DG2 | 05 | 球面上のベクトル場（アダムズ）/ DG3 D | C |  |
 | CW1 | 06 | 有限 Δ 複体の実現は有限 CW | B | **済（2026-12-22、at:simplicial-singular-iso（Step 2） への参照）** |
-| CW2 | 06 | レンズ空間の胞体構造 | C |  |
-| CW3 | 06 | 3 次元レンズ空間の分類 | C |  |
+| CW2 | 06 | レンズ空間の胞体構造 | C | **済（2026-12-22、at:lens-cell-structure）** |
+| CW3 | 06 | 3 次元レンズ空間の分類 | C | **一部（2026-12-22、ホモトピー分類 at:lens-homotopy-classification。同相分類の必要性は p 素数で捩れの位相不変性（事実）による）** |
 | CW4 | 06 | 骨格フィルトレーションのスペクトル系列 | C |  |
 | CW5 | 06 | CP^n のハウスドルフ性 | A | **済（2026-11-14）** |
 | CT1 | 07 | 判定法の条件 3 | B | **済（2026-11-14）** |
@@ -1433,8 +1433,8 @@
 | # | ページ | 主張 | 区分 | 状態 |
 |---|---|---|---|---|
 | HC1 | 01 | 「X の対象の圏の中の Y の対象の圏は、Y の対象の圏の中の X の対象の圏」（Mac Lane の一般原理） | D | Mac Lane 第 XII 章 §1 で確認 |
-| HC2 | 01 | Grp の内部圏（厳密 2 群）は交差加群と同値 | C | 05 で証明（\see） |
-| HC3 | 01 | 単体的集合が神経と同型 ⟺ セガール条件 | C | 06 で証明（\see） |
+| HC2 | 01 | Grp の内部圏（厳密 2 群）は交差加群と同値 | C | 05 で証明（\see） **済（2026-12-22、既に参照あり（以前の作業。01 の補足は \see{cat:page-segal-condition} などになっている への参照）** |
+| HC3 | 01 | 単体的集合が神経と同型 ⟺ セガール条件 | C | 06 で証明（\see） **済（2026-12-22、既に参照あり（以前の作業。01 の補足は \see{cat:page-segal-condition} などになっている への参照）** |
 | HC4 | 01 | セガール条件をホモトピー同値に弱めるとセガール空間の出発点 | D | 出典未確認 |
 | HC5 | 01 | Mon の内部圏で C₀=1 ⟺ 可換モノイド（合成＝積） | B | 済（2026-12-04） |
 | HC6 | 02 | Cat は余完備 | C | **済（2026-12-22、cat:cat-cocomplete）** |
@@ -1477,7 +1477,7 @@
 | ER-A2 | 01 | V が閉なら、自己豊穣化の台の圏は V と同型 | A | 済（2026-12-04） |
 | ER-B1 | 01 | 基礎の変換 Step 4：V(I,−) がモノイダル関手の公理をみたす（「コヒーレンスから」） | B | **済（2026-12-22、（cat:change-of-base の証明 Step 4 を展開））** |
 | ER-B2 | 01 | 反対圏とテンソル積の V 圏の公理（並べ替えの議論だけ） | B | **済（2026-12-22、（cat:enriched-opposite-tensor の証明を Step 1〜5 に展開））** |
-| ER-C1 | 01 | 例：次数付き圏・dg 圏 | C |  |
+| ER-C1 | 01 | 例：次数付き圏・dg 圏 | C | **済（2026-12-22、cat:chain-complex-closed への参照）** |
 | ER-C8 | 01 | 補足：擬関手、単体的豊穣圏によるホモトピー論のモデル | C |  |
 | ER-D1 | 01 | Kelly, Basic Concepts of Enriched Category Theory (1982) | D | 未確認 |
 | ER-B4 | 02 | 関手 V 圏 [A,V] が V 圏になり、米田埋め込みが V 充満忠実 | B | 別ページ候補 **済（2026-12-22、cat:enriched-family-composition, cat:functor-v-category, cat:enriched-yoneda-emb）** |
@@ -1485,7 +1485,7 @@
 | ER-B6 | 02 | 種のコーシー積の式 | B | **済（2026-12-22、（cat:day-examples の例 2 に導出を追加））** |
 | ER-B7 | 02 | 普遍性の n 個の場合、左の内部 hom（「同様に」） | B | **済（2026-12-22、（cat:day-universal の n 個の場合を帰納法で、cat:day-monoidal-closed の左の内部 hom を明示））** |
 | ER-B8 | 02 | y の強モノイダル構造が公理をみたす | B | **済（2026-12-22、（cat:day-monoidal-closed の証明に Step 4' を追加））** |
-| ER-C2 | 02 | デイ畳み込みの同型を除いた一意性、強モノイダル関手の延長（左カン拡張） | C |  |
+| ER-C2 | 02 | デイ畳み込みの同型を除いた一意性、強モノイダル関手の延長（左カン拡張） | C | **済（2026-12-22、cat:dup-cocone, cat:day-extension, cat:day-uniqueness）** |
 | ER-D2 | 02 | B. Day (1970) | D | 未確認 |
 | ER-C3 | 03 | ジョイアル–ストリートの定理 | C |  |
 | ER-C4 | 03 | アイソトピーは交換移動と層の中の移動に分解される | C |  |
@@ -1503,7 +1503,7 @@
 | RP8 | 04 | 両側加群の右双対・左双対の存在 | B | 短い **済（2026-12-22、cat:bimodule-duals）** |
 | RP9 | 04 | γ から定まる δ がモノイダル自然同型になる | B | **済（2026-12-22、cat:symmetric-pivotal）** |
 | RP10 | 04 | ホップ代数の表現圏が剛性になる | C | 06 で扱う **済（2026-12-22、cat:antipode-duals への参照）** |
-| RP11 | 04 | ホップ代数のピボタル構造と群的元の対応 | C | 未確認 |
+| RP11 | 04 | ホップ代数のピボタル構造と群的元の対応 | C | 未確認 **済（2026-12-22、cat:hopf-pivotal-grouplike）** |
 | RP12 | 04 | フロベニウス–ペロン次元が正の実数 | C |  |
 | RP13 | 04 | 球面的な融合圏から 3 次元 TQFT が作れる（人名の帰属は未確認） | C |  |
 | RT1 | 05 | 第 III 移動のすべての形 | A | 済（2026-12-04） |
@@ -1664,9 +1664,9 @@
 | OP5 | 01 | 資料：Mac Lane CWM 第 2 版 §VII.9 | D | 残 |
 | OP6 | 02 | 対称版 Ass は対称オペラッド（例 3。定理 cat:ass-com-algebras.3 と 03 の π₀C₁≅Ass が依存） | A | 済（2026-12-05、命題 cat:ass-operad と補題 cat:ass-universal） |
 | OP7 | 02 | End_X の同変性（cat:endomorphism-operad の Step 3）と C₁ の結合律・同変性（03 の Step 1）は「添字の計算」として省略 | B | 残（定義を展開するだけ。必要なら書く） **済（2026-12-22、cat:symmetric-operad, cat:endomorphism-operad, cat:little-intervals-properties）** |
-| OP8 | 02 | Lie(k) の次元は (k−1)! | C | 残 |
+| OP8 | 02 | Lie(k) の次元は (k−1)! | C | 残 **済（2026-12-22、cat:free-lie-algebra, cat:free-lie-basic, cat:left-normed-lemma, cat:lie-operad-dimension）** |
 | OP9 | 02 | 注意：種の圏は合成積でモノイダル圏になり、対称オペラッドはそのモノイドと同じもの（本文で「証明を省く」と明記） | B | 残（別ページ候補） **済（2026-12-22、cat:species-monoidal, cat:operads-are-monoids）** |
-| OP10 | 02 | 補足：Q(0)=∅ のとき、種の合成は指数型生成関数の合成に対応する | C | 残 |
+| OP10 | 02 | 補足：Q(0)=∅ のとき、種の合成は指数型生成関数の合成に対応する | C | 残 **済（2026-12-22、cat:species-egf, cat:composition-free-action, cat:composition-egf）** |
 | OP11 | 02 | オペラッドは May（1972）で導入された | D | 残 |
 | OP12 | 03 | 注意 1：A∞ 構造はスタシェフの結合多面体 K_n で記述される | C | 残 |
 | OP13 | 03 | 注意 2：モーア・ループ空間は ΩX とホモトピー同値な（厳密に結合的な）位相モノイド | B | 残（数ページ。別ページ候補） **済（2026-12-22、cat:moore-loop-monoid, cat:moore-loop-equivalence）** |
@@ -1674,7 +1674,7 @@
 | OP15 | 03 | hypcheck：全埋め込みを許すと π₀ が増え、並び順と向きを固定した部分は凸 | B | 残（短いが本文で使わない） **済（2026-12-22、cat:embedding-intervals）** |
 | OP16 | 03 | 補足：有限表示群は閉 4 次元多様体の基本群として現れる。語の問題は決定不能（ノビコフ、ブーン） | C | 残 |
 | OP17 | 03 | 小区間・小円板オペラッドは Boardman–Vogt と May による | D | 残 |
-| OP18 | 04 | 例 1：中心をとる写像 C_n(k)→Conf_k(ℝⁿ) はホモトピー同値。C_n(2)≃S^{n−1}（注意・補足の π₁C₂(2)=ℤ もこれによる） | C | 残 |
+| OP18 | 04 | 例 1：中心をとる写像 C_n(k)→Conf_k(ℝⁿ) はホモトピー同値。C_n(2)≃S^{n−1}（注意・補足の π₁C₂(2)=ℤ もこれによる） | C | 残 **済（2026-12-22、cat:cube-coordinates, cat:cubes-configuration-equivalence, cat:two-cubes-sphere）** |
 | OP19 | 04 | 例 2：小円板オペラッドは C_n と同値。C_∞(k) は可縮。E₁ は A∞ | C | 残 |
 | OP20 | 04 | 例 3：メイの認識定理（1972） | C | 残 |
 | OP21 | 04 | 補足：C_{n+1} 代数は安定化に沿って C_n 代数になり、Ω^{n+1}X=Ωⁿ(ΩX) と両立する | B | 残（制限は定義から。両立は同相の座標の確認だけ） **済（2026-12-22、cat:iterated-loop-stabilization）** |
@@ -1686,10 +1686,10 @@
 | OQ4 | 05-eckmann-hilton | 補足：交換法則を分配法則に替えると結論は出ない／片方だけが単位元をもつと結論は出ない | B | 済（2026-12-05。反例を書いた） |
 | OQ5 | 06-e2-braided | 組紐関係 $\sigma_{i}\sigma_{i+1}\sigma_{i}=\sigma_{i+1}\sigma_{i}\sigma_{i+1}$ が $\pi_{1}(\mathcal{C}_{2}(k)/\Sigma_{k})$ で成り立つ | B（重い：明示的なホモトピーが要る） | 残（別ページ候補） **済（2026-12-22、cat:braid-relation-topological）** |
 | OQ6 | 06-e2-braided | アルティンの定理（$\pi_{1}=B_{k}$、純組紐群、$K(B_{k},1)$）、E. Artin 1925、Fox–Neuwirth 1962 | C | 残 |
-| OQ7 | 06-e2-braided | $\mathcal{C}_{2}(k)/\Sigma_{k}\simeq\operatorname{UConf}_{k}(\mathbb{R}^{2})$ | C | 残 |
+| OQ7 | 06-e2-braided | $\mathcal{C}_{2}(k)/\Sigma_{k}\simeq\operatorname{UConf}_{k}(\mathbb{R}^{2})$ | C | 残 **済（2026-12-22、cat:equivariant-quotient-equivalence, cat:cubes-unordered-configuration）** |
 | OQ8 | 06-e2-braided | フィエドロヴィッチの定理（$\Pi_{1}\mathcal{C}_{n}$ 代数＝モノイダル／組紐／対称モノイダル圏） | C | 残 |
 | OQ9 | 06-e2-braided | 補足：$\Omega^{2}X$ の二回の入れ替えのループは一般に可縮でない | C | 残 |
-| OQ10 | 06-e2-braided | 補足：$\mathcal{C}_{3}(2)\simeq S^{2}$、$\pi_{1}\mathcal{C}_{3}(2)=0$ | C | 残 |
+| OQ10 | 06-e2-braided | 補足：$\mathcal{C}_{3}(2)\simeq S^{2}$、$\pi_{1}\mathcal{C}_{3}(2)=0$ | C | 残 **済（2026-12-22、cat:two-cubes-sphere, cat:double-swap-generator）** |
 | OQ11 | 06-e2-braided | 補足：組紐群の語の問題は決定可能（ガーサイド）で、多項式時間の解法がある | D | 残 |
 | OQ12 | 07-infinite-loop | 例 3：$R_{1}\times R_{2}$ 上の有限生成射影加群は $P_{1}\times P_{2}$ の形、$K_{0}$ は直和 | B | 済（2026-12-05） |
 | OQ13 | 07-infinite-loop | 例 4：$K_{0}(R)$ で $[P]=[Q]$ $\iff$ 安定同型 | B | 済（2026-12-05） |
