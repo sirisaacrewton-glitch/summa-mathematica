@@ -1884,7 +1884,7 @@
 | SL2 | 03-sturm-liouville の hypcheck（$w>0$） | 不定値の重みでは固有値が非実数になりうる、両側に発散しうる | 仮定 $w>0$ の必要性の唯一の根拠 | 具体例、1–2p | 例を書く。**済（2026-11-13、ode:sl-indefinite-weight。ページは 02-stability-boundary/05-sturm-liouville に移っている）** |
 | HE6 | 04-harmonic-estimates の hypcheck（各点収束では足りない） | 調和多項式の各点収束列で、極限が不連続なもの | 仮定（広義一様収束）の必要性の根拠 | ルンゲの定理（未定義）、3p。より簡単な例に替えられるか検討 | 例を差し替えるか証明する。**済（2026-11-13、pde:harmonic-pointwise-limit。ルンゲの代わりに整関数 E を具体的に構成）** |
 | SI10 | 06-singular-integrals の CZ 評価の hypcheck（$1<p<\infty$） | $p=1,\infty$ で評価は偽（$x_1x_2\log\log$） | 必要性の根拠 | 直接の計算、1p | 計算を書く（易しい）。**済（2026-11-13）** |
-| SN40 | 10 | X ネーター・f 有限型なら、付値判定法の付値環を離散付値環に限ってよい | B（シュヴァレーの構成可能性定理とクルル＝秋月の定理による。数ページ、別ページ候補） | 残 |
+| SN40 | 10 | X ネーター・f 有限型なら、付値判定法の付値環を離散付値環に限ってよい | B（シュヴァレーの構成可能性定理とクルル＝秋月の定理による。数ページ、別ページ候補） | **済（2026-12-22、ag:dvr-proper, ag:dvr-separated。存在の部分は S 局所ネーターを仮定する形に直した。台帳の仮定のままでは偽：ag:dvr-criterion-counterexample）** |
 | SN41 | 11 | 任意の位相空間・アーベル群の層で Ȟ¹(X,F) ≅ H¹(X,F)、Pic X ≅ H¹(X, O_X^×) | B | **済（2026-12-22、ag:cech-h1-derived, ag:pic-derived-h1）** |
 | SN42 | 11 | 階数 r の局所自由層 ↔ Ȟ¹(X, GL_r(O_X)) | B | **済（2026-12-22、ag:locally-free-gl-cocycle）** |
 | SN43 | 11・12 | O_X 加群のテンソル積の結合法則・右完全性、F は O(-n)^N の商 | B | **済（2026-12-22、ag:sheaf-tensor-stalk, ag:serre-quotient-of-twists）** |
