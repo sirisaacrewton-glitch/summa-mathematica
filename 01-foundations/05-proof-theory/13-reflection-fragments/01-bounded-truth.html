@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>有界論理式の充足述語 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/05-proof-theory/13-reflection-fragments/01-bounded-truth.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 有界論理式の充足述語 {#pt:page-rf-bounded-truth keywords="satisfaction predicate for bounded formulas, assignments, internal term value, evaluation records, Tarski conditions for Delta_0 formulas"}
+
+この系列の目標は、$n\ge1$ について $\mathrm{I}\Sigma_{n+1}$ が $\mathrm{I}\Sigma_{n}$ の無矛盾性を証明すること、そしてそこから $\PA$ が有限個の公理で書けないことを導くことである。鍵になるのは、算術の中で「論理式のコード $x$ が割り当て $e$ で真である」を表す**部分的な充足述語**である。タルスキの定理（\ref{pt:tarski-undefinability}）により、すべての論理式についての充足述語は算術の論理式で書けないが、量化子の交代の数を $n$ 以下に制限すれば書ける。
+
+本ページでは最初の段階として、有界論理式のコードについての充足述語 $\mathrm{Sat}_{0}$ を作る。考え方は、真偽の計算の跡を有限の表（**評価の記録**）として書き下し、「$x$ が真であることを示す記録がある」で真を定めることである。
+
+## 記法と定義の確認 {#pt:sec-rf1-notation}
+
+::: notation
+- **言語と理論**：言語は $\mathcal{L}_{\mathrm{ar}}=\{0,S,+,\cdot,<\}$、原始記号は $\bot,\to,\forall,=$（\ref{pt:page-peano-arithmetic}）。$\mathsf{Q}$ は \ref{pt:robinson-q}、$\mathrm{I}\Sigma_{1}$ は \ref{pt:page-isigma1}、算術的階層 $\Sigma_{n}$, $\Pi_{n}$ と断片 $\mathrm{I}\Sigma_{n}$ は \ref{pt:fa-sigma-n}, \ref{pt:fa-fragments-def} のとおり。「$T$ で $\Sigma_{n}$」は \ref{pt:fa-sigma-n-in-t} のとおりで、$T$ で $\Sigma_{n}$ かつ $T$ で $\Pi_{n}$ のとき **$T$ で $\Delta_{n}$** という。
+- **コード**：ゲーデル数と対関数 $(x,y)$、三つ組 $(a,b,c)\defeq(a,(b,c))$ は \ref{pt:godel-number}, \ref{pt:pairing}, \ref{pt:pairing-n} のとおりで、成分は対より小さい（\ref{pt:pairing-n-basic}）。構文の述語と関数 $\mathrm{Var}$, $\mathrm{Tm}$, $\mathrm{Fm}$, $\mathrm{Oc}$, $\mathrm{Fr}$, $\mathrm{subt}$, $\mathrm{sub}$, $\mathrm{Sbl}$, $\mathrm{num}$, $\mathrm{bA}$, $\mathrm{bE}$, $\mathrm{Bd}$ は \ref{pt:syntax-predicates} のとおりで、$\mathrm{I}\Sigma_{1}$ での扱いは \ref{pt:syntax-functions-internal} による。
+- **有限列**：$\mathrm{FinSeq}$, $\mathrm{lh}(s)$, $s_{i}$ は \ref{pt:finseq}、連結 $s\ast s'$ と一項の列 $[n]$ は \ref{pt:sequence-operations} のとおり。
+- **道具**：Σ 関数の扱い（\ref{pt:is1-sigma-function}）、累積再帰（\ref{pt:course-of-values-internal}）、Σ 再帰（\ref{pt:sigma-recursion}）、定義可能な関数の列（\ref{pt:finseq-exists}）、強い帰納法（\ref{pt:pa-strong-induction}）、収集原理（\ref{pt:is1-collection}）、Σ 標準形（\ref{pt:is1-sigma-normal-form}）、有界量化についての閉包（\ref{pt:fa-bounded-closure}）と $\mathrm{I}\Sigma_{n}\vdash\mathrm{B}\Sigma_{n}$（\ref{pt:fa-isigman-collection}）、帰納法の同値性（\ref{pt:fa-induction-equivalence}）。
+- **層**：本系列の主張の多くは「$\mathrm{I}\Sigma_{k}$ が次の文を証明する」という形のメタ理論の主張で、証明は理論の中の推論（\ref{pt:pa-internal-reasoning}）で行う。理論の中の対象（コード・割り当て・記録）と、メタ理論の論理式を区別する（\ref{pt:three-levels}）。選択公理は使わない。
+:::
+
+## 割り当てと項の値 {#pt:sec-rf1-assignment}
+
+::: definition 割り当てと項の値 {#pt:rf-assignment keywords="assignment as finite sequence, value of a variable, update of an assignment, internal value of a term" index="割り当て（算術の中の）|わりあてさんじゅつのなかの, 項の値（算術の中の）|こうのあたいさんじゅつのなか"}
+1. **割り当て**とは有限列のコード $e$ のことである。変数 $v=2i+19$ の $e$ での値を、$i<\mathrm{lh}(e)$ なら $e_{i}$、それ以外なら $0$ と定め、$e(v)$ と書く。
+2. 変数 $v=2i+19$ と数 $c$ について、**書き換え** $e[v\mapsto c]$ を、長さが $\mathrm{lh}(e)$ と $i+1$ の大きいほうで、第 $j$ 項が「$j=i$ なら $c$、それ以外なら $e(2j+19)$」の有限列と定める。
+3. 項のコード $t$ の $e$ での**値** $\mathrm{val}(t,e)$ を、$t$ についての累積再帰で次のように定める：$\mathrm{val}(9,e)=0$、$\mathrm{Var}(t)$ なら $\mathrm{val}(t,e)=e(t)$、$\mathrm{val}((11,t_{1}),e)=S(\mathrm{val}(t_{1},e))$、$\mathrm{val}((13,t_{1},t_{2}),e)=\mathrm{val}(t_{1},e)+\mathrm{val}(t_{2},e)$、$\mathrm{val}((15,t_{1},t_{2}),e)=\mathrm{val}(t_{1},e)\cdot\mathrm{val}(t_{2},e)$、それ以外は $0$。
+
+$e(v)$ と $e[v\mapsto c]$ は、$i\mapsto e_{i}$ などの Σ 関数に \ref{pt:finseq-exists} を使って作る Σ 関数であり、一意性は \ref{pt:finseq-law} による。$\mathrm{val}$ は $e$ をパラメータとする累積再帰（\ref{pt:course-of-values-internal}）で定まる Σ 関数で、$\mathrm{I}\Sigma_{1}$ は上の再帰式を証明する。
+:::
+
+::: intuition
+割り当ては、変数 $v_{0},v_{1},\dots$ に数を並べて渡す表であり、表の外の変数には $0$ を渡す。メタ理論の割り当て（\ref{logic:structure}）と違って理論の中の一つの数でコードされるので、「すべての割り当てについて」を理論の中の量化として書ける。項の値は、表を見ながら項を下から計算したものである。
+:::
+
+::: lemma 項の値の基本性質 {#pt:rf-term-value-basic keywords="value of numerals, coincidence and substitution for terms in I Sigma_1"}
+$\mathrm{I}\Sigma_{1}$ は、割り当て $e,e'$、変数 $v,w$、項のコード $t,s$、数 $c,n$ について次を証明する。
+1. $e[v\mapsto c](v)=c$、$w\neq v$ なら $e[v\mapsto c](w)=e(w)$。
+2. $\mathrm{val}(\mathrm{num}(n),e)=n$。
+3. （一致）$t$ に現れるすべての変数 $w$（$\mathrm{Oc}(w,t)$）で $e(w)=e'(w)$ なら、$\mathrm{val}(t,e)=\mathrm{val}(t,e')$。とくに $\mathrm{Oc}(v,t)$ でなければ $\mathrm{val}(t,e[v\mapsto c])=\mathrm{val}(t,e)$。
+4. （代入）$\mathrm{val}(\mathrm{subt}(t,v,s),e)=\mathrm{val}(t,e[v\mapsto\mathrm{val}(s,e)])$。
+:::
+
+::: proof
+1 は書き換えの定義そのものである（$w=2j+19$ と $v=2i+19$ で $j\ne i$）。2 は $n$ についての帰納法で、$\mathrm{num}(0)=9$, $\mathrm{num}(n+1)=(11,\mathrm{num}(n))$ と $\mathrm{val}$ の再帰式による。3, 4 は $t$ についての強い帰納法（\ref{pt:pa-strong-induction}）で示す。帰納法の論理式は、$e,e'$ などについての全称量化をつけても Σ 関数の等式の Π 論理式なので、$\mathrm{I}\Sigma_{1}$ で使える。$\mathrm{Tm}(t)$ の場合分け（\ref{pt:syntax-predicates} の 2）で、$t=9$ は両辺 $0$、$t$ が変数なら 3 は仮定、4 は $\mathrm{subt}(v,v,s)=s$ と 1、$\mathrm{subt}(w,v,s)=w$（$w\ne v$）と 1 から従う。$t=(11,t_{1})$, $(13,t_{1},t_{2})$, $(15,t_{1},t_{2})$ では $t_{1},t_{2}<t$（\ref{pt:pairing-n-basic}）で、$\mathrm{subt}$ と $\mathrm{val}$ の再帰式と帰納法の仮定から従う。3 の後半は、$\mathrm{Oc}(v,t)$ でなければ $t$ に現れる $w$ は $v$ と異なり、1 から $e[v\mapsto c](w)=e(w)$ となることによる。
+:::
+
+## 評価の記録 {#pt:sec-rf1-records}
+
+有界論理式の真偽は、有界量化子の範囲を一つずつ調べれば有限の手間で決まる。その計算の跡を、「（論理式, 割り当て, 真偽）」の三つ組の有限列として書く。以下、$(y,e,p)\in R$ は $\exists i<\mathrm{lh}(R)\,R_{i}=(y,e,p)$ の略記であり、$R$ の**項目**という。
+
+::: definition 有界論理式の評価の記録 {#pt:rf-record0 keywords="evaluation record for bounded formulas, verification and refutation predicates" index="評価の記録（有界論理式）|ひょうかのきろくゆうかいろんりしき"}
+コード $y$、割り当て $e$、$p\le1$、有限列 $R$ について、条件 $\mathrm{J}_{0}(y,e,p,R)$ を、$\mathrm{Bd}(y)$ の場合分け（\ref{pt:syntax-predicates} の 13）に従って次で定める（$p=1$ は「真」、$p=0$ は「偽」を表す）。
+1. $y=1$（$\bot$）なら $p=0$。
+2. $y=(7,s,t)$ なら「$p=1\leftrightarrow\mathrm{val}(s,e)=\mathrm{val}(t,e)$」、$y=(17,s,t)$ なら「$p=1\leftrightarrow\mathrm{val}(s,e)<\mathrm{val}(t,e)$」。
+3. $y=(3,a,b)$ で $\mathrm{Bd}(a)$, $\mathrm{Bd}(b)$ なら、$p=1$ のとき $(a,e,0)\in R\vee(b,e,1)\in R$、$p=0$ のとき $(a,e,1)\in R\wedge(b,e,0)\in R$。
+4. $y=\mathrm{bA}(v,t,a)$ なら、$p=1$ のとき $\forall c<\mathrm{val}(t,e)\,(a,e[v\mapsto c],1)\in R$、$p=0$ のとき $\exists c<\mathrm{val}(t,e)\,(a,e[v\mapsto c],0)\in R$。
+5. $y=\mathrm{bE}(v,t,a)$ なら、$p=1$ のとき $\exists c<\mathrm{val}(t,e)\,(a,e[v\mapsto c],1)\in R$、$p=0$ のとき $\forall c<\mathrm{val}(t,e)\,(a,e[v\mapsto c],0)\in R$。
+
+$R$ が**評価の記録**であること $\mathrm{Rec}_{0}(R)$ を、$\mathrm{FinSeq}(R)$ かつ、各 $i<\mathrm{lh}(R)$ について $R_{i}=(y,e,p)$ となる $y,e,p$ があって $\mathrm{Bd}(y)$, $\mathrm{FinSeq}(e)$, $p\le1$, $\mathrm{J}_{0}(y,e,p,R)$ を満たすこと、と定める。さらに
+$$
+\mathrm{T}^{+}_{0}(x,e)\defeq\exists R\,\bigl(\mathrm{Rec}_{0}(R)\wedge(x,e,1)\in R\bigr),\qquad\mathrm{T}^{-}_{0}(x,e)\defeq\exists R\,\bigl(\mathrm{Rec}_{0}(R)\wedge(x,e,0)\in R\bigr)
+$$
+とおき、$\mathrm{T}^{+}_{0}(x,e)$ を「$x$ は $e$ で真と確かめられる」、$\mathrm{T}^{-}_{0}(x,e)$ を「偽と確かめられる」と読む。
+:::
+
+::: intuition
+記録は、真偽の判定を下から積み上げた証拠の表である。各項目は「この論理式はこの割り当てで真（偽）」と主張し、その根拠になる部品の項目が同じ表の中にあることで正当化される。
+:::
+
+$\mathrm{Bd}$ の四つの場合（原子論理式と $\bot$、含意、$\mathrm{bA}$、$\mathrm{bE}$）はコードの形で区別され、重ならない。$\mathrm{bE}(v,t,a)=\mathrm{ex}(v,\mathrm{cj}((17,v,t),a))$ は先頭の記号が $\to$ だが、その前件 $(5,v,(3,\mathrm{cj}(\cdots),1))$ は $\mathrm{bA}$ の形でないので $\mathrm{Bd}$ を満たさず、3 の場合には入らないからである。
+
+::: lemma 記録の基本性質 {#pt:rf-record-basic keywords="union of records, extension of records, bounded union of records"}
+1. $\mathrm{J}_{0}$ と $\mathrm{Rec}_{0}$ は $\mathrm{I}\Sigma_{1}$ で Δ₁ であり、$\mathrm{T}^{+}_{0}$, $\mathrm{T}^{-}_{0}$ は $\mathrm{I}\Sigma_{1}$ で $\Sigma_{1}$ である。
+2. （単調性）$R$ のすべての項目が $R'$ の項目なら、$\mathrm{J}_{0}(y,e,p,R)\to\mathrm{J}_{0}(y,e,p,R')$。
+3. （和）$\mathrm{Rec}_{0}(R)\wedge\mathrm{Rec}_{0}(R')\to\mathrm{Rec}_{0}(R\ast R')$。$R\ast R'$ の項目は、$R$ の項目と $R'$ の項目の全体である。
+4. （追加）$\mathrm{Rec}_{0}(R)$ で、$\mathrm{Bd}(y)$, $\mathrm{FinSeq}(e)$, $p\le1$, $\mathrm{J}_{0}(y,e,p,R)$ なら、$\mathrm{Rec}_{0}(R\ast[(y,e,p)])$。
+5. （有界な和）どの $K$ にも、$\mathrm{Rec}_{0}(U)$ で、$\mathrm{Rec}_{0}(r)$ となるすべての $r<K$ の項目を項目にもつ $U$ がある。
+
+2〜5 は $\mathrm{I}\Sigma_{1}$ の定理である。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：複雑さの評価】 $\mathrm{J}_{0}$ は、$\mathrm{val}$ と書き換えという Σ 関数と、$\mathrm{lh}(R)$ 未満・$\mathrm{val}(t,e)$ 未満の有界量化、場合分けからなる。\ref{pt:is1-sigma-function} の 1, 2 で各 Σ 関数を $\exists$ の形と $\forall$ の形の両方で書けるので、$\mathrm{J}_{0}$ は Σ 論理式とも $\mathrm{I}\Sigma_{1}$ で Π の論理式とも同値である。$\mathrm{Rec}_{0}$ は $\mathrm{J}_{0}$ などを有界量化 $\forall i<\mathrm{lh}(R)$ で囲んだもので、$\mathrm{I}\Sigma_{1}\vdash\mathrm{B}\Sigma_{1}$（\ref{pt:fa-isigman-collection}）と \ref{pt:fa-bounded-closure} から $\mathrm{I}\Sigma_{1}$ で Δ₁ である。$\mathrm{T}^{\pm}_{0}$ はその前に $\exists R$ をつけたもので $\Sigma_{1}$ である。
+
+**Step 2（2）.** 【主張：単調性】 $\mathrm{J}_{0}$ の中で $R$ は「$(\cdots)\in R$」の形でだけ、しかも否定の内側でなく現れる（$\to$ の前件にも現れない）。項目が増えれば各条件は保たれる。
+
+**Step 3（3, 4）.** 【主張：和と追加は記録】 \ref{pt:sequence-operations} から、$R\ast R'$ の第 $i$ 項は $i<\mathrm{lh}(R)$ なら $R_{i}$、それ以外なら $R'_{i-\mathrm{lh}(R)}$ である。したがって $R\ast R'$ の項目は $R$ と $R'$ の項目の全体で、各項目は $R$ か $R'$ の中で $\mathrm{J}_{0}$ を満たし、2 から $R\ast R'$ でも満たす。4 も同様で、新しい項目 $(y,e,p)$ は仮定 $\mathrm{J}_{0}(y,e,p,R)$ と 2 により正当化される。
+
+**Step 4（5）.** 【主張：有界な和】 Σ 再帰（\ref{pt:sigma-recursion}）で $u(0)=[\,]$、$\mathrm{Rec}_{0}(j)$ なら $u(j+1)=u(j)\ast j$、そうでなければ $u(j+1)=u(j)$ と定める（場合分けは 1 から Δ₁ で、関数は Σ 関数になる）。「$\mathrm{Rec}_{0}(u(j))$ で、$\mathrm{Rec}_{0}(r)$ となる $r<j$ の項目はすべて $u(j)$ の項目」は $\mathrm{I}\Sigma_{1}$ で Δ₁ なので、$j$ についての帰納法が使える（\ref{pt:is1-induction-transfer}）。$j=0$ では自明で、$j\to j+1$ は 3 による。$U\defeq u(K)$ とすればよい。
+:::
+
+::: theorem 確かめの無矛盾性 {#pt:rf-sat0-consistent keywords="no bounded formula is both verified and refuted, I Sigma_1" refname="確かめの無矛盾性（有界論理式）"}
+$\mathrm{I}\Sigma_{1}\vdash\neg\bigl(\mathrm{T}^{+}_{0}(x,e)\wedge\mathrm{T}^{-}_{0}(x,e)\bigr)$。
+:::
+
+::: intuition
+同じ論理式を同じ割り当てで「真」とも「偽」とも確かめる記録はない。正当化をたどると、最後は原子論理式の値の比較に行き着き、そこでは真偽が一つに決まるからである。
+:::
+
+::: proof
+**Step 1.** 【主張：一つの記録の中で考えればよい】 $\mathrm{T}^{+}_{0}(x,e)$ の記録 $R$ と $\mathrm{T}^{-}_{0}(x,e)$ の記録 $R'$ があるとする。\ref{pt:rf-record-basic.3} から $R''\defeq R\ast R'$ は記録で、$(x,e,1)$ と $(x,e,0)$ をともに項目にもつ。そこで記録 $R''$ を固定し、
+$$
+P(y)\defeq\forall e'\,\neg\bigl((y,e',1)\in R''\wedge(y,e',0)\in R''\bigr)
+$$
+がすべての $y$ で成り立つことを示せばよい。$P$ は $R''$ をパラメータとする Π 論理式なので、強い帰納法（\ref{pt:pa-strong-induction}）が使える。
+
+**Step 2.** 【主張：$\forall z<y\,P(z)$ なら $P(y)$】 $(y,e',1)$ と $(y,e',0)$ がともに項目だとする。記録の定義から $\mathrm{Bd}(y)$ で、ともに $\mathrm{J}_{0}$ を満たす。
+- $y=1$：$p=1$ の項目は \ref{pt:rf-record0.1} に反する。
+- $y=(7,s,t)$ か $(17,s,t)$：\ref{pt:rf-record0.2} から $p$ は値の比較で一つに決まり、$1$ と $0$ の両方にはならない。
+- $y=(3,a,b)$：$p=0$ の項目から $(a,e',1),(b,e',0)\in R''$、$p=1$ の項目から $(a,e',0)\in R''$ か $(b,e',1)\in R''$。前者なら $a$ で、後者なら $b$ で $P$ が崩れるが、$a,b<y$ なので帰納法の仮定に反する。
+- $y=\mathrm{bA}(v,t,a)$：$p=0$ の項目から、ある $c<\mathrm{val}(t,e')$ で $(a,e'[v\mapsto c],0)\in R''$。$p=1$ の項目からこの $c$ で $(a,e'[v\mapsto c],1)\in R''$。$a<y$ での $P$ に反する。
+- $y=\mathrm{bE}(v,t,a)$：真偽の役割を入れ替えて同じ。
+
+::: hypcheck
+- **$\mathrm{I}\Sigma_{1}$ の強い帰納法**：Step 1 の $P$ は全称量化 $\forall e'$ をもつ Π 論理式で、$\mathrm{I}\Sigma_{1}$ の Π の強い帰納法を使った。記録を一つに合わせたので、パラメータは $R''$ だけで済んでいる。
+- **成分が対より小さいこと**：Step 2 で $a,b<y$ を使った。これがないと $y$ についての帰納法にならない。
+:::
+:::
+
+::: theorem 確かめの全域性 {#pt:rf-sat0-total keywords="every bounded formula is verified or refuted, I Sigma_2" refname="確かめの全域性（有界論理式）"}
+$\mathrm{I}\Sigma_{2}\vdash\mathrm{Bd}(x)\wedge\mathrm{FinSeq}(e)\to\mathrm{T}^{+}_{0}(x,e)\vee\mathrm{T}^{-}_{0}(x,e)$。
+:::
+
+::: intuition
+どの有界論理式も、どの割り当てでも、真か偽のどちらかに確かめられる。有界量化子の範囲は有限なので、部品の記録を集めれば必ず判定が終わる。
+:::
+
+::: proof
+$U\defeq\mathrm{I}\Sigma_{2}$ とする。
+$$
+Q(x)\defeq\mathrm{Bd}(x)\to\forall e\,\bigl(\mathrm{FinSeq}(e)\to\mathrm{T}^{+}_{0}(x,e)\vee\mathrm{T}^{-}_{0}(x,e)\bigr)
+$$
+は \ref{pt:rf-record-basic.1} から $U$ で $\Pi_{2}$ であり、$U$ は $\mathrm{I}\Pi_{2}$ を証明する（\ref{pt:fa-induction-equivalence}）。$\forall z<x\,Q(z)$ を $U$ で $\Pi_{2}$ に直すには \ref{pt:fa-bounded-closure}（$U\vdash\mathrm{B}\Sigma_{2}$）を使う。こうして $\forall z<x\,Q(z)$ についての通常の帰納法から、$Q$ の強い帰納法が得られる。そこで $\forall z<x\,Q(z)$、$\mathrm{Bd}(x)$ と割り当て $e$ をとり、$x$ の形で場合を分ける。
+
+**Step 1（原子論理式と $\bot$）.** 【主張：一項目の記録がある】 $x=1$ なら $[(1,e,0)]$ が記録である。$x=(7,s,t)$ なら、$p$ を「$\mathrm{val}(s,e)=\mathrm{val}(t,e)$ なら $1$、そうでなければ $0$」として $[(x,e,p)]$ が記録である（$<$ も同様）。
+
+**Step 2（含意）.** 【主張：部品の記録から作れる】 $x=(3,a,b)$ とする。帰納法の仮定から、$a$ と $b$ のそれぞれに $e$ での $\mathrm{T}^{+}_{0}$ か $\mathrm{T}^{-}_{0}$ の記録がある。二つの記録の和 $R$（\ref{pt:rf-record-basic.3}）をとると、$(a,e,0)\in R$ か $(b,e,1)\in R$ なら $(x,e,1)$ が、そうでなければ $(a,e,1),(b,e,0)\in R$ なので $(x,e,0)$ が $R$ について $\mathrm{J}_{0}$ を満たし、\ref{pt:rf-record-basic.4} で追加できる。
+
+**Step 3（有界量化）.** 【主張：範囲の各点の記録を一つにまとめられる】 $x=\mathrm{bA}(v,t,a)$ とし、$m\defeq\mathrm{val}(t,e)$ とおく。ある $c<m$ で $\mathrm{T}^{-}_{0}(a,e[v\mapsto c])$ なら、その記録に $(x,e,0)$ を追加する。そうでなければ、帰納法の仮定（$a<x$）から $\forall c<m\,\mathrm{T}^{+}_{0}(a,e[v\mapsto c])$、すなわち $\forall c<m\,\exists R\,(\mathrm{Rec}_{0}(R)\wedge(a,e[v\mapsto c],1)\in R)$ である。$\mathrm{Rec}_{0}$ を Σ₁ 標準形に直して収集原理（\ref{pt:is1-collection}）を使うと、$K$ があって $\forall c<m\,\exists R<K\,(\cdots)$。\ref{pt:rf-record-basic.5} の $U$ をとれば、すべての $c<m$ で $(a,e[v\mapsto c],1)\in U$ なので、$(x,e,1)$ を追加できる。$x=\mathrm{bE}(v,t,a)$ も真偽を入れ替えて同じである。
+
+::: hypcheck
+- **$\mathrm{I}\Sigma_{2}$**：帰納法の論理式 $Q$ は「すべての割り当て $e$ について」を含む $\Pi_{2}$ 論理式で、$\Pi_{2}$ の強い帰納法を使った。Step 3 で、部品 $a$ についての主張を $e$ と異なる割り当て $e[v\mapsto c]$ で使うので、$e$ をパラメータとして固定した $\Sigma_{1}$ の帰納法では足りない。
+- **収集原理**：Step 3 で、範囲 $c<m$ の各点の記録を有界な範囲に集めるのに使った。これがないと、記録を一つにまとめられない。
+:::
+:::
+
+$\mathrm{I}\Sigma_{2}$ を使うのは、記録の存在を「すべての割り当て」についてまとめて主張するためである。本系列の応用（$n\ge1$ で $\mathrm{I}\Sigma_{n+1}\supseteq\mathrm{I}\Sigma_{2}$ の中で使う）にはこれで足りる。より弱い理論でどこまでできるかは、ここでは扱わない。
+
+## 充足述語とタルスキの条件 {#pt:sec-rf1-tarski}
+
+::: definition 有界論理式の充足述語 {#pt:rf-sat0 keywords="satisfaction predicate Sat_0 for bounded formulas" index="充足述語（有界論理式）|じゅうそくじゅつごゆうかいろんりしき"}
+$\mathrm{Sat}_{0}(x,e)\defeq\mathrm{T}^{+}_{0}(x,e)$ とおく。$\mathrm{Bd}(x)$ と割り当て $e$ について、$\mathrm{Sat}_{0}(x,e)$ を「$x$ は $e$ で真」と読む。
+:::
+
+::: intuition
+有界論理式が真であるとは、それを真と確かめる記録があることである。全域性と無矛盾性から、これは「偽と確かめる記録がない」とも言い換えられる。
+:::
+
+\ref{pt:rf-sat0-consistent} と \ref{pt:rf-sat0-total} から、$\mathrm{I}\Sigma_{2}$ は $\mathrm{Bd}(x)\wedge\mathrm{FinSeq}(e)\to\bigl(\neg\mathrm{Sat}_{0}(x,e)\leftrightarrow\mathrm{T}^{-}_{0}(x,e)\bigr)$ を証明する。したがって $\mathrm{Sat}_{0}$ は（$\mathrm{Bd}(x)\wedge\mathrm{FinSeq}(e)$ のもとで）$\mathrm{I}\Sigma_{2}$ で Δ₁ である。
+
+::: theorem 有界論理式についてのタルスキの条件 {#pt:rf-sat0-tarski keywords="Tarski conditions for Sat_0, compositional clauses for bounded formulas" index="タルスキの条件（有界論理式）|たるすきのじょうけんゆうかいろんりしき" refname="タルスキの条件（有界論理式）"}
+$\mathrm{I}\Sigma_{2}$ は、割り当て $e$ と、$\mathrm{Var}(v)$, $\mathrm{Tm}(s)$, $\mathrm{Tm}(t)$, $\mathrm{Bd}(a)$, $\mathrm{Bd}(b)$ を満たす $v,s,t,a,b$ について次を証明する（$\mathrm{bA}$, $\mathrm{bE}$ では $\mathrm{Oc}(v,t)$ でないとする）。
+1. $\neg\mathrm{Sat}_{0}(1,e)$。
+2. $\mathrm{Sat}_{0}((7,s,t),e)\leftrightarrow\mathrm{val}(s,e)=\mathrm{val}(t,e)$、$\mathrm{Sat}_{0}((17,s,t),e)\leftrightarrow\mathrm{val}(s,e)<\mathrm{val}(t,e)$。
+3. $\mathrm{Sat}_{0}((3,a,b),e)\leftrightarrow\bigl(\mathrm{Sat}_{0}(a,e)\to\mathrm{Sat}_{0}(b,e)\bigr)$。
+4. $\mathrm{Sat}_{0}(\mathrm{bA}(v,t,a),e)\leftrightarrow\forall c<\mathrm{val}(t,e)\,\mathrm{Sat}_{0}(a,e[v\mapsto c])$。
+5. $\mathrm{Sat}_{0}(\mathrm{bE}(v,t,a),e)\leftrightarrow\exists c<\mathrm{val}(t,e)\,\mathrm{Sat}_{0}(a,e[v\mapsto c])$。
+:::
+
+::: intuition
+$\mathrm{Sat}_{0}$ は、有界論理式のコードと割り当てを受け取って真偽を返す、算術の中の「評価器」である。その動作は、論理式の形に従ってタルスキの条件どおりに真偽を組み立てることで、記録はその計算の跡である。有界量化子の範囲は割り当てで決まる有限の範囲なので、計算の跡は有限の表に収まる。
+:::
+
+::: proof
+各同値の左向きを「組み立て」、右向きを「分解」と呼ぶ。$U\defeq\mathrm{I}\Sigma_{2}$ で推論する。
+
+**Step 1（1, 2）.** 【主張：原子論理式と $\bot$】 分解：$(x,e,1)$ を項目にもつ記録では \ref{pt:rf-record0.1}, \ref{pt:rf-record0.2} が成り立つ。組み立て：一項目の記録 $[(x,e,1)]$ が記録になる。
+
+**Step 2（3）.** 【主張：含意】 分解：$(x,e,1)\in R$ となる記録 $R$ では、$(a,e,0)\in R$ か $(b,e,1)\in R$。前者なら $\mathrm{T}^{-}_{0}(a,e)$ で、\ref{pt:rf-sat0-consistent} から $\neg\mathrm{Sat}_{0}(a,e)$。後者なら $\mathrm{Sat}_{0}(b,e)$。組み立て：$\neg\mathrm{Sat}_{0}(a,e)$ なら \ref{pt:rf-sat0-total} から $\mathrm{T}^{-}_{0}(a,e)$ の記録があり、$\mathrm{Sat}_{0}(b,e)$ なら $\mathrm{T}^{+}_{0}(b,e)$ の記録がある。いずれもその記録に $(x,e,1)$ を追加できる（\ref{pt:rf-record-basic.4}）。
+
+**Step 3（4, 5）.** 【主張：有界量化】 4 の分解：$(x,e,1)\in R$ なら、すべての $c<\mathrm{val}(t,e)$ で $(a,e[v\mapsto c],1)\in R$ なので $\mathrm{Sat}_{0}(a,e[v\mapsto c])$。組み立ては \ref{pt:rf-sat0-total} の Step 3 と同じく、収集原理と \ref{pt:rf-record-basic.5} で記録を一つにまとめて $(x,e,1)$ を追加する。5 の組み立ては一つの $c$ の記録に追加すればよい。5 の分解は、$(x,e,1)\in R$ から $\exists c<\mathrm{val}(t,e)\,(a,e[v\mapsto c],1)\in R$ である。
+
+::: hypcheck
+- **全域性（$\mathrm{I}\Sigma_{2}$）**：Step 2 の組み立てで「真でないなら偽と確かめられる」に使った。含意の前件の偽を記録に書くには、偽の記録が要る。
+- **無矛盾性**：Step 2 の分解で「偽と確かめられたなら真でない」に使った。
+- **$\mathrm{Oc}(v,t)$ でないこと**：$\mathrm{bA}$, $\mathrm{bE}$ のコードの条件（\ref{pt:syntax-predicates} の 13）から $\mathrm{Bd}$ に含まれている。4, 5 の範囲 $\mathrm{val}(t,e)$ が書き換え前の $e$ で計算されているのはこのためで、\ref{pt:rf-term-value-basic.3} から $\mathrm{val}(t,e[v\mapsto c])=\mathrm{val}(t,e)$ である。
+:::
+:::
+
+::: example 記録の例 {#pt:rf-record-example}
+$\varphi\defeq\forall v_{0}<v_{1}\,(v_{0}<v_{1})$ のコードを $x=\mathrm{bA}(19,21,(17,19,21))$ とし、$e\defeq[2]\ast[2]$（$v_{0}\mapsto2$, $v_{1}\mapsto2$）とする。$y\defeq(17,19,21)$ とおくと、
+$$
+R\defeq[(y,e[19\mapsto0],1)]\ast[(y,e[19\mapsto1],1)]\ast[(x,e,1)]
+$$
+は記録である。最初の二項目は $0<2$, $1<2$ による \ref{pt:rf-record0.2}、最後の項目は $\mathrm{val}(21,e)=2$ の範囲 $c<2$ の各点の項目が $R$ にあることによる \ref{pt:rf-record0.4} で正当化される。したがって $\mathrm{Sat}_{0}(x,e)$ である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 記録の和と追加（\ref{pt:rf-record-basic}）、無矛盾性（\ref{pt:rf-sat0-consistent}）は $\mathrm{I}\Sigma_{1}$ だけで示した。$\mathrm{I}\Sigma_{2}$ は全域性（\ref{pt:rf-sat0-total}）にだけ使い、タルスキの条件ではその全域性を「真でなければ偽と確かめられる」の形で使った。記録を有限列で表したのは、和と追加が連結で書けるからで、有限集合のコードで表しても同じ議論になる。$\mathrm{Sat}_{0}$ を $\mathrm{T}^{-}_{0}$ の否定で定めても、$\mathrm{I}\Sigma_{2}$ の中では同じ述語になる。
+
+**変形と一般化.** 次のページでは同じ方法を一段ずつ上に重ね、$\Sigma_{n}$ 論理式とその部分論理式の充足述語を作る。その段では、記録の項目の真偽のうち「すべての値について真」は記録に書けないので、偽の確かめ $\mathrm{T}^{-}$ と真の確かめ $\mathrm{T}^{+}$ が非対称になる。メタ理論での Σ 文の真理（\ref{pt:true-sigma-exists}）と比べると、本ページは同じことを理論の中で行い、しかも理論がそれについて推論できる形にしたものである。
+
+**高い視点から.** 充足述語は、タルスキの真理の定義を、集合を使わずに算術の中で再現したものである。一般の論理式では真理の定義は書けない（\ref{pt:tarski-undefinability}）が、有界論理式は計算で真偽が決まる「有限の世界」の論理式なので、計算の跡という有限の対象で真理を定義できる。この「有限の証拠で真を定める」考え方は、次のページで量化子の交代を一段ずつ増やすときの土台になる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
