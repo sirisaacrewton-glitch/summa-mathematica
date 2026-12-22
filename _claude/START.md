@@ -191,8 +191,8 @@
 | `symp` | シンプレクティック幾何・ケーラー幾何 53D・53C55（05-geometry-topology/05-differential-geometry/04-symplectic、2026-10-29） | | |
 | `comb` | 組合せ論（数え上げ・極値・デザインとマトロイド・代数的組合せ論）05A・05B・05D・05E（07-combinatorics、2026-11-11） | `graph` | グラフ理論 05C（07-combinatorics/02-graph-theory、2026-11-11） |
 | `poly` | 凸多面体・離散幾何 52A・52B（07-combinatorics/06-discrete-geometry、2026-11-11） | `code` | 符号理論 94B（06-applied-mathematics/07-information-coding、2026-11-11） |
-| `lalg` | リー環 17B（02-algebra/07-lie-algebras、2026-11-11 予定） | `dyn` | 力学系・エルゴード理論 37（04-analysis/10-dynamical-systems、2026-11-11 予定） |
-| `var` | 変分法・凸解析 49・52A41（04-analysis/11-calculus-of-variations、2026-11-11 予定） | `num` / `opt` / `info` | 数値解析 65 ／ 最適化 90 ／ 情報理論 94A（06-applied-mathematics、2026-11-11 予定） |
+| `lalg` | リー環 17B（02-algebra/07-lie-algebras、2026-12-21） | `dyn` | 力学系・エルゴード理論 37（04-analysis/10-dynamical-systems、2026-12-21） |
+| `var` | 変分法・凸解析 49・52A41（04-analysis/11-calculus-of-variations、2026-12-21） | `num` / `opt` / `info` | 数値解析 65 ／ 最適化 90 ／ 情報理論 94A（06-applied-mathematics、2026-11-11 予定） |
 | `ldt` | 低次元位相幾何（結び目・3 次元多様体）57K・57M（05-geometry-topology/07-low-dimensional-topology、2026-11-11 予定） | `phys` | 物理数学 70・78・81・82・83（06-applied-mathematics/02-mathematical-physics、2026-12-16） |
 | `mus` | 音楽理論と音響物理学 00A65（06-applied-mathematics/05-music-acoustics、2026-12-18） | `acs` | 計算機科学（応用）68（06-applied-mathematics/01-computing、2026-12-19） |
 
