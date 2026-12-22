@@ -179,7 +179,7 @@
 | ML9 | L261 二乗関数の hypcheck（$\psi$ の滑らかさ） | $n=1$ では鋭い切り方でも成り立つ | B | four:ht-lp、ML5、2p | 正しい。A ではない **済（2026-12-22、four:ml-mz-extension, four:ml-square-eta, four:ml-sharp-lp）** |
 | ML10 | L262 同（$1<p<\infty$） | $\int f\ne0$ の $f\in\mathcal{S}$ では $Sf\notin L^1$ | **A2** | 直接の評価（大きな尺度で $Sf\gtrsim|x|^{-n}$）、1p | 正しい。**済（2026-11-13、$Sf\notin L^{1}$）** |
 | ML11 | L268 二乗関数の補足 | ヒンチンの不等式 | B | 2p | 正しい **済（2026-12-22、four:ml-khintchine）** |
-| ML12 | L271 同 | $\|Sf\|_1\approx\|f\|_{H^1}$ | C | ハーディ空間の系列 | 正しい |
+| ML12 | L271 同 | $\|Sf\|_1\approx\|f\|_{H^1}$ | C | ハーディ空間の系列 | 正しい **一部（2026-12-22、片向き four:h1-square-function。逆向きは未証明）** |
 | ML13 | L272 同 | 任意の区間で切った二乗関数（ルビオ・デ・フランシア、$p\ge2$）、$p<2$ では偽 | C | — | 正しい **一部（2026-12-22、four:ml-arbitrary-intervals-fail。ルビオ・デ・フランシアの定理は未証明）** |
 | ML14 | L275 同 | 空隙級数の $L^p$ ノルムは $\ell^2$ ノルムと同程度（ジグムント） | B | 3p | 正しい（$0<p<\infty$） **済（2026-12-22、four:ml-lacunary）** |
 | ML15 | L276 同 | スタインの $g$ 関数の $L^p$ 同値 | B | ベクトル値 CZ（four:ml-cz-vector）、3p | 正しい **済（2026-12-22、four:gf-g-lp）** |
@@ -1640,7 +1640,7 @@
 | CF7 | 06 | 形式化された構文論・充足関係と、ZF での完全性定理（set:formalized-semantics） | C | 残 **済（2026-12-22、pt:zf-con, pt:zf-completeness）** |
 | CF8 | 06 | 二つの真理概念の一致（set:relativization-vs-satisfaction）。⊨ の形式的な定義がないので方針だけ | C | 残 **済（2026-12-22、pt:zf-two-truths）** |
 | CF9 | 06 | ZF を含む理論の第二不完全性定理（set:second-incompleteness-zf）。set:no-finitistic-con-inaccessible と set:no-omega-model が依存する | C | 残 **済（2026-12-22、pt:zf-con-unprovable, pt:zf-no-self-model）** |
-| CF10 | 06 | ZFC⊢CON(ZFC−P)、ZFC+I⊢CON(ZFC)（set:con-weaker-theories。方針のみ） | C | 残 **一部（2026-12-22、2 は set:inaccessible-proves-con-zfc。1 は未証明）** |
+| CF10 | 06 | ZFC⊢CON(ZFC−P)、ZFC+I⊢CON(ZFC)（set:con-weaker-theories。方針のみ） | C | 残 **一部（2026-12-22、2 は set:inaccessible-proves-con-zfc。1 は未証明）** **済（2026-12-22 追記、1 は set:zfc-proves-con-zfc-minus-p。妥当な表現について）** |
 | CF11 | 06 | 再帰的な関係の表現可能性（Kunen I §14） | C | 残 **済（2026-12-22、pt:zf-representability）** |
 | CF12 | 06 | 有限的な議論は ZFC で形式化できる（作業仮説） | D | 残 |
 | CF13 | 06 | ω モデルの基本事項 2（コンパクト性による非 ω 初等拡大） | B | 残（初等拡大の定義がモデル理論の系列にあり、prereq にない） **済（2026-12-22、set:omega-model-non-omega-extension）** |
