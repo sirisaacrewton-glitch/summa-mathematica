@@ -83,9 +83,9 @@
 
 | # | 位置 | 主張 | 区分 | 道具・分量 | 確度 |
 |---|---|---|---|---|---|
-| IP1 | L66 マルチンキェヴィチの補足 | 制限弱型でも結論は同じ（スタイン–ワイス） | B | four:marcinkiewicz の証明の変形、3p | 正しい |
+| IP1 | L66 マルチンキェヴィチの補足 | 制限弱型でも結論は同じ（スタイン–ワイス） | B | four:marcinkiewicz の証明の変形、3p | 正しい **一部（2026-12-22、行き先の指数 q_j>1 の場合は four:mg-restricted-weak。q_j=1 は未証明）** |
 | IP2 | L68 同 | ヤノの外挿定理（$L\log L\to L^1$） | B | 3p | 正しい **済（2026-12-22、four:yano-extrapolation）** |
-| IP3 | L70 同 | $(L^{p_0},L^{p_1})_{\theta,q}=L^{p,q}$（実補間とローレンツ空間） | B | 減少再配列の基礎が要る、4p | 正しい（ノルムの同値まで） |
+| IP3 | L70 同 | $(L^{p_0},L^{p_1})_{\theta,q}=L^{p,q}$（実補間とローレンツ空間） | B | 減少再配列の基礎が要る、4p | 正しい（ノルムの同値まで） **済（2026-12-22、four:ri-lp-interpolation）** |
 | IP4 | L88 リース–ソーリンの補足 | 帯でのフラグメン–リンデレーフ（$|F|\le\exp(Ae^{a|y|})$、$a<\pi$） | B | 証明の方針は書いてある、1p | 正しい。$a=\pi$ の例も合う。**済（2026-11-13）** |
 | IP5 | L123 同 | リース–ソーリンは $1\le p_i,q_i\le\infty$ のすべてで成り立つ | B | 2p | 正しい **済（2026-12-22、four:lp-norm-duality, four:riesz-thorin-general）** |
 | IP6 | L126 同 | スタインの解析的族の補間定理 | B | four:riesz-thorin の証明＋三線補題、3p | 正しい。FI8 で使われる **済（2026-12-22、スタインの補間（指数増大の境界評価の形。原形は fact））** |
@@ -125,10 +125,10 @@
 | # | 位置 | 主張 | 区分 | 道具・分量 | 確度 |
 |---|---|---|---|---|---|
 | HT1 | L94 CZ 分解の補足 | リースの日の出の補題による区間への分解 | B | 1p | 正しい **済（2026-12-22、four:rising-sun, four:rising-sun-cz）** |
-| HT2 | L96 同 | $H^1$ の原子分解 | C | ハーディ空間の系列 | 正しい（実ハーディ空間） |
+| HT2 | L96 同 | $H^1$ の原子分解 | C | ハーディ空間の系列 | 正しい（実ハーディ空間） **一部（2026-12-22、原子的 H¹ ⊂ {Hf∈L¹} は four:h1-hilbert。逆向きは未証明）** |
 | HT3 | L214 L² 理論の hypcheck | $f\in L^p$（$1\le p<\infty$）で切断が a.e. で $Hf$ に収束 | B | コトラーの不等式（SI3）、four:maximal-principle、3p | 正しい。必要性の根拠ではないので A ではない **済（2026-12-22、切断の a.e. 収束（10-maximal-singular-integrals））** |
 | HT4 | L219 同の補足 | ペイリー–ウィーナー（$\hat f$ の台 $\subset[0,\infty)$ ⇔ 上半平面の $H^2$ の境界値） | B | ポアソン積分、プランシュレル、3p | 正しい **済（2026-12-22、four:paley-wiener-h2）** |
-| HT5 | L301 弱(1,1) の補足 | $H:H^1\to L^1$ と $L^\infty\to\mathrm{BMO}$ | C | ハーディ空間の系列 | 正しい |
+| HT5 | L301 弱(1,1) の補足 | $H:H^1\to L^1$ と $L^\infty\to\mathrm{BMO}$ | C | ハーディ空間の系列 | 正しい **済（2026-12-22、four:h1-hilbert, four:bmo-hilbert）** |
 | HT6 | L382 $L^p$ の補足 | 作用素ノルムは $\tan\frac{\pi}{2p}$／$\cot\frac{\pi}{2p}$（ピコリデス） | C | — | 正しい |
 | HT7 | L387 同 | 重み $A_p$ 条件 ⇔ $L^p(w)$ 有界（ハント–マッケンハウプト–ウィーデン）、$|x|^a\in A_p\iff -1<a<p-1$ | C | — | 正しい |
 | HT8 | L388 同 | バナッハ空間値：有界 ⇔ UMD（バークホルダー、ブルガン） | C | — | 正しい |
@@ -152,7 +152,7 @@
 | # | 位置 | 主張 | 区分 | 道具・分量 | 確度 |
 |---|---|---|---|---|---|
 | SI1 | L79 CZ 作用素の補足 | デヴィッド–ジュルネの $T(1)$ 定理 | C | — | 正しい |
-| SI2 | L81 同 | 端点では $H^1\to L^1$、$L^\infty\to\mathrm{BMO}$ | C | ハーディ空間の系列 | 正しい |
+| SI2 | L81 同 | 端点では $H^1\to L^1$、$L^\infty\to\mathrm{BMO}$ | C | ハーディ空間の系列 | 正しい **済（2026-12-22、four:h1-cz-bounded, four:bmo-cz-bounded）** |
 | SI3 | L83 同 | 切断の最大作用素 $T^*$ の評価（コトラーの不等式 $T^*f\le C(M(Tf)+Mf)$） | B | four:si-cz-bounds、four:maximal-lp、3p | 正しい（核の滑らかさの仮定つき） **済（2026-12-22、コトラーの不等式（10-maximal-singular-integrals））** |
 | SI4 | L179 斉次核の hypcheck | $\Omega\in C^1$ はディニ型の条件に弱められる | B | Step 1–2 の書き直し、1p | 正しい。A ではない **済（2026-12-22、four:si-dini）** |
 | SI5 | L186 斉次核の補足 | 奇の $\Omega\in L^1(\sigma)$ なら回転法で $L^p$ 有界 | B | four:ht-lp、four:si-polar、2p | 正しい **済（2026-12-22、four:si-rotation-method）** |
@@ -195,7 +195,7 @@
 | FI5 | L206 同 | 等周不等式と $p=1$ のソボレフ不等式の同値と最良定数（フェデラー–フレミング、マジヤ） | C | 余面積公式 | 正しい |
 | FI6 | L292 ベッセル・ポテンシャルの補足 | $L^{k,p}=W^{k,p}$（$1<p<\infty$） | B | four:ml-mihlin、four:fi-bessel-space、2p | 正しい **済（2026-12-22、L^{k,p}=W^{k,p}）** |
 | FI7 | L264 同 | $G_s$ の原点近くと無限遠での振る舞い | B | 従属公式、2p | 正しい **済（2026-12-22、four:fi-bessel-asymptotics）** |
-| FI8 | L300 同 | $[L^{s_0,p},L^{s_1,p}]_\theta=L^{s_\theta,p}$（カルデロン） | B | IP6、ミフリン、3p | 正しい |
+| FI8 | L300 同 | $[L^{s_0,p},L^{s_1,p}]_\theta=L^{s_\theta,p}$（カルデロン） | B | IP6、ミフリン、3p | 正しい **済（2026-12-22、four:cb-bessel-interpolation）** |
 
 ### 06-harmonic-analysis/03-real-variable/09-exercises.html
 
