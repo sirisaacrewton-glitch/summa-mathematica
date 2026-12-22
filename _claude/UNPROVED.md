@@ -366,11 +366,11 @@
 | CS3 | 02 | ススリン直線は c.c.c. だが可分でなく、存在は独立 | C | 07 と強制法 |
 | CS4 | 02 | MA+¬CH で c.c.c. は積で保たれる（05）／$L\times L$ は c.c.c. でない（07）／CH のもとで積が c.c.c. でない 2 つの c.c.c. 空間（ガルヴィン） | C | 前の 2 つは本文で証明 |
 | CS5 | 02 | 半順序の有限台積も有限部分積で判定できる | B | **済（2026-12-22、set:finite-support-product, set:ccc-product-poset）** |
-| CS6 | 02 | 2 つの c.c.c. 半順序の積の c.c.c. の独立性、有限台反復は c.c.c. を保つ | C | 反復強制法の系列 **済（2026-12-22、top:quasi-component-example）** |
+| CS6 | 02 | 2 つの c.c.c. 半順序の積の c.c.c. の独立性、有限台反復は c.c.c. を保つ | C | 反復強制法の系列 |
 | CS7 | 02 | 箱位相の ${}^{\omega}2$ は離散 | B | **済（2026-11-13）** |
 | MA1 | 03 | 導入の問い 1〜4 の ZFC+¬CH からの独立性 | C | |
 | MA2 | 03 | MA が問いにすべて「はい」と答えること | B／C | 04・05 で証明 **済（2026-12-22、— への参照）** |
-| MA3 | 03 | ソロヴェイ–テネンバウム（MA+¬CH の無矛盾性） | C | 反復強制法の系列で証明 **済（2026-12-22、cat:action-tensor-product, cat:action-tensor-properties）** |
+| MA3 | 03 | ソロヴェイ–テネンバウム（MA+¬CH の無矛盾性） | C | 反復強制法の系列で証明 |
 | MA4 | 03 | MA ⇒ 連続体は正則（04 で証明）／連続体が $\aleph_{\omega+1}$ などの MA のモデル | B／C | **済（2026-12-22、— への参照）** |
 | MA5 | 03 | ベールの補足（$\mathrm{MA}(\aleph_0)$ とベールのカテゴリー定理） | B | **済（2026-12-22、set:baire-complete-metric-ma, set:baire-compact）** |
 | MA6 | 03 | $\mathrm{Fn}(\omega,2)$ はコーエンが用いた半順序 | D | |
@@ -390,7 +390,7 @@
 | R5 | 05 | 完備距離空間のベールの定理も同じ半順序で示せる | B | **済（2026-12-22、set:baire-complete-metric-ma）** |
 | R6 | 05 | CH で積が c.c.c. でない 2 つの c.c.c. 空間（Kunen VIII 演習 C8） | C | CS4 と同じ |
 | Q1 | 06 | ブール完備化の一意性（Kunen II 演習 18） | B | $h\circ i_1=i_2$ は済、同型の全体は残し **済（2026-12-22、set:boolean-completion-unique）** |
-| Q2 | 06 | 形式的上限による代数的な構成（Kunen II 演習 19） | B | |
+| Q2 | 06 | 形式的上限による代数的な構成（Kunen II 演習 19） | B | **済（2026-12-22、set:completion-formal-sups）** |
 | Q3 | 06 | 半順序によるフォーシングと完備化のブール値モデルは同じ拡大を与える | C | |
 | Q4 | 06 | ストーンの表現定理 | B | 位相の系列にある **済（2026-12-22、— への参照）** |
 | Q5 | 06 | 「MA の最も簡潔な言い表し方」という評価 | D | |
@@ -400,14 +400,14 @@
 | U07-3 | 07 | 「c.c.c. 空間の積は c.c.c.」の独立性 | C | |
 | U07-4 | 07 | デデキント完備なススリン線も空でない開集合はどれも可分でない | B | **済（2026-11-13）** |
 | U07-5 | 07 | Suslin 1920、Cantor 1895 の歴史 | D | |
-| U08-1 | 08 | Specker：$\kappa=\lambda^+$、$2^{<\lambda}=\lambda$ なら κ-アロンシャイン木（Kunen 演習 37） | B | 長い、別ページ候補 |
+| U08-1 | 08 | Specker：$\kappa=\lambda^+$、$2^{<\lambda}=\lambda$ なら κ-アロンシャイン木（Kunen 演習 37） | B | 長い、別ページ候補 **済（2026-12-22、set:small-subsets-count, set:specker-aronszajn）** |
 | U08-2 | 08 | $\omega_2$-アロンシャイン木の非存在の無矛盾性（Mitchell）、弱コンパクト性 | C | |
 | U08-3 | 08 | Baumgartner：MA+¬CH ならアロンシャイン木は特殊 | C | |
 | U08-4 | 08 | $\lambda<\kappa$ 個への枝分かれ（Kunen 演習 38） | B | 筋道だけ、別ページ候補 **済（2026-12-22、set:aronszajn-wide-levels）** |
 | U08-5 | 08 | 単射列の木の部分木であるアロンシャイン木はススリン木でない | B | 本文の補足 **済（2026-12-22、— への参照）** |
 | U08-6 | 08 | 特殊なアロンシャイン木はススリン木でない | B | **済（2026-11-13）** |
 | U09-1 | 09 | SH の独立性 | C | |
-| U09-2 | 09 | アロンシャイン木からアロンシャイン線を作る（Kunen 演習 32） | B | 重い |
+| U09-2 | 09 | アロンシャイン木からアロンシャイン線を作る（Kunen 演習 32） | B | 重い **済（2026-12-22、set:tree-lex-order, set:tree-lex-basic, set:lex-no-omega1, set:aronszajn-line）** |
 | U09-3 | 09 | Baumgartner–Malitz–Reinhardt：MA(ω₁) でアロンシャイン木は特殊 | C | 文献で未確認 |
 | U09-4 | 09 | KH の独立性（V=L で ◇⁺、シルバーのレヴィ崩壊） | C | |
 | U09-5 | 09 | ススリン木・アロンシャイン木を ${}^{<\kappa}2$ の部分木にとれる（Kunen 演習 34） | B | **済（2026-12-22、set:kappa-tree-binary, set:suslin-binary）** |
@@ -437,7 +437,7 @@
 | DP7 | 13 | Kunen の章・演習番号 | D | |
 | PR1 | 14 | $\exp_n(\kappa)\not\to(\kappa^+)^{n+1}_2$（$n=1$ は B、$n\ge2$ は C） | B／C | **済（2026-12-22、set:sierpinski-general（\see） への参照）** |
 | PR2 | 14 | 弱コンパクト基数の存在は ZFC で証明できない | C | |
-| PR3 | 14 | 特異基数でも $\kappa\to(\kappa,\omega)^2$（エルデシュ–ダシュニク–ミラー） | B | 1p、別ページ候補 |
+| PR3 | 14 | 特異基数でも $\kappa\to(\kappa,\omega)^2$（エルデシュ–ダシュニク–ミラー） | B | 1p、別ページ候補 **済（2026-12-22、set:erdos-dushnik-miller）** |
 | PR4 | 14 | パリス–ハーリントンは無限ラムゼーから（B）、PA で証明できない（C） | B／C | **済（2026-12-22、set:paris-harrington）** |
 | PR5 | 14 | $\omega$ の部分集合の無限ラムゼーは ZF で証明できる | B | **済（2026-12-22、— への参照）** |
 | LZ1 | 15 | シェルピンスキーの集合は CH で存在し MA(ℵ1) で存在しない | B | **済（2026-12-22、set:sierpinski-set, set:null-set-basic, set:sierpinski-set-ch, set:sierpinski-se）** |
@@ -472,7 +472,7 @@
 | JB1 | 04 | n=2 のシェーンフリース | C |  |
 | JB2 | 04 | アレクサンダーの角付き球面 | C |  |
 | JB3 | 04 | アレクサンダー双対性 | C |  |
-| JB4 | 04 | 境界の不変性（14 で証明済み）/ JB5 B k>n で D^k→S^n の連続単射はない（数行）/ JB6 D | B |  |
+| JB4 | 04 | 境界の不変性（14 で証明済み）/ JB5 B k>n で D^k→S^n の連続単射はない（数行）/ JB6 D | B | **済（2026-12-22、at:boundary-invariance への参照）** |
 | DG1 | 05 | ポアンカレ–ホップ | C |  |
 | DG2 | 05 | 球面上のベクトル場（アダムズ）/ DG3 D | C |  |
 | CW1 | 06 | 有限 Δ 複体の実現は有限 CW | B | **済（2026-12-22、at:simplicial-singular-iso（Step 2） への参照）** |
@@ -516,8 +516,8 @@
 | UI2 | 13 | 通常のコホモロジーで lim^1 が消える（理由は本文）/ UI3 C 望遠鏡とホモトピー余極限 | B |  |
 | UI4 | 13 | 有限加法性では一意性が保証されない | C |  |
 | UI5 | 13 |  | D |  |
-| KU1 | 14 | AW 写像とシャッフル写像を θ,ψ に | B |  |
-| KU2 | 14 | プリズム作用素は q=1 のシャッフル写像 | B |  |
+| KU1 | 14 | AW 写像とシャッフル写像を θ,ψ に | B | **済（2026-12-22、at:shuffle-map, at:shuffle-chain-map（新しい節 at:sec-ku-shuffle））** |
+| KU2 | 14 | プリズム作用素は q=1 のシャッフル写像 | B | **済（2026-12-22、at:prism-is-shuffle）** |
 | KU3 | 14 | 非輪状モデルでホモトピー不変性・カップ積 | B | **済（2026-12-22、at:acyclic-homotopy-invariance）** |
 | KU4 | 14 | 有限 CW なら AC なし（別ページ候補）/ KU5 C キュネットのスペクトル系列 | B |  |
 | KU6 | 14 | E∞ 余代数とスティーンロッド平方 | C |  |
@@ -603,7 +603,7 @@
 | CE6 | 11 | 集合の形の GCH は AC を導く（別ページ候補）/ CE8 B 済 強極限基数の形 | B | **済（2026-12-22、set:power-out-of-sum, set:gch-implies-ac）** |
 | CF1 | 12 | フェファーマン＝レヴィ、ギティク | C |  |
 | CF2 | 12 |  | D |  |
-| CF3 | 12 | 到達不能基数の存在は証明不能 | C | **済（2026-12-22、set:theta-aleph-fixed-point, set:aleph-fixed-points-unbounded）** |
+| CF3 | 12 | 到達不能基数の存在は証明不能 | C | |
 | CF5 | 12 | L の中で弱到達不能は強到達不能 | C | |
 | KO1 | 13 | ラッセルの靴下 | C |  |
 | KO2 | 13 | イーストンの定理（強制法の系列で証明済み）/ KO3 C 2^ℵ0 の可能な値 | C |  |
@@ -1355,7 +1355,7 @@
 | # | ページ | 主張 | 区分 | 状態 |
 |---|---|---|---|---|
 | FO1 | 01 | 「p.o. である」「稠密」が M について絶対的、x̌ の絶対性と Γ∈M | A | 済（2026-11-27） |
-| FO2 | 01 | 分割条件がなければ全稠密集合と交わる M のフィルターがある（演習 A1） | B | 済 |
+| FO2 | 01 | 分割条件がなければ全稠密集合と交わる M のフィルターがある（演習 A1） | B | 済 **済（2026-12-22、— への参照）** |
 | FO3 | 01 | 最大元をもたない半順序でも強制法は行える（演習 B1・B2） | B | **済（2026-12-22、set:po-without-one（節 set:sec-po-without-one））** |
 | FO4 | 02 | Fn(ω,2)∈M、素論理式の ⊩* の絶対性 | A | 済（2026-11-27） |
 | FO5 | 02 | M が可算でないと定義可能性が崩れる | B | 済（反例） |
@@ -1378,10 +1378,10 @@
 | BV5 | 06 | ブール完備化の一意性、‖·‖* による強制の再定義（D7） | B | **済（2026-12-22、set:boolean-completion-unique（既存）、set:truth-value-atomic）** |
 | BV6 | 06 | 自己同型による ZF+¬AC、商の p.o.（E1–E5、D3–D6） | C |  |
 | FR1 | 07 | 名前の張り合わせ、κ 未満の共終数の保存、Lv の鎖条件、Lv(κ) で 2^ω=ω₁ | A | 済（2026-11-27） |
-| FR2 | 07 | よく刈り込まれた κ-ススリン木は κ-閉でない | B | 済 |
+| FR2 | 07 | よく刈り込まれた κ-ススリン木は κ-閉でない | B | 済 **済（2026-12-22、— への参照）** |
 | FR3 | 07 | ◇⁺ の扱い・ジェックのススリン木・SH+CH・ソロヴェイのモデル・¬KH | C | Kunen の演習・文献の番号は本文と照合のみ |
 | OA1 | 08 | V^B/G で ˇ が ∈ と = を保つ | A | 済（2026-11-27） |
-| OA2 | 08 | 無限分配律は正則開集合代数で真理値 0 | B | 済 |
+| OA2 | 08 | 無限分配律は正則開集合代数で真理値 0 | B | 済 **済（2026-12-22、— への参照）** |
 | OA3 | 08 | (2c) ‖φ‖*∈G による二値モデルの帰納法 | B | 式は標準的な形で復元 **済（2026-12-22、set:ctm-transfer, set:boolean-star-basic, set:two-valued-quotient（節 set:sec-two-）** |
 | OA4 | 08 | ブール値論理の健全性・V^B/G は整礎でない・ジェネリックな実数の次数 | C |  |
 | OA5 | 08 | コーエン・スコット–ソロヴェイ・シェーンフィールド・ラシオワ–シコルスキの歴史 | D | Kunen の引用のまま |
@@ -1633,7 +1633,7 @@
 | CK12 | 04 補足・関連する結果 | 正則な θ の H(θ) の初等部分構造が後の章で頻繁に使われる | D | 残 |
 | CF1 | 05 | set:finite-fragment-absoluteness（絶対性の結果は ZF−P の有限個の公理で足りる）。証明は個々の証明を見直すメタの確認の要点 | A | 済（2026-12-05。要点の証明あり。メタの主張なので一つの形式的な証明にはならない） |
 | CF2 | 05 | 置換公理を除いた ZF のもとで、反映の図式（推移的集合の形）と置換公理は同値 | B | 済（2026-12-05。補足に証明） |
-| CF3 | 05 | Kunen 演習 10：ある文 θ が R(β) について絶対的なら β=ω_β | B | 残 |
+| CF3 | 05 | Kunen 演習 10：ある文 θ が R(β) について絶対的なら β=ω_β | B | 残 **済（2026-12-22、set:theta-aleph-fixed-point, set:aleph-fixed-points-unbounded）** |
 | CF4 | 05 | NBG は有限公理化でき、ZF の保存拡大 | C | 残 |
 | CF5 | 05 | ZFC が無矛盾なら ZFC は ZFC の集合モデルの存在を証明できない（導入。CF9 と同じ） | C | 残（\see） |
 | CF6 | 06 | 証明の相対解釈（set:interpretation-proof）の有限的な証明（一般の M,E での導出の書き換え。E=∈ の場合は set:relativized-derivation で済） | B | 残 **済（2026-12-22、set:interpretation-derivation-finitary）** |
@@ -1800,25 +1800,25 @@
 | SN8 | 04 | 一般の A で P^n_A → Spec A が普遍的に閉（中山の補題による証明） | B | 残 **済（2026-12-22、ag:projective-space-proper）** |
 | SN9 | 04 | 実効的な零点定理（次数の評価） | C | 残 |
 | SN10 | 04 | 「コンパクト連結複素多様体上の正則関数は定数」（似た定理） | C（複素解析） | 残 |
-| SN11 | 04 | 局所整域なら付値環でなくても一意性が成り立つ（hypcheck） | B（同じ証明で済むと本文に書いてある） | 本文で根拠あり |
+| SN11 | 04 | 局所整域なら付値環でなくても一意性が成り立つ（hypcheck） | B（同じ証明で済むと本文に書いてある） | 本文で根拠あり **済（2026-12-22、ag:valuative-separated-local-domain）** |
 | SN12 | 05 | 一般の O_X 加群ではアフィン上でも Γ が完全でない | B（反例の構成） | 残 **済（2026-12-22、ag:gamma-not-exact-non-qc）** |
 | SN13 | 05 | 一般のスキームで閉部分スキーム ⇔ 準連接なイデアル層 | B（アフィンの定理を貼り合わせる。1 ページ程度） | 残 **済（2026-12-22、ag:closed-subschemes-ideal-sheaves）** |
 | SN14 | 05 | 準コンパクト・準分離な射による準連接層の順像は準連接 | B | 残 **済（2026-12-22、ag:qc-pushforward）** |
 | SN15 | 05 | 準連接層の圏はグロタンディーク圏（移入的分解が使える） | C | 残 |
 | SN16 | 05 | ガブリエルの再構成定理（とその拡張） | C | 残 |
 | SN17 | 05 | セール FAC（1955）・岡・カルタンの歴史 | D | 残 |
-| SN18 | 05 | スワンの定理／アフィン上の局所自由層と有限生成射影加群の対応 | C／B | 残 |
+| SN18 | 05 | スワンの定理／アフィン上の局所自由層と有限生成射影加群の対応 | C／B | 残 **済（2026-12-22、ag:locally-free-projective-affine）** |
 | SN19 | 05 | 加群の圏はザリスキ位相についてスタック（高い視点） | C | 残 |
 | SN20 | 06 | 次数付き加群の層 $\widetilde{M}$ の茎と $D_{+}(f)$ 上の形、準連接性（ねじれ層の性質の証明が依存） | A | 済（2026-12-05、補題 ag:graded-tilde-local） |
 | SN21 | 06 | A=k のとき Proj k[x] の閉点 ⇔ P^n の点、射影多様体 ⇔ Proj S/p の閉点 | B（零点定理） | 残 **済（2026-12-22、ag:projective-space-closed-points）** |
 | SN22 | 06 | S が S₁ の有限個で生成されれば Proj S → Spec S₀ は固有 | B（SN2 による） | 残 **済（2026-12-22、ag:proj-proper）** |
 | SN23 | 06 | 全射な次数付き準同型 S→T で Proj T → Proj S は閉埋め込み、P^n_A の閉部分スキームは Proj A[x]/I | B | 残 **済（2026-12-22、ag:proj-closed-immersion, ag:closed-subschemes-projective-space）** |
 | SN24 | 06 | ハーツホーンと EGA の射影的な射の定義の一致範囲 | C | 残 |
-| SN25 | 06 | P^n の普遍性（可逆層と生成する切断の組） | B（φ^* の定義が要る。別ページ候補） | 残 |
+| SN25 | 06 | P^n の普遍性（可逆層と生成する切断の組） | B（φ^* の定義が要る。別ページ候補） | 残 **済（2026-12-22、ag:pullback-module, ag:pullback-basic, ag:projective-space-universal）** |
 | SN26 | 06 | P(1,1,2) の O(1) は可逆でない（hypcheck） | B | 残 **済（2026-12-22、ag:twisting-not-invertible）** |
 | SN27 | 06 | 相対 Proj・爆発 | C | 残 |
-| SN28 | 06 | セールの定理（F(n) は n≫0 で大域切断で生成される） | B（1〜2 ページ。別ページ候補） | 残 |
-| SN29 | 06 | Γ_*(F) から F が復元される | B | 残 |
+| SN28 | 06 | セールの定理（F(n) は n≫0 で大域切断で生成される） | B（1〜2 ページ。別ページ候補） | 残 **済（2026-12-22、ag:twisted-sheaf, ag:twist-local-form, ag:twist-extension, ag:serre-global-gener）** |
+| SN29 | 06 | Γ_*(F) から F が復元される | B | 残 **済（2026-12-22、ag:gamma-star, ag:graded-tilde-twist, ag:gamma-star-recovers）** |
 | SO1 | 07 | $\mathcal{L}(D)$ が可逆層で代表によらず、$\mathcal{L}(D)\cdot\mathcal{L}(D')=\mathcal{L}(D+D')$（ag:picard-group。ag:cacl-pic が依存） | A | 済（2026-12-05、定義の中に理由を書いた） |
 | SO2 | 07 | $\mathbb{P}^{n}_{k}$ は局所分解的（ag:pic-projective-space） | A | 済（2026-12-05、一意分解環の局所化で示し、ring:regular-ufd への依存を外した） |
 | SO3 | 07 | $\mathcal{L}(D)\otimes\mathcal{L}(D')\cong\mathcal{L}(D+D')$ で ag:cacl-pic は群の同型（注意「群の構造」） | B | 残（層のテンソル積が未定義。別ページ候補） **済（2026-12-22、ag:sheaf-tensor-product, ag:sheaf-tensor-basic, ag:pic-cocycle, ag:dual-invertib）** |
@@ -1864,7 +1864,7 @@
 |---|---|---|
 | A | **9** | A1：2（CG8、HA5）／A2：7（SL2、HE6、SI10、ML4、ML10、GA1、CG5）。**9 件すべて 2026-11-13 に証明済み**（SI10・ML4・ML10・GA1・CG5・CG8・SL2・HE6・HA5） |
 | B | **123** | うち ES4 は解決済み（参照の付け替えだけ）。B／C 混合の MF4・EH11 は B に数えた |
-| C | **68** | C／D 混合の MF2・EH14・HK2・HA1 は C に数えた **済（2026-12-22、comp:hierarchy-arithmetic-formulas（TR1 で証明したもの） への参照）** |
+| C | **68** | C／D 混合の MF2・EH14・HK2・HA1 は C に数えた |
 | D | **6** | FI1、SI7、EX1、BP3、EH2、HO3 |
 
 全 206 件（同じ主張の重複を含む。例：フェファーマンの球乗数は ML4・ML6・CJ8・EX2 の 4 件）。
