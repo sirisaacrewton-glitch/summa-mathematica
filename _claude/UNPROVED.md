@@ -290,25 +290,25 @@
 | GS1 | 01-riemannian-measure L94 補足 | 部分多様体のリーマン測度は $n$ 次元ハウスドルフ測度 | C | 幾何的測度論 | 正しい |
 | GS2 | 02-divergence-green L98 発散定理の hypcheck | 角のある領域やリプシッツ領域でも発散定理が成り立つ | C | 幾何的測度論 | 正しい。必要性の根拠ではないので A ではない |
 | GS3 | 02 L105 補足 | ガフニーの定理（完備で $|X|,\operatorname{div}X\in L^1$ なら $\int\operatorname{div}X=0$） | B | 切り落とし関数、2p | 正しい |
-| GS4 | 03-sobolev-manifolds L86 補足 | 双リプシッツ同相写像は $W^{1,p}$ を保つ | B | ラデマッハーの定理（未）、3p | 正しい |
+| GS4 | 03-sobolev-manifolds L86 補足 | 双リプシッツ同相写像は $W^{1,p}$ を保つ | B | ラデマッハーの定理（未）、3p | 正しい **済（2026-12-22、gl:bilipschitz-sobolev（補題 gl:bl-measure, gl:bl-weak-derivative））** |
 | GS5 | 03 L88 同 | 滑らかな座標変換は $H^s$ を保つ（非整数の $s$） | B | ガリアルド・ノルムまたは補間、3p | 正しい **済（2026-12-22、gl:fs-diffeo-invariance（ほかに gl:fs-gagliardo, gl:fs-derivative-step, gl:fs-multip）** |
 | GS6 | 03 L176 同 | 閉多様体では共変微分によるノルムが $\|\cdot\|_{k,p}$ と同値 | B | 2p | 正しい |
 | GS7 | 03 L178 同（細部は省く） | 境界つき領域での $W^{k,p}$ の定義と座標によらないこと。境界まで滑らかな関数の稠密性・トレース | B | fa:extension-theorem、fa:smooth-up-to-boundary の多様体版、3p | 正しい |
 | GS8 | 03 L243 同 | 完備な非コンパクト多様体では $W^{1,p}$ で $C_c^\infty$ が稠密 | B | 2p | 正しい |
 | GS9 | 04-sobolev-sections L130 補足 | 微分作用素は $H^{s+k}\to H^s$ で有界（非整数の $s$） | B | GS5、2p | 正しい **済（2026-12-22、gl:differential-operator-fractional（ほかに gl:fractional-sobolev-sections, gl:fract）** |
-| GS10 | 05-negative-sobolev-torus L162 補足 | $H^{-k}(T^n)$ はフーリエ係数で特徴づけられる（詳細は省く） | B | リースの表現定理、1p | 正しい |
-| GS11 | 06-embeddings L115 補足 | $\log\log$ の例は $W^{1,n}(M)$ に入るが非有界 | B | FI4 と同じ、0.5p | 正しい |
+| GS10 | 05-negative-sobolev-torus L162 補足 | $H^{-k}(T^n)$ はフーリエ係数で特徴づけられる（詳細は省く） | B | リースの表現定理、1p | 正しい **済（2026-12-22、gl:torus-negative-sobolev）** |
+| GS11 | 06-embeddings L115 補足 | $\log\log$ の例は $W^{1,n}(M)$ に入るが非有界 | B | FI4 と同じ、0.5p | 正しい **済（2026-12-22、four:fi-loglog, gl:sm-localization.2 への参照）** |
 | GS12 | 06 L115 同 | 非コンパクトな多様体では体積の下限がないと $W^{1,p}\subset L^{p^*}$ が崩れる | C | — | 正しい |
-| GS13 | 06 L198 レリッヒの補足 | $C^{m+1}(M)\to C^m(M)$ はコンパクト（詳細は省く） | B | top:ascoli-classical、0.5p | 正しい |
+| GS13 | 06 L198 レリッヒの補足 | $C^{m+1}(M)\to C^m(M)$ はコンパクト（詳細は省く） | B | top:ascoli-classical、0.5p | 正しい **済（2026-12-22、gl:cm-compact-manifold）** |
 | GS14 | 07-poincare-torus L59 補足 | リヒネロヴィッツの $\lambda_1$ 評価 | B | ボホナーの公式（riem:weitzenbock 未）、3p（ES8 と同じ） | 正しい **済（2026-12-22、gl:lichnerowicz）** |
 
 ### 09-global-analysis/02-elliptic-hodge
 
 | # | ページ・位置 | 主張 | 区分 | 道具・分量 | 確度 |
 |---|---|---|---|---|---|
-| EH1 | 01-principal-symbol L177 補足 | $[P,Q]$ の $k+l-1$ 次の主表象はポアソン括弧 | B | 局所座標での計算、1–2p | 正しい（定数は約束による） |
+| EH1 | 01-principal-symbol L177 補足 | $[P,Q]$ の $k+l-1$ 次の主表象はポアソン括弧 | B | 局所座標での計算、1–2p | 正しい（定数は約束による） **済（2026-12-22、gl:commutator-symbol）** |
 | EH2 | 02-ellipticity L101 補足 | $d+\delta$ はアティヤ–シンガーの最も簡単な例 | D | 位置づけの注記 | — |
-| EH3 | 02 L211 hypcheck（定数係数） | 変数係数でも、波束を使えば評価から楕円性が従う | B | gl:frozen-coefficients 系、2–3p | 正しい。必要性の根拠ではないので A ではない |
+| EH3 | 02 L211 hypcheck（定数係数） | 変数係数でも、波束を使えば評価から楕円性が従う | B | gl:frozen-coefficients 系、2–3p | 正しい。必要性の根拠ではないので A ではない **済（2026-12-22、gl:estimate-implies-elliptic）** |
 | EH4 | 02 L219 補足 | 双曲型作用素の特異性の伝播 | C | 擬微分作用素・波面集合 | 正しい |
 | EH5 | 04-elliptic-estimate L107 hypcheck（閉多様体） | 境界がある場合の境界条件つきの評価 | C | 境界値問題の系列 | 範囲の注記 |
 | EH6 | 04 L116 補足 | 強楕円型作用素のガルディングの不等式（一般形）。ヘルダー空間での同じ形の評価（シャウダー） | B | gl:elliptic-estimate、凍結係数、フーリエ、3p（シャウダーは SI12） | 正しい **済（2026-12-22、gl:garding-inequality（ほかに gl:strongly-elliptic, gl:gd-pairing, gl:gd-local, 系 gl）** |
@@ -334,13 +334,13 @@
 | HC3 | 09 L117 補足 | 符号数作用素の指数は符号数 | C | — | 正しい |
 | HC4 | 09 L119 同 | ガウス–ボネ–チャーン、アティヤ–シンガー | C | — | 正しい |
 | HC5 | 09 L185 例の補足 | リッチ曲率が正なら $b_1=0$（ボホナーの方法） | B | ボホナーの公式、3p | 正しい **済（2026-12-22、gl:bochner-vanishing（ほかに gl:bochner-formula, gl:bochner-integral, gl:bo-divergen）** |
-| HC6 | 09 L187 同 | 閉リーマン面の調和 1 形式 ↔ 正則 1 形式（$h\mapsto h+i\star h$） | B | 1–2p | 正しい |
+| HC6 | 09 L187 同 | 閉リーマン面の調和 1 形式 ↔ 正則 1 形式（$h\mapsto h+i\star h$） | B | 1–2p | 正しい **済（2026-12-22、cx:harmonic-split, cx:conformal-metric.1, cx:genus-holomorphic-differentials への参照）** |
 | HS1 | 10-heat-semigroup L195 補足 | ワイルの公式 $\lambda_j\sim c_n\operatorname{vol}^{-2/n}j^{2/n}$ | B | EH13 と同じ | 正しい（定数も EH13 と合う） **済（2026-12-22、ワイルの漸近公式（15-weyl-law））** |
 | HS2 | 10 L197 同 | ヘルマンダーの評価 $\sup|\varphi_j|\le C\lambda_j^{(n-1)/4}$ | C | 擬微分・波動群 | 正しい |
-| HS3 | 10 L238 熱方程式の hypcheck | $\mathbb{R}^n$ では初期値 0 から 0 でない解（ティホノフ） | B | HE2 と同じ、2–3p | 正しい。$\mathbb{R}^n$ の話で、この定理の仮定の必要性の根拠ではない |
+| HS3 | 10 L238 熱方程式の hypcheck | $\mathbb{R}^n$ では初期値 0 から 0 でない解（ティホノフ） | B | HE2 と同じ、2–3p | 正しい。$\mathbb{R}^n$ の話で、この定理の仮定の必要性の根拠ではない **済（2026-12-22、pde:heat-tychonoff への参照）** |
 | HK1 | 11-heat-kernel L74 補足 | 非コンパクトな完備多様体の熱核は、コンパクト領域の熱核の極限として作る | C | — | 正しい |
 | HK2 | 11 L76 同 | 熱核は多様体上のブラウン運動の推移密度 | C／D | 確率論の系列 | 正しい（時間の規格化も注記どおり） |
-| HK3 | 11 L181 補足 | 連結なら $K_t(x,y)>0$（強最大値原理） | B | 放物型の強最大値原理、2–3p | 正しい |
+| HK3 | 11 L181 補足 | 連結なら $K_t(x,y)>0$（強最大値原理） | B | 放物型の強最大値原理、2–3p | 正しい **済（2026-12-22、gl:heat-kernel-strict-positivity）** |
 | HK4 | 11 L181 同 | 確率の保存の破れ（$\int K_t<1$） | C | — | 正しい |
 | HA1 | 12-heat-asymptotics L95 補足 | 熱方程式によるホッジの定理の証明（ミルグラム–ローゼンブルーム） | C／D | 人名の帰属は正しい | 正しい |
 | HA2 | 12 L97 同 | 調和写像の熱流（イールズ–サンプソン）、リッチ流 | C | — | 正しい |
