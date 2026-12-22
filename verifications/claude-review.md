@@ -1926,3 +1926,32 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 01-foundations/04-set-theory/10-descriptive-set-theory/01-polish-trees.html ― 2026-12-22 ― 選択公理の判定：ウリゾーンの距離化定理は開基の数え上げを固定すれば ZF
 - 05-geometry-topology/04-manifolds/01-topological-manifolds/01-basics.html ― 2026-12-22 ― 選択公理の判定：σ コンパクト ⇒ パラコンパクトは CC のみ、距離化は ZF
 - 04-analysis/07-functional-analysis/07-fredholm/02-atkinson.html ― 2026-12-22 ― 選択公理の判定：DC の出所を有界逆写像定理に修正
+- 04-analysis/06-harmonic-analysis/04-groups/03-group-algebra.html ― 2026-12-22 ― 選択公理の判定：DC（rm-urysohn 由来）は一般の LCH 群では残し、記法の節と hypcheck 4 か所（ga-translation-continuity, ga-convolution, ga-young-unimodular, ga-approximate-identity）に「距離化可能か第二可算なら rm-urysohn-zf で DC 不要、CC は残る」を追記
+- 04-analysis/06-harmonic-analysis/04-groups/06-lca-duality.html ― 2026-12-22 ― 選択公理の判定：記法の節と hypcheck 2 か所（lc-characters-homomorphisms, lc-dual-topology）に距離化可能・第二可算な G での DC 除去を追記
+- 04-analysis/06-harmonic-analysis/04-groups/07-bochner-plancherel.html ― 2026-12-22 ― 選択公理の判定：記法の節と bochner の hypcheck に「G と Ĝ がともに距離化可能か第二可算なら DC 不要」を追記（極大イデアル・超フィルター補題・CC はそのまま）
+- 04-analysis/06-harmonic-analysis/04-groups/08-inversion-plancherel.html ― 2026-12-22 ― 選択公理の判定：記法の節に同上を追記
+- 04-analysis/06-harmonic-analysis/04-groups/09-pontryagin-duality.html ― 2026-12-22 ― 選択公理の判定：記法の節に「G, Ĝ, Ĝ̂ が距離化可能か第二可算なら DC 不要」を追記
+- 04-analysis/06-harmonic-analysis/04-groups/10-exercises.html ― 2026-12-22 ― 選択公理の判定：記法の節に、演習の具体的な群は距離化可能（離散群は離散距離）なのでそこでのウリゾーン関数に DC は要らない旨を追記
+- 04-analysis/06-harmonic-analysis/04-groups/11-homogeneous-measures.html ― 2026-12-22 ― 選択公理の判定：記法の節に、G が第二可算なら H と G/H も第二可算（開基 B_j∩H, π(B_j)）で DC 不要、を証明つきで追記
+- 04-analysis/06-harmonic-analysis/04-groups/13-measure-algebra.html ― 2026-12-22 ― 選択公理の判定：コーエンの因数分解定理は一般に DC のまま（e_n が前の項に依存）。hypcheck に「近似単位元が列 (u_k) で与えられれば番号最小をとって ZF」を追加。mc-cohen-l1 に hypcheck を新設し、距離化可能・第二可算な G では標準的な列 u_k = f_{{e},V_k}/∫ で DC 不要（CC は残る）と記述。記法の節も更新
+- 02-algebra/03-commutative-algebra/02-localization-noetherian/02-noetherian-artinian.html ― 2026-12-22 ― 選択公理の判定：ring:power-series-noetherian は（DC）のまま。hypcheck に、hilbert-basis 型の昇鎖証明では「L_d が全部等しい ⇒ I=J」が x 進閉包までしか言えず、閉性に有限生成性が要るので DC が除けない理由を追記
+- 02-algebra/03-commutative-algebra/03-integral-valuation/02-nullstellensatz.html ― 2026-12-22 ― 選択公理の判定：ring:fg-algebra-maximal-ideal の hypcheck に ag:fg-algebra-choice-free への \see を追加（重複の相互参照）
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/01-spectrum.html ― 2026-12-22 ― 選択公理の判定：ag:fg-algebra-choice-free の hypcheck に ring:fg-algebra-maximal-ideal への \ref を追加
+- 02-algebra/02-group-theory/05-infinite-abelian/02-divisible.html ― 2026-12-22 ― 選択公理の判定：問題 grp:prob-div-infinite-proper の解答を書き直し、DC＋AC（構造定理）から CC だけに減らした（CC で G の数え上げを一つ定め、以後は番号最小をとる。G=pG の場合は p 乗根の列 y_n を直接作って Z(p^∞) との同型を書き、構造定理を使わない）。記法の AC 行も更新。
+- 01-foundations/02-model-theory/02-types-and-countable-models/02-countable-models.html ― 2026-12-22 ― 選択公理の判定：model:ryll-nardzewski を ZF にした（（AC）を外す）。1⇒3 は下降 LS の代わりに logic:ls-downward-weak（可算言語、ZF）、3⇒2 は θ_q を列挙で最初のものにし、コンパクト性は可算言語の場合（logic:completeness-via-konig）。ヴォートの判定法の解答も同様。atomic-prime は DC のまま、N が整列されていれば ZF と注記。AC 行更新。
+- 01-foundations/02-model-theory/04-uncountable-categoricity/08-morley-rank.html ― 2026-12-22 ― 選択公理の判定：morley-degree-exists の Step 2 で DC を使う箇所を明記し、M の整列順序があれば ZF と注記。AC 行に追記。
+- 01-foundations/04-set-theory/07-forcing/06-boolean-valued-models.html ― 2026-12-22 ― 選択公理の判定：countable-cba-finite の hypcheck で DC の理由を明記、B が整列されていれば（数え上げ付き可算を含む）ZF と注記。AC 行に追記。
+- 01-foundations/04-set-theory/03-well-founded-sets/04-foundation.html ― 2026-12-22 ― 選択公理の判定：foundation-descending-chains の補足に「2 は DC と同値」の証明と、A が整列されていれば ZF の注を追加。AC 行に追記。
+- 01-foundations/04-set-theory/10-descriptive-set-theory/01-polish-trees.html ― 2026-12-22 ― 選択公理の判定：closed-sets-trees の hypcheck の「可算回の選択の形で済む」（CC と読める誤り）を DC に直し、一般の A で 3 が DC を含意することを書いた。
+- 01-foundations/05-proof-theory/04-provability-logic-extensions/01-grz.html ― 2026-12-22 ― 選択公理の判定：grz-frame-correspondence の DC の適用先を補足に明記し、W が整列されていれば ZF と注記（AC 行・補足）。
+- 01-foundations/01-general-logic/04-modal-logic-cs/06-ctl.html ― 2026-12-22 ― 選択公理の判定：AC 行に、状態集合が整列されていれば DC 不要と追記。
+- 01-foundations/01-general-logic/04-modal-logic-cs/07-ctl-model-checking.html ― 2026-12-22 ― 選択公理の判定：AC 行に同じ注を追記。
+- 01-foundations/01-general-logic/04-modal-logic-cs/10-mu-calculus-logic.html ― 2026-12-22 ― 選択公理の判定：AC 行に同じ注を追記。
+- 07-combinatorics/02-graph-theory/06-minors-wqo/03-graph-minor-theorem.html ― 2026-12-22 ― 選択公理の判定：prob-gm-wqo-forb (⇒) の DC 使用箇所を解答に明記し、X が整列されていれば ZF と注記。AC 行に追記。
+- 01-foundations/02-model-theory/02-types-and-countable-models/07-vaught-never-two.html ― 2026-12-22 ― 選択公理の判定：model:ryll-nardzewski が ZF になったことに合わせて記述を修正（ページの判定は AC のまま）
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/03-properties.html ― 2026-12-22 ― 選択公理の判定：ag:locally-noetherian.3 の（AC）を外した（Step 4 を書き直し、閉集合 Z を √I ではなく Z の点の共通部分 J で表してネーター環の昇鎖条件だけで示す。Step 5 に一般の場合を分けた）。ag:closed-immersion-affine.2 は V(I)=V(√I) を素イデアルの定義から直接示して前半を ZF にし、（AC）を「同型でない」部分だけに移した。準コンパクト性（spec-topology.4）に依存していた ag:affine-communication と ag:locally-noetherian.1・2 に、抜けていた（AC）を付けた。記法の選択公理の項と hypcheck を更新。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/10-valuative-criteria.html ― 2026-12-22 ― 選択公理の判定：ag:noetherian-quasi-compact-morphism を（DC）に（対角射の部分だけ、ファイバー積の存在を通して（AC））。hypcheck と記法の項を更新。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/16-reduced-affineness.html ― 2026-12-22 ― 選択公理の判定：ag:noetherian-closed-point を（AC）から（DC）に（極小な閉集合の選択だけ）。hypcheck を新設、記法の項を更新。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/01-spectrum.html ― 2026-12-22 ― 選択公理の判定：構造層の例 3 の誤った（AC）（冪零根基はすべての素イデアルに含まれる）を外した。hypcheck に、数え上げの与えられた可算環でも ZF である旨（ring:radical-properties の hypcheck、ring:maximal-ideal-countable）を追記。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/02-schemes.html ― 2026-12-22 ― 選択公理の判定：記法の項に、A が体上有限生成または可算（数え上げつき）なら ag:morphisms-to-affine の 2（と、そのような環の間で 3）が ZF である注を追加（使うのは O(D(g))=A_g だけ）。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/05-quasi-coherent.html ― 2026-12-22 ― 選択公理の判定：hypcheck に、A が体上有限生成または可算（数え上げつき）なら ag:tilde-properties の 3・5 が ZF である注を追加。
