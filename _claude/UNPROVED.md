@@ -62,22 +62,22 @@
 
 | # | 位置 | 主張 | 区分 | 道具・分量 | 確度 |
 |---|---|---|---|---|---|
-| HF1 | L195 平均値の性質の補足 | 局所的な平均値の性質をもつ連続関数は調和 | B | 球のポアソン積分（PDE 系列に未。cx:poisson-kernel は平面だけ）、pde:weak-maximum-principle、3p | 正しい |
-| HF2 | L195 同 | ワイルの補題：$\int u\Delta\phi=0$ なら $u$ は a.e. で調和関数に等しい | B | 軟化子、pde:mean-value-property、2p | 正しい |
-| HF3 | L276 最大値原理の補足 | 境界で 0 の有界調和関数は半空間で 0（鏡像の原理とリウヴィル） | B | 鏡像の原理（未）、pde のリウヴィル、1–2p | 正しい |
-| HF4 | L278 同 | ホップの最大値原理（境界での法線微分の符号） | B | pde:strong-maximum-principle、障壁関数、2p | 正しい |
+| HF1 | L195 平均値の性質の補足 | 局所的な平均値の性質をもつ連続関数は調和 | B | 球のポアソン積分（PDE 系列に未。cx:poisson-kernel は平面だけ）、pde:weak-maximum-principle、3p | 正しい **済（2026-12-22、pde:subharmonic-equivalent への参照）** |
+| HF2 | L195 同 | ワイルの補題：$\int u\Delta\phi=0$ なら $u$ は a.e. で調和関数に等しい | B | 軟化子、pde:mean-value-property、2p | 正しい **済（2026-12-22、pde:dirichlet-eigen-weyl への参照）** |
+| HF3 | L276 最大値原理の補足 | 境界で 0 の有界調和関数は半空間で 0（鏡像の原理とリウヴィル） | B | 鏡像の原理（未）、pde のリウヴィル、1–2p | 正しい **済（2026-12-22、pde:poisson-halfspace-dirichlet への参照）** |
+| HF4 | L278 同 | ホップの最大値原理（境界での法線微分の符号） | B | pde:strong-maximum-principle、障壁関数、2p | 正しい **済（2026-12-22、pde:hopf-lemma）** |
 
 ### 05-partial-differential-equations/01-classical/04-harmonic-estimates.html
 
 | # | 位置 | 主張 | 区分 | 道具・分量 | 確度 |
 |---|---|---|---|---|---|
-| HE1 | L111 導関数の評価の補足 | 孤立特異点のまわりで有界な調和関数の特異点は除去可能 | B | 球のポアソン積分（未）＋最大値原理、2p | 正しい |
-| HE2 | L185 実解析性の補足 | 熱方程式の解は $t$ について実解析的とは限らない（ティホノフの例） | B | 冪級数の構成、2–3p | 正しい（GH4 と同じ例） |
+| HE1 | L111 導関数の評価の補足 | 孤立特異点のまわりで有界な調和関数の特異点は除去可能 | B | 球のポアソン積分（未）＋最大値原理、2p | 正しい **済（2026-12-22、pde:gf-removable-singularity への参照）** |
+| HE2 | L185 実解析性の補足 | 熱方程式の解は $t$ について実解析的とは限らない（ティホノフの例） | B | 冪級数の構成、2–3p | 正しい（GH4 と同じ例） **済（2026-12-22、pde:heat-tychonoff への参照）** |
 | HE3 | L185 同 | 実解析的な係数の楕円型方程式の解は実解析的 | C | 楕円型の正則性理論 | 正しい |
-| HE4 | L233 ハルナックの補足 | 球での明示的なハルナックの定数 $\frac{R^{n-2}(R\mp|x|)}{(R\pm|x|)^{n-1}}$ | B | 球のポアソン積分（予告の「基本解とグリーン関数」のページ）、1p | 正しい |
+| HE4 | L233 ハルナックの補足 | 球での明示的なハルナックの定数 $\frac{R^{n-2}(R\mp|x|)}{(R\pm|x|)^{n-1}}$ | B | 球のポアソン積分（予告の「基本解とグリーン関数」のページ）、1p | 正しい **済（2026-12-22、pde:prob-gf-sharp-harnack への参照）** |
 | HE5 | L233 同 | 有界可測な係数でもハルナック（モーザー、クリロフ–サファノフ） | C | — | 正しい |
 | HE6 | L274 収束の hypcheck | 調和多項式の列で、各点で収束するが極限が連続でないものがある（ルンゲ） | **A2** | ルンゲの定理（cx:runge 未定義）、3p | 正しい。代わりの簡単な例があれば A2 を外せる。**済（2026-11-13、pde:harmonic-pointwise-limit。ルンゲの代わりに整関数 E を具体的に構成）** |
-| HE7 | L280 収束の補足 | 一様に有界な調和関数の族は広義一様収束する部分列をもつ（「細部は略す」） | B | pde:derivative-estimates、top:ascoli-classical、0.5p | 正しい |
+| HE7 | L280 収束の補足 | 一様に有界な調和関数の族は広義一様収束する部分列をもつ（「細部は略す」） | B | pde:derivative-estimates、top:ascoli-classical、0.5p | 正しい **済（2026-12-22、pde:harmonic-montel）** |
 
 ### 06-harmonic-analysis/03-real-variable/01-interpolation.html
 
