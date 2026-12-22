@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>演習：時相論理と動的論理の計算量 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/01-general-logic/06-temporal-complexity/06-exercises.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 演習：時相論理と動的論理の計算量 {#logic:page-exercises-temporal-complexity keywords="exercises, LTL to Büchi automata, PSPACE, model checking, PDL elimination, EXPTIME, alternating Turing machines, CTL"}
+
+この系列の各ページの内容を使う演習を、ページの順に並べた。各ページの末尾の「問題」はそのページの内容の確認で、ここに集めたのは計算練習と、いくつかの結果を組み合わせる問題である。各節の中は、★（基本）・★★（標準）・★★★（発展）の順に並べた。
+
+## 記法と定義の確認 {#logic:sec-extc-notation}
+
+::: notation
+- 一般化ビュッヒ・オートマトンと論理式のオートマトン $G_{A}$ は \ref{logic:page-ltl-to-buchi}、投げ縄のグラフと PSPACE 上界・モデル検査は \ref{logic:page-ltl-pspace}、計算を記述する論理式 $\Phi_{w}$ は \ref{logic:page-ltl-pspace-hard}、ヒンティッカ集合と消去法は \ref{logic:page-pdl-elimination}、交代計算を記述する論理式 $\Psi_{w}$ と CTL への翻訳は \ref{logic:page-pdl-exptime-hard} のとおり。
+- **選択公理**：どの問題も使わない（ZF）。
+:::
+
+## LTL からオートマトンへ {#logic:sec-extc-automata}
+
+::: problem ★ 基本：次の時刻 {#logic:ex-tc-next}
+$A\defeq\mathbf{X}p$ について、$\mathrm{CL}(A)$、原子、遷移 $\leadsto$ と受理集合を書き、$L_{\omega}(G_{A})$ が「時刻 $1$ で $p$ が真な ω 語」全体であることを、オートマトンの計算を直接たどって確かめよ。
+:::
+
+::: solution
+$\mathrm{CL}(A)=\{p,\mathbf{X}p\}$ で、$\to$ も $\bot$ も含まないので、四つの部分集合 $\varnothing,\{p\},\{\mathbf{X}p\},\{p,\mathbf{X}p\}$ はすべて原子である。$\mathbf{U}$ の形の元がないので受理集合はなく（$k=0$）、計算があれば受理する。$T\leadsto T'$ は H2「$\mathbf{X}p\in T\iff p\in T'$」だけである。開始状態は $\mathbf{X}p$ を含む原子である。ω 語 $u$ 上の計算 $(r_{i})$ では $u(i)=r_{i}\cap\{p\}$ なので、$\mathbf{X}p\in r_{0}$ と H2 から $p\in r_{1}$、すなわち $p\in u(1)$ である。逆に $p\in u(1)$ なら、$r_{i}\defeq u(i)\cup\{\mathbf{X}p:p\in u(i+1)\}$ とおくと、$r_{0}$ は $\mathbf{X}p$ を含み、H2 と文字の照合を満たすので計算である。
+:::
+
+::: problem ★★ 標準：遷移のない原子 {#logic:ex-tc-dead-atom}
+$A\defeq\mathbf{G}p\to p$ とする（$\mathbf{G}p=\neg(\top\,\mathbf{U}\,\neg p)$）。$\neg A$ を含む原子 $T$ は存在するが、そのどれからも遷移がないことを示し、$G_{\neg A}$ が空であること、したがって $A$ が妥当であることを結論せよ。
+:::
+
+::: solution
+$\neg A$ を含む原子 $T$ では、H1 から $A\notin T$、よって $\mathbf{G}p\in T$ かつ $p\notin T$ であり、さらに $\neg p\in T$、$\top\,\mathbf{U}\,\neg p\notin T$（$\mathbf{G}p=(\top\,\mathbf{U}\,\neg p)\to\bot\in T$ と $\bot\notin T$ から）、$\top\in T$ である。これらを満たす $\mathrm{CL}(\neg A)$ の部分集合は H1 を満たすようにとれるので、原子として存在する（例えば $\{\neg A,\mathbf{G}p,\neg p,\top\}$ に、残りの元を H1 に従って加えたもの）。しかし $T\leadsto T'$ には H3 の「$\top\,\mathbf{U}\,\neg p\in T\iff\neg p\in T$、または $\top\in T$ かつ $\top\,\mathbf{U}\,\neg p\in T'$」が含まれ、右辺は $\neg p\in T$ から真、左辺は偽なので、どの $T'$ についても成り立たない。ゆえに $\neg A$ を含む開始状態から出る遷移はなく、無限の計算はない。$L_{\omega}(G_{\neg A})=\varnothing$ で、\ref{logic:ltl-gba-correct} と \ref{logic:ltl-restriction} から $\neg A$ は充足可能でなく、$A$ は妥当である。
+:::
+
+## PSPACE 上界 {#logic:sec-extc-upper}
+
+::: problem ★ 基本：投げ縄がない {#logic:ex-tc-no-lasso}
+状態 $\{0,1,2\}$、開始状態 $\{0\}$、辺 $0\to1$, $1\to2$, $2\to1$（どの辺もある文字で読める）、受理集合 $F_{1}=\{2\}$, $F_{2}=\{0\}$ の一般化ビュッヒ・オートマトンが空であることを、\ref{logic:gba-nonempty-reach} を使って示せ。
+:::
+
+::: solution
+投げ縄のグラフの終点 $(1,y,y,\{0,1,2\})$ に至る道では、段階 $1$ の輪 $y=y_{0}\to\cdots\to y_{t}=y$ のどこかで $y_{j}\in F_{2}=\{0\}$、すなわち $y_{j}=0$ でなければならない。しかし状態 $0$ に入る辺はないので、$j\ge1$ では $y_{j}\ne0$ であり、$y_{0}=0$ なら $y_{t}=0$（$t\ge1$）に戻れない。ゆえに終点には到達できず、\ref{logic:gba-nonempty-reach.1} から $L_{\omega}=\varnothing$ である。
+:::
+
+::: problem ★★ 標準：$\mathbf{X}$ だけの断片 {#logic:ex-tc-next-only-np}
+$\mathbf{U}$（したがって $\mathbf{F}$, $\mathbf{G}$）を含まない LTL の論理式の充足可能性は NP 完全であることを示せ。
+:::
+
+::: solution
+$A$ の $\mathbf{X}$ の入れ子の深さを $d$ とする（$d<\lvert A\rvert$）。$A$ の構成についての帰納法で、$\sigma,i\models A$ は $\sigma(i),\dots,\sigma(i+d)$ だけで決まる。そこで、命題変数 $p\in\mathrm{Var}(A)$ と $0\le l\le d$ ごとに新しい命題変数 $p_{l}$ を用意し、$\mathbf{X}$ を内側から「添字を一つずらす」操作で消した命題論理式 $A^{\flat}$（$p$ を時刻 $l$ で評価する部分を $p_{l}$ にする）を作ると、$A$ が充足可能 $\iff A^{\flat}$ が充足可能である。NP に属すること：証明書として $\sigma(0),\dots,\sigma(d)\cap\mathrm{Var}(A)$（$\lvert A\rvert^{2}$ ビット以下）をとり、真理の定義に従って $A$ を時刻 $0$ で評価すれば多項式時間で検証できる。NP 困難であること：命題論理式は $\mathbf{X}$ を含まない LTL の論理式で、時刻 $0$ の真理は命題論理の真理と一致するので、SAT（NP 完全、\ref{comp:cook-levin}）がそのまま還元される。
+:::
+
+## PSPACE 困難性 {#logic:sec-extc-hard}
+
+::: problem ★ 基本：$\mathbf{U}$ を使わない断片 {#logic:ex-tc-xf-fragment}
+演算子 $\mathbf{X}$ と $\mathbf{F}$ だけで（$\mathbf{G}=\neg\mathbf{F}\neg$ を略記として許し、$\mathbf{U}$ をほかの形では使わずに）書ける LTL の論理式の充足可能性は PSPACE 完全であることを示せ。
+:::
+
+::: solution
+上界は \ref{logic:ltl-sat-pspace} による（断片の論理式も LTL の論理式である）。困難性：\ref{logic:tm-run-formula} の $\Phi_{w}$ は $\mathbf{X}$, $\mathbf{G}$, $\mathbf{F}$ と命題結合子だけで書かれているので、この断片に属する。\ref{logic:ltl-pspace-complete} の Step 1 の還元 $w\mapsto\Phi_{w}$ は断片の中への還元である。
+:::
+
+::: problem ★★ 標準：モデルの一意性 {#logic:ex-tc-run-unique}
+$\Phi_{w}^{-}$ を、$\Phi_{w}$ から最後の連言 $\mathbf{F}P_{q_{\mathrm{acc}}}$ を除いたものとする。$\sigma,0\models\Phi_{w}^{-}$ ならば、すべての $i$ で $\sigma(i)\cap\{P_{x}:x\in D\}=\{P_{\omega_{w}(i)}\}$ であることを示せ。また、これを使って「$M$ が $w$ を受理する $\iff\omega_{w},0\models\mathbf{F}P_{q_{\mathrm{acc}}}$」を確かめよ。
+:::
+
+::: solution
+\ref{logic:tm-run-formula-correct} の Step 2 と Step 4 の前半は $\mathbf{F}P_{q_{\mathrm{acc}}}$ を使わないので、$\sigma,0\models\Phi_{w}^{-}$ から、$\Phi_{\mathrm{U}}$ で定まる記号 $\omega(i)$ について $\omega((m+1)t)=\#$、$\omega((m+1)t+j)=c^{t}_{j}$ が得られる。これは $\omega=\omega_{w}$ を意味し、$\Phi_{\mathrm{U}}$ から $\sigma(i)\cap\{P_{x}\}=\{P_{\omega(i)}\}$ である。後半：$\omega_{w},0\models\mathbf{F}P_{q_{\mathrm{acc}}}$ は「ある $t$ で $c^{t}$ の状態が $q_{\mathrm{acc}}$」と同値で、$c^{t}$ は $M$ の $w$ の上の計算の時点表示（停止後はくり返し）なので、これは $M$ が $w$ を受理することと同値である。
+:::
+
+## PDL の消去法 {#logic:sec-extc-elimination}
+
+::: problem ★ 基本：一つの要求 {#logic:ex-tc-diamond}
+$A\defeq\langle a\rangle p=\neg[a]\neg p$ に消去法を行い、$A$ を含むヒンティッカ集合が残ることと、\ref{logic:pdl-elimination-truth-lemma} のモデルで $A$ が真になる様子を確かめよ。
+:::
+
+::: solution
+$\Sigma=\mathrm{FL}(A)=\{A,[a]\neg p,\neg p,p,\bot\}$ である。ヒンティッカ集合は条件 1 だけで決まり、$p$ を含むかどうかと $[a]\neg p$ を含むかどうか（$A$ はその否定、$\neg p$ は $p$ の否定）で四つある。$H\xrightarrow{a}K$ は「$[a]\neg p\in H$ なら $\neg p\in K$」である。要求は $[a]\neg p\notin H$ の場合の「$H\xrightarrow{a}K$ かつ $\neg p\notin K$（すなわち $p\in K$）となる $K$」で、このとき $H$ は箱 $[a]B$ を含まないので $H\xrightarrow{a}K$ はすべての $K$ について成り立ち、$p$ を含む $K$ が残っている限り要求は満たされる。$p$ を含む集合は要求をもたない（$[a]\neg p$ を含めば要求なし、含まなければ自分自身などが応える）ので、一回目の作業で何も取り除かれず、$S_{\infty}=\mathrm{Hin}(\Sigma)$ である。$A\in H$ のとき、$\mathcal{M}_{S_{\infty}}$ で $H$ から $p$ を含む $K$ への $a$ の矢があり、$K\models p$ なので $H\models\langle a\rangle p$ である。
+:::
+
+::: problem ★★ 標準：残る集合は充足可能な集合 {#logic:ex-tc-survivors-satisfiable}
+$H\in\mathrm{Hin}(\Sigma)$ が**実現可能**であるとは、あるモデルのある状態 $w$ で $\tau(w)=H$ となることをいう（$\tau$ は \ref{logic:pdl-realized-survive} のもの）。$S_{\infty}(\Sigma)$ は実現可能なヒンティッカ集合全体に一致することを示せ。
+:::
+
+::: solution
+実現可能な $H=\tau(w)$ は \ref{logic:pdl-realized-survive.3} から $S_{\infty}(\Sigma)$ に属する。逆に $H\in S_{\infty}(\Sigma)$ なら、\ref{logic:pdl-elimination-truth-lemma.1} から、モデル $\mathcal{M}_{S_{\infty}(\Sigma)}$ の状態 $H$ で真な $\Sigma$ の元はちょうど $H$ の元であり、すなわち $\tau(H)=H$ である。よって $H$ は実現可能である。とくに、一つのモデル $\mathcal{M}_{S_{\infty}(\Sigma)}$ が実現可能なヒンティッカ集合をすべて同時に実現する。
+:::
+
+## EXPTIME 困難性 {#logic:sec-extc-exptime}
+
+::: problem ★ 基本：反復の箱が要ること {#logic:ex-tc-star-needed}
+$\Psi_{w}$ の $[e^{\ast}]$ を取り去った論理式 $\Psi'_{w}\defeq\Psi_{\mathrm{I}}\wedge\Psi_{\mathrm{U}}\wedge\Psi_{\mathrm{T}}\wedge\Psi_{\mathrm{D}}$ は、$c^{0}$ の状態が $q_{\mathrm{rej}}$ でなく、さらに存在状態なら使える遷移が一つ以上あるとき、$M$ が $w$ を受理するかどうかにかかわらず充足可能であることを示せ。
+:::
+
+::: solution
+根 $u_{0}$ の付値を $c^{0}$ に合わせ（$P_{j,x}$ は $c^{0}_{j}=x$ のとき真）、$c^{0}$ に使える遷移 $\tau$ ごとに後続 $v_{\tau}$ を一つ置き、$v_{\tau}$ では $E_{\tau}$ と $P_{j,c^{0,\tau}_{j}}$（$c^{0,\tau}$ は $\tau$ による子）を真にする。$v_{\tau}$ からは矢を出さない。根で $\Psi_{\mathrm{I}}$, $\Psi_{\mathrm{U}}$ は付値から、$\Psi_{\mathrm{T}}$ は $E_{\tau}$ を満たす後続が $v_{\tau}$ だけでその記号列が $\tau$ による子であることから、$\Psi_{\mathrm{D}}$ は仮定（拒否でない、存在状態なら $v_{\tau}$ が一つはある、全称状態ならすべての $\tau$ に $v_{\tau}$ がある）から成り立つ。条件は後続 $v_{\tau}$ に課されないので、子が拒否時点表示でもかまわない。ゆえに $\Psi'_{w}$ は受理とは無関係に充足可能で、$[e^{\ast}]$ が深いところまで条件を課すことが本質的である。
+:::
+
+::: problem ★★ 標準：反復がなければ PSPACE {#logic:ex-tc-no-star-pspace}
+原子プログラム $e$ だけを含み、プログラムとして $e$ だけを使う（$e^{\ast}$ を使わない）PDL の論理式の充足可能性は PSPACE に属することを示せ。これと \ref{logic:pdl-exptime-complete.3} を比べ、$\mathrm{PSPACE}\ne\mathrm{EXPTIME}$ なら反復が困難性に本質的であることを説明せよ。
+:::
+
+::: solution
+そのような論理式 $B$ の $[e]$ を $\Box$ に置き換えた様相論理式を $B^{\Box}$ とすると、PDL のモデルで $e$ 以外の原子プログラムは真理に影響せず、$R_{e}$ をクリプキモデルの関係とみなせば $[e]$ と $\Box$ の真理条件は同じなので、$B$ が充足可能 $\iff B^{\Box}$ が $\mathsf{K}$-充足可能である（構成についての帰納法）。$B\mapsto B^{\Box}$ は多項式時間で、\ref{logic:k-pspace} から $\mathsf{K}$-充足可能性は PSPACE に属するので、$B$ の充足可能性も PSPACE に属する。一方、$e$ と $e^{\ast}$ を使う論理式では EXPTIME 完全である（\ref{logic:pdl-exptime-complete.3}）。もし後者が PSPACE に属すれば、すべての EXPTIME の言語が PSPACE の言語に多項式時間で還元され、PSPACE は多項式時間還元で閉じているので $\mathrm{EXPTIME}\subseteq\mathrm{PSPACE}$、すなわち $\mathrm{PSPACE}=\mathrm{EXPTIME}$ となる。ゆえに $\mathrm{PSPACE}\ne\mathrm{EXPTIME}$ なら、$e^{\ast}$ を加えることで真に難しくなる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

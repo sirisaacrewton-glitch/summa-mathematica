@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CTL の消去法と EXPTIME 上界 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/01-general-logic/06-temporal-complexity/06-ctl-elimination.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# CTL の消去法と EXPTIME 上界 {#logic:page-ctl-elimination keywords="CTL satisfiability in EXPTIME, Emerson-Halpern elimination method, Hintikka sets for CTL, fulfilment of E-until and A-until eventualities, fragments, EXPTIME-completeness of CTL"}
+
+CTL の充足可能性は、完全性の証明で作った有限モデル（\ref{logic:ctl-completeness}）から決定可能であった（\ref{logic:ctl-decidable}）。しかしその手続きは止まることしか保証せず、モデルの大きさの評価（\ref{logic:ctl-model-size}）も二重指数である。本ページでは、PDL のときと同じく（\ref{logic:pdl-elimination}）、閉包の部分集合で局所的に矛盾のないもの（**ヒンティッカ集合**）を全部並べ、要求を満たせないものを取り除いていく**消去法**を CTL に当てはめる。PDL と違うのは、約束の論理式 $\mathbf{E}(C\,\mathbf{U}\,D)$・$\mathbf{A}(C\,\mathbf{U}\,D)$ の扱いである。一歩先の後続があるだけでは「いつか $D$」の約束は果たされないので、消去の条件に「残っている集合の中で、$\mathbf{E}$ の約束はある道で、$\mathbf{A}$ の約束はすべての分岐で果たせる」ことの確認を加える。残った集合からは、約束を一つずつ果たす有限の木（断片）をつないでモデルを作る（\ref{logic:ctl-elimination-correct}）。確認はどれも残っている集合の数の多項式時間で済むので、CTL の充足可能性は EXPTIME に属し（\ref{logic:ctl-exptime}）、前のページの下界と合わせて EXPTIME 完全である（\ref{logic:ctl-exptime-complete}）。
+
+> 資料：CTL の充足可能性の指数時間の決定手続きと小モデル性は E. A. Emerson and J. Y. Halpern, Decision procedures and expressiveness in the temporal logic of branching time, *Journal of Computer and System Sciences* 30 (1985) 1–24（会議版は STOC 1982）による（書誌と要旨を 2026-12-22 に確認。論文の証明そのものとは照合していない）。ここでの証明は、\ref{logic:page-pdl-elimination} の消去法と \ref{logic:page-ctl} の断片の構成を組み合わせて本サイトで組み立てたもので、公理系を使わず意味論だけで閉じている。
+
+## 記法と定義の確認 {#logic:sec-ctle-notation}
+
+::: notation
+- CTL の構文・意味論は \ref{logic:ctl-syntax}, \ref{logic:ctl-semantics}、閉包 $\mathrm{CL}(A)$ は \ref{logic:ctl-closure}、基本的な妥当式は \ref{logic:ctl-valid} のとおり。$\neg B=B\to\bot$ で、$\mathbf{EX}B=\neg\mathbf{AX}\neg B$ である。
+- PDL の消去法は \ref{logic:pdl-elimination}、その計算量の評価は \ref{logic:pdl-exptime} のとおり。EXPTIME とその困難・完全の意味は \ref{comp:class-pspace} と \ref{logic:sec-pdlh-notation} のとおりで、多テープの機械は時間 $t(n)\mapsto O(t(n)^{2})$ で単一テープの機械に直せる（\ref{comp:multitape-time}）。
+- 有限の木、葉、根から葉への道は \ref{logic:sec-ctl-notation} のとおり。葉でない頂点を**内部の頂点**という。
+- **公理系**：$\ZF$ に従属選択公理 DC を加えて行う。**選択公理**：DC を使うのは、一般の（無限かもしれない）モデルで実現されるヒンティッカ集合が消去されないことを示すところ（\ref{logic:ctl-realized-survive}）だけで、そこでは \ref{logic:ctl-valid.2} と同じく無限の経路を一歩ずつ選んで作る。有限の集合の中の選択は、集合に固定した順序で最初のものをとるので選択公理は要らず、モデルの構成と計算量の評価は $\ZF$ で足りる。
+:::
+
+## 閉じた集合とヒンティッカ集合 {#logic:sec-ctle-hintikka}
+
+::: definition 大きさと閉じた集合（CTL） {#logic:ctl-closed-set keywords="size of a CTL formula; CTL-closed set: closed under subformulas, E(CUD) gives AX not E(CUD), A(CUD) gives AX A(CUD)" index="閉じた集合（CTL）|とじたしゅうごうしーてぃーえる"}
+1. CTL の論理式 $A$ の**大きさ** $\lvert A\rvert$ を、命題変数と $\bot$ は $1$、$\lvert B\to C\rvert=\lvert\mathbf{E}(B\,\mathbf{U}\,C)\rvert=\lvert\mathbf{A}(B\,\mathbf{U}\,C)\rvert\defeq1+\lvert B\rvert+\lvert C\rvert$、$\lvert\mathbf{AX}B\rvert\defeq1+\lvert B\rvert$ で定める。$A$ の部分論理式全体を $\mathrm{Sub}(A)$ と書く。
+2. CTL の論理式の集合 $\Sigma$ が**閉じている**とは、部分論理式で閉じ、$\mathbf{E}(C\,\mathbf{U}\,D)\in\Sigma$ なら $\mathbf{AX}\neg\mathbf{E}(C\,\mathbf{U}\,D)\in\Sigma$、$\mathbf{A}(C\,\mathbf{U}\,D)\in\Sigma$ なら $\mathbf{AX}\,\mathbf{A}(C\,\mathbf{U}\,D)\in\Sigma$ となることをいう。$\mathrm{CL}(A)$ は $A$ を含む最小の閉じた集合である（\ref{logic:ctl-closure}）。
+:::
+
+::: intuition
+閉じた集合は、ある論理式の真偽を状態ごとに決めるのに見ておく必要のある論理式をすべて集めたものである。約束の論理式については、「次の一歩でまだ約束が残っているか」を表す $\mathbf{AX}$ の論理式も一緒に入れておく。
+:::
+
+::: lemma 閉包の大きさ（CTL） {#logic:ctl-closure-size keywords="CL(A) has at most 3|A|+1 elements, each of size at most |A|+3" index="閉包の大きさ（CTL）|へいほうのおおきさしーてぃーえる"}
+1. $\lvert\mathrm{Sub}(A)\rvert\le\lvert A\rvert$。
+2. $T(A)\defeq\mathrm{Sub}(A)\cup\{\bot\}\cup\{\neg E,\ \mathbf{AX}\neg E:E\in\mathrm{Sub}(A)\text{ が }\mathbf{E}\text{ の形の約束の論理式}\}\cup\{\mathbf{AX}A':A'\in\mathrm{Sub}(A)\text{ が }\mathbf{A}\text{ の形の約束の論理式}\}$ は閉じた集合である。したがって $\mathrm{CL}(A)\subseteq T(A)$ で、$\lvert\mathrm{CL}(A)\rvert\le3\lvert A\rvert+1$ である。
+3. $T(A)$ の元の大きさはどれも $\lvert A\rvert+3$ 以下である。
+:::
+
+::: proof
+1：構成についての帰納法。$\mathrm{Sub}(p)=\{p\}$, $\mathrm{Sub}(\bot)=\{\bot\}$ で、二つの部分をもつ論理式 $F$ では $\mathrm{Sub}(F)=\{F\}\cup\mathrm{Sub}(B)\cup\mathrm{Sub}(C)$ なので、帰納法の仮定から元の数は $1+\lvert B\rvert+\lvert C\rvert=\lvert F\rvert$ 以下である。$\mathbf{AX}B$ も同様である。
+
+2：$T(A)$ が部分論理式で閉じていることを確かめる。$\mathrm{Sub}(A)$ の元の部分論理式は $\mathrm{Sub}(A)$ に属し、$\bot$ の部分論理式は $\bot$ だけである。$\neg E=E\to\bot$ の部分論理式は $\neg E$ 自身と $E$ の部分論理式と $\bot$ で、$\mathbf{AX}\neg E$ の部分論理式はそれに $\mathbf{AX}\neg E$ 自身を加えたものなので、どれも $T(A)$ に属する。$\mathbf{AX}A'$ についても同様である。次に、$T(A)$ の約束の論理式は $\mathrm{Sub}(A)$ の元に限る（加えた元は $\bot$, $\to$ の形, $\mathbf{AX}$ の形である）ので、二つの規則で要求される元は加えた元の中にある。ゆえに $T(A)$ は $A$ を含む閉じた集合で、$\mathrm{CL}(A)$ の最小性から $\mathrm{CL}(A)\subseteq T(A)$ である。$\mathrm{Sub}(A)$ の各元について加えた元は二つ以下なので、1 から $\lvert T(A)\rvert\le3\lvert\mathrm{Sub}(A)\rvert+1\le3\lvert A\rvert+1$ である。
+
+3：部分論理式の大きさは $\lvert A\rvert$ 以下である。$\lvert\mathbf{AX}\neg E\rvert=1+(1+\lvert E\rvert+1)=\lvert E\rvert+3$、$\lvert\neg E\rvert=\lvert E\rvert+2$、$\lvert\mathbf{AX}A'\rvert=\lvert A'\rvert+1$ である。
+:::
+
+以下、$\Sigma$ を有限の閉じた集合とする。
+
+::: definition ヒンティッカ集合（CTL） {#logic:ctl-hintikka-set keywords="Hintikka set for CTL over a finite closed set: propositional condition and one-step unfolding of E-until and A-until" index="ヒンティッカ集合（CTL）|ひんてぃっかしゅうごうしーてぃーえる"}
+$H\subseteq\Sigma$ が $\Sigma$ 上の**ヒンティッカ集合**であるとは、次の条件を満たすことをいう（各条件は、左辺の論理式が $\Sigma$ に属するすべての場合について要求する。右辺の論理式は閉じていることから $\Sigma$ に属する）。
+1. $\bot\notin H$。$(B\to C)\in H\iff B\notin H$ または $C\in H$。
+2. $\mathbf{E}(C\,\mathbf{U}\,D)\in H\iff D\in H$、または $C\in H$ かつ $\mathbf{AX}\neg\mathbf{E}(C\,\mathbf{U}\,D)\notin H$。
+3. $\mathbf{A}(C\,\mathbf{U}\,D)\in H\iff D\in H$、または $C\in H$ かつ $\mathbf{AX}\,\mathbf{A}(C\,\mathbf{U}\,D)\in H$。
+
+$\Sigma$ 上のヒンティッカ集合全体を $\mathrm{Hin}(\Sigma)$ と書く。$H\in\mathrm{Hin}(\Sigma)$ について、$\mathbf{AX}F\in\Sigma$ かつ $\mathbf{AX}F\notin H$ となる $F$ の全体を $\mathrm{Req}(H)$ と書き、その元を $H$ の**要求**という。$H,K\in\mathrm{Hin}(\Sigma)$ について、$\mathbf{AX}F\in H$ となるすべての $F$ が $K$ に属するとき $H\leadsto K$ と書く。
+:::
+
+::: intuition
+ヒンティッカ集合は「この状態で真であると宣言する論理式の一覧」で、命題論理としても、約束の論理式の一歩分の展開（\ref{logic:ctl-valid.2}）としても矛盾していないものである。要求 $F$ は「$F$ が偽の後続が要る」という注文で、$H\leadsto K$ は「$K$ を $H$ の次の状態にしても $\mathbf{AX}$ の約束を破らない」ことである。
+:::
+
+::: remark
+条件 1 から、$\neg F=(F\to\bot)$ が $\Sigma$ に属するとき $\neg F\in H\iff F\notin H$ である。とくに $\neg\mathbf{E}(C\,\mathbf{U}\,D)\in\mathrm{Req}(H)$ は $\mathbf{AX}\neg\mathbf{E}(C\,\mathbf{U}\,D)\notin H$ と同じで、この要求に応える $K$（$\neg\mathbf{E}(C\,\mathbf{U}\,D)\notin K$）は $\mathbf{E}(C\,\mathbf{U}\,D)\in K$ を満たす。条件 2 の右辺は「$C$ が真で、$\mathbf{E}(C\,\mathbf{U}\,D)$ が真な後続がある」を集合の言葉で言ったものである。
+:::
+
+## 約束の確認と消去法 {#logic:sec-ctle-elimination}
+
+::: definition 約束を果たせる集合（消去法） {#logic:ctl-elim-fulfil-sets keywords="sets G^E_S(C,D) and G^A_S(C,D) of Hintikka sets in S from which an E-until or A-until eventuality can be fulfilled inside S; ranks" index="約束を果たせる集合（消去法）|やくそくをはたせるしゅうごうしょうきょほう"}
+$S\subseteq\mathrm{Hin}(\Sigma)$ と $C,D\in\Sigma$ について、$S$ の部分集合の増加列を次で定める。
+- $G^{\mathbf{E}}_{S,0}=G^{\mathbf{A}}_{S,0}\defeq\{K\in S:D\in K\}$。
+- $G^{\mathbf{E}}_{S,k+1}\defeq G^{\mathbf{E}}_{S,k}\cup\{K\in S:C\in K$、かつ $K\leadsto K'$ となる $K'\in G^{\mathbf{E}}_{S,k}$ がある$\}$。
+- $G^{\mathbf{A}}_{S,k+1}\defeq G^{\mathbf{A}}_{S,k}\cup\{K\in S:C\in K$、$K\leadsto K'$ となる $K'\in G^{\mathbf{A}}_{S,k}$ があり、かつ各 $F\in\mathrm{Req}(K)$ について $K\leadsto K'$, $F\notin K'$ となる $K'\in G^{\mathbf{A}}_{S,k}$ がある$\}$。
+
+$S$ は有限なので、ある $k\le\lvert S\rvert$ で二つの列はともに止まる（$G_{S,k+1}$ は $G_{S,k}$ だけで決まり、止まるまでは毎回少なくとも一つ元が増える）。止まった集合を $G^{\mathbf{E}}_{S}(C,D)$, $G^{\mathbf{A}}_{S}(C,D)$ と書く。$K\in G^{\mathbf{A}}_{S}(C,D)$ について、$K\in G^{\mathbf{A}}_{S,k}$ となる最小の $k$ を $K$ の**ランク**という。
+:::
+
+::: intuition
+$G^{\mathbf{E}}$ は「$S$ の中を $\leadsto$ でたどって、$C$ を保ったまま $D$ に着ける集合」である。$G^{\mathbf{A}}$ はもっと厳しく、「次の状態として何を選ぶことになっても（すべての要求に応える後続を用意しても）ランクが一つ下がる」ように後続を選べる集合で、ランクが $0$ になったところで $D$ が成り立つ。すべての分岐で約束を果たす計画を、$S$ の中で立てられるかを確かめている。
+:::
+
+::: definition 消去法（CTL） {#logic:ctl-elimination keywords="Emerson-Halpern elimination for CTL: remove Hintikka sets without successor, with an unmet requirement, or with an unfulfillable eventuality" index="消去法（CTL）|しょうきょほうしーてぃーえる, エマーソン–ハルパーンの消去法|えまーそんはるぱーんのしょうきょほう"}
+$S\subseteq\mathrm{Hin}(\Sigma)$ と $H\in S$ について、次の四つの条件をすべて満たすとき、$H$ は $S$ の中で**生き残れる**という。
+1. $H\leadsto K$ となる $K\in S$ がある。
+2. 各 $F\in\mathrm{Req}(H)$ について、$H\leadsto K$ かつ $F\notin K$ となる $K\in S$ がある。
+3. $\mathbf{E}(C\,\mathbf{U}\,D)\in H$ ならば $H\in G^{\mathbf{E}}_{S}(C,D)$。
+4. $\mathbf{A}(C\,\mathbf{U}\,D)\in H$ ならば $H\in G^{\mathbf{A}}_{S}(C,D)$。
+
+$S_{0}\defeq\mathrm{Hin}(\Sigma)$、$S_{i+1}\defeq\{H\in S_{i}:H\text{ は }S_{i}\text{ の中で生き残れる}\}$ とおく。$S_{0}\supseteq S_{1}\supseteq\cdots$ は有限集合の減少列なので、ある $i\le\lvert\mathrm{Hin}(\Sigma)\rvert$ で $S_{i+1}=S_{i}$ となる。その最初の $S_{i}$ を $S_{\infty}(\Sigma)$ と書く。
+:::
+
+::: intuition
+PDL の消去法（\ref{logic:pdl-elimination}）の「要求に応える行き先があるか」（条件 1・2）に、「約束を残った集合の中で果たせるか」（条件 3・4）を加えた。条件 3 は一本の道を探すだけだが、条件 4 は分岐をすべて見張る必要がある。一つ取り除くと、それを頼りにしていた集合の道や計画が崩れるので、何も取り除けなくなるまでくり返す。
+:::
+
+::: example
+$A\defeq\mathbf{A}(p\,\mathbf{U}\,\bot)$（「どの経路もいつか $\bot$」）は充足可能でない。$\Sigma\defeq\mathrm{CL}(A)=\{A,\ p,\ \bot,\ \mathbf{AX}A\}$ で、$H\defeq\{A,p,\mathbf{AX}A\}$ はヒンティッカ集合である（条件 3 の右辺の「$p\in H$ かつ $\mathbf{AX}A\in H$」が成り立つ）。$\mathbf{AX}A\in H$ かつ $A\in H$ なので $H\leadsto H$ で、$\mathbf{AX}$ の形の元は $\mathbf{AX}A$ だけなので $\mathrm{Req}(H)=\varnothing$ である。したがって $H$ はどの段でも生き残りの条件 1・2 を満たし、それだけでは取り除かれない。しかし $G^{\mathbf{A}}_{S,0}=\{K\in S:\bot\in K\}=\varnothing$ なので $G^{\mathbf{A}}_{S}(p,\bot)=\varnothing$ であり、$H$ は条件 4 から $S_{1}$ で取り除かれる。$A$ を含むヒンティッカ集合はどれも同じ理由で取り除かれるので、下の \ref{logic:ctl-elimination-correct} から $A$ は充足可能でない。
+:::
+
+## 実現される集合は残る {#logic:sec-ctle-soundness}
+
+::: lemma 実現される集合は残る（CTL） {#logic:ctl-realized-survive keywords="Hintikka sets realized in a CTL model are never eliminated" index="実現されるヒンティッカ集合（CTL）|じつげんされるひんてぃっかしゅうごうしーてぃーえる"}
+CTL のモデル $\mathcal{M}=(W,R,V)$ と状態 $w$ について、$\tau(w)\defeq\{B\in\Sigma:\mathcal{M},w\models B\}$ とおく。
+1. $\tau(w)\in\mathrm{Hin}(\Sigma)$。
+2. $wRv$ ならば $\tau(w)\leadsto\tau(v)$。
+3. $S\subseteq\mathrm{Hin}(\Sigma)$ がすべての $\tau(v)$（$v\in W$）を含むとき、$\mathcal{M},w\models\mathbf{E}(C\,\mathbf{U}\,D)$ なら $\tau(w)\in G^{\mathbf{E}}_{S}(C,D)$、$\mathcal{M},w\models\mathbf{A}(C\,\mathbf{U}\,D)$ なら $\tau(w)\in G^{\mathbf{A}}_{S}(C,D)$。
+4. すべての $i$ と $w$ について $\tau(w)\in S_{i}$。とくに $\tau(w)\in S_{\infty}(\Sigma)$。
+:::
+
+::: proof
+**Step 1.** 【主張：1 と 2】 条件 1 は真理の定義から従う。条件 2 は \ref{logic:ctl-valid.2} の $\mathbf{E}(C\,\mathbf{U}\,D)\leftrightarrow D\vee(C\wedge\mathbf{EX}\,\mathbf{E}(C\,\mathbf{U}\,D))$ と、$w\models\mathbf{EX}\,\mathbf{E}(C\,\mathbf{U}\,D)\iff w\not\models\mathbf{AX}\neg\mathbf{E}(C\,\mathbf{U}\,D)\iff\mathbf{AX}\neg\mathbf{E}(C\,\mathbf{U}\,D)\notin\tau(w)$（この論理式は $\Sigma$ に属する）から従う。条件 3 も \ref{logic:ctl-valid.2} の $\mathbf{A}$ の展開から同様に従う。2：$\mathbf{AX}F\in\tau(w)$ かつ $wRv$ なら $v\models F$ で、$F\in\Sigma$（部分論理式）なので $F\in\tau(v)$ である。
+
+**Step 2.** 【主張：$\mathbf{E}$ の約束について 3】 $w\models\mathbf{E}(C\,\mathbf{U}\,D)$ なら、$w=s_{0}R\cdots Rs_{n}$ で $s_{n}\models D$、$i<n$ で $s_{i}\models C$ となる列がある。$C,D\in\Sigma$ なので $D\in\tau(s_{n})$、$C\in\tau(s_{i})$ であり、2 から $\tau(s_{i})\leadsto\tau(s_{i+1})$ である。$j=n,n-1,\dots,0$ と下る帰納法で $\tau(s_{j})\in G^{\mathbf{E}}_{S,n-j}$ となる（$j=n$ は $D\in\tau(s_{n})$ から、$j<n$ は $C\in\tau(s_{j})$ と $\tau(s_{j+1})\in G^{\mathbf{E}}_{S,n-j-1}$ から）。とくに $\tau(w)\in G^{\mathbf{E}}_{S}(C,D)$ である。
+
+**Step 3.** 【主張：$G^{\mathbf{A}}$ の外の状態から $G^{\mathbf{A}}$ の外へ進める】 $G\defeq G^{\mathbf{A}}_{S}(C,D)$ とし、$X\defeq\{v\in W:v\models\mathbf{A}(C\,\mathbf{U}\,D),\ \tau(v)\notin G\}$ とおく。$v\in X$ なら $v\not\models D$ で、$vRv'$ かつ $v'\in X$ となる $v'$ があることを示す。$D\in\tau(v)$ なら $\tau(v)\in G^{\mathbf{A}}_{S,0}\subseteq G$ なので $v\not\models D$ であり、\ref{logic:ctl-valid.2} から $v\models C$ で、すべての後続 $v'$ で $v'\models\mathbf{A}(C\,\mathbf{U}\,D)$ である。仮にすべての後続 $v'$ で $\tau(v')\in G$ とする。$G$ は止まった集合で $G=G^{\mathbf{A}}_{S,k}$ となる $k$ がある。$R$ が全域的なので後続 $v'$ があり、2 から $\tau(v)\leadsto\tau(v')\in G^{\mathbf{A}}_{S,k}$ である。$F\in\mathrm{Req}(\tau(v))$ なら $v\not\models\mathbf{AX}F$ なので $v'\not\models F$ となる後続 $v'$ があり、$F\notin\tau(v')$、$\tau(v)\leadsto\tau(v')\in G^{\mathbf{A}}_{S,k}$ である。$C\in\tau(v)$ と合わせて $\tau(v)\in G^{\mathbf{A}}_{S,k+1}=G$ となり、$v\in X$ に反する。ゆえに $\tau(v')\notin G$ となる後続 $v'$ があり、$v'\in X$ である。
+
+**Step 4.** 【主張：$\mathbf{A}$ の約束について 3】 $w\models\mathbf{A}(C\,\mathbf{U}\,D)$ かつ $\tau(w)\notin G$ と仮定すると $w\in X$ である。Step 3 から $X$ のどの元にも $X$ の中の後続があるので、DC により $w=\pi(0)R\pi(1)R\cdots$ ですべての $\pi(m)\in X$ となる経路 $\pi$ がある。Step 3 からすべての $m$ で $\pi(m)\not\models D$ なので、$\pi$ は $\mathbf{A}(C\,\mathbf{U}\,D)$ の条件を満たす $k$ をもたず、$w\models\mathbf{A}(C\,\mathbf{U}\,D)$ に反する。
+
+**Step 5.** 【主張：4】 $i$ についての帰納法。$i=0$ は 1 による。すべての $\tau(v)$ が $S_{i}$ に属するとし、$\tau(w)$ が $S_{i}$ の中で生き残れることを示す。条件 1：後続 $v$ があり、2 から $\tau(w)\leadsto\tau(v)\in S_{i}$。条件 2：$F\in\mathrm{Req}(\tau(w))$ なら $w\not\models\mathbf{AX}F$ なので $v\not\models F$ となる後続 $v$ があり、$F\notin\tau(v)$、$\tau(w)\leadsto\tau(v)\in S_{i}$。条件 3・4：3 を $S=S_{i}$ に当てはめる。ゆえに $\tau(w)\in S_{i+1}$ である。
+
+::: hypcheck
+- **$R$ が全域的であること**：Step 3 で後続の存在に、Step 5 で条件 1 に使った。全域的でないモデルを許すと、行き止まりの状態の型は条件 1 で取り除かれてしまう。
+- **閉じた集合の二つの規則**：Step 1 で、$\mathbf{AX}\neg\mathbf{E}(C\,\mathbf{U}\,D)$ と $\mathbf{AX}\,\mathbf{A}(C\,\mathbf{U}\,D)$ の真偽が $\tau(w)$ に記録されていることに使った。
+- **DC**：Step 4 で、$X$ の中を進む無限の経路を作るのに使った。$\mathcal{M}$ が有限（あるいは状態に整列順序が与えられている）なら、各段で順序の最初の後続をとればよく DC は要らない。
+- **$G^{\mathbf{A}}$ の定義の要求ごとの条件**：Step 3 で、$G$ の外の後続が必ずあることを導くのに使った。要求ごとに $G$ の中の応え手を求める形にしたので、「すべての後続が $G$ の中」から $\tau(v)\in G$ が従う。
+:::
+:::
+
+## 断片と残った集合のモデル {#logic:sec-ctle-model}
+
+以下、$S\defeq S_{\infty}(\Sigma)$ は空でないとし、$S$ に順序を一つ固定する。「ある $K$ をとる」は、条件を満たすもののうちその順序で最初のものをとることとする（選択公理は要らない）。$S$ は消去で変わらないので、$S$ のどの元も $S$ の中で生き残れる。
+
+::: definition 断片（消去法） {#logic:ctl-elim-fragment keywords="fragment over the surviving Hintikka sets: finite labelled tree whose inner nodes have successors meeting all requirements" index="断片（消去法）|だんぺんしょうきょほう"}
+頂点に $S$ の元のラベル $\lambda(x)$ がついた有限の木が次を満たすとき、$\lambda(\text{根})$ からの**断片**という。
+- 根は葉でない。
+- 内部の頂点 $x$ の子 $y$ はすべて $\lambda(x)\leadsto\lambda(y)$ を満たし、各 $F\in\mathrm{Req}(\lambda(x))$ について $F\notin\lambda(y)$ となる子 $y$ がある。
+:::
+
+::: intuition
+断片は、残った集合だけを使って書いた「数歩先までの計画」である。計画の中の各状態は、すべての要求に応える次の状態を用意している。計画の終わり（葉）から先は、別の断片につないで続ける。
+:::
+
+::: lemma 断片の存在（消去法） {#logic:ctl-elim-fragment-exists keywords="for each surviving Hintikka set there are fragments fulfilling a given E-until along some path and a given A-until along every root-to-leaf path"}
+$H\in S$ とする。
+1. $H$ からの断片 $B(H)$ で、内部の頂点が根だけのものがある。
+2. $\mathbf{E}(C\,\mathbf{U}\,D)\in H$ ならば、$H$ からの断片で、根から始まる内部の頂点の道 $x_{0},\dots,x_{n}$（$x_{i+1}$ は $x_{i}$ の子）で $D\in\lambda(x_{n})$ かつ $i<n$ で $C\in\lambda(x_{i})$ となるものを含むものがある。
+3. $\mathbf{A}(C\,\mathbf{U}\,D)\in H$ ならば、$H$ からの断片で、根から葉への**どの**道 $x_{0},\dots,x_{m}$（$x_{m}$ が葉）にも、$D\in\lambda(x_{n})$ かつ $i<n$ で $C\in\lambda(x_{i})$ となる $n<m$ があるものがある。
+:::
+
+::: proof
+**Step 1.** 【主張：1】 根に $H$ をつけ、$H$ の生き残りの条件 1 の $K$ と、各 $F\in\mathrm{Req}(H)$ について条件 2 の $K$ を、それぞれラベルとする子（葉）としてつける。これは断片で、内部の頂点は根だけである。
+
+**Step 2.** 【主張：2】 生き残りの条件 3 から $H\in G^{\mathbf{E}}_{S}(C,D)$ である。$k$ についての帰納法で、$K\in G^{\mathbf{E}}_{S,k}$ なら $K=K_{0}\leadsto K_{1}\leadsto\cdots\leadsto K_{n}$、$K_{i}\in S$、$D\in K_{n}$、$i<n$ で $C\in K_{i}$ となる列があることを示す。$K\in G^{\mathbf{E}}_{S,0}$ なら $n=0$ でよい。$K\in G^{\mathbf{E}}_{S,k+1}\setminus G^{\mathbf{E}}_{S,k}$ なら $C\in K$ で、$K\leadsto K'$ となる $K'\in G^{\mathbf{E}}_{S,k}$ があるので、$K'$ からの列の前に $K$ をつければよい。$H$ からのこの列について、頂点 $x_{0},\dots,x_{n}$ を $\lambda(x_{i})=K_{i}$ として並べ、$i<n$ では $x_{i}$ の子を $x_{i+1}$ と $B(K_{i})$ の葉と同じラベルの葉とし、$x_{n}$ の子を $B(K_{n})$ の葉と同じラベルの葉とする。各 $x_{i}$ の子は $K_{i}\leadsto$ を満たし（$x_{i+1}$ は列の性質から、葉は $B(K_{i})$ の性質から）、要求には $B(K_{i})$ の葉が応えるので、これは断片で、$x_{0},\dots,x_{n}$ は内部の頂点の道である。
+
+**Step 3.** 【主張：$G^{\mathbf{A}}_{S}(C,D)$ の各元からの断片で、3 の道の性質をもつものがある】 ランク $k$ についての帰納法で、$K\in G^{\mathbf{A}}_{S}(C,D)$ からの断片 $\theta(K)$ で「根から葉へのどの道 $x_{0},\dots,x_{m}$ にも、$D\in\lambda(x_{n})$ かつ $i<n$ で $C\in\lambda(x_{i})$ となる $n<m$ がある」ものを作る。$k=0$ なら $D\in K$ なので $\theta(K)\defeq B(K)$ とし、根から葉への道（長さ $m=1$）で $n=0$ をとる。$k\ge1$ なら、ランクの定義から $C\in K$ で、$K\leadsto u$ となる $u\in G^{\mathbf{A}}_{S,k-1}$ と、各 $F\in\mathrm{Req}(K)$ について $K\leadsto u_{F}$, $F\notin u_{F}$ となる $u_{F}\in G^{\mathbf{A}}_{S,k-1}$ がある。根 $K$ の子を $u$ と $u_{F}$ をラベルとする頂点とし、各子の下に、ランクが $k-1$ 以下なので帰納法の仮定で作った $\theta(u)$, $\theta(u_{F})$ を、子をその根としてつなぐ。根の子は断片の条件を満たし、子の下の部分は帰納法の仮定から断片の条件を満たし、子はその断片の根なので葉でない。根から葉への道 $x_{0},x_{1},\dots,x_{m}$ では、$x_{1},\dots,x_{m}$ が子の断片の根から葉への道なので、帰納法の仮定から $D\in\lambda(x_{n'+1})$ かつ $i<n'$ で $C\in\lambda(x_{i+1})$ となる $n'<m-1$ がある。$C\in\lambda(x_{0})=K$ なので、$n\defeq n'+1<m$ が条件を満たす。
+
+**Step 4.** 【主張：3】 生き残りの条件 4 から $H\in G^{\mathbf{A}}_{S}(C,D)$ なので、$\theta(H)$ が求める断片である。
+:::
+
+::: definition 残った集合のモデル {#logic:ctl-elim-model keywords="finite CTL model obtained by linking fragments over the surviving Hintikka sets in round-robin over the eventualities" index="残った集合のモデル（CTL）|のこったしゅうごうのもでるしーてぃーえる"}
+$\Sigma$ の約束の論理式を $\varepsilon_{1},\dots,\varepsilon_{r}$ と並べる（$r=0$ なら $r\defeq1$ とし、$\varepsilon_{1}$ は「なし」とする）。各 $H\in S$ と $1\le l\le r$ について、$\varepsilon_{l}\in H$ なら \ref{logic:ctl-elim-fragment-exists.2} または \ref{logic:ctl-elim-fragment-exists.3} の証明で作った断片を、そうでなければ $B(H)$ をとり、$\tau_{H,l}$ と書く。その根を $\rho_{H,l}$ と書く。モデル $\mathcal{M}_{S}=(\mathrm{St},R,V)$ を次で定める。
+- $\mathrm{St}$：組 $(H,l,x)$ 全体。$x$ は $\tau_{H,l}$ の内部の頂点。$(H,l,\rho_{H,l})$ を**根の状態**、$l$ をその**番号**という。
+- $(H,l,x)R(H,l,y)$：$y$ が $x$ の子で内部の頂点のとき。$(H,l,x)R(K,l',\rho_{K,l'})$：$x$ のある子 $y$ が葉で $\lambda(y)=K$、$l'\equiv l+1\pmod r$（$1\le l'\le r$）のとき。
+- $((H,l,x),p)\in V\iff p\in\lambda(x)$。状態 $s=(H,l,x)$ のラベルを $\lambda(s)\defeq\lambda(x)$ とする。
+:::
+
+::: intuition
+残った集合の一つ一つと約束の番号ごとに、その約束を果たす計画（断片）を一つずつ用意し、計画が終わったら次の番号の約束の計画へ移るようにつなぐ。番号を巡回するので、どの経路もすべての約束の計画を何度も通る。
+:::
+
+::: lemma 残った集合のモデルの性質 {#logic:ctl-elim-model-props keywords="properties of the model of surviving Hintikka sets: total, successors respect AX, requirements met, every path visits root states of every index"}
+$\mathcal{M}_{S}$ は有限の CTL のモデルで、次を満たす。
+1. $sRt$ ならば $\lambda(s)\leadsto\lambda(t)$。
+2. 各 $F\in\mathrm{Req}(\lambda(s))$ について、$sRt$ かつ $F\notin\lambda(t)$ となる $t$ がある。
+3. $s=(H,l,x)$ かつ $sRt$ ならば、$t=(H,l,y)$（$y$ は $x$ の内部の頂点の子）であるか、$t$ が番号 $l'\equiv l+1\pmod r$ の根の状態 $(K,l',\rho_{K,l'})$ で、$K=\lambda(y)$ となる $x$ の葉の子 $y$ がある。
+4. どの経路 $\pi$、どの $m$、どの $1\le j\le r$ についても、$m'\ge m$ で $\pi(m')$ が番号 $j$ の根の状態となるものがある。
+:::
+
+::: proof
+**Step 1.** 【主張：有限・全域的、1〜3】 $S$ と各断片が有限なので $\mathrm{St}$ は有限で、$\mathrm{St}$ は $(H,1,\rho_{H,1})$ を含むので空でない。内部の頂点には子があり、子は内部の頂点か葉なので、$R$ は全域的である。3 は $R$ の定義そのものである（二つの場合は重ならない：$(H,l,y)$ の $y$ は $\tau_{H,l}$ の根でない頂点なので、根の状態ではない）。$t$ のラベルは、対応する子 $y$ のラベル（葉の場合は $\rho_{K,l'}$ のラベル $K=\lambda(y)$）なので、1・2 は断片の定義から従う。
+
+**Step 2.** 【主張：4】 $\pi(m)=(H,l,x)$ とする。3 から、$\pi$ が根の状態へ移らない限り、$\pi(m+t)=(H,l,x_{t})$ で $x_{0}=x$、$x_{t+1}$ は $x_{t}$ の子である。木は有限なので、深さが毎回 $1$ 増えるこの状況は木の頂点の数より長くは続かず、ある $t$ で $\pi(m+t+1)$ は番号 $l+1$（を $r$ で割った余りで $1,\dots,r$ に直したもの）の根の状態になる。これをくり返すと、根の状態へ移るたびに番号が $1$ ずつ巡回するので、$r$ 回以内に番号 $j$ の根の状態に着く。
+:::
+
+::: lemma 真理補題（CTL の消去法） {#logic:ctl-elimination-truth-lemma keywords="truth lemma for the model of surviving Hintikka sets: F in label iff F true" index="真理補題（CTL の消去法）|しんりほだいしーてぃーえるのしょうきょほう" refname="真理補題（CTL の消去法）"}
+すべての $F\in\Sigma$ と $s\in\mathrm{St}$ について、$F\in\lambda(s)\iff\mathcal{M}_{S},s\models F$。
+:::
+
+::: intuition
+残った集合をつないで作ったモデルでは、各状態で真な論理式は、その状態のラベルの集合が「真だと宣言した」論理式とちょうど一致する。
+:::
+
+::: proof
+$F$ の構成についての帰納法。$\mathcal{M}_{S}$ を省き、$\mathrm{St}$ の順序（$S$ の順序と頂点の順序から決まる辞書式の順序）を一つ固定する。
+
+**Step 1（命題の場合）.** 【主張：命題変数・$\bot$・$\to$ で成り立つ】 命題変数は $V$ の定義から、$\bot$ と $\to$ はヒンティッカ集合の条件 1 と帰納法の仮定から従う。
+
+**Step 2（$\mathbf{AX}F$）.** 【主張：$\mathbf{AX}F\in\lambda(s)\iff$ すべての後続で $F$】 ⇒：$sRt$ なら \ref{logic:ctl-elim-model-props.1} と $\leadsto$ の定義から $F\in\lambda(t)$、帰納法の仮定から $t\models F$ である。⇐：$\mathbf{AX}F\notin\lambda(s)$ なら $F\in\mathrm{Req}(\lambda(s))$ で、\ref{logic:ctl-elim-model-props.2} の $t$ で $F\notin\lambda(t)$、帰納法の仮定から $t\not\models F$ である。
+
+**Step 3（$\mathbf{E}(C\,\mathbf{U}\,D)$ の ⇒）.** 【主張：$\mathbf{E}(C\,\mathbf{U}\,D)\in\lambda(s)$ なら $s\models\mathbf{E}(C\,\mathbf{U}\,D)$】 $\varepsilon_{j}=\mathbf{E}(C\,\mathbf{U}\,D)$ とし、$E\defeq\varepsilon_{j}$ と略す。$E\in\lambda(t)$ かつ $D\notin\lambda(t)$ なら、条件 2 から $C\in\lambda(t)$ かつ $\mathbf{AX}\neg E\notin\lambda(t)$ で、$\neg E\in\mathrm{Req}(\lambda(t))$ である。\ref{logic:ctl-elim-model-props.2} から $tRt'$ かつ $\neg E\notin\lambda(t')$、すなわち（条件 1 から）$E\in\lambda(t')$ となる $t'$ がある。そこで $t_{0}\defeq s$ とし、$D\notin\lambda(t_{m})$ である限り $t_{m+1}$ をこのような $t'$ のうち順序で最初のものと定める。この列が止まらなければ経路で、\ref{logic:ctl-elim-model-props.4} から番号 $j$ の根の状態 $t_{m_{0}}=(K,j,\rho_{K,j})$ を通る。どちらの場合も、ある $m_{0}$ について、$i<m_{0}$ で $C\in\lambda(t_{i})$ であり、$D\in\lambda(t_{m_{0}})$ であるか、$t_{m_{0}}$ が番号 $j$ の根の状態で $E\in K$ である。後者なら、$\tau_{K,j}$ は \ref{logic:ctl-elim-fragment-exists.2} の断片で、内部の頂点の道 $x_{0}=\rho_{K,j},\dots,x_{n}$（$D\in\lambda(x_{n})$、$i<n$ で $C\in\lambda(x_{i})$）を含み、$R$ の定義から $(K,j,x_{0})R(K,j,x_{1})R\cdots R(K,j,x_{n})$ である。$t_{0},\dots,t_{m_{0}}$ にこれをつないだ列は、最後の状態のラベルが $D$ を含み、それより前のラベルが $C$ を含む有限の列である。帰納法の仮定から、最後の状態で $D$ が真で、それより前で $C$ が真なので、$s\models E$ である。
+
+**Step 4（$\mathbf{E}(C\,\mathbf{U}\,D)$ の ⇐）.** 【主張：$s\models\mathbf{E}(C\,\mathbf{U}\,D)$ なら $\mathbf{E}(C\,\mathbf{U}\,D)\in\lambda(s)$】 意味論の列 $s=s_{0}R\cdots Rs_{k}$ をとる。帰納法の仮定から $D\in\lambda(s_{k})$、$i<k$ で $C\in\lambda(s_{i})$ である。条件 2 から $E\in\lambda(s_{k})$ である。$E\in\lambda(s_{i+1})$ なら、$\mathbf{AX}\neg E\in\lambda(s_{i})$ と仮定すると \ref{logic:ctl-elim-model-props.1} から $\neg E\in\lambda(s_{i+1})$、条件 1 から $E\notin\lambda(s_{i+1})$ となり矛盾するので、$\mathbf{AX}\neg E\notin\lambda(s_{i})$ である。$C\in\lambda(s_{i})$ と条件 2 から $E\in\lambda(s_{i})$ である。$i=k-1,\dots,0$ と下れば $E\in\lambda(s)$ を得る。
+
+**Step 5（$\mathbf{A}(C\,\mathbf{U}\,D)$ の ⇒）.** 【主張：$\mathbf{A}(C\,\mathbf{U}\,D)\in\lambda(s)$ なら $s\models\mathbf{A}(C\,\mathbf{U}\,D)$】 $\varepsilon_{j}=\mathbf{A}(C\,\mathbf{U}\,D)\defeq A'$ とする。$s$ からの経路 $\pi$ をとり、「$D\in\lambda(\pi(n))$ かつ $i<n$ で $C\in\lambda(\pi(i))$」となる $n$ がないと仮定する。$m$ についての帰納法で、すべての $m$ で $A'\in\lambda(\pi(m))$、$D\notin\lambda(\pi(m))$、$C\in\lambda(\pi(m))$ であることを示す。$A'\in\lambda(\pi(m))$ とし、$i<m$ で $C\in\lambda(\pi(i))$ とする。$D\in\lambda(\pi(m))$ なら $n=m$ が仮定に反するので $D\notin\lambda(\pi(m))$ で、条件 3 から $C\in\lambda(\pi(m))$ かつ $\mathbf{AX}A'\in\lambda(\pi(m))$、\ref{logic:ctl-elim-model-props.1} から $A'\in\lambda(\pi(m+1))$ である。$m=0$ は $A'\in\lambda(s)$ から始まる。次に \ref{logic:ctl-elim-model-props.4} から、ある $m_{0}$ で $\pi(m_{0})=(K,j,\rho_{K,j})$ は番号 $j$ の根の状態で、$A'\in K$ なので $\tau_{K,j}$ は \ref{logic:ctl-elim-fragment-exists.3} の断片である。\ref{logic:ctl-elim-model-props.3} から、ある $t\ge0$ について $\pi(m_{0}+i)=(K,j,x_{i})$（$i\le t$、$x_{0}=\rho_{K,j}$、$x_{i+1}$ は $x_{i}$ の子）で、$x_{t}$ には葉の子 $y$ がある（木は有限なので、子の内部の頂点へ進み続けることはない）。$x_{0},\dots,x_{t},y$ は根から葉への道なので、$D\in\lambda(x_{n})$ となる $n\le t$ がある。$\lambda(\pi(m_{0}+n))=\lambda(x_{n})$ なので、すべての状態で $D$ を含まないことに反する。ゆえに条件を満たす $n$ があり、帰納法の仮定から $\pi(n)\models D$、$i<n$ で $\pi(i)\models C$ である。$\pi$ は任意なので $s\models A'$ である。
+
+**Step 6（$\mathbf{A}(C\,\mathbf{U}\,D)$ の ⇐）.** 【主張：$A'\notin\lambda(s)$ なら $s\not\models A'$】 $A'\notin\lambda(t)$ なら、条件 3 から $D\notin\lambda(t)$ で、$C\notin\lambda(t)$ か $\mathbf{AX}A'\notin\lambda(t)$ である。$\pi(0)\defeq s$ とし、$A'\notin\lambda(\pi(m))$ かつ $C\in\lambda(\pi(m))$ なら、$A'\in\mathrm{Req}(\lambda(\pi(m)))$ なので、\ref{logic:ctl-elim-model-props.2} の $t$（$A'\notin\lambda(t)$）のうち順序で最初のものを $\pi(m+1)$ とする。$C\notin\lambda(\pi(m))$ となったら、そこからは順序で最初の後続を次々にとる。$R$ は全域的なので経路 $\pi$ が得られる。$C\notin\lambda(\pi(m))$ となる $m$ がなければ、すべての状態で $D\notin\lambda(\pi(m))$ である。そのような最初の $m$ があれば、$m'\le m$ で $D\notin\lambda(\pi(m'))$ であり、$n>m$ で $D\in\lambda(\pi(n))$ となっても $C\notin\lambda(\pi(m))$、$m<n$ である。どちらの場合も「$D\in\lambda(\pi(n))$ かつ $i<n$ で $C\in\lambda(\pi(i))$」となる $n$ はなく、帰納法の仮定から $\pi$ は $A'$ の意味論の条件を満たさない。ゆえに $s\not\models A'$ である。
+
+::: hypcheck
+- **生き残りの条件 1・2**：断片の存在（\ref{logic:ctl-elim-fragment-exists.1}）を通して、$R$ の全域性と Step 2・Step 3・Step 6 の後続の存在に使った。
+- **生き残りの条件 3**：Step 3 で、番号 $j$ の断片の中に $D$ への道があることに使った。
+- **生き残りの条件 4**：Step 5 で、番号 $j$ の断片のどの枝にも $D$ があることに使った。これがなければ、$\mathbf{A}(C\,\mathbf{U}\,D)$ を含み $D$ を含まない状態の間を永遠に回る経路が残りうる（上の例の $H$ と $H\leadsto H$ の自己ループ）。
+- **ヒンティッカ集合の条件 2・3**：Step 3〜6 で、約束の論理式を一歩ずつ運ぶのに使った。
+- **番号の巡回**：Step 3・Step 5 で、経路がその約束の断片の根を必ず通ること（\ref{logic:ctl-elim-model-props.4}）に使った。約束が一つずつしか断片で保証されないので、巡回がないと別の約束の断片ばかりを通る経路が生じうる。
+:::
+:::
+
+## 消去法の正しさと EXPTIME 上界 {#logic:sec-ctle-exptime}
+
+::: theorem CTL の消去法の正しさ（エマーソン–ハルパーンの型） {#logic:ctl-elimination-correct keywords="a CTL formula A is satisfiable iff some surviving Hintikka set over a finite closed set containing A contains A (Emerson-Halpern)" index="消去法の正しさ（CTL）|しょうきょほうのただしさしーてぃーえる" refname="CTL の消去法の正しさ"}
+CTL の論理式 $A$ と、$A$ を含む有限の閉じた集合 $\Sigma$ について、$A$ が充足可能であることと、$A\in H$ となる $H\in S_{\infty}(\Sigma)$ があることは同値である。このとき $A$ は有限のモデル $\mathcal{M}_{S_{\infty}(\Sigma)}$ で充足される。
+:::
+
+::: intuition
+閉包の部分集合で局所的に矛盾のないものを全部並べ、後続を用意できないものと、約束を残った集合の中で果たせないものを捨て続ける。論理式が満たせるかどうかは、最後に残ったものの中にそれを含むものがあるかどうかで分かる。
+:::
+
+::: proof
+**Step 1.** 【主張：⇒】 $\mathcal{M},w\models A$ なら、\ref{logic:ctl-realized-survive.4} から $\tau(w)\in S_{\infty}(\Sigma)$ で、$A\in\Sigma$ なので $A\in\tau(w)$ である。
+
+**Step 2.** 【主張：⇐】 $A\in H\in S_{\infty}(\Sigma)$ なら $S_{\infty}(\Sigma)$ は空でない。状態 $(H,1,\rho_{H,1})$ のラベルは $H$ なので、\ref{logic:ctl-elimination-truth-lemma} から $\mathcal{M}_{S_{\infty}(\Sigma)},(H,1,\rho_{H,1})\models A$ である。$\mathcal{M}_{S_{\infty}(\Sigma)}$ は有限である（\ref{logic:ctl-elim-model-props}）。
+
+::: hypcheck
+- **閉じていること**：\ref{logic:ctl-realized-survive} の Step 1 と真理補題の Step 3・Step 4 で、$\mathbf{AX}\neg\mathbf{E}(C\,\mathbf{U}\,D)$, $\mathbf{AX}\,\mathbf{A}(C\,\mathbf{U}\,D)$ が $\Sigma$ に属することに使った。
+- **有限性**：消去が有限回で止まること、$G^{\mathbf{E}}$, $G^{\mathbf{A}}$ の列が止まること、断片が有限であることに使った。
+- **DC**：Step 1 で \ref{logic:ctl-realized-survive} を通して、一般のモデルについてだけ使った。$\mathcal{M}$ が有限なら要らない。
+- **公理系**：使っていない。この定理は意味論だけで閉じている。
+:::
+:::
+
+::: theorem CTL の充足可能性は EXPTIME に属する {#logic:ctl-exptime keywords="CTL satisfiability and validity are in EXPTIME (Emerson-Halpern)" index="CTL の充足可能性の計算量|しーてぃーえるのじゅうそくかのうせいのけいさんりょう" refname="CTL の充足可能性は EXPTIME（エマーソン–ハルパーン）"}
+CTL の論理式は記号列（命題変数は記号の後に番号の二進表記を続けたもの）で与え、その長さを $N$ とする。CTL の充足可能な論理式全体は $\bigcup_{c}\mathrm{TIME}(2^{cN})$ に属し、とくに EXPTIME に属する。妥当な論理式全体、定理全体も EXPTIME に属する。
+:::
+
+::: intuition
+CTL の論理式が満たせるかどうかは、論理式の長さの指数の時間で判定できる。ヒンティッカ集合は指数個しかなく、消去の一回の作業（後続と約束の確認）もその数の多項式で済み、消去の回数もその数以下だからである。
+:::
+
+::: proof
+多テープの機械で時間 $2^{O(N)}$ の手続きを与えれば、\ref{comp:multitape-time} から単一テープでも時間 $(2^{O(N)})^{2}=2^{O(N)}$ である。各構成子は記号を少なくとも一つ使うので $\lvert A\rvert\le N$ である。$\mathrm{Sub}(A)$ の元は $A$ の記号列の一部として書けるので長さ $N$ 以下で、\ref{logic:ctl-closure-size} の $T(A)$ の元は、それに定数個の記号を加えた長さで書ける。
+
+**Step 1.** 【主張：$\Sigma\defeq\mathrm{CL}(A)$ の一覧は多項式時間で書ける】 一覧を $\{A\}$ から始め、一覧の各元について、直接の部分論理式（主結合子の位置は括弧の対応を数えて見つける）と、約束の論理式なら閉じた集合の規則で要求される $\mathbf{AX}$ の論理式を作り、まだなければ加える、という走査を、何も加わらなくなるまでくり返す。得られる一覧は $A$ を含む閉じた集合で、加えた元はどれも閉じた集合に属さなければならないものなので、$\mathrm{CL}(A)$ そのものである。\ref{logic:ctl-closure-size.2} から、一覧は $3N+1$ 個以下の、長さ $N+O(1)$ 以下の記号列からなる。走査は $3N+1$ 回以下で、各回は一覧の長さの多項式時間なので、全体は $N$ の多項式時間である。
+
+**Step 2.** 【主張：$\mathrm{Hin}(\Sigma)$ は時間 $2^{O(N)}$ で書ける】 $\Sigma$ の部分集合を一覧の順のビット列（$3N+1$ ビット以下）としてすべて書き出し（$2^{3N+1}$ 個以下）、各々についてヒンティッカ集合の条件を調べる。条件は一覧の元ごとに、その形と部品の一覧の中の位置を調べる有限の検査なので、一つの部分集合あたり $N$ の多項式時間である。
+
+**Step 3.** 【主張：消去の一回は時間 $2^{O(N)}$】 $S\subseteq\mathrm{Hin}(\Sigma)$、$s\defeq\lvert S\rvert\le2^{3N+1}$ とする。まず関係 $\leadsto$ を $s\times s$ の 0–1 行列として、各組 $(H,K)$ について $\mathbf{AX}$ の形の元を一覧で調べて計算する（$s^{2}$ と $N$ の多項式の時間）。生き残りの条件 1・2 は、各 $H$ について行列の行と各要求を調べればよい。各約束の論理式 $\mathbf{E}(C\,\mathbf{U}\,D)$, $\mathbf{A}(C\,\mathbf{U}\,D)\in\Sigma$（$3N+1$ 個以下）について、$G^{\mathbf{E}}_{S,k}$, $G^{\mathbf{A}}_{S,k}$ を定義どおりに $k=0,1,\dots$ と計算する。止まるまでの段数は $s$ 以下で、各段は各 $K\in S$ について、行列の行と $K$ の要求（$3N+1$ 個以下）と前の段の集合を照らし合わせるだけなので、$s^{2}$ と $N$ の多項式の時間である。最後に各 $H$ について条件 3・4 を調べる。全体は $s^{3}$ と $N$ の多項式の時間で、$2^{O(N)}$ である。
+
+**Step 4.** 【主張：全体は時間 $2^{O(N)}$】 消去は $\lvert\mathrm{Hin}(\Sigma)\rvert\le2^{3N+1}$ 回以下で止まるので、Step 3 をその回数くり返しても $2^{O(N)}$ である。最後に $A\in H$ となる $H\in S_{\infty}(\Sigma)$ があるかを調べ、あれば受理する。\ref{logic:ctl-elimination-correct} から、受理することと $A$ が充足可能であることは同値である。妥当性は $\neg A$ について判定して答えを反転すればよく（EXPTIME は補集合で閉じている）、定理であることは妥当であることと同値である（\ref{logic:ctl-completeness}）。
+
+::: hypcheck
+- **\ref{logic:ctl-closure-size}**：Step 1・Step 2 で、閉包の元の個数と長さが $N$ の一次式で抑えられることに使った。個数が $O(N)$ なのでヒンティッカ集合は $2^{O(N)}$ 個に収まる。
+- **約束の確認が多項式時間であること**：Step 3。$G^{\mathbf{A}}$ は木（断片）そのものを作らずに、ランクの段の集合だけで計算できる。断片を実際に作ると、その大きさは $s$ について指数的になりうるが、判定には要らない。
+- **完全性定理**：最後の「定理全体」の主張にだけ使った。
+:::
+:::
+
+::: corollary CTL の充足可能性は EXPTIME 完全 {#logic:ctl-exptime-complete keywords="CTL satisfiability and validity are EXPTIME-complete (Emerson-Halpern upper bound, Fischer-Ladner style lower bound)" index="CTL の EXPTIME 完全性|しーてぃーえるのいくすぷたいむかんぜんせい" refname="CTL の EXPTIME 完全性"}
+1. CTL の充足可能な論理式全体は EXPTIME 完全である。
+2. CTL の妥当な論理式（定理）全体は EXPTIME 完全である。
+:::
+
+::: proof
+EXPTIME に属することは \ref{logic:ctl-exptime}、EXPTIME 困難であることは \ref{logic:ctl-exptime-hard} による。定理であることと妥当であることは同値である（\ref{logic:ctl-completeness}）。
+:::
+
+::: remark
+\ref{logic:ctl-completeness} の証明で作ったモデルは、極大な集合（公理系に関して無矛盾な集合）を状態の型とした。本ページのモデルはヒンティッカ集合のうち消去で残ったものを型とし、公理系を使わない。断片をつないでモデルにする部分は両者で同じ形である。残った集合がちょうど実現される集合であることは \ref{logic:prob-ctle-realizable} で示す。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{logic:ctl-elimination-correct} は CTL の公理系も完全性定理も使わない。消去を一度に「生き残れないものすべて」ではなく一つずつ取り除いても、最後に残る集合は同じである（\ref{logic:prob-pdle-largest} と同じ議論で、$S\subseteq S'$ なら $G^{\mathbf{E}}_{S}\subseteq G^{\mathbf{E}}_{S'}$, $G^{\mathbf{A}}_{S}\subseteq G^{\mathbf{A}}_{S'}$ となる単調性による）。また、作ったモデルの大きさはここでは評価していない。断片を木のまま並べるとランクについて指数的に大きくなりうるが、エマーソン–ハルパーンの論文の要旨は CTL が小モデル性（充足可能なら論理式の長さの指数個の状態のモデルで充足される）をもつと述べている（論文の証明とは照合していない）。
+
+**変形と一般化.** $\mathbf{E}$ の約束の確認は一本の道の到達可能性、$\mathbf{A}$ の約束の確認は「相手がどの要求を選んでも、こちらはランクを下げる後続を出せる」という二人ゲームの勝ち負けの計算である。μ 計算の言葉では、どちらも状態の集合の上の最小不動点で（\ref{logic:ctl-fixpoints} の有限モデルでの計算と同じ形）、消去全体はそれを中に含む最大不動点の計算である。CTL* では経路の上の性質が任意の LTL の論理式になり、このような局所的な確認では済まず、充足可能性は 2EXPTIME 完全になる（\ref{logic:ctl-star} の後の注意。本サイトでは証明しない）。
+
+**高い視点から.** PDL の消去法は「候補者の中で、頼みごとに応えてくれる相手がいない者を退場させる」手続きだった。CTL ではそれに「いつか必ず」という約束の監査が加わる。$\mathbf{E}$ の約束は、誰か一人に橋渡しを頼み続けて目的地に着ければよい。$\mathbf{A}$ の約束は、どの頼みごとを引き受ける相手も、目的地に一歩近い者でなければならない。この監査は残っている候補者の顔ぶれだけで行え、具体的な計画書（断片）を書き下す必要がないことが、判定を指数時間に収める鍵である。
+:::
+
+## 問題 {#logic:sec-ctle-problems}
+
+::: problem {#logic:prob-ctle-ag-af}
+$A\defeq\mathbf{AG}\,p\wedge\mathbf{AF}\neg p$ が充足可能でないことを、消去法で確かめよ。$\mathbf{AG}\,p=\neg\mathbf{E}(\top\,\mathbf{U}\,\neg p)$、$\mathbf{AF}\neg p=\mathbf{A}(\top\,\mathbf{U}\,\neg p)$、$\top=\neg\bot$ を展開して考え、$A$ を含むヒンティッカ集合は存在するが、どれも $S_{1}$ で取り除かれることを示せ。
+:::
+
+::: solution
+$E\defeq\mathbf{E}(\top\,\mathbf{U}\,\neg p)$, $A'\defeq\mathbf{A}(\top\,\mathbf{U}\,\neg p)$ とおくと $A=\neg E\wedge A'$ である。
+
+**ヒンティッカ集合の形.** $\neg E\in K$ かつ $A'\in K$ となるヒンティッカ集合 $K$ を考える。条件 1 から $E\notin K$ で、条件 2 の右辺は偽なので、$\neg p\notin K$ であり、さらに $\top\in K$（条件 1 から $\top=\neg\bot\in K$）なので $\mathbf{AX}\neg E\in K$ である。条件 3 で $\neg p\notin K$ なので $\mathbf{AX}A'\in K$ である。逆に、$p,\top,\neg E,A',\mathbf{AX}\neg E,\mathbf{AX}A',A$ を含み $\neg p,E,\bot$ を含まない $\Sigma$ の部分集合で、残りの $\to$ の形の元を条件 1 に従って決めたものは、条件 2・3 を満たすヒンティッカ集合である。したがって $A$ を含むヒンティッカ集合は存在する。
+
+**消去.** $S\defeq S_{0}$ とし、$G^{\mathbf{A}}_{S}(\top,\neg p)$ のどの元も $\neg E$ を含まないことを $k$ についての帰納法で示す。$G^{\mathbf{A}}_{S,0}$ の元は $\neg p$ を含むので、上の形の議論（$\neg E$ を含むなら $\neg p$ を含まない）から $\neg E$ を含まない。$K\in G^{\mathbf{A}}_{S,k+1}\setminus G^{\mathbf{A}}_{S,k}$ が $\neg E$ を含むとすると、条件 2 から $\neg p\notin K$ かつ $\mathbf{AX}\neg E\in K$ である（$\top\in K$ を使う）。定義から $K\leadsto K'$ となる $K'\in G^{\mathbf{A}}_{S,k}$ があり、$\mathbf{AX}\neg E\in K$ から $\neg E\in K'$ となって帰納法の仮定に反する。ゆえに、$A$ を含む集合（$\neg E$ と $A'$ を含む）は $G^{\mathbf{A}}_{S}(\top,\neg p)$ に属さず、生き残りの条件 4 を満たさないので $S_{1}$ で取り除かれる。$A$ を含む集合は残らないので、\ref{logic:ctl-elimination-correct} から $A$ は充足可能でない。
+:::
+
+::: problem {#logic:prob-ctle-realizable}
+$H\in\mathrm{Hin}(\Sigma)$ が**実現可能**であるとは、ある CTL のモデルのある状態 $w$ で $\tau(w)=H$ となることをいう（$\tau$ は \ref{logic:ctl-realized-survive} のもの）。$S_{\infty}(\Sigma)$ は実現可能なヒンティッカ集合全体に一致することを示せ。
+:::
+
+::: solution
+実現可能な $H=\tau(w)$ は \ref{logic:ctl-realized-survive.4} から $S_{\infty}(\Sigma)$ に属する。逆に $H\in S_{\infty}(\Sigma)$ なら、モデル $\mathcal{M}_{S_{\infty}(\Sigma)}$ の状態 $s\defeq(H,1,\rho_{H,1})$ のラベルは $H$ で、\ref{logic:ctl-elimination-truth-lemma} から $s$ で真な $\Sigma$ の元はちょうど $H$ の元である。すなわち $\tau(s)=H$ で、$H$ は実現可能である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

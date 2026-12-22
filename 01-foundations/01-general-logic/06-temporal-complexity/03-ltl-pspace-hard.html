@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LTL の PSPACE 困難性 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/01-general-logic/06-temporal-complexity/03-ltl-pspace-hard.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# LTL の PSPACE 困難性 {#logic:page-ltl-pspace-hard keywords="LTL satisfiability is PSPACE-hard, LTL model checking is PSPACE-complete, encoding polynomial-space Turing machines in LTL, Sistla-Clarke"}
+
+前のページで LTL の充足可能性とモデル検査が PSPACE に属することを示した（\ref{logic:ltl-sat-pspace}, \ref{logic:ltl-mc-pspace}）。本ページでは逆向きの評価、すなわちどちらも **PSPACE 困難**であることを示す（\ref{logic:ltl-pspace-complete}）。方法は直接的で、多項式領域の決定性チューリング機械 $M$ の計算を、時点表示を区切り記号をはさんで一列に並べた ω 語として書き、その ω 語を LTL の論理式で特徴づける。時点表示の長さを $m$ とすると、ある升目の一つ後の時点表示での同じ升目は、ω 語の中でちょうど $m+1$ 文字後にある。したがって「一段の動きは局所的」（\ref{comp:deterministic-local-step}）という性質は $\mathbf{X}^{m+2}$ を使った論理式で書ける。モデル検査については、すべての記号を状態とする固定した完全グラフを使えば、同じ論理式で還元が得られる。
+
+> 資料：本ページの還元は標準的な議論（チューリング機械の計算を時相論理式で記述する方法）に従って本サイトで組み立てた。結果は A. P. Sistla and E. M. Clarke, The complexity of propositional linear temporal logics, *Journal of the ACM* 32 (1985) による（書誌と要旨を 2026-12-22 に確認。論文の証明そのものとは照合していない）。
+
+## 記法と定義の確認 {#logic:sec-ltlph-notation}
+
+::: notation
+- チューリング機械、時点表示、一段の動き、受理は \ref{comp:turing-machine}, \ref{comp:tm-configuration} のとおり。$C\defeq Q\cup\Gamma$ とし、時点表示 $uqv$ を、後に空白を補った長さ $m$ の記号列 $c_{1}\cdots c_{m}\in C^{m}$ で表す（$\lvert uv\rvert\le m-1$ のとき）。決定性の機械の局所関数 $g\colon(C\cup\{\triangleright\})^{4}\to C$ は \ref{comp:deterministic-local-step} のとおりで、$c_{0}\defeq\triangleright$, $c_{m+1}=c_{m+2}\defeq\sqcup$ とおくと、次の時点表示（停止時点表示ならそれ自身）$c'$ は $c'_{j}=g(c_{j-1},c_{j},c_{j+1},c_{j+2})$（$1\le j\le m$）で与えられる。ただし $c'$ も長さ $m$ に収まるとする。
+- 使用領域、PSPACE、多項式時間還元 $\le_{\mathrm{P}}$ は \ref{comp:space-class}, \ref{comp:class-pspace}, \ref{comp:poly-reduction} のとおり。言語 $X$ が **PSPACE 困難**とは、すべての $Y\in\mathrm{PSPACE}$ について $Y\le_{\mathrm{P}}X$ となることをいい、さらに $X\in\mathrm{PSPACE}$ なら **PSPACE 完全**という（\ref{logic:k-pspace-complete} と同じ言い方）。
+- LTL の論理式・$\mathbf{X}$, $\mathbf{F}$, $\mathbf{G}$・$\mathrm{LTLSAT}$・$\mathrm{LTLMC}$・有限のクリプキ構造は \ref{logic:ltl-syntax}, \ref{logic:ltl-valid}, \ref{logic:ltl-sat-pspace}, \ref{logic:ltl-model-checking} のとおり。$\mathbf{X}^{0}A\defeq A$, $\mathbf{X}^{k+1}A\defeq\mathbf{X}\mathbf{X}^{k}A$ とおくと、$\sigma,i\models\mathbf{X}^{k}A\iff\sigma,i+k\models A$ である（$k$ についての帰納法）。
+- **公理系**：$\ZF$。**選択公理**：使わない（ZF）。構成する ω 語と還元はすべて明示的に定まる。
+:::
+
+## 計算を表す ω 語と論理式 {#logic:sec-ltlph-encoding}
+
+以下、言語 $L\in\mathrm{PSPACE}$ と、$L$ を決定する決定性の単一テープ判定機 $M=(Q,\Sigma,\Gamma,\delta,q_{0},q_{\mathrm{acc}},q_{\mathrm{rej}})$ を固定する。使用領域 $s_{M}(n)$ は $O(n^{k})$ なので、ある $c,n_{0}$ について $n\ge n_{0}$ で $s_{M}(n)\le cn^{k}$ であり、$d\defeq\max_{n<n_{0}}s_{M}(n)$ とおいて多項式 $\mathrm{p}(n)\defeq cn^{k}+n+d$ を定めると、すべての $n$ で $\mathrm{p}(n)\ge s_{M}(n)$ かつ $\mathrm{p}(n)\ge n$ である。
+
+入力 $w$（長さ $n$）を固定し、$m\defeq\mathrm{p}(n)+2$ とする。$M$ の $w$ の上の計算の時点表示を $c^{0}\defeq q_{0}w$ から順に $c^{0},c^{1},\dots$ とし、停止時点表示に達した後は同じ時点表示をくり返すと約束する。テープの空白でない升目と、ヘッドが訪れる升目はどれも左から $\mathrm{p}(n)$ 番目以内にあるので、各 $c^{t}$ は長さ $m$ の記号列で表せ、一段の動きで変わる位置も $m$ 以内にある。したがって上の記法の $g$ について
+$$
+c^{t+1}_{j}=g(c^{t}_{j-1},c^{t}_{j},c^{t}_{j+1},c^{t}_{j+2})\qquad(1\le j\le m)
+$$
+が成り立つ。
+
+::: definition 計算の ω 語 {#logic:tm-run-word keywords="the omega-word of a computation: configurations of length m separated by a marker" index="計算の ω 語|けいさんのおめがご"}
+$D\defeq C\cup\{\#\}$（$\#$ は新しい記号）とする。$D$ 上の ω 語 $\omega_{w}$ を、$t\ge0$, $1\le j\le m$ について
+$$
+\omega_{w}((m+1)t)\defeq\#,\qquad\omega_{w}((m+1)t+j)\defeq c^{t}_{j}
+$$
+で定める。すなわち $\omega_{w}=\#c^{0}\#c^{1}\#c^{2}\cdots$ である。
+:::
+
+::: intuition
+機械の計算を、時点表示を区切り記号をはさんで左から順に並べた一本の無限の文字列として書いたものである。停止した後は最後の時点表示をくり返す。
+:::
+
+::: definition 計算を記述する論理式 {#logic:tm-run-formula keywords="the LTL formula Phi_w describing an accepting computation of a polynomial-space machine" index="計算を記述する論理式（LTL）|けいさんをきじゅつするろんりしきえるてぃーえる"}
+相異なる命題変数 $P_{x}$（$x\in D$）を固定する。$x,z,u\in D$ について、$\hat{x}\defeq\triangleright$（$x=\#$）、$\hat{x}\defeq x$（それ以外）、$\hat{z}\defeq\sqcup$（$z=\#$）、$\hat{z}\defeq z$（それ以外）、$\hat{u}\defeq\sqcup$（$u=\#$ または $z=\#$）、$\hat{u}\defeq u$（それ以外）とし、$y\in C$ について $h(x,y,z,u)\defeq g(\hat{x},y,\hat{z},\hat{u})$ とおく。次の論理式を定める。
+1. $\Phi_{\mathrm{U}}\defeq\mathbf{G}\Bigl(\bigvee_{x\in D}P_{x}\wedge\bigwedge_{x\ne x'}\neg(P_{x}\wedge P_{x'})\Bigr)$。
+2. $\Phi_{\mathrm{I}}\defeq P_{\#}\wedge\bigwedge_{j=1}^{m}\mathbf{X}^{j}P_{c^{0}_{j}}$。
+3. $\Phi_{\mathrm{S}}\defeq\mathbf{G}\Bigl(P_{\#}\to\bigwedge_{j=1}^{m}\mathbf{X}^{j}\neg P_{\#}\wedge\mathbf{X}^{m+1}P_{\#}\Bigr)$。
+4. $\Phi_{\mathrm{T}}\defeq\mathbf{G}\bigwedge_{x,z,u\in D,\ y\in C}\Bigl(P_{x}\wedge\mathbf{X}P_{y}\wedge\mathbf{X}^{2}P_{z}\wedge\mathbf{X}^{3}P_{u}\to\mathbf{X}^{m+2}P_{h(x,y,z,u)}\Bigr)$。
+5. $\Phi_{w}\defeq\Phi_{\mathrm{U}}\wedge\Phi_{\mathrm{I}}\wedge\Phi_{\mathrm{S}}\wedge\Phi_{\mathrm{T}}\wedge\mathbf{F}P_{q_{\mathrm{acc}}}$。
+:::
+
+::: intuition
+$\Phi_{\mathrm{U}}$ は「各時刻にちょうど一つの記号」、$\Phi_{\mathrm{I}}$ は「最初のブロックは開始時点表示」、$\Phi_{\mathrm{S}}$ は「区切り記号は $m+1$ 文字ごと」、$\Phi_{\mathrm{T}}$ は「各升目の記号は、一つ前のブロックの同じ位置のまわりの四文字で $g$ のとおりに決まる」、最後の $\mathbf{F}P_{q_{\mathrm{acc}}}$ は「いつか受理状態が現れる」を言う。$h$ の帽子記号は、ブロックの端で、区切り記号を左端の印 $\triangleright$ や右側の空白に読み替える約束である。
+:::
+
+::: lemma 論理式の大きさ（計算の記述） {#logic:tm-run-formula-size keywords="Phi_w has polynomial length and is computable in polynomial time" index="計算を記述する論理式の大きさ|けいさんをきじゅつするろんりしきのおおきさ"}
+$w\mapsto\Phi_{w}$ は多項式時間で計算でき、$\Phi_{w}$ の長さは $O(\mathrm{p}(n)^{2})$ である。
+:::
+
+::: proof
+$D$ は $M$ だけで決まる有限集合なので、各 $P_{x}$ は定数の長さの記号列で書ける。$\Phi_{\mathrm{U}}$ は定数の長さである。$\Phi_{\mathrm{I}}$ と $\Phi_{\mathrm{S}}$ は $\mathbf{X}^{j}$（$j\le m+1$）を前につけた定数の長さの論理式を $O(m)$ 個並べたもので、長さ $O(m^{2})$ である。$\Phi_{\mathrm{T}}$ は $\lvert D\rvert^{4}$ 個（定数）の含意の連言で、各含意は長さ $O(m)$ である（$h$ の値は $g$ の有限の表から決まる）。$m=\mathrm{p}(n)+2$ なので全体の長さは $O(\mathrm{p}(n)^{2})$ である。$\mathrm{p}(n)$ を計算し、$c^{0}=q_{0}w\sqcup\cdots\sqcup$ を読みながら定義どおりに書き出せば、書く記号の数の多項式倍の時間で $\Phi_{w}$ が得られる。
+:::
+
+::: theorem 計算を記述する論理式の正しさ {#logic:tm-run-formula-correct keywords="M accepts w iff Phi_w is satisfiable iff some path of the complete structure on D from # satisfies Phi_w" index="計算を記述する論理式の正しさ|けいさんをきじゅつするろんりしきのただしさ" refname="計算を記述する LTL の論理式の正しさ"}
+有限のクリプキ構造 $\mathcal{K}_{M}\defeq(D,D\times D,\{(x,P_{x}):x\in D\})$ を考える。次は同値である。
+1. $M$ は $w$ を受理する。
+2. $\mathcal{K}_{M}$ の $\#$ からのある経路 $\pi$ で $\sigma_{\pi},0\models\Phi_{w}$。
+3. $\Phi_{w}$ は充足可能である。
+:::
+
+::: intuition
+多項式の領域で動く機械が入力を受理するかどうかは、ある LTL の論理式が満たせるかどうかに書き直せる。満たすモデルは機械の計算の記録そのもので、論理式の各部分はその記録が正しいことを局所的に検査する。
+:::
+
+::: proof
+**Step 1（1 ⇒ 2）.** 【主張：$M$ が $w$ を受理するなら、経路 $\pi\defeq\omega_{w}$ が 2 を満たす】 $\mathcal{K}_{M}$ の関係はすべての組なので、$\omega_{w}$ は $\#$ からの経路で、$\sigma_{\pi}(i)=\{P_{\omega_{w}(i)}\}$ である。$\Phi_{\mathrm{U}}$ はこの形から、$\Phi_{\mathrm{I}}$ と $\Phi_{\mathrm{S}}$ は $\omega_{w}$ の定義から成り立つ。$\Phi_{\mathrm{T}}$：時刻 $i$ で前件が成り立つとき、$\omega_{w}(i+1)=y\ne\#$ なので $i+1=(m+1)t+j$（$1\le j\le m$）と書け、$x,z,u$ は $\omega_{w}$ の位置 $i,i+2,i+3$ の記号である。下の Step 3 と同じ読み替え（その議論は区切り記号の位置だけを使うので $\omega_{w}$ にもそのまま当てはまる）から $h(x,y,z,u)=g(c^{t}_{j-1},c^{t}_{j},c^{t}_{j+1},c^{t}_{j+2})=c^{t+1}_{j}=\omega_{w}(i+m+2)$ となり、後件が成り立つ。最後に、$M$ は $w$ を受理するので、ある $t$ で $c^{t}$ は受理時点表示であり、その状態の記号の位置で $P_{q_{\mathrm{acc}}}$ が真になる。
+
+**Step 2（区切り記号の位置）.** 【主張：$\sigma,0\models\Phi_{w}$ なら、$\Phi_{\mathrm{U}}$ で各時刻 $i$ に定まるただ一つの記号 $\omega(i)\in D$（$P_{\omega(i)}\in\sigma(i)$）について、$\omega(i)=\#\iff(m+1)\mid i$】 $\Phi_{\mathrm{I}}$ から $\omega(0)=\#$ である。$\omega((m+1)t)=\#$ なら、$\Phi_{\mathrm{S}}$ から $\omega((m+1)t+j)\ne\#$（$1\le j\le m$）かつ $\omega((m+1)(t+1))=\#$ である。$t$ についての帰納法で、すべての $t$ と $1\le j\le m$ についてこの二つが成り立ち、どの $i$ も $(m+1)t+j$（$0\le j\le m$）と書けるので主張が従う。
+
+**Step 3（端の読み替え）.** 【主張：Step 2 の状況で、$\omega((m+1)t+j)=c^{t}_{j}$（$1\le j\le m$）がある $t$ で成り立つなら、$i\defeq(m+1)t+j-1$ について $h(\omega(i),\omega(i+1),\omega(i+2),\omega(i+3))=g(c^{t}_{j-1},c^{t}_{j},c^{t}_{j+1},c^{t}_{j+2})$】 Step 2 から、$\omega(i)$ は $j=1$ なら $\#$（$\hat{\ }$ で $\triangleright=c^{t}_{0}$ に）、$j\ge2$ なら $c^{t}_{j-1}$ である。$\omega(i+2)$ は $j\le m-1$ なら $c^{t}_{j+1}$、$j=m$ なら $\#$（$\sqcup=c^{t}_{m+1}$ に）である。$\omega(i+3)$ は $j\le m-2$ なら $c^{t}_{j+2}$、$j=m-1$ なら $\#$（$\sqcup=c^{t}_{m+1}$ に）、$j=m$ なら $\omega(i+2)=\#$ なので $\hat{u}=\sqcup=c^{t}_{m+2}$ である。いずれも $\omega(i+1)=c^{t}_{j}$ で、主張が成り立つ。
+
+**Step 4（3 ⇒ 1）.** 【主張：$\Phi_{w}$ が充足可能なら $M$ は $w$ を受理する】 \ref{logic:ltl-semantics} の注意から $\sigma,0\models\Phi_{w}$ としてよい。$t$ についての帰納法で $\omega((m+1)t+j)=c^{t}_{j}$（$1\le j\le m$）を示す。$t=0$ では $\Phi_{\mathrm{I}}$ による。$t$ で成り立つとし、$1\le j\le m$、$i\defeq(m+1)t+j-1$ とする。時刻 $i$ で $\Phi_{\mathrm{T}}$ の、$(x,y,z,u)=(\omega(i),\dots,\omega(i+3))$ の含意を使う（$y=c^{t}_{j}\in C$）。前件は成り立つので $\omega(i+m+2)=h(x,y,z,u)$ であり、Step 3 と $g$ の性質から、これは $c^{t+1}_{j}$ である。$i+m+2=(m+1)(t+1)+j$ なので、$t+1$ でも成り立つ。さて $\mathbf{F}P_{q_{\mathrm{acc}}}$ から $\omega(i)=q_{\mathrm{acc}}$ となる $i$ があり、$q_{\mathrm{acc}}\ne\#$ なので Step 2 から $i=(m+1)t+j$（$1\le j\le m$）、すなわち $c^{t}_{j}=q_{\mathrm{acc}}$ である。$c^{t}$ は $M$ の $w$ の上の計算に現れる時点表示で、その状態が $q_{\mathrm{acc}}$ なので、$M$ は $w$ を受理する。
+
+2 ⇒ 3 は、$\sigma_{\pi}$ が LTL のモデルであることから従う。
+
+::: hypcheck
+- **領域の評価 $\mathrm{p}(n)\ge s_{M}(n)$ と $\mathrm{p}(n)\ge n$**：時点表示を長さ $m$ に収め、$g$ による一段の記述を使うために使った（Step 1・4）。$M$ の領域が多項式でなければ $m$ が多項式でなくなり、\ref{logic:tm-run-formula-size} が崩れる。
+- **$M$ が決定性であること**：$g$ が関数になることに使った（Step 4 で次のブロックが一つに決まる）。非決定性の機械でも、遷移ごとの局所関数（\ref{comp:local-step}）と「どの遷移を使ったか」を表す命題変数を加えれば同じ形の論理式が作れるが、ここでは要らない。
+- **停止後のくり返し**：ω 語を無限に続けるために使った。$g$ は停止時点表示をそのまま写す（\ref{comp:deterministic-local-step}）ので、Step 4 の帰納法が停止の前後で同じ形になる。
+- **$\Phi_{\mathrm{U}}$**：Step 2 で記号 $\omega(i)$ を一つに定めるのに使った。
+:::
+:::
+
+## PSPACE 完全性 {#logic:sec-ltlph-complete}
+
+::: theorem LTL の充足可能性・妥当性・モデル検査は PSPACE 完全 {#logic:ltl-pspace-complete keywords="LTL satisfiability, validity and model checking are PSPACE-complete (Sistla-Clarke)" index="LTL の PSPACE 完全性|えるてぃーえるのぴーすぺーすかんぜんせい, シストラ–クラークの定理|しすとらくらーくのていり" refname="LTL の PSPACE 完全性（シストラ–クラーク）"}
+1. $\mathrm{LTLSAT}$ は PSPACE 完全である。
+2. LTL の妥当な論理式（定理）全体は PSPACE 完全である。
+3. $\mathrm{LTLMC}$ は PSPACE 完全である。さらに、各 $L\in\mathrm{PSPACE}$ について、クリプキ構造を固定した $\mathrm{LTLMC}$ の部分問題 $\{\langle\mathcal{K},s,A\rangle\in\mathrm{LTLMC}:\mathcal{K}=\mathcal{K}_{0},\ s=s_{0}\}$ への還元がある（$\mathcal{K}_{0},s_{0}$ は $L$ によって決まる）。
+:::
+
+::: intuition
+LTL で論理式が満たせるか、いつも真か、与えられた有限のシステムのすべての実行で真かを判定することは、どれも「多項式の大きさの記憶で解ける問題」の中でいちばん難しい部類に入る。モデル検査では、システムの側を小さな固定した図にしても難しさは変わらない。
+:::
+
+::: proof
+**Step 1.** 【主張：1】 上界は \ref{logic:ltl-sat-pspace} である。$L\in\mathrm{PSPACE}$ とし、$M$ を上のとおりとする。$w\mapsto\Phi_{w}$ は多項式時間で計算でき（\ref{logic:tm-run-formula-size}）、\ref{logic:tm-run-formula-correct} から $w\in L\iff\Phi_{w}\in\mathrm{LTLSAT}$ である。ゆえに $L\le_{\mathrm{P}}\mathrm{LTLSAT}$ である。
+
+**Step 2.** 【主張：2 と 3】 上界は \ref{logic:ltl-sat-pspace}, \ref{logic:ltl-mc-pspace} である。$L\in\mathrm{PSPACE}$ とする。PSPACE は補集合で閉じているので、補集合 $\bar{L}$ を決定する多項式領域の決定性判定機 $\bar{M}$ があり、$\bar{M}$ について上の構成をしたものを $\bar{\Phi}_{w}$, $\mathcal{K}_{\bar{M}}$ と書く。\ref{logic:tm-run-formula-correct} から
+$$
+w\in L\iff\bar{M}\text{ は }w\text{ を受理しない}\iff\bar{\Phi}_{w}\text{ は充足可能でない}\iff\neg\bar{\Phi}_{w}\text{ は妥当}
+$$
+であり、同じく $w\in L\iff\mathcal{K}_{\bar{M}}$ の $\#$ からのどの経路でも $\sigma_{\pi},0\models\neg\bar{\Phi}_{w}$、すなわち $\langle\mathcal{K}_{\bar{M}},\#,\neg\bar{\Phi}_{w}\rangle\in\mathrm{LTLMC}$ である。$w\mapsto\neg\bar{\Phi}_{w}$ と $w\mapsto\langle\mathcal{K}_{\bar{M}},\#,\neg\bar{\Phi}_{w}\rangle$ は多項式時間で計算でき（$\mathcal{K}_{\bar{M}}$ は $w$ によらない定数）、どちらも求める還元である。妥当性と定理であることの同値は \ref{logic:ltl-completeness} による。
+
+::: hypcheck
+- **PSPACE が補集合で閉じていること**：Step 2 で、充足可能性の困難性を妥当性・モデル検査の困難性に移すのに使った。モデル検査は「すべての経路で真か」を問うので、充足可能性（「ある経路で真か」）とは補集合の関係にある。
+- **$\mathcal{K}_{\bar{M}}$ が $w$ によらないこと**：3 の後半に使った。困難さはすべて論理式の側にある。
+:::
+:::
+
+::: remark
+$\Phi_{w}$ は演算子 $\mathbf{X}$, $\mathbf{F}$, $\mathbf{G}$ しか使わないので、$\mathbf{U}$ を一般の形で使わない断片でもすでに PSPACE 困難である。一方、演算子を $\mathbf{F}$（と $\mathbf{G}$）だけに制限した断片の充足可能性は NP 完全になることが、上の Sistla–Clarke の論文で示されている（論文の要旨と後の文献の紹介による。ここでは証明しない）。上の論理式では $\mathbf{X}^{m+2}$ が「ちょうど $m+1$ 文字後」を指すことが本質的で、$\mathbf{X}$ を使えないと距離を数えられない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{logic:tm-run-formula-correct} の Step 4 は、ブロックの中の記号がちょうど一つの状態を含むことを $\Phi_{w}$ で要求していない。帰納法でブロックが本物の時点表示に一致することが示されるので、その性質は自動的に従う。また、$\Phi_{\mathrm{S}}$ の「$\mathbf{X}^{j}\neg P_{\#}$」は、$\Phi_{\mathrm{T}}$ の後件で $\#$ が生成されないこと（$h$ の値は $C$ に属する）からも従うが、Step 2 を短くするために入れてある。
+
+**変形と一般化.** 同じ方法で、指数領域の機械を LTL より強い論理で記述すると、より高い計算量の下界が得られる。例えば CTL* の充足可能性は 2EXPTIME 完全であることが知られている（ここでは証明しない）。逆に、分岐をもつ CTL では計算の「木」を記述できるので、交代機械が符号化でき、充足可能性は EXPTIME 困難になる（\see[PDL と CTL の EXPTIME 困難性]{logic:page-pdl-exptime-hard}）。
+
+**高い視点から.** LTL の論理式は ω 語の「巻物」に書かれた規則で、$\mathbf{X}^{m+2}$ は「巻物を $m+2$ 文字先まで見る」ための定規である。機械の計算を一列に巻き取ると、上下に隣り合う升目が定規の長さだけ離れて並ぶ。多項式の長さの定規が論理式に書けることが、多項式領域の計算を丸ごと論理式に押し込める理由である。モデル検査で構造を固定できるのは、巻物のどの文字も自由に並べられる完全グラフが「白紙の巻物」の役をするからである。
+:::
+
+## 問題 {#logic:sec-ltlph-problems}
+
+::: problem {#logic:prob-ltlph-separator}
+$\Phi_{\mathrm{S}}$ を $\mathbf{G}(P_{\#}\to\mathbf{X}^{m+1}P_{\#})$ に弱め、$\Phi_{\mathrm{T}}$ はそのままとする。このとき \ref{logic:tm-run-formula-correct} の Step 2 の主張はなお成り立つことを示せ。
+:::
+
+::: solution
+$\omega(0)=\#$ と弱めた $\Phi_{\mathrm{S}}$ から、$t$ についての帰納法で $\omega((m+1)t)=\#$ である。$(m+1)\nmid i$ のとき $\omega(i)\ne\#$ を示す。$i=(m+1)t+j$（$1\le j\le m$）とし、$t$ についての帰納法による。$t=0$ では $\Phi_{\mathrm{I}}$ から $\omega(j)=c^{0}_{j}\in C$ である。$t\ge1$ のとき、時刻 $i'\defeq i-m-2=(m+1)(t-1)+j-1$ で $\Phi_{\mathrm{T}}$ を使う。帰納法の仮定から $\omega(i'+1)=\omega((m+1)(t-1)+j)\in C$ なので、$(x,y,z,u)\defeq(\omega(i'),\dots,\omega(i'+3))$ の含意の前件が成り立ち（$y\in C$）、$\omega(i)=h(x,y,z,u)\in C$ である。ゆえに $\omega(i)\ne\#$ である。
+:::
+
+::: problem {#logic:prob-ltlph-fixed-formula}
+クリプキ構造ではなく論理式を固定したモデル検査 $\{\langle\mathcal{K},s\rangle:\mathcal{K},s\models_{\forall}A_{0}\}$（$A_{0}$ は固定した LTL の論理式）は多項式時間で判定できることを示せ。
+:::
+
+::: solution
+\ref{logic:ltl-mc-time} から、$\langle\mathcal{K},s,A_{0}\rangle\in\mathrm{LTLMC}$ は $\lvert S\rvert$ と $2^{\lvert A_{0}\rvert}$ の多項式の時間で判定できる。$A_{0}$ は固定されているので $2^{\lvert A_{0}\rvert}$ は定数であり、入力の長さ（$\lvert S\rvert$ 以上）の多項式時間になる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V の充足クラスと反映 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/04-set-theory/13-class-theories/05-satisfaction-class.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# V の充足クラスと反映 {#set:page-satisfaction-class keywords="satisfaction class for V, truth class, Tarski conditions for the universe, existence of a satisfaction class in MK, full reflection with a satisfaction class"}
+
+$\ZF$ の中では、集合である構造についての充足関係は定義できる（\tref{pt:zf-tarski-conditions}）が、宇宙 $\mathbf{V}$ 全体についての充足関係は定義できない。本ページでは、$\mathsf{MK}$ ではそれが一つの**クラス**として存在することを示す（\tref{set:mk-satisfaction-class}）。作り方は、論理式のコードの上の再帰で、各段（一つの論理式を満たす割り当て全体）が真のクラスになるので、前のページのクラスを段とする再帰（\tref{set:mk-class-recursion}）を使う。
+
+充足クラスが手に入ると、反映定理（\tref{set:reflection}）の強い形が得られる：すべての論理式について**同時に** $\mathbf{V}$ を反映する $R(\alpha)$ がある（\tref{set:satisfaction-class-reflection}）。$\ZF$ の反映定理は有限個の論理式ごとの図式であった。この強い反映が、次のページで $\mathsf{MK}$ が $\ZF$ の無矛盾性を証明する鍵になる。
+
+## 記法と定義の確認 {#set:sec-sc-notation}
+
+::: notation
+- $\mathsf{NBG}$, $\mathsf{MK}$ の公理と記法は \ref{set:page-nbg-axioms}, \ref{set:page-class-recursion-mk} のとおり。$\ZF$ の定理は \tref{set:nbg-proves-zf} で $\mathsf{NBG}$（したがって $\mathsf{MK}$）に移して使う。
+- $\ZF$ の中の構文：$\omega$ の部分集合・関数としての $\mathrm{Var},\mathrm{Fm},\mathrm{FmE},\mathrm{Fr},\mathrm{Sent},\mathrm{imp},\mathrm{neg},\mathrm{all},\mathrm{cj},\mathrm{ex},\mathrm{cl}$ と、構文の基本事実は \ref{pt:zf-internal-syntax}, \ref{pt:fme}, \ref{pt:zf-syntax-facts} のとおりで、関数の定義は \ref{pt:syntax-predicates} の 10〜12 による（$\mathrm{neg}(a)=(3,a,1)$、$\mathrm{cj}$, $\mathrm{ex}$ は略記を展開したコード）。変数のコードは $2i+19$、原子論理式 $u\in w$ のコードは $(17,\Godel{u},\Godel{w})$、$u=w$ のコードは $(7,\Godel{u},\Godel{w})$ である。
+- 集合の構造と充足関係 $\mathfrak{M}\models x[s]$、集合論の言語の構造 $\langle M,E\rangle$、タルスキの条件、一致補題は \ref{pt:zf-set-structure}, \tref{pt:zf-tarski-conditions}, \ref{pt:zf-coincidence} のとおり。$\langle R(\alpha),\in\rangle$ は $E={\in}\cap R(\alpha)^{2}$ の構造である。
+- $\mathbf{V}^{\omega}$ は $\omega$ から $\mathbf{V}$ への関数（集合）全体のクラスで、その元を**割り当て**という。$v=2i+19$ について $s(v)\defeq s(i)$ と書き、$s[v\mapsto d]$ は $s$ の $v$ での値を $d$ に替えたものである（\ref{pt:zf-set-structure} と同じ約束）。
+- 累積階層 $R(\alpha)$、ランク、すべての集合がランクをもつことは \ref{set:cumulative-hierarchy}, \ref{set:rank}, \ref{set:foundation-every-set-rank} のとおり。
+- **選択公理**：使わない。
+:::
+
+## 集合論の論理式のコードの分解 {#set:sec-sc-fme}
+
+::: lemma FmE の分解（ZF） {#set:fme-decomposition keywords="unique readability for codes of set-theoretic formulas"}
+$\ZF$ の中で、$x\in\mathrm{FmE}$ なら次のちょうど一つが成り立つ：
+1. $x=1$。
+2. $x=(a,b,c)$ で $a\in\{7,17\}$, $b,c\in\mathrm{Var}$。
+3. $x=(3,b,c)$ で $b,c\in\mathrm{FmE}$。
+4. $x=(5,b,c)$ で $b\in\mathrm{Var}$, $c\in\mathrm{FmE}$。
+
+どの場合も $a,b,c$ は一意で $b,c<x$ である。逆に、2〜4 の右辺の形の数は $\mathrm{FmE}$ に属する。また $x\in\mathrm{FmE}$ について、$\mathrm{Fr}(v,x)$ は、2 の場合 $v\in\{b,c\}$、3 の場合 $\mathrm{Fr}(v,b)\vee\mathrm{Fr}(v,c)$、4 の場合 $v\neq b\wedge\mathrm{Fr}(v,c)$ と同値であり、1 の場合は成り立たない。
+:::
+
+::: proof
+$\mathrm{FmE}$ の節（\ref{pt:fme} の後の注意のとおり、$\mathrm{I}\Sigma_{1}$ の定理の相対化として $\ZF$ で成り立つ）は、$x\in\mathrm{FmE}$ を 1〜4 のどれかであることと同値にする。排反性と一意性、$b,c<x$ は、$\mathrm{FmE}\subseteq\mathrm{Fm}$ と \ref{pt:zf-syntax-facts.1} による。$\mathrm{Fr}$ についての主張は $\mathrm{Fr}$ の節（\ref{pt:syntax-predicates} の 5）で、2 の場合は変数 $b$ について $\mathrm{Oc}(v,b)\leftrightarrow v=b$（$\mathrm{Oc}$ の節）を使う。
+:::
+
+## 充足クラス {#set:sec-sc-definition}
+
+::: definition V の充足クラス {#set:satisfaction-class keywords="satisfaction class, truth class for V, Tarski conditions for V" index="充足クラス|じゅうそくくらす, V の充足クラス|ぶいのじゅうそくくらす"}
+$\mathsf{NBG}$ の言語で、クラス $S$ が（$\mathbf{V}$ の）**充足クラス**であるとは、$S$ の元がすべて $x\in\mathrm{FmE}$, $s\in\mathbf{V}^{\omega}$ についての $\langle x,s\rangle$ の形であり、すべての $s\in\mathbf{V}^{\omega}$ について次が成り立つことをいう。
+1. $\langle1,s\rangle\notin S$。
+2. $b,c\in\mathrm{Var}$ について、$\langle(7,b,c),s\rangle\in S\leftrightarrow s(b)=s(c)$、$\langle(17,b,c),s\rangle\in S\leftrightarrow s(b)\in s(c)$。
+3. $a,b\in\mathrm{FmE}$ について、$\langle\mathrm{imp}(a,b),s\rangle\in S\leftrightarrow(\langle a,s\rangle\notin S\vee\langle b,s\rangle\in S)$。
+4. $v\in\mathrm{Var}$, $a\in\mathrm{FmE}$ について、$\langle\mathrm{all}(v,a),s\rangle\in S\leftrightarrow\forall d\,(\langle a,s[v\mapsto d]\rangle\in S)$。
+:::
+
+::: intuition
+充足クラスとは、「番号 $x$ の論理式が、変数への値の割り当て $s$ のもとで集合の宇宙全体で正しい」という関係を、すべての論理式について一度に集めたクラスである。条件 1〜4 は、教科書の充足関係の定義（タルスキの条件）を宇宙全体について書いたものである。
+:::
+
+条件 4 の $\forall d$ は集合を動く。各 $a$ について $\{s\mid\langle a,s\rangle\in S\}$ は一般に真のクラスである（$a$ が $v_{0}=v_{0}$ のコードなら $\mathbf{V}^{\omega}$ 全体）。
+
+::: lemma 充足クラスの一意性と基本性質 {#set:satisfaction-class-basic}
+$\mathsf{NBG}$ で、$S$ を充足クラスとする。
+1. $S'$ も充足クラスなら $S=S'$。
+2. （一致）$x\in\mathrm{FmE}$ で、$s,s'\in\mathbf{V}^{\omega}$ が $\mathrm{Fr}(v,x)$ となるすべての $v$ で一致するなら、$\langle x,s\rangle\in S\leftrightarrow\langle x,s'\rangle\in S$。
+3. （略記）$a,b\in\mathrm{FmE}$, $v\in\mathrm{Var}$ について、$\mathrm{neg}(a),\mathrm{cj}(a,b),\mathrm{ex}(v,a)\in\mathrm{FmE}$ であり、$\langle\mathrm{neg}(a),s\rangle\in S\leftrightarrow\langle a,s\rangle\notin S$、$\langle\mathrm{cj}(a,b),s\rangle\in S\leftrightarrow\langle a,s\rangle\in S\wedge\langle b,s\rangle\in S$、$\langle\mathrm{ex}(v,a),s\rangle\in S\leftrightarrow\exists d\,(\langle a,s[v\mapsto d]\rangle\in S)$。
+4. （全称閉包）$x\in\mathrm{FmE}$ で、すべての $s$ について $\langle x,s\rangle\in S$ なら、$\mathrm{cl}(x)\in\mathrm{FmE}$ であり、すべての $s$ について $\langle\mathrm{cl}(x),s\rangle\in S$。
+:::
+
+::: proof
+1, 2 は $x$ についての $\omega$ 上の累積帰納法で示す。帰納法を使う集合（たとえば 1 では $\{x\in\omega\mid\forall s\,(\langle x,s\rangle\in S\leftrightarrow\langle x,s\rangle\in S')\}$）は、$S,S'$ をパラメータとする述語的な内包と分出（\ref{set:nbg-basic.3}）で集合になる。
+
+**1.** $x\notin\mathrm{FmE}$ なら両方に $\langle x,s\rangle$ はない。$x\in\mathrm{FmE}$ なら \ref{set:fme-decomposition} の場合ごとに、条件 1〜4 の右辺は部品 $b,c<x$ での所属だけで書かれているので、帰納法の仮定から一致する。
+
+**2.** \ref{pt:zf-coincidence.2} の証明と同じである。原子論理式では \ref{set:fme-decomposition} から $b,c$ は自由に現れるので $s(b)=s'(b)$, $s(c)=s'(c)$。$\mathrm{imp}$ では部品の自由変数は $x$ でも自由である。$x=\mathrm{all}(u,c)$ では、各 $d$ について $s[u\mapsto d]$ と $s'[u\mapsto d]$ は $c$ に自由に現れる変数で一致する（$u$ では両方 $d$、それ以外は $x$ でも自由）ので、帰納法の仮定と条件 4 から従う。
+
+**3.** $\mathrm{neg}(a)=\mathrm{imp}(a,1)$ と条件 1, 3 から第一の同値が従う。$\mathrm{cj}(a,b)=\mathrm{neg}(\mathrm{imp}(a,\mathrm{neg}(b)))$、$\mathrm{ex}(v,a)=\mathrm{neg}(\mathrm{all}(v,\mathrm{neg}(a)))$（\ref{pt:syntax-predicates} の 10, 12）なので、残りは第一の同値と条件 3, 4 から従う。$\mathrm{FmE}$ に属することは \ref{set:fme-decomposition} の「逆に」による。
+
+**4.** \ref{pt:syntax-predicates} の 11 の $c(x,n)$ について、$n$ についての帰納法で「$c(x,n)\in\mathrm{FmE}$ かつすべての $s$ で $\langle c(x,n),s\rangle\in S$」を示す。$n=0$ は仮定である。$c(x,n+1)$ は $c(x,n)$ か $\mathrm{all}(2n+19,c(x,n))$ であり、後者は条件 4 から、すべての $s$ と $d$ で $\langle c(x,n),s[2n+19\mapsto d]\rangle\in S$ であることにより $S$ に属する。$\mathrm{cl}(x)=c(x,x)$ である。
+:::
+
+## MK での充足クラスの存在 {#set:sec-sc-existence}
+
+::: theorem MK における充足クラスの存在 {#set:mk-satisfaction-class keywords="MK proves the existence of a satisfaction class for V" index="充足クラスの存在|じゅうそくくらすのそんざい" refname="V の充足クラスの存在（MK）"}
+$\mathsf{MK}$ は「充足クラスがただ一つ存在する」を証明する。
+:::
+
+::: intuition
+クラスの全体を見渡す内包が許される体系では、宇宙全体での論理式の真偽を一つのクラスとしてまとめられる。論理式の番号の小さい順に、各論理式を満たす割り当てのクラスを決めていけばよい。
+:::
+
+::: proof
+一意性は \ref{set:satisfaction-class-basic.1} である。存在を示す。
+
+**Step 1.** 【主張：再帰の規則を論理式で書ける】 論理式 $\Phi(\alpha,s,U)$ を、次の連言とする：$\alpha\in\mathrm{FmE}$、$s\in\mathbf{V}^{\omega}$、かつ次のどれかが成り立つ。
+- ある $b,c$ で $\alpha=(7,b,c)$ かつ $s(b)=s(c)$。
+- ある $b,c$ で $\alpha=(17,b,c)$ かつ $s(b)\in s(c)$。
+- ある $b,c$ で $\alpha=(3,b,c)$ かつ（$\langle b,s\rangle\notin U$ または $\langle c,s\rangle\in U$）。
+- ある $b,c$ で $\alpha=(5,b,c)$ かつ、すべての $d$ で $\langle c,s[b\mapsto d]\rangle\in U$。
+
+**Step 2.** 【主張：再帰で得たクラスは充足クラス】 \tref{set:mk-class-recursion} を $\Phi$ に使い、$\langle\alpha,s\rangle\in Z\leftrightarrow\Phi(\alpha,s,Z^{<\alpha})$ となるクラス $Z$ をとる。$\Phi$ の最初の連言肢から、$Z$ の元は $x\in\mathrm{FmE}$, $s\in\mathbf{V}^{\omega}$ についての $\langle x,s\rangle$ である。条件 1：$1$ は \ref{set:fme-decomposition} の 2〜4 のどの形でもないので、$\Phi(1,s,\dots)$ は成り立たない。条件 3：$x=\mathrm{imp}(a,b)=(3,a,b)$ で $a,b\in\mathrm{FmE}$ なら $x\in\mathrm{FmE}$、分解は一意で $a,b<x$ なので、$\langle a,s\rangle\in Z^{<x}\leftrightarrow\langle a,s\rangle\in Z$ などから
+$$
+\langle x,s\rangle\in Z\iff\langle a,s\rangle\notin Z\ \vee\ \langle b,s\rangle\in Z
+$$
+が成り立つ。条件 2, 4 も同様に、\ref{set:fme-decomposition} の分解の一意性と、部品が $x$ より小さいことから得られる。
+
+::: hypcheck
+- **クラスを段とする再帰（$\mathsf{MK}$）**：Step 2 で使った。$\Phi$ 自身は述語的（量化は $b,c,d$ という集合だけ）だが、各段 $\{s\mid\langle\alpha,s\rangle\in Z\}$ が真のクラスになりうるので、\tref{set:nbg-transfinite-recursion} は使えない。
+- **分解の一意性と $b,c<x$**：Step 2 で、再帰が前の段だけを参照し、各コードについて場合が一つに決まることに使った。
+- **選択公理**：使っていない。
+:::
+:::
+
+$\mathsf{NBG}$ ではこの定理は証明できない。それは次のページで、充足クラスから $\ZF$ の無矛盾性が $\mathsf{NBG}$ の中で導けることを示した後にわかる（\see{set:nbg-no-satisfaction-class}）。
+
+## 充足クラスと二つの真理概念 {#set:sec-sc-two-truths}
+
+::: theorem 充足クラスと相対化の一致 {#set:satisfaction-class-two-truths keywords="satisfaction class agrees with relativization for standard formulas" index="充足クラスと相対化|じゅうそくくらすとそうたいか" refname="充足クラスと相対化の一致"}
+$\varphi$ を集合論の論理式とし、自由変数を $v_{i_{1}},\dots,v_{i_{k}}$ とする。このとき
+$$
+\mathsf{NBG}\vdash\forall S\,\Bigl[S\text{ は充足クラス}\to\forall s\in\mathbf{V}^{\omega}\bigl(\langle\Godel{\varphi},s\rangle\in S\leftrightarrow\varphi^{\mathrm{M}}(s(i_{1}),\dots,s(i_{k}))\bigr)\Bigr]
+$$
+である。
+
+層：論理式 $\varphi$ ごとの $\mathsf{NBG}$ の定理であるというメタ理論の主張である。
+:::
+
+::: intuition
+具体的に書き下せる一つ一つの論理式については、充足クラスが言う「正しい」は、その論理式を集合について読んだものと同じである。
+:::
+
+::: proof
+メタ理論で $\varphi$ の構成に関する帰納法を行う（集合論の論理式は原子論理式・$\bot$・$\to$・$\forall$ から作られ、ほかの記号は略記である。\ref{logic:abbreviations}）。
+
+**Step 1.** 【主張：コードの等式は $\ZF$ の定理】 $\varphi$ の部分論理式 $\psi$ について、$\ZF$ は $\Godel{\psi}\in\mathrm{FmE}$ と、$\Godel{\psi\to\chi}=\mathrm{imp}(\Godel{\psi},\Godel{\chi})$、$\Godel{\forall v_{j}\,\psi}=\mathrm{all}(\Godel{v_{j}},\Godel{\psi})$、$\Godel{v_{j}}=2j+19$ などを証明する。これらは真な Σ 文なので \ref{pt:zf-representability.1} による。\tref{set:nbg-proves-zf} で $\mathsf{NBG}$ に移る。
+
+**Step 2.** 【主張：原子論理式・$\bot$・$\to$ の場合】 $v_{j}\in v_{l}$ のコードは $(17,2j+19,2l+19)$ なので、条件 2 から $\langle\Godel{v_{j}\in v_{l}},s\rangle\in S\leftrightarrow s(j)\in s(l)$ であり、右辺は $(v_{j}\in v_{l})^{\mathrm{M}}$ に $s$ の値を入れたものである。等号も同様。$\bot$ は条件 1、$\psi\to\chi$ は条件 3 と帰納法の仮定から従う。
+
+**Step 3.** 【主張：$\forall v_{j}\,\psi$ の場合】 条件 4 から $\langle\Godel{\forall v_{j}\,\psi},s\rangle\in S$ は「すべての集合 $d$ について $\langle\Godel{\psi},s[v_{j}\mapsto d]\rangle\in S$」と同値で、帰納法の仮定から「すべての集合 $d$ について、$\psi^{\mathrm{M}}$ が $v_{j}$ に $d$、他の自由変数に $s$ の値を入れて成り立つ」と同値である。これは $(\forall v_{j}\,\psi)^{\mathrm{M}}=\forall v_{j}\,(\mathrm{M}(v_{j})\to\psi^{\mathrm{M}})$ に $s$ の値を入れたものである。
+
+::: hypcheck
+- **メタの帰納法**：\tref{pt:zf-two-truths} と同じく、「すべての論理式について」を一つの文にしたものではない。充足クラス $S$ は超準的なコードにも値を与えるが、それと相対化を比べられるのは標準的な論理式についてだけである。
+:::
+:::
+
+## 充足クラスによる反映 {#set:sec-sc-reflection}
+
+::: theorem 充足クラスによる反映 {#set:satisfaction-class-reflection keywords="full reflection from a satisfaction class, R(alpha) elementary in V" index="充足クラスによる反映|じゅうそくくらすによるはんえい" refname="充足クラスによる完全な反映"}
+$\mathsf{NBG}$ で次が成り立つ。$S$ を充足クラスとすると、任意の順序数 $\beta$ について極限順序数 $\alpha>\beta$ で、すべての $x\in\mathrm{FmE}$ と $s\in R(\alpha)^{\omega}$ について
+$$
+\langle R(\alpha),\in\rangle\models x[s]\iff\langle x,s\rangle\in S
+$$
+となるものがある。
+:::
+
+::: intuition
+宇宙全体の真偽を集めたクラスがあれば、宇宙のある段 $R(\alpha)$ で、すべての論理式の真偽が宇宙全体と同じになるものが見つかる。反映定理は有限個の論理式ごとにしかこれを言えなかったが、充足クラスを使うと全部の論理式を一度に扱える。
+:::
+
+::: proof
+**Step 1.** 【主張：証人の高さを測るクラス関数 $H$ がある】 順序数 $\gamma$ と三つ組 $t=(x,v,s)\in\omega\times\mathrm{Var}\times R(\gamma)^{\omega}$ について、$\rho(t)$ を、「ある $d$ で $\langle x,s[v\mapsto d]\rangle\notin S$」が成り立てば、そのような $d$ を $R(\eta)$ の中にもつ最小の順序数 $\eta$、成り立たなければ $0$ とする。そのような $d$ は $R(\rank(d)+1)$ に属する（\ref{set:foundation-every-set-rank}, \ref{set:rank-basic.1}）ので、最小の $\eta$ は存在する（\ref{set:nbg-basic.4}）。$t\mapsto\rho(t)$ は $S$ をパラメータとする述語的な内包でクラス関数になる。置換（\ref{set:nbg.4}）から $\{\rho(t)\mid t\in\omega\times\mathrm{Var}\times R(\gamma)^{\omega}\}$ は集合なので、その上限を $\eta_{\gamma}$ として $H(\gamma)\defeq\max(\eta_{\gamma},\gamma+1)$ とおく。$H$ は $\mathbf{ON}$ 上のクラス関数で $H(\gamma)>\gamma$ である。
+
+**Step 2.** 【主張：$\alpha$ の構成】 \tref{set:nbg-transfinite-recursion} で、$\beta_{0}\defeq\beta$、$\beta_{n+1}\defeq H(\beta_{n})$ となる列 $(\beta_{n})_{n\in\omega}$ を作り（長さ $\omega$ の部分だけを使う）、$\alpha\defeq\sup_{n}\beta_{n}$ とおく。$\beta_{n}<\beta_{n+1}$ なので $\alpha$ は $\beta$ より大きい極限順序数で、$n\ge1$ なら $\beta_{n}\ge1$ だから $\varnothing\in R(\beta_{n})$ である。
+
+**Step 3.** 【主張：$x\in\mathrm{FmE}$, $v\in\mathrm{Var}$, $s\in R(\alpha)^{\omega}$ について、ある $d$ で $\langle x,s[v\mapsto d]\rangle\notin S$ なら、そのような $d$ が $R(\alpha)$ の中にある】 $s'(i)\defeq s(i)$（$2i+19<x$ のとき）、$s'(i)\defeq\varnothing$（それ以外）とおく。$2i+19<x$ となる $i$ は有限個で、各 $s(i)$ はランクが $\alpha$ 未満なので、ある $n\ge1$ ですべて $R(\beta_{n})$ に属する（有限個の自然数の最大値をとる）。よって $s'\in R(\beta_{n})^{\omega}$ である。$\mathrm{Fr}(u,x)$ なら $u<x$（\ref{pt:zf-syntax-facts.2}）なので、各 $d$ について $s[v\mapsto d]$ と $s'[v\mapsto d]$ は $x$ に自由に現れる変数で一致し、\ref{set:satisfaction-class-basic.2} から $\langle x,s[v\mapsto d]\rangle\in S\leftrightarrow\langle x,s'[v\mapsto d]\rangle\in S$ である。仮定から $\rho(x,v,s')$ は「$\langle x,s'[v\mapsto d]\rangle\notin S$ となる $d$ をもつ最小の $R(\eta)$」の $\eta$ であり、$\eta\le H(\beta_{n})=\beta_{n+1}\le\alpha$ である。その $d\in R(\alpha)$ について $\langle x,s[v\mapsto d]\rangle\notin S$ である。
+
+**Step 4.** 【主張：結論】 $D\defeq\{x\in\omega\mid x\notin\mathrm{FmE}\vee\forall s\in R(\alpha)^{\omega}\,(\langle R(\alpha),\in\rangle\models x[s]\leftrightarrow\langle x,s\rangle\in S)\}$ は集合で、累積帰納法で $D=\omega$ を示す。$\langle R(\alpha),\in\rangle$ の充足は、構造 $(R(\alpha),\varnothing,\mathrm{id},\pi,\pi,{\in})$ の充足であり（\ref{pt:zf-coincidence.3} から $o=\varnothing$ にとってよい）、$\mathrm{FmE}$ のコードでは変数の値は $s(v)$ なので、\tref{pt:zf-tarski-conditions} は充足クラスの条件 1〜3 と同じ形の条件を与える。よって \ref{set:fme-decomposition} の場合 1〜3 は帰納法の仮定から従う。場合 4、$x=\mathrm{all}(v,c)$ では
+$$
+\begin{aligned}
+\langle R(\alpha),\in\rangle\models x[s]&\iff\forall d\in R(\alpha)\ \langle R(\alpha),\in\rangle\models c[s[v\mapsto d]]\\
+&\iff\forall d\in R(\alpha)\ \langle c,s[v\mapsto d]\rangle\in S\iff\forall d\ \langle c,s[v\mapsto d]\rangle\in S
+\end{aligned}
+$$
+が成り立つ。第一の同値はタルスキの条件、第二は帰納法の仮定（$s[v\mapsto d]\in R(\alpha)^{\omega}$）、第三は Step 3 の対偶による。最右辺は条件 4 から $\langle x,s\rangle\in S$ と同値である。
+
+::: hypcheck
+- **充足クラス $S$**：Step 1 で $H$ を定義し、Step 3 で一致の性質を、Step 4 で条件 1〜4 を使った。$S$ をパラメータとしてもてば、証明は述語的な内包しか使わない。
+- **置換**：Step 1 の上限と Step 2 の $\sup$ に使った。
+- **基礎の公理（ランク）**：Step 1 で、証人 $d$ がどこかの $R(\eta)$ に現れることに使った。
+- **自由変数が有限個であること**：Step 3 で $s'$ を $R(\beta_{n})$ に収めるのに使った。$\alpha$ の共終数が $\omega$ なので、$R(\alpha)^{\omega}$ の元の値は $R(\alpha)$ の中で上に有界とは限らず、この置き換えが必要である。
+- **選択公理**：使っていない（$\rho$ は最小の順序数として一意に決まる）。
+:::
+:::
+
+$\ZF$ の反映定理（\tref{set:reflection}）は、各論理式（の有限個）について $\ZF$ の定理であった。\tref{set:satisfaction-class-reflection} は、すべてのコード $x$（超準的なものも含む）について一つの $\alpha$ が働くという、一つの文である。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \tref{set:satisfaction-class-reflection} は、充足クラスを仮定すれば $\mathsf{NBG}$ で証明できる。$\mathsf{MK}$ の非述語的な内包が要るのは、充足クラスの存在（\tref{set:mk-satisfaction-class}）だけである。また充足クラスの定義は集合論の論理式（$\mathrm{FmE}$）に限ったが、算術の記号を含むコード（$\mathrm{Fm}$）に広げても同じ議論ができる（$\mathbf{V}$ の中の $\omega$ に記号を解釈すればよい）。
+
+**変形と一般化.** 同じ方法で、充足クラス $S$ をもつ $\mathsf{NBG}$ のモデルでは、$\{\alpha\mid R(\alpha)\text{ は }\mathbf{V}\text{ を反映する}\}$ が $\mathbf{ON}$ の非有界な部分クラスで、極限で閉じていることもわかる（Step 2 の $\beta$ を任意にとれることと、反映する段の極限がまた反映することによる。後者はここでは証明しない）。充足クラスの理論は、算術の充足クラス（$\PA$ の超準モデルの充足クラス）の理論と平行して研究されている。
+
+**高い視点から.** タルスキの定理は「宇宙は自分自身の真理を一つの論理式では語れない」と言う。充足クラスは、宇宙の一段上（クラスの屋根裏）からなら真理を一望できることを示す。そして一望できれば、真理を完全に映す小さな鏡 $R(\alpha)$ が宇宙の中に見つかる。$\mathsf{MK}$ の強さは、この屋根裏の望遠鏡を作る力にある。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

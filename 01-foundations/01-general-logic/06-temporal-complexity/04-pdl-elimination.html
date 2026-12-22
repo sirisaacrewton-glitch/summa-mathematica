@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDL の消去法と EXPTIME 上界 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/01-general-logic/06-temporal-complexity/04-pdl-elimination.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# PDL の消去法と EXPTIME 上界 {#logic:page-pdl-elimination keywords="PDL satisfiability in EXPTIME, Hintikka sets over the Fischer-Ladner closure, elimination method, Pratt, small model property"}
+
+PDL の充足可能性は、フィッシャー–ラドナー閉包を通したフィルトレーションによる小モデル定理（\ref{logic:pdl-small-model}）から決定可能であった。しかし「$2^{\lvert A\rvert}$ 個以下の状態のモデルをすべて試す」手続きは、モデルの数が二重指数になるので二重指数時間かかる（\ref{logic:pdl-naive-bound}）。本ページでは、モデルを当てる代わりに、閉包の部分集合で局所的に矛盾のないもの（**ヒンティッカ集合**）を全部並べ、要求を満たせないものを一つずつ**取り除いていく**方法（**消去法**）を述べる。最後に残ったヒンティッカ集合はそれ自身がモデルの状態になり（\ref{logic:pdl-elimination-correct}）、取り除く作業は全部で指数時間で終わる。こうして PDL の充足可能性は EXPTIME に属する（\ref{logic:pdl-exptime}）。
+
+> 資料：PDL の決定手続きで指数時間のものは V. R. Pratt, A near-optimal method for reasoning about action, *Journal of Computer and System Sciences* 20 (1980)（MIT の技術報告 1978 年）による（書誌と要旨を 2026-12-22 に確認。論文の構成そのものとは照合していない）。ここでの「ヒンティッカ集合を取り除く」形の証明は標準的な議論に従って本サイトで組み立てた。Harel–Kozen–Tiuryn『Dynamic Logic』にも同じ形の上界の証明があるとされる（\ref{logic:pdl-naive-bound} の後の注意を参照。本文とは照合していない）。
+
+## 記法と定義の確認 {#logic:sec-pdle-notation}
+
+::: notation
+- PDL の構文・意味論・大きさ・基本的な妥当式・フィッシャー–ラドナー閉包 $\mathrm{FL}(A)$ とその大きさは \ref{logic:pdl-syntax}, \ref{logic:pdl-semantics}, \ref{logic:pdl-size}, \ref{logic:pdl-valid}, \ref{logic:fischer-ladner}, \ref{logic:fl-size} のとおり。モデル $\mathcal{M}$ の中のプログラム $\alpha$ の関係を $R^{\mathcal{M}}_{\alpha}$ と書く。
+- 関係の合成・反射推移閉包は \ref{logic:sec-pdl-notation} のとおり。集合 $S$ の上の関係について、反射推移閉包は $S$ の中でとる。
+- EXPTIME $\defeq\bigcup_{k}\mathrm{TIME}(2^{n^{k}})$ は \ref{comp:class-pspace} のとおりで、決定性のクラスなので補集合で閉じている。多テープの機械は時間 $t(n)\mapsto O(t(n)^{2})$ で単一テープの機械に直せる（\ref{comp:multitape-time}）。
+- **公理系**：$\ZF$。**選択公理**：使わない（ZF）。扱う集合はすべて有限で、作るモデルも有限である。
+:::
+
+## ヒンティッカ集合と消去法 {#logic:sec-pdle-elimination}
+
+以下、$\Sigma$ を有限の FL 閉集合とする。
+
+::: definition ヒンティッカ集合（PDL） {#logic:pdl-hintikka-set keywords="Hintikka set over a finite FL-closed set: propositional and program-decomposition conditions" index="ヒンティッカ集合（PDL）|ひんてぃっかしゅうごうぴーでぃーえる"}
+$H\subseteq\Sigma$ が $\Sigma$ 上の**ヒンティッカ集合**であるとは、次の条件を満たすことをいう（各条件は、左辺の論理式が $\Sigma$ に属するすべての場合について要求する。右辺の論理式は FL 閉性から $\Sigma$ に属する）。
+1. $\bot\notin H$。$(B\to C)\in H\iff B\notin H$ または $C\in H$。
+2. $[\alpha;\beta]B\in H\iff[\alpha][\beta]B\in H$。
+3. $[\alpha\cup\beta]B\in H\iff[\alpha]B\in H$ かつ $[\beta]B\in H$。
+4. $[C?]B\in H\iff C\notin H$ または $B\in H$。
+5. $[\alpha^{\ast}]B\in H\iff B\in H$ かつ $[\alpha][\alpha^{\ast}]B\in H$。
+
+$\Sigma$ 上のヒンティッカ集合全体を $\mathrm{Hin}(\Sigma)$ と書く。
+:::
+
+::: intuition
+ヒンティッカ集合は「この状態で真であると宣言する閉包の論理式の一覧」で、命題論理としても、複合プログラムを分解する規則（\ref{logic:pdl-valid} の 2〜5）としても矛盾していないものである。原子プログラムの箱 $[a]B$ だけは、ほかの状態を見ないと正しいかどうかわからないので、ここでは何も要求しない。
+:::
+
+::: definition 集合の上のプログラムの関係 {#logic:pdl-hintikka-relations keywords="relations of programs on a set of Hintikka sets, defined by recursion on programs" index="ヒンティッカ集合の上の関係|ひんてぃっかしゅうごうのうえのかんけい"}
+$S\subseteq\mathrm{Hin}(\Sigma)$ について、プログラム $\alpha$ ごとの $S$ の上の関係 $\xrightarrow{\alpha}_{S}$ をプログラムの構成についての再帰で定める。
+1. $H\xrightarrow{a}_{S}K\iff[a]B\in H$ となるすべての $B$ について $B\in K$。
+2. $\xrightarrow{\alpha;\beta}_{S}\defeq\xrightarrow{\alpha}_{S}\circ\xrightarrow{\beta}_{S}$、$\xrightarrow{\alpha\cup\beta}_{S}\defeq\xrightarrow{\alpha}_{S}\cup\xrightarrow{\beta}_{S}$、$\xrightarrow{\alpha^{\ast}}_{S}\defeq(\xrightarrow{\alpha}_{S})^{\ast}$（$S$ の上の反射推移閉包）。
+3. $H\xrightarrow{C?}_{S}K\iff H=K$ かつ $C\in H$。
+:::
+
+::: intuition
+ヒンティッカ集合の集まりを仮のモデルの状態とみなし、原子プログラムの矢は「箱の約束を守る行き先」として、複合プログラムの矢は意味論と同じ規則で組み立てる。テストだけは真理の代わりに「集合に入っているか」で判断する。
+:::
+
+::: definition 消去法 {#logic:pdl-elimination keywords="elimination procedure: repeatedly remove Hintikka sets with an unfulfilled diamond requirement" index="消去法（PDL）|しょうきょほうぴーでぃーえる, プラットの消去法|ぷらっとのしょうきょほう"}
+$S\subseteq\mathrm{Hin}(\Sigma)$ と $H\in S$ について、$[\alpha]B\in\Sigma$ で、$[\alpha]B\notin H$ なのに $H\xrightarrow{\alpha}_{S}K$ かつ $B\notin K$ となる $K\in S$ がないとき、$H$ は $S$ の中で**要求を満たせない**という。$S_{0}\defeq\mathrm{Hin}(\Sigma)$、$S_{i+1}\defeq S_{i}\setminus\{H\in S_{i}:H\text{ は }S_{i}\text{ の中で要求を満たせない}\}$ とおく。$S_{0}\supseteq S_{1}\supseteq\cdots$ は有限集合の減少列なので、ある $i\le\lvert\mathrm{Hin}(\Sigma)\rvert$ で $S_{i+1}=S_{i}$ となる。その最初の $S_{i}$ を $S_{\infty}(\Sigma)$ と書く。
+:::
+
+::: intuition
+$[\alpha]B\notin H$ は「$\alpha$ を実行して $B$ が偽の状態に行ける」という要求（$\langle\alpha\rangle\neg B$）である。消去法は、今残っている集合の中にその要求に応える行き先がない集合を捨て、捨てたことで行き先を失った集合をまた捨てる、という作業を、何も捨てられなくなるまでくり返す。
+:::
+
+::: example
+$A\defeq[a^{\ast}]p\to[a]p$ は妥当であることを消去法で確かめる。$\Sigma\defeq\mathrm{FL}(\neg A)=\{\neg A,\ A,\ [a^{\ast}]p,\ [a]p,\ p,\ [a][a^{\ast}]p,\ \bot\}$ である。$\neg A\in H$ となるヒンティッカ集合 $H$ では、条件 1 から $A\notin H$、よって $[a^{\ast}]p\in H$ かつ $[a]p\notin H$、条件 5 から $p\in H$ かつ $[a][a^{\ast}]p\in H$ である。$H\xrightarrow{a}_{S_{0}}K$ なら $[a][a^{\ast}]p\in H$ から $[a^{\ast}]p\in K$、条件 5 から $p\in K$ である。ゆえに要求 $[a]p\notin H$ に応える（$p\notin K$ となる）$K$ はなく、$\neg A$ を含むヒンティッカ集合はすべて $S_{1}$ で取り除かれる。下の \ref{logic:pdl-elimination-correct} から $\neg A$ は充足可能でなく、$A$ は妥当である。
+:::
+
+## 消去法の正しさ {#logic:sec-pdle-correctness}
+
+::: lemma 実現される集合は残る {#logic:pdl-realized-survive keywords="Hintikka sets realized in a model are never eliminated" index="実現されるヒンティッカ集合|じつげんされるひんてぃっかしゅうごう"}
+PDL のモデル $\mathcal{M}$ と状態 $w$ について、$\tau(w)\defeq\{B\in\Sigma:\mathcal{M},w\models B\}$ とおく。
+1. $\tau(w)\in\mathrm{Hin}(\Sigma)$。
+2. $S\subseteq\mathrm{Hin}(\Sigma)$ が $\tau(v)$（$v$ は $\mathcal{M}$ の状態）をすべて含み、$[\alpha]B\in\Sigma$ かつ $wR^{\mathcal{M}}_{\alpha}v$ ならば、$\tau(w)\xrightarrow{\alpha}_{S}\tau(v)$。
+3. すべての $i$ と $w$ について $\tau(w)\in S_{i}$。とくに $\tau(w)\in S_{\infty}(\Sigma)$。
+:::
+
+::: proof
+1：条件 1 は真理の定義から、条件 2〜5 は \ref{logic:pdl-valid.2}〜\ref[5]{logic:pdl-valid.5} から従う。
+
+2：$\alpha$ の構成についての帰納法で、すべての $B$ について同時に示す。原子プログラム $a$ の場合、$[a]B'\in\tau(w)$ なら $w\models[a]B'$ なので $v\models B'$ であり、FL 閉性から $B'\in\Sigma$ なので $B'\in\tau(v)$ である。選択の場合は FL 閉性から $[\alpha]B,[\beta]B\in\Sigma$ で、どちらの関係の矢かに応じて帰納法の仮定を使う。合成の場合、FL 閉性から $[\alpha][\beta]B,[\beta]B\in\Sigma$ であり、$wR_{\alpha}uR_{\beta}v$ に $\alpha$（論理式 $[\beta]B$）と $\beta$（論理式 $B$）の帰納法の仮定を使い、$\tau(u)\in S$ を経由すればよい。反復の場合、FL 閉性から $[\gamma][\gamma^{\ast}]B\in\Sigma$ であり、$w=w_{0}R_{\gamma}w_{1}\cdots R_{\gamma}w_{n}=v$ の各段に $\gamma$（論理式 $[\gamma^{\ast}]B$）の帰納法の仮定を使うと $\tau(w_{k})\xrightarrow{\gamma}_{S}\tau(w_{k+1})$ となり、反射推移閉包の定義から主張が従う。テストの場合、FL 閉性から $C\in\Sigma$ であり、$wR_{C?}v$ なら $v=w$ かつ $w\models C$、よって $C\in\tau(w)$ で $\tau(w)\xrightarrow{C?}_{S}\tau(w)$ である。
+
+3：$i$ についての帰納法。$i=0$ は 1 による。すべての $\tau(v)$ が $S_{i}$ に属するとし、$[\alpha]B\in\Sigma$ で $[\alpha]B\notin\tau(w)$ とする。$w\not\models[\alpha]B$ なので、$wR_{\alpha}v$ かつ $v\not\models B$ となる $v$ がある。2 から $\tau(w)\xrightarrow{\alpha}_{S_{i}}\tau(v)$ で、$B\notin\tau(v)$、$\tau(v)\in S_{i}$ なので、$\tau(w)$ は $S_{i}$ の中で要求を満たせる。ゆえに $\tau(w)\in S_{i+1}$ である。
+:::
+
+::: lemma 残った集合のモデルの真理補題 {#logic:pdl-elimination-truth-lemma keywords="truth lemma for the model built from the surviving Hintikka sets" index="真理補題（消去法）|しんりほだいしょうきょほう"}
+$S\defeq S_{\infty}(\Sigma)$ が空でないとし、PDL のモデル $\mathcal{M}_{S}\defeq(S,\{\xrightarrow{a}_{S}\}_{a\in\Pi_{0}},V_{S})$、$V_{S}\defeq\{(H,p):p\in H\}$ を考える。
+1. すべての $B\in\Sigma$ と $H\in S$ について、$\mathcal{M}_{S},H\models B\iff B\in H$。
+2. $[\alpha]B\in\Sigma$ ならば、(a) $H\xrightarrow{\alpha}_{S}K$ なら $HR^{\mathcal{M}_{S}}_{\alpha}K$。(b) $HR^{\mathcal{M}_{S}}_{\alpha}K$ かつ $[\alpha]B\in H$ なら $B\in K$。
+:::
+
+::: proof
+1 を論理式について、2 をプログラム $\alpha$ について（すべての $B$ について同時に）、構成についての同時の帰納法で示す。帰納法の組み方は \ref{logic:pdl-filtration-lemma} と同じで、2 は $\alpha$ の部分プログラムについての 2 と $\alpha$ の中のテストの論理式についての 1 だけを、1 の $[\alpha]B$ の場合は $\alpha$ についての 2 と $B$ についての 1 だけを使う。$R^{\mathcal{M}_{S}}_{\alpha}$ を $R_{\alpha}$ と略す。
+
+**Step 1（1 の場合）.** 【主張：2 を仮定すれば 1 が成り立つ】 命題変数は $V_{S}$ の定義から、$\bot$ と $\to$ はヒンティッカ集合の条件 1 と帰納法の仮定から従う。$[\alpha]B$ の場合、⇒：$[\alpha]B\in H$ かつ $HR_{\alpha}K$ なら、2(b) から $B\in K$、帰納法の仮定から $K\models B$ である。⇐：$[\alpha]B\notin H$ とする。$S=S_{\infty}(\Sigma)$ は消去で変わらないので、$H$ は $S$ の中で要求を満たせる。すなわち $H\xrightarrow{\alpha}_{S}K$ かつ $B\notin K$ となる $K\in S$ がある。2(a) から $HR_{\alpha}K$、帰納法の仮定から $K\not\models B$ なので、$H\not\models[\alpha]B$ である。
+
+**Step 2（原子・選択・合成）.** 【主張：$\alpha=a,\ \alpha_{1}\cup\alpha_{2},\ \alpha_{1};\alpha_{2}$ で 2 が成り立つ】 原子の場合、(a) は $R_{a}=\xrightarrow{a}_{S}$ そのものであり、(b) は $\xrightarrow{a}_{S}$ の定義である。選択の場合、(a) は関係の和についての帰納法の仮定から従い、(b) は条件 3 から $[\alpha_{i}]B\in H$ となり、帰納法の仮定から従う。合成の場合、FL 閉性から $[\alpha_{1}][\alpha_{2}]B,[\alpha_{2}]B\in\Sigma$ である。(a) $H\xrightarrow{\alpha_{1}}_{S}U\xrightarrow{\alpha_{2}}_{S}K$ を、$\alpha_{1}$（論理式 $[\alpha_{2}]B$）と $\alpha_{2}$（論理式 $B$）の (a) で写す。(b) $HR_{\alpha_{1}}UR_{\alpha_{2}}K$ で $[\alpha_{1};\alpha_{2}]B\in H$ なら、条件 2 から $[\alpha_{1}][\alpha_{2}]B\in H$、$\alpha_{1}$ の (b) から $[\alpha_{2}]B\in U$、$\alpha_{2}$ の (b) から $B\in K$ である。
+
+**Step 3（テスト）.** 【主張：$\alpha=C?$ で 2 が成り立つ】 FL 閉性から $C\in\Sigma$ である。(a) $H\xrightarrow{C?}_{S}K$ なら $H=K$ かつ $C\in H$ で、1（$C$ は小さい）から $H\models C$、よって $HR_{C?}H$ である。(b) $HR_{C?}K$ なら $H=K$ かつ $H\models C$ で、1 から $C\in H$ である。$[C?]B\in H$ と条件 4 から $B\in H=K$ である。
+
+**Step 4（反復）.** 【主張：$\alpha=\gamma^{\ast}$ で 2 が成り立つ】 FL 閉性から $[\gamma][\gamma^{\ast}]B\in\Sigma$ である。(a) $H\xrightarrow{\gamma^{\ast}}_{S}K$ なら $H=H_{0}\xrightarrow{\gamma}_{S}H_{1}\cdots\xrightarrow{\gamma}_{S}H_{n}=K$ と書け、$\gamma$（論理式 $[\gamma^{\ast}]B$）の (a) から各段は $R_{\gamma}$ の矢なので、$HR_{\gamma}^{\ast}K=HR_{\gamma^{\ast}}K$ である。(b) $H=H_{0}R_{\gamma}H_{1}\cdots R_{\gamma}H_{n}=K$ で $[\gamma^{\ast}]B\in H$ とする。$[\gamma^{\ast}]B\in H_{k}$ なら、条件 5 から $[\gamma][\gamma^{\ast}]B\in H_{k}$、$\gamma$ の (b) から $[\gamma^{\ast}]B\in H_{k+1}$ である。$k$ についての帰納法で $[\gamma^{\ast}]B\in H_{n}$ となり、条件 5 から $B\in K$ である。
+
+::: hypcheck
+- **消去が止まっていること**：Step 1 の ⇐ にだけ使った。$S_{0}$ のままでは、要求に応える行き先がない集合が残り、$[\alpha]B\notin H$ なのに $H\models[\alpha]B$ となりうる（上の例の $H$）。
+- **ヒンティッカ集合の条件 2〜5**：Step 2〜4 の (b) で、箱の論理式を複合プログラムに沿って運ぶのに使った。
+- **原子プログラムの関係の定義**：Step 2 で、(a) と (b) が原子の場合に定義だけから成り立つように選んだ。
+:::
+:::
+
+::: theorem 消去法の正しさ（プラットの型） {#logic:pdl-elimination-correct keywords="PDL formula A is satisfiable iff some surviving Hintikka set over FL(A) contains A; then satisfiable in a model with at most 2^|A| states" index="消去法の正しさ|しょうきょほうのただしさ" refname="PDL の消去法の正しさ"}
+PDL の論理式 $A$ と $\Sigma\defeq\mathrm{FL}(A)$ について、$A$ が充足可能であることと、$A\in H$ となる $H\in S_{\infty}(\Sigma)$ があることは同値である。このとき $A$ は、状態の数が $2^{\lvert A\rvert}$ 以下のモデル $\mathcal{M}_{S_{\infty}(\Sigma)}$ で充足される。
+:::
+
+::: intuition
+閉包の部分集合で局所的に矛盾のないものを全部並べ、要求に応えられないものを捨て続けると、最後に残ったものがそのままモデルになる。論理式が満たせるかどうかは、それが残ったもののどれかに入っているかどうかで分かる。
+:::
+
+::: proof
+⇒：$\mathcal{M},w\models A$ なら、\ref{logic:pdl-realized-survive.3} から $\tau(w)\in S_{\infty}(\Sigma)$ で、$A\in\tau(w)$ である。⇐：$A\in H\in S_{\infty}(\Sigma)$ なら $S_{\infty}(\Sigma)$ は空でなく、\ref{logic:pdl-elimination-truth-lemma.1} から $\mathcal{M}_{S_{\infty}(\Sigma)},H\models A$ である。状態はヒンティッカ集合、すなわち $\Sigma$ の部分集合なので、\ref{logic:fl-size} から $2^{\lvert\Sigma\rvert}\le2^{\lvert A\rvert}$ 個以下である。
+
+::: hypcheck
+- **FL 閉性**：\ref{logic:pdl-realized-survive} と \ref{logic:pdl-elimination-truth-lemma} の両方で、箱の論理式の部品が $\Sigma$ に属することに使った。
+- **有限性**：消去が有限回で止まることと、状態の数の評価に \ref{logic:fl-size} を使った。
+:::
+:::
+
+## EXPTIME 上界 {#logic:sec-pdle-exptime}
+
+::: lemma 閉包の元の長さ {#logic:fl-element-size keywords="every element of the Fischer-Ladner closure FL(A) has size at most |A|^2" index="フィッシャー–ラドナー閉包の元の大きさ|ふぃっしゃーらどなーへいほうのもとのおおきさ"}
+$\mathrm{FL}(A)$ のすべての元 $\sigma$ について $\lvert\sigma\rvert\le\lvert A\rvert^{2}$。
+:::
+
+::: proof
+\ref{logic:fl-size} の証明で再帰的に定めた集合 $S(A)$, $T(\alpha,B)$ を使う。そこで $\mathrm{FL}(A)\subseteq S(A)$ が示されている。構成についての帰納法で、「$\sigma\in T(\alpha,B)$ なら $\lvert\sigma\rvert\le\lvert\alpha\rvert^{2}+\lvert B\rvert$」と「$\sigma\in S(A)$ なら $\lvert\sigma\rvert\le\lvert A\rvert^{2}$」を同時に示す。大きさはどれも $1$ 以上であることを使う。
+
+**Step 1.** 【主張：$T$ についての評価】 $T(a,B)=\{[a]B\}$ は $1+\lvert B\rvert$ である。$T(\alpha\cup\beta,B)$ の先頭の元は $1+\lvert\alpha\rvert+\lvert\beta\rvert+\lvert B\rvert\le\lvert\alpha\cup\beta\rvert^{2}+\lvert B\rvert$、残りは帰納法の仮定から $\lvert\alpha\rvert^{2}+\lvert B\rvert$ 以下である。$T(\alpha;\beta,B)$ の $T(\alpha,[\beta]B)$ の元は $\lvert\alpha\rvert^{2}+\lvert\beta\rvert+\lvert B\rvert\le(1+\lvert\alpha\rvert+\lvert\beta\rvert)^{2}+\lvert B\rvert$ 以下である。$T(\alpha^{\ast},B)$ の $T(\alpha,[\alpha^{\ast}]B)$ の元は $\lvert\alpha\rvert^{2}+1+\lvert\alpha\rvert+\lvert B\rvert\le(1+\lvert\alpha\rvert)^{2}+\lvert B\rvert$ 以下である。$T(C?,B)$ の先頭の元は $1+\lvert C\rvert+\lvert B\rvert$、$S(C)$ の元は帰納法の仮定から $\lvert C\rvert^{2}\le(1+\lvert C\rvert)^{2}$ 以下である。
+
+**Step 2.** 【主張：$S$ についての評価】 $S(p),S(\bot)$ は $1$ である。$S(B\to C)$ の先頭の元は $1+\lvert B\rvert+\lvert C\rvert\le\lvert B\to C\rvert^{2}$、残りは帰納法の仮定から従う。$S([\alpha]B)=T(\alpha,B)\cup S(B)$ の元は、Step 1 から $\lvert\alpha\rvert^{2}+\lvert B\rvert\le(\lvert\alpha\rvert+\lvert B\rvert)^{2}$ 以下、または $\lvert B\rvert^{2}$ 以下である。
+:::
+
+::: theorem PDL の充足可能性は EXPTIME に属する {#logic:pdl-exptime keywords="PDL satisfiability and validity are in EXPTIME (Pratt)" index="PDL の充足可能性の計算量|ぴーでぃーえるのじゅうそくかのうせいのけいさんりょう" refname="PDL の充足可能性は EXPTIME（プラット）"}
+PDL の論理式は記号列（命題変数と原子プログラムは記号の後に番号の二進表記を続けたもの）で与え、その長さを $N$ とする。PDL の充足可能な論理式全体は $\bigcup_{c}\mathrm{TIME}(2^{cN})$ に属し、とくに EXPTIME に属する。妥当な論理式全体、定理全体も EXPTIME に属する。
+:::
+
+::: intuition
+PDL の論理式が満たせるかどうかは、論理式の長さの指数の時間で判定できる。ヒンティッカ集合の数が指数個で、消去の一回の作業もその数の多項式で済み、消去の回数もその数以下だからである。
+:::
+
+::: proof
+多テープの機械で時間 $2^{O(N)}$ の手続きを与えれば、\ref{comp:multitape-time} から単一テープでも時間 $(2^{O(N)})^{2}=2^{O(N)}$ である。$\lvert A\rvert\le N$ で、命題変数・原子プログラムの名前は長さ $N$ 以下なので、大きさ $\ell$ の論理式は長さ $\ell N$ 以下の記号列で書ける。
+
+**Step 1.** 【主張：$\Sigma\defeq\mathrm{FL}(A)$ の一覧は多項式時間で書ける】 一覧を $\{A\}$ から始め、一覧の各元に \ref{logic:fischer-ladner} の表の行を当てはめて右の列の論理式を作り、まだなければ加える、という走査を、何も加わらなくなるまでくり返す。得られる一覧は $A$ を含む FL 閉集合で、加えた元はどれも FL 閉集合に属さなければならないものなので、$\mathrm{FL}(A)$ そのものである。\ref{logic:fl-size} と \ref{logic:fl-element-size} から、一覧は $N$ 個以下の、長さ $N^{3}$ 以下の記号列からなる。走査は $N$ 回以下で、各回は一覧の長さの多項式時間なので、全体は $N$ の多項式時間である。
+
+**Step 2.** 【主張：$\mathrm{Hin}(\Sigma)$ は時間 $2^{O(N)}$ で書ける】 $\Sigma$ の部分集合を、一覧の順のビット列（$N$ ビット以下）としてすべて書き出し（$2^{N}$ 個以下）、各々についてヒンティッカ集合の条件を調べる。条件は一覧の元ごとに、その形と部品の一覧の中の位置を調べる有限の検査なので、一つの部分集合あたり $N$ の多項式時間である。
+
+**Step 3.** 【主張：消去の一回は時間 $2^{O(N)}$】 $S\subseteq\mathrm{Hin}(\Sigma)$、$s\defeq\lvert S\rvert\le2^{N}$ とする。$A$ に現れるプログラム（$N$ 個以下）について、関係 $\xrightarrow{\alpha}_{S}$ を $s\times s$ の 0–1 行列として小さいプログラムから順に計算する。原子プログラムは各組 $(H,K)$ を一覧で調べ、合成は行列の積、和は成分ごとの和、反復はワーシャルの方法による反射推移閉包、テストは対角成分で、どれも $s^{3}$ と $N$ の多項式の時間である。$\Sigma$ に現れる箱 $[\alpha]B$ のプログラム $\alpha$ は $A$ に現れるプログラムなので（FL 閉包の表はプログラムを分解するか $\alpha^{\ast}$ をそのまま残すだけである）、これで足りる。次に各 $H\in S$ と各 $[\alpha]B\in\Sigma$ について、要求を満たせるかを行列の行を走査して調べる。全体は $s^{3}$ と $N$ の多項式の時間で、$2^{O(N)}$ である。
+
+**Step 4.** 【主張：全体は時間 $2^{O(N)}$】 消去は $\lvert\mathrm{Hin}(\Sigma)\rvert\le2^{N}$ 回以下で止まるので、Step 3 を $2^{N}$ 回くり返しても $2^{O(N)}$ である。最後に $A\in H$ となる $H\in S_{\infty}(\Sigma)$ があるかを調べ、あれば受理する。\ref{logic:pdl-elimination-correct} から、受理することと $A$ が充足可能であることは同値である。妥当性は $\neg A$ について判定して答えを反転すればよく、定理であることは妥当であることと同値である（\ref{logic:pdl-completeness}）。
+
+::: hypcheck
+- **\ref{logic:fl-element-size}**：Step 1 で、閉包の一覧が多項式の長さに収まることに使った。閉包の元の個数だけでなく長さも抑えないと、一覧を書く時間が評価できない。
+- **消去の回数の評価**：Step 4 で使った。一回に少なくとも一つは取り除くので、回数は集合の数以下である。
+- **完全性定理**：最後の「定理全体」の主張にだけ使った。
+:::
+:::
+
+::: remark
+\ref{logic:pdl-naive-bound} の素朴な手続きは「小さいモデルを当てる」もので、モデルの数が $2^{2^{O(N)}}$ 個あるため二重指数時間であった。消去法は、すべての小さいモデルの代わりに、ありうる状態（ヒンティッカ集合）の集合を一つだけ扱い、その中で生き残りを決める。生き残りは「最大の」整合的な集合で、それは状態の集合の上の単調な操作の最大不動点として計算できる（\ref{logic:finite-fixpoint} と同じく、有限集合の上で上から近づけば有限回で止まる）。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{logic:pdl-elimination-correct} の証明は、PDL の公理系も完全性定理も使わない。意味論だけで、充足可能性の判定とその正しさが得られる。また、消去を一度に「要求を満たせないものすべて」ではなく一つずつ取り除いても、最後に残る集合は同じである（\ref{logic:prob-pdle-largest}）。
+
+**変形と一般化.** 同じ消去法は、様相 $\mathsf{K}$ にマスター様相（すべての到達可能な状態についての箱）を加えた論理や、CTL の充足可能性にも使えるが、CTL では $\mathbf{A}(B\,\mathbf{U}\,C)$ の約束が「すべての経路でいつか」果たされることを確かめる追加の条件が要る（Emerson–Halpern, *Journal of Computer and System Sciences* 30 (1985) による指数時間の決定手続き。書誌と要旨を 2026-12-22 に確認。本系列の後のページで示す：\see{logic:ctl-elimination-correct}）。逆に、PDL の充足可能性の EXPTIME 困難性は次のページで示し（\see[PDL と CTL の EXPTIME 困難性]{logic:page-pdl-exptime-hard}）、上界と合わせて EXPTIME 完全性を得る。
+
+**高い視点から.** 消去法は「候補者全員を集めてから、条件を満たせない者を順に退場させる」手続きである。退場は連鎖する：ある候補が退場すると、その候補を頼りにしていた別の候補が要求を満たせなくなる。最後まで残った集団は、互いの要求に互いに応え合う最大の集団で、それがそのままモデルになる。フィルトレーションが「与えられたモデルを縮める」方法だったのに対し、消去法は「モデルが与えられていなくても、ありうる状態の全体から縮めていく」方法で、だからこそ判定の手続きになる。
+:::
+
+## 問題 {#logic:sec-pdle-problems}
+
+::: problem {#logic:prob-pdle-loop}
+$A\defeq\langle a^{\ast}\rangle p\wedge[a^{\ast}]\neg p$ が充足可能でないことを、消去法で確かめよ。$\langle\alpha\rangle B=\neg[\alpha]\neg B$, $B\wedge C=\neg(B\to\neg C)$ を展開した論理式の FL 閉包を使い、$A$ を含むヒンティッカ集合が条件 1 だけからすでに存在しないことを示せ。
+:::
+
+::: solution
+$D\defeq[a^{\ast}]\neg p$ とおくと、$\langle a^{\ast}\rangle p=\neg[a^{\ast}]\neg p=\neg D$ である。$A=\neg(\neg D\to\neg D)$ で、FL 閉包は $A$、$\neg D\to\neg D$、$\neg D$、$D$、$\neg p$、$p$、$\bot$、$[a][a^{\ast}]\neg p$ からなる。$A\in H$ なら、条件 1 から $(\neg D\to\neg D)\notin H$、したがって $\neg D\in H$ かつ $\neg D\notin H$ となり矛盾する。ゆえに $A$ を含むヒンティッカ集合はなく、$S_{\infty}$ にも含まれないので、\ref{logic:pdl-elimination-correct} から $A$ は充足可能でない。実際、$\langle a^{\ast}\rangle p$ と $[a^{\ast}]\neg p$ は互いの否定である。
+:::
+
+::: problem {#logic:prob-pdle-largest}
+$S\subseteq\mathrm{Hin}(\Sigma)$ が**自足的**であるとは、どの $H\in S$ も $S$ の中で要求を満たせることをいう。$S_{\infty}(\Sigma)$ は自足的な集合のうち最大のもの（すべての自足的な集合を含む自足的な集合）であることを示せ。
+:::
+
+::: solution
+まず、$S\subseteq S'$ なら、すべてのプログラム $\alpha$ について $\xrightarrow{\alpha}_{S}\subseteq\xrightarrow{\alpha}_{S'}$ であることを $\alpha$ の構成についての帰納法で示す。原子とテストの場合は条件が $S$ によらない。合成は中間の集合が $S\subseteq S'$ に属することから、和はそのまま、反復は $S$ の中の $\xrightarrow{\gamma}_{S}$ の列が帰納法の仮定から $S'$ の中の $\xrightarrow{\gamma}_{S'}$ の列であることから従う。
+
+$S_{\infty}(\Sigma)$ は消去で変わらないので自足的である。$S$ を自足的とし、$i$ についての帰納法で $S\subseteq S_{i}$ を示す。$i=0$ は $S\subseteq\mathrm{Hin}(\Sigma)$ による。$S\subseteq S_{i}$ とし、$H\in S$ と $[\alpha]B\in\Sigma\setminus H$ をとると、自足性から $H\xrightarrow{\alpha}_{S}K$, $B\notin K$ となる $K\in S\subseteq S_{i}$ があり、上の単調性から $H\xrightarrow{\alpha}_{S_{i}}K$ である。ゆえに $H$ は $S_{i}$ の中で要求を満たせ、$H\in S_{i+1}$ である。よって $S\subseteq S_{\infty}(\Sigma)$ である。とくに、どの順で要求を満たせないものを取り除いても、止まったときに残る集合は自足的で $S_{\infty}(\Sigma)$ を含み、逆に取り除いたものは（同じ単調性による帰納法で）$S_{\infty}(\Sigma)$ に属さないので、残る集合は $S_{\infty}(\Sigma)$ に一致する。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

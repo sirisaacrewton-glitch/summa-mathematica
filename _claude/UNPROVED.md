@@ -540,7 +540,7 @@
 | # | ページ | 主張 | 区分 | 状態 |
 |---|---|---|---|---|
 | 01-1 | 01 | 健全性・完全性（logic で証明）/ 01-2 A 済 定義された記号の消去 | C | **済（2026-12-22、logic:soundness への参照）** |
-| 01-3 | 01 | 保存拡大（Shoenfield）/ 01-4 C NBG・MK | C |  |
+| 01-3 | 01 | 保存拡大（Shoenfield）/ 01-4 C NBG・MK | C | **済（2026-12-22、set:nbg-conservative）** |
 | 01-5 | 01 | NF（Specker、Jensen、Holmes は未確認）/ 01-6 C 背理法の形式化と Con | D |  |
 | 01-7 | 01 | コンパクト性定理 | C | **済（2026-12-22、— への参照）** |
 | 01-8 | 01 | ZFC で通常の数学 | D |  |
@@ -562,7 +562,7 @@
 | CR1 | 06 | カントールの標準形（筋のみ、別ページ候補）/ CR2 B 冪の組合せ的な定義（別ページ候補）/ CR3 B 済 ε0 と正規関数の不動点 | B | **済（2026-12-22、set:cantor-normal-form, set:omega-power-absorption, set:cnf-upper-bound, set:cnf）** |
 | CR4 | 06 | 置換公理なしの超限再帰 | C | **済（2026-12-22、set:zc-no-omega-plus-omega）** |
 | CR5 | 06 | 整礎関係の上の再帰 | C | **済（2026-12-22、set:wf-recursion への参照）** |
-| CR6 | 06 | NBG・MK | C |  |
+| CR6 | 06 | NBG・MK | C | **済（2026-12-22、set:mk-class-recursion）** |
 | 07-1 | 07 | 冪集合を使う SB | B | **済（2026-11-14）** |
 | 07-2 | 07 | ≈ の同値類は集合でない | B | **済（2026-11-14）** |
 | 07-3 | 07 | ZF で P(ω)→ω1 の全射（10 の補足）/ 07-4 C 全射版 SB は ZF で証明不能 | B | **済（2026-12-22、set:zf-surjection-power-omega）** |
@@ -623,23 +623,23 @@
 | BS3 | 01 | ラドナーの定理 | C | **済（2026-12-22、logic:qbf-tree-formula, logic:qbf-tree-formula-size, logic:qbf-tree-formula-correct, logic）** |
 | BS4 | 01 | Ladner 1977 | D |  |
 | BS5 | 01 | 無限論理での「区別できない ⇔ 双模倣」（別ページ候補）/ BS6 B 済 有界射と余代数の準同型 | B | **済（2026-12-22、logic:infinitary-modal-formula, logic:infinitary-hennessy-milner）** |
-| BS7 | 01 | まとめの表の計算量・完全性 | C |  |
+| BS7 | 01 | まとめの表の計算量・完全性 | C | **一部（2026-12-22、PDL・LTL の計算量は証明済み）** |
 | GE1 | 02 | マッキンゼーの公理は一階で定義できない | C | **済（2026-12-22、logic:mckinsey-not-first-order）** |
 | GE2 | 02 | 帰属 | D |  |
 | GE3 | 02 | サールクヴィストの定理 | C | **済（2026-12-22、logic:sahlqvist-correspondence, logic:sahlqvist-canonicity）** |
 | GE4 | 02 | ギーチ論理の決定可能性の文献 | D |  |
-| PD1 | 03 | PDL は EXPTIME 完全 | C |  |
+| PD1 | 03 | PDL は EXPTIME 完全 | C | **済（2026-12-22、logic:pdl-exptime-complete）** |
 | PD2 | 03 | 帰属 | D |  |
 | PD3 | 03 | 強い完全性がない | B | **済（2026-11-14）** |
 | PD4 | 03 | [α*]A は最大の解 | B | **済（2026-11-14）** |
-| PC1 | 04 | PDL は EXPTIME 完全 | C |  |
+| PC1 | 04 | PDL は EXPTIME 完全 | C | **済（2026-12-22、logic:pdl-exptime-complete）** |
 | PC2 | 04 | 公理系と完全性の帰属 | D |  |
-| LT1 | 05 | LTL は PSPACE 完全 | C |  |
-| LT2 | 05 | LTL からビュッヒ・オートマトン | C |  |
+| LT1 | 05 | LTL は PSPACE 完全 | C | **済（2026-12-22、logic:ltl-pspace-complete）** |
+| LT2 | 05 | LTL からビュッヒ・オートマトン | C | **済（2026-12-22、logic:ltl-gba-correct）** |
 | LT3 | 05 | 素朴な手続きは二重指数時間 | B | **済（2026-11-14）** |
 | LT4 | 05 | 帰属 | D |  |
 | LT5 | 05 | ビュッヒ受理条件との関係 | D | **済（2026-12-22、model:buchi-automaton）** |
-| CT1 | 06 | CTL は EXPTIME 完全 | C |  |
+| CT1 | 06 | CTL は EXPTIME 完全 | C | **済（2026-12-22、logic:ctl-exptime-complete）** |
 | CT2 | 06 | 有限モデルの状態数の評価（別ページ候補）/ CT3 B AFGp と同値な CTL の論理式はない（数ページ、別ページ候補）/ CT4 C CTL* は 2EXPTIME 完全 | B | **済（2026-12-22、logic:ctl-model-size）** |
 | CT5 | 06 | 帰属 | D |  |
 | CT6 | 06 | 直感の説明 | D |  |
@@ -655,7 +655,7 @@
 | 09-5 | 09 | van Benthem の定理 | C |  |
 | MCL1 | 10 | コーゼンの公理系の完全性 | C |  |
 | MCL2 | 10 | 有限モデル性 | C |  |
-| MCL3 | 10 | EXPTIME 完全 | C |  |
+| MCL3 | 10 | EXPTIME 完全 | C | **一部（2026-12-22、EXPTIME 困難性のみ）** |
 | MCL4 | 10 | 交代の階層 | C |  |
 | MCL5 | 10 | Kozen 1983 | D |  |
 | MCL6 | 10 | 単純でない A でも規則が導ける（別ページ候補）/ MCL7 B LTL・CTL の帰納規則も同じ形 | B | **済（2026-12-22、logic:kozen-general-rules。同時代入と α 同値の補題を新しいページで証明）** |
@@ -684,9 +684,9 @@
 | # | ページ | 主張 | 区分 | 状態 |
 |---|---|---|---|---|
 | L1 | 01 | LOOP 言語の由来 | D |  |
-| L2 | 01 | 計算モデルの同値（04・05・07 で証明）/ L3 B 上限つきは有限記憶 | C |  |
-| L4 | 01 | while を除くと狭くなる（03 で証明）/ L5 C ミンスキー | C |  |
-| L6 | 01 | 構造化定理 | C |  |
+| L2 | 01 | 計算モデルの同値（04・05・07 で証明）/ L3 B 上限つきは有限記憶 | C | **済（2026-12-22、comp:L-bounded-loop への参照）** |
+| L4 | 01 | while を除くと狭くなる（03 で証明）/ L5 C ミンスキー | C | **済（2026-12-22、comp:two-counter への参照）** |
+| L6 | 01 | 構造化定理 | C | **済（2026-12-22、comp:rm-to-L, comp:one-while への参照）** |
 | L7 | 01 | 小ステップ意味論も同じ | B | **済（2026-12-22、acs:big-small-equivalence, acs:denotation-adequacy（\see） への参照）** |
 | L8 | 01 | while は最小不動点 | B | **済（2026-11-15）** |
 | L9 | 01 | クリーネの不動点定理 | C | **済（2026-12-22、comp:kleene-fixed-point への参照）** |
@@ -694,7 +694,7 @@
 | P2 | 02 | パラメータのない再帰（初期関数のまま）は真に狭い | B | **済（2026-11-15）** |
 | P3 | 02 | 別の対関数 | B | **済（2026-12-22、comp:pairing-alt）** |
 | P4 | 02 | Meyer–Ritchie の階層 | C |  |
-| P5 | 02 | PA で Σ 定義可能 | C |  |
+| P5 | 02 | PA で Σ 定義可能 | C | **済（2026-12-22、pt:primitive-recursive-definable への参照）** |
 | P6 | 02 | 自然数対象 | C |  |
 | K1 | 03 | 帰属 | D |  |
 | K2 | 03 | A(4,y) の塔 | B | **済（2026-11-15）** |
@@ -703,8 +703,8 @@
 | K6 | 03 | 高速増加関数 | C |  |
 | K7 | 03 | 整礎な再帰 | C |  |
 | RF1 | 04 | 関係による最小化 | B | **済（2026-11-15）** |
-| RF2 | 04 | クリーネの第一再帰定理 | C |  |
-| RF3 | 04 | ベーム–ヤコピーニ | C |  |
+| RF2 | 04 | クリーネの第一再帰定理 | C | **済（2026-12-22、comp:finite-function-code, comp:recursive-operator, comp:recursive-operator-continuous, co）** |
+| RF3 | 04 | ベーム–ヤコピーニ | C | **済（2026-12-22、comp:rm-to-L への参照）** |
 | RM1 | 05 | 停止命令 | B | **済（2026-11-15）** |
 | RM2 | 05 | 上限つきレジスタ | B | **済（2026-11-15）** |
 | RM3 | 05 | ミンスキーの 2 カウンタ（別ページ候補）/ RM4 B RAM（別ページ候補）/ RM5 D 出典 | B | **済（2026-12-22、comp:rmv-multiply, comp:rmv-divide, comp:two-counter）** |
@@ -714,7 +714,7 @@
 | TM4 | 06 | ゲーデル–エルブラン・ポストの機械との同値性 | C |  |
 | TM5 | 06 | Sipser | D |  |
 | TC1 | 07 | 出力後の消去 | B | **済（2026-11-15）** |
-| TC2 | 07 | ミンスキーの 2 レジスタ機械 | C |  |
+| TC2 | 07 | ミンスキーの 2 レジスタ機械 | C | **済（2026-12-22、comp:two-counter への参照）** |
 | TC3 | 07 | 組合せ子論理 | C |  |
 | TC4 | 07 | タグ系・ルール 110 など | C |  |
 | TC5 | 07 | プログラミング言語 | C |  |
@@ -731,7 +731,7 @@
 | MR2 | 10 | 合成の計算可能性 | **A** | **済（2026-11-15）** |
 | MR3 | 10 | 空文字列とドミノ | **A** | **済（2026-11-15）** |
 | MR4 | 10 | PCP の種類数 | C |  |
-| MR5 | 10 | 文脈自由文法の決定不能性（別ページ候補）/ MR6 B 済 HALT と PCP の m 完全性 | C |  |
+| MR5 | 10 | 文脈自由文法の決定不能性（別ページ候補）/ MR6 B 済 HALT と PCP の m 完全性 | C | **済（2026-12-22、comp:cfg-intersection-undecidable への参照）** |
 | MR7 | 10 | チューリング還元（後の系列）/ MR8 C 単純集合・フリードバーグ–ムチニク | B | **済（2026-12-22、comp:turing-reduction-basic.2（\see） への参照）** |
 | MR9 | 10 | 決定可能な言語の m 次数 | B | **済（2026-11-15）** |
 | US1 | 11 | ロジャーズの同型定理 | C | **済（2026-12-22、comp:acceptable-numbering, comp:acceptable-smn, comp:acceptable-to-standard, comp:acceptab）** |
@@ -740,11 +740,11 @@
 | US4 | 11 | 実現可能性トポス | D |  |
 | RT1 | 12 | q の計算可能性 | **A** | **済（2026-11-15）** |
 | RT2 | 12 | MIN_TM は無限 | **A** | **済（2026-11-15）** |
-| RT3 | 12 | 対角化・ローヴェア | C |  |
+| RT3 | 12 | 対角化・ローヴェア | C | **済（2026-12-22、cat:lawvere-fixed-point への参照）** |
 | RT4 | 12 | フォン・ノイマン | D |  |
 | MS1 | 13 | 部分関数のラムダ定義可能性 | C | **済（2026-12-22、logic:partial-computable-lambda, logic:partial-lambda-computable への参照）** |
 | MS2 | 13 | タグ系など | C |  |
-| MS3 | 13 | 計算量の模倣 | C |  |
+| MS3 | 13 | 計算量の模倣 | C | **済（2026-12-22、comp:multitape-time への参照）** |
 
 ### 05-geometry-topology/01-general-topology/05-advanced-properties（2026-11-15 の見直しで作成）
 
@@ -817,27 +817,27 @@
 | TR1 | 02 | Σn と有界論理式（n=1 は証明済み） | B | **済（2026-12-22、comp:hierarchy-arithmetic-formulas）** |
 | AH1 | 03 | 関数引数つきの算術的関係 | B | **済（2026-12-22、comp:functional-arithmetical-basic（comp:quantifier-absorption の証明の準備からも参照））** |
 | AH2 | 03 | 二階算術の ω モデルとの一致 | C |  |
-| AH3 | 03 | ショーンフィールドの木表示 | C |  |
-| AH4 | 03 | Π¹₁-CA₀ と ACA₀ の ω モデル | C |  |
+| AH3 | 03 | ショーンフィールドの木表示 | C | **済（2026-12-22、comp:shoenfield-tree）** |
+| AH4 | 03 | Π¹₁-CA₀ と ACA₀ の ω モデル | C | **一部（2026-12-22、comp:hyp-not-pi11ca）** |
 | AH5 | 03 | 新井の本の呼び名 | D |  |
 | BD1 | 04 | 計算可能順序数はべきで閉じる | B | **済（2026-12-22、comp:computable-ordinal-exponentiation（新しい節 comp:sec-bd-exponentiation））** |
 | BD2 | 04 | ε₀ は計算可能 | B | **済（2026-12-22、comp:epsilon0-computable）** |
-| BD3 | 04 | ハリソン順序 | C |  |
-| BD4 | 04 | ボールド体の有界性定理 | C |  |
+| BD3 | 04 | ハリソン順序 | C | **済（2026-12-22、comp:harrison-order）** |
+| BD4 | 04 | ボールド体の有界性定理 | C | **済（2026-12-22、comp:boldface-boundedness）** |
 | BD5 | 04 | 最小の許容順序数 | C |  |
-| BD6 | 04 | O の Π¹₁ 完全性 | C |  |
-| PW1 | 05 | ガンディの基底定理 | C |  |
-| PW2 | 05 | 超算術的な枝のない計算可能な木 | C |  |
+| BD6 | 04 | O の Π¹₁ 完全性 | C | **済（2026-12-22、comp:kleene-o-complete）** |
+| PW1 | 05 | ガンディの基底定理 | C | **済（2026-12-22、comp:gandy-basis）** |
+| PW2 | 05 | 超算術的な枝のない計算可能な木 | C | **済（2026-12-22、comp:kleene-tree-no-hyp）** |
 | PW3 | 05 | ボールド体の対応物 | C |  |
 | PW4 | 05 | 近藤–アディソンの一様化 | C |  |
 | PW5 | 05 | Σ¹₂ の前整列性 | C |  |
 | PW6 | 05 | 第 3 段より上の独立性 | C |  |
 | PW7 | 05 | Δ¹₁ 選択の反例 | B | **済（2026-11-18）** |
-| HY1 | 06 | O の Π¹₁ 完全性・スペクターの一意性 | C |  |
-| HY2 | 06 | ハリソン順序の擬階層 | C |  |
-| HY3 | 06 | スースリンの定理 | C |  |
-| HY4 | 06 | スペクター–ガンディ | C |  |
-| HY5 | 06 | HYP の最小 ω モデル | C |  |
+| HY1 | 06 | O の Π¹₁ 完全性・スペクターの一意性 | C | **済（2026-12-22、comp:spector-uniqueness）** |
+| HY2 | 06 | ハリソン順序の擬階層 | C | **一部（2026-12-22、comp:pseudo-hierarchy-not-hyp）** |
+| HY3 | 06 | スースリンの定理 | C | **済（2026-12-22、set:suslin-theorem を参照）** |
+| HY4 | 06 | スペクター–ガンディ | C | **済（2026-12-22、comp:spector-gandy）** |
+| HY5 | 06 | HYP の最小 ω モデル | C | **済（2026-12-22、comp:hyp-least-omega-model）** |
 | PT1 | 07 | Σ_n と有界論理式 | C | **済（2026-12-22、comp:hierarchy-arithmetic-formulas（TR1 で証明したもの） への参照）** |
 | PT2 | 07 | 相対化されたポストの定理 | B | **済（2026-12-22、comp:relativized-hierarchy, comp:relativized-hierarchy-basic, comp:post-theorem-）** |
 | FM1 | 08 | サックスの稠密性定理と無限損傷法 | C |  |
@@ -875,7 +875,7 @@
 | TC7 | 01 | 剰余の計算時間 | **A** | **済（2026-11-18）** |
 | NP1 | 02 | P 対 NP | D |  |
 | NP2 | 02 | NP=coNP | D |  |
-| NP3 | 02 | ラドナー（15 で証明）/ NP4 C ベイカー–ギル–ソロヴェイ（証明済み）/ NP5 C フェイギン | C |  |
+| NP3 | 02 | ラドナー（15 で証明）/ NP4 C ベイカー–ギル–ソロヴェイ（証明済み）/ NP5 C フェイギン | C | **済（2026-12-22、comp:ladner, comp:bgs-equal, comp:bgs-separate への参照）** |
 | NP6 | 02 | 2SAT の (⇒) | B | **済（2026-11-18）** |
 | NP7 | 02 | CNF の指数的な長さ | B | **済（2026-11-18）** |
 | NPC1 | 03 | 3COLOR は NP 完全 | B | **済（2026-12-22、comp:or-gadget, comp:3color-complete）** |
@@ -884,8 +884,8 @@
 | SP1 | 04 | サヴィッチの構成可能性の仮定 | B | **済（2026-12-22、comp:savitch-general）** |
 | SP2 | 04 | f≥log n のサヴィッチ（05 で扱う）/ SP3 B SAT の値を線形領域で | C | **済（2026-12-22、SP3 の部分は 18-more-np-complete で証明）** |
 | SP4 | 04 | 2 乗の改善は未解決 | D |  |
-| SP5 | 04 | 一般化ゲームの PSPACE 困難性 | C |  |
-| SP6 | 04 | 時間階層（06 で証明）/ SP7 C 交互ゲームの PSPACE 完全性 | C |  |
+| SP5 | 04 | 一般化ゲームの PSPACE 困難性 | C | **済（2026-12-22、comp:geography, comp:geography-complete）** |
+| SP6 | 04 | 時間階層（06 で証明）/ SP7 C 交互ゲームの PSPACE 完全性 | C | **済（2026-12-22、comp:time-hierarchy への参照）** |
 | LG1 | 05 | 2SAT の含意グラフの (⇒) | **A** | **済（2026-11-18）** |
 | LG2 | 05 | NSPACE=coNSPACE の要点 | B | **済（2026-11-18）** |
 | LG3 | 05 | クロダ・ラインゴールド・イマーマン–ヴァルディ | C |  |
@@ -903,7 +903,7 @@
 | ALT3 | 09 | PH=PSPACE は未解決 | D |  |
 | IP1 | 10 | ベルトランの仮説の置き換え | **A** | **済（2026-11-18）** |
 | IP2 | 10 | IP の誤りの縮小 | B | **済（2026-12-22、comp:ip-amplification）** |
-| IP3 | 10 | プラットの証明書 | C |  |
+| IP3 | 10 | プラットの証明書 | C | **済（2026-12-22、comp:lucas-test, comp:pratt-table, comp:pratt-sound-complete, comp:primes-in-np）** |
 | IP4 | 10 | ゴールドワッサー–シプサー | C |  |
 | IP5 | 10 | MIP=NEXP | C |  |
 | IP6 | 10 | PCP 定理との関係 | D |  |
@@ -914,7 +914,7 @@
 | PAR4 | 11 | P 完全な問題 | C |  |
 | PAR5 | 11 | 割り算と行列式は NC | C |  |
 | PAR6 | 11 | NC=P は未解決 | D |  |
-| AC1 | 12 | MAX-CUT の NP 完全性 | C |  |
+| AC1 | 12 | MAX-CUT の NP 完全性 | C | **済（2026-12-22、comp:nae3sat, comp:nae3sat-complete, comp:maxcut-complete）** |
 | AC2 | 12 | 重み付き局所探索 | D |  |
 | AC3 | 12 | mult の候補性 | D |  |
 | AC4 | 12 | 一方向関数から共通鍵暗号 | C |  |
@@ -1249,11 +1249,11 @@
 
 | # | ページ | 主張 | 区分 | 状態 |
 |---|---|---|---|---|
-| RW1 | 01, 19, 20 | パリクの定理（IΔ₀ ⊬ exp）。指数関数のグラフの有界論理式による定義と IΔ₀ での再帰式は 2026-12-11 に 13 で証明（pt:id0-exp） | C | パリクの定理は知られている、と記述 |
-| RW2 | 01, 19, 20, 30 | EA の証明可能全域関数＝初等関数、EA ⊊ IΣ₁、EA で D1〜D3・形式化された Σ 完全性・第二不完全性定理 | C | 知られている、と記述 |
-| RW3 | 01, 19, 20 | PA の定理＝⋃IΣₙ の定理、IΣₙ の階層は真に増える、IΣ₁ は Σ₂ 帰納法を証明しない | C |  |
-| RW4 | 19, 20 | IΔ₀ 上で IΣ₁ ≡ IΠ₁ ≡ LΣ₁ ≡ LΠ₁（片向きは本文で証明）、IΔ₀ ⊬ BΣ₁、IΔ₀+BΣ₁ ⊬ IΣ₁（hypcheck の反例の根拠） | C |  |
-| RW5 | 07, 23, 24 | IΣ₁ で全域性が証明できる Σ 定義の関数＝原始再帰関数（片向きは本文で証明） | C |  |
+| RW1 | 01, 19, 20 | パリクの定理（IΔ₀ ⊬ exp）。指数関数のグラフの有界論理式による定義と IΔ₀ での再帰式は 2026-12-11 に 13 で証明（pt:id0-exp） | C | パリクの定理は知られている、と記述 **済（2026-12-22、pt:fa-parikh, pt:fa-id0-not-exp）** |
+| RW2 | 01, 19, 20, 30 | EA の証明可能全域関数＝初等関数、EA ⊊ IΣ₁、EA で D1〜D3・形式化された Σ 完全性・第二不完全性定理 | C | 知られている、と記述 **一部（2026-12-22、pt:fa-id0-isigma1。EA の全域関数は未証明）** |
+| RW3 | 01, 19, 20 | PA の定理＝⋃IΣₙ の定理、IΣₙ の階層は真に増える、IΣ₁ は Σ₂ 帰納法を証明しない | C | **一部（2026-12-22、pt:fa-pa-union。階層の真の増加は未証明）** |
+| RW4 | 19, 20 | IΔ₀ 上で IΣ₁ ≡ IΠ₁ ≡ LΣ₁ ≡ LΠ₁（片向きは本文で証明）、IΔ₀ ⊬ BΣ₁、IΔ₀+BΣ₁ ⊬ IΣ₁（hypcheck の反例の根拠） | C | **一部（2026-12-22、pt:fa-induction-equivalence）** |
+| RW5 | 07, 23, 24 | IΣ₁ で全域性が証明できる Σ 定義の関数＝原始再帰関数（片向きは本文で証明） | C | **済（2026-12-22、pt:fa-parsons）** |
 | RW6 | 04, 06 | R の Σ 完全性・表現可能性・対角化定理・本質的決定不能性 | B | 済（2026-12-11。pt:r-sigma-completeness, pt:r-representability, pt:r-diagonal-lemma, pt:r-essential-undecidability） |
 | RW7 | 04 | IΔ₀ ⊢ ∀x ¬x<x などの順序の事実の一部 | B | 済（12 で証明済み。03・04 に「知られている」の記述は残っていない、2026-12-11 確認） |
 | RW8 | 12 | IΣ₁・PA の公理の述語、pt:syntax-correct.1 の全場合 | B | 済（2026-12-11。pt:axiom-predicate-induction：ちょうど定める・場合分けの論理式・N で Δ で決定可能。原始再帰性は主張していない） |
@@ -1634,7 +1634,7 @@
 | CF1 | 05 | set:finite-fragment-absoluteness（絶対性の結果は ZF−P の有限個の公理で足りる）。証明は個々の証明を見直すメタの確認の要点 | A | 済（2026-12-05。要点の証明あり。メタの主張なので一つの形式的な証明にはならない） |
 | CF2 | 05 | 置換公理を除いた ZF のもとで、反映の図式（推移的集合の形）と置換公理は同値 | B | 済（2026-12-05。補足に証明） |
 | CF3 | 05 | Kunen 演習 10：ある文 θ が R(β) について絶対的なら β=ω_β | B | 残 **済（2026-12-22、set:theta-aleph-fixed-point, set:aleph-fixed-points-unbounded）** |
-| CF4 | 05 | NBG は有限公理化でき、ZF の保存拡大 | C | 残 |
+| CF4 | 05 | NBG は有限公理化でき、ZF の保存拡大 | C | 残 **済（2026-12-22、set:nbg-conservative）** |
 | CF5 | 05 | ZFC が無矛盾なら ZFC は ZFC の集合モデルの存在を証明できない（導入。CF9 と同じ） | C | 残（\see） **済（2026-12-22、pt:zf-no-self-model）** |
 | CF6 | 06 | 証明の相対解釈（set:interpretation-proof）の有限的な証明（一般の M,E での導出の書き換え。E=∈ の場合は set:relativized-derivation で済） | B | 残 **済（2026-12-22、set:interpretation-derivation-finitary）** |
 | CF7 | 06 | 形式化された構文論・充足関係と、ZF での完全性定理（set:formalized-semantics） | C | 残 **済（2026-12-22、pt:zf-con, pt:zf-completeness）** |
@@ -1772,16 +1772,16 @@
 | SK2 | 01 | 体上の有限生成代数どうしの代数の準同型で、極大イデアルの逆像は極大（零点定理） | B | 残す（remark。零点定理は前提の系列 ag-varieties） **済（2026-12-22、ag:maximal-preimage-finite-type）** |
 | SK3 | 01 | 体上有限生成代数なら、選択公理を使う箇所の多くは零点定理で避けられる | B | 残す（hypcheck の注意） **済（2026-12-22、ag:fg-algebra-choice-free, ag:spec-fg-choice-free）** |
 | SK4 | 01 | Spec Z[x] の分類で使う、原始的既約多項式の生成する主イデアルが Q[x] 側の素イデアルの縮約になる（ガウスの補題） | B | 残す（解答の中で名前で引用。ラベル未付与） **済（2026-12-22、（解答内））** |
-| SK5 | 01 | 閉点と既約成分は準素分解で計算できる | C | 残す（ag:page-affine-sets の補足へ） |
+| SK5 | 01 | 閉点と既約成分は準素分解で計算できる | C | 残す（ag:page-affine-sets の補足へ） **一部（2026-12-22、ring:primary-decomposition, ring:embedded-prime, ag:spec-topology への参照）** |
 | SK6 | 01 | ゲルファント双対性（コンパクトハウスドルフ空間と可換 C* 環） | C | 残す（高い視点） **済（2026-12-22、fa:gelfand-ck, fa:commutative-gelfand-naimark への参照）** |
-| SK7 | 02 | 代数閉体上の多様体 V から t(V) へのスキーム化、関手 t は充満忠実 | C | 残す（本文は「知られている」。アフィンの場合は ag:morphisms-coordinate-rings と比較） |
+| SK7 | 02 | 代数閉体上の多様体 V から t(V) へのスキーム化、関手 t は充満忠実 | C | 残す（本文は「知られている」。アフィンの場合は ag:morphisms-coordinate-rings と比較） **済（2026-12-22、ag:t-space-topology, ag:t-affine, ag:t-variety-scheme, ag:t-morphism-properties, ag:t-full）** |
 | SK8 | 02 | X↦h_X は充満忠実で、スキームはアフィン開被覆をもつザリスキ層として特徴づけられる | B（充満忠実）／C（特徴づけ） | 残す（「知られている」） **済（2026-12-22、ag:functor-of-points-fully-faithful）** |
 | SK9 | 02 | 有限表示の環なら、射は生成元の像と関係式で決まる | B | 残す（多項式環と剰余環の普遍性からただちに。問題の解答で同じ議論をしている） **済（2026-12-22、ag:morphisms-to-finite-presentation）** |
 | SK10 | 02 | エタール位相などで局所的にスキームな関手として代数空間・代数的スタックに一般化される | D | 残す（「知られている」） |
 | SK11 | 02 | アフィンスキームの主開集合 $D(f)$ は局所環付き空間として $\operatorname{Spec}A_{f}$ と同型（開部分スキームがスキームであること） | A | 証明済み（2026-12-05、定義の段落） |
 | SK12 | 02 | 主開集合の基底の上の層の射は、層の射に一意に延びる | A | 証明済み（2026-12-05、ag:morphisms-to-affine Step 3） |
 | SK13 | 03 | アフィンスキームの閉部分スキームはすべて Spec A/I の形 | C | 後のページ ag:closed-subschemes-affine（\see） **済（2026-12-22、既に参照あり への参照）** |
-| SK14 | 03 | 一般のスキームの閉集合に被約誘導構造がただ一つ入る | C | 残す（本サイト未収録。アフィンは本文） |
+| SK14 | 03 | 一般のスキームの閉集合に被約誘導構造がただ一つ入る | C | 残す（本サイト未収録。アフィンは本文） **済（2026-12-22、ag:vanishing-ideal-sheaf, ag:reduced-induced-structure）** |
 | SK15 | 03 | 有限表示の射についての極限の議論（EGA IV 第 8 節） | C | 残す（「知られている」） |
 | SK16 | 03 | 完全体上では被約と幾何的に被約が一致する | B | 残す（本文は「知られている」。体の側は fld:perfect-separably-generated） **済（2026-12-22、ag:tensor-separable-reduced, ag:perfect-geometrically-reduced）** |
 | SK17 | 03 | 優秀環：体・Z・完備ネーター局所環は優秀で、優秀環上有限型は優秀（EGA IV 第 7.8 節） | C | 残す（「知られている」） |
@@ -1799,7 +1799,7 @@
 | SN7 | 04 | SGA 4 の Rf_! の定義に永田のコンパクト化を使う／EGA I（1960）の前スキームと 1971 年版の用語の変更 | D | 残 |
 | SN8 | 04 | 一般の A で P^n_A → Spec A が普遍的に閉（中山の補題による証明） | B | 残 **済（2026-12-22、ag:projective-space-proper）** |
 | SN9 | 04 | 実効的な零点定理（次数の評価） | C | 残 |
-| SN10 | 04 | 「コンパクト連結複素多様体上の正則関数は定数」（似た定理） | C（複素解析） | 残 |
+| SN10 | 04 | 「コンパクト連結複素多様体上の正則関数は定数」（似た定理） | C（複素解析） | 残 **済（2026-12-22、symp:complex-manifold, cx:scv-maximum-principle, cx:scv-identity-theorem への \see への参照）** |
 | SN11 | 04 | 局所整域なら付値環でなくても一意性が成り立つ（hypcheck） | B（同じ証明で済むと本文に書いてある） | 本文で根拠あり **済（2026-12-22、ag:valuative-separated-local-domain）** |
 | SN12 | 05 | 一般の O_X 加群ではアフィン上でも Γ が完全でない | B（反例の構成） | 残 **済（2026-12-22、ag:gamma-not-exact-non-qc）** |
 | SN13 | 05 | 一般のスキームで閉部分スキーム ⇔ 準連接なイデアル層 | B（アフィンの定理を貼り合わせる。1 ページ程度） | 残 **済（2026-12-22、ag:closed-subschemes-ideal-sheaves）** |
@@ -1808,7 +1808,7 @@
 | SN16 | 05 | ガブリエルの再構成定理（とその拡張） | C | 残 |
 | SN17 | 05 | セール FAC（1955）・岡・カルタンの歴史 | D | 残 |
 | SN18 | 05 | スワンの定理／アフィン上の局所自由層と有限生成射影加群の対応 | C／B | 残 **済（2026-12-22、ag:locally-free-projective-affine）** |
-| SN19 | 05 | 加群の圏はザリスキ位相についてスタック（高い視点） | C | 残 |
+| SN19 | 05 | 加群の圏はザリスキ位相についてスタック（高い視点） | C | 残 **済（2026-12-22、ag:sheaf-gluing, ag:qc-gluing）** |
 | SN20 | 06 | 次数付き加群の層 $\widetilde{M}$ の茎と $D_{+}(f)$ 上の形、準連接性（ねじれ層の性質の証明が依存） | A | 済（2026-12-05、補題 ag:graded-tilde-local） |
 | SN21 | 06 | A=k のとき Proj k[x] の閉点 ⇔ P^n の点、射影多様体 ⇔ Proj S/p の閉点 | B（零点定理） | 残 **済（2026-12-22、ag:projective-space-closed-points）** |
 | SN22 | 06 | S が S₁ の有限個で生成されれば Proj S → Spec S₀ は固有 | B（SN2 による） | 残 **済（2026-12-22、ag:proj-proper）** |
@@ -1837,12 +1837,12 @@
 | SO16 | 08 | グロタンディークの消滅定理 | C | 残 **一部（2026-12-22、ag:projective-vanishing-dimension）** |
 | SO17 | 08 | $\mathbb{P}^{r}_{A}$ のコホモロジー (b)(c)(d)（$r=1$ の (c) は ag:cohomology-p1 で証明済み） | C | **済（2026-12-22、後の系列の ag:cohomology-projective-space への参照）** |
 | SO18 | 08 | セールの FAC（1955 年）とグロタンディークの東北論文（1957 年）の内容 | D | 残 |
-| SO19 | 08 | セールのアフィン性の判定法 | C | 残 |
+| SO19 | 08 | セールのアフィン性の判定法 | C | 残 **済（2026-12-22、ag:noetherian-closed-point, ag:affine-criterion-generators, ag:serre-affineness-criterion）** |
 | SO20 | 08 | ハーツホーンはアフィン上の消滅にネーター性を仮定する（hypcheck） | D | 残 |
-| SO21 | 08 | 射影的スキーム上の連接層のセールの有限性・消滅定理（補足） | C | 残 |
+| SO21 | 08 | 射影的スキーム上の連接層のセールの有限性・消滅定理（補足） | C | 残 **済（2026-12-22、ag:serre-finiteness）** |
 | SO22 | 08 | カルタンの定理 B、GAGA（補足） | C | 残 |
 | SO23 | 08 | 計算機代数では次数付き加群の局所コホモロジーとして計算する（補足） | D | 残 |
-| SO24 | 09 | (F1) セールの有限性定理（射影的スキーム上の連接層） | C | 残（リーマン–ロッホの仮定として明示。本文が依存するが重い） |
+| SO24 | 09 | (F1) セールの有限性定理（射影的スキーム上の連接層） | C | 残（リーマン–ロッホの仮定として明示。本文が依存するが重い） **済（2026-12-22、ag:serre-finiteness）** |
 | SO25 | 09 | (F2) 曲線上で $q\ge2$ のコホモロジーが消える（グロタンディークの消滅定理） | C | 残（同上） **済（2026-12-22、ag:projective-vanishing-dimension への参照）** |
 | SO26 | 09 | (F3) $H^{0}(X,\mathcal{O}_{X})=k$ | A | 済（2026-12-05、ag:curve-global-functions で (F1) から導いた） |
 | SO27 | 09 | セール双対性、$\ell(K_{X})=g$、$\deg K_{X}=2g-2$ | C | 残 **一部（2026-12-22、ag:serre-duality-projective-space）** |
