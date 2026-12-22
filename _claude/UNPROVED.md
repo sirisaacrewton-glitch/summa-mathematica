@@ -587,7 +587,7 @@
 | B10-3 | 10 | ツォルンの補題の歴史 | D |  |
 | B10-4 | 10 | DC との同値 | B | **済（2026-12-22、set:dc-maximal-or-chain）** |
 | B10-5 | 10 | テューキーの補題 | B | **済（2026-12-22、set:finite-character, set:tukey）** |
-| B10-6 | 10 | チコノフと AC・BPI | C | **一部（2026-12-22、top:tychonoff-hausdorff, top:tychonoff-hausdorff-implies-ul, set:bpi-implies-ul, set:halpe）** |
+| B10-6 | 10 | チコノフと AC・BPI | C | **一部（2026-12-22、top:tychonoff-hausdorff, top:tychonoff-hausdorff-implies-ul, set:bpi-implies-ul, set:halpe）** **UL ⇒ BPI も済（2026-12-22 追記、set:ul-implies-bpi）。ハルパーン＝レヴィは残る** |
 | B10-7 | 10 | 基底の存在 ⇒ AC | C |  |
 | B10-8 | 10 | 極大イデアル ⇒ AC | C |  |
 | B10-9 | 10 | ゲーデル・コーエン | C | **済（2026-12-22、set:con-zf-not-ac）** |
@@ -603,7 +603,7 @@
 | CE6 | 11 | 集合の形の GCH は AC を導く（別ページ候補）/ CE8 B 済 強極限基数の形 | B | **済（2026-12-22、set:power-out-of-sum, set:gch-implies-ac）** |
 | CF1 | 12 | フェファーマン＝レヴィ、ギティク | C |  |
 | CF2 | 12 |  | D |  |
-| CF3 | 12 | 到達不能基数の存在は証明不能 | C | |
+| CF3 | 12 | 到達不能基数の存在は証明不能 | C | **済（2026-12-22 追記、set:inaccessible-set-model, set:inaccessible-not-provable）** |
 | CF5 | 12 | L の中で弱到達不能は強到達不能 | C | **済（2026-12-22、set:inaccessible-in-l, set:con-weak-strong-inaccessible, set:con-ma-weakly-inaccessible, s への参照）** |
 | KO1 | 13 | ラッセルの靴下 | C | **一部（2026-12-22、ZFA 版は set:russell-socks。ZF 版は未証明）** |
 | KO2 | 13 | イーストンの定理（強制法の系列で証明済み）/ KO3 C 2^ℵ0 の可能な値 | C | **済（2026-12-22、set:easton-theorem への参照）** |
@@ -1016,7 +1016,7 @@
 | CA4 | 01 | ETCS・メタ圏 | D |  |
 | CF1 | 02 | 特異ホモロジーの関手性 | C | **済（2026-12-22、既に参照あり（以前の作業） への参照）** |
 | CF2 | 02 | 有限次元で ι_V が同型 | B | **済（2026-12-22、（例の中。新ラベルなし））** |
-| CF3 | 02 | det の乗法性 | C | **済（2026-12-22、既に参照あり（以前の作業） への参照）** |
+| CF3 | 02 | det の乗法性 | C | **済（2026-12-22、既に参照あり（以前の作業） への参照）** **済（2026-12-22 追記、set:inaccessible-set-model, set:inaccessible-not-provable）** |
 | CF4 | 02 | 充満忠実かつ本質的全射なら圏同値（後で証明済み）/ CF5 B 分裂エピと選択公理 | C | **済（2026-12-22、既に参照あり（以前の作業） への参照）** |
 | CX1 | 03 | 2 圏と Cat | C | **済（2026-12-22、既に参照あり（以前の作業） への参照）** |
 | CX2 | 03 | Cat はデカルト閉 | C | **済（2026-12-22、既に参照あり（以前の作業） への参照）** |
