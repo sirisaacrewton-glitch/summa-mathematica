@@ -639,7 +639,7 @@
 | LT3 | 05 | 素朴な手続きは二重指数時間 | B | **済（2026-11-14）** |
 | LT4 | 05 | 帰属 | D |  |
 | LT5 | 05 | ビュッヒ受理条件との関係 | D | **済（2026-12-22、model:buchi-automaton）** |
-| CT1 | 06 | CTL は EXPTIME 完全 | C | **一部（2026-12-22、EXPTIME 困難性 logic:ctl-exptime-hard のみ）** |
+| CT1 | 06 | CTL は EXPTIME 完全 | C | **済（2026-12-22、logic:ctl-exptime-complete）** |
 | CT2 | 06 | 有限モデルの状態数の評価（別ページ候補）/ CT3 B AFGp と同値な CTL の論理式はない（数ページ、別ページ候補）/ CT4 C CTL* は 2EXPTIME 完全 | B | **済（2026-12-22、logic:ctl-model-size）** |
 | CT5 | 06 | 帰属 | D |  |
 | CT6 | 06 | 直感の説明 | D |  |
