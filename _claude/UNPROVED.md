@@ -75,7 +75,7 @@
 | HE2 | L185 実解析性の補足 | 熱方程式の解は $t$ について実解析的とは限らない（ティホノフの例） | B | 冪級数の構成、2–3p | 正しい（GH4 と同じ例） **済（2026-12-22、pde:heat-tychonoff への参照）** |
 | HE3 | L185 同 | 実解析的な係数の楕円型方程式の解は実解析的 | C | 楕円型の正則性理論 | 正しい **一部（2026-12-22、ポアソン方程式と定数係数の場合 pde:an-constant-elliptic-analytic。一般の場合は事実のまま）** |
 | HE4 | L233 ハルナックの補足 | 球での明示的なハルナックの定数 $\frac{R^{n-2}(R\mp|x|)}{(R\pm|x|)^{n-1}}$ | B | 球のポアソン積分（予告の「基本解とグリーン関数」のページ）、1p | 正しい **済（2026-12-22、pde:prob-gf-sharp-harnack への参照）** |
-| HE5 | L233 同 | 有界可測な係数でもハルナック（モーザー、クリロフ–サファノフ） | C | — | 正しい |
+| HE5 | L233 同 | 有界可測な係数でもハルナック（モーザー、クリロフ–サファノフ） | C | — | 正しい **一部（2026-12-22、発散形 pde:moser-harnack。非発散形のクリロフ–サファノフは未証明）** |
 | HE6 | L274 収束の hypcheck | 調和多項式の列で、各点で収束するが極限が連続でないものがある（ルンゲ） | **A2** | ルンゲの定理（cx:runge 未定義）、3p | 正しい。代わりの簡単な例があれば A2 を外せる。**済（2026-11-13、pde:harmonic-pointwise-limit。ルンゲの代わりに整関数 E を具体的に構成）** |
 | HE7 | L280 収束の補足 | 一様に有界な調和関数の族は広義一様収束する部分列をもつ（「細部は略す」） | B | pde:derivative-estimates、top:ascoli-classical、0.5p | 正しい **済（2026-12-22、pde:harmonic-montel）** |
 
@@ -816,7 +816,7 @@
 | LT6 | 01 | ゲーデル数と文字列の変換 | B | **済（2026-12-22、comp:godel-string-conversion（comp:arithmetic-undecidable の証明と hypcheck から参照））** |
 | TR1 | 02 | Σn と有界論理式（n=1 は証明済み） | B | **済（2026-12-22、comp:hierarchy-arithmetic-formulas）** |
 | AH1 | 03 | 関数引数つきの算術的関係 | B | **済（2026-12-22、comp:functional-arithmetical-basic（comp:quantifier-absorption の証明の準備からも参照））** |
-| AH2 | 03 | 二階算術の ω モデルとの一致 | C |  |
+| AH2 | 03 | 二階算術の ω モデルとの一致 | C | **済（2026-12-22、comp:analytical-second-order-formulas（新しい節 comp:sec-ah-second-order））** |
 | AH3 | 03 | ショーンフィールドの木表示 | C | **済（2026-12-22、comp:shoenfield-tree）** |
 | AH4 | 03 | Π¹₁-CA₀ と ACA₀ の ω モデル | C | **一部（2026-12-22、comp:hyp-not-pi11ca）** |
 | AH5 | 03 | 新井の本の呼び名 | D |  |
@@ -828,9 +828,9 @@
 | BD6 | 04 | O の Π¹₁ 完全性 | C | **済（2026-12-22、comp:kleene-o-complete）** |
 | PW1 | 05 | ガンディの基底定理 | C | **済（2026-12-22、comp:gandy-basis）** |
 | PW2 | 05 | 超算術的な枝のない計算可能な木 | C | **済（2026-12-22、comp:kleene-tree-no-hyp）** |
-| PW3 | 05 | ボールド体の対応物 | C |  |
+| PW3 | 05 | ボールド体の対応物 | C | **一部（2026-12-22、ルジンの分離 set:lusin-separation。相対化・余解析的前整列・クラトフスキーの簡約は未証明）** |
 | PW4 | 05 | 近藤–アディソンの一様化 | C |  |
-| PW5 | 05 | Σ¹₂ の前整列性 | C |  |
+| PW5 | 05 | Σ¹₂ の前整列性 | C | **済（2026-12-22、comp:gamma-norm, comp:plus-tree-comparison, comp:pi11-norm-functional, comp:sigma12-prewel）** |
 | PW6 | 05 | 第 3 段より上の独立性 | C |  |
 | PW7 | 05 | Δ¹₁ 選択の反例 | B | **済（2026-11-18）** |
 | HY1 | 06 | O の Π¹₁ 完全性・スペクターの一意性 | C | **済（2026-12-22、comp:spector-uniqueness）** |
@@ -843,7 +843,7 @@
 | FM1 | 08 | サックスの稠密性定理と無限損傷法 | C |  |
 | FM2 | 08 | ポストの問題の史実 | D |  |
 | LS1 | 09 | 高集合・low_n の階層 | D |  |
-| LS2 | 09 | 低基底定理と WKL₀ の ω モデル | C |  |
+| LS2 | 09 | 低基底定理と WKL₀ の ω モデル | C | **済（2026-12-22、comp:low-wkl-ideal（新しい節 comp:sec-lb-low-ideal））** |
 | LS3 | 09 | デッカーの帰属 | D |  |
 | CR1 | 10 | 詰め物による単射性 | B | **済（2026-12-22、comp:smn-injective, comp:parametrized-recursion-injective, comp:creative-one-com への参照）** |
 | CR2 | 10 | カントール–ベルンシュタインとの類似 | D |  |
@@ -894,9 +894,9 @@
 | HI2 | 06 | PH⊆PSPACE | B | **済（2026-11-18）** |
 | HI3 | 06 | ギャップ定理・非決定性の時間階層・フューラー・自然な証明と代数化の壁 | C |  |
 | PQ1 | 07 | 誤り確率 1/2−1/p(n) | B | **済（2026-11-18）** |
-| PQ2 | 07 | BQP の定義の一致・一般のゲート・測定の遅延・ショア・グローヴァー・BBBV・インパリアッツォ–ウィグダーソン・AKS | C |  |
+| PQ2 | 07 | BQP の定義の一致・一般のゲート・測定の遅延・ショア・グローヴァー・BBBV・インパリアッツォ–ウィグダーソン・AKS | C | **一部（2026-12-22、acs:grover-success, acs:grover-lower-bound, acs:factoring-reduction）** |
 | PQ3 | 07 | 未解決の問題 | D |  |
-| CI1 | 08 | ルパノフ・パリティと AC⁰・ラズボロフ・カープ–リプトン | C |  |
+| CI1 | 08 | ルパノフ・パリティと AC⁰・ラズボロフ・カープ–リプトン | C | **一部（2026-12-22、ルパノフ型の上界 comp:lupanov-upper-bound。パリティと AC⁰ は未証明）** |
 | CI2 | 08 | NP⊄P/poly は未解決 | D |  |
 | ALT1 | 09 | 有限分岐で枝が有限な木 | B | **済（2026-11-18）** |
 | ALT2 | 09 | PH=PSPACE なら崩壊 | B | **済（2026-11-18）** |
@@ -918,12 +918,12 @@
 | AC2 | 12 | 重み付き局所探索 | D |  |
 | AC3 | 12 | mult の候補性 | D |  |
 | AC4 | 12 | 一方向関数から共通鍵暗号 | C |  |
-| AC5 | 12 | RSA の鍵生成 | C |  |
+| AC5 | 12 | RSA の鍵生成 | C | **済（2026-12-22、comp:erdos-prime-interval, comp:n-bit-primes, comp:coprime-proportion, comp:modular-invers）** |
 | AC6 | 12 | 近似困難性 | C |  |
 | AC7 | 12 | HILL | C |  |
 | AC8 | 12 | P≠NP と一方向関数 | D |  |
 | AC9 | 12 | NP⊆BPP なら一方向関数はない | B | **済（2026-11-18）** |
-| AC10 | 12 | シャノン・ケーニヒ | C |  |
+| AC10 | 12 | シャノン・ケーニヒ | C | **済（2026-12-22、K\）** |
 | PB1 | 13 | ベルトランの仮説（本文は依存しなくなった。補足の有限体版の注記のみ。別ページ候補）/ PB2 C 非証人は 1/4 以下（ラビン、モニエ）/ PB3 C AKS | B | **済（2026-12-22、comp:prime-in-square-range（ベルトランの仮説の代わりに、10 ページの既存の補題「N と N² の間の素数」で足りることを示し、参照に への参照）** |
 | PB4 | 13 | 分岐プログラムの同値性は coNP 完全 | B | **済（2026-11-18）** |
 | PB5 | 13 | L は分岐プログラムで模倣できる | B | **済（2026-11-18）** |
