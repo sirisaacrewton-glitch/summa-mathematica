@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1 次元の有限要素法 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/05-finite-elements/03-one-dimensional.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 1 次元の有限要素法 {#num:page-fem-1d keywords="piecewise linear finite elements on an interval, hat functions, element stiffness and mass matrices and assembly, tridiagonal stiffness matrix (1/h) tridiag(-1, 2, -1), eigenvalues (4/h) sin^2(j pi h/2) and condition number cot^2(pi h/2) ~ 4/(pi h)^2, discrete Dirichlet eigenvalues (6/h^2)(1 - cos)/(2 + cos), Rayleigh-Ritz upper bound, nodal exactness of the Galerkin solution for -(u')' via Green's function, H^1 error O(h) and L^2 error O(h^2) by a one-dimensional duality argument"}
+
+一般の次元の誤差解析に入る前に、区間 $(0,1)$ の上の区分 1 次の有限要素法を、すべて具体的に計算する。剛性行列は 3 重対角で、一様な分割では固有値と条件数が正確に求まり、条件数が分割の幅 $h$ について $h^{-2}$ の速さで増えることがわかる。誤差については、$H^{1}$ ノルムで $O(h)$、$L^{2}$ ノルムで $O(h^{2})$ を示す。後者の証明は、双対問題を使うアウビン–ニッチェの議論（\see{num:aubin-nitsche}）の 1 次元版である。係数が定数の場合には、ガレルキン解が節点で厳密解と一致するという 1 次元に特有の現象も示す。
+
+## 記法と定義の確認 {#num:sec-fd-notation}
+
+::: notation
+- $I=(0,1)$、分割 $0=x_{0}<x_{1}<\dots<x_{N}=1$（$N\ge2$）、$I_{k}\defeq[x_{k-1},x_{k}]$、$h_{k}\defeq x_{k}-x_{k-1}$、$h\defeq\max_{k}h_{k}$ とする。区間は 1 単体なので、これは $d=1$ の単体分割（\ref{num:triangulation}）で、$V_{h}\defeq V_{h,0}^{1}$ は $[0,1]$ 上の連続な折れ線で両端で $0$ のものの全体である（\ref{num:lagrange-space}）。\ref{num:lagrange-conforming} から $V_{h}\subseteq H_{0}^{1}(I)$。
+- 内部の節点 $x_{i}$（$1\le i\le N-1$）の基底関数（**帽子関数**）$\varphi_{i}$ は、$\varphi_{i}(x_{j})=\delta_{ij}$ となる折れ線で、$I_{i}$ で $(x-x_{i-1})/h_{i}$、$I_{i+1}$ で $(x_{i+1}-x)/h_{i+1}$、それ以外で $0$ である（\ref{num:lagrange-nodal-basis}）。
+- $H^{1}(I)$ の関数は $[0,1]$ 上の絶対連続な代表元をもち（\ref{fa:sobolev-one-dimension}）、$H_{0}^{1}(I)$ の関数ではそれが両端で $0$ である（\ref{fa:ex-et-2}）。以下、$H^{1}(I)$ の関数をこの代表元と同一視する。$u\in H_{0}^{1}(I)$ について $\norm u_{L^{2}}\le\frac1\pi\norm{u'}_{L^{2}}$（\ref{fa:prob-cp-poincare-1d}）。
+- **節点補間** $I_{h}v\defeq\sum_{i=1}^{N-1}v(x_{i})\varphi_{i}$（$v\in H_{0}^{1}(I)$）は、節点で $v$ と一致する $V_{h}$ の元である。
+- **選択公理**：このページの議論の中で新たに選ぶところはない。弱解の存在（ラックス–ミルグラムの定理）を通して、関数解析の系列で述べた範囲に依存する。
+:::
+
+## 剛性行列と質量行列 {#num:sec-fd-matrices}
+
+::: proposition 要素行列と組み立て {#num:fem1d-assembly keywords="element stiffness matrix (1/h_k)[[1,-1],[-1,1]] and element mass matrix (h_k/6)[[2,1],[1,2]] on each subinterval; global matrices are sums of element contributions; for a(u,v) = int u'v' the stiffness matrix is tridiagonal with K_ii = 1/h_i + 1/h_{i+1}, K_{i,i+1} = -1/h_{i+1}; mass matrix M_ii = (h_i + h_{i+1})/3, M_{i,i+1} = h_{i+1}/6" index="要素剛性行列|ようそごうせいぎょうれつ, 組み立て（有限要素法）|くみたてゆうげんようそほう"}
+$a(u,v)\defeq\int_{0}^{1}u'v'\,dx$ とし、$K_{ij}\defeq a(\varphi_{j},\varphi_{i})$、$M_{ij}\defeq\int_{0}^{1}\varphi_{j}\varphi_{i}\,dx$（$1\le i,j\le N-1$）とする。
+1. 小区間 $I_{k}$ の上の 2 つの 1 次関数 $\frac{x_{k}-x}{h_{k}}$、$\frac{x-x_{k-1}}{h_{k}}$ について、$I_{k}$ での導関数の積の積分と関数の積の積分を並べた行列（**要素剛性行列**と**要素質量行列**）は、それぞれ
+$$
+K^{(k)}=\frac1{h_{k}}\begin{pmatrix}1&-1\\-1&1\end{pmatrix},\qquad M^{(k)}=\frac{h_{k}}6\begin{pmatrix}2&1\\1&2\end{pmatrix}
+$$
+である。
+2. $K$ と $M$ は 3 重対角で、$K_{ii}=\frac1{h_{i}}+\frac1{h_{i+1}}$、$K_{i,i+1}=K_{i+1,i}=-\frac1{h_{i+1}}$、$M_{ii}=\frac{h_{i}+h_{i+1}}3$、$M_{i,i+1}=M_{i+1,i}=\frac{h_{i+1}}6$ である。
+:::
+
+::: proof
+**1.** $I_{k}$ の上で 2 つの関数の導関数は $-\frac1{h_{k}}$、$\frac1{h_{k}}$ で、その積を長さ $h_{k}$ で積分すると $K^{(k)}$ を得る。$t=(x-x_{k-1})/h_{k}$ と置き換えると、関数は $1-t$、$t$ になり、$\int_{0}^{1}(1-t)^{2}dt=\int_{0}^{1}t^{2}dt=\frac13$、$\int_{0}^{1}t(1-t)dt=\frac16$ に $h_{k}$ を掛けて $M^{(k)}$ を得る。
+
+**2.** $\varphi_{i}$ の台は $I_{i}\cup I_{i+1}$ なので、$\abs{i-j}\ge2$ なら積の台は高々 1 点で、$K_{ij}=M_{ij}=0$ である。積分を小区間ごとに分けると、$\varphi_{i}$ は $I_{i}$ では $\frac{x-x_{i-1}}{h_{i}}$（1 の第 2 の関数）、$I_{i+1}$ では $\frac{x_{i+1}-x}{h_{i+1}}$（1 の第 1 の関数）なので、$K_{ii}=K^{(i)}_{22}+K^{(i+1)}_{11}$、$K_{i,i+1}=K^{(i+1)}_{12}$ で、$M$ も同様である。1 の値を代入すればよい。
+:::
+
+::: intuition
+剛性行列は、小区間ごとの小さな $2\times2$ の行列を、節点の番号に従って大きな行列に足し込んで作る。これは次元によらない有限要素法の作り方で、2 次元でも三角形ごとの $3\times3$ の行列を足し込む（\ref{num:prob-le-five-point}）。
+:::
+
+::: theorem 一様な分割の剛性行列のスペクトル {#num:fem1d-spectrum keywords="uniform mesh h = 1/N: K = (1/h) tridiag(-1, 2, -1) and M = (h/6) tridiag(1, 4, 1) have common eigenvectors (sin(j pi x_i))_i with eigenvalues (4/h) sin^2(j pi h/2) and (h/3)(2 + cos(j pi h)); kappa_2(K) = cot^2(pi h/2) with 4/(pi h)^2 - 1 <= kappa_2(K) <= 4/(pi h)^2" index="剛性行列の条件数（1 次元）|ごうせいぎょうれつのじょうけんすう1じげん" refname="1 次元の剛性行列のスペクトル"}
+一様な分割 $x_{i}=ih$（$h=1/N$）で、$j=1,\dots,N-1$ について $\theta_{j}\defeq j\pi h$、$w^{(j)}\defeq(\sin(j\pi x_{i}))_{i=1}^{N-1}$ とする。
+1. $Kw^{(j)}=\mu_{j}w^{(j)}$、$Mw^{(j)}=\nu_{j}w^{(j)}$ で、
+$$
+\mu_{j}=\frac4h\sin^{2}\frac{\theta_{j}}2,\qquad\nu_{j}=\frac h3(2+\cos\theta_{j})
+$$
+である。$\mu_{1}<\dots<\mu_{N-1}$ はちょうど $K$ の固有値の全体である。
+2. $\kappa_{2}(K)=\cot^{2}\dfrac{\pi h}2$ で、$\dfrac4{\pi^{2}h^{2}}-1\le\kappa_{2}(K)\le\dfrac4{\pi^{2}h^{2}}$ である。
+:::
+
+::: intuition
+剛性行列の固有ベクトルは、区間の上の正弦波を節点で標本化したものである。いちばん滑らかな波の固有値は $\pi^{2}h$ 程度、いちばん細かく振動する波の固有値は $4/h$ 程度で、その比（条件数）は $h^{-2}$ の速さで大きくなる。分割を半分にすると条件数はほぼ 4 倍になる。
+:::
+
+::: proof
+**Step 1（固有ベクトル）.** 【主張：1 の二つの等式。】 一様な分割では \ref{num:fem1d-assembly.2} から $K=\frac1h\operatorname{tridiag}(-1,2,-1)$、$M=\frac h6\operatorname{tridiag}(1,4,1)$ である。$s_{i}\defeq\sin(i\theta_{j})$（$i=0,\dots,N$）とおくと、$s_{0}=0$、$s_{N}=\sin(j\pi)=0$ で、加法定理から $s_{i-1}+s_{i+1}=2s_{i}\cos\theta_{j}$ である。よって $i=1,\dots,N-1$ で
+$$
+(Kw^{(j)})_{i}=\frac1h(2s_{i}-s_{i-1}-s_{i+1})=\frac{2(1-\cos\theta_{j})}{h}s_{i},\qquad(Mw^{(j)})_{i}=\frac h6(4s_{i}+s_{i-1}+s_{i+1})=\frac h6(4+2\cos\theta_{j})s_{i}
+$$
+となる（端の行では $s_{0}=s_{N}=0$ を使った）。$1-\cos\theta=2\sin^{2}\frac\theta2$ から 1 の式を得る。$w^{(j)}$ は $s_{1}=\sin\theta_{j}\neq0$（$0<\theta_{j}<\pi$）なので $0$ でない。
+
+**Step 2（固有値の全体）.** 【主張：$\mu_{1}<\dots<\mu_{N-1}$ が $K$ の固有値のすべて。】 $\frac{\theta_{j}}2\in(0,\frac\pi2)$ は $j$ について狭義増加で、$\sin^{2}$ はそこで狭義増加なので、$\mu_{j}$ は相異なる $N-1$ 個の固有値である。$K$ は $(N-1)\times(N-1)$ 行列なので、固有値はこれで尽きる。
+
+**Step 3（条件数）.** 【主張：2。】 $K$ は正定値対称なので（\ref{num:galerkin-linear-system.2}）、$\kappa_{2}(K)=\mu_{N-1}/\mu_{1}$ である（\ref{num:condition-number}。正定値対称行列の特異値は固有値に等しい）。$\frac{\theta_{N-1}}2=\frac\pi2-\frac{\pi h}2$ なので $\sin\frac{\theta_{N-1}}2=\cos\frac{\pi h}2$ で、$\kappa_{2}(K)=\cot^{2}\frac{\pi h}2$ である。$t\defeq\frac{\pi h}2\in(0,\frac\pi2)$ について $\tan t\ge t$ から $\cot^{2}t\le t^{-2}$、$\sin t\le t$ から $\cot^{2}t=\sin^{-2}t-1\ge t^{-2}-1$ である。
+
+::: hypcheck
+- **一様な分割**：Step 1 で行列が定数係数の 3 重対角になることに使った。一様でない分割でも、\ref{num:stiffness-condition} の形の評価（条件数は最小の幅の $-2$ 乗程度）が成り立つ。
+- **境界条件**：Step 1 で $s_{0}=s_{N}=0$ が端の行の式を成り立たせた。ディリクレ条件の代わりにノイマン条件を課すと、$K$ は定数ベクトルを核にもつ特異な行列になる。
+:::
+:::
+
+::: proposition 離散的な固有値 {#num:fem1d-eigenvalues keywords="the generalized eigenvalue problem K U = lambda M U on a uniform mesh has eigenvalues lambda_{h,j} = (6/h^2)(1 - cos(j pi h))/(2 + cos(j pi h)) = (j pi)^2 (1 + (j pi h)^2/12 + O(h^4)); lambda_{h,1} >= pi^2 by the Poincare inequality (Rayleigh-Ritz)" index="レイリー–リッツ法|れいりーりっつほう, 離散固有値|りさんこゆうち"}
+一様な分割で、$KU=\lambda MU$（$U\neq0$）を満たす $\lambda$ は
+$$
+\lambda_{h,j}=\frac{\mu_{j}}{\nu_{j}}=\frac6{h^{2}}\cdot\frac{1-\cos(j\pi h)}{2+\cos(j\pi h)}\qquad(j=1,\dots,N-1)
+$$
+で尽きる。固定した $j$ について $h\to0$ のとき $\lambda_{h,j}=(j\pi)^{2}\bigl(1+\frac{(j\pi h)^{2}}{12}+O(h^{4})\bigr)$ で、また $\lambda_{h,1}\ge\pi^{2}$ である。
+:::
+
+::: proof
+$M$ は正定値対称で $w^{(j)}$ を固有ベクトルにもつ。$w^{(1)},\dots,w^{(N-1)}$ は相異なる固有値に属する $K$ の固有ベクトルなので基底をなす。$U=\sum_{j}c_{j}w^{(j)}$ と書くと $KU-\lambda MU=\sum_{j}c_{j}(\mu_{j}-\lambda\nu_{j})w^{(j)}$ で、これが $0$ になるのは、$c_{j}\neq0$ となるすべての $j$ で $\lambda=\mu_{j}/\nu_{j}$ のときである。よって固有値は $\mu_{j}/\nu_{j}$ で尽き、\ref{num:fem1d-spectrum.1} の値を代入すると式を得る。
+
+漸近形：$\theta\defeq j\pi h\to0$ で $1-\cos\theta=\frac{\theta^{2}}2\bigl(1-\frac{\theta^{2}}{12}+O(\theta^{4})\bigr)$、$2+\cos\theta=3\bigl(1-\frac{\theta^{2}}6+O(\theta^{4})\bigr)$ なので、比は $\frac{\theta^{2}}6\bigl(1+\frac{\theta^{2}}{12}+O(\theta^{4})\bigr)$ であり、$\frac6{h^{2}}$ を掛けて主張を得る。
+
+下からの評価：$U$ を $\lambda_{h,1}$ の固有ベクトル、$v\defeq\sum_{i}U_{i}\varphi_{i}\in V_{h}$ とすると、$U^{\top}KU=\norm{v'}_{L^{2}}^{2}$、$U^{\top}MU=\norm v_{L^{2}}^{2}$ なので $\lambda_{h,1}=\norm{v'}_{L^{2}}^{2}/\norm v_{L^{2}}^{2}$ である。$v\in H_{0}^{1}(I)$ なので、記法で述べたポアンカレの不等式から $\lambda_{h,1}\ge\pi^{2}$ である。
+:::
+
+::: remark
+$-u''=\lambda u$、$u(0)=u(1)=0$ の固有値は $(j\pi)^{2}$ で、固有関数は $\sin(j\pi x)$ である。離散的な固有値はそれを上から近似し、相対誤差は $\frac{(j\pi h)^{2}}{12}$ 程度である。上からの近似になるのは、離散的な問題が $H_{0}^{1}$ の部分空間 $V_{h}$ の上でレイリー商を最小化しているからである（$j=1$ については上の証明がそれである）。すべての $j$ で $\lambda_{h,j}\ge(j\pi)^{2}$ であることは、ミニマックス原理から従う（ここでは証明しない。$\theta\in(0,\pi]$ で $\frac{6(1-\cos\theta)}{2+\cos\theta}\ge\theta^{2}$ という初等的な不等式と同値で、数値的には容易に確かめられる）。$j$ が $N$ に近い高い振動数では近似は悪く、$\lambda_{h,N-1}\approx\frac{12}{h^{2}}$ に対して $((N-1)\pi)^{2}\approx\frac{\pi^{2}}{h^{2}}$ である。
+:::
+
+## 誤差評価 {#num:sec-fd-error}
+
+::: lemma 1 次元の補間誤差 {#num:fem1d-interpolation keywords="for u in H^2(I) cap H^1_0(I): ||(u - I_h u)'||_{L^2(I_k)} <= (h_k / sqrt 2) ||u''||_{L^2(I_k)} and ||u - I_h u||_{L^2(I_k)} <= (h_k^2 / (pi sqrt 2)) ||u''||_{L^2(I_k)}; also ||u - I_h u||_infinity <= (h^2/8) ||u''||_infinity for u in C^2" index="補間誤差（1 次元）|ほかんごさ1じげん"}
+$u\in H^{2}(I)\cap H_{0}^{1}(I)$ とし、$e\defeq u-I_{h}u$ とする。各 $k$ について
+$$
+\norm{e'}_{L^{2}(I_{k})}\le\frac{h_{k}}{\sqrt2}\norm{u''}_{L^{2}(I_{k})},\qquad\norm e_{L^{2}(I_{k})}\le\frac{h_{k}^{2}}{\pi\sqrt2}\norm{u''}_{L^{2}(I_{k})}
+$$
+が成り立つ。さらに $u\in C^{2}([0,1])$ なら $\norm e_{\infty}\le\frac{h^{2}}8\norm{u''}_{\infty}$ である。
+:::
+
+::: proof
+**Step 1（$e'$ の零点）.** 【主張：$e$ は $C^{1}$ 級で、$e'$ は各 $I_{k}$ で絶対連続、$e''=u''$（a.e.）、$e'(\xi)=0$ となる $\xi\in I_{k}$ がある。】 $u'\in H^{1}(I)$ なので、$u'$ は絶対連続な代表元をもち（\ref{fa:sobolev-one-dimension}）、$u(x)=\int_{0}^{x}u'$ は $C^{1}$ 級である。$I_{h}u$ は $I_{k}$ の上で 1 次関数なので、$e$ は $I_{k}$ の上で $C^{1}$ 級、$e'$ は絶対連続で $e''=u''$（a.e.）である。$e(x_{k-1})=e(x_{k})=0$ なので、ロルの定理から $e'(\xi)=0$ となる $\xi\in I_{k}$ がある。
+
+**Step 2（導関数の評価）.** 【主張：第 1 の不等式。】 $x\in I_{k}$ について、Step 1 とコーシー–シュワルツの不等式から
+$$
+\abs{e'(x)}^{2}=\Bigl\lvert\int_{\xi}^{x}u''\Bigr\rvert^{2}\le\abs{x-\xi}\,\norm{u''}_{L^{2}(I_{k})}^{2}
+$$
+である。$\int_{I_{k}}\abs{x-\xi}\,dx=\frac{(\xi-x_{k-1})^{2}+(x_{k}-\xi)^{2}}2\le\frac{h_{k}^{2}}2$ なので、$x$ について積分して主張を得る。
+
+**Step 3（関数の評価）.** 【主張：第 2 の不等式。】 $e|_{I_{k}}$ は両端で $0$ の $H^{1}$ 関数なので、$t=(x-x_{k-1})/h_{k}$ と変数を変えた関数 $\tilde e(t)\defeq e(x_{k-1}+h_{k}t)$ は $H_{0}^{1}((0,1))$ に入る（\ref{fa:ex-et-2}）。$\norm e_{L^{2}(I_{k})}^{2}=h_{k}\norm{\tilde e}_{L^{2}}^{2}$、$\norm{e'}_{L^{2}(I_{k})}^{2}=h_{k}^{-1}\norm{\tilde e'}_{L^{2}}^{2}$ と記法のポアンカレの不等式から $\norm e_{L^{2}(I_{k})}\le\frac{h_{k}}\pi\norm{e'}_{L^{2}(I_{k})}$ で、Step 2 を代入すればよい。
+
+**Step 4（最大値ノルム）.** $u\in C^{2}$ とし $x\in I_{k}$ を固定する。$g(t)\defeq e(t)-\frac{e(x)}{(x-x_{k-1})(x-x_{k})}(t-x_{k-1})(t-x_{k})$ は $x_{k-1}$、$x$、$x_{k}$ で $0$ なので、ロルの定理を 2 回使うと $g''(\eta)=0$ となる $\eta$ があり、$e''=u''$ から $\abs{e(x)}=\frac12\abs{u''(\eta)}(x-x_{k-1})(x_{k}-x)\le\frac{h_{k}^{2}}8\norm{u''}_{\infty}$ である（$x$ が節点なら $e(x)=0$）。
+:::
+
+::: theorem 1 次元の誤差評価 {#num:fem1d-error keywords="for -(p u')' + q u = f with p in C^1, p >= p_0 > 0, q >= 0 bounded: the weak solution is in H^2 with ||u''|| <= C ||f||; P1 Galerkin error ||(u - u_h)'|| <= C h ||f|| and ||u - u_h||_{L^2} <= C h^2 ||f|| by a one-dimensional duality argument" index="有限要素法の誤差評価（1 次元）|ゆうげんようそほうのごさひょうか1じげん" refname="1 次元の有限要素法の誤差評価"}
+$p\in C^{1}([0,1])$、$p\ge p_{0}>0$、$q$ を有界可測で $q\ge0$ とし、$a(u,v)\defeq\int_{0}^{1}(pu'v'+quv)\,dx$ とする。$f\in L^{2}(I)$ について、$u\in H_{0}^{1}(I)$ を $a(u,v)=\int fv$（$v\in H_{0}^{1}(I)$）の解、$u_{h}\in V_{h}$ をガレルキン解とする。$h,f$ によらない定数 $C$ で次が成り立つ。
+1. $u\in H^{2}(I)$ で $\norm{u''}_{L^{2}}\le C\norm f_{L^{2}}$。
+2. $\norm{(u-u_{h})'}_{L^{2}}\le Ch\norm f_{L^{2}}$。
+3. $\norm{u-u_{h}}_{L^{2}}\le Ch^{2}\norm f_{L^{2}}$。
+:::
+
+::: intuition
+区分 1 次の近似では、傾きの誤差は分割の幅に比例し、値の誤差は幅の 2 乗に比例する。値の誤差が一段速く小さくなるのは、誤差を「見る」ための補助の問題（双対問題）の解もまた滑らかで、区分 1 次の関数でよく近似できるからである。
+:::
+
+::: proof
+$V\defeq H_{0}^{1}(I)$ に $H^{1}$ ノルムを入れる。$Q\defeq\norm q_{\infty}$ とする。$a$ は対称で、$\abs{a(u,v)}\le(\norm p_{\infty}+Q)\norm u_{H^{1}}\norm v_{H^{1}}$、記法のポアンカレの不等式から $a(v,v)\ge p_{0}\norm{v'}^{2}\ge\alpha\norm v_{H^{1}}^{2}$、$\alpha\defeq p_{0}(1+\pi^{-2})^{-1}$ である。以下 $M\defeq\norm p_{\infty}+Q$ とする。
+
+**Step 1（正則性）.** 【主張：1。】 $\varphi\in C_{c}^{\infty}(I)$ を $a(u,\varphi)=\int f\varphi$ に代入すると $\int pu'\varphi'=\int(f-qu)\varphi$ で、弱微分の定義（\ref{fa:sobolev-space.1}）から $w\defeq pu'$ は弱微分 $w'=qu-f\in L^{2}$ をもつ。よって $w\in H^{1}(I)$ で、絶対連続な代表元をもつ。$1/p$ は $C^{1}$ 級なので $u'=w/p$ は絶対連続な関数に a.e. で等しく（絶対連続関数と $C^{1}$ 関数の積は、定義から直接、絶対連続である）、a.e. で $u''=\frac{w'}p-\frac{wp'}{p^{2}}$ である。\ref{fa:sobolev-one-dimension} から $u'\in H^{1}(I)$、すなわち $u\in H^{2}(I)$ である。ラックス–ミルグラムの評価 $\norm u_{H^{1}}\le\norm f_{L^{2}}/\alpha$（\ref{fa:lax-milgram}）を使うと
+$$
+\norm{u''}_{L^{2}}\le\frac{Q\norm u_{L^{2}}+\norm f_{L^{2}}}{p_{0}}+\frac{\norm{p'}_{\infty}\norm p_{\infty}\norm{u'}_{L^{2}}}{p_{0}^{2}}\le C_{1}\norm f_{L^{2}}
+$$
+となる（$C_{1}$ は $p,q$ だけで決まる）。
+
+**Step 2（$H^{1}$ 誤差）.** 【主張：2。】 \ref{num:galerkin-energy-best.3} と \ref{num:fem1d-interpolation} から
+$$
+\norm{u-u_{h}}_{H^{1}}\le\sqrt{\frac M\alpha}\norm{u-I_{h}u}_{H^{1}}\le\sqrt{\frac M\alpha}\Bigl(\frac{h^{2}}{2\pi^{2}}+\frac12\Bigr)^{1/2}h\norm{u''}_{L^{2}}
+$$
+で、Step 1 を代入し $h\le1$ を使えば 2 を得る。
+
+**Step 3（双対問題）.** 【主張：$e\defeq u-u_{h}$ について、$z\in H_{0}^{1}(I)$ を $a(v,z)=\int ev$（$v\in V$）の解とすると、$\norm e_{L^{2}}^{2}=a(e,z-I_{h}z)$。】 $z$ は \ref{fa:lax-milgram} から存在する（$a$ は対称なので、これは右辺 $e$ の元の問題と同じ形である）。$v=e$ とおくと $\norm e_{L^{2}}^{2}=a(e,z)$ で、$I_{h}z\in V_{h}$ なのでガレルキン直交性（\ref{num:galerkin-orthogonality.1}）から $a(e,I_{h}z)=0$ である。
+
+**Step 4（$L^{2}$ 誤差）.** 【主張：3。】 Step 1 を右辺 $e$ の問題に使うと $\norm{z''}_{L^{2}}\le C_{1}\norm e_{L^{2}}$ で、\ref{num:fem1d-interpolation} から $\norm{z-I_{h}z}_{H^{1}}\le C_{2}h\norm{z''}_{L^{2}}$ である。Step 3 と $a$ の有界性から
+$$
+\norm e_{L^{2}}^{2}\le M\norm e_{H^{1}}\norm{z-I_{h}z}_{H^{1}}\le MC_{1}C_{2}h\norm e_{H^{1}}\norm e_{L^{2}}
+$$
+となる。$e\neq0$ なら $\norm e_{L^{2}}$ で割り、Step 2 を代入して 3 を得る。
+
+::: hypcheck
+- **$p\in C^{1}$**：Step 1 で $u'=w/p$ が $H^{1}$ に入ることに使った。$p$ が跳ぶ（材料の境目）と $u'$ も跳び、$u\notin H^{2}$ となりうるが、跳ぶ点を節点に選べば各小区間で同じ議論ができる。
+- **$p\ge p_{0}>0$、$q\ge0$**：強圧性（解の存在と Step 1 の評価）に使った。$q$ が負でも $-\pi^{2}p_{0}<\operatorname{ess\,inf}q$ なら強圧性は保たれる。
+- **$a$ の対称性**：Step 3 で双対問題が元の問題と同じ形になり、Step 1 の正則性をそのまま使えることに使った。対称でない場合は、随伴な問題の正則性を別に確かめればよい（\see{num:aubin-nitsche}）。
+- **ガレルキン直交性**：Step 3 の要で、$a(e,z)$ から $V_{h}$ の元を自由に引けることが、誤差の評価を一段上げる。
+:::
+:::
+
+::: theorem 節点での厳密性 {#num:fem1d-nodal-exact keywords="for a(u,v) = int c u'v' with a constant c > 0 and an arbitrary mesh, the P1 Galerkin solution coincides with the exact solution at all nodes: u_h = I_h u, via the Green's function G(., x_i) which lies in V_h" index="節点での超収束|せってんでのちょうしゅうそく" refname="1 次元の節点での厳密性"}
+\ref{num:fem1d-error} で $p$ が定数 $c>0$、$q=0$ の場合、任意の分割について $u_{h}=I_{h}u$、すなわち $u_{h}(x_{i})=u(x_{i})$（$i=0,\dots,N$）である。とくに $u\in C^{2}([0,1])$ なら $\norm{u-u_{h}}_{\infty}\le\frac{h^{2}}8\norm{u''}_{\infty}$ である。
+:::
+
+::: proof
+**Step 1（グリーン関数）.** 【主張：$y\in(0,1)$ について $G_{y}(x)\defeq\frac1c\min(x,y)(1-\max(x,y))$ とおくと、$G_{y}\in H_{0}^{1}(I)$ で、すべての $v\in H_{0}^{1}(I)$ について $a(v,G_{y})=v(y)$。】 $G_{y}$ は $[0,y]$ で $\frac{(1-y)x}c$、$[y,1]$ で $\frac{y(1-x)}c$ の連続な折れ線で、両端で $0$ なので $H_{0}^{1}(I)$ に入る（\ref{fa:ex-et-2}）。$v$ の絶対連続な代表元について
+$$
+a(v,G_{y})=c\int_{0}^{y}v'\frac{1-y}c\,dx-c\int_{y}^{1}v'\frac yc\,dx=(1-y)v(y)+y\,v(y)=v(y)
+$$
+である（$v(0)=v(1)=0$）。
+
+**Step 2.** 【主張：$e\defeq u-u_{h}$ は節点で $0$。】 内部の節点 $x_{i}$ について、$G_{x_{i}}$ は折れ目が節点 $x_{i}$ だけの連続な折れ線で両端で $0$ なので、$V_{h}$ に入る。ガレルキン直交性（\ref{num:galerkin-orthogonality.1}）と Step 1 から $e(x_{i})=a(e,G_{x_{i}})=0$ である。両端では $u$ も $u_{h}$ も $0$ である。
+
+**Step 3.** Step 2 から $u_{h}$ は節点で $u$ と一致する $V_{h}$ の元なので、$u_{h}=I_{h}u$ である（\ref{num:lagrange-nodal-basis.1}）。最大値ノルムの評価は \ref{num:fem1d-interpolation} から従う。
+
+::: hypcheck
+- **係数が定数**：Step 1 でグリーン関数が節点でしか折れない折れ線になることに使った。$p$ が定数でないとグリーン関数は $\int dx/p$ の形になり、一般に $V_{h}$ に入らない。$q\neq0$ でも同様である。
+- **1 次元**：グリーン関数が有界で、点の値 $v(y)$ が $H^{1}$ の上の有界な汎関数であることに使った。2 次元以上ではグリーン関数は特異点をもち $H^{1}$ に入らないので、この議論は成り立たない。
+:::
+:::
+
+::: example
+$f=1$、$c=1$ なら $u=\frac12x(1-x)$ で、どんな分割でも $u_{h}$ は節点 $x_{i}$ で $\frac12x_{i}(1-x_{i})$ をとる折れ線である。小区間 $I_{k}$ の中での誤差は $u-I_{h}u=\frac12(x-x_{k-1})(x_{k}-x)$（$u''=-1$ の 2 次関数と、節点で一致する 1 次関数の差）なので、最大値は中点での $\frac{h_{k}^{2}}8$ で、\ref{num:fem1d-nodal-exact} の評価は等号になる。$H^{1}$ 誤差は $\norm{(u-u_{h})'}_{L^{2}}^{2}=\sum_{k}\int_{I_{k}}(x-m_{k})^{2}dx=\sum_{k}\frac{h_{k}^{3}}{12}$（$m_{k}$ は中点）で、一様な分割では $\frac{h}{2\sqrt3}$ である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 誤差評価（\ref{num:fem1d-error}）は分割が一様であることを使わない。定数は最大の幅 $h$ だけで決まり、小区間の長さがどれだけ不揃いでもよい。これは 1 次元に特有で、2 次元以上では三角形の形（つぶれ具合）が定数に入る（\see{num:interpolation-local}）。条件数の正確な値（\ref{num:fem1d-spectrum}）だけが一様性を使う。
+
+**変形と一般化.** 区分 $k$ 次の要素では、同じ議論で $H^{1}$ 誤差 $O(h^{k})$、$L^{2}$ 誤差 $O(h^{k+1})$ となる。定数係数の場合には、節点での誤差はさらに速く $O(h^{2k})$ になることが知られている（節点での超収束。ここでは証明しない）。\ref{num:fem1d-nodal-exact} は $k=1$ でその極端な場合（誤差 $0$）である。
+
+**高い視点から.** 1 次元では、点の値が $H^{1}$ の上の連続な汎関数で、その表現（グリーン関数）が折れ線になる。ガレルキン法は「近似空間の中の汎関数については誤差を見えなくする」方法なので、グリーン関数が近似空間に入れば、その点の値は正確に出る。高次元の誤差解析は、この「見えなくする」性質を、グリーン関数の代わりに双対問題の解とその近似で量的に使うことである。
+:::
+
+## 問題 {#num:sec-fd-problems}
+
+::: problem {#num:prob-fd-mass-condition}
+一様な分割の質量行列 $M$ について、$\kappa_{2}(M)\le3$ を示せ。剛性行列と違って条件数が $h$ によらず有界であることの意味を述べよ。
+:::
+
+::: solution
+\ref{num:fem1d-spectrum.1} から $M$ の固有値は $\nu_{j}=\frac h3(2+\cos\theta_{j})$ で、$\theta_{j}\in(0,\pi)$ なので $\frac h3<\nu_{j}<h$ である。よって $\kappa_{2}(M)=\max\nu_{j}/\min\nu_{j}<3$ である。意味：$v=\sum U_{i}\varphi_{i}$ について $U^{\top}MU=\norm v_{L^{2}}^{2}$ なので、$\frac h3\abs U^{2}\le\norm v_{L^{2}}^{2}\le h\abs U^{2}$、すなわち節点の値のユークリッドノルムは（$\sqrt h$ 倍すれば）$L^{2}$ ノルムと $h$ によらず同値である。一方 $U^{\top}KU=\norm{v'}_{L^{2}}^{2}$ で、導関数のノルムは関数のノルムと同値でない（細かく振動する関数は値が小さくても傾きが大きい）ので、$K$ の条件数は $h\to0$ で発散する。
+:::
+
+::: problem {#num:prob-fd-cubic}
+$c=1$、$f(x)=x$ のとき、厳密解 $u$ を求め、一様な分割 $h=\frac12$ でのガレルキン解 $u_{h}$ を連立方程式から計算して、$u_{h}(\frac12)=u(\frac12)$ を確かめよ。
+:::
+
+::: solution
+$-u''=x$、$u(0)=u(1)=0$ から $u=\frac{x-x^{3}}6$ で、$u(\frac12)=\frac1{6}\bigl(\frac12-\frac18\bigr)=\frac1{16}$ である。$N=2$ では未知数は $U_{1}$ だけで、$K=\frac1h\cdot2=4$、$F_{1}=\int_{0}^{1}x\varphi_{1}\,dx$ である。$\varphi_{1}$ は $[0,\frac12]$ で $2x$、$[\frac12,1]$ で $2-2x$ なので、$F_{1}=\int_{0}^{1/2}2x^{2}dx+\int_{1/2}^{1}(2x-2x^{2})dx=\frac1{12}+\bigl(\frac34-\frac7{12}\bigr)=\frac14$ である。よって $U_{1}=\frac{1}{16}=u(\frac12)$ となり、\ref{num:fem1d-nodal-exact} と一致する。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

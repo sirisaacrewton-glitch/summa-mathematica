@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>アフィン同値と補間誤差 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/05-finite-elements/05-interpolation-error.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# アフィン同値と補間誤差 {#num:page-interpolation-error keywords="reference simplex and affine map F_T(x) = B_T x + a_0, bounds ||B_T|| <= h_T / rho_hat and ||B_T^{-1}|| <= h_hat / rho_T, affine equivalence of Lagrange elements (I_T v) o F_T = I_hat (v o F_T), scaling of seminorms of polynomials, shape regularity sigma_T = h_T / rho_T, local interpolation error |v - I_T v|_{m,T} <= C (1 + sigma_T^m) h_T^{k+1-m} |v|_{k+1,T} for d <= 3, continuity across elements and zero boundary values of H^1_0 functions that are continuous on each closed triangle (d = 2), global interpolation estimate ||v - I_h v||_{H^1} <= C h^k |v|_{k+1}, degenerate triangles"}
+
+前のページの \ref{num:bramble-hilbert} は、単体 $T$ の上で関数と多項式の差を直径 $h_{T}$ の冪で抑えた。有限要素法で実際に使うのは、多項式による「最良の」近似ではなく、節点での値から作る補間 $I_{T}v$ である。このページでは、参照単体からのアフィン写像で $T$ のラグランジュ基底の大きさを測り、補間誤差 $\abs{v-I_{T}v}_{m,T}$ が $h_{T}^{k+1-m}$ に、単体の形を表す比 $\sigma_{T}=h_{T}/\rho_{T}$ の冪を掛けたもので抑えられることを示す。つぶれた三角形ではこの比が大きくなり、実際に誤差が大きくなる例も示す。最後に 2 次元の多角形領域で、$H^{k+1}$ の関数の大域的な補間が有限要素空間に入ることを確かめ、$H^{1}$ での誤差 $O(h^{k})$ を得る。
+
+## 記法と定義の確認 {#num:sec-ie-notation}
+
+::: notation
+- 単体、重心座標、主格子、局所補間 $I_{T}$、単体分割、有限要素空間 $V_{h}^{k}$、$V_{h,0}^{k}$ は \ref{num:page-lagrange-elements} のとおり。単体 $T$ について、半ノルム $\abs v_{m,T}$ は内部 $\operatorname{int}T$ の上でとる（境界は零集合）。
+- **参照単体** $\hat T\defeq\operatorname{conv}\{0,e_{1},\dots,e_{d}\}$、$\hat h\defeq\diam\hat T=\sqrt2$（$d\ge2$。$d=1$ なら $1$）とする。
+- 単体 $T$ について、$T$ に含まれる球の直径の上限を $\rho_{T}$、$\sigma_{T}\defeq h_{T}/\rho_{T}$ とし、$\hat\rho\defeq\rho_{\hat T}$ とする。行列のノルム $\norm B$ はユークリッドノルムから導かれる作用素ノルム（\ref{num:induced-norm}）。
+- $H^{2}$ の関数の連続な代表元は \ref{num:convex-h2-embedding}、凸集合の上のポアンカレの不等式は \ref{num:convex-poincare}。
+- **選択公理**：このページの議論の中で新たに選ぶところはない（近似列や球の半径は $1/n$ で具体的に定まる）。引用する結果を通して、前のページまでと同じ範囲に依存する。
+:::
+
+## 参照単体とアフィン写像 {#num:sec-ie-affine}
+
+::: definition 参照単体へのアフィン写像 {#num:affine-map keywords="affine map F_T(x_hat) = a_0 + B_T x_hat with B_T = [a_1 - a_0, ..., a_d - a_0] maps the reference simplex onto T and preserves barycentric coordinates; affine equivalence of Lagrange elements" index="参照要素|さんしょうようそ, アフィン同値|あふぃんどうち"}
+頂点 $a_{0},\dots,a_{d}$ をもつ単体 $T$ について、$B_{T}\defeq(a_{1}-a_{0},\dots,a_{d}-a_{0})$（列ベクトルを並べた行列）、$F_{T}(\hat x)\defeq a_{0}+B_{T}\hat x$ と定める。$B_{T}$ は可逆で（アフィン独立性）、$F_{T}(\hat T)=T$ である。
+:::
+
+::: lemma アフィン同値 {#num:affine-equivalence keywords="F_T preserves barycentric coordinates, maps Sigma_k(T_hat) onto Sigma_k(T); Lagrange basis phi_{T, F(z)} = phi_hat_z o F_T^{-1}; (I_T v) o F_T = I_hat(v o F_T); ||B_T|| <= h_T / rho_hat, ||B_T^{-1}|| <= h_hat / rho_T, |det B_T| = |T| / |T_hat|" index="参照単体|さんしょうたんたい"}
+1. $\hat T$ の重心座標を $\hat\lambda_{i}$ とすると $\lambda_{i}(F_{T}(\hat x))=\hat\lambda_{i}(\hat x)$。とくに $F_{T}(\Sigma_{k}(\hat T))=\Sigma_{k}(T)$。
+2. $\hat\varphi_{\hat z}$ を $\hat T$ のラグランジュ基底とすると、$\varphi_{T,F_{T}(\hat z)}=\hat\varphi_{\hat z}\circ F_{T}^{-1}$ で、$T$ 上の連続関数 $v$ について $(I_{T}v)\circ F_{T}=\hat I(v\circ F_{T})$（$\hat I$ は $\hat T$ の局所補間）。
+3. $\norm{B_{T}}\le h_{T}/\hat\rho$、$\norm{B_{T}^{-1}}\le\hat h/\rho_{T}$、$\abs{\det B_{T}}=\abs T/\abs{\hat T}$。
+:::
+
+::: proof
+**1.** $\hat x=\sum_{i}\hat\lambda_{i}\hat a_{i}$（$\hat a_{0}=0$、$\hat a_{i}=e_{i}$）とすると、$F_{T}$ はアフィンで $\sum\hat\lambda_{i}=1$ なので $F_{T}(\hat x)=\sum_{i}\hat\lambda_{i}F_{T}(\hat a_{i})=\sum_{i}\hat\lambda_{i}a_{i}$ である。重心座標の一意性から $\lambda_{i}(F_{T}\hat x)=\hat\lambda_{i}(\hat x)$。主格子は重心座標で定義されているので、$F_{T}$ で互いに移る。
+
+**2.** $\hat\varphi_{\hat z}\circ F_{T}^{-1}\in P_{k}$（\ref{num:page-lagrange-elements} の記法の約束）で、1 から $F_{T}(\hat z')$ で $\delta_{\hat z\hat z'}$ をとるので、基底の一意性（\ref{num:lagrange-unisolvence.2}）から $\varphi_{T,F_{T}(\hat z)}$ に等しい。よって
+$$
+(I_{T}v)\circ F_{T}=\sum_{\hat z}v(F_{T}\hat z)\,\varphi_{T,F_{T}\hat z}\circ F_{T}=\sum_{\hat z}(v\circ F_{T})(\hat z)\hat\varphi_{\hat z}=\hat I(v\circ F_{T})
+$$
+である。
+
+**3.** $0<\rho<\hat\rho$ とし、$\hat T$ に含まれる直径 $\rho$ の閉球の中心を $\hat c$ とする。$\abs\xi=\rho$ なら $\hat c\pm\frac\xi2\in\hat T$ で、$B_{T}\xi=F_{T}(\hat c+\frac\xi2)-F_{T}(\hat c-\frac\xi2)$ は $T$ の 2 点の差なので $\abs{B_{T}\xi}\le h_{T}$ である。よって $\norm{B_{T}}\le h_{T}/\rho$ で、$\rho\uparrow\hat\rho$ として第 1 の不等式を得る。$F_{T}^{-1}(x)=B_{T}^{-1}(x-a_{0})$ は $T$ を $\hat T$ に移すので、役割を入れ替えた同じ議論で第 2 の不等式を得る。最後の式は \ref{meas:lebesgue-linear} である。
+:::
+
+::: intuition
+すべての単体は、一つの参照単体をアフィン写像で引き伸ばし傾けたものである。補間は重心座標だけで書けるので、アフィン写像と可換になる。引き伸ばしの大きさは直径で、逆向きの縮みの大きさは内接球の直径で測れる。
+:::
+
+::: lemma 多項式の半ノルムの拡大縮小 {#num:seminorm-scaling keywords="for p_hat in P_k and p = p_hat o F_T^{-1}: |p|_{m,T} <= c_{d,m} ||B_T^{-1}||^m |det B_T|^{1/2} |p_hat|_{m,T_hat}" index="半ノルムの拡大縮小|はんのるむのかくだいしゅくしょう"}
+$\hat p\in P_{k}$、$p\defeq\hat p\circ F_{T}^{-1}$、$m\ge0$ とすると
+$$
+\abs p_{m,T}\le c_{d,m}\norm{B_{T}^{-1}}^{m}\abs{\det B_{T}}^{1/2}\abs{\hat p}_{m,\hat T},\qquad c_{d,m}\defeq d^{m}\binom{m+d-1}{d-1}^{1/2}
+$$
+が成り立つ。
+:::
+
+::: proof
+$m=0$ は変数変換そのものなので $m\ge1$ とする。$p=\hat p\circ G$、$G(x)\defeq B_{T}^{-1}(x-a_{0})$ はアフィンなので、連鎖律を $m$ 回使うと、$x\in T$、$\hat x\defeq G(x)$、$\abs\alpha=m$、$\partial^{\alpha}=\partial_{i_{1}}\cdots\partial_{i_{m}}$ について
+$$
+\partial^{\alpha}p(x)=\sum_{j_{1},\dots,j_{m}=1}^{d}(B_{T}^{-1})_{j_{1}i_{1}}\cdots(B_{T}^{-1})_{j_{m}i_{m}}\,\partial_{j_{1}}\cdots\partial_{j_{m}}\hat p(\hat x)
+$$
+である。単位ベクトル $u_{l}\defeq B_{T}^{-1}e_{i_{l}}/\norm{B_{T}^{-1}}$ は成分の絶対値が $1$ 以下なので、右辺の絶対値は $\norm{B_{T}^{-1}}^{m}\sum_{j_{1},\dots,j_{m}}\abs{\partial_{j_{1}}\cdots\partial_{j_{m}}\hat p(\hat x)}\le\norm{B_{T}^{-1}}^{m}d^{m}\abs{D^{m}\hat p}(\hat x)$ 以下である（和の各項は $\abs{D^{m}\hat p}(\hat x)$ 以下で、項数は $d^{m}$）。$\abs\alpha=m$ の個数は $\binom{m+d-1}{d-1}$ なので $\abs{D^{m}p}(x)\le c_{d,m}\norm{B_{T}^{-1}}^{m}\abs{D^{m}\hat p}(G(x))$ である。2 乗して $T$ の上で積分し、$x=F_{T}(\hat x)$（ヤコビアン $\abs{\det B_{T}}$）と変数を変えればよい。
+:::
+
+## 局所的な補間誤差 {#num:sec-ie-local}
+
+::: definition 形状正則性 {#num:shape-regular keywords="shape regularity: sigma_T = h_T / rho_T; a family of triangulations is shape regular if sup sigma_T < infinity over all simplices of all triangulations; quasi-uniform if moreover h_T >= tau h" index="形状正則|けいじょうせいそく, 準一様|じゅんいちよう"}
+単体分割の族 $\{\mathcal T_{h}\}$ が**形状正則**であるとは、ある $\sigma$ について、すべての $h$ とすべての $T\in\mathcal T_{h}$ で $\sigma_{T}\le\sigma$ となることをいう。さらに、ある $\tau>0$ について $h_{T}\ge\tau h$（$T\in\mathcal T_{h}$）となるとき、**準一様**であるという。
+:::
+
+::: intuition
+形状正則とは、分割をいくら細かくしても、三角形が針のように細くなったり平たくつぶれたりしないことである。準一様とは、さらに大きさがほぼ揃っていることである。
+:::
+
+::: theorem 局所的な補間誤差 {#num:interpolation-local keywords="local interpolation error estimate for Lagrange elements: for d <= 3, k >= 1, v in H^{k+1}(T) and 0 <= m <= k+1, |v - I_T v|_{m,T} <= C(d,k) (1 + sigma_T^m) h_T^{k+1-m} |v|_{k+1,T}" index="補間誤差の評価|ほかんごさのひょうか" refname="局所的な補間誤差の評価"}
+$d\le3$、$k\ge1$、$T$ を $d$ 単体とし、$v\in H^{k+1}(\operatorname{int}T)$ とする（$k+1\ge2$ なので $v$ は $T$ 上で連続な代表元をもち、$I_{T}v$ が定まる）。$d$ と $k$ だけで決まる定数 $C$ について、$0\le m\le k+1$ で
+$$
+\abs{v-I_{T}v}_{m,T}\le C\bigl(1+\sigma_{T}^{m}\bigr)h_{T}^{k+1-m}\abs v_{k+1,T}
+$$
+が成り立つ。
+:::
+
+::: intuition
+補間の誤差は、関数の $k+1$ 階の導関数の大きさに、単体の大きさの $(k+1-m)$ 乗を掛けたもので抑えられる。$m$ 階の導関数で測ると、単体の「つぶれ具合」$\sigma_{T}$ の $m$ 乗の分だけ悪くなりうる。
+:::
+
+::: proof
+$K\defeq\operatorname{int}T$（有界な凸開集合、$\diam K=h_{T}$）とし、$Q\defeq Q^{k}$ を $K$ の上の平均テイラー多項式（\ref{num:averaged-taylor}）、$w\defeq v-Qv$ とする。
+
+**Step 1（多項式を引く）.** 【主張：$v-I_{T}v=w-I_{T}w$。】 $Qv\in P_{k}$ なので $I_{T}(Qv)=Qv$（\ref{num:finite-element-ciarlet}）で、$I_{T}$ は線形なので $I_{T}v=I_{T}w+Qv$ である。
+
+**Step 2（$w$ の評価）.** 【主張：$\abs w_{j,T}\le C_{d,k}h_{T}^{k+1-j}\abs v_{k+1,T}$（$0\le j\le k+1$）、$\sup_{T}\abs w\le C_{1}\abs T^{-1/2}h_{T}^{k+1}\abs v_{k+1,T}$。】 前半は \ref{num:bramble-hilbert.2} である。$k+1\ge2$ なので $j=0,1,2$ について前半が使え、\ref{num:convex-h2-embedding} に代入すると
+$$
+\sup_{T}\abs w\le\abs T^{-1/2}C_{d,k}\Bigl(1+1+\frac{2d^{2}}{4-d}\Bigr)h_{T}^{k+1}\abs v_{k+1,T}
+$$
+となる。
+
+**Step 3（基底関数の評価）.** 【主張：$\abs{\varphi_{T,z}}_{m,T}\le C_{2}\rho_{T}^{-m}\abs T^{1/2}$。】 \ref{num:affine-equivalence.2} と \ref{num:seminorm-scaling}、\ref{num:affine-equivalence.3} から
+$$
+\abs{\varphi_{T,F_{T}\hat z}}_{m,T}\le c_{d,m}\Bigl(\frac{\hat h}{\rho_{T}}\Bigr)^{m}\Bigl(\frac{\abs T}{\abs{\hat T}}\Bigr)^{1/2}\abs{\hat\varphi_{\hat z}}_{m,\hat T}
+$$
+で、$\abs{\hat\varphi_{\hat z}}_{m,\hat T}$ は $d,k,m$ だけで決まる有限個の数である。
+
+**Step 4（補間の評価）.** 【主張：$\abs{I_{T}w}_{m,T}\le C_{3}\sigma_{T}^{m}h_{T}^{k+1-m}\abs v_{k+1,T}$。】 $I_{T}w=\sum_{z}w(z)\varphi_{T,z}$（$\binom{k+d}{d}$ 項）なので、Step 2・Step 3 から
+$$
+\abs{I_{T}w}_{m,T}\le\binom{k+d}{d}\sup_{T}\abs w\cdot C_{2}\rho_{T}^{-m}\abs T^{1/2}\le\binom{k+d}{d}C_{1}C_{2}\rho_{T}^{-m}h_{T}^{k+1}\abs v_{k+1,T}
+$$
+で、$\rho_{T}^{-m}h_{T}^{k+1}=\sigma_{T}^{m}h_{T}^{k+1-m}$ である。
+
+**Step 5.** Step 1 と三角不等式から $\abs{v-I_{T}v}_{m,T}\le\abs w_{m,T}+\abs{I_{T}w}_{m,T}$ で、Step 2（$j=m$）と Step 4 を足せばよい。
+
+::: hypcheck
+- **$d\le3$、$k\ge1$**：Step 2 で $H^{k+1}\subseteq H^{2}$ の関数が連続で、点の値が $\abs T^{-1/2}$ 倍の $H^{2}$ の量で抑えられること（\ref{num:convex-h2-embedding}）に使った。$I_{T}$ は点の値を使うので、$v$ が連続でなければ定義できない。$d\ge4$ では、$k+1>d/2$ のとき同じ結論が成り立つ（\see{num:sec-ie-global} の後の注意）。
+- **形状**：Step 3 の $\rho_{T}^{-m}$ だけに現れた。$m=0$ では形によらない。$m\ge1$ で $\sigma_{T}$ への依存が本当に必要なことは次の例で示す。
+- **凸性**：単体は凸なので、前のページの結果がそのまま使えた。
+:::
+:::
+
+::: example
+$d=2$、$k=1$、$v(x,y)=x^{2}$ とし、$0<\varepsilon\le h$ について頂点 $(0,0)$、$(h,0)$、$(\frac h2,\varepsilon)$ の三角形 $T_{\varepsilon}$ を考える。$I_{T}v$ は頂点で $0$、$h^{2}$、$\frac{h^{2}}4$ をとる 1 次関数 $\alpha x+\beta y$ で、$\alpha h=h^{2}$、$\frac{\alpha h}2+\beta\varepsilon=\frac{h^{2}}4$ から $\alpha=h$、$\beta=-\frac{h^{2}}{4\varepsilon}$ である。よって $\partial_{y}(v-I_{T}v)=\frac{h^{2}}{4\varepsilon}$ は定数で、面積 $\abs{T_{\varepsilon}}=\frac{h\varepsilon}2$ を使うと
+$$
+\frac{\abs{v-I_{T}v}_{1,T_{\varepsilon}}}{\abs v_{2,T_{\varepsilon}}}\ge\frac{\frac{h^{2}}{4\varepsilon}\abs{T_{\varepsilon}}^{1/2}}{2\abs{T_{\varepsilon}}^{1/2}}=\frac{h^{2}}{8\varepsilon}
+$$
+となる（$\abs v_{2}^{2}=\int\abs{\partial_{x}^{2}v}^{2}=4\abs{T_{\varepsilon}}$）。$h$ を固定して $\varepsilon\to0$ とすると、比はいくらでも大きくなる。この三角形では頂角が $\pi$ に近づき、直径は $h_{T}=h$ で、$\rho_{T}\le\varepsilon$（含まれる円板は幅 $\varepsilon$ の帯 $0\le y\le\varepsilon$ に入る）なので $\sigma_{T}\ge\frac h{\varepsilon}$ で、評価 $C\sigma_{T}h$ は $h^{2}/\varepsilon$ の程度として正しい速さを与えている。
+:::
+
+## 大域的な補間誤差 {#num:sec-ie-global}
+
+::: lemma 区分的に連続な H¹ 関数の値 {#num:h1-piecewise-continuous keywords="d = 2: if v in H^1(Omega) and v restricted to the interior of each triangle extends continuously to the closed triangle (v_T), then v_T = v_T' on common points, so v has a representative continuous on the closure; if v in H^1_0(Omega) these values vanish on the boundary; proof by the Poincare inequality on small discs" index="H1 関数の境界値（多角形）|えいちわんかんすうのきょうかいちたかくけい"}
+$d=2$、$\mathcal T_{h}$ を多角形領域 $\Omega$ の単体分割とし、$v\in H^{1}(\Omega)$ について、各 $T\in\mathcal T_{h}$ で、$\operatorname{int}T$ の上で $v$ に a.e. で等しい $v_{T}\in C(T)$ があるとする。
+1. $v\in H_{0}^{1}(\Omega)$ なら、$p\in T\cap\partial\Omega$ について $v_{T}(p)=0$。
+2. $p\in T\cap T'\cap\Omega$ なら $v_{T}(p)=v_{T'}(p)$。
+3. $x\in T$ のとき $\tilde v(x)\defeq v_{T}(x)$ とおくと、$\tilde v$ は $\overline\Omega$ 上の連続関数として矛盾なく定まり、a.e. で $v$ に等しい。$v\in H_{0}^{1}(\Omega)$ なら $\partial\Omega$ の上で $\tilde v=0$。
+:::
+
+::: proof
+**Step 1（円板の上の振動）.** 【主張：$B=B(p,r)$、$u\in H^{1}(B)$ と、互いに交わらない可測集合 $S_{1},S_{2}\subseteq B$、数 $c_{1},c_{2}$ について、$S_{i}$ の上で a.e. に $\abs{u-c_{i}}\le\frac{\abs{c_{1}-c_{2}}}4$ なら、$\abs{c_{1}-c_{2}}^{2}\min(\abs{S_{1}},\abs{S_{2}})\le2^{10}r^{2}\abs u_{1,B}^{2}$。】 $a\defeq\frac1{\abs B}\int_{B}u$ とする。$\abs{a-c_{1}}$ と $\abs{a-c_{2}}$ の少なくとも一方は $\frac{\abs{c_{1}-c_{2}}}2$ 以上で、それを $i$ とすると $S_{i}$ の上で $\abs{u-a}\ge\frac{\abs{c_{1}-c_{2}}}4$ である。よって $\frac{\abs{c_{1}-c_{2}}^{2}}{16}\abs{S_{i}}\le\norm{u-a}_{L^{2}(B)}^{2}$ で、右辺は \ref{num:convex-poincare}（$d=2$、直径 $2r$）から $(2\cdot2\cdot2r)^{2}\abs u_{1,B}^{2}=64r^{2}\abs u_{1,B}^{2}$ 以下である。$16\cdot64=2^{10}$ なので主張を得る。
+
+**Step 2（単体の中の扇形）.** 【主張：$p\in T$、$0<r$ について、$\abs{\operatorname{int}T\cap B(p,r)}\ge\theta_{T}r^{2}$（$r\le h_{T}$、$\theta_{T}\defeq\frac{\abs T}{4h_{T}^{2}}$）。】 $s\defeq\frac r{2h_{T}}\le\frac12$ とすると、$T$ は凸で $p\in T$ なので $p+s(\operatorname{int}T-p)\subseteq\operatorname{int}T$ で、その直径は $sh_{T}<r$ なので $B(p,r)$ に含まれる。面積は $s^{2}\abs T$ である。
+
+**Step 3（1）.** 【主張：1。】 $v\in H_{0}^{1}(\Omega)$ とし、$\varphi_{n}\in C_{c}^{\infty}(\Omega)$ を $H^{1}(\Omega)$ で $v$ に収束する列とする。$\Omega$ の外で $0$ と延ばした関数 $\varphi_{n}$ は $H^{1}(\R^{2})$ でコーシー列で、その極限は $v$ を $\Omega$ の外で $0$ と延ばした関数 $\bar v$ であり、弱微分は $\nabla v$ を $0$ と延ばしたものである（$\psi\in C_{c}^{\infty}(\R^{2})$ について $\int\bar v\,\partial_{j}\psi=\lim\int\varphi_{n}\partial_{j}\psi=-\lim\int\partial_{j}\varphi_{n}\psi$）。$p\in T\cap\partial\Omega$ をとり、$p\in\operatorname{ri}F$ となる $T$ の面 $F$ をとる（\ref{num:simplex-barycentric.2}）。$p\in\operatorname{ri}F$ かつ $p\notin\Omega$ なので、\ref{num:local-cone.3} から錐 $C_{F}\neq\R^{2}$ で、\ref{num:local-cone.2} の $r_{0}>0$ について、$r<r_{0}$ なら $W_{r}\defeq B(p,r)\setminus\overline\Omega=p+r\bigl(B(0,1)\setminus C_{F}\bigr)$（錐は正の数倍で不変）である。$\theta'\defeq\abs{B(0,1)\setminus C_{F}}$ は空でない開集合の面積なので正で、$\abs{W_{r}}=\theta'r^{2}$、$W_{r}$ の上で $\bar v=0$ である。$c\defeq v_{T}(p)\neq0$ と仮定する。$v_{T}$ の連続性から、小さな $r$ では $\operatorname{int}T\cap B(p,r)$ の上で $\abs{\bar v-c}\le\frac{\abs c}4$（a.e.）である。Step 1 を $u=\bar v$、$S_{1}=\operatorname{int}T\cap B(p,r)$、$c_{1}=c$、$S_{2}=W_{r}$、$c_{2}=0$ に使い、Step 2 を合わせると
+$$
+\abs c^{2}\min(\theta_{T},\theta')\,r^{2}\le2^{10}r^{2}\abs{\bar v}_{1,B(p,r)}^{2}
+$$
+となる。$r^{2}$ で割ると、$r\to0$ のとき右辺は $0$ に収束する（$\abs{\nabla\bar v}^{2}$ は可積分なので、優収束定理 \ref{meas:dominated-convergence} から $\int_{B(p,r)}\abs{\nabla\bar v}^{2}\to0$）。これは $c\neq0$ に反する。
+
+**Step 4（2）.** 【主張：2。】 $p\in\Omega$ なので、$B(p,r)\subseteq\Omega$ となる $r$ について $v\in H^{1}(B(p,r))$ である。$c\defeq v_{T}(p)\neq c'\defeq v_{T'}(p)$ と仮定する。$T\neq T'$ なので $\operatorname{int}T$ と $\operatorname{int}T'$ は交わらない（\ref{num:piecewise-c1-weak-derivative} の Step 1）。Step 3 と同じく、小さな $r$ で Step 1 を $S_{1}=\operatorname{int}T\cap B(p,r)$、$S_{2}=\operatorname{int}T'\cap B(p,r)$ に使うと、$\abs{c-c'}^{2}\min(\theta_{T},\theta_{T'})\le2^{10}\abs v_{1,B(p,r)}^{2}\to0$ となり、矛盾する。
+
+**Step 5（3）.** 1・2 から、$x\in T\cap T'$ なら $v_{T}(x)=v_{T'}(x)$（$x\in\partial\Omega$ なら両方 $0$）で、$\tilde v$ は矛盾なく定まる。有限個の閉集合 $T$ の上で連続なので $\overline\Omega$ 上で連続で、$\operatorname{int}T$ の上で a.e. に $v$ に等しく、$\bigcup_{T}\partial T$ は零集合なので a.e. で $v$ に等しい。
+
+::: hypcheck
+- **$d=2$**：Step 3・Step 4 で、両辺に同じ $r^{2}$（$=r^{d}$）が現れて打ち消し合うことに本質的に使った。$d=3$ では左辺が $r^{3}$ の程度、右辺が $r^{2}\abs v_{1,B}^{2}$ なので、$r\abs{c-c'}^{2}\lesssim\abs v_{1,B}^{2}$ しか得られず矛盾にならない。実際、3 次元では 1 点で各単体からの極限が食い違う $H^{1}$ の関数がある（原点の周りで角度だけに依存する関数）。3 次元でも、$v\in H^{2}$ のように連続性が別に保証されれば結論は成り立つ。
+- **$\Omega=\operatorname{int}\overline\Omega$**：Step 3 で $C_{F}\neq\R^{2}$（境界の近くに領域の外の扇形があること）に使った（\ref{num:local-cone}）。
+- **$v\in H_{0}^{1}(\Omega)$**：1 で、外への零延長が $H^{1}(\R^{2})$ に入ることに使った。$H^{1}(\Omega)$ だけでは境界の値は $0$ と限らない（定数関数）。
+:::
+:::
+
+::: theorem 大域的な補間誤差 {#num:interpolation-global keywords="d = 2, k >= 1: for v in H^{k+1}(Omega) the nodal interpolant I_h v lies in V_h^k (in V_{h,0}^k if v in H^1_0), and for m = 0, 1: (sum_T |v - I_h v|_{m,T}^2)^{1/2} <= C (1 + sigma^m) h^{k+1-m} |v|_{k+1,Omega}, in particular ||v - I_h v||_{H^1} <= C (1 + sigma) h^k |v|_{k+1} for h <= 1" index="大域的な補間誤差|たいいきてきなほかんごさ, 節点補間|せってんほかん" refname="大域的な補間誤差の評価"}
+$d=2$、$k\ge1$、$\mathcal T_{h}$ を多角形領域 $\Omega$ の単体分割、$\sigma\defeq\max_{T}\sigma_{T}$ とし、$v\in H^{k+1}(\Omega)$ とする。
+1. $v$ は $\overline\Omega$ 上で連続な代表元をもち、それについて $I_{h}v\defeq\sum_{z\in\mathcal N_{h}^{k}}v(z)\varphi_{z}\in V_{h}^{k}$ は各 $T$ で $I_{T}(v|_{T})$ に等しい。$v\in H_{0}^{1}(\Omega)$ なら $I_{h}v\in V_{h,0}^{k}$。
+2. $m=0,1$ について $v-I_{h}v\in H^{m}(\Omega)$ で、$\abs{v-I_{h}v}_{m,\Omega}\le C(1+\sigma^{m})h^{k+1-m}\abs v_{k+1,\Omega}$（$C$ は $k$ だけで決まる）。
+3. $h\le1$ なら $\norm{v-I_{h}v}_{H^{1}(\Omega)}\le2C(1+\sigma)h^{k}\abs v_{k+1,\Omega}$。とくに、$v\in H^{k+1}(\Omega)\cap H_{0}^{1}(\Omega)$ なら $\inf_{\chi\in V_{h,0}^{k}}\norm{v-\chi}_{H^{1}}\le2C(1+\sigma)h^{k}\abs v_{k+1,\Omega}$。
+:::
+
+::: intuition
+滑らかな関数を節点の値で区分多項式に置き換えると、全体の誤差は各三角形の誤差を足し合わせたもので、傾きで測れば $h^{k}$、値で測れば $h^{k+1}$ の速さで小さくなる。境界で 0 の関数の補間は、やはり境界で 0 になる。
+:::
+
+::: proof
+**Step 1（連続な代表元）.** 【主張：1。】 各 $T$ について $v|_{\operatorname{int}T}\in H^{k+1}(\operatorname{int}T)\subseteq H^{2}(\operatorname{int}T)$ なので、\ref{num:convex-h2-embedding} から連続な $v_{T}\in C(T)$ がある。\ref{num:h1-piecewise-continuous.3} から $\overline\Omega$ 上で連続な代表元 $\tilde v$ があり、$T$ の上で $\tilde v=v_{T}$ である。$I_{h}v$ の $T$ への制限は、$T$ を含まない節点の基底関数が $T$ の上で $0$ なので（\ref{num:lagrange-nodal-basis.1}）、$\sum_{z\in\Sigma_{k}(T)}v_{T}(z)\varphi_{T,z}=I_{T}v_{T}$ である。$v\in H_{0}^{1}$ なら、\ref{num:h1-piecewise-continuous.3} から境界の節点で $\tilde v=0$ で、\ref{num:lagrange-nodal-basis.2} から $I_{h}v\in V_{h,0}^{k}$ である。
+
+**Step 2（足し合わせ）.** 【主張：2。】 $I_{h}v\in V_{h}^{k}\subseteq H^{1}(\Omega)$（\ref{num:lagrange-conforming.1}）なので $e\defeq v-I_{h}v\in H^{1}(\Omega)$ である。弱微分は開集合への制限と可換なので、$\operatorname{int}T$ の上で $\nabla e$ は $\nabla(v_{T}-I_{T}v_{T})$ に等しく、$\bigcup\partial T$ は零集合なので $\abs e_{m,\Omega}^{2}=\sum_{T}\abs{v_{T}-I_{T}v_{T}}_{m,T}^{2}$（$m=0,1$）である。\ref{num:interpolation-local}（$d=2$）から各項は $C^{2}(1+\sigma_{T}^{m})^{2}h_{T}^{2(k+1-m)}\abs v_{k+1,T}^{2}$ 以下で、$\sigma_{T}\le\sigma$、$h_{T}\le h$、$\sum_{T}\abs v_{k+1,T}^{2}=\abs v_{k+1,\Omega}^{2}$ を使えばよい。
+
+**Step 3.** 【主張：3。】 2 から $\norm e_{H^{1}}\le\abs e_{0,\Omega}+\abs e_{1,\Omega}\le C(h^{k+1}+(1+\sigma)h^{k})\abs v_{k+1,\Omega}$ で、$h\le1$ なら $2C(1+\sigma)h^{k}\abs v_{k+1,\Omega}$ 以下である。$v\in H_{0}^{1}$ なら 1 から $\chi=I_{h}v$ がとれる。
+
+::: hypcheck
+- **$d=2$**：Step 1 で境界の節点の値が $0$ であること（\ref{num:h1-piecewise-continuous}）に使った。局所的な評価（Step 2）は $d\le3$ で成り立つ。
+- **形状正則性**：$\sigma$ が定数に現れる。形状正則な族では、$C(1+\sigma)$ は $h$ によらない。
+- **適合性**：Step 1 の $I_{h}v\in V_{h}^{k}$（節点基底）に使った。
+:::
+:::
+
+::: remark
+$d=3$ でも、$v\in H^{2}(\Omega)$ が $\overline\Omega$ 上で連続な代表元をもち、$v\in H_{0}^{1}$ ならそれが境界で $0$ になることは、領域が多面体なら成り立つ（ここでは証明しない）。それを認めれば 2・3 は $d=3$ でもそのまま成り立つ。$d\ge4$ では、$k+1>d/2$ なら $H^{k+1}$ の関数は連続で、同じ議論が通る。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** $m=0$ の評価は形によらない（\ref{num:interpolation-local} で $\sigma_{T}^{0}=1$）。$m=1$ でも、2 次元では「最小角が $0$ に近づかない」より弱い「最大角が $\pi$ に近づかない」で十分であることが知られている（I. Babuška and A. K. Aziz, On the angle condition in the finite element method, *SIAM J. Numer. Anal.* 13 (1976) 214–226。書誌と要旨を確認、2026-12-22。ここでは証明しない）。本文の例の三角形はまさに最大角が $\pi$ に近づくもので、そのとき評価は本当に崩れる。
+
+**変形と一般化.** 2 次元の三角形分割で形状正則性は、すべての三角形の最小角がある正の数以上であること（最小角条件）と同値である（ここでは証明しない）。この条件は M. Zlámal, On the finite element method, *Numer. Math.* 12 (1968) 394–409 が 2 次要素の誤差評価に用いた（書誌は二次資料で確認、2026-12-22。本文は読んでいない）。$H^{k+1}$ でない関数、例えば $H^{s}$（$1<s<k+1$）の関数については、補間誤差は $h^{s-m}$ になる。点の値を使わずに局所的な平均で作るクレマン補間やスコット–チャンの補間は、$H^{1}$ の関数にも使える。
+
+**高い視点から.** 補間誤差の評価は三つの部品からなる。(1) 多項式を正確に再現する（$I_{T}p=p$）、(2) 参照単体の上で補間が有界である（点の値をソボレフの埋め込みで抑える）、(3) アフィン写像で大きさを移す。(1) と (2) はブランブル–ヒルベルトの補題で一つにまとめられ、(3) で単体の形が定数に入る。比喩で言えば、補間は「定規」で、多項式は正確に測れる定規を、つぶれた三角形に合わせて引き伸ばすと目盛りが粗くなる。
+:::
+
+## 問題 {#num:sec-ie-problems}
+
+::: problem {#num:prob-ie-equilateral}
+$d=2$ で、正三角形の $\sigma_{T}$ を求めよ。また、直角二等辺三角形の $\sigma_{T}$ を求めよ。
+:::
+
+::: solution
+まず、三角形 $T$（辺の長さ $a_{1},a_{2},a_{3}$、半周長 $s$）に含まれる円板の半径 $r$ は内接円の半径 $\frac{\abs T}s$ 以下であることを示す。円板の中心 $c$ から各辺を含む直線までの距離 $d_{i}$ は $r$ 以上である。$T$ を $c$ と各辺を結ぶ 3 つの三角形に分けると $\abs T=\frac12\sum_{i}a_{i}d_{i}\ge rs$ である。内接円はこの上界を達成するので、$\rho_{T}$ は内接円の直径に等しい。一辺 $a$ の正三角形では、直径 $h_{T}=a$、内接円の半径は面積 $\frac{\sqrt3}4a^{2}$ を半周長 $\frac{3a}2$ で割った $\frac{a}{2\sqrt3}$ なので、$\rho_{T}=\frac a{\sqrt3}$、$\sigma_{T}=\sqrt3$ である。直角をはさむ辺が $a$ の直角二等辺三角形では、$h_{T}=\sqrt2a$、内接円の半径は $\frac{a^{2}/2}{(2+\sqrt2)a/2}=\frac{a}{2+\sqrt2}$ なので $\rho_{T}=\frac{2a}{2+\sqrt2}$、$\sigma_{T}=\frac{\sqrt2(2+\sqrt2)}2=\sqrt2+1$ である。
+:::
+
+::: problem {#num:prob-ie-p1-explicit}
+$d=2$、$k=1$ とし、$T$ を頂点 $(0,0)$、$(h,0)$、$(0,h)$ の三角形、$v\in C^{2}(T)$ とする。$e\defeq v-I_{T}v$ について、$\norm{\partial_{x}e}_{L^{\infty}(T)}\le2h\max_{\abs\alpha=2}\norm{\partial^{\alpha}v}_{L^{\infty}(T)}$ を、辺の上でのロルの定理を使って直接示せ。
+:::
+
+::: solution
+$\mu\defeq\max_{\abs\alpha=2}\norm{\partial^{\alpha}v}_{\infty}$ とする。$e$ は 3 頂点で $0$ で、$\partial_{x}e=\partial_{x}v-c$（$c$ は $I_{T}v$ の $x$ 方向の傾き、定数）である。底辺 $y=0$ の上で $e(0,0)=e(h,0)=0$ なので、ロルの定理から $\partial_{x}e(\xi,0)=0$ となる $\xi\in(0,h)$ がある。任意の $(x,y)\in T$ について、$(\xi,0)$ と $(x,y)$ を結ぶ線分は $T$ に入り、長さは $h_{T}=\sqrt2h$ 以下なので、平均値の定理から $\abs{\partial_{x}e(x,y)}=\abs{\partial_{x}e(x,y)-\partial_{x}e(\xi,0)}\le\abs{\nabla\partial_{x}v}\cdot\sqrt2h\le\sqrt2\mu\cdot\sqrt2h=2h\mu$ である（$\abs{\nabla\partial_{x}v}\le\sqrt2\mu$）。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

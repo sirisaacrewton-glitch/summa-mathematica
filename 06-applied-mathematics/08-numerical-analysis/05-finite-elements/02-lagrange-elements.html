@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>単体分割とラグランジュ要素 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/05-finite-elements/02-lagrange-elements.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 単体分割とラグランジュ要素 {#num:page-lagrange-elements keywords="simplex, barycentric coordinates, principal lattice, unisolvence of P_k on the principal lattice, finite element in the sense of Ciarlet (K, P, Sigma), conforming simplicial triangulation of a polyhedral domain, local cone structure near a face, Lagrange finite element space V_h^k of continuous piecewise polynomials, global nodal basis, continuous piecewise C^1 functions are in H^1 with piecewise weak derivatives, zero set of a nonzero polynomial is null, V_h^k with zero boundary values lies in H^1_0 via truncation"}
+
+有限要素法の近似空間は、領域を三角形（一般の次元では単体）に分割し、各三角形の上で多項式、全体で連続な関数の空間である。このページでは、その空間がきちんと定義でき、ガレルキン法（\ref{num:page-galerkin-fem}）の枠組みに収まること、すなわち $H_{0}^{1}(\Omega)$ の部分空間であることを示す。まず単体の上の $k$ 次多項式が格子点での値で一意に決まること（単解性）を示し、それを使って、節点での値を自由に指定すると全体で連続な区分多項式がただ一つ決まることを導く。最後に、連続な区分多項式の弱微分が各単体での微分に等しいこと、境界で $0$ なら $H_{0}^{1}$ に入ることを、切り落としの議論で示す。
+
+## 記法と定義の確認 {#num:sec-le-notation}
+
+::: notation
+- $d\ge1$ とする。$P_{k}$ は $d$ 変数の実係数の多項式で全次数が $k$ 以下のものの全体。単項式 $x^{\alpha}$（$\abs\alpha\le k$）は一次独立で、$\dim P_{k}=\binom{k+d}{d}$ である。実際、多項式 $p$ は任意の点 $x_{0}$ で $p(x)=\sum_{\alpha}\frac{\partial^{\alpha}p(x_{0})}{\alpha!}(x-x_{0})^{\alpha}$ と有限和で書けるので、空でない開集合の上で $0$ になる多項式は（その開集合の点 $x_{0}$ ですべての偏微分が $0$ なので）多項式として $0$ である。全次数 $k$ 以下の単項式の個数は、$\alpha_{0}\defeq k-\abs\alpha$ を加えた $(\alpha_{0},\dots,\alpha_{d})$（和が $k$）の個数に等しく、$\binom{k+d}{d}$ である。
+- アフィン写像 $\Phi(x)=Bx+b$（$B$ は可逆な $d\times d$ 行列）について、$p\in P_{k}$ なら $p\circ\Phi\in P_{k}$ である（各座標が 1 次式なので次数は上がらず、逆写像を合成すれば元に戻る）。
+- $H^{1}(\Omega)$、$H_{0}^{1}(\Omega)$ と弱微分は \ref{fa:sobolev-space}・\ref{fa:c1-boundary.1}。$H^{1}(\Omega)$ の関数でコンパクトな台をもつものは $H_{0}^{1}(\Omega)$ に入る（\ref{pde:reg-localization.2}）。
+- ルベーグ測度を $\abs\cdot$ と書く。超平面のルベーグ測度は $0$ である（直交変換で座標超平面に移し、\ref{meas:lebesgue-linear} を使う）。
+- **選択公理**：このページの議論の中では使わない。選ぶものはすべて有限個（単体・節点・小区間）か、式で一つに定まる（切り落としの関数 $\psi_{\varepsilon}$）。引用する $H_{0}^{1}$ の結果を通して、関数解析の系列で述べた範囲に依存する。
+:::
+
+## 単体と主格子 {#num:sec-le-simplex}
+
+::: definition 単体と重心座標 {#num:simplex-barycentric keywords="d-simplex T = conv{a_0, ..., a_d} with affinely independent vertices; barycentric coordinates lambda_i(x): affine functions with x = sum lambda_i a_i, sum lambda_i = 1; T = {lambda_i >= 0}; faces and relative interiors; diameter h_T" index="単体|たんたい, 重心座標|じゅうしんざひょう, 面（単体の）|めんたんたいの"}
+$\R^{d}$ の $d+1$ 点 $a_{0},\dots,a_{d}$ が**アフィン独立**（$a_{1}-a_{0},\dots,a_{d}-a_{0}$ が一次独立）であるとき、その凸包 $T=\operatorname{conv}\{a_{0},\dots,a_{d}\}$ を **$d$ 単体**という（$d=2$ なら三角形、$d=3$ なら四面体）。
+1. 各 $x\in\R^{d}$ は $x=\sum_{i}\lambda_{i}a_{i}$、$\sum_{i}\lambda_{i}=1$ とただ一通りに書ける。$\lambda_{i}=\lambda_{i}(x)$ を**重心座標**という。$\lambda_{i}$ は $x$ のアフィン関数で、$\lambda_{i}(a_{j})=\delta_{ij}$、$T=\{x:\text{すべての }i\text{ で }\lambda_{i}(x)\ge0\}$ である。
+2. 空でない $J\subseteq\{0,\dots,d\}$ について $F_{J}\defeq\operatorname{conv}\{a_{j}:j\in J\}$ を $T$ の**面**という。$F_{J}=\{x\in T:\lambda_{i}(x)=0\ (i\notin J)\}$ で、その**相対内部**を $\operatorname{ri}F_{J}\defeq\{x\in F_{J}:\lambda_{j}(x)>0\ (j\in J)\}$ と定める。$T$ の各点は、ちょうど一つの面の相対内部に属する（$J=\{j:\lambda_{j}(x)>0\}$）。
+3. $h_{T}\defeq\diam T$ とする。
+:::
+
+::: intuition
+重心座標は、点を頂点の「重みつき平均」として表したときの重みである。単体の中の点ではすべての重みが $0$ 以上で、面の上ではその面にない頂点の重みが $0$ になる。
+:::
+
+::: definition 主格子 {#num:principal-lattice keywords="principal lattice of order k of a simplex: Sigma_k(T) = {sum (beta_i / k) a_i : beta in N^{d+1}, |beta| = k}, of cardinality binom(k+d, d); its points on a face F form the principal lattice of F" index="主格子|しゅこうし"}
+$k\ge1$ について、$T$ の**主格子**を
+$$
+\Sigma_{k}(T)\defeq\Bigl\{\sum_{i=0}^{d}\frac{\beta_{i}}{k}a_{i}:\beta\in\N^{d+1},\ \beta_{0}+\dots+\beta_{d}=k\Bigr\}
+$$
+と定める。重心座標の一意性から、異なる $\beta$ は異なる点を与え、$\abs{\Sigma_{k}(T)}=\binom{k+d}{d}=\dim P_{k}$ である。面 $F_{J}$ の上にある主格子の点は $\beta_{i}=0$（$i\notin J$）のものなので、$\Sigma_{k}(T)\cap F_{J}=\Sigma_{k}(F_{J})$（$F_{J}$ をそれ自身の単体とみた主格子）である。
+:::
+
+::: example
+$d=2$ の三角形で、$\Sigma_{1}(T)$ は 3 頂点、$\Sigma_{2}(T)$ は 3 頂点と 3 辺の中点の 6 点、$\Sigma_{3}(T)$ は 3 頂点、各辺を 3 等分する 6 点と重心の 10 点である。
+:::
+
+::: lemma 面で消える多項式の因数分解 {#num:face-factor keywords="if p in P_k vanishes on the facet {lambda_0 = 0} of a simplex then p = lambda_0 q with q in P_{k-1}" index="多項式の因数分解（面で消える）|たこうしきのいんすうぶんかいめんできえる"}
+$d\ge1$、$k\ge1$ とし、$p\in P_{k}$ が $T$ の面 $F_{0}\defeq\{x\in T:\lambda_{0}(x)=0\}$ の上で $0$ になるとする。このとき $q\in P_{k-1}$ で $p=\lambda_{0}q$ となるものがある。
+:::
+
+::: proof
+$t=(t_{0},\dots,t_{d-1})\in\R^{d}$ に $\Phi(t)\defeq a_{d}+\sum_{i<d}t_{i}(a_{i}-a_{d})$ を対応させると、$\Phi$ はアフィンな全単射で、$t_{i}=\lambda_{i}(\Phi(t))$ である。$\tilde p\defeq p\circ\Phi\in P_{k}$ を $t_{0}$ の冪で整理して $\tilde p(t)=\sum_{j=0}^{k}t_{0}^{j}r_{j}(t_{1},\dots,t_{d-1})$ と書く（$r_{j}$ は全次数 $k-j$ 以下）。$F_{0}$ は $\Phi(\{t_{0}=0,\ t_{i}\ge0,\ t_{1}+\dots+t_{d-1}\le1\})$ なので、仮定から $r_{0}$ は $\{s\in\R^{d-1}:s_{i}\ge0,\ \sum s_{i}\le1\}$ の上で $0$ である。$d\ge2$ ならこの集合は空でない開集合 $\{s_{i}>0,\ \sum s_{i}<1\}$ を含むので、記法の約束から $r_{0}=0$ である。$d=1$ なら $r_{0}$ は定数 $\tilde p(0)=p(a_{1})=0$ である。よって $\tilde p=t_{0}\tilde q$、$\tilde q\defeq\sum_{j\ge1}t_{0}^{j-1}r_{j}\in P_{k-1}$ で、$q\defeq\tilde q\circ\Phi^{-1}$ とおけば $p=\lambda_{0}q$ である。
+:::
+
+::: theorem 主格子での単解性 {#num:lagrange-unisolvence keywords="unisolvence: a polynomial of degree <= k vanishing on the principal lattice Sigma_k(T) is identically zero; hence values on Sigma_k(T) determine p in P_k uniquely and every choice of values is attained (Lagrange basis)" index="単解性|たんかいせい, ラグランジュ要素|らぐらんじゅようそ" refname="主格子での単解性"}
+$d\ge1$、$k\ge1$ とし、$T$ を $d$ 単体とする。
+1. $p\in P_{k}$ が $\Sigma_{k}(T)$ のすべての点で $0$ なら、$p=0$ である。
+2. 任意の $(c_{z})_{z\in\Sigma_{k}(T)}\in\R^{\Sigma_{k}(T)}$ について、$p(z)=c_{z}$（$z\in\Sigma_{k}(T)$）となる $p\in P_{k}$ がただ一つある。とくに $\varphi_{T,z}(z')=\delta_{zz'}$ となる $\varphi_{T,z}\in P_{k}$ があり、$p=\sum_{z}p(z)\varphi_{T,z}$（$p\in P_{k}$）である。
+:::
+
+::: intuition
+単体の上の $k$ 次多項式は、主格子の点での値を指定すればちょうど一つに決まる。点の個数と多項式の自由度が等しく、しかも点の並びが「どの多項式もすべての点で 0 にはなれない」ように配置されている。
+:::
+
+::: proof
+**Step 1（$d=1$）.** 【主張：$d=1$ で 1 が成り立つ。】 $T$ は区間で、$\Sigma_{k}(T)$ は相異なる $k+1$ 点である。次数 $k$ 以下の 1 変数多項式が $k+1$ 個の根をもてば $0$ である。
+
+以下、$d\ge2$ とし、$d-1$ 次元の単体については（すべての $k\ge1$ で）1 が成り立つと仮定して、$k$ についての帰納法で示す。
+
+**Step 2（$k=1$）.** 【主張：$k=1$ で 1 が成り立つ。】 $\Sigma_{1}(T)$ は頂点の全体である。アフィン関数 $p$ は、$\sum_{i}\lambda_{i}=1$ のとき $p(\sum_{i}\lambda_{i}a_{i})=\sum_{i}\lambda_{i}p(a_{i})$ を満たすので、すべての頂点で $0$ なら恒等的に $0$ である。
+
+**Step 3（面への制限）.** 【主張：$k\ge2$ とし $p\in P_{k}$ が $\Sigma_{k}(T)$ で $0$ なら、$p=\lambda_{0}q$（$q\in P_{k-1}$）。】 面 $F_{0}=\operatorname{conv}\{a_{1},\dots,a_{d}\}$ は $d-1$ 単体で、$\Sigma_{k}(T)\cap F_{0}=\Sigma_{k}(F_{0})$ である（\ref{num:principal-lattice}）。$s\in\R^{d-1}$ に $\Psi(s)\defeq a_{d}+\sum_{i=1}^{d-1}s_{i}(a_{i}-a_{d})$ を対応させると、$p\circ\Psi$ は $d-1$ 変数の次数 $k$ 以下の多項式で、$\Psi^{-1}(F_{0})$（$d-1$ 単体）の主格子で $0$ になる。帰納法の仮定から $p\circ\Psi=0$ で、とくに $p$ は $F_{0}$ の上で $0$ である。\ref{num:face-factor} から $p=\lambda_{0}q$ となる。
+
+**Step 4（小さな単体への帰着）.** 【主張：Step 3 の $q$ は $0$。】 $\Sigma_{k}(T)$ の点のうち $\beta_{0}\ge1$ のものでは $\lambda_{0}=\beta_{0}/k>0$ なので、$p=0$ から $q=0$ である。アフィンな全単射 $\Phi(y)\defeq\frac1ka_{0}+\frac{k-1}{k}y$ は、$\beta'\defeq\beta-e_{0}$（$\abs{\beta'}=k-1$）について
+$$
+\Phi\Bigl(\sum_{i}\frac{\beta'_{i}}{k-1}a_{i}\Bigr)=\frac1ka_{0}+\sum_{i}\frac{\beta'_{i}}{k}a_{i}=\sum_{i}\frac{\beta_{i}}{k}a_{i}
+$$
+を満たすので、$\Sigma_{k-1}(T)$ を $\Sigma_{k}(T)$ の $\beta_{0}\ge1$ の部分に移す。よって $q\circ\Phi\in P_{k-1}$ は $\Sigma_{k-1}(T)$ で $0$ になり、帰納法の仮定（$k-1\ge1$）から $q\circ\Phi=0$、すなわち $q=0$ である。したがって $p=0$ で、1 が示された。
+
+**Step 5（2）.** 写像 $P_{k}\to\R^{\Sigma_{k}(T)}$、$p\mapsto(p(z))_{z}$ は線形で、1 から単射である。両辺の次元はともに $\binom{k+d}{d}$（\ref{num:principal-lattice}）なので全単射で、2 が従う。
+
+::: hypcheck
+- **アフィン独立性**：Step 3・Step 4 で $\Phi$、$\Psi$ が全単射であることと、重心座標の一意性（点の個数の計算）に使った。頂点が退化すると格子点が重なり、主張は成り立たない。
+- **格子の配置**：Step 3 で面の上の格子がその面の主格子であることを使った。同じ個数の点でも、例えば $d=2$、$k=2$ で 6 点がすべて一つの円錐曲線の上にあると、その方程式（$P_{2}$ の元）がすべての点で $0$ になり、単解性は崩れる。
+- **選択公理**：使わない（有限の帰納法）。
+:::
+:::
+
+::: example
+$k=1$ では $\varphi_{T,a_{i}}=\lambda_{i}$ である。$k=2$ では、頂点 $a_{i}$ に $\lambda_{i}(2\lambda_{i}-1)$、辺の中点 $\frac12(a_{i}+a_{j})$ に $4\lambda_{i}\lambda_{j}$ が対応する。実際、$\lambda_{i}(2\lambda_{i}-1)$ は $\lambda_{i}=1$ の頂点で $1$、$\lambda_{i}=0$ の点（他の頂点と $a_{i}$ を含まない辺の中点）と $\lambda_{i}=\frac12$ の点（$a_{i}$ を含む辺の中点）で $0$ である。$4\lambda_{i}\lambda_{j}$ はその中点で $4\cdot\frac12\cdot\frac12=1$、他の格子点では $\lambda_{i}$ か $\lambda_{j}$ が $0$ である。
+:::
+
+::: definition 有限要素（シャルレの意味） {#num:finite-element-ciarlet keywords="finite element in the sense of Ciarlet: a triple (K, P, Sigma) of a compact set with nonempty interior, a finite-dimensional space of functions on K, and a basis Sigma of the dual space of P (degrees of freedom); the Lagrange element (T, P_k, point evaluations at Sigma_k(T))" index="有限要素|ゆうげんようそ"}
+三つ組 $(K,\mathcal P,\mathcal N)$ で、$K\subset\R^{d}$ は内部が空でないコンパクト集合、$\mathcal P$ は $K$ 上の関数の有限次元の空間、$\mathcal N=\{N_{1},\dots,N_{m}\}$ は $\mathcal P$ の双対空間の基底であるものを**有限要素**といい、$N_{i}$ を自由度という。\ref{num:lagrange-unisolvence} から、$(T,P_{k},\{p\mapsto p(z):z\in\Sigma_{k}(T)\})$ は有限要素で、これを $k$ 次の**ラグランジュ要素**という。自由度による**局所補間** $I_{T}v\defeq\sum_{z\in\Sigma_{k}(T)}v(z)\varphi_{T,z}$ は、$C(T)$ から $P_{k}$ への線形写像で、$P_{k}$ の上で恒等写像である。
+:::
+
+::: intuition
+有限要素とは「形・関数の種類・それを決める数値の取り方」の組である。自由度は双対基底なので、自由度の値を決めると関数がちょうど一つ決まる。ラグランジュ要素では、自由度は格子点での関数値である。
+:::
+
+## 単体分割と大域的な空間 {#num:sec-le-triangulation}
+
+::: definition 多面体領域の単体分割 {#num:triangulation keywords="conforming simplicial triangulation T_h of a bounded polyhedral domain: finitely many d-simplices with union the closure of Omega, Omega = interior of the union, and T cap T' empty or a common face; mesh size h = max h_T; nodes N_h = union of principal lattices" index="単体分割|たんたいぶんかつ, 三角形分割|さんかくけいぶんかつ, 適合的な分割|てきごうてきなぶんかつ, 節点|せってん"}
+有界な開集合 $\Omega\subset\R^{d}$ の**単体分割**とは、$d$ 単体の有限集合 $\mathcal T_{h}$ で、次を満たすものをいう。
+1. $\overline\Omega=\bigcup_{T\in\mathcal T_{h}}T$ かつ $\Omega=\operatorname{int}\bigl(\bigcup_{T\in\mathcal T_{h}}T\bigr)$。
+2. （適合性）相異なる $T,T'\in\mathcal T_{h}$ について、$T\cap T'$ は空であるか、$T$ と $T'$ に共通な面（共通の頂点の部分集合の凸包）である。
+
+このような分割をもつ $\Omega$ を**多面体領域**（$d=2$ なら**多角形領域**）という。$h\defeq\max_{T}h_{T}$ を分割の幅、$\mathcal N_{h}^{k}\defeq\bigcup_{T}\Sigma_{k}(T)$ を $k$ 次の**節点**の集合とする。
+:::
+
+::: intuition
+適合性は「隣り合う三角形は辺全体か頂点で接し、一方の辺の途中に他方の頂点が乗る（ぶら下がり節点）ことはない」という条件である。これがあると、隣り合う三角形で共有する辺の上の格子点が一致する。
+:::
+
+::: lemma 面の近くの錐の構造 {#num:local-cone keywords="near a point y in the relative interior of a face F of a simplex in a conforming triangulation, the closure of Omega coincides with y + C_F for a closed cone C_F depending only on F; the simplices containing y are exactly those containing F; relint F lies either entirely in Omega or entirely in the boundary" index="錐の構造（単体分割の面の近く）|すいのこうぞうたんたいぶんかつのめんのちかく"}
+$\mathcal T_{h}$ を単体分割、$T\in\mathcal T_{h}$、$F$ を $T$ の面とし、$\mathcal S_{F}\defeq\{T'\in\mathcal T_{h}:F\subseteq T'\}$ とする。
+1. $y\in\operatorname{ri}F$ なら、$y$ を含む単体はちょうど $\mathcal S_{F}$ の元である。
+2. 閉じた錐 $C_{F}\subseteq\R^{d}$（$F$ だけで決まる）があり、各 $y\in\operatorname{ri}F$ について、ある $r>0$ で $B(y,r)\cap\overline\Omega=B(y,r)\cap(y+C_{F})$ となる。
+3. $C_{F}=\R^{d}$ なら $\operatorname{ri}F\subseteq\Omega$、$C_{F}\neq\R^{d}$ なら $F\subseteq\partial\Omega$ である。とくに、$\operatorname{ri}F\subseteq\Omega$ と $F\subseteq\partial\Omega$ のどちらか一方だけが成り立つ。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：1。】 $T'\in\mathcal S_{F}$ なら $y\in F\subseteq T'$ である。逆に $y\in T'$ とする。$T'=T$ なら $T'\in\mathcal S_{F}$。$T'\neq T$ なら適合性から $T\cap T'$ は $T$ の面 $G$ で $T'$ の面でもあり、$y\in G$ である。$G=F_{J'}$ とすると、$y\in G$ から $\lambda_{i}(y)=0$（$i\notin J'$）で、$y\in\operatorname{ri}F$ から $F$ の頂点 $j$ で $\lambda_{j}(y)>0$ なので、$F$ の頂点はすべて $J'$ に入り、$F\subseteq G\subseteq T'$ である。
+
+**Step 2（錐）.** 【主張：2。】 $T'\in\mathcal S_{F}$ の重心座標を $\lambda'_{0},\dots,\lambda'_{d}$ とし、$F$ の頂点でない $T'$ の頂点の番号の集合を $I'$ とする。$y\in\operatorname{ri}F$ では、$\lambda'_{i}(y)=0$（$i\in I'$）、$\lambda'_{i}(y)>0$（$i\notin I'$）である。$\lambda'_{i}(x)=\lambda'_{i}(y)+L'_{i}(x-y)$（$L'_{i}$ は $\lambda'_{i}$ の線形部分）と書き、$C_{T'}\defeq\{z:L'_{i}(z)\ge0\ (i\in I')\}$、$C_{F}\defeq\bigcup_{T'\in\mathcal S_{F}}C_{T'}$ とおく。これは閉じた錐の有限和で、$y$ によらない。$r>0$ を、$\mathcal S_{F}$ に入らない単体（1 から $y$ を含まないので $y$ からの距離が正）との距離より小さく、かつ $T'\in\mathcal S_{F}$、$i\notin I'$ について $\abs{L'_{i}(z)}<\lambda'_{i}(y)$（$\abs z<r$）となるようにとる。すると $B(y,r)$ の中では $\lambda'_{i}>0$（$i\notin I'$）が自動的に成り立つので $T'\cap B(y,r)=(y+C_{T'})\cap B(y,r)$ であり、和をとって $B(y,r)\cap\overline\Omega=B(y,r)\cap(y+C_{F})$ を得る。
+
+**Step 3（二者択一）.** 【主張：3。】 $C_{F}=\R^{d}$ なら、各 $y\in\operatorname{ri}F$ で $B(y,r)\subseteq\overline\Omega=\bigcup T$ なので $y\in\operatorname{int}\bigcup T=\Omega$ であり、$\operatorname{ri}F\subseteq\Omega$。$C_{F}\neq\R^{d}$ なら $z\notin C_{F}$ をとる。$C_{F}$ は閉じた錐なので $tz\notin C_{F}$（$t>0$）で、$t$ を小さくとれば $y+tz\in B(y,r)\setminus\overline\Omega$ となる。よって $y\notin\operatorname{int}\overline\Omega=\Omega$ で、$\operatorname{ri}F\subseteq\overline\Omega\setminus\Omega=\partial\Omega$ である。$\partial\Omega$ は閉集合で $F$ は $\operatorname{ri}F$ の閉包なので、$F\subseteq\partial\Omega$ である。
+
+::: hypcheck
+- **適合性**：Step 1 で、$y$ を含む単体がすべて $F$ を含むことに使った。ぶら下がり節点があると、辺の途中の点の近くで錐の形が辺の上の位置によって変わり、1 は成り立たない（2 と 3 は $C_{F}$ を点ごとに変えれば残る）。
+- **$\Omega=\operatorname{int}\overline\Omega$**：Step 3 に使った。切れ目の入った領域（正方形から線分を除いたもの）ではこれが崩れ、切れ目の上の点は $\partial\Omega$ に入るのに錐は $\R^{d}$ 全体になる。
+:::
+:::
+
+::: definition ラグランジュ有限要素空間 {#num:lagrange-space keywords="Lagrange finite element space V_h^k = {v in C(closure Omega) : v|_T in P_k for all T}, and V_{h,0}^k = {v in V_h^k : v = 0 on the boundary}" index="ラグランジュ有限要素空間|らぐらんじゅゆうげんようそくうかん, 区分多項式|くぶんたこうしき"}
+単体分割 $\mathcal T_{h}$ と $k\ge1$ について、
+$$
+V_{h}^{k}\defeq\{v\in C(\overline\Omega):\text{各 }T\in\mathcal T_{h}\text{ で }v|_{T}\in P_{k}\},\qquad V_{h,0}^{k}\defeq\{v\in V_{h}^{k}:\partial\Omega\text{ の上で }v=0\}
+$$
+と定め、これらを $k$ 次の**ラグランジュ有限要素空間**という。$k=1$ のものを **P1 要素**の空間という。
+:::
+
+::: theorem 節点基底 {#num:lagrange-nodal-basis keywords="the map v -> (v(z))_{z in N_h} is a linear bijection V_h^k -> R^{N_h}; nodal basis functions phi_z with phi_z(z') = delta; supp phi_z is the union of simplices containing z; V_{h,0}^k corresponds to vanishing values at the boundary nodes and has the basis {phi_z : z in N_h cap Omega}" index="節点基底|せってんきてい, 帽子関数|ぼうしかんすう" refname="ラグランジュ要素の節点基底"}
+$\mathcal T_{h}$ を単体分割、$k\ge1$ とする。
+1. $V_{h}^{k}\to\R^{\mathcal N_{h}^{k}}$、$v\mapsto(v(z))_{z}$ は線形な全単射である。したがって $\varphi_{z}(z')=\delta_{zz'}$ となる $\varphi_{z}\in V_{h}^{k}$ がただ一つあり、$\{\varphi_{z}\}$ は $V_{h}^{k}$ の基底で、$\varphi_{z}$ は $z$ を含まない単体の上で $0$ である。
+2. $v\in V_{h}^{k}$ について、$v\in V_{h,0}^{k}$ であることと、すべての $z\in\mathcal N_{h}^{k}\cap\partial\Omega$ で $v(z)=0$ であることは同値である。とくに $\{\varphi_{z}:z\in\mathcal N_{h}^{k}\cap\Omega\}$ は $V_{h,0}^{k}$ の基底である。
+:::
+
+::: intuition
+有限要素空間の関数は、節点での値を自由に決めれば一つに決まる。各節点の基底関数は「その節点で 1、他の節点で 0」の山形の関数で、その節点の周りの単体の上にしか広がらない。境界で 0 という条件は、境界の上の節点で 0 という条件と同じである。
+:::
+
+::: proof
+**Step 1（単射）.** 【主張：$v\in V_{h}^{k}$ がすべての節点で $0$ なら $v=0$。】 各 $T$ で $v|_{T}\in P_{k}$ は $\Sigma_{k}(T)$ で $0$ なので、\ref{num:lagrange-unisolvence.1} から $v|_{T}=0$ である。
+
+**Step 2（貼り合わせ）.** 【主張：任意の値 $(c_{z})$ について、$v_{T}\in P_{k}$ を $v_{T}(z)=c_{z}$（$z\in\Sigma_{k}(T)$）で定めると、$T\cap T'\neq\emptyset$ なら $T\cap T'$ の上で $v_{T}=v_{T'}$。】 $v_{T}$ は \ref{num:lagrange-unisolvence.2} で一つに決まる。適合性から $G\defeq T\cap T'$ は共通の面である。$G$ が 1 点（頂点 $z$）なら $z\in\Sigma_{k}(T)\cap\Sigma_{k}(T')$ で $v_{T}(z)=c_{z}=v_{T'}(z)$。$G$ が $m\ge1$ 次元の面なら、$\Sigma_{k}(T)\cap G=\Sigma_{k}(G)=\Sigma_{k}(T')\cap G$（\ref{num:principal-lattice}）である。$G$ の頂点 $g_{0},\dots,g_{m}$ で $\Psi(s)\defeq g_{m}+\sum_{i<m}s_{i}(g_{i}-g_{m})$（$s\in\R^{m}$）とおくと、$(v_{T}-v_{T'})\circ\Psi$ は $m$ 変数の次数 $k$ 以下の多項式で、$\Psi^{-1}(G)$ の主格子の上で $0$ になる。\ref{num:lagrange-unisolvence.1}（$m$ 次元）からそれは $0$ で、$G$ の上で $v_{T}=v_{T'}$ である。
+
+**Step 3（全射と基底）.** 【主張：1。】 Step 2 から、$x\in T$ のとき $v(x)\defeq v_{T}(x)$ として $v$ は $\overline\Omega$ 上で矛盾なく定まる。各 $T$（閉集合、有限個）への制限が連続なので $v$ は連続で、$v\in V_{h}^{k}$、$v(z)=c_{z}$ である。Step 1 と合わせて写像は線形な全単射で、$\varphi_{z}$ はこの写像による標準基底の逆像である。$z\notin T$ なら $\varphi_{z}$ は $\Sigma_{k}(T)$ で $0$ なので、Step 1 と同じく $\varphi_{z}|_{T}=0$ である。
+
+**Step 4（境界条件）.** 【主張：2。】 $v\in V_{h,0}^{k}$ なら境界の節点で $0$ である。逆に $v$ が $\mathcal N_{h}^{k}\cap\partial\Omega$ で $0$ とし、$x\in\partial\Omega$ をとる。$x\in T$ となる $T$ と、$x\in\operatorname{ri}F$ となる $T$ の面 $F$ をとる（\ref{num:simplex-barycentric.2}）。$x\notin\Omega$ なので、\ref{num:local-cone.3} から $F\subseteq\partial\Omega$ で、$\Sigma_{k}(F)\subseteq\mathcal N_{h}^{k}\cap\partial\Omega$ の上で $v=0$ である。Step 2 と同じ議論（$F$ が頂点ならそのまま）で $v|_{F}=0$ となり、$v(x)=0$ を得る。最後の主張は、1 の同型で $V_{h,0}^{k}$ が「境界の節点の成分が $0$」の部分空間に対応することから従う。
+:::
+
+## H¹ への適合性 {#num:sec-le-conformity}
+
+::: lemma 区分的に C¹ 級の連続関数の弱微分 {#num:piecewise-c1-weak-derivative keywords="if v is continuous on the closure of a polyhedral domain and v|_T is the restriction of a C^1 function on a neighborhood of each simplex T, then v in W^{1,infinity}(Omega) subset H^1(Omega) and the weak derivative equals the classical derivative on each open simplex; proof by integration by parts on lines and Fubini" index="区分的に滑らかな関数の弱微分|くぶんてきになめらかなかんすうのじゃくびぶん"}
+$\mathcal T_{h}$ を単体分割、$v\in C(\overline\Omega)$ とし、各 $T\in\mathcal T_{h}$ について、$T$ の近傍で $C^{1}$ 級の関数 $v_{T}$ で $v|_{T}=v_{T}|_{T}$ となるものがあるとする。$g_{j}$ を、$\operatorname{int}T$ の上で $\partial_{j}v_{T}$、それ以外で $0$ とおいた関数とする。このとき $v\in H^{1}(\Omega)$ で、$\partial_{j}v=g_{j}$（a.e.）である。
+:::
+
+::: proof
+**Step 1（零集合）.** 【主張：$\operatorname{int}T$（$T\in\mathcal T_{h}$）は互いに交わらず、$Z\defeq\bigcup_{T}\partial T$ は零集合。】 $T\neq T'$ なら $T\cap T'$ は $T$ の面で $T$ 自身ではない（$T$ 自身なら $T\subseteq T'$ で、$d$ 次元の面は $T'$ 自身だから $T=T'$）。$T$ の真の面はある $\lambda_{i}=0$ の上にあり、$\operatorname{int}T=\{\text{すべての }\lambda_{i}>0\}$ と交わらない。$\partial T\subseteq\bigcup_{i}\{\lambda_{i}=0\}$ は超平面の有限和なので零集合である。よって $g_{j}$ は a.e. で一通りに定まる有界な可測関数である。
+
+**Step 2（1 本の直線の上の部分積分）.** 【主張：$\varphi\in C_{c}^{\infty}(\Omega)$ と、$L_{y}\defeq\{y+te_{j}:t\in\R\}$ が $Z$ と 1 次元の零集合でしか交わらない $y$ について、$\int_{\R}v\,\partial_{j}\varphi(y+te_{j})\,dt=-\int_{\R}g_{j}\varphi(y+te_{j})\,dt$。】 $v\varphi$ を $\Omega$ の外で $0$ と延ばしたものは $\R^{d}$ 上で連続である（$\varphi$ の台が $\Omega$ のコンパクト集合だから）。$w(t)\defeq(v\varphi)(y+te_{j})$ とおく。各 $T$ について $I_{T}\defeq\{t:y+te_{j}\in T\}$ は閉区間か 1 点か空集合で（$T$ が凸かつコンパクト）、それらの端点の全体 $E$ は有限集合である。$E$ の隣り合う 2 点の間（と両外側）の開区間 $J$ は、各 $I_{T}$ に含まれるか交わらない（$I_{T}$ の端点が $J$ に入らないから）。$J$ がどの $I_{T}$ とも交わらなければ $J$ の上で $w=0$。$J\subseteq I_{T}$ なら $J$ の上で $w(t)=v_{T}\varphi(y+te_{j})$ で、これは $\overline J$ の近傍で $C^{1}$ 級である。したがって、$w$ は連続でコンパクトな台をもち、$E$ の外で $C^{1}$ 級、各区間の上で導関数が閉区間まで連続にのびる。各区間で微分積分学の基本定理を使って足すと、端の値が打ち消し合い $\int_{\R}w'(t)\,dt=0$ である。$J\subseteq I_{T}$ の上では $w'=(v_{T}\,\partial_{j}\varphi+\partial_{j}v_{T}\,\varphi)(y+te_{j})$ で、$L_{y}\cap Z$ の外では $y+te_{j}\in T\setminus\partial T=\operatorname{int}T$ なので $\partial_{j}v_{T}=g_{j}$ である。$J$ が $I_{T}$ と交わらない区間では両辺とも $0$ なので、主張が従う。
+
+**Step 3（積分）.** 【主張：$\int_{\Omega}v\,\partial_{j}\varphi=-\int_{\Omega}g_{j}\varphi$。】 座標を $x=y+te_{j}$（$y\in e_{j}^{\perp}$）と分けると、\ref{meas:tonelli} から $\int_{e_{j}^{\perp}}\abs{L_{y}\cap Z}_{1}\,dy=\abs Z=0$ なので、a.e. の $y$ で $L_{y}\cap Z$ は 1 次元の零集合である。両辺の被積分関数は有界でコンパクトな台をもつので、\ref{meas:fubini-lebesgue} で $y$ について積分して、Step 2 から主張を得る。
+
+**Step 4.** $v$ は $\overline\Omega$ 上で連続なので有界で、$\Omega$ は有界なので $v\in L^{2}(\Omega)$。Step 3 から弱微分 $\partial_{j}v=g_{j}$ が存在し（\ref{fa:sobolev-space.1}）、$g_{j}$ は有界なので $L^{2}(\Omega)$ に入る。よって $v\in H^{1}(\Omega)$ である。
+
+::: hypcheck
+- **連続性**：Step 2 で $w$ が区間の境目で跳ばないこと（端の値が打ち消し合うこと）に本質的に使った。各単体で多項式でも、単体の境目で跳ぶ関数は $H^{1}$ に入らない（\see{num:prob-le-jump}）。
+- **各単体の近傍での $C^{1}$ 性**：Step 2 で各区間の上の基本定理に使った。単体の境界まで導関数が有界でないと、$g_{j}\in L^{2}$ が崩れうる。
+- **単体分割の適合性**：使わなかった。内部が交わらない凸多面体の有限和であれば同じ証明が通る。
+:::
+:::
+
+::: lemma 多項式の零点集合 {#num:polynomial-zero-set keywords="the zero set of a nonzero real polynomial in d variables has Lebesgue measure zero; proof by induction on d with Tonelli" index="多項式の零点集合|たこうしきのれいてんしゅうごう"}
+$p$ を $d$ 変数の $0$ でない実係数多項式とすると、$\{x\in\R^{d}:p(x)=0\}$ はルベーグ測度 $0$ である。
+:::
+
+::: proof
+$d$ についての帰納法で示す。$d=1$ なら零点は次数以下の有限個である。$d\ge2$ とし、$p(x',x_{d})=\sum_{j=0}^{m}c_{j}(x')x_{d}^{j}$（$c_{m}\neq0$）と書く。$N\defeq\{x':c_{m}(x')=0\}$ は帰納法の仮定から $\R^{d-1}$ の零集合で、$x'\notin N$ なら $x_{d}\mapsto p(x',x_{d})$ は $0$ でない 1 変数多項式なので、その零点は有限個である。\ref{meas:tonelli} から、零点集合の測度は $\int_{\R^{d-1}}\abs{\{x_{d}:p(x',x_{d})=0\}}_{1}\,dx'$ で、被積分関数は $N$ の外で $0$ なので、積分は $0$ である。
+:::
+
+::: theorem ラグランジュ要素の H¹ 適合性 {#num:lagrange-conforming keywords="V_h^k is a subspace of H^1(Omega) with piecewise weak derivatives, and V_{h,0}^k is a subspace of H^1_0(Omega); proof by C^1 truncation psi_eps(v) = eps psi(v/eps) giving compactly supported approximants" index="適合的な有限要素|てきごうてきなゆうげんようそ, H1 適合性|えいちわんてきごうせい" refname="ラグランジュ要素の H¹ 適合性"}
+$\mathcal T_{h}$ を単体分割、$k\ge1$ とする。
+1. $V_{h}^{k}\subseteq H^{1}(\Omega)$ で、$v\in V_{h}^{k}$ の弱微分は各 $\operatorname{int}T$ の上で $v|_{T}$ の偏微分に等しい。
+2. $V_{h,0}^{k}\subseteq H_{0}^{1}(\Omega)$。
+:::
+
+::: intuition
+連続な区分多項式は、境目で折れ曲がっていても 1 階の弱微分をもつ（折れ目の微分は跳ぶだけで、デルタ関数は出ない）。さらに境界で 0 なら、境界の近くを少しずつ平らに削った関数で近似でき、それらは領域の内側に台をもつので $H_{0}^{1}$ に入る。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：1。】 $v|_{T}$ は多項式なので $\R^{d}$ 全体で $C^{\infty}$ 級の関数に延びる。\ref{num:piecewise-c1-weak-derivative} から従う。
+
+**Step 2（切り落とし）.** 【主張：$v\in V_{h,0}^{k}$ と $\varepsilon>0$ について、$v_{\varepsilon}\defeq\psi_{\varepsilon}\circ v\in H_{0}^{1}(\Omega)$ で、各 $\operatorname{int}T$ の上で $\nabla v_{\varepsilon}=\psi_{\varepsilon}'(v)\nabla v$。】 $\psi\colon\R\to\R$ を奇関数で、$s\ge0$ について
+$$
+\psi(s)\defeq\begin{cases}0&(0\le s\le1)\\ \frac14(s-1)^{2}&(1\le s\le3)\\ s-2&(s\ge3)\end{cases}
+$$
+と定め、$\psi_{\varepsilon}(t)\defeq\varepsilon\psi(t/\varepsilon)$ とおく。$\psi$ は $C^{1}$ 級で（$s=1$ で値と微分が $0$、$s=3$ で値 $1$・微分 $1$ が一致）、$0\le\psi'\le1$、$\abs{\psi(s)-s}\le2$ である（$[1,3]$ で $s-\psi(s)$ は増加で $1$ から $2$ まで動く）。$v_{T}$ を $v|_{T}$ を延ばした多項式とすると、$\psi_{\varepsilon}\circ v_{T}$ は $C^{1}$ 級なので、\ref{num:piecewise-c1-weak-derivative} から $v_{\varepsilon}\in H^{1}(\Omega)$ で、$\operatorname{int}T$ の上で $\nabla v_{\varepsilon}=\psi_{\varepsilon}'(v)\nabla v$ である。$v_{\varepsilon}$ は $\{\abs v\le\varepsilon\}$ の上で $0$ である。$K\defeq\{x\in\overline\Omega:\abs{v(x)}\ge\varepsilon\}$ はコンパクトで、$\partial\Omega$ の上で $v=0$ なので $K\subseteq\Omega$ である。$v_{\varepsilon}$ は $K$ の外で $0$ なので、\ref{pde:reg-localization.2} から $v_{\varepsilon}\in H_{0}^{1}(\Omega)$ である。
+
+**Step 3（収束）.** 【主張：$\varepsilon\to0$ のとき $v_{\varepsilon}\to v$（$H^{1}(\Omega)$）。】 $\abs{v_{\varepsilon}-v}\le2\varepsilon$ なので $\norm{v_{\varepsilon}-v}_{L^{2}}\le2\varepsilon\abs\Omega^{1/2}\to0$ である。勾配は、Step 2 から a.e. で $\abs{\nabla v_{\varepsilon}-\nabla v}=\abs{1-\psi_{\varepsilon}'(v)}\abs{\nabla v}\le\abs{\nabla v}$ である。$v(x)\neq0$ の点では、$\varepsilon\le\abs{v(x)}/3$ のとき $\psi_{\varepsilon}'(v(x))=1$ となるので差は $0$ に収束する。$v(x)=0$ となる $x\in\operatorname{int}T$ については、$v_{T}=0$ なら $\nabla v=0$ で差は $0$、$v_{T}\neq0$ ならそのような $x$ は零集合をなす（\ref{num:polynomial-zero-set}）。よって差は a.e. で $0$ に収束し、$\abs{\nabla v}^{2}$ は可積分なので、優収束定理（\ref{meas:dominated-convergence}）から $\norm{\nabla v_{\varepsilon}-\nabla v}_{L^{2}}\to0$ である。
+
+**Step 4.** $H_{0}^{1}(\Omega)$ は $H^{1}(\Omega)$ の閉部分空間で（\ref{fa:c1-boundary.1} の定義）、Step 2・Step 3 から $v$ はその元の極限なので、$v\in H_{0}^{1}(\Omega)$ である。
+
+::: hypcheck
+- **$\partial\Omega$ の上で $v=0$**：Step 2 で $K\subseteq\Omega$（台がコンパクト）を導くのに使った。
+- **各単体で多項式**：Step 1 と Step 2 で $C^{1}$ 級の延長に、Step 3 で $\{v=0\}\cap\operatorname{int}T$ が零集合か $\nabla v=0$ になることに使った。一般の区分的 $C^{1}$ 関数でも、$\{v=0\}$ の上で a.e. に $\nabla v=0$ となることは正しいが、その証明には別の議論が要る。
+- **$\psi$ が $C^{1}$ 級**：Step 2 で、合成が再び区分的に $C^{1}$ 級になることに使った。折れ線の切り落とし $\max(\abs t-\varepsilon,0)\operatorname{sgn}t$ では、単体の内部に折れ目ができ、\ref{num:piecewise-c1-weak-derivative} をそのままは使えない。
+:::
+:::
+
+::: example
+$d=2$、$\Omega=(0,1)^{2}$ を、幅 $h=1/n$ の正方形に分け、各正方形を右上がりの対角線で 2 つの三角形に分けると、単体分割が得られる。P1 要素の内部の節点は $(ih,jh)$（$1\le i,j\le n-1$）の $(n-1)^{2}$ 個で、各節点の基底関数の台は、その節点を頂点にもつ 6 つの三角形の和である。$a(u,v)=\int\nabla u\cdot\nabla v$ の剛性行列は、節点を行ごとに並べると、各行が対角成分 $4$、上下左右の隣の節点に $-1$ をもつ行列、すなわち差分法の 5 点差分の行列に一致する（\ref{num:prob-le-five-point}）。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{num:piecewise-c1-weak-derivative} は適合性を使わない。適合性が効くのは、隣り合う単体の上の多項式が共有する面で一致すること（\ref{num:lagrange-nodal-basis}）と、境界条件を節点で課せること（\ref{num:local-cone}）である。また単解性の証明は、単体の形（どれだけ平たいか）に何も依存しない。形が効くのは、次のページ以降の誤差の定数である。
+
+**変形と一般化.** 単体の代わりに直方体や四辺形を使い、各座標について $k$ 次以下の多項式（テンソル積）の空間 $Q_{k}$ をとる要素もある。導関数の値を自由度に含めるエルミート要素や、辺の中点での連続性しか課さないクルゼ–ラビアール要素（非適合）もある。曲がった境界をもつ領域では、境界に沿って曲がった要素（アイソパラメトリック要素）を使う。これらはここでは扱わない。
+
+**高い視点から.** 有限要素空間は、各単体の上の小さな関数空間を、共有する面での一致という条件で貼り合わせたものである。層の言葉で言えば「局所的なデータの貼り合わせ」で、主格子が面ごとに閉じていること（面の上の格子点が面自身の主格子であること）が、局所的な単解性を大域的な基底に持ち上げる鍵になっている。歴史的には、三角形分割の上の区分 1 次関数による変分問題の近似は R. Courant, Variational methods for the solution of problems of equilibrium and vibrations, *Bull. Amer. Math. Soc.* 49 (1943) 1–23 にさかのぼるとされる（書誌は AMS の目録で確認、2026-12-22。本文は読んでいない）。
+:::
+
+## 問題 {#num:sec-le-problems}
+
+::: problem {#num:prob-le-jump}
+$d=1$、$\Omega=(-1,1)$ とし、$v=0$（$x<0$）、$v=1$（$x\ge0$）とする。$v$ は 2 つの区間の上でそれぞれ 0 次の多項式だが、$H^{1}(\Omega)$ に入らないことを示せ。
+:::
+
+::: solution
+$v\in H^{1}$ なら、\ref{fa:sobolev-one-dimension} から $v$ は a.e. で $[-1,1]$ 上の絶対連続関数 $\tilde v$ に等しい。$\tilde v$ は $(-1,0)$ で a.e. に $0$、$(0,1)$ で a.e. に $1$ なので、連続性から $(-1,0)$ で $0$、$(0,1)$ で $1$ となり、$x=0$ で連続でありえない。よって $v\notin H^{1}(\Omega)$ である。弱微分が存在するとすれば、それは $\int v\varphi'=-\varphi(0)$ を満たすデルタ関数でなければならず、$L^{2}$ の関数では表せない。
+:::
+
+::: problem {#num:prob-le-five-point}
+本文の例の正方形の一様な分割で、P1 要素の剛性行列 $K_{zz'}=\int_{\Omega}\nabla\varphi_{z'}\cdot\nabla\varphi_{z}\,dx$ を計算し、$K_{zz}=4$、上下左右の隣の節点 $z'$ で $K_{zz'}=-1$、それ以外で $0$ となることを示せ。
+:::
+
+::: solution
+頂点 $(0,0)$、$(h,0)$、$(0,h)$ の直角三角形で、重心座標は $\lambda_{1}=x/h$、$\lambda_{2}=y/h$、$\lambda_{0}=1-(x+y)/h$ で、勾配はそれぞれ $(1,0)/h$、$(0,1)/h$、$(-1,-1)/h$ である。面積 $h^{2}/2$ を掛けると、この三角形の要素剛性行列（$\int\nabla\lambda_{j}\cdot\nabla\lambda_{i}$）は、順序 $(\lambda_{0},\lambda_{1},\lambda_{2})$ で
+$$
+\frac12\begin{pmatrix}2&-1&-1\\-1&1&0\\-1&0&1\end{pmatrix}
+$$
+である。分割の三角形はすべて、この三角形を座標の符号の反転と平行移動で移したもの（直角をはさむ 2 辺は座標軸に平行）であり、勾配の内積はそれらの移動で変わらないので、各三角形の要素剛性行列は「直角の頂点の対角成分 $1$、鋭角の頂点の対角成分 $\frac12$、直角の頂点と鋭角の頂点の組 $-\frac12$、鋭角の頂点どうし $0$」である。節点 $z$ を頂点にもつ 6 つの三角形のうち、$z$ が直角の頂点になるものが 2 つ、鋭角の頂点になるものが 4 つなので $K_{zz}=2\cdot1+4\cdot\frac12=4$ である。右隣の節点 $z'=z+(h,0)$ と共有する三角形は 2 つで、どちらでも一方が直角の頂点、他方が鋭角の頂点なので $K_{zz'}=-1$ である。上下左右も同様である。右上の節点 $z+(h,h)$ と共有する 2 つの三角形では、どちらも鋭角の頂点どうしなので寄与は $0$ である。他の節点とは共通の三角形がないので $0$ である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

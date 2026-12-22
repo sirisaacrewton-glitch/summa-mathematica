@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>演習：有限要素法の誤差解析 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/05-finite-elements/08-exercises.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 演習：有限要素法の誤差解析 {#num:page-exercises-finite-elements keywords="exercises, Ritz method with a single polynomial basis function reproduces the exact solution, Galerkin method with sine functions equals the truncated sine series, P2 basis functions in barycentric coordinates, counting degrees of freedom on a uniform mesh, H^1 and L^2 errors of P1 for -u'' = 1, Poincare-Wirtinger inequality on an interval, Peano kernel of the second difference, shape constant of thin right triangles, maximum angle condition illustrated by quadratic polynomials, H^2 regularity in one dimension, adjoint of a convection-diffusion form, P2 element stiffness matrix in one dimension, number of conjugate gradient iterations for the five point matrix"}
+
+この系列（有限要素法の誤差解析）の各ページの内容を使う演習を、ページの順に並べた。各ページの末尾の「問題」はそのページの内容の確認で、ここに集めたのは具体的な計算や、二つ以上のページの道具を組み合わせるものである。難易度は ★（基本）・★★（標準）・★★★（発展）で示す。
+
+## 記法と定義の確認 {#num:sec-efe-notation}
+
+::: notation
+- 記号と用語は、各節の見出しの下に示した対応するページの約束に従う。$I\defeq(0,1)$ とし、1 次元のモデル問題 $-u''=f$、$u(0)=u(1)=0$ の弱形式は $a(u,v)=\int_{I}u'v'$、$\ell(v)=\int_{I}fv$（$V=H_{0}^{1}(I)$）である。
+- 半ノルムは多重指数で $\abs v_{m,K}^{2}=\sum_{\abs\alpha=m}\norm{\partial^{\alpha}v}_{L^{2}(K)}^{2}$ と測る（\ref{num:page-bramble-hilbert}）。
+- **選択公理**：このページの議論の中では使わない（具体的な関数と行列についての計算と、各ページの結果だけを使う）。
+:::
+
+## ガレルキン法と剛性行列 {#num:sec-fx-galerkin}
+
+対応するページ：\ref{num:page-galerkin-fem}
+
+::: problem ★ 基本：基底関数が一つのリッツ法 {#num:ex-fe-ritz-one}
+$f=1$ のモデル問題を、$V_{h}\defeq\operatorname{span}\{\phi\}$、$\phi(x)\defeq x(1-x)$ のガレルキン法で解き、$u_{h}$ が厳密解に等しいことを確かめよ。また、その理由を説明せよ。
+:::
+
+::: solution
+$a(\phi,\phi)=\int_{0}^{1}(1-2x)^{2}dx=\frac13$、$\ell(\phi)=\int_{0}^{1}x(1-x)dx=\frac16$ なので、$u_{h}=c\phi$ の係数は $c=\frac{1/6}{1/3}=\frac12$ で、$u_{h}=\frac{x(1-x)}2$ である。これは $-u''=1$、$u(0)=u(1)=0$ の厳密解 $u=\frac{x(1-x)}2$ に等しい。理由：厳密解が $V_{h}$ に入っているので、セアの補題（\ref{fa:galerkin-cea.2}）の右辺 $\inf_{\chi\in V_{h}}\norm{u-\chi}$ が $0$ になる。
+:::
+
+::: problem ★★ 標準：正弦関数によるガレルキン法 {#num:ex-fe-sine-galerkin}
+$f(x)=x$ のモデル問題を、$s_{j}(x)\defeq\sin(j\pi x)$、$V_{n}\defeq\operatorname{span}\{s_{1},\dots,s_{n}\}$ のガレルキン法で解く。剛性行列が対角行列であることを示し、$u_{n}=\sum_{j}c_{j}s_{j}$ の係数 $c_{j}$ を求めよ。さらに、$u_{n}$ が厳密解 $u$ の正弦級数の第 $n$ 項までの部分和であることを示せ。
+:::
+
+::: solution
+$a(s_{l},s_{j})=jl\pi^{2}\int_{0}^{1}\cos(j\pi x)\cos(l\pi x)dx=\frac{(j\pi)^{2}}2\delta_{jl}$ なので剛性行列は対角である。荷重ベクトルは部分積分で
+$$
+\ell(s_{l})=\int_{0}^{1}x\sin(l\pi x)dx=\Bigl[-\frac{x\cos(l\pi x)}{l\pi}\Bigr]_{0}^{1}+\int_{0}^{1}\frac{\cos(l\pi x)}{l\pi}dx=\frac{(-1)^{l+1}}{l\pi}
+$$
+である。よって $c_{l}=\frac{2\ell(s_{l})}{(l\pi)^{2}}=\frac{2(-1)^{l+1}}{(l\pi)^{3}}$ である。厳密解は $u=\frac{x-x^{3}}6$ で、その正弦係数は $b_{l}=2\int_{0}^{1}us_{l}$ である。$u$ と $s_{l}$ はともに滑らかで両端で $0$ なので、2 回の部分積分で $\int_{0}^{1}us_{l}=\frac1{(l\pi)^{2}}\int_{0}^{1}u(-s_{l}'')=\frac1{(l\pi)^{2}}\int_{0}^{1}(-u'')s_{l}=\frac{\ell(s_{l})}{(l\pi)^{2}}$ となり、$b_{l}=c_{l}$ である。
+:::
+
+## 単体分割とラグランジュ要素 {#num:sec-fx-lagrange}
+
+対応するページ：\ref{num:page-lagrange-elements}
+
+::: problem ★ 基本：2 次要素の基底関数 {#num:ex-fe-p2-basis}
+三角形 $T$（$d=2$、$k=2$）の主格子 $\Sigma_{2}(T)$ は 3 頂点 $a_{i}$ と 3 辺の中点 $m_{ij}\defeq\frac{a_{i}+a_{j}}2$ からなる。ラグランジュ基底が $\varphi_{a_{i}}=\lambda_{i}(2\lambda_{i}-1)$、$\varphi_{m_{ij}}=4\lambda_{i}\lambda_{j}$ であることを確かめよ。
+:::
+
+::: solution
+いずれも重心座標の 2 次式なので $P_{2}$ に入る。頂点 $a_{l}$ では $\lambda_{i}=\delta_{il}$、中点 $m_{jl}$ では $\lambda_{j}=\lambda_{l}=\frac12$ で残りは $0$ である。$\lambda_{i}(2\lambda_{i}-1)$ は、$\lambda_{i}=1$（頂点 $a_{i}$）で $1$、$\lambda_{i}=0$（他の頂点と $a_{i}$ を含まない辺の中点）で $0$、$\lambda_{i}=\frac12$（$a_{i}$ を含む辺の中点）で $0$ である。$4\lambda_{i}\lambda_{j}$ は、$m_{ij}$ で $4\cdot\frac12\cdot\frac12=1$、頂点では $\lambda_{i}\lambda_{j}=0$、他の中点では $\lambda_{i}$ か $\lambda_{j}$ が $0$ なので $0$ である。基底の一意性（\ref{num:lagrange-unisolvence.2}）から主張を得る。
+:::
+
+::: problem ★★ 標準：自由度の個数 {#num:ex-fe-count}
+$\Omega=(0,1)^{2}$ を幅 $h=1/n$ の正方形に分け、各正方形を対角線で 2 つの三角形に分けた単体分割で、三角形・辺・頂点の個数を求めよ。それを使って $\dim V_{h}^{2}=(2n+1)^{2}$、$\dim V_{h,0}^{2}=(2n-1)^{2}$ を示せ。
+:::
+
+::: solution
+三角形は $2n^{2}$ 個、頂点は $(n+1)^{2}$ 個である。辺は横 $n(n+1)$ 本、縦 $n(n+1)$ 本、対角線 $n^{2}$ 本で計 $3n^{2}+2n$ 本である（オイラーの公式 $V-E+F=(n+1)^{2}-(3n^{2}+2n)+2n^{2}=1$ とも合う）。$k=2$ の節点は頂点と辺の中点なので、$\dim V_{h}^{2}=(n+1)^{2}+3n^{2}+2n=4n^{2}+4n+1=(2n+1)^{2}$ である（\ref{num:lagrange-nodal-basis}）。実際、節点はちょうど格子 $\{(\frac i{2n},\frac j{2n}):0\le i,j\le2n\}$ である。境界の節点を除くと、内部の格子点 $(2n-1)^{2}$ 個が残る。
+:::
+
+## 1 次元の有限要素法 {#num:sec-fx-1d}
+
+対応するページ：\ref{num:page-fem-1d}
+
+::: problem ★ 基本：H¹ 誤差の正確な値 {#num:ex-fe-1d-h1}
+$f=1$ のモデル問題を、一様な分割（幅 $h=1/N$）の P1 要素で解く。$\abs{u-u_{h}}_{1,I}=\frac h{\sqrt{12}}$ を示せ。
+:::
+
+::: solution
+$u=\frac{x(1-x)}2$ で、\ref{num:fem1d-nodal-exact} から $u_{h}=I_{h}u$ である。区間 $I_{k}=[x_{k-1},x_{k}]$ の上で $u_{h}'$ は定数 $\frac{u(x_{k})-u(x_{k-1})}h=\frac1h\int_{I_{k}}u'$、すなわち $u'$ の平均である。$u'=\frac12-x$ は傾き $-1$ の 1 次関数なので、$u'-u_{h}'=-(x-\bar x_{k})$（$\bar x_{k}$ は $I_{k}$ の中点）で、$\int_{I_{k}}(x-\bar x_{k})^{2}dx=\frac{h^{3}}{12}$ である。$N$ 個の区間で足すと $\abs{u-u_{h}}_{1,I}^{2}=N\frac{h^{3}}{12}=\frac{h^{2}}{12}$ である。
+:::
+
+::: problem ★★ 標準：L² 誤差の正確な値 {#num:ex-fe-1d-l2}
+前問の状況で $\norm{u-u_{h}}_{L^{2}(I)}=\frac{h^{2}}{\sqrt{120}}$ を示し、\ref{num:aubin-nitsche} の次数 $h^{2}$ がこの例で達成されていることを確かめよ。
+:::
+
+::: solution
+$e\defeq u-u_{h}=u-I_{h}u$ は各 $I_{k}$ の両端で $0$ で、$e''=u''=-1$ である。よって $t\defeq x-x_{k-1}\in[0,h]$ について $e=\frac{t(h-t)}2$ で、$\int_{I_{k}}e^{2}=\frac14\int_{0}^{h}t^{2}(h-t)^{2}dt=\frac14\cdot\frac{h^{5}}{30}=\frac{h^{5}}{120}$ である（$\int_{0}^{1}s^{2}(1-s)^{2}ds=\frac1{30}$）。$N$ 個足して $\norm e^{2}=\frac{h^{4}}{120}$ である。誤差がちょうど $h^{2}$ に比例するので、$L^{2}$ 誤差の次数 $h^{k+1}=h^{2}$ はこの例で達成され、改善できない。
+:::
+
+## ブランブル–ヒルベルトの補題 {#num:sec-fx-bramble-hilbert}
+
+対応するページ：\ref{num:page-bramble-hilbert}
+
+::: problem ★ 基本：区間の上のポアンカレの不等式 {#num:ex-fe-poincare-interval}
+$v\in C^{1}([0,h])$、$\bar v\defeq\frac1h\int_{0}^{h}v$ とする。$\norm{v-\bar v}_{L^{2}(0,h)}\le h\norm{v'}_{L^{2}(0,h)}$ を直接示せ。
+:::
+
+::: solution
+$x,y\in[0,h]$ について、コーシー–シュワルツの不等式から $\abs{v(x)-v(y)}=\abs{\int_{y}^{x}v'}\le\sqrt h\norm{v'}$ である。$v(x)-\bar v=\frac1h\int_{0}^{h}(v(x)-v(y))dy$ なので $\abs{v(x)-\bar v}\le\sqrt h\norm{v'}$ で、2 乗して $[0,h]$ の上で積分すると $\norm{v-\bar v}^{2}\le h^{2}\norm{v'}^{2}$ である。（最良の定数は $\frac h\pi$ で、\ref{fa:prob-cp-poincare-1d} と同じ型の議論で得られる。）
+:::
+
+::: problem ★★ 標準：2 階差分のペアノ核 {#num:ex-fe-peano}
+$v\in C^{2}([0,1])$ について $L(v)\defeq v(0)-2v(\frac12)+v(1)$ とおく。$\psi(t)\defeq\min(t,1-t)$ について $L(v)=\int_{0}^{1}\psi v''$ を示し、$\abs{L(v)}\le\frac1{\sqrt{12}}\abs v_{2,(0,1)}$ を導け。これは \ref{num:deny-lions} の具体例であることを説明せよ。
+:::
+
+::: solution
+部分積分から
+$$
+\int_{0}^{1/2}tv''(t)dt=\frac12v'(\tfrac12)-v(\tfrac12)+v(0),\qquad\int_{1/2}^{1}(1-t)v''(t)dt=-\frac12v'(\tfrac12)+v(1)-v(\tfrac12)
+$$
+で、足すと $L(v)$ になる。コーシー–シュワルツの不等式から $\abs{L(v)}\le\norm\psi\,\norm{v''}$ で、$\norm\psi^{2}=2\int_{0}^{1/2}t^{2}dt=\frac1{12}$ である。$L$ は $P_{1}$ の上で $0$ の有界線形汎関数で、その値が 2 階の導関数の半ノルムだけで抑えられるというのが \ref{num:deny-lions} の主張であり、ここではその定数が具体的に求まっている。
+:::
+
+## アフィン同値と補間誤差 {#num:sec-fx-interpolation}
+
+対応するページ：\ref{num:page-interpolation-error}
+
+::: problem ★ 基本：細い直角三角形の形状定数 {#num:ex-fe-thin-right}
+$0<\varepsilon\le1$ とし、$T_{\varepsilon}$ を頂点 $(0,0)$、$(h,0)$、$(0,\varepsilon h)$ の直角三角形とする。$\sigma_{T_{\varepsilon}}$ を求め、$\varepsilon\to0$ で $\sigma_{T_{\varepsilon}}\sim\frac1\varepsilon$ となることを示せ。
+:::
+
+::: solution
+\ref{num:prob-ie-equilateral} の解答から、$\rho_{T}$ は内接円の直径 $\frac{2\abs T}s$（$s$ は半周長）である。$\abs{T_{\varepsilon}}=\frac{\varepsilon h^{2}}2$、周長は $h(1+\varepsilon+\sqrt{1+\varepsilon^{2}})$ なので、$\rho_{T}=\frac{2\varepsilon h}{1+\varepsilon+\sqrt{1+\varepsilon^{2}}}$ である。直径は斜辺 $h\sqrt{1+\varepsilon^{2}}$ なので
+$$
+\sigma_{T_{\varepsilon}}=\frac{\sqrt{1+\varepsilon^{2}}\bigl(1+\varepsilon+\sqrt{1+\varepsilon^{2}}\bigr)}{2\varepsilon}
+$$
+で、$\varepsilon\to0$ で分子は $2$ に近づくので $\sigma_{T_{\varepsilon}}\varepsilon\to1$ である。
+:::
+
+::: problem ★★ 標準：最大角が開かない細い三角形 {#num:ex-fe-max-angle}
+前問の $T_{\varepsilon}$ と $k=1$ について、すべての $v\in P_{2}$ で $\abs{v-I_{T}v}_{1,T_{\varepsilon}}\le\sqrt3\,h\abs v_{2,T_{\varepsilon}}$ を示せ。$\sigma_{T_{\varepsilon}}\to\infty$ でも定数が悪くならないことを、\ref{num:page-interpolation-error} の例（最大角が $\pi$ に近づく三角形）と比べよ。
+:::
+
+::: solution
+1 次以下の部分は補間で再現されるので、$v=\alpha x^{2}+\beta xy+\gamma y^{2}$ としてよい。頂点での値から $I_{T}(x^{2})=hx$、$I_{T}(xy)=0$、$I_{T}(y^{2})=\varepsilon hy$ である。$T_{\varepsilon}$ の上で $\abs{\nabla(x^{2}-hx)}=\abs{2x-h}\le h$、$\abs{\nabla(xy)}=\sqrt{x^{2}+y^{2}}\le h\sqrt{1+\varepsilon^{2}}\le\sqrt2h$、$\abs{\nabla(y^{2}-\varepsilon hy)}=\abs{2y-\varepsilon h}\le\varepsilon h\le h$ なので、
+$$
+\abs{v-I_{T}v}_{1,T_{\varepsilon}}\le\sqrt2h(\abs\alpha+\abs\beta+\abs\gamma)\abs{T_{\varepsilon}}^{1/2}
+$$
+である。一方 $\abs v_{2,T_{\varepsilon}}^{2}=(4\alpha^{2}+\beta^{2}+4\gamma^{2})\abs{T_{\varepsilon}}$ で、コーシー–シュワルツの不等式から $(\abs\alpha+\abs\beta+\abs\gamma)^{2}\le(\frac14+1+\frac14)(4\alpha^{2}+\beta^{2}+4\gamma^{2})$ なので、$\abs\alpha+\abs\beta+\abs\gamma\le\sqrt{3/2}\,\abs v_{2,T_{\varepsilon}}\abs{T_{\varepsilon}}^{-1/2}$ である。合わせて $\sqrt2\cdot\sqrt{3/2}=\sqrt3$ を得る。本文の例の三角形は最大角が $\pi$ に近づき、比 $h^{2}/\varepsilon$ が発散した。この三角形は細いが最大角は $\frac\pi2$ のままで、評価は $\sigma_{T}$ によらない。形状正則性は十分条件であって、必要ではないことがわかる。
+:::
+
+## H¹ 誤差とアウビン–ニッチェの双対性 {#num:sec-fx-error}
+
+対応するページ：\ref{num:page-fem-error-estimates}
+
+::: problem ★ 基本：1 次元の H² 正則性 {#num:ex-fe-1d-regularity}
+$g\in L^{2}(I)$ について $z(x)\defeq x\int_{0}^{1}(1-y)g(y)dy-\int_{0}^{x}(x-y)g(y)dy$ とおく。$z$ がモデル問題の右辺 $g$ の双対問題の解で、$\abs z_{2,I}=\norm g$ であることを示せ（1 次元では $C_{R}=1$ で $H^{2}$ 正則である）。
+:::
+
+::: solution
+$z(0)=0$、$z(1)=\int_{0}^{1}(1-y)g-\int_{0}^{1}(1-y)g=0$ である。$z'(x)=\int_{0}^{1}(1-y)g(y)dy-\int_{0}^{x}g(y)dy$ は絶対連続で、a.e. で $z''=-g$ である（ルベーグの微分定理）。よって $z\in H^{2}(I)\cap H_{0}^{1}(I)$ で（\ref{fa:sobolev-one-dimension}）、$\abs z_{2,I}=\norm{z''}=\norm g$ である。$v\in H_{0}^{1}(I)$ について $vz'$ は絶対連続で、$(vz')'=v'z'+vz''$ を $[0,1]$ で積分すると $0=\int v'z'-\int vg$、すなわち $a(v,z)=(g,v)$ である。解の一意性（\ref{num:h2-regularity}）から $z$ が双対問題の解である。
+:::
+
+::: problem ★★ 標準：移流のある問題の双対問題 {#num:ex-fe-adjoint}
+$b\in\R$ とし、$V=H_{0}^{1}(I)$ の上で $a(u,v)\defeq\int_{I}(u'v'+bu'v)$ を考える。$a$ が強圧的であることを示し、$z\in H^{2}(I)\cap H_{0}^{1}(I)$ が a.e. で $-z''-bz'=g$ を満たすなら、$z$ が右辺 $g$ の双対問題の解であることを示せ。
+:::
+
+::: solution
+$u\in V$ について $uu'=\frac12(u^{2})'$（\ref{fa:sobolev-one-dimension} の絶対連続性）なので $\int_{I}bu'u=\frac b2[u^{2}]_{0}^{1}=0$ で、$a(u,u)=\norm{u'}^{2}$ である。1 次元のポアンカレの不等式 $\norm u\le\frac1\pi\norm{u'}$（\ref{fa:prob-cp-poincare-1d}）から $a(u,u)\ge\frac{\pi^{2}}{1+\pi^{2}}\norm u_{H^{1}}^{2}$ である。次に $v\in V$ について、$vz'$ と $vz$ は絶対連続で両端で $0$ なので、$\int v'z'=-\int vz''$、$\int bv'z=-\int bvz'$ である。よって $a(v,z)=\int v(-z''-bz')=(g,v)$ である。双対問題は、移流の向きが逆になった問題 $-z''-bz'=g$ である。
+:::
+
+## 剛性行列の条件数 {#num:sec-fx-condition}
+
+対応するページ：\ref{num:page-stiffness-conditioning}
+
+::: problem ★ 基本：1 次元の 2 次要素の要素剛性行列 {#num:ex-fe-p2-element}
+区間 $[0,h]$ の 2 次要素の節点 $0,\frac h2,h$ の基底関数について、要素剛性行列 $(\int_{0}^{h}\varphi_{j}'\varphi_{i}'dx)$ が $\frac1{3h}\begin{pmatrix}7&-8&1\\-8&16&-8\\1&-8&7\end{pmatrix}$ であることを示せ。行の和が $0$ である理由と、$h^{-1}$ の因子が \ref{num:stiffness-condition}（$d=1$）の $\lambda_{\max}\le C_{1}h^{d-2}$ と整合することを述べよ。
+:::
+
+::: solution
+$x=ht$ とおくと、基底関数は $(1-t)(1-2t)$、$4t(1-t)$、$t(2t-1)$ で、$t$ についての導関数は $4t-3$、$4-8t$、$4t-1$ である。$\frac{d}{dx}=\frac1h\frac d{dt}$、$dx=h\,dt$ なので、成分は $\frac1h\int_{0}^{1}(\cdot)(\cdot)dt$ である。$\int_{0}^{1}(4t-3)^{2}dt=\frac73$、$\int_{0}^{1}(4-8t)^{2}dt=\frac{16}3$、$\int_{0}^{1}(4t-1)^{2}dt=\frac73$、$\int_{0}^{1}(4t-3)(4-8t)dt=-\frac83$、$\int_{0}^{1}(4t-3)(4t-1)dt=\frac13$、$\int_{0}^{1}(4-8t)(4t-1)dt=-\frac83$ から主張を得る。3 つの基底関数の和は定数 $1$ なので、その導関数は $0$ で、各行の和は $\int\varphi_{i}'\cdot0=0$ である。成分の大きさが $h^{-1}$ であることは、$\lambda_{\max}(K)$ が $h^{d-2}=h^{-1}$ の程度であることと整合する。
+:::
+
+::: problem ★★ 標準：5 点差分の行列での共役勾配法 {#num:ex-fe-cg-count}
+\ref{num:prob-sc-five-point} の行列（$h=1/100$）に共役勾配法を使うとき、エネルギーノルムの誤差を初めの $10^{-6}$ 倍以下にするのに十分な反復回数を、\ref{num:cg-iteration-count} の証明の評価から求め、行列の次数と比べよ。
+:::
+
+::: solution
+$\kappa=\cot^{2}\frac{\pi h}2\le\frac4{\pi^{2}h^{2}}$（$\tan t\ge t$）なので $\sqrt\kappa\le\frac2{\pi h}$ で、\ref{num:cg-iteration-count} の証明から $n\ge\frac{\sqrt\kappa}2\log\frac2\varepsilon$ なら十分である。$\frac{\sqrt\kappa}2\log(2\times10^{6})\le\frac{100}\pi\times14.509\approx461.8$ なので、$n=462$ 回で十分である。行列の次数は $99^{2}=9801$ で、共役勾配法が有限回で終わることから保証される回数（次数）よりはるかに少ない。$h$ を半分にすると、次数は約 4 倍になるが、反復回数の評価は約 2 倍にしかならない。
+:::
+
+::: supplement
+**この演習で使った道具の流れ.** 前半は具体的な空間でのガレルキン法の計算（係数・基底・自由度の個数）、中盤は誤差の正確な値と、評価の定数の意味（ペアノ核・形状定数・最大角）、後半は双対問題と行列の性質である。1 次元の問題の多くは厳密に計算でき、一般の次元の評価がどのくらい正確かを確かめる目安になる。
+
+**高い視点から.** 有限要素法の誤差解析は、「空間の近似の問題」と「方程式の安定性の問題」に分かれる。前者は補間誤差（多項式による近似とアフィン写像）で、後者はセアの補題と双対問題（強圧性と楕円型正則性）である。比喩で言えば、近似空間は網で、網目の細かさと形（$h$ と $\sigma$）が近似の精度を決め、方程式の安定性はその網で捕まえた近似が本当の解から離れすぎないことを保証する。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
