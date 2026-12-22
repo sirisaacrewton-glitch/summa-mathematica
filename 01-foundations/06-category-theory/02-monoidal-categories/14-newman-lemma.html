@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ニューマンの補題と図式の書き換え | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/06-category-theory/02-monoidal-categories/14-newman-lemma.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ニューマンの補題と図式の書き換え {#cat:page-newman-lemma keywords="abstract rewriting system, termination, normal form, local confluence, confluence, Newman's lemma, unique normal forms, counterexample without termination, coherent version of Newman's lemma with commuting diamonds, coherence for associativity via rewriting"}
+
+マックレーンのコヒーレンス定理の証明（\ref{cat:coherence-associativity}）は、「括弧を右から左へ寄せる」書き換えが必ず止まり（停止性）、一歩ずつの分岐はすぐに合流させられる（局所合流性）、という二つの観察から、どの順に書き換えても結果が一つに決まることを導いていた。本ページでは、この議論を対象の性質から切り離した**抽象書き換え系**の言葉で述べ直す。まず、停止的で局所合流的な書き換え系は合流的であるという**ニューマンの補題**（\tref{cat:newman-lemma}）を証明し、停止性を外すと成り立たない例を挙げる（\ref{cat:newman-counterexample}）。次に、書き換えの各一歩に圏の射を付け、「合流させる菱形が可換」という仮定から「正規形への道の合成が道によらない」ことを導く図式版（\ref{cat:coherent-newman}）を示す。結合だけのコヒーレンスは、その直接の例になる（\ref{cat:coherence-via-newman}）。
+
+> 本ページの証明は、極小反例をとる議論として自分で書いた。補題の名は M. H. A. Newman, On theories with a combinatorial definition of "equivalence", *Annals of Mathematics* (2) 43 (1942), 223–243 による（書誌は 2026-12-22 に出版元と書誌データベースの記録で確かめた。論文の本文は読んでいない）。
+
+## 記法と定義の確認 {#cat:sec-nl-notation}
+
+::: notation
+- 集合 $A$ 上の関係 $\to$ について、$x\to^{*}y$ は、有限列 $x=x_{0}\to x_{1}\to\cdots\to x_{k}=y$（$k\ge0$）があることを表す。$k\ge1$ に限ったものを $x\to^{+}y$ と書く。
+- 有向グラフは、頂点の集合 $A$、辺の集合 $E$ と、各辺 $\beta$ の始点 $s(\beta)$・終点 $t(\beta)$ からなる。始点 $x$ から終点 $y$ への**道**は、辺の有限列 $(\beta_{1},\dots,\beta_{k})$ で $s(\beta_{1})=x$, $t(\beta_{i})=s(\beta_{i+1})$, $t(\beta_{k})=y$ となるもの（$k=0$ のときは $x=y$ の空の道）である。
+- 圏・射の合成・同型は \ref{cat:category} のとおり。二項語・基本射・グラフ $G^{\circ}$ は \ref{cat:binary-words} のとおり。
+- **選択公理**：使わない。証明の中で元や道を選ぶのは、存在のわかった一つ（または有限個）を取り出すときだけである。
+:::
+
+## 抽象書き換え系とニューマンの補題 {#cat:sec-nl-newman}
+
+::: definition 抽象書き換え系 {#cat:abstract-rewriting keywords="abstract rewriting system, normal form, confluent, locally confluent, terminating" index="抽象書き換え系|ちゅうしょうかきかえけい, 正規形|せいきけい, 合流的|ごうりゅうてき, 局所合流的|きょくしょごうりゅうてき, 停止的|ていしてき"}
+集合 $A$ と $A$ 上の関係 $\to$ の組 $(A,\to)$ を**抽象書き換え系**という。
+1. $x\in A$ が**正規形**であるとは、$x\to y$ となる $y\in A$ がないことをいう。$x\to^{*}y$ で $y$ が正規形のとき、$y$ を $x$ の正規形という。
+2. $\to$ が**合流的**であるとは、$x\to^{*}y$ かつ $x\to^{*}z$ ならば、$y\to^{*}w$ かつ $z\to^{*}w$ となる $w$ があることをいう。
+3. $\to$ が**局所合流的**であるとは、$x\to y$ かつ $x\to z$ ならば、$y\to^{*}w$ かつ $z\to^{*}w$ となる $w$ があることをいう。
+4. $\to$ が**停止的**であるとは、$A$ の空でない部分集合 $S$ がどれも $\to$ に関する極小元、すなわち $s\to s'$ となる $s'\in S$ がない $s\in S$ をもつことをいう。$y\mathrel{R}x\iff x\to y$ で関係 $R$ を定めると、これは $R$ が $A$ 上で整礎であること（\see{set:well-founded-relation}）にほかならない。
+:::
+
+::: intuition
+$x\to y$ を「$x$ を一回書き換えると $y$ になる」と読む。正規形はそれ以上書き換えられない形、合流的とは「どう書き換えを進めても、後で同じものに戻ってこられる」こと、局所合流的とは、それを一回の書き換えの分かれ道についてだけ要求したものである。停止的とは、書き換えを永遠に続けることができない、ということを、無限列を使わずに「どの集まりにも行き止まりがある」と言い表したものである。
+:::
+
+::: lemma 停止性の帰結 {#cat:termination-consequences keywords="terminating relation: minimal elements for the transitive closure, existence of normal forms, no infinite reduction sequences" index="停止性の帰結|ていしせいのきけつ"}
+$\to$ が停止的なら次が成り立つ。
+1. $A$ の空でない部分集合 $S$ は $\to^{+}$ に関する極小元（$s\to^{+}s'$ となる $s'\in S$ がない $s\in S$）をもつ。
+2. 各 $x\in A$ は正規形をもつ。
+3. 無限列 $x_{0}\to x_{1}\to x_{2}\to\cdots$ は存在しない。
+:::
+
+::: proof
+**1.** $S$ が $\to^{+}$ に関する極小元をもたないと仮定する。$S$ のある元から $\to^{*}$ で到達でき、かつ $S$ のある元へ $\to^{+}$ で到達する元の集合を $U$ とおく。$S$ の元 $s$ は極小でないので $s\to^{+}s'$ となる $s'\in S$ があり、$s\in U$ である。よって $U$ は空でない。$U$ が $\to$ に関する極小元をもたないことを示す。$u\in U$ とし、$s\to^{*}u$（$s\in S$）と $u=u_{0}\to u_{1}\to\cdots\to u_{n}=s'$（$n\ge1$, $s'\in S$）をとる。$n\ge2$ なら $u_{1}\to^{+}s'$ である。$n=1$ なら $u_{1}=s'\in S$ で、$s'$ は極小でないので $u_{1}\to^{+}s''$ となる $s''\in S$ がある。どちらの場合も $u_{1}$ は $S$ の元へ $\to^{+}$ で到達し、$s\to^{*}u\to u_{1}$ から $u_{1}\in U$ である。$u\to u_{1}$ なので $u$ は極小でない。これは停止性に反する。
+
+**2.** $S\defeq\{y\in A\mid x\to^{*}y\}$ は $x$ を含むので空でない。$\to$ に関する極小元 $y$ をとる。$y\to y'$ なら $x\to^{*}y'$ なので $y'\in S$ となり極小性に反するから、$y$ は正規形である。
+
+**3.** そのような列があれば、集合 $\{x_{i}\mid i\ge0\}$ の各元 $x_{i}$ は $x_{i}\to x_{i+1}$ を満たすので、$\to$ に関する極小元がない。
+:::
+
+3 の逆（無限列がなければ停止的）は従属選択公理を使えば示せるが、ここでは証明せず、以下でも使わない。
+
+::: theorem ニューマンの補題 {#cat:newman-lemma keywords="Newman's lemma: a terminating locally confluent relation is confluent" index="ニューマンの補題|にゅーまんのほだい" refname="ニューマンの補題"}
+停止的で局所合流的な関係は合流的である。
+:::
+
+::: intuition
+書き換えが必ず止まるなら、「一歩の分かれ道はすぐ合流できる」という局所的な確認だけで、「どれだけ長く別々に書き換えても合流できる」という大域的な結論が得られる。
+:::
+
+::: proof
+$x$ について「$x\to^{*}y$, $x\to^{*}z$ ならば $y\to^{*}w$, $z\to^{*}w$ となる $w$ がある」が成り立つことを $P(x)$ と書く。
+
+**Step 1（極小反例）.** 【主張：$P$ が成り立たない元があれば、その中に $\to^{+}$ に関する極小なもの $x$ がとれ、$x\to^{+}x'$ ならば $P(x')$ が成り立つ】 $P$ が成り立たない元の集合が空でなければ、\ref{cat:termination-consequences} の 1 により $\to^{+}$ に関する極小元 $x$ がある。$x\to^{+}x'$ のとき、$x'$ が $P$ を満たさないとすると極小性に反する。
+
+**Step 2（最初の一歩を分ける）.** 【主張：Step 1 の $x$ について、$P(x)$ を破る $y,z$ は $x\to y_{1}\to^{*}y$, $x\to z_{1}\to^{*}z$ と書ける】 $x\to^{*}y$, $x\to^{*}z$ で、$y,z$ の合流先がないとする。$y=x$ なら $w\defeq z$ が合流先になる（$x\to^{*}z$, $z\to^{*}z$）ので、$y\neq x$ である。同様に $z\neq x$ である。よって両方の列は長さ $1$ 以上で、主張の形に書ける。
+
+**Step 3（三回の合流）.** 【主張：$y$ と $z$ は合流する。これは Step 2 に反する】 局所合流性から $y_{1}\to^{*}u$, $z_{1}\to^{*}u$ となる $u$ がある。$x\to^{+}y_{1}$ なので Step 1 から $P(y_{1})$ が成り立ち、$y_{1}\to^{*}y$, $y_{1}\to^{*}u$ に適用して、$y\to^{*}v$, $u\to^{*}v$ となる $v$ を得る。$x\to^{+}z_{1}$ なので $P(z_{1})$ も成り立ち、$z_{1}\to^{*}u\to^{*}v$ と $z_{1}\to^{*}z$ に適用して、$v\to^{*}w$, $z\to^{*}w$ となる $w$ を得る。すると $y\to^{*}v\to^{*}w$ かつ $z\to^{*}w$ である。
+
+ゆえに $P$ が成り立たない元はなく、$\to$ は合流的である。
+
+::: hypcheck
+- **停止性**：Step 1 で極小反例をとるとき（\ref{cat:termination-consequences} の 1 を通して）だけ使った。Step 3 で $y_{1}$ と $z_{1}$ の両方に帰納法の仮定を使えるのは、どちらも $x$ から $\to^{+}$ で到達するからである。
+- **局所合流性**：Step 3 の最初の $u$ をとるときだけ使った。
+:::
+:::
+
+::: corollary 正規形の一意性 {#cat:unique-normal-form keywords="terminating and locally confluent: every element has exactly one normal form, and two elements are equivalent iff their normal forms coincide" index="正規形の一意性|せいきけいのいちいせい"}
+$\to$ が停止的かつ局所合流的なら、各 $x\in A$ の正規形はちょうど一つある。それを $\mathrm{nf}(x)$ と書く。さらに、$\to$ が生成する同値関係（$\to$ を含む最小の同値関係）を $\leftrightarrow^{*}$ とすると、$x\leftrightarrow^{*}y$ と $\mathrm{nf}(x)=\mathrm{nf}(y)$ は同値である。
+:::
+
+::: proof
+正規形の存在は \ref{cat:termination-consequences} の 2 による。$n,n'$ を $x$ の正規形とすると、\ref{cat:newman-lemma} から $n\to^{*}w$, $n'\to^{*}w$ となる $w$ がある。正規形から出る $\to$ はないので $n=w=n'$ である。
+
+$x\to y$ なら $\mathrm{nf}(y)$ は $x\to y\to^{*}\mathrm{nf}(y)$ により $x$ の正規形なので、一意性から $\mathrm{nf}(x)=\mathrm{nf}(y)$ である。よって $\mathrm{nf}(x)=\mathrm{nf}(y)$ で定まる同値関係は $\to$ を含み、$\leftrightarrow^{*}$ を含む。逆に $\mathrm{nf}(x)=\mathrm{nf}(y)$ なら $x\to^{*}\mathrm{nf}(x)=\mathrm{nf}(y)$ と $y\to^{*}\mathrm{nf}(y)$ から $x\leftrightarrow^{*}y$ である。
+:::
+
+::: example 停止性を外すと成り立たない {#cat:newman-counterexample keywords="locally confluent but not confluent: b -> a, b -> c, c -> b, c -> d" index="局所合流的だが合流的でない例|きょくしょごうりゅうてきだがごうりゅうてきでないれい"}
+$A=\{a,b,c,d\}$ 上で $b\to a$, $b\to c$, $c\to b$, $c\to d$ だけが成り立つ関係を考える。
+- **局所合流的**：一つの元から出る二本の矢印が異なる組は、$b$ からの $(a,c)$ と $c$ からの $(b,d)$ だけである。前者は $c\to b\to a$ により $a$ で合流し、後者は $b\to c\to d$ により $d$ で合流する。二本が同じ場合は、その行き先で合流する。
+- **合流的でない**：$b\to^{*}a$, $b\to b\to^{*}d$（$b\to c\to d$）で、$a,d$ はともに正規形で異なるから、合流先がない。
+- **停止的でない**：部分集合 $\{b,c\}$ では $b\to c$, $c\to b$ なので、$\to$ に関する極小元がない。
+
+この例では各元が正規形をもつ（$b\to a$, $c\to d$）。したがって、\ref{cat:newman-lemma} の停止性を「各元が正規形をもつ」に弱めることはできない。
+:::
+
+## 射を付けた書き換え {#cat:sec-nl-coherent}
+
+::: definition 射を付けた書き換えグラフ {#cat:labelled-rewriting keywords="rewriting graph labelled by morphisms of a category, composite of a path, commuting diamonds" index="射を付けた書き換えグラフ|しゃをつけたかきかえぐらふ"}
+有向グラフ $(A,E)$、圏 $\mathbf{C}$、写像 $F\colon A\to\operatorname{ob}\mathbf{C}$ と、各辺 $\beta$ に付けた射 $f_{\beta}\colon F(s(\beta))\to F(t(\beta))$ の組を、**射を付けた書き換えグラフ**という。道 $p=(\beta_{1},\dots,\beta_{k})$ の**合成**を $f_{p}\defeq f_{\beta_{k}}\circ\cdots\circ f_{\beta_{1}}$（空の道では恒等射）と定める。$x\to y$ を「$x$ から $y$ への辺がある」で定め、この関係について停止的・正規形などの言葉を使う。
+- **菱形が可換**であるとは、同じ始点 $x$ をもつ任意の二辺 $\beta,\gamma$ について、$t(\beta)$ からの道 $p$ と $t(\gamma)$ からの道 $q$ で、終点が同じで $f_{p}\circ f_{\beta}=f_{q}\circ f_{\gamma}$ となるものがあることをいう。
+:::
+
+::: intuition
+書き換えの一歩ごとに「その書き換えが何をしたか」を射として記録する。菱形が可換とは、一歩の分かれ道を合流させるとき、二つの経路で記録した射の合成が一致するように合流させられる、ということである。
+:::
+
+$\mathbf{C}$ を対象一つ・射一つの圏とすると、菱形が可換であることは $\to$ が局所合流的であることと同じになる。
+
+::: theorem 図式版のニューマンの補題 {#cat:coherent-newman keywords="coherent Newman lemma: terminating rewriting graph with commuting diamonds has unique normal forms and path composites to the normal form independent of the path; if all labels are isomorphisms, every zigzag diagram commutes" index="図式版のニューマンの補題|ずしきばんのにゅーまんのほだい" refname="図式版のニューマンの補題"}
+射を付けた書き換えグラフで、$\to$ が停止的で、菱形が可換であるとする。
+1. 頂点 $x$ から正規形への二つの道 $p,q$ は、同じ終点をもち、$f_{p}=f_{q}$ を満たす。
+2. 各頂点 $x$ について、$x$ から正規形への道がある。その終点を $\mathrm{nf}(x)$、合成を $c_{x}\colon F(x)\to F(\mathrm{nf}(x))$ と書くと、これらは道によらない。
+3. さらにすべての $f_{\beta}$ が同型であるとする。辺を順向きまたは逆向きにたどる列（ジグザグ）で $x$ から $y$ へ行けるなら、$\mathrm{nf}(x)=\mathrm{nf}(y)$ であり、順向きの辺 $\beta$ に $f_{\beta}$、逆向きの辺に $f_{\beta}^{-1}$ を対応させた合成 $\varphi\colon F(x)\to F(y)$ は $\varphi=c_{y}^{-1}\circ c_{x}$ を満たす。とくに $\varphi$ はジグザグのとり方によらない。
+:::
+
+::: intuition
+書き換えが止まり、一歩の分かれ道が「射まで込めて」可換に合流できるなら、正規形へのどの道も同じ射を与える。記録した射がすべて可逆なら、前に進んだり後ろに戻ったりしてできる任意の図式が可換になる。これがコヒーレンス定理の型の主張である。
+:::
+
+::: proof
+**Step 1（極小反例）.** 【主張：1 が成り立たない頂点があれば、$\to^{+}$ に関する極小なもの $x$ がとれる】 1 を破る頂点の集合に \ref{cat:termination-consequences} の 1 を使う。$x\to^{+}x'$ となる $x'$ は 1 を満たす。
+
+**Step 2（最初の辺）.** 【主張：1 を破る道 $p,q$ はともに空でない】 $x$ が正規形なら $x$ から出る辺はないので、$x$ からの道は空の道だけで、$p=q$ となり 1 が成り立つ。よって $x$ は正規形でない。すると正規形で終わる道 $p$ は空でなく（空なら終点 $x$ が正規形になる）、$q$ も同様である。$p=(\beta)\cdot p'$, $q=(\gamma)\cdot q'$ と書き、$y\defeq t(\beta)$, $y'\defeq t(\gamma)$ とする。$p',q'$ はそれぞれ $y,y'$ から正規形 $n,n'$ への道である。
+
+**Step 3（菱形を閉じる）.** 【主張：$p$ と $q$ の終点は等しく、$f_{p}=f_{q}$ である。これは Step 1 の選び方に反する】 菱形の可換性から、$y$ からの道 $r$ と $y'$ からの道 $r'$ で、共通の終点 $z$ をもち $f_{r}\circ f_{\beta}=f_{r'}\circ f_{\gamma}$ となるものがある。\ref{cat:termination-consequences} の 2 から $z\to^{*}m$ となる正規形 $m$ があり、各段に辺を一本ずつとって $z$ から $m$ への道 $u$ を作る。$x\to y$ なので Step 1 から $y$ は 1 を満たし、$y$ から正規形への二つの道 $p'$ と $r\cdot u$（$r$ の後に $u$）に適用して、$n=m$ かつ $f_{p'}=f_{u}\circ f_{r}$ を得る。同様に $y'$ について $n'=m$ かつ $f_{q'}=f_{u}\circ f_{r'}$ である。よって $n=n'$ であり、
+$$
+f_{p}=f_{p'}\circ f_{\beta}=f_{u}\circ f_{r}\circ f_{\beta}=f_{u}\circ f_{r'}\circ f_{\gamma}=f_{q'}\circ f_{\gamma}=f_{q}
+$$
+が成り立つ。
+
+ゆえに 1 が成り立つ。
+
+**Step 4（2 の証明）.** 【主張：正規形への道が存在する】 \ref{cat:termination-consequences} の 2 から $x\to^{*}n$ となる正規形 $n$ があり、各段に辺を一本ずつとれば道になる。道によらないことは 1 である。
+
+**Step 5（3 の証明）.** 【主張：辺 $\beta\colon x\to y$ について $\mathrm{nf}(x)=\mathrm{nf}(y)$ かつ $c_{y}\circ f_{\beta}=c_{x}$】 $y$ から正規形への道の前に $\beta$ をつなぐと $x$ から正規形への道になるので、2 から主張が従う。ジグザグの長さに関する帰納法で $\mathrm{nf}(x)=\mathrm{nf}(y)$ と $c_{y}\circ\varphi=c_{x}$ を示す。長さ $0$ なら $\varphi=1$ である。最後の一歩が順向きの辺 $\beta\colon u\to y$ なら、帰納法の仮定 $c_{u}\circ\varphi'=c_{x}$ と $c_{y}\circ f_{\beta}=c_{u}$ から $c_{y}\circ f_{\beta}\circ\varphi'=c_{x}$ である。逆向きの辺 $\beta\colon y\to u$ なら、$c_{u}\circ f_{\beta}=c_{y}$ の両辺に右から $f_{\beta}^{-1}$ を合成して $c_{y}\circ f_{\beta}^{-1}=c_{u}$ を得るので、$c_{y}\circ f_{\beta}^{-1}\circ\varphi'=c_{x}$ である。$c_{y}$ は同型の合成なので同型で、$\varphi=c_{y}^{-1}\circ c_{x}$ である。
+
+::: hypcheck
+- **停止性**：Step 1 の極小反例と、Step 3・4 の正規形への道の存在に使った。
+- **菱形の可換性**：Step 3 で一度だけ使った。
+- **$f_{\beta}$ が同型であること**：3 の Step 5 だけで使った。1・2 では使っていない。
+:::
+:::
+
+\ref{cat:coherent-newman} を対象一つ・射一つの圏に適用すると、各頂点の正規形が一つに決まる。$x\to^{*}y$, $x\to^{*}z$ なら $\mathrm{nf}(y)$, $\mathrm{nf}(z)$ はどちらも $x$ の正規形なので等しく、合流先になる。したがって \ref{cat:newman-lemma} はグラフの関係 $\to$ について \ref{cat:coherent-newman} の特別な場合でもある（任意の関係は、$x\to y$ となる組 $(x,y)$ を辺とするグラフの関係である）。
+
+::: example 結合だけのコヒーレンスの読み直し {#cat:coherence-via-newman keywords="coherence for associativity as an instance of the coherent Newman lemma: rank gives termination, pentagon gives commuting diamonds" index="コヒーレンスと書き換え|こひーれんすとかきかえ"}
+モノイダル圏 $\mathbf{B}$ と対象 $b$ を固定する。$e$ を含まない二項語の集合を $A$、正の基本射（\ref{cat:coherence-associativity} の証明の意味。$\alpha$ の向きの基本射）を辺とし、語 $v$ に $F(v)\defeq v_{b}$ を、辺にその基本射を $b$ に代入した $\mathbf{B}$ の射を付ける。
+- **停止的**：空でない $S\subseteq A$ で、階数 $\mathrm{rk}$ が最小の元 $s$ をとる。\ref{cat:coherence-associativity} の証明の Step 1 から正の基本射は階数を真に減らすので、$s\to s'$ なら $s'\notin S$ であり、$s$ は極小元である。
+- **正規形**：同じ Step 1 から、正の基本射が出ない語は $w^{(n)}$ だけである。
+- **菱形が可換**：同じ証明の Step 2 そのものである（五角形の等式・$\alpha$ の自然性・双関手性を使う）。
+- **同型**：基本射は同型である。
+
+$G^{\circ}$ の辺は正の基本射とその逆なので、$G^{\circ}$ の道は上のグラフのジグザグである。\ref{cat:coherent-newman} の 3 から、$G^{\circ}$ の $v$ から $w$ への道の合成はすべて $c_{w}^{-1}\circ c_{v}$ に等しく、$G^{\circ}$ は可換である。これは \ref{cat:coherence-associativity} の主張であり、その証明の Step 3・4 は \ref{cat:coherent-newman} の Step 1–5 をこの場合に書き下したものである。Step 1・2 は Step 3・4 を使っていないので、この読み直しは循環しない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{cat:newman-lemma} の証明では、$A$ が有限であることや、各元から出る矢印が有限本であることを使っていない。停止性は無限列の非存在ではなく極小元の存在として仮定したので、選択公理（従属選択公理）も使っていない。\ref{cat:coherent-newman} の 1・2 では射が同型であることを使わず、3 で初めて使う。
+
+**変形と一般化.** β 簡約は停止的でない（$(\lambda x.xx)(\lambda x.xx)$ は自分自身に簡約される）ので、ラムダ計算の合流性にはニューマンの補題を使えない。\tref{logic:church-rosser}では、β 簡約を並行簡約に取り替え、その一歩の分かれ道が一歩ずつで閉じる（菱形性）ことから合流性を導いている。項書き換えでは、二つの規則が重なる箇所（臨界対）だけを調べれば局所合流性がわかり、停止性と合わせてニューマンの補題から合流性を得る、という手順が標準的に使われる（ここでは扱わない）。図式版は、書き換えの記録を射とする限り、モノイダル圏に限らずどんな「生成元の射と局所的な可換性の公理」から作った図式にも同じ形で使える。
+
+**高い視点から：局所から大域へ.** ニューマンの補題は「止まること」と「小さな分かれ道が閉じること」から「大きな分かれ道も閉じること」を導く。比喩で言えば、どの坂道も必ず谷底へ下る地形（停止性）で、一歩目の分かれ道が少し先でまた出会うなら（局所合流性）、どの道を選んでも同じ谷底に着く。図式版では谷底に着くまでの「道のり」に射の記録が付き、局所の菱形の可換性が大域の図式の可換性に広がる。五角形の等式がコヒーレンス定理の唯一の非自明な材料であるのは、それが結合子の書き換えの、自然性で片づかない唯一の菱形だからである。
+:::
+
+## 問題 {#cat:sec-nl-problems}
+
+::: problem ★ {#cat:prob-nl-not-local}
+$A=\{a,b,c\}$ 上で $b\to a$, $b\to c$ だけが成り立つ関係は、停止的だが局所合流的でも合流的でもないことを示せ。
+:::
+
+::: solution
+空でない $S\subseteq A$ について、$a$ か $c$ が $S$ にあればそれは正規形なので極小元であり、$S=\{b\}$ なら $b\to b$ でないので $b$ が極小元である。よって停止的である。$b\to a$, $b\to c$ で、$a,c$ は異なる正規形なので、$a\to^{*}w$, $c\to^{*}w$ となる $w$ はない。よって局所合流的でなく、したがって合流的でもない。
+:::
+
+::: problem ★★ {#cat:prob-nl-sorting}
+文字 $a,b$ の有限列（語）の集合 $A$ 上で、$x\to y$ を「$y$ は $x$ の中の連続する $ba$ の一箇所を $ab$ に替えたもの」と定める。$\to$ が停止的かつ局所合流的であることを示し、各語 $x$ の正規形が $a^{k}b^{l}$（$k,l$ は $x$ の中の $a$, $b$ の個数）であることを示せ。
+:::
+
+::: solution
+語 $x=x_{1}\cdots x_{m}$ の転倒数 $\mathrm{inv}(x)$ を、$i<j$, $x_{i}=b$, $x_{j}=a$ となる組 $(i,j)$ の個数とする。位置 $i,i+1$ の $ba$ を $ab$ に替えると、組 $(i,i+1)$ が転倒でなくなり、他の組は位置を入れ替えて対応し転倒であるかどうかを保つので、$\mathrm{inv}$ はちょうど $1$ 減る。空でない $S\subseteq A$ で $\mathrm{inv}$ が最小の元は $\to$ に関する極小元なので、$\to$ は停止的である。
+
+局所合流性：$x$ の位置 $i,i+1$ と $j,j+1$（$i<j$）に $ba$ があるとする。$j=i+1$ なら $x_{i+1}$ は $a$ でも $b$ でもあることになるので $j\ge i+2$ で、二箇所は重ならない。一方を替えても他方の $ba$ は残るので、両方を替えた語 $w$ に、どちらの順でも一歩で達する。二つの書き換えが同じなら行き先で合流する。
+
+正規形は $ba$ を含まない語、すなわち $a^{k}b^{l}$ の形の語である。書き換えは $a,b$ の個数を保つので、$x$ の正規形は $a$ と $b$ の個数が $x$ と同じ $a^{k}b^{l}$ である（一意性は個数からもわかり、\ref{cat:unique-normal-form} とも合う）。
+:::
+
+::: problem ★ {#cat:prob-nl-weak}
+\ref{cat:newman-counterexample} の関係について、各元から始まる $\to$ の列で、いくらでも長いものがあるのはどの元か答えよ。また、$\leftrightarrow^{*}$（\ref{cat:unique-normal-form} の記号）で $a$ と $d$ が同値であることを確かめ、正規形の一意性が成り立たないことと比べよ。
+:::
+
+::: solution
+$b\to c\to b\to c\to\cdots$ と $c\to b\to c\to\cdots$ があるので、$b$ と $c$ からはいくらでも長い列があり、$a,d$ は正規形なので長さ $0$ の列しかない。$a\leftarrow b\to c\to d$ なので $a\leftrightarrow^{*}d$ である。$a,d$ はどちらも $b$ の正規形で異なるので、$b$ の正規形は一つでなく、同値な元 $a,d$ の正規形 $a$, $d$ も一致しない。停止性がないために \ref{cat:unique-normal-form} の結論が両方とも成り立たない。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
