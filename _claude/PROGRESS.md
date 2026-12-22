@@ -670,6 +670,10 @@ SCOPE.md §3 の到達目標（多様体上のストークス、ガウス＝ボ�
 | 10 | `01-foundations/01-general-logic/05-modal-correspondence`（2026-12-22 ユーザー選択） | `logic` | 標準翻訳、サールクヴィストの対応と正準性、ジョンソン–タルスキ表現、マッキンゼー式が一階で定義できないこと | 完了（2026-12-22） |
 | 10 | `01-foundations/02-model-theory/07-decidable-theories`（2026-12-22 ユーザー選択） | `model` | 量化子消去と決定可能性、プレスブルガー算術、タルスキ–ザイデンベルク、ビュッヒ・オートマトンと S1S | 完了（2026-12-22） |
 | 10 | `05-geometry-topology/03-algebraic-geometry/05-grassmannians-proj`（2026-12-22 ユーザー選択） | `ag` | Proj 上の次数付き加群、セールの対応、グラスマン関手とその表現、プリュッカー埋め込み（台帳 SN45・SN47） | 完了（2026-12-22） |
+| 11 | `01-foundations/01-general-logic/06-temporal-complexity`（2026-12-22 自律継続） | `logic` | LTL からビュッヒ・オートマトン、LTL は PSPACE 完全、PDL・CTL は EXPTIME 完全 | 完了（2026-12-22） |
+| 11 | `01-foundations/03-computation/07-hyperarithmetic-theory`（2026-12-22 自律継続） | `comp` | クリーネの O、スペクターの一意性、ハリソン順序、ガンディの基底定理、スペクター–ガンディ | 完了（2026-12-22） |
+| 11 | `01-foundations/05-proof-theory/12-fragments-arithmetic`（系列 12。目安の 10 を超える。2026-12-22 自律継続） | `pt` | IΣₙ の階層、パリクの定理、パーソンズ–ミンツ–竹内 | 完了（2026-12-22） |
+| 11 | `01-foundations/04-set-theory/13-class-theories`（系列 13。目安の 10 を超える。2026-12-22 自律継続） | `set` | NBG の有限公理化と保存性、MK ⊢ Con(ZF) | 完了（2026-12-22） |
 
 ## 組合せ論（大分野 07-combinatorics）の割り当て（2026-11-11 ユーザー承認：大分野にすること。表は Claude の案、ユーザー未確認）
 
