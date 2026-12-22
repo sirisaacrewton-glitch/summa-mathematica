@@ -364,7 +364,7 @@
 | CS1 | 02 | ニェミツキ平面の $x$ 軸は非可算の離散閉部分空間 | B | 位相の系列 **済（2026-12-22、— への参照）** |
 | CS2 | 02 | 正則開集合全体は完備ブール代数 | B | 06 の set:regular-open-algebra で証明 **済（2026-12-22、set:regular-open-algebra（\see） への参照）** |
 | CS3 | 02 | ススリン直線は c.c.c. だが可分でなく、存在は独立 | C | 07 と強制法 **済（2026-12-22、set:con-ma-not-ch, set:con-v-eq-l, set:v-eq-l-diamond-plus, set:con-diamond-plus（set:susli への参照）** |
-| CS4 | 02 | MA+¬CH で c.c.c. は積で保たれる（05）／$L\times L$ は c.c.c. でない（07）／CH のもとで積が c.c.c. でない 2 つの c.c.c. 空間（ガルヴィン） | C | 前の 2 つは本文で証明 |
+| CS4 | 02 | MA+¬CH で c.c.c. は積で保たれる（05）／$L\times L$ は c.c.c. でない（07）／CH のもとで積が c.c.c. でない 2 つの c.c.c. 空間（ガルヴィン） | C | 前の 2 つは本文で証明 **済（2026-12-22、set:galvin-coloring, set:galvin-coloring-ccc, set:galvin-coloring-ch, set:galvin-ccc-produ）** |
 | CS5 | 02 | 半順序の有限台積も有限部分積で判定できる | B | **済（2026-12-22、set:finite-support-product, set:ccc-product-poset）** |
 | CS6 | 02 | 2 つの c.c.c. 半順序の積の c.c.c. の独立性、有限台反復は c.c.c. を保つ | C | 反復強制法の系列 **済（2026-12-22、set:fs-iteration-cc, set:con-ma-not-ch, set:suslin-independence への参照）** |
 | CS7 | 02 | 箱位相の ${}^{\omega}2$ は離散 | B | **済（2026-11-13）** |
@@ -377,7 +377,7 @@
 | MA7 | 03 | PFA ⇒ $2^{\aleph_0}=\aleph_2$（Todorčević, Veličković）、PFA の無矛盾性と大きな基数 | C／D | |
 | MA8 | 03 | $\mathrm{MA}(\aleph_0)$ には従属選択公理で足りる | B | **済（2026-12-22、set:dependent-choice, set:ma-omega-dc）** |
 | M4-1 | 04 | ma-ad-code の強めた形のうち一方が可算の場合 | B | **済（2026-11-13）** |
-| M4-2 | 04 | 両方が $\aleph_1$ のときの ZFC の反例（ルジンの隙間、Kunen II 演習 10） | C | |
+| M4-2 | 04 | 両方が $\aleph_1$ のときの ZFC の反例（ルジンの隙間、Kunen II 演習 10） | C | **済（2026-12-22、set:luzin-family-def, set:luzin-family, set:luzin-coding-counterexample）** |
 | M4-3 | 04 | $\aleph_1=\mathfrak{a}<2^{\aleph_0}$ の無矛盾性 | C | **済（2026-12-22、set:cohen-mad-omega-one, set:continuum-kappa への参照）** |
 | M4-4 | 04 | $2^{\aleph_0}=\aleph_{\omega_1}$ の無矛盾性（Kunen VII 5.15） | C | **済（2026-12-22、set:con-continuum への参照）** |
 | M4-5 | 04 | ma-dominating を ma-ad から導く（Kunen II 演習 8） | B | **済（2026-12-22、`proof {of="set:ma-dominating"}`）** |
@@ -388,7 +388,7 @@
 | R3 | 05 | ma-baire の可算開基をもつ空間への一般化 | B | 略証のみ **済（2026-12-22、set:ma-baire-second-countable）** |
 | R4 | 05 | $[0,1]^{\omega_1}$ で $\aleph_1$ 個の疎な閉集合の和は第一類でない（Kunen II 演習 12） | B | 論証は補足、射影の詳細は略 **済（2026-12-22、set:cube-meager-union）** |
 | R5 | 05 | 完備距離空間のベールの定理も同じ半順序で示せる | B | **済（2026-12-22、set:baire-complete-metric-ma）** |
-| R6 | 05 | CH で積が c.c.c. でない 2 つの c.c.c. 空間（Kunen VIII 演習 C8） | C | CS4 と同じ |
+| R6 | 05 | CH で積が c.c.c. でない 2 つの c.c.c. 空間（Kunen VIII 演習 C8） | C | CS4 と同じ **済（2026-12-22、set:galvin-compact-spaces）** |
 | Q1 | 06 | ブール完備化の一意性（Kunen II 演習 18） | B | $h\circ i_1=i_2$ は済、同型の全体は残し **済（2026-12-22、set:boolean-completion-unique）** |
 | Q2 | 06 | 形式的上限による代数的な構成（Kunen II 演習 19） | B | **済（2026-12-22、set:completion-formal-sups）** |
 | Q3 | 06 | 半順序によるフォーシングと完備化のブール値モデルは同じ拡大を与える | C | **済（2026-12-22、set:dense-embedding-same-extension への参照）** |
@@ -402,21 +402,21 @@
 | U07-5 | 07 | Suslin 1920、Cantor 1895 の歴史 | D | |
 | U08-1 | 08 | Specker：$\kappa=\lambda^+$、$2^{<\lambda}=\lambda$ なら κ-アロンシャイン木（Kunen 演習 37） | B | 長い、別ページ候補 **済（2026-12-22、set:small-subsets-count, set:specker-aronszajn）** |
 | U08-2 | 08 | $\omega_2$-アロンシャイン木の非存在の無矛盾性（Mitchell）、弱コンパクト性 | C | |
-| U08-3 | 08 | Baumgartner：MA+¬CH ならアロンシャイン木は特殊 | C | |
+| U08-3 | 08 | Baumgartner：MA+¬CH ならアロンシャイン木は特殊 | C | **済（2026-12-22、set:aronszajn-incomparable-sets, set:specializing-poset, set:ma-special-aronszajn）** |
 | U08-4 | 08 | $\lambda<\kappa$ 個への枝分かれ（Kunen 演習 38） | B | 筋道だけ、別ページ候補 **済（2026-12-22、set:aronszajn-wide-levels）** |
 | U08-5 | 08 | 単射列の木の部分木であるアロンシャイン木はススリン木でない | B | 本文の補足 **済（2026-12-22、— への参照）** |
 | U08-6 | 08 | 特殊なアロンシャイン木はススリン木でない | B | **済（2026-11-13）** |
-| U09-1 | 09 | SH の独立性 | C | |
+| U09-1 | 09 | SH の独立性 | C | **済（2026-12-22、set:suslin-independence（その中の \see） への参照）** |
 | U09-2 | 09 | アロンシャイン木からアロンシャイン線を作る（Kunen 演習 32） | B | 重い **済（2026-12-22、set:tree-lex-order, set:tree-lex-basic, set:lex-no-omega1, set:aronszajn-line）** |
-| U09-3 | 09 | Baumgartner–Malitz–Reinhardt：MA(ω₁) でアロンシャイン木は特殊 | C | 文献で未確認 |
-| U09-4 | 09 | KH の独立性（V=L で ◇⁺、シルバーのレヴィ崩壊） | C | |
+| U09-3 | 09 | Baumgartner–Malitz–Reinhardt：MA(ω₁) でアロンシャイン木は特殊 | C | 文献で未確認 **済（2026-12-22、set:ma-special-aronszajn）** |
+| U09-4 | 09 | KH の独立性（V=L で ◇⁺、シルバーのレヴィ崩壊） | C | **済（2026-12-22、set:v-eq-l-diamond-plus, set:con-diamond-plus, set:not-kh-from-inaccessible への参照）** |
 | U09-5 | 09 | ススリン木・アロンシャイン木を ${}^{<\kappa}2$ の部分木にとれる（Kunen 演習 34） | B | **済（2026-12-22、set:kappa-tree-binary, set:suslin-binary）** |
 | U09-6 | 09 | $\omega_1$ 以外の κ についての記述 | D | |
 | CF1 | 10 | ルベーグ測度 1 の集合のフィルター、測度 0 のイデアルの可算完備性 | B | **済（2026-12-22、—）** |
 | CF2 | 10 | 閉の定義と順序位相の閉集合の一致 | B | **済（2026-12-22、（例の中。新ラベルなし））** |
 | CF3 | 10 | $P(\mu)/\mathrm{NS}$ と $P(\kappa)/\mathrm{NS}$ のブール代数の同型 | B | **済（2026-12-22、set:club-quotient-iso）** |
 | CF4 | 10 | フェファーマン＝レヴィのモデル | C | |
-| UF1 | 11 | 可測基数は強到達不能で、存在は ZFC で証明できない | C | |
+| UF1 | 11 | 可測基数は強到達不能で、存在は ZFC で証明できない | C | **済（2026-12-22、set:measurable-inaccessible, set:inaccessible-not-provable への参照）** |
 | UF2 | 11 | ソロヴェイの分割定理 | C | |
 | UF3 | 11 | Kunen の未解決問題とその後 | D | その後は未確認 |
 | UF4 | 11 | 正規で末端を含むフィルターは Cub を含む | B | **済（2026-11-13）** |
@@ -1363,7 +1363,7 @@
 | FO7 | 02 | 強制法の層による定式化・クリプキ–ジョイアル意味論 | C |  |
 | ZM1 | 03 | 収集公理は ZF で示せる（III 演習 15） | B | **済（2026-12-22、set:collection-zf（節 set:sec-collection））** |
 | ZM3 | 03 | Con(ZF)→Con(ZF+¬AC)（演習 E4） | C | **済（2026-12-22、set:con-zf-not-ac）** |
-| FN1 | 04 | 共終数を保たずに基数を保つ P（Prikry 1970） | C |  |
+| FN1 | 04 | 共終数を保たずに基数を保つ P（Prikry 1970） | C | **済（2026-12-22、set:normal-diagonal-closed, set:rowbottom-normal, set:prikry-po, set:prikry-cc, set:prikry）** |
 | FN3 | 04 | CH を満たす M から Fn(I,2) では MA+¬CH にならない（G7） | B | 一部だけ本文 **済（2026-12-22、I\）** |
 | FN5 | 04 | イーストン・シルバーの定理 | C | fact |
 | LF1 | 05 | fn-lambda-generic・fn-lambda-many-subsets・kappa-cc-approximation の「同様」 | A | 済（2026-11-27） |
@@ -1546,7 +1546,7 @@
 | # | ページ | 主張 | 区分 | 状態 |
 |---|---|---|---|---|
 | IP1 | 01 | P×P で G×G の形の積は通常ジェネリックでない（Kunen VIII 演習 J1） | B | 済（2026-12-05。Fn(ω,2) の場合を問題 set:prob-product-not-generic で証明。一般の場合は残す） |
-| IP2 | 01 | 最大元の制限は、定義を変えれば強制法の系列でもここでも避けられる | C | 残 |
+| IP2 | 01 | 最大元の制限は、定義を変えれば強制法の系列でもここでも避けられる | C | 残 **済（2026-12-22、set:product-lemma（既存）、set:po-without-one（既存））** |
 | IP3 | 01 | MA(ℵ₁) のもとで、c.c.c. な p.o. 二つの積は c.c.c. | B | 済（2026-12-05、補足で証明） |
 | IP4 | 01 | 二つの c.c.c. な p.o. の積が c.c.c. かどうかは ZFC から決まらない | C | 残（空間の場合は無限組合せ論の系列の補足） **済（2026-12-22、set:con-ma-not-ch, set:suslin-independence への参照）** |
 | IP5 | 02 | Fn(ω,2) による拡大は CH を保つ | B | 済（2026-12-05、nice-name-count に根拠を差し替え） |
@@ -1554,11 +1554,11 @@
 | IP7 | 02 | 極大独立族は非可算 | B | 済（2026-12-05、set:ma-if-not-maximal） |
 | IP8 | 02 | MA のもとで極大独立族は大きさ 2^ω（演習 A15） | B | 済（2026-12-05、set:ma-if-not-maximal） |
 | IP9 | 02 | 大きさ ω₁ の極大独立族は ¬CH と無矛盾（演習 A13、反復強制が要る） | C | 残 |
-| IP10 | 02 | Fn(I,2) 拡大で MA が成り立たないことの易しい見方（Kunen VII 演習 G7） | C | 残 |
+| IP10 | 02 | Fn(I,2) 拡大で MA が成り立たないことの易しい見方（Kunen VII 演習 G7） | C | 残 **済（2026-12-22、set:cohen-not-ma への参照）** |
 | IP11 | 02 | M で CH なら ω₂^ω=ω₂（問題の解答が依存） | A | 済（2026-12-05、解答の中で証明） |
-| IP12 | 02 | コーエンモデルは Fn(I,2) だけで示せる MA の帰結を満たす（方針の言明） | C | 残 |
+| IP12 | 02 | コーエンモデルは Fn(I,2) だけで示せる MA の帰結を満たす（方針の言明） | C | 残 **済（2026-12-22、set:cohen-model-ma-fn）** |
 | IP13 | 02 | 直積 σ-加法族に関して可測な関数は可算個の座標にしか依存しない | C | 残（測度論の系列の事実。「知られている」と明記） **済（2026-12-22、—（補足の文））** |
-| IP14 | 02 | コーエン実数は測度論の意味のランダム実数とは別の概念 | C | 残 |
+| IP14 | 02 | コーエン実数は測度論の意味のランダム実数とは別の概念 | C | 残 **済（2026-12-22、set:null-code, set:small-weight-not-cover, set:random-real-exists, set:cohen-not-random）** |
 | IP15 | 02 | 小さな極大概素族の定理で CH は外せない（I=∅、M⊨MA+¬CH） | B | 済（2026-12-05、hypcheck と補足に 1 行の証明） |
 | IP16 | 02 | コーエンが ¬CH の無矛盾性の元の証明で Fn(I,2) を使った | D | 残 |
 | IP17 | 03 | KH は任意の c.t.m. のジェネリック拡大で真にできる（Kunen VII 演習 H19） | C | 残 |
@@ -1582,7 +1582,7 @@
 | IT10 | 05 | 二段階反復の分解定理の逆：$G*H$ は $\PP*\pi$-ジェネリック（演習 J15） | B | 済（2026-12-05、set:two-step-converse） |
 | IT11 | 05 | 分解定理の Step 5 は $M$ の可算性なしに強制関係の定義から直接示せる（hypcheck） | B | 残 **一部（2026-12-22、set:forcing-corollary.4 への参照。M の可算性なしの形は未証明）** |
 | IT12 | 05 | $M[G_{\xi}]=M[\langle H_{\mu}:\mu<\xi\rangle]$（演習 J10） | B | 残 **一部（2026-12-22、set:iteration-stage-minimal）** |
-| IT13 | 05 | 各 $\pi_{n}$ が c.c.c. でないなら有限台の $\PP_{\omega}$ は $\omega_{1}$ を崩壊させる（演習 E1） | C | 残 |
+| IT13 | 05 | 各 $\pi_{n}$ が c.c.c. でないなら有限台の $\PP_{\omega}$ は $\omega_{1}$ を崩壊させる（演習 E1） | C | 残 **済（2026-12-22、set:fs-non-ccc-collapse）** |
 | IT14 | 05 | 可算台・$\kappa=\omega_{2}$・CH でも鎖条件の保存は成り立たない、$\xi=\omega$ の反例（演習 E5・E6） | C | 残 |
 | IT15 | 05 | コーエン・レヴィ崩壊・可算条件のレヴィ崩壊・イーストン強制が反復として表せる（同型） | B | 残 **済（2026-12-22、set:iteration-check-names）** |
 | IT16 | 05 | 逆イーストン強制は基数を崩壊させうる、シルヴァーの応用、順イーストン強制では得られない（演習 I1–I9） | D | 残 |
