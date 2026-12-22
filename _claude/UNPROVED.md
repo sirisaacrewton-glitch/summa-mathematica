@@ -1665,7 +1665,7 @@
 | OP6 | 02 | 対称版 Ass は対称オペラッド（例 3。定理 cat:ass-com-algebras.3 と 03 の π₀C₁≅Ass が依存） | A | 済（2026-12-05、命題 cat:ass-operad と補題 cat:ass-universal） |
 | OP7 | 02 | End_X の同変性（cat:endomorphism-operad の Step 3）と C₁ の結合律・同変性（03 の Step 1）は「添字の計算」として省略 | B | 残（定義を展開するだけ。必要なら書く） **済（2026-12-22、cat:symmetric-operad, cat:endomorphism-operad, cat:little-intervals-properties）** |
 | OP8 | 02 | Lie(k) の次元は (k−1)! | C | 残 |
-| OP9 | 02 | 注意：種の圏は合成積でモノイダル圏になり、対称オペラッドはそのモノイドと同じもの（本文で「証明を省く」と明記） | B | 残（別ページ候補） |
+| OP9 | 02 | 注意：種の圏は合成積でモノイダル圏になり、対称オペラッドはそのモノイドと同じもの（本文で「証明を省く」と明記） | B | 残（別ページ候補） **済（2026-12-22、cat:species-monoidal, cat:operads-are-monoids）** |
 | OP10 | 02 | 補足：Q(0)=∅ のとき、種の合成は指数型生成関数の合成に対応する | C | 残 |
 | OP11 | 02 | オペラッドは May（1972）で導入された | D | 残 |
 | OP12 | 03 | 注意 1：A∞ 構造はスタシェフの結合多面体 K_n で記述される | C | 残 |
