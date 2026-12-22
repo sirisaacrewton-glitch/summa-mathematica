@@ -1635,21 +1635,21 @@
 | CF2 | 05 | 置換公理を除いた ZF のもとで、反映の図式（推移的集合の形）と置換公理は同値 | B | 済（2026-12-05。補足に証明） |
 | CF3 | 05 | Kunen 演習 10：ある文 θ が R(β) について絶対的なら β=ω_β | B | 残 **済（2026-12-22、set:theta-aleph-fixed-point, set:aleph-fixed-points-unbounded）** |
 | CF4 | 05 | NBG は有限公理化でき、ZF の保存拡大 | C | 残 |
-| CF5 | 05 | ZFC が無矛盾なら ZFC は ZFC の集合モデルの存在を証明できない（導入。CF9 と同じ） | C | 残（\see） |
+| CF5 | 05 | ZFC が無矛盾なら ZFC は ZFC の集合モデルの存在を証明できない（導入。CF9 と同じ） | C | 残（\see） **済（2026-12-22、pt:zf-no-self-model）** |
 | CF6 | 06 | 証明の相対解釈（set:interpretation-proof）の有限的な証明（一般の M,E での導出の書き換え。E=∈ の場合は set:relativized-derivation で済） | B | 残 **済（2026-12-22、set:interpretation-derivation-finitary）** |
-| CF7 | 06 | 形式化された構文論・充足関係と、ZF での完全性定理（set:formalized-semantics） | C | 残 |
-| CF8 | 06 | 二つの真理概念の一致（set:relativization-vs-satisfaction）。⊨ の形式的な定義がないので方針だけ | C | 残 |
-| CF9 | 06 | ZF を含む理論の第二不完全性定理（set:second-incompleteness-zf）。set:no-finitistic-con-inaccessible と set:no-omega-model が依存する | C | 残 |
+| CF7 | 06 | 形式化された構文論・充足関係と、ZF での完全性定理（set:formalized-semantics） | C | 残 **済（2026-12-22、pt:zf-con, pt:zf-completeness）** |
+| CF8 | 06 | 二つの真理概念の一致（set:relativization-vs-satisfaction）。⊨ の形式的な定義がないので方針だけ | C | 残 **済（2026-12-22、pt:zf-two-truths）** |
+| CF9 | 06 | ZF を含む理論の第二不完全性定理（set:second-incompleteness-zf）。set:no-finitistic-con-inaccessible と set:no-omega-model が依存する | C | 残 **済（2026-12-22、pt:zf-con-unprovable, pt:zf-no-self-model）** |
 | CF10 | 06 | ZFC⊢CON(ZFC−P)、ZFC+I⊢CON(ZFC)（set:con-weaker-theories。方針のみ） | C | 残 |
-| CF11 | 06 | 再帰的な関係の表現可能性（Kunen I §14） | C | 残 |
+| CF11 | 06 | 再帰的な関係の表現可能性（Kunen I §14） | C | 残 **済（2026-12-22、pt:zf-representability）** |
 | CF12 | 06 | 有限的な議論は ZFC で形式化できる（作業仮説） | D | 残 |
 | CF13 | 06 | ω モデルの基本事項 2（コンパクト性による非 ω 初等拡大） | B | 残（初等拡大の定義がモデル理論の系列にあり、prereq にない） **済（2026-12-22、set:omega-model-non-omega-extension）** |
 | CF14 | 06 | ω モデルの基本事項 3（省略型定理による、ω モデルで整礎でない初等拡大） | C | 残 |
 | CF15 | 06 | ZFC−Inf は PA で解釈できる（Kunen 演習 30） | C | 残 |
 | CF16 | 06 | PA は直観主義的に無矛盾（Kleene 1952） | D | 残 |
-| CF17 | 06 | Kunen の例（S が自分自身の弱い意味の集合モデル R(b) を定義する）の細部と、演習 32 の一般化 | B | 残 |
+| CF17 | 06 | Kunen の例（S が自分自身の弱い意味の集合モデル R(b) を定義する）の細部と、演習 32 の一般化 | B | 残 **済（2026-12-22、pt:weak-self-model）** |
 | CF18 | 06 | 大きな基数は無矛盾性の強さでほぼ一列に並ぶ（経験的な観察） | D | 残 |
-| CF19 | 06 | χ_S は「妥当な」ものを選ぶ必要がある（Kunen 演習 36） | B | 残 |
+| CF19 | 06 | χ_S は「妥当な」ものを選ぶ必要がある（Kunen 演習 36） | B | 残 **済（2026-12-22、pt:feferman-zf）** |
 
 ### 01-foundations/06-category-theory/07-operads（2026-12-05 の見直しで作成。資料なし）
 

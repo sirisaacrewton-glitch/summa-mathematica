@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>形式化された完全性定理 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/05-proof-theory/11-zf-self-reference/04-formalized-completeness.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 形式化された完全性定理 {#pt:page-zf-completeness keywords="formalized completeness theorem in ZF, Henkin construction with variables as witnesses, Lindenbaum lemma in ZF, term model, truth lemma, CON(X) iff X has a set model"}
+
+前のページの形式化された健全性定理（\tref{pt:zf-soundness}）の逆、すなわち**形式化された完全性定理**
+$$
+\ZF\vdash\forall X\subseteq\mathrm{Sent}\;\bigl(\mathrm{CON}(X)\leftrightarrow\exists\mathfrak{M}\,(\mathfrak{M}\models X)\bigr)
+$$
+を証明する（\ref{pt:zf-completeness}）。Kunen は第 IV 章 §10 で、この定理が $\ZF$ で（言語が可算なので選択公理なしに）証明できると述べている。証明の筋道は、一階論理の系列の完全性定理の証明（\tref{logic:completeness}：ヘンキンの証拠・リンデンバウムの補題・項モデル）と同じだが、二つの点で $\ZF$ の中の事情に合わせる。
+
+- コード化した言語は $\mathcal{L}_{\mathrm{ar}}$ に固定されていて、新しい定数（ヘンキンの証拠）を加えられない。そこで、$X$ が文の集合であることを使い、**番号の大きな変数を証拠に使う**。
+- 論理式はすべて番号で、$\omega$ の上の再帰で一つずつ調べる。各段の選び方は「最小の番号」で一意に決まるので、選択公理は要らない。
+
+このページの結果は、次のページで $\mathrm{CON}(\Godel{\ZF})$ から $\ZF$ の集合モデルを得るためにだけ使う（\see{pt:zf-con-unprovable}）。
+
+## 記法と定義の確認 {#pt:sec-zfc-notation}
+
+::: notation
+- $\ZF$ の中の構文（\ref{pt:zf-internal-syntax}）と構文の基本事実（\ref{pt:zf-syntax-facts}）、集合の構造と充足関係（\ref{pt:zf-set-structure}, \ref{pt:zf-tarski-conditions}）、一致補題（\ref{pt:zf-coincidence}）、代入補題（\ref{pt:zf-substitution}）は \ref{pt:page-zf-satisfaction} のとおり。
+- $\ZF$ の中の導出、$X\vdash x$、$\mathrm{CON}(X)$（\ref{pt:zf-con}）、\ref{pt:zf-soundness}は前のページのとおり。導出の行の列と規則 $R_{1},\dots,R_{8}$ は \ref{pt:derivation-lines}、導出の連結は \ref{pt:derivation-concat} のとおりで、後者の相対化は \ref{pt:zf-interprets-arithmetic.2} により $\ZF$ の定理である。有限列のコード、連結 $\ast$、一項の列 $[n]$ は \ref{pt:sequence-operations} のとおり。
+- $\ZF$ の中で、論理式の集合 $\Gamma\subseteq\mathrm{Fm}$ について、$\Gamma\vdash x$ と $\mathrm{CON}(\Gamma)$ は \ref{pt:zf-con} の $X\defeq\Gamma$ の場合とする（仮定は自由変数を含んでよい）。$\Gamma\cup\{a\}$ を $\Gamma,a$ とも書く。
+- **層**：本ページの主張はすべて「$\ZF$ の中で」の主張である（各補題が一つの $\ZF$ の定理を与える）。
+- **選択公理**：使わない。
+:::
+
+## 導出の組み立て {#pt:sec-zfc-building}
+
+::: lemma 導出の規則（ZF） {#pt:zf-derivation-rules keywords="closure of formalized derivability under the rules of natural deduction"}
+$\ZF$ の中で、$\Gamma\subseteq\mathrm{Fm}$、$a,b\in\mathrm{Fm}$、$v\in\mathrm{Var}$、$t,u\in\mathrm{Tm}$ とする。
+1. $a\in\Gamma$ なら $\Gamma\vdash a$。
+2. $\Gamma\vdash\mathrm{imp}(a,b)$ かつ $\Gamma\vdash a$ なら $\Gamma\vdash b$。
+3. $\Gamma,a\vdash b$ なら $\Gamma\vdash\mathrm{imp}(a,b)$。
+4. $\Gamma,\mathrm{neg}(a)\vdash1$ なら $\Gamma\vdash a$。とくに $\Gamma\vdash1$ なら $\Gamma\vdash a$。
+5. $\Gamma\vdash\mathrm{all}(v,b)$ かつ $\mathrm{Sbl}(t,v,b)$ なら $\Gamma\vdash\mathrm{sub}(b,v,t)$。
+6. $\Gamma\vdash b$ で、$v$ が $\Gamma$ のどの元にも自由に現れないなら、$\Gamma\vdash\mathrm{all}(v,b)$。
+7. $\Gamma\vdash\mathrm{eq}(t,t)$。
+8. $\Gamma\vdash\mathrm{eq}(u,t)$、$\Gamma\vdash\mathrm{sub}(b,v,u)$、$\mathrm{Sbl}(u,v,b)$、$\mathrm{Sbl}(t,v,b)$ なら $\Gamma\vdash\mathrm{sub}(b,v,t)$。
+:::
+
+::: proof
+$\ZF$ の中で示す。どの場合も、与えられた導出を連結し、規則の行を一つ付け加える。$z$ と $z'$ が導出の行の列なら $z\ast z'$ もそうであり（\ref{pt:derivation-concat.1}）、$z$ が導出の行の列で、行 $\ell$ が $z$ の中の前提の行から（差 $d$, $d'$ で指して）正当化されるなら $z\ast[\ell]$ もそうである（\ref{pt:derivation-concat.2}）。以下 $y_{1}$ の最後の行を $(A_{1},(\varphi_{1},w_{1}))$、$y_{2}$ の最後の行を $(A_{2},(\varphi_{2},w_{2}))$ とし、$\{A_{1}\},\{A_{2}\}\subseteq\Gamma$ とする。
+
+**Step 1.** 【主張：1, 2, 7】 1：一行の列 $[(\,[a],(a,0))]$ は規則 $R_{1}$（仮定）で正当化される。7：$[(\,[\,],(\mathrm{eq}(t,t),t))]$ は $R_{7}$ で正当化される。2：$y_{1}$ を $\mathrm{imp}(a,b)$ の、$y_{2}$ を $a$ の導出とし、$z\defeq y_{1}\ast y_{2}$ の後に行 $(A_{1}\ast A_{2},(b,(\mathrm{lh}(y_{2})+1,1)))$ を付ける。差 $\mathrm{lh}(y_{2})+1$ は $y_{1}$ の最後の行を、差 $1$ は $y_{2}$ の最後の行を指し、$\{A_{1}\ast A_{2}\}=\{A_{1}\}\cup\{A_{2}\}$（\ref{pt:sequence-operations} の連結の定義）なので $R_{3}$（$\to$E）が成り立つ。
+
+**Step 2.** 【主張：3, 4】 3：$y_{1}$ を $b$ の導出で $\{A_{1}\}\subseteq\Gamma\cup\{a\}$ とする。$A_{1}$ から $a$ に等しい項を除いた有限列のコード $A'$ をとる（$A_{1}$ の長さについての帰納法で、一項の列の連結として作れる）。行 $(A',(\mathrm{imp}(a,b),(1,a)))$ を付けると、$\{A'\}=\{A_{1}\}\setminus\{a\}$ なので $R_{2}$（$\to$I）が成り立ち、$\{A'\}\subseteq\Gamma$ である。4：同様に $A_{1}$ から $\mathrm{neg}(a)$ を除いた $A'$ をとり、行 $(A',(a,1))$ を付けると $R_{4}$（RAA）が成り立つ。$\Gamma\vdash1$ のときは $\Gamma,\mathrm{neg}(a)\vdash1$ でもあるので、これに含まれる。
+
+**Step 3.** 【主張：5, 6, 8】 5：$y_{1}$ を $\mathrm{all}(v,b)$ の導出とし、行 $(A_{1},(\mathrm{sub}(b,v,t),(1,t)))$ を付けると $R_{6}$（$\forall$E）が成り立つ。6：$y_{1}$ を $b$ の導出とすると、$\{A_{1}\}\subseteq\Gamma$ のどの元にも $v$ は自由に現れないので、行 $(A_{1},(\mathrm{all}(v,b),(1,v)))$ は $R_{5}$（$\forall$I）で正当化される。8：$y_{1}$ を $\mathrm{eq}(u,t)$ の、$y_{2}$ を $\mathrm{sub}(b,v,u)$ の導出とし、$y_{1}\ast y_{2}$ の後に行 $(A_{1}\ast A_{2},(\mathrm{sub}(b,v,t),(\mathrm{lh}(y_{2})+1,1,b,v,u,t)))$ を付けると $R_{8}$（$=$E）が成り立つ。
+
+いずれの場合も、規則が要求する「$\mathrm{Fm}$」「$\mathrm{Var}$」「$\mathrm{Tm}$」の条件は仮定から成り立つ（$\mathrm{imp}$, $\mathrm{all}$, $\mathrm{sub}$ の値が論理式であることは $\mathrm{Fm}$ と $\mathrm{sub}$ の節による）。
+:::
+
+::: corollary 等号の性質（ZF） {#pt:zf-equality-rules keywords="formalized symmetry, transitivity and congruence of equality"}
+$\ZF$ の中で、$\Gamma\subseteq\mathrm{Fm}$、$t,t',u,u'\in\mathrm{Tm}$ とする。
+1. $\Gamma\vdash\mathrm{eq}(u,t)$ なら $\Gamma\vdash\mathrm{eq}(t,u)$。$\Gamma\vdash\mathrm{eq}(u,t)$ と $\Gamma\vdash\mathrm{eq}(t,r)$ なら $\Gamma\vdash\mathrm{eq}(u,r)$。
+2. $\Gamma\vdash\mathrm{eq}(u,u')$ と $\Gamma\vdash\mathrm{eq}(t,t')$ なら、$\Gamma\vdash\mathrm{eq}((11,u),(11,u'))$、$a\in\{13,15\}$ について $\Gamma\vdash\mathrm{eq}((a,u,t),(a,u',t'))$。さらに $\Gamma\vdash(17,u,t)$ なら $\Gamma\vdash(17,u',t')$。
+:::
+
+::: proof
+$z$ を、関係する項のコードのどれよりも大きい変数のコードとする。\ref{pt:zf-syntax-facts.2} から $z$ はそれらの項に現れないので、$\mathrm{subt}$ の節と \ref{pt:zf-syntax-facts.3} から、たとえば $\mathrm{sub}(\mathrm{eq}(z,u),z,r)=\mathrm{eq}(r,u)$ である。原子論理式では $\mathrm{Sbl}$ はつねに成り立つ。1：$b\defeq\mathrm{eq}(z,u)$ として \ref{pt:zf-derivation-rules.8} を使うと、$\mathrm{sub}(b,z,u)=\mathrm{eq}(u,u)$（\ref{pt:zf-derivation-rules.7}）と $\mathrm{eq}(u,t)$ から $\mathrm{eq}(t,u)$ を得る。推移律は $b\defeq\mathrm{eq}(u,z)$ とし、$\mathrm{eq}(t,r)$ で $\mathrm{eq}(u,t)$ を $\mathrm{eq}(u,r)$ に変える。2：$b\defeq\mathrm{eq}((11,u),(11,z))$ とすると、$\mathrm{eq}((11,u),(11,u))$ と $\mathrm{eq}(u,u')$ から $\mathrm{eq}((11,u),(11,u'))$ を得る。二項の場合は一方の引数ずつ二回行い、1 の推移律でつなぐ。$<$ については $b\defeq(17,z,t)$ で $(17,u,t)$ を $(17,u',t)$ に、$b\defeq(17,u',z)$ で $(17,u',t')$ に変える。
+:::
+
+## 変数の付け替え {#pt:sec-zfc-renaming}
+
+$\ZF$ の中で、論理式の**深さ** $\mathrm{rk}(x)$ を $\omega$ 上の再帰で定める：$x=1$ または原子論理式なら $0$、$x=\mathrm{imp}(a,b)$ なら $\max(\mathrm{rk}(a),\mathrm{rk}(b))+1$、$x=\mathrm{all}(v,a)$ なら $\mathrm{rk}(a)+1$。
+
+::: lemma 新しい変数による付け替え（ZF） {#pt:zf-renaming keywords="renaming by a fresh variable in internal syntax"}
+$\ZF$ の中で、$x\in\mathrm{Fm}$、$v,y\in\mathrm{Var}$ で $y>x$, $y\neq v$ とする。
+1. $\mathrm{sub}(\mathrm{sub}(x,v,y),y,v)=x$。
+2. $\mathrm{Sbl}(v,y,\mathrm{sub}(x,v,y))$。
+3. $v$ は $\mathrm{sub}(x,v,y)$ に自由に現れない。
+4. （$y$ についての条件なしに）任意の $z\in\mathrm{Var}$ について $\mathrm{rk}(\mathrm{sub}(x,v,z))=\mathrm{rk}(x)$。
+:::
+
+::: proof
+いずれも $x$ についての累積帰納法による（主張を $x$ より大きいすべての $y$ について全称化する）。まず項 $t$ で $y>t$ のとき、$t$ についての帰納法で $\mathrm{subt}(\mathrm{subt}(t,v,y),y,v)=t$ と「$v$ は $\mathrm{subt}(t,v,y)$ に現れない」を示す。$t=v$ なら $\mathrm{subt}(t,v,y)=y$ で、$y$ を $v$ に戻すと $v$ であり、$y$ には $v$ は現れない（$y\neq v$）。$t$ が $v$ と異なる変数なら $\mathrm{subt}(t,v,y)=t$ で、$t\neq y$（$t<y$）なので戻しても $t$ であり、$t$ に $v$ は現れない。組み立てた項では部品について帰納法の仮定を使う。
+
+**Step 1.** 【主張：原子論理式・$1$・$\mathrm{imp}$ の場合】 原子論理式は項の場合と $\mathrm{sub}$ の節から 1 と 3 が従い、2 は $\mathrm{Sbl}$ の節（原子論理式ではつねに成り立つ）による。$1$ は代入で変わらない。$\mathrm{imp}(a,b)$ では、$\mathrm{sub}$, $\mathrm{Sbl}$, $\mathrm{Fr}$ の節がいずれも部品ごとなので帰納法の仮定から従う（$a,b<x<y$）。
+
+**Step 2.** 【主張：$x=\mathrm{all}(v,c)$ の場合】 $\mathrm{sub}(x,v,y)=x$ である。$y>x$ なので $y$ は $x$ に自由に現れず（\ref{pt:zf-syntax-facts.4}）、\ref{pt:zf-syntax-facts.3} から $\mathrm{sub}(x,y,v)=x$ で 1 が成り立つ。2 は $\mathrm{Sbl}$ の節の「$y$ が自由に現れない」の場合である。3 は $\mathrm{Fr}$ の節（束縛された変数は自由でない）による。
+
+**Step 3.** 【主張：$x=\mathrm{all}(u,c)$, $u\neq v$ の場合】 $\mathrm{sub}(x,v,y)=\mathrm{all}(u,\mathrm{sub}(c,v,y))$ である。$u<x<y$ なので $u\neq y$ であり、$\mathrm{sub}(\cdot,y,v)$ は $\mathrm{all}(u,\cdot)$ の中に入るので、帰納法の仮定から 1 が従う。2：$u$ は変数 $v$ と異なるので $\mathrm{Oc}(u,v)$ でなく、帰納法の仮定 $\mathrm{Sbl}(v,y,\mathrm{sub}(c,v,y))$ と $\mathrm{Sbl}$ の節から従う。3：$\mathrm{Fr}$ の節から、$v$ が $\mathrm{all}(u,\mathrm{sub}(c,v,y))$ に自由に現れるのは $\mathrm{sub}(c,v,y)$ に自由に現れるときだけで、帰納法の仮定からそれは起こらない。
+
+4 は、$\mathrm{sub}$ の節が原子論理式を原子論理式に、$\mathrm{imp}$ を $\mathrm{imp}$ に、$\mathrm{all}(u,\cdot)$ を $\mathrm{all}(u,\cdot)$ にうつすことから、帰納法で従う。
+:::
+
+## 極大な無矛盾集合 {#pt:sec-zfc-maximal}
+
+以下 $\ZF$ の中で、$X\subseteq\mathrm{Sent}$ を $\mathrm{CON}(X)$ を満たす集合とする。文には自由変数がない（$\mathrm{Sent}$ の定義と \ref{pt:zf-syntax-facts.2}）。
+
+::: construction ヘンキン–リンデンバウムの列 {#pt:zf-henkin-sequence keywords="Henkin-Lindenbaum construction in ZF, variables as Henkin witnesses" index="ヘンキン–リンデンバウムの構成（ZF）|へんきんりんでんばうむのこうせい"}
+有限列のコード $\Delta_{n}$（$n\in\omega$）を $\omega$ 上の再帰で定める。$\Delta_{0}\defeq[\,]$ とし、$\Delta_{n}$ から $\Delta_{n+1}$ を次のように定める。$y_{n}$ を、$n$ と $\Delta_{n}$ のすべての項より大きい最小の変数のコードとする。
+- $n\in\mathrm{Fm}$ で $\mathrm{CON}(X\cup\{\Delta_{n}\}\cup\{n\})$ であり、$n=\mathrm{neg}(\mathrm{all}(v,\psi))$ と書けるとき、$\Delta_{n+1}\defeq\Delta_{n}\ast[n]\ast[\mathrm{neg}(\mathrm{sub}(\psi,v,y_{n}))]$。
+- $n\in\mathrm{Fm}$ で $\mathrm{CON}(X\cup\{\Delta_{n}\}\cup\{n\})$ であり、その形でないとき、$\Delta_{n+1}\defeq\Delta_{n}\ast[n]$。
+- それ以外のとき、$\Delta_{n+1}\defeq\Delta_{n}$。
+
+$\Gamma\defeq X\cup\bigcup_{n\in\omega}\{\Delta_{n}\}$ とおく。
+:::
+
+::: intuition
+すべての論理式を番号の順に一つずつ調べ、矛盾しない限り付け加える。「すべての $v$ について $\psi$」の否定を付け加えるときは、同時に「$\psi$ はある具体的な変数 $y_{n}$ では成り立たない」も付け加える。$y_{n}$ はそれまでに現れたどの式よりも番号が大きいので、まだ何も言われていない「新しい名前」として、反例の証拠の役を果たす。
+:::
+
+各段で「$n=\mathrm{neg}(\mathrm{all}(v,\psi))$ と書けるか」は対の分解の一意性（\ref{pt:zf-syntax-facts.1}）により $v,\psi$ まで一意に決まり、$y_{n}$ は最小元として決まるので、再帰の右辺は $\Delta_{n}$ から一意に定まる（選択公理は使わない）。$m\le n$ なら $\Delta_{m}$ は $\Delta_{n}$ の始切片である。
+
+::: lemma 構成の性質（ZF） {#pt:zf-henkin-properties keywords="properties of the internal Henkin construction"}
+1. すべての $n$ について $\mathrm{CON}(X\cup\{\Delta_{n}\})$ であり、$\Delta_{n}$ の項はすべて論理式である。
+2. $\mathrm{CON}(\Gamma)$。
+3. $\varphi\in\mathrm{Fm}$ について、$\varphi\in\Gamma$ であるか、$\Gamma,\varphi\vdash1$ である。
+4. $\mathrm{neg}(\mathrm{all}(v,\psi))\in\Gamma$ なら、その番号を $n$ として、$y_{n}>n$ で $\mathrm{neg}(\mathrm{sub}(\psi,v,y_{n}))\in\Gamma$ である。
+:::
+
+::: proof
+**Step 1.** 【主張：1（証拠を加えても無矛盾）】 $n$ についての帰納法で示す。$n=0$ は仮定 $\mathrm{CON}(X)$ である。三つの場合のうち問題になるのは最初の場合だけである（二番目は付け加えの条件そのもの、三番目は変化がない）。$\Gamma'\defeq X\cup\{\Delta_{n}\}\cup\{\theta\}$（$\theta\defeq n=\mathrm{neg}(\mathrm{all}(v,\psi))$）が無矛盾で、$y\defeq y_{n}$、$\psi'\defeq\mathrm{sub}(\psi,v,y)$ とし、$\Gamma',\mathrm{neg}(\psi')\vdash1$ と仮定する。\ref{pt:zf-derivation-rules.4} から $\Gamma'\vdash\psi'$ である。$y$ は $\Gamma'$ のどの元にも自由に現れない（$X$ は文の集合で、$\Delta_{n}$ の項と $\theta$ は $y$ より小さいので \ref{pt:zf-syntax-facts.2}）から、\ref{pt:zf-derivation-rules.6} で $\Gamma'\vdash\mathrm{all}(y,\psi')$ である。
+
+**Step 2.** 【主張：Step 1 の続き。$\Gamma'\vdash1$ となる】 $y>\theta>\psi$ で、$y>\theta>v$ より $y\neq v$ である。\ref{pt:zf-renaming.2} から $\mathrm{Sbl}(v,y,\psi')$、\ref{pt:zf-renaming.1} から $\mathrm{sub}(\psi',y,v)=\psi$ なので、\ref{pt:zf-derivation-rules.5} で $\{\mathrm{all}(y,\psi')\}\vdash\psi$ である。$v$ は $\mathrm{all}(y,\psi')$ に自由に現れない（\ref{pt:zf-renaming.3} と $\mathrm{Fr}$ の節）ので、\ref{pt:zf-derivation-rules.6} で $\{\mathrm{all}(y,\psi')\}\vdash\mathrm{all}(v,\psi)$、\ref{pt:zf-derivation-rules.3} で $\vdash\mathrm{imp}(\mathrm{all}(y,\psi'),\mathrm{all}(v,\psi))$ である。Step 1 と \ref{pt:zf-derivation-rules.2} から $\Gamma'\vdash\mathrm{all}(v,\psi)$、さらに $\theta\in\Gamma'$ から $\Gamma'\vdash1$ となり、仮定に反する。よって $X\cup\{\Delta_{n+1}\}$ は無矛盾である。
+
+**Step 3.** 【主張：2, 3, 4】 2：$\Gamma\vdash1$ の導出の仮定は有限個で、$\Delta$ が始切片の列なので、ある $n$ について $X\cup\{\Delta_{n}\}$ に含まれ、1 に反する。3：$\varphi\notin\Gamma$ なら、$\varphi$ は段 $\varphi$ で付け加えられなかったので $X\cup\{\Delta_{\varphi}\}\cup\{\varphi\}$ は矛盾し、これは $\Gamma\cup\{\varphi\}$ に含まれる。4：$\theta=n\in\Gamma$ なら $X\cup\{\Delta_{n}\}\cup\{n\}\subseteq\Gamma$ は 2 により無矛盾なので、段 $n$ で最初の場合が起こり、$\mathrm{neg}(\mathrm{sub}(\psi,v,y_{n}))\in\Delta_{n+1}$ である。
+
+::: hypcheck
+- **$X$ が文の集合**：Step 1 で、$y$ が $X$ の元に自由に現れないことに使った。自由変数を含む $X$ では、無限個の変数が使われてしまい、新しい変数が残らないことがある。
+- **$y_{n}$ が大きいこと**：Step 1（自由に現れない）と Step 2（\ref{pt:zf-renaming} の前提 $y>\psi$, $y\neq v$）で使った。
+- **選択公理**：使っていない。各段は最小の番号で一意に決まる。
+:::
+:::
+
+::: proposition 極大な無矛盾集合の性質（ZF） {#pt:zf-maximal-properties keywords="properties of maximal consistent sets in ZF"}
+$\Gamma$ を \ref{pt:zf-henkin-sequence} のものとする。$a,b,\psi\in\mathrm{Fm}$、$v\in\mathrm{Var}$、$t\in\mathrm{Tm}$ について次が成り立つ。
+1. $\Gamma\vdash a$ なら $a\in\Gamma$。
+2. $a\in\Gamma$ と $\mathrm{neg}(a)\in\Gamma$ のちょうど一方が成り立つ。$1\notin\Gamma$。
+3. $\mathrm{imp}(a,b)\in\Gamma\iff$（$a\notin\Gamma$ または $b\in\Gamma$）。
+4. $\mathrm{all}(v,\psi)\in\Gamma\iff\mathrm{Sbl}(y,v,\psi)$ となるすべての $y\in\mathrm{Var}$ について $\mathrm{sub}(\psi,v,y)\in\Gamma$。
+5. 任意の $N\in\omega$ について、$y>N$ で $\mathrm{eq}(y,t)\in\Gamma$ となる $y\in\mathrm{Var}$ がある。
+:::
+
+::: proof
+**Step 1.** 【主張：1, 2】 1：$a\notin\Gamma$ なら \ref{pt:zf-henkin-properties.3} から $\Gamma,a\vdash1$ なので、\ref{pt:zf-derivation-rules.3} から $\Gamma\vdash\mathrm{neg}(a)$ であり、$\Gamma\vdash a$ と \ref{pt:zf-derivation-rules.2} から $\Gamma\vdash1$ となって \ref{pt:zf-henkin-properties.2} に反する。2：両方が属せば $\Gamma\vdash1$。$a\notin\Gamma$ なら上と同様に $\Gamma\vdash\mathrm{neg}(a)$ で、1 から $\mathrm{neg}(a)\in\Gamma$。$1\in\Gamma$ なら $\Gamma\vdash1$ である。
+
+**Step 2.** 【主張：3】 $\mathrm{imp}(a,b)\in\Gamma$ かつ $a\in\Gamma$ なら、\ref{pt:zf-derivation-rules.2} と 1 から $b\in\Gamma$。逆に $b\in\Gamma$ なら $\Gamma,a\vdash b$ なので \ref{pt:zf-derivation-rules.3} と 1 から $\mathrm{imp}(a,b)\in\Gamma$。$a\notin\Gamma$ なら 2 から $\mathrm{neg}(a)\in\Gamma$ で、$\Gamma,a\vdash1$（$\to$E）、\ref{pt:zf-derivation-rules.4} から $\Gamma,a\vdash b$ なので、同じく $\mathrm{imp}(a,b)\in\Gamma$。
+
+**Step 3.** 【主張：4】 ⇒ は \ref{pt:zf-derivation-rules.5} と 1 による。⇐：$\mathrm{all}(v,\psi)\notin\Gamma$ とすると 2 から $\mathrm{neg}(\mathrm{all}(v,\psi))\in\Gamma$ で、\ref{pt:zf-henkin-properties.4} から、ある $y>\mathrm{neg}(\mathrm{all}(v,\psi))>\psi$ について $\mathrm{neg}(\mathrm{sub}(\psi,v,y))\in\Gamma$、すなわち（2 により）$\mathrm{sub}(\psi,v,y)\notin\Gamma$ である。\ref{pt:zf-syntax-facts.4} から $\mathrm{Sbl}(y,v,\psi)$ なので、右辺が成り立たない。
+
+**Step 4.** 【主張：5】 $u$ を $N$ と $t$ より大きい変数とし、$\theta\defeq\mathrm{neg}(\mathrm{all}(u,\mathrm{neg}(\mathrm{eq}(u,t))))$ とおく。$u$ は $t$ に現れないので $\mathrm{sub}(\mathrm{neg}(\mathrm{eq}(u,t)),u,t)=\mathrm{neg}(\mathrm{eq}(t,t))$ であり（\ref{pt:zf-syntax-facts.3}）、量化子を含まないので $\mathrm{Sbl}$ が成り立つ。よって $\{\mathrm{all}(u,\mathrm{neg}(\mathrm{eq}(u,t)))\}\vdash\mathrm{neg}(\mathrm{eq}(t,t))$、これと $\vdash\mathrm{eq}(t,t)$ から $\vdash1$、\ref{pt:zf-derivation-rules.3} から $\vdash\theta$ であり、1 から $\theta\in\Gamma$ である。\ref{pt:zf-henkin-properties.4} から、$y\defeq y_{\theta}>\theta>u>N$ について $\mathrm{neg}(\mathrm{sub}(\mathrm{neg}(\mathrm{eq}(u,t)),u,y))=\mathrm{neg}(\mathrm{neg}(\mathrm{eq}(y,t)))\in\Gamma$ である。2 を二回使うと $\mathrm{eq}(y,t)\in\Gamma$。
+:::
+
+## 項モデルと真理補題 {#pt:sec-zfc-term-model}
+
+::: definition 項モデル（ZF） {#pt:zf-term-model keywords="term model in ZF, canonical model of a maximal consistent set" index="項モデル（ZF）|こうもでるぜっとえふ"}
+$\Gamma$ を \ref{pt:zf-henkin-sequence} のものとする。$t\in\mathrm{Tm}$ について、$\mathrm{eq}(y,t)\in\Gamma$ となる最小の $y\in\mathrm{Var}$ を $\pi(t)$ とする（\ref{pt:zf-maximal-properties.5} により存在する）。$D\defeq\{\pi(t)\mid t\in\mathrm{Tm}\}$ とおき、
+$$
+\begin{aligned}
+&o\defeq\pi(9),\quad\sigma(d)\defeq\pi((11,d)),\quad\alpha(d,e)\defeq\pi((13,d,e)),\quad\mu(d,e)\defeq\pi((15,d,e)),\\
+&R\defeq\{(d,e)\in D\times D\mid(17,d,e)\in\Gamma\}
+\end{aligned}
+$$
+として、集合の構造 $\mathfrak{M}_{\Gamma}\defeq(D,o,\sigma,\alpha,\mu,R)$ を定める。割り当て $s_{0}\in D^{\omega}$ を $s_{0}(v)\defeq\pi(v)$ で定める。
+:::
+
+::: intuition
+項（変数を名前として使う）を、$\Gamma$ が「等しい」と言うものどうしでまとめ、各まとまりを最小の番号の変数で代表させたものが領域である。関数と関係は $\Gamma$ に書いてあるとおりに定める。
+:::
+
+\ref{pt:zf-equality-rules.1} と \ref{pt:zf-maximal-properties.1} から、項 $t,u$ について $\pi(t)=\pi(u)\iff\mathrm{eq}(t,u)\in\Gamma$ である（⇐：$\mathrm{eq}(\pi(t),t)$ と $\mathrm{eq}(t,u)$ から $\mathrm{eq}(\pi(t),u)\in\Gamma$ なので $\pi(u)\le\pi(t)$、対称に $\pi(t)\le\pi(u)$。⇒：$\mathrm{eq}(\pi(t),t)$ と $\mathrm{eq}(\pi(t),u)$ を対称律と推移律でつなぐ）。とくに $d\in D$ なら $\pi(d)=d$ であり、$\sigma,\alpha,\mu$ の値は $D$ に属する。
+
+::: theorem 真理補題（ZF） {#pt:zf-truth-lemma keywords="truth lemma for the internal term model" index="真理補題（ZF）|しんりほだいぜっとえふ"}
+$\ZF$ の中で、すべての $t\in\mathrm{Tm}$ について $\mathrm{Val}_{\mathfrak{M}_{\Gamma}}(t,s_{0})=\pi(t)$ であり、すべての $x\in\mathrm{Fm}$ について
+$$
+\mathfrak{M}_{\Gamma}\models x[s_{0}]\iff x\in\Gamma
+$$
+である。
+:::
+
+::: intuition
+作ったモデルの中で論理式が真であることと、その論理式が極大な集合 $\Gamma$ に入っていることは同じである。
+:::
+
+::: proof
+**Step 1.** 【主張：項の値】 $t$ についての帰納法で示す。変数なら $s_{0}(t)=\pi(t)$、$t=9$ なら $o=\pi(9)$ である。$t=(11,b)$ なら、帰納法の仮定から値は $\sigma(\pi(b))=\pi((11,\pi(b)))$ である。$\mathrm{eq}(\pi(b),b)\in\Gamma$ なので、\ref{pt:zf-equality-rules.2} と \ref{pt:zf-maximal-properties.1} から $\mathrm{eq}((11,\pi(b)),(11,b))\in\Gamma$、したがって $\pi((11,\pi(b)))=\pi(t)$ である。$(13,b,c)$, $(15,b,c)$ も同様である。
+
+**Step 2.** 【主張：原子論理式・$1$・$\mathrm{imp}$ の場合】 以下、$\mathrm{rk}(x)$ についての累積帰納法で示す。$\mathfrak{M}_{\Gamma}\models\mathrm{eq}(t,u)[s_{0}]$ は Step 1 から $\pi(t)=\pi(u)$、すなわち $\mathrm{eq}(t,u)\in\Gamma$ と同値である。$(17,t,u)\in\Gamma$ は、\ref{pt:zf-equality-rules.2} を $\mathrm{eq}(\pi(t),t)$, $\mathrm{eq}(\pi(u),u)$（と対称律）に使うと $(17,\pi(t),\pi(u))\in\Gamma$、すなわち $(\pi(t),\pi(u))\in R$ と同値で、Step 1 からこれは $\mathfrak{M}_{\Gamma}\models(17,t,u)[s_{0}]$ である。$1$ は \ref{pt:zf-maximal-properties.2} と \ref{pt:zf-tarski-conditions.2}、$\mathrm{imp}$ は \ref{pt:zf-maximal-properties.3} と \ref{pt:zf-tarski-conditions.4} と帰納法の仮定による。
+
+**Step 3.** 【主張：$x=\mathrm{all}(v,\psi)\in\Gamma$ なら $\mathfrak{M}_{\Gamma}\models x[s_{0}]$】 $d\in D$ とする。\ref{pt:zf-maximal-properties.5} を項 $d$ と $N\defeq\psi$ に使うと、$y>\psi$ で $\mathrm{eq}(y,d)\in\Gamma$ となる変数 $y$ があり、$\pi(y)=\pi(d)=d$ である。\ref{pt:zf-syntax-facts.4} から $\mathrm{Sbl}(y,v,\psi)$ なので、\ref{pt:zf-maximal-properties.4} から $\mathrm{sub}(\psi,v,y)\in\Gamma$ である。\ref{pt:zf-renaming.4} からその深さは $\mathrm{rk}(\psi)<\mathrm{rk}(x)$ なので、帰納法の仮定から $\mathfrak{M}_{\Gamma}\models\mathrm{sub}(\psi,v,y)[s_{0}]$ である。代入補題 \tref{pt:zf-substitution} の 2 と $\mathrm{Val}(y,s_{0})=\pi(y)=d$ から、$\mathfrak{M}_{\Gamma}\models\psi[s_{0}[v\mapsto d]]$ である。$d$ は任意なので \ref{pt:zf-tarski-conditions.5} より結論が従う。
+
+**Step 4.** 【主張：$x=\mathrm{all}(v,\psi)\notin\Gamma$ なら $\mathfrak{M}_{\Gamma}\models x[s_{0}]$ でない】 \ref{pt:zf-maximal-properties.4} から、$\mathrm{Sbl}(y,v,\psi)$ で $\mathrm{sub}(\psi,v,y)\notin\Gamma$ となる変数 $y$ がある。帰納法の仮定（深さは \ref{pt:zf-renaming.4} により $\mathrm{rk}(\psi)$）から $\mathfrak{M}_{\Gamma}\models\mathrm{sub}(\psi,v,y)[s_{0}]$ でなく、代入補題から $\mathfrak{M}_{\Gamma}\models\psi[s_{0}[v\mapsto\pi(y)]]$ でない。よって $\mathfrak{M}_{\Gamma}\models x[s_{0}]$ でない。
+
+::: hypcheck
+- **深さについての帰納法**：Step 3, 4 で、部分論理式でない $\mathrm{sub}(\psi,v,y)$ に帰納法の仮定を使うために、番号ではなく深さで帰納法を行った。代入するのが変数なので深さが変わらない（\ref{pt:zf-renaming.4}）。
+- **大きい変数の証拠（\ref{pt:zf-maximal-properties.5}）**：Step 3 で、領域の各元 $d$ を、$\psi$ に代入可能な変数で名指すために使った。
+- **ヘンキンの性質（\ref{pt:zf-maximal-properties.4}）**：Step 4 で使った。
+:::
+:::
+
+## 形式化された完全性定理 {#pt:sec-zfc-theorem}
+
+::: theorem 形式化された完全性定理 {#pt:zf-completeness keywords="formalized completeness theorem, Gödel completeness theorem provable in ZF, CON(X) iff there is a set model" index="形式化された完全性定理|けいしきかされたかんぜんせいていり" refname="形式化された完全性定理"}
+$\ZF$ の中で、すべての $X\subseteq\mathrm{Sent}$ について、$\mathrm{CON}(X)$ と「$\mathfrak{M}\models X$ となる集合の構造 $\mathfrak{M}$ が存在する」は同値である。$\mathfrak{M}$ は領域が $\omega$ の部分集合であるようにとれる。さらに $X\subseteq\mathrm{FmE}\cap\mathrm{Sent}$ なら、$\mathrm{CON}(X)$ と「$\langle M,E\rangle\models X$ となる集合論の言語の構造 $\langle M,E\rangle$ が存在する」は同値である。
+:::
+
+::: intuition
+集合論の中でも、「矛盾が導けない公理の集合はモデルをもつ」というゲーデルの完全性定理が証明できる。公理の集合が無限でも、番号でしか書けない公理を含んでいても成り立つ。
+:::
+
+::: proof
+$\ZF$ の中で示す。
+
+**Step 1.** 【主張：$\mathrm{CON}(X)$ ならモデルがある】 \ref{pt:zf-henkin-sequence} の $\Gamma\supseteq X$ と項モデル $\mathfrak{M}_{\Gamma}$ をとる。$x\in X$ なら \tref{pt:zf-truth-lemma} から $\mathfrak{M}_{\Gamma}\models x[s_{0}]$ であり、$x$ は文なので一致補題 \ref{pt:zf-coincidence.2} からすべての割り当てで真である。よって $\mathfrak{M}_{\Gamma}\models X$。領域 $D$ は変数のコードの集合なので $\omega$ の部分集合である。
+
+**Step 2.** 【主張：逆と、集合論の言語の場合】 逆は形式化された健全性定理 \tref{pt:zf-soundness} である。$X\subseteq\mathrm{FmE}\cap\mathrm{Sent}$ のとき、Step 1 の $\mathfrak{M}_{\Gamma}=(D,o,\sigma,\alpha,\mu,R)$ について、\ref{pt:zf-coincidence.3} から $X$ の元の真偽は $D$ と $R$ だけで決まるので $\langle D,R\rangle\models X$ である。逆向きは \ref{pt:zf-model-theorems.1} である。
+
+::: hypcheck
+- **$X$ が文の集合**：\ref{pt:zf-henkin-properties} の証拠の変数の新しさと、Step 1 の「割り当てによらない」に使った。
+- **言語の可算性**：論理式が $\omega$ の元として番号づけられていることを、\ref{pt:zf-henkin-sequence} の再帰で使った。このため選択公理は要らない。非可算な言語の完全性定理には（$\ZF$ では）選択公理の弱い形が要る（\ref{logic:completeness-choice-remark}）。
+- **冪集合・置換**：充足関係の存在（\ref{pt:zf-tarski-conditions}）と再帰を通して使う。
+:::
+:::
+
+これで、\ref{set:formalized-semantics} として引用されていた事実（形式化された構文論、充足関係、$\ZF$ での完全性定理）は、本系列の約束（集合論の論理式を $\mathcal{L}_{\mathrm{ar}}$ の論理式とみなし、導出は $\mathcal{L}_{\mathrm{ar}}$ の自然演繹で数える）のもとですべて証明された。$\mathrm{CON}(X)$ の導出は記号 $0,S,+,\cdot$ を途中で使ってもよいが、完全性定理と健全性定理から、集合論の言語だけの導出に限っても無矛盾性は変わらない（集合論の言語だけの導出の述語を同じように定めれば、上と同じ筋道で同じ同値が得られる。細部はここでは証明しない）。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 証明は $\ZF$ の公理のうち、算術（\ref{pt:zf-proves-pa}）、充足関係の再帰、$\Delta_{n}$ の再帰のためのものしか使わない。基礎の公理は使わない。モデルの領域が $\omega$ の部分集合になるので、これは形式化された下降レーヴェンハイム–スコーレムの定理を含んでいる。
+
+**変形と一般化.** Kunen 第 IV 章演習 31 は、この定理の形式化を使って、「$\ZF$ の中で可算な集合 $M$ と $E\subseteq M\times M$ を定義し、$\ZF$ の各公理 $\varphi$ について $\ZF\vdash\varphi^{M,E}$ となるようにできる」ことを求めている。これは $\ZF\vdash\exists\mathfrak{M}\,(\mathfrak{M}\models\Godel{\ZF})$ を意味しない（次のページの \see{pt:zf-no-self-model} によりそれは不可能である）。「$\ZF$ の各公理」はメタの公理ごとの主張だからである。この演習の解き方の一つは \ref{pt:page-zf-weak-self-model} の議論に近い（そこで扱う ω 無矛盾でない理論の場合とは異なり、$\ZF$ では完全性定理を使って $R(\beta)$ の代わりに可算なモデルをとる）が、本系列では扱わない。
+
+**高い視点から.** ヘンキンの方法は「証拠のない存在主張には、まだ誰も使っていない名前を証拠としてあてがう」ことで、無矛盾な主張の集まりを、そのまま一つの世界の完全な記述に育てる。集合論の中ではすべての名前が番号なので、「まだ使っていない名前」は「これまでに出てきたどの番号よりも大きい番号の変数」になる。こうして育てた記述から、名前そのものを住人とする世界（項モデル）が得られる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

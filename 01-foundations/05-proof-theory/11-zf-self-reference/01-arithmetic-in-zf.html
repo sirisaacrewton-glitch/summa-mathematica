@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZF の中の自然数と算術 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/05-proof-theory/11-zf-self-reference/01-arithmetic-in-zf.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ZF の中の自然数と算術 {#pt:page-zf-arithmetic keywords="arithmetic in ZF, interpretation of PA in ZF, relativization to omega, ZF proves PA, representability in ZF, definitional extension"}
+
+この系列では、算術の第二不完全性定理（\tref{pt:godel-second}）を集合論 $\ZF$ に移す。そのために、まず $\ZF$ の中に算術を置く。$\ZF$ では自然数全体の集合 $\omega$ と、その上の和と積が定義できる（\ref{set:omega}, \ref{set:ordinal-addition}, \ref{set:ordinal-multiplication}）。本ページでは、算術の言語 $\mathcal{L}_{\mathrm{ar}}$ の論理式を $\omega$ に**相対化**する写像 $\mathrm{tr}$ を定め、$\PA$ の各公理 $\sigma$ について $\ZF$ が $\mathrm{tr}(\sigma)$ を証明すること（\ref{pt:zf-proves-pa}）、したがって $\PA$ の定理と $\mathsf{Q}$ の Σ 完全性・表現可能性がすべて $\ZF$ に移ること（\ref{pt:zf-interprets-arithmetic}, \ref{pt:zf-representability}）を示す。
+
+もう一つの準備として、集合論の言語を算術の言語の一部とみなす約束（\ref{pt:set-language-in-ar}）を置く。これにより、集合論の論理式のコードと、$\ZF$ からの導出を語る証明可能性述語は、算術化の系列で作ったもの（\ref{pt:syntax-predicates}, \ref{pt:derivation-lines}）がそのまま使える。
+
+## 記法と定義の確認 {#pt:sec-zfa-notation}
+
+::: notation
+- **算術**：言語 $\mathcal{L}_{\mathrm{ar}}=\{0,S,+,\cdot,<\}$ と標準構造 $\mathcal{N}$（\ref{pt:lt-language}）、数項 $\underline{n}$（\ref{pt:numeral}）、$\mathsf{Q}$（\ref{pt:robinson-q}）、$\mathrm{I}\Sigma_{1}$ と $\PA$（\ref{pt:peano-arithmetic}）、Σ 論理式（\ref{pt:sigma-formula}）、Σ 完全性（\ref{pt:sigma-completeness}）は算術の系列のとおり。ゲーデル数 $\Godel{e}$ と構文の関数・関係 $\mathrm{Var},\mathrm{Tm},\mathrm{Fm},\mathrm{Fr},\mathrm{sub},\mathrm{Sbl},\mathrm{Sent},\mathrm{imp},\mathrm{all},\mathrm{bA}$ などとその標準の Σ 定義は \ref{pt:godel-number} と \ref{pt:syntax-predicates} のとおりである。とくに $\Godel{t<s}=(17,\Godel{t},\Godel{s})$、$\mathrm{bA}(v,t,a)=(5,v,(3,(17,v,t),a))$ は $\forall v\,(v<t\to a)$ のコードである。
+- **一階論理**：構造・割り当て・項の値・充足関係（\ref{logic:structure}, \ref{logic:assignment}, \ref{logic:term-value}, \ref{logic:satisfaction}）、一致補題（\tref{logic:coincidence}）、記号についての一致（\ref{logic:reduct-lemma}）、健全性定理 \tref{logic:soundness}、完全性定理 \tref{logic:completeness} を使う。$\vdash$ は\term[自然演繹]{logic:deduction-system}による導出可能性（\ref{logic:derivability}）である。
+- **集合論**：$\ZF$ の公理は \ref{set:zfc} の 0〜8 で、言語は二項関係記号 $\in$ だけである。自然数（\ref{set:natural-number}）、$\omega$（\ref{set:omega}）、後者 $S(x)=x\cup\{x\}$（\ref{set:successor}）、ペアノの公理 \tref{set:peano}、順序数の和と積（\ref{set:ordinal-addition}, \ref{set:ordinal-multiplication}）とその再帰的特徴づけ（\ref{set:ordinal-recursive-characterization}）、自然数の和と積が自然数であること（\ref{set:natural-arithmetic}）は基礎事項の系列のとおり。定義による拡大（\ref{set:defined-notions}）とその保存性（\ref{set:definitional-extension}、基礎事項の系列で事実として引用されているもの）を使う。
+- **層**：本系列の主張には二つの水準がある。一つは**メタ理論**の主張で、「$\ZF\vdash\varphi$」「$\mathcal{N}\models\varphi$」の形をとり、通常の数学として証明する（算術の系列と同じく、メタ理論で一階論理のモデル論を使う）。もう一つは**$\ZF$ の中の**主張で、「$\ZF$ の中で示す」と書いたところでは、$\ZF$ の公理から集合論の通常の推論で示す（各 Step はある一つの $\ZF$ の定理を与える）。
+- **選択公理**：メタ理論でも $\ZF$ の中でも選択公理は使わない。メタ理論で使う完全性定理は言語が可算（$\mathcal{L}_{\mathrm{ar}}$）なので選択公理なしで成り立つ（\ref{logic:completeness-via-konig}）。
+:::
+
+## 集合論の言語を算術の言語の中に置く {#pt:sec-zfa-language}
+
+::: definition 集合論の論理式の符号化 {#pt:set-language-in-ar keywords="set-theoretic formulas as arithmetic formulas, coding of the language of set theory, membership written as less-than" index="集合論の論理式の符号化|しゅうごうろんのろんりしきのふごうか"}
+集合論の言語の論理式 $\varphi$ の $\in$ をすべて $<$ に書き換えたものは、$\mathcal{L}_{\mathrm{ar}}$ の論理式で、項として変数だけを含み、関係記号として $<$ と $=$ だけを含む。本系列では、集合論の論理式をこの書き換えと同一視し、そのコードを $\Godel{\varphi}$ と書く。したがって $\Godel{x\in y}=(17,\Godel{x},\Godel{y})$ である。この形の $\mathcal{L}_{\mathrm{ar}}$ の論理式を**集合論の論理式**と呼ぶ。$\ZF$ も、集合論の文の集合として $\mathcal{L}_{\mathrm{ar}}$ の理論とみなす。
+:::
+
+::: intuition
+「$\in$」を表す記号として、算術の言語に既にある「$<$」の記号を借りる。こうすると集合論の論理式に新しい番号の付け方を用意する必要がなく、算術の系列で作った「論理式である」「導出である」などの述語をそのまま使える。$<$ の意味は理論が決めるので、集合論の理論の中では $<$ は所属関係として振る舞う。
+:::
+
+この同一視のもとでは、集合論の言語の構造 $\langle A,E\rangle$ は、$<$ を $E$ と解釈し、$0,S,+,\cdot$ を任意に解釈した $\mathcal{L}_{\mathrm{ar}}$ の構造と、集合論の論理式の真偽について一致する（\ref{logic:reduct-lemma}）。集合論の論理式 $\varphi$ について、集合論の言語での導出は $\mathcal{L}_{\mathrm{ar}}$ での導出でもある。逆向きについては、次の命題の 2 で、導出可能性が変わらないことを確かめる。
+
+$\omega$ の上の算術を項として書けるように、$\ZF$ に $0,S,+,\cdot$ の定義を加える。集合論の論理式 $\mathrm{Nat}(x)$ を「$x$ は自然数である」（\ref{set:natural-number}）を表すものとし、次の集合論の論理式を固定する。
+- $\mathrm{E}_{0}(z)\defeq\forall u\,\neg(u<z)$（$z$ は空集合）。
+- $\mathrm{E}_{S}(x,z)\defeq\forall u\,\bigl(u<z\leftrightarrow u<x\vee u=x\bigr)$（$z=x\cup\{x\}$）。
+- $\mathrm{E}_{+}(x,y,z)$：「$x,y$ が自然数なら $z$ は順序数の和 $x+y$、そうでなければ $z$ は空集合」。$\mathrm{E}_{\cdot}(x,y,z)$ も積について同様とする。
+- $\mathrm{Om}(v_{0})\defeq\forall u\,\bigl(u<v_{0}\leftrightarrow\mathrm{Nat}(u)\bigr)$（$v_{0}=\omega$）。$\mathrm{Om}$ の束縛変数は $v_{0}$ と異なるようにとり、$c_{0}\defeq\Godel{\mathrm{Om}}$ とおく。
+
+$\ZF$ は $\exists!z\,\mathrm{E}_{0}(z)$、$\forall x\,\exists!z\,\mathrm{E}_{S}(x,z)$、$\forall x\,\forall y\,\exists!z\,\mathrm{E}_{+}(x,y,z)$、$\forall x\,\forall y\,\exists!z\,\mathrm{E}_{\cdot}(x,y,z)$、$\exists!v_{0}\,\mathrm{Om}(v_{0})$ を証明する（外延性と \ref{set:omega}、順序数の和と積が全域的な演算であること。定義域の外の値を空集合とする約束は \ref{set:defined-notions.4}）。
+
+::: definition 算術の記号を加えた理論 ZF⁺ {#pt:zf-plus keywords="ZF with arithmetic symbols, definitional extension of ZF in the language of arithmetic" index="ZF⁺（算術の記号を加えた ZF）|ぜっとえふぷらす"}
+集合論の文の集合 $S$ に対し、$\mathcal{L}_{\mathrm{ar}}$ の次の四つの文 $\mathrm{D}_{0},\mathrm{D}_{S},\mathrm{D}_{+},\mathrm{D}_{\cdot}$ を加えた理論を $S^{+}$ と書く。
+$$
+\begin{aligned}
+&\mathrm{D}_{0}:\ \forall z\,\bigl(z=0\leftrightarrow\mathrm{E}_{0}(z)\bigr),\qquad\mathrm{D}_{S}:\ \forall x\,\forall z\,\bigl(z=S(x)\leftrightarrow\mathrm{E}_{S}(x,z)\bigr),\\
+&\mathrm{D}_{+}:\ \forall x\,\forall y\,\forall z\,\bigl(z=x+y\leftrightarrow\mathrm{E}_{+}(x,y,z)\bigr),\qquad\mathrm{D}_{\cdot}:\ \forall x\,\forall y\,\forall z\,\bigl(z=x\cdot y\leftrightarrow\mathrm{E}_{\cdot}(x,y,z)\bigr).
+\end{aligned}
+$$
+とくに $\ZF^{+}$ は $\ZF$ にこの四つを加えた理論である。
+:::
+
+::: intuition
+$\ZF^{+}$ は、$\ZF$ の中で「空集合」「後者」「自然数の和と積」を記号 $0,S,+,\cdot$ で書けるようにしただけの理論で、新しいことは何も主張しない。
+:::
+
+::: proposition ZF⁺ は ZF の保存拡大 {#pt:zf-plus-conservative keywords="ZF plus is conservative over ZF"}
+$S$ を $\ZF$ を含む集合論の文の集合とする。
+1. 集合論の言語の構造 $\mathfrak{A}=\langle A,E\rangle$ が $S$ のモデルなら、$<$ を $E$ と解釈し、$0,S,+,\cdot$ を $\mathrm{E}_{0},\mathrm{E}_{S},\mathrm{E}_{+},\mathrm{E}_{\cdot}$ が $\mathfrak{A}$ で定める元と演算で解釈した $\mathcal{L}_{\mathrm{ar}}$ の構造 $\mathfrak{A}^{+}$ は $S^{+}$ のモデルである。
+2. 集合論の論理式 $\varphi$ について、集合論の言語で $S\vdash\varphi$ であることと、$\mathcal{L}_{\mathrm{ar}}$ で $S\vdash\varphi$ であることと、$S^{+}\vdash\varphi$ であることは同値である。
+3. $S$ が無矛盾であることと $S^{+}$ が無矛盾であることは同値である。
+4. $\mathcal{L}_{\mathrm{ar}}$ の各論理式 $\psi'$ に対し、集合論の論理式 $\psi$ で $S^{+}\vdash\psi\leftrightarrow\psi'$ となるものがある。
+
+層：すべてメタ理論の主張である。
+:::
+
+::: proof
+**Step 1.** 【主張：1】 $\mathfrak{A}\models S$ で $S\supseteq\ZF$ なので、上で挙げた五つの存在と一意性の文は $\mathfrak{A}$ で真である（健全性 \tref{logic:soundness}）。よって $\mathrm{E}_{0}$ を満たす元 $0^{\mathfrak{A}^{+}}$、$\mathrm{E}_{S}$ などのグラフが定める全域的な演算がただ一つずつ定まり、$\mathfrak{A}^{+}$ は $\mathrm{D}_{0},\dots,\mathrm{D}_{\cdot}$ を満たす。$S$ の元は集合論の文なので、その真偽は $<$ の解釈だけで決まり（\ref{logic:reduct-lemma}）、$\mathfrak{A}^{+}\models S$ である。
+
+**Step 2.** 【主張：2】 集合論の言語での導出は、$\in$ を $<$ と読めば $\mathcal{L}_{\mathrm{ar}}$ での導出であり、$S\subseteq S^{+}$ なので、最初の条件から二番目、二番目から三番目が従う。三番目を仮定し、集合論の言語で $S\nvdash\varphi$ とする。$\varphi$ の全称閉包を $\bar{\varphi}$ とすると $S\nvdash\bar{\varphi}$ であり（\ref{logic:forall-intro-derivable}）、完全性定理 \tref{logic:completeness} から $S\cup\{\neg\bar{\varphi}\}$ のモデル $\mathfrak{A}$ がある。Step 1 の $\mathfrak{A}^{+}$ は $S^{+}\cup\{\neg\bar{\varphi}\}$ のモデルである（$\neg\bar{\varphi}$ は集合論の文）。健全性定理から $S^{+}\nvdash\bar{\varphi}$、したがって $S^{+}\nvdash\varphi$ となり、仮定に反する。
+
+**Step 3.** 【主張：3, 4】 3 は 2 を $\varphi\defeq\bot$ に使えばよい。4 は \ref{set:definitional-extension.1} である（$S^{+}$ は $S$ に演算の定義を四回加えた理論である）。
+
+::: hypcheck
+- **$S\supseteq\ZF$**：Step 1 で、$0,S,+,\cdot$ の定義の存在と一意性を $\mathfrak{A}$ で使った。
+- **完全性定理**：Step 2 で使った。言語は可算なので選択公理は要らない（\ref{logic:completeness-via-konig}）。構文論的な証明も可能だが（\ref{set:definitional-extension} の出典による）、本系列では使わない。
+- 4 は本系列ではこの命題の外で、$S^{+}$ の中で分出・置換の図式を $\mathcal{L}_{\mathrm{ar}}$ の論理式に使うためだけに使う。
+:::
+:::
+
+## ω への相対化 {#pt:sec-zfa-relativization}
+
+::: definition ω への相対化と翻訳 tr {#pt:omega-relativization keywords="relativization to omega, translation of arithmetic into set theory, rel, tr" index="ω への相対化|おめがへのそうたいか, 算術の翻訳|さんじゅつのほんやく"}
+1. $\mathcal{L}_{\mathrm{ar}}$ の論理式 $\varphi$ と変数 $w$ について、$\varphi^{<w}$ を、$\varphi$ の量化 $\forall v\,\psi$ をすべて $\forall v\,(v<w\to\psi)$ に置き換えた論理式とする（構造的再帰による）。コードの上では、関数 $\mathrm{rel}(x,w)$ を累積再帰で次のように定める（場合分けは書いた順に読む）：$x$ が三つ組で $\mathrm{fst}(x)\in\{7,17\}$ なら $x$、$\mathrm{fst}(x)=3$ なら $(3,\mathrm{rel}(x_{1},w),\mathrm{rel}(x_{2},w))$、$\mathrm{fst}(x)=5$ なら $\mathrm{bA}(x_{1},w,\mathrm{rel}(x_{2},w))$、それ以外は $x$。
+2. 論理式のコード $x$ に対し $w_{x}\defeq2(x+c_{0})+19$（変数 $v_{x+c_{0}}$ のコード）とし、
+$$
+\mathrm{tr}(x)\defeq\mathrm{all}\bigl(w_{x},\mathrm{imp}(\mathrm{sub}(c_{0},\Godel{v_{0}},w_{x}),\mathrm{rel}(x,w_{x}))\bigr)
+$$
+とおく。文 $\sigma$ について $\mathrm{tr}(\sigma)$ は $\forall w\,(\mathrm{Om}(w)\to\sigma^{<w})$（$w=v_{\Godel{\sigma}+c_{0}}$）のコードである。論理式 $\varphi$ についても同じ式で $\mathrm{tr}(\varphi)$ を定める。
+3. $\mathrm{rel}$ の一段の論理式は、\ref{pt:syntax-predicates} の $\mathrm{sub}$ と同じ形（場合 $C_{k}$ は部品を取り出す有界論理式、値は部品での値から組み立てる形）に書き方の約束 (★)(★★) に従って書き、その標準の Σ 定義を $\mathrm{Rel}$ とする。$\mathrm{tr}$ のグラフは、$\mathrm{Rel}$ と $\mathrm{sub}$ の標準の Σ 定義を関数の略記で代入した Σ 論理式 $\mathrm{Tr}$ とする。
+:::
+
+::: intuition
+算術の文 $\sigma$ を「$\omega$ の上で $\sigma$ が成り立つ」という集合論の主張に訳す。量化子を「$\omega$ の元について」に制限するだけで、$0,S,+,\cdot$ と $<$ はそのまま（$\ZF^{+}$ の中では空集合・後者・和・積・所属関係として）読む。$w$ を $\sigma$ より大きい番号の変数にとるのは、$\sigma$ の中の変数とぶつからないようにするためである。
+:::
+
+$w_{x}>x$ なので $w_{x}$ は $x$ の部品として現れず、$w_{x}>c_{0}$ なので $\mathrm{Om}$ の束縛変数とも異なる。したがって $\mathrm{sub}(c_{0},\Godel{v_{0}},w_{x})$ は $\mathrm{Om}(w_{x})$ のコードである（\ref{pt:syntax-correct.1}）。$\mathrm{rel}$ と $\mathrm{tr}$ は計算可能で、その標準の Σ 定義は $\mathcal{N}$ で正しく、真な例は $\mathsf{Q}$ で証明できる（\ref{pt:course-of-values.1}）。さらに \ref{pt:syntax-functions-internal} の証明は一段の論理式が (★)(★★) の形であることだけを使うので、同じ証明により $\mathrm{I}\Sigma_{1}$ は $\mathrm{rel}$ と $\mathrm{tr}$ の全域性と定義の各節を証明する。
+
+::: notation
+$\ZF^{+}$ の中では $\mathrm{Om}(w)\leftrightarrow w=\omega$ なので、論理式 $\varphi(x_{1},\dots,x_{k})$ と $n_{1},\dots,n_{k}\in\omega$ について、$\varphi^{<w}$ の $w$ に $\omega$ を入れたものを $\varphi^{\omega}(n_{1},\dots,n_{k})$ と書き、「$\omega$ で $\varphi(n_{1},\dots,n_{k})$ が成り立つ」と読む。文 $\sigma$ について $\ZF^{+}\vdash\mathrm{tr}(\sigma)\leftrightarrow\sigma^{\omega}$ である。以下、$\ZF$ の中の議論では、定義された記号を使う通常の約束（\ref{set:defined-notions}）により $\ZF^{+}$ と $\ZF$ を区別せず「$\ZF$ の中で」と書く。
+:::
+
+::: lemma 相対化と部分構造 {#pt:omega-substructure keywords="relativization to the natural numbers of a model of ZF, omega-part of a model"}
+$S\supseteq\ZF$ を集合論の文の集合とし、$\mathfrak{A}$ を $S^{+}$ の（$\mathcal{L}_{\mathrm{ar}}$ の）モデルとする。$a$ を $\mathfrak{A}\models\mathrm{Om}[a]$ となるただ一つの元とし、$N_{\mathfrak{A}}\defeq\{b\mid b<^{\mathfrak{A}}a\}$ とおく。
+1. $N_{\mathfrak{A}}$ は $0^{\mathfrak{A}}$ を含み、$S^{\mathfrak{A}},+^{\mathfrak{A}},\cdot^{\mathfrak{A}}$ で閉じている。$N_{\mathfrak{A}}$ を領域とする $\mathfrak{A}$ の部分構造を $\mathfrak{N}_{\mathfrak{A}}$ と書く。
+2. $\varphi$ を $\mathcal{L}_{\mathrm{ar}}$ の論理式、$w$ を $\varphi$ に現れない変数、$\nu$ を $N_{\mathfrak{A}}$ への割り当てとすると、$\mathfrak{A}\models\varphi^{<w}[\nu(w\mapsto a)]\iff\mathfrak{N}_{\mathfrak{A}}\models\varphi[\nu]$。
+3. 文 $\sigma$ について $\mathfrak{A}\models\mathrm{tr}(\sigma)\iff\mathfrak{N}_{\mathfrak{A}}\models\sigma$。
+:::
+
+::: proof
+**Step 1.** 【主張：1】 $\ZF^{+}$ は $\mathrm{Om}(w)\to0<w\wedge\forall x<w\,\bigl(S(x)<w\wedge\forall y<w\,(x+y<w\wedge x\cdot y<w)\bigr)$ を証明する（\ref{set:peano.1}, \ref[2]{set:peano.2} と \ref{set:natural-arithmetic.1}、$\mathrm{D}_{0},\mathrm{D}_{S},\mathrm{D}_{+},\mathrm{D}_{\cdot}$ による）。健全性定理によりこれは $\mathfrak{A}$ で真なので、1 が成り立つ。
+
+**Step 2.** 【主張：2】 $\varphi$ の構成に関する帰納法で示す。$\varphi$ に現れる項 $t$ の値は $\mathfrak{A}$ と $\mathfrak{N}_{\mathfrak{A}}$ で同じである（部分構造の定義と、$t$ が $w$ を含まないことによる一致補題 \tref{logic:coincidence}）。よって原子論理式では両辺は一致し、$\bot$ と $\to$ の場合は帰納法の仮定から直ちに従う。$\varphi=\forall v\,\psi$ のとき、$w$ は $\varphi$ に現れないので $v\neq w$ であり、$(\forall v\,\psi)^{<w}=\forall v\,(v<w\to\psi^{<w})$ である。
+$$
+\mathfrak{A}\models(\forall v\,\psi)^{<w}[\nu(w\mapsto a)]\iff\text{すべての }d\in N_{\mathfrak{A}}\text{ について }\mathfrak{A}\models\psi^{<w}[\nu(v\mapsto d)(w\mapsto a)]
+$$
+が成り立つ（$d<^{\mathfrak{A}}a$ が $d\in N_{\mathfrak{A}}$ と同値であり、$v\neq w$ なので割り当ての書き換えの順序は交換できる。\ref{logic:assignment-update}）。帰納法の仮定から右辺は「すべての $d\in N_{\mathfrak{A}}$ について $\mathfrak{N}_{\mathfrak{A}}\models\psi[\nu(v\mapsto d)]$」と同値で、これは $\mathfrak{N}_{\mathfrak{A}}\models\forall v\,\psi[\nu]$ である。
+
+**Step 3.** 【主張：3】 $\sigma$ は文で、$w\defeq w_{\Godel{\sigma}}$ は $\sigma$ に現れない。$\mathfrak{A}\models\mathrm{tr}(\sigma)$ は「$\mathfrak{A}\models\mathrm{Om}[c]$ となるすべての $c$ について $\mathfrak{A}\models\sigma^{<w}[w\mapsto c]$」と同値で、そのような $c$ は $a$ だけなので、「$\mathfrak{A}\models\sigma^{<w}[w\mapsto a]$」と同値である。2 を $N_{\mathfrak{A}}$ への任意の割り当て $\nu$ に使えばよい（$\sigma^{<w}$ の自由変数は高々 $w$ なので、他の変数の値は効かない）。
+:::
+
+## ZF は PA の ω への相対化を証明する {#pt:sec-zfa-pa}
+
+::: theorem ZF は PA を証明する {#pt:zf-proves-pa keywords="ZF proves the relativization of PA to omega, Peano arithmetic in ZF" index="ZF の中の PA|ぜっとえふのなかのぴーえー" refname="ZF は PA の ω への相対化を証明する"}
+$\PA$ の各公理 $\sigma$ について $\ZF^{+}\vdash\mathrm{tr}(\sigma)$ である。とくに $\mathrm{I}\Sigma_{1}$ の各公理についても同じである。（メタ理論の主張。）
+:::
+
+::: intuition
+$\omega$ に空集合・後者・順序数の和と積を入れたものは、集合論の中で証明できる範囲で、ペアノ算術のすべての公理を満たす。帰納法の公理は、分出公理で作った $\omega$ の部分集合に $\omega$ の帰納法を使えば得られる。
+:::
+
+::: proof
+$\ZF^{+}$ の中で示す。$w=\omega$ のとき、$\sigma^{<w}$ は $\sigma$ の量化を $\omega$ に制限したものなので、$\omega$ の元について $\sigma$ の主張を示せばよい。$n,m\in\omega$ とする。
+
+**Step 1.** 【主張：(S1), (S2), (O1), (O2), (O3) の相対化】 (S1)：$n\in S(n)$ なので $S(n)\neq\varnothing=0$（\ref{set:peano.3}）。(S2)：\ref{set:peano.4}。(O1)：$\neg(n\in\varnothing)$。(O2)：$\mathrm{D}_{S}$ より $n\in S(m)\leftrightarrow n\in m\vee n=m$。(O3)：自然数は順序数で（\ref{set:natural-number}）、順序数は $\in$ で全順序づけられる（\tref{set:ordinal-well-ordered}）。$<$ は $\in$ であるから、これらが相対化の主張そのものである。
+
+**Step 2.** 【主張：(A1), (A2), (M1), (M2) の相対化】 $n+m$, $n\cdot m$ は自然数なので（\ref{set:natural-arithmetic.1}）、$\mathrm{D}_{+},\mathrm{D}_{\cdot}$ の値は順序数の和と積である。\ref{set:ordinal-recursive-characterization} から $n+0=n$、$n+S(m)=S(n+m)$、$n\cdot0=0$、$n\cdot S(m)=n\cdot m+n$ である。
+
+**Step 3.** 【主張：帰納法の公理 $\mathrm{Ind}_{\varphi,x}$ の相対化】 $\varphi$ の自由変数を $x,y_{1},\dots,y_{k}$ とし、$\vec{p}\in\omega$ を固定して、$\varphi^{\omega}(0,\vec{p})$ と $\forall n\in\omega\,(\varphi^{\omega}(n,\vec{p})\to\varphi^{\omega}(S(n),\vec{p}))$ を仮定する。\ref{pt:zf-plus-conservative.4} により $\varphi^{<w}$ と同値な集合論の論理式があるので、分出公理により $X\defeq\{n\in\omega\mid\varphi^{\omega}(n,\vec{p})\}$ は集合である。$0\in X$ で $X$ は $S$ で閉じているので、\ref{set:peano.5} より $X=\omega$ である。代入の相対化は代入した項の相対化と同じなので（$\varphi[S(x)/x]^{<w}=\varphi^{<w}[S(x)/x]$。$w$ は項に現れない）、これが $\mathrm{Ind}_{\varphi,x}$ の相対化である。
+
+::: hypcheck
+- **分出公理**：Step 3 でだけ使った。$\mathrm{I}\Sigma_{1}$ の公理だけなら、Σ 論理式の相対化についての分出で足りる。
+- **無限公理**：$\omega$ の存在（$\mathrm{Om}$ を満たす $w$ の存在）に使った。
+- **置換公理**：和と積の存在（$\omega$ 上の再帰 \ref{set:recursion-on-ordinal}）を通して使う。
+- **冪集合公理・基礎の公理**：使っていない。
+- **選択公理**：使っていない。
+:::
+:::
+
+::: corollary 算術の導出の移送 {#pt:zf-interprets-arithmetic keywords="interpretation of arithmetic derivations in ZF"}
+$S\supseteq\ZF$ を集合論の文の集合、$\Gamma$ を $\mathcal{L}_{\mathrm{ar}}$ の文の集合とし、$\mathrm{tr}(\Gamma)\defeq\{\mathrm{tr}(\gamma)\mid\gamma\in\Gamma\}$ とおく。
+1. $\mathcal{L}_{\mathrm{ar}}$ の論理式 $\varphi$ について $\Gamma\vdash\varphi$ なら、$\varphi$ の全称閉包 $\bar{\varphi}$ について $S^{+}\cup\mathrm{tr}(\Gamma)\vdash\mathrm{tr}(\bar{\varphi})$。
+2. とくに $\PA\vdash\varphi$ なら $S^{+}\vdash\mathrm{tr}(\bar{\varphi})$。すなわち $\ZF$ の中で「すべての $\vec{n}\in\omega$ について $\varphi^{\omega}(\vec{n})$」が証明できる。
+
+層：メタ理論の主張である。
+:::
+
+::: proof
+1：$\mathfrak{A}\models S^{+}\cup\mathrm{tr}(\Gamma)$ とすると、\ref{pt:omega-substructure.3} より $\mathfrak{N}_{\mathfrak{A}}\models\Gamma$ である。$\Gamma\vdash\bar{\varphi}$（\ref{logic:forall-intro-derivable}）と健全性定理から $\mathfrak{N}_{\mathfrak{A}}\models\bar{\varphi}$ であり、再び \ref{pt:omega-substructure.3} より $\mathfrak{A}\models\mathrm{tr}(\bar{\varphi})$ である。$\mathfrak{A}$ は任意なので、完全性定理から 1 が従う。2：$\Gamma\defeq\PA$ とすると、\tref{pt:zf-proves-pa} より $\mathrm{tr}(\Gamma)$ の元はすべて $S^{+}$ で証明できる。
+:::
+
+$\mathfrak{N}_{\mathfrak{A}}$ は $\PA$ のモデルで、その元が数項の値だけであることは、$\mathfrak{A}$ が ω モデル（\ref{set:omega-model}）であることにほかならない。ω モデルでない $\mathfrak{A}$ では、$\mathfrak{N}_{\mathfrak{A}}$ は $\PA$ の超準モデルである。
+
+## Σ 完全性と表現可能性の移送 {#pt:sec-zfa-representability}
+
+\ref{pt:zf-interprets-arithmetic} を $\mathsf{Q}\subseteq\PA$ の結果に使うと、算術の系列の「各数項について $\mathsf{Q}\vdash\cdots$」の形の結果がすべて $\ZF$ に移る。集合論の中で数 $n$ を表すのは数項 $\underline{n}=S(\cdots S(0)\cdots)$ で、$\ZF^{+}$ の中ではその値は自然数 $n$（$\varnothing$ に後者を $n$ 回とったもの）である。
+
+::: proposition ZF での Σ 完全性と表現可能性 {#pt:zf-representability keywords="Sigma completeness of ZF, representability of decidable relations in ZF, recursive relations are representable in ZF" index="ZF での表現可能性|ぜっとえふでのひょうげんかのうせい"}
+$S\supseteq\ZF$ を集合論の文の集合とする。
+1. $\sigma(\vec{x})$ が Σ 論理式で $\mathcal{N}\models\sigma[\vec{n}]$ なら、$S^{+}\vdash\mathrm{tr}(\sigma[\underline{\vec{n}}/\vec{x}])$。
+2. $R\subseteq\N^{k}$ が決定可能で、$\varphi_{R}$ を \ref{comp:decidable-representable.1} の Σ 論理式とすると、$\vec{n}\in R$ なら $S^{+}\vdash\mathrm{tr}(\varphi_{R}(\underline{\vec{n}}))$、$\vec{n}\notin R$ なら $S^{+}\vdash\mathrm{tr}(\neg\varphi_{R}(\underline{\vec{n}}))$。
+3. 各 $m$ について $S^{+}\vdash\mathrm{tr}\bigl(\forall x\,(x<\underline{m}\leftrightarrow x=\underline{0}\vee\cdots\vee x=\underline{m-1})\bigr)$（$m=0$ では右辺は $\bot$）。
+:::
+
+::: proof
+1 は Σ 完全性（\ref{pt:sigma-completeness.1}）により $\mathsf{Q}\vdash\sigma[\underline{\vec{n}}/\vec{x}]$ なので、\ref{pt:zf-interprets-arithmetic.2} から従う。2 は \ref{comp:decidable-representable.1} の $\mathsf{Q}$ の定理に、3 は $\mathsf{Q}$ の定理 \ref{pt:numeral-computation} に、同じく \ref{pt:zf-interprets-arithmetic.2} を使えばよい。
+:::
+
+2 は、メタ理論で決定可能な関係（Kunen の言い方では再帰的な関係）が $\ZF$ で表現できることを述べている（Kunen 第 I 章 §14 の定理 14.1 に対応する。本サイトの証明は $\mathsf{Q}$ の表現可能性定理 \tref{comp:representability} を \tref{pt:zf-proves-pa} で移すものである）。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \tref{pt:zf-proves-pa} の証明で使った $\ZF$ の公理は、外延性・空集合・分出・無限と、$\omega$ 上の和と積の存在に必要なものだけである。冪集合公理と基礎の公理は使わない。Kunen は、第二不完全性定理の集合論版が $\ZF^{-}-\mathrm{P}-\mathrm{Inf}$ を含む理論で成り立つと述べている（Kunen 第 I 章演習 23。無限公理がない場合は $\omega$ の代わりに自然数のクラスを使う）が、本系列では $\ZF$ を含む理論に限り、この弱め方は扱わない。
+
+**変形と一般化.** $\mathrm{tr}$ は、Kunen の言葉では $\PA$ の $\ZF$ への**相対解釈**の一例であり、領域を表す論理式（$x<w$ と $\mathrm{Om}(w)$）と記号の解釈の組で与えられる。集合論どうしの相対解釈（\ref{set:relative-interpretation}）と同じく、\ref{pt:zf-interprets-arithmetic} は導出の移送を与える。本ページではそれを完全性定理による意味論的な議論で示した。逆向きに、$\ZF-\mathrm{Inf}$ が $\PA$ に相対解釈できること（Kunen 第 IV 章演習 30）は本系列では扱わない。
+
+**高い視点から.** 集合論は数学全体を書き込む器であり、算術はその一番小さな部屋 $\omega$ に住んでいる。その部屋の住人の目には、部屋の外は見えないが、部屋の中の算術の法則（$\PA$）はすべて成り立っている。次のページからは、集合論が自分の部屋の中の算術を使って、自分自身の言葉（論理式）と自分自身のモデル（集合）について語り始める。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
