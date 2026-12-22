@@ -5,6 +5,8 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 
 各行：ページ ― 点検日 ― 結果（問題なし／修正 N 件／要相談）。修正の内容は短く書く。
 
+2026-12-22 から、典拠・引用の点検（`_claude/START.md` §6「典拠・引用の点検」の 1〜7）の結果も同じ形で記録する。結果は「典拠の点検：」で始め、確認できずに残した項目は「未確認のまま K 件：…」と書く。選択公理の判定の結果は「選択公理の判定：」で始める。
+
 - 01-foundations/02-model-theory/05-linear-orders/01-order-types.html ― 2026-12-19 ― 修正 1 件：問題 ω+ω* の解答で、後半の始部分 {(1,m)|m≥k} を「上に閉じていない部分」と書いていたのを「下に閉じた部分」に訂正
 - 01-foundations/02-model-theory/05-linear-orders/02-countable-orders.html ― 2026-12-19 ― 修正 2 件：補足の ℵ1≤2^ℵ0 に「選択公理のもとで」を追記（ZF では証明できない）、可算散在的順序型が 2^ℵ0 個あることを「とされる」から次ページの命題への \see に変更
 - 01-foundations/02-model-theory/05-linear-orders/03-scattered-orders.html ― 2026-12-19 ― 問題なし
@@ -2055,3 +2057,58 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 05-geometry-topology/03-algebraic-geometry/03-morphisms-differentials/04-nonsingular-differentials.html ― 2026-12-22 ― 選択公理の判定：可換環論の再判定（冪零根基・素イデアルの存在は超フィルター補題、ネーター局所環の議論は DC）に合わせて記述と印を更新
 - 05-geometry-topology/03-algebraic-geometry/03-morphisms-differentials/05-smooth-etale.html ― 2026-12-22 ― 選択公理の判定：可換環論の再判定（冪零根基・素イデアルの存在は超フィルター補題、ネーター局所環の議論は DC）に合わせて記述と印を更新
 - 05-geometry-topology/03-algebraic-geometry/03-morphisms-differentials/06-ramification.html ― 2026-12-22 ― 選択公理の判定：可換環論の再判定（冪零根基・素イデアルの存在は超フィルター補題、ネーター局所環の議論は DC）に合わせて記述と印を更新
+- 05-geometry-topology/03-algebraic-geometry/01-varieties/04-dimension.html ― 2026-12-22 ― 選択公理の判定：未記載の各主張に記号を付けた（dimension-krull（DC）、dimension-trdeg（超フィルター補題）、height-one-quotient・catenary・dimension-properties・intersection-hypersurface（超フィルター補題・DC））。記法の確認・hypcheck の「本ページでは区別しない」を具体的な依存の説明に置き換えた。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/02-schemes.html ― 2026-12-22 ― 選択公理の判定：morphisms-to-affine の 2・3 と morphisms-to-finite-presentation に（超フィルター補題）を付けた（1 と gluing は ZF）。P^1 の例の（AC）→（超フィルター補題）。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/03-properties.html ― 2026-12-22 ― 選択公理の判定：fiber-product の Step 5 を「アフィン開集合の全体」と標準同型 U→Spec Γ(U) による構成に書き直し（AC）→（超フィルター補題）。perfect-geometrically-reduced の Step 3 を、基底を使わずテンソル積の構成の有限個の関係式で K を大きくとる議論に書き直し（AC）→（超フィルター補題）。closed-immersion-affine.2 後半（AC）→（超フィルター補題）（外せない理由を hypcheck に追記）。finite-type-local の 2〜4、base-change-properties.1 に（超フィルター補題）を追加（base-change Step 2 の被覆も全体に）。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/04-separated-proper.html ― 2026-12-22 ― 選択公理の判定：diagonal-immersion・separated-criterion・valuative-separated・valuative-separated-local-domain（AC）→（超フィルター補題）。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/05-quasi-coherent.html ― 2026-12-22 ― 選択公理の判定：tilde-properties.3・5、qc-extension、qc-affine、gamma-exact-affine、coherent-affine、locally-free-projective-affine、closed-subschemes-affine、separated-affine-intersection、closed-subschemes-ideal-sheaves、qc-pushforward（AC）→（超フィルター補題）。被覆を「条件をみたす主開集合の全体」で定める形に書き直し、局所自由の Step 2 の極大イデアルを spec-topology.4 に置き換えた。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/06-proj.html ― 2026-12-22 ― 選択公理の判定：proj-affine-pieces.2・proj-separated・proj-closed-immersion・closed-subschemes-projective-space・graded-tilde-local（AC）→（超フィルター補題）。twisting-sheaf-properties・morphism-to-projective-space に（超フィルター補題）を追加。projective-space-closed-points の hypcheck を修正（spec-fg-choice-free により ZF）。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/08-cohomology.html ― 2026-12-22 ― 選択公理の判定：cech-principal-exact（AC）→（超フィルター補題）（Step 4 を ring:local-on-cover.1 に）。層コホモロジーを使う主張は（AC）のまま。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/09-riemann-roch.html ― 2026-12-22 ― 選択公理の判定：integral-curve-points・curve-local-order・cartier-degree-well-defined（AC）→（超フィルター補題・DC）。コホモロジーを使う主張は（AC）のまま。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/10-valuative-criteria.html ― 2026-12-22 ― 選択公理の判定：noetherian-quasi-compact-morphism の対角射部分（AC）→（超フィルター補題・DC）、image-closed-specialization（AC）→（超フィルター補題）（素イデアルの存在を ring:nilradical で）、valuative-existence-base-change（AC）→（超フィルター補題）、valuative-universally-closed を 1（超フィルター補題）・2（AC）に分けた。シュヴァレーの定理を使う主張は（AC）のまま。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/11-invertible-sheaves.html ― 2026-12-22 ― 選択公理の判定：変更なし（Čech の生成元の選択・層コホモロジーで（AC）が必要）。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/12-serre-theorem.html ― 2026-12-22 ― 選択公理の判定：twist-extension・serre-global-generation・serre-global-generation-coherent・serre-quotient-of-twists・gamma-star-recovers（AC）→（超フィルター補題）。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/13-projective-universal.html ― 2026-12-22 ― 選択公理の判定：projective-space-universal・projective-universal-composition・projective-space-universal-relative・projective-space-affine-base（AC）→（超フィルター補題）。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/14-dvr-criteria.html ― 2026-12-22 ― 選択公理の判定：dvr-dominating の Step 2 をツォルン・極大イデアルの代わりに ring:noetherian-prime-product で書き直し（AC）→（DC）。dvr-specialization（DC）、dvr-separated・dvr-existence（超フィルター補題・DC）。dvr-universally-closed・dvr-proper は（AC）のまま。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/16-reduced-affineness.html ― 2026-12-22 ― 選択公理の判定：reduced-induced-structure・affine-criterion-generators・fiber-product-lrs（AC）→（超フィルター補題）（fiber-product-lrs の被覆を全体に）。serre-affineness-criterion は（AC）のまま。
+- 02-algebra/05-field-theory/01-extensions/04-algebraic-closure.html ― 2026-12-22 ― 選択公理の判定：（AC）→（超フィルター補題）。fld:artin-step を「すべての多項式を分解する拡大」に強め、各多項式の根を一度に添加し極大イデアルの代わりに素イデアル（ring:nilradical）で割る証明に書き換え（整域が代数的な元で生成されるので体）。存在定理は DC の鎖をやめて artin-step と代数閉包の判定から直接。埋め込み（fld:embedding-algebraic-closure）はツォルンの代わりに有限離散空間の直積 ∏(R_x∪{*}) のコンパクト性（top:tychonoff-hausdorff）で証明し直し、一意性も（超フィルター補題）。記法の AC 行・冒頭・出典注記・補足を更新。可算体なら ZF（ring:maximal-ideal-countable）。
+- 02-algebra/05-field-theory/03-advanced-galois-theory/04-infinite-galois.html ― 2026-12-22 ― 選択公理の判定：fld:finite-galois-exhaustion.3 と fld:infinite-fundamental-theorem を（AC）→（超フィルター補題）（代数閉包の存在と埋め込みが超フィルター補題で示されたため）。AC 行・hypcheck を更新。
+- 01-foundations/06-category-theory/09-topos-theory/09-etale-site.html ― 2026-12-22 ― 選択公理の判定：cat:grothendieck-galois-infinite と cat:etale-sheaves-field を（AC）→（超フィルター補題）（fld:finite-galois-exhaustion.3 経由）。AC 行・hypcheck を更新。
+- 05-geometry-topology/01-general-topology/05-advanced-properties/06-beta-n.html ― 2026-12-22 ― 選択公理の判定：top:beta-discrete-ultrafilters の（ZFC）を（超フィルター補題と DC。1・2 は超フィルター補題だけ）に。1 のコンパクト性を top:stone-space-of-ba（AC 付き）を引かずに超フィルター補題で直接示した。hypcheck・AC 行を更新。
+- 02-algebra/04-associative-rings/02-noncommutative-rings/03-wedderburn-artin.html ― 2026-12-22 ― 選択公理の判定：（AC）は維持（半単純の条件 3 から出発する場合のみ必要）。半単純を条件 1・2 の意味にとれば定理と系が ZF であることを hypcheck と AC 行に追記。
+- 01-foundations/02-model-theory/01-elementary-extensions/04-acf.html ― 2026-12-22 ― 選択公理の判定：ACF_p のモデル（F_p の代数閉包）は可算な場合の fld:artin-step により ZF。model:acf-consequences.2 の（AC）を外し ZF に。model:weak-nullstellensatz は（AC）→（超フィルター補題）。記法・hypcheck・supplement の「ツォルン／極大イデアルと従属選択」を更新。
+- 02-algebra/05-field-theory/01-extensions/05-normal.html ― 2026-12-22 ― 選択公理の判定：Ω の存在・埋め込みの延長を「選択公理／ツォルン」→ 超フィルター補題 に。
+- 02-algebra/05-field-theory/01-extensions/06-separable.html ― 2026-12-22 ― 選択公理の判定：記法の代数閉包の存在を超フィルター補題に。
+- 02-algebra/05-field-theory/02-galois-theory/04-norm-kummer.html ― 2026-12-22 ― 選択公理の判定：記法の代数閉包の存在・埋め込み延長を超フィルター補題に。
+- 02-algebra/05-field-theory/02-galois-theory/05-solvability.html ― 2026-12-22 ― 選択公理の判定：Ω の存在は超フィルター補題で足りる（K 可算なら ZF）と記法・hypcheck を更新。
+- 02-algebra/05-field-theory/03-advanced-galois-theory/02-etale-algebras.html ― 2026-12-22 ― 選択公理の判定：\bar K の存在と埋め込みを超フィルター補題に（DC の記述はそのまま。主張の判定タグはなし）。
+- 01-foundations/02-model-theory/03-ultraproducts/03-ax-grothendieck.html ― 2026-12-22 ― 選択公理の判定：F_p の代数閉包は ZF（fld:artin-step の可算な場合）と記法・hypcheck を更新。超積の方法はウォシュの定理で選択公理を使うまま。
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/03-unramified-ramified.html ― 2026-12-22 ― 選択公理の判定：引用先 fld:normal-equivalent の記述を「Ω を前提（存在は超フィルター補題）」に。
+- 03-number-theory/04-quadratic-forms/01-rational-forms/02-finite-fields.html ― 2026-12-22 ― 選択公理の判定：fld:finite-multiplicative-cyclic は引用先で ZF（古い「代数閉包を通して選択公理」を削除）。
+- 01-foundations/03-computation/07-hyperarithmetic-theory/05-harrison.html ― 2026-12-22 ― 選択公理の判定：第 4 節の「DC（analytic-characterizations 経由）」は古い根拠だったので CC に改めた。page 内の選択は有限（二集合の和・共通部分）。依存は analytic-characterizations 4⇒1 と borel-is-delta11 Step 1 が使う top:polish-closure.1（部分空間の可分性に CC）、および analytic-not-coanalytic。comp:boldface-boundedness と comp:boldface-boundedness-wo に（CC）を付け、hypcheck に選択の行を追加。
+- 01-foundations/01-general-logic/05-modal-correspondence/04-modal-algebras.html ― 2026-12-22 ― 選択公理の判定：公理系 ZFC → ZF＋超フィルター補題。jonsson-tarski, jonsson-tarski-validity, ultrafilter-extension-truth, ultrafilter-extension-reflection の（AC）→（超フィルター補題）。可算なブール代数では ZF（固定した数え上げで b_n か -b_n を加える）を hypcheck に追記。
+- 01-foundations/01-general-logic/05-modal-correspondence/06-mckinsey-not-first-order.html ― 2026-12-22 ― 選択公理の判定：mckinsey-not-first-order の証明を書き直して ZF に（初等部分構造＋下降 LS の代わりに、(F_M,w) の理論の可算モデルを logic:ls-downward-weak（可算言語・ZF）でとり、一階の性質 (a)〜(d) だけで対角線の付値を作る）。mckinsey-not-first-order と mckinsey-not-sahlqvist の（AC）を外し、modal-definable-necessary を（超フィルター補題）に。問題 prob-mck-elementary-equivalence の解答も ZF に直し（AC）を外した。公理系 ZFC → ZF。
+- 01-foundations/01-general-logic/05-modal-correspondence/07-exercises.html ― 2026-12-22 ― 選択公理の判定：記法の選択公理の行を「どの問題の解答も使わない（ZF）」に（（AC）の付いた問題は元からなかった）。
+- 01-foundations/01-general-logic/06-temporal-complexity/06-ctl-elimination.html ― 2026-12-22 ― 選択公理の判定：DC は据え置き。ctl-realized-survive の hypcheck に、補題 4 が全モデルで成り立つことは DC を導く（A(p U ⊥) と無限経路のない全域関係）ので DC は外せないことを追記。
+- 06-applied-mathematics/03-statistics/05-time-series-extremes/02-autoregressive.html ― 2026-12-22 ― 選択公理の判定：定常解の Step 1 に「部分和は関数の列なので riesz-fischer の証明（最小番号の部分列・収束点での極限）をそのまま当てはめれば代表元の選択は要らない」を追記。記法の行の「L^2 の完備性で CC を使う」を、ここでは不要と訂正（残る CC は独立同分布列の存在・強法則の土台のルベーグ測度のみ）。
+- 06-applied-mathematics/03-statistics/05-time-series-extremes/05-exercises.html ― 2026-12-22 ― 選択公理の判定：ar1-prediction の土台の L^2 完備性による CC の記述を、上の変更に合わせて「代表元の選択は要らない」に訂正。
+- 06-applied-mathematics/03-statistics/01-estimation/05-mle-theory.html ― 2026-12-22 ― 選択公理の判定：ワルドの一致性定理の CC（コンパクト距離空間の可分性）は一般には維持。Θ が R^p のコンパクト集合の場合（global-mle-asymptotic-normality、Θ=[a,b] の演習）は、C∩閉球(q,1/k) の辞書式最小元（q∈Q^p, k∈N の固定した数え上げ）で稠密な可算部分集合が選択なしに定まるので ZF、を記法の行に追記。
+- 06-applied-mathematics/04-mathematical-economics/07-portfolio-risk/05-vasicek.html ― 2026-12-22 ― 選択公理の判定：ornstein-uhlenbeck の CC の出所を「階段関数の近似列をとるところ」としていた古い記述を訂正（引用元では近似列は固定した数え上げで一意。CC は伊藤積分の代表の選択とブラウン運動・ルベーグ測度の土台から）。
+- 04-analysis/03-measure-theory/02-integration/02-dominated-convergence.html ― 2026-12-22 ― 選択公理の判定：meas:parameter-integrals の 2（微分）を、有理数での上限 h_δ と固定列 δ=1/n で優収束定理に帰着させる証明に書き換え ZF に。1 は一般の場合（t0 での連続性のみ）CC のまま、t0 の近傍で連続なら ZF という注意と証明を追加。記法の行・hypcheck を更新。
+- 04-analysis/08-probability/03-processes/02-kolmogorov-extension.html ― 2026-12-22 ― 選択公理の判定：CC のまま。辞書式最小の点が J_n の並べ方に依存すること（T が全順序なら不要）と、従属選択公理は不要であることを記法の行に明記。
+- 04-analysis/06-harmonic-analysis/03-real-variable/05-conjugate-function.html ― 2026-12-22 ― 選択公理の判定：four:ht-partial-sums-endpoint の hypcheck の「ZF」を修正。一様有界性原理自体は ZF（fa:baire-consequences-separable.1）だが、L^1(T) の完備性（meas:riesz-fischer）で CC を使うことを明記。
+- 04-analysis/06-harmonic-analysis/01-fourier-series/05-exercises.html ― 2026-12-22 ― 選択公理の判定：「使わない」を、解答内は使わないがルベーグ測度の構成と L^2(T) の完備性（パーセヴァル）を通じて CC に依存する、に修正。
+- 04-analysis/09-global-analysis/04-kahler-hodge/01-complex-forms.html ― 2026-12-22 ― 選択公理の判定：ZF のまま。例 3 で引用する cx:dbar-compact-support のルベーグ積分経由の可算選択公理を明記。
+- 04-analysis/09-global-analysis/04-kahler-hodge/02-dbar-laplacian.html ― 2026-12-22 ― 選択公理の判定：ZF（L^2 内積・形式的随伴に使う測度論の CC を除く）と明記。
+- 04-analysis/09-global-analysis/04-kahler-hodge/03-dolbeault-hodge.html ― 2026-12-22 ― 選択公理の判定：dolbeault-hodge-theorem の hypcheck を「CC（DC なし）＋有限個の選択」に精密化。問題の解のリーマン計量の存在はコンパクトなので ZF と注記。
+- 04-analysis/09-global-analysis/04-kahler-hodge/04-kahler-identities.html ― 2026-12-22 ― 選択公理の判定：ZF（L^2 内積・形式的随伴に使う測度論の CC を除く）と明記。
+- 04-analysis/09-global-analysis/04-kahler-hodge/05-kahler-hodge-decomposition.html ― 2026-12-22 ― 選択公理の判定：曖昧な「前のページの選択」を「前の系列の CC のみ、DC なし、新しい選択は有限個」に精密化。
+- 04-analysis/09-global-analysis/04-kahler-hodge/06-hard-lefschetz.html ― 2026-12-22 ― 選択公理の判定：主定理は CC のみ（DC なし）、sl2 補題 ZF。例のベッチ数（特異ホモロジー→ド・ラームの定理、de-rham-kunneth）の CC 依存を明記。
+- 04-analysis/09-global-analysis/04-kahler-hodge/07-kahler-examples.html ― 2026-12-22 ― 選択公理の判定：CC のみ（DC なし）。projective-hodge-numbers が mfd:projective-betti（特異ホモロジー）をド・ラームの定理経由で使う CC 依存を明記。
+- 04-analysis/09-global-analysis/04-kahler-hodge/08-exercises.html ― 2026-12-22 ― 選択公理の判定：「CC のみ、DC なし」に精密化。
+- 04-analysis/05-partial-differential-equations/01-classical/03-harmonic-functions.html ― 2026-12-22 ― 選択公理の判定：meas:parameter-integrals の微分の部分が ZF になったのに合わせ、CC の出所の記述を修正
+- 04-analysis/05-partial-differential-equations/01-classical/05-green-functions.html ― 2026-12-22 ― 選択公理の判定：meas:parameter-integrals の微分の部分が ZF になったのに合わせ、CC の出所の記述を修正
+- 04-analysis/05-partial-differential-equations/01-classical/06-poisson-integrals.html ― 2026-12-22 ― 選択公理の判定：meas:parameter-integrals の微分の部分が ZF になったのに合わせ、CC の出所の記述を修正
+- 04-analysis/05-partial-differential-equations/01-classical/07-holder-poisson.html ― 2026-12-22 ― 選択公理の判定：meas:parameter-integrals の微分の部分が ZF になったのに合わせ、CC の出所の記述を修正
+- 04-analysis/05-partial-differential-equations/01-classical/10-heat-equation.html ― 2026-12-22 ― 選択公理の判定：meas:parameter-integrals の微分の部分が ZF になったのに合わせ、CC の出所の記述を修正
+- 04-analysis/05-partial-differential-equations/01-classical/11-heat-uniqueness.html ― 2026-12-22 ― 選択公理の判定：meas:parameter-integrals の微分の部分が ZF になったのに合わせ、CC の出所の記述を修正
