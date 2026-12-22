@@ -1743,3 +1743,44 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 05-geometry-topology/04-manifolds/06-morse-theory/05-applications.html ― 2026-12-22 ― 選択公理の判定：モースの不等式・区間の定理は ZF になったので、依存はホモロジーの計算からだけ
 - 05-geometry-topology/04-manifolds/06-morse-theory/02-existence.html ― 2026-12-22 ― 選択公理の判定：ホイットニー埋め込みについての古い CC の記述を削除（ページは ZF のまま）
 - 05-geometry-topology/05-differential-geometry/06-connections-chern-weil/07-exercises.html ― 2026-12-22 ― 選択公理の判定：riem:ex-kv-3 の 1 の分割は CC（コンパクトなら ZF）に
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/08-p-adic.html ― 2026-12-22 ― 選択公理の判定：nt:local-decomposition の証明を書き直し（完備化の一般論を使わず、有限環 O_K/P^m の逆極限として DVR・自由性・O_K⊗Z_p の分解を直接示す。Step 1〜9）、（AC・DC）を外して ZF に。記法の欄（完備化の一般論の参照・選択公理の行）と hypcheck（有限性・選択公理）を更新。
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/01-places-adeles.html ― 2026-12-22 ― 選択公理の判定：ページ全体を ZF に。記法の欄の選択公理の行を更新（完備化の存在・nt:local-decomposition は ZF）。hypcheck に「選択公理（素点の分類）」を追加（R 上のノルムの同値性・完備化の一意性・延長を、Q・K・σ(K) の数え上げで最初の点をとって ZF に）。
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/02-ideles.html ― 2026-12-22 ― 選択公理の判定：記法の欄の最後の文（完備化の基本性質は ZF）を更新。（CC）の印は単数定理由来なので変更なし。
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/03-galois-ideles.html ― 2026-12-22 ― 選択公理の判定：記法の欄と hypcheck に、素点の分類・完備化・nt:local-decomposition が ZF であることを追記。（CC）は nt:norms-equivalent-complete 経由なので維持。
+- 02-algebra/06-homological-algebra/03-group-cohomology/01-group-cohomology.html ― 2026-12-22 ― 選択公理の判定：新しい補題 ha:comparison-finite-stages（有限基底の自由加群は ZF で射影的／二つの射影分解の n 次コホモロジーの比較は n+1 段までの有限回の持ち上げで済み ZF）を新節 ha:sec-gc-zf（問題の前）に追加。記法の AC 欄を細分し、ha:group-cohomology-basic の証明に hypcheck を追加（G 有限なら H^0・コホモロジーの長完全列・3・4 は ZF、G 無限では長完全列に AC、ホモロジーは AC）。ha:h1-abelianization を「選択を使わない」としていた誤りを修正（Step 1 はホモロジーの長完全列を通じて AC、Step 2, 3 は ZF）。
+- 02-algebra/06-homological-algebra/03-group-cohomology/02-change-of-groups.html ― 2026-12-22 ― 選択公理の判定：シャピロの補題の Step 1 に指数有限のときの ZF の議論（ZG が有限基底の自由 ZH 加群→CoInd が全射を保つ→随伴で持ち上げ）を追加。AC 欄と hypcheck を更新（指数有限なら 1, 2 は与えられた P について ZF、G 有限なら全ページ ZF、3 は非斉次コチェインなら G 無限でも縮約ホモトピーで ZF）。
+- 02-algebra/06-homological-algebra/03-group-cohomology/04-tate-cohomology.html ― 2026-12-22 ― 選択公理の判定：ha:tate-low-degrees を ZF に（B_n, B_n^* は有限基底、双対の完全性は棒分解の縮約ホモトピーの双対、Ext との同一視は ha:comparison-finite-stages）。Step 2 に縮約ホモトピーで分裂を与える一文、hypcheck に AC 項目を追加。ha:tate-cyclic の Step 1 が未証明の事実 ha:tate-independence に頼ることを AC 欄に明記。
+- 02-algebra/06-homological-algebra/03-group-cohomology/05-cup-products-galois.html ― 2026-12-22 ― 選択公理の判定：AC 欄を更新（引用する長完全列とシャピロの補題は G 有限なので ZF、カップ積とライプニッツ則は G 無限でも ZF）。
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/02-extensions.html ― 2026-12-22 ― 選択公理の判定：nt:norms-equivalent-complete に hypcheck を新設（CC は Step 2 の x^(k) の選択だけ。係数体が可算な稠密部分集合をもてば ZF。Step 3・4 の「完備な部分空間は閉」に隠れていた列の選択を除去）。nt:extension-of-absolute-value の 2 を整性からの直接証明に替えて ZF に。nt:ef-equals-n の Step 4 を逆極限による構成に替え、Step 5（L の完備性）を新設（剰余体の代表系があれば ZF、一般には CC）。式ラベル nt:eq-ef-norm-formula を新設。記法の体系・選択公理の項目を更新。
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/03-unramified-ramified.html ― 2026-12-22 ― 選択公理の判定：引用する局所体の結果の扱いを明記（局所体では ZF、代表系のない一般の K では L の完備性・ef=n を通して CC）。
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/04-ramification-groups.html ― 2026-12-22 ― 選択公理の判定：引用結果が局所体で ZF であることを明記。
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/05-local-class-field-theory.html ― 2026-12-22 ― 選択公理の判定：ノルムの同値性が局所体では ZF であることを明記。
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/03-galois-ideles.html ― 2026-12-22 ― 選択公理の判定：体系を ZF に。nt:places-galois-action・nt:idele-g-module（3 を含む）・nt:cohomologically-trivial-open・nt:local-herbrand の（CC）（AC）を外す（Step 4 の閉性を数え上げで ZF に書き直し）。local-herbrand 1・2・3 の Ĥ^1 は ha:tate-independence（未証明の事実）の AC が未確認と明記。
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/04-first-inequality.html ― 2026-12-22 ― 選択公理の判定：体系を ZF+CC に。nt:herbrand-s-ideles（AC→なし。Step 3 に v∉S のコバウンダリの原像を稠密な L の数え上げで一つに決める構成を追加）、nt:local-norms-idele-norm（CC→なし）、nt:herbrand-s-units・nt:herbrand-idele-class・nt:nonsplit-infinitely-many・nt:almost-all-split-trivial（AC→CC。S 単数定理による）。エルブラン商の性質の未確認の点を明記。
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/06-exercises.html ― 2026-12-22 ― 選択公理の判定：記法の選択公理の項目を新しい印に合わせて更新。
+- 04-analysis/07-functional-analysis/02-operators/03-spectral-theorem-compact.html ― 2026-12-22 ― 選択公理の判定：新しい節「可分な場合：選択公理を使わない形」を追加。補題 fa:compact-sequential-separable（稠密な列があれば、点列の形のコンパクト性から全有界性・像の閉包のコンパクト性が ZF で従う）と定理 fa:compact-selfadjoint-spectral-separable（可分なヒルベルト空間でのスペクトル定理、ZF）。記法の選択公理の項を更新。
+- 04-analysis/09-global-analysis/02-elliptic-hodge/05-weak-regularity.html ― 2026-12-22 ― 選択公理の判定：補題 gl:sobolev-sections-dense-sequence（H^s(M;E) の具体的な稠密な列、ZF）を追加。gl:elliptic-kernel-range の Step 3（DC → fa:compact-sequential-separable と直交射影で ZF）と Step 4（可算選択 → 最小の番号の選び方で ZF）を書き直し。記法と hypcheck を更新（残る依存は測度論の基礎・完備性・レリッヒの定理経由の可算選択だけ）。
+- 04-analysis/09-global-analysis/02-elliptic-hodge/06-spectral-theory.html ― 2026-12-22 ― 選択公理の判定：パラメトリックスの Step 3 を有界逆写像定理（DC）から gl:elliptic-kernel-range.2 の直接の評価に置き換え、レゾルベントのコンパクト性を fa:compact-sequential-separable で、スペクトル分解の Step 2 を fa:compact-selfadjoint-spectral-separable で ZF に。記法と各 hypcheck を更新。
+- 04-analysis/09-global-analysis/02-elliptic-hodge/07-spectral-examples.html ― 2026-12-22 ― 選択公理の判定：記法の AC 行と hypcheck 2 か所から DC を除き、スペクトル分解を通した CC（測度論の基礎・L² の完備性・レリッヒ）だけに。gl:poincare-manifold の背理法は元から使っていない（不等式は固有値展開で直接示す）
+- 04-analysis/09-global-analysis/02-elliptic-hodge/08-hodge-theorem.html ― 2026-12-22 ― 選択公理の判定：グリーン作用素のコンパクト性を fa:compact-sequential-separable.2（L² の稠密な列 gl:sobolev-sections-dense-sequence）に切り替え、AC 行と hypcheck 3 か所を CC のみに
+- 04-analysis/09-global-analysis/02-elliptic-hodge/09-hodge-consequences.html ― 2026-12-22 ― 選択公理の判定：AC 行の DC を除き CC のみに
+- 04-analysis/09-global-analysis/02-elliptic-hodge/10-heat-semigroup.html ― 2026-12-22 ― 選択公理の判定：AC 行の DC を除き CC のみに
+- 04-analysis/09-global-analysis/02-elliptic-hodge/11-heat-kernel.html ― 2026-12-22 ― 選択公理の判定：AC 行の DC を除き CC のみに
+- 04-analysis/09-global-analysis/02-elliptic-hodge/12-heat-asymptotics.html ― 2026-12-22 ― 選択公理の判定：AC 行の DC を除き CC のみに。fa:semigroup-basic.3 が経由するベールの定理は熱半群が縮小（gl:heat-semigroup.2）なので不要と AC 行・hypcheck に明記
+- 04-analysis/09-global-analysis/02-elliptic-hodge/13-exercises.html ― 2026-12-22 ― 選択公理の判定：AC 行の DC を除き CC のみに
+- 04-analysis/09-global-analysis/02-elliptic-hodge/14-cube-minimax.html ― 2026-12-22 ― 選択公理の判定：AC 行の DC を除き CC のみに
+- 04-analysis/09-global-analysis/02-elliptic-hodge/15-weyl-law.html ― 2026-12-22 ― 選択公理の判定：AC 行の DC を除き CC のみに
+- 04-analysis/09-global-analysis/02-elliptic-hodge/18-bochner.html ― 2026-12-22 ― 選択公理の判定：AC 行の DC を除き CC のみに
+- 04-analysis/09-global-analysis/02-elliptic-hodge/20-spectral-interpolation.html ― 2026-12-22 ― 選択公理の判定：スペクトル分解を DC → CC に（複素補間の一般論のハーン–バナッハ（AC）はそのまま）
+- 04-analysis/09-global-analysis/02-elliptic-hodge/21-nonorientable-hodge.html ― 2026-12-22 ― 選択公理の判定：AC 行と hypcheck の「前のページの DC」を CC に（向きの二重被覆の CC はそのまま）
+- 04-analysis/02-complex-analysis/04-riemann-surfaces/03-harmonic-differentials.html ― 2026-12-22 ― 選択公理の判定：ホッジの定理経由を DC・CC → CC のみに
+- 04-analysis/02-complex-analysis/04-riemann-surfaces/04-riemann-roch.html ― 2026-12-22 ― 選択公理の判定：同上
+- 04-analysis/02-complex-analysis/04-riemann-surfaces/05-abel-theorem.html ― 2026-12-22 ― 選択公理の判定：同上
+- 04-analysis/02-complex-analysis/04-riemann-surfaces/06-exercises.html ― 2026-12-22 ― 選択公理の判定：同上
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/05-sturm-liouville.html ― 2026-12-22 ― 選択公理の判定：ode:sl-eigen の K のコンパクト性を fa:hilbert-schmidt.3 からアスコリ（top:ascoli-classical.2, ZF）による点列の形に、スペクトル定理を fa:compact-selfadjoint-spectral-separable に（L²(w) の稠密な列＝Q+iQ 係数の多項式）。ode:sl-indefinite-weight の S, T のコンパクト性も K 経由の点列の形＋fa:compact-sequential-separable に、Step 5 も可分版に。DC なし、CC（測度論）のみ
+- 04-analysis/05-partial-differential-equations/02-functional/01-weak-elliptic.html ― 2026-12-22 ― 選択公理の判定：pde:weak-symmetric-eigen を、レリッヒの点列の形＋var:lp-separable の稠密な列＋fa:compact-selfadjoint-spectral-separable に切り替え DC なしに。フレドホルムの二者択一・固有値の離散性（第 4 節の他）は DC のまま
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/01-absolute-values.html ― 2026-12-22 ― 選択公理の判定：nt:valued-field-completion の存在は ZF（コーシー列の同値類と式で定めた逆元）
+- 02-algebra/06-homological-algebra/02-derived-functors/01-projective-resolutions.html ― 2026-12-22 ― 選択公理の判定：各次数のホモロジーの同型は有限段の持ち上げで足りて ZF（ha:comparison-finite-stages）と追記
+- 02-algebra/06-homological-algebra/02-derived-functors/03-tor-ext.html ― 2026-12-22 ― 選択公理の判定：二つの射影分解の Ext の標準同型は ZF と追記
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/05-global-class-field-theory.html ― 2026-12-22 ― 選択公理の判定：デデキント環の定理・ray-class-idele は ZF、エルブラン商を使う部分は CC（tate-independence は未確認）
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/01-places-adeles.html ― 2026-12-22 ― 選択公理の判定：ノルムの同値性の閉性の証明の変更に合わせて注を修正
