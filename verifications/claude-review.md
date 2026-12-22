@@ -828,3 +828,454 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/07-functional-analysis/03-distributions-sobolev/07-exercises.html ― 2026-12-22 ― 選択公理の判定：同上。
 - 04-analysis/05-partial-differential-equations/02-functional/05-maximum-eigen.html ― 2026-12-22 ― 選択公理の判定：同上（弱最大値原理の $b\ne0$ の場合）。
 - 04-analysis/04-ordinary-differential-equations/01-basics/02-existence-uniqueness.html ― 2026-12-22 ― 選択公理の判定：ペアノの定理で点列の形のアスコリ（top:ascoli-classical.2）を直接引用。
+- 01-foundations/01-general-logic/01-propositional-logic/05-intuitionistic-kripke.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/01-general-logic/02-first-order-logic/02-substitution.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/01-general-logic/02-first-order-logic/04-natural-deduction.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/01-general-logic/02-first-order-logic/05-soundness.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/01-general-logic/02-first-order-logic/06-derived-rules.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/01-general-logic/03-modal-logic/01-normal-modal-logics.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/01-general-logic/03-modal-logic/02-gl-axioms.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/01-general-logic/03-modal-logic/04-completeness-decidability.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/01-general-logic/03-modal-logic/06-trees-for-gl.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/01-general-logic/03-modal-logic/07-incomplete-modal-logic.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/01-general-logic/04-modal-logic-cs/14-hoare-arithmetic.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/01-general-logic/04-modal-logic-cs/15-hoare-dynamic.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/01-general-logic/04-modal-logic-cs/16-exercises.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/02-model-theory/01-elementary-extensions/06-ordered-fields.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/02-model-theory/01-elementary-extensions/07-sturm.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/02-model-theory/01-elementary-extensions/08-rcf-qe.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加。qe-test（AC）の使用は可算言語なので ZF で足りることを明記
+- 01-foundations/02-model-theory/02-types-and-countable-models/05-random-graph.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加。rg-complete の Step 1 の行き先を番号最小に固定し、Step 2 の可算モデルを下降LS（AC）から logic:ls-downward-weak（可算言語、ZF）に替えた（記法・hypcheck も合わせた）
+- 01-foundations/02-model-theory/02-types-and-countable-models/06-fraisse-limits.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加。往復の行き先を番号最小に、極限の構成で各段の構造・埋め込み・同型類の代表・名前の付け替えを固定した数え上げで一意に定めると本文に明記（ZF）
+- 01-foundations/02-model-theory/02-types-and-countable-models/07-vaught-never-two.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/02-model-theory/02-types-and-countable-models/08-rational-urysohn.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加。往復・埋め込みで選ぶ点を番号最小に固定し、問題の有理数列を具体的に与えた（ZF）
+- 01-foundations/02-model-theory/04-uncountable-categoricity/02-omega-stable.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/02-model-theory/04-uncountable-categoricity/03-vaught-pairs.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加。homogeneous-iso の行き先を番号最小に固定（ZF）。vaught-two-cardinal の hypcheck に選択公理の項（極限段の同型の選択など）を追加
+- 01-foundations/02-model-theory/04-uncountable-categoricity/04-no-vaught-pairs.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/02-model-theory/04-uncountable-categoricity/05-strongly-minimal.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/02-model-theory/04-uncountable-categoricity/06-dimension.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/02-model-theory/04-uncountable-categoricity/07-morley.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/02-model-theory/04-uncountable-categoricity/08-morley-rank.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加。morley-rank-small で無限集合から相異なる元の列をとるところが CC であることを明記
+- 01-foundations/02-model-theory/06-stability-theory/04-forking-stable.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/02-model-theory/06-stability-theory/07-exercises.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/03-computation/01-automata/01-finite-automata.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/03-computation/01-automata/02-regular-expressions.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/03-computation/01-automata/03-nonregular.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/03-computation/01-automata/04-context-free.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/03-computation/01-automata/05-cfl-pumping.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/03-computation/01-automata/06-fixed-points.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/03-computation/01-automata/07-deterministic-cfl.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/03-computation/02-computability/01-language-L.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/03-computation/02-computability/02-primitive-recursive.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/03-computation/02-computability/03-ackermann.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/03-computation/02-computability/04-recursive-functions.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/03-computation/02-computability/05-register-machines.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/03-computation/02-computability/07-turing-completeness.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/03-computation/02-computability/08-decidability.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/03-computation/02-computability/09-reducibility.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/03-computation/02-computability/10-mapping-reducibility.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/03-computation/02-computability/11-universal-smn.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/03-computation/02-computability/12-recursion-theorem.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/03-computation/02-computability/13-models-summary.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/03-computation/02-computability/14-register-machine-variants.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/03-computation/02-computability/15-cfg-undecidable.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/03-computation/03-advanced-computability/01-logical-theories.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/03-computation/03-advanced-computability/02-turing-reducibility.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/03-computation/03-advanced-computability/07-post-theorem.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/03-computation/03-advanced-computability/08-friedberg-muchnik.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/03-computation/03-advanced-computability/09-low-simple.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/03-computation/03-advanced-computability/10-creative-sets.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/03-computation/03-advanced-computability/11-rice-shapiro.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/03-computation/03-advanced-computability/12-index-set-completeness.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（他に変更なし）
+- 01-foundations/03-computation/03-advanced-computability/13-low-basis.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/03-computation/03-advanced-computability/14-difference-hierarchy.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/03-computation/04-complexity/01-time-complexity.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/03-computation/04-complexity/02-np.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/03-computation/04-complexity/03-np-complete-problems.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/03-computation/04-complexity/04-space-complexity.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/03-computation/04-complexity/05-logspace.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/03-computation/04-complexity/06-hierarchy.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）。\ref{comp:bgs-separate} の神託の構成で、各段階の長さ $n_{i}$ を最小のもの、$B$ に入れる文字列を辞書式最小のものに固定（可算個の選択を除去）
+- 01-foundations/03-computation/04-complexity/07-probabilistic-quantum.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/03-computation/04-complexity/08-circuits.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/03-computation/04-complexity/09-alternation.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/03-computation/04-complexity/10-interactive-proofs.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/03-computation/04-complexity/11-parallel.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/03-computation/04-complexity/12-approximation-cryptography.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/03-computation/04-complexity/13-primality-branching.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/03-computation/04-complexity/14-ph-karp-lipton.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/03-computation/04-complexity/15-ladner.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/03-computation/04-complexity/16-bpp-ph.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）。\ref{comp:adleman} の $r_{n}$ を辞書式最小のものに固定（$n$ ごとの選択を除去）
+- 01-foundations/03-computation/04-complexity/17-single-tape-time.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/03-computation/04-complexity/18-more-np-complete.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/03-computation/05-algorithmic-randomness/01-kolmogorov.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/03-computation/05-algorithmic-randomness/02-prefix-free-complexity.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/03-computation/05-algorithmic-randomness/03-martin-lof.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/03-computation/05-algorithmic-randomness/04-martingales.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/03-computation/05-algorithmic-randomness/05-chaitin-incompleteness.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/03-computation/06-lambda-calculus/01-untyped-lambda.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/03-computation/06-lambda-calculus/02-lambda-definability.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/03-computation/06-lambda-calculus/03-combinatory-logic.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/03-computation/06-lambda-calculus/04-normalization.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/03-computation/06-lambda-calculus/05-partial-definability.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/04-set-theory/06-constructible-sets/04-diamond-in-l.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加
+- 01-foundations/04-set-theory/07-forcing/04-finite-partial-functions.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加
+- 01-foundations/04-set-theory/08-iterated-forcing/01-products.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加
+- 01-foundations/04-set-theory/08-iterated-forcing/05-two-step-iteration.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加
+- 01-foundations/04-set-theory/08-iterated-forcing/06-iterated-forcing.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（使う：$M$ の中の AC）。\ref{set:fs-iteration-cc} Step 2 の添字と \ref{set:iteration-small-sets} の $\xi_{s}$ を最小の順序数に固定
+- 01-foundations/04-set-theory/08-iterated-forcing/09-p1-consistency.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加
+- 01-foundations/04-set-theory/11-large-cardinals/07-exercises.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加
+- 01-foundations/05-proof-theory/01-sequent-calculus/01-alpha-equivalence.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/05-proof-theory/01-sequent-calculus/02-sequent-calculus.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/05-proof-theory/01-sequent-calculus/03-cut-elimination.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/05-proof-theory/01-sequent-calculus/04-equivalence-of-systems.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/05-proof-theory/01-sequent-calculus/05-maehara-interpolation.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/05-proof-theory/01-sequent-calculus/06-beth-definability.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/05-proof-theory/01-sequent-calculus/07-herbrand.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/05-proof-theory/02-incompleteness/01-language-and-theories.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/05-proof-theory/02-incompleteness/02-internal-reasoning.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/05-proof-theory/02-incompleteness/03-reasoning-and-semantics.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/05-proof-theory/02-incompleteness/04-sigma-formulas.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/05-proof-theory/02-incompleteness/05-sigma-completeness.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/05-proof-theory/02-incompleteness/06-sigma-soundness.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/05-proof-theory/02-incompleteness/07-beta-sequences.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/05-proof-theory/02-incompleteness/08-representability.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/05-proof-theory/02-incompleteness/09-representation-strength.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/05-proof-theory/02-incompleteness/10-syntax-coding.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/05-proof-theory/02-incompleteness/11-syntax-correctness.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/05-proof-theory/02-incompleteness/12-arithmetization.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/05-proof-theory/02-incompleteness/13-bew-correctness.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/05-proof-theory/02-incompleteness/14-derivability-d1.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/05-proof-theory/02-incompleteness/15-diagonal-lemma.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/05-proof-theory/02-incompleteness/16-diagonal-lemma-strength.html ― 2026-12-22 ― 選択公理の判定：記法に AC の行を追加（ZF）
+- 01-foundations/05-proof-theory/02-incompleteness/17-first-incompleteness.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/02-incompleteness/18-rosser-tarski.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/02-incompleteness/19-isigma1.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/02-incompleteness/20-isigma1-collection.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/02-incompleteness/21-isigma1-number-theory.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/02-incompleteness/22-id0-exponentiation.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/02-incompleteness/23-isigma1-coding.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/02-incompleteness/24-isigma1-course-of-values.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/02-incompleteness/25-hbl-d2.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/02-incompleteness/26-bew-bracket.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/02-incompleteness/27-formalized-sigma-completeness.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/02-incompleteness/28-sigma-completeness-d3.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/02-incompleteness/29-formalized-representability.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/02-incompleteness/30-second-incompleteness.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/02-incompleteness/31-lob-theorem.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/03-provability-logic/01-arithmetical-soundness.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/03-provability-logic/02-letterless-normal-form.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/03-provability-logic/03-reflection-incompactness.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/03-provability-logic/04-fixed-point-theorem.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/03-provability-logic/05-fixed-point-second-proof.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/03-provability-logic/06-interpolation.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/03-provability-logic/07-solovay.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/03-provability-logic/08-gls-uniform-completeness.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/04-provability-logic-extensions/03-analysis.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/04-provability-logic-extensions/04-glb-semantics.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/04-provability-logic-extensions/05-glb-completeness.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/04-provability-logic-extensions/06-glb-fixed-point.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/05-quantified-provability-logic/01-quantified-provability-logic.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/05-quantified-provability-logic/02-artemov.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/05-quantified-provability-logic/03-vardanyan.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/05-quantified-provability-logic/04-one-predicate-letter.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/06-second-order-arithmetic/01-language-and-subsystems.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/06-second-order-arithmetic/02-aca0-conservativity.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/07-reverse-mathematics/01-rca0-analysis.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/07-reverse-mathematics/02-wkl0.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/07-reverse-mathematics/03-aca0.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/07-reverse-mathematics/04-ramsey.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/07-reverse-mathematics/05-harrington-forcing.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加、ジェネリックなフィルターの構成（\ref{pt:generic-filter-exists}）で木を「選ぶ」を「固定した数え上げで番号最小のもの」に直し、\ref{pt:wkl0-extension} に各段の数え上げと道が一意に定まることを追記、hypcheck に追記
+- 01-foundations/05-proof-theory/07-reverse-mathematics/06-friedman.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加、\ref{pt:semiregular-exists} Step 4 の区間の選択を「固定した数え上げで番号最小の組」に直し、hypcheck に追記
+- 01-foundations/05-proof-theory/08-ordinal-analysis/01-epsilon0.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/08-ordinal-analysis/02-omega-logic.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/08-ordinal-analysis/03-gentzen-bound.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/08-ordinal-analysis/04-gentzen-wellordering.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/08-ordinal-analysis/05-goodstein.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/08-ordinal-analysis/06-hydra.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/09-type-theory/01-simply-typed.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/09-type-theory/02-system-t.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/09-type-theory/03-system-f.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/09-type-theory/07-identity-types.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/09-type-theory/08-univalence.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/05-proof-theory/10-lean-type-theory/03-lean-defeq.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/06-category-theory/01-basics/03-constructions.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/06-category-theory/01-basics/04-comma-free-quotient.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/06-category-theory/01-basics/05-yoneda.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/06-category-theory/01-basics/09-adjoints-limits.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/06-category-theory/01-basics/11-adjoints-topology.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/06-category-theory/02-monoidal-categories/01-monoidal.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加
+- 01-foundations/06-category-theory/02-monoidal-categories/02-monoids-actions.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（個々の対象・作用についての議論では使わない（余積・余等化子は存在するものを一つとって議論し、$\mathrm{can}$ はコヒーレンス定理で一つに決まる）。自由モノイドを左随伴と…）
+- 01-foundations/06-category-theory/02-monoidal-categories/03-simplicial.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（ZF：使わない（$\Delta$ の射の標準形や \ref{cat:delta-four-faces} の $r_{P}$ は一意に決まり、選ぶものはない）。…）
+- 01-foundations/06-category-theory/02-monoidal-categories/04-cartesian-closed.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（個々の対象の冪についての主張（\ref{cat:ccc-isomorphisms}, \ref{cat:lawvere-fixed-point} など）では使わない。\ref{ca…）
+- 01-foundations/06-category-theory/02-monoidal-categories/05-closed-categories.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（ZF：使わない。ケリー化 $K$ とコンパクト開位相は式で一つに定まり、\ref{cat:cghaus-coreflective} の普遍射 $\varepsilon_{Y}$ も標準的…）
+- 01-foundations/06-category-theory/02-monoidal-categories/06-monoidal-functors.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（ZF：使わない（\ref{cat:strictification} の厳密モノイダル圏 $\mathbf{S}$ と関手 $F$, $G$ は対象の列と標準射から式で作り、圏同値の擬逆も…）
+- 01-foundations/06-category-theory/02-monoidal-categories/07-symmetric-coherence.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（ZF：使わない（扱うのは有限個の対象の語と有限群 $\mathfrak{S}_{n}$ の元で、\ref{cat:permutation-category-free} の関手も語の選び方…）
+- 01-foundations/06-category-theory/02-monoidal-categories/08-braids.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（ZF：使わない（組紐群は生成元と関係で表示した群で、\ref{cat:braid-category-free} の関手は生成元の行き先から一意に定まる）。…）
+- 01-foundations/06-category-theory/02-monoidal-categories/09-doctrinal-adjunction.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（ZF：使わない（与えられた随伴の単位・余単位と転置から、構造射を式で定める）。…）
+- 01-foundations/06-category-theory/02-monoidal-categories/10-lawvere-metric.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（ZF：使わない（$[0,\infty]$ の上限・切り詰めた差は式で一つに決まる）。…）
+- 01-foundations/06-category-theory/03-monads/01-monads-algebras.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（ZF：使わない（アイレンバーグ–ムーアの随伴と比較関手 $K$ は、与えられた随伴とモナドから式で定める）。…）
+- 01-foundations/06-category-theory/03-monads/02-kleisli.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（本文の議論では使わない（クライスリ圏とその比較関手は式で定まる）。問題 \ref{cat:prob-kl-ff-free} の解答は、充満忠実で本質的全射な関手が圏同値であること（…）
+- 01-foundations/06-category-theory/03-monads/05-comonads-homology.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（ZF：使わない（棒分解とその縮約ホモトピーは群の元の列から式で作り、群のコホモロジーは非斉次コチェインで具体的に定める）。…）
+- 01-foundations/06-category-theory/04-kan-extensions/01-filtered-colimits.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（ZF：使わない（$\mathbf{Set}$ のフィルター付き余極限は直和の商として具体的に作り、群の演算は代表元と段の選び方によらないことを示してから定める。証明で選ぶ段や代表元は有限…）
+- 01-foundations/06-category-theory/04-kan-extensions/02-ends.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（一つの関手のエンド・コエンドについての主張では使わない。\ref{cat:end-parameter} で各 $p$ にエンドを一つずつ選んで $p\mapsto\int_{c}T…）
+- 01-foundations/06-category-theory/04-kan-extensions/03-kan.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（\ref{cat:ran-pointwise} で各 $c$ に極限を一つずつ選んで $R$ を関手にするところで（大域的な）選択を使う。\ref{cat:kan-existenc…）
+- 01-foundations/06-category-theory/04-kan-extensions/04-pointwise-kan.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（\ref{cat:lan-coend} で各 $c$ にコエンドと余冪を一つずつ選んで $L$ を関手にするところで（大域的な）選択を使う。\ref{cat:pointwise-k…）
+- 01-foundations/06-category-theory/04-kan-extensions/05-category-of-elements.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（ZF：使わない（元の圏、ファイバー、\ref{cat:dfib-presheaf} と \ref{cat:slice-presheaf} の対応はどれも式で定め、逆向きの関手も具体的に与…）
+- 01-foundations/06-category-theory/05-higher-categories/01-internal-categories.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（ZF：使わない（引き戻しは存在するものを一つとって議論し、そこからの射は普遍性で一意に決まる。\ref{cat:nerve-fully-faithful} の関手も神経の単体から一意に復…）
+- 01-foundations/06-category-theory/05-higher-categories/02-nerve-realization.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（実現 $\lvert-\rvert_{K}$ を関手として定める（\ref{cat:nerve-realization-def}）とき、各前層 $P$ に余極限を一つずつ選ぶので（…）
+- 01-foundations/06-category-theory/05-higher-categories/03-2-categories.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（ZF：使わない（与えられた随伴・2 射から式で構成する）。…）
+- 01-foundations/06-category-theory/05-higher-categories/04-bicategories.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（スパンの双圏（\ref{cat:span-bicategory}）で、射の組ごとに引き戻しを一つずつ選んで横の合成を定めるところで（大域的な）選択を使う。選び方によらないこと（\r…）
+- 01-foundations/06-category-theory/05-higher-categories/05-crossed-modules.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（ZF：使わない（群の中の圏と交差加群の対応は式で与える）。…）
+- 01-foundations/06-category-theory/05-higher-categories/06-segal-condition.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（\ref{cat:nerve-characterization} までは使わない（セガール条件を満たす単体的集合から圏を式で復元する）。\ref{cat:nerve-essenti…）
+- 01-foundations/06-category-theory/09-topos-theory/02-sheaf-topos.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（ZF：使わない（層の極限・冪対象・部分対象分類子は開集合と切断から式で作り、張り合わせは層の条件で一意に決まる）。…）
+- 01-foundations/06-category-theory/10-model-categories/03-homotopy.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（ZF：使わない（シリンダー対象・道対象・持ち上げは、個々の対象と射について存在するものを有限個とって議論する）。…）
+- 01-foundations/06-category-theory/10-model-categories/07-exercises.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（解答の議論で選ぶものは有限個なので使わない。引用する \ref{cat:mc-fundamental-theorem} と \ref{cat:mc-derived-functor-…）
+- 02-algebra/01-linear-algebra/01-vector-spaces/04-exercises.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（ZF：使わない（有限次元の空間と具体的な行列だけを扱う）。…）
+- 02-algebra/01-linear-algebra/02-determinants/04-exercises.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（ZF：使わない（有限次元の空間と具体的な行列だけを扱う）。…）
+- 02-algebra/01-linear-algebra/03-eigen/04-exercises.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（ZF：使わない（有限次元の空間と具体的な行列だけを扱う）。…）
+- 02-algebra/01-linear-algebra/04-forms/03-exercises.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（ZF：使わない（有限次元の空間と具体的な行列だけを扱う）。…）
+- 02-algebra/01-linear-algebra/05-multilinear/04-exercises.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（ZF：使わない（有限次元の空間と具体的な行列だけを扱う）。…）
+- 02-algebra/02-group-theory/05-infinite-abelian/04-pure-bounded.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（（AC）を付けた結果で使う。\ref{grp:basic-subgroup-exists} と \ref{grp:kulikov-criterion} の Step 3 でツォルン…）
+- 02-algebra/02-group-theory/05-infinite-abelian/05-ext-whitehead.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（自由アーベル群が射影的であること（\ref{grp:projective-abelian-free}）、可除群が入射的であること（\ref{ha:injective-divisib…）
+- 02-algebra/02-group-theory/08-symmetric-group-representations/06-exercises.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（ZF：使わない（有限群の有限次元表現と有限個のタブローだけを扱う）。…）
+- 02-algebra/02-group-theory/09-geometric-group-theory/06-exercises.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（解答の議論で選ぶものは有限個なので使わない。擬等長が同値関係であること（\ref{grp:quasi-isometry-equivalence.3}）は有限生成群（可算）について使…）
+- 02-algebra/03-commutative-algebra/05-dedekind-domains/05-preservation-table.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（このページの補足の命題の証明では、選ぶものが有限個なので使わない。ただし、\ref{ring:tensor-noetherian-fg} で引く \ref{ring:hilbert…）
+- 02-algebra/06-homological-algebra/01-abelian-categories/01-additive.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（ZF：使わない（零対象・核・余核・積・双積は、存在するものを一つとって議論し、普遍性で一意に決まる射だけを使う。各対象に一つずつ選んで関手にすることはしない）。…）
+- 02-algebra/06-homological-algebra/01-abelian-categories/02-abelian.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（ZF：使わない（個々の射の核・余核・像についての主張で、選ぶのは有限個の対象と射だけである）。…）
+- 02-algebra/06-homological-algebra/01-abelian-categories/03-diagram-lemmas.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（ZF：使わない（メンバーは射の同値類で、図式追跡で選ぶ引き戻しやメンバーの代表は有限個である）。…）
+- 02-algebra/06-homological-algebra/01-abelian-categories/04-chain-complexes.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（ホモロジー $H_{n}$ を関手として定める（\ref{ha:homology}）には、各鎖複体に核・余核を一つずつ選ぶので（大域的な）選択を使う（加群の圏では標準的な部分加群・…）
+- 02-algebra/06-homological-algebra/02-derived-functors/03-tor-ext.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（使う。$\mathrm{Ext}$ は射影分解で定義するので、射影分解の存在（\ref{ha:projective-basic.3}。自由加群が射影的であることに選択公理を使う）と…）
+- 02-algebra/06-homological-algebra/02-derived-functors/05-extensions.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（使う。射影的な表示の存在は \ref{ha:projective-basic.3}（自由加群が射影的であることに選択公理を使う）による。このページの議論で選ぶのは、固定した表示につ…）
+- 02-algebra/06-homological-algebra/02-derived-functors/06-tensor-tor.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（使う。$\mathrm{Tor}$ は導来関手（\ref{ha:left-derived-functor}）として定めるので、射影分解の存在と選択（\ref{ha:projecti…）
+- 02-algebra/06-homological-algebra/02-derived-functors/07-ext-injective.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（使う。入射分解の存在（\ref{ha:enough-injectives}。可除群が入射的であることにツォルンの補題を使う）と射影分解の存在（\ref{ha:projective-…）
+- 02-algebra/06-homological-algebra/02-derived-functors/08-projective-dimension.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（使う。射影分解の存在（\ref{ha:projective-basic.3}）を通じて依存し、\ref{ha:pd-z} はさらに長さ $1$ の入射分解（\ref{ha:prob…）
+- 02-algebra/06-homological-algebra/02-derived-functors/09-delta-functors.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（使う。\ref{ha:effaceable-universal} の証明で各対象 $a$ に射影対象からのエピを一つずつ選ぶところ（対象全体にわたる大域的な選択）、\ref{ha:…）
+- 02-algebra/06-homological-algebra/03-group-cohomology/01-group-cohomology.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（\ref{ha:h1-abelianization} と巡回群の計算（\ref{ha:cyclic-periodic-resolution}, \ref{ha:cyclic-coh…）
+- 02-algebra/06-homological-algebra/03-group-cohomology/04-tate-cohomology.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（完全分解の構成（棒分解とその双対の貼り合わせ）と、巡回群・エルブラン商の計算は式で行うので選択を使わない。\ref{ha:tate-low-degrees} で $n\ge1$ の…）
+- 02-algebra/06-homological-algebra/03-group-cohomology/05-cup-products-galois.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（このページの議論では、扱うのが有限群と有限次拡大で、選ぶのは正規底の元など有限個なので使わない。長完全列（\ref{ha:group-cohomology-basic}）と \re…）
+- 02-algebra/06-homological-algebra/03-group-cohomology/06-exercises.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（解答では有限群について具体的に計算し、選ぶものは有限個なので使わない。引用する長完全列などを通じた依存は \ref{ha:page-group-cohomology} の記述のとお…）
+- 02-algebra/06-homological-algebra/04-spectral-sequences/02-filtered-complexes.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（ZF：使わない（完全対と $E_{r}$ は部分加群と商加群として式で定まり、証明で選ぶ元は有限個である）。…）
+- 02-algebra/06-homological-algebra/04-spectral-sequences/04-low-degree-sequences.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（ZF：使わない（端写像と完全列はスペクトル系列の部分商から式で定まる）。…）
+- 02-algebra/06-homological-algebra/04-spectral-sequences/06-exercises.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（\ref{ha:ex-dc-ext-balance} は射影分解と入射分解の存在（\ref{ha:projective-basic.3}, \ref{ha:enough-injec…）
+- 02-algebra/06-homological-algebra/05-derived-categories/01-homotopy-category.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（一般のアーベル圏では、複体の双積と写像錐（\ref{ha:dc-mapping-cone}）を作るとき各次数で双積を一つずつ選ぶので、可算個の選択を使う（加群の圏では標準的な直和を…）
+- 02-algebra/06-homological-algebra/05-derived-categories/02-triangulated.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（標準的な三角形は写像錐を使うので、一般のアーベル圏では各次数の双積の選択（\ref{ha:page-dc-homotopy-category} の記法の節を参照）を通じて使う。三角…）
+- 02-algebra/06-homological-algebra/05-derived-categories/03-localization.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（ZF：使わない。屋根の合成はオアの補完の選び方によらないこと（\ref{ha:dc-roof-composition-well-defined}）を示してから、その共通の同値類として定め…）
+- 02-algebra/06-homological-algebra/05-derived-categories/04-derived-category.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（このページの議論で選ぶのは有限個の射と完全三角形だけである。完全三角形の存在（TR1）は写像錐による（\ref{ha:dc-k-pretriangulated}）ので、一般のアーベ…）
+- 02-algebra/06-homological-algebra/05-derived-categories/06-derived-functors.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（各対象への分解の選択は類の大きさの大域的選択だが \ref{ha:dc-proj-resolution-complex} の標準的構成で回避できること、AC は自由加群の射影性・可除群の入射性と古典的導来関手の結果を通じて使うこと）
+- 02-algebra/07-lie-algebras/01-structure/02-solvable-nilpotent.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 02-algebra/07-lie-algebras/01-structure/03-lie-cartan.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 02-algebra/07-lie-algebras/01-structure/04-killing.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 02-algebra/07-lie-algebras/01-structure/05-weyl.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 02-algebra/07-lie-algebras/01-structure/06-sl2.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 02-algebra/07-lie-algebras/01-structure/07-root-decomposition.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 02-algebra/07-lie-algebras/01-structure/08-exercises.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 02-algebra/07-lie-algebras/02-classification/01-root-systems.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 02-algebra/07-lie-algebras/02-classification/02-simple-roots.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 02-algebra/07-lie-algebras/02-classification/03-dynkin.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 02-algebra/07-lie-algebras/02-classification/04-enveloping.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 02-algebra/07-lie-algebras/02-classification/05-highest-weight.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 02-algebra/07-lie-algebras/02-classification/06-finite-dim.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 02-algebra/07-lie-algebras/02-classification/07-exercises.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/01-absolute-values.html ― 2026-12-22 ― 選択公理の判定：「体系は ZF」を AC 行に置き換え。完備離散付値体の構造 Step 4 の代表の選択（可算個）を S 展開の打ち切りで一意に固定、ヘンゼルの補題 Step 2 の q_n の持ち上げ（各段の選択）を割り算と打ち切りで一意に固定。完備化の存在は \ref{top:completion-exists} を通じて CC と明記
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/03-unramified-ramified.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/04-ramification-groups.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/05-local-class-field-theory.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF）。不分岐拡大のノルム群 Step 3 の逐次近似の各段の選択を、剰余体の番号付けとタイヒミュラー代表で一意に固定
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/06-exercises.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/02-ideles.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/03-galois-ideles.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（AC 印の命題でデデキント環・代数的閉体を通じて使う）。コホモロジー的に自明な開部分群 Step 5 の逐次近似の各段の選択（従属的な無限回の選択）を、有限集合の辞書式最小元とタイヒミュラー代表で一意に固定
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/04-first-inequality.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加。AC 印の命題に加え、無限個の素点での w_v の選択と局所ノルム原像 β_v の選択が可算選択公理であることを明記
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/05-global-class-field-theory.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/06-exercises.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 03-number-theory/02-elementary-number-theory/01-congruences/01-divisibility.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 03-number-theory/02-elementary-number-theory/01-congruences/02-congruences.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 03-number-theory/02-elementary-number-theory/01-congruences/03-exercises.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 03-number-theory/02-elementary-number-theory/02-primitive-roots-reciprocity/01-primitive-roots.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 03-number-theory/02-elementary-number-theory/02-primitive-roots-reciprocity/02-quadratic-residues.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 03-number-theory/02-elementary-number-theory/02-primitive-roots-reciprocity/03-gauss-jacobi-sums.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 03-number-theory/02-elementary-number-theory/02-primitive-roots-reciprocity/04-exercises.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 03-number-theory/02-elementary-number-theory/03-arithmetic-functions/01-multiplicative-functions.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 03-number-theory/02-elementary-number-theory/03-arithmetic-functions/03-exercises.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 03-number-theory/02-elementary-number-theory/04-continued-fractions/01-continued-fractions.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 03-number-theory/02-elementary-number-theory/04-continued-fractions/02-quadratic-irrationals.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 03-number-theory/02-elementary-number-theory/04-continued-fractions/03-exercises.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 03-number-theory/03-analytic-number-theory/01-zeta-l-functions/01-dirichlet-series.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 03-number-theory/03-analytic-number-theory/01-zeta-l-functions/02-dirichlet-theorem.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 03-number-theory/03-analytic-number-theory/01-zeta-l-functions/03-functional-equation.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加：ページ内は ZF、\ref{four:poisson-summation} を通じて CC
+- 03-number-theory/03-analytic-number-theory/01-zeta-l-functions/04-exercises.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 03-number-theory/03-analytic-number-theory/02-prime-number-theorem/01-chebyshev.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 03-number-theory/03-analytic-number-theory/02-prime-number-theorem/02-prime-number-theorem.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 03-number-theory/03-analytic-number-theory/02-prime-number-theorem/03-exercises.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 03-number-theory/03-analytic-number-theory/03-dedekind-zeta/01-dedekind-zeta.html ― 2026-12-22 ― 選択公理の判定：「体系は ZF（2 次体の分解を除く）」を AC 行に置き換え：記法で引用する素イデアル分解・ノルムの結果（AC 印）にも依存することを明記
+- 03-number-theory/03-analytic-number-theory/03-dedekind-zeta/02-class-number-formula.html ― 2026-12-22 ― 選択公理の判定：「体系は ZF（2 次体の分解を除く）」を AC 行に置き換え：類数の有限性（AC）とルベーグ測度による面積（CC）への依存を明記
+- 03-number-theory/03-analytic-number-theory/03-dedekind-zeta/03-exercises.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 03-number-theory/04-quadratic-forms/01-rational-forms/01-quadratic-spaces.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 03-number-theory/04-quadratic-forms/01-rational-forms/02-finite-fields.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 03-number-theory/04-quadratic-forms/01-rational-forms/03-hilbert-symbol.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 03-number-theory/04-quadratic-forms/01-rational-forms/04-local-forms.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 03-number-theory/04-quadratic-forms/01-rational-forms/06-three-squares.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 03-number-theory/04-quadratic-forms/01-rational-forms/07-exercises.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 03-number-theory/04-quadratic-forms/02-unimodular-lattices/01-unimodular-lattices.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（本文に隠れた無限の選択なし。引用先の依存を確認して記載）
+- 03-number-theory/04-quadratic-forms/02-unimodular-lattices/02-indefinite-lattices.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 03-number-theory/04-quadratic-forms/02-unimodular-lattices/03-exercises.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/01-modular-group.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/02-modular-forms.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/03-q-expansions.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/04-hecke-operators.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/05-theta-functions.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加。「体系は ZF」の行に、引用結果を通じた可算選択公理への依存を次の項に書くと補った
+- 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/06-exercises.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/01-complex-tori.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/03-torsion.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/04-heights-descent.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加。降下定理の Step 1 に、選択は有限回で済むことを補った
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/05-mordell.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/06-exercises.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 04-analysis/01-real-analysis/01-real-numbers/06-exercises.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加。sin n の部分列を「条件をみたす最小の自然数」で定めた
+- 04-analysis/01-real-analysis/02-calculus/11-exercises.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 04-analysis/01-real-analysis/03-multivariable-calculus/10-limit-interchange.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 04-analysis/01-real-analysis/03-multivariable-calculus/11-exercises.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 04-analysis/01-real-analysis/04-vector-analysis/04-exercises.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 04-analysis/02-complex-analysis/01-basics/06-exercises.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 04-analysis/02-complex-analysis/02-residues/05-exercises.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 04-analysis/02-complex-analysis/03-global/07-exercises.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 04-analysis/02-complex-analysis/04-riemann-surfaces/02-differentials.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加。旧「公理系」行を置き換え。cx:stokes-punctured の Step 2 の切り落とし関数 χ を隆起関数で明示し（スムーズなウリゾーンの補題を使わない）、Step 3 の括弧書きも明示的な動径関数にした
+- 04-analysis/02-complex-analysis/04-riemann-surfaces/06-exercises.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 04-analysis/02-complex-analysis/05-several-variables/06-exercises.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 04-analysis/03-measure-theory/02-integration/09-exercises.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加。「任意の列」による極限の議論を、単調性＋一つの列、または直接の評価（ガウス積分 Step 2、ディリクレ積分 Step 4、ヘルダーの問題）に書き換えた
+- 04-analysis/04-ordinary-differential-equations/01-basics/01-initial-value-problems.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 04-analysis/04-ordinary-differential-equations/01-basics/02-existence-uniqueness.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 04-analysis/04-ordinary-differential-equations/01-basics/03-maximal-solutions.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加。ode:lipschitz-on-compact の証明を有限部分被覆と最小値で書き直し（点列を使わない）。脱出補題で点列 t_m の代わりに一つの t をとるようにした
+- 04-analysis/04-ordinary-differential-equations/01-basics/04-linear.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 04-analysis/04-ordinary-differential-equations/01-basics/05-dependence.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加。ode:linear-parameter-continuity の証明を、区間の有限被覆とグロンウォールの評価で点列なしに書き直した
+- 04-analysis/04-ordinary-differential-equations/01-basics/06-flows.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加。流れは最大解から一つに定まることを明記
+- 04-analysis/04-ordinary-differential-equations/01-basics/07-exercises.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加。近傍の半径 r_p を dist による式で定めた
+- 04-analysis/07-functional-analysis/02-operators/04-exercises.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 04-analysis/07-functional-analysis/05-locally-convex/06-exercises.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加。差分商の問題を ψ(x)=φ(x)−xφ'(0) の平均値の評価に書き換え、点列 ξ_k の選択をなくした
+- 04-analysis/07-functional-analysis/07-fredholm/03-index.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 04-analysis/07-functional-analysis/07-fredholm/04-toeplitz.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加。fa:fr-compact-weakly-null の証明を有限 ε-網で書き直し（部分列の選択をなくした）
+- 04-analysis/07-functional-analysis/07-fredholm/05-elliptic-index.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 04-analysis/07-functional-analysis/07-fredholm/06-exercises.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 04-analysis/10-dynamical-systems/01-ergodic-theory/02-recurrence-ergodicity.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加。dyn:topological-recurrence の集合 N_{j,k} を「有限回しか戻らない点の集合」として明示的に定義
+- 04-analysis/10-dynamical-systems/01-ergodic-theory/03-mean-ergodic.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 04-analysis/10-dynamical-systems/01-ergodic-theory/04-birkhoff.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 04-analysis/10-dynamical-systems/01-ergodic-theory/05-mixing.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 04-analysis/10-dynamical-systems/01-ergodic-theory/06-unique-ergodicity.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加。dyn:oxtoby の Step 1 の点 x_j の選択に可算選択公理を明記し、hypcheck に選択公理の項を追加
+- 04-analysis/10-dynamical-systems/01-ergodic-theory/07-exercises.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 04-analysis/10-dynamical-systems/02-entropy/01-partition-entropy.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 04-analysis/10-dynamical-systems/02-entropy/02-ks-entropy.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 04-analysis/10-dynamical-systems/02-entropy/03-generator-theorem.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 04-analysis/10-dynamical-systems/02-entropy/04-topological-entropy.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 04-analysis/10-dynamical-systems/02-entropy/05-variational-principle.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加。dyn:borel-regularity の Step 2 に可算選択公理を使うことを明記（F_n, U_n の同時選択）
+- 04-analysis/10-dynamical-systems/02-entropy/06-exercises.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 04-analysis/11-calculus-of-variations/01-classical/02-beltrami.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 04-analysis/11-calculus-of-variations/01-classical/03-constraints.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 04-analysis/11-calculus-of-variations/01-classical/04-second-variation.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 04-analysis/11-calculus-of-variations/01-classical/05-jacobi.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 04-analysis/11-calculus-of-variations/01-classical/06-noether.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 04-analysis/11-calculus-of-variations/01-classical/07-exercises.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加
+- 04-analysis/11-calculus-of-variations/02-direct-method/01-convex-functions.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加。var:lsc-equivalent の 3 ⇒ 2 に、点列で閉じた集合が閉であることに可算選択公理を使うことを明記
+- 04-analysis/11-calculus-of-variations/02-direct-method/02-fenchel.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加。var:legendre-transform の Step 3（x(·) の連続性）を点列から ε-δ（コンパクト集合上の最小値）に書き直し、hypcheck の文言を合わせた
+- 04-analysis/11-calculus-of-variations/02-direct-method/03-weak-lsc.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ページ内は有限・最小番号の選択で ZF、riesz-fischer・outer-measure・lp-dual を通じて CC）
+- 04-analysis/11-calculus-of-variations/02-direct-method/05-dirichlet.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（第一固有値の最小化列で CC、ディリクレ原理は var:direct-method を通じて CC、例と問題は ZF）
+- 04-analysis/11-calculus-of-variations/02-direct-method/06-gamma.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（回復列・近似最小点・prob-gm-envelope で CC）
+- 04-analysis/11-calculus-of-variations/02-direct-method/07-exercises.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（direct-method・ルベーグ測度を通じて CC、具体的な解答は ZF）
+- 05-geometry-topology/01-general-topology/01-topological-spaces/02-closure-interior.html ― 2026-12-22 ― 選択公理の判定：「議論は ZF」を AC 行に置き換え（ZF。例の注意 2 か所は CC）
+- 05-geometry-topology/01-general-topology/01-topological-spaces/04-continuous-maps.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF）
+- 05-geometry-topology/01-general-topology/02-constructions/02-quotients.html ― 2026-12-22 ― 選択公理の判定：「議論は ZF」を AC 行に置き換え（ZF）
+- 05-geometry-topology/01-general-topology/03-function-spaces/01-function-space-topologies.html ― 2026-12-22 ― 選択公理の判定：compact-open-uniform-on-compacta の W_x を式で決め（hypcheck も修正）、AC 行を追加（ZF、cp-first-countable の ⇒ は CC）
+- 05-geometry-topology/01-general-topology/03-function-spaces/02-exponential-law.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（族＋有限部分被覆で ZF）
+- 05-geometry-topology/01-general-topology/03-function-spaces/04-stone-weierstrass.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（定理は ZF、prob-sw-product と hypcheck の t4 は DC）
+- 05-geometry-topology/01-general-topology/04-properties/04-local-compactness.html ― 2026-12-22 ― 選択公理の判定：「議論は ZF」を AC 行に置き換え（ZF）
+- 05-geometry-topology/01-general-topology/04-properties/05-connectedness.html ― 2026-12-22 ― 選択公理の判定：「議論は ZF」を AC 行に置き換え（ZF）
+- 05-geometry-topology/01-general-topology/06-metric-spaces/12-fractals.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（hutchinson は hyperspace-complete を通じて DC、補足の不変集合の議論は CC）
+- 05-geometry-topology/01-general-topology/07-uniform-spaces/01-uniform-spaces.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF）
+- 05-geometry-topology/01-general-topology/07-uniform-spaces/02-pseudometrics.html ― 2026-12-22 ― 選択公理の判定：countable-base-metrizable の U_{n+1} を最小番号で決めて ZF に、AC 行を追加（uniformity-from-pseudometrics と uniformizable-completely-regular 1⇒2 は DC）
+- 05-geometry-topology/01-general-topology/08-counterexamples/04-double-arrow.html ― 2026-12-22 ― 選択公理の判定：double-arrow-properties 5（距離化不能）を ZF の議論に書き換え、AC 行を追加（hereditary の 1 は AC＋CC、2 は CC、3 は 1 に依存）
+- 05-geometry-topology/02-algebraic-topology/02-homology/15-manifold-complexes.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（cw-manifold-dimension だけ cw-compact-finite を通じて AC）
+- 05-geometry-topology/02-algebraic-topology/04-spectral-sequences/01-serre-construction.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（serre-e1 Step 6・serre-sparse-cells は胞体が無限個なら AC、有限複体なら有限選択）
+- 05-geometry-topology/02-algebraic-topology/04-spectral-sequences/02-e2-term.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（有限 CW の底空間で有限個の選択、使わない）
+- 05-geometry-topology/02-algebraic-topology/04-spectral-sequences/03-wang-sequence.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（使わない。hypcheck の自由加群の切断の存在は無限基底なら AC と注記）
+- 05-geometry-topology/02-algebraic-topology/04-spectral-sequences/04-computations.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（使わない）
+- 05-geometry-topology/02-algebraic-topology/04-spectral-sequences/05-pi4-s3.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（cw-compact-finite・uct-cohomology・hurewicz-theorem を通じて AC）
+- 05-geometry-topology/02-algebraic-topology/05-characteristic-classes/03-leray-hirsch.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ページ内の選択なし、CW 近似・cw-compact-finite・uct-cohomology を通じて AC）
+- 05-geometry-topology/02-algebraic-topology/05-characteristic-classes/04-stiefel-whitney-chern.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（一回ずつの選択、leray-hirsch と projective-infinite-cohomology を通じて AC）
+- 05-geometry-topology/02-algebraic-topology/05-characteristic-classes/05-thom-euler.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（一回ずつの選択、帰納法の原理・skeleton-limit を通じて AC）
+- 05-geometry-topology/02-algebraic-topology/05-characteristic-classes/06-pontryagin.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（特性類の定義を通じて AC、immersion-normal は接束で CC）
+- 05-geometry-topology/02-algebraic-topology/05-characteristic-classes/07-grassmannian-cohomology.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（特性類・分裂原理を通じて AC）
+- 05-geometry-topology/02-algebraic-topology/05-characteristic-classes/08-exercises.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（homotopy-invariance・特性類を通じて AC）
+- 05-geometry-topology/02-algebraic-topology/06-cohomology-operations/03-representability.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（θ^x は選択なしに定まる、表現定理が障害理論・EM 空間・UCT を通じて AC）
+- 05-geometry-topology/02-algebraic-topology/06-cohomology-operations/04-steenrod-squares.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ページ内は使わない、sq-suspension・sq-sq1-bockstein が引用を通じて AC）
+- 05-geometry-topology/02-algebraic-topology/06-cohomology-operations/05-applications.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ページ内は使わない、胞体ホモロジー・スティーンロッド平方を通じて依存）
+- 05-geometry-topology/02-algebraic-topology/06-cohomology-operations/06-exercises.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（障害理論・表現定理・UCT を通じて AC）
+- 05-geometry-topology/02-algebraic-topology/07-k-theory/08-exercises.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（補束・クラッチング・ボットを通じて DC など）
+- 05-geometry-topology/03-algebraic-geometry/03-morphisms-differentials/07-exercises.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ex-se-1 の極大イデアルで DC、ほかは引用を通じて）
+- 05-geometry-topology/03-algebraic-geometry/04-duality-surfaces/06-exercises.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（層コホモロジーなどを通じて AC）
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/09-triangulation-smoothing.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（問題の解答は使わない、事実は判定しない）
+- 05-geometry-topology/04-manifolds/05-transversality/01-transversality.html ― 2026-12-22 ― 選択公理の判定：transversality-stability Step 5（埋め込みの安定性）を点列（CC）から X×X の有限部分被覆の議論（ZF）に書き換え、AC 行を追加（ZF）
+- 05-geometry-topology/04-manifolds/05-transversality/02-transversality-theorem.html ― 2026-12-22 ― 選択公理の判定：submersive-family Step 1・3 の点ごとの選択を「条件を満たす開集合すべての族＋有限部分被覆」に書き換え、隆起関数を smooth-urysohn でなく bump-function から式で作る形に変更、AC 行を追加（vector-field-derivation を通じて DC＋CC）
+- 05-geometry-topology/04-manifolds/05-transversality/03-one-manifolds.html ― 2026-12-22 ― 選択公理の判定：unit-speed-curves 3 の「A が閉」を点列（CC）から閉包の点の議論に書き換え、AC 行を追加（1 の分割を通じて DC＋CC）
+- 05-geometry-topology/04-manifolds/05-transversality/04-mod2-degree.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（有限個の選択、mod2-boundary 以下は 1 次元多様体の分類を通じて DC＋CC）
+- 05-geometry-topology/04-manifolds/05-transversality/05-oriented-degree.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（積分で DC＋CC、top-de-rham でド・ラームの定理を通じて AC）
+- 05-geometry-topology/04-manifolds/05-transversality/06-intersection-numbers.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（横断化と 1 次元多様体を通じて DC＋CC）
+- 05-geometry-topology/04-manifolds/05-transversality/07-poincare-hopf.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（写像度を通じて DC＋CC・AC）
+- 05-geometry-topology/04-manifolds/05-transversality/08-exercises.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（引用を通じて依存）
+- 05-geometry-topology/04-manifolds/06-morse-theory/01-morse-lemma.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF）
+- 05-geometry-topology/04-manifolds/06-morse-theory/02-existence.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（morse-perturbation Step 2・4 で CC、linear-perturbation-morse と morse-open は ZF）
+- 05-geometry-topology/04-manifolds/06-morse-theory/03-handles.html ― 2026-12-22 ― 選択公理の判定：gradient-like-field の点ごとの座標近傍の選択（AC）を座標近傍すべてを添字にする形に、prob-mh-index-zero の解答の点列（CC）をコンパクト集合の上の最小値に書き換え、AC 行を追加（1 の分割を通じて DC＋CC）
+- 05-geometry-topology/04-manifolds/06-morse-theory/04-morse-inequalities.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ページ内は使わない、区間の定理などを通じて DC＋CC）
+- 05-geometry-topology/04-manifolds/06-morse-theory/05-applications.html ― 2026-12-22 ― 選択公理の判定：reeb-sphere Step 2 の点列（CC）をコンパクト集合の上の最小値に書き換え（hypcheck も修正）、AC 行を追加（torus-morse は kunneth を通じて AC、ほかは DC＋CC）
+- 05-geometry-topology/04-manifolds/06-morse-theory/06-exercises.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（引用を通じて依存）
+- 05-geometry-topology/05-differential-geometry/05-comparison-geometry/01-jacobi-fields.html ― 2026-12-22 ― 選択公理の判定：variation-with-field の ε を「条件を満たす集合すべての族から有限個」の形に書き換え、AC 行を追加（レビ–チビタ接続を通じて DC＋CC）
+- 05-geometry-topology/05-differential-geometry/05-comparison-geometry/02-hopf-rinow.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（有限個の選択、レビ–チビタ接続で DC＋CC、riemannian-covering 3 は second-countable-equivalents 4⇒1 を通じて AC）
+- 05-geometry-topology/05-differential-geometry/05-comparison-geometry/03-bonnet-myers.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（DC＋CC、普遍被覆で riemannian-covering を通じて AC）
+- 05-geometry-topology/05-differential-geometry/05-comparison-geometry/06-synge.html ― 2026-12-22 ― 選択公理の判定：riem:closed-geodesic-existence の Step 2–3 を書き換え（最小化列 c_m を可算個選んで部分列をとる議論 → 頂点の組の閉集合 A_m の減少列に有限交叉性を使う議論。CC が不要に）。AC 行を追加（自身は ZF、レビ–チビタ接続を通じて mfd:vector-field-derivation による DC・CC 依存）。
+- 05-geometry-topology/05-differential-geometry/05-comparison-geometry/04-cartan-hadamard.html ― 2026-12-22 ― 選択公理の判定：riem:cartan-hadamard-consequences の 2 で「各 y に標準近傍と C_y をとる」（非可算個の選択）を、標準近傍に含まれるコンパクト集合の族全体をとってから有限個を取り出す形に修正。AC 行を追加（ZF、レビ–チビタ経由で DC・CC 依存）。
+- 05-geometry-topology/06-lie-groups/01-topological-groups/02-group-uniformities.html ― 2026-12-22 ― 選択公理の判定：top:birkhoff-kakutani の Step 1 の近傍の列（DC）を、近傍基から作った S_m の最小添字で定める形に修正。top:two-sided-invariant-metric の 2⇒1 の共役不変近傍も共通部分 ∩_g gS_m g^{-1} で一つに定める形に修正。AC 行を追加（ZF。ただし top:tg-completely-regular は top:uniformizable-completely-regular（top:uniformity-from-pseudometrics の証明で近縁の列を順に選ぶ）を通じて DC に依存）。
+- 06-applied-mathematics/09-optimization/02-convex-optimization/02-kkt.html ― 2026-12-22 ― 選択公理の判定：opt:second-order-sufficient の Step 1 の点列 x_k（CC）を、距離の最大値と辞書式最小元で一つに定める形に修正。Step 4 のテイラーの中間点 θ_k も条件を満たす最小元として定めた。AC 行を追加（ZF）。
+- 06-applied-mathematics/09-optimization/02-convex-optimization/03-lagrange-duality.html ― 2026-12-22 ― 選択公理の判定：opt:strong-duality-slater の Step 2 の「許容な x_k で f(x_k)→p*」（CC）を、各 ε について点の存在を述べる形に修正。AC 行を追加（ZF）。
+- 06-applied-mathematics/09-optimization/01-linear-programming/03-duality.html ― 2026-12-22 ― 選択公理の判定：opt:finitely-generated-cone-closed の Step 2（点列による閉性）を、連続写像による閉象限の逆像として示す形に修正。AC 行を追加（ZF）。
+- 06-applied-mathematics/06-social-sciences/01-social-choice/05-escapes.html ― 2026-12-22 ― 選択公理の判定：soc:acyclic-best の Step 1 の無限の列（DC 形）を長さ |B|+1 の有限列に修正。AC 行を追加（ZF）。
+- 06-applied-mathematics/06-social-sciences/03-ethics-systems/02-leximin.html ― 2026-12-22 ― 選択公理の判定：soc:leximin-not-representable の Step 3 で非可算個の区間から有理数を選ぶところを、有理数の固定した数え上げの最小番号で定める形に修正。AC 行を追加（ZF）。
+- 07-combinatorics/02-graph-theory/06-minors-wqo/03-graph-minor-theorem.html ― 2026-12-22 ― 選択公理の判定：graph:forbidden-minor-characterization の Step 3 の極小元の存在（無限降下列がない ⇒ 極小元、DC 形）を、頂点と辺の数の和の最小値でとる形に修正（記法の項も同様に補足）。AC 行を追加（証明は ZF。問題 graph:prob-gm-wqo-forb の (⇒) は一般の擬順序で DC に依存、と明記）。
+- 05-geometry-topology/05-differential-geometry/05-comparison-geometry/05-rauch.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（有限個の選択のみ、レビ–チビタ経由で DC・CC 依存）。
+- 05-geometry-topology/05-differential-geometry/05-comparison-geometry/07-exercises.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（同上）。
+- 05-geometry-topology/06-lie-groups/01-topological-groups/01-topological-groups.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF）。
+- 05-geometry-topology/07-low-dimensional-topology/01-knots/06-exercises.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF、すべて有限）。
+- 05-geometry-topology/07-low-dimensional-topology/02-three-manifolds/06-exercises.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（解答は ZF。ldt:mapping-torus-homology を使う 2 問は at:hurewicz-one を通じて AC に依存）。
+- 06-applied-mathematics/04-mathematical-economics/10-ai-economy/01-ai-tasks.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（議論は ZF。タスク空間 [0,1] のルベーグ測度・積分（meas:outer-measure-from-cover）を通じて CC 依存）。
+- 06-applied-mathematics/04-mathematical-economics/10-ai-economy/02-ai-growth.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（同上）。
+- 06-applied-mathematics/04-mathematical-economics/10-ai-economy/03-ai-wages.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF。econ:exponential-annuity を通じて CC 依存）。
+- 06-applied-mathematics/04-mathematical-economics/10-ai-economy/04-ubi.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF）。
+- 06-applied-mathematics/04-mathematical-economics/10-ai-economy/05-oshi-economy.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF）。
+- 06-applied-mathematics/04-mathematical-economics/10-ai-economy/06-ai-finance.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF）。
+- 06-applied-mathematics/04-mathematical-economics/10-ai-economy/07-ai-market-stability.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF）。
+- 06-applied-mathematics/04-mathematical-economics/10-ai-economy/08-exercises.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（解答は ZF、ai-tasks・ai-growth の結果は CC 依存）。
+- 06-applied-mathematics/06-social-sciences/01-social-choice/01-voting-rules.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF）。
+- 06-applied-mathematics/06-social-sciences/01-social-choice/02-may.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF）。
+- 06-applied-mathematics/06-social-sciences/01-social-choice/03-arrow.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF。補足の無限投票者の非単項超フィルターは AC による、と明記）。
+- 06-applied-mathematics/06-social-sciences/01-social-choice/04-gibbard-satterthwaite.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF）。
+- 06-applied-mathematics/06-social-sciences/01-social-choice/06-exercises.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF）。
+- 06-applied-mathematics/06-social-sciences/02-power/01-simple-games.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF）。
+- 06-applied-mathematics/06-social-sciences/02-power/02-shapley-shubik.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF）。
+- 06-applied-mathematics/06-social-sciences/02-power/03-banzhaf.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF）。
+- 06-applied-mathematics/06-social-sciences/02-power/04-apportionment.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF）。
+- 06-applied-mathematics/06-social-sciences/02-power/05-power-concentration.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF）。
+- 06-applied-mathematics/06-social-sciences/02-power/06-regimes.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF）。
+- 06-applied-mathematics/06-social-sciences/02-power/07-exercises.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF）。
+- 06-applied-mathematics/06-social-sciences/03-ethics-systems/01-welfare-axioms.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF）。
+- 06-applied-mathematics/06-social-sciences/03-ethics-systems/03-cake-cutting.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF）。
+- 06-applied-mathematics/06-social-sciences/03-ethics-systems/04-envy-free.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF、econ:gale-nikaido-debreu も ZF）。
+- 06-applied-mathematics/06-social-sciences/03-ethics-systems/05-ethics-comparison.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF）。
+- 06-applied-mathematics/06-social-sciences/03-ethics-systems/06-exercises.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF）。
+- 06-applied-mathematics/09-optimization/01-linear-programming/01-lp-geometry.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF）。
+- 06-applied-mathematics/09-optimization/01-linear-programming/02-simplex.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF）。
+- 06-applied-mathematics/09-optimization/01-linear-programming/04-exercises.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF）。
+- 06-applied-mathematics/09-optimization/02-convex-optimization/01-convex-functions.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF）。
+- 06-applied-mathematics/09-optimization/02-convex-optimization/04-exercises.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF）。
+- 07-combinatorics/02-graph-theory/06-minors-wqo/02-tree-width.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF）。
+- 07-combinatorics/02-graph-theory/06-minors-wqo/04-exercises.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF。N^2 の反鎖の問題も数え上げで CC 不要と明記）。
+- 07-combinatorics/06-discrete-geometry/01-convex-sets/01-convex-sets.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF）。
+- 07-combinatorics/06-discrete-geometry/01-convex-sets/03-exercises.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF）。
+- 07-combinatorics/06-discrete-geometry/02-polytopes/01-polytopes-polyhedra.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF）。
+- 07-combinatorics/06-discrete-geometry/02-polytopes/02-simple-cyclic.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF）。
+- 07-combinatorics/06-discrete-geometry/02-polytopes/03-exercises.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF）。
+- 07-combinatorics/06-discrete-geometry/03-face-numbers/01-euler-dehn-sommerville.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF）。
+- 07-combinatorics/06-discrete-geometry/03-face-numbers/02-upper-lower-bound.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF）。
+- 07-combinatorics/06-discrete-geometry/03-face-numbers/03-exercises.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF）。
