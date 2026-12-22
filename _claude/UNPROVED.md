@@ -1069,7 +1069,7 @@
 | SX1 | 03 | 単体的対象の生成と関係：Δ の表示を Δ₊ に制限してよい | A | 済（2026-11-20、本文で証明） |
 | MO1 | 01 | λ_e＝ϱ_e が他の公理から従う | B | 済（2026-11-20） |
 | MO2 | 01 | 多変数のコヒーレンス | B | 06 の注意 cat:multivariable-coherence で論証 **済（2026-12-22、cat:coherence-alternative-proof への参照）** |
-| MO5 | 01 | ニューマンの補題 | C |  |
+| MO5 | 01 | ニューマンの補題 | C | **済（2026-12-22、cat:newman-lemma（ほか cat:termination-consequences, cat:unique-normal-form, cat:newman-count への参照）** |
 | MO6 | 01 | 結合多面体 | C |  |
 | MO7 | 01 | イズベル・ケリーへの帰属 | D |  |
 | MA1 | 02 | Top で X×− が余積を保つ | B | 済（2026-11-20） |
