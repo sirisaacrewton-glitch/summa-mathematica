@@ -28,7 +28,7 @@
 |---|---|---|---|---|---|
 | SL1 | L168 グリーン関数の補足 | 特異／非有界区間の問題では連続スペクトルが現れうる | C | ワイル–ティッチマーシュ理論 | 「現れうる」で正しい |
 | SL2 | L283 固有値定理の hypcheck（$w>0$） | 符号を変える重みでは、固有値が実数とは限らず、上下両方に発散しうる | **A2** | 具体例（$-u''=\lambda wu$、$w=\pm1$ を半分ずつ）、1–2p | 正しい（非実固有値は例による）。**済（2026-11-13、ode:sl-indefinite-weight。ページは 02-stability-boundary/05-sturm-liouville に移っている）** |
-| SL3 | L290 固有値の補足 | $\lambda_n\sim\bigl(n\pi/\int_a^b\sqrt{w/p}\bigr)^2$ | B | ode:sl-zero-spacing、プリューファー変換（ode:sec-sl-oscillation）、比較定理、3p | 正しい |
+| SL3 | L290 固有値の補足 | $\lambda_n\sim\bigl(n\pi/\int_a^b\sqrt{w/p}\bigr)^2$ | B | ode:sl-zero-spacing、プリューファー変換（ode:sec-sl-oscillation）、比較定理、3p | 正しい **済（2026-12-22、ode:sl-eigenvalue-asymptotics）** |
 | SL4 | L319 問題の解 | $\sum\lambda_n^{-1}=\int G(x,x)\,dx$（マーサー） | B | ode:sl-expansion、ode:green-function、ディニの定理、2p | 正しい（全固有値が正の場合。この問題では成り立つ）。別解なので A ではない |
 
 ### 04-ordinary-differential-equations/02-stability-boundary/04-eigenfunction-expansion.html
@@ -156,7 +156,7 @@
 | SI3 | L83 同 | 切断の最大作用素 $T^*$ の評価（コトラーの不等式 $T^*f\le C(M(Tf)+Mf)$） | B | four:si-cz-bounds、four:maximal-lp、3p | 正しい（核の滑らかさの仮定つき） **済（2026-12-22、コトラーの不等式（10-maximal-singular-integrals））** |
 | SI4 | L179 斉次核の hypcheck | $\Omega\in C^1$ はディニ型の条件に弱められる | B | Step 1–2 の書き直し、1p | 正しい。A ではない |
 | SI5 | L186 斉次核の補足 | 奇の $\Omega\in L^1(\sigma)$ なら回転法で $L^p$ 有界 | B | four:ht-lp、four:si-polar、2p | 正しい |
-| SI6 | L190 同 | $\Omega\in\mathcal{H}_k$ なら $m=\gamma_k\Omega(\xi')$、$\gamma_k=(-i)^k\pi^{n/2}\Gamma(\frac k2)/\Gamma(\frac{k+n}{2})$ | B | 球面調和関数（GS7 と共通）、ファンク–ヘッケ、4p | 正しい（$k=1$, $n=1$ で $-i\pi\,\mathrm{sgn}$ と合う） |
+| SI6 | L190 同 | $\Omega\in\mathcal{H}_k$ なら $m=\gamma_k\Omega(\xi')$、$\gamma_k=(-i)^k\pi^{n/2}\Gamma(\frac k2)/\Gamma(\frac{k+n}{2})$ | B | 球面調和関数（GS7 と共通）、ファンク–ヘッケ、4p | 正しい（$k=1$, $n=1$ で $-i\pi\,\mathrm{sgn}$ と合う） **済（2026-12-22、gl:harmonic-kernel-multiplier（a.e. の等式））** |
 | SI7 | L230 リース変換の hypcheck | 共役ポアソン核の極限から乗数を求める別の計算 | D | 別解の紹介 | — |
 | SI8 | L237 リース変換の補足 | $f\in H^1\iff R_jf\in L^1$（フェファーマン–スタイン） | C | ハーディ空間の系列 | 正しい |
 | SI9 | L239 同 | 平行移動・拡大と可換で回転についてベクトルとして変換する組はリース変換の定数倍だけ | B | CJ2 の $n$ 次元版、2p | 正しい |
@@ -318,10 +318,10 @@
 | EH10 | 05 L201 同 | 楕円型作用素はパラメトリクスをもつ | B | 凍結係数、4p | 正しい |
 | EH11 | 06-spectral-theory L95 補足 | 楕円性を保つ変形で指数は不変。閉リーマン面のコーシー–リーマン作用素の指数（リーマン–ロッホ）。境界にはロパチンスキー–シャピロ条件 | B／C | 指数の不変性は B（EH9）、リーマン–ロッホと境界は C | 正しい |
 | EH12 | 06 L97 同 | アティヤ–シンガーの指数定理 | C | — | 正しい |
-| EH13 | 06 L192 スペクトル分解の補足 | ワイルの漸近公式 $N(\lambda)\sim(2\pi)^{-n}\omega_n\operatorname{vol}(M)\lambda^{n/2}$ | B | ミニマックス＋ディリクレ–ノイマンの挟み込み、またはトーラスとの比較、5p | 正しい |
+| EH13 | 06 L192 スペクトル分解の補足 | ワイルの漸近公式 $N(\lambda)\sim(2\pi)^{-n}\omega_n\operatorname{vol}(M)\lambda^{n/2}$ | B | ミニマックス＋ディリクレ–ノイマンの挟み込み、またはトーラスとの比較、5p | 正しい **済（2026-12-22、ワイルの漸近公式（02-elliptic-hodge/15-weyl-law））** |
 | EH14 | 06 L192 同 | 等長でないのに同じスペクトルをもつ 16 次元平坦トーラス（ミルナー） | C／D | 偶ユニモジュラー格子 $E_8\oplus E_8$ と $D_{16}^+$ | 正しい |
 | ES1 | 07-spectral-examples L41 hypcheck | 補間で、すべての $s\ge0$ で $H^s$ ノルムが固有値の重みで表される | B | 複素補間、3p | 正しい。範囲の注記で A ではない |
-| ES2 | 07 L138 球面調和関数の補足 | $S^n$ の固有値 $l(l+n-1)$、固有空間の次元 $\binom{n+l}{n}-\binom{n+l-2}{n}$ | B | $S^2$ の補題の一般化、2p | 正しい（確かめた） |
+| ES2 | 07 L138 球面調和関数の補足 | $S^n$ の固有値 $l(l+n-1)$、固有空間の次元 $\binom{n+l}{n}-\binom{n+l-2}{n}$ | B | $S^2$ の補題の一般化、2p | 正しい（確かめた） **済（2026-12-22、S^n の球面調和関数（17-spherical-harmonics-higher））** |
 | ES3 | 07 L185 補足 | リヒネロヴィッツ $\lambda_1\ge nK$、チーガーの不等式 $\lambda_1\ge h^2/4$ | B | ボホナーの公式 3p。チーガーは余面積が要り C 寄り | 正しい |
 | ES4 | 07 L210 本文（命題の後） | 平坦トーラスではホッジのラプラシアンは係数ごと、$\mathcal{H}^k$ は定数係数の形式 | B（解決済み） | **09-hodge-consequences の gl:torus-harmonic-forms で証明されている**。「ここでは証明しない」を \see{gl:torus-harmonic-forms} に替えるだけ | 正しい |
 | HO1 | 08-hodge-theorem L124 補足 | グリーン関数は対角線の近くでニュートン・ポテンシャルと同じ特異性をもつ | C | パラメトリクス（擬微分） | 正しい |
@@ -335,7 +335,7 @@
 | HC4 | 09 L119 同 | ガウス–ボネ–チャーン、アティヤ–シンガー | C | — | 正しい |
 | HC5 | 09 L185 例の補足 | リッチ曲率が正なら $b_1=0$（ボホナーの方法） | B | ボホナーの公式、3p | 正しい |
 | HC6 | 09 L187 同 | 閉リーマン面の調和 1 形式 ↔ 正則 1 形式（$h\mapsto h+i\star h$） | B | 1–2p | 正しい |
-| HS1 | 10-heat-semigroup L195 補足 | ワイルの公式 $\lambda_j\sim c_n\operatorname{vol}^{-2/n}j^{2/n}$ | B | EH13 と同じ | 正しい（定数も EH13 と合う） |
+| HS1 | 10-heat-semigroup L195 補足 | ワイルの公式 $\lambda_j\sim c_n\operatorname{vol}^{-2/n}j^{2/n}$ | B | EH13 と同じ | 正しい（定数も EH13 と合う） **済（2026-12-22、ワイルの漸近公式（15-weyl-law））** |
 | HS2 | 10 L197 同 | ヘルマンダーの評価 $\sup|\varphi_j|\le C\lambda_j^{(n-1)/4}$ | C | 擬微分・波動群 | 正しい |
 | HS3 | 10 L238 熱方程式の hypcheck | $\mathbb{R}^n$ では初期値 0 から 0 でない解（ティホノフ） | B | HE2 と同じ、2–3p | 正しい。$\mathbb{R}^n$ の話で、この定理の仮定の必要性の根拠ではない |
 | HK1 | 11-heat-kernel L74 補足 | 非コンパクトな完備多様体の熱核は、コンパクト領域の熱核の極限として作る | C | — | 正しい |
@@ -347,7 +347,7 @@
 | HA3 | 12 L139 補足 | セルバーグのトレース公式、ゼータ関数、解析的捩率 | C | — | 正しい |
 | HA4 | 12 L146–155 `::: fact` gl:heat-asymptotic-expansion | ミナクシサンドラム–プレイエルの展開 $\operatorname{tr}K_t(x,x)\sim(4\pi t)^{-n/2}\sum t^i\operatorname{tr}a_i$、$a_1=\tau/6$ | C | パラメトリクス構成、10p 程度 | 正しい。定理の証明では使われず、補足と例だけが依存 |
 | HA5 | 12 L159 例（剰余は省く） | $S^2$ で $Z(t)=\frac1t+\frac13+O(t)$（オイラー–マクローリン） | **A1** | 例の結論が剰余の評価に依存。オイラー–マクローリンの剰余、0.5p | 正しい（式を確かめた）。**済（2026-11-13、gl:sphere-heat-trace）** |
-| HA6 | 12 L163 補足 | 熱トレースとカラマタのタウバー型定理からワイルの公式 | B | HA4 を認めたうえでカラマタ、3p | 正しい（定数は EH13 と一致） |
+| HA6 | 12 L163 補足 | 熱トレースとカラマタのタウバー型定理からワイルの公式 | B | HA4 を認めたうえでカラマタ、3p | 正しい（定数は EH13 と一致） **済（2026-12-22、カラマタのタウバー型定理と熱トレース（16-heat-trace-tauberian））** |
 | HA7 | 12 L169 同 | 熱核によるガウス–ボネ（$\sum(-1)^k\operatorname{tr}a_1^{(k)}=\tau$）、ゲッツラーの方法 | C | HA4 に依存 | 正しい（$\tau/6+2\tau/3+\tau/6=\tau$ を確かめた） |
 
 ---
