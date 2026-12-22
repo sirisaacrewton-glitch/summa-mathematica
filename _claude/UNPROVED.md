@@ -764,37 +764,37 @@
 | CS3 | 02 | 2^I の可算鎖条件 | C | **済（2026-12-22、（補足内））** |
 | CS4 | 02 | ハーン–マズルキェヴィチ | C | **済（2026-12-22、top:hahn-mazurkiewicz）** |
 | CS6 | 02 | 準成分と連結成分 | B | **済（2026-12-22、top:quasi-component, top:quasi-components-components）** |
-| PM1 | 03 | 距離空間の完全像の距離化可能性 | C |  |
+| PM1 | 03 | 距離空間の完全像の距離化可能性 | C | **済（2026-12-22、top:perfect-image-metrizable-general）** |
 | PM2 | 03 | 完全写像とパラコンパクト性 | B | **済（2026-12-22、top:perfect-locally-finite, top:perfect-paracompact）** |
 | PM3 | 03 | 固有写像と一点コンパクト化 | B | **済（2026-12-22、top:proper-one-point）** |
 | QP1 | 04 | 完全写像の任意個の積（別ページ候補）/ QP2 C コンパクト生成空間 | B | **済（2026-12-22、top:perfect-ultrafilter, top:perfect-product）** |
 | QP3 | 04 | 距離的錐 | B | **済（2026-11-15）** |
 | QP4 | 04 | −×Z が左随伴になる条件 | C |  |
 | QP5 | 04 | 小山の注意 | D |  |
-| CC1 | 05 | 可算コンパクト空間の積の反例 | C |  |
+| CC1 | 05 | 可算コンパクト空間の積の反例 | C | **済（2026-12-22、top:beta-n-many-accumulation, top:novak-terasaka）** |
 | CC2 | 05 | 点列コンパクトの可算積 | B | **済（2026-12-22、top:pres-countable-products への参照）** |
 | CC3 | 05 | 可算コンパクトな距離空間（筋道のみ）/ CC4 D Mrówka | B | **済（2026-12-22、top:prob-cc-metric）** |
-| BN1 | 06 | ポスピシルの定理 | C |  |
+| BN1 | 06 | ポスピシルの定理 | C | **済（2026-12-22、top:independent-family-kappa, top:pospisil）** |
 | BN2 | 06 | パロヴィチェンコの定理と独立性 | C |  |
 | BN3 | 06 | 独立な族と強制法 | D |  |
 | BN4 | 06 | 超フィルターの空間との同一視 | D |  |
 | R1 | 07 | ℚ の順序位相は通常の位相 | **A** | **済（2026-11-15）** |
 | R2 | 07 | 距離化可能性は外せない | B | **済（2026-11-15）** |
 | R3 | 07 | 選択公理は不要 | B | **済（2026-11-15）** |
-| R4 | 07 | アレクサンドロフ–ウリゾーンの定理 | C |  |
-| M1 | 08 | 台の局所有限性を仮定しない 1 の分割 | C |  |
+| R4 | 07 | アレクサンドロフ–ウリゾーンの定理 | C | **済（2026-12-22、top:alexandrov-urysohn-nn, top:irrationals-nn への参照）** |
+| M1 | 08 | 台の局所有限性を仮定しない 1 の分割 | C | **済（2026-12-22、top:weak-partition-of-unity, top:weak-partition-sup, top:weak-partition-refinement, top:we）** |
 | M2 | 08 | Michael 1953 | D |  |
-| S1 | 09 | マイケルの選択定理の逆 | C |  |
+| S1 | 09 | マイケルの選択定理の逆 | C | **済（2026-12-22、top:ell-one-banach, top:michael-selection-converse）** |
 | S2 | 09 | ほかの選択定理 | C |  |
 | S3 | 09 | 平方根の多価写像 | B | **済（2026-11-15）** |
 | S4 | 09 | バートル–グレイヴス | B | **済（2026-11-15）** |
 | S5 | 09 | Michael 1956 | D |  |
-| PT1 | 10 | 可算コンパクト空間の直積の反例 | C | |
+| PT1 | 10 | 可算コンパクト空間の直積の反例 | C | **済（2026-12-22、top:novak-terasaka（fact top:fact-countably-compact-product の文と 10 の注 12 を書き換え））** |
 | PT2 | 10 | 可算コンパクト×コンパクト | B | **済（2026-12-22、top:countably-compact-times-compact）** |
 | PT3 | 10 | HMP | C | **済（2026-12-22、top:fact-hmp）** |
 | PT4 | 10 | マイケルの閉写像 | C |  |
-| PT5 | 10 | 森田–花井–ストーン | C |  |
-| PT6 | 10 | 完全写像とチェック完備 | C |  |
+| PT5 | 10 | 森田–花井–ストーン | C | **一部（2026-12-22、完全写像の場合 top:perfect-image-metrizable-general。一般の閉写像の形は未証明）** |
+| PT6 | 10 | 完全写像とチェック完備 | C | **済（2026-12-22、top:perfect-beta-preimage, top:perfect-cech-complete, top:perfect-complete-metric-image）** |
 | PT7 | 10 | 反射的部分圏 | B | **済（2026-11-15）** |
 | OC1 | 11 | グリックスバーグ | C |  |
 | OC2 | 11 | クラトフスキーの 14 集合定理 | B | **済（2026-12-22、top:kuratowski-14）** |
