@@ -289,12 +289,12 @@
 |---|---|---|---|---|---|
 | GS1 | 01-riemannian-measure L94 補足 | 部分多様体のリーマン測度は $n$ 次元ハウスドルフ測度 | C | 幾何的測度論 | 正しい |
 | GS2 | 02-divergence-green L98 発散定理の hypcheck | 角のある領域やリプシッツ領域でも発散定理が成り立つ | C | 幾何的測度論 | 正しい。必要性の根拠ではないので A ではない |
-| GS3 | 02 L105 補足 | ガフニーの定理（完備で $|X|,\operatorname{div}X\in L^1$ なら $\int\operatorname{div}X=0$） | B | 切り落とし関数、2p | 正しい |
+| GS3 | 02 L105 補足 | ガフニーの定理（完備で $|X|,\operatorname{div}X\in L^1$ なら $\int\operatorname{div}X=0$） | B | 切り落とし関数、2p | 正しい **済（2026-12-22、gl:gaffney-theorem）** |
 | GS4 | 03-sobolev-manifolds L86 補足 | 双リプシッツ同相写像は $W^{1,p}$ を保つ | B | ラデマッハーの定理（未）、3p | 正しい **済（2026-12-22、gl:bilipschitz-sobolev（補題 gl:bl-measure, gl:bl-weak-derivative））** |
 | GS5 | 03 L88 同 | 滑らかな座標変換は $H^s$ を保つ（非整数の $s$） | B | ガリアルド・ノルムまたは補間、3p | 正しい **済（2026-12-22、gl:fs-diffeo-invariance（ほかに gl:fs-gagliardo, gl:fs-derivative-step, gl:fs-multip）** |
 | GS6 | 03 L176 同 | 閉多様体では共変微分によるノルムが $\|\cdot\|_{k,p}$ と同値 | B | 2p | 正しい |
-| GS7 | 03 L178 同（細部は省く） | 境界つき領域での $W^{k,p}$ の定義と座標によらないこと。境界まで滑らかな関数の稠密性・トレース | B | fa:extension-theorem、fa:smooth-up-to-boundary の多様体版、3p | 正しい |
-| GS8 | 03 L243 同 | 完備な非コンパクト多様体では $W^{1,p}$ で $C_c^\infty$ が稠密 | B | 2p | 正しい |
+| GS7 | 03 L178 同（細部は省く） | 境界つき領域での $W^{k,p}$ の定義と座標によらないこと。境界まで滑らかな関数の稠密性・トレース | B | fa:extension-theorem、fa:smooth-up-to-boundary の多様体版、3p | 正しい **済（2026-12-22、gl:boundary-sobolev-extension, gl:boundary-trace, gl:boundary-trace-kernel）** |
+| GS8 | 03 L243 同 | 完備な非コンパクト多様体では $W^{1,p}$ で $C_c^\infty$ が稠密 | B | 2p | 正しい **済（2026-12-22、gl:complete-w1p-density）** |
 | GS9 | 04-sobolev-sections L130 補足 | 微分作用素は $H^{s+k}\to H^s$ で有界（非整数の $s$） | B | GS5、2p | 正しい **済（2026-12-22、gl:differential-operator-fractional（ほかに gl:fractional-sobolev-sections, gl:fract）** |
 | GS10 | 05-negative-sobolev-torus L162 補足 | $H^{-k}(T^n)$ はフーリエ係数で特徴づけられる（詳細は省く） | B | リースの表現定理、1p | 正しい **済（2026-12-22、gl:torus-negative-sobolev）** |
 | GS11 | 06-embeddings L115 補足 | $\log\log$ の例は $W^{1,n}(M)$ に入るが非有界 | B | FI4 と同じ、0.5p | 正しい **済（2026-12-22、four:fi-loglog, gl:sm-localization.2 への参照）** |
@@ -310,10 +310,10 @@
 | EH2 | 02-ellipticity L101 補足 | $d+\delta$ はアティヤ–シンガーの最も簡単な例 | D | 位置づけの注記 | — |
 | EH3 | 02 L211 hypcheck（定数係数） | 変数係数でも、波束を使えば評価から楕円性が従う | B | gl:frozen-coefficients 系、2–3p | 正しい。必要性の根拠ではないので A ではない **済（2026-12-22、gl:estimate-implies-elliptic）** |
 | EH4 | 02 L219 補足 | 双曲型作用素の特異性の伝播 | C | 擬微分作用素・波面集合 | 正しい |
-| EH5 | 04-elliptic-estimate L107 hypcheck（閉多様体） | 境界がある場合の境界条件つきの評価 | C | 境界値問題の系列 | 範囲の注記 |
+| EH5 | 04-elliptic-estimate L107 hypcheck（閉多様体） | 境界がある場合の境界条件つきの評価 | C | 境界値問題の系列 | 範囲の注記 **一部（2026-12-22、ディリクレ条件の Δ+c は gl:dp-boundary-regularity。一般の境界条件・高階は未証明）** |
 | EH6 | 04 L116 補足 | 強楕円型作用素のガルディングの不等式（一般形）。ヘルダー空間での同じ形の評価（シャウダー） | B | gl:elliptic-estimate、凍結係数、フーリエ、3p（シャウダーは SI12） | 正しい **済（2026-12-22、gl:garding-inequality（ほかに gl:strongly-elliptic, gl:gd-pairing, gl:gd-local, 系 gl）** |
-| EH7 | 05-weak-regularity L115 hypcheck（$u\in L^2$） | $u\in H^{-m}$ から出発しても正則性が出る | B | 切断の負の階数のソボレフ空間を定める、2p | 正しい。範囲の注記で A ではない |
-| EH8 | 05 L122 補足 | 境界つき領域での境界までの正則性 | C | 境界値問題の系列 | 正しい |
+| EH7 | 05-weak-regularity L115 hypcheck（$u\in L^2$） | $u\in H^{-m}$ から出発しても正則性が出る | B | 切断の負の階数のソボレフ空間を定める、2p | 正しい。範囲の注記で A ではない **済（2026-12-22、gl:elliptic-regularity-negative）** |
+| EH8 | 05 L122 補足 | 境界つき領域での境界までの正則性 | C | 境界値問題の系列 | 正しい **一部（2026-12-22、ディリクレ条件の Δ+c は gl:dp-smooth-up-to-boundary。一般の境界条件・高階は未証明）** |
 | EH9 | 05 L199 補足 | 指数は主表象だけで決まる | B | パラメトリクス、フレドホルム指数の安定性、4p | 正しい **済（2026-12-22、fa:fr-elliptic-lower-order への参照）** |
 | EH10 | 05 L201 同 | 楕円型作用素はパラメトリクスをもつ | B | 凍結係数、4p | 正しい **済（2026-12-22、gl:elliptic-parametrix（系「平滑化作用素を剰余とするパラメトリックス」））** |
 | EH11 | 06-spectral-theory L95 補足 | 楕円性を保つ変形で指数は不変。閉リーマン面のコーシー–リーマン作用素の指数（リーマン–ロッホ）。境界にはロパチンスキー–シャピロ条件 | B／C | 指数の不変性は B（EH9）、リーマン–ロッホと境界は C | 正しい **済（2026-12-22、fa:fr-elliptic-lower-order, fa:fr-elliptic-homotopy への参照）** |
