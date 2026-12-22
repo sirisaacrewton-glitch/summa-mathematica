@@ -1622,3 +1622,124 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 07-combinatorics/02-graph-theory/04-coloring/05-four-colour.html ― 2026-12-22 ― 選択公理の判定：引用する平面グラフの結果の CC 依存を削除 → ZF
 - 07-combinatorics/02-graph-theory/04-coloring/06-exercises.html ― 2026-12-22 ― 選択公理の判定：graph:planar-edge-bound の CC 依存を削除 → ZF
 - 01-foundations/02-model-theory/05-linear-orders/05-decidability.html ― 2026-12-22 ― 選択公理の判定：受け手が勝つことの再帰的定義に合わせて ZF に
+- 05-geometry-topology/01-general-topology/04-properties/08-paracompactness.html ― 2026-12-22 ― 選択公理の判定：top:compact-exhaustion を 2 項に分け、2（第二可算の場合、開基の数え上げを固定）を ZF として証明を移した。top:second-countable-lch-paracompact の Step 1 はそれを引用する形に短縮。記法の AC 行を更新。
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/02-partitions-submanifolds.html ― 2026-12-22 ― 選択公理の判定：新しい補題 mfd:canonical-bump（有理数の球の固定した数え上げで決まる隆起関数、ZF）と mfd:finite-partition-of-unity（コンパクト集合の近くの有限個の開集合に従属する 1 の分割・コンパクト集合の滑らかなウリゾーン、ZF）を追加。mfd:manifold-topology.2 を ZF（top:compact-exhaustion.2）に、.3（可算アトラスの存在：CC、コンパクトなら有限アトラスで ZF）を追加。mfd:smooth-partition-of-unity の証明を、開基とアトラスの数え上げから三つ組で式で決める形に書き直し（DC 不要。CC は可算アトラスの存在と α(j) だけ）、項目 3（ZF になる条件）を追加。mfd:smooth-urysohn.2 を ZF に。AC 行・hypcheck 更新。問題 mfd:prob-ps-compact-embedding の解答の参照先を修正。
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/04-integration-stokes.html ― 2026-12-22 ― 選択公理の判定：積分の定義 2 を、台の近くで和が 1 の有限個の関数（mfd:finite-partition-of-unity）で定める形に変え、mfd:integral・mfd:integral-well-defined・mfd:stokes-theorem・mfd:stokes-corollaries を ZF に。orientable-equivalents の 2⇒3 は CC（コンパクトなら ZF）。AC 行・hypcheck 更新。
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/05-tangent-bundle.html ― 2026-12-22 ― 選択公理の判定：mfd:tangent-bundle-manifold の可算族を「開基 × 可算アトラス」の制限に変え、CC は可算アトラスの存在だけ（可算アトラスが与えられていれば・コンパクトなら ZF）と明記、hypcheck 追加。mfd:vector-field-derivation を ZF に（隆起関数は点ごとの存在だけ、値は選び方によらない）。余接束の文言を合わせた。
+- 02-algebra/03-commutative-algebra/01-basics/03-prime-maximal.html ― 2026-12-22 ― 選択公理の判定：可算な環の極大イデアル（ring:maximal-ideal-countable、ZF。数え上げの順に元を足す構成、S と交わらない極大イデアル一般、A/I 有限の場合）と可算な環の例（ring:countable-ring-examples）を追加。記法の欄と nonunit-in-maximal（hypcheck 新設）・local-ring-criterion・maximal-disjoint-prime・nilradical・radical-properties・jacobson-radical の hypcheck に「A が可算なら ZF」を追記。
+- 02-algebra/03-commutative-algebra/02-localization-noetherian/01-local-properties.html ― 2026-12-22 ― 選択公理の判定：記法の欄、ring:local-properties と ring:nakayama の hypcheck に「A が可算なら ZF（M は可算でなくてよい）」、A_p では非単元が直接わかることを追記。
+- 02-algebra/03-commutative-algebra/03-integral-valuation/03-valuation-rings.html ― 2026-12-22 ― 選択公理の判定：ring:dvr-characterization の hypcheck を詳しくし（Step 4 の local-ring-criterion.2、Step 5 の nilradical を明記）、A が可算なら ZF である理由（3 項目。昇鎖条件⇒有限生成を数え上げで最初の元をとって DC なしに示す議論を含む）を追加。記法の欄も更新。
+- 02-algebra/03-commutative-algebra/05-dedekind-domains/01-dedekind.html ― 2026-12-22 ― 選択公理の判定：記法の欄を「A が可算なら全部 ZF」に。dedekind-local・invertible-properties・invertible-local・dedekind-invertible・dedekind-factorization・dedekind-ideal-arithmetic・class-group-pid・z-sqrt-minus-5-dedekind に hypcheck を新設。invertible-properties.3 は局所環の非単元が極大イデアルに属すること（local-ring-criterion.2、AC）を暗に使っていたので Step 3 に明記し（AC）を付けた。z-sqrt-minus-5-dedekind の（AC）を外した（ZF）。
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/02-prime-decomposition.html ― 2026-12-22 ― 選択公理の判定：O_K は可算なので引用するデデキント環の定理が ZF。integers-dedekind・ideal-norm-multiplicative・fundamental-identity・kummer-dedekind・finitely-many-ramified の（AC）を外し、hypcheck を新設・更新。記法の欄を「使わない（ZF）」に。
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/06-class-group.html ― 2026-12-22 ― 選択公理の判定：鳩の巣原理による評価 nt:small-norm-pigeonhole（ZF、測度なし。H_K = ∏_i Σ_j |σ_i(ω_j)|）を追加し、class-group-finite の 2（類群の有限性）をそれで証明し直して ZF に。1・3（ミンコフスキーの評価 C_K）は（CC）、class-number-examples も（AC）→（CC）。記法の欄とページ末の hypcheck を更新。
+- 05-geometry-topology/06-lie-groups/02-lie-groups/02-lie-algebras.html ― 2026-12-22 ― 選択公理の判定：DC を削除。左不変ベクトル場は接束を通して可算選択公理（G コンパクト／可算アトラス所与なら ZF）、lie:related-fields は ZF
+- 05-geometry-topology/06-lie-groups/02-lie-groups/03-exponential.html ― 2026-12-22 ― 選択公理の判定：DC を削除。接束を通した可算選択公理のみ（G コンパクトなら ZF）
+- 05-geometry-topology/06-lie-groups/02-lie-groups/04-closed-subgroups.html ― 2026-12-22 ― 選択公理の判定：DC を削除。接束を通した可算選択公理のみ（G コンパクトなら ZF）
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/01-compact-lie-groups.html ― 2026-12-22 ― 選択公理の判定：接束は G コンパクトで ZF。DC はピーター–ワイルとハール測度からのみ
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/02-tori.html ― 2026-12-22 ― 選択公理の判定：指数写像の接束依存はコンパクト群で ZF と注記
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/03-maximal-tori.html ― 2026-12-22 ― 選択公理の判定：接束 ZF（コンパクト）、測地線・ホップ–リノウの vector-field-derivation 経由の DC を削除
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/04-weyl-group.html ― 2026-12-22 ― 選択公理の判定：接束は G コンパクトで ZF（DC・CC はハール測度・ピーター–ワイルから）
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/05-roots.html ― 2026-12-22 ― 選択公理の判定：接束は G コンパクトで ZF（DC・CC はハール測度から）
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/06-integration-formula.html ― 2026-12-22 ― 選択公理の判定：積分は ZF、1 の分割は有限個で ZF（lie:product-integration の引用を mfd:finite-partition-of-unity.1 に）、写像度の積分表示は top-de-rham 経由と追記
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/07-character-formula.html ― 2026-12-22 ― 選択公理の判定：接束は G コンパクトで ZF
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/08-exercises.html ― 2026-12-22 ― 選択公理の判定：接束は G コンパクトで ZF
+- 05-geometry-topology/04-manifolds/05-transversality/02-transversality-theorem.html ― 2026-12-22 ― 選択公理の判定：ZF（vector-field-derivation が ZF に）
+- 05-geometry-topology/04-manifolds/05-transversality/03-one-manifolds.html ― 2026-12-22 ― 選択公理の判定：DC を削除。one-manifold-length 以降は可算選択公理（L コンパクトなら ZF）、boundary-sign-sum は ZF
+- 05-geometry-topology/04-manifolds/05-transversality/05-oriented-degree.html ― 2026-12-22 ― 選択公理の判定：積分・ストークス・コンパクトな D の smooth-urysohn.1 は ZF。依存は top-de-rham 経由のみ
+- 05-geometry-topology/02-algebraic-topology/05-characteristic-classes/06-pontryagin.html ― 2026-12-22 ― 選択公理の判定：接束の CC に「M コンパクトなら ZF」を追記
+- 05-geometry-topology/04-manifolds/03-fiber-bundles/04-reduction.html ― 2026-12-22 ― 選択公理の判定：DC を削除。fiber-metric-existence は可算選択公理（M コンパクトなら ZF）、O(k) 還元も CC のみ
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/03-forms-on-manifolds.html ― 2026-12-22 ― 選択公理の判定：ZF（Step 3 は閉包がコンパクトな W' で smooth-urysohn.1、Step 4 は .2。一行注記を追加）
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/06-flows-lie-derivative.html ― 2026-12-22 ― 選択公理の判定：ZF（cartan-formula Step 3 の引用を smooth-urysohn.2 に）
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/10-exercises.html ― 2026-12-22 ― 選択公理の判定：積分・ストークス・カルタン・ex-wh-3 は ZF、ex-ds-3 のみ可算選択公理
+- 05-geometry-topology/04-manifolds/04-de-rham/01-de-rham-theorem.html ― 2026-12-22 ― 選択公理の判定：DC を削除。一般化 MV・MV は smooth-partition-of-unity.2 経由の CC、良い被覆も CC のみ
+- 05-geometry-topology/04-manifolds/04-de-rham/03-integration.html ― 2026-12-22 ― 選択公理の判定：良い被覆経由の DC を削除（CC のみ）
+- 05-geometry-topology/04-manifolds/06-morse-theory/03-handles.html ― 2026-12-22 ― 選択公理の判定：DC を削除。gradient-like-field 以降は CC、smooth-urysohn.1 はコンパクトな K で ZF
+- 05-geometry-topology/04-manifolds/06-morse-theory/04-morse-inequalities.html ― 2026-12-22 ― 選択公理の判定：DC を削除（CC のみ）
+- 05-geometry-topology/01-general-topology/03-function-spaces/05-ascoli-general.html ― 2026-12-22 ― 選択公理の判定：引用を top:compact-exhaustion.1（DC）に絞り、第二可算なら co-metrizable は ZF と追記
+- 05-geometry-topology/05-differential-geometry/03-riemannian/01-riemannian-metrics.html ― 2026-12-22 ― 選択公理の判定：リーマン計量の存在を DC＋可算選択 → 可算選択のみ（コンパクトなら ZF）
+- 05-geometry-topology/05-differential-geometry/03-riemannian/02-connections.html ― 2026-12-22 ― 選択公理の判定：接続・計量接続の存在を DC＋可算選択 → 可算選択のみ（コンパクトなら ZF）
+- 05-geometry-topology/05-differential-geometry/03-riemannian/03-levi-civita.html ― 2026-12-22 ― 選択公理の判定：ZF（リー括弧が ZF になったため）
+- 05-geometry-topology/05-differential-geometry/03-riemannian/04-curvature.html ― 2026-12-22 ― 選択公理の判定：ZF
+- 05-geometry-topology/05-differential-geometry/03-riemannian/05-geodesics.html ― 2026-12-22 ― 選択公理の判定：DC 削除。測地流以降は TM の可微分構造を通して可算選択（可算アトラスが与えられた M・コンパクトな M では ZF）
+- 05-geometry-topology/05-differential-geometry/03-riemannian/06-hodge.html ― 2026-12-22 ― 選択公理の判定：ZF（積分・カルタンの公式が ZF）
+- 05-geometry-topology/05-differential-geometry/03-riemannian/07-convex-neighborhoods.html ― 2026-12-22 ― 選択公理の判定：DC 削除。良い被覆の Step 2・補助計量・指数写像で可算選択
+- 05-geometry-topology/05-differential-geometry/03-riemannian/08-exercises.html ― 2026-12-22 ― 選択公理の判定：DC 削除。具体例は ZF、一般の M の ex-cx-1 は可算選択
+- 05-geometry-topology/05-differential-geometry/06-connections-chern-weil/01-bundle-curvature.html ― 2026-12-22 ― 選択公理の判定：DC 削除。接続の存在・コサイクルで可算選択、曲率は ZF
+- 05-geometry-topology/05-differential-geometry/06-connections-chern-weil/02-principal-connections.html ― 2026-12-22 ― 選択公理の判定：DC 削除。接続の存在・フレーム束で可算選択、構造方程式は ZF
+- 05-geometry-topology/05-differential-geometry/06-connections-chern-weil/03-chern-weil.html ― 2026-12-22 ― 選択公理の判定：DC 削除。接続の存在・引き戻し束で可算選択、曲率形式は ZF
+- 05-geometry-topology/05-differential-geometry/06-connections-chern-weil/04-chern-forms.html ― 2026-12-22 ― 選択公理の判定：DC 削除。計量・接続の存在で可算選択、積分と同語反復束の例は ZF
+- 05-geometry-topology/05-differential-geometry/05-comparison-geometry/01-jacobi-fields.html ― 2026-12-22 ― 選択公理の判定：DC 削除。指数写像を使う結果のみ可算選択（TM）
+- 05-geometry-topology/05-differential-geometry/05-comparison-geometry/04-cartan-hadamard.html ― 2026-12-22 ― 選択公理の判定：DC 削除。指数写像で可算選択（TM）
+- 05-geometry-topology/05-differential-geometry/05-comparison-geometry/05-rauch.html ― 2026-12-22 ― 選択公理の判定：DC 削除。指数補題・ラウホは ZF、指数写像を使う系は可算選択
+- 05-geometry-topology/05-differential-geometry/05-comparison-geometry/06-synge.html ― 2026-12-22 ― 選択公理の判定：ZF（M コンパクト）
+- 05-geometry-topology/05-differential-geometry/05-comparison-geometry/07-exercises.html ― 2026-12-22 ― 選択公理の判定：DC 削除。測地線の存在で可算選択、具体例・コンパクトなら ZF
+- 05-geometry-topology/05-differential-geometry/04-symplectic/02-symplectic-manifolds.html ― 2026-12-22 ― 選択公理の判定：DC 削除。積分・カルタンは ZF、余接束の標準形式は可算選択
+- 05-geometry-topology/05-differential-geometry/04-symplectic/03-darboux.html ― 2026-12-22 ― 選択公理の判定：ZF
+- 05-geometry-topology/05-differential-geometry/04-symplectic/04-kahler.html ― 2026-12-22 ― 選択公理の判定：DC 削除。計量の存在で可算選択（コンパクトなら ZF）、積分は ZF
+- 05-geometry-topology/05-differential-geometry/04-symplectic/05-exercises.html ― 2026-12-22 ― 選択公理の判定：DC 削除。ex-ssm-3 のみ可算選択、他は ZF
+- 06-applied-mathematics/02-mathematical-physics/03-relativity/04-lorentzian-geometry.html ― 2026-12-22 ― 選択公理の判定：ZF（リー括弧が ZF になったため DC・可算選択を削除）
+- 06-applied-mathematics/02-mathematical-physics/03-relativity/05-einstein-equations.html ― 2026-12-22 ― 選択公理の判定：ZF（リー括弧が ZF になったため DC・可算選択を削除）
+- 06-applied-mathematics/02-mathematical-physics/03-relativity/06-schwarzschild.html ― 2026-12-22 ― 選択公理の判定：ZF（リー括弧が ZF になったため DC・可算選択を削除）
+- 06-applied-mathematics/02-mathematical-physics/03-relativity/07-exercises.html ― 2026-12-22 ― 選択公理の判定：ZF（リー括弧が ZF になったため DC・可算選択を削除）
+- 04-analysis/06-harmonic-analysis/04-groups/12-radon-haar-complements.html ― 2026-12-22 ― 選択公理の判定：mfd:integral を ZF に更新（記法の節と four:rc-lie-haar の hypcheck）。DC+CC は four:hm-existence-uniqueness・表現定理などを通して残る。
+- 04-analysis/02-complex-analysis/04-riemann-surfaces/02-differentials.html ― 2026-12-22 ― 選択公理の判定：ストークスの定理が ZF になり、ページ全体が ZF。
+- 04-analysis/02-complex-analysis/04-riemann-surfaces/03-harmonic-differentials.html ― 2026-12-22 ― 選択公理の判定：DC+CC はホッジの定理を通してだけ。共形計量の存在は一般に CC、コンパクトな X では ZF（Step 1 に一行の注）。
+- 04-analysis/02-complex-analysis/04-riemann-surfaces/04-riemann-roch.html ― 2026-12-22 ― 選択公理の判定：mfd:smooth-urysohn.1 はコンパクト集合で ZF。DC+CC はホッジの定理を通してだけ。
+- 04-analysis/02-complex-analysis/04-riemann-surfaces/05-abel-theorem.html ― 2026-12-22 ― 選択公理の判定：同上。
+- 04-analysis/09-global-analysis/01-integration-sobolev/01-riemannian-measure.html ― 2026-12-22 ― 選択公理の判定：DC を削除。正則性の CC だけ。rm-integral-formulas・rm-sphere-measure（S^{n-1} はコンパクト）は ZF。
+- 04-analysis/09-global-analysis/01-integration-sobolev/02-divergence-green.html ― 2026-12-22 ― 選択公理の判定：ZF（測度論の CC を除く）。発散定理 Step 2 に finite-partition-of-unity で足りるとの注。
+- 04-analysis/09-global-analysis/01-integration-sobolev/03-sobolev-manifolds.html ― 2026-12-22 ― 選択公理の判定：局所化のデータの 1 の分割は ZF（M コンパクト・有限被覆）。DC を削除。
+- 04-analysis/09-global-analysis/01-integration-sobolev/04-sobolev-sections.html ― 2026-12-22 ― 選択公理の判定：同上、ZF。
+- 04-analysis/09-global-analysis/01-integration-sobolev/05-negative-sobolev-torus.html ― 2026-12-22 ― 選択公理の判定：DC を削除、ZF。
+- 04-analysis/09-global-analysis/02-elliptic-hodge/03-frozen-coefficients.html ― 2026-12-22 ― 選択公理の判定：ZF（測度論・関数解析を除く）。
+- 04-analysis/09-global-analysis/02-elliptic-hodge/04-elliptic-estimate.html ― 2026-12-22 ― 選択公理の判定：ZF（Step 1 の 1 の分割は有限被覆）。
+- 04-analysis/09-global-analysis/02-elliptic-hodge/10-heat-semigroup.html ― 2026-12-22 ― 選択公理の判定：1 の分割・smooth-urysohn 由来の DC を削除。核の有限次元性・スペクトル分解の DC と像の閉性の CC は残る。
+- 04-analysis/09-global-analysis/02-elliptic-hodge/11-heat-kernel.html ― 2026-12-22 ― 選択公理の判定：同上（Step 2 のウリゾーンは A={y0} で ZF）。
+- 04-analysis/09-global-analysis/02-elliptic-hodge/15-weyl-law.html ― 2026-12-22 ― 選択公理の判定：1 の分割は ZF。固有関数基底を通した DC+CC だけ。
+- 04-analysis/09-global-analysis/02-elliptic-hodge/19-garding.html ― 2026-12-22 ― 選択公理の判定：ZF。ただし garding-solvability の 2 は fa:lax-milgram を通して CC。
+- 04-analysis/09-global-analysis/03-boundary-sobolev/02-boundary-sobolev.html ― 2026-12-22 ― 選択公理の判定：ZF。局所化のデータの存在の段落を、点ごとの選択なしに finite-partition-of-unity（K=D）で作る形に書き直し。
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/03-decomposition-inertia.html ― 2026-12-22 ― 選択公理の判定：全体を ZF に（O_K 可算でデデキント環の定理が ZF）。（AC）4 か所を外し、記法の欄と hypcheck を更新。
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/04-ramification-discriminant.html ― 2026-12-22 ― 選択公理の判定：ZF に。（AC）2 か所を外す。有限体のトレース形式の非退化性は Ω を R_i 自身に置き換えて AC 不要と hypcheck に記載。
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/05-quadratic-cyclotomic.html ― 2026-12-22 ― 選択公理の判定：ZF に。（AC）4 か所を外す。
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/07-units.html ― 2026-12-22 ― 選択公理の判定：（AC）→（CC）3 か所（残る依存は凸体定理のルベーグ測度だけ。nt:class-group-finite.2 は ZF）。
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/01-places-adeles.html ― 2026-12-22 ― 選択公理の判定：分類 1・積公式は ZF、分類 2・3 は引用先で CC。∏O_v のコンパクト性をチコノフなしの ZF 議論（有限素点の正準な番号付け＋有限離散空間の可算直積の閉集合＋top:cantor-space-compact-zf）に。K_v の DVR 性は nt:local-decomposition（AC・DC）由来と明記。hypcheck に選択公理の項を追加。
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/02-ideles.html ― 2026-12-22 ― 選択公理の判定：nt:idele-class-compact・nt:s-unit-theorem を（AC）→（CC）（単数定理経由）、nt:ray-class-idele の（AC）を外す。∏U_v のコンパクト性は ZF。
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/03-galois-ideles.html ― 2026-12-22 ― 選択公理の判定：nt:places-galois-action と nt:idele-g-module を（CC）に（3 だけ（AC）：群コホモロジーの長完全列）。nt:cohomologically-trivial-open・nt:local-herbrand に（AC）を付けた（群コホモロジーの一般論 ha:group-cohomology-basic 経由）。ガロア拡大でのノルム＝共役の積は代数的閉体なしで示せる旨を hypcheck に。
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/04-first-inequality.html ― 2026-12-22 ― 選択公理の判定：nt:local-norms-idele-norm を（AC）→（CC）（w_v・β_v は正準に決まる）。他は（AC）のまま（シャピロの補題・群コホモロジー経由）。記法の欄と hypcheck を更新。
+- 03-number-theory/03-analytic-number-theory/03-dedekind-zeta/01-dedekind-zeta.html ― 2026-12-22 ― 選択公理の判定：ZF に（記法の欄）。
+- 03-number-theory/03-analytic-number-theory/03-dedekind-zeta/02-class-number-formula.html ― 2026-12-22 ― 選択公理の判定：ZF に。面積はジョルダン可測集合の体積で足りる（ルベーグ測度不要）と記法の欄・hypcheck に。
+- 02-algebra/03-commutative-algebra/05-dedekind-domains/06-counterexamples.html ― 2026-12-22 ― 選択公理の判定：ring:local-not-global は Z[√-5] が可算なので ZF と追記。
+- 02-algebra/03-commutative-algebra/05-dedekind-domains/03-prufer.html ― 2026-12-22 ― 選択公理の判定：A が可算なら局所的性質の部分は ZF と追記（ベールの判定法の部分は残る）。
+- 02-algebra/03-commutative-algebra/05-dedekind-domains/08-local-global.html ― 2026-12-22 ― 選択公理の判定：A が可算なら ZF の注を記法の欄と 2 つの hypcheck に追記（タグは不変）。
+- 02-algebra/03-commutative-algebra/05-dedekind-domains/04-classification.html ― 2026-12-22 ― 選択公理の判定：ring:z-sqrt-minus-5-dedekind が ZF である旨を追記。
+- 02-algebra/03-commutative-algebra/03-integral-valuation/01-integral-extensions.html ― 2026-12-22 ― 選択公理の判定：B が可算なら横たわり・上昇・縮約・下降定理は ZF と記法の欄に追記（タグは不変）。
+- 04-analysis/02-complex-analysis/04-riemann-surfaces/06-exercises.html ― 2026-12-22 ― 選択公理の判定：1 の分割由来の依存を削除。DC+CC はホッジの定理を通してだけ
+- 04-analysis/09-global-analysis/01-integration-sobolev/06-embeddings.html ― 2026-12-22 ― 選択公理の判定：局所化のデータの DC を削除（ZF）。測度論・完備性の CC のみ
+- 04-analysis/09-global-analysis/01-integration-sobolev/07-poincare-torus.html ― 2026-12-22 ― 選択公理の判定：局所化のデータの DC を削除。ポアンカレの不等式の背理法と完備性の CC のみ
+- 04-analysis/09-global-analysis/01-integration-sobolev/08-exercises.html ― 2026-12-22 ― 選択公理の判定：1 の分割の DC を削除（ZF）。測度論・完備性・poincare-manifold の CC のみ
+- 04-analysis/09-global-analysis/02-elliptic-hodge/01-principal-symbol.html ― 2026-12-22 ― 選択公理の判定：ZF（測度論・関数解析を除く）
+- 04-analysis/09-global-analysis/02-elliptic-hodge/02-ellipticity.html ― 2026-12-22 ― 選択公理の判定：ZF（測度論・関数解析を除く）
+- 04-analysis/09-global-analysis/02-elliptic-hodge/05-weak-regularity.html ― 2026-12-22 ― 選択公理の判定：1 の分割の DC を削除、elliptic-regularity は ZF。レリッヒの定理は DC でなく CC。核の有限次元性の DC・像の閉性の CC は残る
+- 04-analysis/09-global-analysis/02-elliptic-hodge/06-spectral-theory.html ― 2026-12-22 ― 選択公理の判定：1 の分割の DC を削除（核・スペクトル定理の DC と像の閉性の CC は残る）
+- 04-analysis/09-global-analysis/02-elliptic-hodge/08-hodge-theorem.html ― 2026-12-22 ― 選択公理の判定：同上
+- 04-analysis/09-global-analysis/02-elliptic-hodge/13-exercises.html ― 2026-12-22 ― 選択公理の判定：同上
+- 04-analysis/09-global-analysis/02-elliptic-hodge/18-bochner.html ― 2026-12-22 ― 選択公理の判定：1 の分割の DC を列挙から削除
+- 04-analysis/09-global-analysis/03-boundary-sobolev/04-negative-duality.html ― 2026-12-22 ― 選択公理の判定：局所化のデータの DC を削除、ZF（測度論・関数解析を除く）
+- 04-analysis/09-global-analysis/03-boundary-sobolev/07-exercises.html ― 2026-12-22 ― 選択公理の判定：局所化のデータの DC を削除。lax-milgram の CC のみ
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/08-whitney.html ― 2026-12-22 ― 選択公理の判定：ZF（M コンパクトなので TM の構造も ZF）
+- 05-geometry-topology/04-manifolds/03-fiber-bundles/05-exercises.html ― 2026-12-22 ― 選択公理の判定：DC を削除。1 の分割・計量の存在を使う解答も CC のみ
+- 05-geometry-topology/04-manifolds/04-de-rham/02-smooth-singular.html ― 2026-12-22 ― 選択公理の判定：良い被覆経由の DC を削除（CC のみ）
+- 05-geometry-topology/04-manifolds/05-transversality/04-mod2-degree.html ― 2026-12-22 ― 選択公理の判定：DC を削除。compact-one-dim-domain 経由の CC のみ
+- 05-geometry-topology/04-manifolds/05-transversality/06-intersection-numbers.html ― 2026-12-22 ― 選択公理の判定：DC を削除。向きつき交点数は ZF、mod 2 交点数は compact-one-dim-domain 経由の CC
+- 05-geometry-topology/04-manifolds/05-transversality/07-poincare-hopf.html ― 2026-12-22 ― 選択公理の判定：DC を削除。積分・モースの不等式は ZF、ド・ラームの定理経由の CC のみ
+- 05-geometry-topology/04-manifolds/05-transversality/08-exercises.html ― 2026-12-22 ― 選択公理の判定：DC を削除（CC のみ）
+- 05-geometry-topology/05-differential-geometry/05-comparison-geometry/02-hopf-rinow.html ― 2026-12-22 ― 選択公理の判定：DC を削除。測地線・指数写像は TM 経由の CC（コンパクトなら ZF）、riemannian-covering.3 の依存は残る
+- 05-geometry-topology/05-differential-geometry/05-comparison-geometry/03-bonnet-myers.html ― 2026-12-22 ― 選択公理の判定：DC を削除。曲率・LC は ZF、変分・測地線は TM 経由の CC、普遍被覆の依存は残る
+- 05-geometry-topology/05-differential-geometry/06-connections-chern-weil/05-gauss-bonnet.html ― 2026-12-22 ― 選択公理の判定：DC を削除。計量接続・積分は ZF（M コンパクト）、写像度・ポアンカレ–ホップはド・ラームの定理経由の CC
+- 05-geometry-topology/04-manifolds/06-morse-theory/03-handles.html ― 2026-12-22 ― 選択公理の判定：ZF。gradient-like-field をコンパクト集合 C の近くで finite-partition-of-unity を使う形に書き直し（regular-interval Step 1 を合わせて修正）
+- 05-geometry-topology/04-manifolds/06-morse-theory/04-morse-inequalities.html ― 2026-12-22 ― 選択公理の判定：ZF（regular-interval・handle-homology が ZF に）
+- 05-geometry-topology/04-manifolds/06-morse-theory/06-exercises.html ― 2026-12-22 ― 選択公理の判定：区間の定理・胞体の付加・モースの不等式は ZF に更新
+- 04-analysis/09-global-analysis/03-boundary-sobolev/05-dirichlet.html ― 2026-12-22 ― 選択公理の判定：局所化のデータは有限の 1 の分割で作れるので ZF
+- 05-geometry-topology/04-manifolds/06-morse-theory/05-applications.html ― 2026-12-22 ― 選択公理の判定：モースの不等式・区間の定理は ZF になったので、依存はホモロジーの計算からだけ
+- 05-geometry-topology/04-manifolds/06-morse-theory/02-existence.html ― 2026-12-22 ― 選択公理の判定：ホイットニー埋め込みについての古い CC の記述を削除（ページは ZF のまま）
+- 05-geometry-topology/05-differential-geometry/06-connections-chern-weil/07-exercises.html ― 2026-12-22 ― 選択公理の判定：riem:ex-kv-3 の 1 の分割は CC（コンパクトなら ZF）に
