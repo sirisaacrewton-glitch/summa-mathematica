@@ -540,7 +540,7 @@
 | # | ページ | 主張 | 区分 | 状態 |
 |---|---|---|---|---|
 | 01-1 | 01 | 健全性・完全性（logic で証明）/ 01-2 A 済 定義された記号の消去 | C | **済（2026-12-22、logic:soundness への参照）** |
-| 01-3 | 01 | 保存拡大（Shoenfield）/ 01-4 C NBG・MK | C |  |
+| 01-3 | 01 | 保存拡大（Shoenfield）/ 01-4 C NBG・MK | C | **済（2026-12-22、set:nbg-conservative）** |
 | 01-5 | 01 | NF（Specker、Jensen、Holmes は未確認）/ 01-6 C 背理法の形式化と Con | D |  |
 | 01-7 | 01 | コンパクト性定理 | C | **済（2026-12-22、— への参照）** |
 | 01-8 | 01 | ZFC で通常の数学 | D |  |
@@ -562,7 +562,7 @@
 | CR1 | 06 | カントールの標準形（筋のみ、別ページ候補）/ CR2 B 冪の組合せ的な定義（別ページ候補）/ CR3 B 済 ε0 と正規関数の不動点 | B | **済（2026-12-22、set:cantor-normal-form, set:omega-power-absorption, set:cnf-upper-bound, set:cnf）** |
 | CR4 | 06 | 置換公理なしの超限再帰 | C | **済（2026-12-22、set:zc-no-omega-plus-omega）** |
 | CR5 | 06 | 整礎関係の上の再帰 | C | **済（2026-12-22、set:wf-recursion への参照）** |
-| CR6 | 06 | NBG・MK | C |  |
+| CR6 | 06 | NBG・MK | C | **済（2026-12-22、set:mk-class-recursion）** |
 | 07-1 | 07 | 冪集合を使う SB | B | **済（2026-11-14）** |
 | 07-2 | 07 | ≈ の同値類は集合でない | B | **済（2026-11-14）** |
 | 07-3 | 07 | ZF で P(ω)→ω1 の全射（10 の補足）/ 07-4 C 全射版 SB は ZF で証明不能 | B | **済（2026-12-22、set:zf-surjection-power-omega）** |
@@ -1634,7 +1634,7 @@
 | CF1 | 05 | set:finite-fragment-absoluteness（絶対性の結果は ZF−P の有限個の公理で足りる）。証明は個々の証明を見直すメタの確認の要点 | A | 済（2026-12-05。要点の証明あり。メタの主張なので一つの形式的な証明にはならない） |
 | CF2 | 05 | 置換公理を除いた ZF のもとで、反映の図式（推移的集合の形）と置換公理は同値 | B | 済（2026-12-05。補足に証明） |
 | CF3 | 05 | Kunen 演習 10：ある文 θ が R(β) について絶対的なら β=ω_β | B | 残 **済（2026-12-22、set:theta-aleph-fixed-point, set:aleph-fixed-points-unbounded）** |
-| CF4 | 05 | NBG は有限公理化でき、ZF の保存拡大 | C | 残 |
+| CF4 | 05 | NBG は有限公理化でき、ZF の保存拡大 | C | 残 **済（2026-12-22、set:nbg-conservative）** |
 | CF5 | 05 | ZFC が無矛盾なら ZFC は ZFC の集合モデルの存在を証明できない（導入。CF9 と同じ） | C | 残（\see） **済（2026-12-22、pt:zf-no-self-model）** |
 | CF6 | 06 | 証明の相対解釈（set:interpretation-proof）の有限的な証明（一般の M,E での導出の書き換え。E=∈ の場合は set:relativized-derivation で済） | B | 残 **済（2026-12-22、set:interpretation-derivation-finitary）** |
 | CF7 | 06 | 形式化された構文論・充足関係と、ZF での完全性定理（set:formalized-semantics） | C | 残 **済（2026-12-22、pt:zf-con, pt:zf-completeness）** |
