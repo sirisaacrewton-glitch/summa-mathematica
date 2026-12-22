@@ -366,11 +366,11 @@
 | CS3 | 02 | ススリン直線は c.c.c. だが可分でなく、存在は独立 | C | 07 と強制法 |
 | CS4 | 02 | MA+¬CH で c.c.c. は積で保たれる（05）／$L\times L$ は c.c.c. でない（07）／CH のもとで積が c.c.c. でない 2 つの c.c.c. 空間（ガルヴィン） | C | 前の 2 つは本文で証明 |
 | CS5 | 02 | 半順序の有限台積も有限部分積で判定できる | B | **済（2026-12-22、set:finite-support-product, set:ccc-product-poset）** |
-| CS6 | 02 | 2 つの c.c.c. 半順序の積の c.c.c. の独立性、有限台反復は c.c.c. を保つ | C | 反復強制法の系列 **済（2026-12-22、top:quasi-component-example）** |
+| CS6 | 02 | 2 つの c.c.c. 半順序の積の c.c.c. の独立性、有限台反復は c.c.c. を保つ | C | 反復強制法の系列 |
 | CS7 | 02 | 箱位相の ${}^{\omega}2$ は離散 | B | **済（2026-11-13）** |
 | MA1 | 03 | 導入の問い 1〜4 の ZFC+¬CH からの独立性 | C | |
 | MA2 | 03 | MA が問いにすべて「はい」と答えること | B／C | 04・05 で証明 **済（2026-12-22、— への参照）** |
-| MA3 | 03 | ソロヴェイ–テネンバウム（MA+¬CH の無矛盾性） | C | 反復強制法の系列で証明 **済（2026-12-22、cat:action-tensor-product, cat:action-tensor-properties）** |
+| MA3 | 03 | ソロヴェイ–テネンバウム（MA+¬CH の無矛盾性） | C | 反復強制法の系列で証明 |
 | MA4 | 03 | MA ⇒ 連続体は正則（04 で証明）／連続体が $\aleph_{\omega+1}$ などの MA のモデル | B／C | **済（2026-12-22、— への参照）** |
 | MA5 | 03 | ベールの補足（$\mathrm{MA}(\aleph_0)$ とベールのカテゴリー定理） | B | **済（2026-12-22、set:baire-complete-metric-ma, set:baire-compact）** |
 | MA6 | 03 | $\mathrm{Fn}(\omega,2)$ はコーエンが用いた半順序 | D | |
@@ -603,7 +603,7 @@
 | CE6 | 11 | 集合の形の GCH は AC を導く（別ページ候補）/ CE8 B 済 強極限基数の形 | B | **済（2026-12-22、set:power-out-of-sum, set:gch-implies-ac）** |
 | CF1 | 12 | フェファーマン＝レヴィ、ギティク | C |  |
 | CF2 | 12 |  | D |  |
-| CF3 | 12 | 到達不能基数の存在は証明不能 | C | **済（2026-12-22、set:theta-aleph-fixed-point, set:aleph-fixed-points-unbounded）** |
+| CF3 | 12 | 到達不能基数の存在は証明不能 | C | |
 | CF5 | 12 | L の中で弱到達不能は強到達不能 | C | |
 | KO1 | 13 | ラッセルの靴下 | C |  |
 | KO2 | 13 | イーストンの定理（強制法の系列で証明済み）/ KO3 C 2^ℵ0 の可能な値 | C |  |
@@ -1633,7 +1633,7 @@
 | CK12 | 04 補足・関連する結果 | 正則な θ の H(θ) の初等部分構造が後の章で頻繁に使われる | D | 残 |
 | CF1 | 05 | set:finite-fragment-absoluteness（絶対性の結果は ZF−P の有限個の公理で足りる）。証明は個々の証明を見直すメタの確認の要点 | A | 済（2026-12-05。要点の証明あり。メタの主張なので一つの形式的な証明にはならない） |
 | CF2 | 05 | 置換公理を除いた ZF のもとで、反映の図式（推移的集合の形）と置換公理は同値 | B | 済（2026-12-05。補足に証明） |
-| CF3 | 05 | Kunen 演習 10：ある文 θ が R(β) について絶対的なら β=ω_β | B | 残 |
+| CF3 | 05 | Kunen 演習 10：ある文 θ が R(β) について絶対的なら β=ω_β | B | 残 **済（2026-12-22、set:theta-aleph-fixed-point, set:aleph-fixed-points-unbounded）** |
 | CF4 | 05 | NBG は有限公理化でき、ZF の保存拡大 | C | 残 |
 | CF5 | 05 | ZFC が無矛盾なら ZFC は ZFC の集合モデルの存在を証明できない（導入。CF9 と同じ） | C | 残（\see） |
 | CF6 | 06 | 証明の相対解釈（set:interpretation-proof）の有限的な証明（一般の M,E での導出の書き換え。E=∈ の場合は set:relativized-derivation で済） | B | 残 **済（2026-12-22、set:interpretation-derivation-finitary）** |
@@ -1864,7 +1864,7 @@
 |---|---|---|
 | A | **9** | A1：2（CG8、HA5）／A2：7（SL2、HE6、SI10、ML4、ML10、GA1、CG5）。**9 件すべて 2026-11-13 に証明済み**（SI10・ML4・ML10・GA1・CG5・CG8・SL2・HE6・HA5） |
 | B | **123** | うち ES4 は解決済み（参照の付け替えだけ）。B／C 混合の MF4・EH11 は B に数えた |
-| C | **68** | C／D 混合の MF2・EH14・HK2・HA1 は C に数えた **済（2026-12-22、comp:hierarchy-arithmetic-formulas（TR1 で証明したもの） への参照）** |
+| C | **68** | C／D 混合の MF2・EH14・HK2・HA1 は C に数えた |
 | D | **6** | FI1、SI7、EX1、BP3、EH2、HO3 |
 
 全 206 件（同じ主張の重複を含む。例：フェファーマンの球乗数は ML4・ML6・CJ8・EX2 の 4 件）。
