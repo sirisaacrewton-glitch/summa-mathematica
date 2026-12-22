@@ -494,7 +494,7 @@
 | SS6 | 09 | 半単体的集合で d_μ が分解によらない（一言の理由のみ） | B | 一言の理由のみ（半単体的恒等式の標準形） **済（2026-12-22、at:delta-face-composite）** |
 | AP1 | 10 | L0 を細分しない相対版 | C |  |
 | AP2 | 10 | CW 対の π_k(X,A)=0 | C | **済（2026-12-22、既に参照あり（以前の作業） への参照）** |
-| AP3 | 10 | 横断性 | C | **一部（2026-12-22、mfd:sard）** |
+| AP3 | 10 | 横断性 | C | **済（2026-12-22、mfd:sard, mfd:transversality-homotopy-theorem）** |
 | AP4 | 10 |  | D |  |
 | SM1 | 11 | 閉多様体で [M,S^n]≅Z | C | **済（2026-12-22、at:ob-hopf-classification, at:poincare-duality, at:uct-cohomology への参照）** |
 | SM2 | 11 | 向き付け不可能なら mod 2 | C | **済（2026-12-22、at:local-homology-coefficients, at:nonorientable-top-homology, at:nonorientable-torsion, a）** |
