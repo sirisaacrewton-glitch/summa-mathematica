@@ -817,27 +817,27 @@
 | TR1 | 02 | Σn と有界論理式（n=1 は証明済み） | B | **済（2026-12-22、comp:hierarchy-arithmetic-formulas）** |
 | AH1 | 03 | 関数引数つきの算術的関係 | B | **済（2026-12-22、comp:functional-arithmetical-basic（comp:quantifier-absorption の証明の準備からも参照））** |
 | AH2 | 03 | 二階算術の ω モデルとの一致 | C |  |
-| AH3 | 03 | ショーンフィールドの木表示 | C |  |
-| AH4 | 03 | Π¹₁-CA₀ と ACA₀ の ω モデル | C |  |
+| AH3 | 03 | ショーンフィールドの木表示 | C | **済（2026-12-22、comp:shoenfield-tree）** |
+| AH4 | 03 | Π¹₁-CA₀ と ACA₀ の ω モデル | C | **一部（2026-12-22、comp:hyp-not-pi11ca）** |
 | AH5 | 03 | 新井の本の呼び名 | D |  |
 | BD1 | 04 | 計算可能順序数はべきで閉じる | B | **済（2026-12-22、comp:computable-ordinal-exponentiation（新しい節 comp:sec-bd-exponentiation））** |
 | BD2 | 04 | ε₀ は計算可能 | B | **済（2026-12-22、comp:epsilon0-computable）** |
-| BD3 | 04 | ハリソン順序 | C |  |
-| BD4 | 04 | ボールド体の有界性定理 | C |  |
+| BD3 | 04 | ハリソン順序 | C | **済（2026-12-22、comp:harrison-order）** |
+| BD4 | 04 | ボールド体の有界性定理 | C | **済（2026-12-22、comp:boldface-boundedness）** |
 | BD5 | 04 | 最小の許容順序数 | C |  |
-| BD6 | 04 | O の Π¹₁ 完全性 | C |  |
-| PW1 | 05 | ガンディの基底定理 | C |  |
-| PW2 | 05 | 超算術的な枝のない計算可能な木 | C |  |
+| BD6 | 04 | O の Π¹₁ 完全性 | C | **済（2026-12-22、comp:kleene-o-complete）** |
+| PW1 | 05 | ガンディの基底定理 | C | **済（2026-12-22、comp:gandy-basis）** |
+| PW2 | 05 | 超算術的な枝のない計算可能な木 | C | **済（2026-12-22、comp:kleene-tree-no-hyp）** |
 | PW3 | 05 | ボールド体の対応物 | C |  |
 | PW4 | 05 | 近藤–アディソンの一様化 | C |  |
 | PW5 | 05 | Σ¹₂ の前整列性 | C |  |
 | PW6 | 05 | 第 3 段より上の独立性 | C |  |
 | PW7 | 05 | Δ¹₁ 選択の反例 | B | **済（2026-11-18）** |
-| HY1 | 06 | O の Π¹₁ 完全性・スペクターの一意性 | C |  |
-| HY2 | 06 | ハリソン順序の擬階層 | C |  |
-| HY3 | 06 | スースリンの定理 | C |  |
-| HY4 | 06 | スペクター–ガンディ | C |  |
-| HY5 | 06 | HYP の最小 ω モデル | C |  |
+| HY1 | 06 | O の Π¹₁ 完全性・スペクターの一意性 | C | **済（2026-12-22、comp:spector-uniqueness）** |
+| HY2 | 06 | ハリソン順序の擬階層 | C | **一部（2026-12-22、comp:pseudo-hierarchy-not-hyp）** |
+| HY3 | 06 | スースリンの定理 | C | **済（2026-12-22、set:suslin-theorem を参照）** |
+| HY4 | 06 | スペクター–ガンディ | C | **済（2026-12-22、comp:spector-gandy）** |
+| HY5 | 06 | HYP の最小 ω モデル | C | **済（2026-12-22、comp:hyp-least-omega-model）** |
 | PT1 | 07 | Σ_n と有界論理式 | C | **済（2026-12-22、comp:hierarchy-arithmetic-formulas（TR1 で証明したもの） への参照）** |
 | PT2 | 07 | 相対化されたポストの定理 | B | **済（2026-12-22、comp:relativized-hierarchy, comp:relativized-hierarchy-basic, comp:post-theorem-）** |
 | FM1 | 08 | サックスの稠密性定理と無限損傷法 | C |  |
