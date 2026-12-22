@@ -1884,6 +1884,14 @@
 | SL2 | 03-sturm-liouville の hypcheck（$w>0$） | 不定値の重みでは固有値が非実数になりうる、両側に発散しうる | 仮定 $w>0$ の必要性の唯一の根拠 | 具体例、1–2p | 例を書く。**済（2026-11-13、ode:sl-indefinite-weight。ページは 02-stability-boundary/05-sturm-liouville に移っている）** |
 | HE6 | 04-harmonic-estimates の hypcheck（各点収束では足りない） | 調和多項式の各点収束列で、極限が不連続なもの | 仮定（広義一様収束）の必要性の根拠 | ルンゲの定理（未定義）、3p。より簡単な例に替えられるか検討 | 例を差し替えるか証明する。**済（2026-11-13、pde:harmonic-pointwise-limit。ルンゲの代わりに整関数 E を具体的に構成）** |
 | SI10 | 06-singular-integrals の CZ 評価の hypcheck（$1<p<\infty$） | $p=1,\infty$ で評価は偽（$x_1x_2\log\log$） | 必要性の根拠 | 直接の計算、1p | 計算を書く（易しい）。**済（2026-11-13）** |
+| SN40 | 10 | X ネーター・f 有限型なら、付値判定法の付値環を離散付値環に限ってよい | B（シュヴァレーの構成可能性定理とクルル＝秋月の定理による。数ページ、別ページ候補） | 残 |
+| SN41 | 11 | 任意の位相空間・アーベル群の層で Ȟ¹(X,F) ≅ H¹(X,F)、Pic X ≅ H¹(X, O_X^×) | B | **済（2026-12-22、ag:cech-h1-derived, ag:pic-derived-h1）** |
+| SN42 | 11 | 階数 r の局所自由層 ↔ Ȟ¹(X, GL_r(O_X)) | B | **済（2026-12-22、ag:locally-free-gl-cocycle）** |
+| SN43 | 11・12 | O_X 加群のテンソル積の結合法則・右完全性、F は O(-n)^N の商 | B | **済（2026-12-22、ag:sheaf-tensor-stalk, ag:serre-quotient-of-twists）** |
+| SN44 | 12 | セールの定理の hypcheck の反例（ねじりと直和の交換を使っていた）** | B（hypcheck の反例なので区分 A2 にもあたる）** | **済（2026-12-22、ag:serre-global-generation の hypcheck で直接証明）** |
+| SN45 | 12 | セールの対応（次数付き加群の圏を有限次数で割ったものと準連接層の圏） | C | 残 |
+| SN46 | 13 | 任意のスキーム T 上の P^n_T の普遍性 | B（1〜2 ページ） | 残 |
+| SN47 | 13 | グラスマン多様体の普遍性 | C（系列規模） | 残 |
 | ML4 | 07-multipliers-lp のミフリンの hypcheck | 有界性だけでは $L^p$ 乗数にならない（フェファーマンの球） | 必要性の根拠。今は C の定理に頼っている | チャープ $e^{i\pi|\xi|^2}$ とガウス関数の拡大族の反例なら 1p | 反例を初等的なものに替える。**済（2026-11-13）** |
 | ML10 | 07-multipliers-lp の二乗関数の hypcheck（$1<p<\infty$） | $\int f\ne0$ なら $Sf\notin L^1$ | 必要性の根拠 | 直接の評価、1p | 評価を書く。**済（2026-11-13）** |
 | GA1 | 03-group-algebra の畳み込みの hypcheck（順序） | 単模でなければ $\|g*f\|_p\le\|f\|_1\|g\|_p$ は偽 | 必要性の根拠 | $ax+b$ 群の具体例、1p | 例を書く。**済（2026-11-13、four:ga-convolution-order）** |
