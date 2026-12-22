@@ -26,7 +26,7 @@
 
 | # | 位置 | 主張 | 区分 | 道具・分量 | 確度 |
 |---|---|---|---|---|---|
-| SL1 | L168 グリーン関数の補足 | 特異／非有界区間の問題では連続スペクトルが現れうる | C | ワイル–ティッチマーシュ理論 | 「現れうる」で正しい |
+| SL1 | L168 グリーン関数の補足 | 特異／非有界区間の問題では連続スペクトルが現れうる | C | ワイル–ティッチマーシュ理論 | 「現れうる」で正しい **済（2026-12-22、ode:half-line-no-eigenvalue, ode:half-line-approximate-eigen, ode:half-line-continuous-spe）** |
 | SL2 | L283 固有値定理の hypcheck（$w>0$） | 符号を変える重みでは、固有値が実数とは限らず、上下両方に発散しうる | **A2** | 具体例（$-u''=\lambda wu$、$w=\pm1$ を半分ずつ）、1–2p | 正しい（非実固有値は例による）。**済（2026-11-13、ode:sl-indefinite-weight。ページは 02-stability-boundary/05-sturm-liouville に移っている）** |
 | SL3 | L290 固有値の補足 | $\lambda_n\sim\bigl(n\pi/\int_a^b\sqrt{w/p}\bigr)^2$ | B | ode:sl-zero-spacing、プリューファー変換（ode:sec-sl-oscillation）、比較定理、3p | 正しい **済（2026-12-22、ode:sl-eigenvalue-asymptotics）** |
 | SL4 | L319 問題の解 | $\sum\lambda_n^{-1}=\int G(x,x)\,dx$（マーサー） | B | ode:sl-expansion、ode:green-function、ディニの定理、2p | 正しい（全固有値が正の場合。この問題では成り立つ）。別解なので A ではない **済（2026-12-22、ode:sl-mercer, ode:sl-mercer-example）** |
@@ -35,7 +35,7 @@
 
 | # | 位置 | 主張 | 区分 | 道具・分量 | 確度 |
 |---|---|---|---|---|---|
-| EE1 | L140 比較定理の補足 | 行列値の方程式の共役点の比較定理（ヤコビの条件） | C | 変分法の系列 | 正しい |
+| EE1 | L140 比較定理の補足 | 行列値の方程式の共役点の比較定理（ヤコビの条件） | C | 変分法の系列 | 正しい **済（2026-12-22、ode:matrix-jacobi-system, ode:matrix-jacobi-fundamental, ode:matrix-jacobi-condition, ode:）** |
 | EE2 | L142 同 | ラウチの比較定理はこの定理の幾何版 | C | リーマン幾何の系列 | 正しい **済（2026-12-22、riem:rauch への参照）** |
 | EE3 | L266 振動定理の補足 | ディリクレ・ラプラシアンの第 $n$ 固有関数の節領域は $n$ 個以下（クーラン） | B | fa:dirichlet-eigenfunctions、ミニマックス、一意接続（未）、3p | 正しい **済（2026-12-22、ode:courant-nodal-domain）** |
 
@@ -1192,14 +1192,14 @@
 | MV8 | 02 | |x|² sin(1/|x|) の偏導関数は原点で連続でない | B | 済（2026-11-26） |
 | MV9 | 02 | ガトー微分可能でも連続とは限らない | B | 済（2026-11-26） |
 | MV10 | 02 | フレシェ微分でも連鎖律の証明はそのまま通る | B | **済（2026-12-22、calc:frechet-derivative-normed, calc:frechet-chain-rule）** |
-| MV11 | 02 | ノルム空間値の平均値の不等式 | C |  |
+| MV11 | 02 | ノルム空間値の平均値の不等式 | C | **済（2026-12-22、calc:mean-value-inequality-normed, calc:mvi-normed-corollaries）** |
 | MV13 | 03 | 順序交換の反例で原点の 2 階偏導関数がすべて存在 | B | 済（2026-11-26） |
 | MV14 | 03 | ∂₂∂₁f は原点で連続でない | B | 済（2026-11-26） |
 | MV15 | 03 | 1 変数で唯一の臨界点での狭義極小は最小／det H<0 なら不定値 | B | 済（2026-11-26） |
 | MV16 | 03 | ペアノの剰余項は a で k 回全微分可能でも成り立つ | B | **済（2026-12-22、calc:k-times-differentiable-at, calc:pointwise-schwarz, calc:pointwise-symmetric）** |
 | MV17 | 03 | D^k f(a) は対称 k 重線形形式 | B | **済（2026-12-22、calc:higher-differential, calc:higher-differential-symmetric）** |
 | MV18 | 03 | モースの補題 | C | 別ページ候補 **済（2026-12-22、mfd:morse-lemma への参照）** |
-| II1 | 04 | 逆関数定理・陰関数定理はバナッハ空間でも成り立つ | C |  |
+| II1 | 04 | 逆関数定理・陰関数定理はバナッハ空間でも成り立つ | C | **済（2026-12-22、calc:banach-inverse-function-theorem, calc:banach-implicit-function-theorem（準備：calc:ck-nor）** |
 | II2 | 04 | 各点で微分可能で Df がどこでも可逆なら局所同相 | C | 出典未確認 |
 | II3 | 04 | 正則値の逆像は部分多様体 | C | 多様体論 **済（2026-12-22、mfd:regular-value-theorem への参照）** |
 | II4 | 04 | 円周の例：(±1,0) の近くで y について解けない | B | 済（2026-11-26） |
