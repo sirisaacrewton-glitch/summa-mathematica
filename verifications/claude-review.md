@@ -2040,3 +2040,18 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 02-algebra/03-commutative-algebra/06-regular-homological/09-operations-invariance.html ― 2026-12-22 ― 選択公理の判定：polynomial-fiber-primes を（AC）→（DC）（Step 3 を平坦な下降定理の代わりに p_i B の鎖で書き直し）。記法を更新。
 - 01-foundations/02-model-theory/01-elementary-extensions/07-sturm.html ― 2026-12-22 ― 選択公理の判定：model:acf-qe の Step 2 が単純拡大の同型になったことに合わせて記述を修正
 - 01-foundations/02-model-theory/07-decidable-theories/04-tarski-seidenberg.html ― 2026-12-22 ― 選択公理の判定：model:rcf-qe が ZF になったのでページも ZF
+- 02-algebra/03-commutative-algebra/02-localization-noetherian/03-primary-decomposition.html ― 2026-12-22 ― 選択公理の判定：可換環論の再判定（冪零根基・素イデアルの存在は超フィルター補題、ネーター局所環の議論は DC）に合わせて記述と印を更新
+- 02-algebra/05-field-theory/03-advanced-galois-theory/02-etale-algebras.html ― 2026-12-22 ― 選択公理の判定：可換環論の再判定（冪零根基・素イデアルの存在は超フィルター補題、ネーター局所環の議論は DC）に合わせて記述と印を更新
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/08-p-adic.html ― 2026-12-22 ― 選択公理の判定：可換環論の再判定（冪零根基・素イデアルの存在は超フィルター補題、ネーター局所環の議論は DC）に合わせて記述と印を更新
+- 05-geometry-topology/03-algebraic-geometry/01-varieties/06-nonsingular.html ― 2026-12-22 ― 選択公理の判定：可換環論の再判定（冪零根基・素イデアルの存在は超フィルター補題、ネーター局所環の議論は DC）に合わせて記述と印を更新
+- 05-geometry-topology/03-algebraic-geometry/01-varieties/07-curves.html ― 2026-12-22 ― 選択公理の判定：可換環論の再判定（冪零根基・素イデアルの存在は超フィルター補題、ネーター局所環の議論は DC）に合わせて記述と印を更新
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/01-spectrum.html ― 2026-12-22 ― 選択公理の判定：可換環論の再判定（冪零根基・素イデアルの存在は超フィルター補題、ネーター局所環の議論は DC）に合わせて記述と印を更新
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/03-properties.html ― 2026-12-22 ― 選択公理の判定：可換環論の再判定（冪零根基・素イデアルの存在は超フィルター補題、ネーター局所環の議論は DC）に合わせて記述と印を更新
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/07-divisors.html ― 2026-12-22 ― 選択公理の判定：可換環論の再判定（冪零根基・素イデアルの存在は超フィルター補題、ネーター局所環の議論は DC）に合わせて記述と印を更新
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/09-riemann-roch.html ― 2026-12-22 ― 選択公理の判定：可換環論の再判定（冪零根基・素イデアルの存在は超フィルター補題、ネーター局所環の議論は DC）に合わせて記述と印を更新
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/14-dvr-criteria.html ― 2026-12-22 ― 選択公理の判定：可換環論の再判定（冪零根基・素イデアルの存在は超フィルター補題、ネーター局所環の議論は DC）に合わせて記述と印を更新
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/16-reduced-affineness.html ― 2026-12-22 ― 選択公理の判定：可換環論の再判定（冪零根基・素イデアルの存在は超フィルター補題、ネーター局所環の議論は DC）に合わせて記述と印を更新
+- 05-geometry-topology/03-algebraic-geometry/03-morphisms-differentials/03-flat-morphisms.html ― 2026-12-22 ― 選択公理の判定：可換環論の再判定（冪零根基・素イデアルの存在は超フィルター補題、ネーター局所環の議論は DC）に合わせて記述と印を更新
+- 05-geometry-topology/03-algebraic-geometry/03-morphisms-differentials/04-nonsingular-differentials.html ― 2026-12-22 ― 選択公理の判定：可換環論の再判定（冪零根基・素イデアルの存在は超フィルター補題、ネーター局所環の議論は DC）に合わせて記述と印を更新
+- 05-geometry-topology/03-algebraic-geometry/03-morphisms-differentials/05-smooth-etale.html ― 2026-12-22 ― 選択公理の判定：可換環論の再判定（冪零根基・素イデアルの存在は超フィルター補題、ネーター局所環の議論は DC）に合わせて記述と印を更新
+- 05-geometry-topology/03-algebraic-geometry/03-morphisms-differentials/06-ramification.html ― 2026-12-22 ― 選択公理の判定：可換環論の再判定（冪零根基・素イデアルの存在は超フィルター補題、ネーター局所環の議論は DC）に合わせて記述と印を更新
