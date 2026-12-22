@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RSA の鍵の生成と素数の密度 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/03-computation/04-complexity/24-rsa-keygen.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# RSA の鍵の生成と素数の密度 {#comp:page-rsa-keygen keywords="RSA key generation in probabilistic polynomial time, density of n-bit primes, Erdos's estimate theta(2m) - theta(m) via the central binomial coefficient, at least 2^n/(6n) primes with n bits, proportion of integers coprime to k is at least 1/(log2 k + 1), Miller-Rabin test with one-sided error, extended Euclidean algorithm in polynomial time"}
+
+RSA の落とし戸関数の候補（\ref{comp:sec-trapdoor}）では、鍵生成器が「$n$ ビットの数をランダムに選んで素数判定することを繰り返す」ことで二つの素数を得る。この方法が多項式時間で済むのは、$n$ ビットの数の中に素数が十分多く含まれる（およそ $n$ 個に一つ以上）からである。本ページでは、まず中心二項係数を使う初等的な評価で、$n\ge14$ なら $n$ ビットの素数が $2^{n}/(6n)$ 個以上あることを示す（\ref{comp:n-bit-primes}）。次に、公開の指数 $e$ をランダムに選ぶ段階のために、$k$ と互いに素な数の割合が $1/(\log_{2}k+1)$ 以上であることを示す（\ref{comp:coprime-proportion}）。これらと確率的な素数判定（\tref{comp:primes-bpp}）を組み合わせて、多項式時間の確率的 TM が、確率 $1-4\cdot2^{-n}$ 以上で正しい RSA の鍵を出力することを証明する（\tref{comp:rsa-keygen}）。
+
+> 素数の個数の評価は、エルデシュがベルトランの仮説の初等的な証明に使った、中心二項係数の素因数を大きさで分ける考え方（\ref{nt:page-chebyshev} の補足を参照）に沿って、本ページの目的に合わせて自分で組み立てた。
+
+## 記法と定義の確認 {#comp:sec-rk-notation}
+
+::: notation
+- $\log$ は自然対数、$\log_{2}$ は $2$ を底とする対数である。$p$ は素数を表す。チェビシェフ関数 $\theta(x)=\sum_{p\le x}\log p$、ルジャンドルの公式と中心二項係数の性質（\ref{nt:legendre-formula}）、\ref{nt:chebyshev-bounds}は \ref{nt:page-chebyshev} のとおり。\ref{nt:euler-phi-formula}、拡張ユークリッドの互除法は \ref{nt:euclidean-algorithm} を使う。
+- 正の整数 $x$ が **$n$ ビットの数**であるとは、$2^{n-1}\le x<2^{n}$（二進表記がちょうど $n$ 桁）であることをいう。
+- 確率的 TM とその確率は \ref{comp:probabilistic-tm}、落とし戸関数は \ref{comp:trapdoor-function}、RSA の正しさは \ref{comp:rsa-correct} のとおり。二進 $\ell$ 桁以下の整数の加減乗除と剰余は、筆算により $\ell$ の多項式時間で計算できる（剰余については \ref{comp:relprime-in-p} の証明を参照）。$a^{e}\bmod N$ は繰り返し二乗で多項式時間で計算できる（\ref{comp:page-primality-branching} の記法）。
+- **選択公理**：使わない（扱うのは有限集合と有限の計算だけで、選ぶものは固定した順序で最初のものとして一意に定まる）。
+:::
+
+## $n$ ビットの素数の個数 {#comp:sec-rk-density}
+
+::: lemma 中心二項係数による素数の下界 {#comp:erdos-prime-interval keywords="for m >= 5, theta(2m) - theta(m) >= (2m/3) log 2 - log(2m+1) - sqrt(2m) log(2m): primes in (2m/3, m] do not divide binom(2m, m)" index="中心二項係数と素数|ちゅうしんにこうけいすうとそすう"}
+整数 $m\ge5$ について
+$$
+\theta(2m)-\theta(m)\ge\frac{2m}{3}\log2-\log(2m+1)-\sqrt{2m}\,\log(2m)
+$$
+が成り立つ。
+:::
+
+::: proof
+$B\defeq\binom{2m}{m}$ とおき、素数 $p$ について $v_{p}\defeq v_{p}(B)$ と書く。
+
+**Step 1（$B$ の大きさ）.** 【主張：$B\ge4^{m}/(2m+1)$】 $(1+1)^{2m}=\sum_{j=0}^{2m}\binom{2m}{j}=4^{m}$ の $2m+1$ 個の項のうち最大のものが $B$ なので、$(2m+1)B\ge4^{m}$ である。
+
+**Step 2（素因数の大きさによる分類）.** 【主張：$p\le\sqrt{2m}$ なら $p^{v_{p}}\le2m$、$\sqrt{2m}<p\le2m$ なら $v_{p}\le1$、$2m/3<p\le m$ なら $v_{p}=0$、$p>2m$ なら $v_{p}=0$】 \ref{nt:legendre-formula} の 2 から $v_{p}\le\max\{i:p^{i}\le2m\}$ なので、$p^{v_{p}}\le2m$ であり、$p>\sqrt{2m}$ なら $p^{2}>2m$ から $v_{p}\le1$、$p>2m$ なら $v_{p}=0$ である。$2m/3<p\le m$ の場合を調べる。\ref{nt:legendre-formula} の 1 から
+$$
+v_{p}=v_{p}((2m)!)-2v_{p}(m!)=\sum_{i\ge1}\Bigl(\Bigl\lfloor\frac{2m}{p^{i}}\Bigr\rfloor-2\Bigl\lfloor\frac{m}{p^{i}}\Bigr\rfloor\Bigr)
+$$
+である。$m\ge5$ なら $(2m/3)^{2}=4m^{2}/9>2m$ なので $p>\sqrt{2m}$ であり、$i\ge2$ の項は $p^{i}>2m$ から $0$ である。$i=1$ の項は、$1\le m/p<3/2$ から $\lfloor m/p\rfloor=1$、$2\le2m/p<3$ から $\lfloor2m/p\rfloor=2$ なので $0$ である。よって $v_{p}=0$ である。
+
+**Step 3（評価）.** 【主張：補題の不等式】 Step 2 から、$B$ を素因数分解して素数を三つの範囲に分けると
+$$
+\log B\le\sum_{p\le\sqrt{2m}}\log(2m)+\sum_{\sqrt{2m}<p\le2m/3}\log p+\sum_{m<p\le2m}\log p
+$$
+が成り立つ。第一の和は項の数が $\sqrt{2m}$ 以下なので $\sqrt{2m}\log(2m)$ 以下、第二の和は $\theta(2m/3)$ 以下で、\ref{nt:chebyshev-bounds} の 1 から $(2\log2)(2m/3)$ 以下、第三の和は $\theta(2m)-\theta(m)$ である。Step 1 の $\log B\ge2m\log2-\log(2m+1)$ と合わせて
+$$
+\theta(2m)-\theta(m)\ge2m\log2-\log(2m+1)-\sqrt{2m}\log(2m)-\frac{4m}{3}\log2
+$$
+となり、右辺は補題の右辺に等しい。
+:::
+
+::: proposition $n$ ビットの素数の個数 {#comp:n-bit-primes keywords="for n >= 14 there are at least 2^n/(6n) primes p with 2^{n-1} <= p < 2^n, so a uniform n-bit number is prime with probability at least 1/(3n)" index="素数の密度（n ビット）|そすうのみつど" refname="n ビットの素数の個数"}
+$n\ge14$ なら、$n$ ビットの素数は $2^{n}/(6n)$ 個以上ある。したがって、$n$ ビットの数を一様にとるとき、それが素数である確率は $1/(3n)$ 以上である。
+:::
+
+::: intuition
+$n$ ビットの数のうち、少なくともおよそ $3n$ 個に一つは素数である。だから $n$ ビットの数をでたらめに選ぶことを $n$ の多項式回くり返せば、ほぼ確実に素数に当たる。
+:::
+
+::: proof
+**Step 1（区間の素数の数え方）.** 【主張：$n$ ビットの素数の個数は $(\theta(2m)-\theta(m))/\log(2m)$ 以上（$m\defeq2^{n-1}$）】 $m<p\le2m$ の素数は、$2m=2^{n}$ が素数でない（$n\ge2$）ので $m<p<2^{n}$ を満たし、$n$ ビットの数である。各素数 $p\le2m$ は $\theta(2m)-\theta(m)$ に $\log p\le\log(2m)$ しか寄与しないので、$m<p\le2m$ の素数の個数は $(\theta(2m)-\theta(m))/\log(2m)$ 以上である。
+
+**Step 2（補題の当てはめ）.** 【主張：$n$ ビットの素数の個数は $\frac{2^{n}}{3n}-\frac{n+1}{n}-2^{n/2}$ 以上】 $m=2^{n-1}\ge5$ なので \ref{comp:erdos-prime-interval} が使える。$\log(2m)=n\log2$、$\log(2m+1)\le\log2^{n+1}=(n+1)\log2$、$\sqrt{2m}\log(2m)=2^{n/2}n\log2$ を代入すると
+$$
+\frac{\theta(2m)-\theta(m)}{\log(2m)}\ge\frac{1}{n}\Bigl(\frac{2^{n}}{3}-(n+1)-n2^{n/2}\Bigr)
+$$
+となり、右辺は主張の式に等しい。
+
+**Step 3（$n\ge14$ での評価）.** 【主張：$n\ge14$ なら $\frac{2^{n}}{3n}-\frac{n+1}{n}-2^{n/2}\ge\frac{2^{n}}{6n}$】 $(n+1)/n\le2$ なので、$h(n)\defeq6n(2^{n/2}+2)/2^{n}\le1$ を示せば十分である。$h(14)=84\cdot130/16384<1$ である。また $x\defeq2^{n/2}$ とおくと
+$$
+\frac{h(n+1)}{h(n)}=\frac{n+1}{n}\cdot\frac{\sqrt2\,x+2}{2(x+2)}\le\frac{15}{14}\cdot\frac{\sqrt2\,(x+2)}{2(x+2)}=\frac{15\sqrt2}{28}<1
+$$
+（$n\ge14$）なので、$h$ は $n\ge14$ で減少し、$h(n)\le h(14)<1$ である。
+
+$n$ ビットの数は $2^{n-1}$ 個なので、一様にとった $n$ ビットの数が素数である確率は $(2^{n}/(6n))/2^{n-1}=1/(3n)$ 以上である。
+
+::: hypcheck
+- **$m\ge5$**（\ref{comp:erdos-prime-interval}）：Step 2 で補題を使うのに必要で、$n\ge4$ なら成り立つ。
+- **$n\ge14$**：Step 3 の数値の評価だけに使った。$n<14$ でも $n$ ビットの素数は存在するが（例：$n=2$ では $2,3$）、この評価の形は成り立たない場合がある。
+- **チェビシェフの評価の上界** $\theta(x)\le(2\log2)x$：補題の Step 3 で $2m/3$ 以下の素数の寄与を抑えるのに使った。この上界がなければ、$(2m/3,m]$ の素数を除いた効果が生かせない。
+:::
+:::
+
+::: lemma 互いに素な数の割合 {#comp:coprime-proportion keywords="for k >= 2, phi(k) >= k/(log2 k + 1): if k has r distinct prime factors p_1 < ... < p_r then p_i >= i + 1 and 2^r <= k" index="互いに素な数の割合|たがいにそなかずのわりあい"}
+整数 $k\ge2$ について、$1\le e\le k$ で $\gcd(e,k)=1$ となる $e$ の個数 $\varphi(k)$ は $k/(\log_{2}k+1)$ 以上である。
+:::
+
+::: proof
+$k$ の相異なる素因数を $p_{1}<\cdots<p_{r}$ とする。\ref{nt:euler-phi-formula} から $\varphi(k)=k\prod_{i=1}^{r}(1-1/p_{i})$ である。$p_{1}\ge2$ で、素数は互いに異なる整数なので $p_{i}\ge i+1$ であり、$1-1/p_{i}\ge1-1/(i+1)=i/(i+1)$ である。よって
+$$
+\prod_{i=1}^{r}\Bigl(1-\frac{1}{p_{i}}\Bigr)\ge\prod_{i=1}^{r}\frac{i}{i+1}=\frac{1}{r+1}
+$$
+である。また $2^{r}\le p_{1}\cdots p_{r}\le k$ から $r\le\log_{2}k$ なので、$\varphi(k)\ge k/(r+1)\ge k/(\log_{2}k+1)$ である。
+:::
+
+## 鍵生成器 {#comp:sec-rk-generator}
+
+拡張ユークリッドの互除法で逆元を求める段階が多項式時間であることを、途中の係数の大きさを抑えて確かめておく。
+
+::: lemma 逆元の計算時間 {#comp:modular-inverse-time keywords="if gcd(e, r) = 1 then d with e d = 1 mod r, 1 <= d < r, is computed in time polynomial in log r by the extended Euclidean algorithm; the Bezout coefficients have absolute value at most 2^j r after j steps" index="逆元の計算時間|ぎゃくげんのけいさんじかん"}
+$r\ge2$, $1\le e<r$, $\gcd(e,r)=1$ とする。$ed\equiv1\pmod r$, $1\le d<r$ となる $d$ は一意で、$\log r$ の多項式時間で計算できる。
+:::
+
+::: proof
+\ref{nt:euclidean-algorithm} の記号の $n$（割り算の回数）を、ここでは $s$ と書く。
+
+**Step 1（存在と一意性）.** 【主張：$d$ は一意に存在する】 \ref{nt:euclidean-algorithm} の 3 を $a\defeq r$, $b\defeq e$ に使うと $1=rx_{s}+ey_{s}$ となる整数 $x_{s},y_{s}$ が得られ、$d\defeq y_{s}\bmod r$ は $ed\equiv1$ を満たす。$d=0$ なら $0\equiv1\pmod r$ となって $r\ge2$ に反するので $1\le d<r$ である。$ed\equiv ed'\equiv1$ なら $d\equiv d(ed')=(de)d'\equiv d'$ なので、$[1,r)$ の中で一意である。
+
+**Step 2（係数の大きさ）.** 【主張：$\lvert x_{k}\rvert,\lvert y_{k}\rvert\le2^{k}r$（$k\le s+1$）】 $X_{k}\defeq\max(\lvert x_{k-1}\rvert,\lvert x_{k}\rvert)$ とおくと $X_{1}=1$ であり、漸化式 $x_{k+1}=x_{k-1}-q_{k}x_{k}$ から $X_{k+1}\le(q_{k}+1)X_{k}\le2q_{k}X_{k}$（$q_{k}\ge1$）である。$r_{k-1}\ge q_{k}r_{k}$ なので $q_{1}\cdots q_{k}\le r_{0}/r_{k}\le r$ であり、$X_{k+1}\le2^{k}q_{1}\cdots q_{k}\le2^{k}r$ となる。$y_{k}$ も同じである。
+
+**Step 3（時間）.** 【主張：全体は $\log r$ の多項式時間】 \ref{comp:relprime-in-p} の証明のとおり、割り算の回数 $s$ は $O(\log r)$ である。Step 2 から途中に現れる数はすべて $O(\log r)$ 桁なので、各段の商・剰余・積・差は $\log r$ の多項式時間で計算できる。最後の $y_{s}\bmod r$ も同様である。
+:::
+
+::: theorem RSA の鍵生成 {#comp:rsa-keygen keywords="RSA key generation: a polynomial-time probabilistic TM which on input 1^n (n >= 14) outputs, with probability at least 1 - 4 * 2^{-n}, N = pq with distinct n-bit primes p, q, and e, d with e d = 1 mod (p-1)(q-1)" index="RSA の鍵生成|あーるえすえーのかぎせいせい, 鍵生成器（RSA）|かぎせいせいきあーるえすえー" refname="RSA の鍵生成"}
+多項式時間の確率的 TM $G$ で、$n\ge14$ について入力 $1^{n}$ で動かすと、確率 $1-4\cdot2^{-n}$ 以上で次をすべて満たす組 $\langle N,e,d\rangle$ を出力するものがある。
+
+1. $N=pq$ で、$p\ne q$ はともに $n$ ビットの素数である。
+2. $r\defeq(p-1)(q-1)$ とおくと、$1\le e<r$, $\gcd(e,r)=1$, $1\le d<r$, $ed\equiv1\pmod r$ である。
+
+このとき \ref{comp:rsa-correct} から、$0\le w<N$ について $(w^{e}\bmod N)^{d}\equiv w\pmod N$ が成り立つ。
+:::
+
+::: intuition
+でたらめに選んだ数が素数かどうかを確率的に判定することを繰り返せば、RSA の鍵を多項式時間で作れる。失敗する（素数が見つからない、または合成数を素数と見誤る）確率は、$n$ が大きくなると指数的に小さくなる。
+:::
+
+::: proof
+$G$ が使う素数判定の手続き $R$ を、\tref{comp:primes-bpp} の証明の確率的アルゴリズムを独立に $n$ 回実行し、すべて受理したときだけ受理するものと定める。その証明から、$R$ は素数を確率 $1$ で受理し、合成数を受理する確率は $(125/512)^{n}<4^{-n}$ 以下である。
+
+$G$ は入力 $1^{n}$ について次を行う（$T\defeq6n^{2}$）。
+
+- (a) 最上位を $1$ とし残りの $n-1$ ビットを硬貨投げで決めて $n$ ビットの数 $x$ を作り、$R$ が $x$ を受理すれば $p\defeq x$ とする。これを最大 $T$ 回繰り返し、受理されなければ失敗の記号を出力して止まる。
+- (b) 同様に $x$ を作り、$x\ne p$ かつ $R$ が $x$ を受理すれば $q\defeq x$ とする。最大 $T$ 回で見つからなければ失敗の記号を出力して止まる。
+- (c) $N\defeq pq$, $r\defeq(p-1)(q-1)$ を計算し、$2^{L-1}\le r<2^{L}$ となる $L$ をとる。$L$ ビットを硬貨投げで決めて $e\in[0,2^{L})$ を作り、$1\le e<r$ かつ $\gcd(e,r)=1$ ならそれを採る。最大 $T$ 回で見つからなければ失敗の記号を出力して止まる。
+- (d) \ref{comp:modular-inverse-time} で $d$ を計算し、$\langle N,e,d\rangle$ を出力する。
+
+**Step 1（時間）.** 【主張：$G$ はすべての枝で $n$ の多項式時間で止まる】 繰り返しは各段 $T=6n^{2}$ 回以下である。(a)(b) の一回は $R$ の実行（$n$ 桁の数について $n$ 回の判定で、各判定は \tref{comp:primes-bpp} の証明から多項式時間）と比較である。(c) の数は $2n$ 桁以下なので、乗算と互いに素の判定（\ref{comp:relprime-in-p}）は多項式時間であり、(d) も \ref{comp:modular-inverse-time} から多項式時間である。
+
+**Step 2（素数が見つからない確率）.** 【主張：(a) で失敗する確率と (b) で失敗する確率は、それぞれ $e^{-n}$ 以下】 (a) の一回で作る $x$ は $n$ ビットの数の上で一様で、\ref{comp:n-bit-primes} から素数である確率は $1/(3n)$ 以上である。(b) では $p$ を除いた素数（$p$ が素数でなければ素数全体）に当たる確率が $(2^{n}/(6n)-1)/2^{n-1}=1/(3n)-2^{1-n}$ 以上で、$n\ge14$ では $2^{n}\ge12n$ なので $1/(6n)$ 以上である。素数は $R$ に必ず受理されるので、各回で値が決まる確率は $1/(6n)$ 以上である。各回の硬貨投げは独立なので、$T$ 回とも決まらない確率は $1-x\le e^{-x}$ を使って $(1-1/(6n))^{6n^{2}}\le e^{-n}$ 以下である。
+
+**Step 3（合成数を誤って採る確率）.** 【主張：(a) または (b) で採った数が合成数である確率は $2^{-n}$ 以下】 各回について、作った $x$ が合成数で $R$ に受理される確率は $4^{-n}$ 以下であり、回数は (a)(b) 合わせて $2T=12n^{2}$ 以下なので、和の評価から $12n^{2}\cdot4^{-n}$ 以下である。$n\ge14$ では $12n^{2}\le2^{n}$（$n=14$ で $2352\le16384$ で、$n$ を $1$ 増やすと左辺は $(15/14)^{2}<2$ 倍以下、右辺は $2$ 倍になる）なので、これは $2^{-n}$ 以下である。
+
+**Step 4（$e$ が見つからない確率）.** 【主張：$p,q$ が異なる素数のとき、(c) で失敗する確率は $e^{-n}$ 以下】 $p,q\ge2^{13}$ なので $r\ge2$ で、$r<2^{2n}$ である。$e$ は $[0,2^{L})$ 上一様で、条件を満たす $e$ は \ref{comp:coprime-proportion} から $\varphi(r)\ge r/(\log_{2}r+1)$ 個ある（$e=r$ は $\gcd(r,r)=r\ge2$ なので数に入らない）。$2^{L}\le2r$ なので、一回で条件を満たす確率は
+$$
+\frac{\varphi(r)}{2^{L}}\ge\frac{1}{2(\log_{2}r+1)}\ge\frac{1}{2(2n+1)}\ge\frac{1}{6n}
+$$
+以上である。Step 2 と同じく、$T$ 回とも失敗する確率は $e^{-n}$ 以下である。
+
+**Step 5（まとめ）.** 【主張：出力が条件 1, 2 を満たす確率は $1-4\cdot2^{-n}$ 以上】 Step 2〜4 の事象のいずれも起きなければ、(a)(b) で $n$ ビットの異なる素数 $p,q$ が得られ、(c) で条件を満たす $e$ が得られ、(d) で \ref{comp:modular-inverse-time} の $d$ が得られるので、出力は条件 1, 2 を満たす。これらの事象の確率の和は $3e^{-n}+2^{-n}\le4\cdot2^{-n}$ 以下である。最後の主張は、条件 1, 2 のもとで \ref{comp:rsa-correct} の仮定がすべて満たされることによる。
+
+::: hypcheck
+- **素数の密度**（\ref{comp:n-bit-primes}）：Step 2 で、ランダムな $n$ ビットの数が素数である確率を $1/(3n)$ 以上とするのに使った。密度が $n$ の多項式分の $1$ 以上であることが本質で、定数は重要でない。
+- **素数判定の片側誤り**（\tref{comp:primes-bpp}）：Step 2 で「素数は必ず受理される」ことを、Step 3 で合成数の受理確率が小さいことを使った。素数を拒否しうる判定法でも、Step 2 の確率の評価を変えれば同様の結論が得られる。
+- **互いに素な数の割合**（\ref{comp:coprime-proportion}）：Step 4 で使った。$e$ を $3$ や $65537$ のような定数に固定する方法もあるが、その場合は $r$ と互いに素になるように $p,q$ を選び直す必要があり、別の評価が要る。
+- **$n\ge14$**：Step 2〜4 の数値の評価に使った。
+- **独立な硬貨投げ**：Step 2, 4 で、繰り返しの各回が独立であることを使った（\ref{comp:probabilistic-tm} の確率の定め方）。
+:::
+:::
+
+::: remark
+落とし戸関数の定義（\ref{comp:trapdoor-function}）の条件 3 は、$G$ が正の確率で出力する**すべて**の組について逆算が正しいことを求めている。上の $G$ は、確率 $4\cdot2^{-n}$ 以下で失敗の記号か、合成数を含む組を出力しうるので、この意味では条件 3 を満たさない。条件 3 を文字どおり満たすには、合成数を決して受理しない決定的な多項式時間の素数判定（アグラワル–カヤル–サクセナ。ここでは証明しない）を $R$ の代わりに使い、さらに素数が見つからない場合の出力を別に定める必要がある。条件 3 を「確率 $1-2^{-\Omega(n)}$ 以上で成り立つ」と弱めた定義なら、上の $G$ がそのまま鍵生成器になる。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{comp:n-bit-primes} は素数定理を使わず、二項係数の素因数分解と $\theta(x)\le(2\log2)x$ だけから得た。\ref{nt:prime-number-theorem} を使えば、$n$ ビットの素数の個数は $n\to\infty$ で $2^{n-1}/(n\log2)$ に漸近することがわかり、確率 $1/(3n)$ は $1/(n\log2)\approx1.44/n$ まで改善される。実際、$\pi(x)\sim x/\log x$ を $x=2^{n}$ と $x=2^{n-1}$ に当てはめて差をとればよい。しかし鍵生成の多項式時間性には、密度が $n$ の多項式分の $1$ 以上であることしか要らない。\ref{nt:chebyshev-bounds} の 4 の形の評価だけでは足りないことに注意する：$\pi(x)\ge cx/\log x$ と $\pi(x)\le Cx/\log x$ からは、$C/2>c$ のとき、区間 $[x/2,x)$ に素数があることすら導けない。そのため、補題では $(2m/3,m]$ の素数が $\binom{2m}{m}$ を割らないという、区間ごとの情報を使った。
+
+**変形と一般化.** \ref{comp:erdos-prime-interval} の評価を小さい $m$ まで精密にすると、すべての $m\ge1$ で $(m,2m]$ に素数がある（ベルトランの仮説）ことが示せることが知られている（\ref{nt:page-chebyshev} の補足）。鍵生成では、$p$ と $q$ の差が大きいこと、$p-1$ が大きい素因数をもつことなど、特定の攻撃を避けるための条件を課すことがあるが、それらは本ページの範囲外である。
+
+**高い視点から.** 素数を「作る」決定的な速い方法は知られていないが、「探す」ことは易しい：素数は十分に密に分布しているので、でたらめに選んで調べることを繰り返せばよい。比喩で言えば、干し草の山から針を探すのは難しいが、山の三分の一が針なら、手を入れてつかめばよい。ここでの「三分の一」に当たるのが密度 $1/(3n)$ で、$n$ 回程度つかめば当たる。乱択アルゴリズムの多くは、このように「探すものが多いことは示せるが、具体的にどれかを決定的に指せない」状況で力を発揮する。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
