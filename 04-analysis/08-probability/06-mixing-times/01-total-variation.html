@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全変動距離と混合時間 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="04-analysis/08-probability/06-mixing-times/01-total-variation.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 全変動距離と混合時間 {#prb:page-total-variation keywords="total variation distance between probability distributions on a finite set, equivalent formulas (half L1 norm, sup over events, test functions bounded by 1, one minus overlap), contraction under a stochastic matrix, coupling of two distributions, coupling inequality and the optimal (maximal) coupling, criterion for being a Markov chain, random mapping representation, distance to stationarity d(t), dbar(t), submultiplicativity, mixing time t_mix(epsilon), lazy chains, finite irreducible chains have a unique stationary distribution, exponential convergence of finite irreducible aperiodic chains"}
+
+\ref{prb:markov-convergence} によれば、既約・非周期的なマルコフ連鎖の分布は定常分布に収束する。この系列では状態空間が有限の場合に限って、収束の**速さ**を調べる。「何歩進めば、連鎖の分布は定常分布とほとんど区別できなくなるか」という問いを、**全変動距離**と**混合時間**で定式化するのがこのページの目的である。全変動距離は「二つの分布をどれだけうまく区別できるか」を測る距離で、二つの確率変数を同じ確率空間の上で結びつける**カップリング**によって上から評価できる（**カップリングの不等式**）。この不等式から、定常分布までの距離が時間について「掛け算的に」減ること（劣乗法性）を導き、混合時間の目安となる精度を一つ決めれば他の精度の混合時間もその定数倍で抑えられることを示す。最後に、有限・既約・非周期的な連鎖では定常分布までの距離が指数関数的に $0$ に近づくことを示す。
+
+## 記法と定義の確認 {#prb:sec-tv-notation}
+
+::: notation
+- マルコフ連鎖・確率行列・初期分布は \ref{prb:markov-chain}、構成と $n$ 歩の遷移確率は \ref{prb:markov-construction}、強マルコフ性は \ref{prb:strong-markov}、再帰性は \ref{prb:recurrence} と \ref{prb:recurrence-criterion}、定常分布・周期は \ref{prb:stationary-distribution}、定常分布の存在と一意性は \ref{prb:stationary-existence}、非周期性の補題は \ref{prb:aperiodic-lemma}。
+- **この系列の記法**：状態空間 $\Omega$ は空でない**有限**集合とする。遷移行列の成分 $p_{xy}$ を $P(x,y)$ と書き、$t$ 歩の遷移確率 $p_{xy}^{(t)}$ を $P^{t}(x,y)$ と書く（$P^{0}=I$）。時刻は $t,s$ で表す。$\Omega$ 上の確率分布は行ベクトルとみなし、$\mu P$ は $(\mu P)(y)=\sum_{x}\mu(x)P(x,y)$、関数 $f\colon\Omega\to\mathbb{R}$ は列ベクトルとみなし、$Pf(x)=\sum_{y}P(x,y)f(y)$ とする。$P^{t}(x,\cdot)$ は $x$ から出発した連鎖の時刻 $t$ の分布である（\ref{prb:markov-construction.2}）。部分集合 $A$ について $\mu(A)\defeq\sum_{x\in A}\mu(x)$。
+- 期待値の不等式（マルコフ・チェビシェフ）は \ref{prb:basic-inequalities}、独立な一様乱数列の存在は \ref{prb:independent-sequence-existence}。
+- 体系は $\ZFC$。**選択公理**：このページの議論の中では使わない（扱う集合はすべて有限で、最大・最小は有限個の値の比較で決まる）。ただし、連鎖そのものの存在（\ref{prb:markov-construction.1}）は独立な一様乱数列の存在を通じてルベーグ測度・積測度の構成に依存し、そこで可算選択公理を使う。
+:::
+
+## 全変動距離とカップリング {#prb:sec-tv-distance}
+
+::: definition 全変動距離 {#prb:total-variation keywords="total variation distance ||mu - nu||_TV = max over events A of |mu(A) - nu(A)| between two probability distributions on a finite set" index="全変動距離|ぜんへんどうきょり, 全変動ノルム（確率分布）|ぜんへんどうのるむかくりつぶんぷ"}
+$\Omega$ 上の二つの確率分布 $\mu,\nu$ について
+$$
+\norm{\mu-\nu}_{\mathrm{TV}}\defeq\max_{A\subseteq\Omega}\abs{\mu(A)-\nu(A)}
+$$
+を $\mu$ と $\nu$ の**全変動距離**という。$\Omega$ は有限なので、最大値は有限個の部分集合の中でとられる。
+:::
+
+::: intuition
+全変動距離は、「ある事象の確率」で二つの分布の違いを測ったときの最大の差である。どんな事象を見ても二つの分布の確率の差がこの値以下なので、全変動距離が小さければ、どんな観察をしても二つの分布はほとんど区別できない。
+:::
+
+::: proposition 全変動距離の表し方 {#prb:tv-formulas keywords="||mu - nu||_TV = (1/2) sum |mu(x) - nu(x)| = sum over mu > nu of (mu - nu) = 1 - sum min(mu, nu) = (1/2) max over |f| <= 1 of |E_mu f - E_nu f|; it is a metric; ||mu P - nu P|| <= ||mu - nu||; convexity in the first argument" index="全変動距離の公式|ぜんへんどうきょりのこうしき"}
+$\mu,\nu$ を $\Omega$ 上の確率分布、$B\defeq\{x:\mu(x)>\nu(x)\}$ とする。
+1. $\norm{\mu-\nu}_{\mathrm{TV}}=\mu(B)-\nu(B)=\frac12\sum_{x}\abs{\mu(x)-\nu(x)}=1-\sum_{x}\min(\mu(x),\nu(x))$。
+2. すべての $f\colon\Omega\to\mathbb{R}$ について $\abs{\sum_{x}f(x)\mu(x)-\sum_{x}f(x)\nu(x)}\le2\max_{x}\abs{f(x)}\cdot\norm{\mu-\nu}_{\mathrm{TV}}$。$\max\abs f\le1$ の $f$ についての左辺の最大値は $2\norm{\mu-\nu}_{\mathrm{TV}}$ である。
+3. $\norm{\cdot}_{\mathrm{TV}}$ は $\Omega$ 上の確率分布の全体の距離である。
+4. 確率行列 $P$ について $\norm{\mu P-\nu P}_{\mathrm{TV}}\le\norm{\mu-\nu}_{\mathrm{TV}}$。
+5. 確率分布 $\mu_{1},\dots,\mu_{k}$ と $c_{i}\ge0$, $\sum c_{i}=1$ について $\norm{\sum_{i}c_{i}\mu_{i}-\nu}_{\mathrm{TV}}\le\sum_{i}c_{i}\norm{\mu_{i}-\nu}_{\mathrm{TV}}$。
+:::
+
+::: proof
+**Step 1（1：最大を与える事象）.** 【主張：$\norm{\mu-\nu}_{\mathrm{TV}}=\mu(B)-\nu(B)$】任意の $A$ について、$A\cap B$ の点では $\mu-\nu>0$、$A\setminus B$ の点では $\mu-\nu\le0$ なので
+$$
+\mu(A)-\nu(A)\le\mu(A\cap B)-\nu(A\cap B)\le\mu(B)-\nu(B)
+$$
+が成り立つ（2 つ目の不等号は $B\setminus A$ の点で $\mu-\nu>0$ であることから）。同様に $\nu(A)-\mu(A)\le\nu(B^{c})-\mu(B^{c})$ であり、$\mu(\Omega)=\nu(\Omega)=1$ から $\nu(B^{c})-\mu(B^{c})=\mu(B)-\nu(B)$ である。よって $\abs{\mu(A)-\nu(A)}\le\mu(B)-\nu(B)$ で、$A=B$ で等号が成り立つ。
+
+**Step 2（1：残りの式）.** 【主張：$\mu(B)-\nu(B)=\frac12\sum\abs{\mu-\nu}=1-\sum\min(\mu,\nu)$】Step 1 の最後の等式から $\sum_{x}\abs{\mu(x)-\nu(x)}=(\mu(B)-\nu(B))+(\nu(B^{c})-\mu(B^{c}))=2(\mu(B)-\nu(B))$ である。また $B$ の上では $\min(\mu,\nu)=\nu$、$B^{c}$ の上では $\min(\mu,\nu)=\mu$ なので、$\sum_{x}\min(\mu(x),\nu(x))=\nu(B)+\mu(B^{c})=1-(\mu(B)-\nu(B))$ である。
+
+**Step 3（2）.** 【主張：検査関数による評価と、その最大値】$M\defeq\max\abs f$ とすると、$\abs{\sum f(\mu-\nu)}\le M\sum\abs{\mu-\nu}=2M\norm{\mu-\nu}_{\mathrm{TV}}$ が 1 から従う。$f\defeq\mathbf{1}_{B}-\mathbf{1}_{B^{c}}$ とおくと $\max\abs f\le1$ で、$\sum f(\mu-\nu)=\sum\abs{\mu-\nu}=2\norm{\mu-\nu}_{\mathrm{TV}}$ となる。
+
+**Step 4（3〜5）.** 【主張：距離であること、$P$ で縮むこと、凸性】1 の $\frac12\sum\abs{\mu-\nu}$ は $\mathbb{R}^{\Omega}$ の $\ell^{1}$ ノルムの半分なので、距離の公理（非負性・$0$ になるのは $\mu=\nu$ のときに限ること・対称性・三角不等式）を満たす。4 については、$\abs{\sum_{x}(\mu(x)-\nu(x))P(x,y)}\le\sum_{x}\abs{\mu(x)-\nu(x)}P(x,y)$ を $y$ について足し、$\sum_{y}P(x,y)=1$ を使うと $\sum_{y}\abs{(\mu P-\nu P)(y)}\le\sum_{x}\abs{\mu(x)-\nu(x)}$ を得る。5 は $\sum_{i}c_{i}\mu_{i}-\nu=\sum_{i}c_{i}(\mu_{i}-\nu)$ に $\ell^{1}$ ノルムの三角不等式を使えばよい。
+:::
+
+::: definition カップリング {#prb:coupling keywords="coupling of two probability distributions mu and nu: a pair of random variables (X, Y) on a common probability space with X ~ mu and Y ~ nu" index="カップリング|かっぷりんぐ, 結合（確率分布）|けつごうかくりつぶんぷ"}
+$\Omega$ 上の確率分布 $\mu,\nu$ の**カップリング**とは、一つの確率空間の上に定義された $\Omega$ 値の確率変数の組 $(X,Y)$ で、$X$ の分布が $\mu$、$Y$ の分布が $\nu$ であるものをいう。
+:::
+
+::: intuition
+カップリングは、二つの分布にしたがう確率変数を「同じさいころ」で同時に作ることである。一つ一つの分布は変えずに、二つの確率変数ができるだけ一致するように作るのがこつである。
+:::
+
+::: example
+公平な硬貨の表裏 $\mu=\nu=(\frac12,\frac12)$ について、$X$ を硬貨の結果、$Y\defeq X$ とすれば $P(X\ne Y)=0$ のカップリングになる。$Y\defeq1-X$（表と裏を入れ替えたもの）としても $Y$ の分布は $\nu$ なので、$P(X\ne Y)=1$ のカップリングにもなる。同じ二つの分布にもいろいろなカップリングがある。
+:::
+
+::: theorem カップリングの不等式 {#prb:coupling-inequality keywords="coupling inequality ||mu - nu||_TV <= P(X != Y) for every coupling, with equality for an optimal (maximal) coupling: ||mu - nu||_TV = min over couplings of P(X != Y)" index="カップリングの不等式|かっぷりんぐのふとうしき, 最適カップリング|さいてきかっぷりんぐ" refname="カップリングの不等式"}
+$\mu,\nu$ を $\Omega$ 上の確率分布とする。
+1. $\mu,\nu$ の任意のカップリング $(X,Y)$ について $\norm{\mu-\nu}_{\mathrm{TV}}\le P(X\ne Y)$。
+2. $P(X\ne Y)=\norm{\mu-\nu}_{\mathrm{TV}}$ となるカップリング（**最適カップリング**）が存在する。したがって $\norm{\mu-\nu}_{\mathrm{TV}}=\min_{(X,Y)}P(X\ne Y)$ である。
+:::
+
+::: intuition
+二つの分布が遠いほど、どう工夫して同時に作っても、二つの確率変数が食い違う確率は大きくなる。逆に、食い違う確率がちょうど全変動距離になるような、最も上手な作り方が必ずある。だから「上手なカップリングを一つ見つける」ことが、全変動距離を上から評価する方法になる。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：任意の $A$ で $\mu(A)-\nu(A)\le P(X\ne Y)$】$\mu(A)-\nu(A)=P(X\in A)-P(Y\in A)\le P(X\in A,\ Y\notin A)\le P(X\ne Y)$ である。1 つ目の不等号は $P(X\in A)=P(X\in A,Y\in A)+P(X\in A,Y\notin A)$ と $P(Y\in A)\ge P(X\in A,Y\in A)$ から従う。$\mu$ と $\nu$ の役割を入れ替えれば絶対値についても成り立ち、$A$ について最大をとれば 1 を得る。
+
+**Step 2（2：分布の構成）.** 【主張：$\Omega\times\Omega$ 上の関数 $q$ で、周辺が $\mu,\nu$、対角線の外の重みが $\norm{\mu-\nu}_{\mathrm{TV}}$ のものがある】$\delta\defeq\norm{\mu-\nu}_{\mathrm{TV}}$ とおく。$\delta=0$ なら $\mu=\nu$ で、$X$ を分布 $\mu$ の確率変数、$Y\defeq X$ とすればよい。$\delta>0$ のとき
+$$
+q(x,x)\defeq\min(\mu(x),\nu(x)),\qquad q(x,y)\defeq\frac{(\mu(x)-\nu(x))^{+}(\nu(y)-\mu(y))^{+}}{\delta}\quad(x\ne y)
+$$
+と定める。$q\ge0$ である。$(\mu(x)-\nu(x))^{+}>0$ なら $(\nu(x)-\mu(x))^{+}=0$ なので、$\sum_{y\ne x}(\nu(y)-\mu(y))^{+}$ を $\sum_{y}(\nu(y)-\mu(y))^{+}$ に替えても $q$ の行和は変わらない。\ref{prb:tv-formulas.1}（$\mu,\nu$ を入れ替えたもの）から $\sum_{y}(\nu(y)-\mu(y))^{+}=\delta$ であるので、
+$$
+\sum_{y}q(x,y)=\min(\mu(x),\nu(x))+(\mu(x)-\nu(x))^{+}=\mu(x)
+$$
+となる。同様に $\sum_{x}q(x,y)=\nu(y)$ である。とくに $\sum_{x,y}q(x,y)=1$ である。
+
+**Step 3（2：不一致の確率）.** 【主張：$\sum_{x\ne y}q(x,y)=\delta$】Step 2 の定義から $\sum_{x\ne y}q(x,y)=\frac1\delta\sum_{x}(\mu(x)-\nu(x))^{+}\sum_{y}(\nu(y)-\mu(y))^{+}=\frac{\delta\cdot\delta}{\delta}=\delta$ である。有限集合 $\Omega\times\Omega$ に重み $q$ の確率測度を入れ、$(X,Y)$ を座標射影とすれば、Step 2 から $X\sim\mu$, $Y\sim\nu$ で、$P(X\ne Y)=\delta$ である。1 と合わせて最小値の式を得る。
+
+::: hypcheck
+- $\Omega$ の有限性は、最大・最小が値として存在すること（定義の $\max$、Step 2 の有限和）にだけ使った。可算な $\Omega$ でも同じ構成が級数で成り立つ。
+- 1 は確率空間の構造を何も仮定しない（$P(X\ne Y)$ が意味をもてばよい）。
+- 2 の構成は $\mu,\nu$ から一意に決まり、選択は使っていない。
+:::
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 1 の証明は $X$ と $Y$ の同時分布について何も仮定しない。独立に作った $X,Y$ もカップリングだが、一般にはよい評価にならない（$\mu=\nu$ が一様分布でも $P(X\ne Y)=1-1/\abs\Omega$）。
+
+**変形と一般化.** 一般の可測空間 $(E,\mathcal{E})$ 上の確率測度についても $\norm{\mu-\nu}_{\mathrm{TV}}\defeq\sup_{A\in\mathcal{E}}\abs{\mu(A)-\nu(A)}$ と定めれば、カップリングの不等式と最適カップリングの存在が成り立つ（最適カップリングは $\mu,\nu$ の共通部分 $\min(d\mu/d\lambda,d\nu/d\lambda)\,d\lambda$ を対角線に置いて作る。$\lambda=\mu+\nu$）。全変動距離は、一般の可測空間上の符号付き測度 $\mu-\nu$ の全変動ノルム（\see{meas:jordan-decomposition}）の半分である。
+
+**高い視点から.** カップリングの不等式は「$\min_{\text{カップリング}}P(X\ne Y)=\max_{A}(\mu(A)-\nu(A))$」という最小と最大の一致で、輸送問題（費用 $\mathbf{1}_{x\ne y}$ の最適輸送）の双対定理のもっとも簡単な場合である。比喩で言えば、二つの山の砂を同じ形に作り変えるとき、動かさなければならない砂の最小量は、二つの山の形の「はみ出し」の総量に等しい。
+:::
+
+## マルコフ連鎖であることの判定 {#prb:sec-tv-markov-criterion}
+
+連鎖を二つ同時に走らせるためには、「ある規則で作った確率過程がマルコフ連鎖になる」ことを手早く確かめる方法が要る。
+
+::: lemma マルコフ連鎖の判定 {#prb:markov-criterion keywords="criterion: if X is adapted to a filtration F_t and P(A, X_{t-1} = x, X_t = y) = P(A, X_{t-1} = x) P(x, y) for all A in F_{t-1}, then X is a Markov chain with transition matrix P; random mapping representation X_t = f(X_{t-1}, Z_t) with Z_t independent of F_{t-1}" index="マルコフ連鎖の判定|まるこふれんさのはんてい, ランダム写像表現|らんだむしゃぞうひょうげん"}
+$(\mathcal{F}_{t})_{t\ge0}$ を確率空間の上の σ-加法族の増加列、$(X_{t})_{t\ge0}$ を $\Omega$ 値の確率変数の列で、各 $X_{t}$ が $\mathcal{F}_{t}$ 可測なものとする。
+1. すべての $t\ge1$、$x,y\in\Omega$、$A\in\mathcal{F}_{t-1}$ について
+$$
+P(A\cap\{X_{t-1}=x,X_{t}=y\})=P(A\cap\{X_{t-1}=x\})P(x,y)
+$$
+が成り立つなら、$(X_{t})$ は初期分布が $X_{0}$ の分布で、遷移行列 $P$ のマルコフ連鎖である。
+2. （**ランダム写像表現**）集合 $\Lambda$ と写像 $f\colon\Omega\times\Lambda\to\Omega$、$\Lambda$ 値の確率変数 $Z_{1},Z_{2},\dots$ が次を満たすとする：各 $t\ge1$ で $Z_{t}$ は $\mathcal{F}_{t}$ 可測かつ $\mathcal{F}_{t-1}$ と独立で、同じ分布をもち、すべての $x,y$ で $P(f(x,Z_{1})=y)=P(x,y)$。このとき $X_{t}\defeq f(X_{t-1},Z_{t})$（$X_{0}$ は $\mathcal{F}_{0}$ 可測）は 1 の条件を満たし、遷移行列 $P$ のマルコフ連鎖である。
+:::
+
+::: proof
+**1.** $t$ についての帰納法で、すべての $x_{0},\dots,x_{t}$ について $P(X_{0}=x_{0},\dots,X_{t}=x_{t})=P(X_{0}=x_{0})P(x_{0},x_{1})\cdots P(x_{t-1},x_{t})$ を示す。$t=0$ は自明である。$t\ge1$ では $A\defeq\{X_{0}=x_{0},\dots,X_{t-2}=x_{t-2}\}\in\mathcal{F}_{t-1}$（$t=1$ なら $A=\Omega$ の全体の事象）に仮定を使うと、左辺は $P(X_{0}=x_{0},\dots,X_{t-1}=x_{t-1})P(x_{t-1},x_{t})$ となり、帰納法の仮定から右辺に等しい。これは \ref{prb:markov-chain} の定義そのものである。
+
+**2.** $A\in\mathcal{F}_{t-1}$ とすると、$A\cap\{X_{t-1}=x\}\in\mathcal{F}_{t-1}$ で、その上では $X_{t}=f(x,Z_{t})$ である。$Z_{t}$ は $\mathcal{F}_{t-1}$ と独立なので
+$$
+P(A\cap\{X_{t-1}=x\}\cap\{f(x,Z_{t})=y\})=P(A\cap\{X_{t-1}=x\})P(f(x,Z_{t})=y)
+$$
+となり、$Z_{t}$ は $Z_{1}$ と同じ分布なので最後の因子は $P(x,y)$ である。帰納法で $X_{t}$ は $\mathcal{F}_{t}$ 可測であり、1 が使える。
+:::
+
+## 混合時間 {#prb:sec-tv-mixing}
+
+以下、$P$ は $\Omega$ 上の確率行列で、定常分布 $\pi$ をもつとする。
+
+::: definition 定常分布までの距離と混合時間 {#prb:mixing-time keywords="d(t) = max_x ||P^t(x, .) - pi||_TV, dbar(t) = max_{x,y} ||P^t(x, .) - P^t(y, .)||_TV, mixing time t_mix(epsilon) = min{t : d(t) <= epsilon}, t_mix = t_mix(1/4); lazy version (P + I)/2 of a chain" index="混合時間|こんごうじかん, 定常分布までの距離|ていじょうぶんぷまでのきょり, 遅延連鎖|ちえんれんさ, レイジーな連鎖|れいじーなれんさ"}
+1. $d(t)\defeq\max_{x\in\Omega}\norm{P^{t}(x,\cdot)-\pi}_{\mathrm{TV}}$、$\bar d(t)\defeq\max_{x,y\in\Omega}\norm{P^{t}(x,\cdot)-P^{t}(y,\cdot)}_{\mathrm{TV}}$ とおく。
+2. $0<\varepsilon<1$ について $t_{\mathrm{mix}}(\varepsilon)\defeq\min\{t\ge0:d(t)\le\varepsilon\}$（そのような $t$ がなければ $\infty$）を精度 $\varepsilon$ の**混合時間**といい、$t_{\mathrm{mix}}\defeq t_{\mathrm{mix}}(1/4)$ と書く。
+3. $\frac12(I+P)$ を $P$ の**遅延連鎖**（レイジーな連鎖）という。各時刻に確率 $\frac12$ でその場にとどまり、確率 $\frac12$ で $P$ にしたがって動く連鎖である。
+:::
+
+::: intuition
+$d(t)$ は「最も不利な出発点から $t$ 歩進んだとき、定常分布からどれだけ離れているか」である。混合時間は、それが指定した精度 $\varepsilon$ 以下になるまでに要する歩数である。精度 $\frac14$ に特別な意味はなく、次の補題により、他の精度の混合時間はその定数倍で抑えられる。
+:::
+
+::: lemma 定常分布までの距離の性質 {#prb:mixing-distance-properties keywords="d(t) <= dbar(t) <= 2 d(t); dbar(s + t) <= dbar(s) dbar(t) (submultiplicativity) via an optimal coupling; d and dbar are nonincreasing; d(ct) <= dbar(t)^c; t_mix(epsilon) <= ceil(log_2(1/epsilon)) t_mix; ||mu P^t - pi|| <= d(t) for every initial distribution" index="劣乗法性（定常分布までの距離）|れつじょうほうせいていじょうぶんぷまでのきょり" refname="定常分布までの距離の性質"}
+1. $d(t)\le\bar d(t)\le2d(t)$。また、任意の確率分布 $\mu$ について $\norm{\mu P^{t}-\pi}_{\mathrm{TV}}\le d(t)$。
+2. $\bar d(s+t)\le\bar d(s)\bar d(t)$。
+3. $d$ と $\bar d$ は単調非増加である。
+4. 正の整数 $c$ について $d(ct)\le\bar d(ct)\le\bar d(t)^{c}$。
+5. $0<\varepsilon<1$ について $t_{\mathrm{mix}}(\varepsilon)\le\lceil\log_{2}(1/\varepsilon)\rceil\,t_{\mathrm{mix}}$。
+:::
+
+::: intuition
+二つの出発点からの分布の距離 $\bar d$ は、時間を足すと掛け算で減る。一度 $\frac12$ 以下まで近づけば、同じ時間をもう一度かけるたびに距離は半分以下になる。だから、精度を上げるのに必要な時間は精度の対数に比例するだけで済む。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：$d\le\bar d\le2d$、および初期分布によらない評価】$\pi$ は定常なので $\pi=\pi P^{t}=\sum_{y}\pi(y)P^{t}(y,\cdot)$ である。\ref{prb:tv-formulas.5} を $\mu_{y}\defeq P^{t}(y,\cdot)$, $c_{y}\defeq\pi(y)$ に使うと
+$$
+\norm{P^{t}(x,\cdot)-\pi}_{\mathrm{TV}}=\Bigl\lVert\sum_{y}\pi(y)\bigl(P^{t}(x,\cdot)-P^{t}(y,\cdot)\bigr)\Bigr\rVert_{\mathrm{TV}}\le\sum_{y}\pi(y)\,\bar d(t)=\bar d(t)
+$$
+となる（$\norm{\sum c_{y}\mu_{y}-\nu}=\norm{\nu-\sum c_{y}\mu_{y}}$ の形で使う）。三角不等式（\ref{prb:tv-formulas.3}）から $\norm{P^{t}(x,\cdot)-P^{t}(y,\cdot)}\le\norm{P^{t}(x,\cdot)-\pi}+\norm{\pi-P^{t}(y,\cdot)}\le2d(t)$ である。最後に $\mu P^{t}=\sum_{x}\mu(x)P^{t}(x,\cdot)$ に \ref{prb:tv-formulas.5} を使えば $\norm{\mu P^{t}-\pi}\le\sum_{x}\mu(x)d(t)=d(t)$ を得る。
+
+**Step 2（2：最適カップリングで書き直す）.** 【主張：$P^{s+t}(x,w)-P^{s+t}(y,w)=E[P^{t}(X,w)-P^{t}(Y,w)]$】$x,y$ を固定し、\ref{prb:coupling-inequality.2} により $P^{s}(x,\cdot)$ と $P^{s}(y,\cdot)$ の最適カップリング $(X,Y)$ をとる。$P^{s+t}=P^{s}P^{t}$ から $P^{s+t}(x,w)=\sum_{z}P^{s}(x,z)P^{t}(z,w)=E[P^{t}(X,w)]$ で、$y$ についても同様なので主張を得る。
+
+**Step 3（2：評価）.** 【主張：$\bar d(s+t)\le\bar d(s)\bar d(t)$】Step 2 と \ref{prb:tv-formulas.1} から
+$$
+\norm{P^{s+t}(x,\cdot)-P^{s+t}(y,\cdot)}_{\mathrm{TV}}=\frac12\sum_{w}\abs{E[P^{t}(X,w)-P^{t}(Y,w)]}\le E\Bigl[\frac12\sum_{w}\abs{P^{t}(X,w)-P^{t}(Y,w)}\Bigr]
+$$
+である。右辺の期待値の中身は $X=Y$ のとき $0$、$X\ne Y$ のとき $\bar d(t)$ 以下なので、右辺は $\bar d(t)P(X\ne Y)=\bar d(t)\norm{P^{s}(x,\cdot)-P^{s}(y,\cdot)}_{\mathrm{TV}}\le\bar d(t)\bar d(s)$ 以下である。$x,y$ について最大をとればよい。
+
+**Step 4（3・4）.** 【主張：単調性と $d(ct)\le\bar d(t)^{c}$】$P^{t+1}(x,\cdot)=P^{t}(x,\cdot)P$ と $\pi=\pi P$ に \ref{prb:tv-formulas.4} を使うと $\norm{P^{t+1}(x,\cdot)-\pi}\le\norm{P^{t}(x,\cdot)-\pi}$ となり、$d(t+1)\le d(t)$ である。$\bar d$ も同様である。4 は 1 と、2 を $c-1$ 回使うことから従う。
+
+**Step 5（5）.** 【主張：精度 $\varepsilon$ の混合時間の評価】$t\defeq t_{\mathrm{mix}}$, $c\defeq\lceil\log_{2}(1/\varepsilon)\rceil$ とすると、1 から $\bar d(t)\le2d(t)\le\frac12$ で、4 から $d(ct)\le2^{-c}\le\varepsilon$ である。$t_{\mathrm{mix}}(\varepsilon)$ の定義から $t_{\mathrm{mix}}(\varepsilon)\le ct$ を得る。$t_{\mathrm{mix}}=\infty$ なら主張は自明である。
+
+::: hypcheck
+- $\pi$ の定常性は Step 1（$\pi=\pi P^{t}$）と Step 4（$\pi=\pi P$）で使った。$\bar d$ の劣乗法性（2）は $\pi$ を使わない。
+- 最適カップリング（\ref{prb:coupling-inequality.2}）は Step 3 の等号 $P(X\ne Y)=\norm{\cdot}$ に使った。任意のカップリングでは不等号の向きが逆で役に立たない。
+- $d$ そのものは一般に劣乗法的でない：$\Omega=\{1,2\}$, $P=\begin{pmatrix}1/2&1/2\\1/2&1/2\end{pmatrix}$ では $d(0)=\frac12$ なので、$d(0+0)\le d(0)d(0)=\frac14$ は成り立たない。そのため $\bar d$ を経由する。
+:::
+:::
+
+::: theorem 有限な連鎖の指数的な収束 {#prb:finite-convergence keywords="a finite irreducible chain has a unique stationary distribution pi, positive everywhere; if it is also aperiodic then there are C and alpha in (0, 1) with d(t) <= C alpha^t; in particular t_mix(epsilon) is finite; lazy chains are aperiodic" index="有限なマルコフ連鎖の収束|ゆうげんなまるこふれんさのしゅうそく" refname="有限な連鎖の指数的な収束"}
+$\Omega$ を有限集合、$P$ を既約な確率行列とする。
+1. $P$ はただ一つの定常分布 $\pi$ をもち、すべての $x$ で $\pi(x)>0$ である。
+2. さらに $P$ が非周期的なら、定数 $C>0$ と $0<\alpha<1$ があって、すべての $t$ で $d(t)\le C\alpha^{t}$ が成り立つ。とくにすべての $0<\varepsilon<1$ で $t_{\mathrm{mix}}(\varepsilon)<\infty$ である。
+3. 既約な $P$ の遅延連鎖 $\frac12(I+P)$ は既約かつ非周期的で、$P$ と同じ定常分布をもつ。
+:::
+
+::: intuition
+有限個の状態の間をどこへでも行き来できる連鎖には、「長い目で見た滞在の割合」がただ一つ決まり、周期の偏りがなければ、どこから出発しても分布はその割合に指数関数的な速さで近づく。その場にとどまる確率を半分足せば、周期の偏りは必ず消える。
+:::
+
+::: proof
+**Step 1（再帰的な状態がある）.** 【主張：ある状態 $k$ は再帰的】$i\in\Omega$ を一つ固定する。各 $t$ で $\sum_{j\in\Omega}P^{t}(i,j)=1$ なので $\sum_{j}\sum_{t\ge0}P^{t}(i,j)=\infty$ で、$\Omega$ は有限だから、ある $k$ で $\sum_{t}P^{t}(i,k)=\infty$ である。既約性から $P^{a}(k,i)>0$ となる $a$ をとると $P^{a+t}(k,k)\ge P^{a}(k,i)P^{t}(i,k)$ なので $\sum_{t}P^{t}(k,k)=\infty$ となり、\ref{prb:recurrence-criterion.3} から $k$ は再帰的である。
+
+**Step 2（1）.** 【主張：定常分布がただ一つあり、正である】\ref{prb:stationary-existence.1} により、$\gamma_{j}\defeq E_{k}\bigl[\sum_{n=0}^{T_{k}-1}\mathbf{1}_{\{X_{n}=j\}}\bigr]$ は不変測度で $0<\gamma_{j}<\infty$ である。$\Omega$ は有限なので $Z\defeq\sum_{j}\gamma_{j}<\infty$ で、$\pi\defeq\gamma/Z$ は定常分布である。\ref{prb:stationary-existence.3} から定常分布は一意で、$\pi(x)=1/E_{x}[T_{x}]>0$ である。
+
+**Step 3（2：すべての成分が正になる時刻）.** 【主張：ある $r\ge1$ で、すべての $x,y$ について $P^{r}(x,y)>0$】\ref{prb:aperiodic-lemma} から、各 $(x,y)$ について $n\ge n_{xy}$ ならば $P^{n}(x,y)>0$ となる $n_{xy}$ がある。$\Omega\times\Omega$ は有限なので $r\defeq\max_{x,y}n_{xy}$ ととればよい。
+
+**Step 4（2：評価）.** 【主張：$\bar d(r)<1$、したがって $d(t)\le C\alpha^{t}$】$\delta\defeq\min_{x,y}P^{r}(x,y)>0$ とおくと、\ref{prb:tv-formulas.1} から
+$$
+\norm{P^{r}(x,\cdot)-P^{r}(y,\cdot)}_{\mathrm{TV}}=1-\sum_{w}\min\bigl(P^{r}(x,w),P^{r}(y,w)\bigr)\le1-\abs\Omega\delta
+$$
+であり、$\bar d(r)\le1-\abs\Omega\delta<1$ となる。$\theta\defeq\max(\bar d(r),\frac12)$ とおくと $\frac12\le\theta<1$ である。$t=cr+s$（$c\ge0$, $0\le s<r$）と書くと、\ref{prb:mixing-distance-properties.3}・\ref{prb:mixing-distance-properties.4} から $d(t)\le d(cr)\le\bar d(r)^{c}\le\theta^{c}\le\theta^{t/r-1}$ である（$c>t/r-1$ と $\theta<1$ から）。$C\defeq\theta^{-1}$, $\alpha\defeq\theta^{1/r}$ とおけば $d(t)\le C\alpha^{t}$ である。$\alpha^{t}\to0$ なので $t_{\mathrm{mix}}(\varepsilon)<\infty$ である。
+
+**Step 5（3）.** 【主張：遅延連鎖は既約・非周期的で $\pi$ は定常】$Q\defeq\frac12(I+P)$ とおく。展開すると $Q^{n}=2^{-n}\sum_{m=0}^{n}\binom{n}{m}P^{m}$（$I$ と $P$ は交換する）なので、$P^{m}(x,y)>0$ なら $Q^{n}(x,y)>0$（$n\ge m$）であり、$Q$ は既約である。$Q(x,x)\ge\frac12>0$ から各 $x$ の周期は $1$ である。$\pi Q=\frac12(\pi+\pi P)=\pi$ である。
+
+::: hypcheck
+- **有限性**：Step 1（和の交換と鳩の巣）、Step 2（$\sum\gamma_{j}<\infty$）、Step 3（$n_{xy}$ の最大値）で使った。可算無限の状態空間では、既約でも定常分布がないことがある（$\mathbb{Z}$ 上の単純ランダムウォーク）。
+- **既約性**：Step 1（$k\to i$）、Step 2（一意性）、Step 3（\ref{prb:aperiodic-lemma} の後半）で使った。二つの閉じたクラスがあれば定常分布は一意でなく、$d(t)$ は $0$ に近づかない。
+- **非周期性**：Step 3 で使った。$\Omega=\{1,2\}$, $P(1,2)=P(2,1)=1$ では $P^{t}(1,\cdot)$ は二つの点分布を交互にとり、$d(t)=\frac12$ のままである。
+:::
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 指数的な収束の証明（Step 3・4）は、定常分布の存在のほかには「ある時刻の遷移確率がすべて正」という一点だけを使い、カップリングによる \ref{prb:markov-convergence} の証明を経由していない。逆に、\ref{prb:markov-convergence} の結論（$d(t)\to0$）だけからも、$d(t)\le\frac14$ となる $t$ をとって劣乗法性を使えば指数的な減少が従う。
+
+**変形と一般化.** 減少の速さ $\alpha$ は Step 4 の構成では非常に悪い（$\delta$ は指数的に小さくなりうる）。次のページ以降で、カップリング・強定常時刻・固有値・コンダクタンスによって、具体的な連鎖の混合時間を状態の数の多項式や対数の程度まで正確に評価する。$t_{\mathrm{mix}}(\varepsilon)$ の $\varepsilon$ への依存が $\log(1/\varepsilon)$ の程度であること（\ref{prb:mixing-distance-properties.5}）から、混合時間の議論では精度を $\frac14$ に固定しても失うものは定数倍だけである。
+
+**高い視点から.** \ref{prb:mixing-distance-properties.2} は、遷移行列 $P$ が「平均が $0$ の符号付き測度」の空間に、全変動ノルムで測って縮小写像として作用し、その縮小率が時間について乗法的であることを述べている。縮小写像の不動点定理と同じ形で、繰り返し使うたびに誤差が一定の割合で減る。比喩で言えば、コーヒーに落としたミルクは、かき混ぜる一回ごとに「混ざっていない部分」が一定の割合ずつ減っていく。
+:::
+
+## 問題 {#prb:sec-tv-problems}
+
+::: problem {#prb:prob-tv-bernoulli}
+$0\le p,q\le1$ について、$\{0,1\}$ 上のベルヌーイ分布 $\mu_{p}=(1-p,p)$ と $\mu_{q}$ の全変動距離が $\abs{p-q}$ であることを示し、最適カップリングを一つ与えよ。
+:::
+
+::: solution
+\ref{prb:tv-formulas.1} から $\frac12(\abs{(1-p)-(1-q)}+\abs{p-q})=\abs{p-q}$ である。$U$ を $(0,1)$ 上の一様分布にしたがう確率変数とし、$X\defeq\mathbf{1}_{\{U<p\}}$, $Y\defeq\mathbf{1}_{\{U<q\}}$ とおくと $X\sim\mu_{p}$, $Y\sim\mu_{q}$ で、$\{X\ne Y\}=\{\min(p,q)\le U<\max(p,q)\}$ の確率は $\abs{p-q}$ である。
+:::
+
+::: problem {#prb:prob-tv-two-state}
+$\Omega=\{1,2\}$, $P(1,2)=a$, $P(2,1)=b$（$0<a,b\le1$）とする。\ref{prb:prob-mc-two-state} の結果を使って $d(t)=\max(a,b)\,\abs{1-a-b}^{t}/(a+b)$ を示せ。
+:::
+
+::: solution
+$\pi=(\frac{b}{a+b},\frac{a}{a+b})$ で、$P^{t}(1,1)-\pi(1)=\frac{a}{a+b}(1-a-b)^{t}$ である。2 点集合では \ref{prb:tv-formulas.1} から $\norm{P^{t}(1,\cdot)-\pi}_{\mathrm{TV}}=\abs{P^{t}(1,1)-\pi(1)}=\frac{a}{a+b}\abs{1-a-b}^{t}$ である。1 と 2、$a$ と $b$ の役割を入れ替えると $\norm{P^{t}(2,\cdot)-\pi}_{\mathrm{TV}}=\frac{b}{a+b}\abs{1-a-b}^{t}$ で、最大をとれば主張を得る。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
