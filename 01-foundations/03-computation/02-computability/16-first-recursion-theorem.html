@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>クリーネの第一再帰定理 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/03-computation/02-computability/16-first-recursion-theorem.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# クリーネの第一再帰定理 {#comp:page-first-recursion-theorem keywords="Kleene's first recursion theorem, recursive operator, enumeration operator, least fixed point, continuity of functionals, derivations, partial computable least fixed point"}
+
+$f(0)=1$, $f(x+1)=(x+1)\cdot f(x)$ のような再帰的な定義は、「部分関数 $f$ を受け取って新しい部分関数を返す作用素 $\Phi$」の不動点 $f=\Phi(f)$ を求めることと見なせる。**クリーネの第一再帰定理**（\tref{comp:first-recursion-theorem}）は、$\Phi$ が「出力の各値が入力の有限の部分から計算可能な規則で決まる」作用素（**再帰的作用素**、\ref{comp:recursive-operator}）なら、その最小の不動点は空の関数からの反復の極限であり、しかも部分計算可能関数であることを主張する。L の while ループの意味が最小不動点であったこと（\ref{comp:page-language-L} の補足）を、一般の再帰的な定義に広げたものに当たる。証明では、不動点の各値に「導出」という有限の根拠を与え、根拠の検査が原始再帰的であることから、最小化一回で値が求まることを示す。
+
+> 第一再帰定理は S. C. Kleene の *Introduction to Metamathematics*（1952 年）で述べられ証明されたとされる（初版の年は同書の再版の前付けで、内容が再帰的作用素の最小不動点についての主張であることは二次資料（Moschovakis の解説など）で確かめた。2026-12-22 確認。同書の該当箇所は読んでいない）。本ページの定式化（有限関数の符号と認識可能な関係による作用素の定義、導出による証明）は自分で組み立てた。
+
+## 記法と定義の確認 {#comp:sec-frt-notation}
+
+::: notation
+- 部分関数 $f\colon\N\rightharpoonup\N$ 全体を $\mathcal{P}$ とする。部分関数はそのグラフ $\{(x,y):f(x)\simeq y\}$ と同一視し、$f\subseteq g$ はグラフの包含（$g$ は $f$ の拡張）を表す。$\simeq$ は「両辺がともに定義されず、または両辺がともに定義されて等しい」の意味である。$\varnothing$ はどこでも定義されない部分関数。
+- 計算可能な部分関数、指数 $\varphi^{(k)}_{e}$（\ref{comp:index}）、クリーネの $T$ 述語（\ref{comp:kleene-t}）と標準形定理（\tref{comp:normal-form}）、素因数分解による列のコード $\exp$（\ref{comp:prime-sequence-code}）と長さ $\mathrm{lh}$（\ref{comp:rm-code.3}）、組のコード $\langle\cdots\rangle$, $(z)_{i}$（\ref{comp:tuple-code}）、原始再帰的関係の閉包性（\tref{comp:pr-closure}）は \ref{comp:page-universal-smn}, \ref{comp:page-primitive-recursive} のとおり。$n$ 番目の素数 $p(n)$ は $p(n)>n$ を満たす。
+- **選択公理**：このページの議論に選択公理は使わない（扱う対象は自然数・有限の関数とその符号で、選ぶものはすべて最小の番号として一意に定まる）。
+:::
+
+## 再帰的作用素 {#comp:sec-frt-operator}
+
+::: definition 有限関数の符号 {#comp:finite-function-code keywords="canonical code of a finite partial function, D_u" index="有限関数の符号|ゆうげんかんすうのふごう"}
+$u\in\N$ について、有限の部分関数 $D_{u}$ を、$\exp(u,x)\ge1$ のとき $D_{u}(x)\defeq\exp(u,x)-1$、そうでないとき $D_{u}(x)$ は定義されない、として定める（$\exp(0,x)=0$ なので $D_{0}=\varnothing$）。
+:::
+
+$\exp(u,x)\ge1$ なら $p(x)\mid u$ なので、$u\ge1$ で $x<p(x)\le u$ である。ゆえに $D_{u}$ の定義域は $\{x:x<u\}$ に含まれ、$D_{u}$ は有限である。逆に、有限の部分関数 $\theta$ は $u\defeq\prod_{x\in\mathrm{dom}\,\theta}p(x)^{\theta(x)+1}$ について $D_{u}=\theta$ となる。
+
+::: definition 再帰的作用素 {#comp:recursive-operator keywords="recursive operator, partial recursive functional, monotone and continuous" index="再帰的作用素|さいきてきさようそ"}
+写像 $\Phi\colon\mathcal{P}\to\mathcal{P}$ が**再帰的作用素**であるとは、ある $e$ について $R\defeq\mathrm{dom}\,\varphi^{(3)}_{e}\subseteq\N^{3}$ とおくと、すべての $f\in\mathcal{P}$ と $x,y\in\N$ について
+$$
+\Phi(f)(x)\simeq y\iff\text{ある }u\text{ について }D_{u}\subseteq f\text{ かつ }(u,x,y)\in R
+$$
+となることをいう。このとき $e$ を $\Phi$ の**指数**という。
+:::
+
+::: intuition
+作用素 $\Phi$ が再帰的とは、「$\Phi(f)$ の $x$ での値が $y$ である」ことの根拠が、つねに $f$ の有限の部分（有限個の値）と、それを根拠として認める計算可能な規則（$R$ を枚挙する機械）で与えられることである。右辺が $f$ ごとに部分関数を定める（各 $x$ に対し $y$ が高々一つ）ことは、定義の要請に含まれる。
+:::
+
+::: example
+1. $R\defeq\{(u,x,y):(x=0\wedge y=1)\vee(x\ge1\wedge\exp(u,x-1)\ge1\wedge y=x\cdot(\exp(u,x-1)-1))\}$ は原始再帰的関係（\tref{comp:pr-closure}）なので、特性関数が $1$ のとき $0$ を返しそうでなければ止まらない部分関数の定義域であり、ある $e$ について $R=\mathrm{dom}\,\varphi^{(3)}_{e}$ となる。$D_{u}\subseteq f$ かつ $\exp(u,x-1)\ge1$ は「$f(x-1)$ が定義されて $D_{u}(x-1)=f(x-1)$」ということなので、この $R$ が定める $\Phi$ は $\Phi(f)(0)=1$, $\Phi(f)(x+1)\simeq(x+1)\cdot f(x)$ である（右辺は $f(x)$ が定義されないとき定義されない）。
+2. $R\defeq\{(u,x,y):\exp(u,x)=y+1\}$ の定める作用素は恒等写像 $\Phi(f)=f$ である。実際、$D_{u}\subseteq f$ かつ $D_{u}(x)=y$ となる $u$ があることは、$f(x)\simeq y$ と同値である（$\Leftarrow$ は $u\defeq p(x)^{y+1}$ とすればよい）。
+:::
+
+::: proposition 単調性と連続性 {#comp:recursive-operator-continuous keywords="recursive operators are monotone and continuous on chains" index="作用素の連続性|さようそのれんぞくせい"}
+再帰的作用素 $\Phi$ について次が成り立つ。
+1. （単調性）$f\subseteq g$ なら $\Phi(f)\subseteq\Phi(g)$。
+2. （連続性）$f_{0}\subseteq f_{1}\subseteq\cdots$ なら、$\bigcup_{k}f_{k}$ は部分関数で、$\Phi(\bigcup_{k}f_{k})=\bigcup_{k}\Phi(f_{k})$。
+:::
+
+::: proof
+1. $\Phi(f)(x)\simeq y$ なら、$D_{u}\subseteq f\subseteq g$ かつ $(u,x,y)\in R$ となる $u$ があるので、$\Phi(g)(x)\simeq y$ である。
+2. $(x,y),(x,y')\in\bigcup_{k}f_{k}$ なら、両者は $f_{k}$, $f_{k'}$ に属し、$\max(k,k')$ 番目の部分関数に両方属するので $y=y'$ である。ゆえに $f\defeq\bigcup_{k}f_{k}$ は部分関数である。$\supseteq$ は 1 から従う（各 $f_{k}\subseteq f$）。$\Phi(f)(x)\simeq y$ とし、$D_{u}\subseteq f$, $(u,x,y)\in R$ となる $u$ をとる。$D_{u}$ の有限個の組はそれぞれある $f_{k}$ に属するので、それらの $k$ の最大値を $K$ とすると（$D_{u}=\varnothing$ なら $K\defeq0$）$D_{u}\subseteq f_{K}$ であり、$\Phi(f_{K})(x)\simeq y$ となる。
+:::
+
+## 最小不動点と第一再帰定理 {#comp:sec-frt-theorem}
+
+再帰的作用素 $\Phi$ について、$f_{0}\defeq\varnothing$、$f_{k+1}\defeq\Phi(f_{k})$ とし、$f_{\Phi}\defeq\bigcup_{k}f_{k}$ とおく。
+
+::: theorem クリーネの第一再帰定理 {#comp:first-recursion-theorem keywords="Kleene's first recursion theorem, least fixed point of a recursive operator is partial computable" index="第一再帰定理|だいいちさいきていり, クリーネの第一再帰定理|くりーねのだいいちさいきていり" refname="クリーネの第一再帰定理"}
+$\Phi$ を再帰的作用素とする。
+1. $f_{\Phi}$ は部分関数で $\Phi(f_{\Phi})=f_{\Phi}$ であり、$\Phi(g)\subseteq g$ となるすべての $g\in\mathcal{P}$ について $f_{\Phi}\subseteq g$ である。とくに $f_{\Phi}$ は $\Phi$ の最小の不動点である。
+2. $f_{\Phi}$ は計算可能な部分関数である。
+:::
+
+::: intuition
+再帰的な定義を満たす部分関数のうち、必要最小限のもの（定義から強制される値だけをもつもの）は、何も定義されていない状態から定義を繰り返し当てはめていけば得られ、しかも計算できる。各値には「どの値からどの規則で導いたか」の有限の記録があり、記録が正しいかは機械的に確かめられるので、記録を探せば値が求まるからである。
+:::
+
+::: proof
+**Step 1（反復は増大列）.** 【主張：$f_{0}\subseteq f_{1}\subseteq\cdots$ であり、$f_{\Phi}$ は部分関数で $\Phi(f_{\Phi})=f_{\Phi}$】 $f_{0}=\varnothing\subseteq f_{1}$ であり、$f_{k}\subseteq f_{k+1}$ なら単調性（\ref{comp:recursive-operator-continuous.1}）から $f_{k+1}=\Phi(f_{k})\subseteq\Phi(f_{k+1})=f_{k+2}$ である。連続性（\ref{comp:recursive-operator-continuous.2}）から $f_{\Phi}$ は部分関数で、$\Phi(f_{\Phi})=\bigcup_{k}f_{k+1}=f_{\Phi}$ である（$f_{0}=\varnothing$ を加えても和は変わらない）。
+
+**Step 2（最小性）.** 【主張：$\Phi(g)\subseteq g$ なら $f_{\Phi}\subseteq g$】 $k$ に関する帰納法で $f_{k}\subseteq g$ を示す。$f_{0}=\varnothing\subseteq g$ である。$f_{k}\subseteq g$ なら、単調性から $f_{k+1}=\Phi(f_{k})\subseteq\Phi(g)\subseteq g$ である。不動点 $g$ は $\Phi(g)\subseteq g$ を満たすので、$f_{\Phi}$ は最小の不動点である。以上で 1 が示された（\see{comp:kleene-fixed-point} と同じ議論である）。
+
+以下、$\Phi$ の指数を $e$、$R\defeq\mathrm{dom}\,\varphi^{(3)}_{e}$ とする。組の有限列 $\delta=((x_{1},y_{1}),\dots,(x_{k},y_{k}))$（$k\ge1$）が**導出**であるとは、各 $1\le l\le k$ について、ある $u$ で $D_{u}\subseteq\{(x_{j},y_{j}):j<l\}$ かつ $(u,x_{l},y_{l})\in R$ となることをいう。各組の条件はそれより前の組だけを参照する。
+
+**Step 3（導出は正しい）.** 【主張：導出 $\delta$ に現れるすべての組 $(x_{l},y_{l})$ について $f_{\Phi}(x_{l})\simeq y_{l}$】 $l$ に関する強い帰納法で示す。$l$ について条件を満たす $u$ をとると、帰納法の仮定から $D_{u}\subseteq\{(x_{j},y_{j}):j<l\}\subseteq f_{\Phi}$ なので、$\Phi$ の定義から $\Phi(f_{\Phi})(x_{l})\simeq y_{l}$ である。Step 1 から $\Phi(f_{\Phi})=f_{\Phi}$ なので、$f_{\Phi}(x_{l})\simeq y_{l}$ となる。
+
+**Step 4（値には導出がある）.** 【主張：$f_{k}(x)\simeq y$ なら、$(x,y)$ で終わる導出がある】 $k$ に関する帰納法で示す。$f_{0}=\varnothing$ では主張は空である。$f_{k+1}(x)\simeq y$ とし、$D_{u}\subseteq f_{k}$, $(u,x,y)\in R$ となる $u$ をとる。$D_{u}$ の組を $(x'_{1},y'_{1}),\dots,(x'_{s},y'_{s})$ とすると、それぞれ $f_{k}$ に属するので、帰納法の仮定から $(x'_{i},y'_{i})$ で終わる導出 $\delta_{i}$ がある。$\delta_{1},\dots,\delta_{s}$ をこの順につなぎ、最後に $(x,y)$ を付けた列 $\delta$ を考える。$\delta_{i}$ の各組の条件は $\delta_{i}$ の中のそれより前の組で満たされ、それらは $\delta$ の中でもその組より前にあるので、条件は $\delta$ でも満たされる。最後の組 $(x,y)$ については、$D_{u}$ の組はすべて $\delta$ のそれより前に現れるので、$u$ が条件を満たす。ゆえに $\delta$ は $(x,y)$ で終わる導出である（$s=0$ なら $\delta=((x,y))$）。
+
+**Step 5（導出の検査は原始再帰的）.** 【主張：原始再帰的関係 $\mathrm{Der}(z,x,y)$ で、「ある $z$ で $\mathrm{Der}(z,x,y)$」が「$(x,y)$ で終わる導出がある」と同値になるものがある】 根拠 $u$ と、$(u,x_{l},y_{l})\in R$ を確かめる段数 $t$ も含めた列を符号にする。標準形定理（\tref{comp:normal-form}）から $(u,x,y)\in R\iff\exists t\,T_{3}(e,u,x,y,t)$ である。$z$ について $k\defeq\mathrm{lh}(z)$、$l<k$ について $w_{l}\defeq\exp(z,l)\mathbin{\dot{-}}1$, $x_{l}\defeq(w_{l})_{0}$, $y_{l}\defeq(w_{l})_{1}$, $u_{l}\defeq(w_{l})_{2}$, $t_{l}\defeq(w_{l})_{3}$（$4$ 個の組のコード）とおき、$\mathrm{Der}(z,x,y)$ を次の連言で定める。
+- $k\ge1$ で、$x_{k-1}=x$ かつ $y_{k-1}=y$。
+- すべての $l<k$ について $T_{3}(e,u_{l},x_{l},y_{l},t_{l})$。
+- すべての $l<k$ と $x'<u_{l}$ について、$\exp(u_{l},x')\ge1$ なら、ある $j<l$ で $x_{j}=x'$ かつ $y_{j}=\exp(u_{l},x')-1$。
+
+$\mathrm{lh}$, $\exp$, $(\cdot)_{i}$, $T_{3}$ は原始再帰的で、量化はすべて有界なので、$\mathrm{Der}$ は原始再帰的関係である（\ref{comp:pr-closure.1}, \ref{comp:pr-closure.3}, \ref{comp:pr-closure.6}）。$D_{u_{l}}$ の定義域は $\{x':x'<u_{l}\}$ に含まれる（\ref{comp:finite-function-code} の後の注意）ので、三つ目の条件は $D_{u_{l}}\subseteq\{(x_{j},y_{j}):j<l\}$ と同値である。ゆえに $\mathrm{Der}(z,x,y)$ なら $((x_{0},y_{0}),\dots,(x_{k-1},y_{k-1}))$ は $(x,y)$ で終わる導出である。逆に導出 $((x_{0},y_{0}),\dots,(x_{k-1},y_{k-1}))$ があれば、各 $l$ で条件を満たす $u_{l}$ と、$T_{3}(e,u_{l},x_{l},y_{l},t_{l})$ となる $t_{l}$ をとり、$z\defeq\prod_{l<k}p(l)^{\langle x_{l},y_{l},u_{l},t_{l}\rangle+1}$ とおけば、$\mathrm{lh}(z)=k$ で $\mathrm{Der}(z,x,y)$ が成り立つ。
+
+**Step 6（計算可能性）.** 【主張：$f_{\Phi}(x)\simeq\pi_{2}\bigl(\mu w\,\mathrm{Der}(\pi_{1}(w),x,\pi_{2}(w))\bigr)$ であり、$f_{\Phi}$ は計算可能】 右辺の $\mu w$ が定義されるのは、ある $z,y$ で $\mathrm{Der}(z,x,y)$ となる（対関数 $\pi$ は全単射）とき、すなわち Step 5 から $(x,y)$ で終わる導出があるときに限る。Step 3 と Step 4（$f_{\Phi}(x)\simeq y$ ならある $k$ で $f_{k}(x)\simeq y$）から、これは $x\in\mathrm{dom}\,f_{\Phi}$ と同値である。定義されるとき、見つかった $w$ について $(x,\pi_{2}(w))$ で終わる導出があるので、Step 3 から右辺の値は $f_{\Phi}(x)$ に等しい。右辺は原始再帰的関係の最小化と原始再帰関数の合成なので部分再帰関数であり、\ref{comp:L-equals-recursive} により計算可能である。
+
+::: hypcheck
+- **有限の根拠 $D_{u}$**：Step 4 で導出を有限の列にまとめることと、連続性（Step 1）に使った。根拠に無限の部分を許すと（たとえば「$f$ が全域的なら $0$」）、作用素は連続でなくなり、反復の極限が不動点にならない場合がある。例として、$\Phi(f)(1)\defeq0$、$n\ge1$ について「$f(n)$ が定義されれば $\Phi(f)(n+1)\defeq0$」、「$f$ が $1,2,\dots$ のすべてで定義されれば $\Phi(f)(0)\defeq0$」とすると（他は定義しない）、$f_{k}$ の定義域は $\{1,\dots,k\}$ で、極限の定義域は $\{1,2,\dots\}$ だが、その像は $0$ でも定義される。
+- **$R$ が計算可能な部分関数の定義域であること**：Step 5 で、根拠の正しさを $T_{3}$ と段数 $t$ で原始再帰的に確かめるのに使った。$R$ を任意の関係にすると、最小不動点が計算可能とは限らない（$R\defeq\{(0,x,0):x\in A\}$ なら $f_{\Phi}$ は定義域が $A$ の部分関数になり、$A$ が認識可能でなければ計算可能でない）。
+- **$\Phi(f)$ が部分関数であること**：Step 1 で $f_{k}$ が部分関数であることに使った。
+- **最小性**：Step 2 で、$\Phi(g)\subseteq g$ だけを使った。不動点に限らず、$\Phi$ で閉じた部分関数すべての下界である。
+:::
+:::
+
+::: example
+\ref{comp:recursive-operator} の後の例 1 の $\Phi$ では、$k$ に関する帰納法で $f_{k}$ は $\{0,\dots,k-1\}$ の上の階乗 $x\mapsto x!$ であり、$f_{\Phi}$ は全域的な階乗の関数である。例 2 の恒等写像ではすべての部分関数が不動点で、最小不動点は $f_{\Phi}=\varnothing$ である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 定理では 1 変数の部分関数だけを扱ったが、$\N^{k}$ 上の部分関数も対関数で $\N$ 上の部分関数と同一視すれば同じである。また、作用素の指数 $e$ は Step 5 で固定して使っただけで、証明は $e$ から $f_{\Phi}$ の指数を原始再帰的に求める手続きを与えている（$\mathrm{Der}$ の定義は $e$ について一様で、smn 定理（\tref{comp:smn}）を使えばよい）。
+
+**変形と一般化.** クリーネの再帰定理（\tref{comp:second-recursion-theorem}）からも不動点は得られる。$\Phi(\varphi_{a})$ の指数を $a$ から計算する全域的な計算可能関数 $h$ があれば、$\varphi_{n}=\varphi_{h(n)}=\Phi(\varphi_{n})$ となる $n$ がある。しかしこの方法で得られる不動点は最小とは限らない。たとえば恒等写像 $\Phi(f)=f$ に $h(a)=a$ を使えば、どの $n$ も条件を満たし、$\varphi_{n}$ は任意の計算可能な部分関数になりうる。第一再帰定理は、作用素の外延（入力の値だけを見ること）を使って、最小の不動点という標準的な一つを選ぶ。
+
+**高い視点から.** 部分関数全体は、グラフの包含について「上向きの鎖が上限をもち、最小元 $\varnothing$ がある」順序集合（領域）であり、再帰的作用素はその上の連続写像である。最小不動点を空から反復して作る議論（Step 1・2）は、言語の組についてのクリーネの不動点定理（\tref{comp:kleene-fixed-point}）と同じ形をしている。計算論に固有なのは Step 3〜6 で、比喩で言えば、不動点の各値に「家系図」（導出）を添え、家系図が正しいかを窓口で機械的に確かめられるので、正しい家系図を順に探せば値が見つかる、という仕組みである。プログラミング言語の再帰的な関数定義の意味を最小不動点で与える表示的意味論は、この定理を土台にしている。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

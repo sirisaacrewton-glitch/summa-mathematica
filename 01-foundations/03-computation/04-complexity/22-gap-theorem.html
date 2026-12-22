@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ボロディンのギャップ定理 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/03-computation/04-complexity/22-gap-theorem.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ボロディンのギャップ定理 {#comp:page-gap-theorem keywords="Borodin gap theorem, Trakhtenbrot, complexity gaps, TIME(t) = TIME(g(t)), time constructibility is necessary for the hierarchy theorem, enumeration of Turing machines, bounded simulation"}
+
+時間階層定理（\tref{comp:time-hierarchy}）は、時間の上限を少し増やせば決定できる言語が真に増えることを述べるが、そこでは上限の関数が**時間構成可能**（\ref{comp:time-constructible}）であることを仮定した。本ページでは、この仮定を外すと階層定理がまったく成り立たなくなりうることを示す。**ギャップ定理**（\tref{comp:gap-theorem}）は、どんなに速く増える計算可能な関数 $g$ についても、計算可能な $t$ で $\mathrm{TIME}(t(n))=\mathrm{TIME}(g(t(n)))$ となるものがあることを主張する。たとえば $g(m)=2^{m}$ とすれば、時間の上限を指数関数的に増やしても、新しく決定できる言語が一つも増えない $t$ がある。証明は、機械を順に並べ、どの機械の実行時間も入らない「すき間」$(t(n),g(t(n))]$ を $n$ ごとに探すという単純なものである。
+
+> ギャップ定理は A. Borodin の論文 *Computational complexity and the existence of complexity gaps*（Journal of the ACM 第 19 巻第 1 号、1972 年）と、それに先立つ B. Trakhtenbrot の仕事によって独立に得られたとされる（Borodin の論文の書誌は検索で確かめた。Trakhtenbrot が先行したことは二次資料（Wikipedia）による。2026-12-22 確認。どちらの本文も読んでいない）。本ページの証明は、本系列の時間計算量の定義（単一テープ機械と $O$ 記法）に合わせて自分で組み立てた。
+
+## 記法と定義の確認 {#comp:sec-gap-notation}
+
+::: notation
+- 単一テープの決定性判定機、実行時間 $t_{M}(n)$、$\mathrm{TIME}(t(n))$ と $O$ 記法は \ref{comp:running-time} と \ref{comp:page-time-complexity} の記法のとおり。時間構成可能と時間階層定理は \ref{comp:page-hierarchy} のとおり。
+- TM の符号 $\langle M\rangle$ とその判定・成分の取り出し（\ref{comp:tm-code-decidable}）、万能チューリング機械（\ref{comp:universal-tm}）を使う。
+- 「計算可能な関数 $g\colon\N\to\N$」は全域的な計算可能関数の意味である（\ref{comp:page-models-summary} のどの模型で定めても同じ）。
+- **選択公理**：このページの議論に選択公理は使わない（扱う対象は有限の記号列・有限の機械と、入力ごとの有限の計算で、選ぶものはすべて最小のものとして一意に定まる）。
+:::
+
+## 機械の並べ方と限られた模倣 {#comp:sec-gap-enumeration}
+
+$\{0,1\}$ 上の文字列を短い順・同じ長さでは辞書式順に $x_{0},x_{1},x_{2},\dots$ と並べる。$x_{i}$ が単一テープ TM の正しい符号なら $M_{i}$ をその機械とし、そうでなければ $M_{i}$ を、入力記号が一つで初めの一段で受理する固定の機械とする。\ref{comp:tm-code-decidable.2}・\ref{comp:tm-code-decidable.3} から、$i$ から $M_{i}$ の状態・記号・遷移表は停止する手続きで求まる。任意の単一テープ TM $M$ は、状態と記号の名前を付け替えれば（入力記号 $\sigma_{1},\dots,\sigma_{k}$ を $1,\dots,k$ と呼ぶ）ある $M_{i}$ と一致し、名前の付け替えは各入力の上の計算の段数を変えない。
+
+$M_{i}$ の入力記号の集合を $\Sigma_{i}$ とし、$n\in\N$ について
+$$
+T_{i}(n)\defeq\max\{M_{i}\text{ が }w\text{ の上で停止するまでの段数}:w\in\Sigma_{i}^{n}\}\in\N\cup\{\infty\}
+$$
+とおく（停止しない $w$ が一つでもあれば $\infty$）。$\Sigma_{i}^{n}$ は有限集合なので、最大値は意味をもつ。$M_{i}$ が判定機なら $T_{i}(n)=t_{M_{i}}(n)$ である。
+
+::: lemma 限られた模倣による比較 {#comp:gap-bounded-test keywords="deciding whether T_i(n) <= m or T_i(n) > s by bounded simulation" index="限られた模倣|かぎられたもほう"}
+$i,n,m,s\in\N$ を入力として、「$T_{i}(n)\le m$ か」と「$T_{i}(n)>s$ か」は、どちらも決定できる。
+:::
+
+::: proof
+万能チューリング機械（\ref{comp:universal-tm}）は $M_{i}$ の時点表示を一段ずつ書き換えて模倣するので、模倣した段数を数える計数器を加えれば、$M_{i}$ を $w$ の上で高々 $k$ 段まで模倣し、$k$ 段以内に停止したかどうかを答える手続きが得られ、これは必ず停止する。$\Sigma_{i}^{n}$ の元をすべて書き出して（有限個）、それぞれを $m$ 段まで模倣すれば、「すべての $w$ が $m$ 段以内に停止する」すなわち $T_{i}(n)\le m$ かどうかが分かる。同様に、それぞれを $s$ 段まで模倣して、$s$ 段以内に停止しない $w$ があるかどうかを調べれば、$T_{i}(n)>s$ かどうかが分かる。
+:::
+
+## ギャップ定理 {#comp:sec-gap-theorem}
+
+::: theorem ボロディンのギャップ定理 {#comp:gap-theorem keywords="Borodin gap theorem, Borodin-Trakhtenbrot gap theorem, TIME(t(n)) = TIME(g(t(n)))" index="ギャップ定理|ぎゃっぷていり, ボロディンのギャップ定理|ぼろでぃんのぎゃっぷていり" refname="ボロディンのギャップ定理"}
+$g\colon\N\to\N$ を計算可能な関数で、すべての $m$ について $g(m)\ge m$ を満たすものとする。このとき、計算可能な関数 $t\colon\N\to\N$ で、すべての $n$ について $t(n)\ge n$ であり、
+$$
+\mathrm{TIME}(t(n))=\mathrm{TIME}(g(t(n)))
+$$
+となるものがある。
+:::
+
+::: intuition
+どんなに大きく時間の上限を引き上げる規則 $g$ を決めても、うまく選んだ上限 $t$ では、$t$ から $g(t)$ へ引き上げても解ける問題が一つも増えない。どの機械の実行時間も、$t$ と $g(t)$ の間の「すき間」には入らないように $t$ を選べるからである。
+:::
+
+::: proof
+$g'(m)\defeq(m+1)\,g(m)$ とおく。$g'$ は計算可能で、$g'(m)\ge g(m)\ge m$ である。$n,m\in\N$ について条件
+$$
+P(n,m)\ :\iff\ \text{すべての }i\le n\text{ について、}T_{i}(n)\le m\text{ または }T_{i}(n)>g'(m)
+$$
+を考え、$t(n)\defeq\min\{m\ge n:P(n,m)\}$ と定める。
+
+**Step 1（すき間の存在）.** 【主張：各 $n$ について、$P(n,m)$ を満たす $m\ge n$ がある】 $m_{0}\defeq n$、$m_{j+1}\defeq g'(m_{j})$ とおくと、$m_{j+1}\ge m_{j}$ である。$j=0,1,\dots,n+1$ について区間 $I_{j}\defeq\{x\in\N:m_{j}<x\le m_{j+1}\}$ を考えると、$I_{j}$ の元は $m_{j+1}$ 以下、$I_{j+1}$ の元は $m_{j+1}$ より大きいので、これら $n+2$ 個の区間は互いに交わらない。値 $T_{0}(n),\dots,T_{n}(n)$ は $n+1$ 個で、それぞれ高々一つの区間に属する（$\infty$ はどの区間にも属さない）ので、どの $T_{i}(n)$（$i\le n$）も属さない区間 $I_{j}$ がある。このとき、各 $i\le n$ について $T_{i}(n)\le m_{j}$ または $T_{i}(n)>m_{j+1}=g'(m_{j})$ であり、$P(n,m_{j})$ が成り立つ。$m_{j}\ge m_{0}=n$ である。
+
+**Step 2（$t$ の計算可能性）.** 【主張：$t$ は全域的な計算可能関数で、$t(n)\ge n$】 $P(n,m)$ は、各 $i\le n$ について \ref{comp:gap-bounded-test} の二つの判定を $s=g'(m)$ で行えば決定できる（$g'(m)$ は計算可能）。$m=n,n+1,\dots$ の順に $P(n,m)$ を調べ、最初に成り立つ $m$ を出力する手続きは、Step 1 から必ず停止し、$t(n)$ を出力する。$t(n)\ge n$ は定義による。
+
+**Step 3（$\supseteq$ は自明）.** 【主張：$\mathrm{TIME}(t(n))\subseteq\mathrm{TIME}(g(t(n)))$】 $g(m)\ge m$ なので、時間 $O(t(n))$ の判定機は時間 $O(g(t(n)))$ の判定機でもある。
+
+**Step 4（$\subseteq$）.** 【主張：$\mathrm{TIME}(g(t(n)))\subseteq\mathrm{TIME}(t(n))$】 $L\in\mathrm{TIME}(g(t(n)))$ とし、$L$ を決定する単一テープの判定機 $M$ と $c>0$, $n_{0}$ を、$n\ge n_{0}$ で $t_{M}(n)\le c\,g(t(n))$ となるようにとる。名前を付け替えて $M=M_{i}$ としてよい。$N\defeq\max(i,n_{0},\lceil c\rceil)$ とし、$n\ge N$ とする。$t(n)\ge n\ge c$ なので
+$$
+T_{i}(n)=t_{M}(n)\le c\,g(t(n))\le(t(n)+1)\,g(t(n))=g'(t(n))
+$$
+である。一方 $i\le n$ なので、$P(n,t(n))$ から $T_{i}(n)\le t(n)$ または $T_{i}(n)>g'(t(n))$ であり、後者は上の不等式に反する。ゆえに $n\ge N$ で $t_{M}(n)\le t(n)$ となり、$M$ は時間 $O(t(n))$ の判定機である。よって $L\in\mathrm{TIME}(t(n))$ である。
+
+::: hypcheck
+- **$g$ の計算可能性**：Step 2 で $P(n,m)$ を決定し、$t$ を計算可能にするのに使った。$t$ が計算可能でなくてよければ、主張はもっと易しいが内容が乏しい。
+- **$g(m)\ge m$**：Step 3 で使った。また Step 1 で $m_{j}$ が減らないことにも使った（$g'(m)\ge m$）。
+- **$O$ 記法の定数倍**：$g$ の代わりに $g'(m)=(m+1)g(m)$ を使ったのは、Step 4 で定数 $c$ を吸収するためである（$t(n)\ge n\ge c$）。
+- **機械の並べ方で $i\le n$ を課したこと**：Step 1 で調べる機械を $n+1$ 個に限り、すき間の存在を鳩の巣原理で保証するのに使った。そのため Step 4 の結論は有限個の例外 $n<N$ を除いて成り立ち、$O$ 記法はその例外を許す。
+- **時間構成可能性**：仮定していない。得られる上限が時間構成可能になりえないことは、補足で \ref{comp:gap-exponential} について確かめる。
+:::
+:::
+
+::: corollary 指数的なすき間 {#comp:gap-exponential keywords="TIME(t(n)) = TIME(2^{t(n)}) for some computable t" index="指数的なすき間|しすうてきなすきま"}
+計算可能な $t$ で、$t(n)\ge n$ かつ $\mathrm{TIME}(t(n))=\mathrm{TIME}(2^{t(n)})$ となるものがある。
+:::
+
+::: proof
+$g(m)\defeq2^{m}$ は計算可能で $g(m)\ge m$ を満たすので、\ref{comp:gap-theorem} を適用すればよい。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** ギャップ定理は時間構成可能性を仮定しない。実際、\ref{comp:gap-exponential} の $t$ について $2^{t(n)}$ は時間構成可能でない。もし構成可能なら、時間階層定理（\tref{comp:time-hierarchy}）から、$\mathrm{TIME}(2^{t(n)})$ に属し、時間 $o(2^{t(n)}/t(n))$ では決定できない言語 $L$ がある。$t(n)\ge n$ から $t(n)^{2}/2^{t(n)}\to0$ なので、時間 $O(t(n))$ の判定機は時間 $o(2^{t(n)}/t(n))$ の判定機であり、$L\notin\mathrm{TIME}(t(n))$ となって系に反する。このように、上限の関数を時間構成可能なものに限ることが階層定理には欠かせない。証明で使ったのは、機械を計算可能に並べられること、機械の計算を決まった段数まで模倣でき、その結果が計算可能に分かること、計算の量が入力ごとに有限個の値の最大として定まることだけで、単一テープ機械の時間に特有の性質は使っていない。とくに、多テープ機械の時間についても、機械の並べ方と限られた模倣を多テープ機械に替えれば、同じ証明で同じ形のギャップ定理が得られる。領域計算量（\ref{comp:space-class}）についても同じ形の定理が成り立つことが知られているが、止まらない計算の扱いに注意が要る（ここでは証明しない）。
+
+**変形と一般化.** ブラムの公理を満たす任意の計算量の尺度について、同じ証明でギャップ定理が得られることが知られている（ブラムの公理は本サイトでは扱っていない。ここでは証明しない）。逆向きの結果として、どの計算可能な関数 $t$ についても、それより真に大きい時間を許すと決定できる言語が増える「時間構成可能な上限」が密に存在すること、すなわち構成可能な関数に限れば階層定理が成り立つことは、\ref{comp:page-hierarchy} で示したとおりである。
+
+**高い視点から.** 時間の上限は、それだけでは「問題の難しさの目盛り」として信用できない。目盛り $t$ を自由に選べるなら、どの機械の実行時間とも重ならない所に目盛りを打てるからである。比喩で言えば、身長の分布に人がひとりもいない身長の帯があれば、その帯の下端と上端で区切った「背の低い人」の集団は変わらない。人が無限にいても、帯の幅を有限の人数ずつ考えれば、そういう帯は必ず見つかる。時間構成可能性は、目盛りを「機械自身が刻める」ものに限り、このような恣意的な目盛りを締め出す条件である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

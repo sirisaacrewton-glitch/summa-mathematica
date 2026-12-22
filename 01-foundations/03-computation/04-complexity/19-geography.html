@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>論理式ゲームと一般化地理ゲームの PSPACE 完全性 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/03-computation/04-complexity/19-geography.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 論理式ゲームと一般化地理ゲームの PSPACE 完全性 {#comp:page-geography keywords="formula game, alternating prenex CNF, quantified Boolean formula normal form, generalized geography, PSPACE-complete games, two-player game, winning position"}
+
+\ref{comp:page-space-complexity}では、量化記号付き命題論理式の真偽判定 TQBF が PSPACE 完全であることを示し、問題 \ref{comp:prob-formula-game} で、論理式の真偽が「変数の値を交互に決めるゲーム」の勝敗と同じであることを見た。本ページでは、まず TQBF の入力を「$\exists$ と $\forall$ が交互に並び、量化記号のない部分が CNF である」形に限っても PSPACE 完全であること（\ref{comp:formula-game-complete}）を示す。次に、有向グラフの上で二人が交互に頂点をたどり、動けなくなった方が負ける**一般化地理ゲーム**の勝敗の判定が PSPACE 完全であること（\ref{comp:geography-complete}）を証明する。還元は、変数ごとの「菱形」の分かれ道で値を選ばせ、最後に節を一つ相手に選ばせる、というグラフで論理式ゲームを表す。
+
+> 資料：M. Sipser, *Introduction to the Theory of Computation*, 3rd ed., §8.3 の一般化地理ゲームの節の還元の考え方を参考にした（本文は写していない）。勝敗は戦略ではなく局面についての再帰で定め、頂点の手番の割り振りと、各局面での合法手を自分で確かめた。一般化地理ゲームの PSPACE 完全性は、T. J. Schaefer の 1978 年の論文（Journal of Computer and System Sciences 掲載。原題 *On the complexity of some two-person perfect-information games*）によるとされる（書誌と、Lichtenstein–Sipser の囲碁の論文がこれを引用していることは検索で確かめた。2026-12-22 確認。論文の本文は読んでいない）。
+
+## 記法と定義の確認 {#comp:sec-geo-notation}
+
+::: notation
+- PSPACE、多項式時間還元 $\le_{\mathrm{P}}$ とその推移性（\ref{comp:poly-reduction-basic.1}）、量化記号付き命題論理式と TQBF（\ref{comp:tqbf}）、TQBF の PSPACE 完全性（\ref{comp:tqbf-complete}）は \ref{comp:page-space-complexity}, \ref{comp:page-np} のとおり。結合子は $\neg,\wedge,\vee$ を使う。
+- 量化記号付き命題論理式の冠頭形への変換（\ref{comp:prenex-tqbf}）と、ツァイティン変換の節の作り方（\ref{comp:tseitin}）を使う。
+- 命題変数 $x_{1},\dots,x_{i}$ への付値を $a\in\{0,1\}^{i}$ で表し、論理式 $\theta$ の $x_{1},\dots,x_{i}$ に $a$ の値を代入したものを $\theta[a]$ と書く。量化記号のない論理式 $\theta$ について、$\theta[a]$ が真であることを「$a$ のもとで $\theta$ が真」ともいう。
+- 有向グラフ $G=(V,E)$ は $E\subseteq V\times V$ をもつ有限の組とする。
+- **選択公理**：このページの議論に選択公理は使わない（扱う対象は有限の論理式・グラフとその上の有限の局面で、選ぶものはすべて入力ごとに有限個か、番号の最小のものとして一意に定まる）。
+:::
+
+## 論理式ゲーム {#comp:sec-geo-formula-game}
+
+::: definition 交代冠頭 CNF 形と FG {#comp:formula-game keywords="formula game FG, alternating prenex conjunctive normal form" index="交代冠頭 CNF 形|こうたいかんとうしーえぬえふけい, FG（論理式ゲーム）|えふじーろんりしきげーむ, 論理式ゲーム|ろんりしきげーむ"}
+1. 自由変数のない量化記号付き命題論理式が**交代冠頭 CNF 形**であるとは、奇数 $k$ と相異なる変数 $x_{1},\dots,x_{k}$ があって、
+$$
+\exists x_{1}\,\forall x_{2}\,\exists x_{3}\cdots\forall x_{k-1}\,\exists x_{k}\,\psi
+$$
+の形（$i$ が奇数なら $\exists$、偶数なら $\forall$）をしており、$\psi$ が変数 $x_{1},\dots,x_{k}$ の中の変数だけを含む CNF（節の連言、各節はリテラルの選言）であることをいう。$\psi$ に現れない $x_{i}$ があってもよい。
+2. $\mathrm{FG}\defeq\{\langle\varphi\rangle:\varphi\text{ は交代冠頭 CNF 形で真}\}$ とおき、**論理式ゲーム**の言語とよぶ。
+:::
+
+::: intuition
+量化記号が「ある・すべての・ある・…・ある」と交互に並び、残りが節の連言になっている論理式だけを集めたものが FG である。問題 \ref{comp:prob-formula-game} の見方では、二人が $x_{1},x_{2},\dots$ の値を交互に決め、最後に全部の節が真なら先手の勝ちになるゲームで、先手が勝てる場合を集めたものに当たる。
+:::
+
+量化記号のない論理式の真理値が付値ごとに一致すれば、同じ量化記号を前に付けた論理式の真理値も一致する。実際、$\forall x\,\theta$ と $\exists x\,\theta$ の真理値は $\theta[\top/x]$ と $\theta[\bot/x]$ の真理値だけで決まる（\ref{comp:tqbf}）ので、量化記号の個数に関する帰納法で分かる。以下この事実を「真理値の置き換え」とよぶ。
+
+::: lemma 交代冠頭 CNF 形への変換 {#comp:formula-game-normal-form keywords="polynomial-time conversion of quantified Boolean formulas to alternating prenex CNF" index="交代冠頭 CNF 形への変換|こうたいかんとうしーえぬえふけいへのへんかん"}
+自由変数のない量化記号付き命題論理式 $\varphi$ から、多項式時間で、真理値が $\varphi$ と等しい交代冠頭 CNF 形の論理式 $\varphi'$ を作れる。
+:::
+
+::: proof
+**Step 1（冠頭形）.** 【主張：$\varphi$ と真理値の等しい冠頭形の論理式 $Q_{1}x_{1}\cdots Q_{m}x_{m}\,\chi$（$\chi$ は量化記号を含まず、$x_{1},\dots,x_{m}$ は相異なる）を多項式時間で作れる】 \ref{comp:prenex-tqbf} による。$\varphi$ に自由変数がなく、変形は自由変数を変えないので、$\chi$ の変数は $x_{1},\dots,x_{m}$ の中にある。
+
+**Step 2（CNF への変換）.** 【主張：CNF の論理式 $\psi$ と新しい変数 $z_{1},\dots,z_{r}$ を多項式時間で作り、すべての $a\in\{0,1\}^{m}$ について「$\chi[a]$ が真 $\iff$ ある $b\in\{0,1\}^{r}$ で $\psi[a,b]$ が真」とできる】 \ref{comp:tseitin} と同じく、$\chi$ の変数でない各部分論理式 $\theta$ に新しい変数 $z_{\theta}$ を割り当て（変数 $x_{i}$ には $z_{x_{i}}\defeq x_{i}$）、$\theta$ の形に応じて同じ節の組を作り、それらすべてと節 $z_{\chi}$ の連言を $\psi$ とする。各組の節は $z_{\theta}\leftrightarrow\neg z_{\alpha}$, $z_{\theta}\leftrightarrow(z_{\alpha}\wedge z_{\beta})$, $z_{\theta}\leftrightarrow(z_{\alpha}\vee z_{\beta})$ のそれぞれと同値である。($\Rightarrow$) $\chi[a]$ が真なら、各 $z_{\theta}$ に $a$ のもとでの $\theta$ の真理値を与える付値 $b$ で、すべての組の節と $z_{\chi}$ が真になる。($\Leftarrow$) $\psi[a,b]$ が真なら、部分論理式の構成に関する帰納法で、$b$ が与える $z_{\theta}$ の値は $a$ のもとでの $\theta$ の真理値に等しい（各組の節が同値の式を表すから）。節 $z_{\chi}$ が真なので、$\chi[a]$ は真である。$\psi$ の長さが $\chi$ の長さの多項式であることも \ref{comp:tseitin} と同じである。
+
+**Step 3（存在量化の追加）.** 【主張：$Q_{1}x_{1}\cdots Q_{m}x_{m}\,\chi$ と $Q_{1}x_{1}\cdots Q_{m}x_{m}\,\exists z_{1}\cdots\exists z_{r}\,\psi$ の真理値は等しい】 $\exists$ の定義と $r$ に関する帰納法で、付値 $a$ のもとで $\exists z_{1}\cdots\exists z_{r}\,\psi[a]$ が真であることは「ある $b$ で $\psi[a,b]$ が真」と同値である。これは Step 2 から「$\chi[a]$ が真」と同値なので、真理値の置き換えによって主張が従う。
+
+**Step 4（交代させる）.** 【主張：Step 3 の論理式に、そこに現れない新しい変数についての量化記号を挿入して、真理値を変えずに交代冠頭 CNF 形にできる】 新しい変数 $y$ が $\theta$ に現れなければ、$\theta[\top/y]=\theta[\bot/y]=\theta$ なので、$\forall y\,\theta$ と $\exists y\,\theta$ はどちらも $\theta$ と同じ真理値をもつ。量化記号の並びを左から見て、同じ種類が二つ続く箇所の間に反対の種類の量化記号（新しい変数）を挿入し、並びが $\forall$ で始まるなら先頭に、$\forall$ で終わるか並びが空なら末尾に、新しい変数の $\exists$ を付ける。挿入した変数は $\psi$ に現れないので、上の事実と真理値の置き換え（挿入した量化記号より内側の部分に繰り返し適用する）から真理値は変わらない。得られた並びは $\exists$ で始まり $\exists$ で終わり交互に並ぶので、個数は奇数であり、交代冠頭 CNF 形になる。量化記号の個数は高々 $2(m+r)+2$ で、どの段も多項式時間で行える。
+
+::: hypcheck
+- **自由変数がないこと**：Step 1 で、$\chi$ の変数がすべて量化されていることに使った。これにより Step 4 の結果が自由変数のない論理式になる。
+- **ツァイティン変換の付値ごとの形**：\ref{comp:tseitin} の主張そのもの（充足可能性の同値）では足りず、外側の量化記号の値 $a$ を固定したままの同値（Step 2）が要る。その証明は \ref{comp:tseitin} の証明と同じ議論である。
+- **新しい変数**：Step 4 の挿入は、挿入した変数が $\psi$ に現れないことだけを使った。
+:::
+:::
+
+::: theorem 論理式ゲームは PSPACE 完全 {#comp:formula-game-complete keywords="FG is PSPACE-complete, TQBF restricted to alternating prenex CNF" index="論理式ゲームの PSPACE 完全性|ろんりしきげーむのぴーすぺーすかんぜんせい"}
+FG は PSPACE 完全である。
+:::
+
+::: intuition
+真偽を問う論理式を「ある・すべての」が交互に並び中身が節の連言になる形に限っても、判定の難しさは PSPACE の中で最大のままである。どんな量化記号付きの論理式も、真偽を変えずにその形に素早く書き直せるからである。
+:::
+
+::: proof
+**所属.** 入力が交代冠頭 CNF 形の符号であるかは、記号列を一度ずつ調べて多項式時間で判定できる。形が正しければ $\mathrm{FG}$ への所属は TQBF への所属と同じであり、TQBF は PSPACE に属する（\ref{comp:tqbf-complete}）ので、$\mathrm{FG}\in\mathrm{PSPACE}$ である。
+
+**困難性.** $\mathrm{TQBF}\le_{\mathrm{P}}\mathrm{FG}$ を示す。入力が自由変数のない量化記号付き命題論理式の符号でなければ（多項式時間で判定できる）、固定した偽の交代冠頭 CNF 形の論理式 $\exists x_{1}\,(x_{1})\wedge(\neg x_{1})$ の符号を出力する。そうでなければ \ref{comp:formula-game-normal-form} の $\varphi'$ を出力する。真理値が等しいので、$\langle\varphi\rangle\in\mathrm{TQBF}\iff\langle\varphi'\rangle\in\mathrm{FG}$ である。任意の $A\in\mathrm{PSPACE}$ について $A\le_{\mathrm{P}}\mathrm{TQBF}$（\ref{comp:tqbf-complete}）なので、推移性（\ref{comp:poly-reduction-basic.1}）から $A\le_{\mathrm{P}}\mathrm{FG}$ である。
+:::
+
+## 一般化地理ゲーム {#comp:sec-geo-geography}
+
+::: definition 一般化地理ゲーム {#comp:geography keywords="generalized geography GG, positions, legal moves, winning position for the player to move" index="一般化地理ゲーム|いっぱんかちりげーむ, GG（一般化地理ゲーム）|じーじーいっぱんかちりげーむ, 地理ゲーム|ちりげーむ"}
+有向グラフ $G=(V,E)$ と頂点 $b\in V$ をとる。
+1. **局面**とは、相異なる頂点の列 $p=(v_{0},v_{1},\dots,v_{j})$ で、$v_{0}=b$ かつ各 $1\le i\le j$ で $(v_{i-1},v_{i})\in E$ となるものをいう。$p$ の**合法手**とは、$(v_{j},v)\in E$ かつ $v\notin\{v_{0},\dots,v_{j}\}$ となる頂点 $v$ のことで、そのとき $p$ の後に $v$ を付けた局面を $pv$ と書く。
+2. 局面 $p$ が**手番の者の勝ち**であること $W(p)$ を、局面の長さが $\lvert V\rvert$ 以下であることを使って、長いものから順に次の再帰で定める：$W(p)$ $:\iff$ $p$ の合法手 $v$ で $W(pv)$ が成り立たないものがある。
+3. 遊戯者 I がまず頂点 $b$ を選び、以後 II, I, II, … の順に、その時点の局面の合法手を一つずつ選んで局面を延ばす。長さ $j+1$ の局面 $(v_{0},\dots,v_{j})$ で次に選ぶのは、$j$ が奇数なら I、偶数なら II である。
+4. $\mathrm{GG}\defeq\{\langle G,b\rangle:W((b))\text{ が成り立たない}\}$ とおく。局面 $(b)$ の手番は II なので、これは「I の勝ち」の場合を集めたものである。
+:::
+
+::: intuition
+地名しりとりのように、矢印に沿って次の頂点へ進み、一度通った頂点には戻れない。動けなくなった方が負けである。局面が手番の者の勝ちとは、「次の一手で、相手の手番の負けの局面に持ち込める」ということで、これを局面の長いほうから順に決めていく。
+:::
+
+$W$ の定義では、合法手のない局面は手番の者の負けである（「動けなくなった方が負け」）。$W(p)$ は「手番の者に必勝法がある」ことの、有限のゲームでの再帰による定式化である。以下では必勝法の概念は使わず、$W$ だけで議論する。
+
+::: theorem 一般化地理ゲームは PSPACE 完全 {#comp:geography-complete keywords="generalized geography is PSPACE-complete, reduction from the formula game, diamond gadgets, clause nodes" index="一般化地理ゲームの PSPACE 完全性|いっぱんかちりげーむのぴーすぺーすかんぜんせい"}
+GG は PSPACE 完全である。
+:::
+
+::: intuition
+矢印に沿って交互に頂点をたどり、動けなくなった方が負けるゲームで、先手が勝てるかどうかを判定する問題は、PSPACE の中で最も難しい。変数ごとの分かれ道で値を選ばせ、最後に相手に「偽の節」を一つ指させ、その節を真にするリテラルの頂点に逃げられるかどうかで勝敗が決まるようにすれば、論理式ゲームがそのまま一般化地理ゲームになるからである。
+:::
+
+::: proof
+**Step 1（所属）.** 【主張：$\mathrm{GG}\in\mathrm{PSPACE}$】 $W(p)$ を定義どおりの再帰で計算する：$p$ の最後の頂点から出る辺の終点 $v$ を番号順に調べ、$v$ が $p$ に現れなければ $W(pv)$ を再帰的に計算し、偽となる $v$ が見つかれば真を、見つからなければ偽を返す。テープには現在の局面（頂点の番号の列、長さ $\lvert V\rvert$ 以下）と、再帰の各段で次に調べる辺の番号を一つずつ置けば足りる。再帰の深さは局面の長さで $\lvert V\rvert$ 以下なので、使う升目は入力の長さの多項式で抑えられる。$v\notin p$ の判定は局面を走査すればよく、同じ升目を再利用する。最後に $W((b))$ を反転して答える。$W$ の値は定義の再帰そのものなので、この手続きは GG を決定する。
+
+**構成.** FG $\le_{\mathrm{P}}$ GG を示す。入力が交代冠頭 CNF 形の符号でなければ、固定した GG に属さない入力を出力する：頂点 $b,v$ と辺 $b\to v$ だけのグラフをとると、局面 $(b,v)$ には合法手がないので $W((b,v))$ は偽であり、ゆえに $W((b))$ は真で、$\langle G,b\rangle\notin\mathrm{GG}$ である。
+
+$\varphi=\exists x_{1}\forall x_{2}\cdots\exists x_{k}\,\psi$（$k$ は奇数）、$\psi=C_{1}\wedge\dots\wedge C_{m}$ とする。有向グラフ $G$ を次のように作る。
+- 頂点 $b$ と、各 $1\le i\le k$ について四頂点 $t_{i}$（**上**）、$p_{i}$（**真の側**）、$n_{i}$（**偽の側**）、$u_{i}$（**下**）。辺 $b\to t_{1}$, $t_{i}\to p_{i}$, $t_{i}\to n_{i}$, $p_{i}\to u_{i}$, $n_{i}\to u_{i}$ と、$i<k$ について $u_{i}\to t_{i+1}$。
+- 頂点 $c$ と、各節 $C_{j}$ について頂点 $c_{j}$。辺 $u_{k}\to c$ と $c\to c_{j}$（$1\le j\le m$）。
+- 各節 $C_{j}$ について、$C_{j}$ にリテラル $x_{i}$ があれば辺 $c_{j}\to n_{i}$ を、リテラル $\neg x_{i}$ があれば辺 $c_{j}\to p_{i}$ を加える。
+
+頂点は $4k+m+2$ 個で、辺は $\lvert\langle\varphi\rangle\rvert$ の多項式本なので、$\langle G,b\rangle$ は多項式時間で書き出せる。$p_{i}$ を通ることを「$x_{i}$ を真にする」、$n_{i}$ を通ることを「$x_{i}$ を偽にする」と読む。$x_{i}$ が真なら $n_{i}$ はまだ通られていないので、節の頂点からリテラル $x_{i}$ の辺の行き先 $n_{i}$ に進める。
+
+$0\le i\le k$ と $a\in\{0,1\}^{i}$ について、局面
+$$
+P_{a}\defeq(b,\,t_{1},s_{1},u_{1},\,t_{2},s_{2},u_{2},\,\dots,\,t_{i},s_{i},u_{i})
+$$
+を考える。ここで $s_{l}\defeq p_{l}$（$a_{l}=1$）、$s_{l}\defeq n_{l}$（$a_{l}=0$）である。辺の作り方から $P_{a}$ は局面であり、長さは $3i+1$ なので、$P_{a}$ の手番は $i$ が奇数なら I、偶数なら II である（\ref{comp:geography.3}）。局面 $p$ について、$\mathrm{Win}_{\mathrm{I}}(p)$ を「$p$ の手番が I で $W(p)$、または手番が II で $W(p)$ でない」と定める。$\varphi_{a}$ を、$\varphi$ の最初の $i$ 個の量化記号を外して $x_{1},\dots,x_{i}$ に $a$ を代入した論理式とする（$\varphi_{\varepsilon}=\varphi$、$i=k$ なら $\varphi_{a}=\psi[a]$）。
+
+**Step 2（最後の段）.** 【主張：$a\in\{0,1\}^{k}$ について、$\mathrm{Win}_{\mathrm{I}}(P_{a})\iff\psi[a]$ が真】 $k$ は奇数なので $P_{a}$ の手番は I である。$P_{a}$ に現れる頂点は $b$ と菱形の頂点だけである。$u_{k}$ から出る辺は $u_{k}\to c$ だけなので、$P_{a}$ の合法手は $c$ だけであり、$P_{a}c$ の合法手は $c_{1},\dots,c_{m}$ である。局面 $P_{a}cc_{j}$ の合法手は、$c_{j}$ の辺の行き先のうち $P_{a}$ に現れないもの、すなわち $C_{j}$ のリテラル $x_{i}$ で $s_{i}=p_{i}$（$a_{i}=1$）のものの $n_{i}$ と、リテラル $\neg x_{i}$ で $a_{i}=0$ のものの $p_{i}$ である。つまり合法手があることは、$C_{j}$ に $a$ のもとで真なリテラルがあることと同値である。合法手 $s$（$n_{i}$ または $p_{i}$）を選んだ後の局面 $P_{a}cc_{j}s$ では、$s$ から出る辺は $s\to u_{i}$ だけで $u_{i}$ は通過済みなので合法手がなく、$W(P_{a}cc_{j}s)$ は偽である。ゆえに
+$$
+W(P_{a}cc_{j})\iff C_{j}\text{ は }a\text{ のもとで真}
+$$
+である。$W(P_{a}c)$ は「ある $j$ で $W(P_{a}cc_{j})$ が偽」すなわち「$a$ のもとで偽な節がある」と同値であり、$W(P_{a})$ は合法手が $c$ だけなので「$W(P_{a}c)$ が偽」、すなわち「すべての節が $a$ のもとで真」と同値である。手番が I なので $\mathrm{Win}_{\mathrm{I}}(P_{a})=W(P_{a})$ で、主張が従う。
+
+**Step 3（菱形の段）.** 【主張：$0\le i<k$ と $a\in\{0,1\}^{i}$ について、$\mathrm{Win}_{\mathrm{I}}(P_{a})\iff\varphi_{a}$ が真】 $i$ に関する下向きの帰納法で示す（$i=k$ は Step 2）。$P_{a}$ の最後の頂点は $b$（$i=0$）か $u_{i}$ で、出る辺は $t_{i+1}$ への一本だけであり、$t_{i+1}$ は通過していない。$P_{a}t_{i+1}$ の合法手は $p_{i+1},n_{i+1}$ の二つで（どちらも未通過。節の頂点はまだ通られていないので、そこからの辺は関係しない）、$P_{a}t_{i+1}s$ の合法手は $u_{i+1}$ だけである。$P_{a}t_{i+1}s\,u_{i+1}=P_{a\beta}$（$s=p_{i+1}$ なら $\beta=1$、$s=n_{i+1}$ なら $\beta=0$）なので、
+$$
+W(P_{a})\iff\neg W(P_{a}t_{i+1})\iff\forall s\ W(P_{a}t_{i+1}s)\iff\forall\beta\ \neg W(P_{a\beta})
+$$
+である（各段で合法手の数に応じて $W$ の定義を開いた）。$P_{a}$ と $P_{a\beta}$ の長さの差は $3$ なので手番は入れ替わる。
+- $i$ が奇数の場合、$P_{a}$ の手番は I、$x_{i+1}$ の量化記号は $\forall$ である。$\mathrm{Win}_{\mathrm{I}}(P_{a})=W(P_{a})\iff\forall\beta\ \neg W(P_{a\beta})$ で、$P_{a\beta}$ の手番は II なので $\neg W(P_{a\beta})=\mathrm{Win}_{\mathrm{I}}(P_{a\beta})$ である。帰納法の仮定から、これは「すべての $\beta$ で $\varphi_{a\beta}$ が真」と同値であり、$\varphi_{a}$ は $\forall x_{i+1}$ で始まるので、$\varphi_{a}$ が真であることと同値である。
+- $i$ が偶数の場合、$P_{a}$ の手番は II、$x_{i+1}$ の量化記号は $\exists$ である。$\mathrm{Win}_{\mathrm{I}}(P_{a})=\neg W(P_{a})\iff\exists\beta\ W(P_{a\beta})$ で、$P_{a\beta}$ の手番は I なので $W(P_{a\beta})=\mathrm{Win}_{\mathrm{I}}(P_{a\beta})$ である。帰納法の仮定から、これは「ある $\beta$ で $\varphi_{a\beta}$ が真」と同値であり、$\varphi_{a}$ は $\exists x_{i+1}$ で始まるので、$\varphi_{a}$ が真であることと同値である。
+
+**Step 4（結論）.** 【主張：$\langle\varphi\rangle\in\mathrm{FG}\iff\langle G,b\rangle\in\mathrm{GG}$】 $i=0$ の Step 3 から、$\varphi$ が真 $\iff\mathrm{Win}_{\mathrm{I}}((b))$ である。$(b)$ の手番は II なので、$\mathrm{Win}_{\mathrm{I}}((b))$ は「$W((b))$ が偽」、すなわち $\langle G,b\rangle\in\mathrm{GG}$ と同値である。
+
+以上で $\mathrm{FG}\le_{\mathrm{P}}\mathrm{GG}$ が示された。FG は PSPACE 完全（\ref{comp:formula-game-complete}）なので、推移性（\ref{comp:poly-reduction-basic.1}）と Step 1 から GG も PSPACE 完全である。
+
+::: hypcheck
+- **一度通った頂点に戻れない規則**：Step 2 で二度使った。節の頂点から進めるのが「まだ通られていない側」、すなわち真なリテラルの頂点に限られることと、その頂点から $u_{i}$ に戻れずに相手が動けなくなることである。
+- **辺 $b\to t_{1}$ の一手**：Step 3 で、各変数の分かれ道 $t_{i}\to p_{i},n_{i}$ を選ぶ者が、$\exists$ の変数では I、$\forall$ の変数では II になるように手番をずらすのに使った（$b$ を $0$ 番目と数えると $s_{i}$ は局面の $3i-1$ 番目の頂点で、$i$ が奇数のときに限り I が選ぶ）。
+- **$k$ が奇数であること（交代冠頭形）**：Step 2 で、節の段の最初の手番が I になり、II が節を選び I がリテラルを選ぶ順になることに使った。量化記号が交互に並ぶことは、Step 3 で菱形一つごとに手番が入れ替わることと対応している。
+- **$\psi$ が CNF であること**：Step 2 で、「すべての節が真」を「II が選んだどの節にも I が真なリテラルを示せる」という二手に分けるのに使った。
+:::
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 還元では、$\psi$ の節の長さに制限を付けなかった。交代冠頭形への変換の Step 2 はツァイティン変換なので、節を 3 リテラル以下に限った FG も PSPACE 完全であり、そのときは節の頂点の出次数が $3$ 以下になる（頂点 $c$ の出次数は節の個数のままである）。また、Step 1 の所属の証明は、局面を通過した頂点の集合ではなく列として持つ素朴なもので、一般化地理ゲームに固有の性質は使っていない。勝敗が局面の再帰で決まる有限のゲームで、局面の長さが入力の多項式で抑えられるものは、同じ方法で多項式領域で判定できる。
+
+**変形と一般化.** 頂点の代わりに辺を一度ずつしか通れない「辺の地理ゲーム」や、平面グラフに限った地理ゲームも PSPACE 完全であり、Lichtenstein–Sipser の囲碁の論文では、平面グラフの一般化地理ゲームの PSPACE 完全性を経由して、$n\times n$ の盤の囲碁の局面の勝敗の判定が PSPACE 困難であることが示されているとされる（検索で要旨を確かめた。2026-12-22 確認。本文は読んでいない。ここでは証明しない）。他方、無向グラフの頂点の地理ゲームは多項式時間で判定できることが知られている（Fraenkel–Scheinerman–Ullman とされる。ここでは証明しない）。
+
+**高い視点から.** PSPACE は「存在と全称が交互に多項式回並ぶ」クラスであり（\ref{comp:page-space-complexity}）、二人ゲームはその量化子の交替を手番の交替として目に見える形にしたものである。本ページの還元では、論理式の一つひとつの量化子が菱形の分かれ道に、最後の「すべての節について、ある真なリテラル」が「相手が節を指し、自分がリテラルで応える」二手に置き換わった。比喩で言えば、論理式の証明を、相手の質問（$\forall$）に自分が答える（$\exists$）問答に作り直し、その問答を地図の上の道選びに描き直したものである。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

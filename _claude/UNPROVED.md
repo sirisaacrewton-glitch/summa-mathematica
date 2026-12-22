@@ -684,9 +684,9 @@
 | # | ページ | 主張 | 区分 | 状態 |
 |---|---|---|---|---|
 | L1 | 01 | LOOP 言語の由来 | D |  |
-| L2 | 01 | 計算モデルの同値（04・05・07 で証明）/ L3 B 上限つきは有限記憶 | C |  |
-| L4 | 01 | while を除くと狭くなる（03 で証明）/ L5 C ミンスキー | C |  |
-| L6 | 01 | 構造化定理 | C |  |
+| L2 | 01 | 計算モデルの同値（04・05・07 で証明）/ L3 B 上限つきは有限記憶 | C | **済（2026-12-22、comp:L-bounded-loop への参照）** |
+| L4 | 01 | while を除くと狭くなる（03 で証明）/ L5 C ミンスキー | C | **済（2026-12-22、comp:two-counter への参照）** |
+| L6 | 01 | 構造化定理 | C | **済（2026-12-22、comp:rm-to-L, comp:one-while への参照）** |
 | L7 | 01 | 小ステップ意味論も同じ | B | **済（2026-12-22、acs:big-small-equivalence, acs:denotation-adequacy（\see） への参照）** |
 | L8 | 01 | while は最小不動点 | B | **済（2026-11-15）** |
 | L9 | 01 | クリーネの不動点定理 | C | **済（2026-12-22、comp:kleene-fixed-point への参照）** |
@@ -694,7 +694,7 @@
 | P2 | 02 | パラメータのない再帰（初期関数のまま）は真に狭い | B | **済（2026-11-15）** |
 | P3 | 02 | 別の対関数 | B | **済（2026-12-22、comp:pairing-alt）** |
 | P4 | 02 | Meyer–Ritchie の階層 | C |  |
-| P5 | 02 | PA で Σ 定義可能 | C |  |
+| P5 | 02 | PA で Σ 定義可能 | C | **済（2026-12-22、pt:primitive-recursive-definable への参照）** |
 | P6 | 02 | 自然数対象 | C |  |
 | K1 | 03 | 帰属 | D |  |
 | K2 | 03 | A(4,y) の塔 | B | **済（2026-11-15）** |
@@ -703,8 +703,8 @@
 | K6 | 03 | 高速増加関数 | C |  |
 | K7 | 03 | 整礎な再帰 | C |  |
 | RF1 | 04 | 関係による最小化 | B | **済（2026-11-15）** |
-| RF2 | 04 | クリーネの第一再帰定理 | C |  |
-| RF3 | 04 | ベーム–ヤコピーニ | C |  |
+| RF2 | 04 | クリーネの第一再帰定理 | C | **済（2026-12-22、comp:finite-function-code, comp:recursive-operator, comp:recursive-operator-continuous, co）** |
+| RF3 | 04 | ベーム–ヤコピーニ | C | **済（2026-12-22、comp:rm-to-L への参照）** |
 | RM1 | 05 | 停止命令 | B | **済（2026-11-15）** |
 | RM2 | 05 | 上限つきレジスタ | B | **済（2026-11-15）** |
 | RM3 | 05 | ミンスキーの 2 カウンタ（別ページ候補）/ RM4 B RAM（別ページ候補）/ RM5 D 出典 | B | **済（2026-12-22、comp:rmv-multiply, comp:rmv-divide, comp:two-counter）** |
@@ -714,7 +714,7 @@
 | TM4 | 06 | ゲーデル–エルブラン・ポストの機械との同値性 | C |  |
 | TM5 | 06 | Sipser | D |  |
 | TC1 | 07 | 出力後の消去 | B | **済（2026-11-15）** |
-| TC2 | 07 | ミンスキーの 2 レジスタ機械 | C |  |
+| TC2 | 07 | ミンスキーの 2 レジスタ機械 | C | **済（2026-12-22、comp:two-counter への参照）** |
 | TC3 | 07 | 組合せ子論理 | C |  |
 | TC4 | 07 | タグ系・ルール 110 など | C |  |
 | TC5 | 07 | プログラミング言語 | C |  |
@@ -731,7 +731,7 @@
 | MR2 | 10 | 合成の計算可能性 | **A** | **済（2026-11-15）** |
 | MR3 | 10 | 空文字列とドミノ | **A** | **済（2026-11-15）** |
 | MR4 | 10 | PCP の種類数 | C |  |
-| MR5 | 10 | 文脈自由文法の決定不能性（別ページ候補）/ MR6 B 済 HALT と PCP の m 完全性 | C |  |
+| MR5 | 10 | 文脈自由文法の決定不能性（別ページ候補）/ MR6 B 済 HALT と PCP の m 完全性 | C | **済（2026-12-22、comp:cfg-intersection-undecidable への参照）** |
 | MR7 | 10 | チューリング還元（後の系列）/ MR8 C 単純集合・フリードバーグ–ムチニク | B | **済（2026-12-22、comp:turing-reduction-basic.2（\see） への参照）** |
 | MR9 | 10 | 決定可能な言語の m 次数 | B | **済（2026-11-15）** |
 | US1 | 11 | ロジャーズの同型定理 | C | **済（2026-12-22、comp:acceptable-numbering, comp:acceptable-smn, comp:acceptable-to-standard, comp:acceptab）** |
@@ -740,11 +740,11 @@
 | US4 | 11 | 実現可能性トポス | D |  |
 | RT1 | 12 | q の計算可能性 | **A** | **済（2026-11-15）** |
 | RT2 | 12 | MIN_TM は無限 | **A** | **済（2026-11-15）** |
-| RT3 | 12 | 対角化・ローヴェア | C |  |
+| RT3 | 12 | 対角化・ローヴェア | C | **済（2026-12-22、cat:lawvere-fixed-point への参照）** |
 | RT4 | 12 | フォン・ノイマン | D |  |
 | MS1 | 13 | 部分関数のラムダ定義可能性 | C | **済（2026-12-22、logic:partial-computable-lambda, logic:partial-lambda-computable への参照）** |
 | MS2 | 13 | タグ系など | C |  |
-| MS3 | 13 | 計算量の模倣 | C |  |
+| MS3 | 13 | 計算量の模倣 | C | **済（2026-12-22、comp:multitape-time への参照）** |
 
 ### 05-geometry-topology/01-general-topology/05-advanced-properties（2026-11-15 の見直しで作成）
 
@@ -875,7 +875,7 @@
 | TC7 | 01 | 剰余の計算時間 | **A** | **済（2026-11-18）** |
 | NP1 | 02 | P 対 NP | D |  |
 | NP2 | 02 | NP=coNP | D |  |
-| NP3 | 02 | ラドナー（15 で証明）/ NP4 C ベイカー–ギル–ソロヴェイ（証明済み）/ NP5 C フェイギン | C |  |
+| NP3 | 02 | ラドナー（15 で証明）/ NP4 C ベイカー–ギル–ソロヴェイ（証明済み）/ NP5 C フェイギン | C | **済（2026-12-22、comp:ladner, comp:bgs-equal, comp:bgs-separate への参照）** |
 | NP6 | 02 | 2SAT の (⇒) | B | **済（2026-11-18）** |
 | NP7 | 02 | CNF の指数的な長さ | B | **済（2026-11-18）** |
 | NPC1 | 03 | 3COLOR は NP 完全 | B | **済（2026-12-22、comp:or-gadget, comp:3color-complete）** |
@@ -884,8 +884,8 @@
 | SP1 | 04 | サヴィッチの構成可能性の仮定 | B | **済（2026-12-22、comp:savitch-general）** |
 | SP2 | 04 | f≥log n のサヴィッチ（05 で扱う）/ SP3 B SAT の値を線形領域で | C | **済（2026-12-22、SP3 の部分は 18-more-np-complete で証明）** |
 | SP4 | 04 | 2 乗の改善は未解決 | D |  |
-| SP5 | 04 | 一般化ゲームの PSPACE 困難性 | C |  |
-| SP6 | 04 | 時間階層（06 で証明）/ SP7 C 交互ゲームの PSPACE 完全性 | C |  |
+| SP5 | 04 | 一般化ゲームの PSPACE 困難性 | C | **済（2026-12-22、comp:geography, comp:geography-complete）** |
+| SP6 | 04 | 時間階層（06 で証明）/ SP7 C 交互ゲームの PSPACE 完全性 | C | **済（2026-12-22、comp:time-hierarchy への参照）** |
 | LG1 | 05 | 2SAT の含意グラフの (⇒) | **A** | **済（2026-11-18）** |
 | LG2 | 05 | NSPACE=coNSPACE の要点 | B | **済（2026-11-18）** |
 | LG3 | 05 | クロダ・ラインゴールド・イマーマン–ヴァルディ | C |  |
@@ -903,7 +903,7 @@
 | ALT3 | 09 | PH=PSPACE は未解決 | D |  |
 | IP1 | 10 | ベルトランの仮説の置き換え | **A** | **済（2026-11-18）** |
 | IP2 | 10 | IP の誤りの縮小 | B | **済（2026-12-22、comp:ip-amplification）** |
-| IP3 | 10 | プラットの証明書 | C |  |
+| IP3 | 10 | プラットの証明書 | C | **済（2026-12-22、comp:lucas-test, comp:pratt-table, comp:pratt-sound-complete, comp:primes-in-np）** |
 | IP4 | 10 | ゴールドワッサー–シプサー | C |  |
 | IP5 | 10 | MIP=NEXP | C |  |
 | IP6 | 10 | PCP 定理との関係 | D |  |
@@ -914,7 +914,7 @@
 | PAR4 | 11 | P 完全な問題 | C |  |
 | PAR5 | 11 | 割り算と行列式は NC | C |  |
 | PAR6 | 11 | NC=P は未解決 | D |  |
-| AC1 | 12 | MAX-CUT の NP 完全性 | C |  |
+| AC1 | 12 | MAX-CUT の NP 完全性 | C | **済（2026-12-22、comp:nae3sat, comp:nae3sat-complete, comp:maxcut-complete）** |
 | AC2 | 12 | 重み付き局所探索 | D |  |
 | AC3 | 12 | mult の候補性 | D |  |
 | AC4 | 12 | 一方向関数から共通鍵暗号 | C |  |
