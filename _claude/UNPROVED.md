@@ -130,7 +130,7 @@
 | HT4 | L219 同の補足 | ペイリー–ウィーナー（$\hat f$ の台 $\subset[0,\infty)$ ⇔ 上半平面の $H^2$ の境界値） | B | ポアソン積分、プランシュレル、3p | 正しい **済（2026-12-22、four:paley-wiener-h2）** |
 | HT5 | L301 弱(1,1) の補足 | $H:H^1\to L^1$ と $L^\infty\to\mathrm{BMO}$ | C | ハーディ空間の系列 | 正しい **済（2026-12-22、four:h1-hilbert, four:bmo-hilbert）** |
 | HT6 | L382 $L^p$ の補足 | 作用素ノルムは $\tan\frac{\pi}{2p}$／$\cot\frac{\pi}{2p}$（ピコリデス） | C | — | 正しい |
-| HT7 | L387 同 | 重み $A_p$ 条件 ⇔ $L^p(w)$ 有界（ハント–マッケンハウプト–ウィーデン）、$|x|^a\in A_p\iff -1<a<p-1$ | C | — | 正しい **一部（2026-12-22、ベキ重み 03-real-variable/13-power-weights。一般の A_p での十分性は未証明）** |
+| HT7 | L387 同 | 重み $A_p$ 条件 ⇔ $L^p(w)$ 有界（ハント–マッケンハウプト–ウィーデン）、$|x|^a\in A_p\iff -1<a<p-1$ | C | — | 正しい **一部（2026-12-22、ベキ重み 03-real-variable/13-power-weights。一般の A_p での十分性は未証明）** **済（2026-12-22 追記、一般の A_p は four:wt-hmw）** |
 | HT8 | L388 同 | バナッハ空間値：有界 ⇔ UMD（バークホルダー、ブルガン） | C | — | 正しい |
 
 ### 06-harmonic-analysis/03-real-variable/05-conjugate-function.html
