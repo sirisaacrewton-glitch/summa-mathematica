@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>勝利領域の不動点の式とモデル検査との同値 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/01-general-logic/04-modal-logic-cs/20-parity-fixpoint.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 勝利領域の不動点の式とモデル検査との同値 {#logic:page-parity-fixpoint keywords="winning regions of parity games as nested fixed points, Walukiewicz-style formula, nu Z_d mu Z_{d-1}, parity games reduce to mu-calculus model checking, mu-calculus model checking and parity games are polynomially equivalent, priority compression"}
+
+\ref{logic:page-mu-model-checking} では、μ 計算のモデル検査をパリティゲーム（評価ゲーム）の勝敗に翻訳した。このページでは逆向きを示す。有限のパリティゲームの勝利領域は、優先度ごとに最小・最大の不動点を交互に入れ子にした一つの μ 計算の論理式 $\mathsf{W}_{d}$ の真理集合に等しい（\ref{logic:parity-winning-formula}）。証明では、$\mathsf{W}_{d}$ をゲームのアリーナの上で評価する評価ゲームが、もとのパリティゲームを「一手ずつ確認しながら」なぞるゲームになることを確かめ、\ref{logic:evaluation-game-correct} と位置決定性（\ref{logic:parity-positional-determinacy}）で両者の勝敗を結びつける。系として、μ 計算のモデル検査とパリティゲームの勝者の判定が、多項式時間で互いに帰着できることを得る（\ref{logic:mu-parity-equivalent}）。
+
+> 参考：勝利領域を入れ子の不動点で書くこと、およびモデル検査とパリティゲームの同値性は、Emerson–Jutla 1991 以来の標準的な事実である（ここでは帰属を述べるだけで、原典の記述は確認していない）。式の形と証明は、このサイトの評価ゲームの定義（否定を役割の交換として扱うもの）に合わせて組み立てた。
+
+## 記法と定義の確認 {#logic:sec-pfx-notation}
+
+::: notation
+- パリティゲーム $\mathcal{G}=(V,V_{0},V_{1},E,\Omega)$、プレイ、位置戦略、勝利領域 $W_{0},W_{1}$、勝敗の基本性質は \ref{logic:parity-game}, \ref{logic:positional-strategy}, \ref{logic:pg-basic} のとおり。アリーナは有限で、どの頂点にも後続がある。\ref{logic:parity-positional-determinacy} から、$W_{j}=W_{j}(\sigma_{j})$ となる位置戦略 $\sigma_{j}$ があり、$V=W_{0}\sqcup W_{1}$ である。
+- μ 計算の前論理式・論理式・正値性・意味論は \ref{logic:mu-preformula}, \ref{logic:mu-positivity}, \ref{logic:mu-formula}, \ref{logic:mu-semantics} のとおり。評価ゲーム $\mathcal{G}(A,\xi)$（検証者・反証者、構文木の頂点の極性、束縛子、行き止まり $\top_{0},\top_{1}$、優先度 $2h(m)$ または $2h(m)+1$）は \ref{logic:evaluation-game} のとおり。アリーナの頂点の集合 $V$ と区別するため、このページでは付値を $\xi$ と書く。
+- 計算量の言葉は \ref{comp:class-p}, \ref{comp:poly-reduction} のとおり。
+- **公理系**：$\ZF$。**選択公理**：使わない（ZF）。ゲームはすべて有限で、位置戦略で定まらない手は固定した順序で最初の後続を選ぶ。
+:::
+
+## 勝利領域を表す論理式 {#logic:sec-pfx-formula}
+
+::: definition 勝利領域の論理式とアリーナの遷移系 {#logic:parity-winning-formula-def keywords="the formula W_d for parity games with priorities at most d, transition system of an arena" index="勝利領域の論理式|しょうりりょういきのろんりしき"}
+$d$ を偶数とし、相異なる変数 $Q$, $P_{0},\dots,P_{d}$, $Z_{0},\dots,Z_{d}$ と動作 $e$ を固定する。
+1. $i=0,\dots,d$ について、$i$ が奇数なら $J_{i}\defeq\neg(P_{i}\wedge Z_{i})$、偶数なら $J_{i}\defeq\neg(P_{i}\wedge\neg Z_{i})$ とおく。
+2. $\Psi\defeq\neg\bigl(J_{0}\wedge(J_{1}\wedge(\cdots\wedge(J_{d-1}\wedge J_{d})\cdots))\bigr)$ とおく（$d=0$ なら $\Psi\defeq\neg J_{0}$）。
+3. $K\defeq\neg(Q\wedge\langle e\rangle\Psi)\wedge\neg(\neg Q\wedge\neg\langle e\rangle\neg\Psi)$ とおく。
+4. $\Phi_{-1}\defeq K$、$i=0,\dots,d$ について $\Phi_{i}\defeq\neg\mu Z_{i}.\Phi_{i-1}$ とし、$\mathsf{W}_{d}\defeq\Phi_{d}$ とおく。
+
+パリティゲーム $\mathcal{G}$ で $\Omega(V)\subseteq\{0,\dots,d\}$ となるものについて、ラベル付き遷移系 $\mathcal{M}_{\mathcal{G}}\defeq(V,R_{e})$（$R_{e}\defeq E$、他の動作の関係は空）と、$\xi(Q)\defeq V_{0}$, $\xi(P_{i})\defeq\Omega^{-1}(i)$（他の変数は $\varnothing$）で定まる付値 $\xi_{\mathcal{G}}$ を考える。
+:::
+
+::: intuition
+略記（\ref{logic:mu-formula}, \ref{logic:mu-nu}）で読めば、$\mathsf{W}_{d}$ は $\nu Z_{d}.\mu Z_{d-1}.\nu Z_{d-2}\cdots\nu Z_{0}.\bigl((Q\wedge\langle e\rangle\Psi)\vee(\neg Q\wedge[e]\Psi)\bigr)$、$\Psi$ は $\bigvee_{i}(P_{i}\wedge Z_{i})$ の形をしている。「プレイヤー $0$ の頂点ならある後続へ、$1$ の頂点ならすべての後続へ進み、着いた頂点の優先度 $i$ の変数 $Z_{i}$ に戻る」という一歩を、偶数の優先度は最大不動点、奇数は最小不動点で、大きい優先度ほど外側に束ねている。否定をちょうどこの形に置くと、評価ゲームの持ち主と優先度がそのまま読み取れる。
+:::
+
+::: lemma $\mathsf{W}_{d}$ は論理式 {#logic:parity-winning-formula-wellformed keywords="W_d is a well-formed mu-calculus formula; polarities of its nodes"}
+1. 前論理式 $C$ と変数 $X$ について、$C$ の中の $X$ の自由な出現のどれも、その上にある（$C$ の中の）$\neg$ の個数が偶数なら $\mathrm{pos}(X,C)$ である。
+2. $\mathsf{W}_{d}$ は論理式である。さらに、$\mathsf{W}_{d}$ の構文木で、$\mu Z_{i}$ の頂点の極性は $i$ が偶数なら $-$、奇数なら $+$ であり、$K$ の頂点の極性は $-$、$\Psi$ の二つの出現の極性は $+$ である。
+:::
+
+::: proof
+1. 主張を「偶数なら $\mathrm{pos}(X,C)$、奇数なら $\mathrm{neg}(X,C)$」に強めて、$C$ の構成についての帰納法で示す。$C=X$ のとき出現の上の $\neg$ は $0$ 個で、$\mathrm{pos}(X,X)$ は真である（奇数の仮定は満たされない）。$C=Y\ne X$ なら自由な出現がないので両方とも真である。$C=\neg C'$ なら、$C'$ の中では $\neg$ が一つ減って偶奇が入れ替わるので、帰納法の仮定と正値性の定義の $\neg$ の節から従う。$\wedge$, $\langle a\rangle$ は各部分に帰納法の仮定を使う。$C=\mu Y.C'$ は、$Y=X$ なら定義から両方とも真であり、$Y\ne X$ なら $X$ の自由な出現は $C'$ と同じなので帰納法の仮定から従う。
+
+2. 根から下る $\neg$ を数える。$\mu Z_{i}$ の頂点の上には $\Phi_{d},\dots,\Phi_{i}$ の先頭の $\neg$ がちょうど $d-i+1$ 個あり、$d$ は偶数なので、これは $i$ が偶数のとき奇数、奇数のとき偶数である。$K$ の上には $d+1$ 個（奇数）ある。$\Psi$ の第一の出現の上には $K$ の上の $d+1$ 個と $\neg(Q\wedge\cdots)$ の $1$ 個、第二の出現の上には $d+1$ 個と $\neg(\neg Q\wedge\cdots)$, $\neg\langle e\rangle$, $\neg\Psi$ の $3$ 個があり、どちらも偶数である。$Z_{i}$ の出現の上には、$\Psi$ の上の偶数個に、$\Psi$ と $J_{i}$ の先頭の $2$ 個と、$i$ が偶数なら $\neg Z_{i}$ の $1$ 個が加わるので、$i$ が偶数なら奇数個、奇数なら偶数個である。したがって $Z_{i}$ の各出現と $\mu Z_{i}$ の頂点の間の $\neg$ は偶数個である。$\mathsf{W}_{d}$ の $\mu$ は $\mu Z_{i}$ だけで、その作用域 $\Phi_{i-1}$ の中で $Z_{i}$ は再び束縛されないので、1 から $\mathrm{pos}(Z_{i},\Phi_{i-1})$ が成り立つ。よって $\mathsf{W}_{d}$ は論理式である。
+:::
+
+::: theorem 勝利領域の不動点の式 {#logic:parity-winning-formula keywords="the winning region of player 0 in a parity game equals the truth set of the nested fixed point formula W_d" index="勝利領域の不動点の式|しょうりりょういきのふどうてんのしき" refname="勝利領域の不動点の式"}
+$\mathcal{G}$ を有限のパリティゲーム、$d$ を偶数で $\Omega(V)\subseteq\{0,\dots,d\}$ とする。このとき
+$$
+\lVert\mathsf{W}_{d}\rVert_{\xi_{\mathcal{G}}}=W_{0}
+$$
+が（遷移系 $\mathcal{M}_{\mathcal{G}}$ で）成り立つ。さらに $\lVert\neg\mathsf{W}_{d}\rVert_{\xi_{\mathcal{G}}}=W_{1}$ である。
+:::
+
+::: intuition
+パリティゲームでプレイヤー $0$ が勝てる頂点の集合は、優先度の数だけ最大・最小の不動点を交互に重ねた決まった形の式で計算できる。その式の真理を確かめるゲーム（評価ゲーム）は、もとのゲームの各手の後に「今の頂点の持ち主と優先度は正しく申告されたか」という確認を挟んだものになっている。
+:::
+
+::: proof
+$\mathcal{G}^{\ast}\defeq\mathcal{G}(\mathsf{W}_{d},\xi_{\mathcal{G}})$ を遷移系 $\mathcal{M}_{\mathcal{G}}$ の上の評価ゲームとし、$h_{i}$ を $\mu Z_{i}$ の頂点の高さとする。$\mu Z_{i}$ は $\mu Z_{i-1}$ の真の祖先なので $h_{0}<h_{1}<\dots<h_{d}$ である。
+
+**Step 1（評価ゲームの形）.** 【主張：$\mathcal{G}^{\ast}$ の頂点の持ち主・後続・優先度は次のとおりである】 \ref{logic:evaluation-game} と \ref{logic:parity-winning-formula-wellformed.2} の極性から、$v,w\in V$ について次が読み取れる（後続が一つの頂点は持ち主によらない）。
+- $(v,\mu Z_{i})$ の優先度は $2h_{i}$（$i$ が偶数、極性 $-$）または $2h_{i}+1$（$i$ が奇数、極性 $+$）で、偶奇は $i$ と同じであり、$i$ について狭義に増加する。他の頂点 $(v,n)$ の優先度は $0$ である。
+- $(v,\mu Z_{i})$ からは、後続が一つの頂点だけを通って $(v,\mu Z_{i-1}),\dots,(v,\mu Z_{0})$ を順に経て $(v,K)$ に着く（$\mu Z_{i}$ の子は $\Phi_{i-1}$ の $\neg$、その子は $\mu Z_{i-1}$、$\mu Z_{0}$ の子は $K$）。根 $(v,\Phi_{d})$ の後続は $(v,\mu Z_{d})$ である。
+- $(v,K)$（$\wedge$、極性 $-$）は検証者の頂点で、$\neg(Q\wedge\langle e\rangle\Psi)$ の側（**第一の枝**）か $\neg(\neg Q\wedge\neg\langle e\rangle\neg\Psi)$ の側（**第二の枝**）を選ぶ。
+- 第一の枝では、$\wedge$（極性 $+$）で反証者が $Q$ の葉（極性 $+$。後続は $v\in V_{0}$ なら $\top_{0}$、そうでなければ $\top_{1}$）か $\langle e\rangle\Psi$ を選ぶ。$\langle e\rangle$（極性 $+$）は検証者の頂点で、$vEw$ となる $(w,\Psi)$ を選ぶ。
+- 第二の枝では、$\wedge$（極性 $+$）で反証者が $\neg Q$ の側（$Q$ の葉は極性 $-$ で、後続は $v\in V_{1}$ なら $\top_{0}$、そうでなければ $\top_{1}$）か $\neg\langle e\rangle\neg\Psi$ の側を選ぶ。後者の $\langle e\rangle$（極性 $-$）は反証者の頂点で、$vEw$ となる $w$ を選び、$\neg$ を一つ経て $(w,\Psi)$ に着く。
+- $(w,\Psi)$ から $\neg$ を経た $\wedge$ の列（極性 $-$）は検証者の頂点で、検証者は $J_{0},\dots,J_{d}$ のどれか一つ $J_{i}$ まで下る。$J_{i}$ の $\neg$ の下の $\wedge$（極性 $+$）で反証者が $P_{i}$ の葉（極性 $+$。後続は $\Omega(w)=i$ なら $\top_{0}$、そうでなければ $\top_{1}$）か $Z_{i}$ の側を選ぶ。$Z_{i}$ の側は（$i$ が偶数なら $\neg$ を経て）$Z_{i}$ の束縛された出現に着き、その後続は $(w,\mu Z_{i})$ である。
+
+アリーナのどの頂点にも後続があるので、$\langle e\rangle$ の行き止まりは現れない。自由な変数は $Q,P_{0},\dots,P_{d}$ だけである。以下、$\mathcal{G}^{\ast}$ のプレイで $(u,\mu Z_{j})$ に着いてから次の $\mu$ の頂点 $(u',\mu Z_{j'})$（$u'\in uE$）に着くまでを一つの**回**と呼ぶ。Step 1 から、$\top_{0},\top_{1}$ に入らないプレイは無限個の回に分かれ、$k$ 回目の始まりを $(u_{k},\mu Z_{j_{k}})$ とすると $u_{0}$ は出発点、$j_{0}=d$、$u_{k+1}\in u_{k}E$ であり、$k$ 回目に現れる優先度が正の頂点はちょうど $(u_{k},\mu Z_{j_{k}}),\dots,(u_{k},\mu Z_{0})$ である。
+
+**Step 2（回の列の勝者）.** 【主張：$\top_{0},\top_{1}$ に入らないプレイ $\pi$ で、$k\ge1$ について $j_{k}=\Omega(u_{k})$ なら、$\pi$ の勝者は $\mathcal{G}$ のプレイ $(u_{k})_{k}$ の勝者と同じ側（検証者がプレイヤー $0$、反証者がプレイヤー $1$）である】 $(u_{k})_{k}$ は $\mathcal{G}$ のプレイである。$m\defeq\max\Omega(\mathrm{Inf}((u_{k})_{k}))$ とおくと、ある $k_{0}$ 以降 $j_{k}=\Omega(u_{k})\le m$ であり、$j_{k}=m$ となる $k$ は無限にある。$\mu Z_{i}$ の頂点が $k$ 回目に現れるのは $i\le j_{k}$ のときだけなので、$i>m$ の $(u,\mu Z_{i})$ は有限回しか現れず、$V$ が有限なので、ある $u$ について $(u,\mu Z_{m})$ は無限回現れる。Step 1 の優先度から、$\max\Omega^{\ast}(\mathrm{Inf}(\pi))$ は $\mu Z_{m}$ の頂点の優先度で、その偶奇は $m$ の偶奇と同じである。よって $\pi$ は、$m$ が偶数なら検証者、奇数なら反証者の勝ちである。
+
+**Step 3（$W_{0}\subseteq\lVert\mathsf{W}_{d}\rVert$）.** 【主張：$v\in W_{0}$ なら検証者は $(v,\text{根})$ から位置戦略で勝つ】 $\sigma\defeq\sigma_{0}$（$W_{0}(\sigma)=W_{0}$）とし、検証者の位置戦略 $\hat{\sigma}$ を次で定める：$(u,K)$ では $u\in V_{0}$ なら第一の枝、$u\in V_{1}$ なら第二の枝を選ぶ。第一の枝の $(u,\langle e\rangle\Psi)$ では、$u\in V_{0}$ なら $(\sigma(u),\Psi)$ を選ぶ。$(w,\Psi)$ の下の $\wedge$ の列では $J_{\Omega(w)}$ に向かう。他の頂点では最初の後続を選ぶ。$\hat{\sigma}$ に従う $(v,\text{根})$ からのプレイ $\pi$ をとる。
+- $\top_{1}$ には入らない。実際、$\top_{1}$ に入るのは、第一の枝の $Q$ の葉で $u\notin V_{0}$、第二の枝の $Q$ の葉で $u\notin V_{1}$、$P_{i}$ の葉で $\Omega(w)\ne i$ のときだけだが、$\hat{\sigma}$ は第一の枝を $u\in V_{0}$ のとき、第二の枝を $u\in V_{1}$ のときだけ選び、$J_{i}$ には $i=\Omega(w)$ のときだけ向かう。$\top_{0}$ に入れば、その後は優先度 $0$ のループなので検証者の勝ちである。
+- $\top_{0},\top_{1}$ に入らないなら、各回で反証者は $Q$, $P_{i}$ の葉を選ばず、$k\ge1$ で $j_{k}=\Omega(u_{k})$ である。$u_{k}\in V_{0}$ なら $\hat{\sigma}$ は第一の枝で $u_{k+1}=\sigma(u_{k})$ を選んでいる。よって $(u_{k})_{k}$ は $v$ からの $\sigma$ に従う $\mathcal{G}$ のプレイで、$v\in W_{0}(\sigma)$ からプレイヤー $0$ の勝ちである。Step 2 から $\pi$ は検証者の勝ちである。
+
+よって $(v,\text{根})$ は $\mathcal{G}^{\ast}$ で検証者の勝利領域に属し、\ref{logic:evaluation-game-correct} から $v\in\lVert\mathsf{W}_{d}\rVert_{\xi_{\mathcal{G}}}$ である。
+
+**Step 4（$\lVert\mathsf{W}_{d}\rVert\subseteq W_{0}$）.** 【主張：$v\in W_{1}$ なら反証者は $(v,\text{根})$ から位置戦略で勝つ】 $\tau\defeq\sigma_{1}$（$W_{1}(\tau)=W_{1}$）とし、反証者の位置戦略 $\hat{\tau}$ を次で定める：第一の枝の $\wedge$ では $u\in V_{1}$ なら $Q$ の葉、そうでなければ $\langle e\rangle\Psi$ を選ぶ。第二の枝の $\wedge$ では $u\in V_{0}$ なら $\neg Q$ の側、そうでなければ $\neg\langle e\rangle\neg\Psi$ の側を選ぶ。第二の枝の $\langle e\rangle$ では $u\in V_{1}$ なら $\tau(u)$ を選ぶ。$J_{i}$ の下の $\wedge$ では $\Omega(w)\ne i$ なら $P_{i}$ の葉、$\Omega(w)=i$ なら $Z_{i}$ の側を選ぶ。他の頂点では最初の後続を選ぶ。$\hat{\tau}$ に従う $(v,\text{根})$ からのプレイ $\pi$ をとる。
+- $\top_{0}$ には入らない。実際、$\top_{0}$ に入るのは、反証者が $Q$ の葉を正しい側で選ぶか、$P_{i}$ の葉を $\Omega(w)=i$ で選ぶときだけだが、$\hat{\tau}$ はそうしない。$\top_{1}$ に入れば反証者の勝ちである。
+- $\top_{0},\top_{1}$ に入らないなら、$\hat{\tau}$ の定め方から、検証者は $u_{k}\in V_{0}$ のとき第一の枝、$u_{k}\in V_{1}$ のとき第二の枝を選び（そうでなければ $Q$ の葉で $\top_{1}$ に入る）、$J_{\Omega(u_{k+1})}$ に向かっている（そうでなければ $P_{i}$ の葉で $\top_{1}$ に入る）。よって $k\ge1$ で $j_{k}=\Omega(u_{k})$ であり、$u_{k}\in V_{1}$ なら $u_{k+1}=\tau(u_{k})$ である。$(u_{k})_{k}$ は $v$ からの $\tau$ に従う $\mathcal{G}$ のプレイなので、$v\in W_{1}(\tau)$ からプレイヤー $1$ の勝ちであり、Step 2 から $\pi$ は反証者の勝ちである。
+
+よって $(v,\text{根})$ は $\mathcal{G}^{\ast}$ で反証者の勝利領域に属し、\ref{logic:pg-basic.2} から検証者の勝利領域に属さない。\ref{logic:evaluation-game-correct} から $v\notin\lVert\mathsf{W}_{d}\rVert_{\xi_{\mathcal{G}}}$ である。
+
+$V=W_{0}\sqcup W_{1}$ なので、Step 3・4 から $\lVert\mathsf{W}_{d}\rVert_{\xi_{\mathcal{G}}}=W_{0}$ である。最後の主張は、意味論の $\neg$ の節から $\lVert\neg\mathsf{W}_{d}\rVert_{\xi_{\mathcal{G}}}=V\setminus W_{0}=W_{1}$ となることによる。
+
+::: hypcheck
+- **$\Omega(V)\subseteq\{0,\dots,d\}$**：Step 3 で検証者が $J_{\Omega(w)}$ に向かえること、Step 2 で回の始まりの $\mu Z_{\Omega(u_{k})}$ が存在することに使った。
+- **$d$ が偶数**：\ref{logic:parity-winning-formula-wellformed.2} で、$\mu Z_{i}$ の極性が $i$ の偶奇で決まることに使った（$d$ が奇数なら根の $\neg$ を外せば同じ議論が通る）。
+- **どの頂点にも後続があること**：Step 1 で $\langle e\rangle$ の行き止まりが現れないことに使った。
+- **有限性**：\ref{logic:evaluation-game-correct} と位置決定性、Step 2 の「ある $u$ で無限回」に使った。
+- **位置決定性**：Step 3・4 で一様な勝つ位置戦略 $\sigma_{0},\sigma_{1}$ をとるのと、最後に $V=W_{0}\sqcup W_{1}$ で二つの包含を合わせるのに使った。
+:::
+:::
+
+::: example
+優先度が $1,2$ だけのゲームでは $d=2$ とでき、$\mathsf{W}_{2}$ は略記で $\nu Z_{2}.\mu Z_{1}.\nu Z_{0}.(\cdots)$ と読める。優先度 $0$ の頂点がないので、検証者が $J_{0}$ を選べば $P_{0}$ の確認で負け、$Z_{0}$ に戻ることはない。したがってこの式は、「優先度 $2$ を無限回訪れるようにプレイヤー $0$ が強制できる」頂点の集合を、「優先度 $1$ だけを有限回通って次の優先度 $2$ に着く」（$\mu Z_{1}$）ことのくり返し（$\nu Z_{2}$）として表している。プレイヤー $1$ の頂点がない一人ゲームなら、\ref{logic:mu-infinitely-often} の式と同じ考え方である。
+:::
+
+## モデル検査とパリティゲームの同値 {#logic:sec-pfx-equivalence}
+
+::: lemma 優先度の圧縮 {#logic:priority-compression keywords="compressing priorities preserving order and parity does not change the winner"}
+$c\colon\Omega(V)\to\mathbb{N}$ が狭義に増加し、偶奇を保つなら、$\Omega$ を $c\circ\Omega$ に替えたゲームでも各プレイの勝者は同じであり、勝利領域も同じである。さらに、$\Omega(V)$ の値を小さい順に $p_{1}<\dots<p_{r}$ とし、$c(p_{1})\defeq p_{1}\bmod2$、$c(p_{k+1})\defeq c(p_{k})+1$（$p_{k+1}$ と $p_{k}$ の偶奇が異なるとき）、$c(p_{k})+2$（同じとき）と定めると、$c$ は狭義に増加して偶奇を保ち、$c(p_{r})\le2r-1\le2\lvert V\rvert$ である。
+:::
+
+::: proof
+$c$ が狭義に増加するので、有限集合 $\Omega(\mathrm{Inf}(\pi))$ について $\max c(\Omega(\mathrm{Inf}(\pi)))=c(\max\Omega(\mathrm{Inf}(\pi)))$ であり、$c$ は偶奇を保つので勝者は同じである。勝利領域は位置戦略とプレイの勝者だけで定まるので同じである。後半の $c$ は、$c(p_{k+1})-c(p_{k})$ が $1$ か $2$ で、$p_{k+1}-p_{k}$ と同じ偶奇をもつので、狭義に増加し、$k$ についての帰納法で $c(p_{k})\equiv p_{k}\pmod2$ である。$c(p_{1})\le1$ と増分が $2$ 以下であることから $c(p_{r})\le2r-1$ であり、$r\le\lvert V\rvert$ である。
+:::
+
+::: theorem μ 計算のモデル検査とパリティゲームの同値 {#logic:mu-parity-equivalent keywords="mu-calculus model checking and solving parity games are polynomial-time equivalent" index="モデル検査とパリティゲームの同値|もでるけんさとぱりてぃげーむのどうち" refname="モデル検査とパリティゲームの同値"}
+次の二つの判定問題は、多項式時間で互いに帰着できる。
+1. （**μ 計算のモデル検査**）有限のラベル付き遷移系、論理式 $A$ の自由変数の付値、論理式 $A$、状態 $s$ が与えられたとき、$s\in\lVert A\rVert$ か。
+2. （**パリティゲームの勝者の判定**）有限のパリティゲーム（優先度は二進表記で与える）と頂点 $v$ が与えられたとき、$v\in W_{0}$ か。
+
+さらに、2 から 1 への帰着では、論理式は優先度の種類の数だけで決まり、その大きさは頂点の個数の一次式で抑えられる。
+:::
+
+::: intuition
+μ 計算の論理式がある状態で真かを判定する問題と、パリティゲームでどちらが勝つかを判定する問題は、計算量の上では同じ難しさである。一方を速く解く方法があれば、もう一方もほぼ同じ速さで解ける。
+:::
+
+::: proof
+**1 から 2 へ.** 【主張：評価ゲームが帰着を与える】 \ref{logic:mu-model-checking-np-conp} の証明のとおり、評価ゲーム $\mathcal{G}(A,\xi)$ と頂点 $(s,\text{根})$ は入力の多項式時間で作れ、\ref{logic:evaluation-game-correct} から $s\in\lVert A\rVert_{\xi}\iff(s,\text{根})\in W_{0}$ である。
+
+**2 から 1 へ.** 【主張：優先度を圧縮したゲームの遷移系と $\mathsf{W}_{d}$ が帰着を与える】 与えられたゲームの優先度の値を整列し（多項式時間）、\ref{logic:priority-compression} の $c$ で $\Omega$ を $c\circ\Omega$ に替えたゲーム $\mathcal{G}'$ を作る。勝利領域は変わらない。$d$ を $c(p_{r})$ 以上の最小の偶数とすると $d\le2\lvert V\rvert$ である。遷移系 $\mathcal{M}_{\mathcal{G}'}$、付値 $\xi_{\mathcal{G}'}$（$Q,P_{0},\dots,P_{d}$ の値）、論理式 $\mathsf{W}_{d}$、状態 $v$ を出力する。$\mathsf{W}_{d}$ の構文木の頂点は、$\Phi_{i}$ の先頭の $\neg$ と $\mu$ で $2(d+1)$ 個、各 $J_{i}$ が $5$ 個以下、$\wedge$ の列が $d$ 個、$\Psi$ が二つ、$K$ の残りが $15$ 個以下なので、$O(d)=O(\lvert V\rvert)$ 個で、多項式時間で書き出せる。遷移系と付値の大きさは $\lvert V\rvert+\lvert E\rvert$ と $d$ の多項式である。\ref{logic:parity-winning-formula} から $v\in W_{0}\iff v\in\lVert\mathsf{W}_{d}\rVert_{\xi_{\mathcal{G}'}}$ である。$\mathsf{W}_{d}$ は $d$ だけで決まり、$d$ は優先度の種類の数 $r$ で $d\le2r$ と抑えられる。
+
+::: hypcheck
+- **優先度の圧縮**：2 から 1 への帰着で、論理式の大きさを優先度の値ではなく種類の数で抑えるのに使った。圧縮しないと、優先度を二進表記で与えた入力では $d$ が入力の大きさの指数になりうる。
+- **有限性**：1 から 2 への帰着では評価ゲームを書き出すのに、2 から 1 への帰着では \ref{logic:parity-winning-formula} に使った。
+- **付値**：1 では論理式の自由変数の値だけを入力とした。他の変数の値は \ref{logic:mu-monotone.1} から真理集合に影響しない。
+:::
+:::
+
+::: remark
+1. 二つの帰着を合わせると、どちらかの問題の多項式時間のアルゴリズムは他方の多項式時間のアルゴリズムを与える。どちらについても多項式時間で解けるかは未解決である（\ref{logic:page-parity-games} の注意）。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{logic:parity-winning-formula} の証明では、\ref{logic:evaluation-game-correct} を一般の論理式について使ったが、実際に使ったのは $\mathsf{W}_{d}$ という決まった形の論理式についてだけである。付値は $Q$ と $P_{i}$ の値だけを使い、他の変数の値は何でもよい。$d$ は偶数としたが、使われない優先度の変数を加えても真理集合は変わらないので、$\Omega(V)$ の最大値以上の偶数ならどれでもよい。
+
+**変形と一般化.** プレイヤー $1$ の勝利領域を表す式は、$\neg\mathsf{W}_{d}$ の否定を内側へ押し込んだもので、略記で読めば $\mu Z_{d}.\nu Z_{d-1}.\cdots$ と $\mu$ と $\nu$ が入れ替わり、$\langle e\rangle$ と $[e]$ も入れ替わる。2 から 1 への帰着で現れる $\mathsf{W}_{d}$ では $\mu$ と $\nu$ が $d$ 段交代しているので、交代の少ない論理式のモデル検査だけを速く解いても、この帰着からはパリティゲームの速い解法は得られない。
+
+**高い視点から.** 評価ゲームはモデル検査を「ゲームに変える装置」、$\mathsf{W}_{d}$ はパリティゲームを「論理式に変える装置」で、二つを続けると、パリティゲームから同じ形のパリティゲーム（各手の後に持ち主と優先度の申告の確認がはさまったもの）が戻ってくる。翻訳を往復しても中身が変わらないことが、二つの問題が同じ難しさであることの正体である。不動点の言葉では、勝利領域は優先度という「ものさし」で何段にも重ねた最小・最大の不動点であり、どちらが勝つかを決めることは、交互に積み重ねた貯金と借金の最終的な収支を数えることにあたる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
