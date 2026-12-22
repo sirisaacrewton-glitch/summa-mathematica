@@ -36,7 +36,7 @@
 | # | 位置 | 主張 | 区分 | 道具・分量 | 確度 |
 |---|---|---|---|---|---|
 | EE1 | L140 比較定理の補足 | 行列値の方程式の共役点の比較定理（ヤコビの条件） | C | 変分法の系列 | 正しい |
-| EE2 | L142 同 | ラウチの比較定理はこの定理の幾何版 | C | リーマン幾何の系列 | 正しい |
+| EE2 | L142 同 | ラウチの比較定理はこの定理の幾何版 | C | リーマン幾何の系列 | 正しい **済（2026-12-22、riem:rauch への参照）** |
 | EE3 | L266 振動定理の補足 | ディリクレ・ラプラシアンの第 $n$ 固有関数の節領域は $n$ 個以下（クーラン） | B | fa:dirichlet-eigenfunctions、ミニマックス、一意接続（未）、3p | 正しい |
 
 ### 05-partial-differential-equations/01-classical/01-characteristics.html
@@ -158,7 +158,7 @@
 | SI5 | L186 斉次核の補足 | 奇の $\Omega\in L^1(\sigma)$ なら回転法で $L^p$ 有界 | B | four:ht-lp、four:si-polar、2p | 正しい **済（2026-12-22、four:si-rotation-method）** |
 | SI6 | L190 同 | $\Omega\in\mathcal{H}_k$ なら $m=\gamma_k\Omega(\xi')$、$\gamma_k=(-i)^k\pi^{n/2}\Gamma(\frac k2)/\Gamma(\frac{k+n}{2})$ | B | 球面調和関数（GS7 と共通）、ファンク–ヘッケ、4p | 正しい（$k=1$, $n=1$ で $-i\pi\,\mathrm{sgn}$ と合う） **済（2026-12-22、gl:harmonic-kernel-multiplier（a.e. の等式））** |
 | SI7 | L230 リース変換の hypcheck | 共役ポアソン核の極限から乗数を求める別の計算 | D | 別解の紹介 | — |
-| SI8 | L237 リース変換の補足 | $f\in H^1\iff R_jf\in L^1$（フェファーマン–スタイン） | C | ハーディ空間の系列 | 正しい |
+| SI8 | L237 リース変換の補足 | $f\in H^1\iff R_jf\in L^1$（フェファーマン–スタイン） | C | ハーディ空間の系列 | 正しい **一部（2026-12-22、four:si-homogeneous, four:h1-cz-bounded）** |
 | SI9 | L239 同 | 平行移動・拡大と可換で回転についてベクトルとして変換する組はリース変換の定数倍だけ | B | CJ2 の $n$ 次元版、2p | 正しい **済（2026-12-22、four:mt-riesz-unique）** |
 | SI10 | L264 CZ 評価の hypcheck（$1<p<\infty$） | $p=1,\infty$ では評価は偽（$x_1x_2\log\log\frac1{|x|}$ の例） | **A2** | 直接の計算、1p | 正しい（$\Delta u$ は有界、$\partial_1\partial_2u$ は非有界になることを確かめた）。**済（2026-11-13、four:si-cz-endpoint）** |
 | SI11 | L270 CZ 評価の補足 | 評価は $W^{2,p}$ に延びる | B | 稠密性、0.5p | 正しい。**済（2026-11-13）** |
@@ -261,7 +261,7 @@
 | BP2 | L187 同 | コンパクト群の正定値関数の特徴づけ（$\hat\varphi(\pi)\ge0$、$\sum d_\pi\operatorname{tr}\hat\varphi(\pi)<\infty$） | B | four:cg-peter-weyl、3p | 正しい **済（2026-12-22、four:ur-compact-positive-definite）** |
 | BP3 | L192 同 | ウィーナー–ヒンチンの定理（定常過程） | D | 呼び名の紹介 | — |
 | BP4 | L194 同 | 非可換群でも $P_1$ の端点は既約表現から来る | B | BP1、3p | 正しい **済（2026-12-22、four:ur-domination, four:ur-extreme-irreducible）** |
-| BP5 | L206 同 | 可換な C* 環は $C_0(X)$（ゲルファント–ナイマルク） | C | C* 環の系列 | 正しい |
+| BP5 | L206 同 | 可換な C* 環は $C_0(X)$（ゲルファント–ナイマルク） | C | C* 環の系列 | 正しい **済（2026-12-22、four:mc-nonunital-gelfand-naimark）** |
 
 ### 06-harmonic-analysis/04-groups/07-inversion-plancherel.html
 
@@ -277,22 +277,22 @@
 
 | # | 位置 | 主張 | 区分 | 道具・分量 | 確度 |
 |---|---|---|---|---|---|
-| PD1 | L64 点の分離の補足 | ゲルファント–ライコフの定理 | C | クレイン–ミルマン＋GNS、5p | 正しい |
+| PD1 | L64 点の分離の補足 | ゲルファント–ライコフの定理 | C | クレイン–ミルマン＋GNS、5p | 正しい **済（2026-12-22、four:ur-gelfand-raikov）** |
 | PD2 | L66 同 | 連続な指標が自明なものしかないハウスドルフ可換位相群がある | B | 例（$L^0[0,1]$）、2p | 正しい。**済（2026-11-13）** |
 | PD3 | L170 双対定理の補足 | $G\mapsto\hat G$ の関手としての連続性（反変な自己同値） | B | 1p | 正しい。**済（2026-11-13）** |
-| PD4 | L172 同 | タンナカ–クラインの双対定理 | C | — | 正しい |
+| PD4 | L172 同 | タンナカ–クラインの双対定理 | C | — | 正しい **一部（2026-12-22、cat:tannaka-finite-group）** |
 | PD5 | L235 帰結の補足 | 制限 $\hat G\to\hat H$ は全射で $\hat G/H^\perp\cong\hat H$ | B | four:pd-quotient-dual、four:pd-duality、2p | 正しい。**済（2026-11-13）** |
 
 ### 09-global-analysis/01-integration-sobolev
 
 | # | ページ・位置 | 主張 | 区分 | 道具・分量 | 確度 |
 |---|---|---|---|---|---|
-| GS1 | 01-riemannian-measure L94 補足 | 部分多様体のリーマン測度は $n$ 次元ハウスドルフ測度 | C | 幾何的測度論 | 正しい |
+| GS1 | 01-riemannian-measure L94 補足 | 部分多様体のリーマン測度は $n$ 次元ハウスドルフ測度 | C | 幾何的測度論 | 正しい **済（2026-12-22、gl:riemannian-measure（本文の補足内、meas:area-formula を参照））** |
 | GS2 | 02-divergence-green L98 発散定理の hypcheck | 角のある領域やリプシッツ領域でも発散定理が成り立つ | C | 幾何的測度論 | 正しい。必要性の根拠ではないので A ではない |
 | GS3 | 02 L105 補足 | ガフニーの定理（完備で $|X|,\operatorname{div}X\in L^1$ なら $\int\operatorname{div}X=0$） | B | 切り落とし関数、2p | 正しい **済（2026-12-22、gl:gaffney-theorem）** |
 | GS4 | 03-sobolev-manifolds L86 補足 | 双リプシッツ同相写像は $W^{1,p}$ を保つ | B | ラデマッハーの定理（未）、3p | 正しい **済（2026-12-22、gl:bilipschitz-sobolev（補題 gl:bl-measure, gl:bl-weak-derivative））** |
 | GS5 | 03 L88 同 | 滑らかな座標変換は $H^s$ を保つ（非整数の $s$） | B | ガリアルド・ノルムまたは補間、3p | 正しい **済（2026-12-22、gl:fs-diffeo-invariance（ほかに gl:fs-gagliardo, gl:fs-derivative-step, gl:fs-multip）** |
-| GS6 | 03 L176 同 | 閉多様体では共変微分によるノルムが $\|\cdot\|_{k,p}$ と同値 | B | 2p | 正しい |
+| GS6 | 03 L176 同 | 閉多様体では共変微分によるノルムが $\|\cdot\|_{k,p}$ と同値 | B | 2p | 正しい **済（2026-12-22、gl:sm-covariant-norm, gl:sm-covariant-local, gl:sm-covariant-equivalence）** |
 | GS7 | 03 L178 同（細部は省く） | 境界つき領域での $W^{k,p}$ の定義と座標によらないこと。境界まで滑らかな関数の稠密性・トレース | B | fa:extension-theorem、fa:smooth-up-to-boundary の多様体版、3p | 正しい **済（2026-12-22、gl:boundary-sobolev-extension, gl:boundary-trace, gl:boundary-trace-kernel）** |
 | GS8 | 03 L243 同 | 完備な非コンパクト多様体では $W^{1,p}$ で $C_c^\infty$ が稠密 | B | 2p | 正しい **済（2026-12-22、gl:complete-w1p-density）** |
 | GS9 | 04-sobolev-sections L130 補足 | 微分作用素は $H^{s+k}\to H^s$ で有界（非整数の $s$） | B | GS5、2p | 正しい **済（2026-12-22、gl:differential-operator-fractional（ほかに gl:fractional-sobolev-sections, gl:fract）** |
@@ -1186,7 +1186,7 @@
 |---|---|---|---|---|
 | MV1 | 01 | ‖A‖ は AᵀA の最大固有値の平方根 | B | **済（2026-12-22、calc:operator-norm-eigenvalue）** |
 | MV2 | 01 | ノルム空間が有限次元 ⇔ 閉単位球がコンパクト | C | fa:compact-unit-ball で証明済み（\see） |
-| MV3 | 01 | バナッハ空間の有界作用素のノイマン級数 | C | fa:neumann-series（\see） |
+| MV3 | 01 | バナッハ空間の有界作用素のノイマン級数 | C | fa:neumann-series（\see） **済（2026-12-22、fa:neumann-series への参照）** |
 | MV4 | 01 | ハイネ–ボレルと最大値の定理は ZF で成り立つ（引用先の証明が選択を使わないかは未確認） | D |  |
 | MV7 | 02 | 偏導関数の 1 つは a で存在するだけでよい | B | 済（2026-11-26） |
 | MV8 | 02 | |x|² sin(1/|x|) の偏導関数は原点で連続でない | B | 済（2026-11-26） |
@@ -1198,10 +1198,10 @@
 | MV15 | 03 | 1 変数で唯一の臨界点での狭義極小は最小／det H<0 なら不定値 | B | 済（2026-11-26） |
 | MV16 | 03 | ペアノの剰余項は a で k 回全微分可能でも成り立つ | B | **済（2026-12-22、calc:k-times-differentiable-at, calc:pointwise-schwarz, calc:pointwise-symmetric）** |
 | MV17 | 03 | D^k f(a) は対称 k 重線形形式 | B | **済（2026-12-22、calc:higher-differential, calc:higher-differential-symmetric）** |
-| MV18 | 03 | モースの補題 | C | 別ページ候補 |
+| MV18 | 03 | モースの補題 | C | 別ページ候補 **済（2026-12-22、mfd:morse-lemma への参照）** |
 | II1 | 04 | 逆関数定理・陰関数定理はバナッハ空間でも成り立つ | C |  |
 | II2 | 04 | 各点で微分可能で Df がどこでも可逆なら局所同相 | C | 出典未確認 |
-| II3 | 04 | 正則値の逆像は部分多様体 | C | 多様体論 |
+| II3 | 04 | 正則値の逆像は部分多様体 | C | 多様体論 **済（2026-12-22、mfd:regular-value-theorem への参照）** |
 | II4 | 04 | 円周の例：(±1,0) の近くで y について解けない | B | 済（2026-11-26） |
 | II5 | 04 | ラグランジュの条件は必要条件にすぎない | B | 済（2026-11-26） |
 | II6 | 04 | デカルトの葉線：除いた 2 点の近くで解けない | B | 済（2026-11-26） |
@@ -1209,38 +1209,38 @@
 | MI1 | 05 | f が x で連続 ⇔ ω_f(x)=0 | B | 済（2026-11-26） |
 | MI2 | 05 | 閉球の境界は球面に含まれる | B | 済（2026-11-26） |
 | MI3 | 05 | ∂(ℚ²∩[0,1]²)=[0,1]² | B | 済（2026-11-26） |
-| MI4 | 05 | ルベーグ測度は可算加法的な拡張、リーマン積分可能ならルベーグ積分可能 | C | 測度論 |
+| MI4 | 05 | ルベーグ測度は可算加法的な拡張、リーマン積分可能ならルベーグ積分可能 | C | 測度論 **済（2026-12-22、meas:riemann-lebesgue への参照）** |
 | MI5 | 05 | 内側・外側の近似の差は境界と交わる小直方体の体積 | B | **済（2026-12-22、calc:jordan-inner-outer）** |
 | FU1 | 06 | 座標の並べ替えで積分は変わらず、連続関数の累次積分は任意の順序でよい | A | 済（2026-11-26、本文） |
-| FU2 | 06 | ルベーグ積分のフビニ–トネリ | C | meas:fubini-lebesgue（\see） |
+| FU2 | 06 | ルベーグ積分のフビニ–トネリ | C | meas:fubini-lebesgue（\see） **済（2026-12-22、meas:fubini-lebesgue への参照）** |
 | FU3 | 06 | カヴァリエリの原理は断面積の公式から従う | B | 済（2026-11-26） |
 | CV1 | 07 | 上積分の劣加法性、外容量の単調性・有限劣加法性 | A | 済（2026-11-26、本文） |
 | CV2 | 07 | ジョルダン可測でない開集合上の広義積分への拡張 | B | 08 で証明（\see） **済（2026-12-22、calc:improper-change-of-variables への参照）** |
-| CV3 | 07 | ルベーグ積分の変数変換公式 | C | meas:change-of-variables（\see） |
-| CV4 | 07 | 面積公式（単射でない C¹・リプシッツ写像） | C | 本サイト未収録。仮定は未確認 |
+| CV3 | 07 | ルベーグ積分の変数変換公式 | C | meas:change-of-variables（\see） **済（2026-12-22、meas:change-of-variables への参照）** |
+| CV4 | 07 | 面積公式（単射でない C¹・リプシッツ写像） | C | 本サイト未収録。仮定は未確認 **一部（2026-12-22、meas:cv-multiplicity-formula）** |
 | CV5 | 07 | 変数変換公式が微分形式の積分の座標不変性の根拠 | B | 09 で扱う **済（2026-12-22、calc:chain-integral-reparametrization への参照）** |
 | CV6 | 07 | n=1 では Φ′≠0 の C¹ 関数は区間上で単射 | B | 済（2026-11-26） |
-| PI1 | 08 | 優収束定理による一般化 | C | meas:dominated-convergence（\see） |
+| PI1 | 08 | 優収束定理による一般化 | C | meas:dominated-convergence（\see） **済（2026-12-22、meas:dominated-convergence への参照）** |
 | PI3 | 08 | ∫|x|^{-p} の収束条件 | B | 済（2026-11-26） |
 | DF1 | 09 | k=0 の閉形式は連結なら定数 | A | 済（2026-11-26） |
 | DF2 | 09 | C¹ 級の φ では φ*ω の係数が微分可能とは限らない | A | 済（2026-11-26、反例 u|u|） |
 | DF3 | 09 | 向きを保つパラメータ付けの取り替えで積分は変わらない | B | 済（2026-11-26） |
-| DF4 | 09 | 多様体上の微分形式（外積代数）との一致 | C | 多様体論 |
+| DF4 | 09 | 多様体上の微分形式（外積代数）との一致 | C | 多様体論 **済（2026-12-22、mfd:differential-form, mfd:local-representative への参照）** |
 | DF5 | 09 | 境界付き・角付き多様体のストークスの定理 | C |  |
-| DF6 | 09 | ℝ²∖{0} の例は円周の 1 次ド・ラーム・コホモロジーを検出 | C |  |
-| DF7 | 09 | d と ∂ の随伴性（見方） | C |  |
+| DF6 | 09 | ℝ²∖{0} の例は円周の 1 次ド・ラーム・コホモロジーを検出 | C | **済（2026-12-22、mfd:de-rham-cohomology, mfd:sphere-de-rham, mfd:de-rham-theorem への参照）** |
+| DF7 | 09 | d と ∂ の随伴性（見方） | C | **済（2026-12-22、mfd:de-rham-integration-theorem への参照）** |
 | LI1 | 10 | 広義積分と極限の交換：優関数を外すと偽 | A | 済（2026-11-26） |
 | LI2 | 10 | 表の根拠（M 判定法・左右の微分係数・ディニの反例・近似列） | B | 済（2026-11-26） |
 | LI6 | 10 | 積分範囲が動く場合の反例 | B | 前の行と同じ（一言） **済（2026-12-22、calc:li-differentiation-counter.2）** |
 | LI7 | 10 | ムーア–オズグッドの仮定で (ℕ∪{∞})² に連続に延長 | B | 済（2026-11-26） |
-| LI8 | 10 | ルベーグ積分の収束定理による統一 | C | 測度論 |
-| EX1 | 11 | Σ1/n² = π²/6 | C | フーリエ級数など |
+| LI8 | 10 | ルベーグ積分の収束定理による統一 | C | 測度論 **済（2026-12-22、meas:monotone-convergence, meas:dominated-convergence, meas:tonelli, meas:fubini への参照）** |
+| EX1 | 11 | Σ1/n² = π²/6 | C | フーリエ級数など **済（2026-12-22、four:basel への参照）** |
 | EX2 | 11 | a→0+ で I(a) → ∫ sin x/x | B | **済（2026-12-22、calc:ex-pi-4）** |
-| EX3 | 11 | 有理点の集合はルベーグ測度 0 | C | 測度論 |
+| EX3 | 11 | 有理点の集合はルベーグ測度 0 | C | 測度論 **済（2026-12-22、meas:lebesgue-basic.3 への参照）** |
 | EX4 | 11 | c=0 の錐はどの座標のグラフにもならない | B | 済（2026-11-26） |
 | EX5 | 11 | sup f_n → ∞（ベルヌーイの不等式） | B | 済（2026-11-26） |
 | EX6 | 11 | 積分記号下の微分と順序交換の正当化 | B | 済（2026-11-26） |
-| EX8 | 11 | 独立な一様分布の組は正方形上の一様分布 | C | 確率論 |
+| EX8 | 11 | 独立な一様分布の組は正方形上の一様分布 | C | 確率論 **済（2026-12-22、prb:independence-criteria.1 への参照）** |
 | MVD | 01–09 | 資料の章番号（Rudin 第 9・10 章、杉浦『解析入門 I』、Spivak 第 4 章） | D | 未確認 |
 
 ### 01-foundations/05-proof-theory/02-incompleteness（2026-12-10 の全面書き直しで作り直し）
