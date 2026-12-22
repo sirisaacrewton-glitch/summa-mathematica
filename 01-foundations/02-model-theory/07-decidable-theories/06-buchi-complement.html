@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ビュッヒ・オートマトンの補集合 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/02-model-theory/07-decidable-theories/06-buchi-complement.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ビュッヒ・オートマトンの補集合 {#model:page-buchi-complement keywords="complementation of Büchi automata, Büchi's complementation via Ramsey's theorem, transition profiles, finite semigroup of profiles, saturation, Boolean closure of omega-regular languages, inclusion problem"}
+
+ビュッヒ認識可能な言語の補集合は、ふたたびビュッヒ認識可能である（\ref{model:buchi-complement}）。決定性に直す方法（\see{model:buchi-complement-difficulty}）は使えないので、ここではビュッヒ自身の方法とされるものに従い、ラムゼーの定理を使う。有限の文字列 $u$ に、「$u$ を読んで状態 $p$ から $q$ へ行けるか、その途中で受理状態を通れるか」の表（**遷移の型**、\ref{model:transition-profile}）を対応させる。型は有限個しかなく、同じ型の文字列はオートマトンにとって区別がつかない。ラムゼーの定理から、どの ω 語も「型 $\sigma$ の文字列の後に、型 $\tau$ の文字列が無限に続く」形に分解でき（\ref{model:ramsey-factorization}）、その形の ω 語の集まりはそっくり受理されるかそっくり受理されないかのどちらかである（\ref{model:profile-saturation}）。受理されない組の和が補集合になる。
+
+> 資料：本ページは特定の教科書の記述によらず、標準的な議論に従って組み立てた。ラムゼーの定理による補集合の構成はビュッヒの 1962 年の論文に始まるとされる（二次資料による。論文の本文は読んでいない）。
+
+## 記法と定義の確認 {#model:sec-bc-notation}
+
+::: notation
+- ビュッヒ・オートマトン、計算、$L_{\omega}(A)$、$p\xrightarrow{u}q$, $p\xrightarrow{u}_{F}q$、$V^{\omega}$, $UL$、周期的に終わる語は \ref{model:page-buchi-automata} のとおり。計算のつなぎ合わせ \ref{model:buchi-run-concatenation}、閉包性 \ref{model:buchi-closure}、空判定 \ref{model:buchi-emptiness} を使う。
+- \ref{model:ramsey} を $n=2$ で使う：無限集合 $X\subseteq\N$ の 2 元部分集合全体 $[X]^{2}$ を有限個の色に塗ると、どの 2 元部分集合も同じ色になる無限部分集合 $H\subseteq X$ がある。その証明では、$X\subseteq\N$ のとき $H$ は $X$ と色の塗り方から一意に定まる形で作られている。
+- 以下、$A=(Q,\Sigma,\delta,I,F)$ はビュッヒ・オートマトンである。
+- **選択公理**：使わない（ラムゼーの定理の等質集合は一意に定まる形でとれ、計算の選び方は状態の固定した並べ方で定める）。
+:::
+
+## 遷移の型 {#model:sec-bc-profiles}
+
+::: definition 遷移の型 {#model:transition-profile keywords="transition profile of a finite word with respect to a Büchi automaton" index="遷移の型|せんいのかた"}
+空でない文字列 $u\in\Sigma^{+}$ の $A$ についての**遷移の型**を、$Q\times Q$ の部分集合の組
+$$
+\tau(u)\defeq(R_{u},R_{u}^{F}),\qquad R_{u}\defeq\{(p,q):p\xrightarrow{u}q\},\quad R_{u}^{F}\defeq\{(p,q):p\xrightarrow{u}_{F}q\}
+$$
+と定める。$Q\times Q$ の部分集合の組 $\sigma$ について、$[\sigma]\defeq\{u\in\Sigma^{+}:\tau(u)=\sigma\}$ とし、$[\sigma]\neq\varnothing$ のとき $\sigma$ は**実現される**という。
+:::
+
+::: intuition
+文字列 $u$ をオートマトンに読ませたとき、「どの状態からどの状態へ行けるか」と「受理状態を通って行けるか」を書いた表である。この表が同じ文字列どうしは、オートマトンにとって同じ働きをする。
+:::
+
+::: lemma 遷移の型の合成 {#model:profile-composition keywords="the transition profile of uv is computed from those of u and v" index="遷移の型の合成|せんいのかたのごうせい"}
+$u,v\in\Sigma^{+}$ について、関係の合成 $R\circ S\defeq\{(p,q):\text{ある }s\text{ で }(p,s)\in R,\ (s,q)\in S\}$ を使うと
+$$
+R_{uv}=R_{u}\circ R_{v},\qquad R_{uv}^{F}=(R_{u}^{F}\circ R_{v})\cup(R_{u}\circ R_{v}^{F})
+$$
+が成り立つ。とくに $\tau(uv)$ は $\tau(u)$ と $\tau(v)$ だけから計算でき、その計算を $\tau(u)\cdot\tau(v)$ と書くと、$\cdot$ は結合的である。
+:::
+
+::: proof
+$uv$ の上の状態の列を、$u$ を読み終えた時点の状態 $s$ で二つに分けると、$p\xrightarrow{uv}q\iff$ ある $s$ で $p\xrightarrow{u}s$ かつ $s\xrightarrow{v}q$ である。$F$ を通る位置 $1\le i\le|uv|$ は、$i\le|u|$ なら $u$ の部分（位置 $1,\dots,|u|$）、$i>|u|$ なら $v$ の部分（$v$ の中の位置 $1,\dots,|v|$）にあるので、二つ目の式も成り立つ。結合性は、関係の合成の結合性と分配法則（$(R\cup R')\circ S=R\circ S\cup R'\circ S$ など）から、式の上で直接確かめられる。
+:::
+
+::: lemma 型の類は正規 {#model:profile-class-regular keywords="each class of words with a given transition profile is a regular language, and the realized profiles are computable" index="型の類の正規性|かたのるいのせいきせい"}
+1. 各 $\sigma$ について $[\sigma]$ は正規言語で、それを認識する DFA は $A$ と $\sigma$ から計算できる。
+2. 実現される型の全体と、各々の代表元 $u_{\sigma}\in[\sigma]$ は計算できる。
+:::
+
+::: proof
+**1.** 型の全体 $\mathcal{T}$（$Q\times Q$ の部分集合の組全体。有限集合）に新しい状態 $\iota$ を加えた集合を状態とし、開始状態 $\iota$、遷移 $\delta'(\iota,a)\defeq\tau(a)$、$\delta'(\rho,a)\defeq\rho\cdot\tau(a)$、受理状態 $\{\sigma\}$ とする DFA を作る。一文字の型 $\tau(a)$ は $\delta$ から直接計算できる（$R_{a}=\{(p,q):q\in\delta(p,a)\}$、$R_{a}^{F}=\{(p,q)\in R_{a}:q\in F\}$）。\ref{model:profile-composition} から、空でない $u$ を読んだ後の状態は $\tau(u)$ である（長さについての帰納法）。ゆえにこの DFA は $[\sigma]$ を認識する。
+
+**2.** 1 の DFA の、$\iota$ から到達できる状態の全体が実現される型の全体である。到達可能な状態を、長さ $1,2,\dots$ の文字列で順に広げていけば、高々 $|\mathcal{T}|$ 段で止まり、各型に最初に到達した文字列を代表元とすればよい。
+:::
+
+## ラムゼーの定理による分解 {#model:sec-bc-ramsey}
+
+::: lemma 飽和性 {#model:profile-saturation keywords="for transition profiles sigma, tau, the language [sigma][tau]^omega is either contained in or disjoint from L(A)" index="飽和性（遷移の型）|ほうわせいせんいのかた"}
+型 $\sigma,\tau$ について、$[\sigma][\tau]^{\omega}\subseteq L_{\omega}(A)$ か $[\sigma][\tau]^{\omega}\cap L_{\omega}(A)=\varnothing$ のどちらかが成り立つ。
+:::
+
+::: proof
+**Step 1（分解に沿った計算）.** 【主張：$w=uv_{1}v_{2}\cdots\in L_{\omega}(A)$（$u\in\Sigma^{+}$, $v_{i}\in\Sigma^{+}$）なら、$q\in I$ と状態 $p_{0},p_{1},\dots$ で、$(q,p_{0})\in R_{u}$、すべての $i\ge1$ で $(p_{i-1},p_{i})\in R_{v_{i}}$、無限個の $i$ で $(p_{i-1},p_{i})\in R_{v_{i}}^{F}$ となるものがある】 $w$ の受理的な計算 $r$ をとり、$h_{0}\defeq|u|$, $h_{i}\defeq|u|+|v_{1}|+\dots+|v_{i}|$ として $q\defeq r_{0}$, $p_{i}\defeq r_{h_{i}}$ とする。$r$ の各区間の部分が $(q,p_{0})\in R_{u}$, $(p_{i-1},p_{i})\in R_{v_{i}}$ を示す。$r$ は $F$ を無限回訪れ、各訪問の位置 $j>h_{0}$ はちょうど一つの区間 $(h_{i-1},h_{i}]$ に入るので、無限個の $i$ について $r$ は区間 $(h_{i-1},h_{i}]$ で $F$ を訪れ、$(p_{i-1},p_{i})\in R_{v_{i}}^{F}$ である。
+
+**Step 2（型の取り替え）.** 【主張：$[\sigma][\tau]^{\omega}$ の元が一つでも $L_{\omega}(A)$ に属せば、すべて属する】 $w=uv_{1}v_{2}\cdots\in L_{\omega}(A)$（$u\in[\sigma]$, $v_{i}\in[\tau]$）とし、Step 1 の $q,p_{0},p_{1},\dots$ をとる。$w'=u'v'_{1}v'_{2}\cdots$（$u'\in[\sigma]$, $v'_{i}\in[\tau]$）を任意にとる。型が等しいので $R_{u'}=R_{u}$, $R_{v'_{i}}=R_{\tau}=R_{v_{i}}$, $R^{F}_{v'_{i}}=R^{F}_{v_{i}}$ であり、$q\xrightarrow{u'}p_{0}$、$p_{i-1}\xrightarrow{v'_{i}}p_{i}$、無限個の $i$ で $p_{i-1}\xrightarrow{v'_{i}}_{F}p_{i}$ が成り立つ。\ref{model:buchi-run-concatenation} から $w'\in L_{\omega}(A)$ である。
+:::
+
+::: lemma ラムゼーの定理による分解 {#model:ramsey-factorization keywords="every omega-word lies in [sigma][tau]^omega for some realized profiles, by Ramsey's theorem" index="ラムゼー分解|らむぜーぶんかい"}
+どの $w\in\Sigma^{\omega}$ についても、実現される型 $\sigma,\tau$ で $w\in[\sigma][\tau]^{\omega}$ となるものがある。
+:::
+
+::: proof
+**Step 1（彩色）.** 【主張：$\N$ の 2 元部分集合を型で塗れる】 $i<j$ について、$\{i,j\}$ を色 $\tau(w[i,j))$ で塗る（$w[i,j)$ は空でない）。色は有限集合 $\mathcal{T}$ の元である。
+
+**Step 2（等質集合）.** 【主張：$w$ は求める形に分解できる】 \ref{model:ramsey}（$n=2$）から、無限集合 $H\subseteq\N$ で $[H]^{2}$ の色がすべて同じ $\tau$ になるものがとれ、$H$ の元を小さい順に $h_{0}<h_{1}<h_{2}<\cdots$ とする。$u\defeq w[0,h_{1})$ は空でなく（$h_{1}\ge1$）、$v_{i}\defeq w[h_{i},h_{i+1})$（$i\ge1$）は色 $\tau(w[h_{i},h_{i+1}))=\tau$ をもつ。$\sigma\defeq\tau(u)$ とすると $w=uv_{1}v_{2}\cdots\in[\sigma][\tau]^{\omega}$ であり、$\sigma,\tau$ は $u$, $v_{1}$ で実現される。
+
+::: hypcheck
+- **ラムゼーの定理**：Step 2 で、すべての $v_{i}$ が同じ型をもつ分解を得るのに使った。使ったのは、$H$ の隣り合う二点の間の文字列の型が等しいことだけである。
+:::
+:::
+
+## 補集合 {#model:sec-bc-complement}
+
+::: theorem ビュッヒの補集合定理 {#model:buchi-complement keywords="the complement of a Büchi recognizable language is Büchi recognizable, effectively; Büchi's complementation via Ramsey's theorem" index="ビュッヒの補集合定理|びゅっひのほしゅうごうていり, ビュッヒ・オートマトンの補集合|びゅっひおーとまとんのほしゅうごう" refname="ビュッヒ・オートマトンの補集合定理"}
+$L\subseteq\Sigma^{\omega}$ がビュッヒ認識可能なら、$\Sigma^{\omega}\setminus L$ もビュッヒ認識可能である。さらに、$L$ を認識するビュッヒ・オートマトンから、補集合を認識するビュッヒ・オートマトンが計算できる。
+:::
+
+::: intuition
+無限語を読む非決定性の機械が受理しない語の全体も、別の同じ種類の機械で受理できる。しかもその機械は元の機械から計算で作れる。
+:::
+
+::: proof
+$L=L_{\omega}(A)$ とし、実現される型の組 $(\sigma,\tau)$ で $[\sigma][\tau]^{\omega}\cap L=\varnothing$ となるもの全体を $\mathcal{N}$ とする。
+
+**Step 1.** 【主張：$\Sigma^{\omega}\setminus L=\bigcup_{(\sigma,\tau)\in\mathcal{N}}[\sigma][\tau]^{\omega}$】 ⊇ は $\mathcal{N}$ の定義による。⊆：$w\notin L$ とする。\ref{model:ramsey-factorization} から実現される $\sigma,\tau$ で $w\in[\sigma][\tau]^{\omega}$ となるものがある。$w\notin L$ なので $[\sigma][\tau]^{\omega}\not\subseteq L$ であり、\ref{model:profile-saturation} から $[\sigma][\tau]^{\omega}\cap L=\varnothing$、すなわち $(\sigma,\tau)\in\mathcal{N}$ である。
+
+**Step 2.** 【主張：右辺はビュッヒ認識可能で、そのオートマトンは計算できる】 \ref{model:profile-class-regular} から $[\sigma]$, $[\tau]\subseteq\Sigma^{+}$ は正規で DFA が計算でき、\ref{model:buchi-closure.1}・\ref[2]{model:buchi-closure.2}・\ref[3]{model:buchi-closure.3} から $\bigcup_{\mathcal{N}}[\sigma][\tau]^{\omega}$ を認識するビュッヒ・オートマトンが計算できる。
+
+**Step 3.** 【主張：$\mathcal{N}$ は計算できる】 実現される型とその代表元 $u_{\sigma}$, $u_{\tau}$ は \ref{model:profile-class-regular.2} から計算できる。\ref{model:profile-saturation} から、$[\sigma][\tau]^{\omega}\cap L=\varnothing$ と $u_{\sigma}u_{\tau}^{\omega}\notin L$ は同値であり（$u_{\sigma}u_{\tau}^{\omega}\in[\sigma][\tau]^{\omega}$）、後者は \ref{model:buchi-emptiness.3} から決定可能である。
+
+::: hypcheck
+- **ラムゼーの定理**：Step 1 の ⊆ で、\ref{model:ramsey-factorization} を通じて使った。
+- **飽和性**：Step 1 と Step 3 で使った。飽和性があるので、組ごとに一つの代表的な語を調べれば十分になる。
+- **型が有限個であること**：Step 2 で有限個の和にするのと、Step 3 で組を全部調べるのに使った。型の個数は $Q\times Q$ の部分集合の組の個数 $2^{2|Q|^{2}}$ 以下である。
+:::
+:::
+
+::: corollary ω 正規言語のブール代数 {#model:omega-regular-boolean keywords="omega-regular languages form an effective Boolean algebra; inclusion and equivalence of Büchi automata are decidable" index="ω 正規言語のブール代数|おめがせいきげんごのぶーるだいすう"}
+1. $\Sigma$ 上の ω 正規言語の全体は、補集合・有限個の和・有限個の共通部分で閉じ、それぞれの演算はオートマトンの上で計算できる。
+2. ビュッヒ・オートマトン $A_{1},A_{2}$ について、$L_{\omega}(A_{1})\subseteq L_{\omega}(A_{2})$ かどうか、$L_{\omega}(A_{1})=L_{\omega}(A_{2})$ かどうかは決定可能である。
+:::
+
+::: proof
+1 は \ref{model:buchi-complement} と \ref{model:buchi-closure.3}、\ref{model:buchi-omega-regular-form} による。2 は $L_{\omega}(A_{1})\subseteq L_{\omega}(A_{2})\iff L_{\omega}(A_{1})\cap(\Sigma^{\omega}\setminus L_{\omega}(A_{2}))=\varnothing$ で、右辺のオートマトンが計算でき、空判定（\ref{model:buchi-emptiness.1}）で判定できることによる。等しいことは両向きの包含である。
+:::
+
+::: example
+$A$ を \ref{model:sec-ba-definition} の例 2（$L_{\mathrm{fin}}$ を認識する。状態 $0,1$）とする。$v=a$ の型は $R_{a}=\{(0,0)\}$, $R_{a}^{F}=\varnothing$ で、$u=b$ の型は $R_{b}=\{(0,0),(0,1),(1,1)\}$, $R_{b}^{F}=\{(0,1),(1,1)\}$ である。$(\tau(b),\tau(a))$ について、代表元の語 $ba^{\omega}$ は $a$ を無限回含むので $L_{\mathrm{fin}}$ に属さず、この組は $\mathcal{N}$ に入る。状態 $1$ からは $a$ を読めず、状態 $1$ から $0$ には戻れないので、$R_{w}=\{(0,0)\}$, $R_{w}^{F}=\varnothing$ となる空でない語 $w$ は $a$ で終わる語にちょうど一致し、$[\tau(a)]=\Sigma^{\ast}a$ である。同様に $(1,1)\in R_{w}$ となるのは $w$ が $a$ を含まないときに限るので、$[\tau(b)]=b^{+}$ である。こうして補集合の一部 $[\tau(b)]\,[\tau(a)]^{\omega}=b^{+}(\Sigma^{\ast}a)^{\omega}$ は、$b$ で始まり $a$ を無限回含む ω 語の全体である。
+:::
+
+## 問題 {#model:sec-bc-problems}
+
+::: problem {#model:prob-bc-profiles-count}
+$\Sigma=\{a,b\}$ 上の決定性のビュッヒ・オートマトン（状態 $\{0,1\}$、$I=\{0\}$、$F=\{1\}$、$\delta(q,a)=\{1\}$, $\delta(q,b)=\{0\}$）について、実現される遷移の型をすべて求めよ。
+:::
+
+::: solution
+決定性なので、空でない $u$ について $R_{u}=\{(0,s),(1,s)\}$（$s$ は $u$ の最後の文字が $a$ なら $1$、$b$ なら $0$）である。$R_{u}^{F}$ は「位置 $1,\dots,|u|$ のどこかで状態 $1$ に入る」こと、すなわち $u$ が $a$ を含むことと同値に $R_{u}$ 全体で、$a$ を含まなければ空である。ゆえに型は (i) $u$ が $a$ で終わる：$(\{(0,1),(1,1)\},\{(0,1),(1,1)\})$、(ii) $u$ が $b$ で終わり $a$ を含む：$(\{(0,0),(1,0)\},\{(0,0),(1,0)\})$、(iii) $u\in b^{+}$：$(\{(0,0),(1,0)\},\varnothing)$ の三つで、どれも実現される。
+:::
+
+::: problem {#model:prob-bc-inclusion}
+\ref{model:omega-regular-boolean.2} を使って、「$a$ を無限回含む ω 語全体」が「部分文字列 $ab$ を無限回含むか、ある位置から先がすべて $a$ である ω 語全体」に含まれることを、判定の手順の形で説明し、結論が正しいことを直接確かめよ。
+:::
+
+::: solution
+二つの言語を認識するオートマトンを作り（前者は \ref{model:sec-ba-definition} の例 1、後者は \ref{model:prob-ba-ab-infinitely} のオートマトンと $\Sigma^{\ast}a^{\omega}$ のオートマトンの和）、前者と後者の補集合の共通部分が空かを \ref{model:buchi-emptiness.1} で判定すればよい。直接確かめると、$a$ を無限回含む $w$ が $ab$ を有限回しか含まなければ、ある位置から先で $ab$ が現れないので、その先で一度 $a$ が現れたら以後 $b$ は現れず（$a$ の直後に $b$ が来れば $ab$ になる）、$w$ はある位置から先がすべて $a$ である。ゆえに包含は正しい。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** ラムゼーの定理は 2 元部分集合の色についての無限版だけを使った。分解で実際に使ったのは「隣り合う区間がすべて同じ型をもつ分解」で、型の半群の性質から $\tau\cdot\tau=\tau$（冪等）とできることも知られているが、証明には使っていない。
+
+**変形と一般化.** この構成の状態数は $2^{O(|Q|^{2})}$ の程度である。状態数を $2^{O(|Q|\log|Q|)}$ に抑える構成として、サフラの決定化（\see{model:page-buchi-automata} の補足）や、計算の木に階数をつける方法（ランク法）が知られている（後者の文献は確かめていない）。二分木を読むオートマトン（ラビン・オートマトン）の補集合はさらに難しく、S2S の決定可能性（\see{model:rabin-s2s}）の中心になる。
+
+**高い視点から.** 遷移の型は、$\Sigma^{+}$ から有限半群への準同型（\ref{model:profile-composition}）であり、ラムゼーの定理は「無限の語は、有限半群の中の同じ元を無限に繰り返す形に切り分けられる」ことを保証する。比喩で言えば、どんなに不規則な無限の旅も、有限個の色の地図の上では「ある色の道のりの後、同じ色の道のりの繰り返し」に見えるように区切れる。その区切りでは、旅が受理されるかどうかが色の組だけで決まる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

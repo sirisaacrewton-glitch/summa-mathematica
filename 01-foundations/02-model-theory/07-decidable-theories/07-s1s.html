@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S1S とビュッヒの定理 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/02-model-theory/07-decidable-theories/07-s1s.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# S1S とビュッヒの定理 {#model:page-s1s keywords="S1S, monadic second-order theory of the natural numbers with successor, Büchi's theorem, decidability of S1S, translation of formulas into Büchi automata, S1S-definable equals omega-regular, eventually periodic sets, Rabin's theorem S2S"}
+
+自然数の上で、元を動く変数 $x,y,\dots$ に加えて、部分集合を動く変数 $X,Y,\dots$ を許した論理を**モナディック二階論理**といい、後者関数と順序の構造 $(\N,S,<)$ のこの論理での理論を **S1S** という（\ref{model:s1s}）。S1S では「$X$ は有限集合である」「$X$ は偶数全体である」「$x\le y$ は $S$ を繰り返して得られる」など、一階論理では書けないことが書ける。それでも S1S は決定可能である（**ビュッヒの定理**、\tref{model:buchi-theorem}）。証明は、論理式を、変数の値を各位置に書き込んだ ω 語を読むビュッヒ・オートマトンに翻訳することによる（\ref{model:s1s-to-buchi}）：論理結合子は和・共通部分・補集合（\ref{model:buchi-complement}）に、存在量化子は射影に対応する。逆にビュッヒ・オートマトンは S1S の論理式で書けるので、S1S で定義できる ω 語の集合は ω 正規言語にちょうど一致する（\ref{model:s1s-definable-omega-regular}）。系として、S1S で定義できる自然数の集合は周期的に終わるものに限られる（\ref{model:s1s-periodic}）。二分木の上の同様の理論 S2S の決定可能性（ラビンの定理、\tref{model:rabin-s2s}）は述べるだけにする。
+
+> 資料：本ページは特定の教科書の記述によらず、標準的な議論に従って組み立てた。
+
+## 記法と定義の確認 {#model:sec-s1-notation}
+
+::: notation
+- ω 語、$UL$, $V^{\omega}$、周期的に終わる語、オートマトンの閉包性と空判定は \ref{model:page-buchi-automata}、補集合は \ref{model:buchi-complement} のとおり。
+- 決定可能、符号化、チャーチ–チューリングの提唱は \ref{model:sec-qd-notation} と同じ約束である。
+- 有限集合 $\Sigma$ と $C\subseteq\Sigma$ について、$\Sigma^{\ast}C\Sigma^{\omega}$ のような表示は \ref{model:buchi-closure} の構成で直接ビュッヒ・オートマトンにできる（$C$ と $\Sigma^{\ast}$ は正規言語、$\Sigma^{\omega}=V^{\omega}$（$V=\Sigma$）。連接 $UC$ は正規言語の連接）。
+- **選択公理**：使わない（オートマトンの構成は具体的で、集合変数の値は計算の状態の列から式で定める）。
+:::
+
+## S1S {#model:sec-s1-syntax}
+
+::: definition S1S {#model:s1s keywords="S1S: monadic second-order logic over (N, successor, <); first-order and set variables; its theory" index="S1S|えすわんえす, モナディック二階論理|もなでぃっくにかいろんり, 単項二階論理|たんこうにかいろんり"}
+**一階変数** $x,y,z,\dots$ と**集合変数** $X,Y,Z,\dots$ を用意する。**S1S の論理式**を次で定める。
+1. 原子論理式：$x=y$、$S(x,y)$、$x<y$、$x\in X$。
+2. $\varphi,\psi$ が論理式なら $\neg\varphi$、$\varphi\wedge\psi$、$\exists x\,\varphi$、$\exists X\,\varphi$ も論理式である。$\vee,\to,\leftrightarrow,\forall x,\forall X$ は通常の略記とする。
+
+**割り当て** $v$ は一階変数に自然数を、集合変数に $\N$ の部分集合を対応させる。$\mathfrak{N},v\models\varphi$ を、$S(x,y)$ は $v(y)=v(x)+1$、$x<y$ は $v(x)<v(y)$、$x\in X$ は $v(x)\in v(X)$ と解釈し、$\exists x$ は自然数の上を、$\exists X$ は $\N$ のすべての部分集合の上を動くものとして、論理式の構成に沿って定める。自由変数のない論理式（文）で $\mathfrak{N}$ で真なものの全体を **S1S** と書く。
+:::
+
+::: intuition
+自然数の「次の数」と「大小」について、「ある数が存在して」だけでなく「ある自然数の集合が存在して」とも言ってよい言葉である。集合についての量化が使えるので、「有限である」「帰納法で閉じている」など一階の言葉より多くのことが言える。
+:::
+
+::: example
+1. 「$X$ は有限集合」は $\exists y\,\forall x\,(x\in X\to x<y)$ と書ける。
+2. 「$X$ は偶数全体」は、$0$ を「前者のない数」として、$\forall x\,\bigl(\neg\exists z\,S(z,x)\to x\in X\bigr)\wedge\forall x\,\forall y\,\bigl(S(x,y)\to(x\in X\leftrightarrow\neg\,y\in X)\bigr)$ と書ける（帰納法で $X$ がちょうど偶数全体になる）。
+3. 順序 $<$ は $S$ から定義できる：$x<y$ は「$S(x,z)$ となる $z$ を含み、$S$ で閉じたすべての集合が $y$ を含む」と同値である。本ページでは書きやすさのため $<$ も記号に入れる。
+:::
+
+## 論理式からオートマトンへ {#model:sec-s1-translation}
+
+変数の並び $\ell=(x_{1},\dots,x_{k},X_{1},\dots,X_{l})$（相異なる変数）を固定し、アルファベット $\Sigma_{\ell}\defeq\{0,1\}^{k+l}$（$k+l$ 段の列）を考える。$k+l=0$ なら $\Sigma_{\ell}$ は一つの文字（空の列）からなる。
+
+::: definition 割り当ての語 {#model:assignment-word keywords="encoding an assignment of first-order and set variables as an omega-word over columns of bits" index="割り当ての語|わりあてのご"}
+変数の並び $\ell$ の割り当て $v$（$\ell$ の変数にだけ値を与えたもの）に対し、ω 語 $w_{v}\in\Sigma_{\ell}^{\omega}$ を、位置 $i$ の列の第 $j$ 段が「$i=v(x_{j})$ なら $1$、そうでなければ $0$」（$j\le k$）、第 $k+m$ 段が「$i\in v(X_{m})$ なら $1$、そうでなければ $0$」となるものと定める。第 $1$ 段から第 $k$ 段のそれぞれにちょうど一つの $1$ がある ω 語を**整った語**といい、その全体を $W_{\ell}$ と書く。
+:::
+
+::: intuition
+自然数の位置を左から右へ並べ、各位置の下に「この位置は $x_{1}$ の値か」「この位置は $X_{1}$ に入っているか」などを $0,1$ で書き込んだ無限の帯である。一階変数の段には $1$ がちょうど一つ立つ。
+:::
+
+$v\mapsto w_{v}$ は、$\ell$ の割り当て全体から $W_{\ell}$ への全単射である（整った語から、各段の $1$ の位置と $1$ の立つ位置の集合を読み取ればよい）。
+
+::: lemma 整った語の言語 {#model:well-formed-words}
+1. $W_{\ell}$ はビュッヒ認識可能で、そのオートマトンは計算できる。
+2. $\ell'$ が $\ell$ に変数を一つ加えた並び（加えた変数の段を最後に置く）で、$h\colon\Sigma_{\ell'}\to\Sigma_{\ell}$ を最後の段を消す写像とする。$L\subseteq W_{\ell}$ がビュッヒ認識可能なら、$\{w_{v'}:v'\text{ は }\ell'\text{ の割り当てで }w_{v'\restriction\ell}\in L\}=h^{-1}(L)\cap W_{\ell'}$ もビュッヒ認識可能である（$v'\restriction\ell$ は $v'$ を $\ell$ の変数に制限したもの）。
+:::
+
+::: proof
+**1.** $j\le k$ について、第 $j$ 段が $0$ の文字の集合を $E_{j}$、$1$ の文字の集合を $C_{j}$ とすると、第 $j$ 段にちょうど一つの $1$ がある語の全体は $E_{j}^{\ast}C_{j}E_{j}^{\omega}$ で、\ref{model:buchi-closure.1}・\ref[2]{model:buchi-closure.2} からビュッヒ認識可能である。$W_{\ell}$ はその $k$ 個の共通部分（$k=0$ なら $\Sigma_{\ell}^{\omega}$）なので、\ref{model:buchi-closure.3} から認識可能である。
+
+**2.** $h(w_{v'})=w_{v'\restriction\ell}$ なので、左辺は $h^{-1}(L)\cap W_{\ell'}$ に等しい。\ref{model:buchi-closure.4}・\ref[3]{model:buchi-closure.3} と 1 から認識可能である。
+:::
+
+::: theorem 論理式のビュッヒ・オートマトン {#model:s1s-to-buchi keywords="every S1S formula is translated into a Büchi automaton recognizing the encodings of its satisfying assignments" index="論理式のビュッヒ・オートマトン|ろんりしきのびゅっひおーとまとん"}
+S1S の論理式 $\varphi$ と、$\varphi$ の自由変数をすべて含む変数の並び $\ell$ に対し、$\Sigma_{\ell}$ 上のビュッヒ・オートマトン $A_{\varphi,\ell}$ で
+$$
+L_{\omega}(A_{\varphi,\ell})=\{w_{v}:v\text{ は }\ell\text{ の割り当てで }\mathfrak{N},v\models\varphi\}
+$$
+となるものが、$\varphi$ と $\ell$ から計算できる。
+:::
+
+::: intuition
+自然数とその集合についての主張は、その主張を満たす変数の値を書き込んだ帯だけを受理する機械に翻訳できる。「かつ」は二つの機械を同時に動かすこと、「でない」は補集合の機械、「ある集合が存在して」はその段を見ないで当て推量することに対応する。
+:::
+
+::: proof
+$\varphi$ の構成に関する帰納法で、すべての並び $\ell$ について同時に示す。以下、$\ell$ の割り当て全体を $\mathrm{As}_{\ell}$、$\{w_{v}:v\in\mathrm{As}_{\ell},\ \mathfrak{N},v\models\varphi\}$ を $L_{\ell}(\varphi)$ と書く。一階変数 $x$ の段の $1$ の文字の集合を $C_{x}$、集合変数 $X$ の段の $1$ の文字の集合を $C_{X}$ とする。
+
+**Step 1（原子論理式）.** 【主張：原子論理式 $\alpha$ について $L_{\ell}(\alpha)$ はビュッヒ認識可能である】 整った語では一階変数の段の $1$ はちょうど一つなので、次の等式が成り立つ。
+$$
+\begin{aligned}
+L_{\ell}(x=y)&=\Sigma^{\ast}(C_{x}\cap C_{y})\Sigma^{\omega}\cap W_{\ell}, & L_{\ell}(S(x,y))&=\Sigma^{\ast}C_{x}C_{y}\Sigma^{\omega}\cap W_{\ell},\\
+L_{\ell}(x<y)&=\Sigma^{\ast}C_{x}\Sigma^{\ast}C_{y}\Sigma^{\omega}\cap W_{\ell}, & L_{\ell}(x\in X)&=\Sigma^{\ast}(C_{x}\cap C_{X})\Sigma^{\omega}\cap W_{\ell}.
+\end{aligned}
+$$
+ここで $\Sigma=\Sigma_{\ell}$ である。たとえば二つ目は、$x$ の段の $1$ の位置 $i$ の次の位置 $i+1$ に $y$ の段の $1$ があることを言っており、$v(y)=v(x)+1$ と同値である。各右辺は記法の節の注意と \ref{model:well-formed-words.1}・\ref{model:buchi-closure.3} から認識可能である。
+
+**Step 2（$\neg$ と $\wedge$）.** 【主張：$L_{\ell}(\neg\varphi)=W_{\ell}\setminus L_{\ell}(\varphi)$、$L_{\ell}(\varphi\wedge\psi)=L_{\ell}(\varphi)\cap L_{\ell}(\psi)$ で、どちらも認識可能である】 $v\mapsto w_{v}$ が $\mathrm{As}_{\ell}$ から $W_{\ell}$ への全単射であることと、充足の定義から等式が従う。$W_{\ell}\setminus L=W_{\ell}\cap(\Sigma^{\omega}\setminus L)$ は \ref{model:buchi-complement} と \ref{model:buchi-closure.3} から認識可能である。
+
+**Step 3（量化子）.** 【主張：$\exists X\,\varphi$, $\exists x\,\varphi$ についても認識可能である】 束縛変数の名前を付け替えて（充足は変わらない）、量化される変数 $X$ は $\ell$ に現れないとしてよい。$\ell'$ を $\ell$ の最後に $X$ を加えた並び、$h$ を最後の段を消す写像とすると、$h(w_{v'})=w_{v'\restriction\ell}$ であり、$\mathfrak{N},v\models\exists X\,\varphi$ は「$v$ を延ばしたある $v'\in\mathrm{As}_{\ell'}$ で $\mathfrak{N},v'\models\varphi$」と同値なので、
+$$
+L_{\ell}(\exists X\,\varphi)=h\bigl(L_{\ell'}(\varphi)\bigr)
+$$
+である（右辺の元は $L_{\ell'}(\varphi)\subseteq W_{\ell'}$ の元の像なので、ある $v'$ について $w_{v'\restriction\ell}$ の形をしている）。帰納法の仮定と \ref{model:buchi-closure.4} から認識可能である。$\exists x\,\varphi$ も同様で、$x$ の段を加えた並び $\ell'$（$x$ の段を一階変数の段の最後に置き、段の順番の入れ替えは文字の写像で行う）と、その段を消す写像を使う。
+
+**Step 4（並びの違い）.** 【主張：帰納法の仮定を使うときの並びの調整ができる】 Step 2 で $\varphi$, $\psi$ は同じ並び $\ell$ について帰納法の仮定を使えばよい（$\ell$ は $\varphi\wedge\psi$ の自由変数を含むので、$\varphi$, $\psi$ の自由変数も含む）。Step 3 の $\ell'$ も $\varphi$ の自由変数を含む。並びに $\varphi$ の自由変数でない変数が含まれていても、帰納法はすべての並びについて同時に行っているので問題ない。
+
+どの段の構成も \ref{model:buchi-closure}・\ref{model:buchi-complement}・\ref{model:well-formed-words} の計算可能な構成なので、$A_{\varphi,\ell}$ は計算できる。
+
+::: hypcheck
+- **補集合**：Step 2 の $\neg$ で \ref{model:buchi-complement} を使った。これがビュッヒの定理の核心で、非決定性のオートマトンの補集合がとれなければ、否定を含む論理式を翻訳できない。
+- **整った語との共通部分**：Step 1・2 で、整った語でない語（一階変数の段に $1$ がないか、二つ以上ある語）を除くのに使った。とくに $\neg$ の後でも整った語に限るため $W_{\ell}$ との共通部分をとった。
+- **射影**：Step 3 で、非決定性のオートマトンが文字の写像の像で閉じていること（\ref{model:buchi-closure.4}）を使った。決定性のオートマトンはこの操作で閉じない。
+:::
+:::
+
+::: theorem ビュッヒの定理 {#model:buchi-theorem keywords="Büchi's theorem: S1S is decidable" index="ビュッヒの定理|びゅっひのていり, ビュヒの定理|びゅひのていり, S1S の決定可能性|えすわんえすのけっていかのうせい" refname="ビュッヒの定理"}
+S1S は決定可能である。すなわち、S1S の文 $\sigma$ が $\mathfrak{N}$ で真かどうかを判定するアルゴリズムがある。
+:::
+
+::: intuition
+自然数とその部分集合について、「次の数」と「大小」だけを使って書いた主張は、どれも機械で真偽を判定できる。集合についての量化を許しても、判定できることは失われない。
+:::
+
+::: proof
+文 $\sigma$ について、空の並び $\ell=()$ をとる。$\Sigma_{()}$ は一つの文字からなり、$\mathrm{As}_{()}$ は空の割り当て $\varnothing$ だけで、$\Sigma_{()}^{\omega}=W_{()}=\{w_{\varnothing}\}$ である。\ref{model:s1s-to-buchi} から $A_{\sigma,()}$ が計算でき、$L_{\omega}(A_{\sigma,()})$ は $\mathfrak{N}\models\sigma$ なら $\{w_{\varnothing}\}$、そうでなければ $\varnothing$ である。ゆえに $\mathfrak{N}\models\sigma\iff L_{\omega}(A_{\sigma,()})\neq\varnothing$ で、右辺は \ref{model:buchi-emptiness.1} で判定できる。
+
+::: hypcheck
+- **翻訳の計算可能性**：\ref{model:s1s-to-buchi} が存在だけでなく計算を与えることを使った。
+- **空判定**：\ref{model:buchi-emptiness.1} を使った。
+:::
+:::
+
+::: corollary 自然数の順序と後者の一階理論 {#model:s1s-first-order-corollary keywords="Th(N,<) and Th(N,S) are decidable as fragments of S1S" index="(ℕ,<) の理論の決定可能性（S1S から）|えぬのりろんのけっていかのうせいえすわんえすから"}
+$\Th(\N,<)$ と $\Th(\N,S)$（$S$ を 2 項関係とみたもの）は決定可能である。
+:::
+
+::: proof
+言語 $\{<\}$ や $\{S\}$ の一階の文は、集合変数を使わない S1S の文であり、$\mathfrak{N}$ での真偽は $(\N,<)$, $(\N,S)$ での真偽と同じである。\ref{model:buchi-theorem} の判定機に渡せばよい。$(\N,<)$ については、完全な公理系による別の証明がある（\see{model:basic-order-theories-decidable}）。
+:::
+
+## オートマトンから論理式へ {#model:sec-s1-converse}
+
+::: theorem オートマトンの論理式 {#model:buchi-to-s1s keywords="every Büchi automaton over columns of bits is described by an S1S formula" index="オートマトンの論理式|おーとまとんのろんりしき"}
+$\ell=(X_{1},\dots,X_{l})$ を集合変数だけの並びとする。$\Sigma_{\ell}$ 上のビュッヒ・オートマトン $A$ に対し、S1S の論理式 $\psi_{A}(X_{1},\dots,X_{l})$ で、すべての $v\in\mathrm{As}_{\ell}$ について $\mathfrak{N},v\models\psi_{A}\iff w_{v}\in L_{\omega}(A)$ となるものが計算できる。
+:::
+
+::: intuition
+無限語を読む機械の受理は、「各時刻にどの状態にいるか」を状態ごとの自然数の集合として当て推量し、その集合たちが計算の規則と受理の条件を満たすと言うことで、S1S の論理式に書ける。
+:::
+
+::: proof
+$A=(Q,\Sigma_{\ell},\delta,I,F)$, $Q=\{q_{1},\dots,q_{s}\}$ とし、新しい集合変数 $Y_{1},\dots,Y_{s}$ を用意する。文字 $c=(c_{1},\dots,c_{l})$ について $\mathrm{Let}_{c}(x)$ を、$c_{m}=1$ なら $x\in X_{m}$、$c_{m}=0$ なら $\neg\,x\in X_{m}$ を $m=1,\dots,l$ について並べた連言とし、$\mathrm{Zero}(x)\defeq\neg\exists z\,S(z,x)$ とする。次の連言を $\Theta$ とし、$\psi_{A}\defeq\exists Y_{1}\cdots\exists Y_{s}\,\Theta$ とおく。
+- 分割：$\forall x\,\bigl(\bigvee_{i}x\in Y_{i}\wedge\bigwedge_{i\neq i'}\neg(x\in Y_{i}\wedge x\in Y_{i'})\bigr)$。
+- 開始：$\forall x\,\bigl(\mathrm{Zero}(x)\to\bigvee_{q_{i}\in I}x\in Y_{i}\bigr)$。
+- 遷移：$\forall x\,\forall y\,\bigl(S(x,y)\to\bigvee x\in Y_{i}\wedge\mathrm{Let}_{c}(x)\wedge y\in Y_{i'}\bigr)$。選言は $q_{i'}\in\delta(q_{i},c)$ となる三つ組 $(i,c,i')$ 全体にわたる。
+- 受理：$\forall x\,\exists y\,\bigl(x<y\wedge\bigvee_{q_{i}\in F}y\in Y_{i}\bigr)$。
+
+**Step 1.** 【主張：$v$ と集合 $Y_{1},\dots,Y_{s}$ の値 $B_{1},\dots,B_{s}$ について、$\Theta$ が成り立つことと、$r_{n}\defeq q_{i}$（$n\in B_{i}$）で定まる列 $(r_{n})$ が $w_{v}$ 上の受理的な計算であることは同値である】 分割の条件は、各 $n$ がちょうど一つの $B_{i}$ に属すること、すなわち $(r_{n})$ が状態の列として定まることと同値である。$\mathfrak{N}$ で $\mathrm{Zero}(x)$ を満たすのは $0$ だけなので、開始の条件は $r_{0}\in I$ と同値である。$\mathrm{Let}_{c}(n)$ は $w_{v}(n)=c$ と同値で、$S(n,n')$ は $n'=n+1$ なので、遷移の条件は各 $n$ で $r_{n+1}\in\delta(r_{n},w_{v}(n))$ と同値である。受理の条件は $\{n:r_{n}\in F\}$ が上に有界でないこと、すなわち無限であることと同値である。
+
+**Step 2.** 【主張：結論】 $\mathfrak{N},v\models\psi_{A}$ なら、Step 1 から $w_{v}$ 上の受理的な計算がある。逆に受理的な計算 $(r_{n})$ があれば、$B_{i}\defeq\{n:r_{n}=q_{i}\}$ が $\Theta$ を満たす。$\psi_{A}$ の構成は $A$ の表から機械的にできる。
+:::
+
+::: corollary S1S で定義できる言語は ω 正規 {#model:s1s-definable-omega-regular keywords="a language over columns of bits is S1S-definable iff it is omega-regular" index="S1S で定義できる言語|えすわんえすでていぎできるげんご"}
+$\ell=(X_{1},\dots,X_{l})$ について、$L\subseteq\Sigma_{\ell}^{\omega}$ が ω 正規言語であることと、S1S の論理式 $\psi(X_{1},\dots,X_{l})$ で $L=\{w_{v}:\mathfrak{N},v\models\psi\}$ となるものがあることは同値である。
+:::
+
+::: proof
+集合変数だけの並びでは $W_{\ell}=\Sigma_{\ell}^{\omega}$ で、$v\mapsto w_{v}$ は $\mathrm{As}_{\ell}$ から $\Sigma_{\ell}^{\omega}$ への全単射である。ω 正規ならビュッヒ認識可能（\ref{model:buchi-omega-regular-form}）で、\ref{model:buchi-to-s1s} の $\psi_{A}$ が $L$ を定める。逆は \ref{model:s1s-to-buchi} と \ref{model:buchi-omega-regular-form} による。
+:::
+
+::: corollary S1S で定義できる集合 {#model:s1s-periodic keywords="subsets of N definable in S1S are exactly the eventually periodic sets; squares and primes are not definable" index="S1S で定義できる集合|えすわんえすでていぎできるしゅうごう"}
+$D\subseteq\N$ について、次は同値である。
+1. S1S の論理式 $\varphi(x)$（自由変数は $x$ だけ）で $D=\{n:\mathfrak{N}\models\varphi[n]\}$ となるものがある。
+2. 整数 $N\ge0$, $p\ge1$ があって、$n\ge N$ ならば $n\in D\iff n+p\in D$ となる。
+
+とくに、平方数の集合と素数の集合は S1S で定義できない。
+:::
+
+::: proof
+**Step 1（1 ⇒ 2）.** 【主張：定義できる集合は 2 を満たす】 $\theta(X)\defeq\forall x\,(x\in X\leftrightarrow\varphi(x))$ を満たす $X$ の値は $D$ だけである。\ref{model:s1s-to-buchi} から $\{w_{v}:\mathfrak{N},v\models\theta\}=\{\chi_{D}\}$（$\chi_{D}(n)=1\iff n\in D$ とみた $\{0,1\}$ 上の ω 語）はビュッヒ認識可能で、空でないので、\ref{model:buchi-emptiness.2} から周期的に終わる語 $uv^{\omega}$ を含む。ゆえに $\chi_{D}=uv^{\omega}$ で、$N\defeq|u|$, $p\defeq|v|$ が 2 を満たす。
+
+**Step 2（2 ⇒ 1）.** 【主張：2 を満たす集合は定義できる】 自然数 $c$ について、$x=c$ は「$0$ から $S$ を $c$ 回たどった数」として $\exists z_{0}\cdots\exists z_{c}\,(\mathrm{Zero}(z_{0})\wedge\bigwedge_{i<c}S(z_{i},z_{i+1})\wedge x=z_{c})$ と書ける。同様に「$y=x+p$」も $S$ を $p$ 回たどる式 $\mathrm{Add}_{p}(x,y)$ で書ける。$e\ge N$ について、$\{e+kp:k\ge0\}$ は「$x$ は、$e$ を含み $\mathrm{Add}_{p}$ で閉じたすべての集合に属する」と書ける。$D$ は、$D\cap[0,N)$ の各点 $c$ の $x=c$ と、$D\cap[N,N+p)$ の各点 $e$ についての $\{e+kp\}$ の和なので（2 から、$n\ge N$ の点は $[N,N+p)$ の点と同じ側にある）、それらの選言で定義できる。
+
+**Step 3（例）.** 【主張：平方数と素数の集合は 2 を満たさない】 平方数については、$m\ge\max\{N,p\}$ なら $m^{2}<m^{2}+p<(m+1)^{2}$ なので、$m^{2}\in D$ だが $m^{2}+p\notin D$ となる。素数については、$n\ge N$ の素数 $q>p$ をとると、2 から $q+kp$（$k\ge0$）はすべて素数になるが、$k=q$ のとき $q+qp=q(1+p)$ は素数でない（$1+p\ge2$）。素数が無限にあることから $q$ はとれる。
+:::
+
+## 二分木の場合 {#model:sec-s1-s2s}
+
+::: fact ラビンの定理 {#model:rabin-s2s keywords="Rabin's theorem: S2S, the monadic second-order theory of the infinite binary tree with two successors, is decidable" index="ラビンの定理|らびんのていり, S2S|えすつーえす" refname="ラビンの定理"}
+無限二分木 $\{0,1\}^{\ast}$ に二つの後者関数 $u\mapsto u0$, $u\mapsto u1$ を入れた構造のモナディック二階理論 **S2S** は決定可能である。ここでは証明しない。
+:::
+
+::: intuition
+自然数の列（一本道）の代わりに、どの点からも左右二つに枝分かれする無限の木の上でも、集合についての量化を含む主張は機械で判定できる。
+:::
+
+::: supplement
+**文献.** ビュッヒの定理は J. R. Büchi, *On a decision method in restricted second order arithmetic*, in: Logic, Methodology and Philosophy of Science (Proc. 1960 Internat. Congr.), Stanford University Press, 1962, 1–11 による（書誌を検索で確かめ、本文は読んでいない。2026-12-22 確認）。有限集合だけを量化する弱い版（WS1S）とオートマトンの関係は、同じ著者の *Weak second-order arithmetic and finite automata*, Z. Math. Logik Grundlagen Math. 6 (1960), 66–92 で扱われたとされる（書誌は書評の題で確かめた。本文は読んでいない）。\ref{model:rabin-s2s} は M. O. Rabin, *Decidability of second-order theories and automata on infinite trees*, Trans. Amer. Math. Soc. 141 (1969), 1–35 による（書誌を検索で確かめた。本文は読んでいない。2026-12-22 確認）。その証明は、無限二分木を読むオートマトンの補集合をとる難しい定理を中心とする。可算線形順序の理論などの決定可能性がそこから導かれるとされる（\see{model:sec-lod-monadic}）。
+
+**計算量.** ビュッヒの定理の判定手続きは、否定のたびに補集合をとって状態数が指数的に増えるので、量化子の入れ子の深さに応じて指数の塔が積み上がる。これは避けられないことが知られているとされる（初等的でない下界。文献は確かめていない）。
+:::
+
+## 問題 {#model:sec-s1-problems}
+
+::: problem {#model:prob-s1-finite-automaton}
+S1S の文 $\forall X\,\bigl(\exists y\,\forall x\,(x\in X\to x<y)\to\exists x\,\neg\,x\in X\bigr)$（「有限集合は全体でない」）について、\ref{model:s1s-to-buchi} の翻訳の各段でどの構成を使うかを述べ、文が真であることを直接確かめよ。
+:::
+
+::: solution
+内側から、$x\in X$ と $x<y$ は Step 1 の原子論理式、$\to$ は $\neg$ と $\wedge$ の略記なので Step 2（補集合と共通部分）、$\forall x$ は $\neg\exists x\neg$ なので補集合と射影、$\exists y$ は射影、最後の $\forall X$ も補集合と射影で翻訳される。並びは $\varphi$ の自由変数に応じて $(x,y,X)$, $(y,X)$, $(X)$, $()$ と短くなる。直接には、有限集合 $X$ は上界 $y$ をもち、$y\notin X$（$y<y$ でない）なので $\exists x\,\neg\,x\in X$ が成り立つ。ゆえに文は真である。
+:::
+
+::: problem {#model:prob-s1-even-definable}
+偶数の集合と $\{n:n\ge5\}$ をそれぞれ定義する S1S の論理式 $\varphi(x)$ を書き、\ref{model:s1s-periodic} の 2 の $N,p$ を答えよ。
+:::
+
+::: solution
+偶数は $\exists X\,\bigl(\mathrm{Ev}(X)\wedge x\in X\bigr)$（$\mathrm{Ev}(X)$ は \ref{model:sec-s1-syntax} の例 2 の論理式）で定義され、$N=0$, $p=2$ である。$\{n:n\ge5\}$ は $\exists z\,(z=5\wedge(z<x\vee z=x))$ で定義される（$z=5$ は \ref{model:s1s-periodic} の Step 2 の式）。$N=5$, $p=1$ である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 順序 $<$ を記号に入れたのは書きやすさのためで、$S$ から定義できる（\ref{model:sec-s1-syntax} の例 3）。一階変数も、「ちょうど一点からなる集合」を表す集合変数で置き換えられる（一点集合であることは S1S で書ける）。
+
+**変形と一般化.** 自然数に加法を加えた $(\N,+)$ のモナディック二階理論は決定不能であるとされる（$+$ と集合の量化から乗法が定義できるため、とされる。文献は確かめておらず、ここでは扱わない）。S1S の決定可能性は、加法も乗法も含まない「後者だけ」の構造に、集合の量化をどこまで加えても機械で扱えることを示している。
+
+**高い視点から.** 有限オートマトンによる加法の理論の判定（\see{comp:presburger}）と同じく、論理と機械の対応がここでの原理である：論理結合子はブール演算に、存在量化子は射影（一つの段を忘れること）に対応する。無限語に移ると、否定に対応する補集合が非自明になり、それをラムゼーの定理で乗り越えたのがビュッヒの定理である。比喩で言えば、論理式は機械の設計図であり、文が真かどうかは、その機械が受理する帯が一本でもあるかどうかという、有限のグラフの問題に帰着する。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
