@@ -233,6 +233,42 @@ x0 = g(v1, ..., vl)
 - **入力状態の他の変数を $0$ にしたこと**：$R$ の実行が入力だけで決まるようにするために使った（サブルーチン呼び出しの最初の行はこれを再現している）。
 :::
 
+## 値に上限を設けた場合 {#comp:sec-L-bounded}
+
+変数の値に上限がないことが L の力の源である。このことを、上限を設けると while ループの周回数が前もって抑えられてしまう、という形で確かめる。
+
+::: proposition 値に上限のある L のループ {#comp:L-bounded-loop keywords="L with bounded registers, values capped at N, while loop terminates within (N+1)^|V| iterations or never, finite memory" index="値に上限のある L|あたいにじょうげんのあるえる"}
+$N\ge1$ を固定する。**上限 $N$ の意味** $\langle P,\sigma\rangle\Downarrow_{N}\tau$ を、状態を写像 $\sigma\colon\mathrm{Var}\to\{0,1,\dots,N\}$ に限り、\ref{comp:L-semantics} の規則 2 の前半だけを $\langle x:=x+1,\sigma\rangle\Downarrow_{N}\sigma[x\mapsto\min(\sigma(x)+1,N)]$ に替えた規則で閉じた最小の関係とする。
+1. $\Downarrow_{N}$ も一意的で局所的である（\ref{comp:L-determinism} と \ref{comp:L-locality} の主張が $\Downarrow_{N}$ について成り立つ）。
+2. $W=\mathtt{while}\ x\neq0\ \mathtt{do}\ Q\ \mathtt{od}$、$V\defeq\mathrm{var}(W)$、$S\defeq(N+1)^{\lvert V\rvert}$ とする。$\langle W,\sigma\rangle\Downarrow_{N}\tau$ なら、状態の列 $\sigma_{0}=\sigma,\sigma_{1},\dots,\sigma_{j}=\tau$ で、$i<j$ について $\sigma_{i}(x)\neq0$ かつ $\langle Q,\sigma_{i}\rangle\Downarrow_{N}\sigma_{i+1}$、さらに $\sigma_{j}(x)=0$ となるものがあり、その長さは $j\le S-1$ を満たす。
+3. したがって、$\sigma$ から本体を $S-1$ 回まで繰り返して（各回が停止するとして）$x=0$ に達しなければ、$W$ は $\sigma$ から停止しない。
+:::
+
+::: intuition
+値を $N$ で頭打ちにすると、プログラムが区別できる状態は有限個しかない。while ループが同じ状態に二度戻ったら、決定性によって同じことを永遠に繰り返すので、止まるループは状態の個数より少ない周回で止まる。つまり、記憶が有限の機械では「止まるかどうか」は有限回の試行でわかる。
+:::
+
+::: proof
+**Step 1（1 の証明）.** 【主張：一意性と局所性の証明は $\Downarrow_{N}$ でもそのまま通る。】 \ref{comp:L-determinism} の証明は、規則 1〜3 の結論が $\sigma$ から一つの式で決まることと、規則 4〜6 の形だけを使う。$\min(\sigma(x)+1,N)$ も $\sigma$ から一つに決まるので、同じ帰納法が通る。\ref{comp:L-locality} の証明は、規則 1〜3 で書き換わるのが左辺の変数だけで、右辺の値が $V$ 上の値だけで決まることを使う。$\min(\sigma(x)+1,N)$ もそうなので、同じ帰納法が通る。
+
+**Step 2（列の存在）.** 【主張：停止する while ループの導出から、主張の列が得られる。】 $\langle W,\sigma\rangle\Downarrow_{N}\tau$ の導出に関する帰納法で示す。最後の規則が 6 の前半なら $\sigma(x)=0$, $\tau=\sigma$ で、$j=0$ の列がある。後半なら $\sigma(x)\neq0$、$\langle Q,\sigma\rangle\Downarrow_{N}\sigma'$、$\langle W,\sigma'\rangle\Downarrow_{N}\tau$ であり、後者についての帰納法の仮定の列の前に $\sigma$ を付ければよい。
+
+**Step 3（列の状態は $V$ 上で互いに異なる）.** 【主張：$i<i'\le j$ なら $\sigma_{i}$ と $\sigma_{i'}$ は $V$ 上で異なる。】 $\sigma_{i}$ と $\sigma_{i'}$ が $V$ 上で一致したとする。1 の局所性から、どの $\sigma_{l}$ も $V$ の外では $\sigma$ と一致するので、$\sigma_{i}=\sigma_{i'}$ である。$d\defeq i'-i\ge1$ とおく。$\sigma_{l+1}$ は $\sigma_{l}$ から一意的に決まる（1 の一意性）ので、$l$ に関する帰納法で、$i\le l$ かつ $l+d\le j$ なら $\sigma_{l}=\sigma_{l+d}$ である。$l\defeq j-d$ とおくと $i\le l<j$ なので、$\sigma_{l}(x)\neq0$ である。一方 $\sigma_{l}=\sigma_{j}$ で $\sigma_{j}(x)=0$ だから矛盾する。
+
+**Step 4（長さの上限）.** 【主張：$j\le S-1$。】 $V$ 上の値の割り当ては $\{0,\dots,N\}^{V}$ の元で、ちょうど $S$ 通りある。Step 3 から $\sigma_{0},\dots,\sigma_{j}$ の $j+1$ 個の $V$ への制限は互いに異なるので、$j+1\le S$ である。
+
+**Step 5（3 の証明）.** 【主張：$S-1$ 回で終わらなければ停止しない。】 $W$ が $\sigma$ から停止すれば、2 の列の $\sigma_{1},\dots,\sigma_{j}$ は、本体の繰り返しの結果として一意に決まる（1 の一意性）。よって本体を $S-1$ 回まで繰り返すうちに $x=0$ の状態 $\sigma_{j}$（$j\le S-1$）に達する。その対偶が 3 である。
+
+::: hypcheck
+- **上限 $N$**：Step 4 で、$V$ 上の割り当てが有限個であることに使った。上限がなければ割り当ては無限にあり、実際 $\mathtt{while}\ x_{1}\neq0\ \mathtt{do}\ x_{2}:=x_{2}+1;\ x_{1}:=x_{1}\mathbin{\dot{-}}1\ \mathtt{od}$ は $\sigma(x_{1})$ 回まわって停止するので、周回数を前もって抑える定数はない。
+- **一意性**：Step 3 の「同じ状態に戻ると周期的になる」と Step 5 で使った。
+- **局所性**：Step 3 で、$V$ の外の値が一定であることに使った。これがないと $V$ 上で一致しても状態全体が一致するとは言えない。
+- **頭打ちの選び方**：$N$ を超える足し算を $N$ に止める代わりに $0$ に戻す（$N+1$ を法とする）などとしても、Step 1 の「値が $V$ 上の値だけで一つに決まる」が成り立つ限り同じ証明が通る。
+:::
+:::
+
+この命題から、上限 $N$ の意味では、while ループを「$S-1$ 回の for ループの中で $x\neq0$ のときだけ本体を実行し、最後に $x\neq0$ なら停止しないことがわかる」ものに置き換えられる。入力も $N$ 以下に限られるので、プログラムが表すのは有限個の入力の上の部分関数（有限の表）であり、停止するかどうかも有限回の模倣で判定できる。
+
 ## 問題 {#comp:sec-L-problems}
 
 ::: problem {#comp:prob-L-assoc}
@@ -306,13 +342,13 @@ while x2 != 0:
 
 ::: supplement
 **前提の検討.**
-- 変数の値に上限を設けなかったので、L のプログラムは「いくらでも大きい数を記憶できる機械」の模型である。変数の値に上限 $N$ を設けると（$N$ を超える足し算は $N$ に止める、など）、プログラム $P$ に現れる変数への値の割り当ては $(N+1)^{\lvert\mathrm{var}(P)\rvert}$ 通りしかなく、$P$ は有限オートマトン（\ref{comp:dfa}）と同じく有限の記憶しかもたない機械になる。入力も $N$ 以下に限られるので、扱えるのは有限個の入力の上の関数だけである。
+- 変数の値に上限を設けなかったので、L のプログラムは「いくらでも大きい数を記憶できる機械」の模型である。変数の値に上限 $N$ を設けると（$N$ を超える足し算は $N$ に止める、など）、プログラム $P$ に現れる変数への値の割り当ては $(N+1)^{\lvert\mathrm{var}(P)\rvert}$ 通りしかなく、$P$ は有限オートマトン（\ref{comp:dfa}）と同じく有限の記憶しかもたない機械になる。その結果、停止する while ループの周回数は $(N+1)^{\lvert\mathrm{var}(P)\rvert}-1$ 以下に抑えられ（\ref{comp:L-bounded-loop}）、扱えるのは有限個の入力の上の関数だけになる。
 - for ループを除くと、while と基本命令だけでも同じ部分関数が計算できる（\ref{comp:L-macros.6}）。しかし、while を除くと計算できる範囲は真に狭くなる（\see{comp:page-ackermann}）。
-- 変数の個数を固定すると範囲が狭くなるかは自明でない。レジスタ機械では、レジスタが $2$ 個でも、入力 $m$ を $2^{m}$ として与え、出力 $n$ を $2^{n}$ として受け取る約束にすれば、すべての $1$ 変数の計算可能な部分関数を計算できることが知られている（ミンスキー。多変数なら入力の組を $2^{m_{1}}3^{m_{2}}\cdots$ の形で与える。\see{comp:page-register-machines} の補足で触れる）。この結果は入力と出力をこの形で受け渡す約束のもとでのものである。
+- 変数の個数を固定すると範囲が狭くなるかは自明でない。レジスタ機械では、レジスタが $2$ 個でも、入力 $m$ を $2^{m}$ として与え、出力 $n$ を $2^{n}$ として受け取る約束にすれば、すべての $1$ 変数の計算可能な部分関数を計算できる（ミンスキー。多変数なら入力の組を $2^{m_{1}}3^{m_{2}}\cdots$ の形で与える。\see{comp:two-counter}）。この結果は入力と出力をこの形で受け渡す約束のもとでのものである。
 
 **関連する結果.**
 - *構造化定理.* goto 文をもつプログラム（レジスタ機械のプログラム）は、while ループ一つと条件文で書き直せる（ベーム–ヤコピーニの定理として知られる主張の一形態。\see{comp:page-recursive-functions} の標準形で、L について示す）。
-- *意味の別の与え方.* 本ページの $\Downarrow$ は**大きいステップの操作的意味論**である。1 命令ずつ状態を変える**小さいステップの意味論**や、次の**表示的意味論**でも同じ部分写像 $[\![P]\!]$ が得られる。
+- *意味の別の与え方.* 本ページの $\Downarrow$ は**大きいステップの操作的意味論**である。1 命令ずつ状態を変える**小さいステップの意味論**や、次の**表示的意味論**でも同じ部分写像 $[\![P]\!]$ が得られる（\see{acs:big-small-equivalence}、\see{acs:denotation-adequacy}）。
 
 **高い視点から：while は最小不動点.** 状態から状態への部分写像全体を $\mathcal{D}$ とし、$g\sqsubseteq g'$ を「$g(\sigma)\downarrow$ なら $g'(\sigma)\downarrow$ かつ $g'(\sigma)=g(\sigma)$」（$g'$ は $g$ の拡張）と定める。上向きの鎖 $g_{0}\sqsubseteq g_{1}\sqsubseteq\cdots$ には、グラフの和集合で定まる部分写像 $\bigsqcup_{n}g_{n}$ が最小の上界としてある（鎖なので、和集合も部分写像のグラフである）。while ループ $W=\mathtt{while}\ x\neq0\ \mathtt{do}\ P\ \mathtt{od}$ について、写像 $\Phi\colon\mathcal{D}\to\mathcal{D}$ を
 $$

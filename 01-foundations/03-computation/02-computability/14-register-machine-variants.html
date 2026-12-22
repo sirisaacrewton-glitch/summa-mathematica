@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>レジスタ機械の変種：2 カウンタ機械とランダムアクセス機械 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/03-computation/02-computability/14-register-machine-variants.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# レジスタ機械の変種：2 カウンタ機械とランダムアクセス機械 {#comp:page-rm-variants keywords="Minsky two-counter machine, prime power encoding of registers, multiplication and division gadgets, random access machine, indirect addressing, RAM equals register machines"}
+
+レジスタ機械（\ref{comp:register-machine}）の能力は、レジスタの個数を減らしても、命令を強くしても変わらない。本ページではその両方向の例を示す。一つは**ミンスキーの 2 カウンタ機械**で、値を変えるレジスタを $2$ 個に制限しても、入出力を $2^{m}$ の形で受け渡せばすべての計算可能な部分関数が計算できる（\ref{comp:two-counter}）。もう一つは**ランダムアクセス機械**（RAM）で、レジスタの番号を別のレジスタの値で指定する間接番地指定を許しても、計算できる部分関数は増えない（\ref{comp:ram-equals-rm}）。どちらも、レジスタの値の組を素因数分解で一つの数にまとめる（\ref{comp:prime-sequence-code}）ことが鍵になる。
+
+## 記法と定義の確認 {#comp:sec-rmv-notation}
+
+::: notation
+- レジスタ機械、命令 $\mathtt{inc}(r)$, $\mathtt{dec}(r)$, $\mathtt{jz}(r,l)$、様相 $(p,\sigma)$、一歩の動き $\to_{M}$、停止、レジスタ機械で計算可能な部分関数は \ref{comp:register-machine} のとおり。無条件のジャンプ $\mathtt{goto}(l)$ は、値が $0$ のまま変わらないレジスタ $z$ による $\mathtt{jz}(z,l)$ の略記である。
+- $p(j)$ は $j$ 番目の素数（$p(0)=2$、問題 \ref{comp:prob-pr-primes}）、$\exp(s,j)$ は $s$ の素因数分解での $p(j)$ の指数、有限台の状態 $\sigma$ のコードは $\ulcorner\sigma\urcorner=\prod_{j}p(j)^{\sigma(x_{j})}$ で、$\exp(\ulcorner\sigma\urcorner,j)=\sigma(x_{j})$ である（\ref{comp:prime-sequence-code}）。$\pi$ はカントールの対関数（\ref{comp:pairing-pr}）。
+- L・部分再帰関数・レジスタ機械の同値性（\ref{comp:L-equals-rm}, \ref{comp:L-equals-recursive}）を使う。
+- 命令の列を書くとき、「番地 $\alpha$ から始まる」列の $i$ 番目の命令は番地 $\alpha+i$ に置かれる。列の**出口**とは、列の外にある番地で、列の命令がそこへ飛ぶか、列の最後の命令の次としてそこに進むものをいう。
+:::
+
+## 2 カウンタ機械 {#comp:sec-rmv-two-counter}
+
+以下の部品は、レジスタ $R_{0}$ に数 $c$ を、作業用の $R_{1}$ に $0$ を置いた状態から始まり、$R_{0},R_{1}$ のほかは $\mathtt{goto}$ に使うレジスタ $R_{2}$（値は $0$）にしか触れない。
+
+::: lemma 掛け算の部品 {#comp:rmv-multiply keywords="register machine gadget multiplying R0 by a constant p using R1" index="掛け算の部品（レジスタ機械）|かけざんのぶひんれじすたきかい"}
+$d\ge1$ と番地 $\alpha$、出口 $E$ について、番地 $\alpha$ から始まる命令の列 $\mathrm{MUL}_{d}$ で、$R_{0},R_{1}$ と $\mathtt{jz}(2,\cdot)$ だけを使い、次を満たすものがある：$R_{0}=c$, $R_{1}=R_{2}=0$ で番地 $\alpha$ から実行すると、列の外に出ることなく有限歩で、番地 $E$ で $R_{0}=dc$, $R_{1}=R_{2}=0$ の様相に達する（他のレジスタは変わらない）。
+:::
+
+::: proof
+$\beta\defeq\alpha+d+3$ とし、次の列を置く。
+$$
+\begin{aligned}
+&\alpha:\ \mathtt{jz}(0,\beta);\quad\alpha+1:\ \mathtt{dec}(0);\\
+&\alpha+2,\dots,\alpha+d+1:\ \mathtt{inc}(1);\quad\alpha+d+2:\ \mathtt{goto}(\alpha);\\
+&\beta:\ \mathtt{jz}(1,E);\quad\beta+1:\ \mathtt{dec}(1);\\
+&\beta+2:\ \mathtt{inc}(0);\quad\beta+3:\ \mathtt{goto}(\beta).
+\end{aligned}
+$$
+ここで $\mathtt{goto}$ は $\mathtt{jz}(2,\cdot)$ である。$i\le c$ に関する帰納法で、番地 $\alpha$ で $R_{0}=c-i$, $R_{1}=di$ の様相に達する：$i<c$ なら $R_{0}\neq0$ なので、$d+3$ 歩で $R_{0}$ が $1$ 減り $R_{1}$ が $d$ 増えて番地 $\alpha$ に戻る。$i=c$ で $R_{0}=0$ となり番地 $\beta$ に飛ぶ。同様に $j\le dc$ に関する帰納法で、番地 $\beta$ で $R_{0}=j$, $R_{1}=dc-j$ の様相に達し、$j=dc$ で番地 $E$ に $R_{0}=dc$, $R_{1}=0$ で飛ぶ。触れるレジスタは $R_{0},R_{1}$ だけで、$R_{2}$ は書き換えない。
+:::
+
+::: lemma 割り算の部品 {#comp:rmv-divide keywords="register machine gadget testing divisibility of R0 by p and dividing, using R1 and finite control for the remainder" index="割り算の部品（レジスタ機械）|わりざんのぶひんれじすたきかい"}
+$d\ge2$ と番地 $\alpha$、出口 $Y,N$ について、番地 $\alpha$ から始まる命令の列 $\mathrm{DIV}_{d}$ で、$R_{0},R_{1}$ と $\mathtt{jz}(2,\cdot)$ だけを使い、次を満たすものがある：$R_{0}=c$, $R_{1}=R_{2}=0$ で番地 $\alpha$ から実行すると、列の外に出ることなく有限歩で、$d\mid c$ なら番地 $Y$ で $R_{0}=c/d$、$d\nmid c$ なら番地 $N$ で $R_{0}=c$ の様相に達し、どちらでも $R_{1}=R_{2}=0$ である（他のレジスタは変わらない）。
+:::
+
+::: proof
+**Step 1（列）.** 【主張：余りを番地で覚えながら $R_{0}$ を $d$ ずつ減らす列を置く。】 $0\le j<d$ について番地 $\alpha+2j$ に $\mathtt{jz}(0,F_{j})$、番地 $\alpha+2j+1$ に $\mathtt{dec}(0)$ を置き、続けて番地 $\alpha+2d$ に $\mathtt{inc}(1)$、番地 $\alpha+2d+1$ に $\mathtt{goto}(\alpha)$ を置く。その後に、次の列を置く（番地 $F_{j}$, $G_{j}$ はこれらの列の先頭）。
+- $F_{0}$：$\mathtt{jz}(1,Y)$; $\mathtt{dec}(1)$; $\mathtt{inc}(0)$; $\mathtt{goto}(F_{0})$。
+- $1\le j<d$ について $F_{j}$：$\mathtt{jz}(1,G_{j})$; $\mathtt{dec}(1)$; $\mathtt{inc}(0)$ を $d$ 個; $\mathtt{goto}(F_{j})$。
+- $1\le j<d$ について $G_{j}$：$\mathtt{inc}(0)$ を $j$ 個; $\mathtt{goto}(N)$。
+
+**Step 2（第一段）.** 【主張：$c=dq+j$（$0\le j<d$）なら、番地 $F_{j}$ で $R_{0}=0$, $R_{1}=q$ の様相に達する。】 $i\le q$ に関する帰納法で、番地 $\alpha$ で $R_{0}=c-di$, $R_{1}=i$ の様相に達する。実際 $i<q$ なら $R_{0}=c-di\ge d$ なので、番地 $\alpha,\alpha+2,\dots,\alpha+2(d-1)$ の $\mathtt{jz}$ はどれも飛ばず、$\mathtt{dec}(0)$ が $d$ 回、$\mathtt{inc}(1)$ が $1$ 回実行されて番地 $\alpha$ に戻る。$i=q$ では $R_{0}=j<d$ なので、$\mathtt{dec}(0)$ を $j$ 回実行した後、番地 $\alpha+2j$ の $\mathtt{jz}(0,F_{j})$ で $R_{0}=0$ となって $F_{j}$ に飛ぶ。
+
+**Step 3（第二段）.** 【主張：$F_{j}$ から出口に正しい値で達する。】 $j=0$ なら、$R_{1}=q=c/d$ を $R_{0}$ に一つずつ移し（\ref{comp:rmv-multiply} の後半と同じ帰納法）、$R_{1}=0$ になったとき $Y$ に飛ぶ。$j\ge1$ なら、$R_{1}$ から $1$ を引くごとに $R_{0}$ に $d$ を足すので、$R_{1}=0$ となって $G_{j}$ に飛ぶとき $R_{0}=dq$ であり、$G_{j}$ で $j$ を足して $R_{0}=dq+j=c$ として $N$ に飛ぶ。$d\mid c$ と $j=0$ は同値である。
+
+::: hypcheck
+- **$d\ge2$**：Step 1 の余りの番地 $F_{1},\dots,F_{d-1}$ が意味をもつのに使った。$d=1$ なら割り算は自明である。
+- **$R_{1}=0$ で始まること**：Step 2 で $R_{1}$ が商になることに使った。
+- **余りを番地で覚えること**：レジスタは $R_{0}$ と $R_{1}$ しかないので、$0\le j<d$ の余りは有限の制御（どの番地にいるか）で覚える。$d$ が固定されているので番地は有限個で足りる。
+:::
+:::
+
+::: theorem ミンスキーの 2 カウンタ定理 {#comp:two-counter keywords="Minsky's theorem: two counters suffice; input 2^m1 3^m2 ..., output 2^f(m); prime power encoding" index="2 カウンタ機械|にかうんたきかい, ミンスキーの定理|みんすきーのていり" refname="ミンスキーの 2 カウンタ定理"}
+$f\colon\N^{k}\rightharpoonup\N$（$k\ge1$）がレジスタ機械で計算可能なら、レジスタ機械 $M'$ で、命令が $R_{0},R_{1}$ と $\mathtt{jz}(2,\cdot)$ だけを使い（したがって $R_{2}$ はつねに $0$）、すべての $\vec{m}\in\N^{k}$ について次を満たすものがある：$R_{0}=p(0)^{m_{1}}p(1)^{m_{2}}\cdots p(k-1)^{m_{k}}$、他のレジスタが $0$ の状態から $M'$ を実行すると、$M'$ が停止することと $f(\vec{m})\downarrow$ は同値で、停止したとき $R_{0}=2^{f(\vec{m})}$, $R_{1}=0$ である。
+:::
+
+::: intuition
+レジスタがいくつあっても、その値の組 $(r_{0},r_{1},r_{2},\dots)$ を一つの数 $2^{r_{0}}3^{r_{1}}5^{r_{2}}\cdots$ にまとめれば、レジスタ一つに収まる。$j$ 番目のレジスタに $1$ を足すことは $j$ 番目の素数を掛けること、$1$ を引くことはその素数で割ること、$0$ かどうかを調べることは割り切れるかどうかを調べることになる。掛け算と割り算は、もう一つのレジスタを作業場所にして、$1$ ずつ移しながら行える。
+:::
+
+::: proof
+**Step 1（準備）.** 【主張：元の機械と、触れるレジスタの範囲を固定する。】 $f$ を計算するレジスタ機械 $M=I_{0},\dots,I_{N-1}$ をとり、$M$ に現れるレジスタと $x_{1},\dots,x_{k}$, $x_{0}$ の番号の最大値を $K$ とする。入力状態 $\sigma_{\vec{m}}$ は $x_{1},\dots,x_{k}$ の外で $0$ で、$M$ は $x_{0},\dots,x_{K}$ しか書き換えないので、$M$ の実行に現れる状態はすべて $\{x_{0},\dots,x_{K}\}$ の外で $0$ であり、有限台である。以下、状態 $\sigma$ のコード $\ulcorner\sigma\urcorner$ について次の三つを使う（$\sigma$ は有限台）：$p(r)\cdot\ulcorner\sigma\urcorner=\ulcorner\sigma[x_{r}\mapsto\sigma(x_{r})+1]\urcorner$（積の定義から）；$p(r)\mid\ulcorner\sigma\urcorner$ は $\sigma(x_{r})\ge1$ と同値（$\exp(\ulcorner\sigma\urcorner,r)=\sigma(x_{r})$ と、$\exp(s,r)\ge1$ が $p(r)\mid s$ と同値であること（\ref{comp:prime-sequence-code.1} の式）から）；そのとき $\ulcorner\sigma\urcorner/p(r)=\ulcorner\sigma[x_{r}\mapsto\sigma(x_{r})-1]\urcorner$（積の定義から）。
+
+**Step 2（$M'$ の組み立て）.** 【主張：$M'$ を三つの段階に分けて組み立てる。】 以下の部品は \ref{comp:rmv-multiply}・\ref{comp:rmv-divide} のもので、番地は前から順に割り当てる。
+- **段階 A（入力の並べ替え）**：$i=k,k-1,\dots,1$ の順に、ループ「$\mathrm{DIV}_{p(i-1)}$ を行い、出口 $Y$ なら $\mathrm{MUL}_{p(i)}$ を行ってこのループの先頭に戻り、出口 $N$ なら次の $i$ に進む」を置く。
+- **段階 B（一命令ずつの模倣）**：各 $q<N$ について、命令 $I_{q}$ を模倣するブロック $B_{q}$ を置く。$I_{q}=\mathtt{inc}(r)$ なら $\mathrm{MUL}_{p(r)}$（出口 $B_{q+1}$）。$I_{q}=\mathtt{dec}(r)$ なら $\mathrm{DIV}_{p(r)}$（出口 $Y,N$ とも $B_{q+1}$）。$I_{q}=\mathtt{jz}(r,l)$ なら $\mathrm{DIV}_{p(r)}$ で、出口 $Y$ は「$\mathrm{MUL}_{p(r)}$ を行って $B_{q+1}$ へ」、出口 $N$ は $B_{l}$。ここで $l\ge N$ のブロック $B_{l}$ は段階 C の先頭を意味する（$B_{N}$ も同じ）。
+- **段階 C（後片づけ）**：$r=1,\dots,K$ の順に、ループ「$\mathrm{DIV}_{p(r)}$ を行い、出口 $Y$ ならこのループの先頭に戻り、$N$ なら次の $r$ に進む」を置き、最後のループの出口 $N$ を $M'$ の長さ（範囲の外）とする。
+
+どの部品も $R_{0},R_{1}$ と $\mathtt{jz}(2,\cdot)$ しか使わないので、$M'$ もそうである。
+
+**Step 3（段階 A）.** 【主張：段階 A の後、$R_{0}=\ulcorner\sigma_{\vec{m}}\urcorner=p(1)^{m_{1}}\cdots p(k)^{m_{k}}$, $R_{1}=0$ で段階 B の先頭 $B_{0}$ に達する。】 $i$ のループに入るときの $R_{0}$ が $\prod_{j\le i}p(j-1)^{m_{j}}\cdot\prod_{j>i}p(j)^{m_{j}}$ の形（$1\le j\le k$）で $R_{1}=0$ であることを、$i=k,\dots,1$ について示す。$i=k$ では入力そのものである。$i$ のループでは $p(i)$ の指数は $0$ から始まり（$j\ge i+1$ の $m_{j}$ はすでに $p(j)$ に移っている）、$p(i-1)$ の指数が $m_{i}$ である。各周回で Step 1 から $p(i-1)$ の指数が $1$ 減り $p(i)$ の指数が $1$ 増えるので、$m_{i}$ 周の後に $p(i-1)$ で割り切れなくなり、$p(i-1)$ の指数 $m_{i}$ が $p(i)$ に移った形、すなわち $i-1$ のループに入るときの形で次に進む。$i=1$ のループの後は、すべての $m_{j}$ が $p(j)$ の指数になっており、これが主張である。
+
+**Step 4（段階 B の対応）.** 【主張：$M$ の様相 $(q,\sigma)$（$q<N$）に対し、$M'$ が番地 $B_{q}$ で $R_{0}=\ulcorner\sigma\urcorner$, $R_{1}=R_{2}=0$ の様相にあれば、$(q,\sigma)\to_{M}(q',\sigma')$ について、$M'$ は有限歩（$1$ 歩以上）で番地 $B_{q'}$ で $R_{0}=\ulcorner\sigma'\urcorner$, $R_{1}=0$ の様相に達する。】 $I_{q}=\mathtt{inc}(r)$ なら $\mathrm{MUL}_{p(r)}$ と Step 1 の一つ目による。$I_{q}=\mathtt{dec}(r)$ なら、$\sigma(x_{r})\ge1$ のとき $p(r)$ で割り切れて商は $\ulcorner\sigma'\urcorner$、$\sigma(x_{r})=0$ のとき割り切れず $R_{0}$ は変わらず、$\sigma'=\sigma$ である。$I_{q}=\mathtt{jz}(r,l)$ なら、$\sigma(x_{r})=0$ のとき割り切れず、$R_{0}=\ulcorner\sigma\urcorner$ のまま $B_{l}$ に進み、$(q',\sigma')=(l,\sigma)$ に合う。$\sigma(x_{r})\ge1$ のとき割り切れて、$\mathrm{MUL}_{p(r)}$ で元に戻して $B_{q+1}$ に進み、$(q',\sigma')=(q+1,\sigma)$ に合う。どの場合も部品の中で列の外に出ることはなく、$R_{1}=0$ で出口に達する。
+
+**Step 5（段階 C）.** 【主張：段階 C の先頭で $R_{0}=\ulcorner\tau\urcorner$（$\tau$ は $\{x_{0},\dots,x_{K}\}$ の外で $0$）なら、$M'$ は $R_{0}=2^{\tau(x_{0})}$, $R_{1}=0$ で停止する。】 $r$ のループは Step 3 と同じ議論で $p(r)$ の指数を $0$ にし、他の指数を変えない。$r=1,\dots,K$ の後に残るのは $p(0)^{\tau(x_{0})}=2^{\tau(x_{0})}$ で、最後の出口は範囲の外なので $M'$ は停止する。
+
+**Step 6（結論）.** 【主張：$M'$ の停止と出力は $M$ と一致する。】 $(0,\sigma_{\vec{m}})=(q_{0},\rho_{0})\to_{M}(q_{1},\rho_{1})\to_{M}\cdots$ とする。Step 3・4 と $j$ に関する帰納法で、$q_{j}<N$ である限り、$M'$ は番地 $B_{q_{j}}$ で $R_{0}=\ulcorner\rho_{j}\urcorner$, $R_{1}=0$ の様相を通る。$M$ が $\sigma_{\vec{m}}$ から停止する（ある $s$ で $q_{s}\ge N$）なら、$M'$ は段階 C の先頭に $R_{0}=\ulcorner\rho_{s}\urcorner$ で達し、Step 5 から $R_{0}=2^{\rho_{s}(x_{0})}=2^{f(\vec{m})}$ で停止する。$M$ が停止しないなら、$M'$ の実行は段階 B のブロックの先頭を無限回通り、その間に範囲の外の番地に達することはない（部品は列の外に出ず、段階 C には入らない）ので、$M'$ は停止しない。
+
+::: hypcheck
+- **$R_{2}$（ゼロレジスタ）**：部品の中の $\mathtt{goto}$ に使った。レジスタ機械の命令は「$0$ なら飛ぶ」しかないので、無条件のジャンプには値が $0$ と分かっているレジスタが要る。$R_{2}$ は書き換えないので、値を変えるレジスタは $R_{0},R_{1}$ の $2$ 個である。命令ごとに次の番地を明示する方式の機械なら、このレジスタは要らない。
+- **入出力の形 $2^{m}$**：段階 A・C で使った。値を $R_{0}=m$ のまま受け渡す約束では、元の機械の複数のレジスタの値を一つの数にまとめる段階 A の操作が使えないので、この証明は通らない。
+- **素因数分解の一意性**：Step 1 の二つ目（割り切れることと指数が正であることの同値）で、$\exp(\ulcorner\sigma\urcorner,r)=\sigma(x_{r})$（\ref{comp:prime-sequence-code}）を通して使った。
+- **$M$ が触れるレジスタが有限個であること**：段階 C のループを $K$ 個で終えるのに使った。
+:::
+:::
+
+## ランダムアクセス機械 {#comp:sec-rmv-ram}
+
+::: definition ランダムアクセス機械 {#comp:ram keywords="random access machine, RAM, indirect addressing" index="ランダムアクセス機械|らんだむあくせすきかい, 間接番地指定|かんせつばんちしてい"}
+**ランダムアクセス機械**（RAM）のプログラムは、レジスタ機械の 3 種類の命令に、次の 3 種類の**間接番地指定**の命令を加えた命令の有限列である（$r,l\in\N$）。
+1. $\mathtt{inc}^{\ast}(r)$：$a\defeq\sigma(x_{r})$ について $R_{a}$ に $1$ を足す。
+2. $\mathtt{dec}^{\ast}(r)$：$a\defeq\sigma(x_{r})$ について $R_{a}$ から $1$ を引く（$0$ なら $0$ のまま）。
+3. $\mathtt{jz}^{\ast}(r,l)$：$a\defeq\sigma(x_{r})$ について $R_{a}=0$ なら $l$ 番の命令に飛ぶ。
+
+様相、一歩の動き $\to_{M}$、停止、部分関数を計算することは \ref{comp:register-machine} と同じに定める。
+:::
+
+::: intuition
+RAM では、どのレジスタを使うかを実行中に計算で決められる。配列の $i$ 番目の要素に触れるとき、$i$ をレジスタに入れておけばよい。これは実際の計算機のメモリの番地指定に近い。一つのプログラムに現れる番号は有限個でも、触れるレジスタの範囲には上限がない。
+:::
+
+::: theorem RAM とレジスタ機械の同値性 {#comp:ram-equals-rm keywords="RAM-computable equals register-machine computable; step function of a RAM is primitive recursive on prime power codes" index="RAM とレジスタ機械の同値性|らむとれじすたきかいのどうちせい"}
+部分関数 $f\colon\N^{k}\rightharpoonup\N$ が RAM で計算可能であることと、レジスタ機械で計算可能であることは同値である。
+:::
+
+::: intuition
+間接番地指定は便利だが、計算できるものを増やさない。すべてのレジスタの値を素因数分解で一つの数にまとめれば、「$a$ 番目のレジスタ」は「$a$ 番目の素数の指数」になり、$a$ が実行中に決まっても、原始再帰関数で読み書きできるからである。
+:::
+
+::: proof
+**Step 1（易しい向き）.** 【主張：レジスタ機械は RAM である。】 レジスタ機械のプログラムは間接番地指定の命令を使わない RAM のプログラムで、動作も同じである。
+
+**Step 2（一歩の関数）.** 【主張：RAM のプログラム $M=I_{0},\dots,I_{N-1}$ について、原始再帰関数 $\mathrm{St}\colon\N^{2}\to\N$ で、$q<N$ と有限台の $\sigma$ について $(q,\sigma)\to_{M}(q',\sigma')$ なら $\mathrm{St}(q,\ulcorner\sigma\urcorner)=\pi(q',\ulcorner\sigma'\urcorner)$ となるものがある。】 $c$ を状態のコードとし、$a\defeq\exp(c,r)$ とおく。$q<N$ では $I_{q}$ に応じて $\mathrm{St}(q,c)$ を次で定め、$q\ge N$ では $\pi(q,c)$ とする。
+- $\mathtt{inc}(r)$ なら $\pi(q+1,c\cdot p(r))$ とし、$\mathtt{inc}^{\ast}(r)$ なら $\pi(q+1,c\cdot p(a))$ とする。
+- $\mathtt{dec}(r)$ なら、$\exp(c,r)\ge1$ のとき $\pi(q+1,\lfloor c/p(r)\rfloor)$、そうでなければ $\pi(q+1,c)$ とする。$\mathtt{dec}^{\ast}(r)$ なら、$r$ を $a$ に替えて同じに定める。
+- $\mathtt{jz}(r,l)$ なら、$\exp(c,r)=0$ のとき $\pi(l,c)$、そうでなければ $\pi(q+1,c)$ とする。$\mathtt{jz}^{\ast}(r,l)$ なら、$\exp(c,a)=0$ のとき $\pi(l,c)$、そうでなければ $\pi(q+1,c)$ とする。
+
+$q$ についての有限個の場合分けと、各場合の中の場合分けなので、$\mathrm{St}$ は \ref{comp:pr-closure.5} により原始再帰的である（$p$、$\exp$、$\lfloor c/y\rfloor$ は原始再帰的。問題 \ref{comp:prob-pr-primes}, \ref{comp:prime-sequence-code}, 問題 \ref{comp:prob-pr-div}）。$c=\ulcorner\sigma\urcorner$ のとき $\exp(c,j)=\sigma(x_{j})$ なので、$a=\sigma(x_{r})$ は間接番地指定の命令が触れるレジスタの番号であり、$p(a)$ を掛けることは $R_{a}$ に $1$ を足すこと、$\exp(c,a)\ge1$ のとき $p(a)$ で割ることは $R_{a}$ から $1$ を引くことに当たる（積の定義から）。よって主張の等式が成り立つ。$\sigma$ が有限台なら $\sigma'$ も有限台である（変わるのは一つのレジスタだけ）。
+
+**Step 3（標準形）.** 【主張：$f$ は部分再帰関数である。】 $\mathrm{Run}(c,0)\defeq c$、$\mathrm{Run}(c,t+1)\defeq\mathrm{St}(\pi_{1}(\mathrm{Run}(c,t)),\pi_{2}(\mathrm{Run}(c,t)))$ は原始再帰的である。$\mathrm{in}(\vec{m})\defeq\prod_{i=1}^{k}p(i)^{m_{i}}=\ulcorner\sigma_{\vec{m}}\urcorner$ とすると、$t$ に関する帰納法で、$\mathrm{Run}(\pi(0,\mathrm{in}(\vec{m})),t)$ は $M$ を $\sigma_{\vec{m}}$ から $t$ 歩実行した様相（停止した後はその様相のまま。$q\ge N$ では $\mathrm{St}$ が様相を変えない）のコードである。したがって
+$$
+\begin{aligned}
+f(\vec{m})&\simeq\exp\Bigl(\pi_{2}\bigl(\mathrm{Run}(c_{\vec{m}},t_{0})\bigr),0\Bigr),\\
+t_{0}&\defeq\mu t\,\bigl[\pi_{1}(\mathrm{Run}(c_{\vec{m}},t))\ge N\bigr],\quad c_{\vec{m}}\defeq\pi(0,\mathrm{in}(\vec{m}))
+\end{aligned}
+$$
+が成り立つ。実際、$M$ が停止すれば最小の $t_{0}$ で停止した様相 $(q,\tau)$ のコードが得られ、その $x_{0}$ の値 $\exp(\ulcorner\tau\urcorner,0)$ が出力であり、停止しなければ $\mu$ が定義されない。右辺は原始再帰的関係の最小化と原始再帰関数の合成なので部分再帰関数である。
+
+**Step 4（結論）.** 【主張：$f$ はレジスタ機械で計算可能。】 \ref{comp:L-equals-recursive} から $f$ は L で計算可能であり、\ref{comp:L-equals-rm} からレジスタ機械で計算可能である。
+
+::: hypcheck
+- **状態が有限台であること**：Step 2 で状態をコード $\ulcorner\sigma\urcorner$（有限の積）で表すのに使った。入力状態は有限台で、一歩ごとに変わるレジスタは一つなので、実行中ずっと有限台である。
+- **間接番地指定の番号が状態から決まること**：Step 2 で、$a=\exp(c,r)$ が $c$ の原始再帰関数であることに使った。番号の範囲に上限がないことは問題にならない（$p(a)$ はどんな $a$ でも原始再帰的に計算できる）。
+- **計算時間**：使っていない。Step 2 の模倣では、レジスタの値の大きさに応じて一歩の計算に時間がかかる。計算時間を測る模型としての RAM では、一歩の費用の決め方（一定とするか、値の桁数に比例させるか）が問題になる。
+:::
+:::
+
+## 問題 {#comp:sec-rmv-problems}
+
+::: problem {#comp:prob-rmv-add}
+\ref{comp:two-counter} の約束で、$f(m_{1},m_{2})=m_{1}+m_{2}$ を計算する 2 カウンタ機械を、\ref{comp:rmv-multiply}・\ref{comp:rmv-divide} の部品を使って直接作れ（元のレジスタ機械を経由しない）。
+:::
+
+::: solution
+入力は $R_{0}=2^{m_{1}}3^{m_{2}}$ である。ループ「$\mathrm{DIV}_{3}$ を行い、出口 $Y$ なら $\mathrm{MUL}_{2}$ を行ってループの先頭に戻り、出口 $N$ なら停止する（範囲の外へ）」を置けばよい。各周回で $3$ の指数が $1$ 減り $2$ の指数が $1$ 増える（\ref{comp:rmv-multiply}・\ref{comp:rmv-divide} と素因数分解の一意性）ので、$m_{2}$ 周の後に $3$ で割り切れなくなり、そのとき $R_{0}=2^{m_{1}+m_{2}}$, $R_{1}=0$ で停止する。
+:::
+
+::: problem {#comp:prob-rmv-ram-array}
+RAM で、入力 $m$（$R_{1}=m$）に対し、レジスタ $R_{10},R_{11},\dots,R_{10+m-1}$ に $1$ を書き込み、$R_{0}=m$ として停止するプログラムを書け。同じことを（間接番地指定のない）レジスタ機械で直接行えないのはなぜか。
+:::
+
+::: solution
+$R_{2}$ を番号の指し手、$R_{3}$ をゼロレジスタとして、次を置く：$\mathtt{inc}(2)$ を $10$ 個；（ループの先頭 $L$）$\mathtt{jz}(1,E)$；$\mathtt{dec}(1)$；$\mathtt{inc}(0)$；$\mathtt{inc}^{\ast}(2)$；$\mathtt{inc}(2)$；$\mathtt{goto}(L)$（$\mathtt{jz}(3,L)$）。ここで $E$ は範囲の外の番地とする。$i\le m$ に関する帰納法で、$i$ 周後に $R_{1}=m-i$, $R_{0}=i$, $R_{2}=10+i$ で、$R_{10},\dots,R_{10+i-1}$ が $1$ である。レジスタ機械のプログラムに現れるレジスタは有限個で、それ以外のレジスタは実行中変わらない（\ref{comp:register-machine} の後の注意）ので、どの一つのプログラムも、十分大きい $m$ について $R_{10+m-1}$ に書き込めない。もちろん、\ref{comp:ram-equals-rm} のとおり、すべてのレジスタの値をコード化して一つのレジスタに持たせれば、同じ情報は表せる。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 2 カウンタ定理では、元の機械の命令が 3 種類であることだけを使い、プログラムの形（構造化されているかどうか）は使っていない。素数を使ったのは、異なるレジスタの値を一つの数の中で混ざらないように保つためで、互いに素な数（たとえば $p(j)$ の代わりに、どの二つも互いに素な $2$ 以上の数の列）なら何でもよい。RAM の同値性の証明は、一歩の動きが原始再帰的であることだけを使っており、命令の種類（足し算・引き算・コピーなどの算術命令）を増やしても、一歩が原始再帰的である限りそのまま通る。
+
+**変形と一般化.** 2 カウンタ定理は、入出力の約束を変えるとすぐに成り立たなくなる繊細な結果で、チューリング完全性の定義（\ref{comp:turing-complete}）で入出力の符号化をどう許すかが問題になる典型例である。ミンスキーの原著（Minsky, *Computation: Finite and Infinite Machines*, 1967）は書誌と、2 カウンタ機械を扱っていることを二次資料で確かめた（本文は読んでいない）。RAM の計算時間の扱いについては Cook–Reckhow (1973, *J. Comput. System Sci.* 7) が、一歩の費用をレジスタの値の対数程度とする模型を論じている（書誌と要旨を確認）。
+
+**高い視点から.** 2 カウンタ定理は「記憶の量」ではなく「記憶の形」の問題である。素因数分解による符号化は、無限個の箱を一つの大きな箱に畳み込む操作で、その代わりに一回の操作に莫大な時間がかかる。RAM はその逆で、無限個の箱に番号で自由に手が届く。比喩で言えば、2 カウンタ機械は「すべての荷物を一つの巨大な数の書かれた札に変えて、札を書き換えるたびに一枚ずつ数え直す倉庫番」、RAM は「番地を書いた紙さえあればどの棚にもすぐ手が届く倉庫番」で、どちらも運べる荷物の種類は同じだが、働く速さはまったく違う。計算可能性は前者と後者を区別しないが、計算量の理論（\see{comp:page-time-complexity}）はこの違いを測る。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
