@@ -1830,3 +1830,34 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/07-functional-analysis/07-fredholm/03-index.html ― 2026-12-22 ― 選択公理の判定：有界逆写像定理の DC に可分な場合の注記
 - 04-analysis/07-functional-analysis/07-fredholm/06-exercises.html ― 2026-12-22 ― 選択公理の判定：ex-fr-ei-1 の有界逆写像定理は H²(T) の稠密な列で ZF と注記（全体の判定は引用する一般論のため維持）
 - 04-analysis/09-global-analysis/02-elliptic-hodge/06-spectral-theory.html ― 2026-12-22 ― 選択公理の判定：H^s(M;E) は稠密な列をもつので有界逆写像定理を使っても ZF と注記
+- 04-analysis/03-measure-theory/02-integration/05-radon-nikodym.html ― 2026-12-22 ― 選択公理の判定：正の部分集合の補題（meas:positive-subset.2）の証明を DC（負の部分を逐次除去）から CC（列を一度に選び、有限分割の正の原子の和 P_n と liminf で最大値をとる集合を構成）に書き換え。記法の AC 行を「CC のみ・DC は使わない」に、ハーン分解に hypcheck（CC）、ラドン–ニコディムの hypcheck に公理の項を追加
+- 04-analysis/08-probability/02-martingales/01-conditional-expectation.html ― 2026-12-22 ― 選択公理の判定：ラドン–ニコディム経由の依存を「CC・DC」から「CC のみ」に
+- 04-analysis/03-measure-theory/02-integration/09-exercises.html ― 2026-12-22 ― 選択公理の判定：記法の AC 行で、ラドン–ニコディム／条件付き期待値経由の依存を「CC・DC」から「CC のみ（DC は使わない）」に
+- 04-analysis/08-probability/03-processes/05-exercises.html ― 2026-12-22 ― 選択公理の判定：記法の AC 行で、ラドン–ニコディム／条件付き期待値経由の依存を「CC・DC」から「CC のみ（DC は使わない）」に
+- 04-analysis/08-probability/02-martingales/04-applications.html ― 2026-12-22 ― 選択公理の判定：記法の AC 行で、ラドン–ニコディム／条件付き期待値経由の依存を「CC・DC」から「CC のみ（DC は使わない）」に
+- 04-analysis/08-probability/02-martingales/05-exercises.html ― 2026-12-22 ― 選択公理の判定：記法の AC 行で、ラドン–ニコディム／条件付き期待値経由の依存を「CC・DC」から「CC のみ（DC は使わない）」に
+- 04-analysis/08-probability/02-martingales/03-convergence-theorems.html ― 2026-12-22 ― 選択公理の判定：記法の AC 行で、ラドン–ニコディム／条件付き期待値経由の依存を「CC・DC」から「CC のみ（DC は使わない）」に
+- 04-analysis/08-probability/02-martingales/02-martingales-stopping.html ― 2026-12-22 ― 選択公理の判定：記法の AC 行で、ラドン–ニコディム／条件付き期待値経由の依存を「CC・DC」から「CC のみ（DC は使わない）」に
+- 04-analysis/08-probability/04-stochastic-calculus/03-ito-formula.html ― 2026-12-22 ― 選択公理の判定：記法の AC 行で、ラドン–ニコディム／条件付き期待値経由の依存を「CC・DC」から「CC のみ（DC は使わない）」に
+- 04-analysis/08-probability/04-stochastic-calculus/06-exercises.html ― 2026-12-22 ― 選択公理の判定：記法の AC 行で、ラドン–ニコディム／条件付き期待値経由の依存を「CC・DC」から「CC のみ（DC は使わない）」に
+- 04-analysis/08-probability/04-stochastic-calculus/05-girsanov.html ― 2026-12-22 ― 選択公理の判定：記法の AC 行で、ラドン–ニコディム／条件付き期待値経由の依存を「CC・DC」から「CC のみ（DC は使わない）」に
+- 04-analysis/08-probability/04-stochastic-calculus/04-sde.html ― 2026-12-22 ― 選択公理の判定：記法の AC 行で、ラドン–ニコディム／条件付き期待値経由の依存を「CC・DC」から「CC のみ（DC は使わない）」に
+- 04-analysis/08-probability/04-stochastic-calculus/02-ito-integral.html ― 2026-12-22 ― 選択公理の判定：記法の AC 行で、ラドン–ニコディム／条件付き期待値経由の依存を「CC・DC」から「CC のみ（DC は使わない）」に
+- 04-analysis/08-probability/04-stochastic-calculus/01-continuous-martingales.html ― 2026-12-22 ― 選択公理の判定：記法の AC 行で、ラドン–ニコディム／条件付き期待値経由の依存を「CC・DC」から「CC のみ（DC は使わない）」に
+- 04-analysis/10-dynamical-systems/01-ergodic-theory/04-birkhoff.html ― 2026-12-22 ― 選択公理の判定：記法の AC 行で、ラドン–ニコディム／条件付き期待値経由の依存を「CC・DC」から「CC のみ（DC は使わない）」に
+- 04-analysis/10-dynamical-systems/01-ergodic-theory/03-mean-ergodic.html ― 2026-12-22 ― 選択公理の判定：記法の AC 行で、ラドン–ニコディム／条件付き期待値経由の依存を「CC・DC」から「CC のみ（DC は使わない）」に
+- 06-applied-mathematics/04-mathematical-economics/08-actuarial/03-ruin.html ― 2026-12-22 ― 選択公理の判定：記法の AC 行で、ラドン–ニコディム／条件付き期待値経由の依存を「CC・DC」から「CC のみ（DC は使わない）」に
+- 06-applied-mathematics/04-mathematical-economics/06-derivative-pricing/08-exercises.html ― 2026-12-22 ― 選択公理の判定：記法の AC 行で、ラドン–ニコディム／条件付き期待値経由の依存を「CC・DC」から「CC のみ（DC は使わない）」に
+- 06-applied-mathematics/04-mathematical-economics/06-derivative-pricing/06-barrier.html ― 2026-12-22 ― 選択公理の判定：記法の AC 行で、ラドン–ニコディム／条件付き期待値経由の依存を「CC・DC」から「CC のみ（DC は使わない）」に
+- 06-applied-mathematics/04-mathematical-economics/06-derivative-pricing/05-greeks-pde.html ― 2026-12-22 ― 選択公理の判定：記法の AC 行で、ラドン–ニコディム／条件付き期待値経由の依存を「CC・DC」から「CC のみ（DC は使わない）」に
+- 06-applied-mathematics/04-mathematical-economics/06-derivative-pricing/04-black-scholes.html ― 2026-12-22 ― 選択公理の判定：記法の AC 行で、ラドン–ニコディム／条件付き期待値経由の依存を「CC・DC」から「CC のみ（DC は使わない）」に
+- 06-applied-mathematics/03-statistics/02-testing/02-neyman-pearson.html ― 2026-12-22 ― 選択公理の判定：記法の AC 行で、ラドン–ニコディム／条件付き期待値経由の依存を「CC・DC」から「CC のみ（DC は使わない）」に
+- 06-applied-mathematics/03-statistics/04-bayes/01-bayes-theorem.html ― 2026-12-22 ― 選択公理の判定：記法の AC 行で、ラドン–ニコディム／条件付き期待値経由の依存を「CC・DC」から「CC のみ（DC は使わない）」に
+- 06-applied-mathematics/03-statistics/01-estimation/03-efficiency.html ― 2026-12-22 ― 選択公理の判定：記法の AC 行で、ラドン–ニコディム／条件付き期待値経由の依存を「CC・DC」から「CC のみ（DC は使わない）」に
+- 04-analysis/06-harmonic-analysis/04-groups/12-radon-haar-complements.html ― 2026-12-22 ― 選択公理の判定：ハーン分解・ラドン–ニコディム・fa:lp-dual・four:rc-variation の依存の記述を DC から CC に（ページ全体は urysohn 経由で DC のまま）
+- 04-analysis/06-harmonic-analysis/04-groups/13-measure-algebra.html ― 2026-12-22 ― 選択公理の判定：fa:lp-dual の依存を DC から CC に（ページ全体は urysohn・コーエン分解で DC のまま）
+- 04-analysis/06-harmonic-analysis/04-groups/01-radon-measures.html ― 2026-12-22 ― 選択公理の判定：新しい補題 four:rm-urysohn-zf（距離を固定 → f=max(0,1-d(x,K)/η0)、η0=½sup S；可算な開基の数え上げを固定 → 番号最小の有限和で縮小 σ を定めてウリゾーンの二進構成を選択なしに）。記法の AC 行を更新。1 の分割に hypcheck（距離化可能・第二可算なら ZF）。表現定理の hypcheck：Step 1・3〜8 と一意性 2 は距離化可能・第二可算なら ZF、Step 2 の CC は X=R でも除けない（フェファーマン＝レヴィ）ことを証明つきで追記。cc-dense：距離化可能・第二可算なら ZF。ルージン：DC は消えるが CC は残る。
+- 04-analysis/06-harmonic-analysis/04-groups/02-haar-measure.html ― 2026-12-22 ― 選択公理の判定：AC 行と hypcheck を更新（G が距離化可能・第二可算なら Step 1〜3・5 と項目 2 は ZF；項目 1・3 の CC は G=R でも除けないことを証明つきで追記）。補足にリー群の体積形式による ZF の汎関数を一文。
+- 04-analysis/06-harmonic-analysis/04-groups/12-radon-haar-complements.html ― 2026-12-22 ― 選択公理の判定：rc-lie-haar の hypcheck（J は ZF、hm.3 は DC なし・CC のみ）、記法の AC 行に一文。
+- 04-analysis/06-harmonic-analysis/04-groups/04-compact-groups.html ― 2026-12-22 ― 選択公理の判定：ピーター–ワイルの hypcheck に、距離化可能・第二可算なら Step 1・4 の DC が消えること、μ の CC は円周群でも除けないこと、Step 3 等の DC は未確認であることを追記（ページの AC 行は一般の G について正しいので変更なし）。
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/{01,03,04,05,06,07,08}-*.html ― 2026-12-22 ― 選択公理の判定：「ハール測度による平均は hm を通じて DC と CC」→「CC（G は第二可算なのでウリゾーンは rm-urysohn-zf で ZF）」。06 は ω_G の汎関数が ZF であることも追記。
