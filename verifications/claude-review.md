@@ -3397,3 +3397,5 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/08-probability/05-large-deviations/02-ldp.html ― 2026-12-22 ― 典拠の点検：未確認のまま 1 件：Dembo–Zeitouni 定理 4.3.1
 - 04-analysis/08-probability/05-large-deviations/04-cramer-multidim.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Bahadur–Zabell 書誌
 - 04-analysis/10-dynamical-systems/01-ergodic-theory/02-recurrence-ergodicity.html ― 2026-12-22 ― 典拠の点検：修正 1 件：Carathéodory 1919 の題・頁（Über den Wiederkehrsatz von Poincaré, 580–584）を JFM で確認し内容（零集合を除く再帰）を書評で確認
+- 01-foundations/03-computation/07-hyperarithmetic-theory/05-harrison.html ― 2026-12-22 ― 選択公理の判定：引用する記述集合論の結果（閉集合の射影、開集合・閉集合が解析集合であること、$E_{0}$ が解析集合で余解析集合でないこと）が ZF になったので、ボールド体の有界性定理と系の（CC）を外し、ページ全体を ZF とした（和は二つの集合についてだけ）。
+- 01-foundations/04-set-theory/10-descriptive-set-theory/04-separation-suslin.html ― 2026-12-22 ― 選択公理の判定：\ref{top:polish-image-of-nn} を従属選択公理と書いていたのを訂正（ZF）。解析集合の頁を通じた依存は可算選択公理。
