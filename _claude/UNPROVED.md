@@ -541,7 +541,7 @@
 |---|---|---|---|---|
 | 01-1 | 01 | 健全性・完全性（logic で証明）/ 01-2 A 済 定義された記号の消去 | C | **済（2026-12-22、logic:soundness への参照）** |
 | 01-3 | 01 | 保存拡大（Shoenfield）/ 01-4 C NBG・MK | C | **済（2026-12-22、set:nbg-conservative）** |
-| 01-5 | 01 | NF（Specker、Jensen、Holmes は未確認）/ 01-6 C 背理法の形式化と Con | D |  |
+| 01-5 | 01 | NF（Specker、Jensen、Holmes は未確認）/ 01-6 C 背理法の形式化と Con | D |   **01-6 は済（2026-12-22、logic:consistency-basic）** |
 | 01-7 | 01 | コンパクト性定理 | C | **済（2026-12-22、— への参照）** |
 | 01-8 | 01 | ZFC で通常の数学 | D |  |
 | 02-1 | 02 | ツェルメロの体系と V_{ω+ω} | C | **済（2026-12-22、set:zc-no-omega-plus-omega）** |
@@ -567,13 +567,13 @@
 | 07-2 | 07 | ≈ の同値類は集合でない | B | **済（2026-11-14）** |
 | 07-3 | 07 | ZF で P(ω)→ω1 の全射（10 の補足）/ 07-4 C 全射版 SB は ZF で証明不能 | B | **済（2026-12-22、set:zf-surjection-power-omega）** |
 | 07-5 | 07 | [0,1] と (0,1) | B | **済（2026-12-22、（例の中で全単射 h の検証））** |
-| 07-6 | 07 | 自由群の埋め込み | C |  |
+| 07-6 | 07 | 自由群の埋め込み | C | **済（2026-12-22、grp:free-group-universal, grp:schreier-index-formula, grp:free-rank）** |
 | 07-7 | 07 | 直観主義で SB から排中律（Pradic–Brown）/ 07-8 C H(ω1) のモデル | C |  |
 | 07-9 | 07 | デデキント有限 ⇒ 有限 は可算選択から | B | **済（2026-12-22、set:countable-choice, set:cc-dedekind-finite）** |
 | 07-10 | 07 | 07-9 は ZF で証明不能 | C | **済（2026-12-22、set:cohen-basic-properties）** |
 | 08-1 | 08 | 全射から単射は ZF で証明不能 | C | **済（2026-12-22、set:cohen-basic-properties）** |
 | 08-2 | 08 | 有限集合の冪 | B | **済（2026-12-22、set:power-finite-set）** |
-| 08-3 | 08 | 対角化の図式の解説 | C |  |
+| 08-3 | 08 | 対角化の図式の解説 | C | **済（2026-12-22、logic:fixed-point-combinator, comp:second-recursion-theorem, pt:diagonal-lemma, cat:lawver への参照）** |
 | 08-4 | 08 |  | D |  |
 | B9-1 | 09 | 結合性・分配性 | B | **済（2026-11-14）** |
 | B9-2 | 09 | Γ[κ×κ]=κ | B | **済（2026-11-14）** |
@@ -587,7 +587,7 @@
 | B10-3 | 10 | ツォルンの補題の歴史 | D |  |
 | B10-4 | 10 | DC との同値 | B | **済（2026-12-22、set:dc-maximal-or-chain）** |
 | B10-5 | 10 | テューキーの補題 | B | **済（2026-12-22、set:finite-character, set:tukey）** |
-| B10-6 | 10 | チコノフと AC・BPI | C |  |
+| B10-6 | 10 | チコノフと AC・BPI | C | **一部（2026-12-22、top:tychonoff-hausdorff, top:tychonoff-hausdorff-implies-ul, set:bpi-implies-ul, set:halpe）** |
 | B10-7 | 10 | 基底の存在 ⇒ AC | C |  |
 | B10-8 | 10 | 極大イデアル ⇒ AC | C |  |
 | B10-9 | 10 | ゲーデル・コーエン | C | **済（2026-12-22、set:con-zf-not-ac）** |
