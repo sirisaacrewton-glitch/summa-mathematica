@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>許容的な番号付けとロジャーズの同型定理 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/03-computation/03-advanced-computability/15-rogers-isomorphism.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 許容的な番号付けとロジャーズの同型定理 {#comp:page-rogers-isomorphism keywords="acceptable numbering, admissible numbering, Goedel numbering of partial computable functions, Rogers isomorphism theorem, Rogers equivalence theorem, padding lemma, recursion theorem for acceptable numberings, Myhill isomorphism theorem for numberings, non-acceptable numbering"}
+
+計算可能な部分関数を自然数で番号付けするやり方は、本サイトのレジスタ機械のコード化（\ref{comp:rm-code}）以外にもいくらでもある。チューリング機械の記述、L のプログラムの文字列、ラムダ項などを数にすれば、それぞれ別の番号付けが得られる。計算可能性理論の結果が特定のコード化によらないことを保証するのが、本ページの主題である**ロジャーズの同型定理**（\tref{comp:rogers-isomorphism}）である。万能関数が計算可能で、標準の番号付けからの計算可能な翻訳がある番号付けを**許容的**といい（\ref{comp:acceptable-numbering}）、許容的な番号付けはどの二つも、自然数の計算可能な並べ替えでそっくり移り合う。
+
+証明は二段に分かれる。まず、許容的な番号付けでも再帰定理が成り立つこと（\ref{comp:acceptable-recursion}）を使って、番号付けの間の翻訳を**単射**に取れることを示す（\ref{comp:acceptable-padding}）。次に、単射な翻訳が両向きにあれば計算可能な全単射が作れることを、マイヒルの同型定理（\tref{comp:myhill-isomorphism}）の往復論法を番号付けに一般化して示す（\ref{comp:myhill-numbering}）。最後に、万能関数が計算可能でも許容的でない番号付けの例（\ref{comp:non-acceptable-example}）を挙げる。
+
+> 資料：ロジャーズの同型定理は H. Rogers, "Gödel numberings of partial recursive functions", *Journal of Symbolic Logic* 23（1958）による（書誌と、許容的な番号付けがどの二つも計算可能同型であるという結果の帰属を二次資料で確認した。2026-12-22 確認。原論文の本文は読んでいない）。本ページの証明は、単射な翻訳を再帰定理で作り、往復論法で全単射にする標準的な筋道を本サイトで組み立てたものである。
+
+## 記法と定義の確認 {#comp:sec-ro-notation}
+
+::: notation
+- $\varphi_{e}$, $\varphi^{(k)}_{e}$ は本サイトの標準の番号付け（\ref{comp:index}）、$\Phi_{1}(e,x)\simeq\varphi_{e}(x)$ は万能関数（\ref{comp:universal-function}）、$s^{m}_{n}$ は smn 定理の関数（\tref{comp:smn}）である。$\simeq$ は部分関数としての等しさ（両辺がともに未定義か、ともに定義されて等しい）を表す。
+- 各 $e$ について $y\mapsto s^{1}_{1}(e,y)$ は単射である（\ref{comp:smn-injective}）。同じ証明で $s^{2}_{1}$ についても $(y_{1},y_{2})\mapsto s^{2}_{1}(e,y_{1},y_{2})$ が単射であることが言えるが、本ページでは $s^{1}_{1}$ の単射性しか使わない。
+- \ref{comp:parametrized-recursion}：$h\colon\N^{2}\to\N$ が全域計算可能なら、全域計算可能な $n\colon\N\to\N$ で、すべての $y$ について $\varphi_{n(y)}\simeq\varphi_{h(n(y),y)}$ となるものがある。
+- 対関数 $\pi\colon\N^{2}\to\N$ と成分 $\pi_{1},\pi_{2}$ は \ref{comp:pairing-pr} のとおり（いずれも原始再帰的）。
+- **有限集合のコード**：$u\in\N$ について $D_{u}\defeq\{j\in\N:\lfloor u/2^{j}\rfloor\text{ は奇数}\}$ とおく。$D_{u}$ は $u$ の二進展開で $1$ が立つ桁の集合で、有限集合 $F$ のコードを $\sum_{j\in F}2^{j}$ とすれば $D_{\sum_{j\in F}2^{j}}=F$ である。「$j\in D_{u}$」は $\lfloor\cdot/\cdot\rfloor$ と剰余（問題 \ref{comp:prob-pr-div}）とべきの合成なので原始再帰的に判定できる。
+- **選択公理**：メタ理論での議論に選択公理は使わない（扱う対象は自然数とその符号で、選ぶものはすべて最小の番号などで一意に定まる）。
+:::
+
+## 許容的な番号付け {#comp:sec-ro-acceptable}
+
+::: definition 許容的な番号付け {#comp:acceptable-numbering keywords="numbering of partial functions, acceptable numbering, admissible numbering, Goedel numbering, translation function" index="番号付け（部分関数の）|ばんごうづけぶぶんかんすうの, 許容的な番号付け|きょようてきなばんごうづけ, 受理可能な番号付け|じゅりかのうなばんごうづけ, 翻訳関数|ほんやくかんすう"}
+1. 一変数の部分関数の列 $\psi=(\psi_{e})_{e\in\N}$（$\psi_{e}\colon\N\rightharpoonup\N$）を**番号付け**という。$e$ を $\psi_{e}$ の **$\psi$ 指数**という。
+2. 番号付け $\psi$ が**計算可能な万能関数をもつ**とは、$(e,x)\mapsto\psi_{e}(x)$ が計算可能な部分関数であることをいう。
+3. 番号付け $\psi,\psi'$ について、全域計算可能な $c$ で、すべての $e$ について $\psi'_{c(e)}\simeq\psi_{e}$ となるものを **$\psi$ から $\psi'$ への翻訳**という。
+4. 番号付け $\psi$ が**許容的**であるとは、計算可能な万能関数をもち、標準の番号付け $\varphi$ から $\psi$ への翻訳があることをいう。
+:::
+
+::: intuition
+番号付けとは、関数に背番号を振ることである。許容的とは、背番号から関数を実際に計算でき（万能関数）、しかも標準のプログラムを与えられたらその関数の背番号を計算で求められる（翻訳）ことをいう。
+:::
+
+計算可能な万能関数をもつ番号付けの $\psi_{e}$ はどれも計算可能な部分関数であり（$x\mapsto\psi_{e}(x)$ は万能関数の第一引数を固定したもの）、$\varphi$ からの翻訳 $c$ があれば、計算可能な部分関数 $\varphi_{e}$ はどれも $\psi_{c(e)}$ として現れる。したがって許容的な番号付けは、一変数の計算可能な部分関数をちょうど全部（重複を許して）並べたものである。
+
+::: proposition 許容性の言い換え {#comp:acceptable-smn keywords="acceptable iff universal and smn property; the standard numbering is acceptable" index="許容性と smn 性|きょようせいとえすえむえぬせい"}
+計算可能な万能関数をもつ番号付け $\psi$ について、次が成り立つ。
+1. $\psi$ が許容的であることと、次の **smn 性**をもつことは同値である：二変数の計算可能な部分関数 $\theta$ ごとに、全域計算可能な $t$ で、すべての $y,x$ について $\psi_{t(y)}(x)\simeq\theta(y,x)$ となるものがある。
+2. 標準の番号付け $\varphi$ は許容的である。
+:::
+
+::: proof
+**1（⇒）.** $c$ を $\varphi$ から $\psi$ への翻訳とする。$\theta$ は計算可能なので、ある $p$ で $\theta\simeq\varphi^{(2)}_{p}$ である（\ref{comp:index}）。$t(y)\defeq c(s^{1}_{1}(p,y))$ とおくと $t$ は全域計算可能であり、\ref{comp:smn} から次が成り立つ。
+$$
+\psi_{t(y)}(x)\simeq\varphi_{s^{1}_{1}(p,y)}(x)\simeq\varphi^{(2)}_{p}(y,x)\simeq\theta(y,x).
+$$
+よって smn 性が成り立つ。
+
+**1（⇐）.** $\theta(e,x)\defeq\Phi_{1}(e,x)\simeq\varphi_{e}(x)$ は計算可能である（\ref{comp:universal-function}）。smn 性からとれる $t$ は $\psi_{t(e)}\simeq\varphi_{e}$ をみたすので、$\varphi$ から $\psi$ への翻訳である。万能関数は仮定にあるので、$\psi$ は許容的である。
+
+**2.** $\varphi$ の万能関数 $\Phi_{1}$ は計算可能であり（\ref{comp:universal-function}）、恒等写像が $\varphi$ から $\varphi$ への翻訳である。
+:::
+
+\see{comp:page-universal-smn}では、許容的な番号付けを「万能関数が計算可能で smn 定理が成り立つもの」と紹介した。\ref{comp:acceptable-smn.1} により、それは本ページの定義と同じものである。
+
+## 単射な翻訳 {#comp:sec-ro-injective}
+
+::: lemma 標準の番号付けへの単射な翻訳 {#comp:acceptable-to-standard keywords="injective translation into the standard numbering" index="標準の番号付けへの翻訳|ひょうじゅんのばんごうづけへのほんやく"}
+計算可能な万能関数をもつ番号付け $\psi$ について、$\psi$ から $\varphi$ への単射な翻訳 $\tau$ がある。すなわち $\tau$ は全域計算可能な単射で、すべての $i$ について $\varphi_{\tau(i)}\simeq\psi_{i}$ である。
+:::
+
+::: proof
+$(i,x)\mapsto\psi_{i}(x)$ は計算可能なので、ある $q$ で $\varphi^{(2)}_{q}(i,x)\simeq\psi_{i}(x)$ である。$\tau(i)\defeq s^{1}_{1}(q,i)$ とおくと、\ref{comp:smn} から $\varphi_{\tau(i)}(x)\simeq\varphi^{(2)}_{q}(i,x)\simeq\psi_{i}(x)$ である。$\tau$ は原始再帰的で、\ref{comp:smn-injective} から単射である。
+:::
+
+::: lemma 許容的な番号付けの再帰定理 {#comp:acceptable-recursion keywords="recursion theorem with parameters for acceptable numberings" index="再帰定理（許容的な番号付けの）|さいきていりきょようてきなばんごうづけの"}
+$\psi$ を許容的な番号付けとする。$H\colon\N^{2}\to\N$ が全域計算可能なら、全域計算可能な $N\colon\N\to\N$ で、すべての $y$ について $\psi_{N(y)}\simeq\psi_{H(N(y),y)}$ となるものがある。
+:::
+
+::: proof
+$c$ を $\varphi$ から $\psi$ への翻訳、$\tau$ を \ref{comp:acceptable-to-standard} の $\psi$ から $\varphi$ への翻訳とする。$h(m,y)\defeq\tau(H(c(m),y))$ は全域計算可能なので、\ref{comp:parametrized-recursion} から、全域計算可能な $n$ で $\varphi_{n(y)}\simeq\varphi_{h(n(y),y)}$ となるものがある。$N(y)\defeq c(n(y))$ とおく。$N$ は全域計算可能であり、翻訳の性質から次が成り立つ。
+$$
+\psi_{N(y)}\simeq\varphi_{n(y)}\simeq\varphi_{\tau(H(c(n(y)),y))}\simeq\psi_{H(c(n(y)),y)}=\psi_{H(N(y),y)}.
+$$
+最初の $\simeq$ は $c$ が翻訳であること、最後の $\simeq$ は $\tau$ が翻訳であることによる。
+:::
+
+::: lemma 許容的な番号付けへの単射な翻訳 {#comp:acceptable-padding keywords="padding lemma for acceptable numberings: injective translation from the standard numbering" index="単射な翻訳（許容的な番号付けへの）|たんしゃなほんやくきょようてきなばんごうづけへの, 詰め物の補題|つめもののほだい"}
+$\psi$ を許容的な番号付けとする。$\varphi$ から $\psi$ への単射な翻訳 $c^{\ast}$ がある。すなわち $c^{\ast}$ は全域計算可能な単射で、すべての $e$ について $\psi_{c^{\ast}(e)}\simeq\varphi_{e}$ である。
+:::
+
+::: intuition
+許容的な番号付けでは、与えられた関数の背番号を、すでに使った有限個の背番号を避けて計算で選び直せる。避けるべき背番号に当たってしまう場合には、自分が別の関数になるように作っておくのが要点である。
+:::
+
+::: proof
+$\mathrm{c}_{k}$ を値がつねに $k$ の定数関数とする。
+
+**Step 1（自分を見る関数）.** 【主張：全域計算可能な $H\colon\N^{2}\to\N$ で、$y=\pi(e,\pi(k,u))$ と書くとき、すべての $n,x$ について、$n\in D_{u}$ なら $\psi_{H(n,y)}(x)\simeq k$、$n\notin D_{u}$ なら $\psi_{H(n,y)}(x)\simeq\varphi_{e}(x)$ となるものがある】 部分関数 $\theta(z,x)$ を、$n\defeq\pi_{1}(z)$, $y\defeq\pi_{2}(z)$, $e\defeq\pi_{1}(y)$, $k\defeq\pi_{1}(\pi_{2}(y))$, $u\defeq\pi_{2}(\pi_{2}(y))$ として、$n\in D_{u}$ なら $k$、そうでなければ $\Phi_{1}(e,x)$ と定める。「$n\in D_{u}$」は原始再帰的に判定でき、$\Phi_{1}$ は計算可能なので、$\theta$ は計算可能である。$\psi$ は許容的なので、\ref{comp:acceptable-smn.1} の smn 性から全域計算可能な $t$ で $\psi_{t(z)}(x)\simeq\theta(z,x)$ となるものがある。$H(n,y)\defeq t(\pi(n,y))$ とおけばよい。
+
+**Step 2（不動点）.** 【主張：全域計算可能な $N$ で、$y=\pi(e,\pi(k,u))$ と書くとき、$N(y)\in D_{u}$ なら $\psi_{N(y)}=\mathrm{c}_{k}$、$N(y)\notin D_{u}$ なら $\psi_{N(y)}\simeq\varphi_{e}$ となるものがある】 Step 1 の $H$ に \ref{comp:acceptable-recursion} を使って、$\psi_{N(y)}\simeq\psi_{H(N(y),y)}$ となる全域計算可能な $N$ をとる。Step 1 の $H$ の性質を $n\defeq N(y)$ に使えば主張が従う。
+
+**Step 3（避けられる定数）.** 【主張：$\mathrm{c}_{k}\notin\{\psi_{j}:j\in D_{u}\}$ なら $N(\pi(e,\pi(k,u)))\notin D_{u}$ である。とくに $D_{u}$ の元が $m$ 個以下なら、$k\le m$ で $N(\pi(e,\pi(k,u)))\notin D_{u}$ となるものがある】 $n\defeq N(\pi(e,\pi(k,u)))$ とおく。$n\in D_{u}$ と仮定すると、Step 2 から $\psi_{n}=\mathrm{c}_{k}$ であり、$n\in D_{u}$ なので $\mathrm{c}_{k}\in\{\psi_{j}:j\in D_{u}\}$ となって仮定に反する。ゆえに $n\notin D_{u}$ である。後半について、$\{\psi_{j}:j\in D_{u}\}$ は $m$ 個以下の関数からなり、$\mathrm{c}_{0},\dots,\mathrm{c}_{m}$ は値が異なるので相異なる $m+1$ 個の関数である。よってこのうち少なくとも一つ $\mathrm{c}_{k}$（$k\le m$）は $\{\psi_{j}:j\in D_{u}\}$ に属さず、前半からその $k$ について $N(\pi(e,\pi(k,u)))\notin D_{u}$ となる。
+
+**Step 4（$c^{\ast}$ の構成）.** 【主張：次で定める $c^{\ast}$ は全域計算可能な単射で、$\psi_{c^{\ast}(e)}\simeq\varphi_{e}$ である】 $c^{\ast}(0),\dots,c^{\ast}(e-1)$ が定まったとして、$u_{e}\defeq\sum_{i<e}2^{c^{\ast}(i)}$ とおく（$D_{u_{e}}=\{c^{\ast}(0),\dots,c^{\ast}(e-1)\}$ で、元は $e$ 個以下）。$k_{e}$ を、$N(\pi(e,\pi(k,u_{e})))\notin D_{u_{e}}$ となる $k\le e$ のうち最小のものとし、$c^{\ast}(e)\defeq N(\pi(e,\pi(k_{e},u_{e})))$ と定める。
+- $k_{e}$ は存在する：Step 3 を $m\defeq e$ として使う。
+- $c^{\ast}$ は全域計算可能である：各段で行うのは $N$ の有限回の計算と、「$\cdot\in D_{u_{e}}$」の有限回の判定（$k\le e$ の範囲の有界な探索）であり、それまでの値から次の値を求める手続きは必ず止まる。
+- $c^{\ast}$ は単射である：$c^{\ast}(e)\notin D_{u_{e}}=\{c^{\ast}(0),\dots,c^{\ast}(e-1)\}$ だからである。
+- $\psi_{c^{\ast}(e)}\simeq\varphi_{e}$ である：$c^{\ast}(e)\notin D_{u_{e}}$ なので、Step 2 の後半の場合にあたる。
+
+::: hypcheck
+- **$\psi$ の smn 性（許容性）**：Step 1 で、自分の番号 $n$ を見て振る舞いを変える関数の $\psi$ 指数を一様に得るのに使った。
+- **再帰定理**：Step 2 で、その関数の $\psi$ 指数として自分自身の番号 $N(y)$ を使えるようにした（\ref{comp:acceptable-recursion} は $\psi$ の許容性から標準の番号付けの再帰定理を移したもの）。
+- **定数関数が十分にあること**：Step 3 の鳩の巣論法で使った。避けるべき番号が $m$ 個なら、候補を $m+1$ 個用意すれば、どれか一つは避けるべき番号の関数と異なる。どの候補が当たりかは分からないが、当たりの候補では必ず $D_{u}$ の外の番号が得られ、「$D_{u}$ の外か」は判定できるので、探索で当たりを見つけられる。
+- **$\psi$ の関数が等しいかの判定は使っていない**：$\psi_{j}=\mathrm{c}_{k}$ かどうかは一般に決定できないが、証明で判定するのは有限集合への所属だけである。
+:::
+:::
+
+::: corollary 許容的な番号付けでの指数の多さ {#comp:acceptable-infinite-indices keywords="in an acceptable numbering every partial computable function has infinitely many indices" index="指数の多さ（許容的な番号付けの）|しすうのおおさきょようてきなばんごうづけの"}
+許容的な番号付け $\psi$ では、どの計算可能な部分関数も無限個の $\psi$ 指数をもつ。さらに、$\psi_{i}$ の相異なる $\psi$ 指数の列を $i$ から計算で求められる。
+:::
+
+::: proof
+$\psi_{i}$ を一つとる。$(i,y,x)\mapsto\psi_{i}(x)$ は計算可能なので、ある $q$ で $\varphi^{(3)}_{q}(i,y,x)\simeq\psi_{i}(x)$ である。$r(i,y)\defeq s^{1}_{1}(s^{1}_{2}(q,i),y)$ とおくと、\ref{comp:smn} を二回使って $\varphi_{r(i,y)}(x)\simeq\varphi^{(2)}_{s^{1}_{2}(q,i)}(y,x)\simeq\varphi^{(3)}_{q}(i,y,x)\simeq\psi_{i}(x)$ である。\ref{comp:smn-injective} から $y\mapsto r(i,y)$ は単射である。\ref{comp:acceptable-padding} の $c^{\ast}$ について $y\mapsto c^{\ast}(r(i,y))$ は単射の合成で単射であり、$\psi_{c^{\ast}(r(i,y))}\simeq\varphi_{r(i,y)}\simeq\psi_{i}$ である。よって $c^{\ast}(r(i,0)),c^{\ast}(r(i,1)),\dots$ は $\psi_{i}$ の相異なる $\psi$ 指数の計算可能な列である。
+:::
+
+## 番号付けのマイヒルの定理 {#comp:sec-ro-myhill}
+
+マイヒルの同型定理（\tref{comp:myhill-isomorphism}）は、集合 $A$, $B$ の特性関数 $\chi_{A}$, $\chi_{B}$ について「$\chi_{B}(f(x))=\chi_{A}(x)$ となる単射な $f$ と、$\chi_{A}(g(y))=\chi_{B}(y)$ となる単射な $g$ があれば、$\chi_{B}(\pi(x))=\chi_{A}(x)$ となる計算可能な全単射 $\pi$ がある」と言い換えられる。その証明は、値が $\{0,1\}$ に入ることを使っていない。そこで、任意の集合 $S$ への写像について同じ形で述べ直す。
+
+::: theorem 番号付けのマイヒルの定理 {#comp:myhill-numbering keywords="Myhill isomorphism theorem for maps into an arbitrary set; back-and-forth with injective translations" index="マイヒルの定理（番号付けの）|まいひるのていりばんごうづけの, 往復論法（計算可能な）|おうふくろんぽうけいさんかのうな"}
+$S$ を集合とし、$\alpha,\beta\colon\N\to S$ を写像とする。全域計算可能な単射 $f,g\colon\N\to\N$ で、すべての $x,y$ について
+$$
+\beta(f(x))=\alpha(x),\qquad\alpha(g(y))=\beta(y)
+$$
+となるものがあるとする。このとき計算可能な全単射 $\pi\colon\N\to\N$ で、すべての $x$ について $\beta(\pi(x))=\alpha(x)$ となるものがある。
+:::
+
+::: intuition
+二つの番号付けの間に、同じものを指す番号へ移す単射な計算可能写像が両向きにあれば、同じものを指す番号どうしを一対一に対応させる計算可能な並べ替えが作れる。何を指しているかを見分ける必要はない。
+:::
+
+::: proof
+有限個の組 $(x,y)$ の集合で、どの $x$ もどの $y$ も高々一度しか現れないものを**有限部分単射**といい、その組がすべて $\alpha(x)=\beta(y)$ をみたすとき**整合的**という。有限部分単射は組の有限列として自然数でコードでき、「$x$ が定義域にあるか」「$y$ が値域にあるか」と、そのときの相手の元は計算で求まる。整合的な有限部分単射 $\pi_{0}\defeq\emptyset\subseteq\pi_{1}\subseteq\pi_{2}\subseteq\cdots$ を次のように作る。
+
+**行き（段 $2s+1$）.** $s$ が $\pi_{2s}$ の定義域にあれば $\pi_{2s+1}\defeq\pi_{2s}$ とする。そうでなければ $x_{0}\defeq s$, $y_{0}\defeq f(x_{0})$ とし、$y_{i}$ が $\pi_{2s}$ の値域にある間は、$\pi_{2s}(x_{i+1})=y_{i}$ となる $x_{i+1}$ をとって $y_{i+1}\defeq f(x_{i+1})$ とおく。$y_{k}$ が値域にない最初の $k$ で止め、$\pi_{2s+1}\defeq\pi_{2s}\cup\{(s,y_{k})\}$ とする。
+
+**Step 1.** 【主張：行きの手続きは止まり、$\pi_{2s+1}$ は整合的な有限部分単射である】 $x_{0}=s$ は定義域になく、$x_{i}$（$i\ge1$）は定義域にある。$1\le i<j$ で $x_{i}=x_{j}$ と仮定すると、$y_{i-1}=\pi_{2s}(x_{i})=\pi_{2s}(x_{j})=y_{j-1}$、すなわち $f(x_{i-1})=f(x_{j-1})$ であり、$f$ の単射性から $x_{i-1}=x_{j-1}$ となる。これを $i$ 回繰り返すと $x_{0}=x_{j-i}$ となるが、$j-i\ge1$ なので $x_{j-i}$ は定義域にあり、$x_{0}$ が定義域にないことに反する。ゆえに $x_{1},x_{2},\dots$ は有限な定義域の相異なる元であり、列は定義域の元の個数以下の段で止まる。止まったとき $s$ は定義域になく $y_{k}$ は値域にないので、$\pi_{2s+1}$ は有限部分単射である。整合性については、$\pi_{2s}$ の整合性（$\alpha(x_{i+1})=\beta(\pi_{2s}(x_{i+1}))=\beta(y_{i})$）と $f$ の性質（$\beta(y_{i})=\beta(f(x_{i}))=\alpha(x_{i})$）から
+$$
+\alpha(s)=\alpha(x_{0})=\beta(y_{0})=\alpha(x_{1})=\beta(y_{1})=\cdots=\beta(y_{k})
+$$
+が成り立つので、加えた組 $(s,y_{k})$ も整合的である。
+
+**帰り（段 $2s+2$）.** $s$ が $\pi_{2s+1}$ の値域にあれば $\pi_{2s+2}\defeq\pi_{2s+1}$ とする。そうでなければ $y_{0}\defeq s$, $x_{0}\defeq g(y_{0})$ とし、$x_{i}$ が $\pi_{2s+1}$ の定義域にある間は $y_{i+1}\defeq\pi_{2s+1}(x_{i})$, $x_{i+1}\defeq g(y_{i+1})$ とおく。$x_{k}$ が定義域にない最初の $k$ で止め、$\pi_{2s+2}\defeq\pi_{2s+1}\cup\{(x_{k},s)\}$ とする。
+
+**Step 2.** 【主張：帰りの手続きは止まり、$\pi_{2s+2}$ は整合的な有限部分単射である】 Step 1 で、$(\alpha,f,\pi_{2s})$ を $(\beta,g,\pi_{2s+1}^{-1})$ に、定義域と値域を入れ替えた議論である。具体的には、$y_{0}=s$ は値域になく、$y_{i}$（$i\ge1$）は値域にある。$1\le i<j$ で $y_{i}=y_{j}$ なら $x_{i-1}=x_{j-1}$、すなわち $g(y_{i-1})=g(y_{j-1})$ で、$g$ の単射性から $y_{i-1}=y_{j-1}$ となり、繰り返して $y_{0}=y_{j-i}$ が値域にあることになって矛盾する。よって列は止まる。整合性は $\beta(y_{i})=\alpha(g(y_{i}))=\alpha(x_{i})$ と $\alpha(x_{i})=\beta(\pi_{2s+1}(x_{i}))=\beta(y_{i+1})$ から、次のように従う。
+$$
+\beta(s)=\beta(y_{0})=\alpha(x_{0})=\beta(y_{1})=\alpha(x_{1})=\cdots=\alpha(x_{k}).
+$$
+したがって加えた組 $(x_{k},s)$ も整合的である。
+
+**Step 3.** 【主張：$\pi\defeq\bigcup_{s}\pi_{s}$ は計算可能な全単射で、$\beta(\pi(x))=\alpha(x)$ である】 $\pi_{s}$ は増加列で、どれも有限部分単射なので、和 $\pi$ も部分単射である。段 $2s+1$ の後には $s$ が定義域に、段 $2s+2$ の後には $s$ が値域にあるので、$\pi$ は $\N$ 全体で定義された全射である。$\pi(x)$ は構成を段 $2x+1$ まで実行して表を調べれば求まり、各段は Step 1・Step 2 により必ず止まる手続きなので、$\pi$ は計算可能である。各組の整合性から $\beta(\pi(x))=\alpha(x)$ である。
+
+::: hypcheck
+- **$f,g$ の単射性**：Step 1・Step 2 で、往復の列が同じ点に戻らず、したがって止まることに使った。
+- **$f,g$ が両向きにあること**：行きで定義域を、帰りで値域を埋めるのに使った（Step 3 の全単射性）。
+- **$f,g$ の計算可能性**：Step 3 で $\pi$ が計算可能になることに使った。
+- **$S$ や $\alpha,\beta$ についての効果性は使っていない**：構成の中で $\alpha(x)=\beta(y)$ かどうかを判定することは一度もない。整合性は、$f,g$ と既にある組の性質から証明の中で導かれるだけである。$S=\{0,1\}$, $\alpha=\chi_{A}$, $\beta=\chi_{B}$ とすれば \ref{comp:myhill-isomorphism} になる。
+:::
+:::
+
+## ロジャーズの同型定理 {#comp:sec-ro-rogers}
+
+::: theorem ロジャーズの同型定理 {#comp:rogers-isomorphism keywords="Rogers isomorphism theorem: any two acceptable numberings are computably isomorphic" index="ロジャーズの同型定理|ろじゃーずのどうけいていり, ロジャーズの同値定理|ろじゃーずのどうちていり" refname="ロジャーズの同型定理"}
+$\psi,\psi'$ を許容的な番号付けとする。計算可能な全単射 $\pi\colon\N\to\N$ で、すべての $e$ について $\psi'_{\pi(e)}\simeq\psi_{e}$ となるものがある。
+:::
+
+::: intuition
+計算可能な関数への番号の振り方は、許容的でありさえすれば、どの二つも番号の計算可能な並べ替えにすぎない。だから計算可能性理論の結果は、どの合理的なプログラミング言語でプログラムを数にしたかによらない。
+:::
+
+::: proof
+**Step 1（両向きの単射な翻訳）.** 【主張：全域計算可能な単射 $f,g$ で、すべての $i,j$ について $\psi'_{f(i)}\simeq\psi_{i}$, $\psi_{g(j)}\simeq\psi'_{j}$ となるものがある】 $\psi,\psi'$ は計算可能な万能関数をもつので、\ref{comp:acceptable-to-standard} から単射な翻訳 $\tau$（$\psi$ から $\varphi$ へ）と $\tau'$（$\psi'$ から $\varphi$ へ）がある。$\psi,\psi'$ は許容的なので、\ref{comp:acceptable-padding} から単射な翻訳 $c^{\ast}$（$\varphi$ から $\psi$ へ）と $c'^{\ast}$（$\varphi$ から $\psi'$ へ）がある。$f\defeq c'^{\ast}\circ\tau$, $g\defeq c^{\ast}\circ\tau'$ とおくと、どちらも全域計算可能な単射の合成なので全域計算可能な単射であり、次が成り立つ。
+$$
+\psi'_{f(i)}\simeq\varphi_{\tau(i)}\simeq\psi_{i},\qquad\psi_{g(j)}\simeq\varphi_{\tau'(j)}\simeq\psi'_{j}.
+$$
+
+**Step 2（往復）.** 【主張：求める $\pi$ がある】 $S$ を一変数の部分関数 $\N\rightharpoonup\N$ 全体の集合とし、$\alpha(e)\defeq\psi_{e}$, $\beta(e)\defeq\psi'_{e}$ とおく。Step 1 は $\beta(f(i))=\alpha(i)$, $\alpha(g(j))=\beta(j)$ を意味する。\ref{comp:myhill-numbering} から、計算可能な全単射 $\pi$ で $\beta(\pi(e))=\alpha(e)$、すなわち $\psi'_{\pi(e)}\simeq\psi_{e}$ となるものがある。
+
+::: hypcheck
+- **計算可能な万能関数**：Step 1 で $\psi$ から $\varphi$ への単射な翻訳を smn 定理で作るのに使った（\ref{comp:acceptable-to-standard}）。
+- **$\varphi$ からの翻訳（許容性の後半）**：Step 1 で、単射な翻訳 $c^{\ast}$, $c'^{\ast}$ を再帰定理で作るのに使った（\ref{comp:acceptable-padding}）。翻訳がない番号付けでは結論は成り立たない（\ref{comp:non-acceptable-example}）。
+- **単射性**：Step 2 で使う \ref{comp:myhill-numbering} の前提である。翻訳が単射でなければ往復は止まらないことがある。単射な翻訳を得るところ（詰め物）が証明の本当の中身で、往復そのものはマイヒルの同型定理と同じである。
+- **関数の等しさの判定は使っていない**：$\psi_{e}\simeq\psi'_{e'}$ は一般に決定できないが、往復の構成はそれを判定しない。
+:::
+:::
+
+::: corollary 許容性の特徴づけ {#comp:acceptable-iff-isomorphic keywords="a numbering is acceptable iff it is computably isomorphic to the standard numbering" index="許容性の特徴づけ|きょようせいのとくちょうづけ"}
+番号付け $\psi$ について、次は同値である。
+1. $\psi$ は許容的である。
+2. 計算可能な全単射 $\pi\colon\N\to\N$ で、すべての $e$ について $\psi_{e}\simeq\varphi_{\pi(e)}$ となるものがある。
+:::
+
+::: proof
+**1 ⇒ 2.** $\varphi$ は許容的なので（\ref{comp:acceptable-smn.2}）、\ref{comp:rogers-isomorphism} を $\psi'\defeq\varphi$ として使えばよい。
+
+**2 ⇒ 1.** $\psi_{e}(x)\simeq\Phi_{1}(\pi(e),x)$ は計算可能な関数の合成なので、$\psi$ は計算可能な万能関数をもつ。$\pi$ は全単射なので、$\pi^{-1}(e)=\mu i\,[\pi(i)=e]$ は必ず止まる探索で計算でき、全域計算可能である。$\psi_{\pi^{-1}(e)}\simeq\varphi_{\pi(\pi^{-1}(e))}=\varphi_{e}$ なので、$\pi^{-1}$ は $\varphi$ から $\psi$ への翻訳である。よって $\psi$ は許容的である。
+:::
+
+## 許容的でない番号付け {#comp:sec-ro-nonacceptable}
+
+計算可能な万能関数をもち、計算可能な部分関数をすべて並べる番号付けでも、許容的とは限らない。
+
+::: proposition 許容的でない番号付けの例 {#comp:non-acceptable-example keywords="a numbering with a computable universal function listing all partial computable functions that is not acceptable" index="許容的でない番号付け|きょようてきでないばんごうづけ"}
+番号付け $\psi$ を次で定める（$z,j\in\N$, $x\ge1$）。
+$$
+\begin{aligned}
+&\psi_{2z}(0)\uparrow, && \psi_{2z}(x)\simeq\varphi_{z}(x),\\
+&\psi_{2\pi(z,j)+1}(0)=j, && \psi_{2\pi(z,j)+1}(x)\simeq\varphi_{z}(x).
+\end{aligned}
+$$
+このとき次が成り立つ。
+1. $\psi$ は計算可能な万能関数をもち、一変数の計算可能な部分関数はすべてある $\psi_{e}$ として現れる。
+2. $\{e:\psi_{e}(0)\downarrow\}$ は奇数全体であり、決定可能である。
+3. $\psi$ は許容的でない。
+:::
+
+::: proof
+**1.** $\psi_{e}(x)$ は、$e$ の偶奇と $x=0$ かどうかで場合分けし、$\Phi_{1}$ と $\pi_{1},\pi_{2}$ を使えば計算できる（$e$ が奇数なら $\pi_{1}(\lfloor e/2\rfloor)$ が $z$、$\pi_{2}(\lfloor e/2\rfloor)$ が $j$）。よって万能関数は計算可能である。計算可能な部分関数 $\theta$ をとり、$\theta=\varphi_{z}$ となる $z$ をとる（\ref{comp:index}）。$\theta(0)\uparrow$ なら $\theta=\psi_{2z}$ であり、$\theta(0)=j$ なら $\theta=\psi_{2\pi(z,j)+1}$ である。
+
+**2.** 定義から $\psi_{e}(0)$ は、$e$ が偶数なら未定義、奇数なら定義される。
+
+**3.** $\psi$ が許容的と仮定すると、\ref{comp:acceptable-iff-isomorphic} から計算可能な全単射 $\pi'$ で $\psi_{e}\simeq\varphi_{\pi'(e)}$ となるものがある。このとき $\varphi_{i}(0)\downarrow\iff\psi_{\pi'^{-1}(i)}(0)\downarrow\iff\pi'^{-1}(i)$ は奇数、が成り立つ。$\pi'^{-1}$ は計算可能（\ref{comp:acceptable-iff-isomorphic} の証明と同じ探索）なので、$\{i:\varphi_{i}(0)\downarrow\}$ は決定可能になる。ところが $\mathcal{C}\defeq\{\theta:\theta(0)\downarrow\}$ は定数関数 $\mathrm{c}_{0}$ を含み、どこでも未定義の関数を含まないので、空でなく計算可能な部分関数全体でもない。\ref{comp:rice-index} から $\{i:\varphi_{i}\in\mathcal{C}\}$ は決定不能であり、矛盾する。
+:::
+
+この例では、$\psi$ の smn 性（\ref{comp:acceptable-smn.1}）が成り立たない。実際、許容的な番号付けではライスの定理が成り立つ（\ref{comp:acceptable-iff-isomorphic} で標準の番号付けに移せばよい）が、この $\psi$ では「$0$ で定義される」という自明でない性質の指数集合が決定可能である。
+
+## 問題 {#comp:sec-ro-problems}
+
+::: problem {#comp:prob-ro-rice}
+$\psi$ を許容的な番号付けとし、$\mathcal{C}$ を一変数の計算可能な部分関数の集合で、空でなく計算可能な部分関数全体でもないものとする。$\{e:\psi_{e}\in\mathcal{C}\}$ は決定不能であることを示せ。
+:::
+
+::: solution
+\ref{comp:acceptable-iff-isomorphic} から、計算可能な全単射 $\pi$ で $\psi_{e}\simeq\varphi_{\pi(e)}$ となるものがある。$\pi^{-1}(i)=\mu e\,[\pi(e)=i]$ も全域計算可能である。$J\defeq\{e:\psi_{e}\in\mathcal{C}\}$ が決定可能と仮定する。$i\in\{i:\varphi_{i}\in\mathcal{C}\}\iff\varphi_{\pi(\pi^{-1}(i))}\in\mathcal{C}\iff\psi_{\pi^{-1}(i)}\in\mathcal{C}\iff\pi^{-1}(i)\in J$ が成り立つので、$\{i:\varphi_{i}\in\mathcal{C}\}$ は「$\pi^{-1}(i)$ を計算して $J$ に属するかを判定する」手続きで決定できる。これは \ref{comp:rice-index} に反する。よって $J$ は決定不能である。
+:::
+
+::: problem {#comp:prob-ro-translation-not-injective}
+許容的な番号付け $\psi$ と、$\varphi$ から $\psi$ への翻訳 $c$ で単射でないものの例を挙げよ。また、そのような $c$ があっても \ref{comp:acceptable-padding} とは矛盾しないことを説明せよ。
+:::
+
+::: solution
+$\psi\defeq\varphi$ とする（\ref{comp:acceptable-smn.2}）。$e_{0}$ を、どこでも未定義の関数 $\varphi_{e_{0}}$ の指数とし、$\varphi_{e'}=\varphi_{e_{0}}$ となる $e'\neq e_{0}$ を一つとる（\ref{comp:acceptable-infinite-indices} を $\psi=\varphi$ に使えば存在する）。そのうえで
+$$
+c(e)\defeq\begin{cases}e_{0}&(e=e'),\\ e&(e\neq e')\end{cases}
+$$
+とおく。$c$ は全域計算可能であり、$\varphi_{c(e')}=\varphi_{e_{0}}=\varphi_{e'}$、$e\ne e'$ では $\varphi_{c(e)}=\varphi_{e}$ なので翻訳である。$c(e')=e_{0}=c(e_{0})$ かつ $e'\neq e_{0}$ なので単射でない。\ref{comp:acceptable-padding} は「単射な翻訳が**ある**」ことを主張するだけで、すべての翻訳が単射であるとは主張しないので、矛盾しない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 許容性の定義の「翻訳」は、\ref{comp:acceptable-smn.1} により smn 性に置き換えてよく、また \ref{comp:acceptable-iff-isomorphic} により「標準の番号付けと計算可能同型」に置き換えてもよい。標準の番号付け $\varphi$ の選び方も本質的でない：本ページで $\varphi$ について使ったのは、万能関数が計算可能であること（\ref{comp:universal-function}）、smn 関数 $s^{1}_{1}$ が第二引数について単射であること（\ref{comp:smn-injective}）、\tref{comp:parametrized-recursion} だけである。どれかの許容的な番号付けを標準として選び直しても、\ref{comp:acceptable-padding} を使えば単射な smn 関数が得られるので、同じ理論ができる。番号付けのマイヒルの定理（\ref{comp:myhill-numbering}）では、行き先の集合 $S$ について何も仮定していない。
+
+**変形と一般化.** 同じ論法は、計算可能な部分関数だけでなく、認識可能な集合 $W_{e}$ の番号付けにも使える（ここでは証明しない）。逆に、許容的でない番号付けには極端なものもある。各計算可能な部分関数がちょうど一度だけ現れ、万能関数が計算可能な番号付け（フリードバーグの番号付け）が存在することが、R. M. Friedberg, "Three theorems on recursive enumeration", *Journal of Symbolic Logic* 23（1958）で示された（書誌と結果の要旨を二次資料で確認した。2026-12-22 確認。原論文の本文は読んでいない）。ここでは証明しない。\ref{comp:acceptable-infinite-indices} から、そのような番号付けは許容的でない。本ページの \ref{comp:non-acceptable-example} は、それよりずっと簡単に作れる許容的でない例である。
+
+**高い視点から.** 番号付けを「関数の集合 $S$ への全射 $\N\to S$」と見ると、計算可能な翻訳は番号付けの間の射であり、ロジャーズの同型定理は、許容的な番号付けがこの意味で互いに同型な一つの対象を成すことを述べる。比喩で言えば、世界中の図書館がそれぞれ独自の請求記号で同じ蔵書（計算可能な関数）を並べていても、請求記号を互いに読み替える目録が両向きに計算でき、しかも同じ本の複本が十分あって読み替えを一対一にできるなら、二つの図書館は棚の並べ替えだけで同じものになる。許容的でない番号付けは、目録はあっても読み替えが計算できない図書館に当たる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

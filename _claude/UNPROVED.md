@@ -734,7 +734,7 @@
 | MR5 | 10 | 文脈自由文法の決定不能性（別ページ候補）/ MR6 B 済 HALT と PCP の m 完全性 | C |  |
 | MR7 | 10 | チューリング還元（後の系列）/ MR8 C 単純集合・フリードバーグ–ムチニク | B | **済（2026-12-22、comp:turing-reduction-basic.2（\see） への参照）** |
 | MR9 | 10 | 決定可能な言語の m 次数 | B | **済（2026-11-15）** |
-| US1 | 11 | ロジャーズの同型定理 | C |  |
+| US1 | 11 | ロジャーズの同型定理 | C | **済（2026-12-22、comp:acceptable-numbering, comp:acceptable-smn, comp:acceptable-to-standard, comp:acceptab）** |
 | US2 | 11 | 指数版のライスの定理 | B | **済（2026-12-22、comp:rice-index）** |
 | US3 | 11 | 部分関数 h の再帰定理 | B | **済（2026-11-15）** |
 | US4 | 11 | 実現可能性トポス | D |  |
