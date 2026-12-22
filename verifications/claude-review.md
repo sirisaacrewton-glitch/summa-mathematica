@@ -1870,3 +1870,59 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 05-geometry-topology/06-lie-groups/03-compact-lie-groups/06-integration-formula.html ― 2026-12-22 ― 選択公理の判定：同上（de Rham 経由の依存の記述は維持）。
 - 05-geometry-topology/06-lie-groups/03-compact-lie-groups/07-character-formula.html ― 2026-12-22 ― 選択公理の判定：同上（指標の完全性は CC）。
 - 05-geometry-topology/06-lie-groups/03-compact-lie-groups/02-tori.html ― 2026-12-22 ― 選択公理の判定：T/H は第二可算なので four:cg-separation.1 は DC なし、CC のみ
+- 05-geometry-topology/01-general-topology/06-metric-spaces/03-compact-metric.html ― 2026-12-22 ― 選択公理の判定：top:totally-bounded-cauchy 1⇒2 を ZF に（各段「J_k(I,m) が無限となる最小の m」）、2⇒1 を CC に（各 ℓ に ε-分離 ℓ 点列を CC で選び、ε/2 の貪欲法）。top:compact-metric-equivalents を DC→CC（4⇒1 は網を並べた有限列を CC で一度選び最小番号で再帰）、1⇒4 の ZF 直接証明を追加。補足に「無限デデキント有限集合の離散距離空間は点列コンパクト・完備だが全有界でもコンパクトでもない」ので 3⇒1・3⇒4・totally-bounded-cauchy 2⇒1 は ZF で示せないことを追記（set:cohen-basic-properties）。
+- 05-geometry-topology/01-general-topology/03-function-spaces/03-ascoli.html ― 2026-12-22 ― 選択公理の判定：top:ascoli 2⇒1・ascoli-classical.1 ⇐ を DC→CC（4⇒1 経由）。全有界空間のコーシー部分列は ZF になった旨に修正。
+- 05-geometry-topology/01-general-topology/04-properties/08-paracompactness.html ― 2026-12-22 ― 選択公理の判定：top:compact-exhaustion.1 を DC→CC（各 C_n を覆う有限族を CC で独立に選び、K_{n+1} は「最小の m」で再帰）。top:sigma-compact-paracompact も CC のみ。
+- 05-geometry-topology/01-general-topology/06-metric-spaces/04-metrization.html ― 2026-12-22 ― 選択公理の判定：新補題 top:urysohn-second-countable-zf（第二可算正則空間、開基の数え上げ固定でウリゾーン関数を ZF で定める：regular-second-countable-normal の式で σ(C,W) を定めウリゾーンの構成を再帰化）。top:urysohn-metrization を DC→ZF。separable-metrizable・compact-metrizable は CC のみ（DC 削除）、perfect-image-metrizable は前半 ZF・後半 CC。
+- 05-geometry-topology/01-general-topology/04-properties/06-urysohn-tietze.html ― 2026-12-22 ― 選択公理の判定：ウリゾーンの補題の DC は維持。AC 行と hypcheck に、閉包ごと挟む開集合を式で決められる場合（第二可算正則＋数え上げ固定）は ZF の注（\see{top:urysohn-second-countable-zf}）を追加。
+- 05-geometry-topology/01-general-topology/06-metric-spaces/09-baire-space-nn.html ― 2026-12-22 ― 選択公理の判定：top:polish-image-of-nn を DC→ZF（X の稠密な列を固定し、Y_{s⌢n} を空でない F∩B̄(x_k,ε/3) の番号順で定める。各枝の点は中心の列の極限として選択なしに得る）。alexandrov-urysohn-nn・irrationals-nn は DC のまま。
+- 05-geometry-topology/01-general-topology/06-metric-spaces/11-hyperspaces.html ― 2026-12-22 ― 選択公理の判定：top:hyperspace-complete の Step 2 を書き換え（K=cl∪_{k≥N}A_k が完備かつ全有界でコンパクト（CC）、T_j=cl∪_{k≥m_j}A_k∩B̄(a,2ε) の有限交叉性で点を得る）、Step 3 簡略化。hyperspace-complete・hyperspace-compact を DC→CC。hyperspace-closed-bounded.3 は点列の議論（DC）を証明内に明記。
+- 05-geometry-topology/01-general-topology/06-metric-spaces/12-fractals.html ― 2026-12-22 ― 選択公理の判定：hutchinson の依存を DC→CC。
+- 05-geometry-topology/01-general-topology/05-advanced-properties/05-countable-compactness.html ― 2026-12-22 ― 選択公理の判定：問題の別解 (i) の ε 分離点列を DC→CC（totally-bounded-cauchy 2⇒1 の証明を引用、半径 ε/4）。
+- 05-geometry-topology/01-general-topology/05-advanced-properties/12-implication-map.html ― 2026-12-22 ― 選択公理の判定：imp-omega-one Step 4 の「(DC)」を CC に（AC 行と整合。set:cc-dedekind-finite）。
+- 05-geometry-topology/01-general-topology/03-function-spaces/05-ascoli-general.html ― 2026-12-22 ― 選択公理の判定：compact-exhaustion.1 の依存を DC→CC。
+- 04-analysis/07-functional-analysis/07-fredholm/01-fredholm-operators.html ― 2026-12-22 ― 選択公理の判定：fa:fr-riesz-decomposition Step 3・4 を ZF に（cl T(B_X) の |λ|/4 球の有限被覆 M 個をとり、リースの補題で M+1 点だけ選んで鳩の巣で矛盾）。AC 行から「リースの補題の繰り返し（DC）」を削除。
+- 04-analysis/07-functional-analysis/07-fredholm/03-index.html ― 2026-12-22 ― 選択公理の判定：fr-decomposition・fr-atkinson の DC の出所を「リースの補題の繰り返し」から有界逆写像定理（fr-finite-codim-closed 経由）に修正。
+- 04-analysis/07-functional-analysis/07-fredholm/04-toeplitz.html ― 2026-12-22 ― 選択公理の判定：compact-ideal.2 の一般の場合を DC→CC。
+- 04-analysis/07-functional-analysis/02-operators/02-compact-operators.html ― 2026-12-22 ― 選択公理の判定：compact-ideal 2（閉）・4・点列の言い換え ⇐ を DC→CC。
+- 04-analysis/07-functional-analysis/02-operators/03-spectral-theorem-compact.html ― 2026-12-22 ― 選択公理の判定：compact-sequential-separable の hypcheck の「一般の場合 DC」を CC に。スペクトル定理 Step 1 の DC は維持。
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/05-compactness.html ― 2026-12-22 ― 選択公理の判定：レリッヒ–コンドラショフの「コンパクト作用素」の言い換えを DC→CC。
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/07-exercises.html ― 2026-12-22 ― 選択公理の判定：poincare-wirtinger 経由の依存を「CC と DC」→ CC のみ（rellich の点列の形は ZF）。
+- 04-analysis/07-functional-analysis/05-locally-convex/05-mackey-barrelled.html ― 2026-12-22 ― 選択公理の判定：ベールの DC は維持、稠密な列をもつフレシェ空間なら baire-barrelled は ZF の注を追加（top:baire-dense-sequence）。
+- 02-algebra/03-commutative-algebra/02-localization-noetherian/02-noetherian-artinian.html ― 2026-12-22 ― 選択公理の判定：ヒルベルトの基底定理の主証明を最高次係数イデアルの二重の鎖による証明に書き換えて ZF に（旧証明は「別証明（有限生成性による）」）。noetherian-module の hypcheck に「M が可算な場合」（数え上げ固定で 1⇒3・1⇒2 が ZF）を追加。冪級数環・noetherian-prime-product（hypcheck 新設）・product-of-maximals-zero に数え上げのある場合の ZF の注。記法の AC 行を更新。
+- 02-algebra/03-commutative-algebra/03-integral-valuation/02-nullstellensatz.html ― 2026-12-22 ― 選択公理の判定：新命題 ring:fg-algebra-maximal-ideal（体上の有限生成代数の真のイデアルは極大イデアルに含まれる。正規化＋中山の補題 1＋有限次元の環で次元最大の真のイデアル。ZF）を追加。弱形・強形の零点定理の（DC）を外し ZF に。fg-algebra-jacobson の（AC）を外し、Step 3 を新命題で、nil=rad を Step 4 で直接示して ZF に。記法の AC 行を更新。
+- 05-geometry-topology/03-algebraic-geometry/01-varieties/01-affine-sets.html ― 2026-12-22 ― 選択公理の判定：零点定理が ZF になったので algebraic-radical-correspondence・irreducible-prime の DC を外す。既約分解の存在は DC を残し、k の数え上げがある場合 ZF の注を追加。
+- 05-geometry-topology/03-algebraic-geometry/01-varieties/02-affine-varieties.html ― 2026-12-22 ― 選択公理の判定：regular-functions-principal の Step 2 の有限被覆を、ネーター空間の準コンパクト性（DC）でなく、分母全体が生成するイデアルに零点定理を使って得る形に書き換え、ページ全体 ZF に。
+- 05-geometry-topology/03-algebraic-geometry/01-varieties/03-projective-varieties.html ― 2026-12-22 ― 選択公理の判定：零点定理経由の DC を外す（既約分解の存在経由の DC は残す）。
+- 05-geometry-topology/03-algebraic-geometry/01-varieties/05-rational-maps.html ― 2026-12-22 ― 選択公理の判定：零点定理経由の DC を外す。
+- 05-geometry-topology/03-algebraic-geometry/03-morphisms-differentials/07-exercises.html ― 2026-12-22 ― 選択公理の判定：ex-se-1 の極大イデアルを ring:fg-algebra-maximal-ideal でとり ZF に。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/15-varieties-as-schemes.html ― 2026-12-22 ― 選択公理の判定：零点定理経由の DC の記述を削除（spec-topology・morphisms-to-affine 経由の AC は残す）。
+- 02-algebra/03-commutative-algebra/02-localization-noetherian/03-primary-decomposition.html ― 2026-12-22 ― 選択公理の判定：DC は残し、A の数え上げがある場合 ZF の注（記法・ass-nonempty・primary-decomposition の hypcheck）。
+- 02-algebra/03-commutative-algebra/04-completion-dimension/01-filtrations.html ― 2026-12-22 ― 選択公理の判定：基底定理が ZF になったことを反映（graded-noetherian の ⇐ は ZF、gr のネーター性の DC は I の有限生成性から）。数え上げがある場合の注。
+- 02-algebra/03-commutative-algebra/04-completion-dimension/02-completion.html ― 2026-12-22 ― 選択公理の判定：inverse-limit-exact の全射部分に（DC）を明記し、数え上げがある場合 ZF の注。記法の AC 行を更新。
+- 02-algebra/03-commutative-algebra/04-completion-dimension/03-dimension-theory.html ― 2026-12-22 ― 選択公理の判定：記法の AC 行に、数え上げがある場合 ZF の注。
+- 02-algebra/03-commutative-algebra/05-dedekind-domains/06-counterexamples.html ― 2026-12-22 ― 選択公理の判定：ナガタの例の Step 3 を「すべてのイデアルが有限生成」の形の基底定理と局所化のイデアルで書き、（DC）を外して ZF に。
+- 02-algebra/03-commutative-algebra/05-dedekind-domains/05-preservation-table.html ― 2026-12-22 ― 選択公理の判定：tensor-noetherian-fg は基底定理が ZF なので ZF。
+- 02-algebra/03-commutative-algebra/01-basics/07-euclid-pid-ufd.html ― 2026-12-22 ― 選択公理の判定：euclidean-pid に Step 3（$\tilde\delta(a)=\min\delta((a)\setminus0)$ による N 上の帰納法で既約元分解の存在）を加え ZF に（Z, K[x], Z[i] は ZF で UFD）。pid-ufd は DC を残し、数え上げがある場合 ZF の注。
+- 02-algebra/03-commutative-algebra/01-basics/09-gcd-bezout.html ― 2026-12-22 ― 選択公理の判定：DC は残し、数え上げがある場合 ZF の注。
+- 02-algebra/04-associative-rings/01-module-theory/06-pid-modules.html ― 2026-12-22 ― 選択公理の判定：Z, K[x] と数え上げのある PID では ZF の注。
+- 02-algebra/04-associative-rings/02-noncommutative-rings/04-jacobson-radical.html ― 2026-12-22 ― 選択公理の判定：DC は残し、体上の有限次元代数では次元最小で極小元がとれ ZF の注。
+- 02-algebra/04-associative-rings/02-noncommutative-rings/03-wedderburn-artin.html ― 2026-12-22 ― 選択公理の判定：同上（simple-artinian の Step 1）。
+- 02-algebra/06-homological-algebra/02-derived-functors/01-projective-resolutions.html ― 2026-12-22 ― 選択公理の判定：一般のアーベル圏では DC を残し、R-Mod で基底を固定した自由加群と数え上げのある加群の場合 ZF の注（comparison-theorem の hypcheck）。
+- 02-algebra/06-homological-algebra/05-derived-categories/05-resolutions.html ― 2026-12-22 ― 選択公理の判定：同上（dc-proj-acyclic-null）。
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/06-eigenfunction-expansion.html ― 2026-12-22 ― 選択公理の判定：振動定理の hypcheck の「DC を通す」を CC（L^2(w) の完備性など）に訂正。
+- 04-analysis/10-dynamical-systems/01-ergodic-theory/06-unique-ergodicity.html ― 2026-12-22 ― 選択公理の判定：X はコンパクト距離空間なので表現定理は DC 不要（rm-urysohn-zf）、CC と超フィルター補題だけと訂正。
+- 04-analysis/10-dynamical-systems/01-ergodic-theory/07-exercises.html ― 2026-12-22 ― 選択公理の判定：同上の反映。
+- 07-combinatorics/02-graph-theory/06-minors-wqo/01-well-quasi-ordering.html ― 2026-12-22 ― 選択公理の判定：クラスカルの木定理を ZF に（頂点集合が N の有限部分集合の根付き木の数え上げで、列の置き換え・極小な悪い列・Higman/有限部分集合を固定）。ヒグマンの補題は一般の X では DC を残し、数え上げのある X では ZF の注。
+- 07-combinatorics/02-graph-theory/05-hamilton-infinite/03-exercises.html ― 2026-12-22 ― 選択公理の判定：set:infinite-ramsey が ZF であることを反映（可算無限部分集合をとるところの CC だけ）。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/06-proj.html ― 2026-12-22 ― 選択公理の判定：ag:projective-space-closed-points の（DC）を外し、hypcheck を「使わない（ZF）」に（weak-nullstellensatz.1 はザリスキの補題だけで ZF、spec-topology.3 前半・proj-affine-pieces.1・homogeneous-ideal-properties は AC なし）。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/04-separated-proper.html ― 2026-12-22 ― 選択公理の判定：記法の節と末尾 hypcheck を更新。古典的な部分（消去法の主定理・射影多様体上の正則関数）は ZF（射影零点定理は ZF、Step 1 の有限生成性は基底定理の別証明で体上なら有限個の選択だけ）。スキームの部分は fiber-product・closed-immersion-affine 経由で AC のまま。
+- 04-analysis/02-complex-analysis/05-several-variables/05-weierstrass-preparation.html ― 2026-12-22 ― 選択公理の判定：cx:germ-ring-noetherian の証明を昇鎖条件のまま示す形に書き直し（昇鎖 I_j の最初の非零項から一般な g を一つとり、余りの加群 M_j=I_j∩R が O_{n-1}^k の昇鎖として止まり、割り算定理で I_j=gO_n+M_j）、ZF に。記法の節の AC 行も「すべて ZF」に。
+- 03-number-theory/02-elementary-number-theory/03-arithmetic-functions/02-sums-of-squares.html ― 2026-12-22 ― 選択公理の判定：AC 行を「ring:euclidean-pid 自体が既約元分解の存在も含めて ZF」に更新。
+- 01-foundations/02-model-theory/01-elementary-extensions/04-acf.html ― 2026-12-22 ― 選択公理の判定：model:weak-nullstellensatz の極大イデアルを Zorn（ring:maximal-ideal-existence）から ring:fg-algebra-maximal-ideal（ZF）に差し替え（系列間の依存報告に出るので \see）、有限生成性は基底定理の別証明で ZF と注記。代数閉包の存在・モデル完全性（コンパクト性・代数閉包の一意性）は AC のままで、（AC）タグは維持。記法の節と補足を更新し、代数的証明 ring:weak-nullstellensatz は ZF と付記。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/01-spectrum.html ― 2026-12-22 ― 選択公理の判定：節 ag:sec-sp-choice-fg の導入文で「零点定理の証明は極大条件から従属選択公理で極大イデアルを得る」という古い記述を、ring:fg-algebra-maximal-ideal で ZF と改めた（命題・証明は変更なし）。
+- 04-analysis/09-global-analysis/04-kahler-hodge/03-dolbeault-hodge.html ― 2026-12-22 ― 選択公理の判定：核の有限次元性・像の閉性は DC なし、CC のみに
+- 01-foundations/04-set-theory/10-descriptive-set-theory/03-analytic-sets.html ― 2026-12-22 ― 選択公理の判定：top:polish-image-of-nn が ZF になったので、2 ⇒ 1 は ZF
+- 01-foundations/04-set-theory/10-descriptive-set-theory/01-polish-trees.html ― 2026-12-22 ― 選択公理の判定：ウリゾーンの距離化定理は開基の数え上げを固定すれば ZF
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/01-basics.html ― 2026-12-22 ― 選択公理の判定：σ コンパクト ⇒ パラコンパクトは CC のみ、距離化は ZF
+- 04-analysis/07-functional-analysis/07-fredholm/02-atkinson.html ― 2026-12-22 ― 選択公理の判定：DC の出所を有界逆写像定理に修正
