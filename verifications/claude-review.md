@@ -1784,3 +1784,35 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 02-algebra/06-homological-algebra/02-derived-functors/03-tor-ext.html ― 2026-12-22 ― 選択公理の判定：二つの射影分解の Ext の標準同型は ZF と追記
 - 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/05-global-class-field-theory.html ― 2026-12-22 ― 選択公理の判定：デデキント環の定理・ray-class-idele は ZF、エルブラン商を使う部分は CC（tate-independence は未確認）
 - 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/01-places-adeles.html ― 2026-12-22 ― 選択公理の判定：ノルムの同値性の閉性の証明の変更に合わせて注を修正
+- 04-analysis/07-functional-analysis/02-operators/02-compact-operators.html ― 2026-12-22 ― 選択公理の判定：fa:compact-ideal の 1・3・2（部分空間）を閉包のコンパクト性（有限個の直積・連続像・閉部分集合）で示し直して ZF に。2 の「閉」と 4 は DC のまま、X が稠密な列をもてば ZF（hypcheck に追記、fa:compact-sequential-separable の Step 2・3 を流用）。fa:riesz-schauder を Step 1〜4（【主張】付き）で書き直し、点列の代わりに閉集合の減少列の共通部分と有限部分被覆を使って ZF に（一般のバナッハ空間で）。fa:fredholm-alternative は逆の有界性を riesz-schauder.2 の評価から出して有界逆写像定理（DC）を避け ZF。fa:compact-spectrum の 2・3 も有限回の選択に直して ZF。定義の点列による言い換えの向きごとの判定を追記。記法の AC 行を更新。後ろのページへの参照は \see。
+- 04-analysis/05-partial-differential-equations/02-functional/01-weak-elliptic.html ― 2026-12-22 ― 選択公理の判定：第 4 節を DC 不要に。pde:weak-fredholm-alternative の Step 2 で K のコンパクト性をレリッヒの点列の形＋L² の稠密な列＋fa:compact-sequential-separable.2 で示す形に。pde:weak-elliptic-spectrum の Step 3 を有限個の開球の被覆（fa:compact-sequential-separable.1）による有限回の選択に書き直し（CC を除去）。pde:weak-hilbert-fredholm の hypcheck を「H が可分なら ZF」に。記法の AC 行・各 hypcheck を更新（lax-milgram・測度論の CC は残る）。
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/06-eigenfunction-expansion.html ― 2026-12-22 ― 選択公理の判定：ode:sl-eigen が DC 不要になったので AC 行と hypcheck 2 か所を「DC 不要、L²(w) の完備性などの CC に依存」に。ode:sl-zeros-simple の Step 2（相異なる零点の列をとる＝CC）を二分法と差分商で選択なしの議論に書き直し。
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/07-exercises.html ― 2026-12-22 ― 選択公理の判定：AC 行を「DC 不要、sl-eigen/sl-expansion とベンディクソン–デュラックを通した CC のみ」に。
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/08-courant-nodal.html ― 2026-12-22 ― 選択公理の判定：AC 行と hypcheck を更新。基底は fa:dirichlet-eigenfunctions（DC）から引用しているが、pde:weak-symmetric-eigen（L=−Δ）から DC なしに得られる旨を明記。1 次元も DC 不要。
+- 04-analysis/05-partial-differential-equations/02-functional/05-maximum-eigen.html ― 2026-12-22 ― 選択公理の判定：AC 行と hypcheck 2 か所を更新（フレドホルムの二者択一・基底とも DC 不要、CC のみ）。古い「弱最大値原理を通して DC」の記述も訂正。
+- 04-analysis/05-partial-differential-equations/02-functional/06-principal-eigen.html ― 2026-12-22 ― 選択公理の判定：AC 行と hypcheck を更新（基底は pde:weak-symmetric-eigen から DC なしに、ラプラシアンの場合も同様）。
+- 04-analysis/05-partial-differential-equations/02-functional/08-parabolic-semigroup.html ― 2026-12-22 ― 選択公理の判定：AC 行を更新。基底は DC 不要。前ページの結果は fa:dirichlet-eigenfunctions 経由で DC だが取り替え可能と明記。別証明・問題の fa:semigroup-basic.3 はベールの定理経由の DC が残ることを明記。弱下半連続性はヒルベルト空間では ZF と注記。
+- 04-analysis/05-partial-differential-equations/02-functional/09-hyperbolic.html ― 2026-12-22 ― 選択公理の判定：AC 行と hypcheck を更新（基底は DC 不要、放物型ページの補題は取り替えで DC 不要、CC は残る）。
+- 04-analysis/05-partial-differential-equations/02-functional/10-hyperbolic-propagation.html ― 2026-12-22 ― 選択公理の判定：AC 行を更新（基底は DC 不要。pde:hyperbolic-unitary-group.3 のストーンの定理は fa:semigroup-basic のベールの定理経由で DC が残る、1・2 は使わない。非有界作用素の関数解析は CC）。
+- 04-analysis/05-partial-differential-equations/02-functional/14-exercises-b.html ― 2026-12-22 ― 選択公理の判定：AC 行を更新（基底は DC 不要、fa:dirichlet-eigenfunctions と放物型ページの結果は取り替えで DC 不要、ex-hy-3 はストーンの定理を使わない）。
+- 04-analysis/05-partial-differential-equations/01-classical/18-separation-laplace.html ― 2026-12-22 ― 選択公理の判定：AC 行と hypcheck 2 か所を「DC 不要、ode:sl-eigen を通した CC のみ」に。
+- 04-analysis/05-partial-differential-equations/01-classical/20-exercises-b.html ― 2026-12-22 ― 選択公理の判定：AC 行を「DC 不要、ode:sl-eigen を通した CC のみ」に。
+- 04-analysis/07-functional-analysis/01-banach-hilbert/01-normed-spaces.html ― 2026-12-22 ― 選択公理の判定：fa:compact-unit-ball の ⇒ を有限部分被覆（半径 1/2）＋リースの補題で書き直し ZF に。hypcheck 追加、記法の AC 行を更新
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/06-lax-milgram.html ― 2026-12-22 ― 選択公理の判定：fa:dirichlet-eigenfunctions を DC なしに（二進立方体による L² の稠密な列を証明内で構成、レリッヒの点列形＋fa:compact-sequential-separable.2、fa:compact-selfadjoint-spectral-separable）。証明を Step 1〜4＋【主張】に、hypcheck・AC 行を更新（CC は Lax–Milgram・完備性経由で残る）
+- 04-analysis/07-functional-analysis/01-banach-hilbert/04-baire-consequences.html ― 2026-12-22 ― 選択公理の判定：新しい節と命題 fa:baire-consequences-separable（稠密な列をもつ空間で一様有界性・開写像・有界逆写像は ZF、閉グラフはグラフが稠密な列をもてば／ヒルベルト空間なら ZF）を追加。AC 行を更新
+- 04-analysis/07-functional-analysis/04-spectral-theory/05-semigroups.html ― 2026-12-22 ― 選択公理の判定：semigroup-basic.1 は X が稠密な列をもてば ZF、縮小半群ならベール不要（ヒレ–吉田・ルーマー–フィリップス・ストーン・熱半群は DC 不要）。AC 行と hypcheck を更新
+- 04-analysis/07-functional-analysis/04-spectral-theory/03-unbounded-operators.html ― 2026-12-22 ― 選択公理の判定：AC 行：ディリクレ・ラプラシアンの例は DC 不要、閉グラフは稠密な列があれば ZF
+- 04-analysis/07-functional-analysis/02-operators/02-compact-operators.html ― 2026-12-22 ― 選択公理の判定：hypcheck の compact-unit-ball を DC とする記述を修正（riesz-schauder, compact-spectrum）
+- 04-analysis/07-functional-analysis/02-operators/04-exercises.html ― 2026-12-22 ― 選択公理の判定：AC 行：ℓ²・L²([0,1]) は稠密な列をもつので spectral/extremal/compact-ideal.4 は DC 不要、compact-spectrum・fredholm-alternative は ZF
+- 04-analysis/07-functional-analysis/07-fredholm/04-toeplitz.html ― 2026-12-22 ― 選択公理の判定：AC 行：H² の稠密な列により compact-ideal の閉性は ZF
+- 04-analysis/07-functional-analysis/07-fredholm/06-exercises.html ― 2026-12-22 ― 選択公理の判定：AC 行：compact-unit-ball は ZF
+- 04-analysis/05-partial-differential-equations/02-functional/03-regularity-boundary.html ― 2026-12-22 ― 選択公理の判定：AC 行と reg-classical-dirichlet の hypcheck：フレドホルムの二者択一は DC 不要（CC のみ）
+- 04-analysis/05-partial-differential-equations/02-functional/11-comparison.html ― 2026-12-22 ― 選択公理の判定：AC 行と sobolev-route の hypcheck：DC 不要（CC のみ）
+- 04-analysis/05-partial-differential-equations/02-functional/13-exercises.html ― 2026-12-22 ― 選択公理の判定：AC 行：引用結果は DC 不要、CC のみ
+- 04-analysis/05-partial-differential-equations/02-functional/06-principal-eigen.html ― 2026-12-22 ― 選択公理の判定：AC 行：fa:dirichlet-eigenfunctions も DC 不要
+- 04-analysis/05-partial-differential-equations/02-functional/07-parabolic.html ― 2026-12-22 ― 選択公理の判定：AC 行と hypcheck：固有関数の基底は DC 不要（CC のみ）
+- 04-analysis/05-partial-differential-equations/02-functional/08-parabolic-semigroup.html ― 2026-12-22 ― 選択公理の判定：AC 行：基底の取り替え不要、semigroup-basic.3 は評価既知＋可分でベール不要
+- 04-analysis/05-partial-differential-equations/02-functional/09-hyperbolic.html ― 2026-12-22 ― 選択公理の判定：AC 行と hypcheck：取り替え不要で DC 不要
+- 04-analysis/05-partial-differential-equations/02-functional/10-hyperbolic-propagation.html ― 2026-12-22 ― 選択公理の判定：AC 行：ストーンの定理はユニタリ群なのでベール（DC）不要
+- 04-analysis/05-partial-differential-equations/02-functional/14-exercises-b.html ― 2026-12-22 ― 選択公理の判定：AC 行：fa:dirichlet-eigenfunctions も DC 不要
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/08-courant-nodal.html ― 2026-12-22 ― 選択公理の判定：AC 行と hypcheck：fa:dirichlet-eigenfunctions も DC 不要
