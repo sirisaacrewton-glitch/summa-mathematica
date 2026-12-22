@@ -1512,7 +1512,7 @@
 | RT4 | 05 | 第 II 移動のすべての形 | A | 済（2026-12-04） |
 | RT5 | 05 | TL の第 2 のジグザグ等式と e₂e₁e₂=e₂ | B | **済（2026-12-22、cat:temperley-lieb-structure への参照）** |
 | RT6 | 05 | 超ベクトル空間で θ=1 とパリティがリボン構造 | B | **済（2026-12-22、cat:super-ribbon）** |
-| RT7 | 05 | リボン圏は自然にピボタルかつ球面的 | B | 別ページ候補（2026-12-22 見送り：一般のリボン圏では組紐のコヒーレンスが要る。対称な場合は cat:symmetric-pivotal・cat:super-ribbon.3） |
+| RT7 | 05 | リボン圏は自然にピボタルかつ球面的 | B | **済（2026-12-22、cat:twist-pivotal-correspondence, cat:ribbon-pivotal-spherical。組紐のコヒーレンスは使わない）** |
 | RT8 | 05 | TL の組紐の自然性と θ₁=−A³ のリボン構造（符号は未確認） | C |  |
 | RT9 | 05 | TL(n,n) の次元がカタラン数 | B | 短い **済（2026-12-22、cat:tl-dimension-catalan）** |
 | RT10 | 05 | ライデマイスターの定理 | C |  |
