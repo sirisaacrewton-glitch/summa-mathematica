@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>規則を緩めると矛盾する：ハーケンスのパラドックスと陽性 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/05-proof-theory/10-lean-type-theory/07-lean-paradoxes.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 規則を緩めると矛盾する：ハーケンスのパラドックスと陽性 {#logic:page-lean-paradoxes keywords="Hurkens paradox, Girard's paradox, system U minus, two impredicative universes are inconsistent, universe constraint for inductive types is necessary, non-strictly positive inductive types are inconsistent with impredicative Prop, Coquand-Paulin"}
+
+\ref[Lean の核の型理論]{logic:page-lean-core} の規則には、一見すると恣意的な制限がいくつもある。非可述的なのは最下段の $\mathsf{Prop}$ だけで（\ref{logic:lean-pi-universe}）、帰納型の構成子は自分より大きな宇宙の元をしまい込めず（\ref{logic:lean-inductive.3}）、帰納型の定義に自分自身が現れるのは厳密に陽性な位置だけである（\ref{logic:lean-inductive.2}）。最後の条件のうち、負の位置を禁じる部分が必要なことは \ref{logic:lean-positivity-necessary} で見た。本ページでは残りの三つの制限について、それぞれを緩めると $\mathsf{False}$ の閉じた項が作れることを示す：$\mathsf{Type}$ も非可述的にした体系（\ref{logic:lean-impredicative-type-inconsistent}）、宇宙の条件を外して $\mathsf{Type}$ を $\mathsf{Type}$ の帰納型に包んだ体系（\ref{logic:lean-universe-condition-necessary}）、厳密でない陽性の出現を許した体系（\ref{logic:lean-non-strict-positivity-inconsistent}）。前の二つは、一つの「パラドックスの骨組み」（\ref{logic:hurkens-paradox}）の具体例として得られる。
+
+> 資料：参考書なし。骨組みの項は A. J. C. Hurkens の論文「A simplification of Girard's paradox」（*Typed Lambda Calculi and Applications*（TLCA '95）、LNCS 902、1995 年、266–278 頁。書誌は出版社の記録と検索結果の要約で 2026-12-22 に確認）が体系 $\mathsf{U}^{-}$ で与えたものとして知られる形を、本サイトで Lean の記法に書き直して検算したものである（論文の本文とは照合していない）。厳密でない陽性の例は T. Coquand と C. Paulin の論文「Inductively defined types」（COLOG-88 の論文集）にあるものとして二次資料で紹介されている形である（2026-12-22 に検索で確認。原論文は読んでいない）。
+
+## 記法と定義の確認 {#logic:sec-lp-notation}
+
+::: notation
+- 宇宙 $\mathsf{Sort}\,u$、$\mathsf{Prop}=\mathsf{Sort}\,0$、$\mathsf{Type}=\mathsf{Sort}\,1$（\ref{logic:lean-sorts}）、Π 型の規則（形成・導入・除去・β・変換。\ref{logic:lean-pi-universe}）、帰納型と再帰子（\ref{logic:lean-inductive}, \ref{logic:lean-recursor}）、定義的等価（\ref{logic:lean-defeq-rules}）は \ref{logic:page-lean-core} のとおり。β は型を見ない規則 $(\lambda x{:}A.\,b)\,a\equiv b[a/x]$ であり、定義的等価はすべての項の構成と両立する同値関係である。
+- 等号の操作 $\mathsf{Eq.symm}$, $\mathsf{congrArg}$, $\mathsf{Eq.mp}$、否定 $\neg p\defeq(p\to\mathsf{False})$ は \ref{logic:page-lean-axioms} の記法のとおりで、どれも $\mathsf{Eq.rec}$ だけで作られ、公理を使わない。
+- 本ページの項の中の名前（$\wp$, $\tau$, $\sigma$ など）は**メタの略記**で、Lean の定義（δ）として加えるものではない。略記を展開した項についての等価はすべて β と ι だけで確かめる。
+- $A:\mathsf{Type}$ について $\wp A\defeq A\to\mathsf{Prop}$ とおく。$A:\mathsf{Sort}\,1$、$\mathsf{Prop}:\mathsf{Sort}\,1$ なので、形成規則から $\wp A:\mathsf{Sort}\,(\mathrm{imax}(1,1))=\mathsf{Type}$ であり、$\wp\wp A\defeq\wp(\wp A):\mathsf{Type}$ である。$\bot\defeq\prod_{p:\mathsf{Prop}}p$ とおく。$\mathsf{Prop}:\mathsf{Sort}\,1$ と $p:\mathsf{Prop}$ から、\ref{logic:lean-prop-impredicative.1} により $\bot:\mathsf{Prop}$ であり、$\bot$ の閉じた項 $e$ があれば $e\,\mathsf{False}$ は $\mathsf{False}$ の閉じた項である。$\neg_{\bot}\varphi\defeq(\varphi\to\bot)$ と書く。
+- 「体系を緩める」とは、\ref{logic:page-lean-core} の規則に、各主張で明示する規則を**加える**ことである（もとの規則はすべて残す）。
+- **選択公理**：使わない（主張はすべて導出の存在についての構文的な主張で、項を具体的に書き下す）。
+:::
+
+## パラドックスの骨組み {#logic:sec-lp-hurkens}
+
+::: definition パラドックスの骨組み {#logic:hurkens-data keywords="data for Hurkens' paradox: a universe-like type U with decoding El, the powerful type and a code for it" index="パラドックスの骨組み|ぱらどっくすのほねぐみ"}
+Lean の規則を（何らかの規則を加えて）緩めた体系で、次の 1〜3 を満たす閉じた項 $\mathcal{U}$, $\mathrm{El}$, $u_{0}$ と項 $U$ の組を**パラドックスの骨組み**という。
+1. あるレベル $k$ について $\vdash\mathcal{U}:\mathsf{Sort}\,k$ であり、$\vdash\mathrm{El}:\mathcal{U}\to\mathsf{Type}$ である。
+2. $U\defeq\prod_{c:\mathcal{U}}\bigl((\wp\wp(\mathrm{El}\,c)\to\mathrm{El}\,c)\to\wp\wp(\mathrm{El}\,c)\bigr)$ について $\vdash U:\mathsf{Type}$ である。
+3. $\vdash u_{0}:\mathcal{U}$ であり、$\mathrm{El}\,u_{0}\equiv U$ である。
+:::
+
+::: intuition
+$\mathcal{U}$ は「型の名前の集まり」、$\mathrm{El}$ は名前をその型に読み替える写像である。条件 2 は、すべての名前を走る量化で作った大きな型 $U$ が、それでも名前の付く大きさ（$\mathsf{Type}$）に収まることを、条件 3 は $U$ 自身にも名前 $u_{0}$ が付いていることを言う。「すべてを走る量化の結果が、走る範囲の中に戻ってくる」という自己言及が、矛盾の源になる。
+:::
+
+骨組みがあれば、次の略記が型付けできる。以下この節では骨組みを一つ固定する。
+
+::: construction ハーケンスの項 {#logic:hurkens-terms keywords="Hurkens' terms tau, sigma, Delta, Omega" index="ハーケンスの項|はーけんすのこう"}
+1. $\tau\defeq\lambda t{:}\wp\wp U.\,\lambda c{:}\mathcal{U}.\,\lambda f{:}\wp\wp(\mathrm{El}\,c)\to\mathrm{El}\,c.\,\lambda p{:}\wp(\mathrm{El}\,c).\,t\,\bigl(\lambda x{:}U.\,p\,(f\,(x\,c\,f))\bigr)$。
+2. $\sigma\defeq\lambda s{:}U.\,s\,u_{0}\,\tau$。
+3. $\Delta\defeq\lambda y{:}U.\,\neg_{\bot}\prod_{p:\wp U}\bigl(\sigma\,y\,p\to p\,(\tau\,(\sigma\,y))\bigr)$。
+4. $T_{0}\defeq\lambda p{:}\wp U.\,\prod_{x:U}(\sigma\,x\,p\to p\,x)$、$\Omega\defeq\tau\,T_{0}$。
+:::
+
+::: lemma ハーケンスの項の型と計算 {#logic:hurkens-terms-typing keywords="typing of Hurkens' terms, the key conversion sigma (tau t) p = t (lambda x. p (tau (sigma x)))"}
+1. $\vdash\tau:\wp\wp U\to U$、$\vdash\sigma:U\to\wp\wp U$、$\vdash\Delta:\wp U$、$\vdash T_{0}:\wp\wp U$、$\vdash\Omega:U$ である。
+2. 任意の項 $t,p$ について $\sigma\,(\tau\,t)\,p\equiv t\,\bigl(\lambda x{:}U.\,p\,(\tau\,(\sigma\,x))\bigr)$ である。
+:::
+
+::: proof
+**1.** $\tau$ の本体では、$x:U$ と $c:\mathcal{U}$ から $x\,c:(\wp\wp(\mathrm{El}\,c)\to\mathrm{El}\,c)\to\wp\wp(\mathrm{El}\,c)$ なので、$x\,c\,f:\wp\wp(\mathrm{El}\,c)$、$f\,(x\,c\,f):\mathrm{El}\,c$、$p\,(f\,(x\,c\,f)):\mathsf{Prop}$ となる。条件 2 から $U:\mathsf{Type}$ なので $\lambda x{:}U.\,p\,(f\,(x\,c\,f)):\wp U$ であり、$t:\wp\wp U=\wp U\to\mathsf{Prop}$ に適用すると命題になる。λ を外側へ順に閉じると、型は $\wp\wp(\mathrm{El}\,c)$、$(\wp\wp(\mathrm{El}\,c)\to\mathrm{El}\,c)\to\wp\wp(\mathrm{El}\,c)$、$U$ となる（$\mathrm{El}\,c:\mathsf{Type}$ なので各 Π は形成規則で型付けされる）。$\sigma$ では、$s:U$ と $u_{0}:\mathcal{U}$ から $s\,u_{0}:(\wp\wp(\mathrm{El}\,u_{0})\to\mathrm{El}\,u_{0})\to\wp\wp(\mathrm{El}\,u_{0})$ であり、条件 3 と定義的等価の両立性からこの型は $(\wp\wp U\to U)\to\wp\wp U$ と等価なので、変換規則でこの型をもつ。それを $\tau$ に適用して $s\,u_{0}\,\tau:\wp\wp U$ を得る。$\Delta$ と $T_{0}$ では、$\sigma\,y\,p$, $p\,(\tau\,(\sigma\,y))$, $\sigma\,x\,p$, $p\,x$ がどれも命題で、量化の範囲 $\wp U$, $U$ が $\mathsf{Type}$ に入るので、\ref{logic:lean-prop-impredicative.1} から $\prod$ をとっても命題であり、$\neg_{\bot}$ も命題を保つ。最後に $\Omega=\tau\,T_{0}:U$ である。
+
+**2.** β を使うと $\sigma\,(\tau\,t)\equiv\tau\,t\,u_{0}\,\tau$ であり、$\tau$ の定義を β で三回展開すると
+$$
+\tau\,t\,u_{0}\,\tau\equiv\lambda p{:}\wp(\mathrm{El}\,u_{0}).\,t\,\bigl(\lambda x{:}U.\,p\,(\tau\,(x\,u_{0}\,\tau))\bigr)
+$$
+となる。$\sigma\,x\equiv x\,u_{0}\,\tau$（β）と両立性から、内側の $x\,u_{0}\,\tau$ を $\sigma\,x$ に置き換えてよい。これを $p$ に適用して β を使えば主張の等価を得る（β は $p$ の型を問わない）。
+:::
+
+::: theorem ハーケンスのパラドックス {#logic:hurkens-paradox keywords="Hurkens' paradox, simplification of Girard's paradox, a closed term of the empty type from a universe-like type containing a code for the powerful type" index="ハーケンスのパラドックス|はーけんすのぱらどっくす, ジラールのパラドックス|じらーるのぱらどっくす" refname="ハーケンスのパラドックス"}
+パラドックスの骨組み（\ref{logic:hurkens-data}）をもつ体系では、$\bot$（したがって $\mathsf{False}$）の閉じた項が作れる。
+:::
+
+::: intuition
+すべての「型の名前」を走る量化で作った型が、自分自身にも名前をもっていると、その型の中に「自分を元として含まない」ことを言う述語 $\Delta$ と、すべてを集めた元 $\Omega$ が作れる。$\Omega$ が $\Delta$ を満たすかを問うと、ラッセルのパラドックスと同じ形でどちらの答えも矛盾する。
+:::
+
+::: proof
+\ref{logic:hurkens-terms-typing.2} を（K）と呼ぶ。$p:\wp U$ について $q_{p}\defeq\lambda y{:}U.\,p\,(\tau\,(\sigma\,y))$ とおく。
+
+**Step 1（$\sigma\,\Omega$ の計算）.** 【主張：$\sigma\,\Omega\,p\equiv\prod_{x:U}\bigl(\sigma\,x\,q_{p}\to p\,(\tau\,(\sigma\,x))\bigr)$】 （K）を $t=T_{0}$ に使うと $\sigma\,\Omega\,p\equiv T_{0}\,q_{p}$ であり、β から $T_{0}\,q_{p}\equiv\prod_{x:U}(\sigma\,x\,q_{p}\to q_{p}\,x)$、さらに β から $q_{p}\,x\equiv p\,(\tau\,(\sigma\,x))$ である。
+
+**Step 2（$\Omega$ はすべての「閉じた」述語を満たす）.** 【主張：$L_{1}\defeq\lambda p{:}\wp U.\,\lambda h{:}T_{0}\,p.\,h\,\Omega\,\bigl(\lambda x{:}U.\,\lambda k{:}\sigma\,x\,q_{p}.\,h\,(\tau\,(\sigma\,x))\,k\bigr)$ は $\prod_{p:\wp U}(T_{0}\,p\to p\,\Omega)$ の項である】 $h:T_{0}\,p\equiv\prod_{x:U}(\sigma\,x\,p\to p\,x)$ とする。$x:U$, $k:\sigma\,x\,q_{p}$ のもとで、（K）を $t=\sigma\,x$ に使うと $\sigma\,(\tau\,(\sigma\,x))\,p\equiv\sigma\,x\,q_{p}$ なので、変換規則から $k:\sigma\,(\tau\,(\sigma\,x))\,p$ であり、$h\,(\tau\,(\sigma\,x))\,k:p\,(\tau\,(\sigma\,x))$ となる。ゆえに内側の λ は Step 1 の右辺の型をもち、変換規則で $\sigma\,\Omega\,p$ の型をもつ。それを $h\,\Omega:\sigma\,\Omega\,p\to p\,\Omega$ に与えれば $p\,\Omega$ の項になる。
+
+**Step 3（$\Delta$ は閉じている）.** 【主張：$L_{2}\defeq\lambda x{:}U.\,\lambda k{:}\sigma\,x\,\Delta.\,\lambda g.\,g\,\Delta\,k\,\bigl(\lambda p{:}\wp U.\,g\,q_{p}\bigr)$ は $T_{0}\,\Delta$ の項である（$g$ の型は下で定める）】 $x:U$, $k:\sigma\,x\,\Delta$ とし、$g:\prod_{p:\wp U}\bigl(\sigma\,x\,p\to p\,(\tau\,(\sigma\,x))\bigr)$ を仮定する。β から $\Delta\,x\equiv\neg_{\bot}(\text{この }g\text{ の型})$ なので、$\bot$ の項を作ればよい。$g\,\Delta\,k:\Delta\,(\tau\,(\sigma\,x))$ であり、β から右辺は $\neg_{\bot}\prod_{p:\wp U}\bigl(\sigma\,(\tau\,(\sigma\,x))\,p\to p\,(\tau\,(\sigma\,(\tau\,(\sigma\,x))))\bigr)$ と等価である。一方 $g\,q_{p}:\sigma\,x\,q_{p}\to q_{p}\,(\tau\,(\sigma\,x))$ で、（K）から $\sigma\,x\,q_{p}\equiv\sigma\,(\tau\,(\sigma\,x))\,p$、β から $q_{p}\,(\tau\,(\sigma\,x))\equiv p\,(\tau\,(\sigma\,(\tau\,(\sigma\,x))))$ なので、$\lambda p.\,g\,q_{p}$ はちょうど否定されている Π 型の項である。適用すれば $\bot$ の項を得る。
+
+**Step 4（$\Omega$ は $\Delta$ を満たす）.** 【主張：$L_{1}\,\Delta\,L_{2}:\neg_{\bot}\prod_{p:\wp U}\bigl(\sigma\,\Omega\,p\to p\,(\tau\,(\sigma\,\Omega))\bigr)$】 Step 2 と Step 3 から $L_{1}\,\Delta\,L_{2}:\Delta\,\Omega$ であり、β で $\Delta\,\Omega$ を展開すれば主張の型になる。
+
+**Step 5（否定されたものを作る）.** 【主張：$N\defeq\lambda p{:}\wp U.\,\lambda h{:}\sigma\,\Omega\,p.\,L_{1}\,q_{p}\,h$ は $\prod_{p:\wp U}\bigl(\sigma\,\Omega\,p\to p\,(\tau\,(\sigma\,\Omega))\bigr)$ の項である】 Step 1 と β から $\sigma\,\Omega\,p\equiv\prod_{x:U}(\sigma\,x\,q_{p}\to q_{p}\,x)\equiv T_{0}\,q_{p}$ なので、変換規則で $h:T_{0}\,q_{p}$ である。Step 2 から $L_{1}\,q_{p}\,h:q_{p}\,\Omega$ で、β から $q_{p}\,\Omega\equiv p\,(\tau\,(\sigma\,\Omega))$ である。
+
+Step 4 の項を Step 5 の項に適用した $(L_{1}\,\Delta\,L_{2})\,N$ は $\bot$ の閉じた項である。
+
+::: hypcheck
+- **条件 2（$U:\mathsf{Type}$）**：\ref{logic:hurkens-terms-typing.1} で、$\lambda x{:}U$ と $\wp U=U\to\mathsf{Prop}$ を型付けするのに使った。$U$ が $\mathsf{Type}$ より上の宇宙にしか入らなければ、$\wp U$ が $\wp(\mathrm{El}\,c)$ の形にならず、次の条件 3 も満たせない。
+- **条件 3（$\mathrm{El}\,u_{0}\equiv U$）**：\ref{logic:hurkens-terms-typing.1} で $\sigma$ を型付けするのに使った。$\sigma$ は $U$ の元 $s$ を「$U$ 自身の名前」$u_{0}$ に適用する。ここが自己言及の場所である。
+- **$\mathsf{Prop}$ の非可述性**：$\bot$ と、$\Delta$, $T_{0}$ の中の $\prod_{p:\wp U}$, $\prod_{x:U}$ が命題になることに使った。
+- **使った規則**：Π の形成・λ・適用・変換と β だけである。ι・η・証明の無関係性・帰納型・公理は（骨組みを作る部分を除き）使っていない。
+:::
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 証明は $\mathsf{Prop}$ を「命題の宇宙」としてしか使わない。証明の無関係性や部分単集合除去の制限は無関係で、それらを持たない体系（たとえば非可述的な最下段をもつ構成の計算）でも、骨組みさえあれば同じ項が型付けされる。
+
+**変形と一般化.** $\mathcal{U}=\mathsf{Type}$、$\mathrm{El}=\lambda X{:}\mathsf{Type}.\,X$ とし、$\mathsf{Type}:\mathsf{Type}$ を規則として加えた体系では、$U$ は $\mathsf{Type}$ の元を走る量化なので $\mathsf{Type}$ に入り、$u_{0}\defeq U$ で骨組みになる。これがジラールのパラドックス（\ref{logic:dt-universe-remark}）の一つの証明である。以下の二つの系も、骨組みの作り方が違うだけである。
+
+**高い視点から.** 集合論では、「すべての集合の冪集合の冪集合」を自分の中に埋め込もうとするとカントールの定理に反する。$U$ は、各名前 $c$ について「$\wp\wp(\mathrm{El}\,c)$ から $\mathrm{El}\,c$ への写像を受け取ると $\wp\wp(\mathrm{El}\,c)$ の元を返す」もので、$\tau$ と $\sigma$ は $\wp\wp U$ と $U$ の間を行き来する。$\sigma\circ\tau$ は恒等写像ではないが、計算規則（K）が「十分に恒等写像に近い」ことを保証し、それだけでラッセル型の議論が回る。比喩で言えば、全体を映す鏡を全体の中に置くと、鏡の中の鏡が無限に続き、どこかで像が食い違う。
+:::
+
+## 二つの非可述的な宇宙 {#logic:sec-lp-impredicative-type}
+
+::: corollary 非可述的な宇宙が二段あると矛盾する {#logic:lean-impredicative-type-inconsistent keywords="two impredicative universes are inconsistent, Girard's system U, impredicative Type is inconsistent" index="非可述的な宇宙と矛盾|ひかじゅつてきなうちゅうとむじゅん, 体系 U|たいけいゆー"}
+Lean の規則に次の形成規則を加える：$\Gamma\vdash A:\mathsf{Sort}\,u$ と $\Gamma,x{:}A\vdash B:\mathsf{Type}$ から $\Gamma\vdash\prod_{x:A}B:\mathsf{Type}$（$\mathsf{Type}$ も非可述的にする）。この体系では $\mathsf{False}$ の閉じた項が作れる。
+:::
+
+::: proof
+$\mathcal{U}\defeq\mathsf{Type}$、$\mathrm{El}\defeq\lambda X{:}\mathsf{Type}.\,X$ とする。$\mathsf{Type}:\mathsf{Sort}\,2$ であり、$\mathrm{El}:\mathsf{Type}\to\mathsf{Type}$ である（形成規則で $\mathsf{Sort}\,(\mathrm{imax}(2,2))$ に入る）。β から $\mathrm{El}\,c\equiv c$ である。$c:\mathsf{Type}$ のもとで $(\wp\wp(\mathrm{El}\,c)\to\mathrm{El}\,c)\to\wp\wp(\mathrm{El}\,c):\mathsf{Type}$ なので、加えた規則（$A=\mathsf{Type}$）から $U:\mathsf{Type}$ である。$u_{0}\defeq U$ とおけば $u_{0}:\mathcal{U}$、$\mathrm{El}\,u_{0}\equiv U$（β）である。これは骨組みなので、\tref{logic:hurkens-paradox} から従う。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** Lean のもとの形成規則が $U$ に与える型は $\mathsf{Sort}\,(\mathrm{imax}(2,1))=\mathsf{Type}\,1$ であり、$u_{0}\defeq U$ を $\mathcal{U}=\mathsf{Type}$ の元とするのに必要な $U:\mathsf{Type}$ は与えない。加えた規則はこの一点（$U:\mathsf{Type}$）だけに使った。
+
+**変形と一般化.** $\mathsf{Prop}$ を $\ast$、$\mathsf{Type}$ を $\square$、$\mathsf{Type}\,1$ を $\triangle$ と読むと、ここで使った規則は、$\ast$ と $\square$ がともに非可述的な純粋型体系（ジラールの体系 $\mathsf{U}$ とその部分体系 $\mathsf{U}^{-}$）の規則に含まれる。Hurkens の論文は $\mathsf{U}^{-}$ でこの形の項を与えたとされる（冒頭の資料の注記のとおり、論文の本文とは照合していない）。
+
+**高い視点から.** \ref{logic:lean-prop-impredicative} の補足で見たように、$\mathsf{Prop}$ の非可述性が無害なのは、命題の値が真理値の二つに収まるからである。$\mathsf{Type}$ の元はそうではなく、「すべての型を走る量化で作った型」が型の世界に戻ってくると、上の自己言及が起きる。
+:::
+
+## 宇宙の条件の必要性 {#logic:sec-lp-universe-condition}
+
+::: corollary 宇宙の条件は必要 {#logic:lean-universe-condition-necessary keywords="the universe constraint on constructor fields is necessary, an inductive type in Type with a constructor taking a Type is inconsistent" index="宇宙の条件の必要性|うちゅうのじょうけんのひつようせい"}
+条件 \ref{logic:lean-inductive.3} を外して、次の型を加えたとする：$\mathsf{Code}:\mathsf{Type}$、構成子 $\mathsf{mk}:\mathsf{Type}\to\mathsf{Code}$、および \ref{logic:lean-recursor} の形の再帰子
+$$
+\mathsf{Code.rec}:\textstyle\prod_{M:\mathsf{Code}\to\mathsf{Sort}\,w}\Bigl(\prod_{X:\mathsf{Type}}M\,(\mathsf{mk}\,X)\Bigr)\to\prod_{c:\mathsf{Code}}M\,c
+$$
+と ι 簡約 $\mathsf{Code.rec}\,M\,m\,(\mathsf{mk}\,X)\equiv m\,X$。すると $\mathsf{False}$ の閉じた項が作れる。
+:::
+
+::: proof
+この宣言はフィールドの型 $\mathsf{Type}:\mathsf{Sort}\,2$ のレベル $2$ が $\mathsf{Code}$ のレベル $1$ を超えるので条件 3 に反するが、厳密陽性（フィールドに $\mathsf{Code}$ が現れない）は満たしている。$\mathcal{U}\defeq\mathsf{Code}$、$\mathrm{El}\defeq\lambda c{:}\mathsf{Code}.\,\mathsf{Code.rec}\,(\lambda\_.\,\mathsf{Type})\,(\lambda X{:}\mathsf{Type}.\,X)\,c$ とする。動機 $\lambda\_.\,\mathsf{Type}$ は $\mathsf{Code}\to\mathsf{Sort}\,2$ の項なので（$w=2$。$\mathsf{Code}$ は $\mathsf{Type}$ に入るので大きな除去の制限はない）、$\mathrm{El}:\mathsf{Code}\to\mathsf{Type}$ である。β・ι・β から $\mathrm{El}\,(\mathsf{mk}\,X)\equiv X$ である。$\mathsf{Code}:\mathsf{Sort}\,1$ と、$c:\mathsf{Code}$ のもとで本体が $\mathsf{Type}$ に入ることから、もとの形成規則で $U:\mathsf{Sort}\,(\mathrm{imax}(1,1))=\mathsf{Type}$ である。$u_{0}\defeq\mathsf{mk}\,U$ とおけば $u_{0}:\mathsf{Code}$、$\mathrm{El}\,u_{0}\equiv U$ である。これは骨組みなので、\tref{logic:hurkens-paradox} から従う。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 再帰子は一度（$\mathrm{El}$ の定義）しか使わず、帰納法の仮定も使っていない。$\mathsf{Code}$ が「$\mathsf{Type}$ の元の名前を $\mathsf{Type}$ の中に集めた型」であり、名前から型を取り戻せる（$\mathrm{El}\,(\mathsf{mk}\,X)\equiv X$）ことだけが効いている。
+
+**変形と一般化.** $\mathsf{Code}$ を $\mathsf{Prop}$ に置けば条件 3 は課されないが、そのときは $\mathsf{Code}$ が部分単集合除去（\ref{logic:lean-subsingleton-elimination}）の条件を満たさない（フィールド $X:\mathsf{Type}$ が命題でない）ので、動機は命題に限られ、$\mathrm{El}$ が作れない。Lean の二つの制限（宇宙の条件と大きな除去の制限）は、同じ自己言及を二つの側から塞いでいる。
+
+**高い視点から.** 集合論で言えば、宇宙 $V_{\kappa}$ の元の名前をすべて $V_{\kappa}$ の一つの元に集めることはできない。宇宙の条件は「入れ物は中身より大きい」という、累積階層の基本的な性質の型理論での形である（集合のモデルでの読みは \see{logic:inductive-fixed-point}）。
+:::
+
+## 厳密でない陽性 {#logic:sec-lp-positivity}
+
+\ref{logic:lean-positivity-necessary} では $\mathsf{Bad}$ が矢印の左（負の位置）に現れた。矢印の左の左に現れる出現は、符号が二回反転するので「陽性」だが、厳密陽性（\ref{logic:lean-inductive.2}）ではない。
+
+::: theorem 厳密でない陽性の出現も矛盾する {#logic:lean-non-strict-positivity-inconsistent keywords="non-strictly positive inductive types are inconsistent with impredicative Prop, Coquand-Paulin counterexample, A ~ ((A -> Prop) -> Prop)" index="厳密でない陽性|げんみつでないようせい" refname="厳密でない陽性の矛盾"}
+条件 \ref{logic:lean-inductive.2} を外して、次の型を加えたとする：$\mathsf{Bad}:\mathsf{Type}$、構成子 $\mathsf{mk}:((\mathsf{Bad}\to\mathsf{Prop})\to\mathsf{Prop})\to\mathsf{Bad}$、および場合分けの規則
+$$
+\mathsf{Bad.cases}:\textstyle\prod_{M:\mathsf{Bad}\to\mathsf{Sort}\,w}\Bigl(\prod_{x:(\mathsf{Bad}\to\mathsf{Prop})\to\mathsf{Prop}}M\,(\mathsf{mk}\,x)\Bigr)\to\prod_{b:\mathsf{Bad}}M\,b
+$$
+と ι 簡約 $\mathsf{Bad.cases}\,M\,m\,(\mathsf{mk}\,x)\equiv m\,x$。すると $\mathsf{False}$ の閉じた項が作れる。
+:::
+
+::: intuition
+$\mathsf{Bad}$ の元は「$\mathsf{Bad}$ の部分集合の集まり」を包んだもので、包みは開けられる。すると $\mathsf{Bad}$ の部分集合 $P$ を元 $\mathsf{mk}\{P\}$ に送る単射が作れ、カントールの対角線論法（部分集合の全体は元の全体より真に大きい）に反する。
+:::
+
+::: proof
+フィールドの型を $F\defeq(\mathsf{Bad}\to\mathsf{Prop})\to\mathsf{Prop}$ と書く。$\mathsf{Bad}\to\mathsf{Prop}:\mathsf{Type}$ なので $F:\mathsf{Type}$ であり、宇宙の条件 \ref{logic:lean-inductive.3} は満たされている。
+
+**Step 1（包みを開ける）.** 【主張：$\mathrm{out}\,(\mathsf{mk}\,x)\equiv x$ となる $\mathrm{out}:\mathsf{Bad}\to F$ があり、$\mathsf{mk}\,x=\mathsf{mk}\,y$ から $x=y$ の項が作れる】 動機 $\lambda\_.\,F:\mathsf{Bad}\to\mathsf{Type}$（$w=1$）と小前提 $\lambda x.\,x$ で $\mathrm{out}\defeq\mathsf{Bad.cases}\,(\lambda\_.\,F)\,(\lambda x.\,x)$ とおくと、ι と β から $\mathrm{out}\,(\mathsf{mk}\,x)\equiv x$ である。$e:\mathsf{mk}\,x=\mathsf{mk}\,y$ なら $\mathsf{congrArg}\,\mathrm{out}\,e:\mathrm{out}\,(\mathsf{mk}\,x)=\mathrm{out}\,(\mathsf{mk}\,y)$ で、この型は $x=y$ と等価なので、変換規則で $x=y$ の項になる。
+
+**Step 2（部分集合を元に送る単射）.** 【主張：$i\defeq\lambda P{:}\mathsf{Bad}\to\mathsf{Prop}.\,\mathsf{mk}\,(\lambda Q.\,Q=P)$ について、$i\,P=i\,P'$ から $P=P'$ の項が作れる】 $Q=P$ は $\mathsf{Type}$ の元 $\mathsf{Bad}\to\mathsf{Prop}$ の上の等号なので命題であり、$\lambda Q.\,Q=P:F$ である。$e:i\,P=i\,P'$ とすると、Step 1 から $e_{1}:(\lambda Q.\,Q=P)=(\lambda Q.\,Q=P')$ が得られる。関数 $\lambda f{:}F.\,f\,P$ に $\mathsf{congrArg}$ を使い β で整理すると $e_{2}:(P=P)=(P=P')$ を得る。$\mathsf{Eq.mp}\,e_{2}\,\mathsf{rfl}:P=P'$ である。
+
+**Step 3（対角線の述語）.** 【主張：$D\defeq\lambda b{:}\mathsf{Bad}.\,\exists P{:}\mathsf{Bad}\to\mathsf{Prop},\ (i\,P=b)\wedge\neg(P\,b)$ は $\mathsf{Bad}\to\mathsf{Prop}$ の項である】 $\mathsf{Exists}$ は量化の範囲 $\mathsf{Bad}\to\mathsf{Prop}$ がどの宇宙にあっても命題に入る（\ref{logic:lean-inductive} の例 4）。$i\,P=b$ と $\neg(P\,b)$ も命題なので、$D\,b:\mathsf{Prop}$ である。
+
+**Step 4（$D$ は自分の像を含まない）.** 【主張：$\neg D\,(i\,D)$ の項 $n$ がある】 $h:D\,(i\,D)$ を仮定する。示すべき $\mathsf{False}$ は命題なので、$\mathsf{Exists}$ と $\mathsf{And}$ の再帰子を命題の動機で使って、$P$、$e:i\,P=i\,D$、$k:\neg(P\,(i\,D))$ をとってよい。Step 2 から $P=D$ の項 $e'$ が得られる。$\mathsf{congrArg}\,(\lambda X.\,\neg(X\,(i\,D)))\,e':\neg(P\,(i\,D))=\neg(D\,(i\,D))$ に沿って $k$ を $\mathsf{Eq.mp}$ で運ぶと $\neg(D\,(i\,D))$ の項になり、それを $h$ に適用すれば $\mathsf{False}$ の項を得る。λ で $h$ を抽象したものを $n$ とする。
+
+**Step 5（$D$ は自分の像を含む）.** 【主張：$\mathsf{Exists.intro}\,D\,(\mathsf{And.intro}\,\mathsf{rfl}\,n):D\,(i\,D)$】 β から $D\,(i\,D)\equiv\exists P,\,(i\,P=i\,D)\wedge\neg(P\,(i\,D))$ であり、証人 $D$ について $\mathsf{rfl}:i\,D=i\,D$ と Step 4 の $n:\neg(D\,(i\,D))$ が成り立つ。
+
+Step 4 の $n$ を Step 5 の項に適用すれば、$\mathsf{False}$ の閉じた項を得る。
+
+::: hypcheck
+- **厳密陽性を外したこと**：フィールドの型 $F$ は $\mathsf{Bad}$ を矢印の左の左に含むので、\ref{logic:lean-inductive.2} に反する。宣言が許されたのはこの点だけである。
+- **大きな除去**：Step 1 で、動機の値が $F:\mathsf{Type}$ である場合分けを使った。$\mathsf{Bad}$ を $\mathsf{Prop}$ に置くと、フィールド $x:F$ が命題でないので部分単集合除去の条件を満たさず（\ref{logic:lean-subsingleton-elimination}）、$\mathrm{out}$ が作れない。この証明は $\mathsf{Bad}:\mathsf{Type}$ を本質的に使う。
+- **$\mathsf{Prop}$ の非可述性**：Step 3 で、$\mathsf{Type}$ の元 $\mathsf{Bad}\to\mathsf{Prop}$ を走る存在量化が命題になることに使った。量化の結果が $\mathsf{Type}\,1$ に上がる体系では、$D$ は $\mathsf{Bad}\to\mathsf{Prop}$ の項にならず、$i\,D$ が型付けされない。
+- **ι 簡約**：Step 1 で $\mathrm{out}\,(\mathsf{mk}\,x)\equiv x$ を得るのに使った（\ref{logic:lean-positivity-necessary} と違い、ここでは ι が要る）。帰納法の仮定（再帰的なフィールドについての仮定）は使っていない。
+- **公理**：使っていない。$\mathsf{congrArg}$, $\mathsf{Eq.mp}$ は $\mathsf{Eq.rec}$ から作られる。
+:::
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 帰納型として使ったのは、場合分けと ι だけである。証明の無関係性も、等号の一意性も使っていない。また、命題外延性がなくても Step 2 の単射性は示せた：等式 $(\lambda Q.\,Q=P)=(\lambda Q.\,Q=P')$ を $P$ で評価し、反射律 $\mathsf{rfl}:P=P$ を運ぶだけでよい。
+
+**変形と一般化.** 二次資料によれば、非可述的な宇宙をもたない（可述的な宇宙の階層だけの）体系で厳密でない陽性の帰納型を許してよいかは、自明ではない問題として議論されている（2026-12-22 に検索結果の要約で確認。本サイトでは扱わない）。上の証明では、非可述性（Step 3）と大きな除去（Step 1）の両方を使っている。
+
+**高い視点から.** 集合論では $\mathcal{P}(\mathcal{P}(A))$ から $A$ への単射はカントールの定理により存在しない。帰納型の構成子 $\mathsf{mk}$ は単射（Step 1）なので、$\mathsf{Bad}\cong F$ の部分を含む型は「冪集合の冪集合を自分の中に埋め込んだ集合」になってしまう。厳密陽性は、構成子の引数がいつも「冪集合をとらない」形、すなわち集合のモデルで最小不動点が取れる形（\see{logic:inductive-fixed-point}）になることを保証する条件とみることができる。
+:::
+
+## 問題 {#logic:sec-lp-problems}
+
+::: problem ★ 基本：Type : Type {#logic:prob-lp-type-in-type}
+Lean の規則に $\vdash\mathsf{Type}:\mathsf{Type}$ を加えた体系（$\mathsf{Type}\equiv\mathsf{Sort}\,1$ はそのまま）で、\ref{logic:hurkens-data} の骨組みを具体的に与えよ。
+:::
+
+::: solution
+$\mathcal{U}\defeq\mathsf{Type}$、$\mathrm{El}\defeq\lambda X{:}\mathsf{Type}.\,X$ とする。加えた規則から $\mathcal{U}:\mathsf{Sort}\,1$ であり、$\mathrm{El}:\prod_{X:\mathsf{Type}}\mathsf{Type}$ はもとの形成規則で $\mathsf{Sort}\,(\mathrm{imax}(1,1))=\mathsf{Type}$ に入る。$c:\mathsf{Type}$ のもとで本体 $(\wp\wp c\to c)\to\wp\wp c$ は $\mathsf{Type}$ に入り、量化の範囲 $\mathsf{Type}$ も（加えた規則で）$\mathsf{Sort}\,1$ に入るので、もとの形成規則から $U:\mathsf{Sort}\,(\mathrm{imax}(1,1))=\mathsf{Type}$ である。$u_{0}\defeq U$ とすれば $\mathrm{El}\,u_{0}\equiv U$（β）であり、骨組みの条件 1〜3 が満たされる。
+:::
+
+::: problem ★★ 標準：どこで止まるか {#logic:prob-lp-where-it-fails}
+Lean のもとの規則で、\ref{logic:lean-impredicative-type-inconsistent} の証明の $\mathcal{U}$, $\mathrm{El}$ を使って $\tau$ と $\sigma$ を書こうとすると、どこで型付けに失敗するか答えよ。
+:::
+
+::: solution
+もとの規則では、$U=\prod_{c:\mathsf{Type}}(\cdots)$ は量化の範囲 $\mathsf{Type}:\mathsf{Sort}\,2$ と本体の $\mathsf{Type}$ から $\mathsf{Sort}\,(\mathrm{imax}(2,1))=\mathsf{Type}\,1$ に入る。すると $\wp U=U\to\mathsf{Prop}$ は $\mathsf{Type}\,1$ の型で、$\tau$ の型 $\wp\wp U\to U$ 自体は（$\mathsf{Type}\,1$ の中で）型付けできる。しかし $\sigma=\lambda s.\,s\,u_{0}\,\tau$ の $u_{0}$ には $\mathcal{U}=\mathsf{Type}$ の元で $\mathrm{El}\,u_{0}\equiv U$ となるものが要る。$u_{0}\defeq U$ とするには $U:\mathsf{Type}$ が必要だが、もとの規則のうち $U$ に型を与えるのは形成規則だけで、それが与えるのは $\mathsf{Type}\,1$ である（Lean には累積性の規則もない。\ref{logic:lean-noncumulative}）。したがって、この証明は $\sigma$ の型付けで止まる。どんな導出でも $U:\mathsf{Type}$ が得られないことを示すには型の一意性のメタ定理が要り、本サイトでは証明していない（\ref{logic:lean-noncumulative} の注意）。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
