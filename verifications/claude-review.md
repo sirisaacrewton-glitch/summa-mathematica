@@ -647,3 +647,17 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/05-partial-differential-equations/02-functional/03-regularity-boundary.html ― 2026-12-21 ― 選択公理の判定：弱解の存在を通じた可算選択公理への依存を記法と hypcheck に追記。
 - 04-analysis/05-partial-differential-equations/02-functional/11-comparison.html ― 2026-12-21 ― 選択公理の判定：$b=0$, $c\ge0$ の場合の「使わない」に、ラックス–ミルグラムを通じた可算選択公理への依存を追記。
 - 04-analysis/05-partial-differential-equations/02-functional/12-well-posedness.html ― 2026-12-21 ― 選択公理の判定：引用する弱解の存在・ディリクレの原理は「使わない」としていたのを、最短点の存在を通じて可算選択公理に依存すると訂正。
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/07-sard.html ― 2026-12-22 ― 選択公理の判定：サードの定理（mfd:sard）と系（mfd:sard-corollaries）、フビニの補題（mfd:fubini-null）を ZF にした。新しい項目 mfd:null-sets-basic.3（コンパクトな測度 0 の集合の「列」の和は測度 0、ZF）を追加。mfd:null-sets-basic.1・.2 は可算選択公理のまま（1 は ZF で示せないことを set:feferman-levy で補足）。
+- 05-geometry-topology/01-general-topology/06-metric-spaces/02-baire.html ― 2026-12-22 ― 選択公理の判定：新命題 top:baire-dense-sequence（稠密な点列をもつ／可分な完備距離空間はベール空間、ZF）を追加。top:perfect-complete-uncountable を DC → ZF（数え上げ自体が稠密な点列）。記法の AC 行、ベール定理の hypcheck、一様有界性の hypcheck、補足「選択公理について」を更新。
+- 05-geometry-topology/01-general-topology/06-metric-spaces/07-nowhere-differentiable.html ― 2026-12-22 ― 選択公理の判定：top:en-closed を点列なしの証明（E_n = Φ^{-1}(0)、Φ(f)=min_x sup_y(|f(y)-f(x)|-n|y-x|) は 2-リプシッツ）に書き換え。新補題 top:nd-dense-sequence（有理数値の折れ線の固定列が稠密）を追加。バナッハの定理 top:nowhere-differentiable-generic を DC → ZF（証明と hypcheck を書き換え）。記法に AC 行を追加。問題 prob-nd-monotone の閉性を近傍で証明。補足の E_n^+ の閉性の説明を更新。
+- 04-analysis/08-probability/05-large-deviations/02-ldp.html ― 2026-12-22 ― 選択公理の判定：縮約原理の下限の達成を、点列の選択＋部分列から「コンパクト集合の減少列 K_k = f^{-1}(y) ∩ {I ≤ α+1/k} の有限交叉性」に書き換えて ZF に。証明を Step 1〜4 に分け【主張】と hypcheck（反例つき）を追加。上界の局所化 Step 1 の δ_x の選択を「条件をみたす開球全体」の被覆に書き換え。記法の AC 行を「定理の証明は ZF、例の Cramér 引用のみ CC 依存」に、体系を ZF に。
+- 04-analysis/07-functional-analysis/04-spectral-theory/06-exercises.html ― 2026-12-22 ― 選択公理の判定：fa:ex-fc-2 の解答 Step 1 を単位ベクトルの列から、明示した δ に対する単位ベクトル一つの選択に書き換え（有限個の選択）。【主張】と hypcheck を付け、記法の選択公理の行を更新。
+- 04-analysis/07-functional-analysis/01-banach-hilbert/02-hilbert-spaces.html ― 2026-12-22 ― 選択公理の判定：fa:closest-point の証明を Step 1–4 に書き直し、H が整列順序をもつ稠密部分集合をもつ場合（とくに可分）は ZF、一般の場合は CC（ZF で示せるかは未確認と明記）。fa:bessel.2 を有限集合 F_k 上の部分和で定義し直して ZF に、fa:orthonormal-basis の同値性を直交分解を経由しない証明（1⇒3⇒4⇒1, 3⇒2⇒1）にして ZF に。記法の節の公理の行と「非零の項は可算個」の注（I が整列可能なら不要）を更新。hypcheck を追加・更新。
+- 04-analysis/08-probability/05-large-deviations/03-sanov.html ― 2026-12-22 ― 選択公理の判定：縮約原理が ZF になったので、その可算選択への言及を削除。
+- 04-analysis/08-probability/05-large-deviations/05-exercises.html ― 2026-12-22 ― 選択公理の判定：同上。
+- 05-geometry-topology/01-general-topology/05-advanced-properties/10-preservation.html ― 2026-12-22 ― 選択公理の判定：ℚ が完備距離化可能でないことは ZF 版の top:perfect-complete-uncountable により ZF に。
+- 04-analysis/07-functional-analysis/01-banach-hilbert/04-baire-consequences.html ― 2026-12-22 ― 選択公理の判定：可分な場合の ZF 版ベールの定理への注記を追加（一般の場合の DC は残る）。
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/08-whitney.html ― 2026-12-22 ― 選択公理の判定：サードの定理が ZF になったので、依存の理由を接束の多様体構造に訂正。
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/10-exercises.html ― 2026-12-22 ― 選択公理の判定：サードの定理経由の可算選択の記述を訂正。
+- 05-geometry-topology/06-lie-groups/02-lie-groups/05-homogeneous-spaces.html ― 2026-12-22 ― 選択公理の判定：同上。
+- 05-geometry-topology/06-lie-groups/02-lie-groups/06-exercises.html ― 2026-12-22 ― 選択公理の判定：同上。
