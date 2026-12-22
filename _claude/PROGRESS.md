@@ -663,6 +663,9 @@ SCOPE.md §3 の到達目標（多様体上のストークス、ガウス＝ボ�
 | 8 | `01-foundations/02-model-theory/06-stability-theory`（系列 6。05 は線形順序が使っていたので 06 にした、2026-12-22） | `model` | 分岐、安定理論、NIP | なし（Marker は目次だけ） |
 | 8 | `01-foundations/06-category-theory/10-model-categories`（系列 10。この分野の上限） | `cat` | モデル圏、ホモトピー圏、キレンの随伴 | なし |
 | 8 | `05-geometry-topology/07-low-dimensional-topology`（新分野） | `ldt` | 結び目とその不変量、3 次元多様体、写像類群 | raw_ocr：Crowell–Fox *Introduction to Knot Theory*（GTM 57）、Moise（GTM 47）、Stillwell（GTM 72） |
+| 9 | `04-analysis/06-harmonic-analysis/05-interpolation-hardy`（系列 5。2026-12-22 ユーザー選択：台帳の残りの B・C から） | `four` | ローレンツ空間と減少再配列、実補間（K 法）とマルチンキェヴィチの補間定理の一般形、カルデロンの複素補間 [X₀,X₁]_θ、ハーディ空間 H¹ と BMO（原子分解、H¹→L¹・L^∞→BMO の端点評価、ジョン–ニーレンバーグ） | なし（台帳 IP1・IP3・FI8・ML15 と 03-real-variable の C 項目） |
+| 9 | `04-analysis/09-global-analysis/03-boundary-sobolev`（系列 3。2026-12-22 ユーザー選択） | `gl` | 境界つき多様体の上のソボレフ空間、延長作用素、トレース定理、負の階数の切断の空間、ディリクレ問題の境界までの正則性、完備非コンパクト多様体の W^{1,p} | なし（台帳 GS7・GS8・EH7・ES1 と 02-elliptic-hodge の C 項目） |
+| 9 | `01-foundations/04-set-theory/12-choice-models`（系列 12。START.md 第 8.1 節の目安の 10 を超える。2026-12-22 ユーザー選択） | `set` | 置換モデル（フレンケル–モストフスキ）と対称モデル、ZF+¬AC の無矛盾性、選択原理の間の独立性（BPI は AC より真に弱い、超フィルターのないモデル、DC と AC_ω など） | なし（01-basics・05-advanced-properties・04-properties の C 項目） |
 
 ## 組合せ論（大分野 07-combinatorics）の割り当て（2026-11-11 ユーザー承認：大分野にすること。表は Claude の案、ユーザー未確認）
 
