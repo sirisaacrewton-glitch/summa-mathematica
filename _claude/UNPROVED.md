@@ -18,9 +18,9 @@
 
 | # | 位置 | 主張 | 区分 | 道具・分量 | 確度 |
 |---|---|---|---|---|---|
-| CV1 | L82 変数変換の hypcheck（単射） | 単射でない $C^1$ 写像では $\int N_\Phi(y)\,dy=\int|\det D\Phi|$（面積公式） | B | meas:change-of-variables、サードの定理(未)、2–3p | 正しい（$C^1$ の場合）。単射性が要る理由そのものは自明なので A ではない |
-| CV2 | L214 極座標の補足 | 錐で定めた $\sigma$ はリーマン計量の表面積と一致 | B | meas:polar-decomposition、gl の riemannian measure、2p | 正しい |
-| CV3 | L214 同 | $S^{n-1}$ 上の回転不変な有限ボレル測度は $\sigma$ の定数倍だけ | B | meas:polar-radial、four:hm-haar-measure（等質空間版は未証明 → HM1 と同じ）、2p | 正しい |
+| CV1 | L82 変数変換の hypcheck（単射） | 単射でない $C^1$ 写像では $\int N_\Phi(y)\,dy=\int|\det D\Phi|$（面積公式） | B | meas:change-of-variables、サードの定理(未)、2–3p | 正しい（$C^1$ の場合）。単射性が要る理由そのものは自明なので A ではない **済（2026-12-22、meas:cv-multiplicity-formula）** |
+| CV2 | L214 極座標の補足 | 錐で定めた $\sigma$ はリーマン計量の表面積と一致 | B | meas:polar-decomposition、gl の riemannian measure、2p | 正しい **済（2026-12-22、gl:rm-sphere-measure への参照）** |
+| CV3 | L214 同 | $S^{n-1}$ 上の回転不変な有限ボレル測度は $\sigma$ の定数倍だけ | B | meas:polar-radial、four:hm-haar-measure（等質空間版は未証明 → HM1 と同じ）、2p | 正しい **済（2026-12-22、four:hs-sphere-unique）** |
 
 ### 04-ordinary-differential-equations/02-stability-boundary/03-sturm-liouville.html
 
@@ -88,7 +88,7 @@
 | IP3 | L70 同 | $(L^{p_0},L^{p_1})_{\theta,q}=L^{p,q}$（実補間とローレンツ空間） | B | 減少再配列の基礎が要る、4p | 正しい（ノルムの同値まで） |
 | IP4 | L88 リース–ソーリンの補足 | 帯でのフラグメン–リンデレーフ（$|F|\le\exp(Ae^{a|y|})$、$a<\pi$） | B | 証明の方針は書いてある、1p | 正しい。$a=\pi$ の例も合う。**済（2026-11-13）** |
 | IP5 | L123 同 | リース–ソーリンは $1\le p_i,q_i\le\infty$ のすべてで成り立つ | B | 2p | 正しい |
-| IP6 | L126 同 | スタインの解析的族の補間定理 | B | four:riesz-thorin の証明＋三線補題、3p | 正しい。FI8 で使われる |
+| IP6 | L126 同 | スタインの解析的族の補間定理 | B | four:riesz-thorin の証明＋三線補題、3p | 正しい。FI8 で使われる **済（2026-12-22、スタインの補間（指数増大の境界評価の形。原形は fact））** |
 | IP7 | L143 応用 | $p>2$ ではフーリエ変換は $L^p$ から関数の空間へ有界に延びない | B | ガウス関数の族の例、2p | 正しい |
 | IP8 | L147 同 | ハウスドルフ–ヤングの最良定数（ベックナー） | C | — | 正しい（$e^{-2\pi ix\xi}$ の規格化で） |
 | IP9 | L148 同 | ハーディ–リトルウッドの不等式 $\sum(1+|n|)^{p-2}|\hat f(n)|^p\le C\|f\|_p^p$ | B | four:marcinkiewicz、方針は書いてある、1p | 正しい。**済（2026-11-13）** |
@@ -112,9 +112,9 @@
 
 | # | 位置 | 主張 | 区分 | 道具・分量 | 確度 |
 |---|---|---|---|---|---|
-| PF1 | L86–87 `::: fact` four:poisson-fourier-rd | $\widehat{P_t}(\xi)=e^{-2\pi t|\xi|}$（すべての $n$） | B | 従属公式、four:gaussian-transform、1–2p | 正しい。証明では使われていない（SI と FI の補足だけ） |
-| PF2 | L121 ポアソン核の補足 | 上半空間の有界調和関数は $L^\infty$ 関数のポアソン積分（ファトゥの定理の上半空間版） | B | 弱* コンパクト性、半空間の一意性（HF3）、3p | 正しい |
-| PF3 | L126 同 | $\|u(\cdot,t)\|_p$ が有界な調和関数（$1<p\le\infty$）はポアソン積分 | B | PF2 と同じ、2p | 正しい |
+| PF1 | L86–87 `::: fact` four:poisson-fourier-rd | $\widehat{P_t}(\xi)=e^{-2\pi t|\xi|}$（すべての $n$） | B | 従属公式、four:gaussian-transform、1–2p | 正しい。証明では使われていない（SI と FI の補足だけ） **済（2026-12-22、一般次元で証明）** |
+| PF2 | L121 ポアソン核の補足 | 上半空間の有界調和関数は $L^\infty$ 関数のポアソン積分（ファトゥの定理の上半空間版） | B | 弱* コンパクト性、半空間の一意性（HF3）、3p | 正しい **済（2026-12-22、上半空間のファトゥの定理）** |
+| PF3 | L126 同 | $\|u(\cdot,t)\|_p$ が有界な調和関数（$1<p\le\infty$）はポアソン積分 | B | PF2 と同じ、2p | 正しい **済（2026-12-22、有界調和関数＝ポアソン積分）** |
 | PF4 | L126 同 | 正値の調和関数は $ct+P_t*\mu$ の形 | C | — | 正しい（$\mu$ は $\int(1+|x|)^{-n-1}d\mu<\infty$ を満たす正の測度。注記しておくとよい）。**注記済（2026-11-13）** |
 | PF5 | L127 同 | $P_t*\mu$ は a.e. で $\mu$ の絶対連続部分の密度に収束 | B | 測度の微分、four:maximal-lp、2p | 正しい |
 | PF6 | L225 円周の補足 | $L^1$ では部分和の a.e. 収束は失敗（コルモゴロフ）、$L^p$ では成り立つ（カールソン–ハント） | C | — | 正しい |
@@ -126,7 +126,7 @@
 |---|---|---|---|---|---|
 | HT1 | L94 CZ 分解の補足 | リースの日の出の補題による区間への分解 | B | 1p | 正しい |
 | HT2 | L96 同 | $H^1$ の原子分解 | C | ハーディ空間の系列 | 正しい（実ハーディ空間） |
-| HT3 | L214 L² 理論の hypcheck | $f\in L^p$（$1\le p<\infty$）で切断が a.e. で $Hf$ に収束 | B | コトラーの不等式（SI3）、four:maximal-principle、3p | 正しい。必要性の根拠ではないので A ではない |
+| HT3 | L214 L² 理論の hypcheck | $f\in L^p$（$1\le p<\infty$）で切断が a.e. で $Hf$ に収束 | B | コトラーの不等式（SI3）、four:maximal-principle、3p | 正しい。必要性の根拠ではないので A ではない **済（2026-12-22、切断の a.e. 収束（10-maximal-singular-integrals））** |
 | HT4 | L219 同の補足 | ペイリー–ウィーナー（$\hat f$ の台 $\subset[0,\infty)$ ⇔ 上半平面の $H^2$ の境界値） | B | ポアソン積分、プランシュレル、3p | 正しい |
 | HT5 | L301 弱(1,1) の補足 | $H:H^1\to L^1$ と $L^\infty\to\mathrm{BMO}$ | C | ハーディ空間の系列 | 正しい |
 | HT6 | L382 $L^p$ の補足 | 作用素ノルムは $\tan\frac{\pi}{2p}$／$\cot\frac{\pi}{2p}$（ピコリデス） | C | — | 正しい |
@@ -139,7 +139,7 @@
 |---|---|---|---|---|---|
 | CJ1 | L61 M. リースの補足 | 連続な $L^p(\mathbb{R})$ 乗数を $\mathbb{Z}$ に制限すると $L^p(\mathbb{T})$ 乗数（ド・ルー） | B | 転移の議論（このページ）、3p | 正しい |
 | CJ2 | L94 同 | $H$ は平行移動・拡大と可換で鏡映と反可換な作用素として、定数倍を除いて一つ | B | 1 次元の斉次乗数、2p | 正しい |
-| CJ3 | L97 同 | 円周の共役関数は弱(1,1)（コルモゴロフ）、$L\log L\Rightarrow\tilde f\in L^1$（ジグムント） | B | four:ht-weak-type の転移、2p＋2p | 正しい |
+| CJ3 | L97 同 | 円周の共役関数は弱(1,1)（コルモゴロフ）、$L\log L\Rightarrow\tilde f\in L^1$（ジグムント） | B | four:ht-weak-type の転移、2p＋2p | 正しい **済（2026-12-22、共役関数の弱 (1,1) と L log L）** |
 | CJ4 | L98 同 | $\sum\frac{\sin 2\pi nx}{n\log n}$ は連続だが共役は 0 の近くで非有界、$|f|\le1$ なら $e^{\lambda|\tilde f|}$ は可積分 | B | 2p | 正しい |
 | CJ5 | L99 同 | 円周でも最良定数はピコリデスの値 | C | — | 正しい |
 | CJ6 | L101 同 | 離散ヒルベルト変換は $\ell^p(\mathbb{Z})$ で有界（乗数は $-i\pi(1-2x)$） | B | 転移、2p | 正しい（乗数の式も確かめた） |
@@ -153,7 +153,7 @@
 |---|---|---|---|---|---|
 | SI1 | L79 CZ 作用素の補足 | デヴィッド–ジュルネの $T(1)$ 定理 | C | — | 正しい |
 | SI2 | L81 同 | 端点では $H^1\to L^1$、$L^\infty\to\mathrm{BMO}$ | C | ハーディ空間の系列 | 正しい |
-| SI3 | L83 同 | 切断の最大作用素 $T^*$ の評価（コトラーの不等式 $T^*f\le C(M(Tf)+Mf)$） | B | four:si-cz-bounds、four:maximal-lp、3p | 正しい（核の滑らかさの仮定つき） |
+| SI3 | L83 同 | 切断の最大作用素 $T^*$ の評価（コトラーの不等式 $T^*f\le C(M(Tf)+Mf)$） | B | four:si-cz-bounds、four:maximal-lp、3p | 正しい（核の滑らかさの仮定つき） **済（2026-12-22、コトラーの不等式（10-maximal-singular-integrals））** |
 | SI4 | L179 斉次核の hypcheck | $\Omega\in C^1$ はディニ型の条件に弱められる | B | Step 1–2 の書き直し、1p | 正しい。A ではない |
 | SI5 | L186 斉次核の補足 | 奇の $\Omega\in L^1(\sigma)$ なら回転法で $L^p$ 有界 | B | four:ht-lp、four:si-polar、2p | 正しい |
 | SI6 | L190 同 | $\Omega\in\mathcal{H}_k$ なら $m=\gamma_k\Omega(\xi')$、$\gamma_k=(-i)^k\pi^{n/2}\Gamma(\frac k2)/\Gamma(\frac{k+n}{2})$ | B | 球面調和関数（GS7 と共通）、ファンク–ヘッケ、4p | 正しい（$k=1$, $n=1$ で $-i\pi\,\mathrm{sgn}$ と合う） |
@@ -175,7 +175,7 @@
 | ML5 | L204 ミフリンの補足 | マルチンキェヴィチの乗数定理、ヘルマンダーの乗数定理（$H^s$, $s>n/2$） | B | ヘルマンダー版はこの証明の重みつき $L^2$ の形で 2p、マルチンキェヴィチ版は 4p | 正しい |
 | ML6 | L207 同 | $n\ge2$ の球は乗数でない（フェファーマン） | C | ML4 と同じ | 正しい |
 | ML7 | L209 同 | $|\xi|^{i\tau}$ の核は原点の外で $c_\tau|x|^{-n-i\tau}$ | B | 斉次超関数のフーリエ変換、2p | 正しい |
-| ML8 | L219 同 | 整数階のベッセル・ポテンシャル空間と $W^{k,p}$ の一致（細部は略す） | B | four:ml-mihlin、2p（FI6 と同じ） | 正しい |
+| ML8 | L219 同 | 整数階のベッセル・ポテンシャル空間と $W^{k,p}$ の一致（細部は略す） | B | four:ml-mihlin、2p（FI6 と同じ） | 正しい **済（2026-12-22、L^{k,p}=W^{k,p}）** |
 | ML9 | L261 二乗関数の hypcheck（$\psi$ の滑らかさ） | $n=1$ では鋭い切り方でも成り立つ | B | four:ht-lp、ML5、2p | 正しい。A ではない |
 | ML10 | L262 同（$1<p<\infty$） | $\int f\ne0$ の $f\in\mathcal{S}$ では $Sf\notin L^1$ | **A2** | 直接の評価（大きな尺度で $Sf\gtrsim|x|^{-n}$）、1p | 正しい。**済（2026-11-13、$Sf\notin L^{1}$）** |
 | ML11 | L268 二乗関数の補足 | ヒンチンの不等式 | B | 2p | 正しい |
@@ -193,7 +193,7 @@
 | FI3 | L199 ソボレフの補足 | 切り詰めて弱型を足せば $p=1$ の強型も復元できる（マジヤの切り詰め） | B | four:fi-hls、2p | 正しい |
 | FI4 | L203 同 | $\log\log(1+\frac1{|x|})\in W^{1,n}$ だが非有界。$\exp(c|u|^{n/(n-1)})$ の局所可積分性（トルディンガー、モーザー） | B | 例は 0.5p、トルディンガーは 3p（最良定数のモーザーは C） | 正しい |
 | FI5 | L206 同 | 等周不等式と $p=1$ のソボレフ不等式の同値と最良定数（フェデラー–フレミング、マジヤ） | C | 余面積公式 | 正しい |
-| FI6 | L292 ベッセル・ポテンシャルの補足 | $L^{k,p}=W^{k,p}$（$1<p<\infty$） | B | four:ml-mihlin、four:fi-bessel-space、2p | 正しい |
+| FI6 | L292 ベッセル・ポテンシャルの補足 | $L^{k,p}=W^{k,p}$（$1<p<\infty$） | B | four:ml-mihlin、four:fi-bessel-space、2p | 正しい **済（2026-12-22、L^{k,p}=W^{k,p}）** |
 | FI7 | L264 同 | $G_s$ の原点近くと無限遠での振る舞い | B | 従属公式、2p | 正しい |
 | FI8 | L300 同 | $[L^{s_0,p},L^{s_1,p}]_\theta=L^{s_\theta,p}$（カルデロン） | B | IP6、ミフリン、3p | 正しい |
 
@@ -211,14 +211,14 @@
 | RM1 | L141 表現定理の補足 | コンパクト距離空間の有限ボレル測度はラドン測度 | B | 1p | 正しい。**済（2026-11-13、表現定理の補足に証明）** |
 | RM2 | L143 同 | デュドネ測度。内部正則性を全ボレル集合に要求すると崩れる例（$\mathbb{R}_d\times\mathbb{R}$） | B | 2p＋2p | 正しい |
 | RM3 | L145 同 | $C_0(X)^*$ ＝ 正則な複素ボレル測度（全変動ノルム） | B | four:rm-urysohn、表現定理、2p | 正しい |
-| RM4 | L177 稠密性の補足 | ラドン測度に対するルージンの定理 | B | four:rm-urysohn、2p | 正しい |
+| RM4 | L177 稠密性の補足 | ラドン測度に対するルージンの定理 | B | four:rm-urysohn、2p | 正しい **済（2026-12-22、four:rm-lusin）** |
 
 ### 06-harmonic-analysis/04-groups/02-haar-measure.html
 
 | # | 位置 | 主張 | 区分 | 道具・分量 | 確度 |
 |---|---|---|---|---|---|
-| HM1 | L191 存在と一意性の補足 | $G/H$ に不変測度 ⇔ $H$ 上で $\Delta_G=\Delta_H$。そのとき一意（ヴェイユ） | B | four:hm-haar-measure、four:hm-modular-function、4p | 正しい |
-| HM2 | L242 モジュラー関数の補足 | $SL_n(\mathbb{R})$ は自分自身の交換子群 | B | 基本行列、1p | 正しい（$n\ge2$） |
+| HM1 | L191 存在と一意性の補足 | $G/H$ に不変測度 ⇔ $H$ 上で $\Delta_G=\Delta_H$。そのとき一意（ヴェイユ） | B | four:hm-haar-measure、four:hm-modular-function、4p | 正しい **済（2026-12-22、four:hs-weil）** |
+| HM2 | L242 モジュラー関数の補足 | $SL_n(\mathbb{R})$ は自分自身の交換子群 | B | 基本行列、1p | 正しい（$n\ge2$） **済（2026-12-22、four:hm-sl-unimodular）** |
 | HM3 | L281 例 6（リー群） | 左不変な最高次形式が左ハール測度を与え、$\Delta(x)=|\det\mathrm{Ad}(x)|^{-1}$ | B | lie:adjoint-representation、mfd:integral、2p | 正しい（$\mu(Ex)=\Delta(x)\mu(E)$ の約束で、$ax+b$ 群では $\Delta=a^{-1}$ を確かめた） |
 
 ### 06-harmonic-analysis/04-groups/03-group-algebra.html
@@ -226,7 +226,7 @@
 | # | 位置 | 主張 | 区分 | 道具・分量 | 確度 |
 |---|---|---|---|---|---|
 | GA1 | L134 畳み込みの hypcheck（順序） | 単模でなければ $\|g*f\|_p\le\|f\|_1\|g\|_p$ は成り立たない | **A2** | $ax+b$ 群での具体例、1p | 正しい。**済（2026-11-13、four:ga-convolution-order）** |
-| GA2 | L140 畳み込みの補足 | 単模な群でのヤングの不等式 | B | four:riesz-thorin（一般の測度空間）、2p | 正しい |
+| GA2 | L140 畳み込みの補足 | 単模な群でのヤングの不等式 | B | four:riesz-thorin（一般の測度空間）、2p | 正しい **済（2026-12-22、four:ga-young-unimodular）** |
 | GA3 | L142 同 | 測度環 $M(G)$ はバナッハ環、$L^1(G)$ は閉イデアル | B | 3p | 正しい |
 | GA4 | L239 近似単位元の補足 | コーエンの因数分解定理、$L^1=L^1*L^1$ | B | 4p | 正しい |
 | GA5 | L306 ユニタリ表現の補足 | $L^1(G)$ の非退化 $*$-表現はユニタリ表現から来る | B | 近似単位元、2p | 正しい |
@@ -241,7 +241,7 @@
 | CG4 | L117 直交関係の補足 | 二乗可積分表現は「形式的次数」で同じ直交関係をもつ | B | 3p | **要注意**：正の数の形式的次数は単模な群の場合。単模でなければデュフロ–ムーアの作用素になる。「単模な群では」と限定すべき。**本文は「G が単模なら」に限定済み（2026-11-13）** |
 | CG5 | L180 ピーター–ワイルの hypcheck（コンパクト性） | $\mathbb{R}$ では $f\mapsto f*\psi$（$\psi\ne0$）はコンパクトでない | **A2** | プランシュレル、掛け算作用素、0.5p | 正しい。**済（2026-11-13、hypcheck に $G=\mathbb{R}$ の反例）** |
 | CG6 | L234 同の補足 | $SL_2(\mathbb{R})$ の有限次元ユニタリ表現は自明なものだけ | B | 2p | 正しい |
-| CG7 | L255 同 | コンパクト・リー群は忠実な有限次元表現をもつ | B | ピーター–ワイル、小さな部分群の非存在、2p | 正しい |
+| CG7 | L255 同 | コンパクト・リー群は忠実な有限次元表現をもつ | B | ピーター–ワイル、小さな部分群の非存在、2p | 正しい **済（2026-12-22、lie:faithful-representation への参照）** |
 | CG8 | L260–265 `::: fact` four:cg-su2 | $SU(2)$ の既約表現は $n$ 次斉次多項式の表現 $\pi_n$ で、指標は $\sin((n+1)\theta)/\sin\theta$。$SU(2)$ のワイルの積分公式 | **A1** | 例 3（L286 付近の「認めると」）、同じページの問題 (b)、09-exercises の問題 2 が依存。four:cg-peter-weyl、シューアの直交関係、類関数の稠密性、4p | 正しい。**済（2026-11-13、four:cg-su2 を定理にして証明。05-compact-su2 に分割）** |
 
 ### 06-harmonic-analysis/04-groups/05-lca-duality.html
@@ -249,7 +249,7 @@
 | # | 位置 | 主張 | 区分 | 道具・分量 | 確度 |
 |---|---|---|---|---|---|
 | LC1 | L97 複素準同型の補足 | $C(X)$ の 0 でない環準同型は点での評価 | B | 1p | 正しい。**済（2026-11-13）** |
-| LC2 | L99 同 | ウィーナーの補題 | B | four:bp-spectral-radius（ゲルファント理論がある）、2p | 正しい |
+| LC2 | L99 同 | ウィーナーの補題 | B | four:bp-spectral-radius（ゲルファント理論がある）、2p | 正しい **済（2026-12-22、fa:wiener-lemma への参照）** |
 | LC3 | L164 双対群の位相の補足 | $\widehat{\mathbb{R}_d}$ はボーア・コンパクト化で、$\mathbb{R}$ の指標が稠密 | B | four:pd-duality、2p | 正しい |
 | LC4 | L260 例 | $\mathbb{Q}_p\cong\widehat{\mathbb{Q}_p}$（$e^{2\pi i\{xy\}_p}$） | B | 3p | 正しい |
 
@@ -270,7 +270,7 @@
 | IV1 | L90 反転公式の補足 | $f\in L^1$、$\hat f\in L^1$ なら反転公式は a.e. で成り立つ | B | 近似単位元、2p | 正しい。**済（2026-11-13、four:bp-inversion-l1）** |
 | IV2 | L91 同 | I 型の単模な群のプランシュレル測度 | C | — | 正しい |
 | IV3 | L96 同 | 閉部分群のポアソン和公式 $\int_Hf=\int_{H^\perp}\hat f$ | B | four:pd-quotient-dual、3p | 正しい（条件つき） |
-| IV4 | L141 プランシュレルの補足 | 局所コンパクト可換群でのハウスドルフ–ヤング $\|\hat f\|_{p'}\le\|f\|_p$ | B | four:riesz-thorin（一般の測度空間版）、2p | 正しい（プランシュレルの規格化で） |
+| IV4 | L141 プランシュレルの補足 | 局所コンパクト可換群でのハウスドルフ–ヤング $\|\hat f\|_{p'}\le\|f\|_p$ | B | four:riesz-thorin（一般の測度空間版）、2p | 正しい（プランシュレルの規格化で） **済（2026-12-22、four:bp-hausdorff-young）** |
 | IV5 | L144 同 | 強連続なユニタリ表現は $\hat G$ 上の射影値測度と対応する（SNAG） | B | four:bp-bochner、スペクトル測度、4p | 正しい |
 
 ### 06-harmonic-analysis/04-groups/08-pontryagin-duality.html
