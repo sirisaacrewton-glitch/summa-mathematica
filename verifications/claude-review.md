@@ -661,3 +661,170 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 05-geometry-topology/04-manifolds/02-smooth-manifolds/10-exercises.html ― 2026-12-22 ― 選択公理の判定：サードの定理経由の可算選択の記述を訂正。
 - 05-geometry-topology/06-lie-groups/02-lie-groups/05-homogeneous-spaces.html ― 2026-12-22 ― 選択公理の判定：同上。
 - 05-geometry-topology/06-lie-groups/02-lie-groups/06-exercises.html ― 2026-12-22 ― 選択公理の判定：同上。
+- 01-foundations/01-general-logic/01-propositional-logic/02-natural-deduction-completeness.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（PV 可算なら使わない、非可算なら Step 1 で \ref{set:zorn}）
+- 01-foundations/01-general-logic/01-propositional-logic/04-intuitionistic.html ― 2026-12-22 ― 選択公理の判定：記法に「使わない」の行を追加
+- 01-foundations/01-general-logic/04-modal-logic-cs/07-ctl-model-checking.html ― 2026-12-22 ― 選択公理の判定：記法の「選択公理も DC も要らない」を有限モデルに限定し、logic:ctl-adequate を無限モデルに使うと Step 1 で DC を使うことを明記
+- 01-foundations/02-model-theory/01-elementary-extensions/09-o-minimality.html ― 2026-12-22 ― 選択公理の判定：記法に「使わない」の行を追加
+- 01-foundations/02-model-theory/02-types-and-countable-models/01-types-omitting.html ― 2026-12-22 ― 選択公理の判定：記法に行を追加（model:type-basic は一般言語のコンパクト性で AC、型の省略定理は ZF）
+- 01-foundations/02-model-theory/02-types-and-countable-models/02-countable-models.html ― 2026-12-22 ― 選択公理の判定：記法に行を追加。model:atomic-prime は任意のモデル N の元を帰納的に選ぶので DC、ryll-nardzewski 1⇒3 は下降LSで AC、往復論法は番号最小で ZF。model:cantor-dlo の「（AC）」を外した（2⇒3⇒1 だけを経由し ZF）。atomic-existence の hypcheck に q_f をリンデンバウム構成で一意に定める注を追加
+- 01-foundations/02-model-theory/04-uncountable-categoricity/01-stability.html ― 2026-12-22 ― 選択公理の判定：記法に行を追加、categorical-omega-stable の hypcheck に選択公理の行を追加
+- 01-foundations/02-model-theory/05-linear-orders/04-ef-linear-orders.html ― 2026-12-22 ― 選択公理の判定：記法の「選択公理は要らない」を訂正（必勝戦略の写像を作るところ＝ef-theorem 経由と、order-sum-composition で無限個の組の成分戦略を一斉に選ぶところで AC）。order-sum-composition と ω^n の定理の hypcheck を同様に訂正
+- 01-foundations/02-model-theory/05-linear-orders/05-decidability.html ― 2026-12-22 ― 選択公理の判定：記法に行を追加（discrete-order-game の応じ方 b が一意でないので戦略の写像に AC、前ページの結果を通じた依存）。決定可能性定理の hypcheck を「この証明の中では」に限定
+- 01-foundations/03-computation/02-computability/06-turing-machines.html ― 2026-12-22 ― 選択公理の判定：記法に「使わない」の行を追加
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/10-club-filter.html ― 2026-12-22 ― 選択公理の判定：記法に行を追加（AC を使う 4 箇所を列挙）
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/11-ulam-fodor.html ― 2026-12-22 ― 選択公理の判定：記法に行を追加（ZFC、ZF で示す 3 つを列挙）
+- 01-foundations/04-set-theory/04-consistency-proofs/02-absoluteness.html ― 2026-12-22 ― 選択公理の判定：記法に「使わない」の行を追加
+- 01-foundations/04-set-theory/04-consistency-proofs/05-reflection.html ― 2026-12-22 ― 選択公理の判定：記法に行を追加（反映定理は ZF、（AC）付きの reflection-countable/-transitive で AC）
+- 01-foundations/04-set-theory/10-descriptive-set-theory/01-polish-trees.html ― 2026-12-22 ― 選択公理の判定：closed-sets-trees の hypcheck に、一般の A では整列順序の代わりに DC で足りる（記法の「可算回の選択だけ」の約束と整合）ことを追記
+- 01-foundations/04-set-theory/11-large-cardinals/01-inaccessible.html ― 2026-12-22 ― 選択公理の判定：記法に行を追加（ZFC、inaccessible-in-l の Step 3 で V の AC）
+- 01-foundations/04-set-theory/11-large-cardinals/02-weakly-compact.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（ZFC。シェルピンスキーの彩色の整列順序、cf-union・κ木の濃度を通じて使う）
+- 01-foundations/04-set-theory/11-large-cardinals/03-measurable.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（cf-union、木の性質で各レベルから元を選ぶ箇所、Sの整列）
+- 01-foundations/04-set-theory/11-large-cardinals/04-ultrapower.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（ウォシュの定理 Step 4 の証人の選択、整礎性の従属選択）
+- 01-foundations/04-set-theory/11-large-cardinals/05-normal-measures.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（超冪経由と、κ列の閉包性で代表 f_ξ を κ 個選ぶ箇所）
+- 01-foundations/04-set-theory/11-large-cardinals/06-scott.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（新たな選択なし。超冪埋め込みを通じて依存）
+- 01-foundations/05-proof-theory/03-provability-logic/09-interpolation-k-k4.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（使わない。有限回の選択）
+- 01-foundations/05-proof-theory/09-type-theory/05-lambek.html ― 2026-12-22 ― 選択公理の判定：ランベックの定理の擬逆を ⌜a⌝ と恒等射で指定して選択を除去し、hypcheck を「使わない」に変更。記法に選択公理の行を追加（使わない）
+- 01-foundations/05-proof-theory/09-type-theory/06-dependent-types.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理（集合論の）の行を追加（使わない）
+- 01-foundations/05-proof-theory/10-lean-type-theory/01-lean-core.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（使わない）
+- 01-foundations/05-proof-theory/10-lean-type-theory/02-lean-axioms.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理（集合論の）の行を追加（メタ理論では使わない。体系内の choice は各 hypcheck）
+- 01-foundations/06-category-theory/01-basics/06-limits.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（使わない）
+- 01-foundations/06-category-theory/01-basics/10-adjoint-functor-theorem.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（始対象の存在定理は使わない。左随伴の関手化と自由群の大きさの評価で使う）
+- 01-foundations/06-category-theory/01-basics/12-special-aft.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（特殊始対象定理は使わない。左随伴の関手化で使う。CHaus の反射性はチコノフ（AC/超フィルター補題）とウリゾーン（DC）に依存）
+- 01-foundations/06-category-theory/03-monads/03-beck.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（定理は使わない。商群の例だけ）
+- 01-foundations/06-category-theory/07-operads/01-loops-suspensions.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（使わない）
+- 01-foundations/06-category-theory/08-sheaf-cohomology/02-sheafification.html ― 2026-12-22 ― 選択公理の判定：層化の普遍性 Step 4 の被覆を「σ|_W = t̂ となる組 (W,t) 全体」で添字付けると明記し、選択不要を本文に書いた
+- 01-foundations/06-category-theory/09-topos-theory/01-presheaf-topos.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（使わない）
+- 01-foundations/06-category-theory/09-topos-theory/03-topos-basics.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（使わない）
+- 01-foundations/06-category-theory/09-topos-theory/04-presheaf-heyting.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（使わない）
+- 01-foundations/06-category-theory/10-model-categories/02-axioms.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（閉性は使わない。無限個の余積・積での閉包性は mc-llp-closure.5 を通じて AC）
+- 01-foundations/06-category-theory/10-model-categories/05-quillen.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（置き換えの固定（AC）を通じて全導来関手が依存。それ以外は新たな選択なし）
+- 02-algebra/02-group-theory/01-groups/07-extensions.html ― 2026-12-22 ― 選択公理の判定：記法の「有限群だけを扱う部分では要らない」を「使わない」に修正（分裂の言い換えも選択不要）
+- 02-algebra/02-group-theory/05-infinite-abelian/03-torsion-free.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加（階数の定義とベール–シュペッカーで使う、ポントリャーギン・シュペッカーでは使わない）。ポントリャーギンの判定法 Step 3 で各 n の補群 C_n を可算個選んでいたのを、番号付けで最初の基底の持ち上げとして一つに固定（ZF）。Step 4 をそれに合わせた。
+- 02-algebra/02-group-theory/06-presentations/01-free-groups.html ― 2026-12-22 ― 選択公理の判定：事実として引くニールセン–シュライアーの定理の証明が一般には選択公理を使うことを記法に明記。
+- 02-algebra/03-commutative-algebra/01-basics/04-polynomial-rings.html ― 2026-12-22 ― 選択公理の判定：記法の「使わない」を、ring:power-series-units.2 で ring:local-ring-criterion.2（AC）を使うことに合わせて訂正。
+- 02-algebra/03-commutative-algebra/05-dedekind-domains/04-classification.html ― 2026-12-22 ― 選択公理の判定：記法に選択公理の行を追加。ring:ufd-krull.1 の hypcheck に、同伴類の代表系を選ばずに済む理由（単項素イデアルで添字づける）を追記。
+- 02-algebra/04-associative-rings/03-central-simple-algebras/03-brauer-group.html ― 2026-12-22 ― 選択公理の判定：相対ブラウアー群の例で代数閉包の存在（AC）に触れることを記法に追記。ついでに「であり、、」の重複読点を修正。
+- 02-algebra/06-homological-algebra/01-abelian-categories/05-freyd-mitchell.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行がなかったので追加（核・余核・双積を一つずつ選ぶ \ref{ha:small-abelian-subcategory} で使う）。
+- 02-algebra/06-homological-algebra/02-derived-functors/02-derived-functors.html ― 2026-12-22 ― 選択公理の判定：記法の節に選択公理の行を追加（射影分解を一つずつ選ぶところ、射影分解の存在、持ち上げの選択）。
+- 03-number-theory/02-elementary-number-theory/03-arithmetic-functions/02-sums-of-squares.html ― 2026-12-22 ― 選択公理の判定：「体系は ZF」に「選択公理は使わない（Z[i] の一意分解はノルムの帰納法）」を追記。
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/02-group-law.html ― 2026-12-22 ― 選択公理の判定：「体系は ZF」に「選択公理は使わない」を追記（引用先はどちらも ZF）。
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/06-class-group.html ― 2026-12-22 ― 選択公理の判定：体積計算が \ref{meas:lebesgue-measure} を通じて CC に依存することを記法・hypcheck に追記（古い「測度論の系列で扱う予定」を置き換え）。
+- 04-analysis/01-real-analysis/02-calculus/05-fundamental-theorem.html ― 2026-12-22 ― 選択公理の判定：広義積分のコーシーの判定（calc:improper-tests の 1）の「極限は列によらない」（列による判定＝CC）を、式で定めた一つの列と直接の評価に書き換えて ZF に。
+- 04-analysis/01-real-analysis/02-calculus/07-power-series.html ― 2026-12-22 ― 選択公理の判定：実解析関数の一致の定理 Step 2 の「A は閉」を点列（列閉⇒閉＝CC）から閉包による議論に書き換え。
+- 04-analysis/02-complex-analysis/01-basics/01-power-series.html ― 2026-12-22 ― 選択公理の判定：cx:power-series-uniqueness の後半（集積する集合の上で一致）を点列を選ばずに示すよう証明を補った。
+- 04-analysis/02-complex-analysis/04-riemann-surfaces/01-riemann-surfaces.html ― 2026-12-22 ― 選択公理の判定：cx:rs-identity の証明で集積点に収束する点列を選んでいた所を、E が閉であることと集合版の一致の定理に書き換え。
+- 04-analysis/02-complex-analysis/04-riemann-surfaces/03-harmonic-differentials.html ― 2026-12-22 ― 選択公理の判定：記法の公理の行に、ホッジの定理（DC・CC）と共形計量の構成で引用する \ref{mfd:smooth-partition-of-unity}（DC・CC）を明記。
+- 04-analysis/02-complex-analysis/04-riemann-surfaces/04-riemann-roch.html ― 2026-12-22 ― 選択公理の判定：公理の行を「新たな選択は有限個。前のページの結果と \ref{mfd:smooth-urysohn} を通じて DC・CC に依存」に。
+- 04-analysis/02-complex-analysis/04-riemann-surfaces/05-abel-theorem.html ― 2026-12-22 ― 選択公理の判定：同上。
+- 04-analysis/02-complex-analysis/05-several-variables/02-hartogs.html ― 2026-12-22 ― 選択公理の判定：平面のルベーグ積分（\ref{meas:polar-coordinates}）を通じた CC への依存を公理の行に追記。
+- 04-analysis/02-complex-analysis/05-several-variables/03-holomorphic-convexity.html ― 2026-12-22 ― 選択公理の判定：カルタン–トゥレン Step 2（2⇒3）の閉性を点列から閉包の議論に（「それ以外は ZF」を正しくする）。存在域の構成 Step 7 の収束部分列を二分法で具体的に定めると明記。
+- 04-analysis/02-complex-analysis/05-several-variables/04-plurisubharmonic.html ― 2026-12-22 ― 選択公理の判定：引用する劣調和関数の性質（\ref{pde:means-relation} など）がルベーグ測度を通じて CC に依存することを追記。
+- 04-analysis/02-complex-analysis/05-several-variables/05-weierstrass-preparation.html ― 2026-12-22 ― 選択公理の判定：「選択公理は使わない（…従属選択を経由）」の矛盾した書き方を「ネーター性の証明を除いて使わない」に。
+- 04-analysis/02-complex-analysis/03-global/05-analytic-continuation.html ― 2026-12-22 ― 選択公理の判定：cx:continuation-stability Step 1 で各 τ について δ_τ を選んでいた（非可算個の選択）のを、条件を満たす区間全体の被覆とルベーグ数に書き換え、選ぶのは有限個に。
+- 04-analysis/03-measure-theory/02-integration/02-dominated-convergence.html ― 2026-12-22 ― 選択公理の判定：meas:riemann-lebesgue Step 2 の分割列を「N 等分で条件を満たす最小の N」と式で定めた。meas:parameter-integrals の 1・2 は列による連続性・極限の判定（CC）を使うことを本文・hypcheck・記法に明記。リーマン積分との関係の 2 つの結果が \ref{meas:lebesgue-basic} を通じて CC に依存することも記法に追記。
+- 04-analysis/05-partial-differential-equations/01-classical/03-harmonic-functions.html ― 2026-12-22 ― 選択公理の判定：pde:ball-divergence Step 3 の「ε を任意の列で動かす優収束定理」を直接の評価に、ディリクレ問題の一意性 2 の「境界の点は点列の極限」を閉包の議論に書き換え。記法の公理の行を「ルベーグ測度と \ref{meas:parameter-integrals} を通じて CC に依存」と明記し、parameter-integrals を引く証明の hypcheck を修正。
+- 04-analysis/05-partial-differential-equations/01-classical/04-harmonic-estimates.html ― 2026-12-22 ― 選択公理の判定：記法の公理の行を「ルベーグ測度を通じて CC に依存」と明記。
+- 04-analysis/05-partial-differential-equations/01-classical/05-green-functions.html ― 2026-12-22 ― 選択公理の判定：ニュートン・ポテンシャルの偏導関数の連続性・弱い形 Step 1 の連続性を一様連続性による直接の評価に、グリーンの表示 Step 1 の ε→0 を \ref{pde:gf-fundamental-properties.3} の式による直接の評価に書き換え。記法の公理の行・hypcheck を修正。
+- 04-analysis/05-partial-differential-equations/01-classical/06-poisson-integrals.html ― 2026-12-22 ― 選択公理の判定：球のポアソン積分 Step 3（閉球での連続性）を点列から ε-δ の評価に書き換え。記法の公理の行・hypcheck を修正。
+- 04-analysis/05-partial-differential-equations/01-classical/07-holder-poisson.html ― 2026-12-22 ― 選択公理の判定：切り落とした核の Step 1 の連続性を一様連続性による直接の評価に書き換え。記法の公理の行・hypcheck を修正。
+- 04-analysis/05-partial-differential-equations/01-classical/10-heat-equation.html ― 2026-12-22 ― 選択公理の判定：記法の公理の行を CC 依存（ルベーグ測度・parameter-integrals）と明記、parameter-integrals を引く証明の hypcheck 2 か所を修正。
+- 04-analysis/05-partial-differential-equations/01-classical/11-heat-uniqueness.html ― 2026-12-22 ― 選択公理の判定：同上（hypcheck 1 か所）。
+- 04-analysis/05-partial-differential-equations/01-classical/12-heat-regularity.html ― 2026-12-22 ― 選択公理の判定：記法の「測度論の基礎の結果に含まれるものを除く」を、引用するルベーグ積分の結果が外測度の可算劣加法性（meas:outer-measure-from-cover）を通じて CC に依存する、と明記
+- 04-analysis/05-partial-differential-equations/01-classical/13-wave-equation.html ― 2026-12-22 ― 選択公理の判定：同上
+- 04-analysis/05-partial-differential-equations/01-classical/14-wave-kirchhoff.html ― 2026-12-22 ― 選択公理の判定：同上
+- 04-analysis/05-partial-differential-equations/01-classical/15-wave-energy.html ― 2026-12-22 ― 選択公理の判定：同上
+- 04-analysis/05-partial-differential-equations/01-classical/16-wave-general-dimension.html ― 2026-12-22 ― 選択公理の判定：同上
+- 04-analysis/05-partial-differential-equations/02-functional/02-regularity.html ― 2026-12-22 ― 選択公理の判定：pde:reg-h1-characterization の 2⇒1 を書き直し（V_m ごとの弱微分 g_m の貼り合わせ＝可算個の同値類から代表元を選ぶ、をやめて Ω 上で直接リースの表現定理を使う）。記法の行に L^2 の完備性とルベーグ測度を通じた CC 依存を明記
+- 04-analysis/05-partial-differential-equations/02-functional/04-regularity-counterexamples.html ― 2026-12-22 ― 選択公理の判定：ルベーグ測度を通じた CC 依存を明記
+- 04-analysis/06-harmonic-analysis/01-fourier-series/03-pointwise.html ― 2026-12-22 ― 選択公理の判定：ルベーグ測度を通じた CC 依存を明記
+- 04-analysis/06-harmonic-analysis/01-fourier-series/04-applications.html ― 2026-12-22 ― 選択公理の判定：同上
+- 04-analysis/06-harmonic-analysis/02-fourier-transform/01-l1-transform.html ― 2026-12-22 ― 選択公理の判定：同上＋たたみ込みの可測性で使う meas:borel-version（CC）を明記
+- 04-analysis/06-harmonic-analysis/02-fourier-transform/04-poisson-uncertainty.html ― 2026-12-22 ― 選択公理の判定：ルベーグ測度を通じた CC 依存を明記
+- 04-analysis/06-harmonic-analysis/03-real-variable/03-poisson-fejer.html ― 2026-12-22 ― 選択公理の判定：four:singular-measure-derivative の Step 1（可算個の E_j に F_j, U_j を選ぶ）が CC であることを記法の行と hypcheck に明記。引用する meas:radon-nikodym・fa:lp-dual の CC も明記
+- 04-analysis/06-harmonic-analysis/03-real-variable/08-fractional-integration.html ― 2026-12-22 ― 選択公理の判定：Step 2 の近似列 f_j を fa:test-dense-rn（k=0）の具体的な列と明記。記法の行に測度・L^p 完備性を通じた CC 依存を明記
+- 04-analysis/06-harmonic-analysis/03-real-variable/09-exercises.html ― 2026-12-22 ― 選択公理の判定：測度・L^2 完備性を通じた CC 依存を明記
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/01-distributions.html ― 2026-12-22 ― 選択公理の判定：ルベーグ測度を通じた CC 依存を明記
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/04-embeddings.html ― 2026-12-22 ― 選択公理の判定：fa:test-dense-rn の証明に、近似列を最小の整数で一つに決める構成を追加（引用先で近似列をとる箇所が ZF になる）。記法の行を「ZF（riesz-fischer は連続関数の列にだけ使う）＋ルベーグ測度を通じた CC 依存」に
+- 04-analysis/07-functional-analysis/05-locally-convex/01-tvs-locally-convex.html ― 2026-12-22 ― 選択公理の判定：fa:distributions-continuous.2 の D_K の閉性を、点列の極限（閉包の点に収束する点列の選択＝CC）ではなく評価写像の零点集合の共通部分として示すよう書き直し
+- 04-analysis/10-dynamical-systems/01-ergodic-theory/01-measure-preserving.html ― 2026-12-22 ― 選択公理の判定：**選択公理** の行を新設（ページ内は有限個の選択だけ、測度の構成・独立な列の存在を通じて CC）
+- 04-analysis/11-calculus-of-variations/01-classical/01-first-variation.html ― 2026-12-22 ― 選択公理の判定：記法の行を **選択公理**：使わない（ZF） の形に
+- 04-analysis/11-calculus-of-variations/02-direct-method/04-direct-method.html ― 2026-12-22 ― 選択公理の判定：var:direct-method の最小化列の選択が CC であることを記法の行と新設の hypcheck に明記（以前は「使わない」）。fa:lp-dual・ルベーグ測度を通じた CC も明記
+- 05-geometry-topology/01-general-topology/02-constructions/01-subspaces-products.html ― 2026-12-22 ― 選択公理の判定：**選択公理** の行を新設（top:product-closure の ⊇ だけで使う）
+- 05-geometry-topology/01-general-topology/04-properties/07-stone-cech.html ― 2026-12-22 ― 選択公理の判定：「ZF で行い明記する」の行を **選択公理** の行に書き換え、使う箇所（DC・超フィルター補題）を列挙
+- 05-geometry-topology/01-general-topology/04-properties/09-local-connectedness.html ― 2026-12-22 ― 選択公理の判定：**選択公理**：使わない（ZF） の行を新設
+- 05-geometry-topology/01-general-topology/05-advanced-properties/02-cantor-set.html ― 2026-12-22 ― 選択公理の判定：**選択公理** の行を新設。top:alexandroff-hausdorff（稠密点列を top:compact-metric-second-countable から＝CC）と top:brouwer-cantor（二進木を段階ごとに選ぶ＝DC）の hypcheck に公理の項を追加
+- 05-geometry-topology/01-general-topology/05-advanced-properties/03-perfect-maps.html ― 2026-12-22 ― 選択公理の判定：top:perfect-compact-preimage, top:compact-closed-separation-regular, top:perfect-preserves.3 の「各点ごとに近傍を選ぶ」（無限個の選択）を、条件を満たす開集合全体の族の有限部分被覆に書き直し。**選択公理** の行を新設
+- 05-geometry-topology/01-general-topology/05-advanced-properties/04-quotient-products.html ― 2026-12-22 ― 選択公理の判定：top:perfect-times-identity.1 の各点ごとの基本開近傍の選択を族の有限部分被覆に、top:cone-not-metrizable の r_n を最小の整数 m で決めるよう書き直し。**選択公理**：使わない（ZF） の行を新設
+- 05-geometry-topology/01-general-topology/05-advanced-properties/06-beta-n.html ― 2026-12-22 ― 選択公理の判定：**選択公理** の行を新設
+- 05-geometry-topology/01-general-topology/05-advanced-properties/07-rationals-characterization.html ― 2026-12-22 ― 選択公理の判定：**選択公理** の行を新設（列挙を固定すれば ZF）。hypcheck の「r' も列挙の順で最初のもの」を正確な決め方（ρ_j は 2^{-k} の最大、r' は対角線論法）に修正
+- 05-geometry-topology/01-general-topology/05-advanced-properties/08-michael.html ― 2026-12-22 ― 選択公理の判定：**選択公理** の行を新設。問題の解答 2 か所（R_K のリンデレーフ性、σ コンパクト）で可算個の選択をしていることを明記（CC）
+- 05-geometry-topology/01-general-topology/05-advanced-properties/11-operations-commute.html ― 2026-12-22 ― 選択公理の判定：**選択公理** の行を新設（oc-components.2 で AC、表で引用する top:sequences-first-countable は CC）
+- 05-geometry-topology/01-general-topology/06-metric-spaces/10-cech-completeness.html ― 2026-12-22 ― 選択公理の判定：top:remainder-to-remainder の Step 2 をネット（各近傍から点を選ぶ＝AC）を使わない開集合の議論に書き直し。**選択公理** の行を新設
+- 05-geometry-topology/01-general-topology/07-uniform-spaces/03-uniform-completeness.html ― 2026-12-22 ― 選択公理の判定：top:metric-complete-filters の ⇒ の点列選択が CC であることを本文に明記。**選択公理** の行を新設（超フィルター補題・CC・DC の箇所、擬距離ごとの完備化は基点固定で一つに決まる）
+- 05-geometry-topology/01-general-topology/07-uniform-spaces/04-dieudonne-completion.html ― 2026-12-22 ― 選択公理の判定：**選択公理** の行を新設
+- 05-geometry-topology/01-general-topology/08-counterexamples/01-niemytzki-plane.html ― 2026-12-22 ― 選択公理の判定：**選択公理** の行を新設（ジョーンズの補題とそれを使う非正規性だけ）
+- 05-geometry-topology/02-algebraic-topology/02-homology/01-simplicial.html ― 2026-12-22 ― 選択公理の判定：at:h0-components の証明で、代表の頂点を「c に現れる頂点を含む成分（有限個）」についてだけ c の頂点から選ぶ形に直した（有限選択。無限個の成分の代表を一斉に選ぶ／整列順序に頼る記述を削除）
+- 05-geometry-topology/02-algebraic-topology/02-homology/08-cw-homotopy-extension.html ― 2026-12-22 ― 選択公理の判定：記法の AC 行で、前ページへの依存を具体化（at:cellular-singular-general が使う at:cw-finite-subcomplex.2）
+- 05-geometry-topology/02-algebraic-topology/02-homology/10-approximation.html ― 2026-12-22 ― 選択公理の判定：押し出しの補題は「使わない」から「新たに選ぶものはないが at:cw-finite-subcomplex.2（各胞体から点を選ぶ・1 の分割によるハウスドルフ性）を通じて AC に依存」へ訂正
+- 05-geometry-topology/02-algebraic-topology/03-cohomology/06-poincare-duality.html ― 2026-12-22 ― 選択公理の判定：AC 行に、引用する at:uct-cohomology（分裂に AC）を通じた依存を追記
+- 05-geometry-topology/02-algebraic-topology/04-spectral-sequences/06-exercises.html ― 2026-12-22 ― 選択公理の判定：AC 行に、引用する at:uct-cohomology を通じた依存を追記
+- 05-geometry-topology/02-algebraic-topology/07-k-theory/01-vector-bundles.html ― 2026-12-22 ― 選択公理の判定：at:kt-operations の定義で「各 U_α 上の局所自明化を一組ずつ選ぶ」（無限個の選択）を、定義域の等しい局所自明化の組すべてを添字にする形に直し、選択をなくした（AC 行「使わない」を維持）
+- 05-geometry-topology/03-algebraic-geometry/01-varieties/02-affine-varieties.html ― 2026-12-22 ― 選択公理の判定：AC 行と hypcheck に、零点定理（ring:nullstellensatz、極大イデアルの存在に DC）を通じた従属選択公理への依存を追記
+- 05-geometry-topology/03-algebraic-geometry/01-varieties/03-projective-varieties.html ― 2026-12-22 ― 選択公理の判定：AC 行と hypcheck に、零点定理を通じた従属選択公理への依存を追記
+- 05-geometry-topology/03-algebraic-geometry/01-varieties/05-rational-maps.html ― 2026-12-22 ― 選択公理の判定：AC 行に、ag:regular-functions-principal・ag:morphisms-coordinate-rings（零点定理、DC）と ag:dimension-trdeg（可換環論、AC）を通じた依存を追記。hypcheck を対応させた
+- 05-geometry-topology/05-differential-geometry/06-connections-chern-weil/01-bundle-curvature.html ― 2026-12-22 ― 選択公理の判定：AC 行に、曲率（リー括弧、vector-field-derivation 経由の DC・CC）と bundle-from-cocycle（CC）を追加
+- 05-geometry-topology/05-differential-geometry/06-connections-chern-weil/02-principal-connections.html ― 2026-12-22 ― 選択公理の判定：AC 行に、d-one-form（DC・CC）と frame-bundle-principal（CC）を追加
+- 05-geometry-topology/05-differential-geometry/06-connections-chern-weil/03-chern-weil.html ― 2026-12-22 ― 選択公理の判定：AC 行に、曲率形式（DC・CC）と riem:chern-weil-naturality.1 の bundle-from-cocycle・可算な局所切断の族（CC）を追加
+- 05-geometry-topology/05-differential-geometry/06-connections-chern-weil/04-chern-forms.html ― 2026-12-22 ― 選択公理の判定：AC 行に、mfd:integral と曲率形式による DC・CC を追加
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/01-compact-lie-groups.html ― 2026-12-22 ― 選択公理の判定：AC 行に、ハール測度（CC・DC）と指数写像・リー環（tangent-bundle-manifold 経由の CC）への依存を追加
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/02-tori.html ― 2026-12-22 ― 選択公理の判定：lie:kronecker Step 5 を mfd:null-sets-basic.1（CC）から、コンパクトな K_{k,m,N} の番号づけられた列＋null-sets-basic.3・calc:measure-zero-rn-properties による ZF の証明に書き換え。hypcheck と AC 行を更新（four のコンパクト群の結果による DC、ハール測度・指数写像による CC を明記）
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/03-maximal-tori.html ― 2026-12-22 ― 選択公理の判定：AC 行に、指数写像・ハール測度による CC・DC と、lie:exp-surjective の測地線・Hopf–Rinow（vector-field-derivation 経由の DC・CC）を追加
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/04-weyl-group.html ― 2026-12-22 ― 選択公理の判定：AC 行に前のページの結果を通じた CC・DC（指数写像・ハール測度・ピーター–ワイル）を追加
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/05-roots.html ― 2026-12-22 ― 選択公理の判定：AC 行に前のページの結果を通じた CC・DC を追加
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/06-integration-formula.html ― 2026-12-22 ― 選択公理の判定：AC 行に前のページの結果と mfd:integral（1 の分割）を通じた CC・DC を追加
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/07-character-formula.html ― 2026-12-22 ― 選択公理の判定：AC 行に前のページの結果を通じた CC・DC を追加
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/08-exercises.html ― 2026-12-22 ― 選択公理の判定：AC 行に引用結果の依存（CC・DC）を追加
+- 05-geometry-topology/07-low-dimensional-topology/01-knots/02-colorings-linking.html ― 2026-12-22 ― 選択公理の判定：ldt:plane-intersection-zero Step 2 の点列 a_k, b_k を式で具体的に与えた（hypcheck も更新）。記法に AC 行を追加（使わない）
+- 05-geometry-topology/07-low-dimensional-topology/01-knots/03-knot-group.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（使わない）
+- 05-geometry-topology/07-low-dimensional-topology/01-knots/04-alexander.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（使わない。Z[t] の分解は ZF で得られ ring:pid-ufd の DC は不要と明記）
+- 05-geometry-topology/07-low-dimensional-topology/01-knots/05-jones.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（使わない）
+- 05-geometry-topology/07-low-dimensional-topology/02-three-manifolds/01-examples.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（ldt:mapping-torus-homology で引用する at:hurewicz-one を通じて AC に依存）
+- 05-geometry-topology/07-low-dimensional-topology/02-three-manifolds/02-mapping-class-group.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（使わない）
+- 05-geometry-topology/07-low-dimensional-topology/02-three-manifolds/03-heegaard.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加し、ldt:heegaard-existence の hypcheck も更新（Step 7 の at:odd-dimension-euler が at:uct-cohomology を通じて AC に依存）
+- 05-geometry-topology/07-low-dimensional-topology/02-three-manifolds/04-dehn-surgery.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（ldt:prob-ds-zero-surgery の解答で at:hurewicz-one を通じて AC に依存）
+- 05-geometry-topology/07-low-dimensional-topology/02-three-manifolds/05-lens-spaces.html ― 2026-12-22 ― 選択公理の判定：記法に AC 行を追加（使わない）
+- 06-applied-mathematics/02-mathematical-physics/02-electromagnetism/01-maxwell-axioms.html ― 2026-12-22 ― 選択公理の判定：あいまいな「（引用する…の結果に含まれるものを除く）」を、ルベーグ測度の構成（meas:outer-measure-from-cover）を通じた CC への依存の明記に置き換え
+- 06-applied-mathematics/02-mathematical-physics/02-electromagnetism/02-electrostatics.html ― 2026-12-22 ― 選択公理の判定：あいまいな「（引用する…の結果に含まれるものを除く）」を、ルベーグ測度の構成（meas:outer-measure-from-cover）を通じた CC への依存の明記に置き換え
+- 06-applied-mathematics/02-mathematical-physics/02-electromagnetism/03-magnetostatics.html ― 2026-12-22 ― 選択公理の判定：あいまいな「（引用する…の結果に含まれるものを除く）」を、ルベーグ測度の構成（meas:outer-measure-from-cover）を通じた CC への依存の明記に置き換え
+- 06-applied-mathematics/02-mathematical-physics/02-electromagnetism/05-em-waves.html ― 2026-12-22 ― 選択公理の判定：あいまいな「（引用する…の結果に含まれるものを除く）」を、ルベーグ測度の構成（meas:outer-measure-from-cover）を通じた CC への依存の明記に置き換え
+- 06-applied-mathematics/02-mathematical-physics/02-electromagnetism/07-exercises.html ― 2026-12-22 ― 選択公理の判定：あいまいな「（引用する…の結果に含まれるものを除く）」を、ルベーグ測度の構成（meas:outer-measure-from-cover）を通じた CC への依存の明記に置き換え
+- 06-applied-mathematics/02-mathematical-physics/03-relativity/04-lorentzian-geometry.html ― 2026-12-22 ― 選択公理の判定：AC 行に、引用するリーマン幾何（リー括弧、mfd:vector-field-derivation 経由）による DC・CC への依存を明記
+- 06-applied-mathematics/02-mathematical-physics/03-relativity/05-einstein-equations.html ― 2026-12-22 ― 選択公理の判定：AC 行に、引用するリーマン幾何（リー括弧、mfd:vector-field-derivation 経由）による DC・CC への依存を明記
+- 06-applied-mathematics/02-mathematical-physics/03-relativity/06-schwarzschild.html ― 2026-12-22 ― 選択公理の判定：AC 行に、引用するリーマン幾何（リー括弧、mfd:vector-field-derivation 経由）による DC・CC への依存を明記
+- 06-applied-mathematics/02-mathematical-physics/03-relativity/07-exercises.html ― 2026-12-22 ― 選択公理の判定：AC 行に、引用するリーマン幾何（リー括弧、mfd:vector-field-derivation 経由）による DC・CC への依存を明記
+- 06-applied-mathematics/02-mathematical-physics/04-quantum-mechanics/01-axioms.html ― 2026-12-22 ― 選択公理の判定：AC 行に、fa:unbounded-spectral-theorem（fa:closest-point 経由の CC）・L^2 のルベーグ積分（CC）などへの依存を明記、fa:stone-theorem の DC も
+- 06-applied-mathematics/02-mathematical-physics/04-quantum-mechanics/02-position-momentum.html ― 2026-12-22 ― 選択公理の判定：AC 行に、fa:unbounded-spectral-theorem（fa:closest-point 経由の CC）・L^2 のルベーグ積分（CC）などへの依存を明記
+- 06-applied-mathematics/02-mathematical-physics/04-quantum-mechanics/03-harmonic-oscillator.html ― 2026-12-22 ― 選択公理の判定：AC 行に、fa:unbounded-spectral-theorem（fa:closest-point 経由の CC）・L^2 のルベーグ積分（CC）などへの依存を明記
+- 06-applied-mathematics/02-mathematical-physics/04-quantum-mechanics/04-angular-momentum.html ― 2026-12-22 ― 選択公理の判定：AC 行に、fa:unbounded-spectral-theorem（fa:closest-point 経由の CC）・L^2 のルベーグ積分（CC）などへの依存を明記
+- 06-applied-mathematics/02-mathematical-physics/04-quantum-mechanics/05-hydrogen.html ― 2026-12-22 ― 選択公理の判定：AC 行に、fa:unbounded-spectral-theorem（fa:closest-point 経由の CC）・L^2 のルベーグ積分（CC）などへの依存を明記
+- 06-applied-mathematics/02-mathematical-physics/04-quantum-mechanics/07-exercises.html ― 2026-12-22 ― 選択公理の判定：AC 行に、fa:unbounded-spectral-theorem（fa:closest-point 経由の CC）・L^2 のルベーグ積分（CC）などへの依存を明記
+- 06-applied-mathematics/02-mathematical-physics/05-statistical-mechanics/02-canonical.html ― 2026-12-22 ― 選択公理の判定：AC 行のあいまいな除外を、ルベーグ積分（meas:tonelli など）による CC への依存の明記に置き換え
+- 06-applied-mathematics/02-mathematical-physics/05-statistical-mechanics/03-thermodynamics.html ― 2026-12-22 ― 選択公理の判定：AC 行に、prb:markov-convergence が prb:markov-construction.1 を通じて CC に依存することを明記
+- 06-applied-mathematics/02-mathematical-physics/05-statistical-mechanics/05-quantum-statistics.html ― 2026-12-22 ― 選択公理の判定：AC 行のあいまいな除外を、ルベーグ積分（meas:tonelli など）による CC への依存の明記に置き換え
+- 06-applied-mathematics/02-mathematical-physics/05-statistical-mechanics/06-thermodynamic-limit.html ― 2026-12-22 ― 選択公理の判定：phys:microcanonical-entropy-limit の Step 5（ν_ε→p_β(u)）を、任意の列 ε_n をとる点列論法（点列収束⇒収束で CC）から、コンパクト集合上の最小値による ε-δ の証明に書き換え。AC 行の説明も更新（ZF のまま）
+- 06-applied-mathematics/02-mathematical-physics/05-statistical-mechanics/07-exercises.html ― 2026-12-22 ― 選択公理の判定：AC 行に、prb:markov-convergence（CC）とルベーグ積分（CC）への依存を明記
+- 06-applied-mathematics/04-mathematical-economics/01-markets/01-preferences-utility.html ― 2026-12-22 ― 選択公理の判定：辞書式選好の証明 Step 2 の「各区間から有理数を 1 つ選ぶ」を、Q の番号づけを固定して番号最小の有理数をとる形に書き換え（記法の節の記述と一致させた。判定は ZF のまま）
+- 06-applied-mathematics/04-mathematical-economics/03-economic-systems/03-planning.html ― 2026-12-22 ― 選択公理の判定：有限生成錐の閉性（econ:finitely-generated-cone-closed Step 2）の点列による証明を、閉部分空間上の連続写像 Λ^{-1} による閉集合の逆像として書き直し、点列の選択（CC）を除いた。記法の節にその旨を追記（ZF のまま）
+- 06-applied-mathematics/05-music-acoustics/01-acoustics/05-loudness.html ― 2026-12-22 ― 選択公理の判定：単調な加法的関数の補題 Step 2 の「u に収束する有理数列をとる」を x_n=⌊nu⌋/n, y_n=⌈nu⌉/n と具体的に与えた（記法の節の「具体的に与える」と一致させた）
+- 06-applied-mathematics/07-information-coding/01-information-theory/03-typical-sequences.html ― 2026-12-22 ― 選択公理の判定：固定長符号 f_n の番号の振り方を、X の順序を固定した辞書式順序の順と明記（n ごとの無限個の選択を一意化）。記法の節に追記（ZF のまま）
+- 06-applied-mathematics/07-information-coding/01-information-theory/05-channel-coding-theorem.html ― 2026-12-22 ― 選択公理の判定：達成可能性 Step 5 で条件をみたす符号のうち辞書式最小のものをとる、間引きでは番号の小さい方から残す、と明記（n ごとの符号の列の選択を一意化）。記法の節に追記（ZF のまま）
+- 06-applied-mathematics/09-optimization/03-algorithms/03-projection-subgradient.html ― 2026-12-22 ― 選択公理の判定：記法の節の公理の行で、劣勾配の存在の根拠を「\ref{opt:page-convex-functions} の記法の節で述べたとおり」（引用先に該当の記述がない）から、\ref{poly:supporting-hyperplane-exists} の証明が近づく点列を Q^d の固定した数え上げで定め、部分列を二分法で定められるので ZF、という説明に直した（判定は ZF のまま）。
+- 05-geometry-topology/01-general-topology/03-function-spaces/03-ascoli.html ― 2026-12-22 ― 選択公理の判定：補題 top:ascoli-totally-bounded（同等連続・各点相対コンパクトな族は ρ* で全有界、ZF）と命題 top:ascoli-sequence（点列の形、部分列を最小番号の規則で取り出す、ZF）を追加。top:ascoli の 2⇒1 は補題経由に書き直し（DC は 4⇒1 だけに限定）、top:uniformly-equicontinuous の各点での δ_x の選択を除去（ZF）。top:ascoli-classical を 1（集合、⇐ は DC）・2（列、ZF）に分けた。記法に AC の行を追加、hypcheck を更新。
+- 05-geometry-topology/01-general-topology/03-function-spaces/05-ascoli-general.html ― 2026-12-22 ― 選択公理の判定：top:ascoli-sequences の証明を、σ コンパクトの列 (C_m) 上の対角線論法（top:ascoli-sequence の規則）＋同等連続性による一様化に書き直し、チコノフ・compact-exhaustion を経由しない ZF の証明にした（局所コンパクト・ハウスドルフも不使用）。記法に AC の行、hypcheck を追加。
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/05-compactness.html ― 2026-12-22 ― 選択公理の判定：レリッヒ–コンドラショフの Step 3 を top:ascoli-sequence の規則による帰納的な対角線論法に、Step 4 を連続関数の極限 h_j（代表元が与えられた列）の L^q コーシー性に書き直し、DC と riesz-fischer の CC を除去（測度論の基礎の CC は除く）。「コンパクト作用素」という言い換えだけ DC。記法の AC 行と hypcheck を更新。
+- 02-algebra/02-group-theory/03-sylow/06-preservation-table.html ― 2026-12-22 ― 選択公理の判定：無限直積の非可算性を ZF の証明に書き直し（背理法の仮定の数え上げで最小の番号をとる）。記法に選択公理の行を追加。
+- 01-foundations/02-model-theory/01-elementary-extensions/05-ef-games.html ― 2026-12-22 ― 選択公理の判定：EF の定理の ⇐ で必勝戦略を作るのに選択公理を使うことを記法と hypcheck に追加。
+- 04-analysis/09-global-analysis/01-integration-sobolev/06-embeddings.html ― 2026-12-22 ― 選択公理の判定：レリッヒ–コンドラショフが測度論の基礎を除き ZF になったのに合わせて訂正。
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/07-exercises.html ― 2026-12-22 ― 選択公理の判定：同上。
+- 04-analysis/05-partial-differential-equations/02-functional/05-maximum-eigen.html ― 2026-12-22 ― 選択公理の判定：同上（弱最大値原理の $b\ne0$ の場合）。
+- 04-analysis/04-ordinary-differential-equations/01-basics/02-existence-uniqueness.html ― 2026-12-22 ― 選択公理の判定：ペアノの定理で点列の形のアスコリ（top:ascoli-classical.2）を直接引用。
