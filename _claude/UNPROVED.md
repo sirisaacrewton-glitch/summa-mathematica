@@ -29,7 +29,7 @@
 | SL1 | L168 グリーン関数の補足 | 特異／非有界区間の問題では連続スペクトルが現れうる | C | ワイル–ティッチマーシュ理論 | 「現れうる」で正しい |
 | SL2 | L283 固有値定理の hypcheck（$w>0$） | 符号を変える重みでは、固有値が実数とは限らず、上下両方に発散しうる | **A2** | 具体例（$-u''=\lambda wu$、$w=\pm1$ を半分ずつ）、1–2p | 正しい（非実固有値は例による）。**済（2026-11-13、ode:sl-indefinite-weight。ページは 02-stability-boundary/05-sturm-liouville に移っている）** |
 | SL3 | L290 固有値の補足 | $\lambda_n\sim\bigl(n\pi/\int_a^b\sqrt{w/p}\bigr)^2$ | B | ode:sl-zero-spacing、プリューファー変換（ode:sec-sl-oscillation）、比較定理、3p | 正しい **済（2026-12-22、ode:sl-eigenvalue-asymptotics）** |
-| SL4 | L319 問題の解 | $\sum\lambda_n^{-1}=\int G(x,x)\,dx$（マーサー） | B | ode:sl-expansion、ode:green-function、ディニの定理、2p | 正しい（全固有値が正の場合。この問題では成り立つ）。別解なので A ではない |
+| SL4 | L319 問題の解 | $\sum\lambda_n^{-1}=\int G(x,x)\,dx$（マーサー） | B | ode:sl-expansion、ode:green-function、ディニの定理、2p | 正しい（全固有値が正の場合。この問題では成り立つ）。別解なので A ではない **済（2026-12-22、ode:sl-mercer, ode:sl-mercer-example）** |
 
 ### 04-ordinary-differential-equations/02-stability-boundary/04-eigenfunction-expansion.html
 
@@ -55,7 +55,7 @@
 | BU2 | L86 同 | 圧縮性オイラー方程式も有限時間で壊れうる | C | — | 正しい |
 | BU3 | L225–233 `::: fact` pde:entropy-uniqueness | 有界な初期値のバーガース方程式のエントロピー解の存在と一意性（ラックス／オレイニクの条件） | C | ラックス–オレイニクの公式（Evans 第3章）、8p 程度 | 正しい。問題 L317 は条件 .1 の定義だけを使い、定理には依存しない |
 | BU4 | L237 弱解の補足 | 多次元のスカラー保存則のエントロピー解の一意性（クルジコフ） | C | — | 正しい |
-| BU5 | L270 完全非線形の補足 | 非特性条件のもとで特性帯から $C^2$ の局所解（Evans 第3章） | B | pde:quasilinear-local-existence と同じ逆関数定理、4p | 正しい |
+| BU5 | L270 完全非線形の補足 | 非特性条件のもとで特性帯から $C^2$ の局所解（Evans 第3章） | B | pde:quasilinear-local-existence と同じ逆関数定理、4p | 正しい **済（2026-12-22、pde:fully-nonlinear-admissible, pde:fully-nonlinear-local-existence）** |
 | BU6 | L276 同 | 粘性解（クランドール–リオンス）、凸な $H(p)$ ではホップ–ラックスの公式 | C | — | 正しい |
 
 ### 05-partial-differential-equations/01-classical/03-harmonic-functions.html
@@ -209,8 +209,8 @@
 | # | 位置 | 主張 | 区分 | 道具・分量 | 確度 |
 |---|---|---|---|---|---|
 | RM1 | L141 表現定理の補足 | コンパクト距離空間の有限ボレル測度はラドン測度 | B | 1p | 正しい。**済（2026-11-13、表現定理の補足に証明）** |
-| RM2 | L143 同 | デュドネ測度。内部正則性を全ボレル集合に要求すると崩れる例（$\mathbb{R}_d\times\mathbb{R}$） | B | 2p＋2p | 正しい |
-| RM3 | L145 同 | $C_0(X)^*$ ＝ 正則な複素ボレル測度（全変動ノルム） | B | four:rm-urysohn、表現定理、2p | 正しい |
+| RM2 | L143 同 | デュドネ測度。内部正則性を全ボレル集合に要求すると崩れる例（$\mathbb{R}_d\times\mathbb{R}$） | B | 2p＋2p | 正しい **済（2026-12-22、four:rc-dieudonne, four:rc-inner-regular-fails）** |
+| RM3 | L145 同 | $C_0(X)^*$ ＝ 正則な複素ボレル測度（全変動ノルム） | B | four:rm-urysohn、表現定理、2p | 正しい **済（2026-12-22、four:rc-complex-measure, four:rc-variation, four:rc-riesz-complex）** |
 | RM4 | L177 稠密性の補足 | ラドン測度に対するルージンの定理 | B | four:rm-urysohn、2p | 正しい **済（2026-12-22、four:rm-lusin）** |
 
 ### 06-harmonic-analysis/04-groups/02-haar-measure.html
@@ -219,7 +219,7 @@
 |---|---|---|---|---|---|
 | HM1 | L191 存在と一意性の補足 | $G/H$ に不変測度 ⇔ $H$ 上で $\Delta_G=\Delta_H$。そのとき一意（ヴェイユ） | B | four:hm-haar-measure、four:hm-modular-function、4p | 正しい **済（2026-12-22、four:hs-weil）** |
 | HM2 | L242 モジュラー関数の補足 | $SL_n(\mathbb{R})$ は自分自身の交換子群 | B | 基本行列、1p | 正しい（$n\ge2$） **済（2026-12-22、four:hm-sl-unimodular）** |
-| HM3 | L281 例 6（リー群） | 左不変な最高次形式が左ハール測度を与え、$\Delta(x)=|\det\mathrm{Ad}(x)|^{-1}$ | B | lie:adjoint-representation、mfd:integral、2p | 正しい（$\mu(Ex)=\Delta(x)\mu(E)$ の約束で、$ax+b$ 群では $\Delta=a^{-1}$ を確かめた） |
+| HM3 | L281 例 6（リー群） | 左不変な最高次形式が左ハール測度を与え、$\Delta(x)=|\det\mathrm{Ad}(x)|^{-1}$ | B | lie:adjoint-representation、mfd:integral、2p | 正しい（$\mu(Ex)=\Delta(x)\mu(E)$ の約束で、$ax+b$ 群では $\Delta=a^{-1}$ を確かめた） **済（2026-12-22、four:rc-lie-haar, four:rc-lie-examples）** |
 
 ### 06-harmonic-analysis/04-groups/03-group-algebra.html
 
@@ -227,9 +227,9 @@
 |---|---|---|---|---|---|
 | GA1 | L134 畳み込みの hypcheck（順序） | 単模でなければ $\|g*f\|_p\le\|f\|_1\|g\|_p$ は成り立たない | **A2** | $ax+b$ 群での具体例、1p | 正しい。**済（2026-11-13、four:ga-convolution-order）** |
 | GA2 | L140 畳み込みの補足 | 単模な群でのヤングの不等式 | B | four:riesz-thorin（一般の測度空間）、2p | 正しい **済（2026-12-22、four:ga-young-unimodular）** |
-| GA3 | L142 同 | 測度環 $M(G)$ はバナッハ環、$L^1(G)$ は閉イデアル | B | 3p | 正しい |
-| GA4 | L239 近似単位元の補足 | コーエンの因数分解定理、$L^1=L^1*L^1$ | B | 4p | 正しい |
-| GA5 | L306 ユニタリ表現の補足 | $L^1(G)$ の非退化 $*$-表現はユニタリ表現から来る | B | 近似単位元、2p | 正しい |
+| GA3 | L142 同 | 測度環 $M(G)$ はバナッハ環、$L^1(G)$ は閉イデアル | B | 3p | 正しい **済（2026-12-22、four:mc-fubini, four:mc-measure-algebra, four:mc-l1-ideal）** |
+| GA4 | L239 近似単位元の補足 | コーエンの因数分解定理、$L^1=L^1*L^1$ | B | 4p | 正しい **済（2026-12-22、four:mc-bounded-approximate-identity, four:mc-cohen, four:mc-cohen-l1）** |
+| GA5 | L306 ユニタリ表現の補足 | $L^1(G)$ の非退化 $*$-表現はユニタリ表現から来る | B | 近似単位元、2p | 正しい **済（2026-12-22、four:mc-contractive, four:mc-representation-correspondence）** |
 
 ### 06-harmonic-analysis/04-groups/04-compact-groups.html
 
@@ -237,10 +237,10 @@
 |---|---|---|---|---|---|
 | CG1 | L58 有限次元表現の補足 | ワイルのユニタリ・トリック | C | リー環の系列 | 正しい |
 | CG2 | L61 同 | 従順群の一様有界表現はユニタリ化できる（デイ–ディクスミエ） | C | — | 正しい |
-| CG3 | L62 同 | コンパクト群のユニタリ表現は有限次元既約表現のヒルベルト直和 | B | four:cg-peter-weyl の議論、2p | 正しい |
+| CG3 | L62 同 | コンパクト群のユニタリ表現は有限次元既約表現のヒルベルト直和 | B | four:cg-peter-weyl の議論、2p | 正しい **済（2026-12-22、four:ur-compact-decomposition）** |
 | CG4 | L117 直交関係の補足 | 二乗可積分表現は「形式的次数」で同じ直交関係をもつ | B | 3p | **要注意**：正の数の形式的次数は単模な群の場合。単模でなければデュフロ–ムーアの作用素になる。「単模な群では」と限定すべき。**本文は「G が単模なら」に限定済み（2026-11-13）** |
 | CG5 | L180 ピーター–ワイルの hypcheck（コンパクト性） | $\mathbb{R}$ では $f\mapsto f*\psi$（$\psi\ne0$）はコンパクトでない | **A2** | プランシュレル、掛け算作用素、0.5p | 正しい。**済（2026-11-13、hypcheck に $G=\mathbb{R}$ の反例）** |
-| CG6 | L234 同の補足 | $SL_2(\mathbb{R})$ の有限次元ユニタリ表現は自明なものだけ | B | 2p | 正しい |
+| CG6 | L234 同の補足 | $SL_2(\mathbb{R})$ の有限次元ユニタリ表現は自明なものだけ | B | 2p | 正しい **済（2026-12-22、four:ur-sl-unitary-trivial）** |
 | CG7 | L255 同 | コンパクト・リー群は忠実な有限次元表現をもつ | B | ピーター–ワイル、小さな部分群の非存在、2p | 正しい **済（2026-12-22、lie:faithful-representation への参照）** |
 | CG8 | L260–265 `::: fact` four:cg-su2 | $SU(2)$ の既約表現は $n$ 次斉次多項式の表現 $\pi_n$ で、指標は $\sin((n+1)\theta)/\sin\theta$。$SU(2)$ のワイルの積分公式 | **A1** | 例 3（L286 付近の「認めると」）、同じページの問題 (b)、09-exercises の問題 2 が依存。four:cg-peter-weyl、シューアの直交関係、類関数の稠密性、4p | 正しい。**済（2026-11-13、four:cg-su2 を定理にして証明。05-compact-su2 に分割）** |
 
@@ -250,17 +250,17 @@
 |---|---|---|---|---|---|
 | LC1 | L97 複素準同型の補足 | $C(X)$ の 0 でない環準同型は点での評価 | B | 1p | 正しい。**済（2026-11-13）** |
 | LC2 | L99 同 | ウィーナーの補題 | B | four:bp-spectral-radius（ゲルファント理論がある）、2p | 正しい **済（2026-12-22、fa:wiener-lemma への参照）** |
-| LC3 | L164 双対群の位相の補足 | $\widehat{\mathbb{R}_d}$ はボーア・コンパクト化で、$\mathbb{R}$ の指標が稠密 | B | four:pd-duality、2p | 正しい |
-| LC4 | L260 例 | $\mathbb{Q}_p\cong\widehat{\mathbb{Q}_p}$（$e^{2\pi i\{xy\}_p}$） | B | 3p | 正しい |
+| LC3 | L164 双対群の位相の補足 | $\widehat{\mathbb{R}_d}$ はボーア・コンパクト化で、$\mathbb{R}$ の指標が稠密 | B | four:pd-duality、2p | 正しい **済（2026-12-22、four:dx-bohr-dense）** |
+| LC4 | L260 例 | $\mathbb{Q}_p\cong\widehat{\mathbb{Q}_p}$（$e^{2\pi i\{xy\}_p}$） | B | 3p | 正しい **済（2026-12-22、four:dx-padic-basics, four:dx-padic-self-dual）** |
 
 ### 06-harmonic-analysis/04-groups/06-bochner-plancherel.html
 
 | # | 位置 | 主張 | 区分 | 道具・分量 | 確度 |
 |---|---|---|---|---|---|
-| BP1 | L186 ボホナーの補足 | 正定値関数の GNS 表示（巡回ベクトルつき、一意） | B | 3p（構成は書いてある） | 正しい |
-| BP2 | L187 同 | コンパクト群の正定値関数の特徴づけ（$\hat\varphi(\pi)\ge0$、$\sum d_\pi\operatorname{tr}\hat\varphi(\pi)<\infty$） | B | four:cg-peter-weyl、3p | 正しい |
+| BP1 | L186 ボホナーの補足 | 正定値関数の GNS 表示（巡回ベクトルつき、一意） | B | 3p（構成は書いてある） | 正しい **済（2026-12-22、four:ur-gns）** |
+| BP2 | L187 同 | コンパクト群の正定値関数の特徴づけ（$\hat\varphi(\pi)\ge0$、$\sum d_\pi\operatorname{tr}\hat\varphi(\pi)<\infty$） | B | four:cg-peter-weyl、3p | 正しい **済（2026-12-22、four:ur-compact-positive-definite）** |
 | BP3 | L192 同 | ウィーナー–ヒンチンの定理（定常過程） | D | 呼び名の紹介 | — |
-| BP4 | L194 同 | 非可換群でも $P_1$ の端点は既約表現から来る | B | BP1、3p | 正しい |
+| BP4 | L194 同 | 非可換群でも $P_1$ の端点は既約表現から来る | B | BP1、3p | 正しい **済（2026-12-22、four:ur-domination, four:ur-extreme-irreducible）** |
 | BP5 | L206 同 | 可換な C* 環は $C_0(X)$（ゲルファント–ナイマルク） | C | C* 環の系列 | 正しい |
 
 ### 06-harmonic-analysis/04-groups/07-inversion-plancherel.html
@@ -269,9 +269,9 @@
 |---|---|---|---|---|---|
 | IV1 | L90 反転公式の補足 | $f\in L^1$、$\hat f\in L^1$ なら反転公式は a.e. で成り立つ | B | 近似単位元、2p | 正しい。**済（2026-11-13、four:bp-inversion-l1）** |
 | IV2 | L91 同 | I 型の単模な群のプランシュレル測度 | C | — | 正しい |
-| IV3 | L96 同 | 閉部分群のポアソン和公式 $\int_Hf=\int_{H^\perp}\hat f$ | B | four:pd-quotient-dual、3p | 正しい（条件つき） |
+| IV3 | L96 同 | 閉部分群のポアソン和公式 $\int_Hf=\int_{H^\perp}\hat f$ | B | four:pd-quotient-dual、3p | 正しい（条件つき） **済（2026-12-22、four:dx-poisson-summation, four:dx-poisson-examples）** |
 | IV4 | L141 プランシュレルの補足 | 局所コンパクト可換群でのハウスドルフ–ヤング $\|\hat f\|_{p'}\le\|f\|_p$ | B | four:riesz-thorin（一般の測度空間版）、2p | 正しい（プランシュレルの規格化で） **済（2026-12-22、four:bp-hausdorff-young）** |
-| IV5 | L144 同 | 強連続なユニタリ表現は $\hat G$ 上の射影値測度と対応する（SNAG） | B | four:bp-bochner、スペクトル測度、4p | 正しい |
+| IV5 | L144 同 | 強連続なユニタリ表現は $\hat G$ 上の射影値測度と対応する（SNAG） | B | four:bp-bochner、スペクトル測度、4p | 正しい **済（2026-12-22、four:dx-projection-valued-measure, four:dx-snag）** |
 
 ### 06-harmonic-analysis/04-groups/08-pontryagin-duality.html
 
