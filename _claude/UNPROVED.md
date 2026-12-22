@@ -618,15 +618,15 @@
 
 | # | ページ | 主張 | 区分 | 状態 |
 |---|---|---|---|---|
-| BS1 | 01 | ゴールドブラット–トマソン | C |  |
+| BS1 | 01 | ゴールドブラット–トマソン | C | **一部（2026-12-22、必要性の向き logic:modal-definable-necessary を証明、十分性は主張のみ）** |
 | BS2 | 01 | ファン・ベンセムの特徴付け | C |  |
 | BS3 | 01 | ラドナーの定理 | C | **済（2026-12-22、logic:qbf-tree-formula, logic:qbf-tree-formula-size, logic:qbf-tree-formula-correct, logic）** |
 | BS4 | 01 | Ladner 1977 | D |  |
 | BS5 | 01 | 無限論理での「区別できない ⇔ 双模倣」（別ページ候補）/ BS6 B 済 有界射と余代数の準同型 | B | **済（2026-12-22、logic:infinitary-modal-formula, logic:infinitary-hennessy-milner）** |
 | BS7 | 01 | まとめの表の計算量・完全性 | C |  |
-| GE1 | 02 | マッキンゼーの公理は一階で定義できない | C |  |
+| GE1 | 02 | マッキンゼーの公理は一階で定義できない | C | **済（2026-12-22、logic:mckinsey-not-first-order）** |
 | GE2 | 02 | 帰属 | D |  |
-| GE3 | 02 | サールクヴィストの定理 | C |  |
+| GE3 | 02 | サールクヴィストの定理 | C | **済（2026-12-22、logic:sahlqvist-correspondence, logic:sahlqvist-canonicity）** |
 | GE4 | 02 | ギーチ論理の決定可能性の文献 | D |  |
 | PD1 | 03 | PDL は EXPTIME 完全 | C |  |
 | PD2 | 03 | 帰属 | D |  |
@@ -1889,9 +1889,9 @@
 | SN42 | 11 | 階数 r の局所自由層 ↔ Ȟ¹(X, GL_r(O_X)) | B | **済（2026-12-22、ag:locally-free-gl-cocycle）** |
 | SN43 | 11・12 | O_X 加群のテンソル積の結合法則・右完全性、F は O(-n)^N の商 | B | **済（2026-12-22、ag:sheaf-tensor-stalk, ag:serre-quotient-of-twists）** |
 | SN44 | 12 | セールの定理の hypcheck の反例（ねじりと直和の交換を使っていた）** | B（hypcheck の反例なので区分 A2 にもあたる）** | **済（2026-12-22、ag:serre-global-generation の hypcheck で直接証明）** |
-| SN45 | 12 | セールの対応（次数付き加群の圏を有限次数で割ったものと準連接層の圏） | C | 残 |
+| SN45 | 12 | セールの対応（次数付き加群の圏を有限次数で割ったものと準連接層の圏） | C | **済（2026-12-22、ag:serre-correspondence）** |
 | SN46 | 13 | 任意のスキーム T 上の P^n_T の普遍性 | B（1〜2 ページ） | **済（2026-12-22、ag:projective-space-universal-relative）** |
-| SN47 | 13 | グラスマン多様体の普遍性 | C（系列規模） | 残 |
+| SN47 | 13 | グラスマン多様体の普遍性 | C（系列規模） | **済（2026-12-22、ag:grassmannian-universal）** |
 | ML4 | 07-multipliers-lp のミフリンの hypcheck | 有界性だけでは $L^p$ 乗数にならない（フェファーマンの球） | 必要性の根拠。今は C の定理に頼っている | チャープ $e^{i\pi|\xi|^2}$ とガウス関数の拡大族の反例なら 1p | 反例を初等的なものに替える。**済（2026-11-13）** |
 | ML10 | 07-multipliers-lp の二乗関数の hypcheck（$1<p<\infty$） | $\int f\ne0$ なら $Sf\notin L^1$ | 必要性の根拠 | 直接の評価、1p | 評価を書く。**済（2026-11-13）** |
 | GA1 | 03-group-algebra の畳み込みの hypcheck（順序） | 単模でなければ $\|g*f\|_p\le\|f\|_1\|g\|_p$ は偽 | 必要性の根拠 | $ax+b$ 群の具体例、1p | 例を書く。**済（2026-11-13、four:ga-convolution-order）** |
