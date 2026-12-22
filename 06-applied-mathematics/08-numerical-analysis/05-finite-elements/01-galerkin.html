@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ガレルキン法と剛性行列 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/05-finite-elements/01-galerkin.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ガレルキン法と剛性行列 {#num:page-galerkin-fem keywords="Galerkin method for variational problems, Galerkin orthogonality, Cea's lemma, best approximation in the energy norm for symmetric forms, constant sqrt(M/alpha), stiffness matrix and load vector, positive definiteness of the stiffness matrix, discrete stability, Strang's first lemma for variational crimes, consistency error, numerical quadrature"}
+
+有限要素法は、楕円型の境界値問題を弱形式（変分問題）に書き直し、解を有限次元の部分空間の中で近似する**ガレルキン法**の一つである。部分空間として、領域を三角形などに分割して各片の上で多項式になる連続関数の空間をとると、有限要素法になる（\see{num:page-lagrange-elements}）。このページでは、部分空間の選び方によらない一般論を述べる。解の存在とガレルキン解の誤差の基本評価（セアの補題）は関数解析の系列で示した（\ref{fa:galerkin-cea}）。ここでは、対称な場合の最良近似性、ガレルキン法を連立 1 次方程式（剛性行列）に書き直したときの性質、そして双線形形式や右辺を近似計算したときの誤差を測るストラングの補題を示す。
+
+## 記法と定義の確認 {#num:sec-gf-notation}
+
+::: notation
+- この系列では、係数体は実数とする。$V$ は実ヒルベルト空間で、内積を $\langle\cdot,\cdot\rangle_{V}$、ノルムを $\norm\cdot_{V}$ と書く。$V$ 上の有界線形汎関数の全体を $V'$ とし、$\ell\in V'$ のノルムを $\norm\ell_{V'}\defeq\sup_{\norm v_{V}\le1}\abs{\ell(v)}$ とする。
+- 双線形形式 $a\colon V\times V\to\R$ が、定数 $M,\alpha>0$ について
+$$
+\abs{a(u,v)}\le M\norm u_{V}\norm v_{V},\qquad a(v,v)\ge\alpha\norm v_{V}^{2}\qquad(u,v\in V)
+$$
+を満たすとき、$a$ は**有界**かつ**強圧的**であるという。このとき、任意の $\ell\in V'$ について「すべての $v\in V$ で $a(u,v)=\ell(v)$」を満たす $u\in V$ がただ一つ存在し、$\norm u_{V}\le\norm\ell_{V'}/\alpha$ である（\ref{fa:lax-milgram}。係数体が実数の場合を含む）。この $u$ を**変分問題** $(a,\ell)$ の解という。
+- $V$ の有限次元部分空間 $V_{h}$ について、「すべての $v\in V_{h}$ で $a(u_{h},v)=\ell(v)$」を満たす $u_{h}\in V_{h}$ を**ガレルキン解**という。ガレルキン解はただ一つ存在し、セアの補題 $\norm{u-u_{h}}_{V}\le\frac M\alpha\inf_{w\in V_{h}}\norm{u-w}_{V}$ が成り立つ（\ref{fa:galerkin-cea}）。添字 $h$ は、後で分割の細かさを表す数になる。
+- 典型例：有界な開集合 $\Omega\subset\R^{d}$ 上の $V=H_{0}^{1}(\Omega)$（\ref{fa:c1-boundary.1}）と、一様楕円型作用素 $-\sum_{i,j}\partial_{i}(a_{ij}\partial_{j}u)+cu$（\ref{fa:weak-solution}。$c\ge0$）に対応する双線形形式
+$$
+a(u,v)=\int_{\Omega}\Bigl(\sum_{i,j}a_{ij}\partial_{j}u\,\partial_{i}v+cuv\Bigr)dx ,
+$$
+$\ell(v)=\int_{\Omega}fv\,dx$（$f\in L^{2}(\Omega)$）。強圧性はポアンカレの不等式（\ref{fa:poincare-inequality}）から従う（\ref{fa:weak-dirichlet-existence}）。
+- **選択公理**：このページの議論の中で新たに選ぶところはない。ラックス–ミルグラムの定理を通して、関数解析の系列で述べた範囲（可算選択公理）に依存する。有限次元の部分空間の中の議論は選択公理を使わない。
+:::
+
+## ガレルキン直交性とエネルギーノルム {#num:sec-gf-orthogonality}
+
+::: proposition ガレルキン直交性 {#num:galerkin-orthogonality keywords="Galerkin orthogonality: a(u - u_h, v) = 0 for all v in V_h; the Galerkin solution depends only on V_h and is a projection: if u in V_h then u_h = u" index="ガレルキン直交性|がれるきんちょっこうせい, ガラーキン直交性|がらーきんちょっこうせい"}
+$a$ を有界かつ強圧的な双線形形式、$u$ を変分問題 $(a,\ell)$ の解、$u_{h}$ を有限次元部分空間 $V_{h}$ でのガレルキン解とする。
+1. すべての $v\in V_{h}$ について $a(u-u_{h},v)=0$。
+2. 写像 $P_{h}\colon u\mapsto u_{h}$ は $V$ から $V_{h}$ への有界線形写像で、$P_{h}w=w$（$w\in V_{h}$）、$\norm{P_{h}}\le\frac M\alpha$ を満たす。とくに $P_{h}^{2}=P_{h}$。
+:::
+
+::: proof
+**1.** $v\in V_{h}\subset V$ なので、$u$ の満たす式から $a(u,v)=\ell(v)$、ガレルキン解の定義から $a(u_{h},v)=\ell(v)$ である。引き算して $a(u-u_{h},v)=0$ を得る。
+
+**2.** ガレルキン解は $\ell$ ではなく $u$ だけで決まる：$u_{h}$ は「すべての $v\in V_{h}$ で $a(u_{h},v)=a(u,v)$」を満たす $V_{h}$ のただ一つの元である（右辺は $\ell(v)$ に等しく、一意性は \ref{fa:galerkin-cea.1}）。したがって $P_{h}$ は $V$ 全体で定義され、$u,u'\in V$、$s,t\in\R$ について $sP_{h}u+tP_{h}u'$ は $su+tu'$ に対する条件を満たすので線形である。$w\in V_{h}$ なら $w$ 自身が条件を満たすので $P_{h}w=w$。有界性は、$v=P_{h}u$ とおいて $\alpha\norm{P_{h}u}_{V}^{2}\le a(P_{h}u,P_{h}u)=a(u,P_{h}u)\le M\norm u_{V}\norm{P_{h}u}_{V}$ から $\norm{P_{h}u}_{V}\le\frac M\alpha\norm u_{V}$ である。
+:::
+
+::: intuition
+ガレルキン解の誤差 $u-u_{h}$ は、双線形形式 $a$ で測ると近似空間 $V_{h}$ のすべての元と「直交」している。$a$ が内積なら、ガレルキン解は厳密解の $V_{h}$ への直交射影そのものである。
+:::
+
+::: theorem エネルギーノルムでの最良近似 {#num:galerkin-energy-best keywords="for a symmetric bounded coercive form, the Galerkin solution is the a-orthogonal projection: ||u - u_h||_a = min over V_h ||u - w||_a, Pythagoras ||u - w||_a^2 = ||u - u_h||_a^2 + ||u_h - w||_a^2, and ||u - u_h||_V <= sqrt(M/alpha) inf ||u - w||_V, Ritz method" index="エネルギーノルム|えねるぎーのるむ, リッツ法|りっつほう" refname="エネルギーノルムでの最良近似"}
+$a$ を有界かつ強圧的で**対称**（$a(u,v)=a(v,u)$）な双線形形式とし、$\norm v_{a}\defeq\sqrt{a(v,v)}$ とおく。$u$、$u_{h}$ を \ref{num:galerkin-orthogonality} と同じとする。
+1. $\norm\cdot_{a}$ は $V$ 上のノルムで、$\sqrt\alpha\norm v_{V}\le\norm v_{a}\le\sqrt M\norm v_{V}$ を満たす。これを**エネルギーノルム**という。
+2. すべての $w\in V_{h}$ について $\norm{u-w}_{a}^{2}=\norm{u-u_{h}}_{a}^{2}+\norm{u_{h}-w}_{a}^{2}$。とくに $\norm{u-u_{h}}_{a}=\min_{w\in V_{h}}\norm{u-w}_{a}$。
+3. $\norm{u-u_{h}}_{V}\le\sqrt{\dfrac M\alpha}\,\inf_{w\in V_{h}}\norm{u-w}_{V}$。
+4. $u_{h}$ は $V_{h}$ の上でエネルギー $E(v)\defeq\frac12a(v,v)-\ell(v)$ を最小にするただ一つの元であり、$E(v)-E(u)=\frac12\norm{v-u}_{a}^{2}$（$v\in V$）である。
+:::
+
+::: intuition
+対称な問題では、ガレルキン解は「エネルギーで測った距離」で厳密解にいちばん近い近似空間の元である。ふつうのノルムに戻すと定数 $\sqrt{M/\alpha}$ だけ損をするが、これはセアの補題の定数 $M/\alpha$ より良い。
+:::
+
+::: proof
+**Step 1（ノルム）.** 【主張：1。】 対称性と強圧性から $a$ は $V$ 上の内積である（双線形・対称・$a(v,v)\ge\alpha\norm v_{V}^{2}>0$（$v\neq0$））。したがって $\norm\cdot_{a}$ はノルムで、強圧性から $\alpha\norm v_{V}^{2}\le a(v,v)$、有界性から $a(v,v)\le M\norm v_{V}^{2}$ である。
+
+**Step 2（ピタゴラスの等式）.** 【主張：2。】 $w\in V_{h}$ について $u-w=(u-u_{h})+(u_{h}-w)$ で、$u_{h}-w\in V_{h}$ だから \ref{num:galerkin-orthogonality.1} より $a(u-u_{h},u_{h}-w)=0$ である。対称性を使って展開すると
+$$
+\norm{u-w}_{a}^{2}=\norm{u-u_{h}}_{a}^{2}+2a(u-u_{h},u_{h}-w)+\norm{u_{h}-w}_{a}^{2}=\norm{u-u_{h}}_{a}^{2}+\norm{u_{h}-w}_{a}^{2}
+$$
+となる。右辺は $\norm{u-u_{h}}_{a}^{2}$ 以上で、$w=u_{h}$ のとき等号が成り立つので、最小値は $\norm{u-u_{h}}_{a}$ である。
+
+**Step 3（ノルムの比較）.** 【主張：3。】 Step 1 と Step 2 から、$w\in V_{h}$ について
+$$
+\sqrt\alpha\norm{u-u_{h}}_{V}\le\norm{u-u_{h}}_{a}\le\norm{u-w}_{a}\le\sqrt M\norm{u-w}_{V}
+$$
+である。$w$ について下限をとれば 3 を得る。
+
+**Step 4（エネルギー）.** 【主張：4。】 $v\in V$ とし $e\defeq v-u$ とおく。$\ell(e)=a(u,e)$ と対称性から
+$$
+E(v)=\tfrac12a(u+e,u+e)-\ell(u)-\ell(e)=E(u)+a(u,e)+\tfrac12a(e,e)-a(u,e)=E(u)+\tfrac12\norm e_{a}^{2}
+$$
+である。よって $V_{h}$ の上で $E$ を最小にすることは $\norm{v-u}_{a}$ を最小にすることと同じで、2 からそれは $v=u_{h}$ のときだけである（$\norm{u-w}_{a}=\norm{u-u_{h}}_{a}$ なら 2 から $\norm{u_{h}-w}_{a}=0$、すなわち $w=u_{h}$）。
+
+::: hypcheck
+- **対称性**：Step 1（内積になること）、Step 2（展開で交差項を $2a(u-u_{h},u_{h}-w)$ にまとめること）、Step 4 で使った。対称でないと 2 の等式は一般に成り立たず、3 の定数は $M/\alpha$（\ref{fa:galerkin-cea.2}）になる。
+- **強圧性**：Step 1 で $\norm\cdot_{a}$ がノルムであることと下からの評価に、ガレルキン解の存在（\ref{fa:galerkin-cea.1}）に使った。
+- **有界性**：Step 1 の上からの評価だけに使った。2 と 4 は有界性なしでも（$u$、$u_{h}$ が存在すれば）成り立つ。
+- **$V_{h}$ が有限次元**：存在のためだけに使った。閉部分空間なら同じ証明が通る。
+:::
+:::
+
+::: example
+$d=1$、$\Omega=(0,1)$、$a(u,v)=\int_{0}^{1}u'v'\,dx$、$V=H_{0}^{1}((0,1))$ では $\norm v_{a}=\norm{v'}_{L^{2}}$ で、ガレルキン解はディリクレ積分 $\frac12\int_{0}^{1}\abs{v'}^{2}-\int_{0}^{1}fv$ を $V_{h}$ の上で最小にする関数である。これは 20 世紀初めのリッツの方法そのもので、$V_{h}$ として小区間ごとに 1 次の連続関数をとったものが最も簡単な有限要素法になる（\see{num:page-fem-1d}）。
+:::
+
+## 剛性行列 {#num:sec-gf-stiffness}
+
+::: definition 剛性行列と荷重ベクトル {#num:stiffness-matrix keywords="stiffness matrix K_ij = a(phi_j, phi_i) and load vector F_i = l(phi_i) for a basis phi_1, ..., phi_N of V_h; mass matrix M_ij = (phi_j, phi_i)_{L^2}" index="剛性行列|ごうせいぎょうれつ, 荷重ベクトル|かじゅうべくとる, 質量行列（有限要素法）|しつりょうぎょうれつゆうげんようそほう"}
+$V_{h}$ の基底 $\varphi_{1},\dots,\varphi_{N}$ を一つ固定する。$N\times N$ 行列 $K$ と $F\in\R^{N}$ を
+$$
+K_{ij}\defeq a(\varphi_{j},\varphi_{i}),\qquad F_{i}\defeq\ell(\varphi_{i})\qquad(1\le i,j\le N)
+$$
+で定め、$K$ を**剛性行列**、$F$ を**荷重ベクトル**という。$V\subset L^{2}(\Omega)$ のときは、$M_{ij}\defeq\int_{\Omega}\varphi_{j}\varphi_{i}\,dx$ で定まる行列 $M$ を**質量行列**という。
+:::
+
+::: intuition
+名前は構造力学から来ている。ばねや梁の系では、節点の変位のベクトルに剛性行列を掛けると節点に働く力が出る。有限要素法では、未知の関数を基底の係数のベクトルで表し、方程式を係数についての連立 1 次方程式に変える。
+:::
+
+::: theorem ガレルキン法の行列表示 {#num:galerkin-linear-system keywords="u_h = sum U_j phi_j is the Galerkin solution iff K U = F; x^T K x = a(v, v) >= alpha ||v||^2 for v = sum x_j phi_j, so K is positive definite (its symmetric part is), symmetric if a is symmetric; discrete stability ||u_h|| <= ||l|| / alpha; Gram matrix G_ij = <phi_j, phi_i>_V and lambda_min(K + K^T)/2 >= alpha lambda_min(G)" index="ガレルキン法の行列表示|がれるきんほうのぎょうれつひょうじ" refname="ガレルキン法の行列表示"}
+\ref{num:stiffness-matrix} の記号で、$x\in\R^{N}$ に $v_{x}\defeq\sum_{j}x_{j}\varphi_{j}\in V_{h}$ を対応させる。$G_{ij}\defeq\langle\varphi_{j},\varphi_{i}\rangle_{V}$ とする。
+1. $u_{h}=v_{U}$ がガレルキン解であることと、$KU=F$ は同値である。
+2. $x^{\top}Kx=a(v_{x},v_{x})\ge\alpha\,x^{\top}Gx>0$（$x\neq0$）。とくに $K$ は可逆で、$a$ が対称なら $K$ は正定値対称である。
+3. $a$ が対称なら、$K$ の最小・最大固有値と $G$ の最小・最大固有値について
+$$
+\alpha\lambda_{\min}(G)\le\lambda_{\min}(K),\qquad\lambda_{\max}(K)\le M\lambda_{\max}(G)
+$$
+が成り立つ。
+4. （離散的な安定性）$\norm{u_{h}}_{V}\le\norm\ell_{V'}/\alpha$。
+:::
+
+::: intuition
+ガレルキン法は、基底を選べば $N$ 元の連立 1 次方程式になる。強圧性は、行列が正定値であること（どんな係数ベクトルでもエネルギーが正であること）に移る。行列の固有値の上下は、双線形形式の定数と、基底がどれだけ「直交に近いか」（グラム行列）で決まる。
+:::
+
+::: proof
+**Step 1（連立方程式）.** 【主張：1。】 ガレルキン解の条件はすべての $v\in V_{h}$ についての式だが、$v\mapsto a(u_{h},v)-\ell(v)$ は線形なので、基底 $v=\varphi_{i}$（$i=1,\dots,N$）について成り立つことと同値である。$u_{h}=\sum_{j}U_{j}\varphi_{j}$ を代入すると、$i$ 番目の条件は $\sum_{j}a(\varphi_{j},\varphi_{i})U_{j}=\ell(\varphi_{i})$、すなわち $(KU)_{i}=F_{i}$ である。
+
+**Step 2（正定値性）.** 【主張：2。】 双線形性から $x^{\top}Kx=\sum_{i,j}x_{i}x_{j}a(\varphi_{j},\varphi_{i})=a(v_{x},v_{x})$、同様に $x^{\top}Gx=\norm{v_{x}}_{V}^{2}$ である。強圧性から $a(v_{x},v_{x})\ge\alpha\norm{v_{x}}_{V}^{2}=\alpha x^{\top}Gx$ で、$\varphi_{j}$ の一次独立性から $x\neq0$ なら $v_{x}\neq0$、よって正である。$Kx=0$ なら $x^{\top}Kx=0$ なので $x=0$、つまり $K$ は可逆である。$a$ が対称なら $K_{ij}=K_{ji}$ である。
+
+**Step 3（固有値）.** 【主張：3。】 実対称行列 $S$ について、\ref{lin:spectral-theorem} で $S=Q\Lambda Q^{\top}$（$Q$ 直交、$\Lambda$ 対角）と書くと、$y=Q^{\top}x$ とおいて $x^{\top}Sx=\sum_{i}\lambda_{i}y_{i}^{2}$、$x^{\top}x=\sum y_{i}^{2}$ なので
+$$
+\lambda_{\min}(S)=\min_{x\neq0}\frac{x^{\top}Sx}{x^{\top}x},\qquad\lambda_{\max}(S)=\max_{x\neq0}\frac{x^{\top}Sx}{x^{\top}x}
+$$
+である（最小・最大は対応する固有ベクトルで達成される）。Step 2 から $\frac{x^{\top}Kx}{x^{\top}x}\ge\alpha\frac{x^{\top}Gx}{x^{\top}x}\ge\alpha\lambda_{\min}(G)$ で、有界性から $x^{\top}Kx=a(v_{x},v_{x})\le M\norm{v_{x}}_{V}^{2}=Mx^{\top}Gx\le M\lambda_{\max}(G)x^{\top}x$ である。最小・最大をとれば 3 を得る。
+
+**Step 4（安定性）.** 【主張：4。】 $v=u_{h}$ をガレルキン解の式に代入すると $\alpha\norm{u_{h}}_{V}^{2}\le a(u_{h},u_{h})=\ell(u_{h})\le\norm\ell_{V'}\norm{u_{h}}_{V}$ である。$u_{h}\neq0$ なら両辺を $\norm{u_{h}}_{V}$ で割ればよく、$u_{h}=0$ なら自明である。
+
+::: hypcheck
+- **強圧性**：Step 2 の正定値性、Step 3 の下からの評価、Step 4 に使った。強圧性がないと $K$ は特異になりうる（$a=0$ の場合）。
+- **有界性**：Step 3 の上からの評価だけに使った。
+- **対称性**：2 の後半と 3 に使った。対称でない $a$ でも、$\frac12(K+K^{\top})$ は $a$ の対称部分 $\frac12(a(u,v)+a(v,u))$ の剛性行列なので、3 はそれについて成り立つ。
+- **基底の一次独立性**：Step 2 で $v_{x}\neq0$ を導くのに使った。一次従属な生成系では $K$ は特異になる。
+:::
+:::
+
+::: remark
+3 の評価は、$\kappa_{2}(K)=\lambda_{\max}(K)/\lambda_{\min}(K)\le\frac M\alpha\kappa_{2}(G)$（\ref{num:condition-number}）を意味する。有限要素法の基底（各節点の近くだけに台をもつ関数）は $H^{1}$ の内積についてはほとんど直交しないため、$\kappa_{2}(G)$ は分割を細かくすると大きくなる。その増え方は分割の幅 $h$ について $h^{-2}$ 程度である（\see{num:stiffness-condition}）。$\kappa_{2}(K)$ が大きいほど、共役勾配法の反復は遅くなる（\ref{num:cg-convergence}）。
+:::
+
+## 変分の罪とストラングの補題 {#num:sec-gf-strang}
+
+実際の計算では、$a(\varphi_{j},\varphi_{i})$ や $\ell(\varphi_{i})$ の積分を\see{num:page-quadrature} の公式で近似することが多い。このとき解いているのは、$V_{h}$ の上の別の双線形形式 $a_{h}$ と汎関数 $\ell_{h}$ についての問題である。こうした近似は「変分の罪」（variational crimes）と呼ばれ、その誤差は次の補題で測れる。
+
+::: theorem ストラングの第 1 補題 {#num:strang-first keywords="Strang's first lemma: if a_h is uniformly coercive on V_h with constant alpha*, the solution of a_h(u_h, v) = l_h(v) satisfies ||u - u_h|| <= inf over w in V_h of [(1 + M/alpha*) ||u - w|| + (1/alpha*) sup |a(w,v) - a_h(w,v)| / ||v||] + (1/alpha*) sup |l(v) - l_h(v)| / ||v||" index="ストラングの補題|すとらんぐのほだい, 変分の罪|へんぶんのつみ" refname="ストラングの第 1 補題"}
+$a$ を有界（定数 $M$）かつ強圧的な双線形形式、$u$ を変分問題 $(a,\ell)$ の解とする。$V_{h}\subset V$ を有限次元部分空間、$a_{h}\colon V_{h}\times V_{h}\to\R$ を双線形形式、$\ell_{h}\colon V_{h}\to\R$ を線形汎関数とし、ある $\alpha_{*}>0$ について $a_{h}(v,v)\ge\alpha_{*}\norm v_{V}^{2}$（$v\in V_{h}$）とする。このとき「すべての $v\in V_{h}$ で $a_{h}(u_{h},v)=\ell_{h}(v)$」を満たす $u_{h}\in V_{h}$ がただ一つ存在し、
+$$
+\begin{aligned}
+\norm{u-u_{h}}_{V}\le{}&\inf_{w\in V_{h}}\Bigl[\Bigl(1+\frac M{\alpha_{*}}\Bigr)\norm{u-w}_{V}+\frac1{\alpha_{*}}\sup_{v\in V_{h}\setminus\{0\}}\frac{\abs{a(w,v)-a_{h}(w,v)}}{\norm v_{V}}\Bigr]\\
+&+\frac1{\alpha_{*}}\sup_{v\in V_{h}\setminus\{0\}}\frac{\abs{\ell(v)-\ell_{h}(v)}}{\norm v_{V}}
+\end{aligned}
+$$
+が成り立つ。
+:::
+
+::: intuition
+近似した問題を解いても、誤差は「近似空間でどれだけ厳密解を表せるか」と「双線形形式と右辺をどれだけ正確に計算したか」の和で抑えられる。計算の誤差が近似空間の誤差と同じ速さで小さくなれば、収束の速さは損なわれない。
+:::
+
+::: proof
+**Step 1（存在と一意性）.** 【主張：$u_{h}$ がただ一つ存在する。】 $V_{h}$ は有限次元なので、その上の双線形形式は有界である（基底をとれば係数の 2 次式で、係数ベクトルの単位球面はコンパクト）。$V_{h}$ は $V$ の閉部分空間としてヒルベルト空間で、$a_{h}$ は $V_{h}$ 上で有界かつ定数 $\alpha_{*}$ で強圧的、$\ell_{h}$ は有限次元空間上の線形汎関数なので有界である。\ref{fa:lax-milgram} を $V_{h}$ に適用すればよい。
+
+**Step 2（誤差の方程式）.** 【主張：$w\in V_{h}$ と $v\in V_{h}$ について $a_{h}(u_{h}-w,v)=a(u-w,v)+\bigl(a(w,v)-a_{h}(w,v)\bigr)+\bigl(\ell_{h}(v)-\ell(v)\bigr)$。】 $a_{h}(u_{h},v)=\ell_{h}(v)$ と $a(u,v)=\ell(v)$ から
+$$
+a_{h}(u_{h}-w,v)=\ell_{h}(v)-a_{h}(w,v)=\ell_{h}(v)-\ell(v)+a(u,v)-a_{h}(w,v)
+$$
+で、$a(u,v)-a_{h}(w,v)=a(u-w,v)+a(w,v)-a_{h}(w,v)$ を代入すればよい。
+
+**Step 3（離散誤差の評価）.** 【主張：$\alpha_{*}\norm{u_{h}-w}_{V}\le M\norm{u-w}_{V}+\sup_{v}\frac{\abs{a(w,v)-a_{h}(w,v)}}{\norm v_{V}}+\sup_{v}\frac{\abs{\ell(v)-\ell_{h}(v)}}{\norm v_{V}}$。】 Step 2 で $v=u_{h}-w$ とおく。$v=0$ なら主張は明らかなので $v\neq0$ とする。左辺は $\alpha_{*}\norm v_{V}^{2}$ 以上、右辺の三つの項はそれぞれ $M\norm{u-w}_{V}\norm v_{V}$、$\sup\frac{\abs{a(w,\cdot)-a_{h}(w,\cdot)}}{\norm\cdot_{V}}\cdot\norm v_{V}$、$\sup\frac{\abs{\ell-\ell_{h}}}{\norm\cdot_{V}}\cdot\norm v_{V}$ 以下である。$\norm v_{V}$ で割ればよい。
+
+**Step 4（三角不等式）.** $\norm{u-u_{h}}_{V}\le\norm{u-w}_{V}+\norm{w-u_{h}}_{V}$ に Step 3 を代入し、$w\in V_{h}$ について下限をとれば主張を得る。
+
+::: hypcheck
+- **$a_{h}$ の一様な強圧性**：Step 1 の存在と Step 3 の割り算に使った。有限要素法では、$\alpha_{*}$ が $h$ によらないことが本質で、数値積分の公式が十分な次数をもつことから示される。
+- **$a$ の有界性**：Step 3 の第 1 項に使った。
+- **$a$ の強圧性**：$u$ の存在（\ref{fa:lax-milgram}）だけに使った。証明の評価そのものには現れない。
+- **$a_{h}=a$、$\ell_{h}=\ell$ の場合**：二つの $\sup$ は $0$ で、$\alpha_{*}=\alpha$ とすれば定数 $1+\frac M\alpha$ のセアの補題になる（\ref{fa:galerkin-cea.2} の定数 $\frac M\alpha$ より少し悪い）。
+:::
+:::
+
+::: example
+$V=H_{0}^{1}((0,1))$、$a(u,v)=\int_{0}^{1}pu'v'$（$p$ は連続で $p\ge p_{0}>0$）とし、$V_{h}$ を小区間 $I_{k}=[x_{k-1},x_{k}]$ ごとに 1 次の連続関数の空間とする。$V_{h}$ の元の導関数は各小区間で定数なので、$a(w,v)=\sum_{k}w'|_{I_{k}}v'|_{I_{k}}\int_{I_{k}}p$ である。$\int_{I_{k}}p$ を中点則 $\abs{I_{k}}p(m_{k})$（$m_{k}$ は中点）で置き換えたものを $a_{h}$ とすると、$a_{h}(v,v)\ge p_{0}\norm{v'}_{L^{2}}^{2}$ で、ポアンカレの不等式（\ref{fa:poincare-inequality}）から $a_{h}$ は $h$ によらない定数で強圧的である。さらに $\omega(\delta)$ を $p$ の連続度とすると、コーシー–シュワルツの不等式から
+$$
+\abs{a(w,v)-a_{h}(w,v)}\le\sum_{k}\abs{w'|_{I_{k}}}\abs{v'|_{I_{k}}}\,\abs{I_{k}}\,\omega(h)\le\omega(h)\norm{w'}_{L^{2}}\norm{v'}_{L^{2}}
+$$
+となる（$h$ は小区間の長さの最大値）。したがって \ref{num:strang-first} の第 2 項は $\omega(h)\norm{w'}_{L^{2}}/\alpha_{*}$ 以下で、$p$ がリプシッツなら $O(h)$ になる。これは区分 1 次の近似で得られる $H^{1}$ 誤差の速さ $O(h)$（\see{num:fem-h1-error}）と同じ程度なので、中点則で積分しても収束の速さは変わらない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** この頁の結果はどれも、$V_{h}$ が有限次元であることを、存在の保証と行列表示のためにしか使っていない。$V$ の閉部分空間ならセアの補題もストラングの補題も同じ形で成り立つ。強圧性は $V$ 全体ではなく $V_{h}$ の上で一様に（$h$ によらない定数で）成り立てば十分で、強圧的でない問題（ヘルムホルツ方程式や鞍点問題）では、強圧性の代わりに離散的な inf-sup 条件 $\inf_{w}\sup_{v}\frac{a(w,v)}{\norm w\norm v}\ge\beta>0$ を $h$ によらず仮定すると、同じ形の準最良性が得られる（バブシュカとブレッツィの理論。ここでは証明しない）。
+
+**変形と一般化.** $V_{h}\not\subset V$ となる非適合な近似（要素の境界で連続でない関数を使うもの）には、さらに「適合性の誤差」の項を足したストラングの第 2 補題がある（ここでは扱わない）。「変分の罪」という言い方は G. Strang, Variational crimes in the finite element method（A. K. Aziz 編 *The Mathematical Foundations of the Finite Element Method with Applications to Partial Differential Equations*, Academic Press, 1972, 689–710）による（書誌は AMS の Bulletin の文献表と出版社の目録で確認、2026-12-22。論文の本文は読んでおらず、補題の形がこの論文のものと同じかは確かめていない）。セアの補題は J. Céa, Approximation variationnelle des problèmes aux limites, *Ann. Inst. Fourier* 14 (1964) 345–444 による（書誌と要旨を Numdam の記録で確認、2026-12-22）。
+
+**高い視点から.** ガレルキン法は「方程式を、近似空間の方向にだけ成り立たせる」射影の方法である。対称な場合、それは厳密解を近似空間に直交射影する操作で、エネルギーノルムという物差しで測れば誤差は最小になる。物差しが歪んでいる（$M/\alpha$ が大きい）ほど、ふつうのノルムで見たときの損が大きい。誤差の解析は、「近似空間の表現力」（次のページ以降の補間誤差）と「射影の安定性」（ここでの定数）を分けて考えることに尽きる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

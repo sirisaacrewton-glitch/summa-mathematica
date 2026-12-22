@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>剛性行列の条件数 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/05-finite-elements/07-stiffness-condition.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 剛性行列の条件数 {#num:page-stiffness-conditioning keywords="local equivalence of the L^2 norm and nodal values on a simplex, inverse inequality |p|_{1,T} <= C rho_T^{-1} ||p||_{L^2(T)}, bounded overlap of simplices in shape regular quasi-uniform meshes, mass matrix spectrum ~ h^d, stiffness matrix eigenvalues between c h^d and C h^{d-2}, condition number kappa_2(K) ~ h^{-2} (upper and lower bounds), number of conjugate gradient iterations O(h^{-1} log(1/epsilon))"}
+
+ガレルキン法は、最後には剛性行列 $K$ の連立 1 次方程式 $KU=F$ を解くことに帰着する（\ref{num:galerkin-linear-system}）。1 次元の一様な分割では、$K$ の条件数が $\cot^{2}\frac{\pi h}2\approx\frac4{\pi^{2}h^{2}}$ であることを正確に計算した（\ref{num:fem1d-spectrum}）。このページでは、一般の次元の形状正則で準一様な分割について、剛性行列の最小固有値が $h^{d}$、最大固有値が $h^{d-2}$ の程度であり、条件数がちょうど $h^{-2}$ の程度で増えることを示す。上からの評価は、節点の値と $L^{2}$ ノルムの同値性（質量行列の評価）と、多項式の微分を関数自身で抑える逆不等式から得られる。帰結として、共役勾配法の反復回数は $h^{-1}$ の程度で増える。
+
+## 記法と定義の確認 {#num:sec-sc-notation}
+
+::: notation
+- $1\le d\le3$、$\Omega\subset\R^{d}$ を多面体領域、$\{\mathcal T_{h}\}$ を形状正則（定数 $\sigma$）かつ準一様（定数 $\tau$）な単体分割の族とし（\ref{num:shape-regular}）、$h\le1$ とする。$k\ge1$、$V_{h}\defeq V_{h,0}^{k}$、$\mathcal N_{h}^{\circ}\defeq\mathcal N_{h}^{k}\cap\Omega$（内部の節点）とする。$V_{h}$ の基底は $\{\varphi_{z}:z\in\mathcal N_{h}^{\circ}\}$ である（\ref{num:lagrange-nodal-basis.2}）。
+- $U=(U_{z})_{z\in\mathcal N_{h}^{\circ}}$ に $v_{U}\defeq\sum_{z}U_{z}\varphi_{z}$ を対応させる。$\abs U$ はユークリッドノルム。
+- $a$ は $H_{0}^{1}(\Omega)$ 上の有界（定数 $M$）かつ強圧的（定数 $\alpha$）で**対称**な双線形形式、$K_{zz'}\defeq a(\varphi_{z'},\varphi_{z})$ は剛性行列、$\mathcal M_{zz'}\defeq\int_{\Omega}\varphi_{z'}\varphi_{z}\,dx$ は質量行列である（\ref{num:stiffness-matrix}）。$U^{\top}KU=a(v_{U},v_{U})$、$U^{\top}\mathcal MU=\norm{v_{U}}_{L^{2}}^{2}$ である。
+- 正定値対称行列 $S$ について、$\lambda_{\min}(S)=\min_{U\neq0}\frac{U^{\top}SU}{\abs U^{2}}$、$\lambda_{\max}(S)=\max_{U\neq0}\frac{U^{\top}SU}{\abs U^{2}}$、$\kappa_{2}(S)=\lambda_{\max}/\lambda_{\min}$（\ref{num:condition-number}。正定値対称行列の特異値は固有値に等しい）。
+- 有限次元の実ベクトル空間の上の二つのノルムは同値である（座標で $\R^{n}$ と同一視し、一方のノルムの単位球面がコンパクトで、もう一方のノルムがその上で連続かつ正なので、最小値と最大値をとることによる）。$\omega_{d}$ は $\R^{d}$ の単位球の体積。
+- **選択公理**：このページの議論の中で新たに選ぶところはない。有限個の単体・節点についての議論である。
+:::
+
+## 局所的な評価 {#num:sec-sc-local}
+
+::: lemma 節点の値と L² ノルムの局所的な同値 {#num:local-mass-equivalence keywords="for p in P_k on a simplex T: c_0 |T| sum_{z in Sigma_k(T)} p(z)^2 <= ||p||_{L^2(T)}^2 <= c_1 |T| sum p(z)^2 with c_0, c_1 depending only on d and k" index="質量行列の局所評価|しつりょうぎょうれつのきょくしょひょうか"}
+$d$ と $k$ だけで決まる $0<c_{0}\le c_{1}$ があり、任意の $d$ 単体 $T$ と $p\in P_{k}$ について
+$$
+c_{0}\abs T\sum_{z\in\Sigma_{k}(T)}p(z)^{2}\le\norm p_{L^{2}(T)}^{2}\le c_{1}\abs T\sum_{z\in\Sigma_{k}(T)}p(z)^{2}
+$$
+が成り立つ。
+:::
+
+::: proof
+参照単体 $\hat T$ の上で、$\hat p\mapsto\norm{\hat p}_{L^{2}(\hat T)}$ と $\hat p\mapsto(\sum_{\hat z\in\Sigma_{k}(\hat T)}\hat p(\hat z)^{2})^{1/2}$ はどちらも $P_{k}$ 上のノルムである（前者は $\hat p=0$ a.e. なら開集合の上で $0$ なので $\hat p=0$、後者は \ref{num:lagrange-unisolvence.1}）。有限次元なので同値で、$c_{0}\abs{\hat T}\sum\hat p(\hat z)^{2}\le\norm{\hat p}_{L^{2}(\hat T)}^{2}\le c_{1}\abs{\hat T}\sum\hat p(\hat z)^{2}$ となる $c_{0},c_{1}$ がある。$p\in P_{k}$ について $\hat p\defeq p\circ F_{T}$ とおくと、$\hat p(\hat z)=p(F_{T}\hat z)$ で $F_{T}$ は $\Sigma_{k}(\hat T)$ を $\Sigma_{k}(T)$ に移し（\ref{num:affine-equivalence.1}）、変数変換から $\norm p_{L^{2}(T)}^{2}=\abs{\det B_{T}}\norm{\hat p}_{L^{2}(\hat T)}^{2}$、$\abs{\det B_{T}}=\abs T/\abs{\hat T}$（\ref{num:affine-equivalence.3}）である。代入すればよい。
+:::
+
+::: lemma 逆不等式 {#num:inverse-inequality keywords="inverse inequality for polynomials on a simplex: |p|_{1,T} <= c_inv rho_T^{-1} ||p||_{L^2(T)} for p in P_k; derivatives of finite element functions are controlled by the functions themselves at the cost of 1/h" index="逆不等式|ぎゃくふとうしき" refname="逆不等式"}
+$d$ と $k$ だけで決まる $c_{\mathrm{inv}}$ があり、任意の $d$ 単体 $T$ と $p\in P_{k}$ について $\abs p_{1,T}\le c_{\mathrm{inv}}\rho_{T}^{-1}\norm p_{L^{2}(T)}$ である。
+:::
+
+::: intuition
+ふつうは関数の大きさで導関数を抑えることはできない（細かく振動する関数）。しかし次数が固定された多項式は単体の大きさより細かく振動できないので、導関数は関数の大きさを単体の大きさで割ったもので抑えられる。
+:::
+
+::: proof
+$\hat T$ の上で、$\abs\cdot_{1,\hat T}$ は $P_{k}$ 上の半ノルムで、$\norm\cdot_{L^{2}(\hat T)}$ はノルムなので、有限次元のノルムの同値性（$\abs\cdot_{1,\hat T}+\norm\cdot_{L^{2}(\hat T)}$ と $\norm\cdot_{L^{2}(\hat T)}$ はともにノルム）から $\abs{\hat p}_{1,\hat T}\le c'\norm{\hat p}_{L^{2}(\hat T)}$ となる $c'$ がある。$p=\hat p\circ F_{T}^{-1}$ について、\ref{num:seminorm-scaling}（$m=1$）と \ref{num:affine-equivalence.3} から
+$$
+\abs p_{1,T}\le c_{d,1}\norm{B_{T}^{-1}}\abs{\det B_{T}}^{1/2}c'\norm{\hat p}_{L^{2}(\hat T)}=c_{d,1}c'\norm{B_{T}^{-1}}\norm p_{L^{2}(T)}\le c_{d,1}c'\frac{\hat h}{\rho_{T}}\norm p_{L^{2}(T)}
+$$
+である（真ん中の等号は変数変換）。$c_{\mathrm{inv}}\defeq c_{d,1}c'\hat h$ とおけばよい。
+:::
+
+::: lemma 重なりの個数 {#num:bounded-overlap keywords="in a shape regular quasi-uniform triangulation every point lies in at most (2 sigma / tau)^d simplices, and |T| is between omega_d (tau h / (2 sigma))^d and omega_d h^d" index="重なりの個数（単体分割）|かさなりのこすうたんたいぶんかつ"}
+$T\in\mathcal T_{h}$ について $\omega_{d}\bigl(\frac{\tau h}{2\sigma}\bigr)^{d}\le\abs T\le\omega_{d}h^{d}$ で、各点 $x\in\overline\Omega$ を含む単体の個数は $N_{*}\defeq(2\sigma/\tau)^{d}$ 以下である。
+:::
+
+::: proof
+$T$ は 1 点 $x\in T$ を中心とする半径 $h_{T}\le h$ の閉球に含まれるので $\abs T\le\omega_{d}h^{d}$ である。$0<\rho<\rho_{T}$ について $T$ は直径 $\rho$ の球を含み、$\rho_{T}=h_{T}/\sigma_{T}\ge\tau h/\sigma$ なので $\abs T\ge\omega_{d}(\frac{\tau h}{2\sigma})^{d}$ である。$x$ を含む相異なる単体 $T_{1},\dots,T_{N}$ の内部は互いに交わらず（\ref{num:piecewise-c1-weak-derivative} の Step 1）、すべて $x$ を中心とする半径 $h$ の閉球に含まれるので、$N\omega_{d}(\frac{\tau h}{2\sigma})^{d}\le\sum_{i}\abs{T_{i}}\le\omega_{d}h^{d}$ である。
+:::
+
+## 質量行列と剛性行列 {#num:sec-sc-matrices}
+
+::: theorem 質量行列のスペクトル {#num:mass-matrix-spectrum keywords="for shape regular quasi-uniform meshes the mass matrix satisfies c h^d |U|^2 <= U^T M U <= C h^d |U|^2; its condition number is bounded independently of h" index="質量行列の条件数|しつりょうぎょうれつのじょうけんすう"}
+$h$ によらない定数 $0<m_{0}\le m_{1}$（$d,k,\sigma,\tau$ で決まる）があり、すべての $U$ について
+$$
+m_{0}h^{d}\abs U^{2}\le U^{\top}\mathcal MU=\norm{v_{U}}_{L^{2}}^{2}\le m_{1}h^{d}\abs U^{2}
+$$
+が成り立つ。とくに $\kappa_{2}(\mathcal M)\le m_{1}/m_{0}$ である。
+:::
+
+::: proof
+$U_{z}\defeq0$（境界の節点 $z$）と延ばす。$v_{U}$ の $T$ への制限は $\Sigma_{k}(T)$ で値 $U_{z}$ をとる多項式なので、\ref{num:local-mass-equivalence} から $\norm{v_{U}}_{L^{2}(T)}^{2}$ は $c_{0}\abs T\sum_{z\in\Sigma_{k}(T)}U_{z}^{2}$ 以上、$c_{1}\abs T\sum_{z\in\Sigma_{k}(T)}U_{z}^{2}$ 以下である。単体の境界は零集合なので $\norm{v_{U}}_{L^{2}}^{2}=\sum_{T}\norm{v_{U}}_{L^{2}(T)}^{2}$ である。各節点は少なくとも一つ、多くとも $N_{*}$ 個の単体に含まれ（\ref{num:bounded-overlap}）、$\abs T$ は \ref{num:bounded-overlap} の範囲にあるので、
+$$
+c_{0}\omega_{d}\Bigl(\frac{\tau h}{2\sigma}\Bigr)^{d}\abs U^{2}\le\norm{v_{U}}_{L^{2}}^{2}\le c_{1}\omega_{d}h^{d}N_{*}\abs U^{2}
+$$
+である。
+:::
+
+::: theorem 剛性行列の条件数 {#num:stiffness-condition keywords="for symmetric bounded coercive a, shape regular quasi-uniform meshes and h <= 1: alpha m_0 h^d <= lambda_min(K) and lambda_max(K) <= C h^{d-2}, so kappa_2(K) <= C' h^{-2}; conversely kappa_2(K) >= c h^{-2} for small h, so the order h^{-2} is sharp" index="剛性行列の条件数|ごうせいぎょうれつのじょうけんすう" refname="剛性行列の条件数"}
+$h$ によらない定数 $C_{1},C_{2},c_{3},h_{0}>0$ があり、次が成り立つ。
+1. $\lambda_{\min}(K)\ge\alpha m_{0}h^{d}$、$\lambda_{\max}(K)\le C_{1}h^{d-2}$。とくに $\kappa_{2}(K)\le C_{2}h^{-2}$。
+2. $h\le h_{0}$ なら $\kappa_{2}(K)\ge c_{3}h^{-2}$。
+:::
+
+::: intuition
+剛性行列のいちばん小さい固有値は、いちばん滑らかな関数（領域全体に広がる山）に対応し、そのエネルギーは関数の 2 乗の積分と同じ程度である。いちばん大きい固有値は、節点ごとに符号が変わるような細かい関数に対応し、そのエネルギーは関数の 2 乗の積分の $h^{-2}$ 倍になる。その比が $h^{-2}$ の程度で、これより良くも悪くもならない。
+:::
+
+::: proof
+**Step 1（最小固有値）.** 【主張：$\lambda_{\min}(K)\ge\alpha m_{0}h^{d}$。】 強圧性と \ref{num:mass-matrix-spectrum} から
+$$
+U^{\top}KU=a(v_{U},v_{U})\ge\alpha\norm{v_{U}}_{H^{1}}^{2}\ge\alpha\norm{v_{U}}_{L^{2}}^{2}\ge\alpha m_{0}h^{d}\abs U^{2}
+$$
+である。
+
+**Step 2（最大固有値）.** 【主張：$\lambda_{\max}(K)\le C_{1}h^{d-2}$。】 有界性、\ref{num:lagrange-conforming.1}（弱微分は単体ごとの微分）、\ref{num:inverse-inequality} と $\rho_{T}\ge\tau h/\sigma$ から
+$$
+U^{\top}KU\le M\Bigl(\norm{v_{U}}_{L^{2}}^{2}+\sum_{T}\abs{v_{U}}_{1,T}^{2}\Bigr)\le M\Bigl(1+\frac{c_{\mathrm{inv}}^{2}\sigma^{2}}{\tau^{2}h^{2}}\Bigr)\norm{v_{U}}_{L^{2}}^{2}
+$$
+である。\ref{num:mass-matrix-spectrum} と $h\le1$ から右辺は $M(1+c_{\mathrm{inv}}^{2}\sigma^{2}\tau^{-2})m_{1}h^{d-2}\abs U^{2}$ 以下である。1 の条件数の評価は Step 1・Step 2 の比である。
+
+**Step 3（最大固有値の下からの評価）.** 【主張：内部の節点 $z$ について $\lambda_{\max}(K)\ge a(\varphi_{z},\varphi_{z})\ge c_{4}h^{d-2}$。】 $U$ を $z$ の成分だけ $1$ の単位ベクトルとすると $\lambda_{\max}(K)\ge U^{\top}KU=a(\varphi_{z},\varphi_{z})\ge\alpha\abs{\varphi_{z}}_{1,T}^{2}$（$T\ni z$）である。$\varphi_{z}|_{T}=\hat\varphi\circ F_{T}^{-1}$（$\hat\varphi$ は $\hat T$ の基底関数の一つ、\ref{num:affine-equivalence.2}）で、$\hat\varphi$ は定数でないので $\abs{\hat\varphi}_{1,\hat T}>0$ である。\ref{num:seminorm-scaling} と同じ計算を $\hat\varphi=\varphi_{z}\circ F_{T}$ に（$B_{T}^{-1}$ の代わりに $B_{T}$ で）行うと $\abs{\hat\varphi}_{1,\hat T}\le c_{d,1}\norm{B_{T}}\abs{\det B_{T}}^{-1/2}\abs{\varphi_{z}}_{1,T}$ で、\ref{num:affine-equivalence.3}・\ref{num:bounded-overlap} から
+$$
+\abs{\varphi_{z}}_{1,T}^{2}\ge\frac{\abs{\hat\varphi}_{1,\hat T}^{2}}{c_{d,1}^{2}}\cdot\frac{\hat\rho^{2}}{h^{2}}\cdot\frac{\abs T}{\abs{\hat T}}\ge\frac{\abs{\hat\varphi}_{1,\hat T}^{2}\hat\rho^{2}\omega_{d}}{c_{d,1}^{2}\abs{\hat T}}\Bigl(\frac\tau{2\sigma}\Bigr)^{d}h^{d-2}
+$$
+である。$\hat\varphi$ は有限個の候補しかないので、最小をとった定数を $c_{4}/\alpha$ とすればよい。
+
+**Step 4（最小固有値の上からの評価）.** 【主張：$h\le h_{0}$ なら $\lambda_{\min}(K)\le C_{5}h^{d}$。】 $0$ でない $w\in C_{c}^{\infty}(\Omega)$ を一つ固定し、$U_{z}\defeq w(z)$ とおく。$w$ は連続で $\partial\Omega$ の上で $0$ なので $v_{U}=I_{h}w\in V_{h}$ である。各単体で \ref{num:interpolation-local}（$m=0,1$）を使って足すと、$\norm{w-I_{h}w}_{H^{1}}\le C_{6}h^{k}\abs w_{k+1,\Omega}$ である。$h_{0}$ を $C_{6}h_{0}^{k}\abs w_{k+1,\Omega}\le\frac12\norm w_{L^{2}}$ となるようにとると、$h\le h_{0}$ で $\norm{I_{h}w}_{L^{2}}\ge\frac12\norm w_{L^{2}}$、$\norm{I_{h}w}_{H^{1}}\le\norm w_{H^{1}}+\frac12\norm w_{L^{2}}$ である。\ref{num:mass-matrix-spectrum} から $\abs U^{2}\ge\frac{\norm{I_{h}w}_{L^{2}}^{2}}{m_{1}h^{d}}\ge\frac{\norm w_{L^{2}}^{2}}{4m_{1}h^{d}}$ で、$U^{\top}KU\le M\norm{I_{h}w}_{H^{1}}^{2}\le M(\norm w_{H^{1}}+\frac12\norm w_{L^{2}})^{2}$ なので、$\lambda_{\min}(K)\le\frac{U^{\top}KU}{\abs U^{2}}\le C_{5}h^{d}$ である（$C_{5}$ は $w$ を通して決まるが、$w$ は一つ固定したので $h$ によらない）。
+
+**Step 5.** 【主張：2。】 Step 3・Step 4 から $\kappa_{2}(K)\ge\frac{c_{4}h^{d-2}}{C_{5}h^{d}}=\frac{c_{4}}{C_{5}}h^{-2}$ である。
+
+::: hypcheck
+- **形状正則性**：Step 2 の逆不等式（$\rho_{T}^{-1}$）と、重なりの個数（\ref{num:bounded-overlap}）に使った。
+- **準一様性**：$\abs T$ と $\rho_{T}$ を $h$ で下から抑えることに使った。準一様でない分割（局所的に細かくした分割）では、条件数は最小の単体の大きさ $h_{\min}$ について $h_{\min}^{-2}$ と、大きさの比 $(h/h_{\min})^{d}$ の両方で悪くなりうる。
+- **対称性**：固有値で条件数を表すことに使った。対称でない場合は特異値で同様の評価ができる（$\frac12(K+K^{\top})$ について 1 の下からの評価、有界性から上からの評価）。
+- **$d\le3$**：Step 4 で補間（点の値）を使ったことだけに使った。1 は $d$ によらない。
+:::
+:::
+
+::: example
+1 次元の一様な分割（\ref{num:fem1d-spectrum}）では、$\lambda_{\min}(K)=\frac4h\sin^{2}\frac{\pi h}2\approx\pi^{2}h$、$\lambda_{\max}(K)\approx\frac4h$ で、それぞれ $h^{d}$、$h^{d-2}$（$d=1$）の程度であり、定理の評価と一致する。2 次元の 5 点差分の行列（\ref{num:prob-le-five-point}）では $K$ の成分は $h$ によらず、$\lambda_{\min}\approx2\pi^{2}h^{2}$、$\lambda_{\max}\approx8$ で、やはり $h^{d}$、$h^{d-2}$（$d=2$）の程度である（\ref{num:prob-sc-five-point}）。
+:::
+
+::: corollary 共役勾配法の反復回数 {#num:cg-iteration-count keywords="to reduce the energy norm error of the conjugate gradient method by a factor epsilon on the stiffness system it suffices to take sqrt(kappa)/2 log(2/epsilon) = O(h^{-1} log(1/epsilon)) iterations" index="共役勾配法の反復回数|きょうやくこうばいほうのはんぷくかいすう"}
+$KU=F$ に共役勾配法を使うと、$n\ge\frac12\sqrt{C_{2}}\,h^{-1}\log\frac2\varepsilon$ 回の反復で、エネルギーノルムの誤差は初めの $\varepsilon$ 倍以下になる。
+:::
+
+::: proof
+$\kappa\defeq\kappa_{2}(K)$、$q\defeq\frac{\sqrt\kappa-1}{\sqrt\kappa+1}$ とおく。\ref{num:cg-convergence.3} から誤差は初めの $2q^{n}$ 倍以下である。$x\defeq1/\sqrt\kappa\in(0,1]$ について $\log\frac1q=\log\frac{1+x}{1-x}\ge2x$（$\kappa=1$ なら $q=0$ で明らか）なので、$n\ge\frac{\sqrt\kappa}2\log\frac2\varepsilon$ なら $2q^{n}\le2e^{-2nx}\le\varepsilon$ である。\ref{num:stiffness-condition.1} から $\sqrt\kappa\le\sqrt{C_{2}}h^{-1}$ である。$\log\frac{1+x}{1-x}\ge2x$ は、$x=0$ で両辺 $0$、導関数が $\frac2{1-x^{2}}\ge2$ であることから従う。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 1 の上からの評価には境界条件をほとんど使っていない。下からの評価 $\lambda_{\min}\ge\alpha m_{0}h^{d}$ は強圧性だけで決まり、ポアンカレの不等式がディリクレ条件を通して効いている。ノイマン条件のように強圧性がないと $\lambda_{\min}=0$ になりうる。
+
+**変形と一般化.** 対角成分で割る前処理（ヤコビの前処理）は、準一様な分割では $h^{-2}$ の程度を変えない。マルチグリッド法や領域分割法による前処理では、前処理した行列の条件数が $h$ によらず有界になることが知られている（ここでは証明しない）。局所的に細かくした分割では、質量行列も対角成分で割れば条件数が $h$ によらず有界になる。
+
+**高い視点から.** 剛性行列の条件数が $h^{-2}$ なのは、離散化した作用素が 2 階の微分作用素を近似しているからである。2 階の微分作用素は $L^{2}$ の上で非有界で、離散化はその固有値を、波長が分割の幅程度の最も細かい波のところで打ち切る。最も細かい波の固有値は $h^{-2}$、最も粗い波の固有値は $O(1)$ なので、その比が条件数として現れる。比喩で言えば、解像度を上げるほど、望遠鏡で見える最も細かい振動と最も大きな構造の差が開いていく。
+:::
+
+## 問題 {#num:sec-sc-problems}
+
+::: problem {#num:prob-sc-five-point}
+$\Omega=(0,1)^{2}$ の一様な三角形分割（$h=1/n$）の P1 要素の剛性行列は 5 点差分の行列 $K$（対角 $4$、上下左右の隣 $-1$）である（\ref{num:prob-le-five-point}）。$K$ の固有値が $\mu_{pq}=4\sin^{2}\frac{p\pi h}2+4\sin^{2}\frac{q\pi h}2$（$1\le p,q\le n-1$）であることを示し、$\kappa_{2}(K)=\cot^{2}\frac{\pi h}2$ を確かめよ。
+:::
+
+::: solution
+内部の節点を $(i,j)$（$1\le i,j\le n-1$）で表し、$W_{ij}\defeq\sin(p\pi ih)\sin(q\pi jh)$ とおく。境界の添字（$i$ または $j$ が $0$ か $n$）では $W=0$ である。\ref{num:fem1d-spectrum} の Step 1 と同じ加法定理の計算から $2W_{ij}-W_{i-1,j}-W_{i+1,j}=4\sin^{2}\frac{p\pi h}2W_{ij}$、$j$ についても同様なので、$(KW)_{ij}=4W_{ij}-W_{i\pm1,j}-W_{i,j\pm1}=\mu_{pq}W_{ij}$ である。$(p,q)$ の組の個数は $(n-1)^{2}$ で行列の次数に等しく、$W^{(pq)}$ は $(n-1)^{2}$ 個の互いに直交する $0$ でないベクトル（1 次元の固有ベクトルの直積で、1 次元の固有ベクトルは相異なる固有値に属するので直交する）なので、固有値はこれで尽きる。最小は $p=q=1$ で $8\sin^{2}\frac{\pi h}2$、最大は $p=q=n-1$ で $8\cos^{2}\frac{\pi h}2$ なので、$\kappa_{2}(K)=\cot^{2}\frac{\pi h}2\approx\frac4{\pi^{2}h^{2}}$ である。
+:::
+
+::: problem {#num:prob-sc-inverse-sharp}
+$d=1$、$T=[0,h]$、$k=1$ とする。$p(x)=x-\frac h2$ について $\abs p_{1,T}/\norm p_{L^{2}(T)}$ を計算し、\ref{num:inverse-inequality} の $h^{-1}$ の程度が最良であることを確かめよ。
+:::
+
+::: solution
+$\abs p_{1,T}^{2}=\int_{0}^{h}1\,dx=h$、$\norm p_{L^{2}(T)}^{2}=\int_{0}^{h}(x-\frac h2)^{2}dx=\frac{h^{3}}{12}$ なので、比は $\sqrt{12}\,h^{-1}$ である。$h\to0$ で $h^{-1}$ の速さで大きくなるので、逆不等式の $\rho_{T}^{-1}=h^{-1}$（1 次元では $\rho_{T}=h_{T}=h$）の程度はこれ以上改善できない。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
