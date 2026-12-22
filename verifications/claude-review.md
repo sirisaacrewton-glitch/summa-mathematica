@@ -1238,7 +1238,7 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 05-geometry-topology/05-differential-geometry/05-comparison-geometry/07-exercises.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（同上）。
 - 05-geometry-topology/06-lie-groups/01-topological-groups/01-topological-groups.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF）。
 - 05-geometry-topology/07-low-dimensional-topology/01-knots/06-exercises.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF、すべて有限）。
-- 05-geometry-topology/07-low-dimensional-topology/02-three-manifolds/06-exercises.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（解答は ZF。ldt:mapping-torus-homology を使う 2 問は at:hurewicz-one を通じて AC に依存）。
+- 05-geometry-topology/07-low-dimensional-topology/02-three-manifolds/07-exercises.html（旧 06-exercises.html） ― 2026-12-22 ― 選択公理の判定：AC 行を追加（解答は ZF。ldt:mapping-torus-homology を使う 2 問は at:hurewicz-one を通じて AC に依存）。
 - 06-applied-mathematics/04-mathematical-economics/10-ai-economy/01-ai-tasks.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（議論は ZF。タスク空間 [0,1] のルベーグ測度・積分（meas:outer-measure-from-cover）を通じて CC 依存）。
 - 06-applied-mathematics/04-mathematical-economics/10-ai-economy/02-ai-growth.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（同上）。
 - 06-applied-mathematics/04-mathematical-economics/10-ai-economy/03-ai-wages.html ― 2026-12-22 ― 選択公理の判定：AC 行を追加（ZF。econ:exponential-annuity を通じて CC 依存）。

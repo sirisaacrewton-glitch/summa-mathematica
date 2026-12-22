@@ -525,8 +525,8 @@
 | MC1 | 15 | まつわり複体が球面・円板なら境界付き多様体 | B | **済（2026-12-22、at:vertex-link-disk-boundary）** |
 | MC2 | 15 | 閉曲面の分類（fact、at:three-manifold-complex Step 3 が依存）/ MC3 C 正則 CW 複体の三角形分割 | C | 多様体の系列の mfd:classification-surfaces で証明（別系列。\see で案内） **済（2026-12-22、— への参照）** |
 | MC4 | 15 | ダンス帽子は可縮 | B | **済（2026-12-22、at:homotopic-attaching-maps, at:dunce-hat-contractible）** |
-| MC5 | 15 | ポアンカレのホモロジー球面 | C |  |
-| MC6 | 15 | ΣP は多様体でない | C | **一部（2026-12-22、at:suspension-point-not-manifold）** |
+| MC5 | 15 | ポアンカレのホモロジー球面 | C | **済（2026-12-22、ldt:poincare-sphere-homology, ldt:binary-icosahedral-perfect）** |
+| MC6 | 15 | ΣP は多様体でない | C | **一部（2026-12-22、at:suspension-point-not-manifold）** **（2026-12-22 追記：π₁(P)≠1 は ldt:poincare-sphere-homology で証明済み。ΣP がホモロジー多様体であることは P の三角形分割（事実）に依存）** |
 | MC7 | 15 | 二重懸垂定理 | C |  |
 | MC8 | 15 | 三角形分割の可能性 | C |  |
 | MC9 | 15 | 多様体の CW 構造 | C |  |
