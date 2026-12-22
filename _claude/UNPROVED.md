@@ -1768,7 +1768,7 @@
 
 | # | ページ | 主張 | 区分 | 状態 |
 |---|---|---|---|---|
-| SK1 | 01 | 非可換環では素イデアルの逆像が素とは限らない（Spec が関手的にならない） | B | 証明済み（2026-12-05、補足。$k\times k\subset M_{2}(k)$） |
+| SK1 | 01 | 非可換環では素イデアルの逆像が素とは限らない（Spec が関手的にならない） | B | 証明済み（2026-12-05、補足。$k\times k\subset M_{2}(k)$） **済（2026-12-22、（補足内））** |
 | SK2 | 01 | 体上の有限生成代数どうしの代数の準同型で、極大イデアルの逆像は極大（零点定理） | B | 残す（remark。零点定理は前提の系列 ag-varieties） **済（2026-12-22、ag:maximal-preimage-finite-type）** |
 | SK3 | 01 | 体上有限生成代数なら、選択公理を使う箇所の多くは零点定理で避けられる | B | 残す（hypcheck の注意） |
 | SK4 | 01 | Spec Z[x] の分類で使う、原始的既約多項式の生成する主イデアルが Q[x] 側の素イデアルの縮約になる（ガウスの補題） | B | 残す（解答の中で名前で引用。ラベル未付与） **済（2026-12-22、（解答内））** |
@@ -1783,7 +1783,7 @@
 | SK13 | 03 | アフィンスキームの閉部分スキームはすべて Spec A/I の形 | C | 後のページ ag:closed-subschemes-affine（\see） |
 | SK14 | 03 | 一般のスキームの閉集合に被約誘導構造がただ一つ入る | C | 残す（本サイト未収録。アフィンは本文） |
 | SK15 | 03 | 有限表示の射についての極限の議論（EGA IV 第 8 節） | C | 残す（「知られている」） |
-| SK16 | 03 | 完全体上では被約と幾何的に被約が一致する | B | 残す（本文は「知られている」。体の側は fld:perfect-separably-generated） |
+| SK16 | 03 | 完全体上では被約と幾何的に被約が一致する | B | 残す（本文は「知られている」。体の側は fld:perfect-separably-generated） **済（2026-12-22、ag:tensor-separable-reduced, ag:perfect-geometrically-reduced）** |
 | SK17 | 03 | 優秀環：体・Z・完備ネーター局所環は優秀で、優秀環上有限型は優秀（EGA IV 第 7.8 節） | C | 残す（「知られている」） |
 | SK18 | 03 | 局所環付き空間の圏にもファイバー積があり、スキームのものと一致する | C | 残す（本サイト未収録） |
 | SK19 | 03 | 正規性（整閉整域の局所化）がアフィン局所性の (i)(ii) をみたす | B | 残す（補足。正規性の局所性は ring-localization の系列で示せる） **済（2026-12-22、ag:normal-affine-local）** |
@@ -1812,7 +1812,7 @@
 | SN20 | 06 | 次数付き加群の層 $\widetilde{M}$ の茎と $D_{+}(f)$ 上の形、準連接性（ねじれ層の性質の証明が依存） | A | 済（2026-12-05、補題 ag:graded-tilde-local） |
 | SN21 | 06 | A=k のとき Proj k[x] の閉点 ⇔ P^n の点、射影多様体 ⇔ Proj S/p の閉点 | B（零点定理） | 残 **済（2026-12-22、ag:projective-space-closed-points）** |
 | SN22 | 06 | S が S₁ の有限個で生成されれば Proj S → Spec S₀ は固有 | B（SN2 による） | 残 **済（2026-12-22、ag:proj-proper）** |
-| SN23 | 06 | 全射な次数付き準同型 S→T で Proj T → Proj S は閉埋め込み、P^n_A の閉部分スキームは Proj A[x]/I | B | 残 |
+| SN23 | 06 | 全射な次数付き準同型 S→T で Proj T → Proj S は閉埋め込み、P^n_A の閉部分スキームは Proj A[x]/I | B | 残 **済（2026-12-22、ag:proj-closed-immersion, ag:closed-subschemes-projective-space）** |
 | SN24 | 06 | ハーツホーンと EGA の射影的な射の定義の一致範囲 | C | 残 |
 | SN25 | 06 | P^n の普遍性（可逆層と生成する切断の組） | B（φ^* の定義が要る。別ページ候補） | 残 |
 | SN26 | 06 | P(1,1,2) の O(1) は可逆でない（hypcheck） | B | 残 **済（2026-12-22、ag:twisting-not-invertible）** |
@@ -1821,8 +1821,8 @@
 | SN29 | 06 | Γ_*(F) から F が復元される | B | 残 |
 | SO1 | 07 | $\mathcal{L}(D)$ が可逆層で代表によらず、$\mathcal{L}(D)\cdot\mathcal{L}(D')=\mathcal{L}(D+D')$（ag:picard-group。ag:cacl-pic が依存） | A | 済（2026-12-05、定義の中に理由を書いた） |
 | SO2 | 07 | $\mathbb{P}^{n}_{k}$ は局所分解的（ag:pic-projective-space） | A | 済（2026-12-05、一意分解環の局所化で示し、ring:regular-ufd への依存を外した） |
-| SO3 | 07 | $\mathcal{L}(D)\otimes\mathcal{L}(D')\cong\mathcal{L}(D+D')$ で ag:cacl-pic は群の同型（注意「群の構造」） | B | 残（層のテンソル積が未定義。別ページ候補） |
-| SO4 | 07 | $\operatorname{Pic}X\cong\check{H}^{1}(X,\mathcal{O}_{X}^{\times})$（同上） | B | 残 |
+| SO3 | 07 | $\mathcal{L}(D)\otimes\mathcal{L}(D')\cong\mathcal{L}(D+D')$ で ag:cacl-pic は群の同型（注意「群の構造」） | B | 残（層のテンソル積が未定義。別ページ候補） **済（2026-12-22、ag:sheaf-tensor-product, ag:sheaf-tensor-basic, ag:pic-cocycle, ag:dual-invertib）** |
+| SO4 | 07 | $\operatorname{Pic}X\cong\check{H}^{1}(X,\mathcal{O}_{X}^{\times})$（同上） | B | 残 **済（2026-12-22、ag:refinement-cocycle, ag:pic-cech）** |
 | SO5 | 07 | 因子の二つの見方はヴェイユとカルティエによる | D | 残 |
 | SO6 | 07 | 正則局所環は一意分解環はアウスランダー＝ブクスバウム 1959 年（定理自体は ring:regular-ufd で証明済み） | D | 残 |
 | SO7 | 07 | ピカールスキームの存在（FGA）、曲線ではその連結成分がヤコビ多様体 | C | 残 |
@@ -1832,7 +1832,7 @@
 | SO11 | 07 | 複素多様体で指数完全列により Pic と $H^{2}(X,\mathbb{Z})$ が結びつく（補足） | C | 残 |
 | SO12 | 07 | 代数体の類群はミンコフスキーの評価で計算できる（補足） | C | 残（代数的整数論の系列） |
 | SO13 | 07 | 余次元 2 以上を除いても Cl は不変、$\operatorname{Cl}(\mathbb{A}^{2}\setminus\{0\})=0$（補足） | B | 済（ag:cl-excision.2 から直ちに従う） |
-| SO14 | 08 | $\mathcal{O}_{X}$ 加群の圏での導来関手はアーベル群の層のコホモロジーと一致（記法） | B | 残 |
+| SO14 | 08 | $\mathcal{O}_{X}$ 加群の圏での導来関手はアーベル群の層のコホモロジーと一致（記法） | B | 残 **済（2026-12-22、ag:skyscraper-module-hom, ag:o-module-cohomology）** |
 | SO15 | 08 | $\mathbb{P}^{1}_{A}$ で $q\ge2$ の $H^{q}(\mathcal{O}(m))=0$（交代チェック複体） | B | 残（交代チェック複体が未収録） **済（2026-12-22、ag:alternating-leray, ag:cech-alternating-affine（04-duality-surfaces/01） への参照）** |
 | SO16 | 08 | グロタンディークの消滅定理 | C | 残 |
 | SO17 | 08 | $\mathbb{P}^{r}_{A}$ のコホモロジー (b)(c)(d)（$r=1$ の (c) は ag:cohomology-p1 で証明済み） | C | **済（2026-12-22、後の系列の ag:cohomology-projective-space への参照）** |
