@@ -618,15 +618,15 @@
 
 | # | ページ | 主張 | 区分 | 状態 |
 |---|---|---|---|---|
-| BS1 | 01 | ゴールドブラット–トマソン | C |  |
+| BS1 | 01 | ゴールドブラット–トマソン | C | **一部（2026-12-22、必要性の向き logic:modal-definable-necessary を証明、十分性は主張のみ）** |
 | BS2 | 01 | ファン・ベンセムの特徴付け | C |  |
 | BS3 | 01 | ラドナーの定理 | C | **済（2026-12-22、logic:qbf-tree-formula, logic:qbf-tree-formula-size, logic:qbf-tree-formula-correct, logic）** |
 | BS4 | 01 | Ladner 1977 | D |  |
 | BS5 | 01 | 無限論理での「区別できない ⇔ 双模倣」（別ページ候補）/ BS6 B 済 有界射と余代数の準同型 | B | **済（2026-12-22、logic:infinitary-modal-formula, logic:infinitary-hennessy-milner）** |
 | BS7 | 01 | まとめの表の計算量・完全性 | C |  |
-| GE1 | 02 | マッキンゼーの公理は一階で定義できない | C |  |
+| GE1 | 02 | マッキンゼーの公理は一階で定義できない | C | **済（2026-12-22、logic:mckinsey-not-first-order）** |
 | GE2 | 02 | 帰属 | D |  |
-| GE3 | 02 | サールクヴィストの定理 | C |  |
+| GE3 | 02 | サールクヴィストの定理 | C | **済（2026-12-22、logic:sahlqvist-correspondence, logic:sahlqvist-canonicity）** |
 | GE4 | 02 | ギーチ論理の決定可能性の文献 | D |  |
 | PD1 | 03 | PDL は EXPTIME 完全 | C |  |
 | PD2 | 03 | 帰属 | D |  |
@@ -638,7 +638,7 @@
 | LT2 | 05 | LTL からビュッヒ・オートマトン | C |  |
 | LT3 | 05 | 素朴な手続きは二重指数時間 | B | **済（2026-11-14）** |
 | LT4 | 05 | 帰属 | D |  |
-| LT5 | 05 | ビュッヒ受理条件との関係 | D |  |
+| LT5 | 05 | ビュッヒ受理条件との関係 | D | **済（2026-12-22、model:buchi-automaton）** |
 | CT1 | 06 | CTL は EXPTIME 完全 | C |  |
 | CT2 | 06 | 有限モデルの状態数の評価（別ページ候補）/ CT3 B AFGp と同値な CTL の論理式はない（数ページ、別ページ候補）/ CT4 C CTL* は 2EXPTIME 完全 | B | **済（2026-12-22、logic:ctl-model-size）** |
 | CT5 | 06 | 帰属 | D |  |
@@ -809,7 +809,7 @@
 | # | ページ | 主張 | 区分 | 状態 |
 |---|---|---|---|---|
 | LT1 | 01 | フィッシャー–ラビン・オッペン | D |  |
-| LT2 | 01 | プレスブルガーの量化子消去 | C |  |
+| LT2 | 01 | プレスブルガーの量化子消去 | C | **済（2026-12-22、model:presburger-qe, model:presburger-complete）** |
 | LT3 | 01 | チャーチの定理 | C | **一部（2026-12-22、pt:rosser-church-remark）** |
 | LT4 | 01 | タルスキ | C | **済（2026-12-22、model:rcf-complete への参照）** |
 | LT5 | 01 | 自動構造の決定可能性 | B | **済（2026-12-22、comp:automatic-structure, comp:automatic-structure-decidable（新しい節 comp:sec-lt-au）** |
@@ -1322,7 +1322,7 @@
 | LO11 | 04 | フェファーマン＝ヴォート・シェラハの合成法 | D |  |
 | LO12 | 05 | 記号列が T からの導出かを機械的に判定できる | B | 一文 **済（2026-12-22、model:complete-axiomatized-decidable（証明を Step 1〜3 で書き直し））** |
 | LO13 | 05 | 線形順序全体の理論の決定可能性（ラウクリ＝レナードとされる） | C | fact、4 段の概略 |
-| LO14 | 05 | 整列順序の理論の公理化、ビュヒ・ラビン、(ℝ,<) のモナディック理論 | D | とされる（未確認） |
+| LO14 | 05 | 整列順序の理論の公理化、ビュヒ・ラビン、(ℝ,<) のモナディック理論 | D | とされる（未確認） **一部（2026-12-22、ビュッヒの定理 model:buchi-theorem を証明。整列順序の公理化と (ℝ,<) は残る）** |
 
 ### 01-foundations/04-set-theory/09-new-foundations（2026-11-27 の執筆で作成。資料なし）
 
@@ -1635,21 +1635,21 @@
 | CF2 | 05 | 置換公理を除いた ZF のもとで、反映の図式（推移的集合の形）と置換公理は同値 | B | 済（2026-12-05。補足に証明） |
 | CF3 | 05 | Kunen 演習 10：ある文 θ が R(β) について絶対的なら β=ω_β | B | 残 **済（2026-12-22、set:theta-aleph-fixed-point, set:aleph-fixed-points-unbounded）** |
 | CF4 | 05 | NBG は有限公理化でき、ZF の保存拡大 | C | 残 |
-| CF5 | 05 | ZFC が無矛盾なら ZFC は ZFC の集合モデルの存在を証明できない（導入。CF9 と同じ） | C | 残（\see） |
+| CF5 | 05 | ZFC が無矛盾なら ZFC は ZFC の集合モデルの存在を証明できない（導入。CF9 と同じ） | C | 残（\see） **済（2026-12-22、pt:zf-no-self-model）** |
 | CF6 | 06 | 証明の相対解釈（set:interpretation-proof）の有限的な証明（一般の M,E での導出の書き換え。E=∈ の場合は set:relativized-derivation で済） | B | 残 **済（2026-12-22、set:interpretation-derivation-finitary）** |
-| CF7 | 06 | 形式化された構文論・充足関係と、ZF での完全性定理（set:formalized-semantics） | C | 残 |
-| CF8 | 06 | 二つの真理概念の一致（set:relativization-vs-satisfaction）。⊨ の形式的な定義がないので方針だけ | C | 残 |
-| CF9 | 06 | ZF を含む理論の第二不完全性定理（set:second-incompleteness-zf）。set:no-finitistic-con-inaccessible と set:no-omega-model が依存する | C | 残 |
+| CF7 | 06 | 形式化された構文論・充足関係と、ZF での完全性定理（set:formalized-semantics） | C | 残 **済（2026-12-22、pt:zf-con, pt:zf-completeness）** |
+| CF8 | 06 | 二つの真理概念の一致（set:relativization-vs-satisfaction）。⊨ の形式的な定義がないので方針だけ | C | 残 **済（2026-12-22、pt:zf-two-truths）** |
+| CF9 | 06 | ZF を含む理論の第二不完全性定理（set:second-incompleteness-zf）。set:no-finitistic-con-inaccessible と set:no-omega-model が依存する | C | 残 **済（2026-12-22、pt:zf-con-unprovable, pt:zf-no-self-model）** |
 | CF10 | 06 | ZFC⊢CON(ZFC−P)、ZFC+I⊢CON(ZFC)（set:con-weaker-theories。方針のみ） | C | 残 |
-| CF11 | 06 | 再帰的な関係の表現可能性（Kunen I §14） | C | 残 |
+| CF11 | 06 | 再帰的な関係の表現可能性（Kunen I §14） | C | 残 **済（2026-12-22、pt:zf-representability）** |
 | CF12 | 06 | 有限的な議論は ZFC で形式化できる（作業仮説） | D | 残 |
 | CF13 | 06 | ω モデルの基本事項 2（コンパクト性による非 ω 初等拡大） | B | 残（初等拡大の定義がモデル理論の系列にあり、prereq にない） **済（2026-12-22、set:omega-model-non-omega-extension）** |
 | CF14 | 06 | ω モデルの基本事項 3（省略型定理による、ω モデルで整礎でない初等拡大） | C | 残 |
 | CF15 | 06 | ZFC−Inf は PA で解釈できる（Kunen 演習 30） | C | 残 |
 | CF16 | 06 | PA は直観主義的に無矛盾（Kleene 1952） | D | 残 |
-| CF17 | 06 | Kunen の例（S が自分自身の弱い意味の集合モデル R(b) を定義する）の細部と、演習 32 の一般化 | B | 残 |
+| CF17 | 06 | Kunen の例（S が自分自身の弱い意味の集合モデル R(b) を定義する）の細部と、演習 32 の一般化 | B | 残 **済（2026-12-22、pt:weak-self-model）** |
 | CF18 | 06 | 大きな基数は無矛盾性の強さでほぼ一列に並ぶ（経験的な観察） | D | 残 |
-| CF19 | 06 | χ_S は「妥当な」ものを選ぶ必要がある（Kunen 演習 36） | B | 残 |
+| CF19 | 06 | χ_S は「妥当な」ものを選ぶ必要がある（Kunen 演習 36） | B | 残 **済（2026-12-22、pt:feferman-zf）** |
 
 ### 01-foundations/06-category-theory/07-operads（2026-12-05 の見直しで作成。資料なし）
 
@@ -1889,9 +1889,9 @@
 | SN42 | 11 | 階数 r の局所自由層 ↔ Ȟ¹(X, GL_r(O_X)) | B | **済（2026-12-22、ag:locally-free-gl-cocycle）** |
 | SN43 | 11・12 | O_X 加群のテンソル積の結合法則・右完全性、F は O(-n)^N の商 | B | **済（2026-12-22、ag:sheaf-tensor-stalk, ag:serre-quotient-of-twists）** |
 | SN44 | 12 | セールの定理の hypcheck の反例（ねじりと直和の交換を使っていた）** | B（hypcheck の反例なので区分 A2 にもあたる）** | **済（2026-12-22、ag:serre-global-generation の hypcheck で直接証明）** |
-| SN45 | 12 | セールの対応（次数付き加群の圏を有限次数で割ったものと準連接層の圏） | C | 残 |
+| SN45 | 12 | セールの対応（次数付き加群の圏を有限次数で割ったものと準連接層の圏） | C | **済（2026-12-22、ag:serre-correspondence）** |
 | SN46 | 13 | 任意のスキーム T 上の P^n_T の普遍性 | B（1〜2 ページ） | **済（2026-12-22、ag:projective-space-universal-relative）** |
-| SN47 | 13 | グラスマン多様体の普遍性 | C（系列規模） | 残 |
+| SN47 | 13 | グラスマン多様体の普遍性 | C（系列規模） | **済（2026-12-22、ag:grassmannian-universal）** |
 | ML4 | 07-multipliers-lp のミフリンの hypcheck | 有界性だけでは $L^p$ 乗数にならない（フェファーマンの球） | 必要性の根拠。今は C の定理に頼っている | チャープ $e^{i\pi|\xi|^2}$ とガウス関数の拡大族の反例なら 1p | 反例を初等的なものに替える。**済（2026-11-13）** |
 | ML10 | 07-multipliers-lp の二乗関数の hypcheck（$1<p<\infty$） | $\int f\ne0$ なら $Sf\notin L^1$ | 必要性の根拠 | 直接の評価、1p | 評価を書く。**済（2026-11-13）** |
 | GA1 | 03-group-algebra の畳み込みの hypcheck（順序） | 単模でなければ $\|g*f\|_p\le\|f\|_1\|g\|_p$ は偽 | 必要性の根拠 | $ax+b$ 群の具体例、1p | 例を書く。**済（2026-11-13、four:ga-convolution-order）** |

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>集合のモデルと充足関係 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/05-proof-theory/11-zf-self-reference/02-satisfaction.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 集合のモデルと充足関係 {#pt:page-zf-satisfaction keywords="formalized satisfaction relation in ZF, set models, Tarski conditions, coincidence lemma, substitution lemma, two notions of truth, relativization versus satisfaction"}
+
+前のページで、$\ZF$ の中の $\omega$ が算術のモデルになり、$\PA$ の定理がすべて $\ZF$ に移ることを見た（\ref{pt:zf-interprets-arithmetic}）。本ページでは、その算術を使って、論理式のコードについての構文論と、**集合**である構造についての充足関係 $\mathfrak{M}\models x[s]$ を $\ZF$ の中で定義する。これは Kunen が第 IV 章 §10 で概略を述べている形式化で、本サイトではこれまで事実として引用していたもの（\ref{set:formalized-semantics}）の前半にあたる。
+
+主な結果は、充足関係がタルスキの条件を満たすこと（\ref{pt:zf-tarski-conditions}）、一致補題と代入補題の形式化（\ref{pt:zf-coincidence}, \ref{pt:zf-substitution}）、そして**二つの真理概念の一致**（\tref{pt:zf-two-truths}）である。最後の定理は、メタ理論の論理式 $\varphi$ の相対化 $\varphi^{M,E}$ と、そのコードについての形式化された充足 $\langle M,E\rangle\models\Godel{\varphi}$ が $\ZF$ で同値であることを述べる。
+
+## 記法と定義の確認 {#pt:sec-zfs-notation}
+
+::: notation
+- 集合論の論理式の符号化（\ref{pt:set-language-in-ar}）、$\ZF^{+}$（\ref{pt:zf-plus}）、$\omega$ への相対化 $\varphi^{\omega}$ と $\mathrm{tr}$（\ref{pt:omega-relativization}）、算術の導出の移送（\ref{pt:zf-interprets-arithmetic}）、$\ZF$ での Σ 完全性（\ref{pt:zf-representability}）は前のページのとおり。
+- 構文の関数と関係 $\mathrm{Var},\mathrm{Tm},\mathrm{Fm},\mathrm{Oc},\mathrm{Fr},\mathrm{subt},\mathrm{sub},\mathrm{Sbl},\mathrm{Sent},\mathrm{imp},\mathrm{neg},\mathrm{all},\mathrm{eq}$ とその標準の Σ 定義は \ref{pt:syntax-predicates} のとおりで、その正しさは \ref{pt:syntax-correct}、$\mathrm{I}\Sigma_{1}$ での全域性と定義の節は \ref{pt:syntax-functions-internal}、対関数の性質は \ref{pt:pairing-basic} のとおりである。とくに対関数の値は偶数で（\ref{pt:pairing} の定義 $(x,y)=2((x+y)(x+y)+x+1)$ による）、成分は値より小さい（\ref{pt:pairing-basic.2}）。
+- 一階論理の構造・割り当て・充足関係（\ref{logic:structure}, \ref{logic:satisfaction}）は、メタ理論の概念として使う。本ページで $\ZF$ の中に定義するものは、それと区別して「集合の構造」「$\mathfrak{M}\models x[s]$」と書く。
+- 相対化 $\varphi^{M,E}$ は、論理式 $\varphi$ の量化を集合 $M$ に制限し、$\in$ を集合 $E$（$\langle x,y\rangle\in E$）で読んだものである（\ref{set:relative-interpretation} で $M(x,v)\defeq x\in M$, $E(x,y,v)\defeq\langle x,y\rangle\in E$ とした場合。\ref{set:relativization-vs-satisfaction} と同じ約束）。
+- **層**：「$\ZF$ の中で」の主張と、各論理式 $\varphi$ についての「$\ZF\vdash\cdots$」というメタ理論の主張を区別する。$\ZF$ の中の帰納法は $\omega$ の上の帰納法（\ref{set:peano.5}。分出公理で集合を作ってから使う）である。
+- **選択公理**：使わない。
+:::
+
+## ZF の中の構文 {#pt:sec-zfs-syntax}
+
+::: definition ZF の中の構文の関数と関係 {#pt:zf-internal-syntax keywords="internal syntax in ZF, codes of formulas in omega" index="ZF の中の構文|ぜっとえふのなかのこうぶん"}
+\ref{pt:syntax-predicates} の各関係 $P$ について、$\ZF$ の中で $P\defeq\{\vec{n}\in\omega^{k}\mid P^{\omega}(\vec{n})\}$ とおき、同じ記号で書く（右辺の $P$ は標準の Σ 定義、$P^{\omega}$ はその $\omega$ への相対化である）。各関数 $f$ についても、標準の Σ 定義 $F$ の相対化 $F^{\omega}$ がグラフを定める $\omega^{k}$ から $\omega$ への関数を $f$ と書く。$\mathrm{rel},\mathrm{tr}$（\ref{pt:omega-relativization}）と、下の $\mathrm{FmE}$ も同様に扱う。$x\in\mathrm{Fm}$ のとき「$x$ は論理式（のコード）である」などと言う。
+:::
+
+\ref{pt:syntax-functions-internal} は、これらの関数の全域性と定義の各節が $\mathrm{I}\Sigma_{1}$ の定理であることを述べている。\ref{pt:zf-interprets-arithmetic.2} により、その相対化はすべて $\ZF$ の定理である。したがって、$\ZF$ の中で $f$ は本当に $\omega^{k}$ 上の関数で、たとえば
+$$
+x\in\mathrm{Fm}\iff x=1\ \vee\ \exists a,b,c<x\,\bigl(x=(a,b,c)\wedge\Phi_{\mathrm{Fm}}(a,b,c)\bigr)
+$$
+が成り立つ（$\Phi_{\mathrm{Fm}}$ は \ref{pt:syntax-predicates} の 3 の場合分けを部品での値で書いたもの）。以下、$\ZF$ の中の議論でこれらの節を使うときは「$\mathrm{Fm}$ の節」などと書く。
+
+集合論の論理式（\ref{pt:set-language-in-ar}）のコードの集合も同じ形で定めておく。
+
+::: definition 集合論の論理式のコード FmE {#pt:fme keywords="codes of set-theoretic formulas, FmE" index="FmE（集合論の論理式のコード）|えふえむいー"}
+関係 $\mathrm{FmE}(x)$ を、$\mathrm{Fm}$ の一段の条件の原子論理式の場合 $(a=\underline{7}\vee a=\underline{17})\wedge\mathrm{Tm}(b)\wedge\mathrm{Tm}(c)$ を $(a=\underline{7}\vee a=\underline{17})\wedge\mathrm{Var}(b)\wedge\mathrm{Var}(c)$ に替えた累積再帰で定める（ほかの場合は $\mathrm{Fm}$ と同じで、部品での値を読む）。
+:::
+
+::: intuition
+「$x$ は集合論の論理式のコードである」、すなわち原子論理式の項がすべて変数で、記号 $0,S,+,\cdot$ を含まない論理式のコードであることを表す。
+:::
+
+$n$ についての累積帰納法と \ref{pt:godel-injective} により、$\mathrm{FmE}(n)$ は「$n$ はある集合論の論理式のコードである」と同値である（$n=1$ は $\bot$、原子論理式の場合は両辺が変数、$\to$ と $\forall$ の場合は部品について帰納法の仮定を使う）。一段の論理式は \ref{pt:syntax-predicates} の $\mathrm{Fm}$ と同じ形なので、標準の Σ 定義は $\mathcal{N}$ で正しく（\ref{pt:course-of-values.1}）、$\mathrm{I}\Sigma_{1}$ はその全域性と定義の節を証明する（\ref{pt:syntax-functions-internal} と同じ証明）。$\mathrm{FmE}\subseteq\mathrm{Fm}$ は $\ZF$ の中で $x$ についての帰納法で示せる（$\mathrm{Var}\subseteq\mathrm{Tm}$ による）。
+
+::: lemma 構文の基本事実（ZF） {#pt:zf-syntax-facts keywords="basic facts on internal syntax in ZF"}
+$\ZF$ の中で次が成り立つ。
+1. $x\in\mathrm{Fm}$ なら、次のちょうど一つが成り立つ：$x=1$；$x=(a,b,c)$ で $a\in\{7,17\}$, $b,c\in\mathrm{Tm}$；$x=(3,b,c)$ で $b,c\in\mathrm{Fm}$；$x=(5,b,c)$ で $b\in\mathrm{Var}$, $c\in\mathrm{Fm}$。どの場合も $a,b,c$ は一意で $b,c<x$。$t\in\mathrm{Tm}$ についても同様に、$t=9$；$t\in\mathrm{Var}$；$t=(11,b)$ で $b\in\mathrm{Tm}$；$t=(a,b,c)$ で $a\in\{13,15\}$, $b,c\in\mathrm{Tm}$ のちょうど一つが成り立つ。
+2. $\mathrm{Oc}(v,t)$ なら $v\in\mathrm{Var}$ かつ $v\le t$。$\mathrm{Fr}(v,x)$ なら $v\in\mathrm{Var}$ かつ $v<x$。
+3. $v\in\mathrm{Var}$, $t\in\mathrm{Tm}$ で $\mathrm{Oc}(v,t)$ でないなら $\mathrm{subt}(t,v,s)=t$。$x\in\mathrm{Fm}$ で $\mathrm{Fr}(v,x)$ でないなら $\mathrm{sub}(x,v,s)=x$（$s$ は任意の項）。
+4. $x\in\mathrm{Fm}$, $y\in\mathrm{Var}$, $y>x$ なら、どの $v\in\mathrm{Var}$ についても $\mathrm{Sbl}(y,v,x)$ であり、$\mathrm{Fr}(y,x)$ でない。
+:::
+
+::: proof
+**1.** 【主張：分解の存在と一意性】 $\mathrm{Fm}$ と $\mathrm{Tm}$ の節から存在が従う。一意性：変数のコード $2i+19$ と $1,9$ は奇数で、対の値は偶数である。三つ組の値どうし、$(11,b)$ と三つ組の値は、対の単射性（\ref{pt:pairing-basic.1}）により第一成分で区別され、第一成分が同じなら残りの成分も一致する。$b,c<x$ は \ref{pt:pairing-basic.2} による（三つ組 $(a,b,c)=(a,(b,c))$ について $b,c<(b,c)<x$）。
+
+**2.** 【主張：変数は部品より大きくない】 $t$ についての帰納法（$\ZF$ の中の $\omega$ 上の累積帰納法）で示す。$\mathrm{Oc}$ の節から、$\mathrm{Oc}(v,t)$ は「$t=v$ かつ $v\in\mathrm{Var}$」か、$t$ の部品 $b$ で $\mathrm{Oc}(v,b)$ となるものがあることを意味し、後者では帰納法の仮定から $v\le b<t$ である。$\mathrm{Fr}$ についても、原子論理式では項についての結果と $b,c<x$ から、$\to$ と $\forall$ では部品についての帰納法の仮定から従う。
+
+**3.** 【主張：自由に現れない変数への代入は何も変えない】 帰納法で示す。項では、$t\neq v$ のとき（$\mathrm{Oc}(v,t)$ でないので）$\mathrm{subt}$ の節は部品ごとの代入を与え、部品にも $v$ は現れないので帰納法の仮定から $t$ に戻る。論理式では、原子論理式は項の場合から、$(3,b,c)$ は部品から従う。$x=(5,u,c)$ のとき、$u=v$ なら節により $\mathrm{sub}(x,v,s)=x$ である。$u\neq v$ なら、$\mathrm{Fr}$ の節から $\mathrm{Fr}(v,c)$ でなく、帰納法の仮定から $\mathrm{sub}(c,v,s)=c$ なので $\mathrm{sub}(x,v,s)=(5,u,c)=x$ である。
+
+**4.** 【主張：大きい変数は代入可能で自由でない】 2 から、$\mathrm{Fr}(y,x)$ なら $y<x$ なので、$y>x$ なら $\mathrm{Fr}(y,x)$ でない。$\mathrm{Sbl}(y,v,x)$ は $x$ についての帰納法で示す。原子論理式と $1$ では $\mathrm{Sbl}$ の節から成り立ち、$(3,b,c)$ では部品（$b,c<x<y$）についての帰納法の仮定から従う。$x=(5,u,c)$ のとき、$\mathrm{Oc}(u,y)$ は $u=y$ を意味するが、$u<x<y$ なのでこれは成り立たず、帰納法の仮定から $\mathrm{Sbl}(y,v,c)$ なので、$\mathrm{Sbl}$ の節から $\mathrm{Sbl}(y,v,x)$ である。
+:::
+
+## 集合の構造と充足関係 {#pt:sec-zfs-satisfaction}
+
+::: definition 集合の構造と割り当て {#pt:zf-set-structure keywords="set structure, internal structure, assignment as omega-sequence" index="集合の構造|しゅうごうのこうぞう"}
+$\ZF$ の中で、$\mathcal{L}_{\mathrm{ar}}$ の**集合の構造**とは、組 $\mathfrak{M}=(M,o,\sigma,\alpha,\mu,R)$ で、$M$ は空でない集合、$o\in M$、$\sigma\colon M\to M$、$\alpha,\mu\colon M\times M\to M$、$R\subseteq M\times M$ であるものをいう。$\mathfrak{M}$ の**割り当て**とは $s\in M^{\omega}$ のことで、変数のコード $v=2i+19$ について $s(v)\defeq s(i)$ と書く。$d\in M$ について、$s$ の $v$ での値を $d$ に替えた割り当てを $s[v\mapsto d]$ と書く。集合論の言語の構造としては、空でない集合 $M$ と $E\subseteq M\times M$ の組 $\langle M,E\rangle$ を使う。
+:::
+
+::: theorem 充足関係とタルスキの条件 {#pt:zf-tarski-conditions keywords="formalized satisfaction relation, Tarski conditions, existence and uniqueness of satisfaction" index="形式化された充足関係|けいしきかされたじゅうそくかんけい, タルスキの条件|たるすきのじょうけん" refname="形式化された充足関係（タルスキの条件）"}
+$\ZF$ の中で、各集合の構造 $\mathfrak{M}=(M,o,\sigma,\alpha,\mu,R)$ に対し、関数 $\mathrm{Val}_{\mathfrak{M}}\colon\omega\times M^{\omega}\to M$ と集合 $\mathrm{Sat}_{\mathfrak{M}}\subseteq\omega\times M^{\omega}$ の組で、すべての $s\in M^{\omega}$ について次を満たすものがただ一つ存在する（$\mathfrak{M}\models x[s]$ は $(x,s)\in\mathrm{Sat}_{\mathfrak{M}}$ の略）。
+1. （項の値）$\mathrm{Val}_{\mathfrak{M}}(v,s)=s(v)$（$v\in\mathrm{Var}$）、$\mathrm{Val}_{\mathfrak{M}}(9,s)=o$、$\mathrm{Val}_{\mathfrak{M}}((11,b),s)=\sigma(\mathrm{Val}_{\mathfrak{M}}(b,s))$、$\mathrm{Val}_{\mathfrak{M}}((13,b,c),s)=\alpha(\mathrm{Val}_{\mathfrak{M}}(b,s),\mathrm{Val}_{\mathfrak{M}}(c,s))$、$(15,b,c)$ では $\mu$ で同様（いずれも左辺の引数が項のとき）。項でない $x$ では $\mathrm{Val}_{\mathfrak{M}}(x,s)=o$。
+2. $\mathfrak{M}\models x[s]$ なら $x\in\mathrm{Fm}$。また $\mathfrak{M}\models1[s]$ ではない。
+3. $t,u\in\mathrm{Tm}$ について、$\mathfrak{M}\models\mathrm{eq}(t,u)[s]\iff\mathrm{Val}_{\mathfrak{M}}(t,s)=\mathrm{Val}_{\mathfrak{M}}(u,s)$、$\mathfrak{M}\models(17,t,u)[s]\iff(\mathrm{Val}_{\mathfrak{M}}(t,s),\mathrm{Val}_{\mathfrak{M}}(u,s))\in R$。
+4. $a,b\in\mathrm{Fm}$ について、$\mathfrak{M}\models\mathrm{imp}(a,b)[s]\iff$（$\mathfrak{M}\models a[s]$ でないか、$\mathfrak{M}\models b[s]$）。
+5. $v\in\mathrm{Var}$, $a\in\mathrm{Fm}$ について、$\mathfrak{M}\models\mathrm{all}(v,a)[s]\iff$ すべての $d\in M$ について $\mathfrak{M}\models a[s[v\mapsto d]]$。
+:::
+
+::: intuition
+集合である構造 $\mathfrak{M}$ については、「論理式（の番号）$x$ が、割り当て $s$ のもとで $\mathfrak{M}$ で真である」という関係を、集合論の中で一つの集合として定義できる。それは、教科書の充足関係の定義（原子論理式、$\to$、$\forall$ の各節）を、番号の上の再帰として集合論の中で書いたものである。
+:::
+
+::: proof
+$\ZF$ の中で示す。$\mathfrak{M}$ を固定する。
+
+**Step 1.** 【主張：番号 $n$ ごとの値を定める再帰が書ける】 $n\in\omega$ ごとに、関数 $V_{n}\colon M^{\omega}\to M$ と集合 $T_{n}\subseteq M^{\omega}$ の組 $g(n)=(V_{n},T_{n})$ を、$g\restr{n}$ から次のように定める。$V_{n}(s)$ は、$n\in\mathrm{Var}$ なら $s(n)$、$n=9$ なら $o$、$n=(11,b)\in\mathrm{Tm}$ なら $\sigma(V_{b}(s))$、$n=(13,b,c)\in\mathrm{Tm}$ なら $\alpha(V_{b}(s),V_{c}(s))$、$n=(15,b,c)\in\mathrm{Tm}$ なら $\mu(V_{b}(s),V_{c}(s))$、それ以外なら $o$ とする。$T_{n}$ は、$n\notin\mathrm{Fm}$ または $n=1$ なら $\varnothing$、$n=(7,b,c)$ なら $\{s\mid V_{b}(s)=V_{c}(s)\}$、$n=(17,b,c)$ なら $\{s\mid(V_{b}(s),V_{c}(s))\in R\}$、$n=(3,b,c)$ なら $(M^{\omega}\setminus T_{b})\cup T_{c}$、$n=(5,b,c)$ なら $\{s\mid\forall d\in M\,(s[b\mapsto d]\in T_{c})\}$ とする（いずれも $n\in\mathrm{Fm}$ のとき）。\ref{pt:zf-syntax-facts.1} により場合は排反で、使う部品 $b,c$ は $n$ より小さいので、右辺は $g\restr{n}$ だけで決まる。よって \ref{set:recursion-on-ordinal}（$\delta=\omega$）により、すべての $n$ についてこの式を満たす関数 $g$ がただ一つある。
+
+**Step 2.** 【主張：1〜5 を満たす組が存在する】 $\mathrm{Val}_{\mathfrak{M}}(n,s)\defeq V_{n}(s)$、$\mathrm{Sat}_{\mathfrak{M}}\defeq\{(n,s)\mid s\in T_{n}\}$ とおく（$M^{\omega}$ と $\omega\times M^{\omega}$ の部分集合として分出公理で作れる）。1〜5 は Step 1 の定義の各場合そのものである。たとえば 5 は、$\mathrm{all}(v,a)=(5,v,a)$ で $v\in\mathrm{Var}$, $a\in\mathrm{Fm}$ なら $(5,v,a)\in\mathrm{Fm}$（$\mathrm{Fm}$ の節）であり、$T_{(5,v,a)}$ の定義による。
+
+**Step 3.** 【主張：一意性】 $(\mathrm{Val}',\mathrm{Sat}')$ も 1〜5 を満たすとする。$n$ についての累積帰納法で、すべての $s$ について $\mathrm{Val}'(n,s)=\mathrm{Val}_{\mathfrak{M}}(n,s)$ と「$(n,s)\in\mathrm{Sat}'\iff(n,s)\in\mathrm{Sat}_{\mathfrak{M}}$」を示す。$n$ が項・論理式でなければ 1, 2 から、そうでなければ \ref{pt:zf-syntax-facts.1} の分解のどの場合かに応じて 1, 3, 4, 5 の右辺が部品（$n$ より小さい）での値だけで書かれているので、帰納法の仮定から従う。
+
+::: hypcheck
+- **冪集合公理**：$M^{\omega}$ の存在に使った。割り当てを有限列にとれば避けられる（Kunen は $s\in M^{<\omega}$ を使う）が、自由変数の扱いが煩雑になるので本系列では $M^{\omega}$ を使う。
+- **置換公理**：\ref{set:recursion-on-ordinal} の中で使う。
+- **$\mathrm{Fm}$, $\mathrm{Tm}$ の節と分解の一意性**：Step 1 で、再帰が部品だけを参照し、場合が排反であることに使った。これらは $\mathrm{I}\Sigma_{1}$ の定理の相対化として得たものである（\ref{pt:zf-internal-syntax}）。
+- **選択公理**：使っていない。
+:::
+:::
+
+文 $x$（$x\in\mathrm{Sent}$）については、すべての $s$ で $\mathfrak{M}\models x[s]$ となることを $\mathfrak{M}\models x$ と書き、文の集合 $X$ について $\mathfrak{M}\models X$ を $\forall x\in X\,(\mathfrak{M}\models x)$ の略とする。集合論の言語の構造 $\langle M,E\rangle$ については、$\pi(p,q)\defeq p$ として
+$$
+\langle M,E\rangle\models x[s]\ :\iff\ \text{すべての }a\in M\text{ について }(M,a,\mathrm{id}_{M},\pi,\pi,E)\models x[s]
+$$
+と定める。下の \ref{pt:zf-coincidence.3} により、集合論の論理式 $x\in\mathrm{FmE}$ では右辺は $a$ によらず、$E$ を $R$ にもつどの集合の構造で考えても同じである。
+
+::: lemma 一致補題（ZF） {#pt:zf-coincidence keywords="formalized coincidence lemma"}
+$\ZF$ の中で、$\mathfrak{M}=(M,o,\sigma,\alpha,\mu,R)$ を集合の構造、$s,s'\in M^{\omega}$ とする。
+1. $t\in\mathrm{Tm}$ で、$\mathrm{Oc}(v,t)$ となるすべての $v$ について $s(v)=s'(v)$ なら、$\mathrm{Val}_{\mathfrak{M}}(t,s)=\mathrm{Val}_{\mathfrak{M}}(t,s')$。
+2. $x\in\mathrm{Fm}$ で、$\mathrm{Fr}(v,x)$ となるすべての $v$ について $s(v)=s'(v)$ なら、$\mathfrak{M}\models x[s]\iff\mathfrak{M}\models x[s']$。とくに文の真偽は割り当てによらない。
+3. $x\in\mathrm{FmE}$ で、$\mathfrak{M}'=(M,o',\sigma',\alpha',\mu',R)$ が $\mathfrak{M}$ と $M$, $R$ を共有する集合の構造なら、$\mathfrak{M}\models x[s]\iff\mathfrak{M}'\models x[s]$。
+:::
+
+::: proof
+いずれも $\ZF$ の中で、$t$ または $x$ についての累積帰納法（主張を $s,s'$ について全称化した集合に \ref{set:peano.5} を使う）で示す。
+
+**1.** 変数なら $\mathrm{Oc}(t,t)$ から $s(t)=s'(t)$、$t=9$ なら両辺は $o$、組み立てた項では \ref{pt:zf-tarski-conditions.1} と部品についての帰納法の仮定（部品に現れる変数は $t$ に現れる。$\mathrm{Oc}$ の節）から従う。
+
+**2.** 原子論理式では、$\mathrm{Fr}$ の節から両辺の項に現れる変数はすべて自由に現れるので、1 と \ref{pt:zf-tarski-conditions.3} から従う。$1$ と $\mathrm{imp}(a,b)$ は \ref{pt:zf-tarski-conditions.2} と \ref{pt:zf-tarski-conditions.4}、部品についての帰納法の仮定から従う。$x=\mathrm{all}(u,c)$ とする。$d\in M$ について $s[u\mapsto d]$ と $s'[u\mapsto d]$ は、$\mathrm{Fr}(v,c)$ となるすべての $v$ で一致する（$v=u$ なら両方 $d$、$v\neq u$ なら $\mathrm{Fr}$ の節から $\mathrm{Fr}(v,x)$ なので仮定による）。帰納法の仮定と \ref{pt:zf-tarski-conditions.5} から主張が従う。
+
+**3.** $\mathrm{FmE}$ の節から原子論理式の項は変数なので、その値はどちらの構造でも $s(v)$ であり、$=$ と $R$ の判定は一致する。$1$, $\mathrm{imp}$, $\mathrm{all}$ の場合は、タルスキの条件が $M$ と部品での真偽だけを使うので、帰納法の仮定から従う。
+:::
+
+::: theorem 代入補題（ZF） {#pt:zf-substitution keywords="formalized substitution lemma" index="代入補題（形式化された）|だいにゅうほだいけいしきかされた" refname="形式化された代入補題"}
+$\ZF$ の中で、$\mathfrak{M}$ を集合の構造、$s\in M^{\omega}$、$v\in\mathrm{Var}$、$t\in\mathrm{Tm}$ とし、$e\defeq\mathrm{Val}_{\mathfrak{M}}(t,s)$ とおく。
+1. $u\in\mathrm{Tm}$ について $\mathrm{Val}_{\mathfrak{M}}(\mathrm{subt}(u,v,t),s)=\mathrm{Val}_{\mathfrak{M}}(u,s[v\mapsto e])$。
+2. $x\in\mathrm{Fm}$ で $\mathrm{Sbl}(t,v,x)$ なら、$\mathfrak{M}\models\mathrm{sub}(x,v,t)[s]\iff\mathfrak{M}\models x[s[v\mapsto e]]$。
+:::
+
+::: intuition
+「$x$ の $v$ に項 $t$ を代入した式が真であること」と、「$v$ の値を $t$ の値に取り替えて $x$ が真であること」は、$t$ が代入可能なら同じである。教科書の意味論的代入補題（\ref{logic:semantic-substitution}）を、集合論の中で番号について証明したものである。
+:::
+
+::: proof
+$\ZF$ の中で、主張を $s$ と $t$ について全称化し、$u$, $x$ についての累積帰納法で示す。
+
+**Step 1.** 【主張：1】 $u=v$ なら $\mathrm{subt}(u,v,t)=t$ で、両辺は $e$ である。$u$ が $v$ と異なる変数なら $\mathrm{subt}(u,v,t)=u$ で、両辺は $s(u)$ である。$u=9$ なら両辺は $o$。組み立てた項では $\mathrm{subt}$ の節が部品ごとの代入を与えるので、\ref{pt:zf-tarski-conditions.1} と帰納法の仮定から従う。
+
+**Step 2.** 【主張：原子論理式・$1$・$\mathrm{imp}$ の場合】 原子論理式 $(a,b,c)$ では $\mathrm{sub}$ の節から $\mathrm{sub}(x,v,t)=(a,\mathrm{subt}(b,v,t),\mathrm{subt}(c,v,t))$ であり、Step 1 と \ref{pt:zf-tarski-conditions.3} から従う。$1$ では両辺とも偽である。$x=\mathrm{imp}(b,c)$ では、$\mathrm{Sbl}$ の節から $\mathrm{Sbl}(t,v,b)$, $\mathrm{Sbl}(t,v,c)$ であり、$\mathrm{sub}$ の節と帰納法の仮定から従う。
+
+**Step 3.** 【主張：$x=\mathrm{all}(u,c)$ で $u=v$ または $\mathrm{Fr}(v,x)$ でない場合】 $u=v$ なら $\mathrm{Fr}$ の節から $\mathrm{Fr}(v,x)$ でない。$\mathrm{Fr}(v,x)$ でないとき、\ref{pt:zf-syntax-facts.3} から $\mathrm{sub}(x,v,t)=x$ であり、$s$ と $s[v\mapsto e]$ は $x$ に自由に現れる変数で一致するので、\ref{pt:zf-coincidence.2} から両辺は同値である。
+
+**Step 4.** 【主張：$x=\mathrm{all}(u,c)$, $u\neq v$, $\mathrm{Fr}(v,x)$ の場合】 $\mathrm{Sbl}$ の節から $\mathrm{Oc}(u,t)$ でなく $\mathrm{Sbl}(t,v,c)$ であり、$\mathrm{sub}(x,v,t)=\mathrm{all}(u,\mathrm{sub}(c,v,t))$ である。$d\in M$ について $s_{d}\defeq s[u\mapsto d]$ とおくと、$u$ は $t$ に現れないので 1 の一致補題（\ref{pt:zf-coincidence.1}）から $\mathrm{Val}_{\mathfrak{M}}(t,s_{d})=e$ であり、$u\neq v$ なので $s_{d}[v\mapsto e]=s[v\mapsto e][u\mapsto d]$ である。よって
+$$
+\begin{aligned}
+\mathfrak{M}\models\mathrm{sub}(x,v,t)[s]&\iff\forall d\in M\ \mathfrak{M}\models\mathrm{sub}(c,v,t)[s_{d}]\\
+&\iff\forall d\in M\ \mathfrak{M}\models c[s[v\mapsto e][u\mapsto d]]\iff\mathfrak{M}\models x[s[v\mapsto e]]
+\end{aligned}
+$$
+が成り立つ（第一と第三の同値は \ref{pt:zf-tarski-conditions.5}、第二は $c$ についての帰納法の仮定）。
+
+::: hypcheck
+- **$\mathrm{Sbl}(t,v,x)$**：Step 4 で、$u$ が $t$ に現れないこと（$t$ の値が $u$ の書き換えで変わらないこと）を得るのに使った。外すと偽になる：$x=\forall u\,(u=v)$、$t=u$ とすると、$\mathrm{sub}(x,v,t)$ は $\forall u\,(u=u)$ で真だが、$x[s[v\mapsto e]]$ は二元以上の $M$ で偽である。
+- **一致補題**：Step 3, 4 で使った。
+- **選択公理**：使っていない。
+:::
+:::
+
+## 二つの真理概念 {#pt:sec-zfs-two-truths}
+
+メタ理論の論理式 $\varphi$ は、二通りの方法で集合の構造についての主張に変えられる。一つは相対化 $\varphi^{M,E}$ で、これは論理式の書き換えであり、論理を $\ZF$ の中で形式化する必要はない。もう一つは、$\varphi$ のコード $\Godel{\varphi}$（$\ZF$ の中では自然数 $\Godel{\varphi}$、すなわち数項 $\underline{\Godel{\varphi}}$ の値）を作り、充足関係 $\langle M,E\rangle\models\Godel{\varphi}[s]$ を考える方法である。$\mathcal{L}_{\mathrm{ar}}$ の論理式 $\varphi$ と集合の構造 $\mathfrak{M}$ についても、$\varphi^{\mathfrak{M}}$ を、量化を $M$ に制限し、$0,S,+,\cdot,<$ を $o,\sigma,\alpha,\mu,R$ で読んだ論理式とする（集合論の論理式なら $\varphi^{\mathfrak{M}}=\varphi^{M,R}$ である）。
+
+::: theorem 二つの真理概念の一致 {#pt:zf-two-truths keywords="relativization versus formalized satisfaction, two notions of truth" index="二つの真理概念の一致|ふたつのしんりがいねんのいっち" refname="二つの真理概念の一致"}
+$\varphi$ を $\mathcal{L}_{\mathrm{ar}}$ の論理式とし、その自由変数を $v_{i_{1}},\dots,v_{i_{k}}$ とする。このとき
+$$
+\begin{aligned}
+\ZF\vdash{}&\forall\mathfrak{M}\;\forall s\in M^{\omega}\\
+&\Bigl[\mathfrak{M}\models\Godel{\varphi}[s]\leftrightarrow\varphi^{\mathfrak{M}}\bigl(s(i_{1}),\dots,s(i_{k})\bigr)\Bigr]
+\end{aligned}
+$$
+である（$\mathfrak{M}$ は集合の構造を動く）。とくに集合論の論理式 $\varphi$ については、$\ZF\vdash\forall\langle M,E\rangle\;\forall s\in M^{\omega}\,\bigl[\langle M,E\rangle\models\Godel{\varphi}[s]\leftrightarrow\varphi^{M,E}(s(i_{1}),\dots,s(i_{k}))\bigr]$ であり、文 $\varphi$ については $\ZF\vdash\forall\langle M,E\rangle\,\bigl(\langle M,E\rangle\models\Godel{\varphi}\leftrightarrow\varphi^{M,E}\bigr)$ である。
+
+層：$\varphi$ ごとの $\ZF$ の定理であるというメタ理論の主張である。
+:::
+
+::: intuition
+集合のモデルの中で論理式が「成り立つ」ことを、論理式を書き換えて言うやり方（相対化）と、論理式の番号についての充足関係で言うやり方がある。具体的に書き下せる一つ一つの論理式については、この二つは集合論の中で同じことを言っている。
+:::
+
+::: proof
+メタ理論で、$\varphi$ の構成に関する帰納法を行う。各段階で一つの $\ZF$ の定理を得る。
+
+**Step 1.** 【主張：コードについての等式が $\ZF$ で証明できる】 $\varphi$ の部分論理式 $\psi$ と部分項 $t$ について、$\ZF$ は「$\Godel{\psi}\in\mathrm{Fm}$」「$\Godel{t}\in\mathrm{Tm}$」と、$\Godel{\psi\to\chi}=\mathrm{imp}(\Godel{\psi},\Godel{\chi})$、$\Godel{\forall v_{i}\,\psi}=\mathrm{all}(\Godel{v_{i}},\Godel{\psi})$、$\Godel{v_{i}}=2i+19$ などの等式を証明する。これらは数項についての真な Σ 文（標準の Σ 定義と項の等式）なので、\ref{pt:zf-representability.1} による。
+
+**Step 2.** 【主張：項について $\mathrm{Val}_{\mathfrak{M}}(\Godel{t},s)=t^{\mathfrak{M}}(s(i_{1}),\dots)$】 $t$ の構成に関する帰納法で、Step 1 の等式と \ref{pt:zf-tarski-conditions.1} から従う（右辺は $t$ の記号を $o,\sigma,\alpha,\mu$ で読んで変数に $s$ の値を入れたもの）。
+
+**Step 3.** 【主張：原子論理式・$\bot$・$\to$ の場合】 原子論理式は Step 2 と \ref{pt:zf-tarski-conditions.3}、$\bot$ は \ref{pt:zf-tarski-conditions.2}（$\bot^{\mathfrak{M}}$ は $\bot$）、$\psi\to\chi$ は Step 1 と \ref{pt:zf-tarski-conditions.4} と帰納法の仮定から従う。
+
+**Step 4.** 【主張：$\forall v_{j}\,\psi$ の場合】 Step 1 と \ref{pt:zf-tarski-conditions.5} から、$\mathfrak{M}\models\Godel{\forall v_{j}\,\psi}[s]$ は「すべての $d\in M$ について $\mathfrak{M}\models\Godel{\psi}[s[v_{j}\mapsto d]]$」と同値である。帰納法の仮定（$\psi$ についての $\ZF$ の定理を $s[v_{j}\mapsto d]$ に使う）から、これは「すべての $d\in M$ について $\psi^{\mathfrak{M}}$ が、$v_{j}$ に $d$、他の自由変数に $s$ の値を入れて成り立つ」と同値で、これは $(\forall v_{j}\,\psi)^{\mathfrak{M}}=\forall v_{j}\,(v_{j}\in M\to\psi^{\mathfrak{M}})$ である。$\psi$ の自由変数のうち $v_{j}$ 以外のものの値は $s[v_{j}\mapsto d]$ と $s$ で同じである。
+
+集合論の論理式 $\varphi$ については $\Godel{\varphi}\in\mathrm{FmE}$（Step 1 と同様に \ref{pt:zf-representability.1}）なので、$\langle M,E\rangle$ の定義と \ref{pt:zf-coincidence.3} から、$a\in M$ を一つとった $(M,a,\mathrm{id}_{M},\pi,\pi,E)$ についての主張に帰着する。$\varphi^{\mathfrak{M}}=\varphi^{M,E}$ である。文については \ref{pt:zf-coincidence.2} から $s$ によらない。
+
+::: hypcheck
+- **メタの帰納法**：主張は論理式ごとの $\ZF$ の定理であり、「すべての論理式について」を $\ZF$ の中で一つの文にしたものではない。$\ZF$ の中で $x$ を動かして $\varphi^{\mathfrak{M}}$ を語ることはできないからである（$\varphi\mapsto\varphi^{\mathfrak{M}}$ はメタ理論の操作である）。
+- **Σ 完全性の移送**：Step 1 で、コードの計算を $\ZF$ の中に持ち込むのに使った。
+- **空でない $M$**：$\langle M,E\rangle$ の場合に $a\in M$ を一つとるのに使った（一つの元をとるだけなので選択公理は要らない）。
+:::
+:::
+
+この定理は、Kunen の第 IV 章 §10 の補題 10.1 に対応する。Kunen は割り当てを有限列 $\langle x_{1},\dots,x_{n}\rangle$ で表すが、本サイトでは $M^{\omega}$ の元を使った。
+
+::: example
+$\varphi$ を外延性の公理 $\forall x\,\forall y\,(\forall z\,(z\in x\leftrightarrow z\in y)\to x=y)$ とする。$\langle M,E\rangle\models\Godel{\varphi}$ は、$\ZF$ の中で「$M$ のどの $a,b$ についても、$M$ の元で $E$ について $a$ と $b$ の元が一致すれば $a=b$」と同値である。推移的な $M$ と $E={\in}\restr{M}$ について、これが成り立つことは \ref{set:extensionality-in-transitive} の内容である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 充足関係の定義は、集合 $M$ の上の再帰であり、$\ZF$ の公理のうち冪集合（$M^{\omega}$ のため）と置換（再帰のため）を使う。割り当てを $M^{<\omega}$ にとる Kunen の流儀では冪集合は避けられるが、本系列では使わない。$\mathbf{V}$ のような真のクラスについては、同じ定義はできない。実際、もし $\ZF$ の論理式 $\mathrm{T}(x)$ で、すべての文 $\varphi$ について $\ZF\vdash\mathrm{T}(\Godel{\varphi})\leftrightarrow\varphi$ となるものがあれば、算術のタルスキの定理（\ref{pt:tarski-undefinability}）と同じ対角化の議論で $\ZF$ が矛盾することが示せる（ここでは証明しない）。二つの真理概念の一致がメタの帰納法で「論理式ごと」にしか述べられないのは、このためである。
+
+**変形と一般化.** 同じ定義は、任意の可算な言語（記号を自然数で符号化したもの）について書ける。また \ref{pt:zf-two-truths} の右辺の $\varphi^{\mathfrak{M}}$ を真のクラス $\mathbf{M}$ への相対化 $\varphi^{\mathbf{M}}$ に替えると左辺は意味をもたなくなるが、反映定理（\tref{set:reflection}）により、有限個の論理式については $R(\beta)$ という集合に移して左辺で語ることができる。これは \see{pt:page-zf-soundness} 以降で繰り返し使う。
+
+**高い視点から.** 充足関係は、集合という「小さな宇宙」の中の真偽を、外の大きな宇宙から一望する望遠鏡である。望遠鏡は小さな宇宙を一つの対象として眺めるので、そこで成り立つすべての文を一度に（番号を変数にして）扱える。一方、大きな宇宙全体を見渡す望遠鏡は作れない（タルスキ）。相対化は、望遠鏡の代わりに、一つ一つの文を小さな宇宙の言葉に翻訳する辞書であり、辞書は何冊でも作れるが、すべての文を一度には訳せない。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

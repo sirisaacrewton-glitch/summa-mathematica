@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ビュッヒ・オートマトン | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/02-model-theory/07-decidable-theories/05-buchi-automata.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ビュッヒ・オートマトン {#model:page-buchi-automata keywords="Büchi automaton, omega-words, omega-regular languages, closure under union intersection projection, emptiness problem, ultimately periodic words, deterministic Büchi automata are weaker"}
+
+自然数の部分集合を量化する論理（S1S、\see{model:page-s1s}）の決定可能性は、無限に続く文字列（**ω 語**）を読むオートマトンによって示される。本ページでは、その道具である**ビュッヒ・オートマトン**（\ref{model:buchi-automaton}）を導入する。ビュッヒ・オートマトンは非決定性の有限オートマトンと同じ形をしており、「受理状態を無限回訪れる計算がある」ときに ω 語を受理する。ビュッヒ・オートマトンが認識する言語は、正規言語 $U_{i},V_{i}$ による $\bigcup_{i}U_{i}V_{i}^{\omega}$ の形の言語にちょうど一致し（\ref{model:buchi-omega-regular-form}）、和・共通部分・文字の写像による像と逆像で閉じている（\ref{model:buchi-closure}）。空かどうかは決定でき、空でなければ周期的に終わる語を含む（\ref{model:buchi-emptiness}）。一方、決定性のビュッヒ・オートマトンは非決定性のものより真に弱く（\ref{model:deterministic-buchi-weaker}）、補集合をとるには部分集合構成とは別の工夫が要る。それは次のページで行う。
+
+> 資料：本ページは特定の教科書の記述によらず、標準的な議論に従って組み立てた。
+
+## 記法と定義の確認 {#model:sec-ba-notation}
+
+::: notation
+- アルファベット、文字列、$\Sigma^{\ast}$、連接、言語、DFA・NFA、正規言語、部分集合構成、正規言語の閉包性は \ref{comp:page-finite-automata} のとおり。$\Sigma^{+}\defeq\Sigma^{\ast}\setminus\{\varepsilon\}$。本ページの NFA は $\varepsilon$ 遷移をもたないものだけを使う。
+- **ω 語**とは写像 $w\colon\N\to\Sigma$ のことで、$w=w(0)w(1)w(2)\cdots$ と書く。ω 語全体を $\Sigma^{\omega}$ と書く。$i\le j$ について $w[i,j)\defeq w(i)w(i+1)\cdots w(j-1)\in\Sigma^{\ast}$（$i=j$ なら $\varepsilon$）とする。
+- $u\in\Sigma^{\ast}$, $w\in\Sigma^{\omega}$ の連接 $uw\in\Sigma^{\omega}$ は、$u$ の後に $w$ を並べた ω 語である。空でない文字列の列 $v_{1},v_{2},\dots$ について、無限の連接 $v_{1}v_{2}\cdots\in\Sigma^{\omega}$ を、$v_{1}$, $v_{2}$, … を順に並べた ω 語と定める（各 $v_{i}$ が空でないので、どの位置 $n$ もちょうど一つの $v_{i}$ の中に入る）。
+- 言語 $U\subseteq\Sigma^{\ast}$ と $V\subseteq\Sigma^{+}$、$L\subseteq\Sigma^{\omega}$ について
+$$
+V^{\omega}\defeq\{v_{1}v_{2}\cdots:v_{i}\in V\},\qquad UL\defeq\{uw:u\in U,\ w\in L\}
+$$
+と定める。$v\in\Sigma^{+}$ について $v^{\omega}\defeq vvv\cdots$ とする。$uv^{\omega}$（$u\in\Sigma^{\ast}$, $v\in\Sigma^{+}$）の形の ω 語を**周期的に終わる語**という。
+- 有限集合の上の写像・関係はすべて有限の表で与えられるので、その上の操作（到達可能性の計算など）は計算可能である。
+- **選択公理**：使わない。状態・文字の有限集合には一つ固定した並べ方があるとし、計算（状態の列）を選ぶときは、その並べ方での最小のものをとる。
+:::
+
+## ビュッヒ・オートマトン {#model:sec-ba-definition}
+
+::: definition ビュッヒ・オートマトン {#model:buchi-automaton keywords="Büchi automaton, run, accepting run, Büchi acceptance condition, deterministic Büchi automaton" index="ビュッヒ・オートマトン|びゅっひおーとまとん, ビュヒ・オートマトン|びゅひおーとまとん, ビュッヒ受理条件|びゅっひじゅりじょうけん"}
+**ビュッヒ・オートマトン**とは、組 $A=(Q,\Sigma,\delta,I,F)$ で、$Q$ は有限集合（状態の集合）、$\Sigma$ はアルファベット、$\delta\colon Q\times\Sigma\to\mathcal{P}(Q)$ は遷移関数、$I\subseteq Q$ は開始状態の集合、$F\subseteq Q$ は受理状態の集合であるものをいう。
+1. ω 語 $w$ 上の $A$ の**計算**とは、状態の列 $(r_{i})_{i\in\N}$ で、$r_{0}\in I$ かつすべての $i$ で $r_{i+1}\in\delta(r_{i},w(i))$ となるものをいう。
+2. 計算が**受理的**であるとは、$\{i:r_{i}\in F\}$ が無限集合であることをいう。$A$ が $w$ を**受理する**とは、$w$ 上の受理的な計算があることをいい、受理する ω 語全体を $L_{\omega}(A)$ と書く。
+3. $|I|=1$ で、すべての $q,a$ で $|\delta(q,a)|=1$ のとき、$A$ は**決定性**であるという。
+4. あるビュッヒ・オートマトンが認識する言語を**ビュッヒ認識可能**という。
+:::
+
+::: intuition
+NFA と同じ機械に無限に長い入力を読ませ、受理状態を「最後に」ではなく「無限回」訪れることを受理の条件にしたものである。非決定性なので、当て推量のどれか一つで受理状態を無限回訪れればよい。
+:::
+
+有限の文字列 $u=a_{1}\cdots a_{m}$ と状態 $p,q$ について、状態の列 $p=r_{0},r_{1},\dots,r_{m}=q$ で $r_{i}\in\delta(r_{i-1},a_{i})$ となるものがあることを $p\xrightarrow{u}q$ と書き、さらにある $1\le i\le m$ で $r_{i}\in F$ となるものがあることを $p\xrightarrow{u}_{F}q$ と書く。
+
+::: example
+$\Sigma=\{a,b\}$ とする。
+1. 状態 $\{0,1\}$、$I=\{0\}$、$F=\{1\}$、$\delta(q,a)=\{1\}$, $\delta(q,b)=\{0\}$（$q=0,1$）の決定性のビュッヒ・オートマトンは、$a$ を無限回含む ω 語全体を認識する。状態は直前に読んだ文字が $a$ かどうかを覚えている。
+2. 状態 $\{0,1\}$、$I=\{0\}$、$F=\{1\}$、$\delta(0,a)=\{0\}$, $\delta(0,b)=\{0,1\}$, $\delta(1,b)=\{1\}$, $\delta(1,a)=\varnothing$ のビュッヒ・オートマトンは、$a$ を有限回しか含まない ω 語全体 $L_{\mathrm{fin}}$ を認識する。実際、受理的な計算はある時刻に状態 $1$ に入り、そこからは $b$ しか読めない。逆に $a$ が有限回なら、最後の $a$ より後の $b$ を読むときに状態 $1$ に移ればよい。
+:::
+
+::: lemma 計算のつなぎ合わせ {#model:buchi-run-concatenation keywords="concatenating finite runs of a Büchi automaton into an accepting run" index="計算のつなぎ合わせ|けいさんのつなぎあわせ"}
+$A=(Q,\Sigma,\delta,I,F)$ をビュッヒ・オートマトン、$u\in\Sigma^{\ast}$、$v_{1},v_{2},\dots\in\Sigma^{+}$ とする。$q\in I$ と状態の列 $p_{0},p_{1},\dots$ があって、$q\xrightarrow{u}p_{0}$、すべての $i\ge1$ で $p_{i-1}\xrightarrow{v_{i}}p_{i}$、無限個の $i$ で $p_{i-1}\xrightarrow{v_{i}}_{F}p_{i}$ ならば、$uv_{1}v_{2}\cdots\in L_{\omega}(A)$ である。
+:::
+
+::: proof
+$w\defeq uv_{1}v_{2}\cdots$, $h_{0}\defeq|u|$, $h_{i}\defeq|u|+|v_{1}|+\dots+|v_{i}|$ とする。$u$ の上の $q$ から $p_{0}$ への状態の列と、各 $v_{i}$ の上の $p_{i-1}$ から $p_{i}$ への状態の列（$p_{i-1}\xrightarrow{v_{i}}_{F}p_{i}$ となる $i$ では $F$ を通るもの）を、固定した並べ方で辞書式に最小のものとしてとり、端点を重ねて並べると、$w$ 上の計算 $r$ で $r_{h_{i}}=p_{i}$ となるものが得られる。$p_{i-1}\xrightarrow{v_{i}}_{F}p_{i}$ となる $i$ について、$r$ はある位置 $j\in(h_{i-1},h_{i}]$ で $F$ に入る。この区間たちは互いに交わらず、そのような $i$ は無限個あるので、$r_{j}\in F$ となる $j$ は無限個ある。
+:::
+
+## ω 正規言語 {#model:sec-ba-regular}
+
+::: lemma ビュッヒ認識可能な言語の閉包性 {#model:buchi-closure keywords="closure of Büchi recognizable languages under U L, V^omega, union, intersection, letter-to-letter images and preimages" index="ビュッヒ認識可能な言語の閉包性|びゅっひにんしきかのうなげんごのへいほうせい"}
+次の構成は、与えられた有限オートマトンから計算可能である。
+1. $U\subseteq\Sigma^{\ast}$ が正規言語、$L\subseteq\Sigma^{\omega}$ がビュッヒ認識可能なら、$UL$ はビュッヒ認識可能である。
+2. $V\subseteq\Sigma^{+}$ が正規言語なら、$V^{\omega}$ はビュッヒ認識可能である。
+3. $L_{1},L_{2}$ がビュッヒ認識可能なら、$L_{1}\cup L_{2}$ と $L_{1}\cap L_{2}$ はビュッヒ認識可能である。
+4. $h\colon\Sigma\to\Gamma$ を写像とし、$h(w)\defeq h\circ w$ とする。$L\subseteq\Sigma^{\omega}$, $L'\subseteq\Gamma^{\omega}$ がビュッヒ認識可能なら、$h(L)\defeq\{h(w):w\in L\}$ と $h^{-1}(L')\defeq\{w:h(w)\in L'\}$ はビュッヒ認識可能である。
+:::
+
+::: proof
+以下、$U$, $V$ を認識する DFA を $C=(P,\Sigma,\delta_{C},p_{0},F_{C})$（\ref{comp:nfa-dfa-equivalence} から NFA でなく DFA にとれる）、$L,L_{1},L_{2}$ を認識するビュッヒ・オートマトンを $A=(Q,\Sigma,\delta,I,F)$, $A_{k}=(Q_{k},\Sigma,\delta_{k},I_{k},F_{k})$ とし、状態の集合は互いに交わらないとする。
+
+**1.** 状態 $P\cup Q$、開始状態 $\{p_{0}\}\cup I'$（$I'$ は、$p_{0}\in F_{C}$ なら $I$、そうでなければ $\varnothing$）、受理状態 $F$ とし、$p\in P$ では $\delta'(p,a)\defeq\{\delta_{C}(p,a)\}\cup(\delta_{C}(p,a)\in F_{C}\text{ なら }I\text{、そうでなければ }\varnothing)$、$q\in Q$ では $\delta'(q,a)\defeq\delta(q,a)$ とする。受理的な計算は $F\subseteq Q$ を訪れるので、ある時刻 $m$ に初めて $Q$ に入り、以後 $Q$ から出ない。$r_{m}\in I$ であり、$m=0$ なら $p_{0}\in F_{C}$ すなわち $\varepsilon\in U$、$m>0$ なら $r_{0},\dots,r_{m-1}$ は $\delta_{C}$ に従うので $\hat{\delta}_{C}(p_{0},w[0,m))\in F_{C}$ すなわち $w[0,m)\in U$ である。残りの $r_{m},r_{m+1},\dots$ は $w$ の $m$ 文字目以降の上の $A$ の受理的な計算である。逆に $u\in U$, $w'\in L$ なら、$C$ の計算と $A$ の受理的な計算をこの形につないで $uw'$ の受理的な計算が得られる。
+
+**2.** $p_{0}\notin F_{C}$（$\varepsilon\notin V$）である。新しい状態 $s$ をとり、状態 $P\cup\{s\}$、開始状態 $\{s\}$、受理状態 $\{s\}$ とし、$x\in P\cup\{s\}$ について $\bar{x}\defeq x$（$x\in P$）、$\bar{s}\defeq p_{0}$ として
+$$
+\delta'(x,a)\defeq\{\delta_{C}(\bar{x},a)\}\cup\bigl(\delta_{C}(\bar{x},a)\in F_{C}\text{ なら }\{s\}\text{、そうでなければ }\varnothing\bigr)
+$$
+とする。受理的な計算 $r$ が $s$ を訪れる時刻を $0=h_{0}<h_{1}<\cdots$ とすると、$h_{i}<j<h_{i+1}$ で $r_{j}=\hat{\delta}_{C}(p_{0},w[h_{i},j))$ であることが $j$ についての帰納法でわかり、時刻 $h_{i+1}$ に $s$ に入れることから $\hat{\delta}_{C}(p_{0},w[h_{i},h_{i+1}))\in F_{C}$、すなわち $w[h_{i},h_{i+1})\in V$ である。ゆえに $w\in V^{\omega}$ である。逆に $w=v_{1}v_{2}\cdots$（$v_{i}\in V$）なら、各 $v_{i}$ を $s$ から読み始めて $C$ に従い、最後の文字で $s$ に戻る計算がつながって、受理的な計算になる。
+
+**3.** 和は、状態 $Q_{1}\cup Q_{2}$、開始状態 $I_{1}\cup I_{2}$、受理状態 $F_{1}\cup F_{2}$、遷移は各成分のままとすればよい（計算は一方の成分の中にとどまる）。共通部分は、状態 $Q_{1}\times Q_{2}\times\{1,2\}$、開始状態 $I_{1}\times I_{2}\times\{1\}$ とし、遷移を
+$$
+\delta'((p,q,x),a)\defeq\{(p',q',x'):p'\in\delta_{1}(p,a),\ q'\in\delta_{2}(q,a)\}
+$$
+で定める。ここで $x'$ は、$x=1$ かつ $p\in F_{1}$ なら $2$、$x=2$ かつ $q\in F_{2}$ なら $1$、それ以外は $x$ とする（現在の状態で決める）。受理状態は $F'\defeq F_{1}\times Q_{2}\times\{1\}$ とする。受理的な計算では、$F'$ を無限回訪れ、そのたびに旗が $2$ に変わり、$F'$ に戻るには旗が $1$ に戻る、すなわち第二成分が $F_{2}$ を訪れる必要があるので、両成分がそれぞれ受理的である。逆に両成分の受理的な計算をとって組にすると、旗がある時刻以後一定であることはない（旗が $1$ のままなら、第一成分が $F_{1}$ を訪れた次の時刻に $2$ に変わる。$2$ のままでも同様）ので、旗が $1$ から $2$ に変わる時刻は無限個あり、その時刻の状態は $F'$ に属する。
+
+**4.** $h(L)$ は、$A$ の文字を写した $\delta'(q,b)\defeq\bigcup_{h(a)=b}\delta(q,a)$ をもつ $(Q,\Gamma,\delta',I,F)$ が認識する。$w\in L$ の受理的な計算は $h(w)$ の受理的な計算であり、逆に $w'$ の受理的な計算 $r$ があれば、各 $i$ で $h(a_{i})=w'(i)$, $r_{i+1}\in\delta(r_{i},a_{i})$ となる文字 $a_{i}$（固定した並べ方で最小のもの）をとると、$w\defeq a_{0}a_{1}\cdots\in L$ で $h(w)=w'$ である。$h^{-1}(L')$ は、$L'$ を認識する $(Q',\Gamma,\delta',I',F')$ に対し $\delta''(q,a)\defeq\delta'(q,h(a))$ をもつ $(Q',\Sigma,\delta'',I',F')$ が認識する（$w$ 上の計算と $h(w)$ 上の計算は同じ状態の列である）。
+
+どの構成も有限の表の操作なので計算可能である。
+:::
+
+::: theorem ビュッヒ認識可能な言語の標準形 {#model:buchi-omega-regular-form keywords="a language of omega-words is Büchi recognizable iff it is a finite union of U V^omega with U, V regular" index="ω 正規言語|おめがせいきげんご, ビュッヒ認識可能な言語の標準形|びゅっひにんしきかのうなげんごのひょうじゅんけい"}
+$L\subseteq\Sigma^{\omega}$ について、次は同値である。
+1. $L$ はビュッヒ認識可能である。
+2. 正規言語 $U_{1},\dots,U_{k}\subseteq\Sigma^{\ast}$, $V_{1},\dots,V_{k}\subseteq\Sigma^{+}$（$k\ge0$）があって、$L=\bigcup_{i=1}^{k}U_{i}V_{i}^{\omega}$ となる。
+
+2 の形の言語を **ω 正規言語**という。1 と 2 の間の変換は計算可能である。
+:::
+
+::: intuition
+無限語を読む機械で認識できる言語は、「ある有限の文字列のあとに、ある種類の有限の文字列を無限に繰り返す」という形の言語の有限個の和にちょうど一致する。
+:::
+
+::: proof
+**Step 1（2 ⇒ 1）.** 【主張：2 の形の言語はビュッヒ認識可能である】 \ref{model:buchi-closure.2} から $V_{i}^{\omega}$、\ref[1]{model:buchi-closure.1} から $U_{i}V_{i}^{\omega}$、\ref[3]{model:buchi-closure.3} の和で $L$ が認識される。$k=0$ なら $L=\varnothing$ で、受理状態のないオートマトンが認識する。
+
+**Step 2（言語の取り出し）.** 【主張：$q\in Q$, $p\in Q$ について $U_{q,p}\defeq\{u\in\Sigma^{\ast}:q\xrightarrow{u}p\}$ と $V_{p}\defeq\{v\in\Sigma^{+}:p\xrightarrow{v}p\}$ は正規言語である】 $U_{q,p}$ は NFA $(Q,\Sigma,\delta,q,\{p\})$ が認識し（\ref{comp:nfa} の受理計算は $q\xrightarrow{u}p$ そのもの）、\ref{comp:nfa-dfa-equivalence} から正規である。$V_{p}=U_{p,p}\cap\Sigma^{+}$ で、$\Sigma^{+}$ は正規なので、\ref{comp:dfa-boolean} から正規である。
+
+**Step 3（1 ⇒ 2）.** 【主張：$L_{\omega}(A)=\bigcup_{q\in I,\,p\in F}U_{q,p}V_{p}^{\omega}$】 ⊇：$u\in U_{q,p}$, $v_{i}\in V_{p}$ なら、$p_{i}\defeq p$ について $p\xrightarrow{v_{i}}p$ の状態の列は最後に $p\in F$ を通るので $p\xrightarrow{v_{i}}_{F}p$ であり、\ref{model:buchi-run-concatenation} から $uv_{1}v_{2}\cdots\in L_{\omega}(A)$ である。⊆：$w$ の受理的な計算 $r$ をとる。$F$ は有限で $r$ は $F$ を無限回訪れるので、無限回訪れる $p\in F$ がある（固定した並べ方で最小のものをとる）。$r_{j}=p$ となる $j$ を小さい順に $h_{0}<h_{1}<\cdots$ とすると、$u\defeq w[0,h_{0})\in U_{r_{0},p}$, $v_{i}\defeq w[h_{i-1},h_{i})\in V_{p}$ で、$w=uv_{1}v_{2}\cdots$ である。
+
+Step 2 の NFA は $A$ から直接作れるので、変換は計算可能である。
+
+::: hypcheck
+- **状態の有限性**：Step 3 で、無限回訪れる受理状態 $p$ の存在（鳩の巣原理）と、Step 2 の正規性に使った。
+- **$V_{i}\subseteq\Sigma^{+}$**：無限の連接が ω 語になるために使った。$\varepsilon$ を許すと $\{\varepsilon\}^{\omega}$ が定まらない。
+:::
+:::
+
+## 空かどうかの判定 {#model:sec-ba-emptiness}
+
+::: theorem ビュッヒ・オートマトンの空判定 {#model:buchi-emptiness keywords="emptiness of Büchi automata is decidable; a nonempty omega-regular language contains an ultimately periodic word; membership of u v^omega is decidable" index="ビュッヒ・オートマトンの空判定|びゅっひおーとまとんのからはんてい"}
+$A=(Q,\Sigma,\delta,I,F)$ をビュッヒ・オートマトンとする。
+1. $L_{\omega}(A)\neq\varnothing$ であることと、$q\in I$ と $p\in F$ で $q\xrightarrow{u}p$ となる $u\in\Sigma^{\ast}$ と $p\xrightarrow{v}p$ となる $v\in\Sigma^{+}$ があることは同値である。これは決定可能である。
+2. $L_{\omega}(A)\neq\varnothing$ なら、$L_{\omega}(A)$ は周期的に終わる語 $uv^{\omega}$ を含む。
+3. $u\in\Sigma^{\ast}$, $v\in\Sigma^{+}$ について、$uv^{\omega}\in L_{\omega}(A)$ かどうかは決定可能である。
+:::
+
+::: intuition
+受理状態の一つに開始状態から行けて、そこから自分自身に戻る輪があれば、その輪を回り続ける無限語が受理される。この「行けるか」「戻れるか」は有限のグラフを調べれば分かる。
+:::
+
+::: proof
+**Step 1（1 と 2）.** 【主張：1 の同値性と 2 が成り立つ】 \ref{model:buchi-omega-regular-form} の Step 3 から $L_{\omega}(A)=\bigcup_{q\in I,p\in F}U_{q,p}V_{p}^{\omega}$ で、$U_{q,p}V_{p}^{\omega}\neq\varnothing$ と「$U_{q,p}\neq\varnothing$ かつ $V_{p}\neq\varnothing$」は同値である（$v\in V_{p}$ なら $v^{\omega}\in V_{p}^{\omega}$）。このとき $u\in U_{q,p}$, $v\in V_{p}$ について $uv^{\omega}\in L_{\omega}(A)$ であり、2 も従う。
+
+**Step 2（判定）.** 【主張：1 の条件は決定可能である】 状態を頂点とし、$p'\in\delta(p,a)$ となる文字 $a$ があるとき $p\to p'$ の辺を引いた有限の有向グラフを考える。$q\xrightarrow{u}p$ となる $u$ があることは $q$ から $p$ へ長さ $0$ 以上の道があること、$p\xrightarrow{v}p$ となる $v\neq\varepsilon$ があることは $p$ から $p$ へ長さ $1$ 以上の道があることで、どちらも高々 $|Q|$ 回の段階で到達可能な頂点の集合を広げていけば判定できる。
+
+**Step 3（3）.** 【主張：$uv^{\omega}\in L_{\omega}(A)$ は決定可能である】 $\{u\}$ と $\{v\}$ は正規言語なので、\ref{model:buchi-closure.1}・\ref[2]{model:buchi-closure.2} から $\{uv^{\omega}\}=\{u\}\{v\}^{\omega}$ を認識するビュッヒ・オートマトンが計算でき、\ref[3]{model:buchi-closure.3} から $L_{\omega}(A)\cap\{uv^{\omega}\}$ を認識するものが計算できる。これが空でないことと $uv^{\omega}\in L_{\omega}(A)$ は同値で、1 で判定できる。
+:::
+
+## 決定性のビュッヒ・オートマトン {#model:sec-ba-deterministic}
+
+::: proposition 決定性のビュッヒ・オートマトンは弱い {#model:deterministic-buchi-weaker keywords="deterministic Büchi automata recognize fewer languages than nondeterministic ones: finitely many a's" index="決定性ビュッヒ・オートマトン|けっていせいびゅっひおーとまとん"}
+$\Sigma=\{a,b\}$ とする。$a$ を有限回しか含まない ω 語全体 $L_{\mathrm{fin}}$ はビュッヒ認識可能だが、決定性のビュッヒ・オートマトンでは認識できない。一方、その補集合（$a$ を無限回含む ω 語全体）は決定性のビュッヒ・オートマトンで認識できる。
+:::
+
+::: proof
+認識可能性と補集合の主張は \ref{model:sec-ba-definition} の例である。$L_{\mathrm{fin}}$ を認識する決定性の $A=(Q,\Sigma,\delta,\{q_{0}\},F)$ があったとし、$\delta(q,c)=\{\hat{\delta}(q,c)\}$ と書いて $\hat{\delta}$ を文字列に延ばす。決定性なので、ω 語 $w$ 上の計算はただ一つで、時刻 $j$ の状態は $\hat{\delta}(q_{0},w[0,j))$ である。
+
+**Step 1.** 【主張：正の整数 $n_{1},n_{2},\dots$ を、$x_{k}\defeq b^{n_{1}}ab^{n_{2}}a\cdots ab^{n_{k}}$ が $\hat{\delta}(q_{0},x_{k})\in F$ を満たすように選べる】 $x_{k-1}ab^{\omega}\in L_{\mathrm{fin}}$（$k=1$ では $b^{\omega}$）なので、その計算は時刻 $|x_{k-1}a|$ より後に $F$ を訪れる。その最初の時刻を $|x_{k-1}a|+n_{k}$ とすればよい（$n_{k}\ge1$。$k=1$ では時刻 $n_{1}\ge1$）。各 $n_{k}$ は最小のものとして一意に定まる。
+
+**Step 2.** 【主張：矛盾する】 $w\defeq b^{n_{1}}ab^{n_{2}}ab^{n_{3}}\cdots$ の計算は、時刻 $|x_{k}|$ に状態 $\hat{\delta}(q_{0},x_{k})\in F$ にあるので、$F$ を無限回訪れ、$w\in L_{\omega}(A)=L_{\mathrm{fin}}$ となる。しかし $w$ は $a$ を無限回含む。
+
+::: hypcheck
+- **決定性**：Step 1・2 で、$x_{k}$ の後の計算が $x_{k}$ までの計算の延長であること（計算の一意性）に使った。非決定性なら、$x_{k}ab^{\omega}$ ごとに別の計算を使ってよいので、Step 2 のように一つの計算にまとめられない。
+:::
+:::
+
+::: remark 補集合と部分集合構成 {#model:buchi-complement-difficulty}
+DFA では受理状態を入れ替えれば補集合が得られ（\ref{comp:dfa-boolean}）、NFA は部分集合構成で DFA に直せる（\ref{comp:nfa-dfa-equivalence}）。ビュッヒ・オートマトンでは、\ref{model:deterministic-buchi-weaker} から一般には決定性に直せず、決定性のものでも受理状態を入れ替えると「$F$ を無限回訪れない」ではなく「$Q\setminus F$ を無限回訪れる」になって補集合にならない。それでも、ビュッヒ認識可能な言語の補集合はビュッヒ認識可能である。その証明は次のページで、ラムゼーの定理を使って行う（\see{model:buchi-complement}）。
+:::
+
+## 問題 {#model:sec-ba-problems}
+
+::: problem {#model:prob-ba-ab-infinitely}
+$\Sigma=\{a,b\}$ とする。「部分文字列 $ab$ を無限回含む」ω 語全体を認識する決定性のビュッヒ・オートマトンを作れ。
+:::
+
+::: solution
+状態 $\{0,1,2\}$、$I=\{0\}$、$F=\{2\}$ とし、状態は「直前の文字が $a$ か」「直前に $ab$ を読み終えたか」を表す：$\delta(q,a)=\{1\}$（$q=0,1,2$）、$\delta(1,b)=\{2\}$、$\delta(0,b)=\delta(2,b)=\{0\}$。時刻 $j+1$ の状態が $2$ であることと $w[j-1,j+1)=ab$ は同値である（帰納法：状態 $1$ は直前の文字が $a$ のときに限る）。ゆえに $2$ を無限回訪れることと $ab$ を無限回含むことは同値である。
+:::
+
+::: problem {#model:prob-ba-regular-form}
+\ref{model:sec-ba-definition} の例 2 のオートマトンについて、\ref{model:buchi-omega-regular-form} の Step 3 の表示 $\bigcup U_{q,p}V_{p}^{\omega}$ を具体的に求めよ。
+:::
+
+::: solution
+$I=\{0\}$, $F=\{1\}$ なので、表示は $U_{0,1}V_{1}^{\omega}$ の一項である。$0\xrightarrow{u}1$ となるのは、$u$ が $b$ で終わる場合（状態 $0$ にとどまりつつ最後の $b$ で $1$ に移る、または途中で $1$ に移って以後 $b$ だけを読む）なので、$U_{0,1}=\Sigma^{\ast}b$ である。$1\xrightarrow{v}1$ となる空でない $v$ は $b$ だけからなる文字列なので、$V_{1}=b^{+}$ である。ゆえに $L_{\mathrm{fin}}=\Sigma^{\ast}b\,(b^{+})^{\omega}=\Sigma^{\ast}b^{\omega}$ である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 開始状態を集合 $I$ にしたのは、和や連接の構成を簡単にするためで、新しい開始状態を一つ加えれば $|I|=1$ にできる（新しい状態 $s$ から、$I$ の状態と同じ遷移をする）。
+
+**変形と一般化.** 受理条件を変えたものとして、無限回訪れる状態の集合がある族に属することを条件とするミュラー・オートマトンがある。R. McNaughton, *Testing and generating infinite sequences by a finite automaton*, Information and Control 9 (1966), 521–530 は、非決定性のビュッヒ・オートマトンと決定性のミュラー・オートマトンが同じ言語を認識することを示したとされ（書誌と主張の要旨を検索で確かめた。本文は読んでいない。2026-12-22 確認）、S. Safra, *On the complexity of ω-automata*, FOCS 1988, 319–327 はその決定化を効率よく行う構成を与えたとされる（同上）。本サイトではこれらの決定化を使わず、次のページで補集合を直接作る。
+
+**高い視点から.** 有限オートマトンの受理は「最後にどこにいるか」で決まるが、無限語には最後がない。ビュッヒの受理条件は、それを「無限回どこを訪れるか」に置き換えたものである。比喩で言えば、終わりのない旅の評価を「到着地」ではなく「何度でも戻ってくる場所」で行うのである。この置き換えのために、有限の場合の部分集合構成のような単純な決定化はできなくなる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

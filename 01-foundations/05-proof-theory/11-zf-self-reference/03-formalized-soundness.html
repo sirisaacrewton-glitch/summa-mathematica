@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>形式化された健全性定理 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/05-proof-theory/11-zf-self-reference/03-formalized-soundness.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 形式化された健全性定理 {#pt:page-zf-soundness keywords="formalized soundness theorem in ZF, CON(X), set models are consistent, reflexivity, consistency of finite fragments, Feferman's example, choice of the representing formula, Kunen exercise IV.36"}
+
+前のページで集合の構造についての充足関係を $\ZF$ の中で定義した（\ref{pt:zf-tarski-conditions}）。本ページでは、算術化の系列の導出の述語（\ref{pt:derivation-lines}）を $\ZF$ の中で読み、**形式化された健全性定理**「集合のモデルをもつ文の集合からは矛盾が導出できない」を $\ZF$ で証明する（\tref{pt:zf-soundness}）。
+
+その応用を二つ述べる。一つは、$\ZF$ を含む再帰的な理論 $S$ が、自分の公理の**各有限部分**の無矛盾性を証明すること（\ref{pt:zf-finite-fragments}）。反映定理と二つの真理概念の一致（\tref{pt:zf-two-truths}）から従う。もう一つは、公理の集合を表す論理式 $\chi_{S}$ を「妥当でない」ものに選ぶと、$\ZF$ が「$\ZF$ は無矛盾である」を証明してしまう例である（\ref{pt:feferman-zf}。Kunen 第 IV 章演習 36、算術ではフェファーマンの例）。次々ページで示す集合論の第二不完全性定理（\see{pt:zf-con-unprovable}）が、$\chi_{S}$ の選び方に依存することを示す。
+
+## 記法と定義の確認 {#pt:sec-zfsd-notation}
+
+::: notation
+- 導出の行の列、$\mathrm{Just}$ の選言肢 $R_{1},\dots,R_{8}$、$\mathrm{Line}$, $\mathrm{Deriv}$, $\mathrm{Pf}_{T}$, $\mathrm{Bew}_{T}$ は \ref{pt:derivation-lines}、公理の述語の条件（取りこぼさない・余分を含まない）は \ref{pt:axiom-predicate}、証明可能性述語の正しさは \tref{pt:bew-correct}、無矛盾性を表す文 $\mathrm{Con}_{T}$ は \ref{pt:consistency-sentence} のとおり。
+- $\ZF$ の中の構文（\ref{pt:zf-internal-syntax}）、$\mathrm{FmE}$（\ref{pt:fme}）、構文の基本事実（\ref{pt:zf-syntax-facts}）、集合の構造と充足関係（\ref{pt:zf-set-structure}, \ref{pt:zf-tarski-conditions}）、一致補題（\ref{pt:zf-coincidence}）、代入補題（\ref{pt:zf-substitution}）、\ref{pt:zf-two-truths} は前のページのとおり。
+- $S^{+}$ と $\mathrm{tr}$ は \ref{pt:zf-plus}, \ref{pt:omega-relativization}、$\ZF$ での表現可能性は \ref{pt:zf-representability} のとおり。反映定理は \tref{set:reflection} とその系 \ref{set:reflection-axioms}、$R(\beta)$ は累積階層の段である。
+- **層**：「$\ZF$ の中で」の主張と、メタ理論の主張を区別する。$\ZF$ の中で $\{A\}$ は有限列のコード $A$ の項全体の集合（$\omega$ の有限部分集合）である。
+- **選択公理**：使わない。
+:::
+
+## ZF の中の導出と無矛盾性 {#pt:sec-zfsd-derivations}
+
+::: definition ZF の中の導出と CON {#pt:zf-con keywords="formalized derivability, CON(X), formalized consistency statement" index="CON(X)（形式化された無矛盾性）|こんえっくす"}
+$\ZF$ の中で、$X\subseteq\omega$ と $x\in\omega$ について、$y\in\mathrm{Deriv}$（\ref{pt:derivation-lines} の $\mathrm{Deriv}$ の $\omega$ への相対化）で、最後の行が $(A,(x,w))$ の形で $\{A\}\subseteq X$ となるものを **$X$ からの $x$ の導出**といい、それが存在することを $X\vdash x$ と書く。$X\vdash1$（$1=\Godel{\bot}$）でないことを $\mathrm{CON}(X)$ と書く。
+:::
+
+::: intuition
+集合論の中で「公理の集合 $X$ から番号 $x$ の式が導ける」と「$X$ から矛盾が導けない」を、算術化で作った導出の表の定義をそのまま使って述べたものである。$X$ は集合なので、無限個の公理を一度に扱える。
+:::
+
+理論 $T$ とその公理の述語 $\mathrm{Ax}_{T}$ について、$\ZF$ の中で $X_{T}\defeq\{x\in\omega\mid\mathrm{Ax}_{T}^{\omega}(x)\}$ とおく。$\mathrm{Pf}_{T}$ の定義で $T$ が現れるのは最後の連言肢 $\forall i<\mathrm{lh}(A)\,\mathrm{Ax}_{T}(A_{i})$ だけなので、
+$$
+\ZF\vdash\forall x\in\omega\,\bigl(X_{T}\vdash x\leftrightarrow\mathrm{Bew}_{T}^{\omega}(x)\bigr),\qquad\ZF\vdash\mathrm{CON}(X_{T})\leftrightarrow\mathrm{tr}(\mathrm{Con}_{T})
+$$
+である（どちらも定義を展開すると同じ論理式になる）。
+
+::: definition 再帰的な理論と標準の表現 {#pt:recursive-theory-representation keywords="recursive theory, standard representing formula, the constant for S" index="再帰的な理論|さいきてきなりろん, 標準の表現（公理の述語）|ひょうじゅんのひょうげん"}
+集合論の文の集合 $S$ のコードの集合 $R_{S}\defeq\{\Godel{\sigma}\mid\sigma\in S\}$ が決定可能であるとき、$S$ は**再帰的**であるという。このとき、\ref{comp:decidable-representable.1} の Σ 論理式 $\varphi_{R_{S}}$ を使って
+$$
+\chi_{S}(x)\defeq\varphi_{R_{S}}(x)\wedge\mathrm{FmE}(x)\wedge\mathrm{Sent}(x)
+$$
+を $S$ の**標準の表現**と呼び、$\ZF$ の中で $\Godel{S}\defeq X_{\chi_{S}}=\{x\in\omega\mid\chi_{S}^{\omega}(x)\}$ とおく。さらに $\chi_{S^{+}}(x)\defeq\chi_{S}(x)\vee x=\Godel{\mathrm{D}_{0}}\vee x=\Godel{\mathrm{D}_{S}}\vee x=\Godel{\mathrm{D}_{+}}\vee x=\Godel{\mathrm{D}_{\cdot}}$ とし、$\Godel{S^{+}}\defeq X_{\chi_{S^{+}}}$ とおく。$\mathrm{CON}(\Godel{S})$ を **$S$ の無矛盾性を表す集合論の文**と呼ぶ。
+:::
+
+::: intuition
+メタ理論で「計算で判定できる」公理の集合 $S$ を、集合論の中の一つの集合 $\Godel{S}$ として名指すための約束である。名指し方（論理式 $\chi_{S}$）は一つに固定しておく。後で見るとおり、名指し方を変えると $\mathrm{CON}(\Godel{S})$ の性質が変わりうる（\ref{pt:feferman-zf}）。
+:::
+
+標準の表現は次の性質をもつ。
+- (R1) $\chi_{S}$ と $\chi_{S^{+}}$ は Σ 論理式で、それぞれ $S$ と $S^{+}$ の公理を $\mathcal{N}$ でちょうど定める（\ref{pt:axiom-predicate}。$R_{S}$ の元は集合論の文のコードなので $\mathrm{FmE}$ と $\mathrm{Sent}$ を満たす）。とくに算術の系列の条件 (A1)・(A2)（\ref{pt:sec-second-notation}）を満たす。
+- (R2) 各 $m$ について、$m\in R_{S}$ なら $\ZF\vdash\chi_{S}^{\omega}(m)$、$m\notin R_{S}$ なら $\ZF\vdash\neg\chi_{S}^{\omega}(m)$。前者は三つの連言肢がすべて真な Σ 文であることから、後者は $\ZF\vdash\neg\varphi_{R_{S}}^{\omega}(m)$ から従う（\ref{pt:zf-representability.1}, \ref{pt:zf-representability.2}）。
+- (R3) $\ZF\vdash\Godel{S}\subseteq\mathrm{FmE}\cap\mathrm{Sent}$（定義による）。
+
+$\ZF$ 自身は再帰的である。実際、$\ZF$ の公理は \ref{set:zfc} の 0, 1, 2, 4, 5, 7, 8 の有限個の文と、分出と置換の図式の例である。$n$ が分出の図式の例のコードであることは、「ある $p,u,y,z<n$ について、$p\in\mathrm{FmE}$、$u,y,z$ は変数で、$y$ は $p$ に自由に現れず、$n$ は $p,u,y,z$ から計算可能な関数（$\mathrm{all},\mathrm{imp},\mathrm{cl}$ などの合成）で作った例のコードに等しい」と書け、有界な探索と決定可能な関係（\ref{pt:syntax-correct.3}）の組み合わせなので決定可能である。置換の図式も同様である。
+
+## 形式化された健全性定理 {#pt:sec-zfsd-soundness}
+
+::: theorem 形式化された健全性定理 {#pt:zf-soundness keywords="formalized soundness theorem, a set with a model is consistent, provable in ZF" index="形式化された健全性定理|けいしきかされたけんぜんせいていり" refname="形式化された健全性定理"}
+$\ZF$ の中で、$\mathfrak{M}$ を集合の構造、$y$ を導出の行の列とし、その第 $k$ 行を $(A_{k},(\varphi_{k},w_{k}))$ とする。すべての $k<\mathrm{lh}(y)$ とすべての $s\in M^{\omega}$ について、$\{A_{k}\}$ のすべての元 $a$ で $\mathfrak{M}\models a[s]$ なら、$\mathfrak{M}\models\varphi_{k}[s]$ である。
+
+したがって $\ZF$ の中で、$X\subseteq\mathrm{Sent}$ について $\mathfrak{M}\models X$ かつ $X\vdash x$ なら $\mathfrak{M}\models x[s]$（すべての $s$）であり、とくに $\mathfrak{M}\models X$ なら $\mathrm{CON}(X)$ である。
+:::
+
+::: intuition
+集合であるモデルの中で公理が真なら、導出の各行は（その行の仮定のもとで）真である。だからモデルのある公理の集合からは矛盾が導けない。教科書の健全性定理（\tref{logic:soundness}）を、集合論の中で、無限個の公理や、番号でしか書けない「超準的な」導出も含めて一度に証明したものである。
+:::
+
+::: proof
+$\ZF$ の中で、$k$ についての累積帰納法で示す。$\mathrm{Line}^{\omega}(y,k)$ から、$y_{k}=\ell=(A,(\varphi,w))$ と、$d>0$ のとき前提の行 $\ell'=y_{k-d}=(A',(\varphi',w'))$、$d'>0$ のとき $\ell''=y_{k-d'}=(A'',(\varphi'',w''))$ があって、$\mathrm{Just}^{\omega}(\ell,\ell',\ell'',d,d')$ が成り立つ。$k-d,k-d'<k$ なので、前提の行には帰納法の仮定が使える。$\mathrm{Just}$ の定義から $\varphi$ と $A$ の各項は論理式であり、$R_{1},\dots,R_{8}$ のどれかが成り立つ。$s$ が $\{A\}$ のすべての元を満たすとする。
+
+**Step 1.** 【主張：仮定・$\to$I・$\to$E・RAA の場合】 $R_{1}$（仮定）では $\varphi\in\{A\}$ なので $\mathfrak{M}\models\varphi[s]$。$R_{2}$（$\to$I）では $\varphi=\mathrm{imp}(\chi,\varphi')$、$\{A\}=\{A'\}\setminus\{\chi\}$ である。$\mathfrak{M}\models\chi[s]$ なら $s$ は $\{A'\}$ のすべての元を満たし、帰納法の仮定から $\mathfrak{M}\models\varphi'[s]$ なので、\ref{pt:zf-tarski-conditions.4} より $\mathfrak{M}\models\varphi[s]$。$R_{3}$（$\to$E）では $\{A\}=\{A'\}\cup\{A''\}$ なので、帰納法の仮定から $\mathfrak{M}\models\mathrm{imp}(\varphi'',\varphi)[s]$ と $\mathfrak{M}\models\varphi''[s]$ が成り立ち、\ref{pt:zf-tarski-conditions.4} より $\mathfrak{M}\models\varphi[s]$。$R_{4}$（RAA）では $\varphi'=1$、$\{A\}=\{A'\}\setminus\{\mathrm{neg}(\varphi)\}$ である。$\mathfrak{M}\models\varphi[s]$ でないとすると、\ref{pt:zf-tarski-conditions.2}, \ref{pt:zf-tarski-conditions.4} より $\mathfrak{M}\models\mathrm{neg}(\varphi)[s]$ となり、$s$ は $\{A'\}$ を満たすので帰納法の仮定から $\mathfrak{M}\models1[s]$ となって矛盾する。
+
+**Step 2.** 【主張：$\forall$I の場合】 $R_{5}$ では $\varphi=\mathrm{all}(x,\varphi')$、$\{A\}=\{A'\}$ で、$x$ は $\{A'\}$ のどの元にも自由に現れない。$d\in M$ とすると、$s[x\mapsto d]$ は $s$ と $\{A'\}$ の各元の自由変数で一致するので、\ref{pt:zf-coincidence.2} から $\{A'\}$ のすべての元を満たす。帰納法の仮定から $\mathfrak{M}\models\varphi'[s[x\mapsto d]]$ であり、$d$ は任意なので \ref{pt:zf-tarski-conditions.5} より $\mathfrak{M}\models\varphi[s]$。
+
+**Step 3.** 【主張：$\forall$E の場合】 $R_{6}$ では $\varphi'=\mathrm{all}(x,\psi)$、$\mathrm{Sbl}(t,x,\psi)$、$\varphi=\mathrm{sub}(\psi,x,t)$、$\{A\}=\{A'\}$ である。帰納法の仮定と \ref{pt:zf-tarski-conditions.5} から $\mathfrak{M}\models\psi[s[x\mapsto e]]$（$e\defeq\mathrm{Val}_{\mathfrak{M}}(t,s)$）であり、代入補題 \tref{pt:zf-substitution} の 2 から $\mathfrak{M}\models\varphi[s]$。
+
+**Step 4.** 【主張：$=$I・$=$E の場合】 $R_{7}$ では $\varphi=\mathrm{eq}(t,t)$ で、\ref{pt:zf-tarski-conditions.3} から真である。$R_{8}$ では $\varphi'=\mathrm{eq}(u,t)$、$\varphi''=\mathrm{sub}(\psi,x,u)$、$\mathrm{Sbl}(u,x,\psi)$、$\mathrm{Sbl}(t,x,\psi)$、$\varphi=\mathrm{sub}(\psi,x,t)$、$\{A\}=\{A'\}\cup\{A''\}$ である。帰納法の仮定から $\mathrm{Val}_{\mathfrak{M}}(u,s)=\mathrm{Val}_{\mathfrak{M}}(t,s)\eqdef e$ と $\mathfrak{M}\models\mathrm{sub}(\psi,x,u)[s]$ が成り立つ。代入補題を二回使うと、後者は $\mathfrak{M}\models\psi[s[x\mapsto e]]$、さらに $\mathfrak{M}\models\mathrm{sub}(\psi,x,t)[s]$ と同値である。
+
+後半：$X\vdash x$ の導出の最後の行の仮定は $X$ の元で、$\mathfrak{M}\models X$ なのでどの $s$ も満たす。よって $\mathfrak{M}\models x[s]$ である。$x=1$ とすると \ref{pt:zf-tarski-conditions.2} に反するので、$\mathrm{CON}(X)$ である。
+
+::: hypcheck
+- **帰納法**：$\ZF$ の中の $\omega$ 上の累積帰納法を、「行 $k$ は（すべての $s$ について）正しい」という集合論の論理式（充足関係 $\mathrm{Sat}_{\mathfrak{M}}$ という集合を使って書ける）に使った。メタの帰納法ではないので、$y$ が超準的な長さの導出でも結論が得られる。
+- **一致補題**：Step 2 だけで使った（$\forall$I の変数の条件）。
+- **代入補題**：Step 3, 4 で使った。$\mathrm{Sbl}$ の条件はそのためにある。
+- **選択公理**：使っていない。
+:::
+:::
+
+::: corollary 集合のモデルと定理 {#pt:zf-model-theorems keywords="theorems hold in set models, formalized D1 for set models"}
+1. $\ZF$ の中で、$X\subseteq\mathrm{FmE}\cap\mathrm{Sent}$ と集合論の言語の構造 $\langle M,E\rangle$ について、$\langle M,E\rangle\models X$ なら $\mathrm{CON}(X)$。
+2. $T$ を理論、$\mathrm{Ax}_{T}$ を $T$ の公理を取りこぼさない Σ 論理式とする（たとえば標準の表現 $\chi_{S}$, $\chi_{S^{+}}$）。$\mathcal{L}_{\mathrm{ar}}$ の文 $\theta$ について $T\vdash\theta$ なら、$\ZF\vdash X_{T}\vdash\Godel{\theta}$ であり、したがって
+$$
+\ZF\vdash\forall\mathfrak{M}\,\bigl(\mathfrak{M}\models X_{T}\to\theta^{\mathfrak{M}}\bigr)
+$$
+である。とくに $S$ が再帰的な集合論の文の集合で、集合論の文 $\theta$ について $S\vdash\theta$ なら、$\ZF\vdash\forall\langle M,E\rangle\,\bigl(\langle M,E\rangle\models\Godel{S}\to\theta^{M,E}\bigr)$。
+:::
+
+::: proof
+1：$a\in M$ を一つとると、\ref{pt:zf-coincidence.3} から $(M,a,\mathrm{id}_{M},\pi,\pi,E)\models X$ なので、\tref{pt:zf-soundness} を使えばよい。2：\ref{pt:bew-correct.1} から $\mathcal{N}\models\mathrm{Bew}_{T}(\Godel{\theta})$ であり、$\mathrm{Ax}_{T}$ が Σ なので $\mathrm{Bew}_{T}(\Godel{\theta})$ は真な Σ 文である（\ref{pt:bew-sigma}）。\ref{pt:zf-representability.1} から $\ZF\vdash\mathrm{Bew}_{T}^{\omega}(\Godel{\theta})$、すなわち $\ZF\vdash X_{T}\vdash\Godel{\theta}$ であり、\tref{pt:zf-soundness} と \ref{pt:zf-two-truths} から結論が従う。集合論の場合は 1 と同じく $a\in M$ をとって集合の構造に帰着させる（$\Godel{S}\subseteq\mathrm{FmE}$ は (R3)）。
+:::
+
+## 有限部分の無矛盾性 {#pt:sec-zfsd-fragments}
+
+$\ZF$ の中で、$X\subseteq\omega$ と $n\in\omega$ について $X\restr{n}\defeq\{x\in X\mid x<n\}$ とおく。
+
+::: theorem 有限部分の無矛盾性 {#pt:zf-finite-fragments keywords="ZF proves the consistency of each finite fragment, reflexivity of ZF" index="反射的な理論|はんしゃてきなりろん, 有限部分の無矛盾性|ゆうげんぶぶんのむむじゅんせい" refname="有限部分の無矛盾性の証明"}
+$S$ を $\ZF$ を含む再帰的な集合論の文の集合とし、$\Godel{S}$ は標準の表現で定める。各自然数 $n$ について
+$$
+S\vdash\exists\beta>0\;\bigl(\langle R(\beta),\in\rangle\models\Godel{S}\restr{n}\bigr),\qquad\text{したがって}\qquad S\vdash\mathrm{CON}(\Godel{S}\restr{n})
+$$
+である（$\langle R(\beta),\in\rangle$ は $E={\in}\cap R(\beta)^{2}$ の構造）。
+:::
+
+::: intuition
+集合論は、自分の公理のうち番号が $n$ 未満のもの（有限個）については、それらをすべて満たす集合 $R(\beta)$ を見つけられ、したがってそれらが矛盾しないことを証明できる。$n$ はメタ理論の具体的な数でなければならない。
+:::
+
+::: proof
+**Step 1.** 【主張：$S$ は $\Godel{S}\restr{n}$ を具体的に知っている】（メタ理論）$\Godel{\psi}<n$ となる $\psi\in S$ は有限個で、それを $\psi_{1},\dots,\psi_{k}$ とする（$k=0$ もありうる）。\ref{pt:zf-representability.3} から $\ZF\vdash\forall y\in\omega\,(y<n\leftrightarrow y=0\vee\cdots\vee y=n-1)$ であり、(R2) から各 $m<n$ について $\ZF$ は $\chi_{S}^{\omega}(m)$ か $\neg\chi_{S}^{\omega}(m)$ を、$m\in R_{S}$ かどうかに応じて証明する。よって $\ZF\vdash\Godel{S}\restr{n}=\{\Godel{\psi_{1}},\dots,\Godel{\psi_{k}}\}$。
+
+**Step 2.** 【主張：$S\vdash\exists\beta>0\,\bigwedge_{i}\psi_{i}^{R(\beta)}$】（メタ理論）\ref{set:reflection-axioms} を $\psi_{1},\dots,\psi_{k}$（$S$ の公理）に使い、$\alpha\defeq0$ とすればよい。
+
+**Step 3.** 【主張：結論】（$S$ の中で）Step 2 の $\beta$ をとる。$\beta>0$ なので $\varnothing\in R(\beta)$ で、$R(\beta)\neq\varnothing$ である。二つの真理概念の一致 \tref{pt:zf-two-truths} を各 $\psi_{i}$ に使うと、$\psi_{i}^{R(\beta)}$ から $\langle R(\beta),\in\rangle\models\Godel{\psi_{i}}$ が従う（$\psi_{i}^{R(\beta)}$ は $\psi_{i}^{M,E}$ の $M=R(\beta)$, $E={\in}\cap R(\beta)^{2}$ の場合と同値である）。Step 1 と合わせて $\langle R(\beta),\in\rangle\models\Godel{S}\restr{n}$ である。$\Godel{S}\restr{n}\subseteq\mathrm{FmE}\cap\mathrm{Sent}$（(R3)）なので、\ref{pt:zf-model-theorems.1} から $\mathrm{CON}(\Godel{S}\restr{n})$ である。
+
+::: hypcheck
+- **$S\supseteq\ZF$**：Step 2 の反映定理と、Step 3 の $\ZF$ の中の議論に使った。
+- **$S$ が再帰的で $\chi_{S}$ が標準の表現**：Step 1 の (R2) に使った。$\chi_{S}$ が Σ であることだけでは、$m\notin R_{S}$ について $\ZF\vdash\neg\chi_{S}^{\omega}(m)$ とは限らない。
+- **$n$ が具体的な数**：Step 1, 2 はメタの $k$ 個の文についての議論である。$S\vdash\forall n\in\omega\,\mathrm{CON}(\Godel{S}\restr{n})$ は、$S$ が無矛盾なら成り立たない（\ref{pt:zf-con-fragments-uniform} と \see{pt:zf-con-unprovable}）。
+:::
+:::
+
+このように、$T$ を含む理論が $T$ の各有限部分の無矛盾性を証明するとき、$T$ は**反射的**（reflexive）であるという。$\PA$ が反射的であることはモストフスキ（1952）によるとされ、$\ZF$ と $\PA$ がこの性質をもつことは広く知られた事実として扱われている（いずれも二次資料による。原典は確かめていない）。
+
+::: proposition 一様な形との関係 {#pt:zf-con-fragments-uniform keywords="CON of all finite fragments is equivalent to CON"}
+$\ZF$ の中で、$X\subseteq\omega$ について、$\mathrm{CON}(X)$ と「すべての $n\in\omega$ について $\mathrm{CON}(X\restr{n})$」は同値である。
+:::
+
+::: proof
+$X\restr{n}\subseteq X$ なので、$X\restr{n}$ からの導出は $X$ からの導出であり、前者から後者が従う。逆に $X\vdash1$ とし、その導出の最後の行を $(A,(1,w))$ とする。$n\defeq1+\max\{A\}$（$\{A\}=\varnothing$ なら $n\defeq0$）とすると $\{A\}\subseteq X\restr{n}$ なので $X\restr{n}\vdash1$ である。
+:::
+
+## 公理の述語の選び方：フェファーマンの例 {#pt:sec-zfsd-feferman}
+
+$\mathrm{CON}(\Godel{S})$ は、$S$ を名指す論理式 $\chi_{S}$ に依存する。Kunen は第 IV 章 §10 で、第二不完全性定理を使うには「妥当な」$\chi_{S}$ を選ぶ必要があると注意し、演習 36 でその理由となる例を求めている。次の命題はその例で、算術ではフェファーマンの例（\ref{pt:second-weak-facts}）として知られる構成を集合論に移したものである。
+
+::: proposition 自分の無矛盾性を証明させる表現 {#pt:feferman-zf keywords="Feferman's example, ZF proves CON for a nonstandard representation of its axioms, Kunen exercise IV.36" index="フェファーマンの例（集合論）|ふぇふぁーまんのれいしゅうごうろん" refname="フェファーマンの例（ZF）"}
+$\chi\defeq\chi_{\ZF}$ を $\ZF$ の標準の表現とし、
+$$
+\chi^{\ast}(x)\defeq\chi(x)\wedge\mathrm{Con}_{x}
+$$
+とおく。ここで $\mathrm{Con}_{x}$ は、公理の述語を $\chi(z)\wedge z<S(x)$（$x$ をパラメータとする）とした $\mathrm{Con}$ の論理式で、$\ZF$ の中では $\mathrm{Con}_{x}^{\omega}$ は $\mathrm{CON}(\Godel{\ZF}\restr{(x+1)})$ と同値である。$\ZF$ の中で $X^{\ast}\defeq\{x\in\omega\mid\chi^{\ast\omega}(x)\}$ とおく。
+1. 各 $m$ について、$m$ が $\ZF$ の公理のコードなら $\ZF\vdash\chi^{\ast\omega}(m)$、そうでなければ $\ZF\vdash\neg\chi^{\ast\omega}(m)$。すなわち $\chi^{\ast}$ は $\ZF$ を（Kunen の意味で）表現する。
+2. $\ZF\vdash\mathrm{CON}(X^{\ast})$。
+:::
+
+::: intuition
+「$x$ は $\ZF$ の公理であり、しかも番号が $x$ 以下の公理たちは矛盾しない」という名簿で $\ZF$ を名指すと、名簿に載る具体的な公理は本物の $\ZF$ の公理と同じなのに、集合論は「この名簿は矛盾しない」を証明できる。矛盾の導出に使われる公理のうち番号が最大のものが、自分の手前までの無矛盾性を保証してしまうからである。
+:::
+
+::: proof
+**Step 1.** 【主張：1】（メタ理論）$m$ が $\ZF$ の公理のコードなら、(R2) から $\ZF\vdash\chi^{\omega}(m)$ であり、\ref{pt:zf-finite-fragments} を $n\defeq m+1$ に使うと $\ZF\vdash\mathrm{CON}(\Godel{\ZF}\restr{(m+1)})$ である。よって $\ZF\vdash\chi^{\ast\omega}(m)$。そうでなければ (R2) から $\ZF\vdash\neg\chi^{\omega}(m)$ なので $\ZF\vdash\neg\chi^{\ast\omega}(m)$。
+
+**Step 2.** 【主張：2】（$\ZF$ の中で）$X^{\ast}\vdash1$ と仮定し、導出の最後の行を $(A,(1,w))$ とする。$\{A\}=\varnothing$ なら、この導出は $\Godel{\ZF}\restr{1}$ からの導出でもあり、\ref{pt:zf-finite-fragments}（$n=1$）に反する。$\{A\}\neq\varnothing$ なら $m\defeq\max\{A\}\in X^{\ast}$ なので $\mathrm{CON}(\Godel{\ZF}\restr{(m+1)})$ である。一方 $\{A\}\subseteq X^{\ast}\subseteq\Godel{\ZF}$ で、その元はすべて $m$ 以下なので $\{A\}\subseteq\Godel{\ZF}\restr{(m+1)}$ であり、この導出は $\Godel{\ZF}\restr{(m+1)}\vdash1$ を与える。これは矛盾である。
+
+::: hypcheck
+- **反映定理（\ref{pt:zf-finite-fragments}）**：Step 1 と Step 2 の $\{A\}=\varnothing$ の場合に使った。
+- **$\chi^{\ast}$ が Σ でないこと**：$\mathrm{Con}_{x}$ は Π の条件なので、$\chi^{\ast}$ は (R1) の「Σ 論理式」を満たさない。そのため算術の第二不完全性定理の条件 (A1) が成り立たず、この命題は集合論の第二不完全性定理（\see{pt:zf-con-unprovable}）と矛盾しない。
+- **メタ理論での正しさ**：$\ZF$ が無矛盾なら、$\chi^{\ast}$ は $\mathcal{N}$ で $\ZF$ の公理をちょうど定める（すべての $\mathrm{Con}_{m}$ が真なので）。$\ZF$ が矛盾するなら、十分大きい公理で $\mathrm{Con}_{m}$ が偽になり、$\chi^{\ast}$ は余分を含まないが取りこぼす。1 はどちらの場合にも成り立つ。
+:::
+:::
+
+この例は、算術の系列の \ref{pt:second-weak-facts} の (d) と同じ構成である（フェファーマンの論文 "Arithmetization of metamathematics in a general setting", Fundamenta Mathematicae 49 (1960) の書誌は確認したが、本文は確かめていない）。「妥当な」$\chi_{S}$ とは、本系列では標準の表現（Σ で (R1)(R2) を満たすもの）のことである。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \tref{pt:zf-soundness} は $\ZF$ の公理をほとんど使わない（充足関係の存在のための冪集合と置換、帰納法のための分出）。$\mathfrak{M}\models X$ の $X$ が文の集合であることも、健全性の前半（行ごとの主張）には要らない。\ref{pt:zf-finite-fragments} は反映定理を使うので、置換公理の全体が本質的に効いている。
+
+**変形と一般化.** \ref{pt:zf-finite-fragments} の $R(\beta)$ は、反映定理が与える任意の集合で置き換えられる。$\ZFC$ を含む $S$ なら、レーヴェンハイム–スコーレムの議論で可算なモデルにとることもできる。\ref{pt:feferman-zf} の構成は $\ZF$ を含む任意の再帰的な理論 $S$ について同じように書ける（Step 1 で $S$ に対する \ref{pt:zf-finite-fragments} を使う）。
+
+**高い視点から.** 健全性は「真なものからは真なものしか出てこない」という保存則で、集合論の中ではモデル $\mathfrak{M}$ という容器の中で一行ずつ確かめられる。集合論は自分の公理を有限個ずつなら容器 $R(\beta)$ に入れて保存則を使えるが、全部を一度に入れる容器は見つけられない。フェファーマンの例は、名簿の書き方に細工をして、「全部」を「どの有限個も」にすり替えた手品である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

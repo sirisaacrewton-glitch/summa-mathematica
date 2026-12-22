@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>量化子消去と決定可能性 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/02-model-theory/07-decidable-theories/01-qe-decidability.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 量化子消去と決定可能性 {#model:page-qe-decidability keywords="decidable theory, effective quantifier elimination, complete recursively axiomatized theory is decidable, quantifier elimination plus recursive axioms gives an algorithm, Fourier-Motzkin elimination, ordered divisible abelian groups, decidability of ACF, undecidability of the ring of integers"}
+
+理論 $T$ が**決定可能**であるとは、文が $T$ の帰結かどうかをアルゴリズムで判定できることである。本ページでは、モデル理論の道具、とくに量化子消去（\ref{model:quantifier-elimination}）から決定可能性を引き出す一般的な方法を三つ用意する。(1) 量化子消去が手続きとして与えられ、量化子のない文の真偽が判定できれば、理論は決定可能である（\ref{model:effective-qe-decidable}）。(2) 完全で、公理の集合が決定可能な理論は決定可能である（\ref{model:complete-recursive-decidable}）。(3) 量化子消去をもつことがモデルの議論（\ref{model:qe-test}）で非構成的に示されていても、公理の集合が決定可能なら、量化子消去は自動的に手続きになる（\ref{model:qe-effective-from-axioms}）。例として、順序可除アーベル群の量化子消去をフーリエ–モツキンの消去法で手続きとして与え（\ref{model:doag-qe}）、代数的閉体の理論（完全でない）の決定可能性を示す（\ref{model:acf-decidable}）。最後に、対比として整数環の理論の決定不能性を、算術の決定不能性（\ref{comp:arithmetic-undecidable}）から導く（\ref{model:ring-z-undecidable}）。
+
+> 資料：本ページは特定の教科書の記述によらず、標準的な議論に従って組み立てた。
+
+## 記法と定義の確認 {#model:sec-qd-notation}
+
+::: notation
+- 言語・論理式・文・構造・充足は \ref{logic:page-semantics} のとおり。基本の記号は $\bot$, $\to$, $\forall$ で、$\neg,\wedge,\vee,\leftrightarrow,\exists$ は略記である（\ref{logic:abbreviation-semantics}）。$T$ のもとでの同値 $\varphi\sim_{T}\psi$、リテラル、量化子消去、選言標準形、一つの存在量化子への帰着は \ref{model:page-quantifier-elimination} のとおり。
+- 文の集合 $T$ の**帰結**を $\mathrm{Cn}(T)\defeq\{\sigma:\sigma\text{ は文で }T\models\sigma\}$、構造 $\mathcal{M}$ の理論を $\Th(\mathcal{M})\defeq\{\sigma:\mathcal{M}\models\sigma\}$ と書く。$\mathrm{Cn}(T)$ が**完全**であるとは、任意の文 $\sigma$ で $T\models\sigma$ または $T\models\neg\sigma$ となることをいう（\ref{logic:complete-theory}）。
+- 導出は自然演繹（\ref{logic:deduction-system}）で、完全性定理（\ref{logic:completeness}）と健全性定理（\ref{logic:soundness}）から $T\vdash\varphi\iff T\models\varphi$ である。
+- 決定可能・認識可能（帰納的可算）は \ref{comp:recognizable-decidable}、有限の対象の符号化は \ref{comp:encoding} のとおり。アルゴリズムは高水準の手順で述べ、チャーチ–チューリングの提唱（\ref{comp:church-turing}）によってチューリング機械で実現できるものとみなす。
+- **選択公理**：アルゴリズムの構成と、\ref{model:doag-qe}・\ref{model:ring-z-undecidable} では使わない。完全性定理は可算な言語に限れば $\ZF$ で示せる（\ref{logic:completeness-via-konig}）ので、計算可能な言語（下の定義により可算）についての \ref{model:consequences-recognizable} と、それを使う \ref{model:complete-recursive-decidable}・\ref{model:qe-effective-from-axioms} も $\ZF$ で示せる。\ref{model:acf-decidable} は \ref{model:acf-qe} を通じて選択公理を使う。
+:::
+
+## 決定可能な理論 {#model:sec-qd-definitions}
+
+::: definition 計算可能な言語 {#model:computable-language keywords="computable language, recursive signature" index="計算可能な言語|けいさんかのうなげんご"}
+言語 $\mathcal{L}$ が**計算可能**であるとは、各記号が固定した有限のアルファベット上の文字列として与えられ、文字列が $\mathcal{L}$ の記号であるかどうか、記号の種類（定数・関数・関係）と項数が、アルゴリズムで求められることをいう。
+:::
+
+::: intuition
+記号が無限個あってもよいが、「どれが記号で、何項の記号か」は機械で判定できる、という条件である。有限の言語はつねに計算可能である。合同を表す記号 $D_{2},D_{3},\dots$ を並べたプレスブルガー算術の言語（\see{model:presburger-language}）のように、規則的に並んだ無限個の記号も許す。
+:::
+
+計算可能な言語では、論理式は有限のアルファベット上の文字列である。文字列が項か・論理式か・文かの判定、自由変数の集合 $\mathrm{FV}(\varphi)$ の計算、代入 $\varphi[t/x]$ とその可能性の判定、選言標準形（\ref{model:qf-dnf}。真理値表による）への変換は、いずれも論理式の構成をたどる機械的な操作である。以下ではこれらを計算可能な操作として使う。
+
+::: definition 決定可能な理論と実効的な量化子消去 {#model:decidable-theory keywords="decidable theory, effective quantifier elimination" index="決定可能な理論|けっていかのうなりろん, 実効的な量化子消去|じっこうてきなりょうかしじょうきょ"}
+$\mathcal{L}$ を計算可能な言語、$T$ を $\mathcal{L}$ の文の集合とする。
+1. $\mathrm{Cn}(T)$ が決定可能な集合であるとき、$T$ は**決定可能**であるという。構造 $\mathcal{M}$ について、$\Th(\mathcal{M})$ が決定可能なとき $\Th(\mathcal{M})$ は決定可能であるという。
+2. 論理式 $\varphi$ を入力とし、量化子のない論理式 $\psi$ で $\mathrm{FV}(\psi)\subseteq\mathrm{FV}(\varphi)$ かつ $\varphi\sim_{T}\psi$ となるものを出力するアルゴリズムがあるとき、$T$ は**実効的な量化子消去**をもつという。
+:::
+
+::: intuition
+決定可能とは、「この文は理論から導けるか」に機械が必ず正しく答えることである。実効的な量化子消去とは、量化子を消した論理式が存在するだけでなく、それを機械が実際に計算できることである。
+:::
+
+::: lemma 一つの存在量化子への帰着（実効版） {#model:effective-qe-reduction keywords="effective reduction of quantifier elimination to one existential quantifier over a conjunction of literals"}
+$\mathcal{L}$ を計算可能な言語、$T$ を $\mathcal{L}$ の文の集合とする。リテラルの連言 $\chi$ と変数 $y$ を入力とし、量化子のない $\psi$ で $\mathrm{FV}(\psi)\subseteq\mathrm{FV}(\exists y\,\chi)$ かつ $\exists y\,\chi\sim_{T}\psi$ となるものを出力するアルゴリズムがあれば、$T$ は実効的な量化子消去をもつ。
+:::
+
+::: proof
+\ref{model:qe-reduction} の証明は論理式の構成に関する帰納法で、各段で行うことは次のどれかである：原子論理式をそのまま返す、$\alpha_{0}\to\beta_{0}$ を作る、$\neg\alpha_{0}$ を選言標準形 $\chi_{1}\vee\dots\vee\chi_{k}$（または $\bot,\top$）に直す、各 $\exists y\,\chi_{j}$ を仮定の手続きで量化子のない $\psi_{j}$ に直す、$\neg(\psi_{1}\vee\dots\vee\psi_{k})$ を作る。どの操作も計算可能なので、この帰納法は論理式の長さについての再帰的な手続きになり、入力 $\varphi$ に対して有限回の操作で止まって、\ref{model:qe-reduction} の証明が存在を示した $\psi$ を出力する。
+:::
+
+## 量化子消去から決定可能性へ {#model:sec-qd-qe}
+
+::: theorem 実効的な量化子消去による決定可能性 {#model:effective-qe-decidable keywords="effective quantifier elimination and decidability of quantifier-free sentences imply decidability" index="実効的な量化子消去による決定可能性|じっこうてきなりょうかしじょうきょによるけっていかのうせい"}
+$\mathcal{L}$ を計算可能な言語、$T$ を $\mathcal{L}$ の文の集合とし、$T$ は実効的な量化子消去をもつとする。
+1. 量化子のない文の集合 $\{\theta:\theta\text{ は量化子のない文で }T\models\theta\}$ が決定可能なら、$T$ は決定可能である。
+2. さらに、量化子のない文 $\theta$ のどれについても $T\models\theta$ または $T\models\neg\theta$ が成り立つなら、$\mathrm{Cn}(T)$ は完全である。
+:::
+
+::: intuition
+量化子を機械的に消せて、量化子のない文（定数どうしの比較のような簡単な文）の真偽を機械で判定できるなら、どんな文の真偽も判定できる。量化子のない文がすべて決まっていれば、理論は完全でもある。
+:::
+
+::: proof
+**1.** 文 $\sigma$ が与えられたら、量化子消去の手続きで量化子のない $\theta$ を求める。$\mathrm{FV}(\theta)\subseteq\mathrm{FV}(\sigma)=\varnothing$ なので $\theta$ は文であり、$\sigma\sim_{T}\theta$ から、$T$ のすべてのモデルで $\sigma$ と $\theta$ の真偽は一致する。ゆえに $T\models\sigma\iff T\models\theta$ であり、右辺を仮定の判定手続きで判定すればよい。
+
+**2.** 文 $\sigma$ に対し 1 と同じ $\theta$ をとる。仮定から $T\models\theta$ または $T\models\neg\theta$ であり、前者なら $T\models\sigma$、後者なら（$\neg\sigma\sim_{T}\neg\theta$ なので）$T\models\neg\sigma$ である。
+:::
+
+::: remark 定数記号のない言語 {#model:qe-no-constants}
+$\mathcal{L}$ が定数記号をもたなければ、変数のない項はないので、量化子のない文は $\bot$ から $\to$ で作った文だけであり、その真偽はどの構造でも同じで、真理値表で計算できる。したがって、定数記号のない言語でモデルをもつ理論が実効的な量化子消去をもてば、\ref{model:effective-qe-decidable} の 1・2 の仮定はともに満たされ、理論は完全で決定可能である。$\mathrm{DLO}$（\ref{model:dlo-qe}。その証明は消去の手順を具体的に与えている）がこの例である。
+:::
+
+## 完全で公理化された理論 {#model:sec-qd-complete}
+
+::: lemma 帰結の認識可能性 {#model:consequences-recognizable keywords="the set of consequences of a decidable set of axioms is recursively enumerable" index="帰結の認識可能性|きけつのにんしきかのうせい"}
+$\mathcal{L}$ を計算可能な言語、$T$ を $\mathcal{L}$ の文の決定可能な集合とする。このとき $\{\varphi:\varphi\text{ は論理式で }T\models\varphi\}$ は認識可能であり、とくに $\mathrm{Cn}(T)$ は認識可能である。
+:::
+
+::: proof
+**Step 1（導出の符号化）.** 【主張：文字列が「結論が $\varphi$ で未解消の仮定がすべて $T$ に属する導出」の符号であるかどうかは決定可能である】 導出（\ref{logic:deduction-system}）を、各節点に「結論の論理式・使った規則の名前・規則の付加情報（$=$E なら $\varphi,x,s,t$、$\forall$E なら $t$、$\to$I なら解消する $\varphi$）」を書いた有限の木として文字列に符号化する。与えられた文字列が木の符号であるかは構文の検査で判定でき、各節点で規則が正しく適用されているか（前提の結論の形、代入 $\varphi[t/x]$ の計算と代入可能性、固有変数条件「$x\notin\mathrm{FV}(\psi)$」）は、子の節点の情報とそれまでに計算した未解消の仮定の集合（有限集合）から判定できる。未解消の仮定の集合は葉から根へ規則の定める式で計算できる。最後に、根の結論が $\varphi$ であることと、未解消の仮定の各元（有限個）が $T$ に属すること（$T$ は決定可能）を確かめる。
+
+**Step 2（探索）.** 【主張：$T\models\varphi$ のときに限って止まって受理する手続きがある】 論理式 $\varphi$ が与えられたら、有限のアルファベット上の文字列を長さの順（同じ長さは辞書式）に一つずつとり、Step 1 の検査を行い、合格したものがあれば受理して止まる。$T\models\varphi$ なら完全性定理から $T\vdash\varphi$、すなわち結論が $\varphi$ で未解消の仮定が $T$ の有限部分集合に含まれる導出があり（\ref{logic:derivability}）、その符号は有限の順番で現れるので手続きは止まる。逆に止まれば、そのような導出があるので $T\vdash\varphi$ であり、健全性定理から $T\models\varphi$ である。
+
+::: hypcheck
+- **$T$ が決定可能**：Step 1 で未解消の仮定が $T$ に属するかを調べるのに使った。半決定可能（認識可能）でも、各文字列の検査を時間を区切って並行に進めれば同じ結論が得られるが、本ページでは使わない。
+- **$\mathcal{L}$ が計算可能**：Step 1 で文字列が論理式か、規則の適用が正しいかを判定するのに使った。
+- **完全性定理**：Step 2 で、帰結であれば導出が存在することに使った。
+:::
+:::
+
+::: theorem 完全で公理化された理論は決定可能 {#model:complete-recursive-decidable keywords="a complete theory with a decidable set of axioms in a computable language is decidable" index="完全で公理化された理論の決定可能性|かんぜんでこうりかされたりろんのけっていかのうせい"}
+$\mathcal{L}$ を計算可能な言語、$T$ を $\mathcal{L}$ の文の決定可能な集合とし、$\mathrm{Cn}(T)$ は完全であるとする。このとき $T$ は決定可能である。
+:::
+
+::: intuition
+公理を機械で書き出せて、どの文についても「それか、その否定」が導ける理論なら、導出を片端から調べていけば、いつか文かその否定の導出に行き当たる。それで真偽が決まる。
+:::
+
+::: proof
+**Step 1.** 【主張：$T$ がモデルをもたなければ $T$ は決定可能である】 このとき $\mathrm{Cn}(T)$ はすべての文からなり、文であるかどうかは判定できる。
+
+**Step 2.** 【主張：$T$ がモデルをもてば、文 $\sigma$ について $T\models\sigma$ と $T\models\neg\sigma$ はちょうど一方が成り立つ】 完全性からどちらかは成り立ち、モデル $\mathcal{M}$ で $\sigma$ と $\neg\sigma$ が同時に真になることはないので両方は成り立たない。
+
+**Step 3.** 【主張：$T$ がモデルをもてば $T$ は決定可能である】 文 $\sigma$ が与えられたら、\ref{model:consequences-recognizable} の手続きを $\sigma$ と $\neg\sigma$ について一歩ずつ交互に進める。Step 2 からどちらか一方がちょうど止まって受理するので、$\sigma$ の側が止まれば「属する」、$\neg\sigma$ の側が止まれば「属さない」と答える。
+
+$T$ がモデルをもつかどうかは $T$ ごとに決まった事実なので、Step 1 と Step 3 のどちらかの判定機が $\mathrm{Cn}(T)$ を決定する。
+
+::: hypcheck
+- **完全性**：Step 2・3 で、交互に進める二つの手続きのどちらかが止まることに使った。完全でなければ $\mathrm{Cn}(T)$ が認識可能であることしか言えない（決定不能な例は \ref{pt:q-essential-undecidability} の $\mathsf{Q}$）。
+- **公理の集合が決定可能**：\ref{model:consequences-recognizable} を使うために使った。公理が任意の集合なら、たとえば $\Th(\N,0,S,+,\cdot)$ 自身を公理とすれば完全だが決定不能である（\ref{comp:arithmetic-undecidable}）。
+- **判定機の存在の仕方**：$T$ がモデルをもつかどうかを判定する手続きは与えていない。決定可能性は「判定機が存在する」ことなので、場合ごとに判定機を示せば足りる。
+:::
+:::
+
+::: supplement
+**前提の弱め方.** 公理の集合は認識可能（帰納的可算）でよい。実際、認識可能な $T$ について、$T$ を枚挙して $k$ 番目の公理 $\tau_{k}$ を $\tau_{0}\wedge\dots\wedge\tau_{k}$ に取り替えた集合 $T'$ は $T$ と同じ帰結をもち、長さが増えていく順に並ぶので決定可能になる（クレイグの方法として知られている）。
+
+**以前の結果との関係.** 言語が算術の言語に含まれる場合は、算術化された導出を使って \see{model:complete-axiomatized-decidable} で同じことを示した。本ページの証明は、導出の検査が機械的であることをチャーチ–チューリングの提唱のもとで直接述べたものである。
+
+**高い視点から.** 完全性定理は「真であること」を「導出があること」という有限の証拠の存在に変え、帰結の集合を認識可能にする。完全な理論では否定の側も認識可能なので、二つの半分の判定を組み合わせて決定可能になる。認識可能な集合とその補集合がともに認識可能なら決定可能、という計算論の基本事実（\see{comp:prob-decidable-complement}）の、論理の側での現れである。
+:::
+
+## 量化子消去は手続きになる {#model:sec-qd-effective}
+
+::: theorem 公理化された理論の量化子消去は実効的 {#model:qe-effective-from-axioms keywords="quantifier elimination for a theory with a decidable set of axioms is effective" index="量化子消去の実効性|りょうかしじょうきょのじっこうせい"}
+$\mathcal{L}$ を計算可能な言語、$T$ を $\mathcal{L}$ の文の決定可能な集合とし、$T$ は量化子消去をもつとする。このとき $T$ は実効的な量化子消去をもつ。
+:::
+
+::: intuition
+量化子を消せることが、モデルの性質から存在だけ示されていても、公理を機械で書き出せる理論なら、候補の論理式と同値性の証明を片端から探せば、必ず消した形が見つかる。だから量化子消去は自動的にアルゴリズムになる。
+:::
+
+::: proof
+**Step 1.** 【主張：論理式 $\varphi,\psi$ の自由変数を $\vec{x}$ とすると、$\varphi\sim_{T}\psi\iff T\models\forall\vec{x}\,(\varphi\leftrightarrow\psi)$】 右辺は、$T$ の任意のモデルで任意の割り当てについて $\varphi$ と $\psi$ の真偽が一致することであり（$\forall$ と $\leftrightarrow$ の意味。\ref{logic:abbreviation-semantics}）、これは $\sim_{T}$ の定義そのものである。
+
+**Step 2.** 【主張：$\varphi$ から $\psi$ を計算する手続きがある】 論理式 $\varphi$ が与えられたら、量化子のない論理式で $\mathrm{FV}(\psi)\subseteq\mathrm{FV}(\varphi)$ となるもの $\psi_{0},\psi_{1},\dots$ を文字列の順に枚挙する（この条件は判定できる）。$n=0,1,2,\dots$ について、$k\le n$ の各 $\psi_{k}$ に対し、文 $\forall\vec{x}\,(\varphi\leftrightarrow\psi_{k})$ についての \ref{model:consequences-recognizable} の手続きを $n$ 歩だけ動かし、どれかが受理したらその $\psi_{k}$ を出力して止まる。
+
+**Step 3.** 【主張：Step 2 の手続きは止まり、出力は正しい】 量化子消去の仮定から、ある $\psi_{k}$ で $\varphi\sim_{T}\psi_{k}$ となり、Step 1 から $T\models\forall\vec{x}\,(\varphi\leftrightarrow\psi_{k})$ である。この文の受理は有限の歩数 $m$ で起こるので、$n\ge\max\{k,m\}$ の段までに手続きは止まる。止まったときの出力 $\psi_{k}$ は $T\models\forall\vec{x}\,(\varphi\leftrightarrow\psi_{k})$ を満たすので、Step 1 から $\varphi\sim_{T}\psi_{k}$ である。
+
+::: hypcheck
+- **量化子消去**：Step 3 で手続きが止まることに使った。
+- **公理の集合が決定可能**：\ref{model:consequences-recognizable} を Step 2 で使うために使った。
+- **並行に進めること**：一つの候補について認識の手続きを止まるまで動かすと、同値でない候補で永久に止まらないことがある。Step 2 で歩数を区切って全候補を少しずつ進めたのはそのためである。
+:::
+:::
+
+::: supplement
+**効率.** この手続きは証明の全探索で、実用にならない。実際の量化子消去は、\ref{model:doag-qe} や \see{model:presburger-qe} のように、消去の手順を直接与えて行う。
+
+**高い視点から.** 「存在を示しただけの証明から、アルゴリズムが自動的に得られる」という現象は、帰結の集合が認識可能であることの帰結である。比喩で言えば、宝が埋まっていることさえ分かっていれば、地図がなくても畑を順に掘り返せばいつかは見つかる。
+:::
+
+## 例：順序可除アーベル群 {#model:sec-qd-doag}
+
+::: definition 順序可除アーベル群の理論 {#model:doag keywords="theory of nontrivial ordered divisible abelian groups, DOAG" index="順序可除アーベル群|じゅんじょかじょあーべるぐん"}
+言語 $\mathcal{L}_{\mathrm{og}}\defeq\{0,+,-,<\}$ の理論 $\mathrm{DOAG}$ を次の文からなるものとする。$nx$ は $x+\dots+x$（$n$ 個）の略記、$0x\defeq0$ とする。
+1. アーベル群の公理（$0$ は単位元、$-x$ は逆元）。
+2. $<$ は狭義の全順序で、$\forall x\,\forall y\,\forall z\,(x<y\to x+z<y+z)$。
+3. 各 $n\ge1$ について $\forall x\,\exists y\,(ny=x)$（可除性）。
+4. $\exists x\,\neg\,x=0$（自明でない）。
+
+$(\mathbb{Q},0,+,-,<)$ と $(\R,0,+,-,<)$ は $\mathrm{DOAG}$ のモデルである。公理の集合は決定可能である。
+:::
+
+::: intuition
+有理数や実数の足し算と大小のように、順序と両立する足し算をもち、どの元も $2$ でも $3$ でも割り切れる（割った結果がある）構造の公理である。
+:::
+
+::: lemma 順序可除アーベル群の基本性質 {#model:doag-basic}
+$\mathrm{DOAG}$ の任意のモデル $G$ と元 $a,b\in G$、整数 $n\ge1$ について次が成り立つ。
+1. $a<b\iff na<nb$、また $na=nb\iff a=b$。
+2. $a<b$ なら $a<c<b$ となる $c\in G$ がある。また $G$ に最大元も最小元もない。
+3. 変数 $x_{1},\dots,x_{m}$ の $\mathcal{L}_{\mathrm{og}}$ の項 $t$ に対し、整数 $k_{1},\dots,k_{m}$ が計算でき、すべての $G$ と割り当てで $t=k_{1}x_{1}+\dots+k_{m}x_{m}$ となる（$k<0$ の $kx$ は $(-k)(-x)$ の意味）。
+:::
+
+::: proof
+**1.** $a<b$ なら、公理 2 を繰り返して $a+a<a+b<b+b$ などから $na<nb$ を得る（$n$ についての帰納法：$na<nb$ なら $na+a<nb+a<nb+b$）。逆に $na<nb$ で $a<b$ でなければ、全順序から $b<a$ か $a=b$ であり、それぞれ $nb<na$ か $na=nb$ となって $na<nb$ と矛盾する。後半は、$a\neq b$ なら $a<b$ か $b<a$ で、前半から $na\neq nb$ となることから従う。
+
+**2.** 可除性から $2c=a+b$ となる $c$ をとる。$a<b$ から $2a=a+a<a+b<b+b=2b$ なので $2a<2c<2b$ であり、1 から $a<c<b$ である。公理 4 の $x\neq0$ について、$0<x$ か $0<-x$（$x<0$ の両辺に $-x$ を足す）なので、正の元 $e$ がある。任意の $a$ について $a<a+e$ かつ $a-e<a$ なので、最大元も最小元もない。
+
+**3.** 項の構成に関する帰納法。変数と $0$ は明らかで、$t+s$、$-t$ は係数を足し、符号を変えればよい（アーベル群の公理による）。この計算は項をたどる機械的な操作である。
+:::
+
+::: theorem フーリエ–モツキンの消去法 {#model:doag-qe keywords="Fourier-Motzkin elimination, effective quantifier elimination for ordered divisible abelian groups" index="フーリエ–モツキンの消去法|ふーりえもつきんのしょうきょほう, 順序可除アーベル群の量化子消去|じゅんじょかじょあーべるぐんのりょうかしじょうきょ"}
+$\mathrm{DOAG}$ は実効的な量化子消去をもつ。
+:::
+
+::: intuition
+一次不等式の連立系 $a_{i}<y<b_{j}$ に解 $y$ があるのは、どの下からの限界もどの上からの限界より小さいときに限る。係数をそろえてこの判定を繰り返せば、一次の条件から変数を一つずつ消せる。
+:::
+
+::: proof
+\ref{model:effective-qe-reduction} により、リテラルの連言 $\chi$ と変数 $y$ から、$\exists y\,\chi$ と $\mathrm{DOAG}$ のもとで同値な量化子のない論理式を計算すればよい。
+
+**Step 1（否定と係数の整理）.** 【主張：$\exists y\,\chi$ は、「$y$ を含まない量化子のない論理式」と「$\exists y\,\chi'$（$\chi'$ は $ky=u$, $ky<u$, $u<ky$（$k\ge1$、$u$ は $y$ を含まない項）の形の原子論理式の連言）」の連言の選言と同値で、それは計算できる】 全順序から $\neg\,t<s\sim_{\mathrm{DOAG}}(s<t\vee t=s)$、$\neg\,t=s\sim_{\mathrm{DOAG}}(t<s\vee s<t)$、$\neg\bot\sim\top$ である。これで否定を除き、選言を $\exists$ の外に出す（\ref{model:qe-tidy}）。各原子論理式 $t=s$, $t<s$ は、\ref{model:doag-basic.3} で $t-s=ky+u$（$k\in\Z$、$u$ は $y$ を含まない項）と書いて、$ky+u=0$ または $ky+u<0$ と同値になる（公理 2 で両辺に $-s$ を足す）。$k=0$ のものは $y$ を含まないので外に出す。$k<0$ なら $-k$ に取り替えて向きを変え（$ky+u<0\iff u<(-k)y$）、$k>0$ なら $ky<-u$ とする。等式も同様である。$\bot$ を含む連言は $\bot$ と同値である。
+
+**Step 2（係数を 1 にする）.** 【主張：$\exists y\,\chi'\sim_{\mathrm{DOAG}}\exists z\,\chi''$。ここで $\chi''$ は $z=u$, $z<u$, $u<z$ の形の原子論理式の連言で、計算できる】 $\chi'$ に現れる係数 $k$ の最小公倍数を $K$ とし、$ky\mathrel{\square}u$（$\square$ は $=,<,>$）を $Ky\mathrel{\square}(K/k)u$ に取り替える。\ref{model:doag-basic.1} から同値である。こうして得た連言の $Ky$ を新しい変数 $z$ に置き換えたものを $\chi''$ とする。$\exists y\,\chi'$ が成り立てば $z\defeq Ky$ が $\chi''$ を満たす。逆に $z$ が $\chi''$ を満たせば、可除性から $Ky=z$ となる $y$ があり、$y$ が $\chi'$ を満たす。
+
+**Step 3（等式がある場合）.** 【主張：$\chi''$ が連言肢 $z=u$ をもてば、$\exists z\,\chi''\sim\chi''[u/z]$】 証拠の $z$ は $u$ の値に等しいので、意味論的代入補題（\ref{logic:semantic-substitution}）から従う（\ref{model:dlo-qe} の Step 3 と同じ）。
+
+**Step 4（不等式だけの場合）.** 【主張：$\chi''=\bigwedge_{i\in I}a_{i}<z\wedge\bigwedge_{j\in J}z<b_{j}$ なら、$\exists z\,\chi''\sim_{\mathrm{DOAG}}\bigwedge_{i\in I,\,j\in J}a_{i}<b_{j}$（右辺は $I$ か $J$ が空なら $\top$）】 ⇒：証拠 $z$ について $a_{i}<z<b_{j}$ なので推移律から $a_{i}<b_{j}$ である。⇐：$I,J$ がともに空でなければ、有限個の値の最大 $a\defeq\max_{i}a_{i}$ と最小 $b\defeq\min_{j}b_{j}$ について仮定から $a<b$ であり、\ref{model:doag-basic.2} から $a<z<b$ となる $z$ がとれる。$J$ が空なら $a$ より大きい元（最大元がない）、$I$ が空なら $b$ より小さい元、両方空なら任意の元が証拠になる。
+
+各段の取り替えは計算可能で、自由変数は増えない。
+
+::: hypcheck
+- **可除性**：Step 2 で $z=Ky$ を解くのと、Step 4 で間の元をとる（\ref{model:doag-basic.2}）のに使った。外すと $(\Z,0,+,-,<)$ がモデルになり、$\exists y\,(2y=x)$ は偶数を定めるが、量化子のない論理式で定まる集合は有限個の点と区間の和（\ref{model:doag-basic.3} から一次の条件のブール結合）で偶数の集合にならない。
+- **全順序と群の順序の両立**：Step 1 で否定を除くのと、Step 2 の係数の掛け替え（\ref{model:doag-basic.1}）に使った。
+- **自明でないこと**：Step 4 で $I$ か $J$ が空の場合に、最大元・最小元がないことを使った。一点の群 $\{0\}$ では $\exists z\,(0<z)$ が偽である。
+:::
+:::
+
+::: corollary 順序可除アーベル群の理論の完全性と決定可能性 {#model:doag-complete keywords="DOAG is complete and decidable, Th(Q,+,<)=Th(R,+,<) is decidable" index="順序可除アーベル群の理論の決定可能性|じゅんじょかじょあーべるぐんのりろんのけっていかのうせい"}
+$\mathrm{Cn}(\mathrm{DOAG})$ は完全で決定可能であり、$\Th(\mathbb{Q},0,+,-,<)=\Th(\R,0,+,-,<)=\mathrm{Cn}(\mathrm{DOAG})$ である。
+:::
+
+::: proof
+変数のない項は $0$ から $+,-$ で作られ、\ref{model:doag-basic.3} からどのモデルでも $0$ に等しい。ゆえに量化子のない文の原子論理式は $\bot$, $t=s$（つねに真）, $t<s$（$0<0$ なのでつねに偽）のどれかで、真偽はモデルによらず計算できる。\ref{model:doag-qe} と \ref{model:effective-qe-decidable} の 1・2 から、$\mathrm{Cn}(\mathrm{DOAG})$ は決定可能で完全である。$\mathbb{Q}$, $\R$ はモデルなので、完全性からそれらの理論は $\mathrm{Cn}(\mathrm{DOAG})$ に等しい。
+:::
+
+## 例：代数的閉体（完全でない理論） {#model:sec-qd-acf}
+
+::: theorem 代数的閉体の理論の決定可能性 {#model:acf-decidable keywords="ACF and each ACF_p are decidable" index="代数的閉体の理論の決定可能性|だいすうてきへいたいのりろんのけっていかのうせい"}
+（AC）$\mathrm{ACF}$（\ref{model:acf}）は決定可能である。また、$p$ が素数または $0$ のとき、$\mathrm{ACF}_{p}$ は決定可能である。
+:::
+
+::: intuition
+代数的閉体についての主張が、すべての代数的閉体で正しいかどうかは機械で判定できる。標数によって答えが変わる主張もあるが、調べるべき標数は有限個に絞れる。
+:::
+
+::: proof
+**Step 1.** 【主張：$\mathrm{ACF}$ は実効的な量化子消去をもつ】 $\mathcal{L}_{\mathrm{ring}}$ は有限で、$\mathrm{ACF}$ の公理（体の公理と、各次数 $n$ の多項式の根の存在の文）の集合は決定可能である。\ref{model:acf-qe} から量化子消去をもつので、\ref{model:qe-effective-from-axioms} から実効的である。
+
+**Step 2.** 【主張：量化子のない文 $\theta$ について $\mathrm{ACF}\models\theta$ かどうかは決定可能である】 \ref{model:terms-polynomials} から、$\theta$ の各原子論理式は整数 $m$ についての $m\cdot1=0$ と同値で、$m$ は計算できる。$\theta$ に現れる $0$ でない $m$ の素因数全体を $P$（有限集合）とする。標数 $q$ の体で $m\cdot1=0$ が成り立つことは、$q>0$ なら $q\mid m$、$q=0$ なら $m=0$ と同値である。素数 $q\notin P$ について、標数 $q$ と標数 $0$ で各原子論理式の真偽は一致する（$m=0$ ならどちらでも真、$m\neq0$ ならどちらでも偽）。各標数の代数的閉体は存在し（素体の代数閉包）、$\theta$ の真偽は標数だけで決まるので、$\mathrm{ACF}\models\theta$ は「$\theta$ が標数 $0$ と標数 $q\in P$ のすべてで真」と同値で、これは有限個の真理値の計算で判定できる。
+
+**Step 3.** 【主張：結論】 Step 1・2 と \ref{model:effective-qe-decidable} の 1 から $\mathrm{ACF}$ は決定可能である。$\mathrm{ACF}_{p}$ では Step 2 の代わりに標数 $p$ での真偽だけを計算すればよく（$\mathrm{ACF}_{p}$ の公理も決定可能で、量化子消去は $\mathrm{ACF}$ のものがそのまま使える）、同じ定理から決定可能である。
+
+::: hypcheck
+- **量化子消去**：Step 1 で使った。$\mathrm{ACF}$ の量化子消去は \ref{model:qe-test} によって非構成的に示したもので、そこから手続きを得るのに公理の決定可能性を使った。
+- **$\mathrm{ACF}$ は完全でない**：$\mathrm{ACF}$ は $2\cdot1=0$ もその否定も導かない。それでも量化子のない文の帰結が判定できるので決定可能である。\ref{model:complete-recursive-decidable} は使えない場面で、\ref{model:effective-qe-decidable} の 1 だけを使った。
+:::
+:::
+
+## 対比：決定不能な理論 {#model:sec-qd-undecidable}
+
+自然数の加法と乗法の理論 $\Th(\N,0,S,+,\cdot)$ は決定不能である（\ref{comp:arithmetic-undecidable}）。さらに、$\mathsf{Q}$ を含む無矛盾な算術の理論はどれも決定不能である（\ref{pt:q-essential-undecidability}）。乗法をもつ自然な構造の多くは、自然数をその中に定義できることから決定不能になる。整数環の場合を示す。
+
+::: theorem 整数環の理論の決定不能性 {#model:ring-z-undecidable keywords="the theory of the ring of integers is undecidable, via Lagrange's four square theorem" index="整数環の理論の決定不能性|せいすうかんのりろんのけっていふのうせい"}
+$\Th(\Z,0,1,+,-,\cdot)$ は決定可能でない。
+:::
+
+::: intuition
+整数の中で「自然数であること」は「四つの平方数の和であること」として書ける。これで自然数についての主張を整数についての主張に機械的に翻訳でき、整数の理論が判定できれば自然数の算術も判定できてしまう。
+:::
+
+::: proof
+**Step 1（自然数の定義）.** 【主張：$\mathrm{Nat}(x)\defeq\exists a\,\exists b\,\exists c\,\exists d\,(x=a\cdot a+b\cdot b+c\cdot c+d\cdot d)$ は $\Z$ の中でちょうど $\N$ を定める】 平方数は $0$ 以上なので、4 平方和は $0$ 以上である。逆に $0$ 以上の整数は \ref{nt:lagrange-four-squares.2} から 4 平方和である。
+
+**Step 2（翻訳）.** 【主張：$\{0,S,+,\cdot\}$ の論理式 $\varphi$ を $\mathcal{L}_{\mathrm{ring}}$ の論理式 $\varphi^{\ast}$ に移す計算可能な翻訳で、$\N$ に値をとる割り当て $v$ について $(\N,0,S,+,\cdot),v\models\varphi\iff(\Z,0,1,+,-,\cdot),v\models\varphi^{\ast}$ となるものがある】 項 $t$ の翻訳 $t^{\ast}$ は $S(s)$ を $s^{\ast}+1$ に置き換えたものとし、原子論理式 $t=s$ は $t^{\ast}=s^{\ast}$、$\bot$ はそのまま、$\to$ は成分ごと、$\forall x\,\psi$ は $\forall x\,(\mathrm{Nat}(x)\to\psi^{\ast})$ に移す。$\N$ は $\Z$ の中で $0$ を含み、$x\mapsto x+1$, $+$, $\cdot$ で閉じているので、$\N$ に値をとる割り当てでの項 $t$ の値は $\N$ での $t$ の値と $\Z$ での $t^{\ast}$ の値で一致する（項の構成に関する帰納法）。原子論理式と $\to$ は値の一致から、$\forall$ は Step 1（$\Z$ の中の $\mathrm{Nat}$ を満たす元はちょうど $\N$ の元）と帰納法の仮定から従う。
+
+**Step 3（帰着）.** 【主張：$\Th(\Z,0,1,+,-,\cdot)$ が決定可能なら $\Th(\N,0,S,+,\cdot)$ も決定可能である】 文 $\sigma$ について、Step 2 から $\N\models\sigma\iff\Z\models\sigma^{\ast}$ であり（文の真偽は割り当てによらない）、$\sigma\mapsto\sigma^{\ast}$ は計算可能である。よって $\Z$ の理論の判定機に $\sigma^{\ast}$ を渡せば $\N$ の理論が判定できる。これは \ref{comp:arithmetic-undecidable} に反する。
+
+::: hypcheck
+- **乗法**：Step 1 で $\N$ を定義するのに使った。乗法のない $\Th(\Z,0,1,+,-,<)$ は決定可能である（\see{model:presburger-complete}）。
+- **ラグランジュの 4 平方定理**：Step 1 で、$0$ 以上の整数がすべて $\mathrm{Nat}$ を満たすことに使った。3 平方和では $7$ などが表せないので、同じ定義はできない。
+- **翻訳の計算可能性**：Step 3 で写像による帰着（\ref{comp:mapping-reducible}）にするのに使った。
+:::
+:::
+
+::: fact ジュリア・ロビンソンの定理 {#model:robinson-rationals keywords="Julia Robinson: the integers are definable in the field of rationals; the theory of fields is undecidable" index="ジュリア・ロビンソンの定理|じゅりあろびんそんのていり, 体の理論の決定不能性|たいのりろんのけっていふのうせい"}
+有理数体 $(\mathbb{Q},0,1,+,-,\cdot)$ の中で $\Z$ は一階の論理式で定義でき、したがって $\Th(\mathbb{Q},0,1,+,-,\cdot)$ は決定不能である。また、体の理論（体の公理の帰結の全体）も決定不能である。ここでは証明しない。
+:::
+
+## 問題 {#model:sec-qd-problems}
+
+::: problem {#model:prob-qd-dlo-qe-effective}
+\ref{model:doag-qe} の手順で、論理式 $\exists y\,(x_{1}<2y\wedge 3y<x_{2})$ と $\mathrm{DOAG}$ のもとで同値な量化子のない論理式を求めよ。
+:::
+
+::: solution
+係数の最小公倍数は $K=6$ で、$x_{1}<2y$ は $3x_{1}<6y$、$3y<x_{2}$ は $6y<2x_{2}$ と同値である（\ref{model:doag-basic.1}）。$z=6y$ とおくと、可除性から $\exists y$ と $\exists z$ は同値で、$\exists z\,(3x_{1}<z\wedge z<2x_{2})$ を得る。Step 4 から、これは $3x_{1}<2x_{2}$ と同値である。
+:::
+
+::: problem {#model:prob-qd-finite-structure}
+有限構造 $\mathcal{M}$（言語は有限）の理論 $\Th(\mathcal{M})$ は決定可能であることを示せ。
+:::
+
+::: solution
+$\mathcal{M}$ の領域を $\{m_{1},\dots,m_{N}\}$ とし、各記号の解釈の表（有限）を手続きに書き込んでおく。文 $\sigma$ の真偽は、量化子 $\forall x\,\psi$ を「$x$ に $m_{1},\dots,m_{N}$ を割り当てたすべての場合に $\psi$ が真」として、論理式の構成に沿って再帰的に計算できる。各段は有限回の場合分けなので、計算は止まる。表は $\mathcal{M}$ ごとに固定された有限の情報なので、判定機は存在する（表をどう求めるかは問わない）。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 本ページの一般論（\ref{model:effective-qe-decidable}・\ref{model:complete-recursive-decidable}・\ref{model:qe-effective-from-axioms}）は、言語が計算可能で公理の集合が決定可能であることだけを使い、理論の内容は使わない。\ref{model:qe-test} で使った選択公理も、手続きの構成には入らない（手続きは証明の探索なので、量化子消去が成り立つという事実だけを使う）。
+
+**変形と一般化.** \ref{model:robinson-rationals} は J. Robinson, *Definability and decision problems in arithmetic*, J. Symbolic Logic 14 (1949), 98–114 による（書誌と内容の要旨を検索で確かめた。論文の本文は読んでいない。2026-12-22 確認）。
+
+同じ「体」でも、代数的閉体（\ref{model:acf-decidable}）と実閉体（\see{model:rcf-decidable-effective}）の理論は決定可能で、有理数体の理論は決定不能である。違いは、量化子消去によって定義可能集合が「有限個の点と区間」のような単純なものに限られるか（実閉体では $\Z$ は定義できない。\see{model:prob-rq-z-not-definable}）、それとも $\N$ のような離散的で無限な集合が定義できて算術が入り込むか、にある。
+
+**高い視点から.** 決定可能性の証明は「量化子を消す」か「完全な公理系を見つける」かのどちらかで、決定不能性の証明は「算術を書き込む」ことである。比喩で言えば、構造の中に自然数の掛け算という「計算機」を組み立てられるかどうかが、その理論が機械で解けるかどうかの分かれ目になる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
