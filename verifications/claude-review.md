@@ -1595,3 +1595,30 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 05-geometry-topology/03-algebraic-geometry/01-varieties/03-projective-varieties.html ― 2026-12-22 ― 選択公理の判定：ag:irreducible-decomposition の 2 を通じた DC を追記
 - 05-geometry-topology/03-algebraic-geometry/02-schemes/07-divisors.html ― 2026-12-22 ― 選択公理の判定：ag:irreducible-decomposition の 2 を通じた DC を追記
 - 01-foundations/02-model-theory/03-ultraproducts/03-ax-grothendieck.html ― 2026-12-22 ― 選択公理の判定：可算体の代数閉包は具体的な構成で選択公理を避けられる旨に訂正
+- 01-foundations/03-computation/03-advanced-computability/03-analytical-hierarchy.html ― 2026-12-22 ― 選択公理の判定：comp:quantifier-absorption に項目 5（計算可能な R について ∀x∃g∀y R ⇒ ∃h∀x∀y R(x,(h)_x,y) を ZF で、最左の証人）を追加。4 の標準形を最小値スコーレム関数で 3 を使わずに証明し直し、n=1 の閉包性を 5 経由で ZF に。CC は n≥2 の Σ¹ₙ の ∀x（Π¹ₙ の ∃x）だけに残る。記法の AC 行・hypcheck・補足を更新。問題 prob-wo-rec の解答の「従属選択」を N 上の最小値に修正。
+- 01-foundations/03-computation/03-advanced-computability/04-boundedness.html ― 2026-12-22 ― 選択公理の判定：AC 行と spector-boundedness・boundedness-sigma11-trees の hypcheck を ZF に。
+- 01-foundations/03-computation/03-advanced-computability/05-pi11-prewellordering.html ― 2026-12-22 ― 選択公理の判定：メタレベルを ZF に、AC 行とcomp:pi11-number-uniformization の閉包性の hypcheckを更新。
+- 01-foundations/03-computation/03-advanced-computability/06-hyperarithmetic.html ― 2026-12-22 ― 選択公理の判定：メタレベルを ZF に、AC 行と Step 0/4 の hypcheck を更新。
+- 01-foundations/02-model-theory/01-elementary-extensions/05-ef-games.html ― 2026-12-22 ― 選択公理の判定：「受け手が勝つ」を応手の存在による帰納的定義に改め（\ref{model:ef-game}）、注意 model:ef-strategy-remark（写像としての必勝戦略との関係。写像を作る向きだけ AC）、補題 model:ef-win-basic（勝つ局面は部分同型・m≤n でも勝つ）、補題 model:ef-back-and-forth（往復系による判定）を追加。model:ef-theorem の証明を Step 1–3 に書き直して ZF。linear-order-game と問題の解答を往復系の形に。記法の AC 行・hypcheck を更新。
+- 01-foundations/02-model-theory/05-linear-orders/04-ef-linear-orders.html ― 2026-12-22 ― 選択公理の判定：体系を ZF に。合成定理 (2) の証明を往復系 𝓘_m（添字ゲームで勝つ＋各成分ゲームで勝つ）で書き直し、系 (2)(3)・split-game・攻め手の二分戦略・ζ の解答を帰納的定義／往復系で書き直して ZF。AC 行・hypcheck（合成定理・ω^n の n 同値）を更新。
+- 01-foundations/04-set-theory/10-descriptive-set-theory/07-games-determinacy.html ― 2026-12-22 ― 選択公理の判定：補題 set:no-winning-extension（戦略を選ぶ。他ページからの参照なし）を削除し、補題 set:open-game-rank（開集合の勝ち局面 W_α を超限再帰で定め、階数を付ける。ZF）に置き換え。set:gale-stewart の証明を「階数を下げる最小の手／W の外に留まる最小の手」で書き直し、Y の整列順序の固定だけが AC（Y=ℕ なら ZF）。AC 行・hypcheck を更新。
+- 04-analysis/02-complex-analysis/03-global/04-riemann-mapping.html ― 2026-12-22 ― 選択公理の判定：写像定理の証明を ZF に書き直し（新しい補題 cx:koebe-transform「ケーベの変換」を追加。上限に近づく列を可算選択で選ぶ代わりに、ケーベの変換の反復で列を具体的に作り、評価 s·δ(f) ≤ |f'(z0)| で最大化列であることを示す。取りこぼした点は辞書式最小元）。記法の AC 行、定理と単連結性の言い換えの hypcheck、導入文を更新。補足に「ケーベの列そのものの収束」を追加。
+- 04-analysis/07-functional-analysis/01-banach-hilbert/06-exercises.html ― 2026-12-22 ― 選択公理の判定：fa:ex-bc-2 の解答を、一様有界性原理の引用から、c0 の稠密な点列（成分が有理数の有限台の列）と top:baire-dense-sequence による直接の議論に変更して ZF に。記法の AC 行を更新（ex-bc-1, ex-bc-3 は閉グラフ定理経由で DC のまま）。
+- 04-analysis/02-complex-analysis/03-global/07-exercises.html ― 2026-12-22 ― 選択公理の判定：写像定理を避ける旨の但し書きを削除し、引用先（cx:simply-connected-equivalents・cx:riemann-mapping）も ZF と明記
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/03-schoenflies.html ― 2026-12-22 ― 選択公理の判定：CC（写像定理経由）→ ZF
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/04-tame-arcs.html ― 2026-12-22 ― 選択公理の判定：CC（mfd:schoenflies 経由）→ ZF
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/05-plane-graphs.html ― 2026-12-22 ― 選択公理の判定：CC（mfd:tame-arc 等経由）→ ZF
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/06-rado.html ― 2026-12-22 ― 選択公理の判定：CC（mfd:tame-graph 経由）→ ZF
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/07-polygon-schemes.html ― 2026-12-22 ― 選択公理の判定：mfd:surface-one-word の CC（ラドー経由）→ ZF
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/08-classification-surfaces.html ― 2026-12-22 ― 選択公理の判定：存在部分の CC（mfd:surface-one-word 経由）→ ZF
+- 07-combinatorics/02-graph-theory/03-planarity/01-plane-graphs.html ― 2026-12-22 ― 選択公理の判定：CC（mfd:tame-graph 経由）→ ZF
+- 07-combinatorics/02-graph-theory/03-planarity/02-face-boundaries.html ― 2026-12-22 ― 選択公理の判定：CC（mfd:prob-gr-theta・graph:edge-sides 経由）→ ZF
+- 07-combinatorics/02-graph-theory/03-planarity/03-kuratowski.html ― 2026-12-22 ― 選択公理の判定：CC（mfd:schoenflies 等経由）→ ZF
+- 07-combinatorics/02-graph-theory/03-planarity/04-duality.html ― 2026-12-22 ― 選択公理の判定：CC（mfd:tame-graph 等経由）→ ZF
+- 07-combinatorics/02-graph-theory/03-planarity/05-exercises.html ― 2026-12-22 ― 選択公理の判定：引用先の CC 依存の記述を削除 → ZF
+- 07-combinatorics/02-graph-theory/04-coloring/01-vertex-coloring.html ― 2026-12-22 ― 選択公理の判定：5 色定理の CC 依存（mfd:tame-graph 経由）を削除 → ZF
+- 07-combinatorics/02-graph-theory/04-coloring/02-edge-list-coloring.html ― 2026-12-22 ― 選択公理の判定：事実の注記「mfd:tame-graph が CC に依存」を「選択公理を使わない」に修正
+- 07-combinatorics/02-graph-theory/04-coloring/04-flows-coloring.html ― 2026-12-22 ― 選択公理の判定：同上
+- 07-combinatorics/02-graph-theory/04-coloring/05-four-colour.html ― 2026-12-22 ― 選択公理の判定：引用する平面グラフの結果の CC 依存を削除 → ZF
+- 07-combinatorics/02-graph-theory/04-coloring/06-exercises.html ― 2026-12-22 ― 選択公理の判定：graph:planar-edge-bound の CC 依存を削除 → ZF
+- 01-foundations/02-model-theory/05-linear-orders/05-decidability.html ― 2026-12-22 ― 選択公理の判定：受け手が勝つことの再帰的定義に合わせて ZF に
