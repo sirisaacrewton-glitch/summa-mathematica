@@ -320,7 +320,7 @@
 | EH12 | 06 L97 同 | アティヤ–シンガーの指数定理 | C | — | 正しい |
 | EH13 | 06 L192 スペクトル分解の補足 | ワイルの漸近公式 $N(\lambda)\sim(2\pi)^{-n}\omega_n\operatorname{vol}(M)\lambda^{n/2}$ | B | ミニマックス＋ディリクレ–ノイマンの挟み込み、またはトーラスとの比較、5p | 正しい **済（2026-12-22、ワイルの漸近公式（02-elliptic-hodge/15-weyl-law））** |
 | EH14 | 06 L192 同 | 等長でないのに同じスペクトルをもつ 16 次元平坦トーラス（ミルナー） | C／D | 偶ユニモジュラー格子 $E_8\oplus E_8$ と $D_{16}^+$ | 正しい |
-| ES1 | 07-spectral-examples L41 hypcheck | 補間で、すべての $s\ge0$ で $H^s$ ノルムが固有値の重みで表される | B | 複素補間、3p | 正しい。範囲の注記で A ではない |
+| ES1 | 07-spectral-examples L41 hypcheck | 補間で、すべての $s\ge0$ で $H^s$ ノルムが固有値の重みで表される | B | 複素補間、3p | 正しい。範囲の注記で A ではない **済（2026-12-22、gl:spectral-sobolev-real）** |
 | ES2 | 07 L138 球面調和関数の補足 | $S^n$ の固有値 $l(l+n-1)$、固有空間の次元 $\binom{n+l}{n}-\binom{n+l-2}{n}$ | B | $S^2$ の補題の一般化、2p | 正しい（確かめた） **済（2026-12-22、S^n の球面調和関数（17-spherical-harmonics-higher））** |
 | ES3 | 07 L185 補足 | リヒネロヴィッツ $\lambda_1\ge nK$、チーガーの不等式 $\lambda_1\ge h^2/4$ | B | ボホナーの公式 3p。チーガーは余面積が要り C 寄り | 正しい **済（2026-12-22、gl:lichnerowicz）** |
 | ES4 | 07 L210 本文（命題の後） | 平坦トーラスではホッジのラプラシアンは係数ごと、$\mathcal{H}^k$ は定数係数の形式 | B（解決済み） | **09-hodge-consequences の gl:torus-harmonic-forms で証明されている**。「ここでは証明しない」を \see{gl:torus-harmonic-forms} に替えるだけ | 正しい **済（2026-12-22、gl:torus-harmonic-forms への参照）** |
