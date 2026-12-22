@@ -478,11 +478,11 @@
 | CW1 | 06 | 有限 Δ 複体の実現は有限 CW | B | **済（2026-12-22、at:simplicial-singular-iso（Step 2） への参照）** |
 | CW2 | 06 | レンズ空間の胞体構造 | C | **済（2026-12-22、at:lens-cell-structure）** |
 | CW3 | 06 | 3 次元レンズ空間の分類 | C | **一部（2026-12-22、ホモトピー分類 at:lens-homotopy-classification。同相分類の必要性は p 素数で捩れの位相不変性（事実）による）** |
-| CW4 | 06 | 骨格フィルトレーションのスペクトル系列 | C |  |
+| CW4 | 06 | 骨格フィルトレーションのスペクトル系列 | C | **済（2026-12-22、at:serre-homology への参照）** |
 | CW5 | 06 | CP^n のハウスドルフ性 | A | **済（2026-11-14）** |
 | CT1 | 07 | 判定法の条件 3 | B | **済（2026-11-14）** |
-| CT2 | 07 | CW 複体の積と積位相（Dowker）/ CT3 B 1 の分割の hypcheck の例なし | C |  |
-| CT4 | 07 | CW 複体が距離化可能 ⇔ 局所有限 | C |  |
+| CT2 | 07 | CW 複体の積と積位相（Dowker）/ CT3 B 1 の分割の hypcheck の例なし | C | **済（2026-12-22、at:cw-k-space, at:two-stars, at:cw-product-not-cw）** |
+| CT4 | 07 | CW 複体が距離化可能 ⇔ 局所有限 | C | **済（2026-12-22、at:cw-locally-finite, at:finite-cw-metrizable, at:cw-metrizable-iff-locally-finite）** |
 | CT5 | 07 | ハワイの耳飾り | B | **済（2026-11-14）** |
 | CT6 | 07 |  | D |  |
 | CT7 | 07 |  | D |  |
@@ -490,14 +490,14 @@
 | SS2 | 09 | 自由な鎖複体の擬同型は鎖ホモトピー同値 | C | **済（2026-12-22、ha:dc-k-proj-hom への参照）** |
 | SS3 | 09 |  | D |  |
 | SS4 | 09 | 凸多面体の表面は S^2 | B | **済（2026-12-22、ldt:convex-ball への参照）** |
-| SS5 | 09 | 実現と Sing の随伴 | C |  |
+| SS5 | 09 | 実現と Sing の随伴 | C | **済（2026-12-22、X\）** |
 | SS6 | 09 | 半単体的集合で d_μ が分解によらない（一言の理由のみ） | B | 一言の理由のみ（半単体的恒等式の標準形） **済（2026-12-22、at:delta-face-composite）** |
 | AP1 | 10 | L0 を細分しない相対版 | C |  |
 | AP2 | 10 | CW 対の π_k(X,A)=0 | C | **済（2026-12-22、既に参照あり（以前の作業） への参照）** |
-| AP3 | 10 | 横断性 | C |  |
+| AP3 | 10 | 横断性 | C | **一部（2026-12-22、mfd:sard）** |
 | AP4 | 10 |  | D |  |
 | SM1 | 11 | 閉多様体で [M,S^n]≅Z | C | **済（2026-12-22、at:ob-hopf-classification, at:poincare-duality, at:uct-cohomology への参照）** |
-| SM2 | 11 | 向き付け不可能なら mod 2 | C | |
+| SM2 | 11 | 向き付け不可能なら mod 2 | C | **済（2026-12-22、at:local-homology-coefficients, at:nonorientable-top-homology, at:nonorientable-torsion, a）** |
 | SM3 | 11 | π_n(S^n)≅Z | C | **済（2026-12-22、既に参照あり（以前の作業） への参照）** |
 | SM4 | 11 | ホップ写像・π3(S2) | C | **済（2026-12-22、既に参照あり（以前の作業） への参照）** |
 | SM5 | 11 | ポントリャーギン–トム | C |  |
@@ -514,7 +514,7 @@
 | AX9 | 12 |  | D |  |
 | UI1 | 13 | ミルナー完全列 | C | **済（2026-12-22、at:milnor-sequence）** |
 | UI2 | 13 | 通常のコホモロジーで lim^1 が消える（理由は本文）/ UI3 C 望遠鏡とホモトピー余極限 | B | **済（2026-12-22、at:milnor-sequence, at:cohomology-skeleton-iso, at:cohomology-comparison-infinite, at:coth）** |
-| UI4 | 13 | 有限加法性では一意性が保証されない | C |  |
+| UI4 | 13 | 有限加法性では一意性が保証されない | C | **済（2026-12-22、at:finite-additivity-counterexample）** |
 | UI5 | 13 |  | D |  |
 | KU1 | 14 | AW 写像とシャッフル写像を θ,ψ に | B | **済（2026-12-22、at:shuffle-map, at:shuffle-chain-map（新しい節 at:sec-ku-shuffle））** |
 | KU2 | 14 | プリズム作用素は q=1 のシャッフル写像 | B | **済（2026-12-22、at:prism-is-shuffle）** |
@@ -526,7 +526,7 @@
 | MC2 | 15 | 閉曲面の分類（fact、at:three-manifold-complex Step 3 が依存）/ MC3 C 正則 CW 複体の三角形分割 | C | 多様体の系列の mfd:classification-surfaces で証明（別系列。\see で案内） **済（2026-12-22、— への参照）** |
 | MC4 | 15 | ダンス帽子は可縮 | B | **済（2026-12-22、at:homotopic-attaching-maps, at:dunce-hat-contractible）** |
 | MC5 | 15 | ポアンカレのホモロジー球面 | C |  |
-| MC6 | 15 | ΣP は多様体でない | C |  |
+| MC6 | 15 | ΣP は多様体でない | C | **一部（2026-12-22、at:suspension-point-not-manifold）** |
 | MC7 | 15 | 二重懸垂定理 | C |  |
 | MC8 | 15 | 三角形分割の可能性 | C |  |
 | MC9 | 15 | 多様体の CW 構造 | C |  |
@@ -619,7 +619,7 @@
 | # | ページ | 主張 | 区分 | 状態 |
 |---|---|---|---|---|
 | BS1 | 01 | ゴールドブラット–トマソン | C | **一部（2026-12-22、必要性の向き logic:modal-definable-necessary を証明、十分性は主張のみ）** |
-| BS2 | 01 | ファン・ベンセムの特徴付け | C |  |
+| BS2 | 01 | ファン・ベンセムの特徴付け | C | **済（2026-12-22、logic:van-benthem-characterization, logic:saturated-modal-equivalence, logic:bisimulation-）** |
 | BS3 | 01 | ラドナーの定理 | C | **済（2026-12-22、logic:qbf-tree-formula, logic:qbf-tree-formula-size, logic:qbf-tree-formula-correct, logic）** |
 | BS4 | 01 | Ladner 1977 | D |  |
 | BS5 | 01 | 無限論理での「区別できない ⇔ 双模倣」（別ページ候補）/ BS6 B 済 有界射と余代数の準同型 | B | **済（2026-12-22、logic:infinitary-modal-formula, logic:infinitary-hennessy-milner）** |
@@ -645,14 +645,14 @@
 | CT6 | 06 | 直感の説明 | D |  |
 | 07-1 | 07 | ラベル付け・BDD の帰属 | D |  |
 | 07-2 | 07 | 公平性制約つき CTL のモデル検査は多項式時間（別ページ候補）/ 07-3 C LTL・CTL* のモデル検査は PSPACE 完全 | B | **済（2026-12-22、logic:fair-ctl, logic:fair-eg-fixpoint, logic:fair-ctl-polynomial）** |
-| 07-4 | 07 | 入れ子の深さと反復 | C |  |
+| 07-4 | 07 | 入れ子の深さと反復 | C | **済（2026-12-22、logic:page-mu-model-checking への参照）** |
 | 07-5 | 07 | 説明 | D |  |
 | 08-1 | 08 | Kozen 1983 | D |  |
 | 09-1 | 09 | 「無限回 p」を μ 計算で書く | B | **済（2026-11-14）** |
 | 09-2 | 09 | CTL* は交代のある μ 計算に翻訳できる | C |  |
 | 09-3 | 09 | μX.[a]X は PDL で書けない | C |  |
 | 09-4 | 09 | Janin–Walukiewicz | C |  |
-| 09-5 | 09 | van Benthem の定理 | C |  |
+| 09-5 | 09 | van Benthem の定理 | C | **済（2026-12-22、logic:van-benthem-characterization）** |
 | MCL1 | 10 | コーゼンの公理系の完全性 | C |  |
 | MCL2 | 10 | 有限モデル性 | C |  |
 | MCL3 | 10 | EXPTIME 完全 | C | **一部（2026-12-22、EXPTIME 困難性のみ）** |
@@ -662,11 +662,11 @@
 | PG1 | 11 | 無限アリーナの位置決定性 | C |  |
 | PG2 | 11 | ジーロンカは指数時間 | C |  |
 | PG3 | 11 | 準多項式時間（多項式時間は未解決）/ PG4 C 進捗測度 | C |  |
-| PG5 | 11 | 勝利領域の不動点の式 | C |  |
+| PG5 | 11 | 勝利領域の不動点の式 | C | **済（2026-12-22、logic:parity-winning-formula, logic:parity-winning-formula-def, logic:parity-winning-formu）** |
 | MMC1 | 12 | 無限の遷移系での評価ゲーム | C |  |
 | MMC2 | 12 | 素朴なくり返しの計算量 | B | **済（2026-11-14）** |
 | MMC3 | 12 | Emerson–Lei | C |  |
-| MMC4 | 12 | モデル検査とパリティゲームの帰着 | C |  |
+| MMC4 | 12 | モデル検査とパリティゲームの帰着 | C | **済（2026-12-22、logic:mu-parity-equivalent, logic:priority-compression）** |
 | MMC5 | 12 | 準多項式時間 | C |  |
 | MMC6 | 12 | 出典 | D |  |
 | HL1 | 13 | (ℕ,0,S) で定義できる部分集合は有限か補有限（別ページ候補）/ HL2 C Wand 1978 | B | **済（2026-12-22、logic:successor-qe）** |
