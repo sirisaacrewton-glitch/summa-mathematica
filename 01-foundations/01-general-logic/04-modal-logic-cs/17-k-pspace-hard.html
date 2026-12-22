@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>K の充足可能性の PSPACE 困難性 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/01-general-logic/04-modal-logic-cs/17-k-pspace-hard.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# K の充足可能性の PSPACE 困難性 {#logic:page-k-pspace-hard keywords="K-satisfiability is PSPACE-hard, Ladner's theorem for K, reduction from TQBF to modal satisfiability, quantifier tree, K-provability is PSPACE-complete"}
+
+\ref{logic:k-pspace} では、$\mathsf{K}$-充足可能性が多項式領域で判定できることを示した。本ページでは逆向きの評価、すなわち $\mathsf{K}$-充足可能性が **PSPACE 困難**であることを示し、$\mathsf{K}$ の充足可能性問題と証明可能性問題が PSPACE 完全であることを結論する（\ref{logic:k-pspace-complete}）。還元のもとは PSPACE 完全な問題 TQBF（\ref{comp:tqbf-complete}）である。量化子を $\forall$ と $\exists$ が並んだ冠頭形の量化記号付き命題論理式を、「深さ $i$ の世界では $i$ 番目までの変数の値が決まっている」二分木の形のクリプキモデルで表す。$\forall$ の段では二つの後続（値が真と偽）を、$\exists$ の段では一つの後続を様相論理式で要求する。
+
+> 資料：本ページの還元は標準的な議論（量化子の木を様相論理式で強制する方法）に従って本サイトで組み立てた。結果は R. E. Ladner, The computational complexity of provability in systems of modal propositional logic, SIAM Journal on Computing 6 (1977) によるもので、そこでは $\mathsf{K}$ と $\mathsf{S4}$ の間のすべての体系の証明可能性問題が PSPACE 困難であることが示されている（書誌と要旨を 2026-12-22 に確認。論文の証明そのものとは照合していない）。
+
+## 記法と定義の確認 {#logic:sec-kh-notation}
+
+::: notation
+- 様相論理式、略記 $\neg,\top,\wedge,\vee,\Diamond$、クリプキモデル、真理は \ref{logic:page-bisimulation} の記法のとおり。$\Box^{0}A\defeq A$、$\Box^{k+1}A\defeq\Box\Box^{k}A$ とおく。$w\models\Box^{k}A$ は「$w$ から矢をちょうど $k$ 本たどって着くすべての世界で $A$ が真」と同値である（$k$ についての帰納法と真理の定義による）。
+- $\mathsf{K}$-充足可能性は \ref{logic:modal-satisfiable} のとおりで、$\mathsf{K}$ ではすべてのフレームが適切なので、「あるモデルのある世界で真」と同じである。$\mathrm{KSAT}$ を $\mathsf{K}$-充足可能な様相論理式（の記号列）全体とする。命題変数は $p$ や $q$ に二進の番号を添えた記号列で書くとし、論理式の長さは記号列の長さで測る。
+- 量化記号付き命題論理式と $\mathrm{TQBF}$ は \ref{comp:tqbf}、多項式時間還元 $\le_{\mathrm{P}}$ とその推移性は \ref{comp:poly-reduction}, \ref{comp:poly-reduction-basic} のとおり。量化記号付き命題論理式は、多項式時間で真理値の等しい冠頭形 $Q_{1}x_{1}\cdots Q_{m}x_{m}\,\theta$（$Q_{i}\in\{\forall,\exists\}$、$x_{i}$ は相異なり、$\theta$ は量化記号を含まない）に直せる（\ref{comp:prenex-tqbf}）。
+- 言語 $A$ が **PSPACE 困難**とは、すべての $B\in\mathrm{PSPACE}$ について $B\le_{\mathrm{P}}A$ となることをいい、さらに $A\in\mathrm{PSPACE}$ なら **PSPACE 完全**という（\ref{comp:tqbf-complete} の言い方）。
+- **公理系**：$\ZF$。選択公理は使わない（構成するモデルと還元はすべて明示的に定まる）。
+:::
+
+## 量化子の木を強制する論理式 {#logic:sec-kh-formula}
+
+冠頭形の閉じた量化記号付き命題論理式 $\varphi=Q_{1}x_{1}\cdots Q_{m}x_{m}\,\theta$ を固定する。$0\le i\le m$ について $\varphi_{i}\defeq Q_{i+1}x_{i+1}\cdots Q_{m}x_{m}\,\theta$（自由変数は $x_{1},\dots,x_{i}$。$\varphi_{0}=\varphi$, $\varphi_{m}=\theta$）とおく。$x_{1},\dots,x_{i}$ への真理値の割り当て $v$ について、$\varphi_{i}$ の $x_{j}$ に $v(x_{j})$ に応じて $\top$ か $\bot$ を代入した閉じた論理式が真であることを、$v\models\varphi_{i}$ と書く。\ref{comp:tqbf} の量化子の意味から、$i<m$ について次が成り立つ。
+- $Q_{i+1}=\exists$ なら、$v\models\varphi_{i}$ と「$v$ を $x_{i+1}$ に延ばしたある割り当て $v'$ で $v'\models\varphi_{i+1}$」は同値である。
+- $Q_{i+1}=\forall$ なら、$v\models\varphi_{i}$ と「$v$ を $x_{i+1}$ に延ばした二つの割り当て（$x_{i+1}$ が真と偽）のどちらでも $v'\models\varphi_{i+1}$」は同値である。
+
+::: definition 量化子の木の論理式 {#logic:qbf-tree-formula keywords="the modal formula A_phi forcing the quantifier tree of a prenex QBF" index="量化子の木の論理式|りょうかしのきのろんりしき"}
+相異なる命題変数 $p_{1},\dots,p_{m},q_{0},\dots,q_{m}$ をとり、$\theta$ の $x_{j}$ を $p_{j}$ に置き換えた（$\neg,\wedge,\vee$ を略記とみなした）様相論理式を $\hat{\theta}$ とする。$p_{j}^{1}\defeq p_{j}$、$p_{j}^{0}\defeq\neg p_{j}$ と書き、次の論理式を定める。
+1. $i<m$ で $Q_{i+1}=\exists$ のとき、$G_{i}\defeq q_{i}\to\Diamond q_{i+1}$。
+2. $i<m$ で $Q_{i+1}=\forall$ のとき、$G_{i}\defeq q_{i}\to\bigl(\Diamond(q_{i+1}\wedge p_{i+1})\wedge\Diamond(q_{i+1}\wedge\neg p_{i+1})\bigr)$。
+3. $1\le j\le i<m$ と $b\in\{0,1\}$ について、$H_{i,j,b}\defeq(q_{i}\wedge p_{j}^{b})\to\Box(q_{i+1}\to p_{j}^{b})$。
+4. $C\defeq\bigwedge_{i<m}G_{i}\wedge\bigwedge_{1\le j\le i<m,\ b\in\{0,1\}}H_{i,j,b}\wedge(q_{m}\to\hat{\theta})$。
+5. $A_{\varphi}\defeq q_{0}\wedge\bigwedge_{k=0}^{m}\Box^{k}C$。
+:::
+
+::: intuition
+$q_{i}$ は「深さ $i$ の世界」の目印である。$G_{i}$ は、$\exists$ の段では次の段の世界を一つ、$\forall$ の段では変数の値が真のものと偽のものを一つずつ要求する。$H_{i,j,b}$ は、すでに決まった変数の値が次の段へ引き継がれることを要求し、最後の段では $\theta$ が真であることを要求する。根から $m$ 段までのすべての世界でこれらを要求するのが $A_{\varphi}$ である。
+:::
+
+::: lemma 論理式の大きさ {#logic:qbf-tree-formula-size keywords="A_phi has length polynomial in phi and is computable in polynomial time" index="量化子の木の論理式の大きさ|りょうかしのきのろんりしきのおおきさ"}
+$n\defeq\lvert\varphi\rvert$ とすると、$\lvert A_{\varphi}\rvert$ は $n$ の多項式で抑えられ、$\varphi\mapsto A_{\varphi}$ は多項式時間で計算できる。
+:::
+
+::: proof
+$m\le n$ で、各命題変数の記号列の長さは $O(\log n)$ である。$\hat{\theta}$ の長さは、$\theta$ の各記号を長さ $O(\log n)$ の記号列（変数）か定数個の記号（略記を展開した結合子）に置き換えたものなので $O(n\log n)$ である。$G_{i}$ は $O(\log n)$ 個の記号、$H_{i,j,b}$ も $O(\log n)$ 個の記号からなり、それぞれ $O(m)$ 個、$O(m^{2})$ 個あるので、$\lvert C\rvert=O(n^{2}\log n)$ である。$\Box^{k}C$ は $\lvert C\rvert+k$ 個の記号で、$k\le m$ なので $\lvert A_{\varphi}\rvert=O(n\cdot n^{2}\log n)=O(n^{4})$ となる。$A_{\varphi}$ は $\varphi$ を左から読みながら上の定義どおりに書き出せば得られ、書き出す記号の個数の多項式倍の時間で計算できる。
+:::
+
+::: theorem 量化子の木の論理式の正しさ {#logic:qbf-tree-formula-correct keywords="a prenex QBF phi is true iff A_phi is K-satisfiable" index="量化子の木の論理式の正しさ|りょうかしのきのろんりしきのただしさ" refname="量化子の木の論理式の正しさ"}
+冠頭形の閉じた量化記号付き命題論理式 $\varphi$ について、$\varphi$ が真であることと、$A_{\varphi}$ が $\mathsf{K}$-充足可能であることは同値である。
+:::
+
+::: intuition
+量化子の並んだ命題論理式が真であることは、「$\forall$ では両方の値に、$\exists$ では一つの値に枝分かれする深さ $m$ の木で、葉ではすべて $\theta$ が成り立つもの」があることと同じである。$A_{\varphi}$ はちょうどそのような木の存在を述べる様相論理式で、そのような木はクリプキモデルとして実現できる。
+:::
+
+::: proof
+**Step 1.** 【主張：$\mathcal{M},r\models A_{\varphi}$ なら、$r$ から矢をちょうど $k\le m$ 本たどって着く世界 $w$ ではすべて $w\models C$】$r\models\Box^{k}C$ と記法の $\Box^{k}$ の言い換えによる。
+
+**Step 2.** 【主張：$\mathcal{M},r\models A_{\varphi}$ とし、$w$ を $r$ から矢をちょうど $i$ 本（$i\le m$）たどって着く世界で $w\models q_{i}$ とする。$v_{w}(x_{j})\defeq$「$w\models p_{j}$」（$j\le i$）とおくと $v_{w}\models\varphi_{i}$】$i$ についての下向きの帰納法で示す。$i=m$ のとき、Step 1 から $w\models q_{m}\to\hat{\theta}$ なので $w\models\hat{\theta}$ である。$\hat{\theta}$ は $\Box$ を含まないので、その真偽は $w$ での命題変数の真偽だけで決まり（$\theta$ の構成についての帰納法）、$w\models\hat{\theta}$ は $v_{w}\models\theta$ と同値である。$i<m$ とする。Step 1 から $w\models C$ である。$Q_{i+1}=\exists$ なら、$G_{i}$ から $wRu$ かつ $u\models q_{i+1}$ となる $u$ がある。$j\le i$ について $b\defeq$「$w\models p_{j}$」とおくと $w\models q_{i}\wedge p_{j}^{b}$ なので、$H_{i,j,b}$ から $u\models p_{j}^{b}$ となり、$v_{u}$ は $v_{w}$ の延長である。$u$ は $r$ から $i+1$ 本の矢で着くので、帰納法の仮定から $v_{u}\models\varphi_{i+1}$ であり、量化子の意味から $v_{w}\models\varphi_{i}$ となる。$Q_{i+1}=\forall$ なら、$G_{i}$ から $q_{i+1}\wedge p_{i+1}$ を満たす後続 $u_{1}$ と $q_{i+1}\wedge\neg p_{i+1}$ を満たす後続 $u_{0}$ があり、同じく $v_{u_{1}},v_{u_{0}}$ は $v_{w}$ を $x_{i+1}$ の値を真・偽として延ばしたもので、どちらも $\varphi_{i+1}$ を満たす。ゆえに $v_{w}\models\varphi_{i}$ である。
+
+**Step 3.** 【主張：$A_{\varphi}$ が充足可能なら $\varphi$ は真】$\mathcal{M},r\models A_{\varphi}$ とすると $r\models q_{0}$ で、$r$ は $0$ 本の矢で着く世界なので、Step 2 の $i=0$ の場合から $\varphi_{0}=\varphi$ は（空の割り当てで）真である。
+
+**Step 4.** 【主張：$\varphi$ が真なら、$A_{\varphi}$ を根で満たすモデルがある】長さ $m$ 以下の $\{0,1\}$ の列 $s=s_{1}\cdots s_{i}$ を、割り当て $x_{j}\mapsto s_{j}$（$j\le i$）と同一視し、$W\defeq\{s:\lvert s\rvert\le m,\ s\models\varphi_{\lvert s\rvert}\}$ とおく。$s\,R\,s'$ を「$s'\in W$ が $s\in W$ に 1 文字を付け足した列」で、付値を「$q_{i}$ は $\lvert s\rvert=i$ のとき真、$p_{j}$ は $j\le\lvert s\rvert$ かつ $s_{j}=1$ のとき真」で定める。仮定から空列 $\varepsilon\in W$ である。量化子の意味から、$s\in W$、$\lvert s\rvert=i<m$ のとき、$Q_{i+1}=\exists$ なら $s0,s1$ の少なくとも一方が $W$ に属し、$Q_{i+1}=\forall$ なら両方が $W$ に属する。
+
+**Step 5.** 【主張：$W$ のすべての世界で $C$ が真であり、とくに $\varepsilon\models A_{\varphi}$】$s\in W$、$\lvert s\rvert=i$ とする。$q_{i'}$（$i'\neq i$）は $s$ で偽なので、前件に $q_{i'}$ をもつ $G_{i'}$, $H_{i',j,b}$, $q_{m}\to\hat{\theta}$（$i'=m\neq i$ の場合）は $s$ で真である。$i<m$ のとき、$G_{i}$ は Step 4 の最後の性質から従う（後続 $sb$ は $q_{i+1}$ を満たし、$p_{i+1}$ の真偽は $b$ で決まる）。$H_{i,j,b}$ は、$s$ の後続 $sb'$ が $j\le i$ の位置で $s$ と同じ文字をもつことから従う。$i=m$ のとき、$s\models\varphi_{m}=\theta$ で、Step 2 と同じく $s\models\hat{\theta}$ である。ゆえに $C$ はすべての世界で真で、とくに各 $\Box^{k}C$ は $\varepsilon$ で真であり、$\varepsilon\models q_{0}$ なので $\varepsilon\models A_{\varphi}$ となる。
+
+::: hypcheck
+- **$\Box^{k}C$ を $k\le m$ までとったこと**：Step 1 で、根から $m$ 段以内の世界で $C$ が成り立つことを得るのに使った。根以外の世界では $C$ を要求していないが、Step 2 の帰納法は根から $i$ 本の矢で着く世界しか扱わないので足りる。
+- **持ち越しの論理式 $H_{i,j,b}$**：Step 2 で、後続の世界の割り当てが $v_{w}$ の延長になることに使った。これがないと、後続で前の変数の値が変わってしまい、$\exists x_{1}\forall x_{2}$ と $\forall x_{2}\exists x_{1}$ の区別がつかない。
+- **目印 $q_{i}$**：Step 2 で $G_{i}$ と $H_{i,j,b}$ を深さ $i$ の世界にだけ働かせるのに使い、Step 5 で深さの違う世界では空虚に真になるのに使った。目印の排他性（$q_{i}$ と $q_{i'}$ が同時に真にならないこと）は論理式で要求していない。Step 2 は排他性を使わず、Step 5 では構成したモデルで排他性が成り立つ。
+- **体系が $\mathsf{K}$ であること**：Step 4 のモデルは反射的でも推移的でもない。反射的なフレームでは、$w$ 自身が $w$ の後続になり、$H_{i,j,b}$ や $G_{i}$ の意味が変わるので、この論理式はそのままでは $\mathsf{T}$ や $\mathsf{S4}$ には使えない。
+:::
+:::
+
+## PSPACE 完全性 {#logic:sec-kh-complete}
+
+::: theorem K の充足可能性と証明可能性は PSPACE 完全 {#logic:k-pspace-complete keywords="K-satisfiability and K-provability are PSPACE-complete (Ladner)" index="ラドナーの定理（K）|らどなーのていりけー, K の PSPACE 完全性|けーのぴーすぺーすかんぜんせい" refname="K の PSPACE 完全性（ラドナーの定理）"}
+1. $\mathrm{KSAT}$ は PSPACE 完全である。
+2. $\{A:\mathsf{K}\vdash A\}$ は PSPACE 完全である。
+:::
+
+::: intuition
+様相論理 $\mathsf{K}$ で論理式が充足できるか（あるいは証明できるか）を判定することは、多項式の大きさの記憶で解けるどんな問題よりもやさしくはない。量化子が交互に並んだ命題論理の問題が、そのまま様相論理の問題に翻訳できるからである。
+:::
+
+::: proof
+**Step 1.** 【主張：$\mathrm{TQBF}\le_{\mathrm{P}}\mathrm{KSAT}$】入力 $w$ が閉じた量化記号付き命題論理式 $\psi$ の記号列でなければ、固定した充足不能な論理式 $\bot$ を出力する（記号列が正しい論理式かどうかは多項式時間で調べられる）。そうなら、\ref{comp:prenex-tqbf} で真理値の等しい冠頭形 $\varphi$ を多項式時間で作り、$A_{\varphi}$ を出力する。\ref{logic:qbf-tree-formula-size} から全体は多項式時間で、\ref{logic:qbf-tree-formula-correct} から $\psi\in\mathrm{TQBF}\iff\varphi$ が真 $\iff A_{\varphi}\in\mathrm{KSAT}$ である。
+
+**Step 2.** 【主張：1】$\mathrm{KSAT}\in\mathrm{PSPACE}$ は \ref{logic:k-pspace} である。$B\in\mathrm{PSPACE}$ とすると、\ref{comp:tqbf-complete} から $B\le_{\mathrm{P}}\mathrm{TQBF}$ であり、Step 1 と \ref{comp:poly-reduction-basic.1}（推移性）から $B\le_{\mathrm{P}}\mathrm{KSAT}$ となる。
+
+**Step 3.** 【主張：2】$\{A:\mathsf{K}\vdash A\}\in\mathrm{PSPACE}$ は \ref{logic:k-pspace} で示した。$B\in\mathrm{PSPACE}$ とする。PSPACE は補集合で閉じている（決定性の判定機の答えを反転すればよい）ので、補集合 $\bar{B}$ も PSPACE に属し、Step 2 から多項式時間の $f$ で $u\in\bar{B}\iff f(u)\in\mathrm{KSAT}$ となるものがある。健全性（\ref{logic:kripke-soundness}）と完全性（\ref{logic:completeness-k-t}）から、$\mathsf{K}\vdash\neg f(u)$ は $f(u)$ が $\mathsf{K}$-充足可能でないことと同値である。ゆえに $u\in B\iff f(u)\notin\mathrm{KSAT}\iff\mathsf{K}\vdash\neg f(u)$ であり、$u\mapsto\neg f(u)$（$f(u)$ の後に $\to\bot$ を付けるだけ）は多項式時間なので、$B\le_{\mathrm{P}}\{A:\mathsf{K}\vdash A\}$ である。
+
+::: hypcheck
+- **冠頭形への変換（\ref{comp:prenex-tqbf}）**：Step 1 で、\ref{logic:qbf-tree-formula} が冠頭形の論理式に対して定義されているので使った。
+- **完全性定理**：Step 3 で、充足可能性の問題を証明可能性の問題に移すのに使った。健全性だけでは「$\mathsf{K}\vdash\neg f(u)$ なら充足不能」の向きしか得られない。
+- **還元の多項式性**：$A_{\varphi}$ の長さは $\lvert\varphi\rvert^{4}$ 程度である（\ref{logic:qbf-tree-formula-size}）。$\Box^{k}C$ を $k\le m$ について並べたので、様相次数が $m+1$ 程度に増える。様相次数を定数で抑えた論理式の充足可能性は NP に属する（\ref{logic:prob-kh-bounded-depth}）ので、次数の増加は困難性に本質的である。
+:::
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{logic:qbf-tree-formula-correct} の Step 2 は目印の排他性を使わないので、$A_{\varphi}$ に「$q_{i}\to\neg q_{i'}$」を加える必要はない。また、$\exists$ の段の $G_{i}$ は $p_{i+1}$ の値を指定しないので、どちらの値を選ぶかはモデルに任されている。これはちょうど $\exists$ の証人を選ぶことにあたる。
+
+**変形と一般化.** Ladner の論文は、$\mathsf{K}$ から $\mathsf{S4}$ までのすべての体系（$\mathsf{T}$, $\mathsf{K4}$ などを含む）の証明可能性問題が PSPACE 困難であることを示している（\ref{logic:modal-complexity-fact}）。反射的・推移的なフレームでは本ページの $A_{\varphi}$ がそのままでは働かないので、木の深さを命題変数で厳密に数える工夫が要る。本サイトではその証明は扱わない。一方、$\mathsf{S5}$ では充足可能性は NP 完全で（\ref{logic:s5-np-complete}）、PSPACE 困難ではない（$\mathrm{NP}\neq\mathrm{PSPACE}$ ならば）。$\mathsf{S5}$ のモデルは一つの同値類の中の「平らな」集合に帰着し、深い木を強制できないからである。
+
+**高い視点から.** TQBF は、二人のプレイヤーが交互に変数の値を決めるゲームの勝敗の問題でもある（\ref{comp:prob-formula-game}）。$\mathsf{K}$ のモデルは、そのゲームの「戦略の木」を世界と矢で描いたものにあたる。$\Box$ は相手のすべての手を、$\Diamond$ は自分の一つの手を表し、様相論理式は戦略の木の形を局所的な条件の積み重ねで記述する言葉になっている。
+:::
+
+## 問題 {#logic:sec-kh-problems}
+
+::: problem ★ 基本：小さな例 {#logic:prob-kh-example}
+$\varphi\defeq\forall x_{1}\,\exists x_{2}\,\bigl((x_{1}\wedge x_{2})\vee(\neg x_{1}\wedge\neg x_{2})\bigr)$ について、$A_{\varphi}$ を書き下し、\ref{logic:qbf-tree-formula-correct} の Step 4 のモデル $W$ を求めよ。
+:::
+
+::: solution
+$m=2$、$Q_{1}=\forall$、$Q_{2}=\exists$、$\hat{\theta}=(p_{1}\wedge p_{2})\vee(\neg p_{1}\wedge\neg p_{2})$ である。
+$$
+G_{0}=q_{0}\to\bigl(\Diamond(q_{1}\wedge p_{1})\wedge\Diamond(q_{1}\wedge\neg p_{1})\bigr),\qquad G_{1}=q_{1}\to\Diamond q_{2}
+$$
+であり、持ち越しの論理式は $i=1$, $j=1$ の $H_{1,1,1}=(q_{1}\wedge p_{1})\to\Box(q_{2}\to p_{1})$ と $H_{1,1,0}=(q_{1}\wedge\neg p_{1})\to\Box(q_{2}\to\neg p_{1})$ の二つである。$C=G_{0}\wedge G_{1}\wedge H_{1,1,1}\wedge H_{1,1,0}\wedge(q_{2}\to\hat{\theta})$、$A_{\varphi}=q_{0}\wedge C\wedge\Box C\wedge\Box\Box C$ となる。$\varphi_{2}=\theta$ は $x_{1}=x_{2}$ のとき真なので、長さ $2$ の列で $W$ に属するのは $00$ と $11$ である。$\varphi_{1}=\exists x_{2}\,\theta$ は $x_{1}$ の値によらず真なので $0,1\in W$、$\varphi_{0}=\varphi$ は真なので $\varepsilon\in W$ である。ゆえに $W=\{\varepsilon,0,1,00,11\}$ で、矢は $\varepsilon\to0$, $\varepsilon\to1$, $0\to00$, $1\to11$ である。
+:::
+
+::: problem ★★ 応用：様相次数を抑えた充足可能性 {#logic:prob-kh-bounded-depth}
+自然数 $d$ を固定する。様相次数が $d$ 以下の様相論理式の $\mathsf{K}$-充足可能性は NP に属することを示せ。（ヒント：\ref{logic:k-satisfiability-recursion} の 2 の集合 $X$ を、分岐が $\lvert A\rvert$ 以下で深さが $d$ 以下の木に並べたものを証明書にする。）
+:::
+
+::: solution
+$A$ を様相次数 $d(A)\le d$ の論理式とし、$n\defeq\lvert A\rvert$ とする。証明書として、深さ $d(A)$ 以下の根つき木で、各節点 $\nu$ に $\mathrm{Sub}_{m_{\nu}}$ の部分集合 $X_{\nu}$ をラベルとして付けたもの（根は $m=d(A)$、子は親より $m$ が $1$ 小さい）を考える。条件は次のとおりである：根で $A\in X$、各節点で $X_{\nu}$ が命題的に整合、各 $\Box C\in\mathrm{Sub}_{m_{\nu}}\setminus X_{\nu}$ にちょうど一つの子 $\mu$ が対応し、$C\notin X_{\mu}$ かつ $\{D:\Box D\in X_{\nu}\}\subseteq X_{\mu}$ となる。各節点の子は $\lvert\mathrm{Sub}(A)\rvert\le n$ 個以下なので、節点の数は $1+n+\dots+n^{d}\le(n+1)^{d}$、各ラベルは $n$ ビットであり、証明書の長さは $d$ を定数とする $n$ の多項式である。条件の検査も各節点で多項式時間でできる。
+
+正しさ：証明書があれば、葉から根へ $m$ についての帰納法で、各節点 $\nu$ について $\mathrm{Sat}(X_{\nu}\cap\mathrm{Sub}_{m_{\nu}},\ \mathrm{Sub}_{m_{\nu}}\setminus X_{\nu},\ m_{\nu})$ が成り立つ（\ref{logic:k-satisfiability-recursion} の 2 ⇒ 1。子 $\mu$ では $X_{\mu}$ が $\{D:\Box D\in X_{\nu}\}$ を含み $C$ を含まないので、帰納法の仮定から $\mathrm{Sat}(\{D:\Box D\in X_{\nu}\},\{C\},m_{\nu}-1)$ が成り立つ）。とくに根で $A$ は充足可能である。逆に $A$ が充足可能なら、\ref{logic:k-satisfiability-recursion} の 1 ⇒ 2 を根から順に使い、各 $\Box C$ に証人の世界での真な部分論理式の集合を子として割り当てれば証明書が得られる。ゆえにこの問題は NP に属する（\ref{comp:class-np}）。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
