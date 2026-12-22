@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LTL の PSPACE 上界 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/01-general-logic/06-temporal-complexity/02-ltl-pspace.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# LTL の PSPACE 上界 {#logic:page-ltl-pspace keywords="LTL satisfiability in PSPACE, LTL model checking in PSPACE, on-the-fly emptiness check, lasso, Savitch's theorem, product with a Kripke structure"}
+
+前のページでは、LTL の論理式 $A$ から、$A$ のモデルをちょうど受理する一般化ビュッヒ・オートマトン $G_{A}$ を作った（\ref{logic:ltl-gba-correct}）。$G_{A}$ の状態の数は $4^{\lvert A\rvert}$ 程度なので、その表を書き出すと指数の領域を使う。しかし空かどうかを調べるには、表全体は要らない。開始状態から「投げ縄」（ある状態に着き、そこからすべての受理集合を通って同じ状態に戻る道）をたどれればよく、たどる途中で覚えておくのは今の状態と少しの情報だけである。そこで投げ縄を**非決定的に一歩ずつ当てる**と、多項式の領域で済む。非決定性はサヴィッチの定理（\tref{comp:savitch}）で取り除ける。こうして \ref{logic:ltl-sat-pspace} が得られる。同じ方法を有限のクリプキ構造との積に使うと、\ref{logic:ltl-mc-pspace} も得られる。
+
+> 資料：本ページは特定の教科書の記述によらず、標準的な議論に従って組み立てた。LTL の充足可能性とモデル検査が PSPACE に属すること（と PSPACE 困難であること）は A. P. Sistla and E. M. Clarke, The complexity of propositional linear temporal logics, *Journal of the ACM* 32 (1985) による（書誌と要旨を 2026-12-22 に確認。論文の証明そのものとは照合していない）。ここでは前のページのオートマトンを経由する証明をとった。
+
+## 記法と定義の確認 {#logic:sec-ltlps-notation}
+
+::: notation
+- 一般化ビュッヒ・オートマトン、原子 $\mathrm{At}(A)$、関係 $T\leadsto T'$、論理式のオートマトン $G_{A}$、$\Lambda_{P}$、$L_{P}(A)$ は \ref{logic:gba}, \ref{logic:ltl-atom}, \ref{logic:ltl-gba}, \ref{logic:ltl-restriction} のとおり。
+- 非決定性の判定機、$\mathrm{NSPACE}$、$\mathrm{SPACE}$、PSPACE、サヴィッチの定理は \ref{comp:space-class}, \ref{comp:class-pspace}, \tref{comp:savitch} のとおり。PSPACE は補集合で閉じている（決定性の判定機の受理と拒否を入れ替えればよい）。
+- 機械の動作は、テープを有限個の「トラック」に分けて複数の記録を並べて書く通常の書き方で述べる（升目の記号を記号の組にすればよいので、単一テープの機械で実現でき、使用領域は定数倍しか変わらない）。
+- **符号化**：LTL の論理式は、記号 $\bot,\to,\mathbf{X},\mathbf{U}$、括弧と、命題変数（記号 $\mathtt{p}$ の後に番号の二進表記）からなる記号列で与える。記号列の長さを $N$ とすると $\lvert A\rvert\le N$ である。
+- **公理系**：$\ZF$。**選択公理**：使わない（ZF）。扱う対象は有限の記号列・有限のオートマトンと、その上の ω 語で、選ぶものは固定した並べ方で最小のものとして一意に定まる。
+:::
+
+## 空かどうかを到達可能性に直す {#logic:sec-ltlps-lasso}
+
+::: definition 投げ縄のグラフ {#logic:gba-lasso-graph keywords="lasso graph of a generalized Büchi automaton: prefix phase and loop phase with a record of visited acceptance sets" index="投げ縄のグラフ|なげなわのぐらふ"}
+一般化ビュッヒ・オートマトン $G=(Q,\Lambda,\delta,I,(F_{1},\dots,F_{k}))$ について、$x\to x'$ を「ある文字 $a$ で $x'\in\delta(x,a)$」と書く。有向グラフ $H_{G}$ を次で定める。
+1. 頂点は、$(0,x)$（$x\in Q$）と、$(1,x,y,S)$（$x,y\in Q$, $S\subseteq\{0,1,\dots,k\}$）である。
+2. 辺は、$x\to x'$ のときの $(0,x)\Rightarrow(0,x')$ と、$(0,x)\Rightarrow(1,x,x,\varnothing)$ と、$x\to x'$ のときの $(1,x,y,S)\Rightarrow(1,x',y,S\cup\{0\}\cup\{l\ge1:x\in F_{l}\})$ である。
+3. $x\in I$ の $(0,x)$ を**始点**、$(1,y,y,\{0,1,\dots,k\})$ の形の頂点を**終点**という。
+:::
+
+::: intuition
+最初の段階 $0$ では投げ縄の柄をたどり、ある状態 $y$ で「ここから輪を始める」と宣言して段階 $1$ に移る。段階 $1$ では $y$ を覚えたまま輪をたどり、通った受理集合の番号を $S$ に記録する（番号 $0$ は「少なくとも一歩進んだ」ことの印）。終点は、輪が $y$ に戻り、すべての受理集合を通ったことを表す。
+:::
+
+::: lemma 空でないことと投げ縄 {#logic:gba-nonempty-reach keywords="a generalized Büchi automaton is nonempty iff an end vertex of its lasso graph is reachable from a start vertex; short paths suffice" index="一般化ビュッヒ・オートマトンの空判定|いっぱんかびゅっひおーとまとんのからはんてい"}
+1. $L_{\omega}(G)\ne\varnothing$ であることと、$H_{G}$ のある始点からある終点への道があることは同値である。
+2. 道があれば、長さが $H_{G}$ の頂点の数 $\lvert Q\rvert\bigl(1+\lvert Q\rvert2^{k+1}\bigr)$ 未満の道がある。
+:::
+
+::: proof
+**Step 1（道から受理される語へ）.** 【主張：始点から終点への道があれば $L_{\omega}(G)\ne\varnothing$】 道は段階 $0$ の頂点 $(0,x_{0}),\dots,(0,x_{s})$（$x_{0}\in I$）を通り、$(1,x_{s},x_{s},\varnothing)$ に移り、段階 $1$ の頂点 $(1,y_{j},y,S_{j})$（$j=0,\dots,t$、$y\defeq x_{s}=y_{0}$）を通って終点 $(1,y_{t},y,S_{t})$ に至る。段階 $1$ から段階 $0$ に戻る辺はないので、道はこの形しかない。$y_{t}=y$ かつ $0\in S_{t}$ なので $t\ge1$ であり、$S_{t}=\{0,\dots,k\}$ と辺の定義から、各 $l\ge1$ について $y_{j}\in F_{l}$ となる $j<t$ がある。各辺 $x\to x'$ に、$x'\in\delta(x,a)$ となる文字 $a$ のうち固定した並べ方で最小のものを対応させ、柄の文字列を $u$、輪の文字列を $v$（長さ $t\ge1$）とする。状態の列 $x_{0},\dots,x_{s}=y_{0},y_{1},\dots,y_{t}=y_{0},y_{1},\dots$（輪を無限にくり返す）は $uv^{\omega}$ 上の計算で、各 $F_{l}$ を輪の一周ごとに訪れるので受理的である。
+
+**Step 2（受理的な計算から道へ）.** 【主張：$L_{\omega}(G)\ne\varnothing$ なら始点から終点への道がある】 受理的な計算 $(r_{i})$ をとる。$Q$ は有限なので無限回現れる状態があり、そのうち固定した並べ方で最小のものを $y$、その最初の時刻を $i_{0}$ とする。各 $l\ge1$ について $r_{j_{l}}\in F_{l}$ となる最小の $j_{l}\ge i_{0}$ をとり、$i_{1}$ を $i_{0},j_{1},\dots,j_{k}$ のどれよりも大きく $r_{i_{1}}=y$ となる最小の時刻とする。すると
+$$
+(0,r_{0})\Rightarrow\cdots\Rightarrow(0,r_{i_{0}})\Rightarrow(1,r_{i_{0}},y,\varnothing)\Rightarrow\cdots\Rightarrow(1,r_{i_{1}},y,S)
+$$
+は $H_{G}$ の道である。ここで $S$ は、$0$ と、$i_{0}\le j<i_{1}$ のある $j$ で $r_{j}\in F_{l}$ となる $l$ 全体で、$j_{l}<i_{1}$ からそれは $\{0,\dots,k\}$ である。$r_{i_{1}}=y$ なので最後の頂点は終点である。
+
+**Step 3（短い道）.** 【主張：2】 道が同じ頂点を二度通れば、その間を取り除いても道である。これをくり返すと頂点が互いに異なる道になり、その長さは頂点の数未満である。頂点の数は、段階 $0$ が $\lvert Q\rvert$ 個、段階 $1$ が $\lvert Q\rvert^{2}2^{k+1}$ 個である。
+
+::: hypcheck
+- **番号 $0$ の印**：Step 1 で $t\ge1$（輪が空でない）を得るのに使った。印がないと、$k=0$ のとき $(0,y)\Rightarrow(1,y,y,\varnothing)$ がそのまま終点になり、計算がない状態 $y$ でも「空でない」と判定してしまう。
+- **$S$ に入れるのが「出発する頂点」の状態であること**：Step 1 で「$j<t$ で $y_{j}\in F_{l}$」を得るのに使った。輪の最後の $y_{t}=y_{0}$ は一周目の初めと同じ状態なので、どちらの約束でも結論は変わらないが、ここではくり返しの一周の中に収まる形にしてある。
+:::
+:::
+
+## 充足可能性は PSPACE に属する {#logic:sec-ltlps-sat}
+
+::: theorem LTL の充足可能性は PSPACE に属する {#logic:ltl-sat-pspace keywords="LTL satisfiability and validity are in PSPACE: nondeterministic on-the-fly lasso search in quadratic space plus Savitch" index="LTL の充足可能性の計算量|えるてぃーえるのじゅうそくかのうせいのけいさんりょう" refname="LTL の充足可能性は PSPACE"}
+LTL の充足可能な論理式（の記号列）全体 $\mathrm{LTLSAT}$ は $\mathrm{NSPACE}(N^{2})$ に属し、したがって PSPACE に属する。妥当な論理式全体、定理全体も PSPACE に属する。
+:::
+
+::: intuition
+LTL の論理式が満たせるかどうかは、論理式の長さの多項式の大きさの記憶で判定できる。満たすモデルを丸ごと覚えるのではなく、「今の時刻の原子」を一つずつ当てながら投げ縄を描き、描けたかどうかだけを確かめればよいからである。
+:::
+
+::: proof
+入力の記号列を $w$、その長さを $N$ とする。
+
+**Step 1（準備）.** 【主張：$w$ が論理式 $A$ かどうかを確かめ、$\mathrm{CL}(A)$ の一覧を $O(N^{2})$ 升に書ける】 括弧の対応を数えれば論理式かどうかは領域 $O(N)$ で確かめられる（論理式でなければ拒否する）。部分論理式は記号列の中の出現の位置で数えられ、各部分論理式の記号列を写すと長さ $N$ 以下なので、$\mathrm{CL}(A)$ の元（$2N$ 個以下、\ref{logic:ltl-closure-props}）を一つの決まった順に並べた一覧は $O(N^{2})$ 升に書ける（同じ部分論理式が二度現れれば一つにまとめる）。以後、$\mathrm{CL}(A)$ の部分集合は、この一覧の順の長さ $\lvert\mathrm{CL}(A)\rvert$ のビット列で表す。
+
+**Step 2（局所的な検査）.** 【主張：ビット列 $T,T'$ について「$T$ は原子」「$T\leadsto T'$」「$T\in F_{l}$」は、一覧を見ながら領域 $O(N^{2})$ で判定できる】 どれも、一覧の元 $C$ ごとに、$C$ の形（$\to$, $\mathbf{X}$, $\mathbf{U}$, 命題変数, $\bot$）とその直接の部分論理式・$\mathbf{X}(C\,\mathbf{U}\,D)$ の一覧の中の位置を探し、そこのビットを比べる有限個の条件で（\ref{logic:ltl-atom} と \ref{logic:ltl-hintikka} の H2・H3、\ref{logic:ltl-gba.3}）、位置を探すには一覧の記号列を比べればよい。比べる作業の印とカウンタは $O(N^{2})$ 升に収まる。
+
+**Step 3（非決定的な探索）.** 【主張：次の非決定性の判定機 $N_{\mathrm{sat}}$ は、使用領域 $O(N^{2})$ で、$A$ が充足可能なときちょうど受理する】 $G\defeq G_{A}$ とし、$H_{G}$ の頂点を、段階の印・ビット列一つか二つ・$\{0,\dots,k\}$ の部分集合のビット列（$k\le N$）の組で表す。頂点の数は $4^{N}(1+4^{N}2^{N+1})\le2^{5N+2}$ 以下である（$\lvert\mathrm{At}(A)\rvert\le4^{N}$）。$N_{\mathrm{sat}}$ は Step 1 の後、$A\in T$ となる原子 $T$ を非決定的に書いて始点 $(0,T)$ とし（原子でなければ拒否）、$5N+2$ ビットのカウンタを $0$ にする。以後、今の頂点が終点なら受理し、カウンタが $2^{5N+2}$ に達したら拒否し、そうでなければ次の頂点を非決定的に書き、それが $H_{G}$ の辺でつながることを Step 2 で確かめ（つながらなければ拒否）、今の頂点を置き換えてカウンタを一つ増やす。辺の確かめでは、$x\to x'$ は「$x'\in\delta(x,x\cap P)$」、すなわち $x\leadsto x'$ で確かめればよい（\ref{logic:ltl-gba.1} から、$x$ から出る遷移が読める文字は $x\cap P$ だけである）。どの枝もカウンタのために停止し、記録は一覧・頂点二つ・カウンタなので $O(N^{2})$ 升である。受理する枝があることは、始点から終点への長さ $2^{5N+2}$ 未満の道があることと同値で、\ref{logic:gba-nonempty-reach} から $L_{\omega}(G_{A})\ne\varnothing$ と同値である。\ref{logic:ltl-gba-correct} からこれは $L_{P}(A)\ne\varnothing$ と、\ref{logic:ltl-restriction} から $A$ が充足可能であることと同値である。
+
+**Step 4（決定性へ）.** 【主張：$\mathrm{LTLSAT}\in\mathrm{SPACE}(N^{4})\subseteq\mathrm{PSPACE}$、また妥当性・定理も PSPACE】 $f(N)\defeq N^{2}$ は $f(N)\ge N$ を満たし、その値を一進で書くのは領域 $O(N^{2})$ でできるので、サヴィッチの定理から $\mathrm{NSPACE}(N^{2})\subseteq\mathrm{SPACE}(N^{4})$ である。$A$ が妥当であることは $\neg A$ が充足可能でないことと同値で、$A\mapsto\neg A=(A\to\bot)$ は記号を足すだけなので、決定性の判定機を $\neg A$ の上で動かして答えを反転すればよい。定理であることは妥当であることと同値である（\ref{logic:ltl-completeness}）。
+
+::: hypcheck
+- **遷移が局所的に判定できること**：Step 2・3 で、$G_{A}$ の表を作らずに辺を確かめるのに使った。これがこの証明の要で、表を作ると $4^{N}$ 個の状態を書くことになり領域が指数になる。
+- **カウンタ**：Step 3 で、すべての枝が停止すること（判定機であること）に使った。\ref{logic:gba-nonempty-reach.2} の短い道の評価があるので、カウンタで打ち切っても受理する枝は失われない。
+- **サヴィッチの定理の仮定**：Step 4 で $f(N)=N^{2}$ が $f(N)\ge N$ と領域構成可能性を満たすことを使った。
+- **完全性定理**：Step 4 の最後で、定理であることを妥当であることに移すのにだけ使った。
+:::
+:::
+
+## モデル検査は PSPACE に属する {#logic:sec-ltlps-mc}
+
+::: definition LTL のモデル検査 {#logic:ltl-model-checking keywords="LTL model checking problem over finite Kripke structures: all paths from s satisfy A" index="モデル検査（LTL）|もでるけんさえるてぃーえる"}
+有限の CTL のモデル（\ref{logic:ctl-semantics}）を**有限のクリプキ構造**という。有限のクリプキ構造 $\mathcal{K}=(S,R,V)$（$V$ は有限集合とする）の経路 $\pi$ について、LTL のモデル $\sigma_{\pi}(i)\defeq\{p:(\pi(i),p)\in V\}$ を考える。$s\in S$ からのすべての経路 $\pi$ で $\sigma_{\pi},0\models A$ のとき $\mathcal{K},s\models_{\forall}A$ と書く。$\mathcal{K},s\models_{\forall}A$ となる組 $\langle\mathcal{K},s,A\rangle$（の記号列）全体を $\mathrm{LTLMC}$ と書く。$\mathcal{K}$ は状態の一覧と $R$, $V$ の組の一覧で与える。
+:::
+
+::: intuition
+システムを有限の状態遷移の図で表し、その図の上のどの実行も性質 $A$ を満たすかを問う問題である。$A$ を満たさない実行が一つでもあれば答えは「いいえ」になる。
+:::
+
+::: lemma 積のオートマトン {#logic:ltl-product keywords="product of a Kripke structure with the automaton of the negated formula" index="積のオートマトン（モデル検査）|せきのおーとまとんもでるけんさ"}
+有限のクリプキ構造 $\mathcal{K}=(S,R,V)$、$s\in S$、LTL の論理式 $B$ と $P\defeq\mathrm{Var}(B)$ について、$V_{P}(t)\defeq\{p\in P:(t,p)\in V\}$ とし、一般化ビュッヒ・オートマトン $G'$ を次で定める。
+- 状態は $V_{P}(t)=T\cap P$ を満たす $(t,T)\in S\times\mathrm{At}(B)$ 全体。
+- $\delta'((t,T),a)\defeq\{(t',T'):tRt',\ T\leadsto T'\}$（$a=T\cap P$ のとき。右辺は状態に限る）、$a\ne T\cap P$ なら空。
+- 開始状態は $B\in T$ となる状態 $(s,T)$ 全体。受理集合は $F'_{l}\defeq\{(t,T):T\in F_{l}\}$（$F_{l}$ は $G_{B}$ のもの）。
+
+このとき、$L_{\omega}(G')\ne\varnothing$ であることと、$s$ からのある経路 $\pi$ で $\sigma_{\pi},0\models B$ となることは同値である。
+:::
+
+::: proof
+⇐：$u\defeq\sigma_{\pi}\restr{P}$ とおくと、\ref{logic:ltl-restriction} から $u,0\models B$ である。\ref{logic:ltl-gba-correct} の Step 1・2 の型の列 $T_{i}$ は $G_{B}$ の受理的な計算で、$T_{i}\cap P=u(i)=V_{P}(\pi(i))$ を満たす。よって $(\pi(i),T_{i})$ は $G'$ の状態で、$\pi(i)R\pi(i+1)$ と $T_{i}\leadsto T_{i+1}$ から $u$ 上の $G'$ の計算であり、$F'_{l}$ を $T_{i}$ が $F_{l}$ を訪れる時刻に訪れるので受理的である。⇒：$u$ 上の受理的な計算 $((t_{i},T_{i}))$ をとる。遷移の定義から $u(i)=T_{i}\cap P$、$T_{i}\leadsto T_{i+1}$、$t_{i}Rt_{i+1}$、$t_{0}=s$、$B\in T_{0}$ である。したがって $(T_{i})$ は $u$ 上の $G_{B}$ の受理的な計算で、\ref{logic:ltl-gba-correct} から $u,0\models B$ である。$\pi(i)\defeq t_{i}$ は $s$ からの経路で、状態の条件から $\sigma_{\pi}\restr{P}=(V_{P}(t_{i}))_{i}=(T_{i}\cap P)_{i}=u$ なので、\ref{logic:ltl-restriction} から $\sigma_{\pi},0\models B$ である。
+:::
+
+::: theorem LTL のモデル検査は PSPACE に属する {#logic:ltl-mc-pspace keywords="LTL model checking is in PSPACE" index="LTL のモデル検査の計算量|えるてぃーえるのもでるけんさのけいさんりょう" refname="LTL のモデル検査は PSPACE"}
+$\mathrm{LTLMC}$ は PSPACE に属する。
+:::
+
+::: intuition
+有限の状態遷移の図のすべての実行が LTL の性質を満たすかどうかは、多項式の大きさの記憶で判定できる。性質を破る実行を、図の状態と論理式の原子の組を一歩ずつ当てながら投げ縄の形で探せばよいからである。
+:::
+
+::: proof
+入力 $\langle\mathcal{K},s,A\rangle$ の長さを $N$ とし、$B\defeq\neg A$ とおく。$\mathcal{K},s\not\models_{\forall}A$ であることは、$s$ からのある経路 $\pi$ で $\sigma_{\pi},0\not\models A$、すなわち $\sigma_{\pi},0\models B$ となることで、\ref{logic:ltl-product} から $L_{\omega}(G')\ne\varnothing$ と同値である。
+
+**Step 1.** 【主張：$L_{\omega}(G')\ne\varnothing$ は $\mathrm{NSPACE}(N^{2})$ で判定できる】 \ref{logic:ltl-sat-pspace} の Step 3 の機械を、$G_{A}$ の代わりに $G'$ について動かす。$G'$ の状態は $\mathcal{K}$ の状態の名前（入力の中の位置で表せば $O(\log N)$ ビット）と原子のビット列の組である。「$(t,T)$ が状態か」「$tRt'$ か」は入力の $V$, $R$ の一覧を走査して確かめられ、「$T\leadsto T'$」「$T\in F_{l}$」は Step 2 と同じく $O(N^{2})$ 升で確かめられる。$H_{G'}$ の頂点の数は $(N4^{N})(1+N4^{N}2^{N+1})\le2^{7N+2}$ 以下なので、カウンタは $O(N)$ ビットで足りる。\ref{logic:gba-nonempty-reach} から、受理する枝があることと $L_{\omega}(G')\ne\varnothing$ は同値である。
+
+**Step 2.** 【主張：$\mathrm{LTLMC}\in\mathrm{PSPACE}$】 Step 1 とサヴィッチの定理から、$\mathrm{LTLMC}$ の補集合（記号列として正しくないものは別に判定して扱う）は $\mathrm{SPACE}(N^{4})$ に属し、PSPACE は補集合で閉じている。
+
+::: hypcheck
+- **積の状態の条件 $V_{P}(t)=T\cap P$**：\ref{logic:ltl-product} の ⇒ で、オートマトンが読んだ語と経路のラベルを一致させるのに使った。
+- **$\mathcal{K}$ の関係が全域的であること**：経路の存在を保証するのに使う。全域的でないと、行き止まりの状態から出る経路がなく、$\models_{\forall}$ が「経路がないので真」になる。積のオートマトンの計算も行き止まりで止まるので、\ref{logic:ltl-product} の同値はそのまま成り立つ。
+:::
+:::
+
+::: proposition 構造の大きさについては多項式時間 {#logic:ltl-mc-time keywords="LTL model checking in time polynomial in the structure and exponential in the formula" index="モデル検査の時間（LTL）|もでるけんさのじかんえるてぃーえる"}
+$\langle\mathcal{K},s,A\rangle\in\mathrm{LTLMC}$ は、$\lvert S\rvert$ と $2^{\lvert A\rvert}$ の多項式の時間で判定できる。
+:::
+
+::: proof
+$H_{G'}$ の頂点は $\lvert S\rvert^{2}\cdot4^{2\lvert A\rvert}\cdot2^{\lvert A\rvert+2}$ 個以下で、その一覧と辺は、Step 2 の局所的な検査（$\lvert A\rvert$ と入力の長さの多項式時間）をすべての組に行えば作れる。始点から終点への道があるかは、グラフの到達可能性が頂点の数の多項式時間で判定できること（\ref{comp:path-in-p}）から判定できる。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 非決定的な探索で、原子の代わりに $\mathrm{CL}(A)$ の任意の部分集合を書かせ、遷移の検査で原子であることを確かめても同じである。また、サヴィッチの定理を使う代わりに、\ref{logic:gba-nonempty-reach} の到達可能性を直接サヴィッチの再帰（中間の頂点で二分する）で決定的に調べても、多項式の領域で済む。
+
+**変形と一般化.** CTL のモデル検査は構造と論理式の両方について多項式時間でできる（\ref{logic:ctl-labelling}）のに対し、LTL のモデル検査は PSPACE 完全である（\see{logic:page-ltl-pspace-hard}）。ただし \ref{logic:ltl-mc-time} が示すとおり、LTL でも構造の大きさについては多項式時間で、指数的なのは論理式の大きさについてだけである。実際の検証では論理式は小さく構造が大きいので、この評価が実用上の目安になる。LTL と CTL を合わせた CTL* のモデル検査も PSPACE 完全であることが知られている（ここでは証明しない）。
+
+**高い視点から.** 投げ縄を非決定的に当てる方法は、迷路で「出口までの道を一歩ずつ当て、当たったかどうかだけを確かめる」やり方である。道全体を覚える必要はなく、今いる場所と、輪の始まりの場所と、通った印の一覧だけを持ち歩けばよい。指数の大きさの迷路でも、場所の名前が多項式の長さで書ければ、持ち物は多項式で済む。非決定性をサヴィッチの定理で消すのは、「当てる」を「中間地点で二分してすべて試す」に置き換えることである。
+:::
+
+## 問題 {#logic:sec-ltlps-problems}
+
+::: problem {#logic:prob-ltlps-lasso-bound}
+一般化ビュッヒ・オートマトン $G$ が空でないなら、$\lvert u\rvert<\lvert Q\rvert$、$1\le\lvert v\rvert\le(k+1)\lvert Q\rvert$ の周期的に終わる語 $uv^{\omega}\in L_{\omega}(G)$ があることを示せ（$k\ge1$ とする）。
+:::
+
+::: solution
+\ref{logic:gba-nonempty-reach} の Step 2 の計算から、柄 $r_{0},\dots,r_{i_{0}}$ と輪 $r_{i_{0}},\dots,r_{i_{1}}$（$r_{i_{0}}=r_{i_{1}}=y$、各 $F_{l}$ を時刻 $j_{l}\in[i_{0},i_{1})$ で訪れる）が得られる。柄で同じ状態が二度現れれば間を取り除くと、柄の状態は互いに異なり、長さは $\lvert Q\rvert-1$ 以下になる。輪では、位置 $i_{0},j_{1},\dots,j_{k},i_{1}$ に印をつけ、隣り合う印の間（$k+1$ 区間以下）で、印でない位置を含む同じ状態の組があれば、印を残すように間を取り除く（同じ状態の二つの位置の一方が印なら、印の側を残して他方とその間を除く）。終わると、各区間の状態は両端が一致する場合を除き互いに異なり、区間の長さは $\lvert Q\rvert$ 以下になる。最後の区間は終点 $i_{1}$ の印と、それより前の印の間にあり、二つは別の位置なので長さが $1$ 以上残る。ゆえに輪の長さは $1$ 以上 $(k+1)\lvert Q\rvert$ 以下で、Step 1 と同じく文字を選べば求める語が得られる。
+:::
+
+::: problem {#logic:prob-ltlps-mc-example}
+状態 $s_{0},s_{1}$、$R=\{(s_{0},s_{0}),(s_{0},s_{1}),(s_{1},s_{1})\}$、$p$ は $s_{1}$ でだけ真とする。$\mathcal{K},s_{0}\models_{\forall}\mathbf{F}p$ か、$\mathcal{K},s_{0}\models_{\forall}\mathbf{F}\mathbf{G}p\vee\mathbf{G}\neg p$ かを答え、前者について $\neg\mathbf{F}p$ を満たす経路と、それに対応する積のオートマトンの受理的な計算の状態の第一成分を書け。
+:::
+
+::: solution
+経路は、$s_{0}$ にとどまり続けるもの $s_{0}s_{0}s_{0}\cdots$ と、ある時刻で $s_{1}$ に移ってそこにとどまるものの二種類である。前者では $p$ は一度も真でないので $\mathbf{F}p$ は偽で、$\mathcal{K},s_{0}\not\models_{\forall}\mathbf{F}p$ である。$\neg\mathbf{F}p$ を満たす経路は $s_{0}^{\omega}$ で、積のオートマトンの計算の第一成分も $s_{0},s_{0},\dots$ である。後者の論理式については、前者の経路では $\mathbf{G}\neg p$ が、後者の経路では $\mathbf{F}\mathbf{G}p$ が真なので、$\mathcal{K},s_{0}\models_{\forall}\mathbf{F}\mathbf{G}p\vee\mathbf{G}\neg p$ である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

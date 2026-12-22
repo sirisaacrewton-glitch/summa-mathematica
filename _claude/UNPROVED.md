@@ -623,23 +623,23 @@
 | BS3 | 01 | ラドナーの定理 | C | **済（2026-12-22、logic:qbf-tree-formula, logic:qbf-tree-formula-size, logic:qbf-tree-formula-correct, logic）** |
 | BS4 | 01 | Ladner 1977 | D |  |
 | BS5 | 01 | 無限論理での「区別できない ⇔ 双模倣」（別ページ候補）/ BS6 B 済 有界射と余代数の準同型 | B | **済（2026-12-22、logic:infinitary-modal-formula, logic:infinitary-hennessy-milner）** |
-| BS7 | 01 | まとめの表の計算量・完全性 | C |  |
+| BS7 | 01 | まとめの表の計算量・完全性 | C | **一部（2026-12-22、PDL・LTL の計算量は証明済み）** |
 | GE1 | 02 | マッキンゼーの公理は一階で定義できない | C | **済（2026-12-22、logic:mckinsey-not-first-order）** |
 | GE2 | 02 | 帰属 | D |  |
 | GE3 | 02 | サールクヴィストの定理 | C | **済（2026-12-22、logic:sahlqvist-correspondence, logic:sahlqvist-canonicity）** |
 | GE4 | 02 | ギーチ論理の決定可能性の文献 | D |  |
-| PD1 | 03 | PDL は EXPTIME 完全 | C |  |
+| PD1 | 03 | PDL は EXPTIME 完全 | C | **済（2026-12-22、logic:pdl-exptime-complete）** |
 | PD2 | 03 | 帰属 | D |  |
 | PD3 | 03 | 強い完全性がない | B | **済（2026-11-14）** |
 | PD4 | 03 | [α*]A は最大の解 | B | **済（2026-11-14）** |
-| PC1 | 04 | PDL は EXPTIME 完全 | C |  |
+| PC1 | 04 | PDL は EXPTIME 完全 | C | **済（2026-12-22、logic:pdl-exptime-complete）** |
 | PC2 | 04 | 公理系と完全性の帰属 | D |  |
-| LT1 | 05 | LTL は PSPACE 完全 | C |  |
-| LT2 | 05 | LTL からビュッヒ・オートマトン | C |  |
+| LT1 | 05 | LTL は PSPACE 完全 | C | **済（2026-12-22、logic:ltl-pspace-complete）** |
+| LT2 | 05 | LTL からビュッヒ・オートマトン | C | **済（2026-12-22、logic:ltl-gba-correct）** |
 | LT3 | 05 | 素朴な手続きは二重指数時間 | B | **済（2026-11-14）** |
 | LT4 | 05 | 帰属 | D |  |
 | LT5 | 05 | ビュッヒ受理条件との関係 | D | **済（2026-12-22、model:buchi-automaton）** |
-| CT1 | 06 | CTL は EXPTIME 完全 | C |  |
+| CT1 | 06 | CTL は EXPTIME 完全 | C | **一部（2026-12-22、EXPTIME 困難性 logic:ctl-exptime-hard のみ）** |
 | CT2 | 06 | 有限モデルの状態数の評価（別ページ候補）/ CT3 B AFGp と同値な CTL の論理式はない（数ページ、別ページ候補）/ CT4 C CTL* は 2EXPTIME 完全 | B | **済（2026-12-22、logic:ctl-model-size）** |
 | CT5 | 06 | 帰属 | D |  |
 | CT6 | 06 | 直感の説明 | D |  |
@@ -655,7 +655,7 @@
 | 09-5 | 09 | van Benthem の定理 | C |  |
 | MCL1 | 10 | コーゼンの公理系の完全性 | C |  |
 | MCL2 | 10 | 有限モデル性 | C |  |
-| MCL3 | 10 | EXPTIME 完全 | C |  |
+| MCL3 | 10 | EXPTIME 完全 | C | **一部（2026-12-22、EXPTIME 困難性のみ）** |
 | MCL4 | 10 | 交代の階層 | C |  |
 | MCL5 | 10 | Kozen 1983 | D |  |
 | MCL6 | 10 | 単純でない A でも規則が導ける（別ページ候補）/ MCL7 B LTL・CTL の帰納規則も同じ形 | B | **済（2026-12-22、logic:kozen-general-rules。同時代入と α 同値の補題を新しいページで証明）** |
@@ -1772,16 +1772,16 @@
 | SK2 | 01 | 体上の有限生成代数どうしの代数の準同型で、極大イデアルの逆像は極大（零点定理） | B | 残す（remark。零点定理は前提の系列 ag-varieties） **済（2026-12-22、ag:maximal-preimage-finite-type）** |
 | SK3 | 01 | 体上有限生成代数なら、選択公理を使う箇所の多くは零点定理で避けられる | B | 残す（hypcheck の注意） **済（2026-12-22、ag:fg-algebra-choice-free, ag:spec-fg-choice-free）** |
 | SK4 | 01 | Spec Z[x] の分類で使う、原始的既約多項式の生成する主イデアルが Q[x] 側の素イデアルの縮約になる（ガウスの補題） | B | 残す（解答の中で名前で引用。ラベル未付与） **済（2026-12-22、（解答内））** |
-| SK5 | 01 | 閉点と既約成分は準素分解で計算できる | C | 残す（ag:page-affine-sets の補足へ） |
+| SK5 | 01 | 閉点と既約成分は準素分解で計算できる | C | 残す（ag:page-affine-sets の補足へ） **一部（2026-12-22、ring:primary-decomposition, ring:embedded-prime, ag:spec-topology への参照）** |
 | SK6 | 01 | ゲルファント双対性（コンパクトハウスドルフ空間と可換 C* 環） | C | 残す（高い視点） **済（2026-12-22、fa:gelfand-ck, fa:commutative-gelfand-naimark への参照）** |
-| SK7 | 02 | 代数閉体上の多様体 V から t(V) へのスキーム化、関手 t は充満忠実 | C | 残す（本文は「知られている」。アフィンの場合は ag:morphisms-coordinate-rings と比較） |
+| SK7 | 02 | 代数閉体上の多様体 V から t(V) へのスキーム化、関手 t は充満忠実 | C | 残す（本文は「知られている」。アフィンの場合は ag:morphisms-coordinate-rings と比較） **済（2026-12-22、ag:t-space-topology, ag:t-affine, ag:t-variety-scheme, ag:t-morphism-properties, ag:t-full）** |
 | SK8 | 02 | X↦h_X は充満忠実で、スキームはアフィン開被覆をもつザリスキ層として特徴づけられる | B（充満忠実）／C（特徴づけ） | 残す（「知られている」） **済（2026-12-22、ag:functor-of-points-fully-faithful）** |
 | SK9 | 02 | 有限表示の環なら、射は生成元の像と関係式で決まる | B | 残す（多項式環と剰余環の普遍性からただちに。問題の解答で同じ議論をしている） **済（2026-12-22、ag:morphisms-to-finite-presentation）** |
 | SK10 | 02 | エタール位相などで局所的にスキームな関手として代数空間・代数的スタックに一般化される | D | 残す（「知られている」） |
 | SK11 | 02 | アフィンスキームの主開集合 $D(f)$ は局所環付き空間として $\operatorname{Spec}A_{f}$ と同型（開部分スキームがスキームであること） | A | 証明済み（2026-12-05、定義の段落） |
 | SK12 | 02 | 主開集合の基底の上の層の射は、層の射に一意に延びる | A | 証明済み（2026-12-05、ag:morphisms-to-affine Step 3） |
 | SK13 | 03 | アフィンスキームの閉部分スキームはすべて Spec A/I の形 | C | 後のページ ag:closed-subschemes-affine（\see） **済（2026-12-22、既に参照あり への参照）** |
-| SK14 | 03 | 一般のスキームの閉集合に被約誘導構造がただ一つ入る | C | 残す（本サイト未収録。アフィンは本文） |
+| SK14 | 03 | 一般のスキームの閉集合に被約誘導構造がただ一つ入る | C | 残す（本サイト未収録。アフィンは本文） **済（2026-12-22、ag:vanishing-ideal-sheaf, ag:reduced-induced-structure）** |
 | SK15 | 03 | 有限表示の射についての極限の議論（EGA IV 第 8 節） | C | 残す（「知られている」） |
 | SK16 | 03 | 完全体上では被約と幾何的に被約が一致する | B | 残す（本文は「知られている」。体の側は fld:perfect-separably-generated） **済（2026-12-22、ag:tensor-separable-reduced, ag:perfect-geometrically-reduced）** |
 | SK17 | 03 | 優秀環：体・Z・完備ネーター局所環は優秀で、優秀環上有限型は優秀（EGA IV 第 7.8 節） | C | 残す（「知られている」） |
@@ -1799,7 +1799,7 @@
 | SN7 | 04 | SGA 4 の Rf_! の定義に永田のコンパクト化を使う／EGA I（1960）の前スキームと 1971 年版の用語の変更 | D | 残 |
 | SN8 | 04 | 一般の A で P^n_A → Spec A が普遍的に閉（中山の補題による証明） | B | 残 **済（2026-12-22、ag:projective-space-proper）** |
 | SN9 | 04 | 実効的な零点定理（次数の評価） | C | 残 |
-| SN10 | 04 | 「コンパクト連結複素多様体上の正則関数は定数」（似た定理） | C（複素解析） | 残 |
+| SN10 | 04 | 「コンパクト連結複素多様体上の正則関数は定数」（似た定理） | C（複素解析） | 残 **済（2026-12-22、symp:complex-manifold, cx:scv-maximum-principle, cx:scv-identity-theorem への \see への参照）** |
 | SN11 | 04 | 局所整域なら付値環でなくても一意性が成り立つ（hypcheck） | B（同じ証明で済むと本文に書いてある） | 本文で根拠あり **済（2026-12-22、ag:valuative-separated-local-domain）** |
 | SN12 | 05 | 一般の O_X 加群ではアフィン上でも Γ が完全でない | B（反例の構成） | 残 **済（2026-12-22、ag:gamma-not-exact-non-qc）** |
 | SN13 | 05 | 一般のスキームで閉部分スキーム ⇔ 準連接なイデアル層 | B（アフィンの定理を貼り合わせる。1 ページ程度） | 残 **済（2026-12-22、ag:closed-subschemes-ideal-sheaves）** |
@@ -1837,7 +1837,7 @@
 | SO16 | 08 | グロタンディークの消滅定理 | C | 残 **一部（2026-12-22、ag:projective-vanishing-dimension）** |
 | SO17 | 08 | $\mathbb{P}^{r}_{A}$ のコホモロジー (b)(c)(d)（$r=1$ の (c) は ag:cohomology-p1 で証明済み） | C | **済（2026-12-22、後の系列の ag:cohomology-projective-space への参照）** |
 | SO18 | 08 | セールの FAC（1955 年）とグロタンディークの東北論文（1957 年）の内容 | D | 残 |
-| SO19 | 08 | セールのアフィン性の判定法 | C | 残 |
+| SO19 | 08 | セールのアフィン性の判定法 | C | 残 **済（2026-12-22、ag:noetherian-closed-point, ag:affine-criterion-generators, ag:serre-affineness-criterion）** |
 | SO20 | 08 | ハーツホーンはアフィン上の消滅にネーター性を仮定する（hypcheck） | D | 残 |
 | SO21 | 08 | 射影的スキーム上の連接層のセールの有限性・消滅定理（補足） | C | 残 |
 | SO22 | 08 | カルタンの定理 B、GAGA（補足） | C | 残 |

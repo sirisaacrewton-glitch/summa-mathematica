@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LTL から一般化ビュッヒ・オートマトンへ | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/01-general-logic/06-temporal-complexity/01-ltl-to-buchi.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# LTL から一般化ビュッヒ・オートマトンへ {#logic:page-ltl-to-buchi keywords="LTL to generalized Büchi automaton, Vardi-Wolper construction, atoms of the closure, generalized Büchi acceptance, degeneralization, omega-regularity of LTL"}
+
+LTL の論理式 $A$ が真になるモデルは無限の列であり、\ref{logic:ltl-hintikka} のヒンティッカ列は、その列を「隣り合う二つの時刻の局所的な条件」と「約束がいつか果たされる」という大域的な条件で記述した。局所的な条件は有限オートマトンの遷移で、大域的な条件は「ある集合を無限回訪れる」という受理条件で書ける。本ページでは、この見方をそのまま機械にして、$A$ を満たすモデル全体をちょうど受理する**一般化ビュッヒ・オートマトン**を構成し（\ref{logic:ltl-gba-correct}）、それを通常のビュッヒ・オートマトンに直す（\ref{logic:gba-to-ba}）。状態は閉包 $\mathrm{CL}(A)$ の部分集合なので、状態の数は $\lvert A\rvert$ の指数で抑えられる。この構成が、次のページの PSPACE 上界の土台である。
+
+> 資料：本ページは特定の教科書の記述によらず、標準的な議論に従って組み立てた。LTL の論理式からその論理式を満たす計算をちょうど受理するオートマトンを作り、モデル検査をオートマトンの問題に帰着する方法は M. Y. Vardi and P. Wolper, An automata-theoretic approach to automatic program verification, *Proceedings of the First IEEE Symposium on Logic in Computer Science* (1986) による（書誌と要旨を 2026-12-22 に確認。論文の構成そのものとは照合していない）。ここでの構成は、状態を閉包の部分集合（「原子」）にとる標準的な形で、細部は文献によって少しずつ異なる。
+
+## 記法と定義の確認 {#logic:sec-ltlba-notation}
+
+::: notation
+- LTL の論理式・モデル・真理・大きさ $\lvert A\rvert$・閉包 $\mathrm{CL}(A)$・ヒンティッカ列（条件 H1〜H4）は \ref{logic:ltl-syntax}, \ref{logic:ltl-semantics}, \ref{logic:ltl-size}, \ref{logic:ltl-hintikka} のとおり。$\mathrm{CL}(A)$ は部分論理式で閉じ、$C\,\mathbf{U}\,D\in\mathrm{CL}(A)$ なら $\mathbf{X}(C\,\mathbf{U}\,D)\in\mathrm{CL}(A)$ であり、$\lvert\mathrm{CL}(A)\rvert\le2\lvert A\rvert$ である（\ref{logic:ltl-closure-props}）。
+- ω 語、ビュッヒ・オートマトン、計算、受理的な計算、$L_{\omega}(\cdot)$ は \ref{model:buchi-automaton} のとおり。有限の文字列 $u$ と状態 $p,q$ についての $p\xrightarrow{u}q$ も同じページの記法である。
+- $\mathrm{Var}(A)$ を $A$ に現れる命題変数の集合とする。有限集合 $P\subseteq\mathrm{PV}$ について $\Lambda_{P}\defeq\mathcal{P}(P)$ をアルファベットとする。$\Lambda_{P}$ 上の ω 語 $u$ は $u(i)\subseteq P\subseteq\mathrm{PV}$ なので、そのまま LTL のモデルでもある。
+- **公理系**：$\ZF$ で行う。**選択公理**：使わない（ZF）。扱う集合はすべて有限集合か、有限集合の上の ω 語で、計算を選ぶときは状態の有限集合の固定した並べ方で最小のものをとる。
+:::
+
+## 命題変数の制限 {#logic:sec-ltlba-restriction}
+
+::: lemma 現れない命題変数は真理に影響しない {#logic:ltl-restriction keywords="truth of an LTL formula depends only on the propositional variables occurring in it" index="命題変数の制限（LTL）|めいだいへんすうのせいげんえるてぃーえる"}
+$P\supseteq\mathrm{Var}(A)$ を有限集合とし、LTL のモデル $\sigma$ について $(\sigma\restr{P})(i)\defeq\sigma(i)\cap P$ とおく。すべての $i$ について $\sigma,i\models A\iff\sigma\restr{P},i\models A$ である。とくに、$A$ が充足可能であることと、$\Lambda_{P}$ 上のある ω 語 $u$ で $u,0\models A$ となることは同値である。
+:::
+
+::: proof
+$A$ の構成についての帰納法で、すべての $i$ について同時に示す。$A=p$ なら $p\in P$ なので、$p\in\sigma(i)\iff p\in\sigma(i)\cap P$ である。$\bot$ では両辺とも偽であり、$\to$ では帰納法の仮定から両辺が一致する。$\mathbf{X}C$ では、時刻 $i+1$ での $C$ についての帰納法の仮定を使う。$C\,\mathbf{U}\,D$ では、真理の定義が時刻 $k\ge i$ と $i\le j<k$ での $D$, $C$ の真理だけで決まるので、それぞれの時刻での帰納法の仮定から両辺が一致する。後半：$\sigma,j\models A$ なら \ref{logic:ltl-semantics} の注意から $\sigma^{(j)},0\models A$ であり、前半から $u\defeq\sigma^{(j)}\restr{P}$ が求める ω 語である。逆は $u$ 自身が LTL のモデルであることから従う。
+:::
+
+この補題から、$\mathrm{Var}(A)\subseteq P$ のとき、
+$$
+L_{P}(A)\defeq\{u\in\Lambda_{P}^{\omega}:u,0\models A\}
+$$
+が空でないことと $A$ が充足可能であることは同値である。以下では $L_{P}(A)$ を認識するオートマトンを作る。
+
+## 一般化ビュッヒ・オートマトン {#logic:sec-ltlba-gba}
+
+::: definition 一般化ビュッヒ・オートマトン {#logic:gba keywords="generalized Büchi automaton: several acceptance sets, each visited infinitely often" index="一般化ビュッヒ・オートマトン|いっぱんかびゅっひおーとまとん, 一般化ビュッヒ受理条件|いっぱんかびゅっひじゅりじょうけん"}
+**一般化ビュッヒ・オートマトン**とは、組 $G=(Q,\Lambda,\delta,I,\mathcal{F})$ で、$(Q,\Lambda,\delta,I)$ はビュッヒ・オートマトン（\ref{model:buchi-automaton}）の受理状態以外の部分と同じもの、$\mathcal{F}=(F_{1},\dots,F_{k})$（$k\ge0$）は $Q$ の部分集合の有限列であるものをいう。ω 語 $u$ 上の計算 $(r_{i})$ は \ref{model:buchi-automaton.1} と同じく定め、受理的であるとは、各 $l=1,\dots,k$ について $\{i:r_{i}\in F_{l}\}$ が無限集合であることをいう。受理的な計算をもつ ω 語全体を $L_{\omega}(G)$ と書く。
+:::
+
+::: intuition
+受理状態の集合をいくつか用意し、計算がそのどれもを無限回訪れることを受理の条件にしたものである。$k=1$ なら通常のビュッヒ・オートマトンと同じで、$k=0$ なら計算があるだけで受理する。
+:::
+
+::: lemma 一般化ビュッヒ・オートマトンからビュッヒ・オートマトンへ {#logic:gba-to-ba keywords="degeneralization: a generalized Büchi automaton with k acceptance sets is equivalent to a Büchi automaton with |Q| max(k,1) states" index="一般化の解消|いっぱんかのかいしょう"}
+一般化ビュッヒ・オートマトン $G=(Q,\Lambda,\delta,I,(F_{1},\dots,F_{k}))$ から、$L_{\omega}(B)=L_{\omega}(G)$ となるビュッヒ・オートマトン $B$ で、状態の数が $\lvert Q\rvert\cdot\max(k,1)$ のものが計算できる。
+:::
+
+::: proof
+$k=0$ なら $B\defeq(Q,\Lambda,\delta,I,Q)$ とすればよい（計算はどの時刻でも $Q$ にいる）。$k\ge1$ とする。状態を $Q\times\{1,\dots,k\}$、開始状態を $I\times\{1\}$、受理状態を $F'\defeq F_{k}\times\{k\}$ とし、遷移を
+$$
+\delta'((q,l),a)\defeq\delta(q,a)\times\{\nu(q,l)\}
+$$
+で定める。ここで $\nu(q,l)$ は、$q\in F_{l}$ なら $l+1$（$l=k$ なら $1$）、$q\notin F_{l}$ なら $l$ とする。第二成分を「次に訪れるのを待っている集合の番号」と読む。
+
+**Step 1.** 【主張：$B$ の計算と $G$ の計算は、第二成分を忘れる対応で一対一に対応する】 $B$ の計算 $((r_{i},l_{i}))$ の第一成分 $(r_{i})$ は $G$ の計算である。逆に $G$ の計算 $(r_{i})$ に対し、$l_{0}\defeq1$, $l_{i+1}\defeq\nu(r_{i},l_{i})$ と再帰的に定めた $(l_{i})$ をつけたものは $B$ の計算であり、$B$ の計算の第二成分はこの再帰で決まるものしかない。
+
+**Step 2.** 【主張：$G$ の計算 $(r_{i})$ が受理的なら、対応する $B$ の計算は受理的である】 $(l_{i})$ がある時刻 $t$ 以後一定の値 $l$ をとるとすると、$\nu$ の定義から $i\ge t$ で $r_{i}\notin F_{l}$ となり、$F_{l}$ を無限回訪れることに反する。ゆえに番号は無限回変わり、番号は $1\to2\to\cdots\to k\to1$ の順にしか変わらないので、$k$ から $1$ に変わる時刻 $i$ が無限個ある。その時刻では $l_{i}=k$ かつ $r_{i}\in F_{k}$、すなわち $(r_{i},l_{i})\in F'$ である（$k=1$ のときも同じ）。
+
+**Step 3.** 【主張：$B$ の計算が受理的なら、第一成分は $G$ の受理的な計算である】 $(r_{i},l_{i})\in F'$ となる時刻では $\nu$ により番号が $k$ から $1$ に変わる。そのような時刻 $t<t'$ が続けて二つあれば、時刻 $t+1$ の番号は $1$、時刻 $t'$ の番号は $k$ で、番号は一つずつしか増えないので、各 $l=1,\dots,k-1$ について番号が $l$ から $l+1$ に変わる時刻 $i\in(t,t')$ があり、そこでは $r_{i}\in F_{l}$ である。また時刻 $t'$ では $r_{t'}\in F_{k}$ である。$F'$ を訪れる時刻は無限個あるので、各 $F_{l}$ を無限回訪れる。
+
+Step 1〜3 から $L_{\omega}(B)=L_{\omega}(G)$ であり、$B$ は $G$ の表から直接書き出せる。
+:::
+
+## ヴァルディ–ウォルパーの型の構成 {#logic:sec-ltlba-construction}
+
+以下この節では論理式 $A$ を固定し、$P\defeq\mathrm{Var}(A)$ とする。$\mathrm{CL}(A)$ に属する命題変数は $A$ の部分論理式であるものに限るので、$\mathrm{CL}(A)\cap\mathrm{PV}=P$ である。
+
+::: definition LTL の原子 {#logic:ltl-atom keywords="atom of an LTL formula: subset of the closure satisfying the propositional condition H1" index="原子（LTL）|げんしえるてぃーえる"}
+$T\subseteq\mathrm{CL}(A)$ が $A$ の**原子**であるとは、ヒンティッカ列の条件 H1（\ref{logic:ltl-hintikka}）を満たすこと、すなわち $\bot\notin T$ であり、$\mathrm{CL}(A)$ に属するすべての $C\to D$ について「$(C\to D)\in T\iff C\notin T$ または $D\in T$」となることをいう。原子全体を $\mathrm{At}(A)$ と書く。原子の組 $(T,T')$ が H2・H3（\ref{logic:ltl-hintikka} の条件で $T_{i}=T$, $T_{i+1}=T'$ としたもの）を満たすとき、$T\leadsto T'$ と書く。
+:::
+
+::: intuition
+原子は「この時刻に真であると宣言する閉包の論理式の一覧」で、命題論理として矛盾していないものである。$T\leadsto T'$ は、今日の宣言と明日の宣言が $\mathbf{X}$ と $\mathbf{U}$ の一歩分の展開について食い違わないことを言う。
+:::
+
+::: construction 論理式のオートマトン {#logic:ltl-gba keywords="the generalized Büchi automaton G_A of an LTL formula: states are atoms, transitions are local Hintikka conditions, one acceptance set per until-formula" index="論理式のオートマトン（LTL）|ろんりしきのおーとまとんえるてぃーえる"}
+$\mathrm{CL}(A)$ に属する $\mathbf{U}$ の形の論理式を $E_{1},\dots,E_{k}$（$E_{l}=C_{l}\,\mathbf{U}\,D_{l}$）と並べる。一般化ビュッヒ・オートマトン $G_{A}\defeq(\mathrm{At}(A),\Lambda_{P},\delta,I,(F_{1},\dots,F_{k}))$ を次で定める。
+1. $\delta(T,a)\defeq\{T'\in\mathrm{At}(A):T\leadsto T'\}$（$a=T\cap P$ のとき）、$\delta(T,a)\defeq\varnothing$（$a\neq T\cap P$ のとき）。
+2. $I\defeq\{T\in\mathrm{At}(A):A\in T\}$。
+3. $F_{l}\defeq\{T\in\mathrm{At}(A):E_{l}\notin T\text{ または }D_{l}\in T\}$。
+:::
+
+::: intuition
+状態は今の時刻の原子で、文字を読むときに「今の時刻に真な命題変数」がその原子の宣言と合っているかを確かめる。遷移は H2・H3、受理条件は H4 の書き直しである。$F_{l}$ は「$E_{l}$ の約束を抱えていないか、今その約束を果たしている」原子の集合で、そこを無限回訪れることは、約束が永遠に先送りされないことを言う。
+:::
+
+::: example
+$A=p\,\mathbf{U}\,q$ とすると $\mathrm{CL}(A)=\{p,q,A,\mathbf{X}A\}$ で、$\to$ も $\bot$ も含まないので、$\mathrm{CL}(A)$ の $16$ 個の部分集合はすべて原子である。$T\leadsto T'$ は「$\mathbf{X}A\in T\iff A\in T'$」と「$A\in T\iff q\in T$、または $p\in T$ かつ $A\in T'$」の二つの条件である。$T_{\ast}\defeq\{p,A,\mathbf{X}A\}$ とすると $T_{\ast}\leadsto T_{\ast}$ なので、$\{p\}\{p\}\{p\}\cdots$ の上に $T_{\ast}$ を続ける計算があるが、$T_{\ast}\notin F_{1}=\{T:A\notin T\text{ または }q\in T\}$ なのでこの計算は受理的でない。これは \ref{logic:ltl-hintikka-lemma} の hypcheck の「約束を先送りし続ける列」にあたり、実際 $\{p\}^{\omega},0\not\models p\,\mathbf{U}\,q$ である。
+:::
+
+::: theorem LTL の論理式のオートマトンの正しさ {#logic:ltl-gba-correct keywords="Vardi-Wolper: the automaton G_A accepts exactly the models of A; at most 4^|A| states and |A| acceptance sets" index="ヴァルディ–ウォルパーの構成|ゔぁるでぃうぉるぱーのこうせい, LTL からビュッヒ・オートマトンへ|えるてぃーえるからびゅっひおーとまとんへ" refname="LTL のオートマトン構成の正しさ"}
+$L_{\omega}(G_{A})=L_{P}(A)$ である。また $G_{A}$ の状態の数は $4^{\lvert A\rvert}$ 以下、受理集合の数は $\lvert A\rvert$ 以下であり、$G_{A}$ は $A$ から計算できる。
+:::
+
+::: intuition
+LTL の論理式 $A$ ごとに、「$A$ を満たす無限列」をちょうど受理する有限の機械があり、その状態の数は $A$ の長さの指数で済む。機械の状態は「今どの部分論理式が真か」の予想で、予想が局所的に正しく、約束が先送りされ続けないかぎり読み進められる。
+:::
+
+::: proof
+**Step 1.** 【主張：$u\in L_{P}(A)$ ならば $u\in L_{\omega}(G_{A})$】 $T_{i}\defeq\{C\in\mathrm{CL}(A):u,i\models C\}$ とおく。\ref{logic:ltl-type-sequence}（$\Sigma=\mathrm{CL}(A)$ とする。\ref{logic:ltl-closure-props} から仮定を満たす）から $(T_{i})$ は $\mathrm{CL}(A)$ 上のヒンティッカ列である。H1 から各 $T_{i}$ は原子で、H2・H3 から $T_{i}\leadsto T_{i+1}$ である。$p\in P$ について $p\in T_{i}\iff p\in u(i)$ なので $T_{i}\cap P=u(i)$ であり、$T_{i+1}\in\delta(T_{i},u(i))$ である。$u,0\models A$ から $T_{0}\in I$ なので、$(T_{i})$ は $u$ 上の計算である。
+
+**Step 2.** 【主張：Step 1 の計算は受理的である】 $l$ と $i$ を固定する。$E_{l}\notin T_{i}$ なら $T_{i}\in F_{l}$ である。$E_{l}\in T_{i}$ なら、H4 からある $k\ge i$ で $D_{l}\in T_{k}$ となり、$T_{k}\in F_{l}$ である。どちらの場合も $i$ 以降に $F_{l}$ を訪れる時刻があるので、$F_{l}$ を無限回訪れる。
+
+**Step 3.** 【主張：$u$ 上の受理的な計算 $(r_{i})$ は $\mathrm{CL}(A)$ 上のヒンティッカ列である】 $r_{i+1}\in\delta(r_{i},u(i))$ が空でない集合の元であることから、$u(i)=r_{i}\cap P$ かつ $r_{i}\leadsto r_{i+1}$ である。各 $r_{i}$ は原子なので H1 を、$\leadsto$ から H2・H3 を満たす。H4 を示す。$E_{l}\in r_{i}$ で、$k\ge i$ のどの $r_{k}$ も $D_{l}$ を含まないとすると、H3 を $k=i,i+1,\dots$ の順に使って、すべての $k\ge i$ で $E_{l}\in r_{k}$ となる。このとき $k\ge i$ で $r_{k}\notin F_{l}$ であり、$F_{l}$ を無限回訪れることに反する。
+
+**Step 4.** 【主張：$u\in L_{\omega}(G_{A})$ ならば $u\in L_{P}(A)$】 Step 3 のヒンティッカ列について $\sigma_{r}(i)\defeq r_{i}\cap\mathrm{PV}=r_{i}\cap P=u(i)$ なので $\sigma_{r}=u$ である。$r_{0}\in I$ から $A\in r_{0}$ であり、\ref{logic:ltl-hintikka-lemma} から $u,0\models A$ である。
+
+**Step 5.** 【主張：大きさと計算可能性】 状態は $\mathrm{CL}(A)$ の部分集合なので $2^{\lvert\mathrm{CL}(A)\rvert}\le2^{2\lvert A\rvert}=4^{\lvert A\rvert}$ 個以下である。受理集合は $\mathrm{CL}(A)$ の $\mathbf{U}$ の形の元の数だけあり、それは $A$ の部分論理式で $\mathbf{U}$ の形のものの数なので、記号 $\mathbf{U}$ の個数以下、とくに $\lvert A\rvert$ 以下である。原子であること、$T\leadsto T'$、$F_{l}$ への所属はどれも有限個の条件の検査なので、$G_{A}$ の表は計算できる。
+
+::: hypcheck
+- **H1 を状態の条件にしたこと**：Step 3 で、計算の各状態がヒンティッカ列の H1 を満たすことに使った。原子でない集合を状態に許すと、\ref{logic:ltl-hintikka-lemma} の $\to$ の場合が使えない。
+- **文字と原子の照合（$a=T\cap P$）**：Step 4 で $\sigma_{r}=u$ を得るのに使った。これがないと、計算は「何か別のモデル」のヒンティッカ列になるだけで、読んだ ω 語との関係がなくなる。
+- **受理条件**：Step 3 の H4 にだけ使った。受理条件を外す（$k=0$ として扱う）と、\ref{logic:ltl-gba} の例のように $\{p\}^{\omega}$ が $p\,\mathbf{U}\,q$ のオートマトンに受理されてしまう。
+- **H4 が要ること**：Step 2 で受理的であることを示すのに使った。
+:::
+:::
+
+::: corollary LTL で定義できる言語は ω 正規 {#logic:ltl-omega-regular keywords="LTL-definable languages are omega-regular; satisfiability via Büchi emptiness" index="LTL の ω 正規性|えるてぃーえるのおめがせいきせい"}
+1. $L_{P}(A)$ は、状態の数が $\lvert A\rvert\cdot4^{\lvert A\rvert}$ 以下のビュッヒ・オートマトンが認識する ω 正規言語である。
+2. $A$ が充足可能かどうかは、そのビュッヒ・オートマトンの空判定（\ref{model:buchi-emptiness.1}）で決定でき、充足可能なら最終的に周期的なモデル $uv^{\omega}$ で充足される。
+:::
+
+::: proof
+1：\ref{logic:ltl-gba-correct} と \ref{logic:gba-to-ba}（$\max(k,1)\le\max(\lvert A\rvert,1)=\lvert A\rvert$）による。ω 正規であることは \ref{model:buchi-omega-regular-form} による。2：\ref{logic:ltl-restriction} から $A$ が充足可能 $\iff L_{P}(A)\ne\varnothing$ であり、これは \ref{model:buchi-emptiness.1} で決定できる。空でなければ \ref{model:buchi-emptiness.2} から $L_{P}(A)$ は周期的に終わる語 $uv^{\omega}$ を含み、これは $A$ を時刻 $0$ で満たす最終的に周期的なモデルである。
+:::
+
+::: remark
+2 は \ref{logic:ltl-decidable} と \ref{logic:ltl-periodic-model} の別証明になっている。ただし、ここでのオートマトンを作ってから空判定をすると、オートマトンの表そのものが $\lvert A\rvert$ の指数の大きさをもつので、使う領域も指数的になる。次のページ（\see[LTL の PSPACE 上界]{logic:page-ltl-pspace}）では、表を作らずに遷移を「その場で」計算することで、領域を多項式に抑える。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 状態を原子（H1 を満たす集合）に制限したが、$\mathbf{X}C$ と $C\,\mathbf{U}\,D$ の扱いに必要なのは H2・H3 だけで、それらは遷移に入れた。開始状態は $A\in T$ を満たす原子すべてで、$A$ 以外の部分論理式について何も仮定しない。また $G_{A}$ の多くの状態は開始状態から到達できないが、到達できない状態は受理される言語に影響しない。
+
+**変形と一般化.** 一般化ビュッヒ条件を使わず、状態に「次に果たすべき約束の番号」を持たせれば、はじめからビュッヒ・オートマトンが得られる（\ref{logic:gba-to-ba} の構成を合成したもの）。過去の演算子（「前の時刻に」「…以来」）を加えた LTL でも同じ形の構成ができ、状態の数は指数で抑えられる。逆向きに、ビュッヒ・オートマトンで認識できる言語のすべてが LTL で定義できるわけではない（例えば「偶数番目の時刻ではいつも $p$」は LTL で書けないことが知られている。ここでは証明しない）。LTL で定義できる言語は一階の論理（後者関係と順序をもつ $\mathbb{N}$ の上の一階の論理）で定義できる言語と一致するというカンプの定理が知られている（ここでは証明しない）。
+
+**高い視点から.** ヒンティッカ列は「予定表」、オートマトンはその予定表を一日ずつ確かめながら書き進める「書記」である。局所的な整合性は書記が一日ごとに確かめられるが、「いつかやる」という約束が守られたかどうかは一日では判断できない。ビュッヒ受理条件は、書記が帳面を無限に書き終えた後で振り返って初めて判定できる条件を、「この印のついたページが無限にあるか」という形で機械の側に押しつけたものである。論理（何が真か）をオートマトン（何を読めるか）に翻訳するこの方法は、S1S の決定可能性（\see{model:page-s1s}）と同じ考え方で、LTL ではその翻訳が指数の大きさで済むことが計算量の議論の鍵になる。
+:::
+
+## 問題 {#logic:sec-ltlba-problems}
+
+::: problem {#logic:prob-lb-gf}
+$A=\mathbf{G}\mathbf{F}p$ について、$\{\varnothing,\{p\}\}$ を状態とする決定性のビュッヒ・オートマトンで $L_{\{p\}}(A)$ を認識するものを作れ。また、$G_{A}$ の受理集合の数を答えよ（\ref{logic:prob-ltl-hintikka-needs-h4} の $\Sigma$ を使ってよい）。
+:::
+
+::: solution
+状態 $\varnothing,\{p\}$、開始状態 $\varnothing$、受理状態 $\{\{p\}\}$ とし、どの状態からも文字 $a\in\Lambda_{\{p\}}$ を読んだら状態 $a$ に移るとする（決定性）。計算の時刻 $i+1$ の状態は $u(i)$ なので、受理状態を無限回訪れることは $p\in u(i)$ となる $i$ が無限個あること、すなわち $u,0\models\mathbf{G}\mathbf{F}p$（\ref{logic:ltl-valid.1}）と同値である。$\mathrm{CL}(\mathbf{G}\mathbf{F}p)$ の $\mathbf{U}$ の形の元は $\mathbf{F}p=\top\,\mathbf{U}\,p$ と $\mathbf{F}\neg\mathbf{F}p=\top\,\mathbf{U}\,\neg\mathbf{F}p$ の二つなので、受理集合は $2$ 個である。
+:::
+
+::: problem {#logic:prob-lb-degeneralize}
+\ref{logic:gba-to-ba} の構成で、受理状態を $F_{k}\times\{k\}$ の代わりに $F_{1}\times\{1\}$ としても $L_{\omega}(B)=L_{\omega}(G)$ であることを示せ。
+:::
+
+::: solution
+$(r_{i},l_{i})\in F_{1}\times\{1\}$ となる時刻では、$\nu$ により番号が $1$ から $2$ に変わる（$k=1$ なら $1$ のまま、このときは $F_{1}\times\{1\}=F_{k}\times\{k\}$ で証明済み）。$k\ge2$ とする。$G$ の計算が受理的なら、証明の Step 2 と同じく番号は無限回一巡し、$1$ から $2$ に変わる時刻が無限個あって、そこで $F_{1}\times\{1\}$ を訪れる。逆に $F_{1}\times\{1\}$ を無限回訪れるなら、番号は $2$ に変わった後また $1$ に戻らなければ次に $F_{1}\times\{1\}$ を訪れられないので、その間に番号は $2\to3\to\cdots\to k\to1$ と変わり、各 $l\ge2$ について $F_{l}$ を訪れる。これが無限回くり返されるので、各 $F_{l}$ を無限回訪れる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

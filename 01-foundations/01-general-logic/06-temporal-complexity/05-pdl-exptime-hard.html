@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDL と CTL の EXPTIME 困難性 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/01-general-logic/06-temporal-complexity/05-pdl-exptime-hard.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# PDL と CTL の EXPTIME 困難性 {#logic:page-pdl-exptime-hard keywords="PDL satisfiability is EXPTIME-hard, EXPTIME-completeness of PDL, CTL satisfiability is EXPTIME-hard, encoding alternating polynomial-space Turing machines, Fischer-Ladner lower bound"}
+
+前のページで PDL の充足可能性が EXPTIME に属することを示した（\ref{logic:pdl-exptime}）。本ページでは、それが **EXPTIME 困難**であることを示し、PDL の充足可能性が EXPTIME 完全であることを結論する（\ref{logic:pdl-exptime-complete}）。道具は交代計算の基本定理（\ref{comp:alternation-theorem}）で、EXPTIME の言語は多項式領域の**交代チューリング機械**で決定できる。交代機械の受理は「存在状態では子のどれかが、全称状態では子のすべてが受理」という木の形の条件で、PDL のモデルの状態を時点表示に、原子プログラム一つを機械の一段に対応させると、$\langle e\rangle$ が存在状態の、「遷移ごとの $\langle e\rangle$ の連言」が全称状態の条件になり、$[e^{\ast}]$ で到達できるすべての状態にこの条件を課せばよい。使うのは原子プログラム一つと $[e]$, $[e^{\ast}]$ だけなので、同じ論理式は CTL に翻訳でき、CTL の充足可能性も EXPTIME 困難である（\ref{logic:ctl-exptime-hard}）。
+
+> 資料：PDL の充足可能性の指数時間の下界は M. J. Fischer and R. E. Ladner, Propositional dynamic logic of regular programs, *Journal of Computer and System Sciences* 18 (1979) による（書誌と要旨を 2026-12-22 に確認。論文の証明そのものとは照合していない）。ここでの交代機械を符号化する証明は、標準的な議論に従って本サイトで組み立てた。CTL の充足可能性の指数時間の上界は E. A. Emerson and J. Y. Halpern, Decision procedures and expressiveness in the temporal logic of branching time, *Journal of Computer and System Sciences* 30 (1985) による（書誌と要旨を 2026-12-22 に確認）。本サイトではその上界は証明しない。
+
+## 記法と定義の確認 {#logic:sec-pdlh-notation}
+
+::: notation
+- 非決定性チューリング機械、時点表示、一段の動きは \ref{comp:ntm-definition}, \ref{comp:tm-configuration} のとおり。$\delta(q,a)\subseteq Q\times\Gamma\times\{\mathrm{L},\mathrm{R}\}$ の元を $(q,a)$ とあわせて**遷移**と呼び、遷移全体を $\Delta$ と書く。$C\defeq Q\cup\Gamma$ とし、時点表示を、後に空白を補った長さ $m$ の記号列 $c_{1}\cdots c_{m}$ で表す。$c_{0}\defeq\triangleright$, $c_{m+1}=c_{m+2}\defeq\sqcup$ とする。遷移 $\tau$ の局所関数 $g_{\tau}\colon(C\cup\{\triangleright\})^{4}\to C$ は \ref{comp:local-step} のとおりで、状態が $q$、ヘッドの下の記号が $a$ の時点表示 $c$ と $(q,a)$ の遷移 $\tau$ について、$\tau$ による次の時点表示 $c^{\tau}$ は $c^{\tau}_{j}=g_{\tau}(c_{j-1},c_{j},c_{j+1},c_{j+2})$（$1\le j\le m$）で与えられる（$c^{\tau}$ も長さ $m$ に収まるとき）。$c^{\tau}$ を $c$ の**子**という。
+- 交代チューリング機械と交代判定機、その受理、$\mathrm{ASPACE}$ と交代計算の基本定理は \ref{comp:alternating-tm}, \ref{comp:alternating-classes}, \ref{comp:time-in-aspace}, \ref{comp:alternation-theorem} のとおり。全称状態の集合を $Q_{\forall}$、存在状態の集合を $Q_{\exists}$ と書く。
+- 言語 $X$ が **EXPTIME 困難**とは、すべての $Y\in\mathrm{EXPTIME}$ について $Y\le_{\mathrm{P}}X$ となることをいい、さらに $X\in\mathrm{EXPTIME}$ なら **EXPTIME 完全**という（\ref{logic:ltl-pspace-complete} の PSPACE の場合と同じ言い方）。
+- PDL の構文と意味論は \ref{logic:pdl-syntax}, \ref{logic:pdl-semantics}、CTL の構文と意味論は \ref{logic:ctl-syntax}, \ref{logic:ctl-semantics} のとおり。
+- **公理系**：$\ZF$。**選択公理**：使わない（ZF）。構成するモデルは有限で、還元は明示的に定まる。
+:::
+
+## 交代機械の受理を時点表示で言い直す {#logic:sec-pdlh-acceptance}
+
+以下、言語 $L\in\mathrm{EXPTIME}$ を固定する。$L\in\mathrm{TIME}(2^{n^{k}})$ となる $k\ge1$ があり、$f(n)\defeq n^{k}$ は $f(n)\ge\log n$ を満たし領域 $O(f(n))$ で計算できるので、\ref{comp:time-in-aspace}（$c=1$）から $L\in\mathrm{ASPACE}(n^{k})$ である。$L$ を決定する領域 $O(n^{k})$ の交代判定機 $M=(Q,\Sigma,\Gamma,\delta,q_{0},q_{\mathrm{acc}},q_{\mathrm{rej}})$ を固定する（$n^{k}\ge n$ なので単一テープの機械である）。\ref{logic:sec-ltlph-encoding} と同じく、すべての $n$ で使用領域以上かつ $n$ 以上の多項式 $\mathrm{p}(n)$ をとる。
+
+入力 $w$（長さ $n$）を固定し、$m\defeq\mathrm{p}(n)+2$ とする。$c^{0}\defeq q_{0}w$ から子をとる操作を有限回くり返して得られる時点表示全体を $\mathrm{Conf}_{w}$ とする。どの枝でもヘッドが訪れる升目は $\mathrm{p}(n)$ 個以内なので、$\mathrm{Conf}_{w}$ の元はすべて長さ $m$ の記号列で表せ、子も上の局所関数で与えられる。
+
+::: lemma 時点表示の受理 {#logic:alt-configuration-acceptance keywords="acceptance of configurations of an alternating decider by recursion on the longest path" index="時点表示の受理（交代機械）|じてんひょうじのじゅりこうたいきかい"}
+$\mathrm{Conf}_{w}$ を頂点とし、時点表示からその子への矢をもつ有限の有向グラフには閉路がない。$\ell(c)$ を $c$ から出る最長の道の長さとし、$\ell(c)$ についての再帰で $\mathrm{acc}(c)$ を次のように定める：$c$ の状態が $q_{\mathrm{acc}}$ なら真、$q_{\mathrm{rej}}$ なら偽、存在状態なら「ある子 $c'$ で $\mathrm{acc}(c')$」、全称状態なら「すべての子 $c'$ で $\mathrm{acc}(c')$」。このとき、$M$ が $w$ を受理することと $\mathrm{acc}(c^{0})$ は同値である。
+:::
+
+::: proof
+$\mathrm{Conf}_{w}$ は長さ $m$ の記号列の集合なので有限である。閉路があれば、$c^{0}$ からそこに至り閉路を回り続ける計算の枝が無限に続き、$M$ が判定機であることに反する（\ref{comp:aspace-in-time} の証明と同じ議論）。ゆえに $\ell$ は定まり、子 $c'$ について $\ell(c')<\ell(c)$ なので再帰は正しい。計算の木の頂点は時点表示でラベルづけされ、頂点の子は時点表示の子にちょうど対応するので、頂点を根とする部分木はラベルの時点表示だけで決まる。\ref{comp:alternating-tm} の受理・拒否の定め方は、頂点のラベル $c$ について上の再帰と同じ形なので、$\ell(c)$ についての帰納法で「ラベル $c$ の頂点が受理 $\iff\mathrm{acc}(c)$」が示せる。根のラベルは $c^{0}$ である。
+:::
+
+## 計算の木を強制する論理式 {#logic:sec-pdlh-formula}
+
+::: definition 交代計算を記述する論理式 {#logic:alt-run-formula keywords="the PDL formula Psi_w forcing an accepting computation tree of an alternating polynomial-space machine" index="交代計算を記述する論理式|こうたいけいさんをきじゅつするろんりしき"}
+原子プログラム $e$ を一つ固定し、相異なる命題変数 $P_{j,x}$（$1\le j\le m$, $x\in C$）と $E_{\tau}$（$\tau\in\Delta$）をとる。$-1\le i\le m+2$ と $x\in C\cup\{\triangleright\}$ について、$\tilde{P}_{i,x}$ を、$1\le i\le m$ なら $P_{i,x}$（$x=\triangleright$ なら $\bot$）、$(i,x)=(0,\triangleright)$ または $i\in\{m+1,m+2\}$ かつ $x=\sqcup$ なら $\top$、それ以外なら $\bot$ とする。$q\in Q$, $a\in\Gamma$ について $\mathrm{H}_{q,a}\defeq\bigvee_{p=1}^{m-1}(P_{p,q}\wedge P_{p+1,a})$ とおく。次の論理式を定める。
+1. $\Psi_{\mathrm{U}}\defeq\bigwedge_{j=1}^{m}\Bigl(\bigvee_{x\in C}P_{j,x}\wedge\bigwedge_{x\ne x'}\neg(P_{j,x}\wedge P_{j,x'})\Bigr)$。
+2. $\Psi_{\mathrm{I}}\defeq\bigwedge_{j=1}^{m}P_{j,c^{0}_{j}}$。
+3. $\Psi_{\mathrm{T}}$：$(q,a)$ の遷移 $\tau$、$1\le j\le m$、$\vec{x}=(x_{-1},x_{0},x_{1},x_{2})\in(C\cup\{\triangleright\})^{4}$ のすべてについての論理式
+$$
+\mathrm{H}_{q,a}\wedge\bigwedge_{l=-1}^{2}\tilde{P}_{j+l,x_{l}}\to[e]\bigl(E_{\tau}\to P_{j,g_{\tau}(\vec{x})}\bigr)
+$$
+の連言。
+4. $\Psi_{\mathrm{D}}\defeq\bigwedge_{q\in Q_{\exists},\,a\in\Gamma}\Bigl(\mathrm{H}_{q,a}\to\langle e\rangle\bigvee_{\tau\in\delta(q,a)}E_{\tau}\Bigr)\wedge\bigwedge_{q\in Q_{\forall},\,a\in\Gamma,\,\tau\in\delta(q,a)}\bigl(\mathrm{H}_{q,a}\to\langle e\rangle E_{\tau}\bigr)\wedge\bigwedge_{p=1}^{m}\neg P_{p,q_{\mathrm{rej}}}$。ここで $\tau\in\delta(q,a)$ は「$\tau$ が $(q,a)$ の遷移」の意味で、空の選言は $\bot$ とする。
+5. $\Psi_{w}\defeq\Psi_{\mathrm{I}}\wedge[e^{\ast}](\Psi_{\mathrm{U}}\wedge\Psi_{\mathrm{T}}\wedge\Psi_{\mathrm{D}})$。
+:::
+
+::: intuition
+モデルの各状態は時点表示を一つ記録し（$\Psi_{\mathrm{U}}$）、根は開始時点表示である（$\Psi_{\mathrm{I}}$）。$E_{\tau}$ は「この状態は親から遷移 $\tau$ で来た」という札で、$\Psi_{\mathrm{T}}$ は札 $\tau$ のついた後続の時点表示が $\tau$ による子であることを、$\Psi_{\mathrm{D}}$ は存在状態では子を一つ、全称状態では遷移ごとに子を一つずつ要求し、拒否時点表示を禁じる。$[e^{\ast}]$ で、これらを根から着けるすべての状態に課す。
+:::
+
+::: lemma 論理式の大きさ（交代計算の記述） {#logic:alt-run-formula-size keywords="Psi_w has polynomial length and is computable in polynomial time" index="交代計算を記述する論理式の大きさ|こうたいけいさんをきじゅつするろんりしきのおおきさ"}
+$w\mapsto\Psi_{w}$ は多項式時間で計算でき、$\Psi_{w}$ の長さは $\mathrm{p}(n)$ の多項式で抑えられる。
+:::
+
+::: proof
+命題変数は $m\lvert C\rvert+\lvert\Delta\rvert$ 個なので、番号の二進表記の長さは $O(\log m)$ である。$\mathrm{H}_{q,a}$ は $O(m)$ 個の変数からなる。$\Psi_{\mathrm{U}}$, $\Psi_{\mathrm{I}}$ は $O(m)$ 個の変数（$\lvert C\rvert$ は定数）、$\Psi_{\mathrm{T}}$ は $\lvert\Delta\rvert\cdot m\cdot\lvert C\cup\{\triangleright\}\rvert^{4}=O(m)$ 個の含意で各々 $O(m)$ 個の変数、$\Psi_{\mathrm{D}}$ は $O(1)$ 個の含意で各々 $O(m)$ 個の変数と $O(m)$ 個の否定からなる。合計 $O(m^{2})$ 個の変数で、長さは $O(m^{2}\log m)$ である。$g_{\tau}$ の表は $M$ だけで決まるので、$\mathrm{p}(n)$ を計算して定義どおりに書き出せば、長さの多項式の時間で得られる。
+:::
+
+::: theorem 交代計算を記述する論理式の正しさ {#logic:alt-run-formula-correct keywords="M accepts w iff Psi_w is satisfiable iff Psi_w is satisfiable in a finite model with a serial relation" index="交代計算を記述する論理式の正しさ|こうたいけいさんをきじゅつするろんりしきのただしさ" refname="交代計算を記述する PDL の論理式の正しさ"}
+次は同値である。
+1. $M$ は $w$ を受理する。
+2. $\Psi_{w}$ は、$R_{e}$ が全域的（どの状態にも後続がある）な有限のモデルで充足される。
+3. $\Psi_{w}$ は充足可能である。
+:::
+
+::: intuition
+多項式の領域で動く交代機械が入力を受理するかどうかは、ある PDL の論理式が満たせるかどうかに書き直せる。満たすモデルは受理を示す計算の木そのもので、存在状態では受理する子を一つ、全称状態ではすべての子を枝として持つ。
+:::
+
+::: proof
+**Step 1（1 ⇒ 2：モデルの作り方）.** 【主張：$\mathrm{acc}(c^{0})$ なら、次のモデル $\mathcal{N}$ が 2 を満たす】 $\Delta^{+}\defeq\Delta\cup\{\ast\}$（$\ast$ は新しい印）とし、状態の集合を $W\defeq\{(c,\rho)\in\mathrm{Conf}_{w}\times\Delta^{+}:\mathrm{acc}(c)\}$ とする。$(c,\rho)R_{e}(c',\rho')$ を、「$\rho'\in\Delta$ が $c$ の状態とヘッドの下の記号の遷移で $c'=c^{\rho'}$」と定め、さらにこれで後続をもたない状態 $(c,\rho)$ には $(c,\rho)R_{e}(c,\rho)$ を加える。付値は、$P_{j,x}$ が $(c,\rho)$ で真 $\iff c_{j}=x$、$E_{\tau}$ が $(c,\rho)$ で真 $\iff\rho=\tau$ とする。$W$ は有限で、$R_{e}$ は全域的である。$\mathrm{acc}(c^{0})$ から $(c^{0},\ast)\in W$ であり、そこで $\Psi_{\mathrm{I}}$ が真である。
+
+**Step 2（1 ⇒ 2：論理式の検査）.** 【主張：$\mathcal{N}$ のすべての状態 $(c,\rho)$ で $\Psi_{\mathrm{U}}\wedge\Psi_{\mathrm{T}}\wedge\Psi_{\mathrm{D}}$ が真であり、とくに $(c^{0},\ast)\models\Psi_{w}$】 $\Psi_{\mathrm{U}}$ は付値の定め方から従う。$c$ は時点表示なので状態の記号をちょうど一つ含み、その位置を $p$ とすると $p\le m-1$（ヘッドは $\mathrm{p}(n)$ 番目以内）で、$\mathrm{H}_{q,a}$ が真になるのは $(q,a)$ が $c$ の状態とヘッドの下の記号のときだけである。$\Psi_{\mathrm{T}}$：前件が真なら $\tau$ は $c$ に使える遷移で、$\tilde{P}$ の定め方から $\vec{x}=(c_{j-1},\dots,c_{j+2})$ である。自己ループを加えるのは、$c$ に使える遷移 $\rho'$ で $\mathrm{acc}(c^{\rho'})$ となるものがない状態だけで、そのような $c$ には使える遷移そのものがない。実際、$c$ が存在状態なら $\mathrm{acc}(c)$ から受理する子があり、全称状態なら $\mathrm{acc}(c)$ から使える遷移の子はすべて受理なので、使える遷移があれば矢もある。停止状態には使える遷移がない。ゆえに $\Psi_{\mathrm{T}}$ の前件が真な状態では自己ループはなく、$E_{\tau}$ が真な後続は $(c^{\tau},\tau)$ だけである。したがって後件は $c^{\tau}_{j}=g_{\tau}(\vec{x})$ から真である。$\Psi_{\mathrm{D}}$：$\mathrm{acc}(c)$ なので $c$ の状態は $q_{\mathrm{rej}}$ でない。存在状態なら $\mathrm{acc}(c^{\tau})$ となる $(q,a)$ の遷移 $\tau$ があり、$(c^{\tau},\tau)\in W$ が $E_{\tau}$ を満たす後続である。全称状態ならすべての $(q,a)$ の遷移 $\tau$ で $\mathrm{acc}(c^{\tau})$ であり、$(c^{\tau},\tau)$ が後続である。$\Psi_{\mathrm{U}}\wedge\Psi_{\mathrm{T}}\wedge\Psi_{\mathrm{D}}$ がすべての状態で真なので、$[e^{\ast}]$ のついた連言も真である。
+
+**Step 3（3 ⇒ 1）.** 【主張：$\mathcal{M},u_{0}\models\Psi_{w}$ なら、$u_{0}$ から $R_{e}^{\ast}$ で着ける状態 $u$ で、$\Psi_{\mathrm{U}}$ が定める記号列 $\mathrm{conf}(u)$（$P_{j,x}$ が真な $x$ を並べたもの）が $\mathrm{Conf}_{w}$ に属するものについて、$\mathrm{acc}(\mathrm{conf}(u))$】 そのような $u$ では $\Psi_{\mathrm{U}}\wedge\Psi_{\mathrm{T}}\wedge\Psi_{\mathrm{D}}$ が真である。$c\defeq\mathrm{conf}(u)$ の $\ell(c)$ についての帰納法で示す。$c$ の状態を $q$、ヘッドの下の記号を $a$ とする。$q=q_{\mathrm{rej}}$ は $\Psi_{\mathrm{D}}$ の最後の連言に反し、$q=q_{\mathrm{acc}}$ なら $\mathrm{acc}(c)$ である。$q$ が存在状態または全称状態なら $u\models\mathrm{H}_{q,a}$ である。$(q,a)$ の遷移 $\tau$ について $u R_{e}v$ かつ $v\models E_{\tau}$ とすると、各 $j$ について $\vec{x}=(c_{j-1},\dots,c_{j+2})$ の $\Psi_{\mathrm{T}}$ の前件が $u$ で真なので $v\models P_{j,g_{\tau}(\vec{x})}=P_{j,c^{\tau}_{j}}$ であり、$v$ でも $\Psi_{\mathrm{U}}$ が真なので $\mathrm{conf}(v)=c^{\tau}\in\mathrm{Conf}_{w}$ である。$\ell(c^{\tau})<\ell(c)$ なので帰納法の仮定から $\mathrm{acc}(c^{\tau})$ である。存在状態なら、$\Psi_{\mathrm{D}}$ からある $(q,a)$ の遷移 $\tau$ について $E_{\tau}$ を満たす後続 $v$ があり、$\mathrm{acc}(c^{\tau})$ から $\mathrm{acc}(c)$ である。全称状態なら、すべての $(q,a)$ の遷移 $\tau$ についてそのような $v$ があり、すべての子が受理なので $\mathrm{acc}(c)$ である。
+
+$\Psi_{\mathrm{I}}$ と $u_{0}$ での $\Psi_{\mathrm{U}}$ から $\mathrm{conf}(u_{0})=c^{0}\in\mathrm{Conf}_{w}$ なので、Step 3 から $\mathrm{acc}(c^{0})$、\ref{logic:alt-configuration-acceptance} から $M$ は $w$ を受理する。2 ⇒ 3 は、2 のモデルが PDL のモデルであることから従う。
+
+::: hypcheck
+- **領域が多項式であること**：時点表示を長さ $m$ の記号列に収め、$\Psi_{w}$ を多項式の長さにするのに使った（\ref{logic:alt-run-formula-size}）。指数時間の機械を直接符号化すると時点表示の個数が指数個で、木の深さも指数になるが、PDL ではそれは問題でない。問題になるのは一つの時点表示の長さで、それを多項式に抑えるのが \ref{comp:time-in-aspace} の役目である。
+- **判定機であること**：\ref{logic:alt-configuration-acceptance} で $\ell$ を定め、Step 3 の帰納法を可能にするのに使った。$M$ が停止しない枝をもつと、モデルの無限の道が「いつまでも受理を先送りする」ことを許してしまう。
+- **札 $E_{\tau}$**：Step 3 で、どの後続がどの遷移の子かを $\Psi_{\mathrm{T}}$ に伝えるのに使った。札がないと、全称状態で二つの異なる子を要求できない。
+- **$[e^{\ast}]$**：根から着けるすべての状態に条件を課すのに使った。これが PDL（と CTL）の、様相論理 $\mathsf{K}$ を超える表現力で、$\mathsf{K}$ では様相次数で深さが制限されるため PSPACE に収まる（\ref{logic:k-pspace-complete}）。
+:::
+:::
+
+## EXPTIME 完全性 {#logic:sec-pdlh-complete}
+
+::: theorem PDL の充足可能性は EXPTIME 完全 {#logic:pdl-exptime-complete keywords="PDL satisfiability and validity are EXPTIME-complete (Fischer-Ladner lower bound, Pratt upper bound)" index="PDL の EXPTIME 完全性|ぴーでぃーえるのいくすぷたいむかんぜんせい" refname="PDL の EXPTIME 完全性"}
+1. PDL の充足可能な論理式全体は EXPTIME 完全である。
+2. PDL の妥当な論理式（定理）全体は EXPTIME 完全である。
+3. 1・2 の困難性は、原子プログラムを一つだけもち、プログラムとして $e$ と $e^{\ast}$ だけを使う論理式に制限しても成り立つ。
+:::
+
+::: intuition
+PDL で論理式が満たせるか、いつも真かを判定することは、指数時間で解けるどんな問題よりもやさしくはなく、実際に指数時間で解ける。プログラムが一つだけで、その繰り返ししか使わない論理式でも、難しさは変わらない。
+:::
+
+::: proof
+**Step 1.** 【主張：1 と 3（充足可能性）】 上界は \ref{logic:pdl-exptime} である。$L\in\mathrm{EXPTIME}$ とし、上のとおり $M$ をとる。$w\mapsto\Psi_{w}$ は多項式時間で計算でき（\ref{logic:alt-run-formula-size}）、\ref{logic:alt-run-formula-correct} から $w\in L\iff\Psi_{w}$ は充足可能、である。$\Psi_{w}$ は 3 の形の論理式である。
+
+**Step 2.** 【主張：2 と 3（妥当性）】 上界は \ref{logic:pdl-exptime} である。EXPTIME は補集合で閉じているので、$\bar{L}$ について Step 1 の還元 $w\mapsto\bar{\Psi}_{w}$ をとると、$w\in L\iff\bar{\Psi}_{w}$ が充足可能でない $\iff\neg\bar{\Psi}_{w}$ が妥当、である。定理であることと妥当であることは同値である（\ref{logic:pdl-completeness}）。
+:::
+
+## CTL の充足可能性 {#logic:sec-pdlh-ctl}
+
+::: lemma 一つのプログラムの PDL から CTL への翻訳 {#logic:pdl-to-ctl-translation keywords="translation of PDL with one atomic program e and e* into CTL: [e] as AX, [e*] as AG" index="PDL から CTL への翻訳|ぴーでぃーえるからしーてぃーえるへのほんやく"}
+原子プログラム $e$ だけを含み、箱として $[e]$ と $[e^{\ast}]$ だけを使う PDL の論理式 $B$ に、CTL の論理式 $B^{\mathrm{t}}$ を、$p^{\mathrm{t}}\defeq p$, $\bot^{\mathrm{t}}\defeq\bot$, $(B\to C)^{\mathrm{t}}\defeq B^{\mathrm{t}}\to C^{\mathrm{t}}$, $([e]B)^{\mathrm{t}}\defeq\mathbf{AX}B^{\mathrm{t}}$, $([e^{\ast}]B)^{\mathrm{t}}\defeq\mathbf{AG}B^{\mathrm{t}}$ で対応させる。CTL のモデル $\mathcal{M}=(S,R,V)$ を $R_{e}\defeq R$ とした PDL のモデルとみなすと、すべての $s$ について $\mathcal{M},s\models B\iff\mathcal{M},s\models B^{\mathrm{t}}$ である。
+:::
+
+::: proof
+$B$ の構成についての帰納法。命題変数・$\bot$・$\to$ は両方の真理の定義が同じである。$[e]B$ は、PDL では「$R$ のすべての後続で $B$」、CTL の $\mathbf{AX}$ は「すべての後続で」なので、帰納法の仮定から一致する。$[e^{\ast}]B$：$\mathbf{AG}B^{\mathrm{t}}=\neg\mathbf{E}(\top\,\mathbf{U}\,\neg B^{\mathrm{t}})$ で、\ref{logic:ctl-semantics} から $s\models\mathbf{E}(\top\,\mathbf{U}\,\neg B^{\mathrm{t}})$ は「$s=s_{0}Rs_{1}\cdots Rs_{k}$（$k\ge0$）で $s_{k}\not\models B^{\mathrm{t}}$ となる有限の列がある」ことである。これは「$sR^{\ast}t$ かつ $t\not\models B^{\mathrm{t}}$ となる $t$ がある」ことと同じで、帰納法の仮定から $t\not\models B$ と同値である。否定をとれば $s\models\mathbf{AG}B^{\mathrm{t}}\iff s\models[e^{\ast}]B$ である。
+:::
+
+::: theorem CTL の充足可能性は EXPTIME 困難 {#logic:ctl-exptime-hard keywords="CTL satisfiability and validity are EXPTIME-hard" index="CTL の EXPTIME 困難性|しーてぃーえるのいくすぷたいむこんなんせい" refname="CTL の充足可能性は EXPTIME 困難"}
+CTL の充足可能な論理式全体と、妥当な論理式全体は EXPTIME 困難である。
+:::
+
+::: intuition
+CTL で論理式が満たせるか、いつも真かを判定することも、指数時間で解けるどんな問題よりもやさしくはない。PDL の困難な論理式は一つのプログラムとその繰り返ししか使わないので、そのまま CTL に書き直せるからである。
+:::
+
+::: proof
+$L\in\mathrm{EXPTIME}$ と $M$, $\Psi_{w}$ を上のとおりとする。$\langle e\rangle=\neg[e]\neg$ なので $\Psi_{w}$ は \ref{logic:pdl-to-ctl-translation} の形の論理式である。$M$ が $w$ を受理するなら、\ref{logic:alt-run-formula-correct.2} から、$R_{e}$ が全域的なモデル、すなわち CTL のモデルで $\Psi_{w}$ が真になり、\ref{logic:pdl-to-ctl-translation} から $\Psi_{w}^{\mathrm{t}}$ が真になる。逆に CTL のモデルで $\Psi_{w}^{\mathrm{t}}$ が真なら、同じ補題から PDL のモデルとして $\Psi_{w}$ が真で、\ref{logic:alt-run-formula-correct} から $M$ は $w$ を受理する。$w\mapsto\Psi_{w}^{\mathrm{t}}$ は多項式時間で計算でき（$\mathbf{AX}$, $\mathbf{AG}$ の略記を展開しても長さは定数倍）、$L$ は CTL の充足可能性に還元される。妥当性は \ref{logic:pdl-exptime-complete} の Step 2 と同じく補集合をとればよい。
+:::
+
+::: remark
+CTL の充足可能性が EXPTIME に属すること（上界）は Emerson–Halpern による指数時間の決定手続きで知られており、合わせて CTL の充足可能性は EXPTIME 完全である。本サイトでは上界は証明していない（CTL の有限モデル性と決定可能性は \ref{logic:ctl-completeness}, \ref{logic:ctl-decidable} で示したが、そこでの手続きは指数時間を保証しない）。上界の証明には、\ref{logic:pdl-elimination} の消去法に、$\mathbf{A}(B\,\mathbf{U}\,C)$ の約束がすべての枝で果たされるかを確かめる条件を加える必要がある。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** $\Psi_{w}$ は合成・選択・テストを使わず、原子プログラムも一つだけである。したがって困難性は「一つの関係とその反射推移閉包」という、様相論理 $\mathsf{K}$ にマスター様相（到達できるすべての状態についての箱）を加えただけの論理ですでに生じる。また、モデルが全域的であることは困難性の証明には不要だが、CTL へ移すために Step 1 で自己ループを加えて全域的にした。
+
+**変形と一般化.** 同じ方法で、交代多項式時間の機械（$\mathrm{AP}=\mathrm{PSPACE}$）を深さを制限した木で符号化すると $\mathsf{K}$ の PSPACE 困難性が得られ（\ref{logic:k-pspace-complete} はその方向の証明を TQBF から直接与えている）、交代指数領域の機械を符号化すると、より表現力の強い論理（例えば CTL*）の二重指数時間の下界が得られる（ここでは証明しない）。様相 μ 計算の充足可能性も EXPTIME 完全であることが知られている（上界はここでは証明しない）。下界は本ページの結果から従う：PDL の論理式は μ 計算に翻訳でき（\see{logic:pdl-to-mu-correct}）、その翻訳は $[e^{\ast}]B$ を $\nu X.(B\wedge[e]X)$ に写すので、$\Psi_{w}$ のように $[e]$ と $[e^{\ast}]$ だけを使う論理式では翻訳の長さは定数倍にしかならない。
+
+**高い視点から.** 交代機械の受理は「自分（存在状態）と相手（全称状態）のゲームで、自分に勝ち筋があるか」という問いで、勝ち筋は木の形をしている。LTL のモデルは一本の列なので、多項式領域の決定性の計算（一本の列）しか書けなかった（\ref{logic:ltl-pspace-complete}）。PDL や CTL のモデルは枝分かれできるので、ゲームの勝ち筋の木をそのまま書ける。$[e^{\ast}]$ は「木のどこまで行っても」規則を守らせる見張り役で、これが一本の列の論理（PSPACE）と木の論理（EXPTIME）の差を生む。$\mathrm{APSPACE}=\mathrm{EXPTIME}$ は、この差を計算量の言葉で言ったものである。
+:::
+
+## 問題 {#logic:sec-pdlh-problems}
+
+::: problem {#logic:prob-pdlh-universal-empty}
+全称状態 $q$ とヘッドの下の記号 $a$ で $\delta(q,a)=\varnothing$ のとき、その時点表示 $c$ は受理であることを \ref{logic:alt-configuration-acceptance} から確かめ、\ref{logic:alt-run-formula-correct} の Step 1 のモデルで $(c,\rho)$ の後続が自己ループだけになることを確かめよ。
+:::
+
+::: solution
+$c$ に使える遷移はないので子はなく、全称状態の条件「すべての子 $c'$ で $\mathrm{acc}(c')$」は空虚に真で、$\mathrm{acc}(c)$ である。Step 1 の $R_{e}$ の第一の規則で $(c,\rho)$ から出る矢は、$c$ に使える遷移 $\rho'$ がないので一本もない。ゆえに第二の規則で自己ループ $(c,\rho)R_{e}(c,\rho)$ だけが加わる。このとき $\Psi_{\mathrm{D}}$ の全称状態の連言は $\delta(q,a)$ が空なので空の連言（$\top$）で、$\Psi_{\mathrm{T}}$ の前件 $\mathrm{H}_{q',a'}$ が真になる $(q',a')$ の遷移もないので、どちらも真である。
+:::
+
+::: problem {#logic:prob-pdlh-master-modality}
+様相論理 $\mathsf{K}$ にマスター様相 $\boxdot$（$\mathcal{M},s\models\boxdot B\iff sR^{\ast}t$ となるすべての $t$ で $t\models B$）を加えた論理の充足可能性が EXPTIME 困難であることを、本ページの結果から導け。
+:::
+
+::: solution
+$\Psi_{w}$ の $[e]$ を $\Box$、$[e^{\ast}]$ を $\boxdot$ に置き換えた論理式を $\Psi_{w}^{\boxdot}$ とする。クリプキモデル $(W,R,V)$ を $R_{e}\defeq R$ とした PDL のモデルとみなすと、$[e]$ と $\Box$、$[e^{\ast}]$ と $\boxdot$ の真理条件は同じなので、論理式の構成についての帰納法で $\mathcal{M},s\models\Psi_{w}\iff\mathcal{M},s\models\Psi_{w}^{\boxdot}$ である。逆に PDL のモデルで $e$ 以外の原子プログラムは $\Psi_{w}$ の真理に影響しないので、PDL のモデルはクリプキモデルとみなせる。ゆえに $\Psi_{w}$ が PDL で充足可能 $\iff\Psi_{w}^{\boxdot}$ がこの論理で充足可能であり、\ref{logic:pdl-exptime-complete} の Step 1 の還元と合成すれば、$L\in\mathrm{EXPTIME}$ はこの論理の充足可能性に多項式時間で還元される。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
