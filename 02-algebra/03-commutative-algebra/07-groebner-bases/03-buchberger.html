@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S 多項式とブッフベルガーのアルゴリズム | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="02-algebra/03-commutative-algebra/07-groebner-bases/03-buchberger.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# S 多項式とブッフベルガーのアルゴリズム {#ring:page-buchberger keywords="S-polynomial, standard representation, Buchberger's criterion, Buchberger's algorithm, termination, coprime leading monomials criterion, minimal Groebner basis, reduced Groebner basis, uniqueness"}
+
+グレブナー基底はつねに存在するが（\tref{ring:groebner-existence}）、その証明はディクソンの補題に頼るだけで、与えられた生成元から基底を求める方法は教えてくれない。このページでは、二つの元の先頭項を打ち消し合わせた **S 多項式**（\ref{ring:s-polynomial}）だけを調べれば、生成系がグレブナー基底かどうかを判定できることを示す（\tref{ring:buchberger-criterion}）。判定に失敗したときに余りを生成系に加えていく手順が**ブッフベルガーのアルゴリズム**で、ディクソンの補題から必ず有限回で止まる（\tref{ring:buchberger-algorithm}）。最後に、冗長な元を除いて係数を整えた**被約グレブナー基底**が、イデアルと単項式順序からただ一つに決まることを示す（\tref{ring:reduced-groebner}）。
+
+> Cox–Little–O'Shea *Ideals, Varieties, and Algorithms*（第 4 版、2015）第 2 章「グレブナー基底」の後半の流れを参考にした（章の題は出版社の書誌と検索結果の要約で確認、2026-12-23）。判定法は「標準表示」の形で述べ、先頭単項式が互いに素な場合の判定（\ref{ring:coprime-criterion}）をその場合として導いた。
+
+## 記法と定義の確認 {#ring:sec-bb-notation}
+
+::: notation
+- $k$ は体、$R=k[x_{1},\dots,x_{n}]$ で、単項式順序 $>$ を固定する。多重次数・先頭項は \ref{ring:leading-term}、その性質は \ref{ring:multidegree-properties}、割り算と余り $\overline{f}^{F}$ は \tref{ring:multivariate-division}、先頭項イデアル $\langle\operatorname{LT}(I)\rangle$ は \ref{ring:leading-term-ideal}、\ref{ring:groebner-basis}、正規形は \tref{ring:normal-form} のもの。
+- 単項式 $x^{\alpha}$, $x^{\beta}$ の**最小公倍元** $\lcm(x^{\alpha},x^{\beta})$ を $x^{\gamma}$（$\gamma_{i}\defeq\max(\alpha_{i},\beta_{i})$）と定める。\ref{ring:monomial-divisibility} から、$x^{\alpha}$ と $x^{\beta}$ の両方で割り切れる単項式は $x^{\gamma}$ で割り切れる。
+- **選択公理**：このページの結果はすべて選択公理を使わない（$\ZF$）。
+:::
+
+## S 多項式と標準表示 {#ring:sec-bb-s-polynomial}
+
+::: definition S 多項式 {#ring:s-polynomial keywords="S-polynomial, syzygy polynomial" index="S 多項式|えすたこうしき"}
+$0$ でない $f,g\in R$ について、$x^{\gamma}\defeq\lcm(\operatorname{LM}(f),\operatorname{LM}(g))$ とおき、
+$$
+S(f,g)\defeq\frac{x^{\gamma}}{\operatorname{LT}(f)}\,f-\frac{x^{\gamma}}{\operatorname{LT}(g)}\,g
+$$
+を $f$ と $g$ の **S 多項式**という。
+:::
+
+::: intuition
+$f$ と $g$ にそれぞれ適当な単項式を掛けて先頭項をそろえ、差をとって先頭項を消したものが S 多項式である。先頭項イデアルに思いがけない新しい単項式が現れるのは、このような打ち消し合いからである。
+:::
+
+::: example
+次数付き辞書式順序（$x>y$）で $f_{1}=x^{3}-2xy$, $f_{2}=x^{2}y-2y^{2}+x$ とすると、$\lcm(x^{3},x^{2}y)=x^{3}y$ であり、
+$$
+S(f_{1},f_{2})=y\,f_{1}-x\,f_{2}=-x^{2}
+$$
+となる。これが \ref{ring:page-division-groebner} の例で見つけた、先頭項イデアルの新しい元 $x^{2}$ の出どころである。
+:::
+
+::: lemma 先頭項の打ち消しと S 多項式 {#ring:s-polynomial-cancellation keywords="if a combination of polynomials with the same multidegree cancels its leading terms, it is a combination of S-polynomials" index="S 多項式の補題|えすたこうしきのほだい"}
+$0$ でない $g_{1},\dots,g_{m}\in R$（$m\ge 1$）、$c_{i}\in k$、$\alpha(i)\in\N^{n}$ について、すべての $i$ で $\operatorname{mdeg}(x^{\alpha(i)}g_{i})=\delta$ とする。$p\defeq\sum_{i}c_{i}x^{\alpha(i)}g_{i}$ が $p=0$ または $\operatorname{mdeg}(p)<\delta$ をみたすなら、$c_{jl}\in k$ があって
+$$
+p=\sum_{1\le j<l\le m}c_{jl}\,x^{\delta-\gamma_{jl}}S(g_{j},g_{l})
+$$
+と書ける。ここで $x^{\gamma_{jl}}\defeq\lcm(\operatorname{LM}(g_{j}),\operatorname{LM}(g_{l}))$ であり、各 $x^{\delta-\gamma_{jl}}S(g_{j},g_{l})$ は $0$ であるか多重次数が $\delta$ 未満である。
+:::
+
+::: proof
+**Step 1（正規化）.** $d_{i}\defeq c_{i}\operatorname{LC}(g_{i})$, $p_{i}\defeq x^{\alpha(i)}g_{i}/\operatorname{LC}(g_{i})$ とおく。\ref{ring:multidegree-properties.1} から $\operatorname{LT}(p_{i})=x^{\alpha(i)}\operatorname{LM}(g_{i})=x^{\delta}$ である。$p=\sum_{i}d_{i}p_{i}$ で、$x^{\delta}$ の係数を比べると、仮定から $p$ の $x^{\delta}$ の係数は $0$ なので、$\sum_{i}d_{i}=0$ である。
+
+**Step 2（差に書き直す）.** 【主張：$p=\sum_{i=1}^{m-1}(d_{1}+\dots+d_{i})(p_{i}-p_{i+1})$】 右辺の $p_{i}$ の係数は、$2\le i\le m-1$ では $(d_{1}+\dots+d_{i})-(d_{1}+\dots+d_{i-1})=d_{i}$、$i=1$ では $d_{1}$、$i=m$ では $-(d_{1}+\dots+d_{m-1})=d_{m}$（Step 1 から）である。ゆえに右辺は $\sum d_{i}p_{i}=p$ に等しい（$m=1$ なら右辺は空の和 $0$ で、Step 1 から $d_{1}=0$ なので $p=0$ である）。
+
+**Step 3（差は S 多項式の倍数）.** 【主張：$p_{i}-p_{i+1}=x^{\delta-\gamma}S(g_{i},g_{i+1})$（$\gamma\defeq\gamma_{i,i+1}$）で、これは $0$ か多重次数が $\delta$ 未満】 $\operatorname{LM}(g_{i})$ と $\operatorname{LM}(g_{i+1})$ はどちらも $x^{\delta}$ を割り切るので、$x^{\gamma}\mid x^{\delta}$ である。$\alpha(i)=\delta-\operatorname{mdeg}(g_{i})$ なので
+$$
+x^{\delta-\gamma}\frac{x^{\gamma}}{\operatorname{LT}(g_{i})}g_{i}=\frac{x^{\delta-\operatorname{mdeg}(g_{i})}}{\operatorname{LC}(g_{i})}g_{i}=p_{i}
+$$
+が成り立ち、$g_{i+1}$ についても同様なので、主張の等式が成り立つ。$\operatorname{LT}(p_{i})=\operatorname{LT}(p_{i+1})=x^{\delta}$ なので、\ref{ring:multidegree-properties.3} から $p_{i}-p_{i+1}$ は $0$ か多重次数が $\delta$ 未満である。Step 2 と合わせて、$c_{i,i+1}\defeq d_{1}+\dots+d_{i}$、それ以外の $c_{jl}\defeq 0$ とすれば主張を得る。
+:::
+
+::: definition 標準表示 {#ring:standard-representation keywords="standard representation of a polynomial with respect to a finite set, lcm representation" index="標準表示|ひょうじゅんひょうじ"}
+$0$ でない元の有限集合 $G=\{g_{1},\dots,g_{t}\}$ と $f\in R$ について、$f=\sum_{i}a_{i}g_{i}$（$a_{i}\in R$）で、$a_{i}g_{i}\neq 0$ ならつねに $\operatorname{mdeg}(a_{i}g_{i})\le\operatorname{mdeg}(f)$ となるものを、$f$ の $G$ による**標準表示**という。$f=0$ はすべての $a_{i}=0$ とした標準表示をもつとみなす。
+:::
+
+::: intuition
+標準表示とは、各項 $a_{i}g_{i}$ が $f$ 自身より大きな項を含まないような表し方で、「途中で大きな項が現れて打ち消し合う」ことのない表し方である。$G$ で割った余りが $0$ なら、割り算の商がそのまま標準表示を与える（\ref{ring:multivariate-division.3}）。
+:::
+
+## ブッフベルガーの判定法 {#ring:sec-bb-criterion}
+
+::: theorem ブッフベルガーの判定法 {#ring:buchberger-criterion keywords="Buchberger's criterion, Buchberger's S-pair criterion: G is a Groebner basis iff all S-polynomials reduce to zero" index="ブッフベルガーの判定法|ぶっふばーがーのはんていほう, ブッフベルガーの判定法|ぶっふべるがーのはんていほう, S 対判定法|えすついはんていほう" refname="ブッフベルガーの判定法"}
+$G=\{g_{1},\dots,g_{t}\}$ を $0$ でない元からなり、イデアル $I$ を生成する有限集合とする。次は同値である。
+1. $G$ は $I$ のグレブナー基底である。
+2. すべての $i<j$ について、$S(g_{i},g_{j})$ を $(g_{1},\dots,g_{t})$ で割った余りは $0$ である。
+3. すべての $i<j$ について、$S(g_{i},g_{j})$ は $G$ による標準表示をもつ。
+:::
+
+::: intuition
+生成系がグレブナー基底かどうかは、二つずつ組にして作った S 多項式が、生成系で割り切れるかどうかを調べればわかる。調べるべきものは有限個（組の数）しかない。
+:::
+
+::: proof
+**Step 1（1⇒2⇒3）.** 【主張：グレブナー基底なら S 多項式の余りは $0$ で、余りが $0$ なら標準表示がある】 $S(g_{i},g_{j})\in I$ なので、$G$ がグレブナー基底なら \tref{ring:normal-form} から余りは $0$ である。余りが $0$ なら、割り算 $S(g_{i},g_{j})=\sum_{l}a_{l}g_{l}+0$ は \ref{ring:multivariate-division.3} から標準表示である。
+
+**Step 2（3⇒1：最小の表示をとる）.** 3 を仮定し、$0$ でない $f\in I$ をとる。$G$ は $I$ を生成するので、$f=\sum_{i}h_{i}g_{i}$（$h_{i}\in R$）と書ける。このような表示ごとに、$h_{i}g_{i}\neq 0$ となる $i$ についての $\operatorname{mdeg}(h_{i}g_{i})$ の最大値を $\delta$ とする（$f\neq 0$ なので $h_{i}g_{i}\neq 0$ となる $i$ がある）。すべての表示についての $\delta$ の集合は空でないので、整列性から最小値 $\delta_{0}$ があり、$\delta=\delta_{0}$ となる表示 $f=\sum h_{i}g_{i}$ を一つ固定する。【主張：$\operatorname{mdeg}(f)=\delta_{0}$】 \ref{ring:multidegree-properties.2} から $\operatorname{mdeg}(f)\le\delta_{0}$ である。以下 Step 3・4 で、$\operatorname{mdeg}(f)<\delta_{0}$ と仮定して矛盾を導く。
+
+**Step 3（先頭の部分を S 多項式で書く）.** $T\defeq\{i:h_{i}g_{i}\neq 0,\ \operatorname{mdeg}(h_{i}g_{i})=\delta_{0}\}$ とし、$i\in T$ について $\operatorname{LT}(h_{i})=c_{i}x^{\alpha(i)}$, $h'_{i}\defeq h_{i}-\operatorname{LT}(h_{i})$ とおく。すると次が成り立つ：
+$$
+f=\underbrace{\sum_{i\in T}c_{i}x^{\alpha(i)}g_{i}}_{p}+\sum_{i\in T}h'_{i}g_{i}+\sum_{i\notin T}h_{i}g_{i}.
+$$
+右辺の後ろの二つの和の各項は、$0$ であるか多重次数が $\delta_{0}$ 未満である（$h'_{i}g_{i}$ については \ref{ring:multidegree-properties.1}）。$f$ も多重次数が $\delta_{0}$ 未満と仮定したので、\ref{ring:multidegree-properties.2} から $p$ は $0$ か多重次数が $\delta_{0}$ 未満である。また $i\in T$ では $\operatorname{mdeg}(x^{\alpha(i)}g_{i})=\delta_{0}$ である。【主張：$p=\sum_{i}q_{i}g_{i}$ で、各 $q_{i}g_{i}$ は $0$ か多重次数が $\delta_{0}$ 未満】 \ref{ring:s-polynomial-cancellation} から、$p=\sum_{j<l}c_{jl}x^{\delta_{0}-\gamma_{jl}}S(g_{j},g_{l})$（$j,l\in T$）で、各 $x^{\delta_{0}-\gamma_{jl}}S(g_{j},g_{l})$ は $0$ か多重次数が $\delta_{0}$ 未満である。仮定 3 から $S(g_{j},g_{l})=\sum_{i}b^{jl}_{i}g_{i}$ は標準表示をもち、両辺に $x^{\delta_{0}-\gamma_{jl}}$ を掛けると、$S(g_{j},g_{l})\neq 0$ なら各 $x^{\delta_{0}-\gamma_{jl}}b^{jl}_{i}g_{i}$ は $0$ か多重次数が
+$$
+\operatorname{mdeg}\bigl(x^{\delta_{0}-\gamma_{jl}}S(g_{j},g_{l})\bigr)<\delta_{0}
+$$
+以下である。$q_{i}\defeq\sum_{j<l}c_{jl}x^{\delta_{0}-\gamma_{jl}}b^{jl}_{i}$ とおけば（$S(g_{j},g_{l})=0$ の組は $b^{jl}_{i}=0$ とする）、$q_{i}g_{i}$ は多重次数が $\delta_{0}$ 未満の多項式の和なので、$0$ か多重次数が $\delta_{0}$ 未満である（\ref{ring:multidegree-properties.2}）。
+
+**Step 4（矛盾）.** 【主張：$\delta<\delta_{0}$ の表示が作れる】 $i\in T$ では $h''_{i}\defeq q_{i}+h'_{i}$、$i\notin T$ では $h''_{i}\defeq q_{i}+h_{i}$ とおくと、Step 3 から $f=\sum_{i}h''_{i}g_{i}$ であり、各 $h''_{i}g_{i}$ は多重次数が $\delta_{0}$ 未満の多項式（$0$ も含む）の和なので、$0$ か多重次数が $\delta_{0}$ 未満である。$f\neq 0$ なので、この表示の $\delta$ は定義され、$\delta<\delta_{0}$ となる。これは $\delta_{0}$ の最小性に反する。ゆえに $\operatorname{mdeg}(f)=\delta_{0}$ である。
+
+**Step 5（結論）.** 【主張：$\operatorname{LT}(f)\in(\operatorname{LT}(g_{1}),\dots,\operatorname{LT}(g_{t}))$】 Step 2〜4 の表示で $\operatorname{mdeg}(f)=\delta_{0}=\operatorname{mdeg}(h_{i}g_{i})$ となる $i$ があり、\ref{ring:multidegree-properties.1} から $\operatorname{LM}(f)=\operatorname{LM}(h_{i})\operatorname{LM}(g_{i})$ なので、$\operatorname{LT}(f)$ は $\operatorname{LT}(g_{i})$ の倍数である。ゆえに $\langle\operatorname{LT}(I)\rangle\subset(\operatorname{LT}(g_{1}),\dots,\operatorname{LT}(g_{t}))$ であり、逆の包含は $g_{i}\in I$ から従う。よって $G$ はグレブナー基底である。
+
+::: hypcheck
+- **前提「$G$ は $I$ を生成する」**：Step 2 で $f$ を $g_{i}$ で表すのに使った。外すと偽：$I=(x,y)$, $G=\{x\}$ では S 多項式の条件は（組がないので）空にみたされるが、$G$ は $I$ のグレブナー基底でない。
+- **前提「単項式順序」**：Step 2 で表示の $\delta$ の最小値をとるのに整列性を使った。
+- **選択公理**：使わない（$\ZF$）。Step 2 で選ぶのは最小値 $\delta_{0}$ を実現する一つの表示で、一回の存在の取り出しである。
+:::
+:::
+
+::: proposition 先頭単項式が互いに素な場合 {#ring:coprime-criterion keywords="Buchberger's first criterion: if the leading monomials are coprime, the S-polynomial has a standard representation" index="ブッフベルガーの第一判定法|ぶっふばーがーのだいいちはんていほう"}
+$0$ でない $f,g\in R$ の先頭単項式が互いに素（共通の変数を含まない）なら、$S(f,g)$ は $\{f,g\}$ による標準表示をもつ。したがって、$f,g$ を含む有限集合 $G$ による標準表示ももつ。
+:::
+
+::: proof
+**Step 1（書き直し）.** $\tilde f\defeq f/\operatorname{LC}(f)=x^{\alpha}+p$, $\tilde g\defeq g/\operatorname{LC}(g)=x^{\beta}+q$（$p,q$ は $0$ か、多重次数がそれぞれ $\alpha$, $\beta$ 未満）と書く。互いに素なので $\lcm(x^{\alpha},x^{\beta})=x^{\alpha+\beta}$ であり、【主張：$S(f,g)=p\,\tilde g-q\,\tilde f$】 定義から $S(f,g)=x^{\beta}\tilde f-x^{\alpha}\tilde g=x^{\beta}p-x^{\alpha}q$ である。$x^{\beta}=\tilde g-q$, $x^{\alpha}=\tilde f-p$ を代入すると、$(\tilde g-q)p-(\tilde f-p)q=p\tilde g-q\tilde f$ を得る。
+
+**Step 2（打ち消しがない）.** 【主張：$p\neq 0$ かつ $q\neq 0$ なら $\operatorname{mdeg}(p\tilde g)\neq\operatorname{mdeg}(q\tilde f)$】 等しいとすると、\ref{ring:multidegree-properties.1} から $\operatorname{LM}(p)x^{\beta}=\operatorname{LM}(q)x^{\alpha}$ である。$\alpha_{i}>0$ となる $i$ では $\beta_{i}=0$ なので、両辺の $x_{i}$ の指数を比べて、$\operatorname{LM}(p)$ の $x_{i}$ の指数は $\alpha_{i}$ 以上である。ゆえに $x^{\alpha}\mid\operatorname{LM}(p)$ であり、\ref{ring:monomial-order-criterion.2} から $x^{\alpha}\le\operatorname{LM}(p)$ となるが、これは $\operatorname{LM}(p)<x^{\alpha}$ に反する。
+
+**Step 3（標準表示）.** $S(f,g)=(p/\operatorname{LC}(g))\,g-(q/\operatorname{LC}(f))\,f$ である。Step 2 と \ref{ring:multidegree-properties.2} から、$p\tilde g$ と $q\tilde f$ のうち $0$ でないものの多重次数の最大値が $\operatorname{mdeg}(S(f,g))$ に等しい（両方 $0$ なら $S(f,g)=0$）。よってこの表示は標準表示である。$G\supset\{f,g\}$ については、他の元の係数を $0$ とすればよい。
+:::
+
+::: example
+$k[x,y,z]$ のイデアル $I=(x^{2}+y+z-1,\ x+y^{2}+z-1,\ x+y+z^{2}-1)$ を次数付き逆辞書式順序（$x>y>z$）で考える。三つの生成元の先頭単項式は $x^{2}$, $y^{2}$, $z^{2}$ で、どの二つも互いに素である。\ref{ring:coprime-criterion} から三つの S 多項式はすべて標準表示をもち、\tref{ring:buchberger-criterion} から生成元そのものがグレブナー基底である。標準単項式は $x^{a}y^{b}z^{c}$（$a,b,c\in\{0,1\}$）の $8$ 個なので、\tref{ring:standard-monomial-basis} から $\dim_{k}k[x,y,z]/I=8$ である。
+:::
+
+## ブッフベルガーのアルゴリズム {#ring:sec-bb-algorithm}
+
+::: theorem ブッフベルガーのアルゴリズム {#ring:buchberger-algorithm keywords="Buchberger's algorithm computes a Groebner basis and terminates" index="ブッフベルガーのアルゴリズム|ぶっふばーがーのあるごりずむ, ブッフベルガーのアルゴリズム|ぶっふべるがーのあるごりずむ" refname="ブッフベルガーのアルゴリズム"}
+$I=(f_{1},\dots,f_{s})\neq 0$ とし、$0$ でない $f_{i}$ を並べた組を $G_{0}$ とする。組 $G_{j}=(g_{1},\dots,g_{t})$ から $G_{j+1}$ を次のように定める：各 $i<l$ について余り $r_{il}\defeq\overline{S(g_{i},g_{l})}^{G_{j}}$ を計算し、$0$ でない $r_{il}$ を（$(i,l)$ の辞書式の順に）$G_{j}$ の後ろに付け加えたものを $G_{j+1}$ とする。このとき、
+1. すべての $j$ で、$G_{j}$ の元は $I$ に属し $I$ を生成する。
+2. ある $j$ で $G_{j+1}=G_{j}$ となる。
+3. $G_{j+1}=G_{j}$ となる $j$ について、$G_{j}$ は $I$ のグレブナー基底である。
+:::
+
+::: intuition
+S 多項式を作って生成系で割り、割り切れなければ余りを生成系に加える、という操作を繰り返すと、必ず有限回で止まり、そのときの生成系がグレブナー基底になっている。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：$G_{j}\subset I$ で $G_{j}$ は $I$ を生成する】 $j$ の帰納法による。$G_{0}$ は $I$ の生成元のうち $0$ でないものなので成り立つ。$G_{j}$ で成り立てば、$S(g_{i},g_{l})\in I$ で、$r_{il}=S(g_{i},g_{l})-\sum_{m}a_{m}g_{m}\in I$（\ref{ring:multivariate-division.1}）なので $G_{j+1}\subset I$ であり、$G_{j+1}\supset G_{j}$ は $I$ を生成する。
+
+**Step 2（2：止まる）.** 【主張：$G_{j+1}\neq G_{j}$ なら $(\operatorname{LT}(G_{j}))\subsetneq(\operatorname{LT}(G_{j+1}))$】 ここで $(\operatorname{LT}(G_{j}))$ は $G_{j}$ の元の先頭項が生成する単項式イデアルである。$G_{j}\subset G_{j+1}$ なので包含は成り立つ。$G_{j+1}\neq G_{j}$ なら $0$ でない余り $r=r_{il}$ が加わっている。\ref{ring:multivariate-division.2} から $\operatorname{LT}(r)$ は $G_{j}$ のどの元の先頭項でも割り切れないので、\ref{ring:monomial-ideal-membership.1} から $\operatorname{LT}(r)\notin(\operatorname{LT}(G_{j}))$ である。一方 $\operatorname{LT}(r)\in(\operatorname{LT}(G_{j+1}))$ なので、包含は真である。いつまでも $G_{j+1}\neq G_{j}$ なら、単項式イデアルの狭義の昇鎖が無限に続き、\ref{ring:dickson-minimal.3} に反する。
+
+**Step 3（3）.** $G_{j+1}=G_{j}$ なら、$G_{j}$ のすべての組の S 多項式の余りが $0$ である。Step 1 から $G_{j}$ は $I$ を生成するので、\tref{ring:buchberger-criterion} の 2⇒1 から $G_{j}$ はグレブナー基底である。
+
+::: hypcheck
+- **ディクソンの補題**：Step 2 の停止性は、単項式イデアルの昇鎖条件（\ref{ring:dickson-minimal.3}）だけに頼る。何回で止まるかの上界はこの証明からは得られない。
+- **選択公理**：使わない。各段の計算は有限で一通りに定まる。
+:::
+:::
+
+::: example
+\ref{ring:page-division-groebner} の例 $f_{1}=x^{3}-2xy$, $f_{2}=x^{2}y-2y^{2}+x$（次数付き辞書式順序、$x>y$）でアルゴリズムを実行する。
+1. $G_{0}=(f_{1},f_{2})$ では $S(f_{1},f_{2})=-x^{2}$ で、$x^{2}$ は $x^{3}$ でも $x^{2}y$ でも割り切れないので余りは $f_{3}\defeq-x^{2}$ である。$G_{1}=(f_{1},f_{2},f_{3})$ となる。
+2. $G_{1}$ では、$S(f_{1},f_{2})$ の余りは今度は $0$（$-x^{2}=f_{3}$）、$S(f_{1},f_{3})=f_{1}+xf_{3}=-2xy$ の余りは $f_{4}\defeq-2xy$、$S(f_{2},f_{3})=f_{2}+yf_{3}=x-2y^{2}$ の余りは $f_{5}\defeq x-2y^{2}$ である（$-2y^{2}$ も $x$ も $x^{3}$, $x^{2}y$, $x^{2}$ で割り切れない）。$G_{2}=(f_{1},\dots,f_{5})$ となる。
+3. $G_{2}$ の先頭項は $x^{3}$, $x^{2}y$, $-x^{2}$, $-2xy$, $-2y^{2}$ で、これらは単項式イデアル $(x^{2},xy,y^{2})$ を生成する。$G'\defeq\{x^{2},\ xy,\ y^{2}-\tfrac{1}{2}x\}$ は $G_{2}$ の元の定数倍（$-f_{3}$, $-\tfrac{1}{2}f_{4}$, $-\tfrac{1}{2}f_{5}$）からなり、$f_{1}=x\cdot x^{2}-2\cdot xy$、$f_{2}=y\cdot x^{2}-2\,(y^{2}-\tfrac{1}{2}x)$ なので $I$ を生成する。$G'$ の S 多項式は、$S(x^{2},xy)=0$、$S(x^{2},y^{2}-\tfrac{1}{2}x)$ は先頭単項式が互いに素なので標準表示をもち（\ref{ring:coprime-criterion}）、$S(xy,\ y^{2}-\tfrac{1}{2}x)=y\cdot xy-x\,(y^{2}-\tfrac{1}{2}x)=\tfrac{1}{2}x^{2}$ は $\tfrac{1}{2}\cdot x^{2}$ という標準表示をもつ。ゆえに $G'$ はグレブナー基底であり（\tref{ring:buchberger-criterion}）、$\langle\operatorname{LT}(I)\rangle=(x^{2},xy,y^{2})=(\operatorname{LT}(G_{2}))$ なので $G_{2}$ もグレブナー基底である。\tref{ring:normal-form} から $G_{2}$ による S 多項式の余りはすべて $0$ になり、$G_{3}=G_{2}$ でアルゴリズムは止まる。
+:::
+
+## 被約グレブナー基底 {#ring:sec-bb-reduced}
+
+::: lemma 冗長な元の除去 {#ring:groebner-redundant keywords="if LT(g) lies in the ideal of the other leading terms, G minus g is still a Groebner basis" index="冗長な元|じょうちょうなげん"}
+$G$ をイデアル $I$ のグレブナー基底、$g\in G$ とする。$\operatorname{LT}(g)\in(\operatorname{LT}(g'):g'\in G\setminus\{g\})$ なら、$G\setminus\{g\}$ も $I$ のグレブナー基底である。
+:::
+
+::: proof
+仮定から $(\operatorname{LT}(g'):g'\in G\setminus\{g\})$ は $\operatorname{LT}(g)$ を含むので、$(\operatorname{LT}(g'):g'\in G)$ と等しく、これは $\langle\operatorname{LT}(I)\rangle$ である。$G\setminus\{g\}\subset I$ なので、$G\setminus\{g\}$ はグレブナー基底の定義をみたす。
+:::
+
+::: definition 極小グレブナー基底・被約グレブナー基底 {#ring:reduced-groebner-def keywords="minimal Groebner basis, reduced Groebner basis" index="極小グレブナー基底|きょくしょうぐれぶなーきてい, 被約グレブナー基底|ひやくぐれぶなーきてい, 簡約グレブナー基底|かんやくぐれぶなーきてい"}
+イデアル $I$ のグレブナー基底 $G$ が次の 1・2 をみたすとき**極小グレブナー基底**、1・3 をみたすとき**被約グレブナー基底**という。
+1. すべての $g\in G$ で $\operatorname{LC}(g)=1$ である。
+2. すべての $g\in G$ で $\operatorname{LT}(g)\notin(\operatorname{LT}(g'):g'\in G\setminus\{g\})$ である。
+3. すべての $g\in G$ について、$g$ に現れるどの単項式も $(\operatorname{LT}(g'):g'\in G\setminus\{g\})$ に属さない。
+:::
+
+::: intuition
+極小グレブナー基底は、余分な元を取り除いたグレブナー基底である。被約グレブナー基底はさらに、各元のすべての項を他の元の先頭項でこれ以上割れないところまで整理したものである。
+:::
+
+::: theorem 被約グレブナー基底の存在と一意性 {#ring:reduced-groebner keywords="every nonzero ideal has a unique reduced Groebner basis for a given monomial order" index="被約グレブナー基底の一意性|ひやくぐれぶなーきていのいちいせい" refname="被約グレブナー基底の一意性"}
+単項式順序を固定する。$0$ でないイデアル $I\subset R$ は被約グレブナー基底をもち、それはただ一つである。また、極小グレブナー基底の先頭単項式の集合は、$\langle\operatorname{LT}(I)\rangle$ の極小生成系 $M(\langle\operatorname{LT}(I)\rangle)$（\ref{ring:dickson-minimal.4}）に等しい。
+:::
+
+::: intuition
+イデアルと単項式順序を決めれば、整理しきったグレブナー基底はちょうど一つに決まる。したがって、二つのイデアルが等しいかどうかは、被約グレブナー基底を計算して比べればわかる。
+:::
+
+::: proof
+**Step 1（極小グレブナー基底の存在）.** 【主張：極小グレブナー基底がある】 \tref{ring:groebner-existence} から $I$ のグレブナー基底 $G$ がある。条件 2 をみたさない元があれば、そのうち一つを除く。\ref{ring:groebner-redundant} からグレブナー基底のままであり、$G$ は有限なので、この操作は有限回で終わる。$I\neq 0$ なので $\langle\operatorname{LT}(I)\rangle\neq 0$ であり、残る $G$ は空でない。最後に各元を $\operatorname{LC}$ で割れば条件 1 もみたされ、先頭単項式は変わらないので条件 2 も保たれる。
+
+**Step 2（極小グレブナー基底の先頭単項式）.** 【主張：極小グレブナー基底 $G$ について $\{\operatorname{LM}(g):g\in G\}=M(\langle\operatorname{LT}(I)\rangle)$】 相異なる $g,g'\in G$ について $\operatorname{LM}(g)\mid\operatorname{LM}(g')$ なら、$\operatorname{LT}(g')\in(\operatorname{LT}(g))$ となり条件 2 に反する。よって $\operatorname{LM}(g)$ たちは相異なり、互いに割り切らず、$\langle\operatorname{LT}(I)\rangle$ を生成する。\ref{ring:dickson-minimal.4} の一意性から、これは $M(\langle\operatorname{LT}(I)\rangle)$ に等しい。
+
+**Step 3（簡約）.** 【主張：極小グレブナー基底 $G=\{g_{1},\dots,g_{t}\}$ から被約グレブナー基底が作れる】 $i=1,\dots,t$ の順に、その時点の $g_{i}$ を、他の元を並べた組で割った余り $g'_{i}$ に置き換える。【この置き換えで、集合は先頭項が同じ極小グレブナー基底のままで、$g'_{i}$ は条件 3 をみたす】 $\operatorname{LT}(g_{i})$ は他の元の先頭項で割り切れない（条件 2 と \ref{ring:monomial-ideal-membership.1}）ので、割り算の手順の最初の段は「割れない場合」で、$\operatorname{LT}(g_{i})$ は余りに回る。以後の段で扱う多項式の単項式は $\operatorname{LM}(g_{i})$ 未満なので（\ref{ring:multivariate-division.4}）、$\operatorname{LT}(g'_{i})=\operatorname{LT}(g_{i})$ である。$g_{i}-g'_{i}$ は他の元の和なので $g'_{i}\in I$ であり、先頭項の集合が変わらないので、置き換えた集合は条件 1・2 をみたすグレブナー基底である。\ref{ring:multivariate-division.2} から、$g'_{i}$ のどの単項式も他の元の先頭項で割り切れず、条件 3 が成り立つ。条件 3 が $g$ についてみたされるかどうかは、$g$ と他の元の先頭項だけで決まり、以後の置き換えで他の元の先頭項は変わらないので、一度みたされた条件 3 は最後まで保たれる。$t$ 回の置き換えの後、すべての元が条件 3 をみたす。
+
+**Step 4（一意性）.** 【主張：被約グレブナー基底 $G$, $\tilde G$ は等しい】 被約グレブナー基底は極小グレブナー基底なので（条件 3 は 2 を含む）、Step 2 から両者の先頭単項式の集合は等しい。$g\in G$ について、先頭単項式が同じ $\tilde g\in\tilde G$ をとる。$g-\tilde g\in I$ で、先頭項（ともに係数 $1$）は打ち消し合う。$g$ の先頭項以外の単項式は、条件 3 から $(\operatorname{LT}(g'):g'\in G\setminus\{g\})$ に属さず、$\operatorname{LM}(g)$ 未満なので $\operatorname{LM}(g)$ でも割り切れない（割り切れれば \ref{ring:monomial-order-criterion.2} から $\operatorname{LM}(g)$ 以上）。ゆえに \ref{ring:monomial-ideal-membership.1} から $\langle\operatorname{LT}(I)\rangle=(\operatorname{LT}(G))$ に属さない。$\tilde g$ についても同様である。よって $g-\tilde g$ の単項式はどれも $\langle\operatorname{LT}(I)\rangle$ に属さない。$g-\tilde g\neq 0$ なら $\operatorname{LT}(g-\tilde g)\in\langle\operatorname{LT}(I)\rangle$ となって矛盾するので、$g=\tilde g$ である。ゆえに $G\subset\tilde G$ であり、対称性から $G=\tilde G$ である。
+
+::: hypcheck
+- **前提「$I\neq 0$」**：Step 1 で極小グレブナー基底が空でないことに使った。$I=0$ のグレブナー基底は空集合だけで、それを被約とみなしても主張は成り立つ。
+- **前提「単項式順序を固定」**：被約グレブナー基底は順序に依存する：$I=(y-x^{2})$ の被約グレブナー基底は、辞書式順序 $x>y$ では $\{x^{2}-y\}$、$y>x$ では $\{y-x^{2}\}$ で、先頭項が異なる。
+- **選択公理**：使わない。Step 1 で除く元の選び方は自由だが、有限個の選択である（$G$ の元に番号をつけて最小番号のものを除けば一つに定まる）。
+:::
+:::
+
+::: example
+1. 先の例のイデアル $I=(x^{3}-2xy,\ x^{2}y-2y^{2}+x)\subset\Q[x,y]$（次数付き辞書式順序）の被約グレブナー基底は $\{x^{2},\ xy,\ y^{2}-\tfrac{1}{2}x\}$ である：極小生成系は $x^{2},xy,y^{2}$ で、$y^{2}-\tfrac{1}{2}x$ の項 $x$ は $x^{2}$, $xy$ で割り切れない。
+2. 一変数 $k[x]$ では、$0$ でないイデアル $(f_{1},\dots,f_{s})$ の被約グレブナー基底は、$f_{1},\dots,f_{s}$ のモニックな最大公約元 $d$ ただ一つからなる：$k[x]$ は単項イデアル整域で $(f_{1},\dots,f_{s})=(d)$（\ref{ring:pid-basic.1} を繰り返し使う）であり、$\{d\}$ は条件 1〜3 をみたす。
+3. 一次式だけで生成されるイデアルの被約グレブナー基底（辞書式順序 $x_{1}>\dots>x_{n}$）は、係数行列の行簡約階段形の各行に対応する一次式の集合である（二つの一次式の S 多項式は、先頭の変数を消す行基本変形にあたる。ここでは証明しない）。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** ブッフベルガーの判定法の証明（\tref{ring:buchberger-criterion}）は割り算の手順そのものを使わず、「S 多項式が標準表示をもつ」ことだけを使う。余りが $0$ であることは標準表示の一つの作り方にすぎない。アルゴリズムの停止性（\tref{ring:buchberger-algorithm}）は単項式イデアルの昇鎖条件だけに頼り、計算量の上界は与えない。
+
+**変形と一般化.** 先頭単項式が互いに素な組（\ref{ring:coprime-criterion}）のほかにも、調べなくてよい組を見分ける判定法（連鎖の判定法など）があり、実際の計算機代数系はそれらと組の処理順の工夫を組み合わせている（本サイトでは扱わない）。最悪の場合の計算量は変数の数について非常に大きくなりうる（\see{ring:page-nullstellensatz} の補足にあるイデアル所属問題の困難性）。
+
+**歴史.** S 多項式による判定法とアルゴリズムは、ブッフベルガーの 1965 年の学位論文にさかのぼる（書誌は \ref{ring:page-division-groebner} の補足）。
+
+**高い視点から.** S 多項式は、二つの生成元の間の「最も基本的な関係（シジジー）」$\frac{x^{\gamma}}{\operatorname{LT}(f)}e_{f}-\frac{x^{\gamma}}{\operatorname{LT}(g)}e_{g}$ を多項式に戻したものである。判定法は、先頭項の間の関係（単項式イデアルのシジジーで、組合せ的に全部わかる）がすべて本体の関係に持ち上がれば、影と本体が一致する、という持ち上げの原理になっている。アルゴリズムは、持ち上がらなかった関係の「はみ出し」を新しい生成元として取り込み、影を本体に近づけていく操作で、ディクソンの補題がその操作の有限性を保証している。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
