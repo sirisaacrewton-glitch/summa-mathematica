@@ -8235,3 +8235,128 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 01-foundations/05-proof-theory/04-provability-logic-extensions/01-grz.html ― 2026-12-23 ― 問題なし
 - 01-foundations/05-proof-theory/04-provability-logic-extensions/02-set-theory.html ― 2026-12-23 ― 要相談：数学は問題なし（I・J の公理とフレーム対応を 4 点以下の根付きフレームで再計算して一致）。本文に「Boolos の…OCR で一部欠落/読み取れない」という注記が 4 か所あり、公開ページの文言として適切か要判断
 - 01-foundations/05-proof-theory/04-provability-logic-extensions/03-analysis.html ― 2026-12-23 ― 要相談：数学は問題なし。「Boolos の ⪯ の定義式は OCR で一部欠落…上の同値な形 (**) から」という注記があり、OCR への言及が公開ページに適切かと、ページ内で定義されていない (**) の参照の扱いを要判断
+- 01-foundations/05-proof-theory/04-provability-logic-extensions/05-glb-completeness.html ― 2026-12-23 ― 修正 3 件：\ref{pt:glb-solovay-provability.3} と GLSB の Step 2(a) で「g(k)Cx（0Cx）なら wQx」の理由が R_1 の場合しか書かれていなかったのを、R・R|R_1 の場合（IDzh モデルの条件）も補った／Step 3 で 0⊭□C の理由（H_A）を明記
+- 01-foundations/05-proof-theory/04-provability-logic-extensions/06-glb-fixed-point.html ― 2026-12-23 ― 修正 1 件：問題の解答の帰納法の対象を「w の R_1-ランク」から「x の R_1-ランク」に直し、最小ランクの後続者が後続者をもたない理由と帰納法の仮定の使用を明記
+- 01-foundations/05-proof-theory/05-quantified-provability-logic/01-quantified-provability-logic.html ― 2026-12-23 ― 修正 2 件：記法の言語を {0,S,+,·,<} に（系列の定義と一致）／問題の解答で未定義の Prf を Pf にし、¬Pf(n,⌜⊥⌝) の証明可能性の理由を「真な Δ 文」から \ref{pt:pf-delta-is1.2}＋Σ 完全性に直した
+- 01-foundations/05-proof-theory/05-quantified-provability-logic/02-artemov.html ― 2026-12-23 ― 修正 2 件：(T7) が PA の定理である理由を、メタ版の β 補題から「内部版 \ref{pt:beta-lemma-internal} の証明を PA の帰納法で C_0 の特性関数（Σ 関数でない）に行う」に直した／問題の解答の「と一般に言われている」を算術化された完全性定理（ヒルベルト–ベルナイス 1939 とされる、典拠は未確認）に改めた
+- 01-foundations/05-proof-theory/05-quantified-provability-logic/03-vardanyan.html ― 2026-12-23 ― 問題なし
+- 01-foundations/05-proof-theory/05-quantified-provability-logic/04-one-predicate-letter.html ― 2026-12-23 ― 修正 2 件：\ref{pt:one-letter-positive-definitions} の和・積の正の定義の A'・M' の選言肢に i≤k が欠けて偽だった（例 A'(2,1), i=j=2 から 2+2=1）のを補い、python で 0..29 の全組を照合／問題の解答を合わせた。Σ 実現版アルテモフの補題と ⇒ の対角化は概略のまま（ページ自身が明記）
+- 01-foundations/05-proof-theory/06-second-order-arithmetic/01-language-and-subsystems.html ― 2026-12-23 ― 修正 2 件（典拠）：保存性の記述に田中『逆数学と 2 階算術』の該当箇所（定理 2.21、第 3 章 3.3・3.4 節）を本文で確かめて添えた／証明論的順序数の「と言われている」を「とされる（典拠は未確認）」にした
+- 01-foundations/05-proof-theory/06-second-order-arithmetic/02-aca0-conservativity.html ― 2026-12-23 ― 問題なし（NBG の典拠を Kunen 1980 本文で再確認）
+- 01-foundations/05-proof-theory/06-second-order-arithmetic/03-choice-and-transfinite.html ― 2026-12-23 ― 問題なし
+- 01-foundations/05-proof-theory/07-reverse-mathematics/01-rca0-analysis.html ― 2026-12-23 ― 修正 1 件：区間縮小法の g の全域性の評価で β_n−α_n ≤ (b_n−a_n)+2^{-n+1} は誤り（近似誤差が両端で 2^{-n} ずつ加わり正しくは +2^{-n+2}）。n≥k+3 のもとで +2^{-n+2} により < 2^{-k} を導くよう直した（結論は不変）
+- 01-foundations/05-proof-theory/07-reverse-mathematics/02-wkl0.html ― 2026-12-23 ― 修正 2 件：ハイネ–ボレル⇒WKL の被覆 U から、意味の不明確な外側の区間 (-1,0'),(1',2)（不要）を除いた／J_s の広げた部分の位置の説明を正確にした（[0,1] の外の場合を追加）。定理 2.16 の同値リストは田中の本で照合
+- 01-foundations/05-proof-theory/07-reverse-mathematics/03-aca0.html ― 2026-12-23 ― 修正 1 件：hypcheck の「θ が Σ⁰₁ になることに有界収集の原理を使った」は証明と合わない（証拠を一つの有限集合 Z にまとめたので不要）ため直した。数学的内容は全段確認し問題なし
+- 01-foundations/05-proof-theory/07-reverse-mathematics/04-ramsey.html ― 2026-12-23 ― 修正 1 件：問題の「チョラク–ヨックシュ–スレイマン」の帰属に（典拠は未確認）を付けた。エルデシュ–ラドーの木の図は python で再計算し一致、定理群 3・Σ分割のラムゼー性は田中の本で照合
+- 01-foundations/05-proof-theory/07-reverse-mathematics/05-harrington-forcing.html ― 2026-12-23 ― 修正 1 件：BΣ⁰₁ が Σ⁰₁ 帰納法から従うことを「本サイトでは示していない」としていたが pt:is1-collection で示してあるので参照に直した（集合パラメータでも同じ証明が通る旨を付記）。強制法の各段（E_k・D_b の稠密性、正規形、拡大）は全段確認、田中の本の番号も照合
+- 01-foundations/05-proof-theory/07-reverse-mathematics/06-friedman.html ― 2026-12-23 ― 問題なし（カービー–パリス、半正則切断と WKL₀、半正則切断の存在、フリードマンの定理の各 Step を確認。田中の本の補題 3.28 とその注で照合）
+- 01-foundations/05-proof-theory/08-ordinal-analysis/01-epsilon0.html ― 2026-12-23 ― 問題なし（カントール標準形・ε₀ の性質・記法系の証明を確認、問題の計算を再計算。標準的な ε₀ 順序の条件 (a)–(g) は新井の本で照合）
+- 01-foundations/05-proof-theory/08-ordinal-analysis/02-omega-logic.html ― 2026-12-23 ― 問題なし（単調性・偽リテラル除去・反転・簡約補題・カット除去の各場合と高さの評価、問題の解答を確認）
+- 01-foundations/05-proof-theory/08-ordinal-analysis/03-gentzen-bound.html ― 2026-12-23 ― 問題なし（トートロジー・帰納法・埋め込み・Prog の導出（高さ 8）・限界補題・定理の高さ計算、問題 2 題の高さを確認）
+- 01-foundations/05-proof-theory/08-ordinal-analysis/04-gentzen-wellordering.html ― 2026-12-23 ― 問題なし（跳躍補題・整列性証明・始切片の TI・証明論的順序数の計算を確認。新井の本の補題 8.4.9、定理 8.4.8/8.4.10 で照合。IΣn の順序数と不自然な表記の注意は既に未確認と明記）
+- 01-foundations/05-proof-theory/08-ordinal-analysis/05-goodstein.html ― 2026-12-23 ― 問題なし（基本列・ハーディ関数の計算、底の置き換え補題、グッドスタインの定理を確認。例の 266・m=3,4 の列、問題の L(1..3) と H_{ω^ω}(3)、L(4)=3·2^402653211−3 を再計算して一致。新井の本の定義 8.4.11・定理 8.4.26 で照合）
+- 01-foundations/05-proof-theory/08-ordinal-analysis/06-hydra.html ― 2026-12-23 ― 問題なし（重複度による比較・自然な和・各手での順序数の減少、問題 2 題を確認）
+- 01-foundations/05-proof-theory/09-type-theory/01-simply-typed.html ― 2026-12-23 ― 修正 1 件：パースの法則の問題の解答で、頭部 f に引数がない場合（型 (A→B)→A）を落としていたので場合分けを補った（結論は不変）。CR1–3・抽象の補題・強正規化の証明は確認
+- 01-foundations/05-proof-theory/09-type-theory/02-system-t.html ― 2026-12-23 ― 問題なし（正規形補題・CR・定数の還元可能性（辞書式帰納法）・アッカーマンの表現・対角線論法、問題の項を確認）
+- 01-foundations/05-proof-theory/09-type-theory/03-system-f.html ― 2026-12-23 ― 問題なし（候補の性質・解釈の代入補題・強正規化の各場合、データ型・原始再帰とアッカーマンの表現、問題 2 題の型付けと簡約を確認）
+- 01-foundations/05-proof-theory/06-second-order-arithmetic/01-language-and-subsystems.html ― 2026-12-23 ― 追加修正 1 件：ACA₀ の順序数 ε₀ の参照先 \ref{pt:page-epsilon0}（ACA₀ に触れていない）を \see{pt:page-gentzen-wellordering} と保存性による説明に直した
+- 01-foundations/05-proof-theory/09-type-theory/04-ccc-semantics.html ― 2026-12-23 ― 修正 1 件：問題 prob-ccs-swap の解答で型の合わない代入（B×A の項を z:A×B に代入）を、w:B×A の入れ替えへの代入に直した
+- 01-foundations/05-proof-theory/09-type-theory/05-lambek.html ― 2026-12-23 ― 問題なし
+- 01-foundations/05-proof-theory/09-type-theory/06-dependent-types.html ― 2026-12-23 ― 問題なし
+- 01-foundations/05-proof-theory/09-type-theory/07-identity-types.html ― 2026-12-23 ― 問題なし
+- 01-foundations/05-proof-theory/09-type-theory/08-univalence.html ― 2026-12-23 ― 問題なし
+- 01-foundations/05-proof-theory/10-lean-type-theory/07-lean-paradoxes.html ― 2026-12-23 ― 問題なし（ハーケンスの項の型と各 Step の変換を手で検算）
+- 01-foundations/05-proof-theory/11-zf-self-reference/01-arithmetic-in-zf.html ― 2026-12-23 ― 修正 1 件：Kunen の番号（I §14 定理 14.1、I 章演習 23）に「1980 年版」を明記（math_books で番号と内容を確認）
+- 01-foundations/05-proof-theory/11-zf-self-reference/02-satisfaction.html ― 2026-12-23 ― 修正 1 件：Kunen IV §10・補題 10.1 の引用に「1980 年版」を明記（math_books で内容を確認）
+- 01-foundations/05-proof-theory/11-zf-self-reference/03-formalized-soundness.html ― 2026-12-23 ― 修正 1 件：Kunen IV 章演習 36 の引用に「1980 年版」を明記（math_books で演習 36 の内容を確認）
+- 01-foundations/05-proof-theory/11-zf-self-reference/04-formalized-completeness.html ― 2026-12-23 ― 修正 1 件：冒頭の Kunen IV §10 の引用に「1980 年版」を明記（ヘンキン構成・真理補題の各段は検算して問題なし）
+- 01-foundations/05-proof-theory/11-zf-self-reference/05-zf-second-incompleteness.html ― 2026-12-23 ― 修正 1 件：Kunen IV §10・I 章演習 23 の引用に「1980 年版」を明記（数学的内容は検算して問題なし）
+- 01-foundations/05-proof-theory/11-zf-self-reference/06-weak-self-models.html ― 2026-12-23 ― 修正 1 件：冒頭の Kunen IV 章演習 32 の引用に「1980 年版」を明記（演習 32 と §10 の例は math_books で確認、証明は検算して問題なし）
+- 01-foundations/05-proof-theory/11-zf-self-reference/07-problems.html ― 2026-12-23 ― 問題なし（各解答を検算）
+- 01-foundations/05-proof-theory/12-fragments-arithmetic/01-hierarchy.html ― 2026-12-23 ― 修正 1 件：hypcheck の「∀x<a∃yδ が IΔ0 で Σ1 なら BΣ1 が導ける」に、必要なパリフの定理の使い方を補った（\see で案内）
+- 01-foundations/05-proof-theory/12-fragments-arithmetic/02-relations.html ― 2026-12-23 ― 問題なし（各 Step を検算）
+- 01-foundations/05-proof-theory/12-fragments-arithmetic/03-parikh.html ― 2026-12-23 ― 問題なし（項の多項式評価と (m+2)^d<2^m を検算）
+- 01-foundations/05-proof-theory/12-fragments-arithmetic/04-calculus.html ― 2026-12-23 ― 問題なし（公理の導出・同一律・LK の翻訳の各段を確認）
+- 01-foundations/05-proof-theory/12-fragments-arithmetic/05-free-cut.html ― 2026-12-23 ― 問題なし（二重帰納法の各場合と高さの和を確認。Buss の Handbook 第 II 章は記憶と一致）
+- 01-foundations/05-proof-theory/12-fragments-arithmetic/06-witnessing.html ― 2026-12-23 ― 修正 1 件：補足の「IΣn の証明可能全域関数がグジェゴルチクの階層…で特徴づけられる」は n≥2 で不正確（グジェゴルチクの階層の和は原始再帰関数）。ω_{n+1} より小さい順序数での再帰と書き、n=1 と n≥2 を分けた
+- 01-foundations/05-proof-theory/12-fragments-arithmetic/07-exercises.html ― 2026-12-23 ― 修正 1 件：pt:ex-fa-g-delta0 の解答で「(Ind) の新しい位置はすべて真理の位置」は誤り（∀x<t の形の有界論理式は \ref{pt:fa-r-closure.3} の分類で入力・出力の位置になる）。正準な値で決まり真偽を直接判定できる、と書き直した
+- 01-foundations/05-proof-theory/13-reflection-fragments/01-bounded-truth.html ― 2026-12-23 ― 問題なし（記録の例・コードの場合分け・強い帰納法の複雑さを確認）
+- 01-foundations/05-proof-theory/13-reflection-fragments/02-sigma-truth.html ― 2026-12-23 ― 問題なし（符号の類・bE の場合の帰着・一様なタルスキの条件を確認）
+- 01-foundations/05-proof-theory/13-reflection-fragments/03-substitution.html ― 2026-12-23 ― 問題なし（代入の順序と e* の対応、Q の公理が開論理式の全称閉包であることを確認）
+- 01-foundations/05-proof-theory/13-reflection-fragments/04-reflection.html ― 2026-12-23 ― 問題なし
+- 01-foundations/05-proof-theory/13-reflection-fragments/05-consistency.html ― 2026-12-23 ― 問題なし（Gn の各規則の健全性、(Q) の逐次代入、(Ind) の固有変数の扱いを確認）
+- 01-foundations/05-proof-theory/13-reflection-fragments/06-pa-reflexive.html ― 2026-12-23 ― 問題なし
+- 01-foundations/05-proof-theory/13-reflection-fragments/07-exercises.html ― 2026-12-23 ― 修正 3 件：符号の類の問題の仮定と解答の理由（∃v(v<t) の場合に旧理由が不正確）、全域性の範囲の記述、束縛変数の付け替えで y=v の場合の理由
+- 01-foundations/05-proof-theory/14-heyting-arithmetic/01-heyting-arithmetic.html ― 2026-12-23 ― 修正 1 件：(O3) の導出可能性の推測に「本サイトでは確かめていない」と明記
+- 01-foundations/05-proof-theory/14-heyting-arithmetic/02-negative-translation.html ― 2026-12-23 ― 修正 1 件：黒田の翻訳の説明（全体の前の ¬¬ が抜けていた）
+- 01-foundations/05-proof-theory/14-heyting-arithmetic/03-friedman-translation.html ― 2026-12-23 ― 問題なし
+- 01-foundations/05-proof-theory/14-heyting-arithmetic/04-realizability.html ― 2026-12-23 ― 問題なし
+- 01-foundations/05-proof-theory/14-heyting-arithmetic/05-realizability-soundness.html ― 2026-12-23 ― 問題なし
+- 01-foundations/05-proof-theory/14-heyting-arithmetic/06-disjunction-existence.html ― 2026-12-23 ― 修正 1 件：Kleene 1962 の論文の発行年を補った
+- 01-foundations/05-proof-theory/14-heyting-arithmetic/07-church-thesis.html ― 2026-12-23 ― 問題なし
+- 01-foundations/05-proof-theory/14-heyting-arithmetic/08-exercises.html ― 2026-12-23 ― 修正 1 件：PA の Σ⁰₁ 定理の証人の解答で、HA の言語の論理式 θ に PA の言語の場合の \ref{pt:ha-in-pa.3} を引いていたのを .2 に直した
+- 01-foundations/06-category-theory/01-basics/01-categories.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/01-basics/02-functors.html ― 2026-12-23 ― 修正 1 件：記法欄の選択公理の記述に、FinOrd≃Fin の例での全単射 e_X の一斉選択（本文では AC 使用と明記済み）を追加
+- 01-foundations/06-category-theory/01-basics/03-constructions.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/01-basics/04-comma-free-quotient.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/01-basics/05-yoneda.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/01-basics/06-limits.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/01-basics/07-adjunctions.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/01-basics/08-equivalence.html ― 2026-12-23 ― 修正 1 件：記法欄の選択公理の記述に、骨格の同型の問題で同型射 e_a を一斉に選ぶところを追加
+- 01-foundations/06-category-theory/01-basics/09-adjoints-limits.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/01-basics/10-adjoint-functor-theorem.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/01-basics/12-special-aft.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/01-basics/13-varieties.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/02-monoidal-categories/01-monoidal.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/02-monoidal-categories/02-monoids-actions.html ― 2026-12-23 ― 修正 1 件：自由モノイドの一意性の帰納法で i_{n+1}=μ∘(i_n□i_1) が n=0 では成り立たない（a^0□a=e□a≠a）ので n≥1 に限定
+- 01-foundations/06-category-theory/02-monoidal-categories/03-simplicial.html ― 2026-12-23 ― 修正 1 件：普遍モノイドの一意性の帰納法の式の左辺 Fμ^{(k)} を Fμ^{(k+1)} に訂正（途中式 μ'∘(Fμ^{(k)}□1) を補う）
+- 01-foundations/06-category-theory/02-monoidal-categories/04-cartesian-closed.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/02-monoidal-categories/05-closed-categories.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/02-monoidal-categories/06-monoidal-functors.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/02-monoidal-categories/07-symmetric-coherence.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/02-monoidal-categories/08-braids.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/02-monoidal-categories/09-doctrinal-adjunction.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/02-monoidal-categories/10-lawvere-metric.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/02-monoidal-categories/11-symmetric-monoidal-closed.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/02-monoidal-categories/12-cayley-strictification.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/02-monoidal-categories/13-chain-complexes.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/02-monoidal-categories/14-newman-lemma.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/02-monoidal-categories/15-adjoints-topology.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/03-monads/01-monads-algebras.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/03-monads/02-kleisli.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/03-monads/03-beck.html ― 2026-12-23 ― 修正 1 件：Top の例で持ち上げが「二つ」→「少なくとも二つ（四つの位相のどれでも）」
+- 01-foundations/06-category-theory/03-monads/04-algebras-compact.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/03-monads/05-comonads-homology.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/04-kan-extensions/01-filtered-colimits.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/04-kan-extensions/02-ends.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/04-kan-extensions/03-kan.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/04-kan-extensions/04-pointwise-kan.html ― 2026-12-23 ― 修正 1 件：コエンド公式の証明でフビニの定理の内側のエンドの存在理由を補足（C が小さくない場合は米田の補題で存在）
+- 01-foundations/06-category-theory/04-kan-extensions/05-category-of-elements.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/05-higher-categories/01-internal-categories.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/05-higher-categories/02-nerve-realization.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/05-higher-categories/03-2-categories.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/07-operads/11-cubes-configurations.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/08-sheaf-cohomology/01-presheaves-sheaves.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/08-sheaf-cohomology/02-sheafification.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/08-sheaf-cohomology/03-direct-inverse-image.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/08-sheaf-cohomology/04-abelian-sheaves.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/08-sheaf-cohomology/05-flasque-cech.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/08-sheaf-cohomology/06-singular-comparison.html ― 2026-12-23 ― 修正 1 件：導入文の「(H)(S) は本サイトで証明していない」が直後の注記・\ref{at:cohomology-sheaf-facts} と矛盾していたので、系列で証明したものを引用する旨に直した
+- 01-foundations/06-category-theory/09-topos-theory/01-presheaf-topos.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/09-topos-theory/02-sheaf-topos.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/09-topos-theory/03-topos-basics.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/09-topos-theory/04-presheaf-heyting.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/09-topos-theory/05-sites.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/09-topos-theory/06-site-sheafification.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/09-topos-theory/07-giraud-axioms.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/09-topos-theory/08-giraud-theorem.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/09-topos-theory/09-etale-site.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/10-model-categories/01-lifting.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/10-model-categories/02-axioms.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/10-model-categories/03-homotopy.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/10-model-categories/04-homotopy-category.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/10-model-categories/05-quillen.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/10-model-categories/06-chain-complexes.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/10-model-categories/07-exercises.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/11-dold-kan/01-simplicial-abelian.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/11-dold-kan/02-normalization.html ― 2026-12-23 ― 修正 1 件：定数単体的アーベル群 M の退化部分複体 D(M) の図式で境界作用素のラベルが一つずれていた（∂_2=1 なのに D_1 への矢印が 0）。⋯→1 M→0 M→1 M→0 に直した（これで「ホモロジーはすべて 0」と整合）
