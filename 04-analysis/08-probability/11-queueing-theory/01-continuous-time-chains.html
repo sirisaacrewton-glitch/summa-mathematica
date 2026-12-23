@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>連続時間マルコフ連鎖と平衡方程式 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="04-analysis/08-probability/11-queueing-theory/01-continuous-time-chains.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 連続時間マルコフ連鎖と平衡方程式 {#prb:page-continuous-time-chains keywords="continuous-time Markov chains with bounded rates on a countable state space, Q-matrix (generator), transition function P(t) = e^{tQ}, uniformization P(t) = sum e^{-Lambda t}(Lambda t)^n/n! (I + Q/Lambda)^n, Kolmogorov forward and backward equations, construction X_t = Z_{N(t)} from a discrete chain driven by marks and an independent Poisson clock, geometric sums of exponentials, thinning of a Poisson process, stationary distributions and global balance equations pi Q = 0, detailed balance, convergence theorem in continuous time"}
+
+待ち行列の基本的なモデルでは、系の中の客の数が「各瞬間に一定の割合で増えたり減ったりする」ように変化する。この変化を記述するのが**連続時間マルコフ連鎖**である。このページでは、待ち行列の理論に必要な最小限として、遷移の割合（遷移率）が有界な場合だけを扱う。そのときは、離散時間の連鎖（\ref{prb:page-markov-chains}）を、独立なランダムな時計（\ref{stat:page-poisson-process}）で動かすという具体的な構成（**一様化**）で連鎖が作れ、遷移確率・定常分布・収束定理がすべて離散時間の結果に帰着する。あわせて、ポアソン過程の事象を印（マーク）で選り分けると再びポアソン過程になること（**間引き**）を示す。これは後のページで「客の到着がポアソン過程である」ことを確かめるのに使う。
+
+## 記法と定義の確認 {#prb:sec-ctmc-notation}
+
+::: notation
+- 状態空間 $S$ は空でない可算集合で、すべての部分集合を可測とする。離散時間のマルコフ連鎖・確率行列・既約性・周期・定常分布・正再帰性は \ref{prb:markov-chain}, \ref{prb:recurrence}, \ref{prb:stationary-distribution} の意味で使う。
+- 強度 $\Lambda$ の計数過程は \ref{stat:poisson-process}（独立な指数分布の待ち時間から作る計数過程）、その増分の分布は \ref{stat:poisson-increments}。指数分布 $\mathrm{Exp}(\Lambda)$ とポアソン分布 $\mathrm{Po}(\theta)$ は \ref{prb:distribution-examples}。$\mathrm{Po}(\theta)(n)\defeq e^{-\theta}\theta^{n}/n!$ と書く。
+- 行列 $A=(a_{ij})_{i,j\in S}$ について $\norm{A}\defeq\sup_{i}\sum_{j}|a_{ij}|$（行和のノルム）とする。$\norm{A},\norm{B}<\infty$ なら積 $AB$ の各成分の和は絶対収束し、$\norm{AB}\le\norm{A}\norm{B}$ が成り立つ。
+- **選択公理**：このページの議論の中では使わない。独立な確率変数の族の存在（\ref{prb:independent-sequence-existence}）とルベーグ積分は、確率論の基礎の系列と同じく可算選択公理に依存する。
+:::
+
+## Q 行列と遷移関数 {#prb:sec-ctmc-q-matrix}
+
+::: definition Q 行列 {#prb:q-matrix keywords="Q-matrix (generator) with bounded rates: q_ij >= 0 for i != j, q_ii = -q_i, rows summing to zero, sup q_i < infinity; irreducible Q-matrix" index="Q 行列|きゅーぎょうれつ, 生成行列|せいせいぎょうれつ, 遷移率|せんいりつ"}
+行列 $Q=(q_{ij})_{i,j\in S}$ が次を満たすとき、**有界な Q 行列**（**生成行列**）という。
+1. $i\ne j$ なら $q_{ij}\ge0$（$i$ から $j$ への**遷移率**）。
+2. $q_{i}\defeq\sum_{j\ne i}q_{ij}<\infty$ で、$q_{ii}=-q_{i}$（したがって各行の和は $0$）。
+3. $\bar q\defeq\sup_{i}q_{i}<\infty$。
+
+$i\ne j$ について、$i=i_{0},i_{1},\dots,i_{r}=j$ で $q_{i_{l-1}i_{l}}>0$（$1\le l\le r$）となる列がつねにあるとき、$Q$ は既約であるという。
+:::
+
+::: intuition
+$q_{ij}$ は「いま $i$ にいるとき、短い時間 $h$ の間に $j$ へ移る確率がおよそ $q_{ij}h$」という割合を表す。$q_{i}$ は $i$ を去る割合の合計である。有界性は、どの状態でも単位時間あたりの変化の割合が一定の上限を超えないことを意味し、待ち行列では到着率と（有限個の窓口の）サービス率の和がその上限になる。
+:::
+
+::: lemma 遷移関数 {#prb:transition-function keywords="for a bounded Q-matrix and Lambda >= sup q_i, P_Lambda = I + Q/Lambda is stochastic; P(t) = sum_n Po(Lambda t)(n) P_Lambda^n equals the exponential series e^{tQ}, independent of Lambda; P(t) is stochastic, P(s+t) = P(s)P(t), and P'(t) = QP(t) = P(t)Q (Kolmogorov backward and forward equations)" index="遷移関数|せんいかんすう, コルモゴロフの方程式|こるもごろふのほうていしき, 一様化|いちようか" refname="遷移関数の一様化の公式"}
+$Q$ を有界な Q 行列とし、$\Lambda>0$, $\Lambda\ge\bar q$ について $P_{\Lambda}\defeq I+\frac{1}{\Lambda}Q$ とおく。
+1. $P_{\Lambda}$ は確率行列である。
+2. $t\ge0$ について
+$$
+P(t)\defeq\sum_{n\ge0}\mathrm{Po}(\Lambda t)(n)\,P_{\Lambda}^{n}=\sum_{k\ge0}\frac{t^{k}}{k!}Q^{k}
+$$
+が成り立ち（右辺の級数は各成分で絶対収束する）、とくに $P(t)$ は $\Lambda$ によらない。$P(t)$ を $e^{tQ}$ とも書き、その成分を $p_{ij}(t)$ と書く。
+3. $P(t)$ は確率行列で、$P(0)=I$、$P(s+t)=P(s)P(t)$。
+4. 各成分 $p_{ij}(t)$ は $t$ について微分可能で、$P'(t)=QP(t)=P(t)Q$（**コルモゴロフの後退方程式と前進方程式**）。
+:::
+
+::: intuition
+連続時間の推移は、「平均して単位時間に $\Lambda$ 回鳴る時計が鳴るたびに、確率行列 $P_{\Lambda}$ で一歩進む」ことと同じである。時計が $t$ までに $n$ 回鳴る確率はポアソン分布で与えられるので、$t$ 時間後の推移は $P_{\Lambda}^{n}$ のポアソン分布による重み付き平均になる。$P_{\Lambda}$ の対角成分には「鳴ったが動かない」空振りが含まれ、時計を速くしても空振りが増えるだけで結果は変わらない。
+:::
+
+::: proof
+**Step 1（確率行列）.** 【主張：$P_{\Lambda}$ は確率行列】$i\ne j$ なら $(P_{\Lambda})_{ij}=q_{ij}/\Lambda\ge0$、対角成分は $1-q_{i}/\Lambda\ge1-\bar q/\Lambda\ge0$ で、行の和は $1+\frac1\Lambda\sum_{j}q_{ij}=1$ である。
+
+**Step 2（級数の絶対収束）.** 【主張：$\sum_{k}\frac{t^{k}}{k!}|(Q^{k})_{ij}|\le e^{2\bar qt}$】$\norm{Q}=\sup_{i}(q_{i}+q_{i})=2\bar q$ なので $\norm{Q^{k}}\le(2\bar q)^{k}$、とくに $|(Q^{k})_{ij}|\le(2\bar q)^{k}$ である。
+
+**Step 3（二つの級数の一致）.** 【主張：2 の等式】$I$ と $Q$ は可換なので二項展開から $P_{\Lambda}^{n}=\sum_{k=0}^{n}\binom nk\Lambda^{-k}Q^{k}$ である。成分ごとに絶対値の二重和をとると
+$$
+\sum_{n\ge0}\sum_{k=0}^{n}e^{-\Lambda t}\frac{(\Lambda t)^{n}}{n!}\binom nk\Lambda^{-k}(2\bar q)^{k}=e^{-\Lambda t}\sum_{n\ge0}\frac{(\Lambda t)^{n}}{n!}\Bigl(1+\frac{2\bar q}{\Lambda}\Bigr)^{n}=e^{2\bar qt}<\infty
+$$
+となるので、和の順序を交換してよい。$k$ を固定して $n\ge k$ について足すと、$\sum_{n\ge k}e^{-\Lambda t}\frac{(\Lambda t)^{n}}{n!}\binom nk\Lambda^{-k}=\frac{t^{k}}{k!}e^{-\Lambda t}\sum_{n\ge k}\frac{(\Lambda t)^{n-k}}{(n-k)!}=\frac{t^{k}}{k!}$ である。よって二つの級数は一致する。
+
+**Step 4（確率行列と半群）.** 【主張：$P(t)$ は確率行列で $P(s+t)=P(s)P(t)$】$P_{\Lambda}^{n}$ は確率行列で、重み $\mathrm{Po}(\Lambda t)(n)$ の和は $1$ なので、$P(t)$ の成分は非負で行の和は $1$ である（非負項の和の順序交換）。半群性は、$(P(s)P(t))_{ij}=\sum_{l}\sum_{m}\sum_{n}\frac{s^{m}t^{n}}{m!n!}(Q^{m})_{il}(Q^{n})_{lj}$ が Step 2 と同様に絶対収束することから、和を $k=m+n$ ごとにまとめ、二項定理 $\sum_{m+n=k}\frac{s^{m}t^{n}}{m!n!}=\frac{(s+t)^{k}}{k!}$ を使えば $(P(s+t))_{ij}$ になる。
+
+**Step 5（微分）.** 【主張：$P'(t)=QP(t)=P(t)Q$】$p_{ij}(t)=\sum_{k}\frac{(Q^{k})_{ij}}{k!}t^{k}$ は係数が $(2\bar q)^{k}/k!$ で抑えられる冪級数で、収束半径は $\infty$ である。\ref{calc:power-series-differentiation} から項別に微分でき、$p'_{ij}(t)=\sum_{k\ge1}\frac{t^{k-1}}{(k-1)!}(Q^{k})_{ij}$ である。$Q^{k}=Q\,Q^{k-1}$ と書いて $\sum_{l}q_{il}(Q^{k-1})_{lj}$ と $k$ についての和を交換すると（$\sum_{k}\sum_{l}\frac{t^{k-1}}{(k-1)!}|q_{il}||(Q^{k-1})_{lj}|\le2\bar qe^{2\bar qt}$ なので絶対収束する）、$(QP(t))_{ij}$ になる。$Q^{k}=Q^{k-1}Q$ と書けば同様に $(P(t)Q)_{ij}$ になる。
+:::
+
+## 一様化による構成 {#prb:sec-ctmc-uniformization}
+
+::: definition 連続時間マルコフ連鎖 {#prb:ctmc keywords="continuous-time Markov chain with generator Q and initial distribution nu: S-valued process with right-continuous piecewise constant paths and finite-dimensional distributions nu(i_0) prod p_{i_{l-1} i_l}(t_l - t_{l-1})" index="連続時間マルコフ連鎖|れんぞくじかんまるこふれんさ"}
+$Q$ を有界な Q 行列、$\nu$ を $S$ 上の確率分布とする。$S$ に値をとる確率変数の族 $(X_{t})_{t\ge0}$ で、各標本路 $t\mapsto X_{t}(\omega)$ が右連続かつ区分的に定数（有界な区間の中では有限回しか値を変えない）であり、$0=t_{0}<t_{1}<\dots<t_{k}$ と $i_{0},\dots,i_{k}\in S$ について
+$$
+P(X_{t_{0}}=i_{0},X_{t_{1}}=i_{1},\dots,X_{t_{k}}=i_{k})=\nu(i_{0})\prod_{l=1}^{k}p_{i_{l-1}i_{l}}(t_{l}-t_{l-1})
+$$
+を満たすものを、初期分布 $\nu$、生成行列 $Q$ の**連続時間マルコフ連鎖**という。
+:::
+
+::: intuition
+離散時間の連鎖の定義（\ref{prb:markov-chain}）で、$n$ 歩の推移 $P^{n}$ を時間 $t$ の推移 $P(t)$ に置き換えたものである。どの有限個の時刻で観測しても、観測の列は「前の観測だけで次の分布が決まる」ように振る舞う。
+:::
+
+::: construction 一様化による構成 {#prb:uniformization keywords="uniformization: Lambda >= sup q_i, mark space (E, kappa), map phi with kappa{phi(i, .) = j} = (P_Lambda)_{ij}; independent Z_0 ~ nu, i.i.d. marks xi_m ~ kappa, i.i.d. Exp(Lambda) times T_m; Z_m = phi(Z_{m-1}, xi_m), tau_m = T_1 + ... + T_m, N(t) = #{m : tau_m <= t}, X_t = Z_{N(t)}" index="一様化による構成|いちようかによるこうせい, 事象の時刻|じしょうのじこく, 印（一様化）|しるし"}
+$Q$ を有界な Q 行列、$\Lambda>0$, $\Lambda\ge\bar q$ とする。可測空間 $(E,\mathcal{E})$ 上の確率測度 $\kappa$ と可測写像 $\varphi\colon S\times E\to S$ で、すべての $i,j\in S$ について
+$$
+\kappa\{e\in E:\varphi(i,e)=j\}=(P_{\Lambda})_{ij}
+$$
+となるものを選ぶ。互いに独立な確率変数 $Z_{0}\sim\nu$、$\xi_{1},\xi_{2},\dots$（i.i.d.、分布 $\kappa$）、$T_{1},T_{2},\dots$（i.i.d.、分布 $\mathrm{Exp}(\Lambda)$）をとり、
+$$
+Z_{m}\defeq\varphi(Z_{m-1},\xi_{m}),\qquad\tau_{m}\defeq T_{1}+\dots+T_{m},\qquad N(t)\defeq\#\{m\ge1:\tau_{m}\le t\},\qquad X_{t}\defeq Z_{N(t)}
+$$
+と定める（$\tau_{m}\to\infty$ とならない確率 $0$ の事象の上では $X_{t}\defeq Z_{0}$ とする）。$\tau_{m}$ を**事象の時刻**、$\xi_{m}$ をその**印**という。
+:::
+
+::: intuition
+時計（強度 $\Lambda$ のポアソン過程）が鳴るたびに、さいころ $\xi_{m}$ を振り、その目と現在の状態で次の状態を決める。待ち行列では、さいころの目が「到着」「窓口 1 のサービス完了」…「空振り」のどれかを表す。こうすると、どの事象がどの状態で起きたかを標本路の上で追跡できる。
+:::
+
+::: example 印と写像の選び方
+1. （一般の場合）$E=[0,1)$、$\kappa$ をルベーグ測度とし、各 $i$ について $[0,1)$ を長さ $(P_{\Lambda})_{ij}$ の区間に順に分けて $\varphi(i,u)\defeq j$（$u$ が $j$ の区間にあるとき）とすればよい（\ref{prb:markov-construction} の証明の 1 と同じ）。必要な独立な族は \ref{prb:independent-sequence-existence} で作れる。
+2. （待ち行列）$\lambda,\mu>0$, $\Lambda\defeq\lambda+\mu$、$E=\{\mathrm{a},\mathrm{s}\}$, $\kappa(\mathrm{a})=\lambda/\Lambda$, $\kappa(\mathrm{s})=\mu/\Lambda$、$S=\mathbb{Z}_{\ge0}$ とし、$\varphi(i,\mathrm{a})\defeq i+1$, $\varphi(i,\mathrm{s})\defeq\max(i-1,0)$ とする。これは $q_{i,i+1}=\lambda$, $q_{i,i-1}=\mu$（$i\ge1$）の Q 行列に対応し、印 $\mathrm{a}$ の事象が客の到着、印 $\mathrm{s}$ の事象がサービスの完了（客がいなければ空振り）を表す（\see{prb:page-birth-death-queues} で扱う）。
+:::
+
+::: theorem 一様化の構成は連続時間マルコフ連鎖 {#prb:uniformization-ctmc keywords="in the uniformization construction Z is a discrete Markov chain with transition matrix P_Lambda, N is a Poisson process of rate Lambda independent of Z, and X_t = Z_{N(t)} is a continuous-time Markov chain with generator Q; P(X_t = j) = (nu P(t))_j" index="一様化の定理|いちようかのていり" refname="一様化の構成"}
+\ref{prb:uniformization} の構成で、
+1. $(Z_{m})_{m\ge0}$ は初期分布 $\nu$、遷移行列 $P_{\Lambda}$ のマルコフ連鎖であり、$N$ は強度 $\Lambda$ のポアソン過程で、$(Z_{m})_{m\ge0}$ と $N$ は独立である。
+2. $(X_{t})_{t\ge0}$ は初期分布 $\nu$、生成行列 $Q$ の連続時間マルコフ連鎖である。とくに $P(X_{t}=j)=(\nu P(t))_{j}$。
+:::
+
+::: intuition
+時計とさいころで動かした過程は、定義どおりの連続時間マルコフ連鎖になる。したがって、連続時間マルコフ連鎖について分布だけで決まる性質は、この具体的な構成で調べればよい。
+:::
+
+::: proof
+**Step 1（離散時間の連鎖）.** 【主張：$Z$ は遷移行列 $P_{\Lambda}$ のマルコフ連鎖】$\{Z_{0}=i_{0},\dots,Z_{n}=i_{n}\}=\{Z_{0}=i_{0}\}\cap\bigcap_{m=1}^{n}\{\varphi(i_{m-1},\xi_{m})=i_{m}\}$ で、右辺の事象は独立なので確率は $\nu(i_{0})\prod_{m}\kappa\{\varphi(i_{m-1},\cdot)=i_{m}\}=\nu(i_{0})\prod_{m}(P_{\Lambda})_{i_{m-1}i_{m}}$ である。$N$ は定義 \ref{stat:poisson-process} を強度 $\Lambda$ で満たし、$(T_{m})$ の関数である。$Z$ は $(Z_{0},\xi_{1},\xi_{2},\dots)$ の関数なので、独立な族のまとめ（\ref{prb:pi-system-independence.2}）から $Z$ と $N$ は独立である。
+
+**Step 2（標本路）.** 【主張：$X$ の標本路は右連続で区分的に定数】\ref{stat:arrival-times-density.2} から確率 $1$ で $\tau_{m}\uparrow\infty$ であり、$T_{m}>0$ なので $\tau_{m}$ は狭義に増加する。その上で $N$ は右連続な階段関数で、有界な区間で有限回しか跳ばないので、$X_{t}=Z_{N(t)}$ も同じ性質をもつ。
+
+**Step 3（有限次元分布）.** 【主張：定義の式が成り立つ】$\Delta_{l}\defeq t_{l}-t_{l-1}$ とおく。非負整数 $0=n_{0}\le n_{1}\le\dots\le n_{k}$ について、Step 1 の独立性と \ref{stat:poisson-increments} から
+$$
+P\bigl(N(t_{l})=n_{l},\ Z_{n_{l}}=i_{l}\ (0\le l\le k)\bigr)=\prod_{l=1}^{k}\mathrm{Po}(\Lambda\Delta_{l})(n_{l}-n_{l-1})\cdot P(Z_{n_{l}}=i_{l}\ (0\le l\le k))
+$$
+である。Step 1 の式を中間の状態について足すと $P(Z_{n_{l}}=i_{l}\ (0\le l\le k))=\nu(i_{0})\prod_{l}(P_{\Lambda}^{n_{l}-n_{l-1}})_{i_{l-1}i_{l}}$ となる。$d_{l}\defeq n_{l}-n_{l-1}$ について足すと、和は $l$ ごとに分かれて
+$$
+P(X_{t_{l}}=i_{l}\ (0\le l\le k))=\nu(i_{0})\prod_{l=1}^{k}\sum_{d\ge0}\mathrm{Po}(\Lambda\Delta_{l})(d)(P_{\Lambda}^{d})_{i_{l-1}i_{l}}=\nu(i_{0})\prod_{l=1}^{k}p_{i_{l-1}i_{l}}(\Delta_{l})
+$$
+となる（最後は \ref{prb:transition-function.2}）。$k=1$ で $i_{0}$ について足せば $P(X_{t}=j)=(\nu P(t))_{j}$ を得る。
+
+::: hypcheck
+- **前提「$\Lambda\ge\bar q$」**：Step 1 で $P_{\Lambda}$ が確率行列であること（\ref{prb:transition-function.1}）に使った。$\Lambda<q_{i}$ となる $i$ があると対角成分が負になり、構成ができない。遷移率が有界でなければどの $\Lambda$ も使えず、このページの方法は使えない（補足を見よ）。
+- **前提「時計と印と初期状態の独立性」**：Step 1 と Step 3 の積の形に使った。時計の鳴る間隔が状態に依存すると、一般にマルコフ性が崩れる。
+- **前提「指数分布の待ち時間」**：Step 3 で増分の独立性とポアソン分布（\ref{stat:poisson-increments}）を通じて使った。
+:::
+:::
+
+## 指数分布の幾何和と間引き {#prb:sec-ctmc-thinning}
+
+::: lemma 指数分布の幾何和 {#prb:geometric-sum-exponential keywords="if T_m are i.i.d. Exp(Lambda) and G is independent and geometric with P(G = g) = (1-p)^{g-1} p, then T_1 + ... + T_G is Exp(p Lambda)" index="指数分布の幾何和|しすうぶんぷのきかわ"}
+$T_{1},T_{2},\dots$ を i.i.d. で $\mathrm{Exp}(\Lambda)$、$0<p\le1$ とし、$G$ を $(T_{m})$ と独立で $P(G=g)=(1-p)^{g-1}p$（$g\ge1$）となる確率変数とする。このとき $T_{1}+\dots+T_{G}$ は $\mathrm{Exp}(p\Lambda)$ に従う。
+:::
+
+::: proof
+$\tau_{g}\defeq T_{1}+\dots+T_{g}$ とし、$N$ を $(T_{m})$ から作ったポアソン過程とする。$u\ge0$ について $\{\tau_{g}>u\}=\{N(u)<g\}$ なので、\ref{stat:poisson-increments} から $P(\tau_{g}>u)=\sum_{k<g}\mathrm{Po}(\Lambda u)(k)$ である。$G$ との独立性と非負項の和の順序交換から
+$$
+P(\tau_{G}>u)=\sum_{g\ge1}p(1-p)^{g-1}\sum_{k<g}\mathrm{Po}(\Lambda u)(k)=\sum_{k\ge0}\mathrm{Po}(\Lambda u)(k)(1-p)^{k}=e^{-\Lambda u}e^{(1-p)\Lambda u}=e^{-p\Lambda u}
+$$
+となる（$\sum_{g>k}p(1-p)^{g-1}=(1-p)^{k}$ を使った）。これは $\mathrm{Exp}(p\Lambda)$ の裾である。
+:::
+
+::: theorem ポアソン過程の間引き {#prb:poisson-thinning keywords="thinning: if a Poisson process of rate Lambda carries i.i.d. marks independent of the arrival times, the times of the events whose mark lies in A form a Poisson process of rate kappa(A) Lambda; infinitely many such events occur almost surely" index="間引き（ポアソン過程）|まびき, ポアソン過程の間引き|ぽあそんかていのまびき" refname="ポアソン過程の間引き"}
+$T_{1},T_{2},\dots$ を i.i.d. で $\mathrm{Exp}(\Lambda)$、$\xi_{1},\xi_{2},\dots$ を $(T_{m})$ と独立な i.i.d. の $E$ 値確率変数（分布 $\kappa$）とし、$\tau_{m}\defeq T_{1}+\dots+T_{m}$ とする。$A\in\mathcal{E}$, $a\defeq\kappa(A)>0$ とし、$\xi_{m}\in A$ となる $m$ を小さい順に $G_{1}<G_{2}<\cdots$ とする。このとき確率 $1$ で $G_{r}$ はすべての $r$ について定まり、$\alpha_{r}\defeq\tau_{G_{r}}$ の間隔 $\alpha_{1},\alpha_{2}-\alpha_{1},\alpha_{3}-\alpha_{2},\dots$ は i.i.d. で $\mathrm{Exp}(a\Lambda)$ に従う。すなわち $N_{A}(t)\defeq\#\{r:\alpha_{r}\le t\}$ は強度 $a\Lambda$ のポアソン過程である。
+:::
+
+::: intuition
+ポアソン過程の事象を、過去と無関係なさいころで「残す・捨てる」と選り分けると、残った事象もまたポアソン過程になり、強度は残す確率の分だけ小さくなる。待ち行列の一様化では、到着の印をもつ事象がちょうど強度 $\lambda$ のポアソン到着になる。
+:::
+
+::: proof
+**Step 1（間隔の番号）.** 【主張：$H_{r}\defeq G_{r}-G_{r-1}$（$G_{0}\defeq0$）は i.i.d. で $P(H_{r}=h)=(1-a)^{h-1}a$】$h_{1},\dots,h_{r}\ge1$ について、事象 $\{H_{l}=h_{l}\ (l\le r)\}$ は「$g_{l}\defeq h_{1}+\dots+h_{l}$ 番目の印は $A$ に入り、それ以外の $m\le g_{r}$ 番目の印は入らない」ことで、印の独立性から確率は $\prod_{l}(1-a)^{h_{l}-1}a$ である。$h$ について和は $1$ なので、確率 $1$ ですべての $G_{r}$ が有限である。
+
+**Step 2（間隔の同時分布）.** 【主張：$U_{l}\defeq\alpha_{l}-\alpha_{l-1}$（$\alpha_{0}\defeq0$）について $P(U_{l}>u_{l}\ (l\le r))=\prod_{l}e^{-a\Lambda u_{l}}$】事象 $\{H_{l}=h_{l}\ (l\le r)\}$ の上では $U_{l}=\sum_{g_{l-1}<m\le g_{l}}T_{m}$ で、番号の区間は互いに素な決まった集合である。印と $(T_{m})$ の独立性、および \ref{prb:independence-criteria.2} から、この事象の上の確率は $\prod_{l}(1-a)^{h_{l}-1}a\cdot\prod_{l}P(\tau_{h_{l}}>u_{l})$ になる。$h_{1},\dots,h_{r}$ について足すと積に分かれ、各因子は \ref{prb:geometric-sum-exponential} の証明の計算から $e^{-a\Lambda u_{l}}$ である。
+
+**Step 3（分布の決定）.** 【主張：$U_{1},\dots,U_{r}$ は i.i.d. で $\mathrm{Exp}(a\Lambda)$】集合 $\prod_{l}(u_{l},\infty)$（$u_{l}\in\mathbb{R}$）の全体は π 系で、$\mathbb{R}^{r}$ のボレル集合族を生成する（$u_{l'}=-n$（$l'\ne l$）として $n\to\infty$ とすれば 1 座標の半直線が得られ、その差で区間が得られる）。$(U_{1},\dots,U_{r})$ の分布と $\mathrm{Exp}(a\Lambda)^{\otimes r}$ はこの π 系の上で一致するので（$u_{l}<0$ の座標は $u_{l}=0$ と同じ値を与える）、\ref{meas:measure-uniqueness} から等しい。$r$ は任意なので、\ref{prb:independence-criteria.1} から列全体が i.i.d. である。
+
+::: hypcheck
+- **前提「印は時刻と独立で i.i.d.」**：Step 1 で間隔の番号が幾何分布になること、Step 2 で番号を固定した上の時刻の和が独立であることに使った。印が過去の時刻に依存して選ばれると（例えば直前の間隔が長いときだけ残す）、残った事象はポアソン過程にならない。
+- **前提「$a>0$」**：Step 1 で $G_{r}<\infty$ に使った。
+:::
+:::
+
+## 平衡方程式と定常分布 {#prb:sec-ctmc-balance}
+
+::: proposition 定常分布と平衡方程式 {#prb:ctmc-stationary keywords="a probability pi is stationary for Q (pi P(t) = pi for all t) iff pi Q = 0 (global balance equations sum_{i != j} pi_i q_ij = pi_j q_j) iff pi P_Lambda = pi; detailed balance pi_i q_ij = pi_j q_ji implies global balance" index="平衡方程式|へいこうほうていしき, 大域つり合い|たいいきつりあい, 定常分布（連続時間）|ていじょうぶんぷれんぞくじかん" refname="定常分布と平衡方程式"}
+$Q$ を有界な Q 行列、$\pi$ を $S$ 上の確率分布とする。次は同値である。
+1. すべての $t\ge0$ で $\pi P(t)=\pi$（このとき $\pi$ を $Q$ の**定常分布**という）。
+2. $\pi Q=0$、すなわちすべての $j\in S$ で
+$$
+\sum_{i\ne j}\pi_{i}q_{ij}=\pi_{j}q_{j}
+\label{prb:eq-global-balance}
+$$
+（**平衡方程式**）。
+3. ある（したがってすべての）$\Lambda\ge\bar q$, $\Lambda>0$ について $\pi P_{\Lambda}=\pi$。
+
+さらに、すべての $i\ne j$ で $\pi_{i}q_{ij}=\pi_{j}q_{ji}$ が成り立てば、$\pi$ は平衡方程式を満たす。また $\pi$ が定常分布で $X_{0}\sim\pi$ なら、すべての $t$ で $X_{t}\sim\pi$ である。
+:::
+
+::: intuition
+平衡方程式 \eqref{prb:eq-global-balance} は「状態 $j$ に流れ込む確率の流れと、$j$ から流れ出る流れがつり合っている」ことを表す。左辺は他の状態から $j$ へ移る割合の合計、右辺は $j$ を去る割合である。隣り合う二状態の間ごとに流れがつり合っていれば（詳細つり合い）、全体としてもつり合う。
+:::
+
+::: proof
+**Step 1（2 と 3）.** 【主張：$\pi P_{\Lambda}=\pi+\frac1\Lambda\pi Q$ で、2 と 3 は同値】$\sum_{i}\pi_{i}|q_{ij}|=\pi_{j}q_{j}+\sum_{i\ne j}\pi_{i}q_{ij}\le\bar q+\Lambda\sum_{i}\pi_{i}(P_{\Lambda})_{ij}\le\bar q+\Lambda$ なので $\pi Q$ の各成分の和は絶対収束し、$P_{\Lambda}=I+Q/\Lambda$ から等式が成り立つ。よって $\pi Q=0\iff\pi P_{\Lambda}=\pi$ であり、これは $\Lambda$ によらない。成分で書けば $\pi Q=0$ は $-\pi_{j}q_{j}+\sum_{i\ne j}\pi_{i}q_{ij}=0$ である。
+
+**Step 2（3 ⇒ 1）.** 【主張：$\pi P_{\Lambda}=\pi$ なら $\pi P(t)=\pi$】帰納法で $\pi P_{\Lambda}^{n}=\pi$ で、\ref{prb:transition-function.2} の級数に非負項の和の順序交換を使えば $\pi P(t)=\sum_{n}\mathrm{Po}(\Lambda t)(n)\pi=\pi$ である。
+
+**Step 3（1 ⇒ 3）.** 【主張：$\pi P(t)=\pi$ がすべての $t$ で成り立てば $\pi P_{\Lambda}=\pi$】$(\pi P_{\Lambda}^{n})_{j}\le1$ なので
+$$
+(\pi P(t))_{j}=e^{-\Lambda t}\pi_{j}+e^{-\Lambda t}\Lambda t(\pi P_{\Lambda})_{j}+r_{j}(t),\qquad0\le r_{j}(t)\le\sum_{n\ge2}\mathrm{Po}(\Lambda t)(n)\le(\Lambda t)^{2}
+$$
+である（$1-e^{-x}-xe^{-x}\le x^{2}$）。左辺が $\pi_{j}$ なら $\pi_{j}\frac{1-e^{-\Lambda t}}{t}=e^{-\Lambda t}\Lambda(\pi P_{\Lambda})_{j}+\frac{r_{j}(t)}{t}$ で、$t\downarrow0$ とすると $\Lambda\pi_{j}=\Lambda(\pi P_{\Lambda})_{j}$ を得る。
+
+**Step 4（詳細つり合いと分布の不変性）.** 詳細つり合いを $i\ne j$ について足すと $\sum_{i\ne j}\pi_{i}q_{ij}=\pi_{j}\sum_{i\ne j}q_{ji}=\pi_{j}q_{j}$ である。最後の主張は $P(X_{t}=j)=(\pi P(t))_{j}$（\ref{prb:uniformization-ctmc.2}）による。
+:::
+
+::: theorem 連続時間マルコフ連鎖の収束定理 {#prb:ctmc-convergence keywords="convergence theorem in continuous time: for an irreducible bounded Q-matrix with a stationary distribution pi, pi is unique, pi_j > 0, and sum_j |P(X_t = j) - pi_j| -> 0 for every initial distribution; no periodicity issue in continuous time" index="連続時間マルコフ連鎖の収束定理|れんぞくじかんまるこふれんさのしゅうそくていり" refname="連続時間マルコフ連鎖の収束定理"}
+$Q$ が既約な有界 Q 行列で定常分布 $\pi$ をもつとする。このとき $\pi$ は一意で、すべての $j$ で $\pi_{j}>0$ であり、任意の初期分布 $\nu$ の連続時間マルコフ連鎖 $X$ について
+$$
+\sum_{j\in S}|P(X_{t}=j)-\pi_{j}|\to0\qquad(t\to\infty)
+$$
+が成り立つ。
+:::
+
+::: intuition
+離散時間の収束定理（\ref{prb:markov-convergence}）と違い、周期の条件は要らない。時計の鳴る回数がポアソン分布で散らばるので、偶数回と奇数回の区別のような周期的な振る舞いが平均されて消えるからである。
+:::
+
+::: proof
+**Step 1（速い時計）.** 【主張：$\Lambda'>\bar q$ をとると $P_{\Lambda'}$ は既約・非周期的で、$\pi$ はその定常分布】$i\ne j$ について $(P_{\Lambda'})_{ij}=q_{ij}/\Lambda'$ なので、$Q$ の既約性から $P_{\Lambda'}$ も既約である。対角成分 $1-q_{i}/\Lambda'$ は正なので、すべての状態の周期は $1$ である。\ref{prb:ctmc-stationary.3} から $\pi P_{\Lambda'}=\pi$。
+
+**Step 2（一意性と正値性）.** \ref{prb:stationary-existence.3} を $P_{\Lambda'}$ に使うと、定常分布は一意で $\pi_{j}=1/E_{j}[T_{j}]>0$ である（$T_{j}$ は $P_{\Lambda'}$ の連鎖の戻り時刻）。\ref{prb:ctmc-stationary} から、$Q$ の定常分布と $P_{\Lambda'}$ の定常分布は同じものである。
+
+**Step 3（収束）.** 【主張：全変動の和が $0$ に近づく】$\varepsilon_{n}\defeq\sum_{j}|(\nu P_{\Lambda'}^{n})_{j}-\pi_{j}|$ とおくと、\ref{prb:markov-convergence} から $\varepsilon_{n}\to0$ で、$\varepsilon_{n}\le2$ である。$P(t)$ は $\Lambda$ によらない（\ref{prb:transition-function.2}）ので、$\Lambda'$ で展開して
+$$
+\sum_{j}|P(X_{t}=j)-\pi_{j}|=\sum_{j}\Bigl|\sum_{n}\mathrm{Po}(\Lambda't)(n)\bigl((\nu P_{\Lambda'}^{n})_{j}-\pi_{j}\bigr)\Bigr|\le\sum_{n}\mathrm{Po}(\Lambda't)(n)\,\varepsilon_{n}
+$$
+を得る。$n_{0}$ を固定すると右辺は $\sup_{n\ge n_{0}}\varepsilon_{n}+2\sum_{n<n_{0}}\mathrm{Po}(\Lambda't)(n)$ 以下で、第 2 項は $t\to\infty$ で $0$ に近づく。$n_{0}$ を大きくとればよい。
+
+::: hypcheck
+- **前提「既約」**：Step 1・Step 2 で使った。二つの閉じた類があれば、定常分布は一意でなく、極限は初期分布による。
+- **前提「定常分布が存在する」**：Step 2・Step 3 で使った。存在しないときの時間平均の振る舞いは \see{prb:ctmc-ergodic} で扱う。
+- **使わなかった前提**：周期の条件。速い時計 $\Lambda'>\bar q$ を選べば空振りが起こるので、離散化した連鎖はいつも非周期的になる。構成に使った $\Lambda$ が $\bar q$ に等しくても、$P(t)$ は $\Lambda$ によらないので同じ議論ができる。
+:::
+:::
+
+## 問題 {#prb:sec-ctmc-problems}
+
+::: problem {#prb:prob-ctmc-two-state}
+$S=\{1,2\}$, $q_{12}=a$, $q_{21}=b$（$a,b>0$）とする。$p_{11}(t)=\frac{b}{a+b}+\frac{a}{a+b}e^{-(a+b)t}$ を示し、定常分布を求めよ。
+:::
+
+::: solution
+前進方程式（\ref{prb:transition-function.4}）から $p'_{11}=p_{11}q_{11}+p_{12}q_{21}=-ap_{11}+b(1-p_{11})$ である。$y\defeq p_{11}-\frac{b}{a+b}$ とおくと $y'=-(a+b)y$, $y(0)=\frac{a}{a+b}$ なので $y=\frac{a}{a+b}e^{-(a+b)t}$ となる。定常分布は平衡方程式 $\pi_{1}a=\pi_{2}b$ から $\pi=(\frac{b}{a+b},\frac{a}{a+b})$ である。$t\to\infty$ で $p_{11}(t)\to\pi_{1}$ となり、\ref{prb:ctmc-convergence} と合う。
+:::
+
+::: problem {#prb:prob-ctmc-holding}
+\ref{prb:uniformization} の構成で $Z_{0}=i$ とする。$t\ge0$ について、$[0,t]$ の間ずっと $X_{s}=i$ である確率が $e^{-q_{i}t}$ であることを示せ。
+:::
+
+::: solution
+$X_{s}=i$（$0\le s\le t$）は $Z_{1}=\dots=Z_{N(t)}=i$ と同値である。$Z$ と $N$ の独立性（\ref{prb:uniformization-ctmc.1}）から、確率は $\sum_{n}\mathrm{Po}(\Lambda t)(n)P_{i}(Z_{1}=\dots=Z_{n}=i)=\sum_{n}\mathrm{Po}(\Lambda t)(n)(1-q_{i}/\Lambda)^{n}=e^{-\Lambda t}e^{\Lambda t-q_{i}t}=e^{-q_{i}t}$ である。状態 $i$ に滞在する時間は、時計の速さ $\Lambda$ によらず、平均 $1/q_{i}$ の指数分布に従う。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 一様化の構成では、遷移率の有界性だけを使い、連鎖の再帰性や既約性は使っていない。既約性は収束定理（\ref{prb:ctmc-convergence}）でだけ使った。一様化は A. Jensen, "Markoff chains as an aid in the study of Markoff processes", *Skandinavisk Aktuarietidskrift* 36 (1953), 87–91 に始まるとされ、有限状態の連鎖の $P(t)$ を数値的に計算する方法（ジェンセンの方法）としても使われる（書誌と帰属は二次資料（PRISM の文献表、Wikipedia「Uniformization (probability theory)」）で確認、2026-12-23。原論文は未読）。
+
+**変形と一般化.**
+- **跳躍連鎖と保持時間**：\ref{prb:prob-ctmc-holding} を強めると、連鎖は状態 $i$ に平均 $1/q_{i}$ の指数分布の時間だけとどまり、次に確率 $q_{ij}/q_{i}$ で $j$ に移る、という記述が得られる（ここでは証明しない）。遷移率が有界でない場合は、この記述を定義として使う。
+- **爆発**：遷移率が有界でないと、有限時間に無限回跳ぶことがある。例えば $q_{n,n+1}=2^{n}$ の純出生過程では、滞在時間の平均の和 $\sum2^{-n}$ が有限なので、有限時間で無限大に達する（ここでは証明しない）。このとき $\sum_{j}p_{ij}(t)<1$ となりうる。待ち行列のモデルでは窓口の数が有限なら遷移率は有界で、この問題は起きない。
+- **重ね合わせ**：独立な強度 $\lambda_{1},\lambda_{2}$ のポアソン過程の事象を合わせたものは強度 $\lambda_{1}+\lambda_{2}$ のポアソン過程になる（ここでは証明しない）。このページでは、逆向きに一つの時計の事象を印で分ける方法（\ref{prb:poisson-thinning}）だけを使う。
+
+**高い視点から.** $P(t)=e^{tQ}$ は行列の指数関数で、$\{P(t)\}_{t\ge0}$ は $Q$ を生成作用素とする作用素の半群である。一様化の公式は、$Q=\Lambda(P_{\Lambda}-I)$ と書いて $e^{tQ}=e^{-\Lambda t}e^{\Lambda tP_{\Lambda}}$ と分解したものにほかならない。比喩で言えば、連続時間の連鎖は「ランダムな拍子で踊る離散時間の連鎖」で、拍子（ポアソン過程）と振り付け（$P_{\Lambda}$）を独立に選べることが、計算をすべて離散時間に引き戻せる理由である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

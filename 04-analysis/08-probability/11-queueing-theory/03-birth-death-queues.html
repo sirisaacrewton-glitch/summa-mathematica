@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>出生死滅過程と M/M/1・M/M/c | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="04-analysis/08-probability/11-queueing-theory/03-birth-death-queues.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 出生死滅過程と M/M/1・M/M/c {#prb:page-birth-death-queues keywords="birth-death processes with bounded rates, stationary distribution exists iff sum of theta_n = prod lambda_{i-1}/mu_i converges, detailed balance across cuts, M/M/1 queue: stationary geometric distribution (1-rho) rho^n iff rho < 1, mean number in system rho/(1-rho), instability for rho >= 1, mean sojourn time 1/(mu - lambda) via Little's law and busy cycles, M/M/c queue, Erlang C formula (probability of waiting), Erlang B formula (loss system M/M/c/c), pooling of servers, Kendall notation, modelling caveats for call centers"}
+
+この系列の前の二ページ（\ref{prb:page-continuous-time-chains}, \ref{prb:page-time-averages}）の道具を、最も基本的な待ち行列に当てはめる。客の数が一人ずつ増えたり減ったりする連続時間マルコフ連鎖（**出生死滅過程**）では、平衡方程式が「隣り合う二状態の間の流れのつり合い」に分解され、定常分布が積の形で書ける。これから、窓口が一つの待ち行列 M/M/1 と、窓口が $c$ 個の M/M/c について、定常分布が存在する条件（**安定条件** $\rho<1$）と定常分布、混み具合の平均、客が待たされる確率（アーランの公式）を求める。M/M/1 では、リトルの公式から客の平均の滞在時間 $1/(\mu-\lambda)$ を標本経路の意味で導く。最後に、モデルの仮定と現実のデータの違いについて、確かめられた事実と意見を分けて述べる。
+
+## 記法と定義の確認 {#prb:sec-bd-notation}
+
+::: notation
+- 有界な Q 行列・一様化・平衡方程式・収束定理は \ref{prb:q-matrix}, \ref{prb:uniformization}, \ref{prb:ctmc-stationary}, \ref{prb:ctmc-convergence}、間引きは \ref{prb:poisson-thinning}。
+- エルゴード定理・PASTA・リトルの公式・サイクルの独立性は \ref{prb:ctmc-ergodic}, \ref{prb:pasta}, \ref{prb:little-law}, \ref{prb:cycle-independence}。
+- **ケンドールの記号**：A/B/c は、到着の間隔の分布が A、サービス時間の分布が B、窓口の数が c の待ち行列を表す。M は指数分布（マルコフ性、memoryless）、G は一般の分布、D は定数を表す。待合室の大きさを K とするときは A/B/c/K と書く（記号は D. G. Kendall, *Ann. Math. Statist.* 24 (1953), 338–354 による。書誌は出版社の書誌ページで確認、2026-12-23）。
+- **選択公理**：このページの議論の中では使わない。
+:::
+
+## 出生死滅過程 {#prb:sec-bd-birth-death}
+
+::: definition 出生死滅過程 {#prb:birth-death-process keywords="birth-death process on {0, 1, ..., K} or Z_{>=0} with birth rates lambda_n and death rates mu_n, bounded rates; theta_0 = 1, theta_n = prod_{i=1}^n lambda_{i-1}/mu_i" index="出生死滅過程|しゅっせいしめつかてい, 出生率|しゅっせいりつ, 死亡率（出生死滅過程）|しぼうりつ"}
+$S=\{0,1,\dots,K\}$（$K\ge1$）または $S=\mathbb{Z}_{\ge0}$ とし、**出生率** $\lambda_{n}$ と**死亡率** $\mu_{n}$ を、$n+1\in S$ なら $\lambda_{n}>0$、$n\ge1$ なら $\mu_{n}>0$、$\sup_{n}(\lambda_{n}+\mu_{n})<\infty$ となるように与える。$q_{n,n+1}\defeq\lambda_{n}$（$n+1\in S$）、$q_{n,n-1}\defeq\mu_{n}$（$n\ge1$）、その他の非対角成分を $0$ とする有界な Q 行列の連続時間マルコフ連鎖を**出生死滅過程**という。また
+$$
+\theta_{0}\defeq1,\qquad\theta_{n}\defeq\prod_{i=1}^{n}\frac{\lambda_{i-1}}{\mu_{i}}\quad(n\in S,\ n\ge1)
+$$
+とおく。
+:::
+
+::: intuition
+状態は系の中の客の数で、客は一人ずつ来て一人ずつ去る。$\lambda_{n}$ は客が $n$ 人のときの到着の割合、$\mu_{n}$ は客が $n$ 人のときに客が去る割合である。
+:::
+
+::: theorem 出生死滅過程の定常分布 {#prb:birth-death-stationary keywords="a birth-death process is irreducible; every solution of the global balance equations satisfies detailed balance pi_n lambda_n = pi_{n+1} mu_{n+1}; a stationary distribution exists iff sum_n theta_n < infinity, and then pi_n = theta_n / sum theta" index="出生死滅過程の定常分布|しゅっせいしめつかていのていじょうぶんぷ" refname="出生死滅過程の定常分布"}
+出生死滅過程について、
+1. Q 行列は既約である。
+2. $\pi\colon S\to[0,\infty)$ が平衡方程式 \eqref{prb:eq-global-balance} を満たすことと、すべての $n$（$n+1\in S$）で $\pi_{n}\lambda_{n}=\pi_{n+1}\mu_{n+1}$ が成り立つことは同値で、そのとき $\pi_{n}=\pi_{0}\theta_{n}$。
+3. 定常分布が存在することと $\sum_{n\in S}\theta_{n}<\infty$ は同値で、そのとき定常分布は一意で $\pi_{n}=\theta_{n}/\sum_{m}\theta_{m}$。とくに $S$ が有限ならつねに存在する。
+:::
+
+::: intuition
+状態 $n$ と $n+1$ の間の「切れ目」を横切る流れは、上向きが $\pi_{n}\lambda_{n}$、下向きが $\pi_{n+1}\mu_{n+1}$ で、客は一人ずつしか動かないので、定常状態では両者が等しくなければならない。この等式を順にたどれば、すべての確率が $\pi_{0}$ の倍数として決まる。
+:::
+
+::: proof
+**Step 1（既約性）.** $m<n$ なら $q_{m,m+1}\cdots q_{n-1,n}>0$ と $q_{n,n-1}\cdots q_{m+1,m}>0$ で、どの二状態も正の遷移率の列で結ばれる。
+
+**Step 2（平衡方程式から詳細つり合い）.** 【主張：$\pi$ が平衡方程式を満たせば、$n$ についての帰納法で $\pi_{n}\lambda_{n}=\pi_{n+1}\mu_{n+1}$】状態 $0$ の平衡方程式は $\pi_{1}\mu_{1}=\pi_{0}\lambda_{0}$ である。状態 $n\ge1$（$n+1\in S$）の平衡方程式は $\pi_{n-1}\lambda_{n-1}+\pi_{n+1}\mu_{n+1}=\pi_{n}(\lambda_{n}+\mu_{n})$ で、帰納法の仮定 $\pi_{n-1}\lambda_{n-1}=\pi_{n}\mu_{n}$ を引けば $\pi_{n+1}\mu_{n+1}=\pi_{n}\lambda_{n}$ を得る。
+
+**Step 3（逆と積の形）.** 詳細つり合いが成り立てば平衡方程式が成り立つ（\ref{prb:ctmc-stationary}）。詳細つり合いを繰り返すと $\pi_{n}=\pi_{n-1}\frac{\lambda_{n-1}}{\mu_{n}}=\dots=\pi_{0}\theta_{n}$ である。$S=\{0,\dots,K\}$ の最後の状態 $K$ の平衡方程式 $\pi_{K-1}\lambda_{K-1}=\pi_{K}\mu_{K}$ も詳細つり合いそのものである。
+
+**Step 4（3）.** 定常分布は平衡方程式を満たす確率分布なので（\ref{prb:ctmc-stationary}）、2 から $\pi=\pi_{0}\theta$ の形で、$\sum\pi_{n}=1$ となる $\pi_{0}>0$ があることは $\sum\theta_{n}<\infty$ と同値である。そのとき $\pi_{0}=1/\sum\theta_{m}$ で一意に決まる。
+:::
+
+## M/M/1 {#prb:sec-bd-mm1}
+
+::: definition M/M/1 待ち行列 {#prb:mm1-queue keywords="M/M/1 queue: Poisson arrivals of rate lambda, exponential service of rate mu, one server; birth-death process with lambda_n = lambda, mu_n = mu; traffic intensity rho = lambda/mu; uniformization with marks a (arrival) and s (service)" index="M/M/1 待ち行列|えむえむわんまちぎょうれつ, トラフィック密度|とらふぃっくみつど, 利用率|りようりつ"}
+$\lambda,\mu>0$ とし、$\lambda_{n}\defeq\lambda$, $\mu_{n}\defeq\mu$（$n\ge1$）の $S=\mathbb{Z}_{\ge0}$ 上の出生死滅過程を、\ref{prb:uniformization} の例 2 のとおり $\Lambda=\lambda+\mu$、印 $\mathrm{a}$（確率 $\lambda/\Lambda$）と $\mathrm{s}$（確率 $\mu/\Lambda$）で構成したものを **M/M/1 待ち行列**という。印 $\mathrm{a}$ の事象を到着、$X_{m-1}\ge1$ の状態で起きた印 $\mathrm{s}$ の事象をサービスの完了（客の退去）と呼ぶ。$\rho\defeq\lambda/\mu$ を**トラフィック密度**（利用率）という。
+:::
+
+::: intuition
+客は強度 $\lambda$ のポアソン過程で到着し（\ref{prb:poisson-thinning}）、窓口は客がいる間、強度 $\mu$ の割合でサービスを終える。$\rho$ は「一人のサービスにかかる平均時間 $1/\mu$ の間に来る客の平均人数」で、$\rho<1$ なら窓口は追いつける。
+:::
+
+::: theorem M/M/1 の定常分布と安定条件 {#prb:mm1 keywords="M/M/1: a stationary distribution exists iff rho < 1, it is geometric pi_n = (1 - rho) rho^n, P(X_t = n) -> pi_n, the time-average number in system tends to rho/(1 - rho), the fraction of arrivals finding n customers tends to pi_n (PASTA); for rho >= 1 the fraction of time with at most K customers tends to 0" index="M/M/1 の定常分布|えむえむわんのていじょうぶんぷ, 安定条件|あんていじょうけん" refname="M/M/1 の定常分布と安定条件"}
+M/M/1 待ち行列について、
+1. 定常分布が存在することと $\rho<1$ は同値で、そのとき定常分布は $\pi_{n}=(1-\rho)\rho^{n}$（$n\ge0$）である。
+2. $\rho<1$ なら、任意の初期分布で $P(X_{t}=n)\to\pi_{n}$ であり、確率 $1$ で
+$$
+\frac1t\int_{0}^{t}X_{s}\,ds\to\frac{\rho}{1-\rho},\qquad\frac1K\#\{r\le K:X(\alpha_{r}-)=n\}\to(1-\rho)\rho^{n}
+$$
+が成り立つ（$\alpha_{r}$ は $r$ 番目の到着の時刻）。
+3. $\rho\ge1$ なら、各 $K$ について確率 $1$ で $\frac1t\int_{0}^{t}\mathbf{1}\{X_{s}\le K\}ds\to0$。
+:::
+
+::: intuition
+窓口の処理能力が到着に勝っていれば、客の数は幾何分布に落ち着き、平均は $\rho/(1-\rho)$ になる。$\rho$ が $1$ に近づくと平均は急に大きくなる（$\rho=0.9$ で $9$ 人、$\rho=0.99$ で $99$ 人）。到着が処理能力以上なら、客の数はどんな有限の値にもとどまれず、長い目で見ればいつも多くの客が待っている。
+:::
+
+::: proof
+**Step 1（1）.** $\theta_{n}=\rho^{n}$ なので、\ref{prb:birth-death-stationary.3} から定常分布の存在は $\sum\rho^{n}<\infty$、すなわち $\rho<1$ と同値で、$\pi_{n}=\rho^{n}(1-\rho)$ である。
+
+**Step 2（2）.** $P(X_{t}=n)\to\pi_{n}$ は \ref{prb:ctmc-convergence}、時間平均は \ref{prb:ctmc-ergodic.3}（$g(n)=n$）から $\sum_{n}n(1-\rho)\rho^{n}=\frac{\rho}{1-\rho}$ に収束する。到着の見る状態は \ref{prb:pasta.3}（$A=\{\mathrm{a}\}$, $B=\{n\}$）による。
+
+**Step 3（3）.** 1 から定常分布がないので、\ref{prb:ctmc-ergodic.4} を $j=0,\dots,K$ に使って足せばよい。
+:::
+
+::: theorem M/M/1 の平均滞在時間 {#prb:mm1-sojourn keywords="mean sojourn time in M/M/1 with rho < 1 and empty start: the customer average of sojourn times converges almost surely to 1/(mu - lambda), for any order of service; proof by Little's law, with W_n/A_n -> 0 from the i.i.d. busy cycles" index="M/M/1 の平均滞在時間|えむえむわんのへいきんたいざいじかん" refname="M/M/1 の平均滞在時間"}
+M/M/1 待ち行列で $\rho<1$, $X_{0}=0$ とする。各サービスの完了で、そのとき系にいる客のうち一人（どの客かは任意の規則で選んでよい）が去るとし、客 $n$（$n$ 番目に到着した客）の到着時刻を $A_{n}$、退去時刻を $D_{n}$、滞在時間を $W_{n}\defeq D_{n}-A_{n}$ とする。このとき確率 $1$ で
+$$
+\frac1n\sum_{k\le n}W_{k}\to\frac{1}{\mu-\lambda}
+$$
+が成り立つ。
+:::
+
+::: intuition
+客の数の平均 $\rho/(1-\rho)$ を到着率 $\lambda$ で割ると、一人あたりの滞在時間の平均 $\frac{1}{\mu(1-\rho)}=\frac{1}{\mu-\lambda}$ になる。サービスの順番（先着順、後着順、ランダム）によって個々の客の待ち時間の分布は変わるが、平均は変わらない。
+:::
+
+::: proof
+**Step 1（リトルの公式の設定）.** 【主張：$L(t)\defeq\#\{n:A_{n}\le t<D_{n}\}=X_{t}$ で、$N(t)/t\to\lambda$, $\frac1t\int_{0}^{t}L\to\frac{\rho}{1-\rho}$】$X_{0}=0$ なので、$X_{t}$ は時刻 $t$ までの到着の数から退去の数を引いたもので、これは系内の客の数 $L(t)$ に等しい。各客は、到着の後に有限の時刻で去る。実際、Step 2 で示すように系はいつか空になり、そのときまでに到着した客はすべて去っている。到着は強度 $\lambda$ のポアソン過程（\ref{prb:poisson-thinning}）なので、\ref{stat:poisson-intensity-estimation.2} から $N(t)/t\to\lambda$ である。時間平均は \ref{prb:mm1.2} による。
+
+**Step 2（忙しい期間の終わり）.** 【主張：$D_{n}/A_{n}\to1$】構成の離散時間の連鎖 $Z$ について、\ref{prb:cycle-independence} を状態 $k=0$、重みを時計の間隔 $T_{m}$ として使う（$Z$ は既約で、定常分布をもつので正再帰的）。$Z$ が $0$ を訪れる番号を $R_{0}<R_{1}<\cdots$ とすると、サイクルの長さ $R_{r+1}-R_{r}$ は i.i.d. で平均が有限なので、大数の強法則から $R_{r}/r$ は有限の正の極限をもち、$R_{r}/R_{r-1}\to1$ である。客 $n$ の到着の事象の番号を $G_{n}$ とし、$R_{r-1}<G_{n}\le R_{r}$ となる $r$ をとる。時刻 $\tau_{R_{r}}$ に系は空なので、それまでに到着した客 $n$ は去っており、$A_{n}=\tau_{G_{n}}\le D_{n}\le\tau_{R_{r}}$ である。$n\to\infty$ で $G_{n}\to\infty$、したがって $r\to\infty$ で、$\tau_{m}/m\to1/\Lambda$ から
+$$
+1\le\frac{D_{n}}{A_{n}}\le\frac{\tau_{R_{r}}}{\tau_{G_{n}}}\le\frac{\tau_{R_{r}}}{\tau_{R_{r-1}}}=\frac{\tau_{R_{r}}}{R_{r}}\cdot\frac{R_{r}}{R_{r-1}}\cdot\frac{R_{r-1}}{\tau_{R_{r-1}}}\to1
+$$
+となる。
+
+**Step 3（結論）.** Step 2 から $W_{n}/A_{n}=D_{n}/A_{n}-1\to0$ である。\ref{prb:little-law.2} に Step 1 を代入すると、$\bar W=\bar L/\lambda=\frac{\rho}{\lambda(1-\rho)}=\frac{1}{\mu-\lambda}$ を得る。
+
+::: hypcheck
+- **前提「$\rho<1$」**：Step 1 の時間平均の存在と、Step 2 のサイクルの平均が有限であること（正再帰性）に使った。$\rho\ge1$ では客の数の時間平均は有限にとどまらない（\ref{prb:mm1.3}）。
+- **前提「$X_{0}=0$」**：Step 1 で $L(t)=X_{t}$ とするのに使った。最初に客がいても、その有限人の客は最初の忙しい期間の終わりまでに去るので、極限は変わらない。
+- **使わなかった前提**：サービスの順番。Step 2 では、系が空になれば全員が去っていることだけを使った。
+:::
+:::
+
+## M/M/c とアーランの公式 {#prb:sec-bd-mmc}
+
+::: theorem M/M/c の定常分布とアーランの C 式 {#prb:mmc keywords="M/M/c queue: birth-death with lambda_n = lambda, mu_n = mu min(n, c); offered load a = lambda/mu, rho = a/c; stationary iff rho < 1; pi_n = pi_0 a^n / n! for n <= c and pi_0 a^c rho^{n-c} / c! for n >= c; Erlang C formula C(c, a) for the probability that an arrival must wait; mean queue length L_q = C rho/(1 - rho)" index="M/M/c 待ち行列|えむえむしーまちぎょうれつ, アーランの C 式|あーらんのしーしき, 待たされる確率|またされるかくりつ" refname="M/M/c の定常分布とアーランの C 式"}
+$c\ge1$ を整数、$\lambda,\mu>0$ とし、$\lambda_{n}\defeq\lambda$, $\mu_{n}\defeq\mu\min(n,c)$ の $\mathbb{Z}_{\ge0}$ 上の出生死滅過程（**M/M/c 待ち行列**、$c$ 個の窓口が並ぶ）を考える。$a\defeq\lambda/\mu$, $\rho\defeq a/c$ とおく。
+1. 定常分布が存在することと $\rho<1$ は同値で、そのとき
+$$
+\pi_{n}=\begin{cases}\pi_{0}\dfrac{a^{n}}{n!}&(n\le c)\\[2mm]\pi_{0}\dfrac{a^{c}}{c!}\rho^{n-c}&(n\ge c)\end{cases},\qquad\pi_{0}^{-1}=\sum_{n=0}^{c-1}\frac{a^{n}}{n!}+\frac{a^{c}}{c!(1-\rho)}
+$$
+である。
+2. $\rho<1$ のとき、到着した客が待たされる（窓口がすべてふさがっている）割合は、確率 $1$ で
+$$
+C(c,a)\defeq\sum_{n\ge c}\pi_{n}=\frac{a^{c}}{c!(1-\rho)}\pi_{0}
+$$
+に収束する（**アーランの C 式**）。
+3. $\rho<1$ のとき、待っている客の数 $(X_{t}-c)^{+}$ の時間平均は確率 $1$ で $L_{q}\defeq C(c,a)\frac{\rho}{1-\rho}$ に収束する。
+:::
+
+::: intuition
+窓口が $c$ 個あれば、処理能力は $c\mu$ になり、安定条件は $\lambda<c\mu$ である。客が $c$ 人未満なら空いた窓口があるので、すぐにサービスが始まる。到着した客が待たされる確率は、時間のうち窓口がすべてふさがっている割合に等しい（PASTA）。
+:::
+
+::: proof
+**Step 1（1）.** $n\le c$ なら $\theta_{n}=\prod_{i\le n}\frac{\lambda}{i\mu}=\frac{a^{n}}{n!}$、$n\ge c$ なら $\theta_{n}=\frac{a^{c}}{c!}\prod_{c<i\le n}\frac{\lambda}{c\mu}=\frac{a^{c}}{c!}\rho^{n-c}$ である。和は $\rho<1$ のときだけ有限で、$\sum_{n}\theta_{n}=\sum_{n<c}\frac{a^{n}}{n!}+\frac{a^{c}}{c!}\cdot\frac{1}{1-\rho}$ となる。\ref{prb:birth-death-stationary.3} から主張を得る。
+
+**Step 2（2・3）.** 一様化を $\Lambda\defeq\lambda+c\mu$、印 $\mathrm{a}$（確率 $\lambda/\Lambda$）と $\mathrm{s}_{1},\dots,\mathrm{s}_{c}$（各確率 $\mu/\Lambda$）で、$\varphi(n,\mathrm{a})=n+1$、$\varphi(n,\mathrm{s}_{i})=n-1$（$i\le\min(n,c)$）、それ以外は動かない、と構成すると、Q 行列は M/M/c のものになる（$n$ 人のとき減少の率は $\mu\min(n,c)$）。\ref{prb:pasta.3}（$A=\{\mathrm{a}\}$, $B=\{n\ge c\}$）から 2 を得る。3 は \ref{prb:ctmc-ergodic.3}（$g(n)=(n-c)^{+}$）から、$\sum_{n\ge c}(n-c)\pi_{n}=\pi_{0}\frac{a^{c}}{c!}\sum_{k\ge0}k\rho^{k}=\pi_{0}\frac{a^{c}}{c!}\cdot\frac{\rho}{(1-\rho)^{2}}=C(c,a)\frac{\rho}{1-\rho}$ に収束する。
+:::
+
+::: example 窓口をまとめる効果
+$\lambda=0.8$, $\mu=1$ の M/M/1 を二つ別々に並べた場合と、到着をまとめた $\lambda=1.6$, $\mu=1$ の M/M/2 を比べる。どちらも $\rho=0.8$ である。別々の場合、各列の客の数の平均は $\rho/(1-\rho)=4$ で、合計 $8$、到着した客が待たされる割合は $\rho=0.8$ である。M/M/2 では $a=1.6$ で、$\pi_{0}^{-1}=1+1.6+\frac{1.28}{0.2}=9$ から $C(2,1.6)=\frac{6.4}{9}=\frac{32}{45}\approx0.711$、待っている客の数の平均は $L_{q}=\frac{32}{45}\cdot4=\frac{128}{45}\approx2.84$ である。サービス中の客の数の時間平均は $\sum_{n}\min(n,2)\pi_{n}=\frac{1.6+2\cdot6.4}{9}=1.6$ で、これを足すと系内の平均は $\frac{40}{9}\approx4.44$ になる。同じ処理能力でも、窓口をまとめて一つの列にすると、系内の客の数の平均はほぼ半分になる。
+:::
+
+::: example アーランの B 式（呼損系）
+待合室のない M/M/c/c（$S=\{0,\dots,c\}$, $\lambda_{n}=\lambda$（$n<c$）, $\mu_{n}=n\mu$）では、窓口がすべてふさがっているときに来た客は失われる。一様化では $\varphi(c,\mathrm{a})=c$ とすればよい。$S$ は有限なので定常分布はつねに存在し（\ref{prb:birth-death-stationary.3}）、$\pi_{n}\propto a^{n}/n!$ である。\ref{prb:pasta.3} から、失われる客の割合は
+$$
+B(c,a)\defeq\frac{a^{c}/c!}{\sum_{n=0}^{c}a^{n}/n!}
+$$
+に収束する（**アーランの B 式**）。例えば $c=2$, $a=1$ なら $B=\frac{1/2}{1+1+1/2}=0.2$ である。
+:::
+
+## 応用の注意：モデルの仮定と現実 {#prb:sec-bd-caveats}
+
+M/M/c のモデル（アーランの C 式）は、電話の交換やコールセンターの人員の見積もりに古くから使われてきた。数学的な結論は仮定から正しく導かれるが、仮定そのものが現実と合っているかは別の問題である。以下では、数学的な事実、データについて確かめられた事実、意見（Claude の判断）を分けて書く。
+
+::: table M/M/c の仮定と現実 {#prb:table-mmc-caveats}
+| 仮定 | 数学的な事実（このサイトで証明） | データについての事実（出典） | 意見（Claude の判断） |
+|---|---|---|---|
+| 到着は一定の強度のポアソン過程 | PASTA は到着がポアソン過程で先読みしないことに依存する（\ref{prb:pasta}、反例は \ref{prb:page-time-averages} の例） | ある銀行のコールセンターの 1 年分のデータでは、到着は時刻によって強度が変わる非斉次ポアソン過程とみなせるとされる（Brown ほか 2005。下の出典。要旨と著者の講演資料の要約による） | 強度がほぼ一定とみなせる短い時間帯（例えば 30 分ごと）に区切って使うのが自然と考える |
+| サービス時間は指数分布 | 平均の待ち時間はサービス時間の 2 次モーメントに比例して増える（\see{prb:pollaczek-khinchine}） | 同じデータで、通話時間は対数正規分布によく合うとされる（同上） | 平均だけでなくばらつきを測ってから使うべきと考える |
+| 客は待ちきれずに去らない | 待合室に限りがなければ、$\rho\ge1$ で混雑は際限なく増える（\ref{prb:mm1.3}） | 実際には待ちきれずに電話を切る客がおり、待つ間の離脱を含むモデル（アーラン A）を標準にすべきだという提言がある（Gans–Koole–Mandelbaum 2003 の要約による。本文は未読） | 離脱があると $\rho\ge1$ でも系は安定しうるので、C 式は混雑と必要な人員を多めに見積もりやすいと考える（推測） |
+:::
+
+出典（いずれも 2026-12-23 に検索で書誌を確認した。本文は未読で、内容は要旨・二次資料の要約による）：L. Brown, N. Gans, A. Mandelbaum, A. Sakov, H. Shen, S. Zeltyn, L. Zhao, "Statistical analysis of a telephone call center: a queueing-science perspective", *Journal of the American Statistical Association* 100 (2005), 36–50。N. Gans, G. Koole, A. Mandelbaum, "Telephone call centers: tutorial, review, and research prospects", *Manufacturing & Service Operations Management* 5 (2003), 79–141。
+
+## 問題 {#prb:sec-bd-problems}
+
+::: problem {#prb:prob-bd-mm1-tail}
+$\rho<1$ の M/M/1 で、定常状態で客が $n$ 人以上いる確率が $\rho^{n}$ であることを示し、$\rho=0.9$ のとき客が $20$ 人以上いる時間の割合の極限を求めよ。
+:::
+
+::: solution
+$\sum_{m\ge n}(1-\rho)\rho^{m}=\rho^{n}$ である。\ref{prb:ctmc-ergodic.3}（$g=\mathbf{1}\{n\ge20\}$）から、時間の割合は $0.9^{20}\approx0.122$ に収束する。
+:::
+
+::: problem {#prb:prob-bd-erlang-b-recursion}
+アーランの B 式について、$B(0,a)\defeq1$ とすると $B(c,a)=\frac{aB(c-1,a)}{c+aB(c-1,a)}$（$c\ge1$）が成り立つことを示せ。
+:::
+
+::: solution
+$s_{c}\defeq\sum_{n\le c}a^{n}/n!$ とおくと $B(c,a)=\frac{a^{c}/c!}{s_{c}}$ で、$\frac{1}{B(c,a)}=\frac{s_{c-1}+a^{c}/c!}{a^{c}/c!}=\frac{c}{a}\cdot\frac{s_{c-1}}{a^{c-1}/(c-1)!}+1=\frac{c}{aB(c-1,a)}+1$ である（$c=1$ では $s_{0}=1$ で $B(0,a)=1$ と合う）。逆数をとれば主張を得る。この漸化式は、大きな $c$ でも階乗を計算せずに B 式を求めるのに使われる。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 定常分布の計算は、遷移が隣の状態にしか起こらないことだけを使い、窓口の数や待合室の構造は出生率・死亡率の形を通じてだけ入る。M/M/1 の平均滞在時間はサービスの順番によらない。
+
+**変形と一般化.**
+- **M/M/c の平均待ち時間**：同じ議論で、待ち時間の客の平均は $W_{q}=L_{q}/\lambda=\frac{C(c,a)}{c\mu-\lambda}$ に収束する（ここでは証明しない。待合室についてのリトルの公式と、\ref{prb:mm1-sojourn} の Step 2 と同じ忙しい期間の議論による）。
+- **無限個の窓口**：M/M/∞（$\mu_{n}=n\mu$）では定常分布は平均 $a$ のポアソン分布になる。ただし遷移率が有界でないので、このページの一様化の枠組みには入らない。
+- **アーランの公式**：B 式と C 式は A. K. Erlang の 1917 年の論文にさかのぼるとされる（MacTutor と INFORMS の伝記ページによる。2026-12-23 確認、原論文は未読）。
+
+**高い視点から：可逆性.** 出生死滅過程の定常分布が詳細つり合いを満たすのは、定常状態の過程を時間の逆向きに見ても同じ法則に従う（可逆である）ことの表れである。この見方から、定常な M/M/1 の退去の時刻がまた強度 $\lambda$ のポアソン過程になること（バークの定理。P. J. Burke, "The output of a queuing system", *Operations Research* 4 (1956), 699–704。書誌は RePEc で確認、2026-12-23。ここでは証明しない）が導かれ、直列につないだ待ち行列の解析（\see{prb:page-jackson-networks}）の入口になる。比喩で言えば、定常な M/M/1 を撮影した映像を逆回しにすると、去っていく客が到着する客に見えるが、その映像は本物の M/M/1 の映像と見分けがつかない。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
