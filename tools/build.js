@@ -475,6 +475,17 @@ pages.forEach(function (pg) {
   });
 })();
 
+// 種類の名前の重複（2026-12-23）：番号で表示される参照（「問題 1.9」）の直前に同じ種類の名前を書くと「問題 問題 1.9」と出る。
+(function checkDuplicateKindNames() {
+  pages.forEach(function (pg) {
+    var re = /(^|[^一-鿿])(問題|定理|補題|命題|系|定義|例|注意|事実|演習) ?\\(ref|see)\{([^{}]+)\}/g, r;
+    while ((r = re.exec(pg.src))) {
+      var lab = r[4].replace(/\.(\d+|[a-z]|[ivx]+)$/, ''), L = labels[lab]; if (!L || L.rn) continue;
+      if ((CONFIG.ENVIRONMENTS[L.t] || {}).name === r[2]) warn(pg.path, '種類の名前が二度出る：「' + r[2] + ' \\' + r[3] + '{' + r[4] + '}」は「' + r[2] + ' ' + r[2] + ' 1.2」のように表示される（\\' + r[3] + ' だけにする）');
+    }
+  });
+})();
+
 (function checkAmbiguousTerms() {
   var reviewed = {}; (TERM_RULES.reviewed || []).forEach(function (k) { reviewed[k] = 1; });
   Object.keys(termDefs).forEach(function (t) {
