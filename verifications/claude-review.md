@@ -6712,3 +6712,65 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 06-applied-mathematics/04-mathematical-economics/02-market-failures/02-public-goods.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（Green–Laffont 1977 は確認して題名とページを補った、d'Aspremont–Gérard-Varet の J. Public Econ. 論文は見つからず「未確認」と明記）
 - 06-applied-mathematics/04-mathematical-economics/02-market-failures/03-monopoly-oligopoly.html ― 2026-12-23 ― 典拠の点検：補足の確認：3 件（Kreps–Scheinkman・Mankiw–Whinston・Calvano ほかの書誌は zbMATH で見つからず「未確認」と明記）
 - 06-applied-mathematics/04-mathematical-economics/02-market-failures/04-asymmetric-information.html ― 2026-12-23 ― 典拠の点検：補足の確認：4 件（Rogerson 1985 は確認して題名とページを補った、Spence・Rothschild–Stiglitz・Greenwald–Stiglitz は見つからず「未確認」と明記）
+- 02-algebra/01-linear-algebra/01-vector-spaces/01-spaces-bases.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（斜体上の次元の一意性に \see{mod:division-ring-dependence} を付けた）
+- 02-algebra/01-linear-algebra/04-forms/01-bilinear.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（ウィットの消去定理が「本サイト未収録」とあったのを \see{nt:witt-cancellation} に訂正、パフィアンの変換則に問題 \see{lin:prob-bf-pfaffian-transform} を付けた）
+- 02-algebra/06-homological-algebra/01-abelian-categories/02-abelian.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（フレイド–ミッチェルの定理を「範囲外」としていたのを \see{ha:freyd-mitchell} に訂正）。加法圏の例（モノかつエピで同型でない射）は反例を確かめた
+- 02-algebra/06-homological-algebra/01-abelian-categories/03-diagram-lemmas.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（長完全列を「扱う予定」としていたのを \see{ha:long-exact-sequence} に、連結射の自然性に \see{ha:connecting-natural} を追加。Mac Lane 第 VIII 章 §4 演習 4 は本文で確認）
+- 02-algebra/06-homological-algebra/02-derived-functors/09-delta-functors.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（Hilton–Stammbach 命題 11.1 を本文で確認して「確かめていない」を外した。普遍 δ 関手と層のコホモロジーの「一般に言われている」を Hartshorne 第 III 章 系 1.4・定理 7.6 の具体例に置き換えた）
+- 02-algebra/06-homological-algebra/03-group-cohomology/01-group-cohomology.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（H³ と交差加群に Brown 第 IV 章 §5 定理 5.4 を付けた）
+- 02-algebra/06-homological-algebra/03-group-cohomology/03-extensions.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（Se X を節まで細かくし、基本類は Se XIII に）
+- 02-algebra/06-homological-algebra/03-group-cohomology/05-cup-products-galois.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（クンマー理論・ブラウアー群を Se X §3–§5 に、カップ積の次数つき可換性を Br V §3 で確認）
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/02-prime-decomposition.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（一般のデデキント環の基本等式とクンマー–デデキントに Neukirch 第 I 章 §8 の 8.2・8.3、曲線とリーマン面の場合に \see{ag:finite-morphism-degree}・\see{cx:degree-map}）
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/04-ramification-discriminant.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（リーマン–フルヴィッツに \see{cx:riemann-hurwitz}。「log|d_K| が種数の役割」を Neukirch 第 III 章 (3.5)・(3.13) の数体の種数の定義と公式に置き換えて正確にした）
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/05-quadratic-cyclotomic.html ― 2026-12-23 ― 典拠の点検：補足の確認：3 件（3 乗・4 乗剰余の相互法則に Ireland–Rosen 第 9 章と歴史（ガウス 1832・アイゼンシュタイン 1844）、アルティンの相互法則に \see{nt:global-class-field-theory} と Neukirch 第 VI 章 §8、関数体は Rosen GTM 210（章・節は未確認））
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/06-class-group.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（簡約理論に Davenport 第 6 章。簡約の存在はラグランジュによるので帰属を「ラグランジュ・ガウス」に訂正）
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/07-units.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（連分数による単数の計算に \see{nt:pell-continued-fraction}（「基本単数」は Z[√d] の単数に限って言い直した）とラグランジュの帰属の典拠、ボレル–ハリシュ＝チャンドラの論文の書誌（「最も簡単な場合」という見方は未確認と明記））
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/08-p-adic.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（実数のニュートン法の 2 次収束に \see{calc:newton-method}）
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/02-extensions.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（C_p が代数閉体であることに Koblitz 第 III 章 §4 定理 13）
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/03-unramified-ramified.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（K^ur のガロア群に Ne II (7.5) と Se XIII §3）
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/04-ramification-groups.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（Se VI を §2 に絞り、確認できなかった「スワン表現」を外した。アッベス–斎藤の論文の書誌を zbMATH で確認して付けた）
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/05-local-class-field-theory.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（ハッセ不変量・ハッセ–ミンコフスキーに \see を付けた）
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/01-places-adeles.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（関数体のアデールと H¹ の「Weil の立場」に Hartshorne 注意 7.14 が挙げる Serre の本を付けた）
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/03-galois-ideles.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（局所存在定理の「証明にはルビン–テイトの理論などが要る」を、Se XIV §6 の定理 1（記号 (a,b), [a,b] による証明）と Ne V §4–§5 の二通りに具体化）
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/04-first-inequality.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（ハッセのノルム定理に Neukirch 第 VI 章 系 4.5）
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/05-global-class-field-theory.html ― 2026-12-23 ― 典拠の点検：補足の確認：3 件（単項化定理に Neukirch 定理 7.5 とフルトヴェングラーの論文の書誌、類体塔にゴロド–シャファレヴィッチの論文の書誌、チェボタレフに Neukirch 定理 13.4）
+- 03-number-theory/02-elementary-number-theory/01-congruences/01-divisibility.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（「ディリクレの定理には L 関数が必要」を訂正：L 関数の解析を使わないセルバーグの初等的証明（1949）の書誌を付け、\see{nt:dirichlet-theorem-primes} を追加）
+- 03-number-theory/02-elementary-number-theory/01-congruences/02-congruences.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（ウィルソンの定理の一般化に理由を添え、ガウスへの帰属は典拠未確認と明記）
+- 03-number-theory/02-elementary-number-theory/02-primitive-roots-reciprocity/01-primitive-roots.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（フーリーの論文の書誌を zbMATH で確認、アルティン予想の述べ方を正確にし、最小原始根の公式は典拠未確認と明記）
+- 03-number-theory/02-elementary-number-theory/02-primitive-roots-reciprocity/02-quadratic-residues.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（「証明は 200 以上」を Ireland–Rosen の「100 以上」に直し、それより多い数は典拠未確認と明記）
+- 03-number-theory/02-elementary-number-theory/02-primitive-roots-reciprocity/03-gauss-jacobi-sums.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（ガウス和の符号の歴史（1801 年の予想、1805 年の証明）を Ireland–Rosen 第 6 章 §4 で確認、4p=A²+27B² を命題 8.3.2 に特定）
+- 03-number-theory/02-elementary-number-theory/04-continued-fractions/01-continued-fractions.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（ガウス写像に \see{dyn:gauss-map}、ガウス–クズミンは典拠未確認と明記）
+- 03-number-theory/02-elementary-number-theory/04-continued-fractions/02-quadratic-irrationals.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（3 次の代数的数の部分商の有界性が未解決という主張を、典拠未確認と明記して概説の書誌を添えた）
+- 03-number-theory/03-analytic-number-theory/01-zeta-l-functions/01-dirichlet-series.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（ζ の全平面への延長に \see{nt:riemann-functional-equation}）
+- 03-number-theory/03-analytic-number-theory/01-zeta-l-functions/02-dirichlet-theorem.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（算術級数の素数定理に Davenport 第 20 章）
+- 03-number-theory/03-analytic-number-theory/01-zeta-l-functions/03-functional-equation.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（非自明な零点が臨界帯にある理由に \see{nt:zeta-nonvanishing-line-one}）
+- 03-number-theory/03-analytic-number-theory/02-prime-number-theorem/01-chebyshev.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（チェビシェフの評価を Davenport 第 7 章で確認し、「十分大きな x で」と極限の主張（π(x)/li x）を正確にした）
+- 03-number-theory/04-quadratic-forms/01-rational-forms/01-quadratic-spaces.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（カルタン–デュドネの述べ方を「各元が高々 n 個の鏡映の積」に訂正し Lam の本の書誌、W(F_q) に「q は奇数」と群の形を補い \see{nt:finite-field-classification}）
+- 03-number-theory/04-quadratic-forms/01-rational-forms/02-finite-fields.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（アックス–カッツに Ax 1964・Katz 1971 の書誌（主張は zbMATH の書評で確認）、有限体が C₁ であることに Serre GTM 7 第 I 章 §2.2 系 1）
+- 03-number-theory/04-quadratic-forms/01-rational-forms/04-local-forms.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（「アックス–コーヘン」を「アックス–コッヘン」に訂正。ルイス 1952・テルジャニアン 1966（p=2, d=4, 18 変数）・アックス–コッヘン 1965 の書誌と主張を zbMATH で確認）
+- 03-number-theory/04-quadratic-forms/01-rational-forms/05-hasse-minkowski.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（代数体上のハッセ–ミンコフスキーにハッセの 1923・1924 年の論文の書誌）。種と類の例 X²+11Y², 3X²+2XY+4Y² は判別式 −44・類数 3 から同じ種であることを確かめた
+- 03-number-theory/04-quadratic-forms/01-rational-forms/06-three-squares.html ― 2026-12-23 ― 典拠の点検：補足の確認：3 件（r₃(n)=12h(−4n) を計算で確かめ h の意味を補い典拠未確認と明記、種と局所大域原理の事実を典拠未確認と明記、15 定理にバーガヴァの論文、290 定理は原論文未確認と明記）
+- 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/02-modular-forms.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（合同部分群の次元公式に Diamond–Shurman 第 3 章、ムーンシャインにコンウェイ–ノートンの書誌）。G₂ の変換式の符号を確かめた
+- 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/03-q-expansions.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（ラマヌジャン予想（ドリーニュ 1973）に Se7 VII §5.6.3。レーマーの問題が Se7 VII §4.5 にあることも確認）
+- 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/04-hecke-operators.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（ヘッケの L 関数の関数等式に Se7 VII §5.4 注意 2（重さの書き方の違いを注記）、固有値の整数性に Se7 VII §5.6.2）
+- 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/05-theta-functions.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（ミルナーの等スペクトルなトーラスに \see{gl:milnor-isospectral-tori}、「最初の例」の評価は典拠未確認と明記）
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/01-complex-tori.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（虚数乗法の特徴づけに Neukirch 第 VI 章 §6 の説明）
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/02-group-law.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（ハッセの定理に \see{nt:hasse-weil-curves}、同種写像の対応は自己準同型の場合だけ典拠あり・一般の場合は未確認と明記）
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/03-torsion.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（マズールの定理に IHÉS 47 (1977) の書誌）
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/04-heights-descent.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（ネロンの 1965 年の論文の書誌、ノースコットの有限性は典拠未確認と明記）
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/05-mordell.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（モーデル 1922・ヴェイユの書誌。ヴェイユの論文の刊行は 1929 年（学位論文は 1928 年）なので年を正確にした）
+- 07-combinatorics/01-enumerative-combinatorics/01-basic-counting/04-mobius-inversion.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（分割束の区間のメビウス関数に \ref{comb:mobius-product}・\ref{comb:partition-lattice-mobius}）
+- 07-combinatorics/01-enumerative-combinatorics/02-generating-functions/01-formal-power-series.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（アルティン–ハッセの指数関数に Koblitz 第 IV 章 §2）
+- 07-combinatorics/02-graph-theory/04-coloring/05-four-colour.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（リスト彩色のトマセン 1994・フォイクト 1993 に Diestel 定理 5.4.2 と第 5 章の注）
+- 07-combinatorics/02-graph-theory/06-minors-wqo/01-well-quasi-ordering.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（ラドの例は長さ ω の列についての例であることを zbMATH の書評で確認し、無限部分集合の場合は典拠未確認と明記。ナッシュ＝ウィリアムズの書誌。Diestel 第 12 章演習 10 は本文で確認）
+- 07-combinatorics/02-graph-theory/06-minors-wqo/02-tree-width.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（連結な木分解：Diestel 第 12 章 §4 で閉路の連結木幅が ⌈n/2⌉ であることを確認して具体化）
+- 07-combinatorics/03-extremal-probabilistic/01-extremal/01-turan.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（ex(n,K_{t,t}) の評価と注を Diestel §7.1 で確認、t=2,3 の部分は典拠未確認と明記。エルデシュ–ショーシュ予想に年と Diestel の箇所）
+- 07-combinatorics/03-extremal-probabilistic/01-extremal/02-regularity-lemma.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（ガワーズの下界はサイト内で示されているので「一般には言われている」を外した、疎なグラフ版にコハヤカワの書誌）
+- 07-combinatorics/03-extremal-probabilistic/01-extremal/03-regularity-applications.html ― 2026-12-23 ― 典拠の点検：補足の確認：3 件（セメレディ 1975 の書誌と Diestel §7.4、超グラフ版にガワーズ 2007、ブローアップ補題に KSS 1997）
+- 07-combinatorics/03-extremal-probabilistic/02-ramsey/02-van-der-waerden.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（密度版の記号がページの W(p,k)（p 項・k 色）と食い違い「密度 1/k」が項数と色数を混同していたのを訂正）
+- 07-combinatorics/04-designs-matroids/01-designs/01-block-designs.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（ブルック–ライザー–チョウラにシュッツェンベルガー 1949・チョウラ–ライザー 1950 の書誌）
+- 07-combinatorics/04-designs-matroids/01-designs/02-projective-planes.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（デザルグ平面と斜体：Hughes–Piper の演習 6.4 と定理 4.29（ベア）の箇所を本文で確認して明記）
+- 07-combinatorics/04-designs-matroids/02-matroids/02-duality-greedy.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（交差定理にエドモンズ 1970 の書誌とケーニッヒの定理への特殊化の説明、3 マトロイド交差の NP 困難性に有向ハミルトン道からの帰着を書き典拠未確認と明記）
+- 07-combinatorics/05-algebraic-combinatorics/01-spectral/02-laplacian-matrix-tree.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（完全単模性と流れの整数性：Bondy–Murty の演習 1.5.7・定理 8.28 と \ref{graph:page-network-flows}。「一般には言われている」を外した）
+- 07-combinatorics/06-discrete-geometry/03-face-numbers/01-euler-dehn-sommerville.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（ポアンカレ双対性の見方は典拠未確認と明記。Brøndsted 定理 16.2・17.3 は本文で確認）
+- 07-combinatorics/06-discrete-geometry/03-face-numbers/02-upper-lower-bound.html ― 2026-12-23 ― 典拠の点検：補足の確認：3 件（スタンリー 1975、スタンリー 1980・ビレラ–リー 1981 の書誌、アディプラシトの arXiv 論文を明記）
