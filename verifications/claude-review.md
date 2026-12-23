@@ -4151,3 +4151,314 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/06-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 14 件を確認、誤りは見つからなかった
 - tools/build.js ― 2026-12-23 ― 典拠の点検の作業中に見つけた不具合：ビルドは開始時に読んだ原稿で数分後に全ページを書き戻すため、ビルド中に別の作業が直した原稿が古いものに戻っていた。書き出しの直前にファイルを読み直し、読んだときから変わっていればそのページの書き出しを飛ばして警告するようにした。これまでの点検の記録にある修正が実際に残っているかを確かめ直している。
 - _meta.json（前提の系列）― 2026-12-23 ― 典拠の点検：数論（nt-congruences→ring-basics、nt-reciprocity→nt-number-fields、nt-zeta-l→cx-global・four-transform、nt-qf-lattices→cat-operads、nt-elliptic-curves→grp-infinite-abelian）と調和解析（four-groups→four-real・lie-groups・fa-operator-algebras）の前提を追加（循環しないことを確認）。
+- 02-algebra/04-associative-rings/01-module-theory/05-flatness.html ― 2026-12-23 ― 典拠の点検：\ref{grp:fg-abelian-structure.1}（前提にできない系列 grp-infinite-abelian。循環）を外し、mod:flat-z の証明に「Z^r の部分群は自由」「有限生成でねじれのない群は Z^r に埋め込める」を Step 3・4 として自前で書いた（ZF のまま）。hypcheck に後のページの \see{mod:pid-torsion-free-free} を添えた。
+- 02-algebra/04-associative-rings/01-module-theory/06-pid-modules.html ― 2026-12-23 ― 典拠の点検：mod:fg-abelian の主張と証明から \ref{grp:invariant-factors}（grp-abelian は mod-modules に依存）を外し、群論の単因子との一致は系の後の案内文（\see）に移した。有限 ⇔ r=0 の理由を証明に補った。冒頭の \ref{grp:finite-abelian-structure} を \see にした。
+- 02-algebra/03-commutative-algebra/01-basics/03-prime-maximal.html ― 2026-12-23 ― 典拠の点検：ring:nilradical の証明の \ref{top:tychonoff-hausdorff}・\ref{top:compact-equivalents.2}（top-properties は ring-basics に依存）を、\ref{model:ultrafilter-lemma} による直接の議論（Step 3〜5）に置き換えた。選択の強さは超フィルター補題のまま。記法の欄と hypcheck の \ref{set:bpi}（set-choice-models は ring-basics に依存）を \see にした。前提の系列 model-ultraproducts の追加が必要（提案）。
+- 04-analysis/05-partial-differential-equations/02-functional/15-courant-nodal.html ― 2026-12-23 ― 典拠の点検：依存先（pde-functional・pde-classical・fa-sobolev）に合わせて 04-analysis/04-ordinary-differential-equations/02-stability-boundary/08-courant-nodal.html から移した（git mv）。移動後、内部引用に前提外・後方参照はない。記法の欄の「前のページ」を「常微分方程式の系列のページ」に直した。
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/06-eigenfunction-expansion.html ― 2026-12-23 ― 典拠の点検：クーランの節領域定理への \ref（移動で後の系列への参照になる）を \see にした。
+- 05-geometry-topology/02-algebraic-topology/06-cohomology-operations/07-nonorientable-sphere-maps.html ― 2026-12-23 ― 典拠の点検：at:ob-hopf-classification・at:uct-cohomology などへの依存に合わせて 05-geometry-topology/02-algebraic-topology/02-homology/18-nonorientable-sphere-maps.html から移した（git mv）。移動後、内部引用に前提外・後方参照はない。唯一の被引用（02-homology/11-sphere-maps.html の \see）はそのまま正しい。
+- 04-analysis/05-partial-differential-equations/01-classical/01-characteristics.html ― 2026-12-23 ― 典拠の点検：内部引用 81 件を確認、後の系列への案内 2 件を \see に
+- 04-analysis/05-partial-differential-equations/01-classical/02-burgers.html ― 2026-12-23 ― 典拠の点検：内部引用 78 件を確認、後の系列への案内 1 件を \see に
+- 04-analysis/05-partial-differential-equations/01-classical/03-harmonic-functions.html ― 2026-12-23 ― 典拠の点検：内部引用 96 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/04-harmonic-estimates.html ― 2026-12-23 ― 典拠の点検：内部引用 78 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/05-green-functions.html ― 2026-12-23 ― 典拠の点検：内部引用 88 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/06-poisson-integrals.html ― 2026-12-23 ― 典拠の点検：内部引用 72 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/07-holder-poisson.html ― 2026-12-23 ― 典拠の点検：内部引用 66 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/08-perron.html ― 2026-12-23 ― 典拠の点検：内部引用 93 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/09-perron-irregular.html ― 2026-12-23 ― 典拠の点検：内部引用 60 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/10-heat-equation.html ― 2026-12-23 ― 典拠の点検：内部引用 79 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/11-heat-uniqueness.html ― 2026-12-23 ― 典拠の点検：内部引用 89 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/12-heat-regularity.html ― 2026-12-23 ― 典拠の点検：内部引用 70 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/13-wave-equation.html ― 2026-12-23 ― 典拠の点検：内部引用 40 件を確認、後のページへの案内 1 件を \see に
+- 04-analysis/05-partial-differential-equations/01-classical/14-wave-kirchhoff.html ― 2026-12-23 ― 典拠の点検：内部引用 75 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/15-wave-energy.html ― 2026-12-23 ― 典拠の点検：内部引用 49 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/16-wave-general-dimension.html ― 2026-12-23 ― 典拠の点検：内部引用 64 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/17-separation.html ― 2026-12-23 ― 典拠の点検：内部引用 98 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/18-separation-laplace.html ― 2026-12-23 ― 典拠の点検：内部引用 82 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/19-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 85 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/20-exercises-b.html ― 2026-12-23 ― 典拠の点検：内部引用 60 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/21-lewy-example.html ― 2026-12-23 ― 典拠の点検：内部引用 19 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/02-functional/01-weak-elliptic.html ― 2026-12-23 ― 典拠の点検：内部引用 142 件を確認、古典解と弱解の証明 Step 2 が後の定理（エネルギー評価の 1）に頼っていたので、有界性を直接示す一文に置き換え、例の前方参照を \see に。var:lp-separable（前提にない系列）の引用は報告
+- 04-analysis/05-partial-differential-equations/02-functional/02-regularity.html ― 2026-12-23 ― 典拠の点検：内部引用 95 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/02-functional/03-regularity-boundary.html ― 2026-12-23 ― 典拠の点検：内部引用 130 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/02-functional/04-regularity-counterexamples.html ― 2026-12-23 ― 典拠の点検：内部引用 39 件を確認、Step 2 が問題の解答（fa:prob-lm-1d）に頼っていたので、縮小 $w_{\lambda}$ による $H_{0}^{1}$ への所属の証明に置き換え
+- 04-analysis/05-partial-differential-equations/02-functional/05-maximum-eigen.html ― 2026-12-23 ― 典拠の点検：内部引用 105 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/02-functional/06-principal-eigen.html ― 2026-12-23 ― 典拠の点検：内部引用 96 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/02-functional/07-parabolic.html ― 2026-12-23 ― 典拠の点検：内部引用 113 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/02-functional/08-parabolic-semigroup.html ― 2026-12-23 ― 典拠の点検：内部引用 103 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/02-functional/09-hyperbolic.html ― 2026-12-23 ― 典拠の点検：内部引用 110 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/02-functional/10-hyperbolic-propagation.html ― 2026-12-23 ― 典拠の点検：内部引用 103 件を確認、Step 2 が問題の解答（fa:prob-us-heat-semigroup）に頼っていたので、$Ge_{k}=s_{k}e_{k}$ までの議論を自己完結に書き直し
+- 04-analysis/05-partial-differential-equations/02-functional/11-comparison.html ― 2026-12-23 ― 典拠の点検：内部引用 255 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/02-functional/12-well-posedness.html ― 2026-12-23 ― 典拠の点検：内部引用 69 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/02-functional/13-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 78 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/02-functional/14-exercises-b.html ― 2026-12-23 ― 典拠の点検：内部引用 65 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/02-functional/15-courant-nodal.html ― 2026-12-23 ― 典拠の点検：内部引用 53 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/03-conservation-laws/01-weak-solutions.html ― 2026-12-23 ― 典拠の点検：内部引用 34 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/03-conservation-laws/02-entropy-conditions.html ― 2026-12-23 ― 典拠の点検：内部引用 50 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/03-conservation-laws/03-hopf-lax.html ― 2026-12-23 ― 典拠の点検：内部引用 26 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/03-conservation-laws/04-lax-oleinik.html ― 2026-12-23 ― 典拠の点検：内部引用 43 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/03-conservation-laws/05-kruzhkov.html ― 2026-12-23 ― 典拠の点検：内部引用 32 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/03-conservation-laws/06-vanishing-viscosity.html ― 2026-12-23 ― 典拠の点検：内部引用 37 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/03-conservation-laws/07-viscosity-solutions.html ― 2026-12-23 ― 典拠の点検：内部引用 34 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/03-conservation-laws/08-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 37 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/04-analytic-pde/01-real-analytic.html ― 2026-12-23 ― 典拠の点検：内部引用 55 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/04-analytic-pde/02-majorants.html ― 2026-12-23 ― 典拠の点検：内部引用 36 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/04-analytic-pde/03-cauchy-kovalevskaya.html ― 2026-12-23 ― 典拠の点検：内部引用 51 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/04-analytic-pde/04-higher-order.html ― 2026-12-23 ― 典拠の点検：内部引用 41 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/04-analytic-pde/05-holmgren.html ― 2026-12-23 ― 典拠の点検：内部引用 37 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/04-analytic-pde/06-counterexamples.html ― 2026-12-23 ― 典拠の点検：内部引用 28 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/04-analytic-pde/07-elliptic.html ― 2026-12-23 ― 典拠の点検：内部引用 33 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/04-analytic-pde/08-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 30 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/05-de-giorgi-nash-moser/01-subsolutions.html ― 2026-12-23 ― 典拠の点検：内部引用 45 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/05-de-giorgi-nash-moser/02-local-boundedness.html ― 2026-12-23 ― 典拠の点検：内部引用 29 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/05-de-giorgi-nash-moser/03-holder.html ― 2026-12-23 ― 典拠の点検：内部引用 38 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/05-de-giorgi-nash-moser/04-moser-iteration.html ― 2026-12-23 ― 典拠の点検：内部引用 35 件を確認、次のページへの案内 1 件を \see に
+- 04-analysis/05-partial-differential-equations/05-de-giorgi-nash-moser/05-crossover.html ― 2026-12-23 ― 典拠の点検：内部引用 32 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/05-de-giorgi-nash-moser/06-harnack.html ― 2026-12-23 ― 典拠の点検：内部引用 29 件を確認、仮定の確認の中の後の定理への案内 1 件を \see に
+- 04-analysis/05-partial-differential-equations/05-de-giorgi-nash-moser/07-hilbert19.html ― 2026-12-23 ― 典拠の点検：内部引用 37 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/05-de-giorgi-nash-moser/08-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 45 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/06-krylov-safonov/01-nondivergence.html ― 2026-12-23 ― 典拠の点検：内部引用 15 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/06-krylov-safonov/02-abp.html ― 2026-12-23 ― 典拠の点検：内部引用 36 件を確認、Step 2 の相加相乗平均の不等式が問題（calc:prob-el-am-gm）の引用だったので、凸関数の性質の 3・4 から導く形に
+- 04-analysis/05-partial-differential-equations/06-krylov-safonov/03-measure-estimate.html ― 2026-12-23 ― 典拠の点検：内部引用 25 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/06-krylov-safonov/04-weak-harnack.html ― 2026-12-23 ― 典拠の点検：内部引用 35 件を確認、層の公式が問題（meas:prob-fb-layer-cake）の引用だったので、トネリの定理から導く一文に
+- 04-analysis/05-partial-differential-equations/06-krylov-safonov/05-harnack.html ― 2026-12-23 ― 典拠の点検：内部引用 19 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/06-krylov-safonov/06-holder.html ― 2026-12-23 ― 典拠の点検：内部引用 22 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/06-krylov-safonov/07-extensions.html ― 2026-12-23 ― 典拠の点検：内部引用 68 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/06-krylov-safonov/08-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 35 件を確認、問題なし
+- 04-analysis/05-partial-differential-equations/02-functional/11-comparison.html ― 2026-12-23 ― 選択公理の判定：\ref{pde:perron-family-properties} は選択公理を使わないので、二つの道の一致の系の可算選択の出どころを、ラックス–ミルグラムを通したもの（弱解の構成）に直した。多項式の列は有理係数の多項式の数え上げで選択なしに決まることを書いた。ルベーグの棘の 1 も障壁を通した依存だけに直した。
+- 04-analysis/09-global-analysis/01-integration-sobolev/01-riemannian-measure.html ― 2026-12-23 ― 典拠の点検：内部引用 78 件を確認、補足・仮定の確認の中の後方への参照 2 件を \see に改めた。
+- 04-analysis/09-global-analysis/01-integration-sobolev/02-divergence-green.html ― 2026-12-23 ― 典拠の点検：内部引用 82 件を確認、後方への参照 2 件を \see に改め、解答の「定理の Step 3」を「定理の証明の Step 3」に直した。
+- 04-analysis/09-global-analysis/01-integration-sobolev/03-sobolev-manifolds.html ― 2026-12-23 ― 典拠の点検：内部引用 110 件を確認、誤りは見つからなかった。
+- 04-analysis/09-global-analysis/01-integration-sobolev/04-sobolev-sections.html ― 2026-12-23 ― 典拠の点検：内部引用 81 件を確認、補足・仮定の確認・例の中の後方への参照 1 件を \see に改めた（依存関係ではない案内）。
+- 04-analysis/09-global-analysis/01-integration-sobolev/05-negative-sobolev-torus.html ― 2026-12-23 ― 典拠の点検：内部引用 76 件を確認、補足・仮定の確認・例の中の後方への参照 3 件を \see に改めた（依存関係ではない案内）。
+- 04-analysis/09-global-analysis/01-integration-sobolev/06-embeddings.html ― 2026-12-23 ― 典拠の点検：内部引用 111 件を確認、補足・仮定の確認・例の中の後方への参照 1 件を \see に改めた（依存関係ではない案内）。
+- 04-analysis/09-global-analysis/01-integration-sobolev/07-poincare-torus.html ― 2026-12-23 ― 典拠の点検：内部引用 63 件を確認、gl:torus-direct の証明が問題（gl:prob-nt-delta-torus）の解答に依っていたので、Σ_s<∞⇔2s>n を格子点の殻の数え上げで本文中に示し、問題へは \see にした。後方への参照 1 件を \see に改めた。
+- 04-analysis/09-global-analysis/01-integration-sobolev/08-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 113 件を確認、誤りは見つからなかった。
+- 04-analysis/09-global-analysis/01-integration-sobolev/09-fractional-sobolev.html ― 2026-12-23 ― 典拠の点検：内部引用 65 件を確認、補足・仮定の確認・例の中の後方への参照 1 件を \see に改めた（依存関係ではない案内）。
+- 04-analysis/09-global-analysis/01-integration-sobolev/10-bilipschitz-sobolev.html ― 2026-12-23 ― 典拠の点検：内部引用 38 件を確認、誤りは見つからなかった。
+- 04-analysis/09-global-analysis/02-elliptic-hodge/01-principal-symbol.html ― 2026-12-23 ― 典拠の点検：内部引用 49 件を確認、補足・仮定の確認・例の中の後方への参照 1 件を \see に改めた（依存関係ではない案内）。
+- 04-analysis/09-global-analysis/02-elliptic-hodge/02-ellipticity.html ― 2026-12-23 ― 典拠の点検：内部引用 76 件を確認、補足・仮定の確認・例の中の後方への参照 4 件を \see に改めた（依存関係ではない案内）。
+- 04-analysis/09-global-analysis/02-elliptic-hodge/03-frozen-coefficients.html ― 2026-12-23 ― 典拠の点検：内部引用 53 件を確認、証明が問題の解答を引いていたのを gl:torus-direct の証明の冒頭の評価を引くように直した。後方への参照 1 件を \see に改めた。
+- 04-analysis/09-global-analysis/02-elliptic-hodge/04-elliptic-estimate.html ― 2026-12-23 ― 典拠の点検：内部引用 83 件を確認、補足・仮定の確認・例の中の後方への参照 1 件を \see に改めた（依存関係ではない案内）。
+- 04-analysis/09-global-analysis/02-elliptic-hodge/05-weak-regularity.html ― 2026-12-23 ― 典拠の点検：内部引用 125 件を確認、補足・仮定の確認・例の中の後方への参照 1 件を \see に改めた（依存関係ではない案内）。
+- 04-analysis/09-global-analysis/02-elliptic-hodge/06-spectral-theory.html ― 2026-12-23 ― 典拠の点検：内部引用 147 件を確認、補足・仮定の確認・例の中の後方への参照 3 件を \see に改めた（依存関係ではない案内）。
+- 04-analysis/09-global-analysis/02-elliptic-hodge/07-spectral-examples.html ― 2026-12-23 ― 典拠の点検：内部引用 99 件を確認、補足・仮定の確認・例の中の後方への参照 1 件を \see に改めた（依存関係ではない案内）。
+- 04-analysis/09-global-analysis/02-elliptic-hodge/08-hodge-theorem.html ― 2026-12-23 ― 典拠の点検：内部引用 124 件を確認、補足・仮定の確認・例の中の後方への参照 7 件を \see に改めた（依存関係ではない案内）。
+- 04-analysis/09-global-analysis/02-elliptic-hodge/09-hodge-consequences.html ― 2026-12-23 ― 典拠の点検：内部引用 93 件を確認、補足・仮定の確認・例の中の後方への参照 2 件を \see に改めた（依存関係ではない案内）。
+- 04-analysis/09-global-analysis/02-elliptic-hodge/10-heat-semigroup.html ― 2026-12-23 ― 典拠の点検：内部引用 87 件を確認、補足・仮定の確認・例の中の後方への参照 2 件を \see に改めた（依存関係ではない案内）。
+- 04-analysis/09-global-analysis/02-elliptic-hodge/11-heat-kernel.html ― 2026-12-23 ― 典拠の点検：内部引用 82 件を確認、補足・仮定の確認・例の中の後方への参照 3 件を \see に改めた（依存関係ではない案内）。
+- 04-analysis/09-global-analysis/02-elliptic-hodge/12-heat-asymptotics.html ― 2026-12-23 ― 典拠の点検：内部引用 90 件を確認、補足・仮定の確認・例の中の後方への参照 2 件を \see に改めた（依存関係ではない案内）。
+- 04-analysis/09-global-analysis/02-elliptic-hodge/13-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 143 件を確認、誤りは見つからなかった。
+- 04-analysis/09-global-analysis/02-elliptic-hodge/14-cube-minimax.html ― 2026-12-23 ― 典拠の点検：内部引用 55 件を確認、誤りは見つからなかった。
+- 04-analysis/09-global-analysis/02-elliptic-hodge/15-weyl-law.html ― 2026-12-23 ― 典拠の点検：内部引用 51 件を確認、誤りは見つからなかった。
+- 04-analysis/09-global-analysis/02-elliptic-hodge/16-heat-trace-tauberian.html ― 2026-12-23 ― 典拠の点検：内部引用 31 件を確認、誤りは見つからなかった。
+- 04-analysis/09-global-analysis/02-elliptic-hodge/17-spherical-harmonics-higher.html ― 2026-12-23 ― 典拠の点検：内部引用 56 件を確認、補足・仮定の確認・例の中の後方への参照 1 件を \see に改めた（依存関係ではない案内）。
+- 04-analysis/09-global-analysis/02-elliptic-hodge/18-bochner.html ― 2026-12-23 ― 典拠の点検：内部引用 66 件を確認、補足・仮定の確認・例の中の後方への参照 4 件を \see に改めた（依存関係ではない案内）。
+- 04-analysis/09-global-analysis/02-elliptic-hodge/19-garding.html ― 2026-12-23 ― 典拠の点検：内部引用 61 件を確認、誤りは見つからなかった。
+- 04-analysis/09-global-analysis/02-elliptic-hodge/20-spectral-interpolation.html ― 2026-12-23 ― 典拠の点検：内部引用 90 件を確認、誤りは見つからなかった。
+- 04-analysis/09-global-analysis/02-elliptic-hodge/21-nonorientable-hodge.html ― 2026-12-23 ― 典拠の点検：内部引用 112 件を確認、誤りは見つからなかった。
+- 04-analysis/09-global-analysis/02-elliptic-hodge/22-signature-operator.html ― 2026-12-23 ― 典拠の点検：内部引用 76 件を確認、誤りは見つからなかった。
+- 04-analysis/09-global-analysis/02-elliptic-hodge/23-isospectral-tori.html ― 2026-12-23 ― 典拠の点検：内部引用 61 件を確認、補足・仮定の確認・例の中の後方への参照 1 件を \see に改めた（依存関係ではない案内）。
+- 04-analysis/09-global-analysis/03-boundary-sobolev/01-half-space.html ― 2026-12-23 ― 典拠の点検：内部引用 50 件を確認、誤りは見つからなかった。
+- 04-analysis/09-global-analysis/03-boundary-sobolev/02-boundary-sobolev.html ― 2026-12-23 ― 典拠の点検：内部引用 72 件を確認、誤りは見つからなかった。
+- 04-analysis/09-global-analysis/03-boundary-sobolev/03-trace.html ― 2026-12-23 ― 典拠の点検：内部引用 49 件を確認、誤りは見つからなかった。
+- 04-analysis/09-global-analysis/03-boundary-sobolev/04-negative-duality.html ― 2026-12-23 ― 典拠の点検：内部引用 56 件を確認、誤りは見つからなかった。
+- 04-analysis/09-global-analysis/03-boundary-sobolev/05-dirichlet.html ― 2026-12-23 ― 典拠の点検：内部引用 70 件を確認、誤りは見つからなかった。
+- 04-analysis/09-global-analysis/03-boundary-sobolev/06-complete.html ― 2026-12-23 ― 典拠の点検：内部引用 37 件を確認、誤りは見つからなかった。
+- 04-analysis/09-global-analysis/03-boundary-sobolev/07-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 40 件を確認、誤りは見つからなかった。
+- 04-analysis/09-global-analysis/04-kahler-hodge/01-complex-forms.html ― 2026-12-23 ― 典拠の点検：内部引用 66 件を確認、誤りは見つからなかった。
+- 04-analysis/09-global-analysis/04-kahler-hodge/02-dbar-laplacian.html ― 2026-12-23 ― 典拠の点検：内部引用 67 件を確認、補足・仮定の確認・例の中の後方への参照 1 件を \see に改めた（依存関係ではない案内）。
+- 04-analysis/09-global-analysis/04-kahler-hodge/03-dolbeault-hodge.html ― 2026-12-23 ― 典拠の点検：内部引用 64 件を確認、誤りは見つからなかった。
+- 04-analysis/09-global-analysis/04-kahler-hodge/04-kahler-identities.html ― 2026-12-23 ― 典拠の点検：内部引用 51 件を確認、誤りは見つからなかった。
+- 04-analysis/09-global-analysis/04-kahler-hodge/05-kahler-hodge-decomposition.html ― 2026-12-23 ― 典拠の点検：内部引用 60 件を確認、誤りは見つからなかった。
+- 04-analysis/09-global-analysis/04-kahler-hodge/06-hard-lefschetz.html ― 2026-12-23 ― 典拠の点検：内部引用 35 件を確認、誤りは見つからなかった。
+- 04-analysis/09-global-analysis/04-kahler-hodge/07-kahler-examples.html ― 2026-12-23 ― 典拠の点検：内部引用 45 件を確認、gl:fubini-study-kahler の Step 3 が問題 gl:prob-cf-ddbar-real に依っていたので、gl:d-splitting から直接示し、問題へは \see にした。後方への参照 1 件を \see に改めた。
+- 04-analysis/09-global-analysis/04-kahler-hodge/08-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 43 件を確認、誤りは見つからなかった。
+- 04-analysis/09-global-analysis/04-kahler-hodge/09-serre-duality.html ― 2026-12-23 ― 典拠の点検：内部引用 60 件を確認、誤りは見つからなかった。
+- 04-analysis/11-calculus-of-variations/01-classical/01-first-variation.html ― 2026-12-23 ― 典拠の点検：内部引用 34 件を確認、定義 var:first-variation-def の項目 2 にあった後方の定理への \ref を「後の \see で示す」に改めた。
+- 04-analysis/11-calculus-of-variations/01-classical/02-beltrami.html ― 2026-12-23 ― 典拠の点検：内部引用 44 件を確認、誤りは見つからなかった。
+- 04-analysis/11-calculus-of-variations/01-classical/03-constraints.html ― 2026-12-23 ― 典拠の点検：内部引用 32 件を確認、誤りは見つからなかった。
+- 04-analysis/11-calculus-of-variations/01-classical/04-second-variation.html ― 2026-12-23 ― 典拠の点検：内部引用 27 件を確認、誤りは見つからなかった。
+- 04-analysis/11-calculus-of-variations/01-classical/05-jacobi.html ― 2026-12-23 ― 典拠の点検：内部引用 31 件を確認、誤りは見つからなかった。
+- 04-analysis/11-calculus-of-variations/01-classical/06-noether.html ― 2026-12-23 ― 典拠の点検：内部引用 22 件を確認、誤りは見つからなかった。
+- 04-analysis/11-calculus-of-variations/01-classical/07-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 36 件を確認、誤りは見つからなかった。
+- 04-analysis/11-calculus-of-variations/02-direct-method/01-convex-functions.html ― 2026-12-23 ― 典拠の点検：内部引用 23 件を確認、誤りは見つからなかった。
+- 04-analysis/11-calculus-of-variations/02-direct-method/02-fenchel.html ― 2026-12-23 ― 典拠の点検：内部引用 36 件を確認、誤りは見つからなかった。
+- 04-analysis/11-calculus-of-variations/02-direct-method/03-weak-lsc.html ― 2026-12-23 ― 典拠の点検：内部引用 41 件を確認、補足・仮定の確認・例の中の後方への参照 1 件を \see に改めた（依存関係ではない案内）。
+- 04-analysis/11-calculus-of-variations/02-direct-method/04-direct-method.html ― 2026-12-23 ― 典拠の点検：内部引用 48 件を確認、誤りは見つからなかった。
+- 04-analysis/11-calculus-of-variations/02-direct-method/05-dirichlet.html ― 2026-12-23 ― 典拠の点検：内部引用 40 件を確認、誤りは見つからなかった。
+- 04-analysis/11-calculus-of-variations/02-direct-method/06-gamma.html ― 2026-12-23 ― 典拠の点検：内部引用 15 件を確認、誤りは見つからなかった。
+- 04-analysis/11-calculus-of-variations/02-direct-method/07-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 40 件を確認、誤りは見つからなかった。
+- 04-analysis/11-calculus-of-variations/03-gamma-convergence/01-topological.html ― 2026-12-23 ― 典拠の点検：内部引用 28 件を確認、誤りは見つからなかった。
+- 04-analysis/11-calculus-of-variations/03-gamma-convergence/02-compactness.html ― 2026-12-23 ― 典拠の点検：内部引用 37 件を確認、Step 4 で引く top:second-countable-properties は全体として CC なので、使う部分（第二可算⇒第一可算）が選択公理を使わないことを書き添えた。後方への参照 1 件を \see に改めた。
+- 04-analysis/11-calculus-of-variations/03-gamma-convergence/03-relaxation.html ― 2026-12-23 ― 典拠の点検：内部引用 67 件を確認、誤りは見つからなかった。
+- 04-analysis/11-calculus-of-variations/03-gamma-convergence/04-homogenization.html ― 2026-12-23 ― 典拠の点検：内部引用 42 件を確認、誤りは見つからなかった。
+- 04-analysis/11-calculus-of-variations/03-gamma-convergence/05-discrete.html ― 2026-12-23 ― 典拠の点検：内部引用 36 件を確認、誤りは見つからなかった。
+- 04-analysis/11-calculus-of-variations/03-gamma-convergence/06-modica-mortola.html ― 2026-12-23 ― 典拠の点検：内部引用 37 件を確認、補足・仮定の確認・例の中の後方への参照 1 件を \see に改めた（依存関係ではない案内）。
+- 04-analysis/11-calculus-of-variations/03-gamma-convergence/07-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 48 件を確認、誤りは見つからなかった。
+- 05-geometry-topology/03-algebraic-geometry/01-varieties/01-affine-sets.html ― 2026-12-23 ― 典拠の点検：内部引用 42 件を確認、後の結果・前提でない系列への案内・補足の \ref を \see にした。
+- 05-geometry-topology/03-algebraic-geometry/01-varieties/02-affine-varieties.html ― 2026-12-23 ― 典拠の点検：内部引用 27 件を確認、後の結果・前提でない系列への案内・補足の \ref を \see にした。前提にない系列 cat-sheaves の結果（cat:presheaf-examples.1 など）を証明で使う（_meta.json の前提の問題として報告）。
+- 05-geometry-topology/03-algebraic-geometry/01-varieties/03-projective-varieties.html ― 2026-12-23 ― 典拠の点検：内部引用 21 件を確認、後のページへの案内を \see にした（名前の重複も直した）。
+- 05-geometry-topology/03-algebraic-geometry/01-varieties/04-dimension.html ― 2026-12-23 ― 典拠の点検：内部引用 55 件を確認、誤りなし。
+- 05-geometry-topology/03-algebraic-geometry/01-varieties/05-rational-maps.html ― 2026-12-23 ― 典拠の点検：内部引用 32 件を確認、後の結果・前提でない系列への案内・補足の \ref を \see にした。
+- 05-geometry-topology/03-algebraic-geometry/01-varieties/06-nonsingular.html ― 2026-12-23 ― 典拠の点検：内部引用 37 件を確認、誤りなし。
+- 05-geometry-topology/03-algebraic-geometry/01-varieties/07-curves.html ― 2026-12-23 ― 典拠の点検：内部引用 42 件を確認、後の結果・前提でない系列への案内・補足の \ref を \see にした。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/01-spectrum.html ― 2026-12-23 ― 典拠の点検：内部引用 67 件を確認、後の結果・前提でない系列への案内・補足の \ref を \see にした。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/02-schemes.html ― 2026-12-23 ― 典拠の点検：内部引用 49 件を確認、後の結果・前提でない系列への案内・補足の \ref を \see にした。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/03-properties.html ― 2026-12-23 ― 典拠の点検：内部引用 194 件を確認、命題（被約性と整性）4 が後の生成点の命題に依存していたので、証明の Step 7 を書き直し Step 8 を加えてこのページ内の結果だけで生成点の存在・一意性を示し、主張中の参照を \see に変えた。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/04-separated-proper.html ― 2026-12-23 ― 典拠の点検：内部引用 80 件を確認、後の結果・前提でない系列への案内・補足の \ref を \see にした。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/05-quasi-coherent.html ― 2026-12-23 ― 典拠の点検：内部引用 130 件を確認、後の結果・前提でない系列への案内・補足の \ref を \see にした。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/06-proj.html ― 2026-12-23 ― 典拠の点検：内部引用 115 件を確認、後の結果・前提でない系列への案内・補足の \ref を \see にした。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/07-divisors.html ― 2026-12-23 ― 典拠の点検：内部引用 120 件を確認、誤りなし。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/08-cohomology.html ― 2026-12-23 ― 典拠の点検：内部引用 89 件を確認、誤りなし。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/09-riemann-roch.html ― 2026-12-23 ― 典拠の点検：内部引用 120 件を確認、後の結果・前提でない系列への案内・補足の \ref を \see にした。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/10-valuative-criteria.html ― 2026-12-23 ― 典拠の点検：内部引用 85 件を確認、後の結果・前提でない系列への案内・補足の \ref を \see にした。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/11-invertible-sheaves.html ― 2026-12-23 ― 典拠の点検：内部引用 107 件を確認、誤りなし。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/12-serre-theorem.html ― 2026-12-23 ― 典拠の点検：内部引用 104 件を確認、後の結果・前提でない系列への案内・補足の \ref を \see にした。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/13-projective-universal.html ― 2026-12-23 ― 典拠の点検：内部引用 80 件を確認、後の結果・前提でない系列への案内・補足の \ref を \see にした。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/14-dvr-criteria.html ― 2026-12-23 ― 典拠の点検：内部引用 103 件を確認、後の結果・前提でない系列への案内・補足の \ref を \see にした。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/15-varieties-as-schemes.html ― 2026-12-23 ― 典拠の点検：内部引用 96 件を確認、誤りなし。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/16-reduced-affineness.html ― 2026-12-23 ― 典拠の点検：内部引用 86 件を確認、誤りなし。
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/17-gluing-sheaves.html ― 2026-12-23 ― 典拠の点検：内部引用 44 件を確認、誤りなし。
+- 05-geometry-topology/03-algebraic-geometry/03-morphisms-differentials/01-kahler-differentials.html ― 2026-12-23 ― 典拠の点検：内部引用 41 件を確認、誤りなし。
+- 05-geometry-topology/03-algebraic-geometry/03-morphisms-differentials/02-sheaf-of-differentials.html ― 2026-12-23 ― 典拠の点検：内部引用 80 件を確認、誤りなし。
+- 05-geometry-topology/03-algebraic-geometry/03-morphisms-differentials/03-flat-morphisms.html ― 2026-12-23 ― 典拠の点検：内部引用 108 件を確認、後の結果・前提でない系列への案内・補足の \ref を \see にした。
+- 05-geometry-topology/03-algebraic-geometry/03-morphisms-differentials/04-nonsingular-differentials.html ― 2026-12-23 ― 典拠の点検：内部引用 157 件を確認、後の結果・前提でない系列への案内・補足の \ref を \see にした。
+- 05-geometry-topology/03-algebraic-geometry/03-morphisms-differentials/05-smooth-etale.html ― 2026-12-23 ― 典拠の点検：内部引用 100 件を確認、後の結果・前提でない系列への案内・補足の \ref を \see にした。
+- 05-geometry-topology/03-algebraic-geometry/03-morphisms-differentials/06-ramification.html ― 2026-12-23 ― 典拠の点検：内部引用 71 件を確認、誤りなし。
+- 05-geometry-topology/03-algebraic-geometry/03-morphisms-differentials/07-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 34 件を確認、誤りなし。
+- 05-geometry-topology/03-algebraic-geometry/04-duality-surfaces/01-projective-cohomology.html ― 2026-12-23 ― 典拠の点検：内部引用 152 件を確認、誤りなし。
+- 05-geometry-topology/03-algebraic-geometry/04-duality-surfaces/02-dualizing-sheaf.html ― 2026-12-23 ― 典拠の点検：内部引用 87 件を確認、誤りなし。
+- 05-geometry-topology/03-algebraic-geometry/04-duality-surfaces/03-curves-duality.html ― 2026-12-23 ― 典拠の点検：内部引用 77 件を確認、誤りなし。
+- 05-geometry-topology/03-algebraic-geometry/04-duality-surfaces/04-intersection-surfaces.html ― 2026-12-23 ― 典拠の点検：内部引用 63 件を確認、誤りなし。
+- 05-geometry-topology/03-algebraic-geometry/04-duality-surfaces/05-surface-riemann-roch.html ― 2026-12-23 ― 典拠の点検：内部引用 63 件を確認、誤りなし。
+- 05-geometry-topology/03-algebraic-geometry/04-duality-surfaces/06-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 45 件を確認、誤りなし。
+- 05-geometry-topology/03-algebraic-geometry/05-grassmannians-proj/01-graded-sheaves.html ― 2026-12-23 ― 典拠の点検：内部引用 66 件を確認、誤りなし。
+- 05-geometry-topology/03-algebraic-geometry/05-grassmannians-proj/02-graded-cech.html ― 2026-12-23 ― 典拠の点検：内部引用 66 件を確認、誤りなし。
+- 05-geometry-topology/03-algebraic-geometry/05-grassmannians-proj/03-serre-correspondence.html ― 2026-12-23 ― 典拠の点検：内部引用 79 件を確認、仮定の確認で後の命題を \ref していたので、直接の議論（前提の結果による）に置き換え、後の命題は \see にした。
+- 05-geometry-topology/03-algebraic-geometry/05-grassmannians-proj/04-grassmannian-construction.html ― 2026-12-23 ― 典拠の点検：内部引用 48 件を確認、誤りなし。
+- 05-geometry-topology/03-algebraic-geometry/05-grassmannians-proj/05-grassmannian-functor.html ― 2026-12-23 ― 典拠の点検：内部引用 86 件を確認、誤りなし。
+- 05-geometry-topology/03-algebraic-geometry/05-grassmannians-proj/06-plucker.html ― 2026-12-23 ― 典拠の点検：内部引用 52 件を確認、誤りなし。
+- 05-geometry-topology/03-algebraic-geometry/05-grassmannians-proj/07-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 44 件を確認、誤りなし。
+- 05-geometry-topology/06-lie-groups/01-topological-groups/01-topological-groups.html ― 2026-12-23 ― 典拠の点検：内部引用 22 件を確認、後の結果・前提でない系列への案内・補足の \ref を \see にした。
+- 05-geometry-topology/06-lie-groups/01-topological-groups/02-group-uniformities.html ― 2026-12-23 ― 典拠の点検：内部引用 37 件を確認、誤りなし。
+- 05-geometry-topology/06-lie-groups/01-topological-groups/03-categorical-viewpoint.html ― 2026-12-23 ― 典拠の点検：内部引用 26 件を確認、後の結果・前提でない系列への案内・補足の \ref を \see にした。
+- 05-geometry-topology/06-lie-groups/02-lie-groups/01-lie-group-basics.html ― 2026-12-23 ― 典拠の点検：内部引用 22 件を確認、後の結果・前提でない系列への案内・補足の \ref を \see にした。
+- 05-geometry-topology/06-lie-groups/02-lie-groups/02-lie-algebras.html ― 2026-12-23 ― 典拠の点検：内部引用 33 件を確認、後の結果・前提でない系列への案内・補足の \ref を \see にした。
+- 05-geometry-topology/06-lie-groups/02-lie-groups/03-exponential.html ― 2026-12-23 ― 典拠の点検：内部引用 37 件を確認、後の結果・前提でない系列への案内・補足の \ref を \see にした。
+- 05-geometry-topology/06-lie-groups/02-lie-groups/04-closed-subgroups.html ― 2026-12-23 ― 典拠の点検：内部引用 30 件を確認、後の結果・前提でない系列への案内・補足の \ref を \see にした。
+- 05-geometry-topology/06-lie-groups/02-lie-groups/05-homogeneous-spaces.html ― 2026-12-23 ― 典拠の点検：内部引用 35 件を確認、後の結果・前提でない系列への案内・補足の \ref を \see にした。
+- 05-geometry-topology/06-lie-groups/02-lie-groups/06-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 80 件を確認、誤りなし。
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/01-compact-lie-groups.html ― 2026-12-23 ― 典拠の点検：内部引用 85 件を確認、後の結果・前提でない系列への案内・補足の \ref を \see にした。
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/02-tori.html ― 2026-12-23 ― 典拠の点検：内部引用 58 件を確認、前提にない系列 grp-infinite-abelian の grp:subgroup-of-free-abelian を証明で使う（報告）。
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/03-maximal-tori.html ― 2026-12-23 ― 典拠の点検：内部引用 77 件を確認、誤りなし。
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/04-weyl-group.html ― 2026-12-23 ― 典拠の点検：内部引用 44 件を確認、後の結果・前提でない系列への案内・補足の \ref を \see にした。
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/05-roots.html ― 2026-12-23 ― 典拠の点検：内部引用 70 件を確認、誤りなし。
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/06-integration-formula.html ― 2026-12-23 ― 典拠の点検：内部引用 72 件を確認、誤りなし。
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/07-character-formula.html ― 2026-12-23 ― 典拠の点検：内部引用 66 件を確認、定義（解析的整ウェイト）が後の補題（ウェイトの基本性質）を参照してウェイトを定義していたので、ウェイトと重複度の定義を補題の 3 に移し、定義の題を「解析的整ウェイトと支配的な元」にした。
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/08-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 47 件を確認、誤りなし。
+- 05-geometry-topology/07-low-dimensional-topology/01-knots/01-diagrams.html ― 2026-12-23 ― 典拠の点検：内部引用 15 件を確認、後の結果・前提でない系列への案内・補足の \ref を \see にした。
+- 05-geometry-topology/07-low-dimensional-topology/01-knots/02-colorings-linking.html ― 2026-12-23 ― 典拠の点検：内部引用 30 件を確認、後の結果・前提でない系列への案内・補足の \ref を \see にした。
+- 05-geometry-topology/07-low-dimensional-topology/01-knots/03-knot-group.html ― 2026-12-23 ― 典拠の点検：内部引用 44 件を確認、後の結果・前提でない系列への案内・補足の \ref を \see にした。
+- 05-geometry-topology/07-low-dimensional-topology/01-knots/04-alexander.html ― 2026-12-23 ― 典拠の点検：内部引用 45 件を確認、後の結果・前提でない系列への案内・補足の \ref を \see にした。
+- 05-geometry-topology/07-low-dimensional-topology/01-knots/05-jones.html ― 2026-12-23 ― 典拠の点検：内部引用 29 件を確認、後の結果・前提でない系列への案内・補足の \ref を \see にした。
+- 05-geometry-topology/07-low-dimensional-topology/01-knots/06-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 28 件を確認、後の結果・前提でない系列への案内・補足の \ref を \see にした。
+- 05-geometry-topology/07-low-dimensional-topology/02-three-manifolds/01-examples.html ― 2026-12-23 ― 典拠の点検：内部引用 49 件を確認、後の結果・前提でない系列への案内・補足の \ref を \see にした。
+- 05-geometry-topology/07-low-dimensional-topology/02-three-manifolds/02-mapping-class-group.html ― 2026-12-23 ― 典拠の点検：内部引用 28 件を確認、前提でない系列への案内を \see にし、名前の重複を \see[…] で直した。
+- 05-geometry-topology/07-low-dimensional-topology/02-three-manifolds/03-heegaard.html ― 2026-12-23 ― 典拠の点検：内部引用 40 件を確認、後の結果・前提でない系列への案内・補足の \ref を \see にした。
+- 05-geometry-topology/07-low-dimensional-topology/02-three-manifolds/04-dehn-surgery.html ― 2026-12-23 ― 典拠の点検：内部引用 31 件を確認、後の結果・前提でない系列への案内・補足の \ref を \see にした。
+- 05-geometry-topology/07-low-dimensional-topology/02-three-manifolds/05-lens-spaces.html ― 2026-12-23 ― 典拠の点検：内部引用 23 件を確認、後の結果・前提でない系列への案内・補足の \ref を \see にした。
+- 05-geometry-topology/07-low-dimensional-topology/02-three-manifolds/06-poincare-sphere.html ― 2026-12-23 ― 典拠の点検：内部引用 84 件を確認、前提にない系列 mod-noncommutative（mod:quaternions）・grp-sylow（grp:no-simple-below-60, grp:simple-60-is-a5）を証明で使う（報告）。
+- 05-geometry-topology/07-low-dimensional-topology/02-three-manifolds/07-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 32 件を確認、誤りなし。
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/01-basics.html ― 2026-12-23 ― 典拠の点検：内部引用 36 件を確認、問題なし
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/02-polygonal-schoenflies.html ― 2026-12-23 ― 典拠の点検：内部引用 29 件を確認、問題なし
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/03-schoenflies.html ― 2026-12-23 ― 典拠の点検：内部引用 38 件を確認、問題なし
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/04-tame-arcs.html ― 2026-12-23 ― 典拠の点検：内部引用 57 件を確認、問題なし
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/05-plane-graphs.html ― 2026-12-23 ― 典拠の点検：内部引用 42 件を確認、問題なし
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/06-rado.html ― 2026-12-23 ― 典拠の点検：内部引用 39 件を確認、問題なし
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/07-polygon-schemes.html ― 2026-12-23 ― 典拠の点検：内部引用 37 件を確認、問題なし
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/08-classification-surfaces.html ― 2026-12-23 ― 典拠の点検：内部引用 39 件を確認、問題なし
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/09-triangulation-smoothing.html ― 2026-12-23 ― 典拠の点検：内部引用 13 件を確認、問題なし
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/10-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 102 件を確認、問題なし
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/01-smooth-manifolds.html ― 2026-12-23 ― 典拠の点検：内部引用 69 件を確認、命題 cr-not-cr1 の 3 が後で定義する微分同相写像（定義 1.10）を使っていたので、3 を定義 1.10 の後の例 3 に移した
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/02-partitions-submanifolds.html ― 2026-12-23 ― 典拠の点検：内部引用 93 件を確認、hypcheck の先の系への案内を \see に
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/03-forms-on-manifolds.html ― 2026-12-23 ― 典拠の点検：内部引用 66 件を確認、問題なし
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/04-integration-stokes.html ― 2026-12-23 ― 典拠の点検：内部引用 65 件を確認、問題なし
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/05-tangent-bundle.html ― 2026-12-23 ― 典拠の点検：内部引用 35 件を確認、問題なし
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/06-flows-lie-derivative.html ― 2026-12-23 ― 典拠の点検：内部引用 35 件を確認、問題なし
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/07-sard.html ― 2026-12-23 ― 典拠の点検：内部引用 39 件を確認、問題なし
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/08-whitney.html ― 2026-12-23 ― 典拠の点検：内部引用 26 件を確認、問題なし
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/09-smooth-structures.html ― 2026-12-23 ― 典拠の点検：内部引用 29 件を確認、問題なし
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/10-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 123 件を確認、問題なし
+- 05-geometry-topology/04-manifolds/03-fiber-bundles/01-fiber-bundles.html ― 2026-12-23 ― 典拠の点検：内部引用 44 件を確認、問題なし
+- 05-geometry-topology/04-manifolds/03-fiber-bundles/02-principal-bundles.html ― 2026-12-23 ― 典拠の点検：内部引用 37 件を確認、問題なし
+- 05-geometry-topology/04-manifolds/03-fiber-bundles/03-vector-bundles.html ― 2026-12-23 ― 典拠の点検：内部引用 42 件を確認、問題なし
+- 05-geometry-topology/04-manifolds/03-fiber-bundles/04-reduction.html ― 2026-12-23 ― 典拠の点検：内部引用 50 件を確認、問題なし
+- 05-geometry-topology/04-manifolds/03-fiber-bundles/05-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 78 件を確認、問題なし
+- 05-geometry-topology/04-manifolds/04-de-rham/01-de-rham-theorem.html ― 2026-12-23 ― 典拠の点検：内部引用 66 件を確認、問題なし
+- 05-geometry-topology/04-manifolds/04-de-rham/02-smooth-singular.html ― 2026-12-23 ― 典拠の点検：内部引用 73 件を確認、hypcheck の後の定理への案内を \see に
+- 05-geometry-topology/04-manifolds/04-de-rham/03-integration.html ― 2026-12-23 ― 典拠の点検：内部引用 56 件を確認、問題なし
+- 05-geometry-topology/04-manifolds/04-de-rham/04-consequences.html ― 2026-12-23 ― 典拠の点検：内部引用 118 件を確認、hypcheck の後のページ（向きの二重被覆）への案内を \see に
+- 05-geometry-topology/04-manifolds/04-de-rham/05-products.html ― 2026-12-23 ― 典拠の点検：内部引用 44 件を確認、問題なし
+- 05-geometry-topology/04-manifolds/04-de-rham/06-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 99 件を確認、問題なし
+- 05-geometry-topology/04-manifolds/04-de-rham/07-orientation-cover.html ― 2026-12-23 ― 典拠の点検：内部引用 68 件を確認、問題なし
+- 05-geometry-topology/04-manifolds/05-transversality/01-transversality.html ― 2026-12-23 ― 典拠の点検：内部引用 26 件を確認、問題なし
+- 05-geometry-topology/04-manifolds/05-transversality/02-transversality-theorem.html ― 2026-12-23 ― 典拠の点検：内部引用 42 件を確認、問題なし
+- 05-geometry-topology/04-manifolds/05-transversality/03-one-manifolds.html ― 2026-12-23 ― 典拠の点検：内部引用 55 件を確認、問題なし
+- 05-geometry-topology/04-manifolds/05-transversality/04-mod2-degree.html ― 2026-12-23 ― 典拠の点検：内部引用 49 件を確認、二つの測度 0 の集合の和に可算和の補題（可算選択公理）を引いていたのを有限和の calc:measure-zero-rn-properties.2（ZF）に替え、選択公理の項も合わせた。hypcheck の後の定理への案内を \see に
+- 05-geometry-topology/04-manifolds/05-transversality/05-oriented-degree.html ― 2026-12-23 ― 典拠の点検：内部引用 54 件を確認、問題なし
+- 05-geometry-topology/04-manifolds/05-transversality/06-intersection-numbers.html ― 2026-12-23 ― 典拠の点検：内部引用 44 件を確認、問題なし
+- 05-geometry-topology/04-manifolds/05-transversality/07-poincare-hopf.html ― 2026-12-23 ― 典拠の点検：内部引用 99 件を確認、証明がモース理論の系列（mfd-morse-theory）の結果を使うが前提知識にない（報告のみ）
+- 05-geometry-topology/04-manifolds/05-transversality/08-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 45 件を確認、問題なし
+- 05-geometry-topology/04-manifolds/06-morse-theory/01-morse-lemma.html ― 2026-12-23 ― 典拠の点検：内部引用 27 件を確認、問題なし
+- 05-geometry-topology/04-manifolds/06-morse-theory/02-existence.html ― 2026-12-23 ― 典拠の点検：内部引用 43 件を確認、問題なし
+- 05-geometry-topology/04-manifolds/06-morse-theory/03-handles.html ― 2026-12-23 ― 典拠の点検：内部引用 57 件を確認、問題なし
+- 05-geometry-topology/04-manifolds/06-morse-theory/04-morse-inequalities.html ― 2026-12-23 ― 典拠の点検：内部引用 48 件を確認、ring:localization-exact の系列が前提知識にない（報告のみ）
+- 05-geometry-topology/04-manifolds/06-morse-theory/05-applications.html ― 2026-12-23 ― 典拠の点検：内部引用 50 件を確認、問題なし
+- 05-geometry-topology/04-manifolds/06-morse-theory/06-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 39 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/01-curves/01-curves-frenet.html ― 2026-12-23 ― 典拠の点検：内部引用 91 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/01-curves/02-plane-curves-global.html ― 2026-12-23 ― 典拠の点検：内部引用 58 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/01-curves/03-total-curvature-fenchel.html ― 2026-12-23 ― 典拠の点検：内部引用 39 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/01-curves/04-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 16 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/02-surfaces/01-regular-surfaces.html ― 2026-12-23 ― 典拠の点検：内部引用 35 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/02-surfaces/02-second-fundamental-form.html ― 2026-12-23 ― 典拠の点検：内部引用 44 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/02-surfaces/03-theorema-egregium.html ― 2026-12-23 ― 典拠の点検：内部引用 33 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/02-surfaces/04-geodesics.html ― 2026-12-23 ― 典拠の点検：内部引用 61 件を確認、ode:flow-theorem の系列が前提知識にない（報告のみ）
+- 05-geometry-topology/05-differential-geometry/02-surfaces/05-gauss-bonnet-local.html ― 2026-12-23 ― 典拠の点検：内部引用 53 件を確認、hypcheck の後のページへの案内を \see に
+- 05-geometry-topology/05-differential-geometry/02-surfaces/06-gauss-bonnet-global.html ― 2026-12-23 ― 典拠の点検：内部引用 30 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/02-surfaces/07-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 20 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/03-riemannian/01-riemannian-metrics.html ― 2026-12-23 ― 典拠の点検：内部引用 30 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/03-riemannian/02-connections.html ― 2026-12-23 ― 典拠の点検：内部引用 35 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/03-riemannian/03-levi-civita.html ― 2026-12-23 ― 典拠の点検：内部引用 31 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/03-riemannian/04-curvature.html ― 2026-12-23 ― 典拠の点検：内部引用 26 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/03-riemannian/05-geodesics.html ― 2026-12-23 ― 典拠の点検：内部引用 32 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/03-riemannian/06-hodge.html ― 2026-12-23 ― 典拠の点検：内部引用 44 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/03-riemannian/07-convex-neighborhoods.html ― 2026-12-23 ― 典拠の点検：内部引用 47 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/03-riemannian/08-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 91 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/04-symplectic/01-linear-algebra.html ― 2026-12-23 ― 典拠の点検：内部引用 14 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/04-symplectic/02-symplectic-manifolds.html ― 2026-12-23 ― 典拠の点検：内部引用 42 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/04-symplectic/03-darboux.html ― 2026-12-23 ― 典拠の点検：内部引用 35 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/04-symplectic/04-kahler.html ― 2026-12-23 ― 典拠の点検：内部引用 46 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/04-symplectic/05-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 68 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/05-comparison-geometry/01-jacobi-fields.html ― 2026-12-23 ― 典拠の点検：内部引用 63 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/05-comparison-geometry/02-hopf-rinow.html ― 2026-12-23 ― 典拠の点検：内部引用 66 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/05-comparison-geometry/03-bonnet-myers.html ― 2026-12-23 ― 典拠の点検：内部引用 56 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/05-comparison-geometry/04-cartan-hadamard.html ― 2026-12-23 ― 典拠の点検：内部引用 47 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/05-comparison-geometry/05-rauch.html ― 2026-12-23 ― 典拠の点検：内部引用 41 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/05-comparison-geometry/06-synge.html ― 2026-12-23 ― 典拠の点検：内部引用 51 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/05-comparison-geometry/07-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 46 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/06-connections-chern-weil/01-bundle-curvature.html ― 2026-12-23 ― 典拠の点検：内部引用 46 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/06-connections-chern-weil/02-principal-connections.html ― 2026-12-23 ― 典拠の点検：内部引用 78 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/06-connections-chern-weil/03-chern-weil.html ― 2026-12-23 ― 典拠の点検：内部引用 60 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/06-connections-chern-weil/04-chern-forms.html ― 2026-12-23 ― 典拠の点検：内部引用 47 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/06-connections-chern-weil/05-gauss-bonnet.html ― 2026-12-23 ― 典拠の点検：内部引用 65 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/06-connections-chern-weil/06-flat-holonomy.html ― 2026-12-23 ― 典拠の点検：内部引用 85 件を確認、hypcheck の後の注意への案内を \see に
+- 05-geometry-topology/05-differential-geometry/06-connections-chern-weil/07-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 62 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/07-symmetric-spaces/01-locally-symmetric.html ― 2026-12-23 ― 典拠の点検：内部引用 58 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/07-symmetric-spaces/02-symmetric-spaces.html ― 2026-12-23 ― 典拠の点検：内部引用 66 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/07-symmetric-spaces/03-symmetric-pairs.html ― 2026-12-23 ― 典拠の点検：内部引用 45 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/07-symmetric-spaces/04-geodesics-curvature.html ― 2026-12-23 ― 典拠の点検：内部引用 59 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/07-symmetric-spaces/05-compact-examples.html ― 2026-12-23 ― 典拠の点検：内部引用 45 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/07-symmetric-spaces/06-duality.html ― 2026-12-23 ― 典拠の点検：内部引用 64 件を確認、問題なし
+- 05-geometry-topology/05-differential-geometry/07-symmetric-spaces/07-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 32 件を確認、問題なし
+- _meta.json（前提の系列）― 2026-12-23 ― 典拠の点検：ring-basics→model-ultraproducts（冪零根基の証明を超フィルター補題で書き直したため、そのページだけ）、ode-stability から fa-sobolev を外す（クーラントの節領域定理のページを PDE の系列へ移したため）、mfd-morse-theory→mfd-transversality を外して mfd-transversality→mfd-morse-theory に向きを直す（比較のための参照だけで、証明の依存は逆向き）、surf-surfaces→ode-basics、mfd-morse-theory→ring-localization、ag-varieties→cat-sheaves、lie-compact→grp-infinite-abelian、ldt-three-manifolds→mod-noncommutative・grp-sylow、pde-functional→var-direct。非向き付け可能な多様体から球面への写像のページを、証明が使う結果のあるコホモロジー演算の系列へ移した。
