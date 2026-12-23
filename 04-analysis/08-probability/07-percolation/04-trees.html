@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>木の上のパーコレーション | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="04-analysis/08-probability/07-percolation/04-trees.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 木の上のパーコレーション {#prb:page-trees keywords="bond percolation on the rooted m-ary tree and on the k-regular tree, recursion 1 - a_{n+1} = (1 - p a_n)^m for the probability of reaching level n, comparison with the Galton-Watson process with binomial offspring distribution, theta = 1 - q with q the smallest fixed point of (1 - p + p s)^m, p_c = 1/m for the m-ary tree, p_c = 1/(k-1) for the k-regular tree, no percolation at criticality, explicit theta(p) = (2p - 1)/p^2 for the binary tree, infinitely many infinite clusters on the regular tree for p_c < p < 1 via the second Borel-Cantelli lemma"}
+
+格子 $\mathbb{L}^{d}$ では $p_{c}$ の正確な値を求めるのは難しい（前のページ \ref{prb:page-peierls} では評価しかできなかった）。ところが閉路のない無限グラフ、すなわち**木**の上では、パーコレーションは完全に計算できる。根から出る枝が互いに交わらないので、各部分木での出来事が独立になり、根から遠くまで行ける確率が簡単な漸化式を満たすからである。その漸化式は、ゴルトン–ワトソン過程の絶滅確率（\ref{prb:extinction-probability}）の漸化式と同じ形をしている。このページでは、各頂点が $m$ 個の子をもつ根付き木で $p_{c}=\frac1m$、次数 $k$ の正則木で $p_{c}=\frac{1}{k-1}$ であり、どちらも臨界点では無限クラスターがないことを示す。最後に、正則木では $p_{c}<p<1$ のとき無限クラスターが無限個あることを示し、格子との違いを見る（格子では高々一つになる：\see{prb:burton-keane}）。
+
+## 記法と定義の確認 {#prb:sec-tr-notation}
+
+::: notation
+- 一般のグラフの上のボンド・パーコレーション $P_{p}$、クラスター $C(x)$、$\theta_{x}(p)$ は \ref{prb:bond-percolation}, \ref{prb:open-cluster}, \ref{prb:percolation-probability} のとおり。木の定義と、木の 2 頂点がただ一つの道で結ばれることは \ref{graph:tree}, \ref{graph:tree-characterization.2}。
+- ゴルトン–ワトソン過程、子の数の母関数 $f$、その $n$ 回合成 $f_{n}$、絶滅確率は \ref{prb:galton-watson}, \ref{prb:extinction-probability}。ボレル–カンテリの補題は \ref{prb:borel-cantelli}、独立性のまとめは \ref{prb:pi-system-independence.2}。
+- **根付き $m$ 分木** $\mathbb{T}_{m}$（$m\ge2$）：頂点は $\{1,\dots,m\}$ の文字からなる有限の語（空語 $\varnothing$ を含む）、辺は $\{w,wj\}$（$w$ は語、$j\in\{1,\dots,m\}$）。$\varnothing$ を**根**、$wj$ を $w$ の**子**、語の長さ $\abs{w}$ を $w$ の**深さ**といい、深さ $n$ の頂点の集合を $L_{n}$ と書く。$\mathbb{T}_{m}$ は木である（$w\ne\varnothing$ ごとに、最後の文字を除いた語との辺がちょうど一本あり、それをたどると根に着く）。
+- **$k$ 正則木** $T_{k}$（$k\ge3$）：頂点は $\varnothing$ と、$a_{1}\in\{1,\dots,k\}$, $a_{i}\in\{1,\dots,k-1\}$（$i\ge2$）の語 $a_{1}\cdots a_{n}$、辺は $\{w,wj\}$。根は $k$ 個の子を、ほかの頂点は親一つと $k-1$ 個の子をもつので、どの頂点の次数も $k$ である。
+- 木 $T$ の頂点 $v$ について、$v$ を先頭にもつ語の全体（$v$ とその**子孫**）を $D(v)$ と書く。$D(v)$ の誘導部分グラフは、$w\mapsto vw$ で根付き木（$T=\mathbb{T}_{m}$ なら $\mathbb{T}_{m}$、$T=T_{k}$ で $v\ne\varnothing$ なら $\mathbb{T}_{k-1}$）と同型である。$D(v)$ の外の頂点から $D(v)$ の頂点への道は、$v$ とその親を結ぶ辺を必ず通る（$D(v)$ の頂点の語を先頭から削っていく道が唯一の道だから）。
+- 根 $\rho$ を指定したグラフについて $p_{c}\defeq\sup\{p:\theta_{\rho}(p)=0\}$ とおく。
+- **選択公理**：使わない。
+:::
+
+## 根付き木での漸化式 {#prb:sec-tr-recursion}
+
+::: lemma 部分木の像 {#prb:subtree-image keywords="for a child j of the root of T_m, the map S_j(omega)(e) = omega(j e) transports percolation on the subtree D(j) to percolation on T_m; events in disjoint subtrees are independent" index="部分木の像|ぶぶんぎのぞう"}
+$\mathbb{T}_{m}$ の根の子 $j$ について、$S_{j}\colon\Omega\to\Omega$ を $S_{j}(\omega)(\{w,wi\})\defeq\omega(\{jw,jwi\})$ で定める。
+1. $S_{j}$ は可測で $P_{p}\circ S_{j}^{-1}=P_{p}$ であり、$S_{j}^{-1}A$ は $D(j)$ の中の辺で決まる（$\mathcal{F}_{E(D(j))}$ に属する）。
+2. 深さ $n$ の頂点への $S_{j}(\omega)$ の開いた道があることと、$\omega$ で $D(j)$ の中を通って $j$ から $L_{n+1}$ への開いた道があることは同値である。
+:::
+
+::: proof
+**1.** 各座標が座標写像なので可測で、柱事象の逆像は $D(j)$ の辺の上の柱事象で確率が同じなので、\ref{prb:percolation-measure} の一意性から $P_{p}\circ S_{j}^{-1}=P_{p}$ である。後半は \ref{prb:translation-invariance.3} の証明と同じである。
+
+**2.** $\mathbb{T}_{m}$ の道 $w_{0},\dots,w_{r}$ は、$w\mapsto jw$ で $D(j)$ の中の道 $jw_{0},\dots,jw_{r}$ に一対一に対応し、辺の開閉は $S_{j}$ の定義で対応する。深さ $n$ の頂点は深さ $n+1$ の頂点 $jw$ に対応する。
+:::
+
+::: proposition 根から深さ n に届く確率の漸化式 {#prb:tree-recursion keywords="on the rooted m-ary tree, a_n(p) = P_p(root <-> L_n) satisfies a_0 = 1 and 1 - a_{n+1} = (1 - p a_n)^m; equivalently s_n = 1 - a_n satisfies s_{n+1} = f(s_n) with f(s) = (1 - p + p s)^m; theta_root(p) = lim a_n" index="木の漸化式|きのぜんかしき"}
+$\mathbb{T}_{m}$ で $a_{n}(p)\defeq P_{p}(\varnothing\leftrightarrow L_{n})$ とおく。
+1. $a_{0}=1$ で、$1-a_{n+1}=(1-pa_{n})^{m}$ である。言い換えれば、$s_{n}\defeq1-a_{n}$ と $f(s)\defeq(1-p+ps)^{m}$ について $s_{0}=0$, $s_{n+1}=f(s_{n})$、すなわち $s_{n}=f_{n}(0)$ である。
+2. $\theta_{\varnothing}(p)=\lim_{n}a_{n}(p)$ である。
+:::
+
+::: proof
+**1.** 深さ $n+1$ の頂点 $v=a_{1}\cdots a_{n+1}$ への唯一の道は $\varnothing,a_{1},a_{1}a_{2},\dots,v$ で（\ref{graph:tree-characterization.2}）、$\varnothing$ の後は $D(a_{1})$ の中を通る。したがって、$E_{j}\defeq\{\omega(\{\varnothing,j\})=1\}\cap\{$$D(j)$ の中を通る $j$ から $L_{n+1}$ への開いた道がある$\}$ とおくと、$\{\varnothing\leftrightarrow L_{n+1}\}=\bigcup_{j=1}^{m}E_{j}$ である。$E_{j}$ は辺の集合 $\{\{\varnothing,j\}\}\cup E(D(j))$ の上の事象で、$j$ が違えばこれらの集合は交わらないので、\ref{prb:pi-system-independence.2} から $E_{1},\dots,E_{m}$ は独立である。同じ理由で $\{\omega(\{\varnothing,j\})=1\}$ と $D(j)$ の中の事象は独立で、\ref{prb:subtree-image} から後者の確率は $a_{n}$ なので、$P_{p}(E_{j})=pa_{n}$ である。よって $1-a_{n+1}=\prod_{j}(1-P_{p}(E_{j}))=(1-pa_{n})^{m}$ である。$1-pa=1-p+p(1-a)$ なので $s_{n+1}=f(s_{n})$ である。
+
+**2.** $L_{n+1}$ への開いた道は途中で $L_{n}$ を通るので事象は減少し、各 $L_{n}$ は有限集合なので、\ref{prb:connection-measurable.2} と同じ議論で $\{\abs{C(\varnothing)}=\infty\}=\bigcap_{n}\{\varnothing\leftrightarrow L_{n}\}$ である。測度の連続性から従う。
+:::
+
+## 臨界確率の決定 {#prb:sec-tr-critical}
+
+::: theorem 木の上のパーコレーション {#prb:tree-percolation keywords="on the rooted m-ary tree theta(p) = 1 - q(p) where q(p) is the smallest fixed point in [0,1] of (1 - p + p s)^m; theta(p) > 0 iff mp > 1, so p_c = 1/m and theta(p_c) = 0; on the k-regular tree theta(p) = 1 - (1 - p theta_{k-1}(p))^k and p_c = 1/(k-1)" index="木の上のパーコレーション|きのうえのぱーこれーしょん, 正則木の臨界確率|せいそくぎのりんかいかくりつ" refname="木の上のパーコレーション"}
+1. $\mathbb{T}_{m}$（$m\ge2$）で、$q(p)$ を方程式 $(1-p+ps)^{m}=s$ の $[0,1]$ の中の最小の解とすると、$\theta_{\varnothing}(p)=1-q(p)$ である。$\theta_{\varnothing}(p)>0$ となるのは $mp>1$ のときに限る。とくに $p_{c}(\mathbb{T}_{m})=\frac1m$ で、$\theta_{\varnothing}(\frac1m)=0$ である。
+2. $T_{k}$（$k\ge3$）で、$\vartheta(p)$ を $\mathbb{T}_{k-1}$ の $\theta_{\varnothing}(p)$ とすると、
+$$
+\theta_{\varnothing}(p)=1-\bigl(1-p\,\vartheta(p)\bigr)^{k}
+$$
+である。とくに $p_{c}(T_{k})=\frac{1}{k-1}$ で、$\theta_{\varnothing}(\frac{1}{k-1})=0$ である。
+:::
+
+::: intuition
+根から開いた辺をたどって降りていくと、各頂点は平均 $mp$ 本の開いた辺を下へ伸ばす。これは平均 $mp$ 人の子を産む家系と同じで、家系が絶えずに続く確率が正になるのは平均が $1$ を超えるときだけである。正則木は、根の下に $k$ 本の $(k-1)$ 分木がぶら下がったものなので、境目は $\frac{1}{k-1}$ になる。
+:::
+
+::: proof
+**Step 1（ゴルトン–ワトソン過程の用意）.** 【主張：子の数が二項分布 $\mathrm{Bin}(m,p)$ のゴルトン–ワトソン過程 $(Z_{n})$ があり、$P(Z_{n}=0)=f_{n}(0)$ で、その絶滅確率は $q(p)$ に等しい】$\mathrm{Bin}(m,p)$ の分布関数を $F$ とし、\ref{prb:independent-sequence-existence.3} で分布関数 $F$ の独立な確率変数の列を作り、二重添字 $\xi_{n,i}$ に並べ直せば（$\N\times\N$ の固定した数え上げで）、\ref{prb:galton-watson} の過程ができる。子の数の母関数は $\sum_{r}\binom{m}{r}p^{r}(1-p)^{m-r}s^{r}=(1-p+ps)^{m}=f(s)$ である。\ref{prb:extinction-probability.1} から $P(Z_{n}=0)=f_{n}(0)$ で、\ref{prb:extinction-probability.2} から絶滅確率は $f(s)=s$ の最小の解 $q(p)$ である。
+
+**Step 2（$\mathbb{T}_{m}$ の $\theta$）.** 【主張：$\theta_{\varnothing}(p)=1-q(p)$】$Z_{n}=0$ なら $Z_{n+1}=0$ なので事象 $\{Z_{n}=0\}$ は増大し、その和が絶滅の事象だから、測度の連続性から $q(p)=\lim_{n}f_{n}(0)$ である。\ref{prb:tree-recursion} から $\theta_{\varnothing}(p)=\lim_{n}(1-f_{n}(0))=1-q(p)$ である。
+
+**Step 3（臨界値）.** 【主張：$q(p)<1\iff mp>1$】$\mathrm{Bin}(m,p)$ の平均は $mp$ である。子の数がちょうど $1$ である確率は $1$ でない：$p<1$ なら子が $0$ の確率 $(1-p)^{m}$ が正で、$p=1$ なら子は確実に $m\ge2$ である。よって \ref{prb:extinction-probability.3} が使え、$mp\le1$ なら $q(p)=1$、$mp>1$ なら $q(p)<1$ である。Step 2 と合わせて 1 を得る。
+
+**Step 4（正則木）.** 【主張：2 が成り立つ】$T_{k}$ の根の子 $j=1,\dots,k$ について、$E_{j}\defeq\{\omega(\{\varnothing,j\})=1\}\cap\{$$D(j)$ の中の $j$ のクラスターが無限$\}$ とおく。根のクラスターが無限であることは、ある $j$ で $E_{j}$ が起こることと同値である：無限クラスターは根以外の頂点を無限個含み、それらは有限個の $D(j)$ のどれかに無限個入り、根からそれらへの道は辺 $\{\varnothing,j\}$ を通った後 $D(j)$ の中にとどまる。$D(j)$ は $\mathbb{T}_{k-1}$ と同型なので、\ref{prb:subtree-image} と同じ議論で $P_{p}(E_{j})=p\,\vartheta(p)$ であり、$E_{j}$ は独立なので $\theta_{\varnothing}(p)=1-(1-p\vartheta(p))^{k}$ である。$p>0$ なら右辺が正であることと $\vartheta(p)>0$ は同値で、1 から $(k-1)p>1$ と同値である。
+
+::: hypcheck
+- **辺の独立性**：\ref{prb:tree-recursion} で部分木の事象が独立になることと、Step 4 に使った。
+- **閉路がないこと**：\ref{prb:tree-recursion} で、根から深さ $n+1$ の頂点への道がただ一つで、一つの部分木の中にとどまることに使った。閉路があると、二つの部分木を通る道が同じ頂点に着き、事象 $E_{j}$ が独立でなくなる。
+- **$m\ge2$**：Step 3 で子の数がちょうど $1$ である確率が $1$ でないことに使った。$m=1$（半直線）では $p=1$ で $\theta=1$ だが $mp=1$ であり、1 の主張は $p=1$ で成り立たない。
+- **臨界点での振る舞い**：$\theta(p_{c})=0$ は、臨界のゴルトン–ワトソン過程が確実に絶滅すること（\ref{prb:extinction-probability.3} の $\mu=1$ の場合）から来ている。
+:::
+:::
+
+::: example 2 分木 {#prb:binary-tree-theta keywords="for the binary tree T_2, the fixed points of (1 - p + p s)^2 = s are 1 and ((1 - p)/p)^2, so theta(p) = (2p - 1)/p^2 for p >= 1/2" index="2 分木のパーコレーション|にぶんぎのぱーこれーしょん"}
+$m=2$ のとき $(1-p+ps)^{2}=s$ は、$s=1$ を解にもつので $(s-1)(p^{2}s-(1-p)^{2})=0$ と因数分解できる。実際、右辺の積を展開すると $p^{2}s^{2}-(p^{2}+(1-p)^{2})s+(1-p)^{2}$ で、$(1-p+ps)^{2}-s=p^{2}s^{2}+(2p(1-p)-1)s+(1-p)^{2}$ と一致する（$2p(1-p)-1=-(p^{2}+(1-p)^{2})$）。よって $p\ge\frac12$ なら $q(p)=\bigl(\frac{1-p}{p}\bigr)^{2}$ で
+$$
+\theta_{\varnothing}(p)=1-\frac{(1-p)^{2}}{p^{2}}=\frac{2p-1}{p^{2}}
+$$
+であり、$p<\frac12$ なら $\theta_{\varnothing}(p)=0$ である。$\theta$ は $p_{c}=\frac12$ で連続だが、右微分係数は $8$ で、そこで折れ曲がっている。
+:::
+
+## 無限クラスターの個数 {#prb:sec-tr-number}
+
+::: theorem 正則木の無限クラスターの個数 {#prb:tree-infinitely-many keywords="on the k-regular tree, k >= 3: no infinite cluster for p <= 1/(k-1), infinitely many infinite clusters almost surely for 1/(k-1) < p < 1, exactly one for p = 1; proof by independent disjoint blocks and the second Borel-Cantelli lemma" index="無限クラスターが無限個|むげんくらすたーがむげんこ" refname="正則木の無限クラスターの個数"}
+$T_{k}$（$k\ge3$）の無限クラスターの個数を $N$ とする。
+1. $p\le\frac{1}{k-1}$ なら $N=0$（a.s.）である。
+2. $\frac{1}{k-1}<p<1$ なら $N=\infty$（a.s.）である。
+3. $p=1$ なら $N=1$ である。
+:::
+
+::: intuition
+木では、一本の閉じた辺が木を二つに切り離す。$p$ が臨界値を超えると、木のあちこちに「上の辺は閉じているが、自分の下には無限に続く」頂点が独立に現れ、それぞれが別々の無限クラスターを作る。格子では回り道ができるので、こうした切り離しは起こらない。
+:::
+
+::: proof
+**Step 1（臨界以下）.** 【主張：$p\le\frac{1}{k-1}$ なら $N=0$（a.s.）】無限クラスター $C$ が根を含めば、その確率は $\theta_{\varnothing}(p)=0$（\ref{prb:tree-percolation.2}）である。根を含まなければ、$C$ の深さ最小の頂点 $v$ はただ一つである：深さ最小の頂点が二つあれば、$C$ の中でそれらを結ぶ道は二つの共通の先祖を通り、その深さはより小さい。$D(v)$ の外の頂点から $v$ への道は $v$ と親を結ぶ辺を通るが、親は $C$ に属さないのでこの辺は閉じており、$C\subseteq D(v)$ で、$C$ は $D(v)$ の中の $v$ のクラスターである。$D(v)\cong\mathbb{T}_{k-1}$ なので、その確率は $\vartheta(p)=0$（\ref{prb:tree-percolation.1}）である。頂点は可算個なので $N=0$（a.s.）である。
+
+**Step 2（独立な区画）.** 【主張：$\frac{1}{k-1}<p<1$ と $M\ge1$ について、独立な事象 $G_{0},G_{1},\dots$ で確率が等しく正、そのどれかが起これば $N\ge M$ となるものがある】$c\defeq(1-p)\vartheta(p)>0$ とおく（\ref{prb:tree-percolation.1}）。$j\ge0$ について $u_{j}\defeq1^{j}2$（$1$ を $j$ 個並べた後に $2$）とすると、どの二つも一方が他方の先祖ではないので、$D(u_{j})$ は互いに交わらない。$(k-1)^{\ell}\ge M$ となる $\ell\ge1$ をとり、各 $j$ で $D(u_{j})$ の中の深さ $\abs{u_{j}}+\ell$ の相異なる頂点 $v_{j,1},\dots,v_{j,M}$ を選ぶ。$F(v)\defeq\{v$ と親を結ぶ辺が閉じている$\}\cap\{$$D(v)$ の中の $v$ のクラスターが無限$\}$ とおき、$G_{j}\defeq\bigcap_{i\le M}F(v_{j,i})$ とする。$F(v_{j,i})$ は辺の集合 $\{v_{j,i}$ と親の辺$\}\cup E(D(v_{j,i}))$ の上の事象で、これらは $i$ について互いに交わらず、すべて $E(D(u_{j}))$ に含まれる（$\ell\ge1$ なので親も $D(u_{j})$ に属する）。よって、独立性から $P(G_{j})=c^{M}$ であり、$G_{0},G_{1},\dots$ は独立である。$G_{j}$ が起これば、$v_{j,1},\dots,v_{j,M}$ のクラスターはどれも無限で、どの二つも違う：$v_{j,i}$ から $D(v_{j,i})$ の外への道は、閉じた辺（$v_{j,i}$ と親の辺）を通るからである。
+
+**Step 3（ボレル–カンテリ）.** 【主張：2 が成り立つ】$\sum_{j}P(G_{j})=\sum_{j}c^{M}=\infty$ なので、\ref{prb:borel-cantelli.2} から a.s. で無限に多くの $G_{j}$ が起こり、とくに $N\ge M$ である。$M$ について確率 $1$ の事象の可算個の共通部分をとれば $N=\infty$（a.s.）である。3 は、すべての辺が開いていてクラスターが $T_{k}$ 全体だけになることである。
+
+::: hypcheck
+- **閉路がないこと**：Step 1 と Step 2 で、一本の閉じた辺が部分木 $D(v)$ を残りから切り離すことに使った。これが格子との本質的な違いである。
+- **$p<1$**：Step 2 で $c>0$ に使った（親との辺が閉じる確率が正）。
+- **$p>\frac{1}{k-1}$**：Step 2 で $\vartheta(p)>0$ に使った。
+- **ボレル–カンテリの補題の 2 の独立性**：Step 2 で区画 $D(u_{j})$ を交わらないように選んだことで保証した。
+:::
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{prb:tree-percolation} の証明では、根のクラスターの各世代の大きさがゴルトン–ワトソン過程と同じ分布をもつことは示さず、根から深さ $n$ に届く確率の漸化式が絶滅確率の漸化式 $f_{n}(0)$ と一致することだけを使った。実際には、深さ $n$ の頂点のうち根と結ばれるものの個数の列は、子の数が $\mathrm{Bin}(m,p)$ のゴルトン–ワトソン過程と同じ分布をもつ（各頂点の下の $m$ 本の辺が独立だから）。
+
+**変形と一般化.** $\mathbb{L}^{d}$ の原点から出る自己回避道の個数は、直前の頂点に戻らない歩道の個数、すなわち $T_{2d}$ の根から出る長さ $n$ の道の個数 $2d(2d-1)^{n-1}$ 以下である。これが \ref{prb:pc-lower-bound} の評価 $p_{c}(\mathbb{L}^{d})\ge\frac{1}{2d-1}=p_{c}(T_{2d})$ の正体で、$\mathbb{L}^{d}$ を「閉路をほどいた」木 $T_{2d}$ の方が浸透しやすい。一般の局所有限な木では、頂点あたりの平均の枝の数にあたる量（分岐数）がパーコレーションとランダムウォークの相転移の点を決めることを、ライオンズが示した（R. Lyons, "Random walks and percolation on trees", Ann. Probab. 18 (1990), 931–958。書誌と要旨を確認、2026-12-23。ここでは証明しない）。
+
+**高い視点から.** 正則木で $p_{c}<p<1$ のとき無限クラスターが無限個あるのは、木の「境界」が体積と同じ速さで増える（非従順である）ことの現れである。$\mathbb{L}^{d}$ のように箱の境界が体積より遅く増える（従順な）グラフでは、無限クラスターは高々一つになる（\see{prb:page-uniqueness}）。比喩で言えば、枝分かれし続ける川の流域では水系がいくつも独立に海へ注ぐが、平野の格子状の水路では、二つの大きな水系はいずれどこかでつながってしまう。
+:::
+
+## 問題 {#prb:sec-tr-problems}
+
+::: problem {#prb:prob-tr-mean-cluster}
+$\mathbb{T}_{m}$ で $E_{p}\abs{C(\varnothing)}=\sum_{n\ge0}(mp)^{n}$ を示せ。とくに $p<\frac1m$ なら $E_{p}\abs{C(\varnothing)}=\frac{1}{1-mp}$、$p\ge\frac1m$ なら $\infty$ である。
+:::
+
+::: solution
+深さ $n$ の頂点 $v$ が $\varnothing$ と結ばれるのは、根から $v$ への唯一の道の $n$ 本の辺がすべて開いているときなので、確率は $p^{n}$ である。$\abs{L_{n}}=m^{n}$ なので、$E_{p}\abs{C(\varnothing)}=\sum_{n}\sum_{v\in L_{n}}P_{p}(\varnothing\leftrightarrow v)=\sum_{n}(mp)^{n}$ である（非負の項の和の期待値は期待値の和）。等比級数の和から主張が従う。$p=\frac1m$ では平均は無限大だが、\ref{prb:tree-percolation.1} からクラスターは a.s. 有限である。
+:::
+
+::: problem {#prb:prob-tr-ternary}
+$T_{3}$ で $\theta_{\varnothing}(p)$ を $p$ の式で表せ。
+:::
+
+::: solution
+$\vartheta$ は $\mathbb{T}_{2}$ の $\theta_{\varnothing}$ で、\ref{prb:binary-tree-theta} から $p\ge\frac12$ のとき $\vartheta(p)=\frac{2p-1}{p^{2}}$ である。\ref{prb:tree-percolation.2} から、$p\ge\frac12$ のとき
+$$
+\theta_{\varnothing}(p)=1-\Bigl(1-\frac{2p-1}{p}\Bigr)^{3}=1-\Bigl(\frac{1-p}{p}\Bigr)^{3}
+$$
+であり、$p<\frac12$ では $0$ である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
