@@ -7892,3 +7892,16 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 06-applied-mathematics/09-optimization/02-convex-optimization/01-convex-functions.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（凸関数 = アフィン関数の上限は開集合上（一般には下半連続性が要る）と訂正し反例と \see{var:fenchel-moreau}。区分 3）
 - 06-applied-mathematics/09-optimization/04-optimal-control/02-discounted.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（方策反復とニュートン法：Puterman–Brumelle 1979（Zbl 0411.90072）。区分 2）
 - 06-applied-mathematics/09-optimization/04-optimal-control/04-maximum-principle.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（ロシア語原著 1961 年 Fizmatgiz を zbMATH Zbl 0102.31901 で確認して「確認できなかった」を置き換え。区分 2）
+- 01-foundations/01-general-logic/04-modal-logic-cs/16-exercises.html ― 2026-12-23 ― 問題と解答の点検：修正 1 件（ex-mcs-hoare-4 の「前半から」の参照先を wlp-props.3 と明記）
+- 01-foundations/02-model-theory/05-linear-orders/06-scattered-ranks.html ― 2026-12-23 ― 問題と解答の点検：修正 1 件（prob-sr-zeta-power に階数がちょうど 3 である注記を追加）
+- 02-algebra/06-homological-algebra/03-group-cohomology/06-exercises.html ― 2026-12-23 ― 問題と解答の点検：修正 1 件（ha:ex-ge-zp：非分裂の拡大が Z/p×Z/p にならない理由を補った）
+- 02-algebra/07-lie-algebras/03-representations/04-casimir-linkage.html ― 2026-12-23 ― 問題と解答の点検：修正 1 件（lalg:prob-cl-casimir-adjoint：求められていた等式 (θ+δ,θ+δ)−(δ,δ)=1 の導出が抜けていたので補った）
+- 04-analysis/01-real-analysis/01-real-numbers/06-exercises.html ― 2026-12-23 ― 問題と解答の点検：修正 1 件（(1+2/n)^n の極限で n/2 が整数でない場合の扱いを補った）
+- 04-analysis/01-real-analysis/02-calculus/11-exercises.html ― 2026-12-23 ― 問題と解答の点検：修正 1 件（マチンの公式で tan の値 1 から角の値を出す範囲の議論を補った）
+- 04-analysis/03-measure-theory/03-hausdorff-measures/02-hausdorff-dimension.html ― 2026-12-23 ― 問題と解答の点検：修正 1 件（区間の長さ ℓ_k の値を 1/(k+1)! から 2/(k+2)! に訂正）
+- 04-analysis/05-partial-differential-equations/01-classical/19-exercises.html ― 2026-12-23 ― 問題と解答の点検：修正 1 件（外部球の中心と半径を、後で使う y=(-1/2,1/2), R=1/2 にそろえた）
+- 04-analysis/05-partial-differential-equations/06-krylov-safonov/08-exercises.html ― 2026-12-23 ― 問題と解答の点検：修正 1 件（pde:ex-ksh-2 の Step 1 で √n·ϱ/16<ϱ は n<256 でしか成り立たないので、|z-y|≤R/64 による評価に改め、Step 2 の包含もそれに合わせた）
+- 05-geometry-topology/07-low-dimensional-topology/01-knots/04-alexander.html ― 2026-12-23 ― 問題と解答の点検：修正 1 件（8 の字結び目の正規化した Δ(-1) を 5 と書いていた誤りを -5 に直し、絶対値で比べる理由を明記）
+- 05-geometry-topology/02-algebraic-topology/10-fixed-point-theory/01-lefschetz-number.html ― 2026-12-23 ― 問題と解答の点検：修正 1 件（トーラスの入れ替え写像の問題文が「L(s)≠0 と矛盾しない」と書いていたが L(s)=0 なので、不動点定理と矛盾しないことを確かめる形に直した）
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/10-exercises.html ― 2026-12-23 ― 問題と解答の点検：修正 2 件（解答中の誤字「頂点点の数」を「頂点の類の数」に 2 か所直した。7 頂点のトーラスと 6 頂点の射影平面の三角形分割は計算機で再確認）
+- 05-geometry-topology/01-general-topology/05-advanced-properties/06-beta-n.html ― 2026-12-23 ― 問題と解答の点検：修正 1 件（可分空間の濃度の問題の解答に、βN の濃度 2^c（top:beta-n-cardinality）で上界が達成されることを補った）
