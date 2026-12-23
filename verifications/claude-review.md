@@ -6033,3 +6033,213 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 06-applied-mathematics/09-optimization/03-algorithms/03-projection-subgradient.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件（1 件は既に典拠あり）。FISTA に Beck–Teboulle 2009（zbMATH）
 - 06-applied-mathematics/09-optimization/04-optimal-control/04-maximum-principle.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。ハミルトニアンが定数であることに Pontryagin ほか 1962（zbMATH の書評。該当箇所は未確認）
 - 06-applied-mathematics/09-optimization/04-optimal-control/07-bang-bang.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。切り替え関数の零点が有限個であることを \ref{calc:identity-theorem} で証明
+- 02-algebra/01-linear-algebra/01-vector-spaces/01-spaces-bases.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。エルデシュ–カプランスキーの定理に Jacobson GTM 31 第 IX 章 §5 定理 2 を典拠として付記
+- 02-algebra/01-linear-algebra/01-vector-spaces/02-linear-maps.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。エルデシュ–カプランスキーの定理に Jacobson GTM 31 第 IX 章 §5 定理 2 を典拠として付記
+- 02-algebra/01-linear-algebra/01-vector-spaces/03-rank-elimination.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。シューベルト胞体への分割に Fulton『Young Tableaux』を典拠として付記（章・節は未確認）
+- 02-algebra/01-linear-algebra/02-determinants/01-definitions.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：サイト内の証明への参照 1 件、典拠の付記 2 件。LGV・ベレジン積分に原論文の書誌、GL_n の交換子群に Bourbaki Algebra I III §8 no.9、奇数次交代行列の行列式 0 を \see{lin:pfaffian.1} に
+- 02-algebra/01-linear-algebra/02-determinants/03-minors.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：サイト内の証明への参照 1 件、典拠の付記 2 件。フィッティング・イデアルに Northcott・Washington、マッコイの定理に McCoy 1942、行列木定理を \see{comb:matrix-tree-theorem} に
+- 02-algebra/01-linear-algebra/03-eigen/02-jordan.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。完全体上のジョルダン–シュバレー分解に Bourbaki Algebra II 第 VII 章 §5 no.9 定理 1 を典拠として付記
+- 02-algebra/01-linear-algebra/04-forms/01-bilinear.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：サイト内の証明への参照 3 件、典拠の付記 1 件。ℚ 上の分類を \see{nt:rational-classification}、有限体上の分類を \see{nt:finite-field-classification}（標数 2 でないという条件を補う）、コレスキー分解の安定性を \see{num:cholesky.2} にし手間の比較を数で示す、アーフ不変量に Waterhouse GTM 66 §18.7
+- 02-algebra/01-linear-algebra/04-forms/02-inner-product.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：サイト内の証明への参照 1 件、典拠の付記 1 件。作用素ノルム＝最大特異値を \see{num:induced-norm-formulas.3}、エッカート–ヤングの定理に原論文（Psychometrika 1936）
+- 02-algebra/01-linear-algebra/05-multilinear/02-exterior.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：サイト内の証明への参照 1 件、典拠の付記 1 件。直和の外積代数に Bourbaki Algebra I 第 III 章 §7 no.7 命題 10、プリュッカー埋め込みを \see{ag:plucker-embedding} に
+- 02-algebra/01-linear-algebra/05-multilinear/03-applications.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：誤検出 1 件、典拠の付記 1 件。3 次以上のテンソルの階数の注意は直後の例を指す言い方に直す、最良近似の非存在に de Silva–Lim（2008）
+- 02-algebra/01-linear-algebra/03-eigen/03-functions.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 4 件。QR 法に \see{num:qr-algorithm-properties} と Golub–Van Loan（章・節は未確認）、BCH 公式に Hochschild GTM 75 第 XVI 章 §2、ゲルシュゴリンの連結成分の主張に Horn–Johnson（章・節は未確認）、行列関数の計算法に Higham『Functions of Matrices』第 9・10 章
+- 02-algebra/02-group-theory/01-groups/03-cosets-lagrange.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：サイト内の証明への参照 1 件。カーマイケル数 561 に短い確かめと \see{comp:prob-pb-carmichael} を付記
+- 02-algebra/02-group-theory/02-group-actions/04-symmetric-groups.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：誤り・誤解を招く記述の修正 0 件、典拠未確認の明記 0 件、サイト内の証明への参照 0 件。（分類外：証明の要点を本文に補って確かめた）互換と n 巡回置換が S_n を生成する条件に両向きの短い証明を付記
+- 02-algebra/02-group-theory/02-group-actions/06-simplicity-an.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。有限単純群の分類定理に Robinson GTM 80 §3.2 と Aschbacher–Lyons–Smith–Solomon（2011）
+- 02-algebra/02-group-theory/03-sylow/02-sylow-applications.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。位数 168 の単純群が次に小さいことに Hölder（1892）と Robinson 演習 5.3.2
+- 02-algebra/02-group-theory/05-infinite-abelian/03-torsion-free.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。Hom(ℤ^ℕ,ℤ)≅ℤ^(ℕ) に Specker（1950）と Fuchs『Abelian Groups』（章・節は未確認）
+- 02-algebra/04-associative-rings/01-module-theory/02-exact-sequences.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。Hom(∏ℤ,ℤ)≅⊕ℤ に Specker（1950）
+- 02-algebra/02-group-theory/05-infinite-abelian/04-pure-bounded.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。∏ℤ/p^n の捩れ部分群の例に Robinson GTM 80 4.3.6・4.3.7 による理由を付記
+- 02-algebra/02-group-theory/04-finite-abelian/01-structure.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。A≅Â が自然にとれないことを ℤ/p（p≥5）の短い計算で確かめて付記
+- 02-algebra/02-group-theory/06-presentations/02-presentations.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。ティーツェの定理に Stillwell GTM 72 第 2 版 §0.5.8
+- 02-algebra/02-group-theory/07-representations/01-representations.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：誤り・誤解を招く記述の修正 1 件。淡中＝クラインの双対性で「テンソル積の対称性まで込めて」と条件を補い、Deligne–Milne と Etingof–Gelaki（対称性なしでは復元できない例）を付記
+- 02-algebra/02-group-theory/07-representations/04-induced.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 2 件。マッキーの判定法に Serre GTM 42 §7.3・§7.4、ブラウアーの誘導定理に同書 §10.5 定理 19・20
+- 02-algebra/02-group-theory/07-representations/05-integrality.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。バーンサイドの定理の群論的証明に Goldschmidt・Bender・松山の論文（zbMATH で確認）
+- 02-algebra/02-group-theory/08-symmetric-group-representations/02-specht-modules.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件、誤検出 1 件。ℚ 上のシュペヒト加群の既約性に James LNM 682 を典拠として明記（番号は未確認）。正標数の D^λ の文は James の講義録の引用があるので変更なし
+- 02-algebra/02-group-theory/09-geometric-group-theory/02-schwarz-milnor.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：サイト内の証明への参照 1 件、誤り・誤解を招く記述の修正 1 件。ℤ^n の擬等長剛性で、グロモフの定理だけでは足りずパンスの結果も要ることを補い、\see{grp:gromov-polynomial-growth}・Druţu–Kapovich を付記
+- 02-algebra/02-group-theory/10-growth-amenability/05-folner-theorem.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。一般の群のフェルナーの定理に Ceccherini-Silberstein–Coornaert 第 2 版（章・節は未確認）
+- 02-algebra/03-commutative-algebra/01-basics/02-quotient-rings.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。中国剰余定理の名の由来に Ireland–Rosen 第 3 章の注（二次資料なので「とされる」を残す）
+- 02-algebra/03-commutative-algebra/05-dedekind-domains/01-dedekind.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：サイト内の証明への参照 1 件、典拠の付記 1 件。ℤ[√-5] の類数を \see{nt:class-number-examples}、クレボーンの定理に原論文（Pacific J. Math. 1966）
+- 02-algebra/03-commutative-algebra/05-dedekind-domains/03-prufer.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 2 件、誤検出 1 件。全代数的整数環のベズー性に Kaplansky『Commutative Rings』（章・節は未確認）、Int(ℤ) に Cahen–Chabert の概説（2016）。特徴付けの一覧は Gilmer の引用があるので変更なし
+- 02-algebra/03-commutative-algebra/05-dedekind-domains/06-counterexamples.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。（分類外：本文に短い理由を補って確かめた）Q̄⊗Q̄ が非ネーターであることに理由を付記
+- 02-algebra/03-commutative-algebra/06-regular-homological/08-gorenstein.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。標準加群とゴレンシュタイン性に Bruns–Herzog 改訂版（章・節は未確認）
+- 02-algebra/03-commutative-algebra/06-regular-homological/09-operations-invariance.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。CM・ゴレンシュタインの平坦降下に Bruns–Herzog 改訂版（章・節は未確認）
+- 02-algebra/03-commutative-algebra/07-groebner-bases/06-hilbert-functions.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。任意の単項式順序での dim R/I=dim R/LT(I) に Kredel–Weispfenning（1988）と Becker–Weispfenning GTM 141（章・節は未確認）
+- 02-algebra/04-associative-rings/02-noncommutative-rings/05-maschke.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：サイト内の証明への参照 1 件。群コホモロジーの消滅を \see{ha:cor-res-index.3} に
+- 02-algebra/06-homological-algebra/03-group-cohomology/02-change-of-groups.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。正規部分群での res∘cor に Brown GTM 87 第 III 章 命題 9.5
+- 02-algebra/04-associative-rings/03-central-simple-algebras/04-maximal-subfields.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。フルヴィッツの定理に原論文（1898）と Ebbinghaus ほか『Numbers』（章・節は未確認）。「単位元をもつ」を補う
+- 02-algebra/04-associative-rings/03-central-simple-algebras/06-brauer-cohomology.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。H^1(G,PGL_n)→H^2(G,L^×) の解釈に Serre GTM 67 第 X 章 §5
+- 02-algebra/04-associative-rings/04-morita-quivers/07-reflection-gabriel.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件、誤検出 3 件。順表現型の分類に Donovan–Freislich と Nazarova（1973）。証明の道筋は冒頭の BGP の引用を指す言い方に直す。野生型の「絶望的とされる」とカッツの定理（引用あり）は変更なし
+- 02-algebra/04-associative-rings/04-morita-quivers/05-path-algebras.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。箙が完全系の選び方によらないことの根拠を Anderson–Fuller GTM 13 の 27.10・12.6 に置き換える
+- 02-algebra/05-field-theory/02-galois-theory/02-fundamental-theorem.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。ガロア群の計算アルゴリズムに Stauduhar（1973）と Cohen GTM 138（章・節は未確認）
+- 02-algebra/05-field-theory/02-galois-theory/03-cyclotomic.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：サイト内の証明への参照 1 件、誤り・誤解を招く記述の修正 1 件。クロネッカー–ウェーバーの定理を \see{nt:kronecker-weber} に（「まだ扱っていない」は誤りなので直す）
+- 02-algebra/05-field-theory/02-galois-theory/04-norm-kummer.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件、典拠未確認の明記 1 件。アルティン＝シュライアー＝ヴィット理論に Serre GTM 67 第 X 章 §3(a)。1 の冪根を含まない体への一般化は典拠未確認と明記
+- 02-algebra/05-field-theory/02-galois-theory/05-solvability.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。還元不能の場合に Cox『Galois Theory』第 2 版（章・節は未確認）
+- 02-algebra/05-field-theory/02-galois-theory/06-discriminant.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。シュヴァレー＝シェパード＝トッドの定理に Chevalley（1955）と Shephard–Todd（1954）
+- 02-algebra/05-field-theory/02-galois-theory/07-constructions.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：誤り・誤解を招く記述の修正 1 件、誤検出 1 件。作図の一般化を直す（定規だけの作図は拡大の次数で特徴付けられる形ではないので一括の言い方をやめ、折り紙に Alperin（2000）を付記、モール＝マスケローニは典拠未確認と明記）。Step 3 の「知られている」は直後に作図を示しているので言い方だけ直す
+- 02-algebra/05-field-theory/03-advanced-galois-theory/04-infinite-galois.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 2 件。ワーテルハウスの定理に原論文（1974）、逆ガロア問題の既知の場合に Shafarevich（1954）と Serre『Topics in Galois Theory』第 4 章
+- 02-algebra/05-field-theory/04-transcendental-extensions/01-transcendence-basis.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。リューローの定理に Jacobson GTM 32 第 IV 章 §4 定理 8
+- 02-algebra/05-field-theory/04-transcendental-extensions/02-separably-generated.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。マクレーンの判定法に Jacobson GTM 32 第 IV 章 §5
+- 02-algebra/06-homological-algebra/02-derived-functors/01-projective-resolutions.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。（分類外：本文に短い証明を補って確かめた）加群の圏のエピ射が全射であることに 1 行の証明を付記
+- 02-algebra/06-homological-algebra/02-derived-functors/07-ext-injective.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠未確認の明記 1 件。同型の自然性は確かめておらず典拠も未確認と明記
+- 02-algebra/06-homological-algebra/02-derived-functors/08-projective-dimension.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：サイト内の証明への参照 1 件、典拠の付記 1 件。アウスランダーの定理を \see{ring:auslander-global-dimension}、ヒルベルトの syzygy 定理に Hilton–Stammbach GTM 4 第 VII 章 §7 定理 7.1
+- 02-algebra/06-homological-algebra/02-derived-functors/09-delta-functors.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。非可換環での Tor の平衡性に Hilton–Stammbach GTM 4 第 IV 章 §11 命題 11.1
+- 02-algebra/06-homological-algebra/03-group-cohomology/03-extensions.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：サイト内の証明への参照 1 件、典拠の付記 1 件。シューア–ツァッセンハウスの共役性に Robinson 9.1.2 の証明、中心拡大の分類を \see{ha:h2-classifies-extensions}、シューア乗数に Robinson §11.4
+- 02-algebra/06-homological-algebra/03-group-cohomology/04-tate-cohomology.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。安定加群圏とコホモロジー環に Benson–Iyengar–Krause（2011・2012）を付記し、主張を具体化
+- 02-algebra/06-homological-algebra/03-group-cohomology/05-cup-products-galois.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件、誤検出 1 件。クイレンの定理に原論文（1971）。H^1(G_K,μ_n) と Br の文は「Se X」の引用があるので変更なし
+- 02-algebra/06-homological-algebra/05-derived-categories/04-derived-category.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 2 件。D^+ と K^+ の局所化の同値、米田 Ext との一致に Weibel（章・節は未確認）
+- 02-algebra/06-homological-algebra/05-derived-categories/05-resolutions.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。K 射影分解に Spaltenstein（1988）の書誌
+- 02-algebra/07-lie-algebras/01-structure/04-killing.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 2 件。抽象ジョルダン分解の一致に Humphreys GTM 9 §6.4、レヴィの定理に Jacobson『Lie Algebras』（章・節は未確認）
+- 02-algebra/07-lie-algebras/01-structure/05-weyl.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。標数 0 の一般の体での完全可約性に Jacobson『Lie Algebras』（章・節は未確認）
+- 02-algebra/07-lie-algebras/01-structure/07-root-decomposition.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 2 件。カルタン部分環の共役性に Humphreys GTM 9 §16.4 の系、CSA と極大トーラスの一致に同書 §15.3 の系
+- 02-algebra/07-lie-algebras/02-classification/02-simple-roots.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 2 件。基本領域に Humphreys GTM 9 §10.3 補題 B、ℓ(σ)=n(σ) に同 補題 A
+- 02-algebra/07-lie-algebras/02-classification/05-highest-weight.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。ヴァーマ加群の既約性の判定に Humphreys『BGG Category O』（章・節は未確認）
+- 02-algebra/07-lie-algebras/03-representations/05-weyl-character-formula.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。マクドナルド恒等式に Kac『Infinite Dimensional Lie Algebras』第 3 版（章・節は未確認）
+- 02-algebra/07-lie-algebras/03-representations/06-dimension-freudenthal.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。パス模型に Littelmann（1995）、LR 規則に Fulton『Young Tableaux』（章・節は未確認）
+- 02-algebra/07-lie-algebras/03-representations/07-examples-sl2-sl3.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。sl(3) の重複度の増え方に Humphreys GTM 9 §21.3
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/03-decomposition-inertia.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 2 件。分解体・惰性体での分解に Neukirch 第 I 章 §9 命題 9.3・9.6、チェボタレフの密度定理に同書 第 VII 章 §13 定理 13.4
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/04-ramification-discriminant.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。共役差積の指数と順分岐に Neukirch 第 III 章 §2 定理 2.6
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/05-quadratic-cyclotomic.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：サイト内の証明への参照 1 件、誤り・誤解を招く記述の修正 1 件。クロネッカー–ウェーバーの定理を \tref{nt:kronecker-weber} に（「本サイト未収録」は誤り）
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/06-class-group.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。ミンコフスキーの評価に Neukirch 第 I 章 §6 演習 3・第 III 章 §2 命題 2.14
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/07-units.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：誤り・誤解を招く記述の修正 1 件、典拠の付記 1 件。d=61 の数はペル方程式の最小解で、ℚ(√61) の基本単数は (39+5√61)/2（その 6 乗）であることを計算で確かめて直す。ブーフマンのアルゴリズムに原論文と仮定（一般リーマン予想など）を付記
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/08-p-adic.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：サイト内の証明への参照 1 件、典拠の付記 1 件、誤り・誤解を招く記述の修正 1 件。ハッセ–ミンコフスキーの定理を \tref{nt:hasse-minkowski} に（「本サイト未収録」は誤り）、セルマーの例に原論文（1951）
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/01-absolute-values.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件、典拠未確認の明記 1 件。素点の分類に Neukirch 第 III 章 §1、ヘンゼル化は付値体の場合を Neukirch 第 II 章 §6 とし局所環の場合は典拠未確認と明記
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/02-extensions.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 3 件、典拠未確認の明記 1 件。クラスナーの補題の帰結に Serre GTM 67 第 II 章 §2 演習 2、オストロフスキーに Neukirch 第 II 章 (4.2)、拡大の有限性に Koblitz GTM 58 第 III 章 §4 演習 15、β が非分離の場合は典拠未確認と明記
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/03-unramified-ramified.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件、誤検出 1 件。最大不分岐部分拡大に Neukirch 第 II 章 (7.4)・(7.5)。乗法群の構造の文は既に典拠あり（誤検出）
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/05-local-class-field-theory.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。ヒルベルト記号と相互写像の一致に Serre GTM 67 第 XIV 章 §2 命題 6
+- 03-number-theory/01-algebraic-number-theory/04-cyclotomic-fields/04-flt-second-case.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。不分岐の判定の逆向きに Washington GTM 83 初版 演習 9.3(b)
+- 03-number-theory/02-elementary-number-theory/03-arithmetic-functions/01-multiplicative-functions.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 2 件。未解決問題に Guy『Unsolved Problems in Number Theory』第 3 版（章・節は未確認）、約数の個数の平均の精密な形に双曲線法の短い説明を追加
+- 03-number-theory/02-elementary-number-theory/03-arithmetic-functions/02-sums-of-squares.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：サイト内の証明への参照 1 件、誤り・誤解を招く記述の修正 1 件、典拠の付記 2 件。3 平方定理を \see{nt:gauss-three-squares} に（「一般に説明されている」を本サイトの証明の筋に置き換え）、ヤコビの 4 平方定理に Godement『Analysis IV』第 XII 章・Ireland–Rosen 第 17 章 §7、ウェアリングの問題に Hilbert（1909）・Wieferich（1909）と g(3)≥9 の確認
+- 03-number-theory/02-elementary-number-theory/04-continued-fractions/01-continued-fractions.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。マルコフ数とラグランジュ・スペクトルに Cusick–Flahive（1989）・Aigner（2013）（章・節は未確認）、「3 より下の部分」と範囲を明記
+- 03-number-theory/02-elementary-number-theory/05-diophantine-approximation/01-simultaneous-approximation.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠未確認の明記 1 件。e の連分数展開のオイラーへの帰属は典拠未確認と明記
+- 03-number-theory/02-elementary-number-theory/05-diophantine-approximation/02-liouville.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 2 件。トゥエ方程式に Thue（1909）、非実効性と実効的評価に Baker『Transcendental Number Theory』（章・節は未確認）
+- 03-number-theory/03-analytic-number-theory/01-zeta-l-functions/01-dirichlet-series.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：サイト内の証明への参照 1 件。L(1,χ₃) の値を \see{nt:dirichlet-class-number-formula} から導けることを明記
+- 03-number-theory/03-analytic-number-theory/03-dedekind-zeta/02-class-number-formula.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。実 2 次体の類数公式に Davenport GTM 74 第 2 版 第 6 章
+- 03-number-theory/03-analytic-number-theory/01-zeta-l-functions/02-dirichlet-theorem.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。チェボタレフの密度定理に Neukirch 第 VII 章 §13 定理 13.4
+- 03-number-theory/03-analytic-number-theory/01-zeta-l-functions/03-functional-equation.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：誤り・誤解を招く記述の修正 1 件。テイトの論文の範囲はデデキントゼータ・ヘッケの L 関数（GL₁）で、保型形式の L 関数は含まないので直し、Tate（1967 再録）と Jacquet–Langlands（1970）を付記
+- 03-number-theory/03-analytic-number-theory/01-zeta-l-functions/04-exercises.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：サイト内の証明への参照 1 件。η が整関数であることを \ref{nt:riemann-functional-equation.3} から導く
+- 03-number-theory/03-analytic-number-theory/02-prime-number-theorem/01-chebyshev.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 2 件。メルテンスの定数と第 3 定理に Mertens（1874）
+- 03-number-theory/03-analytic-number-theory/03-dedekind-zeta/01-dedekind-zeta.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件、典拠未確認の明記 1 件。デデキント予想のガロアの場合に Aramata（1933）・Brauer（1947）、一般の場合が未解決であることは典拠未確認と明記
+- 03-number-theory/03-analytic-number-theory/04-sieve-methods/07-sieve-limits.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠未確認の明記 1 件。L(y)=o(y) と素数定理の同値性は典拠未確認と明記
+- 03-number-theory/04-quadratic-forms/02-unimodular-lattices/02-indefinite-lattices.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。定値な偶格子の分類の例に Serre GTM 7 第 V 章 §2.3 の例
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/05-mordell.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。y²=x³−x の階数 0 と合同数の関係に Koblitz GTM 97 第 I 章（節は未確認）
+- 07-combinatorics/01-enumerative-combinatorics/02-generating-functions/03-partitions.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。ヤコビの三重積公式に Apostol『Introduction to Analytic Number Theory』定理 14.6（GTM 41 第 4 章演習 1 の引用による）
+- 07-combinatorics/02-graph-theory/02-matching-flows/03-network-flows.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件、誤検出 1 件。増加道法が止まらない例に Zwick（1995）。エドモンズ–カープの文は既に典拠あり（誤検出）
+- 07-combinatorics/02-graph-theory/05-hamilton-infinite/01-hamilton-cycles.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。ペテルセングラフが非ハミルトン的であることに Bondy–Murty GTM 244 演習 2.2.6・17.1.8
+- 07-combinatorics/02-graph-theory/05-hamilton-infinite/02-infinite-graphs.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 2 件。非友好的分割予想に Diestel GTM 173 第 5 版 §8.1、非可算の反例に Shelah–Milner（1990）
+- 07-combinatorics/02-graph-theory/07-spectral-expanders/01-variational.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。一般の非負行列のペロン–フロベニウスの定理に Walters GTM 79 §0.9 定理 0.16
+- 07-combinatorics/05-algebraic-combinatorics/01-spectral/01-graph-spectra.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：サイト内の証明への参照 1 件。連結グラフでの帰結を \see{graph:perron-frobenius} に
+- 07-combinatorics/02-graph-theory/07-spectral-expanders/03-cheeger.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。正規化ラプラシアンのチーガー不等式に Chung『Spectral Graph Theory』第 2 章
+- 07-combinatorics/02-graph-theory/07-spectral-expanders/06-zigzag.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。レインゴールドのアルゴリズムに原論文（J. ACM 2008）
+- 07-combinatorics/03-extremal-probabilistic/03-probabilistic/01-probabilistic-method.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。ロヴァースの局所補題とラムゼー数の下界に Bondy–Murty GTM 244 §13.5 定理 13.14・演習 13.5.1
+- 07-combinatorics/03-extremal-probabilistic/03-probabilistic/02-thresholds.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 2 件。短い閉路の個数のポアソン収束に Erdős–Rényi（1960）定理 3a、ランダムグラフの進化に同論文と Bondy–Murty GTM 244 §13.4
+- 07-combinatorics/03-extremal-probabilistic/05-additive/01-sumsets.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。組合せ的零点定理による別証明に Alon（1999）第 3 節、あわせてクネーザー（1953）・ヴォスパー（1956）の原論文
+- 07-combinatorics/04-designs-matroids/01-designs/02-projective-planes.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件、誤り・誤解を招く記述の修正 1 件、誤検出 2 件。デザルグ平面の座標化に Hughes–Piper GTM 6 第 VI 章（定理番号は未確認）、高次元の主張は「PG(d,q) は自動的に…」という言い方を「公理的に定めた 3 次元以上の射影空間は…」に直し典拠を付記、既知の平面の位数の文は誤検出
+- 07-combinatorics/04-designs-matroids/02-matroids/02-duality-greedy.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：サイト内の証明への参照 1 件、典拠の付記 3 件、誤検出 1 件。余木マトロイドの閉路が結合であることに短い証明を追加、マッチングマトロイドに Edmonds–Fulkerson（1965。主張の所在は未確認）、2 元マトロイドの特徴づけに Tutte（1958）、劣モジュラ関数の最小化に GLS（1981）・Schrijver（2000）・Iwata–Fleischer–Fujishige（2001）。ホイットニーの文は既に参照あり（誤検出）
+- 07-combinatorics/04-designs-matroids/02-matroids/01-matroid-axioms.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件。無限マトロイドの公理系に Bruhn–Diestel–Kriesell–Pendavingh–Wollan（2013）
+- 07-combinatorics/05-algebraic-combinatorics/01-spectral/02-laplacian-matrix-tree.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：サイト内の証明への参照 1 件、典拠の付記 2 件。有向グラフの行列木定理に Bondy–Murty GTM 244 演習 20.4.6、フィードラーの不等式に Fiedler（1973）、チーガーの不等式を \see{graph:cheeger-inequality} に
+- 07-combinatorics/05-algebraic-combinatorics/02-tableaux/02-hook-length.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 2 件、サイト内の証明への参照 1 件、典拠未確認の明記 1 件。シフト形のフック長公式に Thrall（1952）、フック内容公式に Stanley EC2（章・節は未確認）、ワイルの次元公式を \see{lalg:weyl-dimension-formula} に（書き直しの典拠は未確認と明記）
+- 07-combinatorics/06-discrete-geometry/01-convex-sets/02-faces-polarity.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：サイト内の証明への参照 1 件、誤り・誤解を招く記述の修正 1 件。クレイン–ミルマンの定理を \see{fa:krein-milman} に。表記「クライン」を「クレイン」に直し（索引語も）、使う道具を「分離定理とツォルンの補題」と正確にした
+- 07-combinatorics/06-discrete-geometry/02-polytopes/02-simple-cyclic.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠の付記 1 件、誤検出 3 件。シュタイニッツの定理に Brøndsted GTM 90 定理 15.6・演習 15.2 と Bondy–Murty GTM 244 §10.4 の演習の注（Steinitz 1922）。ほかの 3 件は既に典拠あり（誤検出）
+- 05-geometry-topology/01-general-topology/02-constructions/03-order-topology.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：本サイト内の証明への \see に置換
+- 05-geometry-topology/01-general-topology/03-function-spaces/04-stone-weierstrass.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Rudin『Fourier Analysis on Groups』付録 A14 を典拠に追加
+- 05-geometry-topology/01-general-topology/03-function-spaces/05-ascoli-general.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：一様同等連続とした誤りを訂正し、Kelley 第 7 章 定理 17・18 を典拠に追加
+- 05-geometry-topology/01-general-topology/04-properties/02-compactness.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：ZF のモデルの記述を訂正し \see と Blass 1977 を追加
+- 05-geometry-topology/01-general-topology/05-advanced-properties/01-stone-duality.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：本サイト内の証明への \see に置換
+- 05-geometry-topology/01-general-topology/05-advanced-properties/06-beta-n.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Parovičenko 1963・van Mill 1984 を典拠に追加
+- 05-geometry-topology/01-general-topology/05-advanced-properties/09-michael-selection.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Michael 1956 を典拠に追加
+- 05-geometry-topology/01-general-topology/06-metric-spaces/11-hyperspaces.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Garner 2020 を典拠に追加
+- 05-geometry-topology/01-general-topology/07-uniform-spaces/04-dieudonne-completion.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Gillman–Jerison 5.12 を典拠に追加、残りは未確認と明記
+- 05-geometry-topology/01-general-topology/08-counterexamples/03-tychonoff-plank.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Bourbaki 位相 第 IX 章 §4 演習 5 を典拠に追加
+- 05-geometry-topology/01-general-topology/09-continua/02-cut-points.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：典拠は未確認と明記
+- 05-geometry-topology/02-algebraic-topology/01-homotopy/03-van-kampen.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件：Brown 1967 を典拠に追加、1 件は未確認と明記
+- 05-geometry-topology/02-algebraic-topology/01-homotopy/04-homotopy-groups.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：本サイト内の計算への \see に置換
+- 05-geometry-topology/02-algebraic-topology/01-homotopy/05-fibrations.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件：Whitehead GTM 61 付録 A §1 と \see を追加、1 件は未確認と明記
+- 05-geometry-topology/02-algebraic-topology/01-homotopy/06-hurewicz-whitehead.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：4 件：\see 1、Whitehead GTM 61 の定理番号 2、Quillen 1967（箇所は未確認）1
+- 05-geometry-topology/02-algebraic-topology/02-homology/11-sphere-maps.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件：Bott–Tu 演習 17.23、Hirsch 第 7 章 §2 演習 4 を典拠に追加
+- 05-geometry-topology/02-algebraic-topology/02-homology/12-axioms.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件：Whitehead GTM 61 第 XII 章、Brown 1962・G. W. Whitehead 1962 を典拠に追加
+- 05-geometry-topology/02-algebraic-topology/02-homology/14-kunneth.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：典拠は未確認と明記
+- 05-geometry-topology/02-algebraic-topology/02-homology/16-cohomology-infinite.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：典拠は未確認と明記
+- 05-geometry-topology/02-algebraic-topology/03-cohomology/01-singular-cohomology.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件：Matoušek 2003 と \see を追加、1 件は未確認と明記
+- 05-geometry-topology/02-algebraic-topology/03-cohomology/02-cup-product.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：本サイト内の証明への \see に置換
+- 05-geometry-topology/02-algebraic-topology/03-cohomology/03-cech-comparison.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：3 件：Bott–Tu 補題 10.4.2・Borsuk 1948 を典拠に追加、1 件は未確認と明記
+- 05-geometry-topology/02-algebraic-topology/03-cohomology/04-counterexamples.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件：de Smit 1992 を典拠に追加、残りは未確認と明記
+- 05-geometry-topology/02-algebraic-topology/03-cohomology/05-orientation.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：典拠は未確認と明記
+- 05-geometry-topology/02-algebraic-topology/03-cohomology/06-poincare-duality.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：3 件：\see を追加、Thom 1954 ほかは未確認と明記
+- 05-geometry-topology/02-algebraic-topology/04-spectral-sequences/02-e2-term.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Whitehead GTM 61 第 XIII 章 定理 4.9 を典拠に追加
+- 05-geometry-topology/02-algebraic-topology/04-spectral-sequences/04-computations.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件：Whitehead GTM 61 付録 A §1・第 VII 章 系 1.21 を典拠に追加
+- 05-geometry-topology/02-algebraic-topology/04-spectral-sequences/05-pi4-s3.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件：Whitehead GTM 61 第 XII 章 系 2.7 を典拠に追加、1 件は未確認と明記
+- 05-geometry-topology/02-algebraic-topology/06-cohomology-operations/01-eilenberg-maclane.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：n≥3 を n≥2 に訂正し、\see と Serre 1953 を追加
+- 05-geometry-topology/02-algebraic-topology/06-cohomology-operations/05-applications.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Whitehead GTM 61 第 XI 章 定理 2.5 を典拠に追加
+- 05-geometry-topology/02-algebraic-topology/06-cohomology-operations/07-nonorientable-sphere-maps.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件：Massey GTM 70 第 IX 章 §4 を典拠に追加、1 件は未確認と明記
+- 05-geometry-topology/02-algebraic-topology/08-duality-lens-spaces/02-alexander-applications.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：典拠は未確認と明記
+- 05-geometry-topology/02-algebraic-topology/08-duality-lens-spaces/03-lens-cells.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Brown GTM 87 第 VI 章 定理 9.5 を典拠に追加
+- 05-geometry-topology/02-algebraic-topology/08-duality-lens-spaces/04-lens-cohomology.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：3 件：p が偶数の場合の誤りを訂正、整数係数は \ref に置換、1 件は未確認と明記
+- 05-geometry-topology/02-algebraic-topology/08-duality-lens-spaces/05-lens-degree.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：典拠は未確認と明記
+- 05-geometry-topology/02-algebraic-topology/08-duality-lens-spaces/06-lens-homotopy-classification.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：典拠は未確認と明記
+- 05-geometry-topology/02-algebraic-topology/08-duality-lens-spaces/07-lens-torsion.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件：Cohen GTM 10 §29–30 を追加、チーガー–ミュラーの定理の次元の記述を訂正し Cheeger 1979・Müller 1978 を追加
+- 05-geometry-topology/02-algebraic-topology/09-rational-homotopy/03-eilenberg-maclane.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：典拠は未確認と明記
+- 05-geometry-topology/02-algebraic-topology/09-rational-homotopy/04-hurewicz-whitehead.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Serre 1953（Ann. of Math. 58）を典拠に追加
+- 05-geometry-topology/02-algebraic-topology/09-rational-homotopy/05-spheres.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Toda 1962 を典拠に追加
+- 05-geometry-topology/02-algebraic-topology/09-rational-homotopy/06-sullivan-algebras.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件：典拠は未確認と明記（FHT GTM 205 に言及）
+- 05-geometry-topology/02-algebraic-topology/09-rational-homotopy/07-formality.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Bousfield–Gugenheim 1976 を典拠に追加
+- 05-geometry-topology/03-algebraic-geometry/01-varieties/03-projective-varieties.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：典拠は未確認と明記
+- 05-geometry-topology/03-algebraic-geometry/01-varieties/04-dimension.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件：Hartshorne 第 III 章 演習 4.9 と Hartshorne 1962 を追加、もう 1 件は \see 2 つに置換
+- 05-geometry-topology/03-algebraic-geometry/01-varieties/05-rational-maps.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（見出し）：Hartshorne 第 IV 章 例 2.5.5・第 V 章 注意 6.2.1 を典拠に追加、未確認の部分を明記
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/03-properties.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：EGA IV（Publ. Math. IHÉS 28）§8 を典拠に追加
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/06-proj.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Hartshorne 第 II 章 命題 7.10 (b) を追加、一般の場合は未確認と明記
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/07-divisors.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Hartshorne 付録 B §5 を典拠に追加
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/08-cohomology.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件：Grauert–Fritzsche GTM 38 第 VI 章 定理 5.2、Hartshorne 付録 B 定理 2.1 を典拠に追加
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/09-riemann-roch.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：4 件：Hartshorne 付録 B §5・付録 A 定理 4.1・第 II 章 例 6.10.1・第 IV 章 例 1.3.5、Tate・Weil・Neukirch 第 III 章 §3 を典拠に追加
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/17-gluing-sheaves.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：SGA 1 を挙げ、該当箇所は未確認と明記
+- 05-geometry-topology/03-algebraic-geometry/03-morphisms-differentials/03-flat-morphisms.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Hartshorne 第 III 章 補題 10.3A・演習 10.9 を典拠に追加
+- 05-geometry-topology/03-algebraic-geometry/04-duality-surfaces/02-dualizing-sheaf.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Hartshorne 第 III 章 定理 7.1・命題 7.5 を確認して明記
+- 05-geometry-topology/03-algebraic-geometry/04-duality-surfaces/03-curves-duality.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：曲線の場合は Hartshorne 第 IV 章 命題 2.3、高次元は未確認と明記
+- 05-geometry-topology/03-algebraic-geometry/05-grassmannians-proj/03-serre-correspondence.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：典拠は未確認と明記
+- 05-geometry-topology/03-algebraic-geometry/05-grassmannians-proj/06-plucker.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：典拠は未確認と明記
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/01-basics.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件：Kelley 第 4 章 問題 L、Hirsch 第 2 章 定理 2.14 を追加、未確認の部分を明記
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/03-schoenflies.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Moise GTM 47 第 9 節 定理 6 を典拠に追加
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/05-plane-graphs.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Diestel 第 5 版 命題 4.2.6 と \see を追加
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/08-classification-surfaces.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Massey GTM 56 第 1 章 定理 10.1 を典拠に追加
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/10-exercises.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：典拠は未確認と明記
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/04-integration-stokes.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：本サイトでは厳密に証明していないと明記
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/06-flows-lie-derivative.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Warner 命題 2.25 (d) を追加、残りは未確認と明記
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/09-smooth-structures.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Moise GTM 47 第 35・36 節を追加、残りは未確認と明記
+- 05-geometry-topology/04-manifolds/03-fiber-bundles/02-principal-bundles.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Husemoller 第 3 版 第 4 章 §11・定理 12.2・12.4 を典拠に追加
+- 05-geometry-topology/04-manifolds/03-fiber-bundles/04-reduction.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件：Borel–Serre 1953（Wells GTM 65 で確認）、Husemoller 第 6 章 定理 2.3 を典拠に追加
+- 05-geometry-topology/04-manifolds/04-de-rham/02-smooth-singular.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Brown GTM 87 第 I 章 命題 0.3・0.7 を典拠に追加
+- 05-geometry-topology/04-manifolds/04-de-rham/05-products.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：「本サイト未収録」を \see に置換、もう一つの主張は未確認と明記
+- 05-geometry-topology/04-manifolds/05-transversality/01-transversality.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Hirsch 第 3 章 定理 2.1 を典拠に追加
+- 05-geometry-topology/04-manifolds/05-transversality/04-mod2-degree.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Hirsch 第 5 章 定理 1.6 (a) を追加、ホモロジーとの一致は未確認と明記
+- 05-geometry-topology/04-manifolds/05-transversality/06-intersection-numbers.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：典拠は未確認と明記
+- 05-geometry-topology/04-manifolds/06-morse-theory/05-applications.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：該当箇所は未確認と明記
+- 05-geometry-topology/05-differential-geometry/04-symplectic/03-darboux.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Gromov 1985 を典拠に追加
+- 05-geometry-topology/05-differential-geometry/06-connections-chern-weil/03-chern-weil.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：典拠は未確認と明記
+- 05-geometry-topology/05-differential-geometry/06-connections-chern-weil/04-chern-forms.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件：典拠は未確認と明記、\see を追加
+- 05-geometry-topology/05-differential-geometry/06-connections-chern-weil/06-flat-holonomy.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Chern–Simons 1974 を典拠に追加
+- 05-geometry-topology/05-differential-geometry/07-symmetric-spaces/01-locally-symmetric.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Lee GTM 176 第 2 版 定理 12.6・系 12.7 を典拠に追加
+- 05-geometry-topology/05-differential-geometry/07-symmetric-spaces/05-compact-examples.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：3 件：Lee 定理 12.34・問題 8-13 を追加、残りは未確認と明記
+- 05-geometry-topology/05-differential-geometry/07-symmetric-spaces/06-duality.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件：典拠は未確認と明記
+- 05-geometry-topology/05-differential-geometry/08-minimal-surfaces/05-examples.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：典拠は未確認と明記
+- 05-geometry-topology/06-lie-groups/01-topological-groups/01-topological-groups.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：本サイト内の証明への \see に置換
+- 05-geometry-topology/06-lie-groups/01-topological-groups/03-categorical-viewpoint.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件：Warner 定理 3.27・3.28 を追加、ポントリャーギン双対性は \see に置換
+- 05-geometry-topology/06-lie-groups/02-lie-groups/02-lie-algebras.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Warner 定理 3.27・3.28 を典拠に追加
+- 05-geometry-topology/06-lie-groups/02-lie-groups/03-exponential.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：本サイト内の証明への \see に置換
+- 05-geometry-topology/06-lie-groups/02-lie-groups/05-homogeneous-spaces.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Sharpe GTM 166 を典拠に追加
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/01-compact-lie-groups.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（2 文）：典拠は未確認と明記
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/05-roots.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件：Warner 定理 3.27 による証明の概略を追加、1 件は未確認と明記
+- 05-geometry-topology/07-low-dimensional-topology/01-knots/01-diagrams.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Polyak 2010 を典拠に追加
+- 05-geometry-topology/07-low-dimensional-topology/01-knots/02-colorings-linking.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Gauss 1833（Crowell–Fox の文献表で確認）を追加、内容は未確認と明記
+- 05-geometry-topology/07-low-dimensional-topology/01-knots/04-alexander.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件：1 件は未確認と明記、1 件は \ref と \see に置換
+- 05-geometry-topology/07-low-dimensional-topology/01-knots/05-jones.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Kauffman・Murasugi・Thistlethwaite 1987 を典拠に追加
+- 05-geometry-topology/07-low-dimensional-topology/02-three-manifolds/02-mapping-class-group.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Dehn 1938・Lickorish 1964 を典拠に追加
+- 05-geometry-topology/07-low-dimensional-topology/02-three-manifolds/03-heegaard.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Reidemeister 1933・Singer 1933・Waldhausen 1968 を典拠に追加し、ヴァルトハウゼンの定理の述べ方を正確にした
+- 05-geometry-topology/07-low-dimensional-topology/02-three-manifolds/04-dehn-surgery.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：典拠は未確認と明記
+- 05-geometry-topology/07-low-dimensional-topology/02-three-manifolds/05-lens-spaces.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Milnor 1966 を挙げ、箇所は未確認と明記
+- 05-geometry-topology/07-low-dimensional-topology/02-three-manifolds/06-poincare-sphere.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Milnor 1975 を挙げ、箇所は未確認と明記
+- 05-geometry-topology/07-low-dimensional-topology/03-seifert-surfaces/02-knot-genus.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Schubert 1949 の書誌を zbMATH で確認して補った
+- 05-geometry-topology/07-low-dimensional-topology/03-seifert-surfaces/03-seifert-matrix.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Trotter 1973 の内容を zbMATH の書評に合わせて正確にし、未確認の部分を明記
+- 05-geometry-topology/07-low-dimensional-topology/03-seifert-surfaces/04-alexander-seifert.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：典拠は未確認と明記
+- 05-geometry-topology/07-low-dimensional-topology/03-seifert-surfaces/05-knot-signature.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Gordon–Litherland 1978 の書誌を zbMATH で確認して補った
+- 05-geometry-topology/07-low-dimensional-topology/03-seifert-surfaces/06-slice-knots.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件：Casson–Gordon 1978 と \see を追加
