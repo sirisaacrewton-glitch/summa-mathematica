@@ -7120,3 +7120,14 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 06-applied-mathematics/06-social-sciences/02-power/06-regimes.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（単調比較静学にトプキス 1978 を zbMATH の書評で確認して明記）
 - 06-applied-mathematics/06-social-sciences/03-ethics-systems/02-leximin.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（d'Aspremont–Gevers 1977 の書誌を zbMATH で確認して明記）
 - 06-applied-mathematics/06-social-sciences/03-ethics-systems/03-cake-cutting.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（不正確さの訂正：Even–Paz 1984 が数えるのは切る回数で $O(n\log n)$ であることを zbMATH の書評で確認、シュペルナーの補題による羨望のない分割に Su 1999（Simmons の証明の紹介）を明記）
+- 06-applied-mathematics/08-numerical-analysis/03-approximation-quadrature/01-interpolation.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（重心公式の安定性に Berrut–Trefethen 2004 と Higham 2004 を zbMATH で確認して明記）
+- 06-applied-mathematics/08-numerical-analysis/03-approximation-quadrature/03-splines.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（B スプラインと CAD の記述に「典拠は未確認」を明記。区分 3 次エルミート補間の誤差 $h^{4}/384$ は計算で確かめた（変更なし））
+- 06-applied-mathematics/08-numerical-analysis/03-approximation-quadrature/07-exercises.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（DFT の固有値の重複度を $N$ を 4 で割った余りごとの式で明記し、$4\le N\le40$ で数値計算により確かめた、一般の証明の典拠は未確認と明記）
+- 06-applied-mathematics/08-numerical-analysis/04-ode-numerics/02-runge-kutta.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（ガウス型の陰的ルンゲ–クッタ法にブッチャー 1964 を zbMATH の書評で確認、根付き木の理論にブッチャー 1963 の書誌を明記）
+- 06-applied-mathematics/08-numerical-analysis/04-ode-numerics/05-exercises.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（零安定な陽的 $k$ 段法の次数の上界にダールキスト 1956 の書誌を zbMATH で確認して明記）
+- 06-applied-mathematics/08-numerical-analysis/05-finite-elements/03-one-dimensional.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（節点での超収束に Douglas–Dupont 1974 の書誌を zbMATH で確認して明記（本文は未確認と明記）、「知られている」を外した）
+- 06-applied-mathematics/09-optimization/02-convex-optimization/02-kkt.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（マンガサリアン–フロモヴィッツの制約想定に原論文 1967 の書誌を zbMATH で確認して明記）
+- 06-applied-mathematics/09-optimization/02-convex-optimization/04-exercises.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（並列ガウス通信路の注水定理に Cover–Thomas 第 2 版を挙げた（章・節は未確認）、「知られている」を外した）
+- 06-applied-mathematics/09-optimization/04-optimal-control/07-bang-bang.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（バンバン原理に LaSalle 1960 を zbMATH の書評で確認して明記）
+- 06-applied-mathematics/09-optimization/04-optimal-control/08-exercises.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（フィリッポフ型の存在定理にフィリッポフ 1962 の書誌を zbMATH で確認して明記）
+- 02-algebra/04-associative-rings/04-morita-quivers/04-basic-algebras.html ― 2026-12-23 ― 典拠の点検：補足の確認：ページ冒頭の出典注にあった非公開の書庫名の言及を外した（公開リポジトリの規則による。内容の変更なし）
