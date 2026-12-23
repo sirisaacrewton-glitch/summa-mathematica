@@ -7905,3 +7905,8 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 05-geometry-topology/02-algebraic-topology/10-fixed-point-theory/01-lefschetz-number.html ― 2026-12-23 ― 問題と解答の点検：修正 1 件（トーラスの入れ替え写像の問題文が「L(s)≠0 と矛盾しない」と書いていたが L(s)=0 なので、不動点定理と矛盾しないことを確かめる形に直した）
 - 05-geometry-topology/04-manifolds/01-topological-manifolds/10-exercises.html ― 2026-12-23 ― 問題と解答の点検：修正 2 件（解答中の誤字「頂点点の数」を「頂点の類の数」に 2 か所直した。7 頂点のトーラスと 6 頂点の射影平面の三角形分割は計算機で再確認）
 - 05-geometry-topology/01-general-topology/05-advanced-properties/06-beta-n.html ― 2026-12-23 ― 問題と解答の点検：修正 1 件（可分空間の濃度の問題の解答に、βN の濃度 2^c（top:beta-n-cardinality）で上界が達成されることを補った）
+- 01-foundations/06-category-theory/03-monads/03-beck.html ― 2026-12-23 ― 問題と解答の点検：修正 1 件（可縮な対の問題で、余等化子を通る分解の根拠の等式を d₁t∘d₀=d₁t∘d₁ に訂正）
+- 04-analysis/07-functional-analysis/06-operator-algebras/02-cstar-algebras.html ― 2026-12-23 ― 問題と解答の点検：修正 1 件（fa:prob-cs-l1-not-cstar の添字の置き換えを j=n+k に訂正）
+- 06-applied-mathematics/04-mathematical-economics/01-markets/03-producer.html ― 2026-12-23 ― 問題と解答の点検：修正 1 件（econ:prob-pr-quadratic-cost の問題文で「回収できない」と「生産しなければ 0 にできる」が矛盾していたのを、埋没する場合と避けられる場合に分けて明記し、解答に前者の理由を補った）
+- 06-applied-mathematics/06-social-sciences/02-power/06-regimes.html ― 2026-12-23 ― 問題と解答の点検：修正 1 件（soc:prob-rg-expert-number の二項分布の数値 0.896→0.898、0.901→0.903）
+- 07-combinatorics/06-discrete-geometry/03-face-numbers/03-exercises.html ― 2026-12-23 ― 問題と解答の点検：修正 2 件（単体的 3・4 多面体の解答で、係数と $h_{i}$ の添字の対応が定義と逆になっていたのを訂正）
