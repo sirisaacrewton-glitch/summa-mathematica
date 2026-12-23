@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ギブス・サンプラー | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/07-mcmc/04-gibbs-sampler.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ギブス・サンプラー {#stat:page-gibbs-sampler keywords="Gibbs sampler on a product space with densities, full conditional distributions, the block update kernel as a Metropolis-Hastings kernel with acceptance probability one, reference measure concentrated on the fiber v' = v, random scan, systematic scan and symmetric scan, reversibility and invariance, idempotence of a block update, Metropolis-within-Gibbs with conditionally reversible kernels, failure of irreducibility on disconnected supports, bivariate normal Gibbs sampler and the autoregressive marginal chain with coefficient r^2, semi-conjugate normal model with unknown mean and precision"}
+
+多変数の分布から直接引くのが難しくても、他の変数を固定した条件付き分布（**完全条件付き分布**）から引くのは易しいことが多い。**ギブス・サンプラー**は、変数の組を一つずつ、完全条件付き分布から引き直す。有限の状態空間では、無作為に座標を選ぶ版が可逆であることを \ref{stat:gibbs-sampler} で直接示した。このページでは、$\mathbb{R}^{d}$ のような一般の積空間で、一つの組の引き直しが**採択確率がつねに $1$ の MH 法**であることを \ref{stat:mh-reversibility} から導き、走査の順序（無作為・順番・往復）ごとの定常性と可逆性を整理する。最後に、2 次元正規分布での収束の遅さを正確に計算し、ベイズ統計（\ref{stat:page-bayes-theorem}）の半共役な正規モデルへの適用を見る。
+
+## 記法と定義の確認 {#stat:sec-gb-notation}
+
+::: notation
+- マルコフ核・可逆性・合成は \ref{stat:kernel-integration}, \ref{stat:kernel-operations}, \ref{stat:kernel-reversibility}, \ref{stat:reversibility-properties}。MH 核と可逆性は \ref{stat:mh-kernel}, \ref{stat:mh-reversibility}。
+- 有限の状態空間のギブス・サンプラーは \ref{stat:gibbs-sampler}、事後分布は \ref{stat:prior-posterior}、正規平均の事後分布は \ref{stat:normal-normal}、多次元正規分布の線形変換は \ref{prb:multivariate-normal-properties}。
+- 積測度とトネリの定理は \ref{meas:product-measure}, \ref{meas:tonelli}。
+- このページでは状態空間を $E=U\times V$ と二つの組に分けて書く。$(U,\mathcal{U},\lambda_{U})$, $(V,\mathcal{V},\lambda_{V})$ は σ-有限な測度空間で、$\pi$ は $\lambda_{U}\otimes\lambda_{V}$ についての確率密度である。$d$ 個の組 $E=E_{1}\times\dots\times E_{d}$ の第 $c$ 組を更新するときは、$U=E_{c}$, $V=\prod_{c'\ne c}E_{c'}$ とみる（座標の並べ替えは可測な全単射で、参照測度を保つ）。
+- 体系は $\ZFC$。**選択公理**：このページでは使わない。
+:::
+
+## 完全条件付き分布と組の更新 {#stat:sec-gb-block}
+
+::: definition 完全条件付き分布とギブスの更新核 {#stat:gibbs-block-kernel keywords="marginal density pi_V(v) = int pi(u, v) lambda_U(du); full conditional density pi(u | v) = pi(u, v)/pi_V(v) for 0 < pi_V(v) < infinity; Gibbs update of the U-block G_U((u, v), A) = int 1_A(u', v) pi(u' | v) lambda_U(du'), and the identity on the null set N of bad v" index="完全条件付き分布|かんぜんじょうけんつきぶんぷ, ギブスの更新核|ぎぶすのこうしんかく, 周辺密度|しゅうへんみつど"}
+$\pi_{V}(v)\defeq\int_{U}\pi(u,v)\,\lambda_{U}(du)$（**周辺密度**。トネリの定理から可測）とし、$N\defeq\{v:\pi_{V}(v)=0\text{ または }\pi_{V}(v)=\infty\}$ とおく。$v\notin N$ について
+$$
+\pi(u\mid v)\defeq\frac{\pi(u,v)}{\pi_{V}(v)}
+$$
+を（$U$ の）**完全条件付き分布**の密度という。$U$ の組を引き直す**ギブスの更新核**を
+$$
+G_{U}((u,v),A)\defeq\begin{cases}\displaystyle\int_{U}\mathbf{1}_{A}(u',v)\,\pi(u'\mid v)\,\lambda_{U}(du')&v\notin N,\\\mathbf{1}_{A}(u,v)&v\in N\end{cases}
+$$
+で定める。$V$ の組の更新核 $G_{V}$ も同様に定める。
+:::
+
+::: intuition
+$G_{U}$ は「$v$ をそのままにして、$u$ だけを、$v$ を知ったときの $u$ の条件付き分布から新しく引く」操作である。今の $u$ の値は次の $u$ に影響しない。
+:::
+
+::: lemma 更新核の基本性質 {#stat:gibbs-block-basic keywords="G_U is a Markov kernel, G_U((u, v), .) is concentrated on U x {v}, pi(U x N) = 0, and G_U G_U = G_U" index="更新核の冪等性|こうしんかくのべきとうせい"}
+1. $G_{U}$ は $E$ 上のマルコフ核で、$G_{U}((u,v),U\times\{v\})=1$。
+2. $\pi(U\times N)=0$。
+3. $G_{U}G_{U}=G_{U}$。
+:::
+
+::: proof
+**1.** $v\notin N$ なら $\int\pi(u'\mid v)\lambda_{U}(du')=1$ なので確率測度である。可測性は、$(u,v,u')\mapsto\mathbf{1}_{A}(u',v)\pi(u'\mid v)\mathbf{1}_{N^{c}}(v)$ が可測で、トネリの定理から $u'$ で積分した関数が $(u,v)$ について可測であること、および $N$ が可測であることから従う。$\mathbf{1}_{U\times\{v\}}(u',v)=1$ なので後半も成り立つ。
+
+**2.** $\pi(U\times N)=\int_{N}\pi_{V}\,d\lambda_{V}$ である。$\pi_{V}=0$ の部分の積分は $0$ である。$\int\pi_{V}\,d\lambda_{V}=1<\infty$ なので $\lambda_{V}(\{\pi_{V}=\infty\})=0$ で、その部分の積分も $0$ である。
+
+**3.** $v\notin N$ なら、$G_{U}((u,v),\cdot)$ は $u$ によらない分布 $m_{v}\otimes\delta_{v}$（$m_{v}$ は密度 $\pi(\cdot\mid v)$ の分布）である。$G_{U}G_{U}((u,v),A)=\int G_{U}((u',v),A)\,m_{v}(du')=\int G_{U}((u,v),A)\,m_{v}(du')=G_{U}((u,v),A)$ となる。$v\in N$ なら両辺とも $\mathbf{1}_{A}(u,v)$ である。
+:::
+
+::: theorem ギブスの更新は採択確率 1 の MH 法 {#stat:gibbs-as-mh keywords="the Gibbs block update G_U equals the Metropolis-Hastings kernel with proposal G_U, reference measure rho(C) = int lambda_V(dv) int int 1_C((u, v), (u', v)) lambda_U(du) lambda_U(du'), and density h = pi(u, v) pi(u', v)/pi_V(v); the acceptance probability is 1 almost surely, so G_U is pi-reversible and pi-invariant" index="ギブス・サンプラーの可逆性|ぎぶすさんぷらーのかぎゃくせい" refname="ギブスの更新は採択確率 1 の MH 法"}
+提案核を $Q\defeq G_{U}$ とし、
+$$
+\rho(C)\defeq\int_{V}\lambda_{V}(dv)\int_{U}\int_{U}\mathbf{1}_{C}\bigl((u,v),(u',v)\bigr)\,\lambda_{U}(du)\,\lambda_{U}(du'),\qquad h\bigl((u,v),(u',v')\bigr)\defeq\frac{\pi(u,v)\pi(u',v)}{\pi_{V}(v)}\mathbf{1}_{N^{c}}(v)
+$$
+とおく。
+1. $\rho$ は $E\times E$ 上の対称な測度で、$\pi\otimes G_{U}=h\rho$。
+2. すべての $x\in E$ について、$G_{U}(x,\cdot)$-a.e. の $y$ で採択確率は $\alpha(x,y)=1$ である。したがって MH 核は $G_{U}$ 自身に等しい。
+3. $G_{U}$ は $\pi$ について可逆で、$\pi G_{U}=\pi$。
+:::
+
+::: intuition
+完全条件付き分布から引いた候補は、MH 法の目で見ると、行きの流量 $\pi(u,v)\pi(u'\mid v)$ と帰りの流量 $\pi(u',v)\pi(u\mid v)$ がちょうど等しい。だから受け入れの判定は不要で、候補をいつも受け入れてよい。
+:::
+
+::: proof
+**Step 1（$\rho$ は対称な測度）.** 【主張：$\rho\circ s^{-1}=\rho$】$\rho$ は、写像 $j(u,u',v)\defeq((u,v),(u',v))$ による $\lambda_{U}\otimes\lambda_{U}\otimes\lambda_{V}$ の像である（トネリの定理で反復積分が積測度の積分になる）ので測度である。$s\circ j(u,u',v)=j(u',u,v)$ で、$u$ と $u'$ を入れ替える写像は $\lambda_{U}\otimes\lambda_{U}\otimes\lambda_{V}$ を保つ（長方形で値が等しく、\ref{meas:product-measure} の一意性）。よって \ref{stat:image-measure-integral} から $\rho\circ s^{-1}=\rho$ である。
+
+**Step 2（密度）.** 【主張：$(\pi\otimes G_{U})(C)=\int_{C}h\,d\rho$】\ref{stat:gibbs-block-basic.2} から $U\times N$ の上の寄与は $0$ である。$v\notin N$ の部分では \ref{stat:kernel-integration.3} とトネリの定理から
+$$
+(\pi\otimes G_{U})(C)=\int_{N^{c}}\lambda_{V}(dv)\int_{U}\int_{U}\mathbf{1}_{C}\bigl((u,v),(u',v)\bigr)\pi(u,v)\frac{\pi(u',v)}{\pi_{V}(v)}\,\lambda_{U}(du')\,\lambda_{U}(du)
+$$
+で、これは $\int_{C}h\,d\rho$ を $\rho$ の定義に沿って書いたものである。1 が示された。
+
+**Step 3（2）.** 【主張：$\alpha=1$ が $G_{U}(x,\cdot)$-a.e. で成り立つ】$x=(u,v)$ とする。$G_{U}(x,\cdot)$ は $U\times\{v\}$ に集中するので、$y=(u',v)$ の形の点だけを見ればよい。そのとき $h(x,y)=\frac{\pi(u,v)\pi(u',v)}{\pi_{V}(v)}\mathbf{1}_{N^{c}}(v)=h(y,x)$ なので、$h(x,y)>0$ なら $\alpha(x,y)=\min(1,1)=1$、$h(x,y)=0$ なら定義から $\alpha(x,y)=1$ である。よって棄却確率は $r(x)=1-\int\alpha\,dG_{U}(x,\cdot)=0$ で、MH 核は $P(x,A)=\int_{A}1\,G_{U}(x,dy)=G_{U}(x,A)$ となる。
+
+**Step 4（3）.** 1・2 と \ref{stat:mh-reversibility.3} から従う。
+
+::: hypcheck
+- **完全条件付き分布から正確に引くこと**：Step 3 で $h(x,y)=h(y,x)$ になることに使った。近似的な条件付き分布から引くなら、その比を採択確率に入れる必要がある（下の \ref{stat:metropolis-within-gibbs} を参照）。
+- **$N$ の上での定義**：\ref{stat:gibbs-block-basic.2} から $\pi$ にとって零集合なので、どう定めても Step 2 の等式は変わらない。
+- **$\lambda_{U}$, $\lambda_{V}$ の σ-有限性**：Step 1・2 でトネリの定理と積測度の一意性を使うのに使った。
+:::
+:::
+
+## 走査の順序 {#stat:sec-gb-scans}
+
+::: theorem 走査の順序と定常性 {#stat:gibbs-scans keywords="for blocks c = 1..d with Gibbs updates G_c: random scan (1/d) sum G_c is pi-reversible; systematic scan G_1 G_2 ... G_d is pi-invariant but in general not reversible; symmetric scan G_1 ... G_{d-1} G_d G_{d-1} ... G_1 is pi-reversible" index="無作為走査|むさくいそうさ, 順番走査|じゅんばんそうさ, 往復走査|おうふくそうさ"}
+$E=E_{1}\times\dots\times E_{d}$ とし、第 $c$ 組のギブスの更新核を $G_{c}$ とする。
+1. （無作為走査）$\frac1d\sum_{c=1}^{d}G_{c}$ は $\pi$ について可逆である。
+2. （順番走査）$G_{1}G_{2}\cdots G_{d}$ は $\pi$ を保つ。
+3. （往復走査）$G_{1}\cdots G_{d-1}G_{d}G_{d-1}\cdots G_{1}$ は $\pi$ について可逆である。
+:::
+
+::: intuition
+どの組の更新も $\pi$ を保つので、くじで選んでも順番に並べても $\pi$ は保たれる。可逆性まで欲しいときは、くじで選ぶか、行って帰る左右対称な順にする。
+:::
+
+::: proof
+各 $G_{c}$ は \ref{stat:gibbs-as-mh.3} から $\pi$ について可逆である。1 は \ref{stat:reversibility-properties.5}（混合）を繰り返し使えばよい（$\frac1d\sum_{c\le d}G_{c}=\frac{d-1}{d}\cdot\frac1{d-1}\sum_{c<d}G_{c}+\frac1dG_{d}$ と書いて帰納法）。2 は \ref{stat:reversibility-properties.4} を繰り返し使う。3 は $d$ についての帰納法で示す：$d=1$ なら $G_{1}$ そのもので可逆である。$M\defeq G_{2}\cdots G_{d}\cdots G_{2}$ が可逆なら、3 の核は $G_{1}MG_{1}$ で、\ref{stat:reversibility-properties.5} から可逆である。
+:::
+
+::: counterexample 順番走査は可逆とは限らない {#stat:systematic-scan-not-reversible}
+$E=\{0,1\}^{2}$、$\pi$ を $\pi(0,0)=\pi(1,1)=\frac13$, $\pi(0,1)=\pi(1,0)=\frac16$ とする。第 1 座標の更新は、第 2 座標 $v$ を固定して $u$ を $\pi(u\mid v)$ から引き、$\pi(u\mid v)=\frac23$（$u=v$）、$\frac13$（$u\ne v$）である。第 2 座標の更新も同じ形である。$K\defeq G_{1}G_{2}$ について
+$$
+\pi(0,1)K((0,1),(0,0))=\frac16\cdot\pi(0\mid1)\pi(0\mid0)=\frac16\cdot\frac13\cdot\frac23=\frac1{27}
+$$
+である（$G_{1}$ で $(0,1)\to(0,1)$、$G_{2}$ で $(0,1)\to(0,0)$）。一方 $(0,0)$ から $(0,1)$ へは、$G_{1}$ で $(0,0)\to(0,0)$（確率 $\frac23$）、$G_{2}$ で $(0,0)\to(0,1)$（確率 $\pi(1\mid0)=\frac13$）の一通りなので、$\pi(0,0)K((0,0),(0,1))=\frac13\cdot\frac23\cdot\frac13=\frac2{27}$ である。$\frac1{27}\ne\frac2{27}$ なので $K$ は $\pi$ について可逆でない。
+:::
+
+::: proposition 条件付きで可逆な核による組の更新 {#stat:metropolis-within-gibbs keywords="Metropolis-within-Gibbs: if k is a Markov kernel from U x V to U such that for each v outside N the kernel k_v = k(., v; .) on U is reversible with respect to the full conditional pi(. | v), then K((u, v), A) = int 1_A(u', v) k_v(u, du') (identity on N) is pi-reversible" index="ギブス内メトロポリス法|ぎぶすないめとろぽりすほう"}
+$k$ を $U\times V$ から $U$ へのマルコフ核とし、$k_{v}(u,\cdot)\defeq k((u,v),\cdot)$ とおく。すべての $v\notin N$ で $k_{v}$ が $U$ 上の分布 $m_{v}$（密度 $\pi(\cdot\mid v)$）について可逆であるとする。$K((u,v),A)\defeq\int\mathbf{1}_{A}(u',v)\,k_{v}(u,du')$（$v\notin N$）、$K((u,v),A)\defeq\mathbf{1}_{A}(u,v)$（$v\in N$）とおくと、$K$ は $\pi$ について可逆である。
+:::
+
+::: proof
+$C\in\mathcal{E}\otimes\mathcal{E}$ と $v\in V$ について切り口 $C_{v}\defeq\{(u,u'):((u,v),(u',v))\in C\}$ をとる（\ref{meas:sections-measurable} と同様に可測）。\ref{stat:gibbs-block-basic.2} と \ref{stat:kernel-integration.3}、トネリの定理から
+$$
+(\pi\otimes K)(C)=\int_{N^{c}}\pi_{V}(v)\,(m_{v}\otimes k_{v})(C_{v})\,\lambda_{V}(dv)
+$$
+である。$((u,v),(u',v))\in s^{-1}(C)$ と $(u',u)\in C_{v}$ は同値なので、$(s^{-1}(C))_{v}=s_{U}^{-1}(C_{v})$（$s_{U}$ は $U\times U$ の入れ替え）である。$k_{v}$ の可逆性から $(m_{v}\otimes k_{v})(s_{U}^{-1}(C_{v}))=(m_{v}\otimes k_{v})(C_{v})$ なので、$(\pi\otimes K)(s^{-1}(C))=(\pi\otimes K)(C)$ を得る。
+:::
+
+::: intuition
+完全条件付き分布から正確に引けないときは、その条件付き分布を保つ（可逆な）別の操作、たとえば $u$ についての MH 法で代用してよい。$v$ を固定したまま条件付き分布の上で釣り合っていれば、全体でも釣り合う。
+:::
+
+## 例と注意 {#stat:sec-gb-examples}
+
+::: counterexample 既約でないギブス・サンプラー {#stat:gibbs-reducible}
+$\pi$ を $\mathbb{R}^{2}$ の二つの正方形 $[0,1]^{2}$ と $[2,3]^{2}$ の和集合の上の一様分布とする。$v\in[0,1]$ なら $u$ の完全条件付き分布は $[0,1]$ 上の一様分布で、$u\in[0,1]$ なら $v$ の完全条件付き分布も $[0,1]$ 上の一様分布である。よって $[0,1]^{2}$ から出発した順番走査の連鎖は永久に $[0,1]^{2}$ に留まり、$\pi$ は定常分布であるのに、連鎖の分布は $\pi$ に収束しない。定常性は収束を保証しない。
+:::
+
+::: proposition 2 次元正規分布のギブス・サンプラー {#stat:gibbs-bivariate-normal keywords="for the standard bivariate normal with correlation r, the full conditionals are N(r v, 1 - r^2); the v-component of the systematic scan chain is the autoregressive chain with coefficient r^2: v_n ~ N(r^{2n} v_0, 1 - r^{4n}); the convergence rate r^2 tends to 1 as |r| -> 1" index="2 次元正規分布のギブス・サンプラー|にじげんせいきぶんぷのぎぶすさんぷらー"}
+$\abs r<1$ とし、$\pi$ を平均 $0$、分散 $1$、相関 $r$ の 2 次元正規分布とする。
+1. $u$ の完全条件付き分布は $N(rv,1-r^{2})$、$v$ の完全条件付き分布は $N(ru,1-r^{2})$ である。
+2. 順番走査の核 $K\defeq G_{U}G_{V}$ について、$K((u,v),\cdot)$ の第 2 成分の分布は $N(r^{2}v,1-r^{4})$ で、$u$ によらない。
+3. $K^{n}((u,v),\cdot)$ の第 2 成分の分布は $N(r^{2n}v,1-r^{4n})$ である。
+:::
+
+::: proof
+**1.** 密度 $\pi(u,v)=\frac{1}{2\pi\sqrt{1-r^{2}}}\exp\bigl(-\frac{u^{2}-2ruv+v^{2}}{2(1-r^{2})}\bigr)$ は、指数の中を $\frac{(u-rv)^{2}}{2(1-r^{2})}+\frac{v^{2}}2$ と書き直すと（$(u-rv)^{2}+(1-r^{2})v^{2}$ を展開すると $u^{2}-2ruv+v^{2}$ になる）、$v$ を固定した $u$ の関数として $N(rv,1-r^{2})$ の密度に比例する。比例定数を除いて一致する確率密度は一致するので、$\pi(u\mid v)$ はその密度である。対称性から $v$ についても同じである。
+
+**2.** $G_{U}$ で $(u,v)\mapsto(u',v)$、$u'\sim N(rv,1-r^{2})$、続いて $G_{V}$ で $v'\sim N(ru',1-r^{2})$ となる。$v'$ の分布は、独立な $Z_{1},Z_{2}\sim N(0,1)$ を使って $v'=r(rv+\sqrt{1-r^{2}}Z_{1})+\sqrt{1-r^{2}}Z_{2}$ の分布と同じで（\ref{stat:kernel-operation-properties.3} の合成を、$u'$ について積分する形で書いたもの）、\ref{prb:multivariate-normal-properties.2} から $N(r^{2}v,(1-r^{2})(r^{2}+1))=N(r^{2}v,1-r^{4})$ である。
+
+**3.** $n$ についての帰納法による。2 から $K$ の第 2 成分は前の第 2 成分だけで決まるので、$v_{n}\sim N(r^{2n}v,1-r^{4n})$ なら、$v_{n+1}$ は $r^{2}v_{n}+\sqrt{1-r^{4}}Z$（$Z$ は独立な $N(0,1)$）と同じ分布をもち、\ref{prb:multivariate-normal-properties.2} から $N\bigl(r^{2n+2}v,\ r^{4}(1-r^{4n})+1-r^{4}\bigr)=N(r^{2(n+1)}v,1-r^{4(n+1)})$ となる。
+:::
+
+::: intuition
+相関 $r$ が $1$ に近いと、分布は細長い斜めの楕円に集中する。座標軸に平行にしか動けないギブス・サンプラーは、この楕円に沿って小刻みにしか進めず、1 往復で初期値の影響は $r^{2}$ 倍にしか減らない。たとえば $r=0.99$ なら $r^{2}\approx0.98$ で、影響が $1/e$ になるまでにおよそ 50 往復かかる。
+:::
+
+::: example 平均と精度が未知の正規モデル {#stat:gibbs-normal-model}
+データ $x_{1},\dots,x_{m}$ が、パラメータ $(\mu,\tau)$ のもとで独立に $N(\mu,1/\tau)$ に従うとし、事前分布を、互いに独立な $\mu\sim N(\mu_{0},1/\kappa_{0})$ と $\tau\sim\mathrm{Gamma}(a,b)$（密度 $\propto\tau^{a-1}e^{-b\tau}$）とする。この事前分布は $(\mu,\tau)$ の組として共役ではなく、事後分布 $\pi(\mu,\tau\mid x)$ の周辺分布は閉じた形にならない。しかし完全条件付き分布は、事後密度
+$$
+\pi(\mu,\tau\mid x)\propto e^{-\kappa_{0}(\mu-\mu_{0})^{2}/2}\,\tau^{a-1}e^{-b\tau}\,\tau^{m/2}\exp\Bigl(-\frac\tau2\sum_{i=1}^{m}(x_{i}-\mu)^{2}\Bigr)
+$$
+を一方の変数の関数として見ればすぐにわかる。$\tau$ を固定すると $\mu$ の 2 次式の指数で、平方完成から $\mu\mid\tau,x\sim N\Bigl(\dfrac{\kappa_{0}\mu_{0}+\tau\sum_{i}x_{i}}{\kappa_{0}+m\tau},\ \dfrac{1}{\kappa_{0}+m\tau}\Bigr)$ となる（\ref{stat:normal-normal} の $\sigma^{2}=1/\tau$, $\tau_{0}^{2}=1/\kappa_{0}$ の場合）。$\mu$ を固定すると $\tau$ の関数として $\tau^{a+m/2-1}e^{-\tau(b+\sum_{i}(x_{i}-\mu)^{2}/2)}$ に比例するので、$\tau\mid\mu,x\sim\mathrm{Gamma}\bigl(a+\frac m2,\ b+\frac12\sum_{i}(x_{i}-\mu)^{2}\bigr)$ である。どちらも引く方法がよく知られた分布なので、順番走査のギブス・サンプラーがそのまま実行でき、\ref{stat:gibbs-scans.2} から事後分布はその定常分布である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{stat:gibbs-as-mh} では、$\pi$ の連続性や正値性を使っていない。しかし定常性だけでは収束は保証されず（\ref{stat:gibbs-reducible}）、収束には既約性が要る。$\pi>0$ が至る所で成り立てば、有限の状態空間では既約性は直接確かめられる（\ref{stat:gibbs-sampler} の Step 2）。
+
+**変形と一般化.** 観測されない変数（潜在変数）$z$ を加えた $\pi(\theta,z\mid x)$ に対してギブス・サンプラーを使い、$\theta$ の成分だけを見る方法を**データ拡大**という。$z$ を補えば完全条件付き分布が共役な形になる場合（混合分布モデル、打ち切りデータ）に有効である。\ref{stat:metropolis-within-gibbs} の連鎖は、可逆で既約・非周期的でも、すべての出発点から収束するとは限らない。Roberts と Rosenthal（Annals of Applied Probability 16 (2006) 2123–2139）は、連続な目標密度と提案密度をもつ 2 次元のギブス内メトロポリス法で、既約かつ非周期的なのにハリス再帰的でない例を与えた（要旨による。2026-12-23 確認）。
+
+**歴史.** ギブス・サンプラーの名は、Geman と Geman（IEEE Transactions on Pattern Analysis and Machine Intelligence 6 (1984) 721–741）の画像復元の論文に由来し、Gelfand と Smith（Journal of the American Statistical Association 85 (1990) 398–409）が周辺分布の計算への一般的な使い方を示して、ベイズ統計に広まった（書誌を 2026-12-23 に確認）。
+
+**高い視点から：射影の積.** $L^{2}(\pi)$ の上で、$G_{c}$ は「第 $c$ 組以外の変数の関数全体」への直交射影（条件付き期待値）として働く。\ref{stat:gibbs-block-basic.3} の冪等性と \ref{stat:gibbs-as-mh.3} の自己共役性は、射影であることの二つの条件である。順番走査は射影の積、無作為走査は射影の平均で、その収束の速さは、射影の像である部分空間どうしのなす「角度」で決まる。2 次元正規分布では、その角度の余弦が $\abs r$ にあたり（ここでは証明しない）、1 往復の縮小率 $r^{2}$ は二つの射影を続けて掛けたものである。たとえれば、二枚の鏡の間で反射を繰り返して光が奥へ進むとき、鏡のなす角が小さいほど進みが遅いのに似ている。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \ref[演習]{stat:sec-gb-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

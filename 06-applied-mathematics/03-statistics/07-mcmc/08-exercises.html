@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>演習：マルコフ連鎖モンテカルロ法 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/07-mcmc/08-exercises.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 演習：マルコフ連鎖モンテカルロ法 {#stat:page-exercises-mcmc keywords="exercises, sample size for a Monte Carlo estimate of pi, second moment of importance weights for Gaussian target and proposal, n-step autoregressive kernel, reversibility of a product of reversible kernels and commutation, mean acceptance of random-walk Metropolis for a normal target, Doeblin minorization and geometric convergence of the independence sampler, autocovariance of the Gibbs sampler for a bivariate normal, reversibility of the marginal chain of a two-block Gibbs sampler, mean return time of a two-state chain, Metropolis chain for a geometric distribution, Poisson equation for a two-state chain, asymptotic variance of the lazy chain, one-step HMC as a Langevin proposal, explicit Euler method is not volume preserving"}
+
+この系列の各ページの内容を使う演習を、ページの順に並べた。各ページの末尾の「問題」は置いていないので、ここに集めたものが各ページの確認と、二つ以上のページの道具を組み合わせる練習を兼ねる。難易度は ★（基本）・★★（標準）・★★★（発展）で示す。
+
+## 記法と定義の確認 {#stat:sec-emc-notation}
+
+::: notation
+- 記号と用語は、各節の見出しの下に示した対応するページの約束に従う。
+- **選択公理**：解答の中では使わない。ただし、引用する大数の法則・中心極限定理と、密度をもつ分布の土台（ルベーグ測度・積測度の構成）は、確率論の基礎の系列と同じく可算選択公理に依存する。
+:::
+
+## モンテカルロ積分 {#stat:sec-mci-exercises}
+
+対応するページ：\ref{stat:page-monte-carlo-integration}
+
+::: problem ★ 基本：円周率の推定に要る標本数 {#stat:ex-mci-pi-sample-size}
+$U_{1},U_{2},\dots$ を正方形 $[0,1]^{2}$ 上の一様分布に独立に従う点とし、$\hat\pi_{n}\defeq\frac4n\#\{k\le n:\abs{U_{k}}\le1\}$ とする。\ref{stat:monte-carlo-clt} による近似で、95% の信頼区間の半幅を $0.01$ 以下にするにはおよそ何個の点が要るか。
+:::
+
+::: solution
+$Y_{k}\defeq4\cdot\mathbf{1}_{\{\abs{U_{k}}\le1\}}$ は平均 $4\cdot\frac\pi4=\pi$、分散 $16\cdot\frac\pi4(1-\frac\pi4)=\pi(4-\pi)\approx2.697$ である。\ref{stat:monte-carlo-clt} から半幅はおよそ $1.96\sqrt{2.697/n}$ で、これを $0.01$ 以下にするには $n\ge1.96^{2}\times2.697\times10^{4}\approx1.04\times10^{5}$ が要る。精度を 1 桁上げるには標本を 100 倍にする必要がある。
+:::
+
+::: problem ★★ 標準：正規分布の重みの 2 次モーメント {#stat:ex-mci-weight-moment}
+$\pi$ を $N(0,I_{d})$ の密度、$g$ を $N(0,\sigma^{2}I_{d})$ の密度とする（$\sigma>0$）。
+1. $\sigma^{2}>\frac12$ なら $\int\pi^{2}/g\,d\lambda=\bigl(\sigma^{2}/\sqrt{2\sigma^{2}-1}\bigr)^{d}$、$\sigma^{2}\le\frac12$ なら $\int\pi^{2}/g\,d\lambda=\infty$ であることを示せ。
+2. $\sigma\ne1$ なら $\sigma^{2}/\sqrt{2\sigma^{2}-1}>1$ を示し、$f\equiv1$ の重点サンプリング推定量の分散が $d$ について指数的に増えることを説明せよ。
+:::
+
+::: solution
+**1.** 被積分関数は座標ごとの積に分かれるので、トネリの定理から $d=1$ の値の $d$ 乗である。$d=1$ では
+$$
+\int_{\mathbb{R}}\frac{\pi(x)^{2}}{g(x)}\,dx=\frac{\sigma}{\sqrt{2\pi}}\int_{\mathbb{R}}\exp\Bigl(-x^{2}\Bigl(1-\frac1{2\sigma^{2}}\Bigr)\Bigr)dx
+$$
+で、$1-\frac1{2\sigma^{2}}>0$ ならガウス積分 $\int e^{-ax^{2}}dx=\sqrt{\pi/a}$ から値は $\frac{\sigma}{\sqrt{2\pi}}\sqrt{\frac{2\pi\sigma^{2}}{2\sigma^{2}-1}}=\frac{\sigma^{2}}{\sqrt{2\sigma^{2}-1}}$ である。$1-\frac1{2\sigma^{2}}\le0$ なら被積分関数は $\frac{\sigma}{\sqrt{2\pi}}$ 以上で、積分は $\infty$ である。
+
+**2.** $\sigma^{4}>2\sigma^{2}-1$ は $(\sigma^{2}-1)^{2}>0$ と同値なので、$\sigma\ne1$ なら成り立つ。重み $w=\pi/g$ について $E_{g}[w]=1$ で、推定量 $\frac1n\sum w(Y_{k})$ の分散は $\frac1n\bigl(\int\pi^{2}/g\,d\lambda-1\bigr)$（\ref{stat:importance-sampling-optimal.2}）である。1 から、括弧の中は $1$ より大きい数の $d$ 乗から $1$ を引いたもので、$d$ について指数的に増える。
+:::
+
+## マルコフ核 {#stat:sec-mk-exercises}
+
+対応するページ：\ref{stat:page-markov-kernels}
+
+::: problem ★ 基本：自己回帰の核の累乗 {#stat:ex-mk-ar-power}
+$\abs\rho<1$ とし、$K_{\rho}$ を \ref{stat:kernel-examples.4} の核とする。$K_{\rho}^{n}(x,\cdot)=N(\rho^{n}x,1-\rho^{2n})$ を示せ。また、$K_{\rho}K_{\sigma}=K_{\rho\sigma}$ を示せ（$\abs\sigma<1$）。
+:::
+
+::: solution
+後半を先に示す。$K_{\rho}K_{\sigma}(x,\cdot)$ は、$Y\sim N(\rho x,1-\rho^{2})$ を引いてから $N(\sigma Y,1-\sigma^{2})$ を引いた点の分布で（\ref{stat:kernel-operations.3}）、独立な $Z_{1},Z_{2}\sim N(0,1)$ で $\sigma(\rho x+\sqrt{1-\rho^{2}}Z_{1})+\sqrt{1-\sigma^{2}}Z_{2}$ と書ける。\ref{prb:multivariate-normal-properties.2} から、その分布は平均 $\rho\sigma x$、分散 $\sigma^{2}(1-\rho^{2})+1-\sigma^{2}=1-\rho^{2}\sigma^{2}$ の正規分布、すなわち $K_{\rho\sigma}(x,\cdot)$ である。前半は、これを使った $n$ についての帰納法 $K_{\rho}^{n+1}=K_{\rho}^{n}K_{\rho}=K_{\rho^{n}}K_{\rho}=K_{\rho^{n+1}}$ による。
+:::
+
+::: problem ★★ 標準：可逆な核の積が可逆になる条件 {#stat:ex-mk-product-commute}
+$K$, $L$ が $\pi$ について可逆なマルコフ核のとき、$KL$ が $\pi$ について可逆であることと、すべての $f\in b\mathcal{E}$ で $KLf=LKf$（$\pi$-a.e.）となることが同値であることを示せ。
+:::
+
+::: solution
+\ref{stat:reversibility-properties.3} を $K$, $L$ に使うと、$f,g\in b\mathcal{E}$ について $\langle KLf,g\rangle_{\pi}=\langle Lf,Kg\rangle_{\pi}=\langle f,LKg\rangle_{\pi}$ である。同じ結果から、$KL$ が可逆であることは $\langle KLf,g\rangle_{\pi}=\langle f,KLg\rangle_{\pi}$ がすべての $f,g$ で成り立つこと、すなわち $\langle f,(LK-KL)g\rangle_{\pi}=0$ がすべての $f,g$ で成り立つことと同値である。$h\defeq(LK-KL)g$ は有界可測なので、$f\defeq\mathbf{1}_{\{h>0\}}-\mathbf{1}_{\{h<0\}}$ とおくと $\langle f,h\rangle_{\pi}=\pi\abs h$ で、これが $0$ であることは $h=0$（$\pi$-a.e.）と同値である。逆に $h=0$（$\pi$-a.e.）なら内積はすべて $0$ である。\ref{stat:reversible-product-counterexample} は、可換でない二つの可逆な核の例である。
+:::
+
+## MH 法の一般形 {#stat:sec-mhg-exercises}
+
+対応するページ：\ref{stat:page-metropolis-hastings-general}
+
+::: problem ★ 基本：ランダムウォーク・メトロポリス法の平均採択確率 {#stat:ex-mhg-rwm-acceptance}
+$\pi=N(0,1)$、提案を $y=x+\sigma Z$（$Z\sim N(0,1)$）とするランダムウォーク・メトロポリス法（\ref{stat:mh-density.3}）で、$x=0$ から提案した候補が採択される確率は $(1+\sigma^{2})^{-1/2}$ であることを示せ。
+:::
+
+::: solution
+$\alpha(0,y)=\min(1,\pi(y)/\pi(0))=\min(1,e^{-y^{2}/2})=e^{-y^{2}/2}$ なので、採択確率は $E[e^{-\sigma^{2}Z^{2}/2}]=\frac1{\sqrt{2\pi}}\int e^{-(1+\sigma^{2})z^{2}/2}dz=(1+\sigma^{2})^{-1/2}$ である。$\sigma$ を大きくすると、遠くへ提案できる代わりに採択確率は $1/\sigma$ の程度まで下がる。
+:::
+
+::: problem ★★★ 発展：独立サンプラーの幾何的な収束 {#stat:ex-mhg-independence-doeblin}
+\ref{stat:mh-density.4} の独立サンプラーで、$\lambda$-a.e. で $g>0$ かつ $\pi\le Mg$（$M>1$）とし、$P$ をその MH 核とする。
+1. すべての $x$ と $A$ について $P(x,A)\ge\pi(A)/M$ を示せ。
+2. 任意の初期分布 $\nu$ について $\sup_{A}\abs{\nu P^{n}(A)-\pi(A)}\le(1-1/M)^{n}$ を示せ。
+:::
+
+::: solution
+**1.** $w=\pi/g\le M$ である。$y$ について $g(y)\alpha(x,y)=\min\bigl(g(y),\pi(y)/w(x)\bigr)$（$\pi(x)>0$ のとき）で、$g(y)=\pi(y)/w(y)\ge\pi(y)/M$ と $\pi(y)/w(x)\ge\pi(y)/M$ から、これは $\pi(y)/M$ 以上である。$\pi(x)=0$ なら $\alpha=1$ で $g(y)\ge\pi(y)/M$ である。よって $P(x,A)\ge\int_{A}g\alpha(x,\cdot)\,d\lambda\ge\pi(A)/M$ である。
+
+**2.** $\beta\defeq1-1/M\in(0,1)$ とおき、$R(x,\cdot)\defeq\bigl(P(x,\cdot)-\pi/M\bigr)/\beta$ とすると、1 から $R$ はマルコフ核で、$P=\frac1M\pi+\beta R$（$\pi$ は $x$ によらない核とみる）である。符号付き測度 $\mu\defeq\nu-\pi$ は $\mu(E)=0$ なので $\mu P=\frac{\mu(E)}{M}\pi+\beta\mu R=\beta\mu R$ である。$\pi P=\pi$（\ref{stat:mh-reversibility.3}）から $\nu P^{n}-\pi=(\nu-\pi)P^{n}$ で、これを繰り返すと $(\nu-\pi)P^{n}=\beta^{n}(\nu-\pi)R^{n}=\beta^{n}(\nu R^{n}-\pi R^{n})$ となる。$\nu R^{n}$, $\pi R^{n}$ は確率測度なので、$\abs{\nu R^{n}(A)-\pi R^{n}(A)}\le1$ で、主張を得る。
+:::
+
+## ギブス・サンプラー {#stat:sec-gb-exercises}
+
+対応するページ：\ref{stat:page-gibbs-sampler}
+
+::: problem ★ 基本：2 次元正規分布での自己共分散 {#stat:ex-gb-autocovariance}
+\ref{stat:gibbs-bivariate-normal} の順番走査で、$v_{0}\sim N(0,1)$ から出発した第 2 成分の列 $(v_{n})$ について $\operatorname{Cov}(v_{0},v_{k})=r^{2k}$ を示し、$1+2\sum_{k\ge1}r^{2k}=\frac{1+r^{2}}{1-r^{2}}$ を計算せよ。$r=0.99$ のときの値はいくらか。
+:::
+
+::: solution
+\ref{stat:gibbs-bivariate-normal.2} から、$v_{k+1}=r^{2}v_{k}+\sqrt{1-r^{4}}Z_{k+1}$（$Z_{k+1}$ は $v_{0},\dots,v_{k}$ と独立な $N(0,1)$）と同じ同時分布をもつ列とみてよい。よって $\operatorname{Cov}(v_{0},v_{k+1})=r^{2}\operatorname{Cov}(v_{0},v_{k})$ で、$\operatorname{Cov}(v_{0},v_{0})=1$ から $\operatorname{Cov}(v_{0},v_{k})=r^{2k}$ である。等比級数から $1+\frac{2r^{2}}{1-r^{2}}=\frac{1+r^{2}}{1-r^{2}}$ で、$r=0.99$ なら $\frac{1.9801}{0.0199}\approx99.5$ である。有限の状態空間での \ref{stat:asymptotic-variance-autocovariance} に倣えば、この値は「独立な標本の何倍の分散になるか」の目安で、有効標本サイズは連鎖の長さのおよそ $1/100$ になる（連続な状態空間での中心極限定理はこの系列では証明していない）。
+:::
+
+::: problem ★★ 標準：周辺の連鎖の可逆性 {#stat:ex-gb-marginal-chain}
+\ref{stat:gibbs-block-kernel} の状況で $\pi>0$ とし、順番走査 $G_{V}G_{U}$（まず $v$、次に $u$ を引き直す）の第 1 成分 $(u_{n})$ を考える。$u_{n+1}$ の分布は $u_{n}$ だけで決まり、その核 $k(u,du')=\Bigl(\int_{V}\pi(v\mid u)\pi(u'\mid v)\,\lambda_{V}(dv)\Bigr)\lambda_{U}(du')$ が $u$ の周辺分布 $\pi_{U}$ について可逆であることを示せ（$\pi(v\mid u)$ は $v$ の完全条件付き分布の密度）。
+:::
+
+::: solution
+$v$ の引き直しは今の $u$ だけを使い、$u$ の引き直しは新しい $v$ だけを使うので、$u_{n+1}$ の分布は $u_{n}$ だけで決まり、核は上の形になる。$\pi_{U}(u)\pi(v\mid u)=\pi(u,v)$ と $\pi(u'\mid v)=\pi(u',v)/\pi_{V}(v)$ から
+$$
+\pi_{U}(u)\int_{V}\pi(v\mid u)\pi(u'\mid v)\,\lambda_{V}(dv)=\int_{V}\frac{\pi(u,v)\pi(u',v)}{\pi_{V}(v)}\,\lambda_{V}(dv)
+$$
+で、右辺は $u$ と $u'$ について対称である。よって $\pi_{U}\otimes k$ は、密度が対称な関数の $\lambda_{U}\otimes\lambda_{U}$ についての積分として表され、入れ替えで不変である（\ref{stat:mh-density.1} の証明と同じく、長方形の上で確かめて \ref{stat:reversibility-properties.1} を使う）。
+:::
+
+## エルゴード定理 {#stat:sec-et-exercises}
+
+対応するページ：\ref{stat:page-mcmc-ergodic-theorem}
+
+::: problem ★ 基本：2 状態の連鎖の戻り時間 {#stat:ex-et-two-state-return}
+$P=\begin{pmatrix}1-a&a\\b&1-b\end{pmatrix}$（$0<a,b\le1$）について、$E_{1}[T_{1}]$ を直接計算し、\ref{stat:cycle-mean} の $E_{1}[L_{1}]=1/\pi(1)$ と一致することを確かめよ。
+:::
+
+::: solution
+確率 $1-a$ で $T_{1}=1$ である。確率 $a$ で状態 $2$ に移り、そこから毎回確率 $b$ で $1$ に戻るので、戻るまでの歩数は平均 $1/b$ の幾何分布に従う。よって $E_{1}[T_{1}]=(1-a)\cdot1+a\bigl(1+\frac1b\bigr)=1+\frac ab=\frac{a+b}{b}$ で、$\pi(1)=\frac b{a+b}$ の逆数に等しい。
+:::
+
+::: problem ★★ 標準：幾何分布を目標とするメトロポリス法 {#stat:ex-et-geometric-metropolis}
+$0<\theta<1$、$S=\{0,1,2,\dots\}$、$\pi_{j}=(1-\theta)\theta^{j}$ とする。現在 $j$ にいるとき、確率 $\frac12$ ずつで $j\pm1$ を提案し、$-1$ の提案は棄却し、それ以外は \ref{stat:metropolis-hastings} の規則で採択する連鎖を考える。この連鎖が既約で $\pi$ について可逆であることを示し、状態 $0$ にいる時間の割合の極限を求めよ。
+:::
+
+::: solution
+$j\to j+1$ の採択確率は $\min(1,\pi_{j+1}/\pi_{j})=\theta$、$j+1\to j$ の採択確率は $\min(1,\theta^{-1})=1$ なので、$p_{j,j+1}=\frac\theta2$, $p_{j+1,j}=\frac12$ で、$\pi_{j}p_{j,j+1}=(1-\theta)\theta^{j+1}/2=\pi_{j+1}p_{j+1,j}$ である。隣り合わない状態の間の推移確率はどちらの向きも $0$ なので、詳細つり合いがすべての組で成り立つ。正の確率で隣に移れるので既約である。\ref{stat:mcmc-strong-consistency} から、どこから出発しても、状態 $0$ にいる時間の割合は確率 $1$ で $\pi_{0}=1-\theta$ に収束する。
+:::
+
+## 中心極限定理と漸近分散 {#stat:sec-ct-exercises}
+
+対応するページ：\ref{stat:page-markov-clt}
+
+::: problem ★ 基本：2 状態の連鎖のポアソン方程式 {#stat:ex-ct-two-state-poisson}
+$P=\begin{pmatrix}1-a&a\\b&1-b\end{pmatrix}$（$0<a,b\le1$）、$f=\mathbf{1}_{\{1\}}$ について、ポアソン方程式 $g-Pg=\bar f$ を解き、\ref{stat:markov-clt} の式から $\sigma_{f}^{2}=\frac{ab(2-a-b)}{(a+b)^{3}}$ を求めよ。\ref{stat:two-state-clt} と一致することを確かめよ。
+:::
+
+::: solution
+$\pi=(\frac b{a+b},\frac a{a+b})$ から $\bar f=(\frac a{a+b},-\frac b{a+b})$ である。$(g-Pg)(1)=a(g(1)-g(2))$, $(g-Pg)(2)=b(g(2)-g(1))$ なので、$g(1)-g(2)=\frac1{a+b}$ とすればよく、$g=(\frac1{a+b},0)$ が解である。$\langle\bar f,g\rangle_{\pi}=\frac b{a+b}\cdot\frac a{a+b}\cdot\frac1{a+b}$、$\operatorname{Var}_{\pi}f=\frac{ab}{(a+b)^{2}}$ なので、$\sigma_{f}^{2}=\frac{2ab}{(a+b)^{3}}-\frac{ab}{(a+b)^{2}}=\frac{ab(2-a-b)}{(a+b)^{3}}$ である。これは \ref{stat:two-state-clt} の $\frac{2-a-b}{a+b}\operatorname{Var}_{\pi}f$ に等しい。
+:::
+
+::: problem ★★ 標準：怠惰な連鎖の漸近分散 {#stat:ex-ct-lazy}
+$P$ を有限集合上の既約で $\pi$ について可逆な確率行列とし、$P_{\mathrm{L}}\defeq\frac12(I+P)$ とする。$f$ の漸近分散について $\sigma_{f}^{2}(P_{\mathrm{L}})=2\sigma_{f}^{2}(P)+\operatorname{Var}_{\pi}f$ を示せ。
+:::
+
+::: solution
+$P_{\mathrm{L}}$ は既約で $\pi$ について可逆であり、$P$ と同じ固有関数 $f_{j}$ と固有値 $\mu_{j}=\frac{1+\lambda_{j}}2$ をもつ。\ref{stat:mcmc-clt-reversible.1} から、各 $j\ge2$ の係数を比べればよい：
+$$
+\frac{1+\mu_{j}}{1-\mu_{j}}=\frac{3+\lambda_{j}}{1-\lambda_{j}}=2\cdot\frac{1+\lambda_{j}}{1-\lambda_{j}}+1
+$$
+である。$\sum_{j\ge2}c_{j}^{2}=\operatorname{Var}_{\pi}f$ から主張を得る。毎回確率 $\frac12$ で止まる連鎖は、同じ精度を得るのに 2 倍強の長さを要する。
+:::
+
+## ハミルトニアン・モンテカルロ法 {#stat:sec-hmc-exercises}
+
+対応するページ：\ref{stat:page-hamiltonian-monte-carlo}
+
+::: problem ★ 基本：1 歩の HMC とランジュバン型の提案 {#stat:ex-hmc-one-step}
+$L=1$ の HMC で、運動量 $p\sim N(0,I_{d})$ を引いてからリープフロッグ法で 1 歩進めた位置 $q'$ の分布が $N\bigl(q-\frac{\varepsilon^{2}}2\nabla U(q),\varepsilon^{2}I_{d}\bigr)$ であることを示し、\ref{stat:mala-example} の提案と一致することを確かめよ。
+:::
+
+::: solution
+$K_{\varepsilon/2}$ で $p\mapsto p-\frac\varepsilon2\nabla U(q)$、続く $D_{\varepsilon}$ で $q'=q+\varepsilon p-\frac{\varepsilon^{2}}2\nabla U(q)$ となる（最後のキックは位置を変えない）。$p\sim N(0,I_{d})$ なので、\ref{prb:multivariate-normal-properties.2} から $q'\sim N\bigl(q-\frac{\varepsilon^{2}}2\nabla U(q),\varepsilon^{2}I_{d}\bigr)$ である。$\nabla\log\pi=-\nabla U$ なので、これは \ref{stat:mala-example} の提案である。採択確率の式は両者で見かけが異なるが、どちらも $\pi$ について可逆な核を与える。
+:::
+
+::: problem ★★ 標準：陽的オイラー法は体積を保たない {#stat:ex-hmc-euler}
+$d=1$, $U(q)=q^{2}/2$ とし、陽的オイラー法 $E(q,p)\defeq(q+\varepsilon p,\ p-\varepsilon q)$ を考える。
+1. $\det E=1+\varepsilon^{2}$ で、$H\circ E=(1+\varepsilon^{2})H$ を示せ。
+2. $F\circ E\circ F\ne E^{-1}$ を示せ。
+:::
+
+::: solution
+**1.** $E$ の行列は $\begin{pmatrix}1&\varepsilon\\-\varepsilon&1\end{pmatrix}$ で、行列式は $1+\varepsilon^{2}$ である。$(q+\varepsilon p)^{2}+(p-\varepsilon q)^{2}=(1+\varepsilon^{2})(q^{2}+p^{2})$ から後半を得る。$L$ 歩でエネルギーは $(1+\varepsilon^{2})^{L}$ 倍になり、$H>0$ の点ではエネルギーの誤差 $((1+\varepsilon^{2})^{L}-1)H$ が $L$ とともに際限なく大きくなる。これは誤差が $L$ によらず抑えられるリープフロッグ法（\ref{stat:leapfrog-harmonic.3}）と対照的である。
+
+**2.** $FEF$ の行列は $\begin{pmatrix}1&-\varepsilon\\\varepsilon&1\end{pmatrix}$ で、$E^{-1}=\frac1{1+\varepsilon^{2}}\begin{pmatrix}1&-\varepsilon\\\varepsilon&1\end{pmatrix}$ とは異なる。したがって $F\circ E^{L}$ は対合でなく、\ref{stat:mh-involution} はそのままでは使えない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{stat:ex-mhg-independence-doeblin} の 2 では、核が密度をもつことも可逆性も使わず、「すべての $x$ で $P(x,\cdot)\ge\pi/M$」と $\pi P=\pi$ だけを使った。
+
+**変形と一般化.** \ref{stat:ex-mhg-independence-doeblin} の評価は、すべての点で同じ下からの評価が成り立つ「一様エルゴード性」の典型で、一部の集合でだけ成り立つ場合（小集合）にはドリフト条件と組み合わせて幾何的な収束が示される。\ref{stat:ex-ct-lazy} は、非周期性を得るために怠惰にすることの代償を、漸近分散で正確に測ったものである。
+
+**高い視点から.** これらの演習の多くは、2 状態の連鎖や正規分布のように、すべてが閉じた形で計算できる「模型」での計算である。高次元の実際の問題では、漸近分散やスペクトルギャップは計算できないが、模型での正確な値は、刻み幅や走査の順序の選び方についての感覚を与える。たとえれば、風洞で縮尺模型を使って翼の形を調べるようなものである。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
