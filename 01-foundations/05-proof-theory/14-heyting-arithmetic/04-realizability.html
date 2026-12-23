@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>クリーネの実現可能性 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/05-proof-theory/14-heyting-arithmetic/04-realizability.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# クリーネの実現可能性 {#pt:page-ha-realizability keywords="Kleene realizability, recursive realizability, realizability with provability, realizers, partial recursive functions, negative formulas are realizable iff true, realizability of HA axioms"}
+
+直観主義論理の「$\exists x\,\varphi(x)$ が証明できる」は「$\varphi(n)$ を満たす $n$ を具体的に示せる」こと、「$\forall x\,\exists y\,\varphi(x,y)$ が証明できる」は「$x$ から $y$ を求める手順がある」ことだ、という読み方がある（ブラウワー–ハイティング–コルモゴロフの解釈と呼ばれる）。クリーネはこの「手順」を計算可能な部分関数の指数で表し、文 $\varphi$ を数 $e$ が**実現する**という関係を定めた。本ページでは、理論 $T$ を一つ固定し、$\to$ と $\forall$ の節に「$T$ で証明できる」という条件を加えた変形 $e\Vdash_{T}\varphi$ を定める（\ref{pt:ha-realize}）。$T$ をすべての文の集合にとれば条件は消え、クリーネの元の定義になる。$T=\mathsf{HA}$ にとると、実現される文は $\mathsf{HA}$ で証明できる（\ref{pt:ha-realize-provable}）。このページでは、実現可能性の基本性質と、$\mathsf{HA}$ の公理がすべて実現されること（\ref{pt:ha-realize-axioms}）を示す。$\mathsf{HA}$ の定理がすべて実現されること（健全性定理）は次のページで示す。
+
+## 記法と定義の確認 {#pt:sec-rz-notation}
+
+::: notation
+- **計算可能**：計算可能な部分関数は部分再帰関数と一致し（\ref{comp:L-equals-recursive}）、合成・部分関数の原始再帰・最小化で閉じている（\ref{comp:partial-recursive.2}）。原始再帰関数は計算可能である。$f(\vec{w})\downarrow$ は値が定義されること、$\simeq$ は両辺が同時に定義されて等しいか、同時に定義されないことを表す。
+- **指数**：$\{e\}(a)\defeq\varphi_{e}(a)$（\ref{comp:index}）と書く（$\varphi$ は論理式に使うので、指数には波括弧の記法を使う）。万能関数 $\Phi_{k}(e,\vec{a})\simeq\varphi^{(k)}_{e}(\vec{a})$ は計算可能である（\ref{comp:universal-function}）。
+- **smn 定理**（\tref{comp:smn}）：$k\ge1$ とし、$F\colon\N^{k+1}\rightharpoonup\N$ が計算可能で、$c$ がその指数なら、$\vec{w}\mapsto s^{k}_{1}(c,\vec{w})$ は原始再帰関数で、$\{s^{k}_{1}(c,\vec{w})\}(a)\simeq F(\vec{w},a)$ である。以下これを「$F$ の最後の引数を残す指数」と呼ぶ。
+- **対**：カントールの対関数（\ref{comp:pairing-pr}）で $\langle a,b\rangle\defeq\pi(a,b)$、$(c)_{0}\defeq\pi_{1}(c)$、$(c)_{1}\defeq\pi_{2}(c)$ とおく。$(\langle a,b\rangle)_{0}=a$、$(\langle a,b\rangle)_{1}=b$ である。
+- HA の言語、$\mathsf{HA}$、真である文、閉項の値 $t^{\mathcal{N}}$、閉項の代入の記法 $\varphi[\underline{\vec{n}}/\vec{x}]$ は \ref{pt:ha-nj}, \ref{pt:ha-def}, \ref{pt:ha-classical-reading}, \ref{pt:sec-ha-notation} のとおり。$c(\varphi)$ は論理式 $\varphi$ に現れる論理記号（$\wedge,\vee,\to,\forall,\exists$）の個数とする。$c(\varphi[t/x])=c(\varphi)$ である。
+- **メタ理論**：古典論理と通常の自然数論を使う。とくに、「実現するものがあるかないか」の場合分けは古典論理で行う。選択公理は使わない。
+:::
+
+::: lemma 場合分けで定まる部分関数 {#pt:ha-cases keywords="definition by cases for partial computable functions" index="場合分け（部分関数の）|ばあいわけぶぶんかんすうの"}
+$F_{1},F_{2}\colon\N^{k}\rightharpoonup\N$ を計算可能な部分関数、$R\subseteq\N^{k}$ を原始再帰的関係とする。$R(\vec{w})$ なら $G(\vec{w})\simeq F_{1}(\vec{w})$、そうでなければ $G(\vec{w})\simeq F_{2}(\vec{w})$ で定まる $G$ は計算可能である。
+:::
+
+::: proof
+$F_{1},F_{2}$ の指数 $c_{1},c_{2}$ をとり、$R(\vec{w})$ なら $c_{1}$、そうでなければ $c_{2}$ を返す関数を $h$ とすると、$h$ は原始再帰的である（\ref{comp:pr-closure.5}）。$G(\vec{w})\simeq\Phi_{k}(h(\vec{w}),\vec{w})$ は計算可能な部分関数の合成である。
+:::
+
+場合分けを $F_{1}(\vec{w})$ と $F_{2}(\vec{w})$ の両方を計算してから選ぶ形で定めると、選ばない側が定義されないときに $G$ も定義されなくなる。指数を先に選ぶのはこのためである。
+
+## 実現可能性の定義 {#pt:sec-rz-definition}
+
+::: definition 実現可能性 {#pt:ha-realize keywords="Kleene realizability, realizability with provability, T-realizability" index="実現可能性|じつげんかのうせい, 実現する|じつげんする, クリーネの実現可能性|くりーねのじつげんかのうせい"}
+$T$ を HA の言語の文の集合とする。数 $e$ と HA の言語の文 $\varphi$ について「$e$ は $\varphi$ を **$T$ で実現する**」（$e\Vdash_{T}\varphi$）を、$c(\varphi)$ についての再帰で次のように定める。
+1. $\alpha$ が原子文なら、$e\Vdash_{T}\alpha$ は $\alpha$ が真であること。$e\Vdash_{T}\bot$ となる $e$ はない。
+2. $e\Vdash_{T}\varphi\wedge\psi$ は、$(e)_{0}\Vdash_{T}\varphi$ かつ $(e)_{1}\Vdash_{T}\psi$ であること。
+3. $e\Vdash_{T}\varphi\vee\psi$ は、「$(e)_{0}=0$ かつ $(e)_{1}\Vdash_{T}\varphi$」または「$(e)_{0}\neq0$ かつ $(e)_{1}\Vdash_{T}\psi$」であること。
+4. $e\Vdash_{T}\varphi\to\psi$ は、$T\vdash_{\mathsf{I}}\varphi\to\psi$ であり、かつ $a\Vdash_{T}\varphi$ となるすべての $a$ について $\{e\}(a)\downarrow$ かつ $\{e\}(a)\Vdash_{T}\psi$ であること。
+5. $e\Vdash_{T}\forall x\,\varphi$ は、$T\vdash_{\mathsf{I}}\forall x\,\varphi$ であり、かつすべての $n$ について $\{e\}(n)\downarrow$ かつ $\{e\}(n)\Vdash_{T}\varphi[\underline{n}/x]$ であること。
+6. $e\Vdash_{T}\exists x\,\varphi$ は、$(e)_{1}\Vdash_{T}\varphi[\underline{(e)_{0}}/x]$ であること。
+
+$\varphi[\underline{n}/x]$ は文で（\ref{logic:substitution-fv}）、$c$ が $\varphi$ より小さいので、再帰は正しく定まる。$e\Vdash_{T}\varphi$ となる $e$ があるとき、$\varphi$ は **$T$ で実現可能**であるという。HA の言語のすべての文の集合を $\mathrm{Sent}$ とし、$e\Vdash_{\mathrm{Sent}}\varphi$ を $e\mathrel{\mathbf{r}}\varphi$ と書いて、$e$ は $\varphi$ を**実現する**という。$\mathrm{Sent}$ はすべての文を含むので、4・5 の「$T\vdash_{\mathsf{I}}$」の条件は $\mathbf{r}$ では自動的に満たされる。
+:::
+
+::: intuition
+実現するものは、文の「計算的な証拠」である。「$\varphi$ かつ $\psi$」の証拠は二つの証拠の対、「$\varphi$ または $\psi$」の証拠はどちらが成り立つかの札と、その証拠の対、「ある $x$ について $\varphi$」の証拠は具体的な $x$ の値とその証拠の対である。「$\varphi$ ならば $\psi$」の証拠は、$\varphi$ の証拠を $\psi$ の証拠に変える計算の手順（の番号）、「すべての $x$ について $\varphi$」の証拠は、各 $n$ から $\varphi(n)$ の証拠を計算する手順である。$\Vdash_{T}$ では、さらに $\to$ と $\forall$ の証拠に「その文が $T$ で証明できる」ことを要求する。
+:::
+
+::: example 否定の実現 {#pt:ha-realize-negation}
+$e\Vdash_{T}\neg\varphi$ は、$T\vdash_{\mathsf{I}}\neg\varphi$ であり、かつ $\varphi$ が $T$ で実現可能でないこと、と同値である。実際、4 の後半は「$a\Vdash_{T}\varphi$ なら $\{e\}(a)\Vdash_{T}\bot$」であり、右辺はけっして成り立たないので、$a\Vdash_{T}\varphi$ となる $a$ がないことと同値である。とくに、$\mathbf{r}$ については次が成り立つ。
+- $\neg\varphi$ が実現可能であることは、$\varphi$ が実現可能でないことと同値であり、そのときはすべての数が $\neg\varphi$ を実現する。
+- $\neg\neg\varphi$ が実現可能であることは、$\varphi$ が実現可能であることと同値である。
+
+実現可能性は真であることと一致しない。たとえば後のページで、真でない文 $\neg\forall x\,(\psi(x)\vee\neg\psi(x))$ が実現可能になる例を見る（\see{pt:ha-lem-fails}）。
+:::
+
+## 基本性質 {#pt:sec-rz-basic}
+
+::: lemma 実現される文は証明できる {#pt:ha-realize-provable keywords="realized sentences are provable" index="実現される文の証明可能性|じつげんされるぶんのしょうめいかのうせい"}
+$T\supseteq\mathsf{HA}$ とする。$e\Vdash_{T}\varphi$ なら $T\vdash_{\mathsf{I}}\varphi$。
+:::
+
+::: proof
+$c(\varphi)$ についての帰納法（すべての $e$ について同時に）。原子文が真なら $\mathsf{HA}\vdash\varphi$（\ref{pt:ha-closed-atomic.3}）。$\bot$ を実現するものはない。$\wedge$ は帰納法の仮定と $\wedge$I。$\vee$ は、実現する側の選言肢について帰納法の仮定を使い $\vee$I。$\to$ と $\forall$ は定義の条件そのものである。$\exists x\,\varphi$ では、$n\defeq(e)_{0}$ について帰納法の仮定で $T\vdash_{\mathsf{I}}\varphi[\underline{n}/x]$、$\exists$I（閉項は代入可能）で $T\vdash_{\mathsf{I}}\exists x\,\varphi$。
+:::
+
+::: lemma 閉項の取り替え {#pt:ha-realize-terms keywords="realizability depends only on values of closed terms" index="閉項の取り替え（実現可能性）|へいこうのとりかえじつげんかのうせい"}
+$T\supseteq\mathsf{HA}$ とし、$\mathrm{FV}(\varphi)\subseteq\{x\}$、$s,t$ を $s^{\mathcal{N}}=t^{\mathcal{N}}$ となる閉項とする。すべての $e$ について、$e\Vdash_{T}\varphi[s/x]\iff e\Vdash_{T}\varphi[t/x]$。
+:::
+
+::: proof
+$c(\varphi)$ についての帰納法（すべての $\varphi,e,s,t$ について同時に）。まず、\ref{pt:ha-numeral-terms.3} で $\mathsf{HA}\vdash s=t$ なので、$=$E と対称律（閉項は代入可能）から、任意の $\chi$ について $T\vdash_{\mathsf{I}}\chi[s/x]\iff T\vdash_{\mathsf{I}}\chi[t/x]$ である。これで 4・5 の証明可能性の条件は両辺で一致する。原子論理式 $\alpha$ では、$\alpha[s/x]$ と $\alpha[t/x]$ の真偽は、$\mathcal{N}$ で $x$ に同じ値 $s^{\mathcal{N}}=t^{\mathcal{N}}$ を割り当てたときの $\alpha$ の真偽に等しい（\ref{logic:semantic-substitution}）。$\wedge,\vee,\to$ は、代入が成分ごとに働くので帰納法の仮定から従う。$\mathsf{Q}y\,\psi$ で $y=x$ なら、両辺の文は同じである。$y\neq x$ なら、$(\mathsf{Q}y\,\psi)[s/x]=\mathsf{Q}y\,(\psi[s/x])$ であり、\ref{pt:ha-subst-closed.3} から $\psi[s/x][\underline{n}/y]=\psi[\underline{n}/y][s/x]$ で、$\mathrm{FV}(\psi[\underline{n}/y])\subseteq\{x\}$ なので帰納法の仮定が使える。
+:::
+
+::: lemma 量化子のない論理式の実現 {#pt:ha-realize-qf keywords="realizers for quantifier-free formulas, primitive recursive truth" index="量化子のない論理式の実現|りょうかしのないろんりしきのじつげん"}
+$\delta$ を HA の言語の量化子を含まない論理式、$\vec{x}=x_{1},\dots,x_{m}$（$m\ge1$）を $\mathrm{FV}(\delta)$ を含む相異なる変数の列とする。
+1. 関係 $\{\vec{n}\in\N^{m}:\delta[\underline{\vec{n}}/\vec{x}]\text{ は真}\}$ は原始再帰的である。
+2. 原始再帰関数 $g_{\delta}\colon\N^{m}\to\N$ で、すべての $T\supseteq\mathsf{HA}$ と $\vec{n}$ について、$\delta[\underline{\vec{n}}/\vec{x}]$ が真なら $g_{\delta}(\vec{n})\Vdash_{T}\delta[\underline{\vec{n}}/\vec{x}]$ となるものがある。
+3. $T\supseteq\mathsf{HA}$ について、$\delta[\underline{\vec{n}}/\vec{x}]$ が $T$ で実現可能なら、それは真である。
+:::
+
+::: proof
+**1.** 項 $u$ で $\mathrm{var}(u)\subseteq\{\vec{x}\}$ のものについて、$\vec{n}\mapsto(u[\underline{\vec{n}}/\vec{x}])^{\mathcal{N}}$ は、$u$ についての帰納法で、射影・零・後者・和・積の合成として原始再帰的である。原子論理式の真偽はこれらの値の等号・大小で決まり、これらは原始再帰的関係である。$\bot$ は空の関係である。$\wedge,\vee,\to$ の真偽は成分の真偽の真理関数で（\ref{logic:abbreviation-semantics} を $\circ$ に使う）、原始再帰的関係はブール演算で閉じている（\ref{comp:pr-closure.1}）。
+
+**2, 3.** $\delta$ についての帰納法で同時に示す。$\delta[\underline{\vec{n}}/\vec{x}]$ を $\delta[\vec{n}]$ と略す。
+- 原子論理式なら $g_{\delta}\defeq0$ とする。3 は定義から成り立つ。
+- $\bot$ なら $g_{\delta}\defeq0$ とする。$\bot$ は真でなく、実現されないので、2・3 は成り立つ。
+- $\delta_{1}\wedge\delta_{2}$ なら $g_{\delta}(\vec{n})\defeq\langle g_{\delta_{1}}(\vec{n}),g_{\delta_{2}}(\vec{n})\rangle$ とする。3 は成分ごと。
+- $\delta_{1}\vee\delta_{2}$ なら、$\delta_{1}[\vec{n}]$ が真のとき $\langle0,g_{\delta_{1}}(\vec{n})\rangle$、そうでないとき $\langle1,g_{\delta_{2}}(\vec{n})\rangle$ とする。1 と \ref{comp:pr-closure.5} から原始再帰的である。3 は、実現する側の選言肢に帰納法の仮定を使う。
+- $\delta_{1}\to\delta_{2}$ なら、$(\vec{n},a)\mapsto g_{\delta_{2}}(\vec{n})$ の指数 $c$ をとり、$g_{\delta}(\vec{n})\defeq s^{m}_{1}(c,\vec{n})$ とする。2 を示す。$\delta[\vec{n}]$ が真なら、\ref{pt:ha-qf.4} で $\mathsf{HA}\vdash\delta[\vec{n}]$、よって $T\vdash_{\mathsf{I}}\delta[\vec{n}]$。$a\Vdash_{T}\delta_{1}[\vec{n}]$ なら、帰納法の仮定の 3 で $\delta_{1}[\vec{n}]$ は真、よって $\delta_{2}[\vec{n}]$ も真で、$\{g_{\delta}(\vec{n})\}(a)=g_{\delta_{2}}(\vec{n})\Vdash_{T}\delta_{2}[\vec{n}]$。3 を示す。$e\Vdash_{T}\delta[\vec{n}]$ で $\delta_{1}[\vec{n}]$ が真なら、帰納法の仮定の 2 で $g_{\delta_{1}}(\vec{n})\Vdash_{T}\delta_{1}[\vec{n}]$、よって $\{e\}(g_{\delta_{1}}(\vec{n}))\Vdash_{T}\delta_{2}[\vec{n}]$ となり、帰納法の仮定の 3 で $\delta_{2}[\vec{n}]$ は真である。
+:::
+
+::: lemma 全称閉包の実現 {#pt:ha-realize-closure keywords="realizing universal closures from uniform realizers" index="全称閉包の実現|ぜんしょうへいほうのじつげん"}
+$T$ を文の集合、$\theta$ を $\mathrm{FV}(\theta)\subseteq\{x_{1},\dots,x_{m}\}$（$m\ge1$、相異なる変数）の論理式とする。計算可能な全域関数 $F\colon\N^{m}\to\N$ で、すべての $\vec{n}$ について $F(\vec{n})\Vdash_{T}\theta[\underline{\vec{n}}/\vec{x}]$ となるものがあり、$T\vdash_{\mathsf{I}}\forall x_{1}\cdots\forall x_{m}\,\theta$ なら、$\forall x_{1}\cdots\forall x_{m}\,\theta$ は $T$ で実現可能である。
+:::
+
+::: proof
+$j=m,m-1,\dots,1$ の順に、計算可能な全域関数 $E_{j}\colon\N^{j}\to\N$ を $E_{m}\defeq F$、$E_{j}(\vec{n})\defeq s^{j}_{1}(c_{j+1},\vec{n})$（$c_{j+1}$ は $E_{j+1}$ の指数）で定め、$e\defeq c_{1}$ とおく。$\theta_{j}\defeq\forall x_{j+1}\cdots\forall x_{m}\,\theta$ とする。$j$ についての下向きの帰納法で $E_{j}(n_{1},\dots,n_{j})\Vdash_{T}\theta_{j}[\underline{n_{1}}/x_{1}]\cdots[\underline{n_{j}}/x_{j}]$ を示す。$j=m$ は仮定である。$j<m$ のとき、変数が相異なるので $\theta_{j}[\underline{n_{1}}/x_{1}]\cdots[\underline{n_{j}}/x_{j}]=\forall x_{j+1}\,\chi$、$\chi\defeq\theta_{j+1}[\underline{n_{1}}/x_{1}]\cdots[\underline{n_{j}}/x_{j}]$ である。$T\vdash_{\mathsf{I}}\forall x_{j+1}\,\chi$ は、仮定の $T\vdash_{\mathsf{I}}\forall\vec{x}\,\theta$ に $\forall$E を $j$ 回施して得られる。また $\{E_{j}(\vec{n})\}(k)\simeq E_{j+1}(\vec{n},k)$ は定義されて、帰納法の仮定から $\chi[\underline{k}/x_{j+1}]$ を実現する。同じ議論で $e=c_{1}$ は $\forall x_{1}\,\theta_{1}$ を実現する（$\{c_{1}\}(k)=E_{1}(k)$）。
+:::
+
+## HA の公理の実現 {#pt:sec-rz-axioms}
+
+::: lemma 帰納法の公理の実現 {#pt:ha-realize-induction keywords="realizability of the induction schema, primitive recursion on realizers" index="帰納法の公理の実現|きのうほうのこうりのじつげん"}
+$T\supseteq\mathsf{HA}$ なら、各帰納法の公理 $\mathrm{Ind}_{\varphi,x}$ は $T$ で実現可能である。
+:::
+
+::: proof
+**Step 1（実現するものの計算）.** 【主張：$R(a,0)\simeq(a)_{0}$、$R(a,n+1)\simeq\{\{(a)_{1}\}(n)\}(R(a,n))$ で定まる $R\colon\N^{2}\rightharpoonup\N$ は計算可能である】 $\{\{(a)_{1}\}(n)\}(r)\simeq\Phi_{1}(\Phi_{1}(\pi_{2}(a),n),r)$ は計算可能な部分関数の合成で、$R$ はそれを使った部分関数の原始再帰（\ref{comp:partial-recursive.2}）である。$R$ の指数を $c$ とし、$a\mapsto s^{1}_{1}(c,a)$ の指数を $d$ とおく。$\{d\}(a)=s^{1}_{1}(c,a)$、$\{s^{1}_{1}(c,a)\}(n)\simeq R(a,n)$ である。
+
+**Step 2（帰納法の公理の例）.** 【主張：パラメータ $\vec{y}$ のすべての値 $\vec{m}$ について $d\Vdash_{T}\theta[\underline{\vec{m}}/\vec{y}]$。ここで $\mathrm{Ind}_{\varphi,x}=\forall\vec{y}\,\theta$】 $\varphi'\defeq\varphi[\underline{\vec{m}}/\vec{y}]$ とおくと、$\mathrm{FV}(\varphi')\subseteq\{x\}$ で、\ref{pt:ha-subst-closed.1}・\ref[3]{pt:ha-subst-closed.3} から
+$$
+\theta[\underline{\vec{m}}/\vec{y}]=\bigl(\varphi'[0/x]\wedge\forall x\,(\varphi'\to\varphi'[S(x)/x])\bigr)\to\forall x\,\varphi'
+$$
+である。$T\vdash_{\mathsf{I}}\theta[\underline{\vec{m}}/\vec{y}]$ は公理 $\mathrm{Ind}_{\varphi,x}$ に $\forall$E を施して得る。$a$ が前件を実現するとする。前件は $T$ で証明でき（\ref{pt:ha-realize-provable}）、$\to$E で $T\vdash_{\mathsf{I}}\forall x\,\varphi'$。あとは、すべての $n$ について $R(a,n)\downarrow$ かつ $R(a,n)\Vdash_{T}\varphi'[\underline{n}/x]$ を示せばよい（$\{\{d\}(a)\}(n)\simeq R(a,n)$）。
+
+**Step 3（$n$ についての帰納法）.** 【主張：すべての $n$ について $R(a,n)\Vdash_{T}\varphi'[\underline{n}/x]$】 $n=0$ のとき、$\underline{0}=0$ なので $R(a,0)=(a)_{0}\Vdash_{T}\varphi'[0/x]$。$n$ で成り立つとする。$(a)_{1}\Vdash_{T}\forall x\,(\varphi'\to\varphi'[S(x)/x])$ から、$\{(a)_{1}\}(n)$ は $\varphi'[\underline{n}/x]\to\varphi'[S(x)/x][\underline{n}/x]$ を実現する。\ref{pt:ha-subst-closed.2} から $\varphi'[S(x)/x][\underline{n}/x]=\varphi'[S(\underline{n})/x]=\varphi'[\underline{n+1}/x]$ である。帰納法の仮定と合わせて、$R(a,n+1)\simeq\{\{(a)_{1}\}(n)\}(R(a,n))$ は定義されて $\varphi'[\underline{n+1}/x]$ を実現する。
+
+パラメータがなければ Step 2 が主張そのものであり、あれば Step 2 と \ref{pt:ha-realize-closure}（$F$ は定数 $d$）から主張を得る。
+
+::: hypcheck
+- **部分関数の原始再帰**：Step 1 で使った。$\{(a)_{1}\}(n)$ が定義されない $a$ もあるので、$R$ は部分関数である。実現する $a$ についてだけ $R$ が全域になることは Step 3 で示した。
+- **$T\supseteq\mathsf{HA}$**：Step 2 で、前件が $T$ で証明できること（\ref{pt:ha-realize-provable}）と、帰納法の公理が $T$ にあることに使った。
+:::
+:::
+
+::: proposition HA の公理の実現 {#pt:ha-realize-axioms keywords="all axioms of HA are realizable" index="HA の公理の実現|えいちえーのこうりのじつげん"}
+$T\supseteq\mathsf{HA}$ なら、$\mathsf{HA}$ の各公理は $T$ で実現可能である。とくに $\mathsf{HA}$ の各公理は（$\mathbf{r}$ で）実現可能である。
+:::
+
+::: proof
+帰納法の公理は \ref{pt:ha-realize-induction} である。$\mathsf{Q}$ の公理は $\forall\vec{x}\,\delta$（$\delta$ は量化子を含まない、$\vec{x}$ は空でない）の形で、標準構造で真なので（\ref{pt:standard-model.1}。HA の言語の文の真偽は $\circ$ で読んだ文の真偽）、各 $\delta[\underline{\vec{n}}/\vec{x}]$ は真である。\ref{pt:ha-realize-qf.2} の $g_{\delta}$ を $F$ として \ref{pt:ha-realize-closure} を使う（$T\vdash_{\mathsf{I}}\forall\vec{x}\,\delta$ は公理だから）。$\mathrm{Sent}\supseteq\mathsf{HA}$ なので後半も従う。
+:::
+
+## 否定的な文 {#pt:sec-rz-negative}
+
+::: definition 否定的な論理式 {#pt:ha-negative-formula keywords="negative formula, Harrop-like formulas without disjunction and existential quantifier" index="否定的な論理式|ひていてきなろんりしき"}
+HA の言語の論理式で、$\vee$ と $\exists$ を含まないものを**否定的な論理式**という。$\PA$ の言語の論理式はすべて否定的な論理式である。否定的な論理式 $\varphi$ に数 $c_{\varphi}$ を、$c_{\alpha}\defeq c_{\bot}\defeq0$、$c_{\varphi\wedge\psi}\defeq\langle c_{\varphi},c_{\psi}\rangle$、$c_{\varphi\to\psi}\defeq\kappa(c_{\psi})$、$c_{\forall x\,\varphi}\defeq\kappa(c_{\varphi})$ で定める。ここで $\kappa(u)\defeq s^{1}_{1}(d_{0},u)$、$d_{0}$ は $(u,a)\mapsto u$ の指数で、$\{\kappa(u)\}(a)=u$ である。
+:::
+
+$c_{\varphi}$ は論理式の形（記号の並び方）だけで決まり、項によらないので、$c_{\varphi[t/x]}=c_{\varphi}$ である。
+
+::: proposition 否定的な文の実現 {#pt:ha-realize-negative keywords="negative sentences are realizable iff true" index="否定的な文の実現|ひていてきなぶんのじつげん"}
+否定的な文 $\varphi$ について、次の三つは同値である。
+1. $\varphi$ は真である。
+2. $c_{\varphi}\mathrel{\mathbf{r}}\varphi$。
+3. $\varphi$ は実現可能である。
+:::
+
+::: intuition
+「または」と「ある」を含まない文は、計算的な証拠が中身をもたない。そのような文は、真でさえあれば、形だけで決まる決まった数が証拠になる。
+:::
+
+::: proof
+2 ⇒ 3 は自明である。1 ⇒ 2 と 3 ⇒ 1 を $c(\varphi)$ についての帰納法で同時に示す。$\mathbf{r}$ では証明可能性の条件は自動的に満たされる。
+- 原子文では、1・2・3 はどれも「真である」と同値。$\bot$ は真でなく実現されない。
+- $\varphi\wedge\psi$ は成分ごとに帰納法の仮定を使う（$\circ$ で読んだ真偽は成分の真偽の連言）。
+- $\varphi\to\psi$ で 1 ⇒ 2：$\varphi$ が偽なら、帰納法の仮定（3 ⇒ 1 の対偶）から $\varphi$ を実現するものはなく、$\kappa(c_{\psi})$ は条件を自明に満たす。$\varphi$ が真なら $\psi$ も真で、帰納法の仮定から $c_{\psi}\mathrel{\mathbf{r}}\psi$、すべての $a$ について $\{\kappa(c_{\psi})\}(a)=c_{\psi}$ である。3 ⇒ 1：$e\mathrel{\mathbf{r}}\varphi\to\psi$ で $\varphi$ が真なら、帰納法の仮定で $c_{\varphi}\mathrel{\mathbf{r}}\varphi$、よって $\{e\}(c_{\varphi})\mathrel{\mathbf{r}}\psi$ で、帰納法の仮定から $\psi$ は真である。
+- $\forall x\,\varphi$ で 1 ⇒ 2：各 $\varphi[\underline{n}/x]$ は真で（\ref{logic:semantic-substitution}）、帰納法の仮定から $c_{\varphi[\underline{n}/x]}=c_{\varphi}$ がそれを実現し、$\{\kappa(c_{\varphi})\}(n)=c_{\varphi}$ である。3 ⇒ 1：$e\mathrel{\mathbf{r}}\forall x\,\varphi$ なら各 $\varphi[\underline{n}/x]$ は実現可能で、帰納法の仮定から真、よって $\forall x\,\varphi$ は真である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{pt:ha-realize-provable} と \ref{pt:ha-realize-terms} では、$T$ について $T\supseteq\mathsf{HA}$ しか使っていない。$T$ が無矛盾である必要もない（$T=\mathrm{Sent}$ は矛盾している）。\ref{pt:ha-realize-negative} は $\mathbf{r}$ について示したが、$\Vdash_{T}$ では証明可能性の条件が加わるので、真であっても $T$ で証明できない否定的な文は $T$ で実現されない。
+
+**変形と一般化.** 実現するものとして自然数（計算可能な部分関数の指数）の代わりに、型付きのラムダ項や、組合せ論理の項、部分組合せ代数の元を使う変形がある。とくに有限型の関数を使う「修正された実現可能性」（クライゼルによるとされる）は、マルコフの原理が $\mathsf{HA}$ で証明できないことを示すのに使われることが知られている（本サイトでは扱わない）。
+
+**高い視点から.** 実現可能性は、命題を「その証拠の集合」に、証明を「証拠を計算する手順」に対応させる解釈で、型理論のカリー–ハワード対応（命題を型に、証明をプログラムに）を、型のない計算可能関数の上で行ったものと見ることができる。カリー化としての smn 定理（\see{comp:page-universal-smn}）が、$\to$ の証拠をつくる役を担う。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
