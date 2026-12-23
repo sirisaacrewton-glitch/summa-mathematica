@@ -1853,7 +1853,7 @@
 | SO32 | 09 | 特異曲線のカルティエ因子のリーマン–ロッホ（算術種数）（hypcheck） | B | 残 **済（2026-12-22、ag:integral-curve-points, ag:curve-local-order, ag:cartier-degree, ag:cartier-degree-well-）** |
 | SO33 | 09 | 一般の体で $\chi(D)=\deg D+\chi(\mathcal{O}_{X})$（hypcheck） | B | 済（2026-12-05、同じ議論で従うことと、$1-g$ と書ける条件を明記） |
 | SO34 | 09 | 曲面のリーマン–ロッホ、ヒルツェブルフ–リーマン–ロッホ（補足） | C | 残 **済（2026-12-22、ag:surface-riemann-roch への参照）** |
-| SO35 | 09 | テイト・ワイルによる代数体のリーマン–ロッホの類似（補足） | C | 残 |
+| SO35 | 09 | テイト・ワイルによる代数体のリーマン–ロッホの類似（補足） | C **一部（2026-12-23、ℚ の場合は nt:tate-riemann-roch。一般の代数体は残る）** |
 | SO36 | 09 | ブリル–ネーターのアルゴリズム、ゴッパ符号の評価（補足） | D | 残 |
 | SO37 | 09 | 曲線上の局所自由層の $\chi$ は階数と次数で決まる（高い視点） | C | 残 |
 | SO38 | 09 | $g=0$ の曲線の $f$ が定める射 $X\to\mathbb{P}^{1}$ は同型（問題の解答の注） | C **済（2026-12-23、関数体の言葉で ag:ff-genus-zero-rational, ag:ff-degree-principal）** |

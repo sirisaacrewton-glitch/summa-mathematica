@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>非線形フィルタ：拡張カルマンフィルタと粒子フィルタ | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/08-state-space/06-nonlinear-filters.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 非線形フィルタ：拡張カルマンフィルタと粒子フィルタ {#stat:page-nonlinear-filters keywords="general state space model (hidden Markov model) with transition densities f_t and observation densities g_t, Bayes filter recursion for the filtering and predictive densities, marginal likelihood as a product of normalizing constants, extended Kalman filter by linearization and its bias (prediction of X^2, zero gain for Y = X^2 + V), bootstrap particle filter of Gordon-Salmond-Smith with multinomial resampling, unbiasedness of the particle estimate of the likelihood, first-step consistency via self-normalized importance sampling, pseudo-marginal and particle marginal Metropolis-Hastings (Andrieu-Roberts, Andrieu-Doucet-Holenstein), relation to Markov chain Monte Carlo"}
+
+状態方程式や観測方程式が非線形だったり、雑音が正規分布でなかったりすると、状態の条件付き分布はもはや正規分布ではなく、平均と共分散の二つの量では表せない。それでも、条件付き分布の密度そのものは、ベイズの定理による「予測と更新」の漸化式に従う。このページでは、一般の状態空間モデルでこの漸化式を証明し、それを近似する二つの代表的な方法を紹介する。一つは、非線形な関数を推定値のまわりで 1 次近似してカルマンフィルタを当てはめる**拡張カルマンフィルタ**で、その近似が偏りを生む簡単な例を示す。もう一つは、条件付き分布を多数の標本（粒子）で表す**粒子フィルタ**で、それが尤度の**不偏**な推定量を与えることを証明する。この不偏性が、粒子フィルタをマルコフ連鎖モンテカルロ法（\see{stat:page-metropolis-hastings-general}）の中に組み込む鍵になる。
+
+## 記法と定義の確認 {#stat:sec-nlf-notation}
+
+::: notation
+- 線形の場合のフィルタとその正規の場合の意味は \ref{stat:kalman-filter}, \ref{stat:kalman-gaussian}。条件付き期待値は \ref{prb:conditional-expectation}、その性質は \ref{prb:conditional-properties}、独立な変数の代入は \ref{stat:independent-substitution}。
+- 自己正規化重点サンプリングは \ref{stat:self-normalized-is}、密度の場合のメトロポリス–ヘイスティングス法（MH 法）は \ref{stat:mh-density}。
+- 密度はすべてルベーグ測度についてのもので、$dx$ はルベーグ測度。可測関数の積分の順序の交換にはトネリの定理（\ref{meas:tonelli}）を使う。
+- **選択公理**：このページの議論の中では使わない。独立な一様乱数の列の存在（\ref{prb:independent-sequence-existence}）と大数の強法則は可算選択公理に依存する。
+:::
+
+## 一般の状態空間モデルとフィルタの漸化式 {#stat:sec-nlf-bayes}
+
+::: definition 一般の状態空間モデル {#stat:general-state-space-model keywords="general state space model (hidden Markov model): initial density mu, transition densities f_t(x' | x), observation densities g_t(y | x); joint density mu(x_1) prod g_t(y_t | x_t) prod f_t(x_{t+1} | x_t)" index="一般の状態空間モデル|いっぱんのじょうたいくうかんもでる, 隠れマルコフモデル|かくれまるこふもでる, 推移密度|すいいみつど, 観測密度|かんそくみつど" refname="一般の状態空間モデル"}
+$\mu$ を $\mathbb{R}^{n}$ 上の確率密度、$f_{t}(x'\mid x)$ と $g_{t}(y\mid x)$ を $(x,x')\in\mathbb{R}^{n}\times\mathbb{R}^{n}$, $(x,y)\in\mathbb{R}^{n}\times\mathbb{R}^{p}$ の非負の可測関数で、すべての $x$ について $\int f_{t}(x'\mid x)dx'=1$, $\int g_{t}(y\mid x)dy=1$ を満たすものとする（**推移密度**と**観測密度**）。確率ベクトル $(X_{1},\dots,X_{T},Y_{1},\dots,Y_{T})$ が密度
+$$
+q_{T}(x_{1:T},y_{1:T})\defeq\mu(x_{1})\prod_{t=1}^{T}g_{t}(y_{t}\mid x_{t})\prod_{t=1}^{T-1}f_{t}(x_{t+1}\mid x_{t})
+$$
+をもつとき、これを（長さ $T$ の）**一般の状態空間モデル**という。
+:::
+
+::: intuition
+状態は「前の状態だけに依存する確率的な規則」で動き、各時刻の観測は「その時刻の状態だけに依存する確率的な規則」で生まれる。線形ガウス状態空間モデルは、推移密度と観測密度が正規分布の密度である特別な場合である。
+:::
+
+::: lemma 条件付き密度 {#stat:conditional-density-vector keywords="if (U, V) has joint density h(u, v) on R^k x R^q and phi is bounded measurable, then E[phi(U) | V] = int phi(u) h(u, V) du / h_V(V) where h_V(v) = int h(u, v) du is in (0, infinity) almost surely" index="条件付き密度（多次元）|じょうけんつきみつどたじげん"}
+$(U,V)$ が $\mathbb{R}^{k}\times\mathbb{R}^{q}$ 上の密度 $h(u,v)$ をもつとし、$h_{V}(v)\defeq\int h(u,v)du$ とおく。$P(0<h_{V}(V)<\infty)=1$ で、有界な可測関数 $\phi$ について、$0<h_{V}(v)<\infty$ のとき $\psi(v)\defeq\int\phi(u)h(u,v)du/h_{V}(v)$、それ以外で $\psi(v)\defeq0$ とおくと、$E[\phi(U)\mid V]=\psi(V)$ である。
+:::
+
+::: proof
+トネリの定理から $h_{V}$ は可測で $V$ の密度であり、$\int h_{V}=1$ なので $\{h_{V}=\infty\}$ はルベーグ零集合、$\{h_{V}=0\}$ の $V$ による確率は $\int_{\{h_{V}=0\}}h_{V}=0$ である。$\psi$ はフビニの定理から可測で、$\abs\psi\le\sup\abs\phi$ である。ボレル集合 $B$ について
+$$
+E[\psi(V);V\in B]=\int_{B}\psi(v)h_{V}(v)dv=\int_{B}\int\phi(u)h(u,v)\,du\,dv=E[\phi(U);V\in B]
+$$
+となる（2 番目の等号は $\{0<h_{V}<\infty\}$ の上では $\psi$ の定義から、残りの零集合の上では両辺の被積分関数が a.e. で $0$ になることから。最後はフビニの定理）。$\psi(V)$ は $\sigma(V)$ 可測なので、\ref{prb:conditional-expectation} の条件を満たす。
+:::
+
+::: theorem フィルタの漸化式 {#stat:bayes-filter keywords="Bayes filter: with gamma-bar_1 = mu, gamma_t(x) = g_t(y_t | x) gamma-bar_t(x), gamma-bar_{t+1}(x') = int f_t(x' | x) gamma_t(x) dx, the functions gamma_t and gamma-bar_{t+1} are the joint densities of (X_t, Y_{1:t}) and (X_{t+1}, Y_{1:t}); p(y_{1:t}) = int gamma_t; normalized they are the filtering and one-step predictive densities, and p(y_{1:t}) = prod of the normalizing constants Z_s = int g_s gamma-bar_s / int gamma_{s-1}" index="フィルタの漸化式|ふぃるたのぜんかしき, ベイズフィルタ|べいずふぃるた, フィルタ分布|ふぃるたぶんぷ, 周辺尤度|しゅうへんゆうど" refname="フィルタの漸化式"}
+一般の状態空間モデルで、$y_{1:T}$ を固定し、$\bar\gamma_{1}\defeq\mu$ と、$t=1,\dots,T$ について
+$$
+\gamma_{t}(x)\defeq g_{t}(y_{t}\mid x)\,\bar\gamma_{t}(x),\qquad\bar\gamma_{t+1}(x')\defeq\int f_{t}(x'\mid x)\,\gamma_{t}(x)\,dx
+$$
+と定める（$\gamma_{t}$, $\bar\gamma_{t}$ は $y_{1:t}$, $y_{1:t-1}$ にも依存する）。
+1. $(X_{1:t},Y_{1:t})$ は密度 $q_{t}$ をもち、$(X_{t},Y_{1:t})$ の密度は $\gamma_{t}(x;y_{1:t})$、$(X_{t+1},Y_{1:t})$ の密度は $\bar\gamma_{t+1}(x;y_{1:t})$ である。$Y_{1:t}$ の密度は $p(y_{1:t})\defeq\int\gamma_{t}(x)dx$ である。
+2. 有界な可測関数 $\phi$ について、確率 $1$ で
+   $$
+   E[\phi(X_{t})\mid Y_{1:t}]=\int\phi(x)\,\pi_{t\mid t}(x)\,dx,\qquad\pi_{t\mid t}\defeq\frac{\gamma_{t}}{p(Y_{1:t})}
+   $$
+   であり、$\pi_{t+1\mid t}\defeq\bar\gamma_{t+1}/p(Y_{1:t})$ について同様に $E[\phi(X_{t+1})\mid Y_{1:t}]=\int\phi\,\pi_{t+1\mid t}\,dx$ である。
+3. $Z_{t}\defeq\int g_{t}(y_{t}\mid x)\pi_{t\mid t-1}(x)dx$（$\pi_{1\mid0}\defeq\mu$）とおくと、$p(y_{1:t})=\prod_{s=1}^{t}Z_{s}$ で、$\pi_{t\mid t}=g_{t}(y_{t}\mid\cdot)\,\pi_{t\mid t-1}/Z_{t}$, $\pi_{t+1\mid t}=\int f_{t}(\cdot\mid x)\pi_{t\mid t}(x)dx$ である（$0<p(y_{1:t})<\infty$ となる $y$ について）。
+:::
+
+::: intuition
+観測を知ったときの状態の分布は、「前の時刻の分布を推移の規則で 1 歩進め（予測）」「新しい観測のもっともらしさを掛けて正規化する（更新、ベイズの定理）」ことを繰り返して得られる。正規化の定数を掛け合わせたものが、観測の列全体の確率（周辺尤度）である。
+:::
+
+::: proof
+**Step 1（周辺の密度）.** 【主張：$(X_{1:t},Y_{1:t})$ の密度は $q_{t}$】$q_{T}$ を $y_{T}$ について積分すると、$\int g_{T}(y_{T}\mid x_{T})dy_{T}=1$ から $\mu(x_{1})\prod_{s<T}g_{s}\prod_{s<T}f_{s}$ になり、さらに $x_{T}$ について積分すると $\int f_{T-1}(x_{T}\mid x_{T-1})dx_{T}=1$ から $q_{T-1}$ になる（トネリの定理）。これを繰り返せばよい。
+
+**Step 2（漸化式）.** 【主張：$\int q_{t}\,dx_{1:t-1}=\gamma_{t}(x_{t})$ と $\int q_{t}f_{t}(x_{t+1}\mid x_{t})\,dx_{1:t}=\bar\gamma_{t+1}(x_{t+1})$】$t$ についての帰納法による。$t=1$ では $q_{1}=\mu(x_{1})g_{1}(y_{1}\mid x_{1})=\gamma_{1}(x_{1})$ である。$q_{t+1}=q_{t}\,f_{t}(x_{t+1}\mid x_{t})\,g_{t+1}(y_{t+1}\mid x_{t+1})$ なので、トネリの定理から
+$$
+\int q_{t+1}\,dx_{1:t}=g_{t+1}(y_{t+1}\mid x_{t+1})\int f_{t}(x_{t+1}\mid x_{t})\Bigl(\int q_{t}\,dx_{1:t-1}\Bigr)dx_{t}=g_{t+1}(y_{t+1}\mid x_{t+1})\bar\gamma_{t+1}(x_{t+1})
+$$
+で、これは $\gamma_{t+1}(x_{t+1})$ である。途中の $\int f_{t}\gamma_{t}\,dx_{t}=\bar\gamma_{t+1}$ が第 2 の式である。Step 1 と合わせて、$(X_{t},Y_{1:t})$ の密度は $\gamma_{t}$、$(X_{t+1},Y_{1:t})$ の密度は $\bar\gamma_{t+1}$（$(X_{1:t+1},Y_{1:t})$ の密度 $q_{t}f_{t}$ を $x_{1:t}$ について積分したもの）で、$Y_{1:t}$ の密度は $\int\gamma_{t}$ である。
+
+**Step 3（2）.** 【主張：条件付き期待値の式】\ref{stat:conditional-density-vector} を $(U,V)=(X_{t},Y_{1:t})$、$h=\gamma_{t}$ と、$(U,V)=(X_{t+1},Y_{1:t})$、$h=\bar\gamma_{t+1}$ に使う。どちらも $h_{V}=p$ である。
+
+**Step 4（3）.** 【主張：正規化定数の積】$\int\bar\gamma_{t}\,dx=\iint f_{t-1}(x\mid x')\gamma_{t-1}(x')dx'dx=\int\gamma_{t-1}=p(y_{1:t-1})$ である（$t=1$ では $\int\mu=1$）。よって $Z_{t}=\int g_{t}\bar\gamma_{t}/p(y_{1:t-1})=p(y_{1:t})/p(y_{1:t-1})$ で、積をとれば $p(y_{1:t})=\prod_{s\le t}Z_{s}$ となる。残りの式は $\gamma_{t}$, $\bar\gamma_{t+1}$ の定義を正規化したものである。
+
+::: hypcheck
+- **マルコフ性と観測の条件付き独立性**：同時密度が $q_{T}$ の積の形であることだけを、Step 2 の積分の分離に使った。観測 $Y_{t}$ が前の観測にも依存するモデルでは、$g_{t}$ を $g_{t}(y_{t}\mid x_{t},y_{1:t-1})$ にすれば同じ証明が通る。
+- **密度の存在**：\ref{stat:conditional-density-vector} を使うために仮定した。雑音のない観測（$R=0$ の線形モデル）では観測密度がなく、条件付き分布は別の方法で求める必要がある。
+:::
+:::
+
+::: remark 線形ガウスの場合 {#stat:bayes-filter-linear-gaussian}
+推移密度が $N(A_{t}x,Q_{t})$、観測密度が $N(C_{t}x,R_{t})$、初期密度が $N(\mu,\Pi)$ の密度（$Q_{t},R_{t},\Pi$ は正定値）なら、一般の状態空間モデルの同時分布は線形ガウス状態空間モデルの同時分布と一致し（どちらも同じ平均と共分散をもつ正規分布で、\ref{stat:state-space-basic.3}）、$\pi_{t\mid t}$ は \ref{stat:kalman-gaussian} から $N(\hat x_{t\mid t},P_{t\mid t})$ の密度である。フィルタの漸化式は、正規分布の族の中で閉じ、平均と共分散の漸化式（カルマンフィルタ）に縮む。$Z_{t}$ は $\varphi_{0,F_{t}}(e_{t})$ で、\ref{stat:prediction-error-decomposition} はこの積の公式の線形ガウスの場合である。
+:::
+
+## 拡張カルマンフィルタ {#stat:sec-nlf-ekf}
+
+::: definition 拡張カルマンフィルタ {#stat:extended-kalman-filter keywords="extended Kalman filter for X_{t+1} = a_t(X_t) + W_t, Y_t = c_t(X_t) + V_t: propagate the estimate through a_t and the covariance through the Jacobian Da_t at the filtered estimate; update with the Jacobian Dc_t at the predicted estimate; an approximation without optimality guarantee" index="拡張カルマンフィルタ|かくちょうかるまんふぃるた, EKF|いーけーえふ" refname="拡張カルマンフィルタ"}
+$a_{t}\colon\mathbb{R}^{n}\to\mathbb{R}^{n}$, $c_{t}\colon\mathbb{R}^{n}\to\mathbb{R}^{p}$ を $C^{1}$ 級とし、$X_{t+1}=a_{t}(X_{t})+W_{t}$, $Y_{t}=c_{t}(X_{t})+V_{t}$（雑音は \ref{stat:linear-state-space-model} と同じ）とする。$m_{1\mid0}\defeq\mu$, $S_{1\mid0}\defeq\Pi$ から始めて、観測値 $y_{t}$ について
+$$
+\begin{aligned}
+&\dot C_{t}\defeq Dc_{t}(m_{t\mid t-1}),\quad F_{t}\defeq\dot C_{t}S_{t\mid t-1}\dot C_{t}^{\top}+R_{t},\quad K_{t}\defeq S_{t\mid t-1}\dot C_{t}^{\top}F_{t}^{-1},\\
+&m_{t\mid t}\defeq m_{t\mid t-1}+K_{t}\bigl(y_{t}-c_{t}(m_{t\mid t-1})\bigr),\quad S_{t\mid t}\defeq S_{t\mid t-1}-K_{t}F_{t}K_{t}^{\top},\\
+&\dot A_{t}\defeq Da_{t}(m_{t\mid t}),\quad m_{t+1\mid t}\defeq a_{t}(m_{t\mid t}),\quad S_{t+1\mid t}\defeq\dot A_{t}S_{t\mid t}\dot A_{t}^{\top}+Q_{t}
+\end{aligned}
+$$
+と更新する手続き（$F_{t}$ は正則とする）を**拡張カルマンフィルタ**という。
+:::
+
+::: intuition
+非線形な関数を、そのときの推定値のまわりで接線（1 次近似）に置き換え、線形の場合のカルマンフィルタの式をそのまま使う。$a_{t}$, $c_{t}$ が 1 次式なら、これはカルマンフィルタそのものである。しかし非線形な場合には、$m_{t\mid t}$ は条件付き期待値でも最良線形予測でもなく、$S_{t\mid t}$ も実際の誤差共分散とは限らない。
+:::
+
+::: example 拡張カルマンフィルタの偏り {#stat:ekf-bias keywords="EKF failures: for X ~ N(m, s) and a(x) = x^2 the EKF predicts m^2 instead of E X^2 = m^2 + s and variance 4 m^2 s instead of 4 m^2 s + 2 s^2; for Y = X^2 + V and a predicted estimate 0 the Jacobian is 0, the gain is 0 and the observation is ignored although E[X^2 | Y] is not constant" index="拡張カルマンフィルタの偏り|かくちょうかるまんふぃるたのかたより"}
+$n=p=1$ とする。
+1. （予測の偏り）$X_{t}$ の条件付き分布が $N(m,s)$（$s>0$）で、$a_{t}(x)=x^{2}$, $Q_{t}=0$ とする。拡張カルマンフィルタの予測は $m_{t+1\mid t}=m^{2}$, $S_{t+1\mid t}=4m^{2}s$ である。一方、$X_{t}=m+\sqrt sZ$（$Z\sim N(0,1)$）と書くと、$X_{t}^{2}=m^{2}+2m\sqrt sZ+sZ^{2}$ の平均は $m^{2}+s$、分散は $\operatorname{Var}(2m\sqrt sZ+sZ^{2})=4m^{2}s+2s^{2}$ である（$E[Z^{3}]=0$, $E[Z^{4}]=3$ を使った）。予測の平均は $s$ だけ小さく偏り、分散も過小になる。
+2. （観測の無視）$X\sim N(0,s)$ を予測とし、$c_{t}(x)=x^{2}$, $Y=X^{2}+V$（$V\sim N(0,r)$ は $X$ と独立）とする。$\dot C_{t}=c'(0)=0$ なので $K_{t}=0$ で、拡張カルマンフィルタは観測を全く使わない。しかし $E[X^{2}\mid Y]$ は定数ではない。実際、$E[X^{2}\mid Y]=c$（定数）なら、\ref{prb:conditional-properties.3} と \ref{prb:conditional-properties.4} から $E[X^{2}Y]=E\bigl[E[X^{2}Y\mid Y]\bigr]=E\bigl[Y\,E[X^{2}\mid Y]\bigr]=cE[Y]$ で、$c=E[X^{2}]$（\ref{prb:conditional-properties.3}）なので $E[X^{2}Y]=E[X^{2}]E[Y]$、すなわち $\operatorname{Cov}(X^{2},Y)=0$ となるが、$\operatorname{Cov}(X^{2},Y)=\operatorname{Var}(X^{2})=2s^{2}>0$ である。観測は $\abs X$ について情報をもつのに、接線の傾きが $0$ の点ではそれが失われる。
+:::
+
+::: remark 拡張カルマンフィルタの来歴 {#stat:ekf-history}
+\ref{stat:sec-kf-applications} に挙げた McGee–Schmidt の NASA 技術報告（1985）の要旨は、拡張カルマンフィルタと平方根形式の応用がその後航空宇宙産業全体で急速に広がったと述べている（要旨の検索結果で 2026-12-23 確認）。拡張カルマンフィルタを最初に定式化したのが誰であるかは、ここでは確かめていない。
+:::
+
+## 粒子フィルタ {#stat:sec-nlf-particle}
+
+::: definition ブートストラップ粒子フィルタ {#stat:bootstrap-particle-filter keywords="bootstrap particle filter: N particles X_1^i = h_0(U_1^i) from mu; weights w_t^i = g_t(y_t | X_t^i), normalized W_t^i; multinomial resampling of ancestors J_t^i by the inverse distribution function of the weights; propagation X_{t+1}^i = h_t(X_t^{J_t^i}, U_{t+1}^i); filter estimate sum W_t^i phi(X_t^i); likelihood estimate Z-hat_T = prod_t (1/N) sum_i w_t^i" index="粒子フィルタ|りゅうしふぃるた, ブートストラップフィルタ|ぶーとすとらっぷふぃるた, 逐次モンテカルロ法|ちくじもんてかるろほう, リサンプリング|りさんぷりんぐ, 粒子|りゅうし" refname="ブートストラップ粒子フィルタ"}
+一般の状態空間モデルと観測値 $y_{1:T}$ を固定し、$g_{t}(x)\defeq g_{t}(y_{t}\mid x)$ と書く。次を仮定する。
+1. すべての $t$ と $x$ で $0<g_{t}(x)\le\bar g_{t}<\infty$（$\bar g_{t}$ は定数）。
+2. 可測関数 $h_{0}\colon[0,1]^{d}\to\mathbb{R}^{n}$ と $h_{t}\colon\mathbb{R}^{n}\times[0,1]^{d}\to\mathbb{R}^{n}$ があって、$U$ が $[0,1]^{d}$ 上の一様分布に従うとき、$h_{0}(U)$ は密度 $\mu$ をもち、各 $x$ について $h_{t}(x,U)$ は密度 $f_{t}(\cdot\mid x)$ をもつ（推移密度から乱数を作る手続き）。
+
+$N\ge1$ とし、$[0,1]^{d}$ 上の一様乱数 $U_{t}^{i}$ と $[0,1)$ 上の一様乱数 $U_{t}^{\prime i}$（$1\le i\le N$, $1\le t\le T$）をすべて独立にとる。$X_{1}^{i}\defeq h_{0}(U_{1}^{i})$ とし、$t=1,\dots,T-1$ について
+$$
+w_{t}^{i}\defeq g_{t}(X_{t}^{i}),\quad W_{t}^{i}\defeq\frac{w_{t}^{i}}{\sum_{j}w_{t}^{j}},\quad J_{t}^{i}\defeq\min\Bigl\{j:\sum_{k\le j}W_{t}^{k}>U_{t}^{\prime i}\Bigr\},\quad X_{t+1}^{i}\defeq h_{t}\bigl(X_{t}^{J_{t}^{i}},U_{t+1}^{i}\bigr)
+$$
+と定める（$w_{T}^{i}$ も同じ式で定める）。$X_{t}^{1},\dots,X_{t}^{N}$ を時刻 $t$ の**粒子**、$J_{t}^{i}$ を選ぶ操作を**リサンプリング**という。$\eta_{t}^{N}(\phi)\defeq\frac1N\sum_{i}\phi(X_{t}^{i})$ とおき、$\sum_{i}W_{t}^{i}\phi(X_{t}^{i})$ を $E[\phi(X_{t})\mid Y_{1:t}=y_{1:t}]$ の推定値、
+$$
+\hat Z_{T}\defeq\prod_{t=1}^{T}\eta_{t}^{N}(g_{t})=\prod_{t=1}^{T}\frac1N\sum_{i=1}^{N}w_{t}^{i}
+$$
+を尤度 $p(y_{1:T})$ の推定値とする。この手続きを**ブートストラップ粒子フィルタ**という。
+:::
+
+::: intuition
+条件付き分布を $N$ 個の点（粒子）の雲で表す。各粒子を推移の規則でランダムに動かし（予測）、観測とよく合う粒子ほど大きな重みを与え（更新）、重みに比例する確率で粒子を選び直す（リサンプリング）。選び直しによって、観測と合わない粒子は消え、合う粒子は増える。各時刻の重みの平均は、その時刻の観測の確率の推定になっている。
+:::
+
+::: theorem 粒子フィルタによる尤度の不偏推定 {#stat:particle-likelihood-unbiased keywords="for the bootstrap particle filter with bounded positive weights, E[prod_{s<t} eta_s^N(g_s) eta_t^N(phi)] = int gamma-bar_t phi for every bounded measurable phi >= 0; in particular E Z-hat_T = p(y_{1:T}) for every number of particles N; proof by conditioning on the uniforms up to time t" index="粒子フィルタの不偏性|りゅうしふぃるたのふへんせい, 尤度の不偏推定|ゆうどのふへんすいてい" refname="粒子フィルタによる尤度の不偏推定"}
+\ref{stat:bootstrap-particle-filter} の仮定のもとで、$\bar\gamma_{t}$ を \ref{stat:bayes-filter} のとおりとする。有界な可測関数 $\phi\ge0$ と $1\le t\le T$ について
+$$
+E\Bigl[\Bigl(\prod_{s<t}\eta_{s}^{N}(g_{s})\Bigr)\eta_{t}^{N}(\phi)\Bigr]=\int\bar\gamma_{t}(x)\phi(x)\,dx
+$$
+が成り立つ。とくに、すべての $N\ge1$ について $E[\hat Z_{T}]=p(y_{1:T})$ である。
+:::
+
+::: intuition
+粒子の数が 1 個でも 100 万個でも、尤度の推定値の平均はちょうど正しい値になる。粒子の数を増やすと推定値のばらつきが減るが、平均の位置はもともと正しい。一方、重みで正規化したフィルタの推定値（比の形）は、一般には偏りをもつ。
+:::
+
+::: proof
+$\mathcal{V}_{t}$ を一様乱数 $U_{s}^{i}$（$s\le t$）と $U_{s}^{\prime i}$（$s<t$）をすべて並べたベクトルとする。粒子の定義から、$X_{s}^{i}$（$s\le t$）と $w_{s}^{i}$, $W_{s}^{i}$（$s\le t$）は $\mathcal{V}_{t}$ の可測関数で、$(U_{t}^{\prime i},U_{t+1}^{i})$ は $\mathcal{V}_{t}$ と独立である（\ref{prb:independence-criteria.2}）。$(f_{t}\phi)(x)\defeq\int\phi(x')f_{t}(x'\mid x)dx'$ とおく。
+
+**Step 1（1 歩の条件付き期待値）.** 【主張：$E[\phi(X_{t+1}^{i})\mid\mathcal{V}_{t}]=\sum_{j}W_{t}^{j}(f_{t}\phi)(X_{t}^{j})$】$X_{t+1}^{i}=\Xi(\mathcal{V}_{t},U_{t}^{\prime i},U_{t+1}^{i})$ と可測関数 $\Xi$ で書けるので、\ref{stat:independent-substitution} から、$\mathcal{V}_{t}=v$ を固定したときの期待値を計算すればよい。そのときの粒子を $x^{1},\dots,x^{N}$、正規化した重みを $W^{1},\dots,W^{N}$ とする。$U'$ が $[0,1)$ 上の一様分布に従うとき、$J\defeq\min\{j:\sum_{k\le j}W^{k}>U'\}$ は $\{\sum_{k<j}W^{k}\le U'<\sum_{k\le j}W^{k}\}$ の上で $j$ に等しいので、$P(J=j)=W^{j}$ である。$U$ は $U'$ と独立なので、仮定 2 から
+$$
+E\bigl[\phi(h_{t}(x^{J},U))\bigr]=\sum_{j}P(J=j)\,E\bigl[\phi(h_{t}(x^{j},U))\bigr]=\sum_{j}W^{j}(f_{t}\phi)(x^{j})
+$$
+となる（\ref{prb:independence-criteria.3} を $\mathbf{1}_{\{J=j\}}$ と $\phi(h_{t}(x^{j},U))$ に使う）。
+
+**Step 2（重みの掛け算）.** 【主張：$E\bigl[\prod_{s\le t}\eta_{s}^{N}(g_{s})\cdot\eta_{t+1}^{N}(\phi)\bigm|\mathcal{V}_{t}\bigr]=\prod_{s<t}\eta_{s}^{N}(g_{s})\cdot\eta_{t}^{N}(g_{t}\,f_{t}\phi)$】Step 1 を $i$ について平均すると、$E[\eta_{t+1}^{N}(\phi)\mid\mathcal{V}_{t}]=\sum_{j}W_{t}^{j}(f_{t}\phi)(X_{t}^{j})=\eta_{t}^{N}(g_{t}f_{t}\phi)/\eta_{t}^{N}(g_{t})$ である（$W_{t}^{j}=g_{t}(X_{t}^{j})/(N\eta_{t}^{N}(g_{t}))$。仮定 1 から $\eta_{t}^{N}(g_{t})>0$）。$\prod_{s\le t}\eta_{s}^{N}(g_{s})$ は $\mathcal{V}_{t}$ の有界な関数（$\prod\bar g_{s}$ 以下）なので、\ref{prb:conditional-properties.4} で取り出せ、$\eta_{t}^{N}(g_{t})$ が約分される。
+
+**Step 3（帰納法）.** 【主張：定理の等式】$t=1$ では、$X_{1}^{i}$ は密度 $\mu=\bar\gamma_{1}$ をもつので $E[\eta_{1}^{N}(\phi)]=\int\mu\phi$ である。$t$ で成り立つとすると、Step 2 の両辺の期待値をとり（\ref{prb:conditional-properties.3}）、$\phi$ の代わりに有界な可測関数 $g_{t}f_{t}\phi\ge0$（可測性はトネリの定理）に帰納法の仮定を使って
+$$
+E\Bigl[\prod_{s\le t}\eta_{s}^{N}(g_{s})\,\eta_{t+1}^{N}(\phi)\Bigr]=\int\bar\gamma_{t}(x)g_{t}(x)\int\phi(x')f_{t}(x'\mid x)\,dx'\,dx=\int\bar\gamma_{t+1}(x')\phi(x')\,dx'
+$$
+を得る（最後はトネリの定理と $\gamma_{t}=g_{t}\bar\gamma_{t}$, $\bar\gamma_{t+1}=\int f_{t}\gamma_{t}$）。$t=T$, $\phi=g_{T}$ とすれば、右辺は $\int\gamma_{T}=p(y_{1:T})$（\ref{stat:bayes-filter.1}）である。
+
+::: hypcheck
+- **重みの有界性と正値性**（仮定 1）：Step 2 で $\eta_{t}^{N}(g_{t})>0$ を割り算に使い、積の有界性を条件付き期待値の取り出しの可積分性に使った。正値性は、すべての粒子の重みが $0$ になる事態を避けるためで、緩めるなら、その事態のときの規則を別に決める必要がある。
+- **リサンプリングの方式**：Step 1 で使ったのは「祖先 $J$ が確率 $W^{j}$ で $j$ になる」ことだけで、各粒子について独立である必要もない（期待値の線形性しか使っていない）。層化や系統的なリサンプリングでも、各 $i$ で $P(J^{i}=j\mid\mathcal{V}_{t})=W^{j}$ なら同じ結論が成り立つ。
+- **粒子数 $N$**：任意で、漸近論は使っていない。
+:::
+:::
+
+::: corollary 最初の時刻の一致性 {#stat:particle-first-step-consistency keywords="at the first time step the particle filter estimate sum W_1^i phi(X_1^i) is self-normalized importance sampling with proposal mu and unnormalized target g_1 mu, hence converges almost surely to E[phi(X_1) | Y_1 = y_1] as N -> infinity" index="粒子フィルタの一致性|りゅうしふぃるたのいっちせい"}
+$\phi$ を有界な可測関数とすると、$N\to\infty$ のとき $\sum_{i}W_{1}^{i}\phi(X_{1}^{i})\to\int\phi\,\pi_{1\mid1}\,dx$（a.s.）である。ここで $N$ ごとの粒子は、同じ一様乱数の列 $U_{1}^{1},U_{1}^{2},\dots$ から作るものとする。
+:::
+
+::: proof
+$X_{1}^{i}=h_{0}(U_{1}^{i})$ は密度 $\mu$ からの i.i.d. 標本で、$\sum_{i}W_{1}^{i}\phi(X_{1}^{i})=\sum_{i}\phi(X_{1}^{i})\tilde w(X_{1}^{i})/\sum_{i}\tilde w(X_{1}^{i})$, $\tilde w\defeq g_{1}\mu/\mu=g_{1}$（$\mu>0$ の所）である。\ref{stat:self-normalized-is.1} を $\tilde\pi\defeq g_{1}\mu$（$0<\int\tilde\pi=p(y_{1})\le\bar g_{1}$）、提案密度 $\mu$（$\{\tilde\pi>0\}\subseteq\{\mu>0\}$）に使えば、極限は $\int\phi\,\tilde\pi/p(y_{1})=\int\phi\,\pi_{1\mid1}$ である。
+:::
+
+::: remark 一般の時刻の一致性 {#stat:particle-consistency-remark}
+時刻 $t\ge2$ の粒子は互いに独立でないので、\ref{stat:particle-first-step-consistency} の議論はそのままは使えない。粒子数 $N\to\infty$ のときに各時刻の推定値が一致し、中心極限定理が成り立つことは、P. Del Moral, *Feynman–Kac Formulae: Genealogical and Interacting Particle Systems with Applications*（Springer, Probability and its Applications, 2004）などで体系的に扱われる（書誌だけを 2026-12-23 に確認。定理の正確な条件は確かめていない）。ここでは証明しない。ブートストラップフィルタは N. J. Gordon, D. J. Salmond, A. F. M. Smith, "Novel approach to nonlinear/non-Gaussian Bayesian state estimation", *IEE Proceedings F (Radar and Signal Processing)* 140 (1993), no. 2, 107–113 が導入した（書誌と要旨を 2026-12-23 に確認）。
+:::
+
+## マルコフ連鎖モンテカルロ法との関係 {#stat:sec-nlf-mcmc}
+
+母数 $\theta\in\mathbb{R}^{k}$ に事前密度 $\pi_{0}(\theta)$ を置き、モデルの尤度を $p_{\theta}(y_{1:T})$ とすると、事後密度は $\pi_{0}(\theta)p_{\theta}(y_{1:T})$ に比例する。$p_{\theta}$ は非線形なモデルでは計算できないので、MH 法（\ref{stat:mh-density}）の採択確率を直接は計算できない。粒子フィルタの尤度の推定値を代わりに使っても、不偏性のおかげで正しい事後分布を目標とする連鎖が作れる。
+
+::: proposition 擬似周辺 MH 法の正しさ {#stat:pseudo-marginal-mh keywords="pseudo-marginal Metropolis-Hastings: if Z-hat(theta, u) >= 0 is an unbiased estimate of p_theta(y) for u uniform on [0,1]^D, the extended density pi_0(theta) Z-hat(theta, u) on R^k x [0,1]^D has theta-marginal equal to the posterior; MH with proposal q(theta, theta') times fresh u' and acceptance min(1, pi_0(theta') Z-hat' q(theta', theta)/(pi_0(theta) Z-hat q(theta, theta'))) is reversible for it; particle marginal MH uses the particle filter estimate" index="擬似周辺 MH 法|ぎじしゅうへんえむえいちほう, 粒子 MCMC|りゅうしえむしーえむしー, 粒子周辺 MH 法|りゅうししゅうへんえむえいちほう" refname="擬似周辺 MH 法の正しさ"}
+$\hat Z\colon\mathbb{R}^{k}\times[0,1]^{D}\to[0,\infty)$ を可測関数とし、各 $\theta$ について $\int_{[0,1]^{D}}\hat Z(\theta,u)\,du=p_{\theta}(y_{1:T})$ が成り立ち、$0<m\defeq\int\pi_{0}(\theta)p_{\theta}(y_{1:T})d\theta<\infty$ とする。
+1. $\tilde\pi(\theta,u)\defeq\pi_{0}(\theta)\hat Z(\theta,u)/m$ は $\mathbb{R}^{k}\times[0,1]^{D}$ 上の確率密度で、その $\theta$ についての周辺密度は事後密度 $\pi_{0}(\theta)p_{\theta}(y_{1:T})/m$ である。
+2. $\mathbb{R}^{k}$ 上の提案密度 $q(\theta,\theta')$ について、$(\theta,u)$ から $(\theta',u')$ を密度 $q(\theta,\theta')\mathbf{1}_{[0,1]^{D}}(u')$ で提案し、
+   $$
+   \min\Bigl(1,\frac{\pi_{0}(\theta')\hat Z(\theta',u')\,q(\theta',\theta)}{\pi_{0}(\theta)\hat Z(\theta,u)\,q(\theta,\theta')}\Bigr)
+   $$
+   で採択する MH 核は $\tilde\pi$ について可逆である。したがって $\tilde\pi$ は定常分布で、連鎖の $\theta$ 成分の定常分布は事後分布である。
+:::
+
+::: intuition
+計算できない尤度の代わりに、平均が正しい乱数の推定値を使っても、推定値を作った乱数も連鎖の状態に含めて考えれば、正確な目標分布をもつ MH 法になっている。推定値の誤差は、目標分布をずらすのではなく、連鎖の動きを遅くするだけである。
+:::
+
+::: proof
+**1.** トネリの定理と不偏性から $\iint\pi_{0}(\theta)\hat Z(\theta,u)\,du\,d\theta=\int\pi_{0}(\theta)p_{\theta}(y_{1:T})d\theta=m$ なので $\tilde\pi$ は確率密度で、$u$ について積分すれば周辺密度は $\pi_{0}(\theta)p_{\theta}(y_{1:T})/m$ である。
+
+**2.** $E\defeq\mathbb{R}^{k}\times[0,1]^{D}$ 上の参照測度をルベーグ測度とし、提案密度 $\tilde q((\theta,u),(\theta',u'))\defeq q(\theta,\theta')\mathbf{1}_{[0,1]^{D}}(u')$ について \ref{stat:mh-density.1} と \ref{stat:mh-density.2}（未知の定数 $m$ を省いてよい）を使う。採択確率の式は、$\tilde q$ の $u'$ の因子と $u$ の因子がともに $1$ であることから上の形になる。可逆なら定常であること（\ref{stat:mh-reversibility}）と 1 から、後半が従う。
+:::
+
+::: remark 粒子 MCMC {#stat:particle-mcmc-remark}
+\ref{stat:pseudo-marginal-mh} の $\hat Z(\theta,u)$ として、一様乱数 $u$ から作った粒子フィルタの尤度の推定値 $\hat Z_{T}$ をとると、\ref{stat:particle-likelihood-unbiased} から不偏性が成り立つ（仮定 2 の乱数の作り方が $\theta$ に可測に依存するとする）。これが**粒子周辺 MH 法**で、C. Andrieu, A. Doucet, R. Holenstein, "Particle Markov chain Monte Carlo methods", *Journal of the Royal Statistical Society, Series B* 72 (2010), no. 3, 269–342 が提案した粒子 MCMC の一つである。不偏な推定値で尤度を置き換えても正しい目標分布が保たれるという擬似周辺の考え方は、C. Andrieu, G. O. Roberts, "The pseudo-marginal approach for efficient Monte Carlo computations", *Annals of Statistics* 37 (2009), no. 2, 697–725 で解析された（書誌と要旨はどちらも 2026-12-23 に確認）。推定値のばらつきが大きいと、たまたま大きな $\hat Z$ が出た点で連鎖が長く止まり、効率が落ちる。その定量的な評価はここでは扱わない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{stat:bayes-filter} は線形性も正規性も使わず、同時密度が積の形であることだけを使う。\ref{stat:particle-likelihood-unbiased} は粒子数 $N$ によらず、リサンプリングの方式についても「祖先を重みに比例する確率で選ぶ」ことしか使わない。提案の分布を推移密度 $f_{t}$ の代わりに観測も見て選ぶ（**補助粒子フィルタ**など）と、重みは $g_{t}f_{t}/(\text{提案密度})$ に変わり、同じ証明で不偏性が保たれる。
+
+**変形と一般化.** 状態の次元が高いと、重みが少数の粒子に集中し（**重みの退化**）、必要な粒子数が次元とともに急に増える。これは独立な標本による重点サンプリングの高次元での困難（\see{stat:rejection-high-dimension}）と同じ現象である。中間の方法として、状態の条件付き分布を正規分布で近似したまま非線形性を少数の点で扱う方法（アンセンテッド変換など）や、正規分布の標本の平均と共分散でカルマン利得を作るアンサンブル・カルマンフィルタがあり、後者は大規模な数値予報で使われる（ここでは扱わない）。
+
+**高い視点から：逐次の重点サンプリングと連鎖.** 粒子フィルタは、時間とともに変わる目標分布 $\pi_{1\mid1},\pi_{2\mid2},\dots$ を、前の目標の標本を次の目標の提案に使う重点サンプリングの連鎖で追いかける方法であり、一つの固定された目標分布をマルコフ連鎖で探索する MCMC とは双対的な発想である。粒子 MCMC は、その二つを組み合わせ、母数 $\theta$ の方向はマルコフ連鎖で、状態の方向は粒子で探索する。比喩で言えば、粒子フィルタは探検隊を何十隊も同時に送り出し、見込みのない隊を呼び戻して見込みのある隊を増やす方法で、MCMC は一人の旅人が長い時間をかけて地形を歩き回る方法である。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \ref[演習]{stat:sec-nlf-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
