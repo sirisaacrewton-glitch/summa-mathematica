@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>バンバン制御と時間最適制御 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/04-optimal-control/07-bang-bang.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# バンバン制御と時間最適制御 {#opt:page-bang-bang keywords="bang-bang control, linear systems with box constraints and linear terminal cost, switching function sigma_i(t) = b_i . p(t), the maximum principle and Mangasarian's condition characterize optimal controls as u_i = sgn sigma_i, double integrator with one switch, time-optimal control of the double integrator from rest: minimal time 2 sqrt(a) by a moment inequality, uniqueness of the bang-bang optimal control, switching curve, singular arcs where the switching function vanishes, example minimizing int x^2 with |u| <= 1"}
+
+制御の集合が有界で、ハミルトニアンが制御について一次式なら、最大値原理（\ref{opt:pontryagin-maximum-principle}）の最大化は、制御の集合の「端」で起こる。そのため最適な制御は、上限と下限の間を切り替えるだけの**バンバン制御**になることが多い。切り替えの時刻は、随伴変数から作る**切り替え関数**の符号の変わり目で決まる。このページでは、(1) 線形の制御系で終端費用が一次式の場合に、最適制御が切り替え関数の符号で完全に特徴づけられることを、最大値原理と\ref{opt:mangasarian-sufficient}から示し、(2) 加速度を制御する質点（二重積分器）を静止状態から最短時間で原点に止める問題を、積分の不等式だけで完全に解き、最適制御がただ一回だけ切り替えるバンバン制御であることを示し、(3) 切り替え関数が区間の上で $0$ になって最大値原理が制御を決めない**特異弧**の例を挙げる。
+
+## 記法と定義の確認 {#opt:sec-bb-notation}
+
+::: notation
+- 制御系・許容制御・最適制御問題は \ref{opt:control-system} と \ref{opt:optimal-control-problem}、ハミルトニアン $H=p\cdot f-L$ と随伴変数は \ref{opt:adjoint-equation} のとおりとする。
+- 実数 $\sigma$ について $\operatorname{sgn}\sigma$ は $\sigma>0$ で $1$、$\sigma<0$ で $-1$、$\sigma=0$ で $0$ とする。
+- 行列の指数関数は \ref{lin:matrix-exponential}、連鎖律は \ref{opt:chain-rule-trajectory} を使う。
+- **選択公理**：使わない（引用するルベーグ積分の性質を除く）。
+:::
+
+## 線形系のバンバン制御 {#opt:sec-bb-linear}
+
+::: theorem 線形系のバンバン制御 {#opt:linear-bang-bang keywords="for x' = Ax + Bu with constant A, B, U = [-1,1]^m, L = 0 and g(x) = c . x, the adjoint is p(t) = -e^{A^T (T - t)} c independently of the control; an admissible u is optimal iff u_i(t) = sgn sigma_i(t) almost everywhere on {sigma_i != 0}, where sigma_i(t) = b_i . p(t) is the switching function" index="バンバン制御|ばんばんせいぎょ, 切り替え関数|きりかえかんすう, 切り替え時刻|きりかえじこく" refname="線形系のバンバン制御"}
+$A\in\R^{n\times n}$、$B\in\R^{n\times m}$ を定数行列とし、$B$ の第 $i$ 列を $b_{i}$ とする。制御系 $f(t,x,u)\defeq Ax+Bu$、$U\defeq[-1,1]^{m}$、走行費用 $L\defeq0$、終端費用 $g(x)\defeq c\cdot x$（$c\in\R^{n}$）を考える。$p(t)\defeq-e^{A^{\top}(T-t)}c$、$\sigma_{i}(t)\defeq b_{i}\cdot p(t)$（**切り替え関数**）とおく。許容制御 $u$ が最適であることと、各 $i$ について、ほとんどすべての $t\in\{t:\sigma_{i}(t)\neq0\}$ で $u_{i}(t)=\operatorname{sgn}\sigma_{i}(t)$ となることは同値である。
+:::
+
+::: intuition
+終端の状態の一次式を小さくしたいとき、各時刻の制御が終端の値に与える影響の向きは、制御によらずに決まっている。その向き（切り替え関数の符号）に合わせて、各成分を目いっぱい $+1$ か $-1$ に振ればよい。影響が $0$ の時刻には、何を選んでも同じである。
+:::
+
+::: proof
+**Step 1（随伴変数）.** 【主張：どの許容制御 $u$ についても、随伴変数は $p$ である。】 $H=p\cdot(Ax+Bu)$、$H_{x}=A^{\top}p$ で、随伴方程式は $p(t)=-c+\int_{t}^{T}A^{\top}p(s)ds$ であり、制御にも軌道にもよらない。$p(t)=-e^{A^{\top}(T-t)}c$ は連続で、\ref{lin:matrix-exponential} の微分の公式から $\dot p=A^{\top}p$、$p(T)=-c$ を満たすので、\ref{calc:fundamental-theorem} から積分方程式を満たし、\ref{opt:adjoint-equation} の一意性からこれが随伴変数である。
+
+**Step 2（最大条件の書き換え）.** 【主張：時刻 $t$ で最大条件が成り立つことと、$\sigma_{i}(t)\neq0$ となるすべての $i$ で $u_{i}(t)=\operatorname{sgn}\sigma_{i}(t)$ となることは同値。】 $H(t,x,v,p(t))=p(t)\cdot Ax+\sum_{i}\sigma_{i}(t)v_{i}$ で、$v\in[-1,1]^{m}$ の上での最大化は成分ごとに分かれる。$\sigma_{i}v_{i}$ を $v_{i}\in[-1,1]$ で最大にする $v_{i}$ は、$\sigma_{i}>0$ なら $1$、$\sigma_{i}<0$ なら $-1$ だけで、$\sigma_{i}=0$ なら何でもよい。
+
+**Step 3（必要性と十分性）.** 【主張：同値性。】 $u$ が最適なら、\ref{opt:pontryagin-maximum-principle} からほとんどすべての $t$ で最大条件が成り立ち、Step 2 から主張の条件が成り立つ。逆に条件が成り立てば、Step 2 からほとんどすべての $t$ で最大条件が成り立つ。$U$ は凸、$g$ は一次式なので凸、$(x,v)\mapsto H(t,x,v,p(t))$ は一次式なので凹で、\ref{opt:mangasarian-sufficient} から $u$ は最適である。
+
+::: hypcheck
+- **線形性**：Step 1 で随伴変数が制御によらないこと、Step 3 でハミルトニアンの凹性に使った。
+- **$U$ が直方体であること**：Step 2 で最大化が成分ごとに分かれることに使った。一般のコンパクト凸集合では、最大点は $\{v\in U:p\cdot Bv\text{ が最大}\}$ という面で、その面が一点なら制御は $U$ の端点の値をとる。
+- **終端費用が一次式であること**：Step 1 で随伴変数の終端値が状態によらないことに使った。
+:::
+:::
+
+切り替え関数 $\sigma_{i}$ は $t$ の実解析的な関数なので、恒等的に $0$ でなければ $[0,T]$ の中に零点を有限個しかもたないことが知られている（ここでは証明しない）。その場合、最適制御はほとんど至る所一意で、有限回だけ切り替わる区分的に定数の関数になる。次の例では切り替え関数が一次式なので、このことが直接わかる。
+
+::: example 二重積分器の 1 回の切り替え {#opt:double-integrator-switch keywords="double integrator x1' = x2, x2' = u, |u| <= 1, minimize x1(T) + beta x2(T): the switching function is sigma(t) = t - T - beta; for -T < beta < 0 the optimal control is -1 then +1 with one switch at T + beta" refname="二重積分器の切り替え"}
+$n=2$、$m=1$、$\dot x_{1}=x_{2}$、$\dot x_{2}=u$（$A=\begin{pmatrix}0&1\\0&0\end{pmatrix}$、$b_{1}=(0,1)^{\top}$）、$U=[-1,1]$、$g(x)=x_{1}+\beta x_{2}$（$\beta$ は実数）とする。随伴方程式は $\dot p_{1}=0$、$\dot p_{2}=-p_{1}$、$p(T)=(-1,-\beta)$ なので $p_{1}\equiv-1$、$p_{2}(t)=t-T-\beta$ で、切り替え関数は $\sigma(t)=p_{2}(t)=t-T-\beta$ である。\ref{opt:linear-bang-bang} から、$-T<\beta<0$ なら最適制御は $t<T+\beta$ で $-1$、$t>T+\beta$ で $+1$ の、ただ一回切り替わるバンバン制御で（ほとんど至る所一意）、$\beta\ge0$ なら $u^{\ast}\equiv-1$、$\beta\le-T$ なら $u^{\ast}\equiv+1$ である。$\beta<0$ は終わりの速度 $x_{2}(T)$ が大きいことを評価する場合で、位置を下げるためにまず減速し、終わり近くで速度を上げるために加速に切り替える。
+:::
+
+## 時間最適制御 {#opt:sec-bb-time-optimal}
+
+::: theorem 二重積分器の時間最適制御 {#opt:double-integrator-time-optimal keywords="time-optimal control of the double integrator x1' = x2, x2' = u, |u| <= 1 from rest at (a, 0), a > 0, to the origin: the minimal time is 2 sqrt(a), attained exactly by u = -1 on [0, sqrt a) and u = +1 on [sqrt a, 2 sqrt a]; proof by the moment identity int (s - T/2) u(s) ds = a and |u| <= 1" index="時間最適制御|じかんさいてきせいぎょ, 二重積分器|にじゅうせきぶんき, 最短時間制御|さいたんじかんせいぎょ" refname="二重積分器の時間最適制御"}
+$a>0$ とする。$T>0$ と $u\in\mathcal U[0,T]$（$U=[-1,1]$）について、$\dot x_{1}=x_{2}$、$\dot x_{2}=u$、$x(0)=(a,0)$ の軌道が $x(T)=(0,0)$ を満たすとき、$u$ は時間 $T$ で原点に**到達させる**という。
+1. $u$ が時間 $T$ で原点に到達させるなら、$T\ge2\sqrt a$ である。
+2. $T^{\ast}\defeq2\sqrt a$ について、$[0,\sqrt a)$ で $-1$、$[\sqrt a,T^{\ast}]$ で $+1$ となる制御 $u^{\ast}$ は、時間 $T^{\ast}$ で原点に到達させる。
+3. 時間 $T^{\ast}$ で原点に到達させる制御は、ほとんど至る所 $u^{\ast}$ に等しい。
+:::
+
+::: intuition
+静止している物体を、加速度の大きさ $1$ 以下で動かして、最短時間で原点に止めたい。前半は全力で原点の方へ加速し、ちょうど中間点で全力のブレーキに切り替えれば、原点でぴったり止まる。どんな加速の仕方も、この「全力の加速と全力の減速」より速くはなれない。
+:::
+
+::: proof
+**Step 1（終端の状態の積分表示）.** 【主張：$x_{2}(T)=\int_{0}^{T}u$、$x_{1}(T)=a+\int_{0}^{T}(T-s)u(s)\,ds$。】 前者は $x_{2}$ の積分方程式そのものである。後者について、$W(t,y)\defeq(T-t)y_{2}+y_{1}$ に \ref{opt:chain-rule-trajectory} を使うと、$W_{t}=-y_{2}$、$\nabla W=(1,T-t)$ なので
+$$
+x_{1}(T)-a=W(T,x(T))-W(0,x(0))=\int_{0}^{T}\bigl(-x_{2}(s)+x_{2}(s)+(T-s)u(s)\bigr)ds=\int_{0}^{T}(T-s)u(s)\,ds
+$$
+である（$W(0,x(0))=a$、$W(T,x(T))=x_{1}(T)$）。
+
+**Step 2（下界：1）.** 【主張：$x(T)=0$ なら $T\ge2\sqrt a$。】 Step 1 から $\int_{0}^{T}u=0$、$\int_{0}^{T}(T-s)u=-a$ である。後者から前者の $\frac T2$ 倍を引くと $\int_{0}^{T}(\frac T2-s)u(s)ds=-a$、すなわち
+$$
+a=\int_{0}^{T}\Bigl(s-\frac T2\Bigr)u(s)\,ds\le\int_{0}^{T}\Bigl\lvert s-\frac T2\Bigr\rvert ds=\frac{T^{2}}{4}
+$$
+である（$\abs u\le1$）。したがって $T\ge2\sqrt a$ である。
+
+**Step 3（到達：2）.** 【主張：$u^{\ast}$ は時間 $T^{\ast}$ で原点に到達させる。】 $u^{\ast}$ は可測で有界な許容制御である。Step 1 から $x_{2}(T^{\ast})=-\sqrt a+\sqrt a=0$ で、$\int_{0}^{\sqrt a}(2\sqrt a-s)ds=\frac{3a}2$、$\int_{\sqrt a}^{2\sqrt a}(2\sqrt a-s)ds=\frac a2$ から $x_{1}(T^{\ast})=a-\frac{3a}2+\frac a2=0$ である。
+
+**Step 4（一意性：3）.** 【主張：時間 $T^{\ast}$ で到達させる $u$ はほとんど至る所 $u^{\ast}$。】 Step 2 の不等式で $T=T^{\ast}$ とすると両辺が $a$ に等しいので、$\int_{0}^{T^{\ast}}\bigl(\abs{s-\frac{T^{\ast}}2}-(s-\frac{T^{\ast}}2)u(s)\bigr)ds=0$ で、被積分関数は非負なので、\ref{meas:markov.2} からほとんど至る所 $0$ である。$s\neq\frac{T^{\ast}}2$ でこれが $0$ になるのは $u(s)=\operatorname{sgn}(s-\frac{T^{\ast}}2)$ のときだけで、$\frac{T^{\ast}}2=\sqrt a$ なので $u=u^{\ast}$（ほとんど至る所）である。
+
+::: hypcheck
+- **$\abs u\le1$**：Step 2 の不等式と、Step 4 で等号から制御を決めるのに使った。
+- **初速度 $0$**：Step 2 で $\int u=0$ を得るのに使った。初速度があると、二つの積分条件の組み合わせ方が変わり、最短時間は初期状態の複雑な関数になる（補足）。
+- **最大値原理**：使っていない。この証明は、終端条件を二つの積分（モーメント）の条件に書き換え、制御の大きさの制約の下でのモーメントの最大値を直接評価するものである。
+:::
+:::
+
+この問題は終端の状態を固定し終端時刻を選ぶ問題なので、\ref{opt:pontryagin-maximum-principle} の範囲（終端時刻固定・終端自由）には入らない。しかし、終端の状態を固定した場合の最大値原理（\ref{opt:page-maximum-principle} の補足）でも、ハミルトニアン $p_{1}x_{2}+p_{2}u$ の最大化から $u=\operatorname{sgn}p_{2}$、随伴方程式から $p_{2}$ は $t$ の一次式で、切り替えは高々一回であることがわかり、上の結果と整合する。
+
+## 特異弧 {#opt:sec-bb-singular}
+
+::: example 特異弧をもつ最適制御 {#opt:singular-arc-example keywords="singular arc: x' = u, |u| <= 1, minimize int_0^T x^2 with x(0) = a, 0 < a < T: the unique optimal control is u = -1 on [0,a) and u = 0 on [a,T]; on [a,T] the switching function p vanishes identically and the maximum condition gives no information" refname="特異弧の例"}
+$n=m=1$、$f(t,x,u)\defeq u$、$U\defeq[-1,1]$、$L(t,x,u)\defeq x^{2}$、$g\defeq0$、$x(0)=a$（$0<a<T$）とする。$[0,a)$ で $u^{\ast}=-1$、$[a,T]$ で $u^{\ast}=0$ とすると、軌道は $x^{\ast}(t)=\max(a-t,0)$ で、$J(u^{\ast})=\int_{0}^{a}(a-t)^{2}dt=\frac{a^{3}}3$ である。
+
+**最適性と一意性.** 任意の許容制御で $x(t)=a+\int_{0}^{t}u\ge a-t$ なので、$t\le a$ では $x(t)^{2}\ge(a-t)^{2}$ で、$J(u)\ge\int_{0}^{a}(a-t)^{2}dt=J(u^{\ast})$ である。等号なら、$\int_{0}^{a}(x^{2}-(a-t)^{2})+\int_{a}^{T}x^{2}=0$ で被積分関数は非負かつ連続なので、$[0,a]$ で $x(t)=a-t$、$[a,T]$ で $x=0$ である。\ref{opt:caratheodory-existence} の微分可能性から、ほとんどすべての $t$ で $u(t)=\dot x(t)$ なので $u=u^{\ast}$（ほとんど至る所）である。
+
+**最大値原理から見ると.** $H=pu-x^{2}$、随伴方程式は $\dot p=2x$、$p(T)=0$ で、$x=x^{\ast}$ では $p(t)=-\int_{t}^{T}2x^{\ast}(s)ds$ である。$[a,T]$ では $p\equiv0$ で、ハミルトニアン $pu-x^{2}$ は $u$ によらず、最大条件は制御について何も言わない。このように切り替え関数が区間の上で恒等的に $0$ になる部分を**特異弧**という。$[0,a)$ では $p<0$ で、最大条件から $u=-1$ が決まる。特異弧の上の制御は、切り替え関数が $0$ であり続けるという条件（ここでは $x=0$ を保つこと）から決まる。
+:::
+
+## 問題 {#opt:sec-bb-problems}
+
+::: problem {#opt:prob-bb-cost}
+\ref{opt:double-integrator-switch} で $x(0)=(0,0)$、$-T<\beta<0$ とする。最小値 $x_{1}(T)+\beta x_{2}(T)$ を計算せよ。
+:::
+
+::: solution
+\ref{opt:double-integrator-time-optimal} の証明の Step 1 と同じ計算（初期位置を $0$ にする）で、$x_{2}(T)=\int_{0}^{T}u$、$x_{1}(T)=\int_{0}^{T}(T-s)u(s)ds$ なので、$x_{1}(T)+\beta x_{2}(T)=\int_{0}^{T}(T+\beta-s)u(s)ds$ である。$\tau\defeq T+\beta\in(0,T)$ とおくと、係数 $\tau-s$ は $s<\tau$ で正、$s>\tau$ で負なので、最小にする制御は $s<\tau$ で $-1$、$s>\tau$ で $+1$ で、\ref{opt:double-integrator-switch} と一致する。最小値は
+$$
+-\int_{0}^{\tau}(\tau-s)\,ds+\int_{\tau}^{T}(\tau-s)\,ds=-\frac{\tau^{2}}2-\frac{(T-\tau)^{2}}2=-\frac{\tau^{2}+\beta^{2}}2
+$$
+である。たとえば $T=2$、$\beta=-1$ なら $\tau=1$ で、軌道は $x(1)=(-\frac12,-1)$、$x(2)=(-1,0)$ となり、最小値 $-1$ に一致する。
+:::
+
+::: problem {#opt:prob-bb-reachable}
+$n=m=1$、$\dot x=u$、$U=[-1,1]$、$x(0)=a$ とする。時間 $T$ で到達できる点の全体が $[a-T,a+T]$ であり、そのすべてが、値が $\pm1$ だけをとり高々一回切り替わる制御で到達できることを示せ。
+:::
+
+::: solution
+$x(T)=a+\int_{0}^{T}u$ で $\abs{\int_{0}^{T}u}\le T$ なので、到達できる点は $[a-T,a+T]$ に入る。逆に $y\in[a-T,a+T]$ について $\tau\defeq\frac{y-a+T}2\in[0,T]$ とおき、$[0,\tau)$ で $+1$、$[\tau,T]$ で $-1$ とすると、$x(T)=a+\tau-(T-\tau)=a+2\tau-T=y$ である。到達可能な集合は、バンバン制御だけでも同じになる（この単純な場合の「バンバン原理」）。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{opt:double-integrator-time-optimal} の証明は、最大値原理も最適制御の存在定理も使わず、終端条件のモーメントへの書き換えと、制御の大きさの制約だけで最短時間と最適制御を決めた。\ref{opt:linear-bang-bang} は、係数が時刻に依存する場合にも、随伴変数を状態遷移行列で書けば同じ形で成り立つ。
+
+**変形と一般化.** 二重積分器を一般の初期状態 $(x_{1},x_{2})$ から原点に最短時間で止める最適制御は、**切り替え曲線** $x_{1}=-\frac12x_{2}\abs{x_{2}}$ の上側で $-1$、下側で $+1$ をとる状態フィードバックで与えられ、切り替えは高々一回であることが知られている（ここでは証明しない）。線形系の時間最適制御では、到達可能な点はバンバン制御だけでも到達可能であることが、リャプノフの凸性定理を使って示される（バンバン原理。ここでは証明しない）。経済学の最適成長（\see{econ:page-ramsey-model}）の連続時間版は、無限期間で割引した効用を最大化する問題で、最大値原理に横断性条件を加えた形で解析される（ここでは証明しない）。
+
+**高い視点から.** ハミルトニアンが制御について一次式なら、最大化は線形計画（\see{opt:page-lp-geometry}）と同じく許容集合の頂点で起こる。バンバン制御は、各時刻に小さな線形計画を解いて頂点を選ぶことに相当し、切り替え関数は、その線形計画の目的関数の係数が時刻とともに変わる様子を表している。係数が $0$ になり続けると頂点が決まらず、特異弧が現れる。比喩で言えば、バンバン制御は「アクセルかブレーキを常に床まで踏む」運転で、制約の範囲内で最も速い運転は、たいていこの極端な運転である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

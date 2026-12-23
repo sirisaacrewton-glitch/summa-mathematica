@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ハミルトン–ヤコビ–ベルマン方程式 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/04-optimal-control/05-hjb.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ハミルトン–ヤコビ–ベルマン方程式 {#opt:page-hjb keywords="value function V(t, xi) of the optimal control problem, dynamic programming principle in continuous time by restriction and concatenation of controls, Hamilton-Jacobi-Bellman equation V_t + min over v of (L + grad V . f) = 0 with V(T, x) = g(x), verification theorem for C^1 solutions via the chain rule along trajectories, optimal feedback attaining the minimum, a C^1 value function satisfies the HJB equation (compact control set), example with a C^1 value function, example where the value function is not differentiable, viscosity solutions"}
+
+\ref{opt:page-maximum-principle} では、一つの最適な軌道に沿った必要条件を求めた。動的計画法の考え方（\ref{opt:page-finite-horizon-dp}）を連続時間に移すと、別の見方が得られる。初期時刻と初期状態をすべて動かして、最適な費用を**価値関数** $V(t,\xi)$ として調べるのである。価値関数は**動的計画原理**（連続時間のベルマン方程式）を満たし、それを無限小の時間について書いたものが、偏微分方程式である**ハミルトン–ヤコビ–ベルマン方程式**（HJB 方程式）
+$$
+V_{t}(t,x)+\min_{v\in U}\bigl(L(t,x,v)+\nabla_{x}V(t,x)\cdot f(t,x,v)\bigr)=0,\qquad V(T,x)=g(x)
+$$
+である。このページでは、(1) 動的計画原理を証明し、(2) HJB 方程式の $C^{1}$ 級の解が価値関数の下界を与え、最小値を達成する制御があればそれが最適であるという**検証定理**を証明し、(3) 価値関数が $C^{1}$ 級なら HJB 方程式を満たすことを示し、(4) 価値関数が微分可能でない例を挙げて、粘性解の考え方につなぐ。
+
+## 記法と定義の確認 {#opt:sec-hjb-notation}
+
+::: notation
+- 制御系（\ref{opt:control-system}）と、連続な走行費用 $L$、連続な終端費用 $g$ による費用 $J_{t,\xi}$（\ref{opt:optimal-control-problem}）を考える。
+- 関数 $W\colon[a,b]\times\R^{n}\to\R$ が**時空間で $C^{1}$ 級**とは、$W$ が連続で、$(a,b)\times\R^{n}$ で偏導関数 $W_{t}$、$\nabla_{x}W$ をもち、それらが $[a,b]\times\R^{n}$ 上の連続関数に延長されることをいう。これは \ref{opt:chain-rule-trajectory} の仮定である。
+- 軌道の制限とつなぎ合わせは \ref{opt:state-equation-solution.3} による。
+- **選択公理**：このページの議論の中では使わない。下限の定義から「$\eta$ に対して $\eta$ 最適な制御がある」ことを使うが、一つの $\eta$ について一つの制御の存在を言うだけで、選択関数を作らない。引用するルベーグ測度は可算選択公理を使っている。
+:::
+
+## 価値関数と動的計画原理 {#opt:sec-hjb-dpp}
+
+::: definition 価値関数 {#opt:value-function keywords="value function V(t, xi) = inf over admissible controls on [t,T] of J_{t,xi}(u); V(T, xi) = g(xi); finite when U is compact or L and g are bounded below" index="価値関数（最適制御）|かちかんすうさいてきせいぎょ" refname="最適制御の価値関数"}
+$(t,\xi)\in[0,T]\times\R^{n}$ について $V(t,\xi)\defeq\inf_{u\in\mathcal U[t,T]}J_{t,\xi}(u)$ と定め、**価値関数**という。$t=T$ では $J_{T,\xi}(u)=g(\xi)$ なので $V(T,\xi)=g(\xi)$ である。
+:::
+
+::: intuition
+時刻 $t$ に状態 $\xi$ にいるとき、そこから先で達成できる最小の費用である。有限期間の動的計画法の「残り $k$ 期の価値関数」に当たり、残りの期間 $T-t$ と現在の状態の関数になる。
+:::
+
+$U$ は空でないので、その一点 $v_{0}$ をとって定数の制御を考えれば $V(t,\xi)<\infty$ である。$V(t,\xi)>-\infty$ は自動的には成り立たないが、$L$ と $g$ が下に有界なら成り立つ。$U$ がコンパクトなら、\ref{opt:state-equation-solution.2} から $(t,\xi)$ から出るすべての軌道は $\xi$ と $T$ だけで決まる半径 $R$ の球に入るので、$L$ と $g$ はそこでの最小値で下から抑えられ、やはり成り立つ。
+
+::: theorem 動的計画原理 {#opt:dynamic-programming-principle keywords="dynamic programming principle (Bellman equation in continuous time): V(t, xi) = inf over u in U[t,s] of int_t^s L + V(s, x(s)) for t <= s <= T, proved by restriction and concatenation of admissible controls" index="動的計画原理|どうてきけいかくげんり, 連続時間のベルマン方程式|れんぞくじかんのべるまんほうていしき" refname="動的計画原理"}
+$V$ が実数値であるとする。$0\le t\le s\le T$ と $\xi\in\R^{n}$ について次が成り立つ：
+$$
+V(t,\xi)=\inf_{u\in\mathcal U[t,s]}\Bigl(\int_{t}^{s}L(r,x(r),u(r))\,dr+V(s,x(s))\Bigr),\qquad x\defeq x^{t,\xi,u}.
+$$
+:::
+
+::: intuition
+時刻 $s$ までの制御を選び、そこから先は最善を尽くすとすると、全体の最小の費用は「$s$ までの費用＋$s$ からの価値」を $s$ までの制御について最小にしたものである。\ref{opt:backward-induction} の 1 段階を、長さ $s-t$ の区間に替えたものにあたる。
+:::
+
+::: proof
+右辺を $Q$ とおく。
+
+**Step 1（$V\ge Q$）.** 【主張：任意の $u\in\mathcal U[t,T]$ で $J_{t,\xi}(u)\ge Q$。】 \ref{opt:state-equation-solution.3} から $x^{t,\xi,u}$ の $[s,T]$ への制限は $x^{s,x(s),u|_{[s,T]}}$ なので、$J_{t,\xi}(u)=\int_{t}^{s}L(r,x,u)dr+J_{s,x(s)}(u|_{[s,T]})\ge\int_{t}^{s}L(r,x,u)dr+V(s,x(s))$ である。$u|_{[t,s]}\in\mathcal U[t,s]$ で、その軌道は $x$ の $[t,s]$ への制限なので、右辺は $Q$ 以上である。$u$ について下限をとって $V(t,\xi)\ge Q$ を得る。
+
+**Step 2（$V\le Q$）.** 【主張：任意の $u_{1}\in\mathcal U[t,s]$ と $\eta>0$ で $V(t,\xi)\le\int_{t}^{s}L+V(s,x(s))+\eta$。】 $x\defeq x^{t,\xi,u_{1}}$ とする。$V(s,x(s))$ は下限なので、$u_{2}\in\mathcal U[s,T]$ で $J_{s,x(s)}(u_{2})\le V(s,x(s))+\eta$ となるものがある。$u_{1}$ と $u_{2}$ をつないだ制御 $u\in\mathcal U[t,T]$ の軌道は、\ref{opt:state-equation-solution.3} から $[t,s]$ で $x$、$[s,T]$ で $x^{s,x(s),u_{2}}$ である。したがって $V(t,\xi)\le J_{t,\xi}(u)=\int_{t}^{s}L(r,x,u_{1})dr+J_{s,x(s)}(u_{2})$ で、主張を得る。$u_{1}$ と $\eta$ について下限をとって $V(t,\xi)\le Q$ である。
+
+::: hypcheck
+- **$V$ が実数値**：Step 2 で、$V(s,x(s))+\eta$ が下限より大きい実数であることに使った。
+- **制限とつなぎ合わせ**：Step 1 と Step 2 で、許容制御の集合が制限とつなぎ合わせで閉じていて、軌道もそれに従うことに使った。区分的に連続な制御の集合でも同じ性質があるが、可測な制御ではつないだものの可測性が自明である。
+:::
+:::
+
+## 検証定理 {#opt:sec-hjb-verification}
+
+::: theorem 検証定理 {#opt:verification-theorem keywords="verification theorem: if W is C^1 in (t,x), W(T,.) = g and W_t + L(t,x,v) + grad_x W . f(t,x,v) >= 0 for all v in U, then W <= J for every control, hence W <= V; if moreover a control u* attains equality along its own trajectory almost everywhere, u* is optimal and W = V there" index="検証定理|けんしょうていり, HJB 方程式|えいちじぇいびーほうていしき, ハミルトン–ヤコビ–ベルマン方程式|はみるとんやこびべるまんほうていしき" refname="検証定理"}
+$W\colon[0,T]\times\R^{n}\to\R$ を時空間で $C^{1}$ 級とし、$W(T,x)=g(x)$ がすべての $x$ で、
+$$
+W_{t}(t,x)+L(t,x,v)+\nabla_{x}W(t,x)\cdot f(t,x,v)\ge0
+$$
+がすべての $(t,x)\in(0,T)\times\R^{n}$ と $v\in U$ で成り立つとする。$(t,\xi)\in[0,T]\times\R^{n}$ を固定する。
+1. すべての $u\in\mathcal U[t,T]$ で $W(t,\xi)\le J_{t,\xi}(u)$ である。したがって $W(t,\xi)\le V(t,\xi)$ である。
+2. $u^{\ast}\in\mathcal U[t,T]$ とその軌道 $x^{\ast}$ について、ほとんどすべての $s\in(t,T)$ で上の不等式が $(s,x^{\ast}(s),u^{\ast}(s))$ において等号になるなら、$u^{\ast}$ は $(t,\xi)$ からの最適制御で、$W(t,\xi)=V(t,\xi)=J_{t,\xi}(u^{\ast})$ である。
+:::
+
+::: intuition
+HJB 方程式の解の候補 $W$ を一つ見つけたら、それが本当に価値関数であることを確かめるには、どの制御で動いても $W$ の値が「払った費用の分以上には減らない」こと（不等式）と、ある制御でちょうど費用の分だけ減ること（等号）を確かめればよい。軌道に沿って $W$ を微分して積分するだけの議論である。
+:::
+
+::: proof
+$t=T$ では両辺が $g(\xi)$ で、2 の制御は何でもよい。$t<T$ とする。
+
+**Step 1（軌道に沿った $W$ の変化）.** 【主張：$u\in\mathcal U[t,T]$ の軌道 $x$ について、$g(x(T))-W(t,\xi)=\int_{t}^{T}(W_{t}+\nabla_{x}W\cdot f)(s,x(s),u(s))\,ds$。】 $x(r)=\xi+\int_{t}^{r}f(s,x(s),u(s))ds$ で、被積分関数は有界可測である（\ref{opt:control-system-estimates.3}）。$W$ の $[t,T]\times\R^{n}$ への制限は \ref{opt:chain-rule-trajectory} の仮定を満たすので、同定理から $W(T,x(T))-W(t,\xi)$ は右辺に等しい。$W(T,x(T))=g(x(T))$ である。
+
+**Step 2（下界：1）.** 【主張：$W(t,\xi)\le J_{t,\xi}(u)$。】 仮定から、$s\in(t,T)$ で $(W_{t}+\nabla_{x}W\cdot f)(s,x(s),u(s))\ge-L(s,x(s),u(s))$ である。Step 1 から $g(x(T))-W(t,\xi)\ge-\int_{t}^{T}L(s,x,u)ds$ で、移項すると主張を得る。$u$ について下限をとって $W(t,\xi)\le V(t,\xi)$ である。
+
+**Step 3（等号：2）.** 【主張：$W(t,\xi)=J_{t,\xi}(u^{\ast})$。】 仮定から、ほとんどすべての $s$ で Step 2 の不等式が等号なので、Step 1 から $g(x^{\ast}(T))-W(t,\xi)=-\int_{t}^{T}L(s,x^{\ast},u^{\ast})ds$ である。1 と合わせると、すべての $u$ で $J_{t,\xi}(u^{\ast})=W(t,\xi)\le J_{t,\xi}(u)$ となり、$u^{\ast}$ は最適で $W(t,\xi)=V(t,\xi)$ である。
+
+::: hypcheck
+- **$W$ が時空間で $C^{1}$ 級**：Step 1 の連鎖律に使った。\ref{opt:hjb-nonsmooth} では、この定理は直接使えない。
+- **不等式がすべての $v\in U$ で成り立つこと**：Step 2 で、任意の制御の値について使った。
+- **$W(T,\cdot)=g$**：Step 1 で終端費用に置き換えるのに使った。
+- **$V$ の有限性**：使っていない。1 から $V\ge W>-\infty$ が従う。
+:::
+:::
+
+不等式が等号になる $v$、すなわち $\min_{v\in U}(L(t,x,v)+\nabla_{x}W(t,x)\cdot f(t,x,v))$ を達成する $v$ を、状態の関数 $v=\mu(t,x)$ として選べるとき、閉じた系 $\dot x=f(t,x,\mu(t,x))$ の解から作った制御 $u^{\ast}(s)\defeq\mu(s,x^{\ast}(s))$ が許容制御なら、2 から最適である。これを**最適なフィードバック**という。\ref{opt:page-lqr} の線形二次レギュレータはこの形で解ける。
+
+::: example 価値関数が $C^{1}$ 級の例 {#opt:hjb-smooth-example keywords="x' = u, |u| <= 1, L = 0, g(x) = x^2/2: V(t,x) = ((|x| - (T - t))_+)^2/2 is C^1 and solves the HJB equation V_t - |V_x| = 0; the feedback u = -sgn(x) is optimal; optimal controls are not unique" refname="価値関数が滑らかな例"}
+$n=m=1$、$f(t,x,u)\defeq u$、$U\defeq[-1,1]$、$L\defeq0$、$g(x)\defeq\frac12x^{2}$ とする。$\psi(s)\defeq\frac12(\max(s,0))^{2}$ は $C^{1}$ 級で $\psi'(s)=\max(s,0)$ である。$W(t,x)\defeq\psi(\abs x-(T-t))$ とおく。$t<T$ のとき $x=0$ の近くでは $\abs x-(T-t)<0$ で $W=0$ なので、$W$ は時空間で $C^{1}$ 級で、$\sigma\defeq\abs x-(T-t)$ と書くと $W_{t}=\psi'(\sigma)$、$W_{x}=\psi'(\sigma)\operatorname{sgn}x$ である（$\sigma\le0$ では両方 $0$）。$W(T,x)=\frac12x^{2}=g(x)$ で、$\abs v\le1$ から
+$$
+W_{t}+W_{x}v=\psi'(\sigma)(1+v\operatorname{sgn}x)\ge0
+$$
+である。初期値 $(t,\xi)$ から、$\xi\neq0$ なら $u^{\ast}=-\operatorname{sgn}\xi$ を状態が $0$ に達するまで、その後は $u^{\ast}=0$ とする制御では、動いている間は $1+u^{\ast}\operatorname{sgn}x^{\ast}=0$、止まった後は $x^{\ast}=0$ で $\sigma<0$ なので、等号が成り立つ。\ref{opt:verification-theorem.2} から $u^{\ast}$ は最適で、$V=W$ である。$\abs\xi>T-t$ なら最適制御は $-\operatorname{sgn}\xi$ だけ（ほとんど至る所）だが、$\abs\xi<T-t$ なら、$x(T)=0$ となる制御はすべて費用 $0$ で最適であり、最適制御は一意でない。
+:::
+
+## 価値関数が満たす方程式 {#opt:sec-hjb-necessary}
+
+::: theorem 滑らかな価値関数は HJB 方程式を満たす {#opt:value-hjb keywords="if U is compact and the value function V is C^1 on (0,T) x R^n, then V_t + min over v in U of (L + grad V . f) = 0 at every point of (0,T) x R^n; constant controls give >= 0, and a uniform continuity argument with the dynamic programming principle gives <= 0" index="HJB 方程式の必要性|えいちじぇいびーほうていしきのひつようせい" refname="滑らかな価値関数は HJB 方程式を満たす"}
+$U$ はコンパクトとし、価値関数 $V$ が $(0,T)\times\R^{n}$ で偏導関数をもち、それらが $(0,T)\times\R^{n}$ で連続であるとする。このとき、すべての $(t,x)\in(0,T)\times\R^{n}$ で
+$$
+V_{t}(t,x)+\min_{v\in U}\bigl(L(t,x,v)+\nabla_{x}V(t,x)\cdot f(t,x,v)\bigr)=0
+$$
+が成り立つ。
+:::
+
+::: intuition
+ある制御をほんの少しの時間 $h$ だけ使い、その後は最善を尽くすと、費用は $V(t,x)$ 以上になる。これを $h$ で割って $h\to0$ とすると、どの $v$ についても「$V$ の変化率＋費用の率」は $0$ 以上になる。逆に、最善の制御では両者がほぼ釣り合うので、最小値は $0$ 以下になる。
+:::
+
+::: proof
+$U$ はコンパクトなので $V$ は実数値である（\ref{opt:value-function} の後の注意）。$\Psi(r,y,v)\defeq L(r,y,v)+V_{t}(r,y)+\nabla_{x}V(r,y)\cdot f(r,y,v)$ とおくと、$\Psi$ は $(0,T)\times\R^{n}\times U$ で連続で、$U$ がコンパクトなので最小値 $\min_{v}\Psi(t,x,v)$ が存在する。主張は、これが $0$ であることである。$(t,x)\in(0,T)\times\R^{n}$ を固定し、$h_{0}>0$ を $t+h_{0}<T$ となるようにとる。
+
+**Step 1（短い区間での変化）.** 【主張：$0<h\le h_{0}$、$u\in\mathcal U[t,t+h]$ とその軌道 $y$ について、$\int_{t}^{t+h}L(r,y,u)dr+V(t+h,y(t+h))-V(t,x)=\int_{t}^{t+h}\Psi(r,y(r),u(r))dr$。】 $V$ の $[t,t+h]\times\R^{n}$ への制限は、$[t,t+h]\subset(0,T)$ なので時空間で $C^{1}$ 級である。\ref{opt:chain-rule-trajectory} から $V(t+h,y(t+h))-V(t,x)=\int_{t}^{t+h}(V_{t}+\nabla_{x}V\cdot f)(r,y,u)dr$ で、$L$ の積分を足すと主張を得る。
+
+**Step 2（最小値は $0$ 以上）.** 【主張：すべての $v\in U$ で $\Psi(t,x,v)\ge0$。】 定数の制御 $u\equiv v$ を $[t,t+h]$ で使うと、\ref{opt:dynamic-programming-principle} から $V(t,x)\le\int_{t}^{t+h}L+V(t+h,y(t+h))$ で、Step 1 から $\int_{t}^{t+h}\Psi(r,y(r),v)dr\ge0$ である。$h$ で割って $h\to+0$ とすると、$r\mapsto\Psi(r,y(r),v)$ の連続性から $\Psi(t,x,v)\ge0$ である。
+
+**Step 3（最小値は $0$ 以下）.** 【主張：$\min_{v}\Psi(t,x,v)\le0$。】 $\min_{v}\Psi(t,x,v)=2c>0$ と仮定する。\ref{opt:state-equation-solution.2} から、$(t,x)$ から出て値が $U$ に入る制御の軌道は、ある球 $\bar B(0,R)$ に入る。$M\defeq\max\{\abs{f(r,y,v)}:r\in[0,T],\ \abs y\le R,\ v\in U\}$ とおく。$\Psi$ はコンパクト集合 $[t,t+h_{0}]\times\bar B(0,R)\times U$ 上で一様連続（\ref{top:heine-cantor}）なので、$\delta>0$ があって、$\abs{r-t}\le\delta$、$\abs{y-x}\le\delta$（その集合の中）なら、すべての $v\in U$ で $\Psi(r,y,v)\ge\Psi(t,x,v)-c\ge c$ である。$h\defeq\min(h_{0},\delta,\delta/M)$ とすると（$M=0$ なら $\delta/M=\infty$ と読む）、任意の $u\in\mathcal U[t,t+h]$ の軌道 $y$ は $\abs{y(r)-x}\le M(r-t)\le\delta$ を満たすので、Step 1 から
+$$
+\int_{t}^{t+h}L(r,y,u)\,dr+V(t+h,y(t+h))\ge V(t,x)+ch
+$$
+である。$u$ について下限をとると、\ref{opt:dynamic-programming-principle} から $V(t,x)\ge V(t,x)+ch$ となり、矛盾する。
+
+::: hypcheck
+- **$U$ のコンパクト性**：Step 3 で、すべての制御について軌道と $\Psi$ の評価が一様になることと、最小値の存在、$V$ の有限性に使った。
+- **$V$ の $C^{1}$ 性**：Step 1 の連鎖律に使った。これは仮定であって、一般には成り立たない（\ref{opt:hjb-nonsmooth}）。
+- **動的計画原理**：Step 2 では「$\le$」、Step 3 では「$\ge$」（下限の形）を使った。
+- **選択公理**：Step 3 は背理法で、近似的に最適な制御を選ぶ必要がない。
+:::
+:::
+
+::: example 価値関数が微分可能でない例 {#opt:hjb-nonsmooth keywords="x' = u, |u| <= 1, L = 0, g(x) = -|x|: V(t,x) = -(|x| + T - t) is not differentiable on x = 0; it satisfies the HJB equation where differentiable, but there is no classical solution; viscosity solutions" refname="価値関数が微分可能でない例"}
+$n=m=1$、$f(t,x,u)\defeq u$、$U\defeq[-1,1]$、$L\defeq0$、$g(x)\defeq-\abs x$ とする。どの制御でも $\abs{x(T)}\le\abs\xi+(T-t)$ なので $J_{t,\xi}(u)\ge-(\abs\xi+T-t)$ で、$\xi\ge0$ なら $u\equiv1$、$\xi<0$ なら $u\equiv-1$ で等号になる。したがって $V(t,\xi)=-(\abs\xi+T-t)$ で、これは $\xi=0$ で微分可能でない。$\xi\neq0$ では $V_{t}+\min_{\abs v\le1}V_{x}v=1-1=0$ で HJB 方程式を満たす。状態 $0$ からは右にも左にも等しく最適に逃げられ、そこで価値関数に「谷折り」ができる。
+:::
+
+## 問題 {#opt:sec-hjb-problems}
+
+::: problem {#opt:prob-hjb-saturation}
+\ref{opt:prob-mp-saturation} の問題（$f=u$、$U=[-1,1]$、$L=\frac12u^{2}$、$g(x)=-cx$）で、$\kappa(c)\defeq\max_{\abs v\le1}(cv-\frac12v^{2})$ とおき、$W(t,x)\defeq-cx-(T-t)\kappa(c)$ が価値関数であることを検証定理で示せ。
+:::
+
+::: solution
+$W(T,x)=-cx=g(x)$、$W_{t}=\kappa(c)$、$W_{x}=-c$ である。すべての $\abs v\le1$ で $W_{t}+\frac12v^{2}+W_{x}v=\kappa(c)-(cv-\frac12v^{2})\ge0$ で、等号は $v=\min(c,1)$ で成り立つ（$c>0$ のとき）。定数の制御 $u^{\ast}\equiv\min(c,1)$ に \ref{opt:verification-theorem.2} を使えば、$u^{\ast}$ は最適で $V=W$ である。$\kappa(c)=\frac12c^{2}$（$c\le1$）、$c-\frac12$（$c>1$）である。
+:::
+
+::: problem {#opt:prob-hjb-no-classical}
+\ref{opt:hjb-nonsmooth} で、時空間で $C^{1}$ 級の $W$ が \ref{opt:verification-theorem} の仮定を満たし、さらに各 $(t,\xi)$ から 2 の等号の条件を満たす制御があるとすると矛盾することを示せ。
+:::
+
+::: solution
+仮定の下では、\ref{opt:verification-theorem.2} からすべての $(t,\xi)$ で $W(t,\xi)=V(t,\xi)=-(\abs\xi+T-t)$ である。$t\in(0,T)$ を固定すると、$\xi\mapsto W(t,\xi)$ は $\xi=0$ で微分可能でなければならないが、$-\abs\xi$ の部分は $\xi=0$ で微分可能でない。したがって矛盾する。この問題の HJB 方程式は、価値関数を古典解としてはもたない。価値関数は粘性解として特徴づけられる（補足）。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{opt:verification-theorem} は、価値関数の有限性も、最適制御の存在も、$U$ のコンパクト性も仮定しない。$f$ と $L$ の $x$ についての微分可能性も使わない（軌道の存在のために $f$ に仮定しているだけである）。\ref{opt:value-hjb} では、$U$ のコンパクト性を一様な評価に使ったが、価値関数の局所的な有界性と、制御を有界な範囲に限ってよいことが別に示せる問題では外せる。
+
+**変形と一般化.** 価値関数が微分可能でない場合には、HJB 方程式を \see{pde:viscosity-solution} の意味で考える。適当な仮定（$f$、$L$、$g$ の有界性とリプシッツ連続性、$U$ のコンパクト性など）の下で、価値関数は HJB 方程式のただ一つの粘性解であることが知られている（ここでは証明しない。粘性解はクランドールとライオンス（M. G. Crandall, P.-L. Lions, Viscosity solutions of Hamilton-Jacobi equations, Trans. Amer. Math. Soc. 277 (1983) 1–42。書誌は 2026-12-22 に AMS の書誌ページで確認）によって導入された）。$f=u$、$U=\R^{n}$、$L=L(u)$ が凸の場合、時間を逆向きにすると価値関数は \see{pde:hopf-lax} で表される。価値関数が $C^{2}$ 級なら、最適軌道に沿って $p(t)=-\nabla_{x}V(t,x^{\ast}(t))$ が随伴方程式を満たし、最大値原理の随伴変数は価値関数の勾配であることがわかる（ここでは証明しない）。
+
+**高い視点から.** 最大値原理は一本の最適な軌道に沿った特性曲線の方程式で、HJB 方程式はその特性曲線の族を束ねた偏微分方程式である。1 階の偏微分方程式を特性曲線で解く方法（\see{pde:page-hopf-lax}）と同じ関係で、随伴変数は価値関数の勾配、最大値原理のハミルトン系は HJB 方程式の特性方程式にあたる。特性曲線が交わると価値関数に折れ目ができ、そこで古典解が壊れる。比喩で言えば、最大値原理は一人の旅人が持つ地図の一本の道筋、HJB 方程式は全員分の道筋をまとめた等高線図で、等高線が尾根で折れ曲がる場所（どちらに進んでも同じように良い分かれ道）では、微分による記述が粘性解という一般化を必要とする。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>割引無限期間とベルマン作用素 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/04-optimal-control/02-discounted.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 割引無限期間とベルマン作用素 {#opt:page-discounted-dp keywords="infinite-horizon discounted Markov decision process, expected discounted cost as the limit of finite-horizon costs, tail bound gamma^N ||c||/(1-gamma), stationary policies, Bellman operator is monotone and a gamma-contraction in the sup norm, Bellman equation, optimal value function as the unique fixed point, greedy stationary policies are optimal, value iteration with a priori and a posteriori error bounds, performance of the greedy policy 2 gamma/(1-gamma), policy evaluation by a linear system, policy iteration terminates in finitely many steps"}
+
+\ref{opt:page-finite-horizon-dp} では、期間が有限の決定問題を、終わりから逆向きに解いた。期間に終わりがない場合には、遠い将来の費用を割引因子 $\gamma<1$ で割り引いて足す。このときベルマン作用素は、有界な関数の空間の上の縮小写像になり、最適な費用（価値関数）はその唯一の不動点として特徴づけられる。このページでは、(1) 割引した費用が有限期間の費用の極限として定まること、(2) **ベルマン方程式** $V^{\ast}=TV^{\ast}$ の解がただ一つあり、それが最適な費用であること、(3) $V^{\ast}$ に関して貪欲な定常方策が最適であること、(4) **価値反復**が幾何級数の速さで収束することと、その誤差の評価、(5) 状態と行動が有限なら、**方策反復**が有限回で最適な方策に到達することを証明する。
+
+## 記法と定義の確認 {#opt:sec-dd-notation}
+
+::: notation
+- 決定過程（\ref{opt:decision-process}）を固定する。ただし割引因子は $0<\gamma<1$ とし、終端費用は使わない。$B(X)$ は有界な関数の空間で、一様ノルム $\norm v=\sup_{x}\abs{v(x)}$ について完備である（\ref{top:bounded-functions-complete}）。関数の不等式 $v\le w$ は各点での不等式とし、$\mathbf 1$ は値が $1$ の定数関数とする。
+- ベルマン作用素 $T$ と $T_{\mu}$ は \ref{opt:bellman-operator-finite} のとおりとする。写像 $\mu$ で $\mu(x)\in A(x)$（すべての $x$）となるものを**選択**という。
+- **期間が無限の方策**とは、写像の列 $\pi=(\pi_{t})_{t\ge0}$ で、各 $N$ について $(\pi_{0},\dots,\pi_{N-1})$ が期間 $N$ の方策（\ref{opt:policy}）になるものをいう。$\pi_{t}(h_{t})=\mu(x_{t})$ と一つの選択 $\mu$ で書けるとき、**定常方策** $\mu$ という。$J^{\pi}_{N}$ は終端費用 $g=0$ とした期間 $N$ の期待費用である。
+- 選択が少なくとも一つ与えられているとする（これを $\mu^{\circ}$ と書く。選択公理のもとでは常に存在する）。
+- **選択公理**：上の $\mu^{\circ}$ の存在を仮定として与えるほかは使わない（$\ZF$）。\ref{opt:policy-iteration} の方策の改善は、有限個の状態での有限回の選択である。
+:::
+
+## 割引した費用 {#opt:sec-dd-cost}
+
+::: lemma 割引した費用の存在 {#opt:discounted-cost keywords="for a policy pi, J_N^pi(x) (terminal cost 0) converges as N -> infinity; the limit J^pi(x) satisfies |J^pi(x) - J_N^pi(x)| <= gamma^N ||c||/(1 - gamma) and the decomposition J^pi(x) = c(x,a) + gamma sum_y p(y|x,a) J^{pi^y}(y); for a stationary policy, J^mu = T_mu J^mu and ||J^mu|| <= ||c||/(1-gamma)" index="割引した費用|わりびきしたひよう, 定常方策|ていじょうほうさく"}
+期間が無限の方策 $\pi$ と $x\in X$ を固定する。
+1. 極限 $J^{\pi}(x)\defeq\lim_{N\to\infty}J^{\pi}_{N}(x)$ が存在し、$\abs{J^{\pi}(x)-J^{\pi}_{N}(x)}\le\frac{\gamma^{N}\norm c}{1-\gamma}$ である。$J^{\pi}(x)$ を**割引した費用**という。
+2. $a\defeq\pi_{0}(x)$ とし、$\pi^{y}$ を \ref{opt:cost-recursion.2} と同じくずらした方策とすると、$J^{\pi}(x)=c(x,a)+\gamma\sum_{y\in\Sigma(x,a)}p(y\mid x,a)J^{\pi^{y}}(y)$ である。
+3. 定常方策 $\mu$ について、$J^{\mu}\in B(X)$、$\norm{J^{\mu}}\le\frac{\norm c}{1-\gamma}$ で、$J^{\mu}=T_{\mu}J^{\mu}$ である。
+:::
+
+::: proof
+**Step 1（周辺の確率）.** 【主張：$N<M$ と $h_{N}\in H^{\pi}_{N}(x)$ について、$h_{N}$ を延長する $h_{M}\in H^{\pi}_{M}(x)$ の確率の和は $P^{\pi}_{x}(h_{N})$ である。】 $M$ についての帰納法による。$M=N$ では明らかに成り立つ。$M$ で成り立てば、$h_{M+1}$ は $h_{M}$ に $a_{M}=\pi_{M}(h_{M})$ と $x_{M+1}\in\Sigma(x_{M},a_{M})$ を加えたもので、$\sum_{x_{M+1}}p(x_{M+1}\mid x_{M},a_{M})=1$ から和は変わらない。
+
+**Step 2（コーシー列）.** 【主張：1 が成り立つ。】 $N<M$ とする。$J^{\pi}_{M}(x)$ の定義の和で、$t<N$ の費用の部分は、Step 1 で $h_{N}$ ごとにまとめると $J^{\pi}_{N}(x)$ に等しい。したがって
+$$
+\abs{J^{\pi}_{M}(x)-J^{\pi}_{N}(x)}=\Bigl\lvert\sum_{h_{M}}P^{\pi}_{x}(h_{M})\sum_{t=N}^{M-1}\gamma^{t}c(x_{t},a_{t})\Bigr\rvert\le\sum_{t=N}^{M-1}\gamma^{t}\norm c\le\frac{\gamma^{N}\norm c}{1-\gamma}
+$$
+である（確率の和が $1$ であることは \ref{opt:cost-recursion.1}）。右辺は $N\to\infty$ で $0$ に近づくので、$(J^{\pi}_{N}(x))_{N}$ はコーシー列で収束し、$M\to\infty$ として評価を得る。
+
+**Step 3（分解と定常方策）.** 【主張：2 と 3 が成り立つ。】 \ref{opt:cost-recursion.2} の式 $J^{\pi}_{N}(x)=c(x,a)+\gamma\sum_{y}p(y\mid x,a)J^{\pi^{y}}_{N-1}(y)$ で $N\to\infty$ とすると、有限和なので 2 を得る。定常方策 $\mu$ では $\pi^{y}$ も同じ定常方策 $\mu$ なので、2 は $J^{\mu}=T_{\mu}J^{\mu}$ を意味する。$\abs{J^{\mu}_{N}(x)}\le\sum_{t<N}\gamma^{t}\norm c\le\frac{\norm c}{1-\gamma}$ から、極限も同じ評価を満たす。
+
+::: hypcheck
+- **$\gamma<1$**：Step 2 の等比級数の収束に使った。$\gamma=1$ では費用の和が発散しうる。
+- **$c$ の有界性**：Step 2 の評価に使った。
+:::
+:::
+
+## ベルマン方程式 {#opt:sec-dd-bellman}
+
+::: lemma ベルマン作用素の単調性と縮小性 {#opt:bellman-contraction keywords="Blackwell's sufficient conditions: T and T_mu are monotone (v <= w implies Tv <= Tw) and satisfy T(v + k 1) = Tv + gamma k 1; hence ||Tv - Tw|| <= gamma ||v - w||, a gamma-contraction on B(X)" index="ベルマン作用素の縮小性|べるまんさようそのしゅくしょうせい, ブラックウェルの十分条件|ぶらっくうぇるのじゅうぶんじょうけん" refname="ベルマン作用素の縮小性"}
+$v,w\in B(X)$、$k\in\R$、$\mu$ を選択とする。
+1. （単調性）$v\le w$ なら $Tv\le Tw$、$T_{\mu}v\le T_{\mu}w$ である。
+2. （定数の移動）$T(v+k\mathbf 1)=Tv+\gamma k\mathbf 1$、$T_{\mu}(v+k\mathbf 1)=T_{\mu}v+\gamma k\mathbf 1$ である。
+3. （縮小性）$\norm{Tv-Tw}\le\gamma\norm{v-w}$、$\norm{T_{\mu}v-T_{\mu}w}\le\gamma\norm{v-w}$ である。
+:::
+
+::: intuition
+明日の評価が一様に良くなれば、今日の最善の費用も良くなる（単調性）。明日の評価に一律に $k$ を足すと、割り引かれて今日の費用には $\gamma k$ だけ加わる。この二つから、明日の評価の誤差は、今日の段階で $\gamma$ 倍に縮む。
+:::
+
+::: proof
+**Step 1（1 と 2）.** 【主張：単調性と定数の移動。】 $v\le w$ なら、各 $a$ で $c(x,a)+\gamma\sum_{y}p(y\mid x,a)v(y)\le c(x,a)+\gamma\sum_{y}p(y\mid x,a)w(y)$（$\gamma p\ge0$）で、$a$ について下限をとると $Tv\le Tw$ である。$v+k\mathbf 1$ では、$\sum_{y}p(y\mid x,a)=1$ から括弧の中が各 $a$ で $\gamma k$ だけ増え、下限も $\gamma k$ だけ増える。$T_{\mu}$ は $a=\mu(x)$ に固定したもので、同じである。
+
+**Step 2（3）.** 【主張：縮小性。】 $d\defeq\norm{v-w}$ とすると $v\le w+d\mathbf 1$ なので、Step 1 から $Tv\le T(w+d\mathbf 1)=Tw+\gamma d\mathbf 1$ である。$v$ と $w$ を入れ替えて $Tw\le Tv+\gamma d\mathbf 1$ を得るので、$\abs{(Tv)(x)-(Tw)(x)}\le\gamma d$ がすべての $x$ で成り立つ。$T_{\mu}$ も同じである。
+
+::: hypcheck
+- **確率の和が $1$**：Step 1 の定数の移動に使った。和が $1$ 未満（途中で過程が止まる）でも、$\gamma$ をその上限倍に置き換えて縮小性が成り立つ。
+- **$\gamma<1$**：縮小写像であるために使う（この補題自体は $\gamma\le1$ で成り立つ）。
+:::
+:::
+
+::: theorem ベルマン方程式の解の一意存在 {#opt:bellman-equation-discounted keywords="the Bellman equation V = TV has a unique solution V* in B(X); for every v in B(X), T^k v -> V* uniformly; for a stationary policy mu, J^mu is the unique fixed point of T_mu" index="ベルマン方程式|べるまんほうていしき, 最適価値関数|さいてきかちかんすう" refname="ベルマン方程式の解の一意存在"}
+$T$ は $B(X)$ にただ一つの不動点 $V^{\ast}$ をもち、任意の $v\in B(X)$ について $T^{k}v\to V^{\ast}$（一様収束）である。各選択 $\mu$ について、$J^{\mu}$ は $T_{\mu}$ の $B(X)$ でのただ一つの不動点である。
+:::
+
+::: intuition
+ベルマン方程式は「今日の最善の費用は、今日の費用と、明日からの最善の費用を割り引いたものの和の最小値に等しい」という関数方程式である。割引のおかげで、どんな初期の評価から始めて繰り返し当てはめても、同じ解に近づいていく。
+:::
+
+::: proof
+$B(X)$ は完備で空でなく、\ref{opt:bellman-contraction.3} から $T$、$T_{\mu}$ は縮小率 $\gamma<1$ の縮小写像である。\ref{top:banach-fixed-point} から、それぞれただ一つの不動点をもち、反復はそれに収束する。\ref{opt:discounted-cost.3} から $J^{\mu}\in B(X)$ は $T_{\mu}$ の不動点なので、$T_{\mu}$ の不動点は $J^{\mu}$ である。
+
+::: hypcheck
+- **$\gamma<1$**：縮小写像であることに使った。$\gamma=1$ では不動点は一意でない（\ref{opt:prob-dd-undiscounted}）。
+- **$B(X)$ の完備性**：バナッハの不動点定理の前提である。
+:::
+:::
+
+::: theorem 割引無限期間の最適性 {#opt:discounted-optimality keywords="for every policy pi, J^pi >= V*; V*(x) = inf over policies of J^pi(x); a stationary policy mu is optimal (J^mu = V*) iff it is greedy for V*: T_mu V* = T V*; history-dependent policies do not improve on stationary ones" index="割引無限期間の最適性|わりびきむげんきかんのさいてきせい, 貪欲な方策|どんよくなほうさく" refname="割引無限期間の最適性"}
+$V^{\ast}$ を $T$ の不動点とする。
+1. すべての方策 $\pi$ と $x$ について $J^{\pi}(x)\ge V^{\ast}(x)$ である。
+2. 各 $x$ で $V^{\ast}(x)=\inf_{\pi}J^{\pi}(x)$ である。
+3. 選択 $\mu$ について、$J^{\mu}=V^{\ast}$ であることと、$T_{\mu}V^{\ast}=TV^{\ast}$（$\mu$ が $V^{\ast}$ に関して貪欲）であることは同値である。特に、貪欲な選択があれば、それによる定常方策は、履歴に依存する方策を含むすべての方策の中で最適である。
+:::
+
+::: intuition
+無限期間の最適な費用は、ベルマン方程式の解そのものである。最適な行動を選ぶには、価値関数 $V^{\ast}$ を一度求めておき、各状態で「今日の費用＋明日の価値」を最小にする行動を選べばよい。この規則は時刻にも履歴にもよらない。
+:::
+
+::: proof
+**Step 1（下界）.** 【主張：$J^{\pi}\ge V^{\ast}$。】 有限期間の価値関数を $g=0$ で作ると $V_{N}=T^{N}0$ である。$(\pi_{0},\dots,\pi_{N-1})$ に \ref{opt:backward-induction.1} を使うと $J^{\pi}_{N}(x)\ge(T^{N}0)(x)$ で、$N\to\infty$ とすると、\ref{opt:discounted-cost.1} と \ref{opt:bellman-equation-discounted} から $J^{\pi}(x)\ge V^{\ast}(x)$ である。
+
+**Step 2（$\varepsilon$ 最適な方策）.** 【主張：$J^{\pi}(x)\le V^{\ast}(x)+\varepsilon$ となる $\pi$ がある。】 $N$ を $\frac{\gamma^{N}\norm c}{1-\gamma}\le\frac\varepsilon3$、$\norm{T^{N}0-V^{\ast}}\le\frac\varepsilon3$ となるようにとる。\ref{opt:backward-induction.2} から、期間 $N$ の方策 $(\pi_{0},\dots,\pi_{N-1})$ で $J^{\pi}_{N}(x)\le(T^{N}0)(x)+\frac\varepsilon3$ となるものがある。$t\ge N$ では $\pi_{t}(h_{t})\defeq\mu^{\circ}(x_{t})$ と延長する。$J^{\pi}_{N}$ は $t<N$ の $\pi_{t}$ だけで決まるので、\ref{opt:discounted-cost.1} から
+$$
+J^{\pi}(x)\le J^{\pi}_{N}(x)+\frac\varepsilon3\le(T^{N}0)(x)+\frac{2\varepsilon}3\le V^{\ast}(x)+\varepsilon
+$$
+である。Step 1 と合わせて 2 を得る。
+
+**Step 3（貪欲な方策）.** 【主張：3 が成り立つ。】 $T_{\mu}V^{\ast}=TV^{\ast}=V^{\ast}$ なら、$V^{\ast}$ は $T_{\mu}$ の不動点で、\ref{opt:bellman-equation-discounted} から $V^{\ast}=J^{\mu}$ である。逆に $J^{\mu}=V^{\ast}$ なら、$T_{\mu}V^{\ast}=T_{\mu}J^{\mu}=J^{\mu}=V^{\ast}=TV^{\ast}$ である。最後の主張は 1 による。
+
+::: hypcheck
+- **有限期間の逆向き帰納**：Step 1 の下界と Step 2 の有限期間の部分に使った。
+- **$\gamma<1$**：Step 2 で、期間 $N$ より先の費用を $\frac\varepsilon3$ 以下にするのに使った。
+- **選択 $\mu^{\circ}$ の存在**：Step 2 で方策を無限期間に延長するのに使った。
+- **貪欲な選択の存在**：3 の後半の仮定である。下限が達成されなければ最適な方策はない（\ref{opt:fh-no-optimal} と同じ例）。
+:::
+:::
+
+::: example 二つの状態の問題 {#opt:dd-two-state keywords="two-state example: V*(2) = 0, V*(1) = 2/(2 - gamma), the policy 'move from 1, stay at 2' is optimal" refname="二つの状態の割引問題"}
+\ref{opt:prob-fh-two-state} の決定過程を $0<\gamma<1$ で考える。費用は非負なので $V^{\ast}\ge0$ で、状態 $2$ で $\mathrm{s}$ を選び続けると費用 $0$ なので $V^{\ast}(2)=0$ である。状態 $1$ では、ベルマン方程式は $V^{\ast}(1)=\min\bigl(2+\gamma V^{\ast}(1),\ 1+\frac\gamma2V^{\ast}(1)\bigr)$ で、$V^{\ast}(1)\ge0$ なら第 2 項の方が小さいので $V^{\ast}(1)=\frac{1}{1-\gamma/2}=\frac{2}{2-\gamma}$ である。実際、この値と $V^{\ast}(2)=0$ はベルマン方程式を満たし（状態 $2$ では $\min(0,\ 1+\frac\gamma2V^{\ast}(1))=0$）、不動点の一意性からこれが $V^{\ast}$ である。「状態 $1$ では移り、状態 $2$ ではとどまる」定常方策が貪欲で、最適である。
+:::
+
+## 価値反復と方策反復 {#opt:sec-dd-algorithms}
+
+::: theorem 価値反復の収束 {#opt:value-iteration keywords="value iteration v_{k+1} = T v_k: ||v_k - V*|| <= gamma^k ||v_0 - V*||, a posteriori bound ||v_k - V*|| <= gamma/(1 - gamma) ||v_k - v_{k-1}||; if mu is greedy for v then ||J^mu - V*|| <= 2 gamma/(1 - gamma) ||v - V*||" index="価値反復|かちはんぷく, 事後誤差評価|じごごさひょうか" refname="価値反復の収束"}
+$v_{0}\in B(X)$ とし、$v_{k+1}\defeq Tv_{k}$ とする。
+1. $\norm{v_{k}-V^{\ast}}\le\gamma^{k}\norm{v_{0}-V^{\ast}}$ である。
+2. $k\ge1$ について $\norm{v_{k}-V^{\ast}}\le\frac{\gamma}{1-\gamma}\norm{v_{k}-v_{k-1}}$ である。
+3. $v\in B(X)$ と、$T_{\mu}v=Tv$ を満たす選択 $\mu$ について、$\norm{J^{\mu}-V^{\ast}}\le\frac{2\gamma}{1-\gamma}\norm{v-V^{\ast}}$ である。
+:::
+
+::: intuition
+ベルマン作用素を繰り返し当てはめると、誤差は毎回 $\gamma$ 倍以下に縮む。真の解を知らなくても、連続する二つの反復の差から誤差を見積もれる。さらに、近似した価値関数に関して貪欲に行動しても、費用は最適な費用から近似の誤差の定数倍しか離れない。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：誤差の幾何的な減少。】 $V^{\ast}=TV^{\ast}$ と \ref{opt:bellman-contraction.3} から $\norm{v_{k}-V^{\ast}}=\norm{Tv_{k-1}-TV^{\ast}}\le\gamma\norm{v_{k-1}-V^{\ast}}$ で、帰納法で主張を得る。
+
+**Step 2（2）.** 【主張：事後評価。】 三角不等式と縮小性から
+$$
+\norm{v_{k}-V^{\ast}}\le\norm{Tv_{k-1}-Tv_{k}}+\norm{Tv_{k}-TV^{\ast}}\le\gamma\norm{v_{k-1}-v_{k}}+\gamma\norm{v_{k}-V^{\ast}}
+$$
+となり、移項して $1-\gamma>0$ で割ると主張を得る。
+
+**Step 3（3）.** 【主張：貪欲な方策の性能。】 $J^{\mu}=T_{\mu}J^{\mu}$、$T_{\mu}v=Tv$、$V^{\ast}=TV^{\ast}$ から
+$$
+\norm{J^{\mu}-V^{\ast}}\le\norm{T_{\mu}J^{\mu}-T_{\mu}v}+\norm{Tv-TV^{\ast}}\le\gamma\norm{J^{\mu}-v}+\gamma\norm{v-V^{\ast}}\le\gamma\norm{J^{\mu}-V^{\ast}}+2\gamma\norm{v-V^{\ast}}
+$$
+となり、移項して主張を得る。
+
+::: hypcheck
+- **縮小性**：すべての Step で使った。
+- **貪欲性 $T_{\mu}v=Tv$**：Step 3 で、$T_{\mu}$ と $T$ を入れ替えるのに使った。
+:::
+:::
+
+::: theorem 方策反復の有限停止 {#opt:policy-iteration keywords="policy iteration for finite X and finite A(x): evaluate J^{mu_k} by solving (I - gamma P_mu) J = c_mu, improve greedily keeping the current action when it attains the minimum; the costs decrease strictly until T_mu J^mu = T J^mu, which happens after finitely many steps, and then mu is optimal" index="方策反復|ほうさくはんぷく, 方策の評価|ほうさくのひょうか, 方策の改善|ほうさくのかいぜん, ハワードの方策反復|はわーどのほうさくはんぷく" refname="方策反復の有限停止"}
+$X$ と各 $A(x)$ を有限集合とする。選択 $\mu_{0}$ から始めて、次を繰り返す。(評価) $J^{\mu_{k}}$ を求める。(停止) $T_{\mu_{k}}J^{\mu_{k}}=TJ^{\mu_{k}}$ なら止める。(改善) そうでなければ、各 $x$ で、$\mu_{k}(x)$ が $(TJ^{\mu_{k}})(x)$ の最小値を達成するなら $\mu_{k+1}(x)\defeq\mu_{k}(x)$ とし、そうでなければ最小値を達成する行動を一つ $\mu_{k+1}(x)$ とする。このとき次が成り立つ。
+1. 評価の段階で、$J^{\mu}$ は連立一次方程式 $(I-\gamma P_{\mu})J=c_{\mu}$ のただ一つの解である。ここで $P_{\mu}$ は $(x,y)$ 成分が $p(y\mid x,\mu(x))$ の行列、$c_{\mu}(x)\defeq c(x,\mu(x))$ である。
+2. 停止しない限り $J^{\mu_{k+1}}\le J^{\mu_{k}}$ かつ $J^{\mu_{k+1}}\neq J^{\mu_{k}}$ である。
+3. 反復は高々 $\prod_{x\in X}\abs{A(x)}$ 回で停止し、停止したときの $\mu_{k}$ は最適である。
+:::
+
+::: intuition
+いまの方策の費用を正確に計算し、それを明日の評価として 1 段階だけ最善の行動に切り替える。切り替えた方策の費用は必ず下がる。定常方策は有限個しかないので、同じ方策に戻ることなく、いつかは改善できなくなる。改善できない方策はベルマン方程式を満たすので最適である。
+:::
+
+::: proof
+**Step 1（評価）.** 【主張：1 が成り立つ。】 $X$ が有限なので、$B(X)$ は $\R^{X}$ と同じで、$T_{\mu}J=c_{\mu}+\gamma P_{\mu}J$ である。\ref{opt:bellman-equation-discounted} から、方程式 $J=c_{\mu}+\gamma P_{\mu}J$ の解は $J^{\mu}$ ただ一つである。右辺を $0$ に替えた方程式 $J=\gamma P_{\mu}J$ も同じ定理（$c=0$ の場合）から解が $0$ だけなので、$I-\gamma P_{\mu}$ は単射で、正方行列なので可逆である。
+
+**Step 2（改善）.** 【主張：2 が成り立つ。】 $\mu\defeq\mu_{k}$、$\mu'\defeq\mu_{k+1}$、$J\defeq J^{\mu}$ とする。作り方から $T_{\mu'}J=TJ\le T_{\mu}J=J$ で、停止しなかったので、ある $x_{0}$ で $(TJ)(x_{0})<(T_{\mu}J)(x_{0})$ である。単調性（\ref{opt:bellman-contraction.1}）から、帰納法で $T_{\mu'}^{m+1}J\le T_{\mu'}^{m}J$ がすべての $m$ で成り立つ（$m=0$ は上の不等式で、$T_{\mu'}^{m}J\le T_{\mu'}^{m-1}J$ の両辺に $T_{\mu'}$ を施す）。したがって $T^{m}_{\mu'}J\le T_{\mu'}J$（$m\ge1$）で、$m\to\infty$ とすると \ref{opt:bellman-equation-discounted} から $J^{\mu'}\le T_{\mu'}J\le J$、特に $J^{\mu'}(x_{0})\le(T_{\mu'}J)(x_{0})<J(x_{0})$ である。
+
+**Step 3（有限停止と最適性）.** 【主張：3 が成り立つ。】 Step 2 から、停止しない間、関数 $J^{\mu_{k}}$ は真に減少する列（各点で増えず、どこかで真に減る）なので、同じ選択が二度現れることはない。選択は $\prod_{x}\abs{A(x)}$ 個しかないので反復は有限回で止まる。止まったとき $T_{\mu_{k}}J^{\mu_{k}}=TJ^{\mu_{k}}$ で、左辺は $J^{\mu_{k}}$ なので $J^{\mu_{k}}$ は $T$ の不動点、すなわち $V^{\ast}$ であり、\ref{opt:discounted-optimality.1} から $\mu_{k}$ は最適である。
+
+::: hypcheck
+- **$X$、$A(x)$ が有限**：Step 1 で行列として扱うこと、Step 3 で選択の個数が有限であることに使った。状態が無限なら、方策反復は一般に有限回では止まらない（価値は単調に減少して $V^{\ast}$ に近づく）。
+- **改善で現在の行動を優先すること**：Step 2 で、停止しないことと真の改善がある状態の存在を結びつけるのに使った（同点の行動の間を行き来して止まらない、ということが起こらない）。
+- **選択公理**：改善の段階は有限個の状態での有限回の選択で、$\ZF$ で行える。
+:::
+:::
+
+## 問題 {#opt:sec-dd-problems}
+
+::: problem {#opt:prob-dd-undiscounted}
+$\gamma=1$ とすると、ベルマン方程式の解が一意でない例を挙げよ。また、そのとき \ref{opt:bellman-contraction.3} の評価が縮小にならないことを確かめよ。
+:::
+
+::: solution
+$X=\{0\}$、$A(0)=\{a\}$、$p(0\mid0,a)=1$、$c=0$ とする。$(Tv)(0)=v(0)$ なので、すべての定数関数がベルマン方程式の解である。$\norm{Tv-Tw}=\norm{v-w}$ で、縮小率は $1$ になる。この例では割引した費用はすべての $\gamma<1$ で $0$ であり、$\gamma<1$ ならベルマン方程式の解は $V^{\ast}=0$ ただ一つである。
+:::
+
+::: problem {#opt:prob-dd-value-iteration}
+\ref{opt:dd-two-state} で $\gamma=\frac12$、$v_{0}=0$ として価値反復を 3 回行い、$v_{3}(1)$ を求めよ。また \ref{opt:value-iteration.1} の評価と比べよ。
+:::
+
+::: solution
+$V^{\ast}(1)=\frac{2}{2-1/2}=\frac43$、$V^{\ast}(2)=0$ である。$v_{k}(2)=0$ がすべての $k$ で成り立ち（状態 $2$ でとどまる費用 $0$）、状態 $1$ では $v_{k+1}(1)=\min(2+\frac12v_{k}(1),\ 1+\frac14v_{k}(1))=1+\frac14v_{k}(1)$（$v_{k}(1)\ge0$ のとき）である。$v_{1}(1)=1$、$v_{2}(1)=\frac54$、$v_{3}(1)=\frac{21}{16}$ で、誤差は $\frac43-\frac{21}{16}=\frac1{48}$ である。\ref{opt:value-iteration.1} の評価は $\gamma^{3}\norm{v_{0}-V^{\ast}}=\frac18\cdot\frac43=\frac16$ で、実際の誤差は $(\frac14)^{3}\cdot\frac43$ と、$\gamma$ より小さい比 $\frac14$ で縮んでいる。状態 $1$ から移ると確率 $\frac12$ で費用のかからない状態 $2$ に抜けるので、実効的な縮小率が $\gamma\cdot\frac12$ になるからである。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{opt:bellman-contraction} は、単調性と定数の移動の二つの性質だけから縮小性を導いた（ブラックウェルの 1965 年の論文に由来する十分条件として知られる。D. Blackwell, Discounted dynamic programming, Ann. Math. Statist. 36 (1965) 226–235。書誌は 2026-12-22 に検索で確認したが、十分条件がこの論文のどこにどの形で述べられているかは確認していない）。費用の有界性は $B(X)$ で議論するための仮定で、重みつきの一様ノルムを使うと有界でない費用（経済学の対数効用など）にも広げられる（ここでは証明しない）。\ref{opt:discounted-optimality} の 1・2 は、貪欲な選択の存在を仮定しない。
+
+**変形と一般化.** 状態空間が距離空間で、費用が有界連続、行動の集合がコンパクトで状態に連続に依存し、遷移が連続なら、$T$ は有界連続関数の空間を保ち、そこでの不動点として価値関数が得られ、最大値の定理から貪欲な選択が存在する（ここでは証明しない）。経済学の最適成長（\see{econ:page-ramsey-model}）はこの枠組みに入る例である。割引しない場合には、平均費用を最小にする問題（長期平均費用）や、終点で止まる確率的な最短路問題を考える。方策反復はハワードの著書（R. A. Howard, *Dynamic Programming and Markov Processes*, Technology Press of MIT, 1960。書誌は 2026-12-22 に図書館の目録の記述で確認）で導入されたことが、ハワード自身の回想などで知られている。
+
+**高い視点から.** 割引は、無限の将来を有限の重さに縮める。ベルマン作用素が縮小写像であることは、その縮みが関数空間の上の幾何として現れたものである。価値反復は不動点への逐次近似（バナッハの不動点定理の証明そのもの）、方策反復は不動点方程式に対するニュートン法に似た方法で、各段階で方策を固定した線形方程式を解く。比喩で言えば、価値反復は地図を少しずつ描き直すやり方、方策反復は道順を決めてから実際に歩いて所要時間を測り、遅い区間だけ道順を変えるやり方である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

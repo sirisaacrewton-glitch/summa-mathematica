@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>線形二次レギュレータとリッカチ方程式 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/04-optimal-control/06-lqr.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 線形二次レギュレータとリッカチ方程式 {#opt:page-lqr keywords="linear quadratic regulator (LQR) on a finite horizon: x' = A(t)x + B(t)u, cost x(T)^T Q_T x(T) + int (x^T Q x + u^T R u) with Q, Q_T positive semidefinite and R positive definite, matrix Riccati differential equation P' = -A^T P - P A + P B R^{-1} B^T P - Q with P(T) = Q_T, completing the square along trajectories, global existence of the Riccati solution on [0,T] from a priori bounds and the escape lemma, symmetry and positive semidefiniteness, unique optimal control in linear feedback form u = -R^{-1} B^T P x, value function x^T P x, consistency with the maximum principle (p = -2 P x), blow-up of the Riccati equation for indefinite Q"}
+
+状態方程式が線形で、費用が状態と制御の 2 次形式である最適制御問題を**線形二次レギュレータ**（LQR）という。この問題は、HJB 方程式（\ref{opt:page-hjb}）の解を 2 次形式 $x^{\top}P(t)x$ の形で探すと、行列 $P(t)$ についての常微分方程式である**リッカチ方程式**に帰着し、最適制御が状態の線形なフィードバック $u=-R^{-1}B^{\top}Px$ として陽に求まる。このページでは、(1) リッカチ方程式の解があれば、費用が「平方完成」の形に書けることを示し、(2) 費用の重みが半正定値・正定値なら、リッカチ方程式の解が $[0,T]$ 全体で存在すること（解が途中で発散しないこと）を、費用の評価と逃避補題から示し、(3) 最適制御がただ一つ存在してフィードバックの形をもち、価値関数が $\xi^{\top}P(t)\xi$ であることを証明する。
+
+## 記法と定義の確認 {#opt:sec-lqr-notation}
+
+::: notation
+- $A\colon[0,T]\to\R^{n\times n}$、$B\colon[0,T]\to\R^{n\times m}$、$Q\colon[0,T]\to\R^{n\times n}$、$R\colon[0,T]\to\R^{m\times m}$ を連続とし、各 $t$ で $Q(t)$ は対称な半正定値、$R(t)$ は対称な正定値とする。$Q_{T}$ は対称な半正定値行列とする。
+- 制御系は $f(t,x,u)\defeq A(t)x+B(t)u$、$U\defeq\R^{m}$（\ref{opt:linear-control-system}）、走行費用は $L(t,x,u)\defeq x^{\top}Q(t)x+u^{\top}R(t)u$、終端費用は $g(x)\defeq x^{\top}Q_{T}x$ とする。費用 $J_{s,\xi}$、価値関数 $V$ は \ref{opt:optimal-control-problem} と \ref{opt:value-function} のとおりとする。
+- $a\defeq\max_{t}\norm{A(t)}$、$q\defeq\max_{t}\norm{Q(t)}$ とおく。
+- 区間 $[s,T]$ 上の行列値関数が **$C^{1}$ 級**とは、端点では片側の導関数として、各点で微分可能で導関数が連続であることをいう。
+- **選択公理**：使わない（引用するルベーグ積分の性質を除く）。
+:::
+
+::: definition リッカチ方程式 {#opt:riccati-equation keywords="matrix Riccati differential equation P' = -A^T P - P A + P B R^{-1} B^T P - Q with terminal condition P(T) = Q_T; feedback gain K = R^{-1} B^T P" index="リッカチ方程式|りっかちほうていしき, 行列リッカチ微分方程式|ぎょうれつりっかちびぶんほうていしき, フィードバック利得|ふぃーどばっくりとく" refname="リッカチ方程式"}
+区間 $I\subset[0,T]$ 上の $C^{1}$ 級の行列値関数 $P$ が、$I$ 上で
+$$
+\dot P=-A^{\top}P-PA+PBR^{-1}B^{\top}P-Q
+\label{opt:eq-riccati}
+$$
+を満たすとき、**リッカチ方程式**の解という。$T\in I$ で $P(T)=Q_{T}$ となる解を考える。$K\defeq R^{-1}B^{\top}P$ を**フィードバック利得**という。
+:::
+
+::: intuition
+価値関数を 2 次形式 $x^{\top}P(t)x$ と予想して HJB 方程式に代入すると、$x$ についての恒等式が $P$ についての方程式に変わる。$P$ について 2 次の項 $PBR^{-1}B^{\top}P$ は、制御を最適に選んだことから来る。
+:::
+
+## 平方完成 {#opt:sec-lqr-square}
+
+::: lemma 平方完成 {#opt:lqr-completing-square keywords="if P is a C^1 symmetric solution of the Riccati equation on [s,T] with P(T) = Q_T, then for every admissible u, J_{s,xi}(u) = xi^T P(s) xi + int_s^T (u + K x)^T R (u + K x) dt along the trajectory x of u" index="平方完成（最適制御）|へいほうかんせいさいてきせいぎょ" refname="LQR の平方完成"}
+$0\le s<T$ とし、$P$ を $[s,T]$ 上の対称な（各 $t$ で $P(t)^{\top}=P(t)$）$C^{1}$ 級のリッカチ方程式の解で $P(T)=Q_{T}$ となるものとする。このとき、すべての $\xi\in\R^{n}$ と $u\in\mathcal U[s,T]$ について、$x\defeq x^{s,\xi,u}$、$K\defeq R^{-1}B^{\top}P$ として
+$$
+J_{s,\xi}(u)=\xi^{\top}P(s)\xi+\int_{s}^{T}\bigl(u+Kx\bigr)^{\top}R\bigl(u+Kx\bigr)\,dt
+$$
+が成り立つ。
+:::
+
+::: intuition
+費用は「出発点の 2 次形式 $\xi^{\top}P(s)\xi$」と「制御がフィードバック $-Kx$ からずれた量の 2 乗の積分」の和に分かれる。後者は $R$ が正定値なら負にならないので、ずれをなくす制御が最適になる。これは、\ref{opt:verification-theorem} を 2 次形式について具体的に計算したものである。
+:::
+
+::: proof
+**Step 1（連鎖律）.** 【主張：$x(T)^{\top}Q_{T}x(T)-\xi^{\top}P(s)\xi=\int_{s}^{T}\bigl(x^{\top}\dot Px+2x^{\top}P(Ax+Bu)\bigr)dt$。】 $W(t,y)\defeq y^{\top}P(t)y$ は $[s,T]\times\R^{n}$ で連続で、$W_{t}=y^{\top}\dot P(t)y$、$\nabla_{y}W=2P(t)y$（$P$ の対称性）は $[s,T]\times\R^{n}$ で連続である。$x(t)=\xi+\int_{s}^{t}(Ax+Bu)$ で被積分関数は有界可測なので、\ref{opt:chain-rule-trajectory} から主張を得る（$W(T,x(T))=x(T)^{\top}Q_{T}x(T)$）。
+
+**Step 2（代数的な恒等式）.** 【主張：各 $t$ で $x^{\top}\dot Px+2x^{\top}P(Ax+Bu)+x^{\top}Qx+u^{\top}Ru=(u+Kx)^{\top}R(u+Kx)$。】 $P$ の対称性から $2x^{\top}PAx=x^{\top}(A^{\top}P+PA)x$ なので、リッカチ方程式を代入すると左辺は $x^{\top}PBR^{-1}B^{\top}Px+2x^{\top}PBu+u^{\top}Ru$ になる。一方、$R$ の対称性から $K^{\top}=PBR^{-1}$、$RK=B^{\top}P$ なので、
+$$
+(u+Kx)^{\top}R(u+Kx)=u^{\top}Ru+2u^{\top}B^{\top}Px+x^{\top}PBR^{-1}B^{\top}Px
+$$
+であり、$u^{\top}B^{\top}Px=x^{\top}PBu$ から両者は等しい。
+
+**Step 3（積分）.** 【主張：結論。】 Step 2 の両辺を $[s,T]$ で積分し、Step 1 を使って $\int(x^{\top}\dot Px+2x^{\top}P(Ax+Bu))$ を書き換えると、$x(T)^{\top}Q_{T}x(T)-\xi^{\top}P(s)\xi+\int_{s}^{T}(x^{\top}Qx+u^{\top}Ru)=\int_{s}^{T}(u+Kx)^{\top}R(u+Kx)$ となる。左辺の第 1 項と積分の和は $J_{s,\xi}(u)$ である。
+
+::: hypcheck
+- **リッカチ方程式**：Step 2 で $\dot P$ を消すのに使った。
+- **$P$、$R$ の対称性**：Step 1 の勾配と Step 2 の変形に使った。
+- **$Q$、$R$ の符号**：使っていない。この補題は恒等式である。
+:::
+:::
+
+## リッカチ方程式の大域解 {#opt:sec-lqr-riccati}
+
+::: theorem リッカチ方程式の解の大域存在 {#opt:riccati-global keywords="under Q, Q_T >= 0 and R > 0 the Riccati equation with P(T) = Q_T has a unique C^1 solution on all of [0,T]; it is symmetric and positive semidefinite with 0 <= xi^T P(t) xi <= C |xi|^2, C = e^{2aT}(||Q_T|| + T q); proof by the maximal solution, the bound from the cost of u = 0, and the escape lemma" index="リッカチ方程式の大域解|りっかちほうていしきのたいいきかい" refname="リッカチ方程式の解の大域存在"}
+$[0,T]$ 上の $C^{1}$ 級のリッカチ方程式の解 $P$ で $P(T)=Q_{T}$ となるものがただ一つある。$P(t)$ は対称な半正定値行列で、$C\defeq e^{2aT}(\norm{Q_{T}}+Tq)$ について、すべての $t$ と $\xi$ で $0\le\xi^{\top}P(t)\xi\le C\abs\xi^{2}$ である。
+:::
+
+::: intuition
+リッカチ方程式は $P$ について 2 次なので、一般には解が有限時間で発散しうる（\ref{opt:prob-lqr-indefinite}）。しかし $\xi^{\top}P(t)\xi$ は「時刻 $t$ に状態 $\xi$ から出発したときの最小の費用」なので、$0$ 以上で、何もしない制御 $u=0$ の費用以下である。この上下からの挟みうちが、解が発散しないことを保証する。
+:::
+
+::: proof
+**Step 1（最大解）.** 【主張：$T$ を含む開区間 $(\alpha,\beta)$ 上の最大解 $P$ がある。】 $A,B,Q,R$ を、$t<0$ では $t=0$ の値、$t>T$ では $t=T$ の値で延長すると、$\R$ 上で連続で、$R(t)$ はすべての $t$ で正定値である。行列の逆は成分の有理式なので $t\mapsto R(t)^{-1}$ も連続である。$n\times n$ 行列の空間を $\R^{n^{2}}$ と同一視すると、\eqref{opt:eq-riccati} の右辺 $F(t,P)$ は $(t,P)$ について連続で、$P$ の成分の多項式なので $D_{P}F$ も連続である。\ref{ode:c1-locally-lipschitz} から $F$ は $P$ について局所リプシッツで、\ref{ode:maximal-solution} から初期値 $(T,Q_{T})$ の最大解が開区間 $(\alpha,\beta)\ni T$ 上にある。
+
+**Step 2（対称性）.** 【主張：$P(t)^{\top}=P(t)$。】 $Q$、$R^{-1}$ は対称なので、\eqref{opt:eq-riccati} の転置をとると、$P^{\top}$ も同じ方程式を満たし、$P^{\top}(T)=Q_{T}^{\top}=Q_{T}$ である。\ref{ode:maximal-solution} の一意性から $P^{\top}=P$ である。
+
+**Step 3（挟みうち）.** 【主張：$s\in(\alpha,T]\cap[0,T]$ と $\xi$ について $0\le\xi^{\top}P(s)\xi\le C\abs\xi^{2}$。】 $s=T$ では $Q_{T}$ の半正定値性と $\norm{Q_{T}}\le C$ から成り立つ。$s<T$ とする。$P$ の $[s,T]$ への制限は \ref{opt:lqr-completing-square} の仮定を満たす。線形方程式 $\dot x=(A-BK)x$、$x(s)=\xi$ は連続な係数をもつので $[s,T]$ 上の解 $\hat x$ がある（\ref{ode:linear-existence}）。$\hat u\defeq-K\hat x$ は連続なので許容制御で、その軌道は $\hat x$ である（$\hat x$ は積分方程式 $\hat x(t)=\xi+\int_{s}^{t}(A\hat x+B\hat u)$ を満たす）。\ref{opt:lqr-completing-square} から $J_{s,\xi}(\hat u)=\xi^{\top}P(s)\xi$ で、$Q$、$Q_{T}$、$R$ の半正定値性から左辺は $0$ 以上である。一方、同じ補題から $\xi^{\top}P(s)\xi\le J_{s,\xi}(0)$ である。$u=0$ の軌道 $x$ は $\abs{x(t)}\le\abs\xi+\int_{s}^{t}a\abs x$ を満たすので、\ref{ode:gronwall} から $\abs{x(t)}\le e^{aT}\abs\xi$ で、
+$$
+J_{s,\xi}(0)=x(T)^{\top}Q_{T}x(T)+\int_{s}^{T}x^{\top}Qx\,dt\le(\norm{Q_{T}}+Tq)e^{2aT}\abs\xi^{2}=C\abs\xi^{2}
+$$
+である。
+
+**Step 4（成分の有界性）.** 【主張：Step 3 の $s$ で $P(s)$ の各成分の絶対値は $2C$ 以下。】 $e_{i}$ を標準基底とすると、対称性から $i\neq j$ では $P_{ij}=\frac12\bigl((e_{i}+e_{j})^{\top}P(e_{i}+e_{j})-P_{ii}-P_{jj}\bigr)$ で、Step 3 から $(e_{i}+e_{j})^{\top}P(e_{i}+e_{j})\in[0,2C]$、$P_{ii},P_{jj}\in[0,C]$ なので $\abs{P_{ij}}\le2C$ である。$P_{ii}\in[0,C]$ である。
+
+**Step 5（$[0,T]$ 全体での存在）.** 【主張：$\alpha<0$。】 $\alpha\ge0$ と仮定する。Step 4 から、$t\in(\alpha,T]$ で $(t,P(t))$ はコンパクト集合 $[\alpha,T]\times\{P:\abs{P_{ij}}\le2C\}$ に入る。これは \ref{ode:escape-lemma} の $\alpha$ の側の主張（$t\to\alpha$ でコンパクト集合から出ていく）に反する。したがって $\alpha<0$ で、$P$ の $[0,T]$ への制限が求める解であり、Step 3 から主張の評価を満たす。一意性は、二つの解が $T$ で一致することと \ref{ode:uniqueness} による。
+
+::: hypcheck
+- **$Q$、$Q_{T}$ の半正定値性と $R$ の正定値性**：Step 3 で下からの評価 $\xi^{\top}P\xi\ge0$ に使った。$Q$ が負になりうると解は発散しうる（\ref{opt:prob-lqr-indefinite}）。$R$ の正定値性は $R^{-1}$ の存在にも使った。
+- **費用の上からの評価**：Step 3 で、何もしない制御 $u=0$ と比べた。ここに平方完成（最小性）を使っている。
+- **逃避補題**：Step 5 で、有界な解は延長できることに使った。
+:::
+:::
+
+## 最適なフィードバック {#opt:sec-lqr-optimal}
+
+::: theorem 線形二次レギュレータの最適制御 {#opt:lqr-optimal keywords="LQR: for every (s, xi) the optimal control exists and is unique up to null sets, given by the linear state feedback u*(t) = -R^{-1}(t) B^T(t) P(t) x*(t) where x* solves x' = (A - B R^{-1} B^T P) x; the value function is V(s, xi) = xi^T P(s) xi" index="線形二次レギュレータ|せんけいにじれぎゅれーた, LQR|えるきゅーあーる, 状態フィードバック|じょうたいふぃーどばっく" refname="線形二次レギュレータの最適制御"}
+$P$ を \ref{opt:riccati-global} の解、$K\defeq R^{-1}B^{\top}P$ とする。$s\in[0,T)$、$\xi\in\R^{n}$ について、$x^{\ast}$ を $\dot x=(A-BK)x$、$x(s)=\xi$ の $[s,T]$ 上の解とし、$u^{\ast}\defeq-Kx^{\ast}$ とおく。
+1. $u^{\ast}$ は $(s,\xi)$ からの最適制御で、$V(s,\xi)=J_{s,\xi}(u^{\ast})=\xi^{\top}P(s)\xi$ である。
+2. $u\in\mathcal U[s,T]$ が最適制御なら、ほとんどすべての $t$ で $u(t)=u^{\ast}(t)$ である。
+:::
+
+::: intuition
+最適な制御は、そのときの状態に行列 $-K(t)$ を掛けるだけの、状態の線形な関数である。$K(t)$ は状態によらず、事前にリッカチ方程式を終わりから逆向きに解いて計算しておける。最小の費用は出発点の 2 次形式になる。
+:::
+
+::: proof
+**Step 1（最適性）.** 【主張：1 が成り立つ。】 \ref{opt:riccati-global} の証明の Step 3 と同じく、$u^{\ast}$ は許容制御で軌道は $x^{\ast}$、$u^{\ast}+Kx^{\ast}=0$ である。\ref{opt:lqr-completing-square} から $J_{s,\xi}(u^{\ast})=\xi^{\top}P(s)\xi$ で、任意の $u$ について、$R$ の正定値性から被積分関数 $(u+Kx)^{\top}R(u+Kx)\ge0$ なので $J_{s,\xi}(u)\ge\xi^{\top}P(s)\xi$ である。
+
+**Step 2（一意性）.** 【主張：2 が成り立つ。】 $u$ が最適で軌道が $x$ なら、\ref{opt:lqr-completing-square} から $\int_{s}^{T}(u+Kx)^{\top}R(u+Kx)=0$ で、被積分関数は非負なので、\ref{meas:markov.2} からほとんど至る所 $0$ である。$R$ は正定値なので、ほとんど至る所 $u=-Kx$ である。すると $x(t)=\xi+\int_{s}^{t}(Ax+Bu)=\xi+\int_{s}^{t}(A-BK)x$（被積分関数がほとんど至る所等しい）で、$x$ は線形方程式 $\dot x=(A-BK)x$ の解でもある（\ref{calc:fundamental-theorem} から連続な被積分関数の積分は微分できる）。\ref{ode:linear-existence} の一意性から $x=x^{\ast}$ で、ほとんど至る所 $u=-Kx^{\ast}=u^{\ast}$ である。
+
+::: hypcheck
+- **$R$ の正定値性**：Step 1 の不等式と、Step 2 で 2 次形式が $0$ になることから $u+Kx=0$ を導くのに使った。$R$ が半正定値なだけだと最適制御は一意とは限らず、存在しないこともある。
+- **リッカチ方程式の大域解**：\ref{opt:lqr-completing-square} を $[s,T]$ 全体で使うのに必要である。
+:::
+:::
+
+::: example 最大値原理との整合性 {#opt:lqr-pmp-consistency keywords="p(t) = -2 P(t) x*(t) solves the adjoint equation p' = -A^T p + 2 Q x* with p(T) = -2 Q_T x*(T), and the maximum of p . B v - v^T R v is attained at v = R^{-1} B^T p / 2 = u*" refname="LQR と最大値原理"}
+ハミルトニアンは $H=p\cdot(Ax+Bu)-x^{\top}Qx-u^{\top}Ru$ で、随伴方程式は $\dot p=-A^{\top}p+2Qx$、$p(T)=-2Q_{T}x(T)$ である。$p\defeq-2Px^{\ast}$ とおくと、\eqref{opt:eq-riccati} と $\dot x^{\ast}=(A-BR^{-1}B^{\top}P)x^{\ast}$ から
+$$
+\dot p=-2\dot Px^{\ast}-2P\dot x^{\ast}=2(A^{\top}P+Q)x^{\ast}=-A^{\top}p+2Qx^{\ast}
+$$
+となり、随伴方程式を満たす。$v\mapsto p\cdot Bv-v^{\top}Rv$ は $R$ が正定値なので狭義凹で、勾配が $0$ になる $v=\frac12R^{-1}B^{\top}p=-R^{-1}B^{\top}Px^{\ast}=u^{\ast}$ で最大になる。最大値原理の随伴変数は価値関数 $x^{\top}Px$ の勾配 $2Px$ の符号を変えたものである。
+:::
+
+::: example 1 次元の例 {#opt:lqr-scalar-example keywords="x' = u with cost int (x^2 + u^2): P(t) = tanh(T - t), optimal feedback u = -tanh(T - t) x, P tends to 1 as the horizon grows (algebraic Riccati equation)" refname="1 次元の LQR"}
+$n=m=1$、$A=0$、$B=1$、$Q=1$、$R=1$、$Q_{T}=0$ とする。リッカチ方程式は $\dot P=P^{2}-1$、$P(T)=0$ で、$P(t)=\tanh(T-t)$ が解である（$\frac{d}{dt}\tanh(T-t)=-(1-\tanh^{2}(T-t))$）。最適制御は $u^{\ast}=-\tanh(T-t)x$、価値関数は $V(t,\xi)=\tanh(T-t)\xi^{2}$ である。残りの時間 $T-t$ が長いと $P\approx1$ で、フィードバックはほぼ時刻によらない $u=-x$ になる。$P=1$ は代数的リッカチ方程式 $P^{2}-1=0$ の正の解である。
+:::
+
+## 問題 {#opt:sec-lqr-problems}
+
+::: problem {#opt:prob-lqr-terminal}
+$n=m=1$、$\dot x=u$、$J=kx(T)^{2}+\int_{0}^{T}u^{2}dt$（$k>0$）とする。リッカチ方程式を解き、最適制御が定数であることを示せ。
+:::
+
+::: solution
+リッカチ方程式は $\dot P=P^{2}$、$P(T)=k$ で、$P(t)=\frac{k}{1+k(T-t)}$ が解である（$\dot P=\frac{k^{2}}{(1+k(T-t))^{2}}=P^{2}$）。閉じた系 $\dot x=-Px$、$x(0)=\xi$ の解は $x^{\ast}(t)=\xi\frac{1+k(T-t)}{1+kT}$ で（微分すると $-\frac{k\xi}{1+kT}$、これは $-P(t)x^{\ast}(t)$ に等しい）、$u^{\ast}=-Px^{\ast}=-\frac{k\xi}{1+kT}$ は定数である。最小の費用は $P(0)\xi^{2}=\frac{k\xi^{2}}{1+kT}$ である。$k\to\infty$ では、終点を $0$ に固定して制御の 2 乗の積分を最小にする問題に近づき、一定の速さ $-\xi/T$ で原点に向かう。
+:::
+
+::: problem {#opt:prob-lqr-indefinite}
+$n=m=1$、$A=0$、$B=1$、$Q=-1$、$R=1$、$Q_{T}=0$ とする（$Q$ が負で、\ref{opt:riccati-global} の仮定を満たさない）。リッカチ方程式の解が $T-t\to\frac\pi2$ で発散することを示し、$T>\frac\pi2$ なら $V(0,0)=-\infty$ であることを示せ。
+:::
+
+::: solution
+リッカチ方程式は $\dot P=P^{2}+1$、$P(T)=0$ で、解は $P(t)=-\tan(T-t)$ である（$\frac{d}{dt}(-\tan(T-t))=1+\tan^{2}(T-t)$）。これは $T-t\to\frac\pi2$ で $-\infty$ に発散する。$T>\frac\pi2$ とし、$\omega\defeq\frac{\pi}{2T}<1$、$c>0$ について $x(t)\defeq c\sin(\omega t)$（$x(0)=0$）、$u\defeq\dot x=c\omega\cos(\omega t)$ とすると、
+$$
+J_{0,0}(u)=c^{2}\int_{0}^{T}\bigl(\omega^{2}\cos^{2}(\omega t)-\sin^{2}(\omega t)\bigr)dt=\frac{c^{2}T}{2}(\omega^{2}-1)
+$$
+である（$\int_{0}^{T}\cos^{2}(\omega t)dt=\int_{0}^{T}\sin^{2}(\omega t)dt=\frac T2$、$\omega T=\frac\pi2$ を使った）。$\omega<1$ なのでこれは負で、$c\to\infty$ で $-\infty$ に近づく。費用の重みが負だと、状態を大きく振らせるほど得になり、最小値が存在しない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{opt:lqr-completing-square} は重みの符号を使わない恒等式で、リッカチ方程式の解が存在する区間では、重みが不定でも費用の表示は正しい。符号は、解が大域的に存在すること（\ref{opt:riccati-global}）と、平方の項が非負であること（\ref{opt:lqr-optimal}）にだけ使った。係数の連続性は、可測で有界な係数に弱められる（リッカチ方程式を \ref{opt:caratheodory-existence} の意味で解く）。
+
+**変形と一般化.** 期間が無限で係数が時刻によらない場合、$(A,B)$ の可安定性などの条件の下で、リッカチ方程式の解は $T-t\to\infty$ で代数的リッカチ方程式 $A^{\top}P+PA-PBR^{-1}B^{\top}P+Q=0$ の解に収束し、定数のフィードバックが閉ループ系を漸近安定にする（ここでは証明しない）。この理論はカルマンの 1960 年ごろの一連の仕事に始まるとされる（書誌は確認できなかった。2026-12-22）。状態に雑音が加わる確率的な場合でも、2 次の費用の期待値を最小にする最適なフィードバックは同じリッカチ方程式で与えられることが知られている（確実性等価。ここでは証明しない）。
+
+**高い視点から.** 一般の最適制御では HJB 方程式は非線形の偏微分方程式だが、線形二次の場合には、2 次形式という有限次元の族が HJB 方程式で閉じていて、偏微分方程式が行列の常微分方程式に縮む。リッカチ方程式が 2 次であることは、ハミルトン系 $\dot x=Ax+\frac12BR^{-1}B^{\top}p$、$\dot p=-A^{\top}p+2Qx$ の解のなす $n$ 次元の部分空間（ラグランジュ部分空間）を $p=-2Px$ というグラフで表したときの、グラフの傾きの方程式として理解できる（\see{symp:lagrangian-subspace}）。比喩で言えば、リッカチ方程式は「どれだけ強くハンドルを切るべきか」を表す感度表を、目的地から逆算して作る作業で、表が途中で無限大に振り切れない（解が発散しない）ことを、費用の重みの符号が保証している。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>演習：最適制御と動的計画法 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/04-optimal-control/08-exercises.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 演習：最適制御と動的計画法 {#opt:page-exercises-optimal-control keywords="exercises, optimal stopping with two offers by backward induction, monotonicity of finite-horizon values, policy evaluation and one step of policy improvement, error of the greedy policy from the Bellman residual, invariance of an interval under bounded controls, continuity of the control-to-state map in L^1, quadratic terminal cost via the maximum principle, saturated control with a running state cost, verification of a linear value function, Lipschitz continuity of the value function, scalar Riccati equation with drift, monotonicity of the LQR value in the horizon, time-optimal control of x' = u, minimal time to reach a point with free velocity"}
+
+この系列（最適制御と動的計画法）の各ページの内容を使う演習を、ページの順に並べた。各ページの末尾の「問題」はそのページの内容の確認で、ここに集めたのは計算練習や、仮定を変えたときの振る舞いを調べるもの、二つ以上のページの道具を組み合わせるものである。難易度は ★（基本）・★★（標準）・★★★（発展）で示す。
+
+## 記法と定義の確認 {#opt:sec-eoc-notation}
+
+::: notation
+- 記号と用語は、各節の見出しの下に示した対応するページの約束に従う。
+- **選択公理**：解答の中では使わない（有限個の状態での計算と、各ページで示した定理の適用だけを使う）。
+:::
+
+## 有限期間の動的計画法 {#opt:sec-eoc-fh}
+
+対応するページ：\ref{opt:page-finite-horizon-dp}
+
+::: problem ★ 基本：二回の申し出の最適停止 {#opt:ex-fh-stopping}
+売り手に二回、値段の申し出がある。各申し出は $\{1,2,3\}$ の上の一様分布に従い互いに独立で、一回目の申し出を見てから、受けるか断るかを決める。断ると二回目の申し出を必ず受ける。一回目の申し出が $x$ のときの最大の期待収入を逆向き帰納で求め、最適な規則と、一回目を見る前の期待収入を求めよ。
+:::
+
+::: solution
+報酬の最大化を、費用の符号を変えた最小化として決定過程に書く。状態は申し出の値 $x\in\{1,2,3\}$ と、売り終えた状態 $\ast$ である。$x$ では行動「受ける」（費用 $-x$、確率 $1$ で $\ast$ へ）と「断る」（費用 $0$、確率 $\frac13$ ずつで次の申し出 $1,2,3$ へ）があり、$\ast$ では費用 $0$ でとどまる。決定は一回目の申し出を見たときの一回だけなので期間は $1$、$\gamma=1$ とし、二回目の申し出は必ず受けることを終端費用 $g(x)=-x$、$g(\ast)=0$ で表す。残り $1$ 期の価値は $V_{1}(x)=\min\bigl(-x,\ \frac13(g(1)+g(2)+g(3))\bigr)=\min(-x,-2)=-\max(x,2)$ である。したがって最大の期待収入は $\max(x,2)$ で、一回目が $3$ なら受け、$1$ なら断り、$2$ ならどちらでも同じである（\ref{opt:backward-induction.3}）。一回目を見る前の期待収入は $\frac13(2+2+3)=\frac73$ である。
+:::
+
+::: problem ★★ 標準：残り期間についての単調性 {#opt:ex-fh-monotone}
+$\gamma=1$、$c\ge0$、$g=0$ とする。残り $k$ 期の価値関数について $V_{k}\le V_{k+1}$ がすべての $k$ で成り立つことを示せ。$c$ が負の値をとりうると成り立たない例も挙げよ。
+:::
+
+::: solution
+$T$ は単調である（$v\le w$ なら括弧の中が各 $a$ で $w$ の方が大きいか等しいので、下限も同様。\ref{opt:bellman-contraction.1} と同じ議論で、$\gamma=1$ でも成り立つ）。$V_{1}=T0$ で、$c\ge0$ から $V_{1}\ge0=V_{0}$ である。$V_{k}\le V_{k+1}$ なら $V_{k+1}=TV_{k}\le TV_{k+1}=V_{k+2}$ で、帰納法から主張を得る。$c$ が負のときは、$X=\{0\}$、$A(0)=\{a\}$、$c(0,a)=-1$ とすると $V_{k}(0)=-k$ で、$V_{k}>V_{k+1}$ である。費用が非負なら、期間が長いほど払う費用は減らない。
+:::
+
+## 割引無限期間 {#opt:sec-eoc-dd}
+
+対応するページ：\ref{opt:page-discounted-dp}
+
+::: problem ★ 基本：方策の評価と改善 {#opt:ex-dd-policy-improvement}
+\ref{opt:dd-two-state} の決定過程（$0<\gamma<1$）で、両方の状態で $\mathrm{s}$（とどまる）を選ぶ定常方策 $\mu_{0}$ の割引した費用 $J^{\mu_{0}}$ を連立一次方程式から求めよ。次に方策反復の改善を一回行い、得られる方策が最適であることを確かめよ。
+:::
+
+::: solution
+$P_{\mu_{0}}=I$、$c_{\mu_{0}}=(2,0)$ なので、$(I-\gamma I)J=c_{\mu_{0}}$ から $J^{\mu_{0}}(1)=\frac2{1-\gamma}$、$J^{\mu_{0}}(2)=0$ である。改善：状態 $1$ では $\mathrm{s}$ の値は $2+\gamma\frac2{1-\gamma}=\frac2{1-\gamma}$、$\mathrm{m}$ の値は $1+\frac\gamma2\cdot\frac2{1-\gamma}=\frac{1}{1-\gamma}$ で、$\mathrm{m}$ が真に良い。状態 $2$ では $\mathrm{s}$ の値 $0$、$\mathrm{m}$ の値 $1+\frac\gamma2\cdot\frac{2}{1-\gamma}>0$ なので $\mathrm{s}$ のままである。新しい方策 $\mu_{1}$（状態 $1$ で $\mathrm{m}$、状態 $2$ で $\mathrm{s}$）は \ref{opt:dd-two-state} の最適な方策で、$J^{\mu_{1}}=V^{\ast}$ である。もう一度改善を試みると変化しないので、\ref{opt:policy-iteration} の手続きはここで止まる。
+:::
+
+::: problem ★★ 標準：ベルマン残差による評価 {#opt:ex-dd-residual}
+$v\in B(X)$ が $\norm{Tv-v}\le\delta$ を満たし、$\mu$ が $v$ に関して貪欲（$T_{\mu}v=Tv$）なら、$\norm{J^{\mu}-V^{\ast}}\le\frac{2\gamma\delta}{(1-\gamma)^{2}}$ であることを示せ。
+:::
+
+::: solution
+$\norm{v-V^{\ast}}\le\norm{v-Tv}+\norm{Tv-TV^{\ast}}\le\delta+\gamma\norm{v-V^{\ast}}$ なので $\norm{v-V^{\ast}}\le\frac{\delta}{1-\gamma}$ である。\ref{opt:value-iteration.3} から $\norm{J^{\mu}-V^{\ast}}\le\frac{2\gamma}{1-\gamma}\norm{v-V^{\ast}}\le\frac{2\gamma\delta}{(1-\gamma)^{2}}$ である。真の価値関数を知らなくても、計算できる量 $\norm{Tv-v}$ から、貪欲な方策の性能を保証できる。
+:::
+
+## 制御系と許容制御 {#opt:sec-eoc-cs}
+
+対応するページ：\ref{opt:page-control-systems}
+
+::: problem ★ 基本：区間の不変性 {#opt:ex-cs-invariance}
+$n=m=1$、$f(t,x,u)\defeq-x+u$、$U=[-1,1]$ とする。$x(0)\in[-1,1]$ なら、どの許容制御の軌道もすべての $t$ で $\abs{x(t)}\le1$ を満たすことを示せ。
+:::
+
+::: solution
+ある $t_{1}$ で $x(t_{1})>1$ と仮定する。$t_{0}\defeq\sup\{t\le t_{1}:x(t)\le1\}$ とおくと、$x(0)\le1$ からこの集合は空でなく、$x$ の連続性から $x(t_{0})=1$、$(t_{0},t_{1}]$ で $x>1$ である。そこでは $-x(s)+u(s)<-1+1=0$ なので、$x(t_{1})=x(t_{0})+\int_{t_{0}}^{t_{1}}(-x+u)ds<1$ となり矛盾する（被積分関数が正の測度の集合で負なので積分は負）。$x(t)<-1$ となる場合も同様である。
+:::
+
+::: problem ★★ 標準：制御から軌道への写像の連続性 {#opt:ex-cs-l1-continuity}
+制御系の値がすべて有界集合 $B$ に入る許容制御 $u_{k},u\in\mathcal U[0,T]$ について、$\int_{0}^{T}\abs{u_{k}-u}\to0$ なら $\max_{t}\abs{x^{u_{k}}(t)-x^{u}(t)}\to0$ であることを示せ。
+:::
+
+::: solution
+\ref{opt:trajectory-perturbation} から $\max\abs{x^{u_{k}}-x^{u}}\le e^{L_{B}T}\int_{0}^{T}\abs{f(s,x^{u}(s),u_{k}(s))-f(s,x^{u}(s),u(s))}ds$ である。$x^{u}$ の値の入る閉球を $\bar B(0,R)$ とし、$f$ はコンパクト集合 $[0,T]\times\bar B(0,R)\times\bar B$ 上で一様連続なので、$\eta>0$ について $\omega(\eta)\defeq\sup\{\abs{f(s,y,v)-f(s,y,w)}:\abs{v-w}\le\eta\}$ は $\eta\to0$ で $0$ に近づく。$M\defeq\max\abs f$ とおくと、被積分関数は $\abs{u_{k}-u}\le\eta$ のところで $\omega(\eta)$ 以下、それ以外で $2M$ 以下なので、\ref{meas:markov.1} から積分は $T\omega(\eta)+2M\frac1\eta\int_{0}^{T}\abs{u_{k}-u}$ 以下である。$k\to\infty$ のあと $\eta\to0$ として主張を得る。
+:::
+
+## ポントリャーギンの最大値原理 {#opt:sec-eoc-mp}
+
+対応するページ：\ref{opt:page-maximum-principle}
+
+::: problem ★ 基本：2 次の終端費用 {#opt:ex-mp-quadratic}
+$n=m=1$、$\dot x=u$、$U=\R$、$L=\frac12u^{2}$、$g(x)=\frac k2(x-z)^{2}$（$k>0$、$z\in\R$）、$x(0)=x_{0}$ とする。最適制御を求めよ。
+:::
+
+::: solution
+$H=pu-\frac12u^{2}$、$H_{x}=0$ から $p$ は定数で、$p=-g'(x(T))=-k(x(T)-z)$ である。最大条件から $u=p$（$\R$ 上の狭義凹関数 $pv-\frac12v^{2}$ の最大点）で、$x(T)=x_{0}+Tp$ である。$p=-k(x_{0}+Tp-z)$ を解くと $p=\frac{k(z-x_{0})}{1+kT}$ である。$H$ は $(x,u)$ について凹、$U$ は凸、$g$ は凸なので、\ref{opt:mangasarian-sufficient} から定数の制御 $u^{\ast}\equiv\frac{k(z-x_{0})}{1+kT}$ が最適である。これは \ref{opt:prob-lqr-terminal} の平行移動である。
+:::
+
+::: problem ★★ 標準：状態の費用と飽和 {#opt:ex-mp-saturation-state}
+$n=m=1$、$\dot x=u$、$U=[-1,1]$、$L=\frac12u^{2}+x$、$g=0$、$T>1$ とする。最適制御を求めよ。
+:::
+
+::: solution
+$H=pu-\frac12u^{2}-x$、$H_{x}=-1$ なので、随伴方程式は $\dot p=1$、$p(T)=0$ で、$p(t)=t-T$ である。$v\mapsto pv-\frac12v^{2}$ の $[-1,1]$ での最大点は $\max(p,-1)$（$p\le0$ のため）なので、最大値原理を満たす制御は $u^{\ast}(t)=-1$（$t\le T-1$）、$u^{\ast}(t)=t-T$（$t\ge T-1$）である。$H$ は $(x,u)$ について凹、$U$ は凸、$g=0$ は凸なので、\ref{opt:mangasarian-sufficient} から $u^{\ast}$ は最適である。状態が大きいほど費用がかかるので状態を下げたいが、制御にも費用がかかり、終わりが近づくと下げる価値が減るので、制御は $0$ に向かって弱まる。
+:::
+
+## ハミルトン–ヤコビ–ベルマン方程式 {#opt:sec-eoc-hjb}
+
+対応するページ：\ref{opt:page-hjb}
+
+::: problem ★ 基本：一次式の価値関数 {#opt:ex-hjb-linear}
+$n=m=1$、$\dot x=u$、$U=[-1,1]$、$L=0$、$g(x)=x$ とする。$V(t,x)=x-(T-t)$ を検証定理で示せ。
+:::
+
+::: solution
+$W(t,x)\defeq x-(T-t)$ は時空間で $C^{1}$ 級で、$W(T,x)=x=g(x)$、$W_{t}=1$、$W_{x}=1$ である。$\abs v\le1$ なら $W_{t}+W_{x}v=1+v\ge0$ で、$v=-1$ で等号である。定数の制御 $u^{\ast}\equiv-1$ に \ref{opt:verification-theorem.2} を使うと、$u^{\ast}$ は最適で $V=W$ である。
+:::
+
+::: problem ★★ 標準：価値関数のリプシッツ連続性 {#opt:ex-hjb-lipschitz}
+$U$ をコンパクト、$L=0$、$g$ をリプシッツ定数 $\ell$ のリプシッツ連続関数とする。すべての $t$ で $\abs{V(t,\xi)-V(t,\eta)}\le\ell e^{L_{U}(T-t)}\abs{\xi-\eta}$ であることを示せ。
+:::
+
+::: solution
+$u\in\mathcal U[t,T]$ を固定し、$x\defeq x^{t,\xi,u}$、$y\defeq x^{t,\eta,u}$ とすると、\ref{opt:control-system-estimates.1} から $\abs{x(s)-y(s)}\le\abs{\xi-\eta}+\int_{t}^{s}L_{U}\abs{x-y}$ で、\ref{ode:gronwall} から $\abs{x(T)-y(T)}\le e^{L_{U}(T-t)}\abs{\xi-\eta}$ である。したがって $\abs{J_{t,\xi}(u)-J_{t,\eta}(u)}\le\ell e^{L_{U}(T-t)}\abs{\xi-\eta}\eqdef\kappa$ である。$J_{t,\xi}(u)\ge J_{t,\eta}(u)-\kappa\ge V(t,\eta)-\kappa$ で、$u$ について下限をとると $V(t,\xi)\ge V(t,\eta)-\kappa$ であり、$\xi$ と $\eta$ を入れ替えて主張を得る（$U$ がコンパクトなので $V$ は実数値）。価値関数は、微分可能でなくても（\ref{opt:hjb-nonsmooth}）リプシッツ連続になる。
+:::
+
+## 線形二次レギュレータ {#opt:sec-eoc-lqr}
+
+対応するページ：\ref{opt:page-lqr}
+
+::: problem ★ 基本：ドリフトのある 1 次元の問題 {#opt:ex-lqr-drift}
+$n=m=1$、$\dot x=ax+u$（$a\neq0$）、$J=kx(T)^{2}+\int_{0}^{T}u^{2}dt$（$k>0$）とする。$w\defeq1/P$ とおいてリッカチ方程式を解き、$V(0,\xi)$ を求めよ。
+:::
+
+::: solution
+リッカチ方程式は $\dot P=-2aP+P^{2}$、$P(T)=k$ である。\ref{opt:lqr-optimal.1} から $P(t)\xi^{2}$ は最適制御の費用で、$\xi\neq0$ ならこれは正である（費用が $0$ なら $u=0$（ほとんど至る所）かつ $x(T)=0$ だが、$u=0$ の軌道は $\xi e^{a(s-t)}$ で $0$ にならない）。したがって $P>0$ で、$w\defeq1/P$ は $C^{1}$ 級であり、$\dot w=-\dot P/P^{2}=2aw-1$、$w(T)=\frac1k$ である。この線形方程式の解は
+$$
+w(t)=\frac1{2a}+\Bigl(\frac1k-\frac1{2a}\Bigr)e^{2a(t-T)}
+$$
+で（微分すると $2a(w-\frac1{2a})=2aw-1$）、$V(0,\xi)=P(0)\xi^{2}=\xi^{2}/w(0)$ である。$a>0$（不安定な系）で $T\to\infty$ とすると $w(0)\to\frac1{2a}$ で $V(0,\xi)\to2a\xi^{2}$、$a<0$ では $w(0)\to\infty$ で $V(0,\xi)\to0$ である。安定な系は放っておけば終端の状態が $0$ に近づくので、長い期間では費用がほとんどかからない。
+:::
+
+::: problem ★★ 標準：期間についての単調性 {#opt:ex-lqr-horizon}
+$A,B,Q,R$ が定数で $Q_{T}=0$ とする。$0\le s<t<T$ なら、すべての $\xi$ で $\xi^{\top}P(s)\xi\ge\xi^{\top}P(t)\xi$ であることを示せ。
+:::
+
+::: solution
+\ref{opt:lqr-optimal.1} から $\xi^{\top}P(s)\xi=V(s,\xi)$ である。係数が定数なので、$[s,T]$ 上の許容制御 $u$ を $\tilde u(r)\defeq u(r-(t-s))$ と時間をずらすと、$\tilde u$ の $(t,\xi)$ からの軌道は $u$ の $(s,\xi)$ からの軌道をずらしたもの（積分方程式の変数変換）で、$J_{t,\xi}(\tilde u)=\int_{s}^{T-(t-s)}(x^{\top}Qx+u^{\top}Ru)$ である。$Q\ge0$、$R>0$ から、これは $J_{s,\xi}(u)=\int_{s}^{T}(x^{\top}Qx+u^{\top}Ru)$ 以下である。したがって $V(t,\xi)\le J_{t,\xi}(\tilde u)\le J_{s,\xi}(u)$ で、$u$ について下限をとると $V(t,\xi)\le V(s,\xi)$ である。残りの期間が長いほど、最小の費用は大きい。
+:::
+
+## バンバン制御と時間最適制御 {#opt:sec-eoc-bb}
+
+対応するページ：\ref{opt:page-bang-bang}
+
+::: problem ★ 基本：1 次元の時間最適制御 {#opt:ex-bb-time-1d}
+$n=m=1$、$\dot x=u$、$U=[-1,1]$、$x(0)=a\neq0$ とする。原点に到達する最短時間は $\abs a$ で、その時間で到達させる制御はほとんど至る所 $-\operatorname{sgn}a$ に等しいことを示せ。
+:::
+
+::: solution
+$x(T)=a+\int_{0}^{T}u=0$ なら $\abs a=\abs{\int_{0}^{T}u}\le T$ である。$u\equiv-\operatorname{sgn}a$ なら $x(\abs a)=0$ である。$T=\abs a$ で到達させるなら、$a>0$ の場合 $\int_{0}^{a}(1+u)=0$ で被積分関数は非負なので、\ref{meas:markov.2} からほとんど至る所 $u=-1$ である。$a<0$ も同様である。
+:::
+
+::: problem ★★ 標準：速度を問わない到達 {#opt:ex-bb-free-velocity}
+二重積分器 $\dot x_{1}=x_{2}$、$\dot x_{2}=u$、$\abs u\le1$、$x(0)=(a,0)$（$a>0$）で、終端の速度を問わずに $x_{1}(T)=0$ とする最短時間は $\sqrt{2a}$ で、その時間で到達させる制御はほとんど至る所 $-1$ に等しいことを示せ。
+:::
+
+::: solution
+\ref{opt:double-integrator-time-optimal} の証明の Step 1 から $x_{1}(T)=a+\int_{0}^{T}(T-s)u(s)ds\ge a-\int_{0}^{T}(T-s)ds=a-\frac{T^{2}}2$ である。$x_{1}(T)=0$ なら $T\ge\sqrt{2a}$ である。$u\equiv-1$ なら $x_{1}(\sqrt{2a})=a-a=0$ である。$T=\sqrt{2a}$ で到達させるなら、$\int_{0}^{T}(T-s)(1+u(s))ds=0$ で被積分関数は非負なので、ほとんど至る所 $(T-s)(1+u(s))=0$、すなわち $s<T$ でほとんど至る所 $u=-1$ である。原点で止まる場合（$2\sqrt a$）と比べると、ブレーキを踏まない分だけ速く着く。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{opt:ex-fh-monotone} は割引因子が $1$ でも成り立ち、縮小性は使わない（単調性だけ）。\ref{opt:ex-hjb-lipschitz} は価値関数の微分可能性を仮定しない。\ref{opt:ex-bb-time-1d} と \ref{opt:ex-bb-free-velocity} は最大値原理を使わず、終端条件の積分表示と制御の大きさの制約だけで解いた。
+
+**変形と一般化.** \ref{opt:ex-cs-l1-continuity} から、制御の集合が $L^{1}$ の意味でコンパクト（たとえば、凸な値をとる制御の弱位相での閉包）なら、終端費用だけの問題で最適制御が存在することが導かれる（フィリッポフ型の存在定理。ここでは証明しない）。\ref{opt:ex-lqr-horizon} の単調性と \ref{opt:riccati-global} の上界から、$P(t)$ は $T-t\to\infty$ で収束し、その極限は代数的リッカチ方程式を満たす（ここでは証明しない）。
+
+**高い視点から.** 演習の多くは、同じ問題を二つの道具で見ることの練習になっている。最大値原理は一本の軌道に沿った条件、HJB 方程式と検証定理はすべての初期状態をまとめた条件で、前者で候補を見つけ、後者（または凹性による十分条件）で最適性を確かめる、という流れが標準的である。比喩で言えば、最大値原理は「この道が最善の道なら、こういう標識が立っているはずだ」という手がかりで、検証定理は「この地図の等高線に沿って下っていけば必ず谷底に着く」という保証である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ポントリャーギンの最大値原理 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/04-optimal-control/04-maximum-principle.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ポントリャーギンの最大値原理 {#opt:page-maximum-principle keywords="Pontryagin maximum principle for fixed terminal time and free terminal state, Hamiltonian H = p.f - L, adjoint equation p' = -H_x with p(T) = -grad g(x(T)), needle (spike) variations at Lebesgue points, first-order expansion of the trajectory via the variational equation, duality p.y between the adjoint and variational equations, maximum condition almost everywhere, no convexity of the control set needed, Mangasarian sufficient condition under concavity of the Hamiltonian, Euler-Lagrange equation in du Bois-Reymond form and Weierstrass condition as corollaries"}
+
+最適制御の 1 階の必要条件が**ポントリャーギンの最大値原理**である。最適な制御は、各時刻で、**ハミルトニアン** $H=p\cdot f-L$ を制御について最大にしている。ここで $p(t)$ は**随伴変数**で、終わりの時点から逆向きに解く線形の方程式で決まる。有限次元の最適化の KKT 条件（\ref{opt:kkt-necessary}）と違い、制御の集合 $U$ に凸性も滑らかさも仮定せず、主張も「勾配が $0$」ではなく「最大」である。それを可能にするのが**針状変分**で、最適な制御を、短い時間 $\varepsilon$ の間だけ任意の値 $v\in U$ に置き換える。このページでは、終端時刻が固定され終端の状態が自由な問題について、針状変分に対する軌道と費用の 1 次の展開を示し、随伴方程式との双対性から最大値原理を完全に証明する。さらに、ハミルトニアンが凹のときに最大値原理が十分条件にもなること（マンガサリアンの定理）と、変分法のオイラー–ラグランジュ方程式とワイエルシュトラスの条件が系として出ることを示す。
+
+## 記法と定義の確認 {#opt:sec-mp-notation}
+
+::: notation
+- \ref{opt:control-system} と \ref{opt:optimal-control-problem} の記号を使う。このページでは、さらに次を仮定する：走行費用 $L$ は $x$ についての勾配 $\nabla_{x}L$ が $[0,T]\times\R^{n}\times\R^{m}$ で連続、終端費用 $g$ は $C^{1}$ 級である。
+- **ハミルトニアン**を $H(t,x,u,p)\defeq p\cdot f(t,x,u)-L(t,x,u)$（$p\in\R^{n}$）と定める。$H_{x}\defeq\nabla_{x}H=D_{x}f(t,x,u)^{\top}p-\nabla_{x}L(t,x,u)$ である。
+- 積の公式を含む \ref{opt:chain-rule-trajectory}、方程式の解の一意存在は \ref{opt:caratheodory-existence}、軌道の評価は \ref{opt:state-equation-solution} と \ref{opt:trajectory-perturbation} を使う。
+- $o(\varepsilon)$ は、$\varepsilon\to+0$ のとき $\varepsilon$ で割って $0$ に近づく量を表す。
+- **選択公理**：このページの議論の中では使わない。引用するルベーグ測度とルベーグの微分定理は可算選択公理を使っている。
+:::
+
+## 随伴方程式と針状変分 {#opt:sec-mp-needle}
+
+::: lemma 随伴方程式 {#opt:adjoint-equation keywords="for an admissible control u* with trajectory x*, the adjoint equation p(t) = -grad g(x*(T)) + int_t^T H_x(s, x*(s), u*(s), p(s)) ds, i.e. p' = -D_x f^T p + grad_x L, has a unique continuous solution" index="随伴方程式|ずいはんほうていしき, 随伴変数|ずいはんへんすう, 共状態|きょうじょうたい" refname="随伴方程式"}
+$u^{\ast}\in\mathcal U[0,T]$ とし、その軌道を $x^{\ast}$ とする。連続な $p\colon[0,T]\to\R^{n}$ で、すべての $t$ で
+$$
+p(t)=-\nabla g(x^{\ast}(T))+\int_{t}^{T}H_{x}(s,x^{\ast}(s),u^{\ast}(s),p(s))\,ds
+$$
+を満たすものがただ一つある。これを**随伴変数**といい、この方程式を**随伴方程式**という。
+:::
+
+::: intuition
+随伴変数 $p(t)$ は、時刻 $t$ に状態を少しずらしたとき、その後の費用がどれだけ変わるかを（符号を変えて）表す「状態の影の価格」である。終わりの時点では終端費用の勾配で決まり、そこから時間を逆にたどって求める。
+:::
+
+::: proof
+$F(s,q)\defeq-H_{x}(s,x^{\ast}(s),u^{\ast}(s),q)=-D_{x}f(s,x^{\ast}(s),u^{\ast}(s))^{\top}q+\nabla_{x}L(s,x^{\ast}(s),u^{\ast}(s))$ とおくと、方程式は $p(t)=-\nabla g(x^{\ast}(T))+\int_{T}^{t}F(s,p(s))ds$ と書ける。$B\defeq u^{\ast}([0,T])$ は有界で、$x^{\ast}$ は有界なので、$s\mapsto(s,x^{\ast}(s),u^{\ast}(s))$ の値はコンパクト集合 $[0,T]\times\bar B(0,R)\times\bar B$ に入る。連続な $q$ について $s\mapsto F(s,q(s))$ は、連続関数と可測な写像の合成なので \ref{opt:control-system-estimates.3} と同じ議論で可測である。$\abs{F(s,q)-F(s,q')}\le L_{B}\abs{q-q'}$（転置しても作用素ノルムは変わらない）で、$\abs{F(s,0)}$ はコンパクト集合上の連続関数 $\abs{\nabla_{x}L}$ の最大値以下である。\ref{opt:caratheodory-existence} を $[a,b]=[0,T]$、$\tau=T$ で使う。
+:::
+
+::: lemma 針状変分 {#opt:needle-variation keywords="needle variation: replace u* by v on (tau - epsilon, tau] at a Lebesgue point tau of t -> f(t, x*(t), u*(t)) and t -> L(t, x*(t), u*(t)); then x_eps - x* = eps y + o(eps) uniformly on [tau, T], where y solves the variational equation y' = D_x f y with y(tau) = f(tau, x*, v) - f(tau, x*, u*); and J(u_eps) - J(u*) = eps (delta L + grad g . y(T) + int grad_x L . y) + o(eps)" index="針状変分|しんじょうへんぶん, 変分方程式|へんぶんほうていしき" refname="針状変分"}
+$u^{\ast}\in\mathcal U[0,T]$、その軌道を $x^{\ast}$ とし、$\varphi(t)\defeq f(t,x^{\ast}(t),u^{\ast}(t))$、$\ell(t)\defeq L(t,x^{\ast}(t),u^{\ast}(t))$ とおく。$\tau\in(0,T)$ が $\varphi$ の各成分と $\ell$ のルベーグ点（$[0,T]$ の外で $0$ とおいた関数について）であるとし、$v\in U$ とする。$0<\varepsilon<\tau$ について、$(\tau-\varepsilon,\tau]$ で $u_{\varepsilon}\defeq v$、それ以外で $u_{\varepsilon}\defeq u^{\ast}$ と定め、その軌道を $x_{\varepsilon}$ とする。
+$$
+\delta f\defeq f(\tau,x^{\ast}(\tau),v)-\varphi(\tau),\qquad\delta L\defeq L(\tau,x^{\ast}(\tau),v)-\ell(\tau)
+$$
+とおき、$y\colon[\tau,T]\to\R^{n}$ を**変分方程式** $y(t)=\delta f+\int_{\tau}^{t}D_{x}f(s,x^{\ast}(s),u^{\ast}(s))y(s)\,ds$ の解とする（\ref{opt:caratheodory-existence} から一意に存在する）。このとき次が成り立つ。
+1. $\max_{t\in[\tau,T]}\abs{x_{\varepsilon}(t)-x^{\ast}(t)-\varepsilon y(t)}=o(\varepsilon)$ である。
+2. $J(u_{\varepsilon})-J(u^{\ast})=\varepsilon\Bigl(\delta L+\nabla g(x^{\ast}(T))\cdot y(T)+\int_{\tau}^{T}\nabla_{x}L(s,x^{\ast}(s),u^{\ast}(s))\cdot y(s)\,ds\Bigr)+o(\varepsilon)$ である。
+:::
+
+::: intuition
+制御を短い時間 $\varepsilon$ だけ $v$ に替えると、その間の速度の差 $\delta f$ が積み重なって、時刻 $\tau$ に状態がおよそ $\varepsilon\,\delta f$ だけずれる。その後は同じ制御なので、ずれは線形化した方程式（変分方程式）に従って運ばれる。制御の値は大きく変えても、変える時間が短いので、軌道の変化は小さい。これが針状変分で、制御の集合が凸でなくても使える。
+:::
+
+::: proof
+**Step 1（一様な評価の準備）.** 【主張：$\varepsilon$ によらない $R$、$C_{1}$ と、$r\to0$ で $0$ に近づく単調な $\omega(r)$ があって、$\abs{x_{\varepsilon}},\abs{x^{\ast}}\le R$、$\max\abs{x_{\varepsilon}-x^{\ast}}\le C_{1}\varepsilon$ である。】 $B\defeq u^{\ast}([0,T])\cup\{v\}$ は有界で、すべての $u_{\varepsilon}$ と $u^{\ast}$ の値は $B$ に入る。\ref{opt:state-equation-solution.2} から $R\defeq(\abs{x_{0}}+M_{B}T)e^{L_{B}T}$ とすればよい。$K\defeq[0,T]\times\bar B(0,R)\times\bar B$ はコンパクトで、$M\defeq\max_{K}\abs f$、$\Lambda\defeq\max_{K}\abs{\nabla_{x}L}$ とおく。$u_{\varepsilon}$ と $u^{\ast}$ は測度 $\varepsilon$ の集合の外で等しいので、\ref{opt:trajectory-perturbation} から $C_{1}\defeq2Me^{L_{B}T}$ がとれる。さらに
+$$
+\omega(r)\defeq\sup\bigl\{\norm{D_{x}f(t,x,u)-D_{x}f(t,x',u)}+\abs{\nabla_{x}L(t,x,u)-\nabla_{x}L(t,x',u)}\bigr\}
+$$
+（上限は $(t,x,u),(t,x',u)\in K$、$\abs{x-x'}\le r$ でとる）とおくと、$D_{x}f$ と $\nabla_{x}L$ は $K$ 上で一様連続（\ref{top:heine-cantor}）なので $\omega(r)\to0$（$r\to0$）である。
+
+**Step 2（時刻 $\tau$ でのずれ）.** 【主張：$x_{\varepsilon}(\tau)-x^{\ast}(\tau)=\varepsilon\,\delta f+o(\varepsilon)$。】 $[0,\tau-\varepsilon]$ では制御が等しいので、\ref{opt:trajectory-perturbation}（$\delta=0$）から $x_{\varepsilon}=x^{\ast}$ である。したがって
+$$
+x_{\varepsilon}(\tau)-x^{\ast}(\tau)=\int_{\tau-\varepsilon}^{\tau}\bigl(f(s,x_{\varepsilon}(s),v)-\varphi(s)\bigr)ds=I_{1}+I_{2}+\varepsilon f(\tau,x^{\ast}(\tau),v)-\int_{\tau-\varepsilon}^{\tau}\varphi(s)\,ds
+$$
+である。ここで $I_{1}\defeq\int_{\tau-\varepsilon}^{\tau}(f(s,x_{\varepsilon},v)-f(s,x^{\ast},v))ds$ は \ref{opt:control-system-estimates.1} と Step 1 から $\abs{I_{1}}\le L_{B}C_{1}\varepsilon^{2}$ で、$I_{2}\defeq\int_{\tau-\varepsilon}^{\tau}(f(s,x^{\ast}(s),v)-f(\tau,x^{\ast}(\tau),v))ds$ は $s\mapsto f(s,x^{\ast}(s),v)$ の連続性から $o(\varepsilon)$ である。最後の項は、$\tau$ が $\varphi$ のルベーグ点で、$[\tau-\varepsilon,\tau]\subset[\tau-\varepsilon,\tau+\varepsilon]$ なので
+$$
+\Bigl\lvert\int_{\tau-\varepsilon}^{\tau}\varphi(s)\,ds-\varepsilon\varphi(\tau)\Bigr\rvert\le\int_{\tau-\varepsilon}^{\tau+\varepsilon}\abs{\varphi(s)-\varphi(\tau)}\,ds=o(\varepsilon)
+$$
+を満たす（\ref{meas:lebesgue-differentiation} の平均の分母は $2\varepsilon$）。合わせて主張を得る。
+
+**Step 3（その後のずれ：1）.** 【主張：$\max_{[\tau,T]}\abs{x_{\varepsilon}-x^{\ast}-\varepsilon y}=o(\varepsilon)$。】 $z\defeq x_{\varepsilon}-x^{\ast}$、$w\defeq z-\varepsilon y$ とおく。$(\tau,T]$ では制御はともに $u^{\ast}$ なので、$t\ge\tau$ で $z(t)=z(\tau)+\int_{\tau}^{t}(f(s,x^{\ast}+z,u^{\ast})-f(s,x^{\ast},u^{\ast}))ds$ である。各 $s$ で、$\theta\mapsto f(s,x^{\ast}(s)+\theta z(s),u^{\ast}(s))$ に \ref{calc:fundamental-theorem} を使うと
+$$
+f(s,x^{\ast}+z,u^{\ast})-f(s,x^{\ast},u^{\ast})=\int_{0}^{1}D_{x}f(s,x^{\ast}+\theta z,u^{\ast})\,d\theta\;z=D_{x}f(s,x^{\ast},u^{\ast})z+r(s)
+$$
+と書け、$x^{\ast}+\theta z$ は凸な球 $\bar B(0,R)$ に入るので $\abs{r(s)}\le\omega(C_{1}\varepsilon)C_{1}\varepsilon$ である（$r$ は可測関数の差として可測）。変分方程式と合わせると $w(t)=w(\tau)+\int_{\tau}^{t}(D_{x}f(s,x^{\ast},u^{\ast})w(s)+r(s))ds$ で、
+$$
+\abs{w(t)}\le\abs{w(\tau)}+T\omega(C_{1}\varepsilon)C_{1}\varepsilon+\int_{\tau}^{t}L_{B}\abs{w(s)}\,ds
+$$
+となる。\ref{ode:gronwall} から $\abs{w(t)}\le(\abs{w(\tau)}+T\omega(C_{1}\varepsilon)C_{1}\varepsilon)e^{L_{B}T}$ で、$w(\tau)=z(\tau)-\varepsilon\,\delta f=o(\varepsilon)$（Step 2）と $\omega(C_{1}\varepsilon)\to0$ から右辺は $o(\varepsilon)$ である。
+
+**Step 4（費用の展開：2）.** 【主張：2 の展開。】 $[0,\tau-\varepsilon]$ では軌道も制御も等しいので
+$$
+J(u_{\varepsilon})-J(u^{\ast})=\bigl(g(x_{\varepsilon}(T))-g(x^{\ast}(T))\bigr)+\int_{\tau-\varepsilon}^{\tau}\bigl(L(s,x_{\varepsilon},v)-\ell(s)\bigr)ds+\int_{\tau}^{T}\bigl(L(s,x_{\varepsilon},u^{\ast})-L(s,x^{\ast},u^{\ast})\bigr)ds
+$$
+である。第 1 項は、$g$ の $x^{\ast}(T)$ での微分可能性と $z(T)=\varepsilon y(T)+o(\varepsilon)$、$\abs{z(T)}\le C_{1}\varepsilon$ から $\varepsilon\nabla g(x^{\ast}(T))\cdot y(T)+o(\varepsilon)$ である。第 2 項は、Step 2 と同じ分け方（$\abs{L(s,x_{\varepsilon},v)-L(s,x^{\ast},v)}\le\Lambda C_{1}\varepsilon$、$s\mapsto L(s,x^{\ast}(s),v)$ の連続性、$\ell$ のルベーグ点）で $\varepsilon\,\delta L+o(\varepsilon)$ である。第 3 項は、Step 3 と同じく $\nabla_{x}L(s,x^{\ast},u^{\ast})\cdot z+r_{L}(s)$（$\abs{r_{L}}\le\omega(C_{1}\varepsilon)C_{1}\varepsilon$）の積分で、$z=\varepsilon y+w$ と $\abs{\int_{\tau}^{T}\nabla_{x}L\cdot w}\le T\Lambda\max\abs w=o(\varepsilon)$ から $\varepsilon\int_{\tau}^{T}\nabla_{x}L\cdot y+o(\varepsilon)$ である。
+
+::: hypcheck
+- **ルベーグ点であること**：Step 2 と Step 4 で、短い区間での積分を $\varepsilon\varphi(\tau)$、$\varepsilon\ell(\tau)$ で近似するのに使った。これが「ほとんどすべての時刻」という結論の源である。
+- **$D_{x}f$、$\nabla_{x}L$ の連続性**：Step 1 の $\omega$ を通じて、Step 3 と Step 4 の 1 次近似の誤差評価に使った。
+- **$g$ の微分可能性**：Step 4 の第 1 項に使った。$x^{\ast}(T)$ で微分可能であれば足りる。
+- **$U$ の凸性**：使っていない。$v$ は $U$ の任意の点で、$u^{\ast}(\tau)$ に近い必要もない。
+:::
+:::
+
+## 最大値原理 {#opt:sec-mp-principle}
+
+::: theorem ポントリャーギンの最大値原理 {#opt:pontryagin-maximum-principle keywords="Pontryagin maximum principle (fixed final time, free final state): if u* is optimal with trajectory x* and p solves the adjoint equation p' = -H_x, p(T) = -grad g(x*(T)), then H(t, x*(t), u*(t), p(t)) = max over v in U of H(t, x*(t), v, p(t)) for almost every t" index="ポントリャーギンの最大値原理|ぽんとりゃーぎんのさいだいちげんり, 最大値原理（最適制御）|さいだいちげんりさいてきせいぎょ, ハミルトニアン（最適制御）|はみるとにあんさいてきせいぎょ, 最大条件|さいだいじょうけん" refname="ポントリャーギンの最大値原理"}
+$u^{\ast}$ を最適制御、$x^{\ast}$ を最適軌道、$p$ を随伴変数（\ref{opt:adjoint-equation}）とする。このとき、ほとんどすべての $t\in[0,T]$ で
+$$
+H(t,x^{\ast}(t),u^{\ast}(t),p(t))=\max_{v\in U}H(t,x^{\ast}(t),v,p(t))
+$$
+が成り立つ。より詳しく、$t\mapsto f(t,x^{\ast}(t),u^{\ast}(t))$ の各成分と $t\mapsto L(t,x^{\ast}(t),u^{\ast}(t))$ のルベーグ点である $t\in(0,T)$ では、すべての $v\in U$ について $H(t,x^{\ast}(t),v,p(t))\le H(t,x^{\ast}(t),u^{\ast}(t),p(t))$ である。
+:::
+
+::: intuition
+最適な制御は、各時刻で「状態の速度の価値 $p\cdot f$ から、その時刻の費用 $L$ を引いたもの」を最大にしている。将来への影響は随伴変数 $p$ にすべて集約されているので、全期間の最適化が、時刻ごとの $U$ の上での最大化に分解される。
+:::
+
+::: proof
+**Step 1（随伴方程式と変分方程式の双対性）.** 【主張：\ref{opt:needle-variation} の $y$ について、$\nabla g(x^{\ast}(T))\cdot y(T)+\int_{\tau}^{T}\nabla_{x}L\cdot y\,ds=-p(\tau)\cdot\delta f$。】 $A(s)\defeq D_{x}f(s,x^{\ast}(s),u^{\ast}(s))$、$\lambda(s)\defeq\nabla_{x}L(s,x^{\ast}(s),u^{\ast}(s))$ とおく。$[\tau,T]$ で $y(t)=y(\tau)+\int_{\tau}^{t}Ay$、$p(t)=p(\tau)+\int_{\tau}^{t}(-A^{\top}p+\lambda)$ で、被積分関数は有界可測である。\ref{opt:chain-rule-trajectory} の積の公式から
+$$
+p(T)\cdot y(T)-p(\tau)\cdot y(\tau)=\int_{\tau}^{T}\bigl((-A^{\top}p+\lambda)\cdot y+p\cdot Ay\bigr)ds=\int_{\tau}^{T}\lambda\cdot y\,ds
+$$
+である（$(A^{\top}p)\cdot y=p\cdot Ay$）。$p(T)=-\nabla g(x^{\ast}(T))$、$y(\tau)=\delta f$ を代入して主張を得る。
+
+**Step 2（1 次の変化）.** 【主張：ルベーグ点 $\tau$ とすべての $v\in U$ で $H(\tau,x^{\ast}(\tau),v,p(\tau))\le H(\tau,x^{\ast}(\tau),u^{\ast}(\tau),p(\tau))$。】 \ref{opt:needle-variation.2} と Step 1 から
+$$
+J(u_{\varepsilon})-J(u^{\ast})=\varepsilon\bigl(\delta L-p(\tau)\cdot\delta f\bigr)+o(\varepsilon)
+$$
+であり、$H$ の定義から $\delta L-p(\tau)\cdot\delta f=-\bigl(H(\tau,x^{\ast}(\tau),v,p(\tau))-H(\tau,x^{\ast}(\tau),u^{\ast}(\tau),p(\tau))\bigr)$ である。$u_{\varepsilon}$ は許容制御なので最適性から左辺は $0$ 以上で、$\varepsilon$ で割って $\varepsilon\to+0$ とすると、$\delta L-p(\tau)\cdot\delta f\ge0$ を得る。
+
+**Step 3（ほとんどすべての時刻）.** 【主張：最大条件はほとんどすべての $t$ で成り立つ。】 $\varphi$ の $n$ 個の成分と $\ell$ は、$[0,T]$ の外で $0$ とおくと $L^{1}(\R)$ に属するので、\ref{meas:lebesgue-differentiation} から、それぞれルベーグ点でない点の集合は測度 $0$ で、その有限個の和と $\{0,T\}$ も測度 $0$ である。残りの $t$ は Step 2 の $\tau$ の条件を満たし、Step 2 はすべての $v\in U$ について成り立つ。
+
+::: hypcheck
+- **最適性**：Step 2 で、針状変分した制御の費用が増えないことに使った。局所的な最適性（$\max\abs{x-x^{\ast}}$ が小さい軌道の中での最適性）でも、$u_{\varepsilon}$ の軌道は $x^{\ast}$ に一様に近い（\ref{opt:needle-variation} の証明の Step 1）ので、同じ結論が成り立つ。
+- **終端の状態が自由であること**：Step 1 で $p(T)=-\nabla g(x^{\ast}(T))$ を使い、針状変分した軌道の終点が自由に動けることを使った。終点を固定すると、針状変分した制御は許容でなくなり、別の議論（変分の錐の分離）が要る。
+- **終端時刻の固定**：針状変分は終端時刻を変えない。終端時刻も選べる問題では、さらにハミルトニアンの値についての条件が加わる。
+- **$U$ の凸性**：使っていない（\ref{opt:needle-variation} の hypcheck）。
+:::
+:::
+
+最大条件と状態方程式・随伴方程式を合わせると、$\dot x^{\ast}=\nabla_{p}H$、$\dot p=-H_{x}$（ほとんど至る所）という**ハミルトン系**の形になる。最大条件が $p$ と $x$ の関数として制御を一つに決めるなら、これは $x(0)=x_{0}$、$p(T)=-\nabla g(x(T))$ という 2 点境界値問題になる。
+
+::: corollary 変分法の必要条件 {#opt:pmp-euler-lagrange keywords="for x' = u with U = R^n and L C^1 in (x,u): along an optimal trajectory grad_u L(t, x*, u*) = p(t) a.e., p(t) = p(0) + int_0^t grad_x L (Euler-Lagrange equation in du Bois-Reymond form), the natural boundary condition at T, and the Weierstrass condition E(t, x, u*, v) >= 0" index="ワイエルシュトラスの条件|わいえるしゅとらすのじょうけん, 自然境界条件|しぜんきょうかいじょうけん" refname="最大値原理からのオイラー–ラグランジュ方程式"}
+$f(t,x,u)\defeq u$、$U\defeq\R^{n}$ とし（\ref{opt:calculus-of-variations-as-control}）、$L$ は $(x,u)$ について $C^{1}$ 級とする。$u^{\ast}=\dot x^{\ast}$ が最適制御なら、ほとんどすべての $t$ で次が成り立つ。
+1. $\nabla_{u}L(t,x^{\ast}(t),u^{\ast}(t))=p(t)$ で、$p(t)=p(0)+\int_{0}^{t}\nabla_{x}L(s,x^{\ast}(s),u^{\ast}(s))ds$、$p(T)=-\nabla g(x^{\ast}(T))$ である。
+2. （ワイエルシュトラスの条件）すべての $v\in\R^{n}$ で $L(t,x^{\ast},v)-L(t,x^{\ast},u^{\ast})-\nabla_{u}L(t,x^{\ast},u^{\ast})\cdot(v-u^{\ast})\ge0$ である。
+:::
+
+::: intuition
+変分法の問題を「速度を制御する問題」と見ると、最大値原理から、ラグランジアンの速度についての勾配が随伴変数に一致し、それが状態についての勾配を積分したものになる（オイラー–ラグランジュ方程式）。さらに、最適な速度は、ラグランジアンの接線より下に他の速度の値が来ないもの（ワイエルシュトラスの条件）である。
+:::
+
+::: proof
+$H=p\cdot u-L$、$D_{x}f=0$ なので、随伴方程式は $p(t)=-\nabla g(x^{\ast}(T))+\int_{t}^{T}(-\nabla_{x}L)ds$、すなわち 1 の後半の式である。最大条件が成り立つ $t$ で、$v\mapsto p(t)\cdot v-L(t,x^{\ast}(t),v)$ は $\R^{n}$ 上の微分可能な関数で、内点 $u^{\ast}(t)$ で最大になるので、勾配が $0$、すなわち $p(t)=\nabla_{u}L(t,x^{\ast},u^{\ast})$ である。最大条件 $p\cdot v-L(v)\le p\cdot u^{\ast}-L(u^{\ast})$ に $p=\nabla_{u}L(u^{\ast})$ を代入すると 2 になる。
+:::
+
+1 は、オイラー–ラグランジュ方程式のデュ・ボワ＝レーモンの形（\see{var:euler-lagrange-integral}）で、$\nabla_{u}L(t,x^{\ast},\dot x^{\ast})$ が絶対連続な関数に一致し、その導関数が $\nabla_{x}L$ であることを述べている。古典的な変分法では、比べる曲線を区分的に $C^{1}$ 級に限ったが、ここではリプシッツ連続な曲線の中での最小点について同じ方程式が得られた。
+
+## 十分条件 {#opt:sec-mp-sufficient}
+
+::: theorem マンガサリアンの十分条件 {#opt:mangasarian-sufficient keywords="Mangasarian sufficient condition: if U is convex, g is convex, and for almost every t the map (x,u) -> H(t, x, u, p(t)) is concave on R^n x U, then any admissible u* whose trajectory and adjoint satisfy the maximum condition almost everywhere is optimal" index="マンガサリアンの十分条件|まんがさりあんのじゅうぶんじょうけん, 最大値原理の十分性|さいだいちげんりのじゅうぶんせい" refname="マンガサリアンの十分条件"}
+$U$ は凸、$g$ は凸とする。$u^{\ast}\in\mathcal U[0,T]$、その軌道 $x^{\ast}$、随伴変数 $p$ について、ほとんどすべての $t$ で次の二つが成り立つとする。
+1. （最大条件）$H(t,x^{\ast}(t),u^{\ast}(t),p(t))=\max_{v\in U}H(t,x^{\ast}(t),v,p(t))$。
+2. （凹性）$(x,v)\mapsto H(t,x,v,p(t))$ は $\R^{n}\times U$ 上の凹関数。
+
+このとき $u^{\ast}$ は最適制御である。
+:::
+
+::: intuition
+ハミルトニアンが状態と制御について凹で、終端費用が凸なら、問題全体が「凸」になり、最大値原理の条件という局所的な情報から大域的な最適性が従う。有限次元の凸計画で KKT 条件が十分条件になること（\ref{opt:kkt-convex.1}）の、最適制御版である。
+:::
+
+::: proof
+**Step 1（各時刻の不等式）.** 【主張：1 と 2 が成り立つ $t$ で、すべての $x\in\R^{n}$、$v\in U$ について $H(t,x,v,p(t))-H(t,x^{\ast}(t),u^{\ast}(t),p(t))\le H_{x}(t,x^{\ast}(t),u^{\ast}(t),p(t))\cdot(x-x^{\ast}(t))$。】 $t$ を固定し、$\Phi(x,v)\defeq H(t,x,v,p(t))$、$x^{\ast}\defeq x^{\ast}(t)$、$u^{\ast}\defeq u^{\ast}(t)$ と書く。$0<\lambda\le1$ について $x_{\lambda}\defeq x^{\ast}+\lambda(x-x^{\ast})$、$v_{\lambda}\defeq u^{\ast}+\lambda(v-u^{\ast})\in U$（凸性）とおく。凹性から $\Phi(x_{\lambda},v_{\lambda})\ge(1-\lambda)\Phi(x^{\ast},u^{\ast})+\lambda\Phi(x,v)$ で、最大条件から $\Phi(x^{\ast},u^{\ast})\ge\Phi(x^{\ast},v_{\lambda})$ なので
+$$
+\lambda\bigl(\Phi(x,v)-\Phi(x^{\ast},u^{\ast})\bigr)\le\Phi(x_{\lambda},v_{\lambda})-\Phi(x^{\ast},v_{\lambda})\le\lambda\max_{0\le\theta\le1}H_{x}(t,x^{\ast}+\theta\lambda(x-x^{\ast}),v_{\lambda},p(t))\cdot(x-x^{\ast})
+$$
+である（右の不等号は $\theta\mapsto\Phi(x^{\ast}+\theta\lambda(x-x^{\ast}),v_{\lambda})$ への \ref{calc:mean-value-theorem}）。$\lambda$ で割って $\lambda\to+0$ とすると、$H_{x}$ の連続性から右辺の最大値は $H_{x}(t,x^{\ast},u^{\ast},p(t))\cdot(x-x^{\ast})$ に近づき、主張を得る。
+
+**Step 2（費用の比較）.** 【主張：任意の $u\in\mathcal U[0,T]$ で $J(u)\ge J(u^{\ast})$。】 $x\defeq x^{u}$、$\Delta\defeq x-x^{\ast}$ とし、$H^{\ast}_{x}(t)\defeq H_{x}(t,x^{\ast}(t),u^{\ast}(t),p(t))$ と書く。$g$ は凸なので \ref{opt:convex-differentiable} から $g(x(T))-g(x^{\ast}(T))\ge\nabla g(x^{\ast}(T))\cdot\Delta(T)$ である。$L=p\cdot f-H$ と Step 1 から、ほとんどすべての $t$ で
+$$
+L(t,x,u)-L(t,x^{\ast},u^{\ast})=-\bigl(H(t,x,u,p)-H(t,x^{\ast},u^{\ast},p)\bigr)+p\cdot\bigl(f(t,x,u)-f(t,x^{\ast},u^{\ast})\bigr)\ge-H^{\ast}_{x}\cdot\Delta+p\cdot\bigl(f(t,x,u)-f(t,x^{\ast},u^{\ast})\bigr)
+$$
+である。$\Delta(t)=\int_{0}^{t}(f(s,x,u)-f(s,x^{\ast},u^{\ast}))ds$、$p(t)=p(0)+\int_{0}^{t}(-H^{\ast}_{x})ds$ なので、右辺の積分は \ref{opt:chain-rule-trajectory} の積の公式から $p(T)\cdot\Delta(T)-p(0)\cdot\Delta(0)=-\nabla g(x^{\ast}(T))\cdot\Delta(T)$ である。足し合わせると $J(u)-J(u^{\ast})\ge0$ である。
+
+::: hypcheck
+- **$U$ の凸性**：Step 1 で $v_{\lambda}\in U$ に使った。
+- **ハミルトニアンの凹性**：Step 1 で、最大条件（制御についての情報）を状態についての 1 次の不等式に変えるのに使った。
+- **$g$ の凸性**：Step 2 の終端費用の比較に使った。
+- **最大条件**：Step 1 で $\Phi(x^{\ast},u^{\ast})\ge\Phi(x^{\ast},v_{\lambda})$ に使った。凹性があっても最大条件がなければ結論は成り立たない。
+- **随伴方程式**：Step 2 で、積の公式の積分が終端の項だけになることに使った。
+:::
+:::
+
+## 問題 {#opt:sec-mp-problems}
+
+::: problem {#opt:prob-mp-saturation}
+$n=m=1$、$f(t,x,u)\defeq u$、$U\defeq[-1,1]$、$L(t,x,u)\defeq\frac12u^{2}$、$g(x)\defeq-cx$（$c>0$ は定数）とする。最大値原理とマンガサリアンの十分条件を使って最適制御を求めよ。
+:::
+
+::: solution
+$H=pu-\frac12u^{2}$、$H_{x}=0$ なので $p$ は定数で、$p(T)=-g'(x(T))=c$ から $p\equiv c$ である。$v\mapsto cv-\frac12v^{2}$ の $[-1,1]$ での最大点は $v=\min(c,1)$ である。$U$ は凸、$g$ は一次関数で凸、$H$ は $(x,u)$ について凹なので、\ref{opt:mangasarian-sufficient} から $u^{\ast}\equiv\min(c,1)$ が最適制御である。終端の状態の価値 $c$ が大きいと、制御は上限 $1$ に張りつく。
+:::
+
+::: problem {#opt:prob-mp-not-sufficient}
+$n=m=1$、$f(t,x,u)\defeq u$、$U\defeq[-1,1]$、$L\defeq0$、$g(x)\defeq-x^{2}$、$x_{0}=0$ とする。$u^{\ast}\equiv0$ が最大値原理の条件をすべて満たすが最適でないことを示せ。どの仮定が \ref{opt:mangasarian-sufficient} の適用を妨げているか。
+:::
+
+::: solution
+$u^{\ast}\equiv0$ の軌道は $x^{\ast}\equiv0$ で、$H=pu$、$H_{x}=0$ から $p$ は定数、$p(T)=-g'(0)=0$ なので $p\equiv0$ である。$H\equiv0$ なので最大条件は自明に成り立つ。しかし $u\equiv1$ では $x(T)=T$、$J=-T^{2}<0=J(u^{\ast})$ で、$u^{\ast}$ は最適でない（実は最大値をとっている）。$H$ は凹で $U$ は凸だが、$g(x)=-x^{2}$ が凸でないので、マンガサリアンの十分条件は使えない。最大値原理は必要条件にすぎない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 最大値原理の証明は、$U$ に何の構造も仮定せず、$f$ と $L$ の $u$ についての連続性すら、針状変分の値 $v$ を固定した上での $t$ についての連続性（$s\mapsto f(s,x^{\ast}(s),v)$）としてしか使わない。最適性も、軌道の一様な近傍の中での局所的なもので足りる。
+
+**変形と一般化.** 終端の状態に制約（$x(T)=x_{1}$ など）がある場合、変分の全体が作る錐を、到達できない方向から分離することで、乗数 $p_{0}\ge0$ を費用に付けた形 $H=p\cdot f-p_{0}L$、$(p_{0},p)\neq0$ の最大値原理が得られる（ここでは証明しない）。$p_{0}=0$ となる異常な場合がありうる。終端時刻も選べる問題では、最適な終端時刻で最大化したハミルトニアンの値が $0$ になる条件が加わる。$f$ と $L$ が $t$ によらないときは、最大化したハミルトニアン $t\mapsto\max_{v}H(x^{\ast}(t),v,p(t))$ が定数であることも知られている（ここでは証明しない）。マンガサリアンの十分条件の出典は O. L. Mangasarian, Sufficient conditions for the optimal control of nonlinear systems, SIAM J. Control 4 (1966) 139–152 である（2026-12-22 に書誌を検索で確認。本文は確認していない）。最大化したハミルトニアンの凹性だけを仮定するアローの十分条件もある（ここでは証明しない）。
+
+**高い視点から.** 最大値原理は、ポントリャーギン、ボルチャンスキー、ガムクレリゼ、ミシチェンコの著書（英訳 *The Mathematical Theory of Optimal Processes*, Interscience, 1962。英訳の書誌は 2026-12-22 に書評の記述で確認し、ロシア語の原著の刊行年は確認できなかった）で体系的に述べられた。KKT 条件では「最小点で勾配が法錐に入る」という微分の言葉で条件を書くが、最大値原理は「最大」という順序の言葉で書く。これは、針状変分が制御の空間の中では大きな変化なのに、軌道と費用への影響が線形化できる、という最適制御に特有の現象による。比喩で言えば、随伴変数は各時刻での状態の「値札」で、最適な制御は、値札を見ながら時刻ごとに目先の損得（$p\cdot f-L$）を最大にする商人である。値札が正しく付いていれば、目先の最善の積み重ねが全体の最善になる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
