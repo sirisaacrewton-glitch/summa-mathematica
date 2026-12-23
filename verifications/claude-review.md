@@ -5387,3 +5387,28 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - （サイト全体）― 2026-12-23 ― 典拠の点検：「問題 \ref{…}」「定理 \ref{…}」のように、番号で表示される参照の前に同じ種類の名前を書くと「問題 問題 1.9」と表示されていた。約 350 か所を \ref だけに直し、tools/build.js に検査（種類の名前が二度出る）を加えた。
 - （サイト全体）― 2026-12-23 ― 典拠の点検：証明の中で問題・演習を根拠にしている箇所（57 か所）を、証明した結果（新しい補題・命題）か証明の中の【主張】に置き換えた。問題は \see で案内として残した。
 - _meta.json（前提の系列）― 2026-12-23 ― 典拠の点検：位相空間の圏の随伴のページをモノイダル圏の系列の最後へ移し（cat-basics と位相の系列の循環を解消）、cat-monoidal に top-constructions を追加、両系列の説明と系列の目標（learn/guides.js）を直した。可換環論の系列の説明に松村英之『可換環論』の版を書いた。
+- 02-algebra/02-group-theory/09-geometric-group-theory/03-free-actions-trees.html ― 2026-12-23 ― 典拠の点検：修正 1 件：Serre『Trees』を最新の版（Springer Monographs in Math., 2003、1980 年版の訂正第 2 刷。zbMATH Zbl 1013.20001）に。第 I 章 §3「Trees and free groups」（節の番号と題は目次の検索結果の要約）
+- 02-algebra/02-group-theory/09-geometric-group-theory/04-amalgams-bass-serre.html ― 2026-12-23 ― 典拠の点検：修正 4 件：Serre『Trees』2003 年版に。§1・§4・§6 の題を補い（検索結果の要約）、§6.5・§4.2・§1.4 の小節番号を外して「小節の番号は未確認」、§5 は「節の番号は未確認」
+- 02-algebra/02-group-theory/09-geometric-group-theory/05-hyperbolic-groups.html ― 2026-12-23 ― 典拠の点検：修正 1 件：Bridson–Haefliger 第 III 部の内容を zbMATH 書評で確認と追記。III.Γ の記号は zbMATH でも確認できず未確認のまま
+- 01-foundations/03-computation/07-hyperarithmetic-theory/04-spector-uniqueness.html ― 2026-12-23 ― 典拠の点検：修正 1 件：Sacks『Higher Recursion Theory』を最新の版（CUP・ASL, Perspectives in Logic, 2016 再刊。Zbl 1365.03011）に。第 II 章「The Hyperarithmetic Hierarchy」（題は目次の検索結果の要約）
+- 01-foundations/03-computation/07-hyperarithmetic-theory/06-gandy-basis.html ― 2026-12-23 ― 典拠の点検：修正 1 件：Sacks を 2016 年版に。第 III 章「Predicates of Reals」（題は目次の検索結果の要約）
+- 01-foundations/03-computation/03-advanced-computability/04-boundedness.html ― 2026-12-23 ― 典拠の点検：修正 1 件：Sacks の最新の版（2016 再刊）を書誌に追記（zbMATH）
+- 01-foundations/03-computation/03-advanced-computability/06-hyperarithmetic.html ― 2026-12-23 ― 典拠の点検：修正 1 件：Sacks の最新の版（2016 再刊）を書誌に追記（zbMATH）
+- 01-foundations/03-computation/03-advanced-computability/16-sigma12-prewellordering.html ― 2026-12-23 ― 典拠の点検：修正 1 件：Moschovakis 第 2 版（AMS 2009, Zbl 1172.03026）の §4B「The prewellordering property」。章立てが初版と同じことは zbMATH 書評、§4B の題は著者原稿の目次の検索結果の要約
+- 01-foundations/02-model-theory/01-elementary-extensions/09-o-minimality.html ― 2026-12-23 ― 典拠の点検：修正 1 件：van den Dries（1998、版は一つ）第 3 章が単調性・細胞分割を扱うことを zbMATH 書評（Zbl 0953.03045）で確認
+- 01-foundations/02-model-theory/08-o-minimality/04-cell-decomposition.html ― 2026-12-23 ― 典拠の点検：修正 1 件：van den Dries 第 6 章（点集合位相）・第 7 章（微分、C^1 細胞分割）を zbMATH 書評で確認。C^k・選択関数・曲線選択の章は未確認と明記
+- 01-foundations/02-model-theory/06-stability-theory/02-stable-theories.html ― 2026-12-23 ― 典拠の点検：修正 2 件：Shelah『Classification Theory』最新は改訂第 2 版（1990, Zbl 0713.03013）と明記；可算理論の安定性スペクトルは第 III 章でなく第 II 章（zbMATH 書評）に訂正
+- 01-foundations/01-general-logic/04-modal-logic-cs/19-van-benthem.html ― 2026-12-23 ― 典拠の点検：修正 1 件：BdRV（2001、版は一つ）第 2 章にファン・ベンテムの特徴づけがあることを zbMATH 書評で確認。2.6 節の番号と題は検索結果の要約のみで一次資料では未確認と明記
+- 01-foundations/01-general-logic/04-modal-logic-cs/01-bisimulation.html ― 2026-12-23 ― 典拠の点検：問題なし（BdRV 第 2・3 章は zbMATH 書評の章の内容と合う）
+- 01-foundations/01-general-logic/04-modal-logic-cs/02-geach-logics.html ― 2026-12-23 ― 典拠の点検：問題なし（第 3・5 章は zbMATH 書評と合う）
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/01-places-adeles.html ― 2026-12-23 ― 典拠の点検：修正 1 件：Cassels–Fröhlich 最新は第 2 版（LMS 2010、初版の再刊＋正誤表、本文 366 ページ。Zbl 1374.11004）と明記。§15 は検索結果の要約のまま
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/02-ideles.html ― 2026-12-23 ― 典拠の点検：修正 1 件：Cassels–Fröhlich 第 2 版（LMS 2010）を明記
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/05-global-class-field-theory.html ― 2026-12-23 ― 典拠の点検：修正 1 件：Cassels–Fröhlich 第 2 版（LMS 2010）を明記
+- 05-geometry-topology/02-algebraic-topology/03-cohomology/03-cech-comparison.html ― 2026-12-23 ― 典拠の点検：修正 1 件：Bredon『Sheaf Theory』第 2 版（GTM 170, 1997, Zbl 0874.55001）を明記、章は未確認
+- 05-geometry-topology/04-manifolds/04-de-rham/05-products.html ― 2026-12-23 ― 典拠の点検：問題なし（Bredon T&G 第 V 章は zbMATH 書評で確認済み。比較の方法の節は再試行したが未確認）
+- 06-applied-mathematics/03-statistics/02-testing/01-framework.html, 02-neyman-pearson.html, 05-multiple-testing.html ― 2026-12-23 ― 典拠の点検：変更なし：Lehmann–Romano 第 4 版の UMP の章番号は zbMATH（Zbl 1491.62003、目次なし）でも確認できず未確認のまま
+- 05-geometry-topology/05-differential-geometry/04-symplectic/04-kahler.html ― 2026-12-23 ― 典拠の点検：変更なし：Griffiths–Harris 第 0 章は zbMATH（Zbl 0836.14001, 0408.14001）に章の一覧がなく未確認のまま
+- 04-analysis/05-partial-differential-equations/02-functional/06-principal-eigen.html ― 2026-12-23 ― 典拠の点検：変更なし：Evans 第 2 版 §6.5 は未確認のまま（zbMATH 書評で第 2 版の新設節は 4.1.2・4.3.2・8.2.5・8.6.2・第 12 章のみで第 6 章は初版と同じと分かるが、6.5 の番号自体は一次資料で未確認）
+- 01-foundations/04-set-theory/13-class-theories/02-class-existence.html ― 2026-12-23 ― 典拠の点検：修正 1 件：「変形と一般化」の「推移的な集合がゲーデル演算で閉じていること ⇔ Δ0 分出」（とされる（未確認））を削除。仮定なしの形は誤り（反例 {∅,{∅}}：推移的で全分出を満たすが対で閉じない）。代わりに Takeuti–Zaring 第 2 版（1982）の八つの基本演算（定義 14.2、記号は定義 6.3・6.6・6.22・14.1、組は定義 5.4）・ほぼ普遍性（定義 14.4）・定理 14.11／命題 14.10 を本文で確認して明記し、「推移的でほぼ普遍的な M について：八つの演算で閉じる ⇔ Δ0 分出」をページ内で証明（⇒ は定理 14.11 と \ref{set:delta0-absolute}、⇐ は各演算が Δ0 部分集合であることの直接の証明。⇐ はほぼ普遍性の代わりに対で閉じていることでもよい）。ほぼ普遍性なしの ⇒ は「ここでは扱わない」とした。bare-formula 0。
+- 07-combinatorics/02-graph-theory/02-matching-flows/03-network-flows.html ― 2026-12-23 ― 典拠の点検：数式の中の \text の中に数式を入れて KaTeX エラーになっていた式を、弧の数を $\ell(P)$ と置いて書き直した。
+- tools/terms.json ― 2026-12-23 ― 「交差する」（声部進行と曲面の分類）は、それぞれの分野のページの中だけで使うので reviewed に足した。
