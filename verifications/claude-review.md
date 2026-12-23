@@ -8060,3 +8060,178 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 01-foundations/04-set-theory/01-basics/03-relations-well-orders.html ― 2026-12-23 ― 問題なし
 - 01-foundations/04-set-theory/01-basics/04-ordinals.html ― 2026-12-23 ― 修正 1 件：順序型の同値類が集合でないことの補足で、すべての集合 x に届くのに要る和集合の回数を 4 回→5 回に訂正（経路を明記）
 - 01-foundations/04-set-theory/01-basics/05-natural-numbers.html ― 2026-12-23 ― 修正 1 件：長さ 2 の列と順序対の命題の証明冒頭で、\neq の \n が改行文字に化けて「$0（改行）eq1$」となっていたのを $0\neq1$ に復元
+- 01-foundations/02-model-theory/04-uncountable-categoricity/01-stability.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/04-uncountable-categoricity/02-omega-stable.html ― 2026-12-23 ― 修正 1 件：例への参照先を定義 model:stable から例のある節 model:sec-st-stability に変更
+- 01-foundations/02-model-theory/04-uncountable-categoricity/03-vaught-pairs.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/04-uncountable-categoricity/04-no-vaught-pairs.html ― 2026-12-23 ― 修正 1 件：補足の反例（U 外延性の理論）で「(κ,ℵ0) モデルは κ≤2^ℵ0 のみ」を「U を可算に保つモデル」に限定し、完全な理論 Th(M0) と構造（U の元の扱い）を正確化
+- 01-foundations/02-model-theory/04-uncountable-categoricity/05-strongly-minimal.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/04-uncountable-categoricity/06-dimension.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/04-uncountable-categoricity/07-morley.html ― 2026-12-23 ― 修正 2 件：例（ACF・DLO）への参照先を定義 model:stable から例のある節 model:sec-st-stability に変更
+- 01-foundations/02-model-theory/04-uncountable-categoricity/08-morley-rank.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/05-linear-orders/06-scattered-ranks.html ― 2026-12-23 ― 修正 1 件：定理（ハウスドルフ階数の可算性）の hypcheck で「Step 3 の構成を ω1 以上まで続ける」は ω からの全射が使えず不正確なので、ω1 個の整列和 Σ_{γ<ω1} L_γ による例に差し替え
+- 01-foundations/02-model-theory/06-stability-theory/01-monster.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/06-stability-theory/02-stable-theories.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/06-stability-theory/03-forking.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/06-stability-theory/04-forking-stable.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/06-stability-theory/05-independence.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/06-stability-theory/06-nip.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/06-stability-theory/07-exercises.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/07-decidable-theories/01-qe-decidability.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/07-decidable-theories/02-presburger-axioms.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/07-decidable-theories/03-presburger-qe.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/07-decidable-theories/04-tarski-seidenberg.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/07-decidable-theories/05-buchi-automata.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/07-decidable-theories/06-buchi-complement.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/07-decidable-theories/07-s1s.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/07-decidable-theories/08-exercises.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/08-o-minimality/01-examples.html ― 2026-12-23 ― 修正 1 件：補足の弱 o 極小の説明「端点が M の中にとれない」を「とれるとは限らない」に（過大な主張の修正）
+- 01-foundations/02-model-theory/08-o-minimality/02-cells.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/08-o-minimality/03-finiteness.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/08-o-minimality/04-cell-decomposition.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/08-o-minimality/05-elementary-equivalence.html ― 2026-12-23 ― 修正 1 件：NIP 命題の hypcheck で、モンスターモデルの o 極小性は o 極小な理論の定義から直接従う（KPS は T のあるモデルだけが o 極小と知る場合に要る）と書き直し
+- 01-foundations/02-model-theory/08-o-minimality/06-dimension.html ― 2026-12-23 ― 修正 3 件：階数の基本性質 2（シュタイニッツ交換）の証明が循環（c_{<k} ∈ acl(A c_k y'') を c_{<k} を含む閉包から導いていた）ので c_1 で交換する形に書き直し；基本性質 6 の証明の「端点が M に属する箱」を台集合の元に；補足の並べ方の独立性の根拠を rank-basic.4 に
+- 01-foundations/02-model-theory/08-o-minimality/07-exercises.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/09-models-of-arithmetic/01-nonstandard-models.html ― 2026-12-23 ― 修正 1 件：補足で Σ₁ の φ について Y を「Π₁ 論理式」としていたのを「Σ₁ 論理式と同値」に（BΣ₁ による有界量化の閉包）
+- 01-foundations/02-model-theory/09-models-of-arithmetic/02-order-type.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/09-models-of-arithmetic/03-end-extensions.html ― 2026-12-23 ― 修正 2 件：補足で引用番号の誤り（.3 の Π 文の下降ではなく .1 の有界文の絶対性）と「矛盾の導出の符号は必ず超準的」を有界な符号化の場合に限定し反例（Σ で書いた変形した公理の集合）を添えた；問題の解答の「.3 の対偶から超準モデル」を pa-standard-initial.4 による理由に直し、証拠の超準性を同じく限定
+- 01-foundations/02-model-theory/09-models-of-arithmetic/04-coding.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/09-models-of-arithmetic/05-countable-models.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/09-models-of-arithmetic/06-tennenbaum.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/09-models-of-arithmetic/07-macdowell-specker.html ― 2026-12-23 ― 修正 1 件：補足の「M=N なら…すなわち任意の超準モデルが得られる」（構成が任意の超準モデルを与えるように読める）を、得られるのは Th(N) の超準モデルの一つで、どの超準モデルも N の初等終拡大とみなせる、と書き直し
+- 01-foundations/02-model-theory/09-models-of-arithmetic/08-exercises.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/01-automata/01-finite-automata.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/01-automata/02-regular-expressions.html ― 2026-12-23 ― 修正 1 件：クリーネの定理の証明で L(a), L(ε), L(∅) の DFA の状態数（拒否用の状態を含めると 3, 2, 1 個）を正し、各 DFA を具体的に記述
+- 01-foundations/03-computation/01-automata/03-nonregular.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/01-automata/04-context-free.html ― 2026-12-23 ― 修正 1 件：補足で「正規化が二つの受理条件の同値性を示す」としていたのを、正規化が示すのは一方向で、逆向きは底記号で示せる、と正確にした
+- 01-foundations/03-computation/01-automata/05-cfl-pumping.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/01-automata/06-fixed-points.html ― 2026-12-23 ― 修正 1 件：hypcheck で「縮小性は一意性だけで使い、存在は完備性から」としていたが、存在の証明でも縮小性を使っている（反復列の安定性・極限が不動点であること）ので書き直した
+- 01-foundations/03-computation/01-automata/07-deterministic-cfl.html ― 2026-12-23 ― 修正 1 件：補足のセニゼルグの文が述語を欠いていた（「決定可能であること（…）。」）ので「決定可能であることが知られている」に直した。Sipser の定理 2.43・2.66、問題 2.51・2.58 の番号と主張は照合済み
+- 01-foundations/03-computation/02-computability/01-language-L.html ― 2026-12-23 ― 修正 1 件：略記 5 の if x=0 の作り方「2 行目を省いて u = max(u - x, 0) とすれば」が、省いた後の 3 行目が未定義の v を使うように読めたので「2 行目を省き、3 行目を u = max(u - x, 0) に替えれば」と明確化
+- 01-foundations/03-computation/02-computability/02-primitive-recursive.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/02-computability/03-ackermann.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/02-computability/04-recursive-functions.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/01-basics/06-classes-recursion.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/01-basics/07-cardinals.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/01-basics/08-cantor-theorem.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/01-basics/09-cardinal-arithmetic.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/01-basics/10-axiom-of-choice.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/01-basics/11-cardinal-exponentiation.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/01-basics/12-cofinality.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/01-basics/13-konig.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/01-basics/14-cantor-normal-form.html ― 2026-12-23 ― 修正 1 件：例の「Φ の値は標準形を指数の小さい順に読んだもの」を、f が指数ごとの係数を与え Φ(f) は指数を大きい順に並べた標準形の値である、と正確な言い方に直した
+- 01-foundations/04-set-theory/01-basics/15-choice-principles.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/01-almost-disjoint.html ― 2026-12-23 ― 修正 1 件：Kunen VIII 演習 B5 の仮定に 2^{ℵ2}=ℵ3 が抜けていたのを補った
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/02-ccc-spaces.html ― 2026-12-23 ― 修正 1 件：Kunen VIII 演習 C8 は半順序の主張（ラーヴァーに帰属、ガルヴィンのヒント）で、コンパクト空間の主張ではないので出典の書き方を正確にした
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/03-martin-axiom.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/04-ma-consequences.html ― 2026-12-23 ― 修正 1 件：「Kunen VIII 演習 A3。下の別証明」は別証明が Kunen のものと読めるが、A3 は C={ω} の特別な場合（P_θ）から導く問題で構成が異なるので、その旨を書き分けた
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/05-ma-reals.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/06-ma-equivalents.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/07-suslin-problem.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/08-trees.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/09-suslin-kurepa.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/10-club-filter.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/11-ulam-fodor.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/12-diamond.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/13-diamond-plus.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/14-partition-relations.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/15-luzin-sets.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/16-tree-embeddings.html ― 2026-12-23 ― 修正 1 件：典拠の版（Kunen 1980 年版）と演習 38 との仮定の違いを明記
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/17-specker-aronszajn-line.html ― 2026-12-23 ― 修正 1 件：補足の「性質 2 から実数直線の区間と順序同型な部分集合を含まない」は性質 2 から直接は従わないので、「性質 2（A=X）から X は可分でない」に直した
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/18-ccc-product-counterexamples.html ― 2026-12-23 ― 修正 1 件：ハウスドルフの隙間の「典拠は未確認」を Kunen（1980 年版）第 II 章演習 24 で確かめて出典に替えた
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/19-special-aronszajn.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/03-well-founded-sets/01-cumulative-hierarchy.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/03-well-founded-sets/02-size-of-wf.html ― 2026-12-23 ― 修正 3 件：Kunen の引用 3 か所に版（1980 年版）と章節を明記（第 III 章 §2・演習 9、第 IV 章 演習 25 は本文で照合）
+- 01-foundations/04-set-theory/03-well-founded-sets/03-well-founded-relations.html ― 2026-12-23 ― 修正 2 件：Kunen Ch. III 演習 6・13 の引用に版（1980 年版）を明記（内容は本文で照合）
+- 01-foundations/04-set-theory/03-well-founded-sets/04-foundation.html ― 2026-12-23 ― 修正 1 件：Kunen Ch. III 演習 19 の引用に版（1980 年版）を明記（本文で照合）
+- 01-foundations/04-set-theory/03-well-founded-sets/06-mostowski.html ― 2026-12-23 ― 修正 3 件：Kunen Ch. III 演習 6・10・13 の引用に版（1980 年版）を明記（本文で照合）
+- 01-foundations/04-set-theory/04-consistency-proofs/01-relativization.html ― 2026-12-23 ― 修正 1 件：Kunen 第 IV 章 §1–2 の対応に版（1980 年版）を明記（目次で照合）
+- 01-foundations/04-set-theory/04-consistency-proofs/02-absoluteness.html ― 2026-12-23 ― 修正 1 件：Kunen 第 IV 章 §3 の対応に版（1980 年版）を明記
+- 01-foundations/04-set-theory/04-consistency-proofs/03-more-absoluteness.html ― 2026-12-23 ― 修正 4 件：Kunen の引用 3 か所に版（1980 年版）を明記（§4 の ZF⁻⁻ の注意・演習 25 は本文で照合）、「第 VII, VIII 章では ZFC」が何の章か不明だったので Kunen の章と明記
+- 01-foundations/04-set-theory/04-consistency-proofs/04-h-kappa.html ― 2026-12-23 ― 修正 2 件：Kunen の引用（第 IV 章 §6・演習 5。演習 5 の主張は本文で照合）に版（1980 年版）を明記
+- 01-foundations/04-set-theory/04-consistency-proofs/05-reflection.html ― 2026-12-23 ― 修正 3 件：Kunen の引用 3 か所に版（1980 年版）を明記。演習 10 は本文で照合し、ページが扱うのは前半（文 θ）だけなので「前半」と明記
+- 01-foundations/04-set-theory/04-consistency-proofs/06-appendices.html ― 2026-12-23 ― 修正 6 件：Kunen の章・演習の引用 6 か所に版（1980 年版）を明記（§9–10 の記述、演習 30・32・36、第 I 章 14.3・演習 23 は本文で照合）
+- 01-foundations/04-set-theory/04-consistency-proofs/07-zermelo-model.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/04-consistency-proofs/08-zf-minus-minus.html ― 2026-12-23 ― 修正 1 件：Kunen 第 IV 章 §4 の引用に版（1980 年版）を明記（ZF⁻⁻・US・Con(ZF⁻⁻)→Con(ZF) の記述は本文で照合）
+- 01-foundations/04-set-theory/04-consistency-proofs/09-h-kappa-singular.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/05-definability/01-formalizing-definability.html ― 2026-12-23 ― 修正 3 件：Kunen の引用 2 か所に版（1980 年版）を明記（演習 10 は本文で照合）、Kunen の原文の this book を訳した「本書の大部分では使わない」を「本系列の大部分では使わない」に修正
+- 01-foundations/04-set-theory/05-definability/02-ordinal-definable.html ― 2026-12-23 ― 修正 5 件：Kunen の章・演習の引用 5 か所に版（1980 年版）を明記（V 章演習 5、VIII 章演習 J13・J14、VII 章演習 E5、Myhill–Scott への言及は本文で照合）
+- 01-foundations/04-set-theory/06-constructible-sets/01-basic-properties-of-l.html ― 2026-12-23 ― 修正 3 件：Kunen の引用 3 か所に版（1980 年版）を明記（第 VI 章演習 1・2・3・19・20 の内容は本文で照合）
+- 01-foundations/04-set-theory/06-constructible-sets/02-zf-in-l.html ― 2026-12-23 ― 修正 2 件：Kunen の引用 2 か所に版（1980 年版）を明記（第 V 章演習 6 への言及は本文で照合）
+- 01-foundations/04-set-theory/06-constructible-sets/03-ac-gch-in-l.html ― 2026-12-23 ― 修正 2 件：Kunen の引用 2 か所に版（1980 年版）を明記（第 VI 章演習 4、ゲーデルの 8 演算の記述は本文で照合）
+- 01-foundations/04-set-theory/06-constructible-sets/04-diamond-in-l.html ― 2026-12-23 ― 修正 3 件：Kunen の引用 3 か所に版（1980 年版）を明記（第 VI 章演習 11・13–17 の内容は本文で照合）
+- 01-foundations/04-set-theory/07-forcing/01-generic-extensions.html ― 2026-12-23 ― 修正 5 件：Kunen の章・演習の引用 5 か所に版（1980 年版）を明記（第 VII 章演習 A1・A6・B1・B2、§9 のシェーンフィールドの記述、§7 のブール値モデルは本文で照合）
+- 01-foundations/04-set-theory/07-forcing/02-forcing-relation.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/07-forcing/03-zfc-in-mg.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/07-forcing/04-finite-partial-functions.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/07-forcing/05-larger-partial-functions.html ― 2026-12-23 ― 修正 1 件：演習 B8 の要約に「原子をもたない同じ P」の前提を補う
+- 01-foundations/04-set-theory/07-forcing/06-boolean-valued-models.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/07-forcing/07-further-results.html ― 2026-12-23 ― 修正 2 件：κ-ベール性の典拠を Kunen 演習 B4→B6 に訂正／ススリン木の破壊 Step 3 の条件の列を高さ最小の元として一意に定め、選択公理の記述（Step 3・hypcheck・記法欄）を直す
+- 01-foundations/04-set-theory/07-forcing/08-other-approaches.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/07-forcing/09-chain-condition-number.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/07-forcing/10-prikry-forcing.html ― 2026-12-23 ― 修正 1 件（3 か所）：プリクリーの補題 Step 3 で使うのは κ の非可算性だけ（強到達不能性は不要）と本文・hypcheck を直す。要相談（軽微）：補足の「2^κ=κ^{++} の可測基数 ⇔ o(κ)=κ^{++}」の帰属（Gitik 1989 とウディン）は下界（Mitchell）に触れておらず未確認
+- 01-foundations/04-set-theory/08-iterated-forcing/01-products.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/08-iterated-forcing/02-cohen-model.html ― 2026-12-23 ― 修正 1 件：「演習 A13」に出典（Kunen 第 VIII 章）を補う（1980 年版で確認）
+- 01-foundations/04-set-theory/08-iterated-forcing/03-kurepa-independence.html ― 2026-12-23 ― 修正 2 件：(1)「Kunen 第 VII 章の演習」を B9 と特定（1980 年版で確認）(2) シルヴァーの補題 Step 2 の b_α は一意なので AC 不要と書き換え、記法・hypcheck の AC 記述を合わせる
+- 01-foundations/04-set-theory/08-iterated-forcing/04-easton-forcing.html ― 2026-12-23 ― 修正 2 件：クラス強制の演習範囲 G1–G5 を G1–G4 に（G5 は Con(GCH) で無関係）、「演習 H2」に Kunen 第 VIII 章を補う（1980 年版で確認）
+- 01-foundations/04-set-theory/08-iterated-forcing/06-iterated-forcing.html ― 2026-12-23 ― 修正 1 件：逆イーストン強制の参照先「演習 11–19」は OCR 由来の誤りで、正しくは第 VIII 章の演習 I1–I9（1980 年版で節 I の番号を確認）
+- 01-foundations/04-set-theory/08-iterated-forcing/07-ma-consistency.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/08-iterated-forcing/08-countable-iterations.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/08-iterated-forcing/10-easton-mahlo.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/08-iterated-forcing/11-cohen-model-more.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/10-descriptive-set-theory/01-polish-trees.html ― 2026-12-23 ― 修正 1 件：記法の AC 記述「polish-hilbert-cube はウリゾーンの距離化定理を通じて DC を使う」は誤り（同定理は ZF：top:urysohn-second-countable-zf）。実際に CC を使うのは top:completely-metrizable-is-gdelta と top:polish-closure（各ページの AC 記述で確認）と書き換え
+- 01-foundations/04-set-theory/10-descriptive-set-theory/02-borel-hierarchy.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/10-descriptive-set-theory/03-analytic-sets.html ― 2026-12-23 ― 修正 1 件：borel-is-delta11 の hypcheck の「Step 1 で開集合と閉集合がポーランド空間になることに使った」は証明（射影で示し部分空間の性質は使わない）と同じ hypcheck の選択の項に矛盾するので、実際の使用箇所に書き換え
+- 01-foundations/04-set-theory/10-descriptive-set-theory/04-separation-suslin.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/10-descriptive-set-theory/05-perfect-sets.html ― 2026-12-23 ― 修正 1 件：記法の AC 記述で borel-perfect-set が borel-is-delta11 を通じて「従属選択公理」に依存するとしていたが、analytic ページの判定では可算選択公理のみ。DC を削除。要相談なし（Oxtoby 第 5 章の参照は手元に本がなく未照合）
+- 01-foundations/04-set-theory/10-descriptive-set-theory/06-baire-property-measurability.html ― 2026-12-23 ― 修正 1 件：analytic-regularity の hypcheck「ボレル集合族には解析集合は入らない」（ボレル集合も解析集合なので誤り）を「解析集合がすべて入るわけではない」に。Oxtoby 第 5 章への帰属（Σ^1_2 の非可測、ゲーデル）は本が手元になく未照合
+- 01-foundations/04-set-theory/10-descriptive-set-theory/07-games-determinacy.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/10-descriptive-set-theory/08-exercises.html ― 2026-12-23 ― 修正 2 件：ex-gm-2 の「F_n の選択に可算選択」を、定義の列を固定するので選択不要に訂正／柱状集合の選び方の記述（N_u\F_n と交わらない→N_u に含まれ F_n と交わらない）を訂正
+- 01-foundations/04-set-theory/11-large-cardinals/01-inaccessible.html ― 2026-12-23 ― 修正 1 件：ベート不動点の注意「不動点は一般に共終数 ω」を「この上限は共終数 ω」に精密化
+- 01-foundations/04-set-theory/11-large-cardinals/02-weakly-compact.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/11-large-cardinals/03-measurable.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/11-large-cardinals/04-ultrapower.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/11-large-cardinals/05-normal-measures.html ― 2026-12-23 ― 修正 2 件：GCH 不成立の等無矛盾性の帰属（下からの評価はミッチェル、Gitik 1989 は上から）を訂正・典拠を追記／閉包性 hypcheck の「正規測度への取り替えを通して」を正しい直接の議論に差し替え
+- 01-foundations/04-set-theory/11-large-cardinals/06-scott.html ― 2026-12-23 ― 修正 2 件：0♯ の定義で「各 λ」を「各非可算基数 λ」に訂正／0♯ と L の埋め込みの同値のクネンへの帰属を検索で確認し典拠を追記
+- 01-foundations/04-set-theory/11-large-cardinals/07-exercises.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/12-choice-models/01-zfa-permutation-models.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/12-choice-models/02-fraenkel-models.html ― 2026-12-23 ― 修正 1 件：補足の「台を κ 未満にすると DC_κ」を「台を濃度 κ 以下にすると DC_κ」に訂正（可算台＝DC_ω との対応で番号が一つずれていた）
+- 01-foundations/04-set-theory/12-choice-models/03-choice-implications.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/12-choice-models/04-symmetric-extensions.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/12-choice-models/05-cohen-basic-model.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/12-choice-models/06-feferman-model.html ― 2026-12-23 ― 修正 1 件：補足の「各行で有限個を除いて反転させるか全く反転させない」置換の集合は対称差で閉じず群でないため、「各行が有限か補有限」の群に訂正
+- 01-foundations/04-set-theory/12-choice-models/07-exercises.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/13-class-theories/01-nbg-axioms.html ― 2026-12-23 ― 問題なし（ゲーデル 1940 の形式化の記述は二次資料（Wikipedia の NBG の項）と整合することを検索で確認）
+- 01-foundations/04-set-theory/13-class-theories/02-class-existence.html ― 2026-12-23 ― 問題なし（演算の合成を一つずつ計算で確認。Kunen 第 VI 章 §4 の記述を math_books で確認）
+- 01-foundations/04-set-theory/13-class-theories/03-nbg-conservative.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/13-class-theories/04-class-recursion-mk.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/13-class-theories/05-satisfaction-class.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/13-class-theories/06-mk-consistency.html ― 2026-12-23 ― 修正 1 件：y_p, z_p が v_0, v_1 のコードと異なるのは p≥1 のとき（p=0 で y_0=21）と明記
+- 01-foundations/04-set-theory/13-class-theories/07-problems.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/14-borel-determinacy/01-tree-games.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/14-borel-determinacy/02-coverings.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/14-borel-determinacy/03-inverse-limits.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/14-borel-determinacy/04-closed-construction.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/14-borel-determinacy/05-closed-player-two.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/14-borel-determinacy/06-borel.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/14-borel-determinacy/07-exercises.html ― 2026-12-23 ― 問題なし
+- 01-foundations/05-proof-theory/01-sequent-calculus/01-alpha-equivalence.html ― 2026-12-23 ― 問題なし
+- 01-foundations/05-proof-theory/01-sequent-calculus/02-sequent-calculus.html ― 2026-12-23 ― 修正 1 件：代入補題 R∀ の Step 1 で y=x の場合（A⟨x/x⟩≡A）の理由を補った
+- 01-foundations/05-proof-theory/01-sequent-calculus/03-cut-elimination.html ― 2026-12-23 ― 問題なし
+- 01-foundations/05-proof-theory/01-sequent-calculus/04-equivalence-of-systems.html ― 2026-12-23 ― 修正 2 件：3⇒1 の逆の段の乱れた文（「… ではなく」）を書き直し、⊥ の除去を L⊥ とのカットにした／hypcheck の「カット除去が成り立たない」に実際の理由（s=t⇒t=s はカットなしで導出不能）を補った
+- 01-foundations/05-proof-theory/01-sequent-calculus/05-maehara-interpolation.html ― 2026-12-23 ― 問題なし
+- 01-foundations/05-proof-theory/01-sequent-calculus/06-beth-definability.html ― 2026-12-23 ― 問題なし
+- 01-foundations/05-proof-theory/01-sequent-calculus/07-herbrand.html ― 2026-12-23 ― 問題なし
+- 01-foundations/05-proof-theory/03-provability-logic/01-arithmetical-soundness.html ― 2026-12-23 ― 問題なし
+- 01-foundations/05-proof-theory/03-provability-logic/02-letterless-normal-form.html ― 2026-12-23 ― 問題なし
+- 01-foundations/05-proof-theory/03-provability-logic/03-reflection-incompactness.html ― 2026-12-23 ― 問題なし
+- 01-foundations/05-proof-theory/03-provability-logic/04-fixed-point-theorem.html ― 2026-12-23 ― 問題なし
+- 01-foundations/05-proof-theory/03-provability-logic/05-fixed-point-second-proof.html ― 2026-12-23 ― 問題なし
+- 01-foundations/05-proof-theory/03-provability-logic/06-interpolation.html ― 2026-12-23 ― 問題なし
+- 01-foundations/05-proof-theory/03-provability-logic/07-solovay.html ― 2026-12-23 ― 問題なし
+- 01-foundations/05-proof-theory/03-provability-logic/08-gls-uniform-completeness.html ― 2026-12-23 ― 問題なし
+- 01-foundations/05-proof-theory/03-provability-logic/09-interpolation-k-k4.html ― 2026-12-23 ― 問題なし
+- 01-foundations/05-proof-theory/03-provability-logic/10-simultaneous-fixed-points.html ― 2026-12-23 ― 問題なし
+- 01-foundations/05-proof-theory/03-provability-logic/11-solovay-extensions.html ― 2026-12-23 ― 問題なし
+- 01-foundations/05-proof-theory/04-provability-logic-extensions/01-grz.html ― 2026-12-23 ― 問題なし
+- 01-foundations/05-proof-theory/04-provability-logic-extensions/02-set-theory.html ― 2026-12-23 ― 要相談：数学は問題なし（I・J の公理とフレーム対応を 4 点以下の根付きフレームで再計算して一致）。本文に「Boolos の…OCR で一部欠落/読み取れない」という注記が 4 か所あり、公開ページの文言として適切か要判断
+- 01-foundations/05-proof-theory/04-provability-logic-extensions/03-analysis.html ― 2026-12-23 ― 要相談：数学は問題なし。「Boolos の ⪯ の定義式は OCR で一部欠落…上の同値な形 (**) から」という注記があり、OCR への言及が公開ページに適切かと、ページ内で定義されていない (**) の参照の扱いを要判断
