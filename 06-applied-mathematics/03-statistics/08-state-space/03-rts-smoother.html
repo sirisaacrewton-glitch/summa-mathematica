@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>平滑化と RTS スムーザー | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/08-state-space/03-rts-smoother.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 平滑化と RTS スムーザー {#stat:page-rts-smoother keywords="fixed-interval smoothing in linear state space models, Rauch-Tung-Striebel smoother: hat x_{t|T} = hat x_{t|t} + J_t (hat x_{t+1|T} - hat x_{t+1|t}), J_t P_{t+1|t} = P_{t|t} A_t^T, P_{t|T} = P_{t|t} + J_t (P_{t+1|T} - P_{t+1|t}) J_t^T, backward recursion after the forward Kalman filter, proof by projection onto an enlarged subspace containing the future noises, smoothing reduces the error covariance, Gaussian smoothing distribution, local level example"}
+
+\ref{stat:kalman-filter} は、時刻 $t$ までの観測で時刻 $t$ の状態を推定した。観測がすべて集まってから過去の状態を振り返って推定し直すとき、すなわち $Y_{1},\dots,Y_{T}$ による $X_{t}$（$t\le T$）の最良線形予測 $\hat x_{t\mid T}$ を求めることを**平滑化**という。景気の転換点や、録音された信号の復元のように、後からわかる情報も使って過去を推定したい場面は多い。このページでは、フィルタを時刻 $T$ まで前向きに走らせた後、その結果だけを使って後ろ向きに $\hat x_{t\mid T}$ を計算する **RTS スムーザー**（ラウフ–タン–ストリーベル）を証明する。鍵は、$X_{t}$ の予測に未来の観測が役立つのは、未来の観測が次の状態 $X_{t+1}$ を通じて $X_{t}$ とつながっているからに限られる、という事実である。
+
+## 記法と定義の確認 {#stat:sec-rts-notation}
+
+::: notation
+- モデルとその基本性質は \ref{stat:linear-state-space-model}, \ref{stat:state-space-basic}。フィルタの記号 $\hat x_{t\mid s}$, $P_{t\mid s}$, $\mathcal{L}_{t}=L(Y_{1:t})$ は \ref{stat:kalman-filter} の直前の約束のとおり。$\tilde x_{t\mid s}\defeq X_{t}-\hat x_{t\mid s}$ と書く。
+- 最良線形予測の性質（線形性・不動性・塔の性質）は \ref{stat:best-linear-predictor}、正規方程式の可解性は \ref{stat:normal-equation-solvable}、正規分布の条件付き分布は \ref{stat:gaussian-conditional}。
+- $T\ge1$ を固定する。**選択公理**：このページの議論の中では使わない。
+:::
+
+## RTS スムーザー {#stat:sec-rts-smoother}
+
+::: lemma 平滑化の補題 {#stat:smoothing-lemma keywords="for t < T: the components of Y_{1:T} lie in G_t = L(Y_{1:t}, x~_{t+1|t}, W_{t+1}, ..., W_{T-1}, V_{t+1}, ..., V_T); Cov(x~_{t|t}, x~_{t+1|t}) = P_{t|t} A_t^T; J_t P_{t+1|t} = P_{t|t} A_t^T is solvable; Z_t = x~_{t|t} - J_t x~_{t+1|t} is orthogonal to G_t" index="平滑化の補題|へいかつかのほだい"}
+$1\le t<T$ とし、$G_{t}\defeq L\bigl(Y_{1:t},\ \tilde x_{t+1\mid t},\ W_{t+1},\dots,W_{T-1},\ V_{t+1},\dots,V_{T}\bigr)$ とおく。
+1. $\mathcal{L}_{T}\subseteq G_{t}$ で、$X_{t+1}$ の成分は $G_{t}$ に属する。
+2. $E[\tilde x_{t\mid t}\tilde x_{t+1\mid t}^{\top}]=P_{t\mid t}A_{t}^{\top}$ で、$J_{t}P_{t+1\mid t}=P_{t\mid t}A_{t}^{\top}$ を満たす行列 $J_{t}$ が存在する。
+3. そのような $J_{t}$ について、$Z_{t}\defeq\tilde x_{t\mid t}-J_{t}\tilde x_{t+1\mid t}$ の各成分は $G_{t}$ と直交する。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：未来の観測は $G_{t}$ に入る】$X_{t+1}=\hat x_{t+1\mid t}+\tilde x_{t+1\mid t}$ で、$\hat x_{t+1\mid t}$ の成分は $\mathcal{L}_{t}$ に属するので、$X_{t+1}$ の成分は $G_{t}$ に属する。$s>t$ について、状態方程式を代入すると $X_{s}=A_{s-1}\cdots A_{t+1}X_{t+1}+\sum_{u=t+1}^{s-1}A_{s-1}\cdots A_{u+1}W_{u}$ で、$Y_{s}=C_{s}X_{s}+V_{s}$ の成分は $G_{t}$ に属する。$s\le t$ の $Y_{s}$ ははじめから $G_{t}$ を張る変数の一つである。
+
+**Step 2（2）.** 【主張：共分散の式と $J_{t}$ の存在】\ref{stat:kalman-filter} の証明の Step 3 から $\tilde x_{t+1\mid t}=A_{t}\tilde x_{t\mid t}+W_{t}$ で、$\tilde x_{t\mid t}$ は $W_{t}$ と無相関である。よって $E[\tilde x_{t\mid t}\tilde x_{t+1\mid t}^{\top}]=P_{t\mid t}A_{t}^{\top}$ である。$\tilde x_{t\mid t}$, $\tilde x_{t+1\mid t}$ は平均 $0$ なので、これは共分散行列 $\Sigma_{\tilde x_{t\mid t}\tilde x_{t+1\mid t}}$ で、$P_{t+1\mid t}=\Sigma_{\tilde x_{t+1\mid t}\tilde x_{t+1\mid t}}$ である。\ref{stat:normal-equation-solvable} から $J_{t}$ が存在する。
+
+**Step 3（3）.** 【主張：$Z_{t}$ は $G_{t}$ を張る変数のすべてと直交する】$Z_{t}$ は平均 $0$ である。
+- $\mathcal{L}_{t}$ との直交：$\tilde x_{t\mid t}$ は $X_{t}$ の $\mathcal{L}_{t}$ による予測誤差、$\tilde x_{t+1\mid t}$ は $X_{t+1}$ の $\mathcal{L}_{t}$ による予測誤差なので、どちらの成分も $\mathcal{L}_{t}$ と直交する。
+- $\tilde x_{t+1\mid t}$ との直交：Step 2 から $E[Z_{t}\tilde x_{t+1\mid t}^{\top}]=P_{t\mid t}A_{t}^{\top}-J_{t}P_{t+1\mid t}=0$ である。
+- 未来の雑音との直交：$Z_{t}$ は $X_{t}$, $X_{t+1}$ と $\mathcal{L}_{t}$ の元の 1 次式で、\ref{stat:state-space-basic.1} からそれらは $X_{1},W_{1},\dots,W_{t},V_{1},\dots,V_{t}$ の 1 次式である。これらは $W_{u}$（$u\ge t+1$）とも $V_{u}$（$u\ge t+1$）とも無相関なので、$Z_{t}$ もそうである。
+
+$G_{t}$ の元はこれらの変数と定数の 1 次結合なので、$Z_{t}$ の成分は $G_{t}$ と直交する。
+:::
+
+::: theorem RTS スムーザー {#stat:rts-smoother keywords="Rauch-Tung-Striebel smoother: starting from hat x_{T|T}, P_{T|T} given by the Kalman filter, for t = T-1, ..., 1: hat x_{t|T} = hat x_{t|t} + J_t (hat x_{t+1|T} - hat x_{t+1|t}) and P_{t|T} = P_{t|t} + J_t (P_{t+1|T} - P_{t+1|t}) J_t^T with J_t P_{t+1|t} = P_{t|t} A_t^T (J_t = P_{t|t} A_t^T P_{t+1|t}^{-1} if invertible); P_{t|T} <= P_{t|t}" index="RTS スムーザー|あーるてぃーえすすむーざー, ラウフ–タン–ストリーベルのスムーザー|らうふたんすとりーべるのすむーざー, 固定区間平滑化|こていくかんへいかつか, 平滑化|へいかつか, 平滑化利得|へいかつかりとく" refname="RTS スムーザー"}
+線形状態空間モデルについて、$\hat x_{T\mid T}$, $P_{T\mid T}$ と $\hat x_{t\mid t}$, $P_{t\mid t}$, $\hat x_{t+1\mid t}$, $P_{t+1\mid t}$（$t<T$）をカルマンフィルタで計算しておく。$t=T-1,T-2,\dots,1$ について、$J_{t}P_{t+1\mid t}=P_{t\mid t}A_{t}^{\top}$ を満たす任意の $J_{t}$（**平滑化利得**。$P_{t+1\mid t}$ が正則なら $J_{t}=P_{t\mid t}A_{t}^{\top}P_{t+1\mid t}^{-1}$）について
+$$
+\begin{aligned}
+\hat x_{t\mid T}&=\hat x_{t\mid t}+J_{t}\bigl(\hat x_{t+1\mid T}-\hat x_{t+1\mid t}\bigr),\\
+P_{t\mid T}&=P_{t\mid t}+J_{t}\bigl(P_{t+1\mid T}-P_{t+1\mid t}\bigr)J_{t}^{\top}
+\end{aligned}
+$$
+が成り立つ。さらに $P_{t\mid T}\preceq P_{t\mid t}$ である。
+:::
+
+::: intuition
+全部の観測を使った推定は、その時刻までの推定（フィルタ推定）に、「次の時刻の状態について、未来の観測でわかった修正分」を利得 $J_{t}$ で引き戻して足したものである。利得は、今の状態の誤差と次の状態の予測誤差の相関で決まる。後ろから前へ一度なぞるだけで、すべての時刻の平滑化推定が得られる。
+:::
+
+::: proof
+$t<T$ を固定し、$\hat x_{t+1\mid T}$, $P_{t+1\mid T}$ が与えられているとする（$t+1=T$ ならフィルタの値）。$G_{t}$, $J_{t}$, $Z_{t}$ は \ref{stat:smoothing-lemma} のとおりとする。
+
+**Step 1（拡大した空間への射影）.** 【主張：$\widehat{E}[X_{t}\mid G_{t}]=\hat x_{t\mid t}+J_{t}\tilde x_{t+1\mid t}$】ここで $\widehat{E}[\,\cdot\mid G_{t}]$ は $G_{t}$ を張る変数を並べたベクトルによる最良線形予測を表す。右辺の成分は $G_{t}$ に属し、$X_{t}$ との差は $X_{t}-\hat x_{t\mid t}-J_{t}\tilde x_{t+1\mid t}=Z_{t}$ である。\ref{stat:smoothing-lemma.3} から $Z_{t}$ の成分は $G_{t}$ と直交するので、右辺は最良線形予測の定義の二条件を満たす。
+
+**Step 2（平均の漸化式）.** 【主張：$\hat x_{t\mid T}=\hat x_{t\mid t}+J_{t}(\hat x_{t+1\mid T}-\hat x_{t+1\mid t})$】\ref{stat:smoothing-lemma.1} から $\mathcal{L}_{T}\subseteq G_{t}$ なので、$G_{t}$ を張る変数のベクトルを $Y_{1:T}$ に付け加えても張る空間は $G_{t}$ のままである。よって塔の性質（\ref{stat:best-linear-predictor.5}）から $\hat x_{t\mid T}=\widehat{E}\bigl[\widehat{E}[X_{t}\mid G_{t}]\bigm|Y_{1:T}\bigr]$ である。Step 1 と線形性（\ref{stat:best-linear-predictor.4}）から、これは
+$$
+\widehat{E}[\hat x_{t\mid t}\mid Y_{1:T}]+J_{t}\bigl(\widehat{E}[X_{t+1}\mid Y_{1:T}]-\widehat{E}[\hat x_{t+1\mid t}\mid Y_{1:T}]\bigr)
+$$
+に等しい。$\hat x_{t\mid t}$, $\hat x_{t+1\mid t}$ の成分は $\mathcal{L}_{t}\subseteq\mathcal{L}_{T}$ に属するので、不動性（\ref{stat:best-linear-predictor.4}）からそれ自身に等しく、主張を得る。
+
+**Step 3（誤差の分解）.** 【主張：$\tilde x_{t\mid T}=Z_{t}+J_{t}\tilde x_{t+1\mid T}$ で、二つの項は直交する】Step 2 の式を $X_{t}$ から引くと
+$$
+\tilde x_{t\mid T}=\tilde x_{t\mid t}-J_{t}\bigl(\hat x_{t+1\mid T}-\hat x_{t+1\mid t}\bigr)=Z_{t}+J_{t}\bigl(\tilde x_{t+1\mid t}-\hat x_{t+1\mid T}+\hat x_{t+1\mid t}\bigr)=Z_{t}+J_{t}\tilde x_{t+1\mid T}
+$$
+となる。$\tilde x_{t+1\mid T}=X_{t+1}-\hat x_{t+1\mid T}$ の成分は、\ref{stat:smoothing-lemma.1} から $G_{t}$ に属する（$\hat x_{t+1\mid T}$ の成分は $\mathcal{L}_{T}\subseteq G_{t}$ に属する）。$Z_{t}$ の成分は $G_{t}$ と直交するので、$E[Z_{t}\tilde x_{t+1\mid T}^{\top}]=0$ である。
+
+**Step 4（共分散の漸化式）.** 【主張：$P_{t\mid T}=P_{t\mid t}+J_{t}(P_{t+1\mid T}-P_{t+1\mid t})J_{t}^{\top}$】Step 3 から $P_{t\mid T}=E[Z_{t}Z_{t}^{\top}]+J_{t}P_{t+1\mid T}J_{t}^{\top}$ である。一方 $\tilde x_{t\mid t}=Z_{t}+J_{t}\tilde x_{t+1\mid t}$ で、$\tilde x_{t+1\mid t}$ の成分は $G_{t}$ に属するから $Z_{t}$ と直交し、$P_{t\mid t}=E[Z_{t}Z_{t}^{\top}]+J_{t}P_{t+1\mid t}J_{t}^{\top}$ である。二式から $E[Z_{t}Z_{t}^{\top}]$ を消去すればよい。
+
+**Step 5（誤差の減少）.** 【主張：$P_{t\mid T}\preceq P_{t\mid t}$】$\hat x_{t\mid t}$ の成分は $\mathcal{L}_{t}\subseteq\mathcal{L}_{T}$ に属するので、$\hat x_{t\mid t}$ は $Y_{1:T}$ の 1 次式であり、\ref{stat:best-linear-predictor.3} から $P_{t\mid T}\preceq P_{t\mid t}$ である。
+
+::: hypcheck
+- **未来の雑音の無相関性**（\ref{stat:linear-state-space-model.2}）：\ref{stat:smoothing-lemma} の Step 3 で $Z_{t}$ が未来の雑音と直交することに使った。これが、未来の観測が「$X_{t+1}$ を通じてしか」$X_{t}$ の情報をもたないことの数学的な内容である。
+- **状態方程式が 1 次のマルコフ型であること**：Step 1 で、未来の観測が $X_{t+1}$ と未来の雑音だけで書けることに使った。状態方程式が $X_{t-1}$ にも直接依存するなら、状態を $(X_{t},X_{t-1})$ に拡大してから使う。
+- **$P_{t+1\mid t}$ の正則性**：仮定しない。正則でないときも \ref{stat:normal-equation-solvable} から $J_{t}$ がとれ、平滑化推定は $J_{t}$ の選び方によらない（最良線形予測の一意性）。
+- **正規性**：使わない。
+:::
+:::
+
+::: corollary 正規の場合の平滑化分布 {#stat:gaussian-smoothing keywords="in the linear Gaussian state space model the conditional distribution of X_t given Y_{1:T} is N(hat x_{t|T}, P_{t|T}) and hat x_{t|T} = E[X_t | Y_{1:T}]" index="平滑化分布|へいかつかぶんぷ"}
+線形ガウス状態空間モデルでは、$Y_{1:T}=y$ のもとでの $X_{t}$ の条件付き分布は $N(\hat x_{t\mid T}(y),P_{t\mid T})$ であり、$E[X_{t}\mid Y_{1:T}]=\hat x_{t\mid T}$ である。ここで $\hat x_{t\mid T}(y)$ は $\hat x_{t\mid T}$ を $Y_{1:T}$ の 1 次式として書いたときの $y$ での値である。
+:::
+
+::: proof
+\ref{stat:state-space-basic.3} から $(X_{t},Y_{1:T})$ は正規分布に従う。\ref{stat:gaussian-conditional.2} と \ref{stat:gaussian-conditional.3} を当てはめ、\ref{stat:best-linear-predictor.1}・\ref{stat:best-linear-predictor.2} から条件付き分布の平均と共分散が $\hat x_{t\mid T}$, $P_{t\mid T}$ であることを読みとればよい（\ref{stat:kalman-gaussian} の証明の Step 1 と同じ）。
+:::
+
+::: example ローカルレベルモデルの 2 時点の平滑化 {#stat:local-level-smoothing keywords="local level model with T = 2, Pi = s, variances q, r: J_1 = p_{1|1}/(p_{1|1} + q), smoothed estimate of X_1 and its variance, explicit check that the smoothed variance is smaller than the filtered variance" index="ローカルレベルモデルの平滑化|ろーかるれべるもでるのへいかつか"}
+ローカルレベルモデル（\ref{stat:state-space-examples.1}）で $\mu=0$, $\Pi=s>0$, $q,r>0$, $T=2$ とする。\ref{stat:local-level-filter} から $k_{1}=\frac{s}{s+r}$, $\hat x_{1\mid1}=k_{1}Y_{1}$, $p_{1\mid1}\defeq P_{1\mid1}=\frac{sr}{s+r}$, $\hat x_{2\mid1}=\hat x_{1\mid1}$, $P_{2\mid1}=p_{1\mid1}+q$ である。平滑化利得は $J_{1}=\frac{p_{1\mid1}}{p_{1\mid1}+q}$ で、\ref{stat:rts-smoother} から
+$$
+\hat x_{1\mid2}=\hat x_{1\mid1}+J_{1}(\hat x_{2\mid2}-\hat x_{1\mid1}),\qquad P_{1\mid2}=p_{1\mid1}-J_{1}^{2}(P_{2\mid1}-P_{2\mid2})
+$$
+となる。$P_{2\mid2}=P_{2\mid1}-\frac{P_{2\mid1}^{2}}{P_{2\mid1}+r}$ なので $P_{2\mid1}-P_{2\mid2}=\frac{P_{2\mid1}^{2}}{P_{2\mid1}+r}$ で、$J_{1}P_{2\mid1}=p_{1\mid1}$ を使うと
+$$
+P_{1\mid2}=p_{1\mid1}-\frac{p_{1\mid1}^{2}}{p_{1\mid1}+q+r}
+$$
+を得る。これは $p_{1\mid1}$ より小さい。$q\to\infty$ とすると $P_{1\mid2}\to p_{1\mid1}$ で、次の時刻の水準が大きく揺らぐなら $Y_{2}$ は $X_{1}$ についてほとんど何も教えない。$q=0$ なら $X_{1}=X_{2}$ で、$P_{1\mid2}=\frac{p_{1\mid1}r}{p_{1\mid1}+r}$ は 2 回観測したときのフィルタの分散 $P_{2\mid2}$ に一致する。
+:::
+
+::: remark 文献について {#stat:rts-history}
+この漸化式は H. E. Rauch, F. Tung, C. T. Striebel, "Maximum likelihood estimates of linear dynamic systems", *AIAA Journal* 3 (1965), no. 8, 1445–1450 による（書誌と、加法的なガウス雑音のもとでの線形系の状態推定を最尤法の考え方で扱うという要旨を、書誌データベースの検索結果で 2026-12-23 に確認。本文は読んでいない）。このページの証明は最尤法ではなく、射影の逐次更新によるもので、正規性を使わない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** スムーザーは平均と共分散だけで成り立ち、正規性は \ref{stat:gaussian-smoothing} で条件付き分布と読み替えるときにだけ使う。証明に使ったフィルタの量は $\hat x_{t\mid t}$, $\hat x_{t+1\mid t}$, $P_{t\mid t}$, $P_{t+1\mid t}$ だけで、観測そのものは後ろ向きの段階で再び参照しない。
+
+**変形と一般化.** ここで扱ったのは区間 $1,\dots,T$ を固定した**固定区間平滑化**である。ほかに、一定の遅れ $L$ で $\hat x_{t\mid t+L}$ を逐次求める**固定ラグ平滑化**、特定の時刻 $t_{0}$ の推定を観測のたびに更新する**固定点平滑化**があり、どれも状態を拡大したカルマンフィルタとして導ける。隣り合う時刻の誤差の共分散 $E[\tilde x_{t\mid T}\tilde x_{t+1\mid T}^{\top}]=J_{t}P_{t+1\mid T}$ も同じ議論で得られ（\ref{stat:rts-smoother} の証明の Step 3 から $\tilde x_{t\mid T}=Z_{t}+J_{t}\tilde x_{t+1\mid T}$ で、$Z_{t}$ は $\tilde x_{t+1\mid T}$ と直交する）、後のページの最尤推定で EM 算法を使うときに必要になる。この平滑化の公式は H. E. Rauch, F. Tung, C. T. Striebel, "Maximum likelihood estimates of linear dynamic systems", *AIAA Journal* 3 (1965), no. 8, 1445–1450 による（書誌と要旨は複数の書誌データベースで 2026-12-23 確認。本文は読んでいない）。
+
+**高い視点から：前向きと後ろ向き.** フィルタは過去から現在へ情報を集め、スムーザーは未来から現在へ情報を送り返す。マルコフ性のおかげで、未来から届く情報は「次の状態についての修正」という有限次元の量に要約される。これは隠れマルコフモデルの前向き–後ろ向き算法、動的計画法の \see{opt:backward-induction}と同じ構造で、グラフ上の確率伝搬の、鎖という最も単純なグラフの場合である。比喩で言えば、一日ごとの日記（フィルタ）を書き終えた後で、最後のページから読み返し、後の出来事を知った目で各日の記述に注を書き足していく作業である。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \ref[演習]{stat:sec-rts-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

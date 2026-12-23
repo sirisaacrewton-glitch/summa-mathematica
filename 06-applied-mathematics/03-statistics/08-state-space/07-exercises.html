@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>演習：状態空間モデルとカルマンフィルタ | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/08-state-space/07-exercises.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 演習：状態空間モデルとカルマンフィルタ {#stat:page-exercises-state-space keywords="exercises, bivariate normal conditional moments, repeated noisy measurements of a normal quantity, Kalman filter for a constant level as recursive averaging, covariance decomposition Cov X = Cov hat x + P, smoothing for a constant state, two-step smoothing of the local level model, determinant of the observation covariance as product of innovation variances, block triangular factorization by innovations, scalar discrete algebraic Riccati equation, observability of the constant velocity model, particle filter with one particle, Gaussian Bayes filter update by completing the square"}
+
+この系列の各ページの内容を使う演習を、ページの順に並べた。各ページの末尾の「問題」は置いていないので、ここに集めたものが各ページの確認と、二つ以上のページの道具を組み合わせる練習を兼ねる。難易度は ★（基本）・★★（標準）・★★★（発展）で示す。
+
+## 記法と定義の確認 {#stat:sec-essm-notation}
+
+::: notation
+- 記号と用語は、各節の見出しの下に示した対応するページの約束に従う。とくに $\widehat{E}[X\mid Y]$ は \ref{stat:best-linear-predictor-def}、$\hat x_{t\mid s}$, $P_{t\mid s}$, $e_{t}$, $F_{t}$ は \ref{stat:kalman-filter} の記号である。
+- **選択公理**：解答の中では使わない。
+:::
+
+## 最良線形予測と正規分布の条件付き分布 {#stat:sec-gcd-exercises}
+
+対応するページ：\ref{stat:page-gaussian-conditioning}
+
+::: problem ★ 基本：2 変量正規分布の条件付きモーメント {#stat:ex-gcd-bivariate}
+$(X,Y)$ が平均 $0$、分散がともに $1$、相関係数 $\rho\in(-1,1)$ の 2 変量正規分布に従うとする。$E[X\mid Y]$ と $E[X^{2}\mid Y]$ を求めよ。
+:::
+
+::: solution
+$\Sigma_{XY}=\rho$, $\Sigma_{YY}=1$ なので $K=\rho$, $P=1-\rho^{2}$ である。\ref{stat:gaussian-conditional.2} から、$Z\sim N(0,1-\rho^{2})$ として $E[f(X)\mid Y]=E[f(\rho y+Z)]|_{y=Y}$ である。$f(x)=x$ と $f(x)=x^{2}$ は有界でないが、$f_{M}\defeq\max(-M,\min(f,M))$ に当てはめて $M\to\infty$ とすれば、条件付き単調収束（\ref{prb:conditional-properties.7}。$f=x$ では正の部分と負の部分に分ける）と単調収束定理から同じ式が成り立つ。よって $E[X\mid Y]=\rho Y$, $E[X^{2}\mid Y]=\rho^{2}Y^{2}+1-\rho^{2}$ である。
+:::
+
+::: problem ★★ 標準：雑音のある測定の繰り返し {#stat:ex-gcd-repeated-measurement}
+$X\sim N(m,s)$（$s>0$）と、$X$ と独立な $V_{1},\dots,V_{n}$（独立に $N(0,r)$, $r>0$）について $Y_{i}\defeq X+V_{i}$ とする。
+1. $E[X\mid Y_{1:n}]=\dfrac{rm+s\sum_{i}Y_{i}}{r+ns}$ と、条件付き分散が $\dfrac{rs}{r+ns}$ であることを、\ref{stat:sequential-projection} を $n$ について帰納的に使って示せ。
+2. 結果が $\bar Y\defeq\frac1n\sum_{i}Y_{i}$ だけを通して $Y_{1:n}$ に依存することを確かめ、$n\to\infty$ での振る舞いを述べよ。
+:::
+
+::: solution
+**1.** $m_{n}\defeq\widehat{E}[X\mid Y_{1:n}]$, $s_{n}$ をその誤差分散とし、$m_{0}=m$, $s_{0}=s$ とする。$Y_{n+1}$ の $Y_{1:n}$ による予測は $m_{n}$（$V_{n+1}$ は $L(X,Y_{1:n})$ と直交する）で、予測誤差 $\tilde Y=X-m_{n}+V_{n+1}$ の分散は $s_{n}+r$、$X$ との共分散は $s_{n}$ である。\ref{stat:sequential-projection} から
+$$
+m_{n+1}=m_{n}+\frac{s_{n}}{s_{n}+r}(Y_{n+1}-m_{n}),\qquad s_{n+1}=s_{n}-\frac{s_{n}^{2}}{s_{n}+r}=\frac{s_{n}r}{s_{n}+r}
+$$
+となる。後者は $1/s_{n+1}=1/s_{n}+1/r$ と同値で、$1/s_{n}=1/s+n/r$、すなわち $s_{n}=\frac{rs}{r+ns}$ である。前者については $\frac{m_{n+1}}{s_{n+1}}=\frac{m_{n}}{s_{n}}+\frac{Y_{n+1}}{r}$ を確かめる：$\frac{1}{s_{n+1}}=\frac{s_{n}+r}{s_{n}r}$ から $\frac{m_{n+1}}{s_{n+1}}=\frac{s_{n}+r}{s_{n}r}m_{n}+\frac{s_{n}+r}{s_{n}r}\cdot\frac{s_{n}}{s_{n}+r}(Y_{n+1}-m_{n})=\frac{m_{n}}{s_{n}}+\frac{Y_{n+1}}{r}$。よって $\frac{m_{n}}{s_{n}}=\frac ms+\frac1r\sum_{i\le n}Y_{i}$ で、$s_{n}$ を掛けると主張の式になる。$(X,Y_{1:n})$ は正規分布に従うので、\ref{stat:gaussian-conditional} から最良線形予測は条件付き期待値に等しく、条件付き分散は $s_{n}$ である。
+
+**2.** 式は $\frac{rm+ns\bar Y}{r+ns}$ と書ける。$n\to\infty$ のとき重み $\frac{ns}{r+ns}\to1$ で、事前の平均 $m$ の影響は消え、条件付き分散は $\frac rn$ と同じ速さで $0$ に近づく。
+:::
+
+## 線形状態空間モデルとカルマンフィルタ {#stat:sec-kf-exercises}
+
+対応するページ：\ref{stat:page-kalman-filter}
+
+::: problem ★ 基本：一定の水準の推定は逐次平均 {#stat:ex-kf-constant-level}
+$n=p=1$, $A_{t}=C_{t}=1$, $Q_{t}=0$, $R_{t}=r>0$, $\mu=m$, $\Pi=s>0$ とする（\ref{stat:state-space-examples.4} の特別な場合）。カルマンフィルタの $\hat x_{t\mid t}$ と $P_{t\mid t}$ を求め、\ref{stat:ex-gcd-repeated-measurement} の結果と一致することを確かめよ。
+:::
+
+::: solution
+$P_{t+1\mid t}=P_{t\mid t}$, $\hat x_{t+1\mid t}=\hat x_{t\mid t}$ で、\ref{stat:kalman-filter} の更新は $\hat x_{t\mid t}=\hat x_{t\mid t-1}+\frac{P_{t\mid t-1}}{P_{t\mid t-1}+r}(Y_{t}-\hat x_{t\mid t-1})$, $P_{t\mid t}=\frac{P_{t\mid t-1}r}{P_{t\mid t-1}+r}$ である。これは \ref{stat:ex-gcd-repeated-measurement} の解答の漸化式と同じなので、$P_{t\mid t}=\frac{rs}{r+ts}$, $\hat x_{t\mid t}=\frac{rm+s\sum_{i\le t}Y_{i}}{r+ts}$ である。状態が動かないとき、カルマンフィルタは事前の平均を混ぜた逐次平均になる。
+:::
+
+::: problem ★★ 標準：共分散の分解 {#stat:ex-kf-covariance-split}
+線形状態空間モデルで、$\operatorname{Cov}(X_{t+1})=\operatorname{Cov}(\hat x_{t+1\mid t})+P_{t+1\mid t}$ を示せ。これから $P_{t+1\mid t}\preceq\operatorname{Cov}(X_{t+1})$ を導き、その意味を述べよ。
+:::
+
+::: solution
+$\varepsilon\defeq X_{t+1}-\hat x_{t+1\mid t}$ とおく。\ref{stat:best-linear-predictor} から $E[\varepsilon]=0$ で、$\varepsilon$ の各成分は $\mathcal{L}_{t}$ と直交する。$\hat x_{t+1\mid t}-E[\hat x_{t+1\mid t}]$ の成分は $\mathcal{L}_{t}$ に属する（$\mathcal{L}_{t}$ は定数を含む）ので、$E\bigl[(\hat x_{t+1\mid t}-E\hat x_{t+1\mid t})\varepsilon^{\top}\bigr]=0$ である。$X_{t+1}-EX_{t+1}=(\hat x_{t+1\mid t}-E\hat x_{t+1\mid t})+\varepsilon$ の共分散を展開すると、交差項が消えて主張の式を得る。$\operatorname{Cov}(\hat x_{t+1\mid t})\succeq0$ から $P_{t+1\mid t}\preceq\operatorname{Cov}(X_{t+1})$ で、観測を使った予測の誤差は、観測を使わずに平均 $E[X_{t+1}]$ で予測したときの誤差を上回らない。状態の変動は「観測で説明できる部分」と「説明できない部分」に直交分解される。
+:::
+
+## 平滑化と RTS スムーザー {#stat:sec-rts-exercises}
+
+対応するページ：\ref{stat:page-rts-smoother}
+
+::: problem ★ 基本：動かない状態の平滑化 {#stat:ex-rts-constant-state}
+$A_{t}=I$, $Q_{t}=0$ のとき、\ref{stat:rts-smoother} で $J_{t}=I$ がとれることを確かめ、すべての $t\le T$ で $\hat x_{t\mid T}=\hat x_{T\mid T}$, $P_{t\mid T}=P_{T\mid T}$ となることを示せ。
+:::
+
+::: solution
+$P_{t+1\mid t}=P_{t\mid t}A_{t}^{\top}+0=P_{t\mid t}$ なので $J_{t}=I$ は $J_{t}P_{t+1\mid t}=P_{t\mid t}A_{t}^{\top}$ を満たす。また $\hat x_{t+1\mid t}=\hat x_{t\mid t}$ である。\ref{stat:rts-smoother} の式は $\hat x_{t\mid T}=\hat x_{t\mid t}+\hat x_{t+1\mid T}-\hat x_{t\mid t}=\hat x_{t+1\mid T}$, $P_{t\mid T}=P_{t\mid t}+P_{t+1\mid T}-P_{t\mid t}=P_{t+1\mid T}$ となり、$t=T-1,\dots,1$ と順にたどれば主張を得る。状態方程式から $X_{t}=X_{T}$ なので、直接にも明らかである。
+:::
+
+::: problem ★★ 標準：ローカルレベルモデルの 2 時刻の平滑化 {#stat:ex-rts-local-level-two}
+ローカルレベルモデル（$A=C=1$, $Q=q$, $R=r$, $q,r>0$）で $\mu=0$, $\Pi=s>0$, $T=2$ とする。$a\defeq P_{1\mid1}$ とおく。
+1. \ref{stat:rts-smoother} から $\hat x_{1\mid2}=\hat x_{1\mid1}+\dfrac{a}{a+q+r}(Y_{2}-\hat x_{1\mid1})$, $P_{1\mid2}=\dfrac{a(q+r)}{a+q+r}$ を導け。
+2. $Y_{2}=X_{1}+(W_{1}+V_{2})$ を「$X_{1}$ を分散 $q+r$ の雑音で測ったもの」とみて、\ref{stat:sequential-projection} から同じ結果を導け。
+:::
+
+::: solution
+**1.** $a=\frac{sr}{s+r}$, $\hat x_{1\mid1}=\frac{s}{s+r}Y_{1}$, $\hat x_{2\mid1}=\hat x_{1\mid1}$, $P_{2\mid1}=a+q$ である。$k_{2}=\frac{a+q}{a+q+r}$ として $\hat x_{2\mid2}=\hat x_{1\mid1}+k_{2}(Y_{2}-\hat x_{1\mid1})$, $P_{2\mid2}=\frac{(a+q)r}{a+q+r}$ である。$J_{1}=\frac{a}{a+q}$ なので
+$$
+\hat x_{1\mid2}=\hat x_{1\mid1}+J_{1}k_{2}(Y_{2}-\hat x_{1\mid1})=\hat x_{1\mid1}+\frac{a}{a+q+r}(Y_{2}-\hat x_{1\mid1})
+$$
+で、$P_{2\mid2}-P_{2\mid1}=-\frac{(a+q)^{2}}{a+q+r}$ から $P_{1\mid2}=a-\frac{a^{2}}{a+q+r}=\frac{a(q+r)}{a+q+r}$ である。
+
+**2.** $W_{1}+V_{2}$ は $X_{1}$ と $Y_{1}$ と無相関で分散 $q+r$ をもつ（\ref{stat:state-space-basic.2}）。$Y_{2}$ の $Y_{1}$ による予測は $\hat x_{1\mid1}$、予測誤差 $X_{1}-\hat x_{1\mid1}+W_{1}+V_{2}$ の分散は $a+q+r$、$X_{1}$ との共分散は $a$ なので、\ref{stat:sequential-projection} から $\hat x_{1\mid2}=\hat x_{1\mid1}+\frac{a}{a+q+r}(Y_{2}-\hat x_{1\mid1})$、誤差分散は $a-\frac{a^{2}}{a+q+r}$ で、1 と一致する。
+:::
+
+## 尤度の予測誤差分解と最尤推定 {#stat:sec-pel-exercises}
+
+対応するページ：\ref{stat:page-prediction-error-likelihood}
+
+::: problem ★ 基本：行列式の確認 {#stat:ex-pel-determinant-check}
+\ref{stat:ex-rts-local-level-two} の設定で、$Y_{1:2}$ の共分散行列 $\Sigma$ を書き、$\det\Sigma=F_{1}F_{2}$ を直接確かめよ。
+:::
+
+::: solution
+$Y_{1}=X_{1}+V_{1}$, $Y_{2}=X_{1}+W_{1}+V_{2}$ から $\Sigma=\begin{pmatrix}s+r&s\\s&s+q+r\end{pmatrix}$ で、$\det\Sigma=(s+r)(s+q+r)-s^{2}=sq+2sr+qr+r^{2}$ である。一方 $F_{1}=s+r$, $F_{2}=a+q+r$（$a=\frac{sr}{s+r}$）から $F_{1}F_{2}=sr+(q+r)(s+r)=sq+2sr+qr+r^{2}$ で、一致する。
+:::
+
+::: problem ★★★ 発展：イノベーションによる三角分解 {#stat:ex-pel-triangular-factorization}
+線形状態空間モデルで、$\Sigma\defeq\operatorname{Cov}(Y_{1:T})$ とする。
+1. 対角ブロックが単位行列のブロック下三角行列 $L$ で $Y_{1:T}-E[Y_{1:T}]=Le_{1:T}$ となるものがあることを示せ。
+2. $\Sigma=L\operatorname{diag}(F_{1},\dots,F_{T})L^{\top}$ を示し、$\det\Sigma=\prod_{t}\det F_{t}$ と、$F_{t}$ がすべて正定値なら $(y-EY)^{\top}\Sigma^{-1}(y-EY)=\sum_{t}e_{t}(y)^{\top}F_{t}^{-1}e_{t}(y)$（$e_{t}(y)\defeq$ $y$ から作ったイノベーション）を導け。これは \ref{stat:prediction-error-decomposition} の別証明を与える。
+:::
+
+::: solution
+**1.** \ref{stat:innovations.2} から $Y_{t}-e_{t}$ の成分は $L(e_{1},\dots,e_{t-1})$ に属するので、行列 $L_{ts}$ と定数 $c_{t}$ で $Y_{t}=e_{t}+\sum_{s<t}L_{ts}e_{s}+c_{t}$ と書ける。$E[e_{s}]=0$（\ref{stat:innovations.1}）から $c_{t}=E[Y_{t}]$ で、$L_{tt}\defeq I$, $s>t$ で $L_{ts}\defeq0$ とすればよい。
+
+**2.** \ref{stat:innovations.1} から $\operatorname{Cov}(e_{1:T})=\operatorname{diag}(F_{t})$ なので、$\Sigma=L\operatorname{diag}(F_{t})L^{\top}$ である。ブロック三角行列の行列式は対角ブロックの行列式の積なので $\det L=1$ で、$\det\Sigma=\prod\det F_{t}$ である。$F_{t}$ が正定値なら $\Sigma$ は正則で、$L$ は（行列式 $1$ なので）正則である。$e_{1:T}=L^{-1}(Y_{1:T}-EY)$ で、$L$ の係数は観測値によらないので、観測値 $y$ に同じ線形写像を施したもの $L^{-1}(y-EY)$ が $e_{1:T}(y)$ である（どちらもカルマンフィルタの同じ漸化式で作られる）。よって $(y-EY)^{\top}\Sigma^{-1}(y-EY)=e(y)^{\top}\operatorname{diag}(F_{t}^{-1})e(y)=\sum_{t}e_{t}(y)^{\top}F_{t}^{-1}e_{t}(y)$ である。$Y_{1:T}$ は正規分布 $N(EY,\Sigma)$ に従う（\ref{stat:state-space-basic.3}）ので、その密度に代入すれば $p(y)=\prod_{t}\varphi_{0,F_{t}}(e_{t}(y))$ を得る。
+:::
+
+## 可観測性と定常カルマンフィルタ {#stat:sec-ssk-exercises}
+
+対応するページ：\ref{stat:page-steady-state-kalman}
+
+::: problem ★ 基本：1 次元の離散代数リッカチ方程式 {#stat:ex-ssk-scalar-dare}
+$n=p=1$, $A=a$, $C=1$, $Q=q>0$, $R=r>0$ とする。
+1. 離散代数リッカチ方程式が $p^{2}-\bigl((a^{2}-1)r+q\bigr)p-qr=0$ と同値であることを示し、\ref{stat:riccati-convergence} の $\bar p$ を求めよ。
+2. $a=1$ のとき \ref{stat:local-level-steady} の値と一致することを確かめ、定常利得による誤差の減衰率 $a-\bar k$ を $\bar p$ で表せ。
+:::
+
+::: solution
+**1.** $\Phi(p)=a^{2}p+q-\frac{a^{2}p^{2}}{p+r}=\frac{a^{2}pr}{p+r}+q$ である。$p=\Phi(p)$ に $p+r>0$ を掛けると $p^{2}+pr=a^{2}pr+qp+qr$、すなわち主張の 2 次方程式になる。根の積が $-qr<0$ なので正の根はただ一つで、$\bar p=\frac{(a^{2}-1)r+q+\sqrt{((a^{2}-1)r+q)^{2}+4qr}}{2}$ である。$C=1$ から可観測、$G=\sqrt q\ne0$ から可制御（したがって \ref{stat:controllable-stabilizable} から可安定）なので、\ref{stat:riccati-convergence} の仮定が成り立つ。
+
+**2.** $a=1$ なら $\bar p=\frac{q+\sqrt{q^{2}+4qr}}{2}$ で一致する。$\bar k=\frac{a\bar p}{\bar p+r}$ なので $a-\bar k=\frac{ar}{\bar p+r}$ で、\ref{stat:riccati-convergence.2} から $\abs a r<\bar p+r$ である。
+:::
+
+::: problem ★★ 標準：等速度モデルの可観測性 {#stat:ex-ssk-constant-velocity}
+\ref{stat:state-space-examples.3} の等速度モデル $A=\begin{pmatrix}1&\Delta\\0&1\end{pmatrix}$（$\Delta>0$）、$G=\begin{pmatrix}0\\1\end{pmatrix}$ とする。
+1. $C=(1\ 0)$（位置を観測）なら $(A,C)$ は可観測、$(A,G)$ は可制御であることを示せ。
+2. $C=(0\ 1)$（速度だけを観測）なら $(A,C)$ は可検出でないことを示し、位置の推定の誤差について何が言えるかを述べよ。
+:::
+
+::: solution
+**1.** $\mathcal{O}=\begin{pmatrix}1&0\\1&\Delta\end{pmatrix}$ の行列式は $\Delta\ne0$、$(G,AG)=\begin{pmatrix}0&\Delta\\1&1\end{pmatrix}$ の行列式は $-\Delta\ne0$ で、どちらも階数 $2$ である。よって \ref{stat:riccati-convergence} が使え、雑音の分散が正なら誤差共分散は初期値によらず定常値に収束する。
+
+**2.** $K=(k_{1},k_{2})^{\top}$ について $A-KC=\begin{pmatrix}1&\Delta-k_{1}\\0&1-k_{2}\end{pmatrix}$ は上三角で、固有値 $1$ をもつ。よって $\rho(A-KC)\ge1$ がすべての $K$ で成り立ち、可検出でない。さらに $\Pi$ が対角なら、位置の予測誤差の分散は $\Pi_{11}$ を下回らない。実際、$X_{t}=(X_{t}^{(1)},X_{t}^{(2)})^{\top}$ と書くと、$X_{t}^{(1)}=X_{1}^{(1)}+S_{t}$ で、$S_{t}\defeq\Delta\sum_{s<t}X_{s}^{(2)}$ と観測 $Y_{s}=X_{s}^{(2)}+V_{s}$ はどちらも $X_{1}^{(2)}$, $W$, $V$ の 1 次式なので、$X_{1}^{(1)}$ と無相関である。よって $\widehat{E}[X_{1}^{(1)}\mid Y_{1:t-1}]=E[X_{1}^{(1)}]$ で（\ref{stat:best-linear-predictor-def} の 2 つの条件を確かめればよい）、予測の線形性（\ref{stat:best-linear-predictor.4}）から位置の予測誤差は $(X_{1}^{(1)}-E X_{1}^{(1)})+(S_{t}-\widehat{E}[S_{t}\mid Y_{1:t-1}])$ で、二つの項は無相関なので分散は $\Pi_{11}$ 以上である。観測が速度だけなら、位置の初期の不確かさは決して減らない。
+:::
+
+## 非線形フィルタ {#stat:sec-nlf-exercises}
+
+対応するページ：\ref{stat:page-nonlinear-filters}
+
+::: problem ★ 基本：粒子が 1 個の粒子フィルタ {#stat:ex-nlf-one-particle}
+\ref{stat:bootstrap-particle-filter} で $N=1$ とする。リサンプリングが何もしないことを確かめ、$\hat Z_{T}=\prod_{t}g_{t}(X_{t}^{1})$ で、$X_{1:T}^{1}$ が状態の事前分布（密度 $\mu(x_{1})\prod f_{t}(x_{t+1}\mid x_{t})$）に従うことを示せ。これから $E[\hat Z_{T}]=p(y_{1:T})$ を直接導け。
+:::
+
+::: solution
+$N=1$ なら $W_{t}^{1}=1$ で、$U_{t}^{\prime1}<1$ から $J_{t}^{1}=1$ である。よって $X_{t+1}^{1}=h_{t}(X_{t}^{1},U_{t+1}^{1})$ で、$\hat Z_{T}=\prod_{t}g_{t}(X_{t}^{1})$ である。帰納法で $X_{1:t}^{1}$ が密度 $\mu(x_{1})\prod_{s<t}f_{s}(x_{s+1}\mid x_{s})$ をもつことを示す：$U_{t+1}^{1}$ は $X_{1:t}^{1}$ と独立なので、有界な可測関数 $\psi$ について \ref{stat:independent-substitution} から $E[\psi(X_{1:t+1}^{1})\mid X_{1:t}^{1}]=\int\psi(X_{1:t}^{1},x')f_{t}(x'\mid X_{t}^{1})dx'$ で、期待値をとってトネリの定理を使えばよい。したがって $E[\hat Z_{T}]=\int\mu(x_{1})\prod_{t}g_{t}(y_{t}\mid x_{t})\prod_{t<T}f_{t}(x_{t+1}\mid x_{t})\,dx_{1:T}=\int q_{T}(x_{1:T},y_{1:T})\,dx_{1:T}=p(y_{1:T})$ である（\ref{stat:bayes-filter.1}）。
+:::
+
+::: problem ★★ 標準：正規分布のベイズ更新 {#stat:ex-nlf-gaussian-update}
+$n=p=1$ で、$\pi_{t\mid t-1}$ が $N(m,s)$ の密度（$s>0$）、$g_{t}(y\mid x)=\varphi_{cx,r}(y)$（$r>0$）とする。\ref{stat:bayes-filter.3} の更新から、平方完成によって $\pi_{t\mid t}$ が $N\bigl(m+k(y_{t}-cm),\ s-kcs\bigr)$, $k\defeq\frac{cs}{c^{2}s+r}$ の密度であり、$Z_{t}=\varphi_{cm,c^{2}s+r}(y_{t})$ であることを示せ。\ref{stat:kalman-filter} の更新の式と比べよ。
+:::
+
+::: solution
+$f\defeq c^{2}s+r$ とおく。指数部分を $x$ について平方完成すると
+$$
+\frac{(x-m)^{2}}{s}+\frac{(y-cx)^{2}}{r}=\frac{f}{sr}\Bigl(x-\frac{rm+csy}{f}\Bigr)^{2}+\frac{(y-cm)^{2}}{f}
+$$
+である（両辺の $x^{2}$ の係数 $\frac1s+\frac{c^{2}}r=\frac f{sr}$、$x$ の係数、定数項を比べて確かめる。定数項は $\frac{m^{2}}s+\frac{y^{2}}r-\frac{(rm+csy)^{2}}{srf}$ で、分子を展開すると $\frac{(y-cm)^{2}}{f}$ になる）。$\frac{rm+csy}{f}=m+\frac{cs}{f}(y-cm)=m+k(y-cm)$, $\frac{sr}{f}=s-\frac{c^{2}s^{2}}{f}=s-kcs$ である。よって $g_{t}\pi_{t\mid t-1}=\frac{1}{2\pi\sqrt{sr}}\exp\bigl(-\frac{(y-cm)^{2}}{2f}\bigr)\exp\bigl(-\frac{(x-m-k(y-cm))^{2}}{2(s-kcs)}\bigr)$ で、$x$ について積分すると $Z_{t}=\frac{\sqrt{2\pi sr/f}}{2\pi\sqrt{sr}}e^{-(y-cm)^{2}/(2f)}=\varphi_{cm,f}(y)$、割ると $\pi_{t\mid t}$ は主張の正規密度である。これは \ref{stat:kalman-filter} の $F_{t}=c^{2}s+r$, $K_{t}=\frac{cs}{F_{t}}$, $\hat x_{t\mid t}=m+K_{t}e_{t}$, $P_{t\mid t}=s-K_{t}F_{t}K_{t}$ と一致し、$Z_{t}=\varphi_{0,F_{t}}(e_{t})$ が \ref{stat:prediction-error-decomposition} の因子である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{stat:ex-gcd-repeated-measurement} と \ref{stat:ex-rts-local-level-two} の 2 では、正規性は最後に条件付き期待値と結びつけるところだけで使い、計算そのものは最良線形予測（2 次のモーメント）だけで済む。\ref{stat:ex-pel-triangular-factorization} の 1 と 2 の前半も正規性を使わない。
+
+**変形と一般化.** \ref{stat:ex-pel-triangular-factorization} の分解は、共分散行列のブロック・コレスキー分解（$LDL^{\top}$ 分解）を、時間の順に一つずつ計算していることにあたる。カルマンフィルタは、状態空間の構造を使って、この分解を $T$ に比例する計算量で行う方法とみることができる。
+
+**高い視点から.** 多くの演習は、1 次元のローカルレベルモデルのように、すべてが閉じた形で計算できる模型での確認である。比喩で言えば、模型の上で歯車の噛み合わせを確かめておくと、高次元の実際の装置でも、どの歯車がどの量を運んでいるかを見失わずに済む。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

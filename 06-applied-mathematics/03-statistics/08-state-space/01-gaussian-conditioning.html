@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>最良線形予測と正規分布の条件付き分布 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/08-state-space/01-gaussian-conditioning.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 最良線形予測と正規分布の条件付き分布 {#stat:page-gaussian-conditioning keywords="best linear predictor as the orthogonal projection in L^2 onto the span of 1 and the components of Y, normal equations K Sigma_YY = Sigma_XY solvable without invertibility, error covariance Sigma_XX - K Sigma_YY K^T, Loewner order optimality, tower property and sequential updating of projections by innovations, density of the multivariate normal distribution, uncorrelated jointly normal blocks are independent, substitution of an independent variable in a conditional expectation, conditional distribution of a jointly normal vector N(m_X + K(y - m_Y), Schur complement), conditional expectation equals linear projection in the Gaussian case, nonlinear counterexample Y^2 - 1"}
+
+観測できる量 $Y$ から観測できない量 $X$ を推し量るとき、最もよい推定は条件付き期待値 $E[X\mid Y]$ である。しかしそれを計算するには $(X,Y)$ の分布全体が要る。平均と共分散だけからでも、$Y$ の 1 次式のうちで平均二乗誤差を最小にするもの（**最良線形予測**）は計算でき、それは $L^{2}$ の中の直交射影として特徴づけられる。このページでは、正規性を仮定せずに最良線形予測の存在・一意性・誤差共分散と、新しい観測を加えたときの更新の公式を証明し、次に $(X,Y)$ が正規分布に従うなら最良線形予測が条件付き期待値に一致し、条件付き分布も正規分布になることを示す。この二つが、次のページのカルマンフィルタの導出の部品のすべてである。
+
+## 記法と定義の確認 {#stat:sec-gcd-notation}
+
+::: notation
+- 確率空間 $(\Omega,\mathcal{F},P)$、期待値・共分散は \ref{prb:expectation}、独立性は \ref{prb:independence}、条件付き期待値は \ref{prb:conditional-expectation} とその性質 \ref{prb:conditional-properties}。多次元正規分布 $N(m,\Sigma)$ は特性関数で定めたもの（\ref{prb:multivariate-normal}）で、その存在と線形変換は \ref{prb:multivariate-normal-properties}、特性関数による一意性は \ref{prb:multivariate-uniqueness}。
+- 確率ベクトル（$\mathbb{R}^{k}$ に値をとる確率変数）$X$ は、各成分が $L^{2}$ に属するとき **2 乗可積分**という。平均を $m_{X}\defeq E[X]$、二つの 2 乗可積分な確率ベクトル $X\in\mathbb{R}^{k}$, $Y\in\mathbb{R}^{q}$ の**共分散行列**を
+  $$
+  \Sigma_{XY}\defeq E\bigl[(X-m_{X})(Y-m_{Y})^{\top}\bigr]\in\mathbb{R}^{k\times q}
+  $$
+  と書き、$\Sigma_{XX}=\operatorname{Cov}(X)$ とする。$\Sigma_{YX}=\Sigma_{XY}^{\top}$ である。
+- 実対称行列 $S,T$ について、$T-S$ が半正定値のとき $S\preceq T$ と書く（**レヴナーの順序**）。
+- $L(Y)\subseteq L^{2}$ は定数関数 $1$ と $Y$ の成分 $Y_{1},\dots,Y_{q}$ が張る（有限次元の）部分空間、すなわち $c+b^{\top}Y$（$c\in\mathbb{R}$, $b\in\mathbb{R}^{q}$）の形の確率変数の全体とする。いくつかの確率ベクトル $Y,Z$ について $L(Y,Z)$ は、それらを縦に並べたベクトルについての $L(\cdot)$ である。$L^{2}$ の内積は $\langle U,V\rangle\defeq E[UV]$ で、$U\perp V$ は $E[UV]=0$ を意味する。確率変数の等式は a.s. の意味。
+- 体系は $\ZFC$。**選択公理**：このページの議論の中では使わない（射影は有限次元の線形代数で具体的に構成する）。ただし、独立な正規確率変数の列の存在（\ref{prb:independent-sequence-existence}）と、引用するフビニの定理・条件付き期待値の存在は、確率論の基礎の系列と同じく可算選択公理に依存する。
+:::
+
+## 最良線形予測 {#stat:sec-gcd-blp}
+
+::: definition 最良線形予測 {#stat:best-linear-predictor-def keywords="best linear predictor (linear projection) of X on Y: the random vector hat E[X | Y] whose components lie in L(Y) = span(1, Y_1, ..., Y_q) and with X - hat E[X | Y] orthogonal to L(Y) componentwise; prediction error covariance" index="最良線形予測|さいりょうせんけいよそく, 線形射影|せんけいしゃえい, 予測誤差共分散|よそくごさきょうぶんさん" refname="最良線形予測"}
+$X\in\mathbb{R}^{k}$, $Y\in\mathbb{R}^{q}$ を 2 乗可積分な確率ベクトルとする。確率ベクトル $Z\in\mathbb{R}^{k}$ が次の二つを満たすとき、$Z$ を $Y$ による $X$ の**最良線形予測**（または**線形射影**）といい、$\widehat{E}[X\mid Y]$ と書く。
+1. $Z$ の各成分は $L(Y)$ に属する。すなわち、ある $a\in\mathbb{R}^{k}$ と $B\in\mathbb{R}^{k\times q}$ で $Z=a+BY$。
+2. $X-Z$ の各成分は $L(Y)$ のすべての元と直交する。
+
+$E\bigl[(X-Z)(X-Z)^{\top}\bigr]$ を**予測誤差共分散**という。
+:::
+
+::: intuition
+$Y$ の 1 次式で $X$ を近似するとき、残りの誤差が「$Y$ の 1 次式では説明できない部分」になるように近似をとる、ということである。幾何的には、$X$ の各成分から、定数と $Y$ の成分が張る平面へ垂線を下ろした足である。
+:::
+
+::: lemma 正規方程式の可解性 {#stat:normal-equation-solvable keywords="if Sigma_YY v = 0 then Sigma_XY v = 0; hence K Sigma_YY = Sigma_XY always has a solution, for example K = Sigma_XY Sigma_YY^+ with the pseudo-inverse defined from the spectral decomposition" index="正規方程式（共分散）|せいきほうていしききょうぶんさん, 擬似逆行列|ぎじぎゃくぎょうれつ"}
+$X\in\mathbb{R}^{k}$, $Y\in\mathbb{R}^{q}$ を 2 乗可積分な確率ベクトルとする。
+1. $\Sigma_{YY}v=0$ なら、$v^{\top}(Y-m_{Y})=0$ であり、$\Sigma_{XY}v=0$ である。
+2. $\Sigma_{YY}=QDQ^{\top}$（$Q$ は直交行列、$D=\operatorname{diag}(d_{1},\dots,d_{q})$, $d_{i}\ge0$）と対角化し、$D^{+}$ を $d_{i}>0$ の成分を $1/d_{i}$ に、$d_{i}=0$ の成分を $0$ にした対角行列として $\Sigma_{YY}^{+}\defeq QD^{+}Q^{\top}$ とおく。このとき $K\defeq\Sigma_{XY}\Sigma_{YY}^{+}$ は $K\Sigma_{YY}=\Sigma_{XY}$ を満たす。
+:::
+
+::: proof
+**1.** $E\bigl[(v^{\top}(Y-m_{Y}))^{2}\bigr]=v^{\top}\Sigma_{YY}v=0$ なので、$v^{\top}(Y-m_{Y})=0$（a.s.）である。よって $\Sigma_{XY}v=E\bigl[(X-m_{X})\,(Y-m_{Y})^{\top}v\bigr]=0$ となる。
+
+**2.** $\Sigma_{YY}$ は半正定値な実対称行列なので、\ref{lin:spectral-theorem.3} から直交行列で対角化でき、固有値 $d_{i}$ は $d_{i}=e_{i}^{\top}D e_{i}=(Qe_{i})^{\top}\Sigma_{YY}(Qe_{i})\ge0$ を満たす。$E\defeq D^{+}D$ は、$d_{i}>0$ の位置に $1$、$d_{i}=0$ の位置に $0$ をもつ対角行列である。$K\Sigma_{YY}=\Sigma_{XY}QD^{+}Q^{\top}QDQ^{\top}=\Sigma_{XY}QEQ^{\top}$ なので、$\Sigma_{XY}Q(I-E)=0$ を示せばよい。$I-E$ の列のうち $0$ でないものは $d_{i}=0$ の位置の $e_{i}$ で、$\Sigma_{YY}Qe_{i}=QDe_{i}=0$ だから、1 から $\Sigma_{XY}Qe_{i}=0$ である。
+:::
+
+::: theorem 最良線形予測の存在と性質 {#stat:best-linear-predictor keywords="the best linear predictor exists and is unique a.s.: hat E[X | Y] = m_X + K (Y - m_Y) for any K with K Sigma_YY = Sigma_XY; it is unbiased, its error covariance is P = Sigma_XX - K Sigma_YY K^T; for any affine Z = a + B Y, E (X - Z)(X - Z)^T = P + E (hat E - Z)(hat E - Z)^T (Loewner optimality); linearity; hat E[U | Y] = U for U with components in L(Y); tower property hat E[hat E[X | Y, Z] | Y] = hat E[X | Y]; K = Sigma_XY Sigma_YY^{-1} when Sigma_YY is invertible" index="最良線形予測の存在|さいりょうせんけいよそくのそんざい, 射影定理（有限次元）|しゃえいていりゆうげんじげん" refname="最良線形予測の存在と性質"}
+$X\in\mathbb{R}^{k}$, $Y\in\mathbb{R}^{q}$ を 2 乗可積分な確率ベクトルとし、$K$ を $K\Sigma_{YY}=\Sigma_{XY}$ の解（\ref{stat:normal-equation-solvable}）とする。
+1. $\widehat{E}[X\mid Y]$ は存在して a.s. で一意であり、$\widehat{E}[X\mid Y]=m_{X}+K(Y-m_{Y})$ である。とくに右辺は $K$ の選び方によらない。$\Sigma_{YY}$ が正則なら $K=\Sigma_{XY}\Sigma_{YY}^{-1}$ である。
+2. $E\bigl[\widehat{E}[X\mid Y]\bigr]=m_{X}$ で、予測誤差共分散は $P\defeq\Sigma_{XX}-K\Sigma_{YY}K^{\top}=\Sigma_{XX}-K\Sigma_{YX}$ である。
+3. 任意の $a\in\mathbb{R}^{k}$, $B\in\mathbb{R}^{k\times q}$ と $Z\defeq a+BY$ について
+   $$
+   E\bigl[(X-Z)(X-Z)^{\top}\bigr]=P+E\bigl[(\widehat{E}[X\mid Y]-Z)(\widehat{E}[X\mid Y]-Z)^{\top}\bigr]\succeq P
+   $$
+   が成り立つ。とくに $E\abs{X-Z}^{2}\ge E\abs{X-\widehat{E}[X\mid Y]}^{2}$ で、等号は $Z=\widehat{E}[X\mid Y]$（a.s.）のときに限る。
+4. 行列 $M\in\mathbb{R}^{r\times k}$ と $c\in\mathbb{R}^{r}$、2 乗可積分な $X'\in\mathbb{R}^{k}$ について、$\widehat{E}[MX+c\mid Y]=M\widehat{E}[X\mid Y]+c$、$\widehat{E}[X+X'\mid Y]=\widehat{E}[X\mid Y]+\widehat{E}[X'\mid Y]$ である。成分がすべて $L(Y)$ に属する $U$ については $\widehat{E}[U\mid Y]=U$ である。
+5. 2 乗可積分な確率ベクトル $Z$ について $\widehat{E}\bigl[\widehat{E}[X\mid Y,Z]\bigm|Y\bigr]=\widehat{E}[X\mid Y]$ である。
+:::
+
+::: intuition
+「平均と共分散しか知らないときの最良の当て推量」は、平均からのずれを共分散で決まる係数 $K$ で補正したものである。その誤差の共分散は、元のばらつき $\Sigma_{XX}$ から「$Y$ で説明できたばらつき」$K\Sigma_{YY}K^{\top}$ を引いたもので、ほかのどの 1 次式の誤差よりも（行列の意味で）小さい。
+:::
+
+::: proof
+$Z^{*}\defeq m_{X}+K(Y-m_{Y})$ とおく。$L(Y)$ の元は $c+b^{\top}(Y-m_{Y})$（$c\in\mathbb{R}$, $b\in\mathbb{R}^{q}$）の形にも書ける。
+
+**Step 1（直交性）.** 【主張：$X-Z^{*}$ の各成分は $L(Y)$ のすべての元と直交する】$E[X-Z^{*}]=m_{X}-m_{X}=0$ なので、各成分は定数と直交する。また
+$$
+E\bigl[(X-Z^{*})(Y-m_{Y})^{\top}\bigr]=\Sigma_{XY}-K\Sigma_{YY}=0
+$$
+である（$E[(X-Z^{*})m_{Y}^{\top}]=0$ を使って $Y$ を $Y-m_{Y}$ に置き換えた）。よって各成分は $b^{\top}(Y-m_{Y})$ とも直交し、線形性から $L(Y)$ 全体と直交する。$Z^{*}$ の成分は $L(Y)$ に属するので、$Z^{*}$ は定義の二条件を満たし、存在が示された。
+
+**Step 2（行列のピタゴラスの定理）.** 【主張：3 の等式】$Z=a+BY$ について $Z^{*}-Z$ の成分は $L(Y)$ に属するので、Step 1 から $E\bigl[(X-Z^{*})(Z^{*}-Z)^{\top}\bigr]=0$ である。$X-Z=(X-Z^{*})+(Z^{*}-Z)$ を展開すると交差項が消え、3 の等式を得る。第 2 項は $E[ww^{\top}]$ の形なので半正定値で、$\succeq P$ が従う。跡をとれば $E\abs{X-Z}^{2}=E\abs{X-Z^{*}}^{2}+E\abs{Z^{*}-Z}^{2}$ で、等号は $E\abs{Z^{*}-Z}^{2}=0$、すなわち $Z=Z^{*}$（a.s.）のときに限る。
+
+**Step 3（一意性）.** 【主張：定義の二条件を満たす $Z'$ は $Z^{*}$ に a.s. で等しい】$D\defeq Z^{*}-Z'$ の成分は $L(Y)$ に属し、$D=(X-Z')-(X-Z^{*})$ の各成分は $L(Y)$ と直交する。とくに $D$ の各成分は自分自身と直交し、$E\abs{D}^{2}=0$ である。$K$ の別の解 $K'$ による $m_{X}+K'(Y-m_{Y})$ も Step 1 から二条件を満たすので、$Z^{*}$ と a.s. で等しい。$\Sigma_{YY}$ が正則なら解は $\Sigma_{XY}\Sigma_{YY}^{-1}$ ただ一つである。
+
+**Step 4（2：誤差共分散）.** 【主張：$\Sigma_{XX}=P+K\Sigma_{YY}K^{\top}$ と $K\Sigma_{YY}K^{\top}=K\Sigma_{YX}$】平均の式は $E[Y-m_{Y}]=0$ から従う。$X-m_{X}=(X-Z^{*})+K(Y-m_{Y})$ で、右辺の第 2 項の成分は $L(Y)$ に属するので、Step 2 と同じく交差項が消えて $\Sigma_{XX}=P+K\Sigma_{YY}K^{\top}$ となる。また $K\Sigma_{YY}K^{\top}=\Sigma_{XY}K^{\top}=(K\Sigma_{YX})^{\top}$ で、左辺は対称なので $K\Sigma_{YY}K^{\top}=K\Sigma_{YX}$ である。
+
+**Step 5（4 と 5）.** 【主張：線形性・不動性・塔の性質】4：$MZ^{*}+c$ の成分は $L(Y)$ に属し、$(MX+c)-(MZ^{*}+c)=M(X-Z^{*})$ の成分は $X-Z^{*}$ の成分の 1 次結合なので $L(Y)$ と直交する。一意性（Step 3）から主張を得る。和についても同じである。$U$ の成分が $L(Y)$ に属するなら、$U$ 自身が二条件を満たす（$U-U=0$）。5：$V\defeq\widehat{E}[X\mid Y,Z]$ とおく。$\widehat{E}[V\mid Y]$ の成分は $L(Y)$ に属し、$X-\widehat{E}[V\mid Y]=(X-V)+(V-\widehat{E}[V\mid Y])$ の第 1 項の成分は $L(Y,Z)\supseteq L(Y)$ と直交し、第 2 項の成分は $L(Y)$ と直交する。一意性から $\widehat{E}[V\mid Y]=\widehat{E}[X\mid Y]$ である。
+
+::: hypcheck
+- **2 乗可積分性**：共分散と $L^{2}$ の内積を定義するために使った。Step 1 の直交性と Step 2 の展開はすべてこの内積の計算である。
+- **$\Sigma_{YY}$ の正則性は仮定しない**：\ref{stat:normal-equation-solvable} から正規方程式は常に解けるので、たとえば $Y$ の成分に重複があっても予測は一意に定まる（$K$ は一意でない）。
+- **正規性・独立性は使わない**：使ったのは平均と共分散だけである。そのかわり、ここでの最良性は「$Y$ の 1 次式の中で」に限られ、非線形な関数まで許すと改善できることがある（\ref{stat:linear-vs-nonlinear}）。
+:::
+:::
+
+::: remark 直交射影との関係 {#stat:blp-hilbert-projection}
+$L(Y)$ は $L^{2}$ の有限次元部分空間で、$\widehat{E}[X\mid Y]$ の第 $i$ 成分は $X_{i}$ の $L(Y)$ への直交射影である。一般のヒルベルト空間の閉部分空間への射影（\see{fa:orthogonal-decomposition}）を使えば $L(Y)$ の代わりに無限個の確率変数の張る閉部分空間への射影も考えられるが、このページと次のページで使うのは有限次元の場合だけで、上の証明は完備性も選択公理も使わない。条件付き期待値 $E[X_{i}\mid Y]$ は、より大きな部分空間 $L^{2}(\sigma(Y))$ への射影である（\ref{prb:conditional-expectation-existence.2}）。
+:::
+
+::: counterexample 線形予測と条件付き期待値の差 {#stat:linear-vs-nonlinear keywords="Y ~ N(0,1), X = Y^2 - 1: Cov(X, Y) = 0, the best linear predictor is 0 with mean square error 2, while E[X | Y] = X has error 0" index="線形予測の限界|せんけいよそくのげんかい"}
+$Y\sim N(0,1)$、$X\defeq Y^{2}-1$ とする。$E[X]=0$ で、$\Sigma_{XY}=E[Y^{3}]-E[Y]=0$ なので、\ref{stat:best-linear-predictor.1} から $\widehat{E}[X\mid Y]=0$ で、平均二乗誤差は $E[X^{2}]=E[Y^{4}]-2E[Y^{2}]+1=3-2+1=2$ である。一方 $X$ は $Y$ の関数なので $E[X\mid Y]=X$（\ref{prb:conditional-properties.3}）で、誤差は $0$ である。共分散は 1 次の関係しか見ないので、2 次の完全な依存を見逃す。
+:::
+
+## 射影の逐次更新 {#stat:sec-gcd-sequential}
+
+::: theorem 射影の逐次更新 {#stat:sequential-projection keywords="updating a linear projection with a new observation Z: with the innovation Z~ = Z - hat E[Z | Y], hat E[X | Y, Z] = hat E[X | Y] + G Z~ where G Cov(Z~) = Cov(X, Z~) = E[(X - hat E[X | Y]) Z~^T], and the error covariance decreases by G Cov(Z~) G^T; L(Y, Z) = L(Y) + span(Z~)" index="射影の逐次更新|しゃえいのちくじこうしん, イノベーション|いのべーしょん" refname="射影の逐次更新"}
+$X\in\mathbb{R}^{k}$, $Y\in\mathbb{R}^{q}$, $Z\in\mathbb{R}^{r}$ を 2 乗可積分な確率ベクトルとし、$\tilde Z\defeq Z-\widehat{E}[Z\mid Y]$ とおく。
+1. $E[\tilde Z]=0$ で、$\tilde Z$ の各成分は $L(Y)$ と直交し、$L(Y,Z)=L(Y)+\operatorname{span}(\tilde Z_{1},\dots,\tilde Z_{r})$ である。
+2. $F\defeq E[\tilde Z\tilde Z^{\top}]$, $S\defeq E[(X-\widehat{E}[X\mid Y])\tilde Z^{\top}]$ とおくと $S=E[X\tilde Z^{\top}]$ で、$GF=S$ を満たす行列 $G$ が存在する。
+3. そのような任意の $G$ について
+   $$
+   \widehat{E}[X\mid Y,Z]=\widehat{E}[X\mid Y]+G\tilde Z
+   $$
+   であり、予測誤差共分散について $P_{X\mid Y,Z}=P_{X\mid Y}-GFG^{\top}$ が成り立つ。ここで $P_{X\mid Y}$, $P_{X\mid Y,Z}$ はそれぞれ $Y$ による、$(Y,Z)$ による予測誤差共分散である。
+:::
+
+::: intuition
+新しい観測 $Z$ のうち、すでに知っている $Y$ から予想できた部分は新しい情報を含まない。予想外の部分 $\tilde Z$（**イノベーション**）だけを使って、古い予測を 1 次式で補正すればよい。補正の分だけ誤差のばらつきが減る。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：$\tilde Z$ は平均 $0$ で $L(Y)$ と直交し、$L(Y,Z)$ は $L(Y)$ と $\tilde Z$ の成分で張られる】$\tilde Z$ は $Z$ の予測誤差なので、\ref{stat:best-linear-predictor.2} から平均 $0$、定義から $L(Y)$ と直交する。$\widehat{E}[Z\mid Y]$ の成分は $L(Y)$ に属するので $\tilde Z$ の成分は $L(Y,Z)$ に属し、逆に $Z=\tilde Z+\widehat{E}[Z\mid Y]$ の成分は右辺の空間に属する。
+
+**Step 2（2）.** 【主張：$S=E[X\tilde Z^{\top}]$ で、$GF=S$ は解をもつ】$\widehat{E}[X\mid Y]$ の成分は $L(Y)$ に属し、$\tilde Z$ の成分と直交するので $S=E[X\tilde Z^{\top}]$ である。$E[\tilde Z]=0$ なので $F=\Sigma_{\tilde Z\tilde Z}$, $S=\Sigma_{X\tilde Z}$ であり、\ref{stat:normal-equation-solvable} から解 $G$ が存在する。
+
+**Step 3（3：直交性）.** 【主張：$W\defeq\widehat{E}[X\mid Y]+G\tilde Z$ は $(Y,Z)$ による $X$ の最良線形予測である】$W$ の成分は Step 1 から $L(Y,Z)$ に属する。$X-W=(X-\widehat{E}[X\mid Y])-G\tilde Z$ の各成分は、第 1 項も $\tilde Z$ も $L(Y)$ と直交するので $L(Y)$ と直交する。さらに
+$$
+E[(X-W)\tilde Z^{\top}]=S-GF=0
+$$
+なので $\tilde Z$ の成分とも直交する。Step 1 から $X-W$ の成分は $L(Y,Z)$ 全体と直交し、一意性（\ref{stat:best-linear-predictor.1}）から $W=\widehat{E}[X\mid Y,Z]$ である。
+
+**Step 4（3：誤差共分散）.** 【主張：$P_{X\mid Y}=P_{X\mid Y,Z}+GFG^{\top}$】$X-\widehat{E}[X\mid Y]=(X-W)+G\tilde Z$ で、Step 3 から交差項 $E[(X-W)(G\tilde Z)^{\top}]$ は $0$ である。展開すれば主張を得る。
+
+::: hypcheck
+- **イノベーションの直交性**：Step 3 で、補正項 $G\tilde Z$ が古い予測の直交性を壊さないことに使った。$\tilde Z$ の代わりに $Z$ そのものを使うと、$Z$ と $L(Y)$ の相関のために補正が古い予測と重複する。
+- **$F$ の正則性**：仮定しない。$F$ が正則なら $G=SF^{-1}$ と一意に決まる。
+:::
+:::
+
+## 正規分布の密度と独立性 {#stat:sec-gcd-gaussian}
+
+::: proposition 多次元正規分布の密度 {#stat:gaussian-density keywords="if Sigma is positive definite, N(m, Sigma) has density (2 pi)^{-d/2} det(Sigma)^{-1/2} exp(-(x - m)^T Sigma^{-1} (x - m)/2) with respect to Lebesgue measure; for block diagonal Sigma the density factorizes" index="多次元正規分布の密度|たじげんせいきぶんぷのみつど"}
+$\Sigma\in\mathbb{R}^{d\times d}$ が正定値なら、$N(m,\Sigma)$ はルベーグ測度について密度
+$$
+\varphi_{m,\Sigma}(x)\defeq(2\pi)^{-d/2}(\det\Sigma)^{-1/2}\exp\Bigl(-\frac12(x-m)^{\top}\Sigma^{-1}(x-m)\Bigr)
+$$
+をもつ。
+:::
+
+::: proof
+\ref{lin:spectral-theorem.3} から $\Sigma=QDQ^{\top}$（$Q$ 直交、$D$ は正の対角成分をもつ対角行列）と書き、$A\defeq QD^{1/2}Q^{\top}$ とおく。$A$ は対称で $A^{2}=\Sigma$、$\det A=(\det\Sigma)^{1/2}>0$ である。$Z$ を独立な $N(0,1)$ の成分をもつ確率ベクトルとすると、\ref{prb:multivariate-normal-properties.1} の証明と一意性から $m+AZ\sim N(m,\Sigma)$ で、$Z$ の分布は密度 $\prod_{i}(2\pi)^{-1/2}e^{-z_{i}^{2}/2}=(2\pi)^{-d/2}e^{-\abs z^{2}/2}$ をもつ（\ref{prb:independence-criteria.1} の (c) とトネリの定理）。$\Phi(z)\defeq m+Az$ は $\mathbb{R}^{d}$ の $C^{1}$ 級微分同相で $\det D\Phi=\det A$ である。ボレル集合 $B$ について、\ref{prb:change-of-variables} と \ref{meas:change-of-variables}（$\Phi^{-1}(x)=A^{-1}(x-m)$ に適用）から
+$$
+P(m+AZ\in B)=\int\mathbf{1}_{B}(\Phi(z))(2\pi)^{-d/2}e^{-\abs z^{2}/2}dz=\int_{B}(2\pi)^{-d/2}e^{-\abs{A^{-1}(x-m)}^{2}/2}\abs{\det A}^{-1}dx
+$$
+となる。$\abs{A^{-1}(x-m)}^{2}=(x-m)^{\top}A^{-1}A^{-1}(x-m)=(x-m)^{\top}\Sigma^{-1}(x-m)$ なので主張を得る。
+:::
+
+::: lemma 無相関な正規ブロックの独立性 {#stat:gaussian-uncorrelated-independent keywords="if (U_1, ..., U_r) is jointly normal (a normal vector in R^{k_1 + ... + k_r}) and Cov(U_i, U_j) = 0 for i != j, then U_1, ..., U_r are independent and U_i ~ N(m_i, Sigma_ii)" index="無相関と独立（正規分布）|むそうかんとどくりつせいきぶんぷ"}
+$U=(U_{1},\dots,U_{r})$（$U_{i}\in\mathbb{R}^{k_{i}}$）が $\mathbb{R}^{k_{1}+\dots+k_{r}}$ 上の正規分布 $N(m,\Sigma)$ に従い、$i\ne j$ について $\Sigma_{U_{i}U_{j}}=0$ とする。このとき $U_{1},\dots,U_{r}$ は独立で、$U_{i}\sim N(m_{i},\Sigma_{U_{i}U_{i}})$ である（$m_{i}\defeq E[U_{i}]$）。
+:::
+
+::: proof
+**Step 1（周辺分布）.** 【主張：$U_{i}\sim N(m_{i},\Sigma_{ii})$】$U_{i}$ は座標の選択という線形写像による $U$ の像なので、\ref{prb:multivariate-normal-properties.2} と \ref{prb:multivariate-normal-properties.3} から従う（$\Sigma_{ii}\defeq\Sigma_{U_{i}U_{i}}$）。
+
+**Step 2（特性関数の分解）.** 【主張：$U$ の分布は $\mu\defeq N(m_{1},\Sigma_{11})\otimes\dots\otimes N(m_{r},\Sigma_{rr})$ に等しい】$u=(u_{1},\dots,u_{r})$ について、$\Sigma$ はブロック対角なので $\langle u,\Sigma u\rangle=\sum_{i}\langle u_{i},\Sigma_{ii}u_{i}\rangle$ であり、$U$ の特性関数は $\prod_{i}\exp(i\langle u_{i},m_{i}\rangle-\frac12\langle u_{i},\Sigma_{ii}u_{i}\rangle)$ と積に分かれる。一方、$e^{i\langle u,x\rangle}=\prod_{i}e^{i\langle u_{i},x_{i}\rangle}$ の $\mu$ による積分は、\ref{meas:fubini}（被積分関数は有界）から各因子の積分の積で、同じ積に等しい。\ref{prb:multivariate-uniqueness.2} から両者の分布は一致する。
+
+**Step 3（独立性）.** 【主張：$U_{1},\dots,U_{r}$ は独立】ボレル集合 $B_{i}\subseteq\mathbb{R}^{k_{i}}$ について、Step 2 から $P(U_{1}\in B_{1},\dots,U_{r}\in B_{r})=\mu(B_{1}\times\dots\times B_{r})=\prod_{i}N(m_{i},\Sigma_{ii})(B_{i})=\prod_{i}P(U_{i}\in B_{i})$ である（最後は Step 1）。これは \ref{prb:independence} の定義そのものである（部分族についても $B_{i}=\mathbb{R}^{k_{i}}$ とすればよい）。
+:::
+
+::: lemma 独立な変数の代入 {#stat:independent-substitution keywords="if U and V are independent random vectors and g is bounded measurable, then h(v) = E g(U, v) is measurable and E[g(U, V) | V] = h(V)" index="独立な変数の代入|どくりつなへんすうのだいにゅう"}
+$U\in\mathbb{R}^{k}$, $V\in\mathbb{R}^{q}$ を独立な確率ベクトル、$g\colon\mathbb{R}^{k}\times\mathbb{R}^{q}\to\mathbb{R}$ を有界なボレル可測関数とする。$h(v)\defeq E[g(U,v)]$ はボレル可測で、$E[g(U,V)\mid V]=h(V)$ である。
+:::
+
+::: proof
+**Step 1（同時分布は積測度）.** 【主張：$P_{(U,V)}=P_{U}\otimes P_{V}$】二つの確率測度は、独立性から直方体 $A\times B$ の上で一致する。直方体の全体は $\mathcal{B}(\mathbb{R}^{k+q})$ を生成する π 系なので、\ref{meas:measure-uniqueness} から全体で一致する。
+
+**Step 2（条件付き期待値の条件の確認）.** 【主張：ボレル集合 $B\subseteq\mathbb{R}^{q}$ について $E[g(U,V);V\in B]=E[h(V);V\in B]$】\ref{meas:fubini}から $h(v)=\int g(u,v)P_{U}(du)$ はボレル可測で有界であり、\ref{prb:change-of-variables} と Step 1 から
+$$
+E[g(U,V)\mathbf{1}_{B}(V)]=\int\Bigl(\int g(u,v)P_{U}(du)\Bigr)\mathbf{1}_{B}(v)P_{V}(dv)=E[h(V)\mathbf{1}_{B}(V)]
+$$
+となる。$\sigma(V)$ の元は $\{V\in B\}$ の形なので、$h(V)$ は \ref{prb:conditional-expectation} の二条件を満たす。
+:::
+
+## 正規分布の条件付き分布 {#stat:sec-gcd-conditional}
+
+::: theorem 多変量正規分布の条件付き分布 {#stat:gaussian-conditional keywords="if (X, Y) is jointly normal, K Sigma_YY = Sigma_XY and P = Sigma_XX - K Sigma_YY K^T, then X - hat E[X | Y] ~ N(0, P) is independent of Y, E[f(X) | Y] = int f(m_X + K(Y - m_Y) + z) N(0, P)(dz) for bounded measurable f, the conditional distribution of X given Y = y is N(m_X + K(y - m_Y), P), E[X | Y] = hat E[X | Y], and the conditional covariance does not depend on y; Schur complement Sigma_XX - Sigma_XY Sigma_YY^{-1} Sigma_YX" index="多変量正規分布の条件付き分布|たへんりょうせいきぶんぷのじょうけんつきぶんぷ, シューア補行列|しゅーあほぎょうれつ, 条件付き分布（正規分布）|じょうけんつきぶんぷせいきぶんぷ" refname="多変量正規分布の条件付き分布"}
+$(X,Y)$（$X\in\mathbb{R}^{k}$, $Y\in\mathbb{R}^{q}$）が $\mathbb{R}^{k+q}$ 上の正規分布に従うとし、$K\Sigma_{YY}=\Sigma_{XY}$, $P\defeq\Sigma_{XX}-K\Sigma_{YY}K^{\top}$ とする。
+1. $X-\widehat{E}[X\mid Y]$ は $N(0,P)$ に従い、$Y$ と独立である。
+2. 有界なボレル可測関数 $f\colon\mathbb{R}^{k}\to\mathbb{R}$ について
+   $$
+   E[f(X)\mid Y]=\int f\bigl(m_{X}+K(Y-m_{Y})+z\bigr)\,N(0,P)(dz)
+   $$
+   が成り立つ。すなわち、$Y=y$ のもとでの $X$ の条件付き分布は $N\bigl(m_{X}+K(y-m_{Y}),\,P\bigr)$ である。
+3. $E[X\mid Y]=\widehat{E}[X\mid Y]$ であり、条件付き共分散 $E\bigl[(X-E[X\mid Y])(X-E[X\mid Y])^{\top}\bigm|Y\bigr]$ は定数行列 $P$ に等しい。とくに $\Sigma_{YY}$ が正則なら、条件付き分布は $N\bigl(m_{X}+\Sigma_{XY}\Sigma_{YY}^{-1}(y-m_{Y}),\ \Sigma_{XX}-\Sigma_{XY}\Sigma_{YY}^{-1}\Sigma_{YX}\bigr)$ である。
+:::
+
+::: intuition
+正規分布では、$X$ から「$Y$ の 1 次式で説明できる部分」を引いた残りは、$Y$ と無相関なだけでなく独立になる。だから $Y$ を知ったときの $X$ は、「1 次式による予測値」を中心に、$Y$ によらない一定の広がり $P$ をもつ正規分布になる。正規分布の世界では、最良の予測は 1 次式で、その不確かさは観測値によらない。
+:::
+
+::: proof
+$\varepsilon\defeq X-\widehat{E}[X\mid Y]=(X-m_{X})-K(Y-m_{Y})$ とおく（\ref{stat:best-linear-predictor.1}）。
+
+**Step 1（1）.** 【主張：$\varepsilon\sim N(0,P)$ で、$\varepsilon$ と $Y$ は独立】$(\varepsilon,Y)$ は $(X,Y)$ に行列 $\begin{pmatrix}I&-K\\0&I\end{pmatrix}$ を掛けて定数を足したものなので、\ref{prb:multivariate-normal-properties.2} から正規分布に従う。\ref{stat:best-linear-predictor} の証明の Step 1 から $\Sigma_{\varepsilon Y}=E[\varepsilon(Y-m_{Y})^{\top}]=0$ で、\ref{stat:best-linear-predictor.2} から $E[\varepsilon]=0$, $\operatorname{Cov}(\varepsilon)=P$ である。\ref{stat:gaussian-uncorrelated-independent} から $\varepsilon$ と $Y$ は独立で、$\varepsilon\sim N(0,P)$ である。
+
+**Step 2（2）.** 【主張：条件付き期待値の式】$g(z,y)\defeq f(m_{X}+K(y-m_{Y})+z)$ は有界なボレル可測関数で、$f(X)=g(\varepsilon,Y)$ である。Step 1 の独立性から \ref{stat:independent-substitution} が使え、$E[f(X)\mid Y]=h(Y)$、$h(y)=E[g(\varepsilon,y)]=\int f(m_{X}+K(y-m_{Y})+z)N(0,P)(dz)$ となる（\ref{prb:change-of-variables}）。右辺を $B\mapsto N(m_{X}+K(y-m_{Y}),P)(B)$ と読めば、$f=\mathbf{1}_{B}$ として $P(X\in B\mid Y)$ が $Y$ の値での正規分布の確率で与えられる。
+
+**Step 3（3）.** 【主張：$E[X\mid Y]=\widehat{E}[X\mid Y]$ と条件付き共分散】$X=\widehat{E}[X\mid Y]+\varepsilon$ の各成分について、第 1 項は $\sigma(Y)$ 可測、第 2 項は $Y$ と独立で平均 $0$ なので、\ref{prb:conditional-properties.1}・\ref{prb:conditional-properties.3}・\ref{prb:conditional-properties.6} から $E[X\mid Y]=\widehat{E}[X\mid Y]+E[\varepsilon]=\widehat{E}[X\mid Y]$ である。すると $X-E[X\mid Y]=\varepsilon$ で、$\varepsilon\varepsilon^{\top}$ の各成分は $Y$ と独立で可積分なので、同じく条件付き共分散は $E[\varepsilon\varepsilon^{\top}]=P$ である。$\Sigma_{YY}$ が正則なら $K=\Sigma_{XY}\Sigma_{YY}^{-1}$ で、$K\Sigma_{YY}K^{\top}=\Sigma_{XY}\Sigma_{YY}^{-1}\Sigma_{YX}$ となる。
+
+::: hypcheck
+- **同時正規性**：Step 1 で「無相関なら独立」を導くのに使った。$X$ と $Y$ がそれぞれ正規分布に従うだけでは足りない：$Y\sim N(0,1)$ と、$Y$ と独立な符号 $S=\pm1$（確率 $\frac12$ ずつ）で $X\defeq S\abs Y$ とおくと、$X\sim N(0,1)$, $\operatorname{Cov}(X,Y)=E[S]E[\abs YY]=0$ だが、$\abs X=\abs Y$ なので独立でない。
+- **$\Sigma_{YY}$ の正則性**：仮定しない。正則でないときも $K$ は \ref{stat:normal-equation-solvable} からとれ、条件付き分布は $K$ の選び方によらない（$K(Y-m_{Y})$ が a.s. で一意なため）。
+- **$P$ の正則性**：仮定しない。$P$ が正則でなければ条件付き分布は退化した正規分布（部分空間に集中する）で、密度をもたない。
+:::
+:::
+
+::: example 正規分布の事前分布と 1 回の観測 {#stat:gaussian-one-observation keywords="X ~ N(mu, s^2), Y = X + V with V ~ N(0, r) independent: the posterior is N(mu + k (y - mu), (1 - k) s^2) with gain k = s^2/(s^2 + r); the posterior mean is a weighted average of prior mean and observation" index="正規分布の観測による更新|せいきぶんぷのかんそくによるこうしん"}
+$X\sim N(\mu,s^{2})$ と、それと独立な $V\sim N(0,r)$（$r>0$）により $Y\defeq X+V$ を観測する。$(X,Y)$ は $(X,V)$ の線形像なので正規分布に従い、$\Sigma_{YY}=s^{2}+r$, $\Sigma_{XY}=s^{2}$ である。\ref{stat:gaussian-conditional} から、$Y=y$ のもとでの $X$ の条件付き分布は
+$$
+N\bigl(\mu+k(y-\mu),\ (1-k)s^{2}\bigr),\qquad k\defeq\frac{s^{2}}{s^{2}+r}
+$$
+である。条件付き平均 $(1-k)\mu+ky$ は事前の平均と観測値の重みつき平均で、観測の雑音 $r$ が小さいほど観測を重く見る。条件付き分散 $(1-k)s^{2}=\frac{s^{2}r}{s^{2}+r}$ は $s^{2}$ と $r$ のどちらよりも小さく、その逆数は $\frac1{s^{2}}+\frac1r$ で、精度（分散の逆数）が足し算になる。次のページのカルマンフィルタの更新は、この計算を行列にして時刻ごとに繰り返すものである。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{stat:best-linear-predictor} と \ref{stat:sequential-projection} は平均と共分散しか使わず、分布の形を問わない。正規性は \ref{stat:gaussian-conditional} で初めて使い、そこで得られるのは「線形予測が条件付き期待値に一致し、条件付き分散が観測値によらない」ことである。共分散行列の正則性はどこでも仮定していない。正規方程式が常に解けること（\ref{stat:normal-equation-solvable}）が、その代わりをしている。
+
+**変形と一般化.** 無限個の観測 $(Y_{s})_{s\le t}$ による予測は、それらの張る閉部分空間への射影（\see{fa:orthogonal-decomposition}）として定義でき、定常過程ではウィーナーのフィルタの理論になる（\see{stat:page-autoregressive} の AR(1) の予測はその最も簡単な場合）。$P$ は $\Sigma$ の $\Sigma_{YY}$ に関する**シューア補行列**で、行列の言葉では $\Sigma$ のブロックの掃き出しにあたる。
+
+**高い視点から：射影の言葉でみる推定.** 条件付き期待値は $L^{2}(\sigma(Y))$ という大きな空間への射影、最良線形予測は $L(Y)$ という小さな空間への射影で、両者が一致するのは正規分布のときに限らないが、正規分布では必ず一致する。逐次更新の公式は、ヒルベルト空間のグラム–シュミットの直交化そのものである：新しいベクトル $Z$ を、すでにある部分空間に直交する成分 $\tilde Z$ と平行な成分に分け、直交成分の方向にだけ射影を足す。比喩で言えば、毎朝の新聞のうち、昨日までの報道から予想できた記事は読み飛ばし、本当に新しい記事（イノベーション）だけで世界の理解を書き直す作業である。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \ref[演習]{stat:sec-gcd-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

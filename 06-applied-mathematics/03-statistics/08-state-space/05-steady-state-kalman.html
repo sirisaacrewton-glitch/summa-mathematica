@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>可観測性と定常カルマンフィルタ | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/08-state-space/05-steady-state-kalman.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 可観測性と定常カルマンフィルタ {#stat:page-steady-state-kalman keywords="time-invariant linear state space model, Riccati map Phi(P) = A P A^T + Q - A P C^T (C P C^T + R)^{-1} C P A^T, variational characterization by completing the square, monotonicity, observability matrix, detectability, controllability, stabilizability (eigenvector test), observability bounds the Riccati iterates through an explicit estimator, discrete algebraic Riccati equation: existence, uniqueness of the positive semidefinite solution, stabilizing gain, convergence of the Riccati recursion from every initial covariance, steady-state Kalman filter, observable implies detectable, counterexamples, duality with linear quadratic control"}
+
+\ref{stat:kalman-filter} の誤差共分散 $P_{t\mid t-1}$ は、観測値によらず係数だけで決まる行列の漸化式（**リッカチ方程式**）に従う。係数が時刻によらないとき、この漸化式は収束するだろうか。収束すれば、利得 $K_{t}$ も一定の値に近づき、時刻によらない簡単なフィルタ（**定常カルマンフィルタ**）で十分になる。このページでは、状態が観測から復元できること（**可観測性**、あるいはより弱い**可検出性**）と、雑音が不安定な方向をすべて揺らすこと（**可安定性**）のもとで、リッカチ方程式の解が初期値によらず、**離散代数リッカチ方程式**のただ一つの半正定値解に収束し、その解が誤差の力学を安定にすることを完全に証明する。
+
+## 記法と定義の確認 {#stat:sec-ssk-notation}
+
+::: notation
+- モデルとフィルタは \ref{stat:linear-state-space-model}, \ref{stat:kalman-filter}。このページでは係数が時刻によらないとし、$A\in\mathbb{R}^{n\times n}$, $C\in\mathbb{R}^{p\times n}$, $Q\in\mathbb{R}^{n\times n}$（半正定値）、$R\in\mathbb{R}^{p\times p}$（**正定値**）とする。$Q=GG^{\top}$ となる $G\in\mathbb{R}^{n\times m}$ を一つ固定する（たとえば $G=Q^{1/2}$）。
+- $\mathcal{S}_{+}$ は $n\times n$ の半正定値な実対称行列の全体、$\preceq$ はレヴナーの順序。行列の列 $P_{t}\to P$ は成分ごとの収束。
+- $M\in\mathbb{R}^{n\times n}$ の**スペクトル半径** $\rho(M)$ は複素固有値の絶対値の最大値で、$\rho(M)<1$ と $M^{k}\to0$ の同値性と誤差の評価は \ref{num:stationary-convergence}、ノルムの取り方は \ref{num:spectral-radius-norm}。$v\in\mathbb{C}^{n}$ について $v^{*}$ は共役転置。
+- **選択公理**：このページの議論の中では使わない（複素固有値の存在は代数学の基本定理による）。
+:::
+
+## リッカチ写像 {#stat:sec-ssk-riccati-map}
+
+::: definition リッカチ写像と離散代数リッカチ方程式 {#stat:riccati-map keywords="Riccati map Phi(P) = A P A^T + Q - A P C^T F_P^{-1} C P A^T with F_P = C P C^T + R, gain K_P = A P C^T F_P^{-1}, Psi_K(P) = (A - K C) P (A - K C)^T + K R K^T + Q, discrete algebraic Riccati equation P = Phi(P)" index="リッカチ写像|りっかちしゃぞう, 離散リッカチ方程式|りさんりっかちほうていしき, 離散代数リッカチ方程式|りさんだいすうりっかちほうていしき" refname="リッカチ写像"}
+$P\in\mathcal{S}_{+}$ について $F_{P}\defeq CPC^{\top}+R$（$R$ が正定値なので正定値）、$K_{P}\defeq APC^{\top}F_{P}^{-1}$ とおき、
+$$
+\Phi(P)\defeq APA^{\top}+Q-APC^{\top}F_{P}^{-1}CPA^{\top}
+$$
+を**リッカチ写像**という。行列 $K\in\mathbb{R}^{n\times p}$ について $\Psi_{K}(P)\defeq(A-KC)P(A-KC)^{\top}+KRK^{\top}+Q$ とおく。方程式 $P=\Phi(P)$ を**離散代数リッカチ方程式**という。
+:::
+
+::: intuition
+カルマンフィルタの誤差共分散は、1 時刻ごとに「観測で減らし、状態の推移で運び、雑音で増やす」操作を受ける。リッカチ写像はこの 1 回分の操作で、離散代数リッカチ方程式の解は、この操作で変わらない釣り合いの誤差共分散である。$\Psi_{K}$ は、最適な利得の代わりに決まった利得 $K$ を使ったときの同じ操作である。
+:::
+
+::: lemma リッカチ写像の性質 {#stat:riccati-map-properties keywords="P_{t+1|t} = Phi(P_{t|t-1}) for the time-invariant Kalman filter; Psi_K(P) = Phi(P) + (K - K_P) F_P (K - K_P)^T, so Phi(P) <= Psi_K(P) with equality at K = K_P and Phi(P) >= Q; Psi_K and Phi are monotone in the Loewner order; Phi is continuous on positive semidefinite matrices" index="リッカチ写像の単調性|りっかちしゃぞうのたんちょうせい"}
+1. 係数が時刻によらない線形状態空間モデルでは、$F_{t}$ が正則で $P_{t+1\mid t}=\Phi(P_{t\mid t-1})$ である。
+2. $P\in\mathcal{S}_{+}$ と任意の $K$ について $\Psi_{K}(P)=\Phi(P)+(K-K_{P})F_{P}(K-K_{P})^{\top}$ である。とくに $\Phi(P)\preceq\Psi_{K}(P)$、$\Phi(P)=\Psi_{K_{P}}(P)\succeq Q$ で、$\Phi$ は $\mathcal{S}_{+}$ を $\mathcal{S}_{+}$ に写す。
+3. $P\preceq P'$ なら $\Psi_{K}(P)\preceq\Psi_{K}(P')$ かつ $\Phi(P)\preceq\Phi(P')$ である。
+4. $\Phi$ は $\mathcal{S}_{+}$ 上で連続である。
+:::
+
+::: proof
+**1.** \ref{stat:kalman-filter} から $F_{t}=CP_{t\mid t-1}C^{\top}+R=F_{P_{t\mid t-1}}$ は正定値で、$K_{t}=P_{t\mid t-1}C^{\top}F_{t}^{-1}$ とでき、$P_{t+1\mid t}=A(P_{t\mid t-1}-P_{t\mid t-1}C^{\top}F_{t}^{-1}CP_{t\mid t-1})A^{\top}+Q=\Phi(P_{t\mid t-1})$ である。
+
+**2.** $F\defeq F_{P}$ とおく。展開すると $(A-KC)P(A-KC)^{\top}+KRK^{\top}=APA^{\top}-KCPA^{\top}-APC^{\top}K^{\top}+KFK^{\top}$ である。一方 $FK_{P}^{\top}=CPA^{\top}$ と $K_{P}FK_{P}^{\top}=APC^{\top}F^{-1}CPA^{\top}$ から
+$$
+(K-K_{P})F(K-K_{P})^{\top}=KFK^{\top}-KCPA^{\top}-APC^{\top}K^{\top}+APC^{\top}F^{-1}CPA^{\top}
+$$
+で、二式の差をとると $\Psi_{K}(P)-(K-K_{P})F(K-K_{P})^{\top}=\Phi(P)$ を得る。$F$ は正定値なので第 2 項は半正定値で、$\Phi(P)\preceq\Psi_{K}(P)$ である。$K=K_{P}$ とすれば $\Phi(P)=\Psi_{K_{P}}(P)$ で、$\Psi_{K}(P)$ の最初の二項は半正定値なので $\succeq Q\succeq0$ である。
+
+**3.** $\Psi_{K}(P')-\Psi_{K}(P)=(A-KC)(P'-P)(A-KC)^{\top}$ は半正定値である。2 と合わせて $\Phi(P)\preceq\Psi_{K_{P'}}(P)\preceq\Psi_{K_{P'}}(P')=\Phi(P')$ となる。
+
+**4.** $P\mapsto F_{P}$ は連続で値は正則行列であり、逆行列は余因子行列を行列式で割ったものなので成分の有理式として連続である。$\Phi$ はこれらの和と積で書ける。
+:::
+
+::: lemma 定まった利得による反復 {#stat:lyapunov-series keywords="if rho(M) < 1 and S is symmetric, then Lambda = sum_{s >= 0} M^s S (M^s)^T converges, Lambda = M Lambda M^T + S, and M^t P_0 (M^t)^T + sum_{s < t} M^s S (M^s)^T -> Lambda for every P_0; hence Psi_K^t(P_0) -> Lambda_K if rho(A - KC) < 1" index="リャプノフ方程式（離散）|りゃぷのふほうていしきりさん"}
+$M\in\mathbb{R}^{n\times n}$ が $\rho(M)<1$ を満たし、$S$ が対称行列なら、級数 $\Lambda\defeq\sum_{s\ge0}M^{s}S(M^{s})^{\top}$ は（成分ごとに絶対）収束し、$\Lambda=M\Lambda M^{\top}+S$ であり、任意の対称行列 $P_{0}$ について
+$$
+M^{t}P_{0}(M^{t})^{\top}+\sum_{s<t}M^{s}S(M^{s})^{\top}\longrightarrow\Lambda\qquad(t\to\infty)
+$$
+が成り立つ。とくに $\rho(A-KC)<1$ なら、$M=A-KC$, $S=KRK^{\top}+Q$ について $\Psi_{K}^{t}(P_{0})$ は左辺に等しく、$\Lambda$ に収束する。
+:::
+
+::: proof
+**Step 1（冪の評価）.** 【主張：定数 $c$ と $r<1$ で、ユークリッドノルムの作用素ノルムについて $\norm{M^{k}}\le cr^{k}$】$\varepsilon>0$ を $r\defeq\rho(M)+\varepsilon<1$ ととると、\ref{num:stationary-convergence} の誤差の評価（$c=0$、$x_{k}=M^{k}x_{0}$、不動点 $0$ の場合）をユークリッドノルムで使うと、ある定数 $c$ ですべての $x$ について $\abs{M^{k}x}\le cr^{k}\abs x$ である。
+
+**Step 2（収束）.** 【主張：級数の収束と極限の式】行列 $B$ の成分は $\abs{B_{ij}}\le\norm B$ を満たすので、$M^{s}S(M^{s})^{\top}$ の成分は $\norm{M^{s}}^{2}\norm S\le c^{2}r^{2s}\norm S$ 以下で、級数は成分ごとに絶対収束する。同様に $M^{t}P_{0}(M^{t})^{\top}$ の成分は $c^{2}r^{2t}\norm{P_{0}}\to0$ で抑えられ、極限の式を得る。$M\Lambda M^{\top}+S=\sum_{s\ge1}M^{s}S(M^{s})^{\top}+S=\Lambda$ である。後半は、$\Psi_{K}(P)=MPM^{\top}+S$ なので $t$ についての帰納法で $\Psi_{K}^{t}(P_{0})$ が左辺に等しいことによる。
+:::
+
+::: lemma 半正定値行列の単調列 {#stat:psd-monotone-limit keywords="an increasing sequence of symmetric matrices bounded above in the Loewner order converges; if 0 <= S <= T then |S_ij| <= tr T" index="半正定値行列の単調収束|はんせいていちぎょうれつのたんちょうしゅうそく"}
+1. 対称行列の列が $P_{0}\preceq P_{1}\preceq\dots\preceq B$ を満たすなら、$P_{t}$ は収束し、極限 $P$ は $P_{t}\preceq P\preceq B$ を満たす。
+2. $0\preceq S\preceq T$ なら、すべての $i,j$ で $\abs{S_{ij}}\le\operatorname{tr}T$ である。
+:::
+
+::: proof
+**1.** 各 $x$ について $x^{\top}P_{t}x$ は増加し $x^{\top}Bx$ で抑えられるので収束する。$P_{t,ij}=\frac12\bigl((e_{i}+e_{j})^{\top}P_{t}(e_{i}+e_{j})-e_{i}^{\top}P_{t}e_{i}-e_{j}^{\top}P_{t}e_{j}\bigr)$ から成分ごとに収束する。不等式は $x^{\top}(\cdot)x$ の極限をとって得る。
+
+**2.** $S$ が半正定値なので、実数 $a,b$ について $a^{2}S_{ii}+2abS_{ij}+b^{2}S_{jj}=(ae_{i}+be_{j})^{\top}S(ae_{i}+be_{j})\ge0$ で、判別式から $S_{ij}^{2}\le S_{ii}S_{jj}$ である。よって $\abs{S_{ij}}\le\max(S_{ii},S_{jj})\le\operatorname{tr}S$（対角成分は非負）。$T-S$ も半正定値なので対角成分は非負で、$\operatorname{tr}S\le\operatorname{tr}T$ である。
+:::
+
+## 可観測性と可安定性 {#stat:sec-ssk-observability}
+
+::: definition 可観測性・可検出性・可制御性・可安定性 {#stat:observability keywords="(A, C) observable: the observability matrix [C; C A; ...; C A^{n-1}] has rank n; detectable: there is K with rho(A - K C) < 1; (A, G) controllable: [G, A G, ..., A^{n-1} G] has rank n; stabilizable in the eigenvector sense: no left eigenvector v^* A = lambda v^* with |lambda| >= 1 and v^* G = 0" index="可観測性|かかんそくせい, 可観測|かかんそく, 可観測行列|かかんそくぎょうれつ, 可検出性|かけんしゅつせい, 可制御性|かせいぎょせい, 可制御|かせいぎょ, 可安定性|かあんていせい" refname="可観測性と可安定性"}
+1. $(A,C)$ が**可観測**とは、**可観測行列** $\mathcal{O}\defeq\begin{pmatrix}C\\CA\\\vdots\\CA^{n-1}\end{pmatrix}\in\mathbb{R}^{pn\times n}$ の階数が $n$ であることをいう。
+2. $(A,C)$ が**可検出**とは、$\rho(A-KC)<1$ となる $K\in\mathbb{R}^{n\times p}$ が存在することをいう。
+3. $(A,G)$ が**可制御**とは、$\mathcal{C}\defeq(G,AG,\dots,A^{n-1}G)\in\mathbb{R}^{n\times nm}$ の階数が $n$ であることをいう。
+4. $(A,G)$ が**可安定**とは、$\abs\lambda\ge1$ となる $\lambda\in\mathbb{C}$ と $0\ne v\in\mathbb{C}^{n}$ で $v^{*}A=\lambda v^{*}$ かつ $v^{*}G=0$ となるものが存在しないことをいう。
+:::
+
+::: intuition
+可観測とは、雑音がなければ、$n$ 時刻分の観測から初期状態がただ一つに決まることである。可検出とは、観測で修正すれば推定誤差が減っていくようにできることである。可安定とは、放っておくと減らない（絶対値 $1$ 以上の固有値の）状態の方向が、どれもシステム雑音に揺らされていることである。
+:::
+
+::: remark 定義について {#stat:observability-remark}
+可観測性・可制御性は R. E. Kalman, "On the general theory of control systems", *Proceedings of the First IFAC Congress*（Moscow, 1960）, 491–502 や同じ題の論文 *IRE Transactions on Automatic Control* 4 (1959), no. 3 にさかのぼるとされる（書誌は書誌データベースの検索結果で 2026-12-23 確認。本文は見ておらず、定義の形は確かめていない）。制御理論では、可安定性はふつう「$\rho(A+GL)<1$ となる $L$ が存在すること」と定義され、それが 4 の固有ベクトルによる条件と同値であることが知られているが、ここでは証明せず、4 を定義として使う。$\mathcal{O}^{\top}=(C^{\top},A^{\top}C^{\top},\dots,(A^{\top})^{n-1}C^{\top})$ なので、$(A,C)$ が可観測であることは $(A^{\top},C^{\top})$ が可制御であることと同じである（**双対性**）。
+:::
+
+::: lemma 可制御なら可安定 {#stat:controllable-stabilizable keywords="if (A, G) is controllable then no left eigenvector of A is orthogonal to the columns of G; in particular (A, G) is stabilizable" index="可制御性と可安定性|かせいぎょせいとかあんていせい"}
+$(A,G)$ が可制御なら、$v^{*}A=\lambda v^{*}$ かつ $v^{*}G=0$ となる $0\ne v\in\mathbb{C}^{n}$, $\lambda\in\mathbb{C}$ は存在しない。とくに $(A,G)$ は可安定である。
+:::
+
+::: proof
+そのような $v,\lambda$ があるとすると、$v^{*}A^{k}G=\lambda^{k}v^{*}G=0$ なので $v^{*}\mathcal{C}=0$ である。$v=a+\mathrm{i}b$（$a,b\in\mathbb{R}^{n}$）と書くと、$\mathcal{C}$ は実行列なので $a^{\top}\mathcal{C}=0$, $b^{\top}\mathcal{C}=0$ で、$a,b$ の少なくとも一方は $0$ でない。それは $\mathcal{C}$ の行の非自明な 1 次関係を与え、階数が $n$ であることに反する。
+:::
+
+::: lemma 可観測ならリッカチの反復は有界 {#stat:riccati-bounded keywords="if (A, C) is observable, or detectable, then the iterates Phi^t(0) are bounded above in the Loewner order; for observability the bound comes from the explicit unbiased estimator A^n O^+ Y_{t-n:t-1} whose error is a fixed linear combination of 2n noise vectors" index="リッカチの反復の有界性|りっかちのはんぷくのゆうかいせい"}
+$(A,C)$ が可観測であるか可検出なら、すべての $t$ で $\Phi^{t}(0)\preceq B$ となる $B\in\mathcal{S}_{+}$ が存在する。
+:::
+
+::: proof
+**Step 1（可検出の場合）.** 【主張：$\Phi^{t}(0)\preceq\Lambda_{K}$】$\rho(A-KC)<1$ とし、$\Lambda_{K}$ を \ref{stat:lyapunov-series} の極限とする。帰納法で $\Phi^{t}(0)\preceq\Psi_{K}^{t}(0)$ を示す。$t=0$ では等号である。$\Phi^{t}(0)\preceq\Psi_{K}^{t}(0)$ なら、\ref{stat:riccati-map-properties.3} と \ref{stat:riccati-map-properties.2} から $\Phi^{t+1}(0)\preceq\Phi(\Psi_{K}^{t}(0))\preceq\Psi_{K}(\Psi_{K}^{t}(0))$ である。$\Psi_{K}^{t}(0)=\sum_{s<t}M^{s}S(M^{s})^{\top}$ は半正定値な項の部分和なので $\Lambda_{K}$ 以下である。
+
+**Step 2（可観測の場合：モデルによる表示）.** 【主張：$\Phi^{t}(0)$ は、$\Pi=0$ のモデルで $Y_{1:t}$ による $X_{t+1}$ の予測誤差共分散に等しい】\ref{stat:state-space-basic.4} から、係数 $A,C,Q,R$、$\mu=0$, $\Pi=0$ の線形ガウス状態空間モデルがとれる（$X_{1}=0$）。$P_{1\mid0}=0$ と \ref{stat:riccati-map-properties.1} から $P_{t+1\mid t}=\Phi^{t}(0)$ である。
+
+**Step 3（可観測の場合：推定量の構成）.** 【主張：$t\ge n$ なら $\Phi^{t}(0)\preceq B_{0}$（$B_{0}$ は $t$ によらない）】$u\defeq t+1-n\ge1$ とおく。状態方程式を代入すると、$k=0,\dots,n-1$ について
+$$
+Y_{u+k}=CA^{k}X_{u}+\sum_{j=0}^{k-1}CA^{k-1-j}W_{u+j}+V_{u+k},\qquad X_{t+1}=A^{n}X_{u}+\sum_{j=0}^{n-1}A^{n-1-j}W_{u+j}
+$$
+である。$\omega_{u}\defeq(W_{u},\dots,W_{u+n-1},V_{u},\dots,V_{u+n-1})$ とおくと、$t$ によらない行列 $\Gamma$, $\Delta$ で $Y_{u:t}=\mathcal{O}X_{u}+\Gamma\omega_{u}$, $X_{t+1}=A^{n}X_{u}+\Delta\omega_{u}$ と書ける。$\mathcal{O}$ の階数は $n$ なので $\mathcal{O}^{\top}\mathcal{O}$ は正則で（$\mathcal{O}^{\top}\mathcal{O}x=0$ なら $\abs{\mathcal{O}x}^{2}=0$）、$\mathcal{O}^{+}\defeq(\mathcal{O}^{\top}\mathcal{O})^{-1}\mathcal{O}^{\top}$ は $\mathcal{O}^{+}\mathcal{O}=I$ を満たす。$Z\defeq A^{n}\mathcal{O}^{+}Y_{u:t}$ は $Y_{1:t}$ の 1 次式で、
+$$
+X_{t+1}-Z=(\Delta-A^{n}\mathcal{O}^{+}\Gamma)\,\omega_{u}
+$$
+である。$\omega_{u}$ の成分ブロックは無相関で平均 $0$ なので、$\operatorname{Cov}(\omega_{u})=\operatorname{diag}(Q,\dots,Q,R,\dots,R)\defeq\Omega$ は $t$ によらず、$B_{0}\defeq(\Delta-A^{n}\mathcal{O}^{+}\Gamma)\Omega(\Delta-A^{n}\mathcal{O}^{+}\Gamma)^{\top}$ とおくと、\ref{stat:best-linear-predictor.3} から $\Phi^{t}(0)=P_{t+1\mid t}\preceq E[(X_{t+1}-Z)(X_{t+1}-Z)^{\top}]=B_{0}$ となる。
+
+**Step 4（結論）.** 【主張：$B\defeq B_{0}+\sum_{s<n}\Phi^{s}(0)$ がとれる】$t<n$ の $\Phi^{t}(0)$ は有限個の半正定値行列で、$B$ はそのどれよりも大きく（ほかの項は半正定値）、Step 3 の $B_{0}$ よりも大きい。
+:::
+
+## 離散代数リッカチ方程式の解と収束 {#stat:sec-ssk-convergence}
+
+::: theorem 定常カルマンフィルタ {#stat:riccati-convergence keywords="if R > 0, Q = G G^T, (A, C) is observable or detectable and (A, G) is stabilizable, then the discrete algebraic Riccati equation P = Phi(P) has a unique positive semidefinite solution P-bar, the gain K-bar = A P-bar C^T (C P-bar C^T + R)^{-1} is stabilizing (rho(A - K-bar C) < 1), and Phi^t(P_0) -> P-bar for every positive semidefinite P_0; hence the Kalman filter covariances and gains converge for every initial covariance Pi" index="定常カルマンフィルタ|ていじょうかるまんふぃるた, 定常カルマン利得|ていじょうかるまんりとく, リッカチ方程式の収束|りっかちほうていしきのしゅうそく, 安定化解|あんていかかい" refname="定常カルマンフィルタ"}
+$R$ を正定値、$Q=GG^{\top}$ とし、$(A,C)$ が可観測または可検出、$(A,G)$ が可安定とする。
+1. 離散代数リッカチ方程式 $P=\Phi(P)$ は、$\mathcal{S}_{+}$ の中にただ一つの解 $\bar P$ をもつ。
+2. $\bar K\defeq K_{\bar P}=A\bar PC^{\top}(C\bar PC^{\top}+R)^{-1}$ について $\rho(A-\bar KC)<1$ である。
+3. 任意の $P_{0}\in\mathcal{S}_{+}$ について $\Phi^{t}(P_{0})\to\bar P$ である。したがって、係数が時刻によらない線形状態空間モデルでは、どんな $\Pi$ についても $P_{t+1\mid t}\to\bar P$, $F_{t}\to C\bar PC^{\top}+R$, $P_{t\mid t-1}C^{\top}F_{t}^{-1}\to\bar PC^{\top}(C\bar PC^{\top}+R)^{-1}$, $P_{t\mid t}\to\bar P-\bar PC^{\top}(C\bar PC^{\top}+R)^{-1}C\bar P$ である。
+:::
+
+::: intuition
+状態が観測から読み取れ、不安定な方向がすべて雑音で揺らされているなら、カルマンフィルタの不確かさは、最初にどれだけ自信があったか（$\Pi$）に関係なく、ある一定の水準に落ち着く。その水準で使われる利得は、推定誤差を時間とともに確実に減衰させる。だから十分時間がたった後は、毎回同じ利得を使う簡単なフィルタで、最適なフィルタと同じ精度が得られる。
+:::
+
+::: proof
+$P_{t}^{0}\defeq\Phi^{t}(0)$ とおく。
+
+**Step 1（0 から出発した反復の収束）.** 【主張：$P_{t}^{0}$ は増加して収束し、極限 $\bar P\in\mathcal{S}_{+}$ は $\bar P=\Phi(\bar P)$ を満たす】\ref{stat:riccati-map-properties.2} から $P_{1}^{0}=\Phi(0)\succeq0=P_{0}^{0}$ である。$P_{t}^{0}\succeq P_{t-1}^{0}$ なら \ref{stat:riccati-map-properties.3} から $P_{t+1}^{0}\succeq P_{t}^{0}$ で、帰納法から増加列である。\ref{stat:riccati-bounded} から上に有界なので、\ref{stat:psd-monotone-limit.1} から極限 $\bar P\succeq0$ をもつ。$P_{t+1}^{0}=\Phi(P_{t}^{0})$ で $t\to\infty$ とし、\ref{stat:riccati-map-properties.4} の連続性から $\bar P=\Phi(\bar P)$ である。
+
+**Step 2（安定化）.** 【主張：$M\defeq A-\bar KC$ について $\rho(M)<1$】$\rho(M)\ge1$ と仮定し、$M^{\top}v=\lambda v$, $\abs\lambda\ge1$, $0\ne v\in\mathbb{C}^{n}$ をとる（$M$ と $M^{\top}$ の固有値は同じ）。このとき $v^{*}M=\bar\lambda v^{*}$ である。\ref{stat:riccati-map-properties.2} から $\bar P=\Phi(\bar P)=\Psi_{\bar K}(\bar P)=M\bar PM^{\top}+\bar KR\bar K^{\top}+GG^{\top}$ で、左から $v^{*}$、右から $v$ を掛けると
+$$
+(1-\abs\lambda^{2})\,v^{*}\bar Pv=v^{*}\bar KR\bar K^{\top}v+\abs{G^{\top}v}^{2}
+$$
+となる。左辺は $\le0$（$v^{*}\bar Pv\ge0$）、右辺は $\ge0$ なので両辺は $0$ で、$R$ の正定値性から $\bar K^{\top}v=0$、また $G^{\top}v=0$ である。すると $A^{\top}v=M^{\top}v+C^{\top}\bar K^{\top}v=\lambda v$ で、共役転置をとると $v^{*}A=\bar\lambda v^{*}$, $v^{*}G=(G^{\top}v)^{*}=0$ となる。$\abs{\bar\lambda}\ge1$ なので、これは $(A,G)$ の可安定性に反する。
+
+**Step 3（任意の初期値からの収束）.** 【主張：$\Phi^{t}(P_{0})\to\bar P$】帰納法と \ref{stat:riccati-map-properties.3} から $P_{t}^{0}\preceq\Phi^{t}(P_{0})$ である（$0\preceq P_{0}$ から始める）。また \ref{stat:riccati-bounded} の証明の Step 1 と同じ帰納法で $\Phi^{t}(P_{0})\preceq\Psi_{\bar K}^{t}(P_{0})$ である。Step 2 と \ref{stat:lyapunov-series} から $\Psi_{\bar K}^{t}(P_{0})\to\Lambda_{\bar K}$ で、$\bar P=\Psi_{\bar K}(\bar P)$ を $\bar P$ から反復すると $\bar P=\Psi_{\bar K}^{t}(\bar P)\to\Lambda_{\bar K}$ なので、$\Lambda_{\bar K}=\bar P$ である。よって
+$$
+0\preceq\Phi^{t}(P_{0})-P_{t}^{0}\preceq\Psi_{\bar K}^{t}(P_{0})-P_{t}^{0}
+$$
+で、右辺は $\bar P-\bar P=0$ に収束する。\ref{stat:psd-monotone-limit.2} から左辺の成分は右辺の跡で抑えられて $0$ に収束し、$\Phi^{t}(P_{0})\to\bar P$ を得る。
+
+**Step 4（一意性と 3 の後半）.** 【主張：解の一意性とフィルタの量の収束】$P'\in\mathcal{S}_{+}$ が $P'=\Phi(P')$ を満たせば、$P'=\Phi^{t}(P')\to\bar P$ なので $P'=\bar P$ である。モデルについては、\ref{stat:riccati-map-properties.1} から $P_{t+1\mid t}=\Phi^{t}(\Pi)$ で、Step 3 を $P_{0}=\Pi$ に当てはめる。$F_{t}$, 利得, $P_{t\mid t}$ は $P_{t\mid t-1}$ の連続関数なので（\ref{stat:riccati-map-properties.4} の証明と同じく逆行列の連続性）、それぞれの極限に収束する。
+
+::: hypcheck
+- **$R$ の正定値性**：$F_{P}$ の正則性（リッカチ写像の定義と連続性）と、Step 2 で $\bar K^{\top}v=0$ を導くことに使った。
+- **可観測性・可検出性**：Step 1 で反復の有界性（\ref{stat:riccati-bounded}）に使った。外すと発散しうる：$n=p=1$, $A=2$, $C=0$, $Q=1$ では $\Phi(P)=4P+1$ で $\Phi^{t}(0)\to\infty$（\ref{stat:riccati-counterexamples.3}）。
+- **可安定性**：Step 2 だけで使った。外すと $\bar P$ は存在しても安定化せず、解が一意でなくなることもある（\ref{stat:riccati-counterexamples.1}・\ref{stat:riccati-counterexamples.2}）。
+- **正規性**：使わない。リッカチ写像は係数だけの行列の写像で、モデルは \ref{stat:riccati-bounded} の Step 2 で反復を予測誤差共分散として読むためだけに使った。
+:::
+:::
+
+::: example 仮定を外した例 {#stat:riccati-counterexamples keywords="scalar examples with C = 1, R = r: A = 1, Q = 0 gives P-bar = 0 with A - K-bar C = 1 (not stabilizing); A = 2, Q = 0 gives two solutions 0 and 3r, Phi^t(P_0) -> 3r for P_0 > 0; A = 2, C = 0, Q = 1 diverges" index="リッカチ方程式の反例|りっかちほうていしきのはんれい"}
+$n=p=1$, $R=r>0$ とする。
+1. $A=1$, $C=1$, $Q=0$（$G=0$ で可安定でない）。$\Phi(P)=\frac{Pr}{P+r}$ で、$\frac1{\Phi(P)}=\frac1P+\frac1r$ なので、$P_{0}>0$ から $\Phi^{t}(P_{0})=\bigl(\frac1{P_{0}}+\frac tr\bigr)^{-1}\to0$ である。解は $\bar P=0$ だけだが、$\bar K=0$ で $A-\bar KC=1$ となり、安定化しない。定数を観測し続けると不確かさは $0$ に近づくが、その速さは $1/t$ で指数的でない。
+2. $A=2$, $C=1$, $Q=0$。$\Phi(P)=\frac{4Pr}{P+r}$ の不動点は $0$ と $3r$ の二つで、$\mathcal{S}_{+}$ の解は一意でない。$P_{0}>0$ なら $x_{t}\defeq1/\Phi^{t}(P_{0})$ は $x_{t+1}=\frac{x_{t}}4+\frac1{4r}$ を満たすので $x_{t}\to\frac1{3r}$、すなわち $\Phi^{t}(P_{0})\to3r$ で、$P_{0}=0$ からは $0$ に留まる。$\bar P=3r$ の利得では $A-\bar KC=2-\frac{2\cdot3r}{4r}=\frac12$ で安定化するが、$\bar P=0$ では $A-\bar KC=2$ である。
+3. $A=2$, $C=0$, $Q=1$（可検出でない）。$\Phi(P)=4P+1$ で、$\Phi^{t}(0)=\frac{4^{t}-1}{3}\to\infty$ である。
+:::
+
+::: corollary 可観測なら可検出 {#stat:observable-detectable keywords="if (A, C) is observable then there is K with rho(A - K C) < 1: apply the steady-state Kalman filter theorem with Q = I, R = I" index="可観測性と可検出性|かかんそくせいとかけんしゅつせい"}
+$(A,C)$ が可観測なら可検出である。
+:::
+
+::: proof
+$Q=G=I$, $R=I$ として \ref{stat:riccati-convergence} を使う。$v^{*}I=v^{*}\ne0$ なので $(A,I)$ は可安定である。\ref{stat:riccati-convergence.2} の $\bar K$ が $\rho(A-\bar KC)<1$ を満たす。
+:::
+
+::: proposition 定常利得によるフィルタ {#stat:steady-state-filter keywords="the time-invariant filter xi_{t+1} = A xi_t + K-bar (Y_t - C xi_t), xi_1 = mu, has error epsilon_t = X_t - xi_t with mean 0 and covariance Psi_{K-bar}^{t-1}(Pi), which converges to P-bar; the steady-state filter is asymptotically as accurate as the Kalman filter" index="定常利得のフィルタ|ていじょうりとくのふぃるた"}
+\ref{stat:riccati-convergence} の仮定のもとで、係数が時刻によらない線形状態空間モデルについて $\xi_{1}\defeq\mu$, $\xi_{t+1}\defeq A\xi_{t}+\bar K(Y_{t}-C\xi_{t})$ とおく。誤差 $\varepsilon_{t}\defeq X_{t}-\xi_{t}$ は平均 $0$ で、$E[\varepsilon_{t}\varepsilon_{t}^{\top}]=\Psi_{\bar K}^{t-1}(\Pi)\to\bar P$ である。
+:::
+
+::: proof
+$\varepsilon_{t+1}=(A-\bar KC)\varepsilon_{t}+W_{t}-\bar KV_{t}$ である。$\varepsilon_{t}$ は $X_{t}$ と $Y_{1:t-1}$ の 1 次式なので、\ref{stat:state-space-basic.2} から $W_{t}$, $V_{t}$ と無相関で、$W_{t}$ と $V_{t}$ も無相関である。$E[\varepsilon_{1}]=0$ から帰納法で平均は $0$ で、展開すると $E[\varepsilon_{t+1}\varepsilon_{t+1}^{\top}]=\Psi_{\bar K}(E[\varepsilon_{t}\varepsilon_{t}^{\top}])$ となる。$E[\varepsilon_{1}\varepsilon_{1}^{\top}]=\Pi$ なので主張の式が従い、収束は \ref{stat:riccati-convergence} の証明の Step 3（$\Psi_{\bar K}^{t}(P_{0})\to\bar P$）による。
+:::
+
+::: example ローカルレベルモデルの定常フィルタ {#stat:local-level-steady keywords="local level model with q, r > 0: observable and controllable, p_t -> p-bar = (q + sqrt(q^2 + 4 q r))/2, steady gain p-bar/(p-bar + r), error dynamics factor r/(p-bar + r) in (0, 1)" index="ローカルレベルモデルの定常利得|ろーかるれべるもでるのていじょうりとく"}
+ローカルレベルモデル（$A=C=1$, $Q=q>0$, $R=r>0$）は、$\mathcal{O}=(1)$ から可観測、$G=\sqrt q\ne0$ から可制御で、\ref{stat:controllable-stabilizable} から可安定である。\ref{stat:riccati-convergence} から、どんな初期分散からでも $p_{t}=P_{t\mid t-1}$ は \ref{stat:local-level-filter} の $\bar p=\frac{q+\sqrt{q^{2}+4qr}}{2}$ に収束し、定常利得は $\frac{\bar p}{\bar p+r}$、誤差の減衰率は $A-\bar KC=1-\frac{\bar p}{\bar p+r}=\frac{r}{\bar p+r}\in(0,1)$ である。定常フィルタは、重み一定の指数平滑である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 正規性はどこでも使わず、モデルは反復の有界性の証明で予測誤差共分散を経由するためだけに使った。可観測と可検出は、反復の上界を与えるという同じ役割を果たす（可観測なら推定量を具体的に作り、可検出なら決まった利得の誤差で抑える）。$Q$ の分解 $Q=GG^{\top}$ の選び方は結論に影響しない（可安定性は $v^{*}G=0\iff v^{*}Q v=0$ で決まる）。
+
+**変形と一般化.** 可検出性と可安定性の仮定は、その後の研究で弱められている。たとえば C. E. de Souza, M. R. Gevers, G. C. Goodwin, "Riccati equations in optimal filtering of nonstabilizable systems having singular state transition matrices", *IEEE Transactions on Automatic Control* 31 (1986), no. 9, 831–838 は、可安定性を仮定せず、状態推移行列が特異でもよい場合のリッカチ差分方程式の収束を、必要十分条件の形で扱う（書誌と要旨を 2026-12-23 に確認。定理の正確な形は確かめていない）。\ref{stat:riccati-counterexamples.2} はその種の状況（不安定な方向に雑音がない）の最も簡単な例で、初期値 $P_{0}>0$ なら安定化解に収束する。標準的な教科書として B. D. O. Anderson, J. B. Moore, *Optimal Filtering*（Prentice-Hall, 1979）がある（書誌と、時不変フィルタの章を含む目次の概要を図書館目録で 2026-12-23 に確認。章番号と定理の形は確認していない）。
+
+**双対性.** 離散時間の線形二次制御 $x_{t+1}=\tilde Ax_{t}+\tilde Bu_{t}$、費用 $\sum(x_{t}^{\top}\tilde Qx_{t}+u_{t}^{\top}\tilde Ru_{t})$ の価値関数の行列は $P\mapsto\tilde A^{\top}P\tilde A+\tilde Q-\tilde A^{\top}P\tilde B(\tilde R+\tilde B^{\top}P\tilde B)^{-1}\tilde B^{\top}P\tilde A$ の反復で得られ、$\tilde A=A^{\top}$, $\tilde B=C^{\top}$, $\tilde Q=Q$, $\tilde R=R$ と置けば、これは $\Phi$ そのものである。フィルタの時刻の前向きの反復が、制御の後ろ向きの反復（\see{opt:backward-induction}）に対応し、可観測性は可制御性に、可安定性は費用の重みが不安定な方向を見張っていること（可検出性）に入れ替わる。連続時間のリッカチ微分方程式は \see{opt:riccati-equation}。
+
+**高い視点から：縮小する不確かさの釣り合い.** リッカチ写像は、半正定値行列の錐の上の単調な写像で、0 から出発した反復が下から、決まった利得による反復が上から、同じ不動点を挟み込む。挟み込みが閉じる（上下の極限が一致する）ことが安定化の条件で、そこで可安定性が効く。比喩で言えば、霧の中の船の位置の不確かさが、波（雑音）で毎回少し広がり、灯台の観測で毎回少し縮み、やがて広がりと縮みが釣り合う大きさに落ち着く。灯台から見えない方向（可観測でない方向）が不安定なら不確かさは際限なく広がり、波の来ない不安定な方向（可安定でない方向）があれば、釣り合いの位置が一つに決まらない。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \ref[演習]{stat:sec-ssk-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

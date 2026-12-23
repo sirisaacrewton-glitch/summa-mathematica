@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>線形状態空間モデルとカルマンフィルタ | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/08-state-space/02-kalman-filter.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 線形状態空間モデルとカルマンフィルタ {#stat:page-kalman-filter keywords="linear state space model X_{t+1} = A_t X_t + W_t, Y_t = C_t X_t + V_t with uncorrelated noises, linear Gaussian state space model, joint normality of states and observations, local level model, AR(p) in companion form, constant velocity tracking model, Kalman filter recursions derived by sequential projection: prediction, innovation e_t, innovation covariance F_t = C P C^T + R, Kalman gain, update, error covariance recursion, innovations are uncorrelated and span the same space, independent N(0, F_t) in the Gaussian case, conditional distribution of the state given the observations is normal with the Kalman mean and covariance, recursive least squares, applications: Apollo navigation, GNSS positioning"}
+
+観測できない「状態」$X_{t}$ が線形な規則で時間とともに動き、それを雑音まじりに線形に観測した $Y_{t}$ だけが得られる、という枠組みを**状態空間モデル**という。位置と速度を状態とする移動体の追跡、潜在的な水準を状態とする経済の時系列、自己回帰モデルなど、多くの模型がこの形に書ける。このページでは、観測 $Y_{1},\dots,Y_{t}$ による状態 $X_{t}$ の最良線形予測を、時刻ごとに前の結果を更新するだけで計算する**カルマンフィルタ**を、前のページの \ref{stat:sequential-projection} から導く。その過程で現れる予測誤差（**イノベーション**）が互いに無相関であることを示し、正規分布のモデルでは、フィルタの出力が状態の条件付き分布そのもの（平均と共分散）であることを証明する。
+
+## 記法と定義の確認 {#stat:sec-kf-notation}
+
+::: notation
+- 記号 $\widehat{E}[\,\cdot\mid\cdot\,]$ の定義と性質は \ref{stat:best-linear-predictor-def}, \ref{stat:best-linear-predictor}、更新の公式は \ref{stat:sequential-projection}、正規分布の条件付き分布は \ref{stat:gaussian-conditional}、無相関な正規ブロックの独立性は \ref{stat:gaussian-uncorrelated-independent}。$\preceq$ はレヴナーの順序。
+- 時刻は $t=1,2,\dots$。$Y_{1:t}$ は $Y_{1},\dots,Y_{t}$ を縦に並べたベクトルで、$Y_{1:0}$ は空とする（$L(Y_{1:0})$ は定数の全体で、$\widehat{E}[X\mid Y_{1:0}]=E[X]$）。$\mathcal{L}_{t}\defeq L(Y_{1:t})$ と書く。
+- 2 乗可積分な確率ベクトル $U,V$ について「$U$ と $V$ が無相関」とは $\Sigma_{UV}=0$ のことで、平均 $0$ の $U$ については「$U$ の各成分が $V$ の各成分と直交する」と同じである。
+- 弱定常過程と AR(1) モデルは \ref{stat:weakly-stationary}, \ref{stat:ar1-stationary-solution}。
+- **選択公理**：このページの議論の中では使わない。正規分布のモデルの存在に使う独立な確率変数の列の存在（\ref{prb:independent-sequence-existence}）は可算選択公理に依存する。
+:::
+
+## 状態空間モデル {#stat:sec-kf-model}
+
+::: definition 線形状態空間モデル {#stat:linear-state-space-model keywords="linear state space model: state equation X_{t+1} = A_t X_t + W_t, observation equation Y_t = C_t X_t + V_t; X_1 with mean mu and covariance Pi; W_t mean 0 covariance Q_t, V_t mean 0 covariance R_t; X_1, W_1, W_2, ..., V_1, V_2, ... pairwise uncorrelated; linear Gaussian state space model when they are independent and normal" index="状態空間モデル|じょうたいくうかんもでる, 線形状態空間モデル|せんけいじょうたいくうかんもでる, 線形ガウス状態空間モデル|せんけいがうすじょうたいくうかんもでる, 状態方程式|じょうたいほうていしき, 観測方程式|かんそくほうていしき, システム雑音|しすてむざつおん, 観測雑音|かんそくざつおん" refname="線形状態空間モデル"}
+$n,p\ge1$ とし、確定した行列 $A_{t}\in\mathbb{R}^{n\times n}$, $C_{t}\in\mathbb{R}^{p\times n}$、半正定値な対称行列 $Q_{t}\in\mathbb{R}^{n\times n}$, $R_{t}\in\mathbb{R}^{p\times p}$, $\Pi\in\mathbb{R}^{n\times n}$ とベクトル $\mu\in\mathbb{R}^{n}$ が与えられているとする。2 乗可積分な確率ベクトル $X_{1}$, $W_{1},W_{2},\dots$（$\mathbb{R}^{n}$ に値をとる）、$V_{1},V_{2},\dots$（$\mathbb{R}^{p}$ に値をとる）が
+1. $E[X_{1}]=\mu$, $\operatorname{Cov}(X_{1})=\Pi$, $E[W_{t}]=0$, $\operatorname{Cov}(W_{t})=Q_{t}$, $E[V_{t}]=0$, $\operatorname{Cov}(V_{t})=R_{t}$、
+2. $X_{1},W_{1},W_{2},\dots,V_{1},V_{2},\dots$ のどの二つも無相関
+
+を満たすとき、
+$$
+X_{t+1}=A_{t}X_{t}+W_{t},\qquad Y_{t}=C_{t}X_{t}+V_{t}\qquad(t\ge1)
+$$
+で定まる $(X_{t},Y_{t})_{t\ge1}$ を**線形状態空間モデル**という。$X_{t}$ を**状態**、$Y_{t}$ を**観測**、第 1 式を**状態方程式**、第 2 式を**観測方程式**、$W_{t}$ を**システム雑音**、$V_{t}$ を**観測雑音**という。さらに $X_{1},W_{1},W_{2},\dots,V_{1},V_{2},\dots$ が独立で、それぞれ正規分布に従うとき、**線形ガウス状態空間モデル**という。
+:::
+
+::: intuition
+目に見えない量（状態）が「前の値の 1 次式 ＋ 揺らぎ」で動き、目に見える量（観測）は「状態の 1 次式 ＋ 測定誤差」である。揺らぎと測定誤差はどれも互いに相関せず、初期状態とも相関しない。
+:::
+
+::: example 状態空間モデルの例 {#stat:state-space-examples keywords="local level model (random walk plus noise), AR(p) in companion form with R = 0, constant velocity model for tracking with A = [[1, Delta], [0, 1]] and C = [1, 0], regression with constant coefficients A = I, Q = 0" index="ローカルレベルモデル|ろーかるれべるもでる, 等速度モデル|とうそくどもでる, コンパニオン形式|こんぱにおんけいしき"}
+1. **ローカルレベルモデル**：$n=p=1$, $A_{t}=C_{t}=1$, $Q_{t}=q$, $R_{t}=r$。水準 $X_{t}$ はランダムウォークで動き、それに測定誤差が加わったものを観測する。
+2. **自己回帰モデル**：$Z_{t}=\varphi_{1}Z_{t-1}+\dots+\varphi_{n}Z_{t-n}+\varepsilon_{t}$ は、$X_{t}\defeq(Z_{t},Z_{t-1},\dots,Z_{t-n+1})^{\top}$, 
+   $$
+   A=\begin{pmatrix}\varphi_{1}&\varphi_{2}&\cdots&\varphi_{n}\\1&0&\cdots&0\\&\ddots&\ddots&\vdots\\0&\cdots&1&0\end{pmatrix},\qquad W_{t}=(\varepsilon_{t+1},0,\dots,0)^{\top}
+   $$
+   と $C=(1,0,\dots,0)$, $R=0$ で状態空間モデルになる（$n=1$ が \ref{stat:ar1-stationary-solution} の AR(1)）。
+3. **等速度モデル**：時間間隔 $\Delta$ で位置 $x$ と速度 $v$ を状態とし、$A=\begin{pmatrix}1&\Delta\\0&1\end{pmatrix}$、$C=(1,0)$ とする。位置だけを雑音つきで観測し、速度の変化をシステム雑音で表す。
+4. **定数の回帰係数**：$A_{t}=I$, $Q_{t}=0$ なら $X_{t}=X_{1}$ は時刻によらず、$Y_{t}=C_{t}X_{1}+V_{t}$ は説明変数 $C_{t}$ をもつ線形回帰で、$X_{1}$ がその係数である。
+:::
+
+::: proposition 状態空間モデルの基本性質 {#stat:state-space-basic keywords="X_t is an affine function of X_1, W_1, ..., W_{t-1}; Y_t of X_1, W_1, ..., W_{t-1}, V_t; W_t is uncorrelated with X_1, ..., X_t and Y_1, ..., Y_t; V_t is uncorrelated with all X_s and with Y_s for s != t; in the linear Gaussian model (X_1, ..., X_T, Y_1, ..., Y_T) is jointly normal; the linear Gaussian model exists for any parameters" index="状態空間モデルの基本性質|じょうたいくうかんもでるのきほんせいしつ"}
+\ref{stat:linear-state-space-model} の状況で次が成り立つ。
+1. $X_{t}=A_{t-1}\cdots A_{1}X_{1}+\sum_{s=1}^{t-1}A_{t-1}\cdots A_{s+1}W_{s}$ で、$Y_{t}=C_{t}X_{t}+V_{t}$ は $X_{1},W_{1},\dots,W_{t-1},V_{t}$ の 1 次式である（空の積は $I$）。
+2. $W_{t}$ は $X_{1},\dots,X_{t}$, $Y_{1},\dots,Y_{t}$ のどれとも無相関である。$V_{t}$ はすべての $X_{s}$ と、$s\ne t$ のすべての $Y_{s}$ と無相関である。とくに $W_{t}$ の成分は $\mathcal{L}_{t}$ と、$V_{t}$ の成分は $\mathcal{L}_{t-1}$ と直交する。
+3. 線形ガウス状態空間モデルでは、各 $T$ について $(X_{1},\dots,X_{T},Y_{1},\dots,Y_{T})$ は正規分布に従う。
+4. 任意の係数について、線形ガウス状態空間モデルは存在する。
+:::
+
+::: proof
+**1.** 状態方程式を $t$ について帰納的に代入すればよい。
+
+**2.** 1 から、$X_{s}$（$s\le t$）と $Y_{s}$（$s\le t$）は $X_{1},W_{1},\dots,W_{t-1},V_{1},\dots,V_{t}$ の 1 次式（定数項を含む）で、これらはどれも $W_{t}$ と無相関である。共分散は双線形で定数項に影響されないので、$W_{t}$ はそれらと無相関である。$V_{t}$ についても、$X_{s}$ は $X_{1}$ と $W$ たちの 1 次式で、$Y_{s}$（$s\ne t$）はそれに $V_{s}$ を加えたものなので同じである。平均 $0$ の確率変数と無相関であることは直交と同じなので、後半が従う。
+
+**3.** $\xi\defeq(X_{1},W_{1},\dots,W_{T-1},V_{1},\dots,V_{T})$ の成分ブロックは独立な正規ベクトルなので、$\xi$ の特性関数は各ブロックの特性関数の積（\ref{prb:independence-criteria.3} を複素数値の有界関数に当てはめたもの）で、それはブロック対角の共分散行列をもつ正規分布の特性関数である。\ref{prb:multivariate-uniqueness.2} から $\xi$ は正規分布に従い、1 から求めるベクトルは $\xi$ の線形像に定数を足したものなので、\ref{prb:multivariate-normal-properties.2} から正規分布に従う。
+
+**4.** \ref{prb:independent-sequence-existence} から独立な $N(0,1)$ の列がとれる。それを $n$ 個または $p$ 個ずつに区切ったベクトル $Z_{0},Z_{1},\dots$ と $Z'_{1},Z'_{2},\dots$ について、$X_{1}\defeq\mu+\Pi^{1/2}Z_{0}$, $W_{t}\defeq Q_{t}^{1/2}Z_{t}$, $V_{t}\defeq R_{t}^{1/2}Z'_{t}$ とおけばよい（$S^{1/2}$ はスペクトル定理による半正定値の平方根。\ref{prb:multivariate-normal-properties.1} の証明と同じく、それぞれ所定の正規分布に従う。独立性は互いに素な成分の関数であることによる、\ref{prb:independence-criteria.2}）。
+:::
+
+## カルマンフィルタ {#stat:sec-kf-filter}
+
+以下、線形状態空間モデルについて
+$$
+\hat x_{t\mid s}\defeq\widehat{E}[X_{t}\mid Y_{1:s}],\qquad P_{t\mid s}\defeq E\bigl[(X_{t}-\hat x_{t\mid s})(X_{t}-\hat x_{t\mid s})^{\top}\bigr]
+$$
+と書く。$\hat x_{t\mid t-1}$ を**一期先予測**、$\hat x_{t\mid t}$ を**フィルタ推定**という。
+
+::: definition イノベーション {#stat:innovation keywords="innovation e_t = Y_t - hat E[Y_t | Y_{1:t-1}], the one-step prediction error of the observation, innovation covariance F_t = Cov(e_t)" index="イノベーション|いのべーしょん, 一期先予測誤差|いっきさきよそくごさ, イノベーション共分散|いのべーしょんきょうぶんさん" refname="イノベーション"}
+$e_{t}\defeq Y_{t}-\widehat{E}[Y_{t}\mid Y_{1:t-1}]$ を時刻 $t$ の**イノベーション**（一期先予測誤差）、$F_{t}\defeq E[e_{t}e_{t}^{\top}]$ を**イノベーション共分散**という。
+:::
+
+::: intuition
+イノベーションは、それまでの観測から予想した値と、実際の観測との食い違いである。そこには、それまでの観測からは予想できなかった新しい情報だけが含まれている。
+:::
+
+::: theorem カルマンフィルタ {#stat:kalman-filter keywords="Kalman filter: hat x_{1|0} = mu, P_{1|0} = Pi; e_t = Y_t - C_t hat x_{t|t-1}, F_t = C_t P_{t|t-1} C_t^T + R_t; gain K_t with K_t F_t = P_{t|t-1} C_t^T (K_t = P C^T F^{-1} if F is invertible); update hat x_{t|t} = hat x_{t|t-1} + K_t e_t, P_{t|t} = P_{t|t-1} - K_t F_t K_t^T; prediction hat x_{t+1|t} = A_t hat x_{t|t}, P_{t+1|t} = A_t P_{t|t} A_t^T + Q_t; the covariances do not depend on the data" index="カルマンフィルタ|かるまんふぃるた, カルマン利得|かるまんりとく, フィルタ推定|ふぃるたすいてい, 一期先予測|いっきさきよそく" refname="カルマンフィルタ"}
+\ref{stat:linear-state-space-model} について、$\hat x_{1\mid0}=\mu$, $P_{1\mid0}=\Pi$ であり、各 $t\ge1$ で次が成り立つ。
+1. （観測の予測）$\widehat{E}[Y_{t}\mid Y_{1:t-1}]=C_{t}\hat x_{t\mid t-1}$、したがって $e_{t}=Y_{t}-C_{t}\hat x_{t\mid t-1}$ で、
+   $$
+   F_{t}=C_{t}P_{t\mid t-1}C_{t}^{\top}+R_{t}
+   $$
+   である。
+2. （更新）$K_{t}F_{t}=P_{t\mid t-1}C_{t}^{\top}$ を満たす行列 $K_{t}$ が存在し（**カルマン利得**。$F_{t}$ が正則なら $K_{t}=P_{t\mid t-1}C_{t}^{\top}F_{t}^{-1}$）、そのような任意の $K_{t}$ について
+   $$
+   \hat x_{t\mid t}=\hat x_{t\mid t-1}+K_{t}e_{t},\qquad P_{t\mid t}=P_{t\mid t-1}-K_{t}F_{t}K_{t}^{\top}
+   $$
+   である。
+3. （状態の予測）$\hat x_{t+1\mid t}=A_{t}\hat x_{t\mid t}$, $P_{t+1\mid t}=A_{t}P_{t\mid t}A_{t}^{\top}+Q_{t}$ である。
+
+とくに $P_{t\mid t-1}$, $P_{t\mid t}$, $F_{t}$, $K_{t}$ は観測値によらず、係数行列だけから前もって計算できる。
+:::
+
+::: intuition
+フィルタは「予測」と「修正」の繰り返しである。今の推定を状態方程式で 1 歩進めて次の状態を予測し（誤差は $A$ で運ばれ、雑音 $Q$ の分だけ増える）、観測が来たら、予想との食い違い $e_{t}$ に利得 $K_{t}$ を掛けて推定を修正する（誤差は修正の分だけ減る）。利得は「予測の不確かさ」と「観測の不確かさ」の比で決まる。
+:::
+
+::: proof
+$\tilde x_{t\mid s}\defeq X_{t}-\hat x_{t\mid s}$ とおく。$t=1$ の初期値は $\mathcal{L}_{0}$ が定数の全体であることから（\ref{stat:best-linear-predictor.1} で $Y$ を空にした場合：$\hat x_{1\mid0}=E[X_{1}]$, $P_{1\mid0}=\operatorname{Cov}(X_{1})$）。以下、$t\ge1$ を固定し、$\hat x_{t\mid t-1}$, $P_{t\mid t-1}$ が与えられているとして 1〜3 を示す。
+
+**Step 1（1：観測の予測）.** 【主張：$\widehat{E}[Y_{t}\mid Y_{1:t-1}]=C_{t}\hat x_{t\mid t-1}$ と $F_{t}$ の式】線形性（\ref{stat:best-linear-predictor.4}）から $\widehat{E}[Y_{t}\mid Y_{1:t-1}]=C_{t}\hat x_{t\mid t-1}+\widehat{E}[V_{t}\mid Y_{1:t-1}]$ である。$V_{t}$ は平均 $0$ で、\ref{stat:state-space-basic.2} からその成分は $\mathcal{L}_{t-1}$ と直交するので、$0$ が定義の二条件を満たし、$\widehat{E}[V_{t}\mid Y_{1:t-1}]=0$ である。よって $e_{t}=C_{t}\tilde x_{t\mid t-1}+V_{t}$ となる。$\tilde x_{t\mid t-1}$ は $X_{t}$ と $\mathcal{L}_{t-1}$ の元の 1 次式なので、\ref{stat:state-space-basic.2} から $V_{t}$ と無相関で、$E[\tilde x_{t\mid t-1}]=0$ である。展開すると交差項が消え、$F_{t}=C_{t}P_{t\mid t-1}C_{t}^{\top}+R_{t}$ を得る。
+
+**Step 2（2：更新）.** 【主張：更新の式】\ref{stat:sequential-projection} を、$Y\leftarrow Y_{1:t-1}$, $Z\leftarrow Y_{t}$, $X\leftarrow X_{t}$ として使う。このとき $\tilde Z=e_{t}$, $F=F_{t}$ で、
+$$
+S=E[\tilde x_{t\mid t-1}e_{t}^{\top}]=E[\tilde x_{t\mid t-1}\tilde x_{t\mid t-1}^{\top}]C_{t}^{\top}+E[\tilde x_{t\mid t-1}V_{t}^{\top}]=P_{t\mid t-1}C_{t}^{\top}
+$$
+である（Step 1 と同じく $\tilde x_{t\mid t-1}$ と $V_{t}$ は無相関）。$L(Y_{1:t-1},Y_{t})=\mathcal{L}_{t}$ なので、\ref{stat:sequential-projection.2} と \ref{stat:sequential-projection.3} から、$K_{t}F_{t}=S$ を満たす $K_{t}$ が存在し、$\hat x_{t\mid t}=\hat x_{t\mid t-1}+K_{t}e_{t}$, $P_{t\mid t}=P_{t\mid t-1}-K_{t}F_{t}K_{t}^{\top}$ となる。
+
+**Step 3（3：状態の予測）.** 【主張：予測の式】線形性から $\hat x_{t+1\mid t}=A_{t}\hat x_{t\mid t}+\widehat{E}[W_{t}\mid Y_{1:t}]$ で、$W_{t}$ は平均 $0$ でその成分は $\mathcal{L}_{t}$ と直交する（\ref{stat:state-space-basic.2}）ので、第 2 項は $0$ である。すると $\tilde x_{t+1\mid t}=A_{t}\tilde x_{t\mid t}+W_{t}$ で、$\tilde x_{t\mid t}$ は $X_{t}$ と $\mathcal{L}_{t}$ の元の 1 次式なので $W_{t}$ と無相関である。展開して $P_{t+1\mid t}=A_{t}P_{t\mid t}A_{t}^{\top}+Q_{t}$ を得る。
+
+**Step 4（観測値によらないこと）.** 【主張：$P$, $F$, $K$ は係数だけで決まる】$P_{1\mid0}=\Pi$ から始めて、1〜3 の共分散の漸化式は $A_{t},C_{t},Q_{t},R_{t}$ だけを含み、$K_{t}$ も $F_{t}$ と $P_{t\mid t-1}C_{t}^{\top}$ だけで選べる（\ref{stat:normal-equation-solvable.2} の $K_{t}=P_{t\mid t-1}C_{t}^{\top}F_{t}^{+}$）。$t$ についての帰納法で主張を得る。
+
+::: hypcheck
+- **雑音の無相関性**：Step 1 で $V_{t}$ の予測が $0$ になること、Step 3 で $W_{t}$ の予測が $0$ になることと、誤差共分散の交差項が消えることに使った。たとえば $W_{t}$ と $V_{t}$ が相関していると（$\Sigma_{W_{t}V_{t}}=S_{t}\ne0$）、Step 3 で $\widehat{E}[W_{t}\mid Y_{1:t}]\ne0$ となり、予測の式に $S_{t}F_{t}^{-1}e_{t}$ に当たる補正項が加わる。
+- **正規性**：使わない。この定理は平均と共分散だけで成り立つ「1 次式の中で最良」の主張である。正規性を加えると、フィルタ推定は条件付き期待値になる（\ref{stat:kalman-gaussian}）。
+- **$F_{t}$ の正則性**：仮定しない。$R_{t}$ が正定値なら $F_{t}\succeq R_{t}$ から $F_{t}$ は正則である。
+:::
+:::
+
+::: theorem イノベーション列の性質 {#stat:innovations keywords="the innovations e_1, e_2, ... have mean 0, covariance F_t and are pairwise uncorrelated; L(e_1, ..., e_t) = L(Y_1, ..., Y_t), Y_t = e_t + an affine function of e_1, ..., e_{t-1}; in the linear Gaussian model e_1, ..., e_T are independent with e_t ~ N(0, F_t)" index="イノベーション列|いのべーしょんれつ, 予測誤差の無相関性|よそくごさのむそうかんせい" refname="イノベーション列の性質"}
+線形状態空間モデルについて次が成り立つ。
+1. $E[e_{t}]=0$, $E[e_{t}e_{t}^{\top}]=F_{t}$ で、$s\ne t$ なら $E[e_{s}e_{t}^{\top}]=0$ である。
+2. 各 $t$ で $L(e_{1},\dots,e_{t})=\mathcal{L}_{t}$ であり、$Y_{t}-e_{t}$ の各成分は $L(e_{1},\dots,e_{t-1})$ に属する。
+3. 線形ガウス状態空間モデルでは、$e_{1},\dots,e_{T}$ は独立で、$e_{t}\sim N(0,F_{t})$ である。
+:::
+
+::: intuition
+予測の食い違いは、毎回「それまでに知らなかったこと」だけからなるので、過去の食い違いとは相関しない。しかも、食い違いの列から観測の列を復元できるので、情報は何も失われていない。観測の列を、互いに無相関な部品に分解したことになる。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：$s<t$ なら $E[e_{s}e_{t}^{\top}]=0$】平均と共分散は \ref{stat:sequential-projection.1} と定義から。$s<t$ なら $e_{s}=Y_{s}-\widehat{E}[Y_{s}\mid Y_{1:s-1}]$ の成分は $\mathcal{L}_{s}\subseteq\mathcal{L}_{t-1}$ に属し、$e_{t}$ の成分は $\mathcal{L}_{t-1}$ と直交する。転置をとれば $s>t$ の場合も従う。
+
+**Step 2（2）.** 【主張：$L(e_{1},\dots,e_{t})=\mathcal{L}_{t}$】$t$ についての帰納法による。$t=0$ ではどちらも定数の全体である。$\mathcal{L}_{t-1}=L(e_{1},\dots,e_{t-1})$ なら、$\widehat{E}[Y_{t}\mid Y_{1:t-1}]$ の成分は $L(e_{1},\dots,e_{t-1})$ に属し、$Y_{t}-e_{t}$ はその元である。\ref{stat:sequential-projection.1} から $\mathcal{L}_{t}=\mathcal{L}_{t-1}+\operatorname{span}(e_{t})=L(e_{1},\dots,e_{t})$ となる。
+
+**Step 3（3）.** 【主張：正規の場合の独立性】Step 2 から $(e_{1},\dots,e_{T})$ の各成分は $\mathcal{L}_{T}$ に属するので、$(e_{1},\dots,e_{T})$ は $Y_{1:T}$ の線形像に定数を足したものである。\ref{stat:state-space-basic.3} と \ref{prb:multivariate-normal-properties.2} から正規分布に従い、1 からブロックごとに無相関なので、\ref{stat:gaussian-uncorrelated-independent} から独立で $e_{t}\sim N(0,F_{t})$ である。
+:::
+
+::: theorem 正規の場合のカルマンフィルタ {#stat:kalman-gaussian keywords="in the linear Gaussian state space model the conditional distribution of X_t given Y_{1:t} is N(hat x_{t|t}, P_{t|t}) and that of X_{t+1} given Y_{1:t} is N(hat x_{t+1|t}, P_{t+1|t}); hence hat x_{t|t} = E[X_t | Y_{1:t}] is the best predictor among all square integrable functions of the data, and the posterior covariance does not depend on the data" index="カルマンフィルタ（正規の場合）|かるまんふぃるたせいきのばあい, フィルタ分布|ふぃるたぶんぷ, 予測分布|よそくぶんぷ" refname="正規の場合のカルマンフィルタ"}
+線形ガウス状態空間モデルについて、各 $t\ge1$ と $h\ge0$ で、$Y_{1:t}=y$ のもとでの $X_{t+h}$ の条件付き分布は $N\bigl(\hat x_{t+h\mid t}(y),P_{t+h\mid t}\bigr)$ である。ここで $\hat x_{t+h\mid t}(y)$ は、$\hat x_{t+h\mid t}=a+BY_{1:t}$ と書いたときの $a+By$ である。とくに
+1. $E[X_{t}\mid Y_{1:t}]=\hat x_{t\mid t}$, $E[X_{t+1}\mid Y_{1:t}]=\hat x_{t+1\mid t}$ で、これらは \ref{stat:kalman-filter} の漸化式で計算される。
+2. $Y_{1:t}$ の 2 乗可積分な任意の可測関数 $g$ について $E\abs{X_{t}-g}^{2}\ge\operatorname{tr}P_{t\mid t}$ である。
+3. 条件付き共分散は観測値によらず、$P_{t\mid t}$（$h=0$）、$P_{t+1\mid t}$（$h=1$）に等しい。$h\ge2$ では $\hat x_{t+h\mid t}=A_{t+h-1}\hat x_{t+h-1\mid t}$, $P_{t+h\mid t}=A_{t+h-1}P_{t+h-1\mid t}A_{t+h-1}^{\top}+Q_{t+h-1}$ である。
+:::
+
+::: intuition
+正規分布のモデルでは、カルマンフィルタは単に「1 次式の中で最良」なのではなく、観測を知ったときの状態の分布そのもの（正規分布の平均と共分散）を正確に計算している。どんな複雑な推定方法を使っても、これより平均二乗誤差を小さくすることはできない。
+:::
+
+::: proof
+**Step 1（条件付き分布）.** 【主張：$Y_{1:t}=y$ のもとでの $X_{t+h}$ の条件付き分布は $N(\hat x_{t+h\mid t}(y),P_{t+h\mid t})$】\ref{stat:state-space-basic.3} から $(X_{t+h},Y_{1:t})$ は正規分布に従う。\ref{stat:gaussian-conditional.2} から、$Y_{1:t}=y$ のもとでの $X_{t+h}$ の条件付き分布は $N(m+K(y-m_{Y}),P)$ で、\ref{stat:best-linear-predictor.1} から $m+K(Y_{1:t}-m_{Y})=\widehat{E}[X_{t+h}\mid Y_{1:t}]=\hat x_{t+h\mid t}$、\ref{stat:best-linear-predictor.2} から $P=P_{t+h\mid t}$ である。
+
+**Step 2（1 と 2）.** 【主張：条件付き期待値との一致と最良性】\ref{stat:gaussian-conditional.3} から $E[X_{t}\mid Y_{1:t}]=\hat x_{t\mid t}$ で、$h=1$ でも同じである。2：$g$ を $Y_{1:t}$ の 2 乗可積分な関数とすると、$X_{t}-\hat x_{t\mid t}$ は $Y_{1:t}$ と独立で平均 $0$（\ref{stat:gaussian-conditional.1}）、$\hat x_{t\mid t}-g$ は $Y_{1:t}$ の関数なので、交差項 $E[(X_{t}-\hat x_{t\mid t})^{\top}(\hat x_{t\mid t}-g)]$ は \ref{prb:independence-criteria.3} から $0$ である。よって $E\abs{X_{t}-g}^{2}=\operatorname{tr}P_{t\mid t}+E\abs{\hat x_{t\mid t}-g}^{2}$ である。
+
+**Step 3（3）.** 【主張：$h\ge2$ の漸化式】条件付き共分散は \ref{stat:gaussian-conditional.3} から $P_{t+h\mid t}$。$h\ge2$ の式は、\ref{stat:kalman-filter} の証明の Step 3 と同じく、$W_{t+h-1}$ の成分が $\mathcal{L}_{t}\subseteq\mathcal{L}_{t+h-1}$ と直交すること（\ref{stat:state-space-basic.2}）から従う。
+:::
+
+::: example ローカルレベルモデルのフィルタ {#stat:local-level-filter keywords="for the local level model with variances q, r > 0: p_{t+1} = p_t r/(p_t + r) + q, gain k_t = p_t/(p_t + r), filtered estimate is exponential smoothing hat x_{t|t} = (1 - k_t) hat x_{t|t-1} + k_t Y_t; fixed point p = (q + sqrt(q^2 + 4 q r))/2" index="ローカルレベルモデルのフィルタ|ろーかるれべるもでるのふぃるた, 指数平滑|しすうへいかつ"}
+\ref{stat:state-space-examples.1} のローカルレベルモデルで $q,r>0$ とし、$p_{t}\defeq P_{t\mid t-1}$ と書く。\ref{stat:kalman-filter} から $F_{t}=p_{t}+r$, $k_{t}=\frac{p_{t}}{p_{t}+r}$,
+$$
+\hat x_{t+1\mid t}=\hat x_{t\mid t}=(1-k_{t})\hat x_{t\mid t-1}+k_{t}Y_{t},\qquad p_{t+1}=p_{t}-\frac{p_{t}^{2}}{p_{t}+r}+q=\frac{p_{t}r}{p_{t}+r}+q
+$$
+である。推定は、前の推定と新しい観測の重みつき平均（**指数平滑**）で、重み $k_{t}$ は雑音の比 $q/r$ で決まる。$p\mapsto\frac{pr}{p+r}+q$ の正の不動点は $p^{2}-qp-qr=0$ の正の根 $\bar p=\frac{q+\sqrt{q^{2}+4qr}}{2}$ で、後のページで $p_{t}\to\bar p$ が一般の形で示される（\see{stat:riccati-convergence}）。
+:::
+
+::: example 逐次最小二乗法 {#stat:recursive-least-squares keywords="with A = I, Q = 0 the Kalman filter estimates a constant regression coefficient recursively; in the Gaussian case hat x_{t|t} is the posterior mean of the coefficient under the normal prior N(mu, Pi) and P_{t|t}^{-1} = Pi^{-1} + sum C_s^T R^{-1} C_s when Pi and R are positive definite" index="逐次最小二乗法|ちくじさいしょうにじょうほう"}
+\ref{stat:state-space-examples.4}（$A_{t}=I$, $Q_{t}=0$）では $X_{t}=\beta$（定数の係数）で、カルマンフィルタは観測が 1 つ届くたびに係数の推定を更新する**逐次最小二乗法**になる。$\Pi$ と $R_{t}=R$ が正定値で正規のモデルなら、$\hat x_{t\mid t}$ は事前分布 $N(\mu,\Pi)$ のもとでの $\beta$ の事後平均で（\ref{stat:kalman-gaussian.1}）、精度行列は
+$$
+P_{t\mid t}^{-1}=\Pi^{-1}+\sum_{s=1}^{t}C_{s}^{\top}R^{-1}C_{s}
+$$
+となる。実際、更新の式 $P_{t\mid t}=P-PC^{\top}(CPC^{\top}+R)^{-1}CP$（$P\defeq P_{t\mid t-1}=P_{t-1\mid t-1}$）について、右辺に $P^{-1}+C^{\top}R^{-1}C$ を掛けると
+$$
+I+PC^{\top}R^{-1}C-PC^{\top}(CPC^{\top}+R)^{-1}(CPC^{\top}+R)R^{-1}C=I
+$$
+となるので（$CPC^{\top}C^{\top}$ の形の項をまとめた）、$P_{t\mid t}^{-1}=P_{t-1\mid t-1}^{-1}+C_{t}^{\top}R^{-1}C_{t}$ が成り立ち、帰納法で上の式を得る。精度が観測ごとに足し算で増えるのは \ref{stat:gaussian-one-observation} の行列版である。
+:::
+
+## 応用について {#stat:sec-kf-applications}
+
+以下は数学の主張ではなく、カルマンフィルタの使われ方についての記述である。出典を確かめた範囲を括弧の中に書く（確認日はすべて 2026-12-23）。
+
+- **事実（文献）**：離散時間の線形フィルタリングの再帰的な解は R. E. Kalman, "A new approach to linear filtering and prediction problems", *Transactions of the ASME, Journal of Basic Engineering* 82 (1960), 35–45 による（書誌は複数の書誌データベースと著者の論文の公開写しの所在で確認。本文の定理番号は確かめていない）。
+- **事実（文献）**：NASA エイムズ研究所の L. A. McGee と S. F. Schmidt による技術報告 *Discovery of the Kalman filter as a practical tool for aerospace and industry*（NASA TM-86847, 1985）は、カルマンの仕事を特定の航空宇宙の応用に使える道具にするために必要だった再定式化を記述し、その後、拡張カルマンフィルタと平方根形式の応用が航空宇宙産業全体で急速に広がったと述べている（NASA 技術報告サーバーの書誌と要旨の検索結果で確認。報告の本文は読んでいない）。この応用がアポロ計画の月飛行の航法であったことは、二次資料（百科事典の Stanley F. Schmidt の項）で確認しただけである。
+- **事実（解説記事）**：衛星測位（GNSS）では、カルマンフィルタは、線形化した観測方程式の重みつき最小二乗解に、推定の予測を追加の方程式として加えたものとして説明され、位置・受信機の時計の誤差などを状態とする推定に使われる（欧州宇宙機関の GNSS の解説サイト Navipedia の項目 "Kalman Filter"（J. Sanz Subirana, J. M. Juan Zornoza, M. Hernández-Pajares, 2011）。検索結果の要約だけで確認し、本文は読んでいない）。
+- **意見**：多くの教科書や解説が「カルマンフィルタは 20 世紀の工学で最も成功した推定法の一つ」と評するが、これは評価であって検証できる主張ではない。このページの数学の範囲で言えるのは、線形のモデルと 2 次の誤差の基準のもとでの最適性（\ref{stat:kalman-filter}, \ref{stat:kalman-gaussian}）と、その計算量が時刻の数について線形であることだけである。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{stat:kalman-filter} は雑音の独立性も正規性も使わず、無相関性だけを使う。係数行列が時刻によってよいことも本質的で、後のページの定常性の議論（\see{stat:page-steady-state-kalman}）で初めて時刻によらない係数を仮定する。$R_{t}$ や $F_{t}$ の正則性も不要で、$R_{t}=0$（雑音のない観測、\ref{stat:state-space-examples.2} の自己回帰モデル）でもフィルタはそのまま使える。
+
+**変形と一般化.** 状態方程式に確定した入力 $u_{t}$ が加わるとき（$X_{t+1}=A_{t}X_{t}+B_{t}u_{t}+W_{t}$）は、予測の式に $B_{t}u_{t}$ を足すだけでよい（\ref{stat:best-linear-predictor.4} の定数の扱い）。観測が欠けた時刻では、更新を飛ばして予測だけを行えばよい（その時刻には $\mathcal{L}_{t}=\mathcal{L}_{t-1}$）。$W_{t}$ と $V_{t}$ が相関する場合や、雑音が時刻をまたいで相関する場合は、状態を拡大して無相関な場合に帰着できる。連続時間の類似はカルマン–ビューシーのフィルタで、リッカチ微分方程式（\see{opt:riccati-equation}）が誤差共分散の方程式になる。
+
+**高い視点から：グラム–シュミットとしてのフィルタ.** カルマンフィルタは、観測の列 $Y_{1},Y_{2},\dots$ を時刻の順にグラム–シュミットの方法で直交化してイノベーションの列にし（\ref{stat:innovations}）、各直交成分の方向に状態を射影して足し合わせる操作である。状態空間モデルの構造（マルコフ性）のおかげで、過去のすべての観測を覚えておく必要がなく、現在の推定と誤差共分散という有限個の数だけを持ち運べば済む。比喩で言えば、毎日の天気の記録を全部とっておく代わりに、「今の見立て」と「その自信の程度」だけを手帳に書き、毎朝の観測で書き直す方法である。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \ref[演習]{stat:sec-kf-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
