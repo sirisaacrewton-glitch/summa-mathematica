@@ -6517,3 +6517,16 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 01-foundations/05-proof-theory/09-type-theory/05-lambek.html ― 2026-12-23 ― 証明の点検：「同様に」の確認：内部言語の完全性 3 ⇒ 1 の「代入の補題と同様の帰納法」に \ref を付け、変数・束縛変数の場合を明記
 - 02-algebra/04-associative-rings/02-noncommutative-rings/03-wedderburn-artin.html ― 2026-12-23 ― 証明の点検：「同様に」の確認：ウェダーバーン–アルティンの Step 3 で、シューアの補題の Step 1 への参照に \ref を付け、像 $Lr$ の単純性を使わず核だけで済むことを明記
 - 07-combinatorics/02-graph-theory/05-hamilton-infinite/02-infinite-graphs.html ― 2026-12-23 ― 証明の点検：「同様に」の確認：無限版ホールの定理の Step 2 で、ド・ブライン–エルデシュの定理の証明への参照に \ref を付け、$C_{S}$ の補集合が開であることを明記
+- 01-foundations/04-set-theory/01-basics/11-cardinal-exponentiation.html ― 2026-12-23 ― 証明の点検：仮定の確認の欄：λ が有限の場合の反例を κ≤λ を満たすもの（κ=λ=3）に直した
+- 01-foundations/06-category-theory/07-operads/04-little-disks.html ― 2026-12-23 ― 証明の点検：仮定の確認の欄：連結性の定理の確認の欄が後ろの例のあとに離れて置かれ、系の証明（Step 1・2 のみ）の欄に見えていたので、定理の証明の末尾へ移した
+- 01-foundations/06-category-theory/08-sheaf-cohomology/04-abelian-sheaves.html ― 2026-12-23 ― 証明の点検：仮定の確認の欄：Step 5・Step 2 が核と余核の命題の段であることを明記した（直前の定理の証明は Step 1〜3 のみ）
+- 02-algebra/03-commutative-algebra/05-dedekind-domains/06-counterexamples.html ― 2026-12-23 ― 証明の点検：仮定の確認の欄：有限生成な体 L で L⊗L が「k[t,s] の局所化」とした記述を、有限生成整域 A⊗A の局所化に直した（k[t,s] は純超越の場合のみ）
+- 02-algebra/02-group-theory/10-growth-amenability/03-milnor-wolf.html ― 2026-12-23 ― 証明の点検：仮定の確認の欄：「ω<√2 で足りる」は N の有限生成性についてだけであること（N の劣指数増大には劣指数増大そのものが要る）を明記した（hypcheck と補足）
+- 04-analysis/07-functional-analysis/06-operator-algebras/06-von-neumann-algebras.html ― 2026-12-23 ― 証明の点検：仮定の確認の欄：二重交換子定理の反例 $M=\{0\}$ で $M''=B(H)$ と誤っていたのを $M'=B(H)$, $M''=\mathbb{C}I$ に訂正
+- 04-analysis/02-complex-analysis/06-conformal-mapping/04-distortion.html ― 2026-12-23 ― 証明の点検：仮定の確認の欄：「単葉でない関数では $f'$ が零点をもつ」（一般には偽）を「もつことがある」に改め、例 $z+z^{2}$ を追加
+- 04-analysis/05-partial-differential-equations/01-classical/10-heat-equation.html ― 2026-12-23 ― 証明の点検：仮定の確認の欄：$t\ge1/4$ で「一般には解がない」（根拠なし）を「公式は意味を失い、解が先へ延びないこともある」に弱めた
+- 04-analysis/02-complex-analysis/04-riemann-surfaces/01-riemann-surfaces.html ― 2026-12-23 ― 証明の点検：仮定の確認の欄：$w^{2}=z^{2}$ の原点の近傍から原点を除くと「4 つの成分」（実平面の絵）を、2 つの穴あき円板（2 成分）に訂正
+- 04-analysis/08-probability/09-random-matrices/02-moments.html ― 2026-12-23 ― 証明の点検：仮定の確認の欄：平均 $\mu\ne0$ で $E[m_{2}(L_{n})]$ が発散するという誤り（実際は $1+\mu^{2}$ に収束）を直し、発散するのは $E[m_{4}(L_{n})]$（$\mu^{4}n$ の項）とした
+- 05-geometry-topology/05-differential-geometry/07-symmetric-spaces/02-symmetric-spaces.html ― 2026-12-23 ― 証明の点検：仮定の確認の欄：コンパクト性の項（\ref{riem:bi-invariant-symmetric}）で、SL(2,R) に両側不変な計量がないことの根拠（左不変な計量の完備性）を補い、コンパクト性が 1 の計量の存在と完備性の両方に効くことを明記
+- 05-geometry-topology/01-general-topology/06-metric-spaces/08-dugundji.html ― 2026-12-23 ― 証明の点検：仮定の確認の欄：「Step 4」が定理の証明（Step 1〜3）ではなく \ref{top:dugundji-shadow} の Step 4 であることを明記
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/02-schemes.html ― 2026-12-23 ― 証明の点検：仮定の確認の欄：層の条件の項の「Step 3」を \ref{ag:morphisms-to-affine} の Step 3 と明記
