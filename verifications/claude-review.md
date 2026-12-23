@@ -6495,3 +6495,14 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 01-foundations/06-category-theory/09-topos-theory/08-giraud-theorem.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（ディアコネスクの定理に Diaconescu 1975 の書誌）
 - 01-foundations/06-category-theory/09-topos-theory/09-etale-site.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（分類トポスの主張は典拠未確認と明記）
 - 01-foundations/06-category-theory/11-dold-kan/06-simplicial-homotopy.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（単体的ホモトピーとカン複体に May の書誌、箇所は未確認）
+- 01-foundations/02-model-theory/02-types-and-countable-models/07-vaught-never-two.html ― 2026-12-23 ― 典拠の点検：エーレンフォイヒトの例（「知られている」としていた完全性と可算モデルがちょうど 3 個であること）を命題 model:ehrenfeucht-three-models に改め、DLO の量化子消去・カントールの定理（model:cantor-dlo）・意味論的代入補題だけを使う証明（5 ステップ、hypcheck、可算選択公理の注記）と役割の注意（model:ehrenfeucht-role）を加えた。記法の節に T_E と U_M を追加。
+- 01-foundations/02-model-theory/02-types-and-countable-models/07-vaught-never-two.html ― 2026-12-23 ― 選択公理の判定：エーレンフォイヒトの例の区間ごとの同型を、固定した列挙から往復論法の構成（\ref{model:cantor-back-and-forth}）で一意に決め、可算選択を不要にした（前提の系列に model-linear-orders を加えた）。
+- 01-foundations/02-model-theory/01-elementary-extensions/06-ordered-fields.html ― 2026-12-23 ― 証明の点検：「明らか」の確認：命題 5 の $\lvert a\rvert\le1+a^{2}$ の $\lvert a\rvert\le1$ の場合（「明らか」）に 2 の $a^{2}\ge0$ を明記
+- 02-algebra/03-commutative-algebra/06-regular-homological/08-gorenstein.html ― 2026-12-23 ― 証明の点検：「明らか」の確認：入射次元の判定の 2⇒3⇒4 と、特徴付けの 4⇒3（パラメーター系の存在）を明記
+- 02-algebra/06-homological-algebra/02-derived-functors/08-projective-dimension.html ― 2026-12-23 ― 証明の点検：「明らか」の確認：射影次元の特徴づけの 2⇒3（「明らか」）を $k=n+1$ の場合と明記
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/08-cohomology.html ― 2026-12-23 ― 証明の点検：「明らか」の確認：チェック複体の可縮性の端 $p=-1,0$（「同様に」）の計算を明記
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/06-digital-money.html ― 2026-12-23 ― 証明の点検：「明らか」の確認：ギャンブラーの破産の $\rho=1$ の場合の一般解を明記
+- 06-applied-mathematics/05-music-acoustics/02-tuning/01-pythagorean.html ― 2026-12-23 ― 証明の点検：「明らか」の確認：五度の列の稠密性 Step 2 の $\{d\beta\}=1-\delta$ の場合を明記
+- 04-analysis/08-probability/01-foundations/03-law-of-large-numbers.html ― 2026-12-23 ― 証明の点検：「明らか」の確認：問題の注 $\frac12<\beta\le\frac34$ の場合の高次モーメントの評価を明記
+- 04-analysis/06-harmonic-analysis/03-real-variable/07-multipliers-lp.html ― 2026-12-23 ― 証明の点検：「明らか」の確認：Step 5 の転置核が (a)〜(c) を満たすこと（「すぐ分かる」）を条件ごとに明記
+- 05-geometry-topology/02-algebraic-topology/05-characteristic-classes/03-leray-hirsch.html ― 2026-12-23 ― 証明の点検：「明らか」の確認：相対カップ積 1 の「残りは明らか」を、自然性・加群の公理・絶対的な積との両立のそれぞれの理由に置き換え
