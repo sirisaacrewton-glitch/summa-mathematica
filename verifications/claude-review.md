@@ -5735,3 +5735,28 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/02-complex-analysis/05-several-variables/02-hartogs.html ― 2026-12-23 ― 典拠の点検：仮定の確認：実数値の calc:fubini / calc:fubini-continuous（リーマン積分の累次積分）を複素数値の被積分関数に使っていたので、記法の確認で実部・虚部ごとに使うと明記
 - 04-analysis/02-complex-analysis/05-several-variables/01-holomorphic-functions.html ― 2026-12-23 ― 典拠の点検：仮定の確認：実数値の calc:fubini / calc:fubini-continuous（リーマン積分の累次積分）を複素数値の被積分関数に使っていたので、記法の確認で実部・虚部ごとに使うと明記
 - 04-analysis/02-complex-analysis/02-residues/01-winding-number.html ― 2026-12-23 ― 典拠の点検：仮定の確認：実数値の calc:fubini / calc:fubini-continuous（リーマン積分の累次積分）を複素数値の被積分関数に使っていたので、記法の確認で実部・虚部ごとに使うと明記
+- 04-analysis/03-measure-theory/02-integration/02-dominated-convergence.html ― 2026-12-23 ― 典拠の点検：仮定の確認：meas:parameter-integrals に複素数値の項目 3 と証明を追加（実部・虚部に 1・2 を使う）。hypcheck に、平均値の定理が実数値でしか成り立たないことを追記
+- 04-analysis/01-real-analysis/03-multivariable-calculus/08-parameter-integrals.html ― 2026-12-23 ― 典拠の点検：仮定の確認：calc:differentiation-under-integral に複素数値の項目 3 と Step 3 を追加（ℂ は calc:page-trig で定義済み）、hypcheck に注意
+- 04-analysis/03-measure-theory/02-integration/07-monotone-functions.html ― 2026-12-23 ― 典拠の点検：仮定の確認：meas:ftc-lebesgue に複素数値の項目 4 と証明を追加
+- 04-analysis/03-measure-theory/02-integration/03-fubini.html ― 2026-12-23 ― 典拠の点検：仮定の確認：meas:fubini に複素数値の項目 4 と Step 3、meas:fubini-lebesgue に複素数値の一文と証明を追加（フーリエ解析で複素数値に多数使われている）
+- 04-analysis/06-harmonic-analysis/01-fourier-series/04-applications.html ― 2026-12-23 ― 典拠の点検：仮定の確認：four:heat-equation 3 の一意性の証明で、複素数値の v に平均値の定理（等式）を使っていた（誤り）。meas:parameter-integrals.3 に直し、定数性は calc:zero-derivative-constant（ℂ=ℝ² 値）で
+- 04-analysis/06-harmonic-analysis/02-fourier-transform/05-exercises.html ― 2026-12-23 ― 典拠の点検：仮定の確認：記法と 2 か所の parameter-integrals.2 を .3 に、FTC は実部・虚部に使うと明記
+- 04-analysis/06-harmonic-analysis/03-real-variable/03-poisson-fejer.html ― 2026-12-23 ― 典拠の点検：仮定の確認：複素数値 f の積分記号下の微分を meas:parameter-integrals.3 に
+- 04-analysis/06-harmonic-analysis/03-real-variable/12-g-function.html ― 2026-12-23 ― 典拠の点検：仮定の確認：同上（.3 に）
+- 04-analysis/06-harmonic-analysis/03-real-variable/07-multipliers-lp.html ― 2026-12-23 ― 典拠の点検：仮定の確認：複素数値の K_j への calc:fundamental-theorem を実部・虚部に .2 で使うと明記
+- 04-analysis/06-harmonic-analysis/03-real-variable/08-fractional-integration.html ― 2026-12-23 ― 典拠の点検：仮定の確認：u_j∈𝒮（複素数値）の部分積分で calc:fundamental-theorem.2 を実部・虚部に使うと明記
+- 04-analysis/06-harmonic-analysis/04-groups/05-compact-su2.html ― 2026-12-23 ― 典拠の点検：仮定の確認：問題の解答の複素数値 Φ への calc:fundamental-theorem.1 を実部・虚部に使うと明記（h1 が直した本文と同じ箇所の解答側）
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/01-distributions.html ― 2026-12-23 ― 典拠の点検：仮定の確認：h1 の「実部と虚部に .2」を meas:parameter-integrals.3 の引用に
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/02-sobolev-spaces.html ― 2026-12-23 ― 典拠の点検：仮定の確認：fa:sobolev-one-dimension（関数は複素数値）の証明の meas:ftc-lebesgue 2 か所を .4 に
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/06-lax-milgram.html ― 2026-12-23 ― 典拠の点検：仮定の確認：f が複素数値なら meas:ftc-lebesgue.4 と追記
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/07-exercises.html ― 2026-12-23 ― 典拠の点検：仮定の確認：複素数値関数への meas:ftc-lebesgue 5 か所を .4 に、meas:parameter-integrals.2 1 か所を .3 に
+- 04-analysis/07-functional-analysis/04-spectral-theory/06-exercises.html ― 2026-12-23 ― 典拠の点検：仮定の確認：u v̄、e^{-iλx}u への meas:ftc-lebesgue 2 か所を .4 に
+- 04-analysis/07-functional-analysis/02-operators/04-exercises.html ― 2026-12-23 ― 典拠の点検：仮定の確認：複素 C([0,1])・複素 L² 上のヴォルテラ作用素の解答で calc:fundamental-theorem（4 か所）と「導関数 0 なら定数」（calc:mean-value-theorem.3）を実部・虚部に使うと明記
+- 04-analysis/02-complex-analysis/01-basics/05-singularities.html ― 2026-12-23 ― 典拠の点検：仮定の確認：calc:differentiation-under-integral の 2 か所を .3 に、基本定理を実部・虚部ごとと明記
+- 04-analysis/02-complex-analysis/01-basics/02-line-integrals.html ― 2026-12-23 ― 典拠の点検：仮定の確認：複素数値 γ への calc:fundamental-theorem.2 を実部・虚部に使うと明記
+- 04-analysis/02-complex-analysis/02-residues/01-winding-number.html ― 2026-12-23 ― 典拠の点検：仮定の確認：calc:differentiation-under-integral.1 の複素数値の使用 2 か所を .3 に
+- 04-analysis/02-complex-analysis/05-several-variables/01-holomorphic-functions.html ― 2026-12-23 ― 典拠の点検：仮定の確認：同上 1 か所を .3 に
+- 04-analysis/02-complex-analysis/05-several-variables/02-hartogs.html ― 2026-12-23 ― 典拠の点検：仮定の確認：h1 の「実部と虚部に」2 か所を calc:differentiation-under-integral.3 に
+- 04-analysis/05-partial-differential-equations/01-classical/21-lewy-example.html ― 2026-12-23 ― 典拠の点検：仮定の確認：calc:differentiation-under-integral の複素数値の使用 2 か所を .3 に
+- 04-analysis/08-probability/01-foundations/05-central-limit-theorem.html ― 2026-12-23 ― 典拠の点検：仮定の確認：prb:exponential-taylor の R_n の積分表示で calc:fundamental-theorem.2 を実部・虚部に使うと明記
+- 06-applied-mathematics/08-numerical-analysis/03-approximation-quadrature/06-fft.html ― 2026-12-23 ― 典拠の点検：仮定の確認：e^{-2πinx} を含む部分積分で calc:substitution-parts.2 を実部・虚部に使うと明記
