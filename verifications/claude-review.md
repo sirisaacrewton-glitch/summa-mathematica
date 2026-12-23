@@ -3414,3 +3414,143 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/09-global-analysis/04-kahler-hodge/06-hard-lefschetz.html ― 2026-12-22 ― 選択公理の判定：T^2×S^4, T^2×S^6 のベッチ数を de-rham-kunneth から mfd:circle-product-de-rham＋sphere-de-rham に替えて ZF に。projective-betti（UCT）の AC は残る。
 - 04-analysis/02-complex-analysis/04-riemann-surfaces/03-harmonic-differentials.html ― 2026-12-22 ― 選択公理の判定：cx:genus-topological の AC 源を real-cohomology-dual（Step 1・2）に限定（top-de-rham 自体は ZF）。AC は残る。
 - 05-geometry-topology/04-manifolds/05-transversality/06-intersection-numbers.html ― 2026-12-22 ― 選択公理の判定：例の $\chi(T^{2})$ の計算を \ref{mfd:de-rham-kunneth}（AC）から \ref{mfd:circle-product-de-rham}（ZF）に替えた。
+- 02-algebra/04-associative-rings/01-module-theory/05-flatness.html ― 2026-12-23 ― 典拠の点検：修正：版（共立出版，復刊 2000）を明記し、§7 平坦性（2 か所） の節番号と節題を復刊版の目次（共立出版の書籍ページ，検索結果の要約による）で照合して節題を併記
+- 02-algebra/03-commutative-algebra/05-dedekind-domains/03-prufer.html ― 2026-12-23 ― 典拠の点検：修正：版（共立出版，復刊 2000）を明記し、版を明記（節番号なし） の節番号と節題を復刊版の目次（共立出版の書籍ページ，検索結果の要約による）で照合して節題を併記
+- 02-algebra/03-commutative-algebra/05-dedekind-domains/index.html ― 2026-12-23 ― 典拠の点検：修正 1 件：松村英之『可換環論』（共立出版，復刊 2000）と版を明記
+- 02-algebra/03-commutative-algebra/05-dedekind-domains/01-dedekind.html ― 2026-12-23 ― 典拠の点検：修正：版（共立出版，復刊 2000）を明記し、§11 の節番号と節題を復刊版の目次（共立出版の書籍ページ，検索結果の要約による）で照合して節題を併記
+- 02-algebra/03-commutative-algebra/05-dedekind-domains/02-krull-akizuki-normality.html ― 2026-12-23 ― 典拠の点検：修正：版（共立出版，復刊 2000）を明記し、§11 の節番号と節題を復刊版の目次（共立出版の書籍ページ，検索結果の要約による）で照合して節題を併記
+- 02-algebra/03-commutative-algebra/02-localization-noetherian/index.html ― 2026-12-23 ― 典拠の点検：修正 1 件：松村英之『可換環論』（共立出版，復刊 2000）と版を明記
+- 02-algebra/03-commutative-algebra/02-localization-noetherian/01-local-properties.html ― 2026-12-23 ― 典拠の点検：修正：版（共立出版，復刊 2000）を明記し、§4 の節番号と節題を復刊版の目次（共立出版の書籍ページ，検索結果の要約による）で照合して節題を併記
+- 02-algebra/03-commutative-algebra/02-localization-noetherian/03-primary-decomposition.html ― 2026-12-23 ― 典拠の点検：修正：版（共立出版，復刊 2000）を明記し、§6 の節番号と節題を復刊版の目次（共立出版の書籍ページ，検索結果の要約による）で照合して節題を併記
+- 02-algebra/03-commutative-algebra/02-localization-noetherian/02-noetherian-artinian.html ― 2026-12-23 ― 典拠の点検：修正：版（共立出版，復刊 2000）を明記し、§3 の節番号と節題を復刊版の目次（共立出版の書籍ページ，検索結果の要約による）で照合して節題を併記
+- 02-algebra/03-commutative-algebra/06-regular-homological/01-regular-local-rings.html ― 2026-12-23 ― 典拠の点検：修正：版（共立出版，復刊 2000）を明記し、§14 の節番号と節題を復刊版の目次（共立出版の書籍ページ，検索結果の要約による）で照合して節題を併記
+- 02-algebra/03-commutative-algebra/06-regular-homological/06-serre-regularity.html ― 2026-12-23 ― 典拠の点検：修正：版（共立出版，復刊 2000）を明記し、§19 の節番号と節題を復刊版の目次（共立出版の書籍ページ，検索結果の要約による）で照合して節題を併記
+- 02-algebra/03-commutative-algebra/06-regular-homological/02-depth.html ― 2026-12-23 ― 典拠の点検：修正：版（共立出版，復刊 2000）を明記し、§16・§17 の節番号と節題を復刊版の目次（共立出版の書籍ページ，検索結果の要約による）で照合して節題を併記
+- 02-algebra/03-commutative-algebra/06-regular-homological/index.html ― 2026-12-23 ― 典拠の点検：修正 1 件：松村英之『可換環論』（共立出版，復刊 2000）と版を明記
+- 02-algebra/03-commutative-algebra/06-regular-homological/07-regular-ufd.html ― 2026-12-23 ― 典拠の点検：修正：版（共立出版，復刊 2000）を明記し、§20 の節番号と節題を復刊版の目次（共立出版の書籍ページ，検索結果の要約による）で照合して節題を併記
+- 02-algebra/03-commutative-algebra/06-regular-homological/04-koszul-depth.html ― 2026-12-23 ― 典拠の点検：修正：版（共立出版，復刊 2000）を明記し、§16（2 か所） の節番号と節題を復刊版の目次（共立出版の書籍ページ，検索結果の要約による）で照合して節題を併記
+- 02-algebra/03-commutative-algebra/06-regular-homological/03-cohen-macaulay.html ― 2026-12-23 ― 典拠の点検：修正：版（共立出版，復刊 2000）を明記し、§17 の節番号と節題を復刊版の目次（共立出版の書籍ページ，検索結果の要約による）で照合して節題を併記
+- 02-algebra/03-commutative-algebra/06-regular-homological/05-projective-dimension.html ― 2026-12-23 ― 典拠の点検：修正：版（共立出版，復刊 2000）を明記し、§19 の節番号と節題を復刊版の目次（共立出版の書籍ページ，検索結果の要約による）で照合して節題を併記
+- 02-algebra/03-commutative-algebra/06-regular-homological/08-gorenstein.html ― 2026-12-23 ― 典拠の点検：修正：版（共立出版，復刊 2000）を明記し、§18 の節番号と節題を復刊版の目次（共立出版の書籍ページ，検索結果の要約による）で照合して節題を併記
+- 02-algebra/03-commutative-algebra/04-completion-dimension/02-completion.html ― 2026-12-23 ― 典拠の点検：修正 1 件：ヘンゼルの補題の典拠「松村 §8」は節題（完備化と Artin-Rees の補題）と合わず確認できないため外し、永田雅宜『可換環論』（紀伊國屋数学叢書 1，1974）定理 8.0.3 を旧著として明記（math_books の本文で確認）。松村での該当節は未確認
+- 02-algebra/03-commutative-algebra/04-completion-dimension/04-principal-ideal-theorem.html ― 2026-12-23 ― 典拠の点検：修正：版（共立出版，復刊 2000）を明記し、§13・§15 の節番号と節題を復刊版の目次（共立出版の書籍ページ，検索結果の要約による）で照合して節題を併記
+- 02-algebra/03-commutative-algebra/04-completion-dimension/index.html ― 2026-12-23 ― 典拠の点検：修正 1 件：松村英之『可換環論』（共立出版，復刊 2000）と版を明記
+- 02-algebra/03-commutative-algebra/04-completion-dimension/01-filtrations.html ― 2026-12-23 ― 典拠の点検：修正：版（共立出版，復刊 2000）を明記し、§8 の節番号と節題を復刊版の目次（共立出版の書籍ページ，検索結果の要約による）で照合して節題を併記
+- 02-algebra/03-commutative-algebra/03-integral-valuation/01-integral-extensions.html ― 2026-12-23 ― 典拠の点検：修正：版（共立出版，復刊 2000）を明記し、§9 の節番号と節題を復刊版の目次（共立出版の書籍ページ，検索結果の要約による）で照合して節題を併記
+- 02-algebra/03-commutative-algebra/03-integral-valuation/04-integral-closure-finiteness.html ― 2026-12-23 ― 典拠の点検：修正：版（共立出版，復刊 2000）を明記し、§9・§10 の節番号と節題を復刊版の目次（共立出版の書籍ページ，検索結果の要約による）で照合して節題を併記
+- 02-algebra/03-commutative-algebra/03-integral-valuation/index.html ― 2026-12-23 ― 典拠の点検：修正 1 件：松村英之『可換環論』（共立出版，復刊 2000）と版を明記
+- 02-algebra/03-commutative-algebra/03-integral-valuation/03-valuation-rings.html ― 2026-12-23 ― 典拠の点検：修正：版（共立出版，復刊 2000）を明記し、§10・§11 の節番号と節題を復刊版の目次（共立出版の書籍ページ，検索結果の要約による）で照合して節題を併記
+- 02-algebra/03-commutative-algebra/03-integral-valuation/02-nullstellensatz.html ― 2026-12-23 ― 典拠の点検：修正：版（共立出版，復刊 2000）を明記し、§5 の節番号と節題を復刊版の目次（共立出版の書籍ページ，検索結果の要約による）で照合して節題を併記
+- 02-algebra/03-commutative-algebra/index.html ― 2026-12-23 ― 典拠の点検：修正 1 件：松村英之『可換環論』（共立出版，復刊 2000）と版を明記
+- 01-foundations/05-proof-theory/10-lean-type-theory/01-lean-core.html ― 2026-12-23 ― 典拠の点検：修正 1 件：「記憶による・照合していない」を、Lean Language Reference（leanprover/reference-manual のソース）と lean4 のソース（Prelude.lean, kernel/inductive.cpp の v4.9.0/v4.37.1/v4.38.0-rc2）との照合結果に置き換えた。imax・Π の宇宙・非累積・定義的等価の規則・構成子の宇宙の条件・ULift/PLift は一致。部分単集合除去は v4.37.1 まで一致、v4.38.0-rc1 以降（PR #13851）は再帰的な Prop の大きな除去がなくなり判定も書き換えられたこと（表の Acc は新しい規則では :no:）を注記。
+- 01-foundations/05-proof-theory/10-lean-type-theory/02-lean-axioms.html ― 2026-12-23 ― 典拠の点検：修正 2 件：資料の注を照合結果に置き換え（propext/Quot.sound/Classical.choice/Nonempty/Quot.* の型、funext・Classical.em・propDecidable の定義）。Decidable は v4.35.0 以降は構成子二つの帰納型でなく構造（decide : Bool と正しさの証明）になったことを注記。「Lean の EqvGen」を「Mathlib の Relation.EqvGen」に訂正。
+- 01-foundations/05-proof-theory/10-lean-type-theory/03-lean-defeq.html ― 2026-12-23 ― 典拠の点検：修正 2 件：資料の注を照合結果に置き換え（Acc の形・Eq.rec・K 様の条件は一致）。Acc の大きな除去は核の v4.37.1 までの規則で、v4.38.0-rc1 以降は取り除かれたことを注と定義 \ref{logic:ldq-acc-eq} の括弧に記した。
+- 01-foundations/05-proof-theory/10-lean-type-theory/04-lean-set-model.html ― 2026-12-23 ― 典拠の点検：修正 2 件：「記憶による」を照合結果に置き換え。Werner の書誌を zbMATH（Zbl 0885.03017）で確認し頁 530–546 を追加。「宇宙の数と到達不能基数の対応（未確認）」を Carneiro の修士論文 1.2 節の記述（Werner の ZFC_n ⊢ Con(CIC_{n+1})、CIC_{n+2} ⊢ Con(ZFC_n)、自身の ZFC_{n+1} ⊢ Con(Lean_{n+1})、上界は精密にしない）で置き換えた。未確認のまま 1 件：論文と本ページの Lean_n の段の数え方の一致。
+- 01-foundations/05-proof-theory/10-lean-type-theory/05-zfc-in-lean.html ― 2026-12-23 ― 典拠の点検：修正 2 件：Aczel の頁を zbMATH（Zbl 0481.03035）に合わせ 55–66 → 56–66 に訂正、Werner の書誌を zbMATH で確認。「Lean 4 の規則は記憶による」を照合結果に置き換え、Mathlib の ZFSet の定義も確認。
+- 01-foundations/05-proof-theory/10-lean-type-theory/06-global-choice.html ― 2026-12-23 ― 典拠の点検：修正 1 件：「Classical.choice は Init/Prelude.lean にあると記憶している」を、master の src/Init/Prelude.lean の宣言の確認に置き換えた。
+- 01-foundations/05-proof-theory/09-type-theory/03-system-f.html ― 2026-12-23 ― 典拠の点検：修正 1 件：「原典はチャーチ流と記憶しているが未確認」を削除（本文はこの環境から入手できず、math_books にもない。本質的でない）。
+- 01-foundations/06-category-theory/07-operads/06-e2-braided.html ― 2026-12-23 ― 典拠の点検：問題なし（「記憶」は比喩の語で、記憶による主張ではない）。
+- 01-foundations/06-category-theory/10-model-categories/01-lifting.html ― 2026-12-23 ― 典拠の点検：修正 1 件：記憶による Dwyer–Spalinski の節番号を削除（本文に届かず確認できない）。書誌は zbMATH（Zbl 0869.55018）。
+- 01-foundations/06-category-theory/10-model-categories/03-homotopy.html ― 2026-12-23 ― 典拠の点検：修正 1 件：記憶による節番号を削除。左右のホモトピーが Quillen の LNM 43 で定められていることを zbMATH（Zbl 0168.20903）の要旨で確認して追加。
+- 01-foundations/06-category-theory/10-model-categories/04-homotopy-category.html ― 2026-12-23 ― 典拠の点検：修正 1 件：記憶による節番号を削除。ホモトピー圏と局所化の一致が Quillen にあることを zbMATH の要旨で確認。
+- 01-foundations/06-category-theory/10-model-categories/05-quillen.html ― 2026-12-23 ― 典拠の点検：修正 1 件・未確認のまま 1 件：記憶による節番号を削除。「全導来関手をカン拡張として定義する流儀が Quillen と Dwyer–Spalinski にある」は確認できず、「とされる（未確認…）」に書き換えた。
+- 01-foundations/04-set-theory/13-class-theories/02-class-existence.html ― 2026-12-23 ― 典拠の点検：修正 1 件・未確認のまま 1 件：「Jech にあったと記憶している」を削除。同値の形の定理は見つからず「とされる（未確認）」に。近い結果として Takeuti–Zaring（GTM 1, 第 2 版 1982, Zbl 0489.03017）第 14 章（命題 14.10, 定理 14.11）と、ゲーデル 1940 が八つの基本演算で L を定めたこと（Collected Works II の解説, Zbl 0698.01023）を出典付きで追加。
+- 01-foundations/04-set-theory/10-descriptive-set-theory/05-perfect-sets.html ― 2026-12-23 ― 典拠の点検：修正 1 件：「カントールの閉集合についての主張につながった（記憶による）」を、Cantor, Ueber unendliche lineare Punktmannichfaltigkeiten No. 6, Math. Ann. 23, 453–488 の JFM 16.0459.01 の書評（完全集合は連続体の濃度、閉集合は可算か連続体の濃度、ベンディクソンの指摘による定理の制限）で置き換えた。
+- 01-foundations/03-computation/01-automata/04-context-free.html ― 2026-12-23 ― 典拠の点検：問題なし（「記憶」はスタック・状態の記憶で、記憶による主張ではない）。
+- 01-foundations/03-computation/04-complexity/17-single-tape-time.html ― 2026-12-23 ― 典拠の点検：問題なし（同上）。
+- 04-analysis/05-partial-differential-equations/06-krylov-safonov/03-measure-estimate.html ― 2026-12-23 ― 典拠の点検：修正 1 件：「インクの染み」の補題（記憶による）を、Schwab–Silvestre（Anal. PDE 9 (2016)、arXiv:1412.3790 付録 A の本文）と zbMATH の書誌（Krylov–Safonov, Sov. Math. Dokl. 20 (1979)）による記述に置き換え、名前を「crawling ink spots」に訂正（命名はランディスとされることも付記）。
+- 04-analysis/05-partial-differential-equations/06-krylov-safonov/05-harnack.html ― 2026-12-23 ― 典拠の点検：修正 1 件：局所最大値原理が Caffarelli–Cabré 第 4 章にあることを zbMATH の書評（Zbl 0834.35002）で確認。未確認のまま 1 件：正確な形（任意の p>0）は本文未確認と明記。
+- 04-analysis/05-partial-differential-equations/06-krylov-safonov/07-extensions.html ― 2026-12-23 ― 典拠の点検：未確認のまま 2 件：粘性解の ABP の証明手順、試験関数を 2 次多項式に限ってよいこと。zbMATH の書評（第 3 章は粘性優解の ABP）を調べた結果を書き、「とされる（未確認）」に直した。
+- 06-applied-mathematics/04-mathematical-economics/07-portfolio-risk/05-vasicek.html ― 2026-12-23 ― 典拠の点検：修正 1 件：Litterman–Scheinkman の書誌を J. Fixed Income 1(1), 54–61 (1991) に補い、DOI の解決と arXiv:2212.10790 の文献表・本文で確認（論文本文は未読）。
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/01-money-definition.html ― 2026-12-23 ― 典拠の点検：未確認のまま 1 件：通貨の法的定義。一次資料は e-Gov 法令検索の条文だが、作業環境から接続できず（403）、「とされる（未確認）」と明記。Kocherlakota "Money is memory" の書誌は zbMATH（Zbl 0910.90044）で一致を確認（変更なし）。
+- 06-applied-mathematics/06-social-sciences/03-ethics-systems/01-welfare-axioms.html ― 2026-12-23 ― 典拠の点検：修正 1 件：Diamond (1967) の論評の内容（二次的な記憶）を、DOI の解決と、これを引く arXiv:2411.01315・arXiv:2505.03232 の本文の記述で確認したものに置き換えた（論評本文は未読）。
+- 06-applied-mathematics/06-social-sciences/03-ethics-systems/02-leximin.html ― 2026-12-23 ― 典拠の点検：修正 1 件：『正義論』の書誌（Harvard University Press, 1971）を arXiv:2505.03232 の文献表で確認（zbMATH に記録なし）。
+- 06-applied-mathematics/06-social-sciences/03-ethics-systems/05-ethics-comparison.html ― 2026-12-23 ― 典拠の点検：未確認のまま 1 件：「効用の怪物」の出典（Basic Books 版 p. 41）は検索結果の要約によると明記。arXiv では見つからず。
+- 06-applied-mathematics/06-social-sciences/03-ethics-systems/04-envy-free.html ― 2026-12-23 ― 典拠の点検：修正 2 件：生産経済での非存在を Pazner–Schmeidler (Rev. Econ. Stud. 41(3), 1974) に帰した（DOI の解決は確認、内容は検索要約による）。EFX の状況を更新：arXiv:2604.18216（劣モジュラ評価で 3 人 8 財の反例）、加法的評価では未解決（arXiv:2607.27455 の要旨）。
+- 04-analysis/01-real-analysis/01-real-numbers/01-ordered-fields.html ― 2026-12-23 ― 典拠の点検：内部引用 21 件を確認、記法の後のページへの参照を \see に。素体 fld:prime-field は前提知識にない系列への依存（報告のみ）
+- 04-analysis/01-real-analysis/01-real-numbers/02-continuity-axioms.html ― 2026-12-23 ― 典拠の点検：内部引用 33 件を確認、誤りは見つからなかった
+- 04-analysis/01-real-analysis/01-real-numbers/03-construction.html ― 2026-12-23 ― 典拠の点検：内部引用 36 件を確認、誤りは見つからなかった
+- 04-analysis/01-real-analysis/01-real-numbers/04-sequences.html ― 2026-12-23 ― 典拠の点検：内部引用 27 件を確認、誤りは見つからなかった
+- 04-analysis/01-real-analysis/01-real-numbers/05-series.html ― 2026-12-23 ― 典拠の点検：内部引用 27 件を確認、誤りは見つからなかった
+- 04-analysis/01-real-analysis/01-real-numbers/06-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 5 件を確認、誤りは見つからなかった
+- 04-analysis/01-real-analysis/02-calculus/01-continuity.html ― 2026-12-23 ― 典拠の点検：内部引用 27 件を確認、区間の上の基本定理の証明で「連結空間の連続像は連結」の引用先を中間値の定理 top:intermediate-value から top:connected-preservation.1 に直し、記法も合わせた
+- 04-analysis/01-real-analysis/02-calculus/02-derivatives.html ― 2026-12-23 ― 典拠の点検：内部引用 21 件を確認、誤りは見つからなかった
+- 04-analysis/01-real-analysis/02-calculus/03-taylor.html ― 2026-12-23 ― 典拠の点検：内部引用 15 件を確認、誤りは見つからなかった
+- 04-analysis/01-real-analysis/02-calculus/04-riemann-integral.html ― 2026-12-23 ― 典拠の点検：内部引用 26 件を確認、積分の基本性質 2 の引用を項目 calc:integrable-classes.4 に特定
+- 04-analysis/01-real-analysis/02-calculus/05-fundamental-theorem.html ― 2026-12-23 ― 典拠の点検：内部引用 22 件を確認、hypcheck の後のページ（三角関数）への参照を \see に
+- 04-analysis/01-real-analysis/02-calculus/06-uniform-convergence.html ― 2026-12-23 ― 典拠の点検：内部引用 21 件を確認、誤りは見つからなかった
+- 04-analysis/01-real-analysis/02-calculus/07-power-series.html ― 2026-12-23 ― 典拠の点検：内部引用 24 件を確認、誤りは見つからなかった
+- 04-analysis/01-real-analysis/02-calculus/08-exp-log.html ― 2026-12-23 ― 典拠の点検：内部引用 37 件を確認、指数関数 Step 1 で問題 calc:prob-ps-radius.2 を引いていたのを比判定法の補題 calc:root-ratio-tests.3 による直接の議論に、対数の性質 3 の「等号は t=0 だけ」に calc:mvt-consequences.2 による理由を補った
+- 04-analysis/01-real-analysis/02-calculus/09-trig.html ― 2026-12-23 ― 典拠の点検：内部引用 29 件を確認、本文の英語「on」を日本語に直した
+- 04-analysis/01-real-analysis/02-calculus/10-gamma.html ― 2026-12-23 ― 典拠の点検：内部引用 18 件を確認、「Step 1 の \ref{calc:bohr-mollerup}」を「\ref{calc:bohr-mollerup} の証明の Step 1」に
+- 04-analysis/01-real-analysis/02-calculus/11-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 36 件を確認、誤りは見つからなかった
+- 04-analysis/01-real-analysis/03-multivariable-calculus/01-euclidean-space.html ― 2026-12-23 ― 典拠の点検：内部引用 44 件を確認、誤りは見つからなかった
+- 04-analysis/01-real-analysis/03-multivariable-calculus/02-differentiability.html ― 2026-12-23 ― 典拠の点検：内部引用 43 件を確認、lin:cauchy-schwarz（lin-forms）は前提知識にない系列への依存（記法と合わせて 2 か所、報告のみ）
+- 04-analysis/01-real-analysis/03-multivariable-calculus/03-higher-derivatives.html ― 2026-12-23 ― 典拠の点検：内部引用 33 件を確認、誤りは見つからなかった
+- 04-analysis/01-real-analysis/03-multivariable-calculus/04-inverse-implicit.html ― 2026-12-23 ― 典拠の点検：内部引用 48 件を確認、閉球の完備性の引用を top:reals-complete.2 と top:complete-closed.1（ZF の項目。.2 は可算選択）に特定、記法も .1 に
+- 04-analysis/01-real-analysis/03-multivariable-calculus/05-multiple-integrals.html ― 2026-12-23 ― 典拠の点検：内部引用 56 件を確認、誤りは見つからなかった
+- 04-analysis/01-real-analysis/03-multivariable-calculus/06-fubini.html ― 2026-12-23 ― 典拠の点検：内部引用 39 件を確認、誤りは見つからなかった
+- 04-analysis/01-real-analysis/03-multivariable-calculus/07-change-of-variables.html ― 2026-12-23 ― 典拠の点検：内部引用 63 件を確認、誤りは見つからなかった
+- 04-analysis/01-real-analysis/03-multivariable-calculus/08-parameter-integrals.html ― 2026-12-23 ― 典拠の点検：内部引用 41 件を確認、誤りは見つからなかった
+- 04-analysis/01-real-analysis/03-multivariable-calculus/09-differential-forms.html ― 2026-12-23 ― 典拠の点検：内部引用 51 件を確認、誤りは見つからなかった
+- 04-analysis/01-real-analysis/03-multivariable-calculus/10-limit-interchange.html ― 2026-12-23 ― 典拠の点検：内部引用 68 件を確認、項目番号を特定（calc:standard-limits.4, calc:series-basic.2）
+- 04-analysis/01-real-analysis/03-multivariable-calculus/11-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 36 件を確認、誤りは見つからなかった
+- 04-analysis/01-real-analysis/03-multivariable-calculus/12-higher-differentials.html ― 2026-12-23 ― 典拠の点検：内部引用 42 件を確認、誤りは見つからなかった
+- 04-analysis/01-real-analysis/03-multivariable-calculus/13-normed-calculus.html ― 2026-12-23 ― 典拠の点検：内部引用 56 件を確認、系 13.3 の証明が後の命題 13.5（calc:ck-normed-basic.1・.2）を使っていた前方依存を、1 行の直接の議論に置き換えて解消（参照は \see に）。上限の存在の引用を定義 calc:supremum から calc:complete-ordered-field に、上限の性質を .1 に。記法の complete-closed を .1 に
+- 04-analysis/01-real-analysis/03-multivariable-calculus/14-banach-inverse.html ― 2026-12-23 ― 典拠の点検：内部引用 44 件を確認、top:reals-complete を .2 に、記法の complete-closed を .1 に
+- 04-analysis/01-real-analysis/04-vector-analysis/01-curves-line-integrals.html ― 2026-12-23 ― 典拠の点検：内部引用 36 件を確認、ポアンカレの補題（原点に関して星形）を使う前に平行移動で原点に関して星形にしてよいことを補った
+- 04-analysis/01-real-analysis/04-vector-analysis/02-surface-integrals.html ― 2026-12-23 ― 典拠の点検：内部引用 28 件を確認、誤りは見つからなかった
+- 04-analysis/01-real-analysis/04-vector-analysis/03-integral-theorems.html ― 2026-12-23 ― 典拠の点検：内部引用 41 件を確認、同上（渦なし場・湧き出しなし場の証明）
+- 04-analysis/01-real-analysis/04-vector-analysis/04-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 4 件を確認、誤りは見つからなかった
+- 04-analysis/02-complex-analysis/01-basics/01-power-series.html ― 2026-12-23 ― 典拠の点検：内部引用 79 件を確認、中間値の定理の引用を項目 calc:interval-theorems.1 に特定
+- 04-analysis/02-complex-analysis/01-basics/02-line-integrals.html ― 2026-12-23 ― 典拠の点検：内部引用 56 件を確認、誤りは見つからなかった
+- 04-analysis/02-complex-analysis/01-basics/03-cauchy-theorem.html ― 2026-12-23 ― 典拠の点検：内部引用 52 件を確認、グルサの定理の hypcheck にある後の結果（cx:goursat-exceptional）と後の系列のページ（cx:page-winding-number）への案内を \see に
+- 04-analysis/02-complex-analysis/01-basics/04-cauchy-formula.html ― 2026-12-23 ― 典拠の点検：内部引用 63 件を確認、誤りは見つからなかった
+- 04-analysis/02-complex-analysis/01-basics/05-singularities.html ― 2026-12-23 ― 典拠の点検：内部引用 50 件を確認、誤りは見つからなかった
+- 04-analysis/02-complex-analysis/01-basics/06-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 22 件を確認、誤りは見つからなかった
+- 04-analysis/02-complex-analysis/02-residues/01-winding-number.html ― 2026-12-23 ― 典拠の点検：内部引用 63 件を確認、hypcheck の後の系列のページ（リーマンの写像定理）への案内を \tref から \see に
+- 04-analysis/02-complex-analysis/02-residues/02-residue-theorem.html ― 2026-12-23 ― 典拠の点検：内部引用 37 件を確認、誤りは見つからなかった
+- 04-analysis/02-complex-analysis/02-residues/03-definite-integrals.html ― 2026-12-23 ― 典拠の点検：内部引用 33 件を確認、誤りは見つからなかった
+- 04-analysis/02-complex-analysis/02-residues/04-harmonic.html ― 2026-12-23 ― 典拠の点検：内部引用 35 件を確認、誤りは見つからなかった
+- 04-analysis/02-complex-analysis/02-residues/05-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 11 件を確認、誤りは見つからなかった
+- 04-analysis/02-complex-analysis/03-global/01-representations.html ― 2026-12-23 ― 典拠の点検：内部引用 51 件を確認、誤りは見つからなかった
+- 04-analysis/02-complex-analysis/03-global/02-mobius.html ― 2026-12-23 ― 典拠の点検：内部引用 29 件を確認、誤りは見つからなかった
+- 04-analysis/02-complex-analysis/03-global/03-normal-families.html ― 2026-12-23 ― 典拠の点検：内部引用 17 件を確認、誤りは見つからなかった
+- 04-analysis/02-complex-analysis/03-global/04-riemann-mapping.html ― 2026-12-23 ― 典拠の点検：内部引用 50 件を確認、ケーベの変換の hypcheck にある後の定理 cx:riemann-mapping への案内（2 か所）を \see に
+- 04-analysis/02-complex-analysis/03-global/05-analytic-continuation.html ― 2026-12-23 ― 典拠の点検：内部引用 29 件を確認、誤りは見つからなかった
+- 04-analysis/02-complex-analysis/03-global/06-elliptic-functions.html ― 2026-12-23 ― 典拠の点検：内部引用 25 件を確認、誤りは見つからなかった
+- 04-analysis/02-complex-analysis/03-global/07-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 25 件を確認、誤りは見つからなかった
+- 04-analysis/02-complex-analysis/04-riemann-surfaces/01-riemann-surfaces.html ― 2026-12-23 ― 典拠の点検：内部引用 62 件を確認、超楕円型リーマン面の例の「連結は下の…で示す」を \see に
+- 04-analysis/02-complex-analysis/04-riemann-surfaces/02-differentials.html ― 2026-12-23 ― 典拠の点検：内部引用 60 件を確認、有理型微分の位数・留数の定義にある後の補題（座標によらないこと）への案内を \see に
+- 04-analysis/02-complex-analysis/04-riemann-surfaces/03-harmonic-differentials.html ― 2026-12-23 ― 典拠の点検：内部引用 76 件を確認、誤りは見つからなかった
+- 04-analysis/02-complex-analysis/04-riemann-surfaces/04-riemann-roch.html ― 2026-12-23 ― 典拠の点検：内部引用 61 件を確認、L(D)・Ω(D) の定義にある後の補題（有限次元性）への案内を \see に
+- 04-analysis/02-complex-analysis/04-riemann-surfaces/05-abel-theorem.html ― 2026-12-23 ― 典拠の点検：内部引用 80 件を確認、誤りは見つからなかった
+- 04-analysis/02-complex-analysis/04-riemann-surfaces/06-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 32 件を確認、誤りは見つからなかった
+- 04-analysis/02-complex-analysis/05-several-variables/01-holomorphic-functions.html ― 2026-12-23 ― 典拠の点検：内部引用 58 件を確認、誤りは見つからなかった
+- 04-analysis/02-complex-analysis/05-several-variables/02-hartogs.html ― 2026-12-23 ― 典拠の点検：内部引用 46 件を確認、誤りは見つからなかった
+- 04-analysis/02-complex-analysis/05-several-variables/03-holomorphic-convexity.html ― 2026-12-23 ― 典拠の点検：内部引用 52 件を確認、カルタン–トゥレンの定理の証明 Step 4（3⇒4）が後の命題 cx:existence-domain-construction に証明を委ねていた前方依存を、命題（証明ごと、定理を使っていない）を定理の前へ移して解消（番号 3.6↔3.7 が入れ替わる。ラベルは不変）。Step 4 に前提 D≠ℂⁿ の確認を補い、hypcheck の連結性の使用箇所を命題の Step 6・7 に訂正
+- 04-analysis/02-complex-analysis/05-several-variables/04-plurisubharmonic.html ― 2026-12-23 ― 典拠の点検：内部引用 45 件を確認、誤りは見つからなかった
+- 04-analysis/02-complex-analysis/05-several-variables/05-weierstrass-preparation.html ― 2026-12-23 ― 典拠の点検：内部引用 78 件を確認、誤りは見つからなかった
+- 04-analysis/02-complex-analysis/05-several-variables/06-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 24 件を確認、誤りは見つからなかった
+- 04-analysis/03-measure-theory/01-measures/01-sigma-algebras.html ― 2026-12-23 ― 典拠の点検：内部引用 20 件を確認、誤りは見つからなかった
+- 04-analysis/03-measure-theory/01-measures/02-caratheodory.html ― 2026-12-23 ― 典拠の点検：内部引用 32 件を確認、hypcheck から後の問題 2 件への案内を \see に
+- 04-analysis/03-measure-theory/01-measures/03-lebesgue-measure.html ― 2026-12-23 ― 典拠の点検：内部引用 58 件を確認、hypcheck から後の問題への案内を \see に
+- 04-analysis/03-measure-theory/01-measures/04-measurable-functions.html ― 2026-12-23 ― 典拠の点検：内部引用 33 件を確認、誤りは見つからなかった
+- 04-analysis/03-measure-theory/01-measures/05-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 70 件を確認、誤りは見つからなかった
+- 04-analysis/03-measure-theory/02-integration/01-integral.html ― 2026-12-23 ― 典拠の点検：内部引用 36 件を確認、誤りは見つからなかった
+- 04-analysis/03-measure-theory/02-integration/02-dominated-convergence.html ― 2026-12-23 ― 典拠の点検：内部引用 53 件を確認、誤りは見つからなかった
+- 04-analysis/03-measure-theory/02-integration/03-fubini.html ― 2026-12-23 ― 典拠の点検：内部引用 52 件を確認、hypcheck から後の反例 meas:fubini-counterexamples（.1・.2）への案内を \see に
+- 04-analysis/03-measure-theory/02-integration/04-lp-spaces.html ― 2026-12-23 ― 典拠の点検：内部引用 42 件を確認、誤りは見つからなかった
+- 04-analysis/03-measure-theory/02-integration/05-radon-nikodym.html ― 2026-12-23 ― 典拠の点検：内部引用 33 件を確認、誤りは見つからなかった
+- 04-analysis/03-measure-theory/02-integration/06-differentiation.html ― 2026-12-23 ― 典拠の点検：内部引用 17 件を確認、誤りは見つからなかった
+- 04-analysis/03-measure-theory/02-integration/07-monotone-functions.html ― 2026-12-23 ― 典拠の点検：内部引用 39 件を確認、hypcheck から後の例（カントール関数）への案内を \see に
+- 04-analysis/03-measure-theory/02-integration/08-change-of-variables.html ― 2026-12-23 ― 典拠の点検：内部引用 103 件を確認、hypcheck から後の定理 meas:cv-multiplicity-formula への案内を \see に
+- 04-analysis/03-measure-theory/02-integration/09-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 120 件を確認、誤りは見つからなかった
+- 04-analysis/03-measure-theory/03-hausdorff-measures/01-hausdorff-measure.html ― 2026-12-23 ― 典拠の点検：内部引用 28 件を確認、ハウスドルフ測度の定義にある後の定理（測度になること）への案内を \see に
+- 04-analysis/03-measure-theory/03-hausdorff-measures/02-hausdorff-dimension.html ― 2026-12-23 ― 典拠の点検：内部引用 37 件を確認、誤りは見つからなかった
+- 04-analysis/03-measure-theory/03-hausdorff-measures/03-hausdorff-lebesgue.html ― 2026-12-23 ― 典拠の点検：内部引用 46 件を確認、5r 被覆補題の hypcheck から後の問題・後の補題 meas:five-r-covering-rn への案内（3 か所）を \see に
+- 04-analysis/03-measure-theory/03-hausdorff-measures/04-self-similar.html ― 2026-12-23 ― 典拠の点検：内部引用 34 件を確認、誤りは見つからなかった
+- 04-analysis/03-measure-theory/03-hausdorff-measures/05-area-formula.html ― 2026-12-23 ― 典拠の点検：内部引用 67 件を確認、誤りは見つからなかった
+- 04-analysis/03-measure-theory/03-hausdorff-measures/06-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 40 件を確認、誤りは見つからなかった
+- 04-analysis/01-real-analysis/01-real-numbers/01-ordered-fields.html ― 2026-12-23 ― 典拠の点検：証明の中の素体への \ref は名前を挙げるだけなので \see にし、使わないことを明記（体論は前提の系列でない）。
+- 04-analysis/01-real-analysis/03-multivariable-calculus/_meta.json ― 2026-12-23 ― 典拠の点検：証明で使うコーシー–シュワルツの不等式の系列 lin-forms を前提に追加（循環がないことを確認）。
