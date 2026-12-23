@@ -3997,3 +3997,157 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 07-combinatorics/06-discrete-geometry/02-polytopes/01-polytopes-polyhedra.html ― 2026-12-23 ― 典拠の点検：修正 1 件：Ziegler 第 1・8 章の題を zbMATH 書評で確認
 - 07-combinatorics/06-discrete-geometry/03-face-numbers/02-upper-lower-bound.html ― 2026-12-23 ― 典拠の点検：修正 1 件：Ziegler 第 1・8 章の題を zbMATH 書評で確認
 - _meta.json（前提の系列）― 2026-12-23 ― 典拠の点検：内部引用の点検で見つかった、証明・主張で使うのに前提にない系列を追加（循環しないものだけ）：grp-sylow→grp-presentations・mod-modules、grp-infinite-abelian→lin-vector-spaces、fa-sobolev→fa-operators・mfd-manifolds、mod-modules→comp-computability、mod-noncommutative→ring-localization、fld-extensions→top-properties、ode-stability→at-homology・fa-sobolev、top-basics→model-ultraproducts、top-properties-advanced→model-types、at-k-theory→fld-galois。循環するもの（群の拡大と軌道–固定群、有限アーベル群の構造と加群、行列の関数と代数学の基本定理、双線形形式と UFD、べき零根基とチコノフ、クーラントの節点定理と PDE）は別に扱う。
+- 02-algebra/02-group-theory/01-groups/07-extensions.html ― 2026-12-23 ― 典拠の点検：前提知識にない系列（grp-actions）への依存を除いた。シューア–ツァッセンハウスの Step 5 の \ref{grp:orbit-stabilizer} 2 か所を、Step 4 の推移性と固定部分群の自明性から $H$ が部分群・$NH=G$・$H\cap N=\{e\}$ を直接示す【主張】3 段に書き換えた。記法の \ref{grp:group-action}, \ref{grp:orbit-stabilizer}, \ref{grp:alternating-group} を、作用の定義の明記と \see による案内に替えた。hypcheck の「有限」の使い所を更新。
+- 02-algebra/02-group-theory/06-presentations/02-presentations.html ― 2026-12-23 ― 典拠の点検：前提知識にない系列（grp-abelian, grp-actions）への依存を除いた。位数 8 の群の分類 Step 1 の \ref{grp:finite-abelian-structure} を、元の位数（\ref{grp:lagrange-corollaries}）による 3 通りの場合分けの直接の証明に替え、Step 5 は元の位数の最大値で区別。記法の \ref{grp:order-p-squared}（未使用）を削除、構造定理は \see に。
+- 02-algebra/01-linear-algebra/03-eigen/03-functions.html ― 2026-12-23 ― 典拠の点検：前提知識にない系列（fld, calc）への依存を除いた。$\det e^{X}=e^{\operatorname{tr}X}$ を三角化と代数学の基本定理ではなく $f(s)=\det e^{sX}$ の微分方程式 $f'=(\operatorname{tr}X)f$ で示す証明に替え（5 を先に示すよう Step の順を入れ替え）、3 はコーシー積の定理を使わず部分和の差の評価で示した。ニュートンの恒等式は分解体を使わず $\det(I-uX)$・余因子行列・ヤコビの公式による可換環上の証明に替え、ヤコビの公式をその前に移した。記法の \ref{calc:cauchy-product} は \see に。
+- 02-algebra/01-linear-algebra/04-forms/01-bilinear.html ― 2026-12-23 ― 典拠の点検：前提知識にない系列（ring-integral）への依存を除いた。パフィアンの Step 4 の \ref{ring:ufd-normal} を、既約元が素元であること（\ref{ring:ufd-criterion}）による分母の約分の直接の議論に替えた。記法・hypcheck を更新、\ref{ring:ufd-normal} は \see に。
+- 04-analysis/06-harmonic-analysis/01-fourier-series/01-coefficients-convolution.html ― 2026-12-23 ― 典拠の点検：内部引用 24 件を確認、問題なし。
+- 04-analysis/06-harmonic-analysis/01-fourier-series/02-fejer.html ― 2026-12-23 ― 典拠の点検：内部引用 44 件を確認、問題なし。
+- 04-analysis/06-harmonic-analysis/01-fourier-series/03-pointwise.html ― 2026-12-23 ― 典拠の点検：内部引用 30 件を確認、問題なし。
+- 04-analysis/06-harmonic-analysis/01-fourier-series/04-applications.html ― 2026-12-23 ― 典拠の点検：内部引用 28 件を確認、熱方程式の証明 Step 3 で演習問題に頼っていた C¹ 級関数の係数の評価を証明の中に書いた（引用は \see に）。
+- 04-analysis/06-harmonic-analysis/01-fourier-series/05-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 84 件を確認、問題なし。
+- 04-analysis/06-harmonic-analysis/02-fourier-transform/01-l1-transform.html ― 2026-12-23 ― 典拠の点検：内部引用 33 件を確認、問題なし。
+- 04-analysis/06-harmonic-analysis/02-fourier-transform/02-inversion-plancherel.html ― 2026-12-23 ― 典拠の点検：内部引用 33 件を確認、問題なし。
+- 04-analysis/06-harmonic-analysis/02-fourier-transform/03-schwartz-distributions.html ― 2026-12-23 ― 典拠の点検：内部引用 31 件を確認、問題なし。
+- 04-analysis/06-harmonic-analysis/02-fourier-transform/04-poisson-uncertainty.html ― 2026-12-23 ― 典拠の点検：内部引用 28 件を確認、ディラックの櫛の系で、問題への参照を \see に改め、III が緩増加超関数であることの評価を証明に加えた。
+- 04-analysis/06-harmonic-analysis/02-fourier-transform/05-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 130 件を確認、問題なし。
+- 04-analysis/06-harmonic-analysis/03-real-variable/01-interpolation.html ― 2026-12-23 ― 典拠の点検：内部引用 77 件を確認、証明・補足の中の後のページへの案内 2 件を \see に改めた。
+- 04-analysis/06-harmonic-analysis/03-real-variable/02-maximal-functions.html ― 2026-12-23 ― 典拠の点検：内部引用 120 件を確認、後のページへの案内 1 件を \see に改めた。
+- 04-analysis/06-harmonic-analysis/03-real-variable/03-poisson-fejer.html ― 2026-12-23 ― 典拠の点検：内部引用 159 件を確認、後の問題への案内 1 件を \see に改め、上半空間の調和関数の一意性の証明で問題 pde:prob-gf-reflection に頼っていた鏡像の議論を証明の中に書いた（引用は \see に）。
+- 04-analysis/06-harmonic-analysis/03-real-variable/04-hilbert-transform.html ― 2026-12-23 ― 典拠の点検：内部引用 124 件を確認、問題なし。
+- 04-analysis/06-harmonic-analysis/03-real-variable/05-conjugate-function.html ― 2026-12-23 ― 典拠の点検：内部引用 103 件を確認、問題なし。
+- 04-analysis/06-harmonic-analysis/03-real-variable/06-singular-integrals.html ― 2026-12-23 ― 典拠の点検：内部引用 170 件を確認、後のページへの案内 2 件を \see に改めた。
+- 04-analysis/06-harmonic-analysis/03-real-variable/07-multipliers-lp.html ― 2026-12-23 ― 典拠の点検：内部引用 192 件を確認、後のページへの案内 3 件を \see に改めた。
+- 04-analysis/06-harmonic-analysis/03-real-variable/08-fractional-integration.html ― 2026-12-23 ― 典拠の点検：内部引用 156 件を確認、後の問題への案内 1 件を \see に改めた。
+- 04-analysis/06-harmonic-analysis/03-real-variable/09-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 112 件を確認、問題なし。
+- 04-analysis/06-harmonic-analysis/03-real-variable/10-maximal-singular-integrals.html ― 2026-12-23 ― 典拠の点検：内部引用 60 件を確認、後のページへの案内 1 件を \see に改めた。
+- 04-analysis/06-harmonic-analysis/03-real-variable/11-multiplier-structure.html ― 2026-12-23 ― 典拠の点検：内部引用 78 件を確認、問題なし。
+- 04-analysis/06-harmonic-analysis/03-real-variable/12-g-function.html ― 2026-12-23 ― 典拠の点検：内部引用 68 件を確認、問題なし。
+- 04-analysis/06-harmonic-analysis/03-real-variable/13-power-weights.html ― 2026-12-23 ― 典拠の点検：内部引用 40 件を確認、問題なし。
+- 04-analysis/06-harmonic-analysis/04-groups/01-radon-measures.html ― 2026-12-23 ― 典拠の点検：内部引用 104 件を確認、後の例への案内 1 件を \see に改めた。
+- 04-analysis/06-harmonic-analysis/04-groups/02-haar-measure.html ― 2026-12-23 ― 典拠の点検：内部引用 102 件を確認、補足の中の後のページへの案内 2 件を \see に改めた。
+- 04-analysis/06-harmonic-analysis/04-groups/03-group-algebra.html ― 2026-12-23 ― 典拠の点検：内部引用 172 件を確認、仮定の確認の中の後の項目への案内 2 件を \see に改めた。
+- 04-analysis/06-harmonic-analysis/04-groups/04-compact-groups.html ― 2026-12-23 ― 典拠の点検：内部引用 140 件を確認、問題なし。
+- 04-analysis/06-harmonic-analysis/04-groups/05-compact-su2.html ― 2026-12-23 ― 典拠の点検：内部引用 39 件を確認、SU(2) の既約表現の証明 Step 5 で演習問題に頼っていた円周の指標の決定を証明の中に書いた（引用は \see に）。
+- 04-analysis/06-harmonic-analysis/04-groups/06-lca-duality.html ― 2026-12-23 ― 典拠の点検：内部引用 124 件を確認、問題なし。
+- 04-analysis/06-harmonic-analysis/04-groups/07-bochner-plancherel.html ― 2026-12-23 ― 典拠の点検：内部引用 112 件を確認、問題なし。
+- 04-analysis/06-harmonic-analysis/04-groups/08-inversion-plancherel.html ― 2026-12-23 ― 典拠の点検：内部引用 157 件を確認、four:riesz-thorin（four-real）は _meta.json の前提にない（報告のみ）。
+- 04-analysis/06-harmonic-analysis/04-groups/09-pontryagin-duality.html ― 2026-12-23 ― 典拠の点検：内部引用 98 件を確認、問題なし。
+- 04-analysis/06-harmonic-analysis/04-groups/10-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 144 件を確認、問題なし。
+- 04-analysis/06-harmonic-analysis/04-groups/11-homogeneous-measures.html ― 2026-12-23 ― 典拠の点検：内部引用 73 件を確認、問題なし。
+- 04-analysis/06-harmonic-analysis/04-groups/12-radon-haar-complements.html ― 2026-12-23 ― 典拠の点検：内部引用 112 件を確認、lie:* の引用（lie-groups）は _meta.json の前提にない（報告のみ）。
+- 04-analysis/06-harmonic-analysis/04-groups/13-measure-algebra.html ― 2026-12-23 ― 典拠の点検：内部引用 134 件を確認、fa:unitization ほか（fa-operator-algebras）は _meta.json の前提にない（報告のみ）。
+- 04-analysis/06-harmonic-analysis/04-groups/14-unitary-complements.html ― 2026-12-23 ― 典拠の点検：内部引用 79 件を確認、fa:schur-lemma ほか（fa-operator-algebras）は _meta.json の前提にない（報告のみ）。
+- 04-analysis/06-harmonic-analysis/04-groups/15-dual-complements.html ― 2026-12-23 ― 典拠の点検：内部引用 63 件を確認、問題なし。
+- 04-analysis/06-harmonic-analysis/04-groups/16-amenable-unitarization.html ― 2026-12-23 ― 典拠の点検：内部引用 41 件を確認、問題なし。
+- 04-analysis/06-harmonic-analysis/05-interpolation-hardy/01-rearrangement-lorentz.html ― 2026-12-23 ― 典拠の点検：内部引用 41 件を確認、問題なし。
+- 04-analysis/06-harmonic-analysis/05-interpolation-hardy/02-real-interpolation.html ― 2026-12-23 ― 典拠の点検：内部引用 41 件を確認、問題なし。
+- 04-analysis/06-harmonic-analysis/05-interpolation-hardy/03-marcinkiewicz-general.html ― 2026-12-23 ― 典拠の点検：内部引用 44 件を確認、問題なし。
+- 04-analysis/06-harmonic-analysis/05-interpolation-hardy/04-complex-interpolation.html ― 2026-12-23 ― 典拠の点検：内部引用 51 件を確認、問題なし。
+- 04-analysis/06-harmonic-analysis/05-interpolation-hardy/05-bessel-complex-interpolation.html ― 2026-12-23 ― 典拠の点検：内部引用 62 件を確認、問題なし。
+- 04-analysis/06-harmonic-analysis/05-interpolation-hardy/06-bmo.html ― 2026-12-23 ― 典拠の点検：内部引用 38 件を確認、問題なし。
+- 04-analysis/06-harmonic-analysis/05-interpolation-hardy/07-hardy-h1.html ― 2026-12-23 ― 典拠の点検：内部引用 71 件を確認、仮定の確認の中の問題への案内 1 件を \see に改めた。
+- 04-analysis/06-harmonic-analysis/05-interpolation-hardy/08-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 42 件を確認、問題なし。
+- 04-analysis/06-harmonic-analysis/06-weights/01-ap-classes.html ― 2026-12-23 ― 典拠の点検：内部引用 32 件を確認、問題なし。
+- 04-analysis/06-harmonic-analysis/06-weights/02-muckenhoupt.html ― 2026-12-23 ― 典拠の点検：内部引用 40 件を確認、問題なし。
+- 04-analysis/06-harmonic-analysis/06-weights/03-reverse-holder.html ― 2026-12-23 ― 典拠の点検：内部引用 35 件を確認、問題なし。
+- 04-analysis/06-harmonic-analysis/06-weights/04-a-infinity.html ― 2026-12-23 ― 典拠の点検：内部引用 35 件を確認、問題なし。
+- 04-analysis/06-harmonic-analysis/06-weights/05-singular-integrals.html ― 2026-12-23 ― 典拠の点検：内部引用 73 件を確認、問題なし。
+- 04-analysis/06-harmonic-analysis/06-weights/06-extrapolation.html ― 2026-12-23 ― 典拠の点検：内部引用 42 件を確認、問題なし。
+- 04-analysis/06-harmonic-analysis/06-weights/07-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 33 件を確認、問題なし。
+- 04-analysis/10-dynamical-systems/01-ergodic-theory/01-measure-preserving.html ― 2026-12-23 ― 典拠の点検：内部引用 41 件を確認、前提にない prb:kolmogorov-extension への案内 1 件を \see に改めた。
+- 04-analysis/10-dynamical-systems/01-ergodic-theory/02-recurrence-ergodicity.html ― 2026-12-23 ― 典拠の点検：内部引用 16 件を確認、問題なし。
+- 04-analysis/10-dynamical-systems/01-ergodic-theory/03-mean-ergodic.html ― 2026-12-23 ― 典拠の点検：内部引用 30 件を確認、問題なし。
+- 04-analysis/10-dynamical-systems/01-ergodic-theory/04-birkhoff.html ― 2026-12-23 ― 典拠の点検：内部引用 23 件を確認、後の問題への案内 1 件を \see に改めた。
+- 04-analysis/10-dynamical-systems/01-ergodic-theory/05-mixing.html ― 2026-12-23 ― 典拠の点検：内部引用 43 件を確認、問題なし。
+- 04-analysis/10-dynamical-systems/01-ergodic-theory/06-unique-ergodicity.html ― 2026-12-23 ― 典拠の点検：内部引用 81 件を確認、証明 Step 3 で問題 dyn:prob-mp-pushforward に頼っていた計算を証明の中に書いた（引用は \see に）。
+- 04-analysis/10-dynamical-systems/01-ergodic-theory/07-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 36 件を確認、問題なし。
+- 04-analysis/10-dynamical-systems/02-entropy/01-partition-entropy.html ― 2026-12-23 ― 典拠の点検：内部引用 29 件を確認、問題なし。
+- 04-analysis/10-dynamical-systems/02-entropy/02-ks-entropy.html ― 2026-12-23 ― 典拠の点検：内部引用 27 件を確認、問題なし。
+- 04-analysis/10-dynamical-systems/02-entropy/03-generator-theorem.html ― 2026-12-23 ― 典拠の点検：内部引用 37 件を確認、問題なし。
+- 04-analysis/10-dynamical-systems/02-entropy/04-topological-entropy.html ― 2026-12-23 ― 典拠の点検：内部引用 14 件を確認、問題なし。
+- 04-analysis/10-dynamical-systems/02-entropy/05-variational-principle.html ― 2026-12-23 ― 典拠の点検：内部引用 41 件を確認、後のページへの案内 1 件を \see に改めた。
+- 04-analysis/10-dynamical-systems/02-entropy/06-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 29 件を確認、問題なし。
+- 04-analysis/10-dynamical-systems/03-topological-dynamics/01-topological-systems.html ― 2026-12-23 ― 典拠の点検：内部引用 22 件を確認、後の項目への案内 2 件を \see に改めた。
+- 04-analysis/10-dynamical-systems/03-topological-dynamics/02-recurrence-transitivity.html ― 2026-12-23 ― 典拠の点検：内部引用 33 件を確認、問題なし。
+- 04-analysis/10-dynamical-systems/03-topological-dynamics/03-shift-spaces.html ― 2026-12-23 ― 典拠の点検：内部引用 31 件を確認、問題なし。
+- 04-analysis/10-dynamical-systems/03-topological-dynamics/04-finite-type.html ― 2026-12-23 ― 典拠の点検：内部引用 25 件を確認、問題なし。
+- 04-analysis/10-dynamical-systems/03-topological-dynamics/05-symbolic-coding.html ― 2026-12-23 ― 典拠の点検：内部引用 36 件を確認、問題なし。
+- 04-analysis/10-dynamical-systems/03-topological-dynamics/06-devaney-chaos.html ― 2026-12-23 ― 典拠の点検：内部引用 20 件を確認、問題なし。
+- 04-analysis/10-dynamical-systems/03-topological-dynamics/07-multiple-recurrence.html ― 2026-12-23 ― 典拠の点検：内部引用 43 件を確認、前提にない comb:* への引用 2 件を \see に改めた。
+- 04-analysis/10-dynamical-systems/03-topological-dynamics/08-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 26 件を確認、問題なし。
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/01-rings-of-integers.html ― 2026-12-23 ― 典拠の点検：内部引用 57 件を確認、記法の「線形代数の系列で扱う予定」（引用先は既にある）を削除
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/02-prime-decomposition.html ― 2026-12-23 ― 典拠の点検：内部引用 62 件を確認、誤りは見つからなかった
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/03-decomposition-inertia.html ― 2026-12-23 ― 典拠の点検：内部引用 44 件を確認、誤りは見つからなかった
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/04-ramification-discriminant.html ― 2026-12-23 ― 典拠の点検：内部引用 42 件を確認、記法の「線形代数の系列で扱う予定」（引用先は既にある）を削除
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/05-quadratic-cyclotomic.html ― 2026-12-23 ― 典拠の点検：内部引用 42 件を確認、誤りは見つからなかった
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/06-class-group.html ― 2026-12-23 ― 典拠の点検：内部引用 49 件を確認、記法の「測度論の系列で扱う予定」（引用先は既にある）を削除
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/07-units.html ― 2026-12-23 ― 典拠の点検：内部引用 38 件を確認、誤りは見つからなかった
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/08-p-adic.html ― 2026-12-23 ― 典拠の点検：内部引用 55 件を確認、記法の英語「on」を日本語に
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/01-absolute-values.html ― 2026-12-23 ― 典拠の点検：内部引用 14 件を確認、誤りは見つからなかった
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/02-extensions.html ― 2026-12-23 ― 典拠の点検：内部引用 39 件を確認、記法の欄を除く唯一の前方参照：定理 2.2 の 3（$L$ の完備性）の証明が後の定理 2.4 の証明の Step 5 を使っていたのを、前の補題 nt:norms-equivalent-complete による証明に替え、後の証明は \see による選択公理なしの別証明の案内に（記法の選択公理の項も合わせた）
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/03-unramified-ramified.html ― 2026-12-23 ― 典拠の点検：内部引用 32 件を確認、誤りは見つからなかった
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/04-ramification-groups.html ― 2026-12-23 ― 典拠の点検：内部引用 22 件を確認、誤りは見つからなかった
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/05-local-class-field-theory.html ― 2026-12-23 ― 典拠の点検：内部引用 36 件を確認、明示公式・積公式の証明で前提知識にない系列（初等整数論）の nt:euler-criterion-elementary・nt:second-supplementary-elementary・nt:quadratic-reciprocity-elementary を引いていたのを、前提の系列の nt:euler-criterion の 2・3、nt:second-supplementary、nt:quadratic-reciprocity に替え、記法の参照も同様に（初等的証明は \see）。注意の「扱う予定」を \see に
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/06-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 17 件を確認、誤りは見つからなかった
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/01-places-adeles.html ― 2026-12-23 ― 典拠の点検：内部引用 75 件を確認、誤りは見つからなかった
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/02-ideles.html ― 2026-12-23 ― 典拠の点検：内部引用 48 件を確認、誤りは見つからなかった
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/03-galois-ideles.html ― 2026-12-23 ― 典拠の点検：内部引用 86 件を確認、誤りは見つからなかった
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/04-first-inequality.html ― 2026-12-23 ― 典拠の点検：内部引用 70 件を確認、誤りは見つからなかった
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/05-global-class-field-theory.html ― 2026-12-23 ― 典拠の点検：内部引用 59 件を確認、誤りは見つからなかった
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/06-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 27 件を確認、誤りは見つからなかった
+- 03-number-theory/02-elementary-number-theory/01-congruences/01-divisibility.html ― 2026-12-23 ― 典拠の点検：内部引用 17 件を確認、注意の「解析的整数論で扱う予定」を \see{nt:mertens-theorems}, \see{nt:page-prime-number-theorem} に
+- 03-number-theory/02-elementary-number-theory/01-congruences/02-congruences.html ― 2026-12-23 ― 典拠の点検：内部引用 24 件を確認、誤りは見つからなかった
+- 03-number-theory/02-elementary-number-theory/01-congruences/03-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 7 件を確認、誤りは見つからなかった
+- 03-number-theory/02-elementary-number-theory/02-primitive-roots-reciprocity/01-primitive-roots.html ― 2026-12-23 ― 典拠の点検：内部引用 25 件を確認、誤りは見つからなかった
+- 03-number-theory/02-elementary-number-theory/02-primitive-roots-reciprocity/02-quadratic-residues.html ― 2026-12-23 ― 典拠の点検：内部引用 18 件を確認、誤りは見つからなかった
+- 03-number-theory/02-elementary-number-theory/02-primitive-roots-reciprocity/03-gauss-jacobi-sums.html ― 2026-12-23 ― 典拠の点検：内部引用 13 件を確認、誤りは見つからなかった
+- 03-number-theory/02-elementary-number-theory/02-primitive-roots-reciprocity/04-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 7 件を確認、誤りは見つからなかった
+- 03-number-theory/02-elementary-number-theory/03-arithmetic-functions/01-multiplicative-functions.html ― 2026-12-23 ― 典拠の点検：内部引用 13 件を確認、注意の「扱う予定」を \see{nt:page-dirichlet-series} に
+- 03-number-theory/02-elementary-number-theory/03-arithmetic-functions/02-sums-of-squares.html ― 2026-12-23 ― 典拠の点検：内部引用 14 件を確認、誤りは見つからなかった
+- 03-number-theory/02-elementary-number-theory/03-arithmetic-functions/03-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 5 件を確認、誤りは見つからなかった
+- 03-number-theory/02-elementary-number-theory/04-continued-fractions/01-continued-fractions.html ― 2026-12-23 ― 典拠の点検：内部引用 11 件を確認、誤りは見つからなかった
+- 03-number-theory/02-elementary-number-theory/04-continued-fractions/02-quadratic-irrationals.html ― 2026-12-23 ― 典拠の点検：内部引用 18 件を確認、誤りは見つからなかった
+- 03-number-theory/02-elementary-number-theory/04-continued-fractions/03-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 6 件を確認、誤りは見つからなかった
+- 03-number-theory/03-analytic-number-theory/01-zeta-l-functions/01-dirichlet-series.html ― 2026-12-23 ― 典拠の点検：内部引用 21 件を確認、hypcheck の後のページ（関数等式）への参照を \see に
+- 03-number-theory/03-analytic-number-theory/01-zeta-l-functions/02-dirichlet-theorem.html ― 2026-12-23 ― 典拠の点検：内部引用 21 件を確認、ページ参照 grp:page-finite-abelian を定理 grp:finite-abelian-structure に特定
+- 03-number-theory/03-analytic-number-theory/01-zeta-l-functions/03-functional-equation.html ― 2026-12-23 ― 典拠の点検：内部引用 19 件を確認、誤りは見つからなかった
+- 03-number-theory/03-analytic-number-theory/01-zeta-l-functions/04-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 13 件を確認、誤りは見つからなかった
+- 03-number-theory/03-analytic-number-theory/02-prime-number-theorem/01-chebyshev.html ― 2026-12-23 ― 典拠の点検：内部引用 16 件を確認、誤りは見つからなかった
+- 03-number-theory/03-analytic-number-theory/02-prime-number-theorem/02-prime-number-theorem.html ― 2026-12-23 ― 典拠の点検：内部引用 19 件を確認、hypcheck の後の問題への参照を \see に
+- 03-number-theory/03-analytic-number-theory/02-prime-number-theorem/03-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 5 件を確認、誤りは見つからなかった
+- 03-number-theory/03-analytic-number-theory/03-dedekind-zeta/01-dedekind-zeta.html ― 2026-12-23 ― 典拠の点検：内部引用 27 件を確認、誤りは見つからなかった
+- 03-number-theory/03-analytic-number-theory/03-dedekind-zeta/02-class-number-formula.html ― 2026-12-23 ― 典拠の点検：内部引用 30 件を確認、誤りは見つからなかった
+- 03-number-theory/03-analytic-number-theory/03-dedekind-zeta/03-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 11 件を確認、誤りは見つからなかった
+- 03-number-theory/03-analytic-number-theory/04-sieve-methods/01-sieve-problem.html ― 2026-12-23 ― 典拠の点検：内部引用 24 件を確認、誤りは見つからなかった
+- 03-number-theory/03-analytic-number-theory/04-sieve-methods/02-brun-pure-sieve.html ― 2026-12-23 ― 典拠の点検：内部引用 28 件を確認、誤りは見つからなかった
+- 03-number-theory/03-analytic-number-theory/04-sieve-methods/03-selberg-sieve.html ― 2026-12-23 ― 典拠の点検：内部引用 18 件を確認、誤りは見つからなかった
+- 03-number-theory/03-analytic-number-theory/04-sieve-methods/04-selberg-applications.html ― 2026-12-23 ― 典拠の点検：内部引用 35 件を確認、誤りは見つからなかった
+- 03-number-theory/03-analytic-number-theory/04-sieve-methods/05-large-sieve-inequality.html ― 2026-12-23 ― 典拠の点検：内部引用 9 件を確認、誤りは見つからなかった
+- 03-number-theory/03-analytic-number-theory/04-sieve-methods/06-arithmetic-large-sieve.html ― 2026-12-23 ― 典拠の点検：内部引用 22 件を確認、誤りは見つからなかった
+- 03-number-theory/03-analytic-number-theory/04-sieve-methods/07-sieve-limits.html ― 2026-12-23 ― 典拠の点検：内部引用 14 件を確認、誤りは見つからなかった
+- 03-number-theory/03-analytic-number-theory/04-sieve-methods/08-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 41 件を確認、誤りは見つからなかった
+- 03-number-theory/04-quadratic-forms/01-rational-forms/01-quadratic-spaces.html ― 2026-12-23 ― 典拠の点検：内部引用 18 件を確認、誤りは見つからなかった
+- 03-number-theory/04-quadratic-forms/01-rational-forms/02-finite-fields.html ― 2026-12-23 ― 典拠の点検：内部引用 17 件を確認、誤りは見つからなかった
+- 03-number-theory/04-quadratic-forms/01-rational-forms/03-hilbert-symbol.html ― 2026-12-23 ― 典拠の点検：内部引用 23 件を確認、誤りは見つからなかった
+- 03-number-theory/04-quadratic-forms/01-rational-forms/04-local-forms.html ― 2026-12-23 ― 典拠の点検：内部引用 25 件を確認、誤りは見つからなかった
+- 03-number-theory/04-quadratic-forms/01-rational-forms/05-hasse-minkowski.html ― 2026-12-23 ― 典拠の点検：内部引用 54 件を確認、誤りは見つからなかった
+- 03-number-theory/04-quadratic-forms/01-rational-forms/06-three-squares.html ― 2026-12-23 ― 典拠の点検：内部引用 17 件を確認、誤りは見つからなかった
+- 03-number-theory/04-quadratic-forms/01-rational-forms/07-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 21 件を確認、誤りは見つからなかった
+- 03-number-theory/04-quadratic-forms/02-unimodular-lattices/01-unimodular-lattices.html ― 2026-12-23 ― 典拠の点検：内部引用 19 件を確認、誤りは見つからなかった
+- 03-number-theory/04-quadratic-forms/02-unimodular-lattices/02-indefinite-lattices.html ― 2026-12-23 ― 典拠の点検：内部引用 42 件を確認、誤りは見つからなかった
+- 03-number-theory/04-quadratic-forms/02-unimodular-lattices/03-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 13 件を確認、誤りは見つからなかった
+- 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/01-modular-group.html ― 2026-12-23 ― 典拠の点検：内部引用 6 件を確認、誤りは見つからなかった
+- 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/02-modular-forms.html ― 2026-12-23 ― 典拠の点検：内部引用 23 件を確認、誤りは見つからなかった
+- 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/03-q-expansions.html ― 2026-12-23 ― 典拠の点検：内部引用 26 件を確認、誤りは見つからなかった
+- 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/04-hecke-operators.html ― 2026-12-23 ― 典拠の点検：内部引用 18 件を確認、誤りは見つからなかった
+- 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/05-theta-functions.html ― 2026-12-23 ― 典拠の点検：内部引用 32 件を確認、hypcheck の演習の節への参照を \see に
+- 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/06-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 11 件を確認、誤りは見つからなかった
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/01-complex-tori.html ― 2026-12-23 ― 典拠の点検：内部引用 19 件を確認、誤りは見つからなかった
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/02-group-law.html ― 2026-12-23 ― 典拠の点検：内部引用 15 件を確認、誤りは見つからなかった
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/03-torsion.html ― 2026-12-23 ― 典拠の点検：内部引用 12 件を確認、誤りは見つからなかった
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/04-heights-descent.html ― 2026-12-23 ― 典拠の点検：内部引用 15 件を確認、誤りは見つからなかった
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/05-mordell.html ― 2026-12-23 ― 典拠の点検：内部引用 14 件を確認、誤りは見つからなかった
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/06-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 14 件を確認、誤りは見つからなかった
+- tools/build.js ― 2026-12-23 ― 典拠の点検の作業中に見つけた不具合：ビルドは開始時に読んだ原稿で数分後に全ページを書き戻すため、ビルド中に別の作業が直した原稿が古いものに戻っていた。書き出しの直前にファイルを読み直し、読んだときから変わっていればそのページの書き出しを飛ばして警告するようにした。これまでの点検の記録にある修正が実際に残っているかを確かめ直している。
+- _meta.json（前提の系列）― 2026-12-23 ― 典拠の点検：数論（nt-congruences→ring-basics、nt-reciprocity→nt-number-fields、nt-zeta-l→cx-global・four-transform、nt-qf-lattices→cat-operads、nt-elliptic-curves→grp-infinite-abelian）と調和解析（four-groups→four-real・lie-groups・fa-operator-algebras）の前提を追加（循環しないことを確認）。

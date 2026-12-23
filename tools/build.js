@@ -63,7 +63,7 @@ function walkDir(absDir, relDir, depth) {
       var m = SOURCE_RE.exec(html);
       if (!m) { warn(rel, 'ページ原稿 <script type="text/markdown" id="source"> がありません（スキップ）'); return; }
       sec++;
-      var pg = { path: rel, abs: abs, dirNode: node, sec: sec, src: unescapeSource(m[1]) };
+      var pg = { path: rel, abs: abs, dirNode: node, sec: sec, src: unescapeSource(m[1]), raw: html };
       pg.idx = pages.length; pages.push(pg);
       // keywords の中の { … } に属性が紛れ込んだ見出し（refname が効かない。2026-10-23 に 31 か所あった）
       (pg.src.match(/^:::.*keywords="[^"]*\{[^"}]* (?:refname|refscope|name|index)="[^\n]*$/mg) || []).forEach(function (l) { warn(rel, '見出しの keywords の中に属性が紛れ込んでいます（keywords の { } を閉じ、属性を外に出す）：' + l.slice(0, 80)); });
@@ -906,6 +906,9 @@ function countPages(node) {
 
 if (!CHECK_ONLY) {
   pages.forEach(function (pg) {
+    // ビルド中に原稿が書き換えられたページは、古い原稿で上書きしない（2026-12-23：並行して編集する作業の変更が消えた）
+    var now = fs.existsSync(pg.abs) ? fs.readFileSync(pg.abs, 'utf8') : null;
+    if (now !== pg.raw) { warn(pg.path, 'ビルド中に原稿が変更されたので、このページの書き出しを飛ばしました（もう一度ビルドしてください）'); return; }
     write(pg.abs, pageHtml({ root: relRoot(pg.path), path: pg.path, title: pg.title, src: pg.src, kind: 'page' }));
   });
   (function genDirs(node) {
