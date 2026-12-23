@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLL アルゴリズムの応用 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="03-number-theory/04-quadratic-forms/03-geometry-of-numbers/06-lll-applications.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# LLL アルゴリズムの応用 {#nt:page-gn-lll-applications keywords="applications of LLL: simultaneous Diophantine approximation with q <= 2^{n(n+1)/4} eps^{-n} and |q alpha_i - p_i| <= eps in polynomial time, comparison with Dirichlet's theorem; integer relations: if x in Z^n has a relation of norm <= M then LLL on the basis (e_i, N x_i) with N > 2^{(n-1)/2} M finds a relation of norm <= 2^{(n-1)/2} M; detecting minimal polynomials of algebraic numbers from approximations; subset sum and knapsack cryptosystems: Merkle-Hellman, Shamir's attack, Lagarias-Odlyzko low density attack, the lattice containing the short vector (e, 0)"}
+
+\ref{nt:lll-algorithm} は、短いベクトルを含む基底を多項式時間で求める。格子を上手に作ると、「小さい整数係数で近似的に $0$ になる一次結合」を探す問題の多くが「格子の短いベクトルを探す」問題になる。このページでは三つの応用を扱う。第一に、\ref{nt:dirichlet-simultaneous} の構成的な版で、誤差の定数を $2^{n(n+1)/4}$ 倍だけ悪くする代わりに、近似分数を多項式時間で求める。第二に、整数の組の間の小さな**整数関係**を求める。第三に、部分和問題に基づく**ナップサック暗号**が、格子の短いベクトルを求めることで破られる仕組みを紹介する。
+
+## 記法と定義の確認 {#nt:sec-gna-notation}
+
+::: notation
+- 定義と評価は \ref{nt:lll-reduced}, \ref{nt:lll-reduced-bounds}。アルゴリズムの停止性と多項式時間性は \ref{nt:lll-terminates}, \ref{nt:lll-polynomial-time}。このページでは $\delta=\frac34$（$\alpha=2$）とする。
+- 階数 $r$ の格子に対する \ref{nt:lll-reduced-bounds.3} と \ref{nt:lll-reduced-bounds.5} を、$\lVert b_{1}\rVert\le2^{(r-1)/2}\lambda_{1}$, $\lVert b_{1}\rVert\le2^{(r-1)/4}\operatorname{covol}^{1/r}$ の形で使う。
+- $\lVert x\rVert_{\infty}=\max_{i}|x_{i}|\le\lVert x\rVert$。
+- **選択公理**：使わない。
+:::
+
+## 同時近似 {#nt:sec-gna-simultaneous}
+
+::: theorem LLL による同時近似 {#nt:lll-simultaneous-approximation keywords="for real alpha_1..alpha_n and 0 < eps < 1 there are integers p_i and q with 1 <= q <= 2^{n(n+1)/4} eps^{-n} and |q alpha_i - p_i| <= eps; for rational alpha_i they are found in polynomial time by LLL applied to the basis e_1, ..., e_n, (-alpha_1, ..., -alpha_n, c) with c = 2^{-n(n+1)/4} eps^{n+1}" index="LLL による同時近似|えるえるえるによるどうじきんじ" refname="LLL による同時近似"}
+実数 $\alpha_{1},\dots,\alpha_{n}$ と $0<\varepsilon<1$ に対し、整数 $q$, $p_{1},\dots,p_{n}$ で
+$$
+1\le q\le2^{n(n+1)/4}\varepsilon^{-n},\qquad|q\alpha_{i}-p_{i}|\le\varepsilon\quad(i=1,\dots,n)
+$$
+となるものがある。$\alpha_{i}$ と $\varepsilon$ が有理数なら、そのような $q,p_{i}$ は入力の桁数の多項式時間で求められる。
+:::
+
+::: intuition
+分母 $q$ を共通にして $n$ 個の実数を同時に近似する問題を、「最後の座標に $q$ を小さな重みで記録し、残りの座標に誤差 $q\alpha_{i}-p_{i}$ を並べた格子ベクトル」を短くする問題に置き換える。LLL の出力の最初のベクトルが、求める近似を与える。
+:::
+
+::: proof
+**Step 1（格子の構成）.** 【主張：$c\defeq2^{-n(n+1)/4}\varepsilon^{n+1}$ として、$\mathbb{R}^{n+1}$ の基底 $e_{1},\dots,e_{n}$, $u\defeq(-\alpha_{1},\dots,-\alpha_{n},c)$ の生成する格子 $\Lambda$ は共体積 $c$ で、その元は $(p_{1}-q\alpha_{1},\dots,p_{n}-q\alpha_{n},qc)$（$p_{i},q\in\mathbb{Z}$）の形】基底の行列は上三角で対角成分は $1,\dots,1,c$ なので、共体積は $c$ である（\ref{nt:lattice-basis-change.2}）。元の形は $\sum p_{i}e_{i}+qu$ を計算すればよい。
+
+**Step 2（LLL の出力）.** 【主張：LLL 簡約基底の最初のベクトル $b_{1}$ は $\lVert b_{1}\rVert\le\varepsilon$ をみたす】$\Lambda$ は階数 $n+1$ なので、\ref{nt:lll-reduced-bounds.5} から $\lVert b_{1}\rVert\le2^{n/4}c^{1/(n+1)}=2^{n/4}\cdot2^{-n/4}\varepsilon=\varepsilon$ である。LLL 簡約基底は \ref{nt:lll-terminates.2} から存在する。
+
+**Step 3（$q\neq0$）.** 【主張：$b_{1}=(p-q\alpha,qc)$ で $q\neq0$】$q=0$ なら $b_{1}=(p_{1},\dots,p_{n},0)$ で、$b_{1}\neq0$ から $p\neq0$ は整数ベクトルなので $\lVert b_{1}\rVert\ge1>\varepsilon$ となり、Step 2 に反する。必要なら $b_{1}$ を $-b_{1}$ に替えて $q\ge1$ とする。
+
+**Step 4（評価）.** 【主張：$|q\alpha_{i}-p_{i}|\le\varepsilon$ かつ $q\le2^{n(n+1)/4}\varepsilon^{-n}$】$b_{1}$ の各座標の絶対値は $\lVert b_{1}\rVert\le\varepsilon$ 以下である。最初の $n$ 座標から前者を得る。最後の座標から $qc\le\varepsilon$、すなわち $q\le\varepsilon/c=2^{n(n+1)/4}\varepsilon^{-n}$ を得る。
+
+**Step 5（計算量）.** 【主張：有理数の入力では多項式時間】$\alpha_{i},\varepsilon$ が有理数なら $c$ も有理数で、基底のベクトルの成分の分母の最小公倍数 $L$ を掛けた $L\Lambda$ は整数の基底をもつ。$L$ と成分の桁数は入力の桁数の多項式で押さえられる。LLL 簡約は格子の拡大で保たれる（$\mu_{ij}$ は変わらず、$\lVert b_{i}^{*}\rVert$ は $L$ 倍になる）ので、$L\Lambda$ に \ref{nt:lll-polynomial-time} を使い、最初のベクトルを $L$ で割ればよい。
+
+::: hypcheck
+- **$\varepsilon<1$**：Step 3 で $q\neq0$ を示すのに使った。$\varepsilon\ge1$ では $q=1$ と $p_{i}=\lfloor\alpha_{i}\rceil$ で主張は自明に成り立つ。
+- **$c$ の選び方**：Step 2 で $\lVert b_{1}\rVert\le\varepsilon$ となるように、Step 4 で $q$ の評価に使った。$c$ を大きくすると $q$ の上限は小さくなるが誤差が大きくなる。
+- **有理数の入力**：Step 5 でだけ使った。存在の主張は実数のままで成り立つ。
+:::
+:::
+
+::: remark ディリクレの定理との比較 {#nt:lll-vs-dirichlet keywords="Dirichlet gives q <= eps^{-n} by the pigeonhole principle, non-constructively in the sense of exhaustive search; LLL gives q <= 2^{n(n+1)/4} eps^{-n} in polynomial time" index="ディリクレの定理と LLL|でぃりくれのていりとえるえるえる"}
+\ref{nt:dirichlet-simultaneous} は、$\varepsilon=1/N$ について $q\le N^{n}=\varepsilon^{-n}$ を与え、\ref{nt:lll-simultaneous-approximation} より定数 $2^{n(n+1)/4}$ だけ良い。しかしその証明は鳩の巣原理によるもので、近似を実際に求めるには $q=1,\dots,N^{n}$ を順に調べる必要があり、その回数は $\varepsilon^{-1}$ の桁数について指数関数的である。LLL による版は、定数を犠牲にして、$\log(1/\varepsilon)$ と $n$ と $\alpha_{i}$ の桁数の多項式時間で $q$ を与える。LLL の原論文（\ref{nt:page-gn-lll} の補足の文献）にもこの同時近似が応用として述べられているとされる（2026-12-23 に書誌だけを確かめ、本文は確かめていない）。
+:::
+
+## 整数関係 {#nt:sec-gna-relations}
+
+::: definition 整数関係 {#nt:integer-relation keywords="integer relation for x in R^n: nonzero m in Z^n with sum m_i x_i = 0; the relations form a sublattice of Z^n" index="整数関係|せいすうかんけい"}
+$x\in\mathbb{R}^{n}$ に対し、$m\in\mathbb{Z}^{n}\setminus\{0\}$ で $\langle m,x\rangle=\sum m_{i}x_{i}=0$ となるものを $x$ の**整数関係**という。
+:::
+
+::: intuition
+整数関係は「与えられた数たちの、整数係数の一次結合で $0$ になるもの」である。たとえば $x=(1,\sqrt2,\sqrt8)$ には $m=(0,2,-1)$ がある。
+:::
+
+::: theorem LLL による整数関係の発見 {#nt:lll-integer-relation keywords="for x in Z^n with a relation m_0, |m_0| <= M, and an integer N > 2^{(n-1)/2} M, the first vector (m, N<m,x>) of an LLL-reduced basis of the lattice generated by (e_i, N x_i) has <m, x> = 0, m != 0 and |m| <= 2^{(n-1)/2} M" index="整数関係の発見|せいすうかんけいのはっけん" refname="LLL による整数関係の発見"}
+$x\in\mathbb{Z}^{n}$ が、$\lVert m_{0}\rVert\le M$ をみたす整数関係 $m_{0}$ をもつとし、整数 $N>2^{(n-1)/2}M$ をとる。$c_{i}\defeq(e_{i},Nx_{i})\in\mathbb{Z}^{n+1}$（$i=1,\dots,n$）の生成する格子 $\Lambda_{N}$ の LLL 簡約基底の最初のベクトルを $b_{1}=(m,t)$（$m\in\mathbb{Z}^{n}$, $t\in\mathbb{Z}$）とすると、$m$ は $x$ の整数関係で、$\lVert m\rVert\le2^{(n-1)/2}M$ である。この $m$ は $n$, $\log N$, $\log\max|x_{i}|$ の多項式時間で求められる。
+:::
+
+::: intuition
+関係を満たさない係数の組は、最後の座標に大きな $N$ 倍の「罰金」が付いて長くなる。関係を満たす組だけが短いまま残るので、LLL が見つける短いベクトルは関係になる。
+:::
+
+::: proof
+**Step 1（格子の元）.** 【主張：$\Lambda_{N}=\{(m,N\langle m,x\rangle):m\in\mathbb{Z}^{n}\}$ で、$c_{i}$ は一次独立】$\sum m_{i}c_{i}=(m,N\langle m,x\rangle)$ である。最初の $n$ 座標が $m$ なので、$\sum m_{i}c_{i}=0$ なら $m=0$ である。
+
+**Step 2（最短ベクトルの評価）.** 【主張：$\lambda_{1}(\Lambda_{N})\le M$】$m_{0}$ は関係なので $(m_{0},0)\in\Lambda_{N}$ で、長さは $\lVert m_{0}\rVert\le M$ である。
+
+**Step 3（関係であること）.** 【主張：$\langle m,x\rangle=0$, $m\neq0$】\ref{nt:lll-reduced-bounds.3} と Step 2 から $\lVert b_{1}\rVert\le2^{(n-1)/2}M<N$ である。$b_{1}=(m,N\langle m,x\rangle)$ の最後の座標は $N$ の整数倍で絶対値が $N$ 未満なので、$\langle m,x\rangle=0$ である。$b_{1}\neq0$ なので $m\neq0$ で、$\lVert m\rVert\le\lVert b_{1}\rVert\le2^{(n-1)/2}M$ となる。
+
+**Step 4（計算量）.** 入力の基底は整数で、$\lVert c_{i}\rVert^{2}\le1+N^{2}\max|x_{i}|^{2}$ なので、\ref{nt:lll-polynomial-time} から多項式時間である。
+
+::: hypcheck
+- **$N>2^{(n-1)/2}M$**：Step 3 で最後の座標が $0$ になることに使った。$N$ が小さいと、関係でない短い $m$（$|\langle m,x\rangle|$ が小さいもの）が選ばれうる。
+- **$x$ が整数**：Step 3 で $\langle m,x\rangle$ が整数であることに使った。実数の場合は下の注意のように近似で扱う。
+- **関係の存在**：Step 2 で使った。関係がなければ $b_{1}$ の最後の座標は $0$ でなく、そのことから「長さ $2^{-(n-1)/2}\lVert b_{1}\rVert$ 以下の関係はない」と結論できる（\ref{nt:lll-reduced-bounds.3} の対偶）。
+:::
+:::
+
+::: example 代数的数の最小多項式の検出
+$\theta$ を次数 $d$ 以下の代数的数とすると、$x=(1,\theta,\dots,\theta^{d})$ は整数関係をもち、それは $\theta$ の満たす整数係数の多項式の係数である。$\theta$ の近似値 $\tilde\theta$ しか分からないときは、$x_{i}\defeq\lfloor N\tilde\theta^{i}\rceil$ のように丸めた整数ベクトルに上の格子を使うと、近似の精度が十分なら最小多項式の係数が得られる（精度の評価はここでは扱わない）。たとえば $\theta=\sqrt2+\sqrt3$ では $\theta^{2}=5+2\sqrt6$, $(\theta^{2}-5)^{2}=24$ から $\theta^{4}-10\theta^{2}+1=0$ で、関係 $(1,0,-10,0,1)$ が見つかるべきものである。LLL の原論文の多項式の分解も、因子の近似（$p$ 進的な近似）から格子の短いベクトルで因子の係数を復元する、同じ型の議論とされる（本文は確かめていない）。
+:::
+
+## ナップサック暗号 {#nt:sec-gna-knapsack}
+
+**部分和問題**とは、正の整数 $a_{1},\dots,a_{n}$ と $s$ が与えられたとき、$e\in\{0,1\}^{n}$ で $\sum e_{i}a_{i}=s$ となるものを求める問題である。一般の部分和問題は NP 完全である（カープの 21 の問題の一つ。\see{comp:page-np-complete-problems}）。マークルとヘルマンは、解きやすい部分和問題（各 $a_{i}$ がそれまでの和より大きい**超増加列**）を、法 $M$ での掛け算 $a_{i}\mapsto wa_{i}\bmod M$ で隠したものを公開鍵とする暗号を提案した（R. Merkle, M. Hellman, "Hiding information and signatures in trapdoor knapsacks", *IEEE Trans. Inform. Theory* 24 (1978) 525–530）。シャミアは、この基本的な方式を多項式時間で破る方法を示した（A. Shamir, "A polynomial-time algorithm for breaking the basic Merkle–Hellman cryptosystem", *IEEE Trans. Inform. Theory* 30 (1984) 699–704。1982 年の FOCS の予稿が先にある）。その後、隠し方によらない攻撃として、部分和問題そのものを格子の短いベクトルの問題に帰着する方法が現れた。書誌はいずれも 2026-12-23 に二次資料（論文の書誌情報を載せた記事・文献表）で確認し、本文は読んでいない。
+
+::: proposition 部分和問題の格子 {#nt:subset-sum-lattice keywords="for a subset sum instance (a, s) with solution e, the lattice generated by (e_i, N a_i) (i = 1..n) and (0, -N s) contains (e, 0) of length <= sqrt n; if every vector of the lattice not in Z(e, 0) is longer than 2^{n/2} sqrt n then LLL returns +-(e, 0) as its first vector" index="部分和問題の格子|ぶぶんわもんだいのこうし, ナップサック暗号|なっぷさっくあんごう"}
+正の整数 $a_{1},\dots,a_{n}$, $s$ と $N\ge1$ について、$c_{i}\defeq(e_{i},Na_{i})$（$i\le n$）と $c_{n+1}\defeq(0,-Ns)$ の生成する $\mathbb{Z}^{n+1}$ の部分群を $L$ とする。$e\in\{0,1\}^{n}\setminus\{0\}$ が $\sum e_{i}a_{i}=s$ をみたすとする。
+1. $c_{1},\dots,c_{n+1}$ は一次独立で、$L$ は階数 $n+1$ の格子である。$(e,0)\in L$ で $\lVert(e,0)\rVert\le\sqrt n$ である。
+2. $L$ の元で $\mathbb{Z}(e,0)$ に属さないものがすべて長さ $2^{n/2}\sqrt n$ より長いなら、$L$ の LLL 簡約基底の最初のベクトルは $\pm(e,0)$ である。
+:::
+
+::: proof
+**1.** $\sum m_{i}c_{i}+m_{n+1}c_{n+1}=(m_{1},\dots,m_{n},N(\sum m_{i}a_{i}-m_{n+1}s))$ である。これが $0$ なら $m_{1}=\dots=m_{n}=0$ で、$s>0$ から $m_{n+1}=0$ となる。$m=e$, $m_{n+1}=1$ とすれば $(e,0)$ を得る。長さは $e$ の $1$ の個数の平方根で $\sqrt n$ 以下である。
+
+**2.** \ref{nt:lll-reduced-bounds.3} を階数 $n+1$ の $L$ に使うと、1 から $\lVert b_{1}\rVert\le2^{n/2}\lambda_{1}(L)\le2^{n/2}\sqrt n$ なので、仮定から $b_{1}=k(e,0)$（$k\in\mathbb{Z}\setminus\{0\}$）である。$b_{1}$ は基底の元なので原始ベクトルで（\ref{nt:primitive-extends-basis.1}）、$(e,0)\in L$ だから $|k|=1$ である。
+:::
+
+::: fact 低密度の部分和問題 {#nt:lagarias-odlyzko keywords="Lagarias-Odlyzko: with density d = n / log_2 max a_i, for almost all subset sum problems of density d < 0.645 the solution vector is the shortest nonzero vector of the lattice; with a shortest vector oracle such problems are solved in polynomial time" index="低密度攻撃|ていみつどこうげき, ラガリアス–オドリズコの定理|らがりあすおどりずこのていり"}
+部分和問題の**密度**を $d\defeq n/\log_{2}\max_{i}a_{i}$ と定める。ラガリアスとオドリズコは、密度が約 $0.645$ 未満の「ほとんどすべての」問題で、上と同様の格子において解のベクトルが $0$ でない最短ベクトルであることを示した（J. C. Lagarias, A. M. Odlyzko, "Solving low-density subset sum problems", *J. ACM* 32 (1985) 229–246。書誌と主張の要旨は論文の第 1 ページと二次資料で 2026-12-23 確認）。したがって最短ベクトルを多項式時間で求める手続きがあれば、そのような問題は多項式時間で解ける。LLL アルゴリズムは最短ベクトルの近似しか与えないので、この結論を直接には与えない（\ref{nt:subset-sum-lattice.2} の仮定を参照）。ここでは証明しない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{nt:lll-simultaneous-approximation} と \ref{nt:lll-integer-relation} が使うのは LLL 簡約基底の最初のベクトルの評価（\ref{nt:lll-reduced-bounds}）だけで、基底の残りのベクトルは使わない。最短ベクトルを正確に求める手続きがあれば、どちらの定数 $2^{\dots}$ も消える。逆に \ref{nt:subset-sum-lattice.2} の仮定は、$2^{n/2}$ のゆとりがあるときにしか LLL が解を保証しないことを示している。
+
+**変形と一般化.** 暗号の側では逆に、格子の短いベクトルを求めることの難しさを安全性の根拠にする**格子暗号**が研究されている。RSA や離散対数に基づく暗号は \see{acs:page-rsa-security}, \see{acs:page-discrete-log}。
+
+**高い視点から.** 三つの応用はどれも、「小さい整数係数の一次結合で、ある量を小さくしたい」という問題を、重み付きの座標をもつ格子の短いベクトルの問題に翻訳している。重み（同時近似の $c$、整数関係の $N$）は、どちらの小ささをどれだけ重く見るかを決めるつまみで、つまみの合わせ方が LLL の誤差 $2^{(n-1)/2}$ を吸収できるかどうかを決める。比喩で言えば、格子は「たくさんの整数の候補を、長さという一つの物差しで比べられる形に並べた棚」で、LLL はその棚から短いものを素早く取り出す道具である。
+:::
+
+## 問題 {#nt:sec-gna-problems}
+
+::: problem {#nt:prob-gna-relation-example}
+$x=(1,\theta,\theta^{2})$ が整数関係 $m$ をもつのは、$\theta$ が次数 2 以下の代数的数であるときに限ることを示せ。$\theta=\frac{1+\sqrt5}{2}$ について、長さが最小の整数関係を求めよ。
+:::
+
+::: solution
+$m=(m_{0},m_{1},m_{2})\neq0$ で $m_{0}+m_{1}\theta+m_{2}\theta^{2}=0$ なら、$\theta$ は $0$ でない整数係数の次数 2 以下の多項式の根なので、次数 2 以下の代数的数である。逆も同じ式で分かる。$\theta^{2}=\theta+1$ なので $(1,1,-1)$ は関係である。関係の全体は、$\theta$ の最小多項式 $t^{2}-t-1$ が既約で $\theta$ が無理数なので、$m_{0}+m_{1}t+m_{2}t^{2}$ が $t^{2}-t-1$ の整数倍になるもの、すなわち $k(-1,-1,1)$（$k\in\mathbb{Z}\setminus\{0\}$）である（$\mathbb{Q}[t]$ で割り切れ、商は定数で、係数を比べると整数）。長さが最小のものは $\pm(1,1,-1)$ である。
+:::
+
+::: problem {#nt:prob-gna-weight}
+\ref{nt:lll-simultaneous-approximation} の証明で $n=1$, $\varepsilon=\frac1{10}$ とする。$c$ の値と、得られる $q$ の上限を求め、ディリクレの近似定理の上限 $q\le10$ と比べよ。
+:::
+
+::: solution
+$c=2^{-1/2}\varepsilon^{2}=\frac{1}{100\sqrt2}$ で、$q\le2^{1/2}\varepsilon^{-1}=10\sqrt2\approx14.1$ である。ディリクレの近似定理（\ref{nt:dirichlet-simultaneous} の $n=1$, $N=10$）は $q\le10$ を与え、上限は $\sqrt2$ 倍だけ良い。$n=1$ ではガウスの簡約（\ref{nt:gauss-reduction}）や連分数で最良の近似が求められるので、LLL の損失はこの次元では本質的でない。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

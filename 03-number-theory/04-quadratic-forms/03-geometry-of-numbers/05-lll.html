@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLL 簡約と LLL アルゴリズム | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="03-number-theory/04-quadratic-forms/03-geometry-of-numbers/05-lll.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# LLL 簡約と LLL アルゴリズム {#nt:page-gn-lll keywords="LLL-reduced basis with parameter delta in (1/4, 1): size-reduced |mu_ij| <= 1/2 and Lovasz condition delta |b_{k-1}^*|^2 <= |b_k^* + mu_{k,k-1} b_{k-1}^*|^2, alpha = 1/(delta - 1/4), |b_j^*|^2 <= alpha^{i-j} |b_i^*|^2, |b_1| <= alpha^{(n-1)/2} lambda_1, for delta = 3/4 |b_1| <= 2^{(n-1)/2} lambda_1, |b_j| <= alpha^{(n-1)/2} lambda_j, prod |b_i| <= alpha^{n(n-1)/4} covol, |b_1| <= alpha^{(n-1)/4} covol^{1/n}, LLL algorithm (size reduction and swaps), invariant, potential D = prod d_i with d_i Gram determinants, a swap decreases D by a factor delta, termination for real lattices via Hermite's inequality, number of swaps <= log_{1/delta} of B^{n(n-1)/2}, polynomial time for integer bases: integrality of d_i and d_{i-1} b_i^*, d_j mu_ij, bounds on |b_i^*|, |b_i| and mu during size reduction"}
+
+2 次元のガウスの簡約（\ref{nt:gauss-reduction}）は最短ベクトルを正確に求めるが、高次元で最短ベクトルを正確に求めるのは計算量の上で難しいと考えられている。レンストラ・レンストラ・ロヴァースの **LLL アルゴリズム**は、正確さを $2^{(n-1)/2}$ 倍の誤差まで諦める代わりに、多項式時間で「かなり短い」ベクトルを含む基底を求める。その基底（**LLL 簡約基底**）は、グラム–シュミットのベクトルの長さが急には減らないという条件（**ロヴァースの条件**）で特徴づけられる。このページでは、LLL 簡約基底の性質、アルゴリズムの停止性、反復回数の評価、整数の基底についての多項式時間性を順に示す。応用は次のページ（\ref{nt:page-gn-lll-applications}）で扱う。
+
+## 記法と定義の確認 {#nt:sec-gnll-notation}
+
+::: notation
+- $b_{1},\dots,b_{n}\in\mathbb{R}^{m}$ を一次独立とし、$\Lambda$ をその生成する階数 $n$ の格子とする（\ref{nt:lattice-subspace}）。グラム–シュミットのベクトル $b_{i}^{*}$ と係数 $\mu_{ij}$ は \ref{nt:gram-schmidt-lattice}、その性質と共体積の式は \ref{nt:covolume-gram-schmidt}、最短ベクトルの下からの評価は \ref{nt:shortest-vector-gram-schmidt}。
+- $\Lambda$ の張る $n$ 次元の部分空間を \ref{nt:sec-gnh-notation} の約束で $\mathbb{R}^{n}$ と同一視し、単位球についての \ref{nt:successive-minima} $\lambda_{i}=\lambda_{i}(\Lambda)$ を考える。
+- $d_{i}\defeq\det\bigl(\langle b_{j},b_{l}\rangle\bigr)_{j,l\le i}$（$d_{0}=1$）とおく。\ref{nt:covolume-gram-schmidt.3} から $d_{i}=\prod_{j\le i}\lVert b_{j}^{*}\rVert^{2}$ で、$\lVert b_{i}^{*}\rVert^{2}=d_{i}/d_{i-1}$ である。
+- $\lfloor t\rceil$ は $t$ に最も近い整数（二つあれば小さい方）。
+- 計算量は、有理数の四則演算と比較の回数と、途中に現れる有理数の分子・分母の 2 進の桁数で測る。両方が入力の大きさの多項式で押さえられるとき**多項式時間**という（桁数 $s$ の整数の四則は $O(s^{2})$ 回のビット演算でできるので、ビット演算の回数も多項式になる。計算量の一般論は \see{comp:class-p}）。
+- **選択公理**：使わない（アルゴリズムの各段階で選ぶものは決まっている）。
+:::
+
+## LLL 簡約基底 {#nt:sec-gnll-reduced}
+
+::: definition LLL 簡約基底 {#nt:lll-reduced keywords="LLL-reduced basis with parameter delta: size-reduced |mu_ij| <= 1/2 for j < i, and Lovasz condition delta |b_{k-1}^*|^2 <= |b_k^*|^2 + mu_{k,k-1}^2 |b_{k-1}^*|^2 for k = 2..n" index="LLL 簡約基底|えるえるえるかんやくきてい, サイズ簡約|さいずかんやく, ロヴァースの条件|ろう゛ぁーすのじょうけん" refname="LLL 簡約基底"}
+$\frac14<\delta<1$ とする。基底 $b_{1},\dots,b_{n}$ が次の二つをみたすとき、**$\delta$ について LLL 簡約されている**という。
+1. （**サイズ簡約**）$1\le j<i\le n$ について $|\mu_{ij}|\le\frac12$。
+2. （**ロヴァースの条件**）$2\le k\le n$ について
+$$
+\delta\lVert b_{k-1}^{*}\rVert^{2}\le\lVert b_{k}^{*}+\mu_{k,k-1}b_{k-1}^{*}\rVert^{2}=\lVert b_{k}^{*}\rVert^{2}+\mu_{k,k-1}^{2}\lVert b_{k-1}^{*}\rVert^{2}
+$$
+が成り立つ。
+:::
+
+$\alpha\defeq1/(\delta-\frac14)$ とおく。$\delta<1$ なので $\alpha>\frac43$ で、LLL の原論文の $\delta=\frac34$ では $\alpha=2$ である。
+
+::: intuition
+サイズ簡約は「各ベクトルから前のベクトルの成分をできるだけ引いてある」こと、ロヴァースの条件は「隣り合う 2 本を射影した 2 次元の格子が、ほぼガウス簡約されている」ことである。$b_{k}^{*}+\mu_{k,k-1}b_{k-1}^{*}$ は、$b_{k}$ を $\langle b_{1},\dots,b_{k-2}\rangle^{\perp}$ に射影したベクトルで、入れ替えたときに $(k-1)$ 番目のグラム–シュミットのベクトルになるものである。
+:::
+
+::: theorem LLL 簡約基底の評価 {#nt:lll-reduced-bounds keywords="for an LLL-reduced basis: |b_j^*|^2 <= alpha^{i-j} |b_i^*|^2; |b_j|^2 <= alpha^{i-1} |b_i^*|^2 for j <= i; |b_1| <= alpha^{(n-1)/2} lambda_1; |b_j| <= alpha^{(n-1)/2} lambda_j; prod |b_i| <= alpha^{n(n-1)/4} covol; |b_1| <= alpha^{(n-1)/4} covol^{1/n}; for delta = 3/4, |b_1| <= 2^{(n-1)/2} lambda_1" index="LLL 簡約基底の評価|えるえるえるかんやくきていのひょうか" refname="LLL 簡約基底の評価"}
+$b_{1},\dots,b_{n}$ を $\delta$ について LLL 簡約された $\Lambda$ の基底とする。
+1. $1\le j\le i\le n$ について $\lVert b_{j}^{*}\rVert^{2}\le\alpha^{i-j}\lVert b_{i}^{*}\rVert^{2}$。
+2. $1\le j\le i\le n$ について $\lVert b_{j}\rVert^{2}\le\alpha^{i-1}\lVert b_{i}^{*}\rVert^{2}$。
+3. $\lVert b_{1}\rVert\le\alpha^{(n-1)/2}\lambda_{1}(\Lambda)$。とくに $\delta=\frac34$ なら $\lVert b_{1}\rVert\le2^{(n-1)/2}\lambda_{1}(\Lambda)$。
+4. $1\le j\le n$ について $\lVert b_{j}\rVert\le\alpha^{(n-1)/2}\lambda_{j}(\Lambda)$。
+5. $\prod_{i}\lVert b_{i}\rVert\le\alpha^{n(n-1)/4}\operatorname{covol}(\Lambda)$ かつ $\lVert b_{1}\rVert\le\alpha^{(n-1)/4}\operatorname{covol}(\Lambda)^{1/n}$。
+:::
+
+::: intuition
+LLL 簡約基底の最初のベクトルは、最短ベクトルの高々 $2^{(n-1)/2}$ 倍（$\delta=\frac34$ のとき）の長さである。誤差は次元について指数関数的だが、次元によらない「定数倍」ではないことと引き換えに、多項式時間で求められる。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：$\lVert b_{k}^{*}\rVert^{2}\ge\alpha^{-1}\lVert b_{k-1}^{*}\rVert^{2}$】ロヴァースの条件と $\mu_{k,k-1}^{2}\le\frac14$ から $\lVert b_{k}^{*}\rVert^{2}\ge(\delta-\mu_{k,k-1}^{2})\lVert b_{k-1}^{*}\rVert^{2}\ge(\delta-\frac14)\lVert b_{k-1}^{*}\rVert^{2}$ である。これを $k=j+1,\dots,i$ について繰り返せば 1 を得る。
+
+**Step 2（2）.** 【主張：$\lVert b_{j}\rVert^{2}\le\alpha^{j-1}\lVert b_{j}^{*}\rVert^{2}$】\ref{nt:covolume-gram-schmidt.2} と直交性、サイズ簡約と 1 から
+$$
+\lVert b_{j}\rVert^{2}=\lVert b_{j}^{*}\rVert^{2}+\sum_{l<j}\mu_{jl}^{2}\lVert b_{l}^{*}\rVert^{2}\le\Bigl(1+\frac14\sum_{t=1}^{j-1}\alpha^{t}\Bigr)\lVert b_{j}^{*}\rVert^{2}
+$$
+である。$c_{j}\defeq1+\frac14\sum_{t=1}^{j-1}\alpha^{t}\le\alpha^{j-1}$ を $j$ についての帰納法で示す。$j=1$ では $c_{1}=1$ である。$c_{j}\le\alpha^{j-1}$ なら $c_{j+1}=c_{j}+\frac14\alpha^{j}\le\alpha^{j-1}+\frac14\alpha^{j}\le\alpha^{j}$ で、最後の不等式は $\alpha\ge\frac43$ と同値である。1 と合わせて $\lVert b_{j}\rVert^{2}\le\alpha^{j-1}\alpha^{i-j}\lVert b_{i}^{*}\rVert^{2}$ となる。
+
+**Step 3（3）.** 【主張：$\lVert b_{1}\rVert^{2}\le\alpha^{n-1}\min_{i}\lVert b_{i}^{*}\rVert^{2}\le\alpha^{n-1}\lambda_{1}^{2}$】2 を $j=1$ に使うと、各 $i$ で $\lVert b_{1}\rVert^{2}\le\alpha^{i-1}\lVert b_{i}^{*}\rVert^{2}\le\alpha^{n-1}\lVert b_{i}^{*}\rVert^{2}$（$\alpha>1$）である。\ref{nt:shortest-vector-gram-schmidt} から $\lambda_{1}\ge\min_{i}\lVert b_{i}^{*}\rVert$ である。
+
+**Step 4（4）.** 【主張：$\lVert b_{j}\rVert^{2}\le\alpha^{n-1}\lambda_{j}^{2}$】\ref{nt:successive-minima-attained.2} から一次独立な $v_{1},\dots,v_{n}\in\Lambda$ で $\lVert v_{l}\rVert\le\lambda_{l}$ となるものがある。$v_{1},\dots,v_{j}$ は $j$ 本で一次独立なので、そのうちの一つ $v_{l}$（$l\le j$）は $(j-1)$ 次元の $\langle b_{1},\dots,b_{j-1}\rangle$ に属さない。$v_{l}=\sum c_{i}b_{i}$ と書き、$p\defeq\max\{i:c_{i}\neq0\}$ とおくと $p\ge j$ で、\ref{nt:shortest-vector-gram-schmidt} から $\lVert v_{l}\rVert\ge\lVert b_{p}^{*}\rVert$ である。2 を $j\le p$ に使うと $\lVert b_{j}\rVert^{2}\le\alpha^{p-1}\lVert b_{p}^{*}\rVert^{2}\le\alpha^{n-1}\lVert v_{l}\rVert^{2}\le\alpha^{n-1}\lambda_{l}^{2}\le\alpha^{n-1}\lambda_{j}^{2}$ となる。
+
+**Step 5（5）.** 【主張：積の評価】2 を $j=i$ に使って掛け合わせると、$\prod\lVert b_{i}\rVert^{2}\le\alpha^{\sum(i-1)}\prod\lVert b_{i}^{*}\rVert^{2}=\alpha^{n(n-1)/2}\operatorname{covol}(\Lambda)^{2}$ である（\ref{nt:covolume-gram-schmidt.3}）。同様に $\lVert b_{1}\rVert^{2}\le\alpha^{i-1}\lVert b_{i}^{*}\rVert^{2}$ を $i=1,\dots,n$ について掛け合わせると、$\lVert b_{1}\rVert^{2n}\le\alpha^{n(n-1)/2}\operatorname{covol}(\Lambda)^{2}$ となる。
+
+::: hypcheck
+- **サイズ簡約**：Step 1（$\mu_{k,k-1}^{2}\le\frac14$）と Step 2（$\mu_{jl}^{2}\le\frac14$）で使った。3 には $|\mu_{k,k-1}|\le\frac12$ だけで足りる。
+- **ロヴァースの条件**：Step 1 で使った。
+- **$\delta>\frac14$**：$\alpha$ が正で有限であることに使った。
+- **$\delta\le1$**：Step 2 の $\alpha\ge\frac43$ に使った（$\delta=1$ でも $\alpha=\frac43$ で成り立つ）。
+:::
+:::
+
+::: remark 誤差の比較 {#nt:lll-vs-hermite keywords="for delta -> 1 the constant alpha tends to 4/3, and 5 becomes Hermite's inequality |b_1|^2 <= (4/3)^{(n-1)/2} covol^{2/n}" index="LLL とエルミートの評価|えるえるえるとえるみーとのひょうか"}
+$\delta\to1$ で $\alpha\to\frac43$ となり、\ref{nt:lll-reduced-bounds.5} の後半は $\lambda_{1}^{2}\le(\frac43)^{(n-1)/2}\operatorname{covol}^{2/n}$（\ref{nt:hermite-inequality}）と同じ形になる。LLL アルゴリズムは、エルミートの帰納的な証明（射影と持ち上げ）を、$\delta<1$ のゆとりを持たせて有限回の計算に直したものとみなせる。
+:::
+
+## LLL アルゴリズム {#nt:sec-gnll-algorithm}
+
+::: construction LLL アルゴリズム {#nt:lll-algorithm keywords="LLL algorithm: k := 2; while k <= n: size-reduce b_k against b_{k-1}, ..., b_1 (b_k := b_k - round(mu_kj) b_j for j = k-1 down to 1); if Lovasz condition holds at k then k := k+1 else swap b_{k-1}, b_k and k := max(k-1, 2)" index="LLL アルゴリズム|えるえるえるあるごりずむ" refname="LLL アルゴリズム"}
+$\frac14<\delta<1$ とし、基底 $b_{1},\dots,b_{n}$ を入力とする。$k\leftarrow2$ から始め、$k\le n$ の間、次を繰り返す（各時点の $b_{i}^{*}$, $\mu_{ij}$ はその時点の基底から定める）。
+1. （サイズ簡約）$j=k-1,k-2,\dots,1$ の順に、$q\defeq\lfloor\mu_{kj}\rceil$ として $b_{k}\leftarrow b_{k}-qb_{j}$ とする。
+2. $\delta\lVert b_{k-1}^{*}\rVert^{2}\le\lVert b_{k}^{*}\rVert^{2}+\mu_{k,k-1}^{2}\lVert b_{k-1}^{*}\rVert^{2}$ なら $k\leftarrow k+1$ とする。
+3. そうでなければ $b_{k-1}$ と $b_{k}$ を入れ替え、$k\leftarrow\max(k-1,2)$ とする。
+$k=n+1$ になったら基底を出力して止まる。1〜3 の 1 回を**反復**という。
+:::
+
+::: lemma サイズ簡約の性質 {#nt:size-reduction-properties keywords="the size reduction step does not change b_1^*, ..., b_n^* nor the lattice; afterwards |mu_kj| <= 1/2 for all j < k; mu_il for i != k are unchanged" index="サイズ簡約の性質|さいずかんやくのせいしつ"}
+\ref{nt:lll-algorithm} の 1 は、格子と $b_{1}^{*},\dots,b_{n}^{*}$ と、$i\neq k$ の $\mu_{il}$ を変えない。1 の後には、すべての $j<k$ で $|\mu_{kj}|\le\frac12$ である。
+:::
+
+::: proof
+$b_{k}\leftarrow b_{k}-qb_{j}$（$j<k$）は行列式 $1$ の整数行列による基底の取り替えなので格子を変えない（\ref{nt:lattice-basis-change.1}）。$b_{j}\in\langle b_{1},\dots,b_{k-1}\rangle$ なので、どの $i$ でも $\langle b_{1},\dots,b_{i}\rangle$ は変わらず、$b_{i}^{*}$（$i\neq k$）は変わらない。$b_{k}^{*}$ は $b_{k}$ の $\langle b_{1},\dots,b_{k-1}\rangle^{\perp}$ への射影なので、$b_{j}$ の倍を引いても変わらない。$\mu_{il}=\langle b_{i},b_{l}^{*}\rangle/\lVert b_{l}^{*}\rVert^{2}$ は $i\neq k$ では変わらない。$\mu_{kl}$ は $\mu_{kl}-q\mu_{jl}$ に変わり、$\mu_{jl}=0$（$l>j$）なので変わるのは $l\le j$ だけである。$l=j$ では $\mu_{kj}-\lfloor\mu_{kj}\rceil$ となり絶対値は $\frac12$ 以下になる。後の段階（$j'<j$）は $l\le j'<j$ の係数しか変えないので、$|\mu_{kj}|\le\frac12$ は最後まで保たれる。
+:::
+
+::: theorem LLL アルゴリズムの停止性と正しさ {#nt:lll-terminates keywords="loop invariant: b_1..b_{k-1} is LLL-reduced; the potential D = prod_{i<n} d_i is unchanged by size reduction and multiplied by less than delta at each swap; D is bounded below by a positive constant (Hermite's inequality), so the algorithm stops; the output is an LLL-reduced basis of the same lattice; for integral Gram matrices with |b_i|^2 <= B the number of swaps is at most (n(n-1)/2) log_{1/delta} B and the number of iterations at most n(n-1) log_{1/delta} B + n - 1" index="LLL アルゴリズムの停止性|えるえるえるあるごりずむのていしせい" refname="LLL アルゴリズムの停止性"}
+\ref{nt:lll-algorithm} について次が成り立つ。
+1. 各反復の始めに、$b_{1},\dots,b_{k-1}$ は $\delta$ について LLL 簡約されている。各時点の基底は入力と同じ格子の基底である。
+2. アルゴリズムは有限回の反復で止まり、出力は $\delta$ について LLL 簡約された $\Lambda$ の基底である。
+3. 入力のグラム行列 $(\langle b_{i},b_{j}\rangle)$ が整数行列で、$B\ge2$ について $\lVert b_{i}\rVert^{2}\le B$（すべての $i$）なら、入れ替えの回数は $\frac{n(n-1)}{2}\log_{1/\delta}B$ 以下、反復の回数は $n(n-1)\log_{1/\delta}B+n-1$ 以下である。
+:::
+
+::: intuition
+入れ替えのたびに、「前の方のベクトルの張る平行体の体積の積」が一定の割合で減る。体積はいくらでも小さくはなれないので、入れ替えは有限回で、整数の格子なら回数は入力の長さの対数で押さえられる。
+:::
+
+::: proof
+**Step 1（1：不変条件）.** 【主張：反復の始めに $b_{1},\dots,b_{k-1}$ は LLL 簡約】最初は $k=2$ で、1 本の基底 $b_{1}$ は条件をもたない。反復の始めに成り立つとする。1 は \ref{nt:size-reduction-properties} から $b_{1},\dots,b_{k-1}$ とその $b^{*}$, $\mu$ を変えず、$|\mu_{kj}|\le\frac12$（$j<k$）にする。2 の場合は、$k$ についてのロヴァースの条件も成り立つので、$b_{1},\dots,b_{k}$ が LLL 簡約され、$k+1$ について不変条件が成り立つ（LLL 簡約の条件は、番号が $k$ 以下のベクトルだけで決まる）。3 の場合は、$b_{1},\dots,b_{k-2}$ は変わらず、$b_{1}^{*},\dots,b_{k-2}^{*}$ と対応する $\mu$ も変わらないので、新しい $k-1$（$k=2$ のときは $k=2$）について成り立つ。入れ替えは基底の並べ替えなので格子を変えない。
+
+**Step 2（入れ替えでの $d_{i}$ の変化）.** 【主張：$k$ での入れ替えで $d_{k-1}$ だけが変わり、新しい $d_{k-1}$ は古い $d_{k-1}$ の $\delta$ 倍未満】$i\neq k-1$ では $\{b_{1},\dots,b_{i}\}$ は集合として変わらず、グラム行列は行と列の同じ並べ替えを受けるだけなので $d_{i}$ は変わらない。新しい $(k-1)$ 番目のベクトルは古い $b_{k}$ で、新しい $b_{k-1}^{*}$ は古い $b_{k}$ の $\langle b_{1},\dots,b_{k-2}\rangle^{\perp}$ への射影 $b_{k}^{*}+\mu_{k,k-1}b_{k-1}^{*}$ である（\ref{nt:covolume-gram-schmidt.1}）。3 に来たのはロヴァースの条件が破れたときなので、その長さの 2 乗は $\delta\lVert b_{k-1}^{*}\rVert^{2}$ 未満である。$d_{k-1}=d_{k-2}\lVert b_{k-1}^{*}\rVert^{2}$ なので主張が従う。
+
+**Step 3（2：停止性）.** 【主張：入れ替えは有限回しか起きない】$D\defeq\prod_{i=1}^{n-1}d_{i}$ とおく。1 は $b^{*}$ を変えないので $D$ を変えず（\ref{nt:size-reduction-properties}）、2 は基底を変えない。Step 2 から入れ替えのたびに $D$ は $\delta$ 倍未満になる。一方 $d_{i}=\operatorname{covol}(\Lambda_{i})^{2}$（$\Lambda_{i}$ は $b_{1},\dots,b_{i}$ の生成する $\Lambda$ の部分格子）で、$\lambda_{1}(\Lambda_{i})\ge\lambda_{1}(\Lambda)$ なので、\ref{nt:hermite-inequality} から $d_{i}\ge(\lambda_{1}(\Lambda)^{2}(\frac34)^{(i-1)/2})^{i}>0$ である。よって $D$ は入力だけで決まる正の定数以上で、入れ替えの回数は有限である。入れ替えのない反復では $k$ が増え、$k\le n$ なので、入れ替えの間に続く入れ替えのない反復は高々 $n-1$ 回である。よって反復も有限回で、止まるのは $k=n+1$ のときであり、1 から出力は LLL 簡約されている。
+
+**Step 4（3：回数）.** 【主張：入れ替えは $\frac{n(n-1)}{2}\log_{1/\delta}B$ 回以下】グラム行列が整数なら、各時点の基底のグラム行列も整数で（基底は整数行列で移り合う）、$d_{i}$ は正の整数なので $D\ge1$ である。入力では $d_{i}=\prod_{j\le i}\lVert b_{j}^{*}\rVert^{2}\le\prod_{j\le i}\lVert b_{j}\rVert^{2}\le B^{i}$（\ref{nt:covolume-gram-schmidt.3}）で $D\le B^{n(n-1)/2}$ である。入れ替えが $s$ 回起きると $1\le D<\delta^{s}B^{n(n-1)/2}$ なので $s<\frac{n(n-1)}{2}\log_{1/\delta}B$ である。反復は、$k$ を $1$ 増やすものと、入れ替えるもの（$k$ を $1$ 減らすか、$k=2$ のまま）に分かれ、$k$ は $2$ から $n+1$ まで動くので、増やす回数は入れ替えの回数 $+(n-1)$ 以下である。よって反復の回数は $2s+n-1$ 以下である。
+
+::: hypcheck
+- **$\delta<1$**：Step 4 で $\log_{1/\delta}$ が有限であることに使った。$\delta=1$ でもアルゴリズムは止まる（Step 3 は $D$ が真に減ることだけを使う。$D$ のとりうる値が整数なら有限）が、回数の多項式の評価は得られない。
+- **$\delta>\frac14$**：停止性には使わない。出力の評価（\ref{nt:lll-reduced-bounds}）に使う。
+- **整数のグラム行列**：Step 4 で $D\ge1$ に使った。一般の実数の格子では Step 3 の下界が入力の $\lambda_{1}$ に依存する。
+- **公理**：選択公理を使わない。
+:::
+:::
+
+## 多項式時間性 {#nt:sec-gnll-polytime}
+
+以下、入力は $b_{1},\dots,b_{n}\in\mathbb{Z}^{m}$（一次独立）で、$B\ge2$ を $\lVert b_{i}\rVert^{2}\le B$ となる整数とする。アルゴリズムを実行するには、各反復で $b_{i}^{*}$, $\mu_{ij}$ を有理数として持つ（あるいは毎回グラム–シュミットの定義の式で計算し直す）。現れる数の大きさを押さえる。
+
+::: lemma グラム–シュミットの分母 {#nt:gram-schmidt-denominators keywords="for integer vectors: d_i are positive integers; d_{l-1} times the projection of b_i onto span(b_1..b_{l-1})^perp is an integer vector, in particular d_{i-1} b_i^* in Z^m; d_j mu_ij in Z" index="グラム–シュミットの分母|ぐらむしゅみっとのぶんぼ"}
+$b_{1},\dots,b_{n}\in\mathbb{Z}^{m}$ を一次独立とする。
+1. $d_{i}$ は正の整数である。
+2. $1\le l\le i$ について、$b_{i}$ の $\langle b_{1},\dots,b_{l-1}\rangle^{\perp}$ への射影 $p_{i,l}$ は $d_{l-1}p_{i,l}\in\mathbb{Z}^{m}$ をみたす。とくに $d_{i-1}b_{i}^{*}\in\mathbb{Z}^{m}$ である。
+3. $j<i$ について $d_{j}\mu_{ij}\in\mathbb{Z}$ である。
+:::
+
+::: proof
+**1.** $d_{i}$ は整数を成分とするグラム行列の行列式で、$\prod_{j\le i}\lVert b_{j}^{*}\rVert^{2}>0$ に等しい。
+
+**2.** $p_{i,l}=b_{i}-\sum_{j<l}a_{j}b_{j}$ と書け、係数は $\langle p_{i,l},b_{t}\rangle=0$（$t<l$）、すなわち $\sum_{j<l}a_{j}\langle b_{j},b_{t}\rangle=\langle b_{i},b_{t}\rangle$ の解である。係数行列は $b_{1},\dots,b_{l-1}$ のグラム行列で、行列式は $d_{l-1}$、右辺は整数である。クラメルの公式から $d_{l-1}a_{j}\in\mathbb{Z}$ で、$d_{l-1}p_{i,l}\in\mathbb{Z}^{m}$ となる。$l=i$ の場合が $b_{i}^{*}$ である。
+
+**3.** $\mu_{ij}=\langle b_{i},b_{j}^{*}\rangle/\lVert b_{j}^{*}\rVert^{2}=\langle b_{i},d_{j-1}b_{j}^{*}\rangle/d_{j}$（$\lVert b_{j}^{*}\rVert^{2}=d_{j}/d_{j-1}$）で、2 から分子は整数である。
+:::
+
+::: theorem LLL アルゴリズムの多項式時間性 {#nt:lll-polynomial-time keywords="for integer input with |b_i|^2 <= B the LLL algorithm uses O(n^4 m log B) arithmetic operations on rationals whose numerators and denominators have O(n log(nB)) bits; throughout, d_i <= B^i, |b_i^*|^2 <= B, |b_i|^2 <= nB outside size reduction, and |mu_kj| <= 2^{n-1} (nB)^{n/2} during size reduction" index="LLL アルゴリズムの多項式時間性|えるえるえるあるごりずむのたこうしきじかんせい" refname="LLL アルゴリズムの多項式時間性"}
+入力 $b_{1},\dots,b_{n}\in\mathbb{Z}^{m}$, $\lVert b_{i}\rVert^{2}\le B$（$B\ge2$）に対し、各反復の中でグラム–シュミットのベクトルと係数を定義の式で計算し直しながら \ref{nt:lll-algorithm} を実行すると、次が成り立つ。
+1. 実行の全体を通して $1\le d_{i}\le B^{i}$, $\lVert b_{i}^{*}\rVert^{2}\le B$ である。
+2. サイズ簡約の外では $\lVert b_{i}\rVert^{2}\le nB$（すべての $i$）である。
+3. サイズ簡約の途中では $|\mu_{kj}|\le2^{n-1}(nB)^{n/2}$, $\lVert b_{k}\rVert^{2}\le n4^{n}(nB)^{n}B$ である。
+4. 途中に現れる整数と、有理数の分子・分母は、どれも絶対値が $(4nB)^{3n}$ 以下である。四則演算の回数は $O(n^{4}m\log B)$ である。とくにアルゴリズムは多項式時間である。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：$d_{i}\le B^{i}$ と $\lVert b_{i}^{*}\rVert^{2}\le B$ はずっと成り立つ】入力では \ref{nt:lll-terminates} の Step 4 のとおり成り立つ。$d_{i}$ はサイズ簡約で変わらず、入れ替えでは減るだけなので（\ref{nt:lll-terminates} の Step 2）、$d_{i}\le B^{i}$ が保たれる。$\max_{i}\lVert b_{i}^{*}\rVert^{2}$ が増えないことを示す。サイズ簡約は $b^{*}$ を変えない。$k$ での入れ替えで変わるのは $(k-1)$ 番目と $k$ 番目の $b^{*}$ だけで、新しい $b_{k-1}^{*}$ の長さの 2 乗は古い $\lVert b_{k-1}^{*}\rVert^{2}$ の $\delta$ 倍未満である。新しい $b_{k}^{*}$ は古い $b_{k-1}$ の $\langle b_{1},\dots,b_{k-2},b_{k}\rangle^{\perp}$ への射影で、古い $b_{k-1}-b_{k-1}^{*}$ は $\langle b_{1},\dots,b_{k-2}\rangle$ に属して射影で消えるので、古い $b_{k-1}^{*}$ の射影に等しく、長さは $\lVert b_{k-1}^{*}\rVert$ 以下である。$d_{i}\ge1$ は \ref{nt:gram-schmidt-denominators.1} による。
+
+**Step 2（2）.** 【主張：サイズ簡約の外では $\lVert b_{i}\rVert^{2}\le nB$】ベクトルが変わるのはサイズ簡約の $b_{k}$ だけで、入れ替えはベクトルを動かすだけである。入力では $\lVert b_{i}\rVert^{2}\le B$ である。サイズ簡約の直後の $b_{k}$ は $|\mu_{kj}|\le\frac12$ をみたすので、\ref{nt:covolume-gram-schmidt.2} と Step 1 から $\lVert b_{k}\rVert^{2}=\lVert b_{k}^{*}\rVert^{2}+\sum_{j<k}\mu_{kj}^{2}\lVert b_{j}^{*}\rVert^{2}\le B+\frac{n-1}{4}B\le nB$ である。
+
+**Step 3（3）.** 【主張：サイズ簡約の途中の評価】サイズ簡約の始めには Step 2 から $\lVert b_{k}\rVert^{2}\le nB$ で、$j<k$ について
+$$
+|\mu_{kj}|=\frac{|\langle b_{k},b_{j}^{*}\rangle|}{\lVert b_{j}^{*}\rVert^{2}}\le\frac{\lVert b_{k}\rVert}{\lVert b_{j}^{*}\rVert}=\lVert b_{k}\rVert\sqrt{\frac{d_{j-1}}{d_{j}}}\le\sqrt{nB}\,B^{(j-1)/2}\le M\defeq(nB)^{n/2}
+$$
+である（$d_{j}\ge1$, $d_{j-1}\le B^{j-1}$）。段階 $j$ で $q=\lfloor\mu_{kj}\rceil$ を引くと、$l<j$ の $\mu_{kl}$ は $\mu_{kl}-q\mu_{jl}$ になる（\ref{nt:size-reduction-properties} の証明）。$b_{1},\dots,b_{k-1}$ はサイズ簡約されている（\ref{nt:lll-terminates.1}）ので $|\mu_{jl}|\le\frac12$ である。その時点の $\max_{l\le j}|\mu_{kl}|$ を $M'\ge\frac12$ とすると、$|\mu_{kl}-q\mu_{jl}|\le M'+\frac12(M'+\frac12)\le2M'$ である。段階は $k-1\le n-1$ 回なので、途中の $|\mu_{kl}|$ はずっと $2^{n-1}M$ 以下である。このとき $\lVert b_{k}\rVert^{2}=\sum_{l\le k}\mu_{kl}^{2}\lVert b_{l}^{*}\rVert^{2}\le n(2^{n-1}M)^{2}B\le n4^{n}(nB)^{n}B$ である。
+
+**Step 4（4：桁数）.** 【主張：現れる数は $(4nB)^{3n}$ 以下】ベクトル $b_{i}$ は整数ベクトルで、その成分は長さ以下なので、2・3 から $\sqrt{n4^{n}(nB)^{n}B}\le(4nB)^{n}$ 以下である。グラム–シュミットの計算に現れる有理数は、射影 $p_{i,l}$ の成分、$\mu_{ij}$、$\lVert b_{j}^{*}\rVert^{2}=d_{j}/d_{j-1}$ である。\ref{nt:gram-schmidt-denominators} から、$p_{i,l}$ は分母 $d_{l-1}\le B^{n}$、分子 $d_{l-1}p_{i,l}$ の成分は $B^{n}\lVert b_{i}\rVert\le B^{n}(4nB)^{n}$ 以下（射影は長さを増やさない）の有理数で表せる。$\mu_{ij}$ は分母 $d_{j}\le B^{n}$、分子の絶対値は $B^{n}\cdot2^{n-1}(nB)^{n/2}$ 以下である。どれも $(4nB)^{3n}$ 以下である。$q=\lfloor\mu_{kj}\rceil$ も 3 から同じ範囲にある。
+
+**Step 5（4：演算の回数）.** 【主張：$O(n^{4}m\log B)$ 回】グラム–シュミットを定義の式で計算し直すのは、内積 $O(n^{2})$ 個（各 $O(m)$ 回の演算）とベクトルの更新 $O(n^{2})$ 回（各 $O(m)$ 回）で $O(n^{2}m)$ 回の演算である。サイズ簡約は $k-1$ 段階で、各段階でベクトルの更新 1 回と、グラム–シュミットの計算し直しを行っても $O(n^{3}m)$ 回で済む（$b_{k}$ が変わると $\mu_{k\cdot}$ だけが変わるので、実際には $O(nm)$ 回でよい）。反復の回数は \ref{nt:lll-terminates.3} から $O(n^{2}\log B)$ である。各反復で $\mu_{k\cdot}$ の更新に $O(nm)$ 回、入れ替えの後の計算し直しに $O(n^{2}m)$ 回を使うと、全体で $O(n^{2}\log B)\cdot O(n^{2}m)=O(n^{4}m\log B)$ 回である。桁数は Step 4 から $O(n\log(nB))$ で、入力の大きさ（$nm\log B$ 程度）の多項式である。
+
+::: hypcheck
+- **整数の入力**：Step 1 の $d_{i}\ge1$ と Step 4 の分母の評価（クラメルの公式）に使った。有理数の入力は、分母の最小公倍数を掛けて整数にしてから使えばよい。
+- **サイズ簡約の順序（$j$ を大きい方から）**：Step 3 で、すでに簡約した $\mu_{kj}$ を後の段階が乱さないことに使った（\ref{nt:size-reduction-properties}）。
+- **前のベクトルがサイズ簡約されていること**：Step 3 の $|\mu_{jl}|\le\frac12$ に使った（\ref{nt:lll-terminates.1} の不変条件）。
+- **$\delta<1$**：反復の回数（\ref{nt:lll-terminates.3}）を通じて Step 5 に使った。
+:::
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 停止性（\ref{nt:lll-terminates.2}）は実数の格子でも成り立ち、整数性は回数と桁数の評価にだけ使う。定数 $\delta=\frac34$ に特別な意味はなく、$\delta$ を $1$ に近づけるほど出力は良くなり（$\alpha\to\frac43$）、反復の回数の評価 $\log_{1/\delta}$ は悪くなる。
+
+**変形と一般化.** LLL アルゴリズムは A. K. Lenstra, H. W. Lenstra Jr., L. Lovász, "Factoring polynomials with rational coefficients", *Math. Ann.* 261 (1982) 515–534 で、有理数係数の 1 変数多項式を多項式時間で既約分解するために導入された（書誌は出版社の記録で 2026-12-23 確認。同論文の題が因数分解であることも同じ記録による）。\see{fld:page-splitting-fields} で触れた多項式の分解の多項式時間算法はこの論文のものである。この系列で示した評価は、原論文の $\delta=\frac34$ の場合の評価の一般の $\delta$ への書き直しである。最短ベクトル問題を正確に解くことの難しさや、浮動小数点で計算する変種・ブロック簡約（BKZ）など、改良の研究は多いが、ここでは扱わない。
+
+**高い視点から.** \ref{nt:lll-terminates} の証明の要は、$D=\prod d_{i}$ という「部分格子の体積の積」がポテンシャル関数として働くことである。比喩で言えば、LLL アルゴリズムは「列の前の方に背の低い人を集める並べ替え」で、隣どうしを比べて、後ろの人が（前の人との身長差を考慮しても）明らかに低ければ入れ替える。入れ替えのたびに「前の方の人の背の積」が一定の割合で下がるが、背は格子の最短ベクトルより低くはなれないので、並べ替えはやがて終わる。
+:::
+
+## 問題 {#nt:sec-gnll-problems}
+
+::: problem {#nt:prob-gnll-n2}
+$n=2$ のとき、$\delta$ について LLL 簡約された基底は、\ref{nt:gauss-reduction} の出力の条件（$|\mu_{21}|\le\frac12$, $\lVert b_{2}\rVert^{2}\ge\delta\lVert b_{1}\rVert^{2}$）と同値であることを示せ。
+:::
+
+::: solution
+$n=2$ ではサイズ簡約は $|\mu_{21}|\le\frac12$、ロヴァースの条件は $\delta\lVert b_{1}^{*}\rVert^{2}\le\lVert b_{2}^{*}\rVert^{2}+\mu_{21}^{2}\lVert b_{1}^{*}\rVert^{2}$ である。$b_{1}^{*}=b_{1}$ で、$b_{2}=b_{2}^{*}+\mu_{21}b_{1}^{*}$ と直交性から右辺は $\lVert b_{2}\rVert^{2}$ に等しい。よって二つの条件は一致する。
+:::
+
+::: problem {#nt:prob-gnll-sharp}
+$\delta=\frac34$ とする。$b_{1}=(1,0)$, $b_{2}=(\frac12,\frac{\sqrt3}{2})$ は LLL 簡約されていることを確かめ、$\lVert b_{2}^{*}\rVert^{2}/\lVert b_{1}^{*}\rVert^{2}$ を求めよ。\ref{nt:lll-reduced-bounds.1} の評価 $\alpha^{-1}=\frac12$ と比べよ。
+:::
+
+::: solution
+$\mu_{21}=\langle b_{2},b_{1}\rangle/\lVert b_{1}\rVert^{2}=\frac12$ でサイズ簡約されている。$b_{2}^{*}=(0,\frac{\sqrt3}{2})$ で $\lVert b_{2}^{*}\rVert^{2}+\mu_{21}^{2}\lVert b_{1}^{*}\rVert^{2}=\frac34+\frac14=1\ge\frac34$ なので、ロヴァースの条件をみたす。比は $\frac34$ で、評価の下限 $\frac12$ より大きい。比が $\frac12$ に近い LLL 簡約基底は、たとえば $b_{1}=(1,0)$, $b_{2}=(\frac12,\frac{1}{\sqrt2})$ で、$\mu_{21}=\frac12$, $\lVert b_{2}^{*}\rVert^{2}=\frac12$、ロヴァースの条件は $\frac12+\frac14=\frac34\ge\frac34$ で等号が成り立つ。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
