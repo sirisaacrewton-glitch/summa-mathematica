@@ -5760,3 +5760,10 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/05-partial-differential-equations/01-classical/21-lewy-example.html ― 2026-12-23 ― 典拠の点検：仮定の確認：calc:differentiation-under-integral の複素数値の使用 2 か所を .3 に
 - 04-analysis/08-probability/01-foundations/05-central-limit-theorem.html ― 2026-12-23 ― 典拠の点検：仮定の確認：prb:exponential-taylor の R_n の積分表示で calc:fundamental-theorem.2 を実部・虚部に使うと明記
 - 06-applied-mathematics/08-numerical-analysis/03-approximation-quadrature/06-fft.html ― 2026-12-23 ― 典拠の点検：仮定の確認：e^{-2πinx} を含む部分積分で calc:substitution-parts.2 を実部・虚部に使うと明記
+- 04-analysis/08-probability/02-martingales/02-martingales-stopping.html ― 2026-12-23 ― 典拠の点検：仮定の確認：例 2 の M_n の可積分性で prb:independence-criteria.3 を繰り返すとだけ書いていたので、帰納法で M_{n-1} と ξ_n の独立性（同 .2）を示してから使うと明記。条件付き期待値の取り出しに prb:conditional-properties.4・6 を添えた
+- 04-analysis/02-complex-analysis/02-residues/04-harmonic.html ― 2026-12-23 ― 典拠の点検：仮定の確認：top:compact-closed-distance は閉集合が空でないことを仮定するので、Ω=C の場合を別に書いた
+- 04-analysis/02-complex-analysis/03-global/03-normal-families.html ― 2026-12-23 ― 典拠の点検：仮定の確認：top:compact-closed-distance は閉集合が空でないことを仮定するので、U=C の場合を別に書いた
+- 05-geometry-topology/02-algebraic-topology/02-homology/14-kunneth.html ― 2026-12-23 ― 典拠の点検：仮定の確認：代数的キュネット定理 Step 1 で、一般の PID 上の無限階数の自由加群の部分加群の自由性を整数専用の at:algebraic-uct Step 1 に委ねていたのを、grp:subgroup-of-free-abelian（R=Z）と、その証明の PID への読み替え（有限階数は mod:pid-submodule-free）に改めた
+- 02-algebra/04-associative-rings/01-module-theory/06-pid-modules.html ― 2026-12-23 ― 典拠の点検：任意の階数の自由加群の部分加群が自由であること（PID 上）を新しい定理 mod:pid-submodule-free-any-rank として追加（選択公理で基底と加群を整列し超限帰納法。hypcheck・PID の特徴づけの注意・補足つき）。mod:pid-submodule-free の hypcheck と記法欄の選択公理の項から参照。
+- 05-geometry-topology/02-algebraic-topology/02-homology/14-kunneth.html ― 2026-12-23 ― 典拠の点検：at:algebraic-kunneth の Step 1 の「Z の証明を読み替えれば同じく成り立つ」を mod:pid-submodule-free-any-rank の引用に置き換え、分裂の根拠（基底の原像の選択と自由加群の普遍性）を明記。hypcheck の選択公理の項を更新。
+- 05-geometry-topology/02-algebraic-topology/02-homology/12-axioms.html, 05-geometry-topology/02-algebraic-topology/03-cohomology/01-singular-cohomology.html ― 2026-12-23 ― 典拠の点検：grp:subgroup-of-free-abelian の引用は Z の場合なので変更なし。
