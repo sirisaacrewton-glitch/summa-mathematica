@@ -7741,3 +7741,167 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 07-combinatorics/03-extremal-probabilistic/03-probabilistic/01-probabilistic-method.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：マルコフ・チェビシェフ・イェンセンの不等式）
 - 07-combinatorics/03-extremal-probabilistic/03-probabilistic/02-thresholds.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：マルコフ・チェビシェフ・イェンセンの不等式）
 - 07-combinatorics/03-extremal-probabilistic/04-regularity/08-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：コーシー–シュワルツと中線定理）
+- 01-foundations/01-general-logic/03-modal-logic/03-kripke-semantics.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：2 件（「連続性定理」を \ref に結んだ。ガードされた断片の導入を Andréka–van Benthem–Németi 1998 で確認し典拠を付けた）
+- 01-foundations/01-general-logic/03-modal-logic/07-incomplete-modal-logic.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：3 件（バークの定理・真理集合の有限/補有限・ルイスの定理を \ref に結んだ。「境界が次数 1 にある」を、次数 1 以下は完全・次数 2 の H は不完全という正確な形に直し、根拠のない「一階の性質で捉えられる情報の限界」の一文を削った）
+- 01-foundations/02-model-theory/01-elementary-extensions/04-acf.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（誤り訂正：「代数閉包への埋め込みは本質的に一通りしかない、という剛性（普遍的な対象）」は誤り。埋め込みは存在するが一意でなく自己同型で移り合う（例：$\overline{\mathbb{Q}}$ の複素共役）ことに直した）
+- 01-foundations/03-computation/03-advanced-computability/16-sigma12-prewellordering.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（誤解を招く記述の訂正：「前整列性をもつ側が段ごとに入れ替わる」は ZFC では第 1・2 段についてだけ言えるので限定し、それより上は V=L と射影決定性で異なること（周期性定理）を未確認の注記つきで補った）
+- 01-foundations/03-computation/04-complexity/07-probabilistic-quantum.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（誤り訂正：決定的計算の一歩を「置換行列」としていたのを、各列に 1 が一つの 0-1 行列（写像の行列。可逆とは限らない）に直した）
+- 01-foundations/03-computation/06-lambda-calculus/03-combinatory-logic.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（不正確な記述の訂正：S は対角写像だけのカリー化ではなく、対角写像と評価射を組み合わせた射のカリー化であることを明記した）
+- 01-foundations/04-set-theory/08-iterated-forcing/10-easton-mahlo.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（「マーロ性が必要十分条件」を本ページの定理に \ref で結び、定理の前提（λ 強到達不能・dom(E) 非有界）を明記した）
+- 01-foundations/04-set-theory/11-large-cardinals/06-scott.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（確かめられない「最初の結果」を「初期の代表的な結果（最初かどうかは未確認）」に弱め、年を補った）
+- 01-foundations/06-category-theory/01-basics/07-adjunctions.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（誤り訂正：「自由群と密着位相、離散位相と忘却関手のように同じ忘却関手の両側に近似が並ぶ」は組合せが誤り。離散 ⊣ 忘却 ⊣ 密着（例の 4）に直し、群の忘却関手は右随伴をもたないこと（始対象を保たない。\see で随伴と余極限の保存へ）を補った）
+- 01-foundations/06-category-theory/02-monoidal-categories/14-newman-lemma.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（「五角形がコヒーレンス定理の唯一の非自明な材料」を結合律のコヒーレンス定理に限定して \ref で結び、単位を含む場合は三角形の等式も要ることを補った）
+- 01-foundations/06-category-theory/02-monoidal-categories/05-closed-categories.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：2 件（Mac Lane の「誤った対象」の言葉を 2nd ed. 第 VII 章 §8 末尾で確かめ、断定の引用を原文どおりの「示唆」の趣旨に直して所在を付けた。「局所コンパクト空間」をハウスドルフつきに直した）
+- 01-foundations/06-category-theory/09-topos-theory/01-presheaf-topos.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（強制法とトポスについての Mac Lane §IV.10 の記述を 2nd ed. の本文で確かめ、そこが挙げる Mac Lane–Moerdijk 第 VI 章を補った）
+- 01-foundations/04-set-theory/07-forcing/02-forcing-relation.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（「強制法は層として定式化できると一般に言われている」に Mac Lane–Moerdijk 1992 第 VI 章（Mac Lane CWM §IV.10 と zbMATH 書評で確認）を典拠として付け、節の所在は未確認と明記した）
+- 01-foundations/06-category-theory/09-topos-theory/02-sheaf-topos.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（グロタンディークのトポス観の記述に SGA 4 第 1 巻の書誌（zbMATH で確認）を付け、本人の言葉の所在は未確認と明記した）
+- 01-foundations/06-category-theory/09-topos-theory/04-presheaf-heyting.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（「論理結合子は随伴」のローヴェアへの帰属に Lawvere 1969（zbMATH で書誌確認）と Mac Lane 2nd ed. §IV.5（本文で内容確認）を付けた）
+- 01-foundations/06-category-theory/03-monads/02-kleisli.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（Mac Lane 第 VI 章の注の記述を本文で再確認し、ローヴェア 1963 の書誌を zbMATH で確かめて補った。対応そのものは未確認のまま）
+- 01-foundations/04-set-theory/05-definability/01-formalizing-definability.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（「円柱代数はタルスキらが導入したと一般に言われている」に Henkin–Tarski 1961 と Henkin–Monk–Tarski 1971 の書誌と内容（zbMATH 書評で確認）を付け、最初の導入の文献は未確認と明記した）
+- 01-foundations/03-computation/02-computability/12-recursion-theorem.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（フォン・ノイマンの自己増殖の話に *Theory of Self-Reproducing Automata*（1966）の書誌を zbMATH で確かめて付け、本人の記述の所在は未確認と明記した）
+- 01-foundations/03-computation/06-lambda-calculus/05-partial-definability.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（「D∞ で頭部正規形をもたない項は ⊥」に Wadsworth 1976 を典拠として付けた（zbMATH 書評で主張を確認））
+- 01-foundations/01-general-logic/06-temporal-complexity/02-ltl-pspace.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（サヴィッチの定理を \see に結んだ）
+- 01-foundations/02-model-theory/01-elementary-extensions/03-quantifier-elimination.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：2 件（タルスキ–ザイデンベルクの定理を \see に結び、シュヴァレーの定理に Hartshorne GTM 52 第 II 章演習 3.19（本文で確認）を典拠として付けた）
+- 01-foundations/02-model-theory/04-uncountable-categoricity/05-strongly-minimal.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（ボールドウィン–ラクランの定理を \see に結んだ）
+- 01-foundations/03-computation/02-computability/08-decidability.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（カントールの定理を \see に結んだ）
+- 01-foundations/03-computation/06-lambda-calculus/01-untyped-lambda.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：2 件（カントールの定理とローヴェアの不動点定理を \see に結んだ。反射的対象の記述は既存の Koymans の典拠と未確認の注記を確認）
+- 01-foundations/05-proof-theory/10-lean-type-theory/07-lean-paradoxes.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：2 件（二つの補足のカントールの定理を \see に結んだ）
+- 01-foundations/03-computation/04-complexity/08-circuits.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（クック–レヴィンの定理を \see に結んだ）
+- 01-foundations/06-category-theory/04-kan-extensions/05-category-of-elements.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（誤った帰属の訂正：「∫y(c) がスライス C/c になる」ことを米田の補題と呼んでいたのを、定義からの計算（例の 1）と、表現可能性の言い換えに使う米田の補題（\see）とに分けた）
+- 01-foundations/06-category-theory/01-basics/06-limits.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（米田の補題を \see に結んだ）
+- 01-foundations/06-category-theory/09-topos-theory/03-topos-basics.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（米田の補題を \see に結んだ）
+- 01-foundations/03-computation/05-algorithmic-randomness/03-martin-lof.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：2 件（誤り訂正：シュノアのマルチンゲールによる特徴づけを「本サイトでは扱っていない」としていたが、マルチンゲールのページで証明済みなので \see に結び直した。レヴィン–シュノアを \ref に結んだ）
+- 01-foundations/01-general-logic/03-modal-logic/04-completeness-decidability.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（ソロヴェイの定理を \see に結んだ）
+- 01-foundations/05-proof-theory/03-provability-logic/01-arithmetical-soundness.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（ソロヴェイの定理を \see に結んだ）
+- 01-foundations/03-computation/04-complexity/02-np.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（「同じ方法では示せないことが知られている」を、相対化する方法では示せないというベイカー–ギル–ソロヴェイの二つの定理への \see に結び直した）
+- 01-foundations/04-set-theory/10-descriptive-set-theory/07-games-determinacy.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（マーティンのボレル決定性定理を \see に結んだ）
+- 01-foundations/01-general-logic/06-temporal-complexity/05-pdl-exptime-hard.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（APSPACE = EXPTIME を交代計算の基本定理への \see に結んだ）
+- 01-foundations/03-computation/01-automata/06-fixed-points.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（ローヴェアの不動点定理を \see に結んだ）
+- 01-foundations/01-general-logic/03-modal-logic/05-canonical-models.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（ジョンソン–タルスキの表現定理を \see に結んだ）
+- 01-foundations/02-model-theory/02-types-and-countable-models/05-random-graph.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（「ほぼ確実に決まる」を本ページの 0–1 法則に \ref で結んだ）
+- 01-foundations/02-model-theory/09-models-of-arithmetic/01-nonstandard-models.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（スコーレム 1934 の書誌を二次資料から zbMATH（Zbl 0010.04902）に置き換えて確かめ、同じ結果が 1933 年の論文に既にあることを補った）
+- 01-foundations/06-category-theory/02-monoidal-categories/01-monoidal.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（シュタシェフの結合多面体に Stasheff 1963 の書誌（zbMATH で確認）を付けた）
+- 01-foundations/06-category-theory/02-monoidal-categories/08-braids.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（配置空間の基本群が組紐群であることに Fox–Neuwirth 1962（zbMATH 書評で主張を確認）を付けた。E_n の記述は既存の未確認の注記のまま）
+- 01-foundations/02-model-theory/06-stability-theory/02-stable-theories.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（「安定とは二分木が有限の高さで止まること」を本ページの同値な特徴づけの 2 に \ref で結んだ）
+- 04-analysis/02-complex-analysis/06-conformal-mapping/05-compactness.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（「ケーベ関数ただ一つ」を「ケーベ関数とその回転だけ」に訂正し、\ref{cx:de-branges} を付けた）
+- 04-analysis/03-measure-theory/04-covering-differentiation/06-densities.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（2^{-s}〜1 の範囲が上密度（比の上極限）の話であることを明記し \ref{meas:hausdorff-density} を付けた）
+- 04-analysis/05-partial-differential-equations/05-de-giorgi-nash-moser/06-harnack.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（「楕円性の定義として使われる」という言い過ぎを、楕円型ハルナック不等式の安定性の研究（Barlow–Murugan 2018、Zbl 1450.35131）に置き換えた）
+- 04-analysis/07-functional-analysis/05-locally-convex/05-mackey-barrelled.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（樽型空間を「マッキー位相に一致する空間」と定義のように書いていたのを、含意の向き（\ref{fa:barrelled-mackey}、逆は不成立）に直し、バナッハ–シュタインハウスの根拠を樽型性に直した）
+- 04-analysis/07-functional-analysis/09-extreme-points/03-banach-stone.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（端点が K の点に対応するのは C(K) ではなく C(K)* の単位球。訂正し \ref{fa:ck-dual-ball-extreme} を付けた）
+- 04-analysis/08-probability/09-random-matrices/06-largest-eigenvalue.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（k≈(log n)^2 は「釣り合い」ではなく、log n より速くかつ n の小さなベキ以下という範囲からの選択であることに訂正）
+- 04-analysis/09-global-analysis/03-boundary-sobolev/01-half-space.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（偶な折り返しでつながるのは値だけで 1 階の導関数は折れる、に訂正。ページの k 枚の鏡で k-1 階までそろう主張と整合させた）
+- 04-analysis/09-global-analysis/04-kahler-hodge/01-complex-forms.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（ド・ラームとドルボーが「一致する」を、ホッジ分解（直和分解、\ref{gl:kahler-hodge-decomposition}）に訂正）
+- 04-analysis/09-global-analysis/04-kahler-hodge/06-hard-lefschetz.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（sl(2) は「最も簡単な非可換リー環」ではなく「最も簡単な単純リー環」に訂正）
+- 04-analysis/10-dynamical-systems/01-ergodic-theory/06-unique-ergodicity.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（オッペンハイム予想は「ラトナーの定理を経て」解かれたのではなくマルグリス（1989、Zbl 0675.10010）が先に解決、ラトナーの定理（1991、Zbl 0763.28012）は後、に訂正）
+- 04-analysis/08-probability/04-stochastic-calculus/04-sde.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（ラフパスの理論に Lyons 1998（Zbl 0923.34056）の書誌を付けた）
+- 04-analysis/08-probability/07-percolation/07-square-lattice.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（クラマース–ワニエの双対性に Kramers–Wannier 1941（Zbl 0027.28505）の書誌を付けた）
+- 04-analysis/07-functional-analysis/06-operator-algebras/07-projections-factors.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（連続幾何に von Neumann 1936（Zbl 0014.22307）の書誌を付け、II_1 因子との関係は二次資料によると明記）
+- 04-analysis/08-probability/05-large-deviations/01-cramer.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（クラメールの定理と集団の同等性の対応づけを「とみなせる（典拠は未確認）」に弱めた）
+- 05-geometry-topology/01-general-topology/03-function-spaces/02-exponential-law.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（訂正：局所コンパクトハウスドルフ性は指数法則の「条件」ではなく十分条件の一つ、と明記）
+- 05-geometry-topology/01-general-topology/05-advanced-properties/04-quotient-products.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（訂正：局所コンパクト性を十分条件と明記し \see{top:page-exponential-law} を付けた）
+- 05-geometry-topology/01-general-topology/03-function-spaces/03-ascoli.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（「リースの定理」を \ref{fa:compact-unit-ball} に置き換え）
+- 05-geometry-topology/01-general-topology/03-function-spaces/04-stone-weierstrass.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（「知られている」を \ref{fa:gelfand-ck}（指標の空間）に置き換え）
+- 05-geometry-topology/01-general-topology/04-properties/03-tychonoff.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：2 件（ケリーの定理を \ref{top:tychonoff-implies-ac}、超フィルター補題との同値を \ref{top:tychonoff-hausdorff-implies-ul} に）
+- 05-geometry-topology/01-general-topology/05-advanced-properties/05-countable-compactness.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（訂正：「第一可算・リンデレーフ」を「第一可算かつリンデレーフ」と明記し、片方だけでは足りない例 $[0,\omega_{1})$ を添えた）
+- 05-geometry-topology/01-general-topology/08-counterexamples/01-niemytzki-plane.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（MA+¬CH での正規性に「典拠は未確認」と明記、Tall 1977 の書誌（zbMATH）を関連文献として添付）
+- 05-geometry-topology/01-general-topology/09-continua/06-hahn-mazurkiewicz.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（曲線＝線分の連続像という考え方の帰属（ジョルダン）に「典拠は未確認」、ペアノ 1890 の書誌を zbMATH で確認して添付）
+- 05-geometry-topology/02-algebraic-topology/05-characteristic-classes/04-stiefel-whitney-chern.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（チャウ環でのグロタンディークの定義：Hartshorne 付録 A の 3 節と Grothendieck 1958）
+- 05-geometry-topology/02-algebraic-topology/05-characteristic-classes/05-thom-euler.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：2 件（トムの定義：Husemoller 第 3 版 第 17 章 定理 9.1／オイラー類の障害理論的解釈：典拠は未確認と明記）
+- 05-geometry-topology/02-algebraic-topology/05-characteristic-classes/06-pontryagin.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：2 件（コボルディズム不変性：Husemoller 第 18 章 §9・演習 3／符号数定理：Hirzebruch 1956 の書誌（zbMATH）と \see{gl:page-signature-operator}）
+- 05-geometry-topology/02-algebraic-topology/07-k-theory/02-complements.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（スワンの定理：Swan 1962、zbMATH の書評で主張を確認）
+- 05-geometry-topology/02-algebraic-topology/07-k-theory/05-bott-proof.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（ボットの元の証明：Bott 1959 の書誌、Milnor『Morse Theory』第 IV 部（zbMATH の書評））
+- 05-geometry-topology/02-algebraic-topology/07-k-theory/07-adams-hopf.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（訂正：「アダムズ以前の証明」→ 二次作用素による証明はアダムズ自身の 1960 年の証明。K 理論の証明は Adams–Atiyah 1966）
+- 05-geometry-topology/02-algebraic-topology/08-duality-lens-spaces/07-lens-torsion.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（未確認の「初めて示した例」を削り、\see{ldt:lens-classification} の歴史の説明に送った）
+- 05-geometry-topology/02-algebraic-topology/09-rational-homotopy/06-sullivan-algebras.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（cdga のモデル圏：Bousfield–Gugenheim 1976 の書誌（zbMATH）、主張の典拠は未確認と明記）
+- 05-geometry-topology/02-algebraic-topology/09-rational-homotopy/07-formality.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（訂正：$\pi_{*}(\Omega X)\otimes\mathbb{Q}$ のリー積はサメルソン積（ホワイトヘッド積はその移し）。Whitehead GTM 61 第 X 章 §5・§7）
+- 05-geometry-topology/03-algebraic-geometry/04-duality-surfaces/05-surface-riemann-roch.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（マトゥック–テイト、グロタンディーク：Hartshorne 付録 C の 2 節・第 V 章 演習 1.9・1.10 と原論文の書誌）
+- 05-geometry-topology/05-differential-geometry/05-comparison-geometry/03-bonnet-myers.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（モースの指数定理：Milnor『Morse Theory』§15、zbMATH の書評で確認）
+- 05-geometry-topology/05-differential-geometry/07-symmetric-spaces/01-locally-symmetric.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（カルタンの分類：Cartan 1926–27 の書誌（JFM））
+- 05-geometry-topology/05-differential-geometry/08-minimal-surfaces/07-bernstein.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（シモンズの錐：「8 次元で初めて」を「$\mathbb{R}^{7}$ までは安定な極小錐がなく、$\mathbb{R}^{8}$ のシモンズの錐が面積最小」に正確化。Simons 1968・Bombieri–De Giorgi–Giusti 1969、zbMATH で確認）
+- 05-geometry-topology/05-differential-geometry/09-hyperbolic-plane/03-triangles.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（訂正：角の和 $=\pi$ と平行線の公理の同値はアルキメデスの公理のもとで成り立つ（デーンの半ユークリッド幾何）。Hilbert『Foundations of Geometry』英訳第 2 版 §12）
+- 05-geometry-topology/05-differential-geometry/09-hyperbolic-plane/06-dirichlet-domains.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（ディリクレ 1850 の書誌を zbMATH で確認、名前の由来は典拠未確認と明記）
+- 05-geometry-topology/05-differential-geometry/09-hyperbolic-plane/07-modular-group-surfaces.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（一意化定理：Farkas–Kra 第 1 版 IV.5.6・IV.6.3–IV.6.5）
+- 05-geometry-topology/07-low-dimensional-topology/01-knots/05-jones.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（3 次元多様体の量子不変量：Witten 1989、Reshetikhin–Turaev 1991 の書誌（zbMATH））
+- 05-geometry-topology/07-low-dimensional-topology/02-three-manifolds/01-examples.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（幾何化：ペレルマンの 3 本のプレプリント（zbMATH））
+- 05-geometry-topology/07-low-dimensional-topology/02-three-manifolds/02-mapping-class-group.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（訂正：デーンツイストが生成するのは向きを保つ写像類（\ref{ldt:sl2z-generation}）。$\mathrm{GL}(2,\mathbb{Z})$ 全体には鏡映が要る）
+- 05-geometry-topology/07-low-dimensional-topology/02-three-manifolds/05-lens-spaces.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（単純ホモトピー論への発展に \see{at:page-lens-torsion}）
+- 05-geometry-topology/07-low-dimensional-topology/03-seifert-surfaces/05-knot-signature.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（未確認の「最初の不変量」を「代表的な不変量の一つ」に弱めた）
+- 02-algebra/02-group-theory/08-symmetric-group-representations/01-tableaux-tabloids.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（「次のページ以降で見る」に \ref{rep:weak-young-rule}・\ref{rep:young-rule} を付けた）
+- 02-algebra/02-group-theory/08-symmetric-group-representations/04-branching.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件訂正（重複度なしの分岐は (S_n,S_{n-1}) のゲルファント対ではなく S_n×S_{n-1} と対角 S_{n-1} の組＝中心化環の可換性と同値。Okounkov–Vershik 1996 を zbMATH で確認して添えた）
+- 02-algebra/02-group-theory/08-symmetric-group-representations/05-young-rule.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（確かめられない「最初の例」を「典型的な例」に）
+- 02-algebra/03-commutative-algebra/08-local-cohomology/06-nonvanishing.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件訂正（「d 次元球面に d-1 次のホモロジー」を R^d から点を除くと S^{d-1} に直した）
+- 02-algebra/04-associative-rings/04-morita-quivers/03-morita-invariants.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（スキームの準連接層の圏からの復元に Gabriel 1962 を zbMATH で確認して添えた）
+- 02-algebra/06-homological-algebra/03-group-cohomology/01-group-cohomology.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（G 加群＝K(G,1) 上の局所系に Brown GTM 87 第 III 章 §1）
+- 02-algebra/06-homological-algebra/03-group-cohomology/02-change-of-groups.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件訂正（「固有底変換に似た役割」を被覆 BH→BG への押し出しの説明に替え、Brown GTM 87 第 III 章 §1・§5 演習 4 を添えた）
+- 02-algebra/07-lie-algebras/01-structure/05-weyl.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（ワイルの元の証明は積分、代数的証明は Brauer：Humphreys GTM 9 §6 の注）
+- 02-algebra/07-lie-algebras/02-classification/01-root-systems.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件訂正（結晶学的制限と「ちょうど同じ理由」→ 似た理由。ルートでは 45°・30° なども現れる）
+- 02-algebra/07-lie-algebras/03-representations/05-weyl-character-formula.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（アティヤ–ボット II 1968 を zbMATH で確認して添えた）
+- 03-number-theory/02-elementary-number-theory/04-continued-fractions/01-continued-fractions.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（「一般に説明されている」に Series 1985 を zbMATH で確認して添えた）
+- 03-number-theory/02-elementary-number-theory/05-diophantine-approximation/01-simultaneous-approximation.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（ダニの対応に Dani 1985 を添えた）
+- 03-number-theory/02-elementary-number-theory/06-finite-field-equations/03-diagonal-equations.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（ヴェイユの予想に Weil 1949 を添えた）
+- 03-number-theory/03-analytic-number-theory/02-prime-number-theorem/02-prime-number-theorem.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件訂正（ψ(x) の明示公式はフォン・マンゴルト。和の取り方・素数冪での規約を補い、Davenport GTM 74 §8・§17 を添えた）
+- 03-number-theory/03-analytic-number-theory/05-tate-thesis/05-ideles-hecke.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件訂正（量指標は「類数が 1 でない体で」ではなく無限素点の方向の回転まで読むもの。\ref{nt:tate-hecke-number-field}）
+- 03-number-theory/04-quadratic-forms/01-rational-forms/02-finite-fields.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件訂正（W(F_q) が位数 4 なのは q 奇数のとき、と明記）
+- 03-number-theory/04-quadratic-forms/01-rational-forms/04-local-forms.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件訂正（ハッセ不変量をクリフォード環の類と同一視していたのを、四元数環の類の積とし、クリフォード環の類とは補正だけ異なる（典拠未確認）とした）
+- 03-number-theory/04-quadratic-forms/02-unimodular-lattices/01-unimodular-lattices.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：2 件（ロホリン 1952・フリードマン 1982 の書誌を zbMATH で確認して添えた）
+- 03-number-theory/04-quadratic-forms/02-unimodular-lattices/02-indefinite-lattices.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件訂正（ミルナー 1964 はカッツ 1966 の問いより先で、問いの高次元版への反例。書誌を添えた）
+- 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/02-modular-forms.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件訂正（未定義だった ω を尖点で対数的な余接束と明記し、次数 1/6 を確かめた）
+- 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/04-hecke-operators.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（Deligne, Sém. Bourbaki 355 を zbMATH で確認して添えた）
+- 07-combinatorics/03-extremal-probabilistic/02-ramsey/02-van-der-waerden.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（「一般には言われている」に Graham–Leeb–Rothschild 1972 を添えた）
+- 07-combinatorics/03-extremal-probabilistic/02-ramsey/03-induced-ramsey.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（「一般には言われている」に Kechris–Pestov–Todorcevic 2005 を添えた）
+- 07-combinatorics/04-designs-matroids/01-designs/02-projective-planes.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件訂正（デザルグ的→斜体（有限なら体）。非デザルグ平面は一般に平面三項環で、準体で座標づけられないヒューズ平面もある。Hughes–Piper GTM 6）
+- 07-combinatorics/04-designs-matroids/02-matroids/02-duality-greedy.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件訂正（マトロイドの双対性＝LP 双対性 → 平面グラフの双対・直交補空間の一般化）
+- 07-combinatorics/05-algebraic-combinatorics/01-spectral/02-laplacian-matrix-tree.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（単体複体の行列木定理に Duval–Klivans–Martin 2009）
+- 07-combinatorics/06-discrete-geometry/01-convex-sets/02-faces-polarity.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：2 件訂正（閉凸集合→コンパクト凸集合（半平面に端点はない）。「端点が極のファセットに対応」は一般の凸集合では誤りなので凸多面体の頂点–ファセットに限定）
+- 07-combinatorics/06-discrete-geometry/03-face-numbers/01-euler-dehn-sommerville.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件訂正（Σ(-1)^i h_i はオイラー標数ではない（多角形で 4-n）。h_0=Σ(-1)^k f_k=1 がオイラーの関係式、\ref{poly:dehn-sommerville} の Step 3）
+- 06-applied-mathematics/02-mathematical-physics/01-classical-mechanics/01-newton-axioms.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（「法則はガリレイ群で不変な法則として特徴付けられる」を \ref{phys:galilean-invariance} の内容に合わせて書き直し。区分 1）
+- 06-applied-mathematics/02-mathematical-physics/01-classical-mechanics/04-noether.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（保存量が「ポアンカレ群の表現」にまとまる → 運動量写像（リー代数の双対空間に値）に訂正。区分 3）
+- 06-applied-mathematics/02-mathematical-physics/03-relativity/05-einstein-equations.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（Wheeler の言葉の典拠を MTW『Gravitation』§1.1 で確認して記載。区分 2）
+- 06-applied-mathematics/02-mathematical-physics/04-quantum-mechanics/01-axioms.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（GNS の「ここでは証明しない」→ \see{fa:gns-construction}。区分 1）
+- 06-applied-mathematics/02-mathematical-physics/04-quantum-mechanics/04-angular-momentum.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（su(2) 既約表現の分類に \see{lalg:sl2-irreducible}。区分 1）
+- 06-applied-mathematics/02-mathematical-physics/04-quantum-mechanics/05-hydrogen.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（「パウリ、フォック」の帰属を精密化：Pauli 1926 はルンゲ–レンツで行列力学のスペクトル、SO(4) は Fock 1935。zbMATH JFM 52.0978.02・61.1571.05。区分 2）
+- 06-applied-mathematics/02-mathematical-physics/04-quantum-mechanics/06-bell.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（CHSH がファセット、量子相関の集合は凸だが多面体でない：Brunner ほか RMP 86 (2014) の II.A.3・II.B.2–3 を arXiv で確認。真に含むことは \ref{phys:singlet-correlation}。区分 2）
+- 06-applied-mathematics/02-mathematical-physics/05-statistical-mechanics/02-canonical.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（「分散（熱容量）」→ 熱容量は分散の kβ² 倍。区分 3）
+- 06-applied-mathematics/02-mathematical-physics/05-statistical-mechanics/03-thermodynamics.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（H 定理を「縮小写像」→ 相対エントロピーが増えない単調性に訂正、\ref{phys:markov-h-theorem}。区分 3）
+- 06-applied-mathematics/03-statistics/01-estimation/05-mle-theory.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（一様収束が「必要」→ 十分条件であって必要条件ではない、に訂正。区分 3）
+- 06-applied-mathematics/03-statistics/03-regression/04-pca.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（カイ・ファン、クーラント–フィッシャーに同ページの \ref。区分 1）
+- 06-applied-mathematics/03-statistics/04-bayes/04-mcmc.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（メトロポリスほか 1953 の書誌、zbMATH Zbl 1431.65006。区分 2）
+- 06-applied-mathematics/03-statistics/07-mcmc/04-gibbs-sampler.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（2 次元正規の最大相関が |r|：Lancaster 1957、zbMATH Zbl 0082.35105。区分 2）
+- 06-applied-mathematics/04-mathematical-economics/01-markets/01-preferences-utility.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（同ページの定理に \ref、連続の場合に Debreu 1954（Zbl 0058.13803）、順序稠密な可算集合の必要十分性は典拠未確認と明記。区分 2・1・4）
+- 06-applied-mathematics/04-mathematical-economics/03-economic-systems/01-keynesian.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（「現代の標準的な見方」に典拠未確認を明記。区分 4）
+- 06-applied-mathematics/04-mathematical-economics/03-economic-systems/04-marxian.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（置塩の定理の言い換えを定理の内容（現在価格で費用を下げる技術変化、実質賃金一定で利潤率上昇）に合わせ \ref。区分 1）
+- 06-applied-mathematics/04-mathematical-economics/04-games/04-repeated.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（アクセルロッド「未来の影」に典拠未確認を明記。区分 4）
+- 06-applied-mathematics/04-mathematical-economics/04-games/05-auctions.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（一般の収入同値に欠けていた条件（最低評価の入札者の期待利得）を補い、ページで示したのは一様な場合だけと明記、Myerson 1981（Zbl 0496.90099）。区分 3・2）
+- 06-applied-mathematics/04-mathematical-economics/04-games/06-mechanism-matching.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（安定マッチングとタルスキの関係に Adachi 2000（Zbl 0953.91048）、最小不動点は \see{comp:knaster-tarski}。区分 2）
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/01-money-definition.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（Kocherlakota 1998 の題・頁を zbMATH Zbl 0910.90044 で確認。区分 2）
+- 06-applied-mathematics/04-mathematical-economics/06-derivative-pricing/06-barrier.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（補正 e^{2νa} の理由「時間の向きの対称性」→ 折り返しでドリフトの向きが逆になること、に訂正、\ref{econ:reflection-with-drift}。区分 3）
+- 06-applied-mathematics/04-mathematical-economics/07-portfolio-risk/04-risk-measures.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（整合的危険尺度の公理を「劣加法的で正の同次的」だけとしていたのを 4 公理に訂正、双対表現に Artzner ほか 1999（Zbl 0980.91042）。区分 3・2）
+- 06-applied-mathematics/04-mathematical-economics/08-actuarial/05-reinsurance.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（ストップロスが「平均を保ったまま」→ 保有損失の平均が同じ契約の中での凸順序最小、に訂正、\ref{econ:stop-loss-optimality}。区分 3）
+- 06-applied-mathematics/05-music-acoustics/03-harmony-jazz/03-neo-riemannian.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（二つの D12 の可換な作用に同ページの \ref。区分 1）
+- 06-applied-mathematics/05-music-acoustics/04-rhythm-systems/02-euclidean-rhythms.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（最大均等な配置の一意性に \ref{mus:maximally-even-unique}。区分 1）
+- 06-applied-mathematics/06-social-sciences/01-social-choice/03-arrow.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（超フィルターと無限の投票者：Kirman–Sondermann 1972、Fishburn 1970 を zbMATH の Eastaugh 2025 の書評（Zbl 1586.03014）で確認。区分 2）
+- 06-applied-mathematics/06-social-sciences/02-power/03-banzhaf.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（影響度 = 一次フーリエ係数は ±1 表示のときと明記（区分 3）、Majority Is Stablest に Mossel–O'Donnell–Oleszkiewicz 2010（Zbl 1201.60031、arXiv 要旨）（区分 2））
+- 06-applied-mathematics/07-information-coding/02-coding-theory/05-reed-muller-golay.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（確認できない「正二十面体」を削り、拡大ゴレイ符号の自己同型群 M24 を van Lint GTM 86 第 3 版 §4.2 で確認して記載。区分 2・4）
+- 06-applied-mathematics/08-numerical-analysis/01-numerical-linear-algebra/01-conditioning.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（特異行列までの距離に \ref{num:distance-to-singularity}。区分 1）
+- 06-applied-mathematics/08-numerical-analysis/01-numerical-linear-algebra/05-eigenvalues.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（正規行列の固有値の安定性に \ref{num:bauer-fike}。区分 1）
+- 06-applied-mathematics/08-numerical-analysis/03-approximation-quadrature/01-interpolation.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（ファーバーの定理に Faber 1914（JFM 45.0381.04）、一様有界性に \ref{fa:uniform-boundedness}、ルベーグ定数の発散は未証明と明記。区分 2）
+- 06-applied-mathematics/08-numerical-analysis/04-ode-numerics/01-one-step.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（ラックスの同値定理の仮定を「適切に設定された線形の初期値問題」に補い Lax–Richtmyer 1956（Zbl 0072.08903）。区分 2）
+- 06-applied-mathematics/08-numerical-analysis/04-ode-numerics/02-runge-kutta.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（ブッチャー群に Butcher 1972（Zbl 0258.65070）。区分 2）
+- 06-applied-mathematics/09-optimization/01-linear-programming/01-lp-geometry.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（クレイン–ミルマン、バウアーに \ref。区分 1）
+- 06-applied-mathematics/09-optimization/01-linear-programming/03-duality.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（転置の関係を「圏論的に言えば随伴」→「線形代数の言葉で」随伴（転置）に訂正。区分 3）
+- 06-applied-mathematics/09-optimization/02-convex-optimization/01-convex-functions.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（凸関数 = アフィン関数の上限は開集合上（一般には下半連続性が要る）と訂正し反例と \see{var:fenchel-moreau}。区分 3）
+- 06-applied-mathematics/09-optimization/04-optimal-control/02-discounted.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（方策反復とニュートン法：Puterman–Brumelle 1979（Zbl 0411.90072）。区分 2）
+- 06-applied-mathematics/09-optimization/04-optimal-control/04-maximum-principle.html ― 2026-12-23 ― 典拠の点検：高い視点の確認：1 件（ロシア語原著 1961 年 Fizmatgiz を zbMATH Zbl 0102.31901 で確認して「確認できなかった」を置き換え。区分 2）
+- 01-foundations/01-general-logic/04-modal-logic-cs/16-exercises.html ― 2026-12-23 ― 問題と解答の点検：修正 1 件（ex-mcs-hoare-4 の「前半から」の参照先を wlp-props.3 と明記）
+- 01-foundations/02-model-theory/05-linear-orders/06-scattered-ranks.html ― 2026-12-23 ― 問題と解答の点検：修正 1 件（prob-sr-zeta-power に階数がちょうど 3 である注記を追加）
+- 02-algebra/06-homological-algebra/03-group-cohomology/06-exercises.html ― 2026-12-23 ― 問題と解答の点検：修正 1 件（ha:ex-ge-zp：非分裂の拡大が Z/p×Z/p にならない理由を補った）
+- 02-algebra/07-lie-algebras/03-representations/04-casimir-linkage.html ― 2026-12-23 ― 問題と解答の点検：修正 1 件（lalg:prob-cl-casimir-adjoint：求められていた等式 (θ+δ,θ+δ)−(δ,δ)=1 の導出が抜けていたので補った）
+- 04-analysis/01-real-analysis/01-real-numbers/06-exercises.html ― 2026-12-23 ― 問題と解答の点検：修正 1 件（(1+2/n)^n の極限で n/2 が整数でない場合の扱いを補った）
+- 04-analysis/01-real-analysis/02-calculus/11-exercises.html ― 2026-12-23 ― 問題と解答の点検：修正 1 件（マチンの公式で tan の値 1 から角の値を出す範囲の議論を補った）
+- 04-analysis/03-measure-theory/03-hausdorff-measures/02-hausdorff-dimension.html ― 2026-12-23 ― 問題と解答の点検：修正 1 件（区間の長さ ℓ_k の値を 1/(k+1)! から 2/(k+2)! に訂正）
+- 04-analysis/05-partial-differential-equations/01-classical/19-exercises.html ― 2026-12-23 ― 問題と解答の点検：修正 1 件（外部球の中心と半径を、後で使う y=(-1/2,1/2), R=1/2 にそろえた）
+- 04-analysis/05-partial-differential-equations/06-krylov-safonov/08-exercises.html ― 2026-12-23 ― 問題と解答の点検：修正 1 件（pde:ex-ksh-2 の Step 1 で √n·ϱ/16<ϱ は n<256 でしか成り立たないので、|z-y|≤R/64 による評価に改め、Step 2 の包含もそれに合わせた）
+- 05-geometry-topology/07-low-dimensional-topology/01-knots/04-alexander.html ― 2026-12-23 ― 問題と解答の点検：修正 1 件（8 の字結び目の正規化した Δ(-1) を 5 と書いていた誤りを -5 に直し、絶対値で比べる理由を明記）
+- 05-geometry-topology/02-algebraic-topology/10-fixed-point-theory/01-lefschetz-number.html ― 2026-12-23 ― 問題と解答の点検：修正 1 件（トーラスの入れ替え写像の問題文が「L(s)≠0 と矛盾しない」と書いていたが L(s)=0 なので、不動点定理と矛盾しないことを確かめる形に直した）
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/10-exercises.html ― 2026-12-23 ― 問題と解答の点検：修正 2 件（解答中の誤字「頂点点の数」を「頂点の類の数」に 2 か所直した。7 頂点のトーラスと 6 頂点の射影平面の三角形分割は計算機で再確認）
+- 05-geometry-topology/01-general-topology/05-advanced-properties/06-beta-n.html ― 2026-12-23 ― 問題と解答の点検：修正 1 件（可分空間の濃度の問題の解答に、βN の濃度 2^c（top:beta-n-cardinality）で上界が達成されることを補った）
