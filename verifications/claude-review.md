@@ -7910,3 +7910,153 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 06-applied-mathematics/04-mathematical-economics/01-markets/03-producer.html ― 2026-12-23 ― 問題と解答の点検：修正 1 件（econ:prob-pr-quadratic-cost の問題文で「回収できない」と「生産しなければ 0 にできる」が矛盾していたのを、埋没する場合と避けられる場合に分けて明記し、解答に前者の理由を補った）
 - 06-applied-mathematics/06-social-sciences/02-power/06-regimes.html ― 2026-12-23 ― 問題と解答の点検：修正 1 件（soc:prob-rg-expert-number の二項分布の数値 0.896→0.898、0.901→0.903）
 - 07-combinatorics/06-discrete-geometry/03-face-numbers/03-exercises.html ― 2026-12-23 ― 問題と解答の点検：修正 2 件（単体的 3・4 多面体の解答で、係数と $h_{i}$ の添字の対応が定義と逆になっていたのを訂正）
+- 01-foundations/01-general-logic/01-propositional-logic/01-syntax-semantics.html ― 2026-12-23 ― 問題なし
+- 01-foundations/01-general-logic/01-propositional-logic/02-natural-deduction-completeness.html ― 2026-12-23 ― 問題なし
+- 01-foundations/01-general-logic/01-propositional-logic/03-compactness.html ― 2026-12-23 ― 修正 1 件：補足の「{0,1}^ω はカントール空間 {0,1}^ω と同一視」を {0,1}^PV に訂正
+- 01-foundations/01-general-logic/01-propositional-logic/04-intuitionistic.html ― 2026-12-23 ― 修正 1 件：グリヴェンコの補足で、∧∨ を原始記号にもつ NK の健全性の引用を prop-soundness から prob-ipc-boolean に変更
+- 01-foundations/01-general-logic/01-propositional-logic/05-intuitionistic-kripke.html ― 2026-12-23 ― 修正 1 件：ダメットの問題の「鎖のモデルでは常に強制される（確かめていない）」に短い証明を補った
+- 01-foundations/01-general-logic/02-first-order-logic/01-syntax.html ― 2026-12-23 ― 問題なし
+- 01-foundations/01-general-logic/02-first-order-logic/02-substitution.html ― 2026-12-23 ― 問題なし
+- 01-foundations/01-general-logic/02-first-order-logic/03-semantics.html ― 2026-12-23 ― 修正 1 件：同型の hypcheck で「最小元がある」（∃∀ 文）を「全称文」の例としていたのを「量化子を含む文」に直し文を明示
+- 01-foundations/01-general-logic/02-first-order-logic/04-natural-deduction.html ― 2026-12-23 ― 問題なし
+- 01-foundations/01-general-logic/02-first-order-logic/05-soundness.html ― 2026-12-23 ― 修正 1 件：例 4 の「群の公理の反例のモデル」という誤った言い方を「群の公理のモデルで可換性を満たさない反例」に直した
+- 01-foundations/01-general-logic/02-first-order-logic/06-derived-rules.html ― 2026-12-23 ― 修正 1 件：命題論理の派生規則の hypcheck に、爆発律として RAA を使う箇所（6 の後半の一つ目、4 の ∨I）を補った
+- 01-foundations/01-general-logic/02-first-order-logic/07-completeness.html ― 2026-12-23 ― 修正 6 件：スコーレムのパラドックスの注意で「ヘンキン拡大を完全化」する証明の参照先を completeness-via-konig から lindenbaum-via-konig に、重複段落の削除、壊れた \ref（改行+ef）の修復、hypcheck の自己参照（henkin-extension を「可算な場合」として引用）を別証明ページの注意への \see に、「≤κ 以下」の重複表現、「名前の由来」の文言
+- 01-foundations/01-general-logic/02-first-order-logic/08-completeness-alternative.html ― 2026-12-23 ― 修正 2 件：1⇒3 で F の証拠以外の定数の解釈を明記、問題（例化公理なし）の解答で割り当てを具体的に与えた
+- 01-foundations/01-general-logic/02-first-order-logic/09-craig-robinson.html ― 2026-12-23 ― 修正 1 件：問題（共通の記号がない場合）の後半の解答が、等号なし論理の補間定理（未証明）に依存していたので、等号ありの補間式と水増し構成による証明に書き換えた
+- 01-foundations/01-general-logic/03-modal-logic/01-normal-modal-logics.html ― 2026-12-23 ― 修正 1 件：正規性の hypcheck で必然化則への依存を「2–9」としていたのを、10 も含め「1 を通じて 2–10」に訂正
+- 01-foundations/01-general-logic/03-modal-logic/02-gl-axioms.html ― 2026-12-23 ― 修正 1 件：remark で GLS を「¬□⊥ を必然化則なしで加えた体系」としていたのを、pt:gls の定義どおり「GL の定理と □φ→φ すべてを公理、MP のみ」に訂正
+- 01-foundations/01-general-logic/03-modal-logic/03-kripke-semantics.html ― 2026-12-23 ― 問題なし
+- 01-foundations/01-general-logic/03-modal-logic/04-completeness-decidability.html ― 2026-12-23 ― 問題なし
+- 01-foundations/01-general-logic/03-modal-logic/05-canonical-models.html ― 2026-12-23 ― 修正 1 件：GL カノニカルモデルの別証明の「メローニの議論」という帰属が確認できないため「典拠は未確認」と注記
+- 01-foundations/01-general-logic/03-modal-logic/06-trees-for-gl.html ― 2026-12-23 ― 問題なし
+- 01-foundations/01-general-logic/03-modal-logic/07-incomplete-modal-logic.html ― 2026-12-23 ― 問題なし
+- 01-foundations/01-general-logic/04-modal-logic-cs/01-bisimulation.html ― 2026-12-23 ― 修正 1 件：フィルトレーションの補題の hypcheck で条件 2・3 が使われる向き（⇒/⇐）が逆だったのを訂正
+- 01-foundations/01-general-logic/04-modal-logic-cs/02-geach-logics.html ― 2026-12-23 ― 問題なし
+- 01-foundations/01-general-logic/04-modal-logic-cs/03-pdl.html ― 2026-12-23 ― 問題なし
+- 01-foundations/01-general-logic/04-modal-logic-cs/04-pdl-completeness.html ― 2026-12-23 ― 問題なし
+- 01-foundations/01-general-logic/04-modal-logic-cs/05-ltl.html ― 2026-12-23 ― 修正 1 件：GPSS 1980 の書誌を確認して補記（数学は問題なし）
+- 01-foundations/01-general-logic/04-modal-logic-cs/06-ctl.html ― 2026-12-23 ― 修正 1 件：Lamport 1980 の書誌を確認して補記（数学は問題なし）
+- 01-foundations/01-general-logic/04-modal-logic-cs/07-ctl-model-checking.html ― 2026-12-23 ― 修正 1 件：「CTL* のモデル検査は PSPACE 完全」に典拠未確認の注記（数学は問題なし）
+- 01-foundations/01-general-logic/04-modal-logic-cs/08-mu-calculus.html ― 2026-12-23 ― 修正 1 件：代入の後の remark で場合の参照 3(i) を 3(ii)・3(iii) に訂正
+- 01-foundations/01-general-logic/04-modal-logic-cs/09-mu-approximants.html ― 2026-12-23 ― 修正 1 件：PDL 翻訳の証明 Step 1 で抜けていた句点を補った（数学は問題なし）
+- 01-foundations/01-general-logic/04-modal-logic-cs/10-mu-calculus-logic.html ― 2026-12-23 ― 修正 1 件：Lenzi 1996 の書誌を確認して補記（数学は問題なし）
+- 01-foundations/01-general-logic/04-modal-logic-cs/11-parity-games.html ― 2026-12-23 ― 修正 1 件：Jurdziński 2000 の計算量評価について確認範囲を補記（数学・問題の解答は問題なし）
+- 01-foundations/01-general-logic/04-modal-logic-cs/12-mu-model-checking.html ― 2026-12-23 ― 修正 1 件：Emerson–Lei 1986 の書誌を確認して補記（数学・問題の解答は問題なし）
+- 01-foundations/01-general-logic/04-modal-logic-cs/13-hoare-logic.html ― 2026-12-23 ― 問題なし
+- 01-foundations/01-general-logic/04-modal-logic-cs/14-hoare-arithmetic.html ― 2026-12-23 ― 問題なし
+- 01-foundations/01-general-logic/04-modal-logic-cs/15-hoare-dynamic.html ― 2026-12-23 ― 問題なし
+- 01-foundations/01-general-logic/04-modal-logic-cs/16-exercises.html ― 2026-12-23 ― 問題なし（全解答を計算し直して確認）
+- 01-foundations/01-general-logic/04-modal-logic-cs/17-k-pspace-hard.html ― 2026-12-23 ― 問題なし
+- 01-foundations/01-general-logic/04-modal-logic-cs/18-mu-simultaneous-substitution.html ― 2026-12-23 ― 問題なし（問題の計算・合成則と一回の代入の等式の帰納法の各場合を確認）
+- 01-foundations/01-general-logic/04-modal-logic-cs/19-van-benthem.html ― 2026-12-23 ― 問題なし
+- 01-foundations/01-general-logic/04-modal-logic-cs/20-parity-fixpoint.html ― 2026-12-23 ― 問題なし（極性の数え上げ・評価ゲームの形・戦略・優先度圧縮の評価・式の大きさを確認）
+- 01-foundations/01-general-logic/05-modal-correspondence/01-standard-translation.html ― 2026-12-23 ― 問題なし
+- 01-foundations/01-general-logic/05-modal-correspondence/02-sahlqvist-simple.html ― 2026-12-23 ― 問題なし（計算例 5 つと問題 2 つの対応式を計算し直して確認）
+- 01-foundations/01-general-logic/05-modal-correspondence/03-sahlqvist-formulas.html ― 2026-12-23 ― 問題なし（例 4 つ・反例・問題 2 つを確認）
+- 01-foundations/01-general-logic/05-modal-correspondence/04-modal-algebras.html ― 2026-12-23 ― 修正 1 件：記法の選択公理の使用箇所が「⊇ の向き」となっていたが、証明では ⊇（Step 2）は選択公理不要で、超フィルター補題を使うのは r(f(a))⊆⟨Q_f⟩r(a)（Step 4）なので書き直した
+- 01-foundations/01-general-logic/05-modal-correspondence/05-sahlqvist-canonicity.html ― 2026-12-23 ― 問題なし
+- 01-foundations/01-general-logic/05-modal-correspondence/06-mckinsey-not-first-order.html ― 2026-12-23 ― 修正 1 件：補足の「推移的フレームでは一階の条件と同値（未確認）」に、K4M のフレームの条件の内容と、Goldblatt–Hodkinson の論文が述べているという検索結果の要約（2026-12-23、本文未確認）を書き足した
+- 01-foundations/01-general-logic/05-modal-correspondence/07-exercises.html ― 2026-12-23 ― 問題なし（全解答を計算し直して確認）
+- 01-foundations/01-general-logic/06-temporal-complexity/01-ltl-to-buchi.html ― 2026-12-23 ― 問題なし
+- 01-foundations/01-general-logic/06-temporal-complexity/02-ltl-pspace.html ― 2026-12-23 ― 修正 1 件：ltl-mc-time の証明の頂点数の評価 |S|^2·4^{2|A|}·2^{|A|+2} は、B=¬A の大きさ |A|+2 と段階 0 の頂点を数えておらず成り立たないので、|S|4^{|A|+2}(1+|S|4^{|A|+2}2^{|A|+1}) に直した（結論の多項式性は不変）
+- 01-foundations/01-general-logic/06-temporal-complexity/03-ltl-pspace-hard.html ― 2026-12-23 ― 問題なし
+- 01-foundations/01-general-logic/06-temporal-complexity/04-pdl-elimination.html ― 2026-12-23 ― 問題なし
+- 01-foundations/01-general-logic/06-temporal-complexity/05-pdl-exptime-hard.html ― 2026-12-23 ― 問題なし
+- 01-foundations/01-general-logic/06-temporal-complexity/06-ctl-elimination.html ― 2026-12-23 ― 問題なし
+- 01-foundations/01-general-logic/06-temporal-complexity/07-exercises.html ― 2026-12-23 ― 修正 1 件：ex-tc-diamond の解答で「$p$ を含む集合は要求をもたない」は誤り（$[a]\neg p$ を含まない集合は要求をもつ）なので、要求が満たされる理由を正しく書き直した
+- 01-foundations/02-model-theory/01-elementary-extensions/01-elementary-substructures.html ― 2026-12-23 ― 修正 1 件：prob-lv-divisible-groups の解答で κ 範疇性の定義が要求する濃度 ℵ1 のモデルの存在を補った
+- 01-foundations/02-model-theory/01-elementary-extensions/02-elementary-chains.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/01-elementary-extensions/03-quantifier-elimination.html ― 2026-12-23 ― 修正 1 件：補足の「ヴォートの判定法」の参照先が問題（model:prob-infinite-set-categorical、後の系列の問題）になっていたので、判定法そのもの（model:los-vaught）に結び直した
+- 01-foundations/02-model-theory/01-elementary-extensions/04-acf.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/01-elementary-extensions/05-ef-games.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/01-elementary-extensions/06-ordered-fields.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/01-elementary-extensions/07-sturm.html ― 2026-12-23 ― 修正 1 件：sturm-sylvester の Step 3 で同じ文「…は隣り合わない」が二度出ていたので、二度目を取り除く操作の独立性の説明に置き換えた
+- 01-foundations/02-model-theory/01-elementary-extensions/08-rcf-qe.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/01-elementary-extensions/09-o-minimality.html ― 2026-12-23 ― 修正 1 件：monotone-continuous の証明で f^{-1}(K) を「区間そのもの」としていたが、f の値が跳ぶと端点を含みうるので、端点を除いた区間 J° で連続性を示す形に直した
+- 01-foundations/02-model-theory/02-types-and-countable-models/01-types-omitting.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/02-types-and-countable-models/02-countable-models.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/02-types-and-countable-models/03-saturated-models.html ― 2026-12-23 ― 修正 1 件：saturated-extension の hypcheck の「κ の共終数が κ より小さい順序数」は意味が通らない（反例になるのは共終数が κ 以下の長さ）ので書き直した
+- 01-foundations/02-model-theory/02-types-and-countable-models/04-indiscernibles.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/02-types-and-countable-models/05-random-graph.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/02-types-and-countable-models/06-fraisse-limits.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/02-types-and-countable-models/07-vaught-never-two.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/02-types-and-countable-models/08-rational-urysohn.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/03-ultraproducts/01-ultraproducts.html ― 2026-12-23 ― 問題なし
+- 01-foundations/02-model-theory/03-ultraproducts/02-ultrapower-saturation.html ― 2026-12-23 ― 修正 2 件：補足の箇条書きの「-」の後の空白欠落（リストにならない）を修正、「同じ U の形で CH が外せるかは確かめていない」は直前に引いたシェラの結果から従う（外せない）ので書き換え
+- 01-foundations/02-model-theory/03-ultraproducts/03-ax-grothendieck.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/02-computability/05-register-machines.html ― 2026-12-23 ― 修正 1 件：補足のミンスキーの 2 カウンタ機械の説明を「値を変えるレジスタを 2 個」に（ゼロレジスタを別に使うことと整合）
+- 01-foundations/03-computation/02-computability/14-register-machine-variants.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/02-computability/06-turing-machines.html ― 2026-12-23 ― 修正 1 件：補足の「ケーニッヒの補題は有限分岐の木について選択公理を要しない」を、ここで使う（子に番号順序がある）形に限定
+- 01-foundations/03-computation/02-computability/07-turing-completeness.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/02-computability/08-decidability.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/02-computability/09-reducibility.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/02-computability/10-mapping-reducibility.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/02-computability/11-universal-smn.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/02-computability/12-recursion-theorem.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/02-computability/13-models-summary.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/02-computability/15-cfg-undecidable.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/02-computability/16-first-recursion-theorem.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/03-advanced-computability/01-logical-theories.html ― 2026-12-23 ― 修正 2 件：補題 comp:tm-sigma-definable の未定義語「狭義の Σ 論理式」を「Σ 論理式」に（引用先 comp:sigma-semidecidable の主張に合わせる）／ゲーデル数の変換の証明で対関数の引用を IΔ0 版 pt:pairing(-basic) から N 上の pt:pairing-n(-basic)（ゲーデル数の定義が使うもの）へ
+- 01-foundations/03-computation/03-advanced-computability/02-turing-reducibility.html ― 2026-12-23 ― 修正 2 件：Friedberg (1957) PNAS 43 の頁 236–239 → 236–238（PMC の書誌で確認）／問題 TOT の解答で符号でない入力の送り先を補った
+- 01-foundations/03-computation/03-advanced-computability/03-analytical-hierarchy.html ― 2026-12-23 ― 修正 1 件：資料欄の新井『数学基礎論』の番号「定義 6.5.5–6.5.7」は 6.5.6 が定理（Σ¹₂ 正規形定理）なので「定義 6.5.5・6.5.7」に（math_books の本文で確認）。本の版の明記はサイト全体で未記載（未対応）
+- 01-foundations/03-computation/03-advanced-computability/04-boundedness.html ― 2026-12-23 ― 問題なし（ハリソン順序の順序型の典拠は本文どおり未確認のまま）
+- 01-foundations/03-computation/03-advanced-computability/05-pi11-prewellordering.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/03-advanced-computability/06-hyperarithmetic.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/03-advanced-computability/07-post-theorem.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/03-advanced-computability/08-friedberg-muchnik.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/03-advanced-computability/09-low-simple.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/03-advanced-computability/10-creative-sets.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/03-advanced-computability/11-rice-shapiro.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/03-advanced-computability/12-index-set-completeness.html ― 2026-12-23 ― 問題なし（REC の Σ3 完全性は本文どおり典拠未確認のまま）
+- 01-foundations/03-computation/03-advanced-computability/13-low-basis.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/03-advanced-computability/14-difference-hierarchy.html ― 2026-12-23 ― 修正 1 件：対角化の段 s で調べる t を s 以下に限定（t_s が有限に定まるように）
+- 01-foundations/03-computation/03-advanced-computability/15-rogers-isomorphism.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/03-advanced-computability/16-sigma12-prewellordering.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/04-complexity/01-time-complexity.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/04-complexity/02-np.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/04-complexity/03-np-complete-problems.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/04-complexity/04-space-complexity.html ― 2026-12-23 ― 修正 1 件：補足の「入力の n 升が常に使用領域に含まれる」を、使用領域の定義（訪れた升目）に合わせた言い方に修正
+- 01-foundations/03-computation/04-complexity/05-logspace.html ― 2026-12-23 ― 修正 1 件：補足の「LBA→文脈依存はランドウェーバーによる」を、ランドウェーバーは決定性 LBA の場合であると直し「典拠未確認」を付けた
+- 01-foundations/03-computation/04-complexity/06-hierarchy.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/04-complexity/07-probabilistic-quantum.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/04-complexity/08-circuits.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/04-complexity/09-alternation.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/04-complexity/10-interactive-proofs.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/04-complexity/11-parallel.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/04-complexity/12-approximation-cryptography.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/04-complexity/13-primality-branching.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/04-complexity/14-ph-karp-lipton.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/04-complexity/15-ladner.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/04-complexity/16-bpp-ph.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/04-complexity/17-single-tape-time.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/04-complexity/18-more-np-complete.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/04-complexity/19-geography.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/04-complexity/20-maxcut.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/04-complexity/21-pratt.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/04-complexity/22-gap-theorem.html ― 2026-12-23 ― 修正 2 件：証明の Step 3/4 の見出しの ⊆/⊇ が等式の向きと逆だったのを入れ替え／補足の「計算可能な t ごとに構成可能な上限が密に存在」という \ref{comp:page-hierarchy} にない不正確な記述を時間階層定理の正確な言い換えに修正
+- 01-foundations/03-computation/04-complexity/23-meyer.html ― 2026-12-23 ― 修正 1 件：補足の「PSPACE では表の代わりに再帰構造が要る」は誤り（同じ表の議論が通る）を訂正
+- 01-foundations/03-computation/04-complexity/24-rsa-keygen.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/05-algorithmic-randomness/01-kolmogorov.html ― 2026-12-23 ― 修正 1 件：非圧縮な文字列の存在の個数評価に 1≤c≤n の条件を追加（c>n で「0 個未満」となる端の誤り）
+- 01-foundations/03-computation/05-algorithmic-randomness/02-prefix-free-complexity.html ― 2026-12-23 ― 修正 1 件：補足の後ろのページへの \ref を \see に（内容は問題なし）
+- 01-foundations/03-computation/05-algorithmic-randomness/03-martin-lof.html ― 2026-12-23 ― 修正 1 件：補足「一様に決定可能に強めた検定（シュノアなど）で弱い概念」は誤り（決定可能に強めても同じ）。測度の計算可能性の要求と区別して訂正
+- 01-foundations/03-computation/05-algorithmic-randomness/04-martingales.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/05-algorithmic-randomness/05-chaitin-incompleteness.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/06-lambda-calculus/01-untyped-lambda.html ― 2026-12-23 ― 修正 1 件：補足「強正規化はカリー＝ハワードで扱う予定」を既存の定理への \see に更新（数学的内容は問題なし）
+- 01-foundations/03-computation/06-lambda-calculus/02-lambda-definability.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/06-lambda-calculus/03-combinatory-logic.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/06-lambda-calculus/04-normalization.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/06-lambda-calculus/05-partial-definability.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/07-hyperarithmetic-theory/01-kleene-o.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/07-hyperarithmetic-theory/02-notation-sum.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/07-hyperarithmetic-theory/03-h-sets-o.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/07-hyperarithmetic-theory/04-spector-uniqueness.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/07-hyperarithmetic-theory/05-harrison.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/07-hyperarithmetic-theory/06-gandy-basis.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/07-hyperarithmetic-theory/07-spector-gandy.html ― 2026-12-23 ― 問題なし
+- 01-foundations/03-computation/07-hyperarithmetic-theory/08-exercises.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/01-basics/01-axioms-overview.html ― 2026-12-23 ― 修正 1 件：公理一覧の直観の段落で、定義された記号を使う公理に冪集合公理（⊆）を加えた
+- 01-foundations/04-set-theory/01-basics/02-extensionality-comprehension.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/01-basics/03-relations-well-orders.html ― 2026-12-23 ― 問題なし
+- 01-foundations/04-set-theory/01-basics/04-ordinals.html ― 2026-12-23 ― 修正 1 件：順序型の同値類が集合でないことの補足で、すべての集合 x に届くのに要る和集合の回数を 4 回→5 回に訂正（経路を明記）
+- 01-foundations/04-set-theory/01-basics/05-natural-numbers.html ― 2026-12-23 ― 修正 1 件：長さ 2 の列と順序対の命題の証明冒頭で、\neq の \n が改行文字に化けて「$0（改行）eq1$」となっていたのを $0\neq1$ に復元
