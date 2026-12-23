@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ジャクソン・ネットワークと積形式解 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="04-analysis/08-probability/11-queueing-theory/06-jackson-networks.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ジャクソン・ネットワークと積形式解 {#prb:page-jackson-networks keywords="open Jackson network: J nodes with c_j exponential servers, external Poisson arrivals alpha_j, Markov routing matrix R, exit probabilities; traffic equations beta = alpha + beta R and their unique solution beta = alpha (I - R)^{-1} when the exit can be reached from every node; product-form stationary distribution pi(x) = prod_j pi_j(x_j) with M/M/c_j marginals, verified through partial balance; stability beta_j < c_j mu_j; tandem queues, feedback queue, Burke's result that the input to a feedback queue is not Poisson, BCMP networks"}
+
+いくつもの窓口（**ノード**）を客が渡り歩くネットワークを考える。外から客がポアソン過程で来て、ノード $i$ でサービスを受けた客は確率 $r_{ij}$ でノード $j$ に移り、残りの確率で外へ出る。サービス時間が指数分布なら、各ノードの客の数の組は連続時間マルコフ連鎖になる。このページでは、各ノードへの平均の流量を決める**トラフィック方程式**を解き、定常分布が各ノードを独立な M/M/c 待ち行列とみなした分布の積になる（**積形式解**）ことを、平衡方程式（\ref{prb:ctmc-stationary}）に代入して確かめる。確かめ方の要点は、平衡方程式を細かく分けた**部分つり合い**の式が、ノードごとに成り立つことである。
+
+## 記法と定義の確認 {#prb:sec-jn-notation}
+
+::: notation
+- 有界な Q 行列・連続時間マルコフ連鎖・平衡方程式・収束定理は \ref{prb:q-matrix}, \ref{prb:ctmc}, \ref{prb:ctmc-stationary}, \ref{prb:ctmc-convergence}、時間平均は \ref{prb:ctmc-ergodic}。
+- M/M/c 待ち行列の定常分布は \ref{prb:mmc}（出生死滅過程としての計算は \ref{prb:birth-death-stationary}）。
+- ノードの集合を $\{1,\dots,J\}$、状態を $x=(x_{1},\dots,x_{J})\in S\defeq\mathbb{Z}_{\ge0}^{J}$ と書き、$e_{j}$ は第 $j$ 成分だけが $1$ の単位ベクトルとする。行ベクトル $v$ と行列 $R$ の積を $vR$ と書く。
+- 非負の行列やベクトルの不等式は成分ごとの不等式とする。$\mathbf{1}$ は成分がすべて $1$ の列ベクトルである。
+- **選択公理**：このページの議論の中では使わない。
+:::
+
+## トラフィック方程式 {#prb:sec-jn-traffic}
+
+::: definition 開いたジャクソン・ネットワーク {#prb:jackson-network keywords="open Jackson network: nodes j = 1..J with c_j servers of rate mu_j, so departure rate mu_j(n) = mu_j min(n, c_j); external Poisson arrivals of rate alpha_j; routing probabilities r_ij with exit probability r_i0 = 1 - sum_j r_ij; the continuous-time Markov chain on Z_{>=0}^J with rates alpha_j (x -> x + e_j), mu_i(x_i) r_ij (x -> x - e_i + e_j), mu_i(x_i) r_i0 (x -> x - e_i)" index="ジャクソン・ネットワーク|じゃくそんねっとわーく, 待ち行列ネットワーク|まちぎょうれつねっとわーく, 経路行列|けいろぎょうれつ"}
+$J\ge1$ とし、各ノード $j$ に窓口の数 $c_{j}\ge1$ とサービス率 $\mu_{j}>0$、外からの到着率 $\alpha_{j}\ge0$ を与える。$\mu_{j}(n)\defeq\mu_{j}\min(n,c_{j})$ とおく。非負の行列 $R=(r_{ij})_{i,j=1}^{J}$ で、各行の和が $1$ 以下のものを**経路行列**といい、$r_{i0}\defeq1-\sum_{j}r_{ij}$ をノード $i$ から外へ出る確率とする。$S$ 上の行列 $Q$ を、$x\in S$ から次の状態への遷移率
+$$
+x\to x+e_{j}:\ \alpha_{j},\qquad x\to x-e_{i}+e_{j}\ (i\ne j):\ \mu_{i}(x_{i})r_{ij},\qquad x\to x-e_{i}:\ \mu_{i}(x_{i})r_{i0}
+$$
+（ほかの遷移率は $0$、対角成分は行の和が $0$ になるように定める）で定め、これを生成行列とする連続時間マルコフ連鎖を**開いたジャクソン・ネットワーク**という。遷移率の和は $\sum_{j}\alpha_{j}+\sum_{i}c_{i}\mu_{i}$ 以下なので、$Q$ は有界な Q 行列である。
+:::
+
+::: intuition
+ノード $i$ で一人のサービスが終わる割合は、働いている窓口の数 $\min(x_{i},c_{i})$ に $\mu_{i}$ を掛けたものである。終わった客は、さいころを振るように確率 $r_{ij}$ で次のノードを選ぶ。$r_{ii}>0$ なら同じノードに戻ることもあり、その遷移は状態を変えないので $Q$ には現れない。
+:::
+
+::: lemma トラフィック方程式 {#prb:traffic-equations keywords="traffic equations: if from every node the exit can be reached along positive routing probabilities, then R^n -> 0 geometrically, I - R is invertible with (I - R)^{-1} = sum_n R^n >= 0, and beta = alpha + beta R has the unique solution beta = alpha (I - R)^{-1}; beta_j > 0 when node j can be reached from a node with alpha_i > 0" index="トラフィック方程式|とらふぃっくほうていしき, 流量方程式|りゅうりょうほうていしき" refname="トラフィック方程式"}
+経路行列 $R$ が次を満たすとする：各ノード $i$ について、$i=i_{0},i_{1},\dots,i_{m}$ で $r_{i_{l-1}i_{l}}>0$（$1\le l\le m$）かつ $r_{i_{m}0}>0$ となる列がある（外への出口に到達できる）。このとき
+1. $q\defeq\max_{i}(R^{J}\mathbf{1})_{i}<1$ で、$R^{n}\mathbf{1}\le q^{\lfloor n/J\rfloor}\mathbf{1}$ である。
+2. $\sum_{n\ge0}R^{n}$ は成分ごとに収束し、その和 $N$ は $I-R$ の逆行列である。
+3. 任意の $\alpha\in[0,\infty)^{J}$ について、**トラフィック方程式**
+$$
+\beta_{j}=\alpha_{j}+\sum_{i}\beta_{i}r_{ij}\qquad(j=1,\dots,J)
+$$
+の解は $\beta=\alpha N$ ただ一つで、$\beta\ge0$ である。さらに、ある $i$ で $\alpha_{i}>0$ で、$i$ から $j$ へ正の確率の列でたどれるなら、$\beta_{j}>0$ である。
+:::
+
+::: intuition
+$\beta_{j}$ はノード $j$ に入る客の流量（単位時間あたりの平均の人数）で、外から直接来る分と、ほかのノードから回ってくる分の和である。$(R^{n})_{ij}$ は、ノード $i$ を出た客が $n$ 回移った後にノード $j$ にいる確率で、どこからでも出口に行けるなら、客はいずれネットワークを去り、この確率は幾何級数的に小さくなる。
+:::
+
+::: proof
+**Step 1（出口を加えた連鎖）.** 【主張：$(R^{n}\mathbf{1})_{i}=1-\hat P^{n}(i,0)$】$\{0,1,\dots,J\}$ 上の確率行列 $\hat P$ を、$\hat P(i,j)\defeq r_{ij}$, $\hat P(i,0)\defeq r_{i0}$（$i,j\ge1$）、$\hat P(0,0)\defeq1$ で定める。$0$ からは出られないので、$i,j\ge1$ について $\hat P^{n}(i,j)=(R^{n})_{ij}$（$n$ についての帰納法）で、$\hat P^{n}$ の行の和は $1$ だから主張を得る。
+
+**Step 2（1）.** 仮定の列は、同じノードを二度通る部分を取り除いて $m\le J-1$ にできる。$0$ は吸収状態なので、$n\ge m+1$ なら $\hat P^{n}(i,0)\ge r_{i_{0}i_{1}}\cdots r_{i_{m-1}i_{m}}r_{i_{m}0}>0$ である。よって $(R^{J}\mathbf{1})_{i}<1$ がすべての $i$ で成り立ち、$q<1$ である。$R\mathbf{1}\le\mathbf{1}$ と $R\ge0$ から $R^{n+1}\mathbf{1}\le R^{n}\mathbf{1}$ で、$R^{(k+1)J}\mathbf{1}=R^{J}(R^{kJ}\mathbf{1})\le q^{k}R^{J}\mathbf{1}\le q^{k+1}\mathbf{1}$（帰納法）である。
+
+**Step 3（2）.** 1 から $0\le(R^{n})_{ij}\le q^{\lfloor n/J\rfloor}$ で、$\sum_{n}q^{\lfloor n/J\rfloor}=J/(1-q)<\infty$ なので級数は収束する。$(I-R)\sum_{n<K}R^{n}=\sum_{n<K}R^{n}(I-R)=I-R^{K}$ で、$K\to\infty$ とすると $R^{K}\to0$ なので $(I-R)N=N(I-R)=I$ である。
+
+**Step 4（3）.** トラフィック方程式は $\beta(I-R)=\alpha$ で、右から $N$ を掛ければ $\beta=\alpha N$、逆に $\beta=\alpha N$ は方程式を満たす。$N\ge0$ なので $\beta\ge0$ である。$i$ から $j$ への長さ $n$ の正の確率の列があれば $(R^{n})_{ij}>0$ で、$\beta_{j}\ge\alpha_{i}N_{ij}\ge\alpha_{i}(R^{n})_{ij}>0$ である。
+:::
+
+## 積形式解 {#prb:sec-jn-product-form}
+
+::: theorem ジャクソンの定理 {#prb:jackson-theorem keywords="Jackson's theorem: for an open Jackson network in which the exit is reachable from every node and every node is reachable from an external source, the chain is irreducible; if beta_j < c_j mu_j for all j, then pi(x) = prod_j pi_j(x_j), where pi_j is the stationary law of an M/M/c_j queue with arrival rate beta_j and service rate mu_j, is the unique stationary distribution; it satisfies the partial balance equations; the numbers at the nodes are independent in equilibrium and P(X_t = x) -> pi(x)" index="ジャクソンの定理|じゃくそんのていり, 積形式解|せきけいしきかい, 部分つり合い|ぶぶんつりあい" refname="ジャクソンの定理"}
+\ref{prb:jackson-network} の開いたジャクソン・ネットワークで、経路行列は \ref{prb:traffic-equations} の仮定（どのノードからも出口に行ける）を満たすとする。さらに各ノード $j$ について、$\alpha_{i}>0$ となるある $i$ から $j$ へ正の確率の列でたどれる（$i=j$ も許す）とする。$\beta$ を $\beta=\alpha+\beta R$ の解とし、すべての $j$ で
+$$
+\beta_{j}<c_{j}\mu_{j}
+$$
+と仮定する。$\phi_{j}(n)\defeq\prod_{m=1}^{n}\frac{\beta_{j}}{\mu_{j}(m)}$（$\phi_{j}(0)=1$）、$G_{j}\defeq\sum_{n\ge0}\phi_{j}(n)$ とおく。このとき
+1. 連鎖は既約で、$G_{j}<\infty$ である。
+2. $\pi(x)\defeq\prod_{j=1}^{J}\frac{\phi_{j}(x_{j})}{G_{j}}$ は定常分布で、次の**部分つり合い**の式を満たす：$x_{j}\ge1$ となる各 $x$ と $j$ について
+$$
+\pi(x)\mu_{j}(x_{j})=\pi(x-e_{j})\alpha_{j}+\sum_{i=1}^{J}\pi(x-e_{j}+e_{i})\mu_{i}(x_{i}+[i=j])\,r_{ij},
+$$
+各 $x$ について $\pi(x)\sum_{j}\alpha_{j}=\sum_{j}\pi(x+e_{j})\mu_{j}(x_{j}+1)r_{j0}$。ここで $[i=j]$ は $i=j$ なら $1$、そうでなければ $0$ とする。
+3. 定常分布は $\pi$ だけで、任意の初期分布について $\sum_{x}|P(X_{t}=x)-\pi(x)|\to0$ である。
+4. $\pi$ のもとで各ノードの客の数は独立で、ノード $j$ の客の数の分布は、到着率 $\beta_{j}$、サービス率 $\mu_{j}$、窓口 $c_{j}$ の M/M/c 待ち行列の定常分布（\ref{prb:mmc}）に等しい。
+:::
+
+::: intuition
+各ノードは、流量 $\beta_{j}$ のポアソン到着を受ける M/M/c 待ち行列であるかのように振る舞い、しかもノード同士が独立であるかのように振る舞う。実際には、ノードの間を移る客の流れはポアソン過程とは限らず（後の \ref{prb:jackson-poisson-caveat}）、ある時刻の客の数の分布が積になる、ということだけが言える。
+:::
+
+::: proof
+**Step 1（既約性）.** 【主張：任意の $x$ から $0$ へ、$0$ から任意の $y$ へ、正の遷移率の列で移れる】$x\ne0$ で $x_{i}\ge1$ とし、$i$ から出口への列 $i_{0}=i,\dots,i_{m}$ をとる。客を一人ずつ $i_{0}\to i_{1}\to\dots\to i_{m}\to$ 外 と動かす遷移の率は、移る客のいるノードで $\mu(\cdot)\ge\mu_{\cdot}>0$ なので正である（$i_{l-1}=i_{l}$ となる区間は除いておく）。これで客の総数が一人減り、繰り返して $0$ に至る。逆に、$y$ の客を一人ずつ加える：ノード $j$ に一人加えるには、仮定の $i$（$\alpha_{i}>0$）に外から一人入れ、正の確率の列に沿って $j$ まで動かせばよい。各遷移の率は正である。
+
+**Step 2（$G_{j}<\infty$）.** $n\ge c_{j}$ なら $\phi_{j}(n+1)/\phi_{j}(n)=\beta_{j}/(c_{j}\mu_{j})<1$ なので、級数は幾何級数で抑えられる。$\phi_{j}$ は \ref{prb:mmc} の M/M/c の $\theta_{n}$（到着率 $\beta_{j}$）と同じもので、$\phi_{j}/G_{j}$ はその定常分布である。これで 4 も示された（$\pi$ が積の形なので独立性は定義から従う）。
+
+**Step 3（比の計算）.** 【主張：$x_{j}\ge1$ のとき $\frac{\pi(x-e_{j}+e_{i})}{\pi(x)}=\frac{\beta_{i}}{\mu_{i}(x_{i}+[i=j])}\cdot\frac{\mu_{j}(x_{j})}{\beta_{j}}$（$i\ne j$）、$\frac{\pi(x-e_{j})}{\pi(x)}=\frac{\mu_{j}(x_{j})}{\beta_{j}}$、$\frac{\pi(x+e_{j})}{\pi(x)}=\frac{\beta_{j}}{\mu_{j}(x_{j}+1)}$】$\phi_{j}(n)/\phi_{j}(n-1)=\beta_{j}/\mu_{j}(n)$ から直接従う。$\beta_{j}>0$ は \ref{prb:traffic-equations.3} による。
+
+**Step 4（部分つり合い）.** 【主張：2 の二つの式が成り立つ】ノード $j$ の式の右辺を $\pi(x)$ で割ると、Step 3 から（$i=j$ の項は $\mu_{j}(x_{j})r_{jj}$ で、$\frac{\beta_{j}}{\mu_{j}(x_{j})}\frac{\mu_{j}(x_{j})}{\beta_{j}}=1$ と合う）
+$$
+\frac{\mu_{j}(x_{j})}{\beta_{j}}\Bigl(\alpha_{j}+\sum_{i}\beta_{i}r_{ij}\Bigr)=\mu_{j}(x_{j})
+$$
+となる（トラフィック方程式）。外への式の右辺を $\pi(x)$ で割ると $\sum_{j}\beta_{j}r_{j0}=\sum_{j}\beta_{j}-\sum_{k}\sum_{j}\beta_{j}r_{jk}=\sum_{j}\beta_{j}-\sum_{k}(\beta_{k}-\alpha_{k})=\sum_{k}\alpha_{k}$ となる（$J$ 個の項の有限和）。
+
+**Step 5（大域つり合い）.** 【主張：$\pi$ は平衡方程式 \eqref{prb:eq-global-balance} を満たす】ノード $j$ の式を $x_{j}\ge1$ となる $j$ について足し、外への式を足す。左辺の和は $\pi(x)\bigl(\sum_{j}\alpha_{j}+\sum_{j}\mu_{j}(x_{j})\bigr)$（$\mu_{j}(0)=0$）である。右辺の和は、$x$ に入るすべての遷移（$x-e_{j}$ からの到着、$x-e_{j}+e_{i}$ からの移動、$x+e_{j}$ からの退去）の流量 $\sum_{y\ne x}\pi(y)q_{yx}$ に、$i=j$ の項 $\pi(x)\sum_{j}\mu_{j}(x_{j})r_{jj}$ を加えたものである（$x_{j}=0$ なら $x$ に入る $j$ への到着や移動はない）。一方 $x$ から出る遷移率は $q_{x}=\sum_{j}\alpha_{j}+\sum_{j}\mu_{j}(x_{j})(1-r_{jj})$ なので、両辺から $\pi(x)\sum_{j}\mu_{j}(x_{j})r_{jj}$ を引けば $\pi(x)q_{x}=\sum_{y\ne x}\pi(y)q_{yx}$ を得る。各項は非負で、和はすべて有限個の項である。$\sum_{x}\pi(x)=\prod_{j}\frac{G_{j}}{G_{j}}=1$（トネリの定理）なので、\ref{prb:ctmc-stationary.2} から $\pi$ は定常分布である。
+
+**Step 6（3）.** Step 1 と \ref{prb:ctmc-convergence} による。
+
+::: hypcheck
+- **前提「どのノードからも出口に行ける」**：\ref{prb:traffic-equations} で解の一意性に、Step 1 で $0$ に戻れることに使った。外すと、出口のないノードの集まりに客がたまり続け、開いたネットワークとしての定常分布はない（閉じたネットワークの扱いになる）。
+- **前提「どのノードにも外から到達できる」**：Step 1 の既約性と Step 3 の $\beta_{j}>0$ に使った。外から到達できないノードは、最初にいた客がいなくなれば空のままで、取り除いて考えればよい。
+- **前提「$\beta_{j}<c_{j}\mu_{j}$」**：Step 2 で $G_{j}<\infty$ に使った。
+- **前提「指数分布のサービス・ポアソン到着・状態によらない経路」**：$X$ がマルコフ連鎖であることと、Step 4 の部分つり合いの計算に使った。サービス率が自分のノードの客の数だけによることも Step 3 の比の計算に使った。
+- **使わなかった前提**：経路に閉路がないこと（$R$ が上三角であること）。客が同じノードに何度戻ってきてもよい。
+:::
+:::
+
+::: example 直列のノードと帰還のあるノード
+1. （直列）$J=2$, $c_{1}=c_{2}=1$, $\alpha=(\lambda,0)$, $r_{12}=1$, $r_{20}=1$ とする。トラフィック方程式から $\beta=(\lambda,\lambda)$ で、$\rho_{j}\defeq\lambda/\mu_{j}<1$ なら $\pi(x_{1},x_{2})=(1-\rho_{1})\rho_{1}^{x_{1}}(1-\rho_{2})\rho_{2}^{x_{2}}$ である。二つの窓口が直列に並ぶと、定常状態では二つの列の長さは独立な幾何分布になる。
+2. （帰還）$J=1$, $c_{1}=1$, $\alpha_{1}=\lambda$, $r_{11}=p\in[0,1)$, $r_{10}=1-p$ とする。サービスを受けた客が確率 $p$ でもう一度列の最後に並ぶ。$\beta=\lambda/(1-p)$ で、$\rho\defeq\lambda/((1-p)\mu)<1$ なら客の数の定常分布は $(1-\rho)\rho^{n}$ である。客の数の時間平均は $\frac{\rho}{1-\rho}$ に近づき（\ref{prb:ctmc-ergodic}）、リトルの公式から外から来た客一人あたりの平均の滞在時間は $\frac{\rho}{\lambda(1-\rho)}=\frac{1}{(1-p)\mu-\lambda}$ と見込まれる（滞在時間の列について \ref{prb:little-law} の前提を確かめる必要がある。ここでは確かめない）。
+:::
+
+::: remark ネットワークの内部の流れについての事実 {#prb:jackson-poisson-caveat}
+数学的な事実として：
+- 安定な M/M/1 の定常状態での退去の時刻はポアソン過程をなすことが知られており（P. J. Burke, *Oper. Res.* 4 (1956)、書誌は \ref{prb:page-birth-death-queues} の補足）、上の例の 1 では第 2 ノードへの到着は実際にポアソン過程である。
+- 帰還のあるノード（例の 2、$p>0$）では、外からの客と戻ってくる客を合わせたノードへの到着の流れはポアソン過程ではない。P. J. Burke, "Proof of a conjecture on the interarrival-time distribution in an M/M/1 queue with feedback", *IEEE Trans. Commun.* 24 (1976), 575–576 は、定常状態での到着の間隔の周辺分布が二つの指数分布の混合になることを示したとされる（書誌は Crossref の記録で、内容は要旨の索引と後の文献の引用で確認、2026-12-23。原論文は未読）。それでも客の数の定常分布は、ポアソン到着の M/M/1 と同じ幾何分布になる。
+
+積形式解は、各ノードを独立な M/M/c とみなして計算してよい、ということを客の数の定常分布について保証するが、到着の流れや客の滞在時間の同時分布について同じことを保証するわけではない。
+:::
+
+::: remark 応用の注意：積形式の前提 {#prb:jackson-application-caveat}
+事実（数学）：積形式解は、サービス時間が指数分布で、先着順のノードではサービス率が客の種類によらない、などの前提のもとで示された。F. Baskett, K. M. Chandy, R. R. Muntz, F. G. Palacios, "Open, closed, and mixed networks of queues with different classes of customers", *J. ACM* 22 (1975), 248–260 は、複数の客の種類と、先着順（指数分布で種類によらない率）・処理の共有・無限個の窓口・後着順の割り込み、の 4 種類のノードをもつネットワークに積形式解を広げたとされる（書誌は ACM の文献目録と Caltech の機関リポジトリで、4 種類のノードは Wikipedia「BCMP network」で確認、2026-12-23。原論文は未読）。これらの前提が外れると、一般には積形式解は成り立たない（ここでは証明しない）。
+
+意見（Claude の判断）：計算機システムや工程の見積もりで積形式を使うのは、平均の値の第一近似としては便利だが、サービス時間のばらつきが大きいノードや、客の経路が過去の経緯による場合（例：再検査で戻る製品が優先される工程）には、シミュレーションや測定と照らし合わせるべきである。
+:::
+
+## 問題 {#prb:sec-jn-problems}
+
+::: problem {#prb:prob-jn-three-nodes}
+$J=3$、すべて $c_{j}=1$ とし、外からの客はノード 1 に率 $\lambda$ で来る。ノード 1 の客は確率 $\frac12$ ずつノード 2 と 3 へ行き、ノード 2 と 3 の客は確率 $\frac14$ でノード 1 に戻り、残りは外へ出る。トラフィック方程式を解き、安定の条件と、定常状態での系全体の客の数の平均を求めよ。
+:::
+
+::: solution
+$\beta_{1}=\lambda+\frac14(\beta_{2}+\beta_{3})$, $\beta_{2}=\beta_{3}=\frac12\beta_{1}$ から $\beta_{1}=\lambda+\frac14\beta_{1}$、$\beta_{1}=\frac43\lambda$, $\beta_{2}=\beta_{3}=\frac23\lambda$ である。出口への到達とノードへの到達の仮定は満たされる。安定の条件は $\frac43\lambda<\mu_{1}$, $\frac23\lambda<\mu_{2}$, $\frac23\lambda<\mu_{3}$ で、このとき $\rho_{j}\defeq\beta_{j}/\mu_{j}$ とすると、\ref{prb:jackson-theorem.4} と幾何分布の平均から系全体の客の数の平均は $\sum_{j}\frac{\rho_{j}}{1-\rho_{j}}$ である。
+:::
+
+::: problem {#prb:prob-jn-reversed-tandem}
+直列の例（例の 1）で、$\rho_{1}<1$ だが $\rho_{2}\ge1$ のとき、定常分布がないことを示せ。
+:::
+
+::: solution
+定常分布 $\pi$ があるとし、周辺分布を $\pi^{(1)},\pi^{(2)}$ と書く。集合 $B\subseteq S$ について平衡方程式 \eqref{prb:eq-global-balance} を $x\in B$ で足すと、$\sum_{x}\pi(x)q_{x}\le\bar q<\infty$ なので非負項の和の順序を入れ替えてよく、$B$ の中どうしの流れが両辺で消えて「$B$ から出る流れ $=$ $B$ に入る流れ」を得る。
+- $B=\{x:x_{1}\le n\}$ に出入りする遷移は、ノード 1 への到着と、ノード 1 からノード 2 への移動だけなので、$\lambda\pi^{(1)}(n)=\mu_{1}\pi^{(1)}(n+1)$ である。よって $\pi^{(1)}(n)=(1-\rho_{1})\rho_{1}^{n}$ で、$\pi(\{x_{1}\ge1\})=\rho_{1}$。
+- $B=\{x:x_{2}\le n\}$ に出入りする遷移は、ノード 1 からノード 2 への移動とノード 2 からの退去だけなので、$\mu_{1}\pi(\{x_{1}\ge1,x_{2}=n\})=\mu_{2}\pi^{(2)}(n+1)$ である。
+
+第 2 の式を $n\ge0$ について足すと $\mu_{1}\rho_{1}=\mu_{2}\pi(\{x_{2}\ge1\})$、すなわち $\pi(\{x_{2}\ge1\})=\lambda/\mu_{2}=\rho_{2}$ である。$\rho_{2}>1$ なら確率が $1$ を超えて矛盾する。$\rho_{2}=1$ なら $\pi^{(2)}(0)=0$ で、第 2 の式から $\mu_{2}\pi^{(2)}(n+1)\le\mu_{1}\pi^{(2)}(n)$ なので、帰納法で $\pi^{(2)}\equiv0$ となり、やはり矛盾する。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 証明は有界な遷移率の連続時間マルコフ連鎖の一般論（\ref{prb:ctmc-stationary}, \ref{prb:ctmc-convergence}）と有限個の代数的な計算だけを使い、ネットワークの内部の流れがポアソン過程であることは使っていない（実際それは一般には成り立たない）。積形式解は J. R. Jackson, "Networks of waiting lines", *Oper. Res.* 5 (1957), 518–521 と J. R. Jackson, "Jobshop-like queueing systems", *Management Science* 10 (1963), 131–142 によるとされる（書誌は出版社の書誌ページで確認、2026-12-23。原論文は未読）。
+
+**変形と一般化.**
+- **閉じたネットワーク**：外との出入りがなく客の総数 $K$ が一定のネットワークでも、トラフィック方程式 $\beta=\beta R$ の正の解をとると、定常分布は $\{x:\sum x_{j}=K\}$ の上で $\prod_{j}\phi_{j}(x_{j})$ に比例する（ここでは証明しない。部分つり合いの計算は上と同じである）。正規化の定数の計算が実際の問題になる。
+- **状態に依存するサービス率**：$\mu_{j}(n)$ を $n\ge1$ で正の任意の有界な関数にしても、$\sum_{n}\phi_{j}(n)<\infty$ なら同じ証明が通る。
+- **安定の条件の必要性**：ある $j$ で $\beta_{j}\ge c_{j}\mu_{j}$ なら定常分布は存在しないことが知られている（直列の場合は \ref{prb:prob-jn-reversed-tandem}。一般の場合はここでは証明しない）。
+
+**高い視点から.** 部分つり合いは、大域つり合い（状態ごとの流入と流出）と詳細つり合い（状態の組ごとの流れ）の中間にある。ジャクソン・ネットワークは一般に詳細つり合いを満たさない（直列の例で、ノード 2 からノード 1 へ戻る遷移はない）が、「ノード $j$ を出ていく流れ」と「ノード $j$ に入ってくる流れ」がノードごとに釣り合う。比喩で言えば、町の人口が安定するのに、二つの家の間の行き来がいつも同じである必要はなく、各家について出ていく人と入ってくる人が同じであれば十分である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
