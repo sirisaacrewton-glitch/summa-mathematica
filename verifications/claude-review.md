@@ -8360,3 +8360,354 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 01-foundations/06-category-theory/10-model-categories/07-exercises.html ― 2026-12-23 ― 問題なし
 - 01-foundations/06-category-theory/11-dold-kan/01-simplicial-abelian.html ― 2026-12-23 ― 問題なし
 - 01-foundations/06-category-theory/11-dold-kan/02-normalization.html ― 2026-12-23 ― 修正 1 件：定数単体的アーベル群 M の退化部分複体 D(M) の図式で境界作用素のラベルが一つずれていた（∂_2=1 なのに D_1 への矢印が 0）。⋯→1 M→0 M→1 M→0 に直した（これで「ホモロジーはすべて 0」と整合）
+- 01-foundations/06-category-theory/05-higher-categories/04-bicategories.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/05-higher-categories/05-crossed-modules.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/05-higher-categories/06-segal-condition.html ― 2026-12-23 ― 修正 1 件：神経関手の本質的な像の証明で擬逆を具体的に構成し、選択公理の記述を「使わない」に（記法の欄・証明）
+- 01-foundations/06-category-theory/05-higher-categories/07-2-category-examples.html ― 2026-12-23 ― 修正 1 件：単一集合の 2 圏の証明 Step 2 の項目参照 (i)(ii) を \ref{…​.i}・\ref{….ii} に
+- 01-foundations/06-category-theory/05-higher-categories/08-horns-internal-nerve.html ― 2026-12-23 ― 修正 1 件：内部圏の神経の存在の証明で米田の引用を項目 1（$\mathbf{E}^{\mathrm{op}}$ に適用、局所小で足りる）に限定（項目 2 は小さい圏が前提のため）
+- 01-foundations/06-category-theory/06-enriched-rigid/01-enriched.html ― 2026-12-23 ― 修正 3 件：結合子 α の向き（a⊗(b⊗c)→(a⊗b)⊗c）と合わない結合律の式を直した（記法の欄、台の圏 Step 1 の α^{-1}→α、基礎の変換 Step 1 の α' の位置）
+- 01-foundations/06-category-theory/06-enriched-rigid/02-day-convolution.html ― 2026-12-23 ― 修正 2 件：反変関手 H(α) の向きの誤り（Step 1 の括弧）と、それに伴う Step 4' の結合子の元の式（Q(α^{-1})→Q(α)、((u⊗v)⊗w)α^{-1}→((u⊗v)⊗w)α）を型が合う形に直した
+- 01-foundations/06-category-theory/06-enriched-rigid/03-string-diagrams.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/06-enriched-rigid/04-rigid-pivotal.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/06-enriched-rigid/05-ribbon-tangles.html ― 2026-12-23 ― 修正 1 件：Tang が自由なリボン圏であることの帰属（Turaev 1989; Reshetikhin–Turaev 1990）に「とされる・箇所未確認」を付記（計算 σ^2, σ^3, ジョーンズ多項式、第 I〜III 移動は再計算で一致）
+- 01-foundations/06-category-theory/06-enriched-rigid/06-hopf.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/06-enriched-rigid/07-tannaka.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/06-enriched-rigid/08-enriched-functor-category.html ― 2026-12-23 ― 修正 5 件：結合子の向き（本サイトの α: a⊗(b⊗c)→(a⊗b)⊗c に合わせ α→α^{-1}）を、族の合成の補題の κ、関手の V 圏の M の定義と Step 1〜4、米田埋め込み Step 2 の右辺で直した／Step 4 で引く \ref{cat:monoidal-derived-triangles} の式を λ_{x⊗y}=(λ_x⊗1)α に直した／デイ畳み込み Step 1 の族の対応を H(α_{a,b,c})κα_{Fa,Gb,Kc} に直した
+- 01-foundations/06-category-theory/06-enriched-rigid/09-drinfeld-pivotal.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/06-enriched-rigid/10-day-universal-property.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/07-operads/01-loops-suspensions.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/07-operads/02-operads.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/07-operads/03-little-intervals.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/07-operads/04-little-disks.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/07-operads/05-eckmann-hilton.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/07-operads/06-e2-braided.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/07-operads/07-infinite-loop.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/07-operads/08-moore-loops.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/07-operads/09-composition-product.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/07-operads/10-operad-counting.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/11-dold-kan/03-decomposition-gamma.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/11-dold-kan/04-dold-kan.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/11-dold-kan/05-normalization-theorem.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/11-dold-kan/06-simplicial-homotopy.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/11-dold-kan/07-examples.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/11-dold-kan/08-exercises.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/12-fibrations-descent/01-fibrations.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/12-fibrations-descent/02-pseudofunctors.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/12-fibrations-descent/03-grothendieck-equivalence.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/12-fibrations-descent/04-descent-data.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/12-fibrations-descent/05-benabou-roubaud.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/12-fibrations-descent/06-faithfully-flat-descent.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/12-fibrations-descent/07-galois-descent.html ― 2026-12-23 ― 問題なし
+- 01-foundations/06-category-theory/12-fibrations-descent/08-exercises.html ― 2026-12-23 ― 修正 1 件：擬自然変換の間の「変更」を本系列・2 圏のページの訳語「変形」（modification）に統一
+- 02-algebra/01-linear-algebra/01-vector-spaces/01-spaces-bases.html ― 2026-12-23 ― 問題なし
+- 02-algebra/01-linear-algebra/01-vector-spaces/02-linear-maps.html ― 2026-12-23 ― 問題なし
+- 02-algebra/01-linear-algebra/01-vector-spaces/03-rank-elimination.html ― 2026-12-23 ― 修正 1 件：簡約階段形定理の Step 5 で Col(R) の記述「第 r 行以下が 0」を「第 r+1 成分以降が 0」に訂正
+- 02-algebra/01-linear-algebra/01-vector-spaces/04-exercises.html ― 2026-12-23 ― 修正 3 件：後の系列の行列式を使っていた解答（ex-lm-1 の同型判定、ex-re-2 の階数、ex-re-4 の前置き）を階数・掃き出しによる議論に書き換え（数値は sympy で検算済み）
+- 02-algebra/01-linear-algebra/02-determinants/01-definitions.html ― 2026-12-23 ― 修正 1 件：GL_n の交換子群の Bourbaki 典拠（III §8 no.9 命題 17 の系）が本棚になく確かめられないため、その旨を付記
+- 02-algebra/01-linear-algebra/02-determinants/02-properties.html ― 2026-12-23 ― 問題なし
+- 02-algebra/01-linear-algebra/02-determinants/03-minors.html ― 2026-12-23 ― 修正 1 件：フィッティング・イデアルの Washington（GTM 83）§13.6 の節番号が本棚になく確かめられないため、その旨を付記（数学的内容・マッコイの証明・ヤコビ・デスナノ–ヤコビの符号は検算済み）
+- 02-algebra/01-linear-algebra/02-determinants/04-exercises.html ― 2026-12-23 ― 問題なし
+- 02-algebra/01-linear-algebra/03-eigen/01-eigenvalues.html ― 2026-12-23 ― 修正 1 件：固有多項式の係数の証明 Step 1 で「第 j 行で展開」を「第 j 列で展開」に訂正（第 j 行には I の列の成分も残るので一項にならない。第 j 列は (j,j) 成分 t だけ）
+- 02-algebra/01-linear-algebra/03-eigen/02-jordan.html ― 2026-12-23 ― 修正 1 件：完全体上のジョルダン–シュバレー分解の Bourbaki Algebra II 第 VII 章 §5 no.9 定理 1 が本棚になく確かめられないため、その旨を付記（数学的内容は検算済み）
+- 02-algebra/01-linear-algebra/03-eigen/03-functions.html ― 2026-12-23 ― 修正 1 件：BCH 公式の Hochschild（GTM 75）第 XVI 章 §2 が本棚になく確かめられないため、その旨を付記（指数関数・ニュートンの恒等式の符号・ヤコビの公式・反例は検算済み）
+- 02-algebra/01-linear-algebra/03-eigen/04-exercises.html ― 2026-12-23 ― 問題なし
+- 02-algebra/01-linear-algebra/04-forms/01-bilinear.html ― 2026-12-23 ― 修正 2 件：慣性法則の「平方根がとれる体」に標数≠2 を追加／Waterhouse §18.7 の典拠を未確認と明記
+- 02-algebra/01-linear-algebra/04-forms/02-inner-product.html ― 2026-12-23 ― 問題なし
+- 02-algebra/01-linear-algebra/04-forms/03-exercises.html ― 2026-12-23 ― 問題なし
+- 02-algebra/01-linear-algebra/05-multilinear/01-tensor.html ― 2026-12-23 ― 修正 1 件：tensor-hom Step 3 で無限次元 V に有限次元の定理（dual-properties）を引いていたのを直接の議論に置換
+- 02-algebra/01-linear-algebra/05-multilinear/02-exterior.html ― 2026-12-23 ― 修正 1 件：Bourbaki Algebra I III §7 no.7 命題 10 の番号を未確認と明記
+- 02-algebra/01-linear-algebra/05-multilinear/03-applications.html ― 2026-12-23 ― 修正 5 件：AC 記述（ルベーグ測度経由で CC 依存）を notation・hypcheck で訂正／hypcheck の「扱う予定」を既存ページへの ref に／一意性の引用先を meas:translation-invariant-unique.2 に／英語混じり（if/else）を日本語に／標数 2 の極化の反例を正しい例に差し替え
+- 02-algebra/01-linear-algebra/05-multilinear/04-exercises.html ― 2026-12-23 ― 問題なし
+- 02-algebra/02-group-theory/01-groups/01-groups-subgroups.html ― 2026-12-23 ― 問題なし
+- 02-algebra/02-group-theory/01-groups/02-order-cyclic.html ― 2026-12-23 ― 問題なし
+- 02-algebra/02-group-theory/01-groups/03-cosets-lagrange.html ― 2026-12-23 ― 問題なし
+- 02-algebra/02-group-theory/01-groups/04-normal-quotient.html ― 2026-12-23 ― 問題なし
+- 02-algebra/02-group-theory/01-groups/05-homomorphism-theorems.html ― 2026-12-23 ― 問題なし
+- 02-algebra/02-group-theory/01-groups/06-products.html ― 2026-12-23 ― 問題なし
+- 02-algebra/02-group-theory/01-groups/07-extensions.html ― 2026-12-23 ― 問題なし
+- 02-algebra/02-group-theory/02-group-actions/01-actions.html ― 2026-12-23 ― 問題なし
+- 02-algebra/02-group-theory/02-group-actions/02-class-equation.html ― 2026-12-23 ― 問題なし
+- 02-algebra/02-group-theory/02-group-actions/03-burnside-counting.html ― 2026-12-23 ― 修正 1 件：補題の名前の由来（コーシー・フロベニウス）に典拠 Neumann 1979 を追加
+- 02-algebra/02-group-theory/02-group-actions/04-symmetric-groups.html ― 2026-12-23 ― 修正 1 件：内部の作業コード「GA-02」を \ref{grp:class-equation} に置換
+- 02-algebra/02-group-theory/02-group-actions/05-sign-alternating.html ― 2026-12-23 ― 問題なし
+- 02-algebra/02-group-theory/02-group-actions/06-simplicity-an.html ― 2026-12-23 ― 問題なし
+- 02-algebra/02-group-theory/03-sylow/01-sylow-theorems.html ― 2026-12-23 ― 問題なし
+- 02-algebra/02-group-theory/03-sylow/02-sylow-applications.html ― 2026-12-23 ― 修正 1 件：Robinson の演習番号「5.3.2」を原典で確かめ §5.4 の演習 2 に訂正
+- 02-algebra/02-group-theory/03-sylow/03-jordan-holder.html ― 2026-12-23 ― 問題なし
+- 02-algebra/02-group-theory/03-sylow/04-solvable-nilpotent.html ― 2026-12-23 ― 修正 1 件：問題 grp:prob-pq-solvable の解答で p=q の場合が抜けていたのを補った
+- 02-algebra/02-group-theory/03-sylow/05-subgroups-of-products.html ― 2026-12-23 ― 問題なし
+- 02-algebra/02-group-theory/04-finite-abelian/01-structure.html ― 2026-12-23 ― 問題なし
+- 02-algebra/02-group-theory/04-finite-abelian/02-minimal-decomposition.html ― 2026-12-23 ― 修正 1 件：例 2 の括弧内の併合の順序が式の順と逆で「前者」が誤った方を指していたのを入れ替えた
+- 02-algebra/02-group-theory/05-infinite-abelian/01-free-abelian.html ― 2026-12-23 ― 問題なし
+- 02-algebra/02-group-theory/05-infinite-abelian/02-divisible.html ― 2026-12-23 ― 問題なし
+- 02-algebra/02-group-theory/05-infinite-abelian/03-torsion-free.html ― 2026-12-23 ― 修正 1 件：シュペッカーの補題 Step 2 で g=0 と y=0 の場合が帰納法から漏れていたのを補った
+- 02-algebra/02-group-theory/05-infinite-abelian/04-pure-bounded.html ― 2026-12-23 ― 問題なし
+- 02-algebra/02-group-theory/05-infinite-abelian/05-ext-whitehead.html ― 2026-12-23 ― 修正 1 件：補足の「Ext(A,Z) の不変量に独立性が現れる」に典拠（Shelah–Strüngmann arXiv:math/0609638、要約で確認）を添えた
+- 02-algebra/02-group-theory/06-presentations/01-free-groups.html ― 2026-12-23 ― 問題なし
+- 02-algebra/02-group-theory/06-presentations/02-presentations.html ― 2026-12-23 ― 修正 1 件：Stillwell の小節番号 §0.5.8 が確かめられず、§0.5 の節題までに改め未確認と明記
+- 02-algebra/02-group-theory/07-representations/01-representations.html ― 2026-12-23 ― 問題なし
+- 02-algebra/02-group-theory/07-representations/02-characters.html ― 2026-12-23 ― 問題なし
+- 02-algebra/02-group-theory/07-representations/03-character-tables.html ― 2026-12-23 ― 問題なし（Serre §13.1 定理 29 系 2 の番号は節題まで確認）
+- 02-algebra/02-group-theory/07-representations/04-induced.html ― 2026-12-23 ― 問題なし
+- 02-algebra/02-group-theory/07-representations/05-integrality.html ― 2026-12-23 ― 問題なし
+- 02-algebra/02-group-theory/08-symmetric-group-representations/01-tableaux-tabloids.html ― 2026-12-23 ― 問題なし
+- 02-algebra/02-group-theory/08-symmetric-group-representations/02-specht-modules.html ― 2026-12-23 ― 修正 1 件：ヤング対称子の主張の「典拠は未確認」に Fulton–Harris Theorem 4.3（検索結果で確認）を添えた
+- 02-algebra/02-group-theory/08-symmetric-group-representations/03-standard-basis.html ― 2026-12-23 ― 修正 2 件：用語の不統一「ガーニア関係式」を「ガルニール関係式」に、「半標準形」を「半正規形（seminormal form）」に直した
+- 02-algebra/02-group-theory/08-symmetric-group-representations/04-branching.html ― 2026-12-23 ― 修正 1 件：同じページ内の表記ゆれ「ユッチス–マーフィー」を「ユツィス–マーフィー」に統一
+- 02-algebra/02-group-theory/08-symmetric-group-representations/05-young-rule.html ― 2026-12-23 ― 修正 1 件：補足の「独立性の議論は係数体によらない」は誤り（$\lvert S_{\mu}\rvert$ で割る／掛けるため）。標数が $\lvert S_{\mu}\rvert$ を割らない体に限定し反例を添えた
+- 02-algebra/02-group-theory/08-symmetric-group-representations/06-exercises.html ― 2026-12-23 ― 問題なし
+- 02-algebra/02-group-theory/09-geometric-group-theory/01-cayley-quasi-isometry.html ― 2026-12-23 ― 問題なし
+- 02-algebra/02-group-theory/09-geometric-group-theory/02-schwarz-milnor.html ― 2026-12-23 ― 問題なし
+- 02-algebra/02-group-theory/09-geometric-group-theory/03-free-actions-trees.html ― 2026-12-23 ― 修正 3 件：記法の選択公理の注「群が可算なら要らない」を「木 T が可算なら」に直した（Step 1 のツォルンは木の可算性が要る。hypcheck と一致させた）／シュライアーの公式の Step 4 で指数 k と X_H の元 k が衝突していたので元を c に改名／演習「有限群は木に自由に作用できない」に「空でない」を補った
+- 02-algebra/02-group-theory/03-sylow/06-preservation-table.html ― 2026-12-23 ― 修正 1 件：注 19 の「ニールセン–シュライアーの定理…このサイトでは未証明」を、木による証明 grp:nielsen-schreier-tree を指すように直した。※自由群の保存性の証明で後のページ（grp:reduced-word など）を参照しているが、まとめの表のページなので循環ではない
+- 02-algebra/02-group-theory/09-geometric-group-theory/04-amalgams-bass-serre.html ― 2026-12-23 ― 修正 2 件：HNN 論文の年の典拠を補う、BS(1,m) に m≠0 を明記
+- 02-algebra/02-group-theory/09-geometric-group-theory/05-hyperbolic-groups.html ― 2026-12-23 ― 問題なし
+- 02-algebra/02-group-theory/09-geometric-group-theory/06-exercises.html ― 2026-12-23 ― 修正 1 件：格子の演習で真性不連続性を特定の K だけでなく任意のコンパクト集合について示す形に直す
+- 02-algebra/02-group-theory/10-growth-amenability/01-growth-rate.html ― 2026-12-23 ― 問題なし
+- 02-algebra/02-group-theory/10-growth-amenability/02-nilpotent-growth.html ― 2026-12-23 ― 修正 1 件：ハイゼンベルク群の増大の Step 5 で、整数の r についての評価 2 を実数の r に使う箇所を床関数を経由する形に直す
+- 02-algebra/02-group-theory/10-growth-amenability/03-milnor-wolf.html ― 2026-12-23 ― 問題なし
+- 02-algebra/02-group-theory/10-growth-amenability/04-amenable-folner.html ― 2026-12-23 ― 修正 1 件：選択公理の記述で、従順な群の例（劣指数増大・可解群の従順性）もバナッハ–アラオグルに依存することを明記（以前は「それ以外は ZF」に含まれていた）
+- 02-algebra/02-group-theory/10-growth-amenability/05-folner-theorem.html ― 2026-12-23 ― 問題なし（Tarski 1938 の頁は EuDML で 207–223、他資料に 47–66 とあり、本文の「確定できなかった」の記述のまま）
+- 02-algebra/02-group-theory/10-growth-amenability/06-tits-gromov-grigorchuk.html ― 2026-12-23 ― 問題なし
+- 02-algebra/02-group-theory/10-growth-amenability/07-exercises.html ― 2026-12-23 ― 修正 1 件：選択公理の記述に、商からの持ち上げの演習の後半がフェルナーの定理を通じて超フィルター補題を使うことを追記
+- 02-algebra/03-commutative-algebra/01-basics/01-rings-ideals.html ― 2026-12-23 ― 問題なし
+- 02-algebra/03-commutative-algebra/01-basics/02-quotient-rings.html ― 2026-12-23 ― 修正 1 件：中国剰余定理の名前の由来の注で、確かめられない Ireland–Rosen の注の内容と「紀元 1 世紀」を、『孫子算経』の成立年代が確定できないことを明記した記述に置き換え
+- 02-algebra/03-commutative-algebra/01-basics/03-prime-maximal.html ― 2026-12-23 ― 修正 2 件：冪零根基の注で B∖P が超フィルターであることの理由（x と 1+x がともに P に入ると 1∈P）を補正、C(X) の極大イデアルの演習で各点ごとの f_x の選択（選択公理）を開被覆 {f≠0} に置き換え
+- 02-algebra/03-commutative-algebra/01-basics/04-polynomial-rings.html ― 2026-12-23 ― 問題なし
+- 02-algebra/03-commutative-algebra/01-basics/05-localization.html ― 2026-12-23 ― 問題なし
+- 02-algebra/03-commutative-algebra/01-basics/06-ideal-arithmetic.html ― 2026-12-23 ― 問題なし
+- 02-algebra/03-commutative-algebra/01-basics/07-euclid-pid-ufd.html ― 2026-12-23 ― 修正 1 件：ufd-criterion Step 1 の c が単元の場合の説明（「a か b が p と同伴」は誤り。a,b が非単元なので既約性に反し起こらない）
+- 02-algebra/03-commutative-algebra/01-basics/08-gauss-lemma.html ― 2026-12-23 ― 修正 1 件：アイゼンシュタインの hypcheck の反例 2x^2+2x は a_0=0 で p^2∤a_0 も破るので、他の条件をみたす 2x^2+4x+2=2(x+1)^2 に差し替え
+- 02-algebra/03-commutative-algebra/01-basics/09-gcd-bezout.html ― 2026-12-23 ― 問題なし
+- 02-algebra/03-commutative-algebra/02-localization-noetherian/01-local-properties.html ― 2026-12-23 ― 問題なし
+- 02-algebra/03-commutative-algebra/02-localization-noetherian/02-noetherian-artinian.html ― 2026-12-23 ― 問題なし
+- 02-algebra/03-commutative-algebra/02-localization-noetherian/03-primary-decomposition.html ― 2026-12-23 ― 修正 1 件：埋没素因子の例で二つ目の分解 (x)∩(x,y)^2 が無駄のないことの根拠（y^2∉I）が欠けていたので補った
+- 02-algebra/03-commutative-algebra/03-integral-valuation/01-integral-extensions.html ― 2026-12-23 ― 問題なし
+- 02-algebra/03-commutative-algebra/03-integral-valuation/02-nullstellensatz.html ― 2026-12-23 ― 問題なし
+- 02-algebra/03-commutative-algebra/03-integral-valuation/03-valuation-rings.html ― 2026-12-23 ― 修正 1 件：問題 prob-valuation-ring-not-noetherian の解答で、dvr-characterization（体でない整域が前提）を体の場合にも使っていたので、体の場合を先に分けた
+- 02-algebra/03-commutative-algebra/07-groebner-bases/04-elimination.html ― 2026-12-23 ― 修正 1 件：補足の消去順序の例を全順序になる形に訂正（タイブレークを全変数の grevlex に）
+- 02-algebra/03-commutative-algebra/07-groebner-bases/05-applications.html ― 2026-12-23 ― 問題なし
+- 02-algebra/03-commutative-algebra/07-groebner-bases/06-hilbert-functions.html ― 2026-12-23 ― 問題なし
+- 02-algebra/03-commutative-algebra/07-groebner-bases/07-exercises.html ― 2026-12-23 ― 問題なし
+- 02-algebra/03-commutative-algebra/08-local-cohomology/01-torsion-functor.html ― 2026-12-23 ― 修正 1 件：Ext 表示の hypcheck の「左辺が別のねじれ関手になる」を「右辺の極限は H^i_I(M) と一致するとは限らない」に訂正
+- 02-algebra/03-commutative-algebra/08-local-cohomology/02-torsion-injectives.html ― 2026-12-23 ― 問題なし
+- 02-algebra/03-commutative-algebra/08-local-cohomology/03-cech-complex.html ― 2026-12-23 ― 問題なし
+- 02-algebra/03-commutative-algebra/08-local-cohomology/04-mayer-vietoris.html ― 2026-12-23 ― 修正 1 件：例の像の記法 M/((x)+(y))/(xy)（括弧が曖昧）を M/((x,y)/(xy)) ≅ R/(x,y)=k に
+- 02-algebra/03-commutative-algebra/08-local-cohomology/05-depth-vanishing.html ― 2026-12-23 ― 問題なし
+- 02-algebra/03-commutative-algebra/08-local-cohomology/06-nonvanishing.html ― 2026-12-23 ― 修正 1 件：コーエンの構造定理の fact の Matsumura 参照に残っていた「記憶による」を「とされる（未確認。2026-12-23 に調べたが確かめられなかった）」に
+- 02-algebra/03-commutative-algebra/08-local-cohomology/07-exercises.html ― 2026-12-23 ― 修正 1 件：prob-lc-top-direct-limit の単射性で、無関係な「非消滅定理の Step 2 と同じ計算」への参照を、局所化の等式から u^s m ∈ J_{t+s}M を導く計算そのものに置き換え
+- 02-algebra/04-associative-rings/01-module-theory/01-modules.html ― 2026-12-23 ― 修正 1 件：典拠 Anderson–Fuller「第 2 章」（直和・直積の章）を、内容に合う「第 2 版（1992）第 1 章 §2–3 と第 2 章 §6」に（目次で確認）
+- 02-algebra/04-associative-rings/01-module-theory/02-exact-sequences.html ― 2026-12-23 ― 問題なし
+- 02-algebra/04-associative-rings/01-module-theory/03-projective-injective.html ― 2026-12-23 ― 修正 1 件：hypcheck の「ZF では自由加群が射影的でないことが起こりうる」に典拠（Blass 1979, Trans. AMS 255：自由可換群がすべて射影的 ⇔ AC）を添えた
+- 02-algebra/04-associative-rings/01-module-theory/04-tensor-products.html ― 2026-12-23 ― 問題なし
+- 02-algebra/04-associative-rings/01-module-theory/05-flatness.html ― 2026-12-23 ― 修正 1 件：忠実平坦の hypcheck「平坦でない加群について 2 と 3 は同値」は誤り（M=⊕_p Z/p は 3 をみたすが M⊗Q=0）。反例つきの正しい記述に
+- 02-algebra/04-associative-rings/01-module-theory/06-pid-modules.html ― 2026-12-23 ― 修正 1 件：補足の「ここでは有限階数の場合だけを示した」は、同じページに任意階数の定理（mod:pid-submodule-free-any-rank）があるので古い記述。両方を引く形に
+- 02-algebra/04-associative-rings/02-noncommutative-rings/01-noncommutative-rings.html ― 2026-12-23 ― 問題なし
+- 02-algebra/04-associative-rings/02-noncommutative-rings/02-semisimple-modules.html ― 2026-12-23 ― 問題なし
+- 02-algebra/04-associative-rings/02-noncommutative-rings/03-wedderburn-artin.html ― 2026-12-23 ― 問題なし
+- 02-algebra/04-associative-rings/02-noncommutative-rings/04-jacobson-radical.html ― 2026-12-23 ― 問題なし
+- 02-algebra/04-associative-rings/02-noncommutative-rings/05-maschke.html ― 2026-12-23 ― 問題なし
+- 02-algebra/04-associative-rings/02-noncommutative-rings/06-density-commutativity.html ― 2026-12-23 ― 修正 2 件：記法欄と可換性定理の前提条件の使用箇所が「選択公理：使わない」としていたが、Step 2 は根基の特徴付け 1⇒4（極大左イデアルの存在＝ツォルン）を使うので訂正。定理自体は x,y の生成する可算部分環で極大左イデアルを選択なしに作れるので ZF、と書き添えた
+- 02-algebra/04-associative-rings/02-noncommutative-rings/07-wedderburn-principal.html ― 2026-12-23 ― 問題なし
+- 02-algebra/04-associative-rings/03-central-simple-algebras/01-central-simple-algebras.html ― 2026-12-23 ― 問題なし
+- 02-algebra/04-associative-rings/03-central-simple-algebras/02-skolem-noether.html ― 2026-12-23 ― 修正 1 件：supplement の「A の有限次元性は外せる（Pierce 演習）」を単純アルティン環の場合に限定し典拠（Brešar ら 2018, Thm 1.1）を付けた
+- 02-algebra/04-associative-rings/03-central-simple-algebras/03-brauer-group.html ― 2026-12-23 ― 問題なし
+- 02-algebra/04-associative-rings/03-central-simple-algebras/04-maximal-subfields.html ― 2026-12-23 ― 問題なし
+- 02-algebra/04-associative-rings/03-central-simple-algebras/05-crossed-products.html ― 2026-12-23 ― 問題なし
+- 02-algebra/04-associative-rings/03-central-simple-algebras/06-brauer-cohomology.html ― 2026-12-23 ― 問題なし
+- 02-algebra/04-associative-rings/03-central-simple-algebras/07-exercises.html ― 2026-12-23 ― 問題なし
+- 02-algebra/04-associative-rings/04-morita-quivers/01-progenerators.html ― 2026-12-23 ― 問題なし
+- 02-algebra/04-associative-rings/04-morita-quivers/02-morita-theorem.html ― 2026-12-23 ― 修正 1 件：圏同値が保つ性質の Step 1 で無限個の対象について同型を選んでいた（Step 6）のを、固定した擬逆の自然同型から一意に作る形に直し、記法欄の選択公理の記述も合わせた
+- 02-algebra/04-associative-rings/04-morita-quivers/03-morita-invariants.html ― 2026-12-23 ― 修正 1 件：hypcheck の「R~S なら R^op~S^op が知られている」に典拠（Anderson–Fuller 系 22.3、本文で確認）を付けた
+- 02-algebra/04-associative-rings/04-morita-quivers/04-basic-algebras.html ― 2026-12-23 ― 問題なし
+- 02-algebra/04-associative-rings/04-morita-quivers/05-path-algebras.html ― 2026-12-23 ― 問題なし
+- 02-algebra/04-associative-rings/04-morita-quivers/06-quiver-representations.html ― 2026-12-23 ― 問題なし
+- 02-algebra/04-associative-rings/04-morita-quivers/07-reflection-gabriel.html ― 2026-12-23 ― 問題なし
+- 02-algebra/04-associative-rings/04-morita-quivers/08-exercises.html ― 2026-12-23 ― 問題なし
+- 02-algebra/05-field-theory/01-extensions/01-degree.html ― 2026-12-23 ― 問題なし
+- 02-algebra/05-field-theory/01-extensions/02-algebraic-extensions.html ― 2026-12-23 ― 問題なし
+- 02-algebra/05-field-theory/01-extensions/03-splitting-fields.html ― 2026-12-23 ― 問題なし
+- 02-algebra/05-field-theory/01-extensions/04-algebraic-closure.html ― 2026-12-23 ― 問題なし
+- 02-algebra/05-field-theory/01-extensions/05-normal.html ― 2026-12-23 ― 問題なし
+- 02-algebra/05-field-theory/01-extensions/06-separable.html ― 2026-12-23 ― 問題なし
+- 02-algebra/05-field-theory/01-extensions/07-finite-fields.html ― 2026-12-23 ― 問題なし
+- 02-algebra/05-field-theory/02-galois-theory/01-artin.html ― 2026-12-23 ― 修正 1 件：参考文献注記「本棚にない」を「原典で確かめられなかった」に（非公開資料の示唆を除く）
+- 02-algebra/05-field-theory/02-galois-theory/02-fundamental-theorem.html ― 2026-12-23 ― 問題なし
+- 02-algebra/05-field-theory/02-galois-theory/03-cyclotomic.html ― 2026-12-23 ― 問題なし
+- 02-algebra/05-field-theory/02-galois-theory/04-norm-kummer.html ― 2026-12-23 ― 修正 1 件：補足の Serre *Local Fields* 第 X 章 §3 の小項目「(a)」が確かめられないので「小項目の番号は未確認」に
+- 02-algebra/05-field-theory/02-galois-theory/05-solvability.html ― 2026-12-23 ― 修正 2 件：項目参照 grp:solvable-closure.1、後のページへの \ref を \see に（「予定」削除）
+- 02-algebra/05-field-theory/02-galois-theory/06-discriminant.html ― 2026-12-23 ― 修正 1 件：3 次の判別式の計算で q≠0 も要ることを明記
+- 02-algebra/05-field-theory/02-galois-theory/07-constructions.html ― 2026-12-23 ― 修正 2 件：中間値の定理の参照を記法欄・prereq と合う top:intermediate-value に、平方根の式で未定義の z を定義
+- 02-algebra/05-field-theory/03-advanced-galois-theory/01-galois-connection.html ― 2026-12-23 ― 修正 1 件：指標群のガロア接続の関係「χ(a)=0」を「χ(a)=1」に
+- 02-algebra/05-field-theory/03-advanced-galois-theory/02-etale-algebras.html ― 2026-12-23 ― 修正 1 件：選択公理の記述で、アルティン環の構造定理を使うのは Step 3 だけでなく Step 4 も（Step 3・4 に）；有限次元代数ではアルティン環の構造定理が ZF で示せることを追記
+- 02-algebra/05-field-theory/03-advanced-galois-theory/03-grothendieck-galois.html ― 2026-12-23 ― 修正 1 件：「ZF」の記述に、使うアルティン環の分解が有限次元では選択公理なしに示せることを補足（前ページの DC の記述との食い違い解消）
+- 02-algebra/05-field-theory/03-advanced-galois-theory/04-infinite-galois.html ― 2026-12-23 ― 修正 2 件：Ẑ の非可算性の構成で j=0 の項（0! ≡ 0 mod 1!）が区別に効かないので j≥1 に限定、記号 φ の不統一
+- 02-algebra/05-field-theory/04-transcendental-extensions/01-transcendence-basis.html ― 2026-12-23 ― 問題なし（Jacobson III 第 IV 章 §3 定理 6・§4 定理 8 の番号も確認）
+- 02-algebra/05-field-theory/04-transcendental-extensions/02-separably-generated.html ― 2026-12-23 ― 修正 1 件：補題の Step 2「0 でない g_k は全次数が小さい」は k=0 で偽になりうるので k≥1 に限定（結論には k≥1 で十分）
+- 02-algebra/06-homological-algebra/01-abelian-categories/01-additive.html ― 2026-12-23 ― 修正 1 件：問題（関手圏が加法圏）の解答で各 j の双積を選ぶ点に選択公理の注記（記法欄の「使わない」との整合）。Mac Lane VIII §2 演習 4 は確認済み
+- 02-algebra/06-homological-algebra/01-abelian-categories/02-abelian.html ― 2026-12-23 ― 修正 1 件：執筆済みの Ext のページを「扱う予定」としていたのを \see{ha:page-tor-ext} に（Mac Lane VIII §3 の Freyd・Schubert への言及は確認）
+- 02-algebra/06-homological-algebra/01-abelian-categories/03-diagram-lemmas.html ― 2026-12-23 ― 問題なし（図式追跡の規則・五項補題・蛇の補題の 6 か所を検算、Mac Lane VIII §4 演習 1・4 を確認）
+- 02-algebra/06-homological-algebra/01-abelian-categories/04-chain-complexes.html ― 2026-12-23 ― 問題なし（四項完全列・一般形の蛇の補題・長完全列を検算。Mac Lane VIII が長完全列を扱わないことを確認）
+- 02-algebra/06-homological-algebra/01-abelian-categories/05-freyd-mitchell.html ― 2026-12-23 ― 問題なし（補題 2 つと移行原理の証明を確認。ルブキン・フレイドの忠実完全関手への言及は Mac Lane VIII 章末の注と整合）
+- 02-algebra/06-homological-algebra/02-derived-functors/01-projective-resolutions.html ― 2026-12-23 ― 修正 1 件：後の系列（群のコホモロジー）の補題への \ref を \see に（依存の向き）
+- 02-algebra/06-homological-algebra/02-derived-functors/02-derived-functors.html ― 2026-12-23 ― 問題なし（馬蹄補題・長完全列・問題 2 問を検算。Grothendieck 1957 の書誌は記憶と一致）
+- 02-algebra/06-homological-algebra/02-derived-functors/03-tor-ext.html ― 2026-12-23 ― 修正 1 件：後の系列の補題 ha:comparison-finite-stages への \ref を \see に
+- 02-algebra/06-homological-algebra/02-derived-functors/04-injective-modules.html ― 2026-12-23 ― 問題なし（ベールの判定法・余誘導加群・問題を確認。Anderson–Fuller 命題 18.13 を確認）
+- 02-algebra/06-homological-algebra/02-derived-functors/05-extensions.html ― 2026-12-23 ― 問題なし（分類定理・ベール和・Z/p の例を検算。Hilton–Stammbach 第 1 版 IV §9 を確認）
+- 02-algebra/06-homological-algebra/02-derived-functors/06-tensor-tor.html ― 2026-12-23 ― 修正 1 件：平坦性と Tor の証明で「2」が同じ命題の 2 と紛れる参照を \ref{ha:tor-basic.2} に（H–S IV §11 命題 11.1・演習 11.5 は確認）
+- 02-algebra/06-homological-algebra/02-derived-functors/07-ext-injective.html ― 2026-12-23 ― 修正 1 件：Hilton–Stammbach IV §8 の該当箇所は見出し上「命題 8.1」なので表記を直した（本文の後の文では Theorem 8.1 と呼ばれている旨を併記）
+- 02-algebra/06-homological-algebra/02-derived-functors/08-projective-dimension.html ― 2026-12-23 ― 問題なし（シャヌエル・次元ずらし・Z/4 と Z/6 の問題を検算。H–S VII §7 定理 7.1 を確認）
+- 02-algebra/06-homological-algebra/02-derived-functors/09-delta-functors.html ― 2026-12-23 ― 問題なし（馬蹄補題の射への拡張の各段の計算、普遍性、Tor の平衡性を検算。H–S IV §11 の演習 11.2 の記述と整合）
+- 02-algebra/06-homological-algebra/04-spectral-sequences/01-exact-couples.html ― 2026-12-23 ― 問題なし（導来対・具体的な表示・安定化・写像補題を検算。H–S VIII §1・§4〜§7 の節題を確認）
+- 02-algebra/06-homological-algebra/04-spectral-sequences/02-filtered-complexes.html ― 2026-12-23 ― 修正 1 件：有界でないフィルターの例で p<0 の F^pC が未定義だったので「F^pC=C（p<0）」を補った（完全対・d_1・収束定理・比較定理・E_r の元による表示を検算。H–S VIII §2・§3 の節題を確認）
+- 02-algebra/03-commutative-algebra/03-integral-valuation/04-integral-closure-finiteness.html ― 2026-12-23 ― 修正 2 件：Chevalley の intuition を証明の前へ移動、付値環の共通部分の証明の Step に【主張】を追加
+- 02-algebra/03-commutative-algebra/04-completion-dimension/01-filtrations.html ― 2026-12-23 ― 修正 1 件：4 つの証明（斉次判定・安定性・アルティン＝リース・位相）の Step に【主張】を追加
+- 02-algebra/03-commutative-algebra/04-completion-dimension/02-completion.html ― 2026-12-23 ― 修正 1 件：完備化の完全性と平坦性の Step に【主張】を追加（永田『可換環論』定理 8.0.3 の引用は原典で確認）
+- 02-algebra/03-commutative-algebra/04-completion-dimension/03-dimension-theory.html ― 2026-12-23 ― 修正 1 件：整拡大と次元・非零因子による次数の低下の Step に【主張】を追加
+- 02-algebra/03-commutative-algebra/04-completion-dimension/04-principal-ideal-theorem.html ― 2026-12-23 ― 修正 1 件：多項式環の次元の Step 4 に【主張】を追加
+- 02-algebra/03-commutative-algebra/05-dedekind-domains/01-dedekind.html ― 2026-12-23 ― 修正 1 件：7 つの証明・解答の Step に【主張】を追加（数学的誤りなし）
+- 02-algebra/03-commutative-algebra/05-dedekind-domains/02-krull-akizuki-normality.html ― 2026-12-23 ― 修正 1 件：高さ 1 の局所化の共通部分の Step に【主張】を追加
+- 02-algebra/03-commutative-algebra/05-dedekind-domains/03-prufer.html ― 2026-12-23 ― 修正 3 件：冒頭の典拠注から非公開資料を示す語を除去、分配性の定理でイデアルを K と書き商体 K と衝突していたのを L に変更、Step に【主張】を追加
+- 02-algebra/03-commutative-algebra/05-dedekind-domains/04-classification.html ― 2026-12-23 ― 修正 3 件：「図にない包含」という誤った言い方を修正、表に「ネーター整域 ⊂ 整域」（反例 V）の行を追加、Step に【主張】を追加
+- 02-algebra/03-commutative-algebra/05-dedekind-domains/05-preservation-table.html ― 2026-12-23 ― 修正 2 件：Bourbaki Algebra II の定理番号に「原典で確かめられなかった」を明記（Comm. Alg. V §1 Prop.14・演習 27 は原典で確認）、Step に【主張】を追加
+- 02-algebra/03-commutative-algebra/05-dedekind-domains/06-counterexamples.html ― 2026-12-23 ― 修正 1 件：反例の証明の Step に【主張】を追加（数学的誤りなし）
+- 02-algebra/03-commutative-algebra/05-dedekind-domains/07-operations-commute.html ― 2026-12-23 ― 修正 1 件：補足の「M⊗− が直積と交換することは別の有限性条件」は誤解を招く（加群では有限表示と同値）ので、同値になる旨を典拠未確認として追記
+- 02-algebra/03-commutative-algebra/05-dedekind-domains/08-local-global.html ― 2026-12-23 ― 問題なし
+- 02-algebra/03-commutative-algebra/06-regular-homological/01-regular-local-rings.html ― 2026-12-23 ― 修正 1 件：5 つの証明の Step に【主張】を追加（数学的誤りなし）
+- 02-algebra/03-commutative-algebra/06-regular-homological/02-depth.html ― 2026-12-23 ― 修正 1 件：4 つの証明の Step に【主張】を追加（数学的誤りなし）
+- 02-algebra/03-commutative-algebra/06-regular-homological/03-cohen-macaulay.html ― 2026-12-23 ― 修正 1 件：9 つの証明の Step に【主張】を追加（数学的誤りなし）
+- 02-algebra/03-commutative-algebra/06-regular-homological/04-koszul-depth.html ― 2026-12-23 ― 修正 1 件：全証明の Step に【主張】を追加（写像錐・ホモトピー・並べ替えの計算は検算済みで誤りなし）
+- 02-algebra/03-commutative-algebra/06-regular-homological/05-projective-dimension.html ― 2026-12-23 ― 修正 2 件：全証明の Step に【主張】を追加；問題の解答で段落が続いていた Step を空行で分けた（数学的誤りなし）
+- 02-algebra/03-commutative-algebra/06-regular-homological/06-serre-regularity.html ― 2026-12-23 ― 修正 1 件：全証明の Step に【主張】を追加（数学的誤りなし）
+- 02-algebra/03-commutative-algebra/06-regular-homological/07-regular-ufd.html ― 2026-12-23 ― 修正 2 件：全証明の Step に【主張】を追加；冪級数環の Step 4 で「$K/xK=0$で $K$ は有限生成なので」を、直和因子なので有限生成・中山の補題から $K=0$ と根拠を補った（数学的誤りなし）
+- 02-algebra/03-commutative-algebra/06-regular-homological/08-gorenstein.html ― 2026-12-23 ― 修正 2 件：全証明の Step に【主張】を追加；補足のバスの予想の解決（ペスキーヌ＝スピロ、ロバーツ）に「（典拠は未確認）」を付けた（数学的誤りなし）
+- 02-algebra/03-commutative-algebra/06-regular-homological/09-operations-invariance.html ― 2026-12-23 ― 修正 2 件：全証明の Step に【主張】を追加；「A/xA 正規なら A 正規」の注意に「典拠は未確認」を付けた（永田『可換環論』§11.5・定理 9.2.5 の引用は原典で一致を確認、数学的誤りなし）
+- 02-algebra/03-commutative-algebra/07-groebner-bases/01-monomial-orders.html ― 2026-12-23 ― 修正 1 件：【主張】のない Step（整除・ディクソンの補題の言い換え・判定・正の錐・三つの順序・多重次数）に追加（例の並べ方・反例は検算済みで誤りなし）
+- 02-algebra/03-commutative-algebra/07-groebner-bases/02-division-groebner.html ― 2026-12-23 ― 修正 1 件：グレブナー基底の存在の Step 1 に【主張】を追加（割り算・先頭項イデアル・正規形の例はすべて検算済みで誤りなし）
+- 02-algebra/03-commutative-algebra/07-groebner-bases/03-buchberger.html ― 2026-12-23 ― 修正 1 件：【主張】のない Step（打ち消しの補題 Step 1・互いに素の判定 Step 3・アルゴリズム Step 3）に追加し、被約化の小主張を【主張：…】の形にそろえた（S 多項式とアルゴリズムの計算例は検算済みで誤りなし）
+- 02-algebra/06-homological-algebra/04-spectral-sequences/03-double-complexes.html ― 2026-12-23 ― 問題なし
+- 02-algebra/06-homological-algebra/04-spectral-sequences/04-low-degree-sequences.html ― 2026-12-23 ― 修正 1 件：補足のセール・スペクトル系列の例に局所係数が自明になる条件（m≥2、向き付け可能）を追加
+- 02-algebra/06-homological-algebra/04-spectral-sequences/05-grothendieck-ss.html ― 2026-12-23 ― 修正 1 件：制限が入射対象を保つ証明（Step 3）で剰余類の代表系を一斉に選ばない議論に直し、選択公理の記述を更新
+- 02-algebra/06-homological-algebra/04-spectral-sequences/06-exercises.html ― 2026-12-23 ― 修正 1 件：選択公理の記述に整数上の Tor の演習（Tor の定義が射影分解の存在に依存）を追加
+- 02-algebra/06-homological-algebra/05-derived-categories/01-homotopy-category.html ― 2026-12-23 ― 修正 1 件：補足の「どの符号の流儀でも同じ三角圏の構造」を「互いに同値な構造（族は一般に異なる）」に訂正
+- 02-algebra/06-homological-algebra/05-derived-categories/02-triangulated.html ― 2026-12-23 ― 問題なし
+- 02-algebra/06-homological-algebra/05-derived-categories/03-localization.html ― 2026-12-23 ― 問題なし
+- 02-algebra/06-homological-algebra/05-derived-categories/04-derived-category.html ― 2026-12-23 ― 修正 1 件：埋め込みの証明 Step 2 でホモトピーの成分 h^0 の終域の表記を N[-1]^0 から (N[0])^{-1} に訂正
+- 02-algebra/06-homological-algebra/05-derived-categories/05-resolutions.html ― 2026-12-23 ― 問題なし
+- 02-algebra/06-homological-algebra/05-derived-categories/06-derived-functors.html ― 2026-12-23 ― 問題なし
+- 02-algebra/06-homological-algebra/05-derived-categories/07-exercises.html ― 2026-12-23 ― 修正 2 件：体上の複体の演習の解答で合成の順序が逆に書かれた文を訂正／完全関手の演習で D^+(A) 上の一意性・自然性の根拠（D^+ を局所化として扱っていた点）を入射分解による射の表示で補った
+- 02-algebra/07-lie-algebras/01-structure/01-basics.html ― 2026-12-23 ― 問題なし
+- 02-algebra/07-lie-algebras/01-structure/02-solvable-nilpotent.html ― 2026-12-23 ― 問題なし
+- 02-algebra/07-lie-algebras/01-structure/03-lie-cartan.html ― 2026-12-23 ― 問題なし
+- 02-algebra/07-lie-algebras/01-structure/04-killing.html ― 2026-12-23 ― 修正 1 件：補足の「コンパクトリー群のリー環のキリング形式は負定値」を「負の半定値、半単純なら負定値」に訂正（トーラスで反例）
+- 02-algebra/07-lie-algebras/01-structure/05-weyl.html ― 2026-12-23 ― 問題なし
+- 02-algebra/07-lie-algebras/01-structure/06-sl2.html ― 2026-12-23 ― 問題なし
+- 02-algebra/07-lie-algebras/01-structure/07-root-decomposition.html ― 2026-12-23 ― 問題なし
+- 02-algebra/07-lie-algebras/01-structure/08-exercises.html ― 2026-12-23 ― 問題なし
+- 02-algebra/07-lie-algebras/02-classification/01-root-systems.html ― 2026-12-23 ― 問題なし
+- 02-algebra/07-lie-algebras/02-classification/02-simple-roots.html ― 2026-12-23 ― 問題なし
+- 02-algebra/07-lie-algebras/02-classification/03-dynkin.html ― 2026-12-23 ― 修正 2 件：補足の「正多面体群の有限部分群（マッカイ対応）」を SU(2) の有限部分群（アフィン型と対応）に訂正；E7・E6 を得るのに取り除く頂点を「いちばん長い腕の端」と明記
+- 02-algebra/07-lie-algebras/02-classification/04-enveloping.html ― 2026-12-23 ― 問題なし
+- 02-algebra/07-lie-algebras/02-classification/05-highest-weight.html ― 2026-12-23 ― 問題なし
+- 02-algebra/07-lie-algebras/02-classification/06-finite-dim.html ― 2026-12-23 ― 問題なし
+- 追記 ― 2026-12-23 ― 確かめられなかった節・定理番号に「（節・定理の番号は原典で確かめられなかった）」を付記：04-low-degree-sequences（Brown ×2）, 05-grothendieck-ss（Brown）, lie 01-basics（Humphreys §19.2, §1 演習10）, 02-solvable-nilpotent（Borel §4.8）, 03-lie-cartan（Borel 第10章注, §10.4/10.5）, 04-killing（Humphreys §6.4, Hochschild VII §3）, 05-weyl（Hochschild VII §2, Humphreys §6.4, §6 注の Brauer）, 07-root-decomposition（Humphreys §16.4, §15.3）, 02-simple-roots（Humphreys §10.3 補題 A・B）
+- 02-algebra/07-lie-algebras/02-classification/07-exercises.html ― 2026-12-23 ― 問題なし
+- 02-algebra/07-lie-algebras/03-representations/01-pbw.html ― 2026-12-23 ― 修正 1 件：鍵となる補題の一意性の証明で、制限が f_{m-1} に等しいことを (A)(B)(C) と帰納法の一意性から導く一文を補った
+- 02-algebra/07-lie-algebras/03-representations/02-weights-weyl-group.html ― 2026-12-23 ― 問題なし
+- 02-algebra/07-lie-algebras/03-representations/03-formal-characters.html ― 2026-12-23 ― 問題なし
+- 02-algebra/07-lie-algebras/03-representations/04-casimir-linkage.html ― 2026-12-23 ― 修正 1 件：hypcheck の「整でない λ では c_μ=c_λ をみたす μ⪯λ が無限個ありうる」は誤り（つねに有限）なので、有限性の理由を書いて直した
+- 02-algebra/07-lie-algebras/03-representations/05-weyl-character-formula.html ― 2026-12-23 ― 修正 1 件：補足の「手元で確認していない」を「本文では確かめられなかった」に直した（非公開資料を示す語）
+- 02-algebra/07-lie-algebras/03-representations/06-dimension-freudenthal.html ― 2026-12-23 ― 修正 2 件：テンソル積公式の証明 Step 3 で Step 2 の特定の記号 κ を一般の既約加群に流用していたのを L(η) に直した／補足の「フロイデンタールの公式は PBW の一次独立性を使わない」に、L(λ)≠0 では PBW を使う旨を補った
+- 02-algebra/07-lie-algebras/03-representations/07-examples-sl2-sl3.html ― 2026-12-23 ― 問題なし
+- 02-algebra/07-lie-algebras/03-representations/08-exercises.html ― 2026-12-23 ― 問題なし
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/01-rings-of-integers.html ― 2026-12-23 ― 問題なし
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/02-prime-decomposition.html ― 2026-12-23 ― 問題なし
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/03-decomposition-inertia.html ― 2026-12-23 ― 問題なし
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/04-ramification-discriminant.html ― 2026-12-23 ― 問題なし
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/05-quadratic-cyclotomic.html ― 2026-12-23 ― 問題なし
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/06-class-group.html ― 2026-12-23 ― 問題なし
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/07-units.html ― 2026-12-23 ― 問題なし
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/08-p-adic.html ― 2026-12-23 ― 問題なし
+- 03-number-theory/01-algebraic-number-theory/04-cyclotomic-fields/01-arithmetic.html ― 2026-12-23 ― 問題なし
+- 03-number-theory/01-algebraic-number-theory/04-cyclotomic-fields/02-units.html ― 2026-12-23 ― 修正 1 件：hypcheck の「Q(ζ_{2^m}) では [E:μE^+] が 2 になることがある」は誤り（素数冪では指数 1、2 になるのは n が素数冪でないとき。補足の記述とも矛盾）→ 正しい記述に直した
+- 03-number-theory/01-algebraic-number-theory/04-cyclotomic-fields/03-flt-first-case.html ― 2026-12-23 ― 問題なし
+- 03-number-theory/01-algebraic-number-theory/04-cyclotomic-fields/04-flt-second-case.html ― 2026-12-23 ― 問題なし
+- 03-number-theory/01-algebraic-number-theory/04-cyclotomic-fields/05-stickelberger.html ― 2026-12-23 ― 問題なし
+- 03-number-theory/01-algebraic-number-theory/04-cyclotomic-fields/06-kummer-criterion.html ― 2026-12-23 ― 問題なし
+- 03-number-theory/01-algebraic-number-theory/04-cyclotomic-fields/07-exercises.html ― 2026-12-23 ― 問題なし
+- 03-number-theory/02-elementary-number-theory/05-diophantine-approximation/01-simultaneous-approximation.html ― 2026-12-23 ― 修正 2 件：例 1 の「定数の最良値は 1/√5 の近く」は不正確（全分数での上限は q=1,p=2 の 2−φ≈0.382、1/√5 は漸近的な限界）→ 区別して書き直した／hypcheck の「狭義の不等式にするため A+2 を A+3 に替えた」は誤り（Step 3 は既に狭義）→ 余裕をもたせた値と訂正
+- 03-number-theory/02-elementary-number-theory/05-diophantine-approximation/02-liouville.html ― 2026-12-23 ― 修正 1 件：リウヴィル数の稠密性 Step 2 で x を p/2^m の右側にとるよう明記（左側だと (a,b) の外に出うる）
+- 03-number-theory/02-elementary-number-theory/05-diophantine-approximation/03-metric-approximation.html ― 2026-12-23 ― 修正 1 件：積分判定法の参照を項目参照 calc:improper-tests.3 に（2 か所）
+- 03-number-theory/02-elementary-number-theory/05-diophantine-approximation/04-hermite-e.html ― 2026-12-23 ― 問題なし
+- 03-number-theory/02-elementary-number-theory/05-diophantine-approximation/05-lindemann-pi.html ― 2026-12-23 ― 問題なし
+- 03-number-theory/02-elementary-number-theory/05-diophantine-approximation/06-lindemann-weierstrass.html ― 2026-12-23 ― 問題なし
+- 03-number-theory/02-elementary-number-theory/05-diophantine-approximation/07-exercises.html ― 2026-12-23 ― 修正 1 件：積分判定法の参照を項目参照 calc:improper-tests.3 に、フェルマーの小定理の参照を grp:euler-fermat.3 に
+- 03-number-theory/02-elementary-number-theory/06-finite-field-equations/01-chevalley-warning-applications.html ― 2026-12-23 ― 修正 2 件：後ろのページ（演習）への案内を \ref から \see に、フェルマーの小定理を項目参照 grp:euler-fermat.2 に
+- 03-number-theory/02-elementary-number-theory/06-finite-field-equations/02-character-sums.html ― 2026-12-23 ― 修正 2 件：後ろのページ（ハッセ–ダヴェンポート・演習）への案内を \ref から \see に
+- 03-number-theory/02-elementary-number-theory/06-finite-field-equations/03-diagonal-equations.html ― 2026-12-23 ― 修正 1 件：後ろのページ（演習）への案内を \ref から \see に（数値例はすべて python で再計算して一致）
+- 03-number-theory/02-elementary-number-theory/06-finite-field-equations/04-hasse-davenport.html ― 2026-12-23 ― 修正 1 件：後ろのページ（演習）への案内を \ref から \see に（Ireland–Rosen 第 11 章 §4 の実在は確認）
+- 03-number-theory/02-elementary-number-theory/06-finite-field-equations/05-congruence-zeta.html ― 2026-12-23 ― 修正 2 件：フェルマー曲線の |A|=(k-1)(k-2) に条件 k|q-1（n=3）を明記、演習への案内を \see に
+- 03-number-theory/02-elementary-number-theory/06-finite-field-equations/06-stepanov.html ― 2026-12-23 ― 修正 2 件：補足の種数の括弧書きで未定義の k を F_p に直し場合分けを明確化、演習への案内を \see に（補助多項式の次元計算・評価は再検算して正しい）
+- 03-number-theory/02-elementary-number-theory/06-finite-field-equations/07-exercises.html ― 2026-12-23 ― 問題なし（F_49・F_343 の点の個数 63・324 などを python で再計算して一致）
+- 03-number-theory/03-analytic-number-theory/04-sieve-methods/01-sieve-problem.html ― 2026-12-23 ― 問題なし
+- 03-number-theory/03-analytic-number-theory/04-sieve-methods/02-brun-pure-sieve.html ― 2026-12-23 ― 問題なし（定数・指数の評価を再検算）
+- 03-number-theory/03-analytic-number-theory/04-sieve-methods/03-selberg-sieve.html ― 2026-12-23 ― 問題なし
+- 03-number-theory/03-analytic-number-theory/04-sieve-methods/04-selberg-applications.html ― 2026-12-23 ― 問題なし
+- 03-number-theory/03-analytic-number-theory/04-sieve-methods/05-large-sieve-inequality.html ― 2026-12-23 ― 問題なし
+- 03-number-theory/03-analytic-number-theory/04-sieve-methods/06-arithmetic-large-sieve.html ― 2026-12-23 ― 問題なし
+- 03-number-theory/03-analytic-number-theory/04-sieve-methods/07-sieve-limits.html ― 2026-12-23 ― 問題なし（x=100 の数値例を python で再計算して一致）
+- 03-number-theory/03-analytic-number-theory/04-sieve-methods/08-exercises.html ― 2026-12-23 ― 問題なし（数値の解答をすべて再計算）
+- 03-number-theory/03-analytic-number-theory/05-tate-thesis/01-local-fourier.html ― 2026-12-23 ― 修正 1 件：hypcheck 内の同じページの後方の命題への参照を \see に（\ref{nt:tate-self-dual-measure} → \see{...}）
+- 03-number-theory/03-analytic-number-theory/05-tate-thesis/02-local-zeta.html ― 2026-12-23 ― 修正 2 件：実数の加法群の擬指標の一意性の説明「$x=1$ の近くでの微分 $h'(0)=z$」→「$x=0$ での微分」；\ref{cx:gamma-meromorphic} → .2（項目参照）
+- 03-number-theory/03-analytic-number-theory/05-tate-thesis/03-local-functional-equation.html ― 2026-12-23 ― 修正 4 件：項目参照を補う（cx:gamma-reflection → .2 ×2・.1、cx:gamma-meromorphic → .2、nt:gauss-sum-abs → .2）
+- 03-number-theory/03-analytic-number-theory/05-tate-thesis/04-adelic-poisson.html ― 2026-12-23 ― 修正 2 件：項目参照を補う（nt:tate-local-fourier-examples → .1, .2、nt:adeles-discrete-cocompact → .3）
+- 03-number-theory/03-analytic-number-theory/05-tate-thesis/05-ideles-hecke.html ― 2026-12-23 ― 問題なし
+- 03-number-theory/03-analytic-number-theory/05-tate-thesis/06-global-functional-equation.html ― 2026-12-23 ― 問題なし
+- 03-number-theory/03-analytic-number-theory/05-tate-thesis/07-consequences.html ― 2026-12-23 ― 問題なし
+- 03-number-theory/03-analytic-number-theory/05-tate-thesis/08-exercises.html ― 2026-12-23 ― 問題なし
+- 04-analysis/01-real-analysis/01-real-numbers/01-ordered-fields.html ― 2026-12-23 ― 問題なし
+- 04-analysis/01-real-analysis/01-real-numbers/02-continuity-axioms.html ― 2026-12-23 ― 修正 1 件：hypcheck が存在しない「Step 13 の U_x」「手順の中に注記」を指していたのを V_a, W_u の記述に直した
+- 04-analysis/01-real-analysis/01-real-numbers/03-construction.html ― 2026-12-23 ― 問題なし
+- 04-analysis/01-real-analysis/01-real-numbers/04-sequences.html ― 2026-12-23 ― 問題なし
+- 04-analysis/01-real-analysis/01-real-numbers/05-series.html ― 2026-12-23 ― 問題なし
+- 04-analysis/01-real-analysis/01-real-numbers/06-exercises.html ― 2026-12-23 ― 問題なし
+- 04-analysis/01-real-analysis/02-calculus/01-continuity.html ― 2026-12-23 ― 問題なし
+- 04-analysis/01-real-analysis/02-calculus/02-derivatives.html ― 2026-12-23 ― 問題なし
+- 04-analysis/01-real-analysis/02-calculus/03-taylor.html ― 2026-12-23 ― 問題なし
+- 04-analysis/01-real-analysis/02-calculus/04-riemann-integral.html ― 2026-12-23 ― 問題なし
+- 04-analysis/01-real-analysis/02-calculus/05-fundamental-theorem.html ― 2026-12-23 ― 問題なし
+- 04-analysis/01-real-analysis/02-calculus/06-uniform-convergence.html ― 2026-12-23 ― 修正 1 件：直感欄の「バーンスタイン多項式」を同じページの定理名に合わせ「ベルンシュタイン多項式」に統一
+- 04-analysis/01-real-analysis/02-calculus/07-power-series.html ― 2026-12-23 ― 問題なし
+- 04-analysis/01-real-analysis/02-calculus/08-exp-log.html ― 2026-12-23 ― 問題なし
+- 04-analysis/01-real-analysis/02-calculus/09-trig.html ― 2026-12-23 ― 修正 2 件：記法欄の「中間値の\ref」を「中間値の定理 \ref」に；補足の周長の式 ∫_0^{2π}|p'|dt/2π（t=0..2π で円を 2π 周する不自然な式）を ∫_0^1|p'|dt=2π に
+- 04-analysis/01-real-analysis/02-calculus/10-gamma.html ― 2026-12-23 ― 問題なし
+- 04-analysis/01-real-analysis/02-calculus/11-exercises.html ― 2026-12-23 ― 問題なし
+- 04-analysis/01-real-analysis/03-multivariable-calculus/01-euclidean-space.html ― 2026-12-23 ― 問題なし
+- 04-analysis/01-real-analysis/03-multivariable-calculus/02-differentiability.html ― 2026-12-23 ― 問題なし
+- 04-analysis/01-real-analysis/03-multivariable-calculus/03-higher-derivatives.html ― 2026-12-23 ― 問題なし（索引の読み「たへんすうのているあーのていり」は他ページ（ているあー）と同じ表記なので触れていない）
+- 04-analysis/01-real-analysis/03-multivariable-calculus/04-inverse-implicit.html ― 2026-12-23 ― 問題なし
+- 04-analysis/02-complex-analysis/03-global/01-representations.html ― 2026-12-23 ― 問題なし
+- 04-analysis/02-complex-analysis/03-global/02-mobius.html ― 2026-12-23 ― 修正 1 件：不動点の命題の証明で、3 点固定なら恒等の根拠を \ref{cx:mobius-three-points} の Step 1 から 1 の一意性へ
+- 04-analysis/02-complex-analysis/03-global/03-normal-families.html ― 2026-12-23 ― 問題なし
+- 04-analysis/02-complex-analysis/03-global/04-riemann-mapping.html ― 2026-12-23 ― 修正 1 件：問題（上半円板）の解答で、T が単位円周と実軸を写す先の記述（"-1,1 を通る直線"）を「0 と ∞ を通る直線（虚軸と実軸）」に
+- 04-analysis/02-complex-analysis/03-global/05-analytic-continuation.html ― 2026-12-23 ― 修正 1 件：対数の接続の例で δ=1/2 では γ(s)∈D_t が保証されないので δ=1/6 に（|γ(s)-γ(t)|=2|sin π(s-t)|<1 を明記）
+- 04-analysis/02-complex-analysis/03-global/06-elliptic-functions.html ― 2026-12-23 ― 問題なし
+- 04-analysis/02-complex-analysis/03-global/07-exercises.html ― 2026-12-23 ― 問題なし
+- 04-analysis/02-complex-analysis/04-riemann-surfaces/01-riemann-surfaces.html ― 2026-12-23 ― 問題なし（Farkas–Kra 第 1 版 IV.7.3 を原典で確認）
+- 04-analysis/02-complex-analysis/04-riemann-surfaces/02-differentials.html ― 2026-12-23 ― 問題なし
+- 04-analysis/02-complex-analysis/04-riemann-surfaces/03-harmonic-differentials.html ― 2026-12-23 ― 問題なし
+- 04-analysis/02-complex-analysis/04-riemann-surfaces/04-riemann-roch.html ― 2026-12-23 ― 問題なし
+- 04-analysis/02-complex-analysis/04-riemann-surfaces/05-abel-theorem.html ― 2026-12-23 ― 問題なし
+- 04-analysis/02-complex-analysis/04-riemann-surfaces/06-exercises.html ― 2026-12-23 ― 問題なし
+- 04-analysis/02-complex-analysis/05-several-variables/01-holomorphic-functions.html ― 2026-12-23 ― 問題なし
+- 04-analysis/02-complex-analysis/05-several-variables/02-hartogs.html ― 2026-12-23 ― 問題なし
+- 04-analysis/02-complex-analysis/05-several-variables/03-holomorphic-convexity.html ― 2026-12-23 ― 問題なし
+- 04-analysis/02-complex-analysis/05-several-variables/04-plurisubharmonic.html ― 2026-12-23 ― 問題なし
+- 04-analysis/02-complex-analysis/05-several-variables/05-weierstrass-preparation.html ― 2026-12-23 ― 問題なし
+- 04-analysis/02-complex-analysis/05-several-variables/06-exercises.html ― 2026-12-23 ― 問題なし
+- 04-analysis/02-complex-analysis/06-conformal-mapping/01-boundary.html ― 2026-12-23 ― 問題なし
+- 04-analysis/02-complex-analysis/06-conformal-mapping/02-schwarz-christoffel.html ― 2026-12-23 ― 問題なし
+- 04-analysis/02-complex-analysis/06-conformal-mapping/03-area-theorem.html ― 2026-12-23 ― 問題なし
+- 04-analysis/02-complex-analysis/06-conformal-mapping/04-distortion.html ― 2026-12-23 ― 問題なし
+- 04-analysis/02-complex-analysis/06-conformal-mapping/05-compactness.html ― 2026-12-23 ― 修正 1 件：Conway GTM 159 第 17 章でド・ブランジュの定理の証明は §6（§5 は特殊関数）なので「§5」を「§6」に訂正
+- 04-analysis/02-complex-analysis/06-conformal-mapping/06-extremal-length.html ― 2026-12-23 ― 問題なし
