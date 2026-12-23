@@ -6530,3 +6530,185 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 05-geometry-topology/05-differential-geometry/07-symmetric-spaces/02-symmetric-spaces.html ― 2026-12-23 ― 証明の点検：仮定の確認の欄：コンパクト性の項（\ref{riem:bi-invariant-symmetric}）で、SL(2,R) に両側不変な計量がないことの根拠（左不変な計量の完備性）を補い、コンパクト性が 1 の計量の存在と完備性の両方に効くことを明記
 - 05-geometry-topology/01-general-topology/06-metric-spaces/08-dugundji.html ― 2026-12-23 ― 証明の点検：仮定の確認の欄：「Step 4」が定理の証明（Step 1〜3）ではなく \ref{top:dugundji-shadow} の Step 4 であることを明記
 - 05-geometry-topology/03-algebraic-geometry/02-schemes/02-schemes.html ― 2026-12-23 ― 証明の点検：仮定の確認の欄：層の条件の項の「Step 3」を \ref{ag:morphisms-to-affine} の Step 3 と明記
+- 01-foundations/01-general-logic/01-propositional-logic/04-intuitionistic.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（一階の完全性にラシオワ–シコルスキ 1963 を追加、有限モデル性に本サイトの問題への \see を追加）
+- 01-foundations/02-model-theory/01-elementary-extensions/02-elementary-chains.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（HSP 定理にバーコフ 1935・Burris–Sankappanavar 第 II 章 定理 11.9 を追加）
+- 01-foundations/02-model-theory/01-elementary-extensions/03-quantifier-elimination.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（量化子消去の判定法の置き場所の誤りを訂正して \see{model:qe-test}、ACF の \see を追加）
+- 01-foundations/02-model-theory/01-elementary-extensions/04-acf.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（シュヴァレーの定理の説明を書き直し、Hartshorne 第 II 章 演習 3.19 を追加）
+- 01-foundations/02-model-theory/01-elementary-extensions/05-ef-games.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（Libkin 2004 と \see を追加）
+- 01-foundations/02-model-theory/01-elementary-extensions/06-ordered-fields.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（アルティン–シュライアー 1926 を追加、中間値の定理との同値は未確認と明記）
+- 01-foundations/02-model-theory/02-types-and-countable-models/02-countable-models.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（ヴォート 1961・モーリー 1970 を追加）
+- 01-foundations/02-model-theory/02-types-and-countable-models/03-saturated-models.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（Chang–Keisler の書誌、章は未確認と明記、\see 2 つ）
+- 01-foundations/02-model-theory/02-types-and-countable-models/04-indiscernibles.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（0# に \see{set:zero-sharp}・シルバー 1971、モーリーの留保を明記）
+- 01-foundations/02-model-theory/02-types-and-countable-models/08-rational-urysohn.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（ウリゾーン 1927 を追加、コンパクト版・完備化は未確認と明記）
+- 01-foundations/02-model-theory/03-ultraproducts/02-ultrapower-saturation.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（カイスラー 1961・シェラー 1971・ロビンソン 1966 と \ref 2 つ）
+- 01-foundations/02-model-theory/04-uncountable-categoricity/05-strongly-minimal.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（誤解を招く理由づけを自己同型と EF ゲームの説明に差し替え）
+- 01-foundations/03-computation/01-automata/01-finite-automata.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（\see 2 つ）
+- 01-foundations/03-computation/01-automata/02-regular-expressions.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（マクノートン–ヤマダ 1960 を追加）
+- 01-foundations/03-computation/01-automata/03-nonregular.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（構文モノイドの有限性の誤りを訂正して証明を添え、\see を追加）
+- 01-foundations/03-computation/01-automata/04-context-free.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（帰属をチョムスキー–シュッツェンベルジェ 1963 に訂正、\see 3 つ）
+- 01-foundations/03-computation/01-automata/05-cfl-pumping.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（パリク 1966 定理 2 と \see、文脈依存言語の包含は未確認と明記）
+- 01-foundations/03-computation/02-computability/01-language-L.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（ベーム–ヤコピーニ 1966 の書誌）
+- 01-foundations/03-computation/02-computability/04-recursive-functions.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（ベーム–ヤコピーニ 1966 の書誌）
+- 01-foundations/03-computation/02-computability/05-register-machines.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（ミンスキー 1967 の書誌）
+- 01-foundations/03-computation/02-computability/07-turing-completeness.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（ブルーム 1967・BSS 1989 を追加）
+- 01-foundations/03-computation/02-computability/08-decidability.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（Sipser 第 3 版 §6.2 の定理番号を確認）
+- 01-foundations/03-computation/02-computability/09-reducibility.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（Sipser 定理 5.13 を確認）
+- 01-foundations/03-computation/02-computability/10-mapping-reducibility.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（Sipser 問題 5.21 を確認）
+- 01-foundations/03-computation/03-advanced-computability/01-logical-theories.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（カルマール 1936・チャーチ 1936 を追加）
+- 01-foundations/03-computation/03-advanced-computability/03-analytical-hierarchy.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（新井 定理 6.5.6 を確認）
+- 01-foundations/03-computation/03-advanced-computability/04-boundedness.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（ハリソン 1968 と \see、順序型は未確認と明記）
+- 01-foundations/03-computation/03-advanced-computability/05-pi11-prewellordering.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（\see を追加）
+- 01-foundations/03-computation/03-advanced-computability/06-hyperarithmetic.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（ハリソン 1968・サックス 1990 を追加）
+- 01-foundations/03-computation/04-complexity/11-parallel.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（バリントン–イマーマン–ストラウビング 1990 を追加）
+- 01-foundations/03-computation/05-algorithmic-randomness/03-martin-lof.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（\see{comp:chaitin-k}）
+- 01-foundations/03-computation/06-lambda-calculus/01-untyped-lambda.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（\see 2 つとスコット 1972）
+- 01-foundations/03-computation/06-lambda-calculus/02-lambda-definability.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（クリーネ 1981 の書誌、歴史の留保を明記）
+- 01-foundations/03-computation/06-lambda-calculus/04-normalization.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（カリー–フェイス 1958 の書誌、古くなった「まだ扱っていない」を \see に訂正）
+- 01-foundations/03-computation/06-lambda-calculus/05-partial-definability.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（組合せ論理の類似を典拠未確認と明記）
+- 01-foundations/04-set-theory/07-forcing/02-forcing-relation.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（Kunen 第 VII 章 §7 を確認）
+- 01-foundations/04-set-theory/07-forcing/06-boolean-valued-models.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（Kunen 第 VII 章 §9 を確認、ヴォピェンカ 1967 の書誌）
+- 01-foundations/04-set-theory/07-forcing/08-other-approaches.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（Kunen 第 VII 章 §9 を確認、「広く使われる」は未確認と明記）
+- 01-foundations/05-proof-theory/04-provability-logic-extensions/04-glb-semantics.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（ジャパリゼ 1988・ベクレミシェフ 2004 を追加）
+- 01-foundations/05-proof-theory/05-quantified-provability-logic/01-quantified-provability-logic.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（Boolos の序論で確認）
+- 01-foundations/05-proof-theory/05-quantified-provability-logic/03-vardanyan.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（Boolos 第 17 章で確認）
+- 01-foundations/05-proof-theory/05-quantified-provability-logic/04-one-predicate-letter.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（レーヴェンハイム 1915 を追加、述べ方は未確認と明記）
+- 01-foundations/05-proof-theory/06-second-order-arithmetic/03-choice-and-transfinite.html ― 2026-12-23 ― 典拠の点検：補足の確認：3 件（田中 定理 3.16・定理群 4 を確認、シンプソンの本を zbMATH で確認）
+- 01-foundations/05-proof-theory/07-reverse-mathematics/01-rca0-analysis.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（田中 第 2 章の記述を確認）
+- 01-foundations/05-proof-theory/07-reverse-mathematics/02-wkl0.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（\see 2 つ、シンプソン 1988、古くなった「扱う予定」を訂正）
+- 01-foundations/05-proof-theory/07-reverse-mathematics/03-aca0.html ― 2026-12-23 ― 典拠の点検：補足の確認：3 件（田中 定理 2.21 を確認、古くなった「扱う予定」2 か所を訂正）
+- 01-foundations/05-proof-theory/07-reverse-mathematics/04-ramsey.html ― 2026-12-23 ― 典拠の点検：補足の確認：4 件（パリス–ハーリントンの書誌と「最初の例」、ヨックシュ 1972、シータプン–スラマン、田中 §2.5）
+- 01-foundations/05-proof-theory/07-reverse-mathematics/05-harrington-forcing.html ― 2026-12-23 ― 典拠の点検：補足の確認：3 件（田中 定理 3.29 と \see、パーソンズ 1972、シンプソン 1988。ミンツ・竹内は未確認と明記）
+- 01-foundations/05-proof-theory/08-ordinal-analysis/02-omega-logic.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（ポーラース 2009 を追加）
+- 01-foundations/05-proof-theory/08-ordinal-analysis/03-gentzen-bound.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（新井の節番号を本文で確認できた定義 8.4.16・定理 8.4.18 に訂正）
+- 01-foundations/05-proof-theory/08-ordinal-analysis/04-gentzen-wellordering.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（新井 定理 8.4.18 を確認）
+- 01-foundations/05-proof-theory/08-ordinal-analysis/05-goodstein.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（カービー–パリス 1982 を追加）
+- 01-foundations/05-proof-theory/09-type-theory/01-simply-typed.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（グリフィン 1990 の書誌を確認）
+- 01-foundations/05-proof-theory/09-type-theory/02-system-t.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（ゲーデル 1958・ジラール 1971 を追加）
+- 01-foundations/05-proof-theory/09-type-theory/03-system-f.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（「ラッセル–プラヴィッツの定義」という呼び名を典拠未確認と明記）
+- 01-foundations/05-proof-theory/09-type-theory/06-dependent-types.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（ディアコネスク 1975・グッドマン–マイヒル 1978 と \see{logic:diaconescu}、古くなった「範囲外」を訂正）
+- 01-foundations/06-category-theory/01-basics/03-constructions.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（Mac Lane 第 II 章 §5・第 XII 章 §3 を確認）
+- 01-foundations/06-category-theory/02-monoidal-categories/10-lawvere-metric.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（ローヴェア 1973 を追加）
+- 01-foundations/06-category-theory/04-kan-extensions/03-kan.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（「各点カン拡張は任意の関手で保存される」の誤りを訂正して \see 3 つ、Mac Lane 第 X 章 §3 演習 3 を確認）
+- 01-foundations/06-category-theory/06-enriched-rigid/03-string-diagrams.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（ジョイヤル–ストリート 1991 を追加、E_3 での安定化は未確認と明記）
+- 01-foundations/06-category-theory/09-topos-theory/01-presheaf-topos.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（Mac Lane §IV.10 を確認しパレ 1974 と \see 3 つ、Leinster 演習問題 6.3.26 を確認）
+- 01-foundations/06-category-theory/09-topos-theory/02-sheaf-topos.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（古くなった「確かめていない」を \see{cat:site-topos} に訂正）
+- 01-foundations/06-category-theory/09-topos-theory/03-topos-basics.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（冪対象による公理化を典拠未確認と明記、アーベル圏の平衡性に \see{ha:mono-epi-iso}）
+- 01-foundations/06-category-theory/09-topos-theory/04-presheaf-heyting.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（前層トポスがブールなら亜群、という未確認の主張に証明を添えた）
+- 04-analysis/01-real-analysis/02-calculus/10-gamma.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（「単調性を課しても一意でない」を、Γ 自身が全体で単調でないことに合わせて「半直線での単調性」に正し、$\Gamma(x)(1+\frac1{10}\sin^{2}\pi x)$ が $[3,\infty)$ で単調増加である検証を付けた）
+- 04-analysis/01-real-analysis/04-vector-analysis/02-surface-integrals.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（シュヴァルツの提灯の帰属に「原典は未確認」を明記、体積形式に \see{riem:volume-form}）
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/01-stability.html ― 2026-12-23 ― 典拠の点検：補足の確認：3 件（マーカス–山辺の例の書誌を zbMATH で確認し、例が同論文にあることは未確認と明記・行列と解は数値で検算、フロケの理論に \see{ode:ex-ln-4} と安定性の判定の筋道、時間依存系の補足に同ページの例への \ref）
+- 04-analysis/04-ordinary-differential-equations/01-basics/06-flows.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（「力学系の理論で扱う」を、線形化・ハートマン–グロブマン・特性乗数・ポアンカレ–ベンディクソンの各ページへの \see に替えた）
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/02-lasalle.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（ポアンカレ–ベンディクソンに \see{ode:poincare-bendixson}。ハミルトン系の反例は検算して据え置き）
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/03-planar-systems.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（3 次元のストレンジアトラクターに Tucker 2002 の書誌（zbMATH で確認）。$\omega$ 極限の反例は検算して据え置き）
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/06-eigenfunction-expansion.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（「後の偏微分方程式の系列」を \see{pde:page-separation} に）
+- 04-analysis/05-partial-differential-equations/01-classical/03-harmonic-functions.html ― 2026-12-23 ― 典拠の点検：補足の確認：5 件（ペロンの方法・ルベーグの棘・ヘルダー連続性の必要（反例と存在）・ハダマールの例を各ページへの \see に、球面平均による $\Delta$ の定義の用法に「典拠は未確認」）
+- 04-analysis/05-partial-differential-equations/01-classical/04-harmonic-estimates.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（一般の楕円型の内部評価に \see{pde:reg-interior-higher}。ルンゲの定理による多項式版の注意は、回転する切れ込みの補集合でルンゲの定理を使う議論で成り立つことを確かめて据え置き）
+- 04-analysis/05-partial-differential-equations/01-classical/05-green-functions.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（「どちらもここでは証明しない」を、サイト内のシャウダー評価・カルデロン–ジグムント評価・端点の反例・シャウダー理論の事実への \see に替えた）
+- 04-analysis/05-partial-differential-equations/01-classical/07-holder-poisson.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（「どれもここでは証明しない」をサイト内の評価と端点の反例への \see に、「系列 02 の最後のページ」を \see{pde:page-comparison} に）
+- 04-analysis/05-partial-differential-equations/01-classical/10-heat-equation.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（波動方程式のデュアメルに \see{pde:prob-wv-duhamel}、ヘルダー連続な熱源に \see{pde:heat-duhamel-holder}）
+- 04-analysis/05-partial-differential-equations/01-classical/12-heat-regularity.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（ニュートン・ポテンシャルに \see{pde:newton-holder}、ポアソン方程式の反例の行き先が「基本解とグリーン関数のページ」と誤っていたのを \see{pde:newton-continuous-counterexample}（ヘルダー連続な右辺のページ）に訂正。対数の指数 $a$ による場合分けは $\Delta U=\cos2\theta\,(a(a-1)L^{a-2}-4aL^{a-1})$ を計算して確認）
+- 04-analysis/05-partial-differential-equations/01-classical/13-wave-equation.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（半空間のグリーン関数に \see{pde:green-halfspace}）
+- 04-analysis/05-partial-differential-equations/01-classical/14-wave-kirchhoff.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（エネルギー保存に \see{pde:wave-energy-conservation}）
+- 04-analysis/05-partial-differential-equations/01-classical/15-wave-energy.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（熱方程式の無限伝播速度と一意性の増大条件に \see。変数係数の有限伝播速度は流束の評価で確認して据え置き）
+- 04-analysis/05-partial-differential-equations/01-classical/18-separation-laplace.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（積の正弦関数系を「正規直交基底」から「直交基底（正規化すれば正規直交）」に正し、完全性のフビニによる短い証明を付けた）
+- 04-analysis/05-partial-differential-equations/02-functional/01-weak-elliptic.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（有界可測係数で正則性が上がらない例に \see{pde:reg-discontinuous-coefficient}、$H^{2}$ 正則性の行き先を内部と境界の定理への \ref に）
+- 04-analysis/05-partial-differential-equations/02-functional/02-regularity.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（境界の近くの評価に境界正則性の定理と角のある領域の反例への \see）
+- 04-analysis/05-partial-differential-equations/02-functional/05-maximum-eigen.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（レリッヒの定理に \ref{fa:rellich-kondrachov}）
+- 04-analysis/05-partial-differential-equations/02-functional/06-principal-eigen.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（「非対称なら固有値は複素数にもなりうる」に、円板の $-\Delta u+\partial_{\theta}u$ で固有値 $\lambda_{0}+im$ となる具体例を付けた）
+- 04-analysis/06-harmonic-analysis/01-fourier-series/04-applications.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（多次元のワイルの判定法と多項式の一様分布に Weyl 1916 の書誌（zbMATH の書評で両方の主張を確認）とサイト内の部分的な場合（$d=2$・2 次）への \see、熱方程式の平滑化に \ref{four:heat-equation.1}）
+- 04-analysis/06-harmonic-analysis/02-fourier-transform/01-l1-transform.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（フーリエ変換の像が $C_{0}$ の真部分集合であることに Rudin『Fourier Analysis on Groups』定理 4.6.8 を付けた）
+- 04-analysis/06-harmonic-analysis/02-fourier-transform/02-inversion-plancherel.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（「ハウスドルフ–ヤングはまだ証明していない」が古くなっていたのを \see{four:hausdorff-young}・\see{four:hy-range} に訂正し、「$p>2$ で関数にならない」は典拠未確認と明記、エルミート関数に \see{four:ex-ft-3}）
+- 04-analysis/06-harmonic-analysis/02-fourier-transform/03-schwartz-distributions.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（$C_{c}^{\infty}$ の稠密性に \see{fa:tempered-restriction}、核定理と緩増加超関数の構造定理は典拠未確認と明記し、局所的な構造定理に Rudin『Functional Analysis』第 2 版の定理 6.26–6.28）
+- 04-analysis/06-harmonic-analysis/02-fourier-transform/04-poisson-uncertainty.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（「解析的整数論で扱う予定」を \see{nt:riemann-functional-equation} に）
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/01-distributions.html ― 2026-12-23 ― 典拠の点検：補足の確認：3 件（一点台・コンパクト台・構造定理に Rudin『Functional Analysis』第 2 版の定理番号、シュワルツの不可能性定理を原論文の形（$x\cdot\delta=0$ となる $0$ でない元がない）に正して書誌を付けた）
+- 04-analysis/06-harmonic-analysis/03-real-variable/01-interpolation.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（ベックナーの定理に Beckner 1975 の書誌（zbMATH）。三線定理の増大度版・三円定理・ハーディ–リトルウッドの不等式は本文中の証明を確かめて据え置き）
+- 04-analysis/06-harmonic-analysis/03-real-variable/05-conjugate-function.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（球の部分和の非有界性にフェファーマン 1971 の書誌、円周への転移の典拠は未確認と明記）
+- 04-analysis/06-harmonic-analysis/03-real-variable/06-singular-integrals.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（$T(1)$ 定理に David–Journé 1984 の書誌、ディニ型の条件に \see{four:si-dini}）
+- 04-analysis/06-harmonic-analysis/03-real-variable/07-multipliers-lp.html ― 2026-12-23 ― 典拠の点検：補足の確認：3 件（球乗数にフェファーマン 1971、任意の区間の二乗関数に Rubio de Francia 1985（書評で $2\le p<\infty$ を確認）、マルチンゲールの二乗関数に Burkholder 1966 の書誌）
+- 04-analysis/06-harmonic-analysis/03-real-variable/08-fractional-integration.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（指数型の可積分性に Trudinger 1967・Moser 1971 の書誌（zbMATH、前者は書評で内容も確認））
+- 04-analysis/06-harmonic-analysis/04-groups/01-radon-measures.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（無限次元で閉球がコンパクトでないことに \see{fa:compact-unit-ball}。$C_{c}(\mathbb{Q})=\{0\}$ の議論は確かめて据え置き）
+- 04-analysis/06-harmonic-analysis/04-groups/07-bochner-plancherel.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（ヘルグロッツの定理の帰属を Rudin『Fourier Analysis on Groups』1.4.3 節の記述（Herglotz 1911）で確認）
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/02-sobolev-spaces.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（回帰性に \ref{fa:lp-reflexive}、埋め込み定理に \see{fa:page-embeddings}）
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/03-extension-trace.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（トレースの像のガリアルドの定理に Gagliardo 1957 の書誌（zbMATH の書評で $p>1$ と $p=1$ の両方を確認）、高階の折り返しに \see{pde:reg-halfspace-extension}）
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/04-embeddings.html ― 2026-12-23 ― 典拠の点検：補足の確認：3 件（トルーディンガーの不等式に Trudinger 1967（有界領域、$\mathbb{R}^{n}$ 版は典拠未確認と明記）、レリッヒ–コンドラショフに \see、$H^{s}\subset L^{2n/(n-2s)}$ を $0<s$ に限り \see{four:fi-hls} で根拠づけた）
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/05-compactness.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（「偏微分方程式の系列で扱う予定」を \see{fa:dirichlet-eigenfunctions} に）
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/06-lax-milgram.html ― 2026-12-23 ― 典拠の点検：補足の確認：3 件（ガルディングの不等式に \see{pde:bilinear-energy-estimates}、ミニマックス原理に \see{pde:dirichlet-eigen-minimax}、ワイルの漸近公式の定数 $c_{n}$ を明示し Weyl 1912（書評で 3 次元の形を確認）と \see{gl:weyl-law}、ポアンカレ–ヴィルティンガーに \ref）
+- 04-analysis/07-functional-analysis/04-spectral-theory/01-functional-calculus.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（次のページに \see{fa:spectral-measure}、平方根の作用素単調性に \see{fa:ex-oa-pos-2} と、$A^{2}\le B^{2}$ が崩れる $2\times2$ 行列の具体例を検算して付けた）
+- 04-analysis/07-functional-analysis/04-spectral-theory/02-spectral-measures.html ― 2026-12-23 ― 典拠の点検：補足の確認：3 件（正規作用素のスペクトル定理とスペクトルの分解に Weidmann（GTM 68）の定理番号、非有界への延長を「ケーリー変換で（このシリーズの後半）」からサイトの実際の方法（有界変換、\see{fa:unbounded-spectral}）に訂正）
+- 04-analysis/07-functional-analysis/04-spectral-theory/03-unbounded-operators.html ― 2026-12-23 ― 典拠の点検：補足の確認：3 件（不足指数・カトー–レリッヒ・フリードリクス拡大に Weidmann の定理番号、$n\le3$ のシュレディンガー作用素への適用の理由を付けた）
+- 04-analysis/07-functional-analysis/04-spectral-theory/04-unbounded-spectral.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（フリードリクス拡大とワイルの定理に Weidmann の定理番号、有界の場合に \see{fa:fr-essential-spectrum-properties}）
+- 04-analysis/07-functional-analysis/04-spectral-theory/05-semigroups.html ― 2026-12-23 ― 典拠の点検：補足の確認：3 件（平滑化に \ref{fa:unbounded-borel-calculus} による理由、トロッターの積公式に Trotter 1959 と Weidmann 定理 7.40、クランダル–リゲットに 1971 年の論文の書誌）
+- 04-analysis/08-probability/01-foundations/02-independence.html ― 2026-12-23 ― 典拠の点検：補足の確認：3 件（ヒューイット–サベージの 0-1 法則に原論文（zbMATH）と Loève I の 26.1 B、「後半で扱う予定」の拡張定理に \see{prb:kolmogorov-extension}、一般の積測度とトゥルチャの定理に Loève I の 4.2 A・8.3 A）
+- 04-analysis/08-probability/01-foundations/03-law-of-large-numbers.html ― 2026-12-23 ― 典拠の点検：補足の確認：3 件（フェラーの弱法則は典拠未確認と明記、「マルチンゲールの系列で扱う予定」のコルモゴロフの強法則に \see{prb:kolmogorov-slln}、重複対数の法則に Loève I の 19.3 A と Hartman–Wintner 1941 の書誌）
+- 04-analysis/08-probability/01-foundations/04-convergence.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（ポートマントー定理に \see{prb:portmanteau-metric}、「演習で扱う」のスルツキーの定理に \see{prb:ex-cv-2}）
+- 04-analysis/08-probability/01-foundations/05-central-limit-theorem.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（ベリー–エセーンの定理に Berry 1941・Esseen 1942 の書誌と Loève I の 21.3、クラメール–ウォルドの方法に 1936 年の論文の書誌と \ref{prb:multivariate-uniqueness} への帰着）
+- 04-analysis/08-probability/02-martingales/01-conditional-expectation.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（正則条件付き分布の存在に Loève II の 30.2 A）
+- 04-analysis/08-probability/02-martingales/02-martingales-stopping.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（「演習で扱う」とあったが演習になかった増分が有界な場合の任意抽出定理に、優収束定理による 1 行の証明と \see{prb:prob-ms-wald} を付けた）
+- 04-analysis/08-probability/02-martingales/03-convergence-theorems.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（マルチンゲールの中心極限定理に Brown 1971（zbMATH の書評で内容を確認））
+- 04-analysis/08-probability/02-martingales/04-applications.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（レヴィの同値定理に Loève I の 18.2 B）
+- 04-analysis/08-probability/03-processes/01-markov-chains.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（エルゴード定理に \see{stat:markov-ergodic-theorem}、有限状態の連鎖に \see{prb:finite-convergence} と \see{prb:page-spectral-gap}、収束の速さの記述を非周期的な場合の「1 以外の固有値の絶対値の最大値」に正確にした）
+- 04-analysis/08-probability/03-processes/02-kolmogorov-extension.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（イオネスク–トゥルチャの定理と一般の積測度に Loève I の 8.3 A・4.2 A）
+- 04-analysis/08-probability/03-processes/03-brownian-motion.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（重複対数の法則とレヴィの連続度に Loève II の 41.3、レヴィの連続度の $\sup_{t}$ は有界区間でとることを明記（全半直線では上限が無限大になる）、ドンスカーの不変原理に \see{prb:donsker}）
+- 04-analysis/08-probability/03-processes/04-strong-markov.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（逆正弦法則：最後の零点は Loève II 第 42 節の補遺 7、最大値の時刻は典拠未確認と明記、正の側にいる時間は \see{prb:arcsine-law}）
+- 04-analysis/08-probability/04-stochastic-calculus/01-continuous-martingales.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（ドゥーブの正則化に Loève II 第 39 節、ドゥーブ–メイエ分解に離散版 \ref{prb:doob-decomposition} と Meyer 1962・1963 の書誌）
+- 04-analysis/08-probability/04-stochastic-calculus/02-ito-integral.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（2 乗可積分マルチンゲールによる積分に Kunita–Watanabe 1967、マルチンゲール表現定理は典拠未確認と明記）
+- 04-analysis/08-probability/04-stochastic-calculus/03-ito-formula.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（レヴィの特徴づけに証明の要点を付け典拠未確認と明記、タナカの公式も典拠未確認と明記）
+- 04-analysis/08-probability/04-stochastic-calculus/04-sde.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（弱解の存在の帰属は典拠未確認と明記、ヘルダー条件による道ごとの一意性に $b$ のリプシッツ性を補い、Yamada–Watanabe 1971 の書誌）
+- 04-analysis/08-probability/04-stochastic-calculus/05-girsanov.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（ノビコフの条件に Novikov 1972、カザマキの条件の形を明示し Kazamaki 1977、キャメロン–マルティン空間に \ref{prb:cameron-martin} と 1944 年の論文、逆向きは典拠未確認と明記）
+- 04-analysis/08-probability/05-large-deviations/01-cramer.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（バハドゥール–ランガ・ラオの定理に原論文（書評で内容確認、式は指数分布で数値確認）、ホフディングの不等式に 1963 年の論文と \ref{prb:chernoff-bound}）
+- 04-analysis/08-probability/05-large-deviations/02-ldp.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（ブリックの逆補題に Bryc 1990 と \ref{prb:varadhan-lemma}、指数的同等性は典拠未確認と明記）
+- 04-analysis/08-probability/05-large-deviations/03-sanov.html ― 2026-12-23 ― 典拠の点検：補足の確認：3 件（ポーランド空間のサノフの定理は典拠未確認と明記、ギブスの条件付け原理に Csiszár 1984、スタインの補題を「サノフの定理の直接の応用」から「対数尤度比の大数の法則から示せる」に訂正）
+- 04-analysis/08-probability/05-large-deviations/04-cramer-multidim.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（ガルトナー–エリスの定理に Gärtner 1977・Ellis 1984 の書誌）
+- 04-analysis/09-global-analysis/02-elliptic-hodge/05-weak-regularity.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（ワイルの補題に \see{pde:dirichlet-eigen-weyl}、「偏微分方程式論の系列で扱う」シャウダー理論に \see{pde:cmp-schauder}・\see{four:si-schauder}）
+- 04-analysis/09-global-analysis/02-elliptic-hodge/09-hodge-consequences.html ― 2026-12-23 ― 典拠の点検：補足の確認：4 件（ガウス–ボネ–チャーン・ガウス–ボネ・アティヤ–シンガーに \see、マッキーン–シンガーの公式は「考え方に触れる」ではなく命題として示しているので \ref{gl:mckean-singer} とし「示す」に訂正）
+- 04-analysis/09-global-analysis/02-elliptic-hodge/12-heat-asymptotics.html ― 2026-12-23 ― 典拠の点検：補足の確認：4 件（調和写像の熱流に Eells–Sampson 1964 の書誌と、収束に曲率の条件が要ることを明記（条件の形は未確認）、リッチ流に Hamilton 1982、セルバーグのトレース公式に 1956 年の論文、解析的捩率に Ray–Singer 1971 の書誌）
+- 05-geometry-topology/01-general-topology/02-constructions/02-quotients.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（接着空間で A が閉でないとき失われる性質を「i(Y) が閉でない」と特定し、商位相から短い証明を付けた）
+- 05-geometry-topology/01-general-topology/03-function-spaces/04-stone-weierstrass.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（C_0(X) 版の「知られている」を、前項の後半を一点コンパクト化に使う導出と既出の Rudin 付録 A14 に置き換えた）
+- 05-geometry-topology/01-general-topology/06-metric-spaces/08-dugundji.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（ティーツェに \ref を付けた。AR・ANR 理論が本定理を出発点とするという記述は誤解を招くので、Borsuk 1931（zbMATH で確認）に始まると訂正し、本定理の位置づけには「典拠は未確認」を付けた）
+- 05-geometry-topology/01-general-topology/06-metric-spaces/09-baire-space-nn.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（解析的階層が実効版にあたるという「一般に言われている」を、解析的階層のページの補足（相対化の和が射影的階層）への \ref に置き換えた）
+- 05-geometry-topology/01-general-topology/08-counterexamples/02-sorgenfrey.html ― 2026-12-23 ― 典拠の点検：補足の確認：6 件（完全正規性の「知られている」に短い証明を付けた。ジョーンズの補題・リンデレーフ性・正規性・距離化不能に \ref を付け、第一可算・可分・閉離散集合の可算性に一行の理由を付けた）
+- 05-geometry-topology/03-algebraic-geometry/01-varieties/04-dimension.html ― 2026-12-23 ― 典拠の点検：補足の確認：3 件（次元は任意の位相空間で定義される（\ref）と訂正、DVR の例と有限型整スキームとの対比に Hartshorne 例 II.2.3.2・演習 II.3.17・3.20(e)・3.21 を付けた、根拠のない「病的な例」の一文を削除）
+- 05-geometry-topology/03-algebraic-geometry/01-varieties/06-nonsingular.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（射影多様体のヤコビ判定法に Hartshorne 演習 I.5.8 を付けた）
+- 05-geometry-topology/03-algebraic-geometry/01-varieties/02-affine-varieties.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（被約代数と代数的集合の対応に Hartshorne 演習 I.1.5 を付け、射を含めた反同値は典拠未確認と明記）
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/06-proj.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（相対 Proj と爆発に Hartshorne 第 II 章 §7 を付け、そこでの仮定を記した）
+- 05-geometry-topology/03-algebraic-geometry/06-function-fields/01-function-fields.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（「hypcheck の例」という壊れた参照と曖昧な解釈を、例の付値が「曲線に沿った位数→曲線上の点での位数」であることの具体的な説明に直した）
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/01-spectrum.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（非可換代数幾何が圏を空間の代わりにする例として Artin–Zhang 1994 を zbMATH で確認して付けた）
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/06-rado.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（モイーズの定理に \see{ldt:moise-triangulation} を付けた）
+- 05-geometry-topology/05-differential-geometry/02-surfaces/06-gauss-bonnet-global.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（境界つきの形を本ページの Step 1 から導けることを書き、Lee GTM 176 第 2 版の定理 9.3・問題 9-10 を付けた。ガウス＝ボネ＝チャーンの「本サイトでは扱わない」を、主張のある \tref{riem:gauss-bonnet-chern} への参照に訂正）
+- 05-geometry-topology/05-differential-geometry/03-riemannian/03-levi-civita.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（擬リーマンのレビ–チビタ接続に \ref、ねじれのある重力理論に Cartan 1922 と Hehl ほか 1976 を zbMATH で確認して付けた）
+- 05-geometry-topology/05-differential-geometry/03-riemannian/04-curvature.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（ビアンキの第二恒等式・縮約したビアンキ恒等式にサイト内の証明への \tref を付けた）
+- 05-geometry-topology/05-differential-geometry/03-riemannian/05-geodesics.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（ボネ–マイヤーズ・カルタン–アダマールに \tref を付けた）
+- 06-applied-mathematics/03-statistics/01-estimation/01-sampling.html ― 2026-12-23 ― 典拠の点検：補足の確認：3 件（ガイリーの定理に n≥2 と退化分布の例外を補い Geary 1936・Lukacs 1942 を zbMATH で確認して付けた、コクランの定理に Cochran 1934 とサイト内の射影版への \ref、t² が F(1,k) になる理由を一行で付けた）
+- 06-applied-mathematics/03-statistics/01-estimation/02-point-estimation.html ― 2026-12-23 ― 典拠の点検：補足の確認：3 件（M 推定量に Huber 1964 とサイト内のページ、MAP の主張に理由と「一様」がパラメータ付けによる注意、古い「扱う予定」をベイズのページへの \see に、ジェームズ–スタインに分散既知の仮定と Stein 1956・James–Stein 1961）
+- 06-applied-mathematics/03-statistics/01-estimation/03-efficiency.html ― 2026-12-23 ― 典拠の点検：補足の確認：4 件（レーマン–シェフェに Lehmann–Scheffé 1950 と \ref、多次元クラメール–ラオに短い証明、十分性に分解定理への \ref、指数型分布族の完備性は「典拠は未確認」と明記）
+- 06-applied-mathematics/03-statistics/01-estimation/04-asymptotics.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（畳み込み定理・局所漸近ミニマックスにサイト内の下界と Hájek 1970・1972、誤特定の「ここでは証明しない」をサイト内の証明への \see に訂正）
+- 06-applied-mathematics/03-statistics/01-estimation/05-mle-theory.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（上半連続性への弱化について、証明のどこを直せばよいかを書き Wald 1949 を付け、可測性の細部は未確認と明記。LAN の「ここでは証明しない」をサイト内の LAN と下界への \see に）
+- 06-applied-mathematics/03-statistics/01-estimation/06-confidence-intervals.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（対称単峰なら等しい裾が最短であることの短い証明と、χ² 区間の最短条件 a²f(a)=b²f(b) を付けた。ボンフェローニに \ref、シェフェの方法に Scheffé 1953）
+- 06-applied-mathematics/03-statistics/02-testing/01-framework.html ― 2026-12-23 ― 典拠の点検：補足の確認：3 件（乱択化した p 値が一様分布になることの証明を補題への \ref つきで付けた、両側 p 値の理由、リンドレーの逆説に \tref）
+- 06-applied-mathematics/03-statistics/02-testing/02-neyman-pearson.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（UMPU に Lehmann–Romano 第 4 版（章は未確認）、局所最強力検定がネイマン–ピアソンの議論で得られることを書き、Rao 1948 とサイト内の漸近同等性への \see）
+- 06-applied-mathematics/03-statistics/02-testing/03-normal-tests.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（分散分析の F 比を自由度で割った形に直し入れ子の F 検定への \ref、順位検定が分布によらない理由を一行で付けた）
+- 06-applied-mathematics/03-statistics/02-testing/04-likelihood-ratio-chi-square.html ― 2026-12-23 ― 典拠の点検：補足の確認：3 件（多次元ウィルクスの「証明しない」をサイト内の定理への \see に訂正、ピアソン統計量と尤度比の漸近同等性の理由、パラメータ推定時の自由度に \ref と Chernoff–Lehmann 1954 を付けた）
+- 06-applied-mathematics/03-statistics/02-testing/05-multiple-testing.html ― 2026-12-23 ― 典拠の点検：補足の確認：3 件（閉検定手続きに Marcus–Peritz–Gabriel 1976 と FWER の短い証明、ホルム法に Holm 1979（閉検定との同値性は典拠未確認）、q 値に Storey 2003、局所偽発見率に Efron ほか 2001）
+- 06-applied-mathematics/03-statistics/03-regression/01-least-squares.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（ホワイトの推定量をサンドイッチの正しい形に直し White 1980 を付けた、最小絶対偏差の線形計画の形を示し「外れ値」を応答の外れ値に限定）
+- 06-applied-mathematics/03-statistics/03-regression/02-gauss-markov.html ― 2026-12-23 ― 典拠の点検：補足の確認：3 件（推定可能な関数の BLUE に証明、実行可能 GLS に「適当な条件のもとで」と典拠未確認を明記、ウィーナーフィルタに Wiener 1949）
+- 06-applied-mathematics/03-statistics/03-regression/03-normal-linear-model.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（一般線形仮説の公式に列フルランクの仮定と導出、F 検定に \ref、AIC に Akaike 1974）
+- 06-applied-mathematics/03-statistics/03-regression/04-pca.html ― 2026-12-23 ― 典拠の点検：補足の確認：1 件（エッカート–ヤング・ミルスキーに原論文を zbMATH で確認して付けた）
+- 06-applied-mathematics/03-statistics/03-regression/05-regularization.html ― 2026-12-23 ― 典拠の点検：補足の確認：3 件（一つ抜き交差検証の閉じた式は一般の線形平滑化では成り立たないので最小二乗とリッジに限定し理由を付けた、ラッソの理論に Bickel–Ritov–Tsybakov 2009、ベイズ的解釈に計算と Tibshirani 1996）
+- 06-applied-mathematics/03-statistics/04-bayes/01-bayes-theorem.html ― 2026-12-23 ― 典拠の点検：補足の確認：4 件（正則条件付き分布の存在に Loève GTM 46 §30.2 定理 A、一意なベイズ推定量の許容性と危険一定のベイズ推定量のミニマックス性に短い証明、完全クラス定理に Wald 1950）
+- 06-applied-mathematics/03-statistics/04-bayes/02-conjugate-priors.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（指数型族の共役事前分布に更新の計算と Diaconis–Ylvisaker 1979、階層モデルの縮小に Efron–Morris 1973）
+- 06-applied-mathematics/03-statistics/04-bayes/03-posterior-consistency.html ― 2026-12-23 ― 典拠の点検：補足の確認：3 件（誤特定に Berk 1966、リンドレーの逆説の「正則でない事前分布」という誤解を招く言い方を「1 点に正の確率を置く事前分布」に訂正し \tref、BIC にラプラス近似の説明と Schwarz 1978）
+- 06-applied-mathematics/03-statistics/04-bayes/04-mcmc.html ― 2026-12-23 ― 典拠の点検：補足の確認：3 件（一般の状態空間の収束にサイト内の事実への \see と Tierney 1994、漸近分散に \see、HMC にサイト内のページと Neal 2011）
+- 06-applied-mathematics/03-statistics/05-time-series-extremes/01-poisson-process.html ― 2026-12-23 ― 典拠の点検：補足の確認：3 件（o(h) による特徴づけは典拠未確認と明記し、近い形が Loève GTM 46 の問題にあることを付記、間引きと重ね合わせに短い理由、複合ポアソン過程にサイト内の破産理論への \see）
+- 06-applied-mathematics/03-statistics/05-time-series-extremes/02-autoregressive.html ― 2026-12-23 ― 典拠の点検：補足の確認：3 件（AR(1) の漸近正規性に仮定と Mann–Wald 1943、ARMA の因果性に共通根がないという仮定と Brockwell–Davis（章は未確認）、ヘルグロッツの定理に Herglotz 1911）
+- 06-applied-mathematics/03-statistics/05-time-series-extremes/03-extreme-values.html ― 2026-12-23 ― 典拠の点検：補足の確認：3 件（フレシェ型の吸引域に Gnedenko 1943、しきい値超過に吸引域の仮定と Pickands 1975・Balkema–de Haan 1974、ワイブル分布の理由を明確にし Weibull 1951）
+- 06-applied-mathematics/03-statistics/05-time-series-extremes/04-heavy-tails.html ― 2026-12-23 ― 典拠の点検：補足の確認：4 件（一般化中心極限定理に Gnedenko–Kolmogorov、コーシー分布の主張に特性関数の計算、裾の重い請求額でルンドベリが使えない理由（調整係数が存在しない）と Embrechts–Veraverbeke 1982、リスク尺度に Artzner ほか 1999）
+- 06-applied-mathematics/04-mathematical-economics/01-markets/01-preferences-utility.html ― 2026-12-23 ― 典拠の点検：補足の確認：3 件（期待効用に von Neumann–Morgenstern（公理化の版・章は未確認）、アローの不可能性定理の古い「扱う予定」をサイト内の定理への \tref に訂正し Arrow 1951、参照点依存に Tversky–Kahneman 1992）
+- 06-applied-mathematics/04-mathematical-economics/01-markets/02-consumer.html ― 2026-12-23 ― 典拠の点検：補足の確認：4 件（アフリアットの定理に Afriat 1967・Varian 1982、強公理は典拠未確認と明記、ロワの恒等式に包絡線定理による導出と Roy 1947、SMD に Sonnenschein 1972・Debreu 1974（Mantel は未確認））
+- 06-applied-mathematics/04-mathematical-economics/01-markets/03-producer.html ― 2026-12-23 ― 典拠の点検：補足の確認：3 件（生産集合の復元・短期と長期・集計に短い証明を付けた。p≫0 に限る細部は未確認と明記）
+- 06-applied-mathematics/04-mathematical-economics/01-markets/04-partial-equilibrium.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（価格上限の割り当ての非効率の理由、ラムゼーの逆弾力性ルールに仮定と導出）
+- 06-applied-mathematics/04-mathematical-economics/01-markets/05-general-equilibrium.html ― 2026-12-23 ― 典拠の点検：補足の確認：3 件（生産のある経済の存在に Arrow–Debreu 1954 と \ref、「角谷の不動点定理による」は原論文で確かめられないので「不動点定理による」に弱めた。粗代替性を超過需要の言葉に直し Arrow–Block–Hurwicz 1959・Scarf 1960、SMD に書誌への \see）
+- 06-applied-mathematics/04-mathematical-economics/01-markets/06-welfare-theorems.html ― 2026-12-23 ― 典拠の点検：補足の確認：3 件（生産のある第二基本定理に \tref と Arrow 1951・Debreu 1954、コアの極限定理に局所非飽和と複製経済の仮定を補い Debreu–Scarf 1963、グリーンウォルド–スティグリッツに \see）
+- 06-applied-mathematics/04-mathematical-economics/02-market-failures/01-externalities.html ― 2026-12-23 ― 典拠の点検：補足の確認：3 件（既存の書誌を zbMATH で照合：Myerson–Satterthwaite 1983 は確認して題名とページを補った、Weitzman 1974 と Montgomery 1972 は見つからず「未確認」と明記）
+- 06-applied-mathematics/04-mathematical-economics/02-market-failures/02-public-goods.html ― 2026-12-23 ― 典拠の点検：補足の確認：2 件（Green–Laffont 1977 は確認して題名とページを補った、d'Aspremont–Gérard-Varet の J. Public Econ. 論文は見つからず「未確認」と明記）
+- 06-applied-mathematics/04-mathematical-economics/02-market-failures/03-monopoly-oligopoly.html ― 2026-12-23 ― 典拠の点検：補足の確認：3 件（Kreps–Scheinkman・Mankiw–Whinston・Calvano ほかの書誌は zbMATH で見つからず「未確認」と明記）
+- 06-applied-mathematics/04-mathematical-economics/02-market-failures/04-asymmetric-information.html ― 2026-12-23 ― 典拠の点検：補足の確認：4 件（Rogerson 1985 は確認して題名とページを補った、Spence・Rothschild–Stiglitz・Greenwald–Stiglitz は見つからず「未確認」と明記）
