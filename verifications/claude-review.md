@@ -7274,3 +7274,470 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 06-applied-mathematics/05-music-acoustics/01-acoustics/03-timbre.html ― 2026-12-23 ― 典拠の点検：未確認の解消：1 件を狭めた（シュレーダーの位相の原論文（IEEE Trans. Inform. Theory 16 (1970)）の書誌と実用例を zbMATH の参考文献表で確認。本文は未確認。のこぎり波と矩形波の音色の形容の 1 件は残した）
 - 06-applied-mathematics/04-mathematical-economics/11-political-economy/01-government-players.html ― 2026-12-23 ― 典拠の点検：未確認の解消：1 件を狭めた（選挙の選抜と規律の対比の文献として Fearon（1999）を挙げ、書誌を zbMATH の引用記録の参考文献表で確認。ファージョンのモデルでのレントの 1 件は残した）
 - 06-applied-mathematics/04-mathematical-economics/11-political-economy/04-rent-seeking.html ― 2026-12-23 ― 典拠の点検：未確認の解消：1 件（1<r≤n/(n-1) でも対称な候補が均衡であることを短く証明し、一般の勝つ確率の関数の研究例として Skaperdas（1996）を zbMATH の要約で確認。前提の確認の記述も合わせた）
+- 01-foundations/01-general-logic/02-first-order-logic/09-craig-robinson.html ― 2026-12-23 ― 証明中の無参照の引用：2 件（logic:compactness、logic:robinson-joint-consistency への参照を追加）
+- 01-foundations/01-general-logic/03-modal-logic/04-completeness-decidability.html ― 2026-12-23 ― 証明中の無参照の引用：1 件（logic:kripke-soundness.2 への参照を追加）
+- 01-foundations/01-general-logic/03-modal-logic/07-incomplete-modal-logic.html ― 2026-12-23 ― 証明中の無参照の引用：1 件（logic:berk-theorem への参照を追加）
+- 01-foundations/01-general-logic/04-modal-logic-cs/08-mu-calculus.html ― 2026-12-23 ― 証明中の無参照の引用：1 件（logic:mu-monotone.1 への参照を追加）
+- 01-foundations/01-general-logic/04-modal-logic-cs/09-mu-approximants.html ― 2026-12-23 ― 証明中の無参照の引用：2 件（logic:mu-monotone.1×2 への参照を追加）
+- 01-foundations/01-general-logic/06-temporal-complexity/02-ltl-pspace.html ― 2026-12-23 ― 証明中の無参照の引用：2 件（comp:savitch×2 への参照を追加）
+- 01-foundations/02-model-theory/01-elementary-extensions/02-elementary-chains.html ― 2026-12-23 ― 証明中の無参照の引用：1 件（logic:reduct-lemma への参照を追加）
+- 01-foundations/02-model-theory/02-types-and-countable-models/07-vaught-never-two.html ― 2026-12-23 ― 証明中の無参照の引用：6 件（model:downward-lowenheim-skolem、model:ryll-nardzewski×5 への参照を追加）
+- 01-foundations/02-model-theory/03-ultraproducts/01-ultraproducts.html ― 2026-12-23 ― 証明中の無参照の引用：3 件（model:los-any-assignment、logic:coincidence、model:los-theorem への参照を追加）
+- 01-foundations/02-model-theory/03-ultraproducts/02-ultrapower-saturation.html ― 2026-12-23 ― 証明中の無参照の引用：2 件（model:los-theorem×2 への参照を追加）
+- 01-foundations/02-model-theory/03-ultraproducts/03-ax-grothendieck.html ― 2026-12-23 ― 証明中の無参照の引用：1 件（calc:interval-theorems.1 への参照を追加）
+- 01-foundations/02-model-theory/04-uncountable-categoricity/01-stability.html ― 2026-12-23 ― 証明中の無参照の引用：2 件（model:upward-lowenheim-skolem、model:downward-lowenheim-skolem への参照を追加）
+- 01-foundations/02-model-theory/04-uncountable-categoricity/02-omega-stable.html ― 2026-12-23 ― 証明中の無参照の引用：1 件（model:tarski-vaught への参照を追加）
+- 01-foundations/02-model-theory/04-uncountable-categoricity/03-vaught-pairs.html ― 2026-12-23 ― 証明中の無参照の引用：1 件（model:downward-lowenheim-skolem への参照を追加）
+- 01-foundations/02-model-theory/04-uncountable-categoricity/04-no-vaught-pairs.html ― 2026-12-23 ― 証明中の無参照の引用：1 件（model:downward-lowenheim-skolem への参照を追加）
+- 01-foundations/02-model-theory/04-uncountable-categoricity/07-morley.html ― 2026-12-23 ― 証明中の無参照の引用：2 件（model:upward-lowenheim-skolem、model:downward-lowenheim-skolem への参照を追加）
+- 01-foundations/02-model-theory/06-stability-theory/01-monster.html ― 2026-12-23 ― 証明中の無参照の引用：1 件（model:elementary-chain への参照を追加）
+- 01-foundations/02-model-theory/09-models-of-arithmetic/05-countable-models.html ― 2026-12-23 ― 証明中の無参照の引用：2 件（set:schroder-bernstein×2 への参照を追加）
+- 01-foundations/02-model-theory/09-models-of-arithmetic/06-tennenbaum.html ― 2026-12-23 ― 証明中の無参照の引用：1 件（model:pa-tennenbaum への参照を追加）
+- 01-foundations/03-computation/04-complexity/06-hierarchy.html ― 2026-12-23 ― 証明中の無参照の引用：3 件（comp:space-hierarchy、comp:time-hierarchy、comp:savitch への参照を追加）
+- 01-foundations/03-computation/04-complexity/12-approximation-cryptography.html ― 2026-12-23 ― 証明中の無参照の引用：4 件（全確率の公式・ベイズの公式を条件付き確率の定義からその場で示し、2 か所目は 1 か所目を参照 への参照を追加）
+- 01-foundations/03-computation/04-complexity/13-primality-branching.html ― 2026-12-23 ― 証明中の無参照の引用：2 件（grp:euler-fermat、nt:fundamental-theorem-arithmetic.1 への参照を追加）
+- 01-foundations/03-computation/06-lambda-calculus/01-untyped-lambda.html ― 2026-12-23 ― 証明中の無参照の引用：1 件（logic:triangle への参照を追加）
+- 01-foundations/03-computation/07-hyperarithmetic-theory/02-notation-sum.html ― 2026-12-23 ― 証明中の無参照の引用：1 件（comp:ko-inversion への参照を追加）
+- 01-foundations/03-computation/07-hyperarithmetic-theory/07-spector-gandy.html ― 2026-12-23 ― 証明中の無参照の引用：1 件（comp:ko-inversion への参照を追加）
+- 01-foundations/04-set-theory/01-basics/13-konig.html ― 2026-12-23 ― 証明中の無参照の引用：1 件（set:konig への参照を追加）
+- 01-foundations/04-set-theory/07-forcing/05-larger-partial-functions.html ― 2026-12-23 ― 証明中の無参照の引用：1 件（set:zorn への参照を追加）
+- 01-foundations/04-set-theory/07-forcing/07-further-results.html ― 2026-12-23 ― 証明中の無参照の引用：1 件（set:zorn への参照を追加）
+- 01-foundations/04-set-theory/07-forcing/09-chain-condition-number.html ― 2026-12-23 ― 証明中の無参照の引用：1 件（set:zorn への参照を追加）
+- 01-foundations/04-set-theory/08-iterated-forcing/02-cohen-model.html ― 2026-12-23 ― 証明中の無参照の引用：1 件（set:zorn への参照を追加）
+- 01-foundations/04-set-theory/08-iterated-forcing/03-kurepa-independence.html ― 2026-12-23 ― 証明中の無参照の引用：1 件（set:silver-no-new-paths への参照を追加）
+- 01-foundations/04-set-theory/08-iterated-forcing/04-easton-forcing.html ― 2026-12-23 ― 証明中の無参照の引用：2 件（set:cantor、set:konig-cf-power への参照を追加）
+- 01-foundations/04-set-theory/10-descriptive-set-theory/05-perfect-sets.html ― 2026-12-23 ― 証明中の無参照の引用：2 件（set:schroder-bernstein×2 への参照を追加）
+- 01-foundations/04-set-theory/10-descriptive-set-theory/08-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：1 件（set:schroder-bernstein への参照を追加）
+- 01-foundations/04-set-theory/11-large-cardinals/05-normal-measures.html ― 2026-12-23 ― 証明中の無参照の引用：1 件（set:cantor への参照を追加）
+- 01-foundations/05-proof-theory/01-sequent-calculus/06-beth-definability.html ― 2026-12-23 ― 証明中の無参照の引用：4 件（logic:reduct-lemma×4 への参照を追加）
+- 01-foundations/05-proof-theory/02-incompleteness/09-representation-strength.html ― 2026-12-23 ― 証明中の無参照の引用：1 件（logic:soundness への参照を追加）
+- 01-foundations/05-proof-theory/02-incompleteness/18-rosser-tarski.html ― 2026-12-23 ― 証明中の無参照の引用：1 件（pt:diagonal-lemma への参照を追加）
+- 01-foundations/05-proof-theory/02-incompleteness/21-isigma1-number-theory.html ― 2026-12-23 ― 証明中の無参照の引用：2 件（pt:is1-bezout×2 への参照を追加）
+- 01-foundations/05-proof-theory/02-incompleteness/31-lob-theorem.html ― 2026-12-23 ― 証明中の無参照の引用：1 件（pt:lob-theorem への参照を追加）
+- 01-foundations/05-proof-theory/03-provability-logic/03-reflection-incompactness.html ― 2026-12-23 ― 証明中の無参照の引用：2 件（logic:modal-fmp-decidability、logic:finite-transitive-cwf への参照を追加）
+- 01-foundations/05-proof-theory/03-provability-logic/04-fixed-point-theorem.html ― 2026-12-23 ― 証明中の無参照の引用：3 件（logic:modal-fmp-decidability、logic:finite-transitive-cwf、logic:kripke-soundness.3 への参照を追加）
+- 01-foundations/05-proof-theory/04-provability-logic-extensions/02-set-theory.html ― 2026-12-23 ― 証明中の無参照の引用：2 件（pt:jensen-karp×2 への参照を追加）
+- 01-foundations/05-proof-theory/05-quantified-provability-logic/03-vardanyan.html ― 2026-12-23 ― 証明中の無参照の引用：3 件（pt:artemov-lemma×2、pt:q-sigma-completeness への参照を追加）
+- 01-foundations/05-proof-theory/05-quantified-provability-logic/04-one-predicate-letter.html ― 2026-12-23 ― 証明中の無参照の引用：1 件（pt:generalized-diagonal-lemma への参照を追加）
+- 01-foundations/05-proof-theory/07-reverse-mathematics/01-rca0-analysis.html ― 2026-12-23 ― 証明中の無参照の引用：1 件（logic:rm-ivt への参照を追加）
+- 01-foundations/05-proof-theory/07-reverse-mathematics/02-wkl0.html ― 2026-12-23 ― 証明中の無参照の引用：1 件（logic:binary-konig への参照を追加）
+- 01-foundations/05-proof-theory/09-type-theory/04-ccc-semantics.html ― 2026-12-23 ― 証明中の無参照の引用：1 件（logic:substitution-semantics への参照を追加）
+- 01-foundations/06-category-theory/02-monoidal-categories/11-symmetric-monoidal-closed.html ― 2026-12-23 ― 証明中の無参照の引用：1 件（cat:yoneda-embedding への参照を追加）
+- 01-foundations/06-category-theory/03-monads/04-algebras-compact.html ― 2026-12-23 ― 証明中の無参照の引用：2 件（cat:beck-monadicity×2 への参照を追加）
+- 01-foundations/06-category-theory/04-kan-extensions/02-ends.html ― 2026-12-23 ― 証明中の無参照の引用：2 件（cat:end-parameter×2 への参照を追加）
+- 01-foundations/06-category-theory/04-kan-extensions/05-category-of-elements.html ― 2026-12-23 ― 証明中の無参照の引用：1 件（cat:yoneda-lemma への参照を追加）
+- 01-foundations/06-category-theory/05-higher-categories/02-nerve-realization.html ― 2026-12-23 ― 証明中の無参照の引用：1 件（cat:yoneda-lemma への参照を追加）
+- 01-foundations/06-category-theory/06-enriched-rigid/02-day-convolution.html ― 2026-12-23 ― 証明中の無参照の引用：6 件（cat:yoneda-embedding.3×3、cat:yoneda-lemma×2、cat:yoneda-embedding.1 への参照を追加）
+- 01-foundations/06-category-theory/06-enriched-rigid/07-tannaka.html ― 2026-12-23 ― 証明中の無参照の引用：1 件（cat:yoneda-lemma への参照を追加）
+- 01-foundations/06-category-theory/06-enriched-rigid/08-enriched-functor-category.html ― 2026-12-23 ― 証明中の無参照の引用：4 件（cat:yoneda-embedding.3×2、cat:yoneda-embedding.1×2 への参照を追加）
+- 01-foundations/06-category-theory/06-enriched-rigid/10-day-universal-property.html ― 2026-12-23 ― 証明中の無参照の引用：2 件（cat:yoneda-lemma×2 への参照を追加）
+- 01-foundations/06-category-theory/08-sheaf-cohomology/05-flasque-cech.html ― 2026-12-23 ― 証明中の無参照の引用：1 件（set:zorn への参照を追加）
+- 01-foundations/06-category-theory/08-sheaf-cohomology/06-singular-comparison.html ― 2026-12-23 ― 証明中の無参照の引用：2 件（top:urysohn-lemma、set:zorn への参照を追加）
+- 01-foundations/06-category-theory/09-topos-theory/08-giraud-theorem.html ― 2026-12-23 ― 証明中の無参照の引用：1 件（cat:yoneda-embedding への参照を追加）
+- 01-foundations/06-category-theory/11-dold-kan/08-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：1 件（cat:yoneda-lemma への参照を追加）
+- 04-analysis/01-real-analysis/01-real-numbers/03-construction.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を追加（ベルヌーイの不等式と $n$ 乗根）
+- 04-analysis/01-real-analysis/01-real-numbers/04-sequences.html ― 2026-12-23 ― 証明中の無参照の引用：2 件に参照を追加（ベルヌーイの不等式と $n$ 乗根）
+- 04-analysis/01-real-analysis/01-real-numbers/05-series.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を追加（ディリクレとアーベルの判定法）
+- 04-analysis/01-real-analysis/01-real-numbers/06-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を追加（連続の公理の同値な形）
+- 04-analysis/01-real-analysis/02-calculus/01-continuity.html ― 2026-12-23 ― 証明中の無参照の引用：2 件に参照を追加（区間の上の連続関数の基本定理）
+- 04-analysis/01-real-analysis/02-calculus/02-derivatives.html ― 2026-12-23 ― 証明中の無参照の引用：9 件に参照を追加（平均値の定理・微分の基本規則・区間の上の連続関数の基本定理・ロピタルの定理・ダルブーの定理）
+- 04-analysis/01-real-analysis/02-calculus/03-taylor.html ― 2026-12-23 ― 証明中の無参照の引用：2 件に参照を追加（平均値の定理）
+- 04-analysis/01-real-analysis/02-calculus/04-riemann-integral.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を追加（区間の上の連続関数の基本定理）
+- 04-analysis/01-real-analysis/02-calculus/05-fundamental-theorem.html ― 2026-12-23 ― 証明中の無参照の引用：2 件に参照を追加（平均値の定理）
+- 04-analysis/01-real-analysis/02-calculus/07-power-series.html ― 2026-12-23 ― 証明中の無参照の引用：2 件に参照を追加（一様収束の基本定理）
+- 04-analysis/01-real-analysis/02-calculus/08-exp-log.html ― 2026-12-23 ― 証明中の無参照の引用：2 件に参照を追加（区間の上の連続関数の基本定理・微分の基本規則）。ライプニッツの公式の証明を本文に補う
+- 04-analysis/01-real-analysis/02-calculus/09-trig.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を追加（区間の上の連続関数の基本定理）
+- 04-analysis/01-real-analysis/02-calculus/10-gamma.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を追加（ヤングとヘルダーの不等式）
+- 04-analysis/01-real-analysis/02-calculus/11-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：7 件に参照を追加（区間の上の連続関数の基本定理・平均値の定理・ダルブーの定理・ディリクレとアーベルの判定法・アーベルの定理）
+- 04-analysis/01-real-analysis/03-multivariable-calculus/03-higher-derivatives.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を追加（平均値の定理）
+- 04-analysis/01-real-analysis/03-multivariable-calculus/04-inverse-implicit.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を追加（区間の上の連続関数の基本定理）
+- 04-analysis/01-real-analysis/03-multivariable-calculus/05-multiple-integrals.html ― 2026-12-23 ― 証明中の無参照の引用：4 件に参照を追加（ルベーグの判定法（多変数））
+- 04-analysis/01-real-analysis/03-multivariable-calculus/06-fubini.html ― 2026-12-23 ― 証明中の無参照の引用：2 件に参照を追加（フビニの定理・有限個の直積とハイネ＝ボレルの定理）
+- 04-analysis/01-real-analysis/03-multivariable-calculus/07-change-of-variables.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を追加（平均値の定理）
+- 04-analysis/01-real-analysis/03-multivariable-calculus/08-parameter-integrals.html ― 2026-12-23 ― 証明中の無参照の引用：3 件に参照を追加（平均値の定理・フビニの定理）
+- 04-analysis/01-real-analysis/03-multivariable-calculus/09-differential-forms.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を追加（鎖の上のストークスの定理）
+- 04-analysis/01-real-analysis/03-multivariable-calculus/11-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：2 件に参照を追加（陰関数定理）
+- 04-analysis/01-real-analysis/04-vector-analysis/03-integral-theorems.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を追加（シュワルツの定理）
+- 04-analysis/02-complex-analysis/01-basics/04-cauchy-formula.html ― 2026-12-23 ― 証明中の無参照の引用：5 件に参照を追加（リウヴィルの定理・グルサの定理・モレラの定理・一致の定理）
+- 04-analysis/02-complex-analysis/01-basics/05-singularities.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を追加（導関数の符号と単調性）
+- 04-analysis/02-complex-analysis/02-residues/01-winding-number.html ― 2026-12-23 ― 証明中の無参照の引用：4 件に参照を追加（リーマンの除去可能特異点定理・グルサの定理・モレラの定理・リウヴィルの定理）
+- 04-analysis/02-complex-analysis/02-residues/02-residue-theorem.html ― 2026-12-23 ― 証明中の無参照の引用：3 件に参照を追加（ルーシェの定理・偏角の原理）
+- 04-analysis/02-complex-analysis/02-residues/04-harmonic.html ― 2026-12-23 ― 証明中の無参照の引用：5 件に参照を追加（シュワルツの定理・円板のディリクレ問題・調和関数の平均値の性質・グルサの定理・モレラの定理）
+- 04-analysis/02-complex-analysis/02-residues/05-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：2 件に参照を追加（ルーシェの定理）
+- 04-analysis/02-complex-analysis/03-global/01-representations.html ― 2026-12-23 ― 証明中の無参照の引用：3 件に参照を追加（一致の定理・ガンマ関数の有理型延長）
+- 04-analysis/02-complex-analysis/03-global/02-mobius.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を追加（シュワルツの補題）
+- 04-analysis/02-complex-analysis/03-global/03-normal-families.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を追加（モンテルの定理）
+- 04-analysis/02-complex-analysis/03-global/04-riemann-mapping.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を追加（コーシーの評価式）
+- 04-analysis/02-complex-analysis/03-global/05-analytic-continuation.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を追加（一致の定理）
+- 04-analysis/02-complex-analysis/03-global/06-elliptic-functions.html ― 2026-12-23 ― 証明中の無参照の引用：2 件に参照を追加（リウヴィルの定理・一致の定理）
+- 04-analysis/02-complex-analysis/03-global/07-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：6 件に参照を追加（一致の定理・シュワルツの補題・モンテルの定理・開写像定理）
+- 04-analysis/02-complex-analysis/04-riemann-surfaces/05-abel-theorem.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を追加（多様体上のストークスの定理）
+- 04-analysis/02-complex-analysis/04-riemann-surfaces/06-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：2 件に参照を追加（アーベルの定理）
+- 04-analysis/02-complex-analysis/05-several-variables/04-plurisubharmonic.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を追加（平均値の定理）
+- 04-analysis/02-complex-analysis/06-conformal-mapping/03-area-theorem.html ― 2026-12-23 ― 証明中の無参照の引用：4 件に参照を追加（平均値の不等式・フビニの定理（ルベーグ積分）・ルベーグ可測関数のフビニ–トネリ）
+- 04-analysis/02-complex-analysis/06-conformal-mapping/06-extremal-length.html ― 2026-12-23 ― 証明中の無参照の引用：5 件に参照を追加（ヘルダーの不等式・トネリの定理・ボルツァーノ–ワイエルシュトラスの定理）
+- 04-analysis/02-complex-analysis/07-value-distribution/07-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を追加（イェンセンの公式）
+- 04-analysis/03-measure-theory/03-hausdorff-measures/03-hausdorff-lebesgue.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を追加（ツォルンの補題）
+- 04-analysis/03-measure-theory/03-hausdorff-measures/06-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：2 件に参照を追加（コーシー–シュワルツの不等式・ルベーグ可測関数のフビニ–トネリ）
+- 04-analysis/04-ordinary-differential-equations/01-basics/05-dependence.html ― 2026-12-23 ― 証明中の無参照の引用：3 件に参照を追加（グロンウォールの不等式・平均値の不等式）
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/01-stability.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を追加（ケーリー–ハミルトンの定理）
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/04-limit-cycles.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を追加（平均値の定理）
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/05-sturm-liouville.html ― 2026-12-23 ― 証明中の無参照の引用：2 件に参照を追加（コーシー–シュワルツと中線定理）
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/06-eigenfunction-expansion.html ― 2026-12-23 ― 証明中の無参照の引用：2 件に参照を追加（コーシー–シュワルツの不等式）
+- 04-analysis/04-ordinary-differential-equations/03-invariant-manifolds/01-hyperbolic-linear.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を追加（ケーリー–ハミルトンの定理）
+- 04-analysis/04-ordinary-differential-equations/03-invariant-manifolds/02-hartman-grobman-maps.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を追加（平均値の不等式）
+- 04-analysis/04-ordinary-differential-equations/03-invariant-manifolds/03-hartman-grobman-flows.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を追加（平均値の不等式）
+- 04-analysis/04-ordinary-differential-equations/03-invariant-manifolds/04-stable-manifold.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を追加（平均値の不等式）
+- 04-analysis/05-partial-differential-equations/01-classical/03-harmonic-functions.html ― 2026-12-23 ― 証明中の無参照の引用：3 件に参照を追加（微分積分学の基本定理・ルベーグ可測関数のフビニ–トネリ・導関数の符号と単調性）
+- 04-analysis/05-partial-differential-equations/01-classical/05-green-functions.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を追加（ルベーグ可測関数のフビニ–トネリ）
+- 04-analysis/05-partial-differential-equations/01-classical/10-heat-equation.html ― 2026-12-23 ― 証明中の無参照の引用：6 件に参照を追加（優収束定理・ルベーグ可測関数のフビニ–トネリ・平均値の定理）
+- 04-analysis/05-partial-differential-equations/01-classical/11-heat-uniqueness.html ― 2026-12-23 ― 証明中の無参照の引用：2 件に参照を追加（平均値の定理・ルベーグ可測関数のフビニ–トネリ）
+- 04-analysis/05-partial-differential-equations/01-classical/12-heat-regularity.html ― 2026-12-23 ― 証明中の無参照の引用：7 件に参照を追加（微分積分学の基本定理・優収束定理・ルベーグ可測関数のフビニ–トネリ・平均値の定理・平均値の不等式）
+- 04-analysis/05-partial-differential-equations/01-classical/13-wave-equation.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を追加（平均値の定理）
+- 04-analysis/05-partial-differential-equations/01-classical/14-wave-kirchhoff.html ― 2026-12-23 ― 証明中の無参照の引用：3 件に参照を追加（ルベーグ可測関数のフビニ–トネリ・優収束定理）
+- 04-analysis/05-partial-differential-equations/01-classical/15-wave-energy.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を追加（導関数の符号と単調性）
+- 04-analysis/05-partial-differential-equations/01-classical/17-separation.html ― 2026-12-23 ― 証明中の無参照の引用：4 件に参照を追加（ルベーグ可測関数のフビニ–トネリ・コーシー–シュワルツと中線定理・導関数の符号と単調性）
+- 04-analysis/05-partial-differential-equations/01-classical/18-separation-laplace.html ― 2026-12-23 ― 証明中の無参照の引用：3 件に参照を追加（微分積分学の基本定理・コーシー–シュワルツと中線定理・導関数の符号と単調性）
+- 04-analysis/05-partial-differential-equations/01-classical/20-exercises-b.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を追加（ルベーグ可測関数のフビニ–トネリ）
+- 04-analysis/05-partial-differential-equations/02-functional/01-weak-elliptic.html ― 2026-12-23 ― 証明中の無参照の引用：5 件に参照を追加（微分積分学の基本定理・ルベーグ可測関数のフビニ–トネリ・コーシー–シュワルツの不等式・ポアンカレの不等式・エネルギー評価（ガルディングの不等式））
+- 04-analysis/05-partial-differential-equations/02-functional/02-regularity.html ― 2026-12-23 ― 証明中の無参照の引用：7 件に参照を追加（コーシー–シュワルツと中線定理・平均値の定理・ルベーグ可測関数のフビニ–トネリ・コーシー–シュワルツの不等式・ヘルダーの不等式）
+- 04-analysis/05-partial-differential-equations/02-functional/03-regularity-boundary.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を追加（平均値の定理）
+- 04-analysis/05-partial-differential-equations/02-functional/05-maximum-eigen.html ― 2026-12-23 ― 証明中の無参照の引用：2 件に参照を追加（コーシー–シュワルツと中線定理・ポアンカレの不等式）
+- 04-analysis/05-partial-differential-equations/02-functional/06-principal-eigen.html ― 2026-12-23 ― 証明中の無参照の引用：5 件に参照を追加（ルベーグ可測関数のフビニ–トネリ）
+- 04-analysis/05-partial-differential-equations/02-functional/07-parabolic.html ― 2026-12-23 ― 証明中の無参照の引用：6 件に参照を追加（ボレル–カンテリの補題・トネリの定理・リース–フィッシャーの定理・単調収束定理・コーシー–シュワルツと中線定理・ルベーグ可測関数のフビニ–トネリ）
+- 04-analysis/05-partial-differential-equations/02-functional/08-parabolic-semigroup.html ― 2026-12-23 ― 証明中の無参照の引用：3 件に参照を追加（コーシー–シュワルツと中線定理・平均値の定理・エネルギー評価（ガルディングの不等式））
+- 04-analysis/05-partial-differential-equations/02-functional/09-hyperbolic.html ― 2026-12-23 ― 証明中の無参照の引用：2 件に参照を追加（ルベーグ可測関数のフビニ–トネリ）
+- 04-analysis/05-partial-differential-equations/02-functional/10-hyperbolic-propagation.html ― 2026-12-23 ― 証明中の無参照の引用：3 件に参照を追加（テイラーの定理（ラグランジュの剰余項）・コーシー–シュワルツの不等式・ダランベールの公式）
+- 04-analysis/05-partial-differential-equations/02-functional/11-comparison.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を追加（ラックス–ミルグラムの定理）
+- 04-analysis/05-partial-differential-equations/02-functional/12-well-posedness.html ― 2026-12-23 ― 証明中の無参照の引用：2 件に参照を追加（導関数の符号と単調性・コーシー–シュワルツと中線定理）
+- 04-analysis/05-partial-differential-equations/03-conservation-laws/02-entropy-conditions.html ― 2026-12-23 ― 証明中の無参照の引用：2 件に参照を追加（平均値の定理・コーシー–シュワルツと中線定理）
+- 04-analysis/05-partial-differential-equations/03-conservation-laws/04-lax-oleinik.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を追加（ルベーグ可測関数のフビニ–トネリ）
+- 04-analysis/05-partial-differential-equations/03-conservation-laws/05-kruzhkov.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を追加（ルベーグ可測関数のフビニ–トネリ）
+- 04-analysis/05-partial-differential-equations/05-de-giorgi-nash-moser/01-subsolutions.html ― 2026-12-23 ― 証明中の無参照の引用：4 件に参照を追加（コーシー–シュワルツと中線定理・ルベーグ可測関数のフビニ–トネリ）
+- 04-analysis/05-partial-differential-equations/05-de-giorgi-nash-moser/02-local-boundedness.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を追加（マルコフの不等式と零集合）
+- 04-analysis/05-partial-differential-equations/05-de-giorgi-nash-moser/03-holder.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を追加（ルベーグ可測関数のフビニ–トネリ）
+- 04-analysis/05-partial-differential-equations/05-de-giorgi-nash-moser/07-hilbert19.html ― 2026-12-23 ― 証明中の無参照の引用：3 件に参照を追加（コーシー–シュワルツと中線定理・コーシー–シュワルツの不等式・平均値の不等式）。「ミンコフスキーの不等式」をベクトル値積分の三角不等式とその短い証明に置き換え
+- 04-analysis/05-partial-differential-equations/05-de-giorgi-nash-moser/08-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を追加（導関数の符号と単調性）
+- 04-analysis/05-partial-differential-equations/07-obstacle-problem/01-projection.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を追加（コーシー–シュワルツと中線定理）
+- 04-analysis/05-partial-differential-equations/07-obstacle-problem/02-stampacchia.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を追加（コーシー–シュワルツと中線定理）
+- 04-analysis/05-partial-differential-equations/07-obstacle-problem/04-penalty.html ― 2026-12-23 ― 証明中の無参照の引用：2 件に参照を追加（コーシー–シュワルツと中線定理）
+- 04-analysis/05-partial-differential-equations/07-obstacle-problem/05-lewy-stampacchia.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を追加（コーシー–シュワルツと中線定理）
+- 04-analysis/06-harmonic-analysis/01-fourier-series/01-coefficients-convolution.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（meas:holder）
+- 04-analysis/06-harmonic-analysis/01-fourier-series/03-pointwise.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（calc:mean-value-theorem）
+- 04-analysis/06-harmonic-analysis/01-fourier-series/05-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（meas:holder）
+- 04-analysis/06-harmonic-analysis/02-fourier-transform/01-l1-transform.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（meas:holder）
+- 04-analysis/06-harmonic-analysis/02-fourier-transform/02-inversion-plancherel.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（meas:holder）
+- 04-analysis/06-harmonic-analysis/02-fourier-transform/03-schwartz-distributions.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（meas:holder）、短い正当化をその場に追加 1 件
+- 04-analysis/06-harmonic-analysis/02-fourier-transform/05-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 3 件（meas:holder×3）、短い正当化をその場に追加 1 件
+- 04-analysis/06-harmonic-analysis/03-real-variable/01-interpolation.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 3 件（meas:holder×2、meas:fubini-lebesgue）
+- 04-analysis/06-harmonic-analysis/03-real-variable/02-maximal-functions.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 2 件（meas:holder×2）
+- 04-analysis/06-harmonic-analysis/03-real-variable/03-poisson-fejer.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 2 件（meas:holder×2）
+- 04-analysis/06-harmonic-analysis/03-real-variable/04-hilbert-transform.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 6 件（calc:mean-value-theorem、meas:holder×2、meas:fubini、four:plancherel、meas:fubini-lebesgue）
+- 04-analysis/06-harmonic-analysis/03-real-variable/05-conjugate-function.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（meas:holder）
+- 04-analysis/06-harmonic-analysis/03-real-variable/06-singular-integrals.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 3 件（meas:fubini-lebesgue、meas:holder、meas:fubini）
+- 04-analysis/06-harmonic-analysis/03-real-variable/07-multipliers-lp.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 12 件（meas:holder×6、meas:fubini-lebesgue×3、four:plancherel、meas:minkowski×2）、短い正当化をその場に追加 2 件
+- 04-analysis/06-harmonic-analysis/03-real-variable/08-fractional-integration.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 3 件（meas:fubini-lebesgue×2、meas:holder）
+- 04-analysis/06-harmonic-analysis/03-real-variable/09-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 2 件（meas:holder、calc:mean-value-theorem）
+- 04-analysis/06-harmonic-analysis/03-real-variable/10-maximal-singular-integrals.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 2 件（four:layer-cake、meas:holder）
+- 04-analysis/06-harmonic-analysis/03-real-variable/11-multiplier-structure.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 10 件（meas:fubini-lebesgue×2、meas:holder×3、meas:fatou×2、meas:tonelli、meas:fubini、meas:minkowski）
+- 04-analysis/06-harmonic-analysis/03-real-variable/12-g-function.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 9 件（meas:holder×4、meas:fubini-lebesgue×5）
+- 04-analysis/06-harmonic-analysis/03-real-variable/13-power-weights.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 2 件（meas:fubini-lebesgue、meas:holder）
+- 04-analysis/06-harmonic-analysis/04-groups/01-radon-measures.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（meas:minkowski）
+- 04-analysis/06-harmonic-analysis/04-groups/08-inversion-plancherel.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 3 件（meas:markov×2、meas:holder）
+- 04-analysis/06-harmonic-analysis/04-groups/10-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 2 件（meas:fubini、meas:holder）
+- 04-analysis/06-harmonic-analysis/04-groups/14-unitary-complements.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 2 件（four:ur-gns、set:zorn）、短い正当化をその場に追加 1 件
+- 04-analysis/06-harmonic-analysis/04-groups/15-dual-complements.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（meas:holder）、短い正当化をその場に追加 1 件
+- 04-analysis/06-harmonic-analysis/05-interpolation-hardy/01-rearrangement-lorentz.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 5 件（meas:fubini-lebesgue×2、meas:holder×2、meas:minkowski）
+- 04-analysis/06-harmonic-analysis/05-interpolation-hardy/02-real-interpolation.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（meas:minkowski）
+- 04-analysis/06-harmonic-analysis/05-interpolation-hardy/03-marcinkiewicz-general.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（meas:tonelli）
+- 04-analysis/06-harmonic-analysis/05-interpolation-hardy/04-complex-interpolation.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（meas:holder）
+- 04-analysis/06-harmonic-analysis/05-interpolation-hardy/05-bessel-complex-interpolation.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 2 件（calc:taylor-integral、meas:holder）
+- 04-analysis/06-harmonic-analysis/05-interpolation-hardy/06-bmo.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 3 件（meas:fubini-lebesgue、meas:holder×2）
+- 04-analysis/06-harmonic-analysis/05-interpolation-hardy/07-hardy-h1.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 2 件（fa:cauchy-schwarz、meas:holder）
+- 04-analysis/06-harmonic-analysis/05-interpolation-hardy/08-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（meas:holder）
+- 04-analysis/06-harmonic-analysis/06-weights/01-ap-classes.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（meas:holder）
+- 04-analysis/06-harmonic-analysis/06-weights/02-muckenhoupt.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 3 件（four:layer-cake、meas:fubini-lebesgue、meas:holder）
+- 04-analysis/06-harmonic-analysis/06-weights/04-a-infinity.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 0 件（）、短い正当化をその場に追加 3 件
+- 04-analysis/06-harmonic-analysis/06-weights/05-singular-integrals.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 2 件（four:layer-cake、meas:holder）
+- 04-analysis/06-harmonic-analysis/06-weights/06-extrapolation.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 3 件（meas:holder×3）
+- 04-analysis/06-harmonic-analysis/06-weights/07-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（four:wt-reverse-holder）
+- 04-analysis/07-functional-analysis/01-banach-hilbert/01-normed-spaces.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（top:heine-borel）
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/01-distributions.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（calc:mean-value-theorem）、短い正当化をその場に追加 2 件
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/02-sobolev-spaces.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 3 件（meas:minkowski、meas:holder×2）
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/03-extension-trace.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（calc:mean-value-theorem）
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/04-embeddings.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（meas:holder）
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/05-compactness.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（meas:holder）
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/06-lax-milgram.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（meas:holder）
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/07-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 2 件（fa:cauchy-schwarz、meas:holder）
+- 04-analysis/07-functional-analysis/04-spectral-theory/04-unbounded-spectral.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（meas:fatou）
+- 04-analysis/07-functional-analysis/04-spectral-theory/06-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 2 件（fa:bessel、calc:mean-value-theorem）
+- 04-analysis/07-functional-analysis/05-locally-convex/06-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 4 件（calc:interval-theorems×3、calc:mean-value-theorem）
+- 04-analysis/07-functional-analysis/06-operator-algebras/02-cstar-algebras.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（fa:spectral-radius）
+- 04-analysis/07-functional-analysis/07-fredholm/04-toeplitz.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（calc:interval-theorems）
+- 04-analysis/07-functional-analysis/07-fredholm/06-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（meas:holder）
+- 04-analysis/07-functional-analysis/08-degree-theory/01-smooth-degree.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 2 件（top:intermediate-value、calc:interval-theorems）
+- 04-analysis/07-functional-analysis/08-degree-theory/07-leray-schauder-principle.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 2 件（calc:mean-value-theorem、fa:poincare-inequality）
+- 04-analysis/07-functional-analysis/09-extreme-points/03-banach-stone.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（top:urysohn-lemma）
+- 04-analysis/07-functional-analysis/09-extreme-points/08-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（fa:cauchy-schwarz）
+- 04-analysis/08-probability/01-foundations/04-convergence.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 2 件（prb:basic-inequalities×2）
+- 04-analysis/08-probability/02-martingales/03-convergence-theorems.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（meas:fatou）
+- 04-analysis/08-probability/02-martingales/04-applications.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 2 件（calc:mean-value-theorem、calc:interval-theorems）
+- 04-analysis/08-probability/02-martingales/05-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 2 件（meas:minkowski、meas:holder）
+- 04-analysis/08-probability/03-processes/03-brownian-motion.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 2 件（fa:bessel、prb:basic-inequalities）
+- 04-analysis/08-probability/03-processes/04-strong-markov.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（calc:interval-theorems）
+- 04-analysis/08-probability/04-stochastic-calculus/01-continuous-martingales.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（prb:doob-continuous）
+- 04-analysis/08-probability/04-stochastic-calculus/02-ito-integral.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 2 件（meas:fubini×2）
+- 04-analysis/08-probability/04-stochastic-calculus/03-ito-formula.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（meas:fatou）
+- 04-analysis/08-probability/04-stochastic-calculus/04-sde.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 4 件（prb:doob-continuous、meas:fubini、prb:basic-inequalities、meas:fatou）
+- 04-analysis/08-probability/05-large-deviations/01-cramer.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 3 件（top:heine-borel、calc:mean-value-theorem、calc:interval-theorems）
+- 04-analysis/08-probability/05-large-deviations/04-cramer-multidim.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 2 件（prb:basic-inequalities、top:heine-borel）
+- 04-analysis/08-probability/06-mixing-times/06-cutoff.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（prb:basic-inequalities）
+- 04-analysis/08-probability/08-weak-convergence/01-weak-convergence.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（prb:change-of-variables）
+- 04-analysis/08-probability/08-weak-convergence/02-prokhorov.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（meas:caratheodory）
+- 04-analysis/08-probability/08-weak-convergence/06-donsker.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（prb:basic-inequalities）
+- 04-analysis/08-probability/08-weak-convergence/07-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 2 件（prb:basic-inequalities×2）
+- 04-analysis/08-probability/09-random-matrices/01-wigner-matrices.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 3 件（fa:cauchy-schwarz×2、prb:basic-inequalities）
+- 04-analysis/08-probability/09-random-matrices/04-stieltjes.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（meas:fubini）
+- 04-analysis/08-probability/09-random-matrices/05-truncation.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 2 件（fa:cauchy-schwarz、prb:basic-inequalities）
+- 04-analysis/08-probability/09-random-matrices/06-largest-eigenvalue.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（prb:basic-inequalities）
+- 04-analysis/08-probability/09-random-matrices/07-gue.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（meas:fubini）、短い正当化をその場に追加 1 件
+- 04-analysis/08-probability/09-random-matrices/08-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 2 件（meas:fatou、prb:basic-inequalities）
+- 04-analysis/08-probability/10-branching-processes/01-galton-watson-trees.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（calc:mean-value-theorem）
+- 04-analysis/08-probability/10-branching-processes/05-critical-processes.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 2 件（meas:fubini-lebesgue、calc:mean-value-theorem）
+- 04-analysis/08-probability/11-queueing-theory/04-lindley.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（meas:fubini）
+- 04-analysis/08-probability/11-queueing-theory/05-mg1.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 3 件（meas:fubini×2、meas:tonelli）
+- 04-analysis/08-probability/11-queueing-theory/07-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（meas:fubini）
+- 04-analysis/09-global-analysis/01-integration-sobolev/02-divergence-green.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（meas:fubini-lebesgue）
+- 04-analysis/09-global-analysis/01-integration-sobolev/03-sobolev-manifolds.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（fa:cauchy-schwarz）、短い正当化をその場に追加 1 件
+- 04-analysis/09-global-analysis/01-integration-sobolev/07-poincare-torus.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 4 件（meas:minkowski、calc:mean-value-theorem、meas:holder、calc:uniform-limit-theorems）
+- 04-analysis/09-global-analysis/01-integration-sobolev/08-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 3 件（meas:fubini-lebesgue、meas:minkowski×2）
+- 04-analysis/09-global-analysis/01-integration-sobolev/09-fractional-sobolev.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 2 件（calc:mean-value-theorem、four:plancherel）
+- 04-analysis/09-global-analysis/01-integration-sobolev/10-bilipschitz-sobolev.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 3 件（calc:mean-value-theorem、fa:cauchy-schwarz×2）
+- 04-analysis/09-global-analysis/02-elliptic-hodge/03-frozen-coefficients.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 2 件（meas:holder、calc:mean-value-inequality）
+- 04-analysis/09-global-analysis/02-elliptic-hodge/06-spectral-theory.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（fa:cauchy-schwarz）
+- 04-analysis/09-global-analysis/02-elliptic-hodge/08-hodge-theorem.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（fa:cauchy-schwarz）
+- 04-analysis/09-global-analysis/02-elliptic-hodge/10-heat-semigroup.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（calc:mean-value-theorem）
+- 04-analysis/09-global-analysis/02-elliptic-hodge/13-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（meas:holder）
+- 04-analysis/09-global-analysis/02-elliptic-hodge/14-cube-minimax.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 2 件（meas:fubini-lebesgue×2）
+- 04-analysis/09-global-analysis/02-elliptic-hodge/16-heat-trace-tauberian.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（meas:tonelli）
+- 04-analysis/09-global-analysis/02-elliptic-hodge/17-spherical-harmonics-higher.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 3 件（meas:fubini-lebesgue×3）
+- 04-analysis/09-global-analysis/02-elliptic-hodge/18-bochner.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（fa:cauchy-schwarz）
+- 04-analysis/09-global-analysis/02-elliptic-hodge/20-spectral-interpolation.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（meas:holder）
+- 04-analysis/09-global-analysis/03-boundary-sobolev/01-half-space.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 3 件（meas:fubini-lebesgue×2、meas:minkowski）
+- 04-analysis/09-global-analysis/03-boundary-sobolev/02-boundary-sobolev.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（meas:holder）
+- 04-analysis/09-global-analysis/03-boundary-sobolev/03-trace.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 3 件（meas:young-inequality、meas:fubini-lebesgue、meas:holder）
+- 04-analysis/09-global-analysis/03-boundary-sobolev/04-negative-duality.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（meas:holder）
+- 04-analysis/09-global-analysis/03-boundary-sobolev/05-dirichlet.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（gl:dp-poincare）
+- 04-analysis/09-global-analysis/03-boundary-sobolev/06-complete.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 2 件（calc:mean-value-theorem、meas:holder）
+- 04-analysis/09-global-analysis/03-boundary-sobolev/07-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 2 件（fa:gauss-green-c1、meas:holder）
+- 04-analysis/10-dynamical-systems/01-ergodic-theory/06-unique-ergodicity.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 3 件（meas:fubini-lebesgue×3）
+- 04-analysis/10-dynamical-systems/03-topological-dynamics/08-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（dyn:horseshoe-lemma）
+- 04-analysis/11-calculus-of-variations/01-classical/03-constraints.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（calc:interval-theorems）
+- 04-analysis/11-calculus-of-variations/01-classical/04-second-variation.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 0 件（）、短い正当化をその場に追加 1 件
+- 04-analysis/11-calculus-of-variations/01-classical/05-jacobi.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（calc:interval-theorems）
+- 04-analysis/11-calculus-of-variations/01-classical/07-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（calc:interval-theorems）
+- 04-analysis/11-calculus-of-variations/02-direct-method/03-weak-lsc.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 3 件（meas:minkowski、meas:holder、fa:hahn-banach-normed）
+- 04-analysis/11-calculus-of-variations/02-direct-method/04-direct-method.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 6 件（meas:holder×2、meas:minkowski、fa:poincare-inequality×2、calc:mean-value-theorem）
+- 04-analysis/11-calculus-of-variations/03-gamma-convergence/03-relaxation.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 1 件（meas:holder）
+- 04-analysis/11-calculus-of-variations/03-gamma-convergence/04-homogenization.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 2 件（meas:fubini-lebesgue×2）
+- 04-analysis/11-calculus-of-variations/03-gamma-convergence/05-discrete.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 3 件（meas:holder、meas:fubini-lebesgue、calc:mean-value-theorem）
+- 04-analysis/11-calculus-of-variations/03-gamma-convergence/06-modica-mortola.html ― 2026-12-23 ― 証明中の無参照の引用：参照を追加 2 件（calc:mean-value-theorem、calc:interval-theorems）
+- 05-geometry-topology/01-general-topology/03-function-spaces/03-ascoli.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/01-general-topology/03-function-spaces/05-ascoli-general.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/01-general-topology/04-properties/03-tychonoff.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/01-general-topology/04-properties/06-urysohn-tietze.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/01-general-topology/05-advanced-properties/04-quotient-products.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/01-general-topology/05-advanced-properties/05-countable-compactness.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/01-general-topology/06-metric-spaces/06-nagata-smirnov.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/02-algebraic-topology/01-homotopy/01-fundamental-group.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/02-algebraic-topology/01-homotopy/03-van-kampen.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/02-algebraic-topology/01-homotopy/06-hurewicz-whitehead.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/02-algebraic-topology/02-homology/07-cw-topology.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/02-algebraic-topology/03-cohomology/05-orientation.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/02-algebraic-topology/03-cohomology/06-poincare-duality.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/02-algebraic-topology/06-cohomology-operations/01-eilenberg-maclane.html ― 2026-12-23 ― 証明中の無参照の引用：2 件に参照を補った
+- 05-geometry-topology/02-algebraic-topology/09-rational-homotopy/03-eilenberg-maclane.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/02-algebraic-topology/10-fixed-point-theory/04-applications.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/03-algebraic-geometry/01-varieties/06-nonsingular.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った（原始多項式にする手順を補ってガウスの補題の帰結を参照）
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/03-properties.html ― 2026-12-23 ― 証明中の無参照の引用：2 件に参照を補った
+- 05-geometry-topology/03-algebraic-geometry/03-morphisms-differentials/05-smooth-etale.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/03-algebraic-geometry/03-morphisms-differentials/07-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った（後の系列の証明は \see で案内）
+- 05-geometry-topology/03-algebraic-geometry/06-function-fields/04-riemann.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/03-algebraic-geometry/06-function-fields/06-riemann-roch.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/05-plane-graphs.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/05-tangent-bundle.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/06-flows-lie-derivative.html ― 2026-12-23 ― 証明中の無参照の引用：2 件に参照を補った
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/10-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：2 件に参照を補った
+- 05-geometry-topology/04-manifolds/04-de-rham/01-de-rham-theorem.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/04-manifolds/05-transversality/04-mod2-degree.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/04-manifolds/05-transversality/07-poincare-hopf.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/04-manifolds/06-morse-theory/04-morse-inequalities.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/05-differential-geometry/01-curves/01-curves-frenet.html ― 2026-12-23 ― 証明中の無参照の引用：6 件に参照を補った
+- 05-geometry-topology/05-differential-geometry/01-curves/02-plane-curves-global.html ― 2026-12-23 ― 証明中の無参照の引用：5 件に参照を補った
+- 05-geometry-topology/05-differential-geometry/01-curves/03-total-curvature-fenchel.html ― 2026-12-23 ― 証明中の無参照の引用：2 件に参照を補った
+- 05-geometry-topology/05-differential-geometry/02-surfaces/01-regular-surfaces.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/05-differential-geometry/02-surfaces/03-theorema-egregium.html ― 2026-12-23 ― 証明中の無参照の引用：2 件に参照を補った
+- 05-geometry-topology/05-differential-geometry/02-surfaces/05-gauss-bonnet-local.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/05-differential-geometry/02-surfaces/06-gauss-bonnet-global.html ― 2026-12-23 ― 証明中の無参照の引用：2 件に参照を補った
+- 05-geometry-topology/05-differential-geometry/03-riemannian/04-curvature.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/05-differential-geometry/03-riemannian/05-geodesics.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/05-differential-geometry/03-riemannian/08-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/05-differential-geometry/04-symplectic/02-symplectic-manifolds.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/05-differential-geometry/04-symplectic/03-darboux.html ― 2026-12-23 ― 証明中の無参照の引用：2 件に参照を補った
+- 05-geometry-topology/05-differential-geometry/04-symplectic/05-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/05-differential-geometry/05-comparison-geometry/01-jacobi-fields.html ― 2026-12-23 ― 証明中の無参照の引用：2 件に参照を補った（うち 1 件はコーシー–シュワルツを使わない直接の計算に置き換え）
+- 05-geometry-topology/05-differential-geometry/05-comparison-geometry/03-bonnet-myers.html ― 2026-12-23 ― 証明中の無参照の引用：2 件に参照を補った
+- 05-geometry-topology/05-differential-geometry/05-comparison-geometry/05-rauch.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/05-differential-geometry/05-comparison-geometry/06-synge.html ― 2026-12-23 ― 証明中の無参照の引用：2 件に参照を補った
+- 05-geometry-topology/05-differential-geometry/05-comparison-geometry/07-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/05-differential-geometry/06-connections-chern-weil/05-gauss-bonnet.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/05-differential-geometry/06-connections-chern-weil/07-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/05-differential-geometry/07-symmetric-spaces/05-compact-examples.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/05-differential-geometry/07-symmetric-spaces/06-duality.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/05-differential-geometry/08-minimal-surfaces/02-isothermal.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/05-differential-geometry/08-minimal-surfaces/06-maximum-principle.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/05-differential-geometry/08-minimal-surfaces/07-bernstein.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/05-differential-geometry/08-minimal-surfaces/08-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/05-differential-geometry/09-hyperbolic-plane/01-models.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/05-differential-geometry/09-hyperbolic-plane/03-triangles.html ― 2026-12-23 ― 証明中の無参照の引用：2 件に参照を補った
+- 05-geometry-topology/05-differential-geometry/09-hyperbolic-plane/08-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：2 件に参照を補った（うち 1 件は相加相乗平均の不等式をその場で示した）
+- 05-geometry-topology/06-lie-groups/02-lie-groups/06-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った（ベクトル三重積の公式をその場で示した）
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/02-tori.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/07-low-dimensional-topology/01-knots/02-colorings-linking.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/07-low-dimensional-topology/01-knots/03-knot-group.html ― 2026-12-23 ― 証明中の無参照の引用：3 件に参照を補った
+- 05-geometry-topology/07-low-dimensional-topology/01-knots/04-alexander.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 05-geometry-topology/07-low-dimensional-topology/02-three-manifolds/06-poincare-sphere.html ― 2026-12-23 ― 証明中の無参照の引用：1 件に参照を補った
+- 02-algebra/01-linear-algebra/02-determinants/04-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：コーシー–ビネの公式・小行列式と階数）
+- 02-algebra/01-linear-algebra/05-multilinear/03-applications.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：トネリの定理）
+- 02-algebra/02-group-theory/01-groups/02-order-cyclic.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：位数と冪が単位元になる指数・最大公約数の性質とユークリッドの補題）
+- 02-algebra/02-group-theory/01-groups/07-extensions.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：シューア–ツァッセンハウスの定理（可換な場合）・シローの定理（存在））
+- 02-algebra/02-group-theory/02-group-actions/02-class-equation.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 2 件（行内の参照：正規化群と中心化群は安定化群・軌道と安定化群の関係・ラグランジュの定理・巡回群の分類・積集合の位数・内部直積）
+- 02-algebra/02-group-theory/03-sylow/02-sylow-applications.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 7 件（行内の参照：ラグランジュの定理・シローの定理（個数）・単純群は交代群に入る）
+- 02-algebra/02-group-theory/03-sylow/03-jordan-holder.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：素因数分解の一意性・ジョルダン–ヘルダーの定理）
+- 02-algebra/02-group-theory/04-finite-abelian/01-structure.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：ラグランジュの定理）
+- 02-algebra/02-group-theory/05-infinite-abelian/03-torsion-free.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：シュペッカーの定理）
+- 02-algebra/02-group-theory/05-infinite-abelian/04-pure-bounded.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：ツォルンの補題）
+- 02-algebra/02-group-theory/09-geometric-group-theory/01-cayley-quasi-isometry.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：中間値の定理）
+- 02-algebra/03-commutative-algebra/01-basics/03-prime-maximal.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：ウリゾーンの補題・極大イデアルの存在（クルル））
+- 02-algebra/03-commutative-algebra/01-basics/09-gcd-bezout.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 2 件（行内の参照：GCD 整域の性質・ガウスの補題（GCD 整域））
+- 02-algebra/03-commutative-algebra/02-localization-noetherian/03-primary-decomposition.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：コーシーの定理・ラグランジュの定理）
+- 02-algebra/03-commutative-algebra/03-integral-valuation/02-nullstellensatz.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 2 件（行内の参照：ザリスキの補題・整閉包と推移律）
+- 02-algebra/03-commutative-algebra/03-integral-valuation/04-integral-closure-finiteness.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：ツォルンの補題）
+- 02-algebra/03-commutative-algebra/05-dedekind-domains/02-krull-akizuki-normality.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：蛇の補題・長さの基本性質（ジョルダン＝ヘルダー））
+- 02-algebra/03-commutative-algebra/06-regular-homological/02-depth.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 2 件（行内の参照：中山の補題・随伴素イデアルの存在）
+- 02-algebra/03-commutative-algebra/06-regular-homological/04-koszul-depth.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：中山の補題）
+- 02-algebra/03-commutative-algebra/06-regular-homological/06-serre-regularity.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 2 件（行内の参照：中山の補題）
+- 02-algebra/03-commutative-algebra/06-regular-homological/08-gorenstein.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 2 件（行内の参照：大域次元と巡回加群（アウスランダー）・ベールの判定法・入射次元と Ext(k,-)・中山の補題・Ext と局所化）
+- 02-algebra/03-commutative-algebra/06-regular-homological/09-operations-invariance.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：ツォルンの補題・局所化と台・中山の補題）
+- 02-algebra/03-commutative-algebra/08-local-cohomology/02-torsion-injectives.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：ベールの判定法）
+- 02-algebra/04-associative-rings/01-module-theory/01-modules.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：ヘッセンベルクの定理・シュレーダー＝ベルンシュタインの定理）
+- 02-algebra/04-associative-rings/02-noncommutative-rings/01-noncommutative-rings.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：ラグランジュの定理）
+- 02-algebra/04-associative-rings/02-noncommutative-rings/02-semisimple-modules.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 3 件（行内の参照：ツォルンの補題・シューアの補題）
+- 02-algebra/04-associative-rings/02-noncommutative-rings/03-wedderburn-artin.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 2 件（行内の参照：Hom と直和・直積・シューアの補題・自己準同型環と反対環・列ベクトル加群・単純加群の特徴付け）
+- 02-algebra/04-associative-rings/03-central-simple-algebras/02-skolem-noether.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：シューアの補題・自己準同型環と反対環）
+- 02-algebra/04-associative-rings/04-morita-quivers/08-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：★★ 標準：階数による重複度の公式）
+- 02-algebra/05-field-theory/01-extensions/01-degree.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：有理根定理・塔の公式）
+- 02-algebra/05-field-theory/01-extensions/02-algebraic-extensions.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 3 件（行内の参照：有限次拡大と代数拡大・塔の公式・合成体の次数）
+- 02-algebra/05-field-theory/01-extensions/03-splitting-fields.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 2 件（行内の参照：根の添加（クロネッカー）・因数定理と根の個数・塔の公式）
+- 02-algebra/05-field-theory/01-extensions/06-separable.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 4 件（行内の参照：塔の公式・ラグランジュの定理の系・完全体上の分離性）
+- 02-algebra/05-field-theory/01-extensions/07-finite-fields.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：ラグランジュの定理の系・因数定理と根の個数）
+- 02-algebra/05-field-theory/02-galois-theory/01-artin.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 2 件（行内の参照：アルティンの定理・塔の公式）
+- 02-algebra/05-field-theory/02-galois-theory/02-fundamental-theorem.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：塔の公式・ラグランジュの定理）
+- 02-algebra/05-field-theory/02-galois-theory/03-cyclotomic.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：原始多項式による割り算）
+- 02-algebra/05-field-theory/04-transcendental-extensions/02-separably-generated.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：既約性の比較・分離性の判定）
+- 02-algebra/07-lie-algebras/01-structure/07-root-decomposition.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：ワイルの完全可約性定理・有限次元表現のウェイト）
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/08-p-adic.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 3 件（行内の参照：ヘンゼルの補題・整数環の完備化と局所体）
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/02-extensions.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：アイゼンシュタインの判定法・基本等式）
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/03-unramified-ramified.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：不分岐拡大の構造・ヘンゼルの補題の系）
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/04-ramification-groups.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：ヒルベルトの公式（完全分岐の場合））
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/06-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：ヒルベルト記号の明示公式（奇素数）・ハッセ–ミンコフスキーの定理）
+- 03-number-theory/01-algebraic-number-theory/04-cyclotomic-fields/06-kummer-criterion.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：コーシーの定理・固有空間分解・エルブランの定理・反射定理（円分体の場合））
+- 03-number-theory/01-algebraic-number-theory/04-cyclotomic-fields/07-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：エルブランの定理・反射定理（円分体の場合）・クンマーの判定法の逆と固有空間の精密化）
+- 03-number-theory/02-elementary-number-theory/01-congruences/01-divisibility.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：最大公約数の性質とユークリッドの補題）
+- 03-number-theory/02-elementary-number-theory/01-congruences/02-congruences.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：ウィルソンの定理）
+- 03-number-theory/02-elementary-number-theory/04-continued-fractions/02-quadratic-irrationals.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：ラグランジュの定理（循環連分数））、その場で証明 1 件（中間値の定理を因数分解による符号の議論に置き換え）
+- 03-number-theory/02-elementary-number-theory/05-diophantine-approximation/04-hermite-e.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：ライプニッツ則と重根）
+- 03-number-theory/02-elementary-number-theory/06-finite-field-equations/02-character-sums.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：ラグランジュの定理の系）
+- 03-number-theory/03-analytic-number-theory/01-zeta-l-functions/03-functional-equation.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：ゼータ関数の特殊値）
+- 03-number-theory/03-analytic-number-theory/01-zeta-l-functions/04-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：オイラー積・相補公式・一致の定理）
+- 03-number-theory/03-analytic-number-theory/02-prime-number-theorem/01-chebyshev.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：ルジャンドルの公式と中心二項係数）
+- 03-number-theory/03-analytic-number-theory/04-sieve-methods/03-selberg-sieve.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：コーシー–シュワルツの不等式）
+- 03-number-theory/03-analytic-number-theory/04-sieve-methods/06-arithmetic-large-sieve.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：コーシー–シュワルツの不等式）
+- 03-number-theory/04-quadratic-forms/01-rational-forms/05-hasse-minkowski.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：有限体上の 3 変数の 2 次形式・ヘンゼルの補題）
+- 03-number-theory/04-quadratic-forms/02-unimodular-lattices/02-indefinite-lattices.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：局所大域原理の帰結・$p$ 進体上の形式が $0$ を表す条件・ハッセ–ミンコフスキーの定理）
+- 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/05-theta-functions.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：フビニの定理（ルベーグ積分））
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/02-group-law.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 2 件（行内の参照：加法の公式）
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/04-heights-descent.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：加法の公式）
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/06-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：加法の公式）
+- 06-applied-mathematics/02-mathematical-physics/01-classical-mechanics/04-noether.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 2 件（行内の参照：ネーターの定理）
+- 06-applied-mathematics/02-mathematical-physics/01-classical-mechanics/06-small-oscillations.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：ポアソン括弧と時間発展・区間の上の連続関数の基本定理）
+- 06-applied-mathematics/02-mathematical-physics/01-classical-mechanics/07-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：行列の指数関数・区間の上の連続関数の基本定理）
+- 06-applied-mathematics/02-mathematical-physics/02-electromagnetism/03-magnetostatics.html ― 2026-12-23 ― 証明中の無参照の引用：その場で証明 1 件（外積の公式を成分計算で示す）
+- 06-applied-mathematics/02-mathematical-physics/02-electromagnetism/04-potentials-gauge.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：ベクトル恒等式）
+- 06-applied-mathematics/02-mathematical-physics/02-electromagnetism/05-em-waves.html ― 2026-12-23 ― 証明中の無参照の引用：その場で証明 1 件（外積の公式を成分計算で示す）
+- 06-applied-mathematics/02-mathematical-physics/02-electromagnetism/07-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：その場で証明 1 件（外積の公式を成分計算で示す）
+- 06-applied-mathematics/02-mathematical-physics/03-relativity/01-special-relativity-axioms.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 3 件（行内の参照：部分空間・補空間・次元公式・コーシー–シュワルツの不等式・順時的ローレンツ群）
+- 06-applied-mathematics/02-mathematical-physics/03-relativity/02-kinematics.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：順時的ローレンツ群・コーシー–シュワルツの不等式）
+- 06-applied-mathematics/02-mathematical-physics/03-relativity/03-dynamics.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 2 件（行内の参照：テイラーの定理（ラグランジュの剰余項）・コーシー–シュワルツの不等式）
+- 06-applied-mathematics/02-mathematical-physics/03-relativity/04-lorentzian-geometry.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：余因子行列と可逆性・接続・ねじれ）
+- 06-applied-mathematics/02-mathematical-physics/04-quantum-mechanics/01-axioms.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 2 件（行内の参照：スペクトル測度の基本性質・ヘルダーの不等式・平均値の定理）
+- 06-applied-mathematics/02-mathematical-physics/04-quantum-mechanics/03-harmonic-oscillator.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：ヘルダーの不等式）
+- 06-applied-mathematics/02-mathematical-physics/04-quantum-mechanics/06-bell.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：コーシー–シュワルツの不等式）
+- 06-applied-mathematics/02-mathematical-physics/05-statistical-mechanics/01-ensembles.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：区間の上の連続関数の基本定理）
+- 06-applied-mathematics/03-statistics/01-estimation/01-sampling.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：トネリの定理）
+- 06-applied-mathematics/03-statistics/01-estimation/03-efficiency.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：コーシー–シュワルツと中線定理・スコアの平均と情報量の加法性）
+- 06-applied-mathematics/03-statistics/02-testing/01-framework.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：区間の上の連続関数の基本定理）
+- 06-applied-mathematics/03-statistics/02-testing/04-likelihood-ratio-chi-square.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：テイラーの定理（ラグランジュの剰余項）・平均値の定理）
+- 06-applied-mathematics/03-statistics/02-testing/06-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：テイラーの定理（ラグランジュの剰余項）・法則収束する列は確率有界）
+- 06-applied-mathematics/03-statistics/04-bayes/01-bayes-theorem.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：トネリの定理）
+- 06-applied-mathematics/03-statistics/04-bayes/04-mcmc.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：マルコフ・チェビシェフ・イェンセンの不等式）
+- 06-applied-mathematics/03-statistics/06-asymptotic-statistics/03-m-normality.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：リンデベルグの中心極限定理）
+- 06-applied-mathematics/03-statistics/06-asymptotic-statistics/05-le-cam.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：マルコフ・チェビシェフ・イェンセンの不等式）
+- 06-applied-mathematics/03-statistics/07-mcmc/04-gibbs-sampler.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 2 件（行内の参照：トネリの定理・積測度・像測度の積分）
+- 06-applied-mathematics/03-statistics/07-mcmc/08-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：トネリの定理）
+- 06-applied-mathematics/04-mathematical-economics/02-market-failures/03-monopoly-oligopoly.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 2 件（行内の参照：平均値の定理・独占の生産量と価格）
+- 06-applied-mathematics/04-mathematical-economics/03-economic-systems/02-redistribution.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 2 件（行内の参照：平均値の定理）
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/01-money-definition.html ― 2026-12-23 ― 証明中の無参照の引用：その場で証明 1 件（全確率の公式の内容を明示）
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/04-quantity-inflation.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：区間の上の連続関数の基本定理）
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/08-solow.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：平均値の定理）
+- 06-applied-mathematics/04-mathematical-economics/06-derivative-pricing/05-greeks-pde.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 2 件（行内の参照：マルコフ・チェビシェフ・イェンセンの不等式・区間の上の連続関数の基本定理）
+- 06-applied-mathematics/04-mathematical-economics/07-portfolio-risk/01-mean-variance.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：コーシー–シュワルツの不等式）
+- 06-applied-mathematics/04-mathematical-economics/08-actuarial/03-ruin.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：区間の上の連続関数の基本定理）
+- 06-applied-mathematics/04-mathematical-economics/10-ai-economy/02-ai-growth.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：マルコフ・チェビシェフ・イェンセンの不等式）
+- 06-applied-mathematics/04-mathematical-economics/10-ai-economy/07-ai-market-stability.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 2 件（行内の参照：区間の上の連続関数の基本定理・一回逸脱の原理）
+- 06-applied-mathematics/04-mathematical-economics/11-political-economy/06-competing-governments.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：区間の上の連続関数の基本定理）
+- 06-applied-mathematics/04-mathematical-economics/11-political-economy/07-world-government.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：コーシー–シュワルツの不等式）
+- 06-applied-mathematics/05-music-acoustics/01-acoustics/04-beats-consonance.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 2 件（行内の参照：最大公約数の性質とユークリッドの補題・平均値の定理）
+- 06-applied-mathematics/05-music-acoustics/05-digital-audio/01-sampling-theorem.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 2 件（行内の参照：ヘルダーの不等式・フーリエ変換の基本性質・L² のフーリエ級数）
+- 06-applied-mathematics/05-music-acoustics/05-digital-audio/03-quantization.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：フビニの定理（ルベーグ積分））
+- 06-applied-mathematics/06-social-sciences/01-social-choice/04-gibbard-satterthwaite.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：仮定の役割・ギバード–サタースウェイトの定理）
+- 06-applied-mathematics/06-social-sciences/02-power/06-regimes.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：区間の上の連続関数の基本定理）
+- 06-applied-mathematics/06-social-sciences/02-power/07-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：平均値の定理・勝利連合が大きいほど公共財が増える）
+- 06-applied-mathematics/06-social-sciences/03-ethics-systems/03-cake-cutting.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：区間の上の連続関数の基本定理）
+- 06-applied-mathematics/06-social-sciences/03-ethics-systems/06-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：最後に減らす者の方式・区間の上の連続関数の基本定理）
+- 06-applied-mathematics/07-information-coding/02-coding-theory/05-reed-muller-golay.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：コーシー–シュワルツの不等式）
+- 06-applied-mathematics/08-numerical-analysis/01-numerical-linear-algebra/03-least-squares.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：コーシー–シュワルツの不等式）
+- 06-applied-mathematics/08-numerical-analysis/01-numerical-linear-algebra/06-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：微分の基本規則・冪乗法の収束）
+- 06-applied-mathematics/08-numerical-analysis/02-nonlinear-equations/01-scalar.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 2 件（行内の参照：平均値の定理）、その場で証明 1 件（相加相乗平均の不等式を平方完成で示す）
+- 06-applied-mathematics/08-numerical-analysis/03-approximation-quadrature/01-interpolation.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：平均値の定理）
+- 06-applied-mathematics/08-numerical-analysis/03-approximation-quadrature/02-best-approximation.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：コーシー–シュワルツと中線定理）
+- 06-applied-mathematics/08-numerical-analysis/03-approximation-quadrature/04-quadrature.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 2 件（行内の参照：区間の上の連続関数の基本定理・エルミート補間・台形則とシンプソン則の誤差）
+- 06-applied-mathematics/08-numerical-analysis/03-approximation-quadrature/07-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：差分商とニュートンの形・ラグランジュ補間の誤差と差分商）
+- 06-applied-mathematics/08-numerical-analysis/04-ode-numerics/04-stiff.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：コーシー–シュワルツの不等式）
+- 06-applied-mathematics/08-numerical-analysis/05-finite-elements/03-one-dimensional.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 4 件（行内の参照：微積分学の基本定理（ルベーグ積分）・ヘルダーの不等式・1 次元のソボレフ空間・平均値の定理）
+- 06-applied-mathematics/08-numerical-analysis/05-finite-elements/04-bramble-hilbert.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 4 件（行内の参照：ヘルダーの不等式・ブランブル–ヒルベルトの補題・デニ–リオンスの補題）
+- 06-applied-mathematics/08-numerical-analysis/05-finite-elements/05-interpolation-error.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：平均値の定理）
+- 06-applied-mathematics/08-numerical-analysis/05-finite-elements/06-error-estimates.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：アウビン–ニッチェの評価・コーシー–シュワルツと中線定理）
+- 06-applied-mathematics/08-numerical-analysis/05-finite-elements/08-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 3 件（行内の参照：ヘルダーの不等式・デニ–リオンスの補題・コーシー–シュワルツの不等式）
+- 06-applied-mathematics/09-optimization/03-algorithms/02-newton-quasi-newton.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：コーシー–シュワルツの不等式）
+- 07-combinatorics/02-graph-theory/02-matching-flows/01-bipartite-matching.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：ケーニッヒの定理）
+- 07-combinatorics/02-graph-theory/02-matching-flows/02-general-matching.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：タットの定理）
+- 07-combinatorics/02-graph-theory/02-matching-flows/05-dilworth.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：ケーニッヒの定理・ディルワースの定理）
+- 07-combinatorics/02-graph-theory/03-planarity/01-plane-graphs.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：オイラーの公式）
+- 07-combinatorics/02-graph-theory/07-spectral-expanders/02-expander-mixing.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 2 件（行内の参照：コーシー–シュワルツの不等式）
+- 07-combinatorics/02-graph-theory/07-spectral-expanders/05-expander-walks.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 2 件（行内の参照：コーシー–シュワルツの不等式・直径の評価）
+- 07-combinatorics/02-graph-theory/07-spectral-expanders/06-zigzag.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：コーシー–シュワルツの不等式）
+- 07-combinatorics/03-extremal-probabilistic/01-extremal/02-regularity-lemma.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：コーシー–シュワルツの不等式）
+- 07-combinatorics/03-extremal-probabilistic/03-probabilistic/01-probabilistic-method.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：マルコフ・チェビシェフ・イェンセンの不等式）
+- 07-combinatorics/03-extremal-probabilistic/03-probabilistic/02-thresholds.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：マルコフ・チェビシェフ・イェンセンの不等式）
+- 07-combinatorics/03-extremal-probabilistic/04-regularity/08-exercises.html ― 2026-12-23 ― 証明中の無参照の引用：参照を補う 1 件（行内の参照：コーシー–シュワルツと中線定理）
