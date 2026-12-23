@@ -5709,3 +5709,14 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/06-harmonic-analysis/04-groups/14-unitary-complements.html ― 2026-12-23 ― 典拠の点検：内部引用 79 件を確認（うち項目番号つき 29 件は引用先の本文と突き合わせ、仮定の成立と選択公理の記述も確認）、誤りなし。
 - 04-analysis/06-harmonic-analysis/04-groups/15-dual-complements.html ― 2026-12-23 ― 典拠の点検：内部引用 60 件を確認（うち項目番号つき 22 件は引用先の本文と突き合わせ、仮定の成立と選択公理の記述も確認）、誤りなし。
 - 04-analysis/06-harmonic-analysis/04-groups/16-amenable-unitarization.html ― 2026-12-23 ― 典拠の点検：内部引用 40 件を確認（うち項目番号つき 12 件は引用先の本文と突き合わせ、仮定の成立と選択公理の記述も確認）、誤りなし。
+- 04-analysis/09-global-analysis/03-boundary-sobolev/01-half-space.html ― 2026-12-23 ― 典拠の点検：仮定の確認：Step 3 の切り落とし関数 λ（半直線で 1）を fa:test-function-density.2（コンパクトな台）から直接は得られないので、ψ∈C_c^∞((-1,t/4)) を貼り合わせる構成を補った
+- 04-analysis/06-harmonic-analysis/03-real-variable/07-multipliers-lp.html ― 2026-12-23 ― 典拠の点検：仮定の確認：S_η の評価で E_j f=L_j*f を four:convolution-rd（L^1 の畳み込み定理）だけで済ませていた（f∈L^2∩L^p は L^1 とは限らない）。f_R=f1_{|x|≤R} による近似と four:plancherel.2 で補った
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/01-distributions.html ― 2026-12-23 ― 典拠の点検：仮定の確認：fa:mollification の 1 で、実数値の meas:parameter-integrals.2 を複素数値の被積分関数に使っていたので、実部・虚部に分けて使うと明記
+- 04-analysis/02-complex-analysis/05-several-variables/02-hartogs.html ― 2026-12-23 ― 典拠の点検：仮定の確認：実数値の calc:differentiation-under-integral を複素数値の被積分関数に使う 2 か所で、実部・虚部に分けて使うと明記
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/05-sturm-liouville.html ― 2026-12-23 ― 典拠の点検：仮定の確認：実数値の calc:fundamental-theorem.2 を複素数値関数（u・v̄ を含む）に使う 3 か所で、実部・虚部ごとに使うと明記
+- 04-analysis/06-harmonic-analysis/04-groups/06-lca-duality.html ― 2026-12-23 ― 典拠の点検：仮定の確認：複素数値の F=χe^{-ax} への calc:fundamental-theorem.2 を、実部・虚部に使うと明記
+- 04-analysis/06-harmonic-analysis/04-groups/05-compact-su2.html ― 2026-12-23 ― 典拠の点検：仮定の確認：複素数値の Φ への calc:fundamental-theorem.1 を、実部・虚部に使うと明記
+- 05-geometry-topology/05-differential-geometry/05-comparison-geometry/02-hopf-rinow.html ― 2026-12-23 ― 典拠の点検：仮定の確認：補題（指数写像が全域なら最短測地線）Step 1 で riem:exponential-properties.2（0≤t≤1 のみ）を全実数 t に使っていたのを、riem:geodesic-existence.3（再径数化）による導出に差し替え
+- 05-geometry-topology/05-differential-geometry/05-comparison-geometry/01-jacobi-fields.html ― 2026-12-23 ― 典拠の点検：仮定の確認：Step 1（変分）で t∈I（1 を超えうる）に riem:exponential-properties.2 を使っていたのを、riem:geodesic-existence.3 による f(s,t)=γ_{v+sw}(t) の導出に差し替え
+- 05-geometry-topology/04-manifolds/06-morse-theory/03-handles.html ― 2026-12-23 ― 典拠の点検：仮定の確認：Step 1 で流れを全時刻で定義する根拠（台がコンパクト、mfd:flow-theorem.4）を明記
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/03-galois-ideles.html ― 2026-12-23 ― 典拠の点検：仮定の確認：Step 2（有限素点の推移性）で ring:chinese-remainder の仮定「どの二つも互いに素」を確認。σ𝔓（σ∈G）は一般に重複するので「互いに異なる」は誤り。𝔓' はどの σ𝔓 とも異なり、σ𝔓 たちのうち相異なるものと 𝔓' に中国剰余定理を使う、と直した。
