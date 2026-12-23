@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>木の上のゲームと準戦略 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/04-set-theory/14-borel-determinacy/01-tree-games.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 木の上のゲームと準戦略 {#set:page-bd-tree-games keywords="games on trees, pruned game trees, strategies and quasistrategies on a tree, reachability games, rank of winning positions, non-losing quasistrategy, Gale-Stewart theorem for games on trees, roadmap of Martin's proof of Borel determinacy"}
+
+この系列では、ボレル集合を利得集合とする無限ゲームが決定されているというマーティンの定理（\ref{set:borel-determinacy}）を証明する。証明では、手の集合が途中で変わるゲーム（「戦略そのもの」を一手として打つゲーム）を扱うので、ゲームを $Y^{\N}$ の上ではなく、一般の**木**の上で考える必要がある。本ページでは、木の上のゲーム・戦略・**準戦略**（一つの手ではなく許される手の集合を指定する戦略）を定め（\ref{set:tree-game}, \ref{set:quasistrategy}）、「決められた局面の集合に到達できるか」というゲームの勝ち局面を順序数の階数で調べる（\ref{set:tree-reach-rank}）。これがマーティンの証明の中心（\ref{set:page-bd-closed-construction}）で使う道具である。最後に、木の上の開ゲーム・閉ゲームの決定性を、$Y^{\N}$ の場合の \tref{set:gale-stewart} に帰着して示す（\ref{set:tree-gale-stewart}）。
+
+> 資料：この系列は、D. A. Martin, A purely inductive proof of Borel determinacy, in *Recursion Theory* (Ithaca, N.Y., 1982), Proc. Sympos. Pure Math. **42**, Amer. Math. Soc., 1985, 303–308 の帰納的な証明（被覆とその逆極限によるもの）の流れに沿う。同じ流儀の証明は A. S. Kechris, *Classical Descriptive Set Theory*（GTM 156, Springer, 1995）の第 20 節にある。書誌と、Kechris の本の第 20 節・定理 20.5 がこの定理を扱うことは、S. Manthe による Lean での形式化の論文（arXiv:2502.03432）の文献表と本文で 2026-12-23 に確かめた（二次資料。Martin の論文と Kechris の本の本文は読んでいない）。定義の細部（被覆の条件の書き方など）と証明は本サイトで組み立て直した。
+
+## 記法と定義の確認 {#set:sec-bdtg-notation}
+
+::: notation
+- 体系は $\ZFC$ とする。**選択公理**：本ページでは、手の集合 $X$ の整列順序を一つ固定するところ（整列可能定理 \ref{set:well-ordering-theorem}）だけで使う。勝ち局面の集合と階数（\ref{set:tree-reach-rank}）は超限再帰で式によって定まり、選択公理を使わない。
+- 有限列の記法（$\lvert p\rvert$, $p^{\frown}a$, $p\subseteq q$, $x|n$）、木・枝の全体 $[T]$・刈り込まれた木は \ref{set:tree-on-set} のとおり。$A^{\N}$ には $A$ を離散空間とする直積位相を入れ、柱状集合を $N_{p}$ と書く（\ref{set:page-ds-polish-trees}）。$p\subseteq q$ または $q\subseteq p$ のとき、$p$ と $q$ は**比較可能**であるという。
+- $Y^{\N}$ の上のゲーム $G(A)$・戦略・必勝戦略・決定性は \ref{set:infinite-game}, \ref{set:strategy-determinacy} のとおり。
+- \ref{set:page-ordinals}, \ref{set:transfinite-recursion}, \ref{set:burali-forti} を使う。
+:::
+
+## 木の上のゲーム {#set:sec-bdtg-games}
+
+::: definition 木の上のゲーム {#set:tree-game keywords="game tree: nonempty pruned tree T on a set X; game G(T,A) with payoff A subset of [T]; positions, turns of players I and II" index="ゲームの木|げーむのき, 木の上のゲーム|きのうえのげーむ, 局面（ゲーム）|きょくめんげーむ"}
+$X$ を集合とし、$T$ を $X$ 上の空でない刈り込まれた木とする（\ref{set:tree-on-set}）。このような $T$ を**ゲームの木**と呼ぶ。
+1. $T$ の元を局面と呼ぶ。$\lvert p\rvert$ が偶数の局面 $p$ は I の手番、奇数の局面は II の手番であるという。局面 $p$ で $p^{\frown}a\in T$ となる $a\in X$ を、$p$ での**合法な手**という。
+2. $A\subseteq[T]$ について、ゲーム $G(T,A)$ では、I と II が交互に合法な手 $x(0),x(1),x(2),\dots$ を打ち（すべての $n$ で $x|n\in T$）、プレイ $x\in[T]$ を作る。$x\in A$ なら I の勝ち、$x\notin A$ なら II の勝ちとする。
+3. $[T]$ には $X^{\N}$ の部分空間の位相を入れる。$A\subseteq[T]$ が開・閉・ボレルというときは、この位相についてである。
+:::
+
+::: intuition
+盤面の上で「この先に打てる手」が局面ごとに決まっているゲームを、許される手の列の全体（木）として表したものである。刈り込まれているので、どの局面にも打てる手があり、対局は止まらずに無限に続く。
+:::
+
+::: example
+$Y$ が空でない集合なら、$T\defeq Y^{<\N}$ はゲームの木で、$[T]=Y^{\N}$ であり、どの手もいつも合法である。このとき $G(T,A)$ は \ref{set:infinite-game} の $G(A)$ と同じゲームである。チェスのように手番ごとに打てる手が変わるゲームは、一般のゲームの木で表される。
+:::
+
+::: definition 木の上の戦略 {#set:tree-strategy keywords="strategy for I or II in a game tree T, play compatible with a strategy, winning strategy in G(T,A), determined" index="戦略（木の上のゲーム）|せんりゃくきのうえのげーむ"}
+$T$ を $X$ 上のゲームの木とする。
+1. I の戦略とは、I の手番の局面全体 $\{p\in T:\lvert p\rvert\text{ は偶数}\}$ から $X$ への写像 $\sigma$ で、すべての $p$ で $p^{\frown}\sigma(p)\in T$ となるものをいう。II の戦略は、II の手番の局面全体から $X$ への同様の写像である。
+2. $x\in[T]$ が I の戦略 $\sigma$ に従うとは、すべての偶数 $n$ で $x(n)=\sigma(x|n)$ となることをいう。II の戦略については奇数 $n$ で同じことを要求する。
+3. $A\subseteq[T]$ について、I の戦略 $\sigma$ が $G(T,A)$ の必勝戦略であるとは、$\sigma$ に従うプレイがすべて $A$ に属することをいい、II の戦略 $\tau$ が必勝戦略であるとは、$\tau$ に従うプレイがすべて $A$ に属さないことをいう。どちらかが必勝戦略をもつとき、$G(T,A)$ は決定されているという。
+:::
+
+::: intuition
+戦略は、自分の手番のどの局面でも合法な手を一つ指定する規則である。$T=Y^{<\N}$ なら \ref{set:strategy-determinacy} の戦略とまったく同じものになる。
+:::
+
+二つの戦略 $\sigma,\sigma'$（同じプレイヤーのもの）が、長さ $n$ 未満のすべての局面で同じ値をとるとき、$\sigma\equiv_{n}\sigma'$ と書く。木 $T$ と $n\in\N$ について $T^{\le n}\defeq\{p\in T:\lvert p\rvert\le n\}$ とおく。局面 $q\in T$ について
+$$
+T_{q}\defeq\{p\in T:p\text{ と }q\text{ は比較可能}\}
+$$
+とおく。$T_{q}$ は「局面 $q$ を通る」局面の全体で、$q$ の始切片と $q$ の延長からなる。$T_{q}$ は空でない木であり、$p\in T_{q}$ なら、$p\subsetneq q$ のときは $q$ の一つ長い始切片が、$q\subseteq p$ のときは $T$ が刈り込まれていることから $p$ の延長が $T_{q}$ にあるので、$T_{q}$ はゲームの木である。$[T_{q}]=[T]\cap N_{q}$ である。
+
+::: definition 準戦略 {#set:quasistrategy keywords="quasistrategy for player I or II in a game tree: a nonempty pruned subtree restricting only that player's moves" index="準戦略|じゅんせんりゃく"}
+$T$ をゲームの木とする。$T$ における I の**準戦略**とは、空でない刈り込まれた木 $\Sigma\subseteq T$ で、II の手番の局面 $p\in\Sigma$ と $p$ での $T$ の合法な手 $a$ について、つねに $p^{\frown}a\in\Sigma$ となるものをいう。II の準戦略は、I の手番の局面について同じことを要求する。
+:::
+
+::: intuition
+準戦略は、自分の手番では「打ってよい手」をいくつか（少なくとも一つ）に絞り、相手の手番では相手の手を何も制限しない規則である。打ってよい手がいつもちょうど一つなら、それは戦略と同じものになる。
+:::
+
+::: example
+I の戦略 $\sigma$ について、$\sigma$ に従う局面（I の手番の局面 $p\subseteq q$ で、つねに $q(\lvert p\rvert)=\sigma(p)$ となる局面 $q$）の全体は I の準戦略である。$T$ 自身は I の準戦略でも II の準戦略でもある。I の準戦略 $\Sigma$ と、その局面 $q\in\Sigma$ について、$\Sigma_{q}$ もゲームの木で、$\Sigma_{q}$ における II の準戦略 $\Sigma'$ は「I が $\Sigma$ の範囲で何を打っても、II が自分の手を絞って作る局面の全体」を表す。
+:::
+
+## 到達ゲームの勝ち局面 {#set:sec-bdtg-reach}
+
+\ref{set:open-game-rank} は、I と II の二手をまとめて扱い、$Y^{\N}$ の開集合についての勝ち局面を調べた。ここでは、一手ずつ、一般のゲームの木の上で、「局面の集合 $U$ に到達する」ことを目標とするゲームの勝ち局面を同じ方法で調べる。
+
+::: lemma 到達ゲームの勝ち局面と階数 {#set:tree-reach-rank keywords="reachability game on a tree: rank of positions from which a player can force reaching a set U of positions, defined by transfinite recursion" index="到達ゲーム|とうたつげーむ, 勝ち局面の階数（木）|かちきょくめんのかいすうき"}
+$T$ を $X$ 上のゲームの木、$U\subseteq T$ を局面の集合、$P$ を I か II のどちらかとし、$P$ でない方のプレイヤーを $\bar P$ と書く。順序数 $\alpha$ に関する超限再帰で $W_{\alpha}\subseteq T$ を定める（$W_{<\alpha}\defeq\bigcup_{\beta<\alpha}W_{\beta}$）。$p\in W_{\alpha}$ であるのは、次のどれかが成り立つときとする。
+- $p\in U$ である。
+- $p$ は $P$ の手番で、$p$ での合法な手 $a$ で $p^{\frown}a\in W_{<\alpha}$ となるものがある。
+- $p$ は $\bar P$ の手番で、$p$ でのすべての合法な手 $a$ について $p^{\frown}a\in W_{<\alpha}$ である。
+
+このとき次が成り立つ。
+1. $\beta\le\alpha$ なら $W_{\beta}\subseteq W_{\alpha}$ であり、$W_{\theta+1}=W_{\theta}$ となる順序数 $\theta$ がある。最小のそのような $\theta$ について $W\defeq W_{\theta}$ とおき、$p\in W$ について $p\in W_{\alpha}$ となる最小の $\alpha$ を $\operatorname{rk}(p)$ と書く。$W$ を（$T$, $U$, $P$ についての）**勝ち局面の集合**という。
+2. $p\in W\setminus U$ とする。$p$ が $P$ の手番なら、合法な手 $a$ で $p^{\frown}a\in W$ かつ $\operatorname{rk}(p^{\frown}a)<\operatorname{rk}(p)$ となるものがある。$p$ が $\bar P$ の手番なら、すべての合法な手 $a$ について $p^{\frown}a\in W$ かつ $\operatorname{rk}(p^{\frown}a)<\operatorname{rk}(p)$ である。
+3. $p\in T\setminus W$ とする。$p\notin U$ であり、$p$ が $P$ の手番なら、すべての合法な手 $a$ について $p^{\frown}a\notin W$ である。$p$ が $\bar P$ の手番なら、合法な手 $a$ で $p^{\frown}a\notin W$ となるものがある。
+:::
+
+::: intuition
+$W$ は「$P$ が有限回の手のうちに必ず $U$ に入れる局面」の全体で、階数はそのためにあと何段の手が要るかを順序数で測ったものである。$W$ の中では $P$ は階数を下げる手を打てて相手の手はどれも階数を下げ、$W$ の外では相手は $W$ の外に留まり続けられる。
+:::
+
+::: proof
+**Step 1（単調性と停止）.** 【主張：$\beta\le\alpha$ なら $W_{\beta}\subseteq W_{\alpha}$ であり、$W_{\theta+1}=W_{\theta}$ となる $\theta$ がある】 $W_{\alpha}$ は超限再帰（\ref{set:transfinite-recursion}）で $T$ の部分集合として定まる。$\beta\le\alpha$ なら $W_{<\beta}\subseteq W_{<\alpha}$ であり、三つの条件はどれも集合 $W_{<\alpha}$ を大きくしても成り立ったままなので、$W_{\beta}\subseteq W_{\alpha}$ である。すべての $\alpha$ で $W_{\alpha}\ne W_{\alpha+1}$ と仮定する。$\beta<\alpha$ なら $W_{\beta}\subsetneq W_{\beta+1}\subseteq W_{\alpha}$ なので、$\alpha\mapsto W_{\alpha}$ は順序数全体のクラスから集合 $\mathcal{P}(T)$ への単射になる。その像は $\mathcal{P}(T)$ の部分集合で集合であり、置換公理で逆写像の像をとると順序数全体が集合になって、\ref{set:burali-forti} に反する。
+
+**Step 2（2 の証明）.** 【主張：$W\setminus U$ の局面では、$P$ は階数を下げる手を打て、$\bar P$ の手はどれも階数を下げる】 $\operatorname{rk}(p)=\alpha$ とすると $p\in W_{\alpha}\setminus W_{<\alpha}$ である。$p\notin U$ なので、$p$ が $P$ の手番なら二番目の条件、$\bar P$ の手番なら三番目の条件が $W_{<\alpha}$ について成り立つ。Step 1 から $W_{<\alpha}\subseteq W_{\theta}=W$ であり（$\alpha\le\theta$ である。$p\in W_{\theta}$ だから）、$W_{<\alpha}$ の元の階数は $\alpha$ 未満なので、主張が従う。
+
+**Step 3（3 の証明）.** 【主張：$W$ の外の局面では、$P$ のどの手も $W$ の外に留まり、$\bar P$ には $W$ の外に留まる手がある】 $p\notin W$ とする。$U\subseteq W_{0}\subseteq W$ なので $p\notin U$ である。Step 1 から $W_{<\theta+1}=W_{\theta}=W$ であり、$p\notin W_{\theta+1}$ なので、二番目と三番目の条件はどちらも $W$ について成り立たない。$p$ が $P$ の手番なら、二番目の条件の否定は「すべての合法な手 $a$ について $p^{\frown}a\notin W$」である。$p$ が $\bar P$ の手番なら、三番目の条件の否定は「ある合法な手 $a$ について $p^{\frown}a\notin W$」である。
+
+::: hypcheck
+- **$T$ が刈り込まれている**：この補題の証明では使っていない。次の \ref{set:tree-reach-force} で、$W$ の外に留まるプレイが無限に続くことに使う。
+- **公理**：Step 1 で置換公理（順序数全体が集合にならないこと）を使う。選択公理は使わない（$\ZF$）。$W_{\alpha}$ は式によって定まり、2, 3 は手の存在を述べるだけである。
+:::
+:::
+
+::: corollary 到達の強制と、留まる準戦略 {#set:tree-reach-force keywords="in a reachability game the player P can force reaching U from W by rank-decreasing moves; outside W the set of positions that never enter W is a quasistrategy for the opponent" index="留まる準戦略|とどまるじゅんせんりゃく"}
+\ref{set:tree-reach-rank} の状況で、$X$ の整列順序 $\prec$ を一つ固定する。
+1. $P$ の手番の局面 $p\in W\setminus U$ について、$p^{\frown}a\in W$ かつ $\operatorname{rk}(p^{\frown}a)<\operatorname{rk}(p)$ となる $\prec$-最小の合法な手 $a$ を $f(p)$ とおく。$x\in[T]$ と $\ell\in\N$ について、$x|\ell\in W$ であり、$n\ge\ell$, $x|n\in W\setminus U$, $x|n$ が $P$ の手番、のときはつねに $x(n)=f(x|n)$ であるとする。このとき、ある $n\ge\ell$ で $x|n\in U$ となる。
+2. $q\in T\setminus W$ について、
+$$
+N_{q}^{W}\defeq\{p\in T_{q}:q\subseteq r\subseteq p\text{ となるどの }r\text{ も }W\text{ に属さない}\}
+$$
+とおく（$p\subsetneq q$ のときは条件をみたす $r$ がないので、$q$ の始切片はすべて $N_{q}^{W}$ に属する）。$N_{q}^{W}$ は $T_{q}$ における $\bar P$ の準戦略で、$q\subseteq p$ となる $p\in N_{q}^{W}$ はどれも $W$ に属さず、特に $U$ に属さない。さらに、$p\in N_{q}^{W}$, $q\subseteq p$ で $p^{\frown}a\in T\setminus N_{q}^{W}$ なら、$p^{\frown}a\in W$ である。
+:::
+
+::: intuition
+$W$ の中から出発すれば、$P$ は階数を下げる手を打ち続けるだけで、相手が何をしても有限回のうちに $U$ に入る。$W$ の外から出発すれば、相手は $W$ に入らない手だけを打ち続けられ、そうした局面の全体が相手の準戦略になる。その準戦略から外れるのは、$W$ に入る手を打ったときだけである。
+:::
+
+::: proof
+**1.** 【主張：階数を下げる手を打ち続けると、有限回で $U$ に入る】 \ref{set:tree-reach-rank.2} から $f(p)$ は存在する。すべての $n\ge\ell$ で $x|n\notin U$ と仮定する。$n\ge\ell$ に関する帰納法で $x|n\in W$ を示しながら、$\operatorname{rk}(x|n+1)<\operatorname{rk}(x|n)$ であることを確かめる。$x|n\in W\setminus U$ が $P$ の手番なら $x(n)=f(x|n)$ なので、$f$ の定め方からそうなる。$\bar P$ の手番なら、$x(n)$ は合法な手なので \ref{set:tree-reach-rank.2} からそうなる。ゆえに $\operatorname{rk}(x|\ell)>\operatorname{rk}(x|\ell+1)>\cdots$ は順序数の無限降下列になり、その値の集合に最小元がないことになって矛盾する。
+
+**2.** 【主張：$N_{q}^{W}$ は $T_{q}$ における $\bar P$ の準戦略である】 $N_{q}^{W}$ は始切片で閉じているので木であり、$q\in N_{q}^{W}$（$q\notin W$）なので空でない。$q\subseteq p\in N_{q}^{W}$ とする。$p\notin W$ なので、$p$ が $P$ の手番なら、\ref{set:tree-reach-rank.3} からすべての合法な手 $a$ で $p^{\frown}a\notin W$ となり、$p^{\frown}a\in N_{q}^{W}$ である（$T$ は刈り込まれているので合法な手は少なくとも一つある）。$p$ が $\bar P$ の手番なら、\ref{set:tree-reach-rank.3} から $p^{\frown}a\notin W$ となる合法な手 $a$ があり、$p^{\frown}a\in N_{q}^{W}$ である。$p\subsetneq q$ なら $q$ の一つ長い始切片が $N_{q}^{W}$ にあり、$p$ での $T_{q}$ の合法な手はそれだけである。以上から $N_{q}^{W}$ は刈り込まれており、$P$ の手番の局面では $T_{q}$ の合法な手をすべて含むので、$\bar P$ の準戦略である。$q\subseteq p\in N_{q}^{W}$ なら $r\defeq p$ をとって $p\notin W$ であり、$U\subseteq W$ から $p\notin U$ となる。最後の主張：$p\in N_{q}^{W}$, $q\subseteq p$ なら $q\subseteq r\subseteq p$ となる $r$ はどれも $W$ に属さないので、$p^{\frown}a\notin N_{q}^{W}$（かつ $p^{\frown}a\in T_{q}$）となるのは $p^{\frown}a\in W$ のときだけである。
+
+::: hypcheck
+- **刈り込まれている**：2 で、$N_{q}^{W}$ が刈り込まれていること（$P$ の手番の局面に合法な手があること）に使った。
+- **選択公理**：1 で $f$ を定めるのに $X$ の整列順序を使った（整列可能定理）。$X$ に整列順序が与えられていれば $\ZF$ で成り立つ。2 は選択公理を使わない。
+:::
+:::
+
+## 木の上のゲール–スチュワートの定理 {#set:sec-bdtg-gale-stewart}
+
+木の上の開ゲーム・閉ゲームの決定性は、\ref{set:tree-reach-force} から直接示すこともできるが、ここでは $Y^{\N}$ の場合の \tref{set:gale-stewart} に帰着する。非合法な手を「合法な手に読み替える」写像を使う。
+
+::: lemma 合法な手への読み替え {#set:tree-retraction keywords="Lipschitz retraction from X^N onto the body of a pruned tree, replacing illegal moves by the least legal move" index="合法な手への読み替え|ごうほうなてへのよみかえ"}
+$T$ を $X$ 上のゲームの木とし、$X$ の整列順序 $\prec$ を固定する。局面 $p\in T$ での $\prec$-最小の合法な手を $c(p)$ とおく。$s\in X^{<\N}$ に対して $r(s)\in T$ を、$r(\varnothing)\defeq\varnothing$ と
+$$
+r(s^{\frown}a)\defeq\begin{cases}r(s)^{\frown}a&(r(s)^{\frown}a\in T)\\r(s)^{\frown}c(r(s))&(\text{それ以外})\end{cases}
+$$
+で帰納的に定める。このとき次が成り立つ。
+1. $\lvert r(s)\rvert=\lvert s\rvert$ であり、$s\subseteq t$ なら $r(s)\subseteq r(t)$、$s\in T$ なら $r(s)=s$ である。
+2. $x\in X^{\N}$ について $\bar r(x)\defeq\bigcup_{n}r(x|n)$ とおくと、$\bar r\colon X^{\N}\to[T]$ は連続で、$[T]$ の上では恒等写像である。
+:::
+
+::: proof
+1 は $\lvert s\rvert$ に関する帰納法で定義から従う（$s\in T$ なら各段で一番目の場合が使われる）。2：1 から $r(x|n)$ は長さ $n$ の $T$ の元の増大列なので、$\bar r(x)$ は $[T]$ の元で $\bar r(x)|n=r(x|n)$ である。$y\in N_{x|n}$ なら $\bar r(y)|n=r(y|n)=r(x|n)=\bar r(x)|n$ なので、$\bar r$ は柱状集合 $N_{\bar r(x)|n}$ の逆像が $x$ の近傍を含み、連続である。$x\in[T]$ なら $x|n\in T$ なので $\bar r(x)=x$ である。
+:::
+
+::: theorem 木の上のゲール–スチュワートの定理 {#set:tree-gale-stewart keywords="Gale-Stewart theorem for games on pruned trees: open and closed games G(T,A) are determined" index="木の上のゲール–スチュワートの定理|きのうえのげーるすちゅわーとのていり" refname="木の上のゲール–スチュワートの定理"}
+$T$ をゲームの木、$A\subseteq[T]$ を開集合または閉集合とする。このとき $G(T,A)$ は決定されている。
+:::
+
+::: intuition
+許される手が局面ごとに決まっているゲームでも、勝敗が有限の時点で確定する（開集合・閉集合の）ゲームでは、どちらかに必勝法がある。
+:::
+
+::: proof
+$T$ は $X$ 上の木とし、\ref{set:tree-retraction} の $\prec$, $c$, $r$, $\bar r$ をとる。$T$ は空でなく刈り込まれているので $X\ne\varnothing$ である。
+
+**Step 1（$Y^{\N}$ のゲームへの帰着）.** 【主張：$A'\defeq\bar r^{-1}(A)\subseteq X^{\N}$ について、$G(A')$ は決定されている】 $\bar r$ は連続なので（\ref{set:tree-retraction.2}）、$A$ が $[T]$ の開集合（閉集合）なら $A'$ は $X^{\N}$ の開集合（閉集合）である。\tref{set:gale-stewart} を $Y\defeq X$ に使えばよい。
+
+**Step 2（I の必勝戦略の移し替え）.** I の必勝戦略 $\sigma'$ が $G(A')$ にあるとする。I の手番の局面 $p\in T$ に対して $h(p)\in X^{\lvert p\rvert}$ を、偶数 $m<\lvert p\rvert$ では $h(p)(m)\defeq\sigma'(h(p)|m)$、奇数 $m$ では $h(p)(m)\defeq p(m)$ として $m$ の順に定め、$p^{\frown}\sigma'(h(p))\in T$ なら $\sigma(p)\defeq\sigma'(h(p))$、そうでなければ $\sigma(p)\defeq c(p)$ とおく。$\sigma$ は $T$ における I の戦略である。【主張：$\sigma$ は $G(T,A)$ の必勝戦略である】 $y\in[T]$ が $\sigma$ に従うとし、$x\in X^{\N}$ を、偶数 $m$ で $x(m)\defeq\sigma'(x|m)$、奇数 $m$ で $x(m)\defeq y(m)$ と帰納的に定める。$x$ は $\sigma'$ に従い、偶数 $n$ について $x|n=h(y|n)$ である。$n$ に関する帰納法で $r(x|n)=y|n$ を示す。$n=0$ は自明である。$n$ が偶数なら、$r(x|n+1)$ は $y|n^{\frown}\sigma'(h(y|n))$（合法なとき）か $y|n^{\frown}c(y|n)$ であり、これは $\sigma$ の定め方から $y|n^{\frown}\sigma(y|n)=y|n+1$ に等しい。$n$ が奇数なら、$y|n^{\frown}x(n)=y|n+1\in T$ なので $r(x|n+1)=y|n+1$ である。ゆえに $y=\bar r(x)$ で、$x\in A'$ から $y\in A$ となる。
+
+**Step 3（II の場合）.** II の必勝戦略 $\tau'$ が $G(A')$ にあるときも、偶数と奇数の役割を入れ替えて同じく $\tau$ を定めると、$\tau$ に従う $y$ に対して $\tau'$ に従う $x$ で $\bar r(x)=y$ となるものがあり、$x\notin A'$ から $y\notin A$ となる。
+
+Step 1 から I か II のどちらかが $G(A')$ の必勝戦略をもつので、Step 2, 3 から $G(T,A)$ は決定されている。
+
+::: hypcheck
+- **$A$ が開または閉**：Step 1 で、$A'$ が開または閉であることに使った（\tref{set:gale-stewart} の前提）。
+- **$T$ が刈り込まれている**：\ref{set:tree-retraction} で $c(p)$ が存在することに使った。刈り込まれていない木ではプレイが途中で止まり、$[T]$ の上のゲームとしては意味が変わる。
+- **選択公理**：$X$ の整列順序を一つ固定するところ（整列可能定理）と、\tref{set:gale-stewart} の中で同じ $X$ の整列順序を使うところだけで使った。
+:::
+:::
+
+## 証明の全体像 {#set:sec-bdtg-roadmap}
+
+マーティンの証明は、次の考え方に基づく。ゲーム $G(T,A)$ の決定性を直接示す代わりに、別のゲームの木 $\tilde T$ と、局面を「忘れる」写像 $\pi\colon\tilde T\to T$ をうまく作り、$\tilde T$ の戦略を $T$ の戦略に移す方法を用意する（**ゲームの被覆**、\ref{set:game-covering}）。被覆は、$\tilde T$ の必勝戦略を $T$ の必勝戦略に移す。$\tilde T$ では $A$ の逆像が閉開集合になるように作れれば、$\tilde T$ のゲームは \ref{set:tree-gale-stewart} で決定されているので、$G(T,A)$ も決定されている。
+
+1. \ref{set:page-bd-coverings}：被覆の定義と、合成・決定性の移し替え。
+2. \ref{set:page-bd-inverse-limits}：可算個の被覆を次々に重ねた極限も被覆になること。
+3. \ref{set:page-bd-closed-construction}, \ref{set:page-bd-closed-player-two}：閉集合は被覆によって閉開集合に「ほどける」こと（マーティンの補題）。I が「自分の準戦略」を、II が「反論の局面」か「降参の準戦略」を一手として打つゲームを作る。
+4. \ref{set:page-bd-borel}：ほどける集合は補集合と可算和で閉じ、ボレル集合はすべてほどけること、そしてマーティンの定理。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{set:tree-reach-rank} は $U$ について何も仮定しておらず、$T$ が刈り込まれていることも使っていない。\ref{set:tree-gale-stewart} は手の集合 $X$ の大きさを問わない。この系列では手の集合が冪集合のように大きくなるので、この一般性が必要になる。
+
+**変形と一般化.** \ref{set:tree-reach-force} の 1 と 2 を組み合わせると、\ref{set:tree-gale-stewart} を帰着なしに証明できる：$A$ が開集合なら $U\defeq\{p\in T:[T_{p}]\subseteq A\}$ への到達ゲームを $P$ を I として考え、$\varnothing\in W$ なら I が 1 の手で勝ち、$\varnothing\notin W$ なら II が 2 の準戦略の中で手を選べば勝つ。準戦略の概念は、マーティンの証明で「戦略の代わりに打つ手」として本質的に使われる。
+
+**高い視点から：盤面を変えるという発想.** ゲームの決定性は、ド・モルガンの法則を無限個の量化子に広げる主張である（\ref{set:page-ds-games} の補足）。開・閉ゲームでは、勝敗が有限の時点で決まることがこの法則の足場になった。マーティンの証明は、足場のないゲームを、別の盤面の上の足場のあるゲームに「翻訳」する。翻訳先の盤面では、相手の手の代わりに「相手の作戦そのもの」を一手として打たせることで、無限の先の勝敗を最初の数手に繰り上げてしまう。木の上のゲームを考えるのは、この翻訳先の盤面を表すためである。
+:::
+
+このページの内容の演習は \see{set:sec-bdex-tree} にある。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
