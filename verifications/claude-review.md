@@ -5774,3 +5774,4 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 05-geometry-topology/03-algebraic-geometry/02-schemes/06-proj.html ― 2026-12-23 ― 典拠の点検：仮定の確認：ag:proj-basis.2 の後半は有限個の生成元 $f_{1},\dots,f_{r}$ に限っていたが、「$S_{1}$ で生成される」（無限個でありうる）場合に 3 か所で使われていたので、証明そのままに任意の斉次元の族に述べ直した
 - 05-geometry-topology/02-algebraic-topology/02-homology/17-cw-metrizable.html ― 2026-12-23 ― 典拠の点検：仮定の確認：$X\times Y$ のハウスドルフ性を因子のハウスドルフ性 at:cw-hausdorff だけに委ねていたのに、直積がハウスドルフであることの典拠 top:hausdorff-properties.1 を添えた
 - 05-geometry-topology/03-algebraic-geometry/03-morphisms-differentials/04-nonsingular-differentials.html ― 2026-12-23 ― 典拠の点検：仮定の確認：核 N の有限生成性に、{g_{1}}^{n}$ がネーター加群であること（ring:noetherian-exact.2）の段を補った
+- 04-analysis/03-measure-theory/02-integration/08-change-of-variables.html ― 2026-12-23 ― 典拠の点検：仮定の確認：多変数の連鎖律 D(Φ∘Φ^{-1})=I に 1 変数の連鎖律 calc:chain-rule を引いていたのを calc:multivariable-chain-rule.2 に直した（前提の一覧も同様）
