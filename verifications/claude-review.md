@@ -8711,3 +8711,128 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/02-complex-analysis/06-conformal-mapping/04-distortion.html ― 2026-12-23 ― 問題なし
 - 04-analysis/02-complex-analysis/06-conformal-mapping/05-compactness.html ― 2026-12-23 ― 修正 1 件：Conway GTM 159 第 17 章でド・ブランジュの定理の証明は §6（§5 は特殊関数）なので「§5」を「§6」に訂正
 - 04-analysis/02-complex-analysis/06-conformal-mapping/06-extremal-length.html ― 2026-12-23 ― 問題なし
+- 04-analysis/01-real-analysis/03-multivariable-calculus/05-multiple-integrals.html ― 2026-12-23 ― 修正 1 件：測度0の性質 Step 3 の文の崩れ（「。となり」）を直した
+- 04-analysis/01-real-analysis/03-multivariable-calculus/06-fubini.html ― 2026-12-23 ― 問題なし
+- 04-analysis/01-real-analysis/03-multivariable-calculus/07-change-of-variables.html ― 2026-12-23 ― 修正 1 件：K_ρ⊂U を保証する距離を |·|∞ による距離と明記（ユークリッド距離では n>4 で K_ρ⊂U が保証されない）
+- 04-analysis/01-real-analysis/03-multivariable-calculus/08-parameter-integrals.html ― 2026-12-23 ― 問題なし
+- 04-analysis/01-real-analysis/03-multivariable-calculus/09-differential-forms.html ― 2026-12-23 ― 問題なし
+- 04-analysis/01-real-analysis/03-multivariable-calculus/10-limit-interchange.html ― 2026-12-23 ― 問題なし
+- 04-analysis/01-real-analysis/03-multivariable-calculus/11-exercises.html ― 2026-12-23 ― 問題なし
+- 04-analysis/01-real-analysis/03-multivariable-calculus/12-higher-differentials.html ― 2026-12-23 ― 問題なし
+- 04-analysis/01-real-analysis/03-multivariable-calculus/13-normed-calculus.html ― 2026-12-23 ― 修正 2 件：MVI の hypcheck の反例で f を x≥1 でも定義（開集合上の写像に）；Bourbaki FVR I §2 no.3 定理 2 の引用に「とされる」と確認範囲（節の題は目次で確認、定理番号は未確認）を付記
+- 04-analysis/01-real-analysis/03-multivariable-calculus/14-banach-inverse.html ― 2026-12-23 ― 問題なし
+- 04-analysis/01-real-analysis/04-vector-analysis/01-curves-line-integrals.html ― 2026-12-23 ― 問題なし
+- 04-analysis/01-real-analysis/04-vector-analysis/02-surface-integrals.html ― 2026-12-23 ― 問題なし
+- 04-analysis/01-real-analysis/04-vector-analysis/03-integral-theorems.html ― 2026-12-23 ― 修正 1 件：補足の「x/|x|^3 は回転場でない」の論証を、原点を通る ∂c ではなく球面の 2 立方体 s と古典版ストークスで書き直した
+- 04-analysis/01-real-analysis/04-vector-analysis/04-exercises.html ― 2026-12-23 ― 修正 1 件：ガウスの法則の解答で、滑らかな境界の一般領域には鎖版の発散定理でなく多様体のストークスの定理を使うことを明記
+- 04-analysis/02-complex-analysis/01-basics/01-power-series.html ― 2026-12-23 ― 修正 1 件：|z|^2 の例の差分商を (|a+h|^2-|a|^2)/h = a·h̄/h + ā + h̄ に訂正（ā と a が入れ替わっていた）
+- 04-analysis/02-complex-analysis/01-basics/02-line-integrals.html ― 2026-12-23 ― 問題なし
+- 04-analysis/02-complex-analysis/01-basics/03-cauchy-theorem.html ― 2026-12-23 ― 問題なし（Stein–Shakarchi 第 2 章演習 5・Freitag–Busam 定理 II.2.5 の引用は原典で確かめられなかった）
+- 04-analysis/02-complex-analysis/01-basics/04-cauchy-formula.html ― 2026-12-23 ― 修正 1 件：リウヴィルの定理 2 の「自然数 m」を「整数 m≥0」に（証明 Step 2 で m=0 を使うため明示）
+- 04-analysis/02-complex-analysis/01-basics/05-singularities.html ― 2026-12-23 ― 問題なし
+- 04-analysis/02-complex-analysis/01-basics/06-exercises.html ― 2026-12-23 ― 問題なし
+- 04-analysis/02-complex-analysis/02-residues/01-winding-number.html ― 2026-12-23 ― 問題なし
+- 04-analysis/02-complex-analysis/02-residues/02-residue-theorem.html ― 2026-12-23 ― 問題なし
+- 04-analysis/02-complex-analysis/02-residues/03-definite-integrals.html ― 2026-12-23 ― 問題なし
+- 04-analysis/02-complex-analysis/02-residues/04-harmonic.html ― 2026-12-23 ― 問題なし
+- 04-analysis/02-complex-analysis/02-residues/05-exercises.html ― 2026-12-23 ― 問題なし
+- 04-analysis/02-complex-analysis/06-conformal-mapping/07-exercises.html ― 2026-12-23 ― 問題なし
+- 04-analysis/02-complex-analysis/07-value-distribution/01-jensen.html ― 2026-12-23 ― 修正 1 件：特性関数の基本性質 5 の定数 K の依存先を正確化（f の先頭係数→γf+δ の先頭係数）
+- 04-analysis/02-complex-analysis/07-value-distribution/02-cartan.html ― 2026-12-23 ― 問題なし
+- 04-analysis/02-complex-analysis/07-value-distribution/03-order.html ― 2026-12-23 ― 修正 2 件：Stein–Shakarchi の定理番号に「原典で確かめられなかった」注記；例の「整関数では例外値は高々一つ」を「∞ のほかに有限の値は高々一つ」に（e^z では 0 と ∞ の二つが例外）
+- 04-analysis/02-complex-analysis/07-value-distribution/04-log-derivative.html ― 2026-12-23 ― 修正 1 件：対数微分の補題の hypcheck「C は c_f によらない」は誤り（C は b=|log|c_f|| に依存）→ c_f だけで決まり r_0 によらない、に訂正
+- 04-analysis/02-complex-analysis/07-value-distribution/05-second-main-theorem.html ― 2026-12-23 ― 問題なし
+- 04-analysis/02-complex-analysis/07-value-distribution/06-deficiency.html ― 2026-12-23 ― 問題なし
+- 04-analysis/02-complex-analysis/07-value-distribution/07-exercises.html ― 2026-12-23 ― 問題なし
+- 04-analysis/03-measure-theory/03-hausdorff-measures/01-hausdorff-measure.html ― 2026-12-23 ― 修正 1 件：冒頭の「手元に参考書のテキストはなく」を削除（非公開資料を示す語）
+- 04-analysis/03-measure-theory/03-hausdorff-measures/02-hausdorff-dimension.html ― 2026-12-23 ― 修正 1 件：冒頭の「手元に参考書のテキストはなく」を削除
+- 04-analysis/03-measure-theory/03-hausdorff-measures/03-hausdorff-lebesgue.html ― 2026-12-23 ― 修正 1 件：冒頭の「手元に参考書のテキストはなく」を削除
+- 04-analysis/03-measure-theory/03-hausdorff-measures/04-self-similar.html ― 2026-12-23 ― 修正 1 件：冒頭の「手元に参考書のテキストはなく」を削除
+- 04-analysis/03-measure-theory/03-hausdorff-measures/05-area-formula.html ― 2026-12-23 ― 修正 1 件：冒頭の「手元に参考書のテキストはなく」を削除
+- 04-analysis/03-measure-theory/03-hausdorff-measures/06-exercises.html ― 2026-12-23 ― 問題なし
+- 04-analysis/03-measure-theory/04-covering-differentiation/01-radon-measures.html ― 2026-12-23 ― 問題なし
+- 04-analysis/03-measure-theory/04-covering-differentiation/02-vitali-doubling.html ― 2026-12-23 ― 修正 1 件：零集合の球面の半径 ρ_m の可算選択を、数え上げと区間 3 等分による一意な定め方に置き換え（記法・hypcheck の選択公理の記述も更新）
+- 04-analysis/03-measure-theory/04-covering-differentiation/03-besicovitch.html ― 2026-12-23 ― 修正 1 件：冒頭の「手元に幾何的測度論の教科書のテキストはなく」を削除
+- 04-analysis/03-measure-theory/04-covering-differentiation/04-besicovitch-vitali.html ― 2026-12-23 ― 修正 1 件：補足でルベーグ測度の極大不等式の定数 3^n の由来を「5r 型」→「有限個の球の 3 倍の被覆補題（meas:vitali-covering）」に訂正
+- 04-analysis/03-measure-theory/04-covering-differentiation/05-measure-differentiation.html ― 2026-12-23 ― 問題なし
+- 04-analysis/03-measure-theory/04-covering-differentiation/06-densities.html ― 2026-12-23 ― 問題なし
+- 04-analysis/03-measure-theory/04-covering-differentiation/07-exercises.html ― 2026-12-23 ― 問題なし
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/09-half-line.html ― 2026-12-23 ― 修正 1 件：補足の用語「剰余スペクトル」を同じ段落の「残余スペクトル」に統一
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/10-matrix-comparison.html ― 2026-12-23 ― 修正 1 件：比較定理の直観で「引き戻す力が弱い（R が小さい）」は向きが逆（R が小さいほど復元力 −R は強い）なので訂正
+- 04-analysis/04-ordinary-differential-equations/03-invariant-manifolds/01-hyperbolic-linear.html ― 2026-12-23 ― 問題なし
+- 04-analysis/04-ordinary-differential-equations/03-invariant-manifolds/02-hartman-grobman-maps.html ― 2026-12-23 ― 修正 2 件：大域定理の証明で ε≔Lip(φ) は Lip(φ)=0 のとき補題の ε>0 に反するので「Lip(φ)≤ε<min{…} の ε>0 を固定」に変更／演習 prob-hg-scalar で a=1/2 は適合ノルム定理の構成範囲（a>1/2）外なので、使うのは記法の性質だけである旨を注記
+- 04-analysis/04-ordinary-differential-equations/03-invariant-manifolds/03-hartman-grobman-flows.html ― 2026-12-23 ― 修正 1 件：hypcheck の「平衡点だけの流れ」を「平衡点が 0 だけの流れ」に（意味の明確化）
+- 04-analysis/04-ordinary-differential-equations/03-invariant-manifolds/04-stable-manifold.html ― 2026-12-23 ― 問題なし
+- 04-analysis/04-ordinary-differential-equations/03-invariant-manifolds/05-center-manifold.html ― 2026-12-23 ― 修正 2 件：例 cm-non-unique で x0<0 の解の挙動の誤り（t→-∞ で 0 に近づくのではなく負の時刻 1/x0 で爆発）を訂正；hypcheck の「x'=0 のような」解の例をジョルダン細胞の例 x'=y, y'=0 に訂正
+- 04-analysis/04-ordinary-differential-equations/03-invariant-manifolds/06-poincare-map.html ― 2026-12-23 ― 問題なし
+- 04-analysis/04-ordinary-differential-equations/03-invariant-manifolds/07-exercises.html ― 2026-12-23 ― 問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/21-lewy-example.html ― 2026-12-23 ― 修正 1 件：Lewy の論文の書誌表記をページ内で統一（数学的内容は問題なし）
+- 04-analysis/05-partial-differential-equations/02-functional/15-courant-nodal.html ― 2026-12-23 ― 問題なし
+- 04-analysis/05-partial-differential-equations/03-conservation-laws/01-weak-solutions.html ― 2026-12-23 ― 問題なし
+- 04-analysis/05-partial-differential-equations/03-conservation-laws/02-entropy-conditions.html ― 2026-12-23 ― 修正 2 件：pde:classical-entropy の一様連続性を [0,1] ではなく [0,t1]（t1<T）上に（T≤1 の場合の不備）；pde:initial-trace-criterion Step 1 で t によらない ψ をそのまま time-cutoff に入れていた点に t の切り落としを明記
+- 04-analysis/05-partial-differential-equations/03-conservation-laws/03-hopf-lax.html ― 2026-12-23 ― 問題なし
+- 04-analysis/05-partial-differential-equations/03-conservation-laws/04-lax-oleinik.html ― 2026-12-23 ― 問題なし
+- 04-analysis/05-partial-differential-equations/03-conservation-laws/05-kruzhkov.html ― 2026-12-23 ― 修正 1 件：クルジコフの定理の証明冒頭で時間幅を初期値と同じ記号 h で書いていた衝突を τ に変更
+- 04-analysis/05-partial-differential-equations/03-conservation-laws/06-vanishing-viscosity.html ― 2026-12-23 ― 問題なし
+- 04-analysis/05-partial-differential-equations/03-conservation-laws/07-viscosity-solutions.html ― 2026-12-23 ― 問題なし
+- 04-analysis/05-partial-differential-equations/03-conservation-laws/08-exercises.html ― 2026-12-23 ― 修正 1 件：ex-sl-1 の 2「∫|u-g|=t」は 1<t<2 で偽（実際は 2-1/t。数値でも確認）なので、0<t≤1 に限定し 1<t<2 の値を解答に追加
+- 04-analysis/05-partial-differential-equations/04-analytic-pde/01-real-analytic.html ― 2026-12-23 ― 修正 1 件：an-power-series-sum Step 1 の未定義の記号 b を β_i に
+- 04-analysis/05-partial-differential-equations/04-analytic-pde/02-majorants.html ― 2026-12-23 ― 問題なし
+- 04-analysis/05-partial-differential-equations/04-analytic-pde/03-cauchy-kovalevskaya.html ― 2026-12-23 ― 問題なし
+- 04-analysis/05-partial-differential-equations/04-analytic-pde/04-higher-order.html ― 2026-12-23 ― 問題なし
+- 04-analysis/05-partial-differential-equations/04-analytic-pde/05-holmgren.html ― 2026-12-23 ― 修正 1 件：補足の「データが S の両側で C^k 級」は解 u の仮定のことなので「解 u が」に直し、片側の場合の結論の範囲を明記
+- 04-analysis/05-partial-differential-equations/04-analytic-pde/06-counterexamples.html ― 2026-12-23 ― 問題なし
+- 04-analysis/05-partial-differential-equations/04-analytic-pde/07-elliptic.html ― 2026-12-23 ― 問題なし
+- 04-analysis/05-partial-differential-equations/04-analytic-pde/08-exercises.html ― 2026-12-23 ― 問題なし
+- 04-analysis/05-partial-differential-equations/05-de-giorgi-nash-moser/01-subsolutions.html ― 2026-12-23 ― 問題なし
+- 04-analysis/05-partial-differential-equations/05-de-giorgi-nash-moser/02-local-boundedness.html ― 2026-12-23 ― 修正 2 件：(1) 局所有界性の後の例は u_δ が B_1 上の解でないので、反例の対象を「仮定も B̄_{r/2}⊂Ω に弱めた形」と明記 (2) 補足の「Step 1 と同じ計算」（このページの Step 1 は水位の定義）を dg-caccioppoli の証明の Step 1・2 への参照に
+- 04-analysis/05-partial-differential-equations/05-de-giorgi-nash-moser/03-holder.html ― 2026-12-23 ― 問題なし
+- 04-analysis/05-partial-differential-equations/05-de-giorgi-nash-moser/04-moser-iteration.html ― 2026-12-23 ― 修正 1 件：hypcheck の「モーザーの原論文の方法」（未確認の帰属）を「確かめられなかった」に
+- 04-analysis/05-partial-differential-equations/05-de-giorgi-nash-moser/05-crossover.html ― 2026-12-23 ― 問題なし
+- 04-analysis/05-partial-differential-equations/05-de-giorgi-nash-moser/06-harnack.html ― 2026-12-23 ― 問題なし
+- 04-analysis/05-partial-differential-equations/05-de-giorgi-nash-moser/07-hilbert19.html ― 2026-12-23 ― 修正 2 件：dgx-h2 Step 2 の零延長の領域 U→W、Step 5 の h_m が 0 に収束するよう l_m を l≥m の最小に
+- 04-analysis/05-partial-differential-equations/05-de-giorgi-nash-moser/08-exercises.html ― 2026-12-23 ― 問題なし
+- 04-analysis/05-partial-differential-equations/06-krylov-safonov/01-nondivergence.html ― 2026-12-23 ― 問題なし
+- 04-analysis/05-partial-differential-equations/06-krylov-safonov/02-abp.html ― 2026-12-23 ― 問題なし
+- 04-analysis/05-partial-differential-equations/06-krylov-safonov/03-measure-estimate.html ― 2026-12-23 ― 問題なし
+- 04-analysis/05-partial-differential-equations/06-krylov-safonov/04-weak-harnack.html ― 2026-12-23 ― 修正 1 件：補足の最適な冪の例（|x|^{2-n} は $\mathbb{R}^n\setminus\{0\}$ では反例にならない）を滑らかな優調和関数 (|x|^2+δ^2)^{(2-n)/2} の族に替えた
+- 04-analysis/05-partial-differential-equations/06-krylov-safonov/05-harnack.html ― 2026-12-23 ― 問題なし
+- 04-analysis/05-partial-differential-equations/06-krylov-safonov/06-holder.html ― 2026-12-23 ― 修正 1 件：Caffarelli–Cabré 第 6 章の題は「Concave Equations」（Evans–Krylov は 6.1 節）と出典の記述を直した
+- 04-analysis/05-partial-differential-equations/06-krylov-safonov/07-extensions.html ― 2026-12-23 ― 問題なし
+- 04-analysis/05-partial-differential-equations/06-krylov-safonov/08-exercises.html ― 2026-12-23 ― 問題なし
+- 04-analysis/05-partial-differential-equations/07-obstacle-problem/01-projection.html ― 2026-12-23 ― 問題なし
+- 04-analysis/05-partial-differential-equations/07-obstacle-problem/02-stampacchia.html ― 2026-12-23 ― 問題なし
+- 04-analysis/05-partial-differential-equations/07-obstacle-problem/03-formulation.html ― 2026-12-23 ― 問題なし
+- 04-analysis/05-partial-differential-equations/07-obstacle-problem/04-penalty.html ― 2026-12-23 ― 問題なし
+- 04-analysis/05-partial-differential-equations/07-obstacle-problem/05-lewy-stampacchia.html ― 2026-12-23 ― 修正 1 件：補足の「L² を L^p（1<p≤∞）に替えても同じ評価から ℓ∈L^p」を、仮定に加えて f, Δψ∈L^p（2<p≤∞）の場合に限定（p<2 では証明がそのまま通らない）
+- 04-analysis/05-partial-differential-equations/07-obstacle-problem/06-regularity.html ― 2026-12-23 ― 問題なし
+- 04-analysis/05-partial-differential-equations/07-obstacle-problem/07-exercises.html ― 2026-12-23 ― 問題なし
+- 04-analysis/06-harmonic-analysis/03-real-variable/10-maximal-singular-integrals.html ― 2026-12-23 ― 問題なし
+- 04-analysis/06-harmonic-analysis/03-real-variable/11-multiplier-structure.html ― 2026-12-23 ― 問題なし
+- 04-analysis/06-harmonic-analysis/03-real-variable/12-g-function.html ― 2026-12-23 ― 問題なし
+- 04-analysis/06-harmonic-analysis/03-real-variable/13-power-weights.html ― 2026-12-23 ― 問題なし
+- 04-analysis/08-probability/08-weak-convergence/06-donsker.html ― 2026-12-23 ― 修正 1 件：ブロックの連続率の補題で s=t_j の場合の不等号（< を ≤、開区間を半開区間に）
+- 04-analysis/08-probability/08-weak-convergence/07-exercises.html ― 2026-12-23 ― 修正 1 件：演習 ex-wc-skr-2 の仮定に E[X_n]<∞（すべての n）を追加（有限個の項が可積分でないと一様可積分にならない）
+- 04-analysis/08-probability/09-random-matrices/01-wigner-matrices.html ― 2026-12-23 ― 問題なし
+- 04-analysis/08-probability/09-random-matrices/02-moments.html ― 2026-12-23 ― 問題なし
+- 04-analysis/08-probability/09-random-matrices/03-semicircle-law.html ― 2026-12-23 ― 修正 2 件：系 semicircle-law-intervals の証明で開区間の右端に対する下からの評価が誤り（(a,b]⊆I は I=(a,b) で不成立）を (a,b-δ] に修正／AGZ 2.1 節の題を実際の題 "Real Wigner matrices: traces, moments and combinatorics"（2.1.2 項 "Proof #1 of Wigner's Theorem 2.1.1"）に修正
+- 04-analysis/08-probability/09-random-matrices/04-stieltjes.html ― 2026-12-23 ― 問題なし
+- 04-analysis/08-probability/09-random-matrices/05-truncation.html ― 2026-12-23 ― 問題なし
+- 04-analysis/08-probability/09-random-matrices/06-largest-eigenvalue.html ― 2026-12-23 ― 問題なし
+- 04-analysis/08-probability/09-random-matrices/07-gue.html ― 2026-12-23 ― 問題なし
+- 04-analysis/08-probability/09-random-matrices/08-exercises.html ― 2026-12-23 ― 問題なし
+- 04-analysis/08-probability/10-branching-processes/01-galton-watson-trees.html ― 2026-12-23 ― 問題なし
+- 04-analysis/08-probability/10-branching-processes/02-martingale-limit.html ― 2026-12-23 ― 問題なし
+- 04-analysis/08-probability/10-branching-processes/03-size-biased-trees.html ― 2026-12-23 ― 問題なし
+- 04-analysis/08-probability/10-branching-processes/04-kesten-stigum.html ― 2026-12-23 ― 問題なし
+- 04-analysis/08-probability/10-branching-processes/05-critical-processes.html ― 2026-12-23 ― 問題なし
+- 04-analysis/08-probability/10-branching-processes/06-random-walk-coding.html ― 2026-12-23 ― 問題なし
+- 04-analysis/08-probability/10-branching-processes/07-exercises.html ― 2026-12-23 ― 問題なし
+- 04-analysis/08-probability/11-queueing-theory/01-continuous-time-chains.html ― 2026-12-23 ― 問題なし
+- 04-analysis/08-probability/11-queueing-theory/02-time-averages.html ― 2026-12-23 ― 問題なし
+- 04-analysis/08-probability/11-queueing-theory/03-birth-death-queues.html ― 2026-12-23 ― 問題なし
+- 04-analysis/08-probability/11-queueing-theory/04-lindley.html ― 2026-12-23 ― 問題なし
+- 04-analysis/08-probability/11-queueing-theory/05-mg1.html ― 2026-12-23 ― 問題なし
+- 04-analysis/08-probability/11-queueing-theory/06-jackson-networks.html ― 2026-12-23 ― 修正 1 件：部分つり合いの式と Step 3 の比で $\mu_{i}(x_{i}+[i=j])$ を $[i\ne j]$ に（移動前のノード i の客は x_i+1 人。i=j の項は μ_j(x_j) で証明の Step 4 と整合）
+- 04-analysis/08-probability/11-queueing-theory/07-exercises.html ― 2026-12-23 ― 問題なし
+- 04-analysis/09-global-analysis/01-integration-sobolev/09-fractional-sobolev.html ― 2026-12-23 ― 修正 2 件：微分作用素の定理の hypcheck「1 の分割で DC を使う」を、有限被覆なので選択不要（mfd:smooth-partition-of-unity.3）に修正／問題 gl:prob-fs-indicator で σ>1 のとき誤りの不等式 |ξ|^{2σ-2}≥(m+1)^{2σ-2} を min(m^{2σ-2},(m+1)^{2σ-2}) に
