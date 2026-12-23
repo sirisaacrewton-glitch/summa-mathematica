@@ -5412,3 +5412,269 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 01-foundations/04-set-theory/13-class-theories/02-class-existence.html ― 2026-12-23 ― 典拠の点検：修正 1 件：「変形と一般化」の「推移的な集合がゲーデル演算で閉じていること ⇔ Δ0 分出」（とされる（未確認））を削除。仮定なしの形は誤り（反例 {∅,{∅}}：推移的で全分出を満たすが対で閉じない）。代わりに Takeuti–Zaring 第 2 版（1982）の八つの基本演算（定義 14.2、記号は定義 6.3・6.6・6.22・14.1、組は定義 5.4）・ほぼ普遍性（定義 14.4）・定理 14.11／命題 14.10 を本文で確認して明記し、「推移的でほぼ普遍的な M について：八つの演算で閉じる ⇔ Δ0 分出」をページ内で証明（⇒ は定理 14.11 と \ref{set:delta0-absolute}、⇐ は各演算が Δ0 部分集合であることの直接の証明。⇐ はほぼ普遍性の代わりに対で閉じていることでもよい）。ほぼ普遍性なしの ⇒ は「ここでは扱わない」とした。bare-formula 0。
 - 07-combinatorics/02-graph-theory/02-matching-flows/03-network-flows.html ― 2026-12-23 ― 典拠の点検：数式の中の \text の中に数式を入れて KaTeX エラーになっていた式を、弧の数を $\ell(P)$ と置いて書き直した。
 - tools/terms.json ― 2026-12-23 ― 「交差する」（声部進行と曲面の分類）は、それぞれの分野のページの中だけで使うので reviewed に足した。
+- 01-foundations/06-category-theory/01-basics/05-yoneda.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 1 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/01-basics/07-adjunctions.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 10 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/01-basics/08-equivalence.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 7 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/01-basics/09-adjoints-limits.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 3 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/01-basics/13-varieties.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 15 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/02-monoidal-categories/03-simplicial.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 3 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/02-monoidal-categories/04-cartesian-closed.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 2 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/02-monoidal-categories/10-lawvere-metric.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 2 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/05-higher-categories/02-nerve-realization.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 2 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/05-higher-categories/03-2-categories.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 1 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/05-higher-categories/05-crossed-modules.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 2 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/05-higher-categories/07-2-category-examples.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 2 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/05-higher-categories/08-horns-internal-nerve.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 2 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/06-enriched-rigid/01-enriched.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 1 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/06-enriched-rigid/08-enriched-functor-category.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 1 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/06-enriched-rigid/10-day-universal-property.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 16 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/07-operads/02-operads.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 8 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/07-operads/03-little-intervals.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 4 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/07-operads/04-little-disks.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 3 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/07-operads/06-e2-braided.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 1 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/07-operads/09-composition-product.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 17 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/08-sheaf-cohomology/02-sheafification.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 5 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/08-sheaf-cohomology/03-direct-inverse-image.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 9 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/08-sheaf-cohomology/04-abelian-sheaves.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 11 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/08-sheaf-cohomology/05-flasque-cech.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 11 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/08-sheaf-cohomology/06-singular-comparison.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 8 件の内容と前提を照合（第 2 パス）、比較定理の Step 2 の「（同 2）」を \ref{cat:singular-sheaf.2} に結び直した。選択公理の候補（縮小補題・ウリゾーン・1 の分割など）は記法の AC の記述と一致
+- 01-foundations/06-category-theory/09-topos-theory/01-presheaf-topos.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 4 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/09-topos-theory/02-sheaf-topos.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 6 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/09-topos-theory/03-topos-basics.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 5 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/09-topos-theory/05-sites.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 4 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/09-topos-theory/06-site-sheafification.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 7 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/09-topos-theory/07-giraud-axioms.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 5 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/09-topos-theory/08-giraud-theorem.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 17 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/10-model-categories/01-lifting.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 5 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/10-model-categories/02-axioms.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 15 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/10-model-categories/03-homotopy.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 20 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/10-model-categories/04-homotopy-category.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 14 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/10-model-categories/05-quillen.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 21 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/10-model-categories/06-chain-complexes.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 23 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/11-dold-kan/02-normalization.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 22 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/11-dold-kan/03-decomposition-gamma.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 11 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/11-dold-kan/04-dold-kan.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 3 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/11-dold-kan/05-normalization-theorem.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 6 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/11-dold-kan/06-simplicial-homotopy.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 11 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/11-dold-kan/07-examples.html ― 2026-12-23 ― 典拠の点検：項目を指す内部引用 3 件の内容と前提を照合（第 2 パス）、誤りは見つからなかった
+- 01-foundations/06-category-theory/02-monoidal-categories/11-symmetric-monoidal-closed.html ― 2026-12-23 ― 典拠の点検：（第 2 パス：選択公理の点検）双対化可能な加群の証明 Step 3 が一般の基底の存在（lin:basis-existence、AC）を引いて「体上の加群はすべて自由」としていたのに、記法の記述は「選択公理を使わない」だった。有限生成の場合の lin:basis-existence.1（ZF）と mod:projective-characterization の 4 ⇒ 1（有限階数、ZF）に置き換えた
+- 01-foundations/04-set-theory/01-basics/02-extensionality-comprehension.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/01-basics/03-relations-well-orders.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/01-basics/04-ordinals.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/01-basics/05-natural-numbers.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/01-basics/06-classes-recursion.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/01-basics/07-cardinals.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/01-basics/09-cardinal-arithmetic.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/01-basics/10-axiom-of-choice.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/01-basics/11-cardinal-exponentiation.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/01-basics/12-cofinality.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/01-basics/13-konig.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/01-basics/14-cantor-normal-form.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/01-basics/15-choice-principles.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/01-almost-disjoint.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/02-ccc-spaces.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/03-martin-axiom.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/04-ma-consequences.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/05-ma-reals.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/06-ma-equivalents.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/07-suslin-problem.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/08-trees.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/09-suslin-kurepa.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/10-club-filter.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/11-ulam-fodor.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/12-diamond.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/13-diamond-plus.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/14-partition-relations.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/15-luzin-sets.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/16-tree-embeddings.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/17-specker-aronszajn-line.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/18-ccc-product-counterexamples.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/19-special-aronszajn.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/03-well-founded-sets/01-cumulative-hierarchy.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/03-well-founded-sets/02-size-of-wf.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/03-well-founded-sets/03-well-founded-relations.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/03-well-founded-sets/04-foundation.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/03-well-founded-sets/05-wf-recursion.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/03-well-founded-sets/06-mostowski.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/04-consistency-proofs/01-relativization.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/04-consistency-proofs/02-absoluteness.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/04-consistency-proofs/03-more-absoluteness.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/04-consistency-proofs/04-h-kappa.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/04-consistency-proofs/05-reflection.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/04-consistency-proofs/06-appendices.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/04-consistency-proofs/07-zermelo-model.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/04-consistency-proofs/08-zf-minus-minus.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/04-consistency-proofs/09-h-kappa-singular.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/05-definability/01-formalizing-definability.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/05-definability/02-ordinal-definable.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/06-constructible-sets/01-basic-properties-of-l.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/06-constructible-sets/02-zf-in-l.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/06-constructible-sets/03-ac-gch-in-l.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/06-constructible-sets/04-diamond-in-l.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/07-forcing/01-generic-extensions.html ― 2026-12-23 ― 典拠の点検：項目単位の引用を引用先と照合。問題 prob-generic-fn の解で poset-filter-basic.2（空でない有限集合が前提）を $p=\varnothing$ にも使っていたので、その場合を分けて補った。
+- 01-foundations/04-set-theory/07-forcing/02-forcing-relation.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/07-forcing/03-zfc-in-mg.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/07-forcing/04-finite-partial-functions.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/07-forcing/05-larger-partial-functions.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/07-forcing/06-boolean-valued-models.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/07-forcing/07-further-results.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/07-forcing/08-other-approaches.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/07-forcing/09-chain-condition-number.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/07-forcing/10-prikry-forcing.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/08-iterated-forcing/01-products.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/08-iterated-forcing/02-cohen-model.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/08-iterated-forcing/03-kurepa-independence.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/08-iterated-forcing/04-easton-forcing.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/08-iterated-forcing/05-two-step-iteration.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/08-iterated-forcing/06-iterated-forcing.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/08-iterated-forcing/07-ma-consistency.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/08-iterated-forcing/08-countable-iterations.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/08-iterated-forcing/09-p1-consistency.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/08-iterated-forcing/10-easton-mahlo.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/08-iterated-forcing/11-cohen-model-more.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/09-new-foundations/01-typed-set-theory.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/09-new-foundations/02-nf-axioms.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/09-new-foundations/03-nf-ordinals.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/09-new-foundations/04-nfu-consistency.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/09-new-foundations/05-specker.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/09-new-foundations/06-nf-consistency.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/10-descriptive-set-theory/01-polish-trees.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/10-descriptive-set-theory/02-borel-hierarchy.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/10-descriptive-set-theory/03-analytic-sets.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/10-descriptive-set-theory/04-separation-suslin.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/10-descriptive-set-theory/05-perfect-sets.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/10-descriptive-set-theory/06-baire-property-measurability.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/10-descriptive-set-theory/07-games-determinacy.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/10-descriptive-set-theory/08-exercises.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/11-large-cardinals/01-inaccessible.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/11-large-cardinals/03-measurable.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/11-large-cardinals/04-ultrapower.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/11-large-cardinals/05-normal-measures.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/11-large-cardinals/06-scott.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/11-large-cardinals/07-exercises.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/12-choice-models/01-zfa-permutation-models.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/12-choice-models/02-fraenkel-models.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/12-choice-models/03-choice-implications.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/12-choice-models/04-symmetric-extensions.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/12-choice-models/05-cohen-basic-model.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/12-choice-models/06-feferman-model.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/12-choice-models/07-exercises.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/13-class-theories/01-nbg-axioms.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/13-class-theories/02-class-existence.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/13-class-theories/03-nbg-conservative.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/13-class-theories/04-class-recursion-mk.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/13-class-theories/05-satisfaction-class.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/13-class-theories/06-mk-consistency.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/04-set-theory/13-class-theories/07-problems.html ― 2026-12-23 ― 典拠の点検：項目単位の引用（証明・主張内）を引用先と照合し、前提の成立と選択公理の表示の整合を確かめた。問題なし。
+- 01-foundations/05-proof-theory/01-sequent-calculus/01-alpha-equivalence.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 20 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/01-sequent-calculus/02-sequent-calculus.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 18 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/01-sequent-calculus/03-cut-elimination.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 3 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/01-sequent-calculus/04-equivalence-of-systems.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 6 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/01-sequent-calculus/05-maehara-interpolation.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 51 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/01-sequent-calculus/06-beth-definability.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 1 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/01-sequent-calculus/07-herbrand.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 0 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/02-incompleteness/01-language-and-theories.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 5 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/02-incompleteness/02-internal-reasoning.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 52 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/02-incompleteness/03-reasoning-and-semantics.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 15 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/02-incompleteness/04-sigma-formulas.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 24 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。（修正）var(t[s/x]) の包含の典拠を substitution-basic の 3 だけから 1・3 に直した（x∉var(t) の場合は 1）。
+- 01-foundations/05-proof-theory/02-incompleteness/05-sigma-completeness.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 26 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/02-incompleteness/06-sigma-soundness.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 19 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/02-incompleteness/07-beta-sequences.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 16 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/02-incompleteness/08-representability.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 2 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/02-incompleteness/09-representation-strength.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 24 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/02-incompleteness/10-syntax-coding.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 9 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/02-incompleteness/11-syntax-correctness.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 9 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/02-incompleteness/12-arithmetization.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 18 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/02-incompleteness/13-bew-correctness.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 27 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/02-incompleteness/14-derivability-d1.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 27 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/02-incompleteness/15-diagonal-lemma.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 5 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/02-incompleteness/16-diagonal-lemma-strength.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 29 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/02-incompleteness/17-first-incompleteness.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 17 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/02-incompleteness/18-rosser-tarski.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 21 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/02-incompleteness/19-isigma1.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 24 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/02-incompleteness/20-isigma1-collection.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 15 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/02-incompleteness/21-isigma1-number-theory.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 26 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/02-incompleteness/22-id0-exponentiation.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 55 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/02-incompleteness/23-isigma1-coding.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 29 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/02-incompleteness/24-isigma1-course-of-values.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 16 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/02-incompleteness/25-hbl-d2.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 7 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/02-incompleteness/26-bew-bracket.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 23 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/02-incompleteness/27-formalized-sigma-completeness.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 24 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/02-incompleteness/28-sigma-completeness-d3.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 11 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/02-incompleteness/29-formalized-representability.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 27 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/02-incompleteness/30-second-incompleteness.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 7 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/02-incompleteness/31-lob-theorem.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 6 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/03-provability-logic/01-arithmetical-soundness.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 6 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/03-provability-logic/02-letterless-normal-form.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 23 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/03-provability-logic/03-reflection-incompactness.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 9 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/03-provability-logic/04-fixed-point-theorem.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 10 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/03-provability-logic/05-fixed-point-second-proof.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 19 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/03-provability-logic/06-interpolation.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 10 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/03-provability-logic/07-solovay.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 12 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/03-provability-logic/08-gls-uniform-completeness.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 32 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/03-provability-logic/09-interpolation-k-k4.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 12 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/03-provability-logic/10-simultaneous-fixed-points.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 4 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/03-provability-logic/11-solovay-extensions.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 11 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/04-provability-logic-extensions/01-grz.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 13 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/04-provability-logic-extensions/02-set-theory.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 1 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/04-provability-logic-extensions/03-analysis.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 7 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/04-provability-logic-extensions/04-glb-semantics.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 7 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/04-provability-logic-extensions/05-glb-completeness.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 21 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/04-provability-logic-extensions/06-glb-fixed-point.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 0 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/05-quantified-provability-logic/01-quantified-provability-logic.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 3 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/05-quantified-provability-logic/02-artemov.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 10 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/05-quantified-provability-logic/03-vardanyan.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 11 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。（未修正の指摘）根拠の pt:truth-set-facts.2 は未証明の注意で、「部分的な真理述語を構成していない」の記述が 13-reflection-fragments と食い違う可能性。
+- 01-foundations/05-proof-theory/05-quantified-provability-logic/04-one-predicate-letter.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 5 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/06-second-order-arithmetic/01-language-and-subsystems.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 7 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/06-second-order-arithmetic/02-aca0-conservativity.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 2 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/06-second-order-arithmetic/03-choice-and-transfinite.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 3 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/07-reverse-mathematics/01-rca0-analysis.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 6 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/07-reverse-mathematics/02-wkl0.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 1 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/07-reverse-mathematics/03-aca0.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 7 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/07-reverse-mathematics/04-ramsey.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 3 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/07-reverse-mathematics/05-harrington-forcing.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 0 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/07-reverse-mathematics/06-friedman.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 0 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/08-ordinal-analysis/01-epsilon0.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 11 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/08-ordinal-analysis/02-omega-logic.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 3 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/08-ordinal-analysis/03-gentzen-bound.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 4 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/08-ordinal-analysis/04-gentzen-wellordering.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 0 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/08-ordinal-analysis/05-goodstein.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 6 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/08-ordinal-analysis/06-hydra.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 7 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/09-type-theory/01-simply-typed.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 0 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/09-type-theory/02-system-t.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 1 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/09-type-theory/03-system-f.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 7 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/09-type-theory/04-ccc-semantics.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 0 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/09-type-theory/05-lambek.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 4 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/09-type-theory/06-dependent-types.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 0 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/09-type-theory/07-identity-types.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 0 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/09-type-theory/08-univalence.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 0 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/10-lean-type-theory/01-lean-core.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 11 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。（修正）「u 以上かつ w+1 以上」の典拠 lean-imax-properties.2 は b≦imax(a,b)≦max(a,b) しか言わないので「max の定義から」に直した。
+- 01-foundations/05-proof-theory/10-lean-type-theory/02-lean-axioms.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 11 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/10-lean-type-theory/03-lean-defeq.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 20 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/10-lean-type-theory/04-lean-set-model.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 29 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/10-lean-type-theory/05-zfc-in-lean.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 33 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。選択公理：zfset-n-inaccessibles が AC つきの集合論の定理を使うのは ZFSet のモデルの中（ZFC が成り立つ）で、記法の行と整合。
+- 01-foundations/05-proof-theory/10-lean-type-theory/06-global-choice.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 24 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/10-lean-type-theory/07-lean-paradoxes.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 5 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/11-zf-self-reference/01-arithmetic-in-zf.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 16 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/11-zf-self-reference/02-satisfaction.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 25 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/11-zf-self-reference/03-formalized-soundness.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 15 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/11-zf-self-reference/04-formalized-completeness.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 49 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/11-zf-self-reference/05-zf-second-incompleteness.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 24 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/11-zf-self-reference/06-weak-self-models.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 10 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/11-zf-self-reference/07-problems.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 13 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/12-fragments-arithmetic/01-hierarchy.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 20 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/12-fragments-arithmetic/02-relations.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 17 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/12-fragments-arithmetic/03-parikh.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 15 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/12-fragments-arithmetic/04-calculus.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 28 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/12-fragments-arithmetic/05-free-cut.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 5 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/12-fragments-arithmetic/06-witnessing.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 21 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/12-fragments-arithmetic/07-exercises.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 9 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/13-reflection-fragments/01-bounded-truth.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 11 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/13-reflection-fragments/02-sigma-truth.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 15 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/13-reflection-fragments/03-substitution.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 25 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/13-reflection-fragments/04-reflection.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 6 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/13-reflection-fragments/05-consistency.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 13 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/13-reflection-fragments/06-pa-reflexive.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 6 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/13-reflection-fragments/07-exercises.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 8 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
+- 01-foundations/05-proof-theory/13-reflection-fragments/02-sigma-truth.html ― 2026-12-23 ― 選択公理の判定：ページに選択公理の行がなかったので「使わない」を記法に書いた（03-substitution・04-reflection・05-consistency・06-pa-reflexive も同じ）。
+- 01-foundations/05-proof-theory/05-quantified-provability-logic/01-quantified-provability-logic.html ― 2026-12-23 ― 典拠の点検：\ref{pt:truth-set-facts} の 2 の「本サイトでは部分的な真理述語を構成していない」は古くなっていたので、後の系列で構成することと、この系列では事実として引くことを書いた。
