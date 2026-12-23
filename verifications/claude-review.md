@@ -5775,3 +5775,261 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 05-geometry-topology/02-algebraic-topology/02-homology/17-cw-metrizable.html ― 2026-12-23 ― 典拠の点検：仮定の確認：$X\times Y$ のハウスドルフ性を因子のハウスドルフ性 at:cw-hausdorff だけに委ねていたのに、直積がハウスドルフであることの典拠 top:hausdorff-properties.1 を添えた
 - 05-geometry-topology/03-algebraic-geometry/03-morphisms-differentials/04-nonsingular-differentials.html ― 2026-12-23 ― 典拠の点検：仮定の確認：核 N の有限生成性に、{g_{1}}^{n}$ がネーター加群であること（ring:noetherian-exact.2）の段を補った
 - 04-analysis/03-measure-theory/02-integration/08-change-of-variables.html ― 2026-12-23 ― 典拠の点検：仮定の確認：多変数の連鎖律 D(Φ∘Φ^{-1})=I に 1 変数の連鎖律 calc:chain-rule を引いていたのを calc:multivariable-chain-rule.2 に直した（前提の一覧も同様）
+- 01-foundations/01-general-logic/01-propositional-logic/05-intuitionistic-kripke.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（正規化による選言特性に Prawitz 1965・Harrop 1956 を zbMATH 書評で確認して付けた）。1 件は誤検出
+- 01-foundations/01-general-logic/04-modal-logic-cs/06-ctl.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（CTL の指数時間判定に Emerson–Halpern 1985 を付けた）
+- 01-foundations/01-general-logic/06-temporal-complexity/01-ltl-to-buchi.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件（Wolper 1983 の書誌、カンプの定理に Rabinovich 2014 を付け、原典は未確認と明記）
+- 01-foundations/02-model-theory/01-elementary-extensions/03-quantifier-elimination.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（Th(Z,<,s) の量化子消去を確かめて略証に置き換えた）
+- 01-foundations/02-model-theory/01-elementary-extensions/07-sturm.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（エルミートの方法に Roy 1996 を付けた）
+- 01-foundations/02-model-theory/02-types-and-countable-models/01-types-omitting.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件（非可算言語での反例を本文に追加、ベールの定理との関係に Eagle–Tall 2017 を付け、確かめられないハルモスの記述を削除）
+- 01-foundations/02-model-theory/02-types-and-countable-models/06-fraisse-limits.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（関数記号のある場合は典拠未確認と明記）
+- 01-foundations/02-model-theory/02-types-and-countable-models/07-vaught-never-two.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（ω 安定の場合に Shelah–Harrington–Makkai 1984・Lachlan 1973 を付け、k≥3 の例は未確認と明記）
+- 01-foundations/02-model-theory/03-ultraproducts/02-ultrapower-saturation.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（確かめられないハルモスの多進代数の記述を削除）
+- 01-foundations/02-model-theory/04-uncountable-categoricity/01-stability.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（T_E の ω 安定性を型の数え上げで示した）
+- 01-foundations/02-model-theory/04-uncountable-categoricity/02-omega-stable.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（素モデルのない例を本文に追加、一意性に Shelah 1972 を付けた）
+- 01-foundations/02-model-theory/04-uncountable-categoricity/03-vaught-pairs.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（ZFC の向きを \ref{model:vaught-two-cardinal} に結び、チャンの定理に Chang 1965 を付けた）
+- 01-foundations/02-model-theory/04-uncountable-categoricity/07-morley.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（Morley 1965 を付け、素モデルはヴォートにさかのぼると補った。評価の部分は未確認と明記）
+- 01-foundations/02-model-theory/04-uncountable-categoricity/08-morley-rank.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（直後の例で示しているので「知られている」を外した）
+- 01-foundations/02-model-theory/05-linear-orders/01-order-types.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（マクニール完備化に MacNeille 1937 の書誌を付け、内容は未確認と明記）
+- 01-foundations/02-model-theory/05-linear-orders/02-countable-orders.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（η₁ 集合の往復論法の略証とハウスドルフの書誌を付けた）。資料欄 1 件は誤検出
+- 01-foundations/02-model-theory/06-stability-theory/03-forking.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（単純理論の forking に Kim 1998 を付けた）
+- 01-foundations/02-model-theory/06-stability-theory/04-forking-stable.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（典拠未確認と明記）
+- 01-foundations/02-model-theory/06-stability-theory/05-independence.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件（典拠未確認と明記）
+- 01-foundations/02-model-theory/07-decidable-theories/01-qe-decidability.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（クレイグの方法に Craig 1953 を付けた）
+- 01-foundations/02-model-theory/07-decidable-theories/06-buchi-complement.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件（τ·τ=τ を一行で示した。ビュッヒ 1962 がラムゼーの定理を使うことを zbMATH 書評で確認）
+- 01-foundations/02-model-theory/07-decidable-theories/07-s1s.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件（初等的でない下界に Meyer 1975、(N,+) のモナディック理論の決定不能性を平方数の定義による略証で示した）
+- 01-foundations/02-model-theory/08-o-minimality/06-dimension.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（van den Dries 1998 第 4 章（書評で確認）を付け、個々の主張は未確認と明記）
+- 01-foundations/03-computation/01-automata/01-finite-automata.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（全称的有限オートマトンを部分集合構成に結び直した）
+- 01-foundations/03-computation/02-computability/02-primitive-recursive.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（Meyer–Ritchie は zbMATH に見つからず未確認と明記）
+- 01-foundations/03-computation/02-computability/03-ackermann.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（Wainer 1970・Schwichtenberg 1971 を付け、クライゼルは未確認と明記）
+- 01-foundations/03-computation/02-computability/11-universal-smn.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（有効トポスに Hyland 1982 を付けた）
+- 01-foundations/03-computation/03-advanced-computability/08-friedberg-muchnik.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（稠密性定理に Sacks 1964 を付けた）
+- 01-foundations/03-computation/03-advanced-computability/12-index-set-completeness.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（REC の Σ₃ 完全性は典拠未確認と明記）
+- 01-foundations/03-computation/03-advanced-computability/14-difference-hierarchy.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：3 件（エルショフの階層に Ershov 1968–70、真に n-c.e. な次数に Arslanov 1990 を付けた）
+- 01-foundations/03-computation/04-complexity/05-logspace.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：3 件（Kuroda 1964、Immerman 1986・1987、Vardi 1982 を付けた）
+- 01-foundations/03-computation/04-complexity/06-hierarchy.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（Fürer 1982 の書誌を付け、主張の正確な形は未確認と明記）
+- 01-foundations/03-computation/04-complexity/07-probabilistic-quantum.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：4 件（Shi・Aharonov の普遍性、遅延測定に Gurevich–Blass 2022、BBBV 1997 を付けた。一般の複素振幅でも包含が成り立つという記述は誤りで、Adleman–DeMarrais–Huang 1997 により振幅が計算できる場合に限ると訂正）
+- 01-foundations/03-computation/04-complexity/10-interactive-proofs.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（MIP=NEXP に Babai–Fortnow–Lund 1991、ゴールドワッサー–シプサーは二次資料で確認）
+- 01-foundations/03-computation/04-complexity/11-parallel.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件（P 完全性に Dobkin–Lipton–Reiss・Goldschlager–Shaw–Staples・Reif、NC に Csanky・Berkowitz・Beame–Cook–Hoover を付けた）
+- 01-foundations/03-computation/04-complexity/12-approximation-cryptography.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：3 件（重み付き局所探索に Schäffer–Yannakakis 1991、一方向関数に Sipser 第 3 版 §10.6（照合）と HILL 1999 を付けた）
+- 01-foundations/03-computation/04-complexity/13-primality-branching.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（Rabin 1980・Monier 1980 を付けた）
+- 01-foundations/03-computation/04-complexity/22-gap-theorem.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（一般の尺度でのギャップ定理に Borodin 1972 を付けた）
+- 01-foundations/03-computation/05-algorithmic-randomness/02-prefix-free-complexity.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件（Chaitin 1975・Gács 1974 の書誌を付け、主張は未確認と明記）
+- 01-foundations/03-computation/05-algorithmic-randomness/04-martingales.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件（計算可能ランダムネスの分離に Nies–Stephan–Terwijn 2005、最適な優マルチンゲールに構成の略証を付けた）
+- 01-foundations/03-computation/06-lambda-calculus/01-untyped-lambda.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件（βη 合流性は未確認と明記、反射的対象のモデルに Koymans 1982 を付けた）
+- 01-foundations/03-computation/06-lambda-calculus/03-combinatory-logic.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件（典拠未確認と明記）
+- 01-foundations/03-computation/06-lambda-calculus/04-normalization.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（標準化定理に Takahashi 1995 を付けた）
+- 01-foundations/03-computation/06-lambda-calculus/05-partial-definability.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（Barendregt 1984 の書誌を付け、章・内容は未確認と明記）
+- 01-foundations/04-set-theory/01-basics/10-axiom-of-choice.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（分割原理の未解決性を Da Silva 2021 の書評で確認）
+- 01-foundations/04-set-theory/01-basics/13-konig.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（\see{set:easton-theorem} に結び直した）
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/12-diamond.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（CH＋SH の無矛盾性に Devlin–Johnsbråten 1974 第 X 章（書評の目次）を付けた）
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/14-partition-relations.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（Ketonen–Solovay 1981 を付けた）
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/15-luzin-sets.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（Oxtoby 第 2 版 定理 19.3 と照合して付けた）
+- 01-foundations/04-set-theory/06-constructible-sets/02-zf-in-l.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（\see{set:scott} に結び直した）
+- 01-foundations/04-set-theory/07-forcing/07-further-results.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（\see{set:v-eq-l-diamond-plus} に結び直した）
+- 01-foundations/04-set-theory/07-forcing/10-prikry-forcing.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件（GCH の破れを本ページの補題から導き、可測基数での破れの強さに Gitik 1989 を付けた）
+- 01-foundations/04-set-theory/08-iterated-forcing/06-iterated-forcing.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（Kunen 1980 年版 第 VIII 章 §5 と照合した）
+- 01-foundations/04-set-theory/08-iterated-forcing/07-ma-consistency.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件（PFA の無矛盾性に Devlin 1983、2^ℵ₀=ℵ₂ に Veličković 1992 と導出を付けた）
+- 01-foundations/04-set-theory/09-new-foundations/02-nf-axioms.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（典拠未確認と明記）
+- 01-foundations/04-set-theory/09-new-foundations/06-nf-consistency.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（Lean での検証完了を arXiv:1503.01406 の要旨で確認し、検証者を要旨どおり第二著者と直した）
+- 01-foundations/04-set-theory/10-descriptive-set-theory/04-separation-suslin.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件（典拠未確認と明記）
+- 01-foundations/04-set-theory/10-descriptive-set-theory/05-perfect-sets.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（「すべての集合」を「実数のすべての部分集合」に、到達不能基数の仮定を補って訂正）
+- 01-foundations/04-set-theory/10-descriptive-set-theory/06-baire-property-measurability.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（Ellentuck 1974 を付けた）
+- 01-foundations/04-set-theory/11-large-cardinals/06-scott.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件（L[U] に Kunen 1970 §6・Silver 1971 の書誌、0♯ の特徴づけは未確認と明記）
+- 01-foundations/04-set-theory/12-choice-models/02-fraenkel-models.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件（DC_κ は未確認と明記、順序モストフスキモデルに Mostowski 1939 の書誌）
+- 01-foundations/05-proof-theory/01-sequent-calculus/01-alpha-equivalence.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（de Bruijn 1972 の書誌を追加）
+- 01-foundations/05-proof-theory/01-sequent-calculus/02-sequent-calculus.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件（Troelstra–Schwichtenberg 第 2 版の G1–G3、LJ のカット除去を Gentzen 1934 に。G3c との比較は未確認と明記）
+- 01-foundations/05-proof-theory/01-sequent-calculus/03-cut-elimination.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：3 件（Gentzen 1936 と \see{pt:page-gentzen-wellordering}、Orevkov 1982・Statman 1979、カリー–ハワードを \see{logic:page-curry-howard} に）
+- 01-foundations/05-proof-theory/01-sequent-calculus/04-equivalence-of-systems.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（Negri–von Plato 1998、Zucker 1974）
+- 01-foundations/05-proof-theory/01-sequent-calculus/05-maehara-interpolation.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件（Lyndon 1959、Schütte 1962、Daigneault 1964）
+- 01-foundations/05-proof-theory/01-sequent-calculus/06-beth-definability.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：3 件（関数記号の場合を理由つきで未確認と明記、Gurevich 1984、Daigneault 1964）
+- 01-foundations/05-proof-theory/01-sequent-calculus/07-herbrand.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（Buss 1995。中間式定理の該当箇所は未確認と明記）
+- 01-foundations/05-proof-theory/02-incompleteness/01-language-and-theories.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：3 件（本サイトの証明への \see 3 か所。ページ番号の誤りを修正）
+- 01-foundations/05-proof-theory/02-incompleteness/30-second-incompleteness.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（Wilkie–Paris 1987。ほか 1 件は引用済み）
+- 01-foundations/05-proof-theory/03-provability-logic/11-solovay-extensions.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（Visser の高さの定理に書き直し、Visser 1984 と菊池編の本の節を引用。主張を正確に修正）
+- 01-foundations/05-proof-theory/04-provability-logic-extensions/02-set-theory.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件（Kunen 1980 の章、GL.3 の完全性を本サイトの定理への \ref に）
+- 01-foundations/05-proof-theory/04-provability-logic-extensions/03-analysis.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（\ref{comp:pi11-normal-form} と田中の本の定理）
+- 01-foundations/05-proof-theory/05-quantified-provability-logic/01-quantified-provability-logic.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（Boolos 1993 第 17 章）
+- 01-foundations/05-proof-theory/05-quantified-provability-logic/03-vardanyan.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（Visser–de Jonge 2006）
+- 01-foundations/05-proof-theory/06-second-order-arithmetic/01-language-and-subsystems.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件（本サイトの証明への \ref・\see、残りは未収録と明記、RCA0* を田中編の本の定義に）
+- 01-foundations/05-proof-theory/06-second-order-arithmetic/02-aca0-conservativity.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：5 件（3 件は典拠未確認と明記、NBG を Kunen 1980 に、ε0 を本サイトのページへ）
+- 01-foundations/05-proof-theory/06-second-order-arithmetic/03-choice-and-transfinite.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（田中の本の注を引用）
+- 01-foundations/05-proof-theory/07-reverse-mathematics/01-rca0-analysis.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（計算可能な零点の存在に短い議論を追加）
+- 01-foundations/05-proof-theory/07-reverse-mathematics/03-aca0.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件（Seetapun–Slaman 1995、Liu 2012、Jockusch 1972、\see{logic:ramsey-aca}）
+- 01-foundations/05-proof-theory/07-reverse-mathematics/04-ramsey.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件（典拠未確認と明記）
+- 01-foundations/05-proof-theory/07-reverse-mathematics/05-harrington-forcing.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件（Avigad 1996・Sieg 1985、本サイトの定理への \ref と \see）
+- 01-foundations/05-proof-theory/07-reverse-mathematics/06-friedman.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（Kirby–Paris 1977、田中編の本の定義・定理）
+- 01-foundations/05-proof-theory/08-ordinal-analysis/01-epsilon0.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件（\see{pt:kirby-paris-goodstein}、Γ0 を田中編の本と Friedman–McAloon–Simpson 1982 に）
+- 01-foundations/05-proof-theory/08-ordinal-analysis/04-gentzen-wellordering.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：3 件（Mints 1973・Sommer 1995、未確認と明記、\see{pt:page-epsilon0}）
+- 01-foundations/05-proof-theory/08-ordinal-analysis/05-goodstein.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件（本サイトの定理と問題への \ref・\see、基本列への依存に例を追加）
+- 01-foundations/05-proof-theory/09-type-theory/01-simply-typed.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件（\ref{logic:f-strong-normalization}、Martin-Löf 1984 と \see、Griffin 1990 は未確認と明記）
+- 01-foundations/05-proof-theory/09-type-theory/02-system-t.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（Hindley 1969）
+- 01-foundations/05-proof-theory/09-type-theory/03-system-f.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（Bainbridge–Freyd–Scedrov–Scott 1990、Ma–Reynolds 1992）
+- 01-foundations/05-proof-theory/09-type-theory/04-ccc-semantics.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（Seely 1984、Hofmann 1995。線形の部分は未確認と明記）
+- 01-foundations/05-proof-theory/09-type-theory/05-lambek.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（Lambek–Scott 1986 の書誌のみ、該当箇所は未確認と明記）
+- 01-foundations/05-proof-theory/09-type-theory/07-identity-types.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（典拠未確認と明記）
+- 01-foundations/05-proof-theory/10-lean-type-theory/02-lean-axioms.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件（典拠未確認と明記）
+- 01-foundations/05-proof-theory/10-lean-type-theory/07-lean-paradoxes.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（Hurkens 1995）
+- 01-foundations/05-proof-theory/12-fragments-arithmetic/01-hierarchy.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（典拠未確認と明記）
+- 01-foundations/05-proof-theory/12-fragments-arithmetic/02-relations.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（Kaye–Paris–Dimitracopoulos 1988）
+- 01-foundations/05-proof-theory/12-fragments-arithmetic/06-witnessing.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（項目ごとの典拠の有無を明記）
+- 01-foundations/05-proof-theory/13-reflection-fragments/06-pa-reflexive.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（Beklemishev 1998）
+- 01-foundations/05-proof-theory/14-heyting-arithmetic/02-negative-translation.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（Kolmogorov 1925、Kuroda 1951、Glivenko 1929。同値性は未確認と明記）
+- 01-foundations/05-proof-theory/14-heyting-arithmetic/04-realizability.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（Kreisel 1959。マルコフの原理の部分は未確認と明記）
+- 01-foundations/06-category-theory/02-monoidal-categories/08-braids.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（\see{cat:page-e2-braided}）
+- 01-foundations/06-category-theory/03-monads/02-kleisli.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（Mac Lane の本の注に触れ、対応は未確認と明記）
+- 01-foundations/06-category-theory/03-monads/03-beck.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（Bénabou–Roubaud 1970）
+- 01-foundations/06-category-theory/03-monads/04-algebras-compact.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（Mac Lane の本の第 V 章 §6、Solovay 1966。内容を具体的に書き直し）
+- 01-foundations/06-category-theory/03-monads/05-comonads-homology.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件（Mac Lane の本の注、Barr–Beck 1966、Hilton–Stammbach 第 VI 章 §4）
+- 01-foundations/06-category-theory/04-kan-extensions/05-category-of-elements.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（SGA 1 とされるが未確認と明記）
+- 01-foundations/06-category-theory/05-higher-categories/05-crossed-modules.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件（Whitehead 1949、MacLane–Whitehead 1950。シン 1975 は未確認と明記）
+- 01-foundations/06-category-theory/05-higher-categories/06-segal-condition.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（Rezk 2001）
+- 01-foundations/06-category-theory/05-higher-categories/08-horns-internal-nerve.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（典拠未確認と明記）
+- 01-foundations/06-category-theory/06-enriched-rigid/05-ribbon-tangles.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（典拠未確認と明記）
+- 01-foundations/06-category-theory/06-enriched-rigid/06-hopf.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（Drinfel'd 1989/1990）
+- 01-foundations/06-category-theory/06-enriched-rigid/07-tannaka.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件（Tambara–Yamagami 1998、Tannaka 1938、Deligne–Milne 1982、Deligne 2002）
+- 01-foundations/06-category-theory/06-enriched-rigid/08-enriched-functor-category.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（Day 1970）
+- 01-foundations/06-category-theory/07-operads/03-little-intervals.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（Stasheff 1963）
+- 01-foundations/06-category-theory/07-operads/06-e2-braided.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（Artin 1925、Fox–Neuwirth 1962、Berger 1999。Fiedorowicz は未確認と明記）
+- 01-foundations/06-category-theory/07-operads/07-infinite-loop.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件（McDuff–Segal 1976、Segal 1974、Berger 1999）
+- 01-foundations/06-category-theory/08-sheaf-cohomology/05-flasque-cech.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（典拠未確認と明記、Hartshorne の定義に触れる）
+- 01-foundations/06-category-theory/08-sheaf-cohomology/06-singular-comparison.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（典拠未確認と明記）
+- 01-foundations/06-category-theory/09-topos-theory/02-sheaf-topos.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：3 件（層化を \ref{cat:site-sheafification}・\ref{cat:site-sheaf-space} に、Tarski 1938、用語の文の言い回し）
+- 01-foundations/06-category-theory/09-topos-theory/04-presheaf-heyting.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件（Lawvere 1969、一般のトポスの場合は未確認と明記）
+- 01-foundations/06-category-theory/09-topos-theory/05-sites.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（未確認と明記し \see{cat:page-site-sheafification}）
+- 01-foundations/06-category-theory/09-topos-theory/06-site-sheafification.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（典拠未確認と明記）
+- 01-foundations/06-category-theory/09-topos-theory/07-giraud-axioms.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（Day–Kelly 1970）
+- 01-foundations/06-category-theory/09-topos-theory/08-giraud-theorem.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（典拠未確認と明記）
+- 01-foundations/06-category-theory/09-topos-theory/09-etale-site.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（Deligne「Weil I」、他項目は未確認と明記）
+- 04-analysis/01-real-analysis/01-real-numbers/01-ordered-fields.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：誤り・誤解を招く記述の訂正 1 件
+- 04-analysis/01-real-analysis/01-real-numbers/03-construction.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：サイト内の結果に結び直し 1 件、外部の典拠（または直接の検算）を追加 1 件
+- 04-analysis/01-real-analysis/01-real-numbers/06-exercises.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：サイト内の結果に結び直し 1 件
+- 04-analysis/01-real-analysis/02-calculus/01-continuity.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：サイト内の結果に結び直し 1 件、外部の典拠（または直接の検算）を追加 1 件、誤検出（既に典拠あり） 1 件
+- 04-analysis/01-real-analysis/02-calculus/04-riemann-integral.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：サイト内の結果に結び直し 1 件
+- 04-analysis/01-real-analysis/02-calculus/05-fundamental-theorem.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 1 件
+- 04-analysis/01-real-analysis/02-calculus/06-uniform-convergence.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：サイト内の結果に結び直し 1 件
+- 04-analysis/01-real-analysis/02-calculus/07-power-series.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：サイト内の結果に結び直し 1 件、外部の典拠（または直接の検算）を追加 1 件
+- 04-analysis/01-real-analysis/02-calculus/10-gamma.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 1 件
+- 04-analysis/01-real-analysis/04-vector-analysis/01-curves-line-integrals.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 1 件
+- 04-analysis/01-real-analysis/04-vector-analysis/02-surface-integrals.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 1 件
+- 04-analysis/02-complex-analysis/01-basics/04-cauchy-formula.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠未確認と明記 1 件
+- 04-analysis/02-complex-analysis/02-residues/01-winding-number.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠未確認と明記 1 件
+- 04-analysis/02-complex-analysis/03-global/01-representations.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 1 件
+- 04-analysis/02-complex-analysis/03-global/04-riemann-mapping.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 1 件
+- 04-analysis/02-complex-analysis/03-global/07-exercises.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 1 件
+- 04-analysis/02-complex-analysis/06-conformal-mapping/06-extremal-length.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：サイト内の結果に結び直し 1 件
+- 04-analysis/03-measure-theory/01-measures/03-lebesgue-measure.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：サイト内の結果に結び直し 1 件
+- 04-analysis/03-measure-theory/02-integration/05-radon-nikodym.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 1 件
+- 04-analysis/03-measure-theory/02-integration/06-differentiation.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 2 件
+- 04-analysis/03-measure-theory/03-hausdorff-measures/02-hausdorff-dimension.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠未確認と明記 1 件
+- 04-analysis/04-ordinary-differential-equations/01-basics/01-initial-value-problems.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：サイト内の結果に結び直し 1 件
+- 04-analysis/04-ordinary-differential-equations/01-basics/03-maximal-solutions.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠未確認と明記 1 件
+- 04-analysis/04-ordinary-differential-equations/01-basics/05-dependence.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：サイト内の結果に結び直し 1 件
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/02-lasalle.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 2 件
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/09-half-line.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 2 件
+- 04-analysis/04-ordinary-differential-equations/03-invariant-manifolds/04-stable-manifold.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠未確認と明記 1 件
+- 04-analysis/04-ordinary-differential-equations/03-invariant-manifolds/06-poincare-map.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 1 件
+- 04-analysis/05-partial-differential-equations/01-classical/06-poisson-integrals.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 1 件、典拠未確認と明記 1 件
+- 04-analysis/05-partial-differential-equations/01-classical/11-heat-uniqueness.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 1 件
+- 04-analysis/05-partial-differential-equations/01-classical/12-heat-regularity.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠未確認と明記 2 件
+- 04-analysis/05-partial-differential-equations/01-classical/21-lewy-example.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 1 件
+- 04-analysis/05-partial-differential-equations/02-functional/05-maximum-eigen.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠未確認と明記 1 件
+- 04-analysis/05-partial-differential-equations/02-functional/10-hyperbolic-propagation.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠未確認と明記 1 件
+- 04-analysis/05-partial-differential-equations/02-functional/12-well-posedness.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 1 件
+- 04-analysis/05-partial-differential-equations/03-conservation-laws/01-weak-solutions.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 1 件
+- 04-analysis/05-partial-differential-equations/03-conservation-laws/04-lax-oleinik.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 1 件
+- 04-analysis/05-partial-differential-equations/03-conservation-laws/07-viscosity-solutions.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 1 件
+- 04-analysis/05-partial-differential-equations/05-de-giorgi-nash-moser/04-moser-iteration.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 1 件
+- 04-analysis/05-partial-differential-equations/05-de-giorgi-nash-moser/06-harnack.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 1 件
+- 04-analysis/05-partial-differential-equations/06-krylov-safonov/07-extensions.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：サイト内の結果に結び直し 1 件
+- 04-analysis/05-partial-differential-equations/07-obstacle-problem/05-lewy-stampacchia.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠未確認と明記 1 件
+- 04-analysis/06-harmonic-analysis/01-fourier-series/03-pointwise.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠未確認と明記 1 件
+- 04-analysis/06-harmonic-analysis/02-fourier-transform/01-l1-transform.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：サイト内の結果に結び直し 1 件
+- 04-analysis/06-harmonic-analysis/03-real-variable/02-maximal-functions.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 1 件、誤検出（既に典拠あり） 1 件
+- 04-analysis/06-harmonic-analysis/03-real-variable/03-poisson-fejer.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 1 件
+- 04-analysis/06-harmonic-analysis/03-real-variable/04-hilbert-transform.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 1 件
+- 04-analysis/06-harmonic-analysis/03-real-variable/05-conjugate-function.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠未確認と明記 1 件
+- 04-analysis/06-harmonic-analysis/03-real-variable/06-singular-integrals.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠未確認と明記 1 件
+- 04-analysis/06-harmonic-analysis/03-real-variable/07-multipliers-lp.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 1 件
+- 04-analysis/06-harmonic-analysis/03-real-variable/12-g-function.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 1 件
+- 04-analysis/06-harmonic-analysis/04-groups/04-compact-groups.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 1 件
+- 04-analysis/06-harmonic-analysis/04-groups/07-bochner-plancherel.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 1 件
+- 04-analysis/06-harmonic-analysis/04-groups/08-inversion-plancherel.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 1 件
+- 04-analysis/06-harmonic-analysis/04-groups/16-amenable-unitarization.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 1 件
+- 04-analysis/06-harmonic-analysis/05-interpolation-hardy/01-rearrangement-lorentz.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠未確認と明記 1 件
+- 04-analysis/06-harmonic-analysis/05-interpolation-hardy/04-complex-interpolation.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 2 件、典拠未確認と明記 1 件
+- 04-analysis/06-harmonic-analysis/05-interpolation-hardy/06-bmo.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠未確認と明記 2 件
+- 04-analysis/06-harmonic-analysis/05-interpolation-hardy/07-hardy-h1.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 1 件、典拠未確認と明記 1 件
+- 04-analysis/06-harmonic-analysis/06-weights/05-singular-integrals.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠未確認と明記 1 件
+- 04-analysis/07-functional-analysis/01-banach-hilbert/05-duality-weak-topologies.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 1 件
+- 04-analysis/07-functional-analysis/06-operator-algebras/04-states-gns.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 1 件
+- 04-analysis/07-functional-analysis/06-operator-algebras/05-pure-states.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 1 件
+- 04-analysis/07-functional-analysis/06-operator-algebras/06-von-neumann-algebras.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 1 件
+- 04-analysis/07-functional-analysis/07-fredholm/04-toeplitz.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 1 件
+- 04-analysis/08-probability/01-foundations/01-random-variables.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠未確認と明記 1 件
+- 04-analysis/08-probability/06-mixing-times/03-strong-stationary-times.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 1 件
+- 04-analysis/08-probability/09-random-matrices/01-wigner-matrices.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 1 件
+- 04-analysis/08-probability/09-random-matrices/05-truncation.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 1 件
+- 04-analysis/08-probability/09-random-matrices/08-exercises.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 1 件
+- 04-analysis/09-global-analysis/01-integration-sobolev/02-divergence-green.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠未確認と明記 1 件
+- 04-analysis/09-global-analysis/02-elliptic-hodge/08-hodge-theorem.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 1 件、典拠未確認と明記 1 件
+- 04-analysis/09-global-analysis/02-elliptic-hodge/20-spectral-interpolation.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠未確認と明記 1 件
+- 04-analysis/09-global-analysis/04-kahler-hodge/04-kahler-identities.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 1 件
+- 04-analysis/10-dynamical-systems/02-entropy/05-variational-principle.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：外部の典拠（または直接の検算）を追加 1 件
+- 04-analysis/11-calculus-of-variations/01-classical/04-second-variation.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：典拠未確認と明記 1 件
+- 04-analysis/09-global-analysis/02-elliptic-hodge/12-heat-asymptotics.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：誤検出（既に典拠あり）2 件（fact 直前の導入文の言い回しだけ「次の事実がある（典拠は事実の末尾に挙げる）」に直した）
+- 06-applied-mathematics/02-mathematical-physics/01-classical-mechanics/02-central-force.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。SO(4) の対称性に Fock 1935・Bargmann 1936 を付けた（zbMATH JFM の書評で確認）
+- 06-applied-mathematics/02-mathematical-physics/01-classical-mechanics/05-hamiltonian.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。正準交換関係を \see{phys:canonical-commutation} に結び、ディラック 1925 とグルーネヴォルト 1946・ヴァン・ホーヴェ 1951 の書誌を付けた（zbMATH）
+- 06-applied-mathematics/02-mathematical-physics/01-classical-mechanics/06-small-oscillations.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。量子調和振動子のエネルギーを \see{phys:oscillator-spectrum} に結んだ
+- 06-applied-mathematics/02-mathematical-physics/03-relativity/03-dynamics.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。陽子の静止エネルギーを CODATA 2022（arXiv:2409.03787 表 XXXIII）で確認
+- 06-applied-mathematics/02-mathematical-physics/03-relativity/05-einstein-equations.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。ヒルベルト作用の変分を Misner–Thorne–Wheeler §21.2（1973 年版）に結んだ
+- 06-applied-mathematics/02-mathematical-physics/03-relativity/06-schwarzschild.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：5 件。シュワルツシルト 1916 の書誌（zbMATH JFM）、「最初の厳密解」を確認できず削除、座標特異点・座標時の発散を MTW §31.2〜31.5 に、ISCO は MTW Box 25.6・33.3 を添えて「目安」の典拠は未確認と明記、線形化の妥当性は典拠未確認と明記
+- 06-applied-mathematics/02-mathematical-physics/03-relativity/07-exercises.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。電子の静止エネルギーを CODATA 2022 で確認
+- 06-applied-mathematics/02-mathematical-physics/04-quantum-mechanics/02-position-momentum.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：3 件。D(P) を \see{fa:sobolev-fourier}・\see{fa:sobolev-one-dimension} で説明（「絶対連続」を「局所絶対連続」に訂正）、D(X)∩D(P) での不等式に Folland–Sitaram 1997（該当箇所未確認）、ħ と電子の質量を CODATA 2022 で確認
+- 06-applied-mathematics/02-mathematical-physics/04-quantum-mechanics/05-hydrogen.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。量子化されないべき級数解が L^2 に入らないことを係数の比の評価で証明
+- 06-applied-mathematics/02-mathematical-physics/04-quantum-mechanics/07-exercises.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。α 粒子と電子の質量比を CODATA 2022 で確認
+- 06-applied-mathematics/03-statistics/02-testing/03-normal-tests.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。t 検定の UMPU に Lehmann–Romano 第 4 版（zbMATH。章は未確認）
+- 06-applied-mathematics/03-statistics/02-testing/04-likelihood-ratio-chi-square.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。np_j≥5 の目安に Cochran 1954（zbMATH。正確な形は未確認）
+- 06-applied-mathematics/03-statistics/04-bayes/02-conjugate-priors.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。リスク一定のベイズ推定量がミニマックスであることを \ref{stat:bayes-risk} から 1 行で証明
+- 06-applied-mathematics/03-statistics/06-asymptotic-statistics/03-m-normality.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。Huber 1964 の書誌を補った（zbMATH）
+- 06-applied-mathematics/03-statistics/06-asymptotic-statistics/05-le-cam.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（既に典拠あり）。Le Cam 1953 の書誌を zbMATH でも確認
+- 06-applied-mathematics/04-mathematical-economics/04-games/01-nash.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。ウィルソンの奇数定理に Wilson 1971（zbMATH）
+- 06-applied-mathematics/04-mathematical-economics/04-games/06-mechanism-matching.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。受ける側にとって最悪であることを Step 5 の最適性から証明
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/01-money-definition.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。「経済学で最も本質的とされる」を典拠のない主張として削り、「ほかの資産で代わりにくい」に改めた
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/02-overlapping-generations.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。周期・カオス的な経路に Grandmont 1985（zbMATH の要約）
+- 06-applied-mathematics/04-mathematical-economics/06-derivative-pricing/06-barrier.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。離散監視の補正に Broadie–Glasserman–Kou 1997（zbMATH の要約）
+- 06-applied-mathematics/04-mathematical-economics/07-portfolio-risk/06-credit.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。「弱点とされる」の実証の典拠は未確認と明記し、Duffie–Lando 2001 を添えた
+- 06-applied-mathematics/04-mathematical-economics/08-actuarial/03-ruin.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。Asmussen–Albrecher 第 2 版（zbMATH。章は未確認）
+- 06-applied-mathematics/04-mathematical-economics/11-political-economy/02-electoral-competition.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件（1 件は同ページの Plott の引用で足りる）。政策に関心をもつ候補者に Wittman 1977（結論の典拠は未確認と明記）
+- 06-applied-mathematics/04-mathematical-economics/11-political-economy/06-competing-governments.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。税の競争と過少供給に Wilson 1995 の要約（zbMATH）
+- 06-applied-mathematics/05-music-acoustics/01-acoustics/02-air-columns.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。円錐管の固有振動数をホーン方程式から導いた（u=xp の変換）
+- 06-applied-mathematics/05-music-acoustics/01-acoustics/03-timbre.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：3 件（1 件は実験の節に典拠あり）。のこぎり波・矩形波の形容は典拠未確認と明記、最大値の低減をルディン–シャピロ（Rudin 1959、zbMATH）で 5√N 未満と具体化
+- 06-applied-mathematics/05-music-acoustics/01-acoustics/04-beats-consonance.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：3 件（1 件は同ページに Plomp–Levelt の典拠あり）。協和の知覚を \see{mus:sec-bc-experiment} に結び、調律師の話は典拠未確認と明記
+- 06-applied-mathematics/05-music-acoustics/01-acoustics/05-loudness.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。一次関数でない加法的関数の存在をハメル基底（\see{lin:basis-existence}）で証明し、証明していない「非可測」を削った
+- 06-applied-mathematics/05-music-acoustics/02-tuning/04-pitch-classes.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。PLR 群に Crans–Fiore–Satyendra 2009（zbMATH の要約）
+- 06-applied-mathematics/05-music-acoustics/04-rhythm-systems/01-rhythm-necklaces.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。ポリアを \see{comb:polya-theorem} に結び、ペラン数・閉路グラフの極大独立集合との一致を証明
+- 06-applied-mathematics/05-music-acoustics/04-rhythm-systems/03-deep-rhythms.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件（1 件は既に典拠あり）。ホモメトリックで合同でない例 {0,1,4,6}・{0,1,3,7}（Z/12、計算で確認）を挙げた
+- 06-applied-mathematics/05-music-acoustics/04-rhythm-systems/04-raga-tala.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件（1 件は既に典拠あり）。アーディ・ターラが最もよく使われることは典拠未確認と明記
+- 06-applied-mathematics/05-music-acoustics/05-digital-audio/01-sampling-theorem.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。帯域制限信号の整関数への延長と \see{cx:identity-theorem} で説明
+- 06-applied-mathematics/06-social-sciences/01-social-choice/01-voting-rules.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。Sen 1966・McKelvey 1976（zbMATH の書評）。マッケルヴィーの定理の条件（ユークリッド選好・均衡なし）を補い「ほぼ」を除いた
+- 06-applied-mathematics/06-social-sciences/01-social-choice/05-escapes.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件。Border–Jordan 1983（zbMATH）、ギバード 1974 は zbMATH に記録がなく未確認と明記
+- 06-applied-mathematics/06-social-sciences/02-power/02-shapley-shubik.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。Young 1985（zbMATH）、SHAP に Lundberg–Lee（arXiv:1705.07874）
+- 06-applied-mathematics/06-social-sciences/02-power/03-banzhaf.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。ストラフィンの定理をベータ積分と \ref{soc:shapley-subset-formula} で証明し、Straffin の書誌（zbMATH）を付けた
+- 06-applied-mathematics/07-information-coding/01-information-theory/02-source-coding.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。Ziv–Lempel 1978（zbMATH の要約。エルゴード的な形の該当箇所は未確認）
+- 06-applied-mathematics/07-information-coding/01-information-theory/05-channel-coding-theorem.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件（1 件は既に典拠あり）。帰還があっても容量が増えないことを連鎖律で証明
+- 06-applied-mathematics/07-information-coding/01-information-theory/06-differential-entropy.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。正規雑音が最悪であることに Ihara 1978 の書評（Shannon・Pinsker に帰属）
+- 06-applied-mathematics/07-information-coding/02-coding-theory/01-block-codes.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。線形計画限界を van Lint 第 3 版 §5.3 定理 5.3.4 に結んだ
+- 06-applied-mathematics/07-information-coding/02-coding-theory/06-exercises.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。G24 の重み分布を自己双対性と補語の対応から証明（van Lint (4.2.2)–(4.2.3) と一致）
+- 06-applied-mathematics/08-numerical-analysis/01-numerical-linear-algebra/02-gaussian-elimination.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（2 か所）。Wilkinson 1961（該当箇所未確認）、三角方程式の精度に Higham 1989（zbMATH の書評）
+- 06-applied-mathematics/08-numerical-analysis/01-numerical-linear-algebra/03-least-squares.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（2 か所）。古典的グラム–シュミットに Giraud–Langou–Rozložník–van den Eshof 2005、擬似逆行列の 4 条件に Penrose 1955（zbMATH）
+- 06-applied-mathematics/08-numerical-analysis/01-numerical-linear-algebra/04-iterative-methods.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件（2 か所）。Varga 第 2 版（章は未確認）、Young 1954（zbMATH）
+- 06-applied-mathematics/08-numerical-analysis/01-numerical-linear-algebra/05-eigenvalues.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。レイリー商反復の 3 次収束に Ostrowski 1958（zbMATH の書評）
+- 06-applied-mathematics/08-numerical-analysis/02-nonlinear-equations/01-scalar.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。Aitken 1926・Steffensen 1933・Brent 1973 の書誌（zbMATH）。「標準として広く使われている」の典拠は未確認と明記
+- 06-applied-mathematics/08-numerical-analysis/02-nonlinear-equations/02-newton-systems.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。Kantorovich 1948 の書誌（zbMATH）、「一般的と言われている」を事実の主張でない形に改めた
+- 06-applied-mathematics/08-numerical-analysis/02-nonlinear-equations/03-exercises.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。除算の実装への利用は典拠未確認と明記
+- 06-applied-mathematics/08-numerical-analysis/03-approximation-quadrature/01-interpolation.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件。チェビシェフ多項式の一意性を \see{num:alternation-theorem} の 3 に結び、ルベーグ定数に Schönhage 1961・Brutman 1997（zbMATH。チェビシェフ点の該当箇所は未確認）
+- 06-applied-mathematics/08-numerical-analysis/04-ode-numerics/04-stiff.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。Butcher 1975（zbMATH。ガウス法を含むことは未確認と明記）
+- 06-applied-mathematics/08-numerical-analysis/05-finite-elements/04-bramble-hilbert.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。コンパクト性による証明に Ciarlet 1978（該当箇所未確認）
+- 06-applied-mathematics/08-numerical-analysis/05-finite-elements/07-stiffness-condition.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。領域分割法に「粗い格子を加えた 2 段の」と条件を補い、Brenner–Scott 第 3 版（章は未確認）
+- 06-applied-mathematics/09-optimization/03-algorithms/03-projection-subgradient.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：2 件（1 件は既に典拠あり）。FISTA に Beck–Teboulle 2009（zbMATH）
+- 06-applied-mathematics/09-optimization/04-optimal-control/04-maximum-principle.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。ハミルトニアンが定数であることに Pontryagin ほか 1962（zbMATH の書評。該当箇所は未確認）
+- 06-applied-mathematics/09-optimization/04-optimal-control/07-bang-bang.html ― 2026-12-23 ― 典拠の点検：「知られている」の確認：1 件。切り替え関数の零点が有限個であることを \ref{calc:identity-theorem} で証明
