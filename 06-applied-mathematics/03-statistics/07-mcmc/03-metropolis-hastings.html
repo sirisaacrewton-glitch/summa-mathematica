@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>メトロポリス–ヘイスティングス法の一般形 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/07-mcmc/03-metropolis-hastings.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# メトロポリス–ヘイスティングス法の一般形 {#stat:page-metropolis-hastings-general keywords="Metropolis-Hastings algorithm on a general state space, proposal kernel Q, symmetric reference measure rho on E x E, density h of pi x Q with respect to rho, acceptance probability alpha(x, y) = min(1, h(y, x)/h(x, y)), alpha h = min(h, h o s) is symmetric, the Metropolis-Hastings kernel is pi-reversible hence pi-invariant, only ratios of the target are needed, maximality of the Metropolis acceptance among symmetric acceptance rules, Barker acceptance, densities with respect to lambda x lambda, random-walk Metropolis, independence sampler, Langevin proposals, deterministic involutive proposals preserving the reference measure"}
+
+有限の状態空間では、この方法（以下 MH 法と略す）の遷移行列が目標の分布 $\pi$ について可逆であることを \ref{stat:metropolis-hastings} で示した。$\mathbb{R}^{d}$ の上では、候補の分布（提案核）が密度をもつ場合だけでなく、候補が一つに決まる場合（\see{stat:page-hamiltonian-monte-carlo}）や、座標の一部だけを動かす場合（\see{stat:page-gibbs-sampler}）にも同じ考え方を使いたい。このページでは、入れ替えについて対称な**参照測度** $\rho$ を $E\times E$ の上に一つとるという一つの仮定のもとで、MH 法の核が $\pi$ について可逆であることを完全に証明する。密度の場合・決定的な提案の場合は、$\rho$ の選び方の違いにすぎない。
+
+## 記法と定義の確認 {#stat:sec-mhg-notation}
+
+::: notation
+- マルコフ核と $\nu\otimes K$、可逆性は \ref{stat:markov-kernel}, \ref{stat:kernel-integration}, \ref{stat:kernel-reversibility}、可逆性の判定と定常性は \ref{stat:reversibility-properties}。$s(x,y)\defeq(y,x)$ は入れ替えである。
+- 有限の状態空間の場合は \ref{stat:metropolis-hastings}、統計力学での形は \ref{phys:metropolis}。
+- 積測度とトネリの定理は \ref{meas:product-measure}, \ref{meas:tonelli}、密度をもつ測度は \ref{meas:density-measure}。
+- 測度 $m$ と可測写像 $\varphi$ について、$m\circ\varphi^{-1}$ は像測度 $C\mapsto m(\varphi^{-1}(C))$ である。
+- 体系は $\ZFC$。**選択公理**：このページでは使わない（核と測度の演算は測度論の構成だけによる）。
+:::
+
+## 対称な参照測度と MH 核 {#stat:sec-mhg-kernel}
+
+::: lemma 像測度の積分 {#stat:image-measure-integral keywords="for a measurable map phi and a measure m, int g d(m o phi^{-1}) = int g o phi dm for measurable g >= 0; in particular int g o s d rho = int g d rho for a swap-invariant measure rho" index="像測度の積分|ぞうそくどのせきぶん"}
+$(X,\mathcal{X})$ 上の測度 $m$ と可測写像 $\varphi\colon X\to Y$ について、可測な $g\colon Y\to[0,\infty]$ は $\int_{Y}g\,d(m\circ\varphi^{-1})=\int_{X}g\circ\varphi\,dm$ を満たす。とくに $E\times E$ 上の測度 $\rho$ が $\rho\circ s^{-1}=\rho$ を満たせば、$\int g\circ s\,d\rho=\int g\,d\rho$ である。
+:::
+
+::: proof
+$g=\mathbf{1}_{C}$ なら両辺は $m(\varphi^{-1}(C))$ で等しい。非負の単関数では線形性から、一般の $g$ では単関数の増加列（\ref{meas:simple-approximation}）と、両辺での単調収束定理（\ref{meas:monotone-convergence}）から従う。後半は $\varphi=s$ の場合である。
+:::
+
+::: definition メトロポリス–ヘイスティングス核 {#stat:mh-kernel keywords="data: target pi, proposal kernel Q, a swap-invariant measure rho on E x E and a measurable density h >= 0 with (pi x Q)(C) = int_C h d rho; acceptance alpha(x, y) = min(1, h(y, x)/h(x, y)) if h(x, y) > 0 and 1 otherwise; P(x, A) = int_A alpha(x, y) Q(x, dy) + r(x) 1_A(x) with rejection probability r(x)" index="メトロポリス–ヘイスティングス核|めとろぽりすへいすてぃんぐすかく, 提案核|ていあんかく, 採択確率（一般）|さいたくかくりついっぱん, 棄却確率|ききゃくかくりつ, 参照測度（対称）|さんしょうそくどたいしょう"}
+$\pi$ を $E$ 上の確率測度、$Q$ を $E$ 上のマルコフ核（**提案核**）とする。$E\times E$ 上の測度 $\rho$ で $\rho\circ s^{-1}=\rho$（対称）を満たすものと、$\mathcal{E}\otimes\mathcal{E}$-可測な関数 $h\colon E\times E\to[0,\infty)$ が、すべての $C\in\mathcal{E}\otimes\mathcal{E}$ で
+$$
+(\pi\otimes Q)(C)=\int_{C}h\,d\rho
+$$
+を満たすとする。**採択確率**を
+$$
+\alpha(x,y)\defeq\begin{cases}\min\Bigl(1,\dfrac{h(y,x)}{h(x,y)}\Bigr)&h(x,y)>0,\\1&h(x,y)=0\end{cases}
+$$
+で定め、$r(x)\defeq1-\int\alpha(x,y)\,Q(x,dy)$（**棄却確率**）、
+$$
+P(x,A)\defeq\int_{A}\alpha(x,y)\,Q(x,dy)+r(x)\mathbf{1}_{A}(x)
+$$
+とおく。$P$ を**メトロポリス–ヘイスティングス核**という。
+:::
+
+::: intuition
+いま $x$ にいるとき、提案核 $Q$ で候補 $y$ を引き、確率 $\alpha(x,y)$ で $y$ へ移り、そうでなければ $x$ に留まる。$h(x,y)$ は「$x$ にいて $y$ を提案される」流量の密度で、$\alpha$ は逆向きの流量 $h(y,x)$ と比べて多すぎる分だけを捨てる。参照測度 $\rho$ は、二つの流量を比べるための共通の物差しである。
+:::
+
+::: theorem メトロポリス–ヘイスティングス法の可逆性 {#stat:mh-reversibility keywords="the Metropolis-Hastings kernel P is a Markov kernel, alpha h = min(h, h o s) everywhere, P is pi-reversible and hence pi is stationary for P; multiplying h by a positive constant does not change alpha, so the normalizing constant of pi is not needed" index="メトロポリス–ヘイスティングス法の可逆性|めとろぽりすへいすてぃんぐすほうのかぎゃくせい" refname="メトロポリス–ヘイスティングス法の可逆性"}
+\ref{stat:mh-kernel} の状況で次が成り立つ。
+1. $\alpha$ は可測で $0\le\alpha\le1$、$P$ は $E$ 上のマルコフ核である。
+2. すべての $(x,y)$ で $\alpha(x,y)h(x,y)=\min\bigl(h(x,y),h(y,x)\bigr)$。
+3. $P$ は $\pi$ について可逆で、とくに $\pi P=\pi$。
+4. 正の定数 $c$ について、$h$ を $ch$ に替えても $\alpha$ は変わらない。
+:::
+
+::: intuition
+提案された移動を確率 $\alpha$ で受け入れると、「$x$ から $y$ への実際の流量」は行きと帰りの流量の小さい方 $\min(h(x,y),h(y,x))$ になり、向きを入れ替えても同じになる。流れが双方向に釣り合うので、$\pi$ は保たれる。$\alpha$ は $h$ の比だけで決まるので、$\pi$ の比例定数（ベイズ統計では周辺尤度）を知らなくてよい。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：$\alpha$ は可測で $[0,1]$ に値をとり、$P$ はマルコフ核】$\{h>0\}$ と $\{h=0\}$ は可測で、$h\circ s$ は可測写像の合成なので可測、それぞれの上で $\alpha$ は可測関数の比と $\min$ で書けるので可測である。値が $[0,1]$ にあるのは、$h(x,y)>0$ なら $1$ と非負の比の小さい方、$h(x,y)=0$ なら $1$ だからである。\ref{stat:kernel-integration.1} から $x\mapsto\int\alpha(x,y)Q(x,dy)$ と $x\mapsto\int\mathbf{1}_{A}(y)\alpha(x,y)Q(x,dy)$ は可測で、$0\le r\le1$ である。各 $x$ で $A\mapsto P(x,A)$ は二つの測度の和で、$P(x,E)=\int\alpha(x,y)Q(x,dy)+r(x)=1$ となる。
+
+**Step 2（2）.** 【主張：$\alpha h=\min(h,h\circ s)$】$h(x,y)>0$ なら $\alpha(x,y)h(x,y)=\min\bigl(h(x,y),h(y,x)\bigr)$ は定義から直接従う。$h(x,y)=0$ なら左辺は $1\cdot0=0$、右辺は $\min(0,h(y,x))=0$ である。
+
+**Step 3（3：同時分布の分解）.** 【主張：$(\pi\otimes P)(C)=\int_{C}\min(h,h\circ s)\,d\rho+\int\mathbf{1}_{C}(x,x)r(x)\,\pi(dx)$】\ref{stat:kernel-integration.3} を $f=\mathbf{1}_{C}$ と核 $P$ に使う。$P(x,\cdot)$ の積分は、測度の和の積分なので $\int\mathbf{1}_{C}(x,y)P(x,dy)=\int\mathbf{1}_{C}(x,y)\alpha(x,y)Q(x,dy)+r(x)\mathbf{1}_{C}(x,x)$ である（$\mathbf{1}_{C}(x,\cdot)$ を単関数の極限として、$\alpha(x,y)Q(x,dy)$ が密度をもつ測度であること（\ref{meas:density-measure}）を使う）。$\pi$ で積分し、第 1 項に \ref{stat:kernel-integration.3}（関数 $\mathbf{1}_{C}\alpha$）と仮定 $\pi\otimes Q=h\rho$ を使うと（\ref{meas:density-measure}）、第 1 項は $\int_{C}\alpha h\,d\rho$ で、Step 2 から主張の形になる。$x\mapsto\mathbf{1}_{C}(x,x)$ は可測写像 $x\mapsto(x,x)$ との合成なので可測である。
+
+**Step 4（3：入れ替えで不変）.** 【主張：$(\pi\otimes P)(s^{-1}(C))=(\pi\otimes P)(C)$】$m\defeq\min(h,h\circ s)$ は $m\circ s=m$ を満たす。Step 3 を $s^{-1}(C)$ に使うと、第 1 項は $\int(\mathbf{1}_{C}\circ s)\,m\,d\rho=\int(\mathbf{1}_{C}m)\circ s\,d\rho=\int\mathbf{1}_{C}m\,d\rho$ である（最後は \ref{stat:image-measure-integral} と $\rho$ の対称性）。第 2 項は $\mathbf{1}_{s^{-1}(C)}(x,x)=\mathbf{1}_{C}(x,x)$ なので変わらない。よって $P$ は $\pi$ について可逆で、\ref{stat:reversibility-properties.2} から $\pi P=\pi$ である。
+
+**Step 5（4）.** 【主張：$\alpha$ は $h$ の定数倍で変わらない】$\{ch>0\}=\{h>0\}$ で、その上で $\frac{ch(y,x)}{ch(x,y)}=\frac{h(y,x)}{h(x,y)}$ だからである。
+
+::: hypcheck
+- **$\rho$ の対称性**：Step 4 で、入れ替えた積分を元に戻すのに使った。対称でない $\rho$ を使うと、$\alpha h$ が対称でも $\pi\otimes P$ は対称にならない。
+- **$\pi\otimes Q$ が $\rho$ について密度 $h$ をもつこと**：Step 3 で流量を $h$ で表すのに使った。たとえば $Q(x,\cdot)$ がルベーグ測度について密度をもつのに、逆向きの提案 $Q(y,\cdot)$ が $x$ を含まない部分に集中していると、$h(y,x)=0$ で $\alpha=0$ となり、その移動は決して受け入れられない（可逆性は保たれるが、連鎖は動けなくなる）。
+- **$h(x,y)=0$ の所の $\alpha$ の値**：Step 2 で $\alpha h=0$ になればよいだけなので、$[0,1]$ のどの値でもよい。$\pi\otimes Q$ にとって零集合なので、連鎖の振る舞いにも影響しない。
+- **公理**：選択公理は使っていない。
+:::
+:::
+
+::: example
+1. **有限集合**：$E$ が有限、$\rho$ を $E\times E$ の数え上げ測度とすると $h(x,y)=\pi(x)q_{xy}$ で、$\alpha$ は \ref{stat:metropolis-hastings} の採択確率と一致する（$\pi(x)q_{xy}=0$ の所の値は Step 2 の注意のとおり影響しない）。
+2. **統計力学**：$\pi$ が正準分布 $p_{\beta}$、$Q$ が対称な行列なら、$\alpha=\min(1,e^{-\beta(E_{y}-E_{x})})$ で、\ref{phys:metropolis} の規則になる。
+:::
+
+::: proposition メトロポリスの採択確率の極大性 {#stat:mh-maximality keywords="any measurable acceptance beta: E x E -> [0, 1] with beta h symmetric gives a pi-reversible kernel; on {h > 0} every such beta satisfies beta <= alpha; Barker's rule beta = h(y, x)/(h(x, y) + h(y, x)) is another valid choice" index="採択確率の極大性|さいたくかくりつのきょくだいせい, バーカーの採択確率|ばーかーのさいたくかくりつ"}
+\ref{stat:mh-kernel} の状況で、$\beta\colon E\times E\to[0,1]$ を可測関数とし、$P_{\beta}$ を $\alpha$ の代わりに $\beta$ を使って同じ式で定めた核とする。
+1. すべての $(x,y)$ で $\beta(x,y)h(x,y)=\beta(y,x)h(y,x)$ なら、$P_{\beta}$ は $\pi$ について可逆である。
+2. 1 の条件のもとで、$h(x,y)>0$ なら $\beta(x,y)\le\alpha(x,y)$ である。
+3. $\beta(x,y)\defeq\frac{h(y,x)}{h(x,y)+h(y,x)}$（分母が正のとき）、$\defeq1$（分母が $0$ のとき）は 1 の条件を満たす（**バーカーの採択確率**）。
+:::
+
+::: proof
+**1.** \ref{stat:mh-reversibility} の Step 3・4 で、使ったのは「$\alpha h$ が入れ替えで不変」ということだけなので、$\beta$ でもそのまま通る。
+
+**2.** $\beta\le1$ である。また $\beta(x,y)h(x,y)=\beta(y,x)h(y,x)\le h(y,x)$ なので、$h(x,y)>0$ で割れば $\beta(x,y)\le h(y,x)/h(x,y)$ である。二つを合わせると $\beta(x,y)\le\min(1,h(y,x)/h(x,y))=\alpha(x,y)$ となる。
+
+**3.** 分母が正なら $\beta(x,y)h(x,y)=\frac{h(x,y)h(y,x)}{h(x,y)+h(y,x)}$ は対称である。分母が $0$ なら $h(x,y)=h(y,x)=0$ で両辺 $0$ である。
+:::
+
+::: intuition
+流れを釣り合わせる採択の規則は無数にあるが、メトロポリスの規則はどの移動についても採択確率が最大で、無駄な棄却（その場に留まること）が最も少ない。
+:::
+
+::: fact ペスクンの順序 {#stat:peskun-ordering}
+同じ $\pi$ について可逆な二つの核 $P_{1}$, $P_{2}$ で、対角の外で $P_{1}$ が $P_{2}$ 以上（$x\notin A$ なら $P_{1}(x,A)\ge P_{2}(x,A)$）なら、任意の $f\in L^{2}(\pi)$ について、時間平均の漸近分散は $P_{1}$ の方が小さいか等しい。有限の状態空間では Peskun（Biometrika 60 (1973) 607–612）が示し、一般の状態空間へは Tierney（Annals of Applied Probability 8 (1998) 1–9）が拡張した（書誌と要旨を 2026-12-23 に確認。本文は未確認）。ここでは証明しない。\ref{stat:mh-maximality.2} と合わせると、同じ提案核のもとでは MH 法の採択確率が漸近分散の意味で最良である。
+:::
+
+## 密度で与えられる場合 {#stat:sec-mhg-density}
+
+::: corollary 密度の場合の MH 法 {#stat:mh-density keywords="if pi has density pi(x) and Q(x, dy) = q(x, y) lambda(dy) for a sigma-finite lambda, take rho = lambda x lambda and h(x, y) = pi(x) q(x, y); the acceptance is min(1, pi(y) q(y, x) / (pi(x) q(x, y))); random-walk Metropolis min(1, pi(y)/pi(x)); independence sampler min(1, w(y)/w(x)); unnormalized densities suffice" index="ランダムウォーク・メトロポリス法|らんだむうぉーくめとろぽりすほう, 独立サンプラー|どくりつさんぷらー"}
+$\lambda$ を $E$ 上の σ-有限な測度、$\pi$ を $\lambda$ についての確率密度、$q\colon E\times E\to[0,\infty)$ を可測関数で $\int q(x,y)\lambda(dy)=1$（すべての $x$）を満たすものとし、$Q(x,dy)\defeq q(x,y)\lambda(dy)$ とする。
+1. $\rho\defeq\lambda\otimes\lambda$, $h(x,y)\defeq\pi(x)q(x,y)$ は \ref{stat:mh-kernel} の仮定を満たし、採択確率は $\pi(x)q(x,y)>0$ のとき $\alpha(x,y)=\min\Bigl(1,\dfrac{\pi(y)q(y,x)}{\pi(x)q(x,y)}\Bigr)$ である。したがって MH 核は $\pi$ について可逆である。
+2. $\pi=\tilde\pi/Z$（$Z>0$ は未知の定数）なら、$\alpha$ の式で $\pi$ を $\tilde\pi$ に替えてよい。
+3. （ランダムウォーク・メトロポリス法）$E=\mathbb{R}^{d}$、$\lambda$ がルベーグ測度で、$q(x,y)=g(y-x)$、$g(-z)=g(z)$ なら、$\alpha(x,y)=\min(1,\pi(y)/\pi(x))$（$\pi(x)g(y-x)>0$ のとき）。
+4. （独立サンプラー）$q(x,y)=g(y)$ で、$w\defeq\pi/g$（$g>0$ の所）とおくと、$\pi(x)g(y)>0$ かつ $g(x)>0$ のとき $\alpha(x,y)=\min(1,w(y)/w(x))$。
+:::
+
+::: proof
+**1.** $\rho\circ s^{-1}$ は長方形の上で $\rho(s^{-1}(A\times B))=\lambda(B)\lambda(A)$ をとるので、積測度の一意性（\ref{meas:product-measure}）から $\rho\circ s^{-1}=\rho$ である。トネリの定理（\ref{meas:tonelli}）と \ref{stat:kernel-integration.3} から
+$$
+(\pi\otimes Q)(C)=\int\pi(x)\lambda(dx)\int\mathbf{1}_{C}(x,y)q(x,y)\,\lambda(dy)=\int_{C}\pi(x)q(x,y)\,(\lambda\otimes\lambda)(dx,dy)
+$$
+となる。採択確率の式は定義を書き直しただけで、可逆性は \ref{stat:mh-reversibility.3} から従う。
+
+**2.** \ref{stat:mh-reversibility.4} を $c=1/Z$ として使えばよい。
+
+**3.** $g(x-y)=g(y-x)$ なので $q(y,x)=q(x,y)$ で、比の $q$ が約分される。
+
+**4.** 比 $\frac{\pi(y)g(x)}{\pi(x)g(y)}$ の分子と分母を $g(x)g(y)>0$ で割れば $\frac{w(y)}{w(x)}$ になる。
+:::
+
+::: example ベイズ統計での使い方 {#stat:mh-posterior-example}
+パラメータ $\theta\in\mathbb{R}^{d}$ の事前密度 $\pi_{0}$ と尤度 $f(x\mid\theta)$ について、事後密度は $\pi(\theta\mid x)\propto\pi_{0}(\theta)f(x\mid\theta)$ である（\ref{stat:bayes-formula}）。$\tilde\pi(\theta)\defeq\pi_{0}(\theta)f(x\mid\theta)$ とし、$g$ を $N(0,\sigma^{2}I_{d})$ の密度としてランダムウォーク・メトロポリス法を使うと、各段で必要なのは比 $\tilde\pi(\theta')/\tilde\pi(\theta)$ だけで、周辺尤度 $\int\pi_{0}f\,d\theta$ は要らない。$\sigma$ が小さすぎると候補はほとんど採択されるが少ししか動かず、大きすぎると候補はほとんど棄却される。
+:::
+
+::: example ランジュバン型の提案 {#stat:mala-example}
+$\pi>0$ が $C^{1}$ 級の密度のとき、$q(x,\cdot)$ を $N\bigl(x+\frac{\varepsilon^{2}}2\nabla\log\pi(x),\varepsilon^{2}I_{d}\bigr)$ の密度とする提案は、確率の高い方向へ候補をずらす。$q$ は対称でないので、採択確率には \ref{stat:mh-density.1} の比 $q(y,x)/q(x,y)$ が必要である（ヘイスティングスの補正）。この方法は MALA（メトロポリス調整ランジュバン法）とよばれる。
+:::
+
+## 決定的な提案 {#stat:sec-mhg-deterministic}
+
+::: corollary 対合による決定的な提案 {#stat:mh-involution keywords="if Phi: E -> E is a measurable involution preserving lambda and pi has density pi with respect to lambda, the kernel that moves to Phi(x) with probability min(1, pi(Phi(x))/pi(x)) and stays otherwise is pi-reversible; reference measure rho = image of lambda under x -> (x, Phi(x))" index="対合による提案|ついごうによるていあん, 決定的な提案|けっていてきなていあん"}
+$\lambda$ を $E$ 上の測度、$\pi$ を $\lambda$ についての確率密度、$\Phi\colon E\to E$ を可測写像で、$\Phi\circ\Phi=\mathrm{id}$（**対合**）かつ $\lambda\circ\Phi^{-1}=\lambda$ を満たすものとする。
+$$
+a(x)\defeq\begin{cases}\min\Bigl(1,\dfrac{\pi(\Phi(x))}{\pi(x)}\Bigr)&\pi(x)>0,\\1&\pi(x)=0\end{cases}
+$$
+とおき、$P(x,\cdot)\defeq a(x)\delta_{\Phi(x)}+(1-a(x))\delta_{x}$ とすると、$P$ は $\pi$ について可逆である。
+:::
+
+::: intuition
+提案が「$x$ なら必ず $\Phi(x)$」と一つに決まっていても、$\Phi$ を 2 回使うと元に戻り（対合）、$\Phi$ が体積を変えないなら、$x$ と $\Phi(x)$ の間の行き来は確率の比だけで釣り合わせられる。ハミルトニアン・モンテカルロ法はこの形である（\see{stat:hmc-reversibility}）。
+:::
+
+::: proof
+**Step 1（参照測度）.** 【主張：$\iota(x)\defeq(x,\Phi(x))$ による像 $\rho\defeq\lambda\circ\iota^{-1}$ は対称】$s\circ\iota=\iota\circ\Phi$ である。実際 $s(\iota(x))=(\Phi(x),x)=(\Phi(x),\Phi(\Phi(x)))=\iota(\Phi(x))$ となる。よって $\rho\circ s^{-1}=\lambda\circ(s\circ\iota)^{-1}=\lambda\circ\Phi^{-1}\circ\iota^{-1}=\lambda\circ\iota^{-1}=\rho$ である。
+
+**Step 2（密度）.** 【主張：$Q(x,\cdot)\defeq\delta_{\Phi(x)}$ について $\pi\otimes Q=h\rho$、$h(x,y)\defeq\pi(x)$】$(\pi\otimes Q)(C)=\int\pi(x)\mathbf{1}_{C}(x,\Phi(x))\,\lambda(dx)$ で、\ref{stat:image-measure-integral} から右辺は $\int\mathbf{1}_{C}(x,y)\pi(x)\,\rho(dx,dy)$ に等しい。
+
+**Step 3（結論）.** 【主張：$P$ は MH 核で、$\pi$ について可逆】$h(y,x)=\pi(y)$ なので、\ref{stat:mh-kernel} の採択確率は $\alpha(x,y)=\min(1,\pi(y)/\pi(x))$（$\pi(x)>0$）、$\alpha(x,y)=1$（$\pi(x)=0$）である。$Q(x,\cdot)=\delta_{\Phi(x)}$ なので $\int_{A}\alpha(x,y)Q(x,dy)=\alpha(x,\Phi(x))\mathbf{1}_{A}(\Phi(x))=a(x)\mathbf{1}_{A}(\Phi(x))$、棄却確率は $1-a(x)$ で、MH 核は主張の $P$ に一致する。\ref{stat:mh-reversibility.3} から $P$ は $\pi$ について可逆である。
+
+::: hypcheck
+- **対合**：Step 1 で $s\circ\iota=\iota\circ\Phi$ を示すのに使った。$\Phi$ が対合でないと、逆向きの移動 $\Phi(x)\to x$ が提案されず、釣り合いがとれない（例：$\mathbb{R}$ 上の平行移動 $\Phi(x)=x+1$ は体積を保つが対合でなく、$x+1$ から $x$ へ戻る提案がない）。
+- **$\lambda\circ\Phi^{-1}=\lambda$**：Step 1 で $\rho$ の対称性に使った。体積を変える対合 $\Phi(x)=1/x$（$(0,\infty)$ 上、ルベーグ測度）では、採択確率の比にヤコビアン $\abs{\Phi'(x)}=x^{-2}$ を掛ける補正が要る（ここでは証明しない）。
+:::
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{stat:mh-reversibility} は、$E$ の位相、$\pi$ や $Q$ の密度の連続性、$\rho$ の σ-有限性を使っていない。使ったのは $\rho$ の対称性と、$\pi\otimes Q$ が $\rho$ について密度をもつことだけである。可逆性だけでは連鎖が $\pi$ に**収束**することは従わない。収束には既約性と非周期性が要る（\see{stat:page-mcmc-ergodic-theorem}）。
+
+**変形と一般化.** Tierney（Annals of Applied Probability 8 (1998) 1–9）は、提案核と採択関数について MH 核が詳細つり合いを満たすための必要十分条件を一般の状態空間で与えた（要旨による。2026-12-23 確認）。このページの「対称な $\rho$ を一つ選ぶ」形は、その十分条件の使いやすい版である。次元の異なる空間を行き来する可逆ジャンプ MCMC も、対称な参照測度を次元をまたいで作ることで同じ枠組みに入る。
+
+**歴史.** 対称な提案の場合は Metropolis, Rosenbluth, Rosenbluth, Teller, Teller（Journal of Chemical Physics 21 (1953) 1087–1092）が剛体球の系の状態方程式の計算のために導入し、Hastings（Biometrika 57 (1970) 97–109）が非対称な提案へ一般化した（書誌を 2026-12-23 に確認）。
+
+**高い視点から：流量の対称化.** MH 法は、任意の流れ $\pi\otimes Q$ を、それより小さい対称な流れ $\min(\pi\otimes Q,(\pi\otimes Q)\circ s^{-1})$ に「切り詰める」操作であり、切り詰めた分は対角線（その場に留まる）に戻される。比喩で言えば、二つの町の間の往来を、多い方向の人数を少ない方向の人数まで減らして釣り合わせ、引き返させた人は元の町に留める規則である。どの町の人口も変わらない。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \ref[演習]{stat:sec-mhg-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

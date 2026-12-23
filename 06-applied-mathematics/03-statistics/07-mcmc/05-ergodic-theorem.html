@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>マルコフ連鎖のエルゴード定理 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/07-mcmc/05-ergodic-theorem.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# マルコフ連鎖のエルゴード定理 {#stat:page-mcmc-ergodic-theorem keywords="ergodic theorem for Markov chains, strong law of large numbers for additive functionals, regeneration at returns to a fixed state, i.i.d. excursions (cycles) by the strong Markov property, cycle mean E_i[sum over excursion of f] = pi f / pi_i, almost sure convergence of time averages from every initial distribution without aperiodicity, consistency of MCMC estimators, occupation frequencies, general state spaces: phi-irreducibility, aperiodicity via cyclic decompositions, Harris recurrence, total variation convergence for pi-almost every starting point, irreducibility and aperiodicity of Metropolis-Hastings with positive proposal densities"}
+
+MCMC の推定量は、連鎖の時間平均 $\frac1n\sum_{k<n}f(X_{k})$ である。それが $\pi f$ に収束することを保証するのが**エルゴード定理**である。有限の状態空間で、既約かつ非周期的な連鎖については、時間平均の平均二乗収束を \ref{stat:mcmc-ergodic-average} で示した。このページでは、連鎖がある状態に戻るたびに「生まれ変わる」こと（**再生**）を使い、可算な状態空間の既約で定常分布をもつ連鎖について、時間平均が**確率 $1$ で**、**どの初期分布からでも**、**非周期性なしに** $\pi f$ に収束することを証明する。収束の速さ（混合時間）は \ref{prb:page-total-variation} からの系列で扱ったので、ここでは繰り返さない。最後に、一般の状態空間で同じ結論を得るための条件（φ-既約性・非周期性・ハリス再帰性）を、定義と、文献の主張の引用として整理する。
+
+## 記法と定義の確認 {#stat:sec-et-notation}
+
+::: notation
+- マルコフ連鎖、$P_{i}$, $E_{i}$、マルコフ性は \ref{prb:markov-chain}, \ref{prb:markov-construction}、強マルコフ性は \ref{prb:strong-markov}、戻り時刻 $T_{i}=\inf\{n\ge1:X_{n}=i\}$・再帰性・既約性は \ref{prb:recurrence}、再帰性の判定は \ref{prb:recurrence-criterion}、既約・再帰的な連鎖の到達は \ref{prb:recurrent-hitting}、定常分布の存在と一意性は \ref{prb:stationary-existence}。
+- 大数の強法則は \ref{prb:strong-law}、独立性の π 系による判定は \ref{prb:pi-system-independence}、測度の一意性は \ref{meas:measure-uniqueness}。
+- 有限の連鎖の収束の速さは \ref{prb:finite-convergence}、MH 法の可逆性は \ref{stat:mh-reversibility}、一般の状態空間のマルコフ核の記法は \ref{stat:kernel-operations}。
+- 状態空間 $S$ は可算集合で、すべての部分集合を可測とする。$S^{\mathbb{N}}$（$\mathbb{N}=\{0,1,2,\dots\}$）には、柱集合 $\{x:x_{0}=j_{0},\dots,x_{k}=j_{k}\}$ が生成する σ-加法族を入れる。$\pi\abs f\defeq\sum_{j}\pi_{j}\abs{f(j)}$。
+- 体系は $\ZFC$。**選択公理**：このページの議論そのものでは使わない（連鎖の存在と大数の強法則は、確率論の基礎の系列と同じく可算選択公理に依存する）。
+:::
+
+## 再生：戻るたびに生まれ変わる {#stat:sec-et-regeneration}
+
+以下この節では、$P$ は既約で、状態 $i\in S$ は再帰的とし、連鎖は $i$ から出発する（確率 $P_{i}$）。$\tau_{0}\defeq0$、$\tau_{r}\defeq\inf\{n>\tau_{r-1}:X_{n}=i\}$（$r$ 回目に $i$ へ戻る時刻）とおく。
+
+::: lemma 再生による独立なサイクル {#stat:regeneration-cycles keywords="under P_i for a recurrent state i, all return times tau_r are finite a.s.; the excursions (cycles) B_r = (X_{tau_{r-1}}, ..., X_{tau_r - 1}) are i.i.d. random finite words; hence cycle lengths L_r = tau_r - tau_{r-1} and cycle sums Y_r(f) are i.i.d." index="再生|さいせい, サイクル（マルコフ連鎖）|さいくるまるこふれんさ, 遠足（マルコフ連鎖）|えんそくまるこふれんさ"}
+1. $P_{i}$ のもとで、確率 $1$ ですべての $\tau_{r}$ は有限である。
+2. $W$ を $S$ の元の有限列全体（可算集合）とし、$B_{r}\defeq(X_{\tau_{r-1}},X_{\tau_{r-1}+1},\dots,X_{\tau_{r}-1})\in W$（$r$ 番目の**サイクル**）とおく。$P_{i}$ のもとで $B_{1},B_{2},\dots$ は独立で同分布である。
+3. したがって、サイクルの長さ $L_{r}\defeq\tau_{r}-\tau_{r-1}$ と、関数 $f\colon S\to\mathbb{R}$ のサイクルごとの和 $Y_{r}(f)\defeq\sum_{k=\tau_{r-1}}^{\tau_{r}-1}f(X_{k})$ は、それぞれ i.i.d. である（$(L_{r},Y_{r}(f))_{r\ge1}$ の組としても i.i.d.）。
+:::
+
+::: intuition
+連鎖が $i$ に戻った瞬間、それまでの経緯は将来に何の影響も与えない（強マルコフ性）。だから、$i$ から $i$ までの一周（サイクル）は、毎回、同じ分布から独立に引き直されたものになる。連鎖の道筋は、独立なサイクルを並べたものである。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：$P_{i}(\tau_{r}<\infty\ \forall r)=1$】$i$ は再帰的なので、\ref{prb:recurrence-criterion.3} から $P_{i}(N_{i}=\infty)=1$（$N_{i}$ は $i$ の訪問回数）である。訪問が無限回あれば、すべての $\tau_{r}$ は有限である。
+
+**Step 2（1 サイクルの確率）.** 【主張：$w=(w_{0},\dots,w_{L-1})\in W$ について $p(w)\defeq P_{i}(B_{1}=w)$ は、$w_{0}=i$ かつ $w_{l}\ne i$（$1\le l<L$）なら $p_{iw_{1}}p_{w_{1}w_{2}}\cdots p_{w_{L-1}i}$（$L=1$ なら $p_{ii}$）、それ以外なら $0$】$B_{1}=w$ は「$X_{0}=w_{0},\dots,X_{L-1}=w_{L-1}$, $X_{L}=i$ で、$1\le l<L$ では $X_{l}\ne i$」と同じであり、\ref{prb:markov-chain} の式から従う。
+
+**Step 3（2）.** 【主張：$P_{i}(B_{1}=w_{1},\dots,B_{r}=w_{r})=\prod_{m=1}^{r}p(w_{m})$】$r$ についての帰納法による。$A\defeq\{B_{1}=w_{1},\dots,B_{r-1}=w_{r-1}\}$ は、各 $n$ について $A\cap\{\tau_{r-1}=n\}$ が $X_{0},\dots,X_{n}$ で決まるので $\mathcal{F}_{\tau_{r-1}}$ に属する。$w_{r}$ が Step 2 の形の列（長さ $L$）なら、$A\cap\{B_{r}=w_{r}\}$ は $A\cap\{\tau_{r-1}<\infty,X_{\tau_{r-1}}=i,X_{\tau_{r-1}+1}=w_{r,1},\dots,X_{\tau_{r-1}+L}=i\}$ に等しい（$\tau_{r-1}<\infty$ と $X_{\tau_{r-1}}=i$ は Step 1 と定義から確率 $1$ で成り立つ）。強マルコフ性（\ref{prb:strong-markov}）から、その確率は $P_{i}(A)\,p_{iw_{r,1}}\cdots p_{w_{r,L-1}i}=P_{i}(A)p(w_{r})$ である。$w_{r}$ がその形でなければ両辺は $0$ である。帰納法の仮定から主張を得る。$W$ は可算なので、同時確率関数が積に分かれることから $B_{1},\dots,B_{r}$ は独立で（\ref{prb:pi-system-independence}：一点集合の逆像と空集合は π 系をなす）、どれも確率関数 $p$ をもつ。
+
+**Step 4（3）.** $L_{r}$ は $B_{r}$ の長さ、$Y_{r}(f)$ は $B_{r}$ の各成分の $f$ の値の和で、どちらも $B_{r}$ の関数なので、独立性と同分布性が受け継がれる。
+
+::: hypcheck
+- **$i$ の再帰性**：Step 1 で、すべてのサイクルが終わることに使った。過渡的なら、ある回で $i$ に二度と戻らず、サイクルの列は途中で終わる。
+- **強マルコフ性**：Step 3 で、$\tau_{r-1}$ より前の事象と後のサイクルを切り離すのに使った。
+- **既約性**：この補題では使っていない（$i$ の再帰性だけを使った）。
+:::
+:::
+
+::: lemma サイクルの平均 {#stat:cycle-mean keywords="for an irreducible chain with stationary distribution pi: E_i[L_1] = 1/pi_i, E_i[Y_1(|f|)] = pi|f| / pi_i and E_i[Y_1(f)] = pi f / pi_i when pi|f| < infinity" index="サイクルの平均|さいくるのへいきん"}
+$P$ が既約で定常分布 $\pi$ をもつとする。このとき $i$ は再帰的で、$f\colon S\to\mathbb{R}$ が $\pi\abs f<\infty$ を満たせば
+$$
+E_{i}[L_{1}]=\frac1{\pi_{i}},\qquad E_{i}[Y_{1}(\abs f)]=\frac{\pi\abs f}{\pi_{i}},\qquad E_{i}[Y_{1}(f)]=\frac{\pi f}{\pi_{i}}
+$$
+が成り立つ。
+:::
+
+::: proof
+\ref{prb:stationary-existence.3} から、すべての状態は正再帰的（とくに再帰的）で、$\pi_{i}=1/E_{i}[T_{i}]>0$ である。$\gamma_{j}\defeq E_{i}\bigl[\sum_{n=0}^{T_{i}-1}\mathbf{1}_{\{X_{n}=j\}}\bigr]$ は不変測度で $\gamma_{i}=1$（\ref{prb:stationary-existence.1}）、$\pi/\pi_{i}$ も $i$ で値 $1$ をとる不変測度なので、\ref{prb:stationary-existence.2} から $\gamma=\pi/\pi_{i}$ である。$\tau_{1}=T_{i}$ なので、$g\ge0$ について、非負項の和の順序交換（単調収束定理）から
+$$
+E_{i}[Y_{1}(g)]=E_{i}\Bigl[\sum_{j\in S}g(j)\sum_{n=0}^{T_{i}-1}\mathbf{1}_{\{X_{n}=j\}}\Bigr]=\sum_{j}g(j)\gamma_{j}=\frac{\pi g}{\pi_{i}}
+$$
+である。$g=1$ と $g=\abs f$ で前の二つの式を得る。$f=f^{+}-f^{-}$ と分けると、$Y_{1}(f)=Y_{1}(f^{+})-Y_{1}(f^{-})$ で、両項の期待値は有限なので三つ目の式を得る。
+:::
+
+## エルゴード定理 {#stat:sec-et-theorem}
+
+::: theorem マルコフ連鎖のエルゴード定理 {#stat:markov-ergodic-theorem keywords="ergodic theorem (strong law of large numbers) for Markov chains: if P on a countable set is irreducible with stationary distribution pi and pi|f| < infinity, then (1/n) sum_{k<n} f(X_k) -> pi f almost surely for every initial distribution; aperiodicity is not needed; proof by regeneration and the strong law for i.i.d. cycles" index="マルコフ連鎖のエルゴード定理|まるこふれんさのえるごーどていり, マルコフ連鎖の大数の強法則|まるこふれんさのたいすうのきょうほうそく" refname="マルコフ連鎖のエルゴード定理"}
+可算集合 $S$ 上の既約な遷移行列 $P$ が定常分布 $\pi$ をもつとし、$f\colon S\to\mathbb{R}$ は $\pi\abs f<\infty$ を満たすとする。任意の初期分布 $\nu$ の連鎖 $(X_{n})$ について
+$$
+\frac1n\sum_{k=0}^{n-1}f(X_{k})\to\pi f\quad\text{(a.s.)}
+$$
+が成り立つ。
+:::
+
+::: intuition
+連鎖の道筋は独立なサイクルの並びなので、時間平均は「サイクルあたりの $f$ の合計」の平均を「サイクルの長さ」の平均で割ったものに近づく。サイクルの平均の比はちょうど $\pi f$ になる（\ref{stat:cycle-mean}）。どこから出発しても、いずれ $i$ に到達してからは同じことが起こり、それまでの有限の寄与は $n$ で割ると消える。周期があっても、サイクルの議論は影響を受けない。
+:::
+
+::: proof
+**Step 1（$i$ から出発し $f\ge0$ の場合：サイクルの数）.** 【主張：$r(n)\defeq\max\{r\ge0:\tau_{r}\le n\}$ について $r(n)/n\to\pi_{i}$（$P_{i}$-a.s.）】状態 $i$ を一つ固定する。\ref{stat:regeneration-cycles.3} と \ref{stat:cycle-mean} から $L_{r}$ は i.i.d. で $E_{i}[L_{1}]=1/\pi_{i}<\infty$ なので、\ref{prb:strong-law} から $\tau_{r}/r=\frac1r\sum_{m\le r}L_{m}\to1/\pi_{i}$（a.s.）である。すべての $\tau_{r}$ は有限なので $r(n)\to\infty$ で、$\tau_{r(n)}\le n<\tau_{r(n)+1}$ から
+$$
+\frac{\tau_{r(n)}}{r(n)}\le\frac{n}{r(n)}<\frac{\tau_{r(n)+1}}{r(n)+1}\cdot\frac{r(n)+1}{r(n)}
+$$
+となる（$r(n)\ge1$ のとき）。両端は $1/\pi_{i}$ に収束するので $n/r(n)\to1/\pi_{i}$ である。
+
+**Step 2（$i$ から出発し $f\ge0$ の場合：はさみうち）.** 【主張：$\frac1n\sum_{k<n}f(X_{k})\to\pi f$（$P_{i}$-a.s.）】$\sum_{k<\tau_{r}}f(X_{k})=\sum_{m\le r}Y_{m}(f)$ と $f\ge0$ から
+$$
+\sum_{m=1}^{r(n)}Y_{m}(f)\le\sum_{k=0}^{n-1}f(X_{k})\le\sum_{m=1}^{r(n)+1}Y_{m}(f)
+$$
+が成り立つ（$\tau_{r(n)}\le n\le\tau_{r(n)+1}$）。$Y_{m}(f)$ は i.i.d. で平均 $\pi f/\pi_{i}<\infty$ なので（\ref{stat:cycle-mean}）、\ref{prb:strong-law} から $\frac1r\sum_{m\le r}Y_{m}(f)\to\pi f/\pi_{i}$ である。左端を $n$ で割ると $\frac{r(n)}{n}\cdot\frac1{r(n)}\sum_{m\le r(n)}Y_{m}(f)\to\pi_{i}\cdot\frac{\pi f}{\pi_{i}}=\pi f$ となり、右端も $\frac{r(n)+1}{n}\to\pi_{i}$ から同じ極限をもつ。
+
+**Step 3（一般の $f$）.** $f=f^{+}-f^{-}$ と分け、それぞれに Step 2 を使って差をとる（$\pi f^{\pm}\le\pi\abs f<\infty$）。
+
+**Step 4（一般の初期分布）.** 【主張：任意の $\nu$ で収束する】$T\defeq\inf\{n\ge0:X_{n}=i\}$ は \ref{prb:recurrent-hitting} から確率 $1$ で有限である。$X'_{k}\defeq X_{T+k}$（$T<\infty$ のとき）とおくと、強マルコフ性（\ref{prb:strong-markov} で $A=\Omega$）から、すべての $j_{1},\dots,j_{k}$ で
+$$
+P(X'_{0}=i,X'_{1}=j_{1},\dots,X'_{k}=j_{k})=p_{ij_{1}}\cdots p_{j_{k-1}j_{k}}=P_{i}(X_{0}=i,X_{1}=j_{1},\dots,X_{k}=j_{k})
+$$
+が成り立つ。柱集合と空集合は $S^{\mathbb{N}}$ の σ-加法族を生成する π 系なので、\ref{meas:measure-uniqueness} から $(X'_{k})$ の $S^{\mathbb{N}}$ 上の分布は $P_{i}$ のもとでの $(X_{k})$ の分布と一致する。集合 $G\defeq\{x\in S^{\mathbb{N}}:\frac1n\sum_{k<n}f(x_{k})\to\pi f\}$ は可測（可測関数の列の収束する点の集合）で、Step 3 から $P_{i}((X_{k})\in G)=1$、よって $P((X'_{k})\in G)=1$ である。$n>T$ では
+$$
+\frac1n\sum_{k=0}^{n-1}f(X_{k})=\frac1n\sum_{k=0}^{T-1}f(X_{k})+\frac{n-T}{n}\cdot\frac1{n-T}\sum_{k=0}^{n-T-1}f(X'_{k})
+$$
+で、第 1 項は有限個の項の和を $n$ で割ったものなので $0$ に、第 2 項は $\pi f$ に収束する。
+
+::: hypcheck
+- **既約性**：\ref{stat:cycle-mean} で定常分布の一意性（$\gamma=\pi/\pi_{i}$）に使い、Step 4 で $i$ に到達することに使った。既約でなければ、到達した閉じたクラスごとに極限が異なりうる。
+- **定常分布の存在**：\ref{stat:cycle-mean} で $E_{i}[L_{1}]<\infty$（正再帰性）に使った。単純ランダムウォーク（$\mathbb{Z}$ 上）は既約・再帰的だが定常分布をもたず、$E_{i}[L_{1}]=\infty$ で、ある点にいる時間の割合は $0$ に収束する。
+- **$\pi\abs f<\infty$**：Step 2 で $Y_{m}(f)$ の平均が有限であることに使った。
+- **非周期性**：使っていない。周期的な連鎖でも時間平均は収束する（\see{stat:prob-mc-periodic} の現象）。分布 $P(X_{n}=j)$ の収束には非周期性が要る（\ref{prb:markov-convergence}）。
+:::
+:::
+
+::: corollary MCMC 推定量の強一致性（可算な状態空間） {#stat:mcmc-strong-consistency keywords="for an irreducible pi-reversible chain on a countable set (e.g. a Metropolis-Hastings or Gibbs chain) the MCMC estimator (1/n) sum f(X_k) is strongly consistent for pi f from any starting point; occupation frequencies converge to pi_j = 1 / E_j T_j" index="MCMC 推定量の強一致性|えむしーえむしーすいていりょうのきょういっちせい"}
+可算集合 $S$ 上の既約な遷移行列 $P$ が確率分布 $\pi$ について可逆なら（たとえば \ref{stat:metropolis-hastings} の連鎖）、$\pi\abs f<\infty$ を満たす任意の $f$ と任意の初期分布について、$\frac1n\sum_{k<n}f(X_{k})\to\pi f$（a.s.）である。とくに、状態 $j$ にいた時間の割合 $\frac1n\#\{k<n:X_{k}=j\}$ は確率 $1$ で $\pi_{j}=1/E_{j}[T_{j}]$ に収束する。
+:::
+
+::: proof
+$S$ のすべての部分集合を可測として $P$ を $S$ 上のマルコフ核とみると、可逆なら $\pi$ は定常分布である（\ref{stat:reversibility-properties.2}）。\ref{stat:markov-ergodic-theorem} を使い、後半は $f=\mathbf{1}_{\{j\}}$ とし、$\pi_{j}=1/E_{j}[T_{j}]$ は \ref{prb:stationary-existence.3} から従う。
+:::
+
+## 一般の状態空間 {#stat:sec-et-general}
+
+$\mathbb{R}^{d}$ のような連続な状態空間では、一点に戻る確率は普通 $0$ なので、上の再生の議論はそのままでは使えない。代わりに次の概念を使う。以下、$K$ は $E$ 上のマルコフ核、$\pi$ はその定常分布である。
+
+::: definition φ-既約性・非周期性・ハリス再帰性 {#stat:phi-irreducibility keywords="phi-irreducible: for some nonzero sigma-finite phi, phi(A) > 0 implies K^n(x, A) > 0 for some n >= 1, for every x; aperiodic: no d >= 2 and disjoint E_1, ..., E_d with pi(E_1) > 0 and K(x, E_{k+1}) = 1 for x in E_k cyclically; Harris recurrent: pi-irreducible and P_x(X_n in A for some n) = 1 for all x and all A with pi(A) > 0 (Roberts-Rosenthal 2004)" index="φ-既約|ふぁいきやく, 非周期的（一般の状態空間）|ひしゅうきてきいっぱんのじょうたいくうかん, ハリス再帰的|はりすさいきてき"}
+1. 0 でない σ-有限な測度 $\varphi$ があって、$\varphi(A)>0$ となる任意の $A\in\mathcal{E}$ と任意の $x\in E$ について、ある $n\ge1$ で $K^{n}(x,A)>0$ となるとき、$K$ は **φ-既約**であるという。
+2. $d\ge2$ と互いに素な $E_{1},\dots,E_{d}\in\mathcal{E}$ で、$\pi(E_{1})>0$、$x\in E_{k}$ なら $K(x,E_{k+1})=1$（$1\le k<d$）、$x\in E_{d}$ なら $K(x,E_{1})=1$ となるものが存在しないとき、$K$ は**非周期的**であるという。
+3. $K$ が φ-既約で、$\pi(A)>0$ となる任意の $A$ と任意の出発点 $x$ について、連鎖が確率 $1$ でいつか $A$ に入るとき、$K$ は**ハリス再帰的**であるという。
+:::
+
+::: intuition
+一点に戻ることを要求する代わりに、「測度が正の集合には、どこから出発しても正の確率でいつか入れる」ことを既約性とする。非周期性は、状態空間がいくつかの部分に分かれて、決まった順に巡回するような構造がないことである。ハリス再帰性は、正の測度の集合に「正の確率で」ではなく「必ず」入ることで、例外的な出発点（$\pi$ の零集合）からの振る舞いまで制御する。
+:::
+
+この定義は Roberts–Rosenthal（Probability Surveys 1 (2004) 20–71）の第 3 節に従った（2026-12-23 に本文で確認）。可算な状態空間で $\varphi$ を一点の質量とすれば、1 はその点への到達可能性になり、既約性（\ref{prb:recurrence.2}）より弱い。
+
+::: fact 一般の状態空間の収束定理と大数の法則 {#stat:general-convergence-fact}
+$\mathcal{E}$ が可算生成（たとえば $\mathbb{R}^{d}$ のボレル集合族）で、$K$ が φ-既約・非周期的で定常分布 $\pi$ をもつとする。
+1. $\pi$-a.e. の $x$ について $\norm{K^{n}(x,\cdot)-\pi}_{\mathrm{TV}}\to0$（Roberts–Rosenthal 2004 の定理 4）。
+2. 同じ条件のもとで、$\pi\abs h<\infty$ を満たす $h$ について大数の強法則 $\frac1n\sum_{k\le n}h(X_{k})\to\pi h$（確率 $1$）が成り立つ（同論文の Fact 5。そこでは Meyn–Tweedie『Markov Chains and Stochastic Stability』の定理 17.0.1 を出典とする）。
+3. 1 の結論が成り立たない出発点は $\pi$ の零集合に限られるが、空とは限らない（同論文の例 3）。$K$ がハリス再帰的なら、1 の結論はすべての $x$ で成り立つ（同論文の定理 4 の後の注意）。
+
+いずれも同論文の本文で主張を確認した（2026-12-23）。Meyn–Tweedie の書誌は第 2 版（Cambridge University Press, 2009）を確認したが、定理の番号はその本文では確認していない。ここでは証明しない。
+:::
+
+次の命題は、密度で与えた MH 法（\ref{stat:mh-density}）が、提案密度が正であれば上の仮定を満たすことを示す。証明は Roberts–Rosenthal 2004 の「Running Example」の議論を、連続性を使わない形にしたものである。
+
+::: proposition 正の提案密度をもつ MH 法の既約性と非周期性 {#stat:mh-irreducible-aperiodic keywords="if q(x, y) > 0 for all x, y, the Metropolis-Hastings kernel for a density pi satisfies P(x, A) > 0 for every x whenever pi(A) > 0; hence it is pi-irreducible (in one step) and aperiodic" index="MH 法の既約性|えむえいちほうのきやくせい"}
+\ref{stat:mh-density} の状況で、すべての $x,y$ について $q(x,y)>0$ とし、$P$ を MH 核とする。
+1. $\pi(A)>0$ なら、すべての $x$ で $P(x,A)>0$。とくに $P$ は $\pi$-既約である（$\varphi=\pi$, $n=1$）。
+2. $P$ は非周期的である。
+:::
+
+::: proof
+**1.** $\pi(A)>0$ なら $A^{+}\defeq A\cap\{\pi>0\}$ は $\lambda(A^{+})>0$ を満たす（$\pi(A)=\int_{A^{+}}\pi\,d\lambda$）。$y\in A^{+}$ なら、$\pi(x)>0$ のとき $\alpha(x,y)=\min\bigl(1,\frac{\pi(y)q(y,x)}{\pi(x)q(x,y)}\bigr)>0$、$\pi(x)=0$ のとき $\alpha(x,y)=1$ である。よって $P(x,A)\ge\int_{A^{+}}q(x,y)\alpha(x,y)\,\lambda(dy)>0$ である（正の関数の、正の測度の集合の上の積分は正）。
+
+**2.** 定義の $E_{1},\dots,E_{d}$ があったとすると、$\pi(E_{1})>0$ と 1 から、$x\in E_{1}$ について $P(x,E_{1})>0$ である。一方 $P(x,E_{2})=1$ で、$E_{1}$ と $E_{2}$ は互いに素なので $P(x,E_{1})=0$ となり、矛盾する。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{stat:markov-ergodic-theorem} は可逆性も非周期性も使わない。使ったのは、既約性、定常分布の存在、強マルコフ性、i.i.d. の大数の強法則だけである。また \ref{stat:mcmc-ergodic-average} と違って、収束は平均二乗ではなく確率 $1$ で、$f$ は有界でなくてよい。
+
+**変形と一般化.** 一般の状態空間でも、ある集合 $C$ と確率測度 $\nu$、$\varepsilon>0$ で $K(x,\cdot)\ge\varepsilon\nu$（$x\in C$）となる「小集合」があれば、$C$ を訪れるたびに確率 $\varepsilon$ で $\nu$ から引き直す形に連鎖を書き換えて（ニュンメリンの分割）、人工的な再生点を作ることができる。これが上の定理の一般化の標準的な証明法である（ここでは証明しない）。また、定常分布から出発した連鎖は定常過程なので、\see{dyn:birkhoff} からも時間平均の概収束が従う。その極限が定数 $\pi f$ になること（エルゴード性）を示すところで、既約性が必要になる。
+
+**高い視点から：時間平均と空間平均.** エルゴード定理は、一本の長い道筋に沿った時間平均が、状態空間全体での平均（期待値）に等しいことを述べる。MCMC は、この等式を逆向きに使う：計算できない空間平均を、シミュレーションできる時間平均で置き換える。再生の議論は、無限に続く道筋を独立なサイクルに切り分けることで、従属な列の問題を独立な列の大数の法則に帰着させる。たとえれば、毎日同じ駅から出発して同じ駅に帰ってくる旅を記録すれば、一日ごとの旅は互いに独立で、長期の滞在の割合は一日の旅の平均から計算できる、ということである。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \ref[演習]{stat:sec-et-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

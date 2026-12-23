@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>マルコフ連鎖の中心極限定理と漸近分散 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/07-mcmc/06-central-limit-theorem.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# マルコフ連鎖の中心極限定理と漸近分散 {#stat:page-markov-clt keywords="central limit theorem for Markov chains on a finite state space, Poisson equation g - P g = f - pi f, martingale decomposition of additive functionals, central limit theorem for bounded martingale differences driven by a Markov chain with converging conditional variances, characteristic function proof with truncation, asymptotic variance sigma_f^2 = 2<f - pi f, g>_pi - Var_pi f, autocovariance series Var + 2 sum Cov for aperiodic chains, spectral representation sum (1 + lambda_j)/(1 - lambda_j) <f, f_j>^2 for reversible chains, bound by the spectral gap (2/gamma - 1) Var_pi f, effective sample size, two-state chain, batch means, Gelman-Rubin potential scale reduction factor R-hat, split R-hat, rank normalization, consistency of R-hat"}
+
+前のページで、MCMC の時間平均 $\frac1n\sum_{k<n}f(X_{k})$ が $\pi f$ に収束することを示した。実際に使うには誤差の大きさが要る。独立な標本なら誤差は $\sigma/\sqrt n$ の正規分布で近似できた（\ref{stat:monte-carlo-clt}）。マルコフ連鎖でも、誤差は $\sqrt n$ 倍すると正規分布に近づくが、その分散（**漸近分散**）は自己相関の分だけ $\operatorname{Var}_{\pi}f$ と異なる。このページでは、有限の状態空間の既約な連鎖について、**ポアソン方程式**で時間平均をマルチンゲールに書き換え、マルチンゲールの中心極限定理を特性関数で証明して、連鎖の中心極限定理を完全に示す。可逆な連鎖では、漸近分散を固有値で表し、**スペクトルギャップ**（\ref{prb:spectral-gap}）で上から評価する。最後に、実際の収束診断（有効標本サイズ、$\hat R$）を紹介する。
+
+## 記法と定義の確認 {#stat:sec-ct-notation}
+
+::: notation
+- 有限の状態空間 $S$ の上の既約な確率行列 $P$ はただ一つの定常分布 $\pi$ をもち、$\pi>0$ である（\ref{prb:finite-convergence.1}）。可逆な連鎖については \ref{prb:reversible-spectral}, \ref{prb:spectral-gap}、全変動距離の公式は \ref{prb:tv-formulas}。
+- 有限の状態空間のマルコフ連鎖は \ref{prb:markov-chain}、エルゴード定理は \ref{stat:markov-ergodic-theorem}。
+- 特性関数・その基本性質・テイラー評価・レヴィの連続性定理は \ref{prb:characteristic-function}, \ref{prb:characteristic-basic}, \ref{prb:exponential-taylor}, \ref{prb:levy-continuity}。法則収束の和については \ref{stat:slutsky}。
+- 関数 $f,g\colon S\to\mathbb{R}$ について $\langle f,g\rangle_{\pi}\defeq\sum_{x}\pi(x)f(x)g(x)$、$\pi f\defeq\langle f,\mathbf{1}\rangle_{\pi}$、$\bar f\defeq f-\pi f$、$\operatorname{Var}_{\pi}f\defeq\pi(\bar f^{2})$。$N(0,0)$ は $0$ での単位質量である。
+- 体系は $\ZFC$。**選択公理**：このページの議論そのものでは使わない（有限次元の線形代数と有限和、引用した結果だけを使う）。
+:::
+
+## ポアソン方程式 {#stat:sec-ct-poisson}
+
+::: lemma ポアソン方程式 {#stat:poisson-equation keywords="for an irreducible P on a finite set: P g = g implies g constant; for every f with pi f = 0 there is g with g - P g = f, unique up to an additive constant" index="ポアソン方程式（マルコフ連鎖）|ぽあそんほうていしきまるこふれんさ"}
+$S$ を有限集合、$P$ を既約な確率行列、$\pi$ をその定常分布とする。
+1. $Pg=g$ なら $g$ は定数である。
+2. $\pi f=0$ を満たす任意の $f$ について、$g-Pg=f$ を満たす $g$ があり、定数の差を除いて一意である。
+:::
+
+::: intuition
+$g(x)$ は、「$x$ から出発したとき、これから先 $f$ の値が平均からどれだけずれて積み上がるか」の総量の目安である。1 歩進むと、その総量は今の $f(x)$ の分だけ減る、というのがこの方程式の意味である。
+:::
+
+::: proof
+**1.** $g$ が最大値 $M$ をとる点の集合を $A$ とする。$x\in A$ なら $M=g(x)=\sum_{y}P(x,y)g(y)$ で $g(y)\le M$ なので、$P(x,y)>0$ なら $g(y)=M$、すなわち $y\in A$ である。既約性から任意の $y$ へ $x$ から正の確率の道があるので $A=S$ で、$g$ は定数である。
+
+**2.** $\mathbb{R}^{S}$ 上の線形写像 $L\defeq I-P$ を考える。1 から $\operatorname{Ker}L$ は定数関数の全体で 1 次元である。$\pi P=\pi$ から $\pi(Lh)=\pi h-\pi Ph=0$ なので、$\operatorname{Im}L\subseteq H_{0}\defeq\{h:\pi h=0\}$ である。次元定理から $\dim\operatorname{Im}L=\abs S-1$ で、$\pi\ne0$ なので $\dim H_{0}=\abs S-1$ でもあり、$\operatorname{Im}L=H_{0}$ を得る。一意性は、二つの解の差が $\operatorname{Ker}L$ に入ることから従う。
+:::
+
+## マルチンゲール差の中心極限定理 {#stat:sec-ct-martingale}
+
+::: lemma マルコフ連鎖で駆動されるマルチンゲールの中心極限定理 {#stat:markov-martingale-clt keywords="for a chain on a finite set and phi(x, y) with sum_y P(x, y) phi(x, y) = 0, M_n = sum_{k=1}^n phi(X_{k-1}, X_k); if (1/n) sum_{k<n} v(X_k) -> sigma^2 in probability where v(x) = sum_y P(x, y) phi(x, y)^2, then M_n / sqrt(n) => N(0, sigma^2); proof by the exponential martingale exp(itS + t^2 V/2) with truncation" index="マルチンゲール中心極限定理|まるちんげーるちゅうしんきょくげんていり"}
+$S$ を有限集合、$(X_{n})$ を遷移行列 $P$ の（任意の初期分布の）マルコフ連鎖とする。$\phi\colon S\times S\to\mathbb{R}$ がすべての $x$ で $\sum_{y}P(x,y)\phi(x,y)=0$ を満たすとし、
+$$
+M_{n}\defeq\sum_{k=1}^{n}\phi(X_{k-1},X_{k}),\qquad v(x)\defeq\sum_{y}P(x,y)\phi(x,y)^{2}
+$$
+とおく。ある $\sigma^{2}\ge0$ について $\frac1n\sum_{k=0}^{n-1}v(X_{k})\to\sigma^{2}$（確率収束）なら、$M_{n}/\sqrt n\Rightarrow N(0,\sigma^{2})$ である。
+:::
+
+::: intuition
+各歩の増分 $\phi(X_{k-1},X_{k})$ は、それまでの経緯を知っていても平均 $0$ で（公平な賭け）、その条件付きの分散 $v(X_{k-1})$ を合計すると $n\sigma^{2}$ 程度になる。独立でなくても、「各歩が公平で、分散の合計が決まった値に落ち着く」なら、独立な場合と同じく和は正規分布に近づく。
+:::
+
+::: proof
+$t\in\mathbb{R}$ を固定し、$C\defeq\max\abs\phi$、$\xi_{k}\defeq\phi(X_{k-1},X_{k})/\sqrt n$、$V_{k}\defeq\frac1n\sum_{j=1}^{k}v(X_{j-1})$ とおく（$\xi_{k}$, $V_{k}$ は $n$ にもよる）。$V_{k}$ は $X_{0},\dots,X_{k-1}$ の関数である。
+
+**Step 1（1 歩の条件付き特性関数）.** 【主張：$X_{0},\dots,X_{k-1}$ の有界な（複素数値）関数 $H$ について $E[He^{it\xi_{k}}]=E[H\psi(X_{k-1})]$、ここで $\psi(x)\defeq\sum_{y}P(x,y)e^{it\phi(x,y)/\sqrt n}$】$H=h(X_{0},\dots,X_{k-1})$ とする。\ref{prb:markov-chain} の式 $P(X_{0}=x_{0},\dots,X_{k}=x_{k})=P(X_{0}=x_{0},\dots,X_{k-1}=x_{k-1})P(x_{k-1},x_{k})$ から、$E[He^{it\xi_{k}}]=\sum_{x_{0},\dots,x_{k}}h(x_{0},\dots,x_{k-1})e^{it\phi(x_{k-1},x_{k})/\sqrt n}P(X_{0}=x_{0},\dots,X_{k-1}=x_{k-1})P(x_{k-1},x_{k})$ で、$x_{k}$ についての和をとると $E[H\psi(X_{k-1})]$ になる。
+
+**Step 2（$\psi$ と正規分布の比較）.** 【主張：$\abs{\psi(x)-e^{-t^{2}v(x)/(2n)}}\le K\,v(x)\,n^{-3/2}$、$K\defeq\frac{\abs t^{3}C}{6}+\frac{t^{4}C^{2}}{8}$】\ref{prb:exponential-taylor.1}（$n=2$）と $\sum_{y}P(x,y)\phi(x,y)=0$ から
+$$
+\Bigl|\psi(x)-1+\frac{t^{2}v(x)}{2n}\Bigr|\le\sum_{y}P(x,y)\frac{\abs{t\phi(x,y)}^{3}}{6n^{3/2}}\le\frac{\abs t^{3}C\,v(x)}{6n^{3/2}}
+$$
+である（$\abs\phi^{3}\le C\phi^{2}$）。また $a\ge0$ で $\abs{e^{-a}-1+a}\le a^{2}/2$ なので、$a=t^{2}v(x)/(2n)$ と $v\le C^{2}$ から $\abs{e^{-a}-1+a}\le\frac{t^{4}C^{2}v(x)}{8n^{2}}\le\frac{t^{4}C^{2}v(x)}{8n^{3/2}}$ である。二つを合わせればよい。
+
+**Step 3（打ち切り）.** 【主張：$b\defeq\sigma^{2}+1$、$\tilde\xi_{k}\defeq\xi_{k}\mathbf{1}_{\{V_{k}\le b\}}$、$\tilde S_{k}\defeq\sum_{j\le k}\tilde\xi_{j}$、$\tilde V_{k}\defeq\sum_{j\le k}\frac{v(X_{j-1})}{n}\mathbf{1}_{\{V_{j}\le b\}}$ とすると、$\tilde V_{n}\le b$ で、$\{V_{n}\le b\}$ の上では $\tilde S_{n}=M_{n}/\sqrt n$, $\tilde V_{n}=V_{n}$、さらに $P(V_{n}>b)\to0$】$V_{j}$ は $j$ について増加なので、$\mathbf{1}_{\{V_{j}\le b\}}$ はある $J$ までは $1$、その後は $0$ で、$\tilde V_{n}=V_{J}\le b$ である。$V_{n}\le b$ なら $J=n$ である。$V_{n}\to\sigma^{2}<b$（確率収束）から最後の主張が従う。
+
+**Step 4（指数マルチンゲール）.** 【主張：$Z_{k}\defeq\exp(it\tilde S_{k}+t^{2}\tilde V_{k}/2)$ について $\abs{E[Z_{n}]-1}\le e^{t^{2}(b+C^{2})/2}Kb\,n^{-1/2}$】$Z_{0}=1$、$\abs{Z_{k}}=e^{t^{2}\tilde V_{k}/2}\le e^{t^{2}b/2}$ である。$Z_{k}-Z_{k-1}=Z_{k-1}\mathbf{1}_{\{V_{k}\le b\}}\bigl(e^{it\xi_{k}}e^{t^{2}v(X_{k-1})/(2n)}-1\bigr)$ で、$H\defeq Z_{k-1}\mathbf{1}_{\{V_{k}\le b\}}e^{t^{2}v(X_{k-1})/(2n)}$ は $X_{0},\dots,X_{k-1}$ の有界な関数なので、Step 1・2 から
+$$
+\abs{E[Z_{k}-Z_{k-1}]}=\Bigl|E\Bigl[Z_{k-1}\mathbf{1}_{\{V_{k}\le b\}}e^{\frac{t^{2}v(X_{k-1})}{2n}}\Bigl(\psi(X_{k-1})-e^{-\frac{t^{2}v(X_{k-1})}{2n}}\Bigr)\Bigr]\Bigr|\le e^{\frac{t^{2}(b+C^{2})}{2}}\frac{K}{\sqrt n}E\Bigl[\mathbf{1}_{\{V_{k}\le b\}}\frac{v(X_{k-1})}{n}\Bigr]
+$$
+である。$k$ について足すと、右辺の期待値の和は $E[\tilde V_{n}]\le b$ なので主張を得る。
+
+**Step 5（特性関数の収束）.** 【主張：$E[e^{itM_{n}/\sqrt n}]\to e^{-\sigma^{2}t^{2}/2}$】$E[e^{it\tilde S_{n}}e^{t^{2}(\tilde V_{n}-\sigma^{2})/2}]=e^{-\sigma^{2}t^{2}/2}E[Z_{n}]$ なので
+$$
+E[e^{it\tilde S_{n}}]-e^{-\frac{\sigma^{2}t^{2}}{2}}=E\Bigl[e^{it\tilde S_{n}}\bigl(1-e^{\frac{t^{2}(\tilde V_{n}-\sigma^{2})}{2}}\bigr)\Bigr]+e^{-\frac{\sigma^{2}t^{2}}{2}}\bigl(E[Z_{n}]-1\bigr)
+$$
+である。第 2 項は Step 4 から $0$ に収束する。第 1 項の被積分関数の絶対値は $D_{n}\defeq\abs{1-e^{t^{2}(\tilde V_{n}-\sigma^{2})/2}}\le1+e^{t^{2}b/2}$ で有界であり、Step 3 から $\tilde V_{n}\to\sigma^{2}$（確率収束）なので、任意の $\varepsilon>0$ について $P(D_{n}>\varepsilon)\to0$ で、$E[D_{n}]\le\varepsilon+(1+e^{t^{2}b/2})P(D_{n}>\varepsilon)$ から $\limsup E[D_{n}]\le\varepsilon$ となる。最後に $\abs{E[e^{itM_{n}/\sqrt n}]-E[e^{it\tilde S_{n}}]}\le2P(V_{n}>b)\to0$ である。
+
+**Step 6（結論）.** $e^{-\sigma^{2}t^{2}/2}$ は $N(0,\sigma^{2})$ の特性関数（\ref{prb:characteristic-basic.4}。$\sigma^{2}=0$ なら定数 $1$ で $0$ での単位質量の特性関数）で、$t=0$ で連続なので、\ref{prb:levy-continuity.2} から $M_{n}/\sqrt n\Rightarrow N(0,\sigma^{2})$ である。
+
+::: hypcheck
+- **$\sum_{y}P(x,y)\phi(x,y)=0$（マルチンゲール差）**：Step 2 で 1 次の項を消すのに使った。外すと、$M_{n}/\sqrt n$ には平均 $\sqrt n\cdot(\text{平均の増分})$ のずれが残り発散しうる。
+- **条件付き分散の和の収束**：Step 3・5 で使った。極限が定数でなく確率変数なら、極限は正規分布の混合になる。
+- **$\phi$ の有界性**（$S$ が有限）：Step 2 の 3 次の項の評価に使った。一般にはリンデベルグ型の条件で置き換えられる。
+- **打ち切り**：Step 4 で $\abs{Z_{k}}$ を一様に抑えるのに使った。$V_{k}$ が $X_{0},\dots,X_{k-1}$ で決まる（予測可能）ので、打ち切っても Step 1 の形が保たれる。
+:::
+:::
+
+## 連鎖の中心極限定理 {#stat:sec-ct-clt}
+
+::: theorem マルコフ連鎖の中心極限定理 {#stat:markov-clt keywords="CLT for an irreducible chain on a finite set: for every initial distribution, sqrt(n)((1/n) sum_{k<n} f(X_k) - pi f) => N(0, sigma_f^2) with asymptotic variance sigma_f^2 = pi(g^2) - pi((P g)^2) = 2<f - pi f, g>_pi - Var_pi f where g solves the Poisson equation; aperiodicity is not needed" index="マルコフ連鎖の中心極限定理|まるこふれんさのちゅうしんきょくげんていり, 漸近分散|ぜんきんぶんさん" refname="マルコフ連鎖の中心極限定理"}
+$S$ を有限集合、$P$ を既約な確率行列、$\pi$ をその定常分布、$f\colon S\to\mathbb{R}$ とし、$g$ を \ref{stat:poisson-equation.2} の $g-Pg=\bar f$ の解とする。任意の初期分布の連鎖について
+$$
+\sqrt n\Bigl(\frac1n\sum_{k=0}^{n-1}f(X_{k})-\pi f\Bigr)\Rightarrow N(0,\sigma_{f}^{2}),\qquad\sigma_{f}^{2}\defeq\pi(g^{2})-\pi\bigl((Pg)^{2}\bigr)=2\langle\bar f,g\rangle_{\pi}-\operatorname{Var}_{\pi}f
+$$
+が成り立つ。$\sigma_{f}^{2}$ は $g$ の選び方（定数の差）によらない。
+:::
+
+::: intuition
+時間平均の誤差は、ポアソン方程式の解 $g$ を使うと、公平な賭けの和（マルチンゲール）と、端の小さな項に分かれる。前者は正規分布に近づき、後者は $\sqrt n$ で割ると消える。正規分布の分散 $\sigma_{f}^{2}$ は、1 歩ごとの $g$ の予測できない変動の平均である。
+:::
+
+::: proof
+**Step 1（マルチンゲール分解）.** 【主張：$\sum_{k=0}^{n-1}\bar f(X_{k})=M_{n}+g(X_{0})-g(X_{n})$、$M_{n}\defeq\sum_{k=1}^{n}\bigl(g(X_{k})-Pg(X_{k-1})\bigr)$】$\bar f=g-Pg$ を代入すると
+$$
+\sum_{k=0}^{n-1}\bar f(X_{k})=\sum_{k=0}^{n-1}g(X_{k})-\sum_{k=1}^{n}Pg(X_{k-1})=\sum_{k=1}^{n}\bigl(g(X_{k})-Pg(X_{k-1})\bigr)+g(X_{0})-g(X_{n})
+$$
+となる。
+
+**Step 2（補題の仮定）.** 【主張：$\phi(x,y)\defeq g(y)-Pg(x)$ は \ref{stat:markov-martingale-clt} の仮定を $\sigma^{2}=\sigma_{f}^{2}$ で満たす】$\sum_{y}P(x,y)\phi(x,y)=Pg(x)-Pg(x)=0$ である。$v(x)=\sum_{y}P(x,y)(g(y)-Pg(x))^{2}=Pg^{2}(x)-(Pg(x))^{2}$ で、\ref{stat:markov-ergodic-theorem} から $\frac1n\sum_{k<n}v(X_{k})\to\pi v$（a.s.、したがって確率収束）である。$\pi P=\pi$ から $\pi v=\pi(Pg^{2})-\pi((Pg)^{2})=\pi(g^{2})-\pi((Pg)^{2})=\sigma_{f}^{2}$ である。
+
+**Step 3（結論）.** \ref{stat:markov-martingale-clt} から $M_{n}/\sqrt n\Rightarrow N(0,\sigma_{f}^{2})$ で、$\abs{g(X_{0})-g(X_{n})}/\sqrt n\le2\max\abs g/\sqrt n\to0$ なので、\ref{stat:slutsky} から主張の法則収束を得る。
+
+**Step 4（分散の別の形と一意性）.** 【主張：$\sigma_{f}^{2}=2\langle\bar f,g\rangle_{\pi}-\operatorname{Var}_{\pi}f$ で、$g$ の定数の差によらない】$Pg=g-\bar f$ を代入すると $\pi((Pg)^{2})=\pi(g^{2})-2\pi(g\bar f)+\pi(\bar f^{2})$ なので、主張の式を得る。$g$ を $g+c$ に替えても $\langle\bar f,c\rangle_{\pi}=c\,\pi\bar f=0$ なので値は変わらない。
+
+::: hypcheck
+- **既約性**：ポアソン方程式の可解性（\ref{stat:poisson-equation.2}）と、エルゴード定理（Step 2）に使った。
+- **非周期性**：使っていない。周期的な連鎖でも中心極限定理は成り立つ（ただし \ref{stat:two-state-clt} で $a=b=1$ とした場合のように、漸近分散が $0$ になることがある）。
+- **$S$ が有限**：ポアソン方程式を線形代数で解くこと、$g$ と $\phi$ の有界性に使った。可算・連続な状態空間では、ポアソン方程式の解の存在と可積分性が別に要り、中心極限定理が成り立たない例もある（下の補足）。
+:::
+:::
+
+::: proposition 自己共分散による漸近分散 {#stat:asymptotic-variance-autocovariance keywords="for an irreducible aperiodic finite chain, g = sum_{k>=0} P^k (f - pi f) converges and sigma_f^2 = Var_pi f + 2 sum_{k>=1} Cov_pi(f(X_0), f(X_k)), the series converging absolutely; Cov_pi(f(X_0), f(X_k)) = <f - pi f, P^k (f - pi f)>_pi" index="自己共分散|じこきょうぶんさん, 積分自己相関時間|せきぶんじこそうかんじかん"}
+\ref{stat:markov-clt} の状況で、さらに $P$ が非周期的とする。
+1. $\sum_{k\ge0}P^{k}\bar f$ は各点で絶対収束し、その和 $g^{*}$ は $g^{*}-Pg^{*}=\bar f$ を満たす。
+2. 初期分布 $\pi$ の連鎖について $\operatorname{Cov}(f(X_{0}),f(X_{k}))=\langle\bar f,P^{k}\bar f\rangle_{\pi}$ で、
+$$
+\sigma_{f}^{2}=\operatorname{Var}_{\pi}f+2\sum_{k=1}^{\infty}\operatorname{Cov}_{\pi}\bigl(f(X_{0}),f(X_{k})\bigr)
+$$
+が成り立つ（級数は絶対収束）。
+:::
+
+::: proof
+**1.** \ref{prb:tv-formulas.2} と $\pi\bar f=0$ から $\abs{P^{k}\bar f(x)}=\abs{\sum_{y}(P^{k}(x,y)-\pi(y))\bar f(y)}\le2\max\abs{\bar f}\,d(k)$ で、\ref{prb:finite-convergence.2} から $d(k)\le C\alpha^{k}$（$0<\alpha<1$）なので、級数は絶対収束する。$g^{*}-Pg^{*}=\lim_{m}\sum_{k=0}^{m}(P^{k}\bar f-P^{k+1}\bar f)=\lim_{m}(\bar f-P^{m+1}\bar f)=\bar f$ である。
+
+**2.** \ref{prb:markov-chain} の式から $P(X_{0}=x,X_{k}=y)=\pi(x)P^{k}(x,y)$ で、$X_{j}\sim\pi$ から $E[\bar f(X_{j})]=0$ なので、$\operatorname{Cov}(f(X_{0}),f(X_{k}))=\sum_{x,y}\pi(x)P^{k}(x,y)\bar f(x)\bar f(y)=\langle\bar f,P^{k}\bar f\rangle_{\pi}$ である。\ref{stat:markov-clt} の式に $g=g^{*}$ を入れると $\sigma_{f}^{2}=2\sum_{k\ge0}\langle\bar f,P^{k}\bar f\rangle_{\pi}-\langle\bar f,\bar f\rangle_{\pi}=\langle\bar f,\bar f\rangle_{\pi}+2\sum_{k\ge1}\langle\bar f,P^{k}\bar f\rangle_{\pi}$ となる（和と内積の交換は 1 の絶対収束による）。
+:::
+
+::: intuition
+漸近分散は、独立な場合の分散 $\operatorname{Var}_{\pi}f$ に、すべての時間差の自己共分散の 2 倍を足したものである。正の相関が長く続く連鎖ほど、時間平均の誤差は大きい。
+:::
+
+## 可逆な連鎖とスペクトルギャップ {#stat:sec-ct-spectral}
+
+::: theorem 可逆な連鎖の漸近分散のスペクトル表示 {#stat:mcmc-clt-reversible keywords="for an irreducible reversible chain on a finite set with eigenvalues 1 = lambda_1 > lambda_2 >= ... >= lambda_N >= -1 and orthonormal eigenfunctions f_j in l^2(pi), sigma_f^2 = sum_{j>=2} (1 + lambda_j)/(1 - lambda_j) <f, f_j>_pi^2; hence (1 + lambda_N)/(1 - lambda_N) Var_pi f <= sigma_f^2 <= (1 + lambda_2)/(1 - lambda_2) Var_pi f = (2/gamma - 1) Var_pi f with spectral gap gamma = 1 - lambda_2" index="漸近分散のスペクトル表示|ぜんきんぶんさんのすぺくとるひょうじ, スペクトルギャップによる漸近分散の評価|すぺくとるぎゃっぷによるぜんきんぶんさんのひょうか" refname="可逆な連鎖の漸近分散のスペクトル表示"}
+$S$ を有限集合、$P$ を既約で $\pi$ について可逆な確率行列とし、$f_{1}=\mathbf{1},f_{2},\dots,f_{N}$ と $1=\lambda_{1}\ge\lambda_{2}\ge\dots\ge\lambda_{N}\ge-1$ を \ref{prb:reversible-spectral.2} の固有関数の正規直交基底と固有値とする。$c_{j}\defeq\langle f,f_{j}\rangle_{\pi}$ とおく。
+1. $\sigma_{f}^{2}=\displaystyle\sum_{j=2}^{N}\frac{1+\lambda_{j}}{1-\lambda_{j}}c_{j}^{2}$。
+2. $\gamma\defeq1-\lambda_{2}$（スペクトルギャップ）について
+$$
+\frac{1+\lambda_{N}}{1-\lambda_{N}}\operatorname{Var}_{\pi}f\le\sigma_{f}^{2}\le\frac{1+\lambda_{2}}{1-\lambda_{2}}\operatorname{Var}_{\pi}f=\Bigl(\frac2\gamma-1\Bigr)\operatorname{Var}_{\pi}f
+$$
+が成り立ち、右の等号は $f=f_{2}$ で成り立つ。
+:::
+
+::: intuition
+定数でない関数を固有関数に分解すると、固有値 $\lambda$ の成分は、時間平均の誤差の分散を $\frac{1+\lambda}{1-\lambda}$ 倍する。$\lambda$ が $1$ に近い（ゆっくり消える）成分ほど分散を大きくし、負の $\lambda$（振動する）成分は逆に分散を小さくする。最悪の場合でも、分散は独立な標本の「$2/\gamma-1$ 倍」で抑えられる。スペクトルギャップ $\gamma$ が小さい連鎖は、混ざりにくいだけでなく、推定の精度も悪い。
+:::
+
+::: proof
+**Step 1（ポアソン方程式の解）.** 【主張：$g\defeq\sum_{j=2}^{N}\frac{c_{j}}{1-\lambda_{j}}f_{j}$ は $g-Pg=\bar f$ を満たす】\ref{prb:reversible-spectral.4} から $j\ge2$ で $\lambda_{j}<1$ なので $g$ は定義できる。$Pf_{j}=\lambda_{j}f_{j}$ から $g-Pg=\sum_{j\ge2}c_{j}f_{j}$ で、正規直交基底による展開 $f=\sum_{j}c_{j}f_{j}$ と $c_{1}=\langle f,\mathbf{1}\rangle_{\pi}=\pi f$ から、これは $f-\pi f=\bar f$ に等しい。
+
+**Step 2（1）.** 【主張：スペクトル表示】$\bar f=\sum_{j\ge2}c_{j}f_{j}$ と正規直交性から、$\langle\bar f,g\rangle_{\pi}=\sum_{j\ge2}\frac{c_{j}^{2}}{1-\lambda_{j}}$, $\operatorname{Var}_{\pi}f=\langle\bar f,\bar f\rangle_{\pi}=\sum_{j\ge2}c_{j}^{2}$ である。\ref{stat:markov-clt} の式に代入すると
+$$
+\sigma_{f}^{2}=\sum_{j\ge2}c_{j}^{2}\Bigl(\frac{2}{1-\lambda_{j}}-1\Bigr)=\sum_{j\ge2}\frac{1+\lambda_{j}}{1-\lambda_{j}}c_{j}^{2}
+$$
+となる。
+
+**Step 3（2）.** 【主張：上下の評価】$u\mapsto\frac{1+u}{1-u}=-1+\frac{2}{1-u}$ は $[-1,1)$ で増加で、$\lambda_{N}\le\lambda_{j}\le\lambda_{2}$（$j\ge2$）なので、各項を両端の値で置き換え、$\sum_{j\ge2}c_{j}^{2}=\operatorname{Var}_{\pi}f$ を使えばよい。$\frac{1+\lambda_{2}}{1-\lambda_{2}}=\frac{2-\gamma}{\gamma}=\frac2\gamma-1$ である。$f=f_{2}$ なら $c_{2}=1$、他の $c_{j}=0$ で右の等号が成り立つ。
+
+::: hypcheck
+- **可逆性**：Step 1 でスペクトル分解（実固有値と直交する固有関数）を使うのに使った。可逆でない連鎖では \ref{stat:markov-clt} の式は成り立つが、固有値だけでは表せない。
+- **既約性**：$\lambda_{2}<1$（Step 1 で $1-\lambda_{j}$ で割ること）に使った。
+- **非周期性**：使っていない。$\lambda_{N}=-1$ なら下の評価は $0$ で、実際に $\sigma_{f}^{2}=0$ となる $f$ がある（\ref{stat:two-state-clt}）。
+:::
+:::
+
+::: example 2 状態の連鎖 {#stat:two-state-clt}
+$S=\{1,2\}$、$P=\begin{pmatrix}1-a&a\\b&1-b\end{pmatrix}$（$0<a,b\le1$）とする。$\pi=\bigl(\frac{b}{a+b},\frac{a}{a+b}\bigr)$ で、$\pi(1)p_{12}=\frac{ab}{a+b}=\pi(2)p_{21}$ なので可逆である。固有値は $1$ と $\lambda_{2}=1-a-b$（トレースが $2-a-b$）で、\ref{stat:mcmc-clt-reversible.1} から、任意の $f$ について
+$$
+\sigma_{f}^{2}=\frac{2-a-b}{a+b}\operatorname{Var}_{\pi}f,\qquad\operatorname{Var}_{\pi}f=\frac{ab}{(a+b)^{2}}(f(1)-f(2))^{2}
+$$
+となる。$a+b=1$（$P$ の各行が $\pi$ に等しい、すなわち独立な標本）なら $\sigma_{f}^{2}=\operatorname{Var}_{\pi}f$、$a,b$ が小さい（なかなか移らない）と $\sigma_{f}^{2}$ は大きくなり、$a=b=1$（交互に移る周期的な連鎖）なら $\sigma_{f}^{2}=0$ である。最後の場合、時間平均の誤差は $\abs{f(1)-f(2)}/(2n)$ 以下で、$1/\sqrt n$ より速く消える。
+:::
+
+## 実際の診断 {#stat:sec-ct-diagnostics}
+
+**有効標本サイズ.** $\sigma_{f}^{2}>0$ のとき、$n_{\mathrm{eff}}\defeq n\operatorname{Var}_{\pi}f/\sigma_{f}^{2}$ を**有効標本サイズ**という。\ref{stat:markov-clt} から、MCMC の時間平均の誤差は、独立な標本 $n_{\mathrm{eff}}$ 個の平均の誤差と（漸近的に）同じ大きさである。可逆な連鎖では \ref{stat:mcmc-clt-reversible.2} から $n_{\mathrm{eff}}\ge n\gamma/(2-\gamma)$ である。実際には $\sigma_{f}^{2}$ は未知なので、自己共分散の級数（\ref{stat:asymptotic-variance-autocovariance}）を途中で打ち切って推定したり、連鎖を長さ $b$ のバッチに分けてバッチ平均のばらつきから推定したりする（**バッチ平均法**）。これらの推定量の一致性には $b$ の選び方などの条件が要り、ここでは扱わない。
+
+**$\hat R$（潜在的尺度縮小因子）.** Gelman と Rubin（Statistical Science 7 (1992) 457–472）は、ばらつかせた初期値から $m$ 本の連鎖を走らせ、連鎖の間のばらつきと連鎖の中のばらつきを比べる診断を提案した。各連鎖の長さを $n$、第 $j$ 連鎖の値を $\theta_{j,1},\dots,\theta_{j,n}$、その平均を $\bar\theta_{j}$、全体の平均を $\bar\theta$ とし、
+$$
+B\defeq\frac{n}{m-1}\sum_{j=1}^{m}(\bar\theta_{j}-\bar\theta)^{2},\qquad W\defeq\frac1m\sum_{j=1}^{m}s_{j}^{2},\qquad s_{j}^{2}\defeq\frac1{n-1}\sum_{l=1}^{n}(\theta_{j,l}-\bar\theta_{j})^{2}
+$$
+とおいて、$\hat V\defeq\frac{n-1}{n}W+\frac1nB$、$\hat R\defeq\sqrt{\hat V/W}$ とする。各連鎖がまだ分布の一部しか探っていなければ $W$ は小さく、$B$ は大きいので $\hat R>1$ になる。Vehtari, Gelman, Simpson, Carpenter, Bürkner（Bayesian Analysis 16 (2021) 667–718）は、各連鎖を前半と後半に分けて $2m$ 本として計算すること（split-$\hat R$）、値を順位で正規化すること、目安を $\hat R<1.01$ とすること、連鎖を少なくとも 4 本走らせることを推奨している（書誌と、式・推奨値を本文で 2026-12-23 に確認）。$\hat R$ が $1$ に近いことは収束の必要条件の目安にすぎず、十分条件ではない（遠く離れた峰を、どの連鎖も一度も訪れていない場合など）。
+
+::: proposition R̂ の一致性 {#stat:rhat-consistency keywords="if each of m chains is an irreducible chain on a finite set with stationary pi and theta = f(X), Var_pi f > 0, then R-hat -> 1 almost surely as the chain length n -> infinity, by the ergodic theorem applied to f and f^2" index="R̂ の一致性|あーるはっとのいっちせい, 潜在的尺度縮小因子|せんざいてきしゃくどしゅくしょういんし"}
+$m\ge2$ 本の連鎖がどれも有限集合 $S$ 上の既約な遷移行列 $P$（定常分布 $\pi$）の連鎖で（初期分布は任意）、$\theta_{j,l}\defeq f(X^{(j)}_{l-1})$、$\operatorname{Var}_{\pi}f>0$ とする。このとき $n\to\infty$ で $\hat R\to1$（a.s.）である。
+:::
+
+::: proof
+\ref{stat:markov-ergodic-theorem} を $f$ と $f^{2}$ に使うと、各 $j$ で確率 $1$ で $\bar\theta_{j}\to\pi f$、$\frac1n\sum_{l}\theta_{j,l}^{2}\to\pi(f^{2})$ である。よって $s_{j}^{2}=\frac{n}{n-1}\bigl(\frac1n\sum_{l}\theta_{j,l}^{2}-\bar\theta_{j}^{2}\bigr)\to\operatorname{Var}_{\pi}f$ で、$W\to\operatorname{Var}_{\pi}f>0$ である。また $\bar\theta=\frac1m\sum_{j}\bar\theta_{j}\to\pi f$ なので $\frac1nB=\frac1{m-1}\sum_{j}(\bar\theta_{j}-\bar\theta)^{2}\to0$ である。したがって $\hat V/W=\frac{n-1}{n}+\frac{B/n}{W}\to1$ で、平方根も $1$ に収束する。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{stat:markov-clt} は非周期性も可逆性も使わない。可逆性は、漸近分散を固有値で表し、スペクトルギャップで抑える段階（\ref{stat:mcmc-clt-reversible}）だけで使った。\ref{stat:markov-martingale-clt} では、条件付き分散の平均が定数に収束することだけを使い、連鎖の具体的な形は Step 1 の「1 歩の条件付き特性関数」にしか現れない。
+
+**変形と一般化.** 一般の状態空間では、$\pi(f^{2})<\infty$ だけでは中心極限定理は成り立たない。Roberts–Rosenthal（Probability Surveys 1 (2004) 20–71）の定理 22 は、棄却確率 $r(x)$ が大きすぎる可逆な連鎖で $\sqrt n$ の中心極限定理が成り立たない十分条件を与えている（2026-12-23 に本文で主張を確認）。可逆な定常連鎖では、漸近分散 $\sum_{j}\frac{1+\lambda}{1-\lambda}c^{2}$ をスペクトル測度の積分に置き換えたものが有限であれば中心極限定理（さらに汎関数形）が成り立つ。これは Kipnis と Varadhan（Communications in Mathematical Physics 104 (1986) 1–19）による（書誌と要旨を 2026-12-23 に確認。本文は未確認）。ここでは証明しない。
+
+**高い視点から：ポアソン方程式という翻訳機.** 従属な列の和を、ポアソン方程式の解 $g$ を介して「独立に近い増分（マルチンゲール差）の和」に翻訳するのが、この証明の核心である。$g=(I-P)^{-1}\bar f$ は、可逆な場合には固有値 $1-\lambda$ で割ることにあたり、$1-\lambda$ が小さい（スペクトルギャップが小さい）ほど $g$ は大きく、誤差も大きい。たとえれば、連鎖は少しずつしか向きを変えない船で、時間平均の誤差は「船が同じ向きを保つ時間」の分だけ積み上がる。$\frac{1+\lambda}{1-\lambda}$ は、その向きの記憶がどれだけ続くかの倍率である。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \ref[演習]{stat:sec-ct-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

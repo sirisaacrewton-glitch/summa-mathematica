@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>モンテカルロ積分 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/07-mcmc/01-monte-carlo.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# モンテカルロ積分 {#stat:page-monte-carlo-integration keywords="Monte Carlo integration, i.i.d. sampling estimator of an expectation, unbiasedness, strong law of large numbers and central limit theorem for the Monte Carlo error, n^{-1/2} rate independent of dimension, asymptotic confidence interval with the sample variance, importance sampling, variance of the importance sampling estimator, optimal proposal proportional to |f| pi, self-normalized importance sampling when the target is known only up to a constant, rejection sampling, acceptance probability Z/M, geometric number of trials, curse of dimensionality for rejection sampling"}
+
+確率分布 $\pi$ についての期待値 $\pi f=\int f\,d\pi$ を、$\pi$ から独立に引いた標本の平均で近似する方法を**モンテカルロ法**という。誤差は大数の法則で $0$ に近づき、中心極限定理から $n^{-1/2}$ の大きさをもつ。この速さは次元によらない。しかし実際の問題、とくにベイズ統計の事後分布（\ref{stat:prior-posterior}）では、$\pi$ は「比例定数を除いて」しかわからず、$\pi$ から独立な標本を直接引くこと自体が難しい。このページでは、独立な標本による方法の正しさを証明し、その限界を、重点サンプリングと棄却サンプリングで見る。この限界が、次のページから扱う**マルコフ連鎖モンテカルロ法**（MCMC）を動機づける。
+
+## 記法と定義の確認 {#stat:sec-mci-notation}
+
+::: notation
+- 確率空間・期待値・分散は \ref{prb:expectation}、独立性は \ref{prb:independence}、大数の強法則は \ref{prb:strong-law}、一様乱数によるモンテカルロ積分の最初の形は \ref{prb:normal-numbers.2}、中心極限定理は \ref{prb:clt}。
+- 法則収束 $\Rightarrow$ は \ref{prb:convergence-in-distribution}、\ref{stat:slutsky}、\ref{stat:asymptotic-interval}。$N(0,\sigma^{2})$ は平均 $0$・分散 $\sigma^{2}$ の正規分布で、$\sigma^{2}=0$ のときは $0$ での単位質量とする。
+- $(E,\mathcal{E})$ は可測空間、$\lambda$ はその上の σ-有限な測度（**参照測度**。$\mathbb{R}^{d}$ のルベーグ測度や有限集合の数え上げ測度）である。$E$ 上の確率測度 $\pi$ と可測関数 $f$ について $\pi f\defeq\int_{E}f\,d\pi$ と書く。$\pi$ が $\lambda$ について密度をもつとき（\ref{meas:density-measure}）、密度も同じ文字 $\pi$ で書く。
+- 体系は $\ZFC$。**選択公理**：このページの議論そのものでは使わない。ただし独立な列の存在（\ref{prb:independent-sequence-existence}）と大数の強法則は、確率論の基礎の系列と同じく、ルベーグ測度・積測度の構成を通じて可算選択公理に依存する。
+:::
+
+## 独立な標本によるモンテカルロ法 {#stat:sec-mci-plain}
+
+::: definition モンテカルロ推定量 {#stat:monte-carlo-estimator keywords="Monte Carlo estimator: the sample mean (1/n) sum f(X_k) of i.i.d. draws X_k from pi estimates pi f" index="モンテカルロ推定量|もんてかるろすいていりょう, モンテカルロ法|もんてかるろほう, モンテカルロ積分|もんてかるろせきぶん"}
+$X_{1},X_{2},\dots$ を $E$ に値をとる独立な確率変数で、どれも分布 $\pi$ をもつもの（**$\pi$ からの i.i.d. 標本**）とし、$f\in L^{1}(\pi)$ とする。
+$$
+\hat\theta_{n}\defeq\frac1n\sum_{k=1}^{n}f(X_{k})
+$$
+を $\pi f$ の**モンテカルロ推定量**という。
+:::
+
+::: intuition
+求めたい平均値 $\pi f$ を、分布 $\pi$ に従って実際にくじを $n$ 回引き、出た値の平均で置き換える。積分を「実験の平均」で計算する方法である。
+:::
+
+::: theorem モンテカルロ推定量の一致性と漸近正規性 {#stat:monte-carlo-clt keywords="the Monte Carlo estimator is unbiased and strongly consistent; if f is in L^2(pi) its variance is sigma^2/n with sigma^2 = Var_pi f, sqrt(n)(theta_n - pi f) => N(0, sigma^2), and theta_n +- z s_n/sqrt(n) with the sample standard deviation s_n is an asymptotic confidence interval" index="モンテカルロ誤差|もんてかるろごさ" refname="モンテカルロ推定量の一致性と漸近正規性"}
+\ref{stat:monte-carlo-estimator} の状況で次が成り立つ。
+1. $E[\hat\theta_{n}]=\pi f$（不偏）。
+2. $\hat\theta_{n}\to\pi f$（a.s.）。
+3. $f\in L^{2}(\pi)$ なら、$\sigma^{2}\defeq\pi\bigl((f-\pi f)^{2}\bigr)$ について $\operatorname{Var}(\hat\theta_{n})=\sigma^{2}/n$ で、$\sqrt n(\hat\theta_{n}-\pi f)\Rightarrow N(0,\sigma^{2})$。
+4. $f\in L^{2}(\pi)$, $\sigma^{2}>0$ とし、$s_{n}^{2}\defeq\frac1{n-1}\sum_{k=1}^{n}(f(X_{k})-\hat\theta_{n})^{2}$（$n\ge2$）とおく。$z_{a/2}$ を標準正規分布の上側 $a/2$ 点（$0<a<1$）とすると、
+$$
+\lim_{n\to\infty}P\Bigl(\abs{\hat\theta_{n}-\pi f}\le z_{a/2}\frac{s_{n}}{\sqrt n}\Bigr)=1-a
+$$
+が成り立つ。
+:::
+
+::: intuition
+標本平均は平均的には正しい値をとり、標本を増やすと確実に正しい値に近づく。誤差の大きさはおよそ「$f$ の標準偏差 $\div\sqrt n$」で、標本から計算した標準偏差を使えば誤差の幅（信頼区間）も標本だけから見積もれる。$E$ の次元はこの評価に現れない。
+:::
+
+::: proof
+**Step 1（i.i.d. への帰着）.** 【主張：$Y_{k}\defeq f(X_{k})$ は i.i.d. の実数値確率変数で、$E[Y_{1}]=\pi f$】$\sigma(Y_{k})\subseteq\sigma(X_{k})$ なので、\ref{prb:independence.3} の定義から $Y_{k}$ は独立である。分布は変数変換の公式（\ref{prb:change-of-variables}）から $f$ による $\pi$ の像で $k$ によらず、$E[\abs{Y_{1}}]=\pi\abs f<\infty$, $E[Y_{1}]=\pi f$ である。これと期待値の線形性から 1 を得る。
+
+**Step 2（2 と 3）.** 【主張：強一致性と分散の式と漸近正規性】2 は Step 1 と \ref{prb:strong-law} から従う。$f\in L^{2}(\pi)$ なら $\operatorname{Var}(Y_{1})=\sigma^{2}$ で、独立性から $\operatorname{Var}(\sum_{k\le n}Y_{k})=n\sigma^{2}$、よって $\operatorname{Var}(\hat\theta_{n})=\sigma^{2}/n$ である。$\sigma^{2}>0$ なら \ref{prb:clt} から $\sqrt n(\hat\theta_{n}-\pi f)/\sigma\Rightarrow N(0,1)$ で、定数 $\sigma$ を掛けて（\ref{stat:slutsky} で $Y_{n}=\sigma$ とする）$N(0,\sigma^{2})$ への法則収束を得る。$\sigma^{2}=0$ なら $Y_{k}=\pi f$（a.s.）なので $\sqrt n(\hat\theta_{n}-\pi f)=0$（a.s.）である。
+
+**Step 3（4）.** 【主張：$s_{n}^{2}\to\sigma^{2}$（a.s.）】展開すると
+$$
+s_{n}^{2}=\frac{n}{n-1}\Bigl(\frac1n\sum_{k=1}^{n}Y_{k}^{2}-\hat\theta_{n}^{2}\Bigr)
+$$
+となる。$Y_{k}^{2}$ も i.i.d. で可積分なので \ref{prb:strong-law} から $\frac1n\sum Y_{k}^{2}\to\pi(f^{2})$（a.s.）、2 から $\hat\theta_{n}^{2}\to(\pi f)^{2}$（a.s.）であり、$s_{n}^{2}\to\pi(f^{2})-(\pi f)^{2}=\sigma^{2}$（a.s.）を得る。概収束は確率収束を導く（\ref{prb:convergence-relations}）。3 と合わせ、\ref{stat:asymptotic-interval} を $T_{n}=\hat\theta_{n}$, $\hat v_{n}=s_{n}^{2}$, $v=\sigma^{2}>0$ として使えば 4 が従う。
+
+::: hypcheck
+- **独立性**：Step 1 で $Y_{k}$ の独立性に使い、Step 2 で分散が $\sigma^{2}/n$ になること（共分散が $0$）に使った。従属な標本（次のページからのマルコフ連鎖）では分散は $\sigma^{2}/n$ にならず、自己相関の分だけ大きくなる（\see{stat:mcmc-clt-reversible}）。
+- **同分布**：Step 1 で期待値が $\pi f$ にそろうことに使った。
+- **$f\in L^{1}(\pi)$**：強法則に必要である。$f\notin L^{1}(\pi)$ なら \ref{prb:strong-law-converse} から $\hat\theta_{n}$ は収束しない。
+- **$\sigma^{2}>0$**：4 で \ref{stat:asymptotic-interval} を使うために使った。$\sigma^{2}=0$ なら区間の幅は $0$ で、推定量は最初から正確である。
+:::
+:::
+
+::: example 次元によらない速さ {#stat:mc-dimension-free}
+$E=[0,1]^{d}$, $\pi$ を一様分布とし、$f(x)=\mathbf{1}_{\{\abs x\le1\}}$（$\abs x$ はユークリッドの長さ）とすると、$\pi f$ は単位球の $[0,1]^{d}$ の部分の体積で、$\sigma^{2}=\pi f(1-\pi f)\le\frac14$ である。よって $d$ がいくつでも、標準誤差は $\frac{1}{2\sqrt n}$ 以下である。一方、各辺を $m$ 等分した格子点で関数値を平均する方法では、関数値を $m^{d}$ 回計算する必要があり、$d$ が大きいとすぐに実行できなくなる。
+:::
+
+## 重点サンプリング {#stat:sec-mci-importance}
+
+$\pi$ から直接引けないとき、引きやすい分布 $g$ から引いて、重みで補正する。
+
+::: definition 重点サンプリング {#stat:importance-sampling keywords="importance sampling: with densities pi and g with respect to lambda, i.i.d. Y_k from g, weight w = pi/g, estimator (1/n) sum f(Y_k) w(Y_k); requires g > 0 wherever f pi is nonzero" index="重点サンプリング|じゅうてんさんぷりんぐ, 重要度サンプリング|じゅうようどさんぷりんぐ, 提案分布|ていあんぶんぷ, 重み（重点サンプリング）|おもみじゅうてんさんぷりんぐ"}
+$\pi$ と $g$ を $\lambda$ についての確率密度とし、$f\in L^{1}(\pi)$ は $\{x:f(x)\pi(x)\ne0\}\subseteq\{x:g(x)>0\}$ を満たすとする。$Y_{1},Y_{2},\dots$ を $g$（を密度とする分布）からの i.i.d. 標本とし、$w(x)\defeq\pi(x)/g(x)$（$g(x)>0$ のとき）、$w(x)\defeq0$（$g(x)=0$ のとき）とおく。
+$$
+\hat\theta_{n}^{\mathrm{IS}}\defeq\frac1n\sum_{k=1}^{n}f(Y_{k})w(Y_{k})
+$$
+を**重点サンプリング**による推定量、$g$ を**提案分布**、$w$ を重みという。
+:::
+
+::: intuition
+$\pi$ の代わりに別の分布 $g$ からくじを引き、「本当は $\pi$ でどれだけ出やすいか」の比 $\pi/g$ を重みとして掛けて平均する。$g$ で出やすすぎる値は重みを小さく、出にくすぎる値は重みを大きくして帳尻を合わせる。
+:::
+
+::: theorem 重点サンプリングの不偏性と最適な提案分布 {#stat:importance-sampling-optimal keywords="importance sampling estimator is unbiased and strongly consistent; its variance is (1/n)(int f^2 pi^2/g d lambda - (pi f)^2); among all proposals g the variance is minimized by g* = |f| pi / int |f| pi, with minimal value (1/n)((pi|f|)^2 - (pi f)^2), which is 0 if f >= 0" index="最適な提案分布|さいてきなていあんぶんぷ"}
+\ref{stat:importance-sampling} の状況で次が成り立つ。
+1. $E[\hat\theta_{n}^{\mathrm{IS}}]=\pi f$ で、$\hat\theta_{n}^{\mathrm{IS}}\to\pi f$（a.s.）。
+2. $\displaystyle n\operatorname{Var}(\hat\theta_{n}^{\mathrm{IS}})=\int_{\{g>0\}}\frac{f^{2}\pi^{2}}{g}\,d\lambda-(\pi f)^{2}$（右辺が $\infty$ のときは左辺も $\infty$）。
+3. 2 の右辺は、$\pi\abs f>0$ のとき、条件を満たすすべての $g$ について $(\pi\abs f)^{2}-(\pi f)^{2}$ 以上であり、等号は $g^{*}\defeq\abs f\pi/\pi\abs f$ でなりたつ。とくに $f\ge0$ なら $g^{*}$ で分散は $0$ になる。
+:::
+
+::: intuition
+重点サンプリングは、どんな提案分布でも平均的には正しい。ばらつきが最も小さいのは、「$\abs f\times\pi$」に比例する所ほどよく引く提案分布である。ただしその分布の比例定数は求めたい積分そのものなので、この最適解は実用の処方ではなく、「被積分関数の大きい所を重点的に引け」という指針である。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：$E[f(Y_{1})w(Y_{1})]=\pi f$】$G\defeq\{g>0\}$ とおく。仮定から $G$ の外では $f\pi=0$ なので、
+$$
+E[f(Y_{1})w(Y_{1})]=\int_{G}f\frac{\pi}{g}g\,d\lambda=\int_{G}f\pi\,d\lambda=\int_{E}f\pi\,d\lambda=\pi f
+$$
+である。同じ計算で $E[\abs{f(Y_{1})w(Y_{1})}]=\pi\abs f<\infty$ となる。$f(Y_{k})w(Y_{k})$ は i.i.d.（\ref{stat:monte-carlo-clt} の Step 1 と同じ理由）なので、線形性と \ref{prb:strong-law} から 1 が従う。
+
+**Step 2（2）.** 【主張：分散の式】$E[(f(Y_{1})w(Y_{1}))^{2}]=\int_{G}f^{2}\frac{\pi^{2}}{g^{2}}g\,d\lambda=\int_{G}\frac{f^{2}\pi^{2}}{g}\,d\lambda$ で、これから $(\pi f)^{2}$ を引いたものが $\operatorname{Var}(f(Y_{1})w(Y_{1}))$ である。独立性から和の分散は分散の和で、$n\operatorname{Var}(\hat\theta_{n}^{\mathrm{IS}})=\operatorname{Var}(f(Y_{1})w(Y_{1}))$ となる。
+
+**Step 3（3）.** 【主張：$\int_{G}f^{2}\pi^{2}/g\,d\lambda\ge(\pi\abs f)^{2}$】$\abs f\pi=\frac{\abs f\pi}{\sqrt g}\sqrt g$ と分け、$G$ の上でコーシー–シュワルツの不等式（\ref{meas:holder} の $p=q=2$）を使うと
+$$
+(\pi\abs f)^{2}=\Bigl(\int_{G}\frac{\abs f\pi}{\sqrt g}\sqrt g\,d\lambda\Bigr)^{2}\le\int_{G}\frac{f^{2}\pi^{2}}{g}\,d\lambda\cdot\int_{G}g\,d\lambda\le\int_{G}\frac{f^{2}\pi^{2}}{g}\,d\lambda
+$$
+を得る。$g=g^{*}$ なら $G=\{\abs f\pi>0\}$ で、その上で $\frac{f^{2}\pi^{2}}{g^{*}}=\abs f\pi\cdot\pi\abs f$ なので左辺の積分は $(\pi\abs f)^{2}$ に等しい。$f\ge0$ なら $\pi\abs f=\pi f$ で、最小の分散は $0$ である。
+
+::: hypcheck
+- **台の条件** $\{f\pi\ne0\}\subseteq\{g>0\}$：Step 1 で $G$ の外の積分を $0$ とするのに使った。外すと偏る（$g$ が $f\pi$ の台の一部を見落とせば、そこの寄与は推定量に決して現れない）。
+- **i.i.d.**：Step 1 の強法則と Step 2 の分散の加法性に使った。
+- **分散が有限とは限らない**：2 の右辺は $\pi$ の裾が $g$ の裾より重いと発散しうる。例：$\pi$ をコーシー分布、$g$ を標準正規分布、$f=1$ とすると $\int\pi^{2}/g\,d\lambda=\infty$ で、推定量は一致的だが $\sqrt n$ の速さの保証はない。
+:::
+:::
+
+ベイズ統計の事後分布では、$\pi=\tilde\pi/Z$ の $\tilde\pi$ だけが計算でき、正規化定数 $Z=\int\tilde\pi\,d\lambda$ は未知である。そのときは重みも正規化する。
+
+::: theorem 自己正規化重点サンプリング {#stat:self-normalized-is keywords="self-normalized importance sampling: with unnormalized target tilde pi = Z pi and weights tilde w = tilde pi / g, the ratio sum f(Y_k) tilde w(Y_k) / sum tilde w(Y_k) converges almost surely to pi f; if E_g[w^2 (f - pi f)^2] < infinity, sqrt(n)(ratio - pi f) => N(0, E_g[w^2 (f - pi f)^2])" index="自己正規化重点サンプリング|じこせいきかじゅうてんさんぷりんぐ"}
+$\tilde\pi\ge0$ を可測関数で $0<Z\defeq\int\tilde\pi\,d\lambda<\infty$ とし、$\pi\defeq\tilde\pi/Z$ とする。$g$ は $\{\tilde\pi>0\}\subseteq\{g>0\}$ を満たす確率密度、$Y_{k}$ は $g$ からの i.i.d. 標本、$\tilde w\defeq\tilde\pi/g$（$g>0$ の所。他では $0$）、$w\defeq\tilde w/Z$、$f\in L^{1}(\pi)$ とする。
+1. 確率 $1$ で、十分大きなすべての $n$ について $\sum_{k\le n}\tilde w(Y_{k})>0$ であり、
+$$
+\tilde\theta_{n}\defeq\frac{\sum_{k=1}^{n}f(Y_{k})\tilde w(Y_{k})}{\sum_{k=1}^{n}\tilde w(Y_{k})}\to\pi f\quad\text{(a.s.)}
+$$
+が成り立つ。
+2. $\tau^{2}\defeq\int_{\{g>0\}}w^{2}(f-\pi f)^{2}g\,d\lambda<\infty$ なら $\sqrt n(\tilde\theta_{n}-\pi f)\Rightarrow N(0,\tau^{2})$。
+:::
+
+::: intuition
+正規化定数がわからなくても、重みどうしの比だけを使えば平均は計算できる。代わりに推定量は（有限の $n$ では）偏るが、標本が増えれば偏りは消え、誤差は再び $n^{-1/2}$ の大きさになる。
+:::
+
+::: proof
+**Step 1（分母と分子）.** 【主張：$\frac1n\sum\tilde w(Y_{k})\to Z$, $\frac1n\sum f(Y_{k})\tilde w(Y_{k})\to Z\pi f$（a.s.）】\ref{stat:importance-sampling-optimal.1} を、密度 $\pi$ と関数 $Zf$、および関数 $Z$（定数）に使えばよい（台の条件は $\{f\pi\ne0\}\subseteq\{\tilde\pi>0\}\subseteq\{g>0\}$ から成り立つ）。$Z>0$ なので、分母の平均が $Z$ に収束する事象の上では十分大きな $n$ で分母は正で、比は $Z\pi f/Z=\pi f$ に収束する。これが 1 である。
+
+**Step 2（2）.** 【主張：分子の中心化と中心極限定理】分母が正のとき
+$$
+\sqrt n(\tilde\theta_{n}-\pi f)=\frac{n^{-1/2}\sum_{k=1}^{n}\tilde w(Y_{k})(f(Y_{k})-\pi f)}{n^{-1}\sum_{k=1}^{n}\tilde w(Y_{k})}
+$$
+と書ける。$V_{k}\defeq w(Y_{k})(f(Y_{k})-\pi f)$ は i.i.d. で、Step 1 と同じ計算で $E[V_{1}]=\pi f-\pi f=0$、$E[V_{1}^{2}]=\tau^{2}<\infty$ である。\ref{stat:monte-carlo-clt.3} の証明と同じく $n^{-1/2}\sum V_{k}\Rightarrow N(0,\tau^{2})$ となる。分子は $Z\,n^{-1/2}\sum V_{k}$、分母は $Z$ に概収束するので、分母の逆数は $1/Z$ に確率収束し、\ref{stat:slutsky} から 2 を得る（分母が $0$ になる有限個の $n$ は確率収束に影響しない）。
+
+::: hypcheck
+- **$\{\tilde\pi>0\}\subseteq\{g>0\}$**：Step 1 で \ref{stat:importance-sampling-optimal.1} の台の条件を満たすのに使った。
+- **$Z>0$**：Step 1 で分母が最終的に正になること、比の極限をとることに使った。
+- **$\tau^{2}<\infty$**：Step 2 の中心極限定理に使った。$\pi$ の裾が $g$ より重いと成り立たない。
+:::
+:::
+
+## 棄却サンプリング {#stat:sec-mci-rejection}
+
+::: theorem 棄却サンプリング {#stat:rejection-sampling keywords="rejection sampling: if tilde pi <= M g, propose Y from g and accept with probability tilde pi(Y)/(M g(Y)); the acceptance probability is Z/M, the accepted value has law pi = tilde pi/Z, the number of trials is geometric with mean M/Z, and successive accepted values are i.i.d. pi" index="棄却サンプリング|ききゃくさんぷりんぐ, 採択・棄却法|さいたくききゃくほう"}
+$\tilde\pi$, $Z$, $\pi$ を \ref{stat:self-normalized-is} と同じとし、確率密度 $g$ と定数 $M\in(0,\infty)$ が $\lambda$-a.e. で $\tilde\pi\le Mg$ を満たすとする。$(Y_{k},U_{k})_{k\ge1}$ を独立な確率変数で、$Y_{k}$ は $g$ に、$U_{k}$ は $[0,1]$ の一様分布に従うものとし、試行 $k$ を、$U_{k}Mg(Y_{k})\le\tilde\pi(Y_{k})$ かつ $g(Y_{k})>0$ のとき**採択**という。$T_{1}<T_{2}<\cdots$ を採択された試行の番号とする。
+1. 各試行が採択される確率は $p\defeq Z/M$ で、$Z\le M$ である。
+2. 確率 $1$ で採択は無限回起こる。$T_{1},T_{2}-T_{1},T_{3}-T_{2},\dots$ と $Y_{T_{1}},Y_{T_{2}},\dots$ はすべて独立で、$T_{j}-T_{j-1}$（$T_{0}\defeq0$）は成功確率 $p$ の幾何分布（平均 $M/Z$）、$Y_{T_{j}}$ は分布 $\pi$ に従う。
+:::
+
+::: intuition
+$\tilde\pi$ を上から覆う山 $Mg$ の下に一様に点を打ち、$\tilde\pi$ のグラフの下に落ちた点だけを残すと、残った点の横座標はちょうど $\pi$ に従う。比例定数 $Z$ は要らないが、覆いの山が高すぎると（$M\gg Z$）ほとんどの点が捨てられる。
+:::
+
+::: proof
+**Step 1（1 回の試行）.** 【主張：$P(\text{採択},Y_{k}\in A)=\frac{Z}{M}\pi(A)$】採択の事象は $\{(y,u):g(y)>0,\ u\le\tilde\pi(y)/(Mg(y))\}$ に $(Y_{k},U_{k})$ が入ることで、$(Y_{k},U_{k})$ の分布は積測度 $(g\lambda)\otimes\mathrm{Unif}[0,1]$ である（独立性から、可測な長方形 $A\times B$ の上で両者は一致し、長方形の全体は積 σ-加法族を生成する π 系なので \ref{meas:measure-uniqueness} から全体で一致する）。トネリの定理（\ref{meas:tonelli}）で $u$ について先に積分すると、$\tilde\pi/(Mg)\le1$（a.e.）なので
+$$
+P(\text{採択},Y_{k}\in A)=\int_{A\cap\{g>0\}}g(y)\frac{\tilde\pi(y)}{Mg(y)}\,\lambda(dy)=\frac1M\int_{A}\tilde\pi\,d\lambda=\frac{Z}{M}\pi(A)
+$$
+を得る（$\{g=0\}$ の上では a.e. で $\tilde\pi\le Mg=0$）。$A=E$ として 1 が従い、確率なので $Z/M\le1$ である。
+
+**Step 2（独立な試行の列）.** 【主張：$k_{1},\dots,k_{m}\ge1$ と $A_{1},\dots,A_{m}\in\mathcal{E}$ について、$P(T_{j}-T_{j-1}=k_{j},\ Y_{T_{j}}\in A_{j}\ (j\le m))=\prod_{j}(1-p)^{k_{j}-1}p\,\pi(A_{j})$】$t_{j}\defeq k_{1}+\dots+k_{j}$ とおくと、左辺の事象は「$t_{j}$ 回目の試行が採択されて $Y_{t_{j}}\in A_{j}$（$j\le m$）、それ以外の $t_{m}$ 回目までの試行はすべて棄却」と同じである。試行ごとの事象は独立な $(Y_{k},U_{k})$ で決まるので、確率はそれぞれの確率の積 $\prod_{j}\bigl((1-p)^{k_{j}-1}\cdot p\pi(A_{j})\bigr)$ になる（Step 1）。
+
+**Step 3（2）.** 【主張：2 の各主張】Step 2 で $m=1$, $A_{1}=E$ とし $k_{1}$ について足すと $P(T_{1}<\infty)=\sum_{k\ge1}(1-p)^{k-1}p=1$（$p>0$）で、同様に $P(T_{1},\dots,T_{m}<\infty)=1$（すべての $m$）だから、採択は確率 $1$ で無限回起こる。Step 2 の右辺が $j$ ごとの因子の積で、$j$ 番目の因子が $(1-p)^{k_{j}-1}p$ と $\pi(A_{j})$ の積であることから、待ち時間と採択値がすべて独立で、所定の分布をもつことが従う（\ref{prb:pi-system-independence}：$\{T_{j}-T_{j-1}=k\}$ と $\{Y_{T_{j}}\in A\}$ の形の事象は、それぞれ生成する σ-加法族の π 系をなす）。幾何分布の平均は $\sum_{k\ge1}k(1-p)^{k-1}p=1/p=M/Z$ である。
+
+::: hypcheck
+- **$\tilde\pi\le Mg$**：Step 1 で採択の確率 $\tilde\pi/(Mg)$ が $1$ 以下であることに使った。どこかで $\tilde\pi>Mg$ なら、その部分の確率が $\min(1,\cdot)$ で切られ、採択値の分布は $\min(\tilde\pi,Mg)$ に比例する別の分布になる。
+- **試行の独立性**：Step 2 で確率を積に分けるのに使った。
+- **$Z$ を知らなくてよい**：手続きに現れるのは $\tilde\pi$ と $M$, $g$ だけである。$Z$ は効率 $p=Z/M$ にだけ現れる。
+:::
+:::
+
+::: example 高次元での棄却サンプリング {#stat:rejection-high-dimension}
+$E=\mathbb{R}^{d}$、$\pi$ を標準正規分布 $N(0,I_{d})$ の密度、$g$ を $N(0,\sigma^{2}I_{d})$（$\sigma>1$）の密度とする。$\tilde\pi=\pi$（$Z=1$）とすると
+$$
+\frac{\pi(x)}{g(x)}=\sigma^{d}\exp\Bigl(-\frac{\abs x^{2}}{2}\Bigl(1-\frac1{\sigma^{2}}\Bigr)\Bigr)\le\sigma^{d}
+$$
+で、等号は $x=0$ でなりたつので、とれる最小の $M$ は $\sigma^{d}$ である。採択確率は $\sigma^{-d}$ で、次元 $d$ について指数関数的に小さくなる。たとえば $\sigma=1.1$, $d=100$ なら、$\sigma^{-d}=1.1^{-100}$ はおよそ $7\times10^{-5}$ である。重点サンプリングでも同じ例で重みの 2 次モーメント $\int\pi^{2}/g\,d\lambda=\bigl(\sigma^{2}/\sqrt{2\sigma^{2}-1}\bigr)^{d}$ が指数関数的に増える（\see{stat:ex-mci-weight-moment}）。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{stat:monte-carlo-clt} は $E$ の構造（次元・位相）を何も使っていない。誤差の速さが次元によらないのはこのためで、次元が効いてくるのは「$\pi$ から i.i.d. 標本を引く」段階だけである。\ref{stat:rejection-sampling} では $\lambda$ の σ-有限性はトネリの定理を使うために置いた。
+
+**変形と一般化.** 分散を減らす工夫として、対照変量（$\pi h$ がわかっている $h$ を引く）、層別、準モンテカルロ法（乱数の代わりに一様性の高い決定的な点列を使い、滑らかな $f$ で $n^{-1/2}$ より速い誤差を得る）がある（ここでは扱わない）。棄却サンプリングで採択値が $\pi$ に従うことは、$\lambda$ が σ-有限であれば $E$ に何の構造がなくても成り立つ。
+
+**高い視点から：独立性を手放す.** 独立な標本を作る方法（棄却・重点サンプリング）は、提案分布 $g$ が $\pi$ を「全体として」よく近似していないと、高次元で指数関数的に効率が落ちる（\ref{stat:rejection-high-dimension}）。マルコフ連鎖モンテカルロ法は、全体の近似をあきらめ、現在地の近くだけを見て次の点を決める。標本は独立でなくなるが、その代償は自己相関による分散の増加という形で定量的に評価できる（\see{stat:mcmc-clt-reversible}）。たとえれば、地図全体の縮図（$g$）を作る代わりに、足元の傾き（確率の比）だけを頼りに歩き回る方法への転換である。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \ref[演習]{stat:sec-mci-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

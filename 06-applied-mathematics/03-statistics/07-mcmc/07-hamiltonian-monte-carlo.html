@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ハミルトニアン・モンテカルロ法 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/07-mcmc/07-hamiltonian-monte-carlo.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ハミルトニアン・モンテカルロ法 {#stat:page-hamiltonian-monte-carlo keywords="Hamiltonian Monte Carlo (hybrid Monte Carlo), potential energy U = -log pi, Gaussian auxiliary momentum, Hamiltonian H = U + |p|^2/2, leapfrog (Stormer-Verlet) integrator as a composition of kicks and drifts, shears preserve Lebesgue measure by Tonelli and translation invariance, momentum flip F, time reversibility F Psi F = Psi^{-1}, the proposal Phi = F Psi^L is a volume-preserving involution, acceptance probability min(1, exp(-Delta H)), momentum refreshment as a Gibbs step, reversibility of the position chain, harmonic oscillator: leapfrog matrix, conserved shadow Hamiltonian, bounded energy error and instability for epsilon > 2 sigma, resonance and loss of ergodicity"}
+
+ランダムウォーク型の MH 法（\ref{stat:mh-density.3}）は、一歩を大きくすると採択確率が下がり、小さくすると酔歩のように少しずつしか進めない。**ハミルトニアン・モンテカルロ法**（HMC）は、目標の分布に「運動量」という補助変数を加え、ハミルトン力学の運動に沿って遠くの点を提案する。力学の運動はエネルギーを保つので、遠くの点でも採択確率が高い。実際の計算では運動方程式を数値積分（**リープフロッグ法**）で近似するが、この近似は体積を保ち時間を反転できるので、MH 法の補正（\ref{stat:mh-involution}）を加えると、近似の誤差があっても目標の分布が正確に保たれる。このページではこの仕組みを証明し、調和振動子で近似の誤差と不安定性を正確に計算する。
+
+## 記法と定義の確認 {#stat:sec-hmc-notation}
+
+::: notation
+- 対合による提案の MH 法は \ref{stat:mh-involution}、ギブスの更新は \ref{stat:gibbs-as-mh}、可逆性の性質は \ref{stat:reversibility-properties}。
+- ルベーグ測度の平行移動不変性と基本性質は \ref{meas:translation-invariant-unique}, \ref{meas:lebesgue-basic}、トネリの定理は \ref{meas:tonelli}、積測度は \ref{meas:product-measure}。
+- 力学的な背景は \see{phys:hamilton-equations}, \see{phys:liouville-theorem}（このページの証明では使わない）。
+- $U\colon\mathbb{R}^{d}\to\mathbb{R}$ は $C^{1}$ 級で $Z\defeq\int e^{-U}\,d\lambda_{d}<\infty$ とし、目標の分布を密度 $\pi(q)\defeq e^{-U(q)}/Z$ の分布とする（$U$ を**ポテンシャル**という）。$\lambda_{2d}$ は $\mathbb{R}^{2d}=\mathbb{R}^{d}_{q}\times\mathbb{R}^{d}_{p}$ のボレル集合の上のルベーグ測度で、$\lambda_{d}\otimes\lambda_{d}$ に等しい（箱の上で一致するので \ref{meas:lebesgue-basic} の一意性から）。
+- 体系は $\ZFC$。**選択公理**：このページでは使わない。
+:::
+
+::: definition 拡大された分布とリープフロッグ法 {#stat:leapfrog keywords="Hamiltonian H(q, p) = U(q) + |p|^2/2, extended density Pi(q, p) = exp(-H)/(Z (2 pi)^{d/2}) = pi(q) N(0, I)(p); kick K_s(q, p) = (q, p - s grad U(q)); drift D_s(q, p) = (q + s p, p); leapfrog step Psi_epsilon = K_{epsilon/2} o D_epsilon o K_{epsilon/2}; momentum flip F(q, p) = (q, -p)" index="リープフロッグ法|りーぷふろっぐほう, ハミルトニアン（HMC）|はみるとにあんえいちえむしー, 運動量の反転|うんどうりょうのはんてん"}
+1. $H(q,p)\defeq U(q)+\frac12\abs p^{2}$ を**ハミルトニアン**とし、$\mathbb{R}^{2d}$ 上の確率密度 $\Pi(q,p)\defeq e^{-H(q,p)}/(Z(2\pi)^{d/2})$ を考える。$\Pi(q,p)=\pi(q)\cdot(2\pi)^{-d/2}e^{-\abs p^{2}/2}$ なので、$\Pi$ の分布は $\pi$ と標準正規分布 $N(0,I_{d})$ の積で、その $q$ の周辺分布は $\pi$ である。
+2. $s\in\mathbb{R}$ について、**キック** $K_{s}(q,p)\defeq(q,p-s\nabla U(q))$ と**ドリフト** $D_{s}(q,p)\defeq(q+sp,p)$ を定める。刻み幅 $\varepsilon>0$ の**リープフロッグ法**の 1 歩を $\Psi_{\varepsilon}\defeq K_{\varepsilon/2}\circ D_{\varepsilon}\circ K_{\varepsilon/2}$ とする（右から順に適用する）。
+3. **運動量の反転**を $F(q,p)\defeq(q,-p)$ とする。
+:::
+
+::: intuition
+$q$ を位置、$p$ を運動量とみると、$\Pi$ は「位置エネルギー $U$ と運動エネルギー $\frac12\abs p^{2}$ の和が小さい状態ほど起こりやすい」分布である。ハミルトン方程式 $\dot q=p$, $\dot p=-\nabla U(q)$ を、半歩ぶん運動量を変え（キック）、1 歩ぶん位置を進め（ドリフト）、また半歩ぶん運動量を変える、という手順で近似するのがリープフロッグ法である。
+:::
+
+## 体積の保存と時間反転 {#stat:sec-hmc-integrator}
+
+::: lemma キックとドリフトの性質 {#stat:kick-drift-properties keywords="K_s and D_s are Borel bijections with inverses K_{-s}, D_{-s}; they preserve lambda_{2d} (shear maps, Tonelli and translation invariance); F K_s F = K_{-s}, F D_s F = D_{-s}" index="シア写像の体積保存|しあしゃぞうのたいせきほぞん"}
+$s\in\mathbb{R}$ とする。
+1. $K_{s}$, $D_{s}$ は連続な全単射で、$K_{s}^{-1}=K_{-s}$, $D_{s}^{-1}=D_{-s}$。
+2. $\lambda_{2d}\circ K_{s}^{-1}=\lambda_{2d}$、$\lambda_{2d}\circ D_{s}^{-1}=\lambda_{2d}$。
+3. $F\circ K_{s}\circ F=K_{-s}$、$F\circ D_{s}\circ F=D_{-s}$。
+:::
+
+::: proof
+**1.** $\nabla U$ が連続なので $K_{s}$ は連続で、$K_{-s}(K_{s}(q,p))=(q,p-s\nabla U(q)+s\nabla U(q))=(q,p)$、逆順も同様である。$D_{s}$ も同様である。
+
+**2.** $A\subseteq\mathbb{R}^{2d}$ をボレル集合とし、$A_{q}\defeq\{p:(q,p)\in A\}$ とおく。$K_{s}^{-1}(A)$ の $q$ での切り口は $\{p:p-s\nabla U(q)\in A_{q}\}=A_{q}+s\nabla U(q)$ である。トネリの定理（\ref{meas:tonelli}）と平行移動不変性（\ref{meas:translation-invariant-unique.1}）から
+$$
+\lambda_{2d}(K_{s}^{-1}(A))=\int_{\mathbb{R}^{d}}\lambda_{d}\bigl(A_{q}+s\nabla U(q)\bigr)\,dq=\int_{\mathbb{R}^{d}}\lambda_{d}(A_{q})\,dq=\lambda_{2d}(A)
+$$
+である。$D_{s}$ では、$p$ を固定した切り口 $\{q:(q,p)\in A\}$ が $-sp$ だけ平行移動されるので、$q$ と $p$ の役割を入れ替えて同じ計算をすればよい。
+
+**3.** $F K_{s}F(q,p)=FK_{s}(q,-p)=F(q,-p-s\nabla U(q))=(q,p+s\nabla U(q))=K_{-s}(q,p)$ で、$FD_{s}F(q,p)=FD_{s}(q,-p)=F(q-sp,-p)=(q-sp,p)=D_{-s}(q,p)$ である。
+:::
+
+::: proposition リープフロッグ法による提案は体積を保つ対合 {#stat:leapfrog-involution keywords="Psi_epsilon^L preserves Lebesgue measure; F Psi_epsilon F = Psi_epsilon^{-1}; Phi = F o Psi_epsilon^L satisfies Phi o Phi = id and lambda_{2d} o Phi^{-1} = lambda_{2d}; H o F = H" index="リープフロッグ法の可逆性|りーぷふろっぐほうのかぎゃくせい"}
+$\varepsilon>0$, $L\ge1$ とし、$\Phi\defeq F\circ\Psi_{\varepsilon}^{L}$ とおく。
+1. $\Psi_{\varepsilon}^{L}$ と $F$ は $\lambda_{2d}$ を保つ全単射である。
+2. $F\circ\Psi_{\varepsilon}\circ F=\Psi_{\varepsilon}^{-1}$。
+3. $\Phi\circ\Phi=\mathrm{id}$ で、$\lambda_{2d}\circ\Phi^{-1}=\lambda_{2d}$。また $H\circ F=H$。
+:::
+
+::: proof
+**1.** \ref{stat:kick-drift-properties.1}・\ref{stat:kick-drift-properties.2} から、測度を保つ全単射の合成として従う。$F$ は線形で行列式 $\pm1$ の写像なので $\lambda_{2d}$ を保つ（切り口 $A_{q}$ を $-A_{q}$ に移し、$\lambda_{d}(-B)=\lambda_{d}(B)$ は箱の上で一致することから従う）。
+
+**2.** $F\circ F=\mathrm{id}$ を間に挟み、\ref{stat:kick-drift-properties.3} を使うと
+$$
+F\Psi_{\varepsilon}F=(FK_{\varepsilon/2}F)(FD_{\varepsilon}F)(FK_{\varepsilon/2}F)=K_{-\varepsilon/2}D_{-\varepsilon}K_{-\varepsilon/2}=K_{\varepsilon/2}^{-1}D_{\varepsilon}^{-1}K_{\varepsilon/2}^{-1}=\Psi_{\varepsilon}^{-1}
+$$
+となる。
+
+**3.** 2 から $F\Psi_{\varepsilon}^{L}F=(F\Psi_{\varepsilon}F)^{L}=\Psi_{\varepsilon}^{-L}$ なので、$\Phi\circ\Phi=F\Psi_{\varepsilon}^{L}F\Psi_{\varepsilon}^{L}=\Psi_{\varepsilon}^{-L}\Psi_{\varepsilon}^{L}=\mathrm{id}$ である。測度の保存は 1 から従う。$H(q,-p)=H(q,p)$ は定義から従う。
+:::
+
+::: intuition
+リープフロッグ法の軌道を、終点で運動量を反転してたどり直すと、出発点に運動量を反転した状態で戻る。キックとドリフトは、それぞれ一方の座標だけをもう一方の座標の関数だけずらす「ずれ」（シア）なので、体積を変えない。この二つの性質が、MH 法の補正に必要なすべてである。リープフロッグ法がハミルトン方程式をよく近似しているかどうかは、正しさには関係せず、効率（採択確率）にだけ関係する。
+:::
+
+## HMC の核 {#stat:sec-hmc-kernel}
+
+::: theorem HMC の可逆性 {#stat:hmc-reversibility keywords="the HMC proposal kernel P_Phi(x, .) = a(x) delta_{Phi(x)} + (1 - a(x)) delta_x with a(x) = min(1, exp(H(x) - H(Psi^L x))) is Pi-reversible; the momentum refreshment R((q, p), .) = delta_q x N(0, I) is Pi-reversible; the HMC kernel R P_Phi preserves Pi and the position chain with kernel k(q, B) = (R P_Phi)((q, p), B x R^d) is pi-reversible" index="HMC の可逆性|えいちえむしーのかぎゃくせい, 運動量の引き直し|うんどうりょうのひきなおし" refname="HMC の可逆性"}
+$\Phi$ を \ref{stat:leapfrog-involution} のものとし、
+$$
+a(x)\defeq\min\Bigl(1,e^{H(x)-H(\Psi_{\varepsilon}^{L}(x))}\Bigr),\qquad P_{\Phi}(x,\cdot)\defeq a(x)\delta_{\Phi(x)}+(1-a(x))\delta_{x}
+$$
+とおく。また $R((q,p),\cdot)\defeq\delta_{q}\otimes N(0,I_{d})$（運動量の引き直し）とおく。
+1. $P_{\Phi}$ と $R$ はどちらも $\Pi$ について可逆である。
+2. **HMC の核** $R P_{\Phi}$（運動量を引き直してから、リープフロッグ法で $L$ 歩進めた点を提案して MH 法で判定する）は $\Pi$ を保つ。
+3. $k(q,B)\defeq(RP_{\Phi})((q,p),B\times\mathbb{R}^{d})$ は $p$ によらない $\mathbb{R}^{d}$ 上のマルコフ核で、$\pi$ について可逆である。
+:::
+
+::: intuition
+HMC の 1 回の更新は二つの部分からなる。まず運動量を、目標の分布のもとでの条件付き分布（標準正規分布）から引き直す（ギブスの更新）。次に、力学の近似で遠くの点を提案し、エネルギーの増加分だけ確率的に棄却する。どちらの部分も拡大された分布 $\Pi$ を保つので、全体も保ち、位置だけを見れば目標の分布 $\pi$ を保つ。
+:::
+
+::: proof
+**Step 1（$P_{\Phi}$ の可逆性）.** 【主張：$P_{\Phi}$ は \ref{stat:mh-involution} の核】$\Pi>0$ で、$\Pi(\Phi(x))/\Pi(x)=e^{H(x)-H(\Phi(x))}=e^{H(x)-H(\Psi_{\varepsilon}^{L}(x))}$（\ref{stat:leapfrog-involution.3} の $H\circ F=H$）なので、$a$ は \ref{stat:mh-involution} の採択確率に等しい。$\Phi$ は $\lambda_{2d}$ を保つ可測な対合（\ref{stat:leapfrog-involution.3}。連続なので可測）なので、\ref{stat:mh-involution} から $P_{\Phi}$ は $\Pi$ について可逆である。
+
+**Step 2（$R$ の可逆性）.** 【主張：$R$ は $p$ の組のギブスの更新】$U\times V$ を $\mathbb{R}^{d}_{p}\times\mathbb{R}^{d}_{q}$ とみると、$\Pi$ の $q$ の周辺密度は $\pi(q)$ で、$\pi(q)=0$ となる $q$ はないので \ref{stat:gibbs-block-kernel} の $N$ は空集合である。$p$ の完全条件付き分布は $\Pi(q,p)/\pi(q)=(2\pi)^{-d/2}e^{-\abs p^{2}/2}$、すなわち $N(0,I_{d})$ である。よって $R$ はギブスの更新核で、\ref{stat:gibbs-as-mh.3} から $\Pi$ について可逆である。
+
+**Step 3（2）.** \ref{stat:reversibility-properties.4} から、$\Pi$ を保つ核の合成は $\Pi$ を保つ。
+
+**Step 4（3）.** 【主張：$k$ は $\pi$ について可逆】$R((q,p),\cdot)$ は $p$ によらないので $k$ も $p$ によらず、マルコフ核である（$p=0$ とおいて \ref{stat:kernel-operations} の合成の可測性から）。$R(y,B\times\mathbb{R}^{d})=\mathbf{1}_{B}(y_{q})$（$y_{q}$ は $y$ の位置の成分）なので、$(RP_{\Phi}R)(x,B\times\mathbb{R}^{d})=(RP_{\Phi})(x,B\times\mathbb{R}^{d})=k(x_{q},B)$ である。$RP_{\Phi}R$ は \ref{stat:reversibility-properties.5}（回文の形の合成）から $\Pi$ について可逆なので、ボレル集合 $A,B\subseteq\mathbb{R}^{d}$ について
+$$
+\int_{A}k(q,B)\,\pi(dq)=\bigl(\Pi\otimes RP_{\Phi}R\bigr)\bigl((A\times\mathbb{R}^{d})\times(B\times\mathbb{R}^{d})\bigr)=\int_{B}k(q,A)\,\pi(dq)
+$$
+が成り立つ（左の等号は $\Pi$ の $q$ の周辺分布が $\pi$ であることから）。\ref{stat:reversibility-properties.1} から $k$ は $\pi$ について可逆である。
+
+::: hypcheck
+- **体積の保存と時間反転**（\ref{stat:leapfrog-involution}）：Step 1 で \ref{stat:mh-involution} を使うのに使った。どちらかが崩れる積分法（たとえば陽的オイラー法 $q\mapsto q+\varepsilon p$, $p\mapsto p-\varepsilon\nabla U(q)$ を同時に行うもの）では、採択確率にヤコビアンや逆向きの提案の確率を入れないと $\Pi$ は保たれない。
+- **最後の運動量の反転 $F$**：$\Phi$ を対合にするのに使った。運動量は Step 2 で引き直されるので、反転は実際の計算では捨てられるが、証明には必要である。
+- **$\nabla U$ の連続性**：キックの可測性と連続性（\ref{stat:kick-drift-properties.1}）に使った。2 階微分可能性は使っていない。
+- **$\varepsilon$ と $L$ の選び方**：どの $\varepsilon>0$, $L\ge1$ でも可逆性は成り立つ。ただし既約性は別問題である（\ref{stat:hmc-resonance}）。
+:::
+:::
+
+正確なハミルトンの流れを使えば、エネルギー $H$ は保存され（ハミルトン方程式に沿って $\frac{d}{dt}H=\nabla U\cdot\dot q+p\cdot\dot p=\nabla U\cdot p-p\cdot\nabla U=0$）、$a\equiv1$ となる。流れが体積を保つことは \see{phys:liouville-theorem} による。しかし一般の $U$ で流れは正確に計算できないので、リープフロッグ法の誤差 $H(\Psi_{\varepsilon}^{L}(x))-H(x)$ が採択確率を決める。
+
+## 調和振動子での正確な計算 {#stat:sec-hmc-oscillator}
+
+::: proposition 調和振動子のリープフロッグ法 {#stat:leapfrog-harmonic keywords="for U(q) = q^2/2 in one dimension the leapfrog step is the linear map M = [[1 - eps^2/2, eps], [-eps(1 - eps^2/4), 1 - eps^2/2]] with det M = 1; the shadow Hamiltonian p^2/2 + (1 - eps^2/4) q^2/2 is exactly conserved; the energy error after L steps is (eps^2/8)(q_L^2 - q_0^2), bounded uniformly in L for 0 < eps < 2; for eps > 2 the iteration is unstable; for N(0, sigma^2) the threshold is eps < 2 sigma" index="影のハミルトニアン|かげのはみるとにあん, リープフロッグ法の安定性|りーぷふろっぐほうのあんていせい"}
+$d=1$, $U(q)=q^{2}/2$（$\pi=N(0,1)$）とし、$c\defeq1-\varepsilon^{2}/4$ とおく。
+1. $\Psi_{\varepsilon}$ は行列 $M\defeq\begin{pmatrix}1-\varepsilon^{2}/2&\varepsilon\\-\varepsilon c&1-\varepsilon^{2}/2\end{pmatrix}$ の線形写像で、$\det M=1$。
+2. $\tilde H(q,p)\defeq\frac12p^{2}+\frac c2q^{2}$ は $\Psi_{\varepsilon}$ で保たれる。
+3. $(q_{L},p_{L})\defeq\Psi_{\varepsilon}^{L}(q_{0},p_{0})$ について $H(q_{L},p_{L})-H(q_{0},p_{0})=\frac{\varepsilon^{2}}8(q_{L}^{2}-q_{0}^{2})$。とくに $0<\varepsilon<2$ なら、すべての $L$ で $\abs{H(q_{L},p_{L})-H(q_{0},p_{0})}\le\frac{\varepsilon^{2}}{4c}\tilde H(q_{0},p_{0})$。
+4. $\varepsilon>2$ なら $M$ は絶対値が $1$ より大きい実固有値をもち、$(q_{0},p_{0})$ が対応する固有ベクトルなら $\abs{q_{L}}+\abs{p_{L}}$ は $L$ について指数的に増大する。
+5. $U(q)=q^{2}/(2\sigma^{2})$（$\pi=N(0,\sigma^{2})$）のときは、$q=\sigma x$ と置き換えると、刻み幅 $\varepsilon/\sigma$ の 1–4 の状況になる。とくに安定性の条件は $\varepsilon<2\sigma$ である。
+:::
+
+::: proof
+**1.** $K_{\varepsilon/2}$ と $D_{\varepsilon}$ はそれぞれ行列 $\begin{pmatrix}1&0\\-\varepsilon/2&1\end{pmatrix}$, $\begin{pmatrix}1&\varepsilon\\0&1\end{pmatrix}$ で表され、その積を計算すると
+$$
+\begin{pmatrix}1&0\\-\frac\varepsilon2&1\end{pmatrix}\begin{pmatrix}1&\varepsilon\\0&1\end{pmatrix}\begin{pmatrix}1&0\\-\frac\varepsilon2&1\end{pmatrix}=\begin{pmatrix}1-\frac{\varepsilon^{2}}2&\varepsilon\\-\varepsilon\bigl(1-\frac{\varepsilon^{2}}4\bigr)&1-\frac{\varepsilon^{2}}2\end{pmatrix}
+$$
+となる。各因子の行列式が $1$ なので $\det M=1$ である。
+
+**2.** $a\defeq1-\varepsilon^{2}/2$ とおくと $\det M=a^{2}+\varepsilon^{2}c=1$ である。$q'=aq+\varepsilon p$, $p'=-\varepsilon cq+ap$ について展開すると、$qp$ の項は $2a\varepsilon c-2a\varepsilon c=0$ で打ち消し合い、
+$$
+cq'^{2}+p'^{2}=c(a^{2}+\varepsilon^{2}c)q^{2}+(c\varepsilon^{2}+a^{2})p^{2}=cq^{2}+p^{2}
+$$
+となる。
+
+**3.** 2 を $L$ 回使うと $p_{L}^{2}-p_{0}^{2}=c(q_{0}^{2}-q_{L}^{2})$ なので、$H=\frac12(q^{2}+p^{2})$ の差は $\frac12(q_{L}^{2}-q_{0}^{2})(1-c)=\frac{\varepsilon^{2}}8(q_{L}^{2}-q_{0}^{2})$ である。$0<\varepsilon<2$ なら $c>0$ で、$cq^{2}\le2\tilde H$ から $q_{L}^{2},q_{0}^{2}\le2\tilde H(q_{0},p_{0})/c$ なので、差の絶対値は $\frac{\varepsilon^{2}}8\cdot\frac{2\tilde H}{c}$ 以下である。
+
+**4.** $\operatorname{tr}M=2-\varepsilon^{2}<-2$ と $\det M=1$ から、固有多項式 $t^{2}-(\operatorname{tr}M)t+1$ の判別式は正で、二つの実根の積は $1$、和は $-2$ より小さい。よって一方の根 $\mu$ は $\mu<-1$ を満たす。固有ベクトル $v$ について $M^{L}v=\mu^{L}v$ で、$\abs{\mu}^{L}$ は指数的に増大する。
+
+**5.** $x\defeq q/\sigma$ とおくと、キックは $p\mapsto p-\frac{s}{\sigma^{2}}q=p-\frac s\sigma x$、ドリフトは $x\mapsto x+\frac s\sigma p$ となり、$(x,p)$ について刻み幅 $s/\sigma$ の $U(x)=x^{2}/2$ のキックとドリフトに一致する。$H=\frac{x^{2}}{2}+\frac{p^{2}}2$ も同じ形である。
+:::
+
+::: intuition
+リープフロッグ法は、正確なエネルギー $H$ を保たないが、それに近い「影のハミルトニアン」$\tilde H$ を正確に保つ。だから、何歩進んでもエネルギーの誤差は $\varepsilon^{2}$ の程度に留まり、積み上がらない。これが、長い軌道でも採択確率が下がらない理由である。一方で、刻み幅が分布の最も細い方向の幅の 2 倍を超えると、数値計算が発散し、採択確率は事実上 $0$ になる。
+:::
+
+::: counterexample 共鳴による既約性の喪失 {#stat:hmc-resonance}
+\ref{stat:leapfrog-harmonic} の状況で $L\ge2$ とし、$\varepsilon\defeq2\sin\frac{\pi}{2L}$ とする。このとき $0<\varepsilon<2$ で、$\theta\defeq\pi/L$ について $\cos\theta=1-2\sin^{2}\frac{\theta}{2}=1-\frac{\varepsilon^{2}}2=\frac12\operatorname{tr}M$ である。$J\defeq(M-\cos\theta\,I)/\sin\theta$ とおくと、ケーリー–ハミルトンの等式 $M^{2}-(\operatorname{tr}M)M+I=0$ から $J^{2}=(M^{2}-2\cos\theta\,M+\cos^{2}\theta\,I)/\sin^{2}\theta=(\cos^{2}\theta-1)I/\sin^{2}\theta=-I$ である。$M=\cos\theta\,I+\sin\theta\,J$ で $J$ は $I$ と可換なので、$J^{2}=-I$ と加法定理から帰納的に $M^{L}=\cos(L\theta)I+\sin(L\theta)J=-I$ を得る。よって $\Psi_{\varepsilon}^{L}(q,p)=(-q,-p)$、$\Phi(q,p)=(-q,p)$ で、$H$ は変わらないので必ず採択される。位置の連鎖は $q_{n}=(-1)^{n}q_{0}$ となり、$\{q_{0},-q_{0}\}$ から出られない。$\pi$ は定常分布であるのに、連鎖は既約でなく、時間平均は $\pi f$ に収束しない（$f(q)=q^{2}$ なら時間平均は $q_{0}^{2}$ のまま）。実際の計算では、$\varepsilon$ や $L$ を更新ごとに無作為に選んで、このような共鳴を避ける。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{stat:hmc-reversibility} は、リープフロッグ法がハミルトン方程式を近似していることを使っていない。使ったのは、提案の写像が体積を保つ対合であることだけで、近似の精度は採択確率、すなわち効率にだけ影響する。また $U$ は $C^{1}$ 級で十分で、$U$ の凸性や $\nabla U$ のリプシッツ性は可逆性には要らない（効率や収束の速さの解析には要る）。
+
+**変形と一般化.** 運動エネルギーを $\frac12p^{\mathsf T}M^{-1}p$（$M$ は正定値対称行列、**質量行列**）に替えると、分布の形に合わせて方向ごとの刻みを変えられる。\ref{stat:leapfrog-harmonic.5} が示すように、刻み幅は最も細い方向で決まるので、質量行列で分布を「丸く」することが効率に直結する。軌道の長さ $L$ を、軌道が引き返し始めたところで自動的に止める方法が NUTS（No-U-Turn Sampler）で、Hoffman と Gelman（Journal of Machine Learning Research 15 (2014) 1593–1623）による（書誌を 2026-12-23 に確認）。その正しさには、ここでの対合による議論より複雑な、軌道の木の上の釣り合いの議論が要る（ここでは扱わない）。一般の $U$ でも、リープフロッグ法は $H$ と $\varepsilon^{2}$ の程度だけ異なる影のハミルトニアンを（漸近展開の意味で）ほぼ保つことが、後退誤差解析で知られている（ここでは証明しない）。
+
+**歴史.** この方法は、格子上の場の量子論の数値計算のために、Duane, Kennedy, Pendleton, Roweth（Physics Letters B 195 (1987) 216–222）が「Hybrid Monte Carlo」として導入した。統計学への応用と解説は Neal による総説（Handbook of Markov Chain Monte Carlo（Chapman & Hall/CRC, 2011）の第 5 章 "MCMC using Hamiltonian dynamics"）が標準的である（書誌を 2026-12-23 に確認）。
+
+**高い視点から：補助変数で分布を持ち上げる.** HMC は、求めたい分布 $\pi$ を、運動量を加えた空間の分布 $\Pi$ に「持ち上げ」、その空間に備わった構造（シンプレクティック構造、体積の保存、時間反転）を使って遠くへ動く。持ち上げた空間での決定的な運動と、運動量の無作為な引き直しを交互に行うことで、決定的な運動の効率と、確率的な更新のエルゴード性を両立させる。たとえれば、スケート場で、ときどき無作為な方向に一押しされ、その勢いで氷の起伏の上を滑っていく人のようなものである。押す向きが無作為なので、どこにでも行け、滑っている間はエネルギーがほとんど失われないので、遠くまで行ける。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \ref[演習]{stat:sec-hmc-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
