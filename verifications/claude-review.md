@@ -6506,3 +6506,14 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/08-probability/01-foundations/03-law-of-large-numbers.html ― 2026-12-23 ― 証明の点検：「明らか」の確認：問題の注 $\frac12<\beta\le\frac34$ の場合の高次モーメントの評価を明記
 - 04-analysis/06-harmonic-analysis/03-real-variable/07-multipliers-lp.html ― 2026-12-23 ― 証明の点検：「明らか」の確認：Step 5 の転置核が (a)〜(c) を満たすこと（「すぐ分かる」）を条件ごとに明記
 - 05-geometry-topology/02-algebraic-topology/05-characteristic-classes/03-leray-hirsch.html ― 2026-12-23 ― 証明の点検：「明らか」の確認：相対カップ積 1 の「残りは明らか」を、自然性・加群の公理・絶対的な積との両立のそれぞれの理由に置き換え
+- 01-foundations/03-computation/04-complexity/04-space-complexity.html ― 2026-12-23 ― 証明の点検：「同様に」の確認：TQBF の PSPACE 完全性で、サヴィッチの定理の証明 Step 1 への参照に \ref を付け、決定性判定機でも同じ書き換えが使えること（決定性・使用領域）を明記
+- 01-foundations/02-model-theory/01-elementary-extensions/02-elementary-chains.html ― 2026-12-23 ― 証明の点検：「同様に」の確認：全称存在帰結のモデルの拡大で、自由変数をもつ $\chi_{j}$ に「新しい定数の消去」の 1 を「同様に」使っていたのを、文 $\sigma_{j}$ に直接使う形（置き換えが量化子を素通りすること）に書き換え
+- 01-foundations/03-computation/07-hyperarithmetic-theory/06-gandy-basis.html ― 2026-12-23 ― 証明の点検：「同様に」の確認：条件による表示 2 の「$\pi(p)$ の代入は functional-arithmetical-basic.2 と同様に段を保つ」（2 は $(h)_{y}$ と計算可能な値の代入しか扱わない）を、神託への問い合わせを $p(n)$ の探索に置き換える議論として明記
+- 02-algebra/03-commutative-algebra/05-dedekind-domains/05-preservation-table.html ― 2026-12-23 ― 証明の点検：「同様に」の確認：テンソル積とネーター性で、1 変数・単項イデアルの例からの「同様に」を、$B\otimes_{k}P\cong B[\vec{x}]$ と右完全性で核が $IB[\vec{x}]$ になることの議論として明記
+- 04-analysis/11-calculus-of-variations/02-direct-method/05-dirichlet.html ― 2026-12-23 ― 証明の点検：「同様に」の確認：ワイエルシュトラスの反例の hypcheck で、正の下限をもつ重みについて直接法の定理の仮定（連続性・上からの評価・$p=2$）を確かめ、存在がソボレフ空間の中でのものであることを明記。問題（区間の第一固有値）で、変分法の基本補題（試験関数は $PC^{1}_{0}$）からの「同様に」を、$C_{c}^{\infty}$ の山形関数による直接の議論に置き換え、一般解から $u=c\sin$・$c\neq0$ を導く部分を明記
+- 06-applied-mathematics/02-mathematical-physics/03-relativity/06-schwarzschild.html ― 2026-12-23 ― 証明の点検：「同様に」の確認：重力赤方偏移の hypcheck で、静止した観測者が測地線でないことを別の計量の問題からの「同様に」でなく、$r$ 成分の $\Gamma^{1}_{00}=ff'/2\neq0$ で直接確かめる形に
+- 01-foundations/03-computation/06-lambda-calculus/02-lambda-definability.html ― 2026-12-23 ― 証明の点検：「同様に」の確認：原始再帰の場合の帰納法（「pred の証明と同様」）に \ref を付け、$k\to k+1$ の計算を明記
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/11-ulam-fodor.html ― 2026-12-23 ― 証明の点検：「同様に」の確認：対角共通部分の Step 3 の「前と同様に」を、狭義増加列の上限が極限順序数であること（closed-sup の Step 1）と短い列の有界性（$\omega<\cf\kappa$）による議論として明記
+- 01-foundations/05-proof-theory/09-type-theory/05-lambek.html ― 2026-12-23 ― 証明の点検：「同様に」の確認：内部言語の完全性 3 ⇒ 1 の「代入の補題と同様の帰納法」に \ref を付け、変数・束縛変数の場合を明記
+- 02-algebra/04-associative-rings/02-noncommutative-rings/03-wedderburn-artin.html ― 2026-12-23 ― 証明の点検：「同様に」の確認：ウェダーバーン–アルティンの Step 3 で、シューアの補題の Step 1 への参照に \ref を付け、像 $Lr$ の単純性を使わず核だけで済むことを明記
+- 07-combinatorics/02-graph-theory/05-hamilton-infinite/02-infinite-graphs.html ― 2026-12-23 ― 証明の点検：「同様に」の確認：無限版ホールの定理の Step 2 で、ド・ブライン–エルデシュの定理の証明への参照に \ref を付け、$C_{S}$ の補集合が開であることを明記
