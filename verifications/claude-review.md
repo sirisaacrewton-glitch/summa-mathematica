@@ -5678,3 +5678,34 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 01-foundations/05-proof-theory/13-reflection-fragments/07-exercises.html ― 2026-12-23 ― 典拠の点検：証明・主張の中の項目つき内部引用 8 件を引用先の項目と照合し、主張の一致と仮定の成立を確かめた。
 - 01-foundations/05-proof-theory/13-reflection-fragments/02-sigma-truth.html ― 2026-12-23 ― 選択公理の判定：ページに選択公理の行がなかったので「使わない」を記法に書いた（03-substitution・04-reflection・05-consistency・06-pa-reflexive も同じ）。
 - 01-foundations/05-proof-theory/05-quantified-provability-logic/01-quantified-provability-logic.html ― 2026-12-23 ― 典拠の点検：\ref{pt:truth-set-facts} の 2 の「本サイトでは部分的な真理述語を構成していない」は古くなっていたので、後の系列で構成することと、この系列では事実として引くことを書いた。
+- 01-foundations/05-proof-theory/05-quantified-provability-logic/01-quantified-provability-logic.html ― 2026-12-23 ― 典拠の点検：pt:truth-set-facts の 2（V_r は算術的）。Boolos, The Logic of Provability 第 17 章 "Quantified provability logic" の本文（p. 223）で述べ、章末注 1（p. 261、"For a proof, see, e.g., Chapter 19 of Boolos and Jeffrey's Computability and Logic"）で証明を他書に譲る（確認済み）。remark を proposition に変え（ラベルはそのまま）、論理記号の個数 ℓ（→ と ∀ の出現数）を定義し、r に関する帰納法で V_r が Σ⁰_{r+1} かつ Π⁰_{r+1} であることを証明（comp:hierarchy-basic, comp:hierarchy-arithmetic-formulas, pt:syntax-correct, pt:numeral-substitution, logic:satisfaction, logic:semantic-substitution のみ使用。すべて前提系列の閉包内）。hypcheck・選択公理の注を付けた。
+- 01-foundations/05-proof-theory/05-quantified-provability-logic/03-vardanyan.html ― 2026-12-23 ― 典拠の点検：l.126 の括弧書き「論理記号が r 個未満」を V_r の定義（r 個以下）に合わせて「r 個以下」に修正（議論はどちらでも成り立つ）。
+- 04-analysis/06-harmonic-analysis/03-real-variable/01-interpolation.html ― 2026-12-23 ― 典拠の点検：内部引用 63 件を確認（うち項目番号つき 13 件は引用先の本文と突き合わせ、仮定の成立と選択公理の記述も確認）、誤りなし。
+- 04-analysis/06-harmonic-analysis/03-real-variable/02-maximal-functions.html ― 2026-12-23 ― 典拠の点検：内部引用 114 件を確認（うち項目番号つき 40 件は引用先の本文と突き合わせ、仮定の成立と選択公理の記述も確認）、誤りなし。
+- 04-analysis/06-harmonic-analysis/03-real-variable/03-poisson-fejer.html ― 2026-12-23 ― 典拠の点検：内部引用 151 件を確認（うち項目番号つき 52 件は引用先の本文と突き合わせ、仮定の成立と選択公理の記述も確認）、誤りなし。
+- 04-analysis/06-harmonic-analysis/03-real-variable/04-hilbert-transform.html ― 2026-12-23 ― 典拠の点検：内部引用 109 件を確認（うち項目番号つき 46 件は引用先の本文と突き合わせ、仮定の成立と選択公理の記述も確認）、誤りなし。
+- 04-analysis/06-harmonic-analysis/03-real-variable/05-conjugate-function.html ― 2026-12-23 ― 典拠の点検：内部引用 92 件を確認（うち項目番号つき 39 件は引用先の本文と突き合わせ、仮定の成立と選択公理の記述も確認）、誤りなし。
+- 04-analysis/06-harmonic-analysis/03-real-variable/06-singular-integrals.html ― 2026-12-23 ― 典拠の点検：内部引用 149 件を確認（うち項目番号つき 57 件は引用先の本文と突き合わせ、仮定の成立と選択公理の記述も確認）、リース変換の乗数の証明で \ref{four:si-sphere-lemma.2} を対数の可積分性に使う箇所に $\log\frac1t\le2t^{-1/2}$ の評価を補った。
+- 04-analysis/06-harmonic-analysis/03-real-variable/07-multipliers-lp.html ― 2026-12-23 ― 典拠の点検：内部引用 179 件を確認（うち項目番号つき 63 件は引用先の本文と突き合わせ、仮定の成立と選択公理の記述も確認）、単調でない（複素数値の）放射関数の積分に \ref{four:radial-integral.1} を使っていた 2 か所を極座標（meas:polar-decomposition.2・.3）と球面の測度に直した。
+- 04-analysis/06-harmonic-analysis/03-real-variable/08-fractional-integration.html ― 2026-12-23 ― 典拠の点検：内部引用 148 件を確認（うち項目番号つき 64 件は引用先の本文と突き合わせ、仮定の成立と選択公理の記述も確認）、単調でない被積分関数に \ref{four:radial-integral.1} を使っていた 1 か所を極座標（meas:polar-decomposition.2）に直した。
+- 04-analysis/06-harmonic-analysis/03-real-variable/09-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 112 件を確認（うち項目番号つき 58 件は引用先の本文と突き合わせ、仮定の成立と選択公理の記述も確認）、誤りなし。
+- 04-analysis/06-harmonic-analysis/03-real-variable/10-maximal-singular-integrals.html ― 2026-12-23 ― 典拠の点検：内部引用 58 件を確認（うち項目番号つき 23 件は引用先の本文と突き合わせ、仮定の成立と選択公理の記述も確認）、\ref{four:radial-integral.1} の単調性の仮定を満たさない 2 か所を直した（非増加な $\min\{\varepsilon^{-np'},|w|^{-np'}\}$ を使う形と、極座標による形）。
+- 04-analysis/06-harmonic-analysis/03-real-variable/11-multiplier-structure.html ― 2026-12-23 ― 典拠の点検：内部引用 78 件を確認（うち項目番号つき 24 件は引用先の本文と突き合わせ、仮定の成立と選択公理の記述も確認）、誤りなし。
+- 04-analysis/06-harmonic-analysis/03-real-variable/12-g-function.html ― 2026-12-23 ― 典拠の点検：内部引用 68 件を確認（うち項目番号つき 30 件は引用先の本文と突き合わせ、仮定の成立と選択公理の記述も確認）、誤りなし。
+- 04-analysis/06-harmonic-analysis/03-real-variable/13-power-weights.html ― 2026-12-23 ― 典拠の点検：内部引用 36 件を確認（うち項目番号つき 8 件は引用先の本文と突き合わせ、仮定の成立と選択公理の記述も確認）、誤りなし。
+- 04-analysis/06-harmonic-analysis/04-groups/01-radon-measures.html ― 2026-12-23 ― 典拠の点検：内部引用 100 件を確認（うち項目番号つき 27 件は引用先の本文と突き合わせ、仮定の成立と選択公理の記述も確認）、誤りなし。
+- 04-analysis/06-harmonic-analysis/04-groups/02-haar-measure.html ― 2026-12-23 ― 典拠の点検：内部引用 90 件を確認（うち項目番号つき 41 件は引用先の本文と突き合わせ、仮定の成立と選択公理の記述も確認）、誤りなし。
+- 04-analysis/06-harmonic-analysis/04-groups/03-group-algebra.html ― 2026-12-23 ― 典拠の点検：内部引用 164 件を確認（うち項目番号つき 61 件は引用先の本文と突き合わせ、仮定の成立と選択公理の記述も確認）、誤りなし。
+- 04-analysis/06-harmonic-analysis/04-groups/04-compact-groups.html ― 2026-12-23 ― 典拠の点検：内部引用 132 件を確認（うち項目番号つき 51 件は引用先の本文と突き合わせ、仮定の成立と選択公理の記述も確認）、誤りなし。
+- 04-analysis/06-harmonic-analysis/04-groups/05-compact-su2.html ― 2026-12-23 ― 典拠の点検：内部引用 38 件を確認（うち項目番号つき 23 件は引用先の本文と突き合わせ、仮定の成立と選択公理の記述も確認）、誤りなし。
+- 04-analysis/06-harmonic-analysis/04-groups/06-lca-duality.html ― 2026-12-23 ― 典拠の点検：内部引用 115 件を確認（うち項目番号つき 43 件は引用先の本文と突き合わせ、仮定の成立と選択公理の記述も確認）、誤りなし。
+- 04-analysis/06-harmonic-analysis/04-groups/07-bochner-plancherel.html ― 2026-12-23 ― 典拠の点検：内部引用 102 件を確認（うち項目番号つき 42 件は引用先の本文と突き合わせ、仮定の成立と選択公理の記述も確認）、誤りなし。
+- 04-analysis/06-harmonic-analysis/04-groups/08-inversion-plancherel.html ― 2026-12-23 ― 典拠の点検：内部引用 148 件を確認（うち項目番号つき 67 件は引用先の本文と突き合わせ、仮定の成立と選択公理の記述も確認）、誤りなし。
+- 04-analysis/06-harmonic-analysis/04-groups/09-pontryagin-duality.html ― 2026-12-23 ― 典拠の点検：内部引用 95 件を確認（うち項目番号つき 39 件は引用先の本文と突き合わせ、仮定の成立と選択公理の記述も確認）、誤りなし。
+- 04-analysis/06-harmonic-analysis/04-groups/10-exercises.html ― 2026-12-23 ― 典拠の点検：内部引用 144 件を確認（うち項目番号つき 97 件は引用先の本文と突き合わせ、仮定の成立と選択公理の記述も確認）、誤りなし。
+- 04-analysis/06-harmonic-analysis/04-groups/11-homogeneous-measures.html ― 2026-12-23 ― 典拠の点検：内部引用 72 件を確認（うち項目番号つき 26 件は引用先の本文と突き合わせ、仮定の成立と選択公理の記述も確認）、誤りなし。
+- 04-analysis/06-harmonic-analysis/04-groups/12-radon-haar-complements.html ― 2026-12-23 ― 典拠の点検：内部引用 111 件を確認（うち項目番号つき 26 件は引用先の本文と突き合わせ、仮定の成立と選択公理の記述も確認）、誤りなし。
+- 04-analysis/06-harmonic-analysis/04-groups/13-measure-algebra.html ― 2026-12-23 ― 典拠の点検：内部引用 133 件を確認（うち項目番号つき 39 件は引用先の本文と突き合わせ、仮定の成立と選択公理の記述も確認）、誤りなし。
+- 04-analysis/06-harmonic-analysis/04-groups/14-unitary-complements.html ― 2026-12-23 ― 典拠の点検：内部引用 79 件を確認（うち項目番号つき 29 件は引用先の本文と突き合わせ、仮定の成立と選択公理の記述も確認）、誤りなし。
+- 04-analysis/06-harmonic-analysis/04-groups/15-dual-complements.html ― 2026-12-23 ― 典拠の点検：内部引用 60 件を確認（うち項目番号つき 22 件は引用先の本文と突き合わせ、仮定の成立と選択公理の記述も確認）、誤りなし。
+- 04-analysis/06-harmonic-analysis/04-groups/16-amenable-unitarization.html ― 2026-12-23 ― 典拠の点検：内部引用 40 件を確認（うち項目番号つき 12 件は引用先の本文と突き合わせ、仮定の成立と選択公理の記述も確認）、誤りなし。
