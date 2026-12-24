@@ -9988,3 +9988,28 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 07-combinatorics/06-discrete-geometry/03-face-numbers/01-euler-dehn-sommerville.html ― 2026-12-24 ― 修正 2 件：略記「Brøndsted」の書誌を記法の欄に補い、アフィン包の主張の引用を Thm 16.2 と Cor. 16.3 に（Thm 17.3 も原典で照合済み）
 - 07-combinatorics/06-discrete-geometry/03-face-numbers/02-upper-lower-bound.html ― 2026-12-24 ― 修正 1 件：略記「Brøndsted」が書誌より先に出るので記法の欄に書誌を補った（McMullen 1970, Barnette 1971/1973, Billera–Lee 1980/1981, Stanley 1975/1980, Adiprasito arXiv を zbMATH で、Brøndsted Thm 19.1・Cor. 19.6・Thm 20.1・§18 の注意・演習 12.4 を原典で照合、数値例はすべて再計算）
 - 07-combinatorics/06-discrete-geometry/03-face-numbers/03-exercises.html ― 2026-12-24 ― 問題なし
+- 07-combinatorics/02-graph-theory/05-hamilton-infinite/01-hamilton-cycles.html ― 2026-12-24 ― 問題なし
+- 07-combinatorics/02-graph-theory/05-hamilton-infinite/02-infinite-graphs.html ― 2026-12-24 ― 修正 1 件：非友好的分割予想の未解決の記述に典拠の時点（Diestel 第 5 版 2017）と以後未確認を明記
+- 07-combinatorics/02-graph-theory/05-hamilton-infinite/03-exercises.html ― 2026-12-24 ― 問題なし
+- 07-combinatorics/02-graph-theory/06-minors-wqo/01-well-quasi-ordering.html ― 2026-12-24 ― 問題なし
+- 07-combinatorics/02-graph-theory/06-minors-wqo/02-tree-width.html ― 2026-12-24 ― 修正 1 件：連結な木分解の典拠の略記「D 第 12 章 §4」を書誌（Diestel 第 5 版 第 12.4 節、演習 33。原典で確認）に直す
+- 07-combinatorics/02-graph-theory/06-minors-wqo/03-graph-minor-theorem.html ― 2026-12-24 ― 修正 1 件：トーラスの禁止マイナーについての出典のない記述（「数千個以上…と一般には言われている」）を Myrvold–Woodcock 2018（zbMATH で確認）に基づく記述に置き換え
+- 07-combinatorics/02-graph-theory/06-minors-wqo/04-exercises.html ― 2026-12-24 ― 問題なし
+- 07-combinatorics/03-extremal-probabilistic/01-extremal/01-turan.html ― 2026-12-24 ― 問題なし
+- 07-combinatorics/03-extremal-probabilistic/01-extremal/02-regularity-lemma.html ― 2026-12-24 ― 問題なし
+- 07-combinatorics/03-extremal-probabilistic/01-extremal/03-regularity-applications.html ― 2026-12-24 ― 問題なし
+- 07-combinatorics/03-extremal-probabilistic/01-extremal/04-exercises.html ― 2026-12-24 ― 問題なし
+- 07-combinatorics/03-extremal-probabilistic/02-ramsey/01-ramsey-numbers.html ― 2026-12-24 ― 修正 1 件：R(3,3,3) の下界の構成についての「と一般には言われている」を、zbMATH 要旨で確かめられた範囲を示す記述（構成の詳細は原論文で未確認）に直す
+- 07-combinatorics/03-extremal-probabilistic/02-ramsey/02-van-der-waerden.html ― 2026-12-24 ― 問題なし
+- 07-combinatorics/03-extremal-probabilistic/02-ramsey/03-induced-ramsey.html ― 2026-12-24 ― 問題なし
+- 07-combinatorics/03-extremal-probabilistic/02-ramsey/04-exercises.html ― 2026-12-24 ― 問題なし
+- 07-combinatorics/03-extremal-probabilistic/03-probabilistic/01-probabilistic-method.html ― 2026-12-24 ― 問題なし
+- 07-combinatorics/03-extremal-probabilistic/03-probabilistic/02-thresholds.html ― 2026-12-24 ― 問題なし
+- 07-combinatorics/03-extremal-probabilistic/03-probabilistic/03-exercises.html ― 2026-12-24 ― 問題なし
+- 07-combinatorics/04-designs-matroids/01-designs/01-block-designs.html ― 2026-12-24 ― 修正 1 件：カークマンの定理の主張に v≥7 を補う（v=1,3 は定義の k<v に反する。典拠の Graver–Watkins も v>6 と述べる）、典拠の頁 191–204 を補う
+- 07-combinatorics/04-designs-matroids/01-designs/02-projective-planes.html ― 2026-12-24 ― 修正 1 件：事実 5 の「位数 9 は 4 個」「位数 2–8 は一意」に典拠（Lam–Kolesova–Thiel 1991、Hall 1953、Hall–Swift–Walker 1956、zbMATH 確認）を補い、「素数位数で非デザルグ平面は知られていない」に（典拠は未確認）を付す
+- 07-combinatorics/04-designs-matroids/01-designs/03-exercises.html ― 2026-12-24 ― 問題なし
+- 07-combinatorics/04-designs-matroids/02-matroids/01-matroid-axioms.html ― 2026-12-24 ― 問題なし
+- 07-combinatorics/04-designs-matroids/02-matroids/02-duality-greedy.html ― 2026-12-24 ― 問題なし
+- 07-combinatorics/04-designs-matroids/02-matroids/03-exercises.html ― 2026-12-24 ― 問題なし
+- 07-combinatorics/05-algebraic-combinatorics/01-spectral/01-graph-spectra.html ― 2026-12-24 ― 修正 1 件：「ホフマンの上界は ϑ の評価の特別な場合、と一般には言われている」を、理由（正則グラフで ϑ ≤ ホフマンの上界）と Lovász 1979 の書誌（zbMATH 確認、所在は原論文で未確認と明記）に置き換え
