@@ -10103,3 +10103,123 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 02-algebra/02-group-theory/07-representations/04-induced.html ― 2026-12-24 ― 主張 11 件を追加
 - 02-algebra/02-group-theory/07-representations/05-integrality.html ― 2026-12-24 ― 主張 14 件を追加
 - 02-algebra/03-commutative-algebra/01-basics/01-rings-ideals.html ― 2026-12-24 ― 主張 51 件を追加
+- 01-foundations/06-category-theory/09-topos-theory/03-topos-basics.html ― 2026-12-24 ― 主張 3 件を追加
+- 01-foundations/06-category-theory/09-topos-theory/05-sites.html ― 2026-12-24 ― 主張 18 件を追加
+- 01-foundations/06-category-theory/09-topos-theory/06-site-sheafification.html ― 2026-12-24 ― 主張 22 件を追加
+- 01-foundations/06-category-theory/09-topos-theory/07-giraud-axioms.html ― 2026-12-24 ― 主張 18 件を追加
+- 01-foundations/06-category-theory/09-topos-theory/08-giraud-theorem.html ― 2026-12-24 ― 主張 21 件を追加
+- 01-foundations/06-category-theory/09-topos-theory/09-etale-site.html ― 2026-12-24 ― 主張 20 件を追加（ザリスキ被覆の完全性 Step 2：$l$ を組 $(i,j)$ に共通にとることを明記）
+- 02-algebra/01-linear-algebra/01-vector-spaces/01-spaces-bases.html ― 2026-12-24 ― 主張 17 件を追加（次元の性質 Step 1：有限次元のとき部分空間 $W$ の基底が選択公理なしに存在することの説明を補った）
+- 02-algebra/01-linear-algebra/01-vector-spaces/02-linear-maps.html ― 2026-12-24 ― 主張 15 件を追加
+- 02-algebra/01-linear-algebra/01-vector-spaces/03-rank-elimination.html ― 2026-12-24 ― 主張 15 件を追加
+- 02-algebra/01-linear-algebra/03-eigen/01-eigenvalues.html ― 2026-12-24 ― 主張 20 件を追加
+- 02-algebra/01-linear-algebra/03-eigen/02-jordan.html ― 2026-12-24 ― 主張 18 件を追加
+- 02-algebra/01-linear-algebra/03-eigen/03-functions.html ― 2026-12-24 ― 主張 13 件を追加
+- 02-algebra/01-linear-algebra/05-multilinear/01-tensor.html ― 2026-12-24 ― 主張 13 件を追加
+- 02-algebra/01-linear-algebra/05-multilinear/02-exterior.html ― 2026-12-24 ― 主張 16 件を追加
+- 02-algebra/01-linear-algebra/05-multilinear/03-applications.html ― 2026-12-24 ― 主張 12 件を追加
+- 02-algebra/03-commutative-algebra/01-basics/02-quotient-rings.html ― 2026-12-24 ― 主張 41 件を追加
+- 02-algebra/03-commutative-algebra/01-basics/03-prime-maximal.html ― 2026-12-24 ― 主張 37 件を追加（うち 3 件は Step の途中にあった【主張】を見出しの直後へ移した）。極大イデアルの存在の証明 Step 1 の「真の包含 ⊊ で半順序集合」を「包含 ⊂ で半順序集合」に直した
+- 02-algebra/03-commutative-algebra/01-basics/04-polynomial-rings.html ― 2026-12-24 ― 主張 31 件を追加
+- 02-algebra/03-commutative-algebra/01-basics/05-localization.html ― 2026-12-24 ― 主張 23 件を追加。局所化の素イデアルの証明 Step 2 の曖昧な「1 から」を \ref{ring:localization-ideals.1} に直した
+- 02-algebra/03-commutative-algebra/01-basics/06-ideal-arithmetic.html ― 2026-12-24 ― 主張 23 件を追加
+- 02-algebra/03-commutative-algebra/01-basics/08-gauss-lemma.html ― 2026-12-24 ― 主張 19 件を追加
+- 02-algebra/03-commutative-algebra/01-basics/09-gcd-bezout.html ― 2026-12-24 ― 主張 25 件を追加（うち 1 件は Step の途中にあった【主張】を見出しの直後へ移した）。GCD 整域の性質 4 の証明で「2 を繰り返して gcd(s,r^n)=1」を「2 を繰り返し使うと s|1」に直した（2 から直接出るのは後者）
+- 02-algebra/03-commutative-algebra/03-integral-valuation/03-valuation-rings.html ― 2026-12-24 ― 主張 11 件を追加
+- 02-algebra/03-commutative-algebra/08-local-cohomology/06-nonvanishing.html ― 2026-12-24 ― 主張 5 件を追加
+- 02-algebra/04-associative-rings/01-module-theory/01-modules.html ― 2026-12-24 ― 主張 29 件を追加
+- 02-algebra/04-associative-rings/01-module-theory/02-exact-sequences.html ― 2026-12-24 ― 主張 18 件を追加
+- 02-algebra/04-associative-rings/01-module-theory/03-projective-injective.html ― 2026-12-24 ― 主張 11 件を追加
+- 02-algebra/04-associative-rings/01-module-theory/04-tensor-products.html ― 2026-12-24 ― 主張 19 件を追加
+- 02-algebra/04-associative-rings/01-module-theory/05-flatness.html ― 2026-12-24 ― 主張 14 件を追加
+- 02-algebra/04-associative-rings/01-module-theory/06-pid-modules.html ― 2026-12-24 ― 主張 19 件を追加（うち 2 件は Step の途中にあった【主張】を見出しの直後へ移した）。スミス標準形の証明 Step 2 の「第 1 列の x11 倍を引く列変換」を「第 j 列から第 1 列の x1j/x11 倍を引く列変換」に直した
+- 02-algebra/04-associative-rings/02-noncommutative-rings/01-noncommutative-rings.html ― 2026-12-24 ― 主張 24 件を追加
+- 02-algebra/04-associative-rings/02-noncommutative-rings/02-semisimple-modules.html ― 2026-12-24 ― 主張 22 件を追加
+- 02-algebra/04-associative-rings/02-noncommutative-rings/03-wedderburn-artin.html ― 2026-12-24 ― 主張 20 件を追加
+- 02-algebra/04-associative-rings/02-noncommutative-rings/04-jacobson-radical.html ― 2026-12-24 ― 主張 21 件を追加
+- 02-algebra/04-associative-rings/02-noncommutative-rings/05-maschke.html ― 2026-12-24 ― 主張 14 件を追加
+- 02-algebra/04-associative-rings/02-noncommutative-rings/06-density-commutativity.html ― 2026-12-24 ― 主張 13 件を追加 ― 問題 mod:prob-dc-artin-wedderburn の解答 Step 1 に、一次独立な無限列を選ぶのに従属選択公理を使うことを明記
+- 02-algebra/04-associative-rings/02-noncommutative-rings/07-wedderburn-principal.html ― 2026-12-24 ― 主張 13 件を追加
+- 02-algebra/05-field-theory/01-extensions/01-degree.html ― 2026-12-24 ― 主張 18 件を追加
+- 02-algebra/05-field-theory/01-extensions/02-algebraic-extensions.html ― 2026-12-24 ― 主張 5 件を追加
+- 02-algebra/05-field-theory/01-extensions/06-separable.html ― 2026-12-24 ― 主張 21 件を追加
+- 02-algebra/05-field-theory/01-extensions/07-finite-fields.html ― 2026-12-24 ― 主張 13 件を追加
+- 02-algebra/05-field-theory/02-galois-theory/01-artin.html ― 2026-12-24 ― 主張 9 件を追加
+- 02-algebra/05-field-theory/02-galois-theory/02-fundamental-theorem.html ― 2026-12-24 ― 主張 11 件を追加
+- 02-algebra/05-field-theory/02-galois-theory/03-cyclotomic.html ― 2026-12-24 ― 主張 6 件を追加
+- 02-algebra/05-field-theory/02-galois-theory/04-norm-kummer.html ― 2026-12-24 ― 主張 22 件を追加
+- 02-algebra/05-field-theory/02-galois-theory/05-solvability.html ― 2026-12-24 ― 主張 12 件を追加
+- 02-algebra/05-field-theory/02-galois-theory/06-discriminant.html ― 2026-12-24 ― 主張 18 件を追加
+- 02-algebra/05-field-theory/02-galois-theory/07-constructions.html ― 2026-12-24 ― 主張 16 件を追加
+- 02-algebra/05-field-theory/03-advanced-galois-theory/01-galois-connection.html ― 2026-12-24 ― 主張 7 件を追加
+- 02-algebra/05-field-theory/03-advanced-galois-theory/02-etale-algebras.html ― 2026-12-24 ― 主張 6 件を追加
+- 02-algebra/05-field-theory/03-advanced-galois-theory/03-grothendieck-galois.html ― 2026-12-24 ― 主張 7 件を追加
+- 02-algebra/05-field-theory/03-advanced-galois-theory/04-infinite-galois.html ― 2026-12-24 ― 主張 13 件を追加
+- 02-algebra/05-field-theory/04-transcendental-extensions/02-separably-generated.html ― 2026-12-24 ― 主張 7 件を追加（fld:perfect-separably-generated の Step 1 で未定義の記号「$T$ が有限なので」を「生成元は有限個なので」に修正）
+- 02-algebra/06-homological-algebra/01-abelian-categories/01-additive.html ― 2026-12-24 ― 主張 6 件を追加
+- 02-algebra/06-homological-algebra/01-abelian-categories/02-abelian.html ― 2026-12-24 ― 主張 7 件を追加
+- 02-algebra/06-homological-algebra/01-abelian-categories/03-diagram-lemmas.html ― 2026-12-24 ― 主張 17 件を追加（Step 11 件＋蛇の補題の証明の (a)〜(f) 6 件）
+- 02-algebra/06-homological-algebra/01-abelian-categories/04-chain-complexes.html ― 2026-12-24 ― 主張 7 件を追加
+- 02-algebra/06-homological-algebra/02-derived-functors/04-injective-modules.html ― 2026-12-24 ― 主張 6 件を追加
+- 02-algebra/06-homological-algebra/02-derived-functors/05-extensions.html ― 2026-12-24 ― 主張 6 件を追加
+- 02-algebra/06-homological-algebra/02-derived-functors/09-delta-functors.html ― 2026-12-24 ― 主張 16 件を追加
+- 02-algebra/07-lie-algebras/03-representations/06-dimension-freudenthal.html ― 2026-12-24 ― 主張 14 件を追加
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/01-rings-of-integers.html ― 2026-12-24 ― 主張 24 件を追加
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/02-prime-decomposition.html ― 2026-12-24 ― 主張 14 件を追加
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/03-decomposition-inertia.html ― 2026-12-24 ― 主張 10 件を追加
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/04-ramification-discriminant.html ― 2026-12-24 ― 主張 11 件を追加
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/05-quadratic-cyclotomic.html ― 2026-12-24 ― 主張 17 件を追加
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/06-class-group.html ― 2026-12-24 ― 主張 9 件を追加（鳩の巣原理の補題と類群の有限性の Step 1・3 は、準備の文の後に【主張】が既にある）
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/07-units.html ― 2026-12-24 ― 主張 19 件を追加
+- 04-analysis/01-real-analysis/01-real-numbers/01-ordered-fields.html ― 2026-12-24 ― 主張 12 件を追加
+- 04-analysis/01-real-analysis/01-real-numbers/02-continuity-axioms.html ― 2026-12-24 ― 主張 20 件を追加
+- 04-analysis/01-real-analysis/01-real-numbers/03-construction.html ― 2026-12-24 ― 主張 21 件を追加（実数全体の濃度の Step 2 で、参照先があいまいだった「Step 1 の幾何級数」を「\ref{calc:decimal-expansion} の Step 1 の幾何級数を b=3 で使う」に直した）
+- 04-analysis/01-real-analysis/01-real-numbers/04-sequences.html ― 2026-12-24 ― 主張 12 件を追加
+- 04-analysis/01-real-analysis/01-real-numbers/05-series.html ― 2026-12-24 ― 主張 12 件を追加
+- 04-analysis/01-real-analysis/03-multivariable-calculus/08-parameter-integrals.html ― 2026-12-24 ― 主張 3 件を追加
+- 04-analysis/02-complex-analysis/01-basics/01-power-series.html ― 2026-12-24 ― 主張 30 件を追加（数え上げの残り 5 件は hypcheck の箇条の見出し「**Step 4 の $\Phi$**」などで、証明の Step ではない）
+- 04-analysis/02-complex-analysis/01-basics/02-line-integrals.html ― 2026-12-24 ― 主張 8 件を追加
+- 04-analysis/02-complex-analysis/01-basics/03-cauchy-theorem.html ― 2026-12-24 ― 主張 25 件を追加
+- 04-analysis/02-complex-analysis/01-basics/04-cauchy-formula.html ― 2026-12-24 ― 主張 23 件を追加
+- 04-analysis/02-complex-analysis/01-basics/05-singularities.html ― 2026-12-24 ― 主張 18 件を追加
+- 04-analysis/02-complex-analysis/02-residues/01-winding-number.html ― 2026-12-24 ― 主張 20 件を追加
+- 04-analysis/02-complex-analysis/02-residues/02-residue-theorem.html ― 2026-12-24 ― 主張 14 件を追加
+- 04-analysis/02-complex-analysis/02-residues/03-definite-integrals.html ― 2026-12-24 ― 主張 16 件を追加
+- 04-analysis/02-complex-analysis/02-residues/04-harmonic.html ― 2026-12-24 ― 主張 15 件を追加
+- 04-analysis/02-complex-analysis/03-global/01-representations.html ― 2026-12-24 ― 主張 22 件を追加。cx:gamma-meromorphic の Step 3 に「延長も Γ(z+1)=zΓ(z) を満たす」の証明（一致の定理）を補った（定理の主張にあるが証明になかった）
+- 04-analysis/02-complex-analysis/03-global/02-mobius.html ― 2026-12-24 ― 主張 17 件を追加
+- 04-analysis/02-complex-analysis/03-global/03-normal-families.html ― 2026-12-24 ― 主張 6 件を追加
+- 04-analysis/02-complex-analysis/03-global/05-analytic-continuation.html ― 2026-12-24 ― 主張 17 件を追加
+- 04-analysis/02-complex-analysis/03-global/06-elliptic-functions.html ― 2026-12-24 ― 主張 20 件を追加。cx:even-elliptic-rational の Step 4 に「C(℘,℘') の元は楕円関数」「℘'∉C(℘) なので 2 次拡大」の証明を補った（主張 2 の後半が証明されていなかった）
+- 04-analysis/03-measure-theory/01-measures/01-sigma-algebras.html ― 2026-12-24 ― 主張 13 件を追加
+- 04-analysis/03-measure-theory/01-measures/02-caratheodory.html ― 2026-12-24 ― 主張 10 件を追加
+- 04-analysis/03-measure-theory/01-measures/03-lebesgue-measure.html ― 2026-12-24 ― 主張 7 件を追加
+- 04-analysis/03-measure-theory/01-measures/04-measurable-functions.html ― 2026-12-24 ― 主張 9 件を追加
+- 04-analysis/03-measure-theory/02-integration/02-dominated-convergence.html ― 2026-12-24 ― 主張 6 件を追加
+- 04-analysis/03-measure-theory/02-integration/03-fubini.html ― 2026-12-24 ― 主張 7 件を追加
+- 04-analysis/04-ordinary-differential-equations/01-basics/01-initial-value-problems.html ― 2026-12-24 ― 主張 4 件を追加
+- 04-analysis/04-ordinary-differential-equations/01-basics/04-linear.html ― 2026-12-24 ― 主張 7 件を追加
+- 04-analysis/04-ordinary-differential-equations/01-basics/06-flows.html ― 2026-12-24 ― 主張 3 件を追加
+- 04-analysis/06-harmonic-analysis/01-fourier-series/01-coefficients-convolution.html ― 2026-12-24 ― 主張 4 件を追加
+- 04-analysis/06-harmonic-analysis/01-fourier-series/03-pointwise.html ― 2026-12-24 ― 主張 10 件を追加
+- 04-analysis/06-harmonic-analysis/01-fourier-series/04-applications.html ― 2026-12-24 ― 主張 9 件を追加
+- 04-analysis/06-harmonic-analysis/02-fourier-transform/01-l1-transform.html ― 2026-12-24 ― 主張 11 件を追加
+- 04-analysis/06-harmonic-analysis/02-fourier-transform/02-inversion-plancherel.html ― 2026-12-24 ― 主張 7 件を追加
+- 04-analysis/06-harmonic-analysis/02-fourier-transform/04-poisson-uncertainty.html ― 2026-12-24 ― 主張 9 件を追加
+- 04-analysis/07-functional-analysis/01-banach-hilbert/03-hahn-banach.html ― 2026-12-24 ― 主張 5 件を追加
+- 04-analysis/07-functional-analysis/01-banach-hilbert/04-baire-consequences.html ― 2026-12-24 ― 主張 7 件を追加
+- 04-analysis/07-functional-analysis/01-banach-hilbert/05-duality-weak-topologies.html ― 2026-12-24 ― 主張 9 件を追加
+- 04-analysis/07-functional-analysis/02-operators/01-spectrum.html ― 2026-12-24 ― 主張 3 件を追加
+- 04-analysis/07-functional-analysis/02-operators/03-spectral-theorem-compact.html ― 2026-12-24 ― 主張 8 件を追加
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/02-sobolev-spaces.html ― 2026-12-24 ― 主張 3 件を追加
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/03-extension-trace.html ― 2026-12-24 ― 主張 9 件を追加
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/04-embeddings.html ― 2026-12-24 ― 主張 3 件を追加
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/06-lax-milgram.html ― 2026-12-24 ― 主張 5 件を追加（fa:dirichlet-eigenfunctions の Step 1 は本文の途中にあった【主張】を見出しの直後へ移した）
+- 04-analysis/07-functional-analysis/04-spectral-theory/01-functional-calculus.html ― 2026-12-24 ― 主張 8 件を追加
+- 04-analysis/07-functional-analysis/04-spectral-theory/02-spectral-measures.html ― 2026-12-24 ― 主張 8 件を追加
+- 04-analysis/07-functional-analysis/04-spectral-theory/03-unbounded-operators.html ― 2026-12-24 ― 主張 3 件を追加
+- 04-analysis/07-functional-analysis/04-spectral-theory/04-unbounded-spectral.html ― 2026-12-24 ― 主張 6 件を追加
+- 04-analysis/07-functional-analysis/04-spectral-theory/05-semigroups.html ― 2026-12-24 ― 主張 12 件を追加（「（⇐）Step 1」を含む）
+- 04-analysis/08-probability/01-foundations/01-random-variables.html ― 2026-12-24 ― 主張 10 件を追加
+- 04-analysis/08-probability/01-foundations/03-law-of-large-numbers.html ― 2026-12-24 ― 主張 10 件を追加
+- 04-analysis/08-probability/01-foundations/04-convergence.html ― 2026-12-24 ― 主張 5 件を追加（「（⇒）Step 1」を含む）
