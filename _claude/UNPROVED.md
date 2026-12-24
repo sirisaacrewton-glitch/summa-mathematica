@@ -1858,6 +1858,16 @@
 | SO37 | 09 | 曲線上の局所自由層の $\chi$ は階数と次数で決まる（高い視点） | C | 残 |
 | SO38 | 09 | $g=0$ の曲線の $f$ が定める射 $X\to\mathbb{P}^{1}$ は同型（問題の解答の注） | C **済（2026-12-23、関数体の言葉で ag:ff-genus-zero-rational, ag:ff-degree-principal）** |
 
+### 06-applied-mathematics/02-mathematical-physics/07-causality-singularities（2026-12-24、系列の作成時）
+
+番号は CSG。境界の事実 A・B（ペンローズの定理で使う）は 2026-12-24 に phys:boundary-noncompact・phys:boundary-generators で証明済みなので載せない。
+
+| # | ページ | 主張 | 区分 | 状態 |
+|---|---|---|---|---|
+| CSG1 | 03 | ゲロックの定理：大域双曲 ⟺ コーシー面をもつ、M ≅ ℝ×S（phys:geroch-theorem。どの証明にも使っていない） | C | 残 |
+| CSG2 | 06 | ホーキング–ペンローズの特異点定理（phys:hawking-penrose） | C | 残 |
+| CSG3 | 07 | シュワルツシルト計量のクレッチマン・スカラー 12r_s²/r⁶（phys:kretschmann-scalar。査読で sympy により確認済み、本文の証明はなし） | B | 残 |
+
 ## 2. 件数
 
 | 区分 | 件数 | 内訳 |
