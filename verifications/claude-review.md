@@ -9513,3 +9513,139 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/05-partial-differential-equations/02-functional/11-comparison.html ― 2026-12-24 ― 問題なし
 - 04-analysis/05-partial-differential-equations/02-functional/12-well-posedness.html ― 2026-12-24 ― 問題なし
 - 04-analysis/05-partial-differential-equations/02-functional/13-exercises.html ― 2026-12-24 ― 問題なし
+- 01-foundations/02-model-theory/05-linear-orders/01-order-types.html ― 2026-12-24 ― 修正 1 件：MacNeille 1937 の内容（切断による完備化）を AMS 書誌と検索で確認し「未確認」を更新
+- 01-foundations/02-model-theory/05-linear-orders/02-countable-orders.html ― 2026-12-24 ― 修正 1 件：補足で後のページの公理化（omega-zeta-axioms.2）を \ref で引いていたのを \see に
+- 01-foundations/02-model-theory/05-linear-orders/03-scattered-orders.html ― 2026-12-24 ― 修正 1 件：ハウスドルフの定理の典拠（1908 年論文 Satz XII）を検索で確認し「未確認」を更新
+- 01-foundations/02-model-theory/05-linear-orders/04-ef-linear-orders.html ― 2026-12-24 ― 問題なし（二分戦略・合成定理・ω^n の n 同値・Lim 論理式の qr を再計算。Feferman–Vaught 1959・Shelah 1975・Läuchli–Leonard 1966 の書誌は正しい）
+- 01-foundations/02-model-theory/05-linear-orders/05-decidability.html ― 2026-12-24 ― 修正 1 件：Mostowski–Tarski 1949 要旨の補足（Abstract 78t、正誤表、1941 年取得・1949 年予報・1978 年出版）を検索で確認して追記
+- 01-foundations/04-set-theory/03-well-founded-sets/05-wf-recursion.html ― 2026-12-24 ― 修正 1 件：Kunen の演習番号（第 III 章 演習 6・10・17・19）を 1980 年版の本文で照合し、版を明記
+- 01-foundations/04-set-theory/08-iterated-forcing/05-two-step-iteration.html ― 2026-12-24 ― 修正 2 件：B*Ċ 定式化の典拠（Jech 2003 第 16 章）を検索で確認して記入、冒頭の Kunen 対応箇所に版と節名を明記（Kunen への言及はすべて 1980 年版本文で照合）
+- 01-foundations/04-set-theory/08-iterated-forcing/09-p1-consistency.html ― 2026-12-24 ― 修正 1 件：Kunen の対応節・演習 A2/A8 の記述を 1980 年版本文で照合し、版と節名を明記
+- 01-foundations/04-set-theory/09-new-foundations/01-typed-set-theory.html ― 2026-12-24 ― 修正 1 件：Mathias 2001 の頁（107–234）を補い、同値性の主張の確認元（FOM 投稿の検索要約）を追記
+- 01-foundations/04-set-theory/09-new-foundations/02-nf-axioms.html ― 2026-12-24 ― 修正 1 件：数え上げの公理の独立性の典拠を、根拠未確認の Beeson プレプリントから Orey 1964（Duke Math. J. 31, 655–660、検索要約で確認）に差し替え
+- 01-foundations/04-set-theory/09-new-foundations/03-nf-ordinals.html ― 2026-12-24 ― 修正 1 件：冒頭注記の「資料なしの」（非公開資料を連想させる表現）を「典拠となる文献とは照合していない」に改めた（数学は T^4 の型計算を含め再計算して正しい）
+- 01-foundations/04-set-theory/09-new-foundations/04-nfu-consistency.html ― 2026-12-24 ― 修正 1 件：イェンセンの証明でのラムゼーの定理の使用（未確認）を、二次文献の検索要約で確かめた旨に改めた（構成・翻訳補題・Inf/AC・原子の存在・EM の議論は再計算して正しい）
+- 01-foundations/04-set-theory/09-new-foundations/05-specker.html ― 2026-12-24 ― 修正 2 件：NFU+AC から「原子が集合より多い」とした 2 か所を、|P(V)|<|V| から直接は従わず無限公理（と基数の和の max 則）が要る旨に修正（本体のスペッカーの証明は全ステップ再計算して正しい）
+- 01-foundations/04-set-theory/09-new-foundations/06-nf-consistency.html ― 2026-12-24 ― 修正 1 件：Chang–Keisler の章番号に版（第 3 版 1990）と節名を補った（目次の検索要約で確認）。数学（翻訳補題・曖昧性定理・TTT の等無矛盾性・ラムゼーによる別証・問題）は再確認して問題なし
+- 01-foundations/05-proof-theory/02-incompleteness/01-language-and-theories.html ― 2026-12-24 ― 修正 1 件：テイトの「PRA＝有限の立場」の主張に書誌（J. Philosophy 78 (1981), 524–546、検索要約で確認）を補った。Q の反例モデル M_ab・R の反例を全場合再計算して正しい
+- 01-foundations/05-proof-theory/02-incompleteness/02-internal-reasoning.html ― 2026-12-24 ― 問題なし
+- 01-foundations/05-proof-theory/02-incompleteness/03-reasoning-and-semantics.html ― 2026-12-24 ― 問題なし
+- 01-foundations/05-proof-theory/02-incompleteness/04-sigma-formulas.html ― 2026-12-24 ― 問題なし
+- 01-foundations/05-proof-theory/02-incompleteness/05-sigma-completeness.html ― 2026-12-24 ― 問題なし
+- 01-foundations/05-proof-theory/02-incompleteness/06-sigma-soundness.html ― 2026-12-24 ― 問題なし
+- 01-foundations/05-proof-theory/02-incompleteness/07-beta-sequences.html ― 2026-12-24 ― 問題なし（CRT の構成・対関数の評価・問題の数値 50, 14 を再計算）
+- 01-foundations/05-proof-theory/02-incompleteness/08-representability.html ― 2026-12-24 ― 問題なし
+- 01-foundations/05-proof-theory/02-incompleteness/09-representation-strength.html ― 2026-12-24 ― 問題なし（2 元を加えた Q のモデルの全公理と F_∸ の非存在を再計算）
+- 01-foundations/05-proof-theory/02-incompleteness/10-syntax-coding.html ― 2026-12-24 ― 問題なし（ゲーデル数の計算 911266, 458 と略記のコード cj/dj/ex/bA/bE を略記の定義と照合）
+- 01-foundations/05-proof-theory/02-incompleteness/11-syntax-correctness.html ― 2026-12-24 ― 問題なし（num(1)=824, (11,824)=1394474 を再計算）
+- 01-foundations/05-proof-theory/10-lean-type-theory/06-global-choice.html ― 2026-12-24 ― 修正 1 件：fact（パラメータ付き整列順序の非定義可能性）の「未確認」を Hamkins–Yao arXiv:2611.19573 Cor. 8 の典拠に置き換え
+- 02-algebra/06-homological-algebra/03-group-cohomology/01-group-cohomology.html ― 2026-12-24 ― 修正 3 件：例 2 の H²=K^×/N(L^×) の位数の主張に「K が局所体なら」を補い nt への参照を \see に／項目参照「\ref{L} の N」15 か所を \ref{L.N} に／「（同 5）」をリンクに
+- 02-algebra/06-homological-algebra/03-group-cohomology/02-change-of-groups.html ― 2026-12-24 ― 修正 2 件：補足の「指数有限なら…ホモロジーについても H_n(G,Ind A)≅H_n(H,A)（Br III §5）」を、Ind≅CoInd は Br III 命題 5.9、ホモロジーのシャピロは指数によらず Br III 命題 6.2 と正確化／項目参照 10 か所を \ref{L.N} に
+- 02-algebra/06-homological-algebra/03-group-cohomology/03-extensions.html ― 2026-12-24 ― 修正 1 件：項目参照 2 か所を \ref{L.N} に（数学・典拠 Br IV §5–6, Robinson 9.1.2・§11.4, Se X・XIII は照合済みで問題なし）
+- 02-algebra/06-homological-algebra/03-group-cohomology/04-tate-cohomology.html ― 2026-12-24 ― 修正 2 件：fact（テイトの一意性）の 3 の確かめ方で「2 の計算」があいまい・n≤−2 が抜けていたのを補う（Br III 系 6.6）／項目参照 8 か所を \ref{L.N} に
+- 02-algebra/06-homological-algebra/03-group-cohomology/05-cup-products-galois.html ― 2026-12-24 ― 修正 4 件：補足の典拠「Br V §3 の 3.4–3.6」を可換性の (3.6) に／Se X §3 のクンマー理論は μ_n⊆K を仮定する形であることを注記／nt への参照 2 か所を \see に／項目参照を \ref{L.N} に
+- 02-algebra/06-homological-algebra/03-group-cohomology/06-exercises.html ― 2026-12-24 ― 修正 1 件：項目参照 6 か所と「（同 4）」をリンク形式 \ref{L.N} に（解答の計算はすべて検算済み）
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/01-absolute-values.html ― 2026-12-24 ― 修正 2 件：完備化の一意性が引用先 top:completion-exists.2 を通じて可算選択公理を使うことを記法欄と証明に明記（「このページでは選択を使わない」の記述の訂正）／項目参照 5 か所を \ref{L.N} に
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/02-extensions.html ― 2026-12-24 ― 修正 2 件：Koblitz III §4 演習 15 の記述「この筋を示す」を実際の内容（有限個であることを問う演習）に合わせる／項目参照 14 か所を \ref{L.N} に（Ne II (4.2)(4.8)・§6 演習 2、Se II §2 演習 2、Koblitz 定理 13 は照合済み）
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/03-unramified-ramified.html ― 2026-12-24 ― 修正 2 件：問題（フロベニウス）の解答が同じ系列の後ろのページの演習 nt:ex-le-unramified-quadratic を引いていたのを nt:unramified-structure.1 による直接の理由に置き換え／項目参照 8 か所を \ref{L.N} に（Ne II (5.7)(7.4)(7.5)、Se XIII §3 冒頭は照合済み）
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/04-ramification-groups.html ― 2026-12-24 ― 修正 1 件：項目参照 10 か所を \ref{L.N} に（それに伴い式だけの文 1 つを地の文に）。数学・典拠（Se III §6 系 2、IV §1・§3、V §7、VI §2、Abbes–Saito）は照合済みで問題なし
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/05-local-class-field-theory.html ― 2026-12-24 ― 修正 1 件：項目参照 7 か所を \ref{L.N} に（明示公式・積公式の各場合・例・問題は検算済み、Se XIV §2 命題 6・§7、Serre Course III 定理 1、Ne V は照合済み）
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/06-exercises.html ― 2026-12-24 ― 修正 1 件：項目参照 5 か所を \ref{L.N} に（全解答を検算：7 進展開 x≡10 mod 49、判別式 3^9・2^8、ヒルベルト記号など）
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/01-places-adeles.html ― 2026-12-24 ― 修正 1 件：項目参照 10 か所を \ref{L.N} に（Ne II (4.2)・III §1 演習 1、Hartshorne III 注意 7.14 は照合済み。Cassels–Fröhlich・Tate の書誌は既存の確認記録のまま）
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/02-ideles.html ― 2026-12-24 ― 修正 1 件：項目参照 2 か所を \ref{L.N} に（各証明・例 C_Q と ℓ↦ℓ^{-1}・問題を検算。Cassels–Fröhlich の書誌は既存の確認記録のまま）
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/03-galois-ideles.html ― 2026-12-24 ― 修正 1 件：項目参照 22 か所を \ref{L.N} に（各証明・問題を検算。Se XIV §6 定理 1、XI §5、XIV §2・§5、Ne V §4–5 は照合済み）
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/04-first-inequality.html ― 2026-12-24 ― 修正 2 件：(1) 補足「類構造の公理（Neukirch IV (6.1)）」を、Neukirch の (6.1) は「類体の公理」(class field axiom) であることに合わせて書き直した（原典で確認）；(2) 項目参照 21 か所を \ref{L.N} に（範囲「の 3〜5」を含む）。例 Q(i), S={∞,2} の h=2 などを検算。Ne VI §3 演習 1・§4 系 4.5・§4 は照合済み。Chevalley 1940 の書誌は既存の確認記録のまま
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/05-global-class-field-theory.html ― 2026-12-24 ― 修正 1 件：項目参照 17 か所を \ref{L.N} に（問題 ψ_5(a)=σ_2、各証明を検算。Ne VI §4–6、§7 定理 7.5・類体塔の記述、VII §13 定理 13.4 は照合済み。Cox・Furtwängler・Golod–Shafarevich・Cassels–Fröhlich の書誌は既存の確認記録のまま）
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/06-exercises.html ― 2026-12-24 ― 修正 1 件：項目参照 7 か所を \ref{L.N} に（全解答を検算：ソレノイド、Q_3(√3) のノルム剰余、Q の射類群、最大実部分体など）
+- 03-number-theory/02-elementary-number-theory/01-congruences/01-divisibility.html ― 2026-12-24 ― 修正 1 件：項目参照 4 か所を \ref{L.N} に（例の互除法・一般解・gcd/lcm、ラメ、エルデシュの評価を検算。Selberg 1949 の書誌を zbMATH で再確認）
+- 03-number-theory/02-elementary-number-theory/01-congruences/02-congruences.html ― 2026-12-24 ― 修正 1 件：項目参照 7 か所を \ref{L.N} に（例の孫子算経 23、561、問題を検算。Alford–Granville–Pomerance の書誌を zbMATH で再確認）
+- 02-algebra/06-homological-algebra/03-group-cohomology/01-group-cohomology.html ― 2026-12-24 ― 追加修正（依頼による）：未定義の略号 Se・Ne・Br を、最初の出現は完全な書名（Serre GTM 67／Neukirch Grundlehren 322／Brown GTM 87、zbMATH で書誌確認）、以後は「Serre (GTM 67)」「Neukirch」「Brown (GTM 87)」に。章・節番号はすべて原典で確認済み
+- 02-algebra/06-homological-algebra/03-group-cohomology/02-change-of-groups.html ― 2026-12-24 ― 追加修正（依頼による）：未定義の略号 Se・Ne・Br を、最初の出現は完全な書名（Serre GTM 67／Neukirch Grundlehren 322／Brown GTM 87、zbMATH で書誌確認）、以後は「Serre (GTM 67)」「Neukirch」「Brown (GTM 87)」に。章・節番号はすべて原典で確認済み
+- 02-algebra/06-homological-algebra/03-group-cohomology/03-extensions.html ― 2026-12-24 ― 追加修正（依頼による）：未定義の略号 Se・Ne・Br を、最初の出現は完全な書名（Serre GTM 67／Neukirch Grundlehren 322／Brown GTM 87、zbMATH で書誌確認）、以後は「Serre (GTM 67)」「Neukirch」「Brown (GTM 87)」に。章・節番号はすべて原典で確認済み
+- 02-algebra/06-homological-algebra/03-group-cohomology/04-tate-cohomology.html ― 2026-12-24 ― 追加修正（依頼による）：未定義の略号 Se・Ne・Br を、最初の出現は完全な書名（Serre GTM 67／Neukirch Grundlehren 322／Brown GTM 87、zbMATH で書誌確認）、以後は「Serre (GTM 67)」「Neukirch」「Brown (GTM 87)」に。章・節番号はすべて原典で確認済み
+- 02-algebra/06-homological-algebra/03-group-cohomology/05-cup-products-galois.html ― 2026-12-24 ― 追加修正（依頼による）：未定義の略号 Se・Ne・Br を、最初の出現は完全な書名（Serre GTM 67／Neukirch Grundlehren 322／Brown GTM 87、zbMATH で書誌確認）、以後は「Serre (GTM 67)」「Neukirch」「Brown (GTM 87)」に。章・節番号はすべて原典で確認済み
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/01-absolute-values.html ― 2026-12-24 ― 追加修正（依頼による）：未定義の略号 Se・Ne・Br を、最初の出現は完全な書名（Serre GTM 67／Neukirch Grundlehren 322／Brown GTM 87、zbMATH で書誌確認）、以後は「Serre (GTM 67)」「Neukirch」「Brown (GTM 87)」に。章・節番号はすべて原典で確認済み
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/02-extensions.html ― 2026-12-24 ― 追加修正（依頼による）：未定義の略号 Se・Ne・Br を、最初の出現は完全な書名（Serre GTM 67／Neukirch Grundlehren 322／Brown GTM 87、zbMATH で書誌確認）、以後は「Serre (GTM 67)」「Neukirch」「Brown (GTM 87)」に。章・節番号はすべて原典で確認済み
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/03-unramified-ramified.html ― 2026-12-24 ― 追加修正（依頼による）：未定義の略号 Se・Ne・Br を、最初の出現は完全な書名（Serre GTM 67／Neukirch Grundlehren 322／Brown GTM 87、zbMATH で書誌確認）、以後は「Serre (GTM 67)」「Neukirch」「Brown (GTM 87)」に。章・節番号はすべて原典で確認済み
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/04-ramification-groups.html ― 2026-12-24 ― 追加修正（依頼による）：未定義の略号 Se・Ne・Br を、最初の出現は完全な書名（Serre GTM 67／Neukirch Grundlehren 322／Brown GTM 87、zbMATH で書誌確認）、以後は「Serre (GTM 67)」「Neukirch」「Brown (GTM 87)」に。章・節番号はすべて原典で確認済み
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/05-local-class-field-theory.html ― 2026-12-24 ― 追加修正（依頼による）：未定義の略号 Se・Ne・Br を、最初の出現は完全な書名（Serre GTM 67／Neukirch Grundlehren 322／Brown GTM 87、zbMATH で書誌確認）、以後は「Serre (GTM 67)」「Neukirch」「Brown (GTM 87)」に。章・節番号はすべて原典で確認済み
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/03-galois-ideles.html ― 2026-12-24 ― 追加修正（依頼による）：未定義の略号 Se・Ne・Br を、最初の出現は完全な書名（Serre GTM 67／Neukirch Grundlehren 322／Brown GTM 87、zbMATH で書誌確認）、以後は「Serre (GTM 67)」「Neukirch」「Brown (GTM 87)」に。章・節番号はすべて原典で確認済み
+- 03-number-theory/02-elementary-number-theory/01-congruences/03-exercises.html ― 2026-12-24 ― 修正 1 件：項目参照 3 か所を \ref{L.N} に（全解答を検算）
+- 03-number-theory/02-elementary-number-theory/02-primitive-roots-reciprocity/01-primitive-roots.html ― 2026-12-24 ― 修正 2 件：項目参照 3 か所を \ref{L.N} に、問題の解答の「\ref{…} の (b)」を「の証明の (b)」に（(b) は項目でなく証明の場合分け）。例・問題を検算、Hooley・Heath-Brown の書誌を zbMATH で再確認
+- 03-number-theory/02-elementary-number-theory/02-primitive-roots-reciprocity/02-quadratic-residues.html ― 2026-12-24 ― 問題なし（例 (219/383)=1・(3/p)、第 2 補充法則の場合分け、アイゼンシュタインの補題、問題を検算。Ireland–Rosen 第 5 章 §3・第 9 章を原典で確認）
+- 03-number-theory/02-elementary-number-theory/02-primitive-roots-reciprocity/03-gauss-jacobi-sums.html ― 2026-12-24 ― 修正 1 件：項目参照 9 か所を \ref{L.N} に（それに伴い式だけの文 1 つを地の文に）。例 J(χ,χ)=3-2i（p=13）を計算で確認、他の例・問題も検算。Ireland–Rosen 第 6 章 §3・§4（1801 年の日記・1805 年の証明）、第 8 章 §3 命題 8.3.2 を原典で確認
+- 04-analysis/05-partial-differential-equations/02-functional/14-exercises-b.html ― 2026-12-24 ― 問題なし
+- 04-analysis/06-harmonic-analysis/01-fourier-series/01-coefficients-convolution.html ― 2026-12-24 ― 問題なし
+- 04-analysis/06-harmonic-analysis/01-fourier-series/02-fejer.html ― 2026-12-24 ― 問題なし
+- 04-analysis/06-harmonic-analysis/01-fourier-series/03-pointwise.html ― 2026-12-24 ― 修正 2 件：ディニ–リプシッツの判定法に典拠（EoM 項目・Zygmund 定理 10.3、検索要約による）を補記、hypcheck の例『単調』を『左右それぞれで単調』に
+- 04-analysis/06-harmonic-analysis/01-fourier-series/04-applications.html ― 2026-12-24 ― 問題なし
+- 04-analysis/06-harmonic-analysis/01-fourier-series/05-exercises.html ― 2026-12-24 ― 問題なし
+- 04-analysis/06-harmonic-analysis/02-fourier-transform/01-l1-transform.html ― 2026-12-24 ― 問題なし（Rudin 定理 4.6.8 を原典で確認）
+- 04-analysis/06-harmonic-analysis/02-fourier-transform/02-inversion-plancherel.html ― 2026-12-24 ― 修正 1 件：L^p（p>2）のフーリエ変換が関数にならない例の記述を正確にし、典拠（Grafakos 第 2 版 演習 2.3.13、引用論文経由）を補記
+- 04-analysis/06-harmonic-analysis/02-fourier-transform/03-schwartz-distributions.html ― 2026-12-24 ― 問題なし
+- 04-analysis/06-harmonic-analysis/02-fourier-transform/04-poisson-uncertainty.html ― 2026-12-24 ― 問題なし
+- 04-analysis/06-harmonic-analysis/02-fourier-transform/05-exercises.html ― 2026-12-24 ― 問題なし
+- 04-analysis/06-harmonic-analysis/03-real-variable/01-interpolation.html ― 2026-12-24 ― 問題なし
+- 04-analysis/06-harmonic-analysis/03-real-variable/02-maximal-functions.html ― 2026-12-24 ― 問題なし
+- 04-analysis/06-harmonic-analysis/03-real-variable/03-poisson-fejer.html ― 2026-12-24 ― 修正 1 件：正値調和関数の表示の典拠について、前提を変えるとの節の「典拠も未確認」を、表示定理の補足（n=1 はルーミス–ウィダー 1942、一般 n は未確認）への参照に揃えた
+- 04-analysis/06-harmonic-analysis/03-real-variable/04-hilbert-transform.html ― 2026-12-24 ― 問題なし
+- 04-analysis/06-harmonic-analysis/03-real-variable/05-conjugate-function.html ― 2026-12-24 ― 修正 1 件：「f≥0 で共役関数が可積分なら f∈L log L」の典拠（未確認とあった）に Stein, Studia Math. 32 (1969) を、arXiv:1905.13477 の序文で確認した旨とともに補った（その後 zbMATH Zbl 0182.47803 で書誌と、論文の主張が R^n のリース変換版であることを確認し追記）
+- 04-analysis/06-harmonic-analysis/03-real-variable/06-singular-integrals.html ― 2026-12-24 ― 問題なし
+- 04-analysis/06-harmonic-analysis/03-real-variable/07-multipliers-lp.html ― 2026-12-24 ― 修正 2 件：マルチンキェヴィチ（Studia Math. 8, 78–91）とベネデク–カルデロン–パンツォーネ（PNAS 48, 356–365）の書誌に頁と Zbl 番号を補った（zbMATH で確認）
+- 04-analysis/06-harmonic-analysis/03-real-variable/08-fractional-integration.html ― 2026-12-24 ― 修正 1 件：W^{1,n} の稠密集合上の非有界関数の補足で、非有界性の根拠（χ≥0 で各項非負）を補った
+- 04-analysis/06-harmonic-analysis/03-real-variable/09-exercises.html ― 2026-12-24 ― 問題なし
+- 04-analysis/06-harmonic-analysis/04-groups/01-radon-measures.html ― 2026-12-24 ― 問題なし
+- 04-analysis/06-harmonic-analysis/04-groups/02-haar-measure.html ― 2026-12-24 ― 問題なし
+- 04-analysis/06-harmonic-analysis/04-groups/03-group-algebra.html ― 2026-12-24 ― 問題なし
+- 04-analysis/06-harmonic-analysis/04-groups/04-compact-groups.html ― 2026-12-24 ― 修正 1 件：ピーター–ワイルの定理の証明 Step 4 の余分な空白（「稠密 である」）を削除（数学的な誤りはなし。Weyl・Godement・Duflo–Moore の書誌は zbMATH で確認）
+- 04-analysis/06-harmonic-analysis/04-groups/05-compact-su2.html ― 2026-12-24 ― 問題なし
+- 04-analysis/06-harmonic-analysis/04-groups/06-lca-duality.html ― 2026-12-24 ― 問題なし
+- 04-analysis/06-harmonic-analysis/04-groups/07-bochner-plancherel.html ― 2026-12-24 ― 問題なし
+- 04-analysis/06-harmonic-analysis/04-groups/08-inversion-plancherel.html ― 2026-12-24 ― 修正 2 件：下位項目の引用を \ref[2(a)] に、ベックナーの最良定数 <1 に 1<p<2 の条件を補う（Segal 1950 の書誌は zbMATH で確認）
+- 04-analysis/06-harmonic-analysis/04-groups/09-pontryagin-duality.html ― 2026-12-24 ― 修正 1 件：淡中 1939 の書誌に頁 1–12・Zbl 番号・確認日を補う（zbMATH で確認）
+- 04-analysis/06-harmonic-analysis/04-groups/10-exercises.html ― 2026-12-24 ― 問題なし
+- 04-analysis/07-functional-analysis/01-banach-hilbert/01-normed-spaces.html ― 2026-12-24 ― 問題なし
+- 04-analysis/07-functional-analysis/01-banach-hilbert/02-hilbert-spaces.html ― 2026-12-24 ― 問題なし（arXiv:2304.09602 の版・注記を arXiv で再確認）
+- 04-analysis/07-functional-analysis/01-banach-hilbert/03-hahn-banach.html ― 2026-12-24 ― 問題なし（Łoś–Ryll-Nardzewski 1951・Pincus 1972 の書誌を zbMATH で再確認）
+- 04-analysis/07-functional-analysis/01-banach-hilbert/04-baire-consequences.html ― 2026-12-24 ― 問題なし
+- 04-analysis/07-functional-analysis/01-banach-hilbert/05-duality-weak-topologies.html ― 2026-12-24 ― 問題なし（Hewitt–Stromberg の (15.11) の番号は今回は独立に確かめられず、§15 が Lp の双対であることのみ確認）
+- 04-analysis/07-functional-analysis/01-banach-hilbert/06-exercises.html ― 2026-12-24 ― 修正 1 件：回帰的空間の有界列の弱収束部分列（「知られている」）に典拠（Brezis 第 3 章、番号未確認）を添える
+- 04-analysis/07-functional-analysis/02-operators/01-spectrum.html ― 2026-12-24 ― 問題なし
+- 04-analysis/07-functional-analysis/02-operators/02-compact-operators.html ― 2026-12-24 ― 問題なし
+- 04-analysis/07-functional-analysis/02-operators/03-spectral-theorem-compact.html ― 2026-12-24 ― 問題なし
+- 04-analysis/07-functional-analysis/02-operators/04-exercises.html ― 2026-12-24 ― 問題なし
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/01-distributions.html ― 2026-12-24 ― 問題なし（Rudin FA の定理 6.24–6.28・6.34 の番号と Schwartz 1954 の書誌（Zbl 0056.10602）を再確認）
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/02-sobolev-spaces.html ― 2026-12-24 ― 問題なし
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/03-extension-trace.html ― 2026-12-24 ― 問題なし（Gagliardo 1957 の書誌（Zbl 0087.10902）を zbMATH で再確認）
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/04-embeddings.html ― 2026-12-24 ― 問題なし（Trudinger 1967 の書誌（Zbl 0163.36402）を zbMATH で再確認）
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/05-compactness.html ― 2026-12-24 ― 問題なし
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/06-lax-milgram.html ― 2026-12-24 ― 問題なし（Weyl 1912 の書誌（JFM 43.0436.01）と n=3 の定数を zbMATH の書評で再確認）
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/07-exercises.html ― 2026-12-24 ― 問題なし
+- 04-analysis/07-functional-analysis/04-spectral-theory/01-functional-calculus.html ― 2026-12-24 ― 問題なし
+- 04-analysis/07-functional-analysis/04-spectral-theory/02-spectral-measures.html ― 2026-12-24 ― 問題なし（Weidmann GTM 68 の定理 7.27・7.29・7.31・7.32 の番号を再確認）
+- 04-analysis/07-functional-analysis/04-spectral-theory/03-unbounded-operators.html ― 2026-12-24 ― 問題なし（Weidmann GTM 68 の定理 5.28・5.38・8.2・8.12 の番号を再確認）
+- 04-analysis/08-probability/04-stochastic-calculus/05-girsanov.html ― 2026-12-24 ― 問題なし
+- 04-analysis/08-probability/04-stochastic-calculus/06-exercises.html ― 2026-12-24 ― 問題なし
+- 04-analysis/08-probability/05-large-deviations/01-cramer.html ― 2026-12-24 ― 問題なし
+- 04-analysis/08-probability/05-large-deviations/02-ldp.html ― 2026-12-24 ― 修正 1 件：補足（指数的同等性）の点列の選択（可算選択）を有限交叉性による共通部分の議論に置き換え、仮定を inf<α に直した
+- 04-analysis/08-probability/05-large-deviations/03-sanov.html ― 2026-12-24 ― 修正 2 件：Cover–Thomas に版（第 2 版、Wiley、2006）と章の確認（zbMATH）を追記／ポーランド空間のサノフの定理の典拠に Dembo–Zeitouni 第 6 章（zbMATH の書評で確認、番号未確認）を補った
+- 04-analysis/08-probability/05-large-deviations/04-cramer-multidim.html ― 2026-12-24 ― 修正 1 件：Bahadur–Zabell の書誌に Zbl 番号（0424.60028）を補った（zbMATH で巻・頁を確認）
+- 04-analysis/08-probability/05-large-deviations/05-exercises.html ― 2026-12-24 ― 問題なし
+- 04-analysis/09-global-analysis/01-integration-sobolev/01-riemannian-measure.html ― 2026-12-24 ― 問題なし
+- 04-analysis/09-global-analysis/01-integration-sobolev/02-divergence-green.html ― 2026-12-24 ― 修正 1 件：リプシッツ領域の発散定理の「典拠未確認」を、ℝⁿ の有限周長集合のガウス–グリーンの定理（Evans–Gariepy 初版 第 5 章、zbMATH で確認）を添えた記述に直した（多様体版の典拠は未確認と明記）
+- 04-analysis/09-global-analysis/01-integration-sobolev/03-sobolev-manifolds.html ― 2026-12-24 ― 問題なし
+- 04-analysis/09-global-analysis/01-integration-sobolev/04-sobolev-sections.html ― 2026-12-24 ― 問題なし
+- 04-analysis/09-global-analysis/01-integration-sobolev/05-negative-sobolev-torus.html ― 2026-12-24 ― 問題なし
+- 04-analysis/09-global-analysis/01-integration-sobolev/06-embeddings.html ― 2026-12-24 ― 修正 1 件：非コンパクト多様体のソボレフ埋め込みについての「典拠未確認」に、Hebey（Courant Lecture Notes 5、2000）第 3 章の内容（zbMATH 書評で確認）を添え、逆向きの主張は未確認と明記
+- 04-analysis/09-global-analysis/01-integration-sobolev/07-poincare-torus.html ― 2026-12-24 ― 問題なし
+- 04-analysis/09-global-analysis/01-integration-sobolev/08-exercises.html ― 2026-12-24 ― 問題なし
+- 04-analysis/09-global-analysis/02-elliptic-hodge/01-principal-symbol.html ― 2026-12-24 ― 問題なし
+- 04-analysis/09-global-analysis/02-elliptic-hodge/02-ellipticity.html ― 2026-12-24 ― 修正 1 件：Duistermaat–Hörmander の書誌に頁と Zbl 番号を追加（zbMATH で確認）
+- 04-analysis/09-global-analysis/02-elliptic-hodge/03-frozen-coefficients.html ― 2026-12-24 ― 問題なし
+- 04-analysis/09-global-analysis/02-elliptic-hodge/04-elliptic-estimate.html ― 2026-12-24 ― 問題なし
+- 04-analysis/09-global-analysis/02-elliptic-hodge/05-weak-regularity.html ― 2026-12-24 ― 問題なし
+- 04-analysis/09-global-analysis/02-elliptic-hodge/06-spectral-theory.html ― 2026-12-24 ― 問題なし
+- 04-analysis/09-global-analysis/02-elliptic-hodge/07-spectral-examples.html ― 2026-12-24 ― 問題なし
+- 04-analysis/09-global-analysis/02-elliptic-hodge/08-hodge-theorem.html ― 2026-12-24 ― 問題なし
+- 04-analysis/09-global-analysis/02-elliptic-hodge/09-hodge-consequences.html ― 2026-12-24 ― 問題なし
+- 04-analysis/09-global-analysis/02-elliptic-hodge/10-heat-semigroup.html ― 2026-12-24 ― 問題なし
