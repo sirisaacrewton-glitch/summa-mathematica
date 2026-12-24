@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ラデマッハー複雑度 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/10-learning-theory/05-rademacher.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ラデマッハー複雑度 {#stat:page-rademacher keywords="empirical Rademacher complexity Rad(A) = E_sigma sup_{a in A} (1/m) sum sigma_i a_i, Rademacher complexity R_m(F), symmetrization in expectation E sup (Pf - P_S f) <= 2 R_m(F), generalization bound via McDiarmid: Pf <= P_S f + 2 R_m(F) + sqrt(log(1/delta)/(2m)), data-dependent bound with empirical Rademacher complexity, Massart's finite class lemma Rad(A) <= max |a| sqrt(2 log N)/m, Rademacher complexity of VC classes sqrt(2 d log(em/d)/m), excess risk of ERM, contraction lemma for Lipschitz functions (Ledoux-Talagrand), Bartlett-Mendelson 2002"}
+
+\ref{stat:vc-inequality} は分布によらない評価で、どんな分布に対しても成り立つ代わりに、実際のデータに対しては悲観的になりがちである。また $\{0,1\}$ 値の関数にしか使えない。このページでは、対称化の議論で現れた「ランダムな符号との相関」そのものを複雑さの尺度とする**ラデマッハー複雑度**を導入する。これは実数値の関数のクラスにも使え、手元の標本から計算できる（データに依存する）評価を与える。主定理は、マクダーミッドの有界差不等式による汎化誤差の評価（Bartlett–Mendelson 2002 などによる）である。有限集合についてのマサートの補題から VC 次元による評価が再び得られ、リプシッツ関数による縮約原理は、次の二つのページでカーネル法のマージンによる評価に使う。
+
+## 記法と定義の確認 {#stat:sec-rad-notation}
+
+::: notation
+- 経験平均 $P_{S}g$、ラデマッハー変数、入れ替え $T_{\sigma}$ による対称化は \ref{stat:sec-vci-notation} と \ref{stat:vc-inequality} の証明のとおり。可測性については \ref{stat:pointwise-measurable}, \ref{stat:pointwise-measurable-sup} を使う。
+- 成長関数・ザウアー–シェラハの補題・損失クラスの成長関数は \ref{stat:vc-dimension}, \ref{stat:sauer-polynomial}, \ref{stat:loss-class-growth}、ERM と代表的な標本は \ref{stat:erm}, \ref{stat:representative-erm} のとおり。
+- 確率論と測度論から使う結果：\ref{prb:hoeffding-lemma}, \ref{prb:subgaussian}, \ref{prb:subgaussian-sum}, \ref{prb:subgaussian-maximum}, \ref{prb:bounded-differences}, \ref{prb:mcdiarmid}, \ref{meas:tonelli}, \ref{meas:fubini}。
+- $\sigma=(\sigma_{1},\dots,\sigma_{m})$ は独立なラデマッハー変数の組で、$E_{\sigma}$ は $\{-1,1\}^{m}$ の $2^{m}$ 個の点についての平均を表す。$\abs a$ は $\mathbb{R}^{m}$ のユークリッドノルムである。
+- 体系は $\ZFC$。**選択公理**：このページの証明では使わない。
+:::
+
+## 定義と基本性質 {#stat:sec-rad-definition}
+
+::: definition ラデマッハー複雑度 {#stat:rademacher-complexity keywords="empirical Rademacher complexity of a bounded set A in R^m: Rad(A) = E_sigma sup_{a in A} (1/m) sum_i sigma_i a_i; of a class F on a sample S: Rad(F_S) with F_S = {(f(w_1),...,f(w_m))}; Rademacher complexity R_m(F) = E_S Rad(F_S)" index="ラデマッハー複雑度|らでまっはーふくざつど, 経験ラデマッハー複雑度|けいけんらでまっはーふくざつど" refname="ラデマッハー複雑度"}
+1. 空でない有界集合 $A\subseteq\mathbb{R}^{m}$ について、
+$$
+\operatorname{Rad}(A)\defeq E_{\sigma}\Bigl[\sup_{a\in A}\frac1m\sum_{i=1}^{m}\sigma_{i}a_{i}\Bigr]
+$$
+を $A$ の**ラデマッハー複雑度**という。
+2. 可測空間 $\mathcal{W}$ 上の有界な実数値関数のクラス $\mathcal{F}$ と標本 $S=(w_{1},\dots,w_{m})$ について、$\mathcal{F}_{S}\defeq\{(f(w_{1}),\dots,f(w_{m})):f\in\mathcal{F}\}$ とし（$\mathcal{F}_{S}$ が有界であるとする）、$\hat{\mathfrak{R}}_{S}(\mathcal{F})\defeq\operatorname{Rad}(\mathcal{F}_{S})$ を**経験ラデマッハー複雑度**という。
+3. $\mathcal{F}$ が点ごと可測で、値が有界区間に入るとき、$P$ に従う i.i.d. の標本 $S$ について $\mathfrak{R}_{m}(\mathcal{F})\defeq E_{S}\bigl[\hat{\mathfrak{R}}_{S}(\mathcal{F})\bigr]$ を $\mathcal{F}$ の（$P$ についての）**ラデマッハー複雑度**という。
+:::
+
+::: intuition
+ランダムな $\pm1$ の列（雑音）を一つ作り、クラスの関数のうち標本の上でその雑音と最もよく相関するものを探す。その相関の平均がラデマッハー複雑度である。クラスが豊かであるほど、どんな雑音にもよく合わせられ、値は大きくなる。「でたらめなラベルにどれだけ当てはまるか」という過学習の能力を測る量である。
+:::
+
+$\hat{\mathfrak{R}}_{S}(\mathcal{F})$ は $2^{m}$ 個の上限 $\sup_{f}\frac1m\sum_{i}\sigma_{i}f(w_{i})$ の平均なので、\ref{stat:pointwise-measurable-sup.1}（$Pf$ に依存しない連続関数 $\Phi$）から $S$ の可測関数で、値は有界である。したがって 3 の期待値は定まる。
+
+::: proposition ラデマッハー複雑度の基本性質 {#stat:rademacher-basic keywords="Rad(A) >= 0; Rad(cA + b) = |c| Rad(A); monotone in A; Rad(A union B) <= Rad(A) + Rad(B) for sets containing 0" index="ラデマッハー複雑度の基本性質|らでまっはーふくざつどのきほんせいしつ"}
+$A,B\subseteq\mathbb{R}^{m}$ を空でない有界集合とする。
+1. $\operatorname{Rad}(A)\ge0$。
+2. $c\in\mathbb{R}$、$b\in\mathbb{R}^{m}$ について $\operatorname{Rad}(cA+b)=\abs c\operatorname{Rad}(A)$。
+3. $A\subseteq B$ なら $\operatorname{Rad}(A)\le\operatorname{Rad}(B)$。
+:::
+
+::: proof
+1. $a_{0}\in A$ を一つとると、$\sup_{a}\sum_{i}\sigma_{i}a_{i}\ge\sum_{i}\sigma_{i}a_{0,i}$ で、右辺の $E_{\sigma}$ は $0$ である。
+2. $E_{\sigma}[\sum_{i}\sigma_{i}b_{i}]=0$ なので $\operatorname{Rad}(A+b)=\operatorname{Rad}(A)$ である。$c\ge0$ なら $\sup_{a}\sum\sigma_{i}ca_{i}=c\sup_{a}\sum\sigma_{i}a_{i}$ である。$c<0$ なら $\sup_{a}\sum_{i}\sigma_{i}ca_{i}=\abs c\sup_{a}\sum_{i}(-\sigma_{i})a_{i}$ で、$-\sigma$ も $\{-1,1\}^{m}$ 上の一様分布に従うので、平均は $\abs c\operatorname{Rad}(A)$ である。
+3. 上限が大きくなるだけである。
+:::
+
+## 期待値での対称化と汎化誤差の評価 {#stat:sec-rad-bounds}
+
+::: theorem 期待値での対称化 {#stat:symmetrization-expectation keywords="symmetrization in expectation: for a pointwise measurable class F of functions with values in a bounded interval, E sup_f (Pf - P_S f) <= 2 R_m(F) and E sup_f (P_S f - Pf) <= 2 R_m(F); proof with a ghost sample, Fubini and random swaps" index="期待値での対称化|きたいちでのたいしょうか" refname="期待値での対称化"}
+$\mathcal{F}$ を可測空間 $\mathcal{W}$ 上の点ごと可測なクラスで、値が有界区間 $[\alpha,\beta]$ に入るものとし、$S$ を $P$ に従う大きさ $m$ の i.i.d. 標本とする。このとき
+$$
+E\Bigl[\sup_{f\in\mathcal{F}}(Pf-P_{S}f)\Bigr]\le2\mathfrak{R}_{m}(\mathcal{F}),\qquad E\Bigl[\sup_{f\in\mathcal{F}}(P_{S}f-Pf)\Bigr]\le2\mathfrak{R}_{m}(\mathcal{F})
+$$
+が成り立つ。
+:::
+
+::: intuition
+真の平均と経験平均の差の最大値は、平均すると、ランダムな符号との相関の 2 倍以下である。ゴースト標本で真の平均を置き換え、二つの標本の点をコインで入れ替えると、差がランダムな符号つきの和になるからである。
+:::
+
+::: proof
+**Step 1（ゴースト標本で期待値を書き直す）.** $S'$ を $S$ と独立な同じ分布の標本とし、$\Psi(S,S')\defeq\sup_{g\in\mathcal{F}}(P_{S'}g-P_{S}g)$ とおく。$\Psi$ は $[\alpha-\beta,\beta-\alpha]$ に値をとる可測関数である（\ref{stat:pointwise-measurable-sup.1}）。【主張：$E[\sup_{f}(Pf-P_{S}f)]\le E[\Psi(S,S')]$】$S$ を固定すると、各 $f$ について $Pf-P_{S}f=\int(P_{S'}f-P_{S}f)\,dP^{m}(S')\le\int\Psi(S,S')\,dP^{m}(S')$ である。$f$ について上限をとり、$S$ について積分し、フビニの定理（$\Psi$ は有界）を使えば主張を得る。
+
+**Step 2（入れ替え）.** 【主張：$E[\Psi]=E_{S,S'}E_{\sigma}\bigl[\sup_{g}\frac1m\sum_{i}\sigma_{i}(g(w_{i}')-g(w_{i}))\bigr]$】\ref{stat:vc-inequality} の Step 2 と同じく、各 $\sigma$ について $\Psi\circ T_{\sigma}$ と $\Psi$ は同じ分布をもち、$\Psi(T_{\sigma}(S,S'))=\sup_{g}\frac1m\sum_{i}\sigma_{i}(g(w_{i}')-g(w_{i}))$ である。$\sigma$ について平均をとればよい。
+
+**Step 3（上限を分ける）.** 【主張：右辺は $2\mathfrak{R}_{m}(\mathcal{F})$ 以下】上限の和の性質から
+$$
+\sup_{g}\frac1m\sum_{i}\sigma_{i}(g(w_{i}')-g(w_{i}))\le\sup_{g}\frac1m\sum_{i}\sigma_{i}g(w_{i}')+\sup_{g}\frac1m\sum_{i}(-\sigma_{i})g(w_{i})
+$$
+であり、$-\sigma$ も一様分布に従うので、$E_{\sigma}$ をとると $\hat{\mathfrak{R}}_{S'}(\mathcal{F})+\hat{\mathfrak{R}}_{S}(\mathcal{F})$ になる。$S$, $S'$ はともに $P^{m}$ に従うので、期待値は $2\mathfrak{R}_{m}(\mathcal{F})$ である。
+
+二つ目の不等式は、$\{-f:f\in\mathcal{F}\}$ に一つ目を使い、\ref{stat:rademacher-basic.2} で $\mathfrak{R}_{m}(-\mathcal{F})=\mathfrak{R}_{m}(\mathcal{F})$ となることから従う。
+
+::: hypcheck
+- **i.i.d. であること**：Step 2 の入れ替えの対称性に使った。
+- **有界性**：Step 1 でフビニの定理と期待値の存在に使った。
+- **点ごと可測性**：$\sup_{f}(Pf-P_{S}f)$ と $\Psi$ の可測性に使った。
+:::
+:::
+
+::: theorem ラデマッハー複雑度による汎化誤差の評価 {#stat:rademacher-generalization keywords="Rademacher generalization bound: for a pointwise measurable class F of [0,1]-valued functions, with probability at least 1 - delta, for all f, Pf <= P_S f + 2 R_m(F) + sqrt(log(1/delta)/(2m)), and Pf <= P_S f + 2 hat R_S(F) + 3 sqrt(log(2/delta)/(2m)); proof by McDiarmid's inequality" index="ラデマッハー複雑度による汎化誤差の評価|らでまっはーふくざつどによるはんかごさのひょうか, 汎化誤差の上界|はんかごさのじょうかい" refname="ラデマッハー複雑度による汎化誤差の評価"}
+$\mathcal{F}$ を点ごと可測なクラスで、値が $[0,1]$ に入るものとし、$S$ を $P$ に従う大きさ $m$ の i.i.d. 標本、$\delta\in(0,1)$ とする。
+1. 確率 $1-\delta$ 以上で、すべての $f\in\mathcal{F}$ について
+$$
+Pf\le P_{S}f+2\mathfrak{R}_{m}(\mathcal{F})+\sqrt{\frac{\log(1/\delta)}{2m}}
+$$
+が成り立つ。
+2. 確率 $1-\delta$ 以上で、すべての $f\in\mathcal{F}$ について
+$$
+Pf\le P_{S}f+2\hat{\mathfrak{R}}_{S}(\mathcal{F})+3\sqrt{\frac{\log(2/\delta)}{2m}}
+$$
+が成り立つ。
+:::
+
+::: intuition
+真の誤差は、訓練誤差に「クラスの過学習の能力（ラデマッハー複雑度の 2 倍）」と「信頼度の項（$1/\sqrt m$ の程度）」を足したもの以下である。2 では、ラデマッハー複雑度そのものを手元の標本で計算した値に置き換えてよく、評価全体が観測できる量だけで書ける。
+:::
+
+::: proof
+**Step 1（有界差の性質）.** $\Phi(S)\defeq\sup_{f\in\mathcal{F}}(Pf-P_{S}f)$ とおく（可測）。【主張：$\Phi$ と $S\mapsto\hat{\mathfrak{R}}_{S}(\mathcal{F})$ は定数 $\frac1m,\dots,\frac1m$ の有界差の性質をもつ】$S$ と $i$ 番目の点だけが異なる $\tilde S$ について、各 $f$ で $\abs{P_{S}f-P_{\tilde S}f}=\frac1m\abs{f(w_{i})-f(\tilde w_{i})}\le\frac1m$ である。よって $Pf-P_{S}f\le Pf-P_{\tilde S}f+\frac1m\le\Phi(\tilde S)+\frac1m$ で、$f$ について上限をとると $\Phi(S)\le\Phi(\tilde S)+\frac1m$ である。対称性から $\abs{\Phi(S)-\Phi(\tilde S)}\le\frac1m$ である。$\hat{\mathfrak{R}}_{S}$ についても、各 $\sigma$ で $\sup_{f}\frac1m\sum_{j}\sigma_{j}f(w_{j})$ が同様に $\frac1m$ 以下しか変わらないので、その平均も $\frac1m$ 以下しか変わらない。
+
+**Step 2（1 の証明）.** 【主張：確率 $1-\delta$ 以上で $\Phi(S)\le2\mathfrak{R}_{m}(\mathcal{F})+\sqrt{\log(1/\delta)/(2m)}$】マクダーミッドの不等式（\ref{prb:mcdiarmid}）を $C=\sum_{i}(1/m)^{2}=1/m$ で使うと、$t>0$ について $P(\Phi-E\Phi\ge t)\le e^{-2mt^{2}}$ である。$t\defeq\sqrt{\log(1/\delta)/(2m)}$ とおくと右辺は $\delta$ で、\ref{stat:symmetrization-expectation} から $E\Phi\le2\mathfrak{R}_{m}(\mathcal{F})$ なので主張が従う。$\Phi(S)$ 以下という条件は、すべての $f$ で $Pf-P_{S}f$ がその値以下であることと同じである。
+
+**Step 3（2 の証明）.** 【主張：確率 $1-\delta$ 以上で $\Phi(S)\le2\hat{\mathfrak{R}}_{S}(\mathcal{F})+3t'$、ただし $t'\defeq\sqrt{\log(2/\delta)/(2m)}$】マクダーミッドの不等式を $\Phi$ の上側と $\hat{\mathfrak{R}}_{S}$ の下側に使うと、$P(\Phi\ge E\Phi+t')\le\frac\delta2$、$P(\hat{\mathfrak{R}}_{S}\le\mathfrak{R}_{m}-t')\le\frac\delta2$ である。どちらも起こらない確率は $1-\delta$ 以上で、そのとき $\Phi\le2\mathfrak{R}_{m}+t'<2(\hat{\mathfrak{R}}_{S}+t')+t'$ である。
+
+::: hypcheck
+- **値が $[0,1]$ に入ること**：Step 1 の有界差の定数 $\frac1m$ に使った。値が $[\alpha,\beta]$ なら $\sqrt{\cdot}$ の項に $\beta-\alpha$ が掛かる。
+- **独立性**：マクダーミッドの不等式と \ref{stat:symmetrization-expectation} に使った。
+- **点ごと可測性**：$\Phi$ と $\hat{\mathfrak{R}}_{S}$ の可測性（マクダーミッドの不等式の前提）に使った。
+:::
+:::
+
+## マサートの補題と VC 次元 {#stat:sec-rad-massart}
+
+::: lemma マサートの補題 {#stat:massart-lemma keywords="Massart's finite class lemma: for a finite set A in R^m with N elements, Rad(A) <= max_{a in A} |a| sqrt(2 log N) / m; proof via sub-Gaussian maxima" index="マサートの補題|まさーとのほだい, 有限クラスの補題|ゆうげんくらすのほだい" refname="マサートの補題"}
+$A\subseteq\mathbb{R}^{m}$ を $N$ 元の有限集合とし、$r\defeq\max_{a\in A}\abs a$ とする。このとき
+$$
+\operatorname{Rad}(A)\le\frac{r\sqrt{2\log N}}{m}
+$$
+が成り立つ。
+:::
+
+::: intuition
+有限個のベクトルのうちランダムな符号と最もよく相関するものの相関は、ベクトルの長さに比例し、個数については $\sqrt{\log N}$ でしか増えない。$N$ 個の正規分布の最大値がおよそ $\sqrt{2\log N}$ であることと同じ現象である。
+:::
+
+::: proof
+$N=1$ なら \ref{stat:rademacher-basic.1} の証明と同じく左辺は $0$ である。$r=0$ なら $A=\{0\}$ である。$N\ge2$、$r>0$ とし、$a\in A$ について $X_{a}\defeq\sum_{i}\sigma_{i}a_{i}$ とおく。$\sigma_{i}a_{i}$ は値が $[-\abs{a_{i}},\abs{a_{i}}]$ に入り平均 $0$ なので、ヘフディングの補題から $E[e^{\lambda\sigma_{i}a_{i}}]\le e^{\lambda^{2}(2\abs{a_{i}})^{2}/8}=e^{\lambda^{2}a_{i}^{2}/2}$、すなわち $a_{i}^{2}$-劣ガウスである。\ref{prb:subgaussian-sum} から $X_{a}$ は $\abs a^{2}$-劣ガウスで、$\abs a\le r$ なので $r^{2}$-劣ガウスでもある。\ref{prb:subgaussian-maximum.1} から $E[\max_{a}X_{a}]\le r\sqrt{2\log N}$ で、両辺を $m$ で割ればよい。
+:::
+
+::: corollary VC 次元によるラデマッハー複雑度の評価 {#stat:rademacher-vc keywords="for a class G of {0,1}-valued functions, hat R_S(G) <= sqrt(2 log tau_G(m) / m); for VCdim = d >= 1 and m >= d, R_m <= sqrt(2 d log(em/d) / m); excess risk of ERM <= 4 sqrt(2 d log(em/d)/m) + 2 sqrt(log(2/delta)/(2m)) with probability 1 - delta" index="VC 次元によるラデマッハー複雑度の評価|ぶいしーじげんによるらでまっはーふくざつどのひょうか" refname="VC 次元によるラデマッハー複雑度の評価"}
+1. $\{0,1\}$ 値の関数のクラス $\mathcal{G}$ と標本 $S$ について $\hat{\mathfrak{R}}_{S}(\mathcal{G})\le\sqrt{2\log\tau_{\mathcal{G}}(m)/m}$ である。
+2. 点ごと可測な仮説クラス $\mathcal{H}$ の VC 次元が $d\ge1$ で $m\ge d$ なら、損失クラスについて $\mathfrak{R}_{m}(\ell_{\mathcal{H}})\le\sqrt{2d\log(em/d)/m}$ であり、確率 $1-\delta$ 以上で、$\mathcal{H}$ のどの ERM の算法 $A$ についても
+$$
+L_{D}(A(S))\le\inf_{h\in\mathcal{H}}L_{D}(h)+4\sqrt{\frac{2d\log(em/d)}{m}}+2\sqrt{\frac{\log(2/\delta)}{2m}}
+$$
+となる（事象は外確率の意味で $\delta$ 以下の確率しかもたない集合の補集合に含まれる）。
+:::
+
+::: proof
+1. $\mathcal{G}_{S}\subseteq\{0,1\}^{m}$ の元は $\tau_{\mathcal{G}}(m)$ 個以下で、長さは $\sqrt m$ 以下である。\ref{stat:massart-lemma} から $\hat{\mathfrak{R}}_{S}(\mathcal{G})\le\sqrt m\sqrt{2\log\tau_{\mathcal{G}}(m)}/m$ である。
+2. \ref{stat:loss-class-growth} と \ref{stat:sauer-polynomial.1} から $\tau_{\ell_{\mathcal{H}}}(m)\le(em/d)^{d}$ なので、1 から前半が従う。\ref{stat:rademacher-generalization.1} を $\ell_{\mathcal{H}}$ と $\{1-\ell_{h}:h\in\mathcal{H}\}$ に $\frac\delta2$ でそれぞれ使う。後者のラデマッハー複雑度は \ref{stat:rademacher-basic.2} から前者と等しいので、確率 $1-\delta$ 以上で、すべての $h$ について $\abs{L_{S}(h)-L_{D}(h)}\le\eta\defeq2\mathfrak{R}_{m}(\ell_{\mathcal{H}})+\sqrt{\log(2/\delta)/(2m)}$ となる。このとき標本は $\eta$-代表的なので、\ref{stat:representative-erm.1} の証明と同じく $L_{D}(A(S))\le\inf_{h}L_{D}(h)+2\eta$ である。
+:::
+
+ラデマッハー複雑度は分布 $P$ に依存し、実際の分布では VC 次元による評価よりずっと小さくなりうる。たとえば分布が $d$ 次元の一部にしか広がっていなければ、$\hat{\mathfrak{R}}_{S}$ はそれを反映する。
+
+## 縮約原理 {#stat:sec-rad-contraction}
+
+::: lemma 縮約原理 {#stat:contraction-lemma keywords="contraction lemma (Ledoux-Talagrand type): for a bounded set A in R^m and L-Lipschitz functions phi_1..phi_m on R, E_sigma sup_{a in A} sum sigma_i phi_i(a_i) <= L E_sigma sup_{a in A} sum sigma_i a_i, i.e. Rad(phi(A)) <= L Rad(A); proof coordinate by coordinate" index="縮約原理|しゅくやくげんり, ルドゥー–タラグランの縮約原理|るどぅーたらぐらんのしゅくやくげんり, レデュー–タラグランの縮約|れでゅーたらぐらんのしゅくやく" refname="縮約原理"}
+$A\subseteq\mathbb{R}^{m}$ を空でない有界集合、$\varphi_{1},\dots,\varphi_{m}\colon\mathbb{R}\to\mathbb{R}$ を $L$-リプシッツ関数（$\abs{\varphi_{i}(s)-\varphi_{i}(t)}\le L\abs{s-t}$）とし、$\varphi(A)\defeq\{(\varphi_{1}(a_{1}),\dots,\varphi_{m}(a_{m})):a\in A\}$ とおく。このとき $\operatorname{Rad}(\varphi(A))\le L\operatorname{Rad}(A)$ である。
+:::
+
+::: intuition
+クラスの関数の値に、傾きが $L$ 以下の関数を後から施しても、ランダムな符号との相関はたかだか $L$ 倍にしかならない。損失関数がリプシッツなら、損失のクラスの複雑さは予測のクラスの複雑さで抑えられる。
+:::
+
+::: proof
+**Step 1（一つの座標の置き換え）.** 【主張：関数 $G\colon A\to\mathbb{R}$ が有界なら、$E_{\sigma_{1}}\sup_{a\in A}[\sigma_{1}\varphi_{1}(a_{1})+G(a)]\le E_{\sigma_{1}}\sup_{a\in A}[\sigma_{1}La_{1}+G(a)]$】$\varphi_{1}$ はリプシッツなので有界集合の上で有界で、上限はすべて有限である。左辺は
+$$
+\frac12\Bigl(\sup_{a}[\varphi_{1}(a_{1})+G(a)]+\sup_{a'}[-\varphi_{1}(a_{1}')+G(a')]\Bigr)=\frac12\sup_{a,a'\in A}\bigl[\varphi_{1}(a_{1})-\varphi_{1}(a_{1}')+G(a)+G(a')\bigr]
+$$
+に等しく、$\varphi_{1}(a_{1})-\varphi_{1}(a_{1}')\le L\abs{a_{1}-a_{1}'}$ なので $\frac12\sup_{a,a'}[L\abs{a_{1}-a_{1}'}+G(a)+G(a')]$ 以下である。この上限の中身は $a$ と $a'$ を入れ替えても変わらないので、$\abs{a_{1}-a_{1}'}$ を $a_{1}-a_{1}'$ に替えても上限は変わらない（$\abs t=\max(t,-t)$ で、$-t$ の側は入れ替えた組で実現される）。よって左辺は
+$$
+\frac12\sup_{a,a'}\bigl[La_{1}-La_{1}'+G(a)+G(a')\bigr]=\frac12\Bigl(\sup_{a}[La_{1}+G(a)]+\sup_{a'}[-La_{1}'+G(a')]\Bigr)
+$$
+以下で、これは右辺に等しい。
+
+**Step 2（座標ごとの帰納法）.** 【主張：$k=0,\dots,m$ について $J_{k}\defeq E_{\sigma}\sup_{a}\bigl[\sum_{i\le k}\sigma_{i}La_{i}+\sum_{i>k}\sigma_{i}\varphi_{i}(a_{i})\bigr]$ は $k$ について単調非減少】$J_{k-1}$ と $J_{k}$ を比べる。$\sigma_{k}$ 以外の $\sigma_{i}$ を固定すると、$G(a)\defeq\sum_{i<k}\sigma_{i}La_{i}+\sum_{i>k}\sigma_{i}\varphi_{i}(a_{i})$ は $A$ の上で有界で、Step 1 を座標 $k$ に使える（座標の番号を付け替えるだけである）。残りの $\sigma_{i}$ について平均をとれば $J_{k-1}\le J_{k}$ である。
+
+$J_{0}=m\operatorname{Rad}(\varphi(A))$、$J_{m}=mL\operatorname{Rad}(A)$（$L\ge0$ を括り出す）なので、主張が従う。
+
+::: hypcheck
+- **リプシッツ性**：Step 1 で $\varphi_{1}(a_{1})-\varphi_{1}(a_{1}')$ を評価するのに使った。
+- **$A$ の有界性**：上限がすべて有限であること（Step 1 で $\infty-\infty$ を避ける）に使った。
+- **$\varphi_{i}(0)=0$**：使っていない。ルドゥーとタラグランの元の形は $\sup$ の中に絶対値を含み、そのときは $\varphi_{i}(0)=0$ と係数 $2$ が要る（補足）。
+:::
+:::
+
+::: example 線形関数のクラス
+$\mathcal{X}=\{x\in\mathbb{R}^{n}:\abs x\le R\}$、$\mathcal{F}_{B}\defeq\{x\mapsto\langle w,x\rangle:\abs w\le B\}$ とすると、$\hat{\mathfrak{R}}_{S}(\mathcal{F}_{B})\le BR/\sqrt m$ である。実際、コーシー–シュワルツの不等式から $\sup_{\abs w\le B}\sum_{i}\sigma_{i}\langle w,x_{i}\rangle=B\abs{\sum_{i}\sigma_{i}x_{i}}$ であり、イェンセンの不等式（$\sqrt\cdot$ の凹性。有限個の点の平均なので初等的）から
+$$
+E_{\sigma}\Bigl|\sum_{i}\sigma_{i}x_{i}\Bigr|\le\Bigl(E_{\sigma}\Bigl|\sum_{i}\sigma_{i}x_{i}\Bigr|^{2}\Bigr)^{1/2}=\Bigl(\sum_{i}\abs{x_{i}}^{2}\Bigr)^{1/2}\le R\sqrt m
+$$
+となる（$i\ne j$ なら $E[\sigma_{i}\sigma_{j}]=0$）。次元 $n$ によらない評価であることが重要で、これがカーネル法の汎化の評価の原型になる（\see{stat:kernel-ball-rademacher}）。
+:::
+
+::: remark 歴史 {#stat:rademacher-history}
+ラデマッハー複雑度による汎化誤差の評価は、P. L. Bartlett and S. Mendelson, "Rademacher and Gaussian complexities: risk bounds and structural results", *Journal of Machine Learning Research* 3 (2002), 463–482 と、同時期のコルチンスキーらの仕事で導入された（Bartlett–Mendelson の書誌と要旨は確認した。コルチンスキーらの仕事の書誌は確認していない。2026-12-24）。有限集合の補題は P. Massart, "Some applications of concentration inequalities to statistics", *Annales de la Faculté des Sciences de Toulouse* (6) 9 (2000), no. 2, 245–303 に由来するとされる（書誌は確認した。補題の箇所は確認していない）。縮約原理の原型は M. Ledoux and M. Talagrand, *Probability in Banach Spaces*（Springer, 1991）の比較定理である（書誌は確認した。該当する節は確認していない）。
+:::
+
+## 問題 {#stat:sec-rad-problems}
+
+::: problem {#stat:prob-rad-singleton}
+$\mathcal{F}=\{f\}$（一つの関数）なら $\hat{\mathfrak{R}}_{S}(\mathcal{F})=0$ であることを示し、$\mathcal{F}=\{f,1-f\}$（$f$ は $\{0,1\}$ 値）なら $\hat{\mathfrak{R}}_{S}(\mathcal{F})=\frac1mE_{\sigma}\bigl[\max(\sum_{i}\sigma_{i}u_{i},-\sum_{i}\sigma_{i}u_{i})\bigr]$（$u_{i}=f(w_{i})-\frac12$）$=\frac{1}{2m}E_{\sigma}\abs{\sum_{i}\sigma_{i}}$ を示せ。$m$ が大きいとき、これはおよそ $\frac{1}{\sqrt{2\pi m}}$ であることを中心極限定理から説明せよ。
+:::
+
+::: solution
+一つの関数なら $E_{\sigma}[\frac1m\sum\sigma_{i}f(w_{i})]=0$ である。$\{f,1-f\}$ では、$\sum_{i}\sigma_{i}f(w_{i})=\sum_{i}\sigma_{i}u_{i}+\frac12\sum_{i}\sigma_{i}$、$\sum_{i}\sigma_{i}(1-f(w_{i}))=-\sum_{i}\sigma_{i}u_{i}+\frac12\sum_{i}\sigma_{i}$ なので、最大値は $\abs{\sum_{i}\sigma_{i}u_{i}}+\frac12\sum_{i}\sigma_{i}$ で、後者の平均は $0$ である。$u_{i}=\pm\frac12$ で、$\sigma_{i}\cdot2u_{i}$ は再び独立なラデマッハー変数なので、$E_{\sigma}\abs{\sum\sigma_{i}u_{i}}=\frac12E_{\sigma}\abs{\sum\sigma_{i}}$ である。中心極限定理から $\sum\sigma_{i}/\sqrt m$ は標準正規分布に法則収束し、$E\abs{N(0,1)}=\sqrt{2/\pi}$ なので（一様可積分性は $E[(\sum\sigma_{i})^{2}/m]=1$ から従う）、$\hat{\mathfrak{R}}_{S}\approx\frac{1}{2m}\sqrt{2m/\pi}=\frac{1}{\sqrt{2\pi m}}$ である。
+:::
+
+::: problem {#stat:prob-rad-convex-hull}
+有界集合 $A\subseteq\mathbb{R}^{m}$ の凸包 $\operatorname{conv}A$ について $\operatorname{Rad}(\operatorname{conv}A)=\operatorname{Rad}(A)$ を示せ。
+:::
+
+::: solution
+$\ge$ は \ref{stat:rademacher-basic.3} である。$\sigma$ を固定すると $a\mapsto\sum_{i}\sigma_{i}a_{i}$ は線形なので、$\sum_{k}\lambda_{k}a^{(k)}$（$\lambda_{k}\ge0$、$\sum\lambda_{k}=1$、有限和）での値は $\sum_{k}\lambda_{k}\sum_{i}\sigma_{i}a_{i}^{(k)}\le\sup_{a\in A}\sum_{i}\sigma_{i}a_{i}$ である。よって凸包の上の上限は $A$ の上の上限に等しく、平均も等しい。ブースティングのように仮説の凸結合をとっても、ラデマッハー複雑度は増えない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 縮約原理と \ref{stat:rademacher-basic} は確率論を使わない有限の平均の議論で、可測性も要らない。\ref{stat:rademacher-generalization} の値域 $[0,1]$ は、有界区間なら定数を変えて成り立つ。
+
+**変形と一般化.** ラデマッハー変数の代わりに標準正規変数を使ったものがガウス複雑度で、両者は対数の因子を除いて同値である。ラデマッハー複雑度はダドリーのエントロピー積分で上から抑えられ、VC クラスでは $\log$ の因子のない $\sqrt{d/m}$ の評価が得られる。分散の小さい関数だけに局所化した局所ラデマッハー複雑度を使うと、実現可能に近い場合に $1/m$ の速さの評価が得られる。ルドゥー–タラグランの元の縮約原理は、絶対値つきの $E\sup\abs{\sum\sigma_{i}\varphi_{i}(a_{i})}\le2LE\sup\abs{\sum\sigma_{i}a_{i}}$（$\varphi_{i}(0)=0$）の形である。
+
+**高い視点から.** ラデマッハー複雑度は、「クラスがどれだけ雑音に合わせられるか」を直接測る。VC 次元が「最悪の点配置での組合せ論的な豊かさ」であるのに対し、ラデマッハー複雑度は「実際の分布の上での平均的な豊かさ」で、データに適応した物差しである。比喩で言えば、VC 次元は試験の範囲の広さ、ラデマッハー複雑度は実際に出題されそうな問題についての暗記力である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>成長関数と VC 次元 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/10-learning-theory/02-vc-dimension.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 成長関数と VC 次元 {#stat:page-vc-dimension keywords="restriction of a hypothesis class to a finite tuple, shattering, Vapnik-Chervonenkis dimension, growth function (shatter coefficient), VC dimension of thresholds, intervals, axis-parallel rectangles, finite classes, halfspaces in R^d is d+1 via Radon's theorem, Sauer-Shelah lemma tau(m) <= sum_{i<=d} binom(m,i) by induction with the two derived classes, (em/d)^d bound, polynomial-exponential dichotomy, growth function of the loss class"}
+
+前のページ（\ref{stat:page-pac-learning}）では、有限の仮説クラスについて、必要な標本数が $\log\abs{\mathcal{H}}$ に比例することを示した。無限のクラスでは $\abs{\mathcal{H}}$ の代わりになる量が必要である。鍵になる観察は、標本は有限個の点にすぎないので、無限のクラスも標本の上では有限通りの「見え方」しかもたない、ということである。このページでは、$m$ 点の上での見え方の最大数（**成長関数**）と、すべての見え方を実現できる点の最大数（**VC 次元**）を定義し、いくつかのクラスで計算する。主定理は**ザウアー–シェラハの補題**で、VC 次元が有限の $d$ なら成長関数は $m$ の $d$ 次式で抑えられる。成長関数は「$2^{m}$ か、多項式か」のどちらかで、その中間はない。これが次のページ（\ref{stat:page-vc-inequality}）で一様収束を示す土台になる。
+
+## 記法と定義の確認 {#stat:sec-vcd-notation}
+
+::: notation
+- 定義域 $\mathcal{X}$、仮説、仮説クラス $\mathcal{H}$、損失 $\ell_{h}$ の記号は \ref{stat:learning-setting} のとおり。ただしこのページの議論は純粋に組合せ論的で、可測性は使わない。そこで「仮説クラス」を、任意の集合 $\mathcal{X}$ 上の $\{0,1\}$ 値関数の空でない集合の意味でも使う。
+- 二項係数 $\binom{m}{i}$ は $i>m$ または $i<0$ のとき $0$ とする。パスカルの公式 $\binom{m}{i}=\binom{m-1}{i}+\binom{m-1}{i-1}$（$m\ge1$）を使う。
+- 凸包の記号と、$d+2$ 点の分割についての結果は \ref{poly:radon} のとおり。
+- 体系は $\ZFC$。**選択公理**：このページの証明では使わない（すべて有限集合の上の議論である）。
+:::
+
+## 制限と打ち砕き {#stat:sec-vcd-shattering}
+
+::: definition 制限・打ち砕き・VC 次元・成長関数 {#stat:vc-dimension keywords="restriction H_C = {(h(c_1),...,h(c_m)) : h in H} for a tuple C; H shatters a finite set C if H_C = {0,1}^C; VC dimension VCdim(H) = largest size of a shattered set (infinity if unbounded); growth function tau_H(m) = max over m-tuples of |H_C|" index="制限（仮説クラス）|せいげんかせつくらす, 打ち砕く（仮説クラス）|うちくだくかせつくらす, VC 次元（仮説クラス）|ぶいしーじげんかせつくらす, ヴァプニク–チェルヴォネンキス次元|う゛ぁぷにくちぇるう゛ぉねんきすじげん, 成長関数|せいちょうかんすう" refname="VC 次元"}
+$\mathcal{H}$ を集合 $\mathcal{X}$ 上の仮説クラスとする。
+1. $m\ge1$ と $C=(c_{1},\dots,c_{m})\in\mathcal{X}^{m}$ について、$\mathcal{H}_{C}\defeq\{(h(c_{1}),\dots,h(c_{m})):h\in\mathcal{H}\}\subseteq\{0,1\}^{m}$ を $\mathcal{H}$ の $C$ への**制限**という。
+2. 相異なる点からなる $C$ について $\mathcal{H}_{C}=\{0,1\}^{m}$ となるとき、$\mathcal{H}$ は $C$（あるいは集合 $\{c_{1},\dots,c_{m}\}$）を**打ち砕く**という。空集合はどの $\mathcal{H}$ にも打ち砕かれるとする。
+3. $\mathcal{H}$ に打ち砕かれる有限集合の元の個数の上限を、$\mathcal{H}$ の **VC 次元**といい、$\operatorname{VCdim}(\mathcal{H})$ と書く。上限がないときは $\operatorname{VCdim}(\mathcal{H})=\infty$ とする。
+4. $\tau_{\mathcal{H}}(m)\defeq\max\{\abs{\mathcal{H}_{C}}:C\in\mathcal{X}^{m}\}$ を $\mathcal{H}$ の**成長関数**という。
+:::
+
+::: intuition
+制限は、クラスの仮説を $m$ 個の点の上だけで見たときに区別できるラベルの付け方の集まりである。打ち砕くとは、その点の上の $2^{m}$ 通りのラベルの付け方がすべてクラスで実現できることで、VC 次元は「何でも当てはめられてしまう」点の最大数である。成長関数は、$m$ 点の上で見えるラベルの付け方の数の最大値である。
+:::
+
+制限は $\{0,1\}^{m}$ の部分集合なので $\tau_{\mathcal{H}}(m)\le2^{m}$ であり、$\operatorname{VCdim}(\mathcal{H})\ge m$ と $\tau_{\mathcal{H}}(m)=2^{m}$ は同値である（$\tau_{\mathcal{H}}(m)=2^{m}$ を実現する $C$ は、二つの成分が同じ点なら制限が $\{0,1\}^{m}$ になりえないので、相異なる点からなる）。打ち砕かれる集合の部分集合も打ち砕かれる（制限を射影すればよい）ので、$\operatorname{VCdim}(\mathcal{H})\ge d$ ならすべての $m\le d$ で $m$ 点集合が打ち砕かれる。
+
+VC 次元の概念はモデル理論でも独立に使われ、そこでは集合族 $\{h^{-1}(1):h\in\mathcal{H}\}$ の VC 次元として定義される（\see{model:vc-dimension}）。仮説を集合の指示関数と見れば、二つの定義は一致する。
+
+::: lemma 損失クラスの成長関数 {#stat:loss-class-growth keywords="the loss class {l_h : h in H} on X x {0,1} has the same restrictions up to a bijection: |(l_H)_S| = |H_{(x_1..x_m)}|, hence tau_{l_H}(m) <= tau_H(m)" index="損失クラスの成長関数|そんしつくらすのせいちょうかんすう"}
+$\ell_{\mathcal{H}}\defeq\{\ell_{h}:h\in\mathcal{H}\}$ を $\mathcal{Z}=\mathcal{X}\times\{0,1\}$ 上のクラスとする。$S=((x_{1},y_{1}),\dots,(x_{m},y_{m}))$ について $\abs{(\ell_{\mathcal{H}})_{S}}=\abs{\mathcal{H}_{(x_{1},\dots,x_{m})}}$ であり、とくに $\tau_{\ell_{\mathcal{H}}}(m)\le\tau_{\mathcal{H}}(m)$ である。
+:::
+
+::: proof
+$\ell_{h}(x_{i},y_{i})=h(x_{i})\oplus y_{i}$（$\oplus$ は $2$ を法とする和）なので、$\{0,1\}^{m}$ の全単射 $v\mapsto v\oplus(y_{1},\dots,y_{m})$ が $\mathcal{H}_{(x_{1},\dots,x_{m})}$ を $(\ell_{\mathcal{H}})_{S}$ に写す。
+:::
+
+## VC 次元の例 {#stat:sec-vcd-examples}
+
+::: proposition 基本的なクラスの VC 次元 {#stat:vc-examples keywords="VC dimension of thresholds on R is 1 with growth function m+1, of intervals is 2, of axis-parallel rectangles in R^2 is 4, of a finite class is at most log_2 |H|" index="VC 次元の例|ぶいしーじげんのれい"}
+1. $\mathcal{X}=\mathbb{R}$、**閾値**のクラス $\{\mathbf{1}\{x\le a\}:a\in\mathbb{R}\}$ の VC 次元は $1$ で、成長関数は $\tau(m)=m+1$ である。
+2. $\mathcal{X}=\mathbb{R}$、**区間**のクラス $\{\mathbf{1}\{a\le x\le b\}:a,b\in\mathbb{R}\}$ の VC 次元は $2$ である。
+3. $\mathcal{X}=\mathbb{R}^{2}$、**軸に平行な長方形**のクラス $\{\mathbf{1}\{a_{1}\le x_{1}\le b_{1},\ a_{2}\le x_{2}\le b_{2}\}\}$ の VC 次元は $4$ である。
+4. 有限のクラスについて $\operatorname{VCdim}(\mathcal{H})\le\log_{2}\abs{\mathcal{H}}$ である。
+:::
+
+::: proof
+**1.** 一点 $c$ は $a=c$ と $a=c-1$ で打ち砕かれる。二点 $c<c'$ について、$c'$ に $1$、$c$ に $0$ を付けるには $c'\le a<c$ が必要で不可能である。$m$ 点 $c_{1}\le\dots\le c_{m}$（並べ替えても制限の個数は変わらない）の上で閾値が作るラベルは「左から何個かが $1$、残りが $0$」の形なので、$1$ の個数 $0,\dots,m$ で決まり、たかだか $m+1$ 通りである。相異なる点ならちょうど $m+1$ 通りが実現される（$a=c_{k}$ と $a=c_{1}-1$）。
+
+**2.** 二点 $c<c'$ は、$[c,c']$、$[c,c]$、$[c',c']$、$[c'+1,c'+1]$ で打ち砕かれる。三点 $c<c'<c''$ について、$c,c''$ に $1$、$c'$ に $0$ を付けることは区間ではできない（区間は凸なので $c,c''$ を含めば $c'$ も含む）。
+
+**3.** 四点 $(\pm1,0)$, $(0,\pm1)$ は打ち砕かれる。部分集合 $T$ について、$T$ の点の各座標の最小値・最大値を辺とする長方形をとる（$T=\varnothing$ なら四点を含まない遠くの長方形）。四点はそれぞれ、ある座標について四点の中で唯一の最大または最小を与える（たとえば $(1,0)$ は $x_{1}$ 座標が唯一最大）。$T$ に入らない点 $p$ のその座標は、$T$ の点のその座標の範囲の外にあるので、$p$ は長方形に含まれない。五点 $C$ について、$x_{1}$ 座標が最小・最大の点、$x_{2}$ 座標が最小・最大の点を一つずつ選ぶと、たかだか四点からなる部分集合 $T$ が得られ、残りの点 $c\in C\setminus T$ が少なくとも一つある。$T$ に $1$、$c$ に $0$ を付けることはできない：$T$ を含む長方形は $C$ の座標の範囲 $[\min x_{1},\max x_{1}]\times[\min x_{2},\max x_{2}]$ を含み、$c$ もそこに入るからである。
+
+**4.** 打ち砕かれる $d$ 点集合 $C$ があれば $2^{d}=\abs{\mathcal{H}_{C}}\le\abs{\mathcal{H}}$ である。
+:::
+
+::: theorem 半空間の VC 次元 {#stat:halfspace-vc keywords="the class of halfspaces x -> 1{<w,x> + b >= 0} in R^d has VC dimension exactly d+1; lower bound by 0, e_1, ..., e_d; upper bound by Radon's theorem" index="半空間の VC 次元|はんくうかんのぶいしーじげん" refname="半空間の VC 次元"}
+$\mathbb{R}^{d}$ の半空間のクラス $\mathcal{H}_{d}\defeq\{x\mapsto\mathbf{1}\{\langle w,x\rangle+b\ge0\}:w\in\mathbb{R}^{d},\ b\in\mathbb{R}\}$ の VC 次元は $d+1$ である。
+:::
+
+::: intuition
+$d$ 次元の線形分類器は $d+1$ 個のパラメータ（向き $w$ と切片 $b$）をもち、ちょうど $d+1$ 個の点まではどんなラベル付けでも直線（超平面）で分けられる。$d+2$ 個の点になると、必ず「二つのグループの凸包が交わる」分け方があり、それは超平面では分けられない。
+:::
+
+::: proof
+**Step 1（$d+1$ 点を打ち砕く）.** 【主張：$\mathcal{H}_{d}$ は $\{0,e_{1},\dots,e_{d}\}$ を打ち砕く】$e_{j}$ は標準基底である。ラベル $u_{0},u_{1},\dots,u_{d}\in\{0,1\}$ について、$s(u)\defeq1$（$u=1$）、$-1$（$u=0$）とし、$b\defeq s(u_{0})/2$、$w_{j}\defeq s(u_{j})-b$ とおく。$\langle w,0\rangle+b=b$ は $u_{0}=1$ のとき正、$u_{0}=0$ のとき負であり、$\langle w,e_{j}\rangle+b=s(u_{j})$ は $u_{j}=1$ のとき $1$、$u_{j}=0$ のとき $-1$ である。よって $h_{w,b}$ は与えられたラベルを実現する。
+
+**Step 2（$d+2$ 点は打ち砕けない）.** 【主張：相異なる $d+2$ 点の集合 $C$ について、$\mathcal{H}_{d}$ で実現できないラベル付けがある】\ref{poly:radon} から、$C$ は互いに交わらない部分集合 $C_{1},C_{2}$ で $\operatorname{conv}C_{1}\cap\operatorname{conv}C_{2}\ne\varnothing$ となるものに分けられる。$C_{1}$ に $1$、$C_{2}$ に $0$ を付けるラベルが $h_{w,b}$ で実現できたとすると、$C_{1}$ は凸集合 $\{x:\langle w,x\rangle+b\ge0\}$ に、$C_{2}$ は凸集合 $\{x:\langle w,x\rangle+b<0\}$ に含まれるので、凸包もそれぞれに含まれる。二つの凸集合は交わらないので、凸包が交わることに矛盾する。
+
+$d+2$ 点より多い集合も、その $d+2$ 点の部分集合が打ち砕かれないので打ち砕かれない。よって $\operatorname{VCdim}(\mathcal{H}_{d})=d+1$ である。
+
+::: hypcheck
+- **切片 $b$ をもつこと**：Step 1 で原点に任意のラベルを付けるのに使った。原点を通る半空間 $\{\mathbf{1}\{\langle w,x\rangle\ge0\}\}$ のクラスでは、原点のラベルは常に $1$ で、VC 次元は $d$ になる（演習）。
+- **ラドンの定理**：Step 2 の唯一の道具である。$\{x:\langle w,x\rangle+b\ge0\}$ とその補集合がどちらも凸であることと組み合わせた。
+:::
+:::
+
+::: example VC 次元はパラメータの数ではない
+VC 次元がパラメータ数と一致するのは線形のクラスに特有で、一般には一致しない。$\mathcal{X}=\mathbb{R}$ 上の $\{x\mapsto\mathbf{1}\{\sin(\theta x)>0\}:\theta\in\mathbb{R}\}$ はパラメータが一つだが VC 次元は $\infty$ である（演習 \ref{stat:ex-ltx-sine} で示す）。逆に、パラメータが多くても VC 次元が小さいクラスもある（同じ閾値関数を何通りにもパラメータ付けする場合など）。
+:::
+
+## ザウアー–シェラハの補題 {#stat:sec-vcd-sauer}
+
+::: theorem ザウアー–シェラハの補題（成長関数） {#stat:sauer-shelah keywords="Sauer-Shelah lemma for hypothesis classes: if VCdim(H) = d < infinity then tau_H(m) <= Phi_d(m) = sum_{i=0}^d binom(m,i) for all m; proof by induction on m with the restricted class and the class of functions with both extensions" index="ザウアー–シェラハの補題（成長関数）|ざうあーしぇらはのほだいせいちょうかんすう, ザウアーの補題|ざうあーのほだい, シェラーの補題|しぇらーのほだい" refname="ザウアー–シェラハの補題（成長関数）"}
+$\Phi_{d}(m)\defeq\sum_{i=0}^{d}\binom{m}{i}$ とおく。仮説クラス $\mathcal{H}$ の VC 次元が有限の $d$ なら、すべての $m\ge1$ で $\tau_{\mathcal{H}}(m)\le\Phi_{d}(m)$ である。
+:::
+
+::: intuition
+$d+1$ 点をどこにも打ち砕けないクラスは、$m$ 点の上で $2^{m}$ 通りのうちたかだか $\binom{m}{0}+\dots+\binom{m}{d}$ 通り、つまり $m$ の $d$ 次式程度のラベル付けしか作れない。どの $d+1$ 点でも「作れないラベル付け」が一つあるという局所的な制約が、全体の数を劇的に減らす。
+:::
+
+証明は、有限集合の上の関数の族についての次の補題に帰着させる。
+
+::: lemma 有限集合の上のザウアー–シェラハの補題 {#stat:sauer-shelah-finite keywords="if F is a family of functions from an m-element set C to {0,1} that shatters no subset of size d+1, then |F| <= Phi_d(m); induction on m using F' (restrictions to C minus c) and F'' (functions on C minus c with both extensions in F)" index="有限集合の上のザウアー–シェラハの補題|ゆうげんしゅうごうのうえのざうあーしぇらはのほだい"}
+$C$ を $m$ 元集合（$m\ge0$）、$d\ge0$ とし、$\mathcal{F}\subseteq\{0,1\}^{C}$ は大きさ $d+1$ の部分集合を一つも打ち砕かないとする（$B\subseteq C$ を打ち砕くとは $\{f\restr{B}:f\in\mathcal{F}\}=\{0,1\}^{B}$ のことである）。このとき $\abs{\mathcal{F}}\le\Phi_{d}(m)$ である。
+:::
+
+::: proof
+$m+d$ に関する帰納法で示す。
+
+**Step 1（基底）.** 【主張：$m=0$ または $d=0$ なら成り立つ】$m=0$ なら $\{0,1\}^{\varnothing}$ は一元集合なので $\abs{\mathcal{F}}\le1=\Phi_{d}(0)$ である。$d=0$ のとき、$\mathcal{F}$ に相異なる $f,g$ があれば、$f(c)\ne g(c)$ となる $c$ について $\{c\}$ が打ち砕かれるので仮定に反する。よって $\abs{\mathcal{F}}\le1=\Phi_{0}(m)$ である。
+
+**Step 2（二つの族への分解）.** $m\ge1$、$d\ge1$ とし、$c\in C$ を一つとって $C'\defeq C\setminus\{c\}$ とする。
+$$
+\mathcal{F}'\defeq\{f\restr{C'}:f\in\mathcal{F}\},\qquad\mathcal{F}''\defeq\{g\in\{0,1\}^{C'}:g\cup\{(c,0)\}\in\mathcal{F}\text{ かつ }g\cup\{(c,1)\}\in\mathcal{F}\}
+$$
+とおく。【主張：$\abs{\mathcal{F}}=\abs{\mathcal{F}'}+\abs{\mathcal{F}''}$】制限写像 $\mathcal{F}\to\mathcal{F}'$ は全射で、$g\in\mathcal{F}'$ の逆像は $g$ の二つの拡張のうち $\mathcal{F}$ に属するもので、$g\in\mathcal{F}''$ なら $2$ 個、そうでなければ $1$ 個である。よって $\abs{\mathcal{F}}=\abs{\mathcal{F}'}+\abs{\mathcal{F}''}$ である。
+
+**Step 3（打ち砕ける集合の大きさ）.** 【主張：$\mathcal{F}'$ は大きさ $d+1$ の部分集合を、$\mathcal{F}''$ は大きさ $d$ の部分集合を打ち砕かない】$\mathcal{F}'$ が $B\subseteq C'$ を打ち砕けば、$f\restr{B}=(f\restr{C'})\restr{B}$ なので $\mathcal{F}$ も $B$ を打ち砕く。$\mathcal{F}''$ が $B\subseteq C'$ を打ち砕くとすると、$\mathcal{F}$ は $B\cup\{c\}$ を打ち砕く：$u\in\{0,1\}^{B\cup\{c\}}$ について $g\restr{B}=u\restr{B}$ となる $g\in\mathcal{F}''$ をとれば、$g\cup\{(c,u(c))\}\in\mathcal{F}$ の $B\cup\{c\}$ への制限が $u$ である。よって $\abs B+1\le d$、すなわち $\abs B\le d-1$ である。
+
+**Step 4（帰納法）.** Step 3 から、帰納法の仮定（$m-1$ 元集合 $C'$ について $d$ と $d-1$ で）が使えて、$\abs{\mathcal{F}'}\le\Phi_{d}(m-1)$、$\abs{\mathcal{F}''}\le\Phi_{d-1}(m-1)$ である。Step 2 とパスカルの公式から
+$$
+\abs{\mathcal{F}}\le\sum_{i=0}^{d}\binom{m-1}{i}+\sum_{i=0}^{d-1}\binom{m-1}{i}=\binom{m-1}{0}+\sum_{i=1}^{d}\Bigl[\binom{m-1}{i}+\binom{m-1}{i-1}\Bigr]=\Phi_{d}(m)
+$$
+となる（$\binom{m-1}{0}=\binom{m}{0}=1$）。
+
+::: hypcheck
+- **大きさ $d+1$ の集合を打ち砕かないこと**：Step 1 の $d=0$ の場合と、Step 3・Step 4 で帰納法の仮定を使える形にするのに使った。
+- **評価の鋭さ**：$\mathcal{F}$ を「$1$ の個数が $d$ 以下の関数」の全体とすると、大きさ $d+1$ の集合は打ち砕かれず（すべて $1$ のラベルが作れない）、$\abs{\mathcal{F}}=\Phi_{d}(m)$ である。評価は改良できない。
+:::
+:::
+
+::: restate {ref="stat:sauer-shelah"}
+:::
+
+::: proof
+**Step 1（相異なる点への帰着）.** 【主張：$C=(c_{1},\dots,c_{m})$ の相異なる成分の集合を $C^{\circ}$（$m'\defeq\abs{C^{\circ}}\le m$ 元）とすると $\abs{\mathcal{H}_{C}}=\abs{\{h\restr{C^{\circ}}:h\in\mathcal{H}\}}$】$h\mapsto(h(c_{1}),\dots,h(c_{m}))$ の値は $h\restr{C^{\circ}}$ で決まり、逆に $h\restr{C^{\circ}}$ は $(h(c_{i}))_{i}$ から読み取れるので、二つの集合は全単射で対応する。
+
+**Step 2（補題の適用）.** 【主張：$\abs{\mathcal{H}_{C}}\le\Phi_{d}(m)$】$\mathcal{F}\defeq\{h\restr{C^{\circ}}:h\in\mathcal{H}\}$ が $B\subseteq C^{\circ}$ を打ち砕けば、$\mathcal{H}$ も $B$ を打ち砕くので、$\mathcal{F}$ は大きさ $d+1$ の集合を打ち砕かない。\ref{stat:sauer-shelah-finite} から $\abs{\mathcal{F}}\le\Phi_{d}(m')\le\Phi_{d}(m)$ である（$\binom{m}{i}$ は $m$ について単調非減少）。
+
+$C$ について最大をとって $\tau_{\mathcal{H}}(m)\le\Phi_{d}(m)$ を得る。
+
+::: hypcheck
+- **VC 次元が $d$ 以下であること**：Step 2 で補題の仮定を確かめるのに使った。$\operatorname{VCdim}(\mathcal{H})=\infty$ なら $\tau_{\mathcal{H}}(m)=2^{m}$ がすべての $m$ で成り立ち、多項式の評価は成り立たない。
+:::
+:::
+
+::: corollary 成長関数の多項式評価 {#stat:sauer-polynomial keywords="for m >= d >= 1, sum_{i<=d} binom(m,i) <= (e m / d)^d; hence tau_H(m) <= (em/d)^d; dichotomy: tau_H(m) = 2^m for all m, or tau_H grows polynomially" index="成長関数の多項式評価|せいちょうかんすうのたこうしきひょうか" refname="成長関数の多項式評価"}
+1. $m\ge d\ge1$ なら $\Phi_{d}(m)\le(em/d)^{d}$ である。したがって $\operatorname{VCdim}(\mathcal{H})=d$ のとき、$m\ge d$ で $\tau_{\mathcal{H}}(m)\le(em/d)^{d}$ である。
+2. （二分法）仮説クラスの成長関数は、すべての $m$ で $2^{m}$ に等しいか、ある $d$ についてすべての $m\ge\max(d,1)$ で $(em/\max(d,1))^{\max(d,1)}$ 以下であるかのどちらかである。
+:::
+
+::: proof
+1. $0<d/m\le1$ なので、$i\le d$ について $(d/m)^{d}\le(d/m)^{i}$ である。よって
+$$
+\Bigl(\frac dm\Bigr)^{d}\Phi_{d}(m)\le\sum_{i=0}^{d}\binom{m}{i}\Bigl(\frac dm\Bigr)^{i}\le\sum_{i=0}^{m}\binom{m}{i}\Bigl(\frac dm\Bigr)^{i}=\Bigl(1+\frac dm\Bigr)^{m}\le e^{d}
+$$
+となる（最後は $1+t\le e^{t}$）。両辺に $(m/d)^{d}$ を掛ければよい。後半は \ref{stat:sauer-shelah} と合わせる。
+2. VC 次元が $\infty$ なら前者である。有限の $d$ なら、$d\ge1$ のときは 1 から後者が従う。$d=0$ なら \ref{stat:sauer-shelah} から $\tau_{\mathcal{H}}(m)\le\Phi_{0}(m)=1\le em$ である。
+:::
+
+::: intuition
+VC 次元 $d$ のクラスが $m$ 点の上で作れるラベル付けの数は、$(em/d)^{d}$、つまり $m^{d}$ の定数倍程度である。この数の対数 $d\log(em/d)$ が、有限クラスの $\log\abs{\mathcal{H}}$ の役割を果たす。
+:::
+
+::: remark 歴史とモデル理論との関係 {#stat:sauer-shelah-history}
+この補題は、N. Sauer, "On the density of families of sets", *Journal of Combinatorial Theory, Series A* 13 (1972), 145–147 と、S. Shelah, "A combinatorial problem; stability and order for models and theories in infinitary languages", *Pacific Journal of Mathematics* 41 (1972), 247–261 が独立に示し、V. N. Vapnik and A. Ya. Chervonenkis, "On the uniform convergence of relative frequencies of events to their probabilities", *Theory of Probability and its Applications* 16 (1971), no. 2, 264–280 にも同種の評価がある（三つの書誌は出版社・数学文献データベースの記録で確認した。本文は読んでいない。2026-12-24）。モデル理論の系列では、同じ評価をパジョールの補題（打ち砕かれる集合の個数による評価）から導いている（\see{model:sauer-shelah}）。ここでの証明は、一点を取り除いて二つの族に分ける帰納法である。
+:::
+
+## 問題 {#stat:sec-vcd-problems}
+
+::: problem {#stat:prob-vcd-union}
+仮説クラス $\mathcal{H}_{1},\mathcal{H}_{2}$ の和集合について、$\tau_{\mathcal{H}_{1}\cup\mathcal{H}_{2}}(m)\le\tau_{\mathcal{H}_{1}}(m)+\tau_{\mathcal{H}_{2}}(m)$ を示し、$\operatorname{VCdim}(\mathcal{H}_{1})=\operatorname{VCdim}(\mathcal{H}_{2})=d\ge1$ なら $\operatorname{VCdim}(\mathcal{H}_{1}\cup\mathcal{H}_{2})\le2d+1$ であることを示せ。
+:::
+
+::: solution
+$(\mathcal{H}_{1}\cup\mathcal{H}_{2})_{C}=(\mathcal{H}_{1})_{C}\cup(\mathcal{H}_{2})_{C}$ なので前半が成り立つ。$m=2d+2$ 点が打ち砕かれたとすると、\ref{stat:sauer-shelah} から $2^{2d+2}\le2\Phi_{d}(2d+2)$ である。一方 $\Phi_{d}(2d+2)=\sum_{i\le d}\binom{2d+2}{i}$ で、二項係数の対称性 $\binom{2d+2}{i}=\binom{2d+2}{2d+2-i}$ から、$i\le d$ の和と $i\ge d+2$ の和は等しく、$2\Phi_{d}(2d+2)=2^{2d+2}-\binom{2d+2}{d+1}<2^{2d+2}$ となり矛盾する。よって VC 次元は $2d+1$ 以下である。
+:::
+
+::: problem {#stat:prob-vcd-homogeneous}
+原点を通る半空間のクラス $\{x\mapsto\mathbf{1}\{\langle w,x\rangle\ge0\}:w\in\mathbb{R}^{d}\}$ の VC 次元が $d$ であることを示せ。
+:::
+
+::: solution
+$e_{1},\dots,e_{d}$ はラベル $u_{j}$ について $w_{j}\defeq s(u_{j})$（$u=1$ なら $1$、$u=0$ なら $-1$）とすれば打ち砕かれる。相異なる $d+1$ 点 $c_{0},\dots,c_{d}$ は $\mathbb{R}^{d}$ で一次従属なので、すべては $0$ でない $\lambda_{j}$ で $\sum_{j}\lambda_{j}c_{j}=0$ となる。必要なら $\lambda$ の符号を変えて、$P\defeq\{j:\lambda_{j}>0\}\ne\varnothing$ とする。$P$ に $0$、それ以外に $1$ を付けるラベルが $w$ で実現できたとすると、$j\in P$ なら $\lambda_{j}\langle w,c_{j}\rangle<0$、$j\notin P$ なら $\lambda_{j}\le0$ かつ $\langle w,c_{j}\rangle\ge0$ なので $\lambda_{j}\langle w,c_{j}\rangle\le0$ である。したがって $0=\langle w,\sum_{j}\lambda_{j}c_{j}\rangle=\sum_{j}\lambda_{j}\langle w,c_{j}\rangle<0$ となり矛盾する。よって $d+1$ 点は打ち砕かれない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** このページでは可測性も確率も使っていない。VC 次元と成長関数は、任意の集合の上の $\{0,1\}$ 値関数の族の組合せ論的な量である。\ref{stat:sauer-shelah-finite} の帰納法は $c$ の選び方によらない。
+
+**変形と一般化.** 実数値関数のクラスには、打ち砕きを「閾値の上下」で定義した擬次元や、幅 $\gamma$ のマージンで定義した脂肪打ち砕き次元（fat-shattering dimension）があり、ザウアー–シェラハ型の評価が知られている。多値のラベルにはナタラジャン次元がある。これらはこの系列では扱わない。
+
+**高い視点から.** ザウアー–シェラハの補題は「指数か多項式か」の二分法であり、無限の対象が有限の世界でとる複雑さに飛び石がないことを示している。モデル理論では、論理式の族がこの二分法の多項式側にあることが NIP（独立性をもたない）理論の定義そのもので、統計学・組合せ論・モデル理論という離れた分野で同じ現象が独立に見つかったことは、この概念の自然さを物語る。比喩で言えば、VC 次元は仮説クラスの「記憶力の限界」で、$d$ 個までの点なら何でも暗記できるが、それを超えると暗記できない組合せが必ず出てくる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PAC 学習の枠組み | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/10-learning-theory/01-pac-learning.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# PAC 学習の枠組み {#stat:page-pac-learning keywords="statistical learning theory, binary classification, hypothesis class, true risk and empirical risk, empirical risk minimization ERM, realizability, PAC learnability (probably approximately correct), agnostic PAC learnability, sample complexity, outer probability, pointwise measurable class, epsilon-representative sample, uniform convergence property, finite hypothesis classes: log(|H|/delta)/epsilon in the realizable case and 2 log(2|H|/delta)/epsilon^2 in the agnostic case, Valiant 1984"}
+
+統計的学習理論は、「有限個の例から規則を学んだとき、その規則は新しいデータでもどれくらい正しいか」を、データの分布を仮定せずに評価する理論である。回帰の系列（\ref{stat:page-least-squares} など）ではモデルの形（線形・正規誤差）を仮定して推定量の性質を調べたが、ここではデータを生む分布について何も仮定しない。その代わりに、学習者が選ぶ規則の候補の集まり（**仮説クラス**）の「大きさ」で誤差を評価する。このページでは、ヴァリアント（Valiant 1984）に始まる **PAC 学習**（probably approximately correct、たぶんおおよそ正しい）の定義を、すべての分布が実現可能な場合と、そうでない場合（不可知の場合）について述べ、仮説クラスが有限なら、経験リスクを最小にする規則が PAC 学習を達成することを、必要な標本の大きさの明示的な評価とともに証明する。無限の仮説クラスの扱いは次のページ（\ref{stat:page-vc-dimension}）から始まる。
+
+## 記法と定義の確認 {#stat:sec-pac-notation}
+
+::: notation
+- 確率空間・確率変数・期待値は \ref{prb:probability-space}, \ref{prb:random-variable}, \ref{prb:expectation}、独立性は \ref{prb:independence}、i.i.d. 列の存在は \ref{prb:independent-sequence-existence}、マルコフ・チェビシェフの不等式は \ref{prb:basic-inequalities}、優収束定理は \ref{meas:dominated-convergence} のとおり。
+- ヘフディングの不等式（標本平均の形）は \ref{prb:hoeffding-sample-mean} を使う。
+- $[m]\defeq\{1,\dots,m\}$。対数 $\log$ は自然対数。$\mathbf{1}_{A}$ は事象 $A$ の指示関数、$\#A$ は有限集合の元の個数。
+- 体系は $\ZFC$。**選択公理**：各標本に最小点を一つずつ割り当てて \ref{stat:erm} の算法を作るのに使う（仮説クラスが有限なら、番号の最も小さい最小点を選べば選択公理は要らない）。そのほかの証明の中では使わない。引用する確率論の土台（積測度など）については、確率論の基礎の系列の注意と同じである。
+:::
+
+## 分類問題の設定 {#stat:sec-pac-setting}
+
+::: definition 学習の設定 {#stat:learning-setting keywords="domain set X with measurable singletons, label set {0,1}, example space Z = X x {0,1}, data distribution D on Z, hypothesis h : X -> {0,1} measurable, hypothesis class H, 0-1 loss, true risk L_D(h) = D(h(x) != y), sample S in Z^m drawn i.i.d. from D, empirical risk L_S(h), learning algorithm A mapping samples to hypotheses" index="仮説|かせつ, 仮説クラス|かせつくらす, 真のリスク|しんのりすく, 汎化誤差|はんかごさ, 経験リスク|けいけんりすく, 学習算法|がくしゅうさんぽう, 0-1 損失|ぜろいちそんしつ" refname="学習の設定"}
+1. $(\mathcal{X},\mathcal{A})$ を可測空間で、一点集合がすべて可測なものとする（**定義域**）。$\mathcal{Y}\defeq\{0,1\}$ をラベルの集合とし、$\mathcal{Z}\defeq\mathcal{X}\times\mathcal{Y}$ に積の σ 代数を入れる。$\mathcal{Z}$ 上の確率測度 $D$ を**データの分布**という。
+2. 可測関数 $h\colon\mathcal{X}\to\{0,1\}$ を**仮説**、仮説の空でない集合 $\mathcal{H}$ を**仮説クラス**という。
+3. 仮説 $h$ の **0-1 損失**を $\ell_{h}(x,y)\defeq\mathbf{1}\{h(x)\neq y\}$ とし、**真のリスク**（**汎化誤差**）を $L_{D}(h)\defeq E_{D}[\ell_{h}]=D(\{(x,y):h(x)\neq y\})$ と定める。
+4. $m\ge1$ について $S=(z_{1},\dots,z_{m})\in\mathcal{Z}^{m}$、$z_{i}=(x_{i},y_{i})$ を大きさ $m$ の標本といい、**経験リスク**（訓練誤差）を $L_{S}(h)\defeq\frac1m\#\{i\in[m]:h(x_{i})\neq y_{i}\}$ と定める。標本は $D$ に従う i.i.d. 列とし、その分布（$\mathcal{Z}^{m}$ 上の積測度）を $D^{m}$ と書く。
+5. **学習算法**とは、写像 $A\colon\bigcup_{m\ge1}\mathcal{Z}^{m}\to\mathcal{H}$ のことである。可測性は仮定しない。
+:::
+
+::: intuition
+$x$ は観測される特徴（画像など）、$y$ はその正解ラベル（「猫か否か」）である。データは未知の分布 $D$ から独立に取られる。学習者は候補の規則の集まり $\mathcal{H}$ から一つを選び、その規則が新しいデータを間違える確率（真のリスク）を小さくしたい。手元で計算できるのは、標本の上で間違えた割合（経験リスク）だけである。
+:::
+
+学習算法の出力 $A(S)$ は標本に依存するので、$L_{D}(A(S))$ は $S$ の関数である。これは一般には可測とは限らないため、確率は外測度で測る。
+
+::: definition 外確率 {#stat:outer-probability keywords="outer probability P^*(E) = inf { P(B) : B measurable, B contains E } for an arbitrary subset E of a probability space" index="外確率|がいかくりつ" refname="外確率"}
+確率空間 $(\Omega,\mathcal{F},P)$ と任意の部分集合 $E\subseteq\Omega$ について、$P^{*}(E)\defeq\inf\{P(B):B\in\mathcal{F},\ B\supseteq E\}$ を $E$ の**外確率**という。
+:::
+
+::: intuition
+可測かどうかわからない事象の確率を、それを含む可測な事象の確率の下限で上から測るものである。$E$ が可測なら $P^{*}(E)=P(E)$ で、$E\subseteq B$ かつ $P(B)\le\delta$ となる可測な $B$ が見つかれば $P^{*}(E)\le\delta$ である。
+:::
+
+::: definition 経験リスク最小化 {#stat:erm keywords="empirical risk minimization ERM_H: an algorithm A with L_S(A(S)) = min_{h in H} L_S(h); the minimum exists because L_S takes values in {0, 1/m, ..., 1}" index="経験リスク最小化|けいけんりすくさいしょうか, ERM|いーあーるえむ" refname="経験リスク最小化"}
+$L_{S}(h)$ は $\{0,\frac1m,\dots,1\}$ の値しかとらないので、$\min_{h\in\mathcal{H}}L_{S}(h)$ は常に存在する。すべての標本 $S$ で $L_{S}(A(S))=\min_{h\in\mathcal{H}}L_{S}(h)$ となる学習算法 $A$ を、$\mathcal{H}$ の**経験リスク最小化**（ERM）の算法という。
+:::
+
+::: intuition
+手元の標本で最も間違いの少ない仮説を選ぶ、という最も素朴な学習の方法である。ERM が新しいデータでもうまくいくかどうかは、$\mathcal{H}$ の大きさによる。何でも覚えられるほど大きいクラスでは、標本を丸暗記するだけで新しいデータには役立たない（過学習）。
+:::
+
+::: example 丸暗記は学習ではない
+$\mathcal{X}=[0,1]$（ボレル集合）、$D$ を「$x$ は一様分布、$y=1$」とする。$\mathcal{H}$ を有限集合の指示関数と定数関数 $1$ の全体とし、算法 $A$ は標本の $y_{i}=1$ の点 $x_{i}$ の集合の指示関数を返すとする。このとき $L_{S}(A(S))=0$ だから $A$ は ERM だが、$A(S)$ は有限個の点の外では $0$ なので $L_{D}(A(S))=1$ である。同じクラスの別の ERM（$L_{S}(1)=0$ なので定数 $1$ を返すもの）なら真のリスクは $0$ である。ERM がどれを選ぶかに結果を任せないためには、クラスを制限する必要がある。
+:::
+
+## PAC 学習可能性 {#stat:sec-pac-definition}
+
+::: definition 実現可能性と PAC 学習可能性 {#stat:pac-learnable keywords="realizability: there is h in H with L_D(h) = 0; H is PAC learnable if there are a function m_H : (0,1)^2 -> N and an algorithm A such that for every epsilon, delta in (0,1), every realizable D and every m >= m_H(epsilon, delta), (D^m)^*(L_D(A(S)) > epsilon) <= delta; sample complexity" index="実現可能性|じつげんかのうせい, PAC 学習可能|ぱっくがくしゅうかのう, 標本複雑度|ひょうほんふくざつど" refname="PAC 学習可能性"}
+1. データの分布 $D$ が $\mathcal{H}$ について**実現可能**であるとは、$L_{D}(h^{\ast})=0$ となる $h^{\ast}\in\mathcal{H}$ があることをいう。
+2. $\mathcal{H}$ が **PAC 学習可能**であるとは、関数 $m_{\mathcal{H}}\colon(0,1)^{2}\to\mathbb{N}$ と学習算法 $A$ があって、すべての $\varepsilon,\delta\in(0,1)$、$\mathcal{H}$ について実現可能なすべての $D$、すべての $m\ge m_{\mathcal{H}}(\varepsilon,\delta)$ で
+$$
+(D^{m})^{*}\bigl(\{S\in\mathcal{Z}^{m}:L_{D}(A(S))>\varepsilon\}\bigr)\le\delta
+$$
+となることをいう。このような $m_{\mathcal{H}}(\varepsilon,\delta)$ の最小値を（実現可能な場合の）**標本複雑度**という。
+:::
+
+::: intuition
+どんな分布から例が来ても（ただし正解を完全に当てる仮説がクラスの中にあるなら）、決まった数の例を集めれば、確率 $1-\delta$ 以上（たぶん）で、誤差 $\varepsilon$ 以下（おおよそ正しい）の仮説を出せる、ということである。必要な例の数が分布によらないことが要点である。
+:::
+
+::: definition 不可知 PAC 学習可能性 {#stat:agnostic-pac keywords="agnostic PAC learnability: there are m_H and A such that for all epsilon, delta, all distributions D on X x {0,1} and all m >= m_H(epsilon, delta), (D^m)^*(L_D(A(S)) > inf_{h in H} L_D(h) + epsilon) <= delta" index="不可知 PAC 学習可能|ふかちぱっくがくしゅうかのう" refname="不可知 PAC 学習可能性"}
+$\mathcal{H}$ が**不可知 PAC 学習可能**であるとは、関数 $m_{\mathcal{H}}\colon(0,1)^{2}\to\mathbb{N}$ と学習算法 $A$ があって、すべての $\varepsilon,\delta\in(0,1)$、$\mathcal{Z}$ 上のすべての確率測度 $D$、すべての $m\ge m_{\mathcal{H}}(\varepsilon,\delta)$ で
+$$
+(D^{m})^{*}\Bigl(\Bigl\{S:L_{D}(A(S))>\inf_{h\in\mathcal{H}}L_{D}(h)+\varepsilon\Bigr\}\Bigr)\le\delta
+$$
+となることをいう。
+:::
+
+::: intuition
+現実のデータではラベルに雑音があり、クラスの中に完璧な仮説はふつうない。不可知（agnostic）の設定では、分布に何も仮定せず、クラスの中の最良の仮説と比べて $\varepsilon$ 以内に入ることを求める。実現可能な分布では $\inf_{h}L_{D}(h)=0$ なので、不可知 PAC 学習可能なら PAC 学習可能である。
+:::
+
+## 可測性と一様収束 {#stat:sec-pac-uniform}
+
+無限の仮説クラスの上の上限 $\sup_{h\in\mathcal{H}}\abs{L_{S}(h)-L_{D}(h)}$ は、非可算個の可測関数の上限なので可測とは限らない。この系列では、次の条件で可算個の上限に帰着させる。
+
+::: definition 点ごと可測なクラス {#stat:pointwise-measurable keywords="a class F of measurable real functions on W is pointwise measurable if there is a countable subclass F_0 such that every f in F is the pointwise limit of a sequence in F_0" index="点ごと可測なクラス|てんごとかそくなくらす" refname="点ごと可測なクラス"}
+可測空間 $\mathcal{W}$ 上の実数値可測関数の集合 $\mathcal{F}$ が**点ごと可測**であるとは、可算な部分集合 $\mathcal{F}_{0}\subseteq\mathcal{F}$ があって、各 $f\in\mathcal{F}$ に $f_{k}\in\mathcal{F}_{0}$ で $f_{k}(w)\to f(w)$（すべての $w\in\mathcal{W}$）となる列がとれることをいう。仮説クラスについては、仮説 $h\colon\mathcal{X}\to\{0,1\}$ の集合として点ごと可測であることをいう。
+:::
+
+::: intuition
+クラス全体を、可算個の代表で「各点での値の極限」として近似できる、という条件である。有限のクラスは明らかに点ごと可測で、実用で現れる多くのクラス（パラメータの有理数での値で近似できるもの）もそうである。
+:::
+
+::: example 半直線と半空間
+1. $\mathcal{X}=\mathbb{R}$、$h_{a}(x)\defeq\mathbf{1}\{x\le a\}$（$a\in\mathbb{R}$）の全体は点ごと可測である。$a$ より大きい有理数の減少列 $a_{k}\downarrow a$ をとると、$x\le a$ なら $h_{a_{k}}(x)=1$、$x>a$ なら十分大きい $k$ で $a_{k}<x$ となり $h_{a_{k}}(x)=0$ である。
+2. $\mathcal{X}=\mathbb{R}^{d}$、$h_{w,b}(x)\defeq\mathbf{1}\{\langle w,x\rangle+b\ge0\}$（$w\in\mathbb{R}^{d}$、$b\in\mathbb{R}$）の全体（**半空間**のクラス）も点ごと可測である。$w_{k}\in\mathbb{Q}^{d}$ を $\abs{w_{k}-w}<k^{-2}$、$b_{k}\in\mathbb{Q}$ を $b+\frac1{2k}<b_{k}<b+\frac1k$ ととる。$x$ を固定すると $\abs{\langle w_{k}-w,x\rangle}\le\abs x/k^{2}$ である。$\langle w,x\rangle+b\ge0$ なら、$k>2\abs x$ で $\langle w_{k},x\rangle+b_{k}>\langle w,x\rangle+b+\frac1{2k}-\frac{\abs x}{k^{2}}>0$ となる。$\langle w,x\rangle+b<0$ なら、左辺は $\langle w,x\rangle+b<0$ に収束するので十分大きい $k$ で負になる。
+:::
+
+::: lemma 点ごと可測なクラスの上限 {#stat:pointwise-measurable-sup keywords="if F is pointwise measurable with countable F_0, then for fixed points w_1..w_n and continuous Phi, sup_{f in F} Phi(f(w_1), ..., f(w_n), E f) = sup_{f in F_0}; for {0,1}-valued classes Phi needs only continuity in the last variable; hence such suprema are measurable functions of the sample" index="点ごと可測なクラスの上限|てんごとかそくなくらすのじょうげん" refname="点ごと可測なクラスの上限"}
+$\mathcal{F}$ を可測空間 $\mathcal{W}$ 上の点ごと可測なクラス（可算な $\mathcal{F}_{0}$ による）とし、どの $f\in\mathcal{F}$ も値が有界区間 $[a,b]$ に入るとする。$P$ を $\mathcal{W}$ 上の確率測度、$Pf\defeq\int f\,dP$ とし、$n\ge1$ とする。
+1. $\Phi\colon[a,b]^{n}\times[a,b]\to\mathbb{R}$ が連続なら、すべての $(w_{1},\dots,w_{n})\in\mathcal{W}^{n}$ で
+$$
+\sup_{f\in\mathcal{F}}\Phi\bigl(f(w_{1}),\dots,f(w_{n}),Pf\bigr)=\sup_{f\in\mathcal{F}_{0}}\Phi\bigl(f(w_{1}),\dots,f(w_{n}),Pf\bigr)
+$$
+であり、この値（$+\infty$ もありうる）は $(w_{1},\dots,w_{n})$ の可測関数である。
+2. $\mathcal{F}$ の元の値が $\{0,1\}$ に入るなら、1 は $\Phi\colon\{0,1\}^{n}\times[0,1]\to\mathbb{R}$ が最後の変数について連続であるだけで成り立つ。
+:::
+
+::: proof
+1. 右辺は左辺以下である。逆に $f\in\mathcal{F}$ について $f_{k}\in\mathcal{F}_{0}$、$f_{k}\to f$（各点）をとる。$f_{k}(w_{i})\to f(w_{i})$ であり、$\abs{f_{k}}\le\max(\abs a,\abs b)$ なので優収束定理（\ref{meas:dominated-convergence}）から $Pf_{k}\to Pf$ である。$\Phi$ の連続性から $\Phi(f_{k}(w_{1}),\dots,Pf_{k})\to\Phi(f(w_{1}),\dots,Pf)$ となるので、左辺の各項は右辺以下である。各 $f\in\mathcal{F}_{0}$ について $(w_{1},\dots,w_{n})\mapsto\Phi(f(w_{1}),\dots,f(w_{n}),Pf)$ は可測関数と連続関数の合成で可測であり、可算個の可測関数の上限は可測である。
+2. $\{0,1\}$ 値の列 $f_{k}(w_{i})$ が $f(w_{i})$ に収束するので、十分大きい $k$ ですべての $i\le n$ について $f_{k}(w_{i})=f(w_{i})$ となる。$Pf_{k}\to Pf$ は 1 と同じなので、$\Phi(f_{k}(w_{1}),\dots,Pf_{k})=\Phi(f(w_{1}),\dots,f(w_{n}),Pf_{k})\to\Phi(f(w_{1}),\dots,Pf)$ となり、あとは 1 と同じである。可測性は、$\{0,1\}^{n}$ の各点の逆像が可測であることから従う。
+:::
+
+仮説クラス $\mathcal{H}$ が点ごと可測なら、損失のクラス $\{\ell_{h}:h\in\mathcal{H}\}$ も $\mathcal{Z}$ 上で点ごと可測である（$h_{k}\to h$ なら $\ell_{h_{k}}\to\ell_{h}$）。とくに $\sup_{h\in\mathcal{H}}\abs{L_{S}(h)-L_{D}(h)}$ は \ref{stat:pointwise-measurable-sup.2} により $S$ の可測関数である。
+
+::: definition 代表的な標本と一様収束性 {#stat:uniform-convergence-property keywords="epsilon-representative sample: |L_S(h) - L_D(h)| <= epsilon for all h in H; H has the uniform convergence property if there is m^UC_H(epsilon, delta) such that for all D and m >= m^UC_H, D^m(sup_h |L_S(h) - L_D(h)| > epsilon) <= delta" index="代表的な標本|だいひょうてきなひょうほん, 一様収束性|いちようしゅうそくせい" refname="一様収束性"}
+1. 標本 $S$ が（$\mathcal{H}$ と $D$ について）**$\varepsilon$-代表的**であるとは、すべての $h\in\mathcal{H}$ で $\abs{L_{S}(h)-L_{D}(h)}\le\varepsilon$ となることをいう。
+2. 点ごと可測な $\mathcal{H}$ が**一様収束性**をもつとは、関数 $m^{\mathrm{UC}}_{\mathcal{H}}\colon(0,1)^{2}\to\mathbb{N}$ があって、すべての $\varepsilon,\delta\in(0,1)$、すべての $D$、すべての $m\ge m^{\mathrm{UC}}_{\mathcal{H}}(\varepsilon,\delta)$ で
+$$
+D^{m}\Bigl(\sup_{h\in\mathcal{H}}\abs{L_{S}(h)-L_{D}(h)}>\varepsilon\Bigr)\le\delta
+$$
+となることをいう。
+:::
+
+::: intuition
+代表的な標本とは、クラスの**すべての**仮説について、訓練誤差が真の誤差のよい近似になっている標本である。一つの仮説についてなら大数の法則で済むが、学習者は標本を見てから仮説を選ぶので、クラス全体で同時に近似できていることが必要になる。
+:::
+
+::: lemma 代表的な標本での ERM {#stat:representative-erm keywords="if S is epsilon/2-representative then every ERM output satisfies L_D(A(S)) <= min_h L_D(h) + epsilon; uniform convergence implies agnostic PAC learnability by any ERM with m_H <= m^UC_H(epsilon/2, delta)" index="代表的な標本での ERM|だいひょうてきなひょうほんでのいーあーるえむ" refname="代表的な標本での ERM"}
+1. $S$ が $\frac\varepsilon2$-代表的なら、ERM の算法 $A$ について $L_{D}(A(S))\le\inf_{h\in\mathcal{H}}L_{D}(h)+\varepsilon$ である。
+2. 点ごと可測な $\mathcal{H}$ が一様収束性をもつなら、$\mathcal{H}$ のどの ERM の算法も、$m_{\mathcal{H}}(\varepsilon,\delta)\defeq m^{\mathrm{UC}}_{\mathcal{H}}(\varepsilon/2,\delta)$ で $\mathcal{H}$ を不可知 PAC 学習する。
+:::
+
+::: proof
+1. 任意の $h\in\mathcal{H}$ について、代表性・ERM の定義・代表性を順に使うと
+$$
+L_{D}(A(S))\le L_{S}(A(S))+\frac\varepsilon2\le L_{S}(h)+\frac\varepsilon2\le L_{D}(h)+\varepsilon
+$$
+となる。$h$ について下限をとればよい。
+2. 1 より、事象 $\{L_{D}(A(S))>\inf_{h}L_{D}(h)+\varepsilon\}$ は可測な事象 $\{\sup_{h}\abs{L_{S}(h)-L_{D}(h)}>\varepsilon/2\}$ に含まれる。$m\ge m^{\mathrm{UC}}_{\mathcal{H}}(\varepsilon/2,\delta)$ なら後者の確率は $\delta$ 以下なので、外確率も $\delta$ 以下である。
+:::
+
+## 有限の仮説クラス {#stat:sec-pac-finite}
+
+::: theorem 有限クラスの PAC 学習（実現可能な場合） {#stat:finite-realizable keywords="finite hypothesis class, realizable case: for every ERM A and realizable D, (D^m)^*(L_D(A(S)) > epsilon) <= |H| exp(-epsilon m); sample complexity m_H(epsilon, delta) <= ceil(log(|H|/delta)/epsilon)" index="有限クラスの PAC 学習|ゆうげんくらすのぱっくがくしゅう" refname="有限クラスの PAC 学習（実現可能な場合）"}
+$\mathcal{H}$ を有限の仮説クラス、$A$ を $\mathcal{H}$ の ERM の算法、$D$ を $\mathcal{H}$ について実現可能な分布とする。$\varepsilon\in(0,1)$、$m\ge1$ について
+$$
+(D^{m})^{*}\bigl(L_{D}(A(S))>\varepsilon\bigr)\le\abs{\mathcal{H}}e^{-\varepsilon m}
+$$
+が成り立つ。とくに $\mathcal{H}$ は PAC 学習可能で、標本複雑度は $\bigl\lceil\log(\abs{\mathcal{H}}/\delta)/\varepsilon\bigr\rceil$ 以下である。
+:::
+
+::: intuition
+クラスに完璧な仮説がある場合、誤差の大きい仮説が標本をたまたま一つも間違えない確率は、標本数について指数的に小さい。悪い仮説はたかだか $\abs{\mathcal{H}}$ 個なので、それらすべてについて足しても小さい。必要な標本数は、クラスの大きさの**対数**と $1/\varepsilon$ に比例する。
+:::
+
+::: proof
+**Step 1（悪い仮説の集合）.** $\mathcal{H}_{\mathrm{bad}}\defeq\{h\in\mathcal{H}:L_{D}(h)>\varepsilon\}$、$B\defeq\bigcup_{h\in\mathcal{H}_{\mathrm{bad}}}\{L_{S}(h)=0\}$ とおき、実現可能性の仮定から $L_{D}(h^{\ast})=0$ となる $h^{\ast}\in\mathcal{H}$ をとる。【主張：$B$ は可測で、$D^{m}$ 零集合 $N$ があって $\{L_{D}(A(S))>\varepsilon\}\subseteq B\cup N$】$N\defeq\{L_{S}(h^{\ast})>0\}=\bigcup_{i\le m}\{\ell_{h^{\ast}}(z_{i})=1\}$ は、各 $z_{i}$ が分布 $D$ に従い $D(\ell_{h^{\ast}}=1)=0$ なので零集合である。$S\notin N$ なら $\min_{h}L_{S}(h)=0$ なので ERM の定義から $L_{S}(A(S))=0$ であり、さらに $L_{D}(A(S))>\varepsilon$ なら $A(S)\in\mathcal{H}_{\mathrm{bad}}$ で $S\in B$ である。$\mathcal{H}$ が有限なので $B$ は可測である。
+
+**Step 2（一つの悪い仮説）.** 【主張：$h\in\mathcal{H}_{\mathrm{bad}}$ なら $D^{m}(L_{S}(h)=0)\le e^{-\varepsilon m}$】$L_{S}(h)=0$ は $m$ 個の独立な事象 $\{\ell_{h}(z_{i})=0\}$ の共通部分で、それぞれの確率は $1-L_{D}(h)<1-\varepsilon$ なので、確率は $(1-\varepsilon)^{m}\le e^{-\varepsilon m}$ 以下である（$1-t\le e^{-t}$）。
+
+**Step 3（和集合の評価）.** Step 1 と Step 2 から、$(D^{m})^{*}(L_{D}(A(S))>\varepsilon)\le D^{m}(B)\le\abs{\mathcal{H}_{\mathrm{bad}}}e^{-\varepsilon m}\le\abs{\mathcal{H}}e^{-\varepsilon m}$ である。$m\ge\log(\abs{\mathcal{H}}/\delta)/\varepsilon$ なら右辺は $\delta$ 以下である。有限の $\mathcal{H}$ の ERM の算法は、$\mathcal{H}$ に番号を付けて最小点のうち番号の最小のものを返せば、選択公理を使わずに作れる。
+
+::: hypcheck
+- **実現可能性**：Step 1 で、ERM の出力の経験リスクが $0$ になることに使った。実現可能でない分布では $L_{S}(A(S))>0$ となりうり、この評価は成り立たない（不可知の場合は \ref{stat:finite-agnostic} で、$1/\varepsilon$ が $1/\varepsilon^{2}$ に悪化する）。
+- **有限性**：Step 1 の可測性と Step 3 の和の個数に使った。無限のクラスでは個数の代わりに成長関数を使う（\ref{stat:page-vc-inequality}）。
+- **独立性**：Step 2 で確率を積に分けるのに使った。
+:::
+:::
+
+::: theorem 有限クラスの不可知 PAC 学習 {#stat:finite-agnostic keywords="finite hypothesis class, agnostic case: by Hoeffding and the union bound, D^m(sup_h |L_S(h) - L_D(h)| >= epsilon) <= 2|H| exp(-2 m epsilon^2); uniform convergence with m^UC <= ceil(log(2|H|/delta)/(2 epsilon^2)); every ERM agnostically PAC learns H with m_H <= ceil(2 log(2|H|/delta)/epsilon^2)" index="有限クラスの不可知 PAC 学習|ゆうげんくらすのふかちぱっくがくしゅう" refname="有限クラスの不可知 PAC 学習"}
+$\mathcal{H}$ を有限の仮説クラスとする。すべての分布 $D$、$\varepsilon>0$、$m\ge1$ について
+$$
+D^{m}\Bigl(\max_{h\in\mathcal{H}}\abs{L_{S}(h)-L_{D}(h)}\ge\varepsilon\Bigr)\le2\abs{\mathcal{H}}e^{-2m\varepsilon^{2}}
+$$
+が成り立つ。したがって $\mathcal{H}$ は一様収束性をもち、$m^{\mathrm{UC}}_{\mathcal{H}}(\varepsilon,\delta)\le\bigl\lceil\log(2\abs{\mathcal{H}}/\delta)/(2\varepsilon^{2})\bigr\rceil$ である。$\mathcal{H}$ のどの ERM の算法も $\mathcal{H}$ を不可知 PAC 学習し、
+$$
+m_{\mathcal{H}}(\varepsilon,\delta)\le\Bigl\lceil\frac{2\log(2\abs{\mathcal{H}}/\delta)}{\varepsilon^{2}}\Bigr\rceil
+$$
+である。
+:::
+
+::: intuition
+一つの仮説の訓練誤差は、独立な $0$ か $1$ の平均なので、真の誤差のまわりに指数的に集中する（ヘフディングの不等式）。仮説が有限個なら、それらが同時にずれる確率は個数倍で抑えられる。クラスの最良の仮説と比べるだけなら、完璧な仮説がなくても学習できるが、必要な標本数は $1/\varepsilon^{2}$ に比例する。
+:::
+
+::: proof
+**Step 1（一つの仮説）.** 【主張：$h\in\mathcal{H}$ について $D^{m}(\abs{L_{S}(h)-L_{D}(h)}\ge\varepsilon)\le2e^{-2m\varepsilon^{2}}$】$\ell_{h}(z_{1}),\dots,\ell_{h}(z_{m})$ は独立で値は $[0,1]$、平均は $L_{D}(h)$ であり、$L_{S}(h)$ はその標本平均である。\ref{prb:hoeffding-sample-mean} を $a=0$、$b=1$ で使えばよい。
+
+**Step 2（和集合）.** 事象 $\{\max_{h}\abs{L_{S}(h)-L_{D}(h)}\ge\varepsilon\}$ は有限個の事象 $\{\abs{L_{S}(h)-L_{D}(h)}\ge\varepsilon\}$ の和集合なので、Step 1 の評価を足して主張の不等式を得る。$m\ge\log(2\abs{\mathcal{H}}/\delta)/(2\varepsilon^{2})$ なら右辺は $\delta$ 以下で、$\{\max>\varepsilon\}\subseteq\{\max\ge\varepsilon\}$ なので一様収束性が従う。
+
+**Step 3（ERM）.** \ref{stat:representative-erm.2} から、どの ERM の算法も $m^{\mathrm{UC}}_{\mathcal{H}}(\varepsilon/2,\delta)\le\lceil2\log(2\abs{\mathcal{H}}/\delta)/\varepsilon^{2}\rceil$ 個の標本で不可知 PAC 学習する。
+
+::: hypcheck
+- **損失が有界であること**：Step 1 でヘフディングの不等式を使うのに使った。0-1 損失なので $[0,1]$ に入る。
+- **有限性**：Step 2 の和集合の評価に使った。
+- **分布についての仮定**：何も使っていない。評価はすべての $D$ で一様である。
+:::
+:::
+
+::: example 有限化による連続パラメータのクラス
+$\mathcal{H}$ が $d$ 個の実数パラメータで決まる仮説の族で、計算機の上では各パラメータを $64$ ビットの浮動小数点数で表すとすると、実際に使われるクラスは $\abs{\mathcal{H}}\le2^{64d}$ の有限クラスである。\ref{stat:finite-agnostic} から、$\frac{2}{\varepsilon^{2}}\bigl(64d\log2+\log\frac2\delta\bigr)$ 個の標本で十分である。パラメータ数に比例する評価が得られるが、表現のビット数という学習と関係のない量に依存している。次の 2 ページでは、クラスの組合せ論的な複雑さ（VC 次元）だけで同様の評価を導く。
+:::
+
+::: remark 歴史 {#stat:pac-history}
+PAC 学習の枠組みは L. G. Valiant, "A theory of the learnable", *Communications of the ACM* 27 (1984), no. 11, 1134–1142 による（書誌と要旨を確認した。2026-12-24）。ヴァリアントの定義は計算量（多項式時間で学習できるか）も含むが、この系列では標本の数だけを問題にする。不可知の設定と、経験リスク最小化・一様収束性による整理は、S. Shalev-Shwartz and S. Ben-David, *Understanding Machine Learning: From Theory to Algorithms*（Cambridge University Press, 2014）の第 2〜4 章の流れに沿った（章立ては出版社の目次で確認した）。
+:::
+
+## 問題 {#stat:sec-pac-problems}
+
+::: problem {#stat:prob-pac-threshold}
+$\mathcal{X}=\mathbb{R}$、$\mathcal{H}=\{h_{a}:a\in\mathbb{R}\}$、$h_{a}(x)=\mathbf{1}\{x\le a\}$ とする。実現可能な分布 $D$（$L_{D}(h_{a^{\ast}})=0$）について、標本の $y_{i}=1$ である $x_{i}$ の最大値 $\hat a$（そのような $i$ がなければ $\hat a=-\infty$ とし、$h_{-\infty}\defeq0$ を許す）を返す算法は、$D^{m}(L_{D}(h_{\hat a})>\varepsilon)\le e^{-\varepsilon m}$ をみたすことを示せ。
+:::
+
+::: solution
+$\hat a\le a^{\ast}$（a.s.）なので、$h_{\hat a}$ が間違えるのは $x\in(\hat a,a^{\ast}]$ のときだけで、$L_{D}(h_{\hat a})=D_{\mathcal{X}}((\hat a,a^{\ast}])$ である（$D_{\mathcal{X}}$ は $x$ の周辺分布）。$\varepsilon<D_{\mathcal{X}}((-\infty,a^{\ast}])$ の場合、$b\defeq\inf\{t\le a^{\ast}:D_{\mathcal{X}}((t,a^{\ast}])\le\varepsilon\}$ とおくと、$D_{\mathcal{X}}((b,a^{\ast}])\le\varepsilon$ かつ $D_{\mathcal{X}}([b,a^{\ast}])\ge\varepsilon$ である（右連続性と左極限）。$L_{D}(h_{\hat a})>\varepsilon$ なら $\hat a<b$ なので、どの $x_{i}$ も $[b,a^{\ast}]$ に入らない（入れば $y_{i}=1$ でそれが $\hat a$ 以下になる）。その確率は $(1-\varepsilon)^{m}\le e^{-\varepsilon m}$ 以下である。$\varepsilon\ge D_{\mathcal{X}}((-\infty,a^{\ast}])$ なら $L_{D}(h_{\hat a})\le\varepsilon$ が常に成り立つ。無限のクラスでも PAC 学習できる例である。
+:::
+
+::: problem {#stat:prob-pac-agnostic-realizable}
+有限クラス $\mathcal{H}$ と実現可能な $D$ について、\ref{stat:finite-realizable} と \ref{stat:finite-agnostic} が与える標本数を $\abs{\mathcal{H}}=2^{20}$、$\varepsilon=0.01$、$\delta=0.01$ で比べよ。
+:::
+
+::: solution
+実現可能な場合は $\log(2^{20}/0.01)/0.01=(20\log2+\log100)/0.01\approx(13.86+4.61)/0.01\approx1847$ 個である。不可知の評価は $2\log(2^{21}/0.01)/10^{-4}=2\times10^{4}\times(21\log2+\log100)\approx2\times10^{4}\times19.16\approx383{,}000$ 個で、約 200 倍になる。違いは $1/\varepsilon$ と $1/\varepsilon^{2}$ の差から来る。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 0-1 損失である必要は有限クラスの不可知の場合にはなく、値が $[0,1]$ に入る任意の可測な損失で \ref{stat:finite-agnostic} は同じ証明で成り立つ。一点集合が可測であるという仮定はこのページでは使わず、\see{stat:no-free-lunch} で有限の台をもつ分布を扱うときに使う。点ごと可測性は、上限の可測性のためだけの技術的な仮定で、経験過程論では、ホフマン–ヨルゲンセンの外確率・外積分を使って可測性を仮定せずに議論を組み立てる流儀がとられる（A. W. van der Vaart and J. A. Wellner, *Weak Convergence and Empirical Processes*, Springer, 1996 の第 1 部。書誌と目次だけを確認した。2026-12-24）。この系列ではその流儀には立ち入らない。
+
+**変形と一般化.** ラベルが多値の分類や回帰では、損失 $\ell(h(x),y)$ を一般の有界関数にして同じ定義が使える。PAC の定義で $m_{\mathcal{H}}$ の存在だけを問うのが「統計的」な学習可能性で、ヴァリアントの元の定義はさらに算法が多項式時間で動くことを求める（計算論的学習理論）。
+
+**高い視点から.** PAC 学習は「分布に依存しない一様な保証」を求める点で、ミニマックスの考え方に近い。分布という敵がどれほど意地悪でも、クラスの大きさだけで決まる数の例を集めれば勝てる。有限のクラスでは「悪い仮説の数 × 一つが生き残る確率」で済むが、無限のクラスでは数えることができないので、標本の上での「見え方」の数を数える、というのが次の二つのページの考え方である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

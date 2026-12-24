@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>演習：統計的学習理論 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/10-learning-theory/08-exercises.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 演習：統計的学習理論 {#stat:page-learning-exercises keywords="exercises, statistical learning theory, expected risk of ERM for finite classes (log|H| + 1)/m, monotone conjunctions, VC dimension of unions of k intervals is 2k, the sine class has infinite VC dimension, almost sure uniform convergence for VC classes, VC inequality versus Hoeffding for finite classes, finite subsets are not PAC learnable, closure of PAC learnability under finite unions, Rademacher complexity of thresholds, Lipschitz regression loss for bounded linear predictors, feature map of min(s,t), uniform convergence in an RKHS, kernel ridge regression as lambda -> infinity, rate for separable data with the SVM"}
+
+この系列（統計的学習理論）の各ページの内容を使う演習を、ページの順に並べた。各ページの末尾の「問題」はそのページの内容の確認で、ここに集めたのは計算練習、仮定を変えたときの振る舞いを調べるもの、二つ以上のページの道具を組み合わせるものである。難易度は ★（基本）・★★（標準）・★★★（発展）で示す。
+
+## 記法と定義の確認 {#stat:sec-ltx-notation}
+
+::: notation
+- 記号と用語は、各節の見出しの下に示した対応するページの約束に従う。$L_{D}$, $L_{S}$ は真のリスクと経験リスク、$\tau_{\mathcal{H}}$ は成長関数、$\hat{\mathfrak{R}}_{S}$, $\mathfrak{R}_{m}$ は経験ラデマッハー複雑度とラデマッハー複雑度、$\mathcal{H}_{k}$ は正定値カーネル $k$ の再生核ヒルベルト空間である。対数は自然対数。
+- **選択公理**：このページの解答の中では使わない（引用する結果が使う場合は、そのページの注意のとおり）。
+:::
+
+## PAC 学習の枠組み {#stat:sec-ltx-pac}
+
+対応するページ：\ref{stat:page-pac-learning}
+
+::: problem ★★ 標準：有限クラスの ERM の期待リスク {#stat:ex-ltx-expected-risk}
+$\mathcal{H}=\{h_{1},\dots,h_{N}\}$ を有限クラス（$N\ge2$）、$D$ を実現可能な分布とし、$A$ を「経験リスクが最小の $h_{j}$ のうち番号 $j$ が最小のものを返す」ERM の算法とする。$S\mapsto L_{D}(A(S))$ が可測であることを示し、
+$$
+E\bigl[L_{D}(A(S))\bigr]\le\frac{\log N+1}{m}
+$$
+を示せ。
+:::
+
+::: solution
+$\{A(S)=h_{j}\}$ は、$L_{S}(h_{j})\le L_{S}(h_{i})$（すべての $i$）かつ $L_{S}(h_{j})<L_{S}(h_{i})$（$i<j$）という有限個の可測な条件で書けるので可測で、$L_{D}(A(S))=\sum_{j}L_{D}(h_{j})\mathbf{1}\{A(S)=h_{j}\}$ は可測である。\ref{stat:finite-realizable} から、$t\in(0,1)$ について $P(L_{D}(A(S))>t)\le\min(1,Ne^{-tm})$ である。非負の確率変数の期待値の裾の公式（\ref{prb:tail-formula}）と $t_{0}\defeq\log N/m$ から
+$$
+E\bigl[L_{D}(A(S))\bigr]=\int_{0}^{1}P(L_{D}(A(S))>t)\,dt\le t_{0}+\int_{t_{0}}^{\infty}Ne^{-tm}\,dt=\frac{\log N}{m}+\frac1m
+$$
+となる（$Ne^{-t_{0}m}=1$）。高い確率での評価から、期待値の評価が対数の因子を失わずに得られる。
+:::
+
+::: problem ★ 基本：単調な連言の学習 {#stat:ex-ltx-conjunctions}
+$\mathcal{X}=\{0,1\}^{n}$ とし、$J\subseteq\{1,\dots,n\}$ について $h_{J}(x)\defeq\prod_{j\in J}x_{j}$（$J=\varnothing$ なら $1$）とする。$\mathcal{H}=\{h_{J}\}$ について、実現可能な場合に誤差 $0.05$、信頼度 $0.99$ を保証する標本数を $n=100$ で求めよ。さらに「標本の正例 $x$（$y=1$）すべてで $x_{j}=1$ となる $j$ の集合 $\hat J$ をとって $h_{\hat J}$ を返す」算法が ERM であることを示せ。
+:::
+
+::: solution
+$\abs{\mathcal{H}}=2^{n}$ なので、\ref{stat:finite-realizable} から $\lceil(100\log2+\log100)/0.05\rceil=\lceil(69.31+4.61)/0.05\rceil=1479$ 個で十分である。算法について：$D$ が $h_{J^{\ast}}$ で実現されているとすると、ほとんど確実に正例では $x_{j}=1$（$j\in J^{\ast}$）なので $J^{\ast}\subseteq\hat J$ で、$h_{\hat J}\le h_{J^{\ast}}$ である。負例（$y=0$）では $h_{J^{\ast}}(x)=0$ なので $h_{\hat J}(x)=0$ で正しい。正例では $\hat J$ の定義から $h_{\hat J}(x)=1$ で正しい。よって（零集合を除いて）$L_{S}(h_{\hat J})=0$ で ERM である。
+:::
+
+## 成長関数と VC 次元 {#stat:sec-ltx-vc}
+
+対応するページ：\ref{stat:page-vc-dimension}
+
+::: problem ★★★ 発展：正弦関数のクラスの VC 次元 {#stat:ex-ltx-sine}
+$\mathcal{X}=\mathbb{R}$、$\mathcal{H}\defeq\{x\mapsto\mathbf{1}\{\sin(\theta x)>0\}:\theta\in\mathbb{R}\}$ の VC 次元が $\infty$ であることを示せ。（ヒント：$x_{j}=2^{-j}$（$j=1,\dots,m$）とし、ラベル $u_{j}$ に対して $\theta=\pi\bigl(1+\sum_{i=1}^{m}(1-u_{i})2^{i}\bigr)$ とおく。）
+:::
+
+::: solution
+$m$ を任意にとり、ヒントの $x_{j}$, $\theta$ を使う。
+$$
+\frac{\theta x_{j}}{\pi}=2^{-j}+\sum_{i<j}(1-u_{i})2^{i-j}+(1-u_{j})+\sum_{i>j}(1-u_{i})2^{i-j}
+$$
+で、最後の和は偶数の和なので、$\sin(\theta x_{j})=\sin(\pi((1-u_{j})+r_{j}))$、$r_{j}\defeq2^{-j}+\sum_{i<j}(1-u_{i})2^{i-j}$ である。$0<2^{-j}\le r_{j}\le2^{-j}+\sum_{i=1}^{j-1}2^{i-j}=1-2^{-j}<1$ なので、$u_{j}=1$ なら角 $\pi r_{j}\in(0,\pi)$ で $\sin>0$、$u_{j}=0$ なら角 $\pi(1+r_{j})\in(\pi,2\pi)$ で $\sin<0$ である。よって $\{x_{1},\dots,x_{m}\}$ は打ち砕かれ、$m$ は任意なので VC 次元は $\infty$ である。パラメータが一つでも、関数が激しく振動できれば VC 次元は無限になる。
+:::
+
+::: problem ★★ 標準：$k$ 個の区間の和集合 {#stat:ex-ltx-k-intervals}
+$k\ge1$ とし、$\mathbb{R}$ 上の「たかだか $k$ 個の閉区間の和集合の指示関数」全体のクラスの VC 次元が $2k$ であることを示せ。
+:::
+
+::: solution
+$2k$ 個の点 $c_{1}<\dots<c_{2k}$ のラベルを考えると、ラベル $1$ の点は、ラベル $0$ の点で区切られた「連続する $1$ の塊」に分かれ、塊の数は $k$ 以下である（$1$ の塊どうしの間に $0$ が必要なので、塊が $k+1$ 個なら点は $2k+1$ 個以上要る）。各塊の最小点と最大点を端点とする区間をとれば、そのラベルが実現される（$1$ がなければ空の和集合）。よって $2k$ 点は打ち砕かれる。$2k+1$ 個の点 $c_{1}<\dots<c_{2k+1}$ に $1,0,1,0,\dots,1$ と付けると、$1$ の点が $k+1$ 個あり、隣り合う二つの $1$ の点を同じ区間が含めば間の $0$ の点も含むので、$k+1$ 個の $1$ の点は相異なる区間に入る必要があり、実現できない。$2k+1$ 点のどんな集合もこのラベルで打ち砕かれないので、VC 次元は $2k$ である。
+:::
+
+## 一様収束と VC の不等式 {#stat:sec-ltx-vci}
+
+対応するページ：\ref{stat:page-vc-inequality}
+
+::: problem ★★ 標準：VC クラスの強一様大数の法則 {#stat:ex-ltx-strong-uniform}
+$\mathcal{G}$ を $\{0,1\}$ 値可測関数の点ごと可測なクラスで VC 次元が有限なものとし、$w_{1},w_{2},\dots$ を $P$ に従う i.i.d. 列、$S_{m}\defeq(w_{1},\dots,w_{m})$ とする。$\sup_{g\in\mathcal{G}}\abs{P_{S_{m}}g-Pg}\to0$（a.s.）を示せ。
+:::
+
+::: solution
+VC 次元を $d$ とすると（$d=0$ なら $\mathcal{G}$ は一つの関数で、大数の強法則による）、\ref{stat:vc-inequality} と \ref{stat:sauer-polynomial.1} から、$2m\ge d$ で $P(\sup_{g}\abs{P_{S_{m}}g-Pg}>\varepsilon)\le4(2em/d)^{d}e^{-m\varepsilon^{2}/8}$ である。右辺は $m$ について和が有限なので、ボレル–カンテリの補題（\ref{prb:borel-cantelli}）から、ほとんど確実に有限個の $m$ を除いて $\sup_{g}\abs{\cdot}\le\varepsilon$ である。$\varepsilon=1/q$（$q=1,2,\dots$）の可算個の事象の共通部分をとれば結論が従う。経験分布関数のグリヴェンコ–カンテリの定理はこの特別な場合である。
+:::
+
+::: problem ★ 基本：有限クラスでの二つの評価の比較 {#stat:ex-ltx-compare-finite}
+有限クラス $\mathcal{H}$ について、VC の不等式から $D^{m}(\sup_{h}\abs{L_{S}(h)-L_{D}(h)}>\varepsilon)\le4\abs{\mathcal{H}}e^{-m\varepsilon^{2}/8}$ が従うことを示し、\ref{stat:finite-agnostic} の評価と比べよ。
+:::
+
+::: solution
+どの $C$ についても $\abs{\mathcal{H}_{C}}\le\abs{\mathcal{H}}$ なので $\tau_{\mathcal{H}}(2m)\le\abs{\mathcal{H}}$ で、損失クラスの成長関数も $\abs{\mathcal{H}}$ 以下である（\ref{stat:loss-class-growth}）。\ref{stat:vc-inequality} に代入すればよい。\ref{stat:finite-agnostic} の $2\abs{\mathcal{H}}e^{-2m\varepsilon^{2}}$ と比べると、指数の定数が $16$ 倍悪い。対称化の二つの段（$\varepsilon$ を $\varepsilon/2$ にする段と、入れ替えでヘフディングの範囲が 2 倍になる段）で失った分である。
+:::
+
+## PAC 学習の基本定理 {#stat:sec-ltx-ftp}
+
+対応するページ：\ref{stat:page-fundamental-theorem-pac}
+
+::: problem ★ 基本：有限集合の指示関数のクラス {#stat:ex-ltx-finite-sets}
+$\mathcal{H}$ を $\mathbb{R}$ の有限部分集合の指示関数全体とする。$\mathcal{H}$ は PAC 学習可能でないことを示せ。\ref{stat:page-pac-learning} の「丸暗記」の例との関係を述べよ。
+:::
+
+::: solution
+任意の有限集合 $C$ について、その部分集合 $T$ の指示関数が $T$ のラベルを実現するので、$C$ は打ち砕かれ、VC 次元は $\infty$ である。\ref{stat:infinite-vc-not-learnable} から PAC 学習可能でない。丸暗記の例では、定数 $1$ をクラスに加えていたので、その分布に対して別の ERM が成功しえた。このクラスでは、$x$ の分布が連続で $y=1$ の分布に対して、クラスのどの仮説も真のリスク $1$ をもち、そもそも実現可能でない。基本定理が述べるのは、実現可能な分布のすべてで一様に成功する算法がないことで、ノーフリーランチ定理の証明では $2m$ 点の上の一様分布という「有限集合で実現可能な」分布が使われる。
+:::
+
+::: problem ★★ 標準：PAC 学習可能性と有限和 {#stat:ex-ltx-union-learnable}
+$\mathcal{H}_{1},\mathcal{H}_{2}$ を点ごと可測な PAC 学習可能な仮説クラスとする。$\mathcal{H}_{1}\cup\mathcal{H}_{2}$ も PAC 学習可能（さらに不可知 PAC 学習可能）であることを示せ。
+:::
+
+::: solution
+基本定理（\ref{stat:fundamental-theorem-pac}）から $d_{i}\defeq\operatorname{VCdim}(\mathcal{H}_{i})<\infty$ である。$d\defeq\max(d_{1},d_{2},1)$ とすると、\ref{stat:prob-vcd-union} の議論（成長関数の和と \ref{stat:sauer-shelah}）から $\operatorname{VCdim}(\mathcal{H}_{1}\cup\mathcal{H}_{2})\le2d+1<\infty$ である（問題の解は VC 次元が $d$ 以下の二つのクラスで同様に成り立つ）。可算部分集合の和をとれば $\mathcal{H}_{1}\cup\mathcal{H}_{2}$ も点ごと可測なので、基本定理の 6 ⇒ 3, 4 から結論が従う。
+:::
+
+## ラデマッハー複雑度 {#stat:sec-ltx-rad}
+
+対応するページ：\ref{stat:page-rademacher}
+
+::: problem ★ 基本：閾値のクラスのラデマッハー複雑度 {#stat:ex-ltx-rad-threshold}
+$\mathbb{R}$ 上の閾値のクラス $\mathcal{G}=\{\mathbf{1}_{(-\infty,t]}:t\in\mathbb{R}\}$ について $\hat{\mathfrak{R}}_{S}(\mathcal{G})\le\sqrt{2\log(m+1)/m}$ を示し、これから確率 $1-\delta$ 以上で $\sup_{t}(F(t)-F_{m}(t))\le2\sqrt{2\log(m+1)/m}+\sqrt{\log(1/\delta)/(2m)}$ が成り立つことを導け（$F_{m}$ は経験分布関数）。
+:::
+
+::: solution
+成長関数は $m+1$ 以下なので（\ref{stat:vc-examples.1}）、\ref{stat:rademacher-vc.1} から前半が従う。$\mathcal{G}$ は点ごと可測で値は $[0,1]$、$P\mathbf{1}_{(-\infty,t]}=F(t)$、$P_{S}\mathbf{1}_{(-\infty,t]}=F_{m}(t)$ なので、\ref{stat:rademacher-generalization.1} に $\mathfrak{R}_{m}(\mathcal{G})\le\sqrt{2\log(m+1)/m}$ を代入すればよい。
+:::
+
+::: problem ★★ 標準：線形回帰の絶対損失 {#stat:ex-ltx-absolute-loss}
+$\mathcal{X}=\{x\in\mathbb{R}^{n}:\abs x\le R\}$、$\mathcal{Y}=[-BR,BR]$ とし、$D$ を $\mathcal{X}\times\mathcal{Y}$ 上の確率測度とする。確率 $1-\delta$ 以上で、$\abs w\le B$ となるすべての $w$ について
+$$
+E_{D}\abs{\langle w,x\rangle-y}\le\frac1m\sum_{i}\abs{\langle w,x_{i}\rangle-y_{i}}+2BR\Bigl(\frac1{\sqrt m}+\sqrt{\frac{\log(1/\delta)}{2m}}\Bigr)
+$$
+が成り立つことを示せ。
+:::
+
+::: solution
+損失 $\ell_{w}(x,y)\defeq\abs{\langle w,x\rangle-y}/(2BR)$ は $[0,1]$ に値をとる。$\abs w\le B$ の有理点の全体で点ごとに近似できるので（$\ell_{w}$ は $w$ について連続）、クラス $\{\ell_{w}\}$ は点ごと可測である。標本を固定すると、$\varphi_{i}(t)\defeq\abs{t-y_{i}}/(2BR)$ は $\frac{1}{2BR}$-リプシッツで、$\{\ell_{w}\}_{S}=\varphi(A)$、$A\defeq\{(\langle w,x_{i}\rangle)_{i}:\abs w\le B\}$ である。\ref{stat:contraction-lemma}と線形関数のクラスの例（\ref{stat:page-rademacher}）から $\hat{\mathfrak{R}}_{S}\le\frac{1}{2BR}\cdot\frac{BR}{\sqrt m}=\frac1{2\sqrt m}$ である。\ref{stat:rademacher-generalization.1} を使い、両辺に $2BR$ を掛ければよい。
+:::
+
+## 再生核ヒルベルト空間 {#stat:sec-ltx-rkhs}
+
+対応するページ：\ref{stat:page-rkhs}
+
+::: problem ★ 基本：最小値カーネルの特徴写像 {#stat:ex-ltx-min-feature}
+$\mathcal{X}=[0,\infty)$ 上の $k(s,t)=\min(s,t)$ が正定値カーネルであることを、特徴写像 $\Phi(s)\defeq\mathbf{1}_{[0,s]}\in L^{2}[0,\infty)$ を使って示せ。
+:::
+
+::: solution
+$\langle\Phi(s),\Phi(t)\rangle_{L^{2}}=\int_{0}^{\infty}\mathbf{1}_{[0,s]}\mathbf{1}_{[0,t]}=\abs{[0,\min(s,t)]}=\min(s,t)$ なので、\ref{stat:feature-map} から正定値である。$L^{2}$ が実ヒルベルト空間であることは \ref{meas:riesz-fischer} による。
+:::
+
+::: problem ★★ 標準：RKHS のノルム収束は一様収束を導く {#stat:ex-ltx-uniform}
+$k$ を $\sup_{x}k(x,x)=R^{2}<\infty$ となる正定値カーネルとする。$\mathcal{H}_{k}$ の元はすべて有界で $\sup_{x}\abs{f(x)}\le R\norm f$ であり、$\mathcal{H}_{k}$ でノルム収束する列は $\mathcal{X}$ 上で一様収束することを示せ。ガウスカーネルの場合に $R$ を求めよ。
+:::
+
+::: solution
+\ref{stat:rkhs-basic.3} から $\abs{f(x)}\le\norm f\sqrt{k(x,x)}\le R\norm f$ である。$f_{n}\to f$ なら $\sup_{x}\abs{f_{n}(x)-f(x)}\le R\norm{f_{n}-f}\to0$ である。ガウスカーネルでは $k(x,x)=e^{0}=1$ なので $R=1$ で、ガウスカーネルの RKHS の元は $\abs f\le\norm f$ をみたす。
+:::
+
+## 表現定理とカーネル法の汎化 {#stat:sec-ltx-kernel}
+
+対応するページ：\ref{stat:page-kernel-methods}
+
+::: problem ★★ 標準：罰則が大きい極限 {#stat:ex-ltx-ridge-large}
+\ref{stat:kernel-ridge} の解 $\hat f_{\lambda}$ について、$\lambda\to\infty$ で $\norm{\hat f_{\lambda}}\to0$ かつ $\lambda m\alpha_{\lambda}\to y$ であることを示し、$\hat f_{\lambda}\approx\frac1{\lambda m}\sum_{i}y_{i}k_{x_{i}}$ の意味を述べよ。
+:::
+
+::: solution
+$\lambda m\alpha_{\lambda}=(I+K/(\lambda m))^{-1}y\to y$ である（逆行列の連続性）。$\norm{\hat f_{\lambda}}^{2}=\alpha_{\lambda}^{\top}K\alpha_{\lambda}=O(\lambda^{-2})\to0$ である。よって $\hat f_{\lambda}=\frac{1}{\lambda m}\sum_{i}(\lambda m\alpha_{\lambda})_{i}k_{x_{i}}$ は、$\frac1{\lambda m}\sum_{i}y_{i}k_{x_{i}}$ との差が $\frac{1}{\lambda m}$ より速く小さくなる。強く罰すると、解は「ラベルで重みをつけた類似度の和」に比例し、カーネル密度推定に似た単純な規則になる。
+:::
+
+::: problem ★★★ 発展：分離可能なデータでの SVM の速さ {#stat:ex-ltx-svm-rate}
+\ref{stat:margin-bound} の仮定のもとで、ある $f_{0}\in\mathcal{H}_{k}$ が $D$-ほとんど確実に $yf_{0}(x)\ge1$ をみたすとする。$\lambda>0$ を固定した SVM の解 $\hat f$ について、確率 $1-\delta$ 以上で
+$$
+D\bigl(y\hat f(x)\le0\bigr)\le\lambda\norm{f_{0}}^{2}+\frac{2R}{\sqrt{\lambda m}}+\sqrt{\frac{\log(1/\delta)}{2m}}
+$$
+を示し、$\lambda$ を最適に選ぶと右辺の最初の二項の和が $3(\norm{f_{0}}R)^{2/3}m^{-1/3}$ になることを示せ。
+:::
+
+::: solution
+ほとんど確実に $y_{i}f_{0}(x_{i})\ge1$ なのでヒンジ損失は $0$ で、$J(\hat f)\le J(f_{0})=\lambda\norm{f_{0}}^{2}$ である。よってヒンジ損失の平均は $\lambda\norm{f_{0}}^{2}$ 以下で、\ref{stat:svm-generalization} から主張の不等式が従う（$\lambda$ はデータによらず固定しているので、系の前提をみたす）。$a\defeq\norm{f_{0}}^{2}$、$b\defeq2R/\sqrt m$ として $\psi(\lambda)\defeq a\lambda+b\lambda^{-1/2}$ を最小にすると、$\psi'(\lambda)=a-\frac b2\lambda^{-3/2}=0$ から $\lambda^{\ast}=(b/(2a))^{2/3}$ で（$\psi$ は凸）、
+$$
+\psi(\lambda^{\ast})=a^{1/3}\Bigl(\frac b2\Bigr)^{2/3}+2^{1/3}a^{1/3}b^{2/3}=3\cdot2^{-2/3}a^{1/3}b^{2/3}
+$$
+である。$b^{2/3}=2^{2/3}R^{2/3}m^{-1/3}$、$a^{1/3}=\norm{f_{0}}^{2/3}$ を代入すると $3(\norm{f_{0}}R)^{2/3}m^{-1/3}$ となる。$\lambda^{\ast}$ は未知の $\norm{f_{0}}$ に依存するので、実際には交差検証などで選ぶ。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

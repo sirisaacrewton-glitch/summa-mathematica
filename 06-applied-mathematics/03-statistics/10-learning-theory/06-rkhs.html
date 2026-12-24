@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>再生核ヒルベルト空間 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/10-learning-theory/06-rkhs.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 再生核ヒルベルト空間 {#stat:page-rkhs keywords="positive definite kernel, Gram matrix, reproducing kernel Hilbert space RKHS, reproducing property f(x) = <f, k(., x)>, bounded evaluation functionals, uniqueness of the reproducing kernel, |f(x)| <= ||f|| sqrt(k(x,x)), Moore-Aronszajn theorem with a direct construction by pointwise limits of Cauchy sequences, feature maps k(x,y) = <Phi(x), Phi(y)>, Schur product theorem, sums products and limits of kernels, polynomial, exponential and Gaussian kernels, RKHS of the linear kernel, RKHS of min(s,t), Aronszajn 1950"}
+
+\ref{stat:page-rademacher} の最後の例で、ノルムが $B$ 以下の線形関数のクラスの複雑度が、次元によらず $BR/\sqrt m$ で抑えられることを見た。線形の予測は表現力が乏しいが、データ $x$ を高次元（無限次元でもよい）の特徴空間に写してから線形の予測をすれば、表現力と次元によらない汎化の評価を両立できる。その計算を可能にするのが**正定値カーネル**と**再生核ヒルベルト空間**（RKHS）である。このページでは、RKHS の定義と基本性質を述べ、どの正定値カーネルにもそれを再生核とする RKHS がただ一つ存在するという**ムーア–アロンシャインの定理**を、抽象的な完備化を使わずに、関数の空間として直接構成して証明する。最後に、カーネルを作る操作（和・積・極限）と、多項式カーネル・ガウスカーネルの正定値性を示す。
+
+## 記法と定義の確認 {#stat:sec-rkh-notation}
+
+::: notation
+- 内積・ヒルベルト空間・コーシー–シュワルツの不等式は \ref{fa:inner-product}, \ref{fa:cauchy-schwarz}、直交分解は \ref{fa:orthogonal-decomposition}、ヒルベルト空間の上の有界線形汎関数の表示は \ref{fa:riesz-representation} を使う。スカラーはすべて実数とする。
+- 実対称行列の対角化は \ref{lin:spectral-theorem.3} を使う。
+- $\mathcal{X}$ は任意の空でない集合で、位相も可測構造も使わない。$\mathbb{R}^{\mathcal{X}}$ は $\mathcal{X}$ 上の実数値関数全体のなすベクトル空間（演算は各点ごと）である。$x\in\mathcal{X}$ について関数 $k(\cdot,x)$ を $k_{x}$ と書く。
+- 体系は $\ZFC$。**選択公理**：ムーア–アロンシャインの定理の Step 6（完備性）で、可算個の点列の近似列を一つずつ選ぶのに可算選択公理を使う。そのほかでは使わない。
+:::
+
+## 正定値カーネルと RKHS {#stat:sec-rkh-definitions}
+
+::: definition 正定値カーネル {#stat:positive-definite-kernel keywords="positive definite (positive semidefinite) kernel: symmetric k : X x X -> R with sum_{i,j} c_i c_j k(x_i, x_j) >= 0 for all finite families; Gram matrix (k(x_i, x_j))_{ij} is positive semidefinite" index="正定値カーネル|せいていちかーねる, 正定値核|せいていちかく, グラム行列（カーネル）|ぐらむぎょうれつかーねる" refname="正定値カーネル"}
+関数 $k\colon\mathcal{X}\times\mathcal{X}\to\mathbb{R}$ が**正定値カーネル**であるとは、$k(x,y)=k(y,x)$ がすべての $x,y$ で成り立ち、すべての $n\ge1$、$x_{1},\dots,x_{n}\in\mathcal{X}$、$c\in\mathbb{R}^{n}$ について
+$$
+\sum_{i,j=1}^{n}c_{i}c_{j}k(x_{i},x_{j})\ge0
+$$
+となることをいう。行列 $K=(k(x_{i},x_{j}))_{i,j}$ を点 $x_{1},\dots,x_{n}$ の**グラム行列**という。
+:::
+
+::: intuition
+どんな有限個の点をとっても、それらの間の「似ている度合い」を並べた表（グラム行列）が半正定値になる、という条件である。「正定値」と呼ぶが、等号を許す半正定値の条件であることに注意する（学習理論の慣習に従った）。
+:::
+
+::: definition 再生核ヒルベルト空間 {#stat:rkhs keywords="reproducing kernel Hilbert space: a Hilbert space H of real functions on X (pointwise operations) with a function k on X x X such that k(., x) is in H and f(x) = <f, k(., x)> for all f in H and x in X (reproducing property); k is called the reproducing kernel" index="再生核ヒルベルト空間|さいせいかくひるべるとくうかん, RKHS|あーるけーえいちえす, 再生核|さいせいかく, 再生性|さいせいせい" refname="再生核ヒルベルト空間"}
+$\mathbb{R}^{\mathcal{X}}$ の部分空間 $\mathcal{H}$ に内積が入ってヒルベルト空間になっているとする。関数 $k\colon\mathcal{X}\times\mathcal{X}\to\mathbb{R}$ が次の二つをみたすとき、$k$ を $\mathcal{H}$ の**再生核**、$\mathcal{H}$ を**再生核ヒルベルト空間**（RKHS）という。
+1. すべての $x\in\mathcal{X}$ で $k_{x}=k(\cdot,x)\in\mathcal{H}$。
+2. （**再生性**）すべての $f\in\mathcal{H}$、$x\in\mathcal{X}$ で $f(x)=\langle f,k_{x}\rangle$。
+:::
+
+::: intuition
+関数の空間で、各点での値をとる操作が「決まった関数 $k_{x}$ との内積」で書けるものが RKHS である。ノルムが近い関数は各点での値も近い。$L^{2}$ のように「関数」がほとんど至る所でしか決まらない空間は RKHS にならない。
+:::
+
+::: proposition RKHS の基本性質 {#stat:rkhs-basic keywords="a Hilbert space of functions has a reproducing kernel iff all point evaluations are bounded; the reproducing kernel is unique, symmetric and positive definite with k(x,y) = <k_y, k_x>; |f(x)| <= ||f|| sqrt(k(x,x)); norm convergence implies pointwise convergence; the span of {k_x} is dense" index="RKHS の基本性質|あーるけーえいちえすのきほんせいしつ" refname="RKHS の基本性質"}
+$\mathcal{H}\subseteq\mathbb{R}^{\mathcal{X}}$ を、各点ごとの演算についての部分空間でヒルベルト空間であるものとする。
+1. $\mathcal{H}$ が再生核をもつための必要十分条件は、すべての $x$ で評価写像 $\delta_{x}\colon f\mapsto f(x)$ が有界であることである。
+2. 再生核はあればただ一つで、$k(x,y)=\langle k_{y},k_{x}\rangle$ をみたし、正定値カーネルである。
+3. $\abs{f(x)}\le\norm f\sqrt{k(x,x)}$。とくに $\mathcal{H}$ でノルム収束する列は各点で収束する。
+4. $\mathcal{H}_{0}\defeq\operatorname{span}\{k_{x}:x\in\mathcal{X}\}$ は $\mathcal{H}$ で稠密である。
+:::
+
+::: proof
+**1.** 再生核 $k$ があれば、コーシー–シュワルツの不等式（\ref{fa:cauchy-schwarz.1}）から $\abs{\delta_{x}f}=\abs{\langle f,k_{x}\rangle}\le\norm f\norm{k_{x}}$ で、$\delta_{x}$ は有界である。逆に各 $\delta_{x}$ が有界なら、\ref{fa:riesz-representation} から $\delta_{x}f=\langle f,g_{x}\rangle$ となる $g_{x}\in\mathcal{H}$ がただ一つあり、$k(y,x)\defeq g_{x}(y)$ とおけば $k_{x}=g_{x}$ で、\ref{stat:rkhs.1}・\ref[2]{stat:rkhs.2} の条件がみたされる。
+
+**2.** 再生性を $f=k_{y}$ に使うと $k(x,y)=k_{y}(x)=\langle k_{y},k_{x}\rangle$ で、実内積は対称なので $k(x,y)=k(y,x)$ である。別の再生核 $k'$ があれば、$k'(y,x)=k'_{x}(y)=\langle k'_{x},k_{y}\rangle$（$k$ の再生性）$=\langle k_{y},k'_{x}\rangle=k_{y}(x)$（$k'$ の再生性）$=k(x,y)=k(y,x)$ である。正定値性は
+$$
+\sum_{i,j}c_{i}c_{j}k(x_{i},x_{j})=\sum_{i,j}c_{i}c_{j}\langle k_{x_{j}},k_{x_{i}}\rangle=\Bigl\lVert\sum_{i}c_{i}k_{x_{i}}\Bigr\rVert^{2}\ge0
+$$
+による。
+
+**3.** $\abs{f(x)}=\abs{\langle f,k_{x}\rangle}\le\norm f\norm{k_{x}}$ で、2 から $\norm{k_{x}}^{2}=\langle k_{x},k_{x}\rangle=k(x,x)$ である。後半は $f_{n}-f$ に使う。
+
+**4.** $M\defeq\overline{\mathcal{H}_{0}}$ とする。$g\in M^{\perp}$ なら $g(x)=\langle g,k_{x}\rangle=0$ がすべての $x$ で成り立つので $g=0$ である。\ref{fa:orthogonal-decomposition.3} から $\overline{\mathcal{H}_{0}}=\mathcal{H}_{0}^{\perp\perp}$ で、$\mathcal{H}_{0}^{\perp}=M^{\perp}=\{0\}$ なので $\overline{\mathcal{H}_{0}}=\{0\}^{\perp}=\mathcal{H}$ である。
+:::
+
+## ムーア–アロンシャインの定理 {#stat:sec-rkh-moore-aronszajn}
+
+::: theorem ムーア–アロンシャインの定理 {#stat:moore-aronszajn keywords="Moore-Aronszajn theorem: every positive definite kernel k on a set X is the reproducing kernel of a unique RKHS H_k; construction: H_0 = span{k_x} with <sum a_i k_{x_i}, sum b_j k_{y_j}> = sum a_i b_j k(x_i, y_j), and H_k = pointwise limits of Cauchy sequences in H_0" index="ムーア–アロンシャインの定理|むーああろんしゃいんのていり" refname="ムーア–アロンシャインの定理"}
+$k$ を集合 $\mathcal{X}$ 上の正定値カーネルとする。$k$ を再生核とする再生核ヒルベルト空間 $\mathcal{H}_{k}\subseteq\mathbb{R}^{\mathcal{X}}$ がただ一つ存在する。さらに $\mathcal{H}_{0}\defeq\operatorname{span}\{k_{x}:x\in\mathcal{X}\}$ は $\mathcal{H}_{k}$ で稠密で、$f=\sum_{i}a_{i}k_{x_{i}}$、$g=\sum_{j}b_{j}k_{y_{j}}$ について $\langle f,g\rangle=\sum_{i,j}a_{i}b_{j}k(x_{i},y_{j})$ である。
+:::
+
+::: intuition
+正定値カーネルを一つ決めると、「$k_{x}$ たちの一次結合」とその極限からなる関数の空間が自然に一つ決まり、そこでは $k$ が内積の役割を果たす。カーネルを選ぶことは、関数の空間とその「なめらかさの尺度」（ノルム）を選ぶことと同じである。
+:::
+
+::: proof
+**Step 1（$\mathcal{H}_{0}$ の内積）.** $f=\sum_{i}a_{i}k_{x_{i}}$、$g=\sum_{j}b_{j}k_{y_{j}}$ について $\langle f,g\rangle_{0}\defeq\sum_{i,j}a_{i}b_{j}k(x_{i},y_{j})$ とおく。【主張：$\langle\cdot,\cdot\rangle_{0}$ は表示によらず定まる内積で、$\langle f,k_{x}\rangle_{0}=f(x)$ をみたす】$k$ の対称性から $\langle f,g\rangle_{0}=\sum_{j}b_{j}f(y_{j})=\sum_{i}a_{i}g(x_{i})$ であり、前者は $g$ の表示に、後者は $f$ の表示に依存するだけなので、値は関数 $f$, $g$ だけで決まる。双線形・対称は定義から、$\langle f,f\rangle_{0}\ge0$ は正定値性から従う。$\langle f,k_{x}\rangle_{0}=f(x)$ は前者の表示で $g=k_{x}$ とすればよい。正値性を示すため、まず半正定値な双線形形式についてのコーシー–シュワルツの不等式 $\langle f,g\rangle_{0}^{2}\le\langle f,f\rangle_{0}\langle g,g\rangle_{0}$ を確かめる：$t\in\mathbb{R}$ について $0\le\langle f+tg,f+tg\rangle_{0}=\langle f,f\rangle_{0}+2t\langle f,g\rangle_{0}+t^{2}\langle g,g\rangle_{0}$ で、$\langle g,g\rangle_{0}>0$ なら判別式から、$\langle g,g\rangle_{0}=0$ なら $t$ の一次式が常に非負であることから $\langle f,g\rangle_{0}=0$ となり、どちらでも成り立つ。これを $g=k_{x}$ に使うと $\abs{f(x)}\le\norm f_{0}\sqrt{k(x,x)}$ なので、$\norm f_{0}=0$ なら $f=0$ である。
+
+**Step 2（鍵となる補題）.** 【主張：$\mathcal{H}_{0}$ のコーシー列 $(f_{n})$ は各点で収束し、各点の極限が $0$ なら $\norm{f_{n}}_{0}\to0$】Step 1 の評価から $\abs{f_{n}(x)-f_{l}(x)}\le\norm{f_{n}-f_{l}}_{0}\sqrt{k(x,x)}$ なので、$(f_{n}(x))$ は実数のコーシー列で収束する。後半：コーシー列は有界なので $\norm{f_{n}}_{0}\le\beta$ とする。$\varepsilon>0$ について、$N$ を $n,l\ge N$ で $\norm{f_{n}-f_{l}}_{0}<\varepsilon$ ととり、$f_{N}=\sum_{i\le p}a_{i}k_{x_{i}}$ と表す。$n\ge N$ なら
+$$
+\norm{f_{n}}_{0}^{2}=\langle f_{n}-f_{N},f_{n}\rangle_{0}+\langle f_{N},f_{n}\rangle_{0}\le\varepsilon\beta+\sum_{i\le p}a_{i}f_{n}(x_{i})
+$$
+で、$n\to\infty$ のとき右辺の和は $0$ に収束する。よって $\limsup_{n}\norm{f_{n}}_{0}^{2}\le\varepsilon\beta$ で、$\varepsilon$ は任意なので $\norm{f_{n}}_{0}\to0$ である。
+
+**Step 3（空間と内積の定義）.** $\mathcal{H}_{k}$ を、$\mathcal{H}_{0}$ のコーシー列の各点の極限として表せる関数 $f\in\mathbb{R}^{\mathcal{X}}$ の全体とする。そのような列を $f$ の**近似列**と呼ぶ。【主張：$\mathcal{H}_{k}$ は $\mathcal{H}_{0}$ を含む部分空間で、近似列 $(f_{n})$, $(g_{n})$ について $\langle f,g\rangle\defeq\lim_{n}\langle f_{n},g_{n}\rangle_{0}$ は近似列の選び方によらない内積である】定数列を考えれば $\mathcal{H}_{0}\subseteq\mathcal{H}_{k}$ で、近似列の和とスカラー倍は和とスカラー倍の近似列なので部分空間である。$\abs{\langle f_{n},g_{n}\rangle_{0}-\langle f_{l},g_{l}\rangle_{0}}\le\norm{f_{n}-f_{l}}_{0}\norm{g_{n}}_{0}+\norm{f_{l}}_{0}\norm{g_{n}-g_{l}}_{0}$ からこの数列はコーシー列で収束する。$(f_{n}')$ も $f$ の近似列なら、$(f_{n}-f_{n}')$ は各点で $0$ に収束するコーシー列なので Step 2 から $\norm{f_{n}-f_{n}'}_{0}\to0$ で、極限は等しい（$g$ についても同様）。双線形・対称・非負は $\langle\cdot,\cdot\rangle_{0}$ から極限で受け継がれる。$\langle f,f\rangle=0$ なら $\norm{f_{n}}_{0}\to0$ で、$\abs{f(x)}=\lim\abs{f_{n}(x)}\le\lim\norm{f_{n}}_{0}\sqrt{k(x,x)}=0$ なので $f=0$ である。$\mathcal{H}_{0}$ の上では定数列により $\langle\cdot,\cdot\rangle_{0}$ と一致する。
+
+**Step 4（近似列はノルムで収束する）.** 【主張：$(f_{n})$ が $f$ の近似列なら $\norm{f-f_{n}}\to0$】$n$ を固定すると $(f_{l}-f_{n})_{l}$ は $f-f_{n}$ の近似列なので、$\norm{f-f_{n}}^{2}=\lim_{l}\norm{f_{l}-f_{n}}_{0}^{2}$ である。$(f_{n})$ はコーシー列なので、$\varepsilon>0$ について十分大きい $n$ でこれは $\varepsilon^{2}$ 以下である。とくに $\mathcal{H}_{0}$ は $\mathcal{H}_{k}$ で稠密である。
+
+**Step 5（再生性）.** 【主張：$f\in\mathcal{H}_{k}$ について $\langle f,k_{x}\rangle=f(x)$】$f$ の近似列 $(f_{n})$ と定数列 $k_{x}$ について、$\langle f,k_{x}\rangle=\lim_{n}\langle f_{n},k_{x}\rangle_{0}=\lim_{n}f_{n}(x)=f(x)$ である。
+
+**Step 6（完備性）.** 【主張：$\mathcal{H}_{k}$ は完備】$(g_{n})$ を $\mathcal{H}_{k}$ のコーシー列とする。Step 4 から、各 $n$ について $\norm{g_{n}-h_{n}}<1/n$ となる $h_{n}\in\mathcal{H}_{0}$ がある（可算選択公理で一つずつ選ぶ）。$(h_{n})$ は $\mathcal{H}_{0}$ のコーシー列で、Step 2 から各点で収束するので、その極限 $g$ は $\mathcal{H}_{k}$ に属し、$(h_{n})$ は $g$ の近似列である。Step 4 から $\norm{g-h_{n}}\to0$ なので $\norm{g-g_{n}}\le\norm{g-h_{n}}+\frac1n\to0$ である。
+
+**Step 7（一意性）.** 【主張：$k$ を再生核とする RKHS $\mathcal{G}$ は $\mathcal{H}_{k}$ に等しく、内積も等しい】$\mathcal{G}$ は $k_{x}$ を含むので $\mathcal{H}_{0}\subseteq\mathcal{G}$ で、\ref{stat:rkhs-basic.2} から $\langle k_{x},k_{y}\rangle_{\mathcal{G}}=k(x,y)$ なので、$\mathcal{H}_{0}$ の上で二つの内積は一致する。$f\in\mathcal{H}_{k}$ の近似列 $(f_{n})$ は $\mathcal{G}$ のコーシー列で、$\mathcal{G}$ の元 $f'$ にノルム収束する。\ref{stat:rkhs-basic.3} から $f_{n}\to f'$（各点）なので $f'=f$ で、$f\in\mathcal{G}$、$\norm f_{\mathcal{G}}=\lim\norm{f_{n}}_{0}=\norm f$ である。逆に $g\in\mathcal{G}$ について、\ref{stat:rkhs-basic.4} から $\mathcal{H}_{0}$ の列 $f_{n}\to g$（$\mathcal{G}$ のノルムで）がとれ、これは $\mathcal{H}_{0}$ のコーシー列で各点で $g$ に収束するので、$g\in\mathcal{H}_{k}$ である。よって $\mathcal{G}=\mathcal{H}_{k}$ でノルムが等しく、内積は双線形性から従う分極等式 $\langle f,g\rangle=\frac14(\norm{f+g}^{2}-\norm{f-g}^{2})$ でノルムから決まるので等しい。
+
+::: hypcheck
+- **$k$ の正定値性**：Step 1 で $\langle\cdot,\cdot\rangle_{0}$ が非負であることに使い、それがコーシー–シュワルツの不等式、ひいては Step 2 の評価の土台になった。
+- **$k$ の対称性**：Step 1 で内積が表示によらないことに使った。
+- **Step 2 の補題**：Step 3 の内積の well-definedness と正値性の鍵で、ここで空間を「関数の空間」として実現できることが保証される。抽象的な完備化では、完備化の元が関数として実現できること（異なる元が異なる関数を与えること）をこの補題で示す必要がある。
+- **選択公理**：Step 6 で可算選択公理を使った。
+:::
+:::
+
+::: example 線形カーネルと最小値カーネル
+1. $\mathcal{X}=\mathbb{R}^{n}$、$k(x,y)=\langle x,y\rangle$ とする。$\mathcal{H}\defeq\{f_{w}:w\in\mathbb{R}^{n}\}$、$f_{w}(x)\defeq\langle w,x\rangle$ に $\langle f_{w},f_{v}\rangle\defeq\langle w,v\rangle$ を入れる（$w\mapsto f_{w}$ は単射なので定まる）。これは $\mathbb{R}^{n}$ と等長なのでヒルベルト空間で、$k_{x}=f_{x}\in\mathcal{H}$、$\langle f_{w},k_{x}\rangle=\langle w,x\rangle=f_{w}(x)$ である。一意性から $\mathcal{H}_{k}=\mathcal{H}$ で、$\norm{f_{w}}=\abs w$ である。
+2. $\mathcal{X}=[0,1]$、$k(s,t)=\min(s,t)$ とする。$\mathcal{H}\defeq\{F_{u}:u\in L^{2}[0,1]\}$、$F_{u}(t)\defeq\int_{0}^{t}u$ に $\langle F_{u},F_{v}\rangle\defeq\int_{0}^{1}uv$ を入れる。$u\mapsto F_{u}$ は単射である：$F_{u}=0$ なら、$E\mapsto\int_{E}u^{+}$ と $E\mapsto\int_{E}u^{-}$ は区間 $[0,t]$ の上で一致する有限測度なので、π 系 $\{[0,t]\}$ が生成するボレル集合族の上で一致し（\ref{meas:measure-uniqueness}）、$u=0$（a.e.）である。よって $\mathcal{H}$ は $L^{2}[0,1]$ と等長で、リース–フィッシャーの定理（\ref{meas:riesz-fischer}）からヒルベルト空間である。$k_{s}=\min(s,\cdot)=F_{\mathbf{1}_{[0,s]}}\in\mathcal{H}$ で、$\langle F_{u},k_{s}\rangle=\int_{0}^{s}u=F_{u}(s)$ である。よって $\mathcal{H}_{k}=\mathcal{H}$ で、ノルムは導関数の $L^{2}$ ノルムである。$\min(s,t)$ はブラウン運動の共分散であり、この空間はブラウン運動のカメロン–マルティン空間と呼ばれる。
+:::
+
+## カーネルの作り方 {#stat:sec-rkh-construction}
+
+::: proposition 特徴写像による特徴づけ {#stat:feature-map keywords="k is a positive definite kernel iff there are a real Hilbert space F and a feature map Phi : X -> F with k(x,y) = <Phi(x), Phi(y)>; canonical feature map Phi(x) = k_x into H_k" index="特徴写像|とくちょうしゃぞう, 特徴空間|とくちょうくうかん" refname="特徴写像による特徴づけ"}
+$k\colon\mathcal{X}\times\mathcal{X}\to\mathbb{R}$ が正定値カーネルであるための必要十分条件は、実ヒルベルト空間 $\mathcal{F}$ と写像 $\Phi\colon\mathcal{X}\to\mathcal{F}$（**特徴写像**）で $k(x,y)=\langle\Phi(x),\Phi(y)\rangle$ となるものがあることである。
+:::
+
+::: proof
+十分性：対称性は内積の対称性から、正定値性は $\sum_{i,j}c_{i}c_{j}\langle\Phi(x_{i}),\Phi(x_{j})\rangle=\norm{\sum_{i}c_{i}\Phi(x_{i})}^{2}\ge0$ から従う。必要性：\ref{stat:moore-aronszajn} の $\mathcal{H}_{k}$ と $\Phi(x)\defeq k_{x}$ をとれば、\ref{stat:rkhs-basic.2} から $\langle k_{x},k_{y}\rangle=k(x,y)$ である。
+:::
+
+::: intuition
+正定値カーネルとは、データを（無限次元かもしれない）特徴空間に写したときの内積のことである。特徴空間を明示しなくても、内積 $k(x,y)$ さえ計算できれば、特徴空間での線形の計算ができる（カーネル法の要点）。
+:::
+
+::: theorem カーネルの演算 {#stat:kernel-closure keywords="sums, nonnegative multiples, products (Schur product theorem), pointwise limits and compositions of positive definite kernels are positive definite; g(x) k(x,y) g(y) is positive definite; polynomial kernels (c + <x,y>)^p, exponential kernel exp(<x,y>/s^2) and Gaussian kernel exp(-|x-y|^2/(2 s^2)) are positive definite" index="カーネルの演算|かーねるのえんざん, シューアの積定理|しゅーあのせきていり, ガウスカーネル|がうすかーねる, 多項式カーネル|たこうしきかーねる" refname="カーネルの演算"}
+$k_{1},k_{2},k,k^{(1)},k^{(2)},\dots$ を $\mathcal{X}$ 上の正定値カーネルとする。
+1. $k_{1}+k_{2}$ と $ck$（$c\ge0$）は正定値カーネルである。
+2. （シューアの積定理）積 $k_{1}k_{2}$ は正定値カーネルである。
+3. 各点の極限 $\lim_{N}k^{(N)}(x,y)$ がすべての $x,y$ で存在すれば、それは正定値カーネルである。
+4. $g\colon\mathcal{X}\to\mathbb{R}$ について $g(x)k(x,y)g(y)$ は正定値カーネルである。集合 $\mathcal{X}'$ と写像 $\psi\colon\mathcal{X}'\to\mathcal{X}$ について $k(\psi(x),\psi(y))$ は $\mathcal{X}'$ 上の正定値カーネルである。
+5. $\mathcal{X}=\mathbb{R}^{n}$、$c\ge0$、$p\ge1$ を整数、$s>0$ とすると、$(c+\langle x,y\rangle)^{p}$、$\exp(\langle x,y\rangle/s^{2})$、**ガウスカーネル** $\exp(-\abs{x-y}^{2}/(2s^{2}))$ は正定値カーネルである。
+:::
+
+::: intuition
+カーネルは足しても、正の数を掛けても、掛け合わせても、極限をとってもカーネルのままである。これを組み合わせると、多項式やガウス関数のような実用的なカーネルが正定値であることが、行列の計算をせずにわかる。
+:::
+
+::: proof
+**Step 1（1・3・4）.** 1 と 3 は、定義の不等式が和・非負の定数倍・極限で保たれることから従う（対称性も同様）。4 の前半は $\sum_{i,j}c_{i}c_{j}g(x_{i})k(x_{i},x_{j})g(x_{j})=\sum_{i,j}(c_{i}g(x_{i}))(c_{j}g(x_{j}))k(x_{i},x_{j})\ge0$、後半は点 $\psi(x_{i})$ に定義を使えばよい。
+
+**Step 2（シューアの積定理）.** 点 $x_{1},\dots,x_{n}$ のグラム行列を $A=(k_{1}(x_{i},x_{j}))$、$B=(k_{2}(x_{i},x_{j}))$ とする。【主張：$c\in\mathbb{R}^{n}$ について $\sum_{i,j}c_{i}c_{j}A_{ij}B_{ij}\ge0$】$A$ は実対称なので、\ref{lin:spectral-theorem.3} から正規直交基底 $q_{1},\dots,q_{n}$ と実数 $\lambda_{1},\dots,\lambda_{n}$ で $A=\sum_{r}\lambda_{r}q_{r}q_{r}^{\top}$ となるものがあり、$\lambda_{r}=q_{r}^{\top}Aq_{r}\ge0$ である。同様に $B=\sum_{s}\mu_{s}p_{s}p_{s}^{\top}$（$\mu_{s}\ge0$）である。成分ごとに書くと $A_{ij}B_{ij}=\sum_{r,s}\lambda_{r}\mu_{s}q_{r,i}q_{r,j}p_{s,i}p_{s,j}$ なので
+$$
+\sum_{i,j}c_{i}c_{j}A_{ij}B_{ij}=\sum_{r,s}\lambda_{r}\mu_{s}\Bigl(\sum_{i}c_{i}q_{r,i}p_{s,i}\Bigr)^{2}\ge0
+$$
+となる。対称性は明らかである。
+
+**Step 3（具体的なカーネル）.** 【主張：5 のカーネルは正定値】$\langle x,y\rangle$ は特徴写像 $\Phi(x)=x$ によるので正定値で（\ref{stat:feature-map}）、定数 $c\ge0$ は $\Phi(x)=\sqrt c\in\mathbb{R}$ による。1 と 2 から $(c+\langle x,y\rangle)^{p}$ は正定値である。$\sum_{p=0}^{N}\frac{\langle x,y\rangle^{p}}{s^{2p}p!}$ は 1・2 から正定値で（$p=0$ の項は定数 $1$）、$N\to\infty$ の極限が $\exp(\langle x,y\rangle/s^{2})$ なので 3 から正定値である。最後に
+$$
+\exp\Bigl(-\frac{\abs{x-y}^{2}}{2s^{2}}\Bigr)=e^{-\abs x^{2}/(2s^{2})}\,\exp\Bigl(\frac{\langle x,y\rangle}{s^{2}}\Bigr)\,e^{-\abs y^{2}/(2s^{2})}
+$$
+なので、4 を $g(x)=e^{-\abs x^{2}/(2s^{2})}$ で使えばよい。
+
+::: hypcheck
+- **固有値が非負であること**：Step 2 で、グラム行列が半正定値であることから $\lambda_{r},\mu_{s}\ge0$ を導くのに使った。符号を変えたカーネル $-k$ との積は一般に正定値でない。
+- **$c\ge0$**：Step 3 で定数カーネルが正定値であることに使った。$c<0$ だと $(c+\langle x,y\rangle)^{p}$ は一般に正定値でない（$p=1$、$x=y=0$ なら $c<0$）。
+:::
+:::
+
+::: remark 歴史 {#stat:rkhs-history}
+再生核の理論は N. Aronszajn, "Theory of reproducing kernels", *Transactions of the American Mathematical Society* 68 (1950), 337–404 で体系化された。ムーア–アロンシャインの定理はこの論文に現れ、アロンシャインはそれを E. H. ムーアに帰している（書誌は出版社の記録で、帰属は二次資料で確認した。本文は読んでいない。2026-12-24）。
+:::
+
+## 問題 {#stat:sec-rkh-problems}
+
+::: problem {#stat:prob-rkh-not-pd}
+$\mathcal{X}=\mathbb{R}$ 上の $k(x,y)=\abs{x-y}$ は正定値カーネルでないことを示せ。
+:::
+
+::: solution
+$x_{1}=0$、$x_{2}=1$ のグラム行列は $\begin{pmatrix}0&1\\1&0\end{pmatrix}$ で、$c=(1,-1)$ について $\sum c_{i}c_{j}k(x_{i},x_{j})=-2<0$ である。距離そのものは「似ている度合い」ではなく、正定値カーネルにならない。
+:::
+
+::: problem {#stat:prob-rkh-finite}
+$\mathcal{X}=\{1,\dots,n\}$ とし、$k$ を正定値カーネル、$K=(k(i,j))$ をそのグラム行列とする。$K$ が可逆なら、$\mathcal{H}_{k}=\mathbb{R}^{n}$（関数を列ベクトルと同一視）で $\langle f,g\rangle=f^{\top}K^{-1}g$ であることを示せ。
+:::
+
+::: solution
+$K$ は正定値（可逆な半正定値行列）なので、$\langle f,g\rangle\defeq f^{\top}K^{-1}g$ は $\mathbb{R}^{n}$ の内積で、有限次元なので完備である（\ref{fa:finite-dim-norms-equivalent.2}）。$k_{j}$ は $K$ の第 $j$ 列 $Ke_{j}$ で、$\langle f,k_{j}\rangle=f^{\top}K^{-1}Ke_{j}=f_{j}=f(j)$ である。一意性（\ref{stat:moore-aronszajn}）から主張が従う。$K$ が可逆でないときは、$\mathcal{H}_{k}$ は $K$ の列空間になる。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** $\mathcal{X}$ には位相も可測構造も要らない。カーネルの連続性や有界性は、後で RKHS の元の連続性・可測性や、汎化の評価の定数（$\sup_{x}k(x,x)$）に使うだけである。
+
+**変形と一般化.** 複素数値のカーネルでは、正定値性を $\sum c_{i}\bar c_{j}k(x_{i},x_{j})\ge0$（すべての複素数 $c$）とし、対称性はエルミート性に替わる。$\mathcal{X}$ がコンパクト距離空間で $k$ が連続なら、マーサーの定理により $k(x,y)=\sum_{j}\lambda_{j}e_{j}(x)e_{j}(y)$ と展開でき、RKHS は $\sum_{j}a_{j}^{2}/\lambda_{j}<\infty$ となる $\sum_{j}a_{j}e_{j}$ の空間になる（ここでは証明しない。ボホナーの定理による平行移動不変なカーネルの特徴づけも同様）。特徴写像 $\Phi$ があるとき、$\mathcal{H}_{k}=\{x\mapsto\langle w,\Phi(x)\rangle:w\in\mathcal{F}\}$ で、ノルムは表すベクトル $w$ のノルムの下限になる。
+
+**高い視点から.** RKHS は「関数の空間でありながら、点の評価が連続」という、関数解析の中では特別な空間である。正定値カーネル、特徴写像、RKHS は同じものの三つの顔で、カーネルは点どうしの類似度、特徴写像は点の座標、RKHS はその座標の上の線形関数の全体である。比喩で言えば、カーネルを選ぶことは「どの関数をなめらかと見なすか」というものさしを選ぶことで、ガウスカーネルの幅 $s$ を小さくすると、ものさしは細かい凹凸まで許すようになる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
