@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ギッティンズ指数 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/05-stopping-bandits/04-gittins-index.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ギッティンズ指数 {#opt:page-gittins-index keywords="discounted multi-armed bandit with Markov arms (Markov bandit processes), arms evolve only when played, Gittins index as the supremum over stopping times of the ratio of expected discounted reward to expected discounted time, retirement (charge) problem G = max(0, r - lambda + beta P G), fair charge, the index as the unique root of the continuation value, prevailing charge (running minimum of the index), Weber's proof of the Gittins index theorem, interleaving of nonincreasing sequences, the index policy is optimal among all history-dependent policies"}
+
+割引のある**多腕バンディット問題**では、$K$ 本の腕（独立に動くマルコフ連鎖）があり、毎回そのうち一本だけを選んで引く。引いた腕は報酬を生んで状態が一歩進み、引かなかった腕は止まったまま動かない。報酬の割引和の期待値を最大にする方策は何か。状態の組を状態とするマルコフ決定過程（\ref{opt:page-discounted-dp}）として解くこともできるが、状態の数は腕ごとの状態の数の積になる。ギッティンズとジョーンズは、各腕の各状態に、その腕だけを見て計算できる一つの数（**ギッティンズ指数**）を定め、毎回指数が最大の腕を引く方策が最適であることを示した。このページでは、指数を「引き続けるか引退するか」の停止問題（\ref{opt:page-infinite-horizon-stopping} の割引のある停止）から定義して性質を調べ、ウェーバーによる「公正な料金」と「有効な料金」を使った証明で、指数方策の最適性を完全に示す。
+
+## 記法と定義の確認 {#opt:sec-gi-notation}
+
+::: notation
+- 有限集合 $S$ 上の実数値関数の全体 $\R^{S}$ に上限ノルム $\norm v\defeq\max_{x}\abs{v(x)}$ を入れる。$S$ 上の確率行列 $P=(p_{xy})$ について $(Pv)(x)\defeq\sum_{y}p_{xy}v(y)$ とおく。不等式 $v\le w$ は各点で読む。
+- マルコフ連鎖とその構成・マルコフ性は \ref{prb:markov-chain}、\ref{prb:markov-construction}。独立な一様乱数の列の存在は \ref{prb:independent-sequence-existence}。不動点の存在には \ref{top:banach-fixed-point} を使う。任意抽出定理は \ref{prb:optional-stopping}。
+- 割引因子 $\beta\in(0,1)$ を固定する。停止時刻は値 $\infty$ も許す。
+- **選択公理**：使わない（すべての対象は有限集合の上の関数か、式で定まる停止時刻と方策である）。腕の連鎖を構成するのに使う独立な一様乱数の存在（\ref{prb:independent-sequence-existence}）は、ルベーグ測度の構成を通じて可算選択公理に依存する。
+:::
+
+## 引退問題とギッティンズ指数 {#opt:sec-gi-index}
+
+この節では腕を一本だけ考える。有限集合 $S$、確率行列 $P$、報酬 $r\colon S\to\R$ の組を**腕**という。
+
+::: definition 引退問題 {#opt:retirement-problem keywords="retirement (charge) problem for one arm: for a charge lambda per play, G_lambda is the unique solution of G = max(0, r - lambda + beta P G); continuation value C_lambda = r - lambda + beta P G_lambda; G_lambda = max(0, C_lambda)" index="引退問題|いんたいもんだい, 料金|りょうきん, 継続価値|けいぞくかち"}
+実数 $\lambda$（一回引くごとに払う**料金**）について、$\R^{S}$ 上の写像 $\Gamma_{\lambda}v\defeq0\vee(r-\lambda+\beta Pv)$ のただ一つの不動点を $G_{\lambda}$ と書き、$C_{\lambda}\defeq r-\lambda+\beta PG_{\lambda}$ を**継続価値**という。したがって $G_{\lambda}=0\vee C_{\lambda}$ である。
+:::
+
+::: intuition
+一回引くたびに料金 $\lambda$ を払って報酬を受け取り、いつでもやめて（引退して）よい賭けを考える。$G_{\lambda}(x)$ は状態 $x$ から最善を尽くした場合の価値で、$C_{\lambda}(x)$ は「少なくとも一回は引き、その後で最善を尽くす」場合の価値である。
+:::
+
+$\abs{0\vee a-0\vee b}\le\abs{a-b}$ と $\norm{Pv-Pw}\le\norm{v-w}$ から $\norm{\Gamma_{\lambda}v-\Gamma_{\lambda}w}\le\beta\norm{v-w}$ で、$\R^{S}$ は完備なので、\ref{top:banach-fixed-point} から不動点はただ一つ存在する。
+
+::: lemma 引退問題の価値の性質 {#opt:retirement-properties keywords="G_lambda >= 0 is nonincreasing in lambda with ||G_lambda - G_mu|| <= |lambda - mu|/(1 - beta); C_lambda(x) - C_mu(x) >= mu - lambda for lambda < mu; C_lambda(x) is continuous, strictly decreasing, tends to plus/minus infinity"}
+$\lambda<\mu$ と $x\in S$ について次が成り立つ。
+1. $0\le G_{\mu}\le G_{\lambda}$ であり、$\norm{G_{\lambda}-G_{\mu}}\le\frac{\mu-\lambda}{1-\beta}$ である。
+2. $\mu-\lambda\le C_{\lambda}(x)-C_{\mu}(x)\le\frac{\mu-\lambda}{1-\beta}$ である。
+3. $\lambda\mapsto C_{\lambda}(x)$ は連続で狭義に減少し、$\lambda\to-\infty$ で $+\infty$、$\lambda\to+\infty$ で $-\infty$ に発散する。
+:::
+
+::: proof
+**1.** $G_{\mu}\ge0$ は定義による。$v\le w$ なら $\Gamma_{\mu}v\le\Gamma_{\mu}w$ で、$\Gamma_{\mu}v\le\Gamma_{\lambda}v$ である。$v_{0}\defeq G_{\lambda}$ から $v_{k+1}\defeq\Gamma_{\mu}v_{k}$ と反復すると、$v_{1}=\Gamma_{\mu}G_{\lambda}\le\Gamma_{\lambda}G_{\lambda}=G_{\lambda}=v_{0}$ で、帰納法から $v_{k+1}\le v_{k}$、とくに $v_{k}\le G_{\lambda}$ である。不動点定理から $v_{k}\to G_{\mu}$ なので $G_{\mu}\le G_{\lambda}$ である。また
+$$
+\norm{G_{\lambda}-G_{\mu}}\le\norm{\Gamma_{\lambda}G_{\lambda}-\Gamma_{\lambda}G_{\mu}}+\norm{\Gamma_{\lambda}G_{\mu}-\Gamma_{\mu}G_{\mu}}\le\beta\norm{G_{\lambda}-G_{\mu}}+(\mu-\lambda)
+$$
+から評価を得る（第 2 項は $\abs{0\vee(a+\mu-\lambda)-0\vee a}\le\mu-\lambda$ による）。
+
+**2.** $C_{\lambda}(x)-C_{\mu}(x)=(\mu-\lambda)+\beta P(G_{\lambda}-G_{\mu})(x)$ で、1 から第 2 項は $0$ 以上 $\frac{\beta(\mu-\lambda)}{1-\beta}$ 以下である。
+
+**3.** 2 から連続で狭義に減少し、$\lambda<0$ なら $C_{\lambda}(x)\ge C_{0}(x)-\lambda$、$\lambda>0$ なら $C_{\lambda}(x)\le C_{0}(x)-\lambda$ である。
+:::
+
+::: definition ギッティンズ指数 {#opt:gittins-index keywords="Gittins index of state x of an arm: nu(x) = sup over stopping times tau >= 1 of E_x[sum_{t < tau} beta^t r(X_t)] / E_x[sum_{t < tau} beta^t], where X is the arm's Markov chain started at x" index="ギッティンズ指数|ぎってぃんずしすう, 動的配分指数|どうてきはいぶんしすう"}
+腕の状態 $x$ から出発するマルコフ連鎖 $(X_{t})_{t\ge0}$（遷移行列 $P$）と、その自然なフィルトレーションの停止時刻で値が $\{1,2,\dots\}\cup\{\infty\}$ に入るもの $\tau$ について、
+$$
+A(\tau)\defeq E\Bigl[\sum_{t<\tau}\beta^{t}r(X_{t})\Bigr],\qquad B(\tau)\defeq E\Bigl[\sum_{t<\tau}\beta^{t}\Bigr]
+$$
+とおく。状態 $x$ の**ギッティンズ指数**を $\nu(x)\defeq\sup_{\tau\ge1}\frac{A(\tau)}{B(\tau)}$ と定める。
+:::
+
+::: intuition
+ある時点まで腕を引き続けたときの「割り引いた報酬の合計」を「割り引いた時間の長さ」で割ったものは、その間の報酬の平均の速さである。指数は、引き続ける期間をうまく選んだときに達成できる最大の平均の速さである。
+:::
+
+和は $\abs{\sum_{t<\tau}\beta^{t}r(X_{t})}\le\frac{\norm r}{1-\beta}$ で絶対収束し、$1\le B(\tau)\le\frac1{1-\beta}$ なので比は定義され、$\abs{\nu(x)}\le\norm r$ である。
+
+::: theorem ギッティンズ指数の特徴づけ {#opt:gittins-characterization keywords="characterization of the Gittins index: for every charge lambda, sup over tau >= 1 of E sum_{t<tau} beta^t (r(X_t) - lambda) equals C_lambda(x), attained at tau = min{t >= 1 : G_lambda(X_t) = 0}; nu(x) is the unique root of lambda -> C_lambda(x) (the fair charge); G_lambda(x) = 0 iff lambda >= nu(x); the supremum defining nu(x) is attained at min{t >= 1 : nu(X_t) <= nu(x)}" index="公正な料金|こうせいなりょうきん, ギッティンズ指数の特徴づけ|ぎってぃんずしすうのとくちょうづけ" refname="ギッティンズ指数の特徴づけ"}
+腕と状態 $x$ を固定する。
+1. 各 $\lambda\in\R$ について、値が $\{1,2,\dots\}\cup\{\infty\}$ の停止時刻 $\tau$ で $A(\tau)-\lambda B(\tau)\le C_{\lambda}(x)$ であり、等号は $\tau_{\lambda}\defeq\min\{t\ge1:G_{\lambda}(X_{t})=0\}$ で成り立つ。
+2. $\nu(x)$ は $\lambda\mapsto C_{\lambda}(x)$ のただ一つの零点である：$C_{\nu(x)}(x)=0$。
+3. $G_{\lambda}(x)=0$ であることは $\lambda\ge\nu(x)$ と同値であり、$C_{\lambda}(x)>0$ であることは $\lambda<\nu(x)$ と同値である。
+4. $\nu(x)$ を定める上限は、$\tau\defeq\min\{t\ge1:\nu(X_{t})\le\nu(x)\}$ で達成される。
+:::
+
+::: intuition
+指数は、一回ごとに払う料金がちょうどいくらなら「少なくとも一回引いてみる」ことが損でも得でもなくなるか、という損益分岐の料金（**公正な料金**）に等しい。料金が指数より安ければ引く価値があり、指数以上なら引退するのが最善である。指数を達成するには、指数が出発点の指数以下に下がるまで引き続ければよい。
+:::
+
+::: proof
+$\mathcal F_{t}\defeq\sigma(X_{0},\dots,X_{t})$ とする。
+
+**Step 1（優マルチンゲール）.** 【主張：$Q_{n}\defeq\sum_{t<n}\beta^{t}(r(X_{t})-\lambda)+\beta^{n}G_{\lambda}(X_{n})$（$n\ge1$）は優マルチンゲールで、$E[Q_{1}]=C_{\lambda}(x)$。】 マルコフ性から $E[G_{\lambda}(X_{n+1})\mid\mathcal F_{n}]=(PG_{\lambda})(X_{n})$ である（\ref{opt:markov-stopping-finite} の証明の Step 1）。よって
+$$
+E[Q_{n+1}-Q_{n}\mid\mathcal F_{n}]=\beta^{n}\bigl(C_{\lambda}(X_{n})-G_{\lambda}(X_{n})\bigr)\le0
+$$
+である（$G_{\lambda}=0\vee C_{\lambda}\ge C_{\lambda}$）。$E[Q_{1}]=r(x)-\lambda+\beta(PG_{\lambda})(x)=C_{\lambda}(x)$ である。
+
+**Step 2（1 の不等式）.** 【主張：$A(\tau)-\lambda B(\tau)\le C_{\lambda}(x)$。】 $N\ge1$ について $1\le\tau\wedge N\le N$ なので、\ref{prb:optional-stopping.2} を劣マルチンゲール $-Q$（時点を $1$ から数える）に使うと $E[Q_{\tau\wedge N}]\le E[Q_{1}]=C_{\lambda}(x)$ である。$G_{\lambda}\ge0$ から $Q_{\tau\wedge N}\ge\sum_{t<\tau\wedge N}\beta^{t}(r(X_{t})-\lambda)$ である。右辺は $N\to\infty$ で $\sum_{t<\tau}\beta^{t}(r(X_{t})-\lambda)$ に収束し、絶対値は $\frac{\norm r+\abs\lambda}{1-\beta}$ 以下なので、優収束定理（\ref{meas:dominated-convergence}）から期待値も収束し、$A(\tau)-\lambda B(\tau)\le C_{\lambda}(x)$ を得る。
+
+**Step 3（1 の等号）.** 【主張：$\tau=\tau_{\lambda}$ で等号。】 $\{\tau_{\lambda}>n\}$（$n\ge1$）の上では $G_{\lambda}(X_{n})>0$ なので $G_{\lambda}(X_{n})=C_{\lambda}(X_{n})$ で、Step 1 の計算から $(Q_{n\wedge\tau_{\lambda}})_{n\ge1}$ はマルチンゲールである（\ref{opt:snell-optimality} の証明の Step 4 と同じ）。よって $E[Q_{\tau_{\lambda}\wedge N}]=C_{\lambda}(x)$ である。$N\to\infty$ のとき、$\tau_{\lambda}<\infty$ の上では $Q_{\tau_{\lambda}\wedge N}$ は $\sum_{t<\tau_{\lambda}}\beta^{t}(r(X_{t})-\lambda)+\beta^{\tau_{\lambda}}G_{\lambda}(X_{\tau_{\lambda}})$ に等しくなり、最後の項は $\tau_{\lambda}$ の定義から $0$ である。$\tau_{\lambda}=\infty$ の上では $\beta^{N}G_{\lambda}(X_{N})\to0$ である。$\abs{Q_{n}}\le\frac{\norm r+\abs\lambda}{1-\beta}+\norm{G_{\lambda}}$ なので、優収束定理から $A(\tau_{\lambda})-\lambda B(\tau_{\lambda})=C_{\lambda}(x)$ である。
+
+**Step 4（2）.** 【主張：$C_{\nu(x)}(x)=0$。】 \ref{opt:retirement-properties.3} から零点 $\lambda^{\ast}$ がただ一つある。1 から、すべての $\tau\ge1$ で $A(\tau)-\lambda^{\ast}B(\tau)\le0$、すなわち $\frac{A(\tau)}{B(\tau)}\le\lambda^{\ast}$ で（$B(\tau)>0$）、$\tau=\tau_{\lambda^{\ast}}$ では等号 $A-\lambda^{\ast}B=0$ が成り立つ。よって上限は $\lambda^{\ast}$ で、$\tau_{\lambda^{\ast}}$ で達成される。すなわち $\nu(x)=\lambda^{\ast}$ である。
+
+**Step 5（3）.** 【主張：3。】 $C_{\lambda}(x)$ は $\lambda$ について狭義に減少し $\lambda=\nu(x)$ で $0$ なので、$C_{\lambda}(x)>0\iff\lambda<\nu(x)$ である。$G_{\lambda}(x)=0\vee C_{\lambda}(x)$ なので $G_{\lambda}(x)=0\iff C_{\lambda}(x)\le0\iff\lambda\ge\nu(x)$ である。
+
+**Step 6（4）.** 【主張：上限の達成。】 Step 4 で上限は $\tau_{\nu(x)}=\min\{t\ge1:G_{\nu(x)}(X_{t})=0\}$ で達成された。3 を状態 $X_{t}$ に使うと $G_{\nu(x)}(X_{t})=0\iff\nu(x)\ge\nu(X_{t})$ なので、これは主張の $\tau$ に等しい。
+
+::: hypcheck
+- **$\beta<1$**：$\Gamma_{\lambda}$ の縮小性と、Step 2・Step 3 の和の絶対収束と $\beta^{N}G_{\lambda}(X_{N})\to0$ に使った。
+- **状態空間の有限性**：$G_{\lambda}$ が有界であることに使った。報酬が有界なら可算な状態空間でも同じ議論が通る。
+- **$\tau\ge1$**：比の分母 $B(\tau)\ge1>0$ と、$E[Q_{1}]=C_{\lambda}(x)$ から出発することに使った。$\tau=0$ を許すと $A=B=0$ で比が定義されない。
+:::
+:::
+
+::: example 決定的な腕 {#opt:gittins-deterministic keywords="Gittins index of a deterministic arm with rewards r_0, r_1, ...: nu = max over T >= 1 of the discounted average of the first T rewards; a constant arm has index equal to its reward; a decreasing reward sequence has index equal to the current reward"}
+報酬が決まった列 $r_{0},r_{1},r_{2},\dots$ で与えられる腕（状態は「何回引いたか」で、遷移は決定的）では、停止時刻は定数 $T\ge1$（または $\infty$）だけなので、
+$$
+\nu=\sup_{1\le T\le\infty}\frac{\sum_{t<T}\beta^{t}r_{t}}{\sum_{t<T}\beta^{t}}
+$$
+である（状態空間は無限になるが、$r_{t}$ が最終的に一定なら有限の状態空間で表せる）。報酬が一定値 $c$ なら $\nu=c$、報酬が単調に減少するなら比は $T=1$ で最大になり $\nu=r_{0}$ である。単調に増加する報酬なら $\nu$ は $r_{0}$ より大きい：最初に小さい報酬を受け取ってでも、その後の大きな報酬に投資する価値が指数に反映される。
+:::
+
+## 多腕バンディットと指数方策 {#opt:sec-gi-bandit}
+
+::: definition 割引のある多腕バンディット {#opt:markov-bandit keywords="discounted multi-armed bandit with K Markov arms (S_j, P_j, r_j) and initial states x_j; independent arm chains X^j(n) on their own clocks; at each time one arm is played, it yields r_j of its current state and advances one step, the others are frozen; history H_t, policies pi_t(H_t), counts N_j(t); value V(pi) = E sum_t beta^t r_{J_t}(X^{J_t}(N_{J_t}(t))); index policy plays the arm of largest Gittins index (smallest label among ties)" index="多腕バンディット問題|たわんばんでぃっともんだい, マルコフ・バンディット|まるこふばんでぃっと, 指数方策|しすうほうさく"}
+$K\ge1$ 本の腕 $(S_{j},P_{j},r_{j})$（$j=1,\dots,K$）と初期状態 $x_{j}\in S_{j}$ を考える。
+1. 一つの確率空間の上に、$X^{j}(0)=x_{j}$ から出発する遷移行列 $P_{j}$ のマルコフ連鎖 $(X^{j}(n))_{n\ge0}$ が $j=1,\dots,K$ についてあり、すべての $m_{j}\ge0$ と $h^{j}_{1},\dots,h^{j}_{m_{j}}\in S_{j}$（$h^{j}_{0}\defeq x_{j}$）について
+$$
+P\Bigl(\bigcap_{j}\{X^{j}(k)=h^{j}_{k},\ k\le m_{j}\}\Bigr)=\prod_{j}\prod_{k=1}^{m_{j}}P_{j}(h^{j}_{k-1},h^{j}_{k})
+$$
+を満たすとする（腕の**独立性**）。$X^{j}(n)$ は腕 $j$ を $n$ 回引いた後の状態である。
+2. **方策**とは写像の列 $\pi=(\pi_{t})_{t\ge0}$ で、$\pi_{t}$ が長さ $t$ の履歴（下の $H_{t}$ の値）に腕の番号を対応させるものをいう。方策 $\pi$ のもとで、$N_{j}(0)\defeq0$、$s_{t}\defeq(X^{1}(N_{1}(t)),\dots,X^{K}(N_{K}(t)))$（時刻 $t$ の各腕の状態）、$H_{0}\defeq(s_{0})$ から帰納的に
+$$
+J_{t}\defeq\pi_{t}(H_{t}),\quad N_{j}(t+1)\defeq N_{j}(t)+\mathbf 1_{\{J_{t}=j\}},\quad H_{t+1}\defeq(H_{t},J_{t},s_{t+1})
+$$
+と定める。$J_{t}$ は時刻 $t$ に引く腕、$N_{j}(t)$ は時刻 $t$ までに腕 $j$ を引いた回数である。
+3. 方策 $\pi$ の**価値**を $V(\pi)\defeq E\bigl[\sum_{t\ge0}\beta^{t}r_{J_{t}}(X^{J_{t}}(N_{J_{t}}(t)))\bigr]$ と定める。
+4. 各腕 $j$ のギッティンズ指数を $\nu_{j}$ とし、$\pi^{\mathrm G}_{t}(H_{t})\defeq\min\{j:\nu_{j}(X^{j}(N_{j}(t)))=\max_{i}\nu_{i}(X^{i}(N_{i}(t)))\}$ で定まる方策 $\pi^{\mathrm G}$ を**指数方策**という。
+:::
+
+::: intuition
+腕は引かれたときだけ一歩進む。だから各腕の状態の列 $X^{j}(0),X^{j}(1),\dots$ は、方策によらず最初から決まった「札の山」のようなもので、方策は、どの山から次の札をめくるかを、それまでにめくった札を見て決める規則である。価値は、めくった順に割り引いた報酬の合計の期待値である。
+:::
+
+1 の確率空間は次のように作れる。\ref{prb:independent-sequence-existence.2} の独立な一様乱数を二重の添字 $U_{j,n}$（$1\le j\le K$、$n\ge1$）で並べ、腕ごとに \ref{prb:markov-construction} の証明の構成 $X^{j}(n)\defeq\varphi_{j}(X^{j}(n-1),U_{j,n})$ を行う。1 の事象は異なる $U_{j,k}$ がそれぞれ決まった区間に入る事象の共通部分なので、独立性から確率は区間の長さの積、すなわち右辺になる。和は $\frac{\norm{r}_{\max}}{1-\beta}$（$\norm r_{\max}\defeq\max_{j}\norm{r_{j}}$）以下で絶対収束するので、$V(\pi)$ は定義される。
+
+::: lemma 履歴の事象 {#opt:history-cylinder keywords="for a policy pi and a value h of H_t, the event {H_t = h} equals the cylinder event that each arm j has shown the states h^j_0, ..., h^j_{n_j(h)} recorded in h; hence, if pi_t(h) = j and n = n_j(h), P(H_t = h, X^j(n+1) = y) = P(H_t = h) P_j(h^j_n, y)" index="履歴の事象|りれきのじしょう"}
+方策 $\pi$ と時刻 $t$ を固定する。$H_{t}$ のとりうる値 $h$ について、$h$ の中で腕 $j$ が引かれた回数を $n_{j}(h)$、$h$ に記録された腕 $j$ の状態の列を $h^{j}_{0},\dots,h^{j}_{n_{j}(h)}$ とする。
+1. $\{H_{t}=h\}=\bigcap_{j}\{X^{j}(k)=h^{j}_{k},\ k\le n_{j}(h)\}$ である。
+2. $j\defeq\pi_{t}(h)$、$n\defeq n_{j}(h)$ とすると、$y\in S_{j}$ について $P(H_{t}=h,\ X^{j}(n+1)=y)=P(H_{t}=h)\,P_{j}(h^{j}_{n},y)$ である。
+:::
+
+::: proof
+**1.** $t$ についての帰納法による。$t=0$ では $H_{0}=(x_{1},\dots,x_{K})$ は定数で、右辺は $\{X^{j}(0)=x_{j}\ (\forall j)\}=\Omega$ である。$t$ で成り立つとし、$H_{t+1}$ の値 $h'=(h,j,s')$ をとる。$\{H_{t}=h\}$ の上では $J_{t}=\pi_{t}(h)$ は定数で、$h'$ が値としてとられるので $j=\pi_{t}(h)$ であり、$s_{t+1}$ は $s_{t}$ の第 $j$ 成分を $X^{j}(n_{j}(h)+1)$ に替えたもの、他の成分は $h$ の最後の状態の組と同じである。よって $\{H_{t+1}=h'\}=\{H_{t}=h\}\cap\{X^{j}(n_{j}(h)+1)=s'_{j}\}$ で、帰納法の仮定から右辺は $h'$ についての主張の事象に等しい（$n_{j}(h')=n_{j}(h)+1$、$h'^{j}$ は $h^{j}$ に $s'_{j}$ を付け加えたもの）。
+
+**2.** 1 から左辺の事象は、腕 $j$ について $X^{j}(0),\dots,X^{j}(n+1)$ を、他の腕 $i$ について $X^{i}(0),\dots,X^{i}(n_{i}(h))$ を指定した事象である。定義の 1 の積の公式で、左辺と $P(H_{t}=h)$ の違いは因子 $P_{j}(h^{j}_{n},y)$ だけである。
+:::
+
+## 有効な料金 {#opt:sec-gi-prevailing}
+
+腕 $j$ について、その腕自身の時計 $n$（引いた回数）で次の量を定める：
+$$
+\bar\lambda_{j}(n)\defeq\min_{0\le m\le n}\nu_{j}(X^{j}(m)),\qquad\Phi_{j}(n)\defeq G^{j}_{\bar\lambda_{j}(n)}(X^{j}(n)),\qquad D_{j}(n)\defeq r_{j}(X^{j}(n))-\bar\lambda_{j}(n).
+$$
+ここで $G^{j}_{\lambda}$、$C^{j}_{\lambda}$ は腕 $j$ の引退問題の価値と継続価値である。$\bar\lambda_{j}(n)$ を腕 $j$ の**有効な料金**という。これらはすべて腕 $j$ の状態の列 $X^{j}(0),\dots,X^{j}(n)$ だけで決まり、方策にはよらない。
+
+::: lemma 有効な料金の恒等式 {#opt:prevailing-charge-identities keywords="prevailing charge bar lambda_j(n) = running minimum of the Gittins index along the arm's own clock; Phi_j(n) = G_{bar lambda_j(n)}(X^j(n)) >= 0 vanishes iff the index equals the prevailing charge; Phi_j(n) = D_j(n) + beta (P_j G_{bar lambda_j(n)})(X^j(n)) and G_{bar lambda_j(n)}(X^j(n+1)) = Phi_j(n+1)" index="有効な料金|ゆうこうなりょうきん, 公正な料金|こうせいなりょうきん"}
+各腕 $j$ と $n\ge0$ について次が（各 $\omega$ で）成り立つ。
+1. $\bar\lambda_{j}(n)$ は $n$ について単調非増加で、$\bar\lambda_{j}(n)\le\nu_{j}(X^{j}(n))$ である。
+2. $\Phi_{j}(n)\ge0$ であり、$\Phi_{j}(n)=0$ であることは $\nu_{j}(X^{j}(n))=\bar\lambda_{j}(n)$ と同値である。とくに $\Phi_{j}(0)=0$ である。
+3. $\Phi_{j}(n)=D_{j}(n)+\beta\bigl(P_{j}G^{j}_{\bar\lambda_{j}(n)}\bigr)(X^{j}(n))$ である。
+4. $G^{j}_{\bar\lambda_{j}(n)}(X^{j}(n+1))=\Phi_{j}(n+1)$ である。
+:::
+
+::: proof
+腕の添字 $j$ を省き、$\lambda\defeq\bar\lambda(n)$、$x\defeq X(n)$ と書く。
+
+**1.** 最小値をとる範囲が $n$ とともに広がるので非増加で、$m=n$ の項から $\lambda\le\nu(x)$ である。
+
+**2.** $\Phi(n)=G_{\lambda}(x)\ge0$ である。\ref{opt:gittins-characterization.3} から $G_{\lambda}(x)=0\iff\lambda\ge\nu(x)$ で、1 と合わせて $\lambda=\nu(x)$ と同値である。$n=0$ では $\bar\lambda(0)=\nu(X(0))$ である。
+
+**3.** $\lambda<\nu(x)$ なら \ref{opt:gittins-characterization.3} から $C_{\lambda}(x)>0$ で $G_{\lambda}(x)=C_{\lambda}(x)$ である。$\lambda=\nu(x)$ なら \ref{opt:gittins-characterization.2} から $C_{\lambda}(x)=0=G_{\lambda}(x)$ である。どちらの場合も $\Phi(n)=C_{\lambda}(x)=r(x)-\lambda+\beta(PG_{\lambda})(x)$ である。
+
+**4.** $y\defeq X(n+1)$ とする。$\nu(y)\ge\lambda$ なら $\bar\lambda(n+1)=\lambda$ で、両辺は $G_{\lambda}(y)$ である。$\nu(y)<\lambda$ なら $\bar\lambda(n+1)=\nu(y)$ で、2 から右辺は $0$、\ref{opt:gittins-characterization.3} から左辺 $G_{\lambda}(y)$ も（$\lambda\ge\nu(y)$ なので）$0$ である。
+:::
+
+::: lemma 有効な料金のもとでの損益 {#opt:prevailing-charge-fairness keywords="for every policy and every arm j, E sum_{t<T} beta^t 1{J_t = j} (r_j - bar lambda_j) = -E[beta^T Phi_j(N_j(T))] - (1 - beta) sum_{t<T} beta^t E[1{J_t != j} Phi_j(N_j(t))] <= 0; the player cannot profit when charged the prevailing charge, and loses nothing if arms are rested only when their index equals the prevailing charge"}
+任意の方策 $\pi$、腕 $j$、$T\ge1$ について
+$$
+E\Bigl[\sum_{t<T}\beta^{t}\mathbf 1_{\{J_{t}=j\}}D_{j}(N_{j}(t))\Bigr]=-E\bigl[\beta^{T}\Phi_{j}(N_{j}(T))\bigr]-(1-\beta)\sum_{t<T}\beta^{t}E\bigl[\mathbf 1_{\{J_{t}\ne j\}}\Phi_{j}(N_{j}(t))\bigr]
+$$
+が成り立つ。とくに左辺は $0$ 以下である。
+:::
+
+::: intuition
+一回引くごとに有効な料金を払う賭けでは、どんな方策でも腕から利益は出せない。損が出るのは、腕の指数が有効な料金より高い（途中まで進んだ有望な段階にある）うちに腕を休ませる場合と、そういう腕を最後まで残す場合だけである。
+:::
+
+::: proof
+**Step 1（望遠鏡和）.** 【主張：$Q_{t}\defeq\beta^{t}\Phi_{j}(N_{j}(t))+\sum_{s<t}\beta^{s}\mathbf 1_{\{J_{s}=j\}}D_{j}(N_{j}(s))$ について $Q_{0}=0$ で、$Q_{t+1}-Q_{t}$ は次の形。】 \ref{opt:prevailing-charge-identities.2} から $Q_{0}=\Phi_{j}(0)=0$ である。$J_{t}\ne j$ なら $N_{j}(t+1)=N_{j}(t)$ で $Q_{t+1}-Q_{t}=-(1-\beta)\beta^{t}\Phi_{j}(N_{j}(t))$ である。$J_{t}=j$、$n\defeq N_{j}(t)$ なら
+$$
+Q_{t+1}-Q_{t}=\beta^{t}\bigl(\beta\Phi_{j}(n+1)-\Phi_{j}(n)+D_{j}(n)\bigr)
+$$
+である。
+
+**Step 2（引いたときの期待値）.** 【主張：$E\bigl[\mathbf 1_{\{J_{t}=j\}}(\beta\Phi_{j}(N_{j}(t)+1)-\Phi_{j}(N_{j}(t))+D_{j}(N_{j}(t)))\bigr]=0$。】 $H_{t}$ は有限個の値しかとらないので、$\pi_{t}(h)=j$ となる値 $h$ ごとに $E[\mathbf 1_{\{H_{t}=h\}}(\cdots)]=0$ を示せばよい。$n\defeq n_{j}(h)$ とし、$h^{j}$ から定まる値 $\lambda\defeq\min_{m\le n}\nu_{j}(h^{j}_{m})$ をとる。\ref{opt:history-cylinder.1} から $\{H_{t}=h\}$ の上では $N_{j}(t)=n$、$\bar\lambda_{j}(n)=\lambda$ で、$\Phi_{j}(n)$ と $D_{j}(n)$ は定数である。\ref{opt:prevailing-charge-identities.4} から $\Phi_{j}(n+1)=G^{j}_{\lambda}(X^{j}(n+1))$ なので、\ref{opt:history-cylinder.2} から
+$$
+E\bigl[\mathbf 1_{\{H_{t}=h\}}\Phi_{j}(n+1)\bigr]=P(H_{t}=h)\,\bigl(P_{j}G^{j}_{\lambda}\bigr)(h^{j}_{n})
+$$
+である。\ref{opt:prevailing-charge-identities.3} から $\Phi_{j}(n)-D_{j}(n)=\beta(P_{j}G^{j}_{\lambda})(h^{j}_{n})$ なので、期待値は $0$ である。
+
+**Step 3（まとめ）.** 【主張：等式。】 Step 1・Step 2 から $E[Q_{T}]=\sum_{t<T}E[Q_{t+1}-Q_{t}]=-(1-\beta)\sum_{t<T}\beta^{t}E[\mathbf 1_{\{J_{t}\ne j\}}\Phi_{j}(N_{j}(t))]$ で、$Q_{T}$ の定義から等式を得る。右辺の各項は $\Phi_{j}\ge0$ から $0$ 以下である。
+
+::: hypcheck
+- **腕の独立性と、引かない腕が動かないこと**：Step 2 で、腕 $j$ の次の状態の条件付き分布が履歴によらず $P_{j}(X^{j}(n),\cdot)$ であること（\ref{opt:history-cylinder.2}）に使った。引かない腕も動く問題（休む腕が動くバンディット）では、この等式の証明は通らない。
+- **方策が履歴だけに依存すること**：\ref{opt:history-cylinder.1} で $\{H_{t}=h\}$ が柱の事象になることに使った。腕の未来の状態を覗く方策は許されない。
+:::
+:::
+
+::: lemma 非増加列の織り合わせ {#opt:interleaving-lemma keywords="interleaving lemma: given K nonincreasing finite sequences, any interleaving c_t has sum_{t<T} beta^t c_t <= sum_{t<T} beta^t c*_t, where c* is a greedy interleaving that always takes the largest available head" index="織り合わせの補題|おりあわせのほだい"}
+$T\ge1$ とし、$j=1,\dots,K$ について非増加な実数列 $a_{j}(0)\ge a_{j}(1)\ge\dots\ge a_{j}(T-1)$ を考える。腕の番号の列 $j_{0},\dots,j_{T-1}$ について $n_{j}(t)\defeq\#\{u<t:j_{u}=j\}$、$c_{t}\defeq a_{j_{t}}(n_{j_{t}}(t))$ とおき、$(c_{t})$ を**織り合わせ**という。すべての $t$ と $i$ で $a_{j_{t}}(n_{j_{t}}(t))\ge a_{i}(n_{i}(t))$ を満たす織り合わせを**貪欲**という。任意の織り合わせ $c$ と貪欲な織り合わせ $c^{\ast}$ について
+$$
+\sum_{t<T}\beta^{t}c_{t}\le\sum_{t<T}\beta^{t}c^{\ast}_{t}
+$$
+である。
+:::
+
+::: proof
+$n_{i}(t)\le t\le T-1$ なので、各時刻の「先頭」$a_{i}(n_{i}(t))$ は定義される。
+
+**Step 1（貪欲な列は非増加）.** 【主張：$c^{\ast}_{t+1}\le c^{\ast}_{t}$、さらに時刻 $t+1$ の先頭はすべて $c^{\ast}_{t}$ 以下。】 時刻 $t$ に選ばれなかった腕の先頭は変わらず、貪欲性から $c^{\ast}_{t}$ 以下である。選ばれた腕の先頭は $a(n+1)\le a(n)=c^{\ast}_{t}$ に替わる（$n+1\le T-1$ のとき）。時刻 $t+1$ の先頭の最大値が $c^{\ast}_{t+1}$ である。
+
+**Step 2（部分和の比較）.** 【主張：$1\le m\le T$ で $S_{m}\defeq\sum_{t<m}c_{t}\le S^{\ast}_{m}\defeq\sum_{t<m}c^{\ast}_{t}$。】 対 $(i,n)$（$n\le T-1$）を項とみなす。最初の $m$ 回に選ばれた項の集合を、貪欲な織り合わせについて $\mathcal G$、もう一方について $\mathcal I$ とする。どちらも $m$ 個の項からなる。$\mathcal G$ の項の値は $c^{\ast}_{0},\dots,c^{\ast}_{m-1}$ で、Step 1 からすべて $c^{\ast}_{m-1}$ 以上である。$\mathcal G$ に入らない項 $(i,n)$ は $n\ge n^{\ast}_{i}(m)$ を満たし、値は $a_{i}(n)\le a_{i}(n^{\ast}_{i}(m))$、すなわち時刻 $m$ の先頭以下で、Step 1 から $c^{\ast}_{m-1}$ 以下である。$\#(\mathcal I\setminus\mathcal G)=\#(\mathcal G\setminus\mathcal I)$ で、前者の各項は後者の各項以下なので、$S_{m}\le S^{\ast}_{m}$ である。
+
+**Step 3（アーベルの総和）.** 【主張：結論。】 和の順序を入れ替えると
+$$
+\sum_{t<T}\beta^{t}c_{t}=\sum_{m=1}^{T}(\beta^{m-1}-\beta^{m})S_{m}+\beta^{T}S_{T}
+$$
+である（$c_{t}$ の係数は $\sum_{m=t+1}^{T}(\beta^{m-1}-\beta^{m})+\beta^{T}=\beta^{t}$）。係数は非負なので、Step 2 から主張を得る。
+:::
+
+::: lemma 指数方策の構造 {#opt:index-policy-structure keywords="under the index policy at most one arm is strictly above its prevailing charge, and that arm is the one played; every resting arm has index equal to its prevailing charge (Phi = 0); the played arm has the largest prevailing charge, so the index policy is a greedy interleaving of the prevailing charge sequences"}
+指数方策 $\pi^{\mathrm G}$ のもとで、すべての $t$ について次が（各 $\omega$ で）成り立つ。
+1. $J_{t}\ne j$ なら $\Phi_{j}(N_{j}(t))=0$ である。
+2. すべての $i$ で $\bar\lambda_{J_{t}}(N_{J_{t}}(t))\ge\bar\lambda_{i}(N_{i}(t))$ である。
+:::
+
+::: proof
+$\nu_{i}(t)\defeq\nu_{i}(X^{i}(N_{i}(t)))$、$\bar\lambda_{i}(t)\defeq\bar\lambda_{i}(N_{i}(t))$ と略記する。次の性質 (I$_{t}$) を $t$ についての帰納法で示す：「$\nu_{i}(t)>\bar\lambda_{i}(t)$ となる腕 $i$ は高々一つで、そのような腕 $k$ があれば、すべての $i\ne k$ で $\bar\lambda_{k}(t)\ge\nu_{i}(t)$ である」。
+
+**Step 1（出発点）.** 【主張：(I$_{0}$)。】 $\bar\lambda_{i}(0)=\nu_{i}(0)$ なので、該当する腕はない。
+
+**Step 2（(I$_{t}$) から 1・2 と (I$_{t+1}$)：全員が料金に一致する場合）.** 【主張：すべての $i$ で $\nu_{i}(t)=\bar\lambda_{i}(t)$ なら、1・2 と (I$_{t+1}$) が成り立つ。】 指数方策は $\nu_{i}(t)$ を最大にする腕 $j\defeq J_{t}$ を選び、これは $\bar\lambda_{i}(t)$ も最大にするので 2 が成り立つ。$\Phi_{i}(N_{i}(t))=0$ がすべての $i$ で成り立つので（\ref{opt:prevailing-charge-identities.2}）1 も成り立つ。時刻 $t+1$ では腕 $j$ だけが変化する。$\nu_{j}(t+1)>\bar\lambda_{j}(t+1)$ となった場合、$\bar\lambda_{j}(t+1)=\bar\lambda_{j}(t)\wedge\nu_{j}(t+1)=\bar\lambda_{j}(t)=\nu_{j}(t)\ge\nu_{i}(t)=\nu_{i}(t+1)$（$i\ne j$）なので (I$_{t+1}$) が成り立つ。そうでなければ全員が料金に一致し、(I$_{t+1}$) は自明である。
+
+**Step 3（一本だけ料金を上回る場合）.** 【主張：$\nu_{k}(t)>\bar\lambda_{k}(t)$ となる腕 $k$ があれば、1・2 と (I$_{t+1}$) が成り立つ。】 (I$_{t}$) から $i\ne k$ では $\nu_{i}(t)=\bar\lambda_{i}(t)\le\bar\lambda_{k}(t)<\nu_{k}(t)$ なので、指数方策は（同点なく）$k$ を選ぶ：$J_{t}=k$ である。休む腕 $i\ne k$ は $\Phi_{i}=0$ なので 1 が成り立ち、$\bar\lambda_{k}(t)\ge\nu_{i}(t)=\bar\lambda_{i}(t)$ なので 2 が成り立つ。時刻 $t+1$ では腕 $k$ だけが変化し、$\nu_{k}(t+1)>\bar\lambda_{k}(t+1)$ なら $\bar\lambda_{k}(t+1)=\bar\lambda_{k}(t)\ge\nu_{i}(t+1)$（$i\ne k$）で (I$_{t+1}$) が成り立つ。そうでなければ全員が料金に一致する。
+
+Step 2・Step 3 で (I$_{t}$) のもとでの場合が尽くされるので、帰納法から主張を得る。
+:::
+
+## ギッティンズの指数定理 {#opt:sec-gi-theorem}
+
+::: theorem ギッティンズの指数定理 {#opt:gittins-index-theorem keywords="Gittins index theorem (Gittins-Jones): in the discounted multi-armed bandit with independent finite-state Markov arms that are frozen when not played, the index policy that always plays an arm of largest Gittins index maximizes the expected total discounted reward among all history-dependent policies; Weber's prevailing charge proof" index="ギッティンズの指数定理|ぎってぃんずのしすうていり, 指数方策の最適性|しすうほうさくのさいてきせい" refname="ギッティンズの指数定理"}
+\ref{opt:markov-bandit} の設定で、任意の方策 $\pi$ について $V(\pi)\le V(\pi^{\mathrm G})$ である。すなわち、毎回ギッティンズ指数が最大の腕を引く方策は最適である。
+:::
+
+::: intuition
+複数の腕を同時に考える必要はない。各腕について、その腕だけを見て「いまの状態の価値の速さ」を指数として計算しておき、毎回指数が一番高い腕を引けばよい。状態の組み合わせが膨大でも、計算は腕ごとに分かれる。
+:::
+
+::: proof
+$\norm r_{\max}\defeq\max_{j}\norm{r_{j}}$、$\Gamma^{\ast}\defeq\max\{\norm{G^{j}_{\lambda}}:j\le K,\ \lambda\in\nu_{j}(S_{j})\}$（有限個の最大値）とおく。$\bar\lambda_{j}(n)$ は $\nu_{j}(S_{j})$ の値をとるので、$0\le\Phi_{j}(n)\le\Gamma^{\ast}$ である。$T\ge1$ について $V_{T}(\pi)\defeq E\bigl[\sum_{t<T}\beta^{t}r_{J_{t}}(X^{J_{t}}(N_{J_{t}}(t)))\bigr]$ とおく。
+
+**Step 1（料金と損益への分解）.** 【主張：$V_{T}(\pi)=\sum_{j}E\bigl[\sum_{t<T}\beta^{t}\mathbf 1_{\{J_{t}=j\}}D_{j}(N_{j}(t))\bigr]+E\bigl[\sum_{t<T}\beta^{t}\bar\lambda_{J_{t}}(N_{J_{t}}(t))\bigr]$。】 $r_{j}(X^{j}(n))=D_{j}(n)+\bar\lambda_{j}(n)$ を $j=J_{t}$、$n=N_{j}(t)$ に使い、$\mathbf 1_{\{J_{t}=j\}}$ で $j$ ごとに分けて和をとる。
+
+**Step 2（任意の方策の上界）.** 【主張：$V_{T}(\pi)\le E\bigl[\sum_{t<T}\beta^{t}c^{\ast}_{t}\bigr]$。ここで $c^{\ast}$ は列 $(\bar\lambda_{j}(n))_{n<T}$（$j=1,\dots,K$）の貪欲な織り合わせの一つ（例えば同点では番号の小さい腕を選ぶもの）。】 \ref{opt:prevailing-charge-fairness} から Step 1 の第 1 項は $0$ 以下である。各 $\omega$ で、$t\mapsto\bar\lambda_{J_{t}}(N_{J_{t}}(t))$（$t<T$）は非増加列 $(\bar\lambda_{j}(n))_{n<T}$（\ref{opt:prevailing-charge-identities.1}）の織り合わせなので、\ref{opt:interleaving-lemma} から第 2 項の中身は $\sum_{t<T}\beta^{t}c^{\ast}_{t}$ 以下である。$c^{\ast}$ は腕の連鎖 $X^{j}(0),\dots,X^{j}(T-1)$ だけで決まり、方策 $\pi$ によらない。
+
+**Step 3（指数方策の値）.** 【主張：$V_{T}(\pi^{\mathrm G})\ge E\bigl[\sum_{t<T}\beta^{t}c^{\ast}_{t}\bigr]-K\beta^{T}\Gamma^{\ast}$。】 指数方策では \ref{opt:index-policy-structure.1} から $\mathbf 1_{\{J_{t}\ne j\}}\Phi_{j}(N_{j}(t))=0$ なので、\ref{opt:prevailing-charge-fairness} の等式から第 1 項の各 $j$ の項は $-E[\beta^{T}\Phi_{j}(N_{j}(T))]\ge-\beta^{T}\Gamma^{\ast}$ である。\ref{opt:index-policy-structure.2} から、各 $\omega$ で $t\mapsto\bar\lambda_{J_{t}}(N_{J_{t}}(t))$ は貪欲な織り合わせである。貪欲な織り合わせどうしでは、\ref{opt:interleaving-lemma} を両方向に使って $\sum_{t<T}\beta^{t}c_{t}$ が等しいので、第 2 項は $E[\sum_{t<T}\beta^{t}c^{\ast}_{t}]$ に等しい。
+
+**Step 4（極限）.** 【主張：$V(\pi)\le V(\pi^{\mathrm G})$。】 Step 2・Step 3 から $V_{T}(\pi)\le V_{T}(\pi^{\mathrm G})+K\beta^{T}\Gamma^{\ast}$ である。どの方策についても $\abs{V(\pi)-V_{T}(\pi)}\le\frac{\beta^{T}\norm r_{\max}}{1-\beta}$ なので（優収束定理で和と期待値を交換）、$T\to\infty$ として主張を得る。
+
+::: hypcheck
+- **引かない腕が止まっていること**：$\bar\lambda_{j}$・$\Phi_{j}$ が腕自身の時計だけで決まり方策によらないこと（Step 2 の織り合わせの比較）と、\ref{opt:prevailing-charge-fairness} に使った。
+- **腕の独立性**：\ref{opt:history-cylinder.2} を通じて \ref{opt:prevailing-charge-fairness} に使った。
+- **割引が幾何的で共通であること**：\ref{opt:interleaving-lemma} の重み $\beta^{t}$ が減少することと、引退問題の割引が腕を休ませても変わらない形（休ませた分だけ一様に $\beta$ が掛かる）であることに使った。腕ごとに異なる割引や有限の期間の問題では、この証明はそのままでは通らない。
+- **一回に一本だけ引くこと**：織り合わせの構造に使った。複数本を同時に引く問題では、この証明はそのままでは通らない。
+- **状態空間の有限性**：$\Gamma^{\ast}$ が有限であることと、$H_{t}$ が有限個の値しかとらないこと（\ref{opt:prevailing-charge-fairness} の Step 2）に使った。報酬が有界なら可算な状態空間でも、和を可算和に替えて同じ議論が通る。
+:::
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 方策は決定的で履歴に依存するものとしたが、履歴と独立な乱数を使う方策も、乱数の値を固定するごとに決定的な方策になるので、価値は指数方策の価値を超えないと期待されるが、乱数を条件にした議論はここでは証明しない。同点の扱いは最適性に影響しない（\ref{opt:index-policy-structure} の証明では、同点が起きうるのは全員が料金に一致するときだけで、そのときはどれを選んでも貪欲である）。
+
+**変形と一般化.** 指数の考え方はギッティンズとジョーンズ（J. C. Gittins and D. M. Jones, A dynamic allocation index for the sequential design of experiments, in J. Gani (ed.), *Progress in Statistics*, North-Holland, 1974, 241–266。1972 年の欧州統計学者会議での発表に基づく）による。ホイットル（P. Whittle, Multi-armed bandits and the Gittins index, *J. Roy. Statist. Soc. Ser. B* 42 (1980), 143–149）は、すべての腕に共通の引退の選択肢を加えた問題の価値関数から、指数をラグランジュ乗数として得る証明を与えた。ここでの証明は R. Weber, On the Gittins index for multiarmed bandits, *Ann. Appl. Probab.* 2 (1992), no. 4, 1024–1033 の「公正な料金」と「有効な料金」の考え方に沿っている（書誌はいずれも 2026-12-24 に検索で確認。ウェーバーの論文の本文は未見で、証明の流れは二次資料による要約と照合した）。
+
+**高い視点から.** 指数定理の要点は「札の山」の見方である。各腕は方策によらず決まった札の山で、有効な料金を札に書き込むと、どの山の数字も上から下へ減っていく。減っていく数字の山からいくつかの札を割り引きつきでめくるなら、いつも一番大きい札をめくるのが最善だ、という素朴な事実（織り合わせの補題）が、確率の議論をすべて済ませた後に残る核心である。
+:::
+
+## 問題 {#opt:sec-gi-problems}
+
+::: problem {#opt:prob-gi-two-state}
+状態が $\{a,b\}$ の腕で、$a$ からは確率 $1$ で $b$ に移り、$b$ は吸収的（$b$ から $b$ へ確率 $1$）、報酬は $r(a)=0$、$r(b)=1$ とする。$\nu(b)=1$、$\nu(a)=\beta$ を示せ。
+:::
+
+::: solution
+状態 $b$ からの報酬は常に $1$ なので、どの $\tau\ge1$ でも $A(\tau)=B(\tau)$ で $\nu(b)=1$ である。状態 $a$ からは、$\tau$ は（遷移が決定的なので）定数 $T\ge1$ か $\infty$ で、
+$$
+\frac{A(T)}{B(T)}=\frac{\sum_{t=1}^{T-1}\beta^{t}}{\sum_{t=0}^{T-1}\beta^{t}}=\frac{\beta(1-\beta^{T-1})}{1-\beta^{T}}
+$$
+である。これは $T$ について増加し、$T\to\infty$（$\tau=\infty$）で $\beta$ になる。よって $\nu(a)=\beta$ である。指数は、最初の報酬が $0$ でも、その後に続く報酬 $1$ の価値を割り引いて反映している。
+:::
+
+::: problem {#opt:prob-gi-constant-arm}
+腕 $1$ は常に報酬 $c$ を与える（状態が一つ）とし、腕 $2$ は任意の腕とする。指数方策は「腕 $2$ の指数が $c$ 以上の間は腕 $2$ を引き、指数が $c$ を下回ったら以後ずっと腕 $1$ を引く」方策と同じ価値をもつことを示し、その価値が $\frac{c}{1-\beta}+G^{2}_{c}(x_{2})$ であることを示せ。
+:::
+
+::: solution
+腕 $1$ の指数は $c$ で一定である。指数方策は、腕 $2$ の指数が $c$ より大きい間（同点では番号の小さい腕 $1$ を選ぶので、正確には「$\nu_{2}>c$ の間」）腕 $2$ を引き、$\nu_{2}\le c$ になると腕 $1$ を引く。腕 $1$ を引いても腕 $2$ は動かないので、以後ずっと腕 $1$ を引く。これは腕 $2$ を $\tau\defeq\min\{t\ge0:\nu_{2}(X^{2}(t))\le c\}$ まで引いて引退し、引退後は毎回 $c$ を受け取る方策で、価値は
+$$
+E\Bigl[\sum_{t<\tau}\beta^{t}r_{2}(X^{2}(t))+\sum_{t\ge\tau}\beta^{t}c\Bigr]=\frac{c}{1-\beta}+E\Bigl[\sum_{t<\tau}\beta^{t}(r_{2}(X^{2}(t))-c)\Bigr]
+$$
+である。\ref{opt:gittins-characterization.3} から $\{G^{2}_{c}=0\}=\{\nu_{2}\le c\}$ なので、$\tau$ は引退問題で $G^{2}_{c}=0$ となる最初の時刻である。$\nu_{2}(x_{2})\le c$ なら $\tau=0$ で $G^{2}_{c}(x_{2})=0$ である。$\nu_{2}(x_{2})>c$ なら $\tau=\tau_{c}\ge1$ で、\ref{opt:gittins-characterization.1} から第 2 項は $C^{2}_{c}(x_{2})=G^{2}_{c}(x_{2})$ である。どちらの場合も価値は $\frac{c}{1-\beta}+G^{2}_{c}(x_{2})$ である。
+
+問題文の方策（$\nu_{2}\ge c$ の間は腕 $2$ を引く）も同じ価値をもつ。$\sigma\defeq\min\{t\ge0:\nu_{2}(X^{2}(t))<c\}$ とすると、上と同じくその価値は $\frac{c}{1-\beta}+E\bigl[\sum_{t<\sigma}\beta^{t}(r_{2}(X^{2}(t))-c)\bigr]$ である。$\nu_{2}(x_{2})<c$ なら $\sigma=0$ で、第 2 項は $0=G^{2}_{c}(x_{2})$ である。$\nu_{2}(x_{2})\ge c$ なら $\sigma\ge1$ である。$\nu_{2}(y)>c$ の状態では \ref{opt:gittins-characterization.3} から $G^{2}_{c}(y)=C^{2}_{c}(y)>0$、$\nu_{2}(y)=c$ の状態では \ref{opt:gittins-characterization.2} から $C^{2}_{c}(y)=0=G^{2}_{c}(y)$ なので、$\{\sigma>n\}$ の上では $G^{2}_{c}(X^{2}(n))=C^{2}_{c}(X^{2}(n))$ であり、$\sigma<\infty$ の上では $G^{2}_{c}(X^{2}(\sigma))=0$ である。\ref{opt:gittins-characterization} の証明の Step 3 と同じ議論で、第 2 項は $C^{2}_{c}(x_{2})$ に等しい。これは $\nu_{2}(x_{2})>c$ なら $G^{2}_{c}(x_{2})$、$\nu_{2}(x_{2})=c$ なら $0=G^{2}_{c}(x_{2})$ である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

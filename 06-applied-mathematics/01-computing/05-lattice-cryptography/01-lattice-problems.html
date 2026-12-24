@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>格子問題 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/01-computing/05-lattice-cryptography/01-lattice-problems.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 格子問題 {#acs:page-lattice-problems keywords="lattice problems for post-quantum cryptography: shortest vector problem SVP_gamma, closest vector problem CVP_gamma, shortest independent vectors problem SIVP_gamma, promise problem GapSVP_gamma, search to decision for GapSVP, LLL solves SVP, GapSVP and SIVP within 2^{(n-1)/2}, Goldreich-Micciancio-Safra-Seifert reduction from SVP_gamma to CVP_gamma, Babai's nearest plane algorithm with |t - v| <= 2^{n/2} dist(t, L), NP-hardness of CVP (van Emde Boas 1981) and of SVP under randomized reductions (Ajtai 1998, Micciancio 2001, Khot 2005, Haviv-Regev 2012), GapSVP_{sqrt n} in NP cap coNP (Aharonov-Regev 2005)"}
+
+RSA（\ref{acs:page-rsa-security}）と離散対数（\ref{acs:page-discrete-log}）に基づく暗号は、\ref{acs:page-shor}によって量子計算機では多項式時間で破れる。そこで、量子計算機でも難しいと考えられている問題に安全性の根拠を置く暗号が求められる。その最有力の候補が、格子の短いベクトルや近いベクトルを求める問題である。この系列では、格子問題から出発して、SIS 問題と LWE 問題、それに基づく暗号、環やモジュールの上の変種と NIST の標準、準同型暗号までをたどる。
+
+このページでは、暗号で使う格子問題（最短ベクトル問題 SVP、最近ベクトル問題 CVP、最短独立ベクトル問題 SIVP、その決定版 GapSVP）を定義し、問題どうしの易しい関係と、LLL アルゴリズム（\ref{nt:page-gn-lll}）から得られる指数的な近似を示す。主な定理は二つで、SVP の近似が CVP の近似に帰着されること（ゴールドライヒ–ミッチアンチオ–サフラ–サイフェルト）と、LLL 簡約基底を使うババイの最近平面法が近似比 $2^{n/2}$ で CVP を解くことである。NP 困難性などの計算量の結果は、主張と出典だけを述べる。
+
+## 記法と定義の確認 {#acs:sec-lp-notation}
+
+::: notation
+- 一次独立な $b_{1},\dots,b_{n}\in\mathbb{R}^{m}$ の生成する**階数 $n$ の格子** $\Lambda=\mathcal{L}(B)$ と基底の行列 $B=(b_{1},\dots,b_{n})$、共体積 $\operatorname{covol}(\Lambda)$ は \ref{nt:lattice-subspace}。暗号の文献では共体積を $\det\Lambda$ と書くことが多く、このページでもそう書く。
+- 単位閉球に関する \ref{nt:successive-minima} を $\lambda_{i}(\Lambda)$ と書く。$\lambda_{1}(\Lambda)$ は $0$ でない格子ベクトルの長さの最小値で、その存在は \ref{nt:lattice-finite-bounded}。$\lambda_{n}(\Lambda)$ は、$n$ 本の一次独立な格子ベクトルを長さ $\lambda$ 以下でとれる最小の $\lambda$ である（\ref{nt:successive-minima-attained.1}）。
+- $t\in\mathbb{R}^{m}$ について $\operatorname{dist}(t,\Lambda)\defeq\min\{\lVert t-v\rVert:v\in\Lambda\}$ とおく。最小値は存在する：任意の $v_{0}\in\Lambda$ をとると、$\lVert t-v\rVert\le\lVert t-v_{0}\rVert$ となる $v$ は $\lVert v\rVert\le\lVert t\rVert+\lVert t-v_{0}\rVert$ をみたし、そのような格子点は \ref{nt:lattice-finite-bounded} から有限個である。
+- グラム–シュミットのベクトル $b_{i}^{*}$ と係数 $\mu_{ij}$ は \ref{nt:gram-schmidt-lattice}、その性質は \ref{nt:covolume-gram-schmidt}。\ref{nt:lll-reduced} のパラメータを $\delta$ とし、$\alpha=1/(\delta-\frac14)$ とおく。$\lfloor x\rceil$ は $x$ に最も近い整数（二つあれば小さい方）。
+- 計算量の言葉（多項式時間、多項式時間の還元 \ref{comp:poly-reduction}、NP 困難 \ref{comp:np-complete}、確率的チューリング機械 \ref{comp:probabilistic-tm}）は計算複雑性の系列に従う。格子問題の入力は整数成分の基底の行列（と整数成分の目標ベクトル）で、入力の大きさは成分の 2 進の桁数の和である。
+- **選択公理**：使わない（扱う集合はすべて有限集合か格子で、選ぶものは最小値などで一つに決められる）。
+:::
+
+## 格子問題 {#acs:sec-lp-problems}
+
+::: definition 格子問題 {#acs:lattice-problems keywords="SVP_gamma: find nonzero v in L with |v| <= gamma lambda_1; CVP_gamma: given t find v in L with |t - v| <= gamma dist(t, L); SIVP_gamma: find n linearly independent vectors of length <= gamma lambda_n; GapSVP_gamma: promise problem, YES if lambda_1 <= d, NO if lambda_1 > gamma d; approximation factor gamma(n) >= 1" index="最短ベクトル問題|さいたんべくとるもんだい, 最近ベクトル問題|さいきんべくとるもんだい, 最短独立ベクトル問題|さいたんどくりつべくとるもんだい, 近似比（格子問題）|きんじひこうしもんだい, SVP|えすぶいぴー, CVP|しーぶいぴー, SIVP|えすあいぶいぴー, GapSVP|ぎゃっぷえすぶいぴー" refname="格子問題（SVP・CVP・SIVP・GapSVP）"}
+$\gamma=\gamma(n)\ge1$ を格子の階数 $n$ の関数とする（近似比）。入力は階数 $n$ の格子 $\Lambda$ の基底 $B$ である。
+1. **最短ベクトル問題** $\mathrm{SVP}_{\gamma}$：$v\in\Lambda\setminus\{0\}$ で $\lVert v\rVert\le\gamma\lambda_{1}(\Lambda)$ となるものを求める。
+2. **最近ベクトル問題** $\mathrm{CVP}_{\gamma}$：目標 $t\in\mathbb{R}^{m}$ も与えられ、$v\in\Lambda$ で $\lVert t-v\rVert\le\gamma\operatorname{dist}(t,\Lambda)$ となるものを求める。
+3. **最短独立ベクトル問題** $\mathrm{SIVP}_{\gamma}$：一次独立な $v_{1},\dots,v_{n}\in\Lambda$ で $\max_{i}\lVert v_{i}\rVert\le\gamma\lambda_{n}(\Lambda)$ となるものを求める。
+4. $\mathrm{GapSVP}_{\gamma}$：有理数 $d>0$ も与えられる。$\lambda_{1}(\Lambda)\le d$ なら「はい」、$\lambda_{1}(\Lambda)>\gamma d$ なら「いいえ」と答える。どちらでもない入力では、どちらを答えてもよい。
+
+$\gamma=1$ のときは添字を省き、SVP・CVP と書く。
+:::
+
+::: intuition
+SVP は「格子の中でいちばん短い（またはそれに近い）ベクトルを探せ」、CVP は「与えられた点にいちばん近い（またはそれに近い）格子点を探せ」、SIVP は「方向の違う短いベクトルを次元の数だけそろえよ」という問題である。GapSVP は、最短ベクトルの長さが $d$ 以下か、$d$ の $\gamma$ 倍より長いかという、はっきり分かれた二つの場合だけを見分ける決定問題である。
+:::
+
+::: remark 約束問題 {#acs:promise-problem keywords="a promise problem is a pair of disjoint sets of YES and NO instances; inputs outside their union may be answered arbitrarily; NP-hardness of promise problems is defined via reductions mapping YES to YES and NO to NO"}
+$\mathrm{GapSVP}_{\gamma}$ は、「はい」の入力の集合 $\Pi_{\mathrm{yes}}$ と「いいえ」の入力の集合 $\Pi_{\mathrm{no}}$ の対（互いに交わらないが、和はすべての入力ではない）で、和の外の入力では答えを問わない。このような問題を約束問題という。言語の場合（\ref{comp:poly-reduction}）と同じく、多項式時間で計算でき「はい」を「はい」に、「いいえ」を「いいえ」に移す写像を還元とし、NP 困難も同様に定める。以下で引用する NP 困難性はこの意味である。
+:::
+
+::: proposition 問題どうしの易しい関係と LLL による近似 {#acs:lattice-problems-basic keywords="SVP_gamma solves GapSVP_gamma; LLL with delta = 3/4 gives SVP, GapSVP and SIVP within 2^{(n-1)/2} in polynomial time for integer bases" index="LLL による近似（格子問題）|えるえるえるによるきんじこうしもんだい"}
+1. $\mathrm{SVP}_{\gamma}$ を解く手続き $\mathcal{A}$ があれば、$\mathcal{A}$ を一回呼んで長さを比べるだけで $\mathrm{GapSVP}_{\gamma}$ が解ける。
+2. 整数成分の基底を入力とするとき、$\gamma=2^{(n-1)/2}$ の $\mathrm{SVP}_{\gamma}$・$\mathrm{GapSVP}_{\gamma}$・$\mathrm{SIVP}_{\gamma}$ は多項式時間で解ける。
+:::
+
+::: proof
+**1.** 入力 $(B,d)$ について $v\defeq\mathcal{A}(B)$ を求め、$\lVert v\rVert\le\gamma d$ なら「はい」、そうでなければ「いいえ」と答える。$\lambda_{1}\le d$ のとき、$\lVert v\rVert\le\gamma\lambda_{1}\le\gamma d$ なので「はい」と答える。$\lambda_{1}>\gamma d$ のとき、$v$ は $0$ でない格子ベクトルなので $\lVert v\rVert\ge\lambda_{1}>\gamma d$ で、「いいえ」と答える。長さの 2 乗は整数の計算で比べられる。
+
+**2.** $\delta=\frac34$（$\alpha=2$）で LLL アルゴリズムを実行すると、\ref{nt:lll-polynomial-time} から多項式時間で LLL 簡約基底 $b_{1},\dots,b_{n}$ が得られる。\ref{nt:lll-reduced-bounds.3} から $\lVert b_{1}\rVert\le2^{(n-1)/2}\lambda_{1}$ なので、$b_{1}$ が $\mathrm{SVP}_{\gamma}$ の答えであり、1 から $\mathrm{GapSVP}_{\gamma}$ も解ける。\ref{nt:lll-reduced-bounds.4} から各 $j$ で $\lVert b_{j}\rVert\le2^{(n-1)/2}\lambda_{j}\le2^{(n-1)/2}\lambda_{n}$ なので、$b_{1},\dots,b_{n}$ が $\mathrm{SIVP}_{\gamma}$ の答えである。
+:::
+
+## SVP から CVP への帰着 {#acs:sec-lp-gmss}
+
+::: theorem SVP の近似は CVP の近似に帰着する {#acs:svp-to-cvp keywords="Goldreich-Micciancio-Safra-Seifert 1999: for each i let L_i be generated by b_1, ..., 2 b_i, ..., b_n; a CVP_gamma oracle on (L_i, b_i) returns w_i, and the shortest of b_i - w_i solves SVP_gamma; n oracle calls; a shortest vector has an odd coefficient" index="SVP から CVP への帰着|えすぶいぴーからしーぶいぴーへのきちゃく" refname="SVP から CVP への帰着（GMSS）"}
+基底 $b_{1},\dots,b_{n}$ の格子を $\Lambda$ とし、各 $i$ について $\Lambda_{i}$ を基底 $b_{1},\dots,b_{i-1},2b_{i},b_{i+1},\dots,b_{n}$ の格子とする。$\mathrm{CVP}_{\gamma}$ を解く手続きに $(\Lambda_{i},b_{i})$ を渡して得た $w_{i}\in\Lambda_{i}$（$i=1,\dots,n$）のうち、$\lVert b_{i}-w_{i}\rVert$ が最小のものを $i_{0}$ とする。このとき $v\defeq b_{i_{0}}-w_{i_{0}}$ は $\Lambda$ の $\mathrm{SVP}_{\gamma}$ の答えである。とくに、$\mathrm{SVP}_{\gamma}$ は $\mathrm{CVP}_{\gamma}$ の手続きを $n$ 回呼ぶ多項式時間の手続きに帰着する。
+:::
+
+::: intuition
+最短ベクトルを基底で書くと、係数のどれかは奇数である。その係数に対応する基底ベクトルを 2 倍にした「半分の大きさの部分格子」を考えると、もとの基底ベクトルからその部分格子までの距離は最短ベクトルの長さ以下になる。近い点を探す手続きを $n$ 通りの部分格子に使えば、どれかが最短ベクトルを掘り当てる。
+:::
+
+::: proof
+**Step 1（部分格子の形）.** 【主張：$\Lambda_{i}=\{\sum_{j}a_{j}b_{j}:a_{j}\in\mathbb{Z},\ a_{i}\text{ は偶数}\}$ で、$b_{i}-w$（$w\in\Lambda_{i}$）は $\Lambda$ の $0$ でない元】 $\Lambda_{i}$ の元は $\sum_{j\ne i}a_{j}b_{j}+a'_{i}(2b_{i})$ の形で、$b_{i}$ の係数 $2a'_{i}$ はちょうど偶数全体を動く。$b_{1},\dots,b_{n}$ は一次独立なので係数は一意で、$b_{i}-w$ の $b_{i}$ の係数は $1-(\text{偶数})$、すなわち奇数である。よって $b_{i}-w\ne0$ で、$b_{i}-w\in\Lambda$ である。
+
+**Step 2（奇数の係数）.** 【主張：最短ベクトル $u=\sum_{j}c_{j}b_{j}$ のある係数 $c_{i}$ は奇数】 すべての $c_{j}$ が偶数なら $u/2=\sum_{j}(c_{j}/2)b_{j}$ は $\Lambda$ の $0$ でない元で、$\lVert u/2\rVert<\lVert u\rVert=\lambda_{1}$ となり、$\lambda_{1}$ の最小性に反する。
+
+**Step 3（その $i$ での距離）.** 【主張：$c_{i}$ が奇数の $i$ について $\lVert b_{i}-w_{i}\rVert\le\gamma\lambda_{1}$】 $b_{i}-u$ の $b_{i}$ の係数 $1-c_{i}$ は偶数なので、Step 1 から $b_{i}-u\in\Lambda_{i}$ である。ゆえに $\operatorname{dist}(b_{i},\Lambda_{i})\le\lVert b_{i}-(b_{i}-u)\rVert=\lambda_{1}$ で、$w_{i}$ の性質から $\lVert b_{i}-w_{i}\rVert\le\gamma\operatorname{dist}(b_{i},\Lambda_{i})\le\gamma\lambda_{1}$ である。
+
+**Step 4（結論）.** 【主張：$v$ は $0$ でなく $\lVert v\rVert\le\gamma\lambda_{1}$】 Step 1 から $v=b_{i_{0}}-w_{i_{0}}\in\Lambda\setminus\{0\}$ で、$i_{0}$ の選び方と Step 3 から $\lVert v\rVert\le\lVert b_{i}-w_{i}\rVert\le\gamma\lambda_{1}$ である。$\Lambda_{i}$ の基底は $B$ の一列を 2 倍するだけで作れ、長さの比較は整数の計算なので、手続きの残りは多項式時間である。
+
+::: hypcheck
+- 基底の一次独立性は Step 1 の係数の一意性に使った。
+- $\lambda_{1}$ が最小値として達成されること（\ref{nt:lattice-finite-bounded}）は Step 2 と 3 で使った。
+- 近似比 $\gamma$ は手続きを通じてそのまま保たれる。逆向きの帰着（CVP を SVP に）は、この形では知られていない（\see{acs:sec-lp-evidence}）。
+:::
+:::
+
+## ババイの最近平面法 {#acs:sec-lp-babai}
+
+::: construction ババイの最近平面法 {#acs:babai-nearest-plane keywords="Babai's nearest plane algorithm: given a basis b_1..b_n with Gram-Schmidt vectors and a target t, for j = n down to 1 set c_j = round(<t', b_j^*>/|b_j^*|^2) and t' <- t' - c_j b_j; output v = t - t'" index="ババイの最近平面法|ばばいのさいきんへいめんほう, 最近平面法|さいきんへいめんほう"}
+基底 $b_{1},\dots,b_{n}$ と目標 $t\in\langle b_{1},\dots,b_{n}\rangle_{\mathbb{R}}$ を入力とする。$t^{(n)}\defeq t$ とし、$j=n,n-1,\dots,1$ の順に
+$$
+c_{j}\defeq\Bigl\lfloor\frac{\langle t^{(j)},b_{j}^{*}\rangle}{\lVert b_{j}^{*}\rVert^{2}}\Bigr\rceil,\qquad t^{(j-1)}\defeq t^{(j)}-c_{j}b_{j}
+$$
+と定め、$v\defeq t-t^{(0)}=\sum_{j}c_{j}b_{j}\in\Lambda$ を出力する。
+:::
+
+::: intuition
+格子は、$b_{n}^{*}$ の方向に間隔 $\lVert b_{n}^{*}\rVert$ で並んだ平行な超平面（$b_{1},\dots,b_{n-1}$ の張る空間の平行移動）の上に乗っている。目標にいちばん近い超平面を選び、その超平面の上で一次元低い問題を同じように解く。これを $n$ 回繰り返すのが最近平面法である。
+:::
+
+::: lemma 最近平面法の残差 {#acs:babai-residual keywords="the residual t - v = t^{(0)} has Gram-Schmidt coordinates in [-1/2, 1/2], hence |t - v|^2 <= (1/4) sum |b_j^*|^2; the first step and the rest of the algorithm decouple" index="最近平面法の残差|さいきんへいめんほうのざんさ"}
+\ref{acs:babai-nearest-plane} の記号で、次が成り立つ。
+1. 各 $j$ について $\bigl|\langle t-v,b_{j}^{*}\rangle\bigr|\le\frac12\lVert b_{j}^{*}\rVert^{2}$ である。とくに $\lVert t-v\rVert^{2}\le\frac14\sum_{j}\lVert b_{j}^{*}\rVert^{2}$ である。
+2. $\pi$ を $U\defeq\langle b_{1},\dots,b_{n-1}\rangle_{\mathbb{R}}$ への直交射影とし、$t''\defeq t-c_{n}b_{n}$ とする。基底 $b_{1},\dots,b_{n-1}$ と目標 $\pi(t'')$ で最近平面法を実行した出力を $v'$ とすると、$v=c_{n}b_{n}+v'$ で、$t-v=(t''-\pi(t''))+(\pi(t'')-v')$ は直交する二つのベクトルの和である。
+:::
+
+::: proof
+**1.** $j$ 番目の段で、$t^{(j-1)}$ の $b_{j}^{*}$ 方向の係数 $\langle t^{(j-1)},b_{j}^{*}\rangle/\lVert b_{j}^{*}\rVert^{2}$ は、$\langle b_{j},b_{j}^{*}\rangle=\lVert b_{j}^{*}\rVert^{2}$（\ref{nt:covolume-gram-schmidt.2} と直交性）から $x-c_{j}$（$x$ は丸める前の値）で、丸め方から絶対値が $\frac12$ 以下である。その後の段で引く $b_{i}$（$i<j$）は $\langle b_{1}^{*},\dots,b_{i}^{*}\rangle$ に属し $b_{j}^{*}$ と直交するので、この係数は最後まで変わらない。$t$ は $b_{1}^{*},\dots,b_{n}^{*}$（直交基底）の張る空間にあるので、$t-v=t^{(0)}=\sum_{j}\frac{\langle t^{(0)},b_{j}^{*}\rangle}{\lVert b_{j}^{*}\rVert^{2}}b_{j}^{*}$ で、ピタゴラスの定理から $\lVert t-v\rVert^{2}\le\sum_{j}\frac14\lVert b_{j}^{*}\rVert^{2}$ である。
+
+**2.** $j\le n-1$ の段は $\langle t^{(j)},b_{j}^{*}\rangle$ だけを使う。$b_{j}^{*}\in U$ なので $\langle t^{(j)},b_{j}^{*}\rangle=\langle\pi(t^{(j)}),b_{j}^{*}\rangle$ で、$\pi(t^{(j)})=\pi(t'')-\sum_{j<i\le n-1}c_{i}b_{i}$ である（$b_{i}\in U$）。よって $j\le n-1$ の段の $c_{j}$ は、$(b_{1},\dots,b_{n-1};\pi(t''))$ での実行と同じで、$v'=\sum_{j<n}c_{j}b_{j}$、$v=c_{n}b_{n}+v'$ である。$t-v=t''-v'$ を $(t''-\pi(t''))+(\pi(t'')-v')$ と分けると、前者は $U^{\perp}$、後者は $U$ に属する。
+:::
+
+::: theorem ババイの最近平面法の近似比 {#acs:babai-approximation keywords="Babai 1986: if b_1..b_n is LLL-reduced with delta = 3/4 then the nearest plane output v satisfies |t - v| <= 2^{n/2} dist(t, L); induction on n with the case |t - y| >= |b_n^*|/2 and the case where the closest vector y has the same last coefficient" index="ババイの定理|ばばいのていり" refname="ババイの最近平面法の近似比"}
+$b_{1},\dots,b_{n}$ が $\delta=\frac34$ について LLL 簡約されているとする。このとき、目標 $t\in\langle b_{1},\dots,b_{n}\rangle_{\mathbb{R}}$ に対する最近平面法の出力 $v$ は
+$$
+\lVert t-v\rVert\le2^{n/2}\operatorname{dist}(t,\Lambda)
+$$
+をみたす。LLL アルゴリズムと合わせると、$\mathrm{CVP}_{2^{n/2}}$ を解く手続きになる。
+:::
+
+::: intuition
+LLL 簡約基底では、グラム–シュミットのベクトルの長さが後ろに向かって急には減らない。そのため、最近平面法が最初に選ぶ超平面が誤っているなら、目標はどの格子点からも遠く、残差の評価そのものが近似比 $2^{n/2}$ の保証になる。選んだ超平面が正しいなら、一次元低い問題に帰着する。
+:::
+
+::: proof
+$n$ についての帰納法で $\lVert t-v\rVert^{2}\le2^{n}\lVert t-y\rVert^{2}$（すべての $y\in\Lambda$）を示す。$y\in\Lambda$ を一つ固定し、$y=\sum_{j}y_{j}b_{j}$（$y_{j}\in\mathbb{Z}$）と書く。
+
+**Step 1（$n=1$）.** 【主張：$n=1$ では $v$ は最も近い格子点】 $\Lambda=\mathbb{Z}b_{1}$ で、$t=xb_{1}$ とすると $v=\lfloor x\rceil b_{1}$ であり、$\lVert t-kb_{1}\rVert=|x-k|\lVert b_{1}\rVert$ は $k=\lfloor x\rceil$ で最小になる。よって $\lVert t-v\rVert\le\lVert t-y\rVert\le2^{1/2}\lVert t-y\rVert$ である。
+
+**Step 2（遠い場合）.** 【主張：$\lVert t-y\rVert\ge\frac12\lVert b_{n}^{*}\rVert$ なら $\lVert t-v\rVert^{2}<2^{n}\lVert t-y\rVert^{2}$】 \ref{nt:lll-reduced-bounds.1}（$\alpha=2$）から $\lVert b_{j}^{*}\rVert^{2}\le2^{n-j}\lVert b_{n}^{*}\rVert^{2}$ なので、\ref{acs:babai-residual.1} から
+$$
+\lVert t-v\rVert^{2}\le\frac14\sum_{j=1}^{n}2^{n-j}\lVert b_{n}^{*}\rVert^{2}=\frac{2^{n}-1}{4}\lVert b_{n}^{*}\rVert^{2}\le(2^{n}-1)\lVert t-y\rVert^{2}
+$$
+が成り立つ。
+
+**Step 3（近い場合の最後の係数）.** 【主張：$\lVert t-y\rVert<\frac12\lVert b_{n}^{*}\rVert$ なら $y_{n}=c_{n}$】 $x_{n}\defeq\langle t,b_{n}^{*}\rangle/\lVert b_{n}^{*}\rVert^{2}$ とおく。$\langle y,b_{n}^{*}\rangle=y_{n}\lVert b_{n}^{*}\rVert^{2}$（$b_{j}$ は $j<n$ で $b_{n}^{*}$ と直交）なので、コーシー–シュワルツの不等式から $|x_{n}-y_{n}|\,\lVert b_{n}^{*}\rVert^{2}=|\langle t-y,b_{n}^{*}\rangle|\le\lVert t-y\rVert\lVert b_{n}^{*}\rVert$ で、$|x_{n}-y_{n}|<\frac12$ となる。$c_{n}=\lfloor x_{n}\rceil$ は $|x_{n}-c_{n}|\le\frac12$ をみたすので、$|y_{n}-c_{n}|\le|y_{n}-x_{n}|+|x_{n}-c_{n}|<1$ となり、どちらも整数であることから $y_{n}=c_{n}$ である。
+
+**Step 4（近い場合の帰納）.** 【主張：$\lVert t-y\rVert<\frac12\lVert b_{n}^{*}\rVert$ なら $\lVert t-v\rVert^{2}\le2^{n-1}\lVert t-y\rVert^{2}$】 Step 3 から $y=c_{n}b_{n}+y'$、$y'\defeq\sum_{j<n}y_{j}b_{j}$ である。\ref{acs:babai-residual.2} の記号で、$t-y=(t''-\pi(t''))+(\pi(t'')-y')$ も直交分解である。$b_{1},\dots,b_{n-1}$ は LLL 簡約の条件（\ref{nt:lll-reduced} の二条件は添字 $n$ を含むもの以外は前の部分だけで決まり、グラム–シュミットのベクトルも同じ）をみたすので、帰納法の仮定から $\lVert\pi(t'')-v'\rVert^{2}\le2^{n-1}\lVert\pi(t'')-y'\rVert^{2}$ である。ゆえに
+$$
+\lVert t-v\rVert^{2}=\lVert t''-\pi(t'')\rVert^{2}+\lVert\pi(t'')-v'\rVert^{2}\le2^{n-1}\bigl(\lVert t''-\pi(t'')\rVert^{2}+\lVert\pi(t'')-y'\rVert^{2}\bigr)=2^{n-1}\lVert t-y\rVert^{2}
+$$
+となる。
+
+Step 2 と 4 から、どの $y$ についても $\lVert t-v\rVert^{2}\le2^{n}\lVert t-y\rVert^{2}$ である。$y$ を最も近い格子点にとれば主張を得る。
+
+::: hypcheck
+- LLL 簡約の条件は Step 2（グラム–シュミットのベクトルの長さの比）と Step 4（前の部分も簡約されていること）で使った。一般の $\delta$ では、同じ議論で $\lVert t-v\rVert^{2}\le\alpha^{n}\lVert t-y\rVert^{2}$ の形の評価が得られる（Step 2 の和が $\sum_{j}\alpha^{n-j}$ に変わる）。
+- 目標が $\Lambda$ の張る空間にあることは \ref{acs:babai-residual.1} の展開に使った。空間の外の目標は、その空間への射影に置き換えればよい（射影の差はどの格子点についても同じだけ距離を増やす）。
+- サイズ簡約は使っていない。使ったのはロヴァースの条件から出る \ref{nt:lll-reduced-bounds.1} だけである。
+:::
+:::
+
+::: example 2 次元の例 {#acs:ex-babai-2d keywords="orthogonal basis (1,0), (0,3) is LLL-reduced; t = (0.4, 1.6): c_2 = round(1.6/3) = 1, c_1 = round(0.4) = 0, output (0,3), which is the closest lattice point; for orthogonal bases nearest plane is coordinatewise rounding"}
+$\Lambda=\mathbb{Z}(1,0)\oplus\mathbb{Z}(0,3)$ とし、$t=(0.4,1.6)$ とする。基底 $b_{1}=(1,0)$、$b_{2}=(0,3)$ は直交しているので LLL 簡約されている。$c_{2}=\lfloor1.6/3\rceil=1$、$t^{(1)}=(0.4,-1.4)$、$c_{1}=\lfloor0.4\rceil=0$ で、$v=(0,3)$ となり、$\lVert t-v\rVert^{2}=0.16+1.96=2.12$ である。もう一つの候補 $(0,0)$ では $0.16+2.56=2.72$ なので、ここでは最も近い格子点が得られた。直交基底では最近平面法は各座標の丸めであり、常に最も近い点を与える。
+:::
+
+## 計算量について知られていること {#acs:sec-lp-complexity}
+
+::: fact 格子問題の計算量 {#acs:lattice-hardness-facts keywords="van Emde Boas 1981: CVP and SVP in the max norm are NP-hard; Ajtai 1998: SVP in l2 is NP-hard under randomized reductions; Micciancio 2001: SVP_gamma NP-hard for gamma < sqrt 2 under randomized reductions; Khot 2005: any constant; Haviv-Regev 2012: 2^{(log n)^{1-eps}} unless NP in RTIME(2^{poly log n}); Goldreich-Goldwasser 2000: GapSVP_{sqrt(n/log n)} in NP cap coAM; Aharonov-Regev 2005: GapSVP_{c sqrt n} in NP cap coNP" index="格子問題の NP 困難性|こうしもんだいのえぬぴーこんなんせい"}
+次はここでは証明しない（書誌は 2026-12-24 に検索で確認。論文の本文は確かめていないので、主張は要旨・後続の論文の紹介による）。
+1. P. van Emde Boas の報告書（アムステルダム大学、1981 年、報告書 81-04）は、CVP と、最大値ノルムの SVP が NP 困難であることを示したとされる。ユークリッドノルムの SVP の NP 困難性は予想として残された。
+2. M. Ajtai（STOC 1998）は、ユークリッドノルムの SVP が確率的な還元のもとで NP 困難であることを示した。決定的な還元のもとでの NP 困難性は未解決とされる。
+3. D. Micciancio（SIAM J. Comput. 30(6), 2001）は、$\sqrt2$ 未満の任意の定数 $\gamma$ について $\mathrm{SVP}_{\gamma}$ が確率的な還元のもとで NP 困難であることを示し、S. Khot（J. ACM 52(5), 2005）は任意の定数に広げた。I. Haviv と O. Regev（Theory of Computing 8, 2012）は、$\mathrm{NP}\not\subseteq\mathrm{RTIME}(2^{\mathrm{poly}(\log n)})$ の仮定のもとで、$2^{(\log n)^{1-\varepsilon}}$ の近似も多項式時間ではできないことを示した。
+4. 逆に、O. Goldreich と S. Goldwasser（J. Comput. Syst. Sci., 2000）は $\gamma=O(\sqrt{n/\log n})$ の $\mathrm{GapSVP}_{\gamma}$ が $\mathrm{NP}\cap\mathrm{coAM}$ に属することを、D. Aharonov と O. Regev（J. ACM 52(5), 2005）はある定数 $c$ について $\gamma=c\sqrt n$ の $\mathrm{GapSVP}_{\gamma}$ が $\mathrm{NP}\cap\mathrm{coNP}$ に属することを示した。このため、これらの近似比で NP 困難であるとは考えにくいと説明されている。
+:::
+
+::: intuition
+近似比を 1 から大きくしていくと、問題は易しくなる。定数や $2^{(\log n)^{1-\varepsilon}}$ 程度までは NP 困難（またはそれに近い）、$\sqrt n$ 程度では NP 困難とは考えにくく、$2^{(n-1)/2}$ では LLL で多項式時間で解ける。暗号が根拠にするのは、その中間の「$n$ の多項式の近似比」で、NP 困難とは考えられていないが、効率的な解き方も知られていない領域である。
+:::
+
+## 実験との整合と反証可能性 {#acs:sec-lp-evidence}
+
+文献の情報は 2026-12-24 にウェブ検索で確かめた範囲で書き、確認の範囲を明記した。
+
+**モデルの帰結.** \ref{acs:lattice-problems-basic} と \ref{acs:babai-approximation} は、多項式時間で達成できる近似比が次元について指数的であることを示す。\ref{acs:svp-to-cvp} は、SVP が CVP より難しくはないことを示す（O. Goldreich, D. Micciancio, S. Safra, J.-P. Seifert, Information Processing Letters 71(2), 1999, pp. 55–61。書誌は Regev の論文の文献表で確認）。ババイの最近平面法は L. Babai の論文（Combinatorica 6(1), 1986, pp. 1–13）による（書誌で確認。本文は確かめていない）。
+
+**最良のアルゴリズム.** Regev の LWE の論文（J. ACM 56(6), 2009。arXiv に再掲された版の序論を 2026-12-24 に読んだ）は、GapSVP と SIVP について知られている最良の多項式時間アルゴリズムの近似比は「わずかに準指数的」にとどまり、どの多項式の近似比でも古典的な多項式時間アルゴリズムはないと予想されている、と述べている。同じ序論は、SVP を $2^{O(n)}$ 時間で解く最初のアルゴリズムとして Ajtai–Kumar–Sivakumar（STOC 2001）のふるい法を挙げている。量子計算機で格子問題を古典より速く解く方法は知られていない、とも述べている（2009 年時点の記述）。
+
+**反証可能性.** 格子暗号の安全性の根拠は「多項式の近似比の格子問題は（量子計算機でも）難しい」という予想で、証明されてはいない。効率的なアルゴリズムが一つ見つかれば、この系列で扱う暗号はすべて根拠を失う。逆に、この予想は数十年にわたる研究の後も反証されていない、というのが現状の評価である。
+
+## 問題 {#acs:sec-lp-problems-end}
+
+::: problem {#acs:prob-lp-gapsvp-lll}
+整数成分の基底 $B$ と有理数 $d>0$ に対し、LLL 簡約基底の $b_{1}$（$\delta=\frac34$）を求め、$\lVert b_{1}\rVert\le2^{(n-1)/2}d$ なら「はい」と答える手続きが、$\mathrm{GapSVP}_{2^{(n-1)/2}}$ を解くことを、\ref{acs:lattice-problems-basic} を使わずに直接確かめよ。
+:::
+
+::: solution
+$\lambda_{1}\le d$ なら、\ref{nt:lll-reduced-bounds.3} から $\lVert b_{1}\rVert\le2^{(n-1)/2}\lambda_{1}\le2^{(n-1)/2}d$ で「はい」と答える。$\lambda_{1}>2^{(n-1)/2}d$ なら、$b_{1}$ は $0$ でない格子ベクトルなので $\lVert b_{1}\rVert\ge\lambda_{1}>2^{(n-1)/2}d$ で「いいえ」と答える。
+:::
+
+::: problem {#acs:prob-lp-babai-skew}
+$\Lambda=\mathbb{Z}^{2}$ の基底 $b_{1}=(1,0)$、$b_{2}=(5,1)$（LLL 簡約されていない）と $t=(0,0.6)$ について最近平面法を実行し、出力と $\operatorname{dist}(t,\Lambda)$ を比べよ。
+:::
+
+::: solution
+$b_{2}^{*}=(0,1)$ なので $c_{2}=\lfloor0.6\rceil=1$、$t^{(1)}=t-b_{2}=(-5,-0.4)$、$c_{1}=\lfloor-5\rceil=-5$ で、$v=-5b_{1}+b_{2}=(0,1)$ となる。$\lVert t-v\rVert=0.4$ で、$\operatorname{dist}(t,\mathbb{Z}^{2})=\min(0.6,0.4)=0.4$ なので、この場合は最も近い点が得られた。最近平面法の出力は基底の $b_{j}^{*}$ だけでなく基底そのものにも依存するが、残差は常に $\sum_{j}\frac14\lVert b_{j}^{*}\rVert^{2}=\frac12$ 以下である（\ref{acs:babai-residual.1}）。基底がねじれていると、$c_{1}$ のような大きな係数が現れる。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{acs:svp-to-cvp} は基底の性質（簡約されているかどうか）を使わず、近似比も変えない。\ref{acs:babai-approximation} が LLL 簡約から使うのはグラム–シュミットのベクトルの長さの比（\ref{nt:lll-reduced-bounds.1}）だけで、サイズ簡約は使わない。CVP の近似比の議論は、目標を格子の張る空間に射影しても変わらない。
+
+**変形と一般化.** 最近平面法の代わりに、$t$ を基底の座標で表して各座標を丸める方法（ババイの丸め法）もあり、同様に指数的な近似比をもつ。基底をより強く簡約すれば（BKZ 簡約など）、時間と引き換えに近似比を改善できる。暗号の文献では、目標が格子に十分近いと約束された CVP（有界距離復号、BDD）がよく現れ、LWE はその平均的な場合とみなせる（\see{acs:page-lwe}）。
+
+**高い視点から.** 格子問題の難しさは、格子の「良い基底」と「悪い基底」の差にある。同じ格子でも、直交に近い短い基底があれば最近平面法はほぼ正確に働き、ねじれた長い基底では大きく外れる。比喩で言えば、同じ碁盤の目でも、縦横の線を知っていれば最寄りの交点はすぐわかるが、極端に斜めに引いた線しか知らなければ、どの交点が近いかを探すのに途方もない手間がかかる。格子暗号はこの差を、良い基底を秘密鍵、悪い基底（あるいは格子のランダムな記述）を公開鍵として使う。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>準同型暗号 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/01-computing/05-lattice-cryptography/07-homomorphic.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 準同型暗号 {#acs:page-homomorphic keywords="homomorphic encryption from LWE: additive homomorphism of Regev's scheme (sum of k ciphertexts decrypts to the XOR when k m B + k/2 < h/2); GSW scheme (Gentry-Sahai-Waters 2013): gadget matrix G = I tensor (1, 2, ..., 2^{l-1}), bit decomposition G^{-1}, secret t = (-s, 1), ciphertext C = B R + mu G with t C = e + mu t G, decryption at the column 2^{l-2}; homomorphic addition and multiplication C_1 G^{-1}(C_2) with error e_1 G^{-1}(C_2) + mu_1 e_2 of size at most N |e_1| + |e_2|; NAND gates and depth L circuits with noise (N+1)^L m B < q/8; IND-CPA via LWE and leftover hash lemma; Gentry 2009 bootstrapping and fully homomorphic encryption, circular security"}
+
+暗号文のまま計算ができる暗号を**準同型暗号**という。エルガマル暗号は掛け算について準同型で、その性質は選択暗号文攻撃への弱さ（\ref{acs:rsa-malleability} の展性と同じ現象）として現れた。逆に言えば、準同型性は「データを見せずに計算を任せる」ための積極的な道具にもなる。足し算と掛け算の両方を、何回でも暗号文のまま行える暗号（**完全準同型暗号**）は長く未解決の問題だったが、C. Gentry（2009）がイデアル格子を使って初めて構成した。
+
+このページでは、レゲフの暗号（\ref{acs:page-regev-encryption}）が足し算について準同型であることと、そのときの誤りの増え方を示し、Gentry–Sahai–Waters（GSW, 2013）の方式で掛け算の誤りの増え方を完全に評価する。誤りは計算のたびに増えるので、計算できる回路の深さには限りがある。この限界を取り払う Gentry のブートストラップは、考え方と出典を述べる。
+
+## 記法と定義の確認 {#acs:sec-he-notation}
+
+::: notation
+- レゲフの暗号とその正しさ・安全性は \ref{acs:regev-encryption}・\ref{acs:regev-correctness}・\ref{acs:regev-ind-cpa}、残余ハッシュ補題は \ref{acs:leftover-hash-subset-sum}、決定 LWE は \ref{acs:lwe-problem}。$h\defeq\lfloor q/2\rfloor$、$|\cdot|_{q}$ は \ref{acs:sec-sis-notation} と同じ。
+- 行ベクトル $e\in\mathbb{Z}_{q}^{N}$ について $\lVert e\rVert_{\infty}\defeq\max_{j}|e_{j}|_{q}$ とおく。
+- 体系は $\ZF$。選択公理は使わない。
+:::
+
+## レゲフの暗号の加法準同型性 {#acs:sec-he-additive}
+
+::: proposition レゲフの暗号の加法準同型性 {#acs:regev-additive keywords="sum of k Regev ciphertexts (sum u_j, sum v_j) decrypts to mu_1 + ... + mu_k mod 2 whenever k m B + k/2 < h/2 (chi supported on |e|_q <= B); the term k/2 comes from 2h = q - (q - 2h)" index="加法準同型|かほうじゅんどうけい, 準同型暗号|じゅんどうけいあんごう" refname="レゲフの暗号の加法準同型性"}
+$\chi$ が $|e|_{q}\le B$ の元だけに値をとるとする。同じ公開鍵で作った $k$ 個の暗号文 $(u_{j},v_{j})$（平文 $\mu_{j}\in\{0,1\}$）について、$(\sum_{j}u_{j},\sum_{j}v_{j})$ を復号すると、$kmB+k/2<h/2$ なら $\mu_{1}+\dots+\mu_{k}\bmod2$ が得られる。
+:::
+
+::: proof
+**Step 1（恒等式）.** 【主張：$d\defeq\sum v_{j}-\langle\sum u_{j},s\rangle=\sum_{j}\langle x_{j},e\rangle+(\sum_{j}\mu_{j})h$】 \ref{acs:regev-decryption-identity} を各 $j$ について足せばよい。
+
+**Step 2（$h$ の倍数の整理）.** 【主張：$d\equiv\eta+ph$、$|\eta|\le kmB+k/2$、$p=\sum\mu_{j}\bmod2$】 $\sum_{j}\mu_{j}=2t+p$（$0\le t\le k/2$、$p\in\{0,1\}$）とし、$\epsilon\defeq q-2h\in\{0,1\}$ とおくと、$2h\equiv-\epsilon$ なので $(\sum\mu_{j})h\equiv-t\epsilon+ph$ である。$\eta\defeq\sum_{j}\sum_{i}x_{j,i}\tilde e_{i}-t\epsilon\in\mathbb{Z}$（$\tilde e_{i}$ は $e_{i}$ の絶対値最小の代表）とおくと $d\equiv\eta+ph$ で、$|\eta|\le kmB+t\le kmB+k/2$ である。
+
+**Step 3（復号）.** 【主張：結論】 $|\eta|<h/2$ なので、\ref{acs:regev-correctness} の証明の Step 1・2（$d\equiv\eta+\mu h$、$|\eta|<h/2$ だけを使う）から、復号は $p$ を返す。
+:::
+
+::: intuition
+暗号文を足すと、平文は（法 $2$ で）足され、誤りも足される。足すたびに誤りが一回分ずつ増えるので、誤りが $q/4$ に届く前なら、何回足しても正しく復号できる。
+:::
+
+## GSW 方式 {#acs:sec-he-gsw}
+
+::: construction GSW 方式 {#acs:gsw keywords="l = ceil(log_2 q), n' = n + 1, N = n' l; gadget G = I_{n'} tensor (1, 2, ..., 2^{l-1}) in Z_q^{n' x N}; G^{-1}(C) in {0,1}^{N x N} bit decomposition with G G^{-1}(C) = C; secret row t = (-s^T, 1); public B = (A^T over b^T) with b = A s + e, so t B = e^T; Enc(mu) = B R + mu G with R uniform in {0,1}^{m x N}; Dec: column with (t G)_j = 2^{l-2}" index="GSW 方式|じーえすだぶりゅーほうしき, ガジェット行列|がじぇっとぎょうれつ" refname="GSW 方式"}
+$\ell\defeq\lceil\log_{2}q\rceil$、$n'\defeq n+1$、$N\defeq n'\ell$ とおく。$g\defeq(1,2,\dots,2^{\ell-1})$ として、**ガジェット行列** $G\in\mathbb{Z}_{q}^{n'\times N}$ を、第 $i$ 行の第 $(i-1)\ell+1$ 列から第 $i\ell$ 列に $g$ を置き、他を $0$ とした行列とする。$C\in\mathbb{Z}_{q}^{n'\times N}$ の各成分の代表 $\{0,\dots,q-1\}$ を $2$ 進展開して縦に並べた行列を $G^{-1}(C)\in\{0,1\}^{N\times N}$ と書く。
+1. （鍵生成）$s,A,e$ をレゲフの暗号と同じに選び（\ref{acs:regev-encryption}）、$b\defeq As+e$、$B\defeq\begin{pmatrix}A^{\mathsf T}\\ b^{\mathsf T}\end{pmatrix}\in\mathbb{Z}_{q}^{n'\times m}$ を公開鍵、行ベクトル $t\defeq(-s^{\mathsf T},1)\in\mathbb{Z}_{q}^{n'}$ を秘密鍵とする。
+2. （暗号化）$\mu\in\{0,1\}$ について、$R\in\{0,1\}^{m\times N}$ を一様に選び、$C\defeq BR+\mu G$ とする。
+3. （復号）$c\defeq2^{\ell-2}$ とし（$q\ge4$ とする）、$G$ の第 $n'$ 行で $c$ が置かれた列の番号を $j_{0}$ とする。$d\defeq(tC)_{j_{0}}$ について $|d|_{q}<|d-c|_{q}$ なら $0$、そうでなければ $1$ を出力する。
+4. （準同型演算）$C_{1}\oplus C_{2}\defeq C_{1}+C_{2}$、$C_{1}\otimes C_{2}\defeq C_{1}G^{-1}(C_{2})$、$\mathrm{NAND}(C_{1},C_{2})\defeq G-C_{1}G^{-1}(C_{2})$。
+:::
+
+行列 $C$ が平文 $\mu$ の**誤り $e_{C}$ の暗号文**であるとは、$tC=e_{C}+\mu\,tG$ が成り立つことと定める。
+
+::: theorem GSW 方式の誤りの増え方 {#acs:gsw-noise keywords="fresh ciphertexts have error e^T R with |.|_infty <= m B; G G^{-1}(C) = C; t C_1 G^{-1}(C_2) = (e_1 G^{-1}(C_2) + mu_1 e_2) + mu_1 mu_2 t G, error at most N |e_1|_infty + |e_2|_infty; NAND has the same bound; decryption correct when |e_C|_infty < q/8" index="GSW 方式の誤り|じーえすだぶりゅーほうしきのあやまり" refname="GSW 方式の誤りの増え方"}
+$\chi$ が $|e|_{q}\le B$ の元だけに値をとるとする。
+1. 暗号化で作った $C$ は、$\lVert e_{C}\rVert_{\infty}\le mB$ の誤りの暗号文である。
+2. $C_{1},C_{2}$ がそれぞれ平文 $\mu_{1},\mu_{2}$、誤り $e_{1},e_{2}$ の暗号文なら、$C_{1}\oplus C_{2}$ は平文 $\mu_{1}+\mu_{2}$（整数として）、誤り $e_{1}+e_{2}$ の暗号文、$C_{1}\otimes C_{2}$ は平文 $\mu_{1}\mu_{2}$、誤り $e_{1}G^{-1}(C_{2})+\mu_{1}e_{2}$ の暗号文、$\mathrm{NAND}(C_{1},C_{2})$ は平文 $1-\mu_{1}\mu_{2}$、誤り $-(e_{1}G^{-1}(C_{2})+\mu_{1}e_{2})$ の暗号文である。後の二つの誤りは $\lVert\cdot\rVert_{\infty}\le N\lVert e_{1}\rVert_{\infty}+\lVert e_{2}\rVert_{\infty}$ をみたす。
+3. 平文 $\mu\in\{0,1\}$、誤り $e_{C}$ の暗号文 $C$ は、$\lVert e_{C}\rVert_{\infty}<q/8$ なら正しく復号される。
+:::
+
+::: intuition
+GSW の暗号文は、秘密鍵 $t$ を「ほぼ固有ベクトル」とする行列である：$t$ を左から掛けると、平文を固有値として $tG$ の定数倍がほぼ得られる。行列の積では固有値が掛け合わされるので、平文の掛け算が行列の掛け算になる。ただしそのままでは誤りが大きな数と掛け合わされてしまうので、$C_{2}$ を 0/1 の行列 $G^{-1}(C_{2})$ に「分解」してから掛け、誤りの増え方を $N$ 倍程度に抑える。
+:::
+
+::: proof
+**Step 1（ガジェット）.** 【主張：$G\,G^{-1}(C)=C$】 $C$ の成分 $c_{ij}$ の代表の $2$ 進展開を $\sum_{k<\ell}\beta_{k}2^{k}$（$q\le2^{\ell}$ なので $\ell$ 桁で足りる）とすると、$G$ の第 $i$ 行と $G^{-1}(C)$ の第 $j$ 列の内積は、$g$ と $(\beta_{0},\dots,\beta_{\ell-1})$ の内積 $\sum_{k}\beta_{k}2^{k}\equiv c_{ij}$ である。
+
+**Step 2（1）.** 【主張：$tC=e^{\mathsf T}R+\mu tG$】 $tB=-s^{\mathsf T}A^{\mathsf T}+b^{\mathsf T}=e^{\mathsf T}$ なので $tC=e^{\mathsf T}R+\mu tG$ である。$e^{\mathsf T}R$ の各成分は、$R$ の列の $1$ の位置の $e_{i}$ の和で、$|\cdot|_{q}\le mB$ である。
+
+**Step 3（2）.** 【主張：誤りの式と評価】 和は線形性から明らかである。積については、Step 1 から
+$$
+tC_{1}G^{-1}(C_{2})=(e_{1}+\mu_{1}tG)G^{-1}(C_{2})=e_{1}G^{-1}(C_{2})+\mu_{1}tC_{2}=e_{1}G^{-1}(C_{2})+\mu_{1}e_{2}+\mu_{1}\mu_{2}tG
+$$
+が成り立つ。NAND は $tG-tC_{1}G^{-1}(C_{2})$ から従う。$e_{1}G^{-1}(C_{2})$ の各成分は、$e_{1}$ の $N$ 個の成分の一部の和なので $|\cdot|_{q}\le N\lVert e_{1}\rVert_{\infty}$ で、$\mu_{1}\in\{0,1\}$ から主張の評価を得る。
+
+**Step 4（3）.** 【主張：$q/4\le c<q/2$ と復号】 $2^{\ell-1}<q\le2^{\ell}$ から $q/4\le c<q/2$ である。$t$ の最後の成分は $1$ なので $(tG)_{j_{0}}=c$ で、$d=(e_{C})_{j_{0}}+\mu c$ である。$\epsilon\defeq(e_{C})_{j_{0}}$ の絶対値最小の代表を $\tilde\epsilon$ とすると $|\tilde\epsilon|<q/8\le c/2$ である。$\mu=0$ なら $|d|_{q}<c/2$ で、$d-c\equiv\tilde\epsilon-c\in(-\frac{3c}{2},-\frac c2)$、$\tilde\epsilon-c+q>q-\frac{3c}{2}>\frac c2$（$c<q/2$）などから $|d-c|_{q}>c/2$ である。$\mu=1$ なら $|d-c|_{q}<c/2$ で、同様に $|d|_{q}>c/2$ である（$|\tilde\epsilon+c-q|>q-\frac{3c}{2}>\frac c2$）。
+
+::: hypcheck
+- 平文が $\{0,1\}$ であることは Step 3 で、$\mu_{1}e_{2}$ の大きさを $\lVert e_{2}\rVert_{\infty}$ で抑えるのに使った。平文が大きいと誤りが平文倍に増える。
+- $G^{-1}(C_{2})$ の成分が $0$ か $1$ であることは Step 3 の $N\lVert e_{1}\rVert_{\infty}$ に使った。$G^{-1}$ を使わずに $C_{1}C_{2}$ を作ると、$e_{1}C_{2}$ の成分は $q$ と同じ大きさになりうる。
+- 誤りの評価は最悪の場合で、誤りの分布の独立性は使っていない。
+:::
+:::
+
+::: corollary 有界な深さの回路の計算 {#acs:gsw-depth keywords="a circuit of NAND gates of depth L evaluated on fresh GSW ciphertexts gives ciphertexts with error at most (N + 1)^L m B; correct decryption if (N + 1)^L m B < q/8; q must grow exponentially in L" index="レベルつき準同型暗号|れべるつきじゅんどうけいあんごう"}
+NAND ゲートからなる深さ $L$ の回路を、暗号化で作った GSW の暗号文に施すと、出力の暗号文の誤りは $(N+1)^{L}mB$ 以下である。とくに $(N+1)^{L}mB<q/8$ なら、出力は回路の値に正しく復号される。
+:::
+
+::: proof
+深さについての帰納法で、深さ $l$ のゲートの出力の誤りが $(N+1)^{l}mB$ 以下であることを示す。$l=0$（入力）は \ref{acs:gsw-noise.1} である。深さ $l$ のゲートの二つの入力の誤りは帰納法の仮定から $(N+1)^{l-1}mB$ 以下で、\ref{acs:gsw-noise.2} から出力の誤りは $N(N+1)^{l-1}mB+(N+1)^{l-1}mB=(N+1)^{l}mB$ 以下である。平文が回路の値に一致することも \ref{acs:gsw-noise.2} から従う。最後に \ref{acs:gsw-noise.3} を使う。
+:::
+
+::: proposition GSW 方式の IND-CPA 安全性 {#acs:gsw-ind-cpa keywords="an adversary with advantage eps against GSW yields a decision LWE distinguisher with advantage at least eps - (N/2) sqrt(q^{n+1}/2^m); hybrid over the N columns of R with the leftover hash lemma" index="GSW 方式の安全性|じーえすだぶりゅーほうしきのあんぜんせい"}
+\ref{acs:ind-cpa} の遊びで GSW 方式に対して優位 $\varepsilon_{\mathcal{A}}$ の攻撃者があれば、$\mathrm{DLWE}_{n,q,\chi,m}$ の判別者 $D$ で $\mathrm{Adv}(D)\ge\varepsilon_{\mathcal{A}}-\frac N2\sqrt{q^{n+1}/2^{m}}$ となるものが（$\mathcal{A}$ を一回呼び、暗号文を一つ作る手間を加えて）作れる。
+:::
+
+::: proof
+**Step 1（公開鍵の取り替え）.** 【主張：$|P_{0}-P_{1}|=\mathrm{Adv}(D)$】 \ref{acs:regev-ind-cpa} の Step 1 と同じく、$D$ は標本 $(A,b)$ から $B$ を作って $\mathcal{A}$ に渡し、自分で $\beta,R$ を選んで挑戦の暗号文 $BR+\mu_{\beta}G$ を作る。$P_{0}$ は本来の遊び、$P_{1}$ は $B$ を一様にした遊びでの正解の確率である。
+
+**Step 2（列ごとの残余ハッシュ補題）.** 【主張：$B$ が一様なら $(B,BR)$ と $(B,W)$（$W$ 一様）の全変動距離は $\frac N2\sqrt{q^{n+1}/2^{m}}$ 以下】 $R$ の列 $r_{1},\dots,r_{N}$ は独立に $\{0,1\}^{m}$ 上一様である。$0\le l\le N$ について、最初の $l$ 列を $Br_{1},\dots,Br_{l}$、残りを独立な一様な列とした分布を $Q_{l}$ とする。$Q_{l}$ と $Q_{l-1}$ は第 $l$ 列だけが異なり、他の列を固定した条件つきで考えると、\ref{acs:leftover-hash-subset-sum}（$M=B^{\mathsf T}$、$k=n+1$）から $(B,Br_{l})$ と $(B,w)$ の全変動距離が $\frac12\sqrt{q^{n+1}/2^{m}}$ 以下である。他の列は $B$ だけに依存する（$B$ を固定すれば第 $l$ 列と独立な）ので、全変動距離は $\frac12\sqrt{q^{n+1}/2^{m}}$ 以下である（\ref{prb:tv-formulas.2} を、他の列について平均した関数に使う）。三角不等式で $l=1,\dots,N$ を足せばよい。
+
+**Step 3（まとめ）.** 【主張：結論】 $P_{2}$ を暗号文を $W+\mu_{\beta}G$ に替えた遊びの確率とすると、\ref{acs:regev-ind-cpa} の Step 2・3 と同じく $|P_{1}-P_{2}|\le\frac N2\sqrt{q^{n+1}/2^{m}}$、$P_{2}=\frac12$ である。三角不等式から結論を得る。
+:::
+
+## ブートストラップと完全準同型暗号 {#acs:sec-he-bootstrapping}
+
+::: fact ジェントリーのブートストラップ {#acs:gentry-bootstrapping keywords="Gentry (STOC 2009): first fully homomorphic encryption scheme using ideal lattices; bootstrapping: homomorphically evaluate the decryption circuit on an encryption of the secret key to refresh the noise; requires a circular security assumption; Gentry-Sahai-Waters (CRYPTO 2013)" index="ブートストラップ|ぶーとすとらっぷ, 完全準同型暗号|かんぜんじゅんどうけいあんごう" refname="ジェントリーのブートストラップ"}
+次はここでは証明しない（2026-12-24 にウェブ検索で書誌を確認。論文の本文は読んでいない）。
+1. C. Gentry の "Fully homomorphic encryption using ideal lattices"（STOC 2009, pp. 169–178）は、初めての完全準同型暗号を構成した。その中心にある考え方が**ブートストラップ**である：復号の回路を準同型に計算できるだけの深さを扱える方式があれば、秘密鍵の暗号文を公開しておき、誤りの増えた暗号文に「復号の回路を暗号文のまま施す」ことで、同じ平文の誤りの小さな暗号文を作り直せる。これを繰り返せば、任意の深さの回路を計算できる。
+2. 秘密鍵を自分自身の公開鍵で暗号化したものを公開しても安全であること（**循環安全性**）は、一般には LWE の困難性から導かれておらず、追加の仮定として置かれる（一般的な説明による。個々の文献は確かめていない）。
+3. C. Gentry, A. Sahai, B. Waters の "Homomorphic encryption from learning with errors: conceptually-simpler, asymptotically-faster, attribute-based"（CRYPTO 2013, pp. 75–92）が \ref{acs:gsw} の方式を導入した。
+:::
+
+::: intuition
+誤りの増えた暗号文は、汚れた窓のようなものである。窓を開けずに（秘密鍵を使わずに）掃除するために、Gentry は「窓の内側で掃除をする手順そのものを、暗号文のまま実行する」ことを考えた。掃除の手順が窓の汚れの限界より浅い回路で書ければ、掃除のあとの窓は前よりきれいになっている。
+:::
+
+## 実験との整合と反証可能性 {#acs:sec-he-evidence}
+
+文献の情報は 2026-12-24 にウェブ検索で確かめた範囲で書いた。
+
+**モデルの帰結.** \ref{acs:gsw-depth} から、GSW 方式で深さ $L$ の回路を計算するには $q$ が $(N+1)^{L}$ 程度に大きくなければならず、$\log q$ は $L\log N$ に比例して増える。$q$ を大きくすると LWE の誤りの相対的な大きさ $\alpha=B/q$ が小さくなり、困難性の根拠（\ref{acs:lwe-hardness-reductions}）の近似比 $\tilde O(n/\alpha)$ が大きくなるので、安全性のために $n$ も大きくする必要がある。ブートストラップは、この $q$ の増大を固定された深さ（復号の回路の深さ）で止める方法である。
+
+**反証可能性.** 準同型暗号の安全性は、使う方式の基礎の格子問題の困難性と、ブートストラップを使う場合は循環安全性に依存する。実装の速度については、ここでは文献を確かめていないので述べない。準同型性は展性そのものなので、準同型暗号は定義上、選択暗号文攻撃（IND-CCA2）に対して安全にはなりえない。
+
+## 問題 {#acs:sec-he-problems}
+
+::: problem {#acs:prob-he-xor-count}
+$q=257$（$h=128$）、$m=10$、$B=1$ のレゲフの暗号で、\ref{acs:regev-additive} の条件のもとで何個までの暗号文を足しても正しく復号できるか。
+:::
+
+::: solution
+条件は $10k+k/2<64$、すなわち $10.5k<64$ で、$k\le6$ である。$k=6$ なら $63<64$ で成り立ち、$k=7$ なら $73.5\ge64$ で成り立たない。よって $6$ 個までである。
+:::
+
+::: problem {#acs:prob-he-gsw-mult-order}
+GSW 方式で $C_{1}\otimes C_{2}$ の誤りは $e_{1}G^{-1}(C_{2})+\mu_{1}e_{2}$ である。$k$ 個の新しい暗号文の積を、(a) 左から順に $((C_{1}\otimes C_{2})\otimes C_{3})\otimes\cdots$ と掛ける場合と、(b) 右から順に $C_{1}\otimes(C_{2}\otimes(\cdots\otimes C_{k}))$ と掛ける場合とで、誤りの評価を比べよ。
+:::
+
+::: solution
+新しい暗号文の誤りを $E\defeq mB$ 以下とする。(a) 左の因子が蓄積した誤り $E_{j}$ をもつと、次の積の誤りは $NE_{j}+E$ 以下なので、$E_{j}\le(N^{j-1}+\dots+1)E$ となり、$N^{k-1}$ 倍程度に指数的に増える。(b) 左の因子は常に新しい暗号文（誤り $\le E$）で、右の因子が誤り $E'_{j}$ をもつと、積の誤りは $NE+E'_{j}$ 以下なので、$E'_{k}\le(k-1)NE+E$ と線形にしか増えない。GSW の誤りの増え方は非対称で、新しい暗号文を左に置く順序で掛けると誤りが小さく保たれる。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{acs:gsw-noise} は誤りの有界性だけを使い、誤りの分布も $q$ の素数性も使わない。安全性（\ref{acs:gsw-ind-cpa}）は誤りの分布を決定 LWE の仮定の中に含めている。ガジェットの基数 $2$ は本質的でなく、基数 $\beta$ なら $G^{-1}$ の成分が $\beta$ 未満になり、$N$ が $\log_{\beta}q$ に比例して小さくなる代わりに誤りが $\beta$ 倍程度に増える。
+
+**変形と一般化.** 環 LWE やモジュール LWE（\ref{acs:page-ring-lwe}）の上でも同じ方式が作れ、多くのビットを一つの暗号文にまとめて並列に計算できる。誤りの非対称性（問題の (b)）は、ブートストラップの回路を工夫して誤りを小さく保つための手がかりになる（ここでは扱わない）。
+
+**高い視点から.** 格子暗号の準同型性は、LWE の構造が「線形」であることの直接の帰結である。秘密を隠す仕組み（誤りつきの一次式）が足し算と相性が良く、GSW の工夫によって掛け算とも相性が良くなる。比喩で言えば、準同型暗号は鍵のかかった手袋箱で、外からは中身が見えないが、手袋を通して中の物を組み立てられる。誤りは手袋の厚さで、作業を重ねるほど手袋が厚くなって細かい作業ができなくなる。ブートストラップは、箱の中でもう一組の新しい手袋を作り直す工夫である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>環 LWE・モジュール LWE と NIST の標準 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/01-computing/05-lattice-cryptography/06-ring-module-lwe.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 環 LWE・モジュール LWE と NIST の標準 {#acs:page-ring-lwe keywords="ring R = Z[x]/(x^n + 1) for n a power of 2, R_q = Z_q[x]/(x^n + 1), negacyclic matrix of multiplication, coefficient bound |ab|_infty <= n |a|_infty |b|_infty, complete splitting of x^n + 1 mod q when q = 1 mod 2n via primitive roots and the Chinese remainder theorem (NTT), splitting into quadratics for q = 3329, n = 256; ring-LWE (Lyubashevsky-Peikert-Regev 2010) and module-LWE (Langlois-Stehle 2015) as LWE with structured matrices; LPR-style ring encryption with correctness bound 2 n B^2 + B < h/2 and IND-CPA security from decision ring-LWE with small secret; NIST standards FIPS 203 ML-KEM, FIPS 204 ML-DSA, FIPS 205 SLH-DSA (August 2024), draft FIPS 206 FN-DSA, HQC selection March 2025"}
+
+前のページ（\ref{acs:page-regev-encryption}）のレゲフの暗号は、公開鍵に $m\times n$ の行列を含むので、安全な大きさのパラメータでは公開鍵が数百キロバイトから数メガバイトになる。これを小さくする標準的な方法が、行列に**構造**をもたせることである。多項式環 $\mathbb{Z}_{q}[x]/(x^{n}+1)$ の元を一つ掛ける写像は、$n$ 個の数で決まる $n\times n$ の行列で表せる。この構造をもつ行列で LWE を考えたものが **環 LWE**（Lyubashevsky–Peikert–Regev, 2010）で、それを小さなサイズの行列に並べたものが **モジュール LWE** である。NIST が 2024 年 8 月に標準化した鍵カプセル化方式 ML-KEM（FIPS 203）と署名方式 ML-DSA（FIPS 204）は、どちらもモジュール格子に基づく。
+
+このページでは、多項式環の掛け算の行列表示と係数の評価、法 $q$ での $x^{n}+1$ の分解（高速な掛け算の基礎）を証明し、環 LWE に基づく暗号の正しさと安全性を完全に示す。環 LWE の困難性の根拠と NIST の標準は、出典と確認の範囲を添えて紹介する。
+
+## 記法と定義の確認 {#acs:sec-rl-notation}
+
+::: notation
+- $n$ は $2$ のべき、$R\defeq\mathbb{Z}[x]/(x^{n}+1)$、$R_{q}\defeq R/qR=\mathbb{Z}_{q}[x]/(x^{n}+1)$。$R$ や $R_{q}$ の元は次数 $<n$ の多項式 $a=\sum_{i=0}^{n-1}a_{i}x^{i}$ と同一視し、係数のベクトル $(a_{0},\dots,a_{n-1})$ を $\vec a$ と書く。$R_{q}$ の元の係数の大きさは $|\cdot|_{q}$（\ref{acs:sec-sis-notation}）で測り、$\lVert a\rVert_{\infty}\defeq\max_{i}|a_{i}|_{q}$ とおく（$R$ の元なら $\max_{i}|a_{i}|$）。
+- 剰余環と中国剰余定理は \ref{ring:chinese-remainder}、多項式の根の個数は \ref{ring:factor-theorem}、素数を法とする原始根は \ref{nt:primitive-root-prime}。
+- LWE とその決定版は \ref{acs:lwe-problem}、識別の遊びは \ref{acs:ind-cpa}、レゲフの暗号とその正しさは \ref{acs:regev-encryption}・\ref{acs:regev-correctness}。$h\defeq\lfloor q/2\rfloor$ とおく。
+- 体系は $\ZF$。選択公理は使わない。
+:::
+
+## 多項式環の掛け算 {#acs:sec-rl-ring}
+
+::: proposition 負巡回行列と係数の評価 {#acs:negacyclic keywords="multiplication by a in Z[x]/(x^n + 1) is the negacyclic matrix Rot(a) whose j-th column is the coefficient vector of x^j a; (ab)_k = sum_{i+j=k} a_i b_j - sum_{i+j=k+n} a_i b_j; |ab|_infty <= n |a|_infty |b|_infty" index="負巡回行列|ふじゅんかいぎょうれつ" refname="負巡回行列と係数の評価"}
+$a,b\in R$（または $R_{q}$）とする。
+1. $ab$ の係数は $(ab)_{k}=\sum_{i+j=k}a_{i}b_{j}-\sum_{i+j=k+n}a_{i}b_{j}$（$0\le i,j,k<n$）である。
+2. 第 $j$ 列が $x^{j}a$ の係数ベクトルである $n\times n$ 行列を $\mathrm{Rot}(a)$ とすると、$\overrightarrow{ab}=\mathrm{Rot}(a)\vec b$ である。$\mathrm{Rot}(a)$ の各列は、前の列を一つ下にずらし、はみ出した成分の符号を変えて先頭に置いたものである。
+3. $\lVert ab\rVert_{\infty}\le n\lVert a\rVert_{\infty}\lVert b\rVert_{\infty}$ である。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：$x^{n}=-1$ による折り返し】 $\mathbb{Z}[x]$ での積は $\sum_{i,j}a_{i}b_{j}x^{i+j}$ で、$i+j\ge n$ の項は $x^{i+j}=x^{n}x^{i+j-n}\equiv-x^{i+j-n}$ である（$0\le i+j-n<n$）。$x^{k}$ の係数を集めると 1 を得る。
+
+**Step 2（2）.** 【主張：線形性と $x$ 倍】 $ab=\sum_{j}b_{j}(x^{j}a)$ なので、$\overrightarrow{ab}=\sum_{j}b_{j}\overrightarrow{x^{j}a}=\mathrm{Rot}(a)\vec b$ である。$c=\sum c_{i}x^{i}$ について $xc=-c_{n-1}+\sum_{i<n-1}c_{i}x^{i+1}$ なので、列の形は主張のとおりである。
+
+**Step 3（3）.** 【主張：$n$ 項の和】 1 の右辺は合わせてちょうど $n$ 項（各 $i$ について $j$ が一つ決まる）で、各項の大きさは $\lVert a\rVert_{\infty}\lVert b\rVert_{\infty}$ 以下である。$R_{q}$ では $|\cdot|_{q}$ の三角不等式と $|rs|_{q}\le|r|_{q}|s|_{q}$（代表の積を考えればよい）を使う。
+:::
+
+::: intuition
+$x^{n}=-1$ の環では、$x$ を掛けると係数が一つずつずれ、末尾からはみ出した係数は符号を変えて先頭に戻ってくる。掛け算の行列はこの「符号つきの回転」で埋め尽くされるので、$n^{2}$ 個ではなく $n$ 個の数で決まる。これが公開鍵を小さくする仕組みである。
+:::
+
+::: theorem 法 q での x^n+1 の分解 {#acs:cyclotomic-splitting keywords="if q is a prime with q = 1 mod 2n then x^n + 1 = prod_{j=0}^{n-1} (x - omega^{2j+1}) in Z_q[x] for an element omega of order 2n, and R_q is isomorphic to Z_q^n by evaluation at the odd powers of omega (number theoretic transform)" index="数論変換|すうろんへんかん, NTT|えぬてぃーてぃー" refname="法 q での x^n+1 の分解"}
+$q$ を素数で $q\equiv1\pmod{2n}$ とする。このとき $\mathbb{Z}_{q}^{\times}$ に位数 $2n$ の元 $\omega$ があり、
+$$
+x^{n}+1=\prod_{j=0}^{n-1}\bigl(x-\omega^{2j+1}\bigr)\qquad(\mathbb{Z}_{q}[x]\text{ で})
+$$
+が成り立つ。さらに $a\mapsto\bigl(a(\omega),a(\omega^{3}),\dots,a(\omega^{2n-1})\bigr)$ は環の同型 $R_{q}\cong\mathbb{Z}_{q}^{n}$ を与える。
+:::
+
+::: intuition
+$x^{n}+1$ の根は「$2n$ 乗して初めて $1$ になる数」で、法 $q$ の世界にそれが $n$ 個そろっていれば、多項式は一次式に分解する。各根での値を並べると、多項式の掛け算は成分ごとの掛け算になる。離散フーリエ変換で畳み込みが積になるのと同じ原理で、高速な掛け算（数論変換）の基礎である。
+:::
+
+::: proof
+**Step 1（$\omega$ の存在）.** 【主張：位数 $2n$ の元がある】 \ref{nt:primitive-root-prime} から $\mathbb{Z}_{q}^{\times}$ は位数 $q-1$ の巡回群で、生成元 $g$ をとると $\omega\defeq g^{(q-1)/(2n)}$ の位数は $2n$ である（$2n\mid q-1$ を使う）。
+
+**Step 2（根であること）.** 【主張：$\omega^{2j+1}$ は $x^{n}+1$ の根で、互いに異なる】 $(\omega^{n})^{2}=1$、$\omega^{n}\ne1$ で、体 $\mathbb{Z}_{q}$ で $y^{2}=1$ の解は $\pm1$ だけなので（\ref{ring:factor-theorem.3}）$\omega^{n}=-1$ である。よって $(\omega^{2j+1})^{n}=(\omega^{n})^{2j+1}=-1$ である。$0\le j<n$ なら指数 $2j+1$ は $\{1,\dots,2n-1\}$ の相異なる奇数で、$\omega$ の位数が $2n$ なので $\omega^{2j+1}$ は互いに異なる。
+
+**Step 3（分解）.** 【主張：積の形】 \ref{ring:factor-theorem.2} を繰り返し使うと（$\omega^{2j+1}-\omega^{2j'+1}$ は $\mathbb{Z}_{q}$ で可逆）、$\prod_{j}(x-\omega^{2j+1})$ は $x^{n}+1$ を割り切る。両辺はともに次数 $n$ のモニック多項式なので等しい。
+
+**Step 4（同型）.** 【主張：中国剰余定理】 $j\ne j'$ なら $(x-\omega^{2j+1})-(x-\omega^{2j'+1})$ は可逆な定数なので、イデアル $(x-\omega^{2j+1})$ はどの二つも互いに素で、その積は Step 3 から $(x^{n}+1)$ である。\ref{ring:chinese-remainder} から $R_{q}\cong\prod_{j}\mathbb{Z}_{q}[x]/(x-\omega^{2j+1})$ で、各因子は $a\mapsto a(\omega^{2j+1})$ によって $\mathbb{Z}_{q}$ と同型である（\ref{ring:factor-theorem.1}）。
+
+::: hypcheck
+- $q$ が素数であることは Step 1（原始根）と Step 2（体での $y^{2}=1$ の解）に使った。
+- $q\equiv1\pmod{2n}$ は Step 1 で位数 $2n$ の元を作るのに使った。
+- $n$ が $2$ のべきであることは使っていない。ただし $n$ が $2$ のべきでないと $x^{n}+1$ は $\mathbb{Q}$ 上で既約でなく、格子暗号で使う環として性質が悪くなる（ここでは扱わない）。
+:::
+:::
+
+::: example ML-KEM と ML-DSA の法 {#acs:ex-mlkem-modulus keywords="q = 3329: 3328 = 2^8 * 13, so 256 | q - 1 but 512 does not, and x^256 + 1 splits into 128 irreducible quadratics x^2 - zeta^{2j+1}; q = 8380417 = 2^23 - 2^13 + 1, q - 1 = 2^13 * 1023, so x^256 + 1 splits completely"}
+$n=256$ とする。ML-DSA の法として報告されている $q=8380417=2^{23}-2^{13}+1$ は素数で、$q-1=2^{13}\cdot1023$ は $512$ で割り切れるので、\ref{acs:cyclotomic-splitting} から $x^{256}+1$ は一次式に分解する。ML-KEM の法 $q=3329$ は素数で、$q-1=3328=2^{8}\cdot13$ は $256$ で割り切れるが $512$ では割り切れない。このとき位数 $256$ の元 $\zeta$ について、$y=x^{2}$ とおいて \ref{acs:cyclotomic-splitting}（$n=128$）を $y^{128}+1$ に使うと $x^{256}+1=\prod_{j=0}^{127}(x^{2}-\zeta^{2j+1})$ を得る。各因子は既約である：$x^{2}-\zeta^{2j+1}$ に根 $c$ があれば $c^{256}=(\zeta^{2j+1})^{128}=-1$ で $c$ の位数は $512$ になるが、$512\nmid q-1$ なので不可能である。よって $R_{q}$ は $128$ 個の $\mathbb{F}_{q^{2}}$ の積と同型で、掛け算は「二次の数論変換」で行われる（数値は計算機で確かめた。法の値は二次資料による）。
+:::
+
+## 環 LWE とモジュール LWE {#acs:sec-rl-definitions}
+
+::: definition 環 LWE とモジュール LWE {#acs:ring-module-lwe keywords="module-LWE of rank k over R_q: a uniform in R_q^k, secret s in R_q^k, error e in R with coefficients from chi, sample (a, <a, s> + e); k = 1 is ring-LWE, R = Z (n = 1) with k = n is plain LWE; decision version with m samples; small-secret variant with s from chi" index="環 LWE|かんえるだぶりゅーいー, モジュール LWE|もじゅーるえるだぶりゅーいー" refname="環 LWE とモジュール LWE"}
+$k\ge1$ とし、$\chi$ を $\mathbb{Z}_{q}$ 上の分布、$\chi_{R}$ を係数が独立に $\chi$ に従う $R_{q}$ 上の分布とする。$s\in R_{q}^{k}$ について、$a\in R_{q}^{k}$ を一様に、$e\sim\chi_{R}$ を独立に選び、$(a,\langle a,s\rangle+e)\in R_{q}^{k}\times R_{q}$（$\langle a,s\rangle\defeq\sum_{l}a_{l}s_{l}$）を出力する分布を、**ランク $k$ のモジュール LWE 分布** という。$k=1$ のとき **環 LWE 分布** という。探索版と決定版（$m$ 個の標本）は \ref{acs:lwe-problem} と同じに定め、決定版で $s$ を一様ではなく $\chi_{R}^{k}$ から選ぶものを**小さな秘密の**決定版と呼ぶ。
+:::
+
+$n=1$ とすると $R=\mathbb{Z}$ で、ランク $k$ のモジュール LWE は次元 $k$ の LWE そのものである。
+
+::: proposition 構造化された行列の LWE {#acs:ring-lwe-as-lwe keywords="a module-LWE sample (a, b) gives n LWE equations in dimension k n with the block matrix [Rot(a_1) ... Rot(a_k)]; the matrix is not uniform, so ring/module-LWE is LWE with structured matrices"}
+ランク $k$ のモジュール LWE の標本 $(a,b)$ について、$\vec b=\bigl(\mathrm{Rot}(a_{1})\ \cdots\ \mathrm{Rot}(a_{k})\bigr)\,(\vec s_{1};\dots;\vec s_{k})+\vec e$ が成り立つ。すなわち一つの標本は、次元 $kn$ の秘密についての $n$ 本の誤りつき一次方程式を与える。
+:::
+
+::: proof
+$\langle a,s\rangle=\sum_{l}a_{l}s_{l}$ の係数ベクトルは、\ref{acs:negacyclic.2} から $\sum_{l}\mathrm{Rot}(a_{l})\vec s_{l}$ である。これはブロック行列と縦に並べたベクトルの積に等しい。$e$ の係数を足せばよい。
+:::
+
+::: intuition
+環 LWE は、方程式の係数の行列を「負巡回行列を並べたもの」に限った LWE である。行列を表すのに必要な乱数が $n$ 分の $1$ になるので、鍵も計算も小さくなる。その代わり、構造を使った攻撃がないかという新しい問題が生じる。モジュール LWE は、ランク $k$ によって「構造の強さ」と「効率」の間を調節できる中間の形である。
+:::
+
+::: remark 原論文の定式化 {#acs:ring-lwe-original-remark keywords="Lyubashevsky-Peikert-Regev define ring-LWE over the ring of integers of a number field with the dual ideal R^vee and Gaussian errors in the canonical embedding; for power-of-two cyclotomics this differs from the coefficient version by scaling; the coefficient version is a common simplification"}
+Lyubashevsky–Peikert–Regev の原論文は、環 LWE を一般の円分体の整数環の上で、双対イデアルと標準埋め込みでのガウス分布の誤りを使って定式化している（論文の要旨と後続の解説による。定理の形は確かめていない）。$n$ が $2$ のべきの円分体 $\mathbb{Q}[x]/(x^{n}+1)$ では、ここで定義した係数の形と大きな違いはないと説明されることが多いが、ここでは両者の正確な関係は扱わない。以下の結果は、このページの定義（\ref{acs:ring-module-lwe}）についての主張である。
+:::
+
+## 環の上の暗号 {#acs:sec-rl-scheme}
+
+::: construction 環 LWE に基づく公開鍵暗号 {#acs:ring-lwe-encryption keywords="LPR-style scheme: a uniform in R_q, s, e from chi_R, pk = (a, b = a s + e); encrypt mu in {0,1}^n (a polynomial with 0/1 coefficients) with r, e_1, e_2 from chi_R as (u, v) = (a r + e_1, b r + e_2 + h mu); decrypt v - u s = e r + e_2 - e_1 s + h mu coefficientwise" index="環 LWE 暗号|かんえるだぶりゅーいーあんごう" refname="環 LWE に基づく公開鍵暗号"}
+1. （鍵生成）$a\in R_{q}$ を一様に、$s,e\sim\chi_{R}$ を選ぶ。秘密鍵は $s$、公開鍵は $(a,b)$、$b\defeq as+e$。
+2. （暗号化）平文は係数が $0$ か $1$ の多項式 $\mu\in R_{q}$（$n$ ビット）である。$r,e_{1},e_{2}\sim\chi_{R}$ を独立に選び、$(u,v)\defeq(ar+e_{1},\ br+e_{2}+h\mu)$ とする。
+3. （復号）$d\defeq v-us$ の各係数 $d_{i}$ について、$|d_{i}|_{q}<|d_{i}-h|_{q}$ なら $0$、そうでなければ $1$ とする。
+:::
+
+::: theorem 環 LWE 暗号の正しさと安全性 {#acs:ring-lwe-encryption-security keywords="decryption identity v - u s = e r + e_2 - e_1 s + h mu; if chi is supported on |e|_q <= B and 2 n B^2 + B < h/2 decryption is always correct; IND-CPA advantage <= Adv_1 + Adv_2 where Adv_1 is for small-secret decision ring-LWE with one sample and Adv_2 with two samples" index="環 LWE 暗号の安全性|かんえるだぶりゅーいーあんごうのあんぜんせい" refname="環 LWE 暗号の正しさと安全性"}
+1. （正しさ）$\chi$ が $|e|_{q}\le B$ の元だけに値をとり、$2nB^{2}+B<h/2$ なら、復号は常に $\mu$ を返す。
+2. （安全性）\ref{acs:ind-cpa} の遊びで優位 $\varepsilon_{\mathcal{A}}$ の攻撃者があれば、小さな秘密の決定環 LWE の、標本 $1$ 個の判別者 $D_{1}$ と標本 $2$ 個の判別者 $D_{2}$ で、$\varepsilon_{\mathcal{A}}\le\mathrm{Adv}(D_{1})+\mathrm{Adv}(D_{2})$ となるものが（$\mathcal{A}$ を一回呼び、$R_{q}$ の演算を定数回加えて）作れる。
+:::
+
+::: intuition
+レゲフの暗号の「標本の部分和」を「公開鍵に小さな多項式 $r$ を掛ける」操作に置き換えたのがこの暗号である。安全性の証明では、統計的な残余ハッシュ補題の代わりに環 LWE の仮定をもう一度使う：公開鍵が乱数に見えるなら、それに小さな $r$ を掛けて誤りを足したものも、環 LWE の標本として乱数に見える。
+:::
+
+::: proof
+**Step 1（復号の恒等式）.** 【主張：$d=er+e_{2}-e_{1}s+h\mu$】 $v-us=(as+e)r+e_{2}+h\mu-(ar+e_{1})s=er+e_{2}-e_{1}s+h\mu$ である（$R_{q}$ は可換）。
+
+**Step 2（正しさ）.** 【主張：誤りの各係数の代表の絶対値は $2nB^{2}+B<h/2$ 以下】 \ref{acs:negacyclic.3} から $\lVert er\rVert_{\infty},\lVert e_{1}s\rVert_{\infty}\le nB^{2}$ で、$\lVert e_{2}\rVert_{\infty}\le B$ なので、$\eta\defeq er+e_{2}-e_{1}s$ の各係数について $|\eta_{i}|_{q}\le2nB^{2}+B<h/2$ である。$d_{i}\equiv\tilde\eta_{i}+\mu_{i}h$（$\tilde\eta_{i}$ は絶対値最小の代表、$|\tilde\eta_{i}|<h/2$）なので、\ref{acs:regev-correctness} の証明の Step 1・2（$d\equiv\eta+\mu h$、$|\eta|<h/2$ だけを使う）から、各係数は $\mu_{i}$ に復号される。
+
+**Step 3（ハイブリッドと $D_{1}$）.** 【主張：公開鍵を一様に替えても、正解の確率の差は $\mathrm{Adv}(D_{1})$】 $P_{0}$ を本来の遊びで $\mathcal{A}$ が正解する確率、$P_{1}$ を公開鍵の $b$ を一様な元に替えた遊びでの確率とする。$D_{1}$ は標本 $(a,b)$ を受け取り、公開鍵として $\mathcal{A}$ に渡し、$\beta$ と $r,e_{1},e_{2}$ を自分で選んで挑戦の暗号文を作り、$\mathcal{A}$ が正解すれば $1$ を出力する。標本が小さな秘密の環 LWE 分布からなら $\mathcal{A}$ の見るものは本来の遊びと同じ、一様なら $P_{1}$ の遊びと同じなので、$|P_{0}-P_{1}|=\mathrm{Adv}(D_{1})$ である。
+
+**Step 4（$D_{2}$）.** 【主張：さらに暗号文を一様に替えても、差は $\mathrm{Adv}(D_{2})$】 $P_{2}$ を、$b$ が一様で、暗号文を $(u',v'+h\mu_{\beta})$（$u',v'$ は一様）に替えた遊びでの確率とする。$D_{2}$ は二つの標本 $(a,u),(b,v)$ を受け取り、$(a,b)$ を公開鍵として渡し、$(u,v+h\mu_{\beta})$ を挑戦の暗号文として渡す。標本が秘密 $r\sim\chi_{R}$ の環 LWE 分布からなら $u=ar+e_{1}$、$v=br+e_{2}$ で、$a,b$ は独立に一様なので、$\mathcal{A}$ の見るものは $P_{1}$ の遊びと同じである。一様な標本なら $P_{2}$ の遊びと同じである。よって $|P_{1}-P_{2}|=\mathrm{Adv}(D_{2})$ である。
+
+**Step 5（まとめ）.** 【主張：$P_{2}=\frac12$ と結論】 $P_{2}$ の遊びでは、$v'$ が一様で他と独立なので $v'+h\mu_{\beta}$ も一様で $\beta$ と独立であり、$\mathcal{A}$ の見るものは $\beta$ と独立である。よって $P_{2}=\frac12$ で、$\varepsilon_{\mathcal{A}}=|P_{0}-\frac12|\le\mathrm{Adv}(D_{1})+\mathrm{Adv}(D_{2})$ である。
+
+::: hypcheck
+- 誤りの有界性 $|e|_{q}\le B$ は正しさ（Step 2）にだけ使い、安全性には使っていない。
+- $R_{q}$ の可換性は Step 1 で $esr$ の項が消えることに使った。
+- Step 4 で、二つの標本の $a$ と $b$ が独立に一様であることが必要で、これは Step 3 で $b$ を一様に替えておいたことから従う。本来の $b=as+e$ のままでは $D_{2}$ を作れない。
+- 仮定は「小さな秘密の」決定版である。秘密が一様な決定版との関係（正規形）はここでは証明しない。
+- 攻撃者が公開鍵に応じて平文を選んでもよい（$D_{1},D_{2}$ は平文を受け取ってから暗号文を作る）。
+:::
+:::
+
+## 困難性の根拠 {#acs:sec-rl-hardness}
+
+::: fact 環 LWE とモジュール LWE の困難性 {#acs:ring-lwe-hardness keywords="Lyubashevsky-Peikert-Regev (EUROCRYPT 2010, J. ACM 60(6) 2013): quantum reduction from worst-case approximate SVP on ideal lattices to search ring-LWE, and search-to-decision for cyclotomic rings; Langlois-Stehle (Des. Codes Cryptogr. 75(3) 2015): worst-case to average-case reductions for module lattices" index="イデアル格子|いであるこうし, モジュール格子|もじゅーるこうし" refname="環 LWE の困難性（LPR ほか）"}
+次はここでは証明しない（2026-12-24 にウェブ検索で書誌と要旨を確認。論文の本文は読んでいない）。
+1. V. Lyubashevsky, C. Peikert, O. Regev の "On ideal lattices and learning with errors over rings"（EUROCRYPT 2010。完全版は J. ACM 60(6), 2013, Article 43）は、**イデアル格子**（$R$ のイデアルに対応する格子）上の最悪ケースの近似 SVP から探索環 LWE への量子的な帰着と、円分体の場合の探索版から決定版への帰着を与えた。
+2. A. Langlois, D. Stehlé の "Worst-case to average-case reductions for module lattices"（Des. Codes Cryptogr. 75(3), 2015, pp. 565–599）は、モジュール格子についての同様の帰着を与えた。
+:::
+
+## 実験との整合と反証可能性 {#acs:sec-rl-evidence}
+
+NIST の標準化の状況は 2026-12-24 にウェブ検索で確かめた。NIST の文書（FIPS の本文、官報）のサイトにはこの環境から直接アクセスできず、検索結果の要約と二次資料（実装の解説、IETF のインターネットドラフト）によって確認した。
+
+**NIST の標準（2026-12-24 時点で確認できた範囲）.**
+- 2024 年 8 月 13 日、NIST は FIPS 203（ML-KEM、モジュール格子に基づく鍵カプセル化方式。CRYSTALS-Kyber に由来）、FIPS 204（ML-DSA、モジュール格子に基づく署名方式。CRYSTALS-Dilithium に由来）、FIPS 205（SLH-DSA、ハッシュに基づく署名方式。SPHINCS+ に由来）を公表し、翌 14 日に発効した。
+- ML-KEM は $n=256$、$q=3329$、モジュールのランク $k\in\{2,3,4\}$ の三つのパラメータ（ML-KEM-512, -768, -1024）をもつと二次資料で説明されている。ML-DSA は $n=256$、$q=8380417$ を使うと説明されている（\ref{acs:ex-mlkem-modulus}）。
+- 格子に基づく署名方式 FALCON に由来する FN-DSA（FIPS 206）は、草案が 2025 年 8 月 28 日に承認の手続きに回されたと報告されている。2026 年 12 月の IETF のインターネットドラフトはまだ「2026 年末から 2027 年初めに公表予定」と書いており、2026-12-24 の時点で最終版の公表は確認できなかった。
+- 2025 年 3 月 11 日、NIST は符号に基づく鍵カプセル化方式 HQC を、ML-KEM の予備として標準化する方式に選んだ（NIST IR 8545）。これは格子に基づかない方式で、標準の草案はその後に出るとされている（2026-12-24 時点の状況は未確認）。
+
+**モデルの帰結.** \ref{acs:negacyclic} と \ref{acs:cyclotomic-splitting} から、環の元の掛け算は数論変換で $O(n\log n)$ 回の $\mathbb{Z}_{q}$ の演算で行え、公開鍵は行列 $n^{2}$ 個の数の代わりに $n$ 個（モジュールなら $k^{2}n$ 個）の数で済む。
+
+**反証可能性.** 環 LWE とモジュール LWE の困難性は、イデアル格子やモジュール格子の問題が量子計算機でも難しいという、一般の格子より強い仮定に依存する。構造を使った攻撃は研究されている。例えば R. Cramer, L. Ducas, B. Wesolowski（EUROCRYPT 2017, pp. 324–348）は、ある数論的な仮説のもとで、円分体のイデアル格子の最悪ケースの SVP を近似比 $\exp(\tilde O(\sqrt n))$ で量子多項式時間に解く方法を与えた（要旨による）。一般の格子では、この近似比で多項式時間の方法は知られていない。同論文の要旨は、この結果が提案されている暗号方式への攻撃にすぐにはつながらず、環 LWE に基づく暗号の安全性は直接には影響を受けないようだと述べている。実用のパラメータの環 LWE・モジュール LWE を破る結果は、2026-12-24 時点で確認できた範囲では知られていない。
+
+## 問題 {#acs:sec-rl-problems}
+
+::: problem {#acs:prob-rl-rot}
+$n=4$、$a=1+2x-x^{3}$ のとき $\mathrm{Rot}(a)$ を書き、$a\cdot x^{2}$ を計算せよ。
+:::
+
+::: solution
+係数ベクトルは $\vec a=(1,2,0,-1)$ である。$\mathrm{Rot}(a)$ の列は順に $(1,2,0,-1)$、$x a$ の係数 $(1,1,2,0)$、$x^{2}a$ の係数 $(0,1,1,2)$、$x^{3}a$ の係数 $(-2,0,1,1)$ で、$\mathrm{Rot}(a)$ はこれらを列とする行列である。とくに $a\cdot x^{2}=x^{2}+2x^{3}-x^{5}=x^{2}+2x^{3}+x=x+x^{2}+2x^{3}$（$x^{5}=x\cdot x^{4}=-x$）で、第 3 列に一致する。
+:::
+
+::: problem {#acs:prob-rl-17}
+$q=17$、$n=8$ とする。$q\equiv1\pmod{16}$ を確かめ、位数 $16$ の元 $\omega$ を一つ求めよ。$x^{8}+1$ の根を列挙せよ。
+:::
+
+::: solution
+$17-1=16$ なので $q\equiv1\pmod{16}$ である。$3$ は法 $17$ の原始根である（$3^{8}\equiv16\equiv-1$ なので位数は $16$）。$\omega=3$ とすると、根は $3^{1},3^{3},\dots,3^{15}$、すなわち $3,10,5,11,14,7,12,6$ である（$3^{2}=9$ を順に掛ける）。実際どれも $8$ 乗すると $-1$ になる（\ref{acs:cyclotomic-splitting}）。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{acs:cyclotomic-splitting} は $n$ が $2$ のべきであることを使わない。\ref{acs:ring-lwe-encryption-security} の安全性の部分は誤りの有界性も $q$ の素数性も使わず、正しさの部分は誤りの独立性を使わない（最悪の場合の評価だから）。独立性と平均 $0$ を使えば、レゲフの暗号と同様に確率的なはるかに良い評価が得られる。
+
+**変形と一般化.** ML-KEM の内部の公開鍵暗号は、この暗号のモジュール版（$a$ を $k\times k$ の行列、$s,e,r$ を長さ $k$ のベクトルにしたもの）に、暗号文の下位ビットの切り捨てによる圧縮を加えたものと説明されている（二次資料による）。署名方式 ML-DSA は、SIS（\ref{acs:page-sis}）のモジュール版と LWE のモジュール版の両方の困難性を使う「打ち切りつきのフィアット–シャミア型」の方式と説明されている。
+
+**高い視点から.** 一般の格子からイデアル格子・モジュール格子への移行は、効率と安全性の取引である。比喩で言えば、一般の格子は手作りの迷路、イデアル格子は一つのタイルを回転させて敷き詰めた迷路で、後者は設計図が短く済む代わりに、対称性を手がかりに解かれる危険がある。モジュール格子は、数種類のタイルを組み合わせることで、設計図の短さを保ちながら対称性を弱める折衷案であり、NIST の標準がモジュール格子を選んだことは、この折衷が現時点での最良の判断と考えられていることを示している。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

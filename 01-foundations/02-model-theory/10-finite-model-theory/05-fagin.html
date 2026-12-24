@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>フェイギンの定理 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/02-model-theory/10-finite-model-theory/05-fagin.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# フェイギンの定理 {#model:page-fmt-fagin keywords="Fagin's theorem, NP equals existential second-order logic on finite structures, ESO, Sigma^1_1, encoding of finite structures, model checking first-order logic in polynomial time, NP = coNP iff ESO = USO, descriptive complexity, spectrum problem"}
+
+有限構造の性質が NP に属することは、計算機を使わずに論理だけで特徴づけられる。**存在二階論理**（ESO）は、一階の文の前に「ある関係 $X$ が存在して」という量化を付けたものである（\ref{model:fmt-eso}）。たとえば「グラフが $3$ 色で塗り分けられる」は「三つの一項関係 $X_{1},X_{2},X_{3}$ が存在して、それらが頂点を分け、どの辺の両端も同じ $X_{i}$ に入らない」と書ける。本ページの主定理**フェイギンの定理**（\tref{model:fagin}）は、有限構造のクラスが NP に属することと、存在二階論理の文で定義できることが同値である、というものである。ESO の文が NP に属する向きは、存在する関係を証明書として推測し、一階の文を多項式時間で確かめればよい（\ref{model:fmt-fo-model-checking-poly}）。逆向きは、非決定性 TM の多項式時間の計算を、推測した線形順序で番号を付けた $k$ 個組の「時刻 × 位置」の表として、一つの一階の文で書き下す。これはクック–レヴィンの定理（\tref{comp:cook-levin}）の表と同じ発想を、構造の中で実行するものである。
+
+## 記法と定義の確認 {#model:sec-fmt-fagin-notation}
+
+::: notation
+- 有限な関係言語・有限構造・一階で定義できる性質・特性文は \ref{model:page-fmt-trakhtenbrot}, \ref{model:fmt-definable}, \ref{model:fmt-characteristic-sentence} のとおり。\ref{model:page-fmt-trakhtenbrot} の TM の計算の書き方（$\mathrm{first}$, $\mathrm{succ}$ と、時刻と位置の関係 $T_{a}$, $H$, $S_{q}$）をここでも使う。
+- NP、非決定性 TM の実行時間、$\mathrm{NTIME}$ による特徴づけ、多テープ機械の模倣の時間、多項式時間の還元は \ref{comp:class-np}, \ref{comp:ntm-running-time}, \ref{comp:np-ntm}, \ref{comp:multitape-time}, \ref{comp:poly-reduction} のとおり。
+- $\tau=\{R_{1},\dots,R_{m}\}$、$a_{i}\defeq\mathrm{ar}(R_{i})\ge1$、$K\defeq\max(\{1\}\cup\{a_{i}\})$ とする。
+- **選択公理**：本ページでは使わない（$\ZF$）。
+:::
+
+## 存在二階論理と構造の符号化 {#model:sec-fmt-fagin-eso}
+
+::: definition 存在二階論理 {#model:fmt-eso keywords="existential second-order logic, ESO, Sigma^1_1 sentences, universal second-order logic" index="存在二階論理|そんざいにかいろんり, 全称二階論理|ぜんしょうにかいろんり"}
+$\tau$ と交わらない関係記号 $X_{1},\dots,X_{l}$（項数 $r_{1},\dots,r_{l}$）と、$\tau\cup\{X_{1},\dots,X_{l}\}$ の一階の文 $\varphi$ について、式 $\exists X_{1}\cdots\exists X_{l}\,\varphi$ を $\tau$ の**存在二階の文**（ESO の文）という。$\tau$ 構造 $\mathcal{A}$ について、$\mathcal{A}\models\exists X_{1}\cdots\exists X_{l}\,\varphi$ とは、$X_{j}^{\mathcal{A}}\subseteq A^{r_{j}}$ をうまく選ぶと拡大 $(\mathcal{A},X_{1}^{\mathcal{A}},\dots,X_{l}^{\mathcal{A}})$ が $\varphi$ を満たすことをいう。同様に $\forall X_{1}\cdots\forall X_{l}\,\varphi$ の形の式を**全称二階の文**といい、すべての選び方で拡大が $\varphi$ を満たすことと定める。有限構造のクラスがこれらの文で定義できることは、\ref{model:fmt-definable} と同様に定める。
+:::
+
+::: intuition
+存在二階の文は「うまい関係（色の塗り方、順序、組分けなど）が見つかって、それについてある一階の条件が成り立つ」という形の主張である。関係を推測し、条件を確かめる、という二段階になっている。
+:::
+
+::: example
+1. グラフの $3$ 彩色可能性：$\exists X_{1}\exists X_{2}\exists X_{3}\bigl(\forall x\,\bigvee_{i}X_{i}(x)\wedge\forall x\,\forall y\,(E(x,y)\to\bigwedge_{i}\neg(X_{i}(x)\wedge X_{i}(y)))\bigr)$。
+2. 元の個数が偶数：$\exists M\,\pi$（$\pi$ は \ref{model:fmt-zero-one-failures.2} の組分けの文）。偶奇は一階では定義できないので（\ref{model:fmt-zero-one-consequences.1}）、有限構造の上で ESO は一階論理より真に強い。
+3. 有向グラフのハミルトン路：$\exists L\,\bigl(L$ は狭義の線形順序 $\wedge\,\forall x\,\forall y\,(\mathrm{succ}_{L}(x,y)\to E(x,y))\bigr)$。ここで $\mathrm{succ}_{L}$ は $L$ についての直後の関係を表す一階の論理式である。
+:::
+
+計算量を論じるには、有限構造を文字列にする必要がある。領域が $[n]=\{1,\dots,n\}$ の構造の $K$ 個組 $\vec{v}=(v_{1},\dots,v_{K})\in[n]^{K}$ に、辞書式の順番 $\mathrm{idx}(\vec{v})\defeq\sum_{j=1}^{K}(v_{j}-1)n^{K-j}\in\{0,\dots,n^{K}-1\}$ を与える。
+
+::: definition 構造の符号と計算量のクラス {#model:fmt-structure-encoding keywords="encoding of finite structures as binary strings, complexity classes of classes of finite structures" index="構造の符号|こうぞうのふごう"}
+1. 領域 $[n]$ の $\tau$ 構造 $\mathcal{A}$ の**符号** $\mathrm{enc}(\mathcal{A})$ を、長さ $n^{K}$ の $0,1$ の列（**ブロック**）$m+1$ 個をつないだ長さ $(m+1)n^{K}$ の列とする。ブロック $0$ の第 $\mathrm{idx}(\vec{v})$ 文字は「$v_{1}=\cdots=v_{K-1}=1$」のとき $1$、そうでなければ $0$ とする（最初の $n$ 文字だけが $1$ で、$n$ を表す）。ブロック $i$（$1\le i\le m$）の第 $\mathrm{idx}(\vec{v})$ 文字は「$v_{1}=\cdots=v_{K-a_{i}}=1$ かつ $(v_{K-a_{i}+1},\dots,v_{K})\in R_{i}^{\mathcal{A}}$」のとき $1$、そうでなければ $0$ とする。
+2. 有限な $\tau$ 構造のクラス $\mathcal{K}$（同型で閉じているもの）が **NP に属する**（**P に属する**）とは、$\{\mathrm{enc}(\mathcal{A}):\mathcal{A}\in\mathcal{K}$、$\mathcal{A}$ の領域はある $[n]\}$ が NP（P）に属することをいう。
+:::
+
+::: intuition
+構造の関係を、元の組ごとの $0,1$ の表として書き並べたものが符号である。領域を $[n]$ に限るのは、元に番号を付けないと文字列に書けないからで、クラスは同型で閉じているので、どの番号の付け方を選んでも同じことになる。
+:::
+
+この符号は、関係を一つずつ $n^{a_{i}}$ 文字の表で書く素朴な符号と、互いに多項式時間で変換できる（各文字の位置が他方の文字の位置から多項式時間で計算できる）。ゆえに \ref{comp:poly-reduction-basic.2} から、P・NP に属するかどうかは符号の選び方によらない。ここで選んだ形は、すべてのブロックを同じ長さ $n^{K}$ にそろえ、位置を $[n]$ の元の組で直接表せるようにするためのものである。
+
+::: lemma 一階の文の判定は多項式時間 {#model:fmt-fo-model-checking-poly keywords="for a fixed first-order sentence, model checking on encoded finite structures is in polynomial time" index="一階の文の判定の計算量|いっかいのぶんのはんていのけいさんりょう"}
+$\tau$ の一階の文 $\varphi$ を固定する。$\{\mathcal{A}:\mathcal{A}\models\varphi\}$ は P に属する。
+:::
+
+::: proof
+$\varphi$ に現れる変数を $v$ 個とする。入力の長さ $\ell=(m+1)n^{K}$ から $n$（ブロック $0$ の $1$ の個数）が求まる。\ref{model:fmt-model-checking} の手続き $\mathrm{Eval}$ を、多テープ機械で実行する。$\varphi$ の部分論理式 $\psi$ と、変数への $[n]$ の値の割り当て（$v$ 個の数で、$O(v\log n)$ ビット）の組についての呼び出しは、$\lvert\varphi\rvert\cdot n^{v}$ 通り以下で、再帰の深さは $\lvert\varphi\rvert$ 以下である。原子論理式 $R_{i}(z_{1},\dots,z_{a_{i}})$ の判定では、値の組から位置 $i\cdot n^{K}+\mathrm{idx}(1,\dots,1,s(z_{1}),\dots,s(z_{a_{i}}))$ を二進の加算と乗算で計算し（$O(\log\ell)$ ビットの数の算術で、$\ell$ の多項式時間）、入力テープのその位置まで読みに行く（$O(\ell)$ 段）。ゆえに全体の時間は $\lvert\varphi\rvert\cdot n^{v}\cdot\mathrm{poly}(\ell)$ で、$\varphi$ は固定なので $\ell$ の多項式である。\ref{comp:multitape-time} で単一テープに直しても多項式時間である。
+:::
+
+## フェイギンの定理 {#model:sec-fmt-fagin-theorem}
+
+::: theorem フェイギンの定理 {#model:fagin keywords="Fagin's theorem: a class of finite structures is in NP iff it is definable in existential second-order logic" index="フェイギンの定理|ふぇいぎんのていり" refname="フェイギンの定理"}
+有限な関係言語 $\tau$ の有限構造のクラス $\mathcal{K}$（同型で閉じているもの）について、次は同値である。
+1. $\mathcal{K}$ は NP に属する。
+2. $\mathcal{K}$ は有限構造の上で存在二階の文で定義できる。
+:::
+
+::: intuition
+NP の問題とは「証拠を推測し、多項式時間で確かめる」問題であり、存在二階の文とは「関係を推測し、一階の条件で確かめる」文である。この二つの「推測して確かめる」はちょうど同じ力をもつ。計算機の時間という概念は、論理の言葉では「存在する関係の項数」に置き換わる。
+:::
+
+::: proof
+**Step 1（2 ⇒ 1）.** 【主張：ESO の文 $\exists X_{1}\cdots\exists X_{l}\,\varphi$ が定義するクラスは NP に属する】 検証機 $V$ は、入力 $\mathrm{enc}(\mathcal{A})$ と証明書 $c$ について、$c$ を $X_{1},\dots,X_{l}$ の表（長さ $n^{r_{j}}$ の $0,1$ の列）の並びと読み、拡大 $(\mathcal{A},\vec{X})$ の符号を作り（語彙 $\tau\cup\{\vec{X}\}$ の \ref{model:fmt-structure-encoding} の符号で、各文字は入力か $c$ の決まった位置の文字なので多項式時間で書ける）、\ref{model:fmt-fo-model-checking-poly} の手続きで $\varphi$ を確かめる。必要な証明書の長さは $\sum_{j}n^{r_{j}}$ で入力の長さの多項式であり、$V$ の時間も多項式である。$\mathcal{A}\in\mathcal{K}$ であることと、$\varphi$ を満たす拡大がある、すなわち $V$ に受理される $c$ があることは同値である（正しい符号でない入力は拒否する）。
+
+**Step 2（時間の上限と次元 $k$ の選択）.** 【主張：非決定性の単一テープ判定機 $N$ と定数 $k\ge K+1$, $n_{0}\ge m+2$ で、領域が $[n]$（$n\ge n_{0}$）の構造について、$N$ が $\mathrm{enc}(\mathcal{A})$ を受理する $\iff\mathcal{A}\in\mathcal{K}$ であり、$N$ のどの計算の枝も $n^{k}-1$ 段以内に停止するものがある】 1 を仮定する。\ref{comp:np-ntm} から、$\{\mathrm{enc}(\mathcal{A}):\mathcal{A}\in\mathcal{K}\}$ を決定する、時間 $c\ell^{d}$（$\ell$ は入力の長さ、$c,d\ge1$）の非決定性の単一テープ判定機 $N$ がある。$\ell=(m+1)n^{K}\le n^{K+1}$（$n\ge m+1$）なので、時間は $cn^{(K+1)d}$ 以下である。$k\defeq(K+1)d+1$ とおき、$n_{0}\defeq c+m+2$ とすれば、$n\ge n_{0}$ で $cn^{(K+1)d}<n^{k}-1$ である。
+
+以下、領域の元の $k$ 個組を、時刻と升目の位置の両方に使う。線形順序 $<$ について、$k$ 個組の辞書式順序 $\vec{x}<_{k}\vec{y}$、最小の組 $\mathrm{first}_{k}(\vec{x})$（各成分が最小元）、直後の組 $\mathrm{succ}_{k}(\vec{x},\vec{y})$ は一階の論理式で書ける。たとえば $\mathrm{succ}_{k}(\vec{x},\vec{y})$ は、ある $j$ について「$x_{i}=y_{i}$（$i<j$）、$\mathrm{succ}(x_{j},y_{j})$、$x_{i}$ は最大元かつ $y_{i}$ は最小元（$i>j$）」となることの選言である。$<$ で $A$ を $[n]$ と同一視すると、$k$ 個組 $\vec{p}$ は数 $\mathrm{idx}(\vec{p})\in\{0,\dots,n^{k}-1\}$ を表し、$<_{k}$, $\mathrm{succ}_{k}$ は数の大小と $+1$ にあたる。また、$\delta_{i}(x)$ を「$x$ より小さい元がちょうど $i$ 個」を表す一階の論理式とする。
+
+**Step 3（文の構成）.** 【主張：次の文 $\Phi$ の拡大の関係 $<$, $T_{a}$（$a\in\Gamma$、$2k$ 項）, $H$（$2k$ 項）, $S_{q}$（$q\in Q$、$k$ 項）, $C_{\theta}$（$\theta$ は $N$ の遷移、$k$ 項）による ESO の文 $\exists<\exists\vec{T}\exists H\exists\vec{S}\exists\vec{C}\,\Phi$ は、$n\ge n_{0}$ の有限構造の上で $\mathcal{K}$ を定義する】 $\Phi$ は次の連言とする（$\vec{t},\vec{t}'$ は時刻、$\vec{p},\vec{p}'$ は位置を表す $k$ 個の変数の組）。
+- (a) $<$ は狭義の線形順序である。
+- (b) 各 $(\vec{t},\vec{p})$ でちょうど一つの $T_{a}$、各 $\vec{t}$ でちょうど一つの $S_{q}$ とちょうど一つの $\vec{p}$ で $H$ が成り立つ。状態が停止状態でない各 $\vec{t}$ で、ちょうど一つの遷移 $\theta$ について $C_{\theta}(\vec{t})$ が成り立ち、$\theta=(q,a\to r,b,D)$ なら $S_{q}(\vec{t})$ かつヘッドの下の記号は $a$ である。
+- (c) 開始：$\mathrm{first}_{k}(\vec{t})$ なら $S_{q_{0}}(\vec{t})$、ヘッドは $\mathrm{first}_{k}$ の位置にあり、各位置 $\vec{p}$ の記号は、$\beta_{1}(\vec{p})$ なら $1$、$\beta_{0}(\vec{p})$ なら $0$、どちらでもなければ空白である。ここで $h\defeq k-K$ とおき、
+$$
+\begin{aligned}
+\gamma(\vec{p})&\defeq\textstyle\bigwedge_{j<h}\mathrm{first}(p_{j})\wedge\bigvee_{i=0}^{m}\delta_{i}(p_{h}),\\
+\beta_{1}(\vec{p})&\defeq\textstyle\bigwedge_{j<h}\mathrm{first}(p_{j})\wedge\bigl(\beta^{(0)}\vee\bigvee_{i=1}^{m}\beta^{(i)}\bigr),
+\end{aligned}
+$$
+$\beta^{(0)}\defeq\delta_{0}(p_{h})\wedge\bigwedge_{h<j<k}\mathrm{first}(p_{j})$、$\beta^{(i)}\defeq\delta_{i}(p_{h})\wedge\bigwedge_{h<j\le k-a_{i}}\mathrm{first}(p_{j})\wedge R_{i}(p_{k-a_{i}+1},\dots,p_{k})$、$\beta_{0}\defeq\gamma\wedge\neg\beta_{1}$ とする。
+- (d) 遷移：$\mathrm{succ}_{k}(\vec{t},\vec{t}')$ で $\vec{t}$ の状態が停止状態でないとき、$C_{\theta}(\vec{t})$、$\theta=(q,a\to r,b,D)$、$H(\vec{t},\vec{p})$ なら、$S_{r}(\vec{t}')$、$T_{b}(\vec{t}',\vec{p})$、ヘッドの移動（$D=\mathrm{R}$ なら $H(\vec{t}',\vec{p}')$ となる $\vec{p}'$ で $\mathrm{succ}_{k}(\vec{p},\vec{p}')$ となるものがある。$D=\mathrm{L}$ なら、$\mathrm{first}_{k}(\vec{p})$ のとき $H(\vec{t}',\vec{p})$、そうでなければ $\mathrm{succ}_{k}(\vec{p}',\vec{p})$ となる $\vec{p}'$ で $H(\vec{t}',\vec{p}')$）、他のすべての位置の記号は不変、がすべて成り立つ。
+- (e) 停止状態は持続する：$\mathrm{succ}_{k}(\vec{t},\vec{t}')$ かつ $S_{q}(\vec{t})$（$q\in\{q_{\mathrm{acc}},q_{\mathrm{rej}}\}$）なら $S_{q}(\vec{t}')$。
+- (f) 受理：$\exists\vec{t}\,S_{q_{\mathrm{acc}}}(\vec{t})$。
+
+**Step 4（開始の行は符号）.** 【主張：(a) の $<$ で $A$ を $[n]$ と同一視し、その同一視で写した構造を $\mathcal{A}_{<}$ とすると、$n\ge n_{0}$ のとき、数 $P=\mathrm{idx}(\vec{p})$ の位置について、$\beta_{1}(\vec{p})$ は「$P<(m+1)n^{K}$ かつ $\mathrm{enc}(\mathcal{A}_{<})$ の第 $P$ 文字が $1$」と、$\beta_{0}(\vec{p})$ は「$P<(m+1)n^{K}$ かつ第 $P$ 文字が $0$」と同値である】 $\vec{p}=(p_{1},\dots,p_{k})$ を $[n]$ の元と見ると $P=\sum_{j}(p_{j}-1)n^{k-j}$ である。$p_{1}=\cdots=p_{h-1}=1$ かつ $p_{h}-1=i\le m$ であることは、$P=i\cdot n^{K}+\mathrm{idx}(p_{h+1},\dots,p_{k})$ かつ $P<(m+1)n^{K}$ であることと同値であり（$n\ge m+1$ なので $i\le m<n$ は一桁の数字）、これが $\gamma$ である。このとき $P$ はブロック $i$ の第 $\mathrm{idx}(p_{h+1},\dots,p_{k})$ 文字を指し、$\beta^{(i)}$ はちょうど \ref{model:fmt-structure-encoding.1} のその文字が $1$ である条件を書いたものである（$\mathcal{A}_{<}$ では関係は $<$ で写したものなので、$R_{i}$ をそのまま使える）。$P\ge(m+1)n^{K}$ なら $\gamma$ も $\beta_{1}$ も偽である。
+
+**Step 5（受理する計算から拡大へ）.** 【主張：$n\ge n_{0}$ で $\mathcal{A}\in\mathcal{K}$ なら、$\Phi$ を満たす拡大がある】 $A$ の任意の線形順序 $<$ をとる。$\mathcal{K}$ は同型で閉じているので $\mathcal{A}_{<}\in\mathcal{K}$ であり、$N$ は $\mathrm{enc}(\mathcal{A}_{<})$ を受理する。受理する枝 $C_{0}\vdash\cdots\vdash C_{r}$（$r\le n^{k}-2$、Step 2）をとる。時刻 $\vec{t}$ の行を $C_{\min(\mathrm{idx}(\vec{t}),r)}$ で定め、$C_{\theta}(\vec{t})$ を、$\mathrm{idx}(\vec{t})<r$ のときその段で使った遷移として定める。入力の長さは $(m+1)n^{K}\le n^{k}$、ヘッドの位置は時刻 $t$ で $t$ 以下なので、テープの必要な部分はすべて位置 $0,\dots,n^{k}-1$ に収まり、右に動くときの新しい位置も $r\le n^{k}-1$ 以下である。Step 4 から (c) が成り立ち、(a)(b)(d)(e)(f) は \ref{model:page-fmt-trakhtenbrot} の \ref{model:fmt-computation-sentence} の Step 1 と同じく作り方から成り立つ。
+
+**Step 6（拡大から受理する計算へ）.** 【主張：$\Phi$ を満たす拡大があれば $\mathcal{A}\in\mathcal{K}$】 (a) の $<$ で $A$ を $[n]$ と同一視し、時刻を $\mathrm{idx}(\vec{t})$ で番号付ける。(f) から停止状態の時刻があるので、その最小値 $t_{0}$ をとる。$t\le t_{0}$ に関する帰納法で、時刻 $t$ の行は、$C_{0}$ を $\mathrm{enc}(\mathcal{A}_{<})$ の開始時点表示として、各段 $s<t$ で $C_{\theta}$ が選ぶ遷移で進めた $N$ の計算の時点表示 $C_{t}$ と一致し、$C_{t}$ の位置 $n^{k}$ 以降は空白である。$t=0$ は (c) と Step 4 から従う。帰納段階は (b)(d) から、\ref{model:fmt-computation-sentence} の Step 2 と同じく従う（(b) が、選ばれた遷移が実際に使えることを保証する）。(e)(f) と状態の一意性から、\ref{model:fmt-computation-sentence} の Step 3 と同じく $C_{t_{0}}$ は受理時点表示である。ゆえに $N$ の一つの枝が $\mathrm{enc}(\mathcal{A}_{<})$ を受理し、Step 2 から $\mathcal{A}_{<}\in\mathcal{K}$、同型で閉じているので $\mathcal{A}\in\mathcal{K}$ である。
+
+**Step 7（小さい構造）.** 【主張：すべての有限構造の上で $\mathcal{K}$ を定義する ESO の文がある】 元の個数が $n_{0}$ 未満の $\tau$ 構造は、同型を除いて有限個である。そのうち $\mathcal{K}$ に属するものの代表を $\mathcal{A}_{1},\dots,\mathcal{A}_{s}$ とし、特性文（\ref{model:fmt-characteristic-sentence}）を使って
+$$
+\exists<\exists\vec{T}\exists H\exists\vec{S}\exists\vec{C}\,\bigl((\lambda_{n_{0}}\wedge\Phi)\vee\textstyle\bigvee_{j}\chi_{\mathcal{A}_{j}}\bigr)
+$$
+とおく（$\lambda_{n_{0}}$ は「元が $n_{0}$ 個以上」、\ref{model:fmt-compactness-fails}）。$\chi_{\mathcal{A}_{j}}$ は新しい記号を含まないので、元が $n_{0}$ 個以上の構造ではこの文は Step 5・6 から $\mathcal{K}$ への所属と同値であり、元が $n_{0}$ 個未満の構造では、ある $\mathcal{A}_{j}$ と同型であることと同値である。
+
+::: hypcheck
+- **多項式時間**：Step 2 で時間を $n^{k}$ 未満に抑え、時刻と位置を $k$ 個組で表すのに使った。指数時間の機械では、固定した $k$ では表が収まらない。
+- **非決定性**：Step 3 の $C_{\theta}$ で枝の選択を表し、存在量化の自由度に対応させた。
+- **線形順序の推測**：Step 3 の $\exists<$ で使った。構造には元の番号がないので、符号を書き出す（Step 4）ために順序を推測する必要がある。どの順序を推測しても結果が同じなのは、$\mathcal{K}$ が同型で閉じているからである（Step 5・6）。
+- **関係言語の有限性**：$K$ と符号のブロックの数を有限にし、Step 4 の $\beta_{1}$ を有限の論理式にするのに使った。
+- **選択公理**：使わない。
+:::
+:::
+
+::: corollary NP と coNP {#model:fmt-np-conp-logic keywords="NP = coNP iff existential and universal second-order logic have the same expressive power on finite structures" index="NP と coNP の論理による特徴づけ|えぬぴーとこーえぬぴーのろんりによるとくちょうづけ"}
+すべての有限な関係言語について、有限構造の上で ESO で定義できるクラスと全称二階の文で定義できるクラスが一致することは、NP の構造のクラスがすべて coNP の構造のクラスでもあること（\ref{model:fmt-structure-encoding} の意味で）と同値である。
+:::
+
+::: proof
+全称二階の文 $\forall\vec{X}\,\varphi$ は $\neg\exists\vec{X}\,\neg\varphi$ と同値なので、$\mathcal{K}$ が全称二階で定義できることは、補クラス（有限な $\tau$ 構造で $\mathcal{K}$ に属さないもの全体）が ESO で定義できることと同値であり、\ref{model:fagin} から補クラスが NP に属することと同値である。正しい符号の集合は P に属する（ブロック $0$ と長さを確かめればよい）ので、補クラスが NP に属することは、$\mathcal{K}$ の符号の集合の補集合が NP に属すること、すなわち $\mathcal{K}$ が coNP に属することと同値である。これを「ESO で定義できる $\iff$ 全称二階で定義できる」に当てはめればよい。
+:::
+
+## 問題 {#model:sec-fmt-fagin-problems}
+
+::: problem {#model:prob-fmt-fagin-clique}
+語彙 $\{E\}$ のグラフで「頂点の半分以上からなるクリークがある」を ESO の文で書け（ヒント：クリークの頂点集合 $X$ と、$X$ の補集合から $X$ への単射のグラフ $F$ を推測する）。
+:::
+
+::: solution
+次の文が求めるものである：
+$$
+\begin{aligned}
+\exists X\,\exists F\,\bigl(&\forall x\,\forall y\,(X(x)\wedge X(y)\wedge x\ne y\to E(x,y))\\
+&\wedge\forall x\,(\neg X(x)\to\exists y\,(F(x,y)\wedge X(y)))\\
+&\wedge\forall x\,\forall y\,\forall y'\,(F(x,y)\wedge F(x,y')\to y=y')\\
+&\wedge\forall x\,\forall x'\,\forall y\,(F(x,y)\wedge F(x',y)\to x=x')\bigr).
+\end{aligned}
+$$
+この文が成り立てば、各 $x\notin X$ に $F(x,y)$ となる $y\in X$ がちょうど一つあり、異なる $x$ には異なる $y$ が対応するので、$A\setminus X$ から $X$ への単射が得られ、 $\lvert A\setminus X\rvert\le\lvert X\rvert$、すなわち $\lvert X\rvert\ge\lvert A\rvert/2$ である。逆にそのようなクリーク $X$ があれば、単射 $A\setminus X\to X$ がとれて、そのグラフを $F$ とすればよい。
+:::
+
+::: problem {#model:prob-fmt-fagin-tc-eso}
+語彙 $\{E,S,T\}$（$E$ は二項、$S,T$ は一項の関係記号）の有限構造で、「$S$ のどの元からも $T$ の元へ $E$ の有向路がない」（到達不能）と、「$S$ のある元から $T$ のある元へ $E$ の有向路がある」（到達可能）を、それぞれ ESO の文で書け。
+:::
+
+::: solution
+到達不能：$\exists Z\,\bigl(\forall x\,(S(x)\to Z(x))\wedge\forall x\,\forall y\,(Z(x)\wedge E(x,y)\to Z(y))\wedge\forall x\,(Z(x)\to\neg T(x))\bigr)$。$S$ から到達できる頂点の集合は、$S$ を含み辺で閉じた集合のうち最小のものなので、$T$ と交わらないそのような $Z$ があることは到達不能と同値である。
+
+到達可能：道の頂点集合 $P$ と、その上の順番 $L$ を推測する。$\exists P\,\exists L\,\bigl(L$ は $P$ の上の狭義の線形順序で $L(x,y)\to P(x)\wedge P(y)$、$P$ は空でなく、$L$ について $P$ の最小元は $S$ に、最大元は $T$ に属し、$L$ について直後の関係にある $P$ の元 $x,y$ は $E(x,y)$ を満たす$\bigr)$。この条件は一階で書ける。条件を満たす $P,L$ があれば、$L$ の順に並べた $P$ の元が有向路をなす。逆に有向路があれば、最短の有向路は同じ頂点を二度通らないので、その頂点集合と通る順番が条件を満たす。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** Step 1 は ESO の文の関係変数の項数に制限を置かなかった。逆向き（Step 3）では項数 $2k$ の関係を使っており、$k$ は機械の時間の指数で決まる。存在量化する関係を一項に限った**単項 ESO**（monadic NP）は真に弱い。グラフが連結でないことは単項 ESO で定義できる（空でも全体でもない、辺で閉じた頂点集合を推測すればよい）が、連結であることは単項 ESO で定義できない（R. Fagin, Monadic generalized spectra, *Z. Math. Logik Grundlag. Math.* 21 (1975), 89–96。書誌と主張はフェイギン自身の解説と文献表で 2026-12-24 確認。ここでは証明しない）。したがって単項 ESO は補をとる操作で閉じていない。
+
+**変形と一般化.** 原論文は R. Fagin, Generalized first-order spectra and polynomial-time recognizable sets, in: *Complexity of Computation*（1973 年の New York でのシンポジウムの会議録）, 1974, 43–73 である（書誌は \ref{comp:page-np} の補足の記述と同じで、そこでは zbMATH で 2026-12-22 に確認している）。一階の文の**スペクトル**（有限モデルの元の個数の集合）が非決定性の指数時間 $\mathrm{NE}=\bigcup_{c}\mathrm{NTIME}(2^{cn})$ で認識できる集合とちょうど一致することは、N. D. Jones–A. L. Selman, Turing machines and the spectra of first-order formulas, *J. Symbolic Logic* 39 (1974), 139–150 による（書誌と主張は論文の要旨の記録で 2026-12-24 確認）。フェイギンの定理はこれを「拡大を許したスペクトル」（一般化スペクトル）に広げたものにあたる。
+
+**高い視点から：計算を論理に、論理を計算に.** クック–レヴィンの定理（\tref{comp:cook-levin}）は、一つの入力の上の計算を命題論理の論理式に翻訳した。フェイギンの定理は、すべての入力の上の計算を、入力の構造そのものの上で解釈される**一つの**論理式に翻訳する。命題変数の代わりに、推測した関係 $T_{a}$ の各組が表の各升目にあたる。比喩で言えば、クック–レヴィンが問題ごとに作る「答案用紙」を、フェイギンは構造の元の組で印刷される一枚の「型紙」にした。こうして NP という機械の言葉のクラスが、機械を一切持ち出さずに定義される。P 対 NP 問題は、この見方では「存在二階論理より弱い、どの論理が P を捉えるか」という問題に姿を変える（\see{model:page-fmt-immerman-vardi}）。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>有限構造とトラハテンブロートの定理 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/02-model-theory/10-finite-model-theory/01-trakhtenbrot.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 有限構造とトラハテンブロートの定理 {#model:page-fmt-trakhtenbrot keywords="finite model theory, finite structures, failure of compactness on finite structures, finitely satisfiable sentences, finite validity, Trakhtenbrot's theorem, encoding Turing machine computations in first-order logic, no complete proof system for finite validity"}
+
+**有限モデル理論**は、一階論理の文を**有限構造**だけで解釈したときに何が言えるかを調べる。データベースの問い合わせや計算量の理論では、扱う対象が有限なので、この制限は自然である。ところが有限構造だけに制限すると、一階論理の古典的な道具がそのままでは使えない。コンパクト性定理（\ref{logic:compactness}）は有限構造の上では成り立たない（\ref{model:fmt-compactness-fails}）。さらに、完全性定理（\ref{logic:completeness}）の有限版も成り立たない：すべての有限構造で真な文の集合は、どんな機械的な手続きによっても枚挙できない。これが本ページの主定理**トラハテンブロートの定理**（\tref{model:trakhtenbrot}）である。証明では、チューリング機械の受理する計算を一つの一階の文の有限モデルとして書き下し、$A_{\mathsf{TM}}$ の決定不能性（\ref{comp:atm-undecidable}）に帰着させる。
+
+## 記法と定義の確認 {#model:sec-fmt-trakhtenbrot-notation}
+
+::: notation
+- 言語・論理式・文・構造・充足・同型は \ref{logic:language}, \ref{logic:formula}, \ref{logic:sentence}, \ref{logic:structure}, \ref{logic:satisfaction}, \ref{logic:isomorphism-invariance} のとおり。構造の領域は空でない（\ref{logic:nonempty-domain}）。論理式の基本記号は $\bot,=,\to,\forall$ と関係記号で、$\neg,\wedge,\vee,\leftrightarrow,\exists$ は略記である（\ref{logic:abbreviations}）。
+- この系列では、言語 $\tau$ はとくに断らない限り**有限な関係言語**（有限個の関係記号だけをもち、関数記号・定数記号をもたない）とし、**語彙**とも呼ぶ。構造は $\mathcal{A},\mathcal{B},\dots$、その領域は $A,B,\dots$ と書く。領域が有限集合の構造を**有限構造**という。
+- チューリング機械（TM）、時点表示と一段の動き $\vdash$、認識可能・決定可能、符号化 $\langle\cdot\rangle$、$A_{\mathsf{TM}}$ とその決定不能性、写像還元は \ref{comp:turing-machine}, \ref{comp:tm-configuration}, \ref{comp:recognizable-decidable}, \ref{comp:encoding}, \ref{comp:universal-tm}, \ref{comp:atm-undecidable}, \ref{comp:mapping-reducible} のとおり。論理式は有限のアルファベットの上の文字列として符号化する（変数 $v_{i}$ と関係記号は添字を二進で書く）。
+- **選択公理**：本ページでは使わない（$\ZF$）。扱うのは有限の文字列・有限構造・有限の計算だけである。
+:::
+
+## 有限構造と有限での妥当性 {#model:sec-fmt-finite-validity}
+
+::: definition 有限充足可能と有限で妥当 {#model:fmt-finite-validity keywords="finitely satisfiable, finitely valid, Fin-SAT, Fin-VAL" index="有限充足可能|ゆうげんじゅうそくかのう, 有限で妥当|ゆうげんでだとう"}
+語彙 $\tau$ の文 $\varphi$ について：
+1. $\varphi$ が**有限充足可能**であるとは、$\mathcal{A}\models\varphi$ となる有限な $\tau$ 構造 $\mathcal{A}$ があることをいう。
+2. $\varphi$ が**有限で妥当**であるとは、すべての有限な $\tau$ 構造 $\mathcal{A}$ について $\mathcal{A}\models\varphi$ となることをいう。
+
+有限充足可能な $\tau$ の文の符号全体を $\mathrm{FinSat}(\tau)$、有限で妥当な $\tau$ の文の符号全体を $\mathrm{FinVal}(\tau)$ と書く。
+:::
+
+::: intuition
+「有限の世界のどこかで成り立つ」が有限充足可能、「有限の世界のどこでも成り立つ」が有限で妥当である。$\varphi$ が有限で妥当であることは、$\neg\varphi$ が有限充足可能でないことと同じである。
+:::
+
+::: example
+1. 「$<$ は狭義の線形順序で、最大元がない」という $\{<\}$ の文は充足可能（$\N$ がモデル）だが、有限充足可能でない。有限の線形順序には最大元があるからである。ゆえにその否定は有限で妥当だが、妥当（すべての構造で真）ではない。
+2. 「$f$ が単射なら全射」は有限集合の上では正しい。関係記号 $F$ で $F$ が写像のグラフであることを書けば、「$F$ が単射な写像のグラフなら全射」は有限で妥当な $\{F\}$ の文になるが、$\N$ の上の $n\mapsto n+1$ のグラフで偽になる。
+:::
+
+::: proposition 有限構造ではコンパクト性定理が成り立たない {#model:fmt-compactness-fails keywords="compactness fails for finite structures" index="コンパクト性の失敗（有限構造）|こんぱくとせいのしっぱいゆうげんこうぞう"}
+空の語彙（等号だけ）で、$\lambda_{n}\defeq\exists x_{1}\cdots\exists x_{n}\bigwedge_{1\le i<j\le n}x_{i}\ne x_{j}$（元が $n$ 個以上ある）とおく。文の集合 $\Sigma\defeq\{\lambda_{n}:n\ge1\}$ の有限部分集合はどれも有限モデルをもつが、$\Sigma$ 自身は有限モデルをもたない。
+:::
+
+::: proof
+有限部分集合 $\Sigma_{0}$ に現れる $n$ の最大値を $N$ とすると、$N$ 元集合は $\lambda_{1},\dots,\lambda_{N}$ を満たすので $\Sigma_{0}$ のモデルである。一方、有限構造の元の個数を $m$ とすると $\lambda_{m+1}$ が偽なので、$\Sigma$ のモデルではない。
+:::
+
+この命題は、無限構造まで許せば $\Sigma$ のモデルがあること（コンパクト性定理の主張）と矛盾しない。コンパクト性定理の証明は、モデルを有限の範囲に収めることを何も保証しないのである。以下では、有限構造の上の一階論理を、計算の言葉で調べる。
+
+::: lemma 有限構造での充足は決定可能 {#model:fmt-model-checking keywords="model checking first-order sentences on finite structures is decidable" index="有限構造での充足の判定|ゆうげんこうぞうでのじゅうそくのはんてい"}
+有限な $\tau$ 構造 $\mathcal{A}$（領域 $\{1,\dots,m\}$ で、各関係を元の組の表で与える）と $\tau$ の論理式 $\varphi$ と自由変数への $A$ の元の割り当て $s$ を入力として、$\mathcal{A}\models\varphi[s]$ かどうかを決定する TM がある。
+:::
+
+::: proof
+$\varphi$ の構成に関する再帰で手続き $\mathrm{Eval}(\varphi,s)$ を定める。原子論理式 $x=y$, $R(x_{1},\dots,x_{r})$ は $s$ の値と表を見て判定し、$\bot$ は偽とする。$\varphi\to\psi$ は $\mathrm{Eval}(\varphi,s)$ が偽か $\mathrm{Eval}(\psi,s)$ が真のとき真とする。$\forall y\,\psi$ は、$a=1,\dots,m$ のすべてについて $\mathrm{Eval}(\psi,s[y\mapsto a])$ が真のとき真とする。各呼び出しはより短い論理式についての有限回の呼び出しに帰着するので、手続きは停止する。値が充足関係（\ref{logic:satisfaction}）と一致することは、充足の定義の各段と手続きの各段が同じ形であることから、$\varphi$ に関する帰納法で従う。手続きは明らかに TM で実行できる（再帰はスタックをテープに書いて実現する）。
+:::
+
+::: proposition 有限充足可能性は認識可能 {#model:fmt-finsat-recognizable keywords="the set of finitely satisfiable sentences is recursively enumerable" index="有限充足可能性の認識可能性|ゆうげんじゅうそくかのうせいのにんしきかのうせい"}
+$\mathrm{FinSat}(\tau)$ はチューリング認識可能である。
+:::
+
+::: proof
+入力 $\langle\varphi\rangle$ に対し、$m=1,2,3,\dots$ の順に、領域 $\{1,\dots,m\}$ 上の $\tau$ 構造をすべて（$\tau$ が有限な関係言語なので有限個）並べ、\ref{model:fmt-model-checking} で $\varphi$ を満たすかを調べ、満たすものが見つかれば受理する機械を考える。$\varphi$ が有限モデル $\mathcal{A}$ をもてば、$\lvert A\rvert=m$ として $A$ と $\{1,\dots,m\}$ の全単射で写した構造は $\mathcal{A}$ と同型で、同型は充足を保つ（\ref{logic:isomorphism-invariance}）ので $\varphi$ を満たし、段階 $m$ で受理される。有限モデルがなければ受理しない。
+:::
+
+## トラハテンブロートの定理 {#model:sec-fmt-trakhtenbrot}
+
+TM $M=(Q,\Sigma,\Gamma,\delta,q_{0},q_{\mathrm{acc}},q_{\mathrm{rej}})$ を固定する。語彙 $\tau_{M}$ を、二項関係記号 $<$, $H$, $T_{a}$（$a\in\Gamma$）と一項関係記号 $S_{q}$（$q\in Q$）からなるものとする。意図する読み方は、領域の元を「時刻」と「升目の位置」の両方に使い、$T_{a}(t,p)$ は「時刻 $t$ に位置 $p$ の升目の記号が $a$」、$H(t,p)$ は「時刻 $t$ にヘッドが位置 $p$ にある」、$S_{q}(t)$ は「時刻 $t$ の状態が $q$」である。次の略記を使う：
+$$
+\begin{aligned}
+\mathrm{first}(x)&\defeq\forall y\,\neg(y<x),\\
+\mathrm{succ}(x,y)&\defeq x<y\wedge\neg\exists z\,(x<z\wedge z<y).
+\end{aligned}
+$$
+ここで $\mathrm{first}(x)$ は「$x$ が最小元」、$\mathrm{succ}(x,y)$ は「$y$ が $x$ の直後の元」と読む。入力 $w=w_{1}\cdots w_{n}\in\Sigma^{\ast}$ に対して、文 $\varphi_{M,w}$ を次の文の連言とする。
+
+1. **順序**：$<$ は狭義の線形順序である（非反射的・推移的・任意の二元が比較可能）。
+2. **一意性**：各 $(t,p)$ でちょうど一つの $a\in\Gamma$ について $T_{a}(t,p)$、各 $t$ でちょうど一つの $q\in Q$ について $S_{q}(t)$、各 $t$ でちょうど一つの $p$ について $H(t,p)$。
+3. **開始**：$n\ge1$ のとき
+$$
+\begin{aligned}
+\exists p_{1}\cdots\exists p_{n}\Bigl(&\mathrm{first}(p_{1})\wedge\textstyle\bigwedge_{i<n}\mathrm{succ}(p_{i},p_{i+1})\wedge\forall t\bigl(\mathrm{first}(t)\to\\
+&\textstyle\bigwedge_{i}T_{w_{i}}(t,p_{i})\wedge\forall p\,(\bigwedge_{i}p\ne p_{i}\to T_{\sqcup}(t,p))\bigr)\Bigr)
+\end{aligned}
+$$
+とし、$n=0$ のときは $\forall t\,\forall p\,(\mathrm{first}(t)\to T_{\sqcup}(t,p))$ とする。さらにどちらの場合も $\forall t\,(\mathrm{first}(t)\to S_{q_{0}}(t))$ と $\forall t\,\forall p\,(\mathrm{first}(t)\wedge\mathrm{first}(p)\to H(t,p))$ を加える。
+4. **遷移**：停止状態でない $q$ と $a\in\Gamma$ について、$\delta(q,a)=(r,b,D)$ のとき
+$$
+\begin{aligned}
+\forall t\,\forall t'\,\forall p\,\Bigl(&\mathrm{succ}(t,t')\wedge S_{q}(t)\wedge H(t,p)\wedge T_{a}(t,p)\to S_{r}(t')\wedge T_{b}(t',p)\\
+&\wedge\mathrm{Mv}_{D}(t',p)\wedge\forall p'\bigl(p'\ne p\to\textstyle\bigwedge_{c\in\Gamma}(T_{c}(t,p')\leftrightarrow T_{c}(t',p'))\bigr)\Bigr).
+\end{aligned}
+$$
+ここで $\mathrm{Mv}_{\mathrm{R}}(t',p)\defeq\exists p'\,(\mathrm{succ}(p,p')\wedge H(t',p'))$、$\mathrm{Mv}_{\mathrm{L}}(t',p)\defeq(\mathrm{first}(p)\wedge H(t',p))\vee\exists p'\,(\mathrm{succ}(p',p)\wedge H(t',p'))$ である。
+5. **停止の持続**：$q\in\{q_{\mathrm{acc}},q_{\mathrm{rej}}\}$ について $\forall t\,\forall t'\,(\mathrm{succ}(t,t')\wedge S_{q}(t)\to S_{q}(t'))$。
+6. **受理**：$\exists t\,S_{q_{\mathrm{acc}}}(t)$。
+
+::: lemma 計算の符号化 {#model:fmt-computation-sentence keywords="encoding an accepting Turing machine computation as a finite model of a first-order sentence" index="計算の符号化（一階の文）|けいさんのふごうかいっかいのぶん"}
+$M$ が $w$ を受理することと、$\varphi_{M,w}$ が有限充足可能であることは同値である。また、$w\mapsto\langle\varphi_{M,w}\rangle$ は計算可能である。
+:::
+
+::: proof
+**Step 1（受理する計算から有限モデルへ）.** 【主張：$M$ が $w$ を受理すれば、$\varphi_{M,w}$ は有限モデルをもつ】 受理する計算を $q_{0}w=C_{0}\vdash C_{1}\vdash\cdots\vdash C_{r}$（$C_{r}$ は受理時点表示）とする。ヘッドは一段に高々一升しか動かないので、時刻 $i$ のヘッドの位置（左端を $0$ とする）は $i$ 以下であり、空白でない升目は位置 $\max(n,r+1)$ より左にある。$N\defeq n+r+1$ とおき、領域 $D\defeq\{0,1,\dots,N-1\}$ に、$<$ を通常の大小、$t\in D$ について $t^{\ast}\defeq\min(t,r)$ とし、$T_{a}(t,p)$ を「$C_{t^{\ast}}$ の位置 $p$ の記号が $a$」、$H(t,p)$ を「$C_{t^{\ast}}$ のヘッドが位置 $p$」、$S_{q}(t)$ を「$C_{t^{\ast}}$ の状態が $q$」で定める。条件 1・2・3 は作り方から成り立つ（$n\le N$ なので $w$ は領域に収まる）。条件 4：$\mathrm{succ}(t,t+1)$ で時刻 $t$ の状態が停止状態でなければ $t<r$ であり、$C_{t}\vdash C_{t+1}$ の定義（\ref{comp:tm-configuration.2}）から、書き込み・状態・他の升目の不変が成り立つ。右に動くときヘッドの位置 $h\le t\le r-1$ なので $h+1\le N-1$ であり、$\mathrm{Mv}_{\mathrm{R}}$ が成り立つ。左に動くとき、左端なら動かない約束が $\mathrm{Mv}_{\mathrm{L}}$ の第一の選言肢にあたる。条件 5：停止状態の時刻は $t\ge r$ だけで、そこでは状態はずっと $q_{\mathrm{acc}}$ である。条件 6：$S_{q_{\mathrm{acc}}}(r)$ が成り立つ。
+
+**Step 2（有限モデルの各行は計算の時点表示）.** 【主張：有限モデル $\mathcal{D}\models\varphi_{M,w}$ を、順序を通じて $D=\{0,\dots,N-1\}$ と同一視すると、最初に停止状態が現れる時刻 $t_{0}$ があり、$t\le t_{0}$ で時刻 $t$ の行（記号の列・ヘッドの位置・状態）は $M$ の計算の $C_{t}$ と一致し、$C_{t}$ の位置 $N$ 以降の升目は空白である】 有限な狭義の線形順序は、元を小さい順に並べることで $\{0,\dots,N-1\}$ と順序同型なので、同型な構造に取り替えてよい（\ref{logic:isomorphism-invariance}）。このとき $\mathrm{first}$ は $0$、$\mathrm{succ}(x,y)$ は $y=x+1$ を表す。条件 2 から各時刻の行は well-defined である。条件 6 から状態が $q_{\mathrm{acc}}$ の時刻があるので、停止状態の時刻の最小値 $t_{0}$ がある。$t\le t_{0}$ に関する帰納法で示す。$t=0$：条件 3 から行 $0$ は $q_{0}w$ に空白を補ったもので、$n\le N$ なので位置 $N$ 以降は空白である。$t<t_{0}$ で行 $t$ が $C_{t}$ と一致するとき、状態は停止状態でないので条件 4 が適用され、行 $t+1$ の状態・ヘッドの下の記号・ヘッドの位置・他の升目は $C_{t}$ から一段進めた $C_{t+1}$ のものと一致する。右に動く場合、$\mathrm{Mv}_{\mathrm{R}}$ からヘッドの新しい位置は $N-1$ 以下で、書き込みは位置 $N-1$ 以下でしか起こらないので、$C_{t+1}$ の位置 $N$ 以降も空白のままである。$t+1\le N-1$ であることは、$t<t_{0}\le N-1$ から従う。
+
+**Step 3（結論）.** 【主張：$\varphi_{M,w}$ が有限充足可能なら $M$ は $w$ を受理する】 Step 2 の $t_{0}$ について、$C_{t_{0}}$ は停止時点表示である。条件 5 から時刻 $t_{0}$ 以降の状態はすべて $C_{t_{0}}$ の状態に等しい。条件 6 の時刻 $t^{\ast}$ は停止状態の時刻なので $t^{\ast}\ge t_{0}$ であり、条件 2（状態の一意性）から $C_{t_{0}}$ の状態は $q_{\mathrm{acc}}$ である。ゆえに $M$ は $w$ を受理する。
+
+**計算可能性.** $\varphi_{M,w}$ は、$M$ の遷移表（固定）と $w$ の文字から上の型どおりに書き出せるので、$w\mapsto\langle\varphi_{M,w}\rangle$ を計算する TM がある。
+
+::: hypcheck
+- **有限モデル（Step 2）**：順序が $\{0,\dots,N-1\}$ と同型であることを使った。無限モデルでは、たとえば $\N$ の後ろに $\Z$ の写しを置いた順序で、後ろの部分に「計算と無関係な受理の時刻」を置ける（後ろの部分の元は、最小元から $\mathrm{succ}$ を有限回たどっても届かないので、Step 2 の帰納法が及ばない）ので、この同値は崩れる。
+- **遷移の条件 $\mathrm{Mv}_{\mathrm{R}}$**：ヘッドが領域の右端を越えないことを Step 2 で使い、$C_{t}$ の位置 $N$ 以降が空白のまま保たれることを保証した。
+- **停止の持続（条件 5）**：Step 3 で使った。これがないと、拒否して止まった後の時刻に $S_{q_{\mathrm{acc}}}$ を置くモデルができる。
+- **選択公理**：使わない。
+:::
+:::
+
+::: theorem トラハテンブロートの定理 {#model:trakhtenbrot keywords="Trakhtenbrot's theorem, finite satisfiability is undecidable, finite validity is not recursively enumerable" index="トラハテンブロートの定理|とらはてんぶろーとのていり" refname="トラハテンブロートの定理"}
+二項関係記号を含むある有限な関係言語 $\tau$ について、次が成り立つ。
+1. $\mathrm{FinSat}(\tau)$ は認識可能だが、決定可能でない。
+2. $\mathrm{FinVal}(\tau)$ はチューリング認識可能でない。
+:::
+
+::: intuition
+「この文を満たす有限の世界があるか」は、あれば探せば見つかるが、ないことを確かめる一般的な方法はない。とくに「すべての有限の世界で正しい文」を一つ残らず機械的に数え上げる方法はなく、有限の世界についての完全な証明体系は作れない。
+:::
+
+::: proof
+万能チューリング機械 $U$（\ref{comp:universal-tm}）をとり、$\tau\defeq\tau_{U}$ とする。$L(U)=A_{\mathsf{TM}}$ である。
+
+**Step 1（FinSat は決定可能でない）.** 【主張：$A_{\mathsf{TM}}\le_{\mathrm{m}}\mathrm{FinSat}(\tau)$】 \ref{model:fmt-computation-sentence} から、$w\mapsto\langle\varphi_{U,w}\rangle$ は計算可能で、$w\in A_{\mathsf{TM}}\iff U$ は $w$ を受理する $\iff\langle\varphi_{U,w}\rangle\in\mathrm{FinSat}(\tau)$ である。$\mathrm{FinSat}(\tau)$ が決定可能なら \ref{comp:mapping-basic.2} から $A_{\mathsf{TM}}$ も決定可能となり、\ref{comp:atm-undecidable} に反する。認識可能であることは \ref{model:fmt-finsat-recognizable} で示した。
+
+**Step 2（補集合の帰着）.** 【主張：$\overline{\mathrm{FinSat}(\tau)}\le_{\mathrm{m}}\mathrm{FinVal}(\tau)$】 $\tau$ の文の正しい符号全体は決定可能である。$f$ を、正しい符号 $\langle\psi\rangle$ を $\langle\neg\psi\rangle$ に、正しい符号でない文字列を固定した有限で妥当な文（たとえば $\forall x\,x=x$）の符号に送る写像とすると、$f$ は計算可能である。$\psi$ が有限充足可能でないことと、すべての有限構造で $\neg\psi$ が真であることは同値なので、$u\notin\mathrm{FinSat}(\tau)\iff f(u)\in\mathrm{FinVal}(\tau)$ である。
+
+**Step 3（FinVal は認識可能でない）.** 【主張：$\mathrm{FinVal}(\tau)$ が認識可能なら $\mathrm{FinSat}(\tau)$ は決定可能になる】 $\mathrm{FinVal}(\tau)$ が認識可能なら、Step 2 と \ref{comp:mapping-basic.3} から $\overline{\mathrm{FinSat}(\tau)}$ も認識可能である。$\mathrm{FinSat}(\tau)$ を認識する機械 $M_{1}$ と、その補集合を認識する機械 $M_{2}$ を、入力 $u$ の上で一段ずつ交互に動かし、$M_{1}$ が受理すれば受理、$M_{2}$ が受理すれば拒否する機械を考える。$u$ はどちらか一方にちょうど属するので、この機械は必ず停止し、$\mathrm{FinSat}(\tau)$ を決定する。これは Step 1 に反する。
+
+::: hypcheck
+- **万能機械の決定不能性**：Step 1 で、帰着の出発点として使った。言語 $\tau$ は $U$ の状態とテープ記号の個数で決まる固定の有限言語である。
+- **有限性**：\ref{model:fmt-computation-sentence} の同値は有限モデルについてのものである。有限という制限を外すと、妥当な文の集合は完全性定理によって認識可能になり（\see{logic:completeness}）、2 の結論は成り立たない。
+- **二項関係記号**：$<$, $T_{a}$, $H$ に使った。一項関係記号だけの語彙では有限充足可能性は決定可能になる（\see[一項関係記号だけの語彙]{model:ex-fm-unary-finsat}）。
+- **選択公理**：使わない。
+:::
+:::
+
+::: corollary 有限で妥当な文の完全な公理化はない {#model:fmt-no-complete-calculus keywords="there is no effective complete proof system for finite validity" index="有限での完全性の失敗|ゆうげんでのかんぜんせいのしっぱい"}
+上の $\tau$ について、文の集合 $\Phi$ とその帰結を数え上げる手続きで、ちょうど有限で妥当な文を数え上げるものはない。正確には、認識可能な文の集合 $\Phi$ で、すべての有限構造で真な文だけからなり、しかもすべての有限で妥当な文を含むものはない。
+:::
+
+::: proof
+そのような $\Phi$ は $\mathrm{FinVal}(\tau)$ そのものであり、\ref{model:trakhtenbrot.2} に反する。
+:::
+
+::: example
+$\{<\}$ の文「$<$ が狭義の線形順序なら、$\exists x\,\forall y\,(y<x\vee y=x)$」（線形順序なら最大元がある）は有限で妥当である。有限での妥当性は、このような「有限性に固有の」真理を無限に多く含み、それらを有限個の公理と推論規則で生み出すことはできない、というのが系の意味である。
+:::
+
+## 問題 {#model:sec-fmt-trakhtenbrot-problems}
+
+::: problem {#model:prob-fmt-finval-corecognizable}
+$\mathrm{FinVal}(\tau)$ の補集合はチューリング認識可能であることを示せ。
+:::
+
+::: solution
+入力 $u$ が文の正しい符号でなければ受理し、$\langle\varphi\rangle$ なら、$m=1,2,\dots$ の順に領域 $\{1,\dots,m\}$ 上の構造をすべて並べ、\ref{model:fmt-model-checking} で $\varphi$ が偽になるものを探し、見つかれば受理する。$\varphi$ が有限で妥当でなければ偽にする有限構造があり、それと同型な構造が段階 $m=\lvert A\rvert$ で見つかる（\ref{logic:isomorphism-invariance}）。有限で妥当なら受理しない。
+:::
+
+::: problem {#model:prob-fmt-only-infinite}
+元が一つの語彙 $\{F\}$（$F$ は二項関係記号）で、充足可能だが有限充足可能でない文を一つ書け。
+:::
+
+::: solution
+「$F$ は写像のグラフ（$\forall x\,\exists y\,F(x,y)$ と $\forall x\,\forall y\,\forall y'\,(F(x,y)\wedge F(x,y')\to y=y')$）、単射（$\forall x\,\forall x'\,\forall y\,(F(x,y)\wedge F(x',y)\to x=x')$）で、全射でない（$\exists y\,\forall x\,\neg F(x,y)$）」の連言をとる。$\N$ の上の $n\mapsto n+1$ のグラフがモデルである。有限集合の上の単射な写像は全射なので（鳩の巣原理）、有限モデルはない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{model:trakhtenbrot} の証明では語彙を一つの機械 $U$ から作ったが、二項関係記号を一つだけもつ語彙（有向グラフの語彙）でも同じ結論が成り立つことが知られている（教科書としては L. Libkin, *Elements of Finite Model Theory*, Springer, 2004 が有限モデル理論の標準的な文献で、Springer の書誌で 2026-12-24 確認。一つの二項関係への帰着がどの節にあるかは未確認）。一項関係記号だけの語彙では、文が有限充足可能かどうかは決定可能である（演習 \see[一項関係記号だけの語彙]{model:ex-fm-unary-finsat}）。
+
+**変形と一般化.** 原論文は B. A. Trakhtenbrot, Impossibility of an algorithm for the decision problem in finite classes（ロシア語）, *Doklady Akademii Nauk SSSR* 70 (1950), 569–572 である（書誌と、有限の領域のすべてで真な論理式を判定する一般帰納的な手続きがないことを主張することは、*J. Symbolic Logic* の書評の記録で 2026-12-24 確認。本文は未見）。無限構造まで許した場合の、妥当な文の集合が決定可能でないというチャーチの定理の、有限版にあたる。一方、無限構造までの妥当性は認識可能（完全性定理）で、有限での妥当性は補認識可能（\ref{model:prob-fmt-finval-corecognizable}）であり、両者は「逆向き」に半分ずつ機械的である。
+
+**高い視点から：有限は易しくない.** 有限の世界は一つ一つは手で調べ尽くせるので、無限の世界より易しく思える。しかし「すべての有限の世界」は無限に多く、それらを横断する真理は、どの有限の証明体系でも捉えきれない。比喩で言えば、一つ一つの部屋は狭くても、部屋が無限に並ぶ廊下を「どの部屋にも幽霊はいない」と言い切るには、廊下の終わりまで歩く必要がある。証明体系は廊下を全部歩かずに済ませる地図だが、トラハテンブロートの定理はそのような地図がないことを述べている。次のページからは、コンパクト性の代わりにゲーム（\see[ゲームと解釈による定義不可能性]{model:page-fmt-ef-definability}）、局所性、確率という道具を使う。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

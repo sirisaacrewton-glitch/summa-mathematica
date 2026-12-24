@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>レゲフの公開鍵暗号 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/01-computing/05-lattice-cryptography/05-regev-encryption.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# レゲフの公開鍵暗号 {#acs:page-regev-encryption keywords="Regev's public-key encryption scheme from LWE (2005): secret key s, public key (A, b = A s + e), encrypt a bit mu with a random subset x in {0,1}^m as (A^T x, b^T x + mu floor(q/2)), decrypt by rounding v - <u, s>; decryption identity v - <u,s> = <x, e> + mu floor(q/2); correctness when |<x, e>| < floor(q/2)/2, deterministic bound m B < floor(q/2)/2, Hoeffding bound 2 exp(-floor(q/2)^2/(8 m B^2)) for symmetric bounded errors; leftover hash lemma for the universal family x -> M^T x with statistical distance at most (1/2) sqrt(q^{n+1}/2^m); IND-CPA security from decision LWE by a hybrid argument; parameters m >= (n+1) log q + 2 kappa; toy example q = 17"}
+
+前のページの \ref{acs:page-lwe} を使って、O. Regev（2005）は公開鍵暗号を構成した。公開鍵は LWE の標本そのもので、暗号化は標本のランダムな部分和に平文のビットを「大きく」埋め込む操作、復号は秘密鍵で内積を引いて丸める操作である。このページでは、復号が正しいための誤差の条件を完全に評価し、決定 LWE が難しいという仮定のもとで、この暗号が選択平文攻撃に対して識別不能（IND-CPA 安全、\ref{acs:ind-cpa}）であることを、残余ハッシュ補題とハイブリッド議論で証明する。エルガマル暗号の安全性の帰着（\ref{acs:elgamal-ind-cpa}）と同じ型の議論だが、「乱数で覆う」部分が群の一様性ではなく、ハッシュの統計的な性質になる。
+
+## 記法と定義の確認 {#acs:sec-re-notation}
+
+::: notation
+- 識別の遊びと攻撃者の優位は \ref{acs:ind-cpa}、決定 LWE とその判別者の優位は \ref{acs:lwe-problem}。$|r|_{q}$ は $r\in\mathbb{Z}_{q}$ の代表の絶対値の最小（\ref{acs:sec-sis-notation}）。$h\defeq\lfloor q/2\rfloor$ とおく（$q\ge2$ なので $h\ge1$、$q\ge2h$）。
+- 有限集合上の分布の全変動距離とその公式は \ref{prb:total-variation}・\ref{prb:tv-formulas}、\ref{prb:hoeffding-inequality} を使う。
+- 攻撃者は確率的なアルゴリズムで、その乱数を固定すると決定的な手続きになる。確率は鍵・暗号化の乱数・攻撃者の乱数のすべてについてとる。
+- 体系は $\ZF$。選択公理は使わない。
+:::
+
+## 暗号の定義と正しさ {#acs:sec-re-scheme}
+
+::: construction レゲフの公開鍵暗号 {#acs:regev-encryption keywords="key generation: s uniform in Z_q^n, A uniform in Z_q^{m x n}, e from chi^m, pk = (A, b = A s + e), sk = s; Enc(mu): x uniform in {0,1}^m, (u, v) = (A^T x, b^T x + mu h); Dec(u, v) = 0 iff |v - <u,s>|_q < |v - <u,s> - h|_q" index="レゲフの公開鍵暗号|れげふのこうかいかぎあんごう, LWE 暗号|えるだぶりゅーいーあんごう" refname="レゲフの公開鍵暗号"}
+パラメータは正の整数 $n,m$、法 $q\ge2$、$\mathbb{Z}_{q}$ 上の誤りの分布 $\chi$ である。
+1. （鍵生成）$s\in\mathbb{Z}_{q}^{n}$、$A\in\mathbb{Z}_{q}^{m\times n}$ を一様に、$e\in\mathbb{Z}_{q}^{m}$ の各成分を独立に $\chi$ に従って選ぶ。秘密鍵は $s$、公開鍵は $(A,b)$、$b\defeq As+e$ である。
+2. （暗号化）平文 $\mu\in\{0,1\}$ について、$x\in\{0,1\}^{m}$ を一様に選び、暗号文を $(u,v)\defeq(A^{\mathsf T}x,\ \langle b,x\rangle+\mu h)\in\mathbb{Z}_{q}^{n}\times\mathbb{Z}_{q}$ とする。
+3. （復号）$d\defeq v-\langle u,s\rangle$ とし、$|d|_{q}<|d-h|_{q}$ なら $0$、そうでなければ $1$ を出力する。
+:::
+
+::: intuition
+公開鍵は「秘密 $s$ との内積に少し誤りを足した値」の一覧である。暗号化では、その一覧からランダムにいくつかを選んで足し合わせる。足しても「$s$ との内積＋少しの誤り」の形は保たれる。平文のビットが $1$ なら、そこに $q/2$ を加える。秘密鍵を知る者は内積を引いて「少しの誤り」か「$q/2$＋少しの誤り」かを見分けられるが、知らない者には、足し合わせた結果がただの乱数に見える。
+:::
+
+::: lemma 復号の恒等式 {#acs:regev-decryption-identity keywords="v - <u, s> = <x, e> + mu h in Z_q" index="復号の恒等式|ふくごうのこうとうしき"}
+\ref{acs:regev-encryption} の記号で $v-\langle u,s\rangle=\langle x,e\rangle+\mu h$ である。
+:::
+
+::: proof
+$\langle u,s\rangle=\langle A^{\mathsf T}x,s\rangle=\langle x,As\rangle$ で、$\langle b,x\rangle=\langle x,As\rangle+\langle x,e\rangle$ なので、$v-\langle u,s\rangle=\langle x,e\rangle+\mu h$ である。
+:::
+
+::: theorem レゲフの暗号の正しさ {#acs:regev-correctness keywords="decryption is correct whenever the integer eta = sum x_i e~_i of minimal representatives satisfies |eta| < h/2; always correct if chi is supported on |e|_q <= B and m B < h/2; for symmetric integer errors in [-B, B] the decryption error probability is at most 2 exp(-h^2/(8 m B^2)) by Hoeffding" index="レゲフの暗号の正しさ|れげふのあんごうのただしさ" refname="レゲフの暗号の正しさ"}
+各 $e_{i}$ の代表で絶対値が最小の整数を $\tilde e_{i}$（$|\tilde e_{i}|=|e_{i}|_{q}$）とし、$\eta\defeq\sum_{i}x_{i}\tilde e_{i}\in\mathbb{Z}$ とおく。
+1. $|\eta|<h/2$ なら、復号は $\mu$ を返す。
+2. $\chi$ が $|e|_{q}\le B$ の元だけに値をとり $mB<h/2$ なら、復号は常に正しい。
+3. $\chi$ が、$[-B,B]$ に値をとり平均 $0$ の整数値の確率変数を法 $q$ で見たものなら、どの $\mu$ についても復号が誤る確率は $2\exp\bigl(-h^{2}/(8mB^{2})\bigr)$ 以下である。
+:::
+
+::: intuition
+復号では、内積を引いた残りが「ほぼ $0$」か「ほぼ $q/2$」かを見る。誤りの合計が $q/4$ 程度より小さければ、二つは取り違えられない。誤りは平均 $0$ の小さな数の和なので、合計はおよそ $\sqrt m\,B$ の大きさにとどまり、$q$ を $\sqrt m\,B$ より十分大きくとれば、復号の失敗は指数的にまれになる。
+:::
+
+::: proof
+\ref{acs:regev-decryption-identity} から $d\equiv\eta+\mu h\pmod q$ である。
+
+**Step 1（$\mu=0$）.** 【主張：$|d|_{q}<h/2<|d-h|_{q}$】 $d\equiv\eta$ なので $|d|_{q}\le|\eta|<h/2$ である。$d-h\equiv\eta-h$ で、$\eta-h\in(-\frac{3h}{2},-\frac h2)$ である。$|d-h|_{q}$ は $|\eta-h+kq|$（$k\in\mathbb{Z}$）の最小で、$k=0$ では $>\frac h2$、$k=1$ では $\eta-h+q>q-\frac{3h}{2}\ge\frac h2$（$q\ge2h$）、$k\ge2$ や $k\le-1$ ではさらに大きい。よって $|d-h|_{q}>h/2$ で、復号は $0$ を返す。
+
+**Step 2（$\mu=1$）.** 【主張：$|d-h|_{q}<h/2<|d|_{q}$】 $d-h\equiv\eta$ なので $|d-h|_{q}\le|\eta|<h/2$ である。$d\equiv\eta+h$ で $\eta+h\in(\frac h2,\frac{3h}{2})$ であり、$k=-1$ では $|\eta+h-q|=q-\eta-h>q-\frac{3h}{2}\ge\frac h2$、他の $k$ ではさらに大きいので、$|d|_{q}>h/2$ である。よって復号は $1$ を返す。
+
+**Step 3（2）.** 【主張：$|\eta|\le mB<h/2$】 $|\eta|\le\sum_{i}|\tilde e_{i}|\le mB$ なので、1 が使える。
+
+**Step 4（3）.** 【主張：$\Pr[|\eta|\ge h/2]\le2\exp(-h^{2}/(8mB^{2}))$】 $x$ を固定し、$k\defeq|\{i:x_{i}=1\}|$ とする。$k=0$ なら $\eta=0$ である。$k\ge1$ なら、$\eta$ は $k$ 個の独立な、$[-B,B]$ に値をとる平均 $0$ の確率変数の和で（$\tilde e_{i}$ は仮定の整数値の確率変数そのもの。$B<q/2$ のとき代表は一意に決まり、$B\ge q/2$ なら 3 の右辺は $1$ を超えるので主張は自明）、\ref{prb:hoeffding-inequality.3} から $\Pr[|\eta|\ge h/2]\le2\exp(-2(h/2)^{2}/(k(2B)^{2}))\le2\exp(-h^{2}/(8mB^{2}))$ である。$x$ について平均しても同じ評価が成り立ち、1 と合わせて主張を得る。
+
+::: hypcheck
+- $q\ge2h$ は Step 1・2 で、$h$ からずれた側の代表が遠いことに使った。
+- 誤りの平均が $0$ であることは Step 4 のヘフディングの不等式に使った。平均が $0$ でない誤りでは、和が $mE[\tilde e]$ だけずれ、$m$ が大きいと復号が失敗する。
+- $x$ と $e$ の独立性は Step 4 で、$x$ を固定しても $\tilde e_{i}$ の分布が変わらないことに使った。
+:::
+:::
+
+::: example 小さな数での計算 {#acs:ex-regev-toy keywords="q = 17, n = 2, m = 4, s = (3, 5), rows (1,2), (4,7), (10,3), (6,6), e = (1, -1, 0, 1), b = (14, 12, 11, 15); encrypt mu = 1 with x = (1,0,1,1): (u, v) = ((0, 11), 14); d = 10, |d|_17 = 7 > |d - 8|_17 = 2, decrypts to 1; eta = 2"}
+$q=17$（$h=8$）、$n=2$、$m=4$、$s=(3,5)$ とし、$A$ の行を $(1,2),(4,7),(10,3),(6,6)$、$e=(1,-1,0,1)$ とすると、$b=(14,12,11,15)$ である。$\mu=1$ を $x=(1,0,1,1)$ で暗号化すると、$u=(1+10+6,\,2+3+6)\equiv(0,11)$、$v=14+11+15+8\equiv14$ である。復号では $\langle u,s\rangle=55\equiv4$、$d=14-4=10$ で、$|10|_{17}=7$、$|10-8|_{17}=2$ なので $1$ を返す。実際 $\eta=1+0+1=2<h/2=4$ で、\ref{acs:regev-correctness.1} の条件をみたす（数値は計算機で確かめた）。
+:::
+
+## 残余ハッシュ補題 {#acs:sec-re-lhl}
+
+::: lemma 残余ハッシュ補題（部分和の場合） {#acs:leftover-hash-subset-sum keywords="leftover hash lemma for the universal family h_M(x) = M^T x, M uniform in Z_q^{m x k}, x uniform in {0,1}^m: the statistical distance between (M, M^T x) and (M, w) with w uniform in Z_q^k is at most (1/2) sqrt(q^k/2^m); proof via collision probability, universality (a unit coefficient +-1) and Cauchy-Schwarz" index="残余ハッシュ補題|ざんよはっしゅほだい" refname="残余ハッシュ補題（部分和の場合）"}
+$q\ge2$、$k,m\ge1$ とし、$M\in\mathbb{Z}_{q}^{m\times k}$ と $x\in\{0,1\}^{m}$ を独立に一様に選び、$w\in\mathbb{Z}_{q}^{k}$ を一様に選ぶ（$M$ と独立）。このとき
+$$
+\bigl\lVert(M,M^{\mathsf T}x)-(M,w)\bigr\rVert_{\mathrm{TV}}\le\frac12\sqrt{\frac{q^{k}}{2^{m}}}
+$$
+が成り立つ（左辺は $\mathbb{Z}_{q}^{m\times k}\times\mathbb{Z}_{q}^{k}$ 上の二つの分布の全変動距離）。
+:::
+
+::: intuition
+ランダムな行列で 0/1 のベクトルを「ハッシュ」すると、入力の選び方の数 $2^{m}$ が出力の数 $q^{k}$ を十分上回る限り、出力は（行列を公開しても）ほぼ一様になる。入力に含まれる $m$ ビットの乱雑さが、短い出力の中で「平らにならされる」のである。
+:::
+
+::: proof
+**Step 1（行列ごとの分布）.** 【主張：全変動距離は $\frac12E_{M}\bigl[\sum_{y}|p_{M}(y)-q^{-k}|\bigr]$】 $p_{M}(y)\defeq\Pr_{x}[M^{\mathsf T}x=y]$ とおく。二つの分布の $(M,y)$ での確率は $p_{M}(y)/|\mathbb{Z}_{q}^{m\times k}|$ と $q^{-k}/|\mathbb{Z}_{q}^{m\times k}|$ なので、\ref{prb:tv-formulas.1} の半分の和の形から主張を得る。
+
+**Step 2（衝突確率）.** 【主張：$E_{M}\bigl[\sum_{y}p_{M}(y)^{2}\bigr]\le2^{-m}+q^{-k}$】 $x'$ を $x$ と独立な一様な元とすると、$\sum_{y}p_{M}(y)^{2}=\Pr_{x,x'}[M^{\mathsf T}x=M^{\mathsf T}x']$ である。$x=x'$ の確率は $2^{-m}$ である。$x\ne x'$ のとき $d\defeq x-x'\in\{-1,0,1\}^{m}$ のある成分 $d_{i}$ は $\pm1$ で、$\mathbb{Z}_{q}$ で可逆である。$M^{\mathsf T}d=\sum_{j}d_{j}M_{j}$（$M_{j}$ は $M$ の第 $j$ 行）で、$M_{i}$ は他の行と独立に一様なので、$M^{\mathsf T}d$ は $\mathbb{Z}_{q}^{k}$ 上一様で、$\Pr_{M}[M^{\mathsf T}d=0]=q^{-k}$ である。両方の場合を合わせて主張を得る。
+
+**Step 3（コーシー–シュワルツ）.** 【主張：$\sum_{y}|p_{M}(y)-q^{-k}|\le\sqrt{q^{k}\bigl(\sum_{y}p_{M}(y)^{2}-q^{-k}\bigr)}$】 $q^{k}$ 項の和にコーシー–シュワルツの不等式を使うと、左辺は $\sqrt{q^{k}\sum_{y}(p_{M}(y)-q^{-k})^{2}}$ 以下で、$\sum_{y}p_{M}(y)=1$ から $\sum_{y}(p_{M}(y)-q^{-k})^{2}=\sum_{y}p_{M}(y)^{2}-q^{-k}$ である。
+
+**Step 4（平均をとる）.** 【主張：結論】 $Z_{M}\defeq\sum_{y}p_{M}(y)^{2}-q^{-k}\ge0$ について、コーシー–シュワルツの不等式（確率変数 $\sqrt{Z_{M}}$ と $1$）から $E[\sqrt{Z_{M}}]\le\sqrt{E[Z_{M}]}\le\sqrt{2^{-m}}$（Step 2）である。Step 1・3 と合わせて、全変動距離は $\frac12\sqrt{q^{k}}\sqrt{2^{-m}}$ 以下である。
+
+::: hypcheck
+- $x$ が $\{0,1\}^{m}$ 上一様であることは Step 2 の $\Pr[x=x']=2^{-m}$ に使った。一般に、入力の分布の衝突確率が $\kappa$ なら同じ議論で $\frac12\sqrt{q^{k}\kappa}$ が得られる。
+- 差 $d$ の成分が $\pm1$ であることを Step 2 で使ったので、$q$ が素数である必要はない。入力を $\{0,\dots,c\}^{m}$ に広げると、差の成分が零因子になりうるので、$q$ の素数性などが必要になる。
+- $M$ を公開しても（分布の組に $M$ を含めても）評価は変わらない。これが公開鍵を見せた後の安全性に必要な形である。
+:::
+:::
+
+## IND-CPA 安全性 {#acs:sec-re-security}
+
+::: theorem レゲフの暗号の IND-CPA 安全性 {#acs:regev-ind-cpa keywords="hybrid argument: H0 real game, H1 public key replaced by uniform (A, b), H2 ciphertext replaced by uniform; |Pr_H0 - Pr_H1| <= Adv of a decision LWE distinguisher D built from the adversary, |Pr_H1 - Pr_H2| <= (1/2) sqrt(q^{n+1}/2^m) by the leftover hash lemma, Pr_H2 = 1/2; hence advantage <= Adv_DLWE + (1/2) sqrt(q^{n+1}/2^m)" index="レゲフの暗号の安全性|れげふのあんごうのあんぜんせい" refname="レゲフの暗号の IND-CPA 安全性"}
+\ref{acs:ind-cpa} の識別の遊びで、\ref{acs:regev-encryption} に対して $\lvert\Pr[\beta'=\beta]-\frac12\rvert=\varepsilon_{\mathcal{A}}$ の攻撃者 $\mathcal{A}$ があれば、$\mathcal{A}$ を一回呼び、暗号文を一つ作る手間（$O(mn)$ 回の $\mathbb{Z}_{q}$ の演算）を加えた $\mathrm{DLWE}_{n,q,\chi,m}$ の判別者 $D$ で
+$$
+\mathrm{Adv}(D)\ge\varepsilon_{\mathcal{A}}-\frac12\sqrt{\frac{q^{n+1}}{2^{m}}}
+$$
+となるものが作れる。とくに、$m\ge(n+1)\log_{2}q+2\kappa$ で決定 LWE が難しければ、攻撃者の優位は（判別者の優位と）$2^{-\kappa-1}$ の和以下で、暗号は IND-CPA 安全である。
+:::
+
+::: intuition
+まず公開鍵を本物の LWE の標本からまったくの乱数に取り替える。決定 LWE が難しければ、攻撃者はこの取り替えに気づかない。公開鍵が乱数になれば、暗号文は乱数の行列による部分和のハッシュで、残余ハッシュ補題からほぼ一様な乱数であり、平文について何も伝えない。二段の取り替えのどちらでも攻撃者の成績はほとんど変わらないので、もとの暗号でも成績は当て推量とほぼ同じである。
+:::
+
+::: proof
+攻撃者は公開鍵を見て二つの平文を選ぶが、平文は $\{0,1\}$ なので $\{\mu_{0},\mu_{1}\}=\{0,1\}$ であり、選び方は「どちらを $\mu_{0}$ と呼ぶか」だけである。三つの遊び（ハイブリッド）を考え、それぞれで $\mathcal{A}$ が $\beta'=\beta$ を出力する確率（$\mathcal{A}$ の乱数も含めたすべての乱数についての確率）を $P_{0},P_{1},P_{2}$ とする。$\mathcal{A}$ の乱数を固定するのは Step 2 の中だけで、そこでは固定した乱数ごとに評価してから平均する。
+- $H_{0}$：本来の遊び。
+- $H_{1}$：公開鍵 $(A,b)$ を $\mathbb{Z}_{q}^{m\times n}\times\mathbb{Z}_{q}^{m}$ の一様な元に替え、挑戦の暗号文は同じ式 $(A^{\mathsf T}x,\langle b,x\rangle+\mu_{\beta}h)$ で作る。
+- $H_{2}$：$H_{1}$ の暗号文を、一様な $w\in\mathbb{Z}_{q}^{n+1}$ に $(0,\mu_{\beta}h)$ を足したものに替える。
+
+**Step 1（判別者の構成）.** 【主張：$|P_{0}-P_{1}|=\mathrm{Adv}(D)$ となる $D$ がある】 $D$ は $m$ 個の標本 $(A,b)$ を受け取り、$\mathcal{A}$ に公開鍵として渡す。$\mathcal{A}$ が平文を選んだら、$D$ は $\beta$ を一様に、$x$ を一様に選び、暗号文 $(A^{\mathsf T}x,\langle b,x\rangle+\mu_{\beta}h)$ を渡し、$\mathcal{A}$ の出力が $\beta$ に等しければ $1$ を出力する。標本が $A_{s,\chi}$（$s$ 一様）からなら $(A,b)$ は鍵生成と同じ分布なので $\Pr[D=1]=P_{0}$、一様な標本なら $\Pr[D=1]=P_{1}$ である。
+
+**Step 2（残余ハッシュ補題）.** 【主張：$|P_{1}-P_{2}|\le\frac12\sqrt{q^{n+1}/2^{m}}$】 $M\defeq(A\mid b)\in\mathbb{Z}_{q}^{m\times(n+1)}$ は一様で、$H_{1}$ の暗号文は $M^{\mathsf T}x+(0,\mu_{\beta}h)$ である。$\mathcal{A}$ の乱数と $\beta$ を固定する（どちらも $M,x,w$ と独立である）。$\mathcal{A}$ の平文の選び方は $M$ だけで決まるので、$(M,y)\mapsto(M,y+(0,\mu_{\beta}h))$ は有限集合の全単射で、$H_{1}$ と $H_{2}$ で $\mathcal{A}$ が見る組の分布は、それぞれ $(M,M^{\mathsf T}x)$ と $(M,w)$ をこの全単射で移したものである。全単射で移しても全変動距離は変わらないので、\ref{acs:leftover-hash-subset-sum}（$k=n+1$）から二つの見る組の分布の全変動距離は $\frac12\sqrt{q^{n+1}/2^{m}}$ 以下である。$\mathcal{A}$ が正解する確率は見る組の関数で値は $\{0,1\}$ なので、\ref{prb:tv-formulas.2}（$f$ から $\frac12$ を引いた関数に使う）から、正解の確率の差は全変動距離以下である。$P_{1}-P_{2}$ はこの差の、$\mathcal{A}$ の乱数と $\beta$ についての平均なので、その絶対値も同じ値以下である。
+
+**Step 3（$H_{2}$）.** 【主張：$P_{2}=\frac12$】 $w$ が一様で $M,\beta$ と独立なので、$w+(0,\mu_{\beta}h)$ も一様で $(M,\beta)$ と独立である。よって $\mathcal{A}$ の見る組は $\beta$ と独立で、$\Pr[\beta'=\beta]=\frac12$ である。
+
+**Step 4（まとめ）.** 【主張：結論】 三角不等式から $\varepsilon_{\mathcal{A}}=|P_{0}-\frac12|\le|P_{0}-P_{1}|+|P_{1}-P_{2}|\le\mathrm{Adv}(D)+\frac12\sqrt{q^{n+1}/2^{m}}$ である。$m\ge(n+1)\log_{2}q+2\kappa$ なら $q^{n+1}/2^{m}\le2^{-2\kappa}$ で、第 2 項は $2^{-\kappa-1}$ 以下である。$D$ の手間は $\mathcal{A}$ に暗号文一つの計算を加えたものである。
+
+::: hypcheck
+- 決定 LWE の秘密 $s$ が一様であることは Step 1 で、鍵生成の分布と一致させるために使った（\ref{acs:lwe-problem} の決定版の定義がちょうどこの形である）。
+- 残余ハッシュ補題は Step 2 で、公開鍵が一様な場合にだけ使った。本物の公開鍵では $b$ が $A$ に依存するので、直接は使えない。これがハイブリッドを二段に分けた理由である。
+- 誤りの分布 $\chi$ は安全性の証明では使っていない（決定 LWE の難しさの中に含まれる）。正しさ（\ref{acs:regev-correctness}）には誤りが小さいことが必要で、安全性には誤りが十分大きいことが（LWE の難しさを通じて）必要になる。この二つの要請の釣り合いがパラメータを決める。
+- $\mathcal{A}$ が公開鍵に応じて平文の順序を選んでもよい（Step 2 で $\mu_{\beta}$ が $M$ に依存することを許した）。
+:::
+:::
+
+## 実験との整合と反証可能性 {#acs:sec-re-evidence}
+
+文献の情報は 2026-12-24 に arXiv に再掲された Regev の論文の本文と、ウェブ検索で確かめた範囲で書いた。
+
+**原論文のパラメータ.** Regev の論文の第 5 節は、$q$ を $n^{2}$ と $2n^{2}$ の間の素数、定数 $\varepsilon>0$ について $m=(1+\varepsilon)(n+1)\log q$、誤りの分布を $\bar\Psi_{\alpha(n)}$（$\alpha(n)=o(1/(\sqrt n\log n))$、例えば $\alpha(n)=1/(\sqrt n\log^{2}n)$）とする設定を挙げ、公開鍵の大きさが $\tilde O(n^{2})$、暗号化でメッセージの大きさが $\tilde O(n)$ 倍になると述べている。暗号化は $\{1,\dots,m\}$ の部分集合 $S$ を一様に選んで $(\sum_{i\in S}a_{i},\sum_{i\in S}b_{i})$（ビットが $1$ なら第 2 成分に $\lfloor q/2\rfloor$ を加える）とするもので、このページの $x$ は $S$ の指示ベクトルにあたる。正しさの評価は、誤りの $k$ 個の和が $\lfloor q/2\rfloor/2$ 未満である確率についての条件として述べられており、\ref{acs:regev-correctness.1} と同じ形である。
+
+**その後の発展.** 公開鍵の $A$ を全員で共有する、秘密も小さい分布から選ぶ、多項式環を使う、などの改良を経て、実用的な方式が作られた。NIST の FIPS 203（2024 年 8 月 13 日公表）の ML-KEM は、モジュール格子に基づく鍵カプセル化方式で、CRYSTALS-Kyber に由来する（官報の告示の記述で確認）。その構造はこのページの暗号の環・モジュール版である（\see{acs:page-ring-lwe}）。
+
+**反証可能性.** \ref{acs:regev-ind-cpa} は、決定 LWE の難しさが仮定として正しい限り、どんな効率的な攻撃者にも有効な選択平文攻撃がないことを保証する。この保証は選択暗号文攻撃（復号を頼める攻撃者）には及ばない。実際、レゲフの暗号は準同型性（\see{acs:page-homomorphic}）をもつので、エルガマル暗号と同様に選択暗号文攻撃には弱い。ML-KEM は、IND-CPA 安全な公開鍵暗号（K-PKE と呼ばれる）に藤崎–岡本型の変換を施して、選択暗号文攻撃に対する安全性（IND-CCA）をもつ鍵カプセル化方式にしている、と説明されている（IETF のインターネットドラフトと二次資料による。FIPS 203 の本文は確かめていない。変換はここでは扱わない）。
+
+## 問題 {#acs:sec-re-problems}
+
+::: problem {#acs:prob-re-error-bound}
+$q=257$（$h=128$）、$m=200$ とし、誤りを $\{-1,0,1\}$ 上の一様分布とする。\ref{acs:regev-correctness} の 2 と 3 で、どちらが復号の正しさを保証するか調べ、3 の評価を数値で求めよ。
+:::
+
+::: solution
+2 は $mB=200<h/2=64$ を要求するが成り立たないので、使えない。3 は平均 $0$、$B=1$ なので、誤る確率は $2\exp(-128^{2}/(8\cdot200))=2\exp(-10.24)\approx7.1\times10^{-5}$ 以下である。最悪の場合の和は $200$ に達しうるが、実際の和は $\sqrt{m}$ 程度の大きさに集中するので、確率的な評価の方がはるかに強い。
+:::
+
+::: problem {#acs:prob-re-lhl-params}
+$n=256$、$q=3329$ のとき、\ref{acs:regev-ind-cpa} で残余ハッシュ補題の項を $2^{-129}$ 以下にするには $m$ をいくつ以上にすればよいか。
+:::
+
+::: solution
+$\frac12\sqrt{q^{n+1}/2^{m}}\le2^{-129}$ は $q^{n+1}/2^{m}\le2^{-256}$、すなわち $m\ge(n+1)\log_{2}q+256$ と同値である。$\log_{2}3329\approx11.70$ なので $(n+1)\log_{2}q\approx257\times11.7008\approx3007.1$ で、$m\ge3264$ 程度でよい。公開鍵は $m\times n$ の行列を含むので、このままでは非常に大きい。これが環やモジュールの構造を使う動機である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{acs:regev-ind-cpa} は $q$ の素数性も誤りの分布も使わない。\ref{acs:leftover-hash-subset-sum} は入力の差の成分が $\pm1$ であることだけを使い、$q$ は任意である。\ref{acs:regev-correctness} は誤りの独立性と平均 $0$ を確率的な評価にだけ使い、決定的な評価 2 では使わない。
+
+**変形と一般化.** ビットを一つずつではなく、$\mathbb{Z}_{t}$（$t\ll q$）の元を $\lfloor q/t\rceil$ 倍して埋め込めば、一つの暗号文で多くの情報を送れる。暗号化の乱数 $x$ を 0/1 ではなく誤りの分布から選び、残余ハッシュ補題の代わりに LWE の仮定をもう一度使う方式では、$m\approx n$ にでき、公開鍵が小さくなる。この型の方式では安全性の証明に統計的な議論が要らず、すべて計算量の仮定で済む。
+
+**高い視点から.** レゲフの暗号は、格子の「良い基底」を使う方式ではなく、秘密の $s$ を使って「格子の点か乱数か」を見分ける方式である。行列 $(A\mid b)$ には、掛けるとほとんど $0$ になる（短い誤り $e$ になる）秘密の方向 $(-s,1)$ が一つ隠れている。暗号化は短いベクトル $x$ で行を混ぜ合わせ、復号は隠された方向に沿って読む。比喩で言えば、どの方向から見ても雑然とした林の中に、一本だけ木が一列に並んで見える方向があり、秘密鍵とはその方向を知っていることである。残余ハッシュ補題は、その方向を知らない者には、林のどの断面もただの雑然とした景色に見えることを保証する。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

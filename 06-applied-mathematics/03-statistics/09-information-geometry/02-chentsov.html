@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>チェンツォフの定理 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/09-information-geometry/02-chentsov.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# チェンツォフの定理 {#stat:page-ig-chentsov keywords="Chentsov (Cencov) theorem on finite sample spaces: Riemannian metrics on the open probability simplices invariant under all Markov embeddings (congruent embeddings by Markov mappings) are constant multiples of the Fisher metric; invariance of the Fisher metric under Markov embeddings; monotonicity of Fisher information under statistics with equality iff sufficiency; permutation-invariant bilinear forms; Campbell's extension; Ay-Jost-Le-Schwachhofer"}
+
+前のページでは、フィッシャー計量がパラメータの付け方によらない（\ref{stat:ig-reparametrization}）ことを見た。では、確率分布の空間に入るリーマン計量のうち、なぜフィッシャー計量を選ぶのか。チェンツォフは、統計的に意味のある変換（データの要約や、情報を失わない書き換え）で計量が変わらないことを要請すると、計量はフィッシャー計量の定数倍に限ることを示した。このページでは、標本空間が有限の場合にこの**チェンツォフの定理**を完全に証明する。その前に、フィッシャー情報量が統計量によって減り、減らないことが十分性と同値であることを示す。これが「情報を失わない書き換え」の意味である。
+
+定理は N. N. Chentsov（Čencov とも綴る）の著書 Statistical Decision Rules and Optimal Inference（Translations of Mathematical Monographs 53, American Mathematical Society, 1982）にある（英訳の書誌は AMS の書籍ページと大学図書館の目録で確認、2026-12-24。ロシア語の原著は 1972 年刊とされるが、今回の検索では原著の書誌を確かめられなかった）。ここでの証明は、L. L. Campbell, An extended Čencov characterization of the information metric, Proceedings of the American Mathematical Society 98 (1986) 135–141 の要旨（単体を正の錐に広げた形）と同じく、中心での対称性と有理点への埋め込みによる（書誌と要旨は AMS の論文ページで確認、本文は読んでいない。2026-12-24）。
+
+## 記法と定義の確認 {#stat:sec-igch-notation}
+
+::: notation
+- 前のページの定義 \ref{stat:ig-regular-model}, \ref{stat:ig-fisher-metric} と、推定の系列の定義 \ref{stat:sufficient-statistic} およびその離散の場合の特徴づけ \ref{stat:sufficiency-discrete} を使う。
+- $n\ge2$ について $[n]\defeq\{1,\dots,n\}$、**開いた確率単体**を $\mathcal P_{n}\defeq\{p\in\mathbb{R}^{n}:p_{x}>0\ (x\in[n]),\ \sum_{x}p_{x}=1\}$ と書く。これは超平面 $\{\sum_{x}p_{x}=1\}$ の開集合で、$(p_{1},\dots,p_{n-1})$ を座標とする $(n-1)$ 次元の可微分多様体である。その接空間を $V_{n}\defeq\{v\in\mathbb{R}^{n}:\sum_{x}v_{x}=0\}$ と同一視する（曲線 $p(t)$ の速度 $\dot p(0)$ を対応させる。\ref{stat:ig-simplex-fisher-example} の $\dot p$）。$\mathcal P_{n}$ のリーマン計量は、各 $p$ に $V_{n}$ の内積 $h_{p}$ を、座標での成分が滑らかになるように対応させたものである。
+- $\mathcal P_{n}$ の**フィッシャー計量**は、\eqref{stat:eq-ig-simplex-fisher} から
+$$
+g^{(n)}_{p}(v,w)=\sum_{x=1}^{n}\frac{v_{x}w_{x}}{p_{x}}\qquad(v,w\in V_{n})
+$$
+である。**中心** $c_{n}\defeq(\frac1n,\dots,\frac1n)$ では $g^{(n)}_{c_{n}}(v,w)=n\sum_{x}v_{x}w_{x}$ となる。
+- 引き戻し計量は \ref{riem:isometry}、引き戻しがリーマン計量になることは \ref{riem:pullback-metric}。内積の不等式 \ref{lin:cauchy-schwarz} を使う。
+- 体系は $\ZFC$。**選択公理**：使わない（有限集合の上の有限和と、有理数の稠密性・連続性による極限だけを使う。有理点の列は分母を $N=1,2,\dots$ と順に固定した式で作れる）。
+:::
+
+## 統計量による情報の減少 {#stat:sec-igch-monotone}
+
+::: definition 単体の間の写像 {#stat:ig-simplex-maps keywords="push-forward kappa_* : P_m -> P_n by a surjection kappa : [m] -> [n] (a statistic); Markov embedding f : P_n -> P_m given by kappa and weights q_y > 0 with sum over each fibre equal to 1, f(p)_y = q_y p_{kappa(y)}; permutations are Markov embeddings" index="マルコフ埋め込み|まるこふうめこみ, 合同埋め込み|ごうどううめこみ, 統計量による押し出し|とうけいりょうによるおしだし" refname="単体の間の写像"}
+$m\ge n\ge2$ とし、$\kappa\colon[m]\to[n]$ を全射とする。
+1. $(\kappa_{*}p)_{x}\defeq\sum_{y\in\kappa^{-1}(x)}p_{y}$ で定まる写像 $\kappa_{*}\colon\mathcal P_{m}\to\mathcal P_{n}$ を、$\kappa$ による**押し出し**という。確率変数 $Y$ の分布が $p$ なら、統計量 $\kappa(Y)$ の分布が $\kappa_{*}p$ である。
+2. 正の数 $q_{y}$（$y\in[m]$）が、各 $x\in[n]$ について $\sum_{y\in\kappa^{-1}(x)}q_{y}=1$ をみたすとする。$f(p)_{y}\defeq q_{y}\,p_{\kappa(y)}$ で定まる写像 $f\colon\mathcal P_{n}\to\mathcal P_{m}$ を**マルコフ埋め込み**という。
+:::
+
+::: intuition
+押し出しは、データを要約する（いくつかの値をまとめて一つの値とみなす）ことである。マルコフ埋め込みはその逆向きで、各値 $x$ を、決まった比率 $q_{y}$ でいくつかの値 $y$ にランダムに分け直す。分け直しの比率は分布 $p$ によらないので、分け直したデータから元のデータを（$\kappa$ で）復元でき、情報は失われない。
+:::
+
+どちらの写像も線形写像の制限である。$f$ と $\kappa_{*}$ は和を保つ（$\sum_{y}q_{y}p_{\kappa(y)}=\sum_{x}p_{x}\sum_{y\in\kappa^{-1}(x)}q_{y}=\sum_{x}p_{x}$）ので、像はそれぞれ $\mathcal P_{m}$、$\mathcal P_{n}$ に入り、微分は同じ式で $V_{n}\to V_{m}$、$V_{m}\to V_{n}$ を与える：$(df\,v)_{y}=q_{y}v_{\kappa(y)}$、$(\kappa_{*}v)_{x}=\sum_{y\in\kappa^{-1}(x)}v_{y}$。また $\kappa_{*}(f(p))=p$ なので $f$ は単射で、$df$ も単射である（$\kappa_{*}\circ df=\mathrm{id}$）。$m=n$ で $\kappa$ が置換、$q\equiv1$ のとき、$f(p)_{y}=p_{\kappa(y)}$ は座標の並べ替えで、これもマルコフ埋め込みである。
+
+::: proposition フィッシャー情報量の単調性 {#stat:ig-fisher-monotone keywords="for a surjection kappa : [m] -> [n], g^(n)_{kappa_* p}(kappa_* v, kappa_* v) <= g^(m)_p(v, v), with equality iff v_y / p_y is constant on each fibre of kappa" index="フィッシャー情報量の単調性|ふぃっしゃーじょうほうりょうのたんちょうせい, 情報の単調性|じょうほうのたんちょうせい" refname="フィッシャー情報量の単調性"}
+全射 $\kappa\colon[m]\to[n]$、$p\in\mathcal P_{m}$、$v\in V_{m}$ について
+$$
+g^{(n)}_{\kappa_{*}p}(\kappa_{*}v,\kappa_{*}v)\le g^{(m)}_{p}(v,v)
+$$
+が成り立つ。等号は、各 $x\in[n]$ について $v_{y}/p_{y}$ が $y\in\kappa^{-1}(x)$ の上で一定のとき、またそのときに限る。
+:::
+
+::: proof
+$x\in[n]$ を固定し、$A\defeq\kappa^{-1}(x)$ とする。$\mathbb{R}^{A}$ の標準内積で \ref{lin:cauchy-schwarz} を、ベクトル $(v_{y}/\sqrt{p_{y}})_{y\in A}$ と $(\sqrt{p_{y}})_{y\in A}$ に使うと、
+$$
+\Bigl(\sum_{y\in A}v_{y}\Bigr)^{2}\le\Bigl(\sum_{y\in A}\frac{v_{y}^{2}}{p_{y}}\Bigr)\Bigl(\sum_{y\in A}p_{y}\Bigr)
+$$
+である。両辺を $(\kappa_{*}p)_{x}=\sum_{y\in A}p_{y}>0$ で割り、$x$ について足すと主張の不等式になる。等号は、各 $x$ でコーシー–シュワルツの等号が成り立つこと、すなわち二つのベクトルが一次従属で、$\sqrt{p_{y}}>0$ なので $v_{y}/\sqrt{p_{y}}=\lambda_{x}\sqrt{p_{y}}$（$y\in A$）となる $\lambda_{x}$ があること、つまり $v_{y}/p_{y}$ が $A$ の上で一定であることと同値である。
+:::
+
+::: theorem 統計量によるフィッシャー情報量の減少と十分性 {#stat:ig-fisher-sufficiency keywords="for a regular model on a finite sample space and a statistic T = kappa(X), the Fisher information matrix of T is dominated by that of X; equality at every parameter (Theta connected) iff T is sufficient" index="フィッシャー情報量と十分統計量|ふぃっしゃーじょうほうりょうとじゅうぶんとうけいりょう, 情報の損失|じょうほうのそんしつ" refname="統計量によるフィッシャー情報量の減少と十分性"}
+$\{p(\cdot;\theta)\}_{\theta\in\Theta}$ を $[m]$ 上の正則な統計モデルとし、$\Theta$ は連結とする。全射 $\kappa\colon[m]\to[n]$ による統計量 $T=\kappa(X)$ の分布の族 $p_{T}(x;\theta)\defeq\sum_{y\in\kappa^{-1}(x)}p(y;\theta)$ を考え、$X$、$T$ のモデルのフィッシャー情報行列を $g^{X}$、$g^{T}$ とする。
+1. $T$ のモデルも正則で、すべての $\theta$、$v\in\mathbb{R}^{d}$ について $\sum_{i,j}g^{T}_{ij}(\theta)v^{i}v^{j}\le\sum_{i,j}g^{X}_{ij}(\theta)v^{i}v^{j}$ である。
+2. すべての $\theta$ で $g^{T}(\theta)=g^{X}(\theta)$ となることと、$T$ が十分統計量であることは同値である。
+:::
+
+::: intuition
+データを要約すると、パラメータについての情報（フィッシャー情報量）は増えることがなく、一般には減る。減らないのは、要約が十分統計量であるとき、すなわち要約したデータが推定に必要な情報をすべて保っているときに限る。
+:::
+
+::: proof
+**Step 1（接ベクトルの対応）.** 【主張：$\dot p\defeq(\sum_{i}v^{i}\partial_{i}p(y;\theta))_{y}\in V_{m}$ について、$\sum_{i,j}g^{X}_{ij}v^{i}v^{j}=g^{(m)}_{p}(\dot p,\dot p)$、$\sum_{i,j}g^{T}_{ij}v^{i}v^{j}=g^{(n)}_{\kappa_{*}p}(\kappa_{*}\dot p,\kappa_{*}\dot p)$】$p_{T}>0$ は $\theta$ について $C^{\infty}$ 級で、有限の標本空間なので $T$ のモデルは正則である（\ref{stat:ig-regular-model} の後の例の 1）。$\sum_{y}p(y;\theta)=1$ を微分して $\dot p\in V_{m}$ である。$v\ell=\sum_{i}v^{i}\partial_{i}p/p$ なので $E_{\theta}[(v\ell)^{2}]=\sum_{y}\dot p_{y}^{2}/p_{y}$ である。$T$ についても同じで、$\sum_{i}v^{i}\partial_{i}p_{T}(x;\theta)=\sum_{y\in\kappa^{-1}(x)}\dot p_{y}=(\kappa_{*}\dot p)_{x}$ である。
+
+**Step 2（1）.** Step 1 と \ref{stat:ig-fisher-monotone} から従う。
+
+**Step 3（等号の言い換え）.** 【主張：すべての $\theta$、$v$ で等号が成り立つことは、すべての $\theta$、$i$ で $\partial_{i}\ell(y;\theta)=\partial_{i}\ell_{T}(\kappa(y);\theta)$（$y\in[m]$）となることと同値。$\ell_{T}\defeq\log p_{T}$】\ref{stat:ig-fisher-monotone} の等号条件から、$v$ についての等号は $\dot p_{y}/p_{y}=\sum_{i}v^{i}\partial_{i}\ell(y;\theta)$ が各ファイバー $\kappa^{-1}(x)$ の上で一定であることと同値である。すべての $v$ についてこれが成り立つことは、各 $\partial_{i}\ell(\cdot;\theta)$ がファイバーの上で一定であることと同値である（$v=e_{i}$ をとればよく、逆は線形結合）。そのとき一定の値を $\lambda$ とすると $\partial_{i}p(y)=\lambda p(y)$（$y\in\kappa^{-1}(x)$）なので、足して $\partial_{i}p_{T}(x)=\lambda p_{T}(x)$、すなわち $\lambda=\partial_{i}\ell_{T}(x)$ である。逆に $\partial_{i}\ell(y)=\partial_{i}\ell_{T}(\kappa(y))$ ならファイバーの上で一定である。
+
+**Step 4（2）.** 【主張：Step 3 の条件は十分性と同値】$r(y;\theta)\defeq p(y;\theta)/p_{T}(\kappa(y);\theta)=P_{\theta}(X=y\mid T=\kappa(y))$ とおく。$\partial_{i}\log r(y;\theta)=\partial_{i}\ell(y;\theta)-\partial_{i}\ell_{T}(\kappa(y);\theta)$ なので、Step 3 の条件は、各 $y$ で $\theta\mapsto\log r(y;\theta)$ の勾配が $0$ であることと同値である。$\Theta$ は連結な開集合なので、これは各 $y$ で $r(y;\theta)$ が $\theta$ によらないことと同値である（勾配が $0$ の関数は連結な開集合の上で定数：$\Theta$ の中の折れ線に沿って平均値の定理を使えば各点の近傍で定数で、定数である点の集合は開かつ閉）。$P_{\theta}(T=t)>0$ はすべての $t$ で成り立つので、\ref{stat:sufficiency-discrete} から、これは $T$ が十分統計量であることと同値である。
+
+::: hypcheck
+- **$\Theta$ の連結性**：Step 4 で、勾配が $0$ から $r$ が定数であることを導くのに使った。$\Theta$ が二つの成分からなれば、成分ごとに条件付き分布が違っても情報行列は等しくなりうる。
+- **有限の標本空間**：Step 1 で正則性を、\ref{stat:ig-fisher-monotone} で有限和のコーシー–シュワルツを使った。一般の標本空間でも同じ主張は成り立つが、条件付き期待値を使う別の議論が要る（ここでは扱わない）。
+- **$p>0$**：Step 3 と Step 4 で $\ell$、$\ell_{T}$ を定義するのに使った。
+:::
+:::
+
+## マルコフ埋め込みとフィッシャー計量の不変性 {#stat:sec-igch-invariance}
+
+::: proposition フィッシャー計量のマルコフ不変性 {#stat:ig-fisher-markov-invariant keywords="every Markov embedding f : P_n -> P_m is an isometry for the Fisher metrics: f^* g^(m) = g^(n)" index="フィッシャー計量のマルコフ不変性|ふぃっしゃーけいりょうのまるこふふへんせい" refname="フィッシャー計量のマルコフ不変性"}
+マルコフ埋め込み $f\colon\mathcal P_{n}\to\mathcal P_{m}$ について $f^{*}g^{(m)}=g^{(n)}$ である。
+:::
+
+::: proof
+$p\in\mathcal P_{n}$、$v,w\in V_{n}$ について、$(df\,v)_{y}=q_{y}v_{\kappa(y)}$、$f(p)_{y}=q_{y}p_{\kappa(y)}$ なので
+$$
+g^{(m)}_{f(p)}(df\,v,df\,w)=\sum_{y=1}^{m}\frac{q_{y}^{2}v_{\kappa(y)}w_{\kappa(y)}}{q_{y}p_{\kappa(y)}}=\sum_{x=1}^{n}\frac{v_{x}w_{x}}{p_{x}}\sum_{y\in\kappa^{-1}(x)}q_{y}=g^{(n)}_{p}(v,w)
+$$
+である。
+:::
+
+これは \ref{stat:ig-fisher-monotone} の等号の場合でもある：$\kappa_{*}\circ df=\mathrm{id}$ で、$(df\,v)_{y}/f(p)_{y}=v_{\kappa(y)}/p_{\kappa(y)}$ はファイバーの上で一定である。
+
+::: theorem チェンツォフの定理 {#stat:ig-chentsov keywords="Chentsov's theorem (finite sample spaces): if h^(n) is a Riemannian metric on the open simplex P_n for each n >= 2 and f^* h^(m) = h^(n) for every Markov embedding f : P_n -> P_m, then there is a constant c > 0 with h^(n) = c g^(n) for all n" index="チェンツォフの定理|ちぇんつぉふのていり, ツェンツォフの定理|つぇんつぉふのていり, フィッシャー計量の一意性|ふぃっしゃーけいりょうのいちいせい" refname="チェンツォフの定理"}
+各 $n\ge2$ について $h^{(n)}$ を $\mathcal P_{n}$ のリーマン計量とし、すべてのマルコフ埋め込み $f\colon\mathcal P_{n}\to\mathcal P_{m}$（$m\ge n\ge2$）について $f^{*}h^{(m)}=h^{(n)}$ が成り立つとする。このとき定数 $c>0$ があって、すべての $n\ge2$ で $h^{(n)}=c\,g^{(n)}$ である。逆に、$c>0$ について $(c\,g^{(n)})_{n}$ はこの不変性をみたす。
+:::
+
+::: intuition
+確率分布の空間の計量に、「データを情報を失わずに分け直しても、分布どうしの近さは変わらない」ことを要請する。すると、計量は（全体の尺度を除いて）フィッシャー計量しかない。フィッシャー計量は、統計的に自然な唯一の計量である。
+:::
+
+::: proof
+**Step 1（中心での対称性）.** 【主張：$a_{n}>0$ があって $h^{(n)}_{c_{n}}(v,w)=a_{n}\sum_{x}v_{x}w_{x}$（$v,w\in V_{n}$）】$\sigma$ を $[n]$ の置換とし、置換によるマルコフ埋め込み $f_{\sigma}(p)_{y}=p_{\sigma(y)}$ を考える。$f_{\sigma}(c_{n})=c_{n}$ なので、不変性から $h^{(n)}_{c_{n}}(P_{\sigma}v,P_{\sigma}w)=h^{(n)}_{c_{n}}(v,w)$（$(P_{\sigma}v)_{y}\defeq v_{\sigma(y)}$）である。$u\in\mathbb{R}^{n}$ について $\Pi u\defeq u-\frac{\sum_{x}u_{x}}{n}(1,\dots,1)\in V_{n}$ とおき、$\mathbb{R}^{n}$ 上の対称双線形形式を $B(u,u')\defeq h^{(n)}_{c_{n}}(\Pi u,\Pi u')$ と定める。$\Pi$ は $P_{\sigma}$ と可換なので、$B(P_{\sigma}u,P_{\sigma}u')=B(u,u')$ である。標準基底 $e_{x}$ について、$x\ne y$、$x'\ne y'$ なら $\sigma(x')=x$、$\sigma(y')=y$ となる置換 $\sigma$ がある（$P_{\sigma}e_{x}=e_{x'}$ に注意）ので、$s\defeq B(e_{x},e_{x})$ と $t\defeq B(e_{x},e_{y})$（$x\ne y$）は $x,y$ によらない。よって双線形性から
+$$
+B(u,u')=(s-t)\sum_{x}u_{x}u'_{x}+t\Bigl(\sum_{x}u_{x}\Bigr)\Bigl(\sum_{x}u'_{x}\Bigr)
+$$
+である。$v,w\in V_{n}$ なら $\Pi v=v$、$\Pi w=w$ なので $h^{(n)}_{c_{n}}(v,w)=B(v,w)=(s-t)\sum_{x}v_{x}w_{x}$ となる。$a_{n}\defeq s-t$ とおくと、$v=e_{1}-e_{2}$ で $2a_{n}=h^{(n)}_{c_{n}}(v,v)>0$ である。
+
+**Step 2（中心どうしの比較）.** 【主張：$a_{n}/n$ は $n\ge2$ によらない】$n\ge2$、$k\ge1$ について、$\kappa\colon[nk]\to[n]$ を $\kappa(y)\defeq\lceil y/k\rceil$、$q_{y}\defeq1/k$ とするマルコフ埋め込み $f\colon\mathcal P_{n}\to\mathcal P_{nk}$ をとる。$f(c_{n})_{y}=\frac1k\cdot\frac1n=c_{nk,y}$ なので $f(c_{n})=c_{nk}$ で、不変性と Step 1 から
+$$
+a_{n}\sum_{x}v_{x}w_{x}=h^{(nk)}_{c_{nk}}(df\,v,df\,w)=a_{nk}\sum_{y=1}^{nk}\frac{v_{\kappa(y)}w_{\kappa(y)}}{k^{2}}=\frac{a_{nk}}{k}\sum_{x}v_{x}w_{x}
+$$
+である。$v=w=e_{1}-e_{2}$ とおいて $a_{n}=a_{nk}/k$、すなわち $a_{n}/n=a_{nk}/(nk)$ を得る。$n,n'\ge2$ について、これを $(n,k)=(n,n')$ と $(n',n)$ に使えば $a_{n}/n=a_{nn'}/(nn')=a_{n'}/n'$ である。この共通の値を $c>0$ とおくと、$h^{(n)}_{c_{n}}(v,w)=cn\sum_{x}v_{x}w_{x}=c\,g^{(n)}_{c_{n}}(v,w)$ となる。
+
+**Step 3（有理点）.** 【主張：成分がすべて有理数の $p\in\mathcal P_{n}$ で $h^{(n)}_{p}=c\,g^{(n)}_{p}$】正の整数 $k_{x}$ と $N\defeq\sum_{x}k_{x}$ で $p_{x}=k_{x}/N$ と書く（$N\ge n\ge2$）。全射 $\kappa\colon[N]\to[n]$ を $\abs{\kappa^{-1}(x)}=k_{x}$ となるように（たとえば番号の小さい順に区切って）とり、$q_{y}\defeq1/k_{\kappa(y)}$ とする。このマルコフ埋め込み $f$ について $f(p)_{y}=\frac{1}{k_{\kappa(y)}}\cdot\frac{k_{\kappa(y)}}{N}=\frac1N$ なので $f(p)=c_{N}$ で、不変性と Step 2 から
+$$
+h^{(n)}_{p}(v,w)=h^{(N)}_{c_{N}}(df\,v,df\,w)=cN\sum_{y=1}^{N}\frac{v_{\kappa(y)}w_{\kappa(y)}}{k_{\kappa(y)}^{2}}=cN\sum_{x=1}^{n}\frac{v_{x}w_{x}}{k_{x}}=c\sum_{x=1}^{n}\frac{v_{x}w_{x}}{p_{x}}
+$$
+である。
+
+**Step 4（連続性による拡張）.** 座標 $(p_{1},\dots,p_{n-1})$ での $h^{(n)}$ と $c\,g^{(n)}$ の成分は、どちらも座標の連続関数である（リーマン計量の成分は滑らか）。成分がすべて有理数の点は $\mathcal P_{n}$ で稠密である（$p\in\mathcal P_{n}$ の座標 $p_{1},\dots,p_{n-1}$ を、小数第 $N$ 位で切り捨てた有理数で近似すると、十分大きい $N$ で $p_{n}$ に対応する値も正のままである）。Step 3 から両者の成分は稠密な集合の上で一致するので、すべての点で一致する。最後の主張（逆）は \ref{stat:ig-fisher-markov-invariant} である。
+
+::: hypcheck
+- **すべてのマルコフ埋め込みでの不変性**：Step 1 では置換だけを、Step 2・Step 3 では値を分ける埋め込みを使った。置換だけの不変性では足りない：たとえば $h^{(n)}_{p}(v,w)\defeq\sum_{x}v_{x}w_{x}$（ユークリッド計量）は置換で不変だが、フィッシャー計量の定数倍ではない（中心から離れた点で比が変わる）。
+- **すべての $n$ を同時に扱うこと**：Step 2 で、異なる $n$ の中心を埋め込みで結び、定数 $c$ が $n$ によらないことを示した。一つの $n$ だけでは、$\mathcal P_{n}$ の中心以外の点に情報を運べない（中心以外の有理点は大きな単体の中心に移して扱った）。
+- **連続性**：Step 4 で使った。計量の成分が連続でない「計量」を許すと、有理点以外での値は決まらない。
+- **$n\ge2$**：Step 1 で $e_{1}-e_{2}\in V_{n}$ に使った。$n=1$ の単体は 1 点で、計量は意味をもたない。
+:::
+:::
+
+::: example 置換だけで不変な計量
+$\mathcal P_{3}$ の上で $h_{p}(v,w)\defeq\sum_{x}v_{x}w_{x}/p_{x}^{2}$ を考えると、これは置換で不変なリーマン計量である。しかし $\mathcal P_{2}\to\mathcal P_{3}$ のマルコフ埋め込み $f(p)=(p_{1},\frac12p_{2},\frac12p_{2})$ で引き戻すと $(f^{*}h)_{p}(v,v)=\frac{v_{1}^{2}}{p_{1}^{2}}+2\cdot\frac{v_{2}^{2}/4}{p_{2}^{2}/4}$ で、$\mathcal P_{2}$ の同じ形の計量 $\frac{v_{1}^{2}}{p_{1}^{2}}+\frac{v_{2}^{2}}{p_{2}^{2}}$ とは一致しない。値を分けると「近さ」が変わってしまうので、この族は統計的に自然な計量ではない。
+:::
+
+## 一般化 {#stat:sec-igch-generalizations}
+
+::: fact チェンツォフの定理の一般化 {#stat:ig-chentsov-generalizations keywords="Campbell 1986: extension to the positive cone (finite measures); Ay-Jost-Le-Schwachhofer 2017: Fisher metric and Amari-Chentsov tensor characterized by invariance under sufficient statistics for general sample spaces; Bauer-Bruveris-Michor 2016: uniqueness of the Fisher-Rao metric on smooth densities of a compact manifold of dimension >= 2 under diffeomorphism invariance" index="チェンツォフの定理の一般化|ちぇんつぉふのていりのいっぱんか, アマリ–チェンツォフ・テンソル|あまりちぇんつぉふてんそる"}
+次の一般化が知られている（ここでは証明しない）。
+1. 単体を、正の成分をもつ有限測度の錐 $\{p\in\mathbb{R}^{n}:p_{x}>0\}$ に広げても、マルコフ写像で不変な計量は具体的な形に決まる（Campbell 1986、上の書誌。要旨で確認）。
+2. 一般の標本空間の統計モデルについても、十分統計量による変換で不変な 2 次の対称テンソルはフィッシャー計量の定数倍であり、不変な 3 次の対称テンソルは次ページの 3 次のテンソル（アマリ–チェンツォフ・テンソル）の定数倍である（N. Ay, J. Jost, H. V. Lê, L. Schwachhöfer, Information Geometry, Ergebnisse der Mathematik und ihrer Grenzgebiete 3. Folge 64, Springer, 2017。書誌は Springer の書籍ページ、内容は出版社の紹介と zbMATH の書評 Zbl 1383.53002 の要約による。2026-12-24 確認）。
+3. 境界のない次元 $2$ 以上のコンパクト多様体の上の滑らかな正の確率密度の空間では、微分同相群の作用で不変な（弱い）リーマン計量はフィッシャー–ラオ計量の定数倍である（M. Bauer, M. Bruveris, P. W. Michor, Uniqueness of the Fisher–Rao metric on the space of smooth densities, Bulletin of the London Mathematical Society 48 (2016) 499–506、arXiv:1411.5577。書誌と主張は arXiv の要旨と著者の講演資料で確認、2026-12-24）。
+:::
+
+## 問題 {#stat:sec-igch-problems}
+
+::: problem {#stat:prob-igch-two-point}
+$\mathcal P_{2}$ を $p=(t,1-t)$（$0<t<1$）でパラメータづける。チェンツォフの定理の仮定をみたす族の $h^{(2)}$ は、この座標で $c\,\frac{dt^{2}}{t(1-t)}$ であることを確かめ、$t=\sin^{2}(\phi/2)$（$0<\phi<\pi$）と取り替えると $c\,d\phi^{2}$ になることを示せ。
+:::
+
+::: solution
+$v=\dot p=(\dot t,-\dot t)$ なので $g^{(2)}_{p}(v,v)=\dot t^{2}(\frac1t+\frac1{1-t})=\frac{\dot t^{2}}{t(1-t)}$ で、定理から $h^{(2)}=c\,g^{(2)}$ である。$t=\sin^{2}(\phi/2)$ なら $dt=\sin(\phi/2)\cos(\phi/2)\,d\phi=\frac12\sin\phi\,d\phi$、$t(1-t)=\sin^{2}(\phi/2)\cos^{2}(\phi/2)=\frac14\sin^{2}\phi$ なので、$\frac{dt^{2}}{t(1-t)}=\frac{\frac14\sin^{2}\phi\,d\phi^{2}}{\frac14\sin^{2}\phi}=d\phi^{2}$ である（\ref{stat:ig-reparametrization} の変換則）。よって $h^{(2)}=c\,d\phi^{2}$ で、$\mathcal P_{2}$ は長さ $\sqrt c\,\pi$ の開いた線分と等長である。
+:::
+
+::: problem {#stat:prob-igch-coarse}
+$\kappa\colon[3]\to[2]$ を $\kappa(1)=1$、$\kappa(2)=\kappa(3)=2$ とする。$p=(\frac12,\frac14,\frac14)$、$v=(0,1,-1)$ について \ref{stat:ig-fisher-monotone} の両辺を計算し、等号が成り立たない理由を等号条件で説明せよ。
+:::
+
+::: solution
+$g^{(3)}_{p}(v,v)=0+\frac{1}{1/4}+\frac{1}{1/4}=8$、$\kappa_{*}v=(0,0)$ なので左辺は $0$ である。$v_{2}/p_{2}=4$、$v_{3}/p_{3}=-4$ はファイバー $\{2,3\}$ の上で一定でないので、等号は成り立たない。$v$ は $\{2,3\}$ の中での比率だけを変える向きで、それは値 $2,3$ をまとめると見えなくなる。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** チェンツォフの定理の証明では、計量の滑らかさのうち連続性だけを使った（Step 4）。正定値性は Step 1 で $a_{n}>0$ を導くのにだけ使い、半正定値の不変な形式についても同じ議論で $h^{(n)}=c\,g^{(n)}$（$c\ge0$）が得られる。マルコフ埋め込みのうち、実際に使ったのは置換と、重みが均等な分割（$q_{y}=1/k_{\kappa(y)}$）だけである。
+
+**変形と一般化.** 上の事実のほか、統計量による情報の減少（\ref{stat:ig-fisher-sufficiency}）は、一般の標本空間でも十分統計量の特徴づけとして成り立つ。
+
+**高い視点から.** チェンツォフの定理は、「物差しは測る対象の変換と両立しなければならない」という要請から物差しを決める、不変性による特徴づけの典型である。ユークリッド空間の計量が回転と平行移動で不変なものとして（定数倍を除き）決まるのと同じように、確率分布の空間の計量は、情報を失わない書き換え（マルコフ埋め込み）で不変なものとして決まる。比喩でいえば、ある量を「1 ミリリットルの水」と測っても「十滴に分けた水」と測っても同じ量と認める物差しは、フィッシャー計量しかない。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

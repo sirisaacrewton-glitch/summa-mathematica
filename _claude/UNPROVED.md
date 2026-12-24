@@ -192,7 +192,7 @@
 | FI2 | L85 同 | リースの合成公式 $|x|^{\alpha-n}*|x|^{\beta-n}=\frac{\gamma(\alpha)\gamma(\beta)}{\gamma(\alpha+\beta)}|x|^{\alpha+\beta-n}$ | B | 乗数（four:fi-riesz の計算）、1–2p | 正しい（規格化を確かめた） **済（2026-12-22、four:fi-riesz-composition）** |
 | FI3 | L199 ソボレフの補足 | 切り詰めて弱型を足せば $p=1$ の強型も復元できる（マジヤの切り詰め） | B | four:fi-hls、2p | 正しい **済（2026-12-22、four:fi-sobolev-truncation）** |
 | FI4 | L203 同 | $\log\log(1+\frac1{|x|})\in W^{1,n}$ だが非有界。$\exp(c|u|^{n/(n-1)})$ の局所可積分性（トルディンガー、モーザー） | B | 例は 0.5p、トルディンガーは 3p（最良定数のモーザーは C） | 正しい **一部（2026-12-22、log log の例は four:fi-loglog で証明。トルディンガーは未証明）** |
-| FI5 | L206 同 | 等周不等式と $p=1$ のソボレフ不等式の同値と最良定数（フェデラー–フレミング、マジヤ） | C | 余面積公式 | 正しい |
+| FI5 | L206 同 | 等周不等式と $p=1$ のソボレフ不等式の同値と最良定数（フェデラー–フレミング、マジヤ） | C | 余面積公式 | 正しい**済（2026-12-24、meas:isoperimetric-sobolev-equivalence, meas:isoperimetric-perimeter）** |
 | FI6 | L292 ベッセル・ポテンシャルの補足 | $L^{k,p}=W^{k,p}$（$1<p<\infty$） | B | four:ml-mihlin、four:fi-bessel-space、2p | 正しい **済（2026-12-22、L^{k,p}=W^{k,p}）** |
 | FI7 | L264 同 | $G_s$ の原点近くと無限遠での振る舞い | B | 従属公式、2p | 正しい **済（2026-12-22、four:fi-bessel-asymptotics）** |
 | FI8 | L300 同 | $[L^{s_0,p},L^{s_1,p}]_\theta=L^{s_\theta,p}$（カルデロン） | B | IP6、ミフリン、3p | 正しい **済（2026-12-22、four:cb-bessel-interpolation）** |
@@ -343,7 +343,7 @@
 | HK3 | 11 L181 補足 | 連結なら $K_t(x,y)>0$（強最大値原理） | B | 放物型の強最大値原理、2–3p | 正しい **済（2026-12-22、gl:heat-kernel-strict-positivity）** |
 | HK4 | 11 L181 同 | 確率の保存の破れ（$\int K_t<1$） | C | — | 正しい |
 | HA1 | 12-heat-asymptotics L95 補足 | 熱方程式によるホッジの定理の証明（ミルグラム–ローゼンブルーム） | C／D | 人名の帰属は正しい | 正しい |
-| HA2 | 12 L97 同 | 調和写像の熱流（イールズ–サンプソン）、リッチ流 | C | — | 正しい |
+| HA2 | 12 L97 同 | 調和写像の熱流（イールズ–サンプソン）、リッチ流 | C | — | 正しい一部（2026-12-24：主張とエネルギーの減少は riem:eells-sampson、存在・収束とリッチ流は残る） |
 | HA3 | 12 L139 補足 | セルバーグのトレース公式、ゼータ関数、解析的捩率 | C | — | 正しい |
 | HA4 | 12 L146–155 `::: fact` gl:heat-asymptotic-expansion | ミナクシサンドラム–プレイエルの展開 $\operatorname{tr}K_t(x,x)\sim(4\pi t)^{-n/2}\sum t^i\operatorname{tr}a_i$、$a_1=\tau/6$ | C | パラメトリクス構成、10p 程度 | 正しい。定理の証明では使われず、補足と例だけが依存 |
 | HA5 | 12 L159 例（剰余は省く） | $S^2$ で $Z(t)=\frac1t+\frac13+O(t)$（オイラー–マクローリン） | **A1** | 例の結論が剰余の評価に依存。オイラー–マクローリンの剰余、0.5p | 正しい（式を確かめた）。**済（2026-11-13、gl:sphere-heat-trace）** |
@@ -500,7 +500,7 @@
 | SM2 | 11 | 向き付け不可能なら mod 2 | C | **済（2026-12-22、at:local-homology-coefficients, at:nonorientable-top-homology, at:nonorientable-torsion, a）** |
 | SM3 | 11 | π_n(S^n)≅Z | C | **済（2026-12-22、既に参照あり（以前の作業） への参照）** |
 | SM4 | 11 | ホップ写像・π3(S2) | C | **済（2026-12-22、既に参照あり（以前の作業） への参照）** |
-| SM5 | 11 | ポントリャーギン–トム | C |  |
+| SM5 | 11 | ポントリャーギン–トム | C | **済（2026-12-24、at:cob-pontryagin-thom）** |
 | SM6 | 11 |  | D | |
 | SM7 | 11 | n=1 の箱の移動 | B | **済（2026-12-22、at:box-moving-one）** |
 | AX1 | 12 | 一般ホモロジー理論の例 | C |  |
@@ -875,7 +875,7 @@
 | TC7 | 01 | 剰余の計算時間 | **A** | **済（2026-11-18）** |
 | NP1 | 02 | P 対 NP | D |  |
 | NP2 | 02 | NP=coNP | D |  |
-| NP3 | 02 | ラドナー（15 で証明）/ NP4 C ベイカー–ギル–ソロヴェイ（証明済み）/ NP5 C フェイギン | C | **済（2026-12-22、comp:ladner, comp:bgs-equal, comp:bgs-separate への参照）** |
+| NP3 | 02 | ラドナー（15 で証明）/ NP4 C ベイカー–ギル–ソロヴェイ（証明済み）/ NP5 C フェイギン | C | **済（2026-12-22、comp:ladner, comp:bgs-equal, comp:bgs-separate への参照）** フェイギン（NP5）は 2026-12-24 に model:fagin で証明。 |
 | NP6 | 02 | 2SAT の (⇒) | B | **済（2026-11-18）** |
 | NP7 | 02 | CNF の指数的な長さ | B | **済（2026-11-18）** |
 | NPC1 | 03 | 3COLOR は NP 完全 | B | **済（2026-12-22、comp:or-gadget, comp:3color-complete）** |
@@ -888,7 +888,7 @@
 | SP6 | 04 | 時間階層（06 で証明）/ SP7 C 交互ゲームの PSPACE 完全性 | C | **済（2026-12-22、comp:time-hierarchy への参照）** |
 | LG1 | 05 | 2SAT の含意グラフの (⇒) | **A** | **済（2026-11-18）** |
 | LG2 | 05 | NSPACE=coNSPACE の要点 | B | **済（2026-11-18）** |
-| LG3 | 05 | クロダ・ラインゴールド・イマーマン–ヴァルディ | C |  |
+| LG3 | 05 | クロダ・ラインゴールド・イマーマン–ヴァルディ | C | 一部（2026-12-24、イマーマン–ヴァルディは model:immerman-vardi で証明。NL=FO(TC) は model:fmt-tc-nl で事実として記載。クロダ・ラインゴールドは未） |
 | LG4 | 05 | L=NL・NL=P は未解決 | D |  |
 | HI1 | 06 | 時間階層定理の単一テープ実装 | **A** | **済（2026-11-18）** |
 | HI2 | 06 | PH⊆PSPACE | B | **済（2026-11-18）** |
@@ -1697,7 +1697,7 @@
 | OQ15 | 07-infinite-loop | 事実 (P)：実現と有限積の交換（$\mathbf{CGHaus}$）。分類空間の基本性質 1・2・3・4 が依存（命題の文の中で「認める」と明示） | C | 残（命題の仮定として明示済み。証明するなら別ページ） |
 | OQ16 | 07-infinite-loop | 注意 1：対称モノイダル圏の分類空間は $E_{\infty}$ 空間 | C | 残 |
 | OQ17 | 07-infinite-loop | 注意 2：群完備化定理（McDuff–Segal 1976） | C | 残 |
-| OQ18 | 07-infinite-loop | 注意 3・5：セガールの定理（1974）、キレンの代数的 $K$ 理論、$K_{1}(R)=GL(R)^{\mathrm{ab}}$ | C | 残 |
+| OQ18 | 07-infinite-loop | 注意 3・5：セガールの定理（1974）、キレンの代数的 $K$ 理論、$K_{1}(R)=GL(R)^{\mathrm{ab}}$ | C |一部（2026-12-24：$K_{1}=GL^{ab}$ は ha:kt-k1, ha:kt-whitehead-lemma。セガール・キレンは残る） |
 | OQ19 | 07-infinite-loop | 注意 4：バラット–プリディ–キレンの定理 | C | 残 |
 | OQ20 | 07-infinite-loop | hypcheck：組紐モノイダル圏からは一般に 2 重ループ空間までしか得られない | C | 残 |
 | OQ21 | 07-infinite-loop | 補足：有限表示の可換モノイドの群完備化は同じ表示のアーベル群 | B | 済（2026-12-05。普遍性による理由を書いた） |

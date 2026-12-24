@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LWE 問題 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/01-computing/05-lattice-cryptography/04-lwe.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# LWE 問題 {#acs:page-lwe keywords="learning with errors LWE (Regev 2005), LWE distribution A_{s,chi} on Z_q^n x Z_q, search LWE and decision LWE, rounded Gaussian error Psi-bar_alpha, matrix form (A, A s + e), random self-reduction s -> s + t, coordinate test (a + r e_i, b + r k) for prime q, search to decision reduction for prime q = poly(n) with Hoeffding estimates, uniqueness of the secret, decision from search when the error is bounded, LWE as bounded distance decoding in Lambda_q(A^T), Regev's quantum reduction from GapSVP and SIVP within O~(n/alpha) for alpha q > 2 sqrt n, Peikert 2009 and Brakerski-Langlois-Peikert-Regev-Stehle 2013 classical reductions"}
+
+SIS（\ref{acs:page-sis}）と並ぶ格子暗号のもう一つの柱が、O. Regev（2005）の **LWE 問題**（誤りのある学習）である。秘密のベクトル $s$ との内積に小さな誤りを加えた値 $\langle a,s\rangle+e$ をたくさん見せられても、$s$ を求めることは難しい、というのが LWE の仮定である。誤りがなければ連立一次方程式で $s$ が求まるので、小さな誤りが問題を根本から難しくしている。
+
+このページでは LWE を定義し、法 $q$ が多項式の大きさの素数のとき、「$s$ を求める問題」（探索版）と「LWE の標本を一様な乱数と見分ける問題」（決定版）が同値であることを完全に証明する。暗号の安全性の証明には決定版が便利で、困難性の根拠（格子問題からの帰着）は探索版について述べられることが多いので、この同値は理論の要である。Regev の量子的な帰着と、その後の古典的な帰着は、主張と出典を述べる。
+
+## 記法と定義の確認 {#acs:sec-lwe-notation}
+
+::: notation
+- $q\ge2$ は整数、$\mathbb{Z}_{q}=\mathbb{Z}/q\mathbb{Z}$、$|r|_{q}$ は $r\in\mathbb{Z}_{q}$ の代表の絶対値の最小（\ref{acs:sec-sis-notation}）。ベクトル $v\in\mathbb{Z}_{q}^{m}$ について $\lVert v\rVert_{q,\infty}\defeq\max_{j}|v_{j}|_{q}$ とおく。$e_{i}$ は第 $i$ 単位ベクトルである。
+- $\chi$ は $\mathbb{Z}_{q}$ 上の確率分布（**誤りの分布**）とする。$\Lambda_{q}(\cdot)$ の定義は \ref{acs:q-ary-lattices}。
+- ヘフディングの不等式（標本平均の形）は \ref{prb:hoeffding-sample-mean}。判別者の優位は \ref{acs:dlp-cdh-ddh} の DDH と同じ形で定める。確率的なアルゴリズムの約束は \ref{acs:sec-sis-notation} と同じである。
+- 体系は $\ZF$。選択公理は使わない。
+:::
+
+## LWE 問題 {#acs:sec-lwe-problem}
+
+::: definition LWE 分布と LWE 問題 {#acs:lwe-problem keywords="LWE distribution A_{s,chi}: a uniform in Z_q^n, e from chi, output (a, <a,s> + e); uniform distribution U on Z_q^n x Z_q; search LWE: recover s from m samples; decision LWE: distinguish m samples of A_{s,chi} for uniform s from m samples of U, advantage |Pr[D(A_s^m) = 1] - Pr[D(U^m) = 1]|; matrix form (A, A s + e)" index="LWE 問題|えるだぶりゅーいーもんだい, 誤りのある学習|あやまりのあるがくしゅう, LWE 分布|えるだぶりゅーいーぶんぷ, 探索 LWE|たんさくえるだぶりゅーいー, 決定 LWE|けっていえるだぶりゅーいー" refname="LWE 問題"}
+$s\in\mathbb{Z}_{q}^{n}$ について、$a\in\mathbb{Z}_{q}^{n}$ を一様に、$e\in\mathbb{Z}_{q}$ を $\chi$ に従って独立に選び、$(a,\langle a,s\rangle+e)\in\mathbb{Z}_{q}^{n}\times\mathbb{Z}_{q}$ を出力する分布を **LWE 分布** $A_{s,\chi}$ という。$\mathbb{Z}_{q}^{n}\times\mathbb{Z}_{q}$ 上の一様分布を $U$ と書く。
+1. **探索 LWE** $\mathrm{LWE}_{n,q,\chi,m}$：$A_{s,\chi}$ からの独立な $m$ 個の標本が与えられたとき、$s$ を求める。
+2. **決定 LWE** $\mathrm{DLWE}_{n,q,\chi,m}$：$s\in\mathbb{Z}_{q}^{n}$ を一様に選んだときの $A_{s,\chi}$ からの独立な $m$ 個の標本と、$U$ からの独立な $m$ 個の標本を見分ける。$0$ か $1$ を出力する手続き $D$ の**優位**を
+$$
+\mathrm{Adv}(D)\defeq\Bigl|\Pr_{s,\,A_{s,\chi}^{m}}[D=1]-\Pr_{U^{m}}[D=1]\Bigr|
+$$
+と定める（確率は $s$、標本、$D$ の乱数についてとる）。
+:::
+
+$m$ 個の標本 $(a_{j},b_{j})$ を、$a_{j}$ を行とする行列 $A\in\mathbb{Z}_{q}^{m\times n}$ とベクトル $b\in\mathbb{Z}_{q}^{m}$ にまとめると、LWE の標本は $b=As+e$（$e$ は成分が独立に $\chi$ に従うベクトル）と書ける。
+
+::: intuition
+秘密の $s$ について「$a$ との内積はだいたい $b$ である」という、少しずつ間違った一次方程式をたくさん与える。探索版は秘密を当てる問題、決定版はそもそも方程式に秘密が隠れているのか、まったくの乱数なのかを見分ける問題である。誤りがゼロならガウスの消去法で解けるが、誤りがあると消去法の途中で誤りが足し合わされて増幅し、役に立たなくなる。
+:::
+
+::: example 誤りの分布の例 {#acs:ex-lwe-errors keywords="rounded Gaussian Psi-bar_alpha: sample x from the normal distribution with standard deviation alpha/sqrt(2 pi), output round(q x) mod q (Regev); bounded symmetric errors; LPN is the case q = 2"}
+Regev の論文では、平均 $0$、標準偏差 $\alpha/\sqrt{2\pi}$ の正規分布から $x$ を選び、$\lfloor qx\rceil\bmod q$ を出力する分布 $\bar\Psi_{\alpha}$（丸めたガウス分布。原論文では $\mathbb{R}/\mathbb{Z}$ 上の周期化した正規分布 $\Psi_{\alpha}$ を $q$ 倍して丸めたものとして定義される）を使う。誤りの大きさはおよそ $\alpha q$ である。$D_{\mathbb{Z},s}$（\ref{acs:discrete-gaussian}）を法 $q$ で考えたものや、$\{-B,\dots,B\}$ 上の一様分布もよく使われる。$q=2$ で $\chi$ を「確率 $1-\tau$ で $0$、$\tau$ で $1$」とした場合が、雑音のあるパリティの学習（LPN）である。
+:::
+
+## 二つの変換 {#acs:sec-lwe-transforms}
+
+::: lemma LWE 標本の変換 {#acs:lwe-transforms keywords="shift (a, b) -> (a, b + <a,t>) maps A_{s,chi} to A_{s+t,chi} and U to U; for prime q, the coordinate test (a, b) -> (a + r e_i, b + r k) with fresh uniform r maps A_{s,chi} to itself if k = s_i, to U if k != s_i, and U to U" index="LWE の自己帰着|えるだぶりゅーいーのじこきちゃく"}
+$s\in\mathbb{Z}_{q}^{n}$ とする。
+1. （ずらし）$t\in\mathbb{Z}_{q}^{n}$ について、写像 $(a,b)\mapsto(a,b+\langle a,t\rangle)$ は $A_{s,\chi}$ を $A_{s+t,\chi}$ に、$U$ を $U$ に移す。
+2. （座標の試験）$q$ が素数で、$i\in\{1,\dots,n\}$、$k\in\mathbb{Z}_{q}$ とする。$r\in\mathbb{Z}_{q}$ を一様に（標本と独立に）選んで $(a,b)\mapsto(a+re_{i},\,b+rk)$ とする変換は、$k=s_{i}$ なら $A_{s,\chi}$ を $A_{s,\chi}$ に、$k\ne s_{i}$ なら $A_{s,\chi}$ を $U$ に移し、どちらの場合も $U$ を $U$ に移す。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：内積の線形性】 $(a,\langle a,s\rangle+e)$ は $(a,\langle a,s+t\rangle+e)$ に移り、$a,e$ の分布は変わらないので $A_{s+t,\chi}$ に従う。$(a,b)$ が一様なら、$a$ を固定するごとに $b\mapsto b+\langle a,t\rangle$ は $\mathbb{Z}_{q}$ の全単射なので、像も一様である。
+
+**Step 2（$a'$ の独立性）.** 【主張：$a'\defeq a+re_{i}$ は一様で $r$ と独立】 $a$ は一様で $r$ と独立なので、$r$ を固定するごとに $a\mapsto a+re_{i}$ は全単射で、$a'$ の条件つき分布は一様である。条件つき分布が $r$ によらないので、$a'$ は一様で $r$ と独立である。
+
+**Step 3（LWE の標本の像）.** 【主張：$k=s_{i}$ なら $A_{s,\chi}$、$k\ne s_{i}$ なら $U$】 $b+rk=\langle a,s\rangle+e+rk=\langle a',s\rangle+e+r(k-s_{i})$ である。$k=s_{i}$ なら $(a',\langle a',s\rangle+e)$ で、Step 2 と $e$ の独立性から $A_{s,\chi}$ に従う。$k\ne s_{i}$ なら、$q$ は素数なので $k-s_{i}$ は可逆で、$r(k-s_{i})$ は一様である。Step 2 から $r$ は $(a',e)$ と独立なので（$e$ は $a,r$ と独立）、$a'$ と $e$ を固定するごとに $b'\defeq\langle a',s\rangle+e+r(k-s_{i})$ は一様であり、$(a',b')$ は $U$ に従う。
+
+**Step 4（一様な標本の像）.** 【主張：$U$ は $U$ に移る】 $(a,b)$ が一様なら、$r$ を固定するごとに $(a,b)\mapsto(a+re_{i},b+rk)$ は $\mathbb{Z}_{q}^{n}\times\mathbb{Z}_{q}$ の全単射なので、像は一様である。
+:::
+
+## 探索版と決定版の同値 {#acs:sec-lwe-search-decision}
+
+::: theorem 決定 LWE から探索 LWE へ {#acs:lwe-search-to-decision keywords="Regev's search-to-decision reduction: for prime q <= poly(n), a distinguisher D with advantage eps using m samples yields an algorithm that recovers any secret s with probability 1 - delta from n q N m samples, N = ceil(8 ln(2(nq+1)/delta)/eps^2), calling D (nq + 1) N times; random self-reduction makes the acceptance probability exactly p_1 or p_0" index="探索版と決定版の同値（LWE）|たんさくばんとけっていばんのどうちえるだぶりゅーいー" refname="決定 LWE から探索 LWE への帰着"}
+$q$ を素数、$\chi$ を $\mathbb{Z}_{q}$ 上の任意の分布とし、$D$ を $\mathrm{DLWE}_{n,q,\chi,m}$ の判別者で $\mathrm{Adv}(D)\ge\varepsilon>0$ とする。$0<\delta<1$ について $N\defeq\lceil8\ln(2(nq+1)/\delta)/\varepsilon^{2}\rceil$ とおく。このとき次の手続き $W$ は、**どの** $s\in\mathbb{Z}_{q}^{n}$ についても、$A_{s,\chi}$ からの $nqNm$ 個の標本を使い、確率 $1-\delta$ 以上で $s$ を出力する。$W$ は $D$ を $(nq+1)N$ 回呼び、それ以外の手間は $nqNm$ 回の標本の変換と、$\mathbb{Z}_{q}$ の乱数の生成である。とくに $q\le\mathrm{poly}(n)$、$1/\varepsilon\le\mathrm{poly}(n)$ なら、$W$ は多項式時間である。
+
+$W$ の手順：
+1. （基準の推定）一様分布 $U$ から $m$ 個の標本を自分で作って $D$ に渡すことを独立に $N$ 回行い、$D=1$ の割合を $\hat p_{0}$ とする。
+2. 各 $i=1,\dots,n$ と各 $k\in\mathbb{Z}_{q}$ について、次を独立に $N$ 回行い、$D=1$ の割合を $\hat p_{i,k}$ とする：新しい $m$ 個の標本に \ref{acs:lwe-transforms.2} の変換（$i,k$、標本ごとに新しい $r$）を施し、さらに一様に選んだ $t\in\mathbb{Z}_{q}^{n}$（$m$ 個に共通）で \ref{acs:lwe-transforms.1} のずらしを施して、$D$ に渡す。
+3. 各 $i$ について $|\hat p_{i,k}-\hat p_{0}|>\varepsilon/2$ となる $k$ を $\hat s_{i}$ とし（ちょうど一つでなければ失敗とする）、$\hat s=(\hat s_{1},\dots,\hat s_{n})$ を出力する。
+:::
+
+::: intuition
+秘密の第 $i$ 座標が $k$ かどうかを試すには、標本に細工をして「$k$ が正しければ LWE の標本のまま、誤っていれば一様な乱数になる」ようにすればよい。決定版の判別者は二つを見分けられるので、正誤がわかる。$q$ が多項式の大きさなら、各座標の候補をすべて試せる。さらに秘密をランダムにずらしておくと、判別者が苦手な秘密に当たる心配がなくなる。
+:::
+
+::: proof
+$p_{1}\defeq\Pr_{s',\,A_{s',\chi}^{m}}[D=1]$（$s'$ は一様）、$p_{0}\defeq\Pr_{U^{m}}[D=1]$ とおくと、仮定から $|p_{1}-p_{0}|\ge\varepsilon$ である。
+
+**Step 1（一回の試行の分布）.** 【主張：手順 2 の一回の試行で $D=1$ となる確率は、$k=s_{i}$ なら $p_{1}$、$k\ne s_{i}$ なら $p_{0}$】 標本は独立で、各標本に独立な $r$ を使うので、\ref{acs:lwe-transforms.2} から、変換後の $m$ 個は $k=s_{i}$ なら $A_{s,\chi}$ からの独立な標本、$k\ne s_{i}$ なら $U$ からの独立な標本である。前者に共通の $t$ でずらすと \ref{acs:lwe-transforms.1} から $A_{s+t,\chi}$ からの独立な $m$ 個になり、$t$ が一様なので $s+t$ は一様である。よって $D$ が受け取るものは $p_{1}$ の定義の分布とちょうど同じである。後者はずらしても $U$ からの独立な $m$ 個のままである。
+
+**Step 2（推定の精度）.** 【主張：確率 $1-\delta$ 以上で、$nq+1$ 個の推定値がすべて真の値との差 $\varepsilon/4$ 未満】 各推定値は、$D$ の出力（$[0,1]$ に値をとる）の $N$ 回の独立な試行の平均である（試行ごとに新しい標本と乱数を使うので独立）。\ref{prb:hoeffding-sample-mean} から、一つの推定値が真の値から $\varepsilon/4$ 以上ずれる確率は $2\exp(-2N(\varepsilon/4)^{2})=2\exp(-N\varepsilon^{2}/8)\le\delta/(nq+1)$ 以下である（$N$ の選び方）。$nq+1$ 個について足せばよい。
+
+**Step 3（判定の正しさ）.** 【主張：Step 2 の事象のもとで、$|\hat p_{i,k}-\hat p_{0}|>\varepsilon/2$ となるのは $k=s_{i}$ のときに限る】 $k=s_{i}$ なら Step 1 から $\hat p_{i,k}$ は $p_{1}$ の推定値で、$|\hat p_{i,k}-\hat p_{0}|\ge|p_{1}-p_{0}|-|\hat p_{i,k}-p_{1}|-|\hat p_{0}-p_{0}|>\varepsilon-\frac\varepsilon4-\frac\varepsilon4=\frac\varepsilon2$ である。$k\ne s_{i}$ なら $\hat p_{i,k}$ は $p_{0}$ の推定値で、$|\hat p_{i,k}-\hat p_{0}|\le|\hat p_{i,k}-p_{0}|+|p_{0}-\hat p_{0}|<\frac\varepsilon2$ である。
+
+**Step 4（結論と手間）.** 【主張：$W$ は確率 $1-\delta$ 以上で $s$ を出力し、手間は主張のとおり】 Step 2・3 から、確率 $1-\delta$ 以上で各 $i$ についてちょうど $k=s_{i}$ だけが選ばれ、$\hat s=s$ となる。標本は手順 2 で $nqN$ 回の試行に $m$ 個ずつ使い、$D$ は手順 1 と 2 で $(nq+1)N$ 回呼ぶ。$N=O(\log(nq/\delta)/\varepsilon^{2})$ なので、$q$ と $1/\varepsilon$ が $n$ の多項式なら全体も多項式である。
+
+::: hypcheck
+- $q$ が素数であることは Step 1 で \ref{acs:lwe-transforms.2}（$k-s_{i}$ の可逆性）を使うために必要である。$q$ が合成数で $k-s_{i}$ が零因子だと、変換後の $b'$ は一様にならない。
+- $q\le\mathrm{poly}(n)$ は、すべての $k\in\mathbb{Z}_{q}$ を試す手順 2 を多項式時間にするために使った。
+- 誤りの分布 $\chi$ については何も仮定していない（変換は $e$ に触れない）。
+- ずらし $t$ は Step 1 で「判別者の成功確率が秘密の値によらず $p_{1}$ になる」ために使った。これにより、決定版が一様な秘密について平均的に解ければ、探索版はすべての秘密について解ける。
+- 判別者の優位の符号（$p_{1}>p_{0}$ か逆か）は知らなくてよい（Step 3 は絶対値で判定する）。
+:::
+:::
+
+::: lemma 秘密の一意性 {#acs:lwe-unique-secret keywords="for prime q and errors with |e_j|_q <= B, 4B + 1 < q: for uniform A in Z_q^{m x n}, with probability at least 1 - q^n ((4B+1)/q)^m there is no other s' with |b - A s'|_{q,infty} <= B" index="LWE の秘密の一意性|えるだぶりゅーいーのひみつのいちいせい"}
+$q$ を素数、$B\ge0$ を整数で $4B+1<q$ とする。$A\in\mathbb{Z}_{q}^{m\times n}$ を一様に選ぶと、確率 $1-q^{n}((4B+1)/q)^{m}$ 以上で次が成り立つ：$\lVert b-As\rVert_{q,\infty}\le B$ と $\lVert b-As'\rVert_{q,\infty}\le B$ をみたす $b\in\mathbb{Z}_{q}^{m}$、$s,s'\in\mathbb{Z}_{q}^{n}$ があれば、$s=s'$ である。
+:::
+
+::: proof
+$d\defeq s-s'$ とすると $Ad=(b-As')-(b-As)$ で、三角不等式（$|x+y|_{q}\le|x|_{q}+|y|_{q}$）から $\lVert Ad\rVert_{q,\infty}\le2B$ である。$d\ne0$ を固定すると、\ref{acs:random-q-ary-lambda1} の Step 1 と同じ理由で $Ad$ は $\mathbb{Z}_{q}^{m}$ 上一様で、各成分が $|\cdot|_{q}\le2B$ となる確率は $((4B+1)/q)^{m}$ である（$|r|_{q}\le2B$ となる $r$ は $4B+1<q$ 個）。$d\ne0$ は $q^{n}-1$ 個なので、ある $d\ne0$ で $\lVert Ad\rVert_{q,\infty}\le2B$ となる確率は $q^{n}((4B+1)/q)^{m}$ 以下で、その外では $d=0$ である。
+:::
+
+::: proposition 探索 LWE から決定 LWE へ {#acs:lwe-decision-from-search keywords="if chi is supported on |e| <= B and a search algorithm S recovers s with probability eps_S, then the test |b - A S(A,b)|_{q,infty} <= B distinguishes with advantage at least eps_S - q^n ((2B+1)/q)^m" index="探索から決定（LWE）|たんさくからけっていえるだぶりゅーいー"}
+$\chi$ が $|e|_{q}\le B$ の元だけに値をとり、$(2B+1)<q$ とする。$\mathrm{LWE}_{n,q,\chi,m}$ を一様な $s$ について確率 $\varepsilon_{S}$ で解く手続き $S$ があれば、「$\hat s\defeq S(A,b)$ を求め、$\lVert b-A\hat s\rVert_{q,\infty}\le B$ なら $1$」と出力する判別者の優位は $\varepsilon_{S}-q^{n}((2B+1)/q)^{m}$ 以上である。
+:::
+
+::: proof
+LWE の標本では、$S$ が成功すれば $b-A\hat s=e$ で $\lVert e\rVert_{q,\infty}\le B$ なので、$\Pr[D=1]\ge\varepsilon_{S}$ である。一様な標本では、$D=1$ ならある $s'$ で $\lVert b-As'\rVert_{q,\infty}\le B$ が成り立つ。$b$ は $A$ と独立に一様なので、$s'$ を固定するごとに $b-As'$ は一様で、この確率は $((2B+1)/q)^{m}$ である。$q^{n}$ 個の $s'$ について足して $\Pr[D=1]\le q^{n}((2B+1)/q)^{m}$ を得る。差が優位の下界である。
+:::
+
+::: remark LWE と有界距離復号 {#acs:lwe-bdd keywords="b = A s + e is a lattice point A s of Lambda_q(A^T) plus a short error e; recovering s is bounded distance decoding when |e| < lambda_1/2" index="有界距離復号|ゆうかいきょりふくごう"}
+$b=As+e$ を整数のベクトルとみると、$As$ は $\Lambda_{q}(A^{\mathsf T})=\{y\in\mathbb{Z}^{m}:y\equiv Ax\ (x\in\mathbb{Z}^{n})\}$（\ref{acs:q-ary-lattices}）の点で、$b$ はそれから短いベクトル $e$ だけずれている。$\lVert e\rVert$ が $\lambda_{1}(\Lambda_{q}(A^{\mathsf T}))/2$ より小さければ最も近い格子点は一意で、探索 LWE はその点を求める問題、すなわち目標が格子に近いと約束された CVP（有界距離復号）の、ランダムな q 進格子についての場合である。\ref{acs:lwe-unique-secret} はこの一意性の確率版である。
+:::
+
+## 格子問題からの帰着 {#acs:sec-lwe-hardness}
+
+::: fact LWE の困難性の帰着 {#acs:lwe-hardness-reductions keywords="Regev 2005/2009: for alpha q > 2 sqrt n, an efficient algorithm for LWE_{q, Psi-bar_alpha} yields an efficient quantum algorithm approximating GapSVP and SIVP within O~(n/alpha) in the worst case; Peikert 2009: classical reduction from a GapSVP variant with exponential modulus; Brakerski-Langlois-Peikert-Regev-Stehle 2013: classical hardness for polynomial modulus" index="LWE の量子帰着|えるだぶりゅーいーのりょうしきちゃく" refname="LWE の困難性の帰着（レゲフほか）"}
+次はここでは証明しない（2026-12-24 に書誌を確認。1 は arXiv に再掲された Regev の論文の本文の定理 1.1（非形式的な形）を読んで確認し、2・3 は要旨と後続の論文の紹介による）。
+1. （Regev）$n,q$ を整数、$\alpha\in(0,1)$ で $\alpha q>2\sqrt n$ とする。$\mathrm{LWE}_{q,\bar\Psi_{\alpha}}$ を解く効率的なアルゴリズムがあれば、最悪ケースの $\mathrm{GapSVP}$ と $\mathrm{SIVP}$ を近似比 $\tilde O(n/\alpha)$ で解く効率的な**量子**アルゴリズムがある（O. Regev, "On lattices, learning with errors, random linear codes, and cryptography", J. ACM 56(6), 2009, Article 34。予備版は STOC 2005, pp. 84–93）。同論文の探索版と決定版の同値（\ref{acs:lwe-search-to-decision} と同じ方法）は、$q$ が多項式の大きさの素数の場合に述べられている。
+2. （Peikert）C. Peikert（STOC 2009, pp. 333–342）は、法 $q$ が指数的に大きい場合について、$\mathrm{GapSVP}$ の変種から LWE への**古典的な**帰着を与えた。
+3. （Brakerski–Langlois–Peikert–Regev–Stehlé）Z. Brakerski, A. Langlois, C. Peikert, O. Regev, D. Stehlé の "Classical hardness of learning with errors"（STOC 2013, pp. 575–584）は、多項式の大きさの法についても、標準的な最悪ケースの格子問題からの古典的な帰着を与えた。
+:::
+
+::: intuition
+LWE を効率よく解く方法が見つかれば、どんな格子でも格子問題を（量子計算機で）近似できることになる。格子問題は量子計算機でも難しいと考えられているので、LWE も難しいと考えられる。量子計算が帰着の中に現れるのは証明の技術上の理由で、後の研究で、多くの場合に古典的な帰着に置き換えられた。
+:::
+
+## 実験との整合と反証可能性 {#acs:sec-lwe-evidence}
+
+文献の情報は 2026-12-24 にウェブ検索と arXiv の本文で確かめた範囲で書いた。
+
+**モデルの帰結.** \ref{acs:lwe-search-to-decision} は、決定版の判別者の優位がわずか（$1/\mathrm{poly}(n)$）でも、探索版がすべての秘密について解けることを示す。逆向きの \ref{acs:lwe-decision-from-search} と合わせて、$q$ が多項式の大きさの素数で誤りが有界なら、二つの版は多項式時間で同値である。暗号の安全性（次のページ）は決定版を仮定し、困難性の根拠（\ref{acs:lwe-hardness-reductions}）は探索版について述べられるので、この同値が両者をつなぐ。
+
+**最良の攻撃.** Regev の論文の序論は、$\chi(0)>1/q+1/\mathrm{poly}(n)$ という仮定のもとで、最尤法が $\mathrm{poly}(n)$ 個の方程式と $2^{O(n\log n)}$ 時間で、Blum–Kalai–Wasserman の方法に似たアルゴリズムが $2^{O(n)}$ 個の方程式と時間で LWE を解き、後者が（執筆時点で）知られている最良のアルゴリズムであると述べている。誤りのない場合が消去法で易しいことと対照的に、誤りがあると指数時間の方法しか知られていない。
+
+**反証可能性.** LWE の困難性は、格子問題が量子計算機でも難しいという予想に支えられている。Regev の論文は、量子計算機で格子問題を古典より速く解く方法は知られていないと述べている（2009 年の版の記述。その後の文献は網羅的には確かめていない）。一方、誤りの分布やパラメータの選び方を誤ると（誤りが小さすぎる、標本が多すぎて誤りの構造が使える、など）LWE は易しくなりうる。
+
+## 問題 {#acs:sec-lwe-problems}
+
+::: problem {#acs:prob-lwe-no-error}
+誤りがゼロ（$\chi$ が $0$ に集中）のとき、$n$ 個の標本の $a_{j}$ が $\mathbb{Z}_{q}^{n}$ の基底（$q$ 素数）になれば、$s$ が多項式時間で求まることを示せ。$n$ 個の一様な $a_{j}$ が基底になる確率は $\prod_{i=1}^{n}(1-q^{-i})$ であることも示せ。
+:::
+
+::: solution
+$A$ を $a_{j}$ を行とする $n\times n$ 行列とすると $b=As$ で、$A$ は可逆なので $s=A^{-1}b$ を消去法で計算できる（$\mathbb{Z}_{q}$ の逆元は拡張ユークリッドの互除法 \ref{acs:modular-inverse} で求まる）。$a_{1},\dots,a_{i-1}$ が一次独立のとき、$a_{i}$ がそれらの張る $q^{i-1}$ 個の元の部分空間に入らない確率は $1-q^{i-1}/q^{n}$ である。$i=1,\dots,n$ についての積は $\prod_{i=1}^{n}(1-q^{i-1-n})=\prod_{i=1}^{n}(1-q^{-i})$ である。
+:::
+
+::: problem {#acs:prob-lwe-composite}
+$q=4$、$n=1$、$s=1$、$\chi$ を $0$ に集中した分布とする。\ref{acs:lwe-transforms.2} の変換を $k=3$（$k-s=2$ は $\mathbb{Z}_{4}$ で可逆でない）で行うと、像は一様分布にならないことを示せ。
+:::
+
+::: solution
+標本は $(a,a)$（$a$ は $\mathbb{Z}_{4}$ で一様）で、変換後は $(a+r,a+3r)$ となる。$a'=a+r$ とおくと $b'=a'+2r$ で、$b'-a'=2r\in\{0,2\}$ である。よって $b'-a'$ は奇数にならず、$(a',b')$ は $\mathbb{Z}_{4}^{2}$ 上一様でない（一様なら $b'-a'$ は確率 $1/2$ で奇数）。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{acs:lwe-search-to-decision} は誤りの分布 $\chi$ について何も仮定しない。$q$ の素数性は座標の試験だけに使い、ずらしは任意の $q$ で働く。\ref{acs:lwe-decision-from-search} は逆に、$q$ の素数性を使わず、誤りの有界性だけを使う。
+
+**変形と一般化.** $q$ が多項式の大きさの素数でない場合にも、探索版と決定版の同値は、$q$ が小さい素数の積の場合や、指数的な大きさの $q$ の場合など、さまざまな条件のもとで研究されている（ここでは文献を確かめていないので扱わない）。秘密 $s$ を一様ではなく誤りの分布 $\chi^{n}$ から選んでも難しさが変わらないこと（正規形）は、B. Applebaum, D. Cash, C. Peikert, A. Sahai（CRYPTO 2009, pp. 595–618）に帰せられることが多い（書誌だけを確認し、主張の正確な条件は確かめていない。ここでは扱わない）。環やモジュールの上の LWE（\see{acs:page-ring-lwe}）では、同じ形の同値を証明するのにガロア群の作用が使われる。
+
+**高い視点から.** LWE は、雑音のある線形代数である。線形代数の問題は雑音がなければガウスの消去法で多項式時間に解けるが、わずかな雑音を加えると、知られている最良の方法は指数時間になる。消去法は「足し算・引き算を何度も重ねる」方法なので、そのたびに雑音が積み重なって、すぐに雑音が信号を覆ってしまう。比喩で言えば、少しずつ傾いた物差しで何度も測り直すと誤差が雪だるま式に増えるように、消去法の各段が雑音を増幅する。LWE の難しさは、雑音を増やさずに方程式を組み合わせる方法がないことにある。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

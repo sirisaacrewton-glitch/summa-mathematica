@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>敵対的バンディットと EXP3 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/05-stopping-bandits/07-exp3.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 敵対的バンディットと EXP3 {#opt:page-exp3 keywords="adversarial (nonstochastic) multi-armed bandit with an oblivious adversary choosing loss vectors in [0,1]^K in advance, expected regret against the best fixed arm, EXP3 (exponential weights for exploration and exploitation) with importance-weighted loss estimates, unbiasedness of the estimates, exponential weights potential, inequality exp(-x) <= 1 - x + x^2/2, regret bound log K / eta + eta K T / 2, optimal learning rate and regret sqrt(2 T K log K), full-information Hedge algorithm"}
+
+これまでのバンディットでは、報酬は腕ごとに決まった分布から独立に出てきた。このページでは、確率的な仮定を一切おかず、損失を**敵対者**が勝手に決める問題を考える。敵対者は $T$ 回分の損失の列をあらかじめ（方策の乱数を見ずに）決めておく。このとき決定的な方策は敵対者に読まれて大きな損失を被りうるので、方策は乱数を使う必要がある。比較の相手は「あとから見て最良だった一本の腕を引き続けた場合」で、その差の期待値を後悔とする。アウアー–チェザ=ビアンキ–フロイント–シャピレの **EXP3** は、観測できなかった腕の損失を重要度で重みづけた推定量で補い、指数的な重みで腕を選ぶ方策で、後悔は $O(\sqrt{TK\log K})$ で抑えられる。このページではその損失版を完全に証明する。
+
+## 記法と定義の確認 {#opt:sec-exp3-notation}
+
+::: notation
+- $[K]\defeq\{1,\dots,K\}$、$K\ge2$。$\ln$ は自然対数。
+- 確率は有限集合 $[K]^{T}$ の上の有限和で計算する。乱択方策と履歴の分布の書き方は \ref{opt:canonical-model} と同じ考え方である。
+- 初等的な不等式：$1+y\le e^{y}$（すべての実数 $y$）。$x\ge0$ について $e^{-x}\le1-x+\frac{x^{2}}{2}$ である。後者は、$\phi(x)\defeq1-x+\frac{x^{2}}2-e^{-x}$ が $\phi(0)=0$、$\phi'(x)=x-1+e^{-x}\ge0$（前者の不等式で $y=-x$）を満たすことによる。
+- **選択公理**：使わない。
+:::
+
+## 敵対的バンディット {#opt:sec-exp3-model}
+
+::: definition 敵対的バンディットと後悔 {#opt:adversarial-bandit keywords="adversarial bandit with oblivious adversary: loss vectors l_1, ..., l_T in [0,1]^K fixed in advance; a randomized policy chooses A_t with probability P_t(A_t) depending on past choices and observed losses; only l_{t, A_t} is observed; regret R_T = E sum_t l_{t, A_t} - min_i sum_t l_{t, i}" index="敵対的バンディット|てきたいてきばんでぃっと, 確率的でないバンディット|かくりつてきでないばんでぃっと, 忘れっぽい敵対者|わすれっぽいてきたいしゃ"}
+$T\ge1$ とし、損失の列 $\ell_{1},\dots,\ell_{T}\in[0,1]^{K}$ を固定する（$\ell_{t,i}$ は時刻 $t$ に腕 $i$ を引いたときの損失。方策の乱数とは無関係に、あらかじめ決まっている）。
+1. 乱択方策は、各 $t$ と過去の選択 $a_{1},\dots,a_{t-1}$ について $[K]$ 上の確率分布 $P_{t}(\cdot)=P_{t}(\cdot\mid a_{1},\dots,a_{t-1})$ を与えるものとする。ただし $P_{t}$ は、過去の選択と、そのとき観測した損失 $\ell_{1,a_{1}},\dots,\ell_{t-1,a_{t-1}}$ だけから計算される。$[K]^{T}$ 上の確率を $\mathbb P(a_{1},\dots,a_{T})\defeq\prod_{t=1}^{T}P_{t}(a_{t}\mid a_{1},\dots,a_{t-1})$ と定め、$A_{t}$ を第 $t$ 成分、$\mathcal F_{t}\defeq\sigma(A_{1},\dots,A_{t})$ とする。
+2. 腕 $i$ の累積損失を $L_{T,i}\defeq\sum_{t\le T}\ell_{t,i}$ とし、**後悔**を
+$$
+R_{T}\defeq\mathbb E\Bigl[\sum_{t=1}^{T}\ell_{t,A_{t}}\Bigr]-\min_{i\in[K]}L_{T,i}
+$$
+と定める。
+:::
+
+::: intuition
+敵対者は、あらかじめすべての回の損失表を作っておく。方策は毎回一本の腕を（乱数で）選び、その腕の損失だけを知る。最後に、損失表を全部見たうえで「一本の腕を引き続けるなら、どれが最良だったか」と比べ、その差の期待値が後悔である。
+:::
+
+\ref{opt:canonical-properties.1} と同じく、$\mathbb P$ は確率分布で、$\mathcal F_{t-1}$ 可測な $P_{t}$ と関数 $g\colon[K]\to\R$ について $\mathbb E[g(A_{t})\mid\mathcal F_{t-1}]=\sum_{a}P_{t}(a)g(a)$ である（$\mathcal F_{t-1}$ は有限個の原子 $\{A_{1}=a_{1},\dots,A_{t-1}=a_{t-1}\}$ で生成され、各原子の上で $A_{t}=a$ となる条件付き確率は $P_{t}(a\mid a_{1},\dots,a_{t-1})$）。$g$ が $\mathcal F_{t-1}$ 可測な係数に依存してもよい。
+
+::: example 決定的な方策は読まれる {#opt:deterministic-policy-adversary keywords="against a deterministic policy, an oblivious adversary who knows the policy can force loss 1 at every round while the best arm has loss at most T(1 - 1/K), so the regret is at least T(1 - 1/K)"}
+方策が決定的なら、敵対者は方策を知っているので、各時刻に方策が選ぶ腕を先に計算し、その腕の損失を $1$、他の腕の損失を $0$ にした表を作れる（方策が観測する損失は常に $1$ なので、方策の選択は表と矛盾なく先に決まる）。このとき方策の累積損失は $T$ で、腕 $i$ の累積損失は腕 $i$ が選ばれた回数 $n_{i}$ である。$\sum_{i}n_{i}=T$ から最小の $n_{i}$ は $T/K$ 以下なので、後悔は $T-T/K\ge T/2$ 以上になる。後悔を $T$ より小さいオーダーにするには乱数が必要である。
+:::
+
+## EXP3 {#opt:sec-exp3-algorithm}
+
+::: definition EXP3 {#opt:exp3 keywords="EXP3 (loss-based, without explicit exploration): P_t(i) proportional to exp(-eta hat L_{t-1,i}); importance-weighted estimate hat l_{t,i} = 1{A_t = i} l_{t,i} / P_t(i); hat L_{t,i} = sum_{s <= t} hat l_{s,i}" index="EXP3|いーえっくすぴーすりー, 重要度重みづけ|じゅうようどおもみづけ, 指数重み|しすうおもみ"}
+学習率 $\eta>0$ を固定する。$\hat L_{0,i}\defeq0$ とし、$t=1,\dots,T$ について
+$$
+P_{t}(i)\defeq\frac{\exp(-\eta\hat L_{t-1,i})}{\sum_{j}\exp(-\eta\hat L_{t-1,j})},\qquad\hat\ell_{t,i}\defeq\frac{\mathbf 1_{\{A_{t}=i\}}\,\ell_{t,i}}{P_{t}(i)},\qquad\hat L_{t,i}\defeq\hat L_{t-1,i}+\hat\ell_{t,i}
+$$
+と定める。腕 $A_{t}$ は $P_{t}$ に従って選び、観測するのは $\ell_{t,A_{t}}$ だけである。この方策を **EXP3** という。
+:::
+
+::: intuition
+引いた腕の損失は、それを引く確率の逆数倍に水増しして記録し、引かなかった腕の損失は $0$ と記録する。こうすると、記録の期待値はちょうど本当の損失になる。そして、記録した累積損失が小さい腕ほど指数的に選ばれやすくする。どの腕も確率が正なので、悪く見える腕もときどき試される。
+:::
+
+$\hat\ell_{t,i}$ は観測した損失 $\ell_{t,A_{t}}$ と $P_{t}$ から計算でき、$P_{t}$ は過去の選択と観測した損失から計算できるので、EXP3 は \ref{opt:adversarial-bandit} の意味の方策である。各 $P_{t}(i)>0$ で、$\hat\ell_{t,i}\ge0$ である。
+
+::: lemma 重要度重みづけの推定量 {#opt:importance-weighting keywords="properties of importance-weighted loss estimates: E[hat l_{t,i} | F_{t-1}] = l_{t,i}; sum_i P_t(i) hat l_{t,i} = l_{t,A_t}; E[sum_i P_t(i) hat l_{t,i}^2 | F_{t-1}] = sum_i l_{t,i}^2 <= K"}
+$t\le T$、$i\in[K]$ について次が成り立つ。
+1. $\mathbb E[\hat\ell_{t,i}\mid\mathcal F_{t-1}]=\ell_{t,i}$。とくに $\mathbb E[\hat L_{T,i}]=L_{T,i}$ である。
+2. $\sum_{i}P_{t}(i)\hat\ell_{t,i}=\ell_{t,A_{t}}$。
+3. $\mathbb E\bigl[\sum_{i}P_{t}(i)\hat\ell_{t,i}^{2}\bigm|\mathcal F_{t-1}\bigr]=\sum_{i}\ell_{t,i}^{2}\le K$。
+:::
+
+::: proof
+$P_{t}$ は $\mathcal F_{t-1}$ 可測である。
+
+**1.** $\mathbb E[\hat\ell_{t,i}\mid\mathcal F_{t-1}]=\sum_{a}P_{t}(a)\frac{\mathbf 1_{\{a=i\}}\ell_{t,i}}{P_{t}(i)}=\ell_{t,i}$ である。期待値をとって $t$ について足すと $\mathbb E[\hat L_{T,i}]=L_{T,i}$ である。
+
+**2.** 和の中で $i=A_{t}$ の項だけが残り、$P_{t}(A_{t})\cdot\frac{\ell_{t,A_{t}}}{P_{t}(A_{t})}=\ell_{t,A_{t}}$ である。
+
+**3.** $\sum_{i}P_{t}(i)\hat\ell_{t,i}^{2}=\frac{\ell_{t,A_{t}}^{2}}{P_{t}(A_{t})}$ なので、条件付き期待値は $\sum_{a}P_{t}(a)\frac{\ell_{t,a}^{2}}{P_{t}(a)}=\sum_{a}\ell_{t,a}^{2}\le K$ である。
+:::
+
+::: theorem EXP3 の後悔の上界 {#opt:exp3-regret keywords="regret bound for EXP3 against an oblivious adversary: R_T <= log K / eta + eta K T / 2; with eta = sqrt(2 log K / (K T)), R_T <= sqrt(2 T K log K)" index="EXP3 の後悔|いーえっくすぴーすりーのこうかい" refname="EXP3 の後悔の上界"}
+損失が $[0,1]$ に値をとる敵対的バンディットで、学習率 $\eta>0$ の EXP3 を使うと
+$$
+R_{T}\le\frac{\ln K}{\eta}+\frac{\eta KT}{2}
+$$
+が成り立つ。とくに $\eta\defeq\sqrt{\frac{2\ln K}{KT}}$ とすると $R_{T}\le\sqrt{2TK\ln K}$ である。
+:::
+
+::: intuition
+損失表をどう作られても、乱数でうまく腕を選べば、あとから見た最良の腕との差は回数 $T$ の平方根程度に抑えられる。一回あたりの差は $\sqrt{K\ln K/T}$ 程度で、回数が増えれば $0$ に近づく。
+:::
+
+::: proof
+$W_{t}\defeq\sum_{i}\exp(-\eta\hat L_{t,i})$ とおく。$W_{0}=K$ である。
+
+**Step 1（重みの比の上界）.** 【主張：$\frac{W_{t}}{W_{t-1}}\le\exp\Bigl(-\eta\ell_{t,A_{t}}+\frac{\eta^{2}}{2}\sum_{i}P_{t}(i)\hat\ell_{t,i}^{2}\Bigr)$。】 $P_{t}$ の定義から
+$$
+\frac{W_{t}}{W_{t-1}}=\sum_{i}P_{t}(i)\exp(-\eta\hat\ell_{t,i})
+$$
+である。$\eta\hat\ell_{t,i}\ge0$ なので $e^{-x}\le1-x+\frac{x^{2}}2$ が使え、右辺は $1-\eta\sum_{i}P_{t}(i)\hat\ell_{t,i}+\frac{\eta^{2}}2\sum_{i}P_{t}(i)\hat\ell_{t,i}^{2}$ 以下である。\ref{opt:importance-weighting.2} で第 2 項を $\eta\ell_{t,A_{t}}$ に書き換え、$1+y\le e^{y}$ を使う。
+
+**Step 2（重みの下界）.** 【主張：各 $i$ について $W_{T}\ge\exp(-\eta\hat L_{T,i})$。】 $W_{T}$ は正の項の和である。
+
+**Step 3（各道での不等式）.** 【主張：各 $i$ について $\sum_{t}\ell_{t,A_{t}}-\hat L_{T,i}\le\frac{\ln K}{\eta}+\frac\eta2\sum_{t}\sum_{j}P_{t}(j)\hat\ell_{t,j}^{2}$。】 Step 1 を $t=1,\dots,T$ について掛け合わせ、Step 2 と $W_{0}=K$ を使うと
+$$
+\exp(-\eta\hat L_{T,i})\le K\exp\Bigl(-\eta\sum_{t}\ell_{t,A_{t}}+\frac{\eta^{2}}{2}\sum_{t}\sum_{j}P_{t}(j)\hat\ell_{t,j}^{2}\Bigr)
+$$
+である。対数をとって $\eta$ で割れば主張を得る。
+
+**Step 4（期待値）.** 【主張：後悔の上界。】 Step 3 の期待値をとる。\ref{opt:importance-weighting.1} から $\mathbb E[\hat L_{T,i}]=L_{T,i}$、\ref{opt:importance-weighting.3} と塔の性質から $\mathbb E[\sum_{j}P_{t}(j)\hat\ell_{t,j}^{2}]\le K$ なので、
+$$
+\mathbb E\Bigl[\sum_{t}\ell_{t,A_{t}}\Bigr]-L_{T,i}\le\frac{\ln K}\eta+\frac{\eta KT}2
+$$
+である。これがすべての $i$ で成り立つので、$L_{T,i}$ が最小の $i$ をとれば後悔の上界を得る。$\eta=\sqrt{2\ln K/(KT)}$ を代入すると、右辺の二項はどちらも $\sqrt{TK\ln K/2}$ になり、和は $\sqrt{2TK\ln K}$ である。
+
+::: hypcheck
+- **損失が非負であること**：Step 1 で $e^{-x}\le1-x+\frac{x^{2}}2$ を $x=\eta\hat\ell_{t,i}\ge0$ に使った。負の損失（報酬）をそのまま推定量にすると $\hat\ell$ が大きな負の値をとり、この不等式は使えない。報酬 $g\in[0,1]$ の問題は損失 $1-g$ に直して扱う。
+- **損失が $1$ 以下であること**：\ref{opt:importance-weighting.3} の $\sum_{i}\ell_{t,i}^{2}\le K$ に使った。
+- **敵対者が忘れっぽい（損失が方策の乱数によらない）こと**：$\ell_{t,i}$ を定数として扱い、\ref{opt:importance-weighting.1} の不偏性と比較の相手 $\min_{i}L_{T,i}$ が定数であることに使った。敵対者が方策の過去の選択に応じて損失を変える場合は、比較の相手も確率変数になり、後悔の定義から考え直す必要がある。
+- **$T$ を知っていること**：最良の学習率の選び方に使った。$T$ を知らない場合には学習率を時刻とともに減らす変種が使われるが、ここでは扱わない。
+:::
+:::
+
+::: remark 全情報の場合 {#opt:hedge-full-information keywords="full-information version (Hedge / exponential weights): if all losses l_t are observed, use hat l = l; then R_T <= log K / eta + eta T / 2 and R_T <= sqrt(2 T log K)"}
+毎回すべての腕の損失 $\ell_{t}$ が観測できる場合（**全情報**の場合）は、推定量のかわりに $\ell_{t}$ そのものを使って同じ指数重みで腕を選ぶ。証明の Step 1 で $\sum_{i}P_{t}(i)\ell_{t,i}^{2}\le1$ となるので、$\mathbb E[\sum_{t}\ell_{t,A_{t}}]=\sum_{t}\sum_{i}P_{t}(i)\ell_{t,i}$ を使って同じ議論から $R_{T}\le\frac{\ln K}\eta+\frac{\eta T}2$、$\eta=\sqrt{2\ln K/T}$ で $R_{T}\le\sqrt{2T\ln K}$ を得る。バンディットの場合の $\sqrt K$ の余分な因子は、毎回一本の腕の損失しか見えないことの代価で、推定量の分散（\ref{opt:importance-weighting.3}）に現れている。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 損失の列について何の規則性も仮定していない。確率的バンディットの損失（独立な分布からの値）も特別な場合として含むが、そのときの上界 $\sqrt{2TK\ln K}$ は、UCB1 の $O(\log T)$（\ref{opt:ucb1-regret}）よりずっと悪い。EXP3 は最悪の場合に備える代わりに、問題が易しい場合の利点を生かさない。
+
+**変形と一般化.** EXP3 は P. Auer, N. Cesa-Bianchi, Y. Freund, R. E. Schapire, The nonstochastic multiarmed bandit problem, *SIAM J. Comput.* 32 (2002), no. 1, 48–77（書誌と要旨を 2026-12-24 に確認）による。原論文の形は報酬の推定量を使い、一様分布を一定の割合で混ぜて探索を保証するもので、ここではそれを使わない損失版を扱った（T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, 2020 の第 11 章「The Exp3 algorithm」が扱う形。章の題は出版社の目録で確認、本文は未見）。
+
+**高い視点から.** EXP3 は、未知の損失表に対して「いろいろな腕に賭け金を分散し、外れた腕からは指数的に賭け金を引き揚げる」投資の規則である。重みの対数 $\ln W_{t}$ は、すべての腕の成績を滑らかに集約した量で、その減り方を上と下から挟むことで、全体として最良の腕からあまり遅れないことがわかる。見えない損失を逆確率で水増しして補う工夫は、少ない確率でしか見ないものほど一回の観測を重く数える、という公平な帳簿づけである。
+:::
+
+## 問題 {#opt:sec-exp3-problems}
+
+::: problem {#opt:prob-exp3-learning-rate}
+\ref{opt:exp3-regret} の上界 $\frac{\ln K}{\eta}+\frac{\eta KT}{2}$ を最小にする $\eta>0$ が $\sqrt{2\ln K/(KT)}$ であることを確かめ、そのときの値を求めよ。
+:::
+
+::: solution
+$f(\eta)\defeq\frac{\ln K}{\eta}+\frac{\eta KT}2$ は $f'(\eta)=-\frac{\ln K}{\eta^{2}}+\frac{KT}2$ を満たし、$f'$ は狭義に増加で $\eta^{2}=\frac{2\ln K}{KT}$ で $0$ になる。よって最小値はそこでとられ、値は $\sqrt{\frac{KT\ln K}{2}}+\sqrt{\frac{KT\ln K}{2}}=\sqrt{2TK\ln K}$ である。
+:::
+
+::: problem {#opt:prob-exp3-variance}
+\ref{opt:importance-weighting} の推定量 $\hat\ell_{t,i}$ の条件付き分散 $\mathbb E[(\hat\ell_{t,i}-\ell_{t,i})^{2}\mid\mathcal F_{t-1}]$ を求め、$P_{t}(i)$ が小さいと分散が大きくなることを確かめよ。
+:::
+
+::: solution
+$\hat\ell_{t,i}$ は確率 $P_{t}(i)$ で $\frac{\ell_{t,i}}{P_{t}(i)}$、確率 $1-P_{t}(i)$ で $0$ をとるので、$\mathbb E[\hat\ell_{t,i}^{2}\mid\mathcal F_{t-1}]=\frac{\ell_{t,i}^{2}}{P_{t}(i)}$ である。平均が $\ell_{t,i}$ なので、条件付き分散は $\ell_{t,i}^{2}\bigl(\frac1{P_{t}(i)}-1\bigr)$ である。$P_{t}(i)\to0$ で分散は発散する。EXP3 の解析では、分散そのものではなく $P_{t}(i)$ で重みをつけた $\sum_{i}P_{t}(i)\hat\ell_{t,i}^{2}$ だけが現れるので、この発散が後悔に響かない。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

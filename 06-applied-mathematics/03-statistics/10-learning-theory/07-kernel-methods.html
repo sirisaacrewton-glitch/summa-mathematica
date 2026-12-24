@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>表現定理とカーネル法の汎化 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/10-learning-theory/07-kernel-methods.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 表現定理とカーネル法の汎化 {#stat:page-kernel-methods keywords="representer theorem: minimizers of G(f(x_1),...,f(x_m)) + Omega(||f||) can be taken in span{k(., x_i)}, Kimeldorf-Wahba 1971, Schoelkopf-Herbrich-Smola 2001, kernel ridge regression alpha = (K + lambda m I)^{-1} y and its relation to ridge regression, minimum norm interpolation and the ridgeless limit, soft-margin support vector machine with hinge loss: existence and uniqueness, Rademacher complexity of an RKHS ball B sqrt(sum k(x_i,x_i))/m, margin bound with the ramp loss via the contraction lemma, generalization puzzle of deep learning: fitting random labels (Zhang et al. 2017), double descent (Belkin et al. 2019, Nakkiran et al. 2020), benign overfitting (Bartlett et al. 2020)"}
+
+前のページ（\ref{stat:page-rkhs}）で、正定値カーネルごとに関数の空間 $\mathcal{H}_{k}$ が一つ決まることを見た。$\mathcal{H}_{k}$ はふつう無限次元なので、その上で経験リスクを最小にする問題は、そのままでは計算機で解けない。**表現定理**は、正則化つきの経験リスク最小化の解が、標本点のカーネル $k(\cdot,x_{1}),\dots,k(\cdot,x_{m})$ の一次結合の中にあることを保証し、問題を $m$ 次元に帰着させる。このページでは、表現定理を証明し、その応用としてカーネルリッジ回帰の解の公式と、ソフトマージンのサポートベクターマシン（SVM）の解の存在と一意性を示す。次に、$\mathcal{H}_{k}$ の球のラデマッハー複雑度を計算し、\ref{stat:contraction-lemma}と合わせて**マージンによる汎化の評価**を導く。最後に、こうした古典的な評価では説明できない深層学習の汎化の現象（ランダムなラベルへの当てはまり、二重降下、良性の過学習）を、出典とともに紹介する。
+
+## 記法と定義の確認 {#stat:sec-krn-notation}
+
+::: notation
+- 前のページの定義と結果（記号 $\mathcal{H}_{k}$、$k_{x}=k(\cdot,x)$、再生性を含む）：\ref{stat:positive-definite-kernel}, \ref{stat:rkhs}, \ref{stat:rkhs-basic}, \ref{stat:moore-aronszajn}。
+- 直交分解とピタゴラスの定理・中線定理は \ref{fa:orthogonal-decomposition}, \ref{fa:cauchy-schwarz}、有限次元部分空間が閉であることと有界閉集合のコンパクト性は \ref{fa:finite-dim-norms-equivalent} を使う。
+- 汎化の評価に使う結果：\ref{stat:rademacher-complexity}, \ref{stat:rademacher-basic}, \ref{stat:rademacher-generalization}, \ref{stat:contraction-lemma}。可測性の扱いは \ref{stat:pointwise-measurable} に従う。
+- 標本点 $x_{1},\dots,x_{m}\in\mathcal{X}$ のグラム行列を $K=(k(x_{i},x_{j}))_{i,j}$ と書く。$\mathcal{H}_{S}\defeq\operatorname{span}\{k_{x_{1}},\dots,k_{x_{m}}\}$ とおく。$I$ は単位行列である。
+- このページのマージンの議論ではラベルを $\{-1,1\}$ にとり、実数値関数 $f$ を分類器 $x\mapsto\operatorname{sign}f(x)$ として使う。$yf(x)>0$ なら正しく分類され、$yf(x)$ を**マージン**と呼ぶ。
+- 体系は $\ZFC$。**選択公理**：マージンによる評価で $\mathcal{H}_{k}$ の元の可測性を示すところで、可算選択公理を使う（\ref{stat:moore-aronszajn} の Step 6 と同じ）。そのほかの証明の中では使わない。
+:::
+
+## 表現定理 {#stat:sec-krn-representer}
+
+::: theorem 表現定理 {#stat:representer-theorem keywords="representer theorem: for an RKHS H_k, points x_1..x_m, any G : R^m -> R and nondecreasing Omega : [0, infinity) -> R, J(f) = G(f(x_1),...,f(x_m)) + Omega(||f||); the projection onto span{k_{x_i}} does not increase J, so if J has a minimizer it has one in the span; if Omega is strictly increasing every minimizer lies in the span" index="表現定理|ひょうげんていり, リプレゼンター定理|りぷれぜんたーていり" refname="表現定理"}
+$\mathcal{H}_{k}$ を再生核ヒルベルト空間、$x_{1},\dots,x_{m}\in\mathcal{X}$、$G\colon\mathbb{R}^{m}\to\mathbb{R}$ を任意の関数、$\Omega\colon[0,\infty)\to\mathbb{R}$ を単調非減少な関数とし、
+$$
+J(f)\defeq G\bigl(f(x_{1}),\dots,f(x_{m})\bigr)+\Omega(\norm f)\qquad(f\in\mathcal{H}_{k})
+$$
+とおく。$P$ を閉部分空間 $\mathcal{H}_{S}$ への直交射影とする。
+1. すべての $f\in\mathcal{H}_{k}$ で $(Pf)(x_{i})=f(x_{i})$（$i\le m$）、$\norm{Pf}\le\norm f$、したがって $J(Pf)\le J(f)$ である。とくに $\inf_{\mathcal{H}_{k}}J=\inf_{\mathcal{H}_{S}}J$ で、$J$ が $\mathcal{H}_{k}$ で最小値をとるなら、$\mathcal{H}_{S}$ の中に最小点がある。
+2. $\Omega$ が狭義単調増加なら、$J$ の最小点はすべて $\mathcal{H}_{S}$ に属する。
+:::
+
+::: intuition
+標本点での値と関数のノルムだけで決まる目的関数を最小にするとき、標本点の「影響関数」$k(\cdot,x_{i})$ と直交する成分は、標本点での値を変えずにノルムだけを増やす無駄な成分である。だから解は $k(\cdot,x_{1}),\dots,k(\cdot,x_{m})$ の一次結合で探せばよく、無限次元の問題が $m$ 個の係数を求める問題になる。
+:::
+
+::: proof
+**Step 1（直交分解）.** 【主張：$f=Pf+f^{\perp}$、$f^{\perp}\perp\mathcal{H}_{S}$ と分解でき、$f^{\perp}(x_{i})=0$】$\mathcal{H}_{S}$ は有限次元なので閉で（\ref{fa:finite-dim-norms-equivalent.3}）、\ref{fa:orthogonal-decomposition.2} から分解が得られる。再生性から $f^{\perp}(x_{i})=\langle f^{\perp},k_{x_{i}}\rangle=0$ である。
+
+**Step 2（1 の証明）.** 【主張：$(Pf)(x_{i})=f(x_{i})$ かつ $\norm f^{2}=\norm{Pf}^{2}+\norm{f^{\perp}}^{2}$】前半は Step 1 から、後半はピタゴラスの定理（\ref{fa:cauchy-schwarz.4}）から従う。よって $G$ の値は変わらず、$\Omega$ の単調性から $\Omega(\norm{Pf})\le\Omega(\norm f)$ である。$Pf\in\mathcal{H}_{S}$ なので $\inf_{\mathcal{H}_{S}}J\le\inf_{\mathcal{H}_{k}}J$ で、逆向きは明らかである。最小点 $f$ があれば $Pf$ も最小点である。
+
+**Step 3（2 の証明）.** 【主張：最小点 $f$ について $f^{\perp}=0$】$f^{\perp}\ne0$ なら $\norm{Pf}<\norm f$ で、$\Omega$ が狭義単調増加なので $J(Pf)<J(f)$ となり、$f$ が最小点であることに矛盾する。
+
+::: hypcheck
+- **$J$ が標本点での値とノルムだけに依存すること**：Step 2 で、射影で $G$ の値が変わらないことに使った。標本点以外での値や導関数の値に依存する目的関数では、一般に成り立たない。
+- **$\Omega$ の単調性**：Step 2 で使った。単調でないと射影で $J$ が増えうる。狭義単調性は Step 3 だけで使う。
+- **$G$ について**：何も仮定していない（凸でなくても、連続でなくてもよい）。ただし最小点の存在は別に示す必要がある。
+:::
+:::
+
+## カーネルリッジ回帰 {#stat:sec-krn-ridge}
+
+::: theorem カーネルリッジ回帰 {#stat:kernel-ridge keywords="kernel ridge regression: for lambda > 0 the functional (1/m) sum (f(x_i) - y_i)^2 + lambda ||f||^2 on H_k has the unique minimizer f-hat = sum alpha_i k_{x_i} with alpha = (K + lambda m I)^{-1} y; J(f-hat + g) = J(f-hat) + (1/m) sum g(x_i)^2 + lambda ||g||^2; for the linear kernel it is ridge regression with penalty lambda m" index="カーネルリッジ回帰|かーねるりっじかいき" refname="カーネルリッジ回帰"}
+$\lambda>0$、$y\in\mathbb{R}^{m}$ とし、$J(f)\defeq\frac1m\sum_{i=1}^{m}(f(x_{i})-y_{i})^{2}+\lambda\norm f^{2}$（$f\in\mathcal{H}_{k}$）とおく。$\alpha\defeq(K+\lambda mI)^{-1}y$、$\hat f\defeq\sum_{i}\alpha_{i}k_{x_{i}}$ とすると、すべての $g\in\mathcal{H}_{k}$ で
+$$
+J(\hat f+g)=J(\hat f)+\frac1m\sum_{i=1}^{m}g(x_{i})^{2}+\lambda\norm g^{2}
+$$
+が成り立ち、$\hat f$ は $J$ のただ一つの最小点である。
+:::
+
+::: intuition
+カーネルを使ったリッジ回帰の解は、標本点のカーネルの一次結合で、係数は $m$ 次の連立一次方程式 $(K+\lambda mI)\alpha=y$ を解くだけで求まる。特徴空間の次元が無限でも、計算はグラム行列だけで済む。
+:::
+
+::: proof
+**Step 1（$K+\lambda mI$ の可逆性）.** $K$ は半正定値なので、$c\ne0$ について $c^{\top}(K+\lambda mI)c\ge\lambda m\abs c^{2}>0$ であり、$K+\lambda mI$ は可逆である。
+
+**Step 2（展開）.** 【主張：$J(\hat f+g)-J(\hat f)$ の一次の項は $0$】$(\hat f+g)(x_{i})-y_{i}=(\hat f(x_{i})-y_{i})+g(x_{i})$ と $\norm{\hat f+g}^{2}=\norm{\hat f}^{2}+2\langle\hat f,g\rangle+\norm g^{2}$ から、差は $\frac1m\sum_{i}g(x_{i})^{2}+\lambda\norm g^{2}$ に一次の項 $\frac2m\sum_{i}(\hat f(x_{i})-y_{i})g(x_{i})+2\lambda\langle\hat f,g\rangle$ を足したものである。再生性から $\hat f(x_{i})=\sum_{j}\alpha_{j}k(x_{i},x_{j})=(K\alpha)_{i}$、$\langle\hat f,g\rangle=\sum_{i}\alpha_{i}g(x_{i})$ なので、一次の項は
+$$
+\frac2m\sum_{i}g(x_{i})\bigl[(K\alpha)_{i}-y_{i}+\lambda m\alpha_{i}\bigr]=\frac2m\sum_{i}g(x_{i})\bigl[(K+\lambda mI)\alpha-y\bigr]_{i}=0
+$$
+となる。
+
+**Step 3（一意性）.** Step 2 から $J(\hat f+g)\ge J(\hat f)$ で、等号は $\lambda\norm g^{2}=0$、すなわち $g=0$ のときに限る。
+
+::: hypcheck
+- **$\lambda>0$**：Step 1 の可逆性と Step 3 の一意性に使った。$\lambda=0$ では最小点は一般に一意でない（\ref{stat:min-norm-interpolation} を参照）。
+- **カーネルの正定値性**：Step 1 で $K$ が半正定値であることに使った。
+:::
+:::
+
+::: example リッジ回帰との関係
+線形カーネル $k(x,y)=\langle x,y\rangle$（$\mathcal{X}=\mathbb{R}^{p}$）では、\ref{stat:page-rkhs} の例から $\mathcal{H}_{k}=\{\langle w,\cdot\rangle\}$、$\norm{\langle w,\cdot\rangle}=\abs w$ なので、$J$ は $\frac1m(\abs{Xw-y}^{2}+\lambda m\abs w^{2})$ である（$X$ は $x_{i}^{\top}$ を行とする $m\times p$ 行列）。よってこの問題は、罰則の係数を $\lambda m$ とした \ref{stat:ridge-regression} と同じで、解は $\hat w=(X^{\top}X+\lambda mI)^{-1}X^{\top}y$ である。一方 \ref{stat:kernel-ridge} の解は $\hat f(x)=x^{\top}X^{\top}(XX^{\top}+\lambda mI)^{-1}y$ である。$X^{\top}(XX^{\top}+cI)=(X^{\top}X+cI)X^{\top}$ の両辺に左から $(X^{\top}X+cI)^{-1}$、右から $(XX^{\top}+cI)^{-1}$ を掛けると $X^{\top}(XX^{\top}+cI)^{-1}=(X^{\top}X+cI)^{-1}X^{\top}$ となり、二つの表示は一致する。前者は $p\times p$、後者は $m\times m$ の逆行列を使うので、$p>m$（特徴の次元が標本数より大きい）なら後者が有利である。
+:::
+
+::: proposition 最小ノルム補間とリッジなしの極限 {#stat:min-norm-interpolation keywords="if the Gram matrix K is invertible, the unique minimum norm interpolant of y in H_k is f* = sum (K^{-1} y)_i k_{x_i}; the kernel ridge solution f-hat_lambda converges to f* in H_k as lambda -> 0" index="最小ノルム補間|さいしょうのるむほかん, リッジなしの極限|りっじなしのきょくげん" refname="最小ノルム補間とリッジなしの極限"}
+グラム行列 $K$ が可逆であるとする。
+1. $f(x_{i})=y_{i}$（$i\le m$）をみたす $f\in\mathcal{H}_{k}$ のうちノルムが最小のものは、$f^{\ast}\defeq\sum_{i}(K^{-1}y)_{i}k_{x_{i}}$ ただ一つである。
+2. \ref{stat:kernel-ridge} の解を $\hat f_{\lambda}$ と書くと、$\lambda\to0$ で $\norm{\hat f_{\lambda}-f^{\ast}}\to0$ である。
+:::
+
+::: proof
+1. $\beta\defeq K^{-1}y$ とすると $f^{\ast}(x_{i})=(K\beta)_{i}=y_{i}$ である。補間する $f$ は $f=f^{\ast}+g$、$g(x_{i})=0$ と書け、$\langle f^{\ast},g\rangle=\sum_{i}\beta_{i}g(x_{i})=0$ なので $\norm f^{2}=\norm{f^{\ast}}^{2}+\norm g^{2}$ である。最小は $g=0$ のときだけである。
+2. $\alpha_{\lambda}=(K+\lambda mI)^{-1}y\to K^{-1}y=\beta$（逆行列は可逆行列の上で連続）で、$\norm{\hat f_{\lambda}-f^{\ast}}^{2}=(\alpha_{\lambda}-\beta)^{\top}K(\alpha_{\lambda}-\beta)\to0$ である。
+:::
+
+::: intuition
+罰則を $0$ に近づけたカーネルリッジ回帰は、標本を完全に再現する関数のうち、最も「なめらか」（ノルムが小さい）なものに近づく。訓練誤差が $0$ の解でも、どの解を選ぶかに暗黙の正則化が働いている。この観察は、後で述べる深層学習の汎化の議論につながる。
+:::
+
+## サポートベクターマシン {#stat:sec-krn-svm}
+
+**ハードマージンの SVM** の考え方は次のとおりである。ラベル $y_{i}\in\{-1,1\}$ の標本が、特徴空間の超平面で分離できる、すなわち $y_{i}f(x_{i})\ge1$（すべての $i$）となる $f\in\mathcal{H}_{k}$ があるとする。線形カーネルの場合に $f=\langle w,\cdot\rangle$ とすると、超平面 $\{f=0\}$ から点 $x_{i}$ までの距離は $\abs{f(x_{i})}/\abs w\ge1/\abs w$ なので、$\norm f$ を最小にすることは、分離する超平面と最も近い点との距離（幾何的マージン）を最大にすることにあたる。分離できない場合にも使えるように、条件の違反をヒンジ損失で罰するのが**ソフトマージンの SVM** である（C. Cortes and V. Vapnik, "Support-vector networks", *Machine Learning* 20 (1995), 273–297。書誌を確認した。2026-12-24）。
+
+::: theorem ソフトマージン SVM の解 {#stat:svm-solution keywords="soft-margin support vector machine without offset: J(f) = (1/m) sum max(0, 1 - y_i f(x_i)) + lambda ||f||^2 on H_k has a unique minimizer f-hat, which lies in span{k_{x_i}} and satisfies ||f-hat|| <= 1/sqrt(lambda); hinge loss" index="サポートベクターマシン|さぽーとべくたーましん, SVM|えすぶいえむ, ヒンジ損失|ひんじそんしつ, ソフトマージン|そふとまーじん" refname="ソフトマージン SVM の解"}
+$\lambda>0$、$y_{i}\in\{-1,1\}$ とし、**ヒンジ損失** $(t)_{+}\defeq\max(0,t)$ を使って
+$$
+J(f)\defeq\frac1m\sum_{i=1}^{m}\bigl(1-y_{i}f(x_{i})\bigr)_{+}+\lambda\norm f^{2}\qquad(f\in\mathcal{H}_{k})
+$$
+とおく。$J$ はただ一つの最小点 $\hat f$ をもち、$\hat f\in\mathcal{H}_{S}$、$\norm{\hat f}\le1/\sqrt\lambda$ である。
+:::
+
+::: intuition
+ヒンジ損失は「マージン $1$ に届かない分」だけを罰する。それにノルムの罰則を加えた問題は、無限次元の空間で考えても解がただ一つあり、標本点のカーネルの一次結合になる。標本点のうち係数が $0$ でないものが**サポートベクター**である。
+:::
+
+::: proof
+**Step 1（有限次元への帰着）.** 【主張：$\inf_{\mathcal{H}_{k}}J=\inf_{\mathcal{H}_{S}}J$ で、最小点はあればすべて $\mathcal{H}_{S}$ に属する】$J$ は $G(t)\defeq\frac1m\sum_{i}(1-y_{i}t_{i})_{+}$、$\Omega(r)\defeq\lambda r^{2}$（$[0,\infty)$ で狭義単調増加）として \ref{stat:representer-theorem} の形なので、その 1 と 2 による。
+
+**Step 2（存在）.** 【主張：$J$ は $\mathcal{H}_{S}$ の上で最小値をとる】$J(0)=1$ で、$J(f)\ge\lambda\norm f^{2}$ なので、$\{f\in\mathcal{H}_{S}:J(f)\le1\}$ は半径 $1/\sqrt\lambda$ の閉球に含まれる。$J$ は $\mathcal{H}_{S}$ の上で連続である（評価写像は有界で、$t\mapsto(t)_{+}$ とノルムは連続）。よって $\{f\in\mathcal{H}_{S}:J(f)\le1\}$ は有限次元空間の有界閉集合でコンパクトで（\ref{fa:finite-dim-norms-equivalent.2}）、連続関数 $J$ はその上で最小値をとる。それは $\mathcal{H}_{S}$ 全体での最小値でもあり、Step 1 から $\mathcal{H}_{k}$ 全体での最小値である。
+
+**Step 3（一意性）.** 【主張：最小点 $f\ne g$ があれば矛盾】$f\mapsto(1-y_{i}f(x_{i}))_{+}$ は線形写像と凸関数の合成なので凸である。中線定理（\ref{fa:cauchy-schwarz.3}）から $\norm{\frac{f+g}2}^{2}=\frac12\norm f^{2}+\frac12\norm g^{2}-\frac14\norm{f-g}^{2}<\frac12\norm f^{2}+\frac12\norm g^{2}$ なので、$J(\frac{f+g}2)<\frac12J(f)+\frac12J(g)=\min J$ となり矛盾する。
+
+最後に $\lambda\norm{\hat f}^{2}\le J(\hat f)\le J(0)=1$ である。
+
+::: hypcheck
+- **$\lambda>0$**：Step 2 の有界性と Step 3 の狭義凸性に使った。
+- **ヒンジ損失の凸性と連続性**：Step 3 と Step 2 で使った。0-1 損失をそのまま使うと凸でも連続でもなく、この論法は使えない。
+- **切片を含まないこと**：表現定理を直接使うために切片 $b$ を省いた。切片つき（$f+b$、$b$ は罰しない）でも、表現定理と同じ議論で $f\in\mathcal{H}_{S}$ が言えるが、$b$ の一意性は一般には成り立たない。
+:::
+:::
+
+## マージンによる汎化の評価 {#stat:sec-krn-margin}
+
+::: lemma RKHS の球のラデマッハー複雑度 {#stat:kernel-ball-rademacher keywords="the empirical Rademacher complexity of the ball F_B = {f in H_k : ||f|| <= B} satisfies hat R_S(F_B) <= (B/m) sqrt(sum_i k(x_i, x_i)) <= B R / sqrt(m) if k(x,x) <= R^2" index="RKHS の球のラデマッハー複雑度|あーるけーえいちえすのたまのらでまっはーふくざつど" refname="RKHS の球のラデマッハー複雑度"}
+$B>0$、$\mathcal{F}_{B}\defeq\{f\in\mathcal{H}_{k}:\norm f\le B\}$ とする。標本 $S=(x_{1},\dots,x_{m})$ について
+$$
+\hat{\mathfrak{R}}_{S}(\mathcal{F}_{B})\le\frac Bm\Bigl(\sum_{i=1}^{m}k(x_{i},x_{i})\Bigr)^{1/2}
+$$
+が成り立つ。とくに $k(x,x)\le R^{2}$（すべての $x$）なら $\hat{\mathfrak{R}}_{S}(\mathcal{F}_{B})\le BR/\sqrt m$ である。
+:::
+
+::: proof
+$\sigma$ を固定し、$v_{\sigma}\defeq\sum_{i}\sigma_{i}k_{x_{i}}$ とおくと、再生性から $\sum_{i}\sigma_{i}f(x_{i})=\langle f,v_{\sigma}\rangle$ である。コーシー–シュワルツの不等式から $\sup_{\norm f\le B}\langle f,v_{\sigma}\rangle\le B\norm{v_{\sigma}}$ である。$2^{m}$ 個の数の平均について $(E_{\sigma}a_{\sigma})^{2}\le E_{\sigma}a_{\sigma}^{2}$（コーシー–シュワルツ）なので、
+$$
+E_{\sigma}\norm{v_{\sigma}}\le\bigl(E_{\sigma}\norm{v_{\sigma}}^{2}\bigr)^{1/2}=\Bigl(\sum_{i,j}E_{\sigma}[\sigma_{i}\sigma_{j}]k(x_{i},x_{j})\Bigr)^{1/2}=\Bigl(\sum_{i}k(x_{i},x_{i})\Bigr)^{1/2}
+$$
+となる（$i\ne j$ なら $E_{\sigma}[\sigma_{i}\sigma_{j}]=0$）。$\frac1m$ を掛ければよい。
+:::
+
+::: theorem マージンによる汎化の評価 {#stat:margin-bound keywords="margin bound for kernel classifiers: if x -> k(x, x') is measurable, H_k is separable and k(x,x) <= R^2, then with probability at least 1 - delta, for all f with ||f|| <= B, P(y f(x) <= 0) <= (1/m) #{i : y_i f(x_i) < gamma} + 2 B R / (gamma sqrt m) + sqrt(log(1/delta)/(2m)); proof with the ramp loss and the contraction lemma; application to the SVM solution" index="マージンによる汎化の評価|まーじんによるはんかのひょうか, ランプ損失|らんぷそんしつ" refname="マージンによる汎化の評価"}
+$(\mathcal{X},\mathcal{A})$ を可測空間、$k$ を正定値カーネルとし、次を仮定する：各 $x'$ で $x\mapsto k(x,x')$ は可測、$\mathcal{H}_{k}$ は可分、すべての $x$ で $k(x,x)\le R^{2}$。$D$ を $\mathcal{X}\times\{-1,1\}$ 上の確率測度、$S$ を $D$ に従う大きさ $m$ の i.i.d. 標本とし、$B,\gamma>0$、$\delta\in(0,1)$ とする。確率 $1-\delta$ 以上で、$\norm f\le B$ となるすべての $f\in\mathcal{H}_{k}$ について
+$$
+D\bigl(yf(x)\le0\bigr)\le\frac1m\#\{i:y_{i}f(x_{i})<\gamma\}+\frac{2BR}{\gamma\sqrt m}+\sqrt{\frac{\log(1/\delta)}{2m}}
+$$
+が成り立つ。
+:::
+
+::: intuition
+ノルムが $B$ 以下の分類器で、訓練データのほとんどを余裕 $\gamma$ 以上で正しく分類できたなら、新しいデータでの誤り率は小さい。評価の複雑さの項は $BR/(\gamma\sqrt m)$ で、特徴空間の次元が入らない。次元の代わりに「余裕とノルムの比」が複雑さを測る。
+:::
+
+::: proof
+**Step 1（可測性）.** 【主張：$\mathcal{H}_{k}$ の元は可測で、$\mathcal{G}\defeq\{(x,y)\mapsto\phi_{\gamma}(yf(x)):f\in\mathcal{F}_{B}\}$ は点ごと可測】ここで**ランプ損失** $\phi_{\gamma}$ を、$t\le0$ で $1$、$0<t<\gamma$ で $1-t/\gamma$、$t\ge\gamma$ で $0$ と定める。$\mathcal{H}_{S}$ の元（$k_{x'}$ の有限一次結合）は可測で、$f\in\mathcal{H}_{k}$ は \ref{stat:rkhs-basic.4} からその列のノルム極限（可算選択公理で列を選ぶ）、したがって \ref{stat:rkhs-basic.3} から各点の極限なので可測である。$\mathcal{H}_{k}$ の可算稠密部分集合 $\{g_{1},g_{2},\dots\}$ をとり、$\rho(g)\defeq Bg/\max(B,\norm g)\in\mathcal{F}_{B}$ とおく。$f\in\mathcal{F}_{B}$ について、$\norm{g_{n_{j}}-f}<1/j$ となる最小の $n_{j}$ をとると、$\rho$ の連続性から $\rho(g_{n_{j}})\to\rho(f)=f$（ノルムで、したがって各点で）である。$\phi_{\gamma}$ は連続なので、$\mathcal{G}$ は可算集合 $\{\phi_{\gamma}(y\rho(g_{n})(x))\}$ で点ごとに近似される。
+
+**Step 2（損失の比較）.** 【主張：$\mathbf{1}\{t\le0\}\le\phi_{\gamma}(t)\le\mathbf{1}\{t<\gamma\}$】$\phi_{\gamma}$ の定義から直ちに従う。よって $D(yf(x)\le0)\le D\phi_{\gamma}(yf(x))$、$P_{S}\phi_{\gamma}(yf(x))\le\frac1m\#\{i:y_{i}f(x_{i})<\gamma\}$ である。
+
+**Step 3（ラデマッハー複雑度）.** 【主張：$\hat{\mathfrak{R}}_{S}(\mathcal{G})\le BR/(\gamma\sqrt m)$】$A\defeq\{(y_{i}f(x_{i}))_{i\le m}:f\in\mathcal{F}_{B}\}\subseteq\mathbb{R}^{m}$ は、$\abs{f(x)}\le\norm f\sqrt{k(x,x)}\le BR$ なので有界である。$\phi_{\gamma}$ は $\frac1\gamma$-リプシッツなので、\ref{stat:contraction-lemma}から $\hat{\mathfrak{R}}_{S}(\mathcal{G})=\operatorname{Rad}(\phi_{\gamma}(A))\le\frac1\gamma\operatorname{Rad}(A)$ である。$\sigma\mapsto(\sigma_{i}y_{i})_{i}$ は $\{-1,1\}^{m}$ の全単射なので、$\operatorname{Rad}(A)=E_{\sigma}\sup_{f\in\mathcal{F}_{B}}\frac1m\sum_{i}\sigma_{i}f(x_{i})=\hat{\mathfrak{R}}_{(x_{1},\dots,x_{m})}(\mathcal{F}_{B})$ で、\ref{stat:kernel-ball-rademacher} からこれは $BR/\sqrt m$ 以下である。
+
+**Step 4（汎化誤差の評価）.** $\mathcal{G}$ は値が $[0,1]$ に入る点ごと可測なクラスなので、\ref{stat:rademacher-generalization.1} から、確率 $1-\delta$ 以上ですべての $f\in\mathcal{F}_{B}$ について $D\phi_{\gamma}(yf(x))\le P_{S}\phi_{\gamma}(yf(x))+2\mathfrak{R}_{m}(\mathcal{G})+\sqrt{\log(1/\delta)/(2m)}$ である。Step 3 から $\mathfrak{R}_{m}(\mathcal{G})\le BR/(\gamma\sqrt m)$ で、Step 2 と合わせて主張を得る。
+
+::: hypcheck
+- **$k(x,x)\le R^{2}$**：Step 3 で $A$ の有界性と球のラデマッハー複雑度の評価に使った。
+- **可分性とカーネルの可測性**：Step 1 で点ごと可測性を示すのに使った（\ref{stat:rademacher-generalization} の前提）。$\mathcal{X}$ が可分な距離空間で $k$ が連続なら、$\mathcal{H}_{k}$ は可分であることが知られている（ここでは証明しない）。
+- **$\gamma>0$**：Step 3 で $\phi_{\gamma}$ のリプシッツ定数 $1/\gamma$ に使った。$\gamma\to0$ では評価は意味を失う。
+- **i.i.d.**：\ref{stat:rademacher-generalization} を使うのに使った。
+:::
+:::
+
+::: corollary SVM の汎化の評価 {#stat:svm-generalization keywords="for the soft-margin SVM solution f-hat with parameter lambda, with probability at least 1 - delta, P(y f-hat(x) <= 0) <= (1/m) sum (1 - y_i f-hat(x_i))_+ + 2R/sqrt(lambda m) + sqrt(log(1/delta)/(2m))" index="SVM の汎化の評価|えすぶいえむのはんかのひょうか" refname="SVM の汎化の評価"}
+\ref{stat:margin-bound} の仮定のもとで、\ref{stat:svm-solution} の解 $\hat f$（標本から計算したもの）について、確率 $1-\delta$ 以上で
+$$
+D\bigl(y\hat f(x)\le0\bigr)\le\frac1m\sum_{i=1}^{m}\bigl(1-y_{i}\hat f(x_{i})\bigr)_{+}+\frac{2R}{\sqrt{\lambda m}}+\sqrt{\frac{\log(1/\delta)}{2m}}
+$$
+が成り立つ。
+:::
+
+::: proof
+$\norm{\hat f}\le1/\sqrt\lambda$ なので、$B=1/\sqrt\lambda$、$\gamma=1$ として \ref{stat:margin-bound} を使う。評価はすべての $f\in\mathcal{F}_{B}$ について同時に成り立つので、標本に依存する $\hat f$ にも使える。$\mathbf{1}\{t<1\}\le(1-t)_{+}$ から、$\#\{i:y_{i}\hat f(x_{i})<1\}/m$ はヒンジ損失の平均以下である。
+:::
+
+標本数 $m$ を増やすとき $\lambda m\to\infty$ となるように $\lambda$ を選べば、複雑さの項は $0$ に近づく。どの $\lambda$ が最適かは、訓練のヒンジ損失との兼ね合いで決まる（正則化の係数の選択）。
+
+## 深層学習の汎化の謎 {#stat:sec-krn-deep}
+
+この節は紹介である。数学的な主張は述べず、出典の書誌は確認したが、主張の内容は要旨と二次資料による（2026-12-24 確認）。
+
+**ランダムなラベルへの当てはまり.** C. Zhang, S. Bengio, M. Hardt, B. Recht and O. Vinyals, "Understanding deep learning requires rethinking generalization"（ICLR 2017）は、画像分類で標準的に使われる深いニューラルネットワークが、確率的勾配法で訓練すると、ラベルをランダムに付け替えたデータにも訓練誤差 $0$ まで当てはまることを実験で示した。これは、そのクラスの経験ラデマッハー複雑度がほぼ最大（でたらめな符号に完全に合わせられる）であることを意味し、\ref{stat:rademacher-generalization} のようなクラス全体での一様な評価は、本物のラベルで訓練したときによく汎化する理由を説明できない。
+
+**二重降下.** M. Belkin, D. Hsu, S. Ma and S. Mandal, "Reconciling modern machine-learning practice and the classical bias–variance trade-off", *Proceedings of the National Academy of Sciences* 116 (2019), no. 32, 15849–15854 は、モデルの大きさを増やしたときのテスト誤差が、古典的な U 字型の曲線をたどった後、訓練データを完全に補間できる大きさ（補間の閾値）の付近で最大になり、それを超えると再び下がる「二重降下」の曲線を描くことを、ランダム特徴のモデルやニューラルネットワークで示した。P. Nakkiran ほか "Deep double descent: where bigger models and more data hurt"（ICLR 2020）は、同様の現象を深層学習の訓練の反復回数などについても報告している。補間の閾値を超えた領域では、訓練誤差 $0$ の解が無数にあり、学習の算法がそのうちどれを選ぶか（\ref{stat:min-norm-interpolation} の最小ノルム補間のような暗黙の正則化）が汎化を決めると考えられている。
+
+**良性の過学習.** P. L. Bartlett, P. M. Long, G. Lugosi and A. Tsigler, "Benign overfitting in linear regression", *Proceedings of the National Academy of Sciences* 117 (2020), no. 48, 30063–30070 は、雑音のある線形回帰で、最小ノルムの補間解（訓練データに完全に当てはまる解）の予測誤差が $0$ に近づく（過学習が「良性」になる）ための条件を、データの共分散の固有値の減り方で有限標本の形で特徴づけた。要旨によれば、無限次元の設定では、良性の過学習は固有値の減り方の狭い範囲でしか起こらない。
+
+これらの現象は、仮説クラスの大きさ（VC 次元・ラデマッハー複雑度）だけで汎化を説明する古典的な理論の限界を示しており、学習の算法の性質（暗黙の正則化）、データの分布の構造、補間の幾何を取り込んだ理論が研究されている。どの説明が正しいかは、2026 年 12 月の時点でも定まっていない（これは筆者の判断で、特定の出典による主張ではない）。
+
+## 問題 {#stat:sec-krn-problems}
+
+::: problem {#stat:prob-krn-ridge-gaussian}
+$m=2$、$x_{1}\ne x_{2}$、ガウスカーネル $k(x,y)=e^{-\abs{x-y}^{2}/2}$ とし、$\rho\defeq k(x_{1},x_{2})\in(0,1)$ とおく。カーネルリッジ回帰の解の係数 $\alpha$ を $\rho$、$\lambda$、$y$ で表し、$\abs{x_{1}-x_{2}}\to\infty$（$\rho\to0$）のときの $\hat f$ の振る舞いを述べよ。
+:::
+
+::: solution
+$K=\begin{pmatrix}1&\rho\\\rho&1\end{pmatrix}$、$c\defeq1+2\lambda$ とすると、$K+2\lambda I=\begin{pmatrix}c&\rho\\\rho&c\end{pmatrix}$ の逆行列は $\frac1{c^{2}-\rho^{2}}\begin{pmatrix}c&-\rho\\-\rho&c\end{pmatrix}$ なので、$\alpha_{1}=\frac{cy_{1}-\rho y_{2}}{c^{2}-\rho^{2}}$、$\alpha_{2}=\frac{cy_{2}-\rho y_{1}}{c^{2}-\rho^{2}}$ である。$\rho\to0$ では $\alpha_{i}\to y_{i}/(1+2\lambda)$ で、$\hat f$ は二つの点のまわりの、高さ $y_{i}/(1+2\lambda)$ のガウス関数の山の和に近づく。点が遠いと互いに影響せず、各点で値を $1/(1+2\lambda)$ 倍に縮めて当てはめる。
+:::
+
+::: problem {#stat:prob-krn-representer-fails}
+\ref{stat:representer-theorem} で $\Omega$ が単調でない場合に結論が成り立たない例を作れ。
+:::
+
+::: solution
+$\mathcal{X}=\mathbb{R}^{2}$、$k(x,y)=\langle x,y\rangle$、$m=1$、$x_{1}=(1,0)$ とする。$G\equiv0$、$\Omega(r)\defeq(r-1)^{2}$ とすると、$J(f_{w})=(\abs w-1)^{2}$ の最小点は $\abs w=1$ の円全体で、$\mathcal{H}_{S}=\{f_{w}:w_{2}=0\}$ に属さない最小点（たとえば $w=(0,1)$）がある。射影 $P$ は $w=(0,1)$ を $0$ に写し、$J(0)=1>0=J(f_{(0,1)})$ なので、1 の $J(Pf)\le J(f)$ も成り立たない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 表現定理は $G$ に何も仮定しない。最小点の存在は別の問題で、SVM やカーネルリッジ回帰では凸性と強制性（$J(f)\ge\lambda\norm f^{2}$）から示した。マージンの評価の可測性の仮定（カーネルの可測性と可分性）は、\ref{stat:rademacher-generalization} を使うための技術的なものである。
+
+**変形と一般化.** 正則化の項がノルムの単調関数であることは、すべての $G$ について表現定理が成り立つための必要条件にもなる、という逆向きの結果がある（F. Dinuzzo and B. Schölkopf, "The representer theorem for Hilbert spaces: a necessary and sufficient condition", NIPS 2012, arXiv:1205.1928。書誌と要旨を確認し、本文は読んでいない。2026-12-24。ここでは証明しない）。マージンの評価は、ブースティングの凸結合のクラスにも同じ論法（\ref{stat:prob-rad-convex-hull} と縮約原理）で使える。カーネル法の歴史的な出典として、表現定理は G. Kimeldorf and G. Wahba, "Some results on Tchebycheffian spline functions", *Journal of Mathematical Analysis and Applications* 33 (1971), no. 1, 82–95（二乗損失と二乗ノルムの罰則の場合）と、B. Schölkopf, R. Herbrich and A. J. Smola, "A generalized representer theorem", COLT 2001, *Lecture Notes in Computer Science* 2111, 416–426（一般の損失と狭義単調増加な罰則）による（いずれも書誌を確認した。2026-12-24）。
+
+**高い視点から.** 表現定理は、無限次元の最適化問題が、データが張る有限次元の部分空間に「射影で閉じ込められる」ことを述べる。カーネル法は、表現力を特徴空間の次元から得て、汎化をノルム（マージン）で制御する。深層学習の謎は、この二つの役割分担がもはや成り立たないように見えることにある。比喩で言えば、古典的な理論は「道具箱の大きさ」で失敗の危険を見積もるが、現代の学習では巨大な道具箱から職人（算法）が自然に簡素な道具を選んでいるようで、その「職人の癖」を数学で捉えることが今の課題である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

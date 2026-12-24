@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一様収束と VC の不等式 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/10-learning-theory/03-vc-inequality.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 一様収束と VC の不等式 {#stat:page-vc-inequality keywords="symmetrization with a ghost sample: P(sup |P_S g - P g| > eps) <= 2 P(sup |P_S g - P_S' g| > eps/2) for m eps^2 >= 2, random swaps and Rademacher signs, Vapnik-Chervonenkis inequality P(sup_g |P_S g - P g| > eps) <= 4 tau(2m) exp(-m eps^2 / 8), uniform convergence for classes of finite VC dimension, explicit sample size for uniform convergence and agnostic PAC learning by ERM, Glivenko-Cantelli theorem with an exponential rate"}
+
+有限の仮説クラスでは、ヘフディングの不等式と和集合の評価で一様収束が得られた（\ref{stat:finite-agnostic}）。無限のクラスでは和をとる相手が無限個なので、この議論はそのままでは使えない。ヴァプニクとチェルヴォネンキス（1971）の発想は、真の期待値 $Pg$ を、同じ分布から独立に取ったもう一つの標本（**ゴースト標本**）での平均で置き換えることである。そうすると比べる量はすべて $2m$ 個の標本点の上の値だけで決まり、無限のクラスも $2m$ 点の上では成長関数 $\tau(2m)$ 通りの見え方しかもたない。さらに、二つの標本の点を入れ替えても分布が変わらないことを使うと、確率はランダムな符号の和の確率になり、ヘフディングの不等式が使える。このページではこの議論で **VC の不等式**を証明し、VC 次元が有限なクラスが一様収束性をもち、ERM で不可知 PAC 学習できることを、標本数の明示的な評価とともに導く。
+
+## 記法と定義の確認 {#stat:sec-vci-notation}
+
+::: notation
+- 前のページの定義と補題：\ref{stat:outer-probability}, \ref{stat:pointwise-measurable}, \ref{stat:uniform-convergence-property}, \ref{stat:representative-erm}, \ref{stat:pointwise-measurable-sup}。
+- 前のページの定義と結果：\ref{stat:vc-dimension}, \ref{stat:sauer-shelah}, \ref{stat:sauer-polynomial}, \ref{stat:loss-class-growth}。
+- 確率論と測度論から使う結果：\ref{prb:basic-inequalities}（チェビシェフ）, \ref{prb:hoeffding-inequality}, \ref{meas:tonelli}, \ref{meas:measure-uniqueness}, \ref{prb:independence-criteria}（独立な確率変数の和の分散）。
+- 可測空間 $\mathcal{W}$ 上の確率測度 $P$ と可測関数 $g$ について $Pg\defeq\int g\,dP$ と書く。標本 $S=(w_{1},\dots,w_{m})$ について $P_{S}g\defeq\frac1m\sum_{i\le m}g(w_{i})$ と書く（**経験平均**）。学習の設定では $\mathcal{W}=\mathcal{Z}$、$P=D$、$g=\ell_{h}$ で、$P_{S}\ell_{h}=L_{S}(h)$、$D\ell_{h}=L_{D}(h)$ である。
+- **ラデマッハー変数**とは、$P(\sigma=1)=P(\sigma=-1)=\frac12$ となる確率変数のことである。$\sigma=(\sigma_{1},\dots,\sigma_{m})$ が独立なラデマッハー変数の組のとき、$\sigma$ は $\{-1,1\}^{m}$ 上の一様分布に従う。
+- 体系は $\ZFC$。**選択公理**：このページの証明では使わない。点ごと可測なクラスの可算な部分集合 $\mathcal{G}_{0}$ には番号を付けて固定し、「条件をみたす最小の番号」で仮説を選ぶ。
+:::
+
+## ゴースト標本による対称化 {#stat:sec-vci-symmetrization}
+
+::: lemma ゴースト標本の補題 {#stat:ghost-sample keywords="symmetrization lemma: for a pointwise measurable class G of [0,1]-valued functions and independent samples S, S' of size m with m eps^2 >= 2, P(sup_g |P_S g - P g| > eps) <= 2 P(sup_g |P_S g - P_S' g| > eps/2); proof by choosing a bad g measurably and Chebyshev's inequality for the ghost sample" index="ゴースト標本の補題|ごーすとひょうほんのほだい, 対称化|たいしょうか, ゴースト標本|ごーすとひょうほん" refname="ゴースト標本の補題"}
+$\mathcal{G}$ を可測空間 $\mathcal{W}$ 上の点ごと可測なクラスで、値が $[0,1]$ に入るものとし、$P$ を $\mathcal{W}$ 上の確率測度とする。$S=(w_{1},\dots,w_{m})$ と $S'=(w_{1}',\dots,w_{m}')$ を、$P$ に従う $2m$ 個の i.i.d. 確率変数とする。$\varepsilon>0$、$m\varepsilon^{2}\ge2$ なら
+$$
+P\Bigl(\sup_{g\in\mathcal{G}}\abs{P_{S}g-Pg}>\varepsilon\Bigr)\le2P\Bigl(\sup_{g\in\mathcal{G}}\abs{P_{S}g-P_{S'}g}>\frac\varepsilon2\Bigr)
+$$
+が成り立つ。
+:::
+
+::: intuition
+標本 $S$ の上で平均が真の値から大きくずれている関数 $g$ があったとする。独立なゴースト標本 $S'$ の上では、$g$ の平均はたいてい真の値に近い（チェビシェフの不等式）。すると二つの標本の上の平均どうしも大きく離れている。つまり「真の値からのずれ」は「二つの標本の間のずれ」で抑えられ、後者は標本点だけで決まる量である。
+:::
+
+::: proof
+**Step 1（ずれている関数を可測に選ぶ）.** $\mathcal{G}$ の可算な部分集合 $\mathcal{G}_{0}=\{g_{1},g_{2},\dots\}$ を \ref{stat:pointwise-measurable} のようにとる。$Z(S)\defeq\sup_{g\in\mathcal{G}}\abs{P_{S}g-Pg}$、$Z'(S,S')\defeq\sup_{g\in\mathcal{G}}\abs{P_{S}g-P_{S'}g}$ とおく。【主張：$Z$, $Z'$ は可測で、$\{Z>\varepsilon\}$ の上で $\kappa(S)\defeq\min\{k:\abs{P_{S}g_{k}-Pg_{k}}>\varepsilon\}$ が定まり、$\{\kappa=k\}$ は可測】\ref{stat:pointwise-measurable-sup.1} を $\Phi(t_{1},\dots,t_{m},s)=\abs{\frac1m\sum t_{i}-s}$、および $2m$ 点と $\Phi(t,t',s)=\abs{\frac1m\sum t_{i}-\frac1m\sum t_{i}'}$ に使えば、$Z$, $Z'$ は可測で、上限は $\mathcal{G}_{0}$ の上の上限に等しい。よって $Z(S)>\varepsilon$ なら $\abs{P_{S}g_{k}-Pg_{k}}>\varepsilon$ となる $k$ があり、その最小値 $\kappa(S)$ が定まる。$\{\kappa=k\}$ は可測な事象 $\{\abs{P_{S}g_{j}-Pg_{j}}>\varepsilon\}$（$j\le k$）とその補集合の有限個の共通部分である。
+
+**Step 2（ゴースト標本の上の集中）.** 【主張：$g\in\mathcal{G}$ について $P\bigl(\abs{P_{S'}g-Pg}\le\frac\varepsilon2\bigr)\ge\frac12$】$g(w_{1}'),\dots,g(w_{m}')$ は独立で同分布、値は $[0,1]$ なので、$\operatorname{Var}(g(w_{1}'))=E[g^{2}]-(Pg)^{2}\le Pg-(Pg)^{2}\le\frac14$ であり、$\operatorname{Var}(P_{S'}g)\le\frac1{4m}$ である（\ref{prb:independence-criteria.3}）。チェビシェフの不等式から $P(\abs{P_{S'}g-Pg}>\frac\varepsilon2)\le\frac{1/(4m)}{\varepsilon^{2}/4}=\frac{1}{m\varepsilon^{2}}\le\frac12$ である。
+
+**Step 3（三角不等式）.** 【主張：$Z(S)>\varepsilon$ かつ $\abs{P_{S'}g_{\kappa(S)}-Pg_{\kappa(S)}}\le\frac\varepsilon2$ なら $Z'(S,S')>\frac\varepsilon2$】$g\defeq g_{\kappa(S)}$ について、$\abs{P_{S}g-P_{S'}g}\ge\abs{P_{S}g-Pg}-\abs{P_{S'}g-Pg}>\varepsilon-\frac\varepsilon2$ である。
+
+**Step 4（積分する）.** 【主張：$P(Z'>\frac\varepsilon2)\ge\frac12P(Z>\varepsilon)$】$(S,S')$ の分布は $P^{m}\otimes P^{m}$ である。Step 3 から、$\{Z'>\varepsilon/2\}$ は可測な集合 $E\defeq\bigcup_{k}\{\kappa(S)=k\}\times\{S':\abs{P_{S'}g_{k}-Pg_{k}}\le\varepsilon/2\}$ を含む。トネリの定理で $S'$ について先に積分すると、Step 2 から
+$$
+P(E)=\sum_{k}P^{m}(\kappa=k)\,P^{m}\Bigl(\abs{P_{S'}g_{k}-Pg_{k}}\le\frac\varepsilon2\Bigr)\ge\frac12\sum_{k}P^{m}(\kappa=k)=\frac12P(Z>\varepsilon)
+$$
+となる。両辺を 2 倍すれば主張の不等式である。
+
+::: hypcheck
+- **$m\varepsilon^{2}\ge2$**：Step 2 でチェビシェフの評価を $\frac12$ 以下にするのに使った。$m\varepsilon^{2}<2$ のときも、後の定理では右辺の評価が $1$ を超えるので困らない。
+- **値が $[0,1]$ に入ること**：Step 2 の分散の評価に使った。
+- **$S$ と $S'$ の独立性**：Step 4 でトネリの定理を積測度に使うのに使った。
+- **点ごと可測性**：Step 1 で上限の可測性と、ずれている関数の可測な選び方に使った。
+:::
+:::
+
+## VC の不等式 {#stat:sec-vci-inequality}
+
+::: theorem VC の不等式 {#stat:vc-inequality keywords="Vapnik-Chervonenkis inequality: for a pointwise measurable class G of measurable {0,1}-valued functions with growth function tau_G, P(sup_g |P_S g - P g| > eps) <= 4 tau_G(2m) exp(-m eps^2 / 8) for all eps > 0 and m >= 1; proof by ghost sample, random swaps and Hoeffding's inequality for Rademacher sums" index="VC の不等式|ぶいしーのふとうしき, ヴァプニク–チェルヴォネンキスの不等式|う゛ぁぷにくちぇるう゛ぉねんきすのふとうしき" refname="VC の不等式"}
+$\mathcal{G}$ を可測空間 $\mathcal{W}$ 上の $\{0,1\}$ 値可測関数の点ごと可測なクラスとし、$\tau_{\mathcal{G}}$ をその成長関数とする。$\mathcal{W}$ 上の任意の確率測度 $P$、$\varepsilon>0$、$m\ge1$ について、$P$ に従う i.i.d. の標本 $S$ に対して
+$$
+P\Bigl(\sup_{g\in\mathcal{G}}\abs{P_{S}g-Pg}>\varepsilon\Bigr)\le4\tau_{\mathcal{G}}(2m)\,e^{-m\varepsilon^{2}/8}
+$$
+が成り立つ。
+:::
+
+::: intuition
+クラス全体で経験平均が真の平均から $\varepsilon$ 以上ずれる確率は、「$2m$ 点の上の見え方の数」と「一つの見え方についてのずれの確率（ヘフディング型）」の積で抑えられる。見え方の数が多項式なら、指数的な減少がそれに勝ち、確率は $0$ に近づく。
+:::
+
+::: proof
+**Step 1（ゴースト標本）.** $m\varepsilon^{2}<2$ なら右辺は $4e^{-1/4}>1$ 以上なので自明である。$m\varepsilon^{2}\ge2$ とし、ゴースト標本 $S'$ をとって、$Z'(S,S')\defeq\sup_{g}\abs{P_{S}g-P_{S'}g}$ とおく。【主張：左辺は $2P(Z'>\varepsilon/2)$ 以下】\ref{stat:ghost-sample} による。
+
+**Step 2（入れ替えによる対称性）.** $\sigma\in\{-1,1\}^{m}$ について、$T_{\sigma}(S,S')$ を、$\sigma_{i}=-1$ の $i$ について $w_{i}$ と $w_{i}'$ を入れ替えた組とする。【主張：$P(Z'>\varepsilon/2)=E\bigl[q(S,S')\bigr]$、ただし $q(S,S')\defeq2^{-m}\#\{\sigma:Z'(T_{\sigma}(S,S'))>\varepsilon/2\}$】$2m$ 個の成分を並べ替えた $T_{\sigma}(S,S')$ も i.i.d. で各成分の分布は $P$ なので、その分布は $(S,S')$ と同じ積測度である（積測度は可測な長方形の上の値で決まる：\ref{meas:measure-uniqueness}）。よって各 $\sigma$ で $P(Z'\circ T_{\sigma}>\varepsilon/2)=P(Z'>\varepsilon/2)$ で、$\sigma$ について平均をとれば主張を得る（$q$ は可測関数の有限和である）。
+
+**Step 3（標本を固定して見え方を数える）.** $(S,S')$ を固定する。$g\in\mathcal{G}$ について $a_{i}(g)\defeq g(w_{i})-g(w_{i}')\in\{-1,0,1\}$ とおくと、
+$$
+Z'(T_{\sigma}(S,S'))=\sup_{g\in\mathcal{G}}\Bigl|\frac1m\sum_{i=1}^{m}\sigma_{i}a_{i}(g)\Bigr|
+$$
+である（入れ替えると $a_{i}$ の符号が変わる）。【主張：ベクトル $a(g)=(a_{1}(g),\dots,a_{m}(g))$ のとりうる値の集合 $V$ は $\tau_{\mathcal{G}}(2m)$ 個以下】$a(g)$ は $\mathcal{G}$ の $2m$ 点 $(w_{1},\dots,w_{m},w_{1}',\dots,w_{m}')$ への制限の元で決まり、制限の元の個数は $\tau_{\mathcal{G}}(2m)$ 以下である。
+
+**Step 4（符号つきの和の評価）.** 【主張：$q(S,S')\le2\tau_{\mathcal{G}}(2m)e^{-m\varepsilon^{2}/8}$】$\sigma$ を独立なラデマッハー変数の組とすると、$q(S,S')=P_{\sigma}\bigl(\max_{a\in V}\abs{\sum_{i}\sigma_{i}a_{i}}>m\varepsilon/2\bigr)$ である。$a\in V$ を固定すると、$\sigma_{i}a_{i}$ は独立で $[-\abs{a_{i}},\abs{a_{i}}]$ に値をとり平均 $0$ である。$a=0$ なら確率は $0$ で、そうでなければ\ref{prb:hoeffding-inequality.3}を $\sum_{i}(2\abs{a_{i}})^{2}\le4m$ で使って
+$$
+P_{\sigma}\Bigl(\Bigl|\sum_{i}\sigma_{i}a_{i}\Bigr|\ge\frac{m\varepsilon}2\Bigr)\le2\exp\Bigl(-\frac{2(m\varepsilon/2)^{2}}{4m}\Bigr)=2e^{-m\varepsilon^{2}/8}
+$$
+を得る。$V$ の元について足せば主張が従う。
+
+**Step 5（まとめ）.** Step 1, 2, 4 から、左辺は $2E[q(S,S')]\le4\tau_{\mathcal{G}}(2m)e^{-m\varepsilon^{2}/8}$ 以下である。
+
+::: hypcheck
+- **$\{0,1\}$ 値であること**：Step 3 で、$2m$ 点の上の見え方の数を成長関数で抑えるのに使った（Step 1 の補題には $[0,1]$ 値で十分）。
+- **i.i.d. であること**：Step 2 で入れ替えても分布が変わらないことに使った。独立でも同分布でない標本では入れ替えの対称性が崩れる。
+- **点ごと可測性**：Step 1 と、$Z'$ の可測性（Step 2 で期待値をとるため）に使った。
+- **分布 $P$**：何も仮定していない。評価は $P$ によらない。
+:::
+:::
+
+::: example 経験分布関数の一様収束
+$\mathcal{W}=\mathbb{R}$、$\mathcal{G}=\{\mathbf{1}_{(-\infty,t]}:t\in\mathbb{R}\}$ とすると、$P_{S}\mathbf{1}_{(-\infty,t]}=F_{m}(t)$ は経験分布関数、$P\mathbf{1}_{(-\infty,t]}=F(t)$ は分布関数である。このクラスは点ごと可測で（\ref{stat:pointwise-measurable} の後の例）、成長関数は $m+1$ である（\ref{stat:vc-examples.1}）。VC の不等式から
+$$
+P\Bigl(\sup_{t}\abs{F_{m}(t)-F(t)}>\varepsilon\Bigr)\le4(2m+1)e^{-m\varepsilon^{2}/8}
+$$
+であり、右辺は $m$ について和が有限なので、ボレル–カンテリの補題（\ref{prb:borel-cantelli}）から $\sup_{t}\abs{F_{m}-F}\to0$（a.s.）が従う。これはグリヴェンコ–カンテリの定理（\see{prb:glivenko-cantelli}）の、収束の速さつきの別証明である。
+:::
+
+## VC 次元が有限なクラスの学習 {#stat:sec-vci-learning}
+
+::: lemma 標本数の計算 {#stat:sample-size-lemma keywords="if a >= 1, b >= 0 and x >= 4a log(2a) + 2b then x >= a log x + b" index="標本数の計算の補題|ひょうほんすうのけいさんのほだい"}
+$a\ge1$、$b\ge0$ とする。$x\ge4a\log(2a)+2b$ なら $x\ge a\log x+b$ である。
+:::
+
+::: proof
+$x>0$ である。$\log t\le t-1$（$t>0$）を $t=x/(2a)$ で使うと、$a\log x=a\log(2a)+a\log\frac{x}{2a}\le a\log(2a)+\frac x2-a$ である。$\log(2a)\ge\log2>0$ なので $a\log(2a)+b\le2a\log(2a)+b\le\frac x2$ であり、$a\log x+b\le\frac x2+a\log(2a)+b\le x$ となる。
+:::
+
+::: theorem VC 次元が有限なクラスの一様収束 {#stat:finite-vc-uniform-convergence keywords="if H is pointwise measurable with VCdim(H) = d < infinity then H has the uniform convergence property with m^UC(eps, delta) <= (32 d / eps^2) log(16 d / eps^2) + (16 / eps^2)(d log(2e) + log(4/delta)), and every ERM agnostically PAC learns H with m_H(eps, delta) <= m^UC(eps/2, delta)" index="VC 次元が有限なクラスの一様収束|ぶいしーじげんがゆうげんなくらすのいちようしゅうそく" refname="VC 次元が有限なクラスの一様収束"}
+$\mathcal{H}$ を点ごと可測な仮説クラスで、$\operatorname{VCdim}(\mathcal{H})=d$ が $1$ 以上の有限な値であるものとする。
+1. すべての分布 $D$、$\varepsilon>0$、$m\ge d/2$ について
+$$
+D^{m}\Bigl(\sup_{h\in\mathcal{H}}\abs{L_{S}(h)-L_{D}(h)}>\varepsilon\Bigr)\le4\Bigl(\frac{2em}{d}\Bigr)^{d}e^{-m\varepsilon^{2}/8}
+$$
+が成り立つ。
+2. $\mathcal{H}$ は一様収束性をもち、
+$$
+m^{\mathrm{UC}}_{\mathcal{H}}(\varepsilon,\delta)\le\Bigl\lceil\frac{32d}{\varepsilon^{2}}\log\frac{16d}{\varepsilon^{2}}+\frac{16}{\varepsilon^{2}}\Bigl(d\log(2e)+\log\frac4\delta\Bigr)\Bigr\rceil
+$$
+である。
+3. $\mathcal{H}$ のどの ERM の算法も $\mathcal{H}$ を不可知 PAC 学習し、$m_{\mathcal{H}}(\varepsilon,\delta)\le m^{\mathrm{UC}}_{\mathcal{H}}(\varepsilon/2,\delta)$ である。
+:::
+
+::: intuition
+VC 次元 $d$ のクラスでは、おおよそ $d/\varepsilon^{2}$（に対数の因子を掛けた）個の標本があれば、クラスのすべての仮説の訓練誤差が真の誤差から $\varepsilon$ 以内に入る。したがって訓練誤差を最小にすれば、クラスで最良の仮説に $2\varepsilon$ 以内まで近づける。有限クラスの $\log\abs{\mathcal{H}}$ が、VC 次元 $d$ に置き換わった。
+:::
+
+::: proof
+**Step 1（VC の不等式の適用）.** 【主張：1 が成り立つ】損失クラス $\ell_{\mathcal{H}}$ は点ごと可測で（\ref{stat:pointwise-measurable-sup} の後の注意）、\ref{stat:loss-class-growth} と \ref{stat:sauer-polynomial.1}（$2m\ge d$）から $\tau_{\ell_{\mathcal{H}}}(2m)\le\tau_{\mathcal{H}}(2m)\le(2em/d)^{d}$ である。\ref{stat:vc-inequality} を $\mathcal{G}=\ell_{\mathcal{H}}$、$P=D$ に使えばよい。
+
+**Step 2（十分な標本数）.** $0<\varepsilon,\delta<1$ とし、$a\defeq8d/\varepsilon^{2}$、$b\defeq\frac{8}{\varepsilon^{2}}(d\log(2e)+\log\frac4\delta)$ とおく。【主張：$m\ge4a\log(2a)+2b$ なら 1 の右辺は $\delta$ 以下で、$m\ge d/2$】$a\ge1$ なので \ref{stat:sample-size-lemma} から $m\ge a\log m+b$、すなわち
+$$
+\frac{m\varepsilon^{2}}8\ge d\log m+d\log(2e)+\log\frac4\delta\ge d\log\frac{2em}{d}+\log\frac4\delta
+$$
+である（$d\ge1$ なので $\log\frac{2e}{d}\le\log(2e)$）。両辺の指数をとって整理すると $4(2em/d)^{d}e^{-m\varepsilon^{2}/8}\le\delta$ となる。また $m\ge2b\ge16d\log(2e)/\varepsilon^{2}>d$ である。$4a\log(2a)+2b$ は 2 の式の右辺の天井の中身に等しい。
+
+**Step 3（ERM）.** 3 は 2 と \ref{stat:representative-erm.2} から従う。
+
+::: hypcheck
+- **VC 次元が有限であること**：Step 1 で成長関数を多項式で抑えるのに使った。VC 次元が $\infty$ なら成長関数は $2^{m}$ で、VC の不等式の右辺は $0$ に近づかない。実際このとき PAC 学習すらできない（\see{stat:infinite-vc-not-learnable}）。
+- **$d\ge1$**：Step 1 の多項式評価と Step 2 の $a\ge1$ に使った。$d=0$ のクラスは、$\mathcal{H}$ がどの点でも区別できない（すべての仮説が同じ関数）ので、$\abs{\mathcal{H}}=1$ として \ref{stat:finite-agnostic} が使える。
+- **点ごと可測性**：VC の不等式を使うために必要である。
+:::
+:::
+
+::: remark 定数について {#stat:vc-constants}
+文献では、VC の不等式は $P(\sup\abs{P_{S}g-Pg}>\varepsilon)\le8\tau(m)e^{-m\varepsilon^{2}/32}$ の形で Vapnik–Chervonenkis（1971）に帰せられることが多い（講義録などの二次資料による。元論文の本文の定数は確認できなかった。2026-12-24）。定数は証明の細部（ゴースト標本の段で $\varepsilon/2$ を使うか、入れ替えの段で何を評価するか）で変わる。ここで得た評価の $\log$ の因子は、チェイニングという方法で取り除けることが知られている（\see{stat:fundamental-theorem-pac} の補足）。
+:::
+
+## 問題 {#stat:sec-vci-problems}
+
+::: problem {#stat:prob-vci-intervals}
+$\mathcal{X}=\mathbb{R}$ 上の区間のクラス（\ref{stat:vc-examples.2}）について、\ref{stat:finite-vc-uniform-convergence} の評価で $\varepsilon=0.1$、$\delta=0.05$ の一様収束に十分な標本数を求めよ（概数でよい）。
+:::
+
+::: solution
+$d=2$ である。$\frac{32\cdot2}{0.01}\log\frac{32}{0.01}=6400\log3200\approx6400\times8.07\approx51{,}650$、$\frac{16}{0.01}(2\log(2e)+\log80)=1600\times(3.39+4.38)\approx12{,}430$ なので、約 $64{,}100$ 個で十分である。評価の定数は大きいが、$d$ と $\varepsilon$ への依存の形が重要である。
+:::
+
+::: problem {#stat:prob-vci-ghost-necessary}
+\ref{stat:ghost-sample} で $m\varepsilon^{2}\ge2$ を外すと、結論が成り立たないことがある。$\mathcal{G}=\{g\}$（一つの関数）で $P(g=1)=p$、$P(g=0)=1-p$（$0<p<1$）とし、$m=1$、$0<\varepsilon<\min(p,1-p)$ のとき両辺を計算せよ。$p=0.1$ のとき結論が破れることを確かめよ。
+:::
+
+::: solution
+$m=1$ なら $P_{S}g=g(w_{1})\in\{0,1\}$ で、$\abs{P_{S}g-p}$ は $1-p$ か $p$ なので、どちらも $\varepsilon$ より大きい。よって左辺は $1$ である。右辺は、$\abs{g(w_{1})-g(w_{1}')}$ が $0$ か $1$ なので $2P(g(w_{1})\ne g(w_{1}'))=2\cdot2p(1-p)=4p(1-p)$ である。$p=0.1$ なら右辺は $0.36<1$ となり、結論は成り立たない。$p=\frac12$ なら右辺も $1$ で等号になる。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** ゴースト標本の補題は $[0,1]$ 値の関数で成り立ち、$\{0,1\}$ 値であることは見え方を数える段だけで使う。分布 $P$ には何の仮定も置いていない。一点集合の可測性は使っていない。
+
+**変形と一般化.** 実数値関数のクラスでは、見え方の数の代わりに被覆数（$L^{1}(P_{S})$ や $L^{\infty}$ の距離で $\varepsilon$ 近似するのに必要な関数の数）を使えば同じ議論ができる。期待値での評価に切り替え、入れ替えの段の $\sigma$ をそのまま残したものが、次の次のページ \see{stat:page-rademacher} で扱う量である。$\log$ の因子を除いた $\sqrt{d/m}$ の評価は、ダドリーのチェイニングによる。
+
+**高い視点から.** 対称化は「比べる相手を真の分布から、もう一つの標本に替える」という一歩で、無限次元の問題（関数全体での一様性）を有限の組合せ論（$2m$ 点の上のラベル付け）に変える。双子の標本を並べてコインを投げ、どちらを訓練に使うかを決めると考えればよい。コインの出目は標本の値と無関係なので、標本を固定してコインだけで確率を計算できる。これが学習理論で繰り返し現れる対称化の議論の原型である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
