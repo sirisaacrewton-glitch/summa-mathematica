@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>推定の幾何：最尤推定・クラメール–ラオ・自然勾配・em アルゴリズム | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/09-information-geometry/07-inference.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 推定の幾何：最尤推定・クラメール–ラオ・自然勾配・em アルゴリズム {#stat:page-ig-inference keywords="maximum likelihood in an exponential family: the average log-likelihood is theta . T-bar - psi(theta), the MLE exists iff T-bar lies in the expectation parameter space and then eta(theta-hat) = T-bar (moment matching), the MLE in an e-flat submodel is the m-projection of the empirical point; on a finite sample space the average log-likelihood is -H(p-hat) - KL(p-hat || q); multivariate Cramer-Rao inequality Cov T >= Dh g^{-1} Dh^T as Bessel's inequality for the projection onto the score space, the Fisher norm of the gradient; exponential families attain it; a one-parameter model admitting an efficient estimator for every theta is an exponential family; natural gradient as steepest ascent in the Fisher metric, equals the Newton step for exponential family likelihoods; em algorithm as alternating e- and m-projections, monotonicity of the likelihood, coincidence with the EM algorithm on finite spaces"}
+
+これまでのページで作った幾何を、統計的推測の基本的な手続きに当てはめる。指数型分布族の最尤推定は、データの点を e-平坦なモデルへ m-射影することである。クラメール–ラオの不等式は、推定量をスコアの張る空間（接空間）へ直交射影したときのベッセルの不等式で、下限はフィッシャー計量で測った勾配の長さの 2 乗である。最後に、フィッシャー計量で最急方向を測る**自然勾配**と、e-射影と m-射影を交互に行う **em アルゴリズム**を、入口の結果に絞って扱う。
+
+## 記法と定義の確認 {#stat:sec-igin-notation}
+
+::: notation
+- 前のページまでの結果 \ref{stat:ig-exponential-family}, \ref{stat:ig-log-partition}, \ref{stat:ig-exponential-regular}、双対平坦構造とポテンシャルは \ref{stat:ig-exponential-dually-flat}, \ref{stat:ig-potential}、正準発散と KL 発散は \ref{stat:ig-bregman}, \ref{stat:ig-kl-canonical}、射影定理は \ref{stat:ig-m-projection}, \ref{stat:ig-e-projection}。
+- 推定の系列の 1 次元の不等式 \ref{stat:cramer-rao}、最尤推定量の定義と例は \ref{stat:mle-examples}。リーマン多様体の勾配 $\operatorname{grad}f=\sum_{i,j}g^{ij}\partial_{j}f\,\partial_{i}$ は \ref{riem:musical-gradient}。最適化の系列の \ref{opt:newton-method} も使う。
+- 対数は自然対数。有限集合上の分布 $q,r$ について $D_{\mathrm{KL}}(q\Vert r)\defeq\sum_{x}q_{x}\log\frac{q_{x}}{r_{x}}$（$q_{x}=0$ の項は $0$、$r$ はすべての成分が正とする）、エントロピー $H(q)\defeq-\sum_{x}q_{x}\log q_{x}$。
+- 対称行列 $A,B$ について $A\succeq B$ は $A-B$ が半正定値であることを表す。$m\times d$ 行列 $Dh$ はヤコビ行列 $(\partial_{i}h_{a})$。
+- 体系は $\ZFC$。**選択公理**：使わない。
+:::
+
+## 最尤推定と m-射影 {#stat:sec-igin-mle}
+
+::: theorem 指数型分布族の最尤推定 {#stat:ig-mle-m-projection keywords="for a minimal exponential family on a convex open Theta and data with mean statistic T-bar: (1/n) log-likelihood = theta . T-bar - psi(theta); in an e-flat submodel E = Theta cap (a + V), theta-hat maximizes the likelihood over E iff (T-bar - eta(theta-hat)) . v = 0 for v in V, and it is unique; on the full model the MLE exists iff T-bar in H = eta(Theta) and then eta(theta-hat) = T-bar; if T-bar in H, the MLE in E is the m-projection of p-hat = eta^{-1}(T-bar) onto E and the log-likelihood ratio equals n D(p-hat || q)" index="最尤推定（指数型分布族）|さいゆうすいていしすうがたぶんぷぞく, モーメント一致|もーめんといっち, 最尤推定と m-射影|さいゆうすいていとえむしゃえい" refname="指数型分布族の最尤推定"}
+極小な表現の指数型分布族で $\Theta$ が凸なものを考え、観測 $x_{1},\dots,x_{n}$ について $\bar T\defeq\frac1n\sum_{k}T(x_{k})$、平均対数尤度を $L(\theta)\defeq\frac1n\sum_{k}\log p(x_{k};\theta)$ とする。$E\defeq\Theta\cap(a+V)$ を e-平坦な部分族（$V$ は線形部分空間、$E\ne\emptyset$）とする。
+1. $L(\theta)=\theta\cdot\bar T-\psi(\theta)$ である。
+2. $\hat\theta\in E$ が $E$ の上で $L$ を最大にすることと、すべての $v\in V$ について $(\bar T-\eta(\hat\theta))\cdot v=0$ であることは同値で、そのような $\hat\theta$ はあれば一意である。
+3. $V=\mathbb{R}^{d}$（$E=\Theta$）のとき、最尤推定量が存在することと $\bar T\in H=\eta(\Theta)$ は同値で、そのとき $\hat\theta=\eta^{-1}(\bar T)$ である。
+4. $\bar T\in H$ のとき、$\hat p\defeq\eta^{-1}(\bar T)$ の点（全体のモデルでの最尤推定）について、すべての $\theta\in\Theta$ で $L(\hat p)-L(\theta)=D(\hat p\Vert P_{\theta})$ が成り立つ。したがって、$E$ での最尤推定は、$\hat p$ の $E$ への m-射影である。
+:::
+
+::: intuition
+指数型分布族では、尤度はデータを $\bar T$ という一つの点に要約してしか見ない。全体のモデルでの最尤推定は「モデルの期待値をデータの平均に合わせる」ことで、部分モデルでの最尤推定は、その点から部分モデルへ m-測地線を垂直に下ろした足である。尤度の差は、正準発散（KL 発散）そのものである。
+:::
+
+::: proof
+**Step 1（1）.** $\log p(x_{k};\theta)=\theta\cdot T(x_{k})-\psi(\theta)$ を平均すればよい。
+
+**Step 2（2：十分性）.** 【主張：条件をみたす $\hat\theta$ は $E$ 上の最大点】$-L$ は $\Theta$ 上の凸関数で（\ref{stat:ig-log-partition.1}）、勾配は $\eta(\theta)-\bar T$ である。$\theta\in E$ なら $\theta-\hat\theta\in V$ なので、\ref{opt:convex-differentiable.1} の (b) から $-L(\theta)\ge-L(\hat\theta)+(\eta(\hat\theta)-\bar T)\cdot(\theta-\hat\theta)=-L(\hat\theta)$ である。
+
+**Step 3（2：必要性と一意性）.** 【主張：最大点では条件が成り立ち、最大点は一つ】$\hat\theta$ が最大点で $v\in V$ なら、$\Theta$ は開集合なので小さい $\abs t$ について $\hat\theta+tv\in E$ で、$t\mapsto L(\hat\theta+tv)$ は $t=0$ で最大、その微分 $(\bar T-\eta(\hat\theta))\cdot v$ は $0$ である。二つの最大点 $\hat\theta\ne\hat\theta'$ があれば、テイラーの定理（\ref{calc:multivariable-taylor}）と $-\nabla^{2}L=g$ の正定値性から $-L(\hat\theta')=-L(\hat\theta)+(\eta(\hat\theta)-\bar T)\cdot(\hat\theta'-\hat\theta)+\frac12\sum g_{ij}(\zeta)\Delta^{i}\Delta^{j}>-L(\hat\theta)$（$\Delta=\hat\theta'-\hat\theta\in V$、第 2 項は $0$）となり、$\hat\theta'$ が最大点であることに反する。
+
+**Step 4（3）.** $V=\mathbb{R}^{d}$ では 2 の条件は $\eta(\hat\theta)=\bar T$ で、これをみたす $\hat\theta$ は $\bar T\in H$ のときに限りあり、$\eta$ は単射（\ref{stat:ig-potential.2}）なので $\hat\theta=\eta^{-1}(\bar T)$ である。
+
+**Step 5（4）.** $\eta_{\hat p}=\bar T$ を使うと
+$$
+L(\hat p)-L(\theta)=(\theta_{\hat p}-\theta)\cdot\bar T-\psi(\theta_{\hat p})+\psi(\theta)=\psi(\theta)-\psi(\theta_{\hat p})-\eta_{\hat p}\cdot(\theta-\theta_{\hat p})=B_{\psi}(\theta,\theta_{\hat p})
+$$
+であり、これは \ref{stat:ig-bregman.1} から $D(\hat p\Vert P_{\theta})$ に等しい。よって $E$ の上で $L$ を最大にすることは $D(\hat p\Vert\cdot)$ を最小にすることで、\ref{stat:ig-m-projection} から m-射影である。
+
+::: hypcheck
+- **極小性**：計量 $g=\nabla^{2}\psi$ の正定値性（\ref{stat:ig-exponential-regular}）を通して、一意性と $\eta$ の単射性に使った。
+- **$\Theta$ が開集合であること**：Step 3 で最大点での微分が $0$ になることに使った。そのため $\bar T\notin H$ なら最尤推定量は存在しない（境界の外へ逃げる）。
+- **$E$ が e-平坦であること**：Step 2 で $\theta-\hat\theta\in V$ を使った。曲がった部分族では、2 の条件は最大点の必要条件にとどまる。
+:::
+:::
+
+全体のモデルで最尤推定量が存在しない例：$\mathcal P_{n}$ で、ある値 $x$ が一度も観測されなければ、$\bar T$（観測の相対頻度）は開いた単体 $H$ の外にあり、最尤推定量はない（尤度の上限は、$x$ の確率を $0$ に近づけたときに近づくだけで達しない）。
+
+::: proposition 有限集合上の最尤推定と KL 発散 {#stat:ig-mle-kl-finite keywords="on a finite sample space, the average log-likelihood of any model q equals -H(p-hat) - KL(p-hat || q) where p-hat is the empirical distribution; hence maximum likelihood = minimum KL divergence from the empirical distribution" index="最尤推定と KL 発散の最小化|さいゆうすいていとけーえるはっさんのさいしょうか, 経験分布|けいけんぶんぷ" refname="有限集合上の最尤推定と KL 発散"}
+$\mathcal X$ を有限集合、$x_{1},\dots,x_{n}\in\mathcal X$ の経験分布を $\hat p_{x}\defeq\frac1n\#\{k:x_{k}=x\}$ とする。すべての成分が正の分布 $q$ について
+$$
+\frac1n\sum_{k=1}^{n}\log q_{x_{k}}=-H(\hat p)-D_{\mathrm{KL}}(\hat p\Vert q)
+$$
+が成り立つ。したがって、成分が正の分布のどんなモデルでも、最尤推定は $D_{\mathrm{KL}}(\hat p\Vert\cdot)$ の最小化と同じである。
+:::
+
+::: proof
+左辺は $\sum_{x}\hat p_{x}\log q_{x}$ で、$\hat p_{x}>0$ の $x$ についての和として $\sum\hat p_{x}\log q_{x}=\sum\hat p_{x}\log\hat p_{x}-\sum\hat p_{x}\log\frac{\hat p_{x}}{q_{x}}$ と書けば右辺になる。
+:::
+
+この命題は、$\hat p$ が開いた単体の外（成分に $0$ がある）でも成り立つので、\ref{stat:ig-mle-m-projection.4} を、全体のモデルの最尤推定量がない場合にも「経験分布からの KL 発散の最小化」として読めるようにする。
+
+## クラメール–ラオの不等式の幾何 {#stat:sec-igin-cramer-rao}
+
+::: theorem 多次元のクラメール–ラオの不等式 {#stat:ig-multivariate-cramer-rao keywords="for a regular model with positive definite Fisher metric and a statistic T with finite second moments whose mean h(theta) is differentiable with d_i h = E[T d_i l], Cov T >= Dh g^{-1} Dh^T; equality iff T - h(theta) = Dh g^{-1} s a.s.; geometrically the score map is an isometry of the tangent space into L^2, the orthogonal projection of a . T onto the score space is the image of grad_g (a . h), and the bound is Bessel's inequality |grad (a . h)|_g^2 <= Var(a . T)" index="多次元のクラメール–ラオの不等式|たじげんのくらめーるらおのふとうしき, クラメール–ラオの不等式の幾何学的解釈|くらめーるらおのふとうしきのきかがくてきかいしゃく, スコア空間|すこあくうかん" refname="多次元のクラメール–ラオの不等式"}
+正則な統計モデルでフィッシャー計量 $g$ が点 $\theta$ で正定値なものと、可測写像 $T\colon\mathcal X\to\mathbb{R}^{m}$ で $E_{\theta}\abs T^{2}<\infty$ なものを考える。$h(\theta')\defeq E_{\theta'}[T]$ が $\theta$ の近傍で定義され、$\theta$ で微分可能で $\partial_{i}h(\theta)=E_{\theta}[T\,\partial_{i}\ell]$ をみたすとする。スコアを $s\defeq(\partial_{1}\ell,\dots,\partial_{d}\ell)$ と書く。
+1. $\operatorname{Cov}_{\theta}(T)\succeq Dh\,g^{-1}Dh^{\top}$ で、すべての $a\in\mathbb{R}^{m}$ について $a^{\top}\operatorname{Cov}_{\theta}(T)a=a^{\top}Dh\,g^{-1}Dh^{\top}a$ となることは、$T-h(\theta)=Dh\,g^{-1}s$（$P_{\theta}$-a.s.）と同値である。
+2. 線形写像 $\iota\colon T_{\theta}\Theta\to L^{2}(P_{\theta})$、$\iota(\sum_{i}v^{i}\partial_{i})\defeq\sum_{i}v^{i}\partial_{i}\ell$ は、$g$ と $L^{2}(P_{\theta})$ の内積について等長で、その像 $S_{\theta}$（スコア空間）は平均 $0$ の関数から成る。
+3. $a\in\mathbb{R}^{m}$ について、$a\cdot T-a\cdot h(\theta)$ の $S_{\theta}$ への直交射影は $\iota(\operatorname{grad}_{g}(a\cdot h))$ で、1 の不等式は $\abs{\operatorname{grad}_{g}(a\cdot h)}_{g}^{2}\le\operatorname{Var}_{\theta}(a\cdot T)$ と同値である。
+:::
+
+::: intuition
+パラメータを少し動かしたときにデータの対数尤度が変わる方向の全体（スコア空間）は、接空間をそのまま $L^{2}$ に埋め込んだものである。推定量の平均が動く速さは、推定量のゆらぎのうちスコア空間の方向にある成分だけで決まる。だから推定量の分散は、その成分の長さの 2 乗、すなわちフィッシャー計量で測った勾配の長さの 2 乗より小さくなれない。
+:::
+
+::: proof
+**Step 1（2）.** \ref{stat:ig-score-identities.1} から $E_{\theta}[\partial_{i}\ell]=0$ で、$E_{\theta}[\partial_{i}\ell\,\partial_{j}\ell]=g_{ij}$（\ref{stat:ig-fisher-metric}）なので、$\langle\iota(v),\iota(w)\rangle_{L^{2}}=\sum v^{i}w^{j}g_{ij}=g(v,w)$ である。
+
+**Step 2（3：射影）.** 【主張：$Y\defeq a\cdot T-a\cdot h(\theta)$ の射影は $\iota(c)$、$c^{i}=\sum_{j}g^{ij}\partial_{j}(a\cdot h)$】$Y-\iota(c)$ が $S_{\theta}$ に直交することを示せばよい（$S_{\theta}$ は有限次元なので射影は一意）。仮定から $E_{\theta}[Y\partial_{j}\ell]=a\cdot\partial_{j}h-a\cdot h\,E_{\theta}[\partial_{j}\ell]=\partial_{j}(a\cdot h)$ で、$E_{\theta}[\iota(c)\partial_{j}\ell]=\sum_{i}c^{i}g_{ij}=\partial_{j}(a\cdot h)$ なので、両者の差は $0$ である。$c$ は \ref{riem:musical-gradient} の $\operatorname{grad}_{g}(a\cdot h)$ の成分である。
+
+**Step 3（1 と 3 の不等式）.** ピタゴラスの定理（$L^{2}$ の直交分解）から $\operatorname{Var}_{\theta}(a\cdot T)=\norm Y^{2}=\norm{\iota(c)}^{2}+\norm{Y-\iota(c)}^{2}\ge\norm{\iota(c)}^{2}=g(c,c)$ で、Step 1 から $g(c,c)=\sum g_{ij}c^{i}c^{j}=\sum_{i,j}g^{ij}\partial_{i}(a\cdot h)\partial_{j}(a\cdot h)=a^{\top}Dh\,g^{-1}Dh^{\top}a$ である。$a$ は任意なので 1 の不等式が従う。
+
+**Step 4（1 の等号）.** 等号は $Y=\iota(c)$（a.s.）と同値で、$\iota(c)=a^{\top}Dh\,g^{-1}s$ である。これがすべての $a$（標準基底で十分）で成り立つことは $T-h(\theta)=Dh\,g^{-1}s$ と同値である。
+
+::: hypcheck
+- **$\partial_{i}h=E[T\partial_{i}\ell]$**：Step 2 で使った。推定量の平均を積分記号下で微分できることで、\ref{stat:cramer-rao} と同じ種類の仮定である。
+- **$g$ の正定値性**：$g^{-1}$ の存在に使った。退化した点では、スコアが一次従属で $S_{\theta}$ の次元が下がる。
+- **$E\abs T^{2}<\infty$**：$Y\in L^{2}$ に使った。
+:::
+:::
+
+$d=m=1$、標本が $n$ 個の独立な観測のときは、$n$ 個の観測の同時分布のモデルのフィッシャー計量は $ng$ なので（\ref{stat:score-properties} と同じ計算）、1 は \ref{stat:cramer-rao} の不等式 $\operatorname{Var}T\ge h'^{2}/(nI)$ になる。
+
+::: corollary 指数型分布族は下限を達成する {#stat:ig-exponential-efficient keywords="in a minimal exponential family, T-bar is an unbiased estimator of the expectation parameter eta attaining the multivariate Cramer-Rao bound: Cov(T-bar) = g / n = (Dh)(n g)^{-1}(Dh)^T with h = eta" index="指数型分布族の有効推定量|しすうがたぶんぷぞくのゆうこうすいていりょう" refname="指数型分布族は下限を達成する"}
+極小な表現の指数型分布族で、$n$ 個の独立な観測の $\bar T$ は期待値パラメータ $\eta$ の不偏推定量で、多次元のクラメール–ラオの下限を達成する。すなわち $\operatorname{Cov}_{\theta}(\bar T)=\frac1ng(\theta)$ で、$h=\eta$ について $Dh\,(ng)^{-1}Dh^{\top}=\frac1ng$ である。
+:::
+
+::: proof
+$n$ 個の観測の同時分布は、基準の測度 $\nu$ の $n$ 重の積に関して、十分統計量 $T_{n}\defeq\sum_{k}T(x_{k})$、対数分配関数 $n\psi$ の指数型分布族である（分配関数は $Z^{n}$ なので、自然パラメータ空間は同じ）。よって \ref{stat:ig-exponential-regular} から正則で、フィッシャー計量 $ng$ は正定値である。\ref{stat:ig-log-partition.3} から $E[T_{n}]=n\nabla\psi=n\eta$、$\operatorname{Cov}T_{n}=n\,\nabla^{2}\psi=ng$ なので、$E\bar T=\eta$、$\operatorname{Cov}\bar T=g/n$ である。$Dh=\nabla^{2}\psi=g$（\ref{stat:ig-potential.2}）なので $Dh(ng)^{-1}Dh^{\top}=g/n$ である。$\partial_{i}h=E[\bar T\partial_{i}\ell_{n}]$ は \ref{stat:ig-log-partition.3} の積分記号下の微分から従う。
+:::
+
+::: theorem 有効推定量があれば指数型分布族 {#stat:ig-efficiency-exponential keywords="converse: for a one-dimensional regular model, if a statistic T with continuous mean h, h' never 0 and continuous second moment attains the Cramer-Rao bound at every theta, then p(x; theta) = p(x; theta_0) exp(A(theta) T(x) - B(theta)) for mu-a.e. x, i.e. the model is an exponential family with sufficient statistic T" index="有効推定量と指数型分布族|ゆうこうすいていりょうとしすうがたぶんぷぞく" refname="有効推定量があれば指数型分布族"}
+$\Theta\subseteq\mathbb{R}$ を開区間とし、$d=1$ の正則な統計モデルで、各点でフィッシャー情報量 $g(\theta)>0$ とする。統計量 $T\colon\mathcal X\to\mathbb{R}$ が次をみたすとする：各 $\theta$ で $E_{\theta}[T^{2}]<\infty$、$h(\theta)\defeq E_{\theta}[T]$ は $C^{1}$ 級で $h'(\theta)=E_{\theta}[T\partial_{\theta}\ell]\ne0$、$\theta\mapsto E_{\theta}[T^{2}]$ は連続、そしてすべての $\theta$ で $\operatorname{Var}_{\theta}T=h'(\theta)^{2}/g(\theta)$（下限の達成）。このとき、$C^{1}$ 級の関数 $A,B\colon\Theta\to\mathbb{R}$ と $\theta_{0}\in\Theta$ があって、$A'$ は $0$ にならず、$\mu$-a.e. の $x$ で、すべての $\theta$ について
+$$
+p(x;\theta)=p(x;\theta_{0})\exp\bigl(A(\theta)T(x)-B(\theta)\bigr)
+$$
+が成り立つ。
+:::
+
+::: intuition
+すべてのパラメータで下限を達成する推定量があるのは、スコアがつねに「推定量の 1 次式」になっているときだけで、それを積分すると対数尤度が $T$ の 1 次式になる。つまり、有効推定量が存在するのは本質的に指数型分布族だけで、その推定量は期待値パラメータの推定量である。
+:::
+
+::: proof
+**Step 1（スコアは $T$ の 1 次式）.** 【主張：$c(\theta)\defeq\operatorname{Var}_{\theta}(T)/h'(\theta)$ について、各 $\theta$ で $T-h(\theta)=c(\theta)\partial_{\theta}\ell$（$\mu$-a.e.）】\ref{stat:ig-multivariate-cramer-rao.1}（$d=m=1$）の等号条件から $T-h(\theta)=h'(\theta)g(\theta)^{-1}\partial_{\theta}\ell$（$P_{\theta}$-a.s.）で、$\operatorname{Var}_{\theta}T=h'^{2}/g$ から $h'/g=\operatorname{Var}_{\theta}T/h'=c(\theta)$ である。$p>0$（（R1））なので $P_{\theta}$-a.s. は $\mu$-a.e. と同じである。$h'\ne0$ から $\operatorname{Var}_{\theta}T=h'^{2}/g>0$、よって $c(\theta)\ne0$ である。
+
+**Step 2（$\theta$ について一斉に）.** 【主張：$\mu$ 零集合 $N$ があって、$x\notin N$ ならすべての $\theta$ で $\partial_{\theta}\ell(x;\theta)=(T(x)-h(\theta))/c(\theta)$】$Q\defeq\Theta\cap\mathbb{Q}$ は可算で $\Theta$ で稠密である。$N$ を、$\theta\in Q$ についての Step 1 の例外集合の和とすると、$\mu(N)=0$ である。$x\notin N$ とすると、二つの関数 $\theta\mapsto\partial_{\theta}\ell(x;\theta)$（（R2）から連続）と $\theta\mapsto(T(x)-h(\theta))/c(\theta)$（$h$ と $\operatorname{Var}_{\theta}T=E_{\theta}T^{2}-h^{2}$、$h'$ が連続で $c\ne0$ なので連続）は $Q$ の上で一致し、したがって $\Theta$ 全体で一致する。
+
+**Step 3（積分）.** $\theta_{0}\in\Theta$ を固定し、$A(\theta)\defeq\int_{\theta_{0}}^{\theta}\frac{dt}{c(t)}$、$B(\theta)\defeq\int_{\theta_{0}}^{\theta}\frac{h(t)}{c(t)}dt$ とおく。被積分関数は連続なので、$A,B$ は $C^{1}$ 級で $A'=1/c\ne0$ である。$x\notin N$ について、微分積分学の基本定理から $\ell(x;\theta)-\ell(x;\theta_{0})=\int_{\theta_{0}}^{\theta}\partial_{t}\ell(x;t)dt=A(\theta)T(x)-B(\theta)$ で、指数をとれば主張の式になる。
+
+::: hypcheck
+- **すべての $\theta$ での下限の達成**：Step 2 で、稠密な可算集合の上での等式から全体の等式を得るのに使った。一点だけでの達成からは何も言えない。
+- **$h'$ と $E_{\theta}T^{2}$ の連続性**：Step 2 で $c$ の連続性に使った。
+- **（R1）**：$P_{\theta}$-a.s. を $\mu$-a.e. に読み替えるのに使った。台が $\theta$ によって変わるモデルでは、そもそもこの形の不等式が成り立たない（\ref{stat:cramer-rao-examples}）。
+:::
+:::
+
+得られた族は、基準の測度を $p(\cdot;\theta_{0})\mu$、自然パラメータを $A(\theta)$ とする指数型分布族を、パラメータ $\theta$ で表したものである。$A$ は狭義単調な $C^{1}$ 級の関数だが、逆写像が $C^{\infty}$ 級であることはここでは主張しない。
+
+## 自然勾配 {#stat:sec-igin-natural-gradient}
+
+::: proposition 自然勾配は最急方向 {#stat:ig-natural-gradient-steepest keywords="natural gradient: for a C^1 function f on a Riemannian manifold (Fisher metric), among tangent vectors of fixed g-length the derivative df(v) is maximized uniquely by the positive multiple of grad_g f = g^{-1} grad f; it is independent of the parametrization; for the average log-likelihood of an exponential family, the natural gradient equals the Newton direction" index="自然勾配|しぜんこうばい, 自然勾配法|しぜんこうばいほう" refname="自然勾配は最急方向"}
+$\Theta\subseteq\mathbb{R}^{d}$ を開集合、$g$ をリーマン計量、$f\colon\Theta\to\mathbb{R}$ を $C^{1}$ 級とし、$\theta$ で $\nabla f(\theta)\ne0$ とする。$\varepsilon>0$ について、$g(v,v)=\varepsilon^{2}$ をみたす $v\in T_{\theta}\Theta$ のうち $df(v)=\sum_{i}v^{i}\partial_{i}f$ を最大にするものは
+$$
+v^{*}=\varepsilon\,\frac{\operatorname{grad}_{g}f}{\abs{\operatorname{grad}_{g}f}_{g}},\qquad(\operatorname{grad}_{g}f)^{i}=\sum_{j}g^{ij}\partial_{j}f
+$$
+ただ一つで、最大値は $\varepsilon\abs{\operatorname{grad}_{g}f}_{g}$ である。極小な指数型分布族の平均対数尤度 $L$（\ref{stat:ig-mle-m-projection.1}）とフィッシャー計量について、$\operatorname{grad}_{g}L=g^{-1}(\bar T-\eta)$ は $L$ のニュートン方向 $-(\nabla^{2}L)^{-1}\nabla L$ に等しい。
+:::
+
+::: proof
+**Step 1（最大化）.** \ref{riem:musical-gradient} から $df(v)=g(\operatorname{grad}_{g}f,v)$ で、内積 $g_{\theta}$ について \ref{lin:cauchy-schwarz} を使うと $df(v)\le\abs{\operatorname{grad}_{g}f}_{g}\abs v_{g}=\varepsilon\abs{\operatorname{grad}_{g}f}_{g}$ で、等号は $v$ が $\operatorname{grad}_{g}f$ の正の倍数のときに限る。長さが $\varepsilon$ のものは $v^{*}$ だけである。
+
+**Step 2（ニュートン方向）.** $\nabla L=\bar T-\eta(\theta)$、$\nabla^{2}L=-\nabla^{2}\psi=-g$（\ref{stat:ig-exponential-regular}）なので、$-(\nabla^{2}L)^{-1}\nabla L=g^{-1}(\bar T-\eta)=\operatorname{grad}_{g}L$ である。
+:::
+
+::: intuition
+普通の勾配は、パラメータの座標で測った「長さ $\varepsilon$ の一歩」の中で最もよく登る方向である。しかしパラメータの座標の長さには統計的な意味がない。分布の違いとして測った長さ（フィッシャー計量）の一歩の中で最もよく登る方向が自然勾配で、これはパラメータの付け方によらない。
+:::
+
+自然勾配法 $\theta_{k+1}=\theta_{k}+\varepsilon_{k}\operatorname{grad}_{g}f(\theta_{k})$ は S. Amari, Natural gradient works efficiently in learning（Neural Computation 10 (1998) 251–276。書誌はウェブ上の書誌記録で確認、2026-12-24）で学習の方法として提案された。指数型分布族の最尤推定では、上の命題から、刻み幅 $1$ の自然勾配法は \ref{opt:newton-method} と同じ反復である。収束の速さなどの性質は、ここでは証明しない。
+
+## em アルゴリズム {#stat:sec-igin-em}
+
+隠れた変数のあるモデルでは、観測される部分 $y$ の分布だけが比べられる。ここでは有限集合 $\mathcal Y$、$\mathcal Z$ の上で、完全なデータ $(y,z)$ のモデル $\{p_{\theta}:\theta\in\Theta\}$（すべての成分が正の $\mathcal Y\times\mathcal Z$ 上の分布）と、$y$ の観測の経験分布 $\hat p$ を考える。$p_{\theta}$ の $y$ の周辺分布を $p_{\theta,Y}$ と書き、
+$$
+\mathcal D\defeq\Bigl\{q:\ q\text{ は }\mathcal Y\times\mathcal Z\text{ 上の分布で、すべての }y\text{ で }\sum_{z}q(y,z)=\hat p(y)\Bigr\}
+$$
+を**データ多様体**という。$q$ が成分の正な分布のとき、この条件は $q$ の確率について 1 次式なので、$\mathcal D$ の正の部分は m-平坦である（\ref{stat:ig-tilting-example} と同じ理由）。
+
+::: theorem em アルゴリズムの単調性 {#stat:ig-em-monotone keywords="em algorithm on finite spaces: e-step q(y,z) = p-hat(y) p_theta(z | y) minimizes D(q || p_theta) over the data manifold with minimum D(p-hat || p_{theta,Y}); m-step minimizes D(q || p_theta) over theta, equivalently maximizes sum q log p_theta (the EM Q-function); alternating them never increases D(p-hat || p_{theta,Y}), i.e. never decreases the likelihood" index="em アルゴリズム|いーえむあるごりずむ, EM アルゴリズム|いーえむあるごりずむ, データ多様体|でーたたようたい" refname="em アルゴリズムの単調性"}
+上の状況で、次が成り立つ。
+1. **e-ステップ**：$\theta$ を固定すると、$q^{\theta}(y,z)\defeq\hat p(y)\,p_{\theta}(z\mid y)$（$p_{\theta}(z\mid y)=p_{\theta}(y,z)/p_{\theta,Y}(y)$）は $\mathcal D$ の上で $D_{\mathrm{KL}}(\cdot\Vert p_{\theta})$ を最小にする唯一の点で、最小値は $D_{\mathrm{KL}}(\hat p\Vert p_{\theta,Y})$ である。
+2. **m-ステップ**：$q$ を固定すると、$\theta\mapsto D_{\mathrm{KL}}(q\Vert p_{\theta})$ を最小にすることと $\theta\mapsto\sum_{y,z}q(y,z)\log p_{\theta}(y,z)$ を最大にすることは同じである。
+3. **単調性**：$\theta_{k}$ から $q_{k}\defeq q^{\theta_{k}}$ を作り、$\theta_{k+1}$ を $D_{\mathrm{KL}}(q_{k}\Vert p_{\theta})$ の最小点（存在すると仮定する）とすると、$D_{\mathrm{KL}}(\hat p\Vert p_{\theta_{k+1},Y})\le D_{\mathrm{KL}}(\hat p\Vert p_{\theta_{k},Y})$ である。すなわち、観測データの尤度は減らない（\ref{stat:ig-mle-kl-finite}）。
+:::
+
+::: intuition
+観測されない部分は、今のモデルの条件付き分布で埋める（e-ステップ：データ多様体への e-射影）。埋めたデータに最もよく合うモデルを選び直す（m-ステップ：モデルへの m-射影）。二つの集合の間を交互に射影して近づいていくので、二つの集合の間の発散は減っていく。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：$q\in\mathcal D$ について $D_{\mathrm{KL}}(q\Vert p_{\theta})=D_{\mathrm{KL}}(\hat p\Vert p_{\theta,Y})+\sum_{y:\hat p(y)>0}\hat p(y)D_{\mathrm{KL}}(q(\cdot\mid y)\Vert p_{\theta}(\cdot\mid y))$】$\hat p(y)>0$ の $y$ について $q(z\mid y)\defeq q(y,z)/\hat p(y)$ とおく（$\hat p(y)=0$ なら $q(y,\cdot)=0$ で、その項は $0$）。$\log\frac{q(y,z)}{p_{\theta}(y,z)}=\log\frac{\hat p(y)}{p_{\theta,Y}(y)}+\log\frac{q(z\mid y)}{p_{\theta}(z\mid y)}$ を $q$ で平均すればよい。右辺の第 2 項は、各 $y$ で \ref{info:gibbs-inequality}（底の違いは正の定数倍）から $0$ 以上で、$0$ になるのは $\hat p(y)>0$ のすべての $y$ で $q(\cdot\mid y)=p_{\theta}(\cdot\mid y)$、すなわち $q=q^{\theta}$ のときに限る。
+
+**Step 2（2）.** $D_{\mathrm{KL}}(q\Vert p_{\theta})=-H(q)-\sum_{y,z}q(y,z)\log p_{\theta}(y,z)$ で、第 1 項は $\theta$ によらない。
+
+**Step 3（3）.** 1 を $\theta_{k+1}$ と $\theta_{k}$ に使い、$\theta_{k+1}$ の最小性を使うと
+$$
+D_{\mathrm{KL}}(\hat p\Vert p_{\theta_{k+1},Y})\le D_{\mathrm{KL}}(q_{k}\Vert p_{\theta_{k+1}})\le D_{\mathrm{KL}}(q_{k}\Vert p_{\theta_{k}})=D_{\mathrm{KL}}(\hat p\Vert p_{\theta_{k},Y})
+$$
+である。
+:::
+
+2 の最大化する量 $\sum_{y,z}\hat p(y)p_{\theta_{k}}(z\mid y)\log p_{\theta}(y,z)$ は、A. P. Dempster, N. M. Laird, D. B. Rubin の EM アルゴリズム（Journal of the Royal Statistical Society, Series B 39 (1977) 1–38。書誌はウェブ上の書誌記録で確認、2026-12-24）の M ステップで最大化する関数（完全データの対数尤度の条件付き期待値）を、観測数で割ったものである。したがって有限集合の上では、ここでの em アルゴリズムは EM アルゴリズムと同じ反復である。交互射影としての見方は I. Csiszár, G. Tusnády（Statistics & Decisions, Supplement Issue 1, 1984）と S. Amari（Neural Networks 8 (1995) 1379–1408）による（Csiszár–Tusnády の掲載ページは確認できなかった。Amari 1995 の書誌はウェブ上の書誌記録で確認、2026-12-24）。反復が収束するか、収束先が最尤推定量か（一般には局所的な停留点にしかならない）は、ここでは証明しない。
+
+## 問題 {#stat:sec-igin-problems}
+
+::: problem {#stat:prob-igin-poisson-mle}
+ポアソン分布の族（\ref{stat:prob-igxm-poisson}）で、観測 $x_{1},\dots,x_{n}$ の最尤推定量が存在する条件と、そのときの $\hat\lambda$ を \ref{stat:ig-mle-m-projection} から求めよ。
+:::
+
+::: solution
+$T(x)=x$、$\psi(\theta)=e^{\theta}$、$\Theta=\mathbb{R}$、$H=\eta(\mathbb{R})=(0,\infty)$ である。\ref{stat:ig-mle-m-projection.3} から、最尤推定量は $\bar x\in(0,\infty)$、すなわち少なくとも一つの $x_{k}$ が正のときに限り存在し、$e^{\hat\theta}=\bar x$、$\hat\lambda=\bar x$ である。すべての $x_{k}$ が $0$ なら、尤度 $e^{-n\lambda}$ は $\lambda\to0$ で上限 $1$ に近づくが、$\lambda>0$ では達しない。
+:::
+
+::: problem {#stat:prob-igin-natural-gradient-bernoulli}
+ベルヌーイ分布の族を、確率 $p\in(0,1)$ そのものをパラメータとして考える。平均対数尤度 $L(p)=\bar x\log p+(1-\bar x)\log(1-p)$ について、普通の勾配と自然勾配を求め、刻み幅 $1$ の自然勾配法が 1 回で最尤推定量 $\bar x$ に到達することを確かめよ（$0<\bar x<1$）。
+:::
+
+::: solution
+$L'(p)=\frac{\bar x}{p}-\frac{1-\bar x}{1-p}=\frac{\bar x-p}{p(1-p)}$ で、フィッシャー情報量は $g(p)=\frac1{p(1-p)}$（\ref{stat:cramer-rao-examples}）。自然勾配は $g^{-1}L'=\bar x-p$ で、$p+1\cdot(\bar x-p)=\bar x$ である。普通の勾配法 $p+\varepsilon\frac{\bar x-p}{p(1-p)}$ は、$p$ が $0$ や $1$ に近いと一歩が非常に大きくなる。この族では $p$ が期待値パラメータ $\eta$ なので、自然勾配の一歩は $\eta$ をまっすぐ $\bar T$ に動かす。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{stat:ig-mle-m-projection} では観測が独立同分布であることを使っていない（尤度が $\bar T$ を通してしか観測によらないことだけを使った）。\ref{stat:ig-multivariate-cramer-rao} では推定量の不偏性を仮定せず、平均 $h$ を任意に許した。em アルゴリズムの単調性ではモデルが指数型分布族であることを使っていない。
+
+**変形と一般化.** 最尤推定量の漸近的な性質（一致性・漸近正規性）は、推定の系列（\ref{stat:mle-asymptotic-normality-multivariate}）で扱われている。その漸近分散 $g^{-1}$ は、ここでの多次元の下限で $h=\mathrm{id}$ としたものである。曲がった指数型分布族では、推定量の 2 次の漸近的な効率が、部分多様体の埋め込み曲率（e-曲率と m-曲率）で表されることが Amari 1985 で示されている（ここでは証明しない）。
+
+**高い視点から.** 統計的推測の基本操作が、平らな空間への垂直な射影と、計量で測った最急方向という二つの幾何的操作に分解される。比喩でいえば、データは地図の上の一点で、モデルは地図に引いた道であり、最尤推定はデータの点から道へ「正しい種類の」垂線を下ろすこと、自然勾配法は地形に合った物差しで坂を登ること、em アルゴリズムは、見えない部分を地図の上で補いながら、二つの道の間を往復して近づくことにあたる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
