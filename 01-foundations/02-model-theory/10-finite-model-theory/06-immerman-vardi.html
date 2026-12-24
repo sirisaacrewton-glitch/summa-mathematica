@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>最小不動点論理とイマーマン–ヴァルディの定理 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/02-model-theory/10-finite-model-theory/06-immerman-vardi.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 最小不動点論理とイマーマン–ヴァルディの定理 {#model:page-fmt-immerman-vardi keywords="least fixed point logic, FO(LFP), positive formulas, monotone operators, stages of a least fixed point, transitive closure by LFP, evaluation of FO(LFP) in polynomial time, Immerman-Vardi theorem, P equals FO(LFP) on ordered structures, descriptive complexity"}
+
+一階論理では到達可能性さえ表せなかった（\ref{model:fmt-reachability}）。そこで、関係を「自分自身を使って」帰納的に定義する演算を一階論理に加える。到達可能な頂点の組は「辺で結ばれた組を含み、辺を一つ前に付けても閉じている最小の関係」であり、このような最小の関係を表すのが**最小不動点**の演算 $[\mathrm{lfp}_{R,\vec{x}}\,\varphi](\vec{t})$ である（\ref{model:fmt-lfp-syntax}）。$R$ が $\varphi$ に正にしか現れなければ、$\varphi$ の定める作用素は単調で、有限構造の上では空集合から始めた反復が有限回で最小不動点に達する（\ref{model:fmt-lfp-stages}）。こうして得られる論理 $\mathrm{FO}(\mathrm{LFP})$ の文は、どの有限構造の上でも多項式時間で評価できる（\ref{model:fmt-lfp-in-p}）。本ページの主定理**イマーマン–ヴァルディの定理**（\tref{model:immerman-vardi}）は、その逆が**順序付き構造**の上で成り立つこと、すなわち多項式時間で判定できるクラスはすべて $\mathrm{FO}(\mathrm{LFP})$ の文で定義できることである。証明は、フェイギンの定理（\tref{model:fagin}）の計算の表を、推測する代わりに最小不動点で一行ずつ「計算」する。
+
+## 記法と定義の確認 {#model:sec-fmt-iv-notation}
+
+::: notation
+- 有限な関係言語・有限構造・特性文・構造の符号・P に属するクラスは \ref{model:page-fmt-trakhtenbrot}, \ref{model:fmt-characteristic-sentence}, \ref{model:fmt-structure-encoding} のとおり。$k$ 個組の辞書式順序 $<_{k}$、$\mathrm{first}_{k}$, $\mathrm{succ}_{k}$、数 $\mathrm{idx}(\vec{p})$、論理式 $\delta_{i}$, $\gamma$, $\beta_{0}$, $\beta_{1}$ は \ref{model:fagin} の証明の Step 2・Step 3 のとおり。
+- **順序付き構造**とは、語彙 $\tau$ が二項関係記号 $<$ を含み、$<^{\mathcal{A}}$ が $A$ の狭義の線形順序である有限構造をいう。順序付き構造 $\mathcal{A}$ の符号は、$<^{\mathcal{A}}$ によって $A$ を $[n]$ と同一視した構造の符号 $\mathrm{enc}(\mathcal{A})$ とする（\ref{model:fmt-structure-encoding}）。順序付き構造のクラス $\mathcal{K}$ が **P に属する**とは、$\{\mathrm{enc}(\mathcal{A}):\mathcal{A}\in\mathcal{K}\}$ が P に属することをいい、論理の文 $\Psi$ が $\mathcal{K}$ を定義するとは、すべての順序付き構造 $\mathcal{A}$ について $\mathcal{A}\in\mathcal{K}\iff\mathcal{A}\models\Psi$ となることをいう。
+- 決定性 TM の時間、P、多テープ機械の模倣は \ref{comp:running-time}, \ref{comp:class-p}, \ref{comp:multitape-time} のとおり。
+- **選択公理**：本ページでは使わない（$\ZF$）。
+:::
+
+## 最小不動点論理 {#model:sec-fmt-iv-lfp}
+
+::: definition 最小不動点論理 {#model:fmt-lfp-syntax keywords="least fixed point logic FO(LFP): syntax, positive occurrences, semantics" index="最小不動点論理|さいしょうふどうてんろんり, FO(LFP)|えふおーえるえふぴー, 正の出現|せいのしゅつげん"}
+$\tau$ に加えて、各項数の**関係変数** $R,S,\dots$ を用意する。
+1. $\mathrm{FO}(\mathrm{LFP})$ の論理式は、一階の論理式の作り方（原子論理式 $x=y$, $\bot$, $P(\vec{x})$（$P\in\tau$）, $R(\vec{x})$（$R$ は関係変数）、$\to$, $\forall$）に、次の規則を加えて作る：$\varphi$ が論理式、$R$ が項数 $k$ の関係変数で $\varphi$ に**正にだけ現れ**、$\vec{x}$ が相異なる $k$ 個の個体変数、$\vec{t}$ が $k$ 個の個体変数なら、$[\mathrm{lfp}_{R,\vec{x}}\,\varphi](\vec{t})$ は論理式である。その中で $R$ と $\vec{x}$ は束縛され、自由な個体変数は $\vec{t}$ と、$\vec{x}$ 以外の $\varphi$ の自由な個体変数である。
+2. $R$ の出現が**正**（**負**）であるとは、その出現を含む $\to$ の前件の個数が偶数（奇数）であることをいう。ここで $\neg\psi$ は $\psi\to\bot$ の略記なので、否定の内側では正負が入れ替わる。$[\mathrm{lfp}_{S,\vec{x}}\,\psi](\vec{t})$ の中の $R\ne S$ の出現の正負は、$\psi$ の中での正負とする。
+3. 有限構造 $\mathcal{A}$、個体変数の割り当て $s$、自由な関係変数への関係の割り当て $\rho$ についての充足は、一階論理と同じ再帰で定め、$R(\vec{x})$ は $s(\vec{x})\in\rho(R)$ のとき真とし、$[\mathrm{lfp}_{R,\vec{x}}\,\varphi](\vec{t})$ は、作用素
+$$
+F_{\varphi}(X)\defeq\{\vec{a}\in A^{k}:\mathcal{A}\models\varphi[s[\vec{x}\mapsto\vec{a}],\rho[R\mapsto X]]\}
+$$
+の最小不動点（\ref{model:fmt-lfp-stages} で存在を示す）に $s(\vec{t})$ が属するとき真とする。
+:::
+
+::: intuition
+$[\mathrm{lfp}_{R,\vec{x}}\,\varphi]$ は、「$\varphi$ という規則で新しい組を付け加え続けたとき、最後に得られる関係」である。$R$ が正にしか現れないので、関係が大きくなるほど規則が付け加える組も増え、取り消しが起こらない。
+:::
+
+::: example
+1. 推移閉包：$\mathrm{tc}(u,v)\defeq[\mathrm{lfp}_{R,xy}\,(E(x,y)\vee\exists z\,(E(x,z)\wedge R(z,y)))](u,v)$ は、$u$ から $v$ への長さ $1$ 以上の辺の列があることを表す。とくに $\forall u\,\forall v\,(u=v\vee\mathrm{tc}(u,v))$ は有限グラフの連結性を定義し、\ref{model:fmt-connectivity} と比べて $\mathrm{FO}(\mathrm{LFP})$ が一階論理より真に強いことが分かる。
+2. 順序付き構造の偶奇：$\mathrm{ev}(u)\defeq[\mathrm{lfp}_{R,x}\,(\mathrm{first}(x)\vee\exists y\,\exists z\,(\mathrm{succ}(y,z)\wedge\mathrm{succ}(z,x)\wedge R(y)))](u)$ は「$u$ は最小元から数えて偶数番目（最小元を $0$ 番目とする）」を表す。$\exists u\,(\mathrm{last}(u)\wedge\mathrm{ev}(u))$ は「元の個数が奇数」を定義する。一階論理では順序があっても偶奇は定義できなかった（\ref{model:parity-not-definable}）。
+:::
+
+::: lemma 正の出現と単調性 {#model:fmt-lfp-monotone keywords="positive occurrence implies monotonicity of the defined relation in the relation variable" index="単調性（正の論理式）|たんちょうせいせいのろんりしき"}
+$\mathrm{FO}(\mathrm{LFP})$ の論理式 $\varphi$ と関係変数 $R$ について、$X\subseteq Y$ とする。$R$ が $\varphi$ に正にだけ現れるなら、$\mathcal{A}\models\varphi[s,\rho[R\mapsto X]]$ から $\mathcal{A}\models\varphi[s,\rho[R\mapsto Y]]$ が従う。負にだけ現れるなら逆向きが従う。ただし $\varphi$ の中の最小不動点はすべて存在するものとする（\ref{model:fmt-lfp-stages} と合わせて、論理式の構成に関する帰納法で同時に示す）。
+:::
+
+::: proof
+$\varphi$ の構成に関する帰納法で、正と負の主張を同時に示す。原子論理式 $R(\vec{x})$ は正の出現で、$X\subseteq Y$ から明らかに単調である。他の原子論理式は $R$ を含まない。$\psi_{1}\to\psi_{2}$ で $R$ が正にだけ現れるなら、$R$ は $\psi_{1}$ に負にだけ、$\psi_{2}$ に正にだけ現れるので、帰納法の仮定から $\psi_{1}$ の真は $Y$ から $X$ へ、$\psi_{2}$ の真は $X$ から $Y$ へ移り、$\psi_{1}\to\psi_{2}$ の真は $X$ から $Y$ へ移る。負の場合も同様である。$\forall z\,\psi$ はすべての $z$ の値で帰納法の仮定を使う。$[\mathrm{lfp}_{S,\vec{x}}\,\psi](\vec{t})$ で $R\ne S$ が正にだけ現れる場合：$G_{X}(Z)$, $G_{Y}(Z)$ を $R$ に $X$, $Y$ を割り当てたときの $\psi$ の作用素とする。帰納法の仮定から、すべての $Z$ で $G_{X}(Z)\subseteq G_{Y}(Z)$ であり、$S$ は $\psi$ に正にだけ現れるので $G_{X}, G_{Y}$ は単調である。段階 $Z^{0}=\varnothing$, $Z^{j+1}=G(Z^{j})$ について $Z_{X}^{j}\subseteq Z_{Y}^{j}$ が $j$ に関する帰納法で従う（$Z_{X}^{j+1}=G_{X}(Z_{X}^{j})\subseteq G_{X}(Z_{Y}^{j})\subseteq G_{Y}(Z_{Y}^{j})$）。\ref{model:fmt-lfp-stages} から最小不動点は十分先の段階に等しいので、$G_{X}$ の最小不動点は $G_{Y}$ の最小不動点に含まれる。負の場合も同様である。
+:::
+
+::: lemma 有限構造の上の最小不動点 {#model:fmt-lfp-stages keywords="stages of a monotone operator on a finite set reach the least fixed point within |A|^k steps" index="最小不動点の段階|さいしょうふどうてんのだんかい"}
+$A$ を元が $n$ 個の有限集合、$F$ を $A^{k}$ の部分集合全体の上の単調な写像（$X\subseteq Y\Rightarrow F(X)\subseteq F(Y)$）とする。段階を $X^{0}\defeq\varnothing$, $X^{j+1}\defeq F(X^{j})$ で定めると、$X^{0}\subseteq X^{1}\subseteq\cdots$ であり、ある $j\le n^{k}$ で $X^{j}=X^{j+1}$ となる。このとき $X^{j}$ は $F$ の最小不動点で、以後の段階はすべて $X^{j}$ に等しい。
+:::
+
+::: proof
+$X^{0}=\varnothing\subseteq X^{1}$ で、$X^{j}\subseteq X^{j+1}$ なら単調性から $X^{j+1}=F(X^{j})\subseteq F(X^{j+1})=X^{j+2}$ である。各段階は $n^{k}$ 個の元の集合 $A^{k}$ の部分集合なので、真に増える段は $n^{k}$ 回以下であり、ある $j\le n^{k}$ で $X^{j}=X^{j+1}=F(X^{j})$ となる。$Y$ を任意の不動点とすると、$X^{0}\subseteq Y$ で、$X^{i}\subseteq Y$ なら $X^{i+1}=F(X^{i})\subseteq F(Y)=Y$ なので、すべての段階は $Y$ に含まれる。ゆえに $X^{j}$ は最小の不動点である。
+:::
+
+## 多項式時間での評価 {#model:sec-fmt-iv-in-p}
+
+::: theorem 最小不動点論理の文の判定は多項式時間 {#model:fmt-lfp-in-p keywords="every FO(LFP) sentence can be evaluated in polynomial time on finite structures" index="最小不動点論理の評価|さいしょうふどうてんろんりのひょうか"}
+$\mathrm{FO}(\mathrm{LFP})$ の $\tau$ の文 $\Psi$ を固定する。$\{\mathcal{A}:\mathcal{A}\models\Psi\}$ は P に属する（順序付き構造に限らない）。
+:::
+
+::: proof
+$\Psi$ の部分論理式 $\varphi$ ごとに、自由な個体変数 $\vec{y}$（$v$ 個）と自由な関係変数 $\vec{R}$ をもつとして、次の主張を $\varphi$ の構成に関する帰納法で示す：入力 $\mathrm{enc}(\mathcal{A})$ と $\vec{R}$ への関係の表（$n^{\mathrm{ar}(R)}$ ビットの列）が与えられたとき、$\varphi$ を満たす $\vec{y}$ の値の表（$n^{v}$ ビット）を、入力の長さの多項式時間で出力する多テープ機械がある。
+
+**Step 1（一階の構成）.** 【主張：原子論理式・$\to$・$\forall$ の場合に主張が成り立つ】 原子論理式の表は、各 $\vec{y}$ の値について入力か関係の表の決まった位置を読めばよい（位置の計算は \ref{model:fmt-fo-model-checking-poly} と同じ）。$\psi_{1}\to\psi_{2}$ は二つの表（自由変数をそろえて広げたもの）からビットごとに計算する。$\forall z\,\psi$ は $\psi$ の表の $n$ 個のビットの論理積をとる。どれも多項式時間である。
+
+**Step 2（最小不動点）.** 【主張：$\varphi=[\mathrm{lfp}_{R,\vec{x}}\,\psi](\vec{t})$ の場合に主張が成り立つ】 自由な個体変数のうち $\vec{x}$ 以外のパラメータの値 $\vec{c}$ ごとに、$X^{0}=\varnothing$ の表から始め、$X^{j+1}$ の表を、$R$ に $X^{j}$ の表を与えた $\psi$ の表（帰納法の仮定）から読み出し、$X^{j}=X^{j+1}$ となるまで繰り返す。\ref{model:fmt-lfp-monotone} から作用素は単調なので、\ref{model:fmt-lfp-stages} から $n^{k}$ 回以内に止まり、得られた表が最小不動点である。最後に $s(\vec{t})$ が属するかを読む。$\psi$ の表の計算は多項式時間で、それを $n^{k}\cdot n^{v}$ 回以下行うので、全体も多項式時間である（$k,v$ は $\Psi$ だけで決まる）。
+
+$\Psi$ は文なので、表は $1$ ビットで、$\mathcal{A}\models\Psi$ かどうかを与える。\ref{comp:multitape-time} で単一テープに直しても多項式時間である。
+:::
+
+## イマーマン–ヴァルディの定理 {#model:sec-fmt-iv-theorem}
+
+::: theorem イマーマン–ヴァルディの定理 {#model:immerman-vardi keywords="Immerman-Vardi theorem: on ordered finite structures, a class is in P iff it is definable in least fixed point logic" index="イマーマン–ヴァルディの定理|いまーまんゔぁるでぃのていり" refname="イマーマン–ヴァルディの定理"}
+語彙 $\tau$ は $<$ を含むとする。順序付き構造のクラス $\mathcal{K}$（同型で閉じているもの）について、次は同値である。
+1. $\mathcal{K}$ は P に属する。
+2. $\mathcal{K}$ は順序付き構造の上で $\mathrm{FO}(\mathrm{LFP})$ の文で定義できる。
+:::
+
+::: intuition
+順序のある有限の世界では、「多項式時間で計算できる」ことと、「帰納的な定義（最小不動点）を一階論理に加えて書ける」ことがちょうど同じになる。計算機の一歩一歩が、帰納的定義の一段一段に対応する。
+:::
+
+::: proof
+**2 ⇒ 1** は \ref{model:fmt-lfp-in-p} である（順序付き構造であることは、入力の正しさとして多項式時間で確かめられる）。以下 1 ⇒ 2 を示す。
+
+**Step 1（機械と大きさの選択）.** 【主張：決定性の単一テープ判定機 $M$ と $k\ge K+1$, $n_{0}$ で、元が $n\ge n_{0}$ 個の順序付き構造について、$M$ は $\mathrm{enc}(\mathcal{A})$ の上で $n^{k}-1$ 段以内に停止し、受理することと $\mathcal{A}\in\mathcal{K}$ が同値であるものがある】 1 から、$\{\mathrm{enc}(\mathcal{A}):\mathcal{A}\in\mathcal{K}\}$ を時間 $c\ell^{d}$ で決定する決定性の単一テープ判定機 $M$ がある（\ref{comp:class-p}、\ref{comp:multitape-time}）。\ref{model:fagin} の Step 2 と同じく $k\defeq(K+1)d+1$ とし、$n_{0}$ を $c+m+2$ と $\lvert\Gamma\rvert+\lvert Q\rvert+2$ の大きい方とする。
+
+**Step 2（表を一つの関係で表す）.** 【主張：次の正の論理式 $\varphi(W,z,\vec{t},\vec{p})$ が書ける】 $M$ のテープ記号・ヘッド・状態に**札**を割り当てる：$a\in\Gamma$ に $0,\dots,\lvert\Gamma\rvert-1$ を、ヘッドに $\lvert\Gamma\rvert$ を、状態 $q\in Q$ に $\lvert\Gamma\rvert+1,\dots$ を割り当て、札 $\iota$ を「$\delta_{\iota}(z)$ を満たす元 $z$」（小さい方から $\iota$ 番目）で表す（$n\ge n_{0}$ なので存在する）。項数 $2k+1$ の関係変数 $W$ の組 $(z,\vec{t},\vec{p})$ は、$z$ が記号 $a$ の札なら「時刻 $\vec{t}$ に位置 $\vec{p}$ の記号は $a$」、ヘッドの札なら「時刻 $\vec{t}$ にヘッドは $\vec{p}$」、状態 $q$ の札なら（$\vec{p}=\mathrm{first}_{k}$ として）「時刻 $\vec{t}$ の状態は $q$」と読む。略記として、$\mathrm{Sym}_{a}(\vec{u},\vec{p})\defeq\exists z\,(\delta_{a}(z)\wedge W(z,\vec{u},\vec{p}))$、$\mathrm{Hd}(\vec{u},\vec{p})$ を同様にヘッドの札で、$\mathrm{St}_{q}(\vec{u})\defeq\exists z\,\exists\vec{o}\,(\delta_{q}(z)\wedge\mathrm{first}_{k}(\vec{o})\wedge W(z,\vec{u},\vec{o}))$ とする（$\delta_{a}$ は札 $a$ の $\delta$ の略）。$\varphi$ は次の (I) と (II) の選言とする。
+- (I) 開始の行：$\mathrm{first}_{k}(\vec{t})$ かつ、次のどれか：$z$ が記号 $1$ の札で $\beta_{1}(\vec{p})$、記号 $0$ の札で $\beta_{0}(\vec{p})$、空白の札で $\neg\gamma(\vec{p})$、ヘッドの札で $\mathrm{first}_{k}(\vec{p})$、状態 $q_{0}$ の札で $\mathrm{first}_{k}(\vec{p})$。
+- (II) 次の行：$\exists\vec{u}\,(\mathrm{succ}_{k}(\vec{u},\vec{t})\wedge\mathrm{Nx}(\vec{u},z,\vec{p}))$。ここで $\mathrm{Nx}$ は、停止状態でない $q$ と $a\in\Gamma$ で $\delta(q,a)=(r,b,D)$ となるものすべてと、停止状態 $q$ について、次の選言である（$\mathrm{Rd}_{q,a}(\vec{u},\vec{h})\defeq\mathrm{St}_{q}(\vec{u})\wedge\mathrm{Hd}(\vec{u},\vec{h})\wedge\mathrm{Sym}_{a}(\vec{u},\vec{h})$）。
+  - 状態：$z$ が $r$ の札、$\mathrm{first}_{k}(\vec{p})$、$\exists\vec{h}\,\mathrm{Rd}_{q,a}(\vec{u},\vec{h})$。
+  - 書き込み：$z$ が $b$ の札、$\mathrm{Rd}_{q,a}(\vec{u},\vec{p})$。
+  - 他の升目：各 $c\in\Gamma$ について、$z$ が $c$ の札、$\exists\vec{h}\,(\mathrm{Rd}_{q,a}(\vec{u},\vec{h})\wedge\vec{h}\ne\vec{p})\wedge\mathrm{Sym}_{c}(\vec{u},\vec{p})$。
+  - ヘッド：$z$ がヘッドの札、$\exists\vec{h}\,(\mathrm{Rd}_{q,a}(\vec{u},\vec{h})\wedge\mathrm{Mv}_{D}(\vec{h},\vec{p}))$。ここで $\mathrm{Mv}_{\mathrm{R}}(\vec{h},\vec{p})\defeq\mathrm{succ}_{k}(\vec{h},\vec{p})$、$\mathrm{Mv}_{\mathrm{L}}(\vec{h},\vec{p})\defeq(\mathrm{first}_{k}(\vec{h})\wedge\vec{p}=\vec{h})\vee\mathrm{succ}_{k}(\vec{p},\vec{h})$。
+  - 停止状態 $q$ の持続：$z$ が $q$ の札、$\mathrm{first}_{k}(\vec{p})$、$\mathrm{St}_{q}(\vec{u})$。
+
+$W$ は $\varphi$ の中で $\exists$・$\wedge$・$\vee$ の内側にだけ現れ、否定は $\tau$ の記号と等号の論理式（$\beta_{0}$, $\gamma$, $\vec{h}\ne\vec{p}$）にしか付いていないので、$W$ は正にだけ現れる。
+
+**Step 3（段階は計算の行）.** 【主張：$n\ge n_{0}$ の順序付き構造 $\mathcal{A}$ の上で、$M$ の $\mathrm{enc}(\mathcal{A})$ の上の計算を $C_{0}\vdash\cdots\vdash C_{r}$（$C_{r}$ は停止時点表示、$r\le n^{k}-1$）とし、$W^{\ast}$ を「$\mathrm{idx}(\vec{t})\le r$ では $C_{\mathrm{idx}(\vec{t})}$ の記号・ヘッド・状態を、$\mathrm{idx}(\vec{t})>r$ では $C_{r}$ の状態だけを表す組」の集合とする。$\varphi$ の作用素の段階 $W^{j}$ は、$W^{\ast}$ のうち時刻が $j$ 未満の組全体に等しい】 $j$ に関する帰納法で示す。$j=0$ はどちらも空である。$W^{j}$ が時刻 $j$ 未満の $W^{\ast}$ の組全体だとする。(I) は時刻 $0$ の組を作り、\ref{model:fagin} の証明の Step 4 から、それはちょうど $C_{0}$（$\mathrm{enc}(\mathcal{A})$ に空白を補ったもの、ヘッドは位置 $0$、状態 $q_{0}$）を表す。(II) で時刻 $t+1$ の組が作られるのは、時刻 $t$ の組が $W^{j}$ にある、すなわち $t<j$ のときだけである。$t<j$ で $t<r$ なら、時刻 $t$ の行は $C_{t}$ をちょうど表し（状態とヘッドの位置は一つで、各升目の記号も一つ）、$C_{t}$ の状態は停止状態でないので、$\mathrm{Rd}_{q,a}$ が真になるのは $C_{t}$ の状態 $q$ とヘッドの下の記号 $a$ の組だけである。ゆえに (II) が作る時刻 $t+1$ の組は、$C_{t}$ から $\delta(q,a)$ で一段進めた $C_{t+1}$ の状態・書き込んだ記号・他の升目の記号・ヘッドの位置（\ref{comp:tm-configuration.2}、左端では動かない）をちょうど表す。右に動くとき新しい位置は $t+1\le r\le n^{k}-1$ 以下で、$k$ 個組で表せる。$t\ge r$ なら時刻 $t$ の状態は $C_{r}$ の停止状態だけで、(II) は持続の規則でその状態だけを時刻 $t+1$ に写す。よって $W^{j+1}=F(W^{j})$ は時刻 $j+1$ 未満の $W^{\ast}$ の組全体に等しい（時刻は $n^{k}-1$ までなので、$j\ge n^{k}$ では変わらない）。
+
+**Step 4（文の構成）.** 【主張：$\mathrm{FO}(\mathrm{LFP})$ の文で、順序付き構造の上で $\mathcal{K}$ を定義するものがある】
+$$
+\Psi_{0}\defeq\exists z\,\exists\vec{t}\,\exists\vec{o}\,\bigl(\delta_{q_{\mathrm{acc}}}(z)\wedge\mathrm{first}_{k}(\vec{o})\wedge[\mathrm{lfp}_{W,z\vec{t}\vec{p}}\,\varphi](z,\vec{t},\vec{o})\bigr)
+$$
+とおく。Step 3 と \ref{model:fmt-lfp-stages} から最小不動点は $W^{\ast}$ なので、$n\ge n_{0}$ の順序付き構造の上で、$\Psi_{0}$ は「ある時刻の状態が $q_{\mathrm{acc}}$」、すなわち $C_{r}$ が受理時点表示であること、すなわち $\mathcal{A}\in\mathcal{K}$ と同値である（$t<r$ の状態は停止状態でなく、$t\ge r$ の状態は $C_{r}$ の状態）。元が $n_{0}$ 個未満の順序付き構造は同型を除いて有限個なので、そのうち $\mathcal{K}$ に属するものの代表 $\mathcal{A}_{1},\dots,\mathcal{A}_{s}$ をとり、$\Psi\defeq(\lambda_{n_{0}}\wedge\Psi_{0})\vee\bigvee_{i}\chi_{\mathcal{A}_{i}}$ とおく（$\lambda_{n_{0}}$ は \ref{model:fmt-compactness-fails}、$\chi$ は \ref{model:fmt-characteristic-sentence}）。$\Psi$ が求める文である。
+
+::: hypcheck
+- **順序**：Step 2 で、札を $\delta_{\iota}$ で表すこと、時刻と位置の $k$ 個組の後者関数 $\mathrm{succ}_{k}$、開始の行の符号 $\beta_{0},\beta_{1},\gamma$ を一階で書くことに使った。フェイギンの定理では順序を存在量化で推測できたが、最小不動点では推測できない。順序がないときにこの定理が成り立たないことは次のページで示す（\see[順序のない構造と P を捉える論理の問題]{model:page-fmt-beyond-order}）。
+- **決定性**：Step 3 で、各時刻の行が一つに決まり、「他の升目」の規則が正しく働くことに使った（ヘッドの位置がただ一つ）。
+- **多項式時間**：Step 1 で時刻と位置を固定した $k$ 個組で表すのに使った。
+- **正の出現**：Step 2 で、$W$ を否定の外側に置くために、「ヘッドのない升目」を否定 $\neg\mathrm{Hd}$ ではなく「ヘッドは別の位置 $\vec{h}\ne\vec{p}$ にある」と書いた。行がただ一つのヘッドをもつので、両者は同じことを言う。
+- **選択公理**：使わない。
+:::
+:::
+
+::: corollary P と NP の論理による言い換え {#model:fmt-p-np-logic keywords="P = NP on ordered structures iff ESO = FO(LFP) on ordered structures" index="P と NP の論理による言い換え|ぴーとえぬぴーのろんりによるいいかえ"}
+すべての語彙（$<$ を含む）について、順序付き構造の上で ESO で定義できるクラスがすべて $\mathrm{FO}(\mathrm{LFP})$ で定義できることは、NP に属する順序付き構造のクラスがすべて P に属することと同値である。
+:::
+
+::: proof
+順序付き構造のクラス $\mathcal{K}$ が順序付き構造の上で ESO の文 $\Phi$ で定義できることは、$\mathcal{K}$ が有限構造全体の上で ESO の文「$<$ は狭義の線形順序 $\wedge\,\Phi$」で定義できることと同値で、\ref{model:fagin} から $\mathcal{K}$ が NP に属することと同値である（順序付き構造の符号は、その順序で $[n]$ と同一視した構造の符号であり、同型で閉じたクラスについては \ref{model:fmt-structure-encoding} の意味と一致する）。同様に、$\mathrm{FO}(\mathrm{LFP})$ で定義できることは \ref{model:immerman-vardi} から P に属することと同値である。
+:::
+
+## 問題 {#model:sec-fmt-iv-problems}
+
+::: problem {#model:prob-fmt-lfp-bipartite}
+有限グラフが二部グラフであることは、奇数の長さの閉路がないことと同値である。これを使って、二部グラフであることを $\mathrm{FO}(\mathrm{LFP})$ の文で定義せよ（\ref{model:fmt-hanf-applications.2} と比べよ）。
+:::
+
+::: solution
+「$u$ から $v$ へ奇数の長さの辺の列がある」を
+$$
+\mathrm{odd}(u,v)\defeq[\mathrm{lfp}_{R,xy}\,(E(x,y)\vee\exists z\,\exists w\,(E(x,z)\wedge E(z,w)\wedge R(w,y)))](u,v)
+$$
+で表す。$R$ は正にだけ現れる。段階 $j$ は長さ $1,3,\dots,2j-1$ の辺の列の端点の組からなるので、最小不動点はちょうど奇数の長さの辺の列の端点の組である。奇数の長さの閉じた辺の列があることと奇数の長さの閉路があることは同値（閉じた奇数の列は奇数の長さの単純な閉路を含む）なので、$\neg\exists u\,\mathrm{odd}(u,u)$ が二部グラフであることを定義する。
+:::
+
+::: problem {#model:prob-fmt-lfp-stage-count}
+\ref{model:fmt-lfp-stages} の上限 $n^{k}$ が、推移閉包の例 $\mathrm{tc}$ では $n$（実際に必要な段数）よりはるかに大きいことを確かめよ。長さ $n$ の道のグラフで、段階 $X^{j}$ が何か、何段目で止まるかを答えよ。
+:::
+
+::: solution
+$X^{j}$ は長さ $1$ 以上 $j$ 以下の辺の列で結ばれる組の全体である（帰納法：$X^{j+1}$ は辺 $E(x,z)$ と $X^{j}$ の組 $(z,y)$ をつないだものと $E$ の和）。頂点 $n\ge3$ 個の道では、長さ $1$ 以上の辺の列で結ばれる組 $(x,y)$ は、$x\ne y$ なら距離 $d(x,y)\le n-1$ の長さの列で、$x=y$ なら長さ $2$ の往復で結ばれる。ゆえにすべての組が $X^{n-1}$ に入り、$X^{n-1}=X^{n}$ で止まる。距離 $n-1$ の両端の組は $X^{n-2}$ に入らないので、$n-1$ 段目より前には止まらない。上限 $n^{k}=n^{2}$ よりはるかに少ない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{model:fmt-lfp-in-p} は順序を使わない。順序は逆向き（Step 2）でだけ使った。また、証明では一つの関係変数 $W$ の最小不動点を一回使うだけで済んだ。いくつかの関係を同時に帰納的に定める**同時最小不動点**や、最小不動点の入れ子を許しても、順序付き構造の上では表現力は変わらない（同時最小不動点も \ref{model:fmt-lfp-in-p} の証明と同じ反復で多項式時間で評価でき、一方で一回の最小不動点ですでに P のすべてを表せるので）。
+
+**変形と一般化.** 定理は N. Immerman, Relational queries computable in polynomial time, *Information and Control* 68 (1986), 86–104（会議版 STOC 1982）と、M. Y. Vardi, The complexity of relational query languages, *Proc. 14th STOC*, 1982, 137–146 が独立に得たとされる（書誌は Web 上の書誌と \ref{comp:page-logspace} の補足の記述で 2026-12-24 確認。独立に得たことは二次資料による。原論文の本文は未見）。最小不動点の代わりに単調でない演算子の反復（部分不動点）を許すと、順序付き構造の上で PSPACE がちょうど捉えられることが知られている（ここでは扱わない。帰属は未確認）。推移閉包だけを加えた論理と NL の関係は次のページで述べる（\see[推移閉包論理による NL の特徴づけ]{model:fmt-tc-nl}）。
+
+**高い視点から：計算は帰納的定義である.** 多項式時間の計算は、「時刻 $0$ の行を決め、時刻 $t$ の行から時刻 $t+1$ の行を決める」という帰納的定義そのものである。最小不動点の演算は、この帰納的定義を論理の中で一行ずつ実行する装置であり、順序は「時刻」と「升目の番地」を数える物差しの役を果たす。比喩で言えば、フェイギンの定理の証明が完成した計算の表を「推測して点検する」のに対し、イマーマン–ヴァルディの定理の証明は表を最上段から順に「書き下す」。点検は推測を許せば一瞬だが、書き下すには物差し（順序）が要る。物差しのない世界で何が書き下せるかが、次のページの主題である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
