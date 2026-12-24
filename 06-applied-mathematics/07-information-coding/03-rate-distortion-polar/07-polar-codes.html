@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ポーラー符号 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/07-information-coding/03-rate-distortion-polar/07-polar-codes.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ポーラー符号 {#info:page-polar-codes keywords="polar codes, recursive encoder G_N for N = 2^n, synthetic channels W_N^(i), recursion W_{2N}^(2j-1) = (W_N^(j))^-, W_{2N}^(2j) = (W_N^(j))^+, polarization theorem via bounded martingale I_n and supermartingale Z_n, fraction of good channels tends to I(W), successive cancellation decoding, block error <= sum over information set of Z(W_N^(i)), rate of polarization 2^{-N^beta} for beta < 1/2 (Arikan-Telatar), 5G control channels, LDPC codes, Tanner graph, density evolution on the binary erasure channel, threshold of the (3,6)-regular ensemble"}
+
+前のページ（\ref{info:page-channel-polarization}）で、二元入力の通信路 $W$ を 2 回使って、悪い通信路 $W^{-}$ と良い通信路 $W^{+}$ に分ける変換を調べた。このページでは、この変換を再帰的に $n$ 回繰り返して長さ $N=2^{n}$ の符号を作る。$N$ 個の合成された通信路は、$N\to\infty$ でほとんどすべてが「ほぼ完全」か「ほぼ無用」になり、ほぼ完全なものの割合は対称容量 $I(W)$ に近づく（**分極定理**）。その証明は、合成された通信路の対称容量が有界なマルチンゲールをなすことと、マルチンゲール収束定理による。ほぼ完全な通信路だけに情報を載せ、残りを既知の値に固定し、前から順に推定する**逐次消去復号**を使うと、誤り確率は使った通信路のバタチャリヤ・パラメータの和以下になる。分極の速さについてのアリカン–テラルの結果（事実として述べる）と合わせると、ポーラー符号は対称容量を達成する。最後に、容量に近づくもう一つの符号である LDPC 符号と、その解析の道具である密度発展を紹介する。
+
+## 記法と定義の確認 {#info:sec-pc-notation}
+
+::: notation
+- 二元入力の通信路、一様入力の組、$\cong$、\ref{info:symmetric-capacity} $I(W)$ と $Z(W)$、\ref{info:arikan-transform} $W^{-}$・$W^{+}$ は前のページの約束に従う。$W\cong V$ なら $W^{\pm}\cong V^{\pm}$ である（出力の付け替えを各成分に施せばよい）。
+- $n\ge0$、$N\defeq2^{n}$。$\{0,1\}^{N}$ の元を $u=(u_{1},\dots,u_{N})$、$u_{i}^{j}\defeq(u_{i},\dots,u_{j})$、$u^{j}\defeq u_{1}^{j}$ と書く（$j<i$ なら空列）。$W^{N}(y\mid x)\defeq\prod_{k}W(y_{k}\mid x_{k})$。
+- 確率論の道具：マルチンゲール（\ref{prb:martingale}）と\ref{prb:martingale-convergence}、優収束定理（\ref{meas:dominated-convergence}）、2 進展開の桁が独立な公平な硬貨になること（\ref{prb:independent-sequence-existence.1}）。
+- **選択公理**：分極定理の証明は、ルベーグ測度（$[0,1)$ 上の 2 進展開の桁）と条件付き期待値・マルチンゲール収束定理の土台を通じてだけ、測度論の系列と同じく可算選択公理に依存する。ほかの節は有限集合の上の有限和だけで、使わない。
+:::
+
+## 再帰的な構成と合成通信路 {#info:sec-pc-construction}
+
+::: definition ポーラー符号の符号化写像 {#info:polar-encoder keywords="G_1 = id; G_{2N}(u) = (G_N(a), G_N(b)) with a_j = u_{2j-1} xor u_{2j}, b_j = u_{2j}; G_N is a linear bijection of F_2^N" index="ポーラー符号の符号化写像|ぽーらーふごうのふごうかしゃぞう" refname="ポーラー符号の符号化写像"}
+写像 $G_{N}:\{0,1\}^{N}\to\{0,1\}^{N}$ を、$G_{1}(u)\defeq u$、および $u\in\{0,1\}^{2N}$ について
+$$
+G_{2N}(u)\defeq\bigl(G_{N}(a),G_{N}(b)\bigr),\qquad a_{j}\defeq u_{2j-1}\oplus u_{2j},\ b_{j}\defeq u_{2j}\quad(j=1,\dots,N)
+$$
+で再帰的に定める。$u\mapsto(a,b)$ は全単射なので、帰納法で $G_{N}$ は全単射である。
+:::
+
+::: intuition
+隣り合う 2 ビットずつにアリカンの変換を施し、変換後の「左側のビット」をまとめた列と「右側のビット」をまとめた列を、それぞれ半分の長さの同じ構成で符号化する。
+:::
+
+::: definition 合成通信路 {#info:synthetic-channel keywords="U uniform on {0,1}^N, Y given U distributed as W^N(. | G_N(U)); W_N^(i) is the binary-input channel defined by the uniform-input pair (U_i, (Y, U^{i-1})): W_N^(i)(y, u^{i-1} | u_i) = 2^{-(N-1)} sum_{u_{i+1}^N} W^N(y | G_N(u))" index="合成通信路|ごうせいつうしんろ" refname="合成通信路"}
+$U$ を $\{0,1\}^{N}$ 上の一様分布に従う確率変数とし、$U=u$ のもとで $Y=(Y_{1},\dots,Y_{N})$ が $W^{N}(\cdot\mid G_{N}(u))$ に従うとする。$i=1,\dots,N$ について、一様入力の組 $(U_{i},(Y,U^{i-1}))$ が定める二元入力の通信路を $W_{N}^{(i)}$ と書き、**合成通信路**という。式で書けば
+$$
+W_{N}^{(i)}(y,u^{i-1}\mid u_{i})=\frac1{2^{N-1}}\sum_{u_{i+1}^{N}}W^{N}(y\mid G_{N}(u))
+$$
+である。
+:::
+
+::: intuition
+すべてのビットが一様にでたらめに選ばれるとき、受信語全体と、自分より前のビットの正しい値を教えてもらったうえで、$i$ 番目のビットを推定する、という仮想的な通信路である。
+:::
+
+::: lemma 合成通信路の再帰 {#info:synthetic-channel-recursion keywords="W_{2N}^(2j-1) is isomorphic to (W_N^(j))^- and W_{2N}^(2j) to (W_N^(j))^+" index="合成通信路の再帰|ごうせいつうしんろのさいき" refname="合成通信路の再帰"}
+$j=1,\dots,N$ について、$W_{2N}^{(2j-1)}\cong(W_{N}^{(j)})^{-}$、$W_{2N}^{(2j)}\cong(W_{N}^{(j)})^{+}$ である。
+:::
+
+::: proof
+**Step 1（二つの独立な半分）.** 【主張：$(A_{j},(Y',A^{j-1}))$ と $(B_{j},(Y'',B^{j-1}))$ は独立な $W_{N}^{(j)}$ の一様入力の組】$U$ を $\{0,1\}^{2N}$ 上で一様とし、\ref{info:polar-encoder} の式で $A$、$B$ を作る。$U\mapsto(A,B)$ は全単射なので、$(A,B)$ は $\{0,1\}^{2N}$ 上で一様、つまり $A$ と $B$ は独立でそれぞれ $\{0,1\}^{N}$ 上で一様である。$Y=(Y',Y'')$（前半と後半）と分けると、$W^{2N}$ は座標ごとの積なので、$U$ のもとで $Y'$ と $Y''$ は独立にそれぞれ $W^{N}(\cdot\mid G_{N}(A))$、$W^{N}(\cdot\mid G_{N}(B))$ に従う。よって $(A,Y')$ と $(B,Y'')$ は独立で、それぞれ長さ $N$ の合成通信路の定義の $(U,Y)$ と同じ分布をもつ。主張はここから従う。
+
+**Step 2（アリカンの変換）.** $U_{2j-1}=A_{j}\oplus B_{j}$、$U_{2j}=B_{j}$ なので、\ref{info:arikan-transform-pairs} から、$(U_{2j-1},(Y',A^{j-1},Y'',B^{j-1}))$ は $(W_{N}^{(j)})^{-}$ の、$(U_{2j},(Y',A^{j-1},Y'',B^{j-1},U_{2j-1}))$ は $(W_{N}^{(j)})^{+}$ の一様入力の組である。
+
+**Step 3（出力の付け替え）.** 【主張：出力は $(Y,U^{2j-2})$、$(Y,U^{2j-1})$ と全単射で対応】$(y',a^{j-1},y'',b^{j-1})\mapsto(y,u^{2j-2})$、$y\defeq(y',y'')$、$u_{2k-1}\defeq a_{k}\oplus b_{k}$、$u_{2k}\defeq b_{k}$（$k<j$）は全単射で、Step 2 の確率変数を $(Y,U^{2j-2})$ に写す。$u_{2j-1}$ を付け加えたものも同様である。一様入力の組の出力を全単射で写しても、定まる通信路は $\cong$ の意味で同じなので、主張を得る。
+:::
+
+::: corollary 合成通信路と変換の列 {#info:synthetic-channel-tree keywords="if i - 1 has binary digits b_1 ... b_n (most significant first) then W_N^(i) is isomorphic to W^{b_1 ... b_n}, obtained by applying - for 0 and + for 1 in order; sum_i I(W_N^(i)) = N I(W)" index="合成通信路の二分木|ごうせいつうしんろのにぶんぎ" refname="合成通信路と変換の列"}
+$s=s_{1}\cdots s_{n}\in\{0,1\}^{n}$ について、$W^{s}$ を $W$ に、$s_{1},s_{2},\dots,s_{n}$ の順に、$0$ なら $-$、$1$ なら $+$ の変換を施した通信路とする。$i-1=\sum_{k=1}^{n}s_{k}2^{n-k}$ なら $W_{N}^{(i)}\cong W^{s}$ である。また $\sum_{i=1}^{N}I(W_{N}^{(i)})=NI(W)$ である。
+:::
+
+::: proof
+$n$ についての帰納法による。$n=0$ では $W_{1}^{(1)}=W$ である。長さ $2N$ の $i$ を $i=2j-1+b$（$b\in\{0,1\}$）と書くと、$i-1=2(j-1)+b$ なので、$i-1$ の $n+1$ 桁の 2 進表示は、$j-1$ の $n$ 桁の表示の後に $b$ を付けたものである。\ref{info:synthetic-channel-recursion} と帰納法の仮定から $W_{2N}^{(i)}\cong(W_{N}^{(j)})^{\pm}\cong(W^{s_{1}\cdots s_{n}})^{\pm}$ で、符号は $b$ で決まる。和の等式は、\ref{info:symmetric-capacity-conservation} の和の保存を、再帰の各段で使えばよい。
+:::
+
+## 分極定理 {#info:sec-pc-polarization}
+
+::: theorem 分極定理 {#info:polarization-theorem keywords="for every delta in (0,1), the fraction of indices i with I(W_N^(i)) > 1 - delta tends to I(W), the fraction with I(W_N^(i)) < delta tends to 1 - I(W), and the fraction with Z(W_N^(i)) < delta tends to I(W), as N = 2^n -> infinity" index="分極定理|ぶんきょくていり, 通信路の分極|つうしんろのぶんきょく" refname="分極定理"}
+任意の二元入力の通信路 $W$ と $0<\delta<1$ について、$N=2^{n}\to\infty$ のとき
+$$
+\frac1N\#\{i:I(W_{N}^{(i)})>1-\delta\}\to I(W),\qquad\frac1N\#\{i:I(W_{N}^{(i)})<\delta\}\to1-I(W)
+$$
+であり、$\frac1N\#\{i:Z(W_{N}^{(i)})<\delta\}\to I(W)$ である。
+:::
+
+::: intuition
+変換を何度も重ねると、合成された通信路は、ほとんど完全なものとほとんど無用なものにきれいに分かれ、中途半端なものの割合は $0$ に近づく。完全なものの割合は、元の通信路の対称容量にちょうど一致する。情報の総量が保たれることを考えれば、そうなるほかない。
+:::
+
+::: proof
+**Step 1（ランダムな枝）.** 【主張：$I_{k}\defeq I(W_{k})$ は有界なマルチンゲール】確率空間を $[0,1)$ とルベーグ測度にとり、$B_{1},B_{2},\dots$ を 2 進展開の桁とすると、これは独立で公平な $\{0,1\}$ 値の確率変数の列である（\ref{prb:independent-sequence-existence.1}）。$W_{0}\defeq W$、$W_{k}\defeq W^{B_{1}\cdots B_{k}}$（\ref{info:synthetic-channel-tree} の記号）とおき、$Z_{k}\defeq Z(W_{k})$、$\mathcal F_{k}\defeq\sigma(B_{1},\dots,B_{k})$ とする。$I_{k}$、$Z_{k}$ は $(B_{1},\dots,B_{k})$ の関数で $[0,1]$ に値をとる。$\mathcal F_{k}$ は $2^{k}$ 個の確率 $2^{-k}$ の事象 $\{(B_{1},\dots,B_{k})=s\}$ で生成され、その上で $B_{k+1}$ は独立に公平なので、\ref{prb:conditional-examples.2} から
+$$
+E[I_{k+1}\mid\mathcal F_{k}]=\tfrac12I(W_{k}^{-})+\tfrac12I(W_{k}^{+})=I_{k}
+$$
+である（\ref{info:symmetric-capacity-conservation}）。
+
+**Step 2（収束）.** $I_{k}$ は $L^{1}$ で有界なマルチンゲールなので、\ref{prb:martingale-convergence} からある $I_{\infty}$ に a.s. 収束する。同様に $E[Z_{k+1}\mid\mathcal F_{k}]=\frac12\bigl(Z(W_{k}^{-})+Z(W_{k}^{+})\bigr)\le\frac12(2Z_{k}-Z_{k}^{2}+Z_{k}^{2})=Z_{k}$（\ref{info:bhattacharyya-transform}）なので、$Z_{k}$ は非負の優マルチンゲールで、ある $Z_{\infty}$ に a.s. 収束する。$E[I_{k}]=I(W)$（すべての $k$）で $0\le I_{k}\le1$ なので、優収束定理から $E[I_{\infty}]=I(W)$ である。
+
+**Step 3（$Z_{\infty}\in\{0,1\}$）.** 【主張：$E[Z_{k}(1-Z_{k})]\to0$】$\abs{Z_{k+1}-Z_{k}}\to0$（a.s.）で、$1$ 以下なので、優収束定理から $E\abs{Z_{k+1}-Z_{k}}\to0$ である。$B_{k+1}=1$ のとき $Z_{k+1}=Z_{k}^{2}$（\ref{info:bhattacharyya-transform}）で、$B_{k+1}$ は $Z_{k}$ と独立なので
+$$
+E\abs{Z_{k+1}-Z_{k}}\ge E\bigl[\mathbf 1_{\{B_{k+1}=1\}}(Z_{k}-Z_{k}^{2})\bigr]=\tfrac12E[Z_{k}(1-Z_{k})]
+$$
+である。よって $E[Z_{k}(1-Z_{k})]\to0$ で、優収束定理から $E[Z_{\infty}(1-Z_{\infty})]=0$ である。$Z_{\infty}(1-Z_{\infty})\ge0$ なので、a.s. に $Z_{\infty}\in\{0,1\}$ である。
+
+**Step 4（$I_{\infty}\in\{0,1\}$）.** 【主張：a.s. に $I_{\infty}=1$ と $Z_{\infty}=0$ は同値で、$I_{\infty}\in\{0,1\}$】\ref{info:symmetric-capacity-bhattacharyya} から $\log\frac2{1+Z_{k}}\le I_{k}\le\log(3-2Z_{k})$ である。$Z_{\infty}=0$ の上では左辺が $1$ に収束するので $I_{\infty}=1$、$Z_{\infty}=1$ の上では右辺が $0$ に収束するので $I_{\infty}=0$ である。Step 3 と合わせて主張を得る。特に $P(I_{\infty}=1)=E[I_{\infty}]=I(W)$ である。
+
+**Step 5（数え上げに戻す）.** $(B_{1},\dots,B_{n})$ は $\{0,1\}^{n}$ 上で一様なので、\ref{info:synthetic-channel-tree} から $\frac1N\#\{i:I(W_{N}^{(i)})>1-\delta\}=P(I_{n}>1-\delta)$ である。$I_{\infty}=1$ の上では、十分大きい $n$ で $I_{n}>1-\delta$、$I_{\infty}=0$ の上では、十分大きい $n$ で $I_{n}<\min\{\delta,1-\delta\}$ なので、$\mathbf 1_{\{I_{n}>1-\delta\}}\to\mathbf 1_{\{I_{\infty}=1\}}$（a.s.）である。優収束定理から $P(I_{n}>1-\delta)\to P(I_{\infty}=1)=I(W)$ である。$I_{n}<\delta$ と $Z_{n}<\delta$ についても同じ議論で、極限はそれぞれ $P(I_{\infty}=0)=1-I(W)$、$P(Z_{\infty}=0)=I(W)$ である。
+
+::: hypcheck
+- **$Z(W^{+})=Z(W)^{2}$**：Step 3 の核心で使った。良い側で 2 乗になることが、中間の値にとどまれない理由である。
+- **$Z(W^{-})\le2Z-Z^{2}$**：Step 2 で $Z_{k}$ が優マルチンゲールになることに使った。
+- **対称容量の保存**：Step 1 で $I_{k}$ がマルチンゲールになることに使った。
+- **$I$ と $Z$ の不等式**：Step 4 で、$Z$ の分極を $I$ の分極に移すのに使った。
+- **出力アルファベットの有限性**：合成通信路の出力も有限集合になり、すべての量が有限和で定義されることに使った。
+:::
+:::
+
+::: example 消失通信路での分極
+消失確率 $\varepsilon$ の\ref{info:bec}では、前のページの例から、合成通信路はすべて消失型で、消失確率は $\varepsilon\mapsto2\varepsilon-\varepsilon^{2}$（$-$）、$\varepsilon\mapsto\varepsilon^{2}$（$+$）の合成で正確に計算できる。$\varepsilon=0.5$ のとき、$Z(W_{N}^{(i)})<10^{-3}$ となる $i$ の割合は、$n=5$ で $0.125$、$n=10$ で約 $0.336$、$n=20$ で約 $0.475$ で、極限の $I(W)=0.5$ にゆっくり近づく（python で計算）。
+:::
+
+## 逐次消去復号 {#info:sec-pc-sc-decoding}
+
+::: definition ポーラー符号と逐次消去復号 {#info:polar-code keywords="information set A, frozen set F = complement, frozen values u_F; encoder x = G_N(u) with u_A the message; successive cancellation decoder: for i in F set u-hat_i = u_i, for i in A set u-hat_i = 1 iff W_N^(i)(y, u-hat^{i-1} | 1) > W_N^(i)(y, u-hat^{i-1} | 0)" index="ポーラー符号|ぽーらーふごう, ポーラ符号|ぽーらふごう, 極符号|きょくふごう, 逐次消去復号|ちくじしょうきょふくごう, 情報ビットの集合|じょうほうびっとのしゅうごう, 凍結ビット|とうけつびっと" refname="ポーラー符号と逐次消去復号"}
+$\mathcal A\subseteq\{1,\dots,N\}$（**情報ビットの集合**）、その補集合 $\mathcal F$（**凍結ビットの集合**）、$u_{\mathcal F}\in\{0,1\}^{\mathcal F}$（凍結ビットの値）を固定する。
+1. メッセージ $u_{\mathcal A}\in\{0,1\}^{\mathcal A}$ に対し、$u_{\mathcal F}$ と合わせた $u$ から $x\defeq G_{N}(u)$ を送る。これを**ポーラー符号**といい、符号化率は $\abs{\mathcal A}/N$ である。
+2. 受信語 $y$ について、$i=1,\dots,N$ の順に、$i\in\mathcal F$ なら $\hat u_{i}\defeq u_{i}$、$i\in\mathcal A$ なら、$W_{N}^{(i)}(y,\hat u^{i-1}\mid1)>W_{N}^{(i)}(y,\hat u^{i-1}\mid0)$ のとき $\hat u_{i}\defeq1$、そうでなければ $\hat u_{i}\defeq0$ と定める復号を**逐次消去復号**という。
+:::
+
+::: intuition
+受信語と、すでに決めたビットの値を使って、次のビットを最もありそうな値に決めていく。凍結ビットは送り手と受け手が値を共有しているので、推定の必要がない。合成通信路の定義は「前のビットが正しく分かっている」という仮定のもとのものなので、前で一度も誤らない限り、各段の推定は合成通信路の上の推定そのものになる。
+:::
+
+::: theorem 逐次消去復号の誤り確率 {#info:sc-decoding-error keywords="if all bits of U are uniform (frozen values random and known to the decoder), the block error of successive cancellation decoding is at most sum_{i in A} Z(W_N^(i)); hence some choice of frozen values gives block error at most this sum for uniform messages" index="逐次消去復号の誤り確率|ちくじしょうきょふくごうのあやまりかくりつ" refname="逐次消去復号の誤り確率"}
+$U$ を $\{0,1\}^{N}$ 上の一様分布に従う確率変数とし（メッセージと凍結ビットの値がともに一様で、復号器は凍結ビットの値を知っている）、$Y$ を $W^{N}(\cdot\mid G_{N}(U))$ に従う受信語、$\hat U$ を逐次消去復号の出力とする。このとき
+$$
+P(\hat U\neq U)\le\sum_{i\in\mathcal A}Z(W_{N}^{(i)})
+$$
+である。したがって、凍結ビットの値 $u_{\mathcal F}$ をうまく固定すれば、一様なメッセージについてのブロック誤り確率がこの和以下のポーラー符号が得られる。
+:::
+
+::: intuition
+最初に誤るビットの位置ごとに分けて考えると、そこまでは前のビットが正しいので、その位置での誤りは合成通信路の上の誤りであり、その確率はバタチャリヤ・パラメータで抑えられる。あとは位置について足すだけである。
+:::
+
+::: proof
+**Step 1（最初の誤り）.** 【主張：$\{\hat U\neq U\}\subseteq\bigcup_{i\in\mathcal A}\mathcal B_{i}$、$\mathcal B_{i}\defeq\{W_{N}^{(i)}(Y,U^{i-1}\mid U_{i})\le W_{N}^{(i)}(Y,U^{i-1}\mid U_{i}\oplus1)\}$】$\hat U\neq U$ なら、$\hat U_{i}\neq U_{i}$ となる最小の $i$ をとる。凍結ビットでは誤らないので $i\in\mathcal A$ で、$\hat U^{i-1}=U^{i-1}$ である。よって第 $i$ 段の判定は真の $U^{i-1}$ を使って行われ、$U_{i}=0$、$\hat U_{i}=1$ なら $W_{N}^{(i)}(Y,U^{i-1}\mid1)>W_{N}^{(i)}(Y,U^{i-1}\mid0)$、$U_{i}=1$、$\hat U_{i}=0$ なら $W_{N}^{(i)}(Y,U^{i-1}\mid1)\le W_{N}^{(i)}(Y,U^{i-1}\mid0)$ で、どちらも $\mathcal B_{i}$ に入る。
+
+**Step 2（各段の確率）.** 【主張：$P(\mathcal B_{i})\le Z(W_{N}^{(i)})$】$V\defeq W_{N}^{(i)}$ とおく。$(U_{i},(Y,U^{i-1}))$ は $V$ の一様入力の組なので、出力を $v$ と書いて
+$$
+P(\mathcal B_{i})=\sum_{u\in\{0,1\}}\sum_{v}\tfrac12V(v\mid u)\mathbf 1_{\{V(v\mid u)\le V(v\mid u\oplus1)\}}\le\sum_{u}\sum_{v}\tfrac12V(v\mid u)\sqrt{\frac{V(v\mid u\oplus1)}{V(v\mid u)}}
+$$
+である（$V(v\mid u)>0$ の項だけを考え、指示関数が $1$ なら根号の中は $1$ 以上）。右辺は $\sum_{u}\frac12\sum_{v}\sqrt{V(v\mid u)V(v\mid u\oplus1)}=Z(V)$ である。
+
+**Step 3（和と凍結ビットの固定）.** Step 1・2 と事象の和の確率の評価から主張の不等式を得る。$P(\hat U\neq U)$ は、凍結ビットの値 $u_{\mathcal F}$ を固定したときの条件付き確率の、$u_{\mathcal F}$ についての平均（$2^{-\abs{\mathcal F}}\sum_{u_{\mathcal F}}$）で、条件のもとでメッセージ $U_{\mathcal A}$ は一様である。平均が和以下なので、条件付き確率が和以下となる $u_{\mathcal F}$ が存在し、辞書式順序で最小のものをとればよい。
+
+::: hypcheck
+- **復号器が凍結ビットの値を知っていること**：Step 1 で「凍結ビットでは誤らない」に使った。
+- **合成通信路の確率の正確な計算**：逐次消去復号は $W_{N}^{(i)}$ の値を使う。その値は再帰（\ref{info:synthetic-channel-recursion}）を使って効率よく計算でき、符号化・復号ともに $O(N\log N)$ 回の演算で済むことが知られている（ここでは証明しない）。
+- **一様な凍結ビット**：平均をとるためだけに使った。出力が対称な通信路では、誤り確率は凍結ビットの値によらないことが知られている（ここでは証明しない）。
+:::
+:::
+
+## 分極の速さと容量の達成 {#info:sec-pc-rate}
+
+\ref{info:polarization-theorem} からは、$Z(W_{N}^{(i)})<\delta$ となる $i$ が割合 $I(W)$ 近くあることがわかるが、それを $\mathcal A$ に選んでも、\ref{info:sc-decoding-error} の和は $\abs{\mathcal A}\delta\approx NI(W)\delta$ までしか抑えられず、$0$ に近づくとは限らない。誤り確率を $0$ に近づけるには、良い通信路のバタチャリヤ・パラメータが $\frac1N$ よりずっと速く $0$ に近づくこと、つまり分極の速さが要る。
+
+::: fact 分極の速さ {#info:polarization-rate keywords="Arikan-Telatar: for every beta < 1/2, P(Z_n <= 2^{-N^beta}) -> I(W) as n -> infinity, N = 2^n; equivalently the fraction of i with Z(W_N^(i)) <= 2^{-N^beta} tends to I(W); block error of polar codes with SC decoding is at most 2^{-N^beta} for rates below I(W)" index="分極の速さ|ぶんきょくのはやさ, アリカン–テラルの定理|ありかんてらるのていり" refname="分極の速さ"}
+任意の二元入力の通信路 $W$ と $\beta<\frac12$ について、$N=2^{n}\to\infty$ のとき
+$$
+\frac1N\#\bigl\{i:Z(W_{N}^{(i)})\le2^{-N^{\beta}}\bigr\}\to I(W)
+$$
+である（ここでは証明しない）。
+:::
+
+典拠：E. Arıkan and E. Telatar, On the rate of channel polarization, 2009 IEEE International Symposium on Information Theory (ISIT 2009, ソウル), 1493–1495 頁（arXiv 0807.3806）。2026-12-24 に確認したのは、arXiv の要旨（任意の $\beta<\frac12$ と $R<I(W)$ について、十分大きい $N$ で、逐次消去復号のポーラー符号のブロック誤り確率が $2^{-N^{\beta}}$ 以下になるという主張）と、会議録の書誌（検索結果）である。上の形の主張は、要旨の主張を導く分極の速さの形として広く引用されているものだが、論文の本文は確認していない。
+
+::: corollary ポーラー符号は対称容量を達成する {#info:polar-capacity keywords="assuming the rate of polarization: for R < I(W) and beta' < beta < 1/2 there are polar codes of rate >= R whose SC block error is at most N 2^{-N^beta} <= 2^{-N^{beta'}} for large N; for the binary symmetric channel this achieves capacity" index="ポーラー符号の容量達成|ぽーらーふごうのようりょうたっせい" refname="ポーラー符号は対称容量を達成する"}
+\ref{info:polarization-rate} を認める。$0<R<I(W)$、$0<\beta<\frac12$ とすると、十分大きい $n$ で、符号化率 $R$ 以上、逐次消去復号でのブロック誤り確率（一様なメッセージ）が $N2^{-N^{\beta}}$ 以下のポーラー符号が存在する。二元対称通信路では、これは容量を達成する。
+:::
+
+::: proof
+\ref{info:polarization-rate} から、十分大きい $n$ で $Z(W_{N}^{(i)})\le2^{-N^{\beta}}$ となる $i$ は $NR$ 個以上ある。そのうち番号の小さい方から $\lceil NR\rceil$ 個を $\mathcal A$ とすると、\ref{info:sc-decoding-error} から、凍結ビットの値をうまく固定したブロック誤り確率は $\abs{\mathcal A}2^{-N^{\beta}}\le N2^{-N^{\beta}}$ 以下である。二元対称通信路では、一様な入力が容量を達成するので（\ref{info:symmetric-channel-capacity}）、$I(W)=C(W)$ である。
+:::
+
+::: remark
+消失確率 $0.5$ の消失通信路で、$Z(W_{N}^{(i)})$ の小さい方から $0.4N$ 個を選んだときの和は、$n=10$（$N=1024$）で約 $0.66$、$n=20$（$N\approx10^{6}$）で約 $3\times10^{-24}$ だった（python で計算）。ブロック長が短いと上界は役に立たないが、長くなると急速に小さくなる。ポーラー符号は、第 5 世代移動通信（5G）の制御情報の誤り訂正符号として、3GPP の作業部会 RAN1 の 2016 年 11 月の会合（第 87 回）で採用が決まったとされる（2026-12-24 に検索で確認したのは、この決定を述べる特許文書や報道などの二次資料で、会合の公式の報告書は確認していない）。同じ報道によれば、データの伝送には次の節の LDPC 符号が使われる。
+:::
+
+## LDPC 符号と密度発展（紹介） {#info:sec-pc-ldpc}
+
+ポーラー符号と並んで、容量に近い性能を実際に示す符号に、**LDPC 符号**（低密度パリティ検査符号）がある。ギャラガー（1962）が導入した（典拠は通信路符号化定理のページの補足）。この節では定義と、消失通信路での解析の考え方だけを述べ、解析の決定論的な部分を一つ証明する。
+
+::: definition LDPC 符号 {#info:ldpc-code keywords="low-density parity-check code: binary linear code with a sparse parity-check matrix H; (d_v, d_c)-regular: every column has d_v ones and every row d_c ones; Tanner graph; rate >= 1 - d_v/d_c; peeling decoder on the erasure channel" index="LDPC 符号|えるでぃーぴーしーふごう, 低密度パリティ検査符号|ていみつどぱりてぃけんさふごう, タナーグラフ|たなーぐらふ" refname="LDPC 符号"}
+1. 二元の\ref{code:linear-code}で、検査行列 $H$（\ref{code:generator-check-matrix}）の各列にちょうど $d_{v}$ 個、各行にちょうど $d_{c}$ 個の $1$ があるものを、$(d_{v},d_{c})$ 正則な **LDPC 符号**という。$H$ が $m\times N$ なら $m d_{c}=Nd_{v}$ で、符号の次元は $N-\operatorname{rank}H\ge N-m$ なので、符号化率は $1-\frac{d_{v}}{d_{c}}$ 以上である。
+2. 符号の座標（変数ノード）と $H$ の行（検査ノード）を頂点とし、$H$ の $1$ の成分ごとに辺を張った二部グラフを**タナーグラフ**という。
+3. 消失通信路での**剥がし復号**：消えていない座標の値を代入したあと、消えた座標をちょうど一つだけ含む検査式があれば、その式からその座標の値を決める。これを、そのような検査式がなくなるまで繰り返す。
+:::
+
+::: intuition
+検査行列の $1$ がまばらなので、各検査式は少数の座標しか含まず、一つの式から一つずつ値を確定させていく単純な復号が働く。
+:::
+
+剥がし復号を、タナーグラフの辺の上の「メッセージ」の受け渡しとして書き、$d_{v}$、$d_{c}$ を固定して $N\to\infty$ とすると、各頂点の近くのグラフは高い確率で木になる。木の上では、$\ell$ 回目の反復で変数ノードから検査ノードへのメッセージが「消えている」確率 $x_{\ell}$ が、次の漸化式で決まる。
+$$
+x_{0}=\varepsilon,\qquad x_{\ell+1}=f_{\varepsilon}(x_{\ell}),\qquad f_{\varepsilon}(x)\defeq\varepsilon\bigl(1-(1-x)^{d_{c}-1}\bigr)^{d_{v}-1}
+$$
+実際、検査ノードからのメッセージが消えるのは、ほかの $d_{c}-1$ 本のどれかが消えているときで、変数ノードからのメッセージが消えるのは、通信路で消えていて、かつほかの $d_{v}-1$ 本がすべて消えているときである。この漸化式で確率を追跡する方法を**密度発展**という。有限の $N$ の実際の符号の誤り率が、$N\to\infty$ でこの漸化式の値に集中すること（集中の定理）は、ここでは証明しない（T. Richardson and R. Urbanke, The capacity of low-density parity-check codes under message-passing decoding, IEEE Trans. Inform. Theory 47 (2001) 599–618。書誌は 2026-12-24 に EPFL の記録などの検索結果で確認）。
+
+::: theorem 消失通信路の密度発展 {#info:density-evolution-bec keywords="x_l is nonincreasing and converges to the largest fixed point of x = f_epsilon(x) in [0, epsilon]; x_l -> 0 iff f_epsilon(x) < x for all x in (0, epsilon]; the set of such epsilon is an interval starting at 0, whose supremum is the threshold epsilon*; for (3,6) epsilon* is about 0.4294" index="密度発展|みつどはってん, しきい値（密度発展）|しきいち" refname="消失通信路の密度発展"}
+$d_{v},d_{c}\ge2$、$0\le\varepsilon\le1$ とし、$x_{\ell}$ を上の漸化式で定める。
+1. $x_{\ell}$ は単調非増加で、$x=f_{\varepsilon}(x)$ の $[0,\varepsilon]$ における最大の解に収束する。
+2. $x_{\ell}\to0$ となるのは、すべての $x\in(0,\varepsilon]$ で $f_{\varepsilon}(x)<x$ となるとき、またそのときに限る。
+3. $x_{\ell}\to0$ となる $\varepsilon$ の集合は、$0$ を含む区間である。その上限を $\varepsilon^{*}$（しきい値）と書く。
+:::
+
+::: intuition
+消失の割合が反復ごとに減っていき、どこで止まるかは漸化式の不動点で決まる。消失確率 $\varepsilon$ がしきい値より小さければ、途中で止まる不動点がなく、消失はすべて解消される。
+:::
+
+::: proof
+**Step 1（単調性）.** $x\mapsto f_{\varepsilon}(x)$ は $[0,1]$ 上の単調非減少な連続関数で、$f_{\varepsilon}(x)\le\varepsilon$ である。よって $x_{1}=f_{\varepsilon}(\varepsilon)\le\varepsilon=x_{0}$ で、$x_{\ell}\le x_{\ell-1}$ なら $x_{\ell+1}=f_{\varepsilon}(x_{\ell})\le f_{\varepsilon}(x_{\ell-1})=x_{\ell}$ である。$x_{\ell}\ge0$ なので極限 $x_{\infty}$ が存在し、連続性から $x_{\infty}=f_{\varepsilon}(x_{\infty})$ である。
+
+**Step 2（最大の不動点）.** 【主張：$[0,\varepsilon]$ の任意の不動点 $x^{\circ}$ について $x^{\circ}\le x_{\infty}$】$x^{\circ}\le\varepsilon=x_{0}$ で、$x^{\circ}\le x_{\ell}$ なら $x^{\circ}=f_{\varepsilon}(x^{\circ})\le f_{\varepsilon}(x_{\ell})=x_{\ell+1}$ である。よってすべての $\ell$ で $x^{\circ}\le x_{\ell}$、極限で $x^{\circ}\le x_{\infty}$ である。$x_{\infty}\in[0,\varepsilon]$ も不動点なので、1 が従う。
+
+**Step 3（2）.** すべての $x\in(0,\varepsilon]$ で $f_{\varepsilon}(x)<x$ なら、$[0,\varepsilon]$ の不動点は $0$ だけ（$f_{\varepsilon}(0)=0$）なので、$x_{\infty}=0$ である。逆に、ある $x\in(0,\varepsilon]$ で $f_{\varepsilon}(x)\ge x$ なら、Step 2 と同じ帰納法で $x_{\ell}\ge x$（$x_{\ell+1}=f_{\varepsilon}(x_{\ell})\ge f_{\varepsilon}(x)\ge x$）なので、$x_{\infty}\ge x>0$ である。
+
+**Step 4（3）.** $\varepsilon'<\varepsilon$ なら $f_{\varepsilon'}\le f_{\varepsilon}$ なので、$\varepsilon$ が 2 の条件をみたせば、$x\in(0,\varepsilon']$ で $f_{\varepsilon'}(x)\le f_{\varepsilon}(x)<x$ となり、$\varepsilon'$ も条件をみたす。$\varepsilon=0$ では $x_{\ell}=0$ である。
+:::
+
+::: example $(3,6)$ 正則な符号のしきい値
+$d_{v}=3$、$d_{c}=6$（符号化率 $\frac12$ 以上）では、$f_{\varepsilon}(x)=\varepsilon(1-(1-x)^{5})^{2}$ で、$x_{\ell}\to0$ かどうかを二分法で調べると $\varepsilon^{*}\approx0.4294$ となった（python で 2 万回反復して計算）。符号化率 $\frac12$ の符号が消失通信路で原理的に許せる消失確率の限界は、容量 $1-\varepsilon=\frac12$ から $0.5$ なので、正則な LDPC 符号と剥がし復号でも、その 86% ほどに達する。次数の分布を不均一にすると、しきい値を容量の限界にいくらでも近づけられることが知られている（ここでは証明しない。T. Richardson and R. Urbanke, *Modern Coding Theory*, Cambridge University Press, 2008 に詳しい。書誌は出版社の記録で確認）。
+:::
+
+## 問題 {#info:sec-pc-problems}
+
+::: problem {#info:prob-pc-g4}
+$N=4$ のとき、$G_{4}(u_{1},u_{2},u_{3},u_{4})$ を成分で書け。また、$W$ が消失確率 $\varepsilon$ の消失通信路のとき、4 つの合成通信路の消失確率を求めよ。
+:::
+
+::: solution
+$a=(u_{1}\oplus u_{2},u_{3}\oplus u_{4})$、$b=(u_{2},u_{4})$ で、$G_{2}(v_{1},v_{2})=(v_{1}\oplus v_{2},v_{2})$ なので、$G_{4}(u)=(u_{1}\oplus u_{2}\oplus u_{3}\oplus u_{4},\ u_{3}\oplus u_{4},\ u_{2}\oplus u_{4},\ u_{4})$ である。\ref{info:synthetic-channel-tree} から $W_{4}^{(1)}\cong W^{--}$、$W_{4}^{(2)}\cong W^{-+}$、$W_{4}^{(3)}\cong W^{+-}$、$W_{4}^{(4)}\cong W^{++}$ で、消失確率は順に $1-(1-\varepsilon)^{4}$、$(2\varepsilon-\varepsilon^{2})^{2}$、$2\varepsilon^{2}-\varepsilon^{4}$、$\varepsilon^{4}$ である（$\varepsilon=0.5$ なら $0.9375$、$0.5625$、$0.4375$、$0.0625$ で、平均は $0.5$）。
+:::
+
+::: problem {#info:prob-pc-de-36}
+$(3,6)$ 正則な場合に、$\varepsilon=0.45$ では $x_{\ell}$ が $0$ に収束しないことを、$f_{0.45}(x)\ge x$ となる $x\in(0,0.45]$ を一つ見つけて示せ。
+:::
+
+::: solution
+$x=0.35$ とすると $(1-x)^{5}=0.65^{5}\approx0.1160$ なので、$f_{0.45}(0.35)=0.45(1-0.1160)^{2}\approx0.45\cdot0.7814\approx0.3516\ge0.35$ である。\ref{info:density-evolution-bec.2} から $x_{\ell}$ は $0$ に収束せず、$0.35$ 以上にとどまる。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 分極定理は、通信路の対称性を使わない。対称性は、対称容量が容量に一致すること（\ref{info:polar-capacity}）と、凍結ビットの値によらないこと（hypcheck）にだけ効く。証明に使ったマルチンゲールの性質は、有界なマルチンゲールと非負の優マルチンゲールの a.s. 収束だけである。
+
+**変形と一般化（ここでは証明しない）.** 逐次消去復号は短い符号長では性能が十分でなく、実用では複数の候補を残すリスト復号や、巡回冗長検査との組み合わせが使われる。分極の速さの指数 $\frac12$ は、$2\times2$ の核行列について最良であり、より大きな核行列では改善できるとされる（未確認）。
+
+**高い視点から：分極と収束.** 分極定理の証明は、「保存量（対称容量）がマルチンゲールで、ゆらぎ（バタチャリヤ・パラメータ）が一方向にしか安定しない」という構造から、極限が端点にしかありえないことを導く。ポリアの壺の比率が収束するのと同じ型の議論である。比喩で言えば、毎回コインを投げて「得をする側」か「損をする側」に回る旅人は、所持金の期待値が変わらないまま、最後には大金持ちか一文無しのどちらかに行き着く。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \see[演習]{info:sec-pc-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
