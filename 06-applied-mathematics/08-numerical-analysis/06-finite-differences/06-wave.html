@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>修正方程式と波動方程式の中心差分 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/06-finite-differences/06-wave.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 修正方程式と波動方程式の中心差分 {#num:page-fd-wave keywords="modified equation of a difference scheme, numerical viscosity of the upwind scheme v_t + a v_x = (a h/2)(1 - nu) v_xx, numerical dispersion of the Lax-Wendroff scheme v_t + a v_x = -(a h^2/6)(1 - nu^2) v_xxx, the scheme approximates the modified equation to one order higher, phase lag, leapfrog (central) scheme for the wave equation u_tt = c^2 u_xx, discrete energy E^{n+1/2} with the product of gradients at two time levels, exact conservation of the discrete energy, positivity of the energy iff mu = c k/h <= 1, energy stability and second order convergence in the discrete L^2 norm for mu < 1, instability of the highest mode for mu > 1"}
+
+前ページ（\ref{num:page-fd-advection}）で、風上差分は解をなまらせ、ラックス–ヴェンドロフ法は不連続のそばで振動を生むことを見た。このページの前半では、この違いを**修正方程式**で説明する。スキームの解は、もとの方程式よりも、それに小さな 2 階（または 3 階）の項を加えた別の方程式の解に、一桁高い精度で近い。風上差分では加わる項は拡散項（数値粘性）で、ラックス–ヴェンドロフ法では分散項である。後半では、波動方程式の中心差分を扱い、エネルギー保存則（\ref{pde:wave-energy-conservation}）の離散版が正確に成り立つことを示し、それを使って安定性と収束を証明する。フーリエ変換を使わないこのエネルギー法は、境界のある問題にもそのまま使える。
+
+## 記法と定義の確認 {#num:sec-mw-notation}
+
+::: notation
+- 前半は \ref{num:page-fd-advection} の約束に従う：$X=L^{2}(\R)$、$a>0$、$r=k/h$ を固定、クーラン数 $\nu=ar$、厳密解の作用素 $E(t)=S_{-at}$。
+- 定数 $\beta\ge0$、$\gamma\in\R$ について、$v_{t}+av_{x}=\beta v_{xx}+\gamma v_{xxx}$ の $L^{2}$ での解作用素を、乗数 $\exp\bigl(t(-2\pi ia\xi-4\pi^{2}\beta\xi^{2}-8\pi^{3}i\gamma\xi^{3})\bigr)$ の作用素 $E_{\beta,\gamma}(t)$ と定める（$\partial_{x}$ は乗数 $2\pi i\xi$ に対応する）。乗数の絶対値は $e^{-4\pi^{2}\beta\xi^{2}t}\le1$ である。
+- 後半は区間 $[0,1]$ の波動方程式で、$h=1/N$、$x_{j}=jh$、$t_{n}=nk$、$\mu\defeq ck/h$ とする。離散 $L^{2}$ ノルム $\norm\cdot_{2,h}$ と 2 階差分の商 $\delta^{2}$ は \ref{num:page-fd-heat} の約束に従う。
+- 体系は $\ZFC$。**選択公理**：このページでは使わない。
+:::
+
+## 修正方程式 {#num:sec-mw-modified}
+
+::: theorem 修正方程式 {#num:fd-modified-equation keywords="modified equations: the upwind scheme is a second order approximation of v_t + a v_x = beta v_xx with beta = (a h/2)(1 - nu), the Lax-Wendroff scheme is a third order approximation of v_t + a v_x = gamma v_xxx with gamma = -(a h^2/6)(1 - nu^2); for band-limited data the distance between the scheme and the modified equation is O(k^{p+1}) while the distance to the original equation is of exact order k^p" index="修正方程式|しゅうせいほうていしき, 数値粘性|すうちねんせい, 数値分散|すうちぶんさん" refname="修正方程式"}
+フーリエ変換の台が $[-R,R]$ に含まれる $u_{0}\in L^{2}$ と $nk\le T$、$h\le\frac1{2R}$ について、次が成り立つ（$c$ は $\nu$、$r$、$R$ だけによる定数）。
+1. 風上差分（$0\le\nu\le1$）の作用素 $C$ と $\beta\defeq\frac{ah}2(1-\nu)$ について、$\norm{C^{n}u_{0}-E_{\beta,0}(nk)u_{0}}\le cTk^{2}\norm{u_{0}}$ である。
+2. ラックス–ヴェンドロフ法（$\abs\nu\le1$）の作用素 $C$ と $\gamma\defeq-\frac{ah^{2}}6(1-\nu^{2})$ について、$\norm{C^{n}u_{0}-E_{0,\gamma}(nk)u_{0}}\le cTk^{3}\norm{u_{0}}$ である。
+:::
+
+::: intuition
+風上差分の解は、移流方程式の解に $h$ 程度の誤差で近いが、粘性係数 $\frac{ah}2(1-\nu)$ の移流拡散方程式の解には $h^{2}$ 程度の誤差で近い。つまり風上差分は、知らないうちに小さな拡散を加えた方程式を解いており、そのために不連続がなまる。ラックス–ヴェンドロフ法が実際に解いているのは 3 階の分散項を加えた方程式で、波の速さが波長によって変わるため、不連続の後ろに細かい波が取り残される。
+:::
+
+::: proof
+$\theta\defeq2\pi h\xi$ とおくと、$2\pi ak\xi=\nu\theta$、$4\pi^{2}\beta k\xi^{2}=\frac{\beta k}{h^{2}}\theta^{2}$、$8\pi^{3}\gamma k\xi^{3}=\frac{\gamma k}{h^{3}}\theta^{3}$ である。1 歩の乗数は、1 では $\psi_{1}(\theta)\defeq\exp(-i\nu\theta-\frac{\nu(1-\nu)}2\theta^{2})$（$\frac{\beta k}{h^{2}}=\frac{ak}{2h}(1-\nu)=\frac{\nu(1-\nu)}2$）、2 では $\psi_{2}(\theta)\defeq\exp(-i\nu\theta+\frac{i\nu(1-\nu^{2})}6\theta^{3})$（$-\frac{\gamma k}{h^{3}}=\frac{\nu(1-\nu^{2})}6$）である。
+
+**Step 1（乗数の展開）.** 【主張：$\abs\theta\le\pi$ で、1 では $\abs{g(\theta)-\psi_{1}(\theta)}\le c_{1}\abs\theta^{3}$、2 では $\abs{g(\theta)-\psi_{2}(\theta)}\le c_{2}\abs\theta^{4}$。】 $e^{z}=1+z+\frac{z^{2}}2+\frac{z^{3}}6+O(z^{4})$ から
+$$
+\psi_{1}(\theta)=1-i\nu\theta-\frac{\nu(1-\nu)}2\theta^{2}-\frac{\nu^{2}}2\theta^{2}+O(\theta^{3})=1-i\nu\theta-\frac\nu2\theta^{2}+O(\theta^{3})
+$$
+で、これは \ref{num:fd-advection-consistency} の Step 1 の風上差分の展開と 2 次まで一致する。同様に $z=-i\nu\theta+i\nu\frac{1-\nu^{2}}6\theta^{3}$ について $\frac{z^{2}}2=-\frac{\nu^{2}}2\theta^{2}+O(\theta^{4})$、$\frac{z^{3}}6=\frac{i\nu^{3}}6\theta^{3}+O(\theta^{5})$ なので
+$$
+\psi_{2}(\theta)=1-i\nu\theta-\frac{\nu^{2}}2\theta^{2}+\Bigl(\frac{i\nu(1-\nu^{2})}6+\frac{i\nu^{3}}6\Bigr)\theta^{3}+O(\theta^{4})=1-i\nu\theta-\frac{\nu^{2}}2\theta^{2}+\frac{i\nu}6\theta^{3}+O(\theta^{4})
+$$
+で、ラックス–ヴェンドロフ法の展開と 3 次まで一致する。差は $C^{\infty}$ 級なので、\ref{num:fd-advection-consistency} の Step 2 と同じく、実部と虚部へのテイラーの定理から主張を得る。
+
+**Step 2（べきの差）.** 【主張：$\abs\alpha,\abs\beta'\le1$ なら $\abs{\alpha^{n}-\beta'^{n}}\le n\abs{\alpha-\beta'}$。】 $\alpha^{n}-\beta'^{n}=(\alpha-\beta')\sum_{j=0}^{n-1}\alpha^{j}\beta'^{n-1-j}$ で、和の各項の絶対値は $1$ 以下である。
+
+**Step 3（結論）.** 【主張：1 と 2。】 \ref{num:fd-advection-stability.1} から $\abs g\le1$、また $\abs{\psi_{1}}\le1$、$\abs{\psi_{2}}=1$ である。フーリエ変換すると、$C^{n}u_{0}-E_{\beta,\gamma}(nk)u_{0}$ は $(g(\theta)^{n}-\psi(\theta)^{n})\hat u_{0}(\xi)$ になる。$\abs\xi\le R$ では $\abs\theta\le2\pi Rh\le\pi$ なので、Step 1・Step 2 から、1 では $\abs{g^{n}-\psi_{1}^{n}}\le nc_{1}(2\pi Rh)^{3}\le\frac Tkc_{1}(2\pi R)^{3}\frac{k^{3}}{r^{3}}$ で、2 でも同様に $\frac Tkc_{2}(2\pi R)^{4}\frac{k^{4}}{r^{4}}$ 以下である。プランシュレルの定理から主張を得る。
+
+::: hypcheck
+- **帯域制限された初期値**：Step 3 で $\abs\theta\le\pi$ とし、テイラーの定理の定数を使うのに使った。不連続な初期値では、高い周波数の成分について修正方程式は良い近似ではない。
+- **安定性 $\abs g\le1$**：Step 2・Step 3 で、べきの差を歩数倍の 1 歩の差で押さえるのに使った。
+- **$\beta\ge0$**：1 では $0\le\nu\le1$ から $\beta\ge0$ で、修正方程式は（後ろ向きでない）移流拡散方程式であり、$\abs{\psi_{1}}\le1$ となる。$\nu>1$ では $\beta<0$ で、修正方程式は後退熱方程式（\ref{pde:heat-backward}）のように不適切になり、これはスキームの不安定性と対応する。
+:::
+:::
+
+::: remark
+\ref{num:fd-advection-consistency.3} から、$0<\nu<1$ では風上差分ともとの移流方程式の 1 歩の乗数の差は $\theta^{2}$ の係数 $\frac{\nu^{2}-\nu}2\ne0$ をもち、もとの方程式との誤差は一般に $k$ の 1 乗でしか小さくならない。修正方程式との誤差は $k^{2}$ なので、風上差分の解の主要な誤差は「粘性係数 $\frac{ah}2(1-\nu)$ の拡散」で正確に記述される。同じ計算で、ラックス–フリードリクス法の修正方程式は $v_{t}+av_{x}=\frac{h^{2}}{2k}(1-\nu^{2})v_{xx}$ で、粘性係数は風上差分より大きい（$\frac{h}{2r}(1-\nu^{2})\ge\frac{ah}2(1-\nu)$ は $(1+\nu)\ge\nu$ から従う）。
+:::
+
+::: proposition ラックス–ヴェンドロフ法の位相の遅れ {#num:fd-lw-phase-error keywords="for the Lax-Wendroff scheme with 0 < nu < 1, arg g(theta) = -nu theta + (nu(1 - nu^2)/6) theta^3 + O(theta^5): the numerical phase speed is smaller than a for short waves, and |g|^2 = 1 - 4 nu^2 (1 - nu^2) sin^4(theta/2)" index="位相誤差|いそうごさ"}
+ラックス–ヴェンドロフ法で $0<\nu<1$ とする。$\theta\to0$ で、$g(\theta)$ の偏角（$\theta=0$ で $0$ となる連続な枝）は
+$$
+\arg g(\theta)=-\nu\theta+\frac{\nu(1-\nu^{2})}6\theta^{3}+O(\theta^{5})
+$$
+を満たす。とくに、波数 $\xi$ の成分の 1 歩あたりの位相の進みは厳密解の $\nu\theta$ より小さく、数値解の波は厳密解より遅れて進む。
+:::
+
+::: proof
+$g=A+iB$、$A=1-2\nu^{2}\sin^{2}\frac\theta2$、$B=-\nu\sin\theta$ とする。$\theta$ が小さいと $A>0$ なので $\arg g=\arctan\frac BA$ である。$\frac BA=-\nu\bigl(\theta-\frac{\theta^{3}}6\bigr)\bigl(1+\frac{\nu^{2}}2\theta^{2}\bigr)+O(\theta^{5})=-\nu\theta+\nu\bigl(\frac16-\frac{\nu^{2}}2\bigr)\theta^{3}+O(\theta^{5})$ で（$A^{-1}=1+\nu^{2}\frac{\theta^{2}}2+O(\theta^{4})$）、$\arctan y=y-\frac{y^{3}}3+O(y^{5})$ から
+$$
+\arg g=-\nu\theta+\nu\Bigl(\frac16-\frac{\nu^{2}}2\Bigr)\theta^{3}+\frac{\nu^{3}}3\theta^{3}+O(\theta^{5})=-\nu\theta+\frac{\nu(1-\nu^{2})}6\theta^{3}+O(\theta^{5})
+$$
+である（$\theta$ について奇関数なので偶数次の項はない）。$0<\nu<1$ では $\theta^{3}$ の係数は正で、$\abs{\arg g}<\nu\theta$（$\theta>0$ が小さいとき）である。
+:::
+
+## 波動方程式の中心差分とエネルギー {#num:sec-mw-wave}
+
+::: definition 波動方程式の中心差分 {#num:fd-leapfrog-wave keywords="central (leapfrog) scheme for u_tt = c^2 u_xx on (0,1) with Dirichlet conditions: (U^{n+1} - 2 U^n + U^{n-1})/k^2 = c^2 delta^2 U^n + F^n; Courant number mu = c k/h; discrete energy E^{n+1/2} = ||(U^{n+1} - U^n)/k||^2_{2,h} + c^2 h sum_{j=0}^{N-1} D U^{n+1}_j D U^n_j / h^2" index="波動方程式の中心差分|はどうほうていしきのちゅうしんさぶん, 離散エネルギー|りさんえねるぎー" refname="波動方程式の中心差分"}
+$u_{tt}=c^{2}u_{xx}$（$0<x<1$）、$u(0,t)=u(1,t)=0$ に対し、$U_{0}^{n}=U_{N}^{n}=0$ として
+$$
+\frac{U_{j}^{n+1}-2U_{j}^{n}+U_{j}^{n-1}}{k^{2}}=c^{2}\delta^{2}U_{j}^{n}+F_{j}^{n}\qquad(1\le j\le N-1,\ n\ge1)
+$$
+で $U^{0},U^{1}$ から $U^{2},U^{3},\dots$ を定める方法を**中心差分**という（$F=0$ が斉次の場合）。$(DV)_{j}\defeq V_{j+1}-V_{j}$（$0\le j\le N-1$）とし、
+$$
+\mathcal E^{n+1/2}\defeq\Bigl\|\frac{U^{n+1}-U^{n}}{k}\Bigr\|_{2,h}^{2}+\frac{c^{2}}{h}\sum_{j=0}^{N-1}(DU^{n+1})_{j}(DU^{n})_{j}
+$$
+を**離散エネルギー**という。
+:::
+
+::: intuition
+離散エネルギーの第 1 項は運動エネルギー $\int u_{t}^{2}$ の離散版で、第 2 項は位置エネルギー $c^{2}\int u_{x}^{2}$ の離散版である。ただし位置エネルギーは、隣り合う二つの時刻の勾配の積として測る。この少し変わった形が、離散の世界でエネルギーを正確に保存させる。
+:::
+
+::: theorem 離散エネルギーの保存 {#num:fd-discrete-energy keywords="for the homogeneous central scheme E^{n+1/2} = E^{n-1/2} exactly; with source F, E^{n+1/2} - E^{n-1/2} = h sum_j F^n_j (U^{n+1}_j - U^{n-1}_j); proof by multiplying with U^{n+1} - U^{n-1} and summation by parts" index="離散エネルギーの保存|りさんえねるぎーのほぞん" refname="離散エネルギーの保存"}
+中心差分の解について、$n\ge1$ で
+$$
+\mathcal E^{n+1/2}-\mathcal E^{n-1/2}=h\sum_{j=1}^{N-1}F_{j}^{n}\bigl(U_{j}^{n+1}-U_{j}^{n-1}\bigr)
+$$
+である。とくに斉次（$F=0$）なら $\mathcal E^{n+1/2}=\mathcal E^{1/2}$ がすべての $n$ で成り立つ。
+:::
+
+::: intuition
+連続の場合にエネルギー保存を示すには、方程式に $u_{t}$ を掛けて積分し、部分積分する。離散の場合は、$u_{t}$ の代わりに中心差分 $U^{n+1}-U^{n-1}$ を掛けて和をとり、和の部分積分（アーベルの総和法）を使う。誤差の項は一つも出ず、エネルギーは丸め誤差を除いて正確に保存される。
+:::
+
+::: proof
+**Step 1（時間の部分）.** 【主張：$(U^{n+1}-2U^{n}+U^{n-1})(U^{n+1}-U^{n-1})=(U^{n+1}-U^{n})^{2}-(U^{n}-U^{n-1})^{2}$（各 $j$ で）。】 $\alpha\defeq U^{n+1}-U^{n}$、$\beta\defeq U^{n}-U^{n-1}$ とおくと、左辺は $(\alpha-\beta)(\alpha+\beta)=\alpha^{2}-\beta^{2}$ である。
+
+**Step 2（和の部分積分）.** 【主張：$V_{0}=V_{N}=W_{0}=W_{N}=0$ なら $\sum_{j=1}^{N-1}(V_{j+1}-2V_{j}+V_{j-1})W_{j}=-\sum_{j=0}^{N-1}(DV)_{j}(DW)_{j}$。】 左辺は $\sum_{j=1}^{N-1}(DV)_{j}W_{j}-\sum_{j=1}^{N-1}(DV)_{j-1}W_{j}$ である。第 2 の和の添字を $j\to j+1$ とずらすと $\sum_{j=0}^{N-2}(DV)_{j}W_{j+1}$ で、$W_{0}=W_{N}=0$ を使って両方の和を $j=0,\dots,N-1$ に延ばすと、左辺は $\sum_{j=0}^{N-1}(DV)_{j}(W_{j}-W_{j+1})=-\sum_{j=0}^{N-1}(DV)_{j}(DW)_{j}$ である。
+
+**Step 3（空間の部分）.** 【主張：$\sum_{j=1}^{N-1}\delta^{2}U_{j}^{n}(U_{j}^{n+1}-U_{j}^{n-1})=-\frac1{h^{2}}\Bigl(\sum_{j}DU_{j}^{n+1}DU_{j}^{n}-\sum_{j}DU_{j}^{n}DU_{j}^{n-1}\Bigr)$。】 Step 2 を $V=U^{n}$、$W=U^{n+1}-U^{n-1}$ に使い、$DW=DU^{n+1}-DU^{n-1}$ を展開すればよい。
+
+**Step 4（合わせる）.** 方程式の両辺に $hk^{2}(U_{j}^{n+1}-U_{j}^{n-1})$ を掛けて $j$ について和をとり、Step 1・Step 3 を使って $k^{2}$ で割ると
+$$
+h\sum_{j}\Bigl(\frac{U_{j}^{n+1}-U_{j}^{n}}k\Bigr)^{2}-h\sum_{j}\Bigl(\frac{U_{j}^{n}-U_{j}^{n-1}}k\Bigr)^{2}=-\frac{c^{2}}{h}\Bigl(\sum_{j}DU_{j}^{n+1}DU_{j}^{n}-\sum_{j}DU_{j}^{n}DU_{j}^{n-1}\Bigr)+h\sum_{j}F_{j}^{n}(U_{j}^{n+1}-U_{j}^{n-1})
+$$
+となる。移項すれば主張を得る。
+
+::: hypcheck
+- **ディリクレ条件**：Step 2 で境界の項が消えることに使った。周期境界条件でも同じく消える。ノイマン条件では境界の差分の扱いに応じてエネルギーの定義を変える必要がある。
+- **時間について中心の差分**：Step 1 で、2 階差分と中心差分の積が完全な差になることに使った。
+- **$\mu$ についての条件**：使っていない。保存は $\mu$ によらず成り立つが、$\mathcal E$ が正でなければノルムを制御しない（\ref{num:fd-energy-positivity}）。
+:::
+:::
+
+::: lemma 離散エネルギーの正値性 {#num:fd-energy-positivity keywords="E^{n+1/2} >= (1 - mu^2) ||(U^{n+1} - U^n)/k||^2_{2,h} + (c^2/(4h)) sum_j (D(U^{n+1} + U^n))_j^2; hence E >= 0 if mu <= 1, and E controls the discrete time derivative if mu < 1" index="離散エネルギーの正値性|りさんえねるぎーのせいちせい"}
+$V\defeq U^{n+1}$、$W\defeq U^{n}$（境界で $0$）について
+$$
+\mathcal E^{n+1/2}\ge(1-\mu^{2})\Bigl\|\frac{V-W}{k}\Bigr\|_{2,h}^{2}+\frac{c^{2}}{4h}\sum_{j=0}^{N-1}\bigl(D(V+W)\bigr)_{j}^{2}
+$$
+である。とくに $\mu\le1$ なら $\mathcal E^{n+1/2}\ge0$ で、$\mu<1$ なら $\norm{(V-W)/k}_{2,h}^{2}\le\frac{\mathcal E^{n+1/2}}{1-\mu^{2}}$ である。
+:::
+
+::: proof
+**Step 1（積の書き換え）.** $DV\cdot DW=\frac14\bigl((D(V+W))^{2}-(D(V-W))^{2}\bigr)$（各 $j$ で）である。
+
+**Step 2（差分の評価）.** 【主張：$Z_{0}=Z_{N}=0$ なら $\sum_{j=0}^{N-1}(DZ)_{j}^{2}\le4\sum_{j=1}^{N-1}Z_{j}^{2}$。】 $(Z_{j+1}-Z_{j})^{2}\le2Z_{j+1}^{2}+2Z_{j}^{2}$ を $j=0,\dots,N-1$ で足すと、各 $Z_{j}^{2}$（$1\le j\le N-1$）はちょうど 2 回現れるので、和は $4\sum Z_{j}^{2}$ 以下である。
+
+**Step 3（合わせる）.** Step 1・Step 2 を $Z=V-W$ に使うと
+$$
+\frac{c^{2}}h\sum DV\,DW\ge\frac{c^{2}}{4h}\sum(D(V+W))^{2}-\frac{c^{2}}{h}\sum_{j}(V_{j}-W_{j})^{2}=\frac{c^{2}}{4h}\sum(D(V+W))^{2}-\mu^{2}\Bigl\|\frac{V-W}{k}\Bigr\|_{2,h}^{2}
+$$
+である（$\frac{c^{2}}h=\frac{\mu^{2}}{k^{2}}h$）。$\mathcal E$ の定義に代入すればよい。
+:::
+
+::: theorem 中心差分の安定性と収束 {#num:fd-leapfrog-convergence keywords="for mu < 1 fixed and a solution u with continuous derivatives up to order 4, the central scheme with U^0 = u_0, U^1 = u_0 + k u_1 + (k^2/2) c^2 delta^2 u_0 satisfies max_{t_n <= T} ||u^n - U^n||_{2,h} <= C (k^2 + h^2) with C depending on T, mu and the derivatives of u; for mu > 1 the highest mode grows like |zeta|^n with |zeta| > 1" index="中心差分の収束（波動方程式）|ちゅうしんさぶんのしゅうそくはどうほうていしき" refname="中心差分の安定性と収束"}
+$u$ を $u_{tt}=c^{2}u_{xx}$、$u(0,t)=u(1,t)=0$、$u(x,0)=u_{0}(x)$、$u_{t}(x,0)=u_{1}(x)$ の解で、4 階までの偏導関数が $[0,1]\times[0,T]$ で連続なものとする。$M_{tttt}$、$M_{xxxx}$、$M_{ttt}$ をそれぞれ $\abs{u_{tttt}}$、$\abs{u_{xxxx}}$、$\abs{u_{ttt}}$ の最大とする。
+1. $\mu<1$ を固定し、$U_{j}^{0}\defeq u_{0}(x_{j})$、$U_{j}^{1}\defeq u_{0}(x_{j})+ku_{1}(x_{j})+\frac{k^{2}}2c^{2}\delta^{2}U_{j}^{0}$ とする。斉次の中心差分の解について、$t_{n}\le T$ で
+$$
+\norm{u^{n}-U^{n}}_{2,h}\le\frac{T}{\sqrt{1-\mu^{2}}}\Bigl(\frac{k^{2}}6M_{ttt}+\frac{kc^{2}h^{2}}{24}M_{xxxx}\Bigr)+\frac{T^{2}}{12(1-\mu^{2})}\bigl(k^{2}M_{tttt}+c^{2}h^{2}M_{xxxx}\bigr)
+$$
+である。
+2. $\mu>1$ を固定すると、ある初期値 $U^{0},U^{1}$（$\norm{U^{0}}_{\infty},\norm{U^{1}}_{\infty}\le1$）について、十分小さい $h$ で $\norm{U^{n}}_{\infty}\ge\rho^{n-1}\norm{U^{1}}_{\infty}$ となる $\rho>1$（$h$ によらない）がある。
+:::
+
+::: intuition
+エネルギーが保存され、$\mu<1$ ならエネルギーが解の時間変化の大きさを押さえるので、各歩の局所的なずれ（$k^{2}+h^{2}$ 程度）は足し算されるだけで、全体の誤差も $k^{2}+h^{2}$ 程度にとどまる。$\mu>1$ ではエネルギーが負になりうる組合せが現れ、もっとも細かい振動が指数関数的に増える。条件 $\mu\le1$ は、波動方程式の依存領域についての CFL 条件（\tref{num:fd-cfl-condition}）と同じ形である。
+:::
+
+::: proof
+**Step 1（打ち切り誤差）.** 【主張：$\tau_{j}^{n}\defeq\frac{u_{j}^{n+1}-2u_{j}^{n}+u_{j}^{n-1}}{k^{2}}-c^{2}\delta^{2}u_{j}^{n}$ は $\abs{\tau_{j}^{n}}\le\frac{k^{2}}{12}M_{tttt}+\frac{c^{2}h^{2}}{12}M_{xxxx}$ を満たす。】 \ref{num:fd-poisson-truncation} の Step 1 を時間方向と空間方向に使うと、$\frac{u^{n+1}-2u^{n}+u^{n-1}}{k^{2}}$ と $u_{tt}$ の差は $\frac{k^{2}}{12}M_{tttt}$ 以下、$\delta^{2}u^{n}$ と $u_{xx}$ の差は $\frac{h^{2}}{12}M_{xxxx}$ 以下である。$u_{tt}=c^{2}u_{xx}$ を使えばよい。
+
+**Step 2（最初の 1 歩の誤差）.** 【主張：$e^{n}\defeq u^{n}-U^{n}$ について $e^{0}=0$、$\abs{e_{j}^{1}}\le\frac{k^{3}}6M_{ttt}+\frac{k^{2}c^{2}h^{2}}{24}M_{xxxx}$。】 \ref{calc:taylor-lagrange} を $n=2$ で使うと $u(x_{j},k)=u_{0}+ku_{1}+\frac{k^{2}}2u_{tt}(x_{j},0)+\frac{k^{3}}6u_{ttt}(x_{j},\eta)$ である。$u_{tt}(\cdot,0)=c^{2}u_{0}''$ なので、$e_{j}^{1}=\frac{k^{2}}2c^{2}(u_{0}''(x_{j})-\delta^{2}u_{0}(x_{j}))+\frac{k^{3}}6u_{ttt}(x_{j},\eta)$ で、\ref{num:fd-poisson-truncation} の Step 1 から主張を得る（$\abs{u_{0}''''}\le M_{xxxx}$）。
+
+**Step 3（誤差のエネルギー）.** 【主張：誤差のエネルギー $\mathcal E_{e}^{n+1/2}$ について $\sqrt{\mathcal E_{e}^{n+1/2}}\le\sqrt{\mathcal E_{e}^{1/2}}+\frac{t_{n}\tau_{\max}}{\sqrt{1-\mu^{2}}}$（$\tau_{\max}\defeq\max\abs{\tau_{j}^{n}}$）。】 $e$ は $F=\tau$ の中心差分を満たすので、\ref{num:fd-discrete-energy} から $\mathcal E_{e}^{n+1/2}-\mathcal E_{e}^{n-1/2}=hk\sum_{j}\tau_{j}^{n}(w_{j}^{n+1/2}+w_{j}^{n-1/2})$、ただし $w^{m+1/2}\defeq(e^{m+1}-e^{m})/k$ である。コーシー–シュワルツの不等式と \ref{num:fd-energy-positivity}（$\mathcal E_{e}\ge0$）から
+$$
+\mathcal E_{e}^{n+1/2}-\mathcal E_{e}^{n-1/2}\le k\norm{\tau^{n}}_{2,h}\frac{\sqrt{\mathcal E_{e}^{n+1/2}}+\sqrt{\mathcal E_{e}^{n-1/2}}}{\sqrt{1-\mu^{2}}}
+$$
+である。左辺を $(\sqrt{\mathcal E_{e}^{n+1/2}}-\sqrt{\mathcal E_{e}^{n-1/2}})(\sqrt{\mathcal E_{e}^{n+1/2}}+\sqrt{\mathcal E_{e}^{n-1/2}})$ と分解し、和が正なら割って $\sqrt{\mathcal E_{e}^{n+1/2}}-\sqrt{\mathcal E_{e}^{n-1/2}}\le\frac{k\tau_{\max}}{\sqrt{1-\mu^{2}}}$ を得る（和が $0$ なら左辺も $0$ 以下で同じ不等式が成り立つ）。$\norm\cdot_{2,h}\le\norm\cdot_{\infty}$ を使い、$n$ について足せばよい。
+
+**Step 4（最初のエネルギー）.** 【主張：$\sqrt{\mathcal E_{e}^{1/2}}\le\frac{k^{2}}6M_{ttt}+\frac{kc^{2}h^{2}}{24}M_{xxxx}$。】 $e^{0}=0$ なので $\mathcal E_{e}^{1/2}=\norm{e^{1}/k}_{2,h}^{2}$ で、Step 2 から従う。
+
+**Step 5（1 の結論）.** 【主張：1 の評価。】 $e^{n}=\sum_{m=0}^{n-1}kw^{m+1/2}$（$e^{0}=0$）と \ref{num:fd-energy-positivity} から $\norm{e^{n}}_{2,h}\le\sum_{m<n}k\frac{\sqrt{\mathcal E_{e}^{m+1/2}}}{\sqrt{1-\mu^{2}}}\le\frac{T}{\sqrt{1-\mu^{2}}}\max_{m<n}\sqrt{\mathcal E_{e}^{m+1/2}}$ である。Step 3 から $\max_{m<n}\sqrt{\mathcal E_{e}^{m+1/2}}\le\sqrt{\mathcal E_{e}^{1/2}}+\frac{T\tau_{\max}}{\sqrt{1-\mu^{2}}}$ で、Step 4 と Step 1 の評価を代入すれば 1 の不等式を得る。
+
+**Step 6（2：不安定性）.** 【主張：2。】 $w\defeq(\sin((N-1)\pi jh))_{j}$ は $\delta^{2}w=-\frac4{h^{2}}\cos^{2}\frac{\pi h}2w$ を満たす（\ref{num:fem1d-spectrum.1}）。$U^{n}=\alpha_{n}w$ とおくと、斉次の中心差分は $\alpha_{n+1}=2\beta\alpha_{n}-\alpha_{n-1}$、$\beta\defeq1-2\mu^{2}\cos^{2}\frac{\pi h}2$ と同値である。$\mu>1$ なので、十分小さい $h$ で $\mu^{2}\cos^{2}\frac{\pi h}2\ge1+\eta$（$\eta\defeq\frac{\mu^{2}-1}2$）となり、$\beta\le-1-2\eta$ である。$\zeta^{2}-2\beta\zeta+1=0$ の根 $\zeta=\beta-\sqrt{\beta^{2}-1}$ は実数で $\abs\zeta\ge\abs\beta\ge1+2\eta$ である。$\alpha_{0}\defeq\zeta^{-1}$、$\alpha_{1}\defeq1$ とすると、漸化式の解は $\alpha_{n}=\zeta^{n-1}$ である（$\zeta^{n}=2\beta\zeta^{n-1}-\zeta^{n-2}$ から）。$\norm w_{\infty}\le1$ なので初期値の大きさは $1$ 以下で、$\norm{U^{n}}_{\infty}=\abs\zeta^{n-1}\norm w_{\infty}$ である。$\rho\defeq1+2\eta$ とすればよい。
+
+::: hypcheck
+- **$\mu<1$**：Step 3 と Step 5 で、エネルギーが時間差分のノルムを $\frac1{1-\mu^{2}}$ 倍で押さえることに使った。$\mu=1$ ではエネルギーは $0$ 以上だが時間差分を押さえず、この証明は使えない。
+- **解の 4 階までの偏導関数の連続性**：Step 1・Step 2 の打ち切り誤差に使った。
+- **最初の 1 歩の作り方**：Step 2 で $e^{1}=O(k^{3}+k^{2}h^{2})$ を得るのに使った。$U^{1}=u_{0}+ku_{1}$ とすると $e^{1}=O(k^{2})$、$\sqrt{\mathcal E_{e}^{1/2}}=O(k)$ となり、全体の誤差は $O(k)$ に落ちる。
+- **ディリクレ条件**：\ref{num:fd-discrete-energy} を通して使った。
+:::
+:::
+
+::: example 中心差分の数値例 {#num:fd-leapfrog-example keywords="u = sin(pi x) cos(pi t), c = 1, mu = 0.9: discrete energy conserved to rounding error, maximal errors at t about 1 decrease like h^2; for mu = 1.05 the rounding errors in the highest mode grow exponentially" index="中心差分の数値例|ちゅうしんさぶんのすうちれい"}
+$c=1$、$u=\sin(\pi x)\cos(\pi t)$、$\mu=0.9$ で、$t\approx1$ まで計算すると、離散エネルギー $\mathcal E^{n+1/2}$ の変動は $N=20,40,80$ で $10^{-14}$ 程度（丸め誤差の大きさ）で、その値は厳密なエネルギー $\int_{0}^{1}(u_{t}^{2}+u_{x}^{2})dx=\frac{\pi^{2}}2\approx4.935$ に近づく（$4.900$、$4.926$、$4.933$）。最大誤差は $N=20,40$ で約 $1.9\times10^{-5}$、$4.8\times10^{-6}$ で、ほぼ $\frac14$ ずつ小さくなる。$\mu=1.05$ にすると、$N=80$ では丸め誤差から生じた細かい振動が増幅され、最大値が $10^{3}$ を超える（いずれも python で計算した）。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{num:fd-leapfrog-convergence} の証明ではフーリエ変換も固有値も使っていない（不安定性の例を作る Step 6 だけで使った）。エネルギー法は係数が変数に依存する方程式 $u_{tt}=(a(x)u_{x})_{x}$ にも、和の部分積分を同じように行えばそのまま拡張できる。修正方程式の議論（\tref{num:fd-modified-equation}）は、逆に定数係数と全空間のフーリエ解析に依存している。
+
+**変形と一般化.** 中心差分の増幅率は、$(U^{n+1},U^{n})$ を組にした $2\times2$ の増幅行列の固有値 $\zeta$ で、$\zeta^{2}-2(1-2\mu^{2}\sin^{2}\frac\theta2)\zeta+1=0$ の根である。$\mu\le1$ では二つの根は単位円の上にあり、波は減衰も増幅もせずに伝わる（分散だけが生じる）。これはエネルギー保存の別の表現である。修正方程式の考え方は、スキームが保存すべき構造（エネルギー・運動量・シンプレクティック構造）を壊していないかを見る道具としても使われ、ハミルトン系の幾何学的数値積分の解析の出発点になっている。
+
+**高い視点から.** 離散エネルギーの保存は、離散の世界にも「時間の平行移動に対する対称性から保存量が生まれる」というネーターの原理の影が残っていることを示している。中心差分は、離散化した作用積分の停留条件（離散変分原理）として導けるスキームの一つで、そのためにエネルギーに似た量が正確に保存される。修正方程式の側から見れば、風上差分は物理には存在しない粘性を加えてしまい、中心差分は何も加えないが波の速さを少し狂わせる。数値計算の誤差を「どんな方程式を代わりに解いているか」として理解するのが、修正方程式の考え方である。
+:::
+
+## 問題 {#num:sec-mw-problems}
+
+::: problem {#num:prob-mw-lf-modified}
+ラックス–フリードリクス法の 1 歩の乗数が、$\abs\theta\le\pi$ で $\exp\bigl(-i\nu\theta-\frac{1-\nu^{2}}2\theta^{2}\bigr)$ と $O(\theta^{3})$ の差しかないことを示し、修正方程式が $v_{t}+av_{x}=\frac{h^{2}}{2k}(1-\nu^{2})v_{xx}$ であることを確かめよ。
+:::
+
+::: solution
+$\exp(-i\nu\theta-\frac{1-\nu^{2}}2\theta^{2})=1-i\nu\theta-\frac{1-\nu^{2}}2\theta^{2}-\frac{\nu^{2}}2\theta^{2}+O(\theta^{3})=1-i\nu\theta-\frac12\theta^{2}+O(\theta^{3})$ で、\ref{num:fd-advection-consistency} の Step 1 の $\cos\theta-i\nu\sin\theta$ の展開と 2 次まで一致する。差は $C^{\infty}$ 級なので $O(\theta^{3})$ である。$v_{t}+av_{x}=\beta v_{xx}$ の 1 歩の乗数は $\exp(-i\nu\theta-\frac{\beta k}{h^{2}}\theta^{2})$ なので、$\frac{\beta k}{h^{2}}=\frac{1-\nu^{2}}2$、すなわち $\beta=\frac{h^{2}}{2k}(1-\nu^{2})$ である。
+:::
+
+::: problem {#num:prob-mw-energy-mu-one}
+中心差分で $\mu=1$ とする。斉次の方程式の解が $U_{j}^{n+1}=U_{j+1}^{n}+U_{j-1}^{n}-U_{j}^{n-1}$ を満たすことを示せ。また、境界の影響が届かない範囲では、ダランベールの公式（\tref{pde:wave-dalembert}）と同じく、$U_{j}^{n}=f_{j+n}+g_{j-n}$ の形の格子関数がこの漸化式を満たすことを確かめよ。
+:::
+
+::: solution
+$\mu=1$ では $k^{2}c^{2}\delta^{2}U_{j}^{n}=U_{j+1}^{n}-2U_{j}^{n}+U_{j-1}^{n}$ なので、方程式は $U_{j}^{n+1}-2U_{j}^{n}+U_{j}^{n-1}=U_{j+1}^{n}-2U_{j}^{n}+U_{j-1}^{n}$ となり、主張の式を得る。$U_{j}^{n}=f_{j+n}+g_{j-n}$ なら、右辺は $f_{j+1+n}+g_{j+1-n}+f_{j-1+n}+g_{j-1-n}-f_{j+n-1}-g_{j-n+1}=f_{j+n+1}+g_{j-n-1}=U_{j}^{n+1}$ である。格子の上で $f$ は左向きに、$g$ は右向きに 1 歩で 1 格子ずつ正確に運ばれる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

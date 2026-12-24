@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>相互コヒーレンスと直交マッチング追跡 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/11-sparse-recovery/05-coherence-omp.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 相互コヒーレンスと直交マッチング追跡 {#stat:page-coherence-omp keywords="mutual coherence mu(A) of a matrix with unit-norm columns, Gershgorin disc theorem gives delta_s <= (s-1) mu, spark(A) >= 1 + 1/mu, coherence condition (2s-1) mu < 1 implies the null space property and exact recovery by basis pursuit, Welch bound mu >= sqrt((N-m)/(m(N-1))), square-root bottleneck s ~ sqrt m, identity plus Hadamard dictionary and the Dirac comb, orthogonal matching pursuit (OMP), Tropp 2004: OMP recovers every s-sparse vector in s steps if (2s-1) mu < 1"}
+
+制限等長性はランダムな行列で成り立つが、与えられた行列について確かめるのは難しい（$\binom Ns$ 個の部分行列を調べることになる）。このページでは、列どうしの内積の最大値という、計算しやすい量（**相互コヒーレンス**）だけから、零空間性と制限等長性の評価が得られることを示す。道具はゲルシュゴリンの円板定理である。代償として、保証されるスパースさは $s\lesssim\sqrt m$ に留まり（**ウェルチの下界**）、ランダムな行列の $s\approx m/\log(N/s)$ よりずっと悪い。後半では、$\ell_{1}$ 最小化の代わりに、相関の大きい列を一本ずつ選ぶ貪欲な方法（**直交マッチング追跡**）を扱い、コヒーレンスの同じ条件 $(2s-1)\mu<1$ のもとで、それがすべての $s$-スパースなベクトルを $s$ 回の反復で正確に回復することを証明する（Tropp 2004）。
+
+## 記法と定義の確認 {#stat:sec-co-notation}
+
+::: notation
+- $\Sigma_{s}$、$x_{S}$、$A_{S}$ は \ref{stat:sparse-vector} のとおり。\ref{stat:spark}, \ref{stat:spark-uniqueness}, \ref{stat:null-space-property}, \ref{stat:stable-nsp}, \ref{stat:nsp-recovery}, \ref{stat:rip}, \ref{stat:rip-basic} を使う。
+- この節では $A\in\R^{m\times N}$（$N\ge2$）の列はすべて単位ベクトル（$\norm{a_{j}}_{2}=1$）とする。
+- \ref{lin:gershgorin} と \ref{lin:spectral-theorem.3}（実対称行列の直交対角化）を使う。$\operatorname{tr}$ は跡、$\norm M_{F}\defeq(\sum_{i,j}M_{ij}^{2})^{1/2}$ はフロベニウスノルム。
+- 体系は $\ZFC$。**選択公理**：このページの議論の中では使わない（算法の中の選択は、最大値をとる添字のうち最小のもの、と一つに定める）。
+:::
+
+## 相互コヒーレンス {#stat:sec-co-coherence}
+
+::: definition 相互コヒーレンス {#stat:coherence keywords="mutual coherence mu(A) = max over i != j of |<a_i, a_j>| for a matrix with unit-norm columns" index="相互コヒーレンス|そうごこひーれんす, コヒーレンス|こひーれんす" refname="相互コヒーレンス"}
+列が単位ベクトルの $A\in\R^{m\times N}$ について、
+$$
+\mu(A)\defeq\max_{i\ne j}\abs{\langle a_{i},a_{j}\rangle}
+$$
+を $A$ の**相互コヒーレンス**という。
+:::
+
+::: intuition
+相互コヒーレンスは、辞書の中で最も似ている二本の列の「似ている度合い」（なす角の余弦）である。$0$ に近いほど列はばらばらな方向を向き、どの列も他の列の組合せで真似しにくい。
+:::
+
+::: proposition コヒーレンスによる制限等長定数の評価 {#stat:coherence-rip keywords="Gershgorin: delta_s(A) <= (s - 1) mu(A); consequently spark(A) >= 1 + 1/mu(A)" index="コヒーレンスと制限等長性|こひーれんすとせいげんとうちょうせい"}
+1. $1\le s\le N$ について $\delta_{s}(A)\le(s-1)\mu(A)$ である。
+2. $\mu(A)>0$ なら $\operatorname{spark}(A)\ge1+1/\mu(A)$ である。
+:::
+
+::: proof
+**1.** $\abs S=s$ とし、$M\defeq A_{S}^{\top}A_{S}-I$ とおく。$M$ は実対称で、対角成分は $\norm{a_{j}}^{2}-1=0$、非対角成分は $\langle a_{i},a_{j}\rangle$ で絶対値は $\mu\defeq\mu(A)$ 以下である。$M$ の固有値 $d$ は実数で（\ref{lin:spectral-theorem.3}）、$M$ を複素行列とみて \ref{lin:gershgorin} を使うと、ある $i$ で $\abs{d-0}\le\sum_{j\ne i}\abs{M_{ij}}\le(s-1)\mu$ である。\ref{stat:rip-basic.1} から $\norm M$ は固有値の絶対値の最大値なので $\norm M\le(s-1)\mu$ で、\ref{stat:rip-basic.2} から $\delta_{s}\le(s-1)\mu$ である。
+
+**2.** $k\defeq\operatorname{spark}(A)$ が有限なら、$k$ 本の一次従属な列の集合 $S$ がある（$k\le N$）。$(k-1)\mu<1$ なら 1 から $\delta_{k}<1$ で、$\abs S=k$ の $A_{S}$ は単射になり（$\norm{A_{S}w}^{2}\ge(1-\delta_{k})\norm w^{2}$）、一次従属性に反する。よって $(k-1)\mu\ge1$、すなわち $k\ge1+1/\mu$ である。$k=\infty$ なら主張は自明である。
+:::
+
+::: theorem コヒーレンスによる零空間性 {#stat:coherence-nsp keywords="if (2s - 1) mu < 1 then A has the stable null space property of order s with rho = s mu / (1 + mu - s mu) < 1; hence basis pursuit recovers every s-sparse vector (Donoho-Elad, Gribonval-Nielsen)" index="コヒーレンス条件|こひーれんすじょうけん" refname="コヒーレンスによる零空間性"}
+$\mu\defeq\mu(A)$ とし、$s\ge1$ が $(2s-1)\mu<1$ をみたすとする。このとき $A$ は定数
+$$
+\rho\defeq\frac{s\mu}{1+\mu-s\mu}<1
+$$
+の $s$ 次の安定な零空間性をもつ。とくに、すべての $s$-スパースなベクトルは基底追跡のただ一つの解として回復され、\ref{stat:bp-stability.1} の評価が成り立つ。
+:::
+
+::: intuition
+列どうしがあまり似ていなければ、核の元の各成分は他の成分の和で抑えられ、少数の座標に質量を集中できない。それが零空間性で、$\ell_{1}$ 最小化による回復を保証する。列の似ている度合いが $\mu$ なら、およそ $1/(2\mu)$ 個までの非零成分を扱える。
+:::
+
+::: proof
+**Step 1（成分ごとの評価）.** 【主張：$v\in\ker A$ なら各 $j$ で $(1+\mu)\abs{v_{j}}\le\mu\norm v_{1}$】$Av=0$ に $a_{j}^{\top}$ をかけると、$\norm{a_{j}}=1$ から $v_{j}=-\sum_{i\ne j}\langle a_{j},a_{i}\rangle v_{i}$ で、$\abs{v_{j}}\le\mu\sum_{i\ne j}\abs{v_{i}}=\mu(\norm v_{1}-\abs{v_{j}})$ である。移項すればよい。
+
+**Step 2（台の上の和）.** 【主張：$\abs S\le s$ なら $(1+\mu-s\mu)\norm{v_{S}}_{1}\le s\mu\norm{v_{S^{c}}}_{1}$】Step 1 を $j\in S$ について足すと $(1+\mu)\norm{v_{S}}_{1}\le\abs S\mu\norm v_{1}\le s\mu(\norm{v_{S}}_{1}+\norm{v_{S^{c}}}_{1})$ で、移項すればよい。
+
+**Step 3（定数）.** 【主張：$(2s-1)\mu<1$ なら $1+\mu-s\mu>0$ かつ $\rho<1$】$\rho<1$ は $s\mu<1+\mu-s\mu$、すなわち $(2s-1)\mu<1$ と同値で、そのとき $1+\mu-s\mu>s\mu\ge0$ である。Step 2 を $1+\mu-s\mu$ で割れば安定な零空間性を得る。安定な零空間性から零空間性が従うこと（\ref{stat:stable-nsp} の直感の注意）と \ref{stat:nsp-recovery} から、正確な回復を得る。
+
+::: hypcheck
+- **列が単位ベクトル**：Step 1 で $\langle a_{j},a_{j}\rangle=1$ として $v_{j}$ を取り出すのに使った。列の長さがそろっていないと、零空間性は列を正規化しても保たれない（核の元の成分が列の長さの比で伸び縮みする）ので、この定理は正規化した行列についての主張として使う。
+- **$(2s-1)\mu<1$**：Step 3 で使った。$s$ についてこれ以上の条件は要らない。
+:::
+:::
+
+## ウェルチの下界と平方根の壁 {#stat:sec-co-welch}
+
+::: proposition ウェルチの下界 {#stat:welch-bound keywords="Welch bound: for N unit vectors in R^m, mu >= sqrt((N - m)/(m(N - 1))); for N >= 2m, mu >= 1/sqrt(2m); coherence-based guarantees are limited to s of order sqrt m" index="ウェルチの下界|うぇるちのかかい, 平方根の壁|へいほうこんのかべ" refname="ウェルチの下界"}
+列が単位ベクトルの $A\in\R^{m\times N}$（$N\ge2$）について
+$$
+\mu(A)\ge\sqrt{\frac{N-m}{m(N-1)}}
+$$
+が成り立つ（$N\le m$ なら右辺は $0$ 以下と読む）。とくに $N\ge2m$ なら $\mu(A)\ge1/\sqrt{2m}$ である。
+:::
+
+::: intuition
+$m$ 次元の空間に $m$ 本より多くの単位ベクトルを置くと、どこかの二本は必ずある程度似てしまう。似ている度合いは $1/\sqrt m$ の程度より小さくできない。したがってコヒーレンスによる保証 $(2s-1)\mu<1$ は、$s$ が $\sqrt m$ の程度までしか届かない。
+:::
+
+::: proof
+$N\le m$ なら自明なので $N>m$ とする。$G\defeq A^{\top}A\in\R^{N\times N}$ は実対称で、\ref{lin:spectral-theorem.3} から $G=QDQ^{\top}$（$D=\operatorname{diag}(\lambda_{1},\dots,\lambda_{N})$）と書ける。$\lambda_{i}=e_{i}^{\top}Q^{\top}GQe_{i}=\norm{AQe_{i}}^{2}\ge0$ で、$G$ の階数は $A$ の階数以下なので $m$ 以下、それは $0$ でない $\lambda_{i}$ の個数 $r$ に等しい（$Q$ は可逆）。跡は相似で不変なので $\sum_{i}\lambda_{i}=\operatorname{tr}G=\sum_{j}\norm{a_{j}}^{2}=N$、$\sum_{i}\lambda_{i}^{2}=\operatorname{tr}G^{2}=\norm G_{F}^{2}$ である。$0$ でない $\lambda_{i}$ についてのコーシー–シュワルツの不等式から
+$$
+N^{2}=\Bigl(\sum_{\lambda_{i}\ne0}\lambda_{i}\Bigr)^{2}\le r\sum_{i}\lambda_{i}^{2}\le m\norm G_{F}^{2}
+$$
+である。一方 $\norm G_{F}^{2}=\sum_{j}\norm{a_{j}}^{4}+\sum_{i\ne j}\langle a_{i},a_{j}\rangle^{2}\le N+N(N-1)\mu^{2}$ である。合わせると $N^{2}/m\le N+N(N-1)\mu^{2}$ で、$\mu^{2}\ge\frac{N/m-1}{N-1}=\frac{N-m}{m(N-1)}$ を得る。$N\ge2m$ なら $\frac{N-m}{N-1}\ge\frac{N-m}{N}\ge\frac12$ なので $\mu^{2}\ge\frac{1}{2m}$ である。
+:::
+
+::: example 単位行列とアダマール行列の辞書 {#stat:identity-hadamard-example}
+$m=2^{q}$ とし、$H$ を成分が $\pm1$ のシルベスター型のアダマール行列（$HH^{\top}=mI$）として、$A\defeq(I\ \ m^{-1/2}H)\in\R^{m\times2m}$ とおく。$I$ の列どうし、$m^{-1/2}H$ の列どうしは直交し、$e_{i}$ と $m^{-1/2}H$ の列の内積は $\pm m^{-1/2}$ なので $\mu(A)=m^{-1/2}$ である。ウェルチの下界は $N=2m$ で $1/\sqrt{2m-1}$ で、$m=64$ では $\mu=0.125$、下界は約 $0.0887$ である（python で計算した）。\ref{stat:coherence-nsp} は $(2s-1)/8<1$、すなわち $s\le4$ で基底追跡による回復を保証する。
+
+この保証は 2 倍程度しか改善できない。$m=64$ のとき、添字 $\{0,8,16,\dots,56\}$（2 進で下 3 桁が $0$。添字は $0$ から数える）の指示ベクトル $v\in\R^{64}$ について $m^{-1/2}Hv$ は添字 $\{0,1,\dots,7\}$ の指示ベクトルになり（$\mathbb{F}_{2}^{6}$ の部分群の指示関数のウォルシュ変換は直交補空間の指示関数の定数倍になる。python でも確かめた）、$z\defeq(-m^{-1/2}Hv,\ v)$ は $Az=0$ をみたす 16-スパースなベクトルである。よって $\operatorname{spark}(A)\le16$ で、\ref{stat:spark-uniqueness} から $s=8$ では一意性すら成り立たない。これは信号処理で「ディラックの櫛」と呼ばれる例の離散版である。
+:::
+
+## 直交マッチング追跡 {#stat:sec-co-omp}
+
+::: definition 直交マッチング追跡 {#stat:omp keywords="orthogonal matching pursuit: start with S^0 empty, r^0 = y; at step k pick j maximizing |<a_j, r^k>| (smallest index among ties), set S^{k+1} = S^k u {j}, let r^{k+1} be the residual of the orthogonal projection of y onto span{a_j : j in S^{k+1}}; stop when r^k = 0" index="直交マッチング追跡|ちょっこうまっちんぐついせき, OMP|おーえむぴー, 貪欲算法（スパース回復）|どんよくさんぽうすぱーすかいふく" refname="直交マッチング追跡"}
+$y\in\R^{m}$ を入力とする次の手続きを**直交マッチング追跡**（orthogonal matching pursuit, OMP）という。$S^{0}\defeq\varnothing$、$r^{0}\defeq y$ とし、$k=0,1,2,\dots$ について次を行う。
+1. $r^{k}=0$ なら停止し、$S^{k}$ と、$\supp z\subseteq S^{k}$ の範囲で $\norm{y-Az}_{2}$ を最小にする $z$（$A_{S^{k}}$ が単射ならただ一つ。それを $x^{k}$ と書く）を出力する。
+2. そうでなければ、$\abs{\langle a_{j},r^{k}\rangle}$ を最大にする $j$ のうち最小のものを $j_{k+1}$ とし、$S^{k+1}\defeq S^{k}\cup\{j_{k+1}\}$ とする。
+3. $P_{k+1}$ を $\operatorname{span}\{a_{j}:j\in S^{k+1}\}$ への直交射影とし、$r^{k+1}\defeq y-P_{k+1}y$ とする。
+:::
+
+::: intuition
+残差（まだ説明できていない部分）と最もよく相関する列を一本ずつ選び、選んだ列全体で観測を最小二乗で当てはめ直す。当てはめ直す（「直交」）ので、一度選んだ列が再び選ばれることはなく、高々 $m$ 回で終わる。計算は $\ell_{1}$ 最小化より速い。
+:::
+
+::: lemma 残差の直交性 {#stat:omp-orthogonality keywords="in OMP, r^k is orthogonal to a_j for every j in S^k; if y lies in the range of A and r^k != 0 then the selected index is new" index="直交マッチング追跡の残差|ちょっこうまっちんぐついせきのざんさ"}
+1. 各 $k$ で、$j\in S^{k}$ なら $\langle a_{j},r^{k}\rangle=0$ である。また $r^{k}=y-Ax$ となる $x$（$\supp x\subseteq S^{k}$）があり、$x$ は $\supp z\subseteq S^{k}$ の範囲で $\norm{y-Az}_{2}$ を最小にする。
+2. $y$ が $A$ の列空間に属し、$r^{k}\ne0$ なら、$\max_{j}\abs{\langle a_{j},r^{k}\rangle}>0$ で、$j_{k+1}\notin S^{k}$ である。
+:::
+
+::: proof
+**1.** $r^{k}=y-P_{k}y$ は $\operatorname{span}\{a_{j}:j\in S^{k}\}$ に直交する（直交射影の性質）。$P_{k}y$ はその部分空間の元なので $P_{k}y=Ax$（$\supp x\subseteq S^{k}$）と書け、直交射影は部分空間の中で $y$ に最も近い点なので、$x$ は最小二乗の解である（$k=0$ では $x=0$、$r^{0}=y$）。
+
+**2.** $y=Aw$ なら $r^{k}=A(w-x)$ も列空間に属する。$A^{\top}r^{k}=0$ なら $\norm{r^{k}}^{2}=\langle r^{k},A(w-x)\rangle=\langle A^{\top}r^{k},w-x\rangle=0$ となり矛盾するので、ある $j$ で $\langle a_{j},r^{k}\rangle\ne0$ である。選ばれた $j_{k+1}$ では $\abs{\langle a_{j_{k+1}},r^{k}\rangle}>0$ なので、1 から $j_{k+1}\notin S^{k}$ である。
+:::
+
+::: lemma 正しい列が選ばれること {#stat:omp-selection keywords="if (2s-1) mu < 1, z != 0 is supported in S with |S| <= s and r = A z, then max over j in S of |<a_j, r>| > max over j outside S of |<a_j, r>|" index="直交マッチング追跡の選択条件|ちょっこうまっちんぐついせきのせんたくじょうけん"}
+$(2s-1)\mu(A)<1$、$\abs S\le s$、$0\ne z\in\R^{N}$、$\supp z\subseteq S$、$r\defeq Az$ とする。このとき
+$$
+\max_{j\in S}\abs{\langle a_{j},r\rangle}>\max_{j\notin S}\abs{\langle a_{j},r\rangle}
+$$
+が成り立つ（$S^{c}=\varnothing$ なら右辺は $0$ と読む）。
+:::
+
+::: proof
+$\mu\defeq\mu(A)$ とし、$k\in S$ を $\abs{z_{k}}=\norm z_{\infty}>0$ となるようにとる。$\langle a_{k},r\rangle=z_{k}+\sum_{i\in S,i\ne k}z_{i}\langle a_{k},a_{i}\rangle$ なので
+$$
+\abs{\langle a_{k},r\rangle}\ge\abs{z_{k}}-(s-1)\mu\abs{z_{k}}=(1-(s-1)\mu)\norm z_{\infty}
+$$
+である。$j\notin S$ なら $\abs{\langle a_{j},r\rangle}=\abs{\sum_{i\in S}z_{i}\langle a_{j},a_{i}\rangle}\le s\mu\norm z_{\infty}$ である。$(2s-1)\mu<1$ は $1-(s-1)\mu>s\mu$ と同値なので、結論を得る。
+:::
+
+::: theorem 直交マッチング追跡による正確な回復 {#stat:omp-recovery keywords="Tropp 2004: if (2s - 1) mu(A) < 1 then for every s-sparse x, OMP applied to y = A x stops after exactly |supp x| steps, selects exactly the support of x and outputs x" index="直交マッチング追跡の正確な回復|ちょっこうまっちんぐついせきのせいかくなかいふく, トロップの定理|とろっぷのていり" refname="直交マッチング追跡による正確な回復"}
+$(2s-1)\mu(A)<1$ とする。すべての $x\in\Sigma_{s}$ について、$y\defeq Ax$ を入力とする直交マッチング追跡は、ちょうど $\abs{\supp x}$ 回の反復で停止し、$S^{k}=\supp x$ と $x^{k}=x$ を出力する。
+:::
+
+::: intuition
+列どうしがあまり似ていなければ、残差と最もよく相関するのは、必ず本当の台の中の列である。だから貪欲に選んでも一度も間違えず、非零成分の個数と同じ回数で台を当て、最小二乗で値を正確に求める。
+:::
+
+::: proof
+$S\defeq\supp x$、$t\defeq\abs S\le s$ とする。\ref{stat:coherence-rip.1} から $\delta_{s}\le(s-1)\mu<1$ なので、$\abs U\le s$ の $A_{U}$ はすべて単射である（$\norm{A_{U}w}^{2}\ge(1-\delta_{s})\norm w^{2}$）。
+
+**Step 1（帰納法の主張）.** 【主張：$k\le t$ について、算法は $k$ 回目までに停止せず（$k<t$ のとき $r^{k}\ne0$）、$S^{k}\subseteq S$、$\abs{S^{k}}=k$】$k=0$ では $S^{0}=\varnothing$ である。$k<t$ で主張が $k$ について成り立つとする。\ref{stat:omp-orthogonality.1} から $r^{k}=y-Ax'=A(x-x')$（$\supp x'\subseteq S^{k}\subseteq S$）で、$z\defeq x-x'$ は $\supp z\subseteq S$ をみたす。$z=0$ なら $x=x'$ の台は $S^{k}$ に含まれ、$\abs{S^{k}}=k<t=\abs{\supp x}$ に反する。よって $z\ne0$ で、$A_{S}$ の単射性から $r^{k}=Az\ne0$ であり、算法は停止しない。
+
+**Step 2（選ばれる列）.** 【主張：$j_{k+1}\in S\setminus S^{k}$】\ref{stat:omp-selection} を $z$ と $S$ に使うと、$\abs{\langle a_{j},r^{k}\rangle}$ の最大値は $S$ の中でだけとられるので、$j_{k+1}\in S$ である。$y=Ax$ は列空間に属し $r^{k}\ne0$ なので、\ref{stat:omp-orthogonality.2} から $j_{k+1}\notin S^{k}$ である。よって $S^{k+1}\subseteq S$、$\abs{S^{k+1}}=k+1$ で、帰納法が進む。
+
+**Step 3（停止と出力）.** 【主張：$k=t$ で $r^{t}=0$、出力は $x$】Step 1・2 から $S^{t}\subseteq S$ かつ $\abs{S^{t}}=t=\abs S$ なので $S^{t}=S$ である。$y=Ax$ は $\operatorname{span}\{a_{j}:j\in S\}$ に属するので $P_{t}y=y$、すなわち $r^{t}=0$ で、算法は $t$ 回の反復の後に停止する。出力 $x^{t}$ は $\supp z\subseteq S$ で $\norm{y-Az}$ を最小にする（値 $0$ をとる）ただ一つの $z$（$A_{S}$ の単射性）なので、$x^{t}=x$ である。
+
+::: hypcheck
+- **$(2s-1)\mu<1$**：Step 2 で \ref{stat:omp-selection} に、冒頭で $A_{S}$ の単射性（Step 1 の $r^{k}\ne0$ と Step 3 の一意性）に使った。
+- **観測に誤差がないこと**：Step 2 で $y$ が列空間に属すること、Step 3 で $r^{t}=0$ に使った。誤差があると停止の規則を「$\norm{r^{k}}\le\eta$」などに替える必要があり、選択の正しさには非零成分の大きさの下限が要る。
+- **同順位の扱い**：\ref{stat:omp-selection} は狭義の不等式なので、最大値をとる添字はすべて $S$ に入り、同順位の決め方は結論に影響しない。
+:::
+:::
+
+::: example
+\ref{stat:identity-hadamard-example} の $m=64$ の辞書で、ランダムな台と正規分布の値をもつ 4-スパースなベクトルを 1000 個作り、直交マッチング追跡を実行すると、すべてで正確に回復された（python で計算した。$s=4$ は \ref{stat:omp-recovery} の保証の範囲である）。
+:::
+
+::: remark
+J. A. Tropp, Greed is good: algorithmic results for sparse approximation, *IEEE Trans. Inform. Theory* 50 (2004), 2231–2242 は、台 $S$ ごとの条件 $\max_{j\notin S}\norm{A_{S}^{+}a_{j}}_{1}<1$（$A_{S}^{+}$ は擬逆行列。**正確な回復の条件**と呼ばれる）が、直交マッチング追跡と基底追跡の両方による台 $S$ の上の回復の十分条件であることを示し、コヒーレンスの条件 $(2s-1)\mu<1$ がそれを導くことを示した（書誌と要旨は検索で確認、2026-12-24。条件の正確な形は二次資料による。ここでは証明しない）。
+:::
+
+## 問題 {#stat:sec-co-problems}
+
+::: problem {#stat:prob-mc-three-vectors}
+$\R^{2}$ の 3 本の単位ベクトル $a_{1},a_{2},a_{3}$ について $\mu\ge\frac12$ を示し、等号が成り立つ配置を挙げよ。
+:::
+
+::: solution
+\ref{stat:welch-bound} で $m=2$、$N=3$ とすると $\mu\ge\sqrt{\frac{1}{2\cdot2}}=\frac12$ である。等号は、角度 $0,\frac{2\pi}{3},\frac{4\pi}{3}$ の方向の単位ベクトル（正三角形の頂点）で成り立ち、どの 2 本の内積も $\cos\frac{2\pi}3=-\frac12$ である。（ベクトルの向きの符号は内積の絶対値を変えないので、角度 $0,\frac\pi3,\frac{2\pi}3$ の 3 本でもよい。）
+:::
+
+::: problem {#stat:prob-mc-omp-fail}
+$A=(a_{1}\ a_{2}\ a_{3})$、$a_{1}=e_{1}$、$a_{2}=e_{2}$、$a_{3}=\frac{1}{\sqrt2}(e_{1}+e_{2})$（$m=2$）とし、$x=(1,1,0)^{\top}$ とする。直交マッチング追跡は 2 回の反復で $x$ を回復するか。$\mu$ と $(2s-1)\mu$ の値と照らし合わせよ。
+:::
+
+::: solution
+$y=Ax=(1,1)^{\top}$ で、$\langle a_{1},y\rangle=\langle a_{2},y\rangle=1$、$\langle a_{3},y\rangle=\sqrt2$ なので、最初に選ばれるのは台の外の $j_{1}=3$ である。$y$ は $a_{3}$ の定数倍なので $r^{1}=0$ となり、算法は 1 回で停止して $z=(0,0,\sqrt2)^{\top}$ を出力する。これは $x$ ではない（$\ell_{0}$ の意味では $x$ よりスパースな解で、$x$ は 2-スパースな解として一意ですらない）。$\mu=\frac{1}{\sqrt2}$、$s=2$ で $(2s-1)\mu=\frac{3}{\sqrt2}>1$ なので、\ref{stat:omp-recovery} の仮定はみたされていない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{stat:coherence-nsp} と \ref{stat:omp-recovery} は、列の内積の最大値だけを使い、列の配置の他の情報を使わない。そのため保証は最悪の場合に合わせたものになり、\ref{stat:welch-bound} から $s\lesssim\sqrt m$ の壁を越えられない。コヒーレンスの条件による $\ell_{1}$ 回復は、Donoho–Elad（2003）と R. Gribonval, M. Nielsen, Sparse representations in unions of bases, *IEEE Trans. Inform. Theory* 49 (2003), 3320–3325 で得られた（後者の書誌と、冗長な辞書でのスパース表現の一意性と線形計画による回復の十分条件を与えることは検索で確認した要旨による、2026-12-24。条件の正確な形は未確認）。ウェルチの下界は L. R. Welch, Lower bounds on the maximum cross correlation of signals, *IEEE Trans. Inform. Theory* 20 (1974), 397–399 による（書誌を検索で確認、2026-12-24。原論文はより一般の族の下界を与え、ここで示したのはその最初の場合にあたるとされる）。
+
+**変形と一般化.** 内積の最大値の代わりに、一本の列と他の $s$ 本の列の内積の絶対値の和の最大値 $\mu_{1}(s)$（累積コヒーレンス）を使うと、条件は $\mu_{1}(s)+\mu_{1}(s-1)<1$ に弱まり、\ref{stat:omp-selection} の証明はそのまま通る（$(s-1)\mu$ と $s\mu$ を $\mu_{1}(s-1)$ と $\mu_{1}(s)$ に替える）。制限等長性による直交マッチング追跡の解析もあり、$\delta_{s+1}<1/\sqrt{s+1}$ の程度の条件が知られている（ここでは証明しない）。
+
+**高い視点から.** コヒーレンスは「辞書の二点の間の角度」という局所的な情報で、制限等長性は「$s$ 本の列が張るすべての部分空間の歪み」という大域的な情報である。ゲルシュゴリンの円板定理は、行列の非対角成分を最悪の符号でそろえたときの評価なので、ランダムな行列で非対角成分の符号が打ち消し合う効果（$\sqrt s$ 倍の得）を取り逃がす。これが $s\approx\sqrt m$ と $s\approx m/\log N$ の差である。比喩で言えば、コヒーレンスは隣人どうしの仲の悪さの最大値だけを見て町全体の秩序を保証しようとする方法で、確実だが慎重すぎる。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \ref[演習]{stat:sec-co-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

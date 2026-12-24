@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>レート歪み関数 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/07-information-coding/03-rate-distortion-polar/01-rate-distortion-function.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# レート歪み関数 {#info:page-rate-distortion-function keywords="lossy source coding, distortion measure d(x, x-hat), Hamming distortion, squared-error distortion, test channel Q(x-hat|x), information rate-distortion function R(D) = min I(X; X-hat) subject to E d <= D, D_min and D_max, log-sum inequality, convexity of mutual information in the channel, R(D) nonincreasing, convex, continuous, R(D) = 0 iff D >= D_max, strictly decreasing on [D_min, D_max], R(0) = H(X) for Hamming distortion"}
+
+\ref{info:page-source-coding} と \ref{info:page-typical-sequences} では、元の記号列を誤りなく（あるいは誤りの確率を $0$ に近づけて）復元することを求め、そのために必要なビット数の限界がエントロピー $H(X)$ であることを見た。画像や音声のように、復元が多少ずれていてもよい場合には、もっと少ないビット数で済む。ずれの大きさを**歪み**で測り、平均の歪みを $D$ 以下に抑えるのに必要な 1 記号あたりのビット数の限界が、シャノン（1959）の**レート歪み関数** $R(D)$ である。このページでは、$R(D)$ を相互情報量の最小値として定義し、その基本的な性質（最小値の存在・単調性・凸性・連続性・$0$ になる範囲）をすべて証明する。$R(D)$ が実際に圧縮の限界であること（レート歪み定理）は次のページ（\see[レート歪み定理]{info:page-rate-distortion-theorem}）で示す。
+
+## 記法と定義の確認 {#info:sec-rd-notation}
+
+::: notation
+- 対数の底は $2$。\ref{info:entropy}、\ref{info:conditional-entropy}、\ref{info:relative-entropy}、\ref{info:mutual-information} は情報理論の系列の最初のページに従う。
+- 情報源のアルファベット $\mathcal X$ と**再生アルファベット** $\hat{\mathcal X}$ は空でない有限集合で、情報源の記号 $X$ は分布 $p$ に従う。すべての $x$ で $p(x)>0$ とする（確率 $0$ の記号は除けばよい）。
+- $\hat{\mathcal X}$ を出力とする\ref{info:dmc} $Q=(Q(\hat x\mid x))$ を、ここでは**試験通信路**とよび、その全体を $\mathcal Q$ と書く。$X$ を入力したときの出力を $\hat X$ とし、$(X,\hat X)$ の同時分布は $p(x)Q(\hat x\mid x)$、$\hat X$ の分布を $q_{Q}(\hat x)\defeq\sum_{x}p(x)Q(\hat x\mid x)$ と書く。相互情報量 $I(X;\hat X)$ を、通信路容量のページの記法で $I(p;Q)$ と書く。
+- $\mathcal Q$ は $\mathbb R^{\mathcal X\times\hat{\mathcal X}}$ の有界閉集合（各行が確率分布）である。
+- **選択公理**：使わない。扱うのは有限次元の有界閉集合 $\mathcal Q$ 上の具体的な連続関数で、最小値の存在と収束部分列の取り出しは、有限次元では区間の二分（左半分を優先）で選択なしに示せる。
+:::
+
+## 歪み測度とレート歪み関数 {#info:sec-rd-definition}
+
+::: definition 歪み測度 {#info:distortion-measure keywords="distortion measure d : X x X-hat -> [0, infinity); per-letter distortion of sequences d(x^n, x-hat^n) = (1/n) sum d(x_i, x-hat_i); Hamming distortion d(x, x-hat) = 1 if x != x-hat; squared-error distortion (x - x-hat)^2; d_max" index="歪み測度|ゆがみそくど, ハミング歪み|はみんぐゆがみ, 二乗誤差歪み|にじょうごさゆがみ" refname="歪み測度"}
+1. 関数 $d:\mathcal X\times\hat{\mathcal X}\to[0,\infty)$ を**歪み測度**といい、$d_{\max}\defeq\max_{x,\hat x}d(x,\hat x)$ と書く。
+2. 長さ $n$ の列については、1 記号あたりの平均 $d(x^{n},\hat x^{n})\defeq\frac1n\sum_{i=1}^{n}d(x_{i},\hat x_{i})$ で歪みを測る。
+3. $\hat{\mathcal X}=\mathcal X$ で、$x\neq\hat x$ のとき $d(x,\hat x)=1$、$x=\hat x$ のとき $0$ とするものを**ハミング歪み**という。このとき期待値 $E\,d(X,\hat X)$ は誤りの確率 $P(X\neq\hat X)$ に等しい。
+4. 実数値の記号について $d(x,\hat x)=(x-\hat x)^{2}$ とするものを**二乗誤差歪み**という。
+:::
+
+::: intuition
+歪み測度は、元の記号 $x$ を $\hat x$ で再生したときの「損の大きさ」を数で表したものである。列全体の損は、記号ごとの損の平均で測る。
+:::
+
+::: definition レート歪み関数 {#info:rate-distortion-function keywords="D_min = sum_x p(x) min_{x-hat} d(x, x-hat); D_max = min_{x-hat} sum_x p(x) d(x, x-hat); for D >= D_min, R(D) = min { I(p;Q) : Q test channel, E_Q d(X, X-hat) <= D }" index="レート歪み関数|れーとゆがみかんすう, 試験通信路|しけんつうしんろ" refname="レート歪み関数"}
+試験通信路 $Q$ の平均歪みを $E_{Q}d\defeq\sum_{x,\hat x}p(x)Q(\hat x\mid x)d(x,\hat x)$ と書き、
+$$
+D_{\min}\defeq\sum_{x}p(x)\min_{\hat x}d(x,\hat x),\qquad D_{\max}\defeq\min_{\hat x}\sum_{x}p(x)d(x,\hat x)
+$$
+とおく。$D\ge D_{\min}$ について
+$$
+R(D)\defeq\min\bigl\{I(p;Q):Q\in\mathcal Q,\ E_{Q}d\le D\bigr\}
+$$
+を（情報源 $p$ と歪み測度 $d$ の）**レート歪み関数**という。最小値が存在することは \ref{info:rate-distortion-properties} の 1 で示す。
+:::
+
+::: intuition
+再生 $\hat X$ を $X$ からでたらめさを交えて作る方法（試験通信路）のうち、平均の損が $D$ 以下のものを考え、その中で $\hat X$ が $X$ について運ぶ情報量を最も小さくしたものが $R(D)$ である。運ぶ情報が少ないほど、少ないビット数で $\hat X$ を伝えられる。
+:::
+
+::: example ハミング歪みの場合の $D_{\min}$ と $D_{\max}$
+ハミング歪みでは、各 $x$ について $\hat x=x$ とすれば歪みは $0$ なので $D_{\min}=0$ である。$\sum_{x}p(x)d(x,\hat x)=1-p(\hat x)$ なので $D_{\max}=1-\max_{x}p(x)$ である。これは、何も見ずに最も出やすい記号を答え続けたときの誤り確率である。
+:::
+
+## 二つの不等式 {#info:sec-rd-convexity}
+
+::: lemma 対数和不等式 {#info:log-sum-inequality keywords="for a_i >= 0, b_i > 0: sum a_i log(a_i/b_i) >= (sum a_i) log(sum a_i / sum b_i), equality iff a_i/b_i is constant" index="対数和不等式（離散）|たいすうわふとうしき" refname="対数和不等式"}
+$a_{1},\dots,a_{k}\ge0$、$b_{1},\dots,b_{k}>0$、$a\defeq\sum_{i}a_{i}$、$b\defeq\sum_{i}b_{i}$ とすると
+$$
+\sum_{i=1}^{k}a_{i}\log\frac{a_{i}}{b_{i}}\ge a\log\frac ab
+$$
+が成り立つ（$0\log0=0$）。$a>0$ のとき、等号は $\frac{a_{i}}{b_{i}}$ が $i$ によらないとき、またそのときに限る。
+:::
+
+::: proof
+$a=0$ なら両辺は $0$ である。$a>0$ とし、$\{1,\dots,k\}$ 上の分布 $\alpha_{i}\defeq\frac{a_{i}}a$、$\beta_{i}\defeq\frac{b_{i}}b$ を考えると、$a_{i}\log\frac{a_{i}}{b_{i}}=a\,\alpha_{i}\bigl(\log\frac{\alpha_{i}}{\beta_{i}}+\log\frac ab\bigr)$ である。$i$ について足すと、左辺は $a\,D(\alpha\Vert\beta)+a\log\frac ab$ に等しい。\ref{info:gibbs-inequality} から $D(\alpha\Vert\beta)\ge0$ で、等号は $\alpha=\beta$、すなわち $\frac{a_{i}}{b_{i}}=\frac ab$（すべての $i$）のときに限る。
+:::
+
+::: theorem 相互情報量の通信路についての凸性 {#info:mutual-information-convex-channel keywords="for fixed input distribution p, Q -> I(p;Q) is convex and continuous on the set of channels" index="相互情報量の凸性（通信路について）|そうごじょうほうりょうのとつせい" refname="相互情報量の通信路についての凸性"}
+入力分布 $p$ を固定すると、$Q\mapsto I(p;Q)$ は $\mathcal Q$ 上の連続な凸関数である。
+:::
+
+::: intuition
+入力分布を固定したとき、二つの通信路を確率的に混ぜて使うと、出力が入力について運ぶ情報量は、それぞれの情報量の平均以下になる。どちらの通信路を使ったかを受け手が知らないぶん、情報が失われるからである。入力分布について凹だった（\ref{info:mutual-information-concave}）のと対になる。
+:::
+
+::: proof
+**Step 1（連続性）.** \ref{info:capacity-basic} の Step 1 と同じく、$I(p;Q)=H(q_{Q})-\sum_{x}p(x)H(Q(\cdot\mid x))$ である。$q_{Q}$ は $Q$ の 1 次式で、$t\mapsto-t\log t$ は $[0,1]$ 上連続なので、右辺は $Q$ の連続関数である。
+
+**Step 2（項ごとの不等式）.** 【主張：混ぜた通信路の各項は、それぞれの項の凸結合以下】$Q_{1},Q_{2}\in\mathcal Q$、$0<\lambda<1$、$Q_{\lambda}\defeq\lambda Q_{1}+(1-\lambda)Q_{2}$ とし、$q_{j}\defeq q_{Q_{j}}$ とおくと $q_{Q_{\lambda}}=\lambda q_{1}+(1-\lambda)q_{2}$ である。$I(p;Q)=\sum_{x,\hat x}p(x)Q(\hat x\mid x)\log\frac{Q(\hat x\mid x)}{q_{Q}(\hat x)}$（\ref{info:mutual-information-nonnegative} の 1）を使う。$(x,\hat x)$ を固定し、$q_{Q_{\lambda}}(\hat x)>0$ の場合を考える。$a_{1}\defeq\lambda p(x)Q_{1}(\hat x\mid x)$、$a_{2}\defeq(1-\lambda)p(x)Q_{2}(\hat x\mid x)$、$b_{1}\defeq\lambda p(x)q_{1}(\hat x)$、$b_{2}\defeq(1-\lambda)p(x)q_{2}(\hat x)$ とおくと、$a_{1}+a_{2}=p(x)Q_{\lambda}(\hat x\mid x)$、$b_{1}+b_{2}=p(x)q_{Q_{\lambda}}(\hat x)$ である。$b_{j}=0$ なら $q_{j}(\hat x)=0$ なので $a_{j}=0$ で、その添字は落としてよい。\ref{info:log-sum-inequality} から
+$$
+p(x)Q_{\lambda}\log\frac{Q_{\lambda}}{q_{Q_{\lambda}}}\le\lambda p(x)Q_{1}\log\frac{Q_{1}}{q_{1}}+(1-\lambda)p(x)Q_{2}\log\frac{Q_{2}}{q_{2}}
+$$
+が成り立つ（引数 $(\hat x\mid x)$ と $(\hat x)$ を省いた）。$q_{Q_{\lambda}}(\hat x)=0$ なら両辺の項はすべて $0$ である。
+
+**Step 3（足し上げ）.** Step 2 の不等式を $(x,\hat x)$ について足すと $I(p;Q_{\lambda})\le\lambda I(p;Q_{1})+(1-\lambda)I(p;Q_{2})$ である。
+:::
+
+## レート歪み関数の性質 {#info:sec-rd-properties}
+
+::: theorem レート歪み関数の性質 {#info:rate-distortion-properties keywords="(1) the minimum defining R(D) exists for D >= D_min; (2) R is nonincreasing; (3) R is convex on [D_min, infinity); (4) R is continuous on [D_min, infinity); (5) R(D) = 0 iff D >= D_max, and R is strictly decreasing on [D_min, D_max]; (6) 0 <= R(D) <= H(X)" index="レート歪み関数の凸性|れーとゆがみかんすうのとつせい, レート歪み関数の連続性|れーとゆがみかんすうのれんぞくせい" refname="レート歪み関数の性質"}
+1. $D\ge D_{\min}$ なら、$R(D)$ を定める最小値は存在する。
+2. $R$ は $[D_{\min},\infty)$ 上で単調非増加である。
+3. $R$ は $[D_{\min},\infty)$ 上で凸である。
+4. $R$ は $[D_{\min},\infty)$ 上で連続である（$D_{\min}$ では右連続）。
+5. $R(D)=0$ と $D\ge D_{\max}$ は同値である。$D_{\min}<D_{\max}$ なら、$R$ は $[D_{\min},D_{\max}]$ で狭義単調減少である。
+6. $0\le R(D)\le H(X)$ である。
+:::
+
+::: intuition
+許す歪みを大きくするほど、必要な情報量は減る（2）。減り方はだんだん緩やかになり（3）、飛びはない（4）。何も送らずに一つの記号を答え続けても歪みが $D$ 以下に収まるなら、情報量は $0$ で済み、そうでなければ正の情報量が要る（5）。
+:::
+
+::: proof
+**Step 1（1：実行可能な集合）.** 【主張：$\mathcal Q_{D}\defeq\{Q:E_{Q}d\le D\}$ は空でない有界閉集合】各 $x$ について $d(x,\hat x)$ を最小にする $\hat x$ のうち、$\hat{\mathcal X}$ に一つ固定した順序で最初のものを $g(x)$ とし、$Q_{0}(\hat x\mid x)\defeq1$（$\hat x=g(x)$）、$0$（それ以外）とすると $E_{Q_{0}}d=D_{\min}\le D$ なので $Q_{0}\in\mathcal Q_{D}$ である。$Q\mapsto E_{Q}d$ は 1 次式なので $\mathcal Q_{D}$ は閉集合で、$\mathcal Q$ に含まれるので有界である。
+
+**Step 2（1：最小値）.** \ref{info:mutual-information-convex-channel} から $I(p;\cdot)$ は連続なので、有界閉集合 $\mathcal Q_{D}$ の上で最小値をとる。
+
+**Step 3（2）.** $D\le D'$ なら $\mathcal Q_{D}\subseteq\mathcal Q_{D'}$ なので、最小値は $R(D)\ge R(D')$ をみたす。
+
+**Step 4（3）.** 【主張：$R(\lambda D_{1}+(1-\lambda)D_{2})\le\lambda R(D_{1})+(1-\lambda)R(D_{2})$】$Q_{j}\in\mathcal Q_{D_{j}}$ を $I(p;Q_{j})=R(D_{j})$ となるもの（$j=1,2$）とし、$Q_{\lambda}\defeq\lambda Q_{1}+(1-\lambda)Q_{2}$ とおく。$E_{Q}d$ は $Q$ の 1 次式なので $E_{Q_{\lambda}}d\le\lambda D_{1}+(1-\lambda)D_{2}$ であり、$Q_{\lambda}$ はこの値の実行可能な集合に属する。\ref{info:mutual-information-convex-channel} から $R(\lambda D_{1}+(1-\lambda)D_{2})\le I(p;Q_{\lambda})\le\lambda R(D_{1})+(1-\lambda)R(D_{2})$ である。
+
+**Step 5（4：内部）.** 凸関数は開区間で連続である（\ref{calc:convex-properties.2}）。3 から $R$ は $(D_{\min},\infty)$ で連続である。
+
+**Step 6（4：左端）.** 【主張：$\lim_{D\downarrow D_{\min}}R(D)=R(D_{\min})$】2 から右極限 $L\defeq\lim_{D\downarrow D_{\min}}R(D)$ が存在し、$L\le R(D_{\min})$ である。$D_{k}\defeq D_{\min}+\frac1k$ とし、各 $k$ について $\mathcal Q_{D_{k}}$ 上の $I(p;\cdot)$ の最小点の集合（有界閉集合）の辞書式最小元 $Q_{k}$ をとる（座標を順に最小化すれば一意に定まる）。$\mathcal Q$ は有界閉集合なので、収束する部分列 $Q_{k_{j}}\to\bar Q\in\mathcal Q$ がある。連続性から $E_{\bar Q}d=\lim_{j}E_{Q_{k_{j}}}d\le\lim_{j}D_{k_{j}}=D_{\min}$、$I(p;\bar Q)=\lim_{j}R(D_{k_{j}})=L$ である。よって $R(D_{\min})\le I(p;\bar Q)=L$ となり、$L=R(D_{\min})$ である。
+
+**Step 7（5：$D\ge D_{\max}$ なら $0$）.** $\hat x^{*}$ を $D_{\max}$ の定義の最小を与える記号とし、$Q^{*}(\hat x^{*}\mid x)\defeq1$（すべての $x$）とすると、$\hat X=\hat x^{*}$ は定数なので $I(p;Q^{*})=0$、$E_{Q^{*}}d=D_{\max}$ である。よって $D\ge D_{\max}$ なら $R(D)=0$ である（相互情報量は非負）。
+
+**Step 8（5：$R(D)=0$ なら $D\ge D_{\max}$）.** 【主張：情報量 $0$ の試験通信路の歪みは $D_{\max}$ 以上】$R(D)=0$ とし、最小点 $Q$ をとると $I(X;\hat X)=0$ なので、\ref{info:mutual-information-nonnegative} の 2 から $X$ と $\hat X$ は独立で、$Q(\hat x\mid x)=q_{Q}(\hat x)$ である。よって
+$$
+D\ge E_{Q}d=\sum_{\hat x}q_{Q}(\hat x)\sum_{x}p(x)d(x,\hat x)\ge\sum_{\hat x}q_{Q}(\hat x)D_{\max}=D_{\max}
+$$
+である。
+
+**Step 9（5：狭義単調）.** $D_{\min}\le D_{1}<D_{2}\le D_{\max}$ とする。$D_{2}=D_{\max}$ なら、Step 8 から $R(D_{1})>0=R(D_{2})$ である。$D_{2}<D_{\max}$ なら、$D_{2}=tD_{1}+(1-t)D_{\max}$ となる $t\in(0,1)$ をとると、3 と Step 7 から $R(D_{2})\le tR(D_{1})$ で、Step 8 から $R(D_{1})>0$ なので $R(D_{2})<R(D_{1})$ である。
+
+**Step 10（6）.** $I(X;\hat X)=H(X)-H(X\mid\hat X)\le H(X)$（条件付きエントロピーの非負性、\ref{info:chain-rule.3}）なので $R(D)\le H(X)$ である。
+
+::: hypcheck
+- **有限のアルファベット**：Step 2・Step 6 で $\mathcal Q$ のコンパクト性に、Step 1 で $D_{\min}$ の最小が達成されることに使った。可算や連続のアルファベットでは、最小値は下限に替わり、達成されるとは限らない（ガウス情報源の扱いは \see[二元情報源とガウス情報源]{info:page-rate-distortion-examples}）。
+- **$p(x)>0$**：本質的でない。確率 $0$ の記号を残しても、$D_{\min}$・$D_{\max}$・$E_{Q}d$・$I(p;Q)$ のどれも変わらない。
+- **歪みの非負性**：どこにも使っていない。負の値をとる $d$ でも、定数を足せば非負になり、$R$ は平行移動するだけである。
+:::
+:::
+
+::: corollary ハミング歪みでの $R(0)$ {#info:rate-distortion-zero-hamming keywords="for Hamming distortion R(0) = H(X): zero distortion means lossless reproduction" index="レート歪み関数の値 R(0)|れーとゆがみかんすうのち" refname="ハミング歪みでの R(0)"}
+ハミング歪みについて $R(0)=H(X)$ である。
+:::
+
+::: proof
+$E_{Q}d=P(X\neq\hat X)=0$ なら、$\hat X=X$（確率 $1$）なので $H(X\mid\hat X)=0$（\ref{info:chain-rule.3}）、$I(X;\hat X)=H(X)$ である。よって実行可能な $Q$ はすべて $I(p;Q)=H(X)$ をもち、$R(0)=H(X)$ となる。
+:::
+
+::: remark
+\ref{info:rate-distortion-zero-hamming} は、歪みを許さない極限で、レート歪み関数が誤りなしの圧縮の限界 $H(X)$（\ref{info:fixed-length-source-coding}）に戻ることを示している。一方、$D>0$ なら、\ref{info:rate-distortion-properties.5} から $R(D)<R(0)=H(X)$ である（$D_{\max}>0$ のとき）。わずかな誤りを許すだけで、必要なビット数は真に減る。
+:::
+
+## 問題 {#info:sec-rd-problems}
+
+::: problem {#info:prob-rd-ternary-dmax}
+$\mathcal X=\hat{\mathcal X}=\{0,1,2\}$、$p=(\tfrac12,\tfrac14,\tfrac14)$、ハミング歪みとする。$D_{\min}$、$D_{\max}$、$R(0)$ を求め、$R$ が $0$ になる範囲を答えよ。
+:::
+
+::: solution
+ハミング歪みなので $D_{\min}=0$、$D_{\max}=1-\max_{x}p(x)=\tfrac12$ である。\ref{info:rate-distortion-zero-hamming} から $R(0)=H(X)=\tfrac12\cdot1+2\cdot\tfrac14\cdot2=1.5$ ビットである。\ref{info:rate-distortion-properties} の 5 から、$R(D)=0$ となるのは $D\ge\tfrac12$ のときに限る。
+:::
+
+::: problem {#info:prob-rd-scaling}
+歪み測度 $d$ を $cd$（$c>0$）に替えたときのレート歪み関数を $R_{c}$ とする。$R_{c}(D)=R(D/c)$ を示せ。また、$d$ に定数 $a\ge0$ を足したときのレート歪み関数を求めよ。
+:::
+
+::: solution
+$E_{Q}(cd)=cE_{Q}d$ なので、$E_{Q}(cd)\le D$ と $E_{Q}d\le D/c$ は同値で、実行可能な試験通信路の集合は同じであり、$R_{c}(D)=R(D/c)$ である。$d+a$ では $E_{Q}(d+a)=E_{Q}d+a$ なので、同じ理由でレート歪み関数は $D\mapsto R(D-a)$（$D\ge D_{\min}+a$）になる。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 凸性（3）は \ref{info:mutual-information-convex-channel} と、平均歪みが試験通信路の 1 次式であることだけから出る。歪み測度の形（ハミングか二乗誤差か）は性質 1〜6 のどれにも効かない。情報源が独立同分布であることも、このページでは使っていない（それが効くのは次のページの符号化定理である）。
+
+**変形と一般化（ここでは証明しない）.** 歪みの期待値の代わりに、歪みが $D$ を超える確率を小さくする要請（過大歪み確率）でも、同じ $R(D)$ が限界になる。また、凸関数 $R$ の逆関数にあたる**歪みレート関数** $D(R)$（レート $R$ で達成できる最小の歪み）を考えることも多い。連続のアルファベットでは、最小を下限に替えて同じ定義を使う（\see[ガウス情報源]{info:page-rate-distortion-examples}）。
+
+**高い視点から：情報の「量り売り」.** 通信路容量は、入力分布を選んで相互情報量を最大にする問題（凹関数の最大化）だった。レート歪み関数は、試験通信路を選んで相互情報量を最小にする問題（凸関数の最小化）で、二つは双対的な形をしている。比喩で言えば、容量は「荷台にどれだけ積めるか」、レート歪み関数は「荷物をどこまで小さく畳めば、許される傷の範囲で届けられるか」を量る。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \see[演習]{info:sec-rd-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

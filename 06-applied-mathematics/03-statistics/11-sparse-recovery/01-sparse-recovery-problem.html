@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>スパース回復の問題設定 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/11-sparse-recovery/01-sparse-recovery-problem.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# スパース回復の問題設定 {#stat:page-sparse-recovery-problem keywords="sparse recovery problem, underdetermined linear system y = A x with m < N, s-sparse vectors, support, best s-term approximation error sigma_s(x)_p, sigma_s(x)_2 <= |x|_1 / (2 sqrt s), spark of a matrix, uniqueness of s-sparse solutions iff spark(A) > 2s, m >= 2s is necessary and sufficient for l0 uniqueness (Vandermonde matrices), l0 minimization is NP-hard (Natarajan 1995), minimum l2-norm solution is not sparse, l1 minimization as convex relaxation"}
+
+未知のベクトル $x\in\R^{N}$ を、$m$ 個の線形な観測 $y=Ax$（$A$ は $m\times N$ 行列）から求めたい。$m<N$ なら連立一次方程式 $Az=y$ の解は無数にあり、$x$ は決まらない。しかし、$x$ の成分のうち $0$ でないものが少ない（**スパース**である）と前もってわかっているなら、話は変わる。画像はウェーブレット基底でほとんどの係数が小さく、遺伝子のデータでは結果に効く遺伝子は少数である。このような「少数の非零成分」という事前情報を使って、未知数より少ない観測から $x$ を正確に、あるいは安定に復元するのが**圧縮センシング**（compressed sensing, compressive sensing）であり、統計の言葉では説明変数の数 $p$ が標本数 $n$ より多い**高次元のスパース推定**である。
+
+このページでは問題を定式化し、「スパースな解がただ一つである」ための条件（スパーク条件）を完全に示す。観測が $m=2s$ 個あれば原理的には十分であることもわかるが、そのための計算（$\ell_{0}$ 最小化）は組合せ的に難しい。そこで次のページから、凸な $\ell_{1}$ ノルムを最小にする方法（基底追跡）を調べる。
+
+## 記法と定義の確認 {#stat:sec-sr-notation}
+
+::: notation
+- $N\ge1$、$1\le m$ とし、$A\in\R^{m\times N}$ の第 $j$ 列を $a_{j}\in\R^{m}$ と書く。$[N]\defeq\{1,\dots,N\}$。$S\subseteq[N]$ について $S^{c}\defeq[N]\setminus S$、$\abs S$ は要素の個数。
+- $x\in\R^{N}$ と $S\subseteq[N]$ について、$x_{S}\in\R^{N}$ は $x$ の $S$ の外の成分を $0$ にしたベクトル（$S$ の上は $x$ と同じ）。$A_{S}$ は列 $a_{j}$（$j\in S$）を並べた $m\times\abs S$ 行列で、$\supp v\subseteq S$ なら $Av=A_{S}v|_{S}$（$v|_{S}\in\R^{\abs S}$ は $v$ の $S$ の上の成分）である。
+- $\norm{x}_{p}\defeq(\sum_{j}\abs{x_{j}}^{p})^{1/p}$（$1\le p<\infty$）、$\norm{x}_{\infty}\defeq\max_{j}\abs{x_{j}}$。添字のない $\norm x$ は $\norm x_{2}$。$\ker A\defeq\{v:Av=0\}$。
+- 線形代数の次元定理（\ref{lin:rank-nullity}）とヴァンデルモンドの行列式（\ref{lin:vandermonde}）を使う。
+- 体系は $\ZFC$。**選択公理**：このページの議論の中では使わない（選ぶものはすべて有限集合の中からで、添字の小さい順などで一つに固定できる）。
+:::
+
+## スパースなベクトルと最良 $s$ 項近似 {#stat:sec-sr-sparse}
+
+::: definition スパースなベクトル {#stat:sparse-vector keywords="support supp x = {j : x_j != 0}, |x|_0 = |supp x|, s-sparse vector |x|_0 <= s, the set Sigma_s of s-sparse vectors (a union of coordinate subspaces, not a linear subspace)" index="スパースなベクトル|すぱーすなべくとる, 台（ベクトル）|だいべくとる, s-スパース|えすすぱーす" refname="スパースなベクトル"}
+$x\in\R^{N}$ の**台**を $\supp x\defeq\{j\in[N]:x_{j}\ne0\}$ とし、$\norm x_{0}\defeq\abs{\supp x}$ とおく。$s\in\{0,1,\dots,N\}$ について $\norm x_{0}\le s$ のとき $x$ を **$s$-スパース**といい、その全体を $\Sigma_{s}\subseteq\R^{N}$ と書く。
+:::
+
+::: intuition
+$s$-スパースとは「$0$ でない成分が高々 $s$ 個」ということである。$\Sigma_{s}$ は、$s$ 本の座標軸で張られる部分空間を全部集めた和集合で、それ自体は線形部分空間ではない（二つの $s$-スパースなベクトルの和は一般に $2s$-スパースにしかならない）。$\norm x_{0}$ はノルムではない（$\norm{2x}_{0}=\norm x_{0}$）が、慣習でこう書く。
+:::
+
+::: definition 最良 $s$ 項近似誤差 {#stat:best-s-term keywords="best s-term approximation error sigma_s(x)_p = min over s-sparse z of |x - z|_p; compressible vectors" index="最良 s 項近似誤差|さいりょうえすこうきんじごさ, 圧縮可能なベクトル|あっしゅくかのうなべくとる" refname="最良 s 項近似誤差"}
+$1\le p\le\infty$ について、$x\in\R^{N}$ の **$\ell_{p}$ での最良 $s$ 項近似誤差**を
+$$
+\sigma_{s}(x)_{p}\defeq\inf\{\norm{x-z}_{p}:z\in\Sigma_{s}\}
+$$
+と定める。
+:::
+
+::: intuition
+$x$ を $s$ 個の成分だけで近似したときに残る誤差である。$x$ が $s$-スパースなら $0$ で、成分が急速に小さくなるベクトル（並べ替えた大きさが速く減衰するベクトル。**圧縮可能**という）では小さい。現実の信号はちょうどスパースではなく圧縮可能なので、復元の誤差をこの量で測ることになる。
+:::
+
+::: lemma 最良 $s$ 項近似は大きい成分を残すこと {#stat:best-s-term-largest keywords="sigma_s(x)_p = |x_{T^c}|_p where T is a set of s indices of largest absolute entries; sigma_s(x)_2 <= |x|_1 / (2 sqrt s)" index="最良 s 項近似|さいりょうえすこうきんじ" refname="最良 s 項近似は大きい成分を残すこと"}
+$1\le s\le N$ とし、$T\subseteq[N]$ を、$\abs T=s$ で「$i\in T$、$j\notin T$ なら $\abs{x_{i}}\ge\abs{x_{j}}$」となる集合（絶対値の大きい順に $s$ 個の添字。同順位は添字の小さい方を先にとって一つに定める）とする。
+1. $1\le p\le\infty$ について、$\sigma_{s}(x)_{p}=\norm{x-x_{T}}_{p}=\norm{x_{T^{c}}}_{p}$ で、下限は $z=x_{T}$ で達成される。
+2. $\sigma_{s}(x)_{2}\le\dfrac{\norm x_{1}}{2\sqrt s}$ である。
+:::
+
+::: proof
+**1.** $z\in\Sigma_{s}$ とし、$U\defeq\supp z$（$\abs U\le s$）とおく。$x-z$ の $U^{c}$ の上の成分は $x$ と同じなので、$p<\infty$ なら $\norm{x-z}_{p}^{p}\ge\sum_{j\notin U}\abs{x_{j}}^{p}$ である。$\abs{U}\le s=\abs{T}$ なので、$U\setminus T$ から $T\setminus U$ への単射 $\phi$ がとれ（$\abs{U\setminus T}\le\abs{T\setminus U}$。有限集合なので添字の小さい順に対応させればよい）、$j\in U\setminus T$ について $\abs{x_{j}}\le\abs{x_{\phi(j)}}$ である（$\phi(j)\in T$、$j\notin T$）。よって
+$$
+\sum_{j\in U}\abs{x_{j}}^{p}=\sum_{j\in U\cap T}\abs{x_{j}}^{p}+\sum_{j\in U\setminus T}\abs{x_{j}}^{p}\le\sum_{j\in U\cap T}\abs{x_{j}}^{p}+\sum_{j\in T\setminus U}\abs{x_{j}}^{p}=\sum_{j\in T}\abs{x_{j}}^{p}
+$$
+となり、両辺を $\norm x_{p}^{p}$ から引くと $\sum_{j\notin U}\abs{x_{j}}^{p}\ge\norm{x_{T^{c}}}_{p}^{p}$ を得る。$z=x_{T}$ では等号である。$p=\infty$ のときは $\max_{j\notin U}\abs{x_{j}}\ge\max_{j\notin T}\abs{x_{j}}$ を示せばよい（$T^{c}=\varnothing$ なら右辺を $0$ と読む）。$T^{c}$ で絶対値が最大の添字を $k$ とする。$k\notin U$ なら左辺は $\abs{x_{k}}$ 以上である。$k\in U$ なら $k\in U\setminus T$ なので $\abs{T\setminus U}\ge\abs{U\setminus T}\ge1$ で、$j\in T\setminus U$ は $U^{c}$ に属し $\abs{x_{j}}\ge\abs{x_{k}}$ をみたすので、やはり左辺は $\abs{x_{k}}$ 以上である。
+
+**2.** $T$ の外の成分の絶対値は、$T$ の成分の絶対値のどれ以下でもあるので、その平均以下である：$\norm{x_{T^{c}}}_{\infty}\le\norm{x_{T}}_{1}/s$。よって
+$$
+\norm{x_{T^{c}}}_{2}^{2}=\sum_{j\notin T}\abs{x_{j}}^{2}\le\norm{x_{T^{c}}}_{\infty}\norm{x_{T^{c}}}_{1}\le\frac{\norm{x_{T}}_{1}\norm{x_{T^{c}}}_{1}}{s}\le\frac{(\norm{x_{T}}_{1}+\norm{x_{T^{c}}}_{1})^{2}}{4s}=\frac{\norm x_{1}^{2}}{4s}
+$$
+が成り立つ（3 番目の不等号は $ab\le(a+b)^{2}/4$）。1 と合わせて 2 を得る。
+:::
+
+::: example
+$x=(1,\frac12,\frac13,\dots,\frac1N)$ なら $\sigma_{s}(x)_{1}=\sum_{j>s}\frac1j$ は $\log(N/s)$ 程度で減り方が遅いが、$x_{j}=2^{-j}$ なら $\sigma_{s}(x)_{1}<2^{-s}$ で、少数の項でよく近似できる（圧縮可能）。
+:::
+
+## 一意性とスパーク {#stat:sec-sr-spark}
+
+::: definition スパーク {#stat:spark keywords="spark(A) = smallest number of linearly dependent columns of A (infinity if the columns are independent); equivalently the smallest |v|_0 over nonzero v in ker A; Kruskal rank" index="スパーク|すぱーく" refname="スパーク"}
+$A\in\R^{m\times N}$ の**スパーク** $\operatorname{spark}(A)$ を、一次従属な列の組の要素の個数の最小値とする（列全体が一次独立なら $\operatorname{spark}(A)\defeq\infty$）。言い換えれば、$\operatorname{spark}(A)=\min\{\norm v_{0}:v\in\ker A,\ v\ne0\}$ である。
+:::
+
+::: intuition
+スパークは「何本の列を選ぶと初めて一次従属になりうるか」である。列が $k$ 本未満なら必ず一次独立、という意味で、行列のランク（一次独立な列の最大個数）とは別の量である。$\operatorname{spark}(A)\le m+1$（$m+1$ 本のベクトルは $\R^{m}$ で一次従属）である。
+:::
+
+::: theorem スパーク条件による一意性 {#stat:spark-uniqueness keywords="for A in R^{m x N} and 1 <= s with 2s <= N the following are equivalent: every s-sparse x is the unique s-sparse solution of A z = A x; ker A contains no nonzero 2s-sparse vector; spark(A) > 2s; every 2s columns of A are linearly independent. Consequently m >= 2s" index="スパーク条件|すぱーくじょうけん, スパースな解の一意性|すぱーすなかいのいちいせい" refname="スパーク条件による一意性"}
+$A\in\R^{m\times N}$、$s\ge1$、$2s\le N$ とする。次は同値である。
+1. すべての $x\in\Sigma_{s}$ について、$Az=Ax$ をみたす $z\in\Sigma_{s}$ は $z=x$ だけである。
+2. $\ker A\cap\Sigma_{2s}=\{0\}$。
+3. $\operatorname{spark}(A)>2s$。
+4. $A$ のどの $2s$ 本の列も一次独立である。
+
+これらが成り立てば $m\ge2s$ であり、さらにすべての $x\in\Sigma_{s}$ は、$Az=Ax$ のもとで $\norm z_{0}$ を最小にする $z$ のただ一つである（**$\ell_{0}$ 最小化**による回復）。
+:::
+
+::: intuition
+$s$-スパースなベクトルが観測から一つに決まるのは、二つの $s$-スパースなベクトルの差（$2s$-スパース）が観測で見えなくならない（核に入らない）ときで、そのときに限る。それは「どの $2s$ 本の列も一次独立」と同じで、そのためには観測が少なくとも $2s$ 個要る。
+:::
+
+::: proof
+**Step 1（1 ⇒ 2）.** 【主張：1 が成り立てば $\ker A$ は $0$ でない $2s$-スパースなベクトルを含まない】$v\in\ker A\cap\Sigma_{2s}$ とし、$\supp v$ を添字の小さい順に並べて、前半の高々 $s$ 個を $S_{1}$、残りを $S_{2}$（高々 $s$ 個）とする。$x\defeq v_{S_{1}}$、$z\defeq-v_{S_{2}}$ はどちらも $s$-スパースで、$x-z=v$ なので $Ax-Az=Av=0$ である。1 から $z=x$ であり、$S_{1}\cap S_{2}=\varnothing$ なので $x=z=0$、すなわち $v=0$ である。
+
+**Step 2（2 ⇒ 1）.** 【主張：2 が成り立てば $s$-スパースな解は一つ】$x,z\in\Sigma_{s}$ で $Az=Ax$ なら、$v\defeq z-x$ は $\supp v\subseteq\supp z\cup\supp x$ から $2s$-スパースで、$Av=0$ である。2 から $v=0$ である。
+
+**Step 3（2 ⇔ 3 ⇔ 4）.** 【主張：三つの条件は同じことの言い換え】スパークの定義の言い換え $\operatorname{spark}(A)=\min\{\norm v_{0}:0\ne v\in\ker A\}$ を確かめる。$0\ne v\in\ker A$ なら $\sum_{j\in\supp v}v_{j}a_{j}=0$ は $\norm v_{0}$ 本の列の非自明な一次関係で、逆に $k$ 本の列の非自明な一次関係の係数を並べると $\norm v_{0}\le k$ の $0$ でない核の元になる。よって 2（$0$ でない核の元は $\norm v_{0}>2s$）は 3 と同じである。4 については、$2s$ 本の列が一次従属なら $\norm v_{0}\le2s$ の $0$ でない核の元があり、逆に $\norm v_{0}\le2s$ の $0$ でない核の元があれば、その台を含む $2s$ 本の列（$2s\le N$ なので台に添字を足してとれる）は一次従属である。
+
+**Step 4（$m\ge2s$）.** 【主張：条件が成り立てば $m\ge2s$】4 から、$2s$ 本の列は $\R^{m}$ の中の一次独立なベクトルなので、その個数は次元 $m$ を超えない。
+
+**Step 5（$\ell_{0}$ 最小化）.** 【主張：$x\in\Sigma_{s}$ は $Az=Ax$ のもとで $\norm z_{0}$ を最小にするただ一つの $z$】$\norm z_{0}$ は $\{0,\dots,N\}$ に値をとるので、$Az=Ax$ のもとでの最小値 $k$ が存在し、$x$ が解なので $k\le\norm x_{0}\le s$ である。最小値をとる $z$ は $s$-スパースなので、1 から $z=x$ である。
+
+::: hypcheck
+- **$2s\le N$**：Step 3 で、$2s$ 本の列を選べるようにするのに使った。$2s>N$ なら 4 は意味を失うが、1〜3 の同値（Step 1・2・3 の前半）はそのまま成り立つ。
+- **観測に誤差がないこと**：1 は $y=Ax$ がちょうど与えられた場合の一意性である。誤差があると、一意性だけでは近い解が近いとは言えない（スパークは安定性を何も保証しない。次のページ以降で制限等長性によって扱う）。
+- **$\ell_{0}$ 最小化の計算量**：Step 5 は最小値の存在を言うだけで、それを効率よく求める方法は与えない（\ref{stat:l0-np-hard}）。
+:::
+:::
+
+::: proposition $m=2s$ で十分な行列 {#stat:vandermonde-full-spark keywords="the 2s x N matrix with entries t_j^{i-1} for distinct positive t_j has every 2s columns linearly independent (Vandermonde), so spark = 2s + 1 and m = 2s measurements suffice for l0 uniqueness" index="ヴァンデルモンド行列（スパース回復）|ゔぁんでるもんどぎょうれつすぱーすかいふく"}
+$2s\le N$ とし、相異なる実数 $t_{1},\dots,t_{N}$ をとって、$A\in\R^{2s\times N}$ を $A_{ij}\defeq t_{j}^{\,i-1}$ で定める。このとき $A$ のどの $2s$ 本の列も一次独立で、$\operatorname{spark}(A)=2s+1$ である。したがって、$m=2s$ 個の観測で、すべての $s$-スパースなベクトルが $\ell_{0}$ 最小化により一意に回復される。
+:::
+
+::: proof
+列 $j_{1}<\dots<j_{2s}$ を選ぶと、$2s\times2s$ の小行列は $(t_{j_{k}}^{\,i-1})_{i,k}$ で、その転置の行列式は \ref{lin:vandermonde} から $\prod_{k<l}(t_{j_{l}}-t_{j_{k}})\ne0$ である。よって選んだ列は一次独立で、\ref{stat:spark-uniqueness.4} が成り立つ。$2s+1$ 本の列は $\R^{2s}$ で一次従属なので（$2s+1\le N$ のとき）$\operatorname{spark}(A)=2s+1$、$N=2s$ なら列全体が一次独立で $\operatorname{spark}(A)=\infty$ である。いずれにせよ $\operatorname{spark}(A)>2s$ で、\ref{stat:spark-uniqueness} の最後の主張が使える。
+:::
+
+## $\ell_{0}$ 最小化の難しさと凸緩和 {#stat:sec-sr-hardness}
+
+\ref{stat:vandermonde-full-spark} は、情報の量としては $2s$ 個の観測で足りることを示す。しかし実際に $\norm z_{0}$ を最小にするには、素朴には大きさ $s$ 以下の台の候補 $\sum_{k\le s}\binom Nk$ 個のそれぞれで連立一次方程式を解くことになり、$N=1000$、$s=10$ でも $\binom{1000}{10}\approx2.6\times10^{23}$ 通りである。これは単に素朴な方法が遅いだけではない。
+
+::: fact $\ell_{0}$ 最小化の NP 困難性 {#stat:l0-np-hard keywords="Natarajan 1995: finding the sparsest x with |A x - b|_2 <= epsilon (sparse approximate solution) is NP-hard" index="ℓ0 最小化の NP 困難性|えるぜろさいしょうかのえぬぴーこんなんせい"}
+行列 $A$、ベクトル $b$、許容誤差 $\varepsilon>0$ を入力として、$\norm{Ax-b}_{2}\le\varepsilon$ をみたす $x$ のうち非零成分が最少のものを求める問題は NP 困難である（B. K. Natarajan, Sparse approximate solutions to linear systems, *SIAM J. Comput.* 24 (1995), 227–234。書誌は検索で確認、2026-12-24。証明は 3 次元の厳密被覆問題からの帰着とされる（二次資料の要約による）。ここでは証明しない）。
+:::
+
+::: intuition
+最もスパースな解を一般の行列について効率よく求めるのは、P≠NP なら不可能である。だから「特別な $A$ と、計算しやすい別の問題」を考える必要がある。
+:::
+
+自然な代案は、扱いやすいノルムを最小にすることである。$\ell_{2}$ ノルムを最小にする解（$A$ の行が一次独立なら $A^{\top}(AA^{\top})^{-1}y$）は簡単に求まるが、スパースにはならない。
+
+::: example $\ell_{2}$ と $\ell_{1}$ の違い {#stat:l2-vs-l1-example}
+$N=2$、$m=1$、$A=(1\ \ 2)$、$x=(0,1)^{\top}$ とすると $y=2$ である。$z_{1}+2z_{2}=2$ のもとで $\norm z_{2}$ を最小にする解は、直線への原点からの垂線の足 $z=(\frac25,\frac45)^{\top}$ で、どちらの成分も $0$ でない。一方、$\norm z_{1}=\abs{z_{1}}+\abs{z_{2}}$ を最小にすると、$z_{1}=2-2z_{2}$ を代入すると目的関数は $\abs{2-2z_{2}}+\abs{z_{2}}$ になり、これは $z_{2}=1$ でただ一つの最小値 $1$ をとる。実際、$z_{2}\ge1$ では $3z_{2}-2\ge1$、$0\le z_{2}\le1$ では $2-z_{2}\ge1$、$z_{2}\le0$ では $2-3z_{2}\ge2$ であり、等号は $z_{2}=1$ のときだけである。よって $\ell_{1}$ 最小化は $x=(0,1)^{\top}$ を正確に回復する。$\ell_{1}$ の単位球（正軸体）の角が座標軸の上にあり、解の集合（直線）が角で触れやすいためである。
+:::
+
+$\ell_{1}$ ノルムは凸関数で、$\ell_{0}$ に最も近い凸なノルムと考えられる（$\norm z_{0}$ は $\norm z_{p}^{p}$ の $p\to0$ の極限で、$p\ge1$ で凸になる最小の $p$ が $1$ である）。$\ell_{1}$ 最小化は線形計画問題として解ける。次のページでは、$\ell_{1}$ 最小化がいつすべての $s$-スパースなベクトルを回復するかを、行列の核の幾何（零空間性）で完全に特徴づける（\see{stat:page-basis-pursuit}）。
+
+## 問題 {#stat:sec-sr-problems}
+
+::: problem {#stat:prob-sr-spark-bounds}
+$A\in\R^{m\times N}$ の列がすべて $0$ でないとき、$2\le\operatorname{spark}(A)\le m+1$（$N\ge m+1$ のとき）を示せ。また、$\operatorname{spark}(A)=2$ となるのはどんなときか。
+:::
+
+::: solution
+1 本の列 $a_{j}\ne0$ は一次独立なので、一次従属な組は 2 本以上で $\operatorname{spark}(A)\ge2$ である。$N\ge m+1$ なら $m+1$ 本の列は $\R^{m}$ の中で一次従属なので $\operatorname{spark}(A)\le m+1$ である。$\operatorname{spark}(A)=2$ は、ある 2 本の列が一次従属、すなわち互いに定数倍（平行）であるときで、そのときに限る。このとき \ref{stat:spark-uniqueness} は $s=1$ でも成り立たず、実際 $a_{j}=ca_{k}$ なら $A(e_{j})=A(ce_{k})$ で、二つの $1$-スパースなベクトルが同じ観測を与える。
+:::
+
+::: problem {#stat:prob-sr-best-term}
+$x=(5,-3,0,2,-1)\in\R^{5}$ について $\sigma_{2}(x)_{1}$、$\sigma_{2}(x)_{2}$ を求め、\ref{stat:best-s-term-largest.2} の評価と比べよ。
+:::
+
+::: solution
+絶対値の大きい 2 つの添字は $T=\{1,2\}$ で、\ref{stat:best-s-term-largest.1} から $\sigma_{2}(x)_{1}=\abs0+\abs2+\abs{-1}=3$、$\sigma_{2}(x)_{2}=\sqrt{0+4+1}=\sqrt5\approx2.236$ である。評価の右辺は $\norm x_{1}/(2\sqrt2)=11/(2\sqrt2)\approx3.889$ で、確かに $\sqrt5$ 以上である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** スパーク条件（\ref{stat:spark-uniqueness}）は体 $\R$ の性質を使っておらず、任意の体の上の行列で成り立つ（符号理論では、最小距離が $2s+1$ 以上のパリティ検査行列が $s$ 個の誤りを一意に訂正できることにあたる）。\ref{stat:best-s-term-largest.2} の定数 $\frac12$ は、$p=2$、$q=1$ の場合の鋭い定数である（$x$ の成分を $s$ 個だけ $a$、残りを $b$ とする例で等号に近づく）。圧縮センシングの起点となった論文は E. J. Candès, J. Romberg, T. Tao, Robust uncertainty principles: exact signal reconstruction from highly incomplete frequency information, *IEEE Trans. Inform. Theory* 52 (2006), 489–509 と D. L. Donoho, Compressed sensing, *IEEE Trans. Inform. Theory* 52 (2006), 1289–1306 である（書誌は検索で確認、2026-12-24）。スパークの概念を使った一意性の議論は D. L. Donoho, M. Elad, Optimally sparse representation in general (nonorthogonal) dictionaries via $\ell^{1}$ minimization, *Proc. Natl. Acad. Sci. USA* 100 (2003), 2197–2202 にある（書誌と要旨を検索で確認、2026-12-24）。この系列全体は S. Foucart, H. Rauhut『A Mathematical Introduction to Compressive Sensing』（Birkhäuser, 2013）と M. J. Wainwright『High-Dimensional Statistics: A Non-Asymptotic Viewpoint』（Cambridge University Press, 2019。第 7 章 Sparse linear models in high dimensions）の流れを参考にした（両書の書誌と後者の章題は出版社の情報で確認、2026-12-24。本文の対応する節は確かめていない）。
+
+**変形と一般化.** 観測に誤差があるとき（$y=Ax+e$）や、$x$ がちょうどスパースでなく圧縮可能なときには、一意性ではなく「誤差が $\sigma_{s}(x)$ と $\norm e$ に比例して小さい」という安定性が問題になる。\ref{stat:vandermonde-full-spark} の行列はこの意味では非常に不安定で（ヴァンデルモンド行列の条件数は大きい）、安定性のためには $m$ を $2s$ より $s\log(N/s)$ の程度に増やす必要がある（\see{stat:page-gaussian-rip}）。
+
+**高い視点から.** $\Sigma_{s}$ は $\binom Ns$ 枚の $s$ 次元部分空間の和集合で、スパース回復は「低次元の集合（多様体の和）の上にあると知っている点を、ランダムでない少数の線形な観測から当てる」問題である。$\ell_{0}$ 最小化は和集合の各枚を一枚ずつ調べる全探索で、$\ell_{1}$ 最小化はその和集合の「凸包の縁」を使う近道である。比喩で言えば、本棚の数千冊のうち数冊だけが光っていると知っているとき、すべての組合せを試す代わりに、光の総量を最小にする配置を探すと、ちょうど光っている本が見つかる、というのが以下のページの主題である。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \ref[演習]{stat:sec-sr-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

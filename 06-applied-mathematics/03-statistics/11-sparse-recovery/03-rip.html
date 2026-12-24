@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>制限等長性と頑健な回復 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/11-sparse-recovery/03-rip.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 制限等長性と頑健な回復 {#stat:page-rip keywords="restricted isometry property, restricted isometry constant delta_s = max over |S| <= s of the operator norm of A_S^T A_S - I, monotonicity, delta_{2s} < 1 implies spark > 2s, near-orthogonality of disjointly supported sparse vectors |<Au, Av>| <= delta_{s+t} |u| |v|, shelling (block decomposition) lemma, RIP implies robust null space property, Candes 2008: if delta_{2s} < sqrt 2 - 1 then quadratically constrained basis pursuit satisfies |x - x#|_2 <= C_0 sigma_s(x)_1 / sqrt s + C_1 eta with explicit constants, exact recovery of s-sparse vectors, sharp condition delta_{2s} < 1/sqrt 2 (Cai-Zhang 2014)"}
+
+前のページでは、基底追跡による回復が行列の核の条件（零空間性）で特徴づけられることを見た。しかし零空間性を具体的な行列について確かめるのは難しい。このページでは、より扱いやすい十分条件として、Candès と Tao が導入した**制限等長性**（restricted isometry property, RIP）を調べる。これは「$A$ がスパースなベクトルの長さをほぼ保つ」という条件で、ランダムな行列が高い確率でみたすことを次のページで示す。ここでは、$\delta_{2s}<\sqrt2-1$ ならば、雑音のある観測からの 2 次制約つき基底追跡が
+$$
+\norm{x-x^{\sharp}}_{2}\le C_{0}\frac{\sigma_{s}(x)_{1}}{\sqrt s}+C_{1}\eta
+$$
+という頑健な評価をみたすこと（Candès 2008）を完全に証明する。
+
+## 記法と定義の確認 {#stat:sec-rp-notation}
+
+::: notation
+- $\Sigma_{s}$、$\sigma_{s}(x)_{p}$、$x_{S}$、$A_{S}$ は \ref{stat:sparse-vector}, \ref{stat:best-s-term} のとおり。定義 \ref{stat:basis-pursuit}（2 次制約つきの場合を含む）と、\ref{stat:stable-nsp}, \ref{stat:bp-stability} を使う。
+- 行列 $M$ の作用素ノルム $\norm M\defeq\sup\{\norm{Mu}_{2}:\norm u_{2}\le1\}$（\ref{calc:operator-norm}）。実対称行列の直交行列による対角化（\ref{lin:spectral-theorem.3}）を使う。$I$ は単位行列。
+- この系列では $2s\le N$ を仮定することが多い。
+- 体系は $\ZFC$。**選択公理**：このページの議論の中では使わない（添字の集合の選び方はすべて、大きい順・同順位は添字の小さい順で一つに定める）。
+:::
+
+## 制限等長定数 {#stat:sec-rp-definition}
+
+::: definition 制限等長性 {#stat:rip keywords="restricted isometry constant delta_s of A: the smallest delta >= 0 such that (1 - delta)|x|^2 <= |A x|^2 <= (1 + delta)|x|^2 for all s-sparse x; A satisfies the restricted isometry property of order s with constant delta" index="制限等長性|せいげんとうちょうせい, 制限等長定数|せいげんとうちょうていすう, RIP|あーるあいぴー" refname="制限等長性"}
+$A\in\R^{m\times N}$、$1\le s\le N$ とする。すべての $x\in\Sigma_{s}$ で
+$$
+(1-\delta)\norm x_{2}^{2}\le\norm{Ax}_{2}^{2}\le(1+\delta)\norm x_{2}^{2}
+$$
+が成り立つような $\delta\ge0$ の最小値を、$A$ の **$s$ 次の制限等長定数**といい $\delta_{s}=\delta_{s}(A)$ と書く。$\delta_{s}\le\delta$ のとき、$A$ は定数 $\delta$ の **$s$ 次の制限等長性**をみたすという。
+:::
+
+::: intuition
+$A$ を $s$-スパースなベクトルだけに制限すると、長さの 2 乗を $1\pm\delta_{s}$ 倍の範囲でしか変えない、ほとんど等長な写像になっている、ということである。$m<N$ なので $A$ 全体は等長ではありえない（核がある）が、スパースなベクトルの集まり $\Sigma_{s}$ の上でだけなら、ほとんど等長でありうる。
+:::
+
+最小値が存在することは、$\delta$ の条件が $\delta\ge\sup\{\abs{\norm{Ax}^{2}-\norm x^{2}}/\norm x^{2}:0\ne x\in\Sigma_{s}\}$ と同値で、右辺が次の命題で有限とわかることによる（最小値はこの上限そのものである）。
+
+::: proposition 制限等長定数の基本性質 {#stat:rip-basic keywords="delta_s = max over |S| <= s of |A_S^T A_S - I| (operator norm); for symmetric M, |M| = max over unit u of |u^T M u|; delta_s is nondecreasing in s; delta_{2s} < 1 implies spark(A) > 2s" index="制限等長定数の性質|せいげんとうちょうていすうのせいしつ"}
+$A\in\R^{m\times N}$、$1\le s\le N$ とする。
+1. 実対称行列 $M\in\R^{k\times k}$ について、$\norm M=\max\{\abs{u^{\top}Mu}:\norm u_{2}=1\}$ であり、これは $M$ の固有値の絶対値の最大値に等しい。
+2. $\delta_{s}=\max\{\norm{A_{S}^{\top}A_{S}-I}:S\subseteq[N],\ \abs S=s\}$ である。
+3. $s\le t\le N$ なら $\delta_{s}\le\delta_{t}$ である。
+4. $2s\le N$ かつ $\delta_{2s}<1$ なら $\operatorname{spark}(A)>2s$ で、すべての $s$-スパースなベクトルは $\ell_{0}$ 最小化で一意に回復される。
+:::
+
+::: proof
+**1.** \ref{lin:spectral-theorem.3} から $M=QDQ^{\top}$（$Q$ は直交、$D=\operatorname{diag}(d_{1},\dots,d_{k})$）と書け、$d\defeq\max_{i}\abs{d_{i}}$ とおく。単位ベクトル $u$ について $w\defeq Q^{\top}u$ も単位ベクトルで、$\norm{Mu}_{2}=\norm{Dw}_{2}\le d$、$\abs{u^{\top}Mu}=\abs{\sum_{i}d_{i}w_{i}^{2}}\le d$ である。$\abs{d_{i}}=d$ となる $i$ について $u=Qe_{i}$ とすると $\norm{Mu}_{2}=\abs{u^{\top}Mu}=d$ である。よって $\norm M$ と $\max\abs{u^{\top}Mu}$ はどちらも $d$ に等しい（単位球面はコンパクトなので最大値は達成される）。
+
+**2.** $x\in\Sigma_{s}$ は、$\abs S=s$ のある $S\supseteq\supp x$ をもつ（$s\le N$ なので台に添字を足せる）。$w\defeq x|_{S}\in\R^{s}$ とすると $Ax=A_{S}w$、$\norm x_{2}=\norm w_{2}$ で、
+$$
+\norm{Ax}_{2}^{2}-\norm x_{2}^{2}=w^{\top}(A_{S}^{\top}A_{S}-I)w
+$$
+である。逆に各 $S$ と $w\in\R^{s}$ はこのように $x\in\Sigma_{s}$ を与える。よって $\delta$ が定義の不等式をみたすことは、すべての $\abs S=s$ と単位ベクトル $w$ で $\abs{w^{\top}(A_{S}^{\top}A_{S}-I)w}\le\delta$ であることと同値で、1 からそれは $\delta\ge\max_{S}\norm{A_{S}^{\top}A_{S}-I}$ と同値である。
+
+**3.** $\Sigma_{s}\subseteq\Sigma_{t}$ なので、$\delta_{t}$ は $\Sigma_{s}$ の上でも定義の不等式をみたし、最小性から $\delta_{s}\le\delta_{t}$ である。
+
+**4.** $0\ne v\in\ker A\cap\Sigma_{2s}$ なら $0=\norm{Av}^{2}\ge(1-\delta_{2s})\norm v^{2}>0$ となり矛盾する。よって \ref{stat:spark-uniqueness.2} が成り立ち、その定理から結論を得る。
+:::
+
+::: example
+列が正規直交な行列（$A^{\top}A=I$、$m\ge N$）では $\delta_{s}=0$ である。$a_{j}$ が単位ベクトルの行列では、$A_{\{i,j\}}^{\top}A_{\{i,j\}}-I=\begin{pmatrix}0&c\\c&0\end{pmatrix}$（$c=\langle a_{i},a_{j}\rangle$）の固有値は $\pm c$ なので、$\delta_{2}=\max_{i\ne j}\abs{\langle a_{i},a_{j}\rangle}$ である（\see{stat:coherence}）。
+:::
+
+## 二つの補題 {#stat:sec-rp-lemmas}
+
+::: lemma 台の交わらないスパースなベクトルのほぼ直交性 {#stat:rip-near-orthogonal keywords="if u is s-sparse, v is t-sparse, and their supports are disjoint, then |<A u, A v>| <= delta_{s+t} |u|_2 |v|_2" index="制限等長性とほぼ直交性|せいげんとうちょうせいとほぼちょっこうせい" refname="台の交わらないスパースなベクトルのほぼ直交性"}
+$s+t\le N$、$u\in\Sigma_{s}$、$v\in\Sigma_{t}$ で $\supp u\cap\supp v=\varnothing$ なら、$\abs{\langle Au,Av\rangle}\le\delta_{s+t}\norm u_{2}\norm v_{2}$ である。
+:::
+
+::: proof
+$u=0$ か $v=0$ なら両辺 $0$ である。そうでなければ、両辺は $u,v$ の正の定数倍について同次なので $\norm u_{2}=\norm v_{2}=1$ としてよい。$u\pm v\in\Sigma_{s+t}$ で、台が交わらないので $\norm{u\pm v}_{2}^{2}=2$ である。$\delta\defeq\delta_{s+t}$ とすると、中線定理の形の恒等式から
+$$
+\langle Au,Av\rangle=\frac14\bigl(\norm{A(u+v)}_{2}^{2}-\norm{A(u-v)}_{2}^{2}\bigr)\le\frac14\bigl(2(1+\delta)-2(1-\delta)\bigr)=\delta
+$$
+であり、$v$ を $-v$ に替えると $-\langle Au,Av\rangle\le\delta$ も得る。
+:::
+
+::: lemma 大きさの順のブロック分割 {#stat:shelling keywords="shelling lemma: partition the complement of T_0 into blocks T_1, T_2, ... of size s in decreasing order of |v_j|; then sum over k >= 2 of |v_{T_k}|_2 <= |v_{T_0^c}|_1 / sqrt s" index="ブロック分割（圧縮センシング）|ぶろっくぶんかつあっしゅくせんしんぐ" refname="大きさの順のブロック分割"}
+$v\in\R^{N}$、$T_{0}\subseteq[N]$、$s\ge1$ とする。$T_{0}^{c}$ の添字を $\abs{v_{j}}$ の大きい順（同順位は添字の小さい順）に並べ、先頭から $s$ 個ずつ区切って $T_{1},T_{2},\dots,T_{L}$ とする（$T_{L}$ だけは $s$ 個以下）。このとき
+$$
+\sum_{k\ge2}\norm{v_{T_{k}}}_{2}\le\frac{\norm{v_{T_{0}^{c}}}_{1}}{\sqrt s}
+$$
+が成り立つ（和が空なら左辺は $0$）。
+:::
+
+::: proof
+$k\ge2$ とする。$T_{k}$ の各添字 $j$ について、$\abs{v_{j}}$ は $T_{k-1}$（ちょうど $s$ 個）のどの成分の絶対値以下でもあるので、その平均以下である：$\abs{v_{j}}\le\norm{v_{T_{k-1}}}_{1}/s$。よって $\norm{v_{T_{k}}}_{2}\le\sqrt{\abs{T_{k}}}\max_{j\in T_{k}}\abs{v_{j}}\le\sqrt s\cdot\norm{v_{T_{k-1}}}_{1}/s=\norm{v_{T_{k-1}}}_{1}/\sqrt s$ である。$k\ge2$ について足すと
+$$
+\sum_{k\ge2}\norm{v_{T_{k}}}_{2}\le\frac1{\sqrt s}\sum_{k\ge1}\norm{v_{T_{k}}}_{1}=\frac{\norm{v_{T_{0}^{c}}}_{1}}{\sqrt s}
+$$
+を得る。
+:::
+
+::: intuition
+小さい成分が多数あっても、$\ell_{2}$ でまとめて測れば $\ell_{1}$ ノルムを $\sqrt s$ で割った程度にしかならない。大きい順に並べたので、後ろのブロックの成分は前のブロックの平均で抑えられるからである。圧縮センシングの評価は、この「$\ell_{1}$ を $\ell_{2}$ に変える代償 $1/\sqrt s$」を何度も使う。
+:::
+
+## 制限等長性から零空間性へ {#stat:sec-rp-nsp}
+
+::: theorem 制限等長性による頑健な零空間性 {#stat:rip-implies-nsp keywords="if delta = delta_{2s} < sqrt 2 - 1 then for every v, with T_0 the s largest entries and T_1 the next s, |v_{T_0 u T_1}|_2 <= rho |v_{T_0^c}|_1 / sqrt s + beta |A v|_2 with rho = sqrt 2 delta / (1 - delta) < 1, beta = sqrt(1 + delta)/(1 - delta); hence A has the robust null space property of order s with constants rho and tau = sqrt s beta" index="制限等長性と零空間性|せいげんとうちょうせいとれいくうかんせい" refname="制限等長性による頑健な零空間性"}
+$2s\le N$、$\delta\defeq\delta_{2s}(A)<\sqrt2-1$ とし、
+$$
+\rho\defeq\frac{\sqrt2\,\delta}{1-\delta},\qquad\beta\defeq\frac{\sqrt{1+\delta}}{1-\delta}
+$$
+とおく。$\rho<1$ である。$v\in\R^{N}$ について、$T_{0}$ を $v$ の絶対値の大きい $s$ 個の添字とし、$T_{1},T_{2},\dots$ を \ref{stat:shelling} のブロック分割、$T_{01}\defeq T_{0}\cup T_{1}$ とする。
+1. $\norm{v_{T_{01}}}_{2}\le\dfrac{\rho}{\sqrt s}\norm{v_{T_{0}^{c}}}_{1}+\beta\norm{Av}_{2}$ である。
+2. $A$ は定数 $\rho$, $\tau\defeq\sqrt s\,\beta$ の $s$ 次の頑健な零空間性をもつ。とくに定数 $\rho$ の安定な零空間性をもち、すべての $s$-スパースなベクトルは基底追跡で正確に回復される。
+:::
+
+::: intuition
+スパースなベクトルの長さをほぼ保つ行列では、核（またはそれに近いベクトル）の大きい成分のまとまりは、残りの成分の $\ell_{1}$ ノルムで抑えられる。つまり核の元は少数の座標に集中できず、零空間性が成り立つ。
+:::
+
+::: proof
+**Step 1（$\rho<1$）.** 【主張：$\delta<\sqrt2-1$ なら $\rho<1$】$\rho<1$ は $\sqrt2\delta<1-\delta$、すなわち $\delta<1/(1+\sqrt2)=\sqrt2-1$ と同値である。
+
+**Step 2（展開）.** 【主張：$(1-\delta)\norm{v_{T_{01}}}^{2}\le\norm{Av_{T_{01}}}\norm{Av}+\sum_{k\ge2}\abs{\langle Av_{T_{01}},Av_{T_{k}}\rangle}$】$v_{T_{01}}\in\Sigma_{2s}$ なので、制限等長性から $(1-\delta)\norm{v_{T_{01}}}^{2}\le\norm{Av_{T_{01}}}^{2}$ である。$v=v_{T_{01}}+\sum_{k\ge2}v_{T_{k}}$ から $Av_{T_{01}}=Av-\sum_{k\ge2}Av_{T_{k}}$ で、
+$$
+\norm{Av_{T_{01}}}^{2}=\langle Av_{T_{01}},Av\rangle-\sum_{k\ge2}\langle Av_{T_{01}},Av_{T_{k}}\rangle
+$$
+となる。第 1 項をコーシー–シュワルツの不等式で抑えればよい。
+
+**Step 3（各項の評価）.** 【主張：$\norm{Av_{T_{01}}}\le\sqrt{1+\delta}\norm{v_{T_{01}}}$、$\abs{\langle Av_{T_{01}},Av_{T_{k}}\rangle}\le\sqrt2\delta\norm{v_{T_{01}}}\norm{v_{T_{k}}}$（$k\ge2$）】前者は制限等長性である。後者は、$v_{T_{0}}$, $v_{T_{1}}$, $v_{T_{k}}$ がどれも $s$-スパースで台が互いに交わらないので、\ref{stat:rip-near-orthogonal}（$s+s=2s$）から
+$$
+\abs{\langle Av_{T_{01}},Av_{T_{k}}\rangle}\le\abs{\langle Av_{T_{0}},Av_{T_{k}}\rangle}+\abs{\langle Av_{T_{1}},Av_{T_{k}}\rangle}\le\delta(\norm{v_{T_{0}}}+\norm{v_{T_{1}}})\norm{v_{T_{k}}}
+$$
+であり、$\norm{v_{T_{0}}}+\norm{v_{T_{1}}}\le\sqrt2\sqrt{\norm{v_{T_{0}}}^{2}+\norm{v_{T_{1}}}^{2}}=\sqrt2\norm{v_{T_{01}}}$ による。
+
+**Step 4（1）.** 【主張：1 の不等式】Step 2・3 から $(1-\delta)\norm{v_{T_{01}}}^{2}\le\norm{v_{T_{01}}}\bigl(\sqrt{1+\delta}\norm{Av}+\sqrt2\delta\sum_{k\ge2}\norm{v_{T_{k}}}\bigr)$ である。$v_{T_{01}}=0$ なら 1 は自明で、そうでなければ $(1-\delta)\norm{v_{T_{01}}}$ で割り、\ref{stat:shelling} の $\sum_{k\ge2}\norm{v_{T_{k}}}\le\norm{v_{T_{0}^{c}}}_{1}/\sqrt s$ を使うと 1 を得る。
+
+**Step 5（2）.** 【主張：$\abs S\le s$ なら $\norm{v_{S}}_{1}\le\rho\norm{v_{S^{c}}}_{1}+\tau\norm{Av}_{2}$】\ref{stat:best-s-term-largest.1} の証明から、大きい $s$ 個を集めた $T_{0}$ について $\norm{v_{S}}_{1}\le\norm{v_{T_{0}}}_{1}$、したがって $\norm{v_{T_{0}^{c}}}_{1}\le\norm{v_{S^{c}}}_{1}$ である。コーシー–シュワルツの不等式 $\norm{v_{T_{0}}}_{1}\le\sqrt s\norm{v_{T_{0}}}_{2}\le\sqrt s\norm{v_{T_{01}}}_{2}$ と 1 から
+$$
+\norm{v_{S}}_{1}\le\sqrt s\norm{v_{T_{01}}}_{2}\le\rho\norm{v_{T_{0}^{c}}}_{1}+\sqrt s\beta\norm{Av}_{2}\le\rho\norm{v_{S^{c}}}_{1}+\tau\norm{Av}_{2}
+$$
+が成り立つ。$v\in\ker A$ なら最後の項が消えて安定な零空間性になり、\ref{stat:stable-nsp} の直感の注意から零空間性も成り立つので、\ref{stat:nsp-recovery} から正確な回復を得る。
+
+::: hypcheck
+- **$\delta_{2s}<\sqrt2-1$**：Step 1 で $\rho<1$ を得るのに使った。Step 2・3 の不等式自体は $\delta_{2s}<1$ なら成り立つ。
+- **$2s$ 次の制限等長性**：Step 2 で $v_{T_{01}}$（$2s$-スパース）に、Step 3 で台の交わらない二つの $s$-スパースなベクトルに使った。$s$ 次の定数 $\delta_{s}$ だけでは足りない。
+- **$T_{0}$ を大きい成分にとること**：Step 5 で、任意の $S$ への評価を $T_{0}$ への評価に帰着させるのに使った。
+:::
+:::
+
+## 頑健な回復 {#stat:sec-rp-robust}
+
+::: theorem 制限等長性による頑健な回復 {#stat:rip-robust-recovery keywords="Candes 2008: if delta_{2s} < sqrt 2 - 1, y = A x + e with |e|_2 <= eta, then every minimizer x# of |z|_1 subject to |A z - y|_2 <= eta satisfies |x# - x|_2 <= C_0 sigma_s(x)_1 / sqrt s + C_1 eta, C_0 = 2(1 + (sqrt 2 - 1) delta)/(1 - (sqrt 2 + 1) delta), C_1 = 4 sqrt(1 + delta)/(1 - (sqrt 2 + 1) delta); exact recovery of s-sparse vectors when eta = 0" index="頑健な回復|がんけんなかいふく, カンデスの定理（制限等長性）|かんですのていりせいげんとうちょうせい" refname="制限等長性による頑健な回復"}
+$2s\le N$、$\delta\defeq\delta_{2s}(A)<\sqrt2-1$ とする。$x\in\R^{N}$、$e\in\R^{m}$、$\norm e_{2}\le\eta$、$y\defeq Ax+e$ とし、$x^{\sharp}$ を 2 次制約つき基底追跡（$\norm{Az-y}_{2}\le\eta$ のもとで $\norm z_{1}$ を最小化）の任意の解とする。このとき
+$$
+\norm{x^{\sharp}-x}_{2}\le C_{0}\frac{\sigma_{s}(x)_{1}}{\sqrt s}+C_{1}\eta,\qquad C_{0}\defeq\frac{2(1+(\sqrt2-1)\delta)}{1-(\sqrt2+1)\delta},\quad C_{1}\defeq\frac{4\sqrt{1+\delta}}{1-(\sqrt2+1)\delta}
+$$
+が成り立つ。とくに $x\in\Sigma_{s}$、$\eta=0$ なら $x^{\sharp}=x$ である。
+:::
+
+::: intuition
+スパースなベクトルの長さをほぼ保つ行列で観測すれば、$\ell_{1}$ 最小化による復元の誤差は、「$x$ を $s$ 項で近似した誤差を $\sqrt s$ で割ったもの」と「雑音の大きさ」の定数倍に収まる。どちらも、どんな復元法でも避けられない量で、定数だけを除いて最良である。
+:::
+
+::: proof
+$h\defeq x^{\sharp}-x$ とおき、$T_{0}$ を **$x$** の絶対値の大きい $s$ 個の添字、$T_{1},T_{2},\dots$ を $h$ について $T_{0}^{c}$ を大きさの順に分けたブロック（\ref{stat:shelling}）、$T_{01}\defeq T_{0}\cup T_{1}$、$e_{0}\defeq\sigma_{s}(x)_{1}/\sqrt s$ とする。解は存在する（\ref{stat:basis-pursuit-lp.1}。$x$ が許容されるので制約集合は空でない）。
+
+**Step 1（錐の条件）.** 【主張：$\norm{h_{T_{0}^{c}}}_{1}\le\norm{h_{T_{0}}}_{1}+2\sigma_{s}(x)_{1}$】$\norm{Ax-y}_{2}=\norm e_{2}\le\eta$ なので $x$ は許容され、$\norm{x^{\sharp}}_{1}\le\norm x_{1}$ である。\ref{stat:stable-nsp-lemma} の証明の Step 1 を $z=x^{\sharp}$、$v=h$ に使うと、$\norm{h_{T_{0}^{c}}}_{1}\le\norm{x^{\sharp}}_{1}-\norm x_{1}+2\sigma_{s}(x)_{1}+\norm{h_{T_{0}}}_{1}$ で、最初の 2 項の和は $0$ 以下である。
+
+**Step 2（筒の条件）.** 【主張：$\norm{Ah}_{2}\le2\eta$】$\norm{Ah}\le\norm{Ax^{\sharp}-y}+\norm{y-Ax}\le\eta+\eta$ である。
+
+**Step 3（後ろのブロック）.** 【主張：$\sum_{k\ge2}\norm{h_{T_{k}}}_{2}\le\norm{h_{T_{01}}}_{2}+2e_{0}$】\ref{stat:shelling}、Step 1、コーシー–シュワルツの不等式 $\norm{h_{T_{0}}}_{1}\le\sqrt s\norm{h_{T_{0}}}_{2}$ から
+$$
+\sum_{k\ge2}\norm{h_{T_{k}}}_{2}\le\frac{\norm{h_{T_{0}^{c}}}_{1}}{\sqrt s}\le\frac{\norm{h_{T_{0}}}_{1}}{\sqrt s}+2e_{0}\le\norm{h_{T_{0}}}_{2}+2e_{0}\le\norm{h_{T_{01}}}_{2}+2e_{0}
+$$
+が成り立つ。
+
+**Step 4（前のブロック）.** 【主張：$\norm{h_{T_{01}}}_{2}\le\dfrac{2\beta\eta+2\rho e_{0}}{1-\rho}$（$\rho,\beta$ は \ref{stat:rip-implies-nsp} の定数）】\ref{stat:rip-implies-nsp} の証明の Step 2〜4 は、$T_{0}$ を何にとっても（$\abs{T_{0}}\le s$ で、$T_{1},T_{2},\dots$ が $T_{0}^{c}$ の大きさの順の分割なら）そのまま成り立つ。実際、$v=h$ に対して Step 2・3 から $(1-\delta)\norm{h_{T_{01}}}^{2}\le\norm{h_{T_{01}}}\bigl(\sqrt{1+\delta}\norm{Ah}+\sqrt2\delta\sum_{k\ge2}\norm{h_{T_{k}}}\bigr)$ で、$h_{T_{01}}\ne0$ なら $(1-\delta)\norm{h_{T_{01}}}$ で割って（$h_{T_{01}}=0$ なら自明に）
+$$
+\norm{h_{T_{01}}}_{2}\le\beta\norm{Ah}_{2}+\rho\sum_{k\ge2}\norm{h_{T_{k}}}_{2}
+$$
+を得る。Step 2・3 を代入すると $\norm{h_{T_{01}}}\le2\beta\eta+\rho\norm{h_{T_{01}}}+2\rho e_{0}$ で、$\rho<1$ なので移項して主張を得る。
+
+**Step 5（全体）.** 【主張：結論の不等式】$h=h_{T_{01}}+\sum_{k\ge2}h_{T_{k}}$ と Step 3・4 から
+$$
+\norm h_{2}\le\norm{h_{T_{01}}}_{2}+\sum_{k\ge2}\norm{h_{T_{k}}}_{2}\le2\norm{h_{T_{01}}}_{2}+2e_{0}\le\frac{4\beta\eta+4\rho e_{0}}{1-\rho}+2e_{0}=\frac{2(1+\rho)}{1-\rho}e_{0}+\frac{4\beta}{1-\rho}\eta
+$$
+である。$\rho=\frac{\sqrt2\delta}{1-\delta}$、$\beta=\frac{\sqrt{1+\delta}}{1-\delta}$ を代入すると、$\frac{2(1+\rho)}{1-\rho}=\frac{2(1-\delta+\sqrt2\delta)}{1-\delta-\sqrt2\delta}=C_{0}$、$\frac{4\beta}{1-\rho}=\frac{4\sqrt{1+\delta}}{1-\delta-\sqrt2\delta}=C_{1}$ である。最後の主張は、$\sigma_{s}(x)_{1}=0$、$\eta=0$ で右辺が $0$ になることによる。
+
+::: hypcheck
+- **$\delta_{2s}<\sqrt2-1$**：Step 4 で $1-\rho>0$ で割るのに使った。
+- **$x$ が許容されること（$\eta\ge\norm e_{2}$）**：Step 1 で $\norm{x^{\sharp}}_{1}\le\norm x_{1}$ を得るのに使った。
+- **最小点であること**：Step 1 でだけ使った。$\norm z_{1}\le\norm x_{1}$ と $\norm{Az-y}\le\eta$ をみたすどの $z$ も同じ評価をみたす。
+- **$T_{0}$ を $x$ の大きい成分にとること**：Step 1 で $\norm{x_{T_{0}^{c}}}_{1}=\sigma_{s}(x)_{1}$ にするのに使った。$T_{1}$ 以降は $h$ の大きさの順で、ここが \ref{stat:rip-implies-nsp} の 1（$T_{0}$ も $h$ の大きい成分）と異なる。
+:::
+:::
+
+::: example 定数の値
+$\delta=0.2$ なら $C_{0}=\frac{2(1+0.0828)}{1-0.4828}\approx4.19$、$C_{1}=\frac{4\sqrt{1.2}}{0.5172}\approx8.47$ である。$\delta\uparrow\sqrt2-1\approx0.4142$ では分母が $0$ に近づき、定数は発散する（python で計算して確かめた）。
+:::
+
+::: corollary $\ell_{1}$ と $\ell_{2}$ の評価 {#stat:rip-l1-l2 keywords="under delta_{2s} < sqrt 2 - 1, basis pursuit with exact data satisfies |x - x#|_1 <= C sigma_s(x)_1 and |x - x#|_2 <= C_0 sigma_s(x)_1 / sqrt s" index="インスタンス最適性（ℓ1）|いんすたんすさいてきせいえるわん"}
+$2s\le N$、$\delta_{2s}<\sqrt2-1$ とし、$x^{\sharp}$ を $y=Ax$ の基底追跡の解とする。このとき、$\rho$ を \ref{stat:rip-implies-nsp} のとおりとして、$\norm{x-x^{\sharp}}_{1}\le\frac{2(1+\rho)}{1-\rho}\sigma_{s}(x)_{1}$ かつ $\norm{x-x^{\sharp}}_{2}\le C_{0}\sigma_{s}(x)_{1}/\sqrt s$ である。
+:::
+
+::: proof
+前半は \ref{stat:rip-implies-nsp.2} の安定な零空間性と \ref{stat:bp-stability.1} から、後半は \ref{stat:rip-robust-recovery} で $e=0$、$\eta=0$ とした場合である。
+:::
+
+::: remark
+$\ell_{2}$ の誤差を $\sigma_{s}(x)_{2}$ で抑える評価 $\norm{x-x^{\sharp}}_{2}\le C\sigma_{s}(x)_{2}$ は、$m$ が $N$ に比例しない限りどんな線形な観測と復号の組でも成り立たないことが知られている（Cohen–Dahmen–DeVore 2009 の結果とされる。ここでは証明しない）。したがって、右辺が $\sigma_{s}(x)_{1}/\sqrt s$ という「混合ノルム」になっているのは本質的である。
+:::
+
+## 問題 {#stat:sec-rp-problems}
+
+::: problem {#stat:prob-rp-delta-one}
+$\delta_{1}(A)=\max_{j}\abs{\norm{a_{j}}_{2}^{2}-1}$ を示せ。
+:::
+
+::: solution
+\ref{stat:rip-basic.2} で $s=1$ とすると、$A_{\{j\}}^{\top}A_{\{j\}}-I$ は $1\times1$ 行列 $\norm{a_{j}}^{2}-1$ で、その作用素ノルムは絶対値である。よって $\delta_{1}=\max_{j}\abs{\norm{a_{j}}^{2}-1}$ である。
+:::
+
+::: problem {#stat:prob-rp-orthonormal-union}
+$m$ 次の直交行列 $U$ と単位行列を並べた $A=(I\ \ U)\in\R^{m\times2m}$ について、$\delta_{2}(A)=\max_{i,j}\abs{U_{ij}}$ を示せ。
+:::
+
+::: solution
+列は単位ベクトルなので、\ref{stat:rip-basic.2} から $\delta_{2}$ は 2 列の内積の絶対値の最大値である（本文の例）。$I$ の 2 列どうし、$U$ の 2 列どうしは直交し（$U^{\top}U=I$）、$e_{i}$ と $U$ の第 $j$ 列の内積は $U_{ij}$ である。よって $\delta_{2}=\max_{i,j}\abs{U_{ij}}$ である。$U$ の成分がすべて $\pm1/\sqrt m$（正規化したアダマール行列）なら $\delta_{2}=1/\sqrt m$ で、これは $\sum_{i}U_{ij}^{2}=1$ から可能な最小値である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{stat:rip-robust-recovery} は $A$ の分布やランダム性を何も使わず、$\delta_{2s}$ の値だけによる決定論的な主張である。条件 $\delta_{2s}<\sqrt2-1$ と定数 $C_{0}$, $C_{1}$ は E. J. Candès, The restricted isometry property and its implications for compressed sensing, *C. R. Math. Acad. Sci. Paris* 346 (2008), 589–592 による（書誌と要旨を検索で確認、2026-12-24。定数の形は証明を自分で追って確かめた）。制限等長性は E. J. Candès, T. Tao, Decoding by linear programming, *IEEE Trans. Inform. Theory* 51 (2005), 4203–4215 で導入され、雑音のある場合の安定性は E. J. Candès, J. Romberg, T. Tao, Stable signal recovery from incomplete and inaccurate measurements, *Comm. Pure Appl. Math.* 59 (2006), 1207–1223 で示された（いずれも書誌を検索で確認、2026-12-24。前者の終頁は未確認）。
+
+**変形と一般化.** 条件は改良が重ねられ、T. T. Cai, A. Zhang, Sparse representation of a polytope and recovery of sparse signals and low-rank matrices, *IEEE Trans. Inform. Theory* 60 (2014), 122–132 は $t\ge\frac43$ について $\delta_{ts}<\sqrt{(t-1)/t}$ で十分（$t=2$ で $\delta_{2s}<1/\sqrt2$）であり、この定数はそれ以上大きくできない（任意の $\varepsilon>0$ について $\delta_{ts}<\sqrt{(t-1)/t}+\varepsilon$ では十分でない例がある）ことを示した（書誌と主張は検索で確認した要旨による、2026-12-24。ここでは証明しない）。行列の版（低ランク行列の回復）でも同じ形の議論が成り立つ（\see{stat:page-phase-transition-matrix-completion}）。
+
+**高い視点から.** 制限等長性は「$\Sigma_{s}$ という低次元の集合の上での埋め込みの歪み」を測る量で、\see{prb:johnson-lindenstrauss} の、有限個の点を無限個の点（$\Sigma_{2s}$ の単位球面）に替えた版である。証明の核心は、誤差 $h$ が錐（Step 1）と筒（Step 2）の交わりに閉じ込められ、制限等長性がその交わりを小さな球に押し込むことにある。比喩で言えば、錐の条件は「$\ell_{1}$ 最小化は誤差を大きい成分の側にしか逃がさない」こと、筒の条件は「観測が誤差を見張っている」ことで、制限等長性は見張りが大きい成分を決して見逃さないことを保証する。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \ref[演習]{stat:sec-rp-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

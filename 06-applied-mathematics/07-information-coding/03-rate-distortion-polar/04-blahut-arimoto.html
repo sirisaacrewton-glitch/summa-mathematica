@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ブラフト–有本アルゴリズム | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/07-information-coding/03-rate-distortion-polar/04-blahut-arimoto.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ブラフト–有本アルゴリズム {#info:page-blahut-arimoto keywords="Blahut-Arimoto algorithm, alternating minimization, Lagrangian form min I(p;Q) + s E d, parametric representation of R(D) with slope -s, supporting line, F(Q, r) = I + s E d + D(q_Q || r), optimal Q_r(x-hat|x) proportional to r(x-hat) 2^{-s d(x, x-hat)}, convergence with rate D(q*||r_0)/k (Csiszar 1974), convergence of the iterates, capacity algorithm p_{k+1}(x) proportional to p_k(x) 2^{D(W(.|x)||q_k)}, C - I(p_k) <= log|X| / k"}
+
+レート歪み関数 $R(D)$ と通信路容量 $C$ は、どちらも相互情報量の最適化（凸関数の最小化と凹関数の最大化）として定義される。二元情報源やガウス情報源（\ref{info:page-rate-distortion-examples}）のように閉じた式が得られるのはまれで、一般には数値的に解く必要がある。1972 年にブラフトと有本が独立に与えた反復法は、最適化の変数を二組に分け、片方を固定して他方を最適化することを交互に繰り返す。どちらの段も最適解が式で書けるので、各反復は簡単な計算で済む。このページでは、レート歪み関数をラグランジュ乗数の形で特徴づけ（傾き $-s$ の支持直線）、反復が最適値に $O(1/k)$ の速さで収束し、反復の列そのものも最適解に収束することを証明する。通信路容量についての同じ型の反復法の収束も示す。
+
+## 記法と定義の確認 {#info:sec-ba-notation}
+
+::: notation
+- 対数の底は $2$。情報源 $p$（すべての $x$ で $p(x)>0$）、再生アルファベット $\hat{\mathcal X}$、\ref{info:distortion-measure} $d$、$d_{\max}$、試験通信路の全体 $\mathcal Q$、$q_{Q}$、$E_{Q}d$、\ref{info:rate-distortion-function} $R(D)$、$D_{\min}$ は \ref{info:page-rate-distortion-function} の約束に従う。
+- $\Delta(\hat{\mathcal X})$ は $\hat{\mathcal X}$ 上の分布の全体。分布 $r$ が**正**であるとは、すべての $\hat x$ で $r(\hat x)>0$ となることをいう。\ref{info:relative-entropy} $D(\cdot\Vert\cdot)$ は値 $+\infty$ もとりうる。
+- **選択公理**：使わない（有限次元の単体の上の連続関数と、区間の二分で取り出せる収束部分列だけを使う）。
+:::
+
+## ラグランジュ乗数による特徴づけ {#info:sec-ba-lagrangian}
+
+::: theorem レート歪み関数の支持直線 {#info:rate-distortion-lagrangian keywords="for s >= 0 let F*_s = min over Q of I(p;Q) + s E_Q d; (1) a minimizer Q* gives a point D_s = E_{Q*} d with R(D_s) = I(p;Q*), and R(D) >= R(D_s) - s (D - D_s) for all D (supporting line of slope -s); (2) conversely a point D_0 where D -> R(D) + s D is minimal gives minimizers" index="レート歪み関数のパラメータ表示|れーとゆがみかんすうのぱらめーたひょうじ, 支持直線（レート歪み関数）|しじちょくせん" refname="レート歪み関数の支持直線"}
+$s\ge0$ とし、$F_{s}^{*}\defeq\min_{Q\in\mathcal Q}\bigl(I(p;Q)+sE_{Q}d\bigr)$ とおく（連続関数の有界閉集合上の最小値なので存在する。\ref{info:mutual-information-convex-channel}）。
+1. $Q^{*}$ が最小を与えるなら、$D_{s}\defeq E_{Q^{*}}d$ について $R(D_{s})=I(p;Q^{*})$ であり、すべての $D\ge D_{\min}$ で $R(D)\ge R(D_{s})-s(D-D_{s})$ である。
+2. 逆に、$D_{0}\ge D_{\min}$ がすべての $D\ge D_{\min}$ で $R(D)+sD\ge R(D_{0})+sD_{0}$ をみたすなら、$R(D_{0})$ を与える試験通信路（$E_{Q_{0}}d\le D_{0}$、$I(p;Q_{0})=R(D_{0})$）はどれも $F_{s}^{*}$ を与え、$E_{Q_{0}}d=D_{0}$（$s>0$ のとき）である。
+:::
+
+::: intuition
+レート歪み曲線に、傾き $-s$ の直線を下から押し当てると、接点が一つの「最もよい点」になる。その接点は、「情報量」と「$s$ 倍の歪み」の和を最小にする試験通信路で実現される。$s$ を $0$ から $\infty$ まで動かすと、接点は曲線をなぞる。
+:::
+
+::: proof
+**Step 1（1：接点は曲線上にある）.** 【主張：$R(D_{s})=I(p;Q^{*})$】$Q^{*}$ は $E_{Q}d\le D_{s}$ の範囲で実行可能なので $R(D_{s})\le I(p;Q^{*})$ である。逆に $E_{Q}d\le D_{s}$ なる任意の $Q$ について、最小性から $I(p;Q)\ge I(p;Q^{*})+s(D_{s}-E_{Q}d)\ge I(p;Q^{*})$ なので、$R(D_{s})\ge I(p;Q^{*})$ である。
+
+**Step 2（1：支持直線）.** $D\ge D_{\min}$ とし、$R(D)$ を与える $Q$ をとる。最小性から $R(D)+sD\ge I(p;Q)+sE_{Q}d\ge F_{s}^{*}=R(D_{s})+sD_{s}$ である。
+
+**Step 3（2）.** 任意の $Q$ について、$D'\defeq E_{Q}d\ge D_{\min}$ とすると、$I(p;Q)+sD'\ge R(D')+sD'\ge R(D_{0})+sD_{0}=I(p;Q_{0})+sD_{0}\ge I(p;Q_{0})+sE_{Q_{0}}d$ である。よって $Q_{0}$ は最小を与える。$Q=Q_{0}$ とすると中の不等号はすべて等号になるので、$s>0$ なら $E_{Q_{0}}d=D_{0}$ である。
+:::
+
+::: remark
+凸関数は内部の各点で片側微分係数をもつ（\ref{calc:convex-properties.2}）ので、$D_{\min}<D_{0}<D_{\max}$ なら $s\defeq-R'_{+}(D_{0})$ とすると、$R$ の単調性から $s\ge0$ で、傾きの単調性（\ref{calc:convex-properties.1}）から \ref{info:rate-distortion-lagrangian.2} の条件がみたされる。こうして、曲線の内部のすべての点が、ある $s$ の最小化問題の解として得られる。例えば二元情報源（\ref{info:binary-source-rd}）では $R'(D)=-\log\frac{1-D}D$ なので、傾き $-s$ の点は $D_{s}=\frac1{1+2^{s}}$ である。
+:::
+
+## 交互最小化 {#info:sec-ba-alternating}
+
+::: lemma 二つの部分問題 {#info:ba-two-steps keywords="F(Q, r) = sum p Q [log(Q/r) + s d]; (a) F(Q, r) = I(p;Q) + s E_Q d + D(q_Q || r), minimized over r at r = q_Q; (b) F(Q, r) = G(r) + sum_x p(x) D(Q(.|x) || Q_r(.|x)) with Q_r proportional to r 2^{-s d} and G(r) = - sum p(x) log Z_r(x), minimized over Q at Q_r; (c) min F = F*_s = min G" index="ブラフト–有本アルゴリズムの部分問題|ぶらふとありもとあるごりずむのぶぶんもんだい" refname="交互最小化の二つの部分問題"}
+$s\ge0$ を固定し、$Q\in\mathcal Q$、$r\in\Delta(\hat{\mathcal X})$ について
+$$
+F(Q,r)\defeq\sum_{x,\hat x}p(x)Q(\hat x\mid x)\Bigl(\log\frac{Q(\hat x\mid x)}{r(\hat x)}+sd(x,\hat x)\Bigr)\in[0,\infty]
+$$
+と定める（$Q(\hat x\mid x)=0$ の項は $0$、$Q(\hat x\mid x)>0=r(\hat x)$ の項は $+\infty$）。また $Z_{r}(x)\defeq\sum_{\hat x}r(\hat x)2^{-sd(x,\hat x)}$、$Q_{r}(\hat x\mid x)\defeq r(\hat x)2^{-sd(x,\hat x)}/Z_{r}(x)$、$G(r)\defeq-\sum_{x}p(x)\log Z_{r}(x)$ とおく（$Z_{r}(x)\ge2^{-sd_{\max}}>0$）。
+1. $F(Q,r)=I(p;Q)+sE_{Q}d+D(q_{Q}\Vert r)$。特に $\min_{r}F(Q,r)=I(p;Q)+sE_{Q}d$ で、最小は $r=q_{Q}$ でとられる。
+2. $F(Q,r)=G(r)+\sum_{x}p(x)D\bigl(Q(\cdot\mid x)\Vert Q_{r}(\cdot\mid x)\bigr)$。特に $\min_{Q}F(Q,r)=G(r)$ で、最小は $Q=Q_{r}$ でとられる。
+3. $\min_{Q,r}F(Q,r)=F_{s}^{*}=\min_{r}G(r)$。
+:::
+
+::: proof
+**Step 1（1）.** $q_{Q}(\hat x)=0$ なら、すべての $x$ で $Q(\hat x\mid x)=0$（$p(x)>0$）なので、その $\hat x$ の項はない。残りの項で $\log\frac{Q}{r}=\log\frac{Q}{q_{Q}}+\log\frac{q_{Q}}{r}$ と分けると、第 1 の部分の和は $I(p;Q)$（\ref{info:mutual-information-nonnegative.1}）、第 2 の部分の和は、先に $x$ について足して $\sum_{\hat x}q_{Q}(\hat x)\log\frac{q_{Q}(\hat x)}{r(\hat x)}=D(q_{Q}\Vert r)$ である（どちらかが $+\infty$ になる場合も、同じ項が $+\infty$ である）。\ref{info:gibbs-inequality} から $D(q_{Q}\Vert r)\ge0$ で、等号は $r=q_{Q}$ のときに限る。
+
+**Step 2（2）.** $Q(\hat x\mid x)>0$ の項で $\log\frac{Q}{r}+sd=\log\frac{Q}{r2^{-sd}}=\log\frac{Q(\hat x\mid x)}{Q_{r}(\hat x\mid x)}-\log Z_{r}(x)$ である（$r(\hat x)=0$ なら両辺 $+\infty$）。$\hat x$ について $Q(\hat x\mid x)$ を掛けて足すと $D(Q(\cdot\mid x)\Vert Q_{r}(\cdot\mid x))-\log Z_{r}(x)$ で、$p(x)$ を掛けて足すと主張の等式を得る。最小については再び \ref{info:gibbs-inequality} による。
+
+**Step 3（3）.** 1 から $\min_{Q,r}F=\min_{Q}(I(p;Q)+sE_{Q}d)=F_{s}^{*}$、2 から $\min_{Q,r}F=\min_{r}G(r)$ である。$G$ は $\Delta(\hat{\mathcal X})$ 上連続（$Z_{r}$ は $r$ の 1 次式で正）なので、最小値は存在する。
+:::
+
+::: definition ブラフト–有本アルゴリズム（レート歪み関数） {#info:blahut-arimoto-rd keywords="start from a positive r_0 (e.g. uniform); Q_{k+1} = Q_{r_k}; r_{k+1} = q_{Q_{k+1}}, i.e. r_{k+1}(x-hat) = r_k(x-hat) sum_x p(x) 2^{-s d(x,x-hat)} / Z_{r_k}(x); outputs D^(k) = E_{Q_{k+1}} d and R^(k) = I(p;Q_{k+1})" index="ブラフト–有本アルゴリズム|ぶらふとありもとあるごりずむ, ブラウト–アリモト算法|ぶらうとありもとさんぽう" refname="ブラフト–有本アルゴリズム（レート歪み関数）"}
+$s\ge0$ と正の分布 $r_{0}\in\Delta(\hat{\mathcal X})$ を与え、$k=0,1,2,\dots$ について
+$$
+Q_{k+1}\defeq Q_{r_{k}},\qquad r_{k+1}(\hat x)\defeq q_{Q_{k+1}}(\hat x)=r_{k}(\hat x)\sum_{x}\frac{p(x)2^{-sd(x,\hat x)}}{Z_{r_{k}}(x)}
+$$
+と定める。$D^{(k)}\defeq E_{Q_{k+1}}d$、$R^{(k)}\defeq I(p;Q_{k+1})$ を第 $k$ 段の出力とする。
+:::
+
+::: intuition
+再生記号の使用頻度 $r$ を仮に決め、それに合わせて「歪みの小さい記号ほど指数的に選びやすい」試験通信路を作る。その通信路の実際の使用頻度で $r$ を更新する。これを繰り返す。
+:::
+
+## 収束の証明 {#info:sec-ba-convergence}
+
+::: theorem ブラフト–有本アルゴリズムの収束 {#info:blahut-arimoto-convergence keywords="G(r_k) is nonincreasing and 0 <= G(r_k) - F*_s <= D(q*||r_0)/(k+1) <= log|X-hat|/(k+1) for uniform r_0, q* the output distribution of any minimizer; r_k converges to some r-bar such that Q_{r-bar} is a minimizer with output r-bar; D^(k) -> D_s and R^(k) -> R(D_s)" index="ブラフト–有本アルゴリズムの収束|ぶらふとありもとあるごりずむのしゅうそく" refname="ブラフト–有本アルゴリズムの収束"}
+\ref{info:blahut-arimoto-rd} の記号で、$Q^{*}$ を $F_{s}^{*}$ を与える任意の試験通信路、$q^{*}\defeq q_{Q^{*}}$ とする。
+1. $r_{k}$ はすべて正で、$G(r_{k})$ は単調非増加、$G(r_{k})\ge F_{s}^{*}$ である。また $I(p;Q_{k+1})+sE_{Q_{k+1}}d\le G(r_{k})$ である。
+2. $0\le G(r_{k})-F_{s}^{*}\le\dfrac{D(q^{*}\Vert r_{0})}{k+1}$ である。$r_{0}$ が一様分布なら右辺は $\dfrac{\log\abs{\hat{\mathcal X}}}{k+1}$ 以下である。
+3. $r_{k}$ はある $\bar r$ に収束し、$Q_{\bar r}$ は $F_{s}^{*}$ を与え、その出力分布は $\bar r$ である。$Q_{k+1}\to Q_{\bar r}$ で、$D^{(k)}\to D_{s}\defeq E_{Q_{\bar r}}d$、$R^{(k)}\to R(D_{s})$ である。
+:::
+
+::: intuition
+反復ごとに目的関数の値は下がり、最適値との差は、$k$ 回の反復で「最初の推測と最適な使用頻度の隔たり $D(q^{*}\Vert r_{0})$」の $k$ 分の 1 以下になる。反復の列は振動せず、一つの最適解に落ち着く。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：正値性と単調性】$r_{k}$ が正なら $Q_{r_{k}}$ のすべての成分は正で、$r_{k+1}(\hat x)=\sum_{x}p(x)Q_{k+1}(\hat x\mid x)>0$ なので、帰納法ですべての $r_{k}$ は正である。\ref{info:ba-two-steps} の 2 と 1 を交互に使うと
+$$
+G(r_{k+1})\le F(Q_{k+1},r_{k+1})=\min_{r}F(Q_{k+1},r)\le F(Q_{k+1},r_{k})=G(r_{k})
+$$
+である。真ん中の値は $I(p;Q_{k+1})+sE_{Q_{k+1}}d$ に等しい。\ref{info:ba-two-steps} の 3 から $G(r)\ge F_{s}^{*}$ である。
+
+**Step 2（鍵となる不等式）.** 【主張：$G(r_{k})-F_{s}^{*}\le D(q^{*}\Vert r_{k})-D(q^{*}\Vert r_{k+1})$】\ref{info:ba-two-steps} の 1 から $F(Q^{*},r_{k})=F_{s}^{*}+D(q^{*}\Vert r_{k})$、2 から $F(Q^{*},r_{k})=G(r_{k})+\sum_{x}p(x)D(Q^{*}(\cdot\mid x)\Vert Q_{k+1}(\cdot\mid x))$ である（$r_{k}$ は正なのでどちらも有限）。各 $\hat x$ について \ref{info:log-sum-inequality} を $a_{x}\defeq p(x)Q^{*}(\hat x\mid x)$、$b_{x}\defeq p(x)Q_{k+1}(\hat x\mid x)>0$ に使うと、$\sum_{x}a_{x}=q^{*}(\hat x)$、$\sum_{x}b_{x}=r_{k+1}(\hat x)$ なので
+$$
+\sum_{x}p(x)D\bigl(Q^{*}(\cdot\mid x)\Vert Q_{k+1}(\cdot\mid x)\bigr)=\sum_{\hat x}\sum_{x}a_{x}\log\frac{a_{x}}{b_{x}}\ge D(q^{*}\Vert r_{k+1})
+$$
+である。二つの等式から $G(r_{k})-F_{s}^{*}=D(q^{*}\Vert r_{k})-\sum_{x}p(x)D(\cdots)\le D(q^{*}\Vert r_{k})-D(q^{*}\Vert r_{k+1})$ を得る。
+
+**Step 3（2）.** Step 2 を $j=0,\dots,k$ について足すと、右辺は打ち消し合って $D(q^{*}\Vert r_{0})-D(q^{*}\Vert r_{k+1})\le D(q^{*}\Vert r_{0})$ になる。1 の単調性から左辺は $(k+1)(G(r_{k})-F_{s}^{*})$ 以上である。$r_{0}$ が一様なら $D(q^{*}\Vert r_{0})=\log\abs{\hat{\mathcal X}}-H(q^{*})\le\log\abs{\hat{\mathcal X}}$ である（\ref{info:entropy-bounds}）。
+
+**Step 4（3：極限点は最適）.** 【主張：$r_{k}$ の極限点 $\bar r$ では $Q_{\bar r}$ が最適で、出力分布は $\bar r$】$\Delta(\hat{\mathcal X})$ は有界閉集合なので、収束する部分列 $r_{k_{j}}\to\bar r$ がある。$G$ は連続なので、2 から $G(\bar r)=F_{s}^{*}$ である。\ref{info:ba-two-steps} の 1 と 2 から $F_{s}^{*}\le F(Q_{\bar r},q_{Q_{\bar r}})\le F(Q_{\bar r},\bar r)=G(\bar r)=F_{s}^{*}$ で、すべて等号である。よって $D(q_{Q_{\bar r}}\Vert\bar r)=0$、つまり $q_{Q_{\bar r}}=\bar r$ で、$I(p;Q_{\bar r})+sE_{Q_{\bar r}}d=F_{s}^{*}$ である。
+
+**Step 5（3：列全体の収束）.** 【主張：$r_{k}\to\bar r$】Step 2 を $Q^{*}\defeq Q_{\bar r}$、$q^{*}=\bar r$ に使うと、$G(r_{k})-F_{s}^{*}\ge0$ から $D(\bar r\Vert r_{k})$ は単調非増加である。$r\mapsto D(\bar r\Vert r)=\sum_{\bar r(\hat x)>0}\bar r(\hat x)\log\frac{\bar r(\hat x)}{r(\hat x)}$ は、$\bar r(\hat x)>0$ となる座標が正の範囲で連続なので、$D(\bar r\Vert r_{k_{j}})\to D(\bar r\Vert\bar r)=0$ であり、単調性から $D(\bar r\Vert r_{k})\to0$ となる。$(r_{k})$ の別の極限点 $r'$ をとると、$\bar r(\hat x)>0=r'(\hat x)$ となる座標があれば、その部分列で $D(\bar r\Vert r_{k})\to\infty$ となって矛盾するので、同じ連続性から $D(\bar r\Vert r')=0$、つまり $r'=\bar r$ である（\ref{info:gibbs-inequality}）。有界な列のどの部分列も $\bar r$ に収束する部分列をもつので、$r_{k}\to\bar r$ である。
+
+**Step 6（3：出力の収束）.** $r\mapsto Q_{r}$ は連続なので $Q_{k+1}=Q_{r_{k}}\to Q_{\bar r}$ である。$E_{Q}d$ と $I(p;Q)$ は $Q$ の連続関数（\ref{info:mutual-information-convex-channel}）なので $D^{(k)}\to D_{s}$、$R^{(k)}\to I(p;Q_{\bar r})$ で、\ref{info:rate-distortion-lagrangian.1} から $I(p;Q_{\bar r})=R(D_{s})$ である。
+
+::: hypcheck
+- **$r_{0}$ が正**：Step 2 で $D(q^{*}\Vert r_{k})$ が有限であることに使った。$r_{0}(\hat x)=0$ なら、反復はずっと $\hat x$ を使わず、$\hat x$ を使う最適解には近づけない。
+- **最適解の存在**：2 の評価では、任意の最小点 $Q^{*}$ を比較に使えばよく、一意性は要らない。$R$ が傾き $-s$ の線分を含む場合、最小点は一意でないが、3 の $\bar r$ はそのうちの一つになる。
+- **歪みの有界性**：$Z_{r}(x)\ge2^{-sd_{\max}}>0$ に使い、$G$ の連続性（Step 4）を保証した。
+:::
+:::
+
+::: example 数値例
+$p(1)=0.2$ の二元情報源とハミング歪み、$s=4$、$r_{0}$ を一様分布として反復すると、$(D^{(k)},R^{(k)})$ は $k=1$ で $(0.0489,0.4439)$、$k=5$ で $(0.0587,0.3998)$、$k=50$ で $(0.0588,0.3992)$ となった（python で計算）。極限は $D_{s}=\frac1{17}\approx0.0588$、$R=h(0.2)-h(\tfrac1{17})\approx0.3992$ で、\ref{info:binary-source-rd} と前の注意の $D_{s}=\frac1{1+2^{s}}$ に一致する。一方 $s=2$ では $D_{s}=\frac15=p$ で、曲線の端（$R=0$）に当たり、収束は遅く、$k=500$ でも $R^{(k)}\approx0.0011$ が残る。
+:::
+
+## 通信路容量の計算 {#info:sec-ba-capacity}
+
+::: lemma 逆向きの分布による下界 {#info:mutual-information-backward-bound keywords="for any backward kernel Phi(x|y) positive where p(x)W(y|x) > 0: I(p;W) >= J(p, Phi) = sum p(x) W(y|x) log(Phi(x|y)/p(x)), with equality for the posterior distribution" index="相互情報量の変分表示|そうごじょうほうりょうのへんぶんひょうじ" refname="逆向きの分布による下界"}
+$W$ を $\mathcal X$ から $\mathcal Y$ への\ref{info:dmc}、$p\in\Delta(\mathcal X)$ とする。各 $y$ について $\Phi(\cdot\mid y)$ が $\mathcal X$ 上の分布で、$p(x)W(y\mid x)>0$ なら $\Phi(x\mid y)>0$ であるとき、
+$$
+I(p;W)\ge J(p,\Phi)\defeq\sum_{x,y}p(x)W(y\mid x)\log\frac{\Phi(x\mid y)}{p(x)}
+$$
+で、$\Phi$ が事後分布 $\Phi(x\mid y)=\frac{p(x)W(y\mid x)}{q_{p}(y)}$（$q_{p}(y)>0$ の $y$）のとき等号が成り立つ。
+:::
+
+::: proof
+事後分布を $\pi(x\mid y)$ と書くと、$p(x)W(y\mid x)>0$ の項で $\log\frac{W(y\mid x)}{q_{p}(y)}=\log\frac{\pi(x\mid y)}{p(x)}$ なので $I(p;W)=\sum p(x)W(y\mid x)\log\frac{\pi(x\mid y)}{p(x)}$ である。差をとると $I(p;W)-J(p,\Phi)=\sum_{y}q_{p}(y)\sum_{x}\pi(x\mid y)\log\frac{\pi(x\mid y)}{\Phi(x\mid y)}=\sum_{y}q_{p}(y)D(\pi(\cdot\mid y)\Vert\Phi(\cdot\mid y))\ge0$ である（\ref{info:gibbs-inequality}）。
+:::
+
+::: theorem 容量の反復計算の収束 {#info:blahut-arimoto-capacity keywords="Arimoto-Blahut algorithm for channel capacity: p_{k+1}(x) = p_k(x) 2^{c_k(x)} / Z_k with c_k(x) = D(W(.|x) || q_{p_k}); I(p_k;W) <= log Z_k <= I(p_{k+1};W) <= C and C - I(p_{k+1};W) <= D(p*||p_0)/(k+1) <= log|X|/(k+1)" index="有本–ブラフトアルゴリズム（容量）|ありもとぶらふとあるごりずむ" refname="容量の反復計算の収束"}
+$W$ を $\mathcal X$ から $\mathcal Y$ への離散無記憶通信路とし、どの $y$ もある $x$ について $W(y\mid x)>0$ をみたすとする。正の $p_{0}\in\Delta(\mathcal X)$ から始めて、$q_{k}\defeq q_{p_{k}}$、$c_{k}(x)\defeq D(W(\cdot\mid x)\Vert q_{k})$、$Z_{k}\defeq\sum_{x}p_{k}(x)2^{c_{k}(x)}$、
+$$
+p_{k+1}(x)\defeq\frac{p_{k}(x)2^{c_{k}(x)}}{Z_{k}}
+$$
+と定める。$p^{*}$ を容量を達成する入力分布とすると、すべての $k$ で次が成り立つ。
+1. $I(p_{k};W)\le\log Z_{k}\le I(p_{k+1};W)\le C(W)$。
+2. $C(W)-I(p_{k+1};W)\le\dfrac{D(p^{*}\Vert p_{0})}{k+1}$。$p_{0}$ が一様分布なら右辺は $\dfrac{\log\abs{\mathcal X}}{k+1}$ 以下である。
+:::
+
+::: intuition
+入力記号 $x$ の使用頻度を、その記号が作る出力の分布が平均の出力分布からどれだけ離れているか（$c_{k}(x)$）に応じて指数的に増やす。よく区別される記号ほど多く使う。容量の判定条件（\tref{info:capacity-sufficient-condition}）の「使う記号の $D$ はみな等しい」状態に向かって、相互情報量は単調に増え、$O(1/k)$ の速さで容量に近づく。
+:::
+
+::: proof
+**Step 1（正値性）.** $p_{k}$ が正なら、どの $y$ も $q_{k}(y)>0$ なので $c_{k}(x)$ は有限で、$p_{k+1}$ も正である。帰納法ですべての $p_{k}$ は正である。
+
+**Step 2（$I(p_{k};W)\le\log Z_{k}$）.** \ref{info:capacity-sufficient-condition.1} を $p=p_{k}$、$q=q_{k}$ に使うと $\sum_{x}p_{k}(x)c_{k}(x)=I(p_{k};W)$ である。$t\mapsto2^{t}$ は凸なので、イェンセンの不等式（\ref{calc:convex-properties.4}）から $2^{I(p_{k};W)}\le\sum_{x}p_{k}(x)2^{c_{k}(x)}=Z_{k}$ である。
+
+**Step 3（$\log Z_{k}\le I(p_{k+1};W)$）.** 【主張：$J(p_{k+1},\pi_{k})=\log Z_{k}$、$\pi_{k}$ は $p_{k}$ の事後分布】$\pi_{k}(x\mid y)\defeq\frac{p_{k}(x)W(y\mid x)}{q_{k}(y)}$ は、$W(y\mid x)>0$ なら正なので、\ref{info:mutual-information-backward-bound} の仮定をみたす。$\sum_{y}W(y\mid x)\log\pi_{k}(x\mid y)=\log p_{k}(x)+c_{k}(x)$ なので
+$$
+J(p_{k+1},\pi_{k})=\sum_{x}p_{k+1}(x)\bigl(\log p_{k}(x)+c_{k}(x)-\log p_{k+1}(x)\bigr)=\sum_{x}p_{k+1}(x)\log Z_{k}=\log Z_{k}
+$$
+である。\ref{info:mutual-information-backward-bound} から $I(p_{k+1};W)\ge\log Z_{k}$ で、$I(p_{k+1};W)\le C(W)$ は容量の定義による。
+
+**Step 4（鍵となる不等式）.** 【主張：$C-\log Z_{k}\le D(p^{*}\Vert p_{k})-D(p^{*}\Vert p_{k+1})$】更新式から $\sum_{x}p^{*}(x)\log\frac{p_{k+1}(x)}{p_{k}(x)}=\sum_{x}p^{*}(x)c_{k}(x)-\log Z_{k}$ で、左辺は $D(p^{*}\Vert p_{k})-D(p^{*}\Vert p_{k+1})$ に等しい（$p_{k}$、$p_{k+1}$ は正なので両方とも有限）。\ref{info:capacity-sufficient-condition.1} を $p=p^{*}$、$q=q_{k}$ に使うと $\sum_{x}p^{*}(x)c_{k}(x)=C+D(q_{p^{*}}\Vert q_{k})\ge C$ である。
+
+**Step 5（2）.** 1 から $I(p_{j};W)$ は単調非減少で、$j\le k$ なら $\log Z_{j}\le I(p_{j+1};W)\le I(p_{k+1};W)$ である。Step 4 を $j=0,\dots,k$ について足すと $(k+1)(C-I(p_{k+1};W))\le\sum_{j=0}^{k}(C-\log Z_{j})\le D(p^{*}\Vert p_{0})$ である。一様な $p_{0}$ では $D(p^{*}\Vert p_{0})=\log\abs{\mathcal X}-H(p^{*})\le\log\abs{\mathcal X}$ である。
+
+::: hypcheck
+- **どの出力も到達しうること**：Step 1 で $q_{k}>0$ に、Step 4 で \ref{info:capacity-sufficient-condition.1} の仮定（$q$ が正）に使った。到達しない出力は $\mathcal Y$ から除けばよいので、本質的でない。
+- **$p_{0}$ が正**：Step 4 で $D(p^{*}\Vert p_{k})$ が有限であることに使った。
+:::
+:::
+
+::: remark
+反復の途中で、\ref{info:capacity-sufficient-condition.2} から $C\le\max_{x}c_{k}(x)$ が成り立つので、$I(p_{k+1};W)\le C\le\max_{x}c_{k}(x)$ という上下からの挟み込みが得られ、反復を止める基準に使える。\ref{info:prob-cc-z-channel} の Z 通信路（$C=\log_{2}\frac54\approx0.32193$）で一様な $p_{0}$ から始めると、$I(p_{1};W)\approx0.31747$、$I(p_{2};W)\approx0.32011$、$I(p_{5};W)\approx0.32181$、$I(p_{30};W)\approx0.32193$ となり、$p_{k}$ は最適な入力 $(\frac35,\frac25)$ に近づいた（python で計算）。
+:::
+
+## 問題 {#info:sec-ba-problems}
+
+::: problem {#info:prob-ba-one-step}
+$p=(\frac12,\frac12)$ の二元情報源、ハミング歪み、$s=2$、$r_{0}=(\frac12,\frac12)$ とする。$Q_{1}$ と $r_{1}$ を求めよ。また、この $s$ の最適な歪み $D_{s}$ を求めよ。
+:::
+
+::: solution
+$Z_{r_{0}}(x)=\frac12(1+2^{-2})=\frac58$ で、$Q_{1}(\hat x\mid x)=\frac{\frac12\cdot2^{-2d(x,\hat x)}}{5/8}$、つまり $\hat x=x$ で $\frac45$、$\hat x\neq x$ で $\frac15$ である。対称性から $r_{1}=(\frac12,\frac12)=r_{0}$ で、反復はここで止まる。$Q_{1}$ の歪みは $\frac15$ で、前の注意の $D_{s}=\frac1{1+2^{2}}=\frac15$ と一致し、$R(\frac15)=1-h(\frac15)\approx0.278$ である。
+:::
+
+::: problem {#info:prob-ba-bsc-fixed-point}
+\ref{info:bsc}で $p_{0}$ を一様分布とすると、容量の反復は 1 回目から動かないことを示せ。
+:::
+
+::: solution
+$p_{0}$ が一様なら $q_{0}$ も一様で、$c_{0}(0)=c_{0}(1)=D((1-\varepsilon,\varepsilon)\Vert(\frac12,\frac12))=1-h(\varepsilon)$ である。よって $p_{1}=p_{0}$ で、$I(p_{0};W)=1-h(\varepsilon)=C$（\ref{info:capacity-sufficient-condition.3} の条件がみたされている）。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 収束の証明（Step 2 の不等式）は、相対エントロピーの非負性と対数和不等式だけを使い、目的関数の微分や凸解析の一般論を使わない。$s$ を固定した問題を解くので、歪みの上限 $D$ を指定したいときは、$s$ について二分法で探すことになる（$D_{s}$ は $s$ について単調非増加である。ここでは証明しない）。
+
+**歴史（典拠）.** 容量の反復法は S. Arimoto, An algorithm for computing the capacity of arbitrary discrete memoryless channels, IEEE Trans. Inform. Theory 18 (1972), 14–20 と R. Blahut, Computation of channel capacity and rate-distortion functions, 同誌 18 (1972), 460–473 が独立に与え、レート歪み関数の反復法は後者による（書誌は zbMATH の記録 Zbl 0227.94011、Zbl 0247.94017 と検索結果で確認済み。通信路容量のページの補足を参照）。レート歪み関数の反復が最適値に収束することの厳密な証明は I. Csiszár, On the computation of rate-distortion functions, IEEE Trans. Inform. Theory 20 (1974), 122–124 によるとされる（書誌と、この帰属を述べる文献の要旨を 2026-12-24 に検索で確認した。原論文は見ていない）。このページの証明は、交互最小化の一般的な型に沿って自分で組み立てたもので、原論文の議論と同じとは限らない。
+
+**変形と一般化（ここでは証明しない）.** 同じ交互最小化の型（二つの凸集合の間の相対エントロピーの交互の最小化）は、チサールとトゥスナーディの一般的な枠組みに入り、混合分布の推定の EM アルゴリズムとも同じ構造をもつ。
+
+**高い視点から：交互の射影.** 反復の二段は、それぞれ相対エントロピーの意味での「射影」である。$r$ を固定した $Q$ の最適化は、指数型の族への射影、$Q$ を固定した $r$ の最適化は、周辺分布をとる射影である。比喩で言えば、二枚の鏡の間で像を交互に映していくと、像は鏡どうしが最も近づく場所に落ち着く。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \see[演習]{info:sec-ba-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>熱方程式の差分法 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/06-finite-differences/02-heat.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 熱方程式の差分法 {#num:page-fd-heat keywords="finite difference schemes for the heat equation u_t = u_xx on (0,1) with Dirichlet conditions, theta-scheme, explicit (forward Euler) scheme, implicit (backward Euler) scheme, Crank-Nicolson scheme, mesh ratio lambda = k/h^2, local truncation error O(|theta - 1/2| k + k^2 + h^2), stability in the maximum norm under (1 - theta) lambda <= 1/2, explicit scheme stable iff lambda <= 1/2, exponential growth of the highest mode for lambda > 1/2, convergence in the maximum norm, discrete L^2 norm, amplification factors (1 - 4(1-theta) lambda s)/(1 + 4 theta lambda s), unconditional L^2 stability for theta >= 1/2, second order convergence of Crank-Nicolson"}
+
+この節では、区間の上の熱方程式を、空間の 2 階導関数を 2 階差分で、時間の導関数を前進・後退・中点の差分で置き換えて解く。時間の扱い方で、陽解法・陰解法・クランク–ニコルソン法の三つが一つの族（θ 法）にまとまる。前ページ（\ref{num:page-fd-poisson}）と同じく、打ち切り誤差と安定性から収束を導くが、時間方向に何歩も進む問題では、安定性は「歩を重ねても解が増幅されない」という条件になる。陽解法はこの条件のために時間刻みを空間刻みの 2 乗程度に制限されること（$\lambda=k/h^{2}\le\frac12$）と、その制限が本当に必要であることを証明する。
+
+## 記法と定義の確認 {#num:sec-ht-notation}
+
+::: notation
+- 連続の問題は $u_{t}=u_{xx}$（$0<x<1$、$0<t\le T$）、$u(0,t)=u(1,t)=0$、$u(x,0)=u_{0}(x)$ である。級数による古典解の構成は \ref{pde:sep-heat-dirichlet}、最大値原理と一意性は \ref{pde:heat-weak-maximum}・\ref{pde:heat-cylinder-uniqueness} にある。
+- $N\ge2$、$h\defeq1/N$、$x_{j}\defeq jh$、時間刻み $k>0$、$t_{n}\defeq nk$、**格子比** $\lambda\defeq k/h^{2}$ とする。格子点での値を $U_{j}^{n}$ と書き、$U^{n}\defeq(U_{1}^{n},\dots,U_{N-1}^{n})$ とする。境界の値は $U_{0}^{n}=U_{N}^{n}=0$ とする。
+- 2 階差分の商 $\delta^{2}V_{j}\defeq\frac{V_{j+1}-2V_{j}+V_{j-1}}{h^{2}}$（$1\le j\le N-1$、$V_{0}=V_{N}=0$）、$A\defeq\operatorname{tridiag}(-1,2,-1)$（$(N-1)$ 次）とすると、$\delta^{2}V=-h^{-2}AV$ である。
+- ノルムは $\norm V_{\infty}\defeq\max_{j}\abs{V_{j}}$ と、**離散 $L^{2}$ ノルム** $\norm V_{2,h}\defeq\bigl(h\sum_{j=1}^{N-1}\abs{V_{j}}^{2}\bigr)^{1/2}$ を使う。$\norm V_{2,h}\le\norm V_{\infty}$ である（$h(N-1)<1$ から）。
+- 1 次元の差分行列の固有値（\ref{num:fem1d-spectrum}）、1 次元の 2 階差分の誤差の評価（\ref{num:fd-poisson-truncation} の Step 1）、テイラーの定理（\ref{calc:taylor-lagrange}）を使う。
+- 体系は $\ZFC$。**選択公理**：このページでは使わない。
+:::
+
+## θ 法と打ち切り誤差 {#num:sec-ht-schemes}
+
+::: definition θ 法 {#num:fd-theta-scheme keywords="theta-scheme (U^{n+1} - U^n)/k = theta delta^2 U^{n+1} + (1 - theta) delta^2 U^n for the heat equation; theta = 0 explicit scheme, theta = 1 implicit (backward Euler) scheme, theta = 1/2 Crank-Nicolson scheme; matrix form (I + theta lambda A) U^{n+1} = (I - (1 - theta) lambda A) U^n; local truncation error" index="θ 法|しーたほう, 陽解法|ようかいほう, 陰解法|いんかいほう, クランク–ニコルソン法|くらんくにこるそんほう, 格子比|こうしひ" refname="θ 法"}
+$\theta\in[0,1]$ とする。
+1. 漸化式
+$$
+\frac{U_{j}^{n+1}-U_{j}^{n}}{k}=\theta\,\delta^{2}U_{j}^{n+1}+(1-\theta)\,\delta^{2}U_{j}^{n}\qquad(1\le j\le N-1)
+$$
+で $U^{0}\defeq(u_{0}(x_{j}))_{j}$ から $U^{1},U^{2},\dots$ を定める方法を **θ 法**という。行列で書くと $(I+\theta\lambda A)U^{n+1}=(I-(1-\theta)\lambda A)U^{n}$ である。$\theta=0$ を**陽解法**、$\theta=1$ を**陰解法**、$\theta=\frac12$ を**クランク–ニコルソン法**という。
+2. 解 $u$ の格子点での値 $u_{j}^{n}\defeq u(x_{j},t_{n})$ を代入したときの残り
+$$
+\tau_{j}^{n}\defeq\frac{u_{j}^{n+1}-u_{j}^{n}}{k}-\theta\,\delta^{2}u_{j}^{n+1}-(1-\theta)\,\delta^{2}u_{j}^{n}
+$$
+を θ 法の**局所打ち切り誤差**という。
+:::
+
+::: intuition
+陽解法は今の時刻の値から次の時刻の値を直接計算する。陰解法は次の時刻の空間差分を使うので、各歩で 3 重対角の連立 1 次方程式を解く。クランク–ニコルソン法は二つの時刻の空間差分の平均をとり、時間について台形則のように振る舞う。
+:::
+
+::: lemma θ 法の打ち切り誤差 {#num:fd-theta-truncation keywords="if u_tt, u_ttt, u_xxtt, u_xxxx are continuous on the closed rectangle, then |tau| <= |theta - 1/2| k M_tt + k^2 (M_ttt/24 + M_xxtt/8) + (h^2/12) M_xxxx; explicit and implicit schemes are of order (1, 2), Crank-Nicolson of order (2, 2)" index="θ 法の打ち切り誤差|しーたほうのうちきりごさ" refname="θ 法の打ち切り誤差"}
+解 $u$ の偏導関数 $u_{tt}$、$u_{ttt}$、$u_{xxtt}$、$u_{xxxx}$ が $[0,1]\times[0,T]$ で連続とし、それぞれの絶対値の最大を $M_{tt}$、$M_{ttt}$、$M_{xxtt}$、$M_{xxxx}$ とする。$t_{n+1}\le T$ となる $n$ と $1\le j\le N-1$ について
+$$
+\abs{\tau_{j}^{n}}\le\Bigl\lvert\theta-\frac12\Bigr\rvert kM_{tt}+k^{2}\Bigl(\frac{M_{ttt}}{24}+\frac{M_{xxtt}}8\Bigr)+\frac{h^{2}}{12}M_{xxxx}
+$$
+である。とくに陽解法と陰解法の打ち切り誤差は $O(k+h^{2})$、クランク–ニコルソン法の打ち切り誤差は $O(k^{2}+h^{2})$ である。
+:::
+
+::: intuition
+真の解を θ 法に代入したときの残りは、空間方向では $h^{2}$、時間方向では一般に $k$ の大きさである。クランク–ニコルソン法では、二つの時刻の平均をとることで時間方向の 1 次の誤差が打ち消され、$k^{2}$ になる。
+:::
+
+::: proof
+$x=x_{j}$ を固定し、$m\defeq t_{n}+\frac k2$ とする。偏導関数はすべて点 $(x_{j},\cdot)$ でとる。
+
+**Step 1（時間の差分）.** 【主張：$\abs{\frac{u_{j}^{n+1}-u_{j}^{n}}k-u_{t}(m)}\le\frac{k^{2}}{24}M_{ttt}$。】 $t\mapsto u(x_{j},t)$ に \ref{calc:taylor-lagrange} を $n=2$ で $m$ のまわりに使うと、$u(m\pm\frac k2)=u(m)\pm\frac k2u_{t}(m)+\frac{k^{2}}8u_{tt}(m)\pm\frac{k^{3}}{48}u_{ttt}(\xi_{\pm})$ である。引いて $k$ で割ると、$u_{t}(m)$ との差は $\frac{k^{2}}{48}(u_{ttt}(\xi_{+})+u_{ttt}(\xi_{-}))$ である。
+
+**Step 2（空間の差分）.** 【主張：$\abs{\delta^{2}u_{j}^{l}-u_{xx}(t_{l})}\le\frac{h^{2}}{12}M_{xxxx}$（$l=n,n+1$）。】 \ref{num:fd-poisson-truncation} の Step 1 を $\varphi(s)\defeq u(x_{j}+s,t_{l})$ に使えばよい。
+
+**Step 3（時間の重みつき平均）.** 【主張：$\abs{\theta u_{xx}(t_{n+1})+(1-\theta)u_{xx}(t_{n})-u_{t}(m)-(\theta-\frac12)ku_{tt}(m)}\le\frac{k^{2}}8M_{xxtt}$。】 方程式から $u_{xx}=u_{t}$ なので $\partial_{t}u_{xx}=u_{tt}$ である。$t\mapsto u_{xx}(x_{j},t)$ に \ref{calc:taylor-lagrange} を $n=1$ で使うと、$u_{xx}(m\pm\frac k2)=u_{xx}(m)\pm\frac k2u_{tt}(m)+\frac{k^{2}}8u_{xxtt}(\eta_{\pm})$ である。重み $\theta$ と $1-\theta$ で平均すると、$u_{xx}(m)=u_{t}(m)$、1 次の項は $(\theta-(1-\theta))\frac k2u_{tt}(m)=(\theta-\frac12)ku_{tt}(m)$、剰余は絶対値 $\frac{k^{2}}8M_{xxtt}$ 以下である。
+
+**Step 4（合わせる）.** 【主張：補題の評価。】 $\tau_{j}^{n}$ を、Step 1 の差、Step 2 の差の $\theta$ と $1-\theta$ の重みつき和、Step 3 の差、そして $-(\theta-\frac12)ku_{tt}(m)$ の和に分けて三角不等式を使えばよい（$\abs{u_{tt}}\le M_{tt}$）。
+
+::: hypcheck
+- **偏導関数の連続性**：各 Step のテイラーの定理に使った。
+- **$u$ が熱方程式を満たすこと**：Step 3 で $u_{xx}=u_{t}$ と $\partial_{t}u_{xx}=u_{tt}$ に使った。打ち切り誤差は「方程式の解を代入したときの残り」であり、方程式を使わないと小さくならない。
+- **$\theta=\frac12$**：Step 4 で 1 次の項 $(\theta-\frac12)ku_{tt}$ が消えるのはこのときだけである。
+:::
+:::
+
+## 最大値ノルムでの安定性と収束 {#num:sec-ht-maximum}
+
+::: theorem θ 法の最大値ノルムでの安定性 {#num:fd-theta-max-stability keywords="if (1 - theta) lambda <= 1/2, the theta-scheme with source term, (U^{n+1} - U^n)/k = theta delta^2 U^{n+1} + (1 - theta) delta^2 U^n + F^n, is uniquely solvable and satisfies ||U^{n+1}||_infty <= ||U^n||_infty + k ||F^n||_infty; in particular the explicit scheme is stable for lambda <= 1/2, the implicit scheme for every lambda, Crank-Nicolson for lambda <= 1" index="最大値ノルムでの安定性|さいだいちのるむでのあんていせい" refname="θ 法の最大値ノルムでの安定性"}
+$(1-\theta)\lambda\le\frac12$ とする。任意の $U^{n}$ と $F^{n}\in\R^{N-1}$ について、
+$$
+\frac{U_{j}^{n+1}-U_{j}^{n}}{k}=\theta\,\delta^{2}U_{j}^{n+1}+(1-\theta)\,\delta^{2}U_{j}^{n}+F_{j}^{n}\qquad(1\le j\le N-1)
+$$
+を満たす $U^{n+1}$ はちょうど一つ存在し、$\norm{U^{n+1}}_{\infty}\le\norm{U^{n}}_{\infty}+k\norm{F^{n}}_{\infty}$ を満たす。とくに陽解法は $\lambda\le\frac12$ で、陰解法はすべての $\lambda$ で、クランク–ニコルソン法は $\lambda\le1$ で、$\norm{U^{n+1}}_{\infty}\le\norm{U^{n}}_{\infty}$ を満たす。
+:::
+
+::: intuition
+条件のもとでは、次の時刻の各点の値は、今の時刻の近くの値と次の時刻の隣の値の、正の重みの平均（に右辺を足したもの）になる。正の重みの平均は最大値を超えないので、解の最大値は歩を重ねても増えない。連続の熱方程式の最大値原理の離散版である。
+:::
+
+::: proof
+**Step 1（点ごとの式）.** 【主張：方程式は $(1+2\theta\lambda)U_{j}^{n+1}=\theta\lambda(U_{j-1}^{n+1}+U_{j+1}^{n+1})+(1-2(1-\theta)\lambda)U_{j}^{n}+(1-\theta)\lambda(U_{j-1}^{n}+U_{j+1}^{n})+kF_{j}^{n}$ と同値。】 両辺に $k$ を掛け、$k\delta^{2}V_{j}=\lambda(V_{j+1}-2V_{j}+V_{j-1})$ を使って $U_{j}^{n+1}$ の項を左辺に集めればよい。
+
+**Step 2（評価）.** 【主張：方程式を満たす $U^{n+1}$ は $\norm{U^{n+1}}_{\infty}\le\norm{U^{n}}_{\infty}+k\norm{F^{n}}_{\infty}$ を満たす。】 $\mu\defeq\norm{U^{n+1}}_{\infty}$ が $\abs{U_{j}^{n+1}}$ でとられる $j$ をとる（$1\le j\le N-1$。境界の値は $0$ なので、隣の値の絶対値も $\mu$ 以下である）。仮定から $1-2(1-\theta)\lambda\ge0$ なので、Step 1 の右辺の係数はすべて $0$ 以上で、絶対値をとると
+$$
+(1+2\theta\lambda)\mu\le2\theta\lambda\mu+\bigl(1-2(1-\theta)\lambda+2(1-\theta)\lambda\bigr)\norm{U^{n}}_{\infty}+k\norm{F^{n}}_{\infty}
+$$
+となる。$2\theta\lambda\mu$ を移項すれば主張を得る。
+
+**Step 3（一意可解性）.** 【主張：$U^{n+1}$ はちょうど一つ存在する。】 方程式は $U^{n+1}$ についての $N-1$ 本の線形方程式で、係数行列は $I+\theta\lambda A$ である。$U^{n}=0$、$F^{n}=0$ のとき、Step 2 から解は $0$ しかない。正方行列の核が $\{0\}$ なので可逆である。
+
+**Step 4（三つの方法）.** $\theta=0,1,\frac12$ で条件 $(1-\theta)\lambda\le\frac12$ はそれぞれ $\lambda\le\frac12$、常に成立、$\lambda\le1$ である。
+
+::: hypcheck
+- **$(1-\theta)\lambda\le\frac12$**：Step 2 で $U_{j}^{n}$ の係数 $1-2(1-\theta)\lambda$ が $0$ 以上であることに使った。これが負になると、正の重みの平均という構造が崩れる。陽解法ではこの条件が必要であることを \ref{num:fd-explicit-instability} で示す。
+- **ディリクレ条件 $U_{0}=U_{N}=0$**：Step 2 で、隣の値が境界の値でも絶対値が $\mu$ 以下であることに使った。境界の値が $0$ でないときは、評価の右辺に境界の値の最大が加わる。
+:::
+:::
+
+::: theorem 陽解法の不安定性 {#num:fd-explicit-instability keywords="for the explicit scheme with fixed lambda > 1/2 the highest mode w_j = sin((N-1) pi j h) = (-1)^{j+1} sin(j pi h) is multiplied by 1 - 4 lambda cos^2(pi h/2) <= -1 - eta at each step, so sup_{nk <= T} ||G^n||_infty >= (1 + eta)^{floor(T/k)} -> infinity as h -> 0" index="陽解法の不安定性|ようかいほうのふあんていせい" refname="陽解法の不安定性"}
+陽解法の 1 歩の行列を $G\defeq I-\lambda A$ とし、$\lambda>\frac12$ を固定する。$\eta\defeq\frac{4\lambda-2}2$ とすると、$\cos^{2}\frac{\pi h}2\ge\frac{2+\eta}{4\lambda}$ を満たすすべての $h$ について、初期値 $U_{j}^{0}\defeq\sin((N-1)\pi jh)=(-1)^{j+1}\sin(j\pi h)$ の陽解法の解は
+$$
+\norm{U^{n}}_{\infty}\ge(1+\eta)^{n}\norm{U^{0}}_{\infty}
+$$
+を満たす。とくに $\max_{nk\le T}\norm{G^{n}}_{\infty}\ge(1+\eta)^{\lfloor T/(\lambda h^{2})\rfloor}$ は、$h\to0$ で無限大に発散する。
+:::
+
+::: intuition
+格子幅でいちばん細かく振動する成分（隣どうしで符号が交互に変わる成分）は、陽解法の 1 歩で $1-4\lambda$ 倍程度される。$\lambda>\frac12$ ではこの倍率の絶対値が 1 を超え、歩数は $h^{-2}$ に比例して増えるので、丸め誤差程度の小さな振動でも、格子を細かくするほど爆発的に増幅される。
+:::
+
+::: proof
+**Step 1（いちばん細かい固有ベクトル）.** 【主張：$GU^{0}=\gamma U^{0}$、$\gamma\defeq1-4\lambda\cos^{2}\frac{\pi h}2$。】 \ref{num:fem1d-spectrum.1} から、$U^{0}=w^{(N-1)}$ は $\frac1hA$ の固有値 $\frac4h\sin^{2}\frac{(N-1)\pi h}2=\frac4h\cos^{2}\frac{\pi h}2$ の固有ベクトルなので、$A$ の固有値 $4\cos^{2}\frac{\pi h}2$ の固有ベクトルである。よって $GU^{0}=(1-4\lambda\cos^{2}\frac{\pi h}2)U^{0}$ である。また $\sin((N-1)\pi jh)=\sin(j\pi-j\pi h)=(-1)^{j+1}\sin(j\pi h)$ である。
+
+**Step 2（増幅）.** 【主張：$\abs\gamma\ge1+\eta$。】 $h$ についての仮定から $4\lambda\cos^{2}\frac{\pi h}2\ge2+\eta$ なので、$\gamma\le-1-\eta$ である。
+
+**Step 3（結論）.** $U^{n}=G^{n}U^{0}=\gamma^{n}U^{0}$ なので $\norm{U^{n}}_{\infty}=\abs\gamma^{n}\norm{U^{0}}_{\infty}\ge(1+\eta)^{n}\norm{U^{0}}_{\infty}$ である。$U^{0}\ne0$（$U_{1}^{0}=\sin(\pi h)>0$）なので、$\norm{G^{n}}_{\infty}\ge(1+\eta)^{n}$ である。$\cos^{2}\frac{\pi h}2\to1>\frac{2+\eta}{4\lambda}$（$4\lambda=2+2\eta$）なので仮定は十分小さい $h$ で成り立ち、$n=\lfloor T/k\rfloor=\lfloor T/(\lambda h^{2})\rfloor\to\infty$ である。
+
+::: hypcheck
+- **$\lambda>\frac12$ を固定すること**：Step 2 で、$h$ によらない $\eta>0$ をとるのに使った。$\lambda$ を $h$ とともに $\frac12$ に近づければ、増幅は抑えられうる。
+- **最大値ノルム**：本質的でない。Step 3 の議論はどのノルムでも同じで、とくに離散 $L^{2}$ ノルムでも不安定である（\ref{num:fd-theta-l2-stability} と比べよ）。
+:::
+:::
+
+::: example 陽解法の増幅率の数値 {#num:fd-explicit-growth-example keywords="lambda = 0.51, T = 0.1: the highest mode is amplified by about 8.3 (N = 20), 8.3e4 (N = 40), 8.9e20 (N = 80)" index="陽解法の増幅の数値例|ようかいほうのぞうふくのすうちれい"}
+$\lambda=0.51$、$T=0.1$ とする。$t=T$ までの歩数と、いちばん細かい成分の増幅率 $\abs\gamma^{n}$ は、$N=20$ で 78 歩・約 $8.3$ 倍、$N=40$ で 313 歩・約 $8.3\times10^{4}$ 倍、$N=80$ で 1254 歩・約 $8.9\times10^{20}$ 倍である（歩数は $nk\le T$ を満たす最大の $n=\lfloor T/k\rfloor$。python で計算した）。一方 $\lambda=0.5$ では $\abs\gamma\le1$ で、増幅は起こらない。$\lambda$ をわずかに変えただけで、格子を細かくしたときの振る舞いが一変する。
+:::
+
+::: theorem θ 法の最大値ノルムでの収束 {#num:fd-theta-max-convergence keywords="if (1 - theta) lambda <= 1/2 and u is smooth, then max_{t_n <= T} ||u^n - U^n||_infty <= T max |tau|; explicit (lambda <= 1/2) and implicit schemes converge with O(k + h^2), Crank-Nicolson with lambda <= 1 with O(k^2 + h^2)" index="θ 法の収束|しーたほうのしゅうそく" refname="θ 法の最大値ノルムでの収束"}
+$(1-\theta)\lambda\le\frac12$ とし、解 $u$ が \ref{num:fd-theta-truncation} の仮定を満たすとする。$\tau_{\max}\defeq\max_{t_{n+1}\le T,\,j}\abs{\tau_{j}^{n}}$ とすると、$t_{n}\le T$ のすべての $n$ で
+$$
+\max_{j}\abs{u_{j}^{n}-U_{j}^{n}}\le t_{n}\tau_{\max}
+$$
+である。とくに陽解法（$\lambda\le\frac12$）と陰解法の誤差は $O(k+h^{2})$、クランク–ニコルソン法（$\lambda\le1$）の誤差は $O(k^{2}+h^{2})$ である。
+:::
+
+::: intuition
+1 歩ごとに打ち切り誤差の $k$ 倍の新しい誤差が加わり、安定性からそれまでの誤差は増えないので、時刻 $t_{n}$ までの誤差は打ち切り誤差の $t_{n}$ 倍以下にとどまる。
+:::
+
+::: proof
+誤差 $e_{j}^{n}\defeq u_{j}^{n}-U_{j}^{n}$ は、$e^{0}=0$、境界で $0$ であり、$\tau_{j}^{n}$ の定義から θ 法の漸化式から引き算して
+$$
+\frac{e_{j}^{n+1}-e_{j}^{n}}{k}=\theta\,\delta^{2}e_{j}^{n+1}+(1-\theta)\,\delta^{2}e_{j}^{n}+\tau_{j}^{n}
+$$
+を満たす。\ref{num:fd-theta-max-stability} を $F^{n}=\tau^{n}$ で使うと $\norm{e^{n+1}}_{\infty}\le\norm{e^{n}}_{\infty}+k\tau_{\max}$ で、帰納法から $\norm{e^{n}}_{\infty}\le nk\tau_{\max}=t_{n}\tau_{\max}$ である。誤差の次数は \ref{num:fd-theta-truncation} から従う。
+:::
+
+## 離散 $L^{2}$ ノルムでの安定性 {#num:sec-ht-l2}
+
+::: theorem θ 法の離散 L² 安定性 {#num:fd-theta-l2-stability keywords="the one-step matrix G = (I + theta lambda A)^{-1}(I - (1 - theta) lambda A) is symmetric with eigenvalues g_j = (1 - 4(1 - theta) lambda s_j)/(1 + 4 theta lambda s_j), s_j = sin^2(j pi h/2); ||G||_{2,h} = max |g_j|; for theta >= 1/2 the scheme is unconditionally stable, ||G^n|| <= 1; for theta < 1/2 it is stable uniformly in h iff (1 - 2 theta) lambda <= 1/2" index="離散 L² 安定性|りさんえるにあんていせい, 増幅率|ぞうふくりつ" refname="θ 法の離散 L² 安定性"}
+θ 法の 1 歩の行列を $G\defeq(I+\theta\lambda A)^{-1}(I-(1-\theta)\lambda A)$ とし、$s_{j}\defeq\sin^{2}\frac{j\pi h}2$ とする。
+1. $G$ は対称行列で、固有ベクトル $w^{(j)}=(\sin(j\pi ih))_{i}$ と固有値
+$$
+g_{j}=\frac{1-4(1-\theta)\lambda s_{j}}{1+4\theta\lambda s_{j}}\qquad(1\le j\le N-1)
+$$
+をもち、離散 $L^{2}$ ノルムに関する作用素ノルムは $\norm G=\max_{j}\abs{g_{j}}$ である。
+2. $\theta\ge\frac12$ なら、すべての $\lambda>0$ で $\norm{G^{n}}\le1$ である。
+3. $\theta<\frac12$ なら、$(1-2\theta)\lambda\le\frac12$ のとき $\norm{G^{n}}\le1$ であり、$(1-2\theta)\lambda>\frac12$ なら $\sup_{nk\le T}\norm{G^{n}}\to\infty$（$h\to0$）である。
+:::
+
+::: intuition
+離散の正弦波は θ 法の 1 歩で一定の倍率（増幅率）を掛けられるだけで、互いに混ざらない。倍率の絶対値がすべて 1 以下なら、離散 $L^{2}$ ノルムは増えない。クランク–ニコルソン法と陰解法ではどんな時間刻みでも倍率は $-1$ と $1$ の間にあり、時間刻みを空間刻みに合わせて小さくする必要がない。
+:::
+
+::: proof
+**Step 1（固有ベクトル）.** 【主張：1 の前半。】 \ref{num:fem1d-spectrum.1} から $Aw^{(j)}=4s_{j}w^{(j)}$ で、$w^{(j)}$ は互いに直交する基底である（\ref{num:fd-laplacian-eigen} の Step 1 と同じ理由）。$I+\theta\lambda A$ の固有値 $1+4\theta\lambda s_{j}$ は正なので可逆で、$(I+\theta\lambda A)^{-1}w^{(j)}=(1+4\theta\lambda s_{j})^{-1}w^{(j)}$ である。よって $Gw^{(j)}=g_{j}w^{(j)}$ である。$G$ は直交基底 $w^{(j)}$ で実対角行列になるので対称である。
+
+**Step 2（作用素ノルム）.** 【主張：$\norm G=\max\abs{g_{j}}$。】 離散 $L^{2}$ ノルムは $\R^{N-1}$ の標準のノルムの $\sqrt h$ 倍なので、作用素ノルムは 2 ノルムに等しい。$V=\sum c_{j}w^{(j)}$ と展開すると、直交性から $\norm{GV}^{2}=\sum\abs{g_{j}c_{j}}^{2}\norm{w^{(j)}}^{2}\le\max\abs{g_{j}}^{2}\norm V^{2}$ で、$V=w^{(j)}$ で等号が成り立つ。
+
+**Step 3（増幅率の範囲）.** 【主張：$g_{j}\le1$ であり、$g_{j}\ge-1$ は $2(1-2\theta)\lambda s_{j}\le1$ と同値。】 $s_{j}\ge0$ から分子 $\le$ 分母で $g_{j}\le1$ である。分母は正なので、$g_{j}\ge-1$ は $1-4(1-\theta)\lambda s_{j}\ge-1-4\theta\lambda s_{j}$、すなわち $4(1-2\theta)\lambda s_{j}\le2$ と同値である。
+
+**Step 4（2 と 3 の前半）.** $\theta\ge\frac12$ なら $1-2\theta\le0$ で Step 3 の条件は常に成り立つ。$\theta<\frac12$ で $(1-2\theta)\lambda\le\frac12$ なら、$s_{j}<1$ から条件が成り立つ。どちらの場合も $\abs{g_{j}}\le1$ で、$\norm{G^{n}}\le\norm G^{n}\le1$ である。
+
+**Step 5（3 の後半）.** 【主張：$(1-2\theta)\lambda>\frac12$ なら発散。】 $s_{N-1}=\cos^{2}\frac{\pi h}2\to1$ なので、十分小さい $h$ で $2(1-2\theta)\lambda s_{N-1}\ge1+\eta'$（$\eta'>0$ は $h$ によらない）となる。このとき $-1-g_{N-1}=\frac{4(1-2\theta)\lambda s_{N-1}-2}{1+4\theta\lambda s_{N-1}}\ge\frac{2\eta'}{1+4\theta\lambda}$ なので、$\abs{g_{N-1}}\ge1+\eta''$（$\eta''\defeq\frac{2\eta'}{1+4\theta\lambda}$）である。$G^{n}w^{(N-1)}=g_{N-1}^{n}w^{(N-1)}$ から $\norm{G^{n}}\ge(1+\eta'')^{n}$ で、$n=\lfloor T/(\lambda h^{2})\rfloor\to\infty$ である。
+
+::: hypcheck
+- **ディリクレ条件と一様な格子**：Step 1 で、$A$ の固有ベクトルが離散の正弦波になることに使った。
+- **$\theta\ge\frac12$**：Step 4 で、増幅率が $-1$ を下回らないことに使った。$\theta<\frac12$ では高い周波数の成分が $-1$ より小さい倍率で振動しながら増幅されうる。
+- **離散 $L^{2}$ ノルム**：Step 2 で $G$ の対称性から作用素ノルムがスペクトル半径に等しいことに使った。最大値ノルムではこの議論は使えず、\ref{num:fd-theta-max-stability} ではクランク–ニコルソン法について十分条件 $\lambda\le1$ だけを示した。
+:::
+:::
+
+::: corollary クランク–ニコルソン法の無条件収束 {#num:fd-crank-nicolson-convergence keywords="for theta >= 1/2 and every lambda, max_n ||u^n - U^n||_{2,h} <= t_n tau_max; Crank-Nicolson converges with O(k^2 + h^2) in the discrete L^2 norm without any restriction on k/h^2, e.g. k = h" index="クランク–ニコルソン法の収束|くらんくにこるそんほうのしゅうそく" refname="クランク–ニコルソン法の無条件収束"}
+$\theta\ge\frac12$ とし、$u$ が \ref{num:fd-theta-truncation} の仮定を満たすとすると、格子比 $\lambda$ によらず $\norm{u^{n}-U^{n}}_{2,h}\le t_{n}\tau_{\max}$ である。とくにクランク–ニコルソン法は、$k$ と $h$ の関係に制限をおかずに $O(k^{2}+h^{2})$ で収束する。
+:::
+
+::: intuition
+クランク–ニコルソン法と陰解法は離散 $L^{2}$ ノルムで無条件に安定なので、時間刻みと空間刻みを同じ程度にとっても収束し、クランク–ニコルソン法の誤差は $k^{2}+h^{2}$ の大きさである。
+:::
+
+::: proof
+\ref{num:fd-theta-max-convergence} の証明と同じく誤差は $(I+\theta\lambda A)e^{n+1}=(I-(1-\theta)\lambda A)e^{n}+k\tau^{n}$ を満たすので、$e^{n+1}=Ge^{n}+k(I+\theta\lambda A)^{-1}\tau^{n}$ である。$(I+\theta\lambda A)^{-1}$ は固有値 $(1+4\theta\lambda s_{j})^{-1}\in(0,1]$ の対称行列なのでノルムは 1 以下であり、\ref{num:fd-theta-l2-stability.2} と合わせて $\norm{e^{n+1}}_{2,h}\le\norm{e^{n}}_{2,h}+k\norm{\tau^{n}}_{2,h}\le\norm{e^{n}}_{2,h}+k\tau_{\max}$ である（$\norm\cdot_{2,h}\le\norm\cdot_{\infty}$）。帰納法から主張を得る。
+:::
+
+::: example クランク–ニコルソン法の数値例 {#num:fd-crank-nicolson-example keywords="u = e^{-pi^2 t} sin(pi x), k = h, T = 1: the relative maximal error of Crank-Nicolson is about 0.57, 0.17, 0.044, 0.011 for N = 10, 20, 40, 80, decreasing like h^2" index="クランク–ニコルソン法の数値例|くらんくにこるそんほうのすうちれい"}
+$u(x,t)=e^{-\pi^{2}t}\sin(\pi x)$ を、クランク–ニコルソン法で $k=h$（$\lambda=N$）として $T=1$ まで計算する。$t=1$ での最大誤差を $e^{-\pi^{2}}$ で割った相対誤差は、$N=10,20,40,80$ でおよそ $0.57$、$0.17$、$0.044$、$0.011$ で、$N$ を 2 倍にするごとにほぼ $\frac14$ になる（python で計算した）。同じ $\lambda$ で陽解法を使うと、\ref{num:fd-explicit-instability} のとおり発散する。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 最大値ノルムでの議論（\ref{num:fd-theta-max-stability}）では固有値を使わず、離散 $L^{2}$ ノルムでの議論（\ref{num:fd-theta-l2-stability}）では最大値原理を使わない。前者は係数が変数に依存する方程式 $u_{t}=(a(x)u_{x})_{x}$ にもほぼそのまま拡張でき、後者は定数係数と単純な境界条件に強く依存する。逆に、離散 $L^{2}$ での安定性は条件が緩く（クランク–ニコルソン法では無条件）、最大値ノルムでの「1 歩ごとに増えない」性質は条件が厳しい。
+
+**変形と一般化.** 増幅率 $g_{j}$ は、熱方程式の厳密な減衰率 $e^{-j^{2}\pi^{2}k}$ を近似している。クランク–ニコルソン法の $g_{j}=\frac{1-2\lambda s_{j}}{1+2\lambda s_{j}}$ は、$\lambda$ が大きいと高い周波数で $-1$ に近く、細かい振動がほとんど減衰せずに符号を変えながら残る。陰解法の $g_{j}=\frac1{1+4\lambda s_{j}}$ は高い周波数を強く減衰させる。これは常微分方程式の数値解法で、台形則と陰的オイラー法がともに A 安定（\ref{num:implicit-a-stable}）でありながら、非常に速く減衰する成分の扱いが異なることと同じ現象で、θ 法は空間を離散化した連立常微分方程式 $V'=-h^{-2}AV$ に台形則（$\theta=\frac12$）や陰的オイラー法（$\theta=1$）を使ったものとみることができる。2 次元・3 次元でも、5 点差分（\ref{num:fd-discrete-laplacian}）と組み合わせれば同じ議論が成り立ち、陽解法の条件は $d$ 次元で $\lambda\le\frac1{2d}$ になる。
+
+**高い視点から.** 陽解法の条件 $k\le\frac{h^{2}}2$ は、熱方程式の硬さの現れである。空間を細かくすると、離散化した連立常微分方程式の固有値は $-4/h^{2}$ 程度まで広がり、陽的な方法は最も速く減衰する成分に合わせて時間刻みを選ばなければならない。物理的には、熱は格子幅 $h$ を時間 $h^{2}$ 程度で拡散するので、陽解法の 1 歩で情報が隣の格子点までしか届かないことと、拡散の時間尺度が釣り合っている。
+:::
+
+## 問題 {#num:sec-ht-problems}
+
+::: problem {#num:prob-ht-explicit-exact}
+陽解法で $\lambda=\frac16$ とすると、打ち切り誤差の主要項が打ち消され、$\tau=O(k^{2}+h^{4})$ となることを示せ（$u$ は十分滑らかとする）。
+:::
+
+::: solution
+$u_{t}=u_{xx}$ から $u_{tt}=u_{xxxx}$ である。テイラー展開で $\frac{u(t+k)-u(t)}k=u_{t}+\frac k2u_{tt}+O(k^{2})$、$\delta^{2}u=u_{xx}+\frac{h^{2}}{12}u_{xxxx}+O(h^{4})$ なので（\ref{num:fd-poisson-truncation} の Step 1 で次の項まで展開する）、$\tau=\frac k2u_{tt}-\frac{h^{2}}{12}u_{xxxx}+O(k^{2}+h^{4})=\bigl(\frac{\lambda}{2}-\frac1{12}\bigr)h^{2}u_{xxxx}+O(k^{2}+h^{4})$ である。$\lambda=\frac16$ で括弧が $0$ になる。$k=\frac{h^{2}}6$ なので $\tau=O(h^{4})$ である。
+:::
+
+::: problem {#num:prob-ht-cn-damping}
+クランク–ニコルソン法で $\lambda=\frac1h$（$k=h$）とする。いちばん細かい成分の増幅率 $g_{N-1}$ が $h\to0$ で $-1$ に近づくことを示し、$t=1$ までにこの成分が何倍になるかの極限を求めよ。
+:::
+
+::: solution
+$s_{N-1}=\cos^{2}\frac{\pi h}2=1-\frac{\pi^{2}h^{2}}4+O(h^{4})$ なので、$2\lambda s_{N-1}=\frac2h(1+O(h^{2}))$ である。$g_{N-1}=\frac{1-2\lambda s_{N-1}}{1+2\lambda s_{N-1}}=-\frac{1-\frac{h}{2}(1+O(h^{2}))}{1+\frac h2(1+O(h^{2}))}=-(1-h+O(h^{2}))$ で、$-1$ に近づく。$t=1$ までの歩数は $n=1/h$ なので、$\abs{g_{N-1}}^{n}=(1-h+O(h^{2}))^{1/h}\to e^{-1}$ である。厳密解ではこの成分は $e^{-(N-1)^{2}\pi^{2}}$ 倍にまで減衰するので、クランク–ニコルソン法では細かい振動が不自然に長く残る。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
