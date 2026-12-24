@@ -9388,3 +9388,128 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 07-combinatorics/02-graph-theory/07-spectral-expanders/01-variational.html ― 2026-12-23 ― 修正 1 件：ペロン–フロベニウスの hypcheck で「4 の ⇒ に連結性が要る」の例（K^3⊔K_2, K_2⊔K_2）が反例になっていなかったので K^3⊔C_4（λ_n=-λ_1 だが非二部）に差し替え
 - 07-combinatorics/02-graph-theory/07-spectral-expanders/02-expander-mixing.html ― 2026-12-23 ― 修正 1 件：タナーの評価の後半で λ≤d を \ref{comb:largest-eigenvalue-degree.2} から導いていたが、そこから出るのは λ(G)≤d（パラメータ λ は上界にすぎない）なので、λ>d の場合を λ(G) に替えて帰着させる一文に直した
 - 07-combinatorics/02-graph-theory/07-spectral-expanders/03-cheeger.html ― 2026-12-23 ― 問題なし
+- 01-foundations/05-proof-theory/02-incompleteness/12-arithmetization.html ― 2026-12-24 ― 問題なし
+- 01-foundations/05-proof-theory/02-incompleteness/13-bew-correctness.html ― 2026-12-24 ― 修正 1 件：冒頭の「Pf^s は N で Pf と同値」に「Ax_T がちょうど定めるなら」の条件を補った
+- 01-foundations/05-proof-theory/02-incompleteness/14-derivability-d1.html ― 2026-12-24 ― 問題なし
+- 01-foundations/05-proof-theory/02-incompleteness/15-diagonal-lemma.html ― 2026-12-24 ― 問題なし
+- 01-foundations/05-proof-theory/02-incompleteness/16-diagonal-lemma-strength.html ― 2026-12-24 ― 問題なし
+- 01-foundations/05-proof-theory/02-incompleteness/17-first-incompleteness.html ― 2026-12-24 ― 修正 1 件：hypcheck「T⊇Q を外すと偽」の例（·'=0 の構造の理論）は Σ 健全でなく定理のどの項の反例にもなっていなかったので、示せることだけに書き直した
+- 01-foundations/05-proof-theory/02-incompleteness/18-rosser-tarski.html ― 2026-12-24 ― 問題なし
+- 01-foundations/05-proof-theory/02-incompleteness/19-isigma1.html ― 2026-12-24 ― 問題なし
+- 01-foundations/05-proof-theory/02-incompleteness/20-isigma1-collection.html ― 2026-12-24 ― 問題なし
+- 01-foundations/05-proof-theory/02-incompleteness/21-isigma1-number-theory.html ― 2026-12-24 ― 問題なし
+- 01-foundations/05-proof-theory/02-incompleteness/22-id0-exponentiation.html ― 2026-12-24 ― 問題なし
+- 01-foundations/05-proof-theory/02-incompleteness/23-isigma1-coding.html ― 2026-12-24 ― 問題なし
+- 01-foundations/05-proof-theory/02-incompleteness/24-isigma1-course-of-values.html ― 2026-12-24 ― 問題なし
+- 01-foundations/05-proof-theory/02-incompleteness/25-hbl-d2.html ― 2026-12-24 ― 問題なし
+- 01-foundations/05-proof-theory/02-incompleteness/26-bew-bracket.html ― 2026-12-24 ― 問題なし
+- 01-foundations/05-proof-theory/02-incompleteness/27-formalized-sigma-completeness.html ― 2026-12-24 ― 問題なし
+- 01-foundations/05-proof-theory/02-incompleteness/28-sigma-completeness-d3.html ― 2026-12-24 ― 修正 1 件：補足「弱い理論での形式化」の「EA で形式化された Σ 完全性と D2・D3 が成り立つことが知られている」に典拠がなかったので、\see{pt:is1-ea} と「典拠となる文献の箇所は未確認」を付けた
+- 01-foundations/05-proof-theory/02-incompleteness/29-formalized-representability.html ― 2026-12-24 ― 修正 1 件：注意 pt:fsc-representability-strength の 3 の初期関数の例で、使う論理の定理が z を自由に含む形で結論の ∀z が出なかったので、x1+x2=y→∀z(z=x1+x2→z=y) に替えた
+- 01-foundations/05-proof-theory/02-incompleteness/30-second-incompleteness.html ― 2026-12-24 ― 修正 1 件：pt:second-weak-facts (a) の前半（EA で D2・D3・第二不完全性定理）に典拠がなかったので \see{pt:is1-ea} と「典拠となる文献の箇所は未確認」を付けた（Wilkie–Paris・Bezboruah–Shepherdson・Feferman の書誌は既存の記載と矛盾なし）
+- 01-foundations/05-proof-theory/02-incompleteness/31-lob-theorem.html ― 2026-12-24 ― 問題なし
+- 01-foundations/05-proof-theory/10-lean-type-theory/01-lean-core.html ― 2026-12-24 ― 問題なし（タグ v4.37.1・v4.38.0-rc1/rc2 の存在と inductive.cpp の elim_only_at_universe_zero／check_large_elim の内容をソースで照合）
+- 01-foundations/05-proof-theory/10-lean-type-theory/02-lean-axioms.html ― 2026-12-24 ― 問題なし（Decidable の形の変化を v4.34.0／v4.35.0 の Prelude.lean で照合）
+- 01-foundations/05-proof-theory/10-lean-type-theory/03-lean-defeq.html ― 2026-12-24 ― 問題なし
+- 01-foundations/05-proof-theory/10-lean-type-theory/04-lean-set-model.html ― 2026-12-24 ― 問題なし
+- 01-foundations/05-proof-theory/10-lean-type-theory/05-zfc-in-lean.html ― 2026-12-24 ― 修正 1 件：Aczel 1978 の頁を 56–66 から 55–66 に戻し、書誌が食い違うことを資料の注に記した
+- 03-number-theory/02-elementary-number-theory/02-primitive-roots-reciprocity/04-exercises.html ― 2026-12-24 ― 修正 3 件：項目参照の形式（\ref{L} の 2 → \ref{L.2} など）
+- 03-number-theory/02-elementary-number-theory/03-arithmetic-functions/01-multiplicative-functions.html ― 2026-12-24 ― 修正 3 件：項目参照の形式（\ref{L} の 3 → \ref{L.3}）
+- 03-number-theory/02-elementary-number-theory/03-arithmetic-functions/02-sums-of-squares.html ― 2026-12-24 ― 修正 2 件：記法欄の崩れた文（「その前提条件の使用箇所」）を参照に直す、hypcheck で m の奇数性の出所を Step 3 に訂正（典拠 Godement XII §4 n°12 演習 11・Ireland–Rosen 命題 17.7.2 は原典で確認）
+- 03-number-theory/02-elementary-number-theory/03-arithmetic-functions/03-exercises.html ― 2026-12-24 ― 修正 1 件：項目参照の形式（\ref{L} の 2 → \ref{L.2}）
+- 03-number-theory/02-elementary-number-theory/04-continued-fractions/01-continued-fractions.html ― 2026-12-24 ― 修正 8 件：項目参照の形式（\ref{L} の N → \ref{L.N}）
+- 03-number-theory/02-elementary-number-theory/04-continued-fractions/02-quadratic-irrationals.html ― 2026-12-24 ― 修正 5 件：項目参照の形式（\ref{L} の N → \ref{L.N}）。数値例（√7・√13・√61・√3）は計算で確認
+- 03-number-theory/02-elementary-number-theory/04-continued-fractions/03-exercises.html ― 2026-12-24 ― 修正 2 件：項目参照の形式（\ref{L} の N → \ref{L.N}）。数値は計算で確認
+- 03-number-theory/03-analytic-number-theory/01-zeta-l-functions/01-dirichlet-series.html ― 2026-12-24 ― 修正 3 件：項目参照の形式 2 件、補足の後ろのページへの \ref を \see{nt:landau-lemma} に
+- 03-number-theory/03-analytic-number-theory/01-zeta-l-functions/02-dirichlet-theorem.html ― 2026-12-24 ― 修正 9 件：未定義の略号「Da N 章」を Davenport GTM 74 第 2 版（1980）の書誌に（第 1・20・21・30 章の内容と第 1 章の歴史の記述は原典で確認）、後ろのページへの \ref 2 件を \see に、項目参照の形式 5 件。チェボタレフ（Neukirch VII (13.4)）は原典で確認
+- 03-number-theory/03-analytic-number-theory/01-zeta-l-functions/03-functional-equation.html ― 2026-12-24 ― 修正 3 件：未定義の略号「Da 9 章」を Davenport GTM 74 第 2 版第 9 章の書誌に（関数等式の形は原典で確認）、項目参照の形式 2 件
+- 03-number-theory/03-analytic-number-theory/01-zeta-l-functions/04-exercises.html ― 2026-12-24 ― 修正 3 件：項目参照の形式（\ref{L} の N → \ref{L.N}、「同じ定理の 2」→ \ref{…​.2}）
+- 03-number-theory/03-analytic-number-theory/02-prime-number-theorem/01-chebyshev.html ― 2026-12-24 ― 修正 6 件：項目参照の形式 5 件、補足の次ページへの \ref を \see に（チェビシェフの定数・年は Davenport 第 7 章で確認、数値例は計算で確認）
+- 03-number-theory/03-analytic-number-theory/02-prime-number-theorem/02-prime-number-theorem.html ― 2026-12-24 ― 修正 7 件：未定義の略号「Da」を Davenport GTM 74 第 2 版の書誌に（第 13・18・20 章、明示公式の第 8・17 章と 1895 年は原典で確認）、項目参照の形式 4 件
+- 03-number-theory/03-analytic-number-theory/02-prime-number-theorem/03-exercises.html ― 2026-12-24 ― 修正 2 件：項目参照の形式（\ref{L} の 2 → \ref{L.2}）
+- 03-number-theory/03-analytic-number-theory/03-dedekind-zeta/01-dedekind-zeta.html ― 2026-12-24 ― 修正 5 件：解析的類数公式の典拠「Ne VII §5（格子点の数え上げ）」を Neukirch VII §5 系 (5.11)（テータ級数による証明）に訂正（原典で確認）、後ろのページへの \ref を \see に、項目参照の形式 3 件
+- 03-number-theory/03-analytic-number-theory/03-dedekind-zeta/02-class-number-formula.html ― 2026-12-24 ― 修正 8 件：記法欄の崩れた文を参照に直す、注意の「一般に言われている」に Davenport 第 1 章の典拠を付ける（原典で確認）、項目参照の形式 6 件（数値例は計算で確認）
+- 03-number-theory/03-analytic-number-theory/03-dedekind-zeta/03-exercises.html ― 2026-12-24 ― 修正 1 件：項目参照の形式（\ref{L} の 3 → \ref{L.3}）。数値は計算で確認
+- 03-number-theory/04-quadratic-forms/01-rational-forms/01-quadratic-spaces.html ― 2026-12-24 ― 修正 6 件：項目参照の形式 5 件、補足の別系列への \ref を \see に
+- 03-number-theory/04-quadratic-forms/01-rational-forms/02-finite-fields.html ― 2026-12-24 ― 修正 7 件：項目参照の形式 5 件、証明中の「Step 1 から」が補題の Step 1 を指すことを明記、補足の後ろのページへの \ref を \see に（Serre I §2.2 系 1 は原典で確認）
+- 03-number-theory/04-quadratic-forms/01-rational-forms/03-hilbert-symbol.html ― 2026-12-24 ― 修正 4 件：未定義の略号「Se 第 XIV 章 §4 の演習 3」を Serre『Local Fields』の書誌に（原典の形はエルブラン商、原典で確認）、項目参照の形式 3 件
+- 03-number-theory/04-quadratic-forms/01-rational-forms/04-local-forms.html ― 2026-12-24 ― 修正 8 件：項目参照の形式のみ（計算はすべて追い直して正しかった）
+- 03-number-theory/04-quadratic-forms/01-rational-forms/05-hasse-minkowski.html ― 2026-12-24 ― 修正 11 件：未定義の略号「Se7 IV §3.2 の注意」を Serre『A Course in Arithmetic』第 IV 章 §3.2 の注意 1 に（原典で確認）、項目参照の形式 10 件
+- 03-number-theory/04-quadratic-forms/01-rational-forms/06-three-squares.html ― 2026-12-24 ― 修正 3 件：項目参照の形式（r_3(n)=12h(-4n) の数値例、降下の恒等式、反例 X²+Y²+16Z² を再計算して正しかった）
+- 03-number-theory/04-quadratic-forms/01-rational-forms/07-exercises.html ― 2026-12-24 ― 修正 2 件：項目参照の形式（全問の計算を再計算して正しかった）
+- 03-number-theory/04-quadratic-forms/02-unimodular-lattices/01-unimodular-lattices.html ― 2026-12-24 ― 修正 3 件：Freedman の書誌に頁と Zbl 番号を補った（zbMATH で確認）、項目参照の形式（Serre GTM 7 第 V 章 §1.3.6・§1.4・§2.3 例 ii) の引用を原典で確認、W(E8) の位数・240/480 本の計算も確認）
+- 03-number-theory/04-quadratic-forms/02-unimodular-lattices/02-indefinite-lattices.html ― 2026-12-24 ― 問題なし
+- 03-number-theory/04-quadratic-forms/02-unimodular-lattices/03-exercises.html ― 2026-12-24 ― 問題なし
+- 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/01-modular-group.html ― 2026-12-24 ― 修正 1 件：合同部分群の基本領域の典拠（Ap 第 4 章は Γ0(p), p 素数の場合のみ）の範囲を正確にした
+- 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/02-modular-forms.html ― 2026-12-24 ― 修正 1 件：hypcheck の真性特異点の例（モジュラーでない関数）を e^j に替えた
+- 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/03-q-expansions.html ― 2026-12-24 ― 問題なし
+- 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/04-hecke-operators.html ― 2026-12-24 ― 修正 1 件：ヘッケの L 関数の解析接続を「有理型（尖点形式なら正則）」に正した（Serre VII §5.4 注意 2 と照合）
+- 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/05-theta-functions.html ― 2026-12-24 ― 問題なし
+- 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/06-exercises.html ― 2026-12-24 ― 問題なし
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/01-complex-tori.html ― 2026-12-24 ― 問題なし
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/02-group-law.html ― 2026-12-24 ― 問題なし
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/03-torsion.html ― 2026-12-24 ― 問題なし
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/04-heights-descent.html ― 2026-12-24 ― 修正 1 件：ノースコットの定理の典拠（未確認）に書誌を補った（恒等式は sympy で検算済み）
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/05-mordell.html ― 2026-12-24 ― 問題なし
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/06-exercises.html ― 2026-12-24 ― 問題なし
+- 04-analysis/03-measure-theory/01-measures/01-sigma-algebras.html ― 2026-12-24 ― 修正 1 件：補足の「可算順序数の段で閉じる」に ω1 の正則性（可算選択公理）を使うことを明記
+- 04-analysis/03-measure-theory/01-measures/02-caratheodory.html ― 2026-12-24 ― 問題なし
+- 04-analysis/03-measure-theory/01-measures/03-lebesgue-measure.html ― 2026-12-24 ― 修正 1 件：ジョルダン測度との一致の証明で分割の列を等分割で一意に定め、未記載の可算選択の使用をなくした
+- 04-analysis/03-measure-theory/01-measures/04-measurable-functions.html ― 2026-12-24 ― 問題なし
+- 04-analysis/03-measure-theory/01-measures/05-exercises.html ― 2026-12-24 ― 問題なし
+- 04-analysis/03-measure-theory/02-integration/01-integral.html ― 2026-12-24 ― 問題なし
+- 04-analysis/03-measure-theory/02-integration/02-dominated-convergence.html ― 2026-12-24 ― 問題なし
+- 04-analysis/03-measure-theory/02-integration/03-fubini.html ― 2026-12-24 ― 問題なし
+- 04-analysis/03-measure-theory/02-integration/04-lp-spaces.html ― 2026-12-24 ― 問題なし
+- 04-analysis/03-measure-theory/02-integration/05-radon-nikodym.html ― 2026-12-24 ― 問題なし
+- 04-analysis/03-measure-theory/02-integration/06-differentiation.html ― 2026-12-24 ― 問題なし（Saks 1934 の書誌は EuDML/IMPAN の検索結果で再確認）
+- 04-analysis/03-measure-theory/02-integration/07-monotone-functions.html ― 2026-12-24 ― 問題なし
+- 04-analysis/03-measure-theory/02-integration/08-change-of-variables.html ― 2026-12-24 ― 修正 1 件：hypcheck の単射性の使用箇所（Step 1 ではなく Step 2・4）を訂正
+- 04-analysis/03-measure-theory/02-integration/09-exercises.html ― 2026-12-24 ― 問題なし
+- 04-analysis/04-ordinary-differential-equations/01-basics/01-initial-value-problems.html ― 2026-12-24 ― 問題なし
+- 04-analysis/04-ordinary-differential-equations/01-basics/02-existence-uniqueness.html ― 2026-12-24 ― 問題なし
+- 04-analysis/04-ordinary-differential-equations/01-basics/03-maximal-solutions.html ― 2026-12-24 ― 問題なし
+- 04-analysis/04-ordinary-differential-equations/01-basics/04-linear.html ― 2026-12-24 ― 問題なし
+- 04-analysis/04-ordinary-differential-equations/01-basics/05-dependence.html ― 2026-12-24 ― 問題なし
+- 04-analysis/04-ordinary-differential-equations/01-basics/06-flows.html ― 2026-12-24 ― 問題なし
+- 04-analysis/04-ordinary-differential-equations/01-basics/07-exercises.html ― 2026-12-24 ― 問題なし
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/01-stability.html ― 2026-12-24 ― 問題なし
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/02-lasalle.html ― 2026-12-24 ― 問題なし
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/03-planar-systems.html ― 2026-12-24 ― 問題なし
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/04-limit-cycles.html ― 2026-12-24 ― 問題なし
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/05-sturm-liouville.html ― 2026-12-24 ― 問題なし
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/06-eigenfunction-expansion.html ― 2026-12-24 ― 問題なし
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/07-exercises.html ― 2026-12-24 ― 問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/01-characteristics.html ― 2026-12-24 ― 問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/02-burgers.html ― 2026-12-24 ― 問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/03-harmonic-functions.html ― 2026-12-24 ― 問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/04-harmonic-estimates.html ― 2026-12-24 ― 問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/05-green-functions.html ― 2026-12-24 ― 問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/06-poisson-integrals.html ― 2026-12-24 ― 問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/07-holder-poisson.html ― 2026-12-24 ― 問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/08-perron.html ― 2026-12-24 ― 修正 3 件：系 pde:perron-dirichlet-solvable の 2⇒1 を点列でなく ε-δ の直接評価に（可算選択を避ける）；Conway の節・定義番号に未確認の注記；Farkas–Kra の節題を第 2 版目次で確認した旨と第 1 版本文は未確認の注記
+- 04-analysis/05-partial-differential-equations/01-classical/09-perron-irregular.html ― 2026-12-24 ― 修正 1 件：ウィーナー 1924 の頁を 129–146→127–146（号 3、DOI で確認）
+- 04-analysis/05-partial-differential-equations/01-classical/10-heat-equation.html ― 2026-12-24 ― 問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/11-heat-uniqueness.html ― 2026-12-24 ― 問題なし（Widder 1944・Agmon–Nirenberg 1963 の書誌を検索で再確認）
+- 04-analysis/05-partial-differential-equations/01-classical/12-heat-regularity.html ― 2026-12-24 ― 問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/13-wave-equation.html ― 2026-12-24 ― 問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/14-wave-kirchhoff.html ― 2026-12-24 ― 問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/15-wave-energy.html ― 2026-12-24 ― 問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/16-wave-general-dimension.html ― 2026-12-24 ― 問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/17-separation.html ― 2026-12-24 ― 問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/18-separation-laplace.html ― 2026-12-24 ― 問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/19-exercises.html ― 2026-12-24 ― 問題なし
+- 04-analysis/05-partial-differential-equations/01-classical/20-exercises-b.html ― 2026-12-24 ― 問題なし
+- 04-analysis/05-partial-differential-equations/02-functional/01-weak-elliptic.html ― 2026-12-24 ― 修正 1 件：導入の「ペロンの方法。系列 01 で扱う予定」が古い記述（既に 01-classical/08-perron にある）なので \ref{pde:page-perron} に置換
+- 04-analysis/05-partial-differential-equations/02-functional/02-regularity.html ― 2026-12-24 ― 問題なし
+- 04-analysis/05-partial-differential-equations/02-functional/03-regularity-boundary.html ― 2026-12-24 ― 問題なし
+- 04-analysis/05-partial-differential-equations/02-functional/04-regularity-counterexamples.html ― 2026-12-24 ― 問題なし
+- 04-analysis/05-partial-differential-equations/02-functional/05-maximum-eigen.html ― 2026-12-24 ― 問題なし
+- 04-analysis/05-partial-differential-equations/02-functional/06-principal-eigen.html ― 2026-12-24 ― 問題なし
+- 04-analysis/05-partial-differential-equations/02-functional/07-parabolic.html ― 2026-12-24 ― 問題なし
+- 04-analysis/05-partial-differential-equations/02-functional/08-parabolic-semigroup.html ― 2026-12-24 ― 問題なし
+- 04-analysis/05-partial-differential-equations/02-functional/09-hyperbolic.html ― 2026-12-24 ― 問題なし
+- 04-analysis/05-partial-differential-equations/02-functional/10-hyperbolic-propagation.html ― 2026-12-24 ― 問題なし
+- 04-analysis/05-partial-differential-equations/02-functional/11-comparison.html ― 2026-12-24 ― 問題なし
+- 04-analysis/05-partial-differential-equations/02-functional/12-well-posedness.html ― 2026-12-24 ― 問題なし
+- 04-analysis/05-partial-differential-equations/02-functional/13-exercises.html ― 2026-12-24 ― 問題なし
