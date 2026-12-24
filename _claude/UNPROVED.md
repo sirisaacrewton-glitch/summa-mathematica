@@ -192,7 +192,7 @@
 | FI2 | L85 同 | リースの合成公式 $|x|^{\alpha-n}*|x|^{\beta-n}=\frac{\gamma(\alpha)\gamma(\beta)}{\gamma(\alpha+\beta)}|x|^{\alpha+\beta-n}$ | B | 乗数（four:fi-riesz の計算）、1–2p | 正しい（規格化を確かめた） **済（2026-12-22、four:fi-riesz-composition）** |
 | FI3 | L199 ソボレフの補足 | 切り詰めて弱型を足せば $p=1$ の強型も復元できる（マジヤの切り詰め） | B | four:fi-hls、2p | 正しい **済（2026-12-22、four:fi-sobolev-truncation）** |
 | FI4 | L203 同 | $\log\log(1+\frac1{|x|})\in W^{1,n}$ だが非有界。$\exp(c|u|^{n/(n-1)})$ の局所可積分性（トルディンガー、モーザー） | B | 例は 0.5p、トルディンガーは 3p（最良定数のモーザーは C） | 正しい **一部（2026-12-22、log log の例は four:fi-loglog で証明。トルディンガーは未証明）** |
-| FI5 | L206 同 | 等周不等式と $p=1$ のソボレフ不等式の同値と最良定数（フェデラー–フレミング、マジヤ） | C | 余面積公式 | 正しい |
+| FI5 | L206 同 | 等周不等式と $p=1$ のソボレフ不等式の同値と最良定数（フェデラー–フレミング、マジヤ） | C | 余面積公式 | 正しい**済（2026-12-24、meas:isoperimetric-sobolev-equivalence, meas:isoperimetric-perimeter）** |
 | FI6 | L292 ベッセル・ポテンシャルの補足 | $L^{k,p}=W^{k,p}$（$1<p<\infty$） | B | four:ml-mihlin、four:fi-bessel-space、2p | 正しい **済（2026-12-22、L^{k,p}=W^{k,p}）** |
 | FI7 | L264 同 | $G_s$ の原点近くと無限遠での振る舞い | B | 従属公式、2p | 正しい **済（2026-12-22、four:fi-bessel-asymptotics）** |
 | FI8 | L300 同 | $[L^{s_0,p},L^{s_1,p}]_\theta=L^{s_\theta,p}$（カルデロン） | B | IP6、ミフリン、3p | 正しい **済（2026-12-22、four:cb-bessel-interpolation）** |
