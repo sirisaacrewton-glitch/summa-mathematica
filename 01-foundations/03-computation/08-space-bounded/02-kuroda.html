@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>線形有界オートマトンとクロダの定理 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/03-computation/08-space-bounded/02-kuroda.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 線形有界オートマトンとクロダの定理 {#comp:page-kuroda keywords="linear bounded automaton with end markers, LBA, configurations of an LBA, monotone grammar to LBA, LBA to context-sensitive grammar, Kuroda's theorem: context-sensitive languages = monotone languages = languages accepted by nondeterministic LBA, Landweber, context-free languages are properly contained in context-sensitive languages"}
+
+**線形有界オートマトン**（LBA）は、入力が書かれた範囲だけを作業場所に使う非決定性チューリング機械である（\ref{comp:lba} の機械に端の記号を付けたもの）。このページでは、前のページの文脈依存文法・単調文法（\ref{comp:page-context-sensitive}）について、**クロダの定理**（\tref{comp:kuroda}）を示す：文脈依存文法の生成する言語、単調文法の生成する言語、LBA の認識する言語の三つのクラスは一致する。証明は二つの構成からなる。単調文法の導出を、入力の範囲の中で非決定的に再現する LBA（\ref{comp:monotone-to-lba}）と、LBA の計算を、変数一つずつの書き換えで再現する文脈依存文法（\ref{comp:lba-to-csg}）である。系として、文脈自由言語は文脈依存言語に真に含まれ、文脈依存言語は決定可能な言語に真に含まれる。
+
+## 記法と定義の確認 {#comp:sec-kuroda-notation}
+
+::: notation
+- 文脈依存文法（\tref{comp:csg}）・単調文法・生成する言語は \ref{comp:monotone-grammar} のとおり。非決定性 TM とその受理は \ref{comp:ntm-definition}、時点表示と一段の動きは \ref{comp:tm-configuration} のとおり。
+- 機械の構成は \ref{comp:page-turing-machines} と同じ高水準の記述で与える。テープの升目に**複数の段**（トラック）があるとは、テープ記号を段の記号の組とすることをいう。
+- 入力 $w=a_{1}\cdots a_{n}$ の $i$ 文字目を $a_{i}$ と書く。
+- **選択公理**：使わない（構成はすべて有限の対象についての具体的な操作で、選ぶものは有限個である）。
+:::
+
+## 線形有界オートマトン {#comp:sec-kuroda-lba}
+
+::: definition 端の記号をもつ線形有界オートマトン {#comp:lba-endmarked keywords="linear bounded automaton with end markers, LBA, deterministic LBA, configuration (q, i, x)" index="線形有界オートマトン（端の記号つき）|せんけいゆうかいおーとまとんはしのきごうつき, 決定性線形有界オートマトン|けっていせいせんけいゆうかいおーとまとん"}
+**線形有界オートマトン**（LBA）とは、非決定性 TM $M=(Q,\Sigma,\Gamma,\delta,q_{0},q_{\mathrm{acc}},q_{\mathrm{rej}})$ で、$\Gamma$ が $\Sigma$ に属さない二つの記号 $\vdash$（左端）と $\dashv$（右端）を含み、遷移が次を満たすものをいう。
+1. $(p,Y,D)\in\delta(q,\vdash)$ なら $Y=\vdash$, $D=\mathrm{R}$ である。
+2. $(p,Y,D)\in\delta(q,\dashv)$ なら $Y=\dashv$, $D=\mathrm{L}$ である。
+3. $X\notin\{\vdash,\dashv\}$ で $(p,Y,D)\in\delta(q,X)$ なら $Y\notin\{\vdash,\dashv\}$ である。
+
+入力 $w=a_{1}\cdots a_{n}$ の上では、升目 $0,1,\dots,n+1$ に $\vdash a_{1}\cdots a_{n}\dashv$ を置き、状態 $q_{0}$、ヘッドを升目 $0$ において始める。$\Gamma_{0}\defeq\Gamma\setminus\{\vdash,\dashv\}$ とおくと、**時点表示**は組 $(q,i,x)$（$q\in Q$, $0\le i\le n+1$ はヘッドの位置, $x\in\Gamma_{0}^{n}$ は升目 $1,\dots,n$ の内容）で、一段の動きは $\delta$ に従う。$M$ が $w$ を受理するとは、開始時点表示から状態 $q_{\mathrm{acc}}$ の時点表示に至る列があることをいい、受理する入力全体を $L(M)$ と書く。すべての $q,X$ で $\lvert\delta(q,X)\rvert\le1$ のとき、$M$ を**決定性**の LBA という。
+:::
+
+::: intuition
+入力の両端に壁を置き、ヘッドは壁の間だけを動き、壁を書き換えることもできない。使える記憶は入力の升目だけだが、各升目に入力の文字より多くの種類の記号を書いてよい。
+:::
+
+::: remark
+\ref{comp:lba} の LBA（端の記号をもたず、端を越えようとするとその場に留まる機械）と、上の LBA は、$n\ge1$ の入力について同じ言語のクラスを与える。上の機械を模倣するには、升目 $1$ と升目 $n$ に印を付け、「ヘッドが左端の記号の上にある」「右端の記号の上にある」ことを状態で覚えればよい。升目 $1$ には最初の段で印を付けられる。升目 $n$ を見つけるには、今の升目に一時的な印を付けて右に動き、印の付いた升目のままなら右端にいたと判断する。逆向きの模倣は、端の記号を越えようとする動きをその場に留まる動きに置き換えればよい。このページ以降では、端の記号をもつ上の定義を使う。
+:::
+
+::: lemma LBA の時点表示の個数 {#comp:lba-configurations keywords="an LBA has at most |Q| (n+2) |Gamma|^n configurations on inputs of length n; accepting computations without repetition" index="LBA の時点表示の個数|えるびーえーのじてんひょうじのこすう"}
+LBA $M$ の長さ $n$ の入力の上の時点表示は高々 $\lvert Q\rvert(n+2)\lvert\Gamma\rvert^{n}$ 個である。$M$ が $w$ を受理するなら、同じ時点表示を二度通らない受理の列があり、その長さ（段数）は時点表示の個数より小さい。
+:::
+
+::: proof
+個数は、時点表示 $(q,i,x)$ の成分の選び方を数えて得る（$x\in\Gamma_{0}^{n}$ で $\lvert\Gamma_{0}\rvert\le\lvert\Gamma\rvert$）。受理の列 $C_{0}\vdash C_{1}\vdash\cdots\vdash C_{k}$ で $C_{i}=C_{j}$（$i<j$）なら、$C_{i+1},\dots,C_{j}$ を取り除いた列も受理の列で、段数は減る。段数が最小の受理の列には同じ時点表示が二度現れず、その長さ $k$ は $k+1$ 個の相異なる時点表示を含むので、時点表示の個数より小さい。
+:::
+
+## 文法から機械へ {#comp:sec-kuroda-grammar-to-lba}
+
+::: theorem 単調文法から LBA へ {#comp:monotone-to-lba keywords="for every monotone grammar G there is an LBA M with L(M) = L(G): guess a derivation on a second track, sentential forms never longer than the input" index="単調文法から LBA へ|たんちょうぶんぽうからえるびーえーへ"}
+任意の単調文法 $G=(V,\Sigma,R,S)$ に対し、$L(M)=L(G)$ となる LBA $M$ がある。
+:::
+
+::: intuition
+単調文法の導出では途中の文字列が最後の文字列より長くならない。そこで LBA は、入力の升目の第 2 段を「途中の文字列」を書く黒板に使い、$S$ から始めて規則を当て推量で一つずつ当てはめ、黒板の文字列が入力に一致したら受理する。
+:::
+
+::: proof
+**Step 1（構成）.** 【主張：次の LBA $M$ が作れる】 $M$ のテープの升目 $1,\dots,n$ に二つの段をもたせ、第 1 段には入力の文字を保ち、第 2 段には $V\cup\Sigma\cup\{\diamond\}$（$\diamond$ は新しい埋め草の記号）の記号を書く。$M$ は次を行う。
+1. 升目 $1$ が $\dashv$ なら（$n=0$）、$S\to\varepsilon\in R$ のとき受理し、そうでなければ拒否する。
+2. 第 2 段を $S\diamond^{n-1}$ にする。以後、第 2 段はいつも $u\diamond^{n-\lvert u\rvert}$（$u\in(V\cup\Sigma)^{+}$）の形を保つ。
+3. 次の (a)(b) を非決定的に選んで繰り返す。
+   - (a) 第 2 段が $\diamond$ を含まず、各升目で第 1 段と第 2 段の記号が等しければ受理し、そうでなければ拒否する。
+   - (b) $S\to\varepsilon$ 以外の規則 $\alpha\to\beta\in R$ と升目 $j$ を非決定的に選ぶ。第 2 段の升目 $j,\dots,j+\lvert\alpha\rvert-1$ が $\alpha$ に一致し、末尾の $\diamond$ が $\lvert\beta\rvert-\lvert\alpha\rvert$ 個以上あることを確かめ（そうでなければ拒否する）、$u$ の升目 $j+\lvert\alpha\rvert$ 以降の部分を $\lvert\beta\rvert-\lvert\alpha\rvert$ 升だけ右にずらし、升目 $j,\dots,j+\lvert\beta\rvert-1$ に $\beta$ を書く。
+
+規則は有限個で $\lvert\alpha\rvert,\lvert\beta\rvert$ は定数で抑えられるので、規則・照合中の位置は状態に覚えられる。右に一升ずらすには、$u$ の最後の記号から左へ、記号を一つずつ右隣に写せばよく、確かめた $\diamond$ の分だけの空きがあるので升目 $n$ を越えない。端の記号で範囲の両端が分かるので、$M$ は LBA である。
+
+**Step 2（不変量）.** 【主張：$M$ の計算の途中で第 2 段が $u\diamond^{n-\lvert u\rvert}$ なら $S\Rightarrow^{\ast}u$】 2 の直後は $u=S$ である。(b) の一回で $u=x\alpha y$ が $x\beta y$ に変わり、これは $\alpha\to\beta$ による $u\Rightarrow x\beta y$ である。
+
+**Step 3（$L(M)\subseteq L(G)$）.** 【主張：$M$ が $w$ を受理すれば $w\in L(G)$】 $n=0$ なら 1 から $S\to\varepsilon\in R$ で、$\varepsilon\in L(G)$ である。$n\ge1$ なら受理は (a) でだけ起こり、そのとき第 2 段の $u$ は $w$ に等しく、Step 2 から $S\Rightarrow^{\ast}w$ である。
+
+**Step 4（$L(G)\subseteq L(M)$）.** 【主張：$w\in L(G)$ なら $M$ は $w$ を受理する】 $w=\varepsilon$ なら \ref{comp:monotone-decidable} の Step 1 から $S\to\varepsilon\in R$ で、1 で受理する。$w\neq\varepsilon$ なら導出 $S=u_{0}\Rightarrow\cdots\Rightarrow u_{k}=w$ をとると、\ref{comp:monotone-decidable} の Step 2 から $S\to\varepsilon$ は使われず、すべての $i$ で $\lvert u_{i}\rvert\le n$ である。各段 $u_{i}=x\alpha y\Rightarrow x\beta y=u_{i+1}$ について、(b) でその規則と升目 $j=\lvert x\rvert+1$ を選ぶ枝は、$\lvert u_{i+1}\rvert\le n$ から必要な $\diamond$ があるので拒否されず、第 2 段を $u_{i+1}\diamond^{n-\lvert u_{i+1}\rvert}$ にする。$k$ 回の後に (a) を選べば受理する。
+
+::: hypcheck
+- **単調性**：Step 4 で、正しい導出の途中の文字列が入力の範囲に収まることに使った。単調でない文法では途中の文字列が入力より長くなりえ、LBA の黒板に書けない。
+- **非決定性**：Step 1 の 3 で、規則と位置を当て推量で選んだ。導出を一つ見つければよいので、受理の条件（受理する枝が一つでもあればよい）と合っている。
+- **$S$ が右辺に現れないこと**：Step 4 で \ref{comp:monotone-decidable} を引くのに使った。
+:::
+:::
+
+## 機械から文法へ {#comp:sec-kuroda-lba-to-grammar}
+
+::: theorem LBA から文脈依存文法へ {#comp:lba-to-csg keywords="for every LBA M there is a context-sensitive grammar G with L(G) = L(M): composite variables [a, X, e, h], committed moves split into context-sensitive steps, acceptance turns composites into terminals" index="LBA から文脈依存文法へ|えるびーえーからぶんみゃくいぞんぶんぽうへ"}
+任意の LBA $M=(Q,\Sigma,\Gamma,\delta,q_{0},q_{\mathrm{acc}},q_{\mathrm{rej}})$ に対し、$L(G)=L(M)$ となる文脈依存文法 $G$ がある。
+:::
+
+::: intuition
+長さ $n$ の入力の上の $M$ の様子を、$n$ 個の「複合変数」の列で表す。各複合変数は、その升目の元の入力の文字、今のテープの記号、端かどうか、ヘッドがあればその状態を覚えている。文法は、まず元の入力の様子を作り、次に $M$ の一段ずつを複合変数の書き換えで真似し、受理状態が現れたら複合変数を元の入力の文字に戻していく。ヘッドが隣の升目へ移る一段は二つの升目を同時に変えるので、「予約・到着・書き込み・確定」の四つの書き換えに分け、どの書き換えも変数一つだけを変えるようにする。
+:::
+
+::: proof
+**Step 1（複合変数と様子の表し方）.** 【主張：$n\ge1$ の入力の上の時点表示 $C$ を、長さ $n$ の複合変数の列 $\mathrm{Enc}(C)$ で表せる】 複合変数は組 $[a,X,e,h]$ で、$a\in\Sigma$（元の入力の文字）、$X\in\Gamma_{0}$（今の記号）、$e\in\{\mathrm{f},\mathrm{m},\mathrm{l},\mathrm{o}\}$（升目 $1$・中間・升目 $n$・$n=1$ の唯一の升目の別）、$h$ はヘッドの情報で、次のどれかである。
+- $-$（ヘッドなし。このとき **素の**複合変数という）。
+- $(q,\vdash)$（ヘッドが左端の記号の上、状態 $q$。$e\in\{\mathrm{f},\mathrm{o}\}$ のときだけ）、$(q,\cdot)$（ヘッドがこの升目の上）、$(q,\dashv)$（ヘッドが右端の記号の上。$e\in\{\mathrm{l},\mathrm{o}\}$ のときだけ）。これらを **ヘッドの**複合変数という。
+- $\mathrm{c}(p,Y,D)$（予約：この升目に $Y$ を書き、ヘッドを向き $D$ の隣の升目へ状態 $p$ で移す）と、$\mathrm{arr}_{D}(p)$（到着：状態 $p$ のヘッドが向き $D$ の動きでこの升目に来つつある）。
+
+時点表示 $C=(q,i,x)$ について、$\mathrm{Enc}(C)$ の $j$ 番目を $[a_{j},x_{j},e_{j},h_{j}]$ とし、$h_{j}$ は、$i=0$ なら $h_{1}=(q,\vdash)$、$1\le i\le n$ なら $h_{i}=(q,\cdot)$、$i=n+1$ なら $h_{n}=(q,\dashv)$ で、他は $-$ とする。
+
+**Step 2（規則）.** 【主張：次の規則はすべて文脈依存文法の規則である】 変数は $S$、新しい変数 $T$、すべての複合変数で、規則は次のとおりである（$a,b\in\Sigma$、$X,U\in\Gamma_{0}$、$e,e'$ は位置の別、$P$ は任意の素の複合変数）。
+- (G1) $S\to[a,a,\mathrm{o},(q_{0},\vdash)]$、$S\to[a,a,\mathrm{f},(q_{0},\vdash)]\,T$、$T\to[a,a,\mathrm{m},-]\,T$、$T\to[a,a,\mathrm{l},-]$。
+- (G2) 停止状態でない $q$ について：$(p,\vdash,\mathrm{R})\in\delta(q,\vdash)$ なら $[a,X,e,(q,\vdash)]\to[a,X,e,(p,\cdot)]$。$(p,\dashv,\mathrm{L})\in\delta(q,\dashv)$ なら $[a,X,e,(q,\dashv)]\to[a,X,e,(p,\cdot)]$。$(p,Y,\mathrm{R})\in\delta(q,X)$ なら、$e\in\{\mathrm{l},\mathrm{o}\}$ のとき $[a,X,e,(q,\cdot)]\to[a,Y,e,(p,\dashv)]$、そうでないとき $[a,X,e,(q,\cdot)]\to[a,X,e,\mathrm{c}(p,Y,\mathrm{R})]$。$(p,Y,\mathrm{L})\in\delta(q,X)$ なら、$e\in\{\mathrm{f},\mathrm{o}\}$ のとき $[a,X,e,(q,\cdot)]\to[a,Y,e,(p,\vdash)]$、そうでないとき $[a,X,e,(q,\cdot)]\to[a,X,e,\mathrm{c}(p,Y,\mathrm{L})]$。
+- (G3) 右への移動：$K\defeq[a,X,e,\mathrm{c}(p,Y,\mathrm{R})]$ について、到着 $K\,[b,U,e',-]\to K\,[b,U,e',\mathrm{arr}_{\mathrm{R}}(p)]$、書き込み $K\,[b,U,e',\mathrm{arr}_{\mathrm{R}}(p)]\to[a,Y,e,-]\,[b,U,e',\mathrm{arr}_{\mathrm{R}}(p)]$、確定 $P\,[b,U,e',\mathrm{arr}_{\mathrm{R}}(p)]\to P\,[b,U,e',(p,\cdot)]$。左への移動はこれを左右反転したもの：$K'\defeq[a,X,e,\mathrm{c}(p,Y,\mathrm{L})]$ について $[b,U,e',-]\,K'\to[b,U,e',\mathrm{arr}_{\mathrm{L}}(p)]\,K'$、$[b,U,e',\mathrm{arr}_{\mathrm{L}}(p)]\,K'\to[b,U,e',\mathrm{arr}_{\mathrm{L}}(p)]\,[a,Y,e,-]$、$[b,U,e',\mathrm{arr}_{\mathrm{L}}(p)]\,P\to[b,U,e',(p,\cdot)]\,P$。
+- (G4) 受理：$[a,X,e,(q_{\mathrm{acc}},\kappa)]\to a$（$\kappa\in\{\vdash,\cdot,\dashv\}$）。
+- (G5) 終端記号への置き換え：$a\,[b,U,e,-]\to a\,b$、$[b,U,e,-]\,a\to b\,a$。
+- (G6) $\varepsilon\in L(M)$ のときに限り $S\to\varepsilon$。
+
+どの規則も変数を一つだけ空でない文字列に書き換え、それ以外の記号は文脈として残す。$S$ はどの右辺にも現れない。ゆえに $G$ は文脈依存文法である。
+
+**Step 3（$L(M)\subseteq L(G)$）.** 【主張：$M$ が $w$ を受理すれば $S\Rightarrow^{\ast}w$】 $w=\varepsilon$ なら (G6) による。$n\ge1$ とし、受理の列 $C_{0}\vdash\cdots\vdash C_{k}$ をとる。(G1) で $S\Rightarrow^{\ast}\mathrm{Enc}(C_{0})$ である。一段 $C\vdash C'$ ごとに、ヘッドが端の記号の上にあるか、端の升目から端の記号へ移る動きなら (G2) の一つの規則で、隣の升目へ移る動きなら予約 (G2)、到着・書き込み・確定 (G3) の四段で $\mathrm{Enc}(C)\Rightarrow^{\ast}\mathrm{Enc}(C')$ となる。$C_{k}$ のヘッドの複合変数に (G4) を使うとその升目が $a_{i}$ になり、その左右の素の複合変数を (G5) で順に $a_{i\pm1},a_{i\pm2},\dots$ に変えれば $w$ を得る。
+
+**Step 4（生成の順序の入れ替え）.** 【主張：$S\Rightarrow^{\ast}w$（$w\in\Sigma^{+}$）なら、(G1) の段をすべて先に行う同じ長さの導出がある】 $S$ と $T$ は (G1) にだけ現れ、(G2)〜(G5) の規則は左辺にも右辺にも $S,T$ を含まない。導出の中で (G2)〜(G5) の段の直後に (G1) の段があるとき、(G1) の段が書き換える $S$ か $T$ は前の段で触れられていない（前の段の左辺は複合変数と終端記号だけからなる）。(G2)〜(G5) の規則は長さを変えないので $T$ の位置も変わらず、二つの段を入れ替えても両方とも同じ規則で行える。この入れ替えを繰り返せばよい。
+
+**Step 5（入れ替えた導出の前半）.** 【主張：入れ替えた導出は $S\Rightarrow^{\ast}\mathrm{Enc}(C_{0}(w'))\Rightarrow^{\ast}w$ の形で、後半は (G2)〜(G5) だけを使う。ここで $w'\in\Sigma^{n}$、$C_{0}(w')$ は $w'$ の上の開始時点表示】 $w$ は $T$ を含まず、(G2)〜(G5) は $T$ を消さないので、(G1) の段が終わった時点で $T$ はない。(G1) だけで $S$ から導ける $T$ を含まない文字列は、$\mathrm{Enc}(C_{0}(w'))$ の形に限る（規則の形から、長さに関する帰納法で分かる）。
+
+**Step 6（元の文字の保存）.** 【主張：$w=w'$】 各位置について「複合変数ならその第 1 成分、終端記号ならそれ自身」を**元の文字**と呼ぶ。(G2)〜(G5) のどの規則も、どの位置の元の文字も変えない。$\mathrm{Enc}(C_{0}(w'))$ の元の文字の列は $w'$、$w$ の元の文字の列は $w$ である。
+
+**Step 7（受理の前の不変量）.** 【主張：後半の導出で、最初に (G4) を使う段より前の文字列は、すべて次の (I)〜(IV) のどれかである：(I) $\mathrm{Enc}(C)$。(II) $\mathrm{Enc}(C)$ の、升目 $i$ のヘッドの複合変数 $[a,X,e,(q,\cdot)]$ を $[a,X,e,\mathrm{c}(p,Y,D)]$ に替えたもの。ここで $(p,Y,D)\in\delta(q,X)$ で、向き $D$ の隣の升目 $i'$（$i\pm1$）が $1$ 以上 $n$ 以下である。(III) (II) の升目 $i'$ の素の複合変数の $-$ を $\mathrm{arr}_{D}(p)$ に替えたもの。(IV) $\mathrm{Enc}(C')$ の升目 $i'$ のヘッドの複合変数 $(p,\cdot)$ を $\mathrm{arr}_{D}(p)$ に替えたもの。ここで $C'$ は (II) の予約の動きを $C$ に施した時点表示。いずれも $C$ と $C'$ は $w'$ の上で開始時点表示から到達できる】 後半の最初の文字列は (I)（$C=C_{0}(w')$）である。(G5) は終端記号を文脈にもつので、(G4) の前には使えない。各型で使える規則を調べる。
+- (I) では素でない複合変数はヘッドの複合変数だけである。(G3) は予約か到着の複合変数を必要とするので使えず、使えるのは (G2) と (G4) である。(G2) は一段の動き $C\vdash C''$ を表す (I) か、(II) を与える。
+- (II) では素でないものは予約の複合変数だけで、(G2)・(G4) はヘッドの複合変数を必要とするので使えない。(G3) のうち使えるのは、向き $D$ の隣の素の複合変数への到着だけで（他の向きの到着の規則は予約の向きが合わない）、(III) を与える。
+- (III) では、書き込みの規則で (IV) になる。確定の規則は、$\mathrm{arr}_{\mathrm{R}}$ の左隣（$\mathrm{arr}_{\mathrm{L}}$ の右隣）が素であることを要するが、そこは予約の複合変数なので使えない。到着の規則は隣が素であることを要するので使えない。
+- (IV) では素でないものは $\mathrm{arr}_{D}(p)$ だけで、その予約側の隣は書き込みで素になっている。使えるのは確定の規則だけで、$\mathrm{Enc}(C')$、すなわち (I) を与える。
+
+**Step 8（$L(G)\subseteq L(M)$）.** 【主張：$S\Rightarrow^{\ast}w$ なら $M$ は $w$ を受理する】 $w=\varepsilon$ なら、長さを減らす規則は (G6) だけなので $S\to\varepsilon\in R$、すなわち $\varepsilon\in L(M)$ である。$w\neq\varepsilon$ なら、Step 4・Step 5 の導出の後半で、終端記号は (G4) でしか最初に生じない（(G5) は終端記号を文脈に要する）。$w$ は終端記号からなるので (G4) が使われ、その直前の文字列は (G4) が書き換えるヘッドの複合変数を含むので、Step 7 の (I) の $\mathrm{Enc}(C)$ で、$C$ の状態は $q_{\mathrm{acc}}$ である。$C$ は $w'$ の上で到達できるので $M$ は $w'$ を受理し、Step 6 から $w'=w$ である。
+
+::: hypcheck
+- **端の記号の約束（\ref{comp:lba-endmarked} の 1〜3）**：Step 2 の (G2) で、端の記号の上の動きを複合変数の印 $(q,\vdash)$, $(q,\dashv)$ だけで表せることに使った。端の記号は書き換えられず、端を越えないので、升目の外の記号を表す変数が要らない。
+- **移動を四段に分けること**：Step 7 で、予約・到着・書き込み・確定の各段で素でない複合変数が高々二つで、使える規則が一通りに決まることを確かめた。到着の印に向き $D$ を付けたのは、(III) で確定の規則が早すぎて使われないようにするためである。
+- **長さが変わらないこと**：Step 4 の入れ替えで、$T$ の位置が変わらないことに使った。
+:::
+:::
+
+## クロダの定理 {#comp:sec-kuroda-theorem}
+
+::: theorem クロダの定理 {#comp:kuroda keywords="Kuroda's theorem: context-sensitive languages = languages of monotone grammars = languages accepted by nondeterministic linear bounded automata" index="クロダの定理|くろだのていり, 黒田の定理|くろだのていり" refname="クロダの定理"}
+言語 $A\subseteq\Sigma^{\ast}$ について、次は同値である。
+1. $A$ は文脈依存言語である。
+2. $A$ はある単調文法の生成する言語である。
+3. $A$ はある LBA の認識する言語である。
+:::
+
+::: intuition
+文脈を見て一つずつ書き換える文法、短くならない書き換えの文法、入力の範囲だけを作業場所にする非決定性の機械の三つは、同じだけの言語を扱える。
+:::
+
+::: proof
+1 ⇒ 2 は文脈依存文法が単調文法であること（\tref{comp:csg} の直後の例）、2 ⇒ 3 は \ref{comp:monotone-to-lba}、3 ⇒ 1 は \ref{comp:lba-to-csg} による。
+
+::: hypcheck
+- **非決定性**：2 ⇒ 3 で導出を当て推量で選ぶのに使った。決定性の LBA で同じことができるかは未解決である（\see{comp:lba-problems}）。
+:::
+:::
+
+::: corollary 文脈依存言語の位置 {#comp:csl-hierarchy keywords="regular, context-free, context-sensitive, decidable: proper inclusions CFL subsetneq CSL subsetneq decidable" index="チョムスキー階層|ちょむすきーかいそう"}
+1. 文脈自由言語は文脈依存言語に真に含まれる。
+2. 文脈依存言語は決定可能な言語に真に含まれる。
+:::
+
+::: proof
+**1.** 含まれることは \ref{comp:cfl-in-csl}。\ref{comp:csl-not-cfl-example} の言語は単調文法で生成され、\ref{comp:kuroda} から文脈依存言語であるが、文脈自由でない。
+
+**2.** 含まれることは \ref{comp:monotone-decidable}、真であることは \ref{comp:decidable-not-csl} による。
+:::
+
+::: example
+$\{ww:w\in\{0,1\}^{\ast}\}$ は文脈自由でない（\ref{comp:prob-ww-not-cf}）が、決定性の LBA で認識できるので文脈依存言語である。LBA は、まず入力の長さが偶数であることを確かめ、両端から交互に印を付けて中央の升目を見つけ、前半の $i$ 文字目と後半の $i$ 文字目を、印を付けながら順に比べる。どの操作も入力の升目の中で行える。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{comp:lba-to-csg} の構成は $M$ の非決定性をそのまま文法の規則の選択に移すだけで、$M$ が決定性かどうかを使わない。逆に \ref{comp:monotone-to-lba} は非決定性を本質的に使う。LBA の作業用の記号の個数 $\lvert\Gamma\rvert$ には何の制限もなく、多くの記号を使えることが「入力の長さの定数倍の記憶」を一升ずつにまとめることを許している（\see{comp:lba-nspace}）。
+
+**変形と一般化.** 歴史的には、決定性の LBA が認識する言語が型 1 の文法で生成されることを P. S. Landweber, Three theorems on phrase structure grammars of type 1, *Inform. and Control* 6 (1963), 131–136 が示し、非決定性の LBA を導入して型 1 の言語とちょうど一致することを S.-Y. Kuroda, Classes of languages and linear-bounded automata, *Inform. and Control* 7 (1964), 207–223 が示した、とされる（書誌は出版社の DOI の記録と書誌データベースで、帰属は書評の要約と二次資料の検索結果で 2026-12-24 確認。論文の本文は読んでいない）。クロダの論文は、決定性と非決定性の LBA の言語が一致するか、LBA の言語が補集合で閉じるか、という二つの問題（LBA 問題）を提起したとされる（同じ範囲で確認）。後者は次のページで解く（\see{comp:csl-complement}）。
+
+**高い視点から：計算の記録を文法で書く.** \ref{comp:lba-to-csg} は、機械の一段の動きを、隣り合う記号の書き換えという局所的な規則に翻訳した。どの時点の機械の様子も、長さ $n$ の一行の帯に書ける。文法はその帯を一行ずつ書き換えて、計算の記録をなぞっていく。これは、計算の表を論理式で書いた \see{comp:cook-levin} と同じ発想で、局所的な規則の積み重ねで大域的な計算が表せることの、もう一つの姿である。帯の長さが変わらないことが、文法の側では「単調」、機械の側では「線形有界」として現れる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

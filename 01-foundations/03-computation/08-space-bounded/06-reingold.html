@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ラインゴールドの定理 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/03-computation/08-space-bounded/06-reingold.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ラインゴールドの定理 {#comp:page-reingold keywords="Reingold's theorem: undirected st-connectivity USTCONN is in L, preprocessing to a regular graph with loops by replacing vertices with paths, computing the rotation map of the transformed graph in logarithmic space by in-place recursion, enumerating all short label sequences, SL = L, RL versus L: Nisan's generator, RL in SC, Saks-Zhou BPL in L^(3/2), Hoza's improvement"}
+
+前のページ（\ref{comp:page-reingold-transform}）で、連結成分を変えずにグラフを展開性のよいグラフに作り替える**ラインゴールドの変換**（\tref{comp:reingold-transform}）を作った。作り替えたグラフは指数的に大きいが、その**回転写像**（\tref{graph:rotation-map}）は、元のグラフの隣接行列を読みながら、対数領域で一つずつ計算できる。各段の変換が使う記憶は定数ビットだけで、変換の段数が $O(\log n)$ だからである（\ref{comp:reingold-rot-logspace}）。作り替えたグラフの直径は $O(\log n)$ なので、長さ $O(\log n)$ の番号の列をすべて試せば到達可能性が決まる。こうして**ラインゴールドの定理** $\mathrm{USTCONN}\in\mathrm{L}$（\tref{comp:reingold}）と、系 $\mathrm{SL}=\mathrm{L}$ が得られる。最後に、乱択対数領域 RL と L の関係についての現状を、日付つきで紹介する。
+
+## 記法と定義の確認 {#comp:sec-reingold-notation}
+
+::: notation
+- USTCONN、RL、SL と \ref{comp:ustconn-sl-complete} は \ref{comp:page-random-walk-rl} のとおり。L、対数領域還元とその合成は \ref{comp:class-l-nl}, \ref{comp:logspace-reduction}, \ref{comp:logspace-composition} のとおり。
+- $d=2^{13}$、$K=d^{16}=2^{208}$、$H$ は \ref{comp:cayley-small-graph} のグラフで、頂点集合 $\mathbb{F}_{2}^{208}$、$\mathrm{Rot}_{H}(c,i)=(c+s_{i},i)$ である。$H$ の頂点も、次数 $K$ のグラフの辺の番号も、208 ビットの列で表し、$[K]$ と同一視する。$[d]$ の元は 13 ビットの列で、$([d]^{2})^{8}$ の元（ジグザグ積の 8 乗の辺の番号）は $16\cdot13=208$ ビットの列として $[K]$ と同一視する。
+- 機械の構成は高水準の記述で与える（\ref{comp:page-turing-machines} と同じ水準）。
+- **選択公理**：使わない（$H$ は \ref{comp:cayley-small-graph} の辞書式で最初の列で一つに定まり、ほかに選ぶものは有限個である）。
+:::
+
+## 前処理 {#comp:sec-reingold-preprocess}
+
+::: lemma 正則化と固定ループ {#comp:reingold-preprocess keywords="replace each vertex v by a path (v,1), ..., (v,n); cross edges (v,u) - (u,v) for edges uv; pad with fixed loops to degree K; connectivity is preserved; the rotation map is computable in logspace" index="ラインゴールドの前処理|らいんごーるどのまえしょり"}
+$\langle G,s,t\rangle$（$G$ は $n$ 頂点、隣接行列 $(A_{uv})$）について、頂点集合 $[n]\times[n]$ の上の写像 $\mathrm{Rot}_{G'}$ を、頂点 $(v,i)$ と番号 $a\in[K]$ について次で定める。
+1. $a=1$：$i>1$ なら $((v,i-1),2)$、$i=1$ なら $((v,i),1)$。
+2. $a=2$：$i<n$ なら $((v,i+1),1)$、$i=n$ なら $((v,i),2)$。
+3. $a=3$：$A_{vi}=1$ なら $((i,v),3)$、そうでなければ $((v,i),3)$。
+4. $a\ge4$：$((v,i),a)$。
+
+このとき $G'$ は頂点 $n^{2}$ 個の $K$ 正則多重グラフで、どの頂点にも固定ループ（番号 $4$）があり、$(s,1)$ と $(t,1)$ が $G'$ で連結であることと、$s$ と $t$ が $G$ で連結であることは同値である。さらに $\mathrm{Rot}_{G'}$ は、入力と $((v,i),a)$ から対数領域で計算できる。
+:::
+
+::: intuition
+各頂点 $v$ を、$n$ 個の頂点が一列に並んだ「道」に置き換える。道の $u$ 番目の頂点は「$v$ から $u$ への出口」で、$G$ に辺 $uv$ があれば、$v$ の道の $u$ 番目と $u$ の道の $v$ 番目を橋でつなぐ。どの頂点からも高々 3 本の本物の辺が出るので、残りをループで埋めれば次数を一定の $K$ にそろえられる。
+:::
+
+::: proof
+**Step 1（回転写像）.** 【主張：$\mathrm{Rot}_{G'}$ は対合である】 $i>1$ なら $\mathrm{Rot}_{G'}((v,i),1)=((v,i-1),2)$ で、$i-1<n$ なので $\mathrm{Rot}_{G'}((v,i-1),2)=((v,i),1)$ である。$a=2$ も同様である。$A_{vi}=1$ なら $A_{iv}=1$ なので $\mathrm{Rot}_{G'}((i,v),3)=((v,i),3)$ である。残りは固定点である。
+
+**Step 2（連結性）.** 【主張：$(s,1)$ と $(t,1)$ が連結 $\iff$ $s$ と $t$ が連結】 (⇐) 各 $v$ について $(v,1),\dots,(v,n)$ は番号 $1,2$ の辺で一列につながる。$G$ の辺の列 $s=u_{0},\dots,u_{r}=t$ について、$(u_{a},u_{a+1})$ と $(u_{a+1},u_{a})$ は番号 $3$ の辺で結ばれるので、道をたどって $(s,1)$ から $(t,1)$ に行ける。(⇒) $G'$ の辺は $(v,i)$ を $(v,i\pm1)$ か、$A_{vi}=1$ のとき $(i,v)$ に結ぶので、$G'$ の歩道の第 1 成分の列は、等しい成分を除けば $G$ の辺の列である。
+
+**Step 3（計算）.** 【主張：対数領域で計算できる】 $v,i,a$ は $O(\log n)$ ビットで（$a$ は定数の 208 ビット）、場合分けは比較だけで行え、$A_{vi}$ は入力の $(v-1)n+i$ 番目の記号を、計数器で数えて読めばよい。
+:::
+
+## 回転写像の対数領域での計算 {#comp:sec-reingold-rot}
+
+\ref{comp:reingold-transform} の変換を $G_{0}\defeq G'$ に施したグラフを $G_{k}$ とする。$G_{k}$ の頂点は $(x,c_{1},\dots,c_{k})$（$x\in[n]^{2}$, $c_{j}\in\mathbb{F}_{2}^{208}$）で、辺の番号は 208 ビットの列である。$k\ge1$ のとき、$G_{k}=(G_{k-1}\mathbin{\text{\textcircled{z}}}H)^{8}$ の辺の番号は 8 個の組 $e_{q}=(i_{q},j_{q})\in[d]^{2}$ の列で、\ref{comp:rot-power} と \ref{graph:zigzag-product} の定義を書き下すと、$\mathrm{Rot}_{G_{k}}((y,c),(e_{1},\dots,e_{8}))$（$y\in V(G_{k-1})$, $c\in V(H)$）は次の手順で求まる：$q=1,\dots,8$ について順に、$c\gets c+s_{i_{q}}$（ジグ）、$(y,c)\gets\mathrm{Rot}_{G_{k-1}}(y,c)$（大きな一歩。$c$ を $G_{k-1}$ の番号として使う）、$c\gets c+s_{j_{q}}$（ザグ）とし、最後の $(y,c)$ と番号 $((j_{8},i_{8}),\dots,(j_{1},i_{1}))$ を出力する。$\mathrm{Rot}_{H}$ は番号を変えないので、ジグザグ積の一歩の出力の番号は $(j_{q},i_{q})$ になる。
+
+::: theorem 回転写像の対数領域での計算 {#comp:reingold-rot-logspace keywords="the rotation map of G_k can be computed in place: the slot c_{k} serves as the label for G_{k-1}; each level needs only a constant number of extra bits; space O(log n) + O(k)" index="回転写像の対数領域での計算|かいてんしゃぞうのたいすうりょういきでのけいさん" refname="回転写像の対数領域での計算"}
+定数 $c_{\ast}$ と、次の性質をもつ決定性の手続き $\mathrm{ROT}_{k}$（$k\ge0$）がある：入力 $\langle G,s,t\rangle$ を読み取り専用で参照し、作業テープの決まった場所に書かれた $G_{k}$ の頂点 $z$ と番号 $a$ を、その場で $\mathrm{Rot}_{G_{k}}(z,a)$ に書き換える。そのとき $z$ と $a$ の場所以外に使う作業領域を $S(k)$ とすると、
+$$
+S(k)\le S(0)+c_{\ast}k,\qquad S(0)=O(\log n)
+$$
+が成り立つ。
+:::
+
+::: intuition
+再帰的に計算するとき、普通は各段で呼び出しの情報（頂点や番号）を丸ごと保存するので、段数 $\times$ 頂点の大きさの記憶が要る。ここでは、頂点を一つの場所に置いたまま書き換え、$G_{k}$ の頂点の最後の成分 $c_{k}$ を、そのまま $G_{k-1}$ への番号として渡す。各段が自分だけのために覚えるのは「8 回のうち何回目か」と「呼び出しの前か後か」だけで、これは定数ビットである。
+:::
+
+::: proof
+$k$ についての帰納法で示す。
+
+**Step 1（$k=0$）.** 【主張：$\mathrm{ROT}_{0}$ は領域 $O(\log n)$ で作れる】 \ref{comp:reingold-preprocess} の最後の主張による。
+
+**Step 2（$\mathrm{ROT}_{k}$ の手順）.** 【主張：$\mathrm{ROT}_{k-1}$ を使って、$\mathrm{ROT}_{k}$ を上の手順どおりに作れる】 $z=(y,c_{k})$、$a=(e_{1},\dots,e_{8})$ とする。$\mathrm{ROT}_{k}$ は自分用の領域 $R_{k}$ に、回数 $q\in[8]$ と、「ジグの後・大きな一歩の後」の別を書き、次を行う。$q$ 番目の組 $e_{q}=(i_{q},j_{q})$ を $a$ の場所から読み、$c_{k}$ の場所の 208 ビットに $s_{i_{q}}$ を足す（$s_{1},\dots,s_{d}$ は機械の有限の表にある）。次に、$y$ を頂点、$c_{k}$ の場所を番号とみて $\mathrm{ROT}_{k-1}$ を呼ぶ。これで $(y,c_{k})$ はその場で $\mathrm{Rot}_{G_{k-1}}(y,c_{k})$ に書き換わる。戻ったら $c_{k}$ の場所に $s_{j_{q}}$ を足し、$q$ を一つ進める。8 回の後、$a$ の場所の 16 個の 13 ビットの塊を並べ替えて $((j_{8},i_{8}),\dots,(j_{1},i_{1}))$ にする（定数個のビットの置換なので、定数の一時領域でできる）。$\mathrm{ROT}_{k-1}$ が書き換えるのは $y$ と $c_{k}$ の場所だけなので、$a$ の場所の $e_{q}$ は呼び出しで壊れない。
+
+**Step 3（領域の漸化式）.** 【主張：$S(k)\le\lvert R_{k}\rvert+S(k-1)$ で、$\lvert R_{k}\rvert$ は $k$ と $n$ によらない定数 $c_{\ast}$ 以下】 $R_{k}$ に書くのは $q$（3 ビット）、呼び出しの前後の別（1 ビット）、並べ替えの一時領域（定数）だけである。$\mathrm{ROT}_{k-1}$ を呼んでいる間、$\mathrm{ROT}_{k}$ が保存しておく情報は $R_{k}$ だけで、$\mathrm{ROT}_{k-1}$ はその外に $S(k-1)$ の領域を使う。
+
+**Step 4（機械での実現）.** 【主張：手続きの入れ子をチューリング機械で実現しても、使用領域は $S(0)+c_{\ast}k+O(\log n)$ に収まる】 作業テープに、頂点の成分 $x,c_{1},\dots,c_{k}$ と番号 $a$ を決まった順に並べ、その後に $R_{k},R_{k-1},\dots,R_{1}$ と、今どの段を実行しているかを示す数 $k'$（$O(\log k)$ ビット）を置く。段 $k'$ の手続きの「番号の場所」は、$k'=k$ なら $a$、$k'<k$ なら $c_{k'+1}$ で、その位置は $k'$ から計数器で求まる。段 $k'$ が下の段を呼ぶときは $k'$ を一つ減らして $R_{k'-1}$ を初期化し、下の段が終わったら $k'$ を一つ増やして、$R_{k'}$ に書いた回数と前後の別から続きを行う。必要な計数器は $O(\log n+\log k)$ ビットである。
+
+Step 1〜3 から $S(k)\le S(0)+c_{\ast}k$ である。
+
+::: hypcheck
+- **その場での書き換え**：Step 2 で、$G_{k-1}$ の番号を別の場所に写さず、頂点の成分 $c_{k}$ をそのまま番号として渡した。写していたら各段で 208 ビットではなく頂点全体の大きさが要り、全体で $O(\log^{2}n)$ になる。
+- **ジグザグ積の番号が $H$ の頂点であること**：Step 2 で、$G_{k-1}$ の次数が $H$ の頂点数に等しいこと（\ref{comp:reingold-transform.1}）を、$c_{k}$ を番号として使えることに使った。
+- **$H$ が固定された有限のグラフであること**：Step 2 で、$\mathrm{Rot}_{H}$ を有限の表で計算するのに使った。
+:::
+:::
+
+## ラインゴールドの定理 {#comp:sec-reingold-theorem}
+
+::: theorem ラインゴールドの定理 {#comp:reingold keywords="Reingold's theorem: undirected st-connectivity is in deterministic logspace, USTCONN in L" index="ラインゴールドの定理|らいんごーるどのていり, ライングールドの定理|らいんぐーるどのていり" refname="ラインゴールドの定理"}
+$\mathrm{USTCONN}\in\mathrm{L}$。
+:::
+
+::: intuition
+無向グラフの二頂点がつながっているかどうかは、硬貨も当て推量も使わず、頂点の番号を定数個覚えるだけの記憶で判定できる。グラフを展開性のよい形に作り替えれば、つながっている二頂点は短い道で結ばれ、短い道は全部試せるからである。
+:::
+
+::: proof
+**Step 1（アルゴリズム）.** 【主張：次の決定性の機械 $R$ が作れる】 $R$ は入力が \ref{comp:ustconn} の形かを確かめ（そうでなければ拒否）、$s=t$ なら受理する。$N\defeq n^{2}$、$\ell\defeq\lceil\log(2KN^{2})\rceil$、$L\defeq\lceil\log(NK^{\ell})\rceil+1$ とおく。$\ell=209+\lceil4\log n\rceil$ 程度、$L=O(\ell)=O(\log n)$ である。$R$ は長さ $L$ の番号の列 $(a_{1},\dots,a_{L})$（各 $a_{q}$ は 208 ビット）を、$208L$ ビットの計数器で辞書式にすべて数え上げ、各列について次を行う：作業テープに $G_{\ell}$ の頂点 $z_{s}\defeq((s,1),0,\dots,0)$ を書き、$q=1,\dots,L$ について番号の場所に $a_{q}$ を書いて $\mathrm{ROT}_{\ell}$ を実行する（出力の番号は捨てる）。最後の頂点が $z_{t}\defeq((t,1),0,\dots,0)$ に等しければ受理する。すべての列で等しくなければ拒否する。
+
+**Step 2（領域）.** 【主張：$R$ の使用領域は $O(\log m)$（$m$ は入力の長さ）】 計数器は $208L=O(\log n)$ ビット、頂点は $2\lceil\log(n+1)\rceil+208\ell=O(\log n)$ ビット、番号は 208 ビットで、\ref{comp:reingold-rot-logspace} から $\mathrm{ROT}_{\ell}$ の作業領域は $S(0)+c_{\ast}\ell=O(\log n)$ である。$n\le m$ なので全体は $O(\log m)$ である。$R$ は決定性で、列の個数が有限なので停止する。
+
+**Step 3（つながっていない場合）.** 【主張：$s,t$ が $G$ で連結でなければ $R$ は拒否する】 \ref{comp:reingold-preprocess} から $(s,1)$ と $(t,1)$ は $G'$ で連結でなく、\ref{comp:transform-components} から $z_{s}$ と $z_{t}$ は $G_{\ell}$ で連結でない。$R$ がたどる頂点の列は $G_{\ell}$ の歩道なので、$z_{t}$ に着くことはない。
+
+**Step 4（つながっている場合）.** 【主張：$s\neq t$ が $G$ で連結なら $R$ は受理する】 $(s,1)$ を含む $G'$ の連結成分を $C$ とすると、\ref{comp:reingold-preprocess} から $(t,1)\in C$ で、$G'|_{C}$ は連結で、どの頂点にも固定ループがある。\ref{comp:transform-components} の Step 1 から、$G_{\ell}$ を $C\times V(H)^{\ell}$ に制限したものは $G'|_{C}$ から同じ変換で作ったグラフで、$\ell\ge\log(2K\lvert C\rvert^{2})$ なので \ref{comp:reingold-transform.2} から $\hat\lambda\le\frac{1}{2}$ である。その頂点数 $N'\defeq\lvert C\rvert K^{\ell}\le NK^{\ell}$ について $L>\log N'$ なので、\ref{comp:expander-walk-length} から $z_{s}$ から $z_{t}$ へ導く長さ $L$ の番号の列がある。$R$ はその列を数え上げたときに受理する。
+
+::: hypcheck
+- **辺に向きがないこと**：\ref{comp:reingold-preprocess} で回転写像（対合）を作るのに使った。有向グラフの到達可能性は NL 完全（\ref{comp:path-nl-complete}）で、同じ方法は使えない。
+- **変換の段数が $O(\log n)$**：Step 2 で、\ref{comp:reingold-rot-logspace} の $c_{\ast}\ell$ と頂点の大きさ $208\ell$ を $O(\log n)$ に収めるのに使った。
+- **展開性**：Step 4 で、短い番号の列で目的の頂点に着けることに使った。展開性がなければ、到達に必要な長さは頂点数の程度になり、列の数え上げの計数器が多項式の長さになる。
+:::
+:::
+
+::: corollary SL = L {#comp:sl-equals-l keywords="SL = L as a consequence of Reingold's theorem and the SL-completeness of USTCONN" index="SL = L|えすえるいこーるえる"}
+\ref{comp:ustconn-sl-complete} のもとで、$\mathrm{SL}=\mathrm{L}$ である。
+:::
+
+::: proof
+$A\in\mathrm{SL}$ なら \ref{comp:ustconn-sl-complete.3} から $A\le_{\mathrm{L}}\mathrm{USTCONN}$ で、\ref{comp:reingold} と \ref{comp:logspace-composition} から $A\in\mathrm{L}$ である。逆に $A\in\mathrm{L}$ なら、$w\in A$ のとき一頂点のグラフの入力 $\langle G_{1},1,1\rangle$、$w\notin A$ のとき二頂点で辺のないグラフの入力 $\langle G_{2},1,2\rangle$ を出力する写像は対数領域で計算でき（$A$ を対数領域で判定してから定数の文字列を書く）、$A\le_{\mathrm{L}}\mathrm{USTCONN}$ を与える。\ref{comp:ustconn-sl-complete.1}・\ref{comp:ustconn-sl-complete.2} から $A\in\mathrm{SL}$ である。
+:::
+
+## RL と L の現状 {#comp:sec-reingold-rl}
+
+\ref{comp:reingold} は、乱択対数領域のアルゴリズム（\ref{comp:ustconn-rl}）の代表例を脱乱択したものである。乱択対数領域のクラス RL（\ref{comp:class-rl}）全体、さらに両側の誤りを許すクラス BPL が L に等しいかは、2026-12-24 時点で未解決である。知られている主な結果を、確かめた範囲とともに並べる（いずれも本サイトでは証明しない）。
+
+::: table 乱択対数領域の脱乱択の主な結果 {#comp:table-rl-l}
+| 年 | 結果 | 文献（確かめた範囲） |
+|---|---|---|
+| 1992 | 種の長さ $O(\log^{2}n)$ で対数領域の計算をだます擬似乱数生成器 | N. Nisan, Pseudorandom generators for space-bounded computation, *Combinatorica* 12 (1992), 449–461（書誌と要旨を Crossref・大学の書誌で確認） |
+| 1992 | $\mathrm{RL}\subseteq\mathrm{SC}$（多項式時間かつ領域 $O(\log^{2}n)$） | N. Nisan, RL ⊆ SC, *STOC* 1992, 619–623、雑誌版 *Comput. Complexity* 4 (1994), 1–11（書誌を dblp・Springer の記録で確認） |
+| 1999 | $\mathrm{BPL}\subseteq\mathrm{SPACE}(\log^{3/2}n)$ | M. Saks, S. Zhou, $\mathrm{BP_{H}SPACE}(S)\subseteq\mathrm{DSPACE}(S^{3/2})$, *J. Comput. System Sci.* 58 (1999), 376–403（書誌を dblp で確認） |
+| 2005 | $\mathrm{USTCONN}\in\mathrm{L}$ | O. Reingold, *STOC* 2005, 376–385、雑誌版 *J. ACM* 55 (2008), Article 17（書誌を dblp・Crossref で確認） |
+| 2021 | $\mathrm{BPL}\subseteq\mathrm{SPACE}(\log^{3/2}n/\sqrt{\log\log n})$ | W. M. Hoza, Better pseudodistributions and derandomization for space-bounded computation, *APPROX/RANDOM* 2021, LIPIcs 207, 28:1–28:23（書誌と要旨を出版社（Dagstuhl）の頁で確認） |
+:::
+
+出発点は、\ref{comp:rl-basic.2} と、サヴィッチの定理の証明を対数領域に当てはめた系（\ref{comp:sec-nl-complete} の最後の系）から従う $\mathrm{RL}\subseteq\mathrm{NL}\subseteq\mathrm{SPACE}(\log^{2}n)$ である。表の確認はすべて 2026-12-24 に行い、論文の本文は読んでいない（要旨と書誌の範囲）。補足：
+- 無向到達可能性については、ラインゴールド以前に領域 $O(\log^{4/3}n)$ のアルゴリズム（Armoni, Ta-Shma, Wigderson, Zhou, *J. ACM* 2000）があり、ラインゴールドと独立に V. Trifonov が領域 $O(\log n\log\log n)$ のアルゴリズムを示した（STOC 2005）、と Reingold の論文の要旨・序論にある（要旨の範囲で確認）。
+- W. M. Hoza の概説 Recent progress on derandomizing space-bounded computation（ECCC TR22-121、2022）がこの分野の進展をまとめている（書誌を ECCC で確認）。2026-12-24 の検索では、$\mathrm{BPL}$ の脱乱択の指数 $3/2$ を改める結果は見つからなかった。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{comp:reingold} の証明は、入力のグラフについて「無向であること」以外の何も使わない。次数の制限も、連結性も仮定せず、前処理で次数をそろえ、連結成分ごとに議論した。小さなグラフ $H$ は存在だけを使い、それを見つける手間は定数なので、アルゴリズムの領域には影響しない。
+
+**変形と一般化.** \ref{comp:reingold} の判定機を部品として繰り返し呼び出せば、無向グラフの連結成分の個数を数えること（\see{comp:ex-sb-reingold-2}）や、二部グラフかどうかの判定（\see{comp:ex-sb-reingold-3}）も対数領域でできる。\ref{comp:sl-equals-l} は、\ref{comp:ustconn-sl-complete} を事実として使っている。
+
+**高い視点から：ランダムさの代わりに構造を.** ランダムウォークが迷路を解けるのは、ランダムな歩みが偏りなくグラフ全体を探るからだった（\ref{comp:cover-time}）。ラインゴールドの定理は、その「偏りのなさ」を硬貨ではなくグラフ自身に持たせる。展開性のよいグラフでは、どんな歩き方をしても短い時間で全体に広がるので、すべての短い歩き方を順に試せば、ランダムに歩くのと同じ効果が決定的に得られる。ランダムさを、エクスパンダーという明示的な構造で置き換える——これは脱乱択という大きな流れの典型であり、RL = L という予想は、同じことがすべての乱択対数領域のアルゴリズムでできるかを問うている。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文脈依存文法と単調文法 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/03-computation/08-space-bounded/01-context-sensitive.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 文脈依存文法と単調文法 {#comp:page-context-sensitive keywords="context-sensitive grammar, type 1 grammar, monotone grammar, noncontracting grammar, length-increasing grammar, context-sensitive language, a^n b^n c^n, every context-free language is context-sensitive, membership problem for monotone grammars is decidable, diagonalization: context-sensitive languages are properly contained in decidable languages"}
+
+文脈自由文法（\ref{comp:cfg}）は、変数を一つずつ、周りに何があるかに関係なく書き換える。周りの記号（文脈）を見てから書き換えることを許すと、生成できる言語は増える。このページでは、文脈を見て変数を一つ書き換える**文脈依存文法**と、書き換えで文字列が短くならないことだけを要求する**単調文法**を定義する。単調文法で $\{a^{n}b^{n}c^{n}:n\ge1\}$ を生成し（文脈自由でないことは \ref{comp:ex-anbncn}）、文脈自由言語が文脈依存言語であること、単調文法の生成する言語が決定可能であること、対角線論法で決定可能だが単調文法では生成できない言語があることを示す。次のページ（\see{comp:page-kuroda}）で、文脈依存文法・単調文法・線形有界オートマトンの三つが同じ言語のクラスを定めることを示す。
+
+## 記法と定義の確認 {#comp:sec-csg-notation}
+
+::: notation
+- 文字列・言語・連接は \ref{comp:page-finite-automata}、文脈自由文法・導出・チョムスキー標準形は \ref{comp:page-context-free} のとおり。集合 $X$ 上の空でない文字列全体を $X^{+}\defeq X^{\ast}\setminus\{\varepsilon\}$ と書く。
+- 文字列の記号の出現回数を $\#_{x}(u)$（$u$ の中の記号 $x$ の個数）と書く。
+- 決定可能・判定機は \ref{comp:recognizable-decidable} のとおり。アルゴリズムは \ref{comp:page-turing-machines} と同じ高水準の記述で与える。
+- **選択公理**：使わない（文法・文字列はすべて有限の対象で、構成はすべて具体的である）。
+:::
+
+## 二種類の文法 {#comp:sec-csg-definitions}
+
+::: definition 単調文法 {#comp:monotone-grammar keywords="monotone grammar, noncontracting grammar, length-increasing grammar, phrase structure grammar with |alpha| <= |beta|, derivation" index="単調文法|たんちょうぶんぽう, 非縮小文法|ひしゅくしょうぶんぽう"}
+**単調文法**とは、組 $G=(V,\Sigma,R,S)$ で、$V$ は有限集合（変数）、$\Sigma$ は $V$ と交わらない有限集合（終端記号）、$S\in V$ は開始変数、$R$ は規則 $\alpha\to\beta$（$\alpha,\beta\in(V\cup\Sigma)^{\ast}$）の有限集合で、次を満たすものをいう。
+1. 各規則 $\alpha\to\beta$ の左辺 $\alpha$ は変数を少なくとも一つ含む。
+2. 規則 $S\to\varepsilon$ を除き、すべての規則で $1\le\lvert\alpha\rvert\le\lvert\beta\rvert$ である。
+3. $S\to\varepsilon\in R$ なら、$S$ はどの規則の右辺にも現れない。
+
+$u,v\in(V\cup\Sigma)^{\ast}$ について、$u=x\alpha y$, $v=x\beta y$ で $\alpha\to\beta\in R$ となるとき $u\Rightarrow v$ と書き、その反射推移閉包を $\Rightarrow^{\ast}$ と書く。$L(G)\defeq\{w\in\Sigma^{\ast}:S\Rightarrow^{\ast}w\}$ を $G$ の**生成する言語**という。
+:::
+
+::: intuition
+単調文法では、文字列の一部分をまとめて別の文字列に書き換えてよいが、書き換えで文字列が短くなってはいけない。ただし空文字列を生成するための例外 $S\to\varepsilon$ だけは許す。
+:::
+
+::: definition 文脈依存文法 {#comp:csg keywords="context-sensitive grammar, type 1 grammar, rules alpha A beta -> alpha gamma beta, context-sensitive language" index="文脈依存文法|ぶんみゃくいぞんぶんぽう, 文脈依存言語|ぶんみゃくいぞんげんご, 型 1 文法|かたいちぶんぽう" refname="文脈依存文法"}
+単調文法 $G=(V,\Sigma,R,S)$ で、$S\to\varepsilon$ 以外のすべての規則が
+$$
+\alpha A\beta\to\alpha\gamma\beta\qquad(A\in V,\ \alpha,\beta\in(V\cup\Sigma)^{\ast},\ \gamma\in(V\cup\Sigma)^{+})
+$$
+の形をしているものを**文脈依存文法**という。ある文脈依存文法が生成する言語を**文脈依存言語**という。
+:::
+
+::: intuition
+文脈依存文法の一回の書き換えは、「左に $\alpha$、右に $\beta$ があるときに限り、変数 $A$ を空でない文字列 $\gamma$ に置き換える」という操作である。$\alpha$ と $\beta$ は書き換えの条件（文脈）で、それ自体は変わらない。文脈がいつも空なら文脈自由文法の規則になる。
+:::
+
+::: example
+1. 文脈依存文法の規則 $\alpha A\beta\to\alpha\gamma\beta$ は $\lvert\alpha A\beta\rvert\le\lvert\alpha\gamma\beta\rvert$ を満たし、左辺は変数 $A$ を含むので、文脈依存文法は単調文法の特別な場合である。
+2. $CB\to BC$ は単調文法の規則として許されるが、二つの記号を同時に変えるので文脈依存文法の規則の形ではない。次のページで、単調文法の生成する言語はすべて文脈依存言語であることを示す（\see{comp:kuroda}）。
+:::
+
+このページで扱う文法は、チョムスキーの文法の階層で「型 1」と呼ばれるものである（\ref{comp:sec-csg-history} で文献に触れる）。
+
+## 文脈自由でない言語の生成 {#comp:sec-csg-example}
+
+::: proposition $a^{n}b^{n}c^{n}$ を生成する単調文法 {#comp:monotone-anbncn keywords="monotone grammar for a^n b^n c^n: S -> aSBC | aBC, CB -> BC, aB -> ab, bB -> bb, bC -> bc, cC -> cc" index="a^n b^n c^n の文法|えーえぬびーえぬしーえぬのぶんぽう"}
+$V=\{S,B,C\}$, $\Sigma=\{a,b,c\}$ とし、規則を
+$$
+S\to aSBC,\quad S\to aBC,\quad CB\to BC,\quad aB\to ab,\quad bB\to bb,\quad bC\to bc,\quad cC\to cc
+$$
+とする単調文法 $G$ について、$L(G)=\{a^{n}b^{n}c^{n}:n\ge1\}$ である。
+:::
+
+::: proof
+**Step 1（$\supseteq$）.** 【主張：$n\ge1$ について $S\Rightarrow^{\ast}a^{n}b^{n}c^{n}$】 $S\to aSBC$ を $n-1$ 回、$S\to aBC$ を一回使うと $S\Rightarrow^{\ast}a^{n}(BC)^{n}$ である。$CB\to BC$ で、$C$ の直後に $B$ がある限り入れ替えると、$B$ の後に $C$ が来る対の個数（転倒数）が一つずつ減り、有限回で $a^{n}B^{n}C^{n}$ になる。$aB\to ab$ を一回、$bB\to bb$ を $n-1$ 回使って $a^{n}b^{n}C^{n}$、$bC\to bc$ を一回、$cC\to cc$ を $n-1$ 回使って $a^{n}b^{n}c^{n}$ を得る。
+
+**Step 2（個数の不変量）.** 【主張：$S\Rightarrow^{\ast}u$ なら $\#_{a}(u)=\#_{b}(u)+\#_{B}(u)=\#_{c}(u)+\#_{C}(u)$】 $u=S$ では三つとも $0$ である。$S\to aSBC$, $S\to aBC$ は三つの量をどれも $1$ 増やし、$CB\to BC$ は変えず、$aB\to ab$, $bB\to bb$ は $B$ を $b$ に、$bC\to bc$, $cC\to cc$ は $C$ を $c$ に変えるだけなので、どの規則も等式を保つ。
+
+**Step 3（形の不変量）.** 【主張：$S\Rightarrow^{\ast}u$ なら次の三つが成り立つ：(i) $u=a^{k}x$ で、$x$ は $a$ を含まず、$S$ は $x$ の先頭にだけ現れうる。(ii) $u$ の中のどの $b$ の直前の記号も $a$ か $b$ である。(iii) $u$ の中のどの $c$ の直前の記号も $b$ か $c$ である】 $u=S$ では成り立つ。(i) は、$a$ を作る規則が $S\to aSBC$, $S\to aBC$ だけで、そのとき $S$ が $a^{k}$ の直後にあることから保たれる。(ii) について、$b$ を作る規則 $aB\to ab$, $bB\to bb$ は作った $b$ の直前を $a$ か $b$ にする。既にある $b$ の直前の記号は $a$ か $b$ で、終端記号はどの規則の左辺でも書き換えられない（左辺の終端記号は文脈としてそのまま残る）ので、直前の記号は変わらない。(iii) も同様である。
+
+**Step 4（$\subseteq$）.** 【主張：$S\Rightarrow^{\ast}w\in\Sigma^{\ast}$ なら、ある $n\ge1$ で $w=a^{n}b^{n}c^{n}$】 Step 3 の (i) から $w=a^{k}x$, $x\in\{b,c\}^{\ast}$ である。$x$ の中で $c$ の後に $b$ が現れたとすると、そのような $b$ のうち最初のものの直前は $c$ になり (ii) に反する。$x$ が $c$ で始まり $k\ge1$ なら、その $c$ の直前は $a$ で (iii) に反し、$k=0$ ならその $c$ には直前の記号がない。$w=S$ ではないので最初の段で $S$ を書き換えており、どちらの規則も $a$ を作るので $k\ge1$ である。ゆえに $x=b^{i}c^{j}$ で、Step 2 から $k=i=j$ である。
+
+::: hypcheck
+- **$CB\to BC$**：Step 1 で $B$ と $C$ を並べ替えるのに使った。この規則は二つの記号を同時に書き換えるので、文法は単調だが文脈依存文法の形ではない。
+- **終端記号は書き換えられないこと**：Step 3 の (ii)(iii) を保つのに使った。
+- **個数の不変量**：Step 4 で三つの個数をそろえるのに使った。形の不変量だけでは $a^{2}bc$ のような文字列を除けない。
+:::
+:::
+
+::: corollary {#comp:csl-not-cfl-example}
+文脈自由でないが、単調文法で生成される言語がある。
+:::
+
+::: proof
+$\{a^{n}b^{n}c^{n}:n\ge1\}$ は \ref{comp:monotone-anbncn} から単調文法で生成される。これが文脈自由なら、$\{\varepsilon\}$ との和（文脈自由言語は和で閉じている。\ref{comp:cfl-closure}）である $\{a^{n}b^{n}c^{n}:n\ge0\}$ も文脈自由になり、\ref{comp:ex-anbncn} に反する。
+:::
+
+## 文脈自由言語との関係 {#comp:sec-csg-cfl}
+
+::: proposition 文脈自由言語は文脈依存 {#comp:cfl-in-csl keywords="every context-free language is context-sensitive, Chomsky normal form rules are context-sensitive" index="文脈自由言語は文脈依存|ぶんみゃくじゆうげんごはぶんみゃくいぞん"}
+すべての文脈自由言語は文脈依存言語である。
+:::
+
+::: proof
+文脈自由言語 $A$ は、チョムスキー標準形の CFG $G=(V,\Sigma,R,S)$ で生成される（\ref{comp:chomsky-normal-form}）。$G$ の規則は $A\to BC$（$B,C\in V\setminus\{S\}$）、$A\to a$（$a\in\Sigma$）、$S\to\varepsilon$ のどれかである（\ref{comp:cnf}）。前の二つは文脈が空の文脈依存文法の規則で、右辺は空でない。$S\to\varepsilon$ については、$S$ はどの規則の右辺にも現れない（$B,C\neq S$ だから）。また、どの規則の左辺も変数一つなので \ref{comp:monotone-grammar.1}・\ref{comp:monotone-grammar.2} を満たす。CFG と単調文法の一段の生成の定義は、左辺が変数一つのとき一致するので、$G$ は同じ言語を生成する文脈依存文法である。
+:::
+
+## 決定可能性と対角線論法 {#comp:sec-csg-decidable}
+
+::: theorem 単調文法の所属問題は決定可能 {#comp:monotone-decidable keywords="membership problem for monotone grammars is decidable, sentential forms of length at most |w|, bounded search" index="単調文法の所属問題|たんちょうぶんぽうのしょぞくもんだい"}
+単調文法 $G$ と文字列 $w$ が与えられたとき、$w\in L(G)$ かどうかを決定するアルゴリズムがある（$G$ と $w$ の両方を入力とする一つの判定機で決定できる）。とくに単調文法の生成する言語、したがって文脈依存言語は決定可能である。
+:::
+
+::: intuition
+単調文法の導出では文字列が短くならないので、長さ $n$ の文字列を導くまでの途中の文字列はすべて長さ $n$ 以下である。長さ $n$ 以下の文字列は有限個しかないので、そこから到達できるものをすべて調べ尽くせる。
+:::
+
+::: proof
+**Step 1（空文字列）.** 【主張：$\varepsilon\in L(G)$ であることと $S\to\varepsilon\in R$ は同値である】 $S\to\varepsilon$ 以外の規則は長さを減らさず、どの規則の左辺も長さ $1$ 以上なので、長さ $0$ の文字列は規則 $S\to\varepsilon$ を使う段でしか生じない。その段の左辺 $S$ を含む文字列 $xSy$ は、\ref{comp:monotone-grammar.3} から $S$ 自身でなければならない（$S$ は最初の文字列にしか現れない）。
+
+**Step 2（長さの上界）.** 【主張：$w\neq\varepsilon$, $\lvert w\rvert=n$ で $S=u_{0}\Rightarrow u_{1}\Rightarrow\cdots\Rightarrow u_{k}=w$ なら、すべての $i$ で $1\le\lvert u_{i}\rvert\le n$】 規則 $S\to\varepsilon$ を使うと Step 1 のとおり $\varepsilon$ になり、$\varepsilon$ からはどの規則も使えない（左辺が空でない）ので、$w\neq\varepsilon$ に至る導出では使われない。残りの規則は長さを減らさないので $1=\lvert u_{0}\rvert\le\lvert u_{1}\rvert\le\cdots\le\lvert u_{k}\rvert=n$ である。
+
+**Step 3（探索）.** 【主張：次の手続きは停止し、$w\in L(G)$ のとき、かつそのときに限り受理する】 $w=\varepsilon$ なら Step 1 で答える。$w\neq\varepsilon$ なら、長さ $1$ 以上 $n$ 以下の $(V\cup\Sigma)$ 上の文字列の集合 $F$（有限）を考え、$X_{0}\defeq\{S\}$、$X_{j+1}\defeq X_{j}\cup\{v\in F:\text{ある }u\in X_{j}\text{ で }u\Rightarrow v\}$ と定める。$X_{j}$ は $F$ の中で増加するので、ある $j\le\lvert F\rvert$ で $X_{j+1}=X_{j}$ となり、そこで止める。$u\Rightarrow v$ かどうかは、規則と $u$ の分解 $u=x\alpha y$ を有限個調べれば判定できる。止まったときの $X_{j}$ は「$S$ から $F$ の中だけを通って導ける文字列」の全体であり（導出の段数に関する帰納法）、Step 2 から $w\in L(G)$ であることと $w\in X_{j}$ は同値である。
+
+::: hypcheck
+- **単調性 $\lvert\alpha\rvert\le\lvert\beta\rvert$**：Step 2 で途中の文字列の長さを抑えるのに使った。一般の文法（句構造文法）では途中で長くなってから縮むことができ、所属問題は決定可能とは限らない（任意のチューリング機械の受理を模倣できるため。ここでは証明しない）。
+- **$S$ が右辺に現れないこと**：Step 1・Step 2 で、規則 $S\to\varepsilon$ が導出の途中で使われないことに使った。
+:::
+:::
+
+::: theorem 決定可能だが文脈依存でない言語 {#comp:decidable-not-csl keywords="diagonalization: there is a decidable language not generated by any monotone grammar; context-sensitive languages are a proper subclass of decidable languages" index="決定可能だが文脈依存でない言語|けっていかのうだがぶんみゃくいぞんでないげんご"}
+$\{0,1\}$ 上の言語で、決定可能だが、どの単調文法でも生成されない（とくに文脈依存でない）ものがある。
+:::
+
+::: intuition
+単調文法は有限の記述なので、二進の文字列で番号を付けて並べられる。「自分の番号を、その番号の文法が生成しない」という文字列を集めると、どの文法の言語とも少なくとも一か所で食い違う。一方で、所属が判定できる（\ref{comp:monotone-decidable}）ので、この言語自体は決定可能である。
+:::
+
+::: proof
+**Step 1（符号化）.** 【主張：終端記号が $\{0,1\}$ の単調文法の符号 $\langle G\rangle\in\{0,1\}^{\ast}$ を、符号かどうかが決定可能で、どの単調文法にも同じ言語を生成する文法の符号があるように定められる】 変数を $X_{1},\dots,X_{k}$（$X_{1}$ が開始変数）と名付けた文法だけを考え、記号 $0,1,X_{i},\to,{;}$ をそれぞれ固定した二進の語（$X_{i}$ は $i$ の一進表示を使う）に置き換えて、規則を並べた文字列を二進に直したものを符号とする。符号の形をしているか、条件 \ref{comp:monotone-grammar.1}〜\ref{comp:monotone-grammar.3} を満たすかは、有限の文字列の検査で決定できる。任意の単調文法は、変数の名前を付け替えれば（生成する言語は変わらない）この形になる。
+
+**Step 2（対角線）.** 【主張：$D\defeq\{x\in\{0,1\}^{\ast}:x=\langle G\rangle\text{ となる単調文法 }G\text{ があり、}x\notin L(G)\}$ は決定可能で、どの単調文法でも生成されない】 判定機は、入力 $x$ が単調文法の符号かを調べ、そうでなければ拒否し、符号なら \ref{comp:monotone-decidable} の判定機で $x\in L(G)$ かを調べて答えを反転する。ゆえに $D$ は決定可能である。$D=L(H)$ となる単調文法 $H$ があったとすると、Step 1 から $L(G)=L(H)$ となる符号化された $G$ があり、$x\defeq\langle G\rangle$ について $x\in D\iff x\notin L(G)=L(H)=D$ となって矛盾する。
+
+$D$ が文脈依存言語でないことは、文脈依存文法が単調文法であることから従う。
+:::
+
+## 補足 {#comp:sec-csg-history}
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{comp:monotone-decidable} の証明は、規則が単調であることだけを使い、文脈依存文法の形（変数を一つだけ書き換える）は使っていない。また終端記号の集合が $\{0,1\}$ であることは \ref{comp:decidable-not-csl} の符号化を簡単にするためだけで、二文字以上の任意の有限アルファベットで同じ議論ができる（一文字でも、符号の文字列を一進で書き直せば同じである）。
+
+**変形と一般化.** 単調性を外した文法（句構造文法、型 0）はチューリング機械と同じだけの言語、すなわちチューリング認識可能な言語を生成することが知られている（ここでは証明しない。\ref{comp:monotone-decidable} の hypcheck を参照）。逆に文脈を空に制限すると文脈自由文法になる。文脈依存文法と単調文法が同じ言語を生成すること、そしてそれが線形有界オートマトンの認識する言語と一致することは、次のページで機械を経由して示す（\see{comp:page-kuroda}）。型 1 の文法と線形有界オートマトンの関係については P. S. Landweber, Three theorems on phrase structure grammars of type 1, *Inform. and Control* 6 (1963), 131–136 と S.-Y. Kuroda, Classes of languages and linear-bounded automata, *Inform. and Control* 7 (1964), 207–223 がある（書誌は出版社の DOI の記録と書誌データベースで 2026-12-24 確認。本文は読んでいない）。
+
+**高い視点から：文脈は記憶の代わり.** 文脈自由文法の書き換えは、変数ごとに独立に進む「分業」で、隣が何をしているかを知らない。そのため $a$ と $b$ と $c$ の三つの個数をそろえるような、離れた場所どうしの連絡が必要な言語は作れない。文脈依存文法では、$CB\to BC$ のように記号が隣と入れ替わって伝言を運べる。隣どうしの伝言リレーで、文字列の端から端まで情報を届けられるのである。ただし文字列が縮まないという制約のために、作業に使える場所は最後にできる文字列の長さに限られる。この「場所が限られた伝言リレー」が、入力の長さの記憶しか持たない機械（線形有界オートマトン）とちょうど対応することが、次のページの主題である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>演習：領域の限られた計算 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/03-computation/08-space-bounded/07-exercises.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 演習：領域の限られた計算 {#comp:page-space-bounded-exercises keywords="exercises: union and concatenation of monotone grammar languages, deterministic LBA for a^n b^n c^n, binary counter on an LBA, equal numbers of letters, primes in unary are context-sensitive, hitting times on the complete graph with loops, exponential hitting time for a directed walk, the hypercube with a loop, spectral gap of powers, preprocessing a path, counting connected components in logspace, bipartiteness in L"}
+
+この系列の各ページの内容を使う演習を、ページの順に並べた。各節の中は、基本（★）、標準（★★）、発展（★★★）の順に並べた。後の節の問題は、前の節の問題の結果を使ってよい。
+
+## 記法と定義の確認 {#comp:sec-sbx-notation}
+
+::: notation
+- 記号と用語は、各節の見出しの下に示した対応するページの約束に従う。
+- 機械の構成は高水準の記述で与えてよい（\ref{comp:page-turing-machines} と同じ水準）。
+- **選択公理**：どの問題の解答も選択公理を使わない（有限の対象だけを扱う）。
+:::
+
+## 文脈依存文法と単調文法 {#comp:sec-sbx-csg}
+
+対応するページ：\ref{comp:page-context-sensitive}
+
+::: problem ★ 基本：和で閉じること {#comp:ex-sb-csg-1}
+$G_{1},G_{2}$ を終端記号 $\Sigma$ の単調文法とする。$L(G)=L(G_{1})\cup L(G_{2})$ となる単調文法 $G$ を作れ。
+:::
+
+::: solution
+$G_{i}=(V_{i},\Sigma,R_{i},S_{i})$ とし、変数の名前を付け替えて $V_{1}\cap V_{2}=\varnothing$ とする。新しい変数 $S_{0}$ をとり、$R$ を、$R_{1}\cup R_{2}$ から規則 $S_{1}\to\varepsilon$, $S_{2}\to\varepsilon$ を除いたものに、$S_{1}\to\beta\in R_{1}$ または $S_{2}\to\beta\in R_{2}$ となるすべての $\beta$ についての規則 $S_{0}\to\beta$ を加えたものとし、$G\defeq(V_{1}\cup V_{2}\cup\{S_{0}\},\Sigma,R,S_{0})$ とおく。
+
+**単調文法であること.** 新しい規則の左辺 $S_{0}$ は変数で、$\beta\neq\varepsilon$ なら $\lvert S_{0}\rvert=1\le\lvert\beta\rvert$ である。$S_{0}$ はどの右辺にも現れないので、$S_{0}\to\varepsilon$ があっても \ref{comp:monotone-grammar.3} を満たす。残りの規則は $G_{1},G_{2}$ の規則で、$S_{i}\to\varepsilon$ を除いたので \ref{comp:monotone-grammar.2} を満たす。
+
+**言語.** $G$ の導出の最初の一歩は $S_{0}\to\beta$ で、$\beta$ はある $G_{i}$ の規則 $S_{i}\to\beta$ の右辺である。その後に現れる変数はすべて $V_{i}$ に属する（$R_{j}$（$j\ne i$）の規則の左辺は $V_{j}$ の変数を含むので使えない）。$S_{i}\to\varepsilon\in R_{i}$ なら $S_{i}$ は $R_{i}$ のどの右辺にも現れないので、除いた規則は $G_{i}$ でも最初の一歩にしか使えない。ゆえに $S_{0}\Rightarrow\beta\Rightarrow^{\ast}w$ が $G$ の導出であることと、$S_{i}\Rightarrow\beta\Rightarrow^{\ast}w$ が $G_{i}$ の導出であることは同値で、$L(G)=L(G_{1})\cup L(G_{2})$ である。
+:::
+
+::: problem ★★ 標準：連接で閉じること {#comp:ex-sb-csg-2}
+$G_{1},G_{2}$ を終端記号 $\Sigma$ の単調文法とする。
+1. 各 $G_{i}$ について、生成する言語が同じで、$S\to\varepsilon$ 以外のすべての規則が「左辺が変数だけからなる」か「$X\to a$（$X$ は変数、$a\in\Sigma$）の形」である単調文法があることを示せ。
+2. $L(G_{1})L(G_{2})=\{uv:u\in L(G_{1}),v\in L(G_{2})\}$ を生成する単調文法があることを示せ。
+:::
+
+::: solution
+**1.** $G=(V,\Sigma,R,S)$ とし、各 $a\in\Sigma$ に新しい変数 $X_{a}$ をとる。文字列の中の各 $a$ を $X_{a}$ に置き換える写像を $u\mapsto\hat{u}$ と書く。$R'\defeq\{\hat\alpha\to\hat\beta:\alpha\to\beta\in R\}\cup\{X_{a}\to a:a\in\Sigma\}$ とし、$G'\defeq(V\cup\{X_{a}\},\Sigma,R',S)$ とおく。長さは変わらないので $G'$ は単調で、規則は求める形である。$X_{a}$ を $a$ に戻す写像 $\varphi$ で $G'$ の一歩は $G$ の一歩か恒等写像に写るので、$L(G')\subseteq L(G)$ である。逆に $S\Rightarrow^{\ast}w$ が $G$ の導出なら、各段を $\hat{\ }$ で写すと $S\Rightarrow^{\ast}\hat{w}$ が $G'$ の導出になり、最後に $X_{a}\to a$ を使って $w$ を得る。
+
+**2.** 1 の形の $G_{1}',G_{2}'$ を、変数が交わらないようにとり、規則 $S_{i}\to\varepsilon$ を除いたものを $G_{i}''$ とする（$S_{i}$ は右辺に現れないので、$L(G_{i}'')=L(G_{i})\setminus\{\varepsilon\}$ である）。新しい変数 $S_{0}$ と規則 $S_{0}\to S_{1}S_{2}$ を加えた文法 $G$ は単調である。$S_{1}S_{2}$ から導かれる文字列が $uv$（$S_{1}\Rightarrow^{\ast}u$ は $G_{1}''$ の導出、$S_{2}\Rightarrow^{\ast}v$ は $G_{2}''$ の導出）の形であることを、段数についての帰納法で示す。規則の左辺は一方の文法の変数だけからなる文字列（または一つの変数）で、$u$ は $G_{2}''$ の変数を、$v$ は $G_{1}''$ の変数を含まないので、左辺が当てはまる箇所は $u$ の中か $v$ の中に収まる。ゆえに次の段も同じ形である。よって $L(G)=(L(G_{1})\setminus\{\varepsilon\})(L(G_{2})\setminus\{\varepsilon\})$ である。$L(G_{1})L(G_{2})$ はこれに、$\varepsilon\in L(G_{1})$ なら $L(G_{2})$ を、$\varepsilon\in L(G_{2})$ なら $L(G_{1})$ を加えたもので、\ref{comp:ex-sb-csg-1} を繰り返し使えばよい。
+
+1 の形にしないと、$G_{2}$ の規則の左辺の終端記号が $u$ の末尾の終端記号と重なって当てはまり、余分な文字列が生じうる。
+:::
+
+## 線形有界オートマトンとクロダの定理 {#comp:sec-sbx-kuroda}
+
+対応するページ：\ref{comp:page-kuroda}
+
+::: problem ★ 基本：決定性の LBA {#comp:ex-sb-kuroda-1}
+$\{a^{n}b^{n}c^{n}:n\ge1\}$ を認識する決定性の LBA を作れ。
+:::
+
+::: solution
+作業記号に印のついた $\dot{a},\dot{b},\dot{c}$ を加える。まず右へ一度走査し、入力が空でなく $a^{+}b^{+}c^{+}$ の形かを状態で調べ、そうでなければ拒否する。次を繰り返す：$\vdash$ に戻り、右へ進んで最初の印のない $a$ に印を付け、さらに右へ進んで最初の印のない $b$、最初の印のない $c$ に印を付ける。印のない $a$ がなければ、印のない $b$, $c$ が残っていないかを一度の走査で確かめ、残っていなければ受理、残っていれば拒否する。$a$ に印を付けた後に印のない $b$ または $c$ が見つからなければ拒否する。各回で $a,b,c$ に一つずつ印が付くので、受理するのは三つの個数が等しいときに限る。端の記号は読むだけで書き換えず、遷移は各場面で一通りなので、\ref{comp:lba-endmarked} の条件を満たす決定性の LBA である。
+:::
+
+::: problem ★★ 標準：時点表示の個数の評価 {#comp:ex-sb-kuroda-2}
+入力 $0^{n}$ の上で $2^{n}$ 段以上動いてから受理する決定性の LBA を作れ。\ref{comp:lba-configurations} の評価と比べよ。
+:::
+
+::: solution
+$\Gamma_{0}=\{0,1\}$ とし、升目 $1,\dots,n$ の内容を、升目 $n$ を最下位の桁とする二進数とみる。機械は次を繰り返す：$\dashv$ まで右へ進み、一つ左へ戻る。そこから左へ、$1$ を $0$ に書き換えながら進み、最初の $0$ を $1$ に書き換えたら、次の回へ移る。$0$ に出会う前に $\vdash$ に着いたら（すべての桁が $1$ だった）受理する。各回で二進数は $1$ 増えるので、内容は $0,1,\dots,2^{n}-1$ をこの順にとり、受理するまでに少なくとも $2^{n}$ 回、したがって $2^{n}$ 段以上動く。
+
+\ref{comp:lba-configurations} の評価 $\lvert Q\rvert(n+2)\lvert\Gamma_{0}\rvert^{n}$ は、停止する決定性の LBA の段数の上界でもある（同じ時点表示を二度通れば停止しない）。この例は、その指数の部分 $\lvert\Gamma_{0}\rvert^{n}=2^{n}$ が実際に達成されることを示している。
+:::
+
+## 線形領域と第二の LBA 問題 {#comp:sec-sbx-lc}
+
+対応するページ：\ref{comp:page-lba-complement}
+
+::: problem ★ 基本：個数の等しい文字列 {#comp:ex-sb-lc-1}
+$\{w\in\{a,b,c\}^{\ast}:w\text{ の中の }a,b,c\text{ の個数が等しい}\}$ とその補集合が、どちらも文脈依存言語であることを示せ。
+:::
+
+::: solution
+\ref{comp:ex-sb-kuroda-1} と同様に、決定性の LBA が次を繰り返す：左から走査して印のない $a$, $b$, $c$ を一つずつ探して印を付ける。三つとも見つからなければ受理し、一部だけ見つかったら拒否する（このときは個数が異なる）。各回で三種類の文字に一つずつ印が付くので、受理するのは個数が等しいときに限る。\ref{comp:kuroda} から文脈依存言語であり、補集合は \ref{comp:csl-boolean} から文脈依存言語である。
+:::
+
+::: problem ★★ 標準：素数の長さ {#comp:ex-sb-lc-2}
+$\{a^{p}:p\text{ は素数}\}$ は文脈依存言語であることを示せ。
+:::
+
+::: solution
+\ref{comp:lba-nspace.2} と \ref{comp:kuroda} から、この言語が $\mathrm{SPACE}(n)$ に属することを示せばよい。決定性の判定機は、入力 $a^{n}$ の右の升目に二進の計数器 $d$ と $r$ を置き、$n<2$ なら拒否する。$d=2,\dots,n-1$ について、入力を左から右へ走査しながら、一升ごとに $r\gets r+1$（$r=d$ になったら $r\gets0$）とし、走査の終わりに $r=0$ なら（$d$ が $n$ を割り切る）拒否する。$d=n$ になる（入力の右端に着いたことで分かる）まで拒否しなければ受理する。計数器は $O(\log n)$ 升なので、使用領域は $n+O(\log n)=O(n)$ であり、すべての場合に停止する。
+:::
+
+## ランダムウォークと RL・SL {#comp:sec-sbx-rw}
+
+対応するページ：\ref{comp:page-random-walk-rl}
+
+::: problem ★ 基本：ループつきの完全グラフ {#comp:ex-sb-rw-1}
+頂点 $[N]$（$N\ge2$）の上で $\mathrm{Rot}(v,i)\defeq(i,v)$ と定めた $N$ 正則多重グラフ（$i=v$ のときはループ）を考える。$s\neq t$ について $H(s,t)$ と $E_{s}[T_{s}]$ を直接計算し、\ref{comp:rw-return-time} と \ref{comp:cover-time.1} と比べよ。
+:::
+
+::: solution
+どの頂点からも、次の一歩で $t$ に移る確率は $1/N$ である（番号 $i=t$）。ゆえに $s\neq t$ から始めると、$\tau_{t}$ は成功確率 $1/N$ の幾何分布に従い、$H(s,t)=N$ である。$s$ からの最初の一歩は、確率 $1/N$ で $s$ に留まり（$T_{s}=1$）、確率 $(N-1)/N$ で別の頂点に移り、そこから平均 $N$ 歩で $s$ に戻るので、$E_{s}[T_{s}]=1+\frac{N-1}{N}N=N$ となり、\ref{comp:rw-return-time} と一致する。\ref{comp:cover-time.1} の上界 $K(N-1)^{2}=N(N-1)^{2}$ は実際の値 $N$ よりはるかに大きい。上界はどんな連結なグラフにも通用するもので、道のように細長いグラフでは到達時間が実際に $N^{2}$ の程度になる。
+:::
+
+::: problem ★★ 標準：有向グラフでの指数的な到達時間 {#comp:prob-sb-directed-walk}
+頂点 $[n]$（$n\ge2$）の上のマルコフ連鎖で、$i<n$ からは確率 $\frac{1}{2}$ で $i+1$ へ、確率 $\frac{1}{2}$ で $1$ へ移り、$n$ からは $n$ に留まるものを考える（有向グラフ $i\to i+1$, $i\to1$ の上のランダムウォーク）。$1$ から始めたときの $n$ への到達時刻 $\tau_{n}$ について、$E_{1}[\tau_{n}]=2^{n}-2$ を示せ。
+:::
+
+::: solution
+**有限であること.** どの状態からも、$n-1$ 歩続けて「右へ」を選べば $n$ に着くので、$n-1$ 歩以内に $n$ に着く確率は $2^{-(n-1)}$ 以上である。\ref{prb:strong-markov} を時刻 $k(n-1)$ で繰り返し使うと $P_{i}(\tau_{n}>k(n-1))\le(1-2^{-(n-1)})^{k}$ となり、$h_{i}\defeq E_{i}[\tau_{n}]$ は有限である（\ref{prb:tail-formula}）。
+
+**最初の一歩で分ける.** \ref{comp:rw-adjacent-hitting} の Step 1 と同じく、$i<n$ について $h_{i}=1+\frac{1}{2}h_{i+1}+\frac{1}{2}h_{1}$、$h_{n}=0$ である。$e_{i}\defeq h_{1}-h_{i}$ とおくと、式は $e_{i+1}=2e_{i}+2$ と書け、$e_{1}=0$ から帰納法で $e_{i}=2^{i}-2$ を得る。$i=n$ とすると $h_{1}=h_{1}-h_{n}=e_{n}=2^{n}-2$ である。
+
+この有向グラフでは、$1$ から $n$ への道が一本しかなく、どこからでも確率 $\frac{1}{2}$ で振り出しに戻される。無向グラフ（\ref{comp:cover-time}）では、来た道を戻る確率と進む確率が釣り合うので、このような罠はない。
+:::
+
+## 回転写像の変換とスペクトルギャップ {#comp:sec-sbx-transform}
+
+対応するページ：\ref{comp:page-reingold-transform}
+
+::: problem ★ 基本：ループつきの超立方体 {#comp:ex-sb-transform-1}
+$m\ge1$ とし、$\mathbb{F}_{2}^{m}$ の上で $s_{j}\defeq e_{j}$（$j\le m$、$j$ 番目の単位ベクトル）、$s_{m+1}\defeq0$ として $\mathrm{Rot}(x,i)\defeq(x+s_{i},i)$ と定めた $(m+1)$ 正則多重グラフ $Q$ について、$\hat\lambda(Q)=\frac{m-1}{m+1}$ を示せ。$s_{m+1}$ を除いた $m$ 正則多重グラフでは $\hat\lambda=1$ となることも示し、\ref{comp:initial-gap} と比べよ。
+:::
+
+::: solution
+\ref{comp:cayley-small-graph} の証明の Step 2 から、$u\neq0$ についての固有値は $\frac{1}{m+1}\bigl(1+\sum_{j\le m}(-1)^{u_{j}}\bigr)=\frac{m+1-2\lvert u\rvert}{m+1}$（$\lvert u\rvert$ は $u$ の $1$ の個数）である。$1\le\lvert u\rvert\le m$ なので、これは $\frac{m-1}{m+1}$ から $\frac{1-m}{m+1}$ までの値をとり、絶対値の最大は $\frac{m-1}{m+1}$ である。$s_{m+1}$ を除くと固有値は $\frac{m-2\lvert u\rvert}{m}$ で、$\lvert u\rvert=m$ のとき $-1$ になり、$\hat\lambda=1$ である（超立方体は二部グラフである）。
+
+$Q$ は連結で、どの頂点にも固定ループ（番号 $m+1$）があるので \ref{comp:initial-gap} が使え、$\gamma(Q)\ge\frac{1}{2(m+1)4^{m}}$ を与える。実際のギャップ $\frac{2}{m+1}$ はこれよりずっと大きい。\ref{comp:initial-gap} はどんなグラフにも通用する最悪の場合の評価である。
+:::
+
+::: problem ★★ 標準：べき乗とギャップ {#comp:ex-sb-transform-2}
+$D$ 正則多重グラフ $G$ と $r\ge1$ について、$\gamma(G^{r})\ge\min\bigl(\frac{r\gamma(G)}{2},\frac{1}{2}\bigr)$ を示せ。これと \ref{comp:zigzag-gap} から、\ref{comp:reingold-transform} の Step 2 の評価 $\gamma_{k+1}\ge\min(2\gamma_{k},\frac{1}{2})$ を導け。
+:::
+
+::: solution
+$\gamma\defeq\gamma(G)$, $x\defeq r\gamma\ge0$ とおく。\ref{comp:rot-power} と $1-y\le e^{-y}$ から $\hat\lambda(G^{r})=(1-\gamma)^{r}\le e^{-x}$ である。$x\le1$ なら、$e^{-x}$ の $0$ のまわりのテイラー展開の剰余 $-e^{-\xi}x^{3}/6\le0$ から $e^{-x}\le1-x+\frac{x^{2}}{2}\le1-\frac{x}{2}$ である。$x>1$ なら $e^{-x}<e^{-1}<\frac{1}{2}$ である。どちらの場合も $\gamma(G^{r})\ge\min(\frac{x}{2},\frac{1}{2})$ となる。
+
+\ref{comp:zigzag-gap} から $\gamma(G_{k}\mathbin{\text{\textcircled{z}}}H)\ge(\frac{3}{4})^{2}\gamma_{k}\ge\frac{\gamma_{k}}{2}$ なので、$r=8$ として $\gamma_{k+1}\ge\min(\frac{8}{2}\cdot\frac{\gamma_{k}}{2},\frac{1}{2})=\min(2\gamma_{k},\frac{1}{2})$ を得る。
+:::
+
+## ラインゴールドの定理 {#comp:sec-sbx-reingold}
+
+対応するページ：\ref{comp:page-reingold}
+
+::: problem ★ 基本：前処理の例 {#comp:ex-sb-reingold-1}
+頂点 $[3]$ で辺 $\{1,2\}$, $\{2,3\}$ をもつ道 $G$ について、\ref{comp:reingold-preprocess} の $G'$ で $(1,1)$ から $(3,1)$ への歩道を番号の列で与えよ。$G'$ が連結であることも示せ。
+:::
+
+::: solution
+$A_{12}=A_{21}=A_{23}=A_{32}=1$ で、ほかは $0$ である。番号 $2,3,2,2,3,1$ をたどると、
+$(1,1)\to(1,2)\to(2,1)\to(2,2)\to(2,3)\to(3,2)\to(3,1)$
+となる（2 番目と 5 番目の動きは $A_{12}=1$, $A_{23}=1$ による番号 $3$ の橋、ほかは道の上の移動）。各 $v$ の道 $(v,1),(v,2),(v,3)$ は番号 $1,2$ でつながっており、上の歩道は三本の道をすべて通るので、$G'$ の 9 個の頂点はすべて $(1,1)$ と連結である。
+:::
+
+::: problem ★★ 標準：連結成分の個数 {#comp:ex-sb-reingold-2}
+無向グラフ $G$（隣接行列で与える）にその連結成分の個数を二進で対応させる関数は、対数領域で計算可能（\ref{comp:logspace-reduction}）であることを示せ。
+:::
+
+::: solution
+各連結成分には、番号が最小の頂点がちょうど一つある。$v$ がその成分で最小であることは、「すべての $u<v$ について $\langle G,u,v\rangle\notin\mathrm{USTCONN}$」と同値である。変換機は計数器 $c\gets0$ を置き、$v=1,\dots,n$ について、$u=1,\dots,v-1$ のどれかで \ref{comp:reingold} の機械 $R$ が $\langle G,u,v\rangle$ を受理すれば何もせず、どれでも受理しなければ $c$ を一つ増やす。最後に $c$ を二進で出力テープに書く。
+
+$R$ は入力 $\langle G,u,v\rangle$ を実際には書かずに動かす：$R$ が隣接行列の部分の記号を求めたら本当の入力から読み、$u,v$ の部分の記号を求めたら計数器 $u,v$ から計算して答える（\ref{comp:logspace-composition} の再計算と同じ考え方）。$R$ の作業領域は毎回使い回すので、全体の作業領域は $R$ の $O(\log n)$ と、$u,v,c$ と $R$ の入力ヘッドの位置を表す計数器の $O(\log n)$ である。
+:::
+
+::: problem ★★★ 発展：二部グラフの判定 {#comp:ex-sb-reingold-3}
+無向グラフ（隣接行列で与える）のうち二部グラフであるもの全体の言語 BIPARTITE が L に属することを示せ。
+:::
+
+::: solution
+**二重被覆.** $n$ 頂点のグラフ $G$ について、頂点集合 $[n]\times\{0,1\}$ のグラフ $G^{(2)}$ を、$A_{uw}=1$ のとき $(u,b)$ と $(w,1-b)$ を結ぶ（$b\in\{0,1\}$）ことで定める。$G^{(2)}$ の歩道 $(v,0)=(y_{0},b_{0}),\dots,(y_{r},b_{r})=(v,1)$ では $b_{a}$ が一歩ごとに入れ替わるので $r$ は奇数で、$y_{0},\dots,y_{r}$ は $G$ の $v$ を通る長さ奇数の閉じた歩道である。逆に長さ奇数の閉じた歩道は、このような $G^{(2)}$ の歩道に持ち上がる。
+
+**奇閉路との関係.** 長さ奇数の閉じた歩道のうち長さ最小のものは閉路である：同じ頂点を二度通れば、そこで二つの閉じた歩道に分かれ、長さの和は奇数なので一方が奇数で、より短いからである（長さ $1$ の閉じた歩道はループで、単純グラフにはない）。\ref{graph:bipartite-odd-cycle} から、$G$ が二部グラフであることと、すべての $v$ について $(v,0)$ と $(v,1)$ が $G^{(2)}$ で連結でないことは同値である。
+
+**アルゴリズム.** $\langle G^{(2)},(v,0),(v,1)\rangle$ の各記号（頂点 $(u,b)$ を番号 $2u-1+b$ で表す）は、$G$ の隣接行列の一つの成分と計数器から対数領域で計算できる。判定機は入力が隣接行列の形かを確かめ、$v=1,\dots,n$ について、この入力を \ref{comp:ex-sb-reingold-2} と同じ方法で実際には書かずに \ref{comp:reingold} の機械に与え、どれか一つでも受理されれば拒否し、すべて拒否されれば受理する。作業領域は $O(\log n)$ である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{comp:ex-sb-reingold-2} と \ref{comp:ex-sb-reingold-3} は、\ref{comp:reingold} の機械の中身を使わず、「USTCONN を対数領域で判定する機械がある」ことだけを使う。\ref{comp:ex-sb-lc-2} は決定性の機械を作ったので、補集合（合成数の長さと $a^{0},a^{1}$）が文脈依存であることは \ref{comp:csl-complement} を使わずに分かる。
+
+**変形と一般化.** \ref{comp:ex-sb-csg-1}・\ref{comp:ex-sb-csg-2} と \ref{comp:csl-boolean} から、文脈依存言語は和・共通部分・補集合・連接で閉じている。\ref{comp:prob-sb-directed-walk} の連鎖は、有向グラフの到達可能性をランダムウォークで解こうとすると指数的な時間がかかりうることを示す。\ref{comp:ex-sb-reingold-3} と同様に、多くのグラフの問題が USTCONN への対数領域還元で L に属することが分かる。
+
+**高い視点から：判定機を部品として使う.** この系列の後半の演習では、ラインゴールドの定理を「対数領域の部品」として使い、それを入力の一部を作り替えながら何度も呼び出した。対数領域の計算では、中間の結果を書き留めておく場所がないので、必要になるたびに計算し直す。この再計算の技法が、対数領域のクラスを還元で閉じたものにし、一つの完全問題の解決（USTCONN ∈ L）をクラス全体の結論（SL = L）に広げる鍵になっている。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
