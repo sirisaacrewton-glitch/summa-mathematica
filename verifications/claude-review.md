@@ -9774,3 +9774,103 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 06-applied-mathematics/04-mathematical-economics/07-portfolio-risk/07-exercises.html ― 2026-12-24 ― 問題なし（全解答を再計算）
 - 06-applied-mathematics/04-mathematical-economics/08-actuarial/01-life-tables.html ― 2026-12-24 ― 問題なし（令和 7 年簡易生命表の数値を検索で再確認、Lee–Carter を zbMATH で確認）
 - 06-applied-mathematics/04-mathematical-economics/08-actuarial/02-premiums.html ― 2026-12-24 ― 問題なし
+- 05-geometry-topology/05-differential-geometry/04-symplectic/05-exercises.html ― 2026-12-24 ― 修正 1 件：ex-skh-2 の非コンパクト台の積分を広義積分（円板上の積分の単調極限）と明記し、記法欄の AC の根拠を合わせた
+- 05-geometry-topology/06-lie-groups/01-topological-groups/03-categorical-viewpoint.html ― 2026-12-24 ― 問題なし（Warner GTM 94 定理 3.27・3.28 を原典で確認）
+- 05-geometry-topology/06-lie-groups/02-lie-groups/01-lie-group-basics.html ― 2026-12-24 ― 問題なし
+- 05-geometry-topology/06-lie-groups/02-lie-groups/02-lie-algebras.html ― 2026-12-24 ― 問題なし（Warner 定理 3.27・3.28 とアドの定理の扱いを原典で確認）
+- 05-geometry-topology/06-lie-groups/02-lie-groups/03-exponential.html ― 2026-12-24 ― 問題なし
+- 05-geometry-topology/06-lie-groups/02-lie-groups/04-closed-subgroups.html ― 2026-12-24 ― 修正 1 件：fact（連続準同型の滑らかさ）の証明法の帰属を直し（Warner 3.39 はグラフではなく 3.38 に帰着）、書誌表記を統一。Gleason・Montgomery–Zippin の書誌を zbMATH で再確認
+- 05-geometry-topology/06-lie-groups/02-lie-groups/05-homogeneous-spaces.html ― 2026-12-24 ― 問題なし
+- 05-geometry-topology/06-lie-groups/02-lie-groups/06-exercises.html ― 2026-12-24 ― 修正 1 件：記法欄の「リー環の括弧を使う解答は DC にも依存」を削除（リー括弧は ZF、依存は接束経由の CC のみ。各ページの記述と一致させた）
+- 06-applied-mathematics/02-mathematical-physics/01-classical-mechanics/01-newton-axioms.html ― 2026-12-24 ― 問題なし（MICROSCOPE の値を arXiv:2209.15487 の要旨で、Xia 1992 を zbMATH で再確認）
+- 06-applied-mathematics/02-mathematical-physics/01-classical-mechanics/02-central-force.html ― 2026-12-24 ― 問題なし（Bertrand 1873・Fock 1935・Bargmann 1936 を zbMATH で再確認、計算を検算）
+- 06-applied-mathematics/02-mathematical-physics/01-classical-mechanics/03-lagrangian.html ― 2026-12-24 ― 修正 1 件：Arnold の引用に版（第 2 版, Springer, 1989）を補い、§21 C の定理を原典で確認
+- 06-applied-mathematics/02-mathematical-physics/01-classical-mechanics/04-noether.html ― 2026-12-24 ― 修正 1 件：パウリの仮説（1930-12-04 の手紙）とニュートリノ検出（Cowan–Reines ほか, Science 124 (1956) 103–104）の未確認記述を検索で確かめ出典を付けた
+- 06-applied-mathematics/02-mathematical-physics/01-classical-mechanics/05-hamiltonian.html ― 2026-12-24 ― 問題なし（Dirac 1925・Groenewold 1946・van Hove 1951 を zbMATH で再確認）
+- 06-applied-mathematics/02-mathematical-physics/01-classical-mechanics/06-small-oscillations.html ― 2026-12-24 ― 問題なし（ラグランジュ–ディリクレの逆の反例の評価を検算）
+- 06-applied-mathematics/02-mathematical-physics/01-classical-mechanics/07-exercises.html ― 2026-12-24 ― 修正 1 件：Arnold §8 D の引用に版を補い原典で確認（Fischer 1905 は zbMATH JFM 36.0166.01 で確認）。計算はすべて検算
+- 06-applied-mathematics/02-mathematical-physics/02-electromagnetism/01-maxwell-axioms.html ― 2026-12-24 ― 修正 1 件：ヘヴィサイドによるベクトル形式の整理の記述に時期（1884〜1885 年）と確認した二次文献を付けた。他の数値（Borexino・CODATA 2022・ATLAS）と計算は確認済み
+- 06-applied-mathematics/02-mathematical-physics/02-electromagnetism/02-electrostatics.html ― 2026-12-24 ― 修正 1 件：「この系列の演習で扱う予定」を既にある演習 \ref{phys:ex-es-shell-interior} への参照に替えた。多重極展開の評価・問題の積分・基本解の規格化を検算。Williams–Faller–Hill の書誌を再確認
+- 06-applied-mathematics/02-mathematical-physics/02-electromagnetism/03-magnetostatics.html ― 2026-12-24 ― 修正 1 件：ディラック 1931 年の単極子の論文の書誌を補った（zbMATH Zbl 0002.30502 で確認）。双極子の計算・問題を検算
+- 06-applied-mathematics/02-mathematical-physics/02-electromagnetism/04-potentials-gauge.html ― 2026-12-24 ― 問題なし（ポアンカレの補題の K の計算・遅延積分の評価・c=1 への帰着・デュアメルの計算・キルヒホッフの公式の適用範囲を確認。Aharonov–Bohm の書誌を zbMATH で再確認。静止衛星の往復時間 0.239 s を検算）
+- 06-applied-mathematics/02-mathematical-physics/02-electromagnetism/05-em-waves.html ― 2026-12-24 ― 問題なし（キルヒホッフの表示・有限伝播速度・平面波の同値性・偏光・定在波の計算を検算。IKAROS の 1.12 mN と JAXA 2010-07-09 のプレスリリースを検索で再確認）
+- 06-applied-mathematics/02-mathematical-physics/02-electromagnetism/06-covariant-form.html ― 2026-12-24 ― 修正 1 件：マイケルソン–モーリーの論文の書誌（Amer. J. Sci. 34 (1887) 333–345）を補った（検索で確認）。外微分・ブーストの引き戻し・双対との可換性・不変量・問題をすべて検算
+- 06-applied-mathematics/02-mathematical-physics/02-electromagnetism/07-exercises.html ― 2026-12-24 ― 問題なし（全解答を検算：サイクロトロン、静電エネルギーの境界項 32πC²/R、トルク、特異 2 立方体の境界、太陽光 E0≈1.0×10³ V/m、定在波の分解、速度の合成。Kopp–Lean の値は既確認として受け入れた）
+- 06-applied-mathematics/02-mathematical-physics/03-relativity/01-special-relativity-axioms.html ― 2026-12-24 ― 修正 2 件：マイケルソン–モーリーの書誌を補い（検索で確認）、Alväger ほかの論文に題名と頁 260–262 を補った（検索で確認）。Bourbaki Algebra I 第 II 章 §9 演習 7 を原典で確認、Zeeman（Zbl 0133.23205）を zbMATH で再確認。証明はすべて検算
+- 06-applied-mathematics/02-mathematical-physics/03-relativity/02-kinematics.html ― 2026-12-24 ― 問題なし（証明・問題を検算。MTW §13.4（長い測地線は鞍点になりうる）を原典で確認。Bailey・Chou・Hafele–Keating の書誌は既確認として受け入れた）
+- 06-applied-mathematics/02-mathematical-physics/03-relativity/03-dynamics.html ― 2026-12-24 ― 問題なし（テイラーの評価、A(E,B) の成分と ηA の交代性、Ω=−ηA と変換則、因果的なベクトルの和、しきい 7m_pc²≈5.6 GeV、コンプトン散乱を検算。実験の節の書誌は既確認として受け入れた）
+- 06-applied-mathematics/02-mathematical-physics/03-relativity/04-lorentzian-geometry.html ― 2026-12-24 ― 修正 2 件：スカラー曲率の座標不変性の計算で G を G' に訂正；MTW §13.4 に出版社と確認日を追記（内容を原典で確認）
+- 06-applied-mathematics/02-mathematical-physics/03-relativity/05-einstein-equations.html ― 2026-12-24 ― 修正 2 件：トレース反転形の n 次元の注で Λ の係数の変化を補足；MTW §18.4 の式番号を (18.15b) に訂正し確認日を追記
+- 06-applied-mathematics/02-mathematical-physics/03-relativity/06-schwarzschild.html ― 2026-12-24 ― 修正 1 件：1919 年の日食観測に Dyson–Eddington–Davidson (1920) の書誌を補った（曲率・数値・MTW の節番号・Schwarzschild 1916 の書誌はすべて確認済み）
+- 06-applied-mathematics/02-mathematical-physics/03-relativity/07-exercises.html ― 2026-12-24 ― 修正 1 件：MTW Exercise 6.9・§40.7 に出版社と確認日を追記（内容を原典で確認）。全解答を再計算、CODATA 2022 の表 XXXIII も確認
+- 06-applied-mathematics/02-mathematical-physics/04-quantum-mechanics/01-axioms.html ― 2026-12-24 ― 問題なし（引用先の関数解析の定理の番号・内容、Sinha 2010 の書誌を arXiv で確認）
+- 06-applied-mathematics/02-mathematical-physics/04-quantum-mechanics/02-position-momentum.html ― 2026-12-24 ― 問題なし（Folland–Sitaram・Stone 1930・von Neumann 1931 の書誌を zbMATH で確認、ワイルの関係式・数値を再計算）
+- 06-applied-mathematics/02-mathematical-physics/04-quantum-mechanics/03-harmonic-oscillator.html ― 2026-12-24 ― 問題なし（昇降演算子・期待値の時間発展・問題の数値を再計算）
+- 06-applied-mathematics/02-mathematical-physics/04-quantum-mechanics/04-angular-momentum.html ― 2026-12-24 ― 修正 2 件：陽子の磁気回転比の出典を CODATA 2022 論文の表 XXXIII に具体化；Humphreys §22 演習 7 に出版社と確認日（内容を原典で確認）
+- 06-applied-mathematics/02-mathematical-physics/04-quantum-mechanics/05-hydrogen.html ― 2026-12-24 ― 修正 1 件：R∞hc の出典を CODATA 2022 論文の表 XXXIII に具体化（数値・Parthey 2011・Pauli 1926・Fock 1935 の書誌を確認）
+- 06-applied-mathematics/02-mathematical-physics/04-quantum-mechanics/06-bell.html ― 2026-12-24 ― 問題なし（Hensen・Giustina・Shalm・Brunner の書誌と要旨を arXiv で、CHSH・GHZ を zbMATH で確認、S=-2√2 とツィレルソンの計算を再確認）
+- 06-applied-mathematics/02-mathematical-physics/04-quantum-mechanics/07-exercises.html ― 2026-12-24 ― 問題なし（全解答を再計算、Fock 1930 の書誌（JFM 56.1327.05）と CODATA の質量比を確認）
+- 06-applied-mathematics/02-mathematical-physics/05-statistical-mechanics/01-ensembles.html ― 2026-12-24 ― 問題なし（全証明を確認、Purcell–Pound Phys. Rev. 81 (1951) 279 の書誌をウェブ検索で確認）
+- 06-applied-mathematics/02-mathematical-physics/05-statistical-mechanics/02-canonical.html ― 2026-12-24 ― 問題なし（Einstein 1907・Debye 1912 を zbMATH で、Miller–Kusch 1955 をウェブ検索で確認、デバイの式の極限を再計算）
+- 06-applied-mathematics/02-mathematical-physics/05-statistical-mechanics/03-thermodynamics.html ― 2026-12-24 ― 問題なし（Metropolis 1953・Lindblad 1975・Uhlmann 1977 を zbMATH で、Wang ほか 2002 と二つのコメントを arXiv とウェブ検索で確認）
+- 06-applied-mathematics/02-mathematical-physics/05-statistical-mechanics/04-ising.html ― 2026-12-24 ― 修正 1 件：El-Showk ほかの ν=0.62999(5) の確認範囲を「検索結果の表」から「arXiv 版の表 2 と zbMATH（Zbl 1310.82013）で確認」に更新（Onsager 1944 も zbMATH で確認、全証明を確認）
+- 06-applied-mathematics/02-mathematical-physics/05-statistical-mechanics/05-quantum-statistics.html ― 2026-12-24 ― 修正 1 件：Streater–Wightman の書誌に出版社（W. A. Benjamin, 1964、Princeton UP 2000 年版）を補い zbMATH で確認（Mather 1994・Fixsen 2009・Ehrenfest 1911 の書誌、x_W と 160 GHz を再確認）
+- 06-applied-mathematics/02-mathematical-physics/05-statistical-mechanics/06-thermodynamic-limit.html ― 2026-12-24 ― 修正 2 件：Lynden-Bell–Wood 1968 の書誌（MNRAS 138, 495–525）をウェブ検索で確認して補った／Ruelle の本に出版社（W. A. Benjamin, 1969、World Scientific 1999 年版）を補い zbMATH で確認（型の方法・集団の等価性の証明を確認）
+- 06-applied-mathematics/02-mathematical-physics/05-statistical-mechanics/07-exercises.html ― 2026-12-24 ― 問題なし（全解答を再計算：三準位の β、y_W と λ_max≈1.06 mm など）
+- 06-applied-mathematics/03-statistics/01-estimation/01-sampling.html ― 2026-12-24 ― 問題なし（Geary 1936・Lukacs 1942・Cochran 1934・Casella–Berger 両版を zbMATH で確認、全証明を確認）
+- 06-applied-mathematics/03-statistics/01-estimation/02-point-estimation.html ― 2026-12-24 ― 問題なし（Huber 1964・Stein 1956・James–Stein 1961 を zbMATH で確認、MSE 最小の c と一様分布の最大値の計算を再確認）
+- 06-applied-mathematics/03-statistics/01-estimation/03-efficiency.html ― 2026-12-24 ― 問題なし（Lehmann–Scheffé 1950 を zbMATH で確認、クラメール–ラオ・分解定理・ラオ–ブラックウェルの証明と例を確認）
+- 06-applied-mathematics/03-statistics/01-estimation/04-asymptotics.html ― 2026-12-24 ― 問題なし（Hájek 1970・1972、Lehmann–Casella、van der Vaart を zbMATH で確認、スルツキー・デルタ法・最尤推定量の漸近正規性の証明を確認）
+- 06-applied-mathematics/03-statistics/01-estimation/05-mle-theory.html ― 2026-12-24 ― 問題なし（Wald 1949 を zbMATH で確認、レヴィ型判定・ワルドの一致性・多次元の漸近正規性の証明と定数を確認）
+- 06-applied-mathematics/03-statistics/01-estimation/06-confidence-intervals.html ― 2026-12-24 ― 修正 1 件：Efron–Tibshirani の本に出版社と年（Chapman & Hall, 1993）を補い zbMATH で確認（Brown–Cai–DasGupta・Scheffé も確認、最短区間の条件 a²f(a)=b²f(b) を再計算）
+- 06-applied-mathematics/03-statistics/01-estimation/07-exercises.html ― 2026-12-24 ― 問題なし（全解答を再計算：MSE の比 2n/(n+1)、ラオ–ブラックウェル化、被覆確率 ≈0.67 など）
+- 06-applied-mathematics/04-mathematical-economics/01-markets/04-partial-equilibrium.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/04-mathematical-economics/01-markets/05-general-equilibrium.html ― 2026-12-24 ― 修正 2 件：直感の誤字（「どの財の価格を」→「ももう」）、二階堂の書名の副題・出版社・年を補った（NDL で確認）
+- 06-applied-mathematics/04-mathematical-economics/01-markets/06-welfare-theorems.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/04-mathematical-economics/01-markets/07-exercises.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/04-mathematical-economics/02-market-failures/01-externalities.html ― 2026-12-24 ― 修正 1 件：直感の文の助詞の誤り（「支払意思額が企業の費用は上回る」→「は…を」）。典拠（Myerson–Satterthwaite, Weitzman 1974/1978, Montgomery 1972）は zbMATH で再確認
+- 06-applied-mathematics/04-mathematical-economics/02-market-failures/02-public-goods.html ― 2026-12-24 ― 修正 1 件：「出典」段の Samuelson・Lindahl・Groves・Clarke・Vickrey の書誌に頁・書名を補い、zbMATH（Groves は Zbl 0311.90002、他は引用記録の参考文献表）で確認した旨を記した
+- 06-applied-mathematics/04-mathematical-economics/02-market-failures/03-monopoly-oligopoly.html ― 2026-12-24 ― 問題なし（Kreps–Scheinkman, Mankiw–Whinston, Calvano ほかの書誌を zbMATH の引用記録で再確認）
+- 06-applied-mathematics/04-mathematical-economics/02-market-failures/04-asymmetric-information.html ― 2026-12-24 ― 修正 1 件：「出典」段の Akerlof・Holmström・Grossman–Hart に論文名・頁を補い、zbMATH で確認した旨を記した（Spence, Rothschild–Stiglitz, Rogerson, Greenwald–Stiglitz も再確認）
+- 06-applied-mathematics/04-mathematical-economics/02-market-failures/05-exercises.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/04-mathematical-economics/03-economic-systems/01-keynesian.html ― 2026-12-24 ― 修正 3 件：Ramey (2011) の要約を原文の結論（一時的・赤字財源の政府購入の乗数はおそらく 0.8〜1.5、0.5・2.0 も棄却されない）に合わせて正確にし頁を補った；Barro 1974・Lucas 1976 の書誌に題・頁を補い確認方法を記した
+- 06-applied-mathematics/04-mathematical-economics/03-economic-systems/02-redistribution.html ― 2026-12-24 ― 修正 4 件：Mirrlees 1971・Saez 2001 に題・頁・Zbl 番号、Seade 1977 に頁を補った（zbMATH で確認）；課税所得の弾力性についての一般的記述に「典拠は未確認」と展望論文（Saez–Slemrod–Giertz 2012、書誌のみ確認）を添えた
+- 06-applied-mathematics/04-mathematical-economics/03-economic-systems/03-planning.html ― 2026-12-24 ― 修正 4 件：Hawkins–Simon 1949・Khachiyan 1979・Klee–Minty 1972 に題・頁・Zbl 番号、Hayek 1945 に頁を補った（zbMATH で確認）。数学（ノイマン級数・カラテオドリ・ファルカス・双対定理・演習の数値）は再計算して正しい
+- 06-applied-mathematics/04-mathematical-economics/03-economic-systems/04-marxian.html ― 2026-12-24 ― 修正 1 件：「出典」段に Okishio 1961 の掲載誌・頁、Roemer の出版社と、各書誌の確認方法（zbMATH の参考文献表・出版社書誌の検索結果）を補った。数学（固有ベクトルの比較・基本定理・置塩の定理・演習の数値例）は再計算して正しい
+- 06-applied-mathematics/04-mathematical-economics/03-economic-systems/05-endogenous-change.html ― 2026-12-24 ― 修正 3 件：Meltzer–Richard 1981・Aghion–Howitt 1992・Aghion ほか 2005 に題・頁（Aghion–Howitt は Zbl 番号）を補い確認方法を記した。数学（現在価値・裁定条件の解・中位投票者・峰の式・演習）は再計算して正しい。注意：メルツァー–リチャードの定理で記号 k が中位投票者の定義（n=2k+1）と比 m_2/w_med^2 の二通りに使われている（未修正）
+- 06-applied-mathematics/04-mathematical-economics/03-economic-systems/06-exercises.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/04-mathematical-economics/04-games/01-nash.html ― 2026-12-24 ― 修正 2 件：Nash 1950・1951 に題・頁・Zbl 番号を補った；「会議版は 2006 年頃とされる（未確認）」を、zbMATH で確かめた Chen–Deng, FOCS 2006, 261–272（Zbl 08205677）に置き換えた
+- 06-applied-mathematics/04-mathematical-economics/04-games/02-minimax.html ― 2026-12-24 ― 修正 2 件：Dantzig 1951 の LP⇔ゼロ和ゲームの帰着に穴があり Adler 2013 が埋めたことを zbMATH の要約で確かめて補記（書誌・Zbl 付き）；von Neumann 1928 に頁と JFM 番号を補った
+- 06-applied-mathematics/04-mathematical-economics/04-games/03-extensive.html ― 2026-12-24 ― 修正 1 件：Rubinstein 1982 に題・頁・Zbl 番号を補った。数学（クーンの定理・ツェルメロの定理・例と演習）は確認して正しい
+- 06-applied-mathematics/04-mathematical-economics/04-games/04-repeated.html ― 2026-12-24 ― 修正 2 件：Fudenberg–Maskin 1986 に題・頁・Zbl 番号を補った；「未来の影（典拠は未確認）」を Axelrod 1984 で使われた言い方であることの確認（検索結果による、初出は未確認）に置き換えた。数学（一回逸脱の原理・トリガー戦略・有限回・演習 9/17）は確認して正しい
+- 06-applied-mathematics/04-mathematical-economics/04-games/05-auctions.html ― 2026-12-24 ― 修正 2 件：Myerson 1981・Riley–Samuelson 1981・Vickrey 1961 に題・頁を補い確認方法を記した。数学（支配戦略・第一価格均衡・順序統計量・最低価格つきの収入 1/3+r^2-4r^3/3 は sympy で再計算）は正しい
+- 06-applied-mathematics/04-mathematical-economics/04-games/06-mechanism-matching.html ― 2026-12-24 ― 修正 3 件：Dubins–Freedman 1981・Roth 1982・Gibbard 1973・Satterthwaite 1975・Gale–Shapley 1962 に題・頁・Zbl 番号を補った（zbMATH で確認）。数学（顕示原理・ゲール–シャプレーの定理・演習）は確認して正しい
+- 06-applied-mathematics/04-mathematical-economics/04-games/07-exercises.html ― 2026-12-24 ― 問題なし（全解答を再計算：p=V/C、値 2.4、シュタッケルベルク、しっぺ返しは δ=2/3 でも両者裏切りの履歴で逸脱が得（2>1）、1/n、W 側申し込みの結果）
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/01-money-definition.html ― 2026-12-24 ― 修正 2 件：通貨の定義の法律について「未確認」を、法律番号と制定時の条項（第 2 条第 3 項、衆議院の掲載ページの検索結果で確認）に置き換え、現行条番号は未確認と明記；メンガー 1892 に書誌を補った。数学（1/(N(N-1)) と 1/N、整合的な交換比率、後ろ向き帰納法）は正しい
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/02-overlapping-generations.html ― 2026-12-24 ― 修正 2 件：Tirole 1985（本版・訂正版の頁と Zbl）と Samuelson 1958 の頁を補った；「教科書の流れに沿う」の未確認の主張を、教科書の存在と性格の確認だけに弱めた。数学（貯蓄関数、f の性質と軌道、パレート改善、問題の人口成長・貨幣成長の式）は再計算して正しい
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/03-kiyotaki-wright.html ― 2026-12-24 ― 修正 1 件：Kiyotaki–Wright 1989・1993、Lagos–Wright 2005 に題・頁を補い確認方法を記した。数学（D の式、三つの均衡、rW の式、M*、問題 1/3・4/3）は再計算して正しい
+- 06-applied-mathematics/04-mathematical-economics/08-actuarial/03-ruin.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/04-mathematical-economics/08-actuarial/04-pensions.html ― 2026-12-24 ― 修正 1 件：令和8年度のマクロ経済スライド調整率 −0.2% は基礎年金のみで報酬比例部分は −0.1% と補記（日本年金機構、検索要約で確認）
+- 06-applied-mathematics/04-mathematical-economics/08-actuarial/05-reinsurance.html ― 2026-12-24 ― 修正 1 件：Borch (1960) の掲載誌・巻・頁を補った（引用文献表で確認）
+- 06-applied-mathematics/04-mathematical-economics/08-actuarial/06-exercises.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/04-mathematical-economics/09-investing/01-diversification.html ― 2026-12-24 ― 修正 1 件：直感の中の大数の弱法則への \ref を記法欄の記述どおり \see に
+- 06-applied-mathematics/04-mathematical-economics/09-investing/02-dollar-cost-averaging.html ― 2026-12-24 ― 修正 1 件：補足の任意抽出定理への \ref を記法欄の記述どおり \see に
+- 06-applied-mathematics/04-mathematical-economics/09-investing/03-rebalancing.html ― 2026-12-24 ― 修正 1 件：連続時間の注意の \ref{econ:merton-fraction} を記法欄の記述どおり \see に（Cover 1991 の Zbl は確認済み）
+- 06-applied-mathematics/04-mathematical-economics/09-investing/04-costs-taxes.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/04-mathematical-economics/09-investing/05-exercises.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/04-mathematical-economics/10-ai-economy/01-ai-tasks.html ― 2026-12-24 ― 修正 2 件：「筆者の理解。個別の研究は確認していない」とした生成 AI の実証の記述を、書誌を確かめた 2 研究（Brynjolfsson–Li–Raymond 2025 QJE、Humlum–Vestergaard NBER WP 33777）の引用に置き換え；執筆済みのボーモルの結果への案内から「予定」を外し \see{econ:baumol-bottleneck} に
+- 06-applied-mathematics/04-mathematical-economics/10-ai-economy/02-ai-growth.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/04-mathematical-economics/10-ai-economy/03-ai-wages.html ― 2026-12-24 ― 修正 2 件：執筆済みの推し活のページへの案内 2 か所から「予定」を外した；keywords の代名詞 her を them に
+- 06-applied-mathematics/04-mathematical-economics/10-ai-economy/04-ubi.html ― 2026-12-24 ― 問題なし（Nayebi arXiv:2505.18687 の版の履歴と題名を arXiv で再確認）
+- 06-applied-mathematics/04-mathematical-economics/10-ai-economy/05-oshi-economy.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/04-mathematical-economics/10-ai-economy/06-ai-finance.html ― 2026-12-24 ― 修正 2 件：Chow–Halperin–Mazlish の論考の時点と対象（2023 年初め、30〜50 年の実質金利）を検索で確かめて記述を正確化；「内容は確認していない」とした Andrews–Farboodi を現在の題・NBER WP 34243 (2025) と要旨で引用
+- 06-applied-mathematics/04-mathematical-economics/10-ai-economy/07-ai-market-stability.html ― 2026-12-24 ― 修正 1 件：モメンタムの定理 Step 1 で、絶対値 1 以上の根が複素数のとき実数解（実部）も 0 に収束しないことを補った（文献 7 件の書誌は確認済み）
+- 06-applied-mathematics/04-mathematical-economics/10-ai-economy/08-exercises.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/05-music-acoustics/01-acoustics/01-string.html ― 2026-12-24 ― 修正 1 件：メルセンヌの法則の歴史の記述を二次資料で確かめ、刊行年（1636〜37）と長さの法則が古代から知られていた点を補記（はじいた弦の係数は数値積分で検算）
+- 06-applied-mathematics/05-music-acoustics/01-acoustics/02-air-columns.html ― 2026-12-24 ― 問題なし（Levine–Schwinger の Zbl と Aarts arXiv:2612.01816 の要旨を再確認）
+- 06-applied-mathematics/05-music-acoustics/01-acoustics/03-timbre.html ― 2026-12-24 ― 修正 1 件：「具体的な文献は確認していない」とした位相と音色の実験に Plomp–Steeneken (1969, JASA 46, 409–421) を書誌確認のうえ引用
+- 06-applied-mathematics/05-music-acoustics/01-acoustics/04-beats-consonance.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/05-music-acoustics/01-acoustics/05-loudness.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/05-music-acoustics/01-acoustics/06-exercises.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/05-music-acoustics/02-tuning/01-pythagorean.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/05-music-acoustics/02-tuning/02-just-intonation.html ― 2026-12-24 ― 問題なし
