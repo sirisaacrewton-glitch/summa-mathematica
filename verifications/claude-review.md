@@ -8836,3 +8836,253 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/08-probability/11-queueing-theory/06-jackson-networks.html ― 2026-12-23 ― 修正 1 件：部分つり合いの式と Step 3 の比で $\mu_{i}(x_{i}+[i=j])$ を $[i\ne j]$ に（移動前のノード i の客は x_i+1 人。i=j の項は μ_j(x_j) で証明の Step 4 と整合）
 - 04-analysis/08-probability/11-queueing-theory/07-exercises.html ― 2026-12-23 ― 問題なし
 - 04-analysis/09-global-analysis/01-integration-sobolev/09-fractional-sobolev.html ― 2026-12-23 ― 修正 2 件：微分作用素の定理の hypcheck「1 の分割で DC を使う」を、有限被覆なので選択不要（mfd:smooth-partition-of-unity.3）に修正／問題 gl:prob-fs-indicator で σ>1 のとき誤りの不等式 |ξ|^{2σ-2}≥(m+1)^{2σ-2} を min(m^{2σ-2},(m+1)^{2σ-2}) に
+- 04-analysis/06-harmonic-analysis/04-groups/11-homogeneous-measures.html ― 2026-12-23 ― 問題なし
+- 04-analysis/06-harmonic-analysis/04-groups/12-radon-haar-complements.html ― 2026-12-23 ― 問題なし
+- 04-analysis/06-harmonic-analysis/04-groups/13-measure-algebra.html ― 2026-12-23 ― 問題なし
+- 04-analysis/06-harmonic-analysis/04-groups/14-unitary-complements.html ― 2026-12-23 ― 問題なし
+- 04-analysis/06-harmonic-analysis/04-groups/15-dual-complements.html ― 2026-12-23 ― 問題なし
+- 04-analysis/06-harmonic-analysis/04-groups/16-amenable-unitarization.html ― 2026-12-23 ― 問題なし
+- 04-analysis/06-harmonic-analysis/05-interpolation-hardy/01-rearrangement-lorentz.html ― 2026-12-23 ― 修正 1 件：ハーディの不等式の hypcheck で β=0 の反例が q=∞ では成り立たないので、q=∞ 用の例を補った
+- 04-analysis/06-harmonic-analysis/05-interpolation-hardy/02-real-interpolation.html ― 2026-12-23 ― 問題なし
+- 04-analysis/06-harmonic-analysis/05-interpolation-hardy/03-marcinkiewicz-general.html ― 2026-12-23 ― 問題なし
+- 04-analysis/06-harmonic-analysis/05-interpolation-hardy/04-complex-interpolation.html ― 2026-12-23 ― 問題なし
+- 04-analysis/06-harmonic-analysis/05-interpolation-hardy/05-bessel-complex-interpolation.html ― 2026-12-23 ― 修正 2 件：補足の内部用語「台帳では」を通常の表現に、問題文の重複した句「|m_τ'(ξ)| の」を削除
+- 04-analysis/06-harmonic-analysis/05-interpolation-hardy/06-bmo.html ― 2026-12-23 ― 問題なし
+- 04-analysis/06-harmonic-analysis/05-interpolation-hardy/07-hardy-h1.html ― 2026-12-23 ― 問題なし
+- 04-analysis/06-harmonic-analysis/05-interpolation-hardy/08-exercises.html ― 2026-12-23 ― 問題なし
+- 04-analysis/06-harmonic-analysis/06-weights/01-ap-classes.html ― 2026-12-23 ― 問題なし
+- 04-analysis/06-harmonic-analysis/06-weights/02-muckenhoupt.html ― 2026-12-23 ― 問題なし
+- 04-analysis/06-harmonic-analysis/06-weights/03-reverse-holder.html ― 2026-12-23 ― 修正 1 件：開性の hypcheck で「A_1 ⊊ ∩_{q>1} A_q」の例に |x|^a（a>0）を挙げていたが、これは q>1+a/n の A_q にしか属さず例にならない。主張を（典拠は未確認）とし、ベキ重みが例にならないことを明記
+- 04-analysis/06-harmonic-analysis/06-weights/04-a-infinity.html ― 2026-12-23 ― 問題なし
+- 04-analysis/06-harmonic-analysis/06-weights/05-singular-integrals.html ― 2026-12-23 ― 問題なし
+- 04-analysis/06-harmonic-analysis/06-weights/06-extrapolation.html ― 2026-12-23 ― 問題なし
+- 04-analysis/06-harmonic-analysis/06-weights/07-exercises.html ― 2026-12-23 ― 問題なし
+- 04-analysis/07-functional-analysis/05-locally-convex/01-tvs-locally-convex.html ― 2026-12-23 ― 問題なし
+- 04-analysis/07-functional-analysis/05-locally-convex/02-separation.html ― 2026-12-23 ― 問題なし
+- 04-analysis/07-functional-analysis/05-locally-convex/03-dual-pairs-polars.html ― 2026-12-23 ― 問題なし
+- 04-analysis/07-functional-analysis/05-locally-convex/04-krein-milman.html ― 2026-12-23 ― 問題なし
+- 04-analysis/07-functional-analysis/05-locally-convex/05-mackey-barrelled.html ― 2026-12-23 ― 問題なし
+- 04-analysis/07-functional-analysis/05-locally-convex/06-exercises.html ― 2026-12-23 ― 修正 1 件：C^∞ 非ノルム化の解答で隆起関数 g の台を [j,j+1] に訂正
+- 04-analysis/07-functional-analysis/06-operator-algebras/01-gelfand-theory.html ― 2026-12-23 ― 問題なし
+- 04-analysis/07-functional-analysis/06-operator-algebras/02-cstar-algebras.html ― 2026-12-23 ― 修正 1 件：*準同型の縮小性の hypcheck で「A 側の C* 恒等式が必要」とした誤った反例を、等長対合で足りるという正しい記述に置換
+- 04-analysis/07-functional-analysis/06-operator-algebras/03-positivity.html ― 2026-12-23 ― 修正 1 件：単位元付加の完備性（Step 3）が可算個の非一意な選択（y_n）をしていたのを、成分ごとの極限による選択なしの証明に置換
+- 04-analysis/07-functional-analysis/06-operator-algebras/04-states-gns.html ― 2026-12-23 ― 修正 3 件：「GNS 構成は選択を使わない」の記述を訂正（完備化上の延長 top:uniform-extension と収束列の選択で可算選択公理を使う。記法の確認・内積空間の完備化の証明・GNS の hypcheck）
+- 04-analysis/07-functional-analysis/06-operator-algebras/05-pure-states.html ― 2026-12-23 ― 修正 1 件：選択公理の記述に、ラドン–ニコディム型補題 Step 2 の稠密部分空間からの延長（可算選択）を追記
+- 04-analysis/07-functional-analysis/06-operator-algebras/06-von-neumann-algebras.html ― 2026-12-23 ― 問題なし
+- 04-analysis/07-functional-analysis/06-operator-algebras/07-projections-factors.html ― 2026-12-23 ― 修正 1 件：選択公理の記述に、直交部分等長作用素の和の補題でのコーシー・ネットの収束（可算選択）を追記
+- 04-analysis/07-functional-analysis/06-operator-algebras/08-exercises.html ― 2026-12-23 ― 問題なし
+- 04-analysis/07-functional-analysis/07-fredholm/01-fredholm-operators.html ― 2026-12-23 ― 問題なし
+- 04-analysis/07-functional-analysis/07-fredholm/02-atkinson.html ― 2026-12-23 ― 修正 1 件：選択公理の記述に、コンパクト作用素の共役のコンパクト性（点列からの復帰で可算選択）を追記
+- 04-analysis/07-functional-analysis/07-fredholm/04-toeplitz.html ― 2026-12-23 ― 修正 1 件：ハンケル型作用素のコンパクト性 Step 2 で近似列を選んでいた（ページは選択なしと記述）のを、各 ε ごとの近似で閉包に属することを示す形に変更
+- 04-analysis/07-functional-analysis/07-fredholm/06-exercises.html ― 2026-12-23 ― 問題なし
+- 04-analysis/07-functional-analysis/08-degree-theory/01-smooth-degree.html ― 2026-12-23 ― 修正 1 件：正則値の公式 Step 1 で逆像の各点に近傍 V_x を選んでいた（ZF と主張）のを、単射になる開集合全体の族をとる形に変更
+- 04-analysis/07-functional-analysis/08-degree-theory/02-brouwer-degree.html ― 2026-12-23 ― 問題なし
+- 04-analysis/07-functional-analysis/08-degree-theory/03-fixed-points.html ― 2026-12-23 ― 問題なし
+- 04-analysis/07-functional-analysis/08-degree-theory/04-borsuk.html ― 2026-12-23 ― 問題なし
+- 04-analysis/07-functional-analysis/08-degree-theory/05-schauder.html ― 2026-12-23 ― 修正 1 件：シャウダーの定理 Step 1 で N 点の凸包を「N 次元の単体の連続像」としていたのを「N−1 次元」に訂正
+- 04-analysis/07-functional-analysis/08-degree-theory/06-leray-schauder-degree.html ― 2026-12-23 ― 問題なし
+- 04-analysis/07-functional-analysis/08-degree-theory/07-leray-schauder-principle.html ― 2026-12-23 ― 修正 1 件：記法の選択公理の項で、ネミツキー作用素の連続性に可算選択を使う箇所を「部分列をとる議論」から Step 3 の点列を選ぶ背理法に訂正（部分列は最小番号で選択不要）
+- 04-analysis/07-functional-analysis/08-degree-theory/08-exercises.html ― 2026-12-23 ― 問題なし
+- 04-analysis/07-functional-analysis/09-extreme-points/01-faces-exposed.html ― 2026-12-23 ― 問題なし
+- 04-analysis/07-functional-analysis/09-extreme-points/02-birkhoff.html ― 2026-12-23 ― 修正 2 件：補足の算法の説明（閉路の摂動では「置換行列＋残り」ではなく分数の成分が少ない二行列に分かれる）を訂正、次元の補足で二重確率行列でない (n−1)/n·J_n を J_n＋W の小さな元に訂正
+- 04-analysis/07-functional-analysis/09-extreme-points/03-banach-stone.html ― 2026-12-23 ― 修正 1 件：単位球の端点の Step 3 で点ごとに零集合の近傍 U_x を選んでいたのを、零集合の開集合全体の有限部分被覆に変更（選択を避ける）
+- 04-analysis/07-functional-analysis/09-extreme-points/04-ergodic-measures.html ― 2026-12-23 ― 修正 2 件：選択公理の記述（ラドン–ニコディムの定理経由で可算選択公理を使う）
+- 04-analysis/07-functional-analysis/09-extreme-points/05-barycenters.html ― 2026-12-23 ― 修正 1 件：補足のショケ–ビショップ–ドゥレーウの定理の説明（一般には ext K がボレルとは限らず、ベール集合の意味で載る）
+- 04-analysis/07-functional-analysis/09-extreme-points/06-choquet.html ― 2026-12-23 ― 問題なし
+- 04-analysis/07-functional-analysis/09-extreme-points/07-choquet-simplices.html ― 2026-12-23 ― 問題なし
+- 04-analysis/07-functional-analysis/09-extreme-points/08-exercises.html ― 2026-12-23 ― 修正 3 件：部分置換行列・ℓ² 単位球面の端点の証明を中点だけでなく一般の凸結合に（端点の定義は 0<t<1 の任意の t）、正方形の面の解答の矛盾の理由を明確化
+- 04-analysis/08-probability/06-mixing-times/01-total-variation.html ― 2026-12-23 ― 修正 1 件：ランダム写像表現の仮定に f(x,·) の可測性を補った
+- 04-analysis/08-probability/06-mixing-times/02-coupling.html ― 2026-12-23 ― 問題なし
+- 04-analysis/08-probability/06-mixing-times/03-strong-stationary-times.html ― 2026-12-23 ― 修正 1 件：問題の解答で到達の補題の前提（再帰的な状態の存在）を補った
+- 04-analysis/08-probability/06-mixing-times/04-spectral-gap.html ― 2026-12-23 ― 問題なし
+- 04-analysis/08-probability/06-mixing-times/05-dirichlet-conductance.html ― 2026-12-23 ― 問題なし
+- 04-analysis/08-probability/06-mixing-times/06-cutoff.html ― 2026-12-23 ― 修正 1 件：「窓があればカットオフ」の理由づけ（不等式の向きが逆で不十分だった）を正しい議論に差し替え
+- 04-analysis/08-probability/06-mixing-times/07-exercises.html ― 2026-12-23 ― 問題なし
+- 04-analysis/08-probability/07-percolation/01-bond-percolation.html ― 2026-12-23 ― 問題なし
+- 04-analysis/08-probability/07-percolation/02-critical-probability.html ― 2026-12-23 ― 問題なし
+- 04-analysis/08-probability/07-percolation/03-peierls.html ― 2026-12-23 ― 修正 1 件：選択公理の記述に P_p の存在経由の可算選択公理への依存を追記（Jensen の arXiv 要旨で μ≈2.638 を確認）
+- 04-analysis/08-probability/07-percolation/04-trees.html ― 2026-12-23 ― 修正 1 件：選択公理の記述（P_p と独立列の存在を通じて可算選択公理に依存）を他ページと揃えた
+- 04-analysis/08-probability/07-percolation/05-correlation-inequalities.html ― 2026-12-23 ― 修正 1 件：選択公理の記述に P_p の存在経由の可算選択公理への依存を追記（BK の証明の各場合を検算）
+- 04-analysis/08-probability/07-percolation/06-uniqueness.html ― 2026-12-23 ― 修正 1 件：選択公理の記述に P_p の存在経由の可算選択公理への依存を追記（三叉点の数え上げと 3 本足の木の構成を検算）
+- 04-analysis/08-probability/07-percolation/07-square-lattice.html ― 2026-12-23 ― 修正 1 件：選択公理の記述に P_p の存在経由の可算選択公理への依存を追記（張の議論の数値 7/8・1/2 を検算）
+- 04-analysis/08-probability/07-percolation/08-exercises.html ― 2026-12-23 ― 問題なし（p=0.9 の数値評価・裾の評価・交互の木などを検算）
+- 04-analysis/08-probability/08-weak-convergence/01-weak-convergence.html ― 2026-12-23 ― 問題なし
+- 04-analysis/08-probability/08-weak-convergence/02-prokhorov.html ― 2026-12-23 ― 問題なし（Step 1–10 を検算）
+- 04-analysis/08-probability/08-weak-convergence/03-levy-prokhorov.html ― 2026-12-23 ― 修正 1 件：記法欄の選択公理の記述に、完備性の証明での有限集合 E_k の可算個の選択を追記（hypcheck と一致させた）
+- 04-analysis/08-probability/08-weak-convergence/04-skorokhod.html ― 2026-12-23 ― 問題なし
+- 04-analysis/08-probability/08-weak-convergence/05-tightness-c.html ― 2026-12-23 ― 問題なし
+- 04-analysis/09-global-analysis/01-integration-sobolev/10-bilipschitz-sobolev.html ― 2026-12-23 ― 修正 1 件：hypcheck のカントール関数の例が「各点で差分商が有界」の反例になっていなかった（カントール集合上で差分商は非有界）ので「ほとんど至る所で微分可能」に直した
+- 04-analysis/09-global-analysis/02-elliptic-hodge/14-cube-minimax.html ― 2026-12-23 ― 修正 1 件：記法の選択公理の記述「新しい選択はすべて具体的、選択公理不要」を、C_c^∞ 近似列の選択で可算選択を使う旨に直した
+- 04-analysis/09-global-analysis/02-elliptic-hodge/15-weyl-law.html ― 2026-12-23 ― 修正 1 件：weyl-cubes Step 3 で h0=min r_i/(2√n) だと Q^♯ が開球 B(0,2r_i) に入らない境界の場合があったので r_i/(4√n) に直した
+- 04-analysis/09-global-analysis/02-elliptic-hodge/16-heat-trace-tauberian.html ― 2026-12-23 ― 問題なし
+- 04-analysis/09-global-analysis/02-elliptic-hodge/17-spherical-harmonics-higher.html ― 2026-12-23 ― 問題なし
+- 04-analysis/09-global-analysis/02-elliptic-hodge/18-bochner.html ― 2026-12-23 ― 問題なし
+- 04-analysis/09-global-analysis/02-elliptic-hodge/19-garding.html ― 2026-12-23 ― 問題なし
+- 04-analysis/09-global-analysis/02-elliptic-hodge/20-spectral-interpolation.html ― 2026-12-23 ― 問題なし
+- 04-analysis/09-global-analysis/02-elliptic-hodge/21-nonorientable-hodge.html ― 2026-12-23 ― 問題なし
+- 04-analysis/09-global-analysis/02-elliptic-hodge/22-signature-operator.html ― 2026-12-23 ― 問題なし
+- 04-analysis/09-global-analysis/02-elliptic-hodge/23-isospectral-tori.html ― 2026-12-23 ― 問題なし
+- 04-analysis/09-global-analysis/03-boundary-sobolev/01-half-space.html ― 2026-12-23 ― 問題なし
+- 04-analysis/09-global-analysis/03-boundary-sobolev/02-boundary-sobolev.html ― 2026-12-23 ― 問題なし
+- 04-analysis/09-global-analysis/03-boundary-sobolev/03-trace.html ― 2026-12-23 ― 問題なし
+- 04-analysis/09-global-analysis/03-boundary-sobolev/04-negative-duality.html ― 2026-12-23 ― 問題なし
+- 04-analysis/09-global-analysis/03-boundary-sobolev/05-dirichlet.html ― 2026-12-23 ― 修正 3 件：ポアンカレの不等式の背理法で反例の列 (u_i) を選ぶのに可算選択公理を使うことを、記法の選択公理の行・gl:dp-poincare の hypcheck・gl:dp-existence の hypcheck に明記（「新しい選択は使わない」を訂正）
+- 04-analysis/09-global-analysis/03-boundary-sobolev/06-complete.html ― 2026-12-23 ― 問題なし
+- 04-analysis/09-global-analysis/03-boundary-sobolev/07-exercises.html ― 2026-12-23 ― 問題なし
+- 04-analysis/09-global-analysis/04-kahler-hodge/01-complex-forms.html ― 2026-12-23 ― 問題なし
+- 04-analysis/09-global-analysis/04-kahler-hodge/02-dbar-laplacian.html ― 2026-12-23 ― 問題なし
+- 04-analysis/09-global-analysis/04-kahler-hodge/03-dolbeault-hodge.html ― 2026-12-23 ― 問題なし
+- 04-analysis/09-global-analysis/04-kahler-hodge/04-kahler-identities.html ― 2026-12-23 ― 問題なし
+- 04-analysis/09-global-analysis/04-kahler-hodge/05-kahler-hodge-decomposition.html ― 2026-12-23 ― 問題なし
+- 04-analysis/09-global-analysis/04-kahler-hodge/06-hard-lefschetz.html ― 2026-12-23 ― 問題なし
+- 04-analysis/09-global-analysis/04-kahler-hodge/07-kahler-examples.html ― 2026-12-23 ― 修正 1 件：記法の選択公理の行で、mfd:projective-betti のベッチ数をド・ラーム・コホモロジーの次元とする箇所の依存を「ド・ラームの定理を通して可算選択公理」から「普遍係数定理を通して選択公理」に訂正（06-hard-lefschetz・mfd 側の注記と一致させた）
+- 04-analysis/09-global-analysis/04-kahler-hodge/08-exercises.html ― 2026-12-23 ― 問題なし
+- 04-analysis/09-global-analysis/04-kahler-hodge/09-serre-duality.html ― 2026-12-23 ― 問題なし
+- 04-analysis/10-dynamical-systems/01-ergodic-theory/01-measure-preserving.html ― 2026-12-23 ― 問題なし
+- 04-analysis/10-dynamical-systems/01-ergodic-theory/02-recurrence-ergodicity.html ― 2026-12-23 ― 問題なし
+- 04-analysis/10-dynamical-systems/01-ergodic-theory/03-mean-ergodic.html ― 2026-12-23 ― 問題なし
+- 04-analysis/10-dynamical-systems/01-ergodic-theory/04-birkhoff.html ― 2026-12-23 ― 問題なし
+- 04-analysis/10-dynamical-systems/01-ergodic-theory/05-mixing.html ― 2026-12-23 ― 問題なし
+- 04-analysis/10-dynamical-systems/01-ergodic-theory/06-unique-ergodicity.html ― 2026-12-23 ― 問題なし
+- 04-analysis/10-dynamical-systems/01-ergodic-theory/07-exercises.html ― 2026-12-23 ― 修正 1 件：dyn:ex-me-2 の解答で「左辺は (‖f‖²+(n-1)c)/n → c」と等号扱いしていたのを「以上」（下極限が c 以上）に直した
+- 04-analysis/10-dynamical-systems/02-entropy/01-partition-entropy.html ― 2026-12-23 ― 問題なし
+- 04-analysis/10-dynamical-systems/02-entropy/02-ks-entropy.html ― 2026-12-23 ― 問題なし
+- 04-analysis/10-dynamical-systems/02-entropy/03-generator-theorem.html ― 2026-12-23 ― 問題なし
+- 04-analysis/10-dynamical-systems/02-entropy/04-topological-entropy.html ― 2026-12-23 ― 問題なし
+- 04-analysis/10-dynamical-systems/02-entropy/05-variational-principle.html ― 2026-12-23 ― 修正 1 件：補足の「正則性とべきの公式だけを使った」を、実際の証明に合わせて「閉集合による近似（dyn:closed-approximation）とべきの公式」に直し、距離の使用箇所（V_j・べきの公式）を補った
+- 04-analysis/10-dynamical-systems/02-entropy/06-exercises.html ― 2026-12-23 ― 問題なし
+- 04-analysis/10-dynamical-systems/03-topological-dynamics/01-topological-systems.html ― 2026-12-23 ― 修正 1 件：資料の行に Walters・Furstenberg の出版社・年を補い、Furstenberg 第 1 章の題を出版社の目次で確かめた旨を記した
+- 04-analysis/10-dynamical-systems/03-topological-dynamics/02-recurrence-transitivity.html ― 2026-12-23 ― 問題なし
+- 04-analysis/10-dynamical-systems/03-topological-dynamics/03-shift-spaces.html ― 2026-12-23 ― 修正 1 件：資料の Lind–Marcus に最新版（第 2 版 2021）を併記し、章番号が第 2 版でも同じことを出版社の目次で確かめた旨を記した
+- 04-analysis/10-dynamical-systems/03-topological-dynamics/04-finite-type.html ― 2026-12-23 ― 修正 1 件：資料の Lind–Marcus に出版社・最新版（第 2 版 2021）を補い、章番号（第 2 章・第 4 章）を第 2 版の出版社の目次で確かめた旨を記した
+- 04-analysis/10-dynamical-systems/03-topological-dynamics/05-symbolic-coding.html ― 2026-12-23 ― 問題なし
+- 04-analysis/10-dynamical-systems/03-topological-dynamics/06-devaney-chaos.html ― 2026-12-23 ― 問題なし
+- 04-analysis/10-dynamical-systems/03-topological-dynamics/07-multiple-recurrence.html ― 2026-12-23 ― 問題なし
+- 04-analysis/10-dynamical-systems/03-topological-dynamics/08-exercises.html ― 2026-12-23 ― 修正 1 件：dyn:ex-to-shift-sensitive の解答で「第 $m+1$ 成分」が $x_{m}$ とも読めたので「成分 $x_{m+1}$（添字は 0 から数える）」と明記した
+- 04-analysis/10-dynamical-systems/04-hyperbolic-dynamics/01-hyperbolic-sets.html ― 2026-12-23 ― 問題なし
+- 04-analysis/10-dynamical-systems/04-hyperbolic-dynamics/02-toral-automorphisms.html ― 2026-12-23 ― 問題なし
+- 04-analysis/10-dynamical-systems/04-hyperbolic-dynamics/03-shadowing.html ― 2026-12-23 ― 問題なし
+- 04-analysis/10-dynamical-systems/04-hyperbolic-dynamics/04-expansivity-closing.html ― 2026-12-23 ― 問題なし
+- 04-analysis/10-dynamical-systems/04-hyperbolic-dynamics/05-structural-stability.html ― 2026-12-23 ― 修正 2 件：hypcheck の定数 c と記号衝突を b に、フランクス 1969 の仮定（Ω=T^n）についての二次資料の注記を追加
+- 04-analysis/10-dynamical-systems/04-hyperbolic-dynamics/06-local-product.html ― 2026-12-23 ― 修正 2 件：補足の参照先を安定多様体のページ（流れの平衡点）に、公理 A の例の文言（アノソフはつねに Ω で周期点稠密）を修正
+- 04-analysis/10-dynamical-systems/04-hyperbolic-dynamics/07-exercises.html ― 2026-12-23 ― 修正 2 件：dyn:ex-hy-no-c1-conjugacy の主張を「ともに C^1 にはならない」に（解答が示す形）、補足の周期データの記述に典拠（de la Llave 1992）を追加
+- 04-analysis/11-calculus-of-variations/01-classical/01-first-variation.html ― 2026-12-23 ― 問題なし
+- 04-analysis/11-calculus-of-variations/01-classical/02-beltrami.html ― 2026-12-23 ― 問題なし
+- 04-analysis/11-calculus-of-variations/01-classical/03-constraints.html ― 2026-12-23 ― 問題なし
+- 04-analysis/11-calculus-of-variations/01-classical/04-second-variation.html ― 2026-12-23 ― 問題なし
+- 04-analysis/11-calculus-of-variations/01-classical/05-jacobi.html ― 2026-12-23 ― 修正 1 件：補足の 1 階の系の式の記法 u' を \dot u にし、系を明示
+- 04-analysis/11-calculus-of-variations/01-classical/06-noether.html ― 2026-12-23 ― 問題なし
+- 04-analysis/11-calculus-of-variations/01-classical/07-exercises.html ― 2026-12-23 ― 問題なし
+- 04-analysis/11-calculus-of-variations/02-direct-method/01-convex-functions.html ― 2026-12-23 ― 問題なし
+- 04-analysis/11-calculus-of-variations/02-direct-method/02-fenchel.html ― 2026-12-23 ― 修正 1 件：hypcheck の反例 sqrt(1+|x|^2) の共役（単位球面上では有限値 0、+∞ は閉球の外）を正確に記述
+- 04-analysis/11-calculus-of-variations/02-direct-method/03-weak-lsc.html ― 2026-12-23 ― 問題なし
+- 04-analysis/11-calculus-of-variations/02-direct-method/04-direct-method.html ― 2026-12-23 ― 問題なし
+- 04-analysis/11-calculus-of-variations/02-direct-method/05-dirichlet.html ― 2026-12-23 ― 問題なし
+- 04-analysis/11-calculus-of-variations/02-direct-method/06-gamma.html ― 2026-12-23 ― 問題なし
+- 04-analysis/11-calculus-of-variations/02-direct-method/07-exercises.html ― 2026-12-23 ― 修正 1 件：補足で ex-dp-1（上からの評価 λ₁≤2）と単調性を組み合わせた結論が下からの評価になっていたのを、正方形を含む領域で λ₁≤2 に直した
+- 04-analysis/11-calculus-of-variations/03-gamma-convergence/01-topological.html ― 2026-12-23 ― 問題なし
+- 04-analysis/11-calculus-of-variations/03-gamma-convergence/02-compactness.html ― 2026-12-23 ― 修正 1 件：位相版基本定理 Step 2 の K=∅ の場合、結論「K の点で最小値をとる」と食い違っていたので、K を 1 点集合に取り替えて K≠∅ としてよいと直した
+- 04-analysis/11-calculus-of-variations/03-gamma-convergence/03-relaxation.html ― 2026-12-23 ― 修正 1 件：hypcheck の f≡0 の例で、𝒜_p の L^p 閉包を「L^p 全体に近い大きな集合」としていたのを、稠密なので L^p 全体（緩和は恒等的に 0）と正確にした
+- 04-analysis/11-calculus-of-variations/03-gamma-convergence/04-homogenization.html ― 2026-12-23 ― 問題なし
+- 04-analysis/11-calculus-of-variations/03-gamma-convergence/05-discrete.html ― 2026-12-23 ― 問題なし
+- 04-analysis/11-calculus-of-variations/03-gamma-convergence/06-modica-mortola.html ― 2026-12-23 ― 問題なし
+- 04-analysis/11-calculus-of-variations/03-gamma-convergence/07-exercises.html ― 2026-12-23 ― 問題なし
+- 04-analysis/11-calculus-of-variations/04-critical-point-theory/01-palais-smale.html ― 2026-12-23 ― 問題なし
+- 04-analysis/11-calculus-of-variations/04-critical-point-theory/02-banach-flows.html ― 2026-12-23 ― 問題なし
+- 04-analysis/11-calculus-of-variations/04-critical-point-theory/03-pseudo-gradient.html ― 2026-12-23 ― 修正 1 件：supplement の群同変な擬勾配場の主張を「有限群・線形等長作用・平均の式」に限定
+- 04-analysis/11-calculus-of-variations/04-critical-point-theory/04-deformation.html ― 2026-12-23 ― 問題なし
+- 04-analysis/11-calculus-of-variations/04-critical-point-theory/05-mountain-pass.html ― 2026-12-23 ― 修正 1 件：記法欄の「有限次元では勾配の流れで選択公理を避けられる」を訂正（C^1 では勾配は局所リプシッツとは限らない）
+- 04-analysis/11-calculus-of-variations/04-critical-point-theory/06-semilinear.html ― 2026-12-23 ― 問題なし
+- 04-analysis/11-calculus-of-variations/04-critical-point-theory/07-lusternik-schnirelmann.html ― 2026-12-23 ― 修正 1 件：supplement の「原点を含まない対称な凸体」（対称な凸体は必ず原点を含む）を「原点はその内部にある」に訂正
+- 04-analysis/11-calculus-of-variations/04-critical-point-theory/08-exercises.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/01-general-topology/01-topological-spaces/01-topologies.html ― 2026-12-23 ― 修正 1 件：資料欄の内田『集合と位相』に版（裳華房、増補新装版 2020）を補記（§13–§16 の内容は原典の目次で確認）
+- 05-geometry-topology/01-general-topology/01-topological-spaces/02-closure-interior.html ― 2026-12-23 ― 修正 1 件：資料欄に版（裳華房、増補新装版 2020）を補記
+- 05-geometry-topology/01-general-topology/01-topological-spaces/03-bases-neighborhoods.html ― 2026-12-23 ― 修正 1 件：資料欄に版（裳華房、増補新装版 2020）を補記
+- 05-geometry-topology/01-general-topology/01-topological-spaces/04-continuous-maps.html ― 2026-12-23 ― 修正 1 件：資料欄に版（裳華房、増補新装版 2020）を補記（数学的内容は問題なし）
+- 05-geometry-topology/01-general-topology/01-topological-spaces/05-nets-filters.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/01-general-topology/02-constructions/01-subspaces-products.html ― 2026-12-23 ― 修正 2 件：資料欄に版を補記；supplement の非可算積が第一可算でないことの証明で B_n を選ぶところに可算選択公理の使用を明記
+- 05-geometry-topology/01-general-topology/02-constructions/02-quotients.html ― 2026-12-23 ― 修正 2 件：資料欄に内田・小山の版を補記（数学的内容は問題なし）
+- 05-geometry-topology/01-general-topology/02-constructions/03-order-topology.html ― 2026-12-23 ― 修正 1 件：資料欄の Munkres に版を補記し §14 の確認元を明記
+- 05-geometry-topology/01-general-topology/03-function-spaces/01-function-space-topologies.html ― 2026-12-23 ― 修正 1 件：資料欄の小山『位相空間論』に版（森北出版、2021）を補記（第 10 章 10.1–10.2 は原典で確認）
+- 05-geometry-topology/01-general-topology/03-function-spaces/02-exponential-law.html ― 2026-12-23 ― 修正 1 件：資料欄の小山『位相空間論』に版（森北出版、2021）を補記（数学的内容は問題なし）
+- 05-geometry-topology/01-general-topology/03-function-spaces/03-ascoli.html ― 2026-12-23 ― 修正 1 件：資料欄の小山『位相空間論』に版（森北出版、2021）を補記（数学的内容は問題なし）
+- 05-geometry-topology/01-general-topology/03-function-spaces/04-stone-weierstrass.html ― 2026-12-23 ― 修正 2 件：Stein–Shakarchi の「第 5 章 演習 10」と Rudin の「付録 A14」を確認できず、番号を確かめられなかった旨を注記（前者は番号を外して「とされる」に）
+- 05-geometry-topology/01-general-topology/03-function-spaces/05-ascoli-general.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/01-general-topology/04-properties/01-separation-axioms.html ― 2026-12-23 ― 修正 1 件：資料欄の内田『集合と位相』に版（裳華房、増補新装版 2020）を補記（数学的内容は問題なし）
+- 05-geometry-topology/01-general-topology/04-properties/02-compactness.html ― 2026-12-23 ― 修正 1 件：資料欄の内田『集合と位相』に版（裳華房、増補新装版 2020）を補記（数学的内容は問題なし）
+- 05-geometry-topology/01-general-topology/04-properties/03-tychonoff.html ― 2026-12-23 ― 修正 1 件：資料欄の内田『集合と位相』に版（裳華房、増補新装版 2020）を補記（数学的内容は問題なし）
+- 05-geometry-topology/01-general-topology/04-properties/04-local-compactness.html ― 2026-12-23 ― 修正 1 件：ℕ* ≈ L の例で n=0 のとき 1/0 が現れる区間を半径 r_n の区間に直した
+- 05-geometry-topology/01-general-topology/04-properties/05-connectedness.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/01-general-topology/04-properties/06-urysohn-tietze.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/01-general-topology/04-properties/07-stone-cech.html ― 2026-12-23 ― 修正 3 件：ミシオールの例 Step 4(c) に x を固定したときの q の単射性を補った／普遍性の hypcheck で K=ℝ の反例の参照（例 2 は別の内容）を直接の理由に置き換えた／Engelking の版を明記
+- 05-geometry-topology/01-general-topology/04-properties/08-paracompactness.html ― 2026-12-23 ― 修正 1 件：Engelking の版を明記（数学的な誤りはなし）
+- 05-geometry-topology/01-general-topology/04-properties/09-local-connectedness.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/01-general-topology/05-advanced-properties/01-stone-duality.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/01-general-topology/05-advanced-properties/02-cantor-set.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/01-general-topology/05-advanced-properties/03-perfect-maps.html ― 2026-12-23 ― 修正 1 件：問題 prob-pm-collapse-z で各 n の a_n を選ぶ可算個の選択を、2^{-k} の最小の k で一意に定める形にした（ページの「その他は ZF」の記述に合わせた）
+- 05-geometry-topology/01-general-topology/05-advanced-properties/04-quotient-products.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/01-general-topology/05-advanced-properties/05-countable-compactness.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/01-general-topology/05-advanced-properties/06-beta-n.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/01-general-topology/05-advanced-properties/07-rationals-characterization.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/01-general-topology/05-advanced-properties/08-michael.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/01-general-topology/05-advanced-properties/09-michael-selection.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/01-general-topology/05-advanced-properties/10-preservation.html ― 2026-12-23 ― 修正 4 件：ヒューイット–マルチェフスキー–ポンジチェリの定理 Step 1 で長さ 2δ 未満の区間が交わりうる誤りを長さ δ 未満に修正、エンゲルキングの引用 3 か所に版を補った
+- 05-geometry-topology/01-general-topology/05-advanced-properties/11-operations-commute.html ― 2026-12-23 ― 修正 1 件：グリックスバーグの定理の出典（エンゲルキング）に版を補った
+- 05-geometry-topology/01-general-topology/05-advanced-properties/12-implication-map.html ― 2026-12-23 ― 修正 1 件：注意「正則だが完全正則でない空間」のエンゲルキングの引用に版を補った
+- 05-geometry-topology/01-general-topology/05-advanced-properties/13-perfect-images.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/01-general-topology/05-advanced-properties/14-weak-partitions.html ― 2026-12-23 ― 修正 1 件：エンゲルキングの引用に版を補った
+- 05-geometry-topology/01-general-topology/05-advanced-properties/15-novak-terasaka.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/01-general-topology/06-metric-spaces/01-completeness.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/01-general-topology/06-metric-spaces/02-baire.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/01-general-topology/06-metric-spaces/03-compact-metric.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/01-general-topology/06-metric-spaces/04-metrization.html ― 2026-12-23 ― 修正 1 件：補足のエンゲルキングの引用に版を補った
+- 05-geometry-topology/01-general-topology/06-metric-spaces/05-complete-metrizability.html ― 2026-12-23 ― 修正 1 件：ポーランド空間の例（命題の 3）は具体的な距離・稠密集合で ZF と分かるので、選択公理の記述を CC から ZF に直した
+- 05-geometry-topology/01-general-topology/06-metric-spaces/06-nagata-smirnov.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/01-general-topology/06-metric-spaces/07-nowhere-differentiable.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/01-general-topology/06-metric-spaces/08-dugundji.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/01-general-topology/06-metric-spaces/09-baire-space-nn.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/01-general-topology/06-metric-spaces/10-cech-completeness.html ― 2026-12-23 ― 修正 1 件：補足の Engelking §3.9 の記述（内容のない「性質が知られている」）を、目次で確かめた節の題（Čech-complete spaces）と版に基づく記述に直した
+- 05-geometry-topology/01-general-topology/06-metric-spaces/11-hyperspaces.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/01-general-topology/06-metric-spaces/12-fractals.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/01-general-topology/06-metric-spaces/13-baire-dependent-choice.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/01-general-topology/06-metric-spaces/14-weierstrass-function.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/01-general-topology/06-metric-spaces/15-phillips.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/01-general-topology/07-uniform-spaces/01-uniform-spaces.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/01-general-topology/07-uniform-spaces/02-pseudometrics.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/01-general-topology/07-uniform-spaces/03-uniform-completeness.html ― 2026-12-23 ― 修正 2 件：完備空間の直積の完備性（命題の 3）で各因子の収束先を選ぶ選択公理の使用を明記（ハウスドルフなら不要）、Bourbaki 第 II 章の節・定理番号に「原典で確かめられなかった」と注記
+- 05-geometry-topology/01-general-topology/07-uniform-spaces/04-dieudonne-completion.html ― 2026-12-23 ― 修正 3 件：普遍一様構造の性質 2・3 とデュドネ完備性の判定を「選択公理を使わない」としていた誤り（擬距離の族による生成で DC を使う）を訂正、直積での保存を「確かめていない」からサイト内の証明への参照に、GJ 定理 15.20 に確認の出典を付記
+- 05-geometry-topology/01-general-topology/08-counterexamples/01-niemytzki-plane.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/01-general-topology/08-counterexamples/02-sorgenfrey.html ― 2026-12-23 ― 修正 2 件：ゾルゲンフライ平面全体を ZF としていた記述を訂正（非正規性はジョーンズの補題で AC）、コンパクト集合の可算性と「可算個のコンパクト集合の和でない」を ZF で通るよう単射を式で固定
+- 05-geometry-topology/01-general-topology/08-counterexamples/03-tychonoff-plank.html ― 2026-12-23 ― 修正 1 件：問題で [0,ω₁)×[0,ω) を T の「閉部分空間」としていた誤り（実際は開で閉でない）を訂正。Bourbaki 第 IX 章の引用表記がページ内で二通り（Part 2 英訳 1966 / Chapters 5–10）あるのは残した
+- 05-geometry-topology/01-general-topology/08-counterexamples/04-double-arrow.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/01-general-topology/09-continua/01-continua.html ― 2026-12-23 ― 修正 1 件：シェルピンスキーの定理を「可算個以上の…閉集合の和にならない」としていた誤り（一点集合の非可算和で反例）を「2 個以上可算個以下の」に訂正
+- 05-geometry-topology/01-general-topology/09-continua/02-cut-points.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/01-general-topology/09-continua/03-arc-characterization.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/01-general-topology/09-continua/04-peano-continua.html ― 2026-12-23 ― 修正 1 件：記法の欄で全ページ ZF としていたが、ペアノ連続体の連続像（top:peano-image）はコンパクト距離空間の可分性と完全写像の像の距離化可能性を通じて CC を使うので、その旨を明記
+- 05-geometry-topology/01-general-topology/09-continua/05-arcwise-connectedness.html ― 2026-12-23 ― 修正 1 件：「道は弧を含む」を ZF としていたが、引用する弧の特徴づけ（CC・DC）とペアノ連続体の連続像（CC）に依存するので記法の欄と前提の確認を訂正し、この場面で選択を避ける方法（稠密集合 g[Q]、L・R による両側の判定）を付記
+- 05-geometry-topology/01-general-topology/09-continua/06-hahn-mazurkiewicz.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/02-algebraic-topology/03-cohomology/02-cup-product.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/02-algebraic-topology/03-cohomology/03-cech-comparison.html ― 2026-12-23 ― 修正 2 件：fact 2 の位相多様体の「座標近傍の凸集合で良い被覆」という不正確な根拠を削り 3・4 経由に、アレクサンダー–スパニエの一致の条件（パラコンパクトかつ局所可縮）を明確化
+- 05-geometry-topology/02-algebraic-topology/03-cohomology/04-counterexamples.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/02-algebraic-topology/03-cohomology/05-orientation.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/02-algebraic-topology/03-cohomology/06-poincare-duality.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/02-algebraic-topology/04-spectral-sequences/01-serre-construction.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/02-algebraic-topology/04-spectral-sequences/02-e2-term.html ― 2026-12-23 ― 修正 1 件：輸送の Step 1 の縮めるホモトピー N の式が辺の補題の条件（u=0 で pΛ''、t=0,1 で定値）を満たしていなかったので γ(1-(1-u)(1-w(t))) に修正
+- 05-geometry-topology/02-algebraic-topology/04-spectral-sequences/03-wang-sequence.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/02-algebraic-topology/04-spectral-sequences/04-computations.html ― 2026-12-23 ― 修正 1 件：S^15→S^8 の典拠箇所（付録 A §1 には S^7→S^4 のみ）を第 IV 章 §8・付録 A §7 に訂正
+- 05-geometry-topology/02-algebraic-topology/04-spectral-sequences/05-pi4-s3.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/02-algebraic-topology/04-spectral-sequences/06-exercises.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/02-algebraic-topology/05-characteristic-classes/01-vector-bundles.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/02-algebraic-topology/05-characteristic-classes/02-classification.html ― 2026-12-23 ― 修正 1 件：選択公理の記述を補った（コンパクト集合が有限段に入る補題は可算選択、弱位相の直積の補題は従属選択、ファイバー線形単射の存在で自明化 h_S を選ぶところも AC）
+- 05-geometry-topology/02-algebraic-topology/05-characteristic-classes/03-leray-hirsch.html ― 2026-12-23 ― 修正 1 件：選択公理の記述に、(P3) で無限個の成分に加法性を使う箇所（AC）を追加
+- 05-geometry-topology/02-algebraic-topology/05-characteristic-classes/04-stiefel-whitney-chern.html ― 2026-12-23 ― 修正 1 件：符号の注意で、原典を読まずに「グロタンディークの形に一致する」としていた記述を、規約の違いの説明に改めた
+- 05-geometry-topology/02-algebraic-topology/05-characteristic-classes/05-thom-euler.html ― 2026-12-23 ― 修正 1 件：補足の「オイラー類＝最高次のチャーン類」は生成元 a の符号の選び方による（このサイトでは a の符号を固定していない）ことを明記。Husemoller 第 17 章 注意 1.2・定理 9.1 を確認
+- 05-geometry-topology/02-algebraic-topology/05-characteristic-classes/06-pontryagin.html ― 2026-12-23 ― 問題なし（Husemoller 第 2 章 例 2.6・第 18 章 §9 定理 9.7・演習 3・4 を確認）
+- 05-geometry-topology/02-algebraic-topology/05-characteristic-classes/07-grassmannian-cohomology.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/02-algebraic-topology/05-characteristic-classes/08-exercises.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/02-algebraic-topology/06-cohomology-operations/01-eilenberg-maclane.html ― 2026-12-23 ― 修正 1 件：「ホモトピー群を殺す」補題の番号付けの誤り（Y_{m+1}:=Y から始めると最初の段で π_{m+1} を殺してしまう）を Y_{m+2}:=Y に直し、主張の胞体の次元を m+2 以上から m+3 以上に強めた（存在定理 Step 4 で C_{n+1}(K)=C_{n+1}(Y) に必要。他ページの引用 09-rational-homotopy/03 は弱い形で使うので影響なし）
+- 05-geometry-topology/02-algebraic-topology/06-cohomology-operations/02-obstruction-theory.html ― 2026-12-23 ― 問題なし（Whitehead GTM 61 第 V 章 §5・§6、第 VI 章 §5・§6 の節名を確認）
+- 05-geometry-topology/02-algebraic-topology/06-cohomology-operations/03-representability.html ― 2026-12-23 ― 問題なし（Whitehead 第 V 章 §8 例 2・章末演習 7 を確認）
+- 05-geometry-topology/02-algebraic-topology/06-cohomology-operations/04-steenrod-squares.html ― 2026-12-23 ― 問題なし
+- 05-geometry-topology/02-algebraic-topology/06-cohomology-operations/05-applications.html ― 2026-12-23 ― 問題なし（Whitehead 第 XI 章 §2 定理 2.5 を確認）
+- 05-geometry-topology/02-algebraic-topology/06-cohomology-operations/06-exercises.html ― 2026-12-23 ― 修正 1 件：補足で、RP^1 の外に 1 胞体がない例について「1 胞体の上の写像を選び直しても延びない」としていた説明を、一般の主張と、この例では二つの判定が一致する旨に改めた
