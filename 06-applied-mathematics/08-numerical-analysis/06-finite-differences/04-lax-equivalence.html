@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ラックスの同値定理 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/06-finite-differences/04-lax-equivalence.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ラックスの同値定理 {#num:page-fd-lax-equivalence keywords="Lax equivalence theorem (Lax-Richtmyer 1956): for a well-posed linear initial value problem in a Banach space, given by a strongly continuous family of solution operators E(t), a consistent family of bounded difference operators C(k) is convergent if and only if it is stable; proof by telescoping sum and density, and by the uniform boundedness principle; order of convergence; stability under bounded perturbations C(k) + k B(k); application to the heat equation in L^2(R): the solution operators are the Fourier multipliers e^{-4 pi^2 xi^2 t}, the theta-scheme with fixed lambda is consistent on band-limited functions, and converges for every initial value in L^2 iff theta >= 1/2 or (1 - 2 theta) lambda <= 1/2"}
+
+ここまでのページでは、具体的なスキームについて「打ち切り誤差が小さく（整合性）、解が増幅されない（安定性）なら、解は収束する」ことを個別に示してきた。このページでは、この原理を線形の初期値問題の一般の枠組みで定式化し、整合的なスキームについては**安定性と収束が同値**であるというラックスの同値定理を証明する。安定性から収束への向きは誤差の積み重ねの評価と稠密性で、収束から安定性への向きは関数解析の一様有界性原理で示される。最後に、熱方程式の $L^{2}(\R)$ での問題に当てはめ、θ 法が**任意の** $L^{2}$ の初期値に対して収束するための必要十分条件を、前ページのフォン・ノイマンの条件（\tref{num:fd-von-neumann}）で与える。
+
+## 記法と定義の確認 {#num:sec-lx-notation}
+
+::: notation
+- $X$ を（実または複素の）バナッハ空間とし、$X$ 上の有界線形作用素の全体を $B(X)$、作用素ノルムを $\norm\cdot$ と書く。
+- 一様有界性原理（\ref{fa:uniform-boundedness}）を使う。
+- 熱方程式への応用では、\ref{num:page-fd-von-neumann} の記号（平行移動 $S_{a}$、増幅率、\ref{num:fd-multiplier-norm}）とプランシュレルの定理（\ref{four:plancherel}）を使う。
+- 体系は $\ZFC$。**選択公理**：収束から安定性を導く向き（\ref{num:fd-lax-equivalence} の Step 5）で、一様有界性原理を通して従属選択公理を使う（完備距離空間がベール空間であること、\ref{top:baire-category}）。それ以外では使わない。
+:::
+
+## 適切な問題・整合性・安定性・収束 {#num:sec-lx-definitions}
+
+::: definition 適切な線形初期値問題 {#num:fd-well-posed-problem keywords="well-posed linear initial value problem in a Banach space X on [0, T]: a family E(t), 0 <= t <= T, of bounded operators with E(0) = I and t -> E(t) u continuous for every u (strong continuity); E(t) u_0 is the generalized solution with initial value u_0" index="適切な線形初期値問題|てきせつなせんけいしょきちもんだい, 解作用素|かいさようそ" refname="適切な線形初期値問題"}
+$T>0$ とする。$B(X)$ の元の族 $(E(t))_{0\le t\le T}$ で、$E(0)=I$ かつ、すべての $u\in X$ について $t\mapsto E(t)u$ が $[0,T]$ から $X$ への連続写像であるものを、$X$ での $[0,T]$ 上の**適切な線形初期値問題**といい、$E(t)$ をその**解作用素**、$E(t)u_{0}$ を初期値 $u_{0}$ の（一般化された）解という。
+:::
+
+::: intuition
+初期値を決めると時刻 $t$ の解が一つに決まり、それが初期値に線形かつ連続に依存し、時間とともに連続に変わる。これがアダマールの意味で「適切」な問題の、作用素の言葉での表現である。古典解が存在するのは滑らかな初期値だけでも、解作用素は連続性によってすべての初期値に延びている。
+:::
+
+::: definition 差分スキームの整合性・安定性・収束 {#num:fd-consistency-stability keywords="difference scheme: time steps k_m -> 0 and bounded operators C_m = C(k_m); consistent if there is a dense subspace D with sup_{0 <= t <= T - k_m} ||C_m E(t) u - E(t + k_m) u|| / k_m -> 0 for u in D; stable if sup{||C_m^n|| : m, n k_m <= T} < infinity; convergent if C_{m_i}^{n_i} u -> E(t) u whenever m_i -> infinity, n_i k_{m_i} <= T, n_i k_{m_i} -> t" index="整合性（差分スキーム）|せいごうせいさぶんすきーむ, 安定性（差分スキーム）|あんていせいさぶんすきーむ, 収束（差分スキーム）|しゅうそくさぶんすきーむ" refname="差分スキームの整合性・安定性・収束"}
+適切な線形初期値問題 $(E(t))$ と、$0$ に収束する正の数列 $(k_{m})_{m\ge1}$、$C_{m}\in B(X)$ の組を**差分スキーム**という（$C_{m}$ を時間刻み $k_{m}$ の 1 歩の作用素と考える）。
+1. **整合的**であるとは、$X$ の稠密な部分空間 $D$ があって、すべての $u\in D$ について
+$$
+\varepsilon_{m}(u)\defeq\sup_{0\le t\le T-k_{m}}\frac{\norm{C_{m}E(t)u-E(t+k_{m})u}}{k_{m}}\to0\qquad(m\to\infty)
+$$
+となることをいう。
+2. **安定**であるとは、$K\defeq\sup\{\norm{C_{m}^{n}}:m\ge1,\ n\ge0,\ nk_{m}\le T\}<\infty$ であることをいう。
+3. **収束する**とは、すべての $u\in X$、$t\in[0,T]$ と、$m_{i}\to\infty$、$n_{i}k_{m_{i}}\le T$、$n_{i}k_{m_{i}}\to t$ を満たすすべての整数の列 $(m_{i},n_{i})$ について、$\norm{C_{m_{i}}^{n_{i}}u-E(t)u}\to0$ となることをいう。
+:::
+
+::: intuition
+整合性は、真の解の上でスキームを 1 歩使ったときのずれが、時間刻みより速く小さくなることである（滑らかな初期値だけで確かめればよい）。安定性は、スキームを何歩使っても、時刻 $T$ までなら解の大きさが一定の倍率を超えて増幅されないことである。収束は、どんな初期値についても、時間刻みを小さくすると、計算した値が真の解に近づくことである。
+:::
+
+## ラックスの同値定理 {#num:sec-lx-theorem}
+
+::: theorem ラックスの同値定理 {#num:fd-lax-equivalence keywords="Lax equivalence theorem: a consistent difference scheme for a well-posed linear initial value problem in a Banach space is convergent if and only if it is stable; stability implies convergence (for consistent schemes) by telescoping and density, convergence implies stability by the uniform boundedness principle" index="ラックスの同値定理|らっくすのどうちていり, ラックス–リヒトマイヤーの定理|らっくすりひとまいやーのていり" refname="ラックスの同値定理"}
+バナッハ空間 $X$ での適切な線形初期値問題に対する整合的な差分スキームについて、スキームが収束することと安定であることは同値である。
+:::
+
+::: intuition
+真の解に一歩ずつ近い計算（整合性）でも、各歩の小さなずれが後の歩で増幅されるなら、最終的な誤差は大きくなりうる。増幅が抑えられていれば（安定性）ずれは足し算されるだけで、歩数 $T/k$ とずれの大きさ $o(k)$ の積は $0$ に近づく。逆に、どんな初期値でも収束するなら、増幅が際限なく大きくなることはありえない。このことは、各初期値ごとの有界性から作用素の一様な有界性を引き出す一様有界性原理で示される。
+:::
+
+::: proof
+**Step 1（誤差の積み重ね）.** 【主張：$u\in D$、$nk_{m}\le T$ なら $\norm{C_{m}^{n}u-E(nk_{m})u}\le KT\varepsilon_{m}(u)$（$K$ は安定性の定数）。】 $k\defeq k_{m}$、$C\defeq C_{m}$ と略す。$j=0,\dots,n-1$ についての和は
+$$
+C^{n}u-E(nk)u=\sum_{j=0}^{n-1}C^{n-1-j}\bigl(CE(jk)u-E((j+1)k)u\bigr)
+$$
+と書ける。実際、右辺の第 $j$ 項は $C^{n-j}E(jk)u-C^{n-1-j}E((j+1)k)u$ で、和をとると隣り合う項が打ち消し合い、$j=0$ の $C^{n}E(0)u=C^{n}u$ と $j=n-1$ の $-E(nk)u$ だけが残る。$jk\le T-k$ なので各括弧のノルムは $k\varepsilon_{m}(u)$ 以下で、$\norm{C^{n-1-j}}\le K$ だから、右辺のノルムは $nKk\varepsilon_{m}(u)\le KT\varepsilon_{m}(u)$ 以下である。
+
+**Step 2（滑らかな初期値での収束）.** 【主張：$u\in D$ なら、収束の定義の列について $C_{m_{i}}^{n_{i}}u\to E(t)u$。】 $t_{i}\defeq n_{i}k_{m_{i}}$ とすると、Step 1 から
+$$
+\norm{C_{m_{i}}^{n_{i}}u-E(t)u}\le KT\varepsilon_{m_{i}}(u)+\norm{E(t_{i})u-E(t)u}
+$$
+である。$m_{i}\to\infty$ なので第 1 項は整合性から $0$ に、$t_{i}\to t$ なので第 2 項は $E$ の強連続性から $0$ に収束する。
+
+**Step 3（安定性から収束）.** 【主張：安定なら収束する。】 $u\in X$ と $\delta>0$ をとる。$D$ の稠密性から $\norm{u-v}\le\delta$ となる $v\in D$ がある。収束の定義の列について
+$$
+\norm{C_{m_{i}}^{n_{i}}u-E(t)u}\le\norm{C_{m_{i}}^{n_{i}}(u-v)}+\norm{C_{m_{i}}^{n_{i}}v-E(t)v}+\norm{E(t)(v-u)}\le(K+\norm{E(t)})\delta+\norm{C_{m_{i}}^{n_{i}}v-E(t)v}
+$$
+で、Step 2 から右辺の最後の項は $0$ に収束する。したがって $\limsup_{i}\norm{C_{m_{i}}^{n_{i}}u-E(t)u}\le(K+\norm{E(t)})\delta$ で、$\delta$ は任意なので極限は $0$ である。
+
+**Step 4（収束から安定性：背理法の準備）.** 【主張：安定でないなら、$m_{i}\to\infty$、$n_{i}k_{m_{i}}\le T$ で $\norm{C_{m_{i}}^{n_{i}}}\to\infty$ となる列がある。】 各 $m$ について $nk_{m}\le T$ を満たす $n$ は有限個なので、$s_{m}\defeq\max_{nk_{m}\le T}\norm{C_{m}^{n}}$ は有限である。安定でなければ $\sup_{m}s_{m}=\infty$ である。どの $m_{0}$ についても $\max_{m\le m_{0}}s_{m}<\infty$ なので、$s_{m}$ の大きい値は $m$ の大きいところに現れる。そこで帰納的に、$m_{i}>m_{i-1}$ で $s_{m_{i}}\ge i$ となるもの（条件を満たす最小の $m$）をとり、$n_{i}$ を $\norm{C_{m_{i}}^{n_{i}}}=s_{m_{i}}$ となる最小の $n$ とすればよい。
+
+**Step 5（一様有界性原理）.** 【主張：収束するなら安定である。】 収束するのに安定でないとする。Step 4 の列をとり、$t_{i}\defeq n_{i}k_{m_{i}}\in[0,T]$ の収束部分列をとって、それを改めて $(m_{i},n_{i})$、極限を $t$ とする。収束の定義から、すべての $u\in X$ で $C_{m_{i}}^{n_{i}}u\to E(t)u$ なので、$\sup_{i}\norm{C_{m_{i}}^{n_{i}}u}<\infty$ である。$X$ はバナッハ空間なので \ref{fa:uniform-boundedness} から $\sup_{i}\norm{C_{m_{i}}^{n_{i}}}<\infty$ となるが、これは $\norm{C_{m_{i}}^{n_{i}}}\to\infty$ に矛盾する。
+
+::: hypcheck
+- **整合性**：Step 1・Step 2 で、滑らかな初期値での 1 歩のずれが $o(k)$ であることに使った。収束から安定性への向き（Step 4・Step 5）では使っていない。
+- **安定性**：Step 1 でずれの増幅を $K$ 倍に、Step 3 で近似の誤差 $u-v$ の増幅を $K$ 倍に抑えるのに使った。安定でないと、たとえ整合的でも、Step 3 の第 1 項が制御できない。
+- **$D$ の稠密性**：Step 3 で一般の初期値を滑らかな初期値で近似するのに使った。
+- **解作用素の強連続性**：Step 2 で $E(t_{i})u\to E(t)u$ に使った。
+- **$X$ の完備性**：Step 5 の一様有界性原理に使った。完備でないノルム空間では、各点で有界でも一様に有界とは限らない。
+- **線形性**：Step 1 の差の和への分解と、Step 3 の三角不等式で、スキームと解作用素が線形であることを使った。非線形の問題ではこの同値定理はそのままの形では成り立たない。
+- **選択公理**：Step 4・Step 5 の列の選び方は「条件を満たす最小の番号」で一意に固定できる（収束部分列も二分法で左半分を優先し、各段で最小の番号をとれば一意に定まる）。Step 5 の一様有界性原理で従属選択公理を使う。
+:::
+:::
+
+::: proposition 収束の次数 {#num:fd-lax-order keywords="if the scheme is stable with constant K and ||C_m E(t) u - E(t + k_m) u|| <= c(u) k_m^{p+1} for 0 <= t <= T - k_m, then ||C_m^n u - E(n k_m) u|| <= K T c(u) k_m^p" index="収束の次数（差分スキーム）|しゅうそくのじすうさぶんすきーむ"}
+安定な差分スキーム（定数 $K$）と $u\in X$ について、ある定数 $c(u)$ と $p>0$ で、$0\le t\le T-k_{m}$ のとき $\norm{C_{m}E(t)u-E(t+k_{m})u}\le c(u)k_{m}^{p+1}$ が成り立つとする。このとき $nk_{m}\le T$ で $\norm{C_{m}^{n}u-E(nk_{m})u}\le KTc(u)k_{m}^{p}$ である。
+:::
+
+::: proof
+\ref{num:fd-lax-equivalence} の Step 1 の和の分解をそのまま使うと、各項のノルムは $Kc(u)k_{m}^{p+1}$ 以下で、項の数は $n\le T/k_{m}$ なので、和のノルムは $KTc(u)k_{m}^{p}$ 以下である。
+:::
+
+::: proposition 有界な摂動に対する安定性 {#num:fd-stability-perturbation keywords="if C_m is stable with constant K and ||B_m|| <= beta, then C_m + k_m B_m is stable with constant K e^{K beta T}" index="安定性の摂動|あんていせいのせつどう"}
+差分スキーム $C_{m}$ が安定（定数 $K$）で、$B_{m}\in B(X)$ が $\norm{B_{m}}\le\beta$ を満たすなら、$C_{m}+k_{m}B_{m}$ も安定で、$nk_{m}\le T$ のとき $\norm{(C_{m}+k_{m}B_{m})^{n}}\le Ke^{K\beta T}$ である。
+:::
+
+::: proof
+$k\defeq k_{m}$ と略す。$(C+kB)^{n}$ を展開すると、各項は $n$ 個の因子 $C$ または $kB$ の積で、$kB$ を $j$ 個含む項は $\binom nj$ 個ある。$kB$ を $j$ 個含む項は、$C$ の連続したべき（指数の和は $n-j\le n$）が高々 $j+1$ 個と $kB$ が $j$ 個の積なので、ノルムは $K^{j+1}(k\beta)^{j}$ 以下である。よって
+$$
+\norm{(C+kB)^{n}}\le\sum_{j=0}^{n}\binom njK^{j+1}(k\beta)^{j}=K(1+Kk\beta)^{n}\le Ke^{K\beta nk}\le Ke^{K\beta T}
+$$
+となる。
+:::
+
+::: remark
+\ref{num:fd-stability-perturbation} から、たとえば熱方程式に低階の項 $cu$（$c$ は定数）を加えた方程式 $u_{t}=u_{xx}+cu$ で、その項を陽的に離散化したスキーム $C_{m}+k_{m}cI$ は、主要部のスキーム $C_{m}$ が安定なら安定である。一方、$bu_{x}$ を中心差分 $b\frac{u(x+h)-u(x-h)}{2h}$ で離散化した部分は、$k$ を掛けてもノルムが $\frac{\abs bk}h=\abs b\sqrt{\lambda k}$ で $k\beta$ の形にならないので、この命題の範囲外である。そのときは増幅率を直接調べると、$\abs g\le1+O(k)$ が確かめられる。
+:::
+
+## 熱方程式への応用 {#num:sec-lx-heat}
+
+::: proposition L² での熱方程式の解作用素 {#num:fd-heat-l2-semigroup keywords="on L^2(R), E(t) = F^{-1} e^{-4 pi^2 xi^2 t} F, t >= 0, is a well-posed linear initial value problem with ||E(t)|| <= 1; for u_0 in L^1 cap L^2 it agrees with convolution by the heat kernel" index="熱方程式の解作用素（L²）|ねつほうていしきのかいさようそえるに"}
+$t\ge0$ について $E(t)\defeq\mathcal F^{-1}e^{-4\pi^{2}\xi^{2}t}\mathcal F$（乗数 $e^{-4\pi^{2}\xi^{2}t}$ の作用素）とすると、$(E(t))_{0\le t\le T}$ は $L^{2}(\R)$ での適切な線形初期値問題で、$\norm{E(t)}\le1$ である。
+:::
+
+::: proof
+\ref{num:fd-multiplier-norm} から $E(t)$ は有界で $\norm{E(t)}=\sup_{\xi}e^{-4\pi^{2}\xi^{2}t}=1$ であり、$E(0)=I$ である。強連続性：$t_{i}\to t$ なら、
+$$
+\norm{E(t_{i})u-E(t)u}^{2}=\int\abs{e^{-4\pi^{2}\xi^{2}t_{i}}-e^{-4\pi^{2}\xi^{2}t}}^{2}\abs{\hat u(\xi)}^{2}d\xi
+$$
+で、被積分関数は各点で $0$ に収束し、$4\abs{\hat u}^{2}$（可積分）で押さえられるので、優収束定理から $0$ に収束する。
+:::
+
+::: remark
+\ref{num:fd-heat-l2-semigroup} の $E(t)$ は、$u_{0}\in L^{1}\cap L^{2}$ では熱核との畳み込みに一致する。ガウス関数のフーリエ変換（\ref{four:gaussian-transform}）と畳み込みのフーリエ変換（\ref{four:convolution-rd}）からわかり、古典解との関係は \see{pde:heat-cauchy-solution} にある。ここでは $E(t)$ を乗数で定義したものとして扱い、この一致は以下の議論では使わない。
+:::
+
+::: theorem θ 法の L² での収束 {#num:fd-theta-l2-convergence keywords="the theta-scheme for the heat equation on L^2(R) with fixed lambda = k/h^2 is consistent on the dense subspace of band-limited functions, with ||C E(t) u - E(t + k) u|| <= c k^2 ||u||; by the Lax equivalence theorem it converges for every initial value in L^2 iff theta >= 1/2 or (1 - 2 theta) lambda <= 1/2, and then with order 1 for band-limited initial values" index="θ 法の L² での収束|しーたほうのえるにでのしゅうそく" refname="θ 法の L² での収束"}
+$\lambda>0$、$\vartheta\in[0,1]$ を固定し、$k_{m}\to0$、$h_{m}\defeq\sqrt{k_{m}/\lambda}$ とする。$C_{m}$ を格子幅 $h_{m}$、時間刻み $k_{m}$ の θ 法（パラメーター $\vartheta$）の $L^{2}(\R)$ 上の作用素とする（\ref{num:fd-theta-symbol-example}）。
+1. スキームは、$D\defeq\{u\in L^{2}:\text{ある }R\text{ で、}\abs\xi>R\text{ のとき }\mathcal Fu(\xi)=0\text{（a.e.）}\}$ の上で整合的で、$u\in D$ について $h_{m}\le\frac1{2R}$ なら $\norm{C_{m}E(t)u-E(t+k_{m})u}\le c\,k_{m}^{2}\norm u$ である（$c$ は $\lambda$、$\vartheta$、$R$ だけによる）。
+2. スキームが任意の $u_{0}\in L^{2}$ について収束するための必要十分条件は、$\vartheta\ge\frac12$ または $(1-2\vartheta)\lambda\le\frac12$ である。このとき $u\in D$ については $\norm{C_{m}^{n}u-E(nk_{m})u}\le Tck_{m}\norm u$ である。
+:::
+
+::: intuition
+帯域が制限された（周波数が有界な）初期値では、スキームの増幅率と真の減衰率 $e^{-4\pi^{2}\xi^{2}k}$ の差は $k^{2}$ 程度なので、整合性はすぐにわかる。安定性はフォン・ノイマンの条件そのものなので、ラックスの同値定理から「収束する ⇔ 増幅率の絶対値が 1 以下」となる。初期値が滑らかでなくても（$L^{2}$ でありさえすれば）、安定なスキームは収束する。
+:::
+
+::: proof
+**Step 1（増幅率と減衰率の差）.** 【主張：$\phi(\theta)\defeq g(\theta)-e^{-\lambda\theta^{2}}$ について、$\abs\theta\le\pi$ で $\abs{\phi(\theta)}\le c_{0}\theta^{4}$（$c_{0}$ は $\lambda$、$\vartheta$ だけによる）。】 $g(\theta)=\frac{1-4(1-\vartheta)\lambda\sigma}{1+4\vartheta\lambda\sigma}$、$\sigma=\sin^{2}\frac\theta2=\frac{1-\cos\theta}2$ は分母が $1$ 以上なので $\R$ 上の $C^{\infty}$ 級の偶関数で、$\phi$ も $C^{\infty}$ 級の偶関数である。偶関数なので $\phi'(0)=\phi'''(0)=0$ で、$\phi(0)=1-1=0$ である。$\sigma=\frac{\theta^{2}}4+O(\theta^{4})$ と $\frac1{1+y}=1-y+O(y^{2})$ から $g(\theta)=1-4\lambda\sigma+O(\sigma^{2})=1-\lambda\theta^{2}+O(\theta^{4})$、また $e^{-\lambda\theta^{2}}=1-\lambda\theta^{2}+O(\theta^{4})$ なので、$\phi''(0)=0$ である。\ref{calc:taylor-lagrange} を $n=3$ で使うと、$\abs{\phi(\theta)}\le\frac{\theta^{4}}{24}\max_{[-\pi,\pi]}\abs{\phi''''}$ である（複素数値なので実部と虚部に分けて使う。ここでは $g$ は実数値である）。
+
+**Step 2（整合性）.** 【主張：1。】 \ref{num:fd-amplification-factor.3} から、$C_{m}E(t)u-E(t+k_{m})u$ のフーリエ変換は $\bigl(g(2\pi h_{m}\xi)-e^{-4\pi^{2}\xi^{2}k_{m}}\bigr)e^{-4\pi^{2}\xi^{2}t}\hat u(\xi)$ である。$\theta\defeq2\pi h_{m}\xi$ とおくと $4\pi^{2}\xi^{2}k_{m}=\lambda\theta^{2}$（$k_{m}=\lambda h_{m}^{2}$）なので、括弧は $\phi(\theta)$ に等しい。$\hat u$ の台では $\abs\xi\le R$ なので、$h_{m}\le\frac1{2R}$ なら $\abs\theta\le\pi$ で、Step 1 から $\abs{\phi(\theta)}\le c_{0}(2\pi R)^{4}h_{m}^{4}=c_{0}(2\pi R)^{4}\lambda^{-2}k_{m}^{2}$ である。プランシュレルの定理から主張を得る。$D$ が稠密であることは、$u\in L^{2}$ について $u_{R}\defeq\mathcal F^{-1}(\hat u\mathbf 1_{[-R,R]})\in D$ が $\norm{u-u_{R}}=\norm{\hat u\mathbf 1_{\{\abs\xi>R\}}}\to0$（$R\to\infty$、優収束定理）を満たすことからわかる。
+
+**Step 3（安定性の判定）.** 【主張：安定であることと、$\vartheta\ge\frac12$ または $(1-2\vartheta)\lambda\le\frac12$ であることは同値。】 増幅率は $k$ によらないので、\ref{num:fd-von-neumann.4} と \ref{num:fd-theta-symbol-example} から従う。
+
+**Step 4（結論）.** \ref{num:fd-heat-l2-semigroup} から問題は適切で、Step 2 から整合的なので、\ref{num:fd-lax-equivalence} と Step 3 から 2 の前半を得る。後半は Step 2 の評価と \ref{num:fd-lax-order}（$p=1$、$K=1$）から従う。
+
+::: hypcheck
+- **格子比 $\lambda$ を固定すること**：Step 1・Step 2 で増幅率が $k$ によらない関数になることと、$h^{4}$ を $k^{2}$ に書き換えることに使った。
+- **帯域制限された初期値**：Step 2 の整合性の評価は、$\hat u$ の台が有界であることに頼る。一般の $L^{2}$ の初期値では誤差の速さは保証されないが、収束そのものはラックスの同値定理から得られる。
+- **\ref{num:fd-lax-equivalence}**：Step 4 で、安定性と収束の同値性（両方向）に使った。
+:::
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{num:fd-lax-equivalence} では、解作用素の半群の性質 $E(t+s)=E(t)E(s)$ も、$\sup_{t}\norm{E(t)}<\infty$ も使っていない（Step 3 で使ったのは固定した $t$ での $\norm{E(t)}$ だけである）。整合性の定義で $t$ について一様な評価を要求したのは、Step 1 で歩ごとのずれを一斉に評価するためである。歴史的には、P. D. Lax と R. D. Richtmyer は、この定理を 1956 年の論文（Survey of the stability of linear finite difference equations, Comm. Pure Appl. Math. 9 (1956) 267–293。書誌（巻 9・号 2・267–293 ページ、DOI 10.1002/cpa.3160090206）と、第 I 部の題が「An Equivalence Theorem」であることを 2026-12-24 に検索で確認した。本文は読んでいない）で発表した。彼らの「適切」の定義は、真の解が存在する初期値の稠密な集合と、その上での連続依存からなり、ここでの解作用素の族による定義はそれを作用素の言葉で言い直したものである。
+
+**変形と一般化.** 連立方程式や多次元の問題でも、枠組みは変わらない。安定性の判定は難しくなり、定数係数の連立のスキームでは、増幅行列のべきが一様に有界であることの特徴づけがクライスの行列定理として知られている（ここでは扱わない）。初期値・境界値問題では、境界の近くのスキームが安定性を壊すことがあり、別の解析が必要になる。常微分方程式の線形多段法のダールキストの同値定理（\tref{num:dahlquist-equivalence}）は、同じ「整合性のもとで安定性 ⇔ 収束」の構造をもつ。
+
+**高い視点から.** ラックスの同値定理は、「誤差の源（整合性）」と「誤差の増幅（安定性）」を分けて考えるという数値解析の基本的な考え方を、最も純粋な形で述べている。収束から安定性への向きでは、具体的な初期値を作る必要がない。一様有界性原理が、「どの初期値でも収束するのに増幅が際限なく大きい」ということはありえない、と抽象的に保証してくれる。応用の上では、この向きは「不安定なスキームは、ある初期値について必ず失敗する」という警告として読まれる。
+:::
+
+## 問題 {#num:sec-lx-problems}
+
+::: problem {#num:prob-lx-consistency-necessary}
+差分スキームが収束するが、ある $u\in X$ で $\norm{C_{m}u-u}\not\to0$ となる例はあるか。収束の定義を $n_{i}=1$、$t=0$ の列に使って答えよ。
+:::
+
+::: solution
+ない。収束の定義で $n_{i}=1$、$m_{i}=i$ とすると、$n_{i}k_{m_{i}}=k_{i}\to0$ なので $t=0$ で、$C_{i}u\to E(0)u=u$ が任意の $u$ で成り立つ。したがって収束するスキームでは $C_{m}\to I$（各点で）が必要である。
+:::
+
+::: problem {#num:prob-lx-unstable-divergence}
+熱方程式の陽解法（$\vartheta=0$）で $\lambda=1$ を固定する。$L^{2}(\R)$ のある初期値 $u_{0}$ について、$t=T$ で収束しないことを、\ref{num:fd-lax-equivalence} を使って説明せよ。また、どのような初期値なら収束するか。
+:::
+
+::: solution
+$\lambda=1>\frac12$ なので、\ref{num:fd-theta-l2-convergence} の Step 3 から不安定で、整合的なので \ref{num:fd-lax-equivalence} から収束しない。すなわち、ある $u_{0}\in L^{2}$ と、$n_{i}k_{m_{i}}\to T$ となる列で $C_{m_{i}}^{n_{i}}u_{0}\not\to E(T)u_{0}$ となる。一方、$\hat u_{0}$ の台が有界（$\abs\xi\le R$）なら、$h\le\frac1{4R}$ では $\theta=2\pi h\xi\in[-\frac\pi2,\frac\pi2]$ で $\abs{g(\theta)}=\abs{1-4\sin^{2}\frac\theta2}\le1$（$\sin^{2}\frac\theta2\le\frac12$）なので、台が $[-R,R]$ に含まれる関数の部分空間（$C$ と $E(t)$ で保たれる）の上では $C$ のノルムは 1 以下である。そこで \ref{num:fd-lax-equivalence} の Step 1・Step 2 の議論を、この部分空間の上で $K=1$ として行えば、そのような $u_{0}$ では収束する。不安定なスキームが失敗するのは、高い周波数の成分を含む初期値（実際の計算では丸め誤差がそれを作る）である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

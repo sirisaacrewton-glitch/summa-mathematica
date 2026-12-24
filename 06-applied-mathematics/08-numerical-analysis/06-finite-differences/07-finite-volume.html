@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>保存則の有限体積法 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/06-finite-differences/07-finite-volume.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 保存則の有限体積法 {#num:page-fd-finite-volume keywords="finite volume method for scalar conservation laws u_t + f(u)_x = 0, cell averages, conservative scheme U_j^{n+1} = U_j^n - r (F_{j+1/2} - F_{j-1/2}), consistent Lipschitz numerical flux, Godunov scheme equals upwind for linear advection, Lax-Friedrichs flux, monotone scheme, total variation, TVD (total variation diminishing), Harten's lemma on incremental form, Crandall-Tartar lemma: monotone conservative schemes are L^1 contractive, hence TVD and satisfy the discrete maximum principle, Godunov's theorem: a linear monotone (or monotonicity preserving) scheme for advection is at most first order accurate unless it is an exact shift, Lax-Wendroff theorem: limits of conservative consistent schemes that converge boundedly in L^1_loc are weak solutions"}
+
+非線形の保存則 $u_{t}+f(u)_{x}=0$ の解は、滑らかな初期値からでも有限時間で不連続（衝撃波）をもちうる（\ref{pde:page-scalar-weak}）。不連続な解を差分法で近似するには、方程式を微分の形ではなく「量の収支」の形で離散化するのが自然である。これが**有限体積法**（保存形のスキーム）で、各格子の中の量の平均を、境界を通る流れ（数値流束）の差で更新する。このページでは、保存形のスキームの基本的な性質を三つ証明する。単調なスキームは全変動を増やさない（TVD）こと、線形の単調なスキームは 1 次の精度しかもちえないこと（ゴドゥノフの定理）、そして保存形のスキームが収束すれば、その極限は必ず弱解であること（ラックス–ヴェンドロフの定理）である。
+
+## 記法と定義の確認 {#num:sec-fv-notation}
+
+::: notation
+- このページでは、\ref{pde:page-scalar-weak} に合わせて未知関数を $u(t,x)$ と書く。$f\in C^{1}(\R)$ とし、弱解は \ref{pde:scalar-weak-solution}（$n=1$）の意味とする。試験関数は台がコンパクトな $C^{1}$ 級関数である。
+- 格子幅 $h>0$、時間刻み $k>0$、$r\defeq k/h$（固定）、$x_{j}\defeq jh$、$x_{j+1/2}\defeq(j+\frac12)h$、格子の区間（セル）$I_{j}\defeq[x_{j-1/2},x_{j+1/2})$、$t_{n}\defeq nk$ とする。
+- 整数で添字づけた実数列 $U=(U_{j})_{j\in\Z}$ について、$\norm U_{1}\defeq\sum_{j}\abs{U_{j}}$、全体の空間を $\ell^{1}$、平行移動を $(SU)_{j}\defeq U_{j+1}$ とする。数列の大小 $U\le V$ はすべての $j$ で $U_{j}\le V_{j}$ の意味とする。
+- 体系は $\ZFC$。**選択公理**：このページでは使わない。\ref{num:fd-lax-wendroff-theorem} の証明で使う平行移動の連続性（\ref{meas:translation-continuity}）は、連続関数の稠密性から得られる。
+:::
+
+## 保存形のスキーム {#num:sec-fv-conservative}
+
+::: definition 保存形のスキームと数値流束 {#num:fd-conservative-scheme keywords="conservative (finite volume) scheme U_j^{n+1} = U_j^n - r (F_{j+1/2}^n - F_{j-1/2}^n) with F_{j+1/2} = F(U_{j-p+1}, ..., U_{j+q}); numerical flux F consistent if F(u, ..., u) = f(u) and Lipschitz on bounded sets; Lax-Friedrichs flux (f(U_j) + f(U_{j+1}))/2 - (U_{j+1} - U_j)/(2r); upwind flux f(U_j) for nondecreasing f" index="保存形のスキーム|ほぞんけいのすきーむ, 有限体積法|ゆうげんたいせきほう, 数値流束|すうちりゅうそく" refname="保存形のスキームと数値流束"}
+整数 $p,q\ge1$ と関数 $F\colon\R^{p+q}\to\R$ について、
+$$
+U_{j}^{n+1}=U_{j}^{n}-r\bigl(F_{j+1/2}^{n}-F_{j-1/2}^{n}\bigr),\qquad F_{j+1/2}^{n}\defeq F(U_{j-p+1}^{n},\dots,U_{j+q}^{n})
+$$
+で $U^{n}$ から $U^{n+1}$ を作る方法を**保存形のスキーム**（**有限体積法**）、$F$ を**数値流束**という。1 歩の写像を $\mathcal H\colon U^{n}\mapsto U^{n+1}$ と書く。$F(w,\dots,w)=f(w)$ がすべての $w$ で成り立つとき、$F$ は**整合的**という。主な例（$p=q=1$）は次のとおり。
+1. **ラックス–フリードリクスの流束**：$F(v,w)\defeq\frac12(f(v)+f(w))-\frac1{2r}(w-v)$。スキームは $U_{j}^{n+1}=\frac12(U_{j-1}+U_{j+1})-\frac r2(f(U_{j+1})-f(U_{j-1}))$ になる。
+2. **風上の流束**（$f$ が単調非減少のとき）：$F(v,w)\defeq f(v)$。スキームは $U_{j}^{n+1}=U_{j}-r(f(U_{j})-f(U_{j-1}))$ になる。
+:::
+
+::: intuition
+$U_{j}^{n}$ は格子の区間 $I_{j}$ の中の量の平均で、その変化は、左の境界から入る量と右の境界から出る量の差で決まる。境界を通る流れを数値流束で近似すれば、隣の区間が失った量はそのまま自分の区間が得るので、全体の量は正確に保存される。
+:::
+
+::: proposition 有限体積法の考え方 {#num:fd-cell-average-balance keywords="cell averages of a C^1 solution satisfy exactly bar u_j(t_{n+1}) = bar u_j(t_n) - r (Phi_{j+1/2} - Phi_{j-1/2}) with time-averaged exact fluxes Phi_{j+1/2} = (1/k) int f(u(t, x_{j+1/2})) dt; for U in l^1 a conservative scheme with consistent continuous flux preserves sum_j U_j; the Godunov scheme for u_t + a u_x = 0, a > 0, 0 <= nu <= 1, is the upwind scheme" index="セル平均|せるへいきん, ゴドゥノフのスキーム|ごどぅのふのすきーむ"}
+1. $u$ が $[t_{n},t_{n+1}]\times\R$ で $C^{1}$ 級の解なら、セル平均 $\bar u_{j}(t)\defeq\frac1h\int_{I_{j}}u(t,x)\,dx$ は
+$$
+\bar u_{j}(t_{n+1})=\bar u_{j}(t_{n})-r\bigl(\Phi_{j+1/2}-\Phi_{j-1/2}\bigr),\qquad\Phi_{j+1/2}\defeq\frac1k\int_{t_{n}}^{t_{n+1}}f(u(t,x_{j+1/2}))\,dt
+$$
+を正確に満たす。
+2. $F$ が整合的で連続、$U\in\ell^{1}$ で $\mathcal H(U)\in\ell^{1}$ なら、$\sum_{j}\mathcal H(U)_{j}=\sum_{j}U_{j}$ である。
+3. 線形の移流方程式 $u_{t}+au_{x}=0$（$a>0$、$\nu\defeq ar\le1$）で、時刻 $t_{n}$ の解を区分的に定数の関数 $\sum_{j}U_{j}^{n}\mathbf 1_{I_{j}}$ で置き換え、それを $k$ だけ正確に移流させてからセル平均をとる方法（**ゴドゥノフのスキーム**）は、風上差分 $U_{j}^{n+1}=U_{j}^{n}-\nu(U_{j}^{n}-U_{j-1}^{n})$ に一致する。
+:::
+
+::: proof
+**1.** 方程式を長方形 $[t_{n},t_{n+1}]\times I_{j}$ で積分する。フビニの定理と微積分の基本定理から、$\int_{I_{j}}\int_{t_{n}}^{t_{n+1}}u_{t}\,dt\,dx=h(\bar u_{j}(t_{n+1})-\bar u_{j}(t_{n}))$、$\int_{t_{n}}^{t_{n+1}}\int_{I_{j}}f(u)_{x}\,dx\,dt=k(\Phi_{j+1/2}-\Phi_{j-1/2})$ で、和が $0$ なので $h$ で割ればよい。
+
+**2.** $\abs J\to\infty$ で $U_{J}\to0$ なので、$F$ の連続性と整合性から $F_{J+1/2}\to F(0,\dots,0)=f(0)$ である（$J\to\pm\infty$）。$\sum_{\abs j\le J}(\mathcal H(U)_{j}-U_{j})=-r(F_{J+1/2}-F_{-J-1/2})\to-r(f(0)-f(0))=0$ で、両方の級数は絶対収束するので主張を得る。
+
+**3.** 区分的に定数の関数 $w$ を $k$ だけ移流させたものは $w(x-ak)$ である。$0\le ak\le h$ なので、$x\in I_{j}$ で $x-ak\in[x_{j-1/2}-ak,x_{j+1/2}-ak)\subset[x_{j-3/2},x_{j+1/2})$ で、$x-ak\in I_{j-1}$ となるのは $x\in[x_{j-1/2},x_{j-1/2}+ak)$（長さ $ak$）のとき、それ以外は $x-ak\in I_{j}$ である。よってセル平均は $\frac1h(akU_{j-1}+(h-ak)U_{j})=U_{j}-\nu(U_{j}-U_{j-1})$ である。
+:::
+
+## 単調なスキームと TVD {#num:sec-fv-tvd}
+
+::: definition 単調なスキームと TVD {#num:fd-monotone-tvd keywords="monotone scheme: U <= V implies H(U) <= H(V); total variation TV(U) = sum_j |U_{j+1} - U_j|; TVD (total variation diminishing): TV(H(U)) <= TV(U); monotonicity preserving: nondecreasing data give nondecreasing results" index="単調なスキーム|たんちょうなすきーむ, 全変動（数列）|ぜんへんどうすうれつ, TVD|てぃーぶいでぃー, 単調性保存|たんちょうせいほぞん" refname="単調なスキームと TVD"}
+1. 1 歩の写像 $\mathcal H$ が、$\abs{U_{j}},\abs{V_{j}}\le M$ を満たす数列について「$U\le V$ なら $\mathcal H(U)\le\mathcal H(V)$」を満たすとき、スキームは $[-M,M]$ で**単調**であるという。
+2. 数列の**全変動**を $\operatorname{TV}(U)\defeq\sum_{j}\abs{U_{j+1}-U_{j}}$ とする。$\operatorname{TV}(\mathcal H(U))\le\operatorname{TV}(U)$ が成り立つとき、スキームは **TVD**（全変動減少）であるという。
+3. $j$ について単調非減少な数列を $\mathcal H$ が単調非減少な数列に移し、単調非増加な数列を単調非増加な数列に移すとき、スキームは**単調性を保存する**という。
+:::
+
+::: intuition
+単調なスキームは、初期値の大小関係を保つ。全変動は数列の上下の振れ幅の総和で、TVD なスキームは新しい山や谷を作れない。不連続の近くで偽の振動が生じないことを、全変動という一つの数で保証するのが TVD の考え方である。
+:::
+
+::: proposition 単調性の判定 {#num:fd-monotone-criteria keywords="if f is Lipschitz with constant L on [-M, M], the Lax-Friedrichs scheme is monotone on [-M, M] when r L <= 1, and for nondecreasing f the upwind scheme is monotone when r L <= 1" index="単調性の判定（保存形のスキーム）|たんちょうせいのはんていほぞんけいのすきーむ"}
+$f$ が $[-M,M]$ で定数 $L$ のリプシッツ連続とし、$rL\le1$ とする。
+1. ラックス–フリードリクスのスキームは $[-M,M]$ で単調である。
+2. $f$ が単調非減少なら、風上のスキームは $[-M,M]$ で単調である。
+:::
+
+::: proof
+各 $\mathcal H(U)_{j}$ が、それが依存する各変数について単調非減少であることを示せばよい。
+
+**1.** $\mathcal H(U)_{j}=\bigl(\frac12U_{j-1}+\frac r2f(U_{j-1})\bigr)+\bigl(\frac12U_{j+1}-\frac r2f(U_{j+1})\bigr)$ である。$-M\le v\le w\le M$ なら $\abs{f(w)-f(v)}\le L(w-v)$ なので、$\frac12(w-v)\pm\frac r2(f(w)-f(v))\ge\frac12(1-rL)(w-v)\ge0$ である。よって二つの括弧はそれぞれの変数について単調非減少である。
+
+**2.** $\mathcal H(U)_{j}=(U_{j}-rf(U_{j}))+rf(U_{j-1})$ である。第 2 項は $f$ の単調性から、第 1 項は 1 と同じく $(w-v)-r(f(w)-f(v))\ge(1-rL)(w-v)\ge0$ から、単調非減少である。
+:::
+
+::: lemma ハーテンの補題 {#num:fd-harten-lemma keywords="Harten's lemma: if U_j^{n+1} = U_j + C_{j+1/2} (U_{j+1} - U_j) - D_{j-1/2} (U_j - U_{j-1}) with C_{j+1/2} >= 0, D_{j+1/2} >= 0 and C_{j+1/2} + D_{j+1/2} <= 1 for all j, then TV(U^{n+1}) <= TV(U)" index="ハーテンの補題|はーてんのほだい" refname="ハーテンの補題"}
+$\operatorname{TV}(U)<\infty$ とし、$\Delta_{j+1/2}\defeq U_{j+1}-U_{j}$ とする。数列 $C_{j+1/2}$、$D_{j+1/2}$ がすべての $j$ で $C_{j+1/2}\ge0$、$D_{j+1/2}\ge0$、$C_{j+1/2}+D_{j+1/2}\le1$ を満たし、
+$$
+U_{j}^{\mathrm{new}}=U_{j}+C_{j+1/2}\Delta_{j+1/2}-D_{j-1/2}\Delta_{j-1/2}
+$$
+なら、$\operatorname{TV}(U^{\mathrm{new}})\le\operatorname{TV}(U)$ である。
+:::
+
+::: intuition
+次の値を、今の値と隣との差に非負の係数を掛けて足したもので作り、係数の和が 1 以下なら、隣どうしの差の絶対値の総和（全変動）は増えない。各差は、隣の差の非負の重みつき平均のように振る舞うからである。
+:::
+
+::: proof
+**Step 1（差の式）.** 【主張：$\Delta_{j+1/2}^{\mathrm{new}}=D_{j-1/2}\Delta_{j-1/2}+(1-C_{j+1/2}-D_{j+1/2})\Delta_{j+1/2}+C_{j+3/2}\Delta_{j+3/2}$。】 $U_{j+1}^{\mathrm{new}}-U_{j}^{\mathrm{new}}$ に定義を代入し、$\Delta_{j+1/2}$ について整理すればよい：$U_{j+1}-U_{j}+C_{j+3/2}\Delta_{j+3/2}-D_{j+1/2}\Delta_{j+1/2}-C_{j+1/2}\Delta_{j+1/2}+D_{j-1/2}\Delta_{j-1/2}$ である。
+
+**Step 2（和をとる）.** 【主張：$\sum_{j}\abs{\Delta_{j+1/2}^{\mathrm{new}}}\le\sum_{j}\abs{\Delta_{j+1/2}}$。】 Step 1 の三つの係数は仮定から $0$ 以上なので、
+$$
+\sum_{j}\abs{\Delta_{j+1/2}^{\mathrm{new}}}\le\sum_{j}D_{j-1/2}\abs{\Delta_{j-1/2}}+\sum_{j}(1-C_{j+1/2}-D_{j+1/2})\abs{\Delta_{j+1/2}}+\sum_{j}C_{j+3/2}\abs{\Delta_{j+3/2}}
+$$
+である。右辺の第 1 和と第 3 和の添字をずらして $\abs{\Delta_{j+1/2}}$ でまとめると、係数は $D_{j+1/2}+(1-C_{j+1/2}-D_{j+1/2})+C_{j+1/2}=1$ になる（各和は $\operatorname{TV}(U)<\infty$ から絶対収束し、並べ替えてよい）。
+:::
+
+::: theorem 単調なスキームは TVD {#num:fd-monotone-implies-tvd keywords="Crandall-Tartar lemma: an order preserving map on l^1 that preserves sums is an L^1 contraction; hence a monotone conservative scheme with consistent Lipschitz flux satisfies ||H(U) - H(V)||_1 <= ||U - V||_1, is TVD on l^1 data and satisfies min U <= H(U) <= max U" index="クランドール–タータの補題|くらんどーるたーたのほだい, L¹ 縮小（差分スキーム）|えるわんしゅくしょうさぶんすきーむ" refname="単調なスキームは TVD"}
+数値流束 $F$ が整合的で $[-M,M]^{p+q}$ で定数 $L_{F}$ のリプシッツ連続とし、スキームが $[-M,M]$ で単調であるとする。$\abs{U_{j}},\abs{V_{j}}\le M$ を満たす $U,V$ について次が成り立つ。
+1. $\inf_{i}U_{i}\le\mathcal H(U)_{j}\le\sup_{i}U_{i}$（離散最大値原理）。
+2. $U,V\in\ell^{1}$ なら $\mathcal H(U),\mathcal H(V)\in\ell^{1}$ で、$\norm{\mathcal H(U)-\mathcal H(V)}_{1}\le\norm{U-V}_{1}$（$\ell^{1}$ 縮小）。
+3. $U\in\ell^{1}$ なら $\operatorname{TV}(\mathcal H(U))\le\operatorname{TV}(U)$（TVD）。
+:::
+
+::: intuition
+単調で全体の量を保つ写像は、二つの初期値の差の総量（$\ell^{1}$ ノルム）を増やせない。数列とそれを一つずらしたものの差の総量は全変動なので、スキームが平行移動と可換であることから、全変動も増えない。
+:::
+
+::: proof
+**Step 1（定数と最大値原理）.** 【主張：1。】 定数列 $c$（$\abs c\le M$）では、整合性から $F_{j\pm1/2}=f(c)$ で $\mathcal H(c)=c$ である。$m\defeq\inf U$、$m'\defeq\sup U$ とすると $m\le U\le m'$ なので、単調性から $m=\mathcal H(m)\le\mathcal H(U)\le\mathcal H(m')=m'$ である。
+
+**Step 2（$\ell^{1}$ に入ることと和の保存）.** 【主張：$U\in\ell^{1}$ なら $\mathcal H(U)\in\ell^{1}$ で $\sum\mathcal H(U)_{j}=\sum U_{j}$。】 リプシッツ連続性から $\abs{F_{j+1/2}-f(0)}=\abs{F(U_{j-p+1},\dots,U_{j+q})-F(0,\dots,0)}\le L_{F}\sum_{i=-p+1}^{q}\abs{U_{j+i}}$ なので、$\abs{\mathcal H(U)_{j}}\le\abs{U_{j}}+r\abs{F_{j+1/2}-f(0)}+r\abs{F_{j-1/2}-f(0)}$ は $j$ について和が有限である。和の保存は \ref{num:fd-cell-average-balance.2} から従う。
+
+**Step 3（クランドール–タータの補題）.** 【主張：2。】 $W\defeq\max(U,V)$（成分ごと）は $\abs{W_{j}}\le M$、$W\in\ell^{1}$ を満たす。$U\le W$、$V\le W$ なので単調性から $\mathcal H(U)\le\mathcal H(W)$、$\mathcal H(V)\le\mathcal H(W)$ で、$(\mathcal H(U)-\mathcal H(V))^{+}\le\mathcal H(W)-\mathcal H(V)$（成分ごと。$x\le y$、$0\le y$ なら $x^{+}\le y$）である。和をとり Step 2 を使うと
+$$
+\sum_{j}(\mathcal H(U)_{j}-\mathcal H(V)_{j})^{+}\le\sum_{j}(\mathcal H(W)_{j}-\mathcal H(V)_{j})=\sum_{j}(W_{j}-V_{j})=\sum_{j}(U_{j}-V_{j})^{+}
+$$
+である。$U$ と $V$ を入れ替えると負の部分について同じ不等式が成り立ち、足し合わせれば主張を得る。
+
+**Step 4（TVD）.** 【主張：3。】 $\mathcal H(U)_{j}$ は $U_{j-p},\dots,U_{j+q}$ に同じ式で依存するので、$\mathcal H(SU)=S\mathcal H(U)$ である。$SU\in\ell^{1}$、$\abs{(SU)_{j}}\le M$ なので、Step 3 から
+$$
+\operatorname{TV}(\mathcal H(U))=\norm{S\mathcal H(U)-\mathcal H(U)}_{1}=\norm{\mathcal H(SU)-\mathcal H(U)}_{1}\le\norm{SU-U}_{1}=\operatorname{TV}(U)
+$$
+である。
+
+::: hypcheck
+- **単調性**：Step 1 と Step 3 で使った。ラックス–ヴェンドロフ法のような単調でないスキームでは、\ref{num:fd-advection-stability.4} のとおり最大値原理が破れ、全変動も増えうる（階段状の値では、行き過ぎによって全変動が増える）。
+- **保存形と整合性**：Step 2 の和の保存（クランドール–タータの補題の核心）と、Step 1 で定数が保たれることに使った。
+- **平行移動との可換性**：Step 4 で、全変動を $\ell^{1}$ 縮小に帰着するのに使った。係数が場所に依存するスキームでは、この議論は成り立たない。
+- **$\ell^{1}$ の初期値**：Step 2・Step 4 で、和が有限であることに使った。無限遠で $0$ でない定数に近づく初期値でも、全変動が有限なら、その定数を引いた数列に同じ議論を行える（流束を $f(\cdot+c)$ に替えたスキームを考える）。
+:::
+:::
+
+## ゴドゥノフの定理 {#num:sec-fv-godunov}
+
+::: theorem ゴドゥノフの定理 {#num:fd-godunov-theorem keywords="Godunov's theorem (order barrier): for the linear scheme U_j^{n+1} = sum_{l=-p}^{q} c_l U_{j+l}^n for u_t + a u_x = 0 with fixed r, monotone iff monotonicity preserving iff all c_l >= 0; a linear scheme with c_l >= 0 whose truncation error is o(h) for smooth solutions must be the exact shift: nu is an integer and U_j^{n+1} = U_{j-nu}^n; hence linear monotone schemes are at most first order accurate" index="ゴドゥノフの定理|ごどぅのふのていり, 次数の壁|じすうのかべ" refname="ゴドゥノフの定理"}
+$r$ にだけ依存する定数 $c_{-p},\dots,c_{q}$ による線形のスキーム $U_{j}^{n+1}=\sum_{l=-p}^{q}c_{l}U_{j+l}^{n}$ を、移流方程式 $u_{t}+au_{x}=0$（$\nu=ar$）に使う。
+1. 次の三つは同値である。
+- (i) スキームは単調である。
+- (ii) スキームは単調性を保存する。
+- (iii) すべての $l$ で $c_{l}\ge0$。
+
+2. 各 $u_{0}\in C^{\infty}(\R)$ について、解 $u(t,x)=u_{0}(x-at)$ の**局所打ち切り誤差** $\tau(t,x)\defeq\frac1k\bigl(u(t+k,x)-\sum_{l}c_{l}u(t,x+lh)\bigr)$ が、$h\to0$ で $\tau(0,0)=o(h)$ を満たすとする。さらに $c_{l}\ge0$（$-p\le l\le q$）なら、$\nu$ は整数で、$c_{-\nu}=1$、ほかの $c_{l}=0$、すなわちスキームは厳密な平行移動 $U_{j}^{n+1}=U_{j-\nu}^{n}$ である。
+:::
+
+::: intuition
+線形のスキームが振動を生まない（単調性を保つ）ことは、係数がすべて非負であることと同じである。一方、2 次の精度を得るには、係数の「重心」と「分散」がそれぞれ厳密な移動量 $-\nu$ と $\nu^{2}$ に一致しなければならない。非負の重みで分散が重心の 2 乗に一致するのは、重みが一点に集中しているときだけなので、平行移動そのものでない限り、振動しない線形のスキームは 1 次の精度しかもてない。2 次の精度と振動しないことを両立させるには、スキームを非線形にするしかない。
+:::
+
+::: proof
+**Step 1（(iii) ⇒ (i)、(iii) ⇒ (ii)）.** 【主張：$c_{l}\ge0$ なら単調で、単調性を保存する。】 $U\le V$ なら $\sum c_{l}U_{j+l}\le\sum c_{l}V_{j+l}$ である。$U$ が単調非減少なら $U_{j+1}^{n+1}-U_{j}^{n+1}=\sum_{l}c_{l}(U_{j+1+l}-U_{j+l})\ge0$ で、非増加の場合も同様である。
+
+**Step 2（(i) ⇒ (iii)）.** 【主張：単調なら $c_{l}\ge0$。】 $U\defeq0$、$V$ を $V_{l}=1$、ほかは $0$ の数列とすると $U\le V$ で、単調性から $0=\mathcal H(U)_{0}\le\mathcal H(V)_{0}=c_{l}$ である。
+
+**Step 3（(ii) ⇒ (iii)）.** 【主張：単調性を保存するなら $c_{l}\ge0$。】 $m\in\Z$ について階段 $V_{i}\defeq1$（$i\ge m$）、$V_{i}\defeq0$（$i<m$）は単調非減少である。$\mathcal H(V)_{j+1}-\mathcal H(V)_{j}=\sum_{l}c_{l}(V_{j+1+l}-V_{j+l})$ で、$V_{j+1+l}-V_{j+l}$ は $j+1+l=m$ のときだけ $1$、ほかは $0$ なので、この差は $c_{m-1-j}$ である。単調性の保存から $c_{m-1-j}\ge0$ で、$m$ と $j$ は任意なのですべての $c_{l}\ge0$ である。
+
+**Step 4（精度の条件）.** 【主張：2 の仮定のもとで、$\sum c_{l}=1$、$\sum lc_{l}=-\nu$、$\sum l^{2}c_{l}=\nu^{2}$。】 $u_{0}$ として $[-1,1]$ で $1$、$x$、$x^{2}$ に等しい $C^{\infty}$ 級関数をとる（たとえば $[-1,1]$ で $1$、$[-2,2]$ の外で $0$ の $C^{\infty}$ 級関数 $\chi$ を掛ける）。$h$ が小さければ $\tau(0,0)$ に現れる点 $x=lh$ と $x=-ak$ は $[-1,1]$ に入るので、多項式で計算してよい。
+- $u_{0}=1$：$\tau(0,0)=\frac1k(1-\sum c_{l})$ で、これが $o(h)$ なら $\sum c_{l}=1$ である。
+- $u_{0}=x$：$u(k,0)=-ak$ なので $\tau(0,0)=\frac1k(-ak-h\sum lc_{l})=-a-\frac1r\sum lc_{l}$ で、$o(h)$ なら $\sum lc_{l}=-ar=-\nu$ である。
+- $u_{0}=x^{2}$：$u(k,0)=a^{2}k^{2}$ なので $\tau(0,0)=\frac1k(a^{2}k^{2}-h^{2}\sum l^{2}c_{l})=\frac hr(\nu^{2}-\sum l^{2}c_{l})$ で、$o(h)$ なら $\sum l^{2}c_{l}=\nu^{2}$ である。
+
+**Step 5（非負の重みの分散）.** 【主張：2。】 Step 4 から
+$$
+\sum_{l}c_{l}(l+\nu)^{2}=\sum l^{2}c_{l}+2\nu\sum lc_{l}+\nu^{2}\sum c_{l}=\nu^{2}-2\nu^{2}+\nu^{2}=0
+$$
+である。各項は $c_{l}\ge0$ から $0$ 以上なので、$l\ne-\nu$ なら $c_{l}=0$ である。$\sum c_{l}=1$ なので、ある $l$ で $c_{l}\ne0$ で、その $l$ は $-\nu$ に等しい。よって $\nu=-l$ は整数で、$c_{-\nu}=1$ である。
+
+::: hypcheck
+- **線形性**：Step 2・Step 3 で、単調性を係数の符号に翻訳するのに使った。非線形のスキーム（流束制限関数を使う TVD スキームなど）は、この定理の対象外で、滑らかな部分で 2 次の精度をもちながら TVD にできる。
+- **$c_{l}\ge0$**：Step 5 で、分散が $0$ なら重みが一点に集中することに使った。ラックス–ヴェンドロフ法は Step 4 の三つの条件を満たす（$c_{-1}=\frac{\nu+\nu^{2}}2$、$c_{0}=1-\nu^{2}$、$c_{1}=\frac{\nu^{2}-\nu}2$）が、$0<\abs\nu<1$ では負の係数をもつ。
+- **格子比 $r$ の固定**：Step 4 で、$\frac hr$ の形の項が $o(h)$ にならないことを読み取るのに使った。
+:::
+:::
+
+## ラックス–ヴェンドロフの定理 {#num:sec-fv-lax-wendroff}
+
+::: theorem ラックス–ヴェンドロフの定理 {#num:fd-lax-wendroff-theorem keywords="Lax-Wendroff theorem (1960): let F be a consistent numerical flux, Lipschitz on [-M, M]^{p+q}, U_j^0 the cell averages of u_0 in L^infinity, U_h the piecewise constant function equal to U_j^n on [t_n, t_{n+1}) x I_j; if along a sequence h -> 0 (with r fixed) |U_h| <= M and U_h -> u in L^1_loc([0, infinity) x R), then u is a weak solution of u_t + f(u)_x = 0 with initial value u_0" index="ラックス–ヴェンドロフの定理|らっくすう゛ぇんどろふのていり" refname="ラックス–ヴェンドロフの定理"}
+$u_{0}\in L^{\infty}(\R)$、$U_{j}^{0}\defeq\frac1h\int_{I_{j}}u_{0}$ とし、保存形のスキームで $U^{n}$ を定める。数値流束 $F$ は整合的で、$[-M,M]^{p+q}$ で定数 $L_{F}$ のリプシッツ連続とする。$U_{h}(t,x)\defeq U_{j}^{n}$（$(t,x)\in[t_{n},t_{n+1})\times I_{j}$）とおく。$0$ に収束する格子幅の列 $h$（$r=k/h$ は固定）に沿って、
+1. すべての $h$、$j$、$n$ で $\abs{U_{j}^{n}}\le M$、
+2. ある $u\in L^{1}_{\mathrm{loc}}([0,\infty)\times\R)$ について、すべてのコンパクト集合 $Q\subset[0,\infty)\times\R$ で $\int_{Q}\abs{U_{h}-u}\to0$
+
+が成り立つなら、すべての $T>0$ について、$u$ は $(0,T)\times\R$ 上で初期値 $u_{0}$ のスカラー保存則 $u_{t}+f(u)_{x}=0$ の弱解である。
+:::
+
+::: intuition
+保存形のスキームは、離散の世界で「量の収支」を正確に守っている。収支の式に試験関数を掛けて和をとり、和の部分積分をすると、弱解の定義の式の離散版が得られる。スキームの解が収束しさえすれば、この離散の式の極限は弱解の式そのものになる。とくに、収束先の衝撃波は自動的にランキン–ユゴニオ条件（\ref{pde:sl-rankine-hugoniot}）を満たし、正しい速さで進む。
+:::
+
+::: proof
+試験関数 $\varphi\in C_{c}^{1}(\R^{2})$ の台が $[-T_{1},T']\times[-X,X]$（$T'<T$）に含まれるとし、$\varphi_{j}^{n}\defeq\varphi(t_{n},x_{j})$ とする。$h\le1$ とし、$Q\defeq[0,T+1]\times[-X-2(p+q),X+2(p+q)]$ とする。$\omega(\delta)$ を、$\varphi$、$\varphi_{t}$、$\varphi_{x}$ の連続度（距離 $\delta$ 以下の 2 点での値の差の最大）の最大とすると、一様連続性から $\delta\to0$ で $\omega(\delta)\to0$ である。
+
+**Step 1（離散の弱形式）.** 【主張：$hk\sum_{n\ge1}\sum_{j}\frac{\varphi_{j}^{n}-\varphi_{j}^{n-1}}kU_{j}^{n}+h\sum_{j}\varphi_{j}^{0}U_{j}^{0}+hk\sum_{n\ge0}\sum_{j}\frac{\varphi_{j+1}^{n}-\varphi_{j}^{n}}hF_{j+1/2}^{n}=0$。】 スキームの両辺に $h\varphi_{j}^{n}$ を掛け、$j$ と $n\ge0$ について和をとる（有限和である）。時間について、$\varphi^{n}=0$（$t_{n}\ge T'$）を使って添字をずらすと $\sum_{n\ge0}\varphi^{n}(U^{n+1}-U^{n})=-\varphi^{0}U^{0}-\sum_{n\ge1}(\varphi^{n}-\varphi^{n-1})U^{n}$ である。空間について、同じく $\sum_{j}\varphi_{j}(F_{j+1/2}-F_{j-1/2})=-\sum_{j}(\varphi_{j+1}-\varphi_{j})F_{j+1/2}$ である。$rh=k$ を使って整理すればよい。
+
+**Step 2（初期値の項）.** 【主張：$h\sum_{j}\varphi_{j}^{0}U_{j}^{0}\to\int\varphi(0,x)u_{0}(x)\,dx$。】 $h\sum_{j}\varphi_{j}^{0}U_{j}^{0}=\sum_{j}\int_{I_{j}}\varphi(0,x_{j})u_{0}(x)\,dx$ で、$x\in I_{j}$ では $\abs{\varphi(0,x_{j})-\varphi(0,x)}\le\omega(h)$ なので、差は $\norm{u_{0}}_{\infty}\omega(h)(2X+2)$ 以下である。
+
+**Step 3（時間微分の項）.** 【主張：第 1 項 $\to\int_{0}^{\infty}\!\int u\varphi_{t}\,dx\,dt$。】 平均値の定理から $\frac{\varphi_{j}^{n}-\varphi_{j}^{n-1}}k=\varphi_{t}(s,x_{j})$（$s\in(t_{n-1},t_{n})$）で、$(t,x)\in[t_{n},t_{n+1})\times I_{j}$ との距離は $2k+h$ 以下である。よって第 1 項と $\int_{k}^{\infty}\!\int\varphi_{t}U_{h}$ の差は $M\omega(2k+h)\abs Q$ 以下である。$\int_{0}^{k}\!\int\abs{\varphi_{t}U_{h}}\le kM\norm{\varphi_{t}}_{\infty}(2X+2)\to0$ で、$\int\!\!\int\varphi_{t}(U_{h}-u)$ の絶対値は $\norm{\varphi_{t}}_{\infty}\int_{Q}\abs{U_{h}-u}\to0$ 以下である。
+
+**Step 4（流束を $f(U_{j})$ で置き換える）.** 【主張：$\abs{F_{j+1/2}^{n}-f(U_{j}^{n})}\le L_{F}\sum_{i=-p+1}^{q}\abs{U_{j+i}^{n}-U_{j}^{n}}$ で、$hk\sum_{n,j}\abs{\frac{\varphi_{j+1}^{n}-\varphi_{j}^{n}}h}\abs{F_{j+1/2}^{n}-f(U_{j}^{n})}\to0$。】 前半は整合性 $f(U_{j})=F(U_{j},\dots,U_{j})$ とリプシッツ連続性から従う。和の中で $\varphi_{j+1}^{n}-\varphi_{j}^{n}\ne0$ となる $(n,j)$ では $[t_{n},t_{n+1})\times I_{j}\subset Q_{0}\defeq[0,T+1]\times[-X-2,X+2]$ である。$hk\abs{U_{j+i}^{n}-U_{j}^{n}}=\int_{t_{n}}^{t_{n+1}}\!\int_{I_{j}}\abs{U_{h}(t,x+ih)-U_{h}(t,x)}\,dx\,dt$ なので、和は
+$$
+\norm{\varphi_{x}}_{\infty}L_{F}\sum_{i=-p+1}^{q}\int_{Q_{0}}\abs{U_{h}(t,x+ih)-U_{h}(t,x)}\,dx\,dt
+$$
+以下である。各 $i$ について、被積分関数を $\abs{U_{h}(t,x+ih)-u(t,x+ih)}+\abs{u(t,x+ih)-u(t,x)}+\abs{u(t,x)-U_{h}(t,x)}$ で押さえる。第 1 と第 3 の項の積分は $\int_{Q}\abs{U_{h}-u}$ 以下で $0$ に収束する。第 2 の項は、$g\defeq u\mathbf 1_{Q}\in L^{1}(\R^{2})$ について $Q_{0}$ 上で $\abs{g(t,x+ih)-g(t,x)}$ に等しいので、\ref{meas:translation-continuity} から積分は $0$ に収束する。
+
+**Step 5（流束の項）.** 【主張：第 3 項 $\to\int_{0}^{\infty}\!\int f(u)\varphi_{x}\,dx\,dt$。】 Step 4 から、第 3 項の $F_{j+1/2}^{n}$ を $f(U_{j}^{n})$ に替えた差は $0$ に収束する。Step 3 と同じく、$\frac{\varphi_{j+1}^{n}-\varphi_{j}^{n}}h=\varphi_{x}(t_{n},y)$（$y\in(x_{j},x_{j+1})$）と $\varphi_{x}$ の一様連続性から、$hk\sum_{n,j}\frac{\varphi_{j+1}^{n}-\varphi_{j}^{n}}hf(U_{j}^{n})$ と $\int_{0}^{\infty}\!\int\varphi_{x}f(U_{h})$ の差は $\max_{[-M,M]}\abs f\cdot\omega(k+2h)\abs{Q}$ 以下である。最後に、$L^{1}(Q)$ で収束する列の部分列はほとんど至る所収束するので $\abs u\le M$（a.e.）であり、$f$ は $[-M,M]$ でリプシッツ連続（定数 $L_{f}\defeq\max_{[-M,M]}\abs{f'}$）なので、$\abs{\int\!\!\int\varphi_{x}(f(U_{h})-f(u))}\le\norm{\varphi_{x}}_{\infty}L_{f}\int_{Q}\abs{U_{h}-u}\to0$ である。
+
+**Step 6（結論）.** Step 1 の等式で $h\to0$ とすると、Step 2・Step 3・Step 5 から
+$$
+\int_{0}^{T}\!\!\int_{\R}\bigl(u\varphi_{t}+f(u)\varphi_{x}\bigr)\,dx\,dt+\int_{\R}u_{0}(x)\varphi(0,x)\,dx=0
+$$
+を得る（$\varphi$ の台は $t<T'<T$ にある）。$\abs u\le M$ なので $u\in L^{\infty}((0,T)\times\R)$ であり、\ref{pde:scalar-weak-solution} の意味の弱解である。
+
+::: hypcheck
+- **保存形**：Step 1 で、流束の差の和を部分和で $\varphi$ の差に移すのに使った。保存形でないスキームでは、極限が弱解にならず、衝撃波の速さを誤ることがある（\see{pde:sl-conservative-form}）。
+- **数値流束の整合性とリプシッツ連続性**：Step 4 で、数値流束を $f(U_{j})$ で置き換えるのに使った。
+- **一様な有界性**：Step 3〜Step 5 で、誤差の項を $M$ で押さえ、$\abs u\le M$ を導くのに使った。
+- **$L^{1}_{\mathrm{loc}}$ での収束**：Step 3〜Step 5 で極限をとるのに使った。収束は仮定であり、この定理は収束そのものを保証しない。全変動が一様に有界なら、ヘリーの選出定理の型の議論で収束する部分列がとれる（ここでは証明しない）。
+- **エントロピー条件**：この定理は、極限がエントロピー解（\ref{pde:entropy-solution}）であることは保証しない。弱解は一意とは限らない（\ref{pde:sl-zero-data}）ので、どの弱解に収束するかは別の問題である。
+:::
+:::
+
+::: fact 単調なスキームの収束 {#num:fd-monotone-convergence-fact keywords="Crandall-Majda 1980: conservative monotone schemes converge to the entropy solution; Harten-Hyman-Lax 1976: conservative monotone schemes are at most first order accurate" index="単調なスキームの収束|たんちょうなすきーむのしゅうそく"}
+1. 保存形で整合的な単調なスキームの解は、格子比を固定して $h\to0$ とすると、エントロピー解に $L^{1}_{\mathrm{loc}}$ で収束する（M. G. Crandall, A. Majda, Monotone difference approximations for scalar conservation laws, Math. Comp. 34 (1980) 1–21。書誌と要旨を 2026-12-24 に検索で確認、本文は読んでいない）。
+2. 保存形の単調なスキームは、非線形の場合も、一般に 1 次の精度しかもたない（A. Harten, J. M. Hyman, P. D. Lax, On finite-difference approximations and entropy conditions for shocks, Comm. Pure Appl. Math. 29 (1976)。書誌（巻と年）と要旨を 2026-12-24 に検索で確認、ページと本文は確認していない）。
+
+ここでは証明しない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{num:fd-lax-wendroff-theorem} では、流束 $f$ の凸性も、スキームの単調性も使っていない。必要なのは保存形・整合性・リプシッツ連続性と、収束の仮定だけである。逆に \ref{num:fd-monotone-implies-tvd} では収束も方程式の解も使わず、スキームの代数的な構造だけを使った。ゴドゥノフの定理（\tref{num:fd-godunov-theorem}）で使った精度の条件は、2 次の多項式の解に対するものだけで、その意味で最小限の要請である。
+
+**変形と一般化.** ゴドゥノフの定理の壁を越えるために、A. Harten は 1983 年の論文（High resolution schemes for hyperbolic conservation laws, J. Comput. Phys. 49 (1983) 357–393。書誌は 2026-12-24 に検索で確認、要旨だけを読んだ）で、1 次の非振動的なスキームを修正した流束に使って、2 次の精度をもつ非線形のスキームを構成した。\ref{num:fd-harten-lemma} はこの流れで使われる判定法で、流束制限関数（リミター）で係数を調節して $C,D\ge0$、$C+D\le1$ を満たせば TVD になる。S. K. Godunov の 1959 年の論文（Mat. Sb. 47(89) (1959) 271–306。書誌は 2026-12-24 に MathNet の記録で確認、本文は読んでいない）は、各セルの境界でリーマン問題（\ref{pde:sl-riemann}）を厳密に解いて流束を決める方法と、線形の単調なスキームの精度の限界を含む。教科書としては R. J. LeVeque, Finite Volume Methods for Hyperbolic Problems, Cambridge University Press, 2002（書誌を出版社と著者のページで確認）がこの分野を体系的に扱う。
+
+**高い視点から.** 保存則の数値計算には、「正確さ（高い次数）」と「行儀のよさ（振動しない・単調）」の間に、線形の枠の中では越えられない壁がある。ゴドゥノフの定理はその壁の位置を正確に示し、それを越える道が非線形性しかないことを教える。ラックス–ヴェンドロフの定理は、どんなに工夫したスキームでも、量の収支を正確に守る形（保存形）で書いておきさえすれば、収束した先は正しい弱解であることを保証する。保存形は、物理法則の「何も失われず何も生まれない」という形式を、離散の世界にそのまま持ち込むことである。
+:::
+
+## 問題 {#num:sec-fv-problems}
+
+::: problem {#num:prob-fv-lf-incremental}
+ラックス–フリードリクスのスキームを、$f(u)=au$（$\abs\nu\le1$）の場合に \ref{num:fd-harten-lemma} の形に書き、$C_{j+1/2}$、$D_{j+1/2}$ を求めて TVD であることを確かめよ。
+:::
+
+::: solution
+$U_{j}^{n+1}=\frac{1-\nu}2U_{j+1}+\frac{1+\nu}2U_{j-1}=U_{j}+\frac{1-\nu}2(U_{j+1}-U_{j})-\frac{1+\nu}2(U_{j}-U_{j-1})$ なので、$C_{j+1/2}=\frac{1-\nu}2$、$D_{j+1/2}=\frac{1+\nu}2$ である。$\abs\nu\le1$ からどちらも $0$ 以上で、和は $1$ なので、\ref{num:fd-harten-lemma} から TVD である。
+:::
+
+::: problem {#num:prob-fv-lw-moments}
+ラックス–ヴェンドロフ法の係数 $c_{-1}=\frac{\nu+\nu^{2}}2$、$c_{0}=1-\nu^{2}$、$c_{1}=\frac{\nu^{2}-\nu}2$ が、\ref{num:fd-godunov-theorem} の Step 4 の三つの条件を満たすことを確かめよ。また、どの $\nu$ でこの係数がすべて非負になるか。
+:::
+
+::: solution
+$\sum c_{l}=\frac{\nu+\nu^{2}}2+1-\nu^{2}+\frac{\nu^{2}-\nu}2=1$、$\sum lc_{l}=-\frac{\nu+\nu^{2}}2+\frac{\nu^{2}-\nu}2=-\nu$、$\sum l^{2}c_{l}=\frac{\nu+\nu^{2}}2+\frac{\nu^{2}-\nu}2=\nu^{2}$ である。すべて非負となるのは、$c_{0}\ge0$ から $\abs\nu\le1$、$c_{1}\ge0$ から $\nu\le0$ または $\nu\ge1$、$c_{-1}\ge0$ から $\nu\ge0$ または $\nu\le-1$ のときで、合わせて $\nu\in\{-1,0,1\}$ である。これは \ref{num:fd-godunov-theorem.2} の結論（$\nu$ は整数）と一致する。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

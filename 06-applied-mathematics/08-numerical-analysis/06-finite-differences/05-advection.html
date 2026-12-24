@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>移流方程式の差分法と CFL 条件 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/06-finite-differences/05-advection.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 移流方程式の差分法と CFL 条件 {#num:page-fd-advection keywords="advection equation u_t + a u_x = 0, solution operators E(t) u = u(. - a t) on L^2(R), Courant number nu = a k/h, upwind scheme, Lax-Friedrichs scheme, Lax-Wendroff scheme, amplification factors and |g|^2 = 1 - 4 nu (1 - nu) sin^2(theta/2), 1 - (1 - nu^2) sin^2 theta, 1 - 4 nu^2 (1 - nu^2) sin^4(theta/2), consistency of order 1, 1, 2, L^2 stability iff 0 <= nu <= 1 or |nu| <= 1, convergence for all L^2 data by the Lax equivalence theorem, maximum norm stability of upwind and Lax-Friedrichs as convex combinations, overshoot of Lax-Wendroff, numerical domain of dependence, Courant-Friedrichs-Lewy condition -q <= nu <= p is necessary for convergence (1928)"}
+
+この節では、もっとも簡単な双曲型方程式である移流方程式 $u_{t}+au_{x}=0$ の差分法を扱う。熱方程式と違い、移流方程式の解は初期値の形をそのまま速さ $a$ で運ぶだけで、減衰も平滑化もしない（\ref{pde:transport-constant}）。代表的な三つの陽的スキーム（風上差分・ラックス–フリードリクス法・ラックス–ヴェンドロフ法）の整合性の次数と安定性の条件を求め、ラックスの同値定理（\tref{num:fd-lax-equivalence}）から収束を導く。さらに、陽的なスキームが収束するためには、スキームが情報を集める範囲（数値的依存領域）が真の解の依存領域を含まなければならないという、クーラン–フリードリクス–レヴィの条件（CFL 条件）を、依存領域の議論で証明する。
+
+## 記法と定義の確認 {#num:sec-ad-notation}
+
+::: notation
+- 定数 $a\in\R$ の移流方程式 $u_{t}+au_{x}=0$ の古典解は $u(x,t)=u_{0}(x-at)$ である（\ref{pde:transport-constant}）。
+- $X=L^{2}(\R)$ とし、$E(t)u\defeq u(\cdot-at)=S_{-at}u$ とする。平行移動は等長で、$t\mapsto E(t)u$ は平行移動の連続性（\ref{meas:translation-continuity}）から連続なので、$(E(t))_{0\le t\le T}$ は適切な線形初期値問題（\tref{num:fd-well-posed-problem}）である。\ref{num:fd-shift-fourier} から $E(t)$ は乗数 $e^{-2\pi iat\xi}$ の作用素である。
+- 格子幅 $h$、時間刻み $k$ の比 $r\defeq k/h$ を固定し、**クーラン数** $\nu\defeq ar=ak/h$ とする。スキームは \ref{num:fd-amplification-factor} の意味の作用素で、増幅率を $g(\theta)$ と書く。$k$ に $h=k/r$ が対応するので、時間刻みの列 $k_{m}\to0$ を決めればスキーム $C_{m}$ が決まる。
+- 体系は $\ZFC$。**選択公理**：このページでは、ラックスの同値定理を引用する箇所（\ref{num:fd-advection-convergence}）でだけ、そこでの一様有界性原理を通して従属選択公理が入る。それ以外では使わない。
+:::
+
+## 三つのスキーム {#num:sec-ad-schemes}
+
+::: definition 移流方程式の三つのスキーム {#num:fd-advection-schemes keywords="upwind scheme (a > 0) u^{n+1}(x) = u^n(x) - nu (u^n(x) - u^n(x - h)); Lax-Friedrichs scheme u^{n+1}(x) = (u^n(x+h) + u^n(x-h))/2 - (nu/2)(u^n(x+h) - u^n(x-h)); Lax-Wendroff scheme u^{n+1}(x) = u^n(x) - (nu/2)(u^n(x+h) - u^n(x-h)) + (nu^2/2)(u^n(x+h) - 2 u^n(x) + u^n(x-h)); amplification factors 1 - nu + nu e^{-i theta}, cos theta - i nu sin theta, 1 - i nu sin theta - 2 nu^2 sin^2(theta/2)" index="風上差分|かざかみさぶん, ラックス–フリードリクス法|らっくすふりーどりくすほう, ラックス–ヴェンドロフ法|らっくすう゛ぇんどろふほう, クーラン数|くーらんすう" refname="移流方程式の三つのスキーム"}
+$u=u^{n}$ と書く。
+1. **風上差分**（$a\ge0$ のとき）：$u^{n+1}(x)=u(x)-\nu\bigl(u(x)-u(x-h)\bigr)$。増幅率は $g(\theta)=1-\nu+\nu e^{-i\theta}$。
+2. **ラックス–フリードリクス法**：$u^{n+1}(x)=\frac12\bigl(u(x+h)+u(x-h)\bigr)-\frac\nu2\bigl(u(x+h)-u(x-h)\bigr)$。増幅率は $g(\theta)=\cos\theta-i\nu\sin\theta$。
+3. **ラックス–ヴェンドロフ法**：
+$$
+u^{n+1}(x)=u(x)-\frac\nu2\bigl(u(x+h)-u(x-h)\bigr)+\frac{\nu^{2}}2\bigl(u(x+h)-2u(x)+u(x-h)\bigr)
+$$
+とする。増幅率は $g(\theta)=1-i\nu\sin\theta-2\nu^{2}\sin^{2}\frac\theta2$。
+
+$a<0$ の風上差分は $u^{n+1}(x)=u(x)-\nu\bigl(u(x+h)-u(x)\bigr)$ で、以下の議論は $x$ の向きを反転すれば同じである。
+:::
+
+::: intuition
+風上差分は、情報が流れてくる側（風上）の差分で $u_{x}$ を近似する。ラックス–フリードリクス法は、不安定な中心差分（\ref{num:fd-ftcs-example}）の $u(x)$ を左右の平均で置き換えたものである。ラックス–ヴェンドロフ法は、$u(x,t+k)=u-ku_{t}+\dots$ のテイラー展開で $u_{t}=-au_{x}$、$u_{tt}=a^{2}u_{xx}$ を使い、2 次の項まで中心差分で近似したものである。
+:::
+
+::: proposition 三つのスキームの整合性の次数 {#num:fd-advection-consistency keywords="|g(theta) - e^{-i nu theta}| <= c |theta|^2 for upwind and Lax-Friedrichs and <= c |theta|^3 for Lax-Wendroff on [-pi, pi]; for band-limited u, ||C E(t) u - E(t+k) u|| <= c' k^{p+1} ||u|| with p = 1, 1, 2; the order cannot be improved unless nu is in {0, 1} (upwind), nu^2 = 1 (Lax-Friedrichs), nu^3 = nu (Lax-Wendroff)" index="整合性の次数（移流方程式）|せいごうせいのじすういりゅうほうていしき" refname="三つのスキームの整合性の次数"}
+$p\defeq1$（風上差分・ラックス–フリードリクス法）、$p\defeq2$（ラックス–ヴェンドロフ法）とする。
+1. ある定数 $c$ について、$\abs\theta\le\pi$ で $\abs{g(\theta)-e^{-i\nu\theta}}\le c\abs\theta^{p+1}$ である。
+2. 台が $[-R,R]$ に含まれるフーリエ変換をもつ $u\in L^{2}$ について、$h\le\frac1{2R}$ なら $\norm{CE(t)u-E(t+k)u}\le c(2\pi R)^{p+1}r^{-(p+1)}k^{p+1}\norm u$ である。したがってスキームは \ref{num:fd-consistency-stability.1} の意味で整合的である。
+3. $\theta^{p+1}$ の係数は、風上差分では $\nu\notin\{0,1\}$、ラックス–フリードリクス法では $\nu^{2}\ne1$、ラックス–ヴェンドロフ法では $\nu^{3}\ne\nu$ なら $0$ でない。
+:::
+
+::: intuition
+帯域が制限された初期値では、各スキームの増幅率と厳密な位相因子 $e^{-i\nu\theta}$ の差は、風上差分とラックス–フリードリクス法で $\theta^{2}$、ラックス–ヴェンドロフ法で $\theta^{3}$ の大きさで、これが整合性の次数（1 次と 2 次）になる。
+:::
+
+::: proof
+**Step 1（展開）.** 【主張：$\theta\to0$ で次の展開が成り立つ。】 $e^{\pm i\theta}$、$\sin$、$\cos$ のテイラー展開から、
+$$
+\begin{aligned}
+e^{-i\nu\theta}&=1-i\nu\theta-\tfrac{\nu^{2}}2\theta^{2}+\tfrac{i\nu^{3}}6\theta^{3}+O(\theta^{4}),\\
+1-\nu+\nu e^{-i\theta}&=1-i\nu\theta-\tfrac\nu2\theta^{2}+O(\theta^{3}),\\
+\cos\theta-i\nu\sin\theta&=1-i\nu\theta-\tfrac12\theta^{2}+O(\theta^{3}),\\
+1-i\nu\sin\theta-2\nu^{2}\sin^{2}\tfrac\theta2&=1-i\nu\theta-\tfrac{\nu^{2}}2\theta^{2}+\tfrac{i\nu}6\theta^{3}+O(\theta^{4})
+\end{aligned}
+$$
+である（最後の式では $\sin\theta=\theta-\frac{\theta^{3}}6+O(\theta^{5})$、$2\sin^{2}\frac\theta2=1-\cos\theta=\frac{\theta^{2}}2+O(\theta^{4})$ を使った）。
+
+**Step 2（1 と 3）.** 【主張：1 と 3。】 $\phi(\theta)\defeq g(\theta)-e^{-i\nu\theta}$ は $C^{\infty}$ 級で、Step 1 から $\phi$ の $0$ での $p$ 階までの導関数は $0$ である（風上差分とラックス–フリードリクス法は 1 次まで、ラックス–ヴェンドロフ法は 2 次まで、展開の係数が一致する）。実部と虚部に \ref{calc:taylor-lagrange} を $n=p$ で使えば、$\abs\theta\le\pi$ で $\abs{\phi(\theta)}\le\frac{2}{(p+1)!}\max_{[-\pi,\pi]}\abs{\phi^{(p+1)}}\,\abs\theta^{p+1}$ である。$\theta^{p+1}$ の係数は、Step 1 から風上差分で $\frac{\nu^{2}-\nu}2$、ラックス–フリードリクス法で $\frac{\nu^{2}-1}2$、ラックス–ヴェンドロフ法で $\frac{i(\nu-\nu^{3})}6$ である。
+
+**Step 3（2）.** 【主張：2。】 フーリエ変換すると、$CE(t)u-E(t+k)u$ は $\phi(2\pi h\xi)e^{-2\pi iat\xi}\hat u(\xi)$ になる（$e^{-2\pi iak\xi}=e^{-i\nu\theta}$、$\theta=2\pi h\xi$）。$\abs\xi\le R$ で $\abs\theta\le2\pi hR\le\pi$ なので、1 から $\abs{\phi}\le c(2\pi Rh)^{p+1}=c(2\pi R)^{p+1}(k/r)^{p+1}$ で、プランシュレルの定理から主張を得る。帯域制限された関数の全体は $L^{2}$ で稠密である（\ref{num:fd-theta-l2-convergence} の Step 2）。
+:::
+
+::: theorem 三つのスキームの安定性 {#num:fd-advection-stability keywords="|g|^2 = 1 - 4 nu (1 - nu) sin^2(theta/2) (upwind), 1 - (1 - nu^2) sin^2 theta (Lax-Friedrichs), 1 - 4 nu^2 (1 - nu^2) sin^4(theta/2) (Lax-Wendroff); L^2 stable iff 0 <= nu <= 1, |nu| <= 1, |nu| <= 1 respectively; upwind and Lax-Friedrichs under these conditions are convex combinations and do not increase the sup norm, while Lax-Wendroff for 0 < |nu| < 1 has a negative coefficient and overshoots step data" index="移流スキームの安定性|いりゅうすきーむのあんていせい" refname="三つのスキームの安定性"}
+1. 増幅率の絶対値の 2 乗は、$s\defeq\sin^{2}\frac\theta2$ として次のとおりである。
+- (a) 風上差分：$\abs g^{2}=1-4\nu(1-\nu)s$。
+- (b) ラックス–フリードリクス法：$\abs g^{2}=1-(1-\nu^{2})\sin^{2}\theta$。
+- (c) ラックス–ヴェンドロフ法：$\abs g^{2}=1-4\nu^{2}(1-\nu^{2})s^{2}$。
+2. $L^{2}$ で安定であるための必要十分条件は、風上差分では $0\le\nu\le1$、ラックス–フリードリクス法とラックス–ヴェンドロフ法では $\abs\nu\le1$ である。
+3. 風上差分（$0\le\nu\le1$）とラックス–フリードリクス法（$\abs\nu\le1$）では、$u^{n+1}(x)$ は $u^{n}$ の値の非負の重みの凸結合で、$\sup\abs{u^{n+1}}\le\sup\abs{u^{n}}$ である。
+4. ラックス–ヴェンドロフ法で $0<\nu<1$ なら、格子の上の階段状の値 $U_{j}=1$（$j\le0$）、$U_{j}=0$（$j\ge1$）から 1 歩進めた値は $U_{0}^{1}=1+\frac{\nu(1-\nu)}2>1$ で、初期値の最大値を超える。
+:::
+
+::: intuition
+三つのスキームはどれも、クーラン数が 1 以下なら $L^{2}$ で解を増幅しない。風上差分とラックス–フリードリクス法は、次の値を今の値の平均として作るので、最大値も増えず、振動も生まれない。ラックス–ヴェンドロフ法は 2 次の精度と引き換えに負の重みを含み、不連続のそばで値が初期値の範囲をはみ出す（行き過ぎ）。
+:::
+
+::: proof
+**Step 1（1 の計算）.** 【主張：(a)〜(c)。】 (a)：$g=(1-\nu)+\nu e^{-i\theta}$ なので $\abs g^{2}=(1-\nu)^{2}+\nu^{2}+2\nu(1-\nu)\cos\theta=1-2\nu(1-\nu)(1-\cos\theta)$ で、$1-\cos\theta=2s$ である。(b)：$\abs g^{2}=\cos^{2}\theta+\nu^{2}\sin^{2}\theta=1-(1-\nu^{2})\sin^{2}\theta$ である。(c)：実部は $1-2\nu^{2}s$、虚部は $-\nu\sin\theta$ で、$\sin^{2}\theta=4s(1-s)$ なので、$\abs g^{2}=1-4\nu^{2}s+4\nu^{4}s^{2}+4\nu^{2}s(1-s)=1-4\nu^{2}s^{2}+4\nu^{4}s^{2}$ である。
+
+**Step 2（2）.** 【主張：2。】 増幅率は $k$ によらないので、\ref{num:fd-von-neumann.4} から、安定性は $\max\abs g\le1$ と同値である。$s$ と $\sin^{2}\theta$ は $[0,1]$ のすべての値をとる（$\theta=\pi$ で $s=1$、$\theta=\frac\pi2$ で $\sin^{2}\theta=1$）ので、(a) では $\nu(1-\nu)\ge0$、(b) では $1-\nu^{2}\ge0$、(c) では $\nu^{2}(1-\nu^{2})\ge0$ と同値で、それぞれ $0\le\nu\le1$、$\abs\nu\le1$、$\abs\nu\le1$ である。
+
+**Step 3（3）.** 【主張：3。】 風上差分は $u^{n+1}(x)=(1-\nu)u(x)+\nu u(x-h)$、ラックス–フリードリクス法は $u^{n+1}(x)=\frac{1-\nu}2u(x+h)+\frac{1+\nu}2u(x-h)$ で、条件のもとで係数は $0$ 以上、和は $1$ である。よって $\abs{u^{n+1}(x)}\le\sup\abs{u^{n}}$ である。
+
+**Step 4（4）.** 【主張：4。】 ラックス–ヴェンドロフ法の係数は、$u(x-h)$ に $\frac{\nu+\nu^{2}}2$、$u(x)$ に $1-\nu^{2}$、$u(x+h)$ に $\frac{\nu^{2}-\nu}2$ である。$j=0$ では $U_{-1}=U_{0}=1$、$U_{1}=0$ なので、$U_{0}^{1}=\frac{\nu+\nu^{2}}2+1-\nu^{2}=1+\frac{\nu-\nu^{2}}2$ である。
+
+::: hypcheck
+- **クーラン数の条件**：Step 2 で $L^{2}$ での安定性に、Step 3 で係数の非負性に使った。
+- **$a\ge0$（風上差分）**：Step 2 の条件 $0\le\nu\le1$ に現れる。$a<0$ のとき同じ（風下の）差分を使うと、$\nu<0$ で必ず不安定になる。
+:::
+:::
+
+::: theorem 移流スキームの収束 {#num:fd-advection-convergence keywords="by the Lax equivalence theorem, upwind (0 <= nu <= 1), Lax-Friedrichs and Lax-Wendroff (|nu| <= 1) converge in L^2(R) for every initial value, with error <= c k^p ||u_0|| for band-limited initial values, p = 1, 1, 2; outside these ranges they do not converge for some L^2 initial value" index="移流スキームの収束|いりゅうすきーむのしゅうそく"}
+$r$ を固定する。風上差分は $0\le\nu\le1$ のとき、ラックス–フリードリクス法とラックス–ヴェンドロフ法は $\abs\nu\le1$ のとき、任意の $u_{0}\in L^{2}$ について収束する（\ref{num:fd-consistency-stability.3}）。フーリエ変換の台が $[-R,R]$ に含まれる $u_{0}$ では、$nk\le T$ で $\norm{C^{n}u_{0}-E(nk)u_{0}}\le c_{R}Tk^{p}\norm{u_{0}}$ である（$p$ は \ref{num:fd-advection-consistency} のもの）。これらの範囲の外では、ある $u_{0}\in L^{2}$ について収束しない。
+:::
+
+::: intuition
+三つのスキームはクーラン数が条件を満たすとき、どんな $L^{2}$ の初期値に対しても真の解に収束し、滑らかな（帯域制限された）初期値では、風上差分とラックス–フリードリクス法は 1 次、ラックス–ヴェンドロフ法は 2 次の速さで収束する。
+:::
+
+::: proof
+\ref{num:fd-advection-consistency} から整合的、\ref{num:fd-advection-stability.2} から範囲の中で安定（$K=1$）、範囲の外で不安定である。\ref{num:fd-lax-equivalence} から前半と最後の主張を得る。誤差の評価は \ref{num:fd-lax-order} から従う。
+:::
+
+## CFL 条件 {#num:sec-ad-cfl}
+
+::: theorem クーラン–フリードリクス–レヴィの条件 {#num:fd-cfl-condition keywords="CFL condition: an explicit scheme u^{n+1}(x) = sum_{l=-p}^{q} c_l u^n(x + l h) with fixed r = k/h whose numerical domain of dependence after n steps is [x - p n h, x + q n h] can converge in L^2 for the advection equation only if -q <= nu <= p, i.e. the characteristic foot x - a t lies in the numerical domain of dependence; proof by an initial value supported outside the numerical domain of dependence" index="CFL 条件|しーえふえるじょうけん, クーラン–フリードリクス–レヴィの条件|くーらんふりーどりくすれう゛ぃのじょうけん, 数値的依存領域|すうちてきいぞんりょういき" refname="CFL 条件"}
+整数 $p,q\ge0$ と、$r$ にだけ依存する定数 $c_{-p},\dots,c_{q}$ による陽的なスキーム $(Cu)(x)=\sum_{l=-p}^{q}c_{l}u(x+lh)$（$r=k/h$ は固定）が、移流方程式について \ref{num:fd-consistency-stability.3} の意味で収束するなら、
+$$
+-q\le\nu\le p
+$$
+である。とくに風上差分（$p=1$、$q=0$）では $0\le\nu\le1$、ラックス–フリードリクス法とラックス–ヴェンドロフ法（$p=q=1$）では $\abs\nu\le1$ が必要である。
+:::
+
+::: intuition
+陽的なスキームでは、1 歩で情報は格子幅 $h$ の何個分か（左に $p$ 個、右に $q$ 個）しか伝わらない。$n$ 歩後の点 $x$ の値は、初期値の区間 $[x-pnh,x+qnh]$（数値的依存領域）の値だけで決まる。真の解の $x$ での値は初期値の点 $x-at$ の値なので、この点が数値的依存領域の外にあると、スキームは正しい情報を見ることさえできない。時間 $t$ で $nh=t/r$ なので、条件は $\abs{at}$ が $pt/r$ や $qt/r$ を超えないこと、すなわちクーラン数についての条件になる。
+:::
+
+::: proof
+**Step 1（数値的依存領域）.** 【主張：$u_{0}\in L^{2}$ と開区間 $J$ について、$u_{0}$ が $J+[-pnh,qnh]$ でほとんど至る所 $0$ なら、$C^{n}u_{0}$ は $J$ でほとんど至る所 $0$ である。】 $n$ についての帰納法で、$C^{n}u_{0}=\sum_{l=-pn}^{qn}c_{l}^{(n)}S_{lh}u_{0}$（$c_{l}^{(n)}$ は定数）と書ける。各 $S_{lh}u_{0}=u_{0}(\cdot+lh)$ は、$x\in J$ で $x+lh\in J+[-pnh,qnh]$ なので、$J$ でほとんど至る所 $0$ である。
+
+**Step 2（$\nu>p$ の場合の初期値）.** 【主張：$\nu>p$ なら、ある $u_{0}\in L^{2}$ で $C^{n}u_{0}\not\to E(T)u_{0}$ となる $n_{i}k_{m_{i}}\to T$ の列がある。】 $a=\nu/r>p/r$ である。時間刻みの列 $k_{m}$ について $m_{i}\defeq i$、$n_{i}\defeq\lfloor T/k_{i}\rfloor$ とすると $n_{i}k_{i}\le T$、$n_{i}k_{i}\to T$ で、$n_{i}h_{i}=n_{i}k_{i}/r\le T/r$ である。$\varepsilon\defeq\frac{(a-p/r)T}2>0$、$J\defeq(-\varepsilon,\varepsilon)$、$u_{0}\defeq\mathbf 1_{(-aT-\varepsilon,-aT+\varepsilon)}$ とおく。$J+[-pn_{i}h_{i},qn_{i}h_{i}]\subset(-\varepsilon-pT/r,\infty)$ で、$-aT+\varepsilon=-\varepsilon-pT/r$ なので、$u_{0}$ はこの集合の上で $0$ である。Step 1 から $C_{i}^{n_{i}}u_{0}$ は $J$ でほとんど至る所 $0$ で、一方 $E(T)u_{0}=\mathbf 1_{J}$ なので
+$$
+\norm{C_{i}^{n_{i}}u_{0}-E(T)u_{0}}\ge\Bigl(\int_{J}\abs{C_{i}^{n_{i}}u_{0}-\mathbf 1_{J}}^{2}\Bigr)^{1/2}=\sqrt{2\varepsilon}
+$$
+がすべての $i$ で成り立つ。これは収束に反する。
+
+**Step 3（$\nu<-q$ の場合）.** $\nu<-q$ なら $-a>q/r$ で、$\varepsilon\defeq\frac{(-a-q/r)T}2$、$u_{0}\defeq\mathbf 1_{(-aT-\varepsilon,-aT+\varepsilon)}$ とすると、$-aT-\varepsilon=\varepsilon+qT/r$ なので $u_{0}$ は $J+[-pn_{i}h_{i},qn_{i}h_{i}]\subset(-\infty,\varepsilon+qT/r)$ で $0$ である。あとは Step 2 と同じである。
+
+::: hypcheck
+- **陽的であること（ステンシルが有限）**：Step 1 で、$n$ 歩後の値が有限個の平行移動の一次結合で、依存領域が有界であることに使った。陰的なスキームでは $B^{-1}$ が全空間の値を混ぜるので、この議論は成り立たず、CFL 条件のような制限は生じない（\ref{num:prob-vn-implicit-advection} の陰的な中心差分は任意の $\nu$ で安定である）。
+- **格子比 $r$ の固定**：Step 2 で、数値的依存領域の幅 $nh$ を $T/r$ で押さえることに使った。
+- **収束の仮定**：Step 2 で一つの初期値と一つの列についてだけ使った。逆に CFL 条件は十分条件ではない。中心差分（\ref{num:fd-ftcs-example}）は $p=q=1$ で $\abs\nu\le1$ でも不安定で、ラックスの同値定理から収束しない。
+- **整合性**：使っていない。
+:::
+:::
+
+::: corollary 安定性と CFL 条件 {#num:fd-cfl-stability keywords="a consistent explicit scheme with stencil [-p, q] that is stable in L^2 for the advection equation satisfies -q <= nu <= p" index="CFL 条件と安定性|しーえふえるじょうけんとあんていせい"}
+\ref{num:fd-cfl-condition} の形の陽的なスキームが、移流方程式について整合的で $L^{2}$ で安定なら、$-q\le\nu\le p$ である。
+:::
+
+::: proof
+\ref{num:fd-lax-equivalence} から収束するので、\ref{num:fd-cfl-condition} から従う。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{num:fd-cfl-condition} の証明は、方程式が移流方程式であることを、解が $u_{0}(x-at)$ の形で、初期値の一点の近くの値だけで決まることにしか使っていない。したがって同じ議論は、有限の伝播速度をもつ方程式一般（波動方程式など、\ref{pde:wave-finite-speed}）に当てはまる。熱方程式は無限の伝播速度をもつが（\ref{pde:heat-infinite-speed}）、陽解法の格子比 $k=\lambda h^{2}$ では、数値的依存領域の幅 $nh=t/(\lambda h)$ が $h\to0$ で無限に広がるので、矛盾は生じない。
+
+**変形と一般化.** 歴史的には、R. Courant、K. Friedrichs、H. Lewy の 1928 年の論文（Über die partiellen Differenzengleichungen der mathematischen Physik, Math. Ann. 100 (1928) 32–74。書誌は 2026-12-24 に検索で確認、本文は読んでいない）が、差分方程式の解が偏微分方程式の解に収束するための依存領域の条件を論じた。多次元でも同じ議論が成り立つ。たとえば 2 次元の移流方程式 $u_{t}+a_{1}u_{x}+a_{2}u_{y}=0$（$a_{1},a_{2}\ge0$）を、点 $x$、$x-he_{1}$、$x-he_{2}$ の値から次の値を作る風上差分で解くと、数値的依存領域は三角形になり、CFL 条件は二つの方向のクーラン数 $\nu_{1},\nu_{2}$ について $\nu_{1}+\nu_{2}\le1$ となる。
+
+**高い視点から.** CFL 条件は、計算の中で情報が伝わる速さ $h/k$ が、物理的に情報が伝わる速さ $\abs a$ 以上でなければならない、という因果律の要請である。ある時刻の天気を計算するのに、その天気に影響を与える遠くの空気の状態をそもそも計算に入れていなければ、どんなに精密な公式を使っても正しい答えは得られない。安定性の解析が「誤差が増幅されないか」を問うのに対し、CFL 条件は「正しい情報が届いているか」を問う、より素朴で、それゆえに破ることのできない条件である。
+:::
+
+## 問題 {#num:sec-ad-problems}
+
+::: problem {#num:prob-ad-exact-shift}
+風上差分で $\nu=1$ とすると、スキームが厳密解を与えることを示せ。また、このとき $\abs g=1$ であることを確かめよ。
+:::
+
+::: solution
+$\nu=1$ では $u^{n+1}(x)=u^{n}(x-h)$ で、$k=h/a$ なので $u^{n+1}=S_{-h}u^{n}=S_{-ak}u^{n}=E(k)u^{n}$ である。したがって $u^{n}=E(nk)u_{0}$ で厳密に一致する。増幅率は $g(\theta)=e^{-i\theta}$ で、$\abs g=1$ である。
+:::
+
+::: problem {#num:prob-ad-lf-max}
+ラックス–フリードリクス法で $\abs\nu\le1$ のとき、格子の上の値 $U_{j}^{n}$ が $\min_{j}U_{j}^{0}\le U_{j}^{n}\le\max_{j}U_{j}^{0}$ を満たすことを示せ。また、ラックス–ヴェンドロフ法でこれが成り立たない $\nu$ の範囲を述べよ。
+:::
+
+::: solution
+\ref{num:fd-advection-stability} の Step 3 から、$U_{j}^{n+1}=\frac{1-\nu}2U_{j+1}^{n}+\frac{1+\nu}2U_{j-1}^{n}$ は係数が非負で和が $1$ なので、$U^{n}$ の値の最小と最大の間にある。帰納法から主張を得る。ラックス–ヴェンドロフ法では、\ref{num:fd-advection-stability.4} から $0<\nu<1$ で最大値を超え、同様に $x$ を反転すると $-1<\nu<0$ でも超える。$\nu\in\{-1,0,1\}$ ではスキームは平行移動になり、成り立つ。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

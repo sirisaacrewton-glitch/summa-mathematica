@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>演習：偏微分方程式の差分法 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/06-finite-differences/08-exercises.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 演習：偏微分方程式の差分法 {#num:page-exercises-finite-differences keywords="exercises, five-point scheme with one and nine interior points, nonnegativity of the discrete Green's function, discrete maximum principle for the explicit heat scheme, nonnegativity of the implicit heat scheme matrix, periodic explicit heat scheme with four points, the von Neumann condition cannot be weakened to 1 + C sqrt(k), forward Euler for u' = A u with a bounded operator, the scheme C = I is stable but not convergent, binomial distribution of the upwind scheme and numerical viscosity, CFL condition for the Beam-Warming scheme, truncation error of the upwind scheme by Taylor expansion, negative discrete energy for mu > 1, monotonicity of the Lax-Friedrichs scheme for Burgers' equation, a nonconservative scheme for Burgers' equation gives the wrong shock speed"}
+
+この系列（偏微分方程式の差分法）の各ページの内容を使う演習を、ページの順に並べた。各ページの末尾の「問題」はそのページの内容の確認で、ここに集めたのは具体的な計算や、二つ以上のページの道具を組み合わせるものである。難易度は ★（基本）・★★（標準）・★★★（発展）で示す。
+
+## 記法と定義の確認 {#num:sec-efd-notation}
+
+::: notation
+- 記号と用語は、各節の見出しの下に示した対応するページの約束に従う。
+- **選択公理**：このページの議論の中では使わない（\ref{num:ex-fd-euler-bounded} で使うのはラックスの同値定理の安定性から収束への向きだけで、一様有界性原理は使わない）。
+:::
+
+## ポアソン方程式の 5 点差分 {#num:sec-efd-poisson}
+
+対応するページ：\ref{num:page-fd-poisson}
+
+::: problem ★ 基本：内部の格子点が少ない場合 {#num:ex-fd-poisson-small}
+$-\Delta u=1$（$\Omega=(0,1)^{2}$）、$u=0$（$\partial\Omega$）を 5 点差分で解く。$N=2$（内部の格子点は 1 個）のときの差分解 $U(\frac12,\frac12)$ を求め、\ref{num:fd-poisson-stability} の上界 $\frac18$ と比べよ。$N=4$ のとき、対称性を使って中心の値を求めよ。
+:::
+
+::: solution
+$N=2$ では $h=\frac12$ で、中心の隣接点はすべて境界の点なので $-\Delta_{h}U=\frac{4U}{h^{2}}=16U=1$、$U=\frac1{16}=0.0625$ である。これは上界 $\frac18$ 以下である。$N=4$ では、対称性（正方形の対称性で方程式は不変で、解は一意なので、解も対称）から内部の 9 点の値は、角の 4 点 $a$、辺の中点の 4 点 $b$、中心 $c$ の 3 つである。$h^{2}=\frac1{16}$ で、方程式は
+$$
+4a-2b=\tfrac1{16},\qquad4b-2a-c=\tfrac1{16},\qquad4c-4b=\tfrac1{16}
+$$
+である。第 1 式から $a=\frac b2+\frac1{64}$、第 3 式から $c=b+\frac1{64}$ で、第 2 式に代入すると $4b-b-\frac1{32}-b-\frac1{64}=\frac1{16}$、$2b=\frac7{64}$、$b=\frac7{128}$ である。よって $c=\frac9{128}=0.0703125$ である。厳密解の中心の値は約 $0.07367$（二重正弦級数を python で計算した）で、誤差は $N=2$ で約 $0.0112$、$N=4$ で約 $0.0034$ と、ほぼ $h^{2}$ に比例して小さくなる。
+:::
+
+::: problem ★★ 標準：離散グリーン関数の非負性 {#num:ex-fd-green-positive}
+\ref{num:fd-laplacian-eigen} の行列 $A_{h}$ について、逆行列 $A_{h}^{-1}$ の成分がすべて $0$ 以上であることを示せ。
+:::
+
+::: solution
+$F\ge0$（成分ごと）のとき $V\defeq A_{h}^{-1}F\ge0$ を示せば、$F$ を単位ベクトルにとって主張を得る。$V$ を境界で $0$ に延ばした格子関数は $-\Delta_{h}V=F\ge0$、すなわち $\Delta_{h}V\le0$ を満たす。\ref{num:fd-discrete-maximum} の最小値の形から $\min V=\min_{\partial\Omega_{h}}V=0$ なので、$V\ge0$ である。
+:::
+
+## 熱方程式の差分法 {#num:sec-efd-heat}
+
+対応するページ：\ref{num:page-fd-heat}
+
+::: problem ★ 基本：陽解法の値の範囲 {#num:ex-fd-heat-range}
+陽解法で $\lambda\le\frac12$ とする。初期値が $0\le U_{j}^{0}\le1$ を満たすなら、すべての $n$ で $0\le U_{j}^{n}\le1$ であることを示せ（境界の値は $0$）。
+:::
+
+::: solution
+$U_{j}^{n+1}=\lambda U_{j-1}^{n}+(1-2\lambda)U_{j}^{n}+\lambda U_{j+1}^{n}$ で、$\lambda\le\frac12$ から係数は $0$ 以上、和は $1$ である。境界の値 $0$ も $[0,1]$ に属するので、$U^{n}$ の値（境界を含む）がすべて $[0,1]$ にあれば、$U_{j}^{n+1}$ もその凸結合として $[0,1]$ にある。帰納法から主張を得る。
+:::
+
+::: problem ★★ 標準：陰解法の行列の非負性 {#num:ex-fd-implicit-positive}
+$\lambda>0$ について、$(I+\lambda A)^{-1}$ の成分がすべて $0$ 以上であることを示せ。これから、陰解法では初期値が $0$ 以上なら解も $0$ 以上であることを導け。
+:::
+
+::: solution
+$G\ge0$（成分ごと）について $V\defeq(I+\lambda A)^{-1}G$ とする。$V$ の最小値 $m$ が $V_{j}$ でとられるとし、$m<0$ と仮定する。$j$ 行の式は $(1+2\lambda)V_{j}-\lambda(V_{j-1}+V_{j+1})=G_{j}\ge0$ である（$V_{0}=V_{N}=0$）。$V_{j\pm1}\ge m$（境界では $0>m$）なので、左辺は $(1+2\lambda)m-2\lambda m=m<0$ 以下となり矛盾する。よって $V\ge0$ で、$G$ を単位ベクトルにとれば $(I+\lambda A)^{-1}$ の各列は $0$ 以上である。陰解法は $U^{n+1}=(I+\lambda A)^{-1}U^{n}$ なので、帰納法から $U^{n}\ge0$ である。
+:::
+
+## フォン・ノイマンの安定性解析 {#num:sec-efd-von-neumann}
+
+対応するページ：\ref{num:page-fd-von-neumann}
+
+::: problem ★ 基本：4 点の周期的な格子 {#num:ex-fd-periodic-four}
+$N=4$ の周期的な格子で、熱方程式の陽解法 $(CV)_{j}=\lambda V_{j-1}+(1-2\lambda)V_{j}+\lambda V_{j+1}$ を考える。\ref{num:fd-periodic-symbol} を使って $\norm{C^{n}}_{2}$ を求めよ。
+:::
+
+::: solution
+増幅率は $g(\theta)=1-2\lambda+2\lambda\cos\theta=1-4\lambda\sin^{2}\frac\theta2$ で、標本点 $\theta=\frac{2\pi q}4$（$q=0,1,2,3$）での値は $1$、$1-2\lambda$、$1-4\lambda$、$1-2\lambda$ である。よって $\norm{C^{n}}_{2}=\max(1,\abs{1-2\lambda},\abs{1-4\lambda})^{n}=\max(1,\abs{1-4\lambda})^{n}$ で（$\abs{1-2\lambda}\le\max(1,\abs{1-4\lambda})$）、$\lambda\le\frac12$ なら $1$、$\lambda>\frac12$ なら $(4\lambda-1)^{n}$ である。
+:::
+
+::: problem ★★ 標準：フォン・ノイマンの条件を弱められないこと {#num:ex-fd-von-neumann-sharp}
+スキーム $C(k)\defeq(1+\sqrt k)I$ を考える（増幅率は定数 $1+\sqrt k$）。$\max\abs g\le1+c\sqrt k$ を満たすが、安定でないことを示せ。
+:::
+
+::: solution
+$\abs g=1+\sqrt k$ なので $c=1$ で条件を満たす。$n\defeq\lfloor T/k\rfloor$ について、$\log(1+x)\ge\frac x2$（$0\le x\le1$）から
+$$
+\norm{C(k)^{n}}=(1+\sqrt k)^{n}=e^{n\log(1+\sqrt k)}\ge e^{n\sqrt k/2}
+$$
+で、$n\sqrt k\ge(\frac Tk-1)\sqrt k=\frac T{\sqrt k}-\sqrt k\to\infty$ なので、$k\to0$ で発散する。\ref{num:fd-von-neumann.3} のとおり、安定性には $1+O(k)$ が必要である。
+:::
+
+## ラックスの同値定理 {#num:sec-efd-lax}
+
+対応するページ：\ref{num:page-fd-lax-equivalence}
+
+::: problem ★★ 標準：有界な作用素の方程式とオイラー法 {#num:ex-fd-euler-bounded}
+$X$ をバナッハ空間、$A\in B(X)$ とし、$E(t)\defeq e^{tA}\defeq\sum_{m\ge0}\frac{t^{m}A^{m}}{m!}$（作用素ノルムで絶対収束する）とする。$C_{m}\defeq I+k_{m}A$ が \ref{num:fd-consistency-stability} の意味で整合的かつ安定であることを示し、収束することを導け。$E(t)$ が適切な線形初期値問題であること（$\norm{e^{tA}-e^{sA}}\to0$（$t\to s$））は認めてよい。
+:::
+
+::: solution
+整合性（$D=X$）：$e^{(t+k)A}=e^{kA}e^{tA}$（級数の積）なので、$\norm{(I+kA)e^{tA}u-e^{(t+k)A}u}\le\norm{I+kA-e^{kA}}\norm{e^{tA}}\norm u$ である。$\norm{e^{kA}-I-kA}\le\sum_{m\ge2}\frac{k^{m}\norm A^{m}}{m!}\le\frac{k^{2}\norm A^{2}}2e^{k\norm A}$、$\norm{e^{tA}}\le e^{T\norm A}$ なので、$\varepsilon_{m}(u)\le\frac{k_{m}\norm A^{2}}2e^{(T+k_{m})\norm A}\norm u\to0$ である。安定性：$\norm{(I+kA)^{n}}\le(1+k\norm A)^{n}\le e^{nk\norm A}\le e^{T\norm A}$ である。\ref{num:fd-lax-equivalence} の安定性から収束への向き（Step 1〜Step 3）から収束する。
+:::
+
+::: problem ★ 基本：整合的でない安定なスキーム {#num:ex-fd-inconsistent}
+熱方程式の $L^{2}(\R)$ での問題（\ref{num:fd-heat-l2-semigroup}）に対し、$C_{m}\defeq I$（何もしないスキーム）は安定だが収束しないことを示せ。ラックスの同値定理のどの仮定が満たされていないか。
+:::
+
+::: solution
+$\norm{C_{m}^{n}}=1$ なので安定である。$u_{0}\ne0$ と $t=T>0$ について、$C_{m}^{n}u_{0}=u_{0}$ で、$E(T)u_{0}$ のフーリエ変換は $e^{-4\pi^{2}\xi^{2}T}\hat u_{0}$ なので、$\norm{u_{0}-E(T)u_{0}}^{2}=\int(1-e^{-4\pi^{2}\xi^{2}T})^{2}\abs{\hat u_{0}}^{2}d\xi>0$ である（被積分関数は $\hat u_{0}\ne0$ の正の測度の集合の上で正）。よって収束しない。満たされていないのは整合性で、$\norm{u-E(k)u}/k$ は $\hat u$ の台が有界で $u\ne0$ なら $\int\bigl(\frac{1-e^{-4\pi^{2}\xi^{2}k}}k\bigr)^{2}\abs{\hat u}^{2}\to\int(4\pi^{2}\xi^{2})^{2}\abs{\hat u}^{2}>0$ に収束し、$0$ に近づかない。
+:::
+
+## 移流方程式の差分法と CFL 条件 {#num:sec-efd-advection}
+
+対応するページ：\ref{num:page-fd-advection}
+
+::: problem ★★ 標準：風上差分と二項分布 {#num:ex-fd-upwind-binomial}
+風上差分（$0<\nu<1$）を格子の上で、$U_{j}^{0}=1$（$j=0$）、$U_{j}^{0}=0$（$j\ne0$）から始める。$U_{j}^{n}=\binom nj\nu^{j}(1-\nu)^{n-j}$（$0\le j\le n$、ほかは $0$）を示し、$\sum_{j}U_{j}^{n}$、$\sum_{j}jhU_{j}^{n}$ と、平均のまわりの 2 次モーメント $\sum_{j}(jh-at)^{2}U_{j}^{n}$（$t\defeq nk$）を求めよ。2 次モーメントを、修正方程式（\tref{num:fd-modified-equation.1}）の粘性係数 $\beta$ の熱核の分散 $2\beta t$（$t=nk$）と比べよ。
+:::
+
+::: solution
+$U_{j}^{n+1}=(1-\nu)U_{j}^{n}+\nu U_{j-1}^{n}$ と $\binom{n+1}j=\binom nj+\binom n{j-1}$ から、帰納法で二項分布の式が成り立つ。二項分布の性質から、$\sum U_{j}^{n}=1$、$\sum jU_{j}^{n}=n\nu$、$\sum(j-n\nu)^{2}U_{j}^{n}=n\nu(1-\nu)$ である。$\nu h=ak$ なので、重心は $\sum jhU_{j}^{n}=n\nu h=nak=at$ で厳密解の移動量に一致し、平均のまわりの 2 次モーメントは $h^{2}n\nu(1-\nu)$ である。一方 $\beta=\frac{ah}2(1-\nu)$ について $2\beta t=ah(1-\nu)nk=h^{2}n\nu(1-\nu)$（$ak=\nu h$）で、二つは正確に一致する。風上差分は、点の質量を速さ $a$ で運びながら、粘性係数 $\beta$ の拡散と同じだけ広げる。
+:::
+
+::: problem ★ 基本：ビーム–ウォーミング法の CFL 条件 {#num:ex-fd-beam-warming}
+$a>0$ の移流方程式に、3 点 $x$、$x-h$、$x-2h$ の値を使うスキーム
+$$
+u^{n+1}(x)=u(x)-\frac\nu2\bigl(3u(x)-4u(x-h)+u(x-2h)\bigr)+\frac{\nu^{2}}2\bigl(u(x)-2u(x-h)+u(x-2h)\bigr)
+$$
+（ビーム–ウォーミング法）を使う。\ref{num:fd-cfl-condition} から、収束のために $\nu$ が満たすべき必要条件を求めよ。また、$\nu=2$ のときスキームが厳密な平行移動 $u^{n+1}(x)=u(x-2h)$ になることを確かめよ。
+:::
+
+::: solution
+使う点は $l=0,-1,-2$ なので $p=2$、$q=0$ で、CFL 条件は $0\le\nu\le2$ である。$\nu=2$ では、$u(x)$ の係数は $1-3+2=0$、$u(x-h)$ の係数は $4-4=0$、$u(x-2h)$ の係数は $-1+2=1$ なので、$u^{n+1}(x)=u(x-2h)$ で、$k=2h/a$ から $u^{n+1}=S_{-ak}u^{n}=E(k)u^{n}$ である。
+:::
+
+## 修正方程式と波動方程式の中心差分 {#num:sec-efd-wave}
+
+対応するページ：\ref{num:page-fd-wave}
+
+::: problem ★★ 標準：風上差分の打ち切り誤差 {#num:ex-fd-upwind-taylor}
+$u(x,t)=u_{0}(x-at)$、$u_{0}\in C^{3}$ で導関数が有界とする。風上差分の局所打ち切り誤差 $\tau\defeq\frac1k\bigl(u(x,t+k)-(1-\nu)u(x,t)-\nu u(x-h,t)\bigr)$ がテイラー展開で $\tau=-\frac{ah}2(1-\nu)u_{xx}+O(h^{2})$ となることを示し、これが修正方程式（\tref{num:fd-modified-equation.1}）の粘性係数とどう対応するかを説明せよ。
+:::
+
+::: solution
+$u_{t}=-au_{x}$、$u_{tt}=a^{2}u_{xx}$ である。$u(x,t+k)=u-aku_{x}+\frac{a^{2}k^{2}}2u_{xx}+O(k^{3})$、$u(x-h,t)=u-hu_{x}+\frac{h^{2}}2u_{xx}+O(h^{3})$ なので（剰余は \ref{calc:taylor-lagrange} で $u_{0}'''$ の有界性から評価できる）、
+$$
+k\tau=-aku_{x}+\frac{a^{2}k^{2}}2u_{xx}+\nu hu_{x}-\frac{\nu h^{2}}2u_{xx}+O(h^{3})=\frac{\nu h^{2}}2(\nu-1)u_{xx}+O(h^{3})
+$$
+である（$\nu h=ak$、$a^{2}k^{2}=\nu^{2}h^{2}$）。$k=\nu h/a$ で割ると $\tau=-\frac{ah}2(1-\nu)u_{xx}+O(h^{2})$ を得る。$\beta\defeq\frac{ah}2(1-\nu)$ とおくと、この式は「スキームの 1 歩の値 $(1-\nu)u+\nu u(\cdot-h)$ は、真の解の 1 歩後の値に $k\beta u_{xx}+O(kh^{2})$ を加えたものである」と読める。つまりスキームは各歩で、移流に加えて係数 $\beta$ の拡散 $k\beta u_{xx}$ を行っており、$\beta$ は \ref{num:fd-modified-equation.1} の粘性係数と一致する。
+:::
+
+::: problem ★★ 標準：μ > 1 で負になる離散エネルギー {#num:ex-fd-negative-energy}
+中心差分で $\mu>1$ とする。$w\defeq w^{(N-1)}$（\ref{num:fem1d-spectrum}）、$U^{1}\defeq w$、$U^{0}\defeq-w$ について、離散エネルギー $\mathcal E^{1/2}$ を計算し、$\mu\cos\frac{\pi h}2>1$ なら負になることを示せ。
+:::
+
+::: solution
+$U^{1}-U^{0}=2w$ なので第 1 項は $\frac4{k^{2}}\norm w_{2,h}^{2}$ である。$\sum_{j}DU^{1}_{j}DU^{0}_{j}=-\sum_{j}(Dw)_{j}^{2}$ で、\ref{num:fd-discrete-energy} の Step 2 から $\sum_{j}(Dw)_{j}^{2}=\sum_{j}(Aw)_{j}w_{j}=4\cos^{2}\frac{\pi h}2\sum_{j}w_{j}^{2}$ である（$Aw=4\cos^{2}\frac{\pi h}2w$）。よって
+$$
+\mathcal E^{1/2}=\frac4{k^{2}}\norm w_{2,h}^{2}-\frac{4c^{2}}{h^{2}}\cos^{2}\frac{\pi h}2\norm w_{2,h}^{2}=\frac{4\norm w_{2,h}^{2}}{k^{2}}\Bigl(1-\mu^{2}\cos^{2}\frac{\pi h}2\Bigr)
+$$
+で、$\mu\cos\frac{\pi h}2>1$ なら負である。エネルギーが負になりうると、保存則はもはやノルムを制御せず、\ref{num:fd-leapfrog-convergence.2} の不安定性が現れる。
+:::
+
+## 保存則の有限体積法 {#num:sec-efd-finite-volume}
+
+対応するページ：\ref{num:page-fd-finite-volume}
+
+::: problem ★ 基本：バーガース方程式のラックス–フリードリクス法 {#num:ex-fd-burgers-lf}
+$f(u)=\frac{u^{2}}2$ とし、初期値が $\abs{U_{j}^{0}}\le M$ を満たすとする。$rM\le1$ なら、ラックス–フリードリクスのスキームのすべての $U^{n}$ が $\abs{U_{j}^{n}}\le M$ を満たし、各歩が単調であることを示せ。
+:::
+
+::: solution
+$f$ は $[-M,M]$ で定数 $M$ のリプシッツ連続である（$\abs{f(v)-f(w)}=\frac12\abs{v+w}\abs{v-w}\le M\abs{v-w}$）。$rM\le1$ なので、\ref{num:fd-monotone-criteria.1} からスキームは $[-M,M]$ で単調で、ラックス–フリードリクスの流束は整合的でリプシッツ連続である。\ref{num:fd-monotone-implies-tvd.1} から $\abs{U_{j}^{n+1}}\le\sup_{i}\abs{U_{i}^{n}}\le M$ で、帰納法からすべての $n$ で同じ範囲にとどまり、各歩で単調性の仮定が使える。
+:::
+
+::: problem ★★ 標準：保存形でないスキームの誤った衝撃波 {#num:ex-fd-nonconservative}
+バーガース方程式 $u_{t}+(\frac{u^{2}}2)_{x}=0$ を、保存形でない風上差分 $U_{j}^{n+1}=U_{j}^{n}-rU_{j}^{n}(U_{j}^{n}-U_{j-1}^{n})$ で、初期値 $U_{j}^{0}=1$（$j\le0$）、$U_{j}^{0}=0$（$j\ge1$）から解く。すべての $n$ で $U^{n}=U^{0}$ となることを示し、極限 $u(t,x)=\mathbf 1_{\{x<0\}}$ が弱解でないことを、ランキン–ユゴニオ条件（\ref{pde:sl-rankine-hugoniot}）から説明せよ。保存形の風上差分 $U_{j}^{n+1}=U_{j}^{n}-\frac r2\bigl((U_{j}^{n})^{2}-(U_{j-1}^{n})^{2}\bigr)$ では 1 歩目の値はどうなるか。
+:::
+
+::: solution
+$j\le0$ では $U_{j}=U_{j-1}=1$ なので $U_{j}-U_{j-1}=0$、$j\ge1$ では $U_{j}=0$ なので $U_{j}(U_{j}-U_{j-1})=0$ である。よって $U^{1}=U^{0}$ で、帰納法から $U^{n}=U^{0}$ である。極限は静止した不連続 $\mathbf 1_{\{x<0\}}$ だが、左の値 $1$、右の値 $0$ の不連続の速さはランキン–ユゴニオ条件から $\frac{f(1)-f(0)}{1-0}=\frac12$ でなければならず、速さ $0$ の不連続は弱解でない。保存形の風上差分では $U_{1}^{1}=0-\frac r2(0-1)=\frac r2>0$ で、不連続が右に動き始める。\ref{num:fd-lax-wendroff-theorem} が保存形を仮定する理由がここにある。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

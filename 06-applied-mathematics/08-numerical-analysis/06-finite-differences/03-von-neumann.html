@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>フォン・ノイマンの安定性解析 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/06-finite-differences/03-von-neumann.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# フォン・ノイマンの安定性解析 {#num:page-fd-von-neumann keywords="von Neumann stability analysis, difference operators on L^2(R) as Fourier multipliers, translation becomes multiplication by e^{2 pi i a xi}, norm of a multiplier operator equals the supremum of a continuous symbol, amplification factor (symbol) g(theta) of an explicit or implicit two-level scheme, ||C^n|| = max |g|^n, von Neumann condition |g(theta, k)| <= 1 + C k is necessary and sufficient for L^2 stability of scalar two-level schemes, periodic grid functions and circulant matrices diagonalized by the discrete Fourier transform, theta-scheme symbol, forward-time centered-space scheme for advection is unstable for fixed k/h but stable for k proportional to h^2"}
+
+\ref{num:page-fd-heat} では、区間の上の θ 法の 2 乗平均での安定性を、行列の固有ベクトル（離散の正弦波）で調べた。このページでは、この考え方を一般化して、定数係数の差分スキームを**フーリエ変換で対角化する**方法（フォン・ノイマンの方法）を整える。差分スキームを実数直線の上の関数に作用する平行移動の一次結合とみると、フーリエ変換で掛け算作用素になり、その掛ける関数（増幅率）の大きさで $L^{2}$ での安定性が完全に決まる。周期的な格子では、同じことが離散フーリエ変換で正確に成り立つ。ここで定める枠組みは、次ページのラックスの同値定理と、その後の移流方程式・波動方程式の解析で使う。
+
+## 記法と定義の確認 {#num:sec-vn-notation}
+
+::: notation
+- この系列のこれ以降では、関数は複素数値とし、$L^{2}=L^{2}(\R)$ のノルムを $\norm\cdot$ と書く。フーリエ変換は $\hat u(\xi)=\int u(x)e^{-2\pi ix\xi}dx$（\ref{four:fourier-transform}）で、$L^{2}$ への延長 $\mathcal F$ はユニタリ作用素である（\ref{four:plancherel}）。
+- $a\in\R$ について、平行移動 $(S_{a}u)(x)\defeq u(x+a)$ とする。$S_{a}$ は $L^{2}$ の等長な全単射である。
+- 格子幅 $h>0$、時間刻み $k>0$ とする。格子比は、拡散型の方程式では $\lambda=k/h^{2}$、移流型の方程式では $r=k/h$ を使う。
+- $F_{N}$ と $\omega_{N}=e^{2\pi i/N}$ は \ref{num:dft} の約束に従い、その直交性 \ref{num:dft-inverse} を使う。
+- 体系は $\ZFC$。**選択公理**：このページでは使わない（プランシュレルの定理と有限次元の線形代数だけを使う）。
+:::
+
+## 平行移動とフーリエ乗数 {#num:sec-vn-multipliers}
+
+::: lemma 平行移動のフーリエ変換 {#num:fd-shift-fourier keywords="for u in L^2(R) and a in R, F(S_a u)(xi) = e^{2 pi i a xi} F u(xi) almost everywhere, where S_a u = u(. + a)" index="平行移動のフーリエ変換|へいこういどうのふーりえへんかん"}
+$u\in L^{2}$、$a\in\R$ について、ほとんどすべての $\xi$ で $\mathcal F(S_{a}u)(\xi)=e^{2\pi ia\xi}\,\mathcal Fu(\xi)$ である。
+:::
+
+::: proof
+$u\in L^{1}\cap L^{2}$ なら、$S_{a}u=\tau_{-a}u$（\ref{four:transform-basic} の記号）なので、\ref{four:transform-basic.2} から $\widehat{S_{a}u}(\xi)=e^{2\pi ia\xi}\hat u(\xi)$ である。一般の $u\in L^{2}$ では、$L^{1}\cap L^{2}$ の元 $u_{m}$ で $\norm{u_{m}-u}\to0$ となるものをとる（たとえば $u_{m}\defeq u\mathbf 1_{[-m,m]}$）。$S_{a}$ と $\mathcal F$ は等長で、$e^{2\pi ia\xi}$ を掛ける作用素も等長なので、
+$$
+\norm{\mathcal F(S_{a}u)-e^{2\pi ia\cdot}\mathcal Fu}\le\norm{\mathcal F(S_{a}(u-u_{m}))}+\norm{e^{2\pi ia\cdot}\mathcal F(u_{m}-u)}=2\norm{u-u_{m}}\to0
+$$
+となる（$u_{m}$ では差が $0$）。左辺は $m$ によらないので $0$ である。
+:::
+
+::: lemma 連続な乗数の作用素ノルム {#num:fd-multiplier-norm keywords="if g is bounded and continuous on R, the operator M_g u = F^{-1}(g F u) is bounded on L^2 with ||M_g|| = sup |g|" index="フーリエ乗数作用素|ふーりえじょうすうさようそ" refname="連続な乗数の作用素ノルム"}
+$g\colon\R\to\C$ を有界な連続関数とし、$M_{g}u\defeq\mathcal F^{-1}(g\cdot\mathcal Fu)$ とする。$M_{g}$ は $L^{2}$ 上の有界線形作用素で、$\norm{M_{g}}=\sup_{\R}\abs g$ である。
+:::
+
+::: intuition
+フーリエ変換をすると関数に $g$ を掛けるだけの作用素は、関数の長さを最大で $\sup\abs g$ 倍にし、$\abs g$ が最大に近い周波数だけをもつ関数で、その倍率にいくらでも近づく。
+:::
+
+::: proof
+**Step 1（上からの評価）.** $\mathcal F$ がユニタリなので $\norm{M_{g}u}=\norm{g\,\mathcal Fu}\le\sup\abs g\,\norm{\mathcal Fu}=\sup\abs g\,\norm u$ である。
+
+**Step 2（下からの評価）.** 【主張：任意の $\varepsilon>0$ について $\norm{M_{g}}\ge\sup\abs g-\varepsilon$。】 $\sup\abs g>\varepsilon$ の場合を考えればよい。$\abs{g(\xi_{0})}>\sup\abs g-\varepsilon$ となる $\xi_{0}$ をとると、$g$ の連続性から区間 $I\ni\xi_{0}$ で $I$ 上 $\abs g\ge\sup\abs g-\varepsilon$ となるものがある。$v\defeq\mathbf 1_{I}\in L^{2}$ とし、\ref{four:plancherel.2} から $\mathcal Fu=v$ となる $u\in L^{2}$ をとる。$\norm u=\norm v>0$ で、$\norm{M_{g}u}=\norm{gv}\ge(\sup\abs g-\varepsilon)\norm v$ である。
+
+::: hypcheck
+- **$g$ の連続性**：Step 2 で、$\abs g$ が上限に近い値をとる集合が正の測度をもつことに使った。一般の有界可測関数では、上限を本質的上限に替えれば同じ等式が成り立つ。
+- **$\mathcal F$ の全射性**：Step 2 で、フーリエ変換が指定した関数になる $u$ をとるのに使った。
+:::
+:::
+
+## 増幅率とフォン・ノイマンの条件 {#num:sec-vn-symbol}
+
+::: definition 定数係数の差分作用素と増幅率 {#num:fd-amplification-factor keywords="two-level scheme with constant coefficients: sum_l b_l u^{n+1}(x + l h) = sum_l c_l u^n(x + l h); amplification factor (symbol) g(theta) = (sum_l c_l e^{i l theta})/(sum_l b_l e^{i l theta}) when the denominator never vanishes; F(C u)(xi) = g(2 pi h xi) F u(xi); explicit scheme if only b_0 = 1 is nonzero" index="増幅率|ぞうふくりつ, 増幅因子|ぞうふくいんし, 2 層スキーム|2そうすきーむ" refname="定数係数の差分作用素と増幅率"}
+整数の有限集合の上の複素数 $b_{l}$、$c_{l}$ について、$P(\theta)\defeq\sum_{l}b_{l}e^{il\theta}$ がどの実数 $\theta$ でも $0$ にならないとする。
+1. $L^{2}$ 上の作用素 $B\defeq\sum_{l}b_{l}S_{lh}$、$D\defeq\sum_{l}c_{l}S_{lh}$ について、$B$ は可逆で（次の 3）、$C\defeq B^{-1}D$ を**定数係数の 2 層スキーム**という。すなわち $u^{n+1}=Cu^{n}$ は
+$$
+\sum_{l}b_{l}\,u^{n+1}(x+lh)=\sum_{l}c_{l}\,u^{n}(x+lh)
+$$
+で定まる。$B=I$（$b_{0}=1$、ほかの $b_{l}=0$）のとき**陽的**、そうでないとき**陰的**という。係数は格子比などのパラメーターと $k$ に依存してよい。
+2. $g(\theta)\defeq\dfrac{\sum_{l}c_{l}e^{il\theta}}{P(\theta)}$ をスキームの**増幅率**という。$g$ は周期 $2\pi$ の連続関数である。
+3. \ref{num:fd-shift-fourier} から $\mathcal F(Bu)(\xi)=P(2\pi h\xi)\mathcal Fu(\xi)$、$\mathcal F(Du)(\xi)=P_{c}(2\pi h\xi)\mathcal Fu(\xi)$（$P_{c}$ は分子）である。$1/P$ は有界な連続関数なので（周期的で $0$ にならない連続関数）、$B$ の逆は乗数 $1/P(2\pi h\cdot)$ の作用素で、$\mathcal F(Cu)(\xi)=g(2\pi h\xi)\,\mathcal Fu(\xi)$ である。
+:::
+
+::: intuition
+差分スキームは、関数を少しずつずらしたものの重みつき和である。フーリエ変換すると、ずらすことは波 $e^{2\pi ix\xi}$ に位相因子を掛けることになるので、スキームは周波数ごとに一定の複素数（増幅率）を掛ける操作になる。格子幅あたりの位相 $\theta=2\pi h\xi$ が、その波が格子の上でどれだけ細かく振動するかを表す。
+:::
+
+::: theorem フォン・ノイマンの条件 {#num:fd-von-neumann keywords="for a constant coefficient two-level scheme, ||C^n||_{L^2} = (max_theta |g(theta)|)^n; if |g(theta, k)| <= 1 + c k for all theta and small k then ||C^n|| <= e^{c T} for n k <= T; conversely if sup_{n k <= T} ||C^n|| <= K then max |g| <= 1 + c' k for small k; when g does not depend on k, stability holds iff max |g| <= 1" index="フォン・ノイマンの条件|ふぉんのいまんのじょうけん, フォン・ノイマンの安定性解析|ふぉんのいまんのあんていせいかいせき" refname="フォン・ノイマンの条件"}
+定数係数の 2 層スキーム $C=C(k)$ の増幅率を $g(\theta,k)$ とし、$G(k)\defeq\max_{\theta}\abs{g(\theta,k)}$ とする。
+1. すべての $n\ge0$ で $\norm{C(k)^{n}}=G(k)^{n}$ である。
+2. 定数 $c\ge0$ と $k_{0}>0$ があって $0<k\le k_{0}$ で $G(k)\le1+ck$ なら、$nk\le T$ のとき $\norm{C(k)^{n}}\le e^{cT}$ である。
+3. 逆に、$0<k\le k_{0}$、$nk\le T$ で $\norm{C(k)^{n}}\le K$ なら、$L\defeq\max(\log K,0)$、$c'\defeq\frac{2L}{T}e^{2L}$ として、$k\le\min(k_{0},T/2)$ で $G(k)\le1+c'k$ である。
+4. とくに $g$ が $k$ によらないなら、$\sup_{0<k\le k_{0},\,nk\le T}\norm{C(k)^{n}}<\infty$ と $\max_{\theta}\abs{g(\theta)}\le1$ は同値である。
+:::
+
+::: intuition
+フーリエ変換すると、スキームを $n$ 回使うことは各周波数に増幅率の $n$ 乗を掛けることになる。したがって $n$ 歩の後の最大の増幅は、増幅率の絶対値の最大の $n$ 乗に等しい。時間 $T$ までの歩数は $T/k$ なので、増幅率が $1+ck$ 程度までなら全体の増幅は $e^{cT}$ 程度にとどまり、それより大きいと歩数とともに際限なく増える。
+:::
+
+::: proof
+**Step 1（べきの乗数）.** 【主張：1。】 \ref{num:fd-amplification-factor.3} から、$C^{n}$ は乗数 $g(2\pi h\cdot)^{n}$ の作用素である。これは有界な連続関数で、$\xi$ が $\R$ を動くとき $2\pi h\xi$ も $\R$ を動くので、$\sup_{\xi}\abs{g(2\pi h\xi)}^{n}=G(k)^{n}$ である（周期的な連続関数なので最大値がとられる）。\ref{num:fd-multiplier-norm} から $\norm{C^{n}}=G(k)^{n}$ である。
+
+**Step 2（十分性）.** 【主張：2。】 Step 1 と $1+x\le e^{x}$ から $\norm{C^{n}}\le(1+ck)^{n}\le e^{cnk}\le e^{cT}$ である。
+
+**Step 3（必要性）.** 【主張：3。】 $n\defeq\lfloor T/k\rfloor$ とすると、$k\le\frac T2$ なので $n\ge\frac Tk-1\ge\frac T{2k}$ である。Step 1 から $G(k)^{n}\le K$、すなわち $G(k)\le K^{1/n}=e^{(\log K)/n}$ である。$K<1$ なら $G(k)\le1$ なので、いずれにしても $G(k)\le e^{L/n}\le e^{2Lk/T}$ である。$0\le x\le2L$ について $e^{x}\le1+xe^{x}\le1+xe^{2L}$（平均値の定理）なので、$x=\frac{2Lk}T\le2L$ に使えば主張を得る。
+
+**Step 4（$g$ が $k$ によらない場合）.** 【主張：4。】 $\max\abs g\le1$ なら Step 2 で $c=0$ である。逆に安定なら、Step 3 から任意の小さい $k$ で $\max\abs g\le1+c'k$ で、$k\to0$ とすれば $\max\abs g\le1$ である。
+
+::: hypcheck
+- **定数係数で全空間の問題であること**：Step 1 で、スキームがフーリエ変換で掛け算作用素になることに使った。係数が $x$ に依存するスキームや境界のある問題では、増幅率の条件は必要条件の目安にとどまる（凍結係数の議論）。
+- **未知関数がスカラーであること**：Step 1 で $C^{n}$ のノルムが増幅率の $n$ 乗の最大になることに使った。連立方程式では増幅率は行列になり、そのスペクトル半径が $1+ck$ 以下であることは必要条件だが一般には十分条件ではない（行列のべきのノルムはスペクトル半径のべきより大きくなりうる）。
+- **$L^{2}$ ノルム**：Step 1 でプランシュレルの定理を使った。最大値ノルムでの安定性は増幅率だけでは決まらない（\ref{num:fd-theta-max-stability} と \ref{num:fd-theta-l2-stability} の条件の違いを参照）。
+:::
+:::
+
+::: example θ 法の増幅率 {#num:fd-theta-symbol-example keywords="the theta-scheme for u_t = u_xx on R with lambda = k/h^2 has amplification factor (1 - 4(1 - theta) lambda sin^2(theta'/2))/(1 + 4 theta lambda sin^2(theta'/2)); stable in L^2(R) iff theta >= 1/2 or (1 - 2 theta) lambda <= 1/2" index="θ 法の増幅率|しーたほうのぞうふくりつ"}
+全空間の熱方程式に θ 法を使うと（記号の衝突を避けて θ 法のパラメーターを $\vartheta$ と書く）、$B=I-\vartheta\lambda(S_{h}-2I+S_{-h})$、$D=I+(1-\vartheta)\lambda(S_{h}-2I+S_{-h})$ である。$e^{i\theta}-2+e^{-i\theta}=-4\sin^{2}\frac\theta2$ なので、分母は $1+4\vartheta\lambda\sin^{2}\frac\theta2\ge1$ で $0$ にならず、増幅率は
+$$
+g(\theta)=\frac{1-4(1-\vartheta)\lambda\sin^{2}(\theta/2)}{1+4\vartheta\lambda\sin^{2}(\theta/2)}
+$$
+となる。\ref{num:fd-theta-l2-stability} の Step 3 と同じ計算で、$\max\abs g\le1$ は「$\vartheta\ge\frac12$、または $(1-2\vartheta)\lambda\le\frac12$」と同値である（$\sin^{2}\frac\theta2$ は $\theta=\pi$ で値 $1$ をとる）。区間の上の固有値 $g_{j}$ は、この増幅率を $\theta=j\pi h$ で標本化したものである。
+:::
+
+::: example 移流方程式の中心差分 {#num:fd-ftcs-example keywords="forward-time centered-space scheme for u_t + a u_x = 0: g(theta) = 1 - i nu sin theta with nu = a k/h, |g|^2 = 1 + nu^2 sin^2 theta; unstable for fixed nu != 0, but stable if k = lambda h^2 because |g| <= 1 + a^2 lambda k/2" index="前進時間・中心空間スキーム|ぜんしんじかんちゅうしんくうかんすきーむ"}
+移流方程式 $u_{t}+au_{x}=0$（$a\ne0$ は定数）を、時間に前進差分、空間に中心差分を使って
+$$
+u^{n+1}(x)=u^{n}(x)-\frac\nu2\bigl(u^{n}(x+h)-u^{n}(x-h)\bigr),\qquad\nu\defeq\frac{ak}h
+$$
+と離散化する。増幅率は $g(\theta)=1-\frac\nu2(e^{i\theta}-e^{-i\theta})=1-i\nu\sin\theta$ で、$\abs g^{2}=1+\nu^{2}\sin^{2}\theta$ である。
+1. $\nu=ak/h$ を $0$ でない定数に固定すると、$\max\abs g=\sqrt{1+\nu^{2}}>1$ が $k$ によらないので、\ref{num:fd-von-neumann.4} から不安定である。
+2. $k=\lambda h^{2}$（$\lambda$ は定数）とすると $\nu=a\lambda h$、$\nu^{2}=a^{2}\lambda k$ で、$\abs g\le\sqrt{1+a^{2}\lambda k}\le1+\frac{a^{2}\lambda}2k$ なので、\ref{num:fd-von-neumann.2} から安定である。
+
+ただし 2 は時間刻みを $h^{2}$ に比例させるので、移流方程式に対しては非効率である。移流方程式に適したスキームは後のページで扱う（\see{num:page-fd-advection}）。
+:::
+
+## 周期的な格子と離散フーリエ変換 {#num:sec-vn-periodic}
+
+::: proposition 周期的な格子での増幅率 {#num:fd-periodic-symbol keywords="on periodic grid functions V in C^N (h = 1/N), the explicit scheme (C V)_j = sum_l c_l V_{j+l} (indices mod N) is a circulant matrix diagonalized by the DFT: the vectors (omega_N^{jq})_j are eigenvectors with eigenvalues g(2 pi q/N), C is normal, and ||C^n||_2 = max_q |g(2 pi q/N)|^n <= (max |g|)^n" index="巡回行列|じゅんかいぎょうれつ, 周期境界条件|しゅうきょうかいじょうけん" refname="周期的な格子での増幅率"}
+$N\ge1$、$h=1/N$ とし、周期 $1$ の格子関数を $V=(V_{0},\dots,V_{N-1})\in\C^{N}$（添字は $N$ を法として読む）で表す。陽的なスキーム $(CV)_{j}\defeq\sum_{l}c_{l}V_{j+l}$ の増幅率を $g(\theta)=\sum_{l}c_{l}e^{il\theta}$ とする。
+1. $q=0,\dots,N-1$ について、$\phi^{(q)}\defeq(\omega_{N}^{jq})_{j=0}^{N-1}$ は $C\phi^{(q)}=g(2\pi q/N)\phi^{(q)}$ を満たす。
+2. $C$ は正規行列で、$\C^{N}$ の標準のノルムに関して $\norm{C^{n}}_{2}=\max_{q}\abs{g(2\pi q/N)}^{n}$ である。とくに $\norm{C^{n}}_{2}\le(\max_{\theta}\abs{g(\theta)})^{n}$ である。
+:::
+
+::: intuition
+周期的な格子の上では、離散の波 $(\omega_{N}^{jq})_{j}$ がスキームの固有ベクトルで、固有値は増幅率をその波の位相で標本化したものである。したがって $n$ 歩後の最大の増幅は、標本化した増幅率の絶対値の最大の $n$ 乗に等しい。
+:::
+
+::: proof
+**Step 1（固有ベクトル）.** $(C\phi^{(q)})_{j}=\sum_{l}c_{l}\omega_{N}^{(j+l)q}=\omega_{N}^{jq}\sum_{l}c_{l}e^{2\pi ilq/N}$ である。添字を $N$ を法として読んでも $\omega_{N}^{(j+l)q}$ は変わらない（$\omega_{N}^{N}=1$）。
+
+**Step 2（ユニタリな対角化）.** \ref{num:dft-inverse.1} から $\ang{\phi^{(q)},\phi^{(q')}}=\sum_{j}\omega_{N}^{j(q-q')}$ は $q\ne q'$ で $0$、$q=q'$ で $N$ なので、$\phi^{(q)}/\sqrt N$ は正規直交基底である。これを列とするユニタリ行列 $W$ について $C=W\operatorname{diag}(g(2\pi q/N))W^{\ast}$ で、$C$ は正規行列、$C^{n}=W\operatorname{diag}(g(2\pi q/N)^{n})W^{\ast}$ である。ユニタリ行列はノルムを保つので、$\norm{C^{n}}_{2}$ は対角行列のノルム $\max_{q}\abs{g(2\pi q/N)}^{n}$ に等しい。
+:::
+
+::: remark
+\ref{num:fd-periodic-symbol} では、標本点 $\frac{2\pi q}N$ は $N$ を大きくすると $[0,2\pi)$ の中で稠密になるので、$\sup_{N}\max_{q}\abs{g(2\pi q/N)}=\max_{\theta}\abs{g(\theta)}$ である（$g$ の連続性から）。したがって、周期的な格子の上のスキームが格子幅によらずに安定であることと、全空間のスキームが $L^{2}$ で安定であることは、どちらも増幅率の条件で同じように判定される。格子の上の関数 $(u(jh))_{j\in\Z}$ を考える場合も、\ref{num:fd-amplification-factor} の作用素は $x\in[0,h)$ ごとに格子 $x+h\Z$ の上の値だけを混ぜるので、同じ増幅率の議論が成り立つ。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{num:fd-von-neumann} は、スキームが打ち切り誤差の意味で方程式を近似しているかどうか（整合性）とは無関係で、増幅率という一つの関数の大きさだけで安定性を判定している。安定性と整合性が合わさって初めて収束が得られることは次ページで示す。係数の実数性も使っていない。
+
+**変形と一般化.** $d$ 次元では増幅率は $d$ 変数 $\theta=(\theta_{1},\dots,\theta_{d})$ の周期関数になり、同じ議論が成り立つ。たとえば 2 次元の熱方程式の陽解法では $g=1-4\lambda(\sin^{2}\frac{\theta_{1}}2+\sin^{2}\frac{\theta_{2}}2)$ で、安定性の条件は $\lambda\le\frac14$ である。3 層以上のスキーム（$u^{n+1}$ を $u^{n}$ と $u^{n-1}$ から作るもの）は、$(u^{n+1},u^{n})$ を一組の未知関数とみて 2 層の連立のスキームに書き直すと、増幅率は $2\times2$ 行列になる（波動方程式の中心差分で使う。\see{num:page-fd-wave}）。
+
+**高い視点から.** フォン・ノイマンの方法は、平行移動と可換な作用素は「周波数ごとの掛け算」であるという調和解析の原理の、もっとも素朴な使い方である。差分スキームが平行移動と可換なのは、係数が場所によらないからで、フーリエ変換はその対称性を対角化する座標を与える。安定性の問題は、無限次元の作用素のべきのノルムという難しい問題から、一つの周期関数の最大値という易しい問題に変わる。
+:::
+
+## 問題 {#num:sec-vn-problems}
+
+::: problem {#num:prob-vn-two-dim}
+2 次元の熱方程式 $u_{t}=u_{xx}+u_{yy}$ を、格子幅 $h$ の正方格子と陽解法 $u^{n+1}=u^{n}+\lambda\,h^{2}\Delta_{h}u^{n}$（$\Delta_{h}$ は 5 点差分）で解く。$L^{2}(\R^{2})$ での増幅率を求め、安定であるための必要十分条件が $\lambda\le\frac14$ であることを示せ（1 次元の議論を 2 変数にそのまま延ばしてよい）。
+:::
+
+::: solution
+$h^{2}\Delta_{h}=S_{he_{1}}+S_{-he_{1}}+S_{he_{2}}+S_{-he_{2}}-4I$ なので、増幅率は $g(\theta_{1},\theta_{2})=1+\lambda(2\cos\theta_{1}+2\cos\theta_{2}-4)=1-4\lambda\bigl(\sin^{2}\frac{\theta_{1}}2+\sin^{2}\frac{\theta_{2}}2\bigr)$ である。$\sigma\defeq\sin^{2}\frac{\theta_{1}}2+\sin^{2}\frac{\theta_{2}}2$ は $[0,2]$ のすべての値をとるので、$\max\abs g=\max(1,\abs{1-8\lambda})$ である。これが $1$ 以下であることは $8\lambda\le2$、すなわち $\lambda\le\frac14$ と同値で、$g$ は $k$ によらないから \ref{num:fd-von-neumann.4} の 2 次元版から主張を得る。
+:::
+
+::: problem {#num:prob-vn-implicit-advection}
+移流方程式に陰的な中心差分 $u^{n+1}(x)+\frac\nu2\bigl(u^{n+1}(x+h)-u^{n+1}(x-h)\bigr)=u^{n}(x)$ を使う。増幅率を求め、すべての $\nu$ で $\abs g\le1$ であることを示せ。
+:::
+
+::: solution
+$P(\theta)=1+\frac\nu2(e^{i\theta}-e^{-i\theta})=1+i\nu\sin\theta$ は $\abs{P}\ge1$ で $0$ にならず、分子は $1$ なので $g(\theta)=\frac1{1+i\nu\sin\theta}$ である。$\abs g^{2}=\frac1{1+\nu^{2}\sin^{2}\theta}\le1$ である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

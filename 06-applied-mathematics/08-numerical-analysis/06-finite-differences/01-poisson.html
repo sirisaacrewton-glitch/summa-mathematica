@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ポアソン方程式の 5 点差分 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/06-finite-differences/01-poisson.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ポアソン方程式の 5 点差分 {#num:page-fd-poisson keywords="five-point finite difference scheme for the Poisson equation -Delta u = f on the unit square, grid function, discrete Laplacian Delta_h, local truncation error |Delta_h u - Delta u| <= h^2/12 (max|u_xxxx| + max|u_yyyy|), discrete maximum principle, existence and uniqueness of the discrete solution, stability estimate with the comparison function ((x-1/2)^2 + (y-1/2)^2)/4, second order convergence max|u - U| <= h^2/96 (M_x + M_y), eigenvalues of the discrete Dirichlet Laplacian 4/h^2 (sin^2(j pi h/2) + sin^2(l pi h/2)), tensor product of sine vectors, condition number cot^2(pi h/2), spectral radius cos(pi h) of the Jacobi iteration"}
+
+偏微分方程式の差分法は、未知関数を格子点での値の組で置き換え、導関数を隣り合う格子点の値の差の商で置き換えて、連立 1 次方程式や漸化式を作る方法である。このページでは、もっとも基本的な例として、正方形の上のポアソン方程式を 5 点差分で離散化する。連続の場合の最大値原理（\ref{pde:weak-maximum-principle}）がそのまま離散の形で成り立つことを示し、それを「安定性」として使って、差分解が真の解に $h^{2}$ の速さで最大値ノルムで収束することを証明する。後半では、離散ラプラシアンの固有値と固有ベクトルを正確に求め、条件数とヤコビ法の収束の速さを読み取る。「局所的な誤差（打ち切り誤差）が小さく、離散の問題が安定なら、解は収束する」という構造は、この系列全体を通じて繰り返し現れる。
+
+## 記法と定義の確認 {#num:sec-pd-notation}
+
+::: notation
+- $\Omega\defeq(0,1)^{2}$ とする。$N\ge2$ を整数とし、$h\defeq1/N$ を**格子幅**とする。点 $x=(x_{1},x_{2})$ について $e_{1}=(1,0)$、$e_{2}=(0,1)$ とする。
+- 連続の問題は、ディリクレ条件つきのポアソン方程式 $-\Delta u=f$（$\Omega$ の中）、$u=g$（$\partial\Omega$ の上）である。古典解 $u\in C^{2}(\Omega)\cap C(\overline\Omega)$ の一意性は \ref{pde:dirichlet-uniqueness} にある。
+- 1 次元の 2 階差分行列のスペクトル（\ref{num:fem1d-spectrum}）と、反復法の収束の判定（\ref{num:stationary-convergence}）を使う。テイラーの定理は \ref{calc:taylor-lagrange} を使う。
+- 行列の 2 ノルムと条件数は \ref{num:condition-number} の約束に従う。
+- 体系は $\ZFC$。**選択公理**：このページでは使わない（有限個の格子点の上の有限の計算と、有限次元の線形代数だけを使う）。
+:::
+
+## 格子と 5 点差分 {#num:sec-pd-scheme}
+
+::: definition 格子関数と離散ラプラシアン {#num:fd-discrete-laplacian keywords="grid Omega_h = {(ih, jh): 1 <= i, j <= N-1}, boundary grid points, grid function, five-point discrete Laplacian Delta_h v(x) = (v(x+h e_1) + v(x-h e_1) + v(x+h e_2) + v(x-h e_2) - 4 v(x))/h^2, five-point scheme -Delta_h U = f on Omega_h, U = g on the boundary grid" index="格子関数|こうしかんすう, 離散ラプラシアン|りさんらぷらしあん, 5 点差分|5てんさぶん" refname="格子関数と離散ラプラシアン"}
+1. $\Omega_{h}\defeq\{(ih,jh):1\le i,j\le N-1\}$ を**内部の格子点**の集合、$\overline\Omega_{h}\defeq\{(ih,jh):0\le i,j\le N\}$ から四隅の 4 点を除いた集合を**格子**、$\partial\Omega_{h}\defeq\overline\Omega_{h}\setminus\Omega_{h}$ を**境界の格子点**の集合とする。$\overline\Omega_{h}$ 上の実数値関数を**格子関数**という。
+2. 格子関数 $v$ と $x\in\Omega_{h}$ について
+$$
+\Delta_{h}v(x)\defeq\frac{v(x+he_{1})+v(x-he_{1})+v(x+he_{2})+v(x-he_{2})-4v(x)}{h^{2}}
+$$
+と定め、$\Delta_{h}$ を **5 点差分**の**離散ラプラシアン**という。右辺に現れる 4 点 $x\pm he_{k}$ を $x$ の**隣接点**という。内部の格子点の隣接点は $\overline\Omega_{h}$ に属する（四隅はどの内部の点の隣接点でもない）。
+3. 与えられた $f\colon\Omega_{h}\to\R$、$g\colon\partial\Omega_{h}\to\R$ について、格子関数 $U$ に対する方程式
+$$
+-\Delta_{h}U(x)=f(x)\quad(x\in\Omega_{h}),\qquad U(x)=g(x)\quad(x\in\partial\Omega_{h})
+$$
+を **5 点差分スキーム**という。
+:::
+
+::: intuition
+ラプラシアンの各項 $\partial_{k}^{2}u$ を、左右（上下）の値の和から中央の値の 2 倍を引いて $h^{2}$ で割った「2 階差分」で置き換えたものが離散ラプラシアンである。中央の値は、隣の 4 点の平均とどれだけずれているかを測っている。
+:::
+
+::: lemma 5 点差分の打ち切り誤差 {#num:fd-poisson-truncation keywords="for u in C^4 of the closed square, |Delta_h u(x) - Delta u(x)| <= (h^2/12)(M_x + M_y) with M_x = max|d^4u/dx_1^4|, M_y = max|d^4u/dx_2^4|; Delta_h is exact on polynomials of degree at most 3" index="打ち切り誤差（5 点差分）|うちきりごさ5てんさぶん" refname="5 点差分の打ち切り誤差"}
+1. $u\in C^{4}(\overline\Omega)$ とし、$M_{1}\defeq\max_{\overline\Omega}\abs{\partial_{1}^{4}u}$、$M_{2}\defeq\max_{\overline\Omega}\abs{\partial_{2}^{4}u}$ とする。すべての $x\in\Omega_{h}$ で
+$$
+\abs{\Delta_{h}u(x)-\Delta u(x)}\le\frac{h^{2}}{12}(M_{1}+M_{2})
+$$
+である。
+2. $u$ が次数 $3$ 以下の多項式なら、$\Omega_{h}$ 上で $\Delta_{h}u=\Delta u$ である。
+:::
+
+::: intuition
+2 階差分の商は、テイラー展開の奇数次の項が左右で打ち消し合うので、2 階導関数を $h^{2}$ の誤差で近似する。誤差の大きさは 4 階導関数で決まり、3 次以下の多項式では誤差がない。
+:::
+
+::: proof
+**Step 1（1 方向の 2 階差分）.** 【主張：$\varphi\in C^{4}[-h,h]$ なら $\abs{\varphi(h)+\varphi(-h)-2\varphi(0)-h^{2}\varphi''(0)}\le\frac{h^{4}}{12}\max\abs{\varphi''''}$。】 \ref{calc:taylor-lagrange} を $n=3$ で $0$ のまわりに使うと、$\xi_{+}\in(0,h)$、$\xi_{-}\in(-h,0)$ で
+$$
+\varphi(\pm h)=\varphi(0)\pm h\varphi'(0)+\frac{h^{2}}2\varphi''(0)\pm\frac{h^{3}}6\varphi'''(0)+\frac{h^{4}}{24}\varphi''''(\xi_{\pm})
+$$
+となる。二つを足すと奇数次の項が消え、$\varphi(h)+\varphi(-h)-2\varphi(0)-h^{2}\varphi''(0)=\frac{h^{4}}{24}(\varphi''''(\xi_{+})+\varphi''''(\xi_{-}))$ である。
+
+**Step 2（合わせる）.** 【主張：1。】 $x\in\Omega_{h}$ と $k=1,2$ について $\varphi_{k}(t)\defeq u(x+te_{k})$（$\abs t\le h$）とおくと、線分 $x+te_{k}$ は $\overline\Omega$ に含まれ、$\varphi_{k}''''(t)=\partial_{k}^{4}u(x+te_{k})$、$\varphi_{k}''(0)=\partial_{k}^{2}u(x)$ である。$h^{2}\Delta_{h}u(x)=\sum_{k=1,2}(\varphi_{k}(h)+\varphi_{k}(-h)-2\varphi_{k}(0))$ なので、Step 1 から
+$$
+h^{2}\abs{\Delta_{h}u(x)-\Delta u(x)}\le\frac{h^{4}}{12}(M_{1}+M_{2})
+$$
+を得る。両辺を $h^{2}$ で割ればよい。
+
+**Step 3（多項式）.** 【主張：2。】 次数 $3$ 以下の多項式では $\partial_{k}^{4}u=0$ なので、Step 2 の右辺は $0$ である。
+
+::: hypcheck
+- **$u\in C^{4}(\overline\Omega)$**：Step 1 のテイラーの定理に使った。$u\in C^{2}(\overline\Omega)$ だけなら、同じ議論を $n=1$ で行い $\partial_{k}^{2}u$ の一様連続性を使うと、誤差は $0$ に収束するが速さはわからない。
+- **格子が一様であること**：Step 1 で $\pm h$ の項の $h^{3}$ の係数が打ち消し合うのに使った。左右の幅が違うと、打ち切り誤差は一般に $O(h)$ にしかならない。
+:::
+:::
+
+## 離散最大値原理と収束 {#num:sec-pd-maximum}
+
+::: theorem 離散最大値原理 {#num:fd-discrete-maximum keywords="discrete maximum principle: if Delta_h v >= 0 on Omega_h then max over the grid of v equals max over the boundary grid points; similarly for minima when Delta_h v <= 0" index="離散最大値原理|りさんさいだいちげんり" refname="離散最大値原理"}
+格子関数 $v$ がすべての $x\in\Omega_{h}$ で $\Delta_{h}v(x)\ge0$ を満たすなら、
+$$
+\max_{\overline\Omega_{h}}v=\max_{\partial\Omega_{h}}v
+$$
+である。$\Delta_{h}v\le0$ なら、最小値について同じことが成り立つ。
+:::
+
+::: intuition
+離散ラプラシアンが $0$ 以上ということは、各内部の点の値が隣の 4 点の平均以下ということである。平均以下の点が内部で最大になると、隣もすべて同じ最大値をとり、それが格子に沿って境界まで伝わる。したがって最大値は境界でとられる。連続の調和関数の最大値原理の、そのままの離散版である。
+:::
+
+::: proof
+**Step 1（内部の最大点の隣接点）.** 【主張：$M\defeq\max_{\overline\Omega_{h}}v$ が内部の点 $x$ でとられるなら、$x$ の隣接点 4 点でも $v=M$。】 $\Delta_{h}v(x)\ge0$ は $v(x)\le\frac14\sum_{\pm,k}v(x\pm he_{k})$ と同値である。右辺の 4 つの値はどれも $M$ 以下で、左辺は $M$ なので、4 つの値がすべて $M$ でなければ右辺は $M$ より小さくなり矛盾する。
+
+**Step 2（境界まで伝える）.** 【主張：$M=\max_{\partial\Omega_{h}}v$。】 $\max_{\partial\Omega_{h}}v\le M$ は明らかなので、$M$ が境界の点でとられることを示す。$M$ が境界の点でとられるなら終わり。そうでなければ $M$ はある内部の点 $x^{0}=(ih,jh)$ でとられる。$m=0,1,\dots,N-i$ について点 $x^{m}\defeq x^{0}+mhe_{1}$ を考える。$m<N-i$ の点は内部の点で、$x^{N-i}=(1,jh)$ は境界の点である。$m$ についての帰納法で $v(x^{m})=M$ を示す。$m=0$ では仮定である。$m<N-i$ で $v(x^{m})=M$ なら、$x^{m}$ は内部の最大点なので、Step 1 からその隣接点 $x^{m+1}$ でも $v=M$ である。よって境界の点 $x^{N-i}$ で $v=M$ となる。
+
+**Step 3（最小値）.** $\Delta_{h}v\le0$ なら $\Delta_{h}(-v)\ge0$ なので、Step 2 を $-v$ に使えばよい。
+
+::: hypcheck
+- **$\Delta_{h}v\ge0$ がすべての内部の点で成り立つこと**：Step 2 の帰納法で、通り道のすべての内部の点で Step 1 を使った。
+- **隣接点の重みが正で和が中央の重みに等しいこと**：Step 1 で「$v(x)$ は隣接点の値の重みつき平均以下」と読み替えるのに使った。重みが負の係数を含む差分（たとえば高次の 9 点差分の一部）では、この形の最大値原理は一般には成り立たない。
+- **格子が連結であること**：Step 2 で右方向に格子点をたどって境界に着けることに使った。
+:::
+:::
+
+::: corollary 5 点差分スキームの一意可解性 {#num:fd-poisson-unique keywords="the five-point scheme has exactly one solution for all data f, g: the linear system with (N-1)^2 unknowns has only the trivial solution for zero data by the discrete maximum principle" index="5 点差分スキームの可解性|5てんさぶんすきーむのかかいせい"}
+任意の $f\colon\Omega_{h}\to\R$、$g\colon\partial\Omega_{h}\to\R$ について、5 点差分スキームの解 $U$ はちょうど一つ存在する。
+:::
+
+::: proof
+境界の格子点での値は $g$ で決まっているので、未知数は内部の $(N-1)^{2}$ 個の値で、方程式も $(N-1)^{2}$ 本の線形方程式である。$f=0$、$g=0$ のときの解 $U$ は $\Delta_{h}U=0$ を満たすので、\ref{num:fd-discrete-maximum} から $\max U=\max_{\partial\Omega_{h}}U=0$ かつ $\min U=\min_{\partial\Omega_{h}}U=0$ で、$U=0$ である。係数行列は正方行列で核が $\{0\}$ なので可逆であり、任意の右辺に対して解がちょうど一つある。
+:::
+
+::: theorem 5 点差分の安定性評価 {#num:fd-poisson-stability keywords="for every grid function v, max |v| <= max over the boundary of |v| + (1/8) max over Omega_h of |Delta_h v|, proved with the comparison function phi(x) = |x - (1/2,1/2)|^2/4 which satisfies Delta_h phi = 1 and 0 <= phi <= 1/8" index="安定性評価（5 点差分）|あんていせいひょうか5てんさぶん, 比較関数|ひかくかんすう" refname="5 点差分の安定性評価"}
+すべての格子関数 $v$ について
+$$
+\max_{\overline\Omega_{h}}\abs v\le\max_{\partial\Omega_{h}}\abs v+\frac18\max_{\Omega_{h}}\abs{\Delta_{h}v}
+$$
+が成り立つ。とくに 5 点差分スキームの解は $\max\abs U\le\max\abs g+\frac18\max\abs f$ を満たす。
+:::
+
+::: intuition
+差分方程式の解の大きさは、境界の値の大きさと右辺の大きさで、格子幅によらない定数で押さえられる。格子を細かくしても解の大きさが暴れないこと、これが差分スキームの安定性である。
+:::
+
+::: proof
+**Step 1（比較関数）.** 【主張：$\varphi(x)\defeq\frac14\bigl((x_{1}-\frac12)^{2}+(x_{2}-\frac12)^{2}\bigr)$ は $\Omega_{h}$ 上で $\Delta_{h}\varphi=1$ を満たし、$\overline\Omega_{h}$ 上で $0\le\varphi\le\frac18$ である。】 $\varphi$ は次数 $2$ の多項式なので、\ref{num:fd-poisson-truncation.2} から $\Delta_{h}\varphi=\Delta\varphi=\frac14(2+2)=1$ である。$\overline\Omega$ の上で $\abs{x_{k}-\frac12}\le\frac12$ なので $0\le\varphi\le\frac14(\frac14+\frac14)=\frac18$ である。
+
+**Step 2（上からの評価）.** 【主張：$v\le\max_{\partial\Omega_{h}}\abs v+\frac T8$、ただし $T\defeq\max_{\Omega_{h}}\abs{\Delta_{h}v}$。】 $w\defeq v+T\varphi$ とおくと、$\Omega_{h}$ 上で $\Delta_{h}w=\Delta_{h}v+T\ge0$ である。\ref{num:fd-discrete-maximum} から、$\overline\Omega_{h}$ 上で
+$$
+v\le w\le\max_{\partial\Omega_{h}}w\le\max_{\partial\Omega_{h}}v+\frac T8
+$$
+となる（$\varphi\ge0$ と $\varphi\le\frac18$ を使った）。
+
+**Step 3（下からの評価）.** Step 2 を $-v$ に使うと $-v\le\max_{\partial\Omega_{h}}\abs v+\frac T8$ である。Step 2 と合わせて主張を得る。後半は $v=U$ とすれば $\Delta_{h}U=-f$、$U=g$（境界）から従う。
+
+::: hypcheck
+- **\ref{num:fd-discrete-maximum}**：Step 2 で $w$ に使った。
+- **領域が有界であること**：Step 1 で $\varphi$ の上界 $\frac18$ に使った。一般の有界な領域でも、領域を半径 $R$ の円板に含めれば定数 $\frac{R^{2}}4$ で同じ評価が成り立つ（格子と境界の扱いを適切に定めれば）。
+:::
+:::
+
+::: theorem 5 点差分の収束 {#num:fd-poisson-convergence keywords="if the solution u of -Delta u = f, u = g on the boundary is in C^4 of the closed square and U solves the five-point scheme, then max over Omega_h of |u - U| <= (h^2/96)(M_x + M_y): consistency plus stability implies second order convergence in the maximum norm" index="5 点差分の収束|5てんさぶんのしゅうそく" refname="5 点差分の収束"}
+ポアソン方程式の解 $u$ が $C^{4}(\overline\Omega)$ に属するとし、$U$ を同じ $f$（$\Omega_{h}$ に制限したもの）と $g$（$\partial\Omega_{h}$ に制限したもの）に対する 5 点差分スキームの解とする。$M_{k}\defeq\max_{\overline\Omega}\abs{\partial_{k}^{4}u}$ とすると
+$$
+\max_{\Omega_{h}}\abs{u-U}\le\frac{h^{2}}{96}(M_{1}+M_{2})
+$$
+である。
+:::
+
+::: intuition
+真の解を差分方程式に代入したときの残り（打ち切り誤差）は $h^{2}$ の大きさで、離散の問題は安定（右辺の大きさの $\frac18$ 倍しか解が大きくならない）なので、真の解と差分解の差も $h^{2}$ の大きさにとどまる。格子幅を半分にすれば誤差はおよそ $\frac14$ になる。
+:::
+
+::: proof
+**Step 1（誤差の方程式）.** 【主張：$e\defeq u-U$（$\overline\Omega_{h}$ 上）は $\partial\Omega_{h}$ で $0$ で、$\Omega_{h}$ で $\abs{\Delta_{h}e}\le\frac{h^{2}}{12}(M_{1}+M_{2})$。】 境界の点では $u=g=U$ である。内部の点では $-\Delta_{h}U=f=-\Delta u$ なので $\Delta_{h}e=\Delta_{h}u-\Delta u$ で、\ref{num:fd-poisson-truncation.1} から主張を得る。
+
+**Step 2（安定性を使う）.** \ref{num:fd-poisson-stability} を $v=e$ に使うと、$\max\abs e\le0+\frac18\cdot\frac{h^{2}}{12}(M_{1}+M_{2})$ である。
+
+::: hypcheck
+- **$u\in C^{4}(\overline\Omega)$**：Step 1 の打ち切り誤差の評価に使った。正方形の角の近くでは、$f$ と $g$ が両立条件を満たさないと $u$ は $C^{4}(\overline\Omega)$ に入らないことが多い。そのときも収束は起こるが、最大値ノルムでの速さは一般に $h^{2}$ より遅くなる（ここでは証明しない）。
+- **安定性（\ref{num:fd-poisson-stability}）**：Step 2 で、打ち切り誤差の大きさを誤差の大きさに移すのに使った。
+:::
+:::
+
+::: example 正弦関数の解 {#num:fd-poisson-sine-example keywords="for u = sin(pi x) sin(pi y), f = 2 pi^2 u, the discrete solution is exactly (2 pi^2/lambda_{11}) u on the grid and the maximal error is 2 pi^2/lambda_{11} - 1 = pi^2 h^2/12 + O(h^4)" index="5 点差分の数値例|5てんさぶんのすうちれい"}
+$u(x)=\sin(\pi x_{1})\sin(\pi x_{2})$、$f=2\pi^{2}u$、$g=0$ とする。後の \ref{num:fd-laplacian-eigen} から、$u$ を格子に制限したものは $-\Delta_{h}$ の固有ベクトルで固有値は $\lambda_{11}=\frac8{h^{2}}\sin^{2}\frac{\pi h}2$ なので、差分解は $U=\frac{2\pi^{2}}{\lambda_{11}}u$ である。誤差の最大値は $\frac{2\pi^{2}}{\lambda_{11}}-1=\frac{\pi^{2}h^{2}}{12}+O(h^{4})$ で、$N=8,16,32,64$ での誤差を $h^{2}$ で割った値は $0.8288$、$0.8241$、$0.8229$、$0.8226$ となり、$\frac{\pi^{2}}{12}\approx0.8225$ に近づく（python で連立 1 次方程式を直接解いて確かめた）。\ref{num:fd-poisson-convergence} の上界は $\frac{2\pi^{4}}{96}h^{2}\approx2.03h^{2}$ で、実際の誤差の約 2.5 倍である。
+:::
+
+## 離散ラプラシアンの固有値 {#num:sec-pd-eigen}
+
+::: theorem 離散ラプラシアンの固有値 {#num:fd-laplacian-eigen keywords="the matrix A_h of -Delta_h with zero Dirichlet data on the (N-1)^2 interior points is symmetric with orthogonal eigenvectors w^{(j,l)}(ih, mh) = sin(j pi i h) sin(l pi m h) and eigenvalues lambda_{jl} = (4/h^2)(sin^2(j pi h/2) + sin^2(l pi h/2)), 1 <= j, l <= N-1; lambda_min = (8/h^2) sin^2(pi h/2) in [8, 2 pi^2], kappa_2(A_h) = cot^2(pi h/2), ||A_h^{-1}||_2 <= 1/8" index="離散ラプラシアンの固有値|りさんらぷらしあんのこゆうち" refname="離散ラプラシアンの固有値"}
+内部の格子点の値の組 $V=(V_{i,m})_{1\le i,m\le N-1}\in\R^{(N-1)^{2}}$ に、境界で $0$ として延ばした格子関数の $-\Delta_{h}$ を対応させる行列を $A_{h}$ とする。
+1. $A_{h}$ は対称で、$1\le j,l\le N-1$ について $w^{(j,l)}_{i,m}\defeq\sin(j\pi ih)\sin(l\pi mh)$ は固有値
+$$
+\lambda_{jl}=\frac4{h^{2}}\Bigl(\sin^{2}\frac{j\pi h}2+\sin^{2}\frac{l\pi h}2\Bigr)
+$$
+の固有ベクトルである。$(N-1)^{2}$ 個のベクトル $w^{(j,l)}$ は互いに直交し、$\R^{(N-1)^{2}}$ の基底をなす。したがって $A_{h}$ の固有値は（重複をこめて）$\lambda_{jl}$ ですべてである。
+2. 最小固有値は $\lambda_{11}=\frac8{h^{2}}\sin^{2}\frac{\pi h}2$ で $8\le\lambda_{11}\le2\pi^{2}$、最大固有値は $\lambda_{N-1,N-1}=\frac8{h^{2}}\cos^{2}\frac{\pi h}2$ である。$A_{h}$ は正定値で、$\norm{A_{h}^{-1}}_{2}=\lambda_{11}^{-1}\le\frac18$、$\kappa_{2}(A_{h})=\cot^{2}\frac{\pi h}2$ である。
+3. 固定した $j,l$ について、$\lambda_{jl}\le\pi^{2}(j^{2}+l^{2})$ であり、$h\to0$ で $\lambda_{jl}\to\pi^{2}(j^{2}+l^{2})$ である。
+:::
+
+::: intuition
+正方形の上の離散ラプラシアンの固有ベクトルは、縦と横の正弦波の積を格子点で標本化したもので、固有値は 1 次元の固有値の和になる。いちばん滑らかな波の固有値は連続の場合の $2\pi^{2}$ に近く、いちばん細かい波の固有値は $8/h^{2}$ 程度で、その比（条件数）は $h^{-2}$ の速さで大きくなる。
+:::
+
+::: proof
+**Step 1（1 次元の固有ベクトル）.** 【主張：$T\defeq\frac1{h^{2}}\operatorname{tridiag}(-1,2,-1)$（$(N-1)$ 次）について、$w^{(j)}\defeq(\sin(j\pi ih))_{i=1}^{N-1}$ は固有値 $\mu_{j}\defeq\frac4{h^{2}}\sin^{2}\frac{j\pi h}2$ の固有ベクトルで、$w^{(1)},\dots,w^{(N-1)}$ は互いに直交する。】 \ref{num:fem1d-spectrum.1} の行列 $K=\frac1h\operatorname{tridiag}(-1,2,-1)$ について $T=\frac1hK$ なので、そこの固有値 $\frac4h\sin^{2}\frac{j\pi h}2$ を $h$ で割ればよい。$\mu_{j}$ は相異なり（\ref{num:fem1d-spectrum.1} の後半）、$T$ は対称なので、異なる固有値の固有ベクトルは直交する（$\mu_{j}\ang{w^{(j)},w^{(l)}}=\ang{Tw^{(j)},w^{(l)}}=\ang{w^{(j)},Tw^{(l)}}=\mu_{l}\ang{w^{(j)},w^{(l)}}$ から）。
+
+**Step 2（2 次元の固有ベクトル）.** 【主張：$A_{h}w^{(j,l)}=\lambda_{jl}w^{(j,l)}$。】 境界で $0$ に延ばした格子関数 $V$ について、離散ラプラシアンの定義から
+$$
+(A_{h}V)_{i,m}=\frac{2V_{i,m}-V_{i-1,m}-V_{i+1,m}}{h^{2}}+\frac{2V_{i,m}-V_{i,m-1}-V_{i,m+1}}{h^{2}}
+$$
+である（$V_{0,m}=V_{N,m}=V_{i,0}=V_{i,N}=0$）。$V=w^{(j,l)}$ では $V_{i,m}=w^{(j)}_{i}w^{(l)}_{m}$ で、$\sin(0)=\sin(j\pi)=0$ から延ばした値も同じ式で与えられる。第 1 項は $(Tw^{(j)})_{i}w^{(l)}_{m}=\mu_{j}V_{i,m}$、第 2 項は $w^{(j)}_{i}(Tw^{(l)})_{m}=\mu_{l}V_{i,m}$ で、和は $\lambda_{jl}V_{i,m}$ である。
+
+**Step 3（直交性と完全性）.** 【主張：$w^{(j,l)}$ は互いに直交する $0$ でないベクトルで、基底をなす。】 内積は $\ang{w^{(j,l)},w^{(j',l')}}=\sum_{i,m}w^{(j)}_{i}w^{(l)}_{m}w^{(j')}_{i}w^{(l')}_{m}=\ang{w^{(j)},w^{(j')}}\ang{w^{(l)},w^{(l')}}$ と分かれる。Step 1 から、$(j,l)\ne(j',l')$ ならどちらかの因子が $0$ である。$w^{(j)}_{1}=\sin(j\pi h)\ne0$ なので $w^{(j)}\ne0$ で、$\norm{w^{(j,l)}}^{2}=\norm{w^{(j)}}^{2}\norm{w^{(l)}}^{2}>0$ である。互いに直交する $0$ でない $(N-1)^{2}$ 個のベクトルは一次独立なので、$\R^{(N-1)^{2}}$ の基底をなす。$A_{h}$ の対称性は Step 2 の式から、$(i,m)$ 行の $(i',m')$ 列の成分が $(i',m')$ 行の $(i,m)$ 列の成分に等しいこと（どちらも、隣接していれば $-h^{-2}$、等しければ $4h^{-2}$、それ以外は $0$）からわかる。固有ベクトルの基底があるので、$A_{h}$ はこの基底で対角行列 $\operatorname{diag}(\lambda_{jl})$ に相似であり、固有値は重複をこめて $\lambda_{jl}$ ですべてである。
+
+**Step 4（最小・最大固有値と条件数）.** 【主張：2。】 $t\mapsto\sin^{2}t$ は $[0,\frac\pi2]$ で狭義増加で、$\frac{j\pi h}2\in(0,\frac\pi2)$ なので、最小は $j=l=1$、最大は $j=l=N-1$ でとられる。$\sin\frac{(N-1)\pi h}2=\sin(\frac\pi2-\frac{\pi h}2)=\cos\frac{\pi h}2$ である。$t\in[0,\frac\pi2]$ で $\frac{2t}\pi\le\sin t\le t$（$\sin$ の凹性）なので、$t=\frac{\pi h}2$ として $h^{2}\le\sin^{2}\frac{\pi h}2\le\frac{\pi^{2}h^{2}}4$、つまり $8\le\lambda_{11}\le2\pi^{2}$ である。固有値がすべて正の対称行列なので正定値で、2 ノルムは最大固有値、逆行列の 2 ノルムは最小固有値の逆数に等しく（対称行列の特異値は固有値の絶対値）、$\kappa_{2}(A_{h})=\frac{\cos^{2}(\pi h/2)}{\sin^{2}(\pi h/2)}$ である。
+
+**Step 5（連続の固有値との比較）.** 【主張：3。】 $\sin t\le t$ から $\lambda_{jl}\le\frac4{h^{2}}\bigl(\frac{j^{2}\pi^{2}h^{2}}4+\frac{l^{2}\pi^{2}h^{2}}4\bigr)=\pi^{2}(j^{2}+l^{2})$ である。$\frac{\sin t}t\to1$（$t\to0$）から、$\frac4{h^{2}}\sin^{2}\frac{j\pi h}2=j^{2}\pi^{2}\bigl(\frac{\sin(j\pi h/2)}{j\pi h/2}\bigr)^{2}\to j^{2}\pi^{2}$ である。
+
+::: hypcheck
+- **\ref{num:fem1d-spectrum}**：Step 1 で 1 次元の固有ベクトルと固有値に使った。
+- **ディリクレ条件（境界で $0$）**：Step 2 で、延ばした値が正弦の式で与えられることに使った。
+- **正方形で縦横の格子幅が等しいこと**：Step 2 で変数が分離することに使った。長方形で縦横の格子幅が違っても、同じ形で固有値は二つの 1 次元の固有値の和になる。一般の領域では変数は分離しない。
+:::
+:::
+
+::: corollary ヤコビ法の収束の速さ {#num:fd-jacobi-rate keywords="for the five-point matrix the Jacobi iteration matrix I - (h^2/4) A_h has eigenvalues (cos(j pi h) + cos(l pi h))/2 and spectral radius cos(pi h) = 1 - pi^2 h^2/2 + O(h^4); about (2/(pi^2 h^2)) log(1/eps) iterations reduce the error by eps" index="ヤコビ法の収束の速さ（5 点差分）|やこびほうのしゅうそくのはやさ5てんさぶん"}
+連立 1 次方程式 $A_{h}V=F$ のヤコビ法（\ref{num:splitting-methods}）の反復行列 $M_{J}\defeq I-\frac{h^{2}}4A_{h}$ の固有値は $\frac12(\cos(j\pi h)+\cos(l\pi h))$（$1\le j,l\le N-1$）で、スペクトル半径は $\rho(M_{J})=\cos(\pi h)<1$ である。したがってヤコビ法は任意の初期値から収束し、$M_{J}$ は対称なので、誤差の 2 ノルムは 1 回の反復で $\cos(\pi h)$ 倍以下になる。
+:::
+
+::: proof
+$A_{h}$ の対角成分はすべて $\frac4{h^{2}}$ なので、ヤコビ法の反復行列は $I-D^{-1}A_{h}=I-\frac{h^{2}}4A_{h}$ である。\ref{num:fd-laplacian-eigen.1} の固有ベクトル $w^{(j,l)}$ について、固有値は $1-\sin^{2}\frac{j\pi h}2-\sin^{2}\frac{l\pi h}2=\frac12(\cos(j\pi h)+\cos(l\pi h))$ である（$1-2\sin^{2}\frac t2=\cos t$）。$\cos$ は $[0,\pi]$ で狭義減少で $j\pi h,l\pi h\in(0,\pi)$ なので、絶対値の最大は $j=l=1$（値 $\cos\pi h$）と $j=l=N-1$（値 $-\cos\pi h$）でとられ、$\rho(M_{J})=\cos(\pi h)<1$ である。収束は \ref{num:stationary-convergence} から従う。$M_{J}$ は対称なので $\norm{M_{J}}_{2}=\rho(M_{J})$ で、誤差 $E_{k}$ は $E_{k+1}=M_{J}E_{k}$ を満たすから $\norm{E_{k+1}}_{2}\le\cos(\pi h)\norm{E_{k}}_{2}$ である。
+:::
+
+::: remark
+$\cos(\pi h)=1-\frac{\pi^{2}h^{2}}2+O(h^{4})$ なので、誤差を $\varepsilon$ 倍にするのに必要な反復回数は $\frac{\log(1/\varepsilon)}{-\log\cos\pi h}\approx\frac{2}{\pi^{2}h^{2}}\log\frac1\varepsilon$ 回である。格子幅を半分にすると反復回数はおよそ 4 倍になり、未知数も 4 倍になるので、ヤコビ法の計算量は未知数の個数の 2 乗程度になる。共役勾配法では、条件数 $\cot^{2}\frac{\pi h}2$ と \ref{num:cg-convergence} から反復回数は $O(h^{-1}\log\frac1\varepsilon)$ になる。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 収束の証明（\ref{num:fd-poisson-convergence}）で使ったのは、打ち切り誤差の評価と、最大値原理から導いた安定性評価だけで、固有値の計算は使っていない。逆に、固有値から $\norm{A_{h}^{-1}}_{2}\le\frac18$ を得れば、格子点での値の 2 乗平均（$h^{2}\sum\abs{e}^{2}$ の平方根）について同じ $O(h^{2})$ の収束が出る。二つの道具（最大値原理と固有値）は、それぞれ最大値ノルムと 2 乗平均ノルムでの安定性に対応している。正方形であることは固有値の計算でだけ本質的で、最大値原理と収束は、格子に沿って境界まで辿れる領域なら同じ形で成り立つ（境界が格子点を通らない領域では、境界の近くの差分を作り直す必要がある）。
+
+**変形と一般化.** 一般の 2 階の楕円型作用素 $-\sum a_{kl}\partial_{k}\partial_{l}u+\dots$ でも、差分の係数がすべて「中央が正、隣接点が $0$ 以下、行の和が $0$ 以上」になるように作れば（行列が M 行列になれば）離散最大値原理が成り立ち、同じ論法で収束が示せる。混合微分 $\partial_{1}\partial_{2}$ を含む作用素では、この符号条件を満たす差分を作るのが難しいことがある。高い精度が欲しいときは 9 点差分などが使われるが、最大値原理の成り立ち方は差分ごとに確かめる必要がある。
+
+**高い視点から.** 5 点差分は、ランダムウォークの言葉で読むことができる。$\Delta_{h}v=0$ は「各点の値が隣の 4 点の平均」ということで、これは格子上の単純ランダムウォークの調和関数の条件そのものである。ディリクレ問題の差分解は、格子点から出発したランダムウォークが初めて境界に着いた点での境界値の期待値に等しい。最大値原理は「平均は最大値を超えない」という当たり前の事実の積み重ねであり、連続の世界のブラウン運動による解の表示の、離散の影である。
+:::
+
+## 問題 {#num:sec-pd-problems}
+
+::: problem {#num:prob-pd-one-dimensional}
+区間 $(0,1)$ の上の $-u''=f$、$u(0)=u(1)=0$ を、$h=1/N$ の格子で $-\frac{U_{i+1}-2U_{i}+U_{i-1}}{h^{2}}=f(ih)$、$U_{0}=U_{N}=0$ と離散化する。このページの方法で、$u\in C^{4}[0,1]$ なら $\max_{i}\abs{u(ih)-U_{i}}\le\frac{h^{2}}{96}\max\abs{u''''}$ であることを示せ。
+:::
+
+::: solution
+1 次元の打ち切り誤差は、\ref{num:fd-poisson-truncation} の Step 1 から $\abs{\delta^{2}u(ih)-u''(ih)}\le\frac{h^{2}}{12}\max\abs{u''''}$ である（$\delta^{2}$ は 2 階差分の商）。最大値原理は \ref{num:fd-discrete-maximum} と同じ議論で、$\delta^{2}v\ge0$ なら $v$ の最大値は端でとられる。比較関数として $\varphi(x)\defeq\frac12(x-\frac12)^{2}$ をとると、$\delta^{2}\varphi=1$、$0\le\varphi\le\frac18$ なので、\ref{num:fd-poisson-stability} と同じ議論で $\max\abs v\le\max(\abs{v_{0}},\abs{v_{N}})+\frac18\max\abs{\delta^{2}v}$ である。誤差 $e_{i}=u(ih)-U_{i}$ は端で $0$、$\abs{\delta^{2}e}\le\frac{h^{2}}{12}\max\abs{u''''}$ なので、$\max\abs e\le\frac{h^{2}}{96}\max\abs{u''''}$ である。
+:::
+
+::: problem {#num:prob-pd-eigen-count}
+$N=4$ のとき、$A_{h}$ の相異なる固有値の個数と、各固有値の重複度を求めよ。
+:::
+
+::: solution
+$h=\frac14$ で、$s_{j}\defeq\sin^{2}\frac{j\pi}8$（$j=1,2,3$）は相異なり、$\lambda_{jl}=64(s_{j}+s_{l})$ である。$s_{1}+s_{3}=\sin^{2}\frac\pi8+\cos^{2}\frac\pi8=1=2s_{2}$（$s_{2}=\frac12$）なので、$\lambda_{13}=\lambda_{31}=\lambda_{22}=64$ である。ほかの和 $2s_{1}$、$s_{1}+s_{2}$、$s_{2}+s_{3}$、$2s_{3}$ は互いに異なり $1$ とも異なる（$s_{1}<s_{2}<s_{3}$ から $2s_{1}<s_{1}+s_{2}<1<s_{2}+s_{3}<2s_{3}$）。よって相異なる固有値は 5 個で、$64(2s_{1})$ と $64(2s_{3})$ が重複度 1、$64(s_{1}+s_{2})$ と $64(s_{2}+s_{3})$ が重複度 2、$64$ が重複度 3 である（合計 $1+1+2+2+3=9=(N-1)^{2}$）。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
