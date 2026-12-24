@@ -10223,3 +10223,54 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/08-probability/01-foundations/01-random-variables.html ― 2026-12-24 ― 主張 10 件を追加
 - 04-analysis/08-probability/01-foundations/03-law-of-large-numbers.html ― 2026-12-24 ― 主張 10 件を追加
 - 04-analysis/08-probability/01-foundations/04-convergence.html ― 2026-12-24 ― 主張 5 件を追加（「（⇒）Step 1」を含む）
+- 04-analysis/08-probability/01-foundations/05-central-limit-theorem.html ― 2026-12-24 ― 主張 8 件を追加
+- 04-analysis/08-probability/02-martingales/01-conditional-expectation.html ― 2026-12-24 ― 主張 7 件を追加
+- 04-analysis/08-probability/02-martingales/03-convergence-theorems.html ― 2026-12-24 ― 主張 12 件を追加
+- 04-analysis/08-probability/03-processes/01-markov-chains.html ― 2026-12-24 ― 主張 11 件を追加
+- 04-analysis/08-probability/03-processes/02-kolmogorov-extension.html ― 2026-12-24 ― 主張 5 件を追加
+- 04-analysis/08-probability/03-processes/03-brownian-motion.html ― 2026-12-24 ― 主張 8 件を追加
+- 04-analysis/08-probability/03-processes/04-strong-markov.html ― 2026-12-24 ― 主張 8 件を追加
+- 04-analysis/08-probability/11-queueing-theory/03-birth-death-queues.html ― 2026-12-24 ― 主張 9 件を追加
+- 05-geometry-topology/01-general-topology/07-uniform-spaces/01-uniform-spaces.html ― 2026-12-24 ― 主張 4 件を追加
+- 05-geometry-topology/01-general-topology/07-uniform-spaces/03-uniform-completeness.html ― 2026-12-24 ― 主張 11 件を追加
+- 05-geometry-topology/01-general-topology/08-counterexamples/01-niemytzki-plane.html ― 2026-12-24 ― 主張 10 件を追加
+- 05-geometry-topology/01-general-topology/08-counterexamples/02-sorgenfrey.html ― 2026-12-24 ― 主張 7 件を追加（うち 2 件は書き直した Step 2・3 に付けた）。直した点：リンデレーフ性の証明の Step 2 が、R\V のすべての点に被覆の元を先に選んでいた（可算性を示す前で、非可算個の選択になりうる）。b_x を sup で一意に定めて可算性を先に示し、Step 3 で可算個の点に被覆の元を選ぶ（可算選択公理。ページの公理の記述どおり）順に直した
+- 05-geometry-topology/01-general-topology/08-counterexamples/03-tychonoff-plank.html ― 2026-12-24 ― 主張 3 件を追加。直した点：Step 3 の「sup α_n < ω_1」に、可算選択公理を使うことを本文にも明記した（ページの公理の記述にはあったが、Step の本文になかった）
+- 05-geometry-topology/02-algebraic-topology/01-homotopy/01-fundamental-group.html ― 2026-12-24 ― 主張 45 件を追加
+- 05-geometry-topology/02-algebraic-topology/01-homotopy/02-covering-spaces.html ― 2026-12-24 ― 主張 34 件を追加。直した点：持ち上げの基準の Step 2 は各 y に道 α を選んでいた（ページは「選択公理を使わない」と書いている）。値が α によらないので、選ばずに一意に定まると本文に明記した
+- 05-geometry-topology/02-algebraic-topology/01-homotopy/03-van-kampen.html ― 2026-12-24 ― 主張 26 件を追加
+- 05-geometry-topology/02-algebraic-topology/01-homotopy/04-homotopy-groups.html ― 2026-12-24 ― 主張 23 件を追加
+- 05-geometry-topology/02-algebraic-topology/01-homotopy/05-fibrations.html ― 2026-12-24 ― 主張 8 件を追加
+- 05-geometry-topology/02-algebraic-topology/01-homotopy/06-hurewicz-whitehead.html ― 2026-12-24 ― 主張 30 件を追加
+- 05-geometry-topology/02-algebraic-topology/02-homology/02-singular.html ― 2026-12-24 ― 主張 6 件を追加
+- 05-geometry-topology/02-algebraic-topology/02-homology/14-kunneth.html ― 2026-12-24 ― 主張 23 件を追加
+- 05-geometry-topology/02-algebraic-topology/03-cohomology/02-cup-product.html ― 2026-12-24 ― 主張 7 件を追加
+- 05-geometry-topology/02-algebraic-topology/03-cohomology/03-cech-comparison.html ― 2026-12-24 ― 主張 11 件を追加
+- 05-geometry-topology/02-algebraic-topology/03-cohomology/04-counterexamples.html ― 2026-12-24 ― 主張 13 件を追加
+- 05-geometry-topology/02-algebraic-topology/03-cohomology/06-poincare-duality.html ― 2026-12-24 ― 主張 17 件を追加
+- 05-geometry-topology/02-algebraic-topology/04-spectral-sequences/05-pi4-s3.html ― 2026-12-24 ― 主張 10 件を追加
+- 05-geometry-topology/02-algebraic-topology/06-cohomology-operations/01-eilenberg-maclane.html ― 2026-12-24 ― 主張 16 件を追加（\ref{at:em-kill-homotopy} の仮定を m≥1 から m≥0 に修正：存在定理の n=1 の場合に m=n-1=0 で使っており、証明は m≥0 で通る）
+- 05-geometry-topology/02-algebraic-topology/06-cohomology-operations/02-obstruction-theory.html ― 2026-12-24 ― 主張 16 件を追加
+- 05-geometry-topology/02-algebraic-topology/06-cohomology-operations/03-representability.html ― 2026-12-24 ― 主張 10 件を追加
+- 05-geometry-topology/03-algebraic-geometry/01-varieties/01-affine-sets.html ― 2026-12-24 ― 主張 17 件を追加
+- 05-geometry-topology/03-algebraic-geometry/01-varieties/02-affine-varieties.html ― 2026-12-24 ― 主張 13 件を追加（定理「主開集合上の正則関数」Step 2 の本文中にあった【主張】を見出しの直後へ移した）
+- 05-geometry-topology/03-algebraic-geometry/01-varieties/03-projective-varieties.html ― 2026-12-24 ― 主張 11 件を追加
+- 05-geometry-topology/03-algebraic-geometry/01-varieties/04-dimension.html ― 2026-12-24 ― 主張 14 件を追加
+- 05-geometry-topology/03-algebraic-geometry/01-varieties/05-rational-maps.html ― 2026-12-24 ― 主張 10 件を追加
+- 05-geometry-topology/03-algebraic-geometry/01-varieties/06-nonsingular.html ― 2026-12-24 ― 主張 5 件を追加
+- 05-geometry-topology/03-algebraic-geometry/01-varieties/07-curves.html ― 2026-12-24 ― 主張 13 件を追加
+- 05-geometry-topology/03-algebraic-geometry/05-grassmannians-proj/05-grassmannian-functor.html ― 2026-12-24 ― 主張 8 件を追加
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/08-classification-surfaces.html ― 2026-12-24 ― 主張 9 件を追加
+- 05-geometry-topology/04-manifolds/04-de-rham/01-de-rham-theorem.html ― 2026-12-24 ― 主張 10 件を追加
+- 05-geometry-topology/04-manifolds/04-de-rham/02-smooth-singular.html ― 2026-12-24 ― 主張 15 件を追加（系「滑らかな特異ホモロジーと特異ホモロジー」Step 2 の本文中の【主張】は地の文に直し、見出しの直後に Step 全体の主張を置いた）
+- 05-geometry-topology/04-manifolds/04-de-rham/03-integration.html ― 2026-12-24 ― 主張 9 件を追加
+- 05-geometry-topology/04-manifolds/04-de-rham/05-products.html ― 2026-12-24 ― 主張 10 件を追加
+- 05-geometry-topology/05-differential-geometry/03-riemannian/06-hodge.html ― 2026-12-24 ― 主張 3 件を追加
+- 05-geometry-topology/05-differential-geometry/03-riemannian/07-convex-neighborhoods.html ― 2026-12-24 ― 主張 11 件を追加（Step 本文中にあった【主張】4 件は地の文に直し、見出しの直後に Step 全体の主張を置いた）
+- 05-geometry-topology/05-differential-geometry/04-symplectic/03-darboux.html ― 2026-12-24 ― 主張 9 件を追加
+- 05-geometry-topology/05-differential-geometry/07-symmetric-spaces/06-duality.html ― 2026-12-24 ― 主張 12 件を追加
+- 05-geometry-topology/06-lie-groups/02-lie-groups/05-homogeneous-spaces.html ― 2026-12-24 ― 主張 10 件を追加（lie:coset-manifold の Step 1 は準備文の後に既存の主張があるので追加せず）
+- 07-combinatorics/01-enumerative-combinatorics/03-symmetric-functions/02-hall-inner-product.html ― 2026-12-24 ― 主張 14 件を追加。comb:cauchy-kernel の Step 2 の既存の主張「nm 個の変数 w_{ij} に代入する」（命題でない）を「[t^{k}]Ω = Σ z_λ^{-1} p_λ(x)p_λ(y)」に差し替え
+- 07-combinatorics/01-enumerative-combinatorics/03-symmetric-functions/04-jacobi-trudi.html ― 2026-12-24 ― 主張 15 件を追加。comb:lattice-paths-h の (2)(3) の前提の不足を補った（(2) の r_P(y)=l_P(y+1) は P が高さ y+1 に達するとき、(3) は P, P' がどちらも高さ n で終わるとき）
+- 07-combinatorics/01-enumerative-combinatorics/03-symmetric-functions/05-rsk.html ― 2026-12-24 ― 主張 17 件を追加
+- 07-combinatorics/01-enumerative-combinatorics/03-symmetric-functions/07-frobenius.html ― 2026-12-24 ― 主張 13 件を追加
