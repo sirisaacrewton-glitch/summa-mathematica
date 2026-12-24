@@ -1697,7 +1697,7 @@
 | OQ15 | 07-infinite-loop | 事実 (P)：実現と有限積の交換（$\mathbf{CGHaus}$）。分類空間の基本性質 1・2・3・4 が依存（命題の文の中で「認める」と明示） | C | 残（命題の仮定として明示済み。証明するなら別ページ） |
 | OQ16 | 07-infinite-loop | 注意 1：対称モノイダル圏の分類空間は $E_{\infty}$ 空間 | C | 残 |
 | OQ17 | 07-infinite-loop | 注意 2：群完備化定理（McDuff–Segal 1976） | C | 残 |
-| OQ18 | 07-infinite-loop | 注意 3・5：セガールの定理（1974）、キレンの代数的 $K$ 理論、$K_{1}(R)=GL(R)^{\mathrm{ab}}$ | C | 残 |
+| OQ18 | 07-infinite-loop | 注意 3・5：セガールの定理（1974）、キレンの代数的 $K$ 理論、$K_{1}(R)=GL(R)^{\mathrm{ab}}$ | C |一部（2026-12-24：$K_{1}=GL^{ab}$ は ha:kt-k1, ha:kt-whitehead-lemma。セガール・キレンは残る） |
 | OQ19 | 07-infinite-loop | 注意 4：バラット–プリディ–キレンの定理 | C | 残 |
 | OQ20 | 07-infinite-loop | hypcheck：組紐モノイダル圏からは一般に 2 重ループ空間までしか得られない | C | 残 |
 | OQ21 | 07-infinite-loop | 補足：有限表示の可換モノイドの群完備化は同じ表示のアーベル群 | B | 済（2026-12-05。普遍性による理由を書いた） |
