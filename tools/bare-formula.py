@@ -29,7 +29,7 @@ def bare_sentences(src):
     out = []
     for blk in BLOCK.finditer(src):
         for sent in re.split(r'(?<=。)', blk.group(0)):
-            t = MATH.sub('§', LEAD.sub('', sent))
+            t = LEAD.sub('', MATH.sub('§', sent))
             if '§' in t and len(JUNK.sub('', REFS.sub('', t))) <= 1:
                 out.append(' '.join(sent.split()))
     return out
