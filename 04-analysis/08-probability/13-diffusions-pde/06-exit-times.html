@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>出る時刻とポアソン方程式 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="04-analysis/08-probability/13-diffusions-pde/06-exit-times.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 出る時刻とポアソン方程式 {#prb:page-exit-times keywords="exit time of Brownian motion from a bounded open set, expected exit time from a ball E tau = (R^2 - |x - a|^2)/n, stochastic representation of solutions of the Poisson equation u(x) = E[u(x + B_tau) + int_0^tau g(x + B_s) ds] for Delta u / 2 = -g, uniqueness for the Dirichlet problem, one-dimensional diffusions: scale function, exit probabilities P(X_tau = b) = (s(x) - s(a))/(s(b) - s(a)), finiteness of expected exit times, gambler's ruin, hitting probabilities of spheres for n-dimensional Brownian motion, polarity of points, recurrence in dimension 2 and transience in dimension >= 3"}
+
+ブラウン運動が有界な領域 $D$ から出るまでの時間 $\tau$ と、出た場所 $x+B_{\tau}$ は、ラプラス作用素と深く結びついている。$\frac12\Delta u=-g$ をみたす関数 $u$ について、伊藤の公式から $u(x+B_{t})+\int_{0}^{t}g(x+B_{s})ds$ は（$D$ の中にいる間）マルチンゲールになり、出る時刻で止めると
+$$
+u(x)=E\Bigl[u(x+B_{\tau})+\int_{0}^{\tau}g(x+B_{s})\,ds\Bigr]
+$$
+を得る。このページでは、この表現を証明し、出る時刻の期待値の計算、1 次元の拡散過程の**尺度関数**による出口の分布、さらに多次元のブラウン運動が点に当たらないこと、2 次元で**再帰的**、3 次元以上で**非再帰的**であることを導く。
+
+## 記法と定義の確認 {#prb:sec-et-notation}
+
+::: notation
+- $n\ge1$、$B$ は $n$ 次元 $(\mathcal{F}_{t})$ ブラウン運動（\ref{prb:multidim-brownian}）。強マルコフ性は \ref{prb:multidim-strong-markov}、代入の補題は \ref{prb:freezing-lemma}、道の空間 $(C^{n},\mathcal{C}^{n})$ は \ref{prb:page-multidim-brownian} の記法の節の通り。
+- **出る時刻**：開集合 $D\subseteq\mathbb{R}^{n}$ と $x\in\mathbb{R}^{n}$ について $\tau_{D}\defeq\inf\{t\ge0:x+B_{t}\notin D\}$ とおく（$x$ は文脈で示す）。$\operatorname{dist}(x+B_{t},D^{c})$ は連続な適合過程で、$\tau_{D}$ はその閉集合 $\{0\}$ への到達時刻なので停止時刻である（\ref{prb:stopping-time-properties.1}、$D^{c}=\emptyset$ なら $\tau_{D}=\infty$）。$x\in D$ で $\tau_{D}<\infty$ なら、道の連続性から $x+B_{\tau_{D}}\in\partial D$ で、$t<\tau_{D}$ では $x+B_{t}\in D$。閉集合 $F$ への到達時刻 $\inf\{t:x+B_{t}\in F\}$ も同様に停止時刻である。
+- $\{\tau<\infty\}$ の上で $B_{\tau}=\lim_{N}B_{\tau\wedge N}$ であり、$B_{\tau\wedge N}$ は $\mathcal{F}_{\tau\wedge N}\subseteq\mathcal{F}_{\tau}$ 可測（\ref{prb:stopping-time-properties.3}・\ref{prb:stopping-time-properties.2}）なので、$P(\tau<\infty)=1$ なら $B_{\tau}$ は $\mathcal{F}_{\tau}$ 可測である。
+- ブラウン運動についての伊藤の公式は \ref{prb:multidim-ito-brownian}、とくに出る時刻までのマルチンゲールは \ref{prb:multidim-ito-brownian.3}。1 次元の拡散過程 $X^{x}$、生成作用素 $\mathcal{L}$ は \ref{prb:page-sde-markov}・\ref{prb:diffusion-generator}、\ref{prb:dynkin-formula} も使う。基本解とその性質は \ref{pde:gf-fundamental-properties}。
+- 体系は $\ZFC$。
+- **選択公理**：このページの議論の中では使わない（領域の近似 $D_{k}$ や半径の列は具体的に定める）。ただし、ブラウン運動の存在とルベーグ積分はルベーグ測度・積測度の構成を通じて、伊藤積分・確率微分方程式の解の構成は代表の選択を通じて可算選択公理に依存するので、このページの結果は引用を通じてそれらにも依存する。
+:::
+
+## 出る時刻の期待値とポアソン方程式 {#prb:sec-et-poisson}
+
+::: proposition 球から出る時刻の期待値 {#prb:exit-time-ball-mean keywords="expected exit time of n-dimensional Brownian motion from a ball: E tau = (R^2 - |x - a|^2)/n; exit times from bounded open sets have finite mean" index="出る時刻の期待値（球）|でるじこくのきたいちきゅう" refname="球から出る時刻の期待値"}
+1. $a\in\mathbb{R}^{n}$, $R>0$, $|x-a|<R$ とし、$\tau\defeq\tau_{B(a,R)}$ とすると、$E[\tau]=\dfrac{R^{2}-|x-a|^{2}}{n}$。とくに $\tau<\infty$（a.s.）。
+2. $D$ が有界な開集合で $D\subseteq B(a,R)$、$x\in D$ なら $E[\tau_{D}]\le\dfrac{R^{2}-|x-a|^{2}}{n}$ で、$\tau_{D}<\infty$, $x+B_{\tau_{D}}\in\partial D$（a.s.）。
+:::
+
+::: intuition
+$|B_{t}|^{2}$ の期待値は $nt$ の速さで増える（各成分が $t$ ずつ）。半径 $R$ の球の縁に着くには、2 乗の距離を $R^{2}-|x-a|^{2}$ だけ増やせばよいので、平均の時間はそれを $n$ で割ったものになる。
+:::
+
+::: proof
+**1.** $f(y)\defeq|y-a|^{2}$ は $C^{2}(\mathbb{R}^{n})$ に属し $\Delta f=2n$。$T>0$ について \ref{prb:multidim-ito-brownian.3}（$U=\mathbb{R}^{n}$, $V=B(a,R)$、そこでの停止時刻は $\tau\wedge T$）から
+$$
+E\bigl[|x+B_{\tau\wedge T}-a|^{2}\bigr]-|x-a|^{2}=n\,E[\tau\wedge T]
+$$
+である。$t\le\tau$ なら $|x+B_{t}-a|\le R$ なので、左辺は $R^{2}-|x-a|^{2}$ 以下であり、$T\to\infty$ として単調収束定理から $E\tau\le(R^{2}-|x-a|^{2})/n<\infty$。とくに $\tau<\infty$（a.s.）で、そのとき $|x+B_{\tau}-a|=R$。$T\to\infty$ で左辺は有界収束定理から $R^{2}-|x-a|^{2}$ に、右辺は単調収束定理から $nE\tau$ に収束する。
+
+**2.** $D\subseteq B(a,R)$ なので $\tau_{D}\le\tau_{B(a,R)}$ で、1 から従う。最後の主張は記法の節による。
+:::
+
+::: theorem ポアソン方程式の確率的表現 {#prb:poisson-representation keywords="stochastic representation of the Poisson equation: if D is bounded open, u in C^2(D) cap C(closure D) and Delta u / 2 = -g in D with g bounded continuous, then u(x) = E[u(x + B_tau) + int_0^tau g(x + B_s) ds]; uniqueness of the Dirichlet problem for the Poisson equation; E tau_D solves Delta v / 2 = -1 with zero boundary values" index="ポアソン方程式の確率的表現|ぽあそんほうていしきのかくりつてきひょうげん, ディリクレ問題の確率的表現|でぃりくれもんだいのかくりつてきひょうげん" refname="ポアソン方程式の確率的表現"}
+$D\subseteq\mathbb{R}^{n}$ を有界な開集合、$g\colon D\to\mathbb{R}$ を有界な連続関数とし、$u\in C^{2}(D)\cap C(\overline{D})$ が $D$ で $\frac12\Delta u=-g$ をみたすとする。このとき $x\in D$ と $\tau\defeq\tau_{D}$ について
+$$
+u(x)=E\Bigl[u(x+B_{\tau})+\int_{0}^{\tau}g(x+B_{s})\,ds\Bigr].
+$$
+とくに $g=0$（$u$ が調和）なら $u(x)=E[u(x+B_{\tau})]$。
+:::
+
+::: intuition
+$u$ を「$x$ から出発した粒子が、$D$ の中にいる間は場所 $y$ で単位時間あたり $g(y)$ の報酬を受け取り、出たところで $u$ の境界値を受け取るときの、報酬の総額の期待値」と読む。粒子が最初の一瞬に動いても期待値は変わらないという釣り合いが、方程式 $\frac12\Delta u=-g$ である。
+:::
+
+::: proof
+**Step 1（内側の領域）.** 【主張：$k\in\mathbb{N}$ について $D_{k}\defeq\{y\in D:\operatorname{dist}(y,D^{c})>1/k\}$ とおくと、$D_{k}$ は有界な開集合で $\overline{D_{k}}\subset D$、十分大きな $k$ で $x\in D_{k}$】$y\mapsto\operatorname{dist}(y,D^{c})$ は連続なので $D_{k}$ は開集合で、$\overline{D_{k}}\subseteq\{\operatorname{dist}(\cdot,D^{c})\ge1/k\}\subseteq D$。$x\in D$ は開集合なので $\operatorname{dist}(x,D^{c})>0$ である（$D^{c}\neq\emptyset$ は $D$ が有界なことから）。
+
+**Step 2（$D_{k}$ での等式）.** 【主張：$\tau_{k}\defeq\tau_{D_{k}}$ について $u(x)=E[u(x+B_{\tau_{k}})+\int_{0}^{\tau_{k}}g(x+B_{s})ds]$】$T>0$ とする。\ref{prb:multidim-ito-brownian.3}（$U=D$, $V=D_{k}$、そこでの停止時刻は $\tau_{k}\wedge T$）から
+$$
+E\bigl[u(x+B_{\tau_{k}\wedge T})\bigr]-u(x)=E\int_{0}^{\tau_{k}\wedge T}\frac12\Delta u(x+B_{s})\,ds=-E\int_{0}^{\tau_{k}\wedge T}g(x+B_{s})\,ds
+$$
+である。$\tau_{k}\le\tau$ で、\ref{prb:exit-time-ball-mean.2} から $E\tau<\infty$。$T\to\infty$ のとき、$u$ はコンパクト集合 $\overline{D}$ の上で連続なので有界で、$s\le\tau_{k}$ では $x+B_{s}\in\overline{D_{k}}$ なので、左辺の第 1 項は有界収束定理で、右辺は $|\int_{0}^{\tau_{k}\wedge T}g|\le\|g\|_{\infty}\tau$ による優収束定理で収束する。
+
+**Step 3（$k\to\infty$）.** 【主張：$\tau_{k}\uparrow\tau$（a.s.）】$D_{k}\subseteq D_{k+1}\subseteq D$ なので $\tau_{k}$ は増加し、$\tau'\defeq\lim_{k}\tau_{k}\le\tau$。$\tau<\infty$ となる $\omega$ で、$x+B_{\tau_{k}}\in\partial D_{k}$ から $\operatorname{dist}(x+B_{\tau_{k}},D^{c})\le1/k$（$\partial D_{k}$ の点は $D_{k}$ の外にあり、$D$ の中なら距離は $1/k$ 以下、$D$ の外なら $0$）。道の連続性から $\operatorname{dist}(x+B_{\tau'},D^{c})=0$ で、$D^{c}$ は閉集合なので $x+B_{\tau'}\notin D$、すなわち $\tau\le\tau'$ である。
+
+**Step 4（結論）.** Step 3 と道の連続性から $x+B_{\tau_{k}}\to x+B_{\tau}$ で、$u$ は $\overline{D}$ の上で有界連続なので、有界収束定理から $E[u(x+B_{\tau_{k}})]\to E[u(x+B_{\tau})]$。積分の項は $\|g\|_{\infty}\tau$ による優収束定理で収束する。Step 2 で $k\to\infty$ とすればよい。
+:::
+
+::: hypcheck
+- **$D$ の有界性**：$E\tau<\infty$（Step 2 の優収束）と、$u$ の $\overline{D}$ 上の有界性に使った。非有界な $D$ では $\tau=\infty$ となる確率が正になりうる（$n\ge3$ で $D$ が球の外部の場合、\ref{prb:bm-sphere-hitting}）。
+- **$u\in C(\overline{D})$**：Step 4 で $u(x+B_{\tau_{k}})\to u(x+B_{\tau})$ に使った。境界まで連続でないと、出る点の値 $u(x+B_{\tau})$ がそもそも意味をもたない。
+- **$u\in C^{2}(D)$**：Step 2 の伊藤の公式に使った。境界の近くでの導関数の有界性は要らない（内側の領域 $D_{k}$ に制限したため）。
+:::
+
+::: corollary ポアソン方程式の一意性と出る時刻の期待値 {#prb:poisson-representation-consequences keywords="a bounded open set: the Dirichlet problem Delta u / 2 = -g, u = f on the boundary has at most one solution in C^2 cap C(closure), given by the stochastic formula; if v in C^2(D) cap C(closure D) solves Delta v = -2 with v = 0 on the boundary then v(x) = E tau_D" index="出る時刻の期待値|でるじこくのきたいち"}
+$D$ を有界な開集合とする。
+1. $f\in C(\partial D)$、$g$ が $D$ で有界連続なら、$u\in C^{2}(D)\cap C(\overline{D})$ で $D$ で $\frac12\Delta u=-g$、$\partial D$ で $u=f$ となるものは高々一つで、$u(x)=E[f(x+B_{\tau_{D}})+\int_{0}^{\tau_{D}}g(x+B_{s})ds]$。
+2. $v\in C^{2}(D)\cap C(\overline{D})$ が $D$ で $\Delta v=-2$、$\partial D$ で $v=0$ をみたせば、$x\in D$ について $v(x)=E[\tau_{D}]$。
+:::
+
+::: proof
+**1.** $x+B_{\tau_{D}}\in\partial D$（\ref{prb:exit-time-ball-mean.2}）なので $u(x+B_{\tau_{D}})=f(x+B_{\tau_{D}})$ で、\ref{prb:poisson-representation} の右辺は $f$, $g$ だけで決まる。
+
+**2.** 1 で $f=0$, $g=1$ とする。
+:::
+
+1 の一意性は、最大値原理による証明（\ref{pde:dirichlet-uniqueness.1}）とは独立な、もう一つの証明である。たとえば球 $D=B(a,R)$ では $v(y)=(R^{2}-|y-a|^{2})/n$ が 2 の条件をみたし、\ref{prb:exit-time-ball-mean.1} と一致する。
+
+## 1 次元の拡散過程の出口 {#prb:sec-et-scale}
+
+::: theorem 尺度関数と出口の分布 {#prb:scale-function-exit keywords="one-dimensional diffusion with sigma nonzero on [a, c]: the exit time from (a, c) has finite mean; scale function s(y) = int_a^y exp(-int_a^z 2b/sigma^2) dz satisfies L s = 0 and P(X_tau = c) = (s(x) - s(a))/(s(c) - s(a)); E tau = v(x) for L v = -1, v(a) = v(c) = 0" index="尺度関数|しゃくどかんすう, 出口の分布（1 次元拡散）|でぐちのぶんぷいちじげんかくさん" refname="尺度関数と出口の分布"}
+\ref{prb:page-sde-markov} の係数 $b,\sigma$ について、$a<x<c$ とし、$\sigma$ は $[a,c]$ の上で $0$ にならないとする。$X\defeq X^{x}$、$\tau\defeq\inf\{t:X_{t}\notin(a,c)\}$ とおく。
+1. $E[\tau]<\infty$。とくに $\tau<\infty$ で $X_{\tau}\in\{a,c\}$（a.s.）。
+2. **尺度関数** $s(y)\defeq\int_{a}^{y}\exp\Bigl(-\int_{a}^{z}\frac{2b(w)}{\sigma(w)^{2}}dw\Bigr)dz$ について
+$$
+P(X_{\tau}=c)=\frac{s(x)-s(a)}{s(c)-s(a)}.
+$$
+3. $v$ が $[a,c]$ を含む開区間の上で $C^{2}$ 級で、$[a,c]$ の上で $\mathcal{L}v=-1$、$v(a)=v(c)=0$ なら、$E[\tau]=v(x)$。
+:::
+
+::: intuition
+尺度関数 $s$ は、ドリフトの効果を打ち消すように位置の目盛りを付け替えたものである：$s(X)$ はドリフトのない過程（マルチンゲール）になり、ドリフトのないときの「端までの距離に反比例する確率」がそのまま成り立つ。
+:::
+
+::: proof
+$\sigma$ は連続で $[a,c]$ の上で $0$ にならないので、$[a,c]$ を含む開区間 $U$ の上で $\sigma^{2}\ge\kappa>0$（$\kappa$ は定数）としてよい。
+
+**Step 1（1）.** 【主張：$E\tau<\infty$】$\beta\defeq\max_{[a,c]}|b|$、$\lambda\defeq\max(1,2(\beta+1)/\kappa)$、$h(y)\defeq-\frac1\lambda e^{\lambda(y-a)}$ とおくと、$[a,c]$ の上で $b+\frac12\sigma^{2}\lambda\ge-\beta+\beta+1=1$ なので
+$$
+\mathcal{L}h(y)=-e^{\lambda(y-a)}\Bigl(b(y)+\frac12\sigma(y)^{2}\lambda\Bigr)\le-e^{\lambda(y-a)}\le-1
+$$
+である。$T>0$ について $\tau\wedge T$ は $E[\tau\wedge T]\le T$ の停止時刻で $\tau\wedge T\le\tau$ なので、\ref{prb:dynkin-formula.3} から $E[h(X_{\tau\wedge T})]-h(x)=E\int_{0}^{\tau\wedge T}\mathcal{L}h(X_{s})ds\le-E[\tau\wedge T]$。$s\le\tau$ では $X_{s}\in[a,c]$ なので、$E[\tau\wedge T]\le2\max_{[a,c]}|h|$ で、$T\to\infty$ として単調収束定理から $E\tau<\infty$。道の連続性から $X_{\tau}\in\{a,c\}$ である。
+
+**Step 2（2）.** 【主張：$\mathcal{L}s=0$ と出口の確率】$s$ の定義は $U$ の上の $y$ にそのまま延び、$s'(y)=\exp(-\int_{a}^{y}2b/\sigma^{2})>0$、$s''=-\frac{2b}{\sigma^{2}}s'$ なので $s\in C^{2}(U)$ で $\mathcal{L}s=bs'+\frac12\sigma^{2}s''=0$。Step 1 と \ref{prb:dynkin-formula.3} から $E[s(X_{\tau})]=s(x)$、すなわち $s(a)P(X_{\tau}=a)+s(c)P(X_{\tau}=c)=s(x)$ で、$P(X_{\tau}=a)+P(X_{\tau}=c)=1$ と $s(c)>s(a)$ から主張を得る。
+
+**Step 3（3）.** \ref{prb:dynkin-formula.3} から $E[v(X_{\tau})]=v(x)-E\tau$ で、$v(X_{\tau})=0$ である。
+:::
+
+::: hypcheck
+- **$[a,c]$ で $\sigma\ne0$**：Step 1 で $\mathcal{L}h\le-1$ となる $h$ を作ることと、Step 2 で $s$ を定義することに使った。$\sigma=0$ の点ではドリフトだけで決まる動きになり、たとえば $b=0$ なら粒子は動かず $\tau=\infty$ となる。
+- **区間の有界性**：Step 1 の評価 $E[\tau\wedge T]\le2\max|h|$ に使った。半直線からの出口では $E\tau=\infty$ になりうる（\ref{prb:dynkin-formula} の仮定の確認の例）。
+:::
+
+::: example 賭博者の破産 {#prb:gamblers-ruin-bm}
+1. $b=0$, $\sigma=1$（ブラウン運動）なら $s(y)=y-a$ で、$P(x+B_{\tau}=c)=\frac{x-a}{c-a}$。$v(y)=(y-a)(c-y)$ は $\frac12v''=-1$, $v(a)=v(c)=0$ をみたすので、$E\tau=(x-a)(c-x)$。
+2. $b\equiv\mu\ne0$, $\sigma=1$ なら $s(y)=\frac{1-e^{-2\mu(y-a)}}{2\mu}$ で、$P(X_{\tau}=c)=\dfrac{1-e^{-2\mu(x-a)}}{1-e^{-2\mu(c-a)}}$。$\mu<0$（不利な賭け）で $c\to\infty$ とすると、この確率は $0$ に近づく。
+:::
+
+## 球面への到達と再帰性 {#prb:sec-et-recurrence}
+
+::: theorem 球面への到達確率 {#prb:bm-sphere-hitting keywords="n >= 2, 0 < r < |x - a| < R: probability that x + B hits the sphere of radius r around a before the sphere of radius R equals (phi(R) - phi(|x - a|))/(phi(R) - phi(r)) with phi = log (n = 2) or rho^{2-n} (n >= 3); probability of ever hitting the ball of radius r is 1 for n = 2 and (r/|x - a|)^{n-2} for n >= 3" index="球面への到達確率|きゅうめんへのとうたつかくりつ" refname="球面への到達確率"}
+$n\ge2$、$a\in\mathbb{R}^{n}$、$0<r<|x-a|<R$ とし、$\sigma_{r}\defeq\inf\{t:|x+B_{t}-a|\le r\}$、$\sigma_{R}\defeq\inf\{t:|x+B_{t}-a|\ge R\}$、$\varphi(\rho)\defeq\log\rho$（$n=2$）、$\varphi(\rho)\defeq\rho^{2-n}$（$n\ge3$）とおく。
+1. $\displaystyle P(\sigma_{r}<\sigma_{R})=\frac{\varphi(R)-\varphi(|x-a|)}{\varphi(R)-\varphi(r)}$。
+2. $P(\sigma_{r}<\infty)=1$（$n=2$）、$P(\sigma_{r}<\infty)=(r/|x-a|)^{n-2}$（$n\ge3$）。
+:::
+
+::: intuition
+内側の球面に先に当たる確率は、$\varphi(|y-a|)$ という球対称な調和関数の値を、二つの球面の間で 1 次式で補間したものである。$R\to\infty$ のとき、2 次元では $\log R\to\infty$ が分母と分子を同じように支配して確率は $1$ に、3 次元以上では $R^{2-n}\to0$ なので確率は $1$ より小さい値に近づく。
+:::
+
+::: proof
+**Step 1（1）.** $D\defeq\{y:r<|y-a|<R\}$ は有界な開集合で $x\in D$、$\tau_{D}=\sigma_{r}\wedge\sigma_{R}$ である。$u(y)\defeq\varphi(|y-a|)$ は基本解 $\Phi$ を $a$ だけ平行移動したものの定数倍に定数を足したもの（$n=2$ では $-2\pi\Phi+$定数、$n\ge3$ では $n(n-2)\omega_{n}\Phi$）なので、\ref{pde:gf-fundamental-properties.1} から $\mathbb{R}^{n}\setminus\{a\}$ で $C^{\infty}$ 級かつ調和であり、$u\in C^{2}(D)\cap C(\overline{D})$。\ref{prb:poisson-representation}（$g=0$）と \ref{prb:exit-time-ball-mean.2} から、$\tau_{D}<\infty$ で
+$$
+\varphi(|x-a|)=E\bigl[\varphi(|x+B_{\tau_{D}}-a|)\bigr]=\varphi(r)P(\sigma_{r}<\sigma_{R})+\varphi(R)P(\sigma_{R}<\sigma_{r})
+$$
+である（$|x+B_{\tau_{D}}-a|$ は $r$ か $R$ で、$\sigma_{r}=\sigma_{R}$ はありえない）。$P(\sigma_{r}<\sigma_{R})+P(\sigma_{R}<\sigma_{r})=1$ と $\varphi(R)\ne\varphi(r)$ から 1 を得る。
+
+**Step 2（2）.** 【主張：$\{\sigma_{r}<\infty\}=\bigcup_{R}\{\sigma_{r}<\sigma_{R}\}$（$R=1,2,\dots$ のうち $R>|x-a|$ のもの）】道は各区間 $[0,t]$ の上で有界なので、$R\to\infty$ で $\sigma_{R}\to\infty$。よって $\sigma_{r}<\infty$ なら十分大きな $R$ で $\sigma_{r}<\sigma_{R}$。逆は明らか。事象は $R$ について増加するので、$P(\sigma_{r}<\infty)=\lim_{R\to\infty}P(\sigma_{r}<\sigma_{R})$。$n=2$ では $\frac{\log R-\log|x-a|}{\log R-\log r}\to1$、$n\ge3$ では $\frac{R^{2-n}-|x-a|^{2-n}}{R^{2-n}-r^{2-n}}\to\frac{|x-a|^{2-n}}{r^{2-n}}$ である。
+:::
+
+::: corollary 点の極性・再帰性・非再帰性 {#prb:bm-recurrence-transience keywords="n >= 2: Brownian motion never hits a given point at positive times (points are polar); n = 2: neighbourhood recurrence, x + B visits every ball at arbitrarily large times; n >= 3: transience |B_t| -> infinity a.s." index="点の極性|てんのきょくせい, 再帰性（ブラウン運動）|さいきせいぶらうんうんどう, 非再帰性|ひさいきせい" refname="点の極性・再帰性・非再帰性"}
+$n\ge2$、$a,x\in\mathbb{R}^{n}$ とする。
+1. （点の極性）$P(\text{ある }t>0\text{ で }x+B_{t}=a)=0$。
+2. （$n=2$ の再帰性）$r>0$, $T\ge0$ について $P(\text{ある }t\ge T\text{ で }|x+B_{t}-a|\le r)=1$。
+3. （$n\ge3$ の非再帰性）ほとんど確実に $|B_{t}|\to\infty$（$t\to\infty$）。
+:::
+
+::: intuition
+2 次元のブラウン運動は、どんな小さな円板にも何度でも戻ってくるが、決まった一点にはちょうど当たらない。3 次元以上では、自由度が大きすぎて、いずれ遠くへ去って二度と戻らない。
+:::
+
+::: proof
+**Step 1（道の空間の事象の可測性）.** 【主張：閉集合 $F\subseteq\mathbb{R}^{n}$ について、$\Gamma_{F}\defeq\{(y,w)\in\mathbb{R}^{n}\times C^{n}:\text{ある }u\ge0\text{ で }y+w(u)\in F\}$ は $\mathcal{B}(\mathbb{R}^{n})\otimes\mathcal{C}^{n}$ に属する】連続性とコンパクト性から、$\Gamma_{F}=\bigcup_{N\in\mathbb{N}}\{(y,w):\inf_{u\in[0,N]\cap\mathbb{Q}}\operatorname{dist}(y+w(u),F)=0\}$ である（$[0,N]$ の上の連続関数 $u\mapsto\operatorname{dist}(y+w(u),F)$ の下限は有理点での下限に等しく、最小値として達成される）。各 $(y,w)\mapsto\operatorname{dist}(y+w(u),F)$ は可測なので主張が従う。
+
+**Step 2（1、$x\ne a$）.** $0<r<|x-a|<R$ とすると、$a$ に当たる時刻の前に半径 $r$ の球面に当たるので、$P(\text{ある }t<\sigma_{R}\text{ で }x+B_{t}=a)\le P(\sigma_{r}<\sigma_{R})$。\ref{prb:bm-sphere-hitting.1} の右辺は $r\to0$ で $0$ に近づく（$\varphi(r)\to-\infty$（$n=2$）、$+\infty$（$n\ge3$））。$R\to\infty$ で $\sigma_{R}\to\infty$ なので、$P(\text{ある }t\text{ で }x+B_{t}=a)=0$。
+
+**Step 3（1、$x=a$）.** 【主張：$\varepsilon>0$ について $P(\text{ある }t\ge\varepsilon\text{ で }B_{t}=0)=0$】$W_{u}\defeq B_{\varepsilon+u}-B_{\varepsilon}$ は $B$ と同じ法則をもち $\mathcal{F}_{\varepsilon}$ と独立である（\ref{prb:multidim-simple-markov.1}）。事象は $\{(B_{\varepsilon},W)\in\Gamma_{\{0\}}\}$ で、\ref{prb:freezing-lemma}（$Y=B_{\varepsilon}$, $\mathcal{G}=\mathcal{F}_{\varepsilon}$）から確率は $E[\psi(B_{\varepsilon})]$、$\psi(y)\defeq P(\text{ある }u\text{ で }y+B_{u}=0)$。Step 2 から $y\ne0$ で $\psi(y)=0$、$B_{\varepsilon}\sim N(0,\varepsilon I_{n})$ なので $P(B_{\varepsilon}=0)=0$、よって確率は $0$。$\varepsilon=1/m$ について合併をとり、$x+B_{t}=a$（$x=a$）は $B_{t}=0$ のことなので 1 を得る。
+
+**Step 4（2）.** $T=0$ では、$|x-a|\le r$ なら明らかで、そうでなければ \ref{prb:bm-sphere-hitting.2} から従う。$T>0$ では、Step 3 と同様に $W_{u}\defeq B_{T+u}-B_{T}$ と \ref{prb:freezing-lemma}（$Y=x+B_{T}$, $F=\overline{B}(a,r)$）から、確率は $E[\psi_{r}(x+B_{T})]$、$\psi_{r}(y)\defeq P(\text{ある }u\text{ で }|y+B_{u}-a|\le r)$ で、$T=0$ の場合から $\psi_{r}\equiv1$。
+
+**Step 5（3）.** 【主張：$0<\rho<R'$ について $P(\text{ある }t\ge\sigma'\text{ で }|B_{t}|\le\rho)=(\rho/R')^{n-2}$、$\sigma'\defeq\inf\{t:|B_{t}|\ge R'\}$】$\sigma'<\infty$（\ref{prb:exit-time-ball-mean.1}、$x=0$）なので、\ref{prb:multidim-strong-markov.2} から $W_{u}\defeq B_{\sigma'+u}-B_{\sigma'}$ は $B$ と同じ法則をもち $\mathcal{F}_{\sigma'}$ と独立で、$B_{\sigma'}$ は $\mathcal{F}_{\sigma'}$ 可測（記法の節）。事象は $\{(B_{\sigma'},W)\in\Gamma_{\overline{B}(0,\rho)}\}$ なので、\ref{prb:freezing-lemma} から確率は $E[\chi(B_{\sigma'})]$、$\chi(y)\defeq P(\text{ある }u\text{ で }|y+B_{u}|\le\rho)$。$|B_{\sigma'}|=R'$ で、\ref{prb:bm-sphere-hitting.2}（$a=0$）から $\chi(y)=(\rho/|y|)^{n-2}$（$|y|>\rho$）なので主張を得る。$\liminf_{t\to\infty}|B_{t}|<\rho$ なら、どんな $R'$ についても $\sigma'$ 以後に $|B_{t}|\le\rho$ となる時刻があるので、$P(\liminf_{t}|B_{t}|<\rho)\le(\rho/R')^{n-2}\to0$（$R'\to\infty$）。$\rho=1,2,\dots$ について合わせると、ほとんど確実に $\liminf_{t}|B_{t}|=\infty$。
+:::
+
+::: hypcheck
+- **$n\ge2$**：Step 2 で $\varphi(r)\to\pm\infty$（$r\to0$）となることに使った。$n=1$ では $\varphi$ は 1 次関数になり、ブラウン運動はすべての点に当たる（\ref{prb:scale-function-exit} の $b=0$ の場合で、区間の端に確率 $1$ で達する）。
+- **強マルコフ性と独立な成分の代入**：Step 3〜5 で、ある時刻以後の振る舞いを「新しく出発したブラウン運動」の確率に帰着させるのに使った。
+:::
+
+## 問題 {#prb:sec-et-problems}
+
+::: problem {#prb:prob-et-annulus-mean}
+$n\ge3$、$0<r<|x|<R$ とし、$D\defeq\{r<|y|<R\}$ とする。$v(y)\defeq-\frac{|y|^{2}}{n}+\alpha+\beta|y|^{2-n}$ の定数 $\alpha,\beta$ を $\partial D$ で $v=0$ となるように選ぶと、$E[\tau_{D}]=v(x)$ であることを示せ（$\alpha,\beta$ を求めなくてよい）。
+:::
+
+::: solution
+$|y|^{2-n}$ は $D$ の閉包を含む $\mathbb{R}^{n}\setminus\{0\}$ で調和（\ref{pde:gf-fundamental-properties.1}）で、$\Delta|y|^{2}=2n$ なので $\Delta v=-2$。$\alpha,\beta$ は 2 つの条件 $-\frac{r^{2}}{n}+\alpha+\beta r^{2-n}=0$, $-\frac{R^{2}}{n}+\alpha+\beta R^{2-n}=0$ の連立 1 次方程式で、$r^{2-n}\ne R^{2-n}$ なので一意に解ける。$v\in C^{2}(D)\cap C(\overline{D})$ なので、\ref{prb:poisson-representation-consequences.2} から $E\tau_{D}=v(x)$ である。
+:::
+
+::: problem {#prb:prob-et-ou-exit}
+オルンシュタイン–ウーレンベック過程（$b(y)=-y$, $\sigma=1$）について、$-c<x<c$ から出発して $c$ に先に達する確率を、尺度関数を使って積分の形で表せ。また $x=0$ のときの値を求めよ。
+:::
+
+::: solution
+$\frac{2b(w)}{\sigma^{2}}=-2w$ なので（\ref{prb:scale-function-exit} の $a$ を $-c$ として）$s(y)=\int_{-c}^{y}e^{z^{2}-c^{2}}dz$。\ref{prb:scale-function-exit.2} から確率は $\dfrac{\int_{-c}^{x}e^{z^{2}}dz}{\int_{-c}^{c}e^{z^{2}}dz}$ である。$x=0$ では、被積分関数が偶関数なので $\frac12$ となり、これは過程の対称性（$-X^{0}$ も同じ方程式の $0$ からの解）とも合う。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** ポアソン方程式の表現では、$u$ の導関数が境界まで延びることを仮定しなかった。内側の領域で止めてから極限をとったからである。$g$ の連続性も本質的でなく、$\frac12\Delta u=-g$ が成り立つなら $g=-\frac12\Delta u$ は自動的に連続である。点の極性の証明では、2 次元と 3 次元以上を同じ議論で扱い、次元によって違うのは $\varphi(R)$ の $R\to\infty$ での振る舞いだけだった。
+
+**変形と一般化.** 多次元の拡散過程 $dX=b(X)dt+\sigma(X)dB$ についても、生成作用素 $\mathcal{L}=\sum b_{i}\partial_{i}+\frac12\sum a_{ij}\partial_{i}\partial_{j}$（$a=\sigma\sigma^{\top}$）が一様楕円型なら、出る時刻の期待値は有限で、$\mathcal{L}u=-g$ の解は同じ形に表される。ブラウン運動の再帰性・非再帰性は、単純ランダムウォークについてのポリアの定理（\see{prb:polya-theorem}）の連続版である。
+
+**高い視点から：ポテンシャル論の確率的な顔.** 調和関数・グリーン関数・容量といったポテンシャル論の概念は、すべてブラウン運動の言葉に翻訳できる：グリーン関数は「出るまでに各点の近くで過ごす時間の密度」、球面への到達確率は「平衡ポテンシャル」である。点が極集合（容量 $0$）であることは、基本解が点で無限大になることの確率的な言い換えである。比喩で言えば、2 次元の平原で迷った旅人はいつか必ず村の近くを通りかかるが、3 次元の空を飛ぶ鳥は、いずれ二度と巣の近くに戻らない（よく引かれる「酔っぱらいはいつか家に帰れるが、酔った鳥は帰れないかもしれない」という言い回しの言い換え）。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
