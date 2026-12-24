@@ -500,7 +500,7 @@
 | SM2 | 11 | 向き付け不可能なら mod 2 | C | **済（2026-12-22、at:local-homology-coefficients, at:nonorientable-top-homology, at:nonorientable-torsion, a）** |
 | SM3 | 11 | π_n(S^n)≅Z | C | **済（2026-12-22、既に参照あり（以前の作業） への参照）** |
 | SM4 | 11 | ホップ写像・π3(S2) | C | **済（2026-12-22、既に参照あり（以前の作業） への参照）** |
-| SM5 | 11 | ポントリャーギン–トム | C |  |
+| SM5 | 11 | ポントリャーギン–トム | C | **済（2026-12-24、at:cob-pontryagin-thom）** |
 | SM6 | 11 |  | D | |
 | SM7 | 11 | n=1 の箱の移動 | B | **済（2026-12-22、at:box-moving-one）** |
 | AX1 | 12 | 一般ホモロジー理論の例 | C |  |
