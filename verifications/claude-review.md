@@ -10013,3 +10013,93 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 07-combinatorics/04-designs-matroids/02-matroids/02-duality-greedy.html ― 2026-12-24 ― 問題なし
 - 07-combinatorics/04-designs-matroids/02-matroids/03-exercises.html ― 2026-12-24 ― 問題なし
 - 07-combinatorics/05-algebraic-combinatorics/01-spectral/01-graph-spectra.html ― 2026-12-24 ― 修正 1 件：「ホフマンの上界は ϑ の評価の特別な場合、と一般には言われている」を、理由（正則グラフで ϑ ≤ ホフマンの上界）と Lovász 1979 の書誌（zbMATH 確認、所在は原論文で未確認と明記）に置き換え
+- 01-foundations/01-general-logic/01-propositional-logic/01-syntax-semantics.html ― 2026-12-24 ― 主張 6 件を追加
+- 01-foundations/01-general-logic/01-propositional-logic/02-natural-deduction-completeness.html ― 2026-12-24 ― 主張 9 件を追加
+- 01-foundations/01-general-logic/01-propositional-logic/03-compactness.html ― 2026-12-24 ― 主張 14 件を追加
+- 01-foundations/01-general-logic/02-first-order-logic/01-syntax.html ― 2026-12-24 ― 主張 35 件を追加
+- 01-foundations/01-general-logic/02-first-order-logic/02-substitution.html ― 2026-12-24 ― 主張 16 件を追加
+- 01-foundations/01-general-logic/02-first-order-logic/03-semantics.html ― 2026-12-24 ― 主張 11 件を追加
+- 01-foundations/01-general-logic/02-first-order-logic/05-soundness.html ― 2026-12-24 ― 主張 8 件を追加
+- 01-foundations/01-general-logic/02-first-order-logic/06-derived-rules.html ― 2026-12-24 ― 主張 25 件を追加
+- 01-foundations/01-general-logic/02-first-order-logic/07-completeness.html ― 2026-12-24 ― 主張 22 件を追加
+- 01-foundations/01-general-logic/02-first-order-logic/08-completeness-alternative.html ― 2026-12-24 ― 主張 8 件を追加
+- 01-foundations/01-general-logic/02-first-order-logic/09-craig-robinson.html ― 2026-12-24 ― 主張 27 件を追加
+- 01-foundations/01-general-logic/03-modal-logic/01-normal-modal-logics.html ― 2026-12-24 ― 主張 16 件を追加
+- 01-foundations/01-general-logic/03-modal-logic/02-gl-axioms.html ― 2026-12-24 ― 主張 17 件を追加
+- 01-foundations/01-general-logic/03-modal-logic/03-kripke-semantics.html ― 2026-12-24 ― 主張 5 件を追加
+- 01-foundations/01-general-logic/03-modal-logic/04-completeness-decidability.html ― 2026-12-24 ― 主張 3 件を追加
+- 01-foundations/01-general-logic/03-modal-logic/07-incomplete-modal-logic.html ― 2026-12-24 ― 主張 8 件を追加
+- 01-foundations/02-model-theory/01-elementary-extensions/01-elementary-substructures.html ― 2026-12-24 ― 主張 17 件を追加
+- 01-foundations/02-model-theory/01-elementary-extensions/03-quantifier-elimination.html ― 2026-12-24 ― 主張 4 件を追加
+- 01-foundations/02-model-theory/01-elementary-extensions/07-sturm.html ― 2026-12-24 ― 主張 9 件を追加（直した点：定理の後ろの hypcheck の「Step 2」「Step 3」がどの証明を指すか分かりにくかったので「\ref{model:sturm-sylvester} の証明の Step 2／3」と明記）
+- 01-foundations/02-model-theory/01-elementary-extensions/09-o-minimality.html ― 2026-12-24 ― 主張 7 件を追加
+- 01-foundations/02-model-theory/02-types-and-countable-models/01-types-omitting.html ― 2026-12-24 ― 主張 6 件を追加
+- 01-foundations/02-model-theory/02-types-and-countable-models/04-indiscernibles.html ― 2026-12-24 ― 主張 3 件を追加
+- 01-foundations/02-model-theory/02-types-and-countable-models/07-vaught-never-two.html ― 2026-12-24 ― 主張 5 件を追加
+- 01-foundations/02-model-theory/02-types-and-countable-models/08-rational-urysohn.html ― 2026-12-24 ― 主張 3 件を追加
+- 01-foundations/02-model-theory/03-ultraproducts/01-ultraproducts.html ― 2026-12-24 ― 主張 16 件を追加
+- 01-foundations/02-model-theory/03-ultraproducts/02-ultrapower-saturation.html ― 2026-12-24 ― 主張 3 件を追加
+- 01-foundations/02-model-theory/04-uncountable-categoricity/01-stability.html ― 2026-12-24 ― 主張 5 件を追加
+- 01-foundations/02-model-theory/04-uncountable-categoricity/06-dimension.html ― 2026-12-24 ― 主張 6 件を追加
+- 01-foundations/02-model-theory/04-uncountable-categoricity/07-morley.html ― 2026-12-24 ― 主張 4 件を追加
+- 01-foundations/02-model-theory/04-uncountable-categoricity/08-morley-rank.html ― 2026-12-24 ― 主張 3 件を追加
+- 01-foundations/03-computation/01-automata/04-context-free.html ― 2026-12-24 ― 主張 4 件を追加
+- 01-foundations/03-computation/01-automata/05-cfl-pumping.html ― 2026-12-24 ― 主張 4 件を追加
+- 01-foundations/03-computation/01-automata/07-deterministic-cfl.html ― 2026-12-24 ― 主張 8 件を追加
+- 01-foundations/03-computation/06-lambda-calculus/02-lambda-definability.html ― 2026-12-24 ― 主張 3 件を追加
+- 01-foundations/03-computation/06-lambda-calculus/03-combinatory-logic.html ― 2026-12-24 ― 主張 6 件を追加
+- 01-foundations/03-computation/06-lambda-calculus/05-partial-definability.html ― 2026-12-24 ― 主張 5 件を追加
+- 01-foundations/04-set-theory/03-well-founded-sets/02-size-of-wf.html ― 2026-12-24 ― 主張 23 件を追加（うち斜体見出し *Step* 10 件）
+- 01-foundations/04-set-theory/03-well-founded-sets/03-well-founded-relations.html ― 2026-12-24 ― 主張 14 件を追加
+- 01-foundations/04-set-theory/03-well-founded-sets/04-foundation.html ― 2026-12-24 ― 主張 18 件を追加（うち斜体見出し *Step* 4 件）
+- 01-foundations/04-set-theory/03-well-founded-sets/05-wf-recursion.html ― 2026-12-24 ― 主張 18 件を追加（うち斜体見出し *Step* 4 件）
+- 01-foundations/04-set-theory/05-definability/01-formalizing-definability.html ― 2026-12-24 ― 主張 8 件を追加
+- 01-foundations/04-set-theory/05-definability/02-ordinal-definable.html ― 2026-12-24 ― 主張 3 件を追加
+- 01-foundations/04-set-theory/06-constructible-sets/03-ac-gch-in-l.html ― 2026-12-24 ― 主張 6 件を追加
+- 01-foundations/04-set-theory/06-constructible-sets/04-diamond-in-l.html ― 2026-12-24 ― 主張 6 件を追加
+- 01-foundations/04-set-theory/07-forcing/08-other-approaches.html ― 2026-12-24 ― 主張 4 件を追加
+- 01-foundations/06-category-theory/03-monads/01-monads-algebras.html ― 2026-12-24 ― 主張 13 件を追加
+- 01-foundations/06-category-theory/03-monads/02-kleisli.html ― 2026-12-24 ― 主張 11 件を追加
+- 01-foundations/06-category-theory/03-monads/04-algebras-compact.html ― 2026-12-24 ― 主張 12 件を追加
+- 01-foundations/06-category-theory/03-monads/05-comonads-homology.html ― 2026-12-24 ― 主張 18 件を追加
+- 01-foundations/06-category-theory/04-kan-extensions/01-filtered-colimits.html ― 2026-12-24 ― 主張 12 件を追加
+- 01-foundations/06-category-theory/04-kan-extensions/03-kan.html ― 2026-12-24 ― 主張 6 件を追加
+- 01-foundations/06-category-theory/04-kan-extensions/05-category-of-elements.html ― 2026-12-24 ― 主張 7 件を追加
+- 01-foundations/06-category-theory/08-sheaf-cohomology/01-presheaves-sheaves.html ― 2026-12-24 ― 主張 4 件を追加
+- 01-foundations/06-category-theory/08-sheaf-cohomology/02-sheafification.html ― 2026-12-24 ― 主張 13 件を追加
+- 01-foundations/06-category-theory/08-sheaf-cohomology/03-direct-inverse-image.html ― 2026-12-24 ― 主張 19 件を追加
+- 01-foundations/06-category-theory/08-sheaf-cohomology/04-abelian-sheaves.html ― 2026-12-24 ― 主張 19 件を追加
+- 01-foundations/06-category-theory/08-sheaf-cohomology/05-flasque-cech.html ― 2026-12-24 ― 主張 16 件を追加
+- 01-foundations/06-category-theory/08-sheaf-cohomology/06-singular-comparison.html ― 2026-12-24 ― 主張 19 件を追加
+- 01-foundations/06-category-theory/09-topos-theory/01-presheaf-topos.html ― 2026-12-24 ― 主張 8 件を追加
+- 01-foundations/06-category-theory/09-topos-theory/02-sheaf-topos.html ― 2026-12-24 ― 主張 8 件を追加
+- 02-algebra/02-group-theory/01-groups/01-groups-subgroups.html ― 2026-12-24 ― 主張 49 件を追加
+- 02-algebra/02-group-theory/01-groups/02-order-cyclic.html ― 2026-12-24 ― 主張 22 件を追加
+- 02-algebra/02-group-theory/01-groups/03-cosets-lagrange.html ― 2026-12-24 ― 主張 35 件を追加
+- 02-algebra/02-group-theory/01-groups/04-normal-quotient.html ― 2026-12-24 ― 主張 22 件を追加
+- 02-algebra/02-group-theory/01-groups/05-homomorphism-theorems.html ― 2026-12-24 ― 主張 38 件を追加
+- 02-algebra/02-group-theory/01-groups/06-products.html ― 2026-12-24 ― 主張 22 件を追加
+- 02-algebra/02-group-theory/01-groups/07-extensions.html ― 2026-12-24 ― 主張 8 件を追加
+- 02-algebra/02-group-theory/02-group-actions/01-actions.html ― 2026-12-24 ― 主張 18 件を追加
+- 02-algebra/02-group-theory/02-group-actions/02-class-equation.html ― 2026-12-24 ― 主張 19 件を追加
+- 02-algebra/02-group-theory/02-group-actions/03-burnside-counting.html ― 2026-12-24 ― 主張 11 件を追加
+- 02-algebra/02-group-theory/02-group-actions/04-symmetric-groups.html ― 2026-12-24 ― 主張 17 件を追加
+- 02-algebra/02-group-theory/02-group-actions/05-sign-alternating.html ― 2026-12-24 ― 主張 16 件を追加
+- 02-algebra/02-group-theory/02-group-actions/06-simplicity-an.html ― 2026-12-24 ― 主張 12 件を追加（うち Case 見出し 4 件）
+- 02-algebra/02-group-theory/03-sylow/01-sylow-theorems.html ― 2026-12-24 ― 主張 9 件を追加（うち Case 見出し 2 件）
+- 02-algebra/02-group-theory/03-sylow/02-sylow-applications.html ― 2026-12-24 ― 主張 19 件を追加（うち Case 見出し 2 件）
+- 02-algebra/02-group-theory/03-sylow/04-solvable-nilpotent.html ― 2026-12-24 ― 主張 19 件を追加
+- 02-algebra/02-group-theory/03-sylow/05-subgroups-of-products.html ― 2026-12-24 ― 主張 23 件を追加
+- 02-algebra/02-group-theory/04-finite-abelian/01-structure.html ― 2026-12-24 ― 主張 23 件を追加
+- 02-algebra/02-group-theory/04-finite-abelian/02-minimal-decomposition.html ― 2026-12-24 ― 主張 21 件を追加
+- 02-algebra/02-group-theory/05-infinite-abelian/01-free-abelian.html ― 2026-12-24 ― 主張 20 件を追加 ― 構造定理 Step 3 の一意性の引用を直した（p 群の一意性 \ref{grp:abelian-p-group-unique} → 捩れ部分群が同型で保たれることと \ref{grp:finite-abelian-structure}）
+- 02-algebra/02-group-theory/05-infinite-abelian/02-divisible.html ― 2026-12-24 ― 主張 17 件を追加
+- 02-algebra/02-group-theory/05-infinite-abelian/03-torsion-free.html ― 2026-12-24 ― 主張 29 件を追加 ― ポントリャーギンの判定法 Step 2 の本文中にあった【主張：…】を地の文（「まず…を示す。」）に直し、見出しの直後に【主張】を置いた
+- 02-algebra/02-group-theory/05-infinite-abelian/04-pure-bounded.html ― 2026-12-24 ― 主張 33 件を追加
+- 02-algebra/02-group-theory/05-infinite-abelian/05-ext-whitehead.html ― 2026-12-24 ― 主張 13 件を追加
+- 02-algebra/02-group-theory/06-presentations/01-free-groups.html ― 2026-12-24 ― 主張 15 件を追加
+- 02-algebra/02-group-theory/06-presentations/02-presentations.html ― 2026-12-24 ― 主張 14 件を追加
+- 02-algebra/02-group-theory/07-representations/01-representations.html ― 2026-12-24 ― 主張 9 件を追加
+- 02-algebra/02-group-theory/07-representations/04-induced.html ― 2026-12-24 ― 主張 11 件を追加
+- 02-algebra/02-group-theory/07-representations/05-integrality.html ― 2026-12-24 ― 主張 14 件を追加
+- 02-algebra/03-commutative-algebra/01-basics/01-rings-ideals.html ― 2026-12-24 ― 主張 51 件を追加
