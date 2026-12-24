@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>フィルトレーションとパーシステンス加群 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="05-geometry-topology/02-algebraic-topology/12-persistent-homology/01-persistence-modules.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# フィルトレーションとパーシステンス加群 {#at:page-ph-modules keywords="persistence module over the real line, morphism of persistence modules, pointwise finite-dimensional, interval module, endomorphisms of interval modules, morphisms between interval modules, filtration of a simplicial complex, monotone function, sublevel set filtration, persistent homology, persistent Betti numbers, finite type persistence module, graded k[x]-modules, Zomorodian-Carlsson correspondence"}
+
+単体複体が少しずつ大きくなっていく列（フィルトレーション）があると、各段のホモロジーが包含写像でつながった列が得られる。**パーシステント・ホモロジー**は、この列全体を一つの代数的な対象（パーシステンス加群）とみなし、「どの段で生まれ、どの段で消える穴か」を読み取る理論である。このページでは、実数で番号づけたパーシステンス加群とその射、区間加群、単体複体のフィルトレーションとパーシステント・ホモロジー、有限型の加群を定義し、自然数で番号づけた加群が次数付き $k[x]$ 加群と同じものであること（ゾモロディアン–カールソンの対応）を示す。区間加群への分解は次のページ（\see{at:page-ph-barcodes}）で示す。
+
+> 資料：Edelsbrunner–Harer『Computational Topology: An Introduction』（AMS、2010）の第 VII 章（パーシステンス）と、Oudot『Persistence Theory: From Quiver Representations to Data Analysis』（AMS Mathematical Surveys and Monographs 209、2015）の第 1 章の流れを参考にした（どちらも書誌を出版社の目録で確かめた。2026-12-24 確認）。次数付き加群との対応は A. Zomorodian, G. Carlsson, "Computing persistent homology", *Discrete Comput. Geom.* 33 (2005) 249–274 による（書誌と要旨を出版社のページで確かめた。2026-12-24 確認）。証明は自分で書き下ろした。
+
+## 記法と定義の確認 {#at:sec-ph-modules-notation}
+
+::: notation
+- $k$ は体とする。ベクトル空間・線形写像はすべて $k$ 上で考え、$\operatorname{rank}f\defeq\dim\operatorname{im}f$ とする。次元定理 \tref{lin:rank-nullity} を使う。
+- 単体複体は有限とし（\ref{at:simplicial-complex}）、単体を頂点の集合と同一視する。$\sigma\subseteq\tau$ は「$\sigma$ は $\tau$ の面」を表す。有向単体の鎖複体 $C^{\mathrm{or}}(K)$ は \ref{at:oriented-chains}、単体写像とそれが誘導する鎖写像は \ref{at:simplicial-map}, \ref{at:simplicial-map-chain}。
+- **体係数の単体的ホモロジー**：$C_{n}(K;k)\defeq C^{\mathrm{or}}_{n}(K)\otimes_{\mathbb{Z}}k$ とおく。\ref{at:oriented-ordered-iso.1} から、これは各 $n$ 単体の頂点の並べ方を一つずつ選んだものを基底とする $k$ ベクトル空間で、境界写像 $\partial$ は同じ式で与えられる。$Z_{n}(K;k)\defeq\ker\partial_{n}$, $B_{n}(K;k)\defeq\operatorname{im}\partial_{n+1}$, $H_{n}(K;k)\defeq Z_{n}/B_{n}$ とする（鎖複体とホモロジーは \ref{ha:chain-complex}, \ref{ha:homology}）。単体写像 $f$ は $f_{\#}\otimes k$ によって $H_{n}(\,\cdot\,;k)$ の線形写像 $f_{*}$ を誘導し、$(g\circ f)_{*}=g_{*}\circ f_{*}$, $(\id)_{*}=\id$ である（\ref{at:simplicial-map-chain} をテンソルしたもの）。
+- 圏・関手・自然変換の言葉（\ref{cat:functor}, \ref{cat:natural-transformation}）は言い換えにだけ使う。
+- **選択公理**：使わない（扱うベクトル空間はほとんど有限次元で、選ぶものは有限個である）。
+:::
+
+## パーシステンス加群 {#at:sec-ph-modules-def}
+
+::: definition パーシステンス加群 {#at:ph-persistence-module keywords="persistence module indexed by a totally ordered set T (R, Z, N or {1,...,m}): vector spaces M_t and linear maps phi_{s,t} for s <= t with phi_{t,t} = id and phi_{t,u} phi_{s,t} = phi_{s,u}; morphism of persistence modules; isomorphism; direct sum; pointwise finite-dimensional" index="パーシステンス加群|ぱーしすてんすかぐん, 持続加群|じぞくかぐん, パーシステンス加群の射|ぱーしすてんすかぐんのしゃ, 各点で有限次元|かくてんでゆうげんじげん, 構造写像|こうぞうしゃぞう"}
+$T$ を $\mathbb{R}$ の部分集合（主に $\mathbb{R}$, $\mathbb{Z}$, $\N$, $\{1,\dots,m\}$）とし、通常の順序を入れる。
+
+1. $T$ で番号づけた **パーシステンス加群** $M$ とは、ベクトル空間の族 $(M_{t})_{t\in T}$ と、$s\le t$ となる $s,t\in T$ ごとの線形写像 $\varphi^{M}_{s,t}\colon M_{s}\to M_{t}$（**構造写像**）の組で、
+$$
+\varphi^{M}_{t,t}=\id_{M_{t}},\qquad\varphi^{M}_{t,u}\circ\varphi^{M}_{s,t}=\varphi^{M}_{s,u}\quad(s\le t\le u)
+$$
+を満たすものである。
+2. **射** $f\colon M\to N$ は線形写像の族 $f_{t}\colon M_{t}\to N_{t}$ で、$s\le t$ ならつねに $f_{t}\circ\varphi^{M}_{s,t}=\varphi^{N}_{s,t}\circ f_{s}$ を満たすものである。射の合成は各点の合成で定める。逆射をもつ射を同型という。
+3. **直和** $M\oplus N$ は $(M\oplus N)_{t}\defeq M_{t}\oplus N_{t}$, $\varphi^{M\oplus N}_{s,t}\defeq\varphi^{M}_{s,t}\oplus\varphi^{N}_{s,t}$ で定める（有限個・任意個の直和も同様）。
+4. すべての $M_{t}$ が有限次元のとき、$M$ は **各点で有限次元**であるという。
+:::
+
+::: intuition
+パーシステンス加群とは、時刻 $t$ ごとにベクトル空間があり、過去から未来へ向かう線形写像で矛盾なくつながっているものである。圏の言葉では、順序集合 $T$ を圏とみなしたときの、$T$ からベクトル空間の圏への関手であり、射は自然変換である。
+:::
+
+::: example
+1. $T=\{1,\dots,m\}$ のとき、パーシステンス加群は $\varphi_{i,i+1}$ だけで決まる（$\varphi_{i,j}=\varphi_{j-1,j}\circ\dots\circ\varphi_{i,i+1}$ とおけばよく、逆にこの式で定めたものは定義の条件を満たす）。つまり線形な向きの $A_{m}$ 型の箙 $\vec{A}_{m}$ の表現（\ref{mod:quiver-representation}）と同じものであり、射も同じである。
+2. ベクトル空間 $V$ と $a\in\mathbb{R}$ について、$t\ge a$ で $V$、$t<a$ で $0$、構造写像は $\id_{V}$ か $0$ としたものはパーシステンス加群である。
+:::
+
+::: proposition 核・像・余核 {#at:ph-kernel-image keywords="kernel, image and cokernel of a morphism of persistence modules are computed pointwise and are persistence modules; a morphism is an isomorphism iff it is pointwise bijective" index="パーシステンス加群の核|ぱーしすてんすかぐんのかく, パーシステンス加群の像|ぱーしすてんすかぐんのぞう"}
+$f\colon M\to N$ をパーシステンス加群の射とする。
+
+1. $(\ker f)_{t}\defeq\ker f_{t}$、$(\operatorname{im}f)_{t}\defeq\operatorname{im}f_{t}$ に $\varphi^{M}$, $\varphi^{N}$ を制限したもの、$(\operatorname{coker}f)_{t}\defeq N_{t}/\operatorname{im}f_{t}$ に $\varphi^{N}$ が誘導する写像を入れたものは、どれもパーシステンス加群である。
+2. $f$ が同型であることと、すべての $f_{t}$ が全単射であることは同値である。
+:::
+
+::: proof
+**1.** $x\in\ker f_{s}$ なら $f_{t}(\varphi^{M}_{s,t}x)=\varphi^{N}_{s,t}(f_{s}x)=0$ なので、$\varphi^{M}_{s,t}$ は $\ker f_{s}$ を $\ker f_{t}$ に写す。$y=f_{s}(x)$ なら $\varphi^{N}_{s,t}y=f_{t}(\varphi^{M}_{s,t}x)\in\operatorname{im}f_{t}$ なので、$\varphi^{N}_{s,t}$ は $\operatorname{im}f_{s}$ を $\operatorname{im}f_{t}$ に写し、したがって商 $N_{s}/\operatorname{im}f_{s}\to N_{t}/\operatorname{im}f_{t}$ を誘導する。恒等式 $\varphi_{t,t}=\id$, $\varphi_{t,u}\varphi_{s,t}=\varphi_{s,u}$ は、制限と誘導写像に引き継がれる。
+
+**2.** 同型なら各 $f_{t}$ は逆写像 $g_{t}$ をもつ。逆に各 $f_{t}$ が全単射なら、$g_{t}\defeq f_{t}^{-1}$ とおくと、$f_{t}\varphi^{M}_{s,t}=\varphi^{N}_{s,t}f_{s}$ の両辺に左から $g_{t}$、右から $g_{s}$ を掛けて $\varphi^{M}_{s,t}g_{s}=g_{t}\varphi^{N}_{s,t}$ を得る。よって $g=(g_{t})$ は射で、$f$ の逆射である。
+:::
+
+## 区間加群 {#at:sec-ph-modules-intervals}
+
+::: definition 区間加群 {#at:ph-interval-module keywords="interval of the real line (convex subset), interval module k_I with k on I and identity maps inside I, half-open interval modules k_[b,d) with d possibly infinity" index="区間加群|くかんかぐん, 区間（実数の）|くかんじっすうの"}
+$\mathbb{R}$ の空でない部分集合 $I$ が **区間**であるとは、$s<u<t$, $s,t\in I$ なら $u\in I$ となることをいう。区間 $I$ について、**区間加群** $k_{I}$ を、$t\in I$ なら $(k_{I})_{t}\defeq k$、それ以外は $0$ とし、$s\le t$ がともに $I$ に属するなら $\varphi_{s,t}\defeq\id_{k}$、それ以外は $\varphi_{s,t}\defeq0$ と定める。とくに $b<d\le\infty$ について $k_{[b,d)}$（$d=\infty$ なら $[b,\infty)$）をよく使う。
+:::
+
+::: intuition
+区間加群とは、区間 $I$ の間だけ $1$ 次元の空間が「生きていて」、その間は恒等写像でそのまま受け渡され、区間の外では $0$ になる加群である。一つの穴が時刻 $b$ に生まれ $d$ に消える様子を表す。
+:::
+
+区間加群が実際にパーシステンス加群であることを確かめる。$s\le t\le u$ について $\varphi_{t,u}\varphi_{s,t}=\varphi_{s,u}$ を示せばよい。$s,u\in I$ なら区間の性質から $t\in I$ で、両辺とも $\id_{k}$ である。$s\notin I$ または $u\notin I$ なら、右辺は $0$ で、左辺も始点 $(k_{I})_{s}=0$ か終点 $(k_{I})_{u}=0$ を通るので $0$ である。
+
+::: proposition 区間加群の自己準同型 {#at:ph-interval-endomorphisms keywords="End(k_I) = k; interval modules are indecomposable; k_I is isomorphic to k_J iff I = J" index="区間加群の直既約性|くかんかぐんのちょくきやくせい"}
+区間 $I$, $J$ について次が成り立つ。
+
+1. $k_{I}$ の自己準同型はスカラー倍だけであり、$\End(k_{I})\cong k$ である。とくに $k_{I}$ は直既約（$0$ でなく、$0$ でない二つの部分加群の直和に分かれない）である。
+2. $k_{I}\cong k_{J}$ であることと $I=J$ は同値である。
+:::
+
+::: proof
+**1.** $g\colon k_{I}\to k_{I}$ を射とすると、各 $t\in I$ で $g_{t}\in\End_{k}(k)=k$ である。$s\le t$ がともに $I$ に属するとき、$g_{t}\circ\id=\id\circ g_{s}$ から $g_{s}=g_{t}$ である。$I$ の任意の 2 点は大小比較できるので、$g_{t}$ は $t\in I$ によらない定数 $c$ で、$g=c\cdot\id$ である。$k_{I}=U\oplus W$ と部分加群の直和に分かれたとすると、$U$ への射影は冪等な自己準同型なので $c\in\{0,1\}$ で $c^{2}=c$、よって $U=0$ か $W=0$ である。$I\ne\varnothing$ なので $k_{I}\ne0$ である。
+
+**2.** 同型なら各 $t$ で $\dim(k_{I})_{t}=\dim(k_{J})_{t}$ で、これは $t\in I\iff t\in J$ を意味する。逆は明らかに恒等射が同型である。
+:::
+
+次の補題は、区間加群どうしの射が「重なりの上の恒等写像」のスカラー倍に限られることを述べる。安定性の議論（\see{at:page-ph-interleaving}）で使う。
+
+::: lemma 区間加群の間の射 {#at:ph-interval-hom keywords="Hom(k_[b,d), k_[b',d')) is one-dimensional, spanned by the identity on the overlap, if b' <= b < d' <= d, and zero otherwise" index="区間加群の間の射|くかんかぐんのあいだのしゃ"}
+$b<d\le\infty$, $b'<d'\le\infty$ とする。
+
+1. $b'\le b$ かつ $d'\le d$ なら、$t\in[b,d)\cap[b',d')=[b,d')$ で $\id_{k}$、それ以外で $0$ とした族 $\iota$ は射 $k_{[b,d)}\to k_{[b',d')}$ である（$d'\le b$ なら $\iota=0$）。
+2. $b'\le b<d'\le d$ なら任意の射 $k_{[b,d)}\to k_{[b',d')}$ は $\iota$ のスカラー倍で、それ以外の場合は射は $0$ だけである。
+:::
+
+::: proof
+$I\defeq[b,d)$, $J\defeq[b',d')$ とおく。射 $g$ は $t\in I\cap J$ でだけ $0$ でありえて、そこでは $g_{t}\in k$ である。
+
+**Step 1（射の形）.** 【主張：$g\ne0$ なら $b'\le b<d'\le d$ で、$g$ は $I\cap J=[b,d')$ の上の定数 $c\ne0$ 倍の $\iota$ である】$g_{t_{0}}=c\ne0$ となる $t_{0}\in I\cap J$ をとる。$b\le s\le t_{0}$ なら、$s,t_{0}\in I$ なので射の条件 $g_{t_{0}}\varphi^{I}_{s,t_{0}}=\varphi^{J}_{s,t_{0}}g_{s}$ の左辺は $c\ne0$ で、右辺が $0$ でないには $s\in J$ が必要である。よって $[b,t_{0}]\subseteq J$、とくに $b'\le b$ であり、このとき $\varphi^{J}_{s,t_{0}}=\id$ から $g_{s}=c$ である。$t_{0}\le t$, $t\in J$ なら、$g_{t}\varphi^{I}_{t_{0},t}=\varphi^{J}_{t_{0},t}g_{t_{0}}=c\ne0$ なので $t\in I$ が必要で、$g_{t}=c$ である。よって $[t_{0},d')\subseteq I$、つまり $d'\le d$ である。以上から $I\cap J=[b,d')$ の上で $g=c$ である。
+
+**Step 2（1 の射であること）.** 【主張：$b'\le b$, $d'\le d$ なら $\iota$ は射である】$s\le t$ について、$\iota_{t}\varphi^{I}_{s,t}$ が $0$ でないのは「$s,t\in I$ かつ $t\in J$」、すなわち $b\le s$ かつ $t<d'$（$t<d'\le d$ なので $t\in I$、$b'\le b\le s\le t$ なので $t\in J$）のときで、そのとき値は $1$ である。$\varphi^{J}_{s,t}\iota_{s}$ が $0$ でないのは「$s\in I\cap J$ かつ $t\in J$」、すなわち $b\le s$ かつ $t<d'$ のときで、値は $1$ である。両者は一致する。
+
+Step 2 が 1 である。Step 1 から、$g\ne0$ なら $b'\le b<d'\le d$ で $g=c\iota$ となるので、2 が従う。
+:::
+
+::: example
+$k_{[0,2)}\to k_{[1,3)}$ は $b'=1>0=b$ なので $0$ しかない。生まれる時刻が遅い加群へは、早く生まれた元を送れない（送ると、時刻 $0$ で送り先が $0$ なのに時刻 $1$ で $0$ でなくなり、可換性が崩れる）。逆に $k_{[1,3)}\to k_{[0,2)}$ は $[1,2)$ の上の恒等写像が射になる。
+:::
+
+## フィルトレーションとパーシステント・ホモロジー {#at:sec-ph-modules-filtration}
+
+::: definition フィルトレーション・単調関数・劣位集合 {#at:ph-filtration keywords="filtration of a finite simplicial complex indexed by R, monotone function on simplices f(sigma) <= f(tau) for sigma face of tau, sublevel set filtration K_t = f^{-1}(-infinity, t]" index="フィルトレーション（単体複体）|ふぃるとれーしょんたんたいふくたい, 単調関数（単体複体上）|たんちょうかんすうたんたいふくたいじょう, 劣位集合|れついしゅうごう, 劣位集合フィルトレーション|れついしゅうごうふぃるとれーしょん"}
+$K$ を有限単体複体とする。
+
+1. 部分複体の族 $(K_{t})_{t\in T}$ で $s\le t$ なら $K_{s}\subseteq K_{t}$ となるものを $K$ の（$T$ で番号づけた）**フィルトレーション**という。
+2. 関数 $f\colon K\to\mathbb{R}$ が **単調**であるとは、$\sigma\subseteq\tau$ ならつねに $f(\sigma)\le f(\tau)$ となることをいう。このとき $K^{f}_{t}\defeq\{\sigma\in K:f(\sigma)\le t\}$ を **劣位集合**といい、$(K^{f}_{t})_{t\in\mathbb{R}}$ を $f$ の **劣位集合フィルトレーション**という。
+:::
+
+::: intuition
+フィルトレーションとは、単体複体が時間とともに太っていく様子の記録である。単調関数は各単体に「現れる時刻」を与え、面は単体そのものより先に現れる。劣位集合は時刻 $t$ までに現れた単体の全体である。
+:::
+
+単調性から、$\tau\in K^{f}_{t}$ で $\sigma\subseteq\tau$ なら $f(\sigma)\le f(\tau)\le t$ なので、$K^{f}_{t}$ は部分複体である。
+
+::: definition パーシステント・ホモロジー {#at:ph-persistent-homology keywords="persistent homology module H_n(K_t; k) with maps induced by inclusions, persistent homology groups as images, persistent Betti numbers beta_n^{s,t} = rank of H_n(K_s) -> H_n(K_t)" index="パーシステント・ホモロジー|ぱーしすてんとほもろじー, 持続ホモロジー|じぞくほもろじー, パーシステント・ベッチ数|ぱーしすてんとべっちすう, パーシステント・ホモロジー群|ぱーしすてんとほもろじーぐん"}
+フィルトレーション $(K_{t})_{t\in T}$ と $n\ge0$ について、$M_{t}\defeq H_{n}(K_{t};k)$、$\varphi_{s,t}\defeq(\iota_{s,t})_{*}$（$\iota_{s,t}\colon K_{s}\hookrightarrow K_{t}$ は包含写像）と定めたパーシステンス加群 $H_{n}(K_{\bullet};k)$ を **$n$ 次のパーシステント・ホモロジー**という。$s\le t$ について $\operatorname{im}\varphi_{s,t}$ を **パーシステント・ホモロジー群**、その次元 $\beta^{s,t}_{n}\defeq\operatorname{rank}\varphi_{s,t}$ を **パーシステント・ベッチ数**という。
+:::
+
+::: intuition
+パーシステント・ホモロジーは、各時刻のホモロジーを包含写像でつないだ列である。パーシステント・ベッチ数 $\beta^{s,t}_{n}$ は、時刻 $s$ にすでにあった $n$ 次元の穴のうち、時刻 $t$ まで埋まらずに残っているものの個数である。
+:::
+
+これがパーシステンス加群であることは、包含写像について $\iota_{t,t}=\id$, $\iota_{t,u}\circ\iota_{s,t}=\iota_{s,u}$ が成り立ち、$H_{n}(\,\cdot\,;k)$ が恒等写像と合成を保つこと（記法の節）から従う。
+
+::: proposition パーシステント・ホモロジー群の表示 {#at:ph-persistent-group-formula keywords="im(H_n(K_s) -> H_n(K_t)) is isomorphic to Z_n(K_s) / (Z_n(K_s) cap B_n(K_t)); beta^{s,t} = dim Z_n(K_s) - dim(Z_n(K_s) cap B_n(K_t))" index="パーシステント・ホモロジー群の表示|ぱーしすてんとほもろじーぐんのひょうじ"}
+$K_{s}\subseteq K_{t}$ を有限単体複体とし、$C_{n}(K_{s};k)\subseteq C_{n}(K_{t};k)$ とみなす。このとき
+$$
+\operatorname{im}\bigl(H_{n}(K_{s};k)\to H_{n}(K_{t};k)\bigr)\cong Z_{n}(K_{s};k)\big/\bigl(Z_{n}(K_{s};k)\cap B_{n}(K_{t};k)\bigr)
+$$
+であり、したがって $\beta^{s,t}_{n}=\dim Z_{n}(K_{s};k)-\dim\bigl(Z_{n}(K_{s};k)\cap B_{n}(K_{t};k)\bigr)$ である。
+:::
+
+::: proof
+包含写像が誘導する鎖写像は、$K_{s}$ の有向単体を $K_{t}$ の同じ有向単体に送る包含 $C_{n}(K_{s};k)\hookrightarrow C_{n}(K_{t};k)$ である。合成 $Z_{n}(K_{s};k)\to H_{n}(K_{s};k)\to H_{n}(K_{t};k)$ は $z\mapsto z+B_{n}(K_{t};k)$ で、第一の写像は全射なので、合成の像は $\varphi_{s,t}$ の像に等しい。合成の核は $Z_{n}(K_{s};k)\cap B_{n}(K_{t};k)$ である。準同型定理から同型が得られ、次元の式は次元定理 \tref{lin:rank-nullity} による。
+:::
+
+::: example 三角形が埋まる
+頂点 $a,b,c$ をもつ 2 単体の全体を $K$ とし、$f$ を $f(a)=f(b)=f(c)=0$、$f(ab)=1$, $f(bc)=2$, $f(ca)=3$, $f(abc)=4$ で定める（単調である）。$H_{0}$：$t\in[0,1)$ では成分が 3 つで $\dim H_{0}=3$、$[1,2)$ で 2、$t\ge2$ で 1。$H_{1}$：$t\in[3,4)$ で $\partial$ の核が $ab+bc+ca$ で張られ（向きを $[a,b]$, $[b,c]$, $[c,a]$ にとる）、境界はまだないので $\dim H_{1}=1$、$t\ge4$ では $\partial[a,b,c]=[b,c]-[a,c]+[a,b]=[a,b]+[b,c]+[c,a]$ が境界になり $H_{1}=0$。$\beta^{3,3.5}_{1}=1$, $\beta^{3,4}_{1}=0$ である。
+:::
+
+## 有限型のパーシステンス加群 {#at:sec-ph-modules-finite-type}
+
+::: definition 有限型 {#at:ph-finite-type keywords="persistence module of finite type over R: pointwise finite-dimensional, zero below a_1, and structure maps are isomorphisms on each cell [a_i, a_{i+1}) of a finite grid a_1 < ... < a_m (with a_{m+1} = infinity); the grid is called a set of critical values" index="有限型（パーシステンス加群）|ゆうげんがたぱーしすてんすかぐん, 臨界値（パーシステンス加群）|りんかいちぱーしすてんすかぐん"}
+$\mathbb{R}$ で番号づけたパーシステンス加群 $M$ が **有限型**であるとは、各点で有限次元で、実数 $a_{1}<a_{2}<\dots<a_{m}$（$m\ge1$）があって次を満たすことをいう（$a_{m+1}\defeq\infty$ とおく）。
+
+1. $t<a_{1}$ なら $M_{t}=0$。
+2. $1\le i\le m$ と $a_{i}\le s\le t<a_{i+1}$ について、$\varphi_{s,t}$ は同型である。
+
+このような有限集合 $\{a_{1},\dots,a_{m}\}$ を $M$ の **臨界値の集合**（グリッド）という。臨界値の集合に点を付け加えたものも臨界値の集合である。
+:::
+
+::: intuition
+有限型の加群は、有限個の時刻 $a_{1},\dots,a_{m}$ でだけ変化し、その間の時間帯では何も起こらない加群である。最初の時刻より前には何もない。
+:::
+
+::: proposition 劣位集合フィルトレーションは有限型 {#at:ph-sublevel-finite-type keywords="persistent homology of the sublevel set filtration of a monotone function on a finite simplicial complex is of finite type, with critical values the values of f" index="劣位集合フィルトレーションの有限性|れついしゅうごうふぃるとれーしょんのゆうげんせい"}
+$K\ne\varnothing$ を有限単体複体、$f\colon K\to\mathbb{R}$ を単調関数とする。$f$ の値を小さい順に $a_{1}<\dots<a_{m}$ とすると、各 $n$ について $H_{n}(K^{f}_{\bullet};k)$ は $\{a_{1},\dots,a_{m}\}$ を臨界値の集合とする有限型の加群である。
+:::
+
+::: proof
+$K$ は有限なので $C_{n}(K^{f}_{t};k)$ は有限次元で、$H_{n}(K^{f}_{t};k)$ も有限次元である。$t<a_{1}$ なら $K^{f}_{t}=\varnothing$ で $H_{n}=0$ である。$a_{i}\le s\le t<a_{i+1}$ なら、$f(\sigma)\le t$ と $f(\sigma)\le s$ は（$f$ の値が $(s,t]$ にないので）同値で、$K^{f}_{s}=K^{f}_{t}$、$\iota_{s,t}=\id$ である。よって $\varphi_{s,t}=\id$ は同型である。
+:::
+
+一般のフィルトレーション $(K_{t})_{t\in\mathbb{R}}$ でも、各単体 $\sigma$ について $\{t:\sigma\in K_{t}\}$ が $[f(\sigma),\infty)$ の形（または空）なら、$f$ は（$\sigma$ を含まない単体を除いた複体の上の）単調関数で $K_{t}=K^{f}_{t}$ である。以下で扱うフィルトレーションはすべてこの形である。
+
+## 次数付き加群との対応 {#at:sec-ph-modules-graded}
+
+$\N$ で番号づけたパーシステンス加群は、多項式環 $k[x]$ 上の次数付き加群と同じものである。この見方により、パーシステンス加群の理論が PID 上の加群の理論の一部であることがわかる。
+
+::: definition 次数付き $k[x]$ 加群 {#at:ph-graded-module keywords="graded k[x]-module: direct sum of M_n (n >= 0) with x M_n contained in M_{n+1}; graded homomorphisms preserve degree" index="次数付き加群（k[x] 上）|じすうつきかぐんけいえっくすじょう, 斉次元|せいじげん"}
+$k[x]$ 加群 $P$ と $k$ 部分空間の族 $(P_{n})_{n\in\N}$ で、$P=\bigoplus_{n}P_{n}$（ベクトル空間として）かつ $xP_{n}\subseteq P_{n+1}$ を満たすものを **次数付き $k[x]$ 加群**という。$P_{n}$ の元を次数 $n$ の **斉次元**という。次数付き加群の射は、$k[x]$ 線形写像 $h$ で $h(P_{n})\subseteq Q_{n}$ を満たすものとする。
+:::
+
+::: intuition
+次数付き加群とは、次数ごとに分かれたベクトル空間に、「次数を一つ上げる」作用 $x$ が入ったものである。$x$ を掛けることを「時刻を一つ進める」ことと読めば、パーシステンス加群そのものになる。
+:::
+
+::: theorem ゾモロディアン–カールソンの対応 {#at:ph-graded-correspondence keywords="Zomorodian-Carlsson correspondence: N-indexed persistence modules are equivalent to graded k[x]-modules, with M_n the degree n part and x acting by phi_{n,n+1}; finite type (pointwise finite-dimensional and eventually constant) corresponds to finitely generated" index="ゾモロディアン–カールソンの対応|ぞもろでぃあんかーるそんのたいおう" refname="ゾモロディアン–カールソンの対応"}
+1. $\N$ で番号づけたパーシステンス加群 $M$ に $\alpha(M)\defeq\bigoplus_{n}M_{n}$ を対応させ、$x$ を $M_{n}$ の上で $\varphi_{n,n+1}$ として作用させると、次数付き $k[x]$ 加群が得られる。射 $f$ には $\alpha(f)\defeq\bigoplus_{n}f_{n}$ を対応させる。逆に次数付き加群 $P$ に、$M_{n}\defeq P_{n}$, $\varphi_{m,n}\defeq(x^{n-m}\text{ 倍})|_{P_{m}}$ を対応させる構成 $\beta$ がある。$\alpha$ と $\beta$ は互いに逆で、射の集合の全単射 $\operatorname{Hom}(M,N)\cong\operatorname{Hom}(\alpha M,\alpha N)$ を与える。
+2. $\alpha(M)$ が有限生成であることと、「すべての $M_{n}$ が有限次元で、ある $N$ があって $n\ge N$ なら $\varphi_{n,n+1}$ が同型」となることは同値である。
+:::
+
+::: intuition
+自然数の時刻で番号づけたパーシステンス加群と、$x$ が時刻を進める次数付きの $k[x]$ 加群は、まったく同じものの二つの書き方である。有限次元で最後は変化しなくなる加群は、有限個の元で生成される加群に対応する。
+:::
+
+::: proof
+**Step 1（$\alpha(M)$ が次数付き加群であること）.** 【主張：$x$ の作用は $k[x]$ 加群の構造を定め、$xM_{n}\subseteq M_{n+1}$ である】$k[x]$ 加群の構造は、$k$ 線形な自己準同型（$x$ の作用）を一つ与えれば決まる。$\bigoplus_{n}M_{n}$ の $k$ 線形写像 $X$ を各 $M_{n}$ の上で $\varphi_{n,n+1}$ と定めると、$X(M_{n})\subseteq M_{n+1}$ である。また構造写像の合成則から $X^{j}|_{M_{n}}=\varphi_{n,n+j}$ である（$j$ についての帰納法：$X^{j+1}|_{M_{n}}=\varphi_{n+j,n+j+1}\varphi_{n,n+j}=\varphi_{n,n+j+1}$）。
+
+**Step 2（射の対応）.** 【主張：$k$ 線形写像の族 $(f_{n})$ がパーシステンス加群の射であることと、$\bigoplus f_{n}$ が $k[x]$ 線形であることは同値である】$\bigoplus f_{n}$ が $k[x]$ 線形 $\iff$ $X$ と可換 $\iff$ すべての $n$ で $f_{n+1}\varphi^{M}_{n,n+1}=\varphi^{N}_{n,n+1}f_{n}$ である。最後の条件は、Step 1 の $\varphi_{m,n}=\varphi_{n-1,n}\cdots\varphi_{m,m+1}$ から、すべての $m\le n$ での $f_{n}\varphi^{M}_{m,n}=\varphi^{N}_{m,n}f_{m}$ と同値である（隣り合う四角形を並べればよい）。次数を保つ $k[x]$ 線形写像は、各 $P_{n}$ への制限の族で決まるので、対応は全単射である。
+
+**Step 3（逆の構成）.** 【主張：$\beta(P)$ はパーシステンス加群で、$\alpha\beta(P)=P$, $\beta\alpha(M)=M$ である】$\varphi_{n,n}=x^{0}=\id$、$\varphi_{n,u}\varphi_{m,n}=x^{u-n}x^{n-m}=x^{u-m}=\varphi_{m,u}$ なので $\beta(P)$ はパーシステンス加群である。$\alpha\beta(P)$ は $P$ と同じ次数付きベクトル空間に同じ $x$ の作用を入れたものである。$\beta\alpha(M)$ の構造写像は Step 1 から $X^{n-m}|_{M_{m}}=\varphi_{m,n}$ で、$M$ に一致する。これで 1 が示された。
+
+**Step 4（2 の ⇐）.** 【主張：条件が成り立てば $\alpha(M)$ は有限生成である】$M_{0},\dots,M_{N}$ の基底を合わせた有限集合 $G$ をとる。次数 $n\le N$ の元は $G$ の一次結合である。$n>N$ のとき、$\varphi_{N,n}=\varphi_{n-1,n}\cdots\varphi_{N,N+1}$ は同型の合成なので全射で、$M_{n}$ の元は $x^{n-N}$ と $M_{N}$ の元の積として $G$ の $k[x]$ 一次結合になる。
+
+**Step 5（2 の ⇒）.** 【主張：$\alpha(M)$ が有限生成なら条件が成り立つ】生成元の斉次成分をとって、有限個の斉次元 $g_{1},\dots,g_{r}$（次数 $d_{1},\dots,d_{r}$）で生成されるとしてよい。$M_{n}$ は $x^{n-d_{i}}g_{i}$（$d_{i}\le n$）で張られるので有限次元で、$n\ge D\defeq\max d_{i}$ なら $\varphi_{n,n+1}$ は全射である。次に、$x$ のある冪で $0$ になる元の全体 $\mathcal{T}$ は部分加群で、斉次成分ごとに閉じている（$x^{j}\sum_{n}m_{n}=0$ なら次数ごとに $x^{j}m_{n}=0$）。$k[x]$ は PID なので、\ref{mod:pid-noetherian-modules} から $\mathcal{T}$ は有限生成で、上と同じく有限個の斉次元 $h_{1},\dots,h_{q}$（次数 $e_{l}$, $x^{j_{l}}h_{l}=0$）で生成される。$E\defeq\max_{l}(e_{l}+j_{l})$ とおくと、$n\ge E$ なら $\mathcal{T}\cap M_{n}$ は $x^{n-e_{l}}h_{l}$ たちで張られ、$n-e_{l}\ge j_{l}$ なのでこれらは $0$、よって $\mathcal{T}\cap M_{n}=0$ である。$\varphi_{n,n+1}$ の核は $\mathcal{T}\cap M_{n}$ に含まれるので、$n\ge\max(D,E)$ なら $\varphi_{n,n+1}$ は同型である。
+
+::: hypcheck
+- **$k$ が体であること**：Step 4・5 で「有限次元」「基底」を使った。$k[x]$ が PID であることは Step 5 で \ref{mod:pid-noetherian-modules} を使うのに必要である。
+- **番号が $\N$ であること**：Step 1 で $x$ が次数を $1$ 上げることに使った。$\mathbb{Z}$ で番号づけると、同じ構成は次数付き $k[x]$ 加群で負の次数も許すものに対応するが、2 の有限生成性との対応は崩れる（たとえば $t\in\mathbb{Z}$ すべてで $k$、構造写像が恒等写像の加群は有限生成でない）。
+- **選択公理**：使わない（基底と生成元は有限個）。
+:::
+:::
+
+::: example
+区間加群 $k_{[b,d)}$ を $\N$ に制限したもの（$b<d$ は自然数、$d=\infty$ も可）は、$d<\infty$ なら $\Sigma^{b}k[x]/(x^{d-b})$、$d=\infty$ なら $\Sigma^{b}k[x]$ に対応する。ここで $\Sigma^{b}$ は次数を $b$ だけずらすことを表す。次のページの区間分解は、有限生成な次数付き $k[x]$ 加群がこれらの直和になるという、PID 上の構造定理の次数付き版に対応する。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 体 $k$ の標数は使っていない。パーシステンス加群の定義は全順序集合 $T$ の性質（任意の 2 点が比較できる）を区間加群の自己準同型の計算（\ref{at:ph-interval-endomorphisms}）で使ったが、定義そのものは半順序集合でも意味をもち、多重パラメータの理論（\see{at:page-ph-multi-zigzag}）ではそれを使う。
+
+**変形と一般化.** 係数を体ではなく $\mathbb{Z}$ にすると、ゾモロディアン–カールソンの対応は次数付き $\mathbb{Z}[x]$ 加群との対応になるが、$\mathbb{Z}[x]$ は PID でないため分類は格段に難しくなる（Zomorodian–Carlsson 2005 は体係数で分類を与え、PID 係数では個々のパーシステント・ホモロジー群の計算法を与えた、と要旨に述べている）。単体複体のフィルトレーションの代わりに、位相空間 $X$ 上の関数 $f$ の劣位集合 $f^{-1}(-\infty,t]$ の特異ホモロジーを並べてもパーシステンス加群が得られる。
+
+**高い視点から.** パーシステンス加群は「順序集合 $(\mathbb{R},\le)$ の表現」である。箙の表現論で頂点を有限個から連続体に増やしたものと考えると、次のページの区間分解は「線形な $A_{n}$ 型の箙の表現は区間表現の直和」（\ref{mod:an-linear-classification}）の連続版であり、時間軸を細かく刻んだ極限に見える。フィルトレーションは映画のフィルム、パーシステント・ホモロジーは各コマに写った穴の台帳で、構造写像はコマからコマへの「同じ穴の追跡」にあたる。
+:::
+
+## 問題 {#at:sec-ph-modules-problems}
+
+::: problem {#at:prob-ph-direct-sum-rank}
+パーシステンス加群 $M$, $N$ と $s\le t$ について、$\operatorname{rank}\varphi^{M\oplus N}_{s,t}=\operatorname{rank}\varphi^{M}_{s,t}+\operatorname{rank}\varphi^{N}_{s,t}$ を示せ。また $\operatorname{rank}\varphi^{k_{[b,d)}}_{s,t}$ を求めよ。
+:::
+
+::: solution
+$\varphi^{M\oplus N}_{s,t}=\varphi^{M}_{s,t}\oplus\varphi^{N}_{s,t}$ の像は $\operatorname{im}\varphi^{M}_{s,t}\oplus\operatorname{im}\varphi^{N}_{s,t}$ なので、次元は和になる。$k_{[b,d)}$ では、$\varphi_{s,t}$ は $s,t\in[b,d)$ のとき $\id_{k}$、それ以外で $0$ なので、$\operatorname{rank}\varphi_{s,t}=1$ であることと $b\le s\le t<d$ は同値で、それ以外では $0$ である。
+:::
+
+::: problem {#at:prob-ph-circle-filtration}
+正方形の 4 頂点 $v_{1},\dots,v_{4}$ と 4 辺 $v_{1}v_{2},v_{2}v_{3},v_{3}v_{4},v_{4}v_{1}$、対角線 $v_{1}v_{3}$ と 2 つの三角形 $v_{1}v_{2}v_{3}$, $v_{1}v_{3}v_{4}$ からなる単体複体 $K$ 上の単調関数 $f$ を、頂点で $0$、4 辺で $1$、対角線で $2$、三角形 $v_{1}v_{2}v_{3}$ で $2$、$v_{1}v_{3}v_{4}$ で $3$ と定める。$\dim H_{1}(K^{f}_{t};k)$ を $t$ の関数として求め、$\beta^{1,2}_{1}$, $\beta^{2,3}_{1}$ を求めよ。
+:::
+
+::: solution
+$t<1$ では 1 次元の単体がなく $H_{1}=0$。$1\le t<2$ では 4 辺の閉路だけのグラフ（円周）なので $\dim Z_{1}=4-4+1=1$, $B_{1}=0$、$\dim H_{1}=1$。$2\le t<3$ では対角線と三角形 $v_{1}v_{2}v_{3}$ が加わり、辺は 5 本、頂点は 4 つで連結なので $\dim Z_{1}=5-4+1=2$、$B_{1}$ は $\partial[v_{1},v_{2},v_{3}]$ で張られて 1 次元、$\dim H_{1}=1$。$t\ge3$ では $B_{1}$ が 2 次元になり（2 つの三角形の境界は、対角線以外の辺の現れ方が異なるので一次独立）、$H_{1}=0$。
+
+$\beta^{1,2}_{1}$：$Z_{1}(K^{f}_{1})$ は外周 $z=[v_{1},v_{2}]+[v_{2},v_{3}]+[v_{3},v_{4}]+[v_{4},v_{1}]$ で張られる。$B_{1}(K^{f}_{2})=k\,\partial[v_{1},v_{2},v_{3}]$ で、$\partial[v_{1},v_{2},v_{3}]=[v_{2},v_{3}]-[v_{1},v_{3}]+[v_{1},v_{2}]$ は対角線を含むので $z$ のスカラー倍でない。\ref{at:ph-persistent-group-formula} から $\beta^{1,2}_{1}=1-0=1$。$\beta^{2,3}_{1}$：$Z_{1}(K^{f}_{2})$ は 2 次元、$B_{1}(K^{f}_{3})$ も 2 次元で $Z_{1}(K^{f}_{2})=Z_{1}(K)$ に含まれ、次元が等しいので一致する。よって $\beta^{2,3}_{1}=2-2=0$。外周の穴は時刻 $1$ に生まれ $3$ に消える。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \see{at:sec-ph-modules-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
