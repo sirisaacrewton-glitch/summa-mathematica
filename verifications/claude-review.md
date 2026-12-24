@@ -11241,3 +11241,223 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 06-applied-mathematics/06-social-sciences/03-ethics-systems/02-leximin.html ― 2026-12-24 ― 直感 3 件を追加
 - 06-applied-mathematics/06-social-sciences/03-ethics-systems/03-cake-cutting.html ― 2026-12-24 ― 直感 2 件を追加
 - 07-combinatorics/02-graph-theory/05-hamilton-infinite/02-infinite-graphs.html ― 2026-12-24 ― 直感 3 件を追加
+- 01-foundations/01-general-logic/03-modal-logic/05-canonical-models.html ― 2026-12-24 ― 典拠の点検：メローニへの帰属を zbMATH（著者名 Meloni、題の語 provability）で検索したが見つからず、未確認のまま検索記録を追記。
+- 01-foundations/01-general-logic/04-modal-logic-cs/05-ltl.html ― 2026-12-24 ― 典拠の点検：Gabbay–Pnueli–Shelah–Stavi 1980 は zbMATH に題名で見つからなかったことを追記（完全性の所在は未確認のまま）。
+- 01-foundations/01-general-logic/04-modal-logic-cs/06-ctl.html ― 2026-12-24 ― 典拠の点検：CTL* の充足可能性の 2EXPTIME 完全性を二次資料（arXiv:1810.09142、arXiv:1410.7551 の要旨）で確認し「知られているとされる」を外した。Vardi–Stockmeyer 1985・Emerson–Jutla 1988 の会議論文は zbMATH で再検索しても見つからず未確認のまま。AFGp が CTL で書けないことは Emerson–Halpern 1986 の要旨（Zbl 0629.68020）に記述なく未確認のまま。
+- 01-foundations/01-general-logic/04-modal-logic-cs/07-ctl-model-checking.html ― 2026-12-24 ― 典拠の点検：CTL* のモデル検査の PSPACE 完全性を解消。上界は Emerson–Lei 1987 の書評（Zbl 0615.68019：LTL の任意のアルゴリズムから同じ程度の CTL* のアルゴリズムが得られる）＋LTL の結果、下界は Aφ による帰着（arXiv:1410.7551 の要旨も参照）。公平性の時間評価の形は未確認のまま。
+- 01-foundations/01-general-logic/04-modal-logic-cs/11-parity-games.html ― 2026-12-24 ― 典拠の点検：Jurdziński の評価式を Gazda–Willemse arXiv:1407.2149 の要旨で照合（元のアルゴリズムで全解は ⌈d/2⌉ の形、⌊d/2⌋ の形は同論文の改良として述べられている）と追記し、⌊d/2⌋ の形の対象は未確認と明記。Emerson–Jutla 1991・Mostowski 1991 は zbMATH で見つからなかったことを追記。
+- 01-foundations/01-general-logic/04-modal-logic-cs/12-mu-model-checking.html ― 2026-12-24 ― 典拠の点検：Emerson–Jutla 1991・Stirling 1995・Emerson–Lei LICS 1986 を zbMATH で再検索したが見つからず、検索記録を追記（未確認のまま）。
+- 01-foundations/01-general-logic/04-modal-logic-cs/19-van-benthem.html ― 2026-12-24 ― 典拠の点検：博士論文 Modal Correspondence Theory は zbMATH に題名で見つからず、年は未確認と追記（増補版 Zbl 0639.03014 は既確認）。
+- 01-foundations/02-model-theory/01-elementary-extensions/04-acf.html ― 2026-12-24 ― 典拠の点検：「構文論的な証明もあるとされる（典拠は未確認）」を、タルスキの原始再帰的な量化子消去と Heintz 1983（Zbl 0546.03017 の書評）で裏づけて書き直した。終結式による方法・選択公理の不使用は未確認と明記。
+- 01-foundations/02-model-theory/01-elementary-extensions/06-ordered-fields.html ― 2026-12-24 ― 典拠の点検：中間値の公理との同値の典拠を zbMATH で検索したが見つからず、検索記録を追記。
+- 01-foundations/02-model-theory/01-elementary-extensions/08-rcf-qe.html ― 2026-12-24 ― 典拠の点検：R_exp の o 極小性・量化子消去の不成立について、Wilkie の書評（Zbl 0892.03013）と van den Dries 1984（Zbl 0585.03006）の書評を見たが記述なく、未確認のまま検索記録を追記。
+- 01-foundations/02-model-theory/02-types-and-countable-models/02-countable-models.html ― 2026-12-24 ― 典拠の点検：ヴォート予想の現状を arXiv で調べた結果（一階の場合は特殊ケースの論文のみで解決の主張なし。無限論理 L_{ω1ω} の反例を主張する arXiv:2610.15217（2026 年 10 月、要旨のみ確認）があること、それが一階の予想を否定しないこと）を追記。
+- 01-foundations/02-model-theory/02-types-and-countable-models/05-random-graph.html ― 2026-12-24 ― 典拠の点検：シェラ–スペンサーの無理数／有理数の区別を arXiv:2405.09146 の要旨で確認し、「有理数では成り立たないことがある」を要旨どおり「0–1 法則が成り立つのは α が無理数のときちょうど」に直して未確認を外した（原論文は未読と明記）。
+- 01-foundations/02-model-theory/02-types-and-countable-models/06-fraisse-limits.html ― 2026-12-24 ― 典拠の点検：QU の完備化がウリゾーン空間であることを arXiv で検索したが述べる要旨はなく、検索記録を追記。
+- 01-foundations/02-model-theory/02-types-and-countable-models/08-rational-urysohn.html ― 2026-12-24 ― 典拠の点検：同上（完備化の事実）の検索記録を追記。コンパクト集合への延長は未確認のまま。
+- 01-foundations/02-model-theory/03-ultraproducts/02-ultrapower-saturation.html ― 2026-12-24 ― 典拠の点検：¬CH で (N,<) の超冪が同型でない例について、Farah–Hart–Sherman arXiv:1004.0741 の要旨（安定 ⟺ ¬CH でも超冪がすべて同型）を典拠として追記。本文の正確な形は未確認と明記。
+- 01-foundations/02-model-theory/04-uncountable-categoricity/06-dimension.html ― 2026-12-24 ― 典拠の点検：Hrushovski 1993（Zbl 0804.03020：ザイルバーの予想を否定）と Hrushovski–Zilber 1996（Zbl 0843.03020：非常に豊富な 1 次元ザリスキー幾何は代数曲線）の内容を zbMATH で確認し、「検索結果の要約による」「主定理は未確認」を置き換えた。
+- 01-foundations/02-model-theory/04-uncountable-categoricity/07-morley.html ― 2026-12-24 ― 典拠の点検：典拠のない歴史的評価の一文（分類理論・幾何的モデル理論の出発点）を削除。
+- 01-foundations/02-model-theory/05-linear-orders/02-countable-orders.html ― 2026-12-24 ― 典拠の点検：ハウスドルフの論文のページ（58, 106–169; 59, 84–159）を JFM の記録で補い、書評に η1 の主張が明示されていないことを追記（未確認のまま）。
+- 01-foundations/02-model-theory/05-linear-orders/03-scattered-orders.html ― 2026-12-24 ― 典拠の点検：有限凝縮の反復の階数とハウスドルフ階数の「関係は文献によって定義の細部が異なる（未確認）」は本筋に関係なく確かめようがないので削った。資料の注の「細部は未確認」は残した。
+- 01-foundations/02-model-theory/05-linear-orders/04-ef-linear-orders.html ― 2026-12-24 ― 典拠の点検：モストフスキ–タルスキの 1949 年の要旨を zbMATH で著者名で検索したが収録がなく、未確認のまま検索の記録を添えた。
+- 01-foundations/02-model-theory/06-stability-theory/05-independence.html ― 2026-12-24 ― 典拠の点検：Kim–Pillay の単純な理論の特徴づけを zbMATH の書評（Zbl 0897.03036）で確認して内容を添えた。安定版の形と帰属は見つからず未確認のまま（検索の記録を添えた）。
+- 01-foundations/03-computation/02-computability/03-ackermann.html ― 2026-12-24 ― 典拠の点検：クライゼルの 1951–52 年の論文（Zbl 0044.00302、0046.00701）を見つけたが書評に ε0 の記述がなく未確認のまま。Schwichtenberg の論文は zbMATH に要旨がないことを添えた。
+- 01-foundations/03-computation/02-computability/07-turing-completeness.html ― 2026-12-24 ― 典拠の点検：ライフゲームによる計算機の模倣を Winning Ways 第 4 巻第 2 版第 25 章の書評（Zbl 1084.00002）で確認して典拠を付けた。ポストの正準系の 1943 年の論文の書誌（Zbl 0063.06327）を付けた（内容は未確認）。組合せ子論理・プログラミング言語は未確認のまま。
+- 01-foundations/03-computation/03-advanced-computability/11-rice-shapiro.html ― 2026-12-24 ― 典拠の点検：1957 年の講演要約が「実効的演算は部分再帰汎関数の制限」を述べることを zbMATH の書評（Zbl 0201.33007）で確認して添えた。1959 年の論文中の形は未確認のまま。
+- 01-foundations/03-computation/03-advanced-computability/12-index-set-completeness.html ― 2026-12-24 ― 典拠の点検：REC の Σ3 完全性の典拠を zbMATH で探したが見つからず、検索の記録を添えた。
+- 01-foundations/03-computation/03-advanced-computability/13-low-basis.html ― 2026-12-24 ― 典拠の点検：Jockusch–Soare 1972 の定理 2.1 が低基底定理であることを書評（Zbl 0262.02041）で確認。ハイパー免疫自由基底定理・錐の回避がこの論文にあるかは未確認のまま。
+- 01-foundations/03-computation/03-advanced-computability/14-difference-hierarchy.html ― 2026-12-24 ― 典拠の点検：クーパーの定理の原典を zbMATH で探したが見つからず、検索の記録を添えた。
+- 01-foundations/03-computation/04-complexity/01-time-complexity.html ― 2026-12-24 ― 典拠の点検：Cook–Reckhow の zbMATH の記録（Zbl 0284.68038）に要旨・書評がないことを添えた（未確認のまま）。
+- 01-foundations/03-computation/04-complexity/05-logspace.html ― 2026-12-24 ― 典拠の点検：決定性 LBA の言語が文脈依存であることを Landweber 1963 の定理 3 として書評（Zbl 0116.11702）で確認し、Kuroda の書評の記述と合わせて帰属を確定。非決定性の場合の帰属は未確認のまま。閉じていなかった括弧を直した。Vardi の記録（Zbl 08285878）に要旨がないことを添えた。
+- 01-foundations/03-computation/04-complexity/07-probabilistic-quantum.html ― 2026-12-24 ― 典拠の点検：振幅の近似について、関連する Bernstein–Vazirani（Zbl 0895.68042）と Adleman–DeMarrais–Huang（Zbl 0895.68043）の要旨の記述を添えた。主張そのものの細部は未確認のまま。
+- 01-foundations/03-computation/04-complexity/08-circuits.html ― 2026-12-24 ― 典拠の点検：Razborov（Zbl 0621.94027）と Alon–Boppana（Zbl 0631.68041）の書評の内容を添えた。書評は Alon–Boppana の下界を「超多項式」とだけ述べ、「指数的」は確かめられなかった。ハスタードの論文は zbMATH で見つからなかった。
+- 01-foundations/03-computation/04-complexity/10-interactive-proofs.html ― 2026-12-24 ― 典拠の点検：Goldwasser–Sipser の論文を zbMATH で探したが見つからず、検索の記録を添えた。
+- 01-foundations/03-computation/04-complexity/11-parallel.html ― 2026-12-24 ― 典拠の点検：Beame–Cook–Hoover の要旨を再確認（一様性の種類は書かれていない）。チストフについては体上の階数の論文（Zbl 0591.65035）しか見つからず、可換環上の行列式は未確認のまま。
+- 01-foundations/03-computation/04-complexity/16-bpp-ph.html ― 2026-12-24 ― 典拠の点検：Impagliazzo–Wigderson の zbMATH の記録（Zbl 0962.68058）に要旨・書評がないことを添えた（未確認のまま）。
+- 01-foundations/03-computation/04-complexity/17-single-tape-time.html ― 2026-12-24 ― 典拠の点検：ヘニー（1965）の結果を Pighizzini（LATA 2016, Zbl 1435.68182）の zbMATH 要約で確認（線形時間の単一テープ機械＝有限オートマトン。o(n log n) 形はその改良）。「未確認」を外した。
+- 01-foundations/03-computation/04-complexity/18-more-np-complete.html ― 2026-12-24 ― 典拠の点検：平面グラフ（次数 4 以下）の 3 彩色の NP 完全性を Dailey（Zbl 0448.05030）の書評で確認して典拠に追加。ストックマイヤーの SIGACT News 論文は zbMATH に収録なし、GJS の内容は書評なしで未確認のまま（記録を追記）。
+- 01-foundations/03-computation/04-complexity/19-geography.html ― 2026-12-24 ― 典拠の点検：無向頂点地理ゲームが多項式時間であることを Monti–Sinaimeri（Zbl 1440.05148）の要旨で確認。Fraenkel–Scheinerman–Ullman への帰属は未確認のまま。
+- 01-foundations/03-computation/04-complexity/21-pratt.html ― 2026-12-24 ― 典拠の点検：ゴールドワッサー–キリアンの方法がより小さい数の列に帰着することを Schoof（Zbl 1196.11169）の書評で確認し、「とされる」「内容は未確認」を外した。
+- 01-foundations/03-computation/05-algorithmic-randomness/01-kolmogorov.html ― 2026-12-24 ― 典拠の点検：期待値とエントロピーの差の正確な形（0 ≤ Σf H − エントロピー ≤ H(f)+O(1)、接頭辞なし複雑性）を Grünwald–Vitányi arXiv:cs/0410002v1 定理 2.10 の本文で確認し、正確な形を書いて「未確認」を外した（平易な K ではなく H での主張であることを明記）。
+- 01-foundations/03-computation/05-algorithmic-randomness/02-prefix-free-complexity.html ― 2026-12-24 ― 典拠の点検：自己区切りの機械と接頭辞なしの機械の一致を短い証明で示した。情報の対称性を Grünwald–Vitányi arXiv:cs/0410002v1 定理 3.3 と注意（ガーチに帰属）で確認し、x* 形と (x,H(x)) 形の同値を注記。チャイティンへの帰属は未確認のまま。
+- 01-foundations/03-computation/06-lambda-calculus/01-untyped-lambda.html ― 2026-12-24 ― 典拠の点検：βη 簡約の合流性を Nipkow（Zbl 0958.03011）・Kamareddine–Rahli（Zbl 1311.03030）で確認。反射的対象と λ 代数・λ モデルの対応を Barendregt 1984（Zbl 0558.03006）の書評で確認。「未確認」を外した。
+- 01-foundations/03-computation/06-lambda-calculus/02-lambda-definability.html ― 2026-12-24 ― 典拠の点検：前者関数をクリーネが得たことを Kiselyov（Zbl 1444.03018）の要旨で確認。チャーチの提唱のきっかけという後半は未確認のまま（検索記録を追記）。
+- 01-foundations/03-computation/06-lambda-calculus/03-combinatory-logic.html ― 2026-12-24 ― 典拠の点検：外延的なラムダ計算と外延的なコンビネータ論理の同等性を Altenkirch ほか（FSCD 2023, Zbl 1548.03023）で確認。A_β の件は未確認のまま（検索記録を追記）。
+- 01-foundations/03-computation/06-lambda-calculus/05-partial-definability.html ― 2026-12-24 ― 典拠の点検：可解でない項の同一視の無矛盾性を Barendregt 1977（Zbl 0445.03005）と Barendregt–Bergstra–Klop–Volken（Zbl 0408.03012）の書評で確認。弱簡約の件は Hindley–Lercher–Seldin（Zbl 0269.02005）の書評に関連記述があったが一致は未確認のまま。
+- 01-foundations/04-set-theory/01-basics/04-ordinals.html ― 2026-12-24 ― 典拠の点検：ラッセルのパラドックスの発見年 1901 を Irvine（Zbl 0971.03007）の記録で確認、「未確認」を外した。
+- 01-foundations/04-set-theory/01-basics/15-choice-principles.html ― 2026-12-24 ― 典拠の点検：リンデンバウム–タルスキの件は未確認のまま。シェルピンスキ 1947（Zbl 0032.05302）に書評がないことを追記。
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/11-ulam-fodor.html ― 2026-12-24 ― 典拠の点検：Foreman–Magidor–Shelah の主張を zbMATH の書評（Zbl 0645.03028、訂正 Zbl 0674.03010）で確認（検索結果の要約による、を置き換え）。クネンの問いとの関係は未確認のまま。
+- 01-foundations/04-set-theory/04-consistency-proofs/04-h-kappa.html ― 2026-12-24 ― 典拠の点検：H_θ の初等部分構造の使用例を De Bondt–Velickovic arXiv:2212.13797v2 の要旨で追加。「よく使われる」という評価は未確認のまま。
+- 01-foundations/04-set-theory/04-consistency-proofs/06-appendices.html ― 2026-12-24 ― 典拠の点検：無矛盾性の強さの線形性の観察を Foreman（Zbl 1178.03068）と Hamkins（Zbl 08140763）の要旨で確認、「未確認」を外した。
+- 01-foundations/04-set-theory/05-definability/01-formalizing-definability.html ― 2026-12-24 ― 典拠の点検：円柱代数を最初に導入した文献は zbMATH で特定できず、未確認のまま（検索記録を追記）。
+- 01-foundations/04-set-theory/06-constructible-sets/03-ac-gch-in-l.html ― 2026-12-24 ― 典拠の点検：微細構造の位置づけを Welch（Handbook of Set Theory, Zbl 1198.03071）の要旨で確認。凝縮の議論との具体的なつながりは未確認と明記。
+- 01-foundations/04-set-theory/07-forcing/02-forcing-relation.html ― 2026-12-24 ― 典拠の点検：強制がクリプキ–ジョイアル意味論の場合であることを Moens（Zbl 0565.03013）の書評で確認、「とされる」を外した。
+- 01-foundations/04-set-theory/07-forcing/06-boolean-valued-models.html ― 2026-12-24 ― 典拠の点検：ヴォペンカの方法（開集合と超フィルター、∇ モデルのブール代数版）を zbMATH の書評（Zbl 0154.26201, 0183.01203）で確認。スコット–ソロヴェイからの独立性は未確認のまま。
+- 01-foundations/04-set-theory/07-forcing/07-further-results.html ― 2026-12-24 ― 典拠の点検：ソロヴェイのモデルでのレヴィの強制の使用を書評（Zbl 0207.00905）で確認。ミッチェルのモデルは単純なレヴィ崩壊ではなく、より複雑な「ミッチェルの強制」による（Zbl 1473.03032 の書評）ので、「レヴィ崩壊が使われるとされる」を直した。
+- 01-foundations/04-set-theory/07-forcing/08-other-approaches.html ― 2026-12-24 ― 典拠の点検：本文に対応する主張がなくなっていた「広く使われている評価（典拠未確認）」の一文を削除。
+- 01-foundations/04-set-theory/09-new-foundations/01-typed-set-theory.html ― 2026-12-24 ― 典拠の点検：ラッセルの型の曖昧性の使用を Feferman（Zbl 1060.03009）で確認。語句の所在は未確認のまま（検索記録を追記）。
+- 01-foundations/04-set-theory/09-new-foundations/02-nf-axioms.html ― 2026-12-24 ― 典拠の点検：強カントール的集合での分出を Enayat–Gorbow–McKenzie arXiv:1603.03272v1（定理 10 の証明、ホームズの教科書の Subversion theorem を参照）で確認。ℕ の強カントール性と数え上げの公理の同値を短い証明で示し「未確認」を外した。
+- 01-foundations/04-set-theory/09-new-foundations/03-nf-ordinals.html ― 2026-12-24 ― 典拠の点検：型を上げない順序対での T² の形を McKenzie arXiv:1309.4631v2 補題 5.2 で確認。冒頭の注に、確認できた範囲を追記（全体の照合は未確認のまま）。
+- 01-foundations/04-set-theory/09-new-foundations/04-nfu-consistency.html ― 2026-12-24 ― 典拠の点検：NFU（Inf+AC）とマックレーン集合論の等無矛盾性（McKenzie arXiv:1309.4631v2 定理 5.10、イェンセン）と NFU+¬Inf と IΔ0+exp の等無矛盾性（ソロヴェイ、McKenzie arXiv:1601.04168v2 序文）を確認、「未確認」を外した。NFUA・NFUM の強さを Holmes 2001 の zbMATH 記録で補強。
+- 01-foundations/04-set-theory/09-new-foundations/05-specker.html ― 2026-12-24 ― 典拠の点検：スペッカーの元の証明が木を使うかは未確認のまま（Zbl 0051.03705 と arXiv:1503.01406v23 の確認記録を追記）。
+- 01-foundations/04-set-theory/09-new-foundations/06-nf-consistency.html ― 2026-12-24 ― 典拠の点検：原子を許す TTT の自然な解釈を Holmes 1995（Zbl 0819.03044）の要旨で確認。ホームズ–ウィルショーの構成の概略を arXiv:1503.01406v23 の定義 3.19–3.28 等で確認して書き直し、「細部は未確認」を外した。
+- 01-foundations/04-set-theory/10-descriptive-set-theory/04-separation-suslin.html ― 2026-12-24 ― 典拠の点検：「各点の逆像が高々可算でもルジン–ススリンが成り立つ」を、ルジンの分解定理（Mathematica 4 (1930), 54–66、JFM 56.0847.01 の書評で確認）と本ページの fact（\ref{set:borel-injective-image-fact}）から ℝ の閉集合の場合に導く形に書き直し、「未確認」を外した（一般のポーランド空間の場合の典拠は未確認として残した）
+- 01-foundations/04-set-theory/11-large-cardinals/06-scott.html ― 2026-12-24 ― 典拠の点検：0♯ と L→L の埋め込みの同値は Kunen (1970) の書評（Zbl 0236.02053）に書かれておらず未確認のまま（検索記録を追記）。Silver (1971) には zbMATH の書評がないことを追記
+- 01-foundations/05-proof-theory/01-sequent-calculus/02-sequent-calculus.html ― 2026-12-24 ― 典拠の点検：G3c との対応は両書の zbMATH の記録で確かめられず、未確認のまま（検索記録を追記）
+- 01-foundations/05-proof-theory/01-sequent-calculus/05-maehara-interpolation.html ― 2026-12-24 ― 典拠の点検：関数記号の拡張・LJ での前原の方法はどちらも未確認のまま。前原 (Sûgaku 12 (1960), Zbl 0123.24601) の書評が LK の概略しか述べないことを追記
+- 01-foundations/05-proof-theory/02-incompleteness/01-language-and-theories.html ― 2026-12-24 ― 典拠の点検：PRA の有界帰納法・竹内の仕事・ゲーデルの証明の PRA での形式化の 3 件はいずれも zbMATH で見つからず未確認のまま（検索記録を追記）
+- 01-foundations/05-proof-theory/02-incompleteness/20-isigma1-collection.html ― 2026-12-24 ― 典拠の点検：EA の二つの定義の同等性は zbMATH で見つからず未確認のまま（検索記録を追記）
+- 01-foundations/05-proof-theory/03-provability-logic/06-interpolation.html ― 2026-12-24 ― 典拠の点検：命題論理の S5 の補間定理を Schumm, Rep. Math. Logic 6 (1976), 107–109（Zbl 0361.02030 の書評）で確認し「とされる」「未確認」を外した
+- 01-foundations/05-proof-theory/04-provability-logic-extensions/04-glb-semantics.html ― 2026-12-24 ― 典拠の点検：ヒルベルトの 1931 年の論文（Math. Ann. 104, 485–494）で ω 規則に当たる規則が導入されたことを JFM 57.0054.04 の書評で確認し、規則の形とともに書いて「未確認」を外した
+- 01-foundations/05-proof-theory/05-quantified-provability-logic/02-artemov.html ― 2026-12-24 ― 典拠の点検：算術化された完全性定理の帰属は Hilbert–Bernays II の JFM 書評（JFM 65.0021.02）に書かれておらず未確認のまま（検索記録を追記）
+- 01-foundations/05-proof-theory/06-second-order-arithmetic/01-language-and-subsystems.html ― 2026-12-24 ― 典拠の点検：証明論的順序数の値は zbMATH・arXiv で典拠が見つからず未確認のまま（検索記録を追記）
+- 01-foundations/05-proof-theory/07-reverse-mathematics/04-ramsey.html ― 2026-12-24 ― 典拠の点検：「WKL0+RT22 は ACA0 を証明しない」は CJS (2001, Zbl 0977.03033) の書評に書かれておらず未確認のまま。RCA0 上の版を Seetapun–Slaman (1995, Zbl 0843.03034) の要旨で確認して追記
+- 01-foundations/05-proof-theory/07-reverse-mathematics/05-harrington-forcing.html ― 2026-12-24 ― 典拠の点検：ミンツの論文の書誌（Zbl 0222.02022）を確認して追加（内容は未確認）。竹内の典拠は見つからず未確認のまま
+- 01-foundations/05-proof-theory/08-ordinal-analysis/02-omega-logic.html ― 2026-12-24 ― 典拠の点検：本筋に関係しない「崩壊関数を誰が導入したかは未確認」を削除
+- 01-foundations/05-proof-theory/08-ordinal-analysis/03-gentzen-bound.html ― 2026-12-24 ― 典拠の点検：1936 年の論文の内容を JFM 62.0044.01 の書評で確かめ、書評にない「カットを減らす変換」を「証明を還元する手続き」に改めた。PRA+QF-TI の定式化の帰属は未確認のまま
+- 01-foundations/05-proof-theory/08-ordinal-analysis/05-goodstein.html ― 2026-12-24 ― 典拠の点検：ヒドラの独立性をカービー–パリスの結果として扱う Carlucci (2003, Zbl 1040.91022) を確認して追記（原論文のヒドラの記述は未確認のまま）
+- 01-foundations/05-proof-theory/08-ordinal-analysis/06-hydra.html ― 2026-12-24 ― 典拠の点検：最悪の戦略での手数の増加度は zbMATH・arXiv で確認できず未確認のまま（検索記録を追記）
+- 01-foundations/05-proof-theory/09-type-theory/01-simply-typed.html ― 2026-12-24 ― 典拠の点検：Griffin (POPL 1990) は zbMATH に記録がなく内容は未確認のまま（検索記録を追記）
+- 01-foundations/05-proof-theory/09-type-theory/02-system-t.html ― 2026-12-24 ― 典拠の点検：Parsons (JSL 37 (1972), Zbl 0264.02027 の書評) の T_n と IΠ_{n+1} の対応を関連文献として追記。二つの主張そのものは未確認のまま
+- 01-foundations/05-proof-theory/09-type-theory/03-system-f.html ― 2026-12-24 ― 典拠の点検：「ラッセル–プラヴィッツ」の呼び名を Tranchini–Pistone–Petrolo (Stud. Log. 107 (2019), Zbl 1531.03092) と Pistone (arXiv:1803.09297) の要旨で確認し（呼び名は「翻訳」に）、「未確認」を外した
+- 01-foundations/05-proof-theory/09-type-theory/05-lambek.html ― 2026-12-24 ― 典拠の点検：ジョワイヤルの結果の存在を Abramsky (arXiv:0910.2401) の要旨で確認して追記。Lambek–Scott の該当箇所は未確認のまま
+- 01-foundations/05-proof-theory/09-type-theory/07-identity-types.html ― 2026-12-24 ― 典拠の点検：関数外延性が証明できないことの典拠は見つからず未確認のまま（検索記録を追記）
+- 01-foundations/05-proof-theory/10-lean-type-theory/03-lean-defeq.html ― 2026-12-24 ― 典拠の点検：SProp の制限は未確認のまま（検索記録を追記）。「簡約の正規化は証明されていない」を、同ページの Abel–Coquand（arXiv:1911.08174）の正規形をもたない項に合わせて「簡約全体としては停止しない場合がある」に直し、検査器の簡約順序での停止のみ未確認とした
+- 01-foundations/05-proof-theory/10-lean-type-theory/05-zfc-in-lean.html ― 2026-12-24 ― 典拠の点検：Werner, TACS '97, LNCS 1281, 530–546 の書誌を Zbl 0885.03017 で確認し、要旨の内容を追記。添字の正確な形は未確認のまま
+- 01-foundations/06-category-theory/02-monoidal-categories/09-doctrinal-adjunction.html ― 2026-12-24 ― 典拠の点検：典拠のない「強モナド等で同様の議論が使われる」を削除し、Kelly (Zbl 0334.18004) の参照を残した
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/04-first-inequality.html ― 2026-12-24 ― 典拠の点検：Chevalley 1940 の JFM 書評（JFM 66.0122.02）で、§7・§9 が巡回拡大の指数が n で割り切れかつ n の約数であること（第一・第二不等式）を解析的手段なしに示すことを確認し、「第二不等式の証明がこの論文にあることは未確認」を解消。選択公理（ha:tate-independence）の未確認 2 件はサイト内部の問題なので残した。
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/03-galois-ideles.html ― 2026-12-24 ― 典拠の点検：選択公理の扱いの未確認 2 件（ha:tate-independence、サイト内部の問題）は外部典拠で解消できないので変更なし。
+- 02-algebra/03-commutative-algebra/06-regular-homological/08-gorenstein.html ― 2026-12-24 ― 典拠の点検：バスの予想について Peskine–Szpiro (Publ. IHES 42, Zbl 0268.13008、Hochster の書評) と Roberts (C. R. 304 (1987), Zbl 0609.13010、Schenzel による Zbl 0953.13005 書評の注記) を確認して典拠を付け、「未確認」を外した。
+- 02-algebra/03-commutative-algebra/06-regular-homological/09-operations-invariance.html ― 2026-12-24 ― 典拠の点検：正規性の持ち上げについて Bauman ほか arXiv:2202.00163（Michigan Math. J. 75 (2025)）の要旨（normality deforms の新証明）を添えた。本文と用語の定義は見ていないので「未確認」は残した。
+- 01-foundations/06-category-theory/07-operads/06-e2-braided.html ― 2026-12-24 ― 典拠の点検：フィエドロヴィッチの定理は未発表の仕事であること（Balteanu–Fiedorowicz–Schwänzl–Vogt, Zbl 1030.18006 の Kallel の書評と文献表の "The symmetric bar construction, preprint"、Fresse 2017, Zbl 1373.55014 の Sagave の書評）を確認して書き換え。「1990 年代とされる」は削除。Π1C2 代数の形と年代は未確認のまま。二回の入れ替えのループの非可縮性は zbMATH で見つからず、検索した旨を追記。
+- 01-foundations/06-category-theory/06-enriched-rigid/03-string-diagrams.html ― 2026-12-24 ― 典拠の点検：E3 以上で上昇が止まる点は Joyal–Street (Zbl 0817.18007)・BFSV (Zbl 1030.18006) の書評に無く、未確認のまま検索した旨を追記。
+- 01-foundations/06-category-theory/04-kan-extensions/05-category-of-elements.html ― 2026-12-24 ― 典拠の点検：SGA 1（LNM 224, 1971, Zbl 0234.14002）の第 VI 講の題「Catégories fibrées et descente」を書評で確認して書誌を付けた。最初であることと擬関手対応の形は未確認。
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/02-ideles.html ― 2026-12-24 ― 典拠の点検：Cassels–Fröhlich の書評（Zbl 0153.07403）に Cassels の章の議論の順序は書かれていないことを確認し、その旨を追記（未確認は残す）。
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/01-places-adeles.html ― 2026-12-24 ― 典拠の点検：Serre『Groupes algébriques et corps de classes』の書誌（Hermann 1959, Zbl 0097.35604）を確認。書評にレパルティシオンの記述はなく、該当箇所は未確認のまま。
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/01-absolute-values.html ― 2026-12-24 ― 典拠の点検：局所環のヘンゼル化の典拠として Raynaud『Anneaux locaux henséliens』LNM 169 (1970, Zbl 0203.05102、Nagata『Local rings』の構成にも言及) を書評で確認して付け、「未確認」を外した（定義の同値性は未確認と明記）。
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/07-units.html ― 2026-12-24 ― 典拠の点検：Borel–Harish-Chandra の書評（Zbl 0107.14804）で簡約群のコンパクト性判定と小野のトーラスの結果の使用を確認して追記。単数定理をその場合とみる見方の典拠は未確認のまま。
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/01-rings-of-integers.html ― 2026-12-24 ― 典拠の点検：デデキントの例の原論文を zbMATH（JFM）で探したが特定できず、検索した旨を追記。
+- 02-algebra/06-homological-algebra/05-derived-categories/06-derived-functors.html ― 2026-12-24 ― 典拠の点検：弱い仮定でのグロタンディークのスペクトル系列はサイト内で証明済みなので \see{ha:grothendieck-ss} を追加。導来圏での形は zbMATH で見つからず、未確認のまま検索した旨を追記。
+- 02-algebra/03-commutative-algebra/01-basics/02-quotient-rings.html ― 2026-12-24 ― 典拠の点検：『孫子算経』の成立を 3〜5 世紀とする記述を Martzloff の書評（Zbl 1062.01005）で確認して付けた。紀元 1 世紀説の記述（確かめられないもの）は削除。名前の由来の典拠は未確認のまま。
+- 02-algebra/02-group-theory/06-presentations/02-presentations.html ― 2026-12-24 ― 典拠の点検：Tietze 1908（Monatsh. 19, JFM 39.0171.01）の書評を確認したが変換の定理は書かれておらず、その旨を追記（未確認は残す）。
+- 02-algebra/02-group-theory/03-sylow/06-preservation-table.html ― 2026-12-24 ― 典拠の点検：S_{p^k} のシロー p 部分群の導来長が k であることを、ブロック分けによる構成と位数の計算、導来列の上下からの評価で証明して本文に加え（\ref{grp:sylow-conjugacy}・grp:derived-series-basic・grp:gpt-solvable-products）、「出典は未確認」を解消。
+- 01-foundations/06-category-theory/09-topos-theory/09-etale-site.html ― 2026-12-24 ― 典拠の点検：BG が G トルソーの分類トポスである点は zbMATH で見つからず、検索した旨を追記。
+- 01-foundations/06-category-theory/09-topos-theory/03-topos-basics.html ― 2026-12-24 ― 典拠の点検：Paré 1974 の書評（Zbl 0288.18002）で、有限余極限の存在は Mikkelsen の定理で Paré は反変べき対象関手のモナド性による新証明を与えたことを確認。「パレの定理」という帰属を誤りとして直し、証明法の「未確認」を外した。
+- 01-foundations/06-category-theory/08-sheaf-cohomology/06-singular-comparison.html ― 2026-12-24 ― 典拠の点検：ハワイの耳飾りの層コホモロジーとの比較は見つからず（Eda–Kawamura, Zbl 0958.55004 などの書評を確認）、検索した旨を追記。
+- 01-foundations/06-category-theory/08-sheaf-cohomology/04-abelian-sheaves.html ― 2026-12-24 ― 典拠の点検：多様体での消滅は Godement (Zbl 0080.16201) の書評などに見つからず、検索した旨を追記。
+- 01-foundations/06-category-theory/07-operads/07-infinite-loop.html ― 2026-12-24 ― 典拠の点検：Rim 1959 の書評（Zbl 0092.26104）で、Z[C_p] の射影類群が Q(ζ_p) のイデアル類群と同型であることを確認し、「同型の正確な形は未確認」を解消。
+- 01-foundations/06-category-theory/07-operads/01-loops-suspensions.html ― 2026-12-24 ― 典拠の点検：Top_* でのスマッシュ積の非結合性の反例は zbMATH・arXiv で見つからず、検索した旨を追記。
+- 01-foundations/06-category-theory/06-enriched-rigid/05-ribbon-tangles.html ― 2026-12-24 ― 典拠の点検：Makowsky 2005（Zbl 1084.05505）は zbMATH に書評・要旨がなくキーワードのみであることを確認して追記（主張の正確な形は未確認のまま）。
+- 01-foundations/06-category-theory/03-monads/03-beck.html ― 2026-12-24 ― 典拠の点検：平坦降下を典型例とする典拠は見つからず。関連として Mesablishvili, TAC 7 (2000)（Zbl 0937.13002、Joyal–Tierney の定理の新証明）を書評で確認して記し、未確認は残した。
+- 03-number-theory/02-elementary-number-theory/01-congruences/02-congruences.html ― 2026-12-24 ― 典拠の点検：ウィルソンの定理の一般化のガウスへの帰属を zbMATH（Gupta 1935, Zbl 0012.14903 の書評）で確かめ、典拠を添えて「未確認」を外した（ガウスの原典は見ていないと明記）。
+- 03-number-theory/02-elementary-number-theory/02-primitive-roots-reciprocity/01-primitive-roots.html ― 2026-12-24 ― 典拠の点検：アルティンの予想の 1986 年以後の状況を zbMATH で調べ、概説 Moree (2012, Zbl 1271.11002) を書評で確かめて添えた。概説の本文は読めず、「1986 年より後の状況は未確認」は残した。
+- 03-number-theory/02-elementary-number-theory/04-continued-fractions/01-continued-fractions.html ― 2026-12-24 ― 典拠の点検：ガウス–クズミンの定理の典拠を zbMATH（Kuzmin 1928, JFM 57.1371.03／1932, JFM 58.0204.01 の書評）で確かめ、主張と書誌を添えて「未確認」を外した。
+- 03-number-theory/02-elementary-number-theory/04-continued-fractions/02-quadratic-irrationals.html ― 2026-12-24 ― 典拠の点検：3 次以上の代数的数の部分商の有界性が未解決であることを Adamczewski–Bugeaud–Davison (2006, Zbl 1152.11034, arXiv:math/0511682) の要旨で、周期の長さの評価を Lu (1986, Zbl 0613.10007) の書評で確かめ、典拠を添えて「未確認」を外した（評価は平方因子をもたない d についてと明記）。ノルム −1 の解があれば周期が奇数であることの典拠は見つからず、未確認のまま検索の記録を添えた。
+- 03-number-theory/03-analytic-number-theory/03-dedekind-zeta/01-dedekind-zeta.html ― 2026-12-24 ― 典拠の点検：デデキント予想の可解な場合（van der Waall 1975, Zbl 0298.12003）を zbMATH の書評で確かめて添えた。一般の場合が未解決であることを明言する典拠は見つからず、「未確認」は残して検索の記録を添えた。
+- 03-number-theory/04-quadratic-forms/01-rational-forms/04-local-forms.html ― 2026-12-24 ― 典拠の点検：ハッセ不変量とクリフォード不変量の補正の形の典拠を arXiv で探したが見つからず、「未確認」は残して検索の記録を添えた。
+- 03-number-theory/04-quadratic-forms/01-rational-forms/06-three-squares.html ― 2026-12-24 ― 典拠の点検：r_3(n)=12h(-4n) を O'Sullivan (2025, Zbl 1586.11037, arXiv:2408.14405) の式 (1.3)（原始的表示・n>3）で確かめ、典拠を添えて「未確認」を外した。種に類が一つの形式での局所大域原理と 290 定理の原論文は見つからず、「未確認」は残して検索の記録を添えた。
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/02-group-law.html ― 2026-12-24 ― 典拠の点検：C 上の一般の同種写像の記述の典拠を zbMATH（Silverman GTM 106 の書評）で探したが該当箇所を確かめられず、「未確認」は残して検索の記録を添えた。
+- 04-analysis/02-complex-analysis/01-basics/04-cauchy-formula.html ― 2026-12-24 ― 典拠の点検：ルンゲの定理による各点収束の反例の典拠を zbMATH と arXiv で探したが見つからず、「未確認」は残して検索の記録を添えた。
+- 04-analysis/02-complex-analysis/02-residues/01-winding-number.html ― 2026-12-24 ― 典拠の点検：平面の開集合の 1 次ホモロジーが回転数で判定できることの典拠を arXiv で探したが見つからず、「未確認」は残して検索の記録を添えた。
+- 04-analysis/02-complex-analysis/05-several-variables/01-holomorphic-functions.html ― 2026-12-24 ― 典拠の点検：冪級数の収束域の対数凸性を Balakumar (arXiv:2103.13986) の要旨で確かめ、典拠を添えて「未確認」を外した（要旨によると明記）。
+- 04-analysis/02-complex-analysis/05-several-variables/03-holomorphic-convexity.html ― 2026-12-24 ― 典拠の点検：カルタン–トゥレンの定理のリーマン領域版の典拠を arXiv で探したが見つからず、「未確認」は残して検索の記録を添えた。
+- 04-analysis/02-complex-analysis/05-several-variables/04-plurisubharmonic.html ― 2026-12-24 ― 典拠の点検：レヴィ問題を解いた岡（1942, 1953）・Bremermann（1954）・Norguet（1954）の原論文の書誌と内容を zbMATH の書評で確かめ、書誌を添えて「原論文は未確認」を外した。
+- 04-analysis/02-complex-analysis/05-several-variables/05-weierstrass-preparation.html ― 2026-12-24 ― 典拠の点検：ワイエルシュトラスの 1886 年の著書の書誌と、多変数関数の定理を含む第 5 論文（1879 年に講義用に石版刷り）を JFM 18.0327.01 の書評で確かめて添えた。予備定理がその論文にあることと 1860 年ごろという年は確かめられず、未確認と明記した。
+- 04-analysis/03-measure-theory/03-hausdorff-measures/02-hausdorff-dimension.html ― 2026-12-24 ― 典拠の点検：3 進カントール集合で H^s(C)=1 を Guo–Jones (arXiv:2510.09701) の本文（Hausdorff 1919, JFM 46.0292.01 と Falconer 1985 を挙げる。正規化が同じことも確認）で確かめ、典拠を添えて「未確認」を外した。フロストマンの学位論文の書誌を zbMATH で確かめて添えたが、補題の帰属は未確認のまま。
+- 04-analysis/04-ordinary-differential-equations/01-basics/02-existence-uniqueness.html ― 2026-12-24 ― 典拠の点検：ラヴレンチェフの例の主張を JFM 51.0332.04 の書評で確かめ、「正方形のすべての初期値」と書評どおりに精密化して典拠を添えた。
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/01-stability.html ― 2026-12-24 ― 典拠の点検：逆リャプノフ定理を Massera (1949, Zbl 0038.25003; 1956, Zbl 0070.31003 の定理 14) と Kurzweil (1956, Zbl 0127.30702) の zbMATH 書評で確かめ、典拠を添えて「内容は未確認」を外した。マーカス–山辺の例が原論文にあることは書評からは確かめられず、未確認のまま検索の記録を添えた。
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/02-lasalle.html ― 2026-12-24 ― 典拠の点検：「ラグランジュ–ディリクレの定理」という呼び名を zbMATH の文献（Hagedorn–Mawhin 1992, Zbl 0781.70015; Palamodov 2020, Zbl 1480.70025）とディリクレの 1846 年の論文の書誌で確かめ、典拠を添えて「未確認」を外した。
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/10-matrix-comparison.html ― 2026-12-24 ― 典拠の点検：行列係数のモースの指数定理の典拠として Morse (1930, JFM 56.1078.03) の書評を確かめて添えた。主張の正確な形との一致は確かめられず、「未確認」は残した。
+- 04-analysis/05-partial-differential-equations/01-classical/03-harmonic-functions.html ― 2026-12-24 ― 典拠の点検：球面平均の極限をラプラシアンの定義に使う用法の例として Privaloff (1941, JFM 67.0349.02) の書評を確かめて添え、「未確認」を外した（平均の取り方・正規化までは確かめられなかったと明記）。
+- 04-analysis/05-partial-differential-equations/01-classical/04-harmonic-estimates.html ― 2026-12-24 ― 典拠の点検：熱方程式の解の空間変数についての解析性を arXiv で調べた（Yang–Zeng–Zhang, arXiv:2109.07014 の序論は「通常期待される」と述べるだけ）。正確な典拠は見つからず、「未確認」は残して検索の記録を添えた。
+- 04-analysis/05-partial-differential-equations/01-classical/06-poisson-integrals.html ― 2026-12-24 ― 典拠の点検：球の上のファトゥの定理の典拠として Axler–Bourdon–Ramey『Harmonic Function Theory』（Zbl 0765.31001 の書評）を確かめて添え、「未確認」を外した（極限が g に等しいことを述べた箇所と章番号は確かめていないと明記）。
+- 04-analysis/05-partial-differential-equations/01-classical/09-perron-irregular.html ― 2026-12-24 ― 典拠の点検：平面の境界点の正則性（補集合の連結成分が 1 点でない場合）と多項式の細さの棘の正則性の典拠を arXiv・zbMATH で探したが見つからず、「未確認」は残して検索の記録を添えた。
+- 04-analysis/05-partial-differential-equations/01-classical/11-heat-uniqueness.html ― 2026-12-24 ― 典拠の点検：有界領域での熱方程式の解の正値性（強最大値原理）の典拠を arXiv で探したが見つからず、「未確認」は残して検索の記録を添えた。
+- 04-analysis/05-partial-differential-equations/01-classical/12-heat-regularity.html ― 2026-12-24 ― 典拠の点検：熱作用素のワイルの補題の類似を Hörmander (1967, Zbl 0156.10701) の定理 1（書評で確認）から導く筋道を添えて「とされる（未確認）」を外した。放物型シャウダー評価の典拠は見つからず、「未確認」は残して検索の記録を添えた。
+- 04-analysis/05-partial-differential-equations/01-classical/16-wave-general-dimension.html ― 2026-12-24 ― 典拠の点検：低階の項を加えると強いホイヘンスの原理が崩れることを Mathisson (1939, Zbl 0022.22802) と Asgeirsson (1956, Zbl 0074.31101) の zbMATH 書評で確かめ、n=3 での正確な主張と 5 次元以上の Stellmacher の例を添えて「未確認」を外した。
+- 04-analysis/05-partial-differential-equations/02-functional/05-maximum-eigen.html ― 2026-12-24 ― 典拠の点検：「アダマールの例」の呼び名を J. Hadamard, Sur le principe de Dirichlet, Bull. SMF 34 (1906), 135–138（JFM 37.0414.03 の書評）で確認して典拠を付け、「未確認」を外した（級数の形が同じかは確かめていないと明記）。
+- 04-analysis/05-partial-differential-equations/02-functional/10-hyperbolic-propagation.html ― 2026-12-24 ― 典拠の点検：リーマン距離で伝播範囲が決まるという主張は zbMATH で見つからず、未確認のまま検索の記録を添えた。
+- 04-analysis/06-harmonic-analysis/02-fourier-transform/03-schwartz-distributions.html ― 2026-12-24 ― 典拠の点検：核定理を L. Schwartz, Théorie des noyaux, Proc. ICM 1950 (1952), 220–230（Zbl 0048.35102）で確認。緩増加超関数の構造定理は Théorie des distributions II に書評がなく未確認のまま、その記録を添えた。
+- 04-analysis/06-harmonic-analysis/03-real-variable/03-poisson-fejer.html ― 2026-12-24 ― 典拠の点検：一般の n の正値調和関数の表示は見つからず、未確認のまま検索の記録を添えた。
+- 04-analysis/06-harmonic-analysis/03-real-variable/04-hilbert-transform.html ― 2026-12-24 ― 典拠の点検：F. リース (1932) の延ばした補題の仮定を JFM 58.0256.02 の書評で確認して書き入れ、ページ 208–221 を補った。バークホルダーの十分性の論文（Zygmund 記念論文集 Vol. 1, 1983。Zbl 0532.42001 の書評）を特定した。
+- 04-analysis/06-harmonic-analysis/03-real-variable/07-multipliers-lp.html ― 2026-12-24 ― 典拠の点検：‖f‖_{H^1}≤C‖Sf‖_1 は Fefferman–Stein (1972) の書評に記述がなく、未確認のまま記録を添えた。
+- 04-analysis/06-harmonic-analysis/03-real-variable/10-maximal-singular-integrals.html ― 2026-12-24 ― 典拠の点検：最大切断作用素の L^p 評価は見つからず、未確認のまま記録を添えた。
+- 04-analysis/06-harmonic-analysis/03-real-variable/12-g-function.html ― 2026-12-24 ― 典拠の点検：g_λ^* の評価を Stein, Bull. AMS 67 (1961), 99–101（Zbl 0127.32001）で確認。元の「1<p<∞ で成り立つ」は正規化と λ の範囲が抜けていたので、定義式と「0<λ≤n で 2n/(λ+n)<p<∞」に直し、λ≥n で 1<p<∞ になる理由を添えた。
+- 04-analysis/06-harmonic-analysis/04-groups/08-inversion-plancherel.html ― 2026-12-24 ― 典拠の点検：I 型の群の例と、p>2 の L^p のフーリエ変換についての主張は確かめられず、未確認のまま記録を添えた。
+- 04-analysis/06-harmonic-analysis/04-groups/16-amenable-unitarization.html ― 2026-12-24 ― 典拠の点検：Dixmier (1950, Zbl 0037.15501) の書評で、右不変平均をもつ群の有界な強連続表現がユニタリ表現と相似であることが載っていると確認し、「未確認」を外した。
+- 04-analysis/07-functional-analysis/01-banach-hilbert/02-hilbert-spaces.html ― 2026-12-24 ― 典拠の点検：Blackadar–Farah–Karagila の掲載版は zbMATH になく（arXiv 版だけ）、未確認のまま記録を添えた。
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/04-embeddings.html ― 2026-12-24 ― 典拠の点検：誤りを直した。ℝ^n でのトルーディンガー型の可積分性 ∫(e^{c|u|^{n/(n-1)}}−1)<∞ は n≥3 で成り立たない（|x|^{-a}, 1<a≤n−1 が反例）ので、Φ_n(ξ)=e^ξ−Σ_{j≤n−2}ξ^j/j! に直して反例を添えた。ℝ^N の形の典拠として Adachi–Tanaka, Proc. AMS 128 (2000)（Zbl 0980.46020）を付けた（書評に Φ_N の定義がなく一致は未確認と明記）。
+- 04-analysis/07-functional-analysis/07-fredholm/05-elliptic-index.html ― 2026-12-24 ― 典拠の点検：同変指数定理を Atiyah–Singer, The index of elliptic operators I（Zbl 0164.24001）の書評で確認し、「未確認」を外した。
+- 04-analysis/08-probability/04-stochastic-calculus/02-ito-integral.html ― 2026-12-24 ― 典拠の点検：マルチンゲール表現定理は未確認のまま。関連する Itô, Multiple Wiener integral (1951, Zbl 0044.12202) の書評で確かめた内容を添えた。
+- 04-analysis/08-probability/04-stochastic-calculus/03-ito-formula.html ― 2026-12-24 ― 典拠の点検：レヴィの特徴づけ（Kunita–Watanabe の書評では確かめられず）とタナカの公式（Tanaka 1963, Zbl 0129.30701 の書評で連続加法汎関数の表現までは確認）は未確認のまま記録を添えた。
+- 04-analysis/08-probability/04-stochastic-calculus/05-girsanov.html ― 2026-12-24 ― 典拠の点検：「限る」の向きに関連して Shepp (1966, Zbl 0142.13901) の書評で確かめた内容を添えた。条件の具体形は未確認のまま。
+- 04-analysis/08-probability/05-large-deviations/01-cramer.html ― 2026-12-24 ― 典拠の点検：統計力学との対応に Ellis, Entropy, Large Deviations, and Statistical Mechanics（Zbl 0566.60097）を付けた。集団の同等性の形での記述は未確認のまま。
+- 04-analysis/08-probability/05-large-deviations/04-cramer-multidim.html ― 2026-12-24 ― 典拠の点検：Donsker–Varadhan III (1976, Zbl 0348.60032) の書評でバナッハ空間値の i.i.d. への応用を確認して書き入れた。ガルトナー–エリスの仮定の形は Ellis の書評では確かめられず、記録を添えた。
+- 04-analysis/09-global-analysis/01-integration-sobolev/02-divergence-green.html ― 2026-12-24 ― 典拠の点検：多様体のリプシッツ領域の場合は見つからず、未確認のまま記録を添えた。
+- 04-analysis/09-global-analysis/01-integration-sobolev/09-fractional-sobolev.html ― 2026-12-24 ― 典拠の点検：W^{σ,p}≠H^{σ,p} は Triebel (1983) の書評では確かめられず、未確認のまま記録を添えた。
+- 04-analysis/09-global-analysis/02-elliptic-hodge/08-hodge-theorem.html ― 2026-12-24 ― 典拠の点検：グリーン関数の特異性と非コンパクトな場合の分解は Kodaira (1949, Zbl 0034.20502) の書評で確かめられず、未確認のまま記録を添えた。
+- 04-analysis/09-global-analysis/02-elliptic-hodge/20-spectral-interpolation.html ― 2026-12-24 ― 典拠の点検：負の階数の固有値による特徴づけを、同じページの定理の 1・2 と重みつきのコーシー–シュワルツの不等式から示し、「未確認」を外した。
+- 05-geometry-topology/01-general-topology/06-metric-spaces/08-dugundji.html ― 2026-12-24 ― 典拠の点検：「AE・ANR 理論で基本的な道具として使われる」という典拠のない位置づけを削り、定理から直接出る「凸集合は距離空間について AE」だけを残した。
+- 05-geometry-topology/01-general-topology/08-counterexamples/01-niemytzki-plane.html ― 2026-12-24 ― 典拠の点検：MA+¬CH で正規な L が存在することは Martin–Solovay (1970) の書評でも確かめられず、未確認のまま記録を添えた。
+- 05-geometry-topology/02-algebraic-topology/01-homotopy/03-van-kampen.html ― 2026-12-24 ― 典拠の点検：被覆空間の降下（スタック）の見方に Brown–Janelidze, JPAA 119 (1997), Zbl 0882.18005 を zbMATH の書評で確かめて付け、「未確認」を外した。開集合が 3 つ以上の形（Hatcher）は残した
+- 05-geometry-topology/02-algebraic-topology/01-homotopy/05-fibrations.html ― 2026-12-24 ― 典拠の点検：ファイバー束 S^{n-1}→S^{2n-1}→S^n の制限について Adams, Ann. of Math. 72 (1960), Zbl 0096.17404 の書評を見たがファイバー束には触れていないことを書き添えた（未確認のまま）。対の同相は残した
+- 05-geometry-topology/02-algebraic-topology/01-homotopy/06-hurewicz-whitehead.html ― 2026-12-24 ― 典拠の点検：Quillen, Homotopical Algebra, LNM 43, Zbl 0168.20903 の書評で、モデル圏・ホモトピー圏＝局所化・位相空間の例を確かめて書いた。CW 複体がコファイブラントである箇所は未確認のまま
+- 05-geometry-topology/02-algebraic-topology/02-homology/14-kunneth.html ― 2026-12-24 ― 典拠の点検：一般の D のキュネットのスペクトル系列を zbMATH で検索したが見つからなかったことを書き添えた（未確認のまま）
+- 05-geometry-topology/02-algebraic-topology/03-cohomology/01-singular-cohomology.html ― 2026-12-24 ― 典拠の点検：スミス理論との関係について P. A. Smith, Amer. J. Math. 63 (1941), Zbl 0024.19004 の書評を見たが触れていないことを書き添えた（未確認のまま）
+- 05-geometry-topology/02-algebraic-topology/03-cohomology/03-cech-comparison.html ― 2026-12-24 ― 典拠の点検：脈体定理の開被覆版として McCord, Proc. AMS 18 (1967), Zbl 0171.22001（点有限開被覆で弱ホモトピー同値）を書評で確かめて付けた。パラコンパクトでホモトピー同値の形は未確認のまま
+- 05-geometry-topology/02-algebraic-topology/03-cohomology/04-counterexamples.html ― 2026-12-24 ― 典拠の点検：チェック理論の連続性を Eilenberg–Steenrod, Zbl 0047.41402 の第 X 章（書評で確認、ホモロジー側）に結んだ。コホモロジー側と、ハワイの耳飾りの H_1→Ȟ_1 が単射でないこと（zbMATH・arXiv で見つからず）は未確認のまま
+- 05-geometry-topology/02-algebraic-topology/03-cohomology/06-poincare-duality.html ― 2026-12-24 ― 典拠の点検：Thom (1954) の書評に符号数の記述がないことを書き添えた。ヴェルディエ双対性を Verdier, Sém. Bourbaki Exp. 300, Zbl 0268.55006 の書評で確かめて付けた（ポアンカレ双対性を導く部分は未確認のまま）。ツォルンの補題の形は残した
+- 05-geometry-topology/02-algebraic-topology/09-rational-homotopy/03-eilenberg-maclane.html ― 2026-12-24 ― 典拠の点検：奇素数の場合の計算を Séminaire Henri Cartan 1954/55, Zbl 0067.15601 の書評で確かめ、Cartan, PNAS 40 (1954), Zbl 0057.15301 を添えた。代数の形は未確認のまま
+- 05-geometry-topology/02-algebraic-topology/09-rational-homotopy/04-hurewicz-whitehead.html ― 2026-12-24 ― 典拠の点検：Serre (1953) は zbMATH に書評がないことを書き添えた（未確認のまま）。「本質的でない」の主張は残した
+- 05-geometry-topology/02-algebraic-topology/09-rational-homotopy/05-spheres.html ― 2026-12-24 ― 典拠の点検：Serre (1953) は zbMATH に書評がないことを書き添えた（未確認のまま）
+- 05-geometry-topology/02-algebraic-topology/09-rational-homotopy/06-sullivan-algebras.html ― 2026-12-24 ― 典拠の点検：Bousfield–Gugenheim, Zbl 0338.55008 の書評がホモトピー圏の同値を述べモデル圏には触れないことを書き添えた（未確認のまま）
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/02-schemes.html ― 2026-12-24 ― 典拠の点検：環の圏の上の関手の形を The Stacks Project の Schemes の章で探したが見つからなかったことを書き添えた（未確認のまま）
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/04-separated-proper.html ― 2026-12-24 ― 典拠の点検：SGA 4 XVII の Rf_! の定義（f=f̄∘j、R^i f_! = R^i f̄_* ∘ j_!、固有基底変換で独立）を Zbl 0255.14011 の書評で確かめ、「とされる」「未確認」を外した
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/05-quasi-coherent.html ― 2026-12-24 ― 典拠の点検：再構成定理の範囲を Brandenburg, Expo. Math. 36 (2018), Zbl 1415.18004（準分離的スキーム）で確かめ、「未確認」を外した
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/06-proj.html ― 2026-12-24 ― 典拠の点検：豊富な可逆層をもつ底での二つの射影的の一致を The Stacks Project, Tag 087S・01W9 で確かめ、「とされる」「未確認」を外した
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/09-riemann-roch.html ― 2026-12-24 ― 典拠の点検：Tate の学位論文・Weil の本のどこかを zbMATH で探したが分からなかったことを書き添えた（未確認のまま）
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/01-basics.html ― 2026-12-24 ― 典拠の点検：コンパクトでない場合に Nöbeling, Math. Ann. 104 (1930), JFM 56.0506.02（n 次元可分距離空間は R^{2n+1} に埋め込める）を書評で確かめて付けた。多様体の次元の部分と、曲面の位相的埋め込みは未確認のまま
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/09-smooth-structures.html ― 2026-12-24 ― 典拠の点検：4 次元未満の組合せ多様体の可微分構造の存在を J. H. C. Whitehead, Ann. of Math. 73 (1961), Zbl 0096.37802 の書評で確かめて付けた。3 次元の一意性は未確認のまま
+- 05-geometry-topology/04-manifolds/05-transversality/05-oriented-degree.html ― 2026-12-24 ― 典拠の点検：ホモロジーの写像度との一致は zbMATH で見つからず、未確認のまま調べた日付と内容を追記
+- 05-geometry-topology/04-manifolds/05-transversality/06-intersection-numbers.html ― 2026-12-24 ― 典拠の点検：自己交点数＝法束のオイラー数は zbMATH で見つからず、未確認のまま追記
+- 05-geometry-topology/04-manifolds/06-morse-theory/04-morse-inequalities.html ― 2026-12-24 ― 典拠の点検：トーラスに臨界点 3 個の関数がある例は zbMATH・arXiv で見つからず（Takens の論文の記載には書評なし）、未確認のまま追記
+- 05-geometry-topology/05-differential-geometry/04-symplectic/01-linear-algebra.html ― 2026-12-24 ― 典拠の点検：Sp(2n,R)/U(n)＝ジーゲル上半空間で可縮であることを Kasagawa (AGT 18, 2018) の zbMATH 書評（Zbl 1385.57027）で確認し「未確認」を外した（書評のみと明記）
+- 05-geometry-topology/05-differential-geometry/06-connections-chern-weil/04-chern-forms.html ― 2026-12-24 ― 典拠の点検：第一チャーン形式の積分の整数性・位相的チャーン類との一致は Chern 1946 と Milnor–Stasheff の zbMATH 記載に書評がなく確かめられず、未確認のまま追記
+- 05-geometry-topology/06-lie-groups/01-topological-groups/02-group-uniformities.html ― 2026-12-24 ― 典拠の点検：ライコフの論文の zbMATH 書評（Zbl 0061.04206）を確認、両側一様構造に触れていないことを追記（未確認のまま）
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/01-compact-lie-groups.html ― 2026-12-24 ― 典拠の点検：ワイルの基本群有限性を Weyl, Math. Z. 23–24 の JFM 書評（JFM 51.0319.01）で確認し「未確認」を外した。コンパクト型リー環の分解は見つからず未確認のまま追記
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/05-roots.html ― 2026-12-24 ― 典拠の点検：ルート・データによる分類は Bourbaki 第 9 章の zbMATH 書評では確かめられず、未確認のまま追記
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/06-integration-formula.html ― 2026-12-24 ― 典拠の点検：ハリッシュ＝チャンドラの積分公式は zbMATH で見つからず、未確認のまま追記
+- 06-applied-mathematics/02-mathematical-physics/03-relativity/01-special-relativity-axioms.html ― 2026-12-24 ― 典拠の点検：時間的な直線からアフィン性を導く典拠は見つからず未確認のまま。近い結果として Zeeman 1964（Zbl 0133.23205）と Aleksandrov 1975（Zbl 0302.50009）を書評で確認して追記
+- 06-applied-mathematics/02-mathematical-physics/03-relativity/06-schwarzschild.html ― 2026-12-24 ― 典拠の点検：降着円盤の内縁の目安は zbMATH で見つからず、未確認のまま追記
+- 06-applied-mathematics/02-mathematical-physics/05-statistical-mechanics/04-ising.html ― 2026-12-24 ― 典拠の点検：確かめようのない「ランダウの議論と呼ばれる」という帰属を削除
+- 06-applied-mathematics/02-mathematical-physics/05-statistical-mechanics/07-exercises.html ― 2026-12-24 ― 典拠の点検：残留エントロピーの主張に、Wannier 1950 の三角格子反強磁性イジング模型（Zbl 0038.41904 の書評で確認）を典拠として付け「未確認」を外した
+- 06-applied-mathematics/03-statistics/01-estimation/03-efficiency.html ― 2026-12-24 ― 典拠の点検：指数型分布族の完備性を Lehmann–Scheffé II（Sankhyā 15, 1955、Zbl 0068.12907 の書評）で確認。パラメータ範囲の条件の正確な形は未確認と明記
+- 06-applied-mathematics/03-statistics/03-regression/02-gauss-markov.html ― 2026-12-24 ― 典拠の点検：実行可能な GLS の漸近的性質の条件は zbMATH で見つからず、未確認のまま追記
+- 06-applied-mathematics/04-mathematical-economics/01-markets/01-preferences-utility.html ― 2026-12-24 ― 典拠の点検：可分性が必要十分であることは zbMATH で確かめられず、未確認のまま追記
+- 06-applied-mathematics/04-mathematical-economics/03-economic-systems/01-keynesian.html ― 2026-12-24 ― 典拠の点検：典拠のない「現代の標準的な見方」の一文を削除
+- 07-combinatorics/04-designs-matroids/01-designs/02-projective-planes.html ― 2026-12-24 ― 典拠の点検：素数位数で非デザルグ平面が知られていないことを Bagchi (2019, Zbl 1461.05022) の要約（一意性予想として未解決）で確認して未確認を解消。Bose 1938 の論文と、3 次元以上の射影空間のデザルグ性の証明の所在（Veblen–Young の JFM 書評は章の見出しのみ）は見つからず、検索の記録を添えて残した。
+- 07-combinatorics/02-graph-theory/06-minors-wqo/03-graph-minor-theorem.html ― 2026-12-24 ― 典拠の点検：トーラスの障害の一覧が今も不完全であることを Kramer arXiv:2507.00876 (2025) の要約で確認して解消。結び目のない埋め込みのアルゴリズム（Miller–Naimi 2014、Mattman–Pavelescu 2026 を見たが解決の記録なし）と可算グラフのマイナー整擬順序（Thomas 1989 を見たが解決の記録なし）は検索の記録を添えて残した。
+- 07-combinatorics/04-designs-matroids/02-matroids/02-duality-greedy.html ― 2026-12-24 ― 典拠の点検：Edmonds–Fulkerson (1965) の zbMATH 書評は横断マトロイドにしか触れず、一般のグラフのマッチングマトロイドの所在は確かめられないことを書き添えた（未確認は残す）。
+- 07-combinatorics/03-extremal-probabilistic/01-extremal/01-turan.html ― 2026-12-24 ― 典拠の点検：$t=2,3$ で ex(n,K_{t,t}) の上界のオーダーが達成されることを Kollár–Rónyai–Szabó (1996) の zbMATH 書評（Erdős–Rényi–Sós 1966、Brown 1966 を挙げる）で確認して解消。
+- 06-applied-mathematics/06-social-sciences/03-ethics-systems/01-welfare-axioms.html ― 2026-12-24 ― 典拠の点検：厚生主義の定理と一般化された功利主義への適用の典拠は確かめられず（Hammond 2023、Maskin 1978 は見たが該当する記述なし）、検索の記録を添えて残した。
+- 06-applied-mathematics/05-music-acoustics/01-acoustics/03-timbre.html ― 2026-12-24 ― 典拠の点検：音色の形容の典拠は zbMATH で見つからず、検索の記録を添えて残した。
+- 06-applied-mathematics/05-music-acoustics/01-acoustics/04-beats-consonance.html ― 2026-12-24 ― 典拠の点検：調律師がうなりを数えることの典拠は見つからず、検索の記録を添えて残した。
+- 06-applied-mathematics/05-music-acoustics/03-harmony-jazz/05-voice-leading.html ― 2026-12-24 ― 典拠の点検：円周上の声部進行の主張の典拠は見つからず（Tymoczko 2006 の要約に記述なし）、検索の記録を添えて残した。
+- 06-applied-mathematics/05-music-acoustics/04-rhythm-systems/04-raga-tala.html ― 2026-12-24 ― 典拠の点検：アーディ・ターラが最もよく使われることの典拠は見つからず、検索の記録を添えて残した。
+- 06-applied-mathematics/05-music-acoustics/05-digital-audio/04-dft-spectrum.html ― 2026-12-24 ― 典拠の点検：窓の滑らかさと漏れの減衰の典拠（Harris 1978）は zbMATH に記録なし。検索の記録と、連続の場合の計算（演習ページ）への \see を添えて未確認は残した。
+- 06-applied-mathematics/05-music-acoustics/05-digital-audio/06-exercises.html ― 2026-12-24 ― 典拠の点検：帯域制限の誤差が $1/B^{2k+1}$ に改善されることを部分積分で示し（明示的な定数つき、箱形で既存の評価に一致）、未確認を解消。
+- 06-applied-mathematics/07-information-coding/01-information-theory/03-typical-sequences.html ― 2026-12-24 ― 典拠の点検：2 次の漸近の典拠として Hayashi (2008, Zbl 1322.94071, arXiv:cs/0503089) を zbMATH と arXiv で確認して付けた（主張の正確な形は本文で未確認と明記）。
+- 06-applied-mathematics/08-numerical-analysis/02-nonlinear-equations/01-scalar.html ― 2026-12-24 ― 典拠の点検：ブレント法の「代表」という確かめようのない評価を「その一つ」に改め、未確認の記述を削った。
+- 06-applied-mathematics/08-numerical-analysis/02-nonlinear-equations/03-exercises.html ― 2026-12-24 ― 典拠の点検：ニュートン法による逆数計算が計算機の除算の方式として論じられていることを Flynn (1970, Zbl 0199.51705) の要約で確認して解消。
+- 06-applied-mathematics/08-numerical-analysis/03-approximation-quadrature/03-splines.html ― 2026-12-24 ― 典拠の点検：B スプライン基底の存在と計算機向きであることを de Boor (1978, Zbl 0406.41003) の書評で確認して付け、CAD での標準的地位という確かめられない主張は「確かめていない」と明記した。
+- 06-applied-mathematics/08-numerical-analysis/03-approximation-quadrature/05-euler-maclaurin.html ― 2026-12-24 ― 典拠の点検：Bourbaki の英訳の書誌（Zbl 1085.26001）は確認したが演習の内容は確かめられず、記録を添えて残した。
+- 07-combinatorics/02-graph-theory/04-coloring/04-flows-coloring.html ― 2026-12-24 ― 典拠の点検：3 フロー予想が 2023 年時点で未解決であることを de Jong–Richter (2023, Zbl 1522.05172) の要約で確認。5・4 フロー予想は解決の記録が見つからず、記録を添えて残した。
+- 07-combinatorics/02-graph-theory/05-hamilton-infinite/01-hamilton-cycles.html ― 2026-12-24 ― 典拠の点検：Bauer–Broersma–Veldman (2000, Zbl 0934.05083) による $t=2$ の反例を書評で確認して追記。予想の現状は解決の記録が見つからず、未確認を残した。
+- 07-combinatorics/02-graph-theory/05-hamilton-infinite/02-infinite-graphs.html ― 2026-12-24 ― 典拠の点検：非友好的分割予想の可算の場合は解決の記録が見つからず（Berger 2017 などの部分的結果を確認）、記録を添えて残した。
+- 07-combinatorics/05-algebraic-combinatorics/01-spectral/01-graph-spectra.html ― 2026-12-24 ― 典拠の点検：次数 57 のムーアグラフが未解決であることを Faber–Keegan arXiv:2210.09577 (2022) の要約で確認して解消。
+- 07-combinatorics/05-algebraic-combinatorics/02-tableaux/02-hook-length.html ― 2026-12-24 ― 典拠の点検：フック内容公式とワイルの次元公式の関係の典拠は見つからず（Stanley 1971 が公式の出典であることは確認）、記録を添えて残した。
+- 07-combinatorics/06-discrete-geometry/03-face-numbers/01-euler-dehn-sommerville.html ― 2026-12-24 ― 典拠の点検：デーン–ソマーヴィルの関係式をポアンカレ双対性の組合せ的類似と見る見方の典拠として Klee (1964, Zbl 0134.42403) を確認して解消。
+- 07-combinatorics/06-discrete-geometry/03-face-numbers/02-upper-lower-bound.html ― 2026-12-24 ― 典拠の点検：Adiprasito arXiv:1812.10454 に arXiv・zbMATH とも掲載誌の記載がないことを確認し、Papadakis–Petrotou arXiv:2012.09815 の別証明を追記して解消。
+- 06-applied-mathematics/04-mathematical-economics/07-portfolio-risk/06-credit.html ― 2026-12-24 ― 典拠の点検：短期の信用スプレッドの実証の典拠は zbMATH で見つからず、検索の記録を添えて残した。
+- 2026-12-24 典拠の点検：- 01-foundations/06-category-theory/09-topos-theory/01-presheaf-topos.html ― 2026-12-24 ― 典拠の点検：有限余極限の存在をミケルセン（1972）に帰し、パレの論文は新しい証明であることを Zbl 0288.18002 の書評で確認して追記。
