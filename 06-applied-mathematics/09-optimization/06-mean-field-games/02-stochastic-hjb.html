@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>確率制御の HJB 方程式と検証定理 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/06-mean-field-games/02-stochastic-hjb.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 確率制御の HJB 方程式と検証定理 {#opt:page-stochastic-hjb keywords="controlled diffusion dX = b(s, X, u) ds + sigma(s, X, u) dB, admissible pairs of a progressive control and a state process, expected cost, value function, controlled generator L^v phi = b . grad phi + (1/2) tr(sigma sigma^T D^2 phi), Hamilton-Jacobi-Bellman equation for stochastic control W_t + inf_v (L^v W + f) = 0 with W(T) = g, heuristic derivation from the dynamic programming principle, verification theorem via the multidimensional Ito formula with a square integrability condition on the martingale part, optimal Markov feedback, example of volatility control with E X_T^4, viscosity solutions (statement)"}
+
+\ref{opt:page-stochastic-dp} では離散時間の確率制御を扱った。このページでは、状態が制御された確率微分方程式
+$$
+dX_{s}=b(s,X_{s},u_{s})\,ds+\sigma(s,X_{s},u_{s})\,dB_{s}
+$$
+に従う連続時間の問題を考える。決定論的な場合（\tref{opt:page-hjb}）と同じく、価値関数は動的計画原理を通じて**ハミルトン–ヤコビ–ベルマン方程式**（HJB 方程式）を満たすと期待されるが、確率的な場合には、伊藤の公式の 2 階の項のために方程式は 2 階の偏微分方程式になる。このページでは、(1) 問題を定式化し、(2) 動的計画原理から HJB 方程式を**発見的に**導き、(3) HJB 方程式の滑らかな解が価値関数であり、最小値を達成する制御が最適であるという**検証定理**を、\ref{prb:multidim-ito-formula} で完全に証明する。(4) 例として、ボラティリティを制御する問題を解く。検証定理は、次のページ以降で \see{opt:page-stochastic-lq}、マートンの問題（\see{opt:page-merton}）、ゲームの均衡（\see{opt:page-stochastic-differential-games}）に使う。
+
+## 記法と定義の確認 {#opt:sec-shjb-notation}
+
+::: notation
+- $(\Omega,\mathcal F,(\mathcal F_{t}),P)$ 上の $n$ 次元 $(\mathcal F_{t})$ ブラウン運動 $B=(B^{1},\dots,B^{n})$（\ref{prb:multidim-brownian}）と $T>0$ を固定する。$L^{2}_{T}$ は \ref{prb:ito-integrand-space.1} の空間で、$H\in L^{2}_{T}$ なら $\int_{0}^{t}H\,dB^{j}$ は平均 $0$ のマルチンゲールである（\ref{prb:ito-integral.1}）。
+- 伊藤過程と拡散行列は \ref{prb:multidim-ito-process}、$C^{1,2}([0,T]\times\R^{d})$ の意味は \ref{prb:page-multidim-ito} の記法のとおりとする（区間の外側に少し延びて、そこで $\partial_{t}$、$\partial_{k}$、$\partial_{k}\partial_{l}$ が連続）。$\partial_{k}\defeq\partial/\partial y_{k}$、$\nabla\varphi$ は勾配、$D^{2}\varphi$ はヘッセ行列である。
+- 制御の値の集合は空でないボレル集合 $U\subseteq\R^{m}$ とする。係数 $b\colon[0,T]\times\R^{d}\times U\to\R^{d}$、$\sigma\colon[0,T]\times\R^{d}\times U\to\R^{d\times n}$、走行費用 $f\colon[0,T]\times\R^{d}\times U\to\R$、終端費用 $g\colon\R^{d}\to\R$ はボレル可測とする。$a\defeq\sigma\sigma^{\top}$ とおく。
+- 体系は $\ZFC$。**選択公理**：このページの議論の中では使わない。引用する伊藤積分・伊藤の公式・条件付き期待値は、代表の選択やルベーグ測度を通じて可算選択公理に依存する（\ref{prb:page-multidim-ito} の記法の注意）。
+:::
+
+## 問題の定式化 {#opt:sec-shjb-model}
+
+::: definition 制御された拡散過程と許容な組 {#opt:controlled-diffusion keywords="admissible pair (u, X) from (t, x): progressive U-valued control u and continuous adapted state X with X_s = x for s <= t and X_s = x + int_t^s b(r, X_r, u_r) dr + int_t^s sigma(r, X_r, u_r) dB_r, with integrable running and terminal costs; expected cost J(t, x; u, X); value function V(t, x) as the infimum over a class A(t, x)" index="制御された拡散過程|せいぎょされたかくさんかてい, 許容な組|きょようなくみ" refname="制御された拡散過程と許容な組"}
+$(t,x)\in[0,T]\times\R^{d}$ とする。$[0,T]$ 上の発展的可測で $U$ に値をとる過程 $u$ と、$\R^{d}$ に値をとる連続な適合過程 $X$ の組 $(u,X)$ が次を満たすとき、$(t,x)$ からの**許容な組**という。
+1. ほとんど確実に $\int_{t}^{T}\bigl(\abs{b(r,X_{r},u_{r})}+\abs{\sigma(r,X_{r},u_{r})}^{2}\bigr)dr<\infty$ で、$s\le t$ では $X_{s}=x$、$s\in[t,T]$ では
+$$
+X_{s}=x+\int_{t}^{s}b(r,X_{r},u_{r})\,dr+\int_{t}^{s}\sigma(r,X_{r},u_{r})\,dB_{r}
+$$
+が成り立つ（第 2 項は $\sum_{j}\int\sigma^{kj}dB^{j}$ を成分とするベクトル）。
+2. $E\int_{t}^{T}\abs{f(r,X_{r},u_{r})}dr<\infty$ かつ $E\abs{g(X_{T})}<\infty$ である。
+
+許容な組の期待費用を
+$$
+J(t,x;u,X)\defeq E\Bigl[\int_{t}^{T}f(r,X_{r},u_{r})\,dr+g(X_{T})\Bigr]
+$$
+で定める。$(t,x)$ からの許容な組の集合 $\mathcal A(t,x)$ を一つ定めて（問題ごとに、制御の有界性や可積分性などの条件を加えてよい）、$V(t,x)\defeq\inf_{(u,X)\in\mathcal A(t,x)}J(t,x;u,X)$ を価値関数とよぶ。
+:::
+
+::: intuition
+制御 $u$ は、それまでに起きたことだけを見て決める操作で、状態 $X$ はその操作と偶然（ブラウン運動）によって動く。状態が方程式の解として存在することも「許容」の条件に含めておき、存在の問題を個々の問題で確かめることにする。
+:::
+
+$K_{r}\defeq1_{(t,T]}(r)\,b(r,X_{r},u_{r})$、$H_{r}\defeq1_{(t,T]}(r)\,\sigma(r,X_{r},u_{r})$ とおくと、これらは発展的可測（$(r,\omega)\mapsto(r,X_{r},u_{r})$ が発展的可測で、ボレル関数との合成）で、1 は $X_{s}=x+\int_{0}^{s}K\,dr+\int_{0}^{s}H\,dB$ と書ける。したがって $X$ は $[0,T]$ 上の $d$ 次元の伊藤過程（\ref{prb:multidim-ito-process}）で、拡散行列は $1_{(t,T]}(r)\,a(r,X_{r},u_{r})$ である。
+
+::: definition 制御された生成作用素 {#opt:controlled-generator keywords="controlled generator L^v phi(s, y) = sum_k b^k(s, y, v) d_k phi(s, y) + (1/2) sum_{k,l} a^{kl}(s, y, v) d_k d_l phi(s, y) with a = sigma sigma^T; for fixed v it is the generator of the diffusion with frozen control" index="制御された生成作用素|せいぎょされたせいせいさようそ" refname="制御された生成作用素"}
+$\varphi\in C^{1,2}([0,T]\times\R^{d})$ と $v\in U$ について
+$$
+\mathcal L^{v}\varphi(s,y)\defeq\sum_{k}b^{k}(s,y,v)\,\partial_{k}\varphi(s,y)+\frac12\sum_{k,l}a^{kl}(s,y,v)\,\partial_{k}\partial_{l}\varphi(s,y)
+$$
+とおき、$\mathcal L^{v}$ を**制御された生成作用素**という。
+:::
+
+::: intuition
+制御の値を $v$ に固定したときの生成作用素（\ref{prb:diffusion-generator} の多次元版）である。状態 $y$ にいて制御 $v$ を使うと、関数 $\varphi$ の値が平均してどれだけの速さで変わるかを表す。
+:::
+
+## HJB 方程式の発見的な導出 {#opt:sec-shjb-heuristic}
+
+::: remark 動的計画原理から HJB 方程式へ（発見的） {#opt:stochastic-hjb-heuristic keywords="heuristic derivation of the HJB equation for stochastic control: dynamic programming principle V(t, x) = inf E[int_t^{t+h} f + V(t+h, X_{t+h})], Ito's formula applied to a smooth V, divide by h and let h -> 0 to get V_t + inf_v (L^v V + f) = 0" index="HJB 方程式（確率制御）|えいちじぇいびーほうていしきかくりつせいぎょ"}
+ここでの議論は証明ではなく、方程式の形を見つけるための**発見的な**計算である。決定論的な場合の \ref{opt:dynamic-programming-principle} にならって、確率的な場合にも
+$$
+V(t,x)=\inf_{(u,X)}E\Bigl[\int_{t}^{t+h}f(r,X_{r},u_{r})\,dr+V(t+h,X_{t+h})\Bigr]
+$$
+（**確率制御の動的計画原理**）が成り立ち、さらに $V$ が $C^{1,2}$ 級であると仮定する。$[t,t+h]$ で一定の制御 $u\equiv v$ を使い、伊藤の公式で $V(t+h,X_{t+h})$ を展開して、確率積分の期待値が $0$ になるとすると、$E\int_{t}^{t+h}(\partial_{t}V+\mathcal L^{v}V+f)(r,X_{r},v)\,dr\ge0$ を得る。$h$ で割って $h\to0$ とすれば $\partial_{t}V+\mathcal L^{v}V+f\ge0$ がすべての $v$ で成り立ち、最適に近い制御では等号に近づくので、
+$$
+\partial_{t}V(t,x)+\inf_{v\in U}\bigl(\mathcal L^{v}V(t,x)+f(t,x,v)\bigr)=0,\qquad V(T,x)=g(x)
+\label{opt:eq-stochastic-hjb}
+$$
+が期待される。これを確率制御の **HJB 方程式**という。確率制御の動的計画原理の厳密な証明には、制御を途中でつなぎ合わせたときの可測性や、条件付きの問題の扱いに注意が要る（ここでは証明しない。W. H. Fleming, H. M. Soner, *Controlled Markov Processes and Viscosity Solutions*, 2nd ed., Springer, 2006（Stochastic Modelling and Applied Probability 25）が詳しい。書誌は 2026-12-24 に出版社のページで確認、章・節は未確認）。そこで以下では、動的計画原理を経由せず、HJB 方程式の解から直接に最適性を示す。
+:::
+
+## 検証定理 {#opt:sec-shjb-verification}
+
+::: theorem 確率制御の検証定理 {#opt:stochastic-verification keywords="verification theorem for stochastic control: if W in C^{1,2}, W(T) = g and W_t + L^v W + f >= 0 for all v, then J(t, x; u, X) >= W(t, x) for every admissible pair whose martingale part sigma^T grad W(r, X_r) is in L^2; equality along a pair attaining the infimum almost everywhere gives optimality and V = W" index="検証定理（確率制御）|けんしょうていりかくりつせいぎょ" refname="確率制御の検証定理"}
+$W\in C^{1,2}([0,T]\times\R^{d})$ が $W(T,\cdot)=g$ を満たし、すべての $(s,y)\in[0,T)\times\R^{d}$ と $v\in U$ について
+$$
+\partial_{t}W(s,y)+\mathcal L^{v}W(s,y)+f(s,y,v)\ge0
+$$
+が成り立つとする。$(t,x)$ を固定する。許容な組 $(u,X)$ が次の条件 (M) を満たすとき、**(M) を満たす**という。
+
+- (M) 各 $j=1,\dots,n$ について、$G^{j}_{r}\defeq1_{(t,T]}(r)\sum_{k}\partial_{k}W(r,X_{r})\,\sigma^{kj}(r,X_{r},u_{r})$ が $L^{2}_{T}$ に属する。
+
+このとき次が成り立つ。
+1. (M) を満たす許容な組 $(u,X)$ について $J(t,x;u,X)\ge W(t,x)$ である。
+2. (M) を満たす許容な組 $(u^{\ast},X^{\ast})$ について、$dr\otimes dP$ についてほとんどすべての $(r,\omega)\in(t,T)\times\Omega$ で
+$$
+\partial_{t}W(r,X^{\ast}_{r})+\mathcal L^{u^{\ast}_{r}}W(r,X^{\ast}_{r})+f(r,X^{\ast}_{r},u^{\ast}_{r})=0
+$$
+が成り立つなら、$J(t,x;u^{\ast},X^{\ast})=W(t,x)$ である。
+3. $\mathcal A(t,x)$ のすべての組が (M) を満たし、2 の $(u^{\ast},X^{\ast})$ が $\mathcal A(t,x)$ に属するなら、$V(t,x)=W(t,x)$ で、$(u^{\ast},X^{\ast})$ は最適である。
+:::
+
+::: intuition
+HJB 方程式の解の候補 $W$ について、どの操作をしても「$W$ の平均的な減り方」が払う費用の率を超えないこと（不等式）と、ある操作ではちょうど費用の率に等しいこと（等号）を確かめれば、$W$ が最小の費用である。伊藤の公式で $W$ を状態に沿って展開し、偶然による揺れの部分（確率積分）の平均が $0$ になることを使う。
+:::
+
+::: proof
+許容な組 $(u,X)$ を一つとり、上のように $K$、$H$ をとって $X$ を伊藤過程とみる。
+
+**Step 1（伊藤の公式による展開）.** 【主張：ほとんど確実に $g(X_{T})=W(t,x)+\int_{t}^{T}(\partial_{t}W+\mathcal L^{u_{r}}W)(r,X_{r})\,dr+\sum_{j}\int_{0}^{T}G^{j}_{r}\,dB^{j}_{r}$。】 \ref{prb:multidim-ito-formula} を $W$ と $X$ に当てはめ、$t=T$ とおく。$r\le t$ では $K_{r}=0$、$H_{r}=0$、$X_{r}=x$ なので、ドリフトの項の $[0,t]$ の部分は $\int_{0}^{t}\partial_{t}W(r,x)\,dr=W(t,x)-W(0,x)$（$r\mapsto W(r,x)$ は $C^{1}$ 級なので微積分学の基本定理）である。$(t,T]$ の部分は、$\sum_{k}\partial_{k}W\,b^{k}+\frac12\sum_{k,l}\partial_{k}\partial_{l}W\,a^{kl}=\mathcal L^{u_{r}}W$ と $\partial_{t}W$ の和になる。確率積分の項は $\sum_{j}\int\bigl(\sum_{k}\partial_{k}W\,H^{kj}\bigr)dB^{j}=\sum_{j}\int G^{j}dB^{j}$ である。$W(T,X_{T})=g(X_{T})$ と合わせて主張を得る。
+
+**Step 2（下界：1）.** 【主張：$J(t,x;u,X)\ge W(t,x)$。】 (M) と \ref{prb:ito-integral.1} から $E\int_{0}^{T}G^{j}dB^{j}=0$ である（$L^{2}_{T}$ の元では局所化した積分ともとの積分が一致する：\ref{prb:ito-localization.3}）。Step 1 から $Z\defeq\int_{t}^{T}(\partial_{t}W+\mathcal L^{u_{r}}W)(r,X_{r})dr=g(X_{T})-W(t,x)-\sum_{j}\int G^{j}dB^{j}$ は可積分で、$E[Z]=E[g(X_{T})]-W(t,x)$ である。仮定から被積分関数は $-f(r,X_{r},u_{r})$ 以上なので $Z\ge-\int_{t}^{T}f(r,X_{r},u_{r})dr$ で、両辺の期待値をとって移項すると主張を得る。
+
+**Step 3（等号：2・3）.** 【主張：$J(t,x;u^{\ast},X^{\ast})=W(t,x)$。】 $(u^{\ast},X^{\ast})$ について Step 2 の $Z$ を作ると、仮定から $dr\otimes dP$ についてほとんど至る所で被積分関数が $-f$ に等しいので、\ref{meas:fubini} からほとんど確実に $Z=-\int_{t}^{T}f(r,X^{\ast}_{r},u^{\ast}_{r})dr$ である。期待値をとると等号が成り立つ。3 は、1 から $V(t,x)\ge W(t,x)$、2 から $V(t,x)\le J(t,x;u^{\ast},X^{\ast})=W(t,x)$ であることによる。
+
+::: hypcheck
+- **$W\in C^{1,2}$**：Step 1 で伊藤の公式に使った。価値関数が $C^{1,2}$ 級でない問題では、この定理は直接には使えない（\see{opt:hjb-nonsmooth} は決定論的な場合の例）。
+- **すべての $v$ についての不等式**：Step 2 で、任意の制御の値に対して使った。
+- **条件 (M)**：Step 2 で確率積分の期待値が $0$ になることに使った。一般の局所マルチンゲールでは期待値が $0$ になる保証がない（期待値が保存されない例が知られているが、ここでは示さない）ので、この種の可積分性の条件を何らかの形で置く必要がある。(M) を確かめにくいときは、停止時刻で局所化し、$W$ の増大度と状態のモーメントの評価で極限をとる方法がある（補足）。
+- **費用の可積分性**（許容な組の定義の 2）：Step 2 で、$Z$ の期待値と $\int f$ の期待値を分けてとるのに使った。
+:::
+:::
+
+::: corollary 最適なマルコフ型のフィードバック {#opt:stochastic-optimal-feedback keywords="if a Borel map mu(s, y) attains inf_v (L^v W + f) and the closed-loop equation dX = b(s, X, mu(s, X)) ds + sigma(s, X, mu(s, X)) dB has a solution giving an admissible pair in A(t, x), then the feedback control u*_s = mu(s, X*_s) is optimal" index="マルコフ型のフィードバック|まるこふがたのふぃーどばっく"}
+\ref{opt:stochastic-verification} の仮定のもとで、ボレル写像 $\mu\colon[0,T]\times\R^{d}\to U$ がすべての $(s,y)$ で
+$$
+\partial_{t}W(s,y)+\mathcal L^{\mu(s,y)}W(s,y)+f(s,y,\mu(s,y))=0
+$$
+を満たすとする。連続な適合過程 $X^{\ast}$ が $s\le t$ で $X^{\ast}_{s}=x$、$[t,T]$ で**閉ループの方程式** $dX^{\ast}=b(s,X^{\ast},\mu(s,X^{\ast}))ds+\sigma(s,X^{\ast},\mu(s,X^{\ast}))dB$ を満たし、$u^{\ast}_{s}\defeq\mu(s,X^{\ast}_{s})$ とおいた組が $\mathcal A(t,x)$ に属し、$\mathcal A(t,x)$ のすべての組が (M) を満たすなら、$(u^{\ast},X^{\ast})$ は最適で $V(t,x)=W(t,x)$ である。
+:::
+
+::: proof
+$u^{\ast}$ は発展的可測な $(s,X^{\ast}_{s})$ とボレル写像の合成なので発展的可測で、すべての $(r,\omega)$ で \ref{opt:stochastic-verification.2} の等号が成り立つ。\ref{opt:stochastic-verification.3} を当てはめればよい。
+:::
+
+閉ループの方程式の解の存在は、係数 $b(s,y,\mu(s,y))$、$\sigma(s,y,\mu(s,y))$ の正則性による。$d=n=1$ でリプシッツ条件と線形増大条件を満たすなら \ref{prb:sde-existence-uniqueness} から強解がある。線形の方程式では解を陽に書ける（\see{opt:stochastic-linear-state}）。
+
+## 例：ボラティリティの制御 {#opt:sec-shjb-example}
+
+::: example ボラティリティを制御して 4 次モーメントを最大にする {#opt:volatility-control-example keywords="volatility control: dX = u dB with u in [sigma_1, sigma_2]; maximizing E X_T^4 is solved by W(t, x) = x^4 + 6 sigma_2^2 (T - t) x^2 + 3 sigma_2^4 (T - t)^2 and the constant control sigma_2; exponential moments via the exponential martingale verify condition (M)" refname="ボラティリティの制御の例"}
+$d=n=m=1$、$0<\sigma_{1}<\sigma_{2}$、$U\defeq[\sigma_{1},\sigma_{2}]$、$b\defeq0$、$\sigma(s,y,v)\defeq v$、$f\defeq0$、$g(y)\defeq-y^{4}$ とする（$E[X_{T}^{4}]$ の最大化）。$\mathcal A(t,x)$ は、$U$ に値をとる発展的可測な $u$ と $X_{s}=x+\int_{t}^{s}u\,dB$ の組の全体とする。このとき
+$$
+V(t,x)=-\bigl(x^{4}+6\sigma_{2}^{2}(T-t)x^{2}+3\sigma_{2}^{4}(T-t)^{2}\bigr)
+$$
+で、一定の制御 $u\equiv\sigma_{2}$ が最適である。
+
+**モーメントの評価.** 許容な組について、$\lambda\in\R$ と $s\in[t,T]$ に対し $\theta_{r}\defeq\lambda1_{(t,T]}(r)u_{r}$ は $\abs\theta\le\abs\lambda\sigma_{2}$ を満たすので、\ref{prb:exponential-martingale.3} から $Z_{s}\defeq\exp(\int_{0}^{s}\theta\,dB-\frac12\int_{0}^{s}\theta^{2}dr)$ は $E[Z_{s}]=1$ を満たす。$\int_{0}^{s}\theta^{2}dr\le\lambda^{2}\sigma_{2}^{2}T$ だから
+$$
+E\bigl[e^{\lambda(X_{s}-x)}\bigr]=E\Bigl[Z_{s}\exp\Bigl(\frac12\int_{0}^{s}\theta^{2}dr\Bigr)\Bigr]\le e^{\lambda^{2}\sigma_{2}^{2}T/2}
+$$
+である。$\lambda=\pm1$ とし、実数 $y$ について $\abs y^{p}/p!\le e^{\abs y}\le e^{y}+e^{-y}$ であることを使うと、各 $p\ge1$ について $\sup_{s}E\abs{X_{s}-x}^{p}\le2\,p!\,e^{\sigma_{2}^{2}T/2}$ で、したがって $\sup_{s}E\abs{X_{s}}^{p}<\infty$ である。
+
+**検証.** $W(s,y)\defeq-\bigl(y^{4}+6\sigma_{2}^{2}(T-s)y^{2}+3\sigma_{2}^{4}(T-s)^{2}\bigr)$ は多項式なので $C^{1,2}$ 級で、$W(T,y)=g(y)$ である。$\partial_{t}W=6\sigma_{2}^{2}y^{2}+6\sigma_{2}^{4}(T-s)$、$\partial_{y}^{2}W=-12y^{2}-12\sigma_{2}^{2}(T-s)$ から
+$$
+\partial_{t}W+\mathcal L^{v}W=\partial_{t}W+\frac{v^{2}}{2}\partial_{y}^{2}W=6(\sigma_{2}^{2}-v^{2})\bigl(y^{2}+\sigma_{2}^{2}(T-s)\bigr)
+$$
+となり、$v\in U$ で $0$ 以上、$v=\sigma_{2}$ で $0$ である。(M) の被積分関数は $\partial_{y}W(r,X_{r})u_{r}=-(4X_{r}^{3}+12\sigma_{2}^{2}(T-r)X_{r})u_{r}$ で、上のモーメントの評価から $E\int_{0}^{T}(\cdot)^{2}dr<\infty$ である。$E\abs{g(X_{T})}=E[X_{T}^{4}]<\infty$ も同じ評価から従う。$u\equiv\sigma_{2}$ とその状態 $X_{s}=x+\sigma_{2}(B_{s}-B_{t})$ は $\mathcal A(t,x)$ に属するので、\ref{opt:stochastic-verification.3} から主張を得る。$u\equiv\sigma_{2}$ のとき $X_{T}$ は平均 $x$、分散 $\sigma_{2}^{2}(T-t)$ の正規分布で、その 4 次モーメント $x^{4}+6x^{2}\sigma_{2}^{2}(T-t)+3\sigma_{2}^{4}(T-t)^{2}$ は確かに $-V(t,x)$ に一致する。
+:::
+
+## 問題 {#opt:sec-shjb-problems}
+
+::: problem {#opt:prob-shjb-min-moment}
+\ref{opt:volatility-control-example} と同じ設定で、$E[X_{T}^{4}]$ を最小にする問題（$g(y)=y^{4}$）の価値関数と最適な制御を求めよ。
+:::
+
+::: solution
+$W(s,y)\defeq y^{4}+6\sigma_{1}^{2}(T-s)y^{2}+3\sigma_{1}^{4}(T-s)^{2}$ とおくと、$\partial_{t}W+\frac{v^{2}}2\partial_{y}^{2}W=6(v^{2}-\sigma_{1}^{2})(y^{2}+\sigma_{1}^{2}(T-s))$ で、$v\in[\sigma_{1},\sigma_{2}]$ で $0$ 以上、$v=\sigma_{1}$ で $0$ である。(M) と可積分性は例と同じモーメントの評価から従う。\ref{opt:stochastic-verification.3} から、$V(t,x)=x^{4}+6\sigma_{1}^{2}(T-t)x^{2}+3\sigma_{1}^{4}(T-t)^{2}$ で、$u\equiv\sigma_{1}$ が最適である。凸な終端費用の期待値を小さくするには揺れを最小にし、大きくするには最大にする。
+:::
+
+::: problem {#opt:prob-shjb-linear-reward}
+$d=n=m=1$、$U=\R$、$b(s,y,v)\defeq v$、$\sigma\defeq\sigma_{0}>0$（定数）、$f(s,y,v)\defeq\frac12v^{2}$、$g(y)\defeq-cy$（$c\in\R$）とし、$\mathcal A(t,x)$ を、$E\int_{t}^{T}u_{r}^{2}dr<\infty$ を満たす発展的可測な $u$ と $X_{s}=x+\int_{t}^{s}u\,dr+\sigma_{0}(B_{s}-B_{t})$ の組の全体とする。$W(s,y)\defeq-cy-\frac12c^{2}(T-s)$ が価値関数で、$u\equiv c$ が最適であることを示せ。
+:::
+
+::: solution
+$\partial_{t}W=\frac12c^{2}$、$\partial_{y}W=-c$、$\partial_{y}^{2}W=0$ なので、$\partial_{t}W+\mathcal L^{v}W+f=\frac12c^{2}-cv+\frac12v^{2}=\frac12(v-c)^{2}\ge0$ で、等号は $v=c$ のときだけである。(M) の被積分関数は $-c\sigma_{0}1_{(t,T]}$ で $L^{2}_{T}$ に属する。費用の可積分性は、$E\int u^{2}<\infty$ とシュワルツの不等式から $E\abs{X_{T}}\le\abs x+\sqrt{T\,E\int u^{2}}+\sigma_{0}E\abs{B_{T}-B_{t}}<\infty$ であることによる。$u\equiv c$ は $\mathcal A(t,x)$ に属するので、\ref{opt:stochastic-verification.3} から $V=W$ で $u\equiv c$ が最適である。雑音の大きさ $\sigma_{0}$ は価値にも最適な制御にも現れない。終端費用が線形なので、雑音の平均への寄与が $0$ だからである。
+:::
+
+演習は \ref{opt:sec-shjb-exercises} にもある。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{opt:stochastic-verification} は、$U$ のコンパクト性も、係数の連続性やリプシッツ性も使わない。最適な制御の存在も仮定しない（存在すれば等号の条件で判定できる）。条件 (M) は、$W$ の勾配が多項式的に増大し、状態のモーメントが有限なら満たされる。代わりに停止時刻 $\tau_{N}\defeq\inf\{s:\abs{X_{s}}\ge N\}$ で局所化し、$\abs{W(s,y)}\le C(1+\abs y^{2})$ と $E\sup_{s}\abs{X_{s}}^{2}<\infty$、$f$ の下からの 2 次の評価を仮定して、優収束定理で $N\to\infty$ とする形の検証定理もよく使われる。
+
+**変形と一般化.** 価値関数が $C^{1,2}$ 級なら HJB 方程式を満たすこと、一般には価値関数が HJB 方程式の粘性解であり、比較原理のもとでただ一つの粘性解として特徴づけられることが知られている（ここでは証明しない。Fleming–Soner の前掲書に詳しい。章・節は未確認）。拡散行列 $a$ が一様に正定値で係数が滑らかなら、HJB 方程式は一様放物型になり、古典解の存在が示せる場合がある（N. V. Krylov の理論など。ここでは扱わない）。割引のある無限期間の問題では、時間によらない HJB 方程式 $\beta V=\inf_{v}(\mathcal L^{v}V+f)$ が現れる。最適停止は、制御の代わりに止める時刻を選ぶ問題で、HJB 方程式は障害物問題（変分不等式）になる（\see{opt:page-snell-envelope} は離散時間の場合）。
+
+**高い視点から.** 確率制御の HJB 方程式は、決定論的な HJB 方程式（\ref{opt:value-hjb}）に 2 階の項 $\frac12\tr(aD^{2}V)$ が加わったもので、雑音が価値関数を「ならす」働きをする。制御を固定すれば、これは\ref{prb:kolmogorov-backward} と \ref{prb:feynman-kac} の形で、検証定理は「期待値で表された解は偏微分方程式の解である」という対応に、各点での最適化を一つ重ねたものと見られる。比喩で言えば、霧の中の登山で、足元の傾き（1 階の項）だけでなく、地形のへこみ具合（2 階の項）も、ふらつきながら歩くと平均の高度に効いてくる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

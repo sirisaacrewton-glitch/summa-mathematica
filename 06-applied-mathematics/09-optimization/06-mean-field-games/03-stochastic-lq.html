@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>確率線形二次問題 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/06-mean-field-games/03-stochastic-lq.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 確率線形二次問題 {#opt:page-stochastic-lq keywords="stochastic linear quadratic control with additive noise: dX = (A X + B u) ds + C dB, cost E[int (X^T Q X + u^T R u) ds + X_T^T Q_T X_T], linear SDE with additive noise solved by variation of constants via the fundamental matrix and Ito's formula, uniqueness by Gronwall, second moment bound by Doob's inequality, value function x^T P(t) x + int tr(C^T P C) with the same Riccati equation as the deterministic LQR, optimal feedback u = -R^{-1} B^T P X, uniqueness of the optimal control, certainty equivalence, mean of the optimal state follows the deterministic optimal trajectory, Monte Carlo check"}
+
+決定論的な線形二次レギュレータ（\ref{opt:page-lqr}）の状態方程式に、加法的な雑音 $C\,dB$ を加える。費用の期待値を最小にする問題は、HJB 方程式（\ref{opt:eq-stochastic-hjb}）の解を 2 次式と定数の和で探すことで陽に解ける。このページでは、(1) 加法的な雑音をもつ線形の確率微分方程式の解を定数変化法で作り、一意性と 2 次モーメントの評価を示す。(2) 価値関数が $x^{\top}P(t)x+\int_{t}^{T}\tr(C^{\top}PC)\,dr$ で、$P$ は決定論的な場合と**同じ**方程式（\ref{opt:riccati-equation}）の解であり、最適な制御は線形のフィードバック $u=-R^{-1}B^{\top}PX$ でただ一つであることを、検証定理（\ref{opt:stochastic-verification}）で証明する。これは離散時間の確実性等価（\ref{opt:discrete-stochastic-lq.4}）の連続時間版である。
+
+## 記法と定義の確認 {#opt:sec-slq-notation}
+
+::: notation
+- ブラウン運動 $B$、許容な組、期待費用、条件 (M) は \ref{opt:page-stochastic-hjb} のとおりとする。
+- $A\colon[0,T]\to\R^{d\times d}$、$B\colon[0,T]\to\R^{d\times m}$、$Q\colon[0,T]\to\R^{d\times d}$、$R\colon[0,T]\to\R^{m\times m}$、$C\colon[0,T]\to\R^{d\times n}$ は連続で、$Q(t)\succeq0$、$R(t)\succ0$、$Q_{T}\succeq0$ とする（記号 $\succeq$ は \ref{opt:page-stochastic-dp} の記法）。$P$ は \ref{opt:riccati-global} のリッカチ方程式の解、$K\defeq R^{-1}B^{\top}P$ とする。
+- 行列 $M$ のノルム $\abs M$ はフロベニウスのノルム（成分の 2 乗和の平方根）とする。$\abs{My}\le\abs M\abs y$ である。
+- グロンウォールの不等式は \ref{ode:gronwall}、線形方程式の解の存在と一意性は \ref{ode:linear-existence}、ドゥーブの不等式は \ref{prb:doob-continuous}、伊藤の等長性は \ref{prb:ito-integral.2}。
+- **選択公理**：このページの議論の中では使わない（引用する結果を通じて可算選択公理に依存する）。
+:::
+
+## 加法的な雑音をもつ線形方程式 {#opt:sec-slq-linear}
+
+::: lemma 加法的な雑音をもつ線形方程式の解 {#opt:stochastic-linear-state keywords="linear SDE with additive noise dX = (A(s) X + beta_s) ds + C(s) dB on [t, T], X_t = x: unique continuous adapted solution X_s = Phi(s)[Phi(t)^{-1} x + int_t^s Phi^{-1} beta dr + int_t^s Phi^{-1} C dB] with the fundamental matrix Phi; E sup |X_s|^2 < infinity when E int |beta|^2 < infinity" index="線形の確率微分方程式|せんけいのかくりつびぶんほうていしき, 定数変化法（確率微分方程式）|ていすうへんかほうかくりつびぶんほうていしき" refname="加法的な雑音をもつ線形方程式の解"}
+$\beta$ を $\R^{d}$ に値をとる発展的可測な過程で $E\int_{t}^{T}\abs{\beta_{r}}^{2}dr<\infty$ を満たすものとし、$x\in\R^{d}$ とする。
+1. $s\le t$ で $X_{s}=x$、$s\in[t,T]$ で
+$$
+X_{s}=x+\int_{t}^{s}\bigl(A(r)X_{r}+\beta_{r}\bigr)dr+\int_{t}^{s}C(r)\,dB_{r}
+$$
+を満たす連続な適合過程 $X$ が存在する。
+2. 1 を満たす連続な適合過程は、ほとんど確実に一致する。
+3. $E\sup_{s\le T}\abs{X_{s}}^{2}<\infty$ である。
+:::
+
+::: intuition
+雑音が状態に掛からず足されるだけなら、常微分方程式の定数変化法がそのまま使え、解は「雑音のない解」と「雑音を線形の流れで運んだもの」の和として書ける。
+:::
+
+::: proof
+**Step 1（基本行列）.** 【主張：$C^{1}$ 級の $\Phi,\Psi\colon[0,T]\to\R^{d\times d}$ で $\Phi'=A\Phi$、$\Psi'=-\Psi A$、$\Phi(0)=\Psi(0)=I$、$\Psi\Phi=I$ となるものがあり、$[0,T]$ を含む開区間上の $C^{1}$ 級の関数に延びる。】 $A$ を $t<0$ では $A(0)$、$t>T$ では $A(T)$ として $\R$ 上の連続関数に延ばすと、\ref{ode:linear-existence}（行列の方程式）から $\R$ 上の解 $\Phi$、$\Psi$ がある。$(\Psi\Phi)'=-\Psi A\Phi+\Psi A\Phi=0$ で $\Psi(0)\Phi(0)=I$ なので $\Psi\Phi=I$ であり、$\Phi(s)$ は逆行列 $\Psi(s)$ をもつ。
+
+**Step 2（解の構成）.** 【主張：$Y_{s}\defeq\Psi(t)x+\int_{0}^{s}1_{(t,T]}\Psi\beta\,dr+\int_{0}^{s}1_{(t,T]}\Psi C\,dB$ とし、$s\le t$ で $X_{s}\defeq x$、$s\ge t$ で $X_{s}\defeq\Phi(s)Y_{s}$ とおくと、$X$ は 1 を満たす。】 $\Psi\beta$ は発展的可測で、シュワルツの不等式から $\int_{0}^{T}\abs{\Psi\beta}dr<\infty$（a.s.）、$\Psi C$ は有界な確定的関数なので、$Y$ は $d$ 次元の伊藤過程である（\ref{prb:multidim-ito-process}）。$\varphi^{k}(s,y)\defeq\sum_{l}\Phi_{kl}(s)y_{l}$ は Step 1 から $C^{1,2}$ 級で、2 階の偏導関数は $0$ である。\ref{prb:multidim-ito-formula} から、ほとんど確実にすべての $s\in[t,T]$ で
+$$
+\Phi(s)Y_{s}-\Phi(t)Y_{t}=\int_{t}^{s}\Phi'(r)Y_{r}\,dr+\int_{t}^{s}\Phi\Psi\beta\,dr+\int_{t}^{s}\Phi\Psi C\,dB
+$$
+である（$[0,s]$ と $[0,t]$ についての公式の差をとった）。$\Phi'Y=A\Phi Y=AX$、$\Phi\Psi=I$、$\Phi(t)Y_{t}=\Phi(t)\Psi(t)x=x$ なので、1 の等式を得る。$X$ は連続な適合過程である。
+
+**Step 3（一意性）.** 【主張：2 が成り立つ。】 $X$、$\tilde X$ が 1 を満たすなら、確率積分の項は共通なので、零集合を除いて $D\defeq X-\tilde X$ はすべての $s\in[t,T]$ で $D_{s}=\int_{t}^{s}A(r)D_{r}dr$ を満たす。$\alpha\defeq\max\abs{A}$ とおくと $\abs{D_{s}}\le\int_{t}^{s}\alpha\abs{D_{r}}dr$ で、\ref{ode:gronwall} から $D=0$ である。
+
+**Step 4（2 次モーメント）.** 【主張：3 が成り立つ。】 $c\defeq\max_{s}\abs{\Phi(s)}\cdot\max(1,\max_{s}\abs{\Psi(s)})$ とおくと、Step 2 の表示から $\abs{X_{s}}\le c\bigl(\abs x+\int_{t}^{T}\abs{\beta}dr+\abs{N_{s}}\bigr)$、$N_{s}\defeq\int_{0}^{s}1_{(t,T]}\Psi C\,dB$ である。$N$ の第 $k$ 成分は $\sum_{j}N^{kj}_{s}$、$N^{kj}_{s}\defeq\int_{0}^{s}1_{(t,T]}(\Psi C)_{kj}dB^{j}$ で、各 $N^{kj}$ は連続な $L^{2}$ マルチンゲールなので、\ref{prb:doob-continuous} と伊藤の等長性から $E\sup_{s}(N^{kj}_{s})^{2}\le4\int_{0}^{T}(\Psi C)_{kj}^{2}dr<\infty$ である。$(\sum_{j=1}^{n}a_{j})^{2}\le n\sum_{j}a_{j}^{2}$ から $E\sup_{s}\abs{N_{s}}^{2}<\infty$ で、$E(\int_{t}^{T}\abs\beta dr)^{2}\le T\,E\int_{t}^{T}\abs\beta^{2}dr$ と $(a_{1}+a_{2}+a_{3})^{2}\le3(a_{1}^{2}+a_{2}^{2}+a_{3}^{2})$ を合わせて 3 を得る。
+
+::: hypcheck
+- **雑音が加法的であること**：Step 2 で、$\varphi$ が $y$ について線形なので伊藤の公式の 2 階の項が消え、Step 3 で確率積分の項が差で消えることに使った。雑音が状態に依存すると、解は確率的な指数関数を含む（\ref{prb:geometric-brownian-motion} を参照）。
+- **$E\int\abs\beta^{2}<\infty$**：Step 4 だけに使った。存在と一意性には $\int\abs\beta<\infty$（a.s.）で十分である。
+- **係数の連続性**：Step 1 で基本行列を作るのと、Step 4 で $\Phi$、$\Psi$、$C$ が有界であることに使った。
+:::
+:::
+
+## 確率線形二次問題の解 {#opt:sec-slq-solution}
+
+$U\defeq\R^{m}$、$b(s,y,v)\defeq A(s)y+B(s)v$、$\sigma(s,y,v)\defeq C(s)$、$f(s,y,v)\defeq y^{\top}Q(s)y+v^{\top}R(s)v$、$g(y)\defeq y^{\top}Q_{T}y$ とする。$\mathcal A(t,x)$ を、$\R^{m}$ に値をとる発展的可測な $u$ で $E\int_{t}^{T}\abs{u_{r}}^{2}dr<\infty$ を満たすものと、\ref{opt:stochastic-linear-state} で $\beta\defeq Bu$ とした解 $X$ の組の全体とする（\ref{opt:stochastic-linear-state.3} と $f$、$g$ の 2 次の増大から、費用は可積分で、これらは許容な組である）。この問題を**確率線形二次問題**という。
+
+::: theorem 確率線形二次問題の最適制御 {#opt:stochastic-lq-optimal keywords="stochastic LQ with additive noise: value V(t, x) = x^T P(t) x + int_t^T tr(C^T P C) dr with P the solution of the deterministic Riccati equation; the closed loop dX = (A - B K) X ds + C dB gives the optimal control u* = -K X*, K = R^{-1} B^T P; any optimal control equals -K X almost everywhere; J(u) = V + E int (u + K X)^T R (u + K X); certainty equivalence" index="確率線形二次問題|かくりつせんけいにじもんだい, 確率 LQ 問題|かくりつえるきゅーもんだい, 確実性等価（連続時間）|かくじつせいとうかれんぞくじかん" refname="確率線形二次問題の最適制御"}
+$(t,x)\in[0,T)\times\R^{d}$ とする。
+1. すべての $(u,X)\in\mathcal A(t,x)$ について
+$$
+J(t,x;u,X)=x^{\top}P(t)x+\int_{t}^{T}\tr\bigl(C^{\top}PC\bigr)dr+E\int_{t}^{T}(u_{r}+K X_{r})^{\top}R\,(u_{r}+KX_{r})\,dr
+$$
+である。
+2. \ref{opt:stochastic-linear-state} で $A$ を $A-BK$、$\beta=0$ とした解を $X^{\ast}$ とし、$u^{\ast}\defeq-KX^{\ast}$ とおくと、$(u^{\ast},X^{\ast})\in\mathcal A(t,x)$ は最適で、$V(t,x)=x^{\top}P(t)x+\int_{t}^{T}\tr(C^{\top}PC)\,dr$ である。
+3. $(u,X)\in\mathcal A(t,x)$ が最適なら、$dr\otimes dP$ についてほとんど至る所で $u=-KX$ であり、ほとんど確実に $X=X^{\ast}$ である。
+4. 利得 $K$ は雑音の係数 $C$ によらず、決定論的な問題の最適なフィードバック（\ref{opt:lqr-optimal}）と同じである。
+:::
+
+::: intuition
+雑音があっても、最適な操作は雑音がないときと同じ「状態に行列 $-K(t)$ を掛ける」規則である。雑音の影響は、どう操作しても避けられない費用 $\int\tr(C^{\top}PC)$ が価値に加わることにだけ現れる。最適からのずれは、ずれの 2 乗の期待値の分だけ正確に費用を増やす。
+:::
+
+::: proof
+$P$ を $[0,T]$ の外側へ 1 次式で延ばす（$s<0$ では $P(0)+sP'(0)$、$s>T$ では $P(T)+(s-T)P'(T)$）と、$[0,T]$ を含む開区間で $C^{1}$ 級になる。$C$ も端の値で延ばす。
+
+**Step 1（HJB 方程式の平方完成）.** 【主張：$W(s,y)\defeq y^{\top}P(s)y+\int_{s}^{T}\tr(C^{\top}PC)\,dr$ は $C^{1,2}$ 級で、$\partial_{t}W+\mathcal L^{v}W+f=(v+K(s)y)^{\top}R(s)(v+K(s)y)$。】 $W$ は $s$ について $C^{1}$ 級、$y$ について 2 次式なので $C^{1,2}$ 級である。$\partial_{t}W=y^{\top}\dot Py-\tr(C^{\top}PC)$、$\nabla W=2Py$、$D^{2}W=2P$ で、$\frac12\sum_{k,l}(CC^{\top})_{kl}(2P)_{kl}=\tr(CC^{\top}P)=\tr(C^{\top}PC)$ なので
+$$
+\mathcal L^{v}W=2y^{\top}P(Ay+Bv)+\tr(C^{\top}PC)
+$$
+である。リッカチ方程式 \eqref{opt:eq-riccati} から $\dot P+A^{\top}P+PA+Q=PBR^{-1}B^{\top}P=K^{\top}RK$ なので、$\partial_{t}W+\mathcal L^{v}W+f=y^{\top}K^{\top}RKy+2v^{\top}RKy+v^{\top}Rv$ となり、主張を得る（$B^{\top}P=RK$、$P$ の対称性を使った）。
+
+**Step 2（費用の表示：1）.** 【主張：1 が成り立つ。】 (M) の被積分関数は $G^{j}_{r}=1_{(t,T]}\sum_{k}(2PX_{r})_{k}C_{kj}$ で、$\abs{G^{j}_{r}}\le2\max\abs P\max\abs C\abs{X_{r}}$ だから、\ref{opt:stochastic-linear-state.3} から $G^{j}\in L^{2}_{T}$ である。\ref{opt:stochastic-verification} の証明の Step 1・Step 2 と同じく、伊藤の公式と確率積分の期待値が $0$ であることから $E[g(X_{T})]-W(t,x)=E\int_{t}^{T}(\partial_{t}W+\mathcal L^{u_{r}}W)(r,X_{r})dr$ である。Step 1 からこの被積分関数は $(u+KX)^{\top}R(u+KX)-f(r,X_{r},u_{r})$ で、$f$ の積分は可積分なので、移項して 1 を得る。
+
+**Step 3（最適性：2）.** 【主張：2 が成り立つ。】 $X^{\ast}$ は $s\in[t,T]$ で $X^{\ast}_{s}=x+\int_{t}^{s}(A-BK)X^{\ast}dr+\int_{t}^{s}C\,dB$ を満たし、$u^{\ast}=-KX^{\ast}$ は発展的可測で、\ref{opt:stochastic-linear-state.3} から $E\int\abs{u^{\ast}}^{2}<\infty$ である。$AX^{\ast}+Bu^{\ast}=(A-BK)X^{\ast}$ なので、$X^{\ast}$ は $\beta=Bu^{\ast}$ とした方程式の解で、$(u^{\ast},X^{\ast})\in\mathcal A(t,x)$ である。1 の最後の項は $u^{\ast}$ について $0$ で、他の組については $R\succ0$ から $0$ 以上なので、2 を得る。
+
+**Step 4（一意性：3）.** 【主張：3 が成り立つ。】 $(u,X)$ が最適なら、1 から $E\int_{t}^{T}(u+KX)^{\top}R(u+KX)dr=0$ で、被積分関数は非負なので \ref{meas:markov.2} から $dr\otimes dP$ についてほとんど至る所 $0$、$R\succ0$ から $u=-KX$ である。すると、ほとんど確実に $\int_{t}^{s}(AX+Bu)dr=\int_{t}^{s}(A-BK)Xdr$ がすべての $s$ で成り立ち（\ref{meas:fubini} から、ほとんどすべての $\omega$ で被積分関数が $dr$ についてほとんど至る所一致する）、$X$ は $A-BK$ の方程式の解である。\ref{opt:stochastic-linear-state.2} から $X=X^{\ast}$ である。
+
+4 は、$P$ と $K$ が $C$ を含まないリッカチ方程式から決まることと、\ref{opt:lqr-optimal} のフィードバックが同じ $K$ であることから従う。
+
+::: hypcheck
+- **$R\succ0$**：Step 1 の平方完成（$R^{-1}$ の存在）と、Step 3・Step 4 の最小性と一意性に使った。
+- **$Q$、$Q_{T}$ の半正定値性**：リッカチ方程式の解が $[0,T]$ 全体で存在すること（\ref{opt:riccati-global}）に使った。費用の表示 1 自体はこれを使わない。
+- **雑音が加法的であること**：Step 1 で $\mathcal L^{v}W$ の 2 階の項が $y$ と $v$ によらない定数 $\tr(C^{\top}PC)$ になることに使った。$\sigma$ が状態や制御に依存すると、リッカチ方程式に項が加わり、確実性等価は成り立たない（\ref{opt:prob-slq-multiplicative} の型の問題）。
+- **許容な制御の 2 乗可積分性**：Step 2 で (M) と費用の可積分性を示すのに使った。
+:::
+:::
+
+::: corollary 最適な状態の平均 {#opt:stochastic-lq-mean keywords="the mean of the optimal state E X*_s solves the deterministic closed-loop equation x' = (A - B K) x, so it is the optimal trajectory of the deterministic LQR from (t, x)" index="最適な状態の平均|さいてきなじょうたいのへいきん"}
+\ref{opt:stochastic-lq-optimal.2} の $X^{\ast}$ について、$m(s)\defeq E[X^{\ast}_{s}]$（$s\in[t,T]$）は決定論的な閉ループの方程式 $\dot m=(A-BK)m$、$m(t)=x$ の解で、\ref{opt:lqr-optimal} の最適な軌道に等しい。
+:::
+
+::: proof
+\ref{opt:stochastic-linear-state.3} から $E\int_{t}^{T}\abs{X^{\ast}_{r}}dr<\infty$ なので、積分方程式の両辺の期待値をとって \ref{meas:fubini} で順序を入れ替えると、$m(s)=x+\int_{t}^{s}(A-BK)m\,dr$ を得る（確率積分 $\int C\,dB$ は被積分関数が確定的で $L^{2}_{T}$ に属するので期待値 $0$）。$m$ は連続で、この積分方程式を満たすので微分可能で $\dot m=(A-BK)m$ であり、\ref{ode:linear-existence} の一意性から主張を得る。
+:::
+
+::: example 1 次元の例と数値による確認 {#opt:stochastic-lq-scalar keywords="dX = u ds + sigma dB with cost E int (X^2 + u^2): P(t) = tanh(T - t), V(t, x) = x^2 tanh(T - t) + sigma^2 log cosh(T - t); Monte Carlo with an Euler scheme" refname="1 次元の確率 LQ"}
+$d=m=n=1$、$A=0$、$B=1$、$Q=R=1$、$Q_{T}=0$、$C=\sigma$ とする。\ref{opt:lqr-scalar-example} から $P(t)=\tanh(T-t)$ で、$\int_{t}^{T}\tanh(T-r)dr=\log\cosh(T-t)$ なので
+$$
+V(t,x)=x^{2}\tanh(T-t)+\sigma^{2}\log\cosh(T-t)
+$$
+で、最適な制御は $u^{\ast}_{s}=-\tanh(T-s)X^{\ast}_{s}$ である。$T=1$、$x=1$、$\sigma=1$ では $V(0,1)=\tanh1+\log\cosh1\approx1.1954$ である。時間を $1000$ 等分したオイラー法で $2\times10^{5}$ 本の道を生成し、このフィードバックの費用の平均を計算すると $1.198$（標準誤差 $0.002$）となり（2026-12-24 に Python で実行）、理論値と誤差の範囲で合う。制御しない場合（$u=0$）の費用は $E\int_{0}^{1}(1+\sigma^{2}s)ds=1.5$ である。
+:::
+
+## 問題 {#opt:sec-slq-problems}
+
+::: problem {#opt:prob-slq-terminal}
+$d=m=n=1$、$dX=u\,ds+\sigma\,dB$、費用 $E[\int_{t}^{T}u^{2}ds+q_{T}X_{T}^{2}]$（$q_{T}\ge0$）の価値関数と最適な制御を求めよ。
+:::
+
+::: solution
+リッカチ方程式は $\dot P=P^{2}$、$P(T)=q_{T}$ で、解は $P(t)=\frac{q_{T}}{1+q_{T}(T-t)}$ である（代入して確かめられ、\ref{opt:riccati-global} の一意性からこれが解である）。$\int_{t}^{T}P\,dr=\log(1+q_{T}(T-t))$ なので、\ref{opt:stochastic-lq-optimal} から $V(t,x)=\frac{q_{T}x^{2}}{1+q_{T}(T-t)}+\sigma^{2}\log(1+q_{T}(T-t))$、最適な制御は $u^{\ast}_{s}=-\frac{q_{T}X^{\ast}_{s}}{1+q_{T}(T-s)}$ である。
+:::
+
+::: problem {#opt:prob-slq-multiplicative}
+$d=m=n=1$、$dX=u\,ds+\sigma X\,dB$、費用 $E[\int_{t}^{T}(X^{2}+u^{2})ds]$ とする。価値関数を $W(s,y)=p(s)y^{2}$ と予想し、$\partial_{t}W+\mathcal L^{v}W+f$ を $v$ について平方完成して、$p$ が満たすべき方程式を求めよ。雑音の大きさ $\sigma$ が最適なフィードバックの利得に影響することを確かめよ（検証の細部は問わない）。
+:::
+
+::: solution
+$\partial_{t}W=\dot py^{2}$、$\mathcal L^{v}W=2pyv+\frac12\sigma^{2}y^{2}\cdot2p$ なので、$\partial_{t}W+\mathcal L^{v}W+y^{2}+v^{2}=(v+py)^{2}+y^{2}(\dot p+\sigma^{2}p+1-p^{2})$ である。したがって $\dot p=p^{2}-\sigma^{2}p-1$、$p(T)=0$ を満たせばよく、最適なフィードバックは $v=-p(s)y$ である。$p$ の方程式に $\sigma$ が入るので、利得は $\sigma$ に依存する。雑音が状態に比例する場合は、状態を大きく保つこと自体が揺れを増やすので、雑音がないときより強く状態を $0$ に引き戻す（$-\sigma^{2}p$ の項で $p$ が大きくなる）のが最適である。
+:::
+
+演習は \ref{opt:sec-slq-exercises} にもある。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{opt:stochastic-lq-optimal.1} の費用の表示は、リッカチ方程式の解が存在する区間ではそのまま成り立ち、重みの符号は解の大域存在と平方の項の符号にだけ使う（決定論的な場合の \ref{opt:lqr-completing-square} と同じ構造）。許容な制御を状態のフィードバックに限る必要はなく、ブラウン運動の過去全体に依存する制御の中で、線形のフィードバックが最適になる。
+
+**変形と一般化.** 雑音が状態や制御に依存する場合（$\sigma=C+Dy+Ev$ の形）でも、2 次の費用なら価値関数は 2 次式で、確率リッカチ方程式と呼ばれる修正された方程式が現れる。$R$ が正定値でなくても、確率的な項のおかげで問題がよく定まる場合（不定値の確率 LQ）があることが知られている（ここでは扱わない）。状態の一部しか観測できず観測にも雑音がある場合は、カルマン–ビューシーのフィルターで推定した状態に同じ利得を掛けるのが最適になる（分離定理。ここでは証明しない）。無限期間の割引のない平均費用の問題では、代数的リッカチ方程式の解 $P_{\infty}$ を使って、単位時間あたりの最小費用が $\tr(C^{\top}P_{\infty}C)$ になる。
+
+**高い視点から.** 線形二次の問題は、HJB 方程式という無限次元の非線形方程式が、2 次式という有限次元の族の中で閉じる稀な場合である。加法的な雑音は、2 次式の 2 階微分が定数であることから、族の形を変えず定数を足すだけで済む。比喩で言えば、平らでない地面を運転していても、ハンドルの切り方の規則（利得）は地図だけで決まり、でこぼこ（雑音）はガソリン代（避けられない費用）を一律に増やすだけである。この「規則と揺れの分離」が、多数の参加者がいる場合の線形二次の平均場ゲーム（\see{opt:page-lq-mfg}）を陽に解く鍵にもなる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
