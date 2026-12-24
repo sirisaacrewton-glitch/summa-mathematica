@@ -11460,4 +11460,5 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 07-combinatorics/06-discrete-geometry/03-face-numbers/01-euler-dehn-sommerville.html ― 2026-12-24 ― 典拠の点検：デーン–ソマーヴィルの関係式をポアンカレ双対性の組合せ的類似と見る見方の典拠として Klee (1964, Zbl 0134.42403) を確認して解消。
 - 07-combinatorics/06-discrete-geometry/03-face-numbers/02-upper-lower-bound.html ― 2026-12-24 ― 典拠の点検：Adiprasito arXiv:1812.10454 に arXiv・zbMATH とも掲載誌の記載がないことを確認し、Papadakis–Petrotou arXiv:2012.09815 の別証明を追記して解消。
 - 06-applied-mathematics/04-mathematical-economics/07-portfolio-risk/06-credit.html ― 2026-12-24 ― 典拠の点検：短期の信用スプレッドの実証の典拠は zbMATH で見つからず、検索の記録を添えて残した。
-- 2026-12-24 典拠の点検：- 01-foundations/06-category-theory/09-topos-theory/01-presheaf-topos.html ― 2026-12-24 ― 典拠の点検：有限余極限の存在をミケルセン（1972）に帰し、パレの論文は新しい証明であることを Zbl 0288.18002 の書評で確認して追記。
+- 01-foundations/06-category-theory/09-topos-theory/01-presheaf-topos.html ― 2026-12-24 ― 典拠の点検：有限余極限の存在をミケルセン（1972）に帰し、パレの論文は新しい証明であることを Zbl 0288.18002 の書評で確認して追記。
+- 04-analysis/08-probability/04-stochastic-calculus/02-ito-integral.html ― 2026-12-24 ― 典拠の点検：マージで失われた他セッションの変更（マルチンゲール表現定理の証明への \see とクラーク–オコーンの公式）を戻し、「典拠は未確認」を外した。
