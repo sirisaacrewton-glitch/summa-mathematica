@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>無限期間の最適停止 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/05-stopping-bandits/02-infinite-horizon.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 無限期間の最適停止 {#opt:page-infinite-horizon-stopping keywords="optimal stopping with infinite horizon, stopping times possibly infinite, reward X_infinity = limsup X_n when never stopping, domination condition E sup |X_n| < infinity, uniform integrability of conditional expectations, Snell envelope as monotone limit of finite-horizon envelopes, smallest supermartingale dominating the reward, convergence of the Snell envelope to limsup X_n via Levy's upward theorem, optimality of tau* = first time Z = X, value equals the limit of finite-horizon values, counterexample without integrability, discounted stopping of a Markov chain and the Bellman equation"}
+
+期間に終わりがない最適停止問題では、逆向き帰納の出発点（最後の時点では止まるしかない）がない。そこでこのページでは、期間 $N$ の問題のスネル包絡（\ref{opt:snell-envelope}）を $N\to\infty$ とした極限として無限期間のスネル包絡を作り、報酬が一つの可積分な確率変数で押さえられる（**優越条件**）ときに、(1) それが報酬を上から押さえる最小の優マルチンゲールであること、(2) 時間が経つと報酬の上極限に収束すること、(3) 初めて報酬に一致した時点で止まる規則が無限期間でも最適であり、最適な値は有限期間の値の極限に等しいことを示す。証明の鍵は、一様可積分なマルチンゲールについての結果（任意抽出定理、レヴィの上向き定理）である。優越条件を外すと最適な規則が存在しないことがある例も挙げる。最後に、割引のあるマルコフ連鎖の停止が、割引無限期間の動的計画法（\ref{opt:page-discounted-dp}）のベルマン方程式で解けることを示す。
+
+## 記法と定義の確認 {#opt:sec-ih-notation}
+
+::: notation
+- 確率空間 $(\Omega,\mathcal F,P)$ とフィルトレーション $(\mathcal F_{n})_{n\ge0}$ を固定し、$\mathcal F_{\infty}\defeq\sigma\bigl(\bigcup_{n}\mathcal F_{n}\bigr)$ とおく。等式・不等式は a.s. の意味で読む。
+- 有限期間の結果は \ref{opt:page-snell-envelope}（とくに \ref{opt:snell-optimality}）。停止時刻は値 $\infty$ も許す（\ref{prb:stopping-time}）。
+- 一様可積分性は \ref{prb:uniform-integrability}、その判定は \ref{prb:ui-criteria}、ヴィタリの収束定理は \ref{prb:vitali-convergence}、a.s. 収束から確率収束が従うことは \ref{prb:convergence-relations.1}、マルチンゲール収束定理は \ref{prb:martingale-convergence}、レヴィの上向き定理は \ref{prb:levy-upward}、条件付き単調収束は \ref{prb:conditional-properties.7}。
+- **選択公理**：このページの議論の中では使わない（スネル包絡は単調な列の上限として、最適停止時刻は $\inf$ として式で定まる）。引用する条件付き期待値の存在とマルチンゲール収束定理は、ルベーグ積分とラドン–ニコディムの定理を通じて可算選択公理に依存する。
+:::
+
+## 問題の設定 {#opt:sec-ih-setting}
+
+::: definition 無限期間の最適停止問題 {#opt:infinite-stopping-problem keywords="infinite-horizon optimal stopping: adapted reward process X_n with E sup_n |X_n| < infinity (domination condition), X_infinity = limsup X_n as the reward for never stopping, stopping times with values in {0, 1, ..., infinity}, X_tau, value V* = sup E[X_tau]" index="無限期間の最適停止問題|むげんきかんのさいてきていしもんだい, 優越条件|ゆうえつじょうけん"}
+1. 適合した確率変数の列 $(X_{n})_{n\ge0}$ が $Y\defeq\sup_{n}\abs{X_{n}}$ について $E[Y]<\infty$ を満たすとき、これを**優越条件**を満たす報酬過程という。$X_{\infty}\defeq\limsup_{n\to\infty}X_{n}$ とおく（$Y<\infty$ となる $\omega$ で実数で、$\abs{X_{\infty}}\le Y$。$Y=\infty$ となる零集合の上では $0$ と定める）。
+2. 値が $\{0,1,\dots\}\cup\{\infty\}$ に入る停止時刻 $\tau$ について、$X_{\tau}\defeq X_{n}$（$\tau=n<\infty$ の上）、$X_{\tau}\defeq X_{\infty}$（$\tau=\infty$ の上）と定める。$\abs{X_{\tau}}\le Y$ なので $X_{\tau}$ は可積分である。
+3. $V^{\ast}\defeq\sup_{\tau}E[X_{\tau}]$（$\tau$ は停止時刻全体を動く）を**最適な値**といい、$E[X_{\tau}]=V^{\ast}$ となる $\tau$ を最適停止時刻という。
+:::
+
+::: intuition
+永遠に止まらないことも選べ、そのときは報酬の「長い目で見た上限」を受け取ると約束する。優越条件は、どの時点の報酬も一つの可積分な確率変数で押さえられるという条件で、とてつもなく大きな報酬が小さな確率で得られる賭けを排除する。
+:::
+
+$X_{\infty}$ は $\mathcal F_{\infty}$ 可測な確率変数の上極限なので $\mathcal F_{\infty}$ 可測であり、$X_{\tau}=\sum_{n<\infty}\mathbf 1_{\{\tau=n\}}X_{n}+\mathbf 1_{\{\tau=\infty\}}X_{\infty}$ も $\mathcal F_{\infty}$ 可測である。
+
+期間 $N$ を固定し、$X_{0},\dots,X_{N}$ のスネル包絡を $Z^{N}_{0},\dots,Z^{N}_{N}$ と書く。すなわち $Z^{N}_{N}=X_{N}$、$Z^{N}_{n}=X_{n}\vee E[Z^{N}_{n+1}\mid\mathcal F_{n}]$（$n<N$）である。
+
+## 有限期間のスネル包絡の極限 {#opt:sec-ih-limit}
+
+::: lemma 有限期間のスネル包絡の単調性と評価 {#opt:finite-envelopes-monotone keywords="Z^N_n <= Z^{N+1}_n for n <= N; |Z^N_n| <= E[Y | F_n]; for n >= k, Z^N_n <= E[sup_{m >= k} X_m | F_n]" index="スネル包絡の単調性|すねるほうらくのたんちょうせい"}
+優越条件を満たす報酬過程について、$0\le n\le N$ で次が成り立つ。
+1. $Z^{N}_{n}\le Z^{N+1}_{n}$。
+2. $-E[Y\mid\mathcal F_{n}]\le X_{n}\le Z^{N}_{n}\le E[Y\mid\mathcal F_{n}]$。
+3. $k\le n$ なら、$W^{k}\defeq\sup_{m\ge k}X_{m}$ について $Z^{N}_{n}\le E[W^{k}\mid\mathcal F_{n}]$。
+:::
+
+::: proof
+**1.** $n$ について逆向きの帰納法による。$n=N$ では $Z^{N+1}_{N}=X_{N}\vee E[Z^{N+1}_{N+1}\mid\mathcal F_{N}]\ge X_{N}=Z^{N}_{N}$ である。$Z^{N}_{n+1}\le Z^{N+1}_{n+1}$ なら、単調性（\ref{prb:conditional-properties.2}）から $E[Z^{N}_{n+1}\mid\mathcal F_{n}]\le E[Z^{N+1}_{n+1}\mid\mathcal F_{n}]$ で、両辺と $X_{n}$ の最大値をとって $Z^{N}_{n}\le Z^{N+1}_{n}$ である。
+
+**2.** $X_{n}\le Z^{N}_{n}$ は定義による。$X_{n}$ は $\mathcal F_{n}$ 可測で $\abs{X_{n}}\le Y$ なので、$\abs{X_{n}}=E[\abs{X_{n}}\mid\mathcal F_{n}]\le E[Y\mid\mathcal F_{n}]$ である（\ref{prb:conditional-properties.3}・\ref{prb:conditional-properties.2}）。これで左側の不等式を得る。右側の不等式は逆向きの帰納法による。$n=N$ では $Z^{N}_{N}=X_{N}\le E[Y\mid\mathcal F_{N}]$ である。$Z^{N}_{n+1}\le E[Y\mid\mathcal F_{n+1}]$ なら、単調性と塔の性質から $E[Z^{N}_{n+1}\mid\mathcal F_{n}]\le E[Y\mid\mathcal F_{n}]$ で、$X_{n}\le E[Y\mid\mathcal F_{n}]$ と合わせて $Z^{N}_{n}\le E[Y\mid\mathcal F_{n}]$ である。
+
+**3.** $\abs{W^{k}}\le Y$ なので $W^{k}$ は可積分である。$m\ge k$ なら $X_{m}\le W^{k}$ で $X_{m}$ は $\mathcal F_{m}$ 可測なので、$X_{m}=E[X_{m}\mid\mathcal F_{m}]\le E[W^{k}\mid\mathcal F_{m}]$ である。あとは 2 の右側と同じ逆向きの帰納法で、$Y$ を $W^{k}$ に替えればよい（帰納法は $n=N$ から $n=k$ まで行う）。
+:::
+
+1 から、各 $n$ について $Z_{n}\defeq\sup_{N\ge n}Z^{N}_{n}=\lim_{N\to\infty}Z^{N}_{n}$ が（単調増加列の極限として）定まり、2 から $X_{n}\le Z_{n}\le E[Y\mid\mathcal F_{n}]$ で、$Z_{n}$ は $\mathcal F_{n}$ 可測かつ可積分である。$Z=(Z_{n})_{n\ge0}$ を、優越条件を満たす報酬過程の（無限期間の）**スネル包絡**という。
+
+::: lemma 条件付き期待値の族の一様可積分性 {#opt:conditional-expectations-ui keywords="for an integrable Y, the family {E[Y | G] : G sub-sigma-algebra of F} is uniformly integrable; for a martingale M_n = E[Y | F_n] and a bounded stopping time rho, M_rho = E[Y | F_rho]" index="条件付き期待値の族の一様可積分性|じょうけんつききたいちのぞくのいちようかせきぶんせい"}
+$Y\ge0$ を可積分な確率変数とする。
+1. $\mathcal F$ の部分 σ-加法族 $\mathcal G$ 全体を動かした族 $\{E[Y\mid\mathcal G]\}$ は一様可積分である。
+2. $M_{n}\defeq E[Y\mid\mathcal F_{n}]$ とし、$\rho$ を値が $\{0,\dots,N\}$ に入る停止時刻とすると、$M_{\rho}=E[Y\mid\mathcal F_{\rho}]$ である。
+:::
+
+::: proof
+**1.** $U\defeq E[Y\mid\mathcal G]\ge0$ とおく（単調性）。$\{U>M\}\in\mathcal G$ なので、条件付き期待値の定義から $E[U;U>M]=E[Y;U>M]$ である。また $P(U>M)\le\frac{E[U]}{M}=\frac{E[Y]}{M}$ である（マルコフの不等式）。$\varepsilon>0$ を与える。一つの可積分な $Y$ からなる族は一様可積分なので（\ref{prb:ui-criteria.3}）、\ref{prb:ui-criteria.4} から $\delta>0$ を $P(A)<\delta\Rightarrow E[Y;A]<\varepsilon$ となるようにとれる。$M>\frac{E[Y]}{\delta}$ とすれば、すべての $\mathcal G$ について $P(U>M)<\delta$ なので $E[U;U>M]=E[Y;U>M]<\varepsilon$ である。
+
+**2.** $M$ はマルチンゲールで（塔の性質）、$0\le\rho\le N$ なので、\ref{prb:optional-stopping.2} を停止時刻 $\rho\le N$ に使うと $M_{\rho}$ は $\mathcal F_{\rho}$ 可測で $E[M_{N}\mid\mathcal F_{\rho}]=M_{\rho}$ である。$A\in\mathcal F_{\rho}$ なら $A=A\cap\{\rho\le N\}\in\mathcal F_{N}$ なので $\mathcal F_{\rho}\subset\mathcal F_{N}$ であり、塔の性質から $E[M_{N}\mid\mathcal F_{\rho}]=E\bigl[E[Y\mid\mathcal F_{N}]\bigm|\mathcal F_{\rho}\bigr]=E[Y\mid\mathcal F_{\rho}]$ である。
+:::
+
+## 無限期間の最適停止定理 {#opt:sec-ih-theorem}
+
+::: theorem 無限期間の最適停止定理 {#opt:infinite-horizon-stopping keywords="infinite-horizon optimal stopping theorem under the domination condition E sup |X_n| < infinity: the Snell envelope Z_n = lim_N Z^N_n satisfies Z_n = max(X_n, E[Z_{n+1} | F_n]) and is the smallest supermartingale dominating X; Z_n -> X_infinity a.s.; V* = E Z_0 = lim_N E Z^N_0; tau* = inf{n : Z_n = X_n} (possibly infinite) is optimal" index="無限期間の最適停止定理|むげんきかんのさいてきていしていり, 最適停止の存在|さいてきていしのそんざい" refname="無限期間の最適停止定理"}
+$X$ を優越条件を満たす報酬過程、$Z$ をそのスネル包絡とする。
+1. すべての $n$ で $Z_{n}=X_{n}\vee E[Z_{n+1}\mid\mathcal F_{n}]$ である。$Z$ は $Z\ge X$ を満たす優マルチンゲールで、$Y'_{n}\ge X_{n}$（すべての $n$）を満たす任意の優マルチンゲール $Y'$ について $Y'\ge Z$ である。
+2. $Z_{n}$ は a.s. 収束し、その極限 $Z_{\infty}$ は $X_{\infty}=\limsup_{n}X_{n}$ に等しい。
+3. 任意の停止時刻 $\tau$ について $E[X_{\tau}]\le E[Z_{0}]$ である。さらに $V^{\ast}=E[Z_{0}]=\lim_{N\to\infty}\max_{\tau\in\mathcal T_{0}^{N}}E[X_{\tau}]$ である。ここで $\mathcal T_{0}^{N}$ は値が $\{0,\dots,N\}$ に入る停止時刻の全体である。
+4. $\tau^{\ast}\defeq\inf\{n:Z_{n}=X_{n}\}$（$\inf\emptyset=\infty$）は最適停止時刻である：$E[X_{\tau^{\ast}}]=V^{\ast}$。
+:::
+
+::: intuition
+報酬が一つの可積分な量で押さえられていれば、無限期間の問題も有限期間の問題と同じ姿をしている。価値は有限期間の価値の極限で、報酬を上から押さえる最小の優マルチンゲールであり、時間が経てば報酬の上極限に落ち着く。そして「初めて止まるのが待つより悪くなくなった時点で止まる」規則が、ここでも最適である。止まらないまま終わることもあるが、そのときに受け取る上極限も、最適な値の一部として勘定に入っている。
+:::
+
+::: proof
+以下、$M_{n}\defeq E[Y\mid\mathcal F_{n}]$ とおく。
+
+**Step 1（漸化式）.** 【主張：$Z_{n}=X_{n}\vee E[Z_{n+1}\mid\mathcal F_{n}]$。】 $N>n$ について $Z^{N}_{n}=X_{n}\vee E[Z^{N}_{n+1}\mid\mathcal F_{n}]$ である。\ref{opt:finite-envelopes-monotone.2} から $Z^{N}_{n+1}+M_{n+1}\ge X_{n+1}+M_{n+1}\ge0$ で、$N$ について単調増加し $Z_{n+1}+M_{n+1}$（可積分）に収束する。条件付き単調収束（\ref{prb:conditional-properties.7}）と線形性から $E[Z^{N}_{n+1}\mid\mathcal F_{n}]\uparrow E[Z_{n+1}\mid\mathcal F_{n}]$ である。$N\to\infty$ として、最大値をとる操作の連続性から漸化式を得る。
+
+**Step 2（最小の優マルチンゲール）.** 【主張：1 の後半。】 Step 1 から $Z_{n}\ge X_{n}$、$Z_{n}\ge E[Z_{n+1}\mid\mathcal F_{n}]$ であり、$Z_{n}$ は適合して可積分なので、$Z$ は $X$ を上から押さえる優マルチンゲールである。$Y'$ を $Y'\ge X$ を満たす優マルチンゲールとする。各 $N$ について、$(Y'_{n})_{n\le N}$ は $(X_{n})_{n\le N}$ を上から押さえる優マルチンゲールなので、\ref{opt:snell-optimality.1} から $Y'_{n}\ge Z^{N}_{n}$（$n\le N$）である。$N\to\infty$ として $Y'_{n}\ge Z_{n}$ である。
+
+**Step 3（収束）.** 【主張：$Z_{n}$ は a.s. 収束する。】 $-Z$ は劣マルチンゲールで、\ref{opt:finite-envelopes-monotone.2} から $(-Z_{n})^{+}\le M_{n}$ なので $E[(-Z_{n})^{+}]\le E[Y]$ である。\ref{prb:martingale-convergence} から $-Z_{n}$ は a.s. 収束する。極限を $-Z_{\infty}$ と書く。
+
+**Step 4（極限の下界）.** 【主張：$Z_{\infty}\ge X_{\infty}$。】 $Z_{n}\ge X_{n}$ なので $Z_{\infty}=\lim Z_{n}=\limsup Z_{n}\ge\limsup X_{n}=X_{\infty}$ である。
+
+**Step 5（極限の上界）.** 【主張：$Z_{\infty}\le X_{\infty}$。】 $k$ を固定する。\ref{opt:finite-envelopes-monotone.3} で $N\to\infty$ とすると、$n\ge k$ で $Z_{n}\le E[W^{k}\mid\mathcal F_{n}]$ である。レヴィの上向き定理（\ref{prb:levy-upward.1}）から $E[W^{k}\mid\mathcal F_{n}]\to E[W^{k}\mid\mathcal F_{\infty}]$（a.s.）なので、$Z_{\infty}\le E[W^{k}\mid\mathcal F_{\infty}]$ である。$k\to\infty$ とすると $W^{k}\downarrow X_{\infty}$ である（上極限の定義）。$W^{1}-W^{k}\ge0$ は $k$ について単調増加し、可積分な $W^{1}-X_{\infty}$（$\abs{\cdot}\le2Y$）に収束するので、条件付き単調収束と線形性から $E[W^{k}\mid\mathcal F_{\infty}]\downarrow E[X_{\infty}\mid\mathcal F_{\infty}]$ である。$X_{\infty}$ は $\mathcal F_{\infty}$ 可測なので右辺は $X_{\infty}$ であり（\ref{prb:conditional-properties.3}）、$Z_{\infty}\le X_{\infty}$ を得る。Step 4 と合わせて 2 が示された。
+
+**Step 6（停止した値の一様可積分性）.** 【主張：任意の停止時刻 $\tau$ について、族 $\{Z_{\tau\wedge n}\}_{n\ge0}$ は一様可積分で、$E[Z_{\tau\wedge n}]\to E[Z_{\tau}]$。ただし $\tau=\infty$ の上で $Z_{\tau}\defeq Z_{\infty}$。】 $\abs{Z_{m}}\le M_{m}$（\ref{opt:finite-envelopes-monotone.2} で $N\to\infty$）なので、$\rho\defeq\tau\wedge n$ について $\abs{Z_{\rho}}\le M_{\rho}=E[Y\mid\mathcal F_{\rho}]$ である（\ref{opt:conditional-expectations-ui.2}）。\ref{opt:conditional-expectations-ui.1} から右辺の族は一様可積分で、それに押さえられる族も一様可積分の定義から一様可積分である。$n\to\infty$ で $Z_{\tau\wedge n}\to Z_{\tau}$（a.s.。$\tau<\infty$ の上では有限の $n$ から先は一定で、$\tau=\infty$ の上では Step 3 による）なので、確率収束し（\ref{prb:convergence-relations.1}）、ヴィタリの収束定理（\ref{prb:vitali-convergence}）から $E[Z_{\tau\wedge n}]\to E[Z_{\tau}]$ である。
+
+**Step 7（上界）.** 【主張：$E[X_{\tau}]\le E[Z_{0}]$。】 $-Z$ は劣マルチンゲールなので、\ref{prb:optional-stopping.2} から $E[Z_{\tau\wedge n}]\le E[Z_{0}]$ である。Step 6 で $n\to\infty$ として $E[Z_{\tau}]\le E[Z_{0}]$ である。$\tau<\infty$ の上では $Z_{\tau}\ge X_{\tau}$、$\tau=\infty$ の上では Step 5 から $Z_{\infty}=X_{\infty}=X_{\tau}$ なので、$E[X_{\tau}]\le E[Z_{\tau}]\le E[Z_{0}]$ である。
+
+**Step 8（値は有限期間の値の極限）.** 【主張：$V^{\ast}=E[Z_{0}]=\lim_{N}\max_{\tau\in\mathcal T_{0}^{N}}E[X_{\tau}]$。】 \ref{opt:snell-optimality.4} から $\max_{\tau\in\mathcal T^{N}_{0}}E[X_{\tau}]=E[Z^{N}_{0}]$ である。$Z^{N}_{0}+M_{0}\ge0$ は $N$ について単調増加し $Z_{0}+M_{0}$ に収束するので、単調収束定理から $E[Z^{N}_{0}]\uparrow E[Z_{0}]$ である。$\mathcal T^{N}_{0}$ の元も停止時刻なので $E[Z^{N}_{0}]\le V^{\ast}$、Step 7 から $V^{\ast}\le E[Z_{0}]$ である。よって $V^{\ast}=E[Z_{0}]=\lim_{N}E[Z^{N}_{0}]$ である。
+
+**Step 9（停止過程のマルチンゲール性）.** 【主張：$(Z_{n\wedge\tau^{\ast}})_{n}$ はマルチンゲール。】 $\tau^{\ast}$ は $\{\tau^{\ast}\le n\}=\bigcup_{m\le n}\{Z_{m}=X_{m}\}\in\mathcal F_{n}$ から停止時刻である。\ref{opt:snell-optimality} の証明の Step 4 と同じく、$Z_{(n+1)\wedge\tau^{\ast}}-Z_{n\wedge\tau^{\ast}}=\mathbf 1_{\{\tau^{\ast}>n\}}(Z_{n+1}-Z_{n})$ で、$\{\tau^{\ast}>n\}\in\mathcal F_{n}$ の上では $Z_{n}>X_{n}$ なので Step 1 から $Z_{n}=E[Z_{n+1}\mid\mathcal F_{n}]$ である。既知のものの取り出しから差の条件付き期待値は $0$ である。
+
+**Step 10（$\tau^{\ast}$ の最適性）.** 【主張：$E[X_{\tau^{\ast}}]=V^{\ast}$。】 Step 9 から $E[Z_{n\wedge\tau^{\ast}}]=E[Z_{0}]$ で、Step 6 で $n\to\infty$ とすると $E[Z_{\tau^{\ast}}]=E[Z_{0}]$ である。$\tau^{\ast}<\infty$ の上では $\tau^{\ast}$ の定義から $Z_{\tau^{\ast}}=X_{\tau^{\ast}}$、$\tau^{\ast}=\infty$ の上では Step 5 から $Z_{\infty}=X_{\infty}$ なので、$Z_{\tau^{\ast}}=X_{\tau^{\ast}}$ である。Step 8 と合わせて $E[X_{\tau^{\ast}}]=E[Z_{0}]=V^{\ast}$ である。
+
+::: hypcheck
+- **優越条件 $E[\sup_{n}\abs{X_{n}}]<\infty$**：Step 1 と Step 8 の単調収束（下からの押さえ $-M$）、Step 3 の $L^{1}$ 有界性、Step 5 の $W^{k}$ の可積分性、Step 6 の一様可積分性のすべてに使った。外すと最適停止時刻が存在しないことがある（\ref{opt:no-optimal-stopping}）。
+- **$X_{\infty}=\limsup X_{n}$ という約束**：Step 5 と Step 7・Step 10 で、止まらなかった場合の報酬がスネル包絡の極限と一致することに使った。止まらない場合の報酬を $\limsup X_{n}$ より大きく約束すると、有限期間の値の極限と一致しなくなる（例えば $X_{n}=0$ で、止まらなければ $1$ もらえるとすれば、有限期間の値はすべて $0$ だが無限期間の値は $1$ である）。
+- **適合性**：$\tau^{\ast}$ が停止時刻になること（Step 9）と、条件付き期待値の外に $Z_{n}$ を出すことに使った。
+:::
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 優越条件のうち、最適な値が $\lim_{N}E[Z^{N}_{0}]$ になることと最適停止時刻の存在の証明に本当に要るのは上側（$E[\sup_{n}X_{n}^{+}]<\infty$）と、極限での一様可積分性である。チャウ–ロビンズ–シーグムンドの教科書 *Great Expectations: The Theory of Optimal Stopping*（Houghton Mifflin, 1971。書誌は出版社・図書館の目録で 2026-12-24 確認、本文は未見）は、上側の条件のもとで最適性の理論を展開している。ここでは証明を短くするため両側の条件を仮定した。$\tau^{\ast}$ が有限であることは主張していない。最適な規則が「止まらない」ことを含むのは、止まらない場合の報酬 $X_{\infty}$ を勘定に入れたからである。
+
+**変形と一般化.** スネルの論文 J. L. Snell, Applications of martingale system theorems, *Trans. Amer. Math. Soc.* 73 (1952), 293–312（書誌は AMS のページで 2026-12-24 確認）が、ここでのスネル包絡（報酬を押さえる最小の優マルチンゲール）の起源とされる。連続時間では、スネル包絡は右連続な修正をもつ優マルチンゲールとして定義され、アメリカン・オプションの価格や自由境界問題と結びつく。
+
+**高い視点から.** 有限期間の問題では「最後の時点」という足場から逆向きに価値を積み上げた。無限期間では足場がないので、期間をのばしていったときの価値の増加列の極限をとる。優越条件は、この極限操作で「無限の先にある価値」が消えたり湧いたりしないことを保証する堤防の役割を果たしている。
+:::
+
+## 優越条件のない場合 {#opt:sec-ih-counterexample}
+
+::: counterexample 最適停止時刻が存在しない例 {#opt:no-optimal-stopping keywords="without the domination condition an optimal stopping time may fail to exist: X_n = 2^n n/(n+1) times the indicator that the first n fair coin tosses are heads; sup E X_tau = 1 is not attained, E sup X_n = infinity" index="最適停止時刻が存在しない例|さいてきていしじこくがそんざいしないれい"}
+$\varepsilon_{1},\varepsilon_{2},\dots$ を独立で $P(\varepsilon_{i}=1)=P(\varepsilon_{i}=0)=\frac12$ となる確率変数とし、$\mathcal F_{n}\defeq\sigma(\varepsilon_{1},\dots,\varepsilon_{n})$、$A_{n}\defeq\{\varepsilon_{1}=\dots=\varepsilon_{n}=1\}$（$A_{0}=\Omega$）とする。報酬を
+$$
+X_{n}\defeq2^{n}\frac{n}{n+1}\mathbf 1_{A_{n}}\qquad(n\ge0)
+$$
+とする。このとき $X_{\infty}=0$（a.s.）、$\sup_{\tau}E[X_{\tau}]=1$ であるが、$E[X_{\tau}]=1$ となる停止時刻は存在しない。また $E[\sup_{n}X_{n}]=\infty$ で、優越条件は成り立たない。
+:::
+
+::: proof
+**Step 1（上極限）.** 【主張：$X_{\infty}=0$。】 $P(A_{n})=2^{-n}\to0$ で $A_{n}$ は減少するので $P(\bigcap_{n}A_{n})=0$ である。$\bigcap_{n}A_{n}$ の外では、ある $n_{0}$ から先 $\mathbf 1_{A_{n}}=0$ なので $X_{n}=0$ である。
+
+**Step 2（値は 1 以上）.** 【主張：$\sup_{\tau}E[X_{\tau}]\ge1$。】 定数の停止時刻 $\tau=n$ について $E[X_{n}]=2^{n}\frac{n}{n+1}2^{-n}=\frac{n}{n+1}\to1$ である。
+
+**Step 3（どの停止時刻も 1 未満）.** 【主張：任意の $\tau$ で $E[X_{\tau}]<1$。】 $A_{n}$ の上では $\varepsilon_{1},\dots,\varepsilon_{n}$ の値が決まっているので、$\{\tau=n\}\in\mathcal F_{n}$ と $A_{n}$ の共通部分は $A_{n}$ か $\emptyset$ のどちらかである（$\mathcal F_{n}$ の元は $(\varepsilon_{1},\dots,\varepsilon_{n})$ の値の集合で決まる事象だから）。$n_{0}\defeq\min\{n:A_{n}\subset\{\tau=n\}\}$（なければ $\infty$）とおく。$n<n_{0}$ では $A_{n}\cap\{\tau=n\}=\emptyset$ なので、$n>n_{0}$ では $A_{n}\subset A_{n_{0}}\subset\{\tau=n_{0}\}$ から $A_{n}\cap\{\tau=n\}=\emptyset$ である。よって $X_{\tau}$ が $0$ でありうるのは $\{\tau=n_{0}\}\cap A_{n_{0}}=A_{n_{0}}$ の上だけで、$n_{0}<\infty$ なら $E[X_{\tau}]=2^{n_{0}}\frac{n_{0}}{n_{0}+1}2^{-n_{0}}=\frac{n_{0}}{n_{0}+1}<1$、$n_{0}=\infty$ なら $X_{\tau}=0$（$\tau=\infty$ の上では $X_{\infty}=0$）で $E[X_{\tau}]=0$ である。
+
+**Step 4（優越条件の破れ）.** 【主張：$E[\sup_{n}X_{n}]=\infty$。】 $L\defeq\max\{n:\omega\in A_{n}\}$（最初に $0$ が出るまでの $1$ の個数。a.s. に有限）とおくと、$P(L=n)=2^{-(n+1)}$ で $\sup_{m}X_{m}\ge X_{L}=2^{L}\frac{L}{L+1}$ である。よって $E[\sup_{m}X_{m}]\ge\sum_{n}2^{-(n+1)}2^{n}\frac{n}{n+1}=\sum_{n}\frac{n}{2(n+1)}=\infty$ である。
+
+::: hypcheck
+- **優越条件の破れ**：Step 4 で確かめた。各 $X_{n}$ は可積分で、$E[X_{n}]\le1$ と期待値は有界であるが、それでも最適停止時刻は存在しない。$L^{1}$ 有界性だけでは足りないことを示している。
+:::
+:::
+
+この例では、表が出続ける限り、止まらずにもう一回賭けると期待値が $2^{n}\frac{n}{n+1}$ から $2^{n}\frac{n+1}{n+2}$ に増えるので、どの時点でも「あと一回」待つのが得になる。しかし待ち続けると、確率 $1$ で何も得られない。
+
+## 割引のあるマルコフ連鎖の停止 {#opt:sec-ih-discounted}
+
+::: theorem 割引のある停止とベルマン方程式 {#opt:discounted-markov-stopping keywords="discounted optimal stopping of a Markov chain: reward beta^n f(Y_n) with bounded f and 0 < beta < 1; the Bellman equation v = max(f, beta P v) has a unique bounded solution; the value from y is v(y), and tau = inf{n : v(Y_n) = f(Y_n)} is optimal" index="割引のある最適停止|わりびきのあるさいてきていし, 停止のベルマン方程式|ていしのべるまんほうていしき"}
+可算集合 $S$ 上の確率行列 $P$ と、$y\in S$ から出発するマルコフ連鎖 $(Y_{n})$、$\mathcal F_{n}\defeq\sigma(Y_{0},\dots,Y_{n})$、有界な関数 $f\colon S\to\R$、$0<\beta<1$ を考え、報酬を $X_{n}\defeq\beta^{n}f(Y_{n})$ とする。
+1. 有界な関数 $v\colon S\to\R$ で $v=f\vee\beta Pv$（すなわち $v(x)=f(x)\vee\beta\sum_{z}p_{xz}v(z)$）を満たすものがただ一つある。
+2. 最適な値は $V^{\ast}=v(y)$ であり、$\tau\defeq\inf\{n:v(Y_{n})=f(Y_{n})\}$ は最適停止時刻である。
+:::
+
+::: intuition
+止まらずに待つと報酬は割り引かれて目減りする。各状態の価値 $v$ は「いま止まる報酬」と「待った場合の、割り引いた次の価値の平均」の大きい方で、この関係式（ベルマン方程式）は時刻によらない。価値が報酬に一致する状態に初めて入ったときに止まればよい。
+:::
+
+::: proof
+**Step 1（ベルマン方程式の解）.** 【主張：1。】 有界な関数の空間 $B(S)$ に上限ノルム $\norm{\cdot}$ を入れると完備である。$\Gamma v\defeq f\vee\beta Pv$ とおくと、$\abs{a\vee c-b\vee c}\le\abs{a-b}$ から $\norm{\Gamma v-\Gamma w}\le\beta\norm{Pv-Pw}\le\beta\norm{v-w}$ で、$\Gamma$ は縮小写像である。\ref{top:banach-fixed-point} からただ一つの不動点 $v$ がある。
+
+**Step 2（$v$ による優マルチンゲール）.** 【主張：$\tilde Z_{n}\defeq\beta^{n}v(Y_{n})$ は $X$ を上から押さえる優マルチンゲール。】 $v\ge f$ から $\tilde Z\ge X$ である。\ref{opt:markov-stopping-finite} の証明の Step 1 から $E[v(Y_{n+1})\mid\mathcal F_{n}]=(Pv)(Y_{n})$ なので、$E[\tilde Z_{n+1}\mid\mathcal F_{n}]=\beta^{n}\cdot\beta(Pv)(Y_{n})\le\beta^{n}v(Y_{n})=\tilde Z_{n}$ である。
+
+**Step 3（値の上界）.** 【主張：$V^{\ast}\le v(y)$。】 $\abs{X_{n}}\le\norm f$ なので優越条件が成り立ち、$X_{\infty}=0$ である。$X$ のスネル包絡 $Z$ について、\ref{opt:infinite-horizon-stopping.1} の最小性と Step 2 から $Z\le\tilde Z$ で、\ref{opt:infinite-horizon-stopping.3} から $V^{\ast}=E[Z_{0}]\le E[\tilde Z_{0}]=v(y)$ である。
+
+**Step 4（$\tau$ の値）.** 【主張：$E[X_{\tau}]=v(y)$。】 $\{\tau>n\}$ の上では $v(Y_{n})>f(Y_{n})$ なので $v(Y_{n})=\beta(Pv)(Y_{n})$ で、Step 2 の計算から $E[\tilde Z_{n+1}-\tilde Z_{n}\mid\mathcal F_{n}]=0$ となる。\ref{opt:snell-optimality} の証明の Step 4 と同じく $(\tilde Z_{n\wedge\tau})_{n}$ はマルチンゲールで、$E[\tilde Z_{n\wedge\tau}]=v(y)$ である。$\abs{\tilde Z_{n\wedge\tau}}\le\norm v$ で、$n\to\infty$ のとき $\tilde Z_{n\wedge\tau}$ は $\tau<\infty$ の上で $\beta^{\tau}v(Y_{\tau})=\beta^{\tau}f(Y_{\tau})=X_{\tau}$ に、$\tau=\infty$ の上で $\abs{\beta^{n}v(Y_{n})}\le\beta^{n}\norm v\to0=X_{\infty}$ に収束する。優収束定理（\ref{meas:dominated-convergence}）から $E[X_{\tau}]=v(y)$ である。Step 3 と合わせて $V^{\ast}=v(y)$ で、$\tau$ は最適である。
+
+::: hypcheck
+- **$\beta<1$**：Step 1 の縮小性と、Step 4 で $\tau=\infty$ の上の値が $0$ に収束することに使った。$\beta=1$ では方程式 $v=f\vee Pv$ の解は一意とは限らない（定数を足した解がありうる）。
+- **$f$ の有界性**：$B(S)$ の中で解を探すことと、優越条件に使った。
+- **マルコフ性**：Step 2 の条件付き期待値の計算に使った。
+:::
+:::
+
+::: remark 割引動的計画法との関係 {#opt:discounted-stopping-mdp keywords="the Bellman equation v = max(f, beta P v) is the Bellman equation of the discounted Markov decision process with actions stop and continue; the greedy stationary policy is the stopping rule tau"}
+$P$ の各行が有限個の点だけで正なら、\ref{opt:se-as-mdp} と同じく状態 $\dagger$ を加え、止まると費用 $-f(x)$ を払って $\dagger$ へ移り、続けると費用 $0$ で $P$ に従って移る割引因子 $\beta$ の決定過程を考えると、そのベルマン方程式（\ref{opt:bellman-equation-discounted}）は $-v=\min(-f,\beta P(-v))$ で、上の方程式の符号を変えたものになる。\ref{opt:discounted-optimality.3} の「貪欲な定常方策が最適」は、ここでの「$v=f$ となる状態で止まる規則が最適」にあたる。上の定理は、停止時刻全体（履歴に依存する方策にあたる）の中での最適性を、マルチンゲールの議論で直接示したものである。
+:::
+
+## 問題 {#opt:sec-ih-problems}
+
+::: problem {#opt:prob-ih-iid-discount}
+$U_{0},U_{1},\dots$ を独立で $[0,1]$ 上の一様分布に従う確率変数、$0<\beta<1$ とし、報酬を $X_{n}\defeq\beta^{n}U_{n}$ とする（フィルトレーションは $U_{0},\dots,U_{n}$ が生成するもの）。最適な規則は「$U_{n}\ge c$ となる最初の $n$ で止まる」形で、$c$ は $c=\beta\,\frac{1+c^{2}}{2}$ の $[0,1]$ の解であることを示せ。
+:::
+
+::: solution
+\ref{opt:infinite-horizon-stopping} の優越条件は $\abs{X_{n}}\le1$ から成り立つ。$c\in[0,1)$ を $\beta c^{2}-2c+\beta=0$ の小さい方の根 $c=\frac{1-\sqrt{1-\beta^{2}}}{\beta}$ とする。$\tilde Z_{n}\defeq\beta^{n}(U_{n}\vee c)$ とおく。$E[U\vee c]=\frac{1+c^{2}}{2}$（\ref{opt:prob-se-uniform-offers} の解答）と独立性から
+$$
+E[\tilde Z_{n+1}\mid\mathcal F_{n}]=\beta^{n+1}\frac{1+c^{2}}{2}=\beta^{n}c\le\tilde Z_{n}
+$$
+なので、$\tilde Z$ は $X$ を上から押さえる優マルチンゲールで、\ref{opt:infinite-horizon-stopping.1}・\ref{opt:infinite-horizon-stopping.3} から $V^{\ast}\le E[\tilde Z_{0}]$ である。$\tau\defeq\inf\{n:U_{n}\ge c\}$ とすると、$\{\tau>n\}$ の上では $U_{n}<c$ で $\tilde Z_{n}=\beta^{n}c=E[\tilde Z_{n+1}\mid\mathcal F_{n}]$ なので $(\tilde Z_{n\wedge\tau})$ はマルチンゲールである。$P(\tau<\infty)=1$（$P(\tau>n)=c^{n+1}\to0$）で、有界なので優収束定理から $E[X_{\tau}]=E[\beta^{\tau}U_{\tau}]=\lim E[\tilde Z_{n\wedge\tau}]=E[\tilde Z_{0}]$ である（$\tilde Z_{\tau}=\beta^{\tau}U_{\tau}$）。よって $\tau$ は最適である。
+:::
+
+::: problem {#opt:prob-ih-no-recall-domination}
+\ref{opt:no-optimal-stopping} の報酬を $X'_{n}\defeq\frac{n}{n+1}\mathbf 1_{A_{n}}$（$2^{n}$ の因子を除いたもの）に替えると、優越条件が成り立つ。この場合のスネル包絡と最適停止時刻を求めよ。
+:::
+
+::: solution
+$\abs{X'_{n}}\le1$ なので優越条件が成り立つ。過程 $Z'$ を $Z'_{n}\defeq\frac{n}{n+1}\mathbf 1_{A_{n}}$（$n\ge1$）、$Z'_{0}\defeq\frac14$ で定める。$P(\varepsilon_{n+1}=1)=\frac12$ と独立性から $E[\mathbf 1_{A_{n+1}}\mid\mathcal F_{n}]=\frac12\mathbf 1_{A_{n}}$ なので、$n\ge1$ で
+$$
+E[Z'_{n+1}\mid\mathcal F_{n}]=\frac12\cdot\frac{n+1}{n+2}\mathbf 1_{A_{n}}\le\frac{n}{n+1}\mathbf 1_{A_{n}}=Z'_{n}
+$$
+である（$n\ge1$ なら $(n+1)^{2}\le2n(n+2)$）。また $E[Z'_{1}\mid\mathcal F_{0}]=\frac12\cdot\frac12=\frac14=Z'_{0}$ である。よって $Z'$ は $X'$ を上から押さえる優マルチンゲールで、\ref{opt:infinite-horizon-stopping.1} の最小性からスネル包絡 $Z$ は $Z\le Z'$ を満たす。一方 $n\ge1$ では $Z_{n}\ge X'_{n}=Z'_{n}$ なので $Z_{n}=Z'_{n}$ で、漸化式から $Z_{0}=X'_{0}\vee E[Z_{1}\mid\mathcal F_{0}]=0\vee\frac14=\frac14$ である。$Z_{0}>X'_{0}$、$Z_{1}=X'_{1}$ なので 最適停止時刻は $\tau^{\ast}=1$ で、最適な値は $\frac14$ である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

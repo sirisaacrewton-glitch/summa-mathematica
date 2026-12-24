@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>有限期間の最適停止とスネル包絡 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/05-stopping-bandits/01-snell-envelope.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 有限期間の最適停止とスネル包絡 {#opt:page-snell-envelope keywords="discrete-time optimal stopping with finite horizon, reward process adapted to a filtration, stopping times with values in {n, ..., N}, Snell envelope Z_N = X_N, Z_n = max(X_n, E[Z_{n+1} | F_n]) by backward induction, smallest supermartingale dominating the reward, optimal stopping time tau_n = first time Z = X, conditional optimality, characterization of optimal stopping times via the Doob decomposition, largest optimal stopping time, Markov case and the dynamic programming equation, relation to Markov decision processes and American options"}
+
+時間とともに情報が増えていく中で、ある時点で「止まって」その時点の報酬を受け取る。いつ止まれば報酬の期待値が最大になるか。これが**最適停止問題**である。未来を見てから止まる時点を選ぶことは許されず、止まるかどうかはその時点までの情報だけで決めなければならない。このページでは期間が有限の場合を扱い、(1) 終わりから逆向きに定める**スネル包絡**が、どの停止規則でも超えられない値を与え、しかもそれを達成する停止時刻があること、(2) スネル包絡が報酬を上から押さえる最小の優マルチンゲールであること、(3) 最適な停止時刻がどのようなものかの特徴づけ（ドゥーブ分解による）、(4) マルコフ連鎖の関数を報酬にする場合に、スネル包絡が動的計画法の漸化式で計算できることを示す。アメリカン・オプション（\ref{econ:snell-properties}）とマルコフ決定過程の \ref{opt:backward-induction}は、どちらもここでの一般論の特別な場合である。期間が無限の場合は \see{opt:page-infinite-horizon-stopping} で扱う。
+
+## 記法と定義の確認 {#opt:sec-se-notation}
+
+::: notation
+- 確率空間 $(\Omega,\mathcal F,P)$ とフィルトレーション $\mathcal F_{0}\subset\mathcal F_{1}\subset\dots\subset\mathcal F_{N}\subset\mathcal F$ を固定する（$N\ge0$ は整数）。等式・不等式は a.s. の意味で読む。
+- 条件付き期待値とその基本性質（線形性・単調性・塔の性質・既知のものの取り出し）は \ref{prb:conditional-properties}、マルチンゲール・優マルチンゲール（$E[Y_{n+1}\mid\mathcal F_{n}]\le Y_{n}$）は \ref{prb:martingale}、停止時刻と $\mathcal F_{\tau}$ は \ref{prb:stopping-time}、任意抽出定理は \ref{prb:optional-stopping}、ドゥーブ分解は \ref{prb:doob-decomposition}。
+- $Y$ が優マルチンゲールであることと $-Y$ が劣マルチンゲールであることは同値なので、劣マルチンゲールについての結果は符号を変えて優マルチンゲールに使う。
+- $a\vee b\defeq\max(a,b)$、$a\wedge b\defeq\min(a,b)$。
+- **選択公理**：このページの議論の中では使わない（スネル包絡も最適停止時刻も式で一つに定まる）。ただし、引用する条件付き期待値の存在（\ref{prb:conditional-expectation-existence}）は、ラドン–ニコディムの定理を通じて可算選択公理に依存する。
+:::
+
+## 最適停止問題とスネル包絡 {#opt:sec-se-problem}
+
+::: definition 最適停止問題 {#opt:optimal-stopping-problem keywords="optimal stopping problem with finite horizon N: adapted integrable reward process X_0, ..., X_N; the class T_n of stopping times with values in {n, ..., N}; value sup over tau in T_0 of E[X_tau]; optimal stopping time" index="最適停止問題|さいてきていしもんだい, 報酬過程|ほうしゅうかてい, 最適停止時刻|さいてきていしじこく"}
+1. フィルトレーションに適合した可積分な確率変数の列 $X_{0},X_{1},\dots,X_{N}$ を**報酬過程**という。$X_{n}$ は時点 $n$ で止まったときに受け取る報酬である。
+2. $0\le n\le N$ について、値が $\{n,n+1,\dots,N\}$ に入る停止時刻の全体を $\mathcal T_{n}$ と書く。$\tau\in\mathcal T_{n}$ について $X_{\tau}\defeq\sum_{m=n}^{N}\mathbf 1_{\{\tau=m\}}X_{m}$ とおく。
+3. $\sup_{\tau\in\mathcal T_{0}}E[X_{\tau}]$ を求め、それを達成する $\tau$（**最適停止時刻**）を見つける問題を、期間 $N$ の**最適停止問題**という。
+:::
+
+::: intuition
+毎回「いま止まって報酬を受け取るか、もう少し待つか」を選ぶ。止まる時刻を決める規則は、未来を見ずにその時点までの情報だけで決める（停止時刻）。最後の時点 $N$ では必ず止まる。
+:::
+
+$X_{\tau}$ は有限個の可積分な確率変数の和 $\sum_{m}\mathbf 1_{\{\tau=m\}}X_{m}$ なので可積分で、$\abs{X_{\tau}}\le\sum_{m}\abs{X_{m}}$ である。
+
+::: definition スネル包絡 {#opt:snell-envelope keywords="Snell envelope of a reward process with finite horizon: Z_N = X_N, Z_n = max(X_n, E[Z_{n+1} | F_n]) for n = N-1, ..., 0; stopping times tau_n = min{m >= n : Z_m = X_m}" index="スネル包絡|すねるほうらく, スネル包|すねるほう"}
+報酬過程 $X$ について、確率変数の列 $Z_{0},\dots,Z_{N}$ を、時点 $N$ から逆向きに
+$$
+Z_{N}\defeq X_{N},\qquad Z_{n}\defeq X_{n}\vee E[Z_{n+1}\mid\mathcal F_{n}]\quad(n=N-1,\dots,0)
+$$
+で定め、$X$ の**スネル包絡**という。また $0\le n\le N$ について
+$$
+\tau_{n}\defeq\min\{m\ge n:Z_{m}=X_{m}\}
+$$
+とおく。
+:::
+
+::: intuition
+各時点で、「いま止まった場合の報酬」と「止まらずに次へ進み、その先で最善を尽くした場合の価値の見込み」を比べ、大きい方をその時点の価値とする。最後の時点では止まるしかないので、価値は報酬そのものである。$\tau_{n}$ は、時点 $n$ 以降で初めて「止まるのが待つより悪くない」時点である。
+:::
+
+帰納法から、各 $Z_{n}$ は $\mathcal F_{n}$ 可測で可積分である（$\abs{X_{n}\vee Y}\le\abs{X_{n}}+\abs{Y}$ と \ref{prb:conditional-properties.2} による）。$Z_{N}=X_{N}$ なので $\{m\ge n:Z_{m}=X_{m}\}$ は $N$ を含み、$\tau_{n}$ は $\{n,\dots,N\}$ の値をとる。$\{\tau_{n}=m\}=\{Z_{n}>X_{n}\}\cap\dots\cap\{Z_{m-1}>X_{m-1}\}\cap\{Z_{m}=X_{m}\}\in\mathcal F_{m}$ なので $\tau_{n}\in\mathcal T_{n}$ である。
+
+::: example さいころの最適停止 {#opt:se-dice keywords="roll a fair die up to N times and keep the last value: values 3.5, 4.25, 14/3 for N = 1, 2, 3; stop when the face exceeds the continuation value"}
+公平なさいころを最大 $3$ 回振り、どこかで止めてその回の目を受け取る。$X_{n}$ を $n+1$ 回目の目（$n=0,1,2$）、$\mathcal F_{n}$ をそれまでの目が生成する σ-加法族とする。目は独立なので、$Z_{n+1}$ がそれ以前の目に依存しない定数 $c$ と $X_{n+1}$ の関数 $X_{n+1}\vee c$ になることを逆向きに確かめながら計算できる。$Z_{2}=X_{2}$ で $E[Z_{2}\mid\mathcal F_{1}]=E[X_{2}]=\frac72$ である。$Z_{1}=X_{1}\vee\frac72$ で、$E[Z_{1}\mid\mathcal F_{0}]=\frac{4+5+6}{6}+\frac36\cdot\frac72=\frac{17}{4}$ である。$Z_{0}=X_{0}\vee\frac{17}{4}$ で、最適な価値は $E[Z_{0}]=\frac{5+6}{6}+\frac46\cdot\frac{17}{4}=\frac{14}{3}$ である。最適停止時刻 $\tau_{0}$ は「1 回目は 5 以上なら止まり、2 回目は 4 以上なら止まり、3 回目は必ず止まる」規則である。
+:::
+
+## スネル包絡の最適性 {#opt:sec-se-optimality}
+
+::: theorem 有限期間の最適停止定理 {#opt:snell-optimality keywords="finite-horizon optimal stopping theorem: the Snell envelope Z is the smallest supermartingale dominating X; Z_n >= E[X_tau | F_n] for every tau in T_n; Z_n = E[X_{tau_n} | F_n]; hence E[Z_0] = E[X_{tau_0}] = max over tau in T_0 of E[X_tau]; the stopped process Z_{m and tau_n} (m >= n) is a martingale" index="最適停止定理|さいてきていしていり, スネル包絡の最適性|すねるほうらくのさいてきせい, 逆向き帰納|ぎゃくむききのう" refname="有限期間の最適停止定理"}
+報酬過程 $X$ とそのスネル包絡 $Z$ について次が成り立つ。
+1. $Z$ は $Z\ge X$ を満たす優マルチンゲールである。さらに、$Y_{n}\ge X_{n}$（すべての $n$）を満たす任意の優マルチンゲール $Y$ について、すべての $n$ で $Y_{n}\ge Z_{n}$ である。
+2. $0\le n\le N$ と $\tau\in\mathcal T_{n}$ について $Z_{n}\ge E[X_{\tau}\mid\mathcal F_{n}]$ である。
+3. $0\le n\le N$ について、停止過程 $(Z_{m\wedge\tau_{n}})_{n\le m\le N}$ はマルチンゲールである。
+4. $0\le n\le N$ について $Z_{n}=E[X_{\tau_{n}}\mid\mathcal F_{n}]$ である。とくに
+$$
+E[Z_{0}]=E[X_{\tau_{0}}]=\max_{\tau\in\mathcal T_{0}}E[X_{\tau}]
+$$
+であり、$\tau_{0}$ は最適停止時刻である。
+:::
+
+::: intuition
+逆向きに計算した価値 $Z_{n}$ は、時点 $n$ の情報のもとで、どんな停止規則を使っても期待値で超えられない上限であり、しかも「初めて止まるのが待つより悪くなくなった時点で止まる」規則でちょうど達成される。価値は時間とともに平均して減るか変わらないか（優マルチンゲール）で、報酬を上から押さえる過程の中でそういう性質をもつ最小のものである。
+:::
+
+::: proof
+**Step 1（優マルチンゲール性）.** 【主張：$Z\ge X$ で、$E[Z_{n+1}\mid\mathcal F_{n}]\le Z_{n}$。】 $n<N$ では定義の最大値から $Z_{n}\ge X_{n}$ かつ $Z_{n}\ge E[Z_{n+1}\mid\mathcal F_{n}]$ であり、$n=N$ では $Z_{N}=X_{N}$ である。各 $Z_{n}$ が適合して可積分であることは定義の直後に確かめた。
+
+**Step 2（最小性）.** 【主張：$Y\ge X$ を満たす優マルチンゲール $Y$ について $Y_{n}\ge Z_{n}$。】 $n$ について逆向きの帰納法で示す。$n=N$ では $Y_{N}\ge X_{N}=Z_{N}$ である。$Y_{n+1}\ge Z_{n+1}$ とすると、条件付き期待値の単調性（\ref{prb:conditional-properties.2}）と $Y$ の優マルチンゲール性から
+$$
+Y_{n}\ge E[Y_{n+1}\mid\mathcal F_{n}]\ge E[Z_{n+1}\mid\mathcal F_{n}]
+$$
+であり、仮定から $Y_{n}\ge X_{n}$ でもあるので、$Y_{n}\ge X_{n}\vee E[Z_{n+1}\mid\mathcal F_{n}]=Z_{n}$ である。
+
+**Step 3（上界）.** 【主張：$\tau\in\mathcal T_{n}$ について $Z_{n}\ge E[X_{\tau}\mid\mathcal F_{n}]$。】 $-Z$ は劣マルチンゲールで、定数 $n$ は停止時刻（$\mathcal F_{n}$ は定数の停止時刻 $n$ についての $\mathcal F_{n}$ と一致する）であり、$n\le\tau\le N$ である。\ref{prb:optional-stopping.2} を $-Z$ に使うと $E[-Z_{\tau}\mid\mathcal F_{n}]\ge-Z_{n}$、すなわち $Z_{n}\ge E[Z_{\tau}\mid\mathcal F_{n}]$ である。Step 1 から $Z_{\tau}\ge X_{\tau}$ なので、単調性から $E[Z_{\tau}\mid\mathcal F_{n}]\ge E[X_{\tau}\mid\mathcal F_{n}]$ である。
+
+**Step 4（停止過程のマルチンゲール性）.** 【主張：$n\le m<N$ で $E[Z_{(m+1)\wedge\tau_{n}}\mid\mathcal F_{m}]=Z_{m\wedge\tau_{n}}$。】 差を計算すると
+$$
+Z_{(m+1)\wedge\tau_{n}}-Z_{m\wedge\tau_{n}}=\mathbf 1_{\{\tau_{n}>m\}}(Z_{m+1}-Z_{m})
+$$
+である（$\tau_{n}\le m$ なら両辺は $0$、$\tau_{n}>m$ なら左辺は $Z_{m+1}-Z_{m}$）。$\{\tau_{n}>m\}\in\mathcal F_{m}$ であり、この事象の上では $\tau_{n}$ の定義から $Z_{m}\ne X_{m}$、したがって $Z_{m}>X_{m}$ で、最大値の定義から $Z_{m}=E[Z_{m+1}\mid\mathcal F_{m}]$ である。既知のものの取り出し（\ref{prb:conditional-properties.4}）から
+$$
+E\bigl[\mathbf 1_{\{\tau_{n}>m\}}(Z_{m+1}-Z_{m})\bigm|\mathcal F_{m}\bigr]=\mathbf 1_{\{\tau_{n}>m\}}\bigl(E[Z_{m+1}\mid\mathcal F_{m}]-Z_{m}\bigr)=0
+$$
+となる。$Z_{m\wedge\tau_{n}}=\sum_{k=n}^{m-1}\mathbf 1_{\{\tau_{n}=k\}}Z_{k}+\mathbf 1_{\{\tau_{n}\ge m\}}Z_{m}$ は $\mathcal F_{m}$ 可測で可積分なので、$(Z_{m\wedge\tau_{n}})_{n\le m\le N}$ はマルチンゲールである。
+
+**Step 5（達成）.** 【主張：$Z_{n}=E[X_{\tau_{n}}\mid\mathcal F_{n}]$。】 Step 4 のマルチンゲールについて、塔の性質（\ref{prb:conditional-properties.5}）を $m=N-1,\dots,n$ と繰り返し使うと $E[Z_{N\wedge\tau_{n}}\mid\mathcal F_{n}]=Z_{n\wedge\tau_{n}}=Z_{n}$ である。$N\wedge\tau_{n}=\tau_{n}$ で、$\tau_{n}$ の定義から $Z_{\tau_{n}}=X_{\tau_{n}}$ なので、$Z_{n}=E[X_{\tau_{n}}\mid\mathcal F_{n}]$ である。
+
+**Step 6（値と最適停止時刻）.** 【主張：$E[Z_{0}]=E[X_{\tau_{0}}]=\max_{\tau}E[X_{\tau}]$。】 Step 5 で $n=0$ とし期待値をとると $E[Z_{0}]=E[X_{\tau_{0}}]$ である。Step 3 で $n=0$ とし期待値をとると、すべての $\tau\in\mathcal T_{0}$ で $E[X_{\tau}]\le E[Z_{0}]$ である。
+
+::: hypcheck
+- **報酬の可積分性**：条件付き期待値 $E[Z_{n+1}\mid\mathcal F_{n}]$ が定義されることと、任意抽出定理（Step 3）に使った。可積分でない報酬では、$E[X_{\tau}]$ 自体が定義されないことがある。
+- **適合性**：$\tau_{n}$ が停止時刻になること（$\{Z_{m}=X_{m}\}\in\mathcal F_{m}$）と、Step 4 で $Z_{m}$ を条件付き期待値の外に出すことに使った。$X_{n}$ が未来の情報に依存すると、停止時刻だけで報酬の最大値を取ることはできない。
+- **期間の有限性**：Step 2 の逆向きの帰納法の出発点 $Z_{N}=X_{N}$ と、Step 3 の有界な停止時刻への任意抽出定理に使った。無限期間では、可積分性の条件を加えて \see{opt:infinite-horizon-stopping} で扱う。
+- **$\tau_{n}$ の等号の扱い**：$Z_{m}=X_{m}$ で止まるとしたが、Step 4 では $Z_{m}>X_{m}$ の事象の上で待つことだけを使ったので、$Z_{m}=X_{m}$ のときに待つ規則でも、それが Step 4 の形を保つ限り最適になりうる。どの停止時刻が最適かは \ref{opt:optimal-stopping-characterization} で特徴づける。
+:::
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 報酬の符号や有界性は使っていない。確率空間が有限である必要もなく、アメリカン・オプション（\ref{econ:snell-properties}）では有限の確率空間と危険中立測度 $Q$ の上で同じ議論をしている。$\mathcal F_{0}$ が自明である必要もない。自明でない $\mathcal F_{0}$ のもとでは、2 と 4 は「時点 $0$ の情報ごとに最適」という強い形の主張になる。
+
+**変形と一般化.** 停止時刻の族 $\{E[X_{\tau}\mid\mathcal F_{n}]:\tau\in\mathcal T_{n}\}$ の本質的上限という概念を使うと、2 と 4 は $Z_{n}$ がその本質的上限に等しく、しかも最大値として達成されることを言っている。ここでは本質的上限を定義せずに、上界と達成の二つの主張に分けて書いた。報酬を最小化する問題は $-X$ に置き換えればよい。
+
+**高い視点から.** スネル包絡は「報酬の優マルチンゲール凹包」である。凸関数の凹包が関数を上から押さえる最小の凹関数であるように、スネル包絡は報酬を上から押さえる最小の優マルチンゲールで、包絡が報酬から離れている間（止まらない間）は包絡は「平らに」、すなわちマルチンゲールとして動く。ちょうど、ぴんと張った糸が釘の上でだけ曲がるような姿である。
+:::
+
+## 最適停止時刻の特徴づけ {#opt:sec-se-characterization}
+
+スネル包絡は優マルチンゲールなので、ドゥーブ分解（\ref{prb:doob-decomposition}）を $-Z$ に使うと、マルチンゲール $M$（$M_{0}=0$）と可予測で単調増加な過程 $A$（$A_{0}=0$）によって
+$$
+Z_{n}=Z_{0}+M_{n}-A_{n}\qquad(0\le n\le N)
+$$
+と一意に書ける。ここで $A_{n}=\sum_{k=1}^{n}\bigl(Z_{k-1}-E[Z_{k}\mid\mathcal F_{k-1}]\bigr)$ である（ドゥーブ分解の構成で $-Z$ の可予測部分の符号を変えたもの）。
+
+::: theorem 最適停止時刻の特徴づけ {#opt:optimal-stopping-characterization keywords="characterization of optimal stopping times: tau in T_0 is optimal iff Z_tau = X_tau a.s. and A_tau = 0 a.s. (equivalently the stopped Snell envelope is a martingale); tau_0 is the smallest optimal stopping time and sigma = min{n : A_{n+1} > 0} (sigma = N if none) is the largest" index="最適停止時刻の特徴づけ|さいてきていしじこくのとくちょうづけ, 最大の最適停止時刻|さいだいのさいてきていしじこく"}
+報酬過程 $X$、そのスネル包絡 $Z$、上の分解の $A$ について、$\sigma\defeq\min\{n<N:A_{n+1}>0\}$（そのような $n$ がなければ $\sigma\defeq N$）とおく。
+1. $\tau\in\mathcal T_{0}$ が最適停止時刻であるためには、$Z_{\tau}=X_{\tau}$ かつ $A_{\tau}=0$（a.s.）であることが必要十分である。
+2. $A_{\tau}=0$（a.s.）であることは、$\tau\le\sigma$（a.s.）であることと同値である。
+3. $\sigma\in\mathcal T_{0}$ であり、$\tau_{0}$ と $\sigma$ はどちらも最適停止時刻である。任意の最適停止時刻 $\tau$ について $\tau_{0}\le\tau\le\sigma$（a.s.）である。
+:::
+
+::: intuition
+最適に止まる規則は、「止まる時点で報酬が価値に追いついている」ことと、「止まるまでの間に価値の目減り（$A$ の増加）が起きていない」ことの二つで特徴づけられる。最も早く止まる最適な規則は価値が初めて報酬に一致した時点で止まるもので、最も遅く止まる最適な規則は価値が初めて目減りする直前で止まるものである。
+:::
+
+::: proof
+**Step 1（期待値の分解）.** 【主張：$\tau\in\mathcal T_{0}$ について $E[X_{\tau}]=E[Z_{0}]-E[A_{\tau}]-E[Z_{\tau}-X_{\tau}]$。】 マルチンゲール $M$ に任意抽出定理（\ref{prb:optional-stopping.2}、$0\le\tau\le N$）を使うと $E[M_{\tau}]=E[M_{0}]=0$ である。分解から $Z_{\tau}=Z_{0}+M_{\tau}-A_{\tau}$ なので $E[Z_{\tau}]=E[Z_{0}]-E[A_{\tau}]$ で、$X_{\tau}=Z_{\tau}-(Z_{\tau}-X_{\tau})$ から主張を得る。
+
+**Step 2（1 の証明）.** 【主張：最適 $\iff$ $Z_{\tau}=X_{\tau}$ かつ $A_{\tau}=0$。】 \ref{opt:snell-optimality.4} から最適な値は $E[Z_{0}]$ である。Step 1 の右辺の二つの引く項は、$A_{\tau}\ge0$（$A$ は単調増加で $A_{0}=0$）と $Z_{\tau}-X_{\tau}\ge0$（\ref{opt:snell-optimality.1}）から非負の確率変数の期待値である。したがって $E[X_{\tau}]=E[Z_{0}]$ であることは、両方の期待値が $0$、すなわち $A_{\tau}=0$ かつ $Z_{\tau}=X_{\tau}$（a.s.）であることと同値である。
+
+**Step 3（2 の証明）.** 【主張：$A_{\tau}=0\iff\tau\le\sigma$。】 $A$ は単調増加で $A_{0}=0$ なので、$A_{n}=0$ であることは $A_{1}=\dots=A_{n}=0$ と同値である。$\sigma$ の定義から、$n\le\sigma$ なら $A_{1}=\dots=A_{n}=0$ であり、$n>\sigma$ なら $A_{\sigma+1}>0$ から $A_{n}\ge A_{\sigma+1}>0$ である。したがって各 $\omega$ で $A_{\tau}=0\iff\tau\le\sigma$ である。
+
+**Step 4（$\sigma$ は停止時刻で最適）.** 【主張：$\sigma\in\mathcal T_{0}$、$Z_{\sigma}=X_{\sigma}$。】 $A$ は可予測なので $A_{n+1}$ は $\mathcal F_{n}$ 可測であり、$\{\sigma=n\}=\{A_{1}=\dots=A_{n}=0<A_{n+1}\}\in\mathcal F_{n}$（$n<N$）、$\{\sigma=N\}=\{A_{N}=0\}\in\mathcal F_{N-1}\subset\mathcal F_{N}$ である。$\{\sigma=n\}$（$n<N$）の上では $A_{n+1}-A_{n}=Z_{n}-E[Z_{n+1}\mid\mathcal F_{n}]>0$ なので、$Z_{n}=X_{n}\vee E[Z_{n+1}\mid\mathcal F_{n}]$ の最大値は $X_{n}$ で達成され、$Z_{n}=X_{n}$ である。$\{\sigma=N\}$ の上では $Z_{N}=X_{N}$ である。よって $Z_{\sigma}=X_{\sigma}$ で、Step 3 から $A_{\sigma}=0$ なので、1 から $\sigma$ は最適である。
+
+**Step 5（$\tau_{0}$ の位置）.** 【主張：$\tau_{0}$ は最適で、最適な $\tau$ について $\tau_{0}\le\tau\le\sigma$。】 $\tau_{0}$ が最適であることは \ref{opt:snell-optimality.4} である。$\tau$ が最適なら 1 と 2 から $\tau\le\sigma$ である。また 1 から $Z_{\tau}=X_{\tau}$ なので、$\tau$ は $\{m:Z_{m}=X_{m}\}$ に属し、その最小元 $\tau_{0}$ 以上である。
+
+::: hypcheck
+- **ドゥーブ分解の可予測性**：Step 4 で $\sigma$ が停止時刻になることに使った。$A$ が適合しているだけなら、$\sigma$ は一つ先の情報を使ってしまう。
+- **$A$ の単調性（$Z$ の優マルチンゲール性）**：Step 2 で $A_{\tau}\ge0$ に、Step 3 で $A_{\tau}=0$ を $\tau\le\sigma$ に言い換えることに使った。
+- **$Z\ge X$**：Step 2 で $Z_{\tau}-X_{\tau}\ge0$ に使った。
+:::
+:::
+
+::: remark 停止したスネル包絡のマルチンゲール性 {#opt:se-stopped-martingale keywords="A_tau = 0 iff the stopped process Z_{n and tau} is a martingale; so tau is optimal iff Z_tau = X_tau and Z^tau is a martingale"}
+$\tau\in\mathcal T_{0}$ について、$A_{\tau}=0$ であることは停止過程 $(Z_{n\wedge\tau})_{n}$ がマルチンゲールであることと同値である。実際、$Z_{n\wedge\tau}=Z_{0}+M_{n\wedge\tau}-A_{n\wedge\tau}$ で $(M_{n\wedge\tau})_{n}$ はマルチンゲール（\ref{prb:optional-stopping.1}）なので、$(Z_{n\wedge\tau})$ がマルチンゲールであることは、可予測で単調増加な $(A_{n\wedge\tau})$ がマルチンゲールであること、すなわち（期待値が $0$ で一定の非負の過程なので）$A_{n\wedge\tau}=0$（すべての $n$）であることと同値であり、これは $A_{\tau}=A_{N\wedge\tau}=0$ と同値である。したがって \ref{opt:optimal-stopping-characterization.1} は「$Z_{\tau}=X_{\tau}$ で、$\tau$ まで止めたスネル包絡がマルチンゲール」と言い換えられる。
+:::
+
+## マルコフ連鎖の場合と動的計画法 {#opt:sec-se-markov}
+
+報酬がマルコフ連鎖の現在の状態の関数で与えられる場合、スネル包絡は状態の関数になり、動的計画法の漸化式で計算できる。
+
+::: theorem マルコフ連鎖の最適停止 {#opt:markov-stopping-finite keywords="optimal stopping of a Markov chain with finite horizon: reward X_n = f_n(Y_n) with bounded f_n; v_N = f_N, v_n = max(f_n, P v_{n+1}); then Z_n = v_n(Y_n), the value from state y is v_0(y), and the rule stop at the first n with f_n(Y_n) >= (P v_{n+1})(Y_n) is optimal" index="マルコフ連鎖の最適停止|まるこふれんさのさいてきていし, 動的計画法の漸化式|どうてきけいかくほうのぜんかしき"}
+可算集合 $S$ 上の確率行列 $P=(p_{xy})$ と、初期状態 $y_{0}\in S$ から出発するマルコフ連鎖 $Y=(Y_{n})$（\ref{prb:markov-chain}）を考え、$\mathcal F_{n}\defeq\sigma(Y_{0},\dots,Y_{n})$ とする。有界な関数 $f_{0},\dots,f_{N}\colon S\to\R$ について報酬を $X_{n}\defeq f_{n}(Y_{n})$ とし、有界な関数 $v_{n}\colon S\to\R$ を
+$$
+v_{N}\defeq f_{N},\qquad v_{n}(x)\defeq f_{n}(x)\vee\sum_{y\in S}p_{xy}v_{n+1}(y)\quad(n=N-1,\dots,0)
+$$
+で定める。このとき、スネル包絡は $Z_{n}=v_{n}(Y_{n})$ であり、最適な値は $\max_{\tau\in\mathcal T_{0}}E[X_{\tau}]=v_{0}(y_{0})$ である。
+:::
+
+::: intuition
+次の状態の分布が現在の状態だけで決まるなら、「待つ価値」も現在の状態だけで決まる。そこで、各時点・各状態について「いま止まる報酬」と「待った場合の価値の平均」の大きい方を、終わりから順に表として計算すればよい。
+:::
+
+::: proof
+**Step 1（マルコフ性による条件付き期待値）.** 【主張：有界な $g\colon S\to\R$ について $E[g(Y_{n+1})\mid\mathcal F_{n}]=(Pg)(Y_{n})$、ただし $(Pg)(x)\defeq\sum_{y}p_{xy}g(y)$。】 右辺は $Y_{n}$ の関数なので $\mathcal F_{n}$ 可測で有界である。$\mathcal F_{n}$ の元は、柱 $C=\{Y_{0}=i_{0},\dots,Y_{n}=i_{n}\}$ の可算個の互いに素な和である。$P(C)>0$ の柱について、マルコフ性（\ref{prb:markov-construction.3}）から
+$$
+E[g(Y_{n+1});C]=\sum_{y}g(y)P(C\cap\{Y_{n+1}=y\})=P(C)\sum_{y}p_{i_{n}y}g(y)=E[(Pg)(Y_{n});C]
+$$
+である（$g$ が有界なので和は絶対収束する）。$P(C)=0$ の柱では両辺が $0$ である。可算個の柱について足すと（優収束定理で和と期待値を交換して）、すべての $B\in\mathcal F_{n}$ で $E[g(Y_{n+1});B]=E[(Pg)(Y_{n});B]$ となる。
+
+**Step 2（スネル包絡の形）.** 【主張：$Z_{n}=v_{n}(Y_{n})$。】 逆向きの帰納法による。$Z_{N}=f_{N}(Y_{N})=v_{N}(Y_{N})$ である。$Z_{n+1}=v_{n+1}(Y_{n+1})$ とすると、$v_{n+1}$ は有界なので Step 1 から $E[Z_{n+1}\mid\mathcal F_{n}]=(Pv_{n+1})(Y_{n})$ で、$Z_{n}=f_{n}(Y_{n})\vee(Pv_{n+1})(Y_{n})=v_{n}(Y_{n})$ となる。
+
+**Step 3（値）.** 【主張：最適な値は $v_{0}(y_{0})$。】 \ref{opt:snell-optimality.4} から最適な値は $E[Z_{0}]=E[v_{0}(Y_{0})]=v_{0}(y_{0})$ である。
+
+::: hypcheck
+- **$f_{n}$ の有界性**：$v_{n}$ が有界になり、Step 1 の和が絶対収束することに使った。可積分性だけを仮定する場合も、各段階で $E[\abs{v_{n+1}(Y_{n+1})}]<\infty$ を確かめれば同じ議論が通る。
+- **マルコフ性**：Step 1 で、次の状態の条件付き分布が現在の状態だけで決まることに使った。
+:::
+:::
+
+::: example マルコフ決定過程としての見方 {#opt:se-as-mdp keywords="optimal stopping of a Markov chain as a Markov decision process: states S plus a cemetery state, actions stop and continue, cost -f_n(x) for stopping; the backward induction of finite-horizon dynamic programming gives the same recursion v_n = max(f_n, P v_{n+1})"}
+$P$ の各行が有限個の $y$ だけで正であるとする。最適停止は、\ref{opt:decision-process} の決定過程の特別な場合とみなせる。状態の集合を $S\cup\{\dagger\}$（$\dagger$ は「止まった後」）とし、$x\in S$ での行動を「止まる」「続ける」の二つ、$\dagger$ での行動を一つとする。止まると状態は確実に $\dagger$ へ移り、続けると $P$ に従って移り、$\dagger$ からは $\dagger$ に留まる。時刻に依存する費用は、時刻 $n$ に $x$ で止まると $-f_{n}(x)$、それ以外は $0$、時点 $N$ に $x\in S$ にいれば終端費用 $-f_{N}(x)$ とする（割引因子 $1$）。\ref{opt:backward-induction} は時刻によらない費用で述べてあるが、残り期間を状態に加えれば時刻に依存する費用も扱える。逆向き帰納の漸化式は、$\dagger$ での価値が $0$ であることから
+$$
+-v_{n}(x)=\min\Bigl(-f_{n}(x),\ \sum_{y}p_{xy}\bigl(-v_{n+1}(y)\bigr)\Bigr)
+$$
+となり、上の漸化式の符号を変えたものに一致する。この見方では、停止時刻は履歴に依存する方策に、\ref{opt:markov-stopping-finite} はマルコフ方策の最適性（\ref{opt:backward-induction.3}）に対応する。
+:::
+
+::: example アメリカン・オプション {#opt:se-american keywords="the American option in the binomial model is the special case Q-probability, discounted payoff G_t, of the finite-horizon optimal stopping theorem"}
+二項モデルのアメリカン・オプション（\ref{econ:snell-envelope}）は、確率を危険中立測度 $Q$、報酬を割り引いた支払い $G_{t}$ とした最適停止問題である。\ref{econ:snell-properties} の 1〜3 は、\ref{opt:snell-optimality} の 1・3・4 を有限の確率空間で述べたものにあたる。アメリカン・プットのように支払いが株価の関数なら、株価の過程はマルコフ連鎖なので \ref{opt:markov-stopping-finite} の漸化式で価格が計算できる。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{opt:markov-stopping-finite} では、状態空間が可算であることを、条件付き期待値を柱の上の和として計算するためだけに使った。一般の可測空間上のマルコフ過程でも、遷移核を使えば同じ漸化式が成り立つ。時刻に依存する報酬 $f_{n}$ を許したので、割引 $f_{n}=\beta^{n}f$ や、時間とともに増える費用 $f_{n}=f-cn$ も含まれる。
+
+**変形と一般化.** 停止の判断に「一度止まると終わり」でなく、複数回止まれる問題（複数回の行使）や、止まる時刻を二人で争うゲーム（ディンキンのゲーム）も、同じく逆向きの帰納で扱われる。期間が無限の場合は、逆向き帰納の出発点がないので、有限期間の問題の極限として扱う（\see{opt:infinite-horizon-stopping}）。
+
+**高い視点から.** 最適停止は「行動が二つ（止まる・続ける）しかないマルコフ決定過程」であり、スネル包絡はその価値関数である。行動が二つしかないことから、価値関数を優マルチンゲールの言葉で特徴づける（最小の優マルチンゲール）という、一般のマルコフ決定過程にはない見通しのよい表現が得られる。
+:::
+
+## 問題 {#opt:sec-se-problems}
+
+::: problem {#opt:prob-se-uniform-offers}
+独立で $[0,1]$ 上の一様分布に従う申し出 $U_{1},U_{2},U_{3}$ が順に届き、どこかで止めてその申し出を受け取る（戻って過去の申し出を受け取ることはできない）。最適な値と最適な停止規則を求めよ。
+:::
+
+::: solution
+$X_{n}\defeq U_{n+1}$（$n=0,1,2$）とする。\ref{opt:se-dice} と同様に、$Z_{n+1}$ が $U_{n+2}\vee c$（$c$ は定数）の形で過去と独立であることを逆向きに確かめる。$Z_{2}=U_{3}$ で $E[Z_{2}\mid\mathcal F_{1}]=\frac12$ である。$c\in[0,1]$ について
+$$
+E[U\vee c]=c\cdot c+\int_{c}^{1}u\,du=\frac{1+c^{2}}2
+$$
+である。よって $E[Z_{1}\mid\mathcal F_{0}]=E[U_{2}\vee\frac12]=\frac58$、最適な値は $E[Z_{0}]=E[U_{1}\vee\frac58]=\frac{1+(5/8)^{2}}{2}=\frac{89}{128}$ である。最適な規則（$\tau_{0}$）は、1 番目は $\frac58$ 以上なら、2 番目は $\frac12$ 以上なら止まり、3 番目は必ず受け取るものである。
+:::
+
+::: problem {#opt:prob-se-supermartingale-reward}
+報酬過程 $X$ 自身が優マルチンゲールなら $Z=X$ で、$\tau=0$ が最適であることを示せ。また $X$ が劣マルチンゲールなら $\tau=N$ が最適であることを示せ。
+:::
+
+::: solution
+$X$ が優マルチンゲールなら、$X$ は $X\ge X$ を満たす優マルチンゲールなので、\ref{opt:snell-optimality.1} の最小性から $X\ge Z$、一方 $Z\ge X$ なので $Z=X$ である。このとき $\tau_{0}=\min\{m:Z_{m}=X_{m}\}=0$ が最適である。$X$ が劣マルチンゲールなら、任意抽出定理（\ref{prb:optional-stopping.2}）から任意の $\tau\in\mathcal T_{0}$ で $E[X_{\tau}]\le E[X_{N}]$ なので、$\tau=N$ が最適である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

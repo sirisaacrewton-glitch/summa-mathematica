@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ライ–ロビンズの下界 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/05-stopping-bandits/06-lai-robbins.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ライ–ロビンズの下界 {#opt:page-lai-robbins keywords="asymptotic lower bound of Lai and Robbins for stochastic bandits with Bernoulli arms, canonical model of histories for randomized policies, equivalence with the stack-of-rewards model for deterministic policies, divergence decomposition KL(P_mu || P_mu') = sum E_mu N_i(T) kl(mu_i, mu'_i), Bretagnolle-Huber inequality P(A) + Q(A^c) >= exp(-KL)/2, consistent policies, liminf E N_i(T)/log T >= 1/kl(mu_i, mu*), regret lower bound sum Delta_i / kl(mu_i, mu*) log T, change of measure argument, Pinsker inequality for Bernoulli distributions"}
+
+前のページで、UCB1 の後悔が $O(\log T)$ で抑えられることを示した（\ref{opt:ucb1-regret}）。では $\log T$ より遅く増える後悔は可能だろうか。ライとロビンズは、どの問題でも後悔が $T$ のどんな正の冪よりも遅く増える「まともな」方策（**一貫した方策**）なら、劣った腕 $i$ を少なくとも $\frac{\ln T}{\mathrm{kl}(\mu_{i},\mu^{\ast})}$ 回程度は引かなければならないことを示した。ここで $\mathrm{kl}$ はベルヌーイ分布どうしの \ref{info:relative-entropy} である。このページでは報酬がベルヌーイ分布の場合に、(1) 方策が生成する履歴の分布を有限集合上の分布として書き、(2) 二つの問題の履歴の分布の相対エントロピーが「引いた回数の期待値 × 腕ごとの相対エントロピー」の和に分解されること、(3) ブレタニョール–ユベールの不等式を示し、(4) それらから**ライ–ロビンズの下界**を完全に証明する。証明の考え方は「測度の取り替え」である：腕 $i$ を少ししか引かない方策は、腕 $i$ が実は最良である別の問題と区別がつかず、そちらで大きな後悔を払う。
+
+## 記法と定義の確認 {#opt:sec-lr-notation}
+
+::: notation
+- 確率的バンディット・後悔・後悔の分解は \ref{opt:stochastic-bandit}、\ref{opt:regret}、\ref{opt:regret-decomposition}。UCB1 は \ref{opt:ucb1}。
+- 定義と非負性は \ref{info:relative-entropy}、\ref{info:gibbs-inequality}。そこでは対数の底が $2$ なので、このページでは自然対数で測った相対エントロピー $D_{e}(p\Vert q)\defeq\sum_{x}p(x)\ln\frac{p(x)}{q(x)}=(\ln2)\,D(p\Vert q)$ を使う。ギブスの不等式から $D_{e}\ge0$ で、等号は $p=q$ のときに限る。
+- $p,q\in(0,1)$ について、ベルヌーイ分布（$1$ の確率が $p$、$q$）の相対エントロピーを
+$$
+\mathrm{kl}(p,q)\defeq p\ln\frac pq+(1-p)\ln\frac{1-p}{1-q}
+$$
+と書く。$\mathrm{Ber}_{p}(x)\defeq p^{x}(1-p)^{1-x}$（$x\in\{0,1\}$）とおく。$\mathrm{kl}(p,q)$ は $q$ について $(0,1)$ で連続で、$p\ne q$ なら正である。
+- **選択公理**：使わない（すべての確率は有限集合の上の有限和である）。
+:::
+
+## 履歴の分布 {#opt:sec-lr-canonical}
+
+::: definition ベルヌーイ・バンディットの履歴の分布 {#opt:canonical-model keywords="Bernoulli bandit with means mu in (0,1)^K; randomized policy given by kernels pi_t(a | h_{t-1}) on finite histories; law of the history P_mu(h_T) = prod_t pi_t(a_t | h_{t-1}) Ber_{mu_{a_t}}(x_t) on ([K] x {0,1})^T; consistent policies: R_T(mu) = o(T^a) for every mu and every a > 0" index="履歴の分布|りれきのぶんぷ, ベルヌーイ・バンディット|べるぬーいばんでぃっと, 一貫した方策|いっかんしたほうさく"}
+$K\ge2$ とし、$\mu=(\mu_{1},\dots,\mu_{K})\in(0,1)^{K}$ を腕の平均とする（腕 $i$ の報酬はベルヌーイ分布 $\mathrm{Ber}_{\mu_{i}}$ に従う）。
+1. **乱択方策**とは、各 $t\ge1$ と長さ $t-1$ の履歴 $h_{t-1}=(a_{1},x_{1},\dots,a_{t-1},x_{t-1})\in([K]\times\{0,1\})^{t-1}$ について、$[K]$ 上の確率分布 $\pi_{t}(\cdot\mid h_{t-1})$ を与えるものをいう。$\pi_{t}(\cdot\mid h_{t-1})$ が一点に集中するとき方策は**決定的**という。
+2. 方策 $\pi$ と $T\ge1$ について、有限集合 $\Omega_{T}\defeq([K]\times\{0,1\})^{T}$ 上の関数
+$$
+P_{\mu}(h_{T})\defeq\prod_{t=1}^{T}\pi_{t}(a_{t}\mid h_{t-1})\,\mathrm{Ber}_{\mu_{a_{t}}}(x_{t})
+$$
+（$h_{t-1}$ は $h_{T}$ の最初の $t-1$ 組）を**履歴の分布**という。$\Omega_{T}$ の上で $A_{t}(h_{T})\defeq a_{t}$、$X_{t}(h_{T})\defeq x_{t}$、$N_{i}(t)\defeq\#\{u\le t:A_{u}=i\}$、$H_{t}\defeq$ 最初の $t$ 組とし、$P_{\mu}$ による期待値を $E_{\mu}$ と書く。後悔を $R_{T}(\mu)\defeq T\mu^{\ast}-E_{\mu}[\sum_{t\le T}X_{t}]$ と定める。
+3. 方策が**一貫している**とは、すべての $\mu\in(0,1)^{K}$ とすべての $a>0$ について $\lim_{T\to\infty}R_{T}(\mu)/T^{a}=0$ であることをいう。
+:::
+
+::: intuition
+方策が自分の乱数で腕を選び、選んだ腕がその平均の確率で $1$ を出す、ということを $T$ 回繰り返したときの「起きたことの記録」の確率である。一貫した方策とは、どんな問題に対しても後悔が多項式的には増えない方策で、すべての腕を同じ回数だけ引くような方策（後悔が線形に増える）や、特定の問題だけに合わせた方策を除く。
+:::
+
+::: lemma 履歴の分布の基本性質 {#opt:canonical-properties keywords="P_mu is a probability on Omega_T; P_mu(H_{t-1} = h, A_t = a, X_t = x) = P_mu(H_{t-1} = h) pi_t(a | h) Ber_{mu_a}(x); E_mu[X_t] = sum_a mu_a P_mu(A_t = a); R_T(mu) = sum_i Delta_i E_mu N_i(T); for a deterministic policy, the law of the history in the stack-of-rewards model with Bernoulli rewards is P_mu"}
+1. $P_{\mu}$ は $\Omega_{T}$ 上の確率分布で、$t\le T$ と $h\in([K]\times\{0,1\})^{t-1}$、$a\in[K]$、$x\in\{0,1\}$ について
+$$
+P_{\mu}(H_{t-1}=h,\ A_{t}=a,\ X_{t}=x)=P_{\mu}(H_{t-1}=h)\,\pi_{t}(a\mid h)\,\mathrm{Ber}_{\mu_{a}}(x)
+$$
+であり、$P_{\mu}(H_{t-1}=h)$ は $h$ の各組について $P_{\mu}$ の定義の積を $t-1$ 項まで取ったものに等しい。
+2. $R_{T}(\mu)=\sum_{i}\Delta_{i}E_{\mu}[N_{i}(T)]$ である。
+3. 決定的な方策 $\pi_{t}(\cdot\mid h)=\delta_{\varpi_{t}(h)}$ を、\ref{opt:stochastic-bandit} の積み札の模型で、報酬の分布を $\nu_{i}=\mathrm{Ber}_{\mu_{i}}$、方策を $(u,h)\mapsto\varpi_{t}(h)$ として実行すると、その履歴 $H_{T}$ の分布は $P_{\mu}$ である。とくに、二つの模型の後悔は一致する。
+:::
+
+::: proof
+**1.** 定義の積を $h_{T}$ の最後の組 $(a_{T},x_{T})$ について足すと、$\sum_{a}\pi_{T}(a\mid h_{T-1})\sum_{x}\mathrm{Ber}_{\mu_{a}}(x)=1$ から、最初の $T-1$ 項の積になる。これを繰り返すと、$H_{t}=h_{t}$ となる確率が $t$ 項までの積に等しいこと、総和が $1$ であること（$t=0$ の空の積）を得る。主張の式は、$t$ 項までの積の最後の因子を分けたものである。
+
+**2.** 1 から $E_{\mu}[X_{t}]=\sum_{h,a}P_{\mu}(H_{t-1}=h)\pi_{t}(a\mid h)\mu_{a}=\sum_{a}\mu_{a}P_{\mu}(A_{t}=a)$ で、$t$ について足すと $E_{\mu}[\sum_{t}X_{t}]=\sum_{a}\mu_{a}E_{\mu}[N_{a}(T)]$ である。$\sum_{a}N_{a}(T)=T$ から主張を得る。
+
+**3.** 積み札の模型で、$h=(a_{1},x_{1},\dots,a_{T},x_{T})$ が $a_{t}=\varpi_{t}(h_{t-1})$（すべての $t$）を満たすとき、\ref{opt:history-cylinder.1} と同じ帰納法で、$\{H_{T}=h\}$ は「各腕 $i$ の最初の $n_{i}(h)$ 枚の報酬 $Y_{i,1},\dots,Y_{i,n_{i}(h)}$ が $h$ に記録された値に等しい」事象に一致する（$n_{i}(h)$ は $h$ で腕 $i$ が現れる回数）。独立性からその確率は、$h$ に現れる各組 $(a_{t},x_{t})$ についての $\mathrm{Ber}_{\mu_{a_{t}}}(x_{t})$ の積で、$\pi_{t}(a_{t}\mid h_{t-1})=1$ なので $P_{\mu}(h)$ に等しい。条件を満たさない $h$ では、どちらの確率も $0$ である。後悔は履歴の分布だけで決まるので一致する。
+:::
+
+## 相対エントロピーの分解とブレタニョール–ユベールの不等式 {#opt:sec-lr-tools}
+
+::: lemma 相対エントロピーの分解 {#opt:divergence-decomposition keywords="divergence decomposition for bandits: D_e(P_mu || P_mu') = sum_i E_mu[N_i(T)] kl(mu_i, mu'_i) for the laws of the history under the same policy" index="相対エントロピーの分解|そうたいえんとろぴーのぶんかい" refname="相対エントロピーの分解"}
+同じ方策と $T$ について、$\mu,\mu'\in(0,1)^{K}$ の履歴の分布 $P_{\mu}$、$P_{\mu'}$ について
+$$
+D_{e}(P_{\mu}\Vert P_{\mu'})=\sum_{i=1}^{K}E_{\mu}[N_{i}(T)]\,\mathrm{kl}(\mu_{i},\mu'_{i})
+$$
+が成り立つ。
+:::
+
+::: intuition
+二つの問題を履歴から見分ける手がかりの量は、各腕を引いた回数に、その腕での一回あたりの見分けやすさを掛けて足したものである。引かない腕からは何もわからない。
+:::
+
+::: proof
+**Step 1（尤度比）.** 【主張：$P_{\mu}(h)>0$ なら $\ln\frac{P_{\mu}(h)}{P_{\mu'}(h)}=\sum_{t\le T}f(a_{t},x_{t})$、$f(a,x)\defeq\ln\frac{\mathrm{Ber}_{\mu_{a}}(x)}{\mathrm{Ber}_{\mu'_{a}}(x)}$。】 $P_{\mu}(h)>0$ なら各 $\pi_{t}(a_{t}\mid h_{t-1})>0$ で、$\mu'\in(0,1)^{K}$ から $P_{\mu'}(h)>0$ である。比をとると方策の因子は打ち消し合い、主張の和になる。
+
+**Step 2（各時刻の期待値）.** 【主張：$E_{\mu}[f(A_{t},X_{t})]=E_{\mu}[\mathrm{kl}(\mu_{A_{t}},\mu'_{A_{t}})]$。】 \ref{opt:canonical-properties.1} から
+$$
+E_{\mu}[f(A_{t},X_{t})]=\sum_{h,a}P_{\mu}(H_{t-1}=h)\pi_{t}(a\mid h)\sum_{x\in\{0,1\}}\mathrm{Ber}_{\mu_{a}}(x)f(a,x)
+$$
+で、最後の和は $\mathrm{kl}(\mu_{a},\mu'_{a})$ である。
+
+**Step 3（足し合わせ）.** 【主張：分解の式。】 Step 1 から $D_{e}(P_{\mu}\Vert P_{\mu'})=\sum_{t}E_{\mu}[f(A_{t},X_{t})]$（$P_{\mu}(h)=0$ の項は約束により $0$）で、Step 2 から $\sum_{t}E_{\mu}[\mathrm{kl}(\mu_{A_{t}},\mu'_{A_{t}})]=\sum_{i}\mathrm{kl}(\mu_{i},\mu'_{i})\sum_{t}P_{\mu}(A_{t}=i)$ である。$\sum_{t}P_{\mu}(A_{t}=i)=E_{\mu}[N_{i}(T)]$ である。
+:::
+
+::: lemma ブレタニョール–ユベールの不等式 {#opt:bretagnolle-huber keywords="Bretagnolle-Huber inequality: for probability distributions P, Q on a finite set and any event A, P(A) + Q(A^c) >= (1/2) exp(-D_e(P || Q)); proof via sum min(p,q) >= (sum sqrt(pq))^2 / 2 and Jensen" index="ブレタニョール–ユベールの不等式|ぶれたにょーるゆべーるのふとうしき" refname="ブレタニョール–ユベールの不等式"}
+有限集合 $\Omega$ 上の確率分布 $P,Q$ と事象 $A\subset\Omega$ について
+$$
+P(A)+Q(A^{c})\ge\frac12\exp\bigl(-D_{e}(P\Vert Q)\bigr)
+$$
+が成り立つ（右辺は $D_{e}=\infty$ なら $0$）。
+:::
+
+::: intuition
+二つの分布がよく似ていれば（相対エントロピーが小さければ）、どんな判定規則でも、一方で「$A$ が起きた」と言う確率と他方で「起きなかった」と言う確率の和を小さくできない。見分けにくさの定量的な表現である。
+:::
+
+::: proof
+$p(\omega)\defeq P(\{\omega\})$、$q(\omega)\defeq Q(\{\omega\})$ とする。$D_{e}=\infty$ なら自明なので、$p(\omega)>0\Rightarrow q(\omega)>0$ とする。
+
+**Step 1（最小値の和）.** 【主張：$P(A)+Q(A^{c})\ge\sum_{\omega}p(\omega)\wedge q(\omega)$。】 $P(A)=\sum_{A}p\ge\sum_{A}p\wedge q$、$Q(A^{c})\ge\sum_{A^{c}}p\wedge q$ である。
+
+**Step 2（コーシー–シュワルツ）.** 【主張：$\sum p\wedge q\ge\frac12\bigl(\sum\sqrt{pq}\bigr)^{2}$。】 $\sqrt{pq}=\sqrt{(p\wedge q)(p\vee q)}$ なので、コーシー–シュワルツの不等式から $\bigl(\sum\sqrt{pq}\bigr)^{2}\le\sum(p\wedge q)\cdot\sum(p\vee q)$ である。$p\vee q=p+q-p\wedge q$ から $\sum(p\vee q)=2-\sum(p\wedge q)\le2$ である。
+
+**Step 3（凸性）.** 【主張：$\sum\sqrt{pq}\ge\exp\bigl(-\frac12D_{e}(P\Vert Q)\bigr)$。】 $S\defeq\{p>0\}$、$y(\omega)\defeq\frac12\ln\frac{q(\omega)}{p(\omega)}$（$\omega\in S$）、$m\defeq\sum_{S}p\,y=-\frac12D_{e}(P\Vert Q)$ とおく。指数関数の接線の不等式 $e^{y}\ge e^{m}(1+y-m)$（$e^{y-m}\ge1+(y-m)$）に $p$ を掛けて $S$ について足すと
+$$
+\sum_{\omega}\sqrt{p(\omega)q(\omega)}\ge\sum_{S}p\,e^{y}\ge e^{m}\Bigl(1+\sum_{S}p\,y-m\Bigr)=e^{m}
+$$
+である（$\sum_{S}p=1$）。Step 1〜3 を合わせて主張を得る。
+:::
+
+## ライ–ロビンズの下界 {#opt:sec-lr-bound}
+
+::: theorem ライ–ロビンズの下界 {#opt:lai-robbins-bound keywords="Lai-Robbins asymptotic lower bound (1985) for Bernoulli bandits: for every consistent policy, every mu in (0,1)^K and every suboptimal arm i, liminf E_mu[N_i(T)] / ln T >= 1 / kl(mu_i, mu*), hence liminf R_T(mu) / ln T >= sum_{Delta_i > 0} Delta_i / kl(mu_i, mu*); proof by change of measure, divergence decomposition and the Bretagnolle-Huber inequality" index="ライ–ロビンズの下界|らいろびんずのかかい, 漸近下界|ぜんきんかかい, 後悔の下界|こうかいのかかい" refname="ライ–ロビンズの下界"}
+一貫した方策について、すべての $\mu\in(0,1)^{K}$ と $\Delta_{i}>0$ となるすべての腕 $i$ で
+$$
+\liminf_{T\to\infty}\frac{E_{\mu}[N_{i}(T)]}{\ln T}\ge\frac1{\mathrm{kl}(\mu_{i},\mu^{\ast})}
+$$
+が成り立つ。したがって
+$$
+\liminf_{T\to\infty}\frac{R_{T}(\mu)}{\ln T}\ge\sum_{i:\Delta_{i}>0}\frac{\Delta_{i}}{\mathrm{kl}(\mu_{i},\mu^{\ast})}
+$$
+である。
+:::
+
+::: intuition
+どんな問題でもうまくいく方策は、劣った腕を「最良の腕と見分けがつく程度」には引き続けなければならない。見分けるのに必要な回数は、時間の対数を、その腕と最良の腕の分布の違い（相対エントロピー）で割ったものである。したがって後悔は時間の対数より遅くは増やせない。
+:::
+
+::: proof
+$\mu$ と $\Delta_{i}>0$ の腕 $i$ を固定する。$\mu^{\ast}<1$ なので、$0<\delta<1-\mu^{\ast}$ をとれる。
+
+**Step 1（取り替えた問題）.** 【主張：$\mu'_{i}\defeq\mu^{\ast}+\delta$、$\mu'_{j}\defeq\mu_{j}$（$j\ne i$）とすると、$\mu'\in(0,1)^{K}$ では腕 $i$ がただ一つの最良の腕で、他の腕の差は $\delta$ 以上。】 $j\ne i$ なら $\mu'_{j}=\mu_{j}\le\mu^{\ast}=\mu'_{i}-\delta$ である。
+
+**Step 2（後悔による評価）.** 【主張：$A\defeq\{N_{i}(T)\le T/2\}$ について $P_{\mu}(A^{c})+P_{\mu'}(A)\le\frac{2(R_{T}(\mu)+R_{T}(\mu'))}{T\gamma}$、$\gamma\defeq\Delta_{i}\wedge\delta$。】 \ref{opt:canonical-properties.2} から $R_{T}(\mu)\ge\Delta_{i}E_{\mu}[N_{i}(T)]\ge\Delta_{i}\frac T2P_{\mu}(A^{c})$ である（$A^{c}$ の上で $N_{i}(T)>T/2$）。同じく $\mu'$ では、Step 1 から
+$$
+R_{T}(\mu')\ge\delta\sum_{j\ne i}E_{\mu'}[N_{j}(T)]=\delta E_{\mu'}[T-N_{i}(T)]\ge\delta\frac T2P_{\mu'}(A)
+$$
+である（$A$ の上で $T-N_{i}(T)\ge T/2$）。二つを足して $\gamma$ で下から押さえればよい。
+
+**Step 3（見分けにくさによる評価）.** 【主張：$P_{\mu}(A^{c})+P_{\mu'}(A)\ge\frac12\exp\bigl(-E_{\mu}[N_{i}(T)]\,\mathrm{kl}(\mu_{i},\mu^{\ast}+\delta)\bigr)$。】 \ref{opt:bretagnolle-huber} を $P=P_{\mu}$、$Q=P_{\mu'}$、事象 $A^{c}$ に使い、\ref{opt:divergence-decomposition} で右辺の相対エントロピーを計算する。$\mu$ と $\mu'$ は腕 $i$ でしか違わないので、和は $i$ の項だけが残る。
+
+**Step 4（引く回数の下界）.** 【主張：$E_{\mu}[N_{i}(T)]\,\mathrm{kl}(\mu_{i},\mu^{\ast}+\delta)\ge\ln\frac{T\gamma}{4(R_{T}(\mu)+R_{T}(\mu'))}$。】 Step 2 と Step 3 を合わせて対数をとる（$R_{T}(\mu)+R_{T}(\mu')>0$ は Step 2 の右辺が Step 3 の正の値以上であることから従う）。
+
+**Step 5（一貫性による極限）.** 【主張：$\liminf_{T}\frac{E_{\mu}[N_{i}(T)]}{\ln T}\ge\frac{1}{\mathrm{kl}(\mu_{i},\mu^{\ast})}$。】 $0<a<1$ を固定する。一貫性から、十分大きな $T$ で $R_{T}(\mu)+R_{T}(\mu')\le T^{a}$ である。Step 4 から、そのような $T$ で
+$$
+E_{\mu}[N_{i}(T)]\,\mathrm{kl}(\mu_{i},\mu^{\ast}+\delta)\ge(1-a)\ln T+\ln\frac\gamma4
+$$
+である。$\mu_{i}<\mu^{\ast}+\delta$ なので $\mathrm{kl}(\mu_{i},\mu^{\ast}+\delta)>0$ で、両辺を $\ln T\cdot\mathrm{kl}(\mu_{i},\mu^{\ast}+\delta)$ で割り $T\to\infty$ とすると $\liminf_{T}\frac{E_{\mu}[N_{i}(T)]}{\ln T}\ge\frac{1-a}{\mathrm{kl}(\mu_{i},\mu^{\ast}+\delta)}$ である。$a\to0$、$\delta\to0$ とし、$\mathrm{kl}(\mu_{i},\cdot)$ の連続性と $\mathrm{kl}(\mu_{i},\mu^{\ast})>0$ を使えば主張を得る。
+
+**Step 6（後悔の下界）.** 【主張：第 2 の不等式。】 \ref{opt:canonical-properties.2} の和の各項に Step 5 を使い、下極限の和は和の下極限以下であることから従う。
+
+::: hypcheck
+- **一貫性**：Step 5 で、取り替えた問題 $\mu'$ での後悔 $R_{T}(\mu')$ も小さいことに使った。これがないと、例えば「腕 $1$ だけを引き続ける方策」は腕 $1$ が最良の問題で後悔 $0$ を達成し、下界は成り立たない。この方策は、腕 $1$ が最良でない問題で後悔が線形に増えるので一貫していない。
+- **平均が $(0,1)$ にあること**：Step 1 で $\mu^{\ast}+\delta<1$ をとることと、尤度比が有限であること（\ref{opt:divergence-decomposition} の Step 1）に使った。平均が $1$ の腕があると、$1$ 以外の報酬が一度でも出れば最良でないとわかるので、状況が変わる。
+- **ベルヌーイ分布**：履歴の分布を有限集合の上で書くことに使った。一般の分布族でも、相対エントロピーを測度の言葉で定義すれば同じ議論が通り、$\mathrm{kl}(\mu_{i},\mu^{\ast})$ はその族の中で平均を $\mu^{\ast}$ より大きくする分布への相対エントロピーの下限に替わるが、ここでは証明しない。
+:::
+:::
+
+::: remark UCB1 との比較 {#opt:lai-robbins-vs-ucb1 keywords="UCB1 is consistent since its regret is O(log T); comparison of constants 8/Delta for UCB1 with Delta/kl(mu_i, mu*) <= 1/(2 Delta) by Pinsker's inequality"}
+UCB1 は決定的な方策で、\ref{opt:canonical-properties.3} から積み札の模型と後悔が一致するので、\ref{opt:ucb1-regret} から $R_{T}(\mu)=O(\ln T)$ であり、一貫している。したがって \ref{opt:lai-robbins-bound} の仮定を満たす方策は存在する。定数を比べると、UCB1 の上界の係数は $\frac{8}{\Delta_{i}}$ で、下界の係数 $\frac{\Delta_{i}}{\mathrm{kl}(\mu_{i},\mu^{\ast})}$ はピンスカーの不等式 $\mathrm{kl}(p,q)\ge2(p-q)^{2}$（\ref{opt:prob-lr-pinsker}）から $\frac1{2\Delta_{i}}$ 以下である。上界と下界の間には定数倍の開きがある。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 方策が乱択でもよく、時刻 $T$ を知っていてもよい（方策が $T$ ごとに違ってもよい）が、一貫性はすべての問題について課している。Step 2 の事象 $A$ の閾値 $T/2$ は、$cT$（$0<c<1$）のどれでもよい。
+
+**変形と一般化.** ライとロビンズの原論文 T. L. Lai and H. Robbins, Asymptotically efficient adaptive allocation rules, *Adv. in Appl. Math.* 6 (1985), no. 1, 4–22（書誌は 2026-12-24 に確認、本文は未見）は、一つの母数をもつ分布族について下界を示し、それを達成する上側信頼限界による方策を構成した。ここでの証明はブレタニョール–ユベールの不等式を使う近年の教科書の形で、T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*（Cambridge University Press, 2020）第 16 章「Asymptotic and instance dependent lower bounds」が扱っている（章の題は出版社の目録で 2026-12-24 確認、本文は未見）。不等式の名前は J. Bretagnolle と C. Huber の密度推定の論文（*Séminaire de Probabilités* XII, 1978）にちなむ（書誌は Numdam で確認）。
+
+**高い視点から.** 下界の証明は、統計的検定の言葉で読める。劣った腕 $i$ を引く回数が少ないと、その腕が「実は最良」という仮説を棄却するのに必要な情報が集まらない。一貫した方策は、間違える確率を $T$ の冪で小さくしなければならず、そのために必要な情報量 $\ln T$ を、一回あたりの情報量 $\mathrm{kl}$ で割った回数だけ腕を引く必要がある。探索の代価は情報の代価である。
+:::
+
+## 問題 {#opt:sec-lr-problems}
+
+::: problem {#opt:prob-lr-pinsker}
+$p,q\in(0,1)$ について、ピンスカーの不等式のベルヌーイ版 $\mathrm{kl}(p,q)\ge2(p-q)^{2}$ を示せ。
+:::
+
+::: solution
+$p$ を固定し $g(q)\defeq\mathrm{kl}(p,q)-2(p-q)^{2}$ とおく。$g(p)=0$ で、
+$$
+g'(q)=-\frac pq+\frac{1-p}{1-q}+4(p-q)=(q-p)\Bigl(\frac{1}{q(1-q)}-4\Bigr)
+$$
+である（$-\frac pq+\frac{1-p}{1-q}=\frac{q-p}{q(1-q)}$）。$q(1-q)\le\frac14$ なので括弧は $0$ 以上で、$g'(q)$ は $q<p$ で $0$ 以下、$q>p$ で $0$ 以上である。よって $g$ は $q=p$ で最小値 $0$ をとり、$g\ge0$ である。
+:::
+
+::: problem {#opt:prob-lr-two-arms}
+二本の腕の平均が $\mu=(0.6,0.5)$ のとき、一貫した方策について $\liminf_{T}R_{T}(\mu)/\ln T$ の下界を数値で求め、\ref{opt:ucb1-two-arms} の UCB1 の上界の係数 $80$ と比べよ。
+:::
+
+::: solution
+$\mathrm{kl}(0.5,0.6)=0.5\ln\frac{0.5}{0.6}+0.5\ln\frac{0.5}{0.4}=0.5\ln\frac{25}{24}\approx0.02041$ である。\ref{opt:lai-robbins-bound} から下界は $\frac{\Delta}{\mathrm{kl}(0.5,0.6)}\approx\frac{0.1}{0.02041}\approx4.90$ である。UCB1 の上界の係数 $80$ との間には約 $16$ 倍の開きがある。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
