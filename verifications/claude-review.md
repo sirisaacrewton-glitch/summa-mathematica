@@ -9874,3 +9874,117 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 06-applied-mathematics/05-music-acoustics/01-acoustics/06-exercises.html ― 2026-12-24 ― 問題なし
 - 06-applied-mathematics/05-music-acoustics/02-tuning/01-pythagorean.html ― 2026-12-24 ― 問題なし
 - 06-applied-mathematics/05-music-acoustics/02-tuning/02-just-intonation.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/05-music-acoustics/02-tuning/03-equal-temperament.html ― 2026-12-24 ― 修正 1 件：補足の a_7「とされる」を数値計算で確かめた値に置換
+- 06-applied-mathematics/05-music-acoustics/02-tuning/04-pitch-classes.html ― 2026-12-24 ― 修正 1 件：「リーマン理論の変換」を「ネオ・リーマン理論の変換」に直しページへの \see を追加（数え上げ 352/224/19/12/43 再計算、Crans–Fiore–Satyendra を zbMATH で、Jacoby et al. 2019 を検索で確認）
+- 06-applied-mathematics/05-music-acoustics/02-tuning/05-scales.html ― 2026-12-24 ― 修正 2 件：「よく形成された音階」に Carey–Clampitt 1989 の書誌（検索で確認）を付けた／マイヒルの性質の記述に a≠b の条件と典拠の範囲を追記（三距離定理の証明・数値・Świerczkowski の Zbl 0085.27203 は確認済み）
+- 06-applied-mathematics/05-music-acoustics/02-tuning/06-exercises.html ― 2026-12-24 ― 修正 1 件：黄金比の補足で γ=φ−1 とフルヴィッツの定理（φ について述べたもの）の対応を明記（全数値・5^28,5^31 比較・80・連分数 [0;3,9,...] を再計算）
+- 06-applied-mathematics/05-music-acoustics/03-harmony-jazz/01-diatonic-triads.html ― 2026-12-24 ― 修正 1 件：ラモー『和声論』の記述を検索で確かめた範囲（基礎低音・転回、1722 年パリ、Christensen 1993）に直した（音程ベクトルの 4 種類の分類を全数計算で確認）
+- 06-applied-mathematics/05-music-acoustics/03-harmony-jazz/02-functional-harmony.html ― 2026-12-24 ― 修正 1 件：Huron の主張を伝える「書評」を特定（Aversa, Music Theory Online 15(3), 2009）（定理・問題の計算はすべて再確認）
+- 06-applied-mathematics/05-music-acoustics/03-harmony-jazz/03-neo-riemannian.html ― 2026-12-24 ― 修正 1 件：「可換化群」を「中心化群」に直し、Crans–Fiore–Satyendra の要旨内容を zbMATH で確かめて「一般に言われる」を外した（PLR の可換性・2 手到達集合・節約性を全数計算で確認、arXiv:2507.20811 の書誌も確認）
+- 06-applied-mathematics/05-music-acoustics/03-harmony-jazz/04-jazz-harmony.html ― 2026-12-24 ― 問題なし（七の和音の表・三全音代理・減七・旋法の和 39..33・問題の音程ベクトルを再計算。Russell 1953・Levine 1995 の書誌は既知の範囲で整合）
+- 06-applied-mathematics/05-music-acoustics/03-harmony-jazz/05-voice-leading.html ― 2026-12-24 ― 問題なし（交換不等式・非交差最適性・距離の公理・増三和音の 6 近傍・問題の数値を確認。円周上で巡回ずらしで足りるという未確認の記述は 3〜5 音の全探索で反例なし）
+- 06-applied-mathematics/05-music-acoustics/03-harmony-jazz/06-exercises.html ― 2026-12-24 ― 問題なし（全解答を再計算：五音音階 iv、和声的短音階の三和音、I_{4+2t} の議論、LR 列、PLR、副属連鎖、d(C,E♭m)=4、偶奇）
+- 06-applied-mathematics/05-music-acoustics/04-rhythm-systems/01-rhythm-necklaces.html ― 2026-12-24 ― 修正 2 件：ブライロイウ論文の書誌（Revue de Musicologie 33 (1951) 71–108）を検索で確かめて記入／EMR 10(4) の研究の著者・題・頁と比の報告（2:3〜3:4）を要旨で確かめて記入（N(12,7)=66 等とペラン数の個数を全数計算で確認）
+- 06-applied-mathematics/05-music-acoustics/04-rhythm-systems/02-euclidean-rhythms.html ― 2026-12-24 ― 修正 1 件：Demaine ほか「The Distance Geometry of Music」の巻・号・頁（Comput. Geom. 42(5) 2009, 429–454）を検索で確かめ「未確認」を外した（E(k,n) の例・一意性の証明・問題を確認）
+- 06-applied-mathematics/05-music-acoustics/04-rhythm-systems/03-deep-rhythms.html ― 2026-12-24 ― 修正 3 件：Demaine ほかの巻・号・頁を記入／例外 {0,1,2,4} を含む特徴づけを n≤14 の全数計算で照合した旨を追記／「ウィノグラードの意味で深ければエルデシュの意味で深い」に自明な例外（Z/3, Z/4 全体）があることを全数計算で見つけて修正（重複度の例・問題・ホモメトリックな例も計算で確認、Andreatta ほか Zbl 1532.00020 確認）
+- 06-applied-mathematics/05-music-acoustics/04-rhythm-systems/04-raga-tala.html ― 2026-12-24 ― 修正 2 件：辞書式番号と標準番号の一致を 8・20・22・28・65 番でも検索で確かめて記述を更新／10 タートの「典拠は未確認」をバートカンデの分類として検索で確かめた範囲に置換（72・6 旋法の番号・35 ターラの 19 通りを計算で確認）
+- 06-applied-mathematics/05-music-acoustics/04-rhythm-systems/05-maqam-gamelan.html ― 2026-12-24 ― 修正 1 件：ガムランの倍音と音律の研究の「典拠は未確認」に Sethares『Tuning, Timbre, Spectrum, Scale』（第 2 版 2005）の章を検索で確かめて付けた（近似の限界の定理・40 セント等の数値・中立音程の誤差を確認、Bozkurt arXiv:2506.14503 を確認）
+- 06-applied-mathematics/05-music-acoustics/04-rhythm-systems/06-exercises.html ― 2026-12-24 ― 問題なし（N(16,4)=116、29、E(5,12)、E(4,10)、補集合の重複度、7 等分→ドリア、補足の丸めの主張を N<30 で全数確認）
+- 06-applied-mathematics/05-music-acoustics/05-digital-audio/01-sampling-theorem.html ― 2026-12-24 ― 問題なし（証明の各変数変換・剰余評価・標本不足の反例の区間長、引用先 four:plancherel 等の内容と順序、AC の記述を確認。歴史の書誌は既知の範囲で整合）
+- 06-applied-mathematics/05-music-acoustics/05-digital-audio/02-aliasing.html ― 2026-12-24 ― 問題なし（折り返し周波数の一意性、周期化公式の減衰評価とポアソン和公式の仮定の照合、直交射影、問題の数値を確認）
+- 06-applied-mathematics/05-music-acoustics/05-digital-audio/03-quantization.html ― 2026-12-24 ― 問題なし（誤差範囲、減算型ディザの一様性・独立性、三角ディザの Δ²/4、SNR 98.09/146.26/122.17/116.15 dB、問題を確認）
+- 06-applied-mathematics/05-music-acoustics/05-digital-audio/04-dft-spectrum.html ― 2026-12-24 ― 問題なし（ディリクレ核・ハン窓の閉じた式を数値で照合、漏れの数値表・上界・スカロップ損失 −3.92 dB・分解能の問題を再計算）
+- 06-applied-mathematics/05-music-acoustics/05-digital-audio/05-transform-coding.html ― 2026-12-24 ― 修正 1 件：TDAC の数値確認の誤差の記述（3×10^-15 以下）を再計算で M=8 のとき 6×10^-15 程度になることから「10^-14 以下」に直した（ビット配分・KLT・余弦積の恒等式・TDAC・問題の数値を確認）
+- 06-applied-mathematics/05-music-acoustics/05-digital-audio/06-exercises.html ― 2026-12-24 ― 問題なし（全解答を再計算：1411200、π²/8、折り返しの 5 振動数、箱形の 2/(π²B)、3Δ²/16、0.827/0.413、ハン窓の和と 1.5 ビン、ビット配分、MDCT 行の直交性）
+- 06-applied-mathematics/07-information-coding/01-information-theory/01-entropy.html ― 2026-12-24 ― 修正 1 件：公理的特徴づけのヒンチンの論文の書誌（Uspekhi Mat. Nauk 8(3) 3–20, 1953, Zbl 0050.35404）を加え、公理の形は原典で確かめていないと書いた（全証明・問題の数値 0.2075/0.1887・参照ラベルを確認）
+- 06-applied-mathematics/07-information-coding/01-information-theory/02-source-coding.html ― 2026-12-24 ― 問題なし（クラフト–マクミラン・ハフマンの最適性の証明を確認、例の 2.2/2.122・(1,2,3,3) の構成を再計算、Ziv–Lempel 1978 を zbMATH Zbl 0392.94004 で再確認）
+- 06-applied-mathematics/07-information-coding/01-information-theory/03-typical-sequences.html ― 2026-12-24 ― 修正 2 件：達成可能性の証明で小さい n に「すべての列に番号を振る自明な符号」を使うと M_n≤2^{nR} を破りうるので「すべてを番号 1 に写す符号（M_n=1）」に直した／2 次の漸近の主張に「典拠は未確認」を付けた（h(0.1)=0.469、0.9^1000≈2^-152、σ² の式、参照ラベルを確認）
+- 06-applied-mathematics/07-information-coding/01-information-theory/04-channel-capacity.html ― 2026-12-24 ― 修正 2 件：直列通信路の注意で 2 つ目の通信路側の不等式を補った／ミニマックスの形が KKT 必要性（未証明）にも依存することを明記
+- 06-applied-mathematics/07-information-coding/01-information-theory/05-channel-coding-theorem.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/07-information-coding/01-information-theory/06-differential-entropy.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/07-information-coding/01-information-theory/07-exercises.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/07-information-coding/02-coding-theory/01-block-codes.html ― 2026-12-24 ― 修正 1 件：補足のプロトキン限界の「扱う予定」を実在の \see{code:plotkin-bound} に更新
+- 06-applied-mathematics/07-information-coding/02-coding-theory/02-linear-codes.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/07-information-coding/02-coding-theory/03-cyclic-codes.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/07-information-coding/02-coding-theory/04-bch-reed-solomon.html ― 2026-12-24 ― 修正 1 件：補足のゴレイ符号への案内「扱う予定」を「扱う」に
+- 06-applied-mathematics/07-information-coding/02-coding-theory/05-reed-muller-golay.html ― 2026-12-24 ― 修正 2 件：マリナーの記述を van Lint 第3版 §2.1・§2.3 で確かめた内容（1969年、長さ32・64語・距離16）に置き換え／ゴレイ符号の一意性の典拠を「プレスの定理など」から van Lint 定理 4.2.3 に
+- 06-applied-mathematics/07-information-coding/02-coding-theory/06-exercises.html ― 2026-12-24 ― 修正 1 件：補足の van Lint §4.2 の引用を、実際に現れる内容（G23 の重み分布と G24 の重みの集合）に合わせて精密化
+- 06-applied-mathematics/08-numerical-analysis/01-numerical-linear-algebra/01-conditioning.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/08-numerical-analysis/01-numerical-linear-algebra/02-gaussian-elimination.html ― 2026-12-24 ― 修正 1 件：出典のなかった「知られている」（コレスキー分解の丸め誤差評価）に Higham 第2版（Zbl で書誌確認、章番号は未確認と明記）を添えた
+- 06-applied-mathematics/08-numerical-analysis/01-numerical-linear-algebra/03-least-squares.html ― 2026-12-24 ― 修正 1 件：出典のなかった「知られている」（QR による最小二乗法の後退安定性・条件数）に Higham 第2版（Zbl で書誌確認、章番号は未確認と明記）を添えた
+- 06-applied-mathematics/08-numerical-analysis/01-numerical-linear-algebra/04-iterative-methods.html ― 2026-12-24 ― 修正 1 件：hypcheck の「Step 5 の最良性」（同じ証明に Step 5 がない）を \ref{num:cg-properties} の 4 に結び直した
+- 06-applied-mathematics/08-numerical-analysis/01-numerical-linear-algebra/05-eigenvalues.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/08-numerical-analysis/01-numerical-linear-algebra/06-exercises.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/08-numerical-analysis/02-nonlinear-equations/01-scalar.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/08-numerical-analysis/02-nonlinear-equations/02-newton-systems.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/08-numerical-analysis/02-nonlinear-equations/03-exercises.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/08-numerical-analysis/03-approximation-quadrature/01-interpolation.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/08-numerical-analysis/03-approximation-quadrature/02-best-approximation.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/08-numerical-analysis/03-approximation-quadrature/03-splines.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/08-numerical-analysis/03-approximation-quadrature/04-quadrature.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/08-numerical-analysis/03-approximation-quadrature/05-euler-maclaurin.html ― 2026-12-24 ― 修正 1 件：出典の確認がない Bourbaki『Functions of a Real Variable』第 VI 章 §3 の演習の引用を「とされる（未確認。節・定理の番号は原典で確かめられなかった）」とした
+- 06-applied-mathematics/08-numerical-analysis/03-approximation-quadrature/06-fft.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/08-numerical-analysis/03-approximation-quadrature/07-exercises.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/08-numerical-analysis/04-ode-numerics/01-one-step.html ― 2026-12-24 ― 修正 1 件：問題の解答で上界と実際の誤差の比「約 1.7 倍」を「約 1.7〜1.9 倍」に（N=10 では 1.87）
+- 06-applied-mathematics/08-numerical-analysis/04-ode-numerics/02-runge-kutta.html ― 2026-12-24 ― 修正 1 件：安定性関数の定理の主張に前提 y_0≠0 を追加（y_0=0 では τ=0 で主張が偽）、証明 Step 4 の「y_0=1 とする」を比例性による正当化に。典拠（Butcher 1963/1964/1965/1972、Brouder 2000）を zbMATH・arXiv で確認
+- 06-applied-mathematics/08-numerical-analysis/04-ode-numerics/03-multistep.html ― 2026-12-24 ― 問題なし（C_q・数値例を再計算、Dahlquist 1956 を zbMATH Zbl 0071.11803 で確認）
+- 06-applied-mathematics/08-numerical-analysis/04-ode-numerics/04-stiff.html ― 2026-12-24 ― 修正 1 件：陰的オイラー法の各ステップの解の存在について、根拠のない「知られている」に数学的理由（g(y)=y−hf の強単調性と有限次元のミンティ–ブラウダーの定理）を補った。数値例・Dahlquist 1963（Zbl 0123.11703）・Butcher 1975（Zbl 0333.65031）を確認
+- 06-applied-mathematics/08-numerical-analysis/04-ode-numerics/05-exercises.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/09-optimization/01-linear-programming/01-lp-geometry.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/09-optimization/01-linear-programming/02-simplex.html ― 2026-12-24 ― 修正 1 件：「多項式ピボット規則の存在は未解決（出典未確認）」に Santos (Ann. of Math. 2012, Zbl 1252.52007) の序文を典拠として付けた（arXiv 版本文で確認）。Klee–Minty・Bland・Khachiyan・Karmarkar の書誌を zbMATH で確認、計算例を再計算
+- 06-applied-mathematics/09-optimization/01-linear-programming/03-duality.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/09-optimization/01-linear-programming/04-exercises.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/09-optimization/02-convex-optimization/01-convex-functions.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/09-optimization/02-convex-optimization/02-kkt.html ― 2026-12-24 ― 問題なし（Mangasarian–Fromovitz 1967 を zbMATH Zbl 0149.16701 で確認）
+- 06-applied-mathematics/09-optimization/02-convex-optimization/03-lagrange-duality.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/09-optimization/02-convex-optimization/04-exercises.html ― 2026-12-24 ― 修正 1 件：Cover–Thomas の典拠に章の題（Gaussian channel、第 9 章）と Zbl 1140.94001 を付け、節は原典で確かめられなかった旨を明記
+- 06-applied-mathematics/09-optimization/03-algorithms/01-gradient-descent.html ― 2026-12-24 ― 修正 2 件：Nesterov の教科書に改訂第 2 版（Springer 2018、Zbl 1427.90003）を明記し第 2 版での番号は未確認と注記、第 2 章の内容を zbMATH 書評で確認した旨に更新。Nesterov 1983（Zbl 0535.90071）を確認
+- 06-applied-mathematics/09-optimization/03-algorithms/02-newton-quasi-newton.html ― 2026-12-24 ― 問題なし（Dennis–Moré 1974 を zbMATH Zbl 0282.65042 で確認。「有限回の後に刻み幅 1 が受け入れられる」「自己整合関数」の「知られている」は典拠を確かめられず、そのまま）
+- 06-applied-mathematics/09-optimization/03-algorithms/03-projection-subgradient.html ― 2026-12-24 ― 修正 1 件：Powell 1969 の頁（283–298）を zbMATH（Zbl 0194.47701）で確認して補い「頁は確認できなかった」を更新
+- 06-applied-mathematics/09-optimization/03-algorithms/04-exercises.html ― 2026-12-24 ― 問題なし
+- 07-combinatorics/01-enumerative-combinatorics/01-basic-counting/01-binomial-coefficients.html ― 2026-12-24 ― 問題なし
+- 07-combinatorics/01-enumerative-combinatorics/01-basic-counting/02-inclusion-exclusion.html ― 2026-12-24 ― 修正 1 件：全射の個数の系の証明の崩れた文（「全単射であり（…）ので」）を整えた。外部典拠なし
+- 07-combinatorics/01-enumerative-combinatorics/01-basic-counting/03-twelvefold-way.html ― 2026-12-24 ― 問題なし
+- 07-combinatorics/01-enumerative-combinatorics/01-basic-counting/04-mobius-inversion.html ― 2026-12-24 ― 問題なし（Rota 1964 を zbMATH Zbl 0121.02406 で再確認）
+- 07-combinatorics/01-enumerative-combinatorics/01-basic-counting/05-exercises.html ― 2026-12-24 ― 問題なし（数値解答を Python で再計算）
+- 07-combinatorics/01-enumerative-combinatorics/02-generating-functions/01-formal-power-series.html ― 2026-12-24 ― 修正 1 件：Koblitz（GTM 58）第 IV 章 §2 の引用に、第 IV 章が冪級数の章であることを zbMATH 書評（Zbl 0364.12015）で確認した旨と、節番号は原典で確かめられなかった旨を注記
+- 07-combinatorics/01-enumerative-combinatorics/02-generating-functions/02-generating-functions.html ― 2026-12-24 ― 問題なし
+- 07-combinatorics/01-enumerative-combinatorics/02-generating-functions/03-partitions.html ― 2026-12-24 ― 問題なし
+- 07-combinatorics/01-enumerative-combinatorics/02-generating-functions/04-polya-counting.html ― 2026-12-24 ― 修正 1 件：系 symmetric-cycle-index-check の証明で x=0 の場合を補った（引用先は n≥1 のみ）
+- 07-combinatorics/01-enumerative-combinatorics/02-generating-functions/05-exercises.html ― 2026-12-24 ― 問題なし
+- 07-combinatorics/02-graph-theory/01-basics/01-graphs.html ― 2026-12-24 ― 修正 2 件：ムーア限界の証明 Step 4 の文意不明（D_{i+1} の隣接頂点→D_i の各頂点が D_{i+1} にもつ隣接頂点）を修正；補足の「最小次数と内周を確率的方法で」を、引用先が示す内周と彩色数に直し臨界部分グラフへの \see を追加
+- 07-combinatorics/02-graph-theory/01-basics/02-trees-bipartite.html ― 2026-12-24 ― 問題なし
+- 07-combinatorics/02-graph-theory/01-basics/03-cycle-space.html ― 2026-12-24 ― 問題なし
+- 07-combinatorics/02-graph-theory/01-basics/04-minors.html ― 2026-12-24 ― 問題なし
+- 07-combinatorics/02-graph-theory/01-basics/05-exercises.html ― 2026-12-24 ― 修正 1 件：補グラフの直径の解答で a=u・b=v のとき歩道に同じ頂点が続く点を補足
+- 07-combinatorics/02-graph-theory/02-matching-flows/01-bipartite-matching.html ― 2026-12-24 ― 問題なし
+- 07-combinatorics/02-graph-theory/02-matching-flows/02-general-matching.html ― 2026-12-24 ― 修正 2 件：タットの定理 Step 5 で交互道が他所で止まらない理由を補った；分解定理 Step 3 がタットの定理を引くため『第二の証明』は |V| の帰納法で組むと独立になる旨を明記（引用の『独立に証明した』を訂正）
+- 07-combinatorics/02-graph-theory/02-matching-flows/03-network-flows.html ― 2026-12-24 ― 修正 2 件：Zwick の論文に頁 165–170 を補った（zbMATH Zbl 0873.68159 で確認）；問題 edge-disjoint の解答で歩道が道になる点が曖昧だったので流れの道への分解の補題を引用
+- 07-combinatorics/02-graph-theory/02-matching-flows/04-menger.html ― 2026-12-24 ― 問題なし
+- 07-combinatorics/02-graph-theory/02-matching-flows/05-dilworth.html ― 2026-12-24 ― 問題なし（Tachtsis 2019 の書誌・内容を zbMATH Zbl 1449.03016 で確認）
+- 07-combinatorics/02-graph-theory/02-matching-flows/06-exercises.html ― 2026-12-24 ― 修正 2 件：頂点容量の演習で s→t の弧の容量を 1 と規定（容量が大きいと等式が崩れる）；橋の演習の後半に『連結グラフについて』を補った
+- 07-combinatorics/02-graph-theory/03-planarity/01-plane-graphs.html ― 2026-12-24 ― 問題なし
+- 07-combinatorics/02-graph-theory/03-planarity/02-face-boundaries.html ― 2026-12-24 ― 問題なし（Diestel 第5版 定理 3.2.5 を原典で確認）
+- 07-combinatorics/02-graph-theory/03-planarity/03-kuratowski.html ― 2026-12-24 ― 修正 1 件：問題の解答の意味の通らない括弧書き（『前提条件の使用箇所』）を直した。射影平面 35 個の禁止マイナーの Diestel 第 5 版 第 12 章の注を原典で確認
+- 07-combinatorics/02-graph-theory/03-planarity/04-duality.html ― 2026-12-24 ― 問題なし（Diestel 第5版 定理 4.6.3 を原典で確認）
+- 07-combinatorics/02-graph-theory/03-planarity/05-exercises.html ― 2026-12-24 ― 問題なし
+- 07-combinatorics/02-graph-theory/04-coloring/01-vertex-coloring.html ― 2026-12-24 ― 問題なし（Diestel 第5版 定理 5.1.3 を原典で確認）
+- 07-combinatorics/02-graph-theory/04-coloring/02-edge-list-coloring.html ― 2026-12-24 ― 問題なし（Diestel 第5版 定理 5.4.2 を原典で確認）
+- 07-combinatorics/02-graph-theory/04-coloring/03-perfect-graphs.html ― 2026-12-24 ― 問題なし
+- 07-combinatorics/02-graph-theory/04-coloring/04-flows-coloring.html ― 2026-12-24 ― 問題なし（Diestel 第5版 定理 6.5.3・6.6.1・3 フロー予想の形を原典で確認）
+- 07-combinatorics/02-graph-theory/04-coloring/05-four-colour.html ― 2026-12-24 ― 修正 1 件：アッペル–ハーケンの配置数の典拠の誤り（Bondy–Murty §15.2 が『1936 個』とするのは誤り。原典は 487 の放電規則で 1400 個超）を直し、本文の『千数百から二千個ほど』を『千数百個』に
+- 07-combinatorics/02-graph-theory/04-coloring/06-exercises.html ― 2026-12-24 ― 問題なし
+- 07-combinatorics/05-algebraic-combinatorics/01-spectral/02-laplacian-matrix-tree.html ― 2026-12-24 ― 修正 2 件：代数的連結度の同値に n≥2 を明記、例 2 の「2 と一致」を「2 の公式から…1 と一致」に
+- 07-combinatorics/05-algebraic-combinatorics/01-spectral/03-exercises.html ― 2026-12-24 ― 問題なし
+- 07-combinatorics/05-algebraic-combinatorics/02-tableaux/01-young-tableaux.html ― 2026-12-24 ― 問題なし
+- 07-combinatorics/05-algebraic-combinatorics/02-tableaux/02-hook-length.html ― 2026-12-24 ― 修正 2 件：タール 1952 の内容を正確に（積の形の公式、頁 81–88 を zbMATH で確認）、Stanley EC2 の書き方を他ページと統一し番号未確認の注記
+- 07-combinatorics/05-algebraic-combinatorics/02-tableaux/03-exercises.html ― 2026-12-24 ― 修正 1 件：選択公理の欄の理由が他ページの写し（グラフ・行列）だったのを盤と置換に
+- 07-combinatorics/06-discrete-geometry/01-convex-sets/01-convex-sets.html ― 2026-12-24 ― 修正 1 件：問題（平面の線分のヘリー）に「3 本以上」の仮定を補う（2 本では空虚に成り立ち反例あり）
+- 07-combinatorics/06-discrete-geometry/01-convex-sets/02-faces-polarity.html ― 2026-12-24 ― 修正 2 件：支持超平面の証明で L の基底の添字 d（空間の次元と衝突）を m に、補足の分離定理の「一方が相対的内部をもつなど」（空でない凸集合は常に相対的内部をもつので無意味）を正確な形に直し典拠を付記
+- 07-combinatorics/06-discrete-geometry/01-convex-sets/03-exercises.html ― 2026-12-24 ― 問題なし
+- 07-combinatorics/06-discrete-geometry/02-polytopes/01-polytopes-polyhedra.html ― 2026-12-24 ― 修正 1 件：hypcheck「閉半空間は端点をもたない」は d=1 で偽なので d≥2 を明記し d=1 の場合を補足
+- 07-combinatorics/06-discrete-geometry/02-polytopes/02-simple-cyclic.html ― 2026-12-24 ― 修正 1 件：略記「Brøndsted」の書誌を記法の欄に補った（Cor. 11.3, Thm 12.19, Cor. 14.5, Thm 15.6・演習 15.2、Bondy–Murty 演習 10.4.3 の Steinitz の注は原典で照合済み）
+- 07-combinatorics/06-discrete-geometry/02-polytopes/03-exercises.html ― 2026-12-24 ― 問題なし
+- 07-combinatorics/06-discrete-geometry/03-face-numbers/01-euler-dehn-sommerville.html ― 2026-12-24 ― 修正 2 件：略記「Brøndsted」の書誌を記法の欄に補い、アフィン包の主張の引用を Thm 16.2 と Cor. 16.3 に（Thm 17.3 も原典で照合済み）
+- 07-combinatorics/06-discrete-geometry/03-face-numbers/02-upper-lower-bound.html ― 2026-12-24 ― 修正 1 件：略記「Brøndsted」が書誌より先に出るので記法の欄に書誌を補った（McMullen 1970, Barnette 1971/1973, Billera–Lee 1980/1981, Stanley 1975/1980, Adiprasito arXiv を zbMATH で、Brøndsted Thm 19.1・Cor. 19.6・Thm 20.1・§18 の注意・演習 12.4 を原典で照合、数値例はすべて再計算）
+- 07-combinatorics/06-discrete-geometry/03-face-numbers/03-exercises.html ― 2026-12-24 ― 問題なし
