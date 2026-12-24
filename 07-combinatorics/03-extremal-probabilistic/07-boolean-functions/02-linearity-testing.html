@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>線形性テスト | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="07-combinatorics/03-extremal-probabilistic/07-boolean-functions/02-linearity-testing.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 線形性テスト {#comb:page-bf-blr keywords="Blum-Luby-Rubinfeld linearity test, property testing, distance between Boolean functions, epsilon-close to a character, acceptance probability equals 1/2 + 1/2 sum of cubes of Fourier coefficients, local correction (self-correction), Hadamard code, Bellare-Coppersmith-Hastad-Kiwi-Sudan Fourier analysis"}
+
+関数 $f\colon\{-1,1\}^{n}\to\{-1,1\}$ が群の準同型、すなわち \ref{comb:bf-characters-homomorphism} によりあるウォルシュ関数 $\chi_{S}$ であるかどうかを、$2^{n}$ 個の値をすべて調べずに、ごく少数の値だけを見て判定したい。ブルム、ルビー、ルビンフェルドの**線形性テスト**は、ランダムな二点 $x,y$ をとって $f(xy)=f(x)f(y)$ かどうかを一回確かめるだけのテストである。このページでは、テストに通る確率がフーリエ–ウォルシュ係数の三乗の和で正確に書けることを示し、そこから「高い確率で通るなら、ある $\chi_{S}$ にほとんど一致する」ことを完全に証明する。証明は \ref{comb:bf-fourier-expansion} と \ref{comb:bf-parseval} だけを使う。
+
+## 記法と定義の確認 {#comb:sec-bfl-notation}
+
+::: notation
+- 記号は \ref{comb:page-bf-fourier} のとおり。$\mathcal{F}_{n}$ は $\{-1,1\}^{n}$ 上の実数値関数の全体、$xy$ は座標ごとの積、$\chi_{S}$ はウォルシュ関数（\ref{comb:bf-character}）、$\hat{f}(S)$ はフーリエ–ウォルシュ係数（\ref{comb:bf-fourier-coefficient}）である。
+- 「$x,y$ を独立に一様にとる」とは、$(x,y)$ を $\{-1,1\}^{n}\times\{-1,1\}^{n}$ 上の一様分布に従ってとることをいう。このとき $x$ と $y$ はそれぞれ一様分布に従い、$\mathbb{E}_{x,y}[g(x)h(y)]=\mathbb{E}_{x}[g(x)]\,\mathbb{E}_{y}[h(y)]$ が成り立つ。
+- 体系は $\ZF$。**選択公理**：使わない。
+:::
+
+## 距離と線形性 {#comb:sec-bfl-distance}
+
+::: definition ブール関数の距離 {#comb:bf-distance keywords="relative Hamming distance dist(f,g) = Pr[f(x) != g(x)], epsilon-close, epsilon-far, linear Boolean function = group homomorphism = character" index="ブール関数の距離|ぶーるかんすうのきょり, ε 近い（ブール関数）|いぷしろんちかいぶーるかんすう, 線形なブール関数|せんけいなぶーるかんすう"}
+ブール関数 $f,g$ の距離を $\operatorname{dist}(f,g)\defeq\Pr_{x}[f(x)\ne g(x)]$ と定める。$0\le\varepsilon\le1$ について $\operatorname{dist}(f,g)\le\varepsilon$ のとき、$f$ は $g$ に **$\varepsilon$ 近い**という。ブール関数 $f$ が線形であるとは、すべての $x,y$ で $f(xy)=f(x)f(y)$ が成り立つことをいう。
+:::
+
+::: intuition
+距離は、二つの規則が食い違う入力の割合である。線形な関数は、$\{0,1\}$ の記法に直すと「いくつかの座標の和を $2$ で割った余り」であり、\ref{comb:bf-characters-homomorphism} により $\chi_{S}$ の形のものにかぎる。
+:::
+
+\ref{comb:bf-parseval.5} から、ブール関数 $f$ について
+$$
+\operatorname{dist}(f,\chi_{S})=\frac{1}{2}\bigl(1-\hat{f}(S)\bigr)
+$$
+である。したがって、$f$ に最も近い線形関数は、フーリエ–ウォルシュ係数が最大の $S$ についての $\chi_{S}$ である。
+
+::: definition 線形性テスト {#comb:bf-blr-test keywords="BLR test: pick x, y independently and uniformly, query f(x), f(y), f(xy), accept iff f(xy) = f(x) f(y); three queries" index="線形性テスト|せんけいせいてすと, BLR テスト|びーえるあーるてすと"}
+ブール関数 $f$ に対する**線形性テスト**（BLR テスト）とは、次の手順である：$x,y\in\{-1,1\}^{n}$ を独立に一様にとり、三つの値 $f(x)$, $f(y)$, $f(xy)$ を調べ、$f(xy)=f(x)f(y)$ なら受理し、そうでなければ棄却する。
+:::
+
+::: intuition
+準同型の条件「すべての $x,y$ で $f(xy)=f(x)f(y)$」を、ランダムに選んだ一組の $x,y$ だけで確かめる。線形な関数は必ず受理される。問題は、ほとんど受理される関数が本当に線形に近いかどうかである。
+:::
+
+まず、易しい向きを確かめておく。
+
+::: proposition 線形に近い関数はよく受理される {#comb:bf-blr-completeness keywords="if f is epsilon-close to a character chi_S then the BLR test rejects with probability at most 3 epsilon; linear functions are always accepted" index="線形性テストの完全性|せんけいせいてすとのかんぜんせい"}
+ブール関数 $f$ がある $\chi_{S}$ に $\varepsilon$ 近いならば、線形性テストが $f$ を棄却する確率は $3\varepsilon$ 以下である。とくに線形な関数は確率 $1$ で受理される。
+:::
+
+::: proof
+$x,y$ が独立に一様なら、$xy$ も一様分布に従う（$y$ を固定すると $x\mapsto xy$ は全単射なので、各 $z$ について $\Pr[xy=z]=\mathbb{E}_{y}\Pr_{x}[x=zy]=2^{-n}$）。$f(x)=\chi_{S}(x)$, $f(y)=\chi_{S}(y)$, $f(xy)=\chi_{S}(xy)$ の三つがすべて成り立てば、\ref{comb:bf-character-basic.2} から $f(xy)=\chi_{S}(x)\chi_{S}(y)=f(x)f(y)$ となって受理される。三つのそれぞれが破れる確率は、$x$, $y$, $xy$ が一様なので $\operatorname{dist}(f,\chi_{S})\le\varepsilon$ であり、和の上界から棄却の確率は $3\varepsilon$ 以下である。線形な関数は \ref{comb:bf-characters-homomorphism} からある $\chi_{S}$ に一致するので、$\varepsilon=0$ の場合にあたる。
+:::
+
+## ブルム–ルビー–ルビンフェルドの定理 {#comb:sec-bfl-theorem}
+
+::: theorem ブルム–ルビー–ルビンフェルドの線形性テスト {#comb:bf-blr keywords="Blum-Luby-Rubinfeld theorem: Pr[BLR accepts f] = 1/2 + 1/2 sum_S hat f(S)^3; if f passes with probability at least 1 - epsilon then f is epsilon-close to some character chi_S; Fourier proof of Bellare-Coppersmith-Hastad-Kiwi-Sudan" index="ブルム–ルビー–ルビンフェルドの定理|ぶるむるびーるびんふぇるどのていり, 線形性テストの健全性|せんけいせいてすとのけんぜんせい" refname="ブルム–ルビー–ルビンフェルドの線形性テスト"}
+$f$ をブール関数とする。
+
+1. 線形性テストが $f$ を受理する確率は次の値に等しい。
+
+$$
+\frac{1}{2}+\frac{1}{2}\sum_{S\subseteq[n]}\hat{f}(S)^{3}.
+$$
+
+2. $0\le\varepsilon\le1$ とし、線形性テストが $f$ を確率 $1-\varepsilon$ 以上で受理するならば、$f$ はある $\chi_{S}$ に $\varepsilon$ 近い。
+:::
+
+::: intuition
+テストに通る確率は、係数の三乗の和という一つの数で決まる。係数の二乗の和は $1$ なので、三乗の和が $1$ に近いのは、ある一つの係数が $1$ に近いとき、すなわち $f$ がある線形関数とほとんど同じ答えを出すときにかぎる。
+:::
+
+::: proof
+**Step 1（受理を式で書く）.** 【主張：受理の確率は $\frac{1}{2}+\frac{1}{2}\mathbb{E}_{x,y}[f(x)f(y)f(xy)]$】$f(x)f(y)f(xy)\in\{\pm1\}$ は、$f(xy)=f(x)f(y)$ のとき $f(xy)^{2}=1$、そうでないとき $-1$ である。よって受理の指示関数は $\frac{1}{2}+\frac{1}{2}f(x)f(y)f(xy)$ であり、その期待値をとればよい。
+
+**Step 2（三重の積の展開）.** 【主張：$\mathbb{E}_{x,y}[f(x)f(y)f(xy)]=\sum_{S}\hat{f}(S)^{3}$】三つの $f$ を \ref{comb:bf-fourier-expansion.1} で展開し、\ref{comb:bf-character-basic.2} で $\chi_{U}(xy)=\chi_{U}(x)\chi_{U}(y)$ と分けると、
+$$
+\mathbb{E}_{x,y}[f(x)f(y)f(xy)]=\sum_{S,T,U}\hat{f}(S)\hat{f}(T)\hat{f}(U)\,\mathbb{E}_{x}[\chi_{S}(x)\chi_{U}(x)]\,\mathbb{E}_{y}[\chi_{T}(y)\chi_{U}(y)]
+$$
+となる（$x,y$ が独立なので期待値が積に分かれる）。\ref{comb:bf-character-basic.4} から、右辺の項は $S=U$ かつ $T=U$ のときだけ残り、その値は $\hat{f}(U)^{3}$ である。Step 1 と合わせて 1 を得る。
+
+**Step 3（三乗の和の上界）.** 【主張：$\sum_{S}\hat{f}(S)^{3}\le\max_{S}\hat{f}(S)$】$M\defeq\max_{S}\hat{f}(S)$ とおく。$\hat{f}(S)^{3}=\hat{f}(S)\cdot\hat{f}(S)^{2}\le M\hat{f}(S)^{2}$ がすべての $S$ で成り立つ（$\hat{f}(S)^{2}\ge0$）。和をとると、\ref{comb:bf-parseval.3} から $\sum_{S}\hat{f}(S)^{3}\le M\sum_{S}\hat{f}(S)^{2}=M$ である。
+
+**Step 4（2 の結論）.** 【主張：$\hat{f}(S_{0})=M$ となる $S_{0}$ について $\operatorname{dist}(f,\chi_{S_{0}})\le\varepsilon$】仮定と 1 から $\frac{1}{2}+\frac{1}{2}\sum_{S}\hat{f}(S)^{3}\ge1-\varepsilon$ なので、$\sum_{S}\hat{f}(S)^{3}\ge1-2\varepsilon$ である。Step 3 から $M\ge1-2\varepsilon$ となり、\ref{comb:bf-parseval.5} から $\operatorname{dist}(f,\chi_{S_{0}})=\frac{1}{2}(1-M)\le\varepsilon$ である。
+
+::: hypcheck
+- **$x$ と $y$ の独立性と一様性**：Step 2 で期待値を積に分け、直交性 \ref{comb:bf-character-basic.4} を使うところで使った。$y=x$ と選ぶと $f(xx)=f(\mathbf{1})$ と $f(x)^{2}=1$ を比べるだけになり、$f(\mathbf{1})=1$ をみたすすべての関数を受理してしまう。
+- **値が $\pm1$ であること**：Step 1 で受理の指示関数を積で書くこと、Step 3 で $\sum_{S}\hat{f}(S)^{2}=1$ を使うことに用いた。
+- **群の構造**：Step 2 で $\chi_{U}(xy)=\chi_{U}(x)\chi_{U}(y)$ を使った。同じ証明は任意の有限可換群の上の $\{\pm1\}$ 値（または単位円周への）関数について、指標を使って書き直せる。
+- **公理**：選択公理は使わない。
+:::
+:::
+
+::: example
+三人の多数決 $f=\mathrm{Maj}_{3}$ では、係数は $\frac{1}{2},\frac{1}{2},\frac{1}{2},-\frac{1}{2}$（\ref{comb:page-bf-fourier} の例）なので、三乗の和は $\frac{3}{8}-\frac{1}{8}=\frac{1}{4}$ であり、受理の確率は $\frac{5}{8}$ である。最も近い線形関数は $x_{1}$, $x_{2}$, $x_{3}$ のどれかで、距離は $\frac{1}{2}(1-\frac{1}{2})=\frac{1}{4}$ であり、\ref{comb:bf-blr.2} の $\varepsilon=\frac{3}{8}$ 以下になっている。定数関数 $f=-1$ では、$f(x)f(y)=1\ne-1=f(xy)$ なので必ず棄却され、確かに三乗の和は $(-1)^{3}=-1$ である。
+:::
+
+::: corollary 受理の確率が 1 の関数 {#comb:bf-blr-exact keywords="a Boolean function passes the BLR test with probability 1 if and only if it is a character" index="線形性テストに必ず通る関数|せんけいせいてすとにかならずとおるかんすう"}
+ブール関数 $f$ が線形性テストに確率 $1$ で受理されることと、$f$ がある $\chi_{S}$ に一致することは同値である。
+:::
+
+::: proof
+確率 $1$ で受理されるなら、\ref{comb:bf-blr.2} を $\varepsilon=0$ で使うと、ある $S$ で $\operatorname{dist}(f,\chi_{S})=0$、すなわち $f=\chi_{S}$ である。逆は \ref{comb:bf-blr-completeness} である。
+:::
+
+この系そのものは、すべての $x,y$ で $f(xy)=f(x)f(y)$ が成り立つことと同値で、\ref{comb:bf-characters-homomorphism} からも直接わかる。定理の内容は、この性質が「確率 $1$」から「確率 $1-\varepsilon$」へ量的に頑健に延びることである。
+
+## 局所的な訂正 {#comb:sec-bfl-correction}
+
+線形な関数に近い $f$ が与えられたとき、近い線形関数 $\chi_{S}$ の値を、$f$ の値を二回調べるだけで、どの点でも高い確率で正しく求められる。
+
+::: proposition 局所的な訂正 {#comb:bf-local-correction keywords="local correction (self-correction) of the Hadamard code: if f is epsilon-close to chi_S then for every x, Pr_y[f(y) f(xy) = chi_S(x)] >= 1 - 2 epsilon" index="局所的な訂正|きょくしょてきなていせい, 自己訂正|じこていせい"}
+ブール関数 $f$ が $\chi_{S}$ に $\varepsilon$ 近いとする。このとき、すべての $x\in\{-1,1\}^{n}$ について、$y$ を一様にとると
+$$
+\Pr_{y}\bigl[f(y)f(xy)=\chi_{S}(x)\bigr]\ge1-2\varepsilon
+$$
+が成り立つ。
+:::
+
+::: proof
+$x$ を固定する。$y$ が一様なら $xy$ も一様である（$y\mapsto xy$ は全単射）。よって $\Pr_{y}[f(y)\ne\chi_{S}(y)]\le\varepsilon$ かつ $\Pr_{y}[f(xy)\ne\chi_{S}(xy)]\le\varepsilon$ である。両方とも一致すれば、\ref{comb:bf-character-basic.2} と $y^{2}=\mathbf{1}$ から $f(y)f(xy)=\chi_{S}(y)\chi_{S}(x)\chi_{S}(y)=\chi_{S}(x)$ となる。和の上界から、そうならない確率は $2\varepsilon$ 以下である。
+:::
+
+::: intuition
+$f$ が $\chi_{S}$ とほとんど同じなら、$x$ での値を知りたいときに $f(x)$ を直接読む（$x$ が運悪く食い違う点かもしれない）代わりに、ランダムな $y$ を使って $f(y)f(xy)$ を読めばよい。$y$ も $xy$ も「ランダムな点」なので、どちらかが食い違う点に当たる確率は小さい。
+:::
+
+符号理論の言葉では、$S\subseteq[n]$ に長さ $2^{n}$ の語 $(\chi_{S}(x))_{x}$ を対応させる符号を**アダマール符号**という。\ref{comb:bf-blr} は、この符号が三か所を読むだけで「符号語に近いか」を検査できること（局所検査可能性）を、\ref{comb:bf-local-correction} は二か所を読むだけで一つの文字を復元できること（局所復号可能性）を述べている。
+
+## 歴史 {#comb:sec-bfl-history}
+
+線形性テストは、M. Blum, M. Luby, R. Rubinfeld, "Self-testing/correcting with applications to numerical problems"（J. Comput. System Sci. 47 (1993), 549–595。会議版は STOC 1990）で導入された（書誌を出版社の DOI と書誌データベースで確認、2026-12-24）。そこでの解析はフーリエ解析を使わない組合せ的なものである。受理の確率を係数の三乗の和で書く \ref{comb:bf-blr.1} の解析は、M. Bellare, D. Coppersmith, J. Håstad, M. Kiwi, M. Sudan, "Linearity testing in characteristic two"（IEEE Trans. Inform. Theory 42 (1996), 1781–1795）によるものとして知られている（書誌を書誌データベースで確認、2026-12-24。本文は確かめていない）。このページの証明の流れは R. O'Donnell, *Analysis of Boolean Functions*（Cambridge University Press, 2014）での線形性テストの扱い（同じ著者の 2012 年の講義を L.-Y. Tan が記録した arXiv:1205.0314 の第 1 講で確認、2026-12-24）に沿ったもので、書誌は出版社の目録で確かめた（2026-12-24。章番号は確かめていない）。
+
+## 問題 {#comb:sec-bfl-problems}
+
+::: problem {#comb:prob-bfl-min}
+$n=2$ とし、$f=\min(x_{1},x_{2})$ について、線形性テストが受理する確率を \ref{comb:bf-blr.1} で計算し、$16$ 通りの $(x,y)$ を直接数えた結果と一致することを確かめよ。
+:::
+
+::: solution
+展開 $\min(x_{1},x_{2})=-\frac{1}{2}+\frac{1}{2}x_{1}+\frac{1}{2}x_{2}+\frac{1}{2}x_{1}x_{2}$ から、三乗の和は $-\frac{1}{8}+\frac{3}{8}=\frac{1}{4}$ で、受理の確率は $\frac{5}{8}$ である。直接数える。$f(x)=1$ となるのは $x=\mathbf{1}$ のときだけである。(i) $x=y=\mathbf{1}$ の $1$ 通りでは $f(xy)=f(\mathbf{1})=1=f(x)f(y)$ で受理。(ii) $x,y$ の一方だけが $\mathbf{1}$ の $6$ 通りでは、$xy$ は他方に等しく $\mathbf{1}$ でないので $f(xy)=-1$、$f(x)f(y)=1\cdot(-1)=-1$ で受理。(iii) どちらも $\mathbf{1}$ でない $9$ 通りでは $f(x)f(y)=1$ なので、$xy=\mathbf{1}$、すなわち $x=y$ の $3$ 通りだけが受理される。合計 $1+6+3=10$ 通りで、$10/16=5/8$ である。
+:::
+
+::: problem {#comb:prob-bfl-far}
+$n\ge1$ とし、ブール関数 $f$ がどの $\chi_{S}$ からも距離 $\frac{1}{4}$ 以上離れているとする。線形性テストが $f$ を棄却する確率は $\frac{1}{4}$ 以上であることを示せ。
+:::
+
+::: solution
+\ref{comb:bf-blr.2} の対偶を使う。棄却の確率を $\varepsilon$ とすると受理の確率は $1-\varepsilon$ なので、$f$ はある $\chi_{S}$ に $\varepsilon$ 近い。仮定からその距離は $\frac{1}{4}$ 以上なので $\varepsilon\ge\frac{1}{4}$ である。
+:::
+
+このページの内容を使う演習は \see{comb:sec-xbf-blr} にある。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{comb:bf-blr} の証明は $\{-1,1\}^{n}$ の群構造と指標の直交性だけを使い、任意の有限可換群 $G$ の上の、単位円周に値をとる関数について、$f(x)f(y)\overline{f(x+y)}$ の平均を指標で展開すれば同じ形の結果が得られる。\ref{comb:bf-blr-completeness} の評価 $3\varepsilon$ と \ref{comb:bf-blr.2} の評価は、定数倍の違いを除いて一致しており、テストの棄却の確率は線形関数からの距離と同じ程度の大きさである。
+
+**変形と一般化.** 三点 $x,y,xy$ の代わりに、$xy$ に少し雑音を入れた点を読むテストは、関数が独裁関数に近いかを調べるテストになり、確率的に検査可能な証明（PCP）の理論で近似の困難さを示すのに使われる。そこでは次のページ以降の雑音安定性（\see{comb:page-bf-noise}）が中心になる。
+
+**高い視点から.** テストに通る確率が係数の三乗の和になるのは、テストが「$f$ を自分自身と二回畳み込んだもの」（\ref{comb:bf-convolution}）の $\mathbf{1}$ での値を一回のサンプルで推定しているからである。比喩で言えば、鐘を一回たたいて音色を聞くようなもので、純音（一つの $\chi_{S}$）に近い鐘はたたくたびに同じ音で答え、多くの音が混ざった鐘は、たたくたびに答えが揺らぐ。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

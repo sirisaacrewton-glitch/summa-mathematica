@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ブレニエの定理 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="04-analysis/11-calculus-of-variations/05-optimal-transport/05-brenier.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ブレニエの定理 {#var:page-ot-brenier keywords="Brenier's theorem: for probability measures on R^n with finite second moments and mu absolutely continuous, the optimal transport plan for the quadratic cost is unique and induced by the gradient of a convex function, which is the unique optimal Monge map and the unique gradient of a convex function pushing mu to nu; differentiability almost everywhere of convex functions (one-sided partial derivatives, countably many kinks on lines, partial derivatives imply differentiability for convex functions), boundaries of convex sets are Lebesgue null, c-concave functions for the quadratic cost and convex functions, linear maps and rotations as examples, polar factorization and the Monge-Ampere equation"}
+
+2 乗の距離 $\abs{x-y}^{2}$ を費用とする $\R^{n}$ の最適輸送では、出発の分布がルベーグ測度について絶対連続なら、最適輸送計画はただ一つで、しかも写像——**凸関数の勾配**——で与えられる。これが**ブレニエの定理**である。ブレニエは 1991 年の論文「Polar factorization and monotone rearrangement of vector-valued functions」（*Communications on Pure and Applied Mathematics* 第 44 巻 4 号、375–417 ページ。書誌と要旨を確かめた範囲。2026-12-24 確認）で、ベクトル値関数の「極分解」を最適輸送の問題として示した。モンジュ問題（\ref{var:ot-monge-problem}）は一般には解をもたないが（\ref{var:ot-monge-not-attained}）、この場合には解をもち、カントロヴィチ問題の解と一致する。
+
+証明は、前のページの最適性の特徴づけ（\ref{var:ot-optimality-characterization}）で最適輸送計画が c-凹関数の c-上微分に集中することを使い、2 乗の費用では c-凹関数が凸関数に対応することと、凸関数がほとんど至る所微分可能であることを組み合わせる。後者はラデマッハーの定理（リプシッツ関数はほとんど至る所微分可能）の特別な場合だが、このサイトではラデマッハーの定理を証明していないので、凸関数の場合をここで直接証明する。
+
+## 記法と定義の確認 {#var:sec-otbr-notation}
+
+::: notation
+- $\lambda$ は $\R^{n}$ のルベーグ測度（\ref{meas:lebesgue-measure}）、$\abs{\cdot}$ はユークリッドノルム、$\langle\cdot,\cdot\rangle$ は内積、$e_{1},\dots,e_{n}$ は標準基底とする。$\mu\in\mathcal{P}(\R^{n})$ が**絶対連続**であるとは、$\lambda(A)=0$ となるすべてのボレル集合 $A$ で $\mu(A)=0$ となることをいう。$\mathcal{P}_{2}(\R^{n})$ は $\int\abs{x}^{2}\,d\mu<\infty$ となる $\mu\in\mathcal{P}(\R^{n})$ の全体とする。
+- 値 $+\infty$ を許す凸関数、実効定義域 $\operatorname{dom}f$、下半連続性は \ref{var:convex-function-extended}、\ref{var:lsc-equivalent} の通りとする。凸関数 $f\colon\R^{n}\to(-\infty,+\infty]$ と $f(x)<\infty$ となる $x$ について、すべての $z$ で $f(z)\ge f(x)+\langle y,z-x\rangle$ となる $y$ の全体を $\partial f(x)$ と書く。開凸集合の上の凸関数の連続性は \ref{opt:convex-locally-lipschitz}、劣微分と勾配の関係は \ref{opt:subdifferential-properties}、微分可能な凸関数の特徴づけは \ref{opt:convex-differentiable} の通りとする。集合 $C$ の内部を $\operatorname{int}C$、閉包を $\overline{C}$ と書く。
+- 線形写像による測度の変化は \ref{meas:lebesgue-linear}、カヴァリエリの原理は \ref{meas:lebesgue-product.2} の通りとする。
+- 最適輸送計画の存在は \tref{var:ot-existence}、最適性の特徴づけは \ref{var:ot-optimality-characterization}、c-上微分は \ref{var:ot-c-superdifferential}、2 乗の費用の循環単調性は \ref{var:ot-quadratic-cm} の通りとする。
+- 体系は $\ZFC$。**選択公理**：\ref{var:ot-convex-ae-differentiable} と \ref{var:ot-convex-boundary-null} は、ルベーグ測度とその積の性質（可算選択公理に依存する）のほかには選択公理を使わない（折れ目の可算性は有理数の固定した数え上げで示す）。\ref{var:ot-brenier} は最適輸送計画の存在を通じて可算選択公理を使う。
+:::
+
+## 凸関数の微分可能性 {#var:sec-otbr-differentiability}
+
+::: lemma 偏微分の存在から微分可能性へ {#var:ot-convex-partials keywords="a convex function on an open convex set in R^n which has all partial derivatives at a point is (Frechet) differentiable there" index="凸関数の偏微分と微分可能性|とつかんすうのへんびぶんとびぶんかのうせい"}
+$\Omega\subseteq\R^{n}$ を開凸集合、$f\colon\Omega\to\R$ を凸とし、$x\in\Omega$ ですべての偏微分係数 $\partial_{i}f(x)$ が存在するとする。このとき $f$ は $x$ で微分可能で、$\nabla f(x)=(\partial_{1}f(x),\dots,\partial_{n}f(x))$ である。
+:::
+
+::: proof
+$p\defeq(\partial_{i}f(x))_{i}$ とし、$x+[-r,r]^{n}\subseteq\Omega$ となる $r>0$ をとる。$\abs{h}_{\infty}\le r$ について $g(h)\defeq f(x+h)-f(x)-\langle p,h\rangle$ とおくと、$g$ は凸で $g(0)=0$ であり、$\varepsilon_{i}(s)\defeq\abs{g(se_{i})}/\abs{s}$（$0<\abs{s}\le r$）、$\varepsilon_{i}(0)\defeq0$ とおくと、偏微分係数の定義から $s\to0$ で $\varepsilon_{i}(s)\to0$ である。
+
+**Step 1（上からの評価）.** 【主張：$\abs{h}_{\infty}\le r/n$ なら $g(h)\le\abs{h}\sum_{i}\varepsilon_{i}(nh_{i})$ である。】 $h=\sum_{i}\frac1n(nh_{i}e_{i})$ は立方体 $[-r,r]^{n}$ の点 $nh_{i}e_{i}$ の凸結合なので、凸性から $g(h)\le\frac1n\sum_{i}g(nh_{i}e_{i})\le\frac1n\sum_{i}n\abs{h_{i}}\varepsilon_{i}(nh_{i})$ であり、$\abs{h_{i}}\le\abs{h}$ から主張を得る。
+
+**Step 2（下からの評価と結論）.** 【主張：$\abs{g(h)}/\abs{h}\to0$（$h\to0$）である。】 凸性から $0=g(0)\le\frac12(g(h)+g(-h))$ なので $g(h)\ge-g(-h)$ であり、Step 1 を $-h$ に使うと $g(h)\ge-\abs{h}\sum_{i}\varepsilon_{i}(-nh_{i})$ である。ゆえに $\abs{g(h)}/\abs{h}\le\sum_{i}\max(\varepsilon_{i}(nh_{i}),\varepsilon_{i}(-nh_{i}))$ で、右辺は $h\to0$ で $0$ に収束する。これは $f$ が $x$ で微分可能で微分が $p$ であることを意味する。
+:::
+
+::: theorem 凸関数のほとんど至る所の微分可能性 {#var:ot-convex-ae-differentiable keywords="a convex function f: R^n -> (-infinity, +infinity] with nonempty interior of its domain is differentiable at Lebesgue almost every point of int dom f; the set D of differentiability points is Borel, grad f is Borel on D, and the subdifferential at points of D is the singleton {grad f(x)}; special case of Rademacher's theorem proved via one-sided partial derivatives and Cavalieri's principle" index="凸関数の微分可能性|とつかんすうのびぶんかのうせい, ほとんど至る所微分可能（凸関数）|ほとんどいたるところびぶんかのうとつかんすう" refname="凸関数のほとんど至る所の微分可能性"}
+$f\colon\R^{n}\to(-\infty,+\infty]$ を凸とし、$\Omega\defeq\operatorname{int}\operatorname{dom}f\ne\varnothing$ とする。$f$ が微分可能な $\Omega$ の点の全体を $D$ とする。
+1. $D$ はボレル集合で、$\lambda(\Omega\setminus D)=0$ である。
+2. $D$ の上で $x\mapsto\nabla f(x)$ はボレル可測である。
+3. $x\in D$ で $y\in\partial f(x)$ なら $y=\nabla f(x)$ である。
+:::
+
+::: intuition
+凸関数のグラフには「折れ目」がありうるが、折れ目は空間の中で体積をもたない薄い部分にしか現れない。ほとんどすべての点で、凸関数には接平面がただ一つある。
+:::
+
+::: proof
+$\Omega$ は開凸集合で、$f$ は $\Omega$ の上で実数値の凸関数なので連続である（\ref{opt:convex-locally-lipschitz}）。
+
+**Step 1（片側偏微分）.** 【主張：$x\in\Omega$ と $i$ について、右偏微分 $\partial_{i}^{+}f(x)\defeq\lim_{s\downarrow0}(f(x+se_{i})-f(x))/s$ と左偏微分 $\partial_{i}^{-}f(x)\defeq\lim_{s\downarrow0}(f(x)-f(x-se_{i}))/s$ は実数として存在し、$\partial_{i}^{-}f(x)\le\partial_{i}^{+}f(x)$ である。さらに $x+te_{i}\in\Omega$（$t>0$）なら $\partial_{i}^{+}f(x)\le\partial_{i}^{-}f(x+te_{i})$ である。】 $h(t)\defeq f(x+te_{i})$ は、$0$ を含む開区間 $J$ の上の凸関数である。凸性から、$J$ の点 $t_{1}<t_{2}<t_{3}$ について
+$$
+\frac{h(t_{2})-h(t_{1})}{t_{2}-t_{1}}\le\frac{h(t_{3})-h(t_{1})}{t_{3}-t_{1}}\le\frac{h(t_{3})-h(t_{2})}{t_{3}-t_{2}}
+$$
+である（$t_{2}=\frac{t_{3}-t_{2}}{t_{3}-t_{1}}t_{1}+\frac{t_{2}-t_{1}}{t_{3}-t_{1}}t_{3}$ に凸性を使って整理する）。ゆえに差分商 $(h(s)-h(0))/s$ は $s$ について非減少で、$s>0$ では $s<0$ の値で下から押さえられる。単調で有界な極限として片側微分係数 $h'_{\pm}(0)$ が存在し、$h'_{-}(0)\le h'_{+}(0)$ である。$0<s<t$（$t\in J$）について、3 点 $0<s<t$ と $0<t-s<t$ に上の不等式を使うと $(h(s)-h(0))/s\le(h(t)-h(0))/t\le(h(t)-h(t-s))/s$ であり、$s\downarrow0$ として $h'_{+}(0)\le(h(t)-h(0))/t\le h'_{-}(t)$ を得る。
+
+**Step 2（ボレル可測性）.** 【主張：$\partial_{i}^{\pm}f$ は $\Omega$ 上のボレル関数である。】 $k\ge1$ について、$x+e_{i}/k\in\Omega$ なら $g_{k}(x)\defeq k\bigl(f(x+e_{i}/k)-f(x)\bigr)$、そうでなければ $g_{k}(x)\defeq+\infty$ とおく。$\{x\in\Omega:x+e_{i}/k\in\Omega\}$ は開集合で、その上で $g_{k}$ は連続なので、$g_{k}$ は $\Omega$ 上のボレル関数である。Step 1 から差分商は $s\downarrow0$ で単調に減少するので、$\partial_{i}^{+}f=\inf_{k}g_{k}$ であり、ボレル可測である。$\partial_{i}^{-}f$ も同様に、下からの差分商の上限として表される。
+
+**Step 3（各直線の上の折れ目は可算）.** 【主張：$E_{i}\defeq\{x\in\Omega:\partial_{i}^{-}f(x)<\partial_{i}^{+}f(x)\}$ はボレル集合で、$e_{i}$ に平行な各直線との交わりは可算集合である。】 ボレル性は Step 2 による。直線 $\{x+te_{i}\}$ の上で、$E_{i}$ に属する点 $t$ ごとに開区間 $I_{t}\defeq(h'_{-}(t),h'_{+}(t))$ が空でなく、Step 1 から $t<t'$ なら $h'_{+}(t)\le h'_{-}(t')$ なので、これらの区間は互いに交わらない。有理数の数え上げを固定し、$I_{t}$ に属する最初の有理数を対応させると単射になるので、交わりは可算である。
+
+**Step 4（測度 $0$）.** 【主張：$\lambda(E_{i})=0$ である。】 第 $i$ 座標を最後に移す座標の置換は行列式 $\pm1$ の線形写像なので、測度を保つ（\ref{meas:lebesgue-linear}）。置換した後の集合にカヴァリエリの原理（\ref{meas:lebesgue-product.2}、$m=n-1$）を使うと、$\lambda(E_{i})$ は、$e_{i}$ に平行な直線との交わりの 1 次元の測度の積分である。Step 3 から各交わりは可算で測度 $0$（\ref{meas:lebesgue-basic.3}）なので、$\lambda(E_{i})=0$ である。
+
+**Step 5（結論）.** 【主張：1〜3 が成り立つ。】 $x\in\Omega$ で $f$ が微分可能なら偏微分係数が存在するので $x\notin\bigcup_{i}E_{i}$ であり、逆に $x\in\Omega\setminus\bigcup_{i}E_{i}$ ならすべての偏微分係数が存在し、\ref{var:ot-convex-partials} から $f$ は $x$ で微分可能である。ゆえに $D=\Omega\setminus\bigcup_{i}E_{i}$ はボレル集合で、Step 4 から $\lambda(\Omega\setminus D)=0$ である。$D$ の上で $\nabla f=(\partial_{i}^{+}f)_{i}$ は Step 2 からボレル可測である。$x\in D$, $y\in\partial f(x)$ なら、$y$ は $\Omega$ 上の凸関数 $f|_{\Omega}$ の $x$ での劣勾配なので、\ref{opt:subdifferential-properties.2} から $y=\nabla f(x)$ である。
+
+::: hypcheck
+- **凸性**：Step 1 の差分商の単調性（片側微分の存在と折れ目の分離）と、\ref{var:ot-convex-partials} に使った。一般の連続関数では、偏微分が至る所存在しても微分可能とは限らない。
+- **$\Omega\ne\varnothing$**：$\Omega$ が空なら主張は空虚である。$\operatorname{dom}f$ が超平面に含まれるときは、その上の凸関数としてより低い次元で同じ議論ができる。
+- **公理**：Step 3 の単射は有理数の固定した数え上げで定めるので選択公理を使わない。ルベーグ測度とカヴァリエリの原理は可算選択公理に依存する。
+:::
+:::
+
+::: lemma 凸集合の境界の測度 {#var:ot-convex-boundary-null keywords="the boundary of a convex subset of R^n has Lebesgue measure zero: either the set lies in a hyperplane, or t times the closure (about an interior point) lies in the interior for t < 1" index="凸集合の境界|とつしゅうごうのきょうかい"}
+$C\subseteq\R^{n}$ を凸集合とすると、$\lambda(\overline{C}\setminus\operatorname{int}C)=0$ である。
+:::
+
+::: proof
+**Step 1（内部が空の場合）.** 【主張：$\operatorname{int}C=\varnothing$ なら $\overline{C}$ はある超平面に含まれ、$\lambda(\overline{C})=0$ である。】 $C\ne\varnothing$ としてよく、$x_{0}\in C$ をとる。$C-x_{0}$ が $\R^{n}$ を張るなら、$x_{1},\dots,x_{n}\in C$ で $x_{j}-x_{0}$ が線形独立なものがあり、アフィン写像 $A(t)\defeq x_{0}+\sum_{j}t_{j}(x_{j}-x_{0})$ は $\R^{n}$ の同相写像で、開集合 $\{t:t_{j}>0,\ \sum_{j}t_{j}<1\}$ を凸包 $\operatorname{conv}\{x_{0},\dots,x_{n}\}\subseteq C$ の中の開集合に写すので、$\operatorname{int}C\ne\varnothing$ となる。ゆえに $C-x_{0}$ はある超平面 $L$（$n-1$ 次元の部分空間）に含まれ、$\overline{C}\subseteq x_{0}+L$ である。$L$ は可逆な線形写像による $\{x_{n}=0\}$ の像で、$\{x_{n}=0\}$ はカヴァリエリの原理（最後の座標の切り口は 1 点か空）から測度 $0$ なので、\ref{meas:lebesgue-linear} と平行移動不変性から $\lambda(x_{0}+L)=0$ である。
+
+**Step 2（内部の点からの縮小）.** 【主張：$0\in\operatorname{int}C$ なら、$0<t<1$ について $t\overline{C}\subseteq\operatorname{int}C$ である。】 $B(0,r)\subseteq C$ とし、$z\in\overline{C}$ をとる。$z_{k}\in C$, $z_{k}\to z$ とする。$\abs{b}<r/2$ について $tz+(1-t)b=tz_{k}+(1-t)\bigl(b+\frac{t}{1-t}(z-z_{k})\bigr)$ で、$k$ が大きければ括弧の中は $B(0,r)\subseteq C$ に属するので、凸性から左辺は $C$ に属する。ゆえに $B(tz,(1-t)r/2)\subseteq C$ で、$tz\in\operatorname{int}C$ である。
+
+**Step 3（内部が空でない場合）.** 【主張：$\operatorname{int}C\ne\varnothing$ なら $\lambda(\overline{C}\setminus\operatorname{int}C)=0$ である。】 平行移動して $0\in\operatorname{int}C$ とする。$R>0$ について $K_{R}\defeq\overline{C}\cap\overline{B}(0,R)$ はコンパクトで、Step 2 から $0<t<1$ なら $tK_{R}\subseteq\operatorname{int}C\cap\overline{B}(0,R)\subseteq K_{R}$ である。ゆえに
+$$
+\lambda\bigl((\overline{C}\setminus\operatorname{int}C)\cap\overline{B}(0,R)\bigr)\le\lambda(K_{R}\setminus tK_{R})=(1-t^{n})\lambda(K_{R})
+$$
+である（\ref{meas:lebesgue-linear} から $\lambda(tK_{R})=t^{n}\lambda(K_{R})$、$\lambda(K_{R})<\infty$）。$t\uparrow1$ とすると左辺は $0$ で、$R\to\infty$ として主張を得る。
+:::
+
+## 2 乗の費用と凸関数 {#var:sec-otbr-quadratic}
+
+::: proposition 2 乗の費用の c-凹関数 {#var:ot-quadratic-c-concave keywords="for c(x,y) = |x - y|^2 / 2, if phi is c-concave then u(x) = |x|^2 / 2 - phi(x) is a lower semicontinuous convex function with values in (-infinity, +infinity], and (x,y) in the c-superdifferential of phi implies y in the subdifferential of u at x" index="2 乗の費用と凸関数|にじょうのひようととつかんすう"}
+$X=Y=\R^{n}$、$c(x,y)=\frac12\abs{x-y}^{2}$ とし、$\varphi$ を c-凹関数とする。
+1. $u(x)\defeq\frac12\abs{x}^{2}-\varphi(x)$（$\varphi(x)=-\infty$ なら $u(x)=+\infty$）は、$(-\infty,+\infty]$ に値をとる下半連続な凸関数である。
+2. $(x,y)\in\partial^{c}\varphi$ なら、$u(x)<\infty$ かつ $y\in\partial u(x)$ である。
+:::
+
+::: proof
+1. $\varphi=g^{\bar c}$ とすると、$\varphi(x)=\inf_{y}\bigl(\frac12\abs{x}^{2}-\langle x,y\rangle+\frac12\abs{y}^{2}-g(y)\bigr)$（$g(y)>-\infty$ の $y$ について）なので、
+$$
+u(x)=\sup_{y:\,g(y)>-\infty}\Bigl(\langle x,y\rangle-\frac12\abs{y}^{2}+g(y)\Bigr)
+$$
+である。右辺は空でない族のアフィン関数（連続）の上限なので、$(-\infty,+\infty]$ に値をとる凸関数で、劣位集合は閉集合の共通部分として閉であり、下半連続である。
+2. $(x,y)\in\partial^{c}\varphi$ なら $\varphi(x)$ は実数なので $u(x)<\infty$ である。$x'\in\R^{n}$ をとる。$\varphi(x')=-\infty$ なら $u(x')=+\infty$ で、劣勾配の不等式は自明である。そうでなければ、\ref{var:ot-c-transform-basic.1} から $\varphi(x')+\varphi^{c}(y)\le c(x',y)$、仮定から $\varphi(x)+\varphi^{c}(y)=c(x,y)$ なので、差をとって $\varphi(x')-\varphi(x)\le c(x',y)-c(x,y)=\frac12\abs{x'}^{2}-\frac12\abs{x}^{2}-\langle y,x'-x\rangle$ である。これを移項すると $u(x')\ge u(x)+\langle y,x'-x\rangle$ となる。
+:::
+
+## ブレニエの定理 {#var:sec-otbr-theorem}
+
+::: theorem ブレニエの定理 {#var:ot-brenier keywords="Brenier's theorem: if mu, nu in P_2(R^n) and mu is absolutely continuous, there is a convex function u, differentiable mu-a.e., with (grad u)_# mu = nu; (id x grad u)_# mu is the unique optimal plan for the cost |x - y|^2; grad u is the unique optimal Monge map; any gradient of a convex function pushing mu to nu equals grad u mu-a.e." index="ブレニエの定理|ぶれにえのていり, ブレニエ写像|ぶれにえしゃぞう, 最適輸送写像|さいてきゆそうしゃぞう" refname="ブレニエの定理"}
+$\mu,\nu\in\mathcal{P}_{2}(\R^{n})$ とし、$\mu$ は絶対連続とする。費用を $c(x,y)=\abs{x-y}^{2}$ とする。
+1. 下半連続な凸関数 $u\colon\R^{n}\to(-\infty,+\infty]$ で、$\mu(\operatorname{int}\operatorname{dom}u)=1$、$u$ が $\mu$-a.e. で微分可能、$(\nabla u)_{\#}\mu=\nu$ となるものがある（$\nabla u$ は微分可能な点の外で $0$ と定める）。
+2. $(\mathrm{id}\times\nabla u)_{\#}\mu$ はただ一つの最適輸送計画である。
+3. $\nabla u$ はモンジュ問題のただ一つ（$\mu$-a.e. の意味で）の解であり、$M_{c}(\mu,\nu)=C_{c}(\mu,\nu)$ である。
+4. 凸関数 $\tilde u\colon\R^{n}\to(-\infty,+\infty]$ が $\mu$-a.e. で微分可能で $(\nabla\tilde u)_{\#}\mu=\nu$ なら、$\mu$-a.e. で $\nabla\tilde u=\nabla u$ である。
+:::
+
+::: intuition
+ばらまかれた土（なめらかな分布）を別の形の山へ、移動距離の 2 乗の総和が最小になるように運ぶ方法はただ一つで、それは「ある凸関数の坂の向きと大きさ」で各粒子の行き先を決める運び方である。逆に、凸関数の勾配で運んでちょうど目標の形になれば、それが最適な運び方である。
+:::
+
+::: proof
+費用 $\abs{x-y}^{2}$ と $c_{0}(x,y)\defeq\frac12\abs{x-y}^{2}$ は定数倍の違いなので、最適輸送計画・最適な輸送写像は同じである。以下 $c_{0}$ で考える。$a(x)\defeq\abs{x}^{2}$, $b(y)\defeq\abs{y}^{2}$ とおくと、$\abs{x-y}^{2}\le2\abs{x}^{2}+2\abs{y}^{2}$ から $0\le c_{0}\le a\oplus b$ で、$a\in L^{1}(\mu)$, $b\in L^{1}(\nu)$ である。
+
+**Step 1（最適計画とポテンシャル）.** 【主張：最適輸送計画 $\gamma$ と、c-凹関数 $\varphi$（$c_{0}$ について）とボレル集合 $\Gamma\subseteq\partial^{c_{0}}\varphi$ で $\gamma(\Gamma)=1$ となるものがある。】 $c_{0}$ は連続で非負なので、\ref{var:ot-existence} から最適輸送計画 $\gamma$ がある。\ref{var:ot-optimality-characterization} の 1 ⇒ 4 から $\varphi$ と $\Gamma$ がとれる。
+
+**Step 2（凸関数への移行）.** 【主張：$u\defeq\frac12\abs{\cdot}^{2}-\varphi$ は下半連続な凸関数で、$(x,y)\in\Gamma$ なら $x\in\operatorname{dom}u$ かつ $y\in\partial u(x)$ である。】 \ref{var:ot-quadratic-c-concave} による。
+
+**Step 3（定義域の内部に集中する）.** 【主張：$\mu(\operatorname{int}\operatorname{dom}u)=1$ である。】 $C\defeq\operatorname{dom}u$ は凸集合で、Step 2 から $\Gamma\subseteq\overline{C}\times\R^{n}$ なので $\mu(\overline{C})=\gamma(\overline{C}\times\R^{n})\ge\gamma(\Gamma)=1$ である。\ref{var:ot-convex-boundary-null} から $\lambda(\overline{C}\setminus\operatorname{int}C)=0$ で、$\mu$ は絶対連続なので $\mu(\overline{C}\setminus\operatorname{int}C)=0$ であり、$\mu(\operatorname{int}C)=1$ を得る。とくに $\operatorname{int}C\ne\varnothing$ である。
+
+**Step 4（計画は勾配のグラフに集中する）.** 【主張：$u$ が微分可能な点の全体を $D$、$T\defeq\nabla u$（$D$ の外で $0$）とすると、$\mu(D)=1$ で、$G\defeq\{(x,T(x)):x\in D\}$ はボレル集合で $\gamma(G)=1$ である。】 \ref{var:ot-convex-ae-differentiable.1} から $\lambda(\operatorname{int}C\setminus D)=0$ なので、絶対連続性と Step 3 から $\mu(D)=1$ である。\ref{var:ot-convex-ae-differentiable.2} から $T$ はボレル可測で、$G=\{(x,y):x\in D,\ y-T(x)=0\}$ はボレル集合である。$\Gamma'\defeq\Gamma\cap(D\times\R^{n})$ は $\gamma(\Gamma')=1-\gamma((\R^{n}\setminus D)\times\R^{n})=1-\mu(\R^{n}\setminus D)=1$ を満たし、$(x,y)\in\Gamma'$ なら Step 2 と \ref{var:ot-convex-ae-differentiable.3} から $y=T(x)$ なので $\Gamma'\subseteq G$ である。
+
+**Step 5（計画は写像で与えられる）.** 【主張：$\gamma=(\mathrm{id}\times T)_{\#}\mu$ であり、$T_{\#}\mu=\nu$ である。】 ボレル集合 $A,B\subseteq\R^{n}$ について、$\gamma(G)=1$ と $G$ の形から
+$$
+\gamma(A\times B)=\gamma\bigl((A\times B)\cap G\bigr)=\gamma\bigl(((A\cap T^{-1}(B)\cap D)\times\R^{n})\cap G\bigr)=\mu\bigl(A\cap T^{-1}(B)\cap D\bigr)
+$$
+であり、$\mu(D)=1$ からこれは $\mu(A\cap T^{-1}(B))=(\mathrm{id}\times T)_{\#}\mu(A\times B)$ に等しい。可測長方形の上で一致する確率測度は等しい（\ref{var:ot-product-borel}）。$\nu=(p_{Y})_{\#}\gamma=T_{\#}\mu$ である。これで 1 が示された。
+
+**Step 6（最適計画の一意性）.** 【主張：最適輸送計画は $\gamma$ だけである。】 Step 1〜5 は任意の最適輸送計画に使えるので、最適輸送計画 $\gamma_{1},\gamma_{2}$ はそれぞれ凸関数の勾配 $T_{1},T_{2}$ によって $\gamma_{j}=(\mathrm{id}\times T_{j})_{\#}\mu$ と書ける。$\bar\gamma\defeq\frac12(\gamma_{1}+\gamma_{2})$ は $\Pi(\mu,\nu)$ に属し、$I_{c_{0}}$ のアフィン性（\ref{var:ot-plan-basic.1}）から最適なので、ある凸関数の勾配 $\bar T$ について、Step 4 の形のボレル集合 $\bar G=\{(x,\bar T(x)):x\in\bar D\}$ で $\bar\gamma(\bar G)=1$ となる。$\gamma_{j}\le2\bar\gamma$ なので $\gamma_{j}(\bar G)=1$ であり、$\gamma_{j}(\bar G)=\mu(\{x\in\bar D:T_{j}(x)=\bar T(x)\})$ から $\mu$-a.e. で $T_{j}=\bar T$ である。ゆえに $T_{1}=T_{2}$（$\mu$-a.e.）で、$\gamma_{1}=\gamma_{2}$ である。これで 2 が示された。
+
+**Step 7（モンジュ問題）.** 【主張：3 が成り立つ。】 $T$ は輸送写像で、その費用は $I_{c_{0}}(\gamma)=C_{c_{0}}$ に等しいので、\ref{var:ot-plan-basic.2} から $M_{c_{0}}=C_{c_{0}}$ で、$T$ はモンジュ問題の解である。別の解 $S$ があれば、$(\mathrm{id}\times S)_{\#}\mu$ は最適輸送計画なので Step 6 から $\gamma$ に等しく、$1=\gamma(G)=\mu(\{x\in D:S(x)=T(x)\})$ から $S=T$（$\mu$-a.e.）である。
+
+**Step 8（凸関数の勾配の一意性）.** 【主張：4 が成り立つ。】 $\tilde u$ が微分可能な点の全体を $\tilde D$ とすると、$\mu(\tilde D)=1$ なので $\operatorname{int}\operatorname{dom}\tilde u\ne\varnothing$ で、\ref{var:ot-convex-ae-differentiable} から $\tilde D$ はボレル集合、$\tilde T\defeq\nabla\tilde u$（$\tilde D$ の外で $0$）はボレル可測である。$\tilde\gamma\defeq(\mathrm{id}\times\tilde T)_{\#}\mu\in\Pi(\mu,\nu)$ はボレル集合 $\tilde G\defeq\{(x,\tilde T(x)):x\in\tilde D\}$ に集中し、$x\in\tilde D$ では $\nabla\tilde u(x)\in\partial\tilde u(x)$（\ref{opt:convex-differentiable.1} の (b) を開凸集合 $\operatorname{int}\operatorname{dom}\tilde u$ の上で使い、その外の点 $z\in\operatorname{dom}\tilde u$ には、$x$ と $z$ を結ぶ線分の上の 1 次元の凸関数の差分商の単調性（\ref{var:ot-convex-ae-differentiable} の証明の Step 1）を使う。$z\notin\operatorname{dom}\tilde u$ なら不等式は自明）なので、$\tilde G$ は $\{(x,y):y\in\partial\tilde u(x)\}$ に含まれ、\ref{var:ot-quadratic-cm.2} から c-循環単調である。\ref{var:ot-optimality-characterization} の 3 ⇒ 1 から $\tilde\gamma$ は最適で、Step 6 から $\tilde\gamma=\gamma$ である。Step 7 と同じ議論で $\tilde T=T$（$\mu$-a.e.）を得る。
+
+::: hypcheck
+- **$\mu$ の絶対連続性**：Step 3 で凸集合の境界を、Step 4 で微分可能でない点の集合を、$\mu$ について無視するのに使った。外すと輸送写像がないことがある（\ref{var:ot-monge-problem} の後の例：$\mu=\delta_{0}$）。
+- **2 次のモーメントが有限**：はじめに $c_{0}\le a\oplus b$ の $a,b$ が可積分であることに使い、\ref{var:ot-optimality-characterization} の前提を満たした。モーメントが無限だと最適費用が $+\infty$ になりうるが、その場合も凸関数の勾配で $\mu$ を $\nu$ に写す写像は存在する（マッキャンの定理。この節の補足）。
+- **2 乗の費用**：Step 2 で c-凹関数を凸関数に移すのに使った。$\abs{x-y}^{p}$（$p>1$）などの狭義凸な費用でも、勾配の代わりに $x-(\nabla h^{*})(\nabla\varphi(x))$ の形の写像が得られる（ギャンボ–マッキャン。補足）。費用が距離 $\abs{x-y}$ そのものだと最適輸送計画は一意とは限らない（\see{var:ot-book-shifting}）。
+- **公理**：Step 1 で最適輸送計画の存在を通じて可算選択公理を使う。
+:::
+:::
+
+::: example 線形写像と回転
+1. $\mu\in\mathcal{P}_{2}(\R^{n})$ を絶対連続、$A$ を半正定値の対称行列とし、$\nu\defeq A_{\#}\mu$（$x\mapsto Ax$ による像）とする。$\tilde u(x)\defeq\frac12\langle Ax,x\rangle$ は凸（\ref{opt:convex-differentiable.3}、ヘッセ行列が $A$）で至る所微分可能、$\nabla\tilde u(x)=Ax$ である。$\int\abs{Ax}^{2}\,d\mu\le\norm{A}^{2}\int\abs{x}^{2}\,d\mu<\infty$ なので $\nu\in\mathcal{P}_{2}$ で、\ref{var:ot-brenier.4} から $x\mapsto Ax$ が最適な輸送写像である。平行移動 $x\mapsto x+b$ も凸関数 $\frac12\abs{x}^{2}+\langle b,x\rangle$ の勾配なので最適である。
+2. $\mu$ を原点を中心とする球の上の一様分布、$R\ne I$ を回転とすると、$R_{\#}\mu=\mu$ である。恒等写像は費用 $0$ の輸送写像で、$R$ の費用 $\int\abs{Rx-x}^{2}\,d\mu$ は正である（$\{Rx\ne x\}$ は球の中で正の測度をもつ）。したがって $R$ は最適でなく、\ref{var:ot-brenier.4} から、$\mu$-a.e. で微分可能な凸関数の勾配で $\mu$-a.e. に $R$ と一致するものはない。
+:::
+
+## 問題 {#var:sec-otbr-problems}
+
+::: problem {#var:prob-otbr-one-dimension}
+$n=1$ とし、$\mu$ を $[0,1]$ 上の一様分布、$\nu$ を $[0,2]$ 上の密度 $y/2$ の分布とする。$\nu$ の分布関数の逆を使って、$\mu$ を $\nu$ に写す単調増加な写像 $T$ を求め、それがブレニエの定理の写像であることを説明せよ。
+:::
+
+::: solution
+$\nu$ の分布関数は $G(y)=y^{2}/4$（$0\le y\le2$）で、$T(x)\defeq G^{-1}(x)=2\sqrt{x}$ とおく。$0\le t\le2$ について $\mu(T\le t)=\mu(x\le t^{2}/4)=t^{2}/4=G(t)$ なので $T_{\#}\mu=\nu$ である。$T$ は $[0,1]$ の上で単調増加なので、$\tilde u(x)\defeq\int_{0}^{x}T(s)\,ds=\frac43x^{3/2}$（$0\le x\le1$）は凸で、$\tilde u'=T$ が $(0,1)$ で成り立つ。$\tilde u$ を $x<0$ では $0$、$x>1$ では $\frac43+2(x-1)$ と延ばすと、$\R$ 上の微分可能な凸関数（導関数 $0$, $2\sqrt{x}$, $2$ が非減少で連続につながる）になる。\ref{var:ot-brenier.4} から $T$ が最適な輸送写像である。
+:::
+
+::: problem {#var:prob-otbr-not-gradient}
+$n=2$ とし、$T(x_{1},x_{2})\defeq(x_{1}+x_{2},\,x_{2})$ とする。$T$ が至る所微分可能な関数の勾配でないことを示せ。（ヒント：勾配なら微分 $DT$ は対称行列になる。）
+:::
+
+::: solution
+$T=\nabla\tilde u$ となる微分可能な $\tilde u$ があったとする。$\nabla\tilde u=T$ は $C^{1}$ 級なので $\tilde u$ は $C^{2}$ 級で、2 階偏微分の順序交換からヘッセ行列 $D^{2}\tilde u=DT=\begin{pmatrix}1&1\\0&1\end{pmatrix}$ は対称でなければならない。これは対称でないので矛盾である。ゆえに $T$ は（凸かどうかによらず）どんな微分可能な関数の勾配でもない。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \ref{var:sec-otbr-exercises} にまとめた。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{var:ot-brenier} では $\nu$ についてはモーメントの有限性しか使っていない。$\mu$ の絶対連続性は、「$\mu$ がハウスドルフ次元 $n-1$ の集合の上で $0$」という条件に弱められる（次の段落のマッキャンの論文の主定理の前提。ここでは証明しない）。\ref{var:ot-convex-ae-differentiable} は凸関数の局所リプシッツ性を一度も使わず、1 次元の差分商の単調性だけで示した。
+
+**変形と一般化.** 2 次のモーメントを仮定しなくても、絶対連続な $\mu$ を $\nu$ に写す凸関数の勾配は存在して $\mu$-a.e. で一意であることが知られている（マッキャンの定理。R. J. McCann, "Existence and uniqueness of monotone measure-preserving maps", *Duke Mathematical Journal* 80 (1995) no. 2。書誌は出版社の記録と zbMATH の識別番号で 2026-12-24 確認、要旨は二次資料による。ここでは証明しない）。狭義凸な $h$ による費用 $h(x-y)$ では、最適写像は c-凹関数 $\varphi$ を使って $x-\nabla h^{*}(\nabla\varphi(x))$ の形になる（W. Gangbo, R. J. McCann, "The geometry of optimal transportation", *Acta Mathematica* 177 (1996) 113–161。書誌は出版社の記録で 2026-12-24 確認。ここでは証明しない）。$\nu$ も密度 $g$ をもち、$\mu$ が密度 $f$ をもつとき、ブレニエの凸関数 $u$ は、凸関数がほとんど至る所 2 回微分可能であるというアレクサンドロフの定理の意味でモンジュ–アンペール方程式 $g(\nabla u)\det D^{2}u=f$ を満たす（ここでは証明しない）。
+
+**高い視点から.** ブレニエの定理は「行列の極分解 $M=PU$（$P$ 半正定値対称、$U$ 直交）」の非線形版である。可測写像 $X$ を $X=\nabla u\circ s$（$s$ は測度を保つ写像）と分解するのがブレニエの極分解で、凸関数の勾配が「半正定値対称行列」に、測度を保つ写像が「直交行列」にあたる。比喩で言えば、どんな変形も「ねじらずに伸び縮みさせる部分」と「体積を保って混ぜる部分」に分けられ、最適輸送は前者だけを取り出す。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

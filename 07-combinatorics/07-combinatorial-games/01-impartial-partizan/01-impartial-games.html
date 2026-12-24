@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>不偏ゲームと勝ち負けの局面 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="07-combinatorics/07-combinatorial-games/01-impartial-partizan/01-impartial-games.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 不偏ゲームと勝ち負けの局面 {#cgt:page-impartial-games keywords="impartial games, game graph, options, terminal positions, normal play convention, plays are finite, P-positions and N-positions, Zermelo-type theorem for well-founded games, quasi-strategies, characterization of P-positions, Chomp, strategy stealing"}
+
+二人が交互に手を指し、偶然も隠れた情報もなく、指せなくなった方が負けになるゲームを考える。両者の指せる手が局面だけで決まり、どちらの手番かによらないゲームを**不偏ゲーム**という。このページでは、局面から局面への「手」の関係の逆が整礎である（どこから始めてもいつかは指せなくなる）不偏ゲームについて、すべての局面が「手番の側が勝てる局面」と「手番でない側が勝てる局面」のどちらか一方にちょうど分かれることを、整礎関係上の帰納法と再帰で示す。最後に、勝ち方を具体的に知らなくても先手の勝ちが証明できる例として、チョンプの「戦略泥棒」の議論を述べる。
+
+## 記法と定義の確認 {#cgt:sec-ig-notation}
+
+::: notation
+- 整礎関係は \ref{set:well-founded-relation}、整礎関係上の帰納法は \ref{set:wf-induction}、整礎関係上の再帰は \ref{set:wf-recursion} のとおり。集合 $A$ 上の整礎関係について、$x_{n+1}Rx_{n}$ がすべての $n$ で成り立つ列 $\langle x_{n}\mid n\in\omega\rangle$ は存在しない（\ref{set:foundation-descending-chains.1}）。
+- 自然数全体を $\N=\{0,1,2,\dots\}$ と書く。有限列 $\langle p_{0},\dots,p_{k}\rangle$ の長さ $k$ は手の数を表す。
+- 体系は $\ZF$。**選択公理**：使わない。戦略の代わりに、選択を要しない「準戦略」（指してよい手の集合を指定するもの）を使う（\ref{cgt:quasi-strategy}）。局面の集合が整列されていれば、準戦略から最小の手を選んで普通の戦略が得られる。
+:::
+
+## 不偏ゲームと手順 {#cgt:sec-ig-games}
+
+::: definition 不偏ゲーム {#cgt:impartial-game keywords="impartial game: a set of positions with a move relation whose converse is well-founded; options, terminal positions" index="不偏ゲーム|ふへんげーむ, 局面|きょくめん, 選択肢（ゲームの）|せんたくし, 終局面|しゅうきょくめん"}
+集合 $P$ と $P$ 上の関係 $\to$ の組 $\Gamma=(P,\to)$ で、逆の関係
+$$
+q\prec p\ \defeq\ p\to q
+$$
+が $P$ 上で整礎であるものを**不偏ゲーム**という。$P$ の元を**局面**、$p\to q$ のとき $q$ を $p$ の**選択肢**（$p$ から指せる手の行き先）という。選択肢をもたない局面を**終局面**という。局面 $p_{0}\in P$ を一つ指定した組 $(\Gamma,p_{0})$ を**開始局面つきの不偏ゲーム**という。
+:::
+
+::: intuition
+局面と、そこから一手で行ける局面の一覧があるだけのゲームである。「不偏」とは、どちらの手番でも指せる手が同じという意味である。関係 $\prec$ が整礎であるとは、手を指し続けると必ずいつか終わる、ということを集合の言葉で言ったものである。
+:::
+
+::: example
+1. **石取りゲーム**：$P=\N$, $n\to m\iff m\in\{n-1,n-2\}\cap\N$。山から石を 1 個か 2 個取る。$q\prec p\Rightarrow q<p$ なので、\ref{set:wf-rank-test} により $\prec$ は整礎である。終局面は $0$ だけである。
+2. **ニム**（\ref{cgt:page-nim}）：$P=\N^{k}$、一つの成分を真に小さくする手。成分の和が真に減るので、同じく整礎である。
+3. **整礎でない例**：$P=\{a,b\}$, $a\to b$, $b\to a$ は不偏ゲームではない（$\{a,b\}$ に $\prec$-極小元がない）。このような「輪のあるゲーム」では手順が永遠に続きうる。
+:::
+
+::: definition 手順と通常ルール {#cgt:play keywords="play: finite sequence of moves ending in a terminal position; normal play convention: the player who cannot move loses" index="手順（ゲームの）|てじゅん, 通常ルール|つうじょうるーる, 先手|せんて, 後手|ごて"}
+$\Gamma=(P,\to)$ を不偏ゲーム、$p\in P$ とする。$p$ からの**手順**とは、局面の有限列 $\langle p_{0},p_{1},\dots,p_{k}\rangle$ で、$p_{0}=p$、すべての $i<k$ で $p_{i}\to p_{i+1}$、$p_{k}$ は終局面であるものをいう。二人の競技者を**先手**・**後手**と呼び、手 $p_{i}\to p_{i+1}$ は $i$ が偶数なら先手、奇数なら後手が指すものとする。**通常ルール**では、終局面で手番の者（指せなくなった者）が負ける。すなわち $k$ が奇数なら先手の勝ち、偶数なら後手の勝ちである。
+:::
+
+::: intuition
+最後に指した方が勝つ、というのが通常ルールである。手順の長さ $k$ が奇数なら最後の手は先手が指しているので先手の勝ちになる。
+:::
+
+::: lemma 手順は有限で、必ず存在する {#cgt:plays-finite keywords="every sequence of moves is finite; every position admits a play" index="手順の有限性|てじゅんのゆうげんせい"}
+$\Gamma=(P,\to)$ を不偏ゲームとする。
+
+1. すべての $n$ で $p_{n}\to p_{n+1}$ となる無限列 $\langle p_{n}\mid n\in\omega\rangle$ は存在しない。
+2. 任意の局面 $p$ と、$p_{0}=p$ で $p_{i}\to p_{i+1}$ を満たす有限列 $\langle p_{0},\dots,p_{j}\rangle$ について、それを延長した $p$ からの手順が存在する。
+:::
+
+::: proof
+1 は、$p_{n+1}\prec p_{n}$ がすべての $n$ で成り立つ列になるので、\ref{set:foundation-descending-chains.1} により存在しない。
+
+2 は、「任意の $q$ について $q$ からの手順が存在する」ことを $\prec$ についての帰納法（\ref{set:wf-induction}）で示せば足りる（$q=p_{j}$ からの手順を後ろにつなげばよい）。$q$ が終局面なら $\langle q\rangle$ が手順である。そうでなければ $q$ の選択肢 $q'$ が一つあり、$q'\prec q$ なので帰納法の仮定から $q'$ からの手順 $\langle q',\dots\rangle$ がある。その前に $q$ をつけたものが $q$ からの手順である。ここで $q'$ を一つ選ぶのは存在量化子の具体化であり、選択公理は使わない。
+:::
+
+## P 局面と N 局面 {#cgt:sec-ig-outcome}
+
+::: definition P 局面と N 局面 {#cgt:p-n-positions keywords="P-positions (previous player wins) and N-positions (next player wins) defined by well-founded recursion" index="P 局面|ぴーきょくめん, N 局面|えぬきょくめん, 後手必勝の局面|ごてひっしょうのきょくめん, 先手必勝の局面|せんてひっしょうのきょくめん"}
+不偏ゲーム $\Gamma=(P,\to)$ の局面に、値 $o(p)\in\{\mathrm{P},\mathrm{N}\}$ を次の再帰で定める：
+$$
+o(p)=\begin{cases}\mathrm{N}&(\text{$o(q)=\mathrm{P}$ となる選択肢 $q$ がある})\\ \mathrm{P}&(\text{そうでない})\end{cases}
+$$
+$o(p)=\mathrm{P}$ の局面を **P 局面**（後手必勝の局面）、$o(p)=\mathrm{N}$ の局面を **N 局面**（先手必勝の局面）という。P は直前に指した者（previous player）、N は次に指す者（next player）の頭文字である。
+:::
+
+::: intuition
+相手を P 局面に送れる局面が N 局面、どう指しても相手を N 局面にしか送れない局面が P 局面である。とくに終局面は、選択肢がないので P 局面になる。
+:::
+
+この定義が意味をもつ（$o$ がただ一つに定まる）ことは、\ref{set:wf-recursion} を $\mathbf{A}=P$, $\mathbf{R}={\prec}$ に当てはめればわかる。$P$ は集合なので $\prec$ は集合的であり、規則 $\mathbf{F}(p,h)$ は「$h$ が $p$ のある選択肢で値 $\mathrm{P}$ をとるなら $\mathrm{N}$、そうでなければ $\mathrm{P}$」と定めればよい。
+
+::: definition 準戦略と必勝 {#cgt:quasi-strategy keywords="quasi-strategy: a choice of a nonempty set of allowed options at each non-terminal position; a play follows it; winning quasi-strategy" index="準戦略（不偏ゲームの）|じゅんせんりゃく, 必勝の準戦略|ひっしょうのじゅんせんりゃく"}
+不偏ゲーム $\Gamma=(P,\to)$ の**準戦略**とは、終局面でない各局面 $p$ に $p$ の選択肢の空でない集合 $\Sigma(p)$ を対応させる関数 $\Sigma$ のことである。$p$ からの手順 $\langle p_{0},\dots,p_{k}\rangle$ が**先手について $\Sigma$ に従う**とは、偶数の $i<k$ で $p_{i+1}\in\Sigma(p_{i})$ となることをいい、**後手について $\Sigma$ に従う**とは、奇数の $i<k$ で $p_{i+1}\in\Sigma(p_{i})$ となることをいう。先手について $\Sigma$ に従う $p$ からの手順がすべて先手の勝ち（$k$ が奇数）になるとき、$\Sigma$ は **$p$ からの先手の必勝の準戦略**であるという。後手についても同様に定める。$\Sigma(p)$ がすべて 1 元集合である準戦略を**戦略**という。
+:::
+
+::: intuition
+準戦略は「この局面ではこの中のどれかを指す」という方針である。どれを指しても勝てるなら、それで勝ち方を示したことになる。一つに絞る必要がないので、無限個の局面で同時に手を選ぶ（選択公理）必要がない。
+:::
+
+::: theorem 不偏ゲームの基本定理 {#cgt:impartial-fundamental keywords="Zermelo-type theorem for impartial games: every position is a P- or N-position; from an N-position the player to move has a winning quasi-strategy, from a P-position the other player has one; not both" index="不偏ゲームの基本定理|ふへんげーむのきほんていり, ツェルメロ型の定理|つぇるめろがたのていり" refname="不偏ゲームの基本定理"}
+不偏ゲーム $\Gamma=(P,\to)$ について、準戦略 $\Sigma_{\ast}$ を、終局面でない $p$ について
+$$
+\Sigma_{\ast}(p)\defeq\begin{cases}\{q: p\to q,\ o(q)=\mathrm{P}\}&(o(p)=\mathrm{N})\\ \{q: p\to q\}&(o(p)=\mathrm{P})\end{cases}
+$$
+と定める。このとき、
+
+1. $p$ が N 局面なら、$\Sigma_{\ast}$ は $p$ からの先手の必勝の準戦略である。
+2. $p$ が P 局面なら、$\Sigma_{\ast}$ は $p$ からの後手の必勝の準戦略である。
+3. どの局面 $p$ でも、$p$ からの先手の必勝の準戦略と後手の必勝の準戦略が両方存在することはない。
+
+したがって、各局面で「先手が必勝の準戦略をもつ」と「後手が必勝の準戦略をもつ」のちょうど一方が成り立ち、前者はちょうど N 局面で起こる。
+:::
+
+::: intuition
+引き分けのない、いつかは必ず終わる二人ゲームでは、どの局面もどちらか一方の必勝の局面である。勝つ側の方針は単純で、「相手に P 局面を渡す」ことである。
+:::
+
+::: proof
+**Step 1（$\Sigma_{\ast}$ が準戦略であること）.** 【主張：終局面でない各 $p$ で $\Sigma_{\ast}(p)\neq\varnothing$】$o(p)=\mathrm{N}$ なら定義から $o(q)=\mathrm{P}$ となる選択肢 $q$ がある。$o(p)=\mathrm{P}$ なら、$p$ は終局面でないので選択肢が一つはある。
+
+**Step 2（P 局面の選択肢）.** 【主張：$o(p)=\mathrm{P}$ ならば $p$ のすべての選択肢 $q$ は $o(q)=\mathrm{N}$】$o$ の定義により、$o(p)=\mathrm{P}$ は「$o(q)=\mathrm{P}$ となる選択肢 $q$ がない」ことであり、$o$ の値は $\mathrm{P}$ か $\mathrm{N}$ なので、すべての選択肢で $o(q)=\mathrm{N}$ である。
+
+**Step 3（1 と 2 の同時証明）.** 【主張：$p$ からの手順 $\langle p_{0},\dots,p_{k}\rangle$ が、$p_{i}$ が N 局面である手番 $i$ のすべてで $p_{i+1}\in\Sigma_{\ast}(p_{i})$ を満たすなら、$p_{0}$ が N 局面のとき $k$ は奇数、P 局面のとき $k$ は偶数】$k$ についての帰納法で示す。$k=0$ なら $p_{0}$ は終局面なので P 局面であり、$k=0$ は偶数である。$k\ge1$ とする。$p_{0}$ が N 局面なら仮定から $p_{1}\in\Sigma_{\ast}(p_{0})$ なので $p_{1}$ は P 局面である。$p_{0}$ が P 局面なら Step 2 により $p_{1}$ は N 局面である。どちらの場合も $\langle p_{1},\dots,p_{k}\rangle$ は $p_{1}$ からの手順で同じ仮定を満たし、長さは $k-1$ である。帰納法の仮定から、$p_{1}$ が P 局面なら $k-1$ は偶数、N 局面なら奇数である。よって $p_{0}$ が N 局面なら $k$ は奇数、P 局面なら $k$ は偶数である。
+
+$p$ が N 局面のとき、先手について $\Sigma_{\ast}$ に従う手順では、N 局面に出会うのは先手の手番（偶数の $i$）だけである。実際、Step 3 の議論から $p_{i}$ は $i$ が偶数のとき N 局面、奇数のとき P 局面である（P 局面からは N 局面へ、先手が $\Sigma_{\ast}$ で動けば N 局面から P 局面へ移るので、$i$ についての帰納法でわかる）。よって Step 3 の仮定が満たされ、$k$ は奇数で先手が勝つ。これが 1 である。$p$ が P 局面のときは同様に、後手について $\Sigma_{\ast}$ に従う手順で N 局面が現れるのは後手の手番（奇数の $i$）だけなので、$k$ は偶数で後手が勝つ。これが 2 である。
+
+**Step 4（3：両方は勝てない）.** 【主張：先手の必勝の準戦略 $\Sigma_{1}$ と後手の必勝の準戦略 $\Sigma_{2}$ が $p$ から両方あることはない】あるとする。$p_{0}=p$ から始め、偶数の $i$ では $\Sigma_{1}(p_{i})$ から、奇数の $i$ では $\Sigma_{2}(p_{i})$ から $p_{i+1}$ を一つとって列を延ばす。各段で選ぶのは一つの元の存在の具体化であり、この過程が止まる（終局面に着く）ことは \ref{cgt:plays-finite.1} による。厳密には、「$\Sigma_{1}$ に偶数の手番で、$\Sigma_{2}$ に奇数の手番で従う、局面 $q$ からの手順が、$q$ をどちらの手番から始めても存在する」ことを $\prec$ についての帰納法で示せばよい（終局面なら長さ $0$ の手順、そうでなければ指定の集合から選択肢を一つとり、帰納法の仮定の手順を後ろにつなぐ）。得られた手順は先手について $\Sigma_{1}$ に従うので $k$ は奇数、後手について $\Sigma_{2}$ に従うので $k$ は偶数となり、矛盾する。
+
+最後の主張は 1〜3 と、すべての局面が P 局面か N 局面のちょうど一方であること（$o$ が関数であること）からわかる。
+
+::: hypcheck
+- **整礎性**：$o$ の定義（\ref{set:wf-recursion}）、手順の存在と有限性（\ref{cgt:plays-finite}）、Step 4 の手順の構成に使った。外すと偽：輪 $a\to b\to a$ では終局面に着く有限の手順が存在せず、対局は永遠に続くので、\ref{cgt:play} の意味の手順で勝敗を決める枠組みそのものが成り立たない。
+- **通常ルール**：Step 3 の $k=0$ の場合（終局面は手番の者の負け）に使った。指せなくなった者が勝つルール（逆形）でも、終局面を N 局面とする同じ再帰で同じ定理が成り立つ（\see{cgt:misere-nim}）。
+- **公理**：$\ZF$ で足りる。準戦略 $\Sigma_{\ast}$ は選択なしに定義でき、Step 4 では有限回の選択しかしていない。$P$ が整列されていれば、$\Sigma_{\ast}(p)$ の最小元をとって必勝の戦略が得られる。
+:::
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 各局面の選択肢が有限個であることは使っていない。選択肢が無限個あっても、整礎でありさえすれば定理は成り立つ。たとえば局面 $\omega$ から任意の自然数 $n$ へ指せるゲームでは、$\omega$ から始まる手順の長さに上限はないが、どの手順も有限である。
+
+**変形と一般化.** 勝ち・負け・引き分けのある有限の完全情報ゲームについての同じ形の主張が \ref{econ:zermelo-theorem} である（後ろ向き帰納法）。手順が無限に続きうるゲームでは、勝ちの条件が無限列の集合で与えられ、その集合が開集合なら決定されていることが \ref{set:gale-stewart}、ボレル集合なら決定されていることがマーティンの定理（\see{set:page-bd-tree-games}）である。この系列の不偏ゲームは、すべての手順が有限なので、それらのいちばん単純な場合にあたる。
+
+**高い視点から.** P 局面の全体は、ゲームのグラフの「核」（そこから出る辺はすべて外へ向かい、外のどの点からもそこへ辺が入る集合）である。整礎なグラフでは核がただ一つ存在する、というのが \ref{cgt:impartial-fundamental} の組合せ論的な中身であり、次の \ref{cgt:p-position-criterion} はその一意性を述べている。
+:::
+
+## P 局面の判定法 {#cgt:sec-ig-criterion}
+
+::: proposition P 局面の判定法 {#cgt:p-position-criterion keywords="if a set Q of positions has no move inside Q and every position outside Q has a move into Q, then Q is the set of P-positions" index="P 局面の判定法|ぴーきょくめんのはんていほう"}
+不偏ゲーム $\Gamma=(P,\to)$ と $Q\subseteq P$ が次を満たすとする。
+
+1. $Q$ の局面の選択肢は、どれも $Q$ に属さない。
+2. $Q$ に属さない局面は、$Q$ に属する選択肢をもつ。
+
+このとき $Q$ はちょうど P 局面全体である。
+:::
+
+::: proof
+「$p\in Q\iff o(p)=\mathrm{P}$」を $\prec$ についての帰納法（\ref{set:wf-induction}）で示す。$p$ のすべての選択肢 $q$ で $q\in Q\iff o(q)=\mathrm{P}$ が成り立つとする。$p\in Q$ なら、1 からすべての選択肢は $Q$ の外にあり、帰納法の仮定からすべて N 局面なので、$o(p)=\mathrm{P}$ である。$p\notin Q$ なら、2 から $Q$ に属する選択肢 $q$ があり、帰納法の仮定から $o(q)=\mathrm{P}$ なので $o(p)=\mathrm{N}$ である。
+:::
+
+::: example
+石を 1 個か 2 個取るゲームで、$Q=\{n: 3\mid n\}$ は判定法の 1・2 を満たす：$3$ の倍数から 1 個か 2 個取ると $3$ の倍数でなくなり、$3$ の倍数でない $n$ からは $n\bmod 3$ 個取れば $3$ の倍数になる。よって P 局面はちょうど $3$ の倍数であり、それ以外の山では「残りを $3$ の倍数にする」のが必勝法である。
+:::
+
+## チョンプと戦略泥棒 {#cgt:sec-ig-chomp}
+
+::: definition チョンプ {#cgt:chomp keywords="Chomp on an m by n board: positions are down-sets of the grid containing the poisoned square (1,1); a move removes the up-set of a remaining square other than (1,1)" index="チョンプ|ちょんぷ"}
+$m,n\ge1$ とし、$B=\{1,\dots,m\}\times\{1,\dots,n\}$ に成分ごとの順序 $(a,b)\le(a',b')\iff a\le a'\land b\le b'$ を入れる。$D\subseteq B$ が下に閉じているとは、$x\in D$, $y\le x$ ならば $y\in D$ となることをいう。**チョンプ**は次の不偏ゲームである：局面は $(1,1)$ を含む下に閉じた $D\subseteq B$、手は $(1,1)$ 以外の $x\in D$ を選んで $D\to D\setminus\{y\in D: y\ge x\}$ とすること。開始局面は $B$ である。
+:::
+
+::: intuition
+板チョコの左下の 1 かけに毒がある。交互に 1 かけを選び、その右上をまとめて食べる。毒のかけらしか残っていない状態で手番の者は毒を食べるしかなく、負ける。これは通常ルールで「指せなくなった者の負け」と同じである。
+:::
+
+局面は有限集合で、手で真に小さくなるので、$\prec$ は整礎である（\ref{set:wf-rank-test} で $F(D)=\abs{D}$）。手の後も $(1,1)$ を含み下に閉じている：$y\ge x$ で取り除かれる元より下の元が取り除かれた元であることはない（$z\le y'$ かつ $z\ge x$ なら $y'\ge x$）からである。
+
+::: theorem チョンプは先手必勝 {#cgt:chomp-first-player keywords="Chomp on a rectangular board other than 1x1 is a first-player win, by strategy stealing" index="チョンプの先手必勝|ちょんぷのせんてひっしょう, 戦略泥棒|せんりゃくどろぼう"}
+$(m,n)\neq(1,1)$ なら、チョンプの開始局面 $B$ は N 局面である。
+:::
+
+::: intuition
+もし後手が勝てるなら、先手は「右上の角だけを食べる」という手で後手の勝ち方を盗める。後手が角を食べた局面に対して返す必勝の手は、はじめから先手が指せた手だからである。勝ち方は一切わからないまま、先手の勝ちだけがわかる。
+:::
+
+::: proof
+**Step 1（角を取る手）.** 【主張：$c\defeq(m,n)$ を選ぶ手で $B\to B\setminus\{c\}$ となる】$(m,n)\neq(1,1)$ なので $c$ は選べる元であり、$y\ge c$ となる $y\in B$ は $c$ 自身だけである。
+
+**Step 2（背理法の仮定）.** 【主張：$B$ が P 局面なら、$B\setminus\{c\}$ は P 局面の選択肢 $D'$ をもつ】$B$ が P 局面だとすると、\ref{cgt:impartial-fundamental} の証明の Step 2 から選択肢 $B\setminus\{c\}$ は N 局面である。N 局面の定義から、P 局面である選択肢 $D'$ がある。ある $x\neq(1,1)$ によって $D'=(B\setminus\{c\})\setminus\{y: y\ge x\}$ である。
+
+**Step 3（盗む）.** 【主張：$D'$ は $B$ の選択肢である】$x\le c$ なので $c\in\{y: y\ge x\}$ であり、$D'=B\setminus\{y\in B: y\ge x\}$ となる。これは $B$ から $x$ を選ぶ手の行き先である。
+
+Step 3 から、$B$ は P 局面 $D'$ を選択肢にもつので N 局面であり、Step 2 の仮定と矛盾する。よって $B$ は N 局面である。
+
+::: hypcheck
+- **$(m,n)\neq(1,1)$**：Step 1 で角 $c$ が $(1,1)$ でないことに使った。$1\times1$ の板では開始局面が終局面で、P 局面である。
+- **長方形であること**：Step 3 で「すべての元が角 $c$ 以下」であることに使った。下に閉じた一般の局面では成り立たず、実際 P 局面になる局面がある（たとえば $\{(1,1),(2,1),(1,2)\}$ は、どちらの手も 2 元の局面（N 局面）に移るので P 局面）。
+- **整礎性**：\ref{cgt:impartial-fundamental} を通して、$B$ が P 局面か N 局面のどちらかであることに使った。
+:::
+:::
+
+::: example
+$2\times n$ の板では必勝の手が具体的にわかる：$(2,n)$ を取って、行の長さが $n$ と $n-1$ の局面にすればよい。長さ $(a,a-1)$（上の段が $a-1$）の局面全体と $\{(1,1)\}$ が判定法（\ref{cgt:p-position-criterion}）の 1・2 を満たすことは、演習（\see{cgt:prob-ex-chomp-two-rows}）で確かめる。一般の $m\times n$ の板で必勝の手を求める簡単な規則は知られていないとされる。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 戦略泥棒の議論では、角を取った局面の必勝の手が何であるかを一切使わない。そのため証明は存在証明であり、必勝の手の計算方法は与えない。
+
+**変形と一般化.** 同じ議論は、「何もしない手と同じ効果をもつ手（パス相当の手）がいつでも選べる」ゲーム一般で先手の負けがないことを示す。$m\times n$ の代わりに無限の板 $\omega\times\omega$ を考えると局面が有限でなくなるが、下に閉じた有限でない集合では $\prec$ が整礎でなくなりうるので、この系列の枠組みから外れる。
+
+**高い視点から.** 戦略泥棒は、「もし相手に必勝法があるなら、それをこちらが先に使える」という対称性の議論である。完全情報で引き分けのないゲームでは \ref{cgt:impartial-fundamental} がどちらかの必勝を保証するので、片方の必勝を否定するだけで他方の必勝が出る。決定性が背理法を許す、という構図は無限ゲームの決定性公理の応用でも繰り返し現れる。
+:::
+
+この系列の演習は \see{cgt:sec-ig-exercises} にある。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
