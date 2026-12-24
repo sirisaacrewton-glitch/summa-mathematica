@@ -9363,3 +9363,28 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 07-combinatorics/03-extremal-probabilistic/06-polynomial-method/05-slice-rank-applications.html ― 2026-12-23 ― 修正 1 件：Edel の論文の巻を 33 から 31 に訂正し、ページ 5–14 を追加（出版社の記録で確認）
 - 07-combinatorics/03-extremal-probabilistic/06-polynomial-method/06-joints-partitioning.html ― 2026-12-23 ― 修正 1 件：自明な結合の評価の証明で n=0（平均 I/n の割り算）の場合を除外
 - 07-combinatorics/03-extremal-probabilistic/06-polynomial-method/07-exercises.html ― 2026-12-23 ― 修正 2 件：ANR 等号の演習に k≤p を追加（l=1 で k=p+1 が許されていた）；Dvir の部分掛谷の一般化に arXiv:0803.2336 の典拠を追加
+- 06-applied-mathematics/08-numerical-analysis/05-finite-elements/03-one-dimensional.html ― 2026-12-23 ― 修正 2 件：補間誤差 Step 1 の主張を「各 I_k の上で C¹」に、項目参照を \ref{num:lagrange-conforming.2} に
+- 06-applied-mathematics/08-numerical-analysis/05-finite-elements/04-bramble-hilbert.html ― 2026-12-23 ― 問題なし
+- 06-applied-mathematics/08-numerical-analysis/05-finite-elements/05-interpolation-error.html ― 2026-12-23 ― 修正 2 件：大域的な補間誤差 Step 3 の m=0 の定数（1+σ⁰=2）を補い σ≥1 で結論を導く形に、半ノルムの拡大縮小の「単位ベクトル」を「ノルム 1 以下」に
+- 06-applied-mathematics/08-numerical-analysis/05-finite-elements/06-error-estimates.html ― 2026-12-23 ― 修正 1 件：L 字形領域の例で |D²s|² を Frobenius 形 2|F''|² から、サイトの多重指数による定義に合う下からの評価 |D²s|² ≥ |F''|² = (4/81) r^{-8/3} に直した（結論は不変）
+- 06-applied-mathematics/08-numerical-analysis/05-finite-elements/07-stiffness-condition.html ― 2026-12-23 ― 問題なし
+- 06-applied-mathematics/08-numerical-analysis/05-finite-elements/08-exercises.html ― 2026-12-23 ― 問題なし
+- 06-applied-mathematics/09-optimization/04-optimal-control/01-finite-horizon.html ― 2026-12-23 ― 問題なし
+- 06-applied-mathematics/09-optimization/04-optimal-control/02-discounted.html ― 2026-12-23 ― 修正 1 件：方策反復の hypcheck「現在の行動を優先する規則を Step 2 で使った」は誤り（停止判定が T_μJ=TJ なので不要）と直した
+- 06-applied-mathematics/09-optimization/04-optimal-control/03-control-systems.html ― 2026-12-23 ― 修正 3 件：項目参照の形式（\ref{meas:ftc-lebesgue.1}⇒.3、\ref{meas:integral-linearity.4} ×2）
+- 06-applied-mathematics/09-optimization/04-optimal-control/04-maximum-principle.html ― 2026-12-23 ― 問題なし
+- 06-applied-mathematics/09-optimization/04-optimal-control/05-hjb.html ― 2026-12-23 ― 問題なし
+- 06-applied-mathematics/09-optimization/04-optimal-control/06-lqr.html ― 2026-12-23 ― 問題なし
+- 06-applied-mathematics/09-optimization/04-optimal-control/07-bang-bang.html ― 2026-12-23 ― 問題なし
+- 06-applied-mathematics/09-optimization/04-optimal-control/08-exercises.html ― 2026-12-23 ― 問題なし
+- 07-combinatorics/01-enumerative-combinatorics/03-symmetric-functions/01-ring.html ― 2026-12-23 ― 修正 1 件：基本定理の hypcheck で n<k のとき 0 になるのは e_{(1^k)}=e_1^k ではなく e_{(k)}=e_k と訂正
+- 07-combinatorics/01-enumerative-combinatorics/03-symmetric-functions/02-hall-inner-product.html ― 2026-12-23 ― 修正 1 件：二組の変数の積の独立性の証明で x 側の独立性の根拠を m≥k から n≥k に直し、y 側に m≥k を明示
+- 07-combinatorics/01-enumerative-combinatorics/03-symmetric-functions/03-schur-functions.html ― 2026-12-23 ― 修正 1 件：対称性の hypcheck で「行も列も狭義増加の盤＝成分が相異なる盤」と誤っていた（例 12/23）のを「成分が相異なり行も列も増加する盤」（母関数 f^λ e_k）に訂正
+- 07-combinatorics/01-enumerative-combinatorics/03-symmetric-functions/04-jacobi-trudi.html ― 2026-12-23 ― 問題なし
+- 07-combinatorics/01-enumerative-combinatorics/03-symmetric-functions/05-rsk.html ― 2026-12-23 ― 修正 2 件：ピエリの規則の第二式 s_μe_k=Σ_{λ'}s_{λ'}（条件 λ/μ 垂直）が誤読を招く（字義どおりでは誤り）ので Σ_λ s_λ に直し証明 Step 4 に添字の付け替えを明記／逆挿入の定義で形を λ'（共役と紛らわしい）から ν に変更
+- 07-combinatorics/01-enumerative-combinatorics/03-symmetric-functions/06-knuth-schensted.html ― 2026-12-23 ― 問題なし
+- 07-combinatorics/01-enumerative-combinatorics/03-symmetric-functions/07-frobenius.html ― 2026-12-23 ― 問題なし
+- 07-combinatorics/01-enumerative-combinatorics/03-symmetric-functions/08-exercises.html ― 2026-12-23 ― 問題なし
+- 07-combinatorics/02-graph-theory/07-spectral-expanders/01-variational.html ― 2026-12-23 ― 修正 1 件：ペロン–フロベニウスの hypcheck で「4 の ⇒ に連結性が要る」の例（K^3⊔K_2, K_2⊔K_2）が反例になっていなかったので K^3⊔C_4（λ_n=-λ_1 だが非二部）に差し替え
+- 07-combinatorics/02-graph-theory/07-spectral-expanders/02-expander-mixing.html ― 2026-12-23 ― 修正 1 件：タナーの評価の後半で λ≤d を \ref{comb:largest-eigenvalue-degree.2} から導いていたが、そこから出るのは λ(G)≤d（パラメータ λ は上界にすぎない）なので、λ>d の場合を λ(G) に替えて帰着させる一文に直した
+- 07-combinatorics/02-graph-theory/07-spectral-expanders/03-cheeger.html ― 2026-12-23 ― 問題なし
