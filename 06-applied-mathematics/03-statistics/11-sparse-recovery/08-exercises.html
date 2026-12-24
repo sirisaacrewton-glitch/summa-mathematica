@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>演習：圧縮センシングと高次元のスパース推定 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/11-sparse-recovery/08-exercises.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 演習：圧縮センシングと高次元のスパース推定 {#stat:page-exercises-sparse-recovery keywords="exercises, compressed sensing, spark of a 2 x 4 matrix, best s-term approximation of j^{-2}, l1 minimization with one equation, null space property is invariant under left multiplication while RIP is not, RIP constant versus null space property for three unit vectors in the plane, numerical constants of the robust recovery theorem, number of Gaussian measurements from the RIP theorem versus 2 s log(N/s), Johnson-Lindenstrauss from chi-square concentration, coherence and Welch bound for identity plus Hadamard, OMP terminates in at most m steps, lasso and Dantzig selector with orthogonal design, statistical dimension of a subspace and of the orthant, nuclear norm of positive semidefinite matrices"}
+
+この系列（圧縮センシングと高次元のスパース推定）の各ページの内容を使う演習を、ページの順に並べた。各ページの末尾の「問題」はそのページの内容の確認で、ここに集めたのは計算練習、仮定を変えたときの振る舞いを調べるもの、二つ以上のページの道具を組み合わせるものである。難易度は ★（基本）・★★（標準）・★★★（発展）で示す。
+
+## 記法と定義の確認 {#stat:sec-srx-notation}
+
+::: notation
+- 記号と用語は、各節の見出しの下に示した対応するページの約束に従う。$A\in\R^{m\times N}$ は観測行列で、その列を $a_{j}$、$\Sigma_{s}$ は $s$-スパースなベクトルの全体、$\sigma_{s}(x)_{p}$ は最良 $s$ 項近似の誤差、$\delta_{s}$ は制限等長定数、$\mu$ は相互コヒーレンスである。対数は自然対数。
+- **選択公理**：このページの解答の中では使わない（引用する結果が使う場合は、そのページの注意のとおり）。
+:::
+
+## スパース回復の問題 {#stat:sec-sr-exercises}
+
+対応するページ：\ref{stat:page-sparse-recovery-problem}
+
+::: problem ★ 基本：小さな行列のスパーク {#stat:ex-srx-spark}
+$A=\begin{pmatrix}1&0&1&1\\0&1&1&-1\end{pmatrix}$ のスパークを求め、すべての $s$-スパースなベクトルが観測 $y=Ax$ から一意に決まる最大の $s$ を答えよ。また、$x=(1,1,0,0)^{\top}$ と同じ観測を与える、$x$ より非零成分の少ないベクトルを挙げよ。
+:::
+
+::: solution
+列は $e_{1}$, $e_{2}$, $(1,1)^{\top}$, $(1,-1)^{\top}$ で、どの 2 本も平行でないので一次独立である。一方 $\R^{2}$ の中の 3 本は一次従属なので、$\operatorname{spark}(A)=3$ である。\ref{stat:spark-uniqueness} から、一意性は $s<3/2$、すなわち $s=1$ までで、$s=1$ が最大である。$Ax=(1,1)^{\top}=a_{3}$ なので、$z=(0,0,1,0)^{\top}$ は $Az=Ax$ をみたす $1$-スパースなベクトルである。$s=2$ では一意性が成り立たないことが、この例で直接わかる。
+:::
+
+::: problem ★★ 標準：べき乗で減衰するベクトルの近似誤差 {#stat:ex-srx-power-decay}
+$x\in\R^{N}$ を $x_{j}=j^{-2}$ で定める。$1\le s<N$ について
+$$
+\sigma_{s}(x)_{1}\le\frac1s,\qquad\sigma_{s}(x)_{2}\le\frac{1}{\sqrt3\,s^{3/2}}
+$$
+を示せ。
+:::
+
+::: solution
+$\abs{x_{j}}$ は $j$ について減少するので、最大の $s$ 個は $j=1,\dots,s$ で、\ref{stat:best-s-term-largest.1} から $\sigma_{s}(x)_{p}^{p}=\sum_{j=s+1}^{N}j^{-2p}$ である（$p=1,2$）。$t\mapsto t^{-2p}$ は減少関数なので $j^{-2p}\le\int_{j-1}^{j}t^{-2p}\,dt$ で、
+$$
+\sum_{j=s+1}^{N}j^{-2p}\le\int_{s}^{\infty}t^{-2p}\,dt=\frac{s^{1-2p}}{2p-1}
+$$
+である。$p=1$ で $\sigma_{s}(x)_{1}\le1/s$、$p=2$ で $\sigma_{s}(x)_{2}^{2}\le1/(3s^{3})$ を得る。たとえば $N=10^{6}$、$s=10$ では $\sigma_{10}(x)_{1}\approx0.0952\le0.1$ である（python で計算した）。
+:::
+
+## 基底追跡と零空間性 {#stat:sec-bp-exercises}
+
+対応するページ：\ref{stat:page-basis-pursuit}
+
+::: problem ★ 基本：式が一つの基底追跡 {#stat:ex-bpx-one-equation}
+$A=(1\ \ 1\ \ 2)$、$y=2$ のとき、$z_{1}+z_{2}+2z_{3}=2$ のもとで $\norm z_{1}$ を最小にする $z$ をすべて求めよ。
+:::
+
+::: solution
+任意の $z$ について
+$$
+\norm z_{1}=\abs{z_{1}}+\abs{z_{2}}+\abs{z_{3}}\ge\frac12\bigl(\abs{z_{1}}+\abs{z_{2}}+2\abs{z_{3}}\bigr)\ge\frac12\abs{z_{1}+z_{2}+2z_{3}}=1
+$$
+で、最初の不等号が等号になるのは $z_{1}=z_{2}=0$ のときに限る。$z_{1}=z_{2}=0$ なら制約から $z_{3}=1$ である。よって最小値は $1$ で、最小点は $z=(0,0,1)^{\top}$ だけである。ノルムの大きい列ほど少ない $\ell_{1}$ ノルムで観測を説明できるので、$\ell_{1}$ 最小化は列の大きさに敏感である（列を正規化してから使うのが普通である）。
+:::
+
+::: problem ★★ 標準：零空間性は左からの掛け算で変わらない {#stat:ex-bpx-left-multiplication}
+$M\in\R^{m\times m}$ を正則行列とする。$A$ が $s$ 次の零空間性をもつことと、$MA$ がそれをもつことは同値であることを示せ。一方、$A=I_{2}$、$M=\operatorname{diag}(2,1)$ について $\delta_{1}(A)$ と $\delta_{1}(MA)$ を求め、制限等長定数は左からの掛け算で変わりうることを確かめよ。
+:::
+
+::: solution
+\ref{stat:null-space-property} は $\ker A$ だけで決まる条件で、$M$ が正則なら $MAv=0\iff Av=0$ なので $\ker(MA)=\ker A$ である。よって二つは同値で、\ref{stat:nsp-recovery} から基底追跡による回復も $A$ と $MA$ で同じである（観測 $y$ を $My$ に替えた問題は元の問題と同じ制約集合をもつ）。一方、\ref{stat:prob-rp-delta-one} から $\delta_{1}=\max_{j}\abs{\norm{a_{j}}^{2}-1}$ で、$A=I_{2}$ では $\delta_{1}(A)=0$、$MA=\operatorname{diag}(2,1)$ では列のノルムの 2 乗が $4,1$ なので $\delta_{1}(MA)=3$ である。制限等長性は回復の十分条件であって、行列の「向き」に依存しない回復可能性そのものを測るものではない。
+:::
+
+## 制限等長性と頑健な回復 {#stat:sec-rp-exercises}
+
+対応するページ：\ref{stat:page-rip}
+
+::: problem ★★ 標準：制限等長性の条件は必要ではない {#stat:ex-rpx-not-necessary}
+$A=\begin{pmatrix}1&0&1/\sqrt2\\0&1&1/\sqrt2\end{pmatrix}$ について、$\delta_{2}(A)$ を求めて $\delta_{2}<\sqrt2-1$ が成り立たないことを確かめよ。一方、$A$ が $1$ 次の零空間性をもち、基底追跡がすべての $1$-スパースなベクトルを回復することを示せ。
+:::
+
+::: solution
+列はすべて単位ベクトルで、内積は $\langle a_{1},a_{2}\rangle=0$、$\langle a_{1},a_{3}\rangle=\langle a_{2},a_{3}\rangle=1/\sqrt2$ である。\ref{stat:rip-basic.2} から、$\abs S=2$ の $A_{S}^{\top}A_{S}-I=\begin{pmatrix}0&c\\c&0\end{pmatrix}$（$c$ は内積）の作用素ノルム $\abs c$ の最大値をとって $\delta_{2}=1/\sqrt2\approx0.707>\sqrt2-1$ である。$\ker A$ は $v=(1,1,-\sqrt2)^{\top}$ で張られる。$1$ 次の零空間性は、$0\ne tv$ と各 $j$ について $\abs{tv_{j}}<\sum_{k\ne j}\abs{tv_{k}}$ が成り立つことで、$j=1,2$ では $1<1+\sqrt2$、$j=3$ では $\sqrt2<2$ なので成り立つ。\ref{stat:nsp-recovery} から、基底追跡はすべての $1$-スパースなベクトルを回復する。\ref{stat:rip-implies-nsp} の仮定は十分条件にすぎない。
+:::
+
+::: problem ★★ 標準：頑健な回復の定数 {#stat:ex-rpx-constants}
+\ref{stat:rip-robust-recovery} の定数 $C_{0}$, $C_{1}$ を $\delta=0.2$ で計算せよ。さらに、$\delta_{20}(A)\le0.2$ で雑音のない観測（$\eta=0$）のとき、\ref{stat:ex-srx-power-decay} のベクトル（$N\ge11$）を $s=10$ で回復した誤差 $\norm{x^{\sharp}-x}_{2}$ の上界を求めよ。
+:::
+
+::: solution
+$C_{0}=\dfrac{2(1+0.2(\sqrt2-1))}{1-0.2(\sqrt2+1)}\approx\dfrac{2.1657}{0.5172}\approx4.19$、$C_{1}=\dfrac{4\sqrt{1.2}}{0.5172}\approx8.47$ である（python で計算した）。$\eta=0$ なので誤差の上界は $C_{0}\sigma_{10}(x)_{1}/\sqrt{10}$ で、\ref{stat:ex-srx-power-decay} から $\sigma_{10}(x)_{1}\le0.1$ なので、$\norm{x^{\sharp}-x}_{2}\le4.19\cdot0.1/\sqrt{10}\approx0.132$ である。$\delta\uparrow\sqrt2-1$ では分母 $1-(\sqrt2+1)\delta$ が $0$ に近づき、$C_{0}$, $C_{1}$ はともに発散する。
+:::
+
+## ガウス行列の制限等長性 {#stat:sec-gr-exercises}
+
+対応するページ：\ref{stat:page-gaussian-rip}
+
+::: problem ★ 基本：観測数の評価の大きさ {#stat:ex-grx-numbers}
+$N=10^{4}$、$\eta=0.01$ とし、$20$-スパースなベクトルの回復に \ref{stat:rip-robust-recovery} を使うため、$\delta_{40}(A)\le0.4$ を \ref{stat:gaussian-rip} で保証したい。式 \eqref{stat:eq-gaussian-rip-m} が要求する $m$ を計算し、位相転移から予想される観測数の目安 $2s\log(N/s)$（$s=20$）と比べよ。
+:::
+
+::: solution
+$s$ を $40$ として式に代入すると、$m\ge\frac{32}{0.16}\bigl(40\log\frac{9e\cdot10^{4}}{40}+\log200\bigr)\approx7.08\times10^{4}$ で、これは $N$ より大きい（python で計算した）。一方 $2\cdot20\log500\approx249$ である。$0.4<\sqrt2-1$ なので \ref{stat:rip-robust-recovery} は使えるが、この大きさの問題では定理の評価は何も言わない。$m\gtrsim s\log(N/s)$ という形は正しいが、ネットと和集合の評価で失う定数（$32/\delta^{2}$ など）が大きいことを示している。実際の回復の境界は \ref{stat:statistical-dimension} の統計的次元で精密に予測される。
+:::
+
+::: problem ★★ 標準：ジョンソン–リンデンシュトラウス型の評価 {#stat:ex-grx-jl}
+$G$ を成分が独立な $N(0,1)$ の $m\times N$ 行列、$A\defeq m^{-1/2}G$、$0<\varepsilon\le1$ とする。固定した $x\in\R^{N}$ について
+$$
+\mathbb{P}\bigl(\abs{\norm{Ax}^{2}-\norm x^{2}}\ge\varepsilon\norm x^{2}\bigr)\le2e^{-m\varepsilon^{2}/8}
+$$
+を示し、$K$ 個の点 $x^{(1)},\dots,x^{(K)}$ のすべてについて同時に $\abs{\norm{Ax^{(k)}}^{2}-\norm{x^{(k)}}^{2}}<\varepsilon\norm{x^{(k)}}^{2}$ となる確率が $1-\eta$ 以上になる $m$ の条件を求めよ。
+:::
+
+::: solution
+$x=0$ なら自明なので、$\norm x=1$ としてよい（両辺は $x$ の定数倍で不変）。$G$ の第 $i$ 行を $g_{i}$ とすると、\ref{prb:gaussian-rotation.2} から $\langle g_{i},x\rangle\sim N(0,1)$ で、行は独立なので $Z_{i}\defeq\langle g_{i},x\rangle$ は独立な標準正規変数である（\ref{prb:independence-criteria.2}）。$\norm{Ax}^{2}=\frac1m\sum_{i}Z_{i}^{2}$ なので、事象は $\abs{\sum_{i}Z_{i}^{2}-m}\ge\varepsilon m$ で、\ref{prb:subexponential-sum.2} からその確率は $2e^{-m\varepsilon^{2}/8}$ 以下である。$K$ 点について和をとると失敗の確率は $2Ke^{-m\varepsilon^{2}/8}$ 以下で、$m\ge8\varepsilon^{-2}\log(2K/\eta)$ ならこれは $\eta$ 以下である。$N$ によらない次元で $K$ 点の長さ（と、差のベクトルに使えば距離）が保たれる。これは \ref{prb:johnson-lindenstrauss} と同じ形で、\ref{stat:gaussian-rip} の証明はこの評価をネットの点に使い、スパースなベクトル全体に広げたものである。
+:::
+
+## 相互コヒーレンスと直交マッチング追跡 {#stat:sec-co-exercises}
+
+対応するページ：\ref{stat:page-coherence-omp}
+
+::: problem ★ 基本：単位行列とアダマール行列の連結 {#stat:ex-cox-hadamard}
+$H=\begin{pmatrix}1&1&1&1\\1&-1&1&-1\\1&1&-1&-1\\1&-1&-1&1\end{pmatrix}$ とし、$A\defeq(I_{4}\ \ H/2)\in\R^{4\times8}$ とする。$\mu(A)$ とウェルチの下界を計算し、\ref{stat:omp-recovery} が保証する $s$ を答えよ。
+:::
+
+::: solution
+$H/2$ の列は正規直交（$H^{\top}H=4I$）で、$I_{4}$ の列どうしも直交する。$e_{i}$ と $H/2$ の列の内積は $\pm1/2$ なので $\mu(A)=1/2$ である。\ref{stat:welch-bound} の下界は $\sqrt{(N-m)/(m(N-1))}=\sqrt{4/28}\approx0.378$ である（python で計算した）。\ref{stat:omp-recovery} の条件 $(2s-1)\cdot\frac12<1$ は $s<3/2$、すなわち $s=1$ だけである。
+:::
+
+::: problem ★★ 標準：直交マッチング追跡は $m$ 回以内で止まる {#stat:ex-cox-termination}
+$y$ が $A$ の列空間に属するとき、直交マッチング追跡は高々 $\operatorname{rank}A$ 回の反復で残差 $0$ に達し、選ばれた列は一次独立であることを示せ。
+:::
+
+::: solution
+$S^{k}$ の列が一次独立で $r^{k}\ne0$ と仮定する。\ref{stat:omp-orthogonality.2} から $\abs{\langle a_{j_{k+1}},r^{k}\rangle}>0$ である。一方 \ref{stat:omp-orthogonality.1} から $r^{k}$ は $\operatorname{span}\{a_{j}:j\in S^{k}\}$ に直交するので、$a_{j_{k+1}}$ はこの部分空間に属さない。よって $S^{k+1}$ の列も一次独立である。$S^{0}=\varnothing$ から帰納法で、残差が $0$ でない限り選ばれた列は一次独立で、その本数は列空間の次元 $\operatorname{rank}A$ を超えない。$\operatorname{rank}A$ 本選ばれれば、その列は列空間を張り、$y$ はその中にあるので $r^{k}=0$ である。
+:::
+
+## ラッソのオラクル不等式とダンツィク選択子 {#stat:sec-lo-exercises}
+
+対応するページ：\ref{stat:page-lasso-oracle}
+
+::: problem ★ 基本：直交計画ではダンツィク選択子とラッソが一致する {#stat:ex-lox-orthogonal-equal}
+$X^{\top}X=nI_{p}$（$p\le n$）とし、$z\defeq X^{\top}Y/n$ とおく。ラッソの最小点とダンツィク選択子は、ともに $z$ の各成分を $\lambda$ で軟しきい値処理したもの $\hat\beta_{j}=\operatorname{sgn}(z_{j})\max(\abs{z_{j}}-\lambda,0)$ にただ一つ定まることを示せ。
+:::
+
+::: solution
+$\norm{Y-X\beta}^{2}=\norm Y^{2}-2n\langle z,\beta\rangle+n\norm\beta^{2}$ なので、ラッソの目的関数は定数を除いて $\sum_{j}\bigl(\frac12\beta_{j}^{2}-z_{j}\beta_{j}+\lambda\abs{\beta_{j}}\bigr)$ と成分ごとに分かれる。各項 $\frac12(\beta_{j}-z_{j})^{2}+\lambda\abs{\beta_{j}}$ は狭義凸で、その最小点は軟しきい値である（\ref{stat:lasso-soft-thresholding} と同じ計算）。ダンツィク選択子の制約は $X^{\top}(Y-X\beta)/n=z-\beta$ から $\abs{z_{j}-\beta_{j}}\le\lambda$（すべての $j$）となり、$\norm\beta_{1}=\sum_{j}\abs{\beta_{j}}$ の最小化も成分ごとに分かれる。区間 $[z_{j}-\lambda,z_{j}+\lambda]$ の中で絶対値が最小の点は、区間が $0$ を含めば $0$、そうでなければ $0$ に近い端点 $z_{j}-\operatorname{sgn}(z_{j})\lambda$ で、これも軟しきい値に一致する。
+:::
+
+::: problem ★★ 標準：直交計画でのラッソの誤差 {#stat:ex-lox-orthogonal-error}
+前問の設定でモデルが正しく（$Y=X\beta^{\ast}+w$）、$S=\supp\beta^{\ast}$、$\abs S=s$ とする。事象 $\mathcal E=\{\norm{X^{\top}w/n}_{\infty}\le\lambda/2\}$ の上で、$\hat\beta_{j}=0$（$j\notin S$）かつ $\norm{\hat\beta-\beta^{\ast}}_{2}\le\frac32\lambda\sqrt s$ を示し、\ref{stat:lasso-error} の評価と比べよ。
+:::
+
+::: solution
+$z=\beta^{\ast}+X^{\top}w/n$ なので、$\mathcal E$ の上で $\abs{z_{j}-\beta^{\ast}_{j}}\le\lambda/2$ である。$j\notin S$ なら $\abs{z_{j}}\le\lambda/2<\lambda$ なので $\hat\beta_{j}=0$ である。軟しきい値は $\abs{\hat\beta_{j}-z_{j}}\le\lambda$ をみたすので、$j\in S$ では $\abs{\hat\beta_{j}-\beta^{\ast}_{j}}\le\lambda+\lambda/2=\frac32\lambda$ で、$\norm{\hat\beta-\beta^{\ast}}_{2}\le\frac32\lambda\sqrt s$ である。$X^{\top}X/n=I$ なのですべての $\Delta$ で $\norm{X\Delta}^{2}/n=\norm\Delta^{2}$、すなわち $\kappa(S,3)=1$ で、\ref{stat:lasso-error} の評価は $3\lambda\sqrt s$ である。一般の定理は直交計画での実際の誤差の 2 倍の評価を与えている。
+:::
+
+## 位相転移と行列補完 {#stat:sec-ph-exercises}
+
+対応するページ：\ref{stat:page-phase-transition-matrix-completion}
+
+::: problem ★ 基本：部分空間と象限の統計的次元 {#stat:ex-phx-statdim}
+\ref{stat:statistical-dimension} の表示 $\delta(C)=E\norm{\Pi_{C}(g)}^{2}$ を使い、$k$ 次元の部分空間 $L\subseteq\R^{N}$ について $\delta(L)=k$、非負の象限 $C=\{x:x_{j}\ge0\ (\text{すべての }j)\}$ について $\delta(C)=N/2$ となることを示せ。
+:::
+
+::: solution
+$L$ の正規直交基底 $u_{1},\dots,u_{k}$ をとると $\Pi_{L}(g)=\sum_{i}\langle u_{i},g\rangle u_{i}$ で、\ref{prb:gaussian-rotation.2} から各 $\langle u_{i},g\rangle\sim N(0,1)$ なので、$E\norm{\Pi_{L}(g)}^{2}=\sum_{i}E\langle u_{i},g\rangle^{2}=k$ である。象限への距離射影は成分ごとの $\max(g_{j},0)$ である（各成分ごとに $[0,\infty)$ への最近点をとればよい）。$g_{j}$ の分布は対称なので $E[\max(g_{j},0)^{2}]=\frac12E[g_{j}^{2}]=\frac12$ で、$\delta(C)=N/2$ である。象限は「半分の次元」をもつ錐で、非負のスパースなベクトルの回復の降下錐はこれに近い形をしている。
+:::
+
+::: problem ★★ 標準：半正値行列の核ノルム {#stat:ex-phx-psd-nuclear}
+半正値な実対称行列 $X$ について、$\norm X_{\ast}=\operatorname{tr}X$ を示せ。また、これを使って、半正値行列の範囲での核ノルム最小化は、トレースを最小にする線形な目的関数の問題になることを説明せよ。
+:::
+
+::: solution
+\ref{lin:spectral-theorem.3} から $X=Q\Lambda Q^{\top}$（$Q$ は直交行列、$\Lambda=\operatorname{diag}(\lambda_{1},\dots,\lambda_{n})$、$\lambda_{i}\ge0$）と書ける。$X^{\top}X=X^{2}=Q\Lambda^{2}Q^{\top}$ の $0$ でない固有値は $\lambda_{i}^{2}$（$\lambda_{i}>0$）で、\ref{lin:svd.3} から特異値はその正の平方根 $\lambda_{i}$ である。よって $\norm X_{\ast}=\sum_{i}\lambda_{i}=\operatorname{tr}\Lambda=\operatorname{tr}X$ である（トレースは相似で不変）。半正値という制約のもとでは、凸でも滑らかでもない特異値の和が、線形な関数 $\operatorname{tr}X$ に置き換わる。制約 $X\succeq0$ と線形な観測の制約のもとで $\operatorname{tr}X$ を最小化する問題は、半正定値計画と呼ばれる凸最適化の問題の典型である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

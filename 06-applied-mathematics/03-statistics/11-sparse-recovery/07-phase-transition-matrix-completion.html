@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>位相転移と行列補完 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/11-sparse-recovery/07-phase-transition-matrix-completion.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 位相転移と行列補完 {#stat:page-phase-transition-matrix-completion keywords="descent cone of the l1 norm, x is the unique basis pursuit solution iff ker A meets the descent cone only at 0, the descent cone depends only on the support and signs, success probability for Gaussian matrices depends only on s, Donoho-Tanner phase transition, neighborliness of projected cross-polytopes, statistical dimension and the approximate kinematic formula (Amelunxen-Lotz-McCoy-Tropp 2014), numerical experiment N = 100, m = 50, nuclear norm and its duality with the operator norm, low-rank matrix recovery, matrix completion, incoherence, Candes-Recht 2009, Candes-Tao 2010, Recht 2011, Recht-Fazel-Parrilo 2010"}
+
+前のページまでの保証（制限等長性やコヒーレンスによるもの）は「十分条件」で、定数も粗い。実際に $\ell_{1}$ 最小化がどこまで成功するかを数値実験で調べると、$s/m$ と $m/N$ の平面に、成功と失敗を鋭く分ける曲線が現れる（**位相転移**）。このページの前半では、基底追跡の成功が「核と降下錐が交わらない」という幾何の条件と同値であることを完全に示し、Donoho と Tanner による位相転移の発見と、Amelunxen–Lotz–McCoy–Tropp による「統計的次元」を使った説明を、主張と出典として紹介する。後半では、スパースなベクトルの代わりに**低ランクの行列**を扱う。$\ell_{1}$ ノルムにあたるのは特異値の和（**核ノルム**）で、その双対性を証明したうえで、一部の成分から行列全体を復元する**行列補完**の問題と、その主な結果を紹介する。
+
+## 記法と定義の確認 {#stat:sec-ph-notation}
+
+::: notation
+- \ref{stat:basis-pursuit}, \ref{stat:nsp-recovery}, \ref{stat:gaussian-rip} を使う。$x_{S}$, $S^{c}$ の約束は \ref{stat:sparse-vector} の前のとおり。
+- 行列 $X,Y\in\R^{n_{1}\times n_{2}}$ の内積 $\langle X,Y\rangle\defeq\operatorname{tr}(X^{\top}Y)=\sum_{i,j}X_{ij}Y_{ij}$、フロベニウスノルム $\norm X_{F}\defeq\langle X,X\rangle^{1/2}$、作用素ノルム $\norm X$（\ref{calc:operator-norm}）。特異値分解（\ref{lin:svd.3}。実行列では直交行列で）を使う。
+- 体系は $\ZFC$。**選択公理**：このページの議論の中では使わない。
+:::
+
+## 降下錐と回復の幾何 {#stat:sec-ph-descent}
+
+::: definition $\ell_{1}$ ノルムの降下錐 {#stat:descent-cone keywords="descent cone D(x) of the l1 norm at x: directions h with |x + tau h|_1 <= |x|_1 for some tau > 0" index="降下錐|こうかすい" refname="ℓ1 ノルムの降下錐"}
+$x\in\R^{N}$ について、ある $\tau>0$ で $\norm{x+\tau h}_{1}\le\norm x_{1}$ となる $h\in\R^{N}$ の全体を $\mathcal D(x)$ と書き、$\ell_{1}$ ノルムの $x$ での**降下錐**という。
+:::
+
+::: intuition
+降下錐は、$x$ から少し動いたときに $\ell_{1}$ ノルムが増えない向きの全体である。基底追跡の解が $x$ からずれるとすれば、この向きにしかずれられない。
+:::
+
+::: proposition 降下錐の表示 {#stat:descent-cone-formula keywords="D(x) = {h : sum over S of sgn(x_j) h_j + |h_{S^c}|_1 <= 0} with S = supp x; a closed polyhedral convex cone depending only on the support and the signs of x" index="降下錐の表示|こうかすいのひょうじ"}
+$S\defeq\supp x$ とすると
+$$
+\mathcal D(x)=\Bigl\{h\in\R^{N}:\sum_{j\in S}\operatorname{sgn}(x_{j})h_{j}+\norm{h_{S^{c}}}_{1}\le0\Bigr\}
+$$
+である。とくに $\mathcal D(x)$ は閉凸錐で、$x$ の台と各成分の符号だけで決まる。
+:::
+
+::: proof
+$\varphi(\tau)\defeq\norm{x+\tau h}_{1}$ は凸関数である。$0<\tau<\tau_{0}\defeq\min_{j\in S}\abs{x_{j}}/(\abs{h_{j}}+1)$（$S=\varnothing$ なら $\tau_{0}\defeq\infty$）では、$j\in S$ について $x_{j}+\tau h_{j}$ は $x_{j}$ と同じ符号をもつので
+$$
+\varphi(\tau)-\varphi(0)=\tau\Bigl(\sum_{j\in S}\operatorname{sgn}(x_{j})h_{j}+\norm{h_{S^{c}}}_{1}\Bigr)
+$$
+である。右辺の括弧を $c(h)$ とおく。$c(h)\le0$ なら、小さい $\tau>0$ で $\varphi(\tau)\le\varphi(0)$ なので $h\in\mathcal D(x)$ である。逆に $h\in\mathcal D(x)$ で $\varphi(\tau_{1})\le\varphi(0)$（$\tau_{1}>0$）なら、凸性から $0<\tau\le\tau_{1}$ で $\varphi(\tau)\le(1-\frac\tau{\tau_{1}})\varphi(0)+\frac{\tau}{\tau_{1}}\varphi(\tau_{1})\le\varphi(0)$ で、$\tau<\tau_{0}$ もみたす $\tau$ をとると $\tau c(h)\le0$、すなわち $c(h)\le0$ である。$c$ は凸で正の斉次なので、$\{c\le0\}$ は閉凸錐である。
+:::
+
+::: theorem 降下錐による回復の特徴づけ {#stat:descent-cone-recovery keywords="x is the unique solution of basis pursuit with y = A x iff ker A intersects the descent cone D(x) only at 0; for Gaussian A the success probability depends only on |supp x|" index="降下錐と回復|こうかすいとかいふく" refname="降下錐による回復の特徴づけ"}
+1. $x$ が $y=Ax$ の基底追跡のただ一つの解であることと、$\ker A\cap\mathcal D(x)=\{0\}$ であることは同値である。
+2. $A$ が成分の独立な $N(0,1)$ の $m\times N$ 行列なら、$x$ がただ一つの解である確率は $\abs{\supp x}$ だけで決まる。
+:::
+
+::: intuition
+基底追跡が成功するのは、観測で見えない向き（核）と、$\ell_{1}$ ノルムを増やさない向き（降下錐）が、原点以外で出会わないときである。ガウス行列の核はでたらめな向きの部分空間なので、成功の確率は降下錐の「大きさ」で決まり、降下錐は非零成分の個数だけで（回転・裏返しを除いて）決まる。
+:::
+
+::: proof
+**1.** $\ker A\cap\mathcal D(x)$ が $0$ でない $h$ を含むとし、$\norm{x+\tau h}_{1}\le\norm x_{1}$ となる $\tau>0$ をとる。$z\defeq x+\tau h$ は $Az=Ax$、$z\ne x$、$\norm z_{1}\le\norm x_{1}$ をみたすので、$x$ はただ一つの解ではない。逆に $x$ がただ一つの解でないなら、$Az=Ax$、$z\ne x$、$\norm z_{1}\le\norm x_{1}$ となる $z$ があり（$x$ が最小点でなければ $\norm z_{1}<\norm x_{1}$ の $z$ が、最小点だが一意でなければ別の最小点がある）、$h\defeq z-x$ は $\tau=1$ で $0\ne h\in\ker A\cap\mathcal D(x)$ である。
+
+**2.** $\abs{\supp x}=\abs{\supp x'}$ とする。置換と符号の反転を合わせた行列 $Q$（各行・各列に $\pm1$ がちょうど一つの直交行列）で、$Qx$ と $x'$ の台と符号が一致するものがとれる。\ref{stat:descent-cone-formula} から $\mathcal D(x')=\mathcal D(Qx)$ で、定義から直接 $\mathcal D(Qx)=Q\mathcal D(x)$ である（$\norm{Qv}_{1}=\norm v_{1}$）。$\ker(AQ)=Q^{-1}\ker A$ なので
+$$
+\ker A\cap\mathcal D(x')=\ker A\cap Q\mathcal D(x)=Q\bigl(\ker(AQ)\cap\mathcal D(x)\bigr)
+$$
+である。$AQ$ の列は $A$ の列を並べ替えて符号を変えたもので、成分は再び独立な $N(0,1)$（$N(0,1)$ は対称）なので $AQ$ と $A$ は同じ分布をもつ。1 から、二つの事象の確率は等しい。
+:::
+
+## 位相転移 {#stat:sec-ph-transition}
+
+::: example 数値実験 {#stat:phase-transition-experiment}
+$N=100$、$m=50$ とし、各 $s$ について、成分が独立な $N(0,1)$ の $A$ と、ランダムな台（大きさ $s$）の上に独立な $N(0,1)$ の値をもつ $x$ を 100 組作り、基底追跡（\ref{stat:basis-pursuit-lp.2} の線形計画）を解いて $x$ が回復された割合を数えると、次のようになった（python と線形計画のソルバーで計算した。乱数の種は固定）。
+
+| $s$ | 10 | 14 | 16 | 18 | 20 | 22 | 24 |
+|---|---|---|---|---|---|---|---|
+| 成功の割合 | 100% | 95% | 91% | 71% | 50% | 26% | 8% |
+
+成功の割合は $s\approx20$ の前後で急に落ちる。下で述べる統計的次元の予測（$m=N\psi(s/N)$ をみたす $s$）は $s\approx19.3$ である。
+:::
+
+::: fact ドノホー–タナーの位相転移 {#stat:donoho-tanner keywords="Donoho-Tanner phase transition: for Gaussian measurements, in the limit N -> infinity with m/N -> delta and s/m -> rho, l1 minimization succeeds with probability tending to 1 below a curve rho(delta) and to 0 above it; the curves come from counting faces of randomly projected cross-polytopes (neighborliness); observed universality across matrix ensembles" index="ドノホー–タナーの位相転移|どのほーたなーのいそうてんい, 位相転移（圧縮センシング）|いそうてんいあっしゅくせんしんぐ" refname="ドノホー–タナーの位相転移"}
+ガウス行列による観測で、$N\to\infty$、$m/N\to\delta\in(0,1)$、$s/m\to\rho$ とすると、$\ell_{1}$ 最小化によるスパースなベクトルの回復には、$\rho$ がある曲線 $\rho(\delta)$ より下なら成功の確率が $1$ に、上なら $0$ に近づく、という鋭い境界がある。境界は、$\ell_{1}$ の単位球（正軸体）をランダムに射影した多面体の面の数を数えることで決まる（「すべての $s$-スパースなベクトル」の回復には強い近傍性、「ほとんどの」回復には弱い近傍性が対応する）。D. L. Donoho, J. Tanner, Counting faces of randomly projected polytopes when the projection radically lowers dimension, *J. Amer. Math. Soc.* 22 (2009), 1–53 は、射影した多面体の面の数と元の面の数を比べ、応用としてランダムな射影による信号の回復を扱う（書誌と要旨を検索で確認、2026-12-24）。同じ著者の Observed universality of phase transitions in high-dimensional geometry, with implications for modern data analysis and signal processing, *Philos. Trans. R. Soc. A* 367 (2009), 4273–4293 は、境界の位置がガウス以外の多くのランダム行列でも同じであること（普遍性）を大規模な数値実験で示した（書誌と要旨を検索で確認、2026-12-24）。ここでは証明しない。
+:::
+
+::: fact 統計的次元と近似的な運動学公式 {#stat:statistical-dimension keywords="statistical dimension of a closed convex cone delta(C) = E |Pi_C(g)|^2; Amelunxen-Lotz-McCoy-Tropp: if m <= delta(D) - a_eta sqrt N recovery succeeds with probability <= eta, if m >= delta(D) + a_eta sqrt N with probability >= 1 - eta, a_eta = sqrt(8 log(4/eta)); for the l1 descent cone at an s-sparse vector N psi(s/N) - 2 sqrt(N/s) <= delta(D) <= N psi(s/N)" index="統計的次元|とうけいてきじげん, 近似的な運動学公式|きんじてきなうんどうがくこうしき" refname="統計的次元と近似的な運動学公式"}
+閉凸錐 $C\subseteq\R^{N}$ の**統計的次元** $\delta(C)$ は、標準正規ベクトル $g$ の $C$ への距離射影 $\Pi_{C}(g)$ について $\delta(C)=E\norm{\Pi_{C}(g)}_{2}^{2}$ で与えられる量である（部分空間なら次元に一致する）。D. Amelunxen, M. Lotz, M. B. McCoy, J. A. Tropp, Living on the edge: phase transitions in convex programs with random data, *Information and Inference* 3 (2014), 224–294（arXiv:1303.6672）は次を示した。
+1. $A$ が成分の独立な $N(0,1)$ の $m\times N$ 行列、$0<\eta<1$、$a_{\eta}\defeq\sqrt{8\log(4/\eta)}$ とする。$m\le\delta(\mathcal D(x))-a_{\eta}\sqrt N$ なら基底追跡が $x$ を回復する確率は $\eta$ 以下、$m\ge\delta(\mathcal D(x))+a_{\eta}\sqrt N$ なら $1-\eta$ 以上である（凸関数一般の降下錐について述べられている）。
+2. $x$ が非零成分を $s$ 個もつとき、$N\psi(s/N)-2\sqrt{N/s}\le\delta(\mathcal D(x))\le N\psi(s/N)$ で、
+$$
+\psi(\rho)\defeq\inf_{\tau\ge0}\Bigl\{\rho(1+\tau^{2})+(1-\rho)\sqrt{\frac2\pi}\int_{\tau}^{\infty}(u-\tau)^{2}e^{-u^{2}/2}\,du\Bigr\}
+$$
+である。
+
+（書誌のうち巻・号・頁は他の論文の文献表による。主張は arXiv 版の本文の定理 II と命題 4.5、統計的次元の定義と射影による表示は同じ版の定義 2.2 と命題 2.4 で確認した、2026-12-24。ここでは証明しない。）
+:::
+
+::: intuition
+でたらめな向きの $(N-m)$ 次元の部分空間（核）が錐と交わるかどうかは、錐の「実質的な次元」（統計的次元）と $m$ の大小でほぼ決まり、境目の幅は $\sqrt N$ の程度しかない。$\ell_{1}$ の降下錐の実質的な次元は、非零成分の割合 $\rho$ の関数 $N\psi(\rho)$ で計算でき、これが位相転移の曲線になる。
+:::
+
+::: example
+$\psi$ を数値的に計算すると、$\psi(0.05)\approx0.204$、$\psi(0.1)\approx0.329$、$\psi(0.2)\approx0.511$、$\psi(0.3)\approx0.646$ で、$\psi(\rho)=0.5$ となるのは $\rho\approx0.193$ である（python で計算した）。$N=100$、$m=50$ ではこれは $s\approx19.3$ にあたり、\ref{stat:phase-transition-experiment} の成功率 50% の位置とよく合う。ただし $N=100$ では $a_{\eta}\sqrt N$ が大きく（$\eta=0.01$ で $a_{\eta}\approx6.9$、$a_{\eta}\sqrt N\approx69$）、1 の確率の評価そのものはこの大きさでは何も言わない。$\rho$ が小さいとき $\psi(\rho)\approx2\rho\log(1/\rho)$ の程度になることが知られており（ここでは証明しない）、これは $m\approx2s\log(N/s)$ にあたる。\ref{stat:gaussian-rip} の $s\log(N/s)$ の形はここから見ても正しく、定数は 2 程度まで下げられる。
+:::
+
+## 核ノルム {#stat:sec-ph-nuclear}
+
+スパースなベクトルの代わりに、**低ランク**の行列 $M\in\R^{n_{1}\times n_{2}}$ を、線形な観測 $\mathcal A(M)\in\R^{m}$ から復元する問題を考える。階数は特異値の列の $\ell_{0}$「ノルム」にあたり、その凸な代わりが特異値の $\ell_{1}$ ノルムである。
+
+::: definition 核ノルム {#stat:nuclear-norm keywords="nuclear norm (trace norm, Schatten 1-norm) |X|_* = sum of singular values" index="核ノルム|かくのるむ, トレースノルム|とれーすのるむ, シャッテン 1 ノルム|しゃってんいちのるむ" refname="核ノルム"}
+$X\in\R^{n_{1}\times n_{2}}$ の特異値を $\sigma_{1}\ge\dots\ge\sigma_{r}>0$（$r=\operatorname{rank}X$）とするとき、$\norm X_{\ast}\defeq\sum_{i=1}^{r}\sigma_{i}$ を $X$ の**核ノルム**という。
+:::
+
+::: intuition
+核ノルムは、行列の「大きさ」を特異値の和で測る。階数が特異値の非零の個数（数えるだけで凸でない）であるのに対し、核ノルムはその凸な代わりで、スパース回復の $\ell_{1}$ ノルムと同じ役割を果たす。
+:::
+
+::: proposition 核ノルムの双対性 {#stat:nuclear-norm-duality keywords="|X|_* = max over |Y| <= 1 of <X, Y> (dual of the operator norm), hence the nuclear norm is a norm; |X| <= |X|_F <= |X|_* <= sqrt(rank X) |X|_F" index="核ノルムの双対性|かくのるむのそうついせい" refname="核ノルムの双対性"}
+$X\in\R^{n_{1}\times n_{2}}$ とする。
+1. $\norm X_{\ast}=\max\{\langle X,Y\rangle:Y\in\R^{n_{1}\times n_{2}},\ \norm Y\le1\}$ である。
+2. $\norm\cdot_{\ast}$ は $\R^{n_{1}\times n_{2}}$ 上のノルムである。
+3. $\norm X\le\norm X_{F}\le\norm X_{\ast}\le\sqrt{\operatorname{rank}X}\,\norm X_{F}$ である。
+:::
+
+::: proof
+**1.** 特異値分解（\ref{lin:svd.3}）から、正規直交な $u_{1},\dots,u_{r}\in\R^{n_{1}}$ と $v_{1},\dots,v_{r}\in\R^{n_{2}}$ で $X=\sum_{i}\sigma_{i}u_{i}v_{i}^{\top}$ と書ける。$\norm Y\le1$ なら、$\langle u_{i}v_{i}^{\top},Y\rangle=u_{i}^{\top}Yv_{i}\le\norm{u_{i}}\norm{Yv_{i}}\le1$ なので $\langle X,Y\rangle=\sum_{i}\sigma_{i}u_{i}^{\top}Yv_{i}\le\sum_{i}\sigma_{i}$ である。$X\ne0$ なら $Y_{0}\defeq\sum_{i}u_{i}v_{i}^{\top}$ について、$v\in\R^{n_{2}}$ で $\norm{Y_{0}v}^{2}=\sum_{i}\langle v_{i},v\rangle^{2}\le\norm v^{2}$（ベッセルの不等式）から $\norm{Y_{0}}\le1$ で、$\langle X,Y_{0}\rangle=\sum_{i}\sigma_{i}$ なので最大値が達成される。$X=0$ なら $Y=0$ でよい。
+
+**2.** 1 から $\norm\cdot_{\ast}$ は線形汎関数 $X\mapsto\langle X,Y\rangle$ の最大値なので、$\norm{X+X'}_{\ast}\le\norm X_{\ast}+\norm{X'}_{\ast}$ と $\norm{cX}_{\ast}=\abs c\norm X_{\ast}$ をみたす（後者は $Y$ を $\operatorname{sgn}(c)Y$ に替えればよい）。$\norm X_{\ast}=0$ なら特異値がすべて $0$ で $X=0$ である。
+
+**3.** $\norm X_{F}^{2}=\operatorname{tr}(X^{\top}X)=\sum_{i}\sigma_{i}^{2}$（$u_{i},v_{i}$ の正規直交性）と $\norm X=\sigma_{1}$（\ref{calc:operator-norm-eigenvalue.2} と \ref{lin:svd.3} の $\sigma_{i}^{2}$ が $X^{\top}X$ の固有値であること）から、$\sigma_{1}^{2}\le\sum\sigma_{i}^{2}\le(\sum\sigma_{i})^{2}$ と、コーシー–シュワルツの不等式 $\sum_{i\le r}\sigma_{i}\le\sqrt r(\sum\sigma_{i}^{2})^{1/2}$ を得る。
+:::
+
+::: remark
+線形写像 $\mathcal A\colon\R^{n_{1}\times n_{2}}\to\R^{m}$ が、階数 $r$ 以下の行列の上で $(1-\delta)\norm X_{F}^{2}\le\norm{\mathcal A(X)}^{2}\le(1+\delta)\norm X_{F}^{2}$ をみたす（行列の制限等長性）なら、核ノルム最小化が最小の階数の解を回復することが B. Recht, M. Fazel, P. A. Parrilo, Guaranteed minimum-rank solutions of linear matrix equations via nuclear norm minimization, *SIAM Rev.* 52 (2010), 471–501 で示された（書誌と要旨を検索で確認、2026-12-24。ここでは証明しない）。ガウスの観測では $m\gtrsim r(n_{1}+n_{2})$ でこの性質が成り立ち、これは階数 $r$ の行列の自由度 $r(n_{1}+n_{2}-r)$ と同じ程度である。
+:::
+
+## 行列補完 {#stat:sec-ph-completion}
+
+**行列補完**は、$n_{1}\times n_{2}$ の低ランク行列 $M$ の成分のうち、添字の集合 $\Omega\subseteq[n_{1}]\times[n_{2}]$ の上の値 $M_{ij}$（$(i,j)\in\Omega$）だけを観測して、$M$ 全体を求める問題である（映画の評価の表の空欄を埋める推薦システムが典型例）。凸緩和は
+$$
+\text{最小化 }\norm X_{\ast}\quad\text{条件 }X_{ij}=M_{ij}\ ((i,j)\in\Omega)
+$$
+である。観測が成分そのものなので、ランダムな観測と違って、行列によっては原理的に復元できない。
+
+::: proposition 行列補完の必要条件 {#stat:completion-necessary keywords="matrix completion is impossible if some row or column contains no observed entry (rank one perturbations agree on Omega), and for spiky matrices such as e_1 e_1^T unless the nonzero entry is observed; motivation for incoherence and for n log n samples" index="行列補完|ぎょうれつほかん, 非干渉性（行列補完）|ひかんしょうせいぎょうれつほかん" refname="行列補完の必要条件"}
+1. ある行 $i_{0}$ について、$(i_{0},j)\in\Omega$ となる $j$ がないとする。このとき、階数 $1$ の行列 $M=uv^{\top}$（$v\ne0$）について、$u$ の第 $i_{0}$ 成分だけを変えた $u'$ による $M'=u'v^{\top}$ は、$\Omega$ の上で $M$ と一致し、$M'\ne M$ で、階数は $1$ のままである。列についても同様である。
+2. $(1,1)\notin\Omega$ なら、階数 $1$ の行列 $e_{1}e_{1}^{\top}$ と零行列は $\Omega$ の上で一致する。
+:::
+
+::: proof
+**1.** $(i,j)\in\Omega$ なら $i\ne i_{0}$ なので $M'_{ij}=u'_{i}v_{j}=u_{i}v_{j}=M_{ij}$ である。$v_{j}\ne0$ となる $j$ について $M'_{i_{0}j}-M_{i_{0}j}=(u'_{i_{0}}-u_{i_{0}})v_{j}\ne0$ なので $M'\ne M$ で、$u'\ne0$ をとれば $M'$ の階数は $1$ である。
+
+**2.** $e_{1}e_{1}^{\top}$ の非零の成分は $(1,1)$ だけである。
+:::
+
+::: intuition
+どの行にもどの列にも少なくとも一つ観測がなければならない。成分を一様にでたらめに観測すると、すべての行と列に観測が入るには（クーポン収集の問題と同じ理由で）$n\log n$ 程度の観測が要ると考えられる。また、行列の「質量」が少数の成分に集中していると（2 の例）、その成分を観測しない限り復元できない。そこで、特異ベクトルが座標軸に偏らないこと（**非干渉性**）を仮定する。
+:::
+
+::: fact 行列補完の定理 {#stat:matrix-completion-theorem keywords="Candes-Recht 2009: under incoherence, m >= C n^{1.2} r log n uniformly random entries suffice for exact recovery of most n x n rank r matrices by nuclear norm minimization with high probability; improved to n r polylog n by Candes-Tao 2010 and Recht 2011" index="行列補完の定理|ぎょうれつほかんのていり" refname="行列補完の定理"}
+E. J. Candès, B. Recht, Exact matrix completion via convex optimization, *Found. Comput. Math.* 9 (2009), 717–772 は、観測する成分の数 $m$ が $m\ge Cn^{1.2}r\log n$（$C$ は定数）をみたし、成分を一様にランダムに選ぶなら、高い確率で、ほとんどの $n\times n$ の階数 $r$ の行列が核ノルム最小化で正確に復元されることを示した（書誌と、この主張が要旨に述べられていることを検索で確認、2026-12-24。「ほとんどの」は非干渉性の条件で定式化される）。必要な観測数は E. J. Candès, T. Tao, The power of convex relaxation: near-optimal matrix completion, *IEEE Trans. Inform. Theory* 56 (2010), 2053–2080 で $nr\,\mathrm{polylog}(n)$ の程度に改良され、B. Recht, A simpler approach to matrix completion, *J. Mach. Learn. Res.* 12 (2011), 3413–3430 はより簡単な証明とよい評価を与えた（いずれも書誌と要旨を検索で確認、2026-12-24。評価の正確な形は未確認）。ここでは証明しない。
+:::
+
+## 問題 {#stat:sec-ph-problems}
+
+::: problem {#stat:prob-ph-descent-1d}
+$N=2$、$x=(1,0)^{\top}$ のとき $\mathcal D(x)$ を図示し、$A=(a_{1}\ \ a_{2})\in\R^{1\times2}$（$a_{1}\ne0$）について、基底追跡が $x$ を回復する条件を $a_{1},a_{2}$ で表せ。
+:::
+
+::: solution
+\ref{stat:descent-cone-formula} から $\mathcal D(x)=\{h:h_{1}+\abs{h_{2}}\le0\}$ で、$h_{1}\le-\abs{h_{2}}$、すなわち原点から左に開いた直角の錐（半直線 $h_{2}=\pm h_{1}$、$h_{1}\le0$ で挟まれた部分）である。$\ker A$ は $(-a_{2},a_{1})$ の張る直線である（$a_{1}\ne0$ なので $0$ でない）。\ref{stat:descent-cone-recovery.1} から、回復の条件は $t(-a_{2},a_{1})\notin\mathcal D(x)$（$t\ne0$）、すなわちすべての $t\ne0$ で $-ta_{2}+\abs{ta_{1}}>0$ で、$\abs{a_{1}}>\abs{a_{2}}$ と同値である（$t$ の符号を $a_{2}$ に合わせると条件は $\abs{a_{1}}>\abs{a_{2}}$ になり、逆向きの $t$ では自動的に成り立つ）。これは \ref{stat:nsp-fixed-support} の $S=\{1\}$ の条件 $\abs{v_{1}}<\abs{v_{2}}$（$v\in\ker A$）とも一致する。
+:::
+
+::: problem {#stat:prob-ph-nuclear}
+$X=\begin{pmatrix}3&0\\4&0\end{pmatrix}$ の核ノルム・フロベニウスノルム・作用素ノルムを求めよ。また $Y=\begin{pmatrix}2&1\\-1&0\end{pmatrix}$ について $\norm{X+Y}_{\ast}\le\norm X_{\ast}+\norm Y_{\ast}$ を数値で確かめよ。
+:::
+
+::: solution
+$X=(3,4)^{\top}(1,0)$ は階数 $1$ で、特異値は $\norm{(3,4)}=5$ だけなので、$\norm X_{\ast}=\norm X_{F}=\norm X=5$ である。$Y^{\top}Y=\begin{pmatrix}5&2\\2&1\end{pmatrix}$ の固有値は $3\pm2\sqrt2$ なので特異値は $\sqrt2\pm1$、$\norm Y_{\ast}=2\sqrt2\approx2.828$ である。$X+Y=\begin{pmatrix}5&1\\3&0\end{pmatrix}$ で、$(X+Y)^{\top}(X+Y)=\begin{pmatrix}34&5\\5&1\end{pmatrix}$ の固有値 $\lambda_{\pm}$ は和 $35$、積 $9$ なので、特異値の和は $\sqrt{\lambda_{+}}+\sqrt{\lambda_{-}}=\sqrt{\lambda_{+}+\lambda_{-}+2\sqrt{\lambda_{+}\lambda_{-}}}=\sqrt{35+6}=\sqrt{41}\approx6.403$ である。確かに $6.403\le5+2.828$ である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{stat:descent-cone-recovery} の 1 は $A$ について何も仮定せず、2 はガウス行列の列の交換と符号の反転についての不変性だけを使う（回転不変性全体は使わない）。統計的次元の理論（\ref{stat:statistical-dimension}）は、ガウス行列の核が一様にランダムな部分空間であること（回転不変性）を本質的に使う。位相転移の曲線の普遍性は、成分が独立な広いクラスの行列について M. Bayati, M. Lelarge, A. Montanari, Universality in polytope phase transitions and message passing algorithms, *Ann. Appl. Probab.* 25 (2015) で証明されたとされる（巻と年は検索結果による。頁は未確認）。
+
+**変形と一般化.** 同じ枠組みは、二つの構造の分離（スパースな成分と低ランクの成分への分解、ロバスト主成分分析）や、非負のスパースなベクトル（単体の射影）にも適用でき、それぞれの降下錐の統計的次元が位相転移の位置を与える。行列補完の理論は、推薦システムのほか、位相回復（位相のない観測からの信号の復元）などの「持ち上げ」による凸緩和にも使われる。
+
+**高い視点から.** スパースなベクトルと低ランクの行列は、どちらも「少数の原子（座標ベクトル、階数 1 の行列）の和で書ける」という構造で、$\ell_{1}$ ノルムと核ノルムは、その原子の集合の凸包をノルムの単位球とする「原子ノルム」の例である。基底追跡の成功は、原子の凸包の低次元の面が、ランダムな部分空間から見えるかどうかという凸幾何の問題になる。比喩で言えば、位相転移は高次元の凸体の「影」の見え方の問題で、低い次元に射影しても角が角のまま残るか、影の中に埋もれてしまうかが、観測の数を一定の割合で境に急に入れ替わるのである。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \ref[演習]{stat:sec-ph-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

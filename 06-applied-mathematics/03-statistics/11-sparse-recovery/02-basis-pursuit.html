@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>基底追跡と零空間性 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/11-sparse-recovery/02-basis-pursuit.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 基底追跡と零空間性 {#stat:page-basis-pursuit keywords="basis pursuit: minimize |z|_1 subject to A z = y, existence of minimizers, linear programming reformulation, null space property of order s, NSP is equivalent to exact recovery of every s-sparse vector by l1 minimization (Cohen-Dahmen-DeVore), NSP implies spark > 2s, stable null space property and l1 instance optimality |x - x#|_1 <= 2(1+rho)/(1-rho) sigma_s(x)_1, robust null space property and quadratically constrained basis pursuit with noise, dual certificate sufficient condition"}
+
+前のページでは、$s$-スパースな解が一意に決まる条件（スパーク条件）を調べたが、最もスパースな解を求める $\ell_{0}$ 最小化は計算が難しかった。このページでは、代わりに凸な問題
+$$
+\text{最小化 }\norm z_{1}\quad\text{条件 }Az=y
+$$
+（**基底追跡**）を解くことにし、それが**すべて**の $s$-スパースなベクトルを正確に回復するための必要十分条件が、行列の核についての条件（**零空間性**）であることを示す。さらに、零空間性を少し強めた条件のもとで、$x$ がちょうどスパースでないときや観測に誤差があるときにも、誤差が最良 $s$ 項近似誤差 $\sigma_{s}(x)_{1}$ と雑音の大きさで抑えられることを示す。
+
+## 記法と定義の確認 {#stat:sec-bp-notation}
+
+::: notation
+- 台・$\Sigma_{s}$・$\sigma_{s}(x)_{p}$・スパークとその条件は前のページのとおり：\ref{stat:sparse-vector}, \ref{stat:best-s-term}, \ref{stat:best-s-term-largest}, \ref{stat:spark}, \ref{stat:spark-uniqueness}。$x_{S}$、$A_{S}$、$S^{c}$ の約束も同じである。
+- 凸最適化と位相の結果 \ref{opt:convex-minimizers.2}（最小点の集合の凸性）, \ref{opt:subdifferential-norm}, \ref{opt:standard-form}, \ref{top:extreme-value} を使う。
+- $\operatorname{sgn}t$ は $t>0$ で $1$、$t<0$ で $-1$、$t=0$ で $0$。
+- 体系は $\ZFC$。**選択公理**：このページの議論の中では使わない。
+:::
+
+## 基底追跡 {#stat:sec-bp-definition}
+
+::: definition 基底追跡 {#stat:basis-pursuit keywords="basis pursuit (l1 minimization) P_1(y): minimize |z|_1 subject to A z = y; quadratically constrained basis pursuit P_{1,eta}(y): minimize |z|_1 subject to |A z - y|_2 <= eta" index="基底追跡|きていついせき, ℓ1 最小化|えるわんさいしょうか, 2 次制約つき基底追跡|にじせいやくつききていついせき" refname="基底追跡"}
+$A\in\R^{m\times N}$、$y\in\R^{m}$ とする。$Az=y$ をみたす $z$ のうちで $\norm z_{1}$ を最小にするものを求める問題を**基底追跡**といい、その最小点を基底追跡の解と呼ぶ。$\eta\ge0$ について、$\norm{Az-y}_{2}\le\eta$ をみたす $z$ のうちで $\norm z_{1}$ を最小にする問題を **2 次制約つき基底追跡**という（$\eta=0$ なら基底追跡）。
+:::
+
+::: intuition
+観測と矛盾しない（あるいは雑音の大きさ $\eta$ の範囲で矛盾しない）ベクトルのうち、成分の絶対値の和が最小のものを選ぶ。スパースさの代わりに「絶対値の和の小ささ」を求めるのである。名前は、辞書（$A$ の列）から信号を表す基底を探し出すことに由来する。
+:::
+
+::: proposition 基底追跡の解の存在と線形計画への書き換え {#stat:basis-pursuit-lp keywords="if the constraint set is nonempty, basis pursuit and its quadratically constrained version have minimizers and the set of minimizers is convex; basis pursuit is equivalent to the linear program min 1^T(u + v) s.t. A(u - v) = y, u, v >= 0" index="基底追跡の線形計画表示|きていついせきのせんけいけいかくひょうじ"}
+$A\in\R^{m\times N}$、$y\in\R^{m}$、$\eta\ge0$ とし、$F\defeq\{z:\norm{Az-y}_{2}\le\eta\}$ が空でないとする。
+1. $F$ の上で $\norm z_{1}$ は最小値をとり、最小点の集合は凸である。
+2. $\eta=0$ のとき、基底追跡は線形計画問題「$u,v\in\R^{N}$、$u,v\ge0$（成分ごと）、$A(u-v)=y$ のもとで $\sum_{j}(u_{j}+v_{j})$ を最小化」と同値である：両者の最小値は等しく、$z$ が基底追跡の解なら $(u,v)\defeq(z_{+},z_{-})$（成分ごとの正の部分と負の部分）が線形計画の解であり、$(u,v)$ が線形計画の解なら $u-v$ は基底追跡の解である。
+:::
+
+::: proof
+**1.** $z_{0}\in F$ をとる。$K\defeq F\cap\{z:\norm z_{1}\le\norm{z_{0}}_{1}\}$ は、連続写像 $z\mapsto\norm{Az-y}_{2}$ と $z\mapsto\norm z_{1}$ による閉集合の逆像の共通部分なので閉で、有界である。よってハイネ–ボレルの定理からコンパクトで、空でない（$z_{0}\in K$）。$\norm\cdot_{1}$ は連続なので \ref{top:extreme-value} から $K$ の上で最小点 $z^{\ast}$ をもち、$F\setminus K$ の点 $z$ では $\norm z_{1}>\norm{z_{0}}_{1}\ge\norm{z^{\ast}}_{1}$ なので、$z^{\ast}$ は $F$ の上の最小点である。$F$ は凸（$z\mapsto\norm{Az-y}_{2}$ は凸関数）で $\norm\cdot_{1}$ は凸なので、最小点の集合は凸である（\ref{opt:convex-minimizers.2}）。
+
+**2.** $(u,v)$ が線形計画の許容解なら $z\defeq u-v$ は $Az=y$ をみたし、$\abs{z_{j}}=\abs{u_{j}-v_{j}}\le u_{j}+v_{j}$ から $\norm z_{1}\le\sum_{j}(u_{j}+v_{j})$ である。逆に $Az=y$ なら $(z_{+},z_{-})$ は許容解で、$\sum_{j}(z_{+,j}+z_{-,j})=\norm z_{1}$ である。この二つから最小値は等しく、述べた対応で解が解に移る（$z$ が基底追跡の解なら $(z_{+},z_{-})$ の値 $\norm z_{1}$ は線形計画の最小値に等しい。$(u,v)$ が線形計画の解なら $\norm{u-v}_{1}\le\sum(u_{j}+v_{j})$ が最小値に等しいので $u-v$ は基底追跡の解である）。この線形計画は、変数 $(u,v)\in\R^{2N}$、制約 $(A\ {-A})(u,v)^{\top}=y$、$(u,v)\ge0$ をもつ標準形（\ref{opt:standard-form}）である。
+:::
+
+## 零空間性 {#stat:sec-bp-nsp}
+
+::: definition 零空間性 {#stat:null-space-property keywords="null space property of order s: for every nonzero v in ker A and every S with |S| <= s, |v_S|_1 < |v_{S^c}|_1; equivalently |v_S|_1 < |v|_1 / 2; null space property relative to a fixed set S" index="零空間性|れいくうかんせい, ヌル空間性|ぬるくうかんせい, 零空間条件|れいくうかんじょうけん" refname="零空間性"}
+$S\subseteq[N]$ について、$A$ が **$S$ に関する零空間性**をもつとは、$0$ でないすべての $v\in\ker A$ で
+$$
+\norm{v_{S}}_{1}<\norm{v_{S^{c}}}_{1}
+$$
+が成り立つことをいう。$\abs S\le s$ となるすべての $S$ に関して零空間性をもつとき、$A$ は **$s$ 次の零空間性**をもつという。
+:::
+
+::: intuition
+観測で見えないベクトル（核の元）は、どの $s$ 個の座標にも質量（$\ell_{1}$ ノルム）の半分以上を集中させられない、という条件である。核の元が「広がっている」なら、スパースなベクトルに核の元を足すと必ず $\ell_{1}$ ノルムが増えるので、スパースなベクトルが $\ell_{1}$ 最小になる。$\norm{v_{S}}_{1}<\norm{v_{S^{c}}}_{1}$ は両辺に $\norm{v_{S}}_{1}$ を足すと $\norm{v_{S}}_{1}<\frac12\norm v_{1}$ と同じである。
+:::
+
+::: proposition 固定した台の上の回復 {#stat:nsp-fixed-support keywords="every x supported in S is the unique minimizer of |z|_1 subject to A z = A x iff A has the null space property relative to S" index="固定した台の回復|こていしただいのかいふく"}
+$S\subseteq[N]$ について、次は同値である。
+1. $\supp x\subseteq S$ となるすべての $x$ について、$x$ は $y=Ax$ の基底追跡のただ一つの解である。
+2. $A$ は $S$ に関する零空間性をもつ。
+:::
+
+::: proof
+**Step 1（2 ⇒ 1）.** 【主張：零空間性があれば、$\supp x\subseteq S$ のとき $Az=Ax$、$z\ne x$ なら $\norm x_{1}<\norm z_{1}$】$v\defeq x-z$ とおくと $0\ne v\in\ker A$ で、$x_{S^{c}}=0$ なので $v_{S^{c}}=-z_{S^{c}}$ である。三角不等式と零空間性から
+$$
+\norm x_{1}=\norm{x_{S}}_{1}\le\norm{x_{S}-z_{S}}_{1}+\norm{z_{S}}_{1}=\norm{v_{S}}_{1}+\norm{z_{S}}_{1}<\norm{v_{S^{c}}}_{1}+\norm{z_{S}}_{1}=\norm{z_{S^{c}}}_{1}+\norm{z_{S}}_{1}=\norm z_{1}
+$$
+が成り立つ。
+
+**Step 2（1 ⇒ 2）.** 【主張：1 が成り立てば、$0\ne v\in\ker A$ について $\norm{v_{S}}_{1}<\norm{v_{S^{c}}}_{1}$】$x\defeq v_{S}$、$z\defeq-v_{S^{c}}$ とおく。$Ax-Az=Av=0$ で、$\supp x\subseteq S$ である。$z=x$ なら、$v_{S}$ と $-v_{S^{c}}$ の台は交わらないので両方 $0$ で $v=0$ となり矛盾する。よって $z\ne x$ は $Az=Ax$ をみたす別の点で、1 から $\norm{v_{S}}_{1}=\norm x_{1}<\norm z_{1}=\norm{v_{S^{c}}}_{1}$ である。
+:::
+
+::: theorem 零空間性と一様な回復 {#stat:nsp-recovery keywords="A has the null space property of order s iff every s-sparse x is the unique solution of basis pursuit with y = A x (uniform exact recovery by l1 minimization); Cohen-Dahmen-DeVore 2009" index="零空間性と回復の同値|れいくうかんせいとかいふくのどうち" refname="零空間性と一様な回復"}
+$A\in\R^{m\times N}$、$1\le s\le N$ とする。次は同値である。
+1. すべての $x\in\Sigma_{s}$ について、$x$ は $y=Ax$ の基底追跡のただ一つの解である。
+2. $A$ は $s$ 次の零空間性をもつ。
+:::
+
+::: intuition
+$\ell_{1}$ 最小化がどんな $s$-スパースなベクトルも正確に取り戻せるのは、観測で見えない方向（核）がどの $s$ 個の座標にも偏っていないときで、そのときに限る。回復できるかどうかは、行列の核という一つの部分空間の形だけで決まる。
+:::
+
+::: proof
+**Step 1（1 ⇒ 2）.** 【主張：1 なら、$\abs S\le s$ のすべての $S$ に関して零空間性がある】$\abs S\le s$ とすると、$\supp x\subseteq S$ のベクトルは $s$-スパースなので、1 から \ref{stat:nsp-fixed-support.1} が成り立つ。\ref{stat:nsp-fixed-support} から $A$ は $S$ に関する零空間性をもつ。
+
+**Step 2（2 ⇒ 1）.** 【主張：2 なら、$s$-スパースな $x$ は基底追跡のただ一つの解】$x\in\Sigma_{s}$ について $S\defeq\supp x$ は $\abs S\le s$ をみたし、2 から $A$ は $S$ に関する零空間性をもつ。\ref{stat:nsp-fixed-support} の 2 ⇒ 1 から、$x$ はただ一つの解である。
+
+::: hypcheck
+- **一様性**：1 は「すべての $s$-スパースなベクトル」についての主張である。特定の $x$ だけの回復は、その台と符号に依存する、より弱い条件（\ref{stat:dual-certificate}）で保証される。
+- **基底追跡の解の存在**：1 の「ただ一つの解」は、解の存在（\ref{stat:basis-pursuit-lp.1}）を含めて述べている。2 ⇒ 1 では $x$ 自身が最小点であることを Step 1 の不等式で直接示しているので、存在定理は使っていない。
+- **零空間性は行の取り替えで変わらない**：条件は $\ker A$ だけで決まるので、可逆な $G$ について $GA$ も同じ性質をもつ。行列の列の正規化などの「大きさ」の情報は使っていない（この点が後の制限等長性と異なる）。
+:::
+:::
+
+::: corollary 零空間性とスパーク {#stat:nsp-spark keywords="the null space property of order s implies spark(A) > 2s, hence l0 uniqueness and m >= 2s" index="零空間性とスパーク|れいくうかんせいとすぱーく"}
+$2s\le N$ とする。$A$ が $s$ 次の零空間性をもてば $\operatorname{spark}(A)>2s$ で、とくに $m\ge2s$ である。
+:::
+
+::: proof
+$0\ne v\in\ker A\cap\Sigma_{2s}$ があるとし、$S$ を $v$ の絶対値の大きい $s$ 個の添字の集合とする（\ref{stat:best-s-term-largest} の約束）。$v_{S^{c}}$ の非零成分は高々 $s$ 個で、どれも $v_{S}$ の各成分以下の絶対値をもつので $\norm{v_{S^{c}}}_{1}\le\norm{v_{S}}_{1}$ となり、零空間性に反する。よって $\ker A\cap\Sigma_{2s}=\{0\}$ で、\ref{stat:spark-uniqueness.2} と \ref{stat:spark-uniqueness.3} の同値から結論を得る（$m\ge2s$ も同じ定理による）。
+:::
+
+## 安定な零空間性と最良 $s$ 項近似 {#stat:sec-bp-stable}
+
+実際の信号はちょうどスパースではない。そこで零空間性を、比 $\rho<1$ をつけて定量化する。
+
+::: definition 安定な零空間性と頑健な零空間性 {#stat:stable-nsp keywords="stable null space property of order s with constant 0 < rho < 1: |v_S|_1 <= rho |v_{S^c}|_1 for v in ker A and |S| <= s; robust null space property with constants rho, tau: |v_S|_1 <= rho |v_{S^c}|_1 + tau |A v|_2 for all v in R^N" index="安定な零空間性|あんていなれいくうかんせい, 頑健な零空間性|がんけんなれいくうかんせい" refname="安定な零空間性と頑健な零空間性"}
+$0<\rho<1$、$\tau>0$ とする。
+1. すべての $v\in\ker A$ と $\abs S\le s$ となるすべての $S$ で $\norm{v_{S}}_{1}\le\rho\norm{v_{S^{c}}}_{1}$ のとき、$A$ は定数 $\rho$ の **$s$ 次の安定な零空間性**をもつという。
+2. すべての $v\in\R^{N}$ と $\abs S\le s$ となるすべての $S$ で $\norm{v_{S}}_{1}\le\rho\norm{v_{S^{c}}}_{1}+\tau\norm{Av}_{2}$ のとき、$A$ は定数 $\rho,\tau$ の **$s$ 次の頑健な零空間性**をもつという。
+:::
+
+::: intuition
+安定な零空間性は「核の元は、どの $s$ 座標にも質量の一定の割合 $\rho/(1+\rho)<\frac12$ までしか集められない」という余裕つきの零空間性である。頑健な零空間性は、核に「近い」ベクトル（$Av$ が小さいもの）にも同じことを要求する。$v\in\ker A$ なら 2 は 1 に戻るので、2 ⇒ 1 ⇒ 零空間性である（1 で $v\ne0$ なら $\norm{v_{S^{c}}}_{1}>0$ でなければ $\norm{v_{S}}_{1}\le0$ から $v=0$ となるので、$\norm{v_{S}}_{1}\le\rho\norm{v_{S^{c}}}_{1}<\norm{v_{S^{c}}}_{1}$）。
+:::
+
+::: lemma 安定な零空間性による $\ell_{1}$ の評価 {#stat:stable-nsp-lemma keywords="under the robust null space property, for all x, z: |z - x|_1 <= (1+rho)/(1-rho) (|z|_1 - |x|_1 + 2 sigma_s(x)_1) + 2 tau/(1-rho) |A(z - x)|_2; for the stable NSP the last term is absent when A z = A x" index="零空間性による誤差評価|れいくうかんせいによるごさひょうか"}
+$A$ が定数 $\rho,\tau$ の $s$ 次の頑健な零空間性をもつなら、すべての $x,z\in\R^{N}$ について
+$$
+\norm{z-x}_{1}\le\frac{1+\rho}{1-\rho}\bigl(\norm z_{1}-\norm x_{1}+2\sigma_{s}(x)_{1}\bigr)+\frac{2\tau}{1-\rho}\norm{A(z-x)}_{2}
+$$
+が成り立つ。$A$ が定数 $\rho$ の安定な零空間性をもつなら、$Az=Ax$ となる $x,z$ について、右辺の最後の項を除いた不等式が成り立つ。
+:::
+
+::: proof
+**Step 1（錐の不等式）.** 【主張：$v\defeq z-x$、$S$ を $x$ の絶対値の大きい $s$ 個の添字とすると、$\norm{v_{S^{c}}}_{1}\le\norm z_{1}-\norm x_{1}+2\sigma_{s}(x)_{1}+\norm{v_{S}}_{1}$】\ref{stat:best-s-term-largest.1} から $\norm{x_{S^{c}}}_{1}=\sigma_{s}(x)_{1}$ で、$\norm{x_{S}}_{1}=\norm x_{1}-\sigma_{s}(x)_{1}$ である。三角不等式から
+$$
+\norm z_{1}=\norm{x_{S}+v_{S}}_{1}+\norm{x_{S^{c}}+v_{S^{c}}}_{1}\ge\norm{x_{S}}_{1}-\norm{v_{S}}_{1}+\norm{v_{S^{c}}}_{1}-\norm{x_{S^{c}}}_{1}=\norm x_{1}-2\sigma_{s}(x)_{1}-\norm{v_{S}}_{1}+\norm{v_{S^{c}}}_{1}
+$$
+となり、移項すれば主張を得る。
+
+**Step 2（$v_{S^{c}}$ の評価）.** 【主張：$(1-\rho)\norm{v_{S^{c}}}_{1}\le\norm z_{1}-\norm x_{1}+2\sigma_{s}(x)_{1}+\tau\norm{Av}_{2}$】頑健な零空間性 $\norm{v_{S}}_{1}\le\rho\norm{v_{S^{c}}}_{1}+\tau\norm{Av}_{2}$ を Step 1 に代入して移項する。
+
+**Step 3（全体）.** 【主張：結論の不等式】もう一度頑健な零空間性を使うと
+$$
+\norm v_{1}=\norm{v_{S}}_{1}+\norm{v_{S^{c}}}_{1}\le(1+\rho)\norm{v_{S^{c}}}_{1}+\tau\norm{Av}_{2}
+$$
+で、Step 2 を代入すると、$\norm v_{1}\le\frac{1+\rho}{1-\rho}(\norm z_{1}-\norm x_{1}+2\sigma_{s}(x)_{1})+\bigl(\frac{1+\rho}{1-\rho}+1\bigr)\tau\norm{Av}_{2}$ となる。$\frac{1+\rho}{1-\rho}+1=\frac{2}{1-\rho}$ である。安定な零空間性の場合は、$Av=0$ なので $v\in\ker A$ に対して同じ計算を $\tau\norm{Av}_{2}$ の項なしで行えばよい。
+
+::: hypcheck
+- **$\rho<1$**：Step 2 で $(1-\rho)$ で割るのに使った。$\rho=1$ では係数が発散する。
+- **$S$ の選び方**：Step 1 で $x$ の大きい成分の添字をとったのは、$\norm{x_{S^{c}}}_{1}=\sigma_{s}(x)_{1}$ にするためである。零空間性はすべての $\abs S\le s$ で仮定しているので、どの $S$ でも Step 2 は成り立つ。
+:::
+:::
+
+::: theorem 基底追跡の安定性と頑健性 {#stat:bp-stability keywords="if A has the stable NSP of order s with constant rho, every minimizer x# of basis pursuit with y = A x satisfies |x - x#|_1 <= 2(1+rho)/(1-rho) sigma_s(x)_1; under the robust NSP, every minimizer of quadratically constrained basis pursuit with y = A x + e, |e|_2 <= eta, satisfies |x - x#|_1 <= 2(1+rho)/(1-rho) sigma_s(x)_1 + 4 tau/(1-rho) eta" index="基底追跡の安定性|きていついせきのあんていせい, インスタンス最適性|いんすたんすさいてきせい" refname="基底追跡の安定性と頑健性"}
+1. $A$ が定数 $\rho$ の $s$ 次の安定な零空間性をもつとする。任意の $x\in\R^{N}$ について、$y=Ax$ の基底追跡の任意の解 $x^{\sharp}$ は
+$$
+\norm{x-x^{\sharp}}_{1}\le\frac{2(1+\rho)}{1-\rho}\,\sigma_{s}(x)_{1}
+$$
+をみたす。
+2. $A$ が定数 $\rho,\tau$ の $s$ 次の頑健な零空間性をもつとする。$x\in\R^{N}$、$\norm e_{2}\le\eta$、$y=Ax+e$ とすると、2 次制約つき基底追跡（$\norm{Az-y}_{2}\le\eta$ のもとで $\norm z_{1}$ を最小化）の任意の解 $x^{\sharp}$ は
+$$
+\norm{x-x^{\sharp}}_{1}\le\frac{2(1+\rho)}{1-\rho}\,\sigma_{s}(x)_{1}+\frac{4\tau}{1-\rho}\,\eta
+$$
+をみたす。
+:::
+
+::: intuition
+$\ell_{1}$ 最小化で復元した誤差は、「$x$ を $s$ 項で近似したときの誤差」の定数倍と、雑音の大きさの定数倍で抑えられる。$x$ がちょうど $s$-スパースで雑音がなければ誤差は $0$ で、少しスパースでなかったり少し雑音があったりしても、誤差は少ししか増えない。
+:::
+
+::: proof
+**Step 1（解の存在と $x$ の許容性）.** 【主張：$x$ は制約をみたし、解 $x^{\sharp}$ は $\norm{x^{\sharp}}_{1}\le\norm x_{1}$ をみたす】1 では $Ax=y$、2 では $\norm{Ax-y}_{2}=\norm e_{2}\le\eta$ なので、どちらも $x$ は制約をみたす。制約集合が空でないので解は存在し（\ref{stat:basis-pursuit-lp.1}）、解は最小点なので $\norm{x^{\sharp}}_{1}\le\norm x_{1}$ である。
+
+**Step 2（1）.** 【主張：1 の不等式】$Ax^{\sharp}=y=Ax$ なので、\ref{stat:stable-nsp-lemma} の後半を $z=x^{\sharp}$ に使うと、$\norm{x^{\sharp}-x}_{1}\le\frac{1+\rho}{1-\rho}(\norm{x^{\sharp}}_{1}-\norm x_{1}+2\sigma_{s}(x)_{1})$ である。Step 1 から括弧の中は $2\sigma_{s}(x)_{1}$ 以下である。
+
+**Step 3（2）.** 【主張：2 の不等式】$\norm{A(x^{\sharp}-x)}_{2}\le\norm{Ax^{\sharp}-y}_{2}+\norm{y-Ax}_{2}\le2\eta$ である。\ref{stat:stable-nsp-lemma} を $z=x^{\sharp}$ に使い、Step 1 の $\norm{x^{\sharp}}_{1}-\norm x_{1}\le0$ と合わせると、$\norm{x^{\sharp}-x}_{1}\le\frac{2(1+\rho)}{1-\rho}\sigma_{s}(x)_{1}+\frac{2\tau}{1-\rho}\cdot2\eta$ を得る。
+
+::: hypcheck
+- **安定な（頑健な）零空間性**：Step 2・3 で \ref{stat:stable-nsp-lemma} を通じて使った。ただの零空間性（比 $\rho$ の余裕なし）では、$s$-スパースな $x$ の正確な回復しか保証されず、誤差の評価は得られない。
+- **$\eta$ が雑音の上界であること**：Step 1 で $x$ が許容されることに使った。$\eta<\norm e_{2}$ と小さく見積もると $x$ が許容されず、評価は成り立たない（制約集合が空になることさえある）。
+- **最小点であること**：Step 1 で $\norm{x^{\sharp}}_{1}\le\norm x_{1}$ だけを使った。したがって、最小点でなくても $\norm{z}_{1}\le\norm x_{1}$ をみたす許容点なら同じ評価が成り立つ。
+:::
+:::
+
+## 双対証明書 {#stat:sec-bp-certificate}
+
+一様な回復ではなく、特定の $x$ が基底追跡で回復されることは、核ではなく $A^{\top}$ の像の言葉で確かめられる。
+
+::: proposition 双対証明書による回復 {#stat:dual-certificate keywords="dual certificate: if A_S is injective for S = supp x and there is h = A^T u with h_j = sgn(x_j) on S and |h_j| < 1 off S, then x is the unique solution of basis pursuit; h is a subgradient of |.|_1 at x in the range of A^T" index="双対証明書|そうついしょうめいしょ, 双対多項式|そうついたこうしき" refname="双対証明書による回復"}
+$x\in\R^{N}$、$S\defeq\supp x$ とし、$A_{S}$ が単射（$S$ の列が一次独立）であるとする。ある $u\in\R^{m}$ について $h\defeq A^{\top}u$ が
+- (a) $j\in S$ なら $h_{j}=\operatorname{sgn}x_{j}$、
+- (b) $j\notin S$ なら $\abs{h_{j}}<1$
+
+をみたすなら、$x$ は $y=Ax$ の基底追跡のただ一つの解である。
+:::
+
+::: proof
+$Az=Ax$、$z\ne x$ とし、$v\defeq z-x\in\ker A$ とおく。$\abs{t}\ge\operatorname{sgn}(a)\,t$（$\abs{\operatorname{sgn}a}\le1$）と (a) から、
+$$
+\norm z_{1}=\norm{x_{S}+v_{S}}_{1}+\norm{v_{S^{c}}}_{1}\ge\sum_{j\in S}\operatorname{sgn}(x_{j})(x_{j}+v_{j})+\norm{v_{S^{c}}}_{1}=\norm x_{1}+\langle h_{S},v_{S}\rangle+\norm{v_{S^{c}}}_{1}
+$$
+である。$\langle h,v\rangle=\langle u,Av\rangle=0$ なので $\langle h_{S},v_{S}\rangle=-\langle h_{S^{c}},v_{S^{c}}\rangle\ge-\theta\norm{v_{S^{c}}}_{1}$（$\theta\defeq\max_{j\notin S}\abs{h_{j}}<1$。$S^{c}=\varnothing$ なら $\theta\defeq0$）となり、$\norm z_{1}\ge\norm x_{1}+(1-\theta)\norm{v_{S^{c}}}_{1}$ を得る。$v_{S^{c}}\ne0$ なら $\norm z_{1}>\norm x_{1}$ である。$v_{S^{c}}=0$ なら $\supp v\subseteq S$ で $A_{S}v|_{S}=Av=0$ となり、$A_{S}$ の単射性から $v=0$、これは $z\ne x$ に反する。よって $\norm z_{1}>\norm x_{1}$ である。
+:::
+
+::: remark
+(a)(b) をみたす $h$ は、$\ell_{1}$ ノルムの $x$ での劣勾配（\ref{opt:subdifferential-norm}）で、(b) を等号つきに弱めたものが $\partial\norm\cdot_{1}(x)$ そのものである。$x$ が最小点であることは $0\in\partial(\norm\cdot_{1}+\iota_{\{Az=y\}})(x)$、すなわち劣勾配で $A^{\top}$ の像に入るものの存在と同値であり（線形計画の双対定理による。ここでは証明しない）、双対証明書はそれに「台の外で狭義」という余裕を加えて一意性を得るものである。Candès–Romberg–Tao（2006）は、ランダムな周波数の観測について、このような証明書（「双対多項式」）を構成して回復を示した。
+:::
+
+## 問題 {#stat:sec-bp-problems}
+
+::: problem {#stat:prob-bp-nsp-example}
+$A=(1\ \ 1\ \ {-1})\in\R^{1\times3}$ は 1 次の零空間性をもつか。$y=Ax$ の基底追跡で、$x=e_{1}$ は回復されるか。
+:::
+
+::: solution
+$\ker A=\{v:v_{1}+v_{2}=v_{3}\}$ は 2 次元である。$v=(1,0,1)$ は核に入り、$S=\{1\}$ について $\norm{v_{S}}_{1}=1=\norm{v_{S^{c}}}_{1}$ なので狭義の不等式が成り立たず、1 次の零空間性はもたない（\ref{stat:nsp-recovery}）。実際 $x=e_{1}$ のとき $y=1$ で、$z=e_{1}$ と $z=-e_{3}$ はどちらも $Az=1$、$\norm z_{1}=1$ をみたし、さらに $\norm z_{1}\ge\abs{z_{1}+z_{2}-z_{3}}=1$ なので両方とも最小点である。解が一意でないので、$e_{1}$ は（ただ一つの解としては）回復されない。
+:::
+
+::: problem {#stat:prob-bp-constant}
+$A$ が定数 $\rho$ の $s$ 次の安定な零空間性をもつとき、$x\in\Sigma_{s}$ なら基底追跡の解は $x$ だけであることを、\ref{stat:bp-stability} から導け。また、$\rho=\frac12$ のとき、$\sigma_{s}(x)_{1}=0.01$ なら $\ell_{1}$ 誤差がいくら以下になるか。
+:::
+
+::: solution
+$x\in\Sigma_{s}$ なら $\sigma_{s}(x)_{1}=0$ なので、任意の解 $x^{\sharp}$ について $\norm{x-x^{\sharp}}_{1}\le0$、すなわち $x^{\sharp}=x$ である。解の存在（\ref{stat:basis-pursuit-lp.1}）と合わせて、$x$ がただ一つの解である。$\rho=\frac12$ では係数は $\frac{2(1+1/2)}{1-1/2}=6$ なので、誤差は $0.06$ 以下である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{stat:nsp-recovery} の同値は $A$ の大きさや列の正規化を使わず、$\ker A$ の形だけによる。\ref{stat:bp-stability} の 1 は、逆向きにも成り立つ：「すべての $x$ で $\norm{x-\Delta(Ax)}_{1}\le C\sigma_{s}(x)_{1}$ となる復号写像 $\Delta$ がある」ことと「$2s$ 次の安定な零空間性に類する核の条件」がほぼ同値であることが A. Cohen, W. Dahmen, R. DeVore, Compressed sensing and best $k$-term approximation, *J. Amer. Math. Soc.* 22 (2009), 211–231 で示された（書誌と、零空間による特徴づけがその主題であることは検索で確認、2026-12-24。定数を含む正確な形は未確認。ここでは証明しない）。「零空間性」の名もこの論文に由来するとされる（二次資料による）。基底追跡という名前と方法は S. S. Chen, D. L. Donoho, M. A. Saunders, Atomic decomposition by basis pursuit, *SIAM J. Sci. Comput.* 20 (1998), 33–61 による（書誌を検索で確認、2026-12-24）。
+
+**変形と一般化.** $\ell_{1}$ の代わりに $\ell_{q}$（$0<q<1$）の準ノルムを最小にする場合も、$\norm{v_{S}}_{q}^{q}<\norm{v_{S^{c}}}_{q}^{q}$ という零空間性で同じ同値が成り立ち、$q$ が小さいほど条件は弱くなる（証明は \ref{stat:nsp-fixed-support} の三角不等式を $\norm{a+b}_{q}^{q}\le\norm a_{q}^{q}+\norm b_{q}^{q}$ に替えるだけである）。ただし最小化は凸でなくなる。また、台の中の符号も知っている場合（非負の信号など）には、条件はさらに弱くなる。
+
+**高い視点から.** \ref{stat:nsp-recovery} は、「$x+\ker A$ という平行な部分空間が、$\norm x_{1}$ の大きさの正軸体に $x$ の一点だけで触れる」という幾何の言い換えである。正軸体の頂点・辺・面はスパースなベクトルに対応し、核が正軸体の低次元の面のどれとも「接しない向き」にあれば、どの面の点も正確に回復される。比喩で言えば、零空間性は、観測で見えない「幽霊」のベクトルがどこか少数の座標に化けて出ることを禁じる規則で、幽霊が全座標に薄く広がっている限り、スパースな本物と見間違えることはない。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \ref[演習]{stat:sec-bp-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
