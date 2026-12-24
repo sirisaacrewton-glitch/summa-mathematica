@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIS 問題とアイタイの関数 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/01-computing/05-lattice-cryptography/03-sis.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# SIS 問題とアイタイの関数 {#acs:page-sis keywords="short integer solution problem SIS_{n,m,q,beta}, q-ary lattices Lambda^perp_q(A) and Lambda_q(A), duality Lambda^perp_q(A)^* = (1/q) Lambda_q(A) for prime q and full-rank A, existence of SIS solutions for beta >= sqrt m q^{n/m} by Minkowski, Ajtai's function f_A(x) = A x mod q on {0,1}^m, collision resistance from SIS with beta = sqrt m, one-wayness from collision resistance when 2^m >> q^n, uniformity of A e mod q for discrete Gaussian e (Gentry-Peikert-Vaikuntanathan style) for most A with explicit constants, Ajtai 1996 worst-case to average-case reduction, Micciancio-Regev 2007"}
+
+前のページまでで、格子の短いベクトルを求める問題（\ref{acs:page-lattice-problems}）と、\ref{acs:page-discrete-gaussian}を用意した。このページでは、格子暗号の二つの柱の一つである **SIS 問題**（短い整数解の問題）を定義する。SIS は「ランダムな法 $q$ の一次方程式系の、0 でない短い整数解を求めよ」という問題で、M. Ajtai（1996）は、これを平均的に解くことが、すべての格子について格子問題を近似することと同じくらい難しいことを示した。
+
+ここでは、SIS が q 進格子の最短ベクトル問題であることを確かめ、SIS が難しければアイタイの関数 $f_{A}(x)=Ax\bmod q$ が衝突困難なハッシュ関数になること、さらに一方向関数になることを完全に証明する。また、入力を離散ガウス分布で選ぶと、ほとんどの $A$ について $Ae\bmod q$ がほぼ一様になることを、前のページの平滑化パラメータを使って明示的な定数で示す。最悪ケースからの帰着は主張と出典だけを述べる。
+
+## 記法と定義の確認 {#acs:sec-sis-notation}
+
+::: notation
+- $q\ge2$ は整数、$\mathbb{Z}_{q}\defeq\mathbb{Z}/q\mathbb{Z}$ とする。整数のベクトル・行列を法 $q$ で考えるとき、同じ文字で書く。$\mathbb{Z}_{q}$ の元 $r$ について $|r|_{q}\defeq\min\{|k|:k\in\mathbb{Z},\ k\equiv r\}$ とおく。
+- 格子、指数と共体積の関係 $\det\Lambda'=[\Lambda:\Lambda']\det\Lambda$ は \ref{nt:lattice}、離散部分群による格子の特徴づけは \ref{nt:lattice-discrete-characterization}、双対格子は \ref{nt:dual-lattice}、凸体に関する \ref{nt:successive-minima} とミンコフスキーの定理の形 \ref{nt:minkowski-first-minima} を使う。
+- 前のページの定義と結果 \ref{acs:discrete-gaussian}・\ref{acs:smoothing-parameter}・\ref{acs:smoothing-uniform-cosets}・\ref{acs:gaussian-tail}・\ref{acs:smoothing-dual-bound} を使う。
+- 衝突困難性を明示的な帰着で述べる約束は \ref{acs:hash-collision}・\ref{acs:hash-cr-remark}。一方向関数は \ref{comp:one-way-function}。手続き（攻撃者）は確率的なアルゴリズムで、「成功確率」は問題の入力の選び方と手続きの内部の乱数の両方についての確率である。
+- 体系は $\ZF$。選択公理は使わない（引用する結果の公理の依存は各ページの注意に従う）。
+:::
+
+## SIS 問題と q 進格子 {#acs:sec-sis-problem}
+
+::: definition SIS 問題 {#acs:sis-problem keywords="SIS_{n,m,q,beta}: given a uniformly random A in Z_q^{n x m}, find a nonzero integer vector z with A z = 0 mod q and |z| <= beta (Ajtai 1996)" index="SIS 問題|えすあいえすもんだい, 短い整数解の問題|みじかいせいすうかいのもんだい" refname="SIS 問題"}
+$n,m,q$ を正の整数、$\beta>0$ とする。**SIS 問題** $\mathrm{SIS}_{n,m,q,\beta}$ とは、$\mathbb{Z}_{q}^{n\times m}$ から一様に選んだ行列 $A$ が与えられたとき、
+$$
+Az\equiv0\pmod q,\qquad z\in\mathbb{Z}^{m}\setminus\{0\},\qquad\lVert z\rVert\le\beta
+$$
+をみたす $z$ を求める問題である。
+:::
+
+::: intuition
+$A$ の列は $\mathbb{Z}_{q}^{n}$ のランダムなベクトルである。いくつかの列を小さな整数倍して足し合わせ、ちょうど $0$ にせよ、という問題である。係数を大きくしてよいなら（例えば $z=qe_{1}$）すぐ解けるので、係数を短く保つことが難しさの源である。
+:::
+
+::: definition q 進格子 {#acs:q-ary-lattices keywords="Lambda^perp_q(A) = {z in Z^m : A z = 0 mod q}, Lambda_q(A) = {y in Z^m : y = A^T s mod q for some s}; both contain q Z^m" index="q 進格子|きゅーしんこうし" refname="q 進格子"}
+$A\in\mathbb{Z}_{q}^{n\times m}$ について
+$$
+\Lambda_{q}^{\perp}(A)\defeq\{z\in\mathbb{Z}^{m}:Az\equiv0\},\qquad\Lambda_{q}(A)\defeq\{y\in\mathbb{Z}^{m}:\text{ある }s\in\mathbb{Z}^{n}\text{ で }y\equiv A^{\mathsf T}s\}
+$$
+とおき（合同は法 $q$）、**q 進格子**という。
+:::
+
+::: proposition q 進格子の性質 {#acs:q-ary-properties keywords="Lambda^perp_q(A) and Lambda_q(A) are full-rank lattices containing q Z^m; det Lambda^perp_q(A) = |A Z_q^m| <= q^n; SIS solutions are short nonzero vectors of Lambda^perp_q(A); for prime q and A of rank n, det Lambda^perp = q^n, det Lambda_q = q^{m-n} and Lambda^perp_q(A)^* = (1/q) Lambda_q(A)" index="q 進格子の双対性|きゅーしんこうしのそうついせい"}
+$A\in\mathbb{Z}_{q}^{n\times m}$ とする。
+1. $\Lambda_{q}^{\perp}(A)$ と $\Lambda_{q}(A)$ は $q\mathbb{Z}^{m}$ を含む階数 $m$ の格子である。$\mathrm{SIS}_{n,m,q,\beta}$ の解は、$\Lambda_{q}^{\perp}(A)$ の $0$ でない長さ $\beta$ 以下のベクトルにほかならない。
+2. $\det\Lambda_{q}^{\perp}(A)$ は $A$ の像 $A\mathbb{Z}_{q}^{m}\subseteq\mathbb{Z}_{q}^{n}$ の元の個数に等しく、とくに $q^{n}$ 以下である。
+3. $q$ が素数で $A$ の階数（体 $\mathbb{Z}_{q}$ 上の）が $n$ なら、$\det\Lambda_{q}^{\perp}(A)=q^{n}$、$\det\Lambda_{q}(A)=q^{m-n}$ で、$\Lambda_{q}^{\perp}(A)^{*}=\frac1q\Lambda_{q}(A)$ である。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：格子である】 どちらも $\mathbb{Z}^{m}$ の部分群で、$q\mathbb{Z}^{m}$ を含む（$z\in q\mathbb{Z}^{m}$ なら $Az\equiv0$、$y\in q\mathbb{Z}^{m}$ なら $s=0$ で $y\equiv A^{\mathsf T}0$）。$\mathbb{Z}^{m}$ の部分群は離散で、$q\mathbb{Z}^{m}$ を含むので $\mathbb{R}^{m}$ を張る。\ref{nt:lattice-discrete-characterization} から階数 $m$ の格子である。後半は定義そのものである。
+
+**Step 2（2）.** 【主張：$\mathbb{Z}^{m}/\Lambda_{q}^{\perp}(A)\cong A\mathbb{Z}_{q}^{m}$】 準同型 $\mathbb{Z}^{m}\to\mathbb{Z}_{q}^{n}$、$z\mapsto Az\bmod q$ の核は $\Lambda_{q}^{\perp}(A)$、像は $A\mathbb{Z}_{q}^{m}$ なので、準同型定理から指数は $|A\mathbb{Z}_{q}^{m}|$ である。$\det\mathbb{Z}^{m}=1$ と \ref{nt:lattice} の指数の式から $\det\Lambda_{q}^{\perp}(A)=|A\mathbb{Z}_{q}^{m}|\le q^{n}$ である。
+
+**Step 3（3 の行列式）.** 【主張：$\det\Lambda_{q}^{\perp}(A)=q^{n}$、$\det\Lambda_{q}(A)=q^{m-n}$】 $\mathbb{Z}_{q}$ は体で $A$ の階数は $n$ なので、$A:\mathbb{Z}_{q}^{m}\to\mathbb{Z}_{q}^{n}$ は全射、$A^{\mathsf T}:\mathbb{Z}_{q}^{n}\to\mathbb{Z}_{q}^{m}$ は単射である。前者と Step 2 から $\det\Lambda_{q}^{\perp}(A)=q^{n}$ である。$\Lambda_{q}(A)/q\mathbb{Z}^{m}$ は $A^{\mathsf T}\mathbb{Z}_{q}^{n}$（元の個数 $q^{n}$）と同型なので、$[\mathbb{Z}^{m}:\Lambda_{q}(A)]=q^{m}/q^{n}$ で、$\det\Lambda_{q}(A)=q^{m-n}$ である。
+
+**Step 4（3 の双対性）.** 【主張：$\frac1q\Lambda_{q}(A)\subseteq\Lambda_{q}^{\perp}(A)^{*}$ で、行列式が等しい】 $y=A^{\mathsf T}s+qw$（$s\in\mathbb{Z}^{n}$、$w\in\mathbb{Z}^{m}$）と $z\in\Lambda_{q}^{\perp}(A)$、$Az=qv$（$v\in\mathbb{Z}^{n}$）について $\langle z,y/q\rangle=\langle Az,s\rangle/q+\langle z,w\rangle=\langle v,s\rangle+\langle z,w\rangle\in\mathbb{Z}$ である。よって包含が成り立つ。$\det(\frac1q\Lambda_{q}(A))=q^{-m}q^{m-n}=q^{-n}$ で、\ref{nt:dual-lattice-basis} から $\det\Lambda_{q}^{\perp}(A)^{*}=q^{-n}$ である。\ref{nt:lattice} の指数の式から包含の指数は $1$ で、両者は等しい。
+
+::: hypcheck
+- 3 で $q$ が素数であることは Step 3 の線形代数（階数と全射・単射）に使った。合成数の $q$ でも 1・2 と包含 $\frac1q\Lambda_{q}(A)\subseteq\Lambda_{q}^{\perp}(A)^{*}$ は成り立つ。
+- 階数 $n$ の仮定を外すと、$\det\Lambda_{q}^{\perp}(A)<q^{n}$ となり、Step 3 の値が変わる。
+:::
+:::
+
+::: proposition SIS の解の存在 {#acs:sis-solution-exists keywords="if beta >= sqrt m q^{n/m} then every A has an SIS solution: by Minkowski's theorem for the cube [-1,1]^m there is a nonzero z in Lambda^perp_q(A) with max |z_i| <= q^{n/m}; if 2^m > q^n there is a nonzero solution in {-1,0,1}^m by pigeonhole" index="SIS の解の存在|えすあいえすのかいのそんざい"}
+任意の $A\in\mathbb{Z}_{q}^{n\times m}$ について次が成り立つ。
+1. $\Lambda_{q}^{\perp}(A)$ には $0$ でない $z$ で $\max_{i}|z_{i}|\le q^{n/m}$ のものがある。とくに $\beta\ge\sqrt m\,q^{n/m}$ なら $\mathrm{SIS}_{n,m,q,\beta}$ の解は常に存在する。
+2. $2^{m}>q^{n}$ なら、$\Lambda_{q}^{\perp}(A)$ には $0$ でない $z\in\{-1,0,1\}^{m}$ がある（$\lVert z\rVert\le\sqrt m$）。
+:::
+
+::: proof
+**1.** 立方体 $K\defeq[-1,1]^{m}$ は中心対称な凸体（\ref{nt:convex-body}）で、$\operatorname{vol}(K)=2^{m}$ である。\ref{nt:minkowski-first-minima} から $\lambda_{1}(K,\Lambda_{q}^{\perp}(A))^{m}2^{m}\le2^{m}\det\Lambda_{q}^{\perp}(A)\le2^{m}q^{n}$（\ref{acs:q-ary-properties.2}）、すなわち $\lambda_{1}(K,\Lambda_{q}^{\perp}(A))\le q^{n/m}$ である。\ref{nt:successive-minima-attained.1} から下限は達成され、$0$ でない $z\in q^{n/m}K$ がある。$\lVert z\rVert\le\sqrt m\max_{i}|z_{i}|$ である。
+
+**2.** 写像 $\{0,1\}^{m}\to\mathbb{Z}_{q}^{n}$、$x\mapsto Ax$ は、定義域の元の個数 $2^{m}$ が終域の $q^{n}$ より多いので単射でない（鳩の巣原理）。$Ax\equiv Ax'$、$x\ne x'$ なら、$z\defeq x-x'\in\{-1,0,1\}^{m}\setminus\{0\}$ で $Az\equiv0$ である。
+:::
+
+## アイタイの関数 {#acs:sec-sis-ajtai}
+
+::: definition アイタイの関数 {#acs:ajtai-function keywords="Ajtai's function f_A : {0,1}^m -> Z_q^n, f_A(x) = A x mod q, for uniformly random A; compressing when m > n log_2 q" index="アイタイの関数|あいたいのかんすう" refname="アイタイの関数"}
+$A\in\mathbb{Z}_{q}^{n\times m}$ について、$f_{A}:\{0,1\}^{m}\to\mathbb{Z}_{q}^{n}$、$f_{A}(x)\defeq Ax\bmod q$ を**アイタイの関数**という。$A$ は一様に選び、公開する（関数の族の鍵である）。$m>n\log_{2}q$ のとき、$f_{A}$ は $m$ ビットを $n\log_{2}q$ ビットに圧縮し、衝突は必ず存在する（\ref{acs:sis-solution-exists.2}）。
+:::
+
+::: intuition
+$m$ 本のランダムなベクトルから一部を選んで足し、法 $q$ で表す関数である。選び方の数の方が結果の数より多いので、同じ結果を与える二つの選び方（衝突）は必ずあるが、それを見つけることが難しい、というのが主張である。
+:::
+
+::: theorem SIS が難しければアイタイの関数は衝突困難 {#acs:ajtai-collision-resistance keywords="a collision finder for f_A with success probability eps, running in time T, yields an SIS_{n,m,q,sqrt m} solver with success probability eps and time T plus O(m); z = x - x' lies in {-1,0,1}^m minus 0" index="アイタイの関数の衝突困難性|あいたいのかんすうのしょうとつこんなんせい" refname="SIS が難しければアイタイの関数は衝突困難"}
+一様な $A$ を受け取り、確率 $\varepsilon$ で $f_{A}$ の衝突（$x\ne x'$、$f_{A}(x)=f_{A}(x')$）を出力する手続き $\mathcal{C}$ があれば、$\mathcal{C}$ を一回呼び、引き算を加えるだけで、確率 $\varepsilon$ で $\mathrm{SIS}_{n,m,q,\sqrt m}$ を解く手続きが作れる。したがって、$\mathrm{SIS}_{n,m,q,\sqrt m}$ が難しければ、アイタイの関数の族は衝突困難である。
+:::
+
+::: intuition
+衝突する二つの 0/1 ベクトルの差は、成分が $-1,0,1$ の短いベクトルで、$A$ を掛けると $0$ になる。すなわち衝突はそのまま SIS の解である。衝突を見つける腕前は、SIS を解く腕前に一対一で変換される。
+:::
+
+::: proof
+**Step 1（構成）.** 【主張：差をとる】 SIS の入力 $A$ をそのまま $\mathcal{C}$ に渡し、出力 $(x,x')$ について $z\defeq x-x'$ を出力する。
+
+**Step 2（正しさ）.** 【主張：$\mathcal{C}$ が成功すれば $z$ は SIS の解】 $x\ne x'$ なので $z\ne0$ で、各成分は $\{0,1\}$ の二つの差なので $\{-1,0,1\}$ に入り、$\lVert z\rVert\le\sqrt m$ である。$Az=Ax-Ax'\equiv f_{A}(x)-f_{A}(x')=0$ である。
+
+**Step 3（確率と手間）.** 【主張：成功確率は $\varepsilon$ 以上】 SIS の入力 $A$ は一様なので、$\mathcal{C}$ は本来の分布の入力を受け取る。よって Step 2 の事象の確率は $\varepsilon$ である。加わる手間は長さ $m$ のベクトルの引き算だけである。結論の後半は対偶による。
+
+::: hypcheck
+- $A$ が一様であることは Step 3 で、$\mathcal{C}$ の成功確率がそのまま使えることに使った。
+- 定義域を $\{0,1\}^{m}$ に制限したことは Step 2 の長さの評価に使った。定義域を $\{0,\dots,d-1\}^{m}$ に広げると、同じ議論で $\beta=(d-1)\sqrt m$ の SIS に帰着する。
+:::
+:::
+
+::: proposition 衝突困難なら一方向 {#acs:ajtai-one-way keywords="an inverter for f_A with success probability eps (x uniform in {0,1}^m) yields a collision finder with success probability at least eps - q^n/2^m; given y = f_A(x), x is uniform on the preimage and independent of the inverter's output" index="アイタイの関数の一方向性|あいたいのかんすうのいっぽうこうせい"}
+一様な $A$ と、一様な $x\in\{0,1\}^{m}$ から作った $y=f_{A}(x)$ を受け取り、確率 $\varepsilon$ で $f_{A}(x')=y$ となる $x'$ を出力する手続き $\mathcal{I}$ があれば、$\mathcal{I}$ を一回呼ぶ手続きで、確率 $\varepsilon-q^{n}/2^{m}$ 以上で $f_{A}$ の衝突を出力するものが作れる。
+:::
+
+::: proof
+**Step 1（構成）.** 【主張：自分で選んだ原像と比べる】 $A$ を受け取ったら、$x\in\{0,1\}^{m}$ を一様に選び、$y\defeq f_{A}(x)$ を $\mathcal{I}$ に渡し、出力 $x'$ について $(x,x')$ を出力する。$f_{A}(x')=y$ かつ $x'\ne x$ なら衝突である。
+
+**Step 2（条件つきの一様性）.** 【主張：$A$ と $y$ を固定すると、$x$ は $f_{A}^{-1}(y)$ 上で一様で $x'$ と独立】 $x$ は一様なので、$f_{A}(x)=y$ という条件のもとで $f_{A}^{-1}(y)$ 上一様である。$\mathcal{I}$ は $(A,y)$ と自分の乱数だけを見るので、$x'$ は条件のもとで $x$ と独立である。よって、$A,y$ を固定したとき $\Pr[x'=x]\le1/|f_{A}^{-1}(y)|$ である。
+
+**Step 3（確率の評価）.** 【主張：$\Pr[\text{逆算に成功し }x'=x]\le q^{n}/2^{m}$】 $A$ を固定すると、Step 2 から
+$$
+\Pr[x'=x]\le\sum_{y}\Pr[f_{A}(x)=y]\cdot\frac{1}{|f_{A}^{-1}(y)|}=\sum_{y\in f_{A}(\{0,1\}^{m})}\frac{|f_{A}^{-1}(y)|}{2^{m}}\cdot\frac{1}{|f_{A}^{-1}(y)|}=\frac{|f_{A}(\{0,1\}^{m})|}{2^{m}}
+$$
+で、像の元の個数は $q^{n}$ 以下である。$A$ について平均しても同じ評価が成り立つ。
+
+**Step 4（結論）.** 【主張：衝突の確率は $\varepsilon-q^{n}/2^{m}$ 以上】 逆算の成功は確率 $\varepsilon$ で、そのうち $x'=x$ の場合の確率は Step 3 から $q^{n}/2^{m}$ 以下なので、残りの $x'\ne x$ の場合の確率は $\varepsilon-q^{n}/2^{m}$ 以上である。
+
+::: hypcheck
+- $x$ を一様に選ぶことは Step 2 の条件つきの一様性に使った。
+- 圧縮率は Step 3 の $q^{n}/2^{m}$ に現れる。$2^{m}\ge2^{\kappa}q^{n}$ なら損失は $2^{-\kappa}$ 以下である。$m\le n\log_{2}q$ で $f_{A}$ が単射に近いと、この帰着は何も与えない。
+- \ref{acs:ajtai-collision-resistance} と合わせると、SIS が難しく圧縮が十分なら、アイタイの関数は \ref{comp:one-way-function} の意味の一方向性（を鍵つきの族に読み替えたもの）をもつ。
+:::
+:::
+
+## 離散ガウス分布の入力と一様性 {#acs:sec-sis-uniform}
+
+::: lemma ランダムな q 進格子の最短ベクトル {#acs:random-q-ary-lambda1 keywords="for prime q >= 5 and uniform A in Z_q^{n x m}, with probability at least 1 - q^n (7/10)^m, A has rank n and every nonzero vector of Lambda_q(A) has length at least q/4; union bound over nonzero s, A^T s is uniform" index="ランダムな q 進格子|らんだむなきゅーしんこうし"}
+$q\ge5$ を素数、$A$ を $\mathbb{Z}_{q}^{n\times m}$ から一様に選ぶ。確率 $1-q^{n}(7/10)^{m}$ 以上で、次の二つが同時に成り立つ。
+1. $A$ の階数は $n$ である。
+2. $\Lambda_{q}(A)$ の $0$ でない元はすべて長さ $q/4$ 以上である。
+:::
+
+::: proof
+**Step 1（一つの $s$）.** 【主張：$s\ne0$ を固定すると、$A^{\mathsf T}s$ のすべての成分が $|\cdot|_{q}<q/4$ となる確率は $(7/10)^{m}$ 以下】 $A^{\mathsf T}s$ の第 $j$ 成分は $A$ の第 $j$ 列と $s$ の内積で、列は独立に一様である。$s$ のある成分 $s_{i}$ は $\mathbb{Z}_{q}$ で可逆なので、第 $j$ 列の第 $i$ 成分を動かすと内積は $\mathbb{Z}_{q}$ を一回ずつ動き、内積は一様である。$|r|_{q}<q/4$ となる $r$ は、$|k|<q/4$ の整数 $k$ の個数、すなわち $q/2+1$ 個以下なので、各成分についての確率は $(q+2)/(2q)\le7/10$（$q\ge5$）以下で、成分は独立である。
+
+**Step 2（和集合の評価）.** 【主張：ある $s\ne0$ で Step 1 の事象が起こる確率は $q^{n}(7/10)^{m}$ 以下】 $s\ne0$ は $q^{n}-1$ 個なので、Step 1 の確率を足せばよい。以下、どの $s\ne0$ でもこの事象が起こらないとする。
+
+**Step 3（1 と 2）.** 【主張：このとき 1・2 が成り立つ】 $s\ne0$ なら $A^{\mathsf T}s$ のある成分が $|\cdot|_{q}\ge q/4$ をみたし、とくに $A^{\mathsf T}s\ne0$ なので $A^{\mathsf T}$ は単射、$A$ の階数は $n$ である。$y\in\Lambda_{q}(A)\setminus\{0\}$ を $y\equiv A^{\mathsf T}s$ と書く。$A^{\mathsf T}s\equiv0$ なら $y\in q\mathbb{Z}^{m}\setminus\{0\}$ で $\lVert y\rVert\ge q$ である。そうでなければ $s\ne0$ で、ある $j$ について $y_{j}\equiv(A^{\mathsf T}s)_{j}$ かつ $|(A^{\mathsf T}s)_{j}|_{q}\ge q/4$ なので、$|y_{j}|\ge q/4$ である。
+:::
+
+::: theorem ほとんどの行列について $Ae$ はほぼ一様 {#acs:sis-gaussian-uniform keywords="for prime q >= 5, uniform A in Z_q^{n x m} and s >= 4 sqrt m, with probability at least 1 - q^n (7/10)^m over A: eta_{2^{-m}}(Lambda^perp_q(A)) <= 4 sqrt m, and for e ~ D_{Z^m,s} the syndrome A e mod q is within total variation 2^{1-m} of uniform on Z_q^n; moreover |e| <= s sqrt m except with probability 0.179^m" index="SIS のハッシュ値の一様性|えすあいえすのはっしゅちのいちようせい" refname="ほとんどの行列について Ae はほぼ一様"}
+$q\ge5$ を素数、$m\ge1$、$s\ge4\sqrt m$ とする。$\mathbb{Z}_{q}^{n\times m}$ から一様に選んだ $A$ は、確率 $1-q^{n}(7/10)^{m}$ 以上で次をみたす：$e$ を $D_{\mathbb{Z}^{m},s}$ から選ぶとき、$Ae\bmod q$ の分布と $\mathbb{Z}_{q}^{n}$ 上の一様分布との全変動距離は $2^{1-m}$ 以下である。また、どの $A$ についても $\Pr[\lVert e\rVert\ge s\sqrt m]\le0.179^{m}$ である。
+:::
+
+::: intuition
+短いベクトル $e$ を離散ガウス分布で選んで $A$ を掛けると、結果は $\mathbb{Z}_{q}^{n}$ の中でほぼ一様に散らばる。アイタイの関数の入力を 0/1 からガウス分布に替えたものでも、出力からは入力についてほとんど何もわからない。その条件は、幅 $s$ が $\Lambda_{q}^{\perp}(A)$ の平滑化パラメータを超えることで、ランダムな $A$ ではほぼ確実に $4\sqrt m$ で足りる。
+:::
+
+::: proof
+**Step 1（平滑化パラメータ）.** 【主張：\ref{acs:random-q-ary-lambda1} の事象のもとで $\eta_{2^{-m}}(\Lambda_{q}^{\perp}(A))\le4\sqrt m$】 $A$ の階数は $n$ なので、\ref{acs:q-ary-properties.3} から $\Lambda_{q}^{\perp}(A)^{*}=\frac1q\Lambda_{q}(A)$ で、その $0$ でない元の長さは $\frac1q\cdot\frac q4=\frac14$ 以上である。\ref{acs:smoothing-dual-bound}（次元 $m$）から $\eta_{2^{-m}}(\Lambda_{q}^{\perp}(A))\le\sqrt m/(1/4)=4\sqrt m$ である。
+
+**Step 2（剰余類と $Ae$）.** 【主張：剰余類 $e+\Lambda_{q}^{\perp}(A)$ と $Ae\bmod q$ は一対一に対応】 準同型 $\mathbb{Z}^{m}\to\mathbb{Z}_{q}^{n}$、$z\mapsto Az$ は、$A$ の階数が $n$ なので全射で、核は $\Lambda_{q}^{\perp}(A)$ である。よって $\mathbb{Z}^{m}/\Lambda_{q}^{\perp}(A)\to\mathbb{Z}_{q}^{n}$ は全単射で、$N\defeq[\mathbb{Z}^{m}:\Lambda_{q}^{\perp}(A)]=q^{n}$ 個の剰余類の上の一様分布は $\mathbb{Z}_{q}^{n}$ 上の一様分布に移る。全単射で移しても全変動距離は変わらない（\ref{prb:tv-formulas.1} の和の形から）。
+
+**Step 3（一様性）.** 【主張：全変動距離は $2^{1-m}$ 以下】 $s\ge4\sqrt m\ge\eta_{2^{-m}}(\Lambda_{q}^{\perp}(A))$ なので、\ref{acs:smoothing-uniform-cosets}（$\Lambda=\mathbb{Z}^{m}$、$\Lambda'=\Lambda_{q}^{\perp}(A)$、$c=0$、$\varepsilon=2^{-m}$）から、$e$ の剰余類の分布と一様分布の全変動距離は $2^{-m}/(1-2^{-m})\le2^{1-m}$ 以下である。Step 2 から $Ae\bmod q$ についても同じである。
+
+**Step 4（長さ）.** 【主張：$\Pr[\lVert e\rVert\ge s\sqrt m]\le0.179^{m}$】 \ref{acs:gaussian-tail} の前半（$\Lambda=\mathbb{Z}^{m}$）による。
+
+::: hypcheck
+- $q$ が素数であることは \ref{acs:random-q-ary-lambda1} の Step 1（$s_{i}$ の可逆性）と、双対性 \ref{acs:q-ary-properties.3} に使った。$q\ge5$ は確率の底 $7/10$ に使った。
+- $s\ge4\sqrt m$ は Step 3 に使った。$s$ が小さいと、$e$ はほぼ $0$ に集中し、$Ae$ も $0$ の近くに偏る。
+- 確率の評価 $q^{n}(7/10)^{m}$ は、$m$ が $n\log q$ の定数倍を十分超えると指数的に小さい。定数 $4$ と $7/10$ は証明の都合によるもので、最良ではない。
+:::
+:::
+
+## 最悪ケースからの帰着 {#acs:sec-sis-worst-case}
+
+::: fact アイタイの最悪ケースからの帰着 {#acs:ajtai-worst-case keywords="Ajtai 1996: solving SIS on average implies approximating worst-case lattice problems within polynomial factors; Micciancio-Regev 2007 improved the factors using Gaussian measures; later improvements by Gentry-Peikert-Vaikuntanathan 2008" index="最悪ケースからの帰着（SIS）|さいあくけーすからのきちゃくえすあいえす" refname="アイタイの最悪ケースからの帰着"}
+$m$ と $\beta$ が $n$ の多項式で、$q$ が $\beta$ に比べて十分大きな $n$ の多項式なら、$\mathrm{SIS}_{n,m,q,\beta}$ を無視できない確率で解く多項式時間の手続きから、すべての $n$ 次元の格子について、ある多項式の近似比 $\gamma(n)$ の $\mathrm{SIVP}_{\gamma}$（と $\mathrm{GapSVP}_{\gamma}$）を解く確率的多項式時間の手続きが作れる。ここでは証明しない。M. Ajtai の "Generating hard instances of lattice problems"（STOC 1996, pp. 99–108。完全版は Quaderni di Matematica 13, 2004, pp. 1–32）が最初にこれを示し、D. Micciancio と O. Regev（SIAM J. Comput. 37(1), 2007）が離散ガウス分布と平滑化パラメータを使って近似比を大きく改善した（書誌と要旨を 2026-12-24 に確認。正確なパラメータの条件は原論文と C. Peikert の総説 "A Decade of Lattice Cryptography"（Foundations and Trends in Theoretical Computer Science 10(4), 2016, pp. 283–424）に譲り、ここでは確かめた範囲の定性的な形だけを述べる）。
+:::
+
+::: intuition
+SIS は「ランダムな」行列についての問題で、格子問題は「どんな」格子についての問題である。アイタイの帰着は、どんな格子が与えられても、その格子からランダムな SIS の問題を作り、その解を集めて格子の短いベクトルを作り出す。したがって、平均的な SIS を解ける者は、最も難しい格子でも格子問題を解ける。暗号では鍵をランダムに選ぶので、この「平均の難しさが最悪の難しさから従う」性質が非常に価値をもつ。
+:::
+
+## 実験との整合と反証可能性 {#acs:sec-sis-evidence}
+
+文献と規格の情報は 2026-12-24 にウェブ検索で確かめた範囲で書いた。
+
+**モデルの帰結.** \ref{acs:ajtai-collision-resistance} と \ref{acs:ajtai-one-way} は、SIS の難しさだけからハッシュ関数と一方向関数を作る。\ref{acs:sis-gaussian-uniform} は、入力をガウス分布で選んでも出力がほぼ一様になることを示し、これは格子に基づく署名（GPV の方式や、その後の FIPS 204 の ML-DSA の背景にあるモジュール格子の方式）の設計の基礎になっている。
+
+**歴史.** M. Ajtai（1996）の帰着は、平均的な問題の難しさを最悪ケースの難しさに結びつけた最初の暗号的な構成の一つで、その後の格子暗号の出発点になった（Peikert の総説の要旨が、SIS と LWE とその最悪ケースからの困難性を総説の主題として挙げていることを確認）。
+
+**反証可能性.** 最悪ケースからの帰着は、格子問題が難しいという仮定のもとで SIS の難しさを保証する。しかし、帰着の近似比と実際の暗号のパラメータには隔たりがあり、実用のパラメータの安全性は、最良の攻撃（格子の簡約）の実験的な性能の見積もりに依存している。この見積もりは、新しい攻撃が見つかれば変わりうる。
+
+## 問題 {#acs:sec-sis-problems}
+
+::: problem {#acs:prob-sis-trivial}
+$\beta\ge q$ なら $\mathrm{SIS}_{n,m,q,\beta}$ は常に（どんな $A$ についても）易しく解けることを示せ。また、$A$ の二つの列が等しいときの解を求めよ。
+:::
+
+::: solution
+$z=qe_{1}$ は $Az=q(Ae_{1})\equiv0$、$\lVert z\rVert=q\le\beta$ をみたす。第 $i$ 列と第 $j$ 列（$i\ne j$）が等しければ、$z=e_{i}-e_{j}$ は $Az=0$、$\lVert z\rVert=\sqrt2$ をみたす。後者は衝突 $f_{A}(e_{i})=f_{A}(e_{j})$ に対応する。
+:::
+
+::: problem {#acs:prob-sis-dual-composite}
+$q=4$、$n=m=1$、$A=(2)$ について、$\Lambda_{q}^{\perp}(A)$ と $\Lambda_{q}(A)$ を求め、\ref{acs:q-ary-properties.3} の結論 $\Lambda_{q}^{\perp}(A)^{*}=\frac1q\Lambda_{q}(A)$ が成り立つかどうかを調べよ。
+:::
+
+::: solution
+$\Lambda_{q}^{\perp}(A)=\{z:2z\equiv0\pmod4\}=2\mathbb{Z}$、$\Lambda_{q}(A)=\{y:y\equiv2s\pmod4\}=2\mathbb{Z}$ である。$(2\mathbb{Z})^{*}=\frac12\mathbb{Z}$ で、$\frac14\Lambda_{q}(A)=\frac12\mathbb{Z}$ なので、この場合は等号が成り立つ。$q$ が素数でなく $A$ が $\mathbb{Z}_{4}$ 上で全射でない（像は $\{0,2\}$）が、$\det\Lambda_{q}^{\perp}=2$、$\det\Lambda_{q}=2$ で、行列式がたまたま合っている。一般の合成数 $q$ では、\ref{acs:q-ary-properties.3} の証明の Step 3 の議論はそのままでは使えない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{acs:ajtai-collision-resistance} と \ref{acs:ajtai-one-way} は $q$ が素数であることを使わない。\ref{acs:sis-gaussian-uniform} は $q$ の素数性を、双対格子の決定とランダムな $A^{\mathsf T}s$ の一様性にだけ使う。\ref{acs:sis-solution-exists} はどんな $A$ についても成り立ち、$A$ のランダム性を使わない。
+
+**変形と一般化.** $\mathbb{Z}_{q}$ を多項式環 $\mathbb{Z}_{q}[x]/(f)$ に替えた環 SIS やモジュール SIS では、$A$ を少数の多項式で記述でき、鍵が小さくなる（\see{acs:page-ring-lwe}）。SIS の行列 $A$ に「落とし戸」（$\Lambda_{q}^{\perp}(A)$ の短い基底）を埋め込んで生成すれば、その持ち主だけが $f_{A}(e)=u$ の短い原像を離散ガウス分布で標本でき、ハッシュして署名する方式が作れる（GPV、\ref{acs:sec-dg-evidence} を参照）。
+
+**高い視点から.** SIS は、$\mathbb{Z}_{q}^{n}$ の中の $m$ 個のランダムな点の間の「短い整数係数の線形関係」を探す問題で、整数関係の発見（\see{nt:page-gn-lll-applications}）の法 $q$ 版である。LLL は関係を指数的な近似比でしか見つけられないので、$\beta$ を多項式に保つ限り SIS は難しいと考えられる。比喩で言えば、$m$ 人がそれぞれ重さの違う荷物を持っているとき、何人かを選んで荷物の重さの合計をちょうど $q$ の倍数にする組を探す問題で、一人あたり一つしか動かせない（係数が短い）という制約が、問題を難しくしている。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

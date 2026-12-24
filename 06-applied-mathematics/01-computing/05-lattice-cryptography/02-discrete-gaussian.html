@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>格子上の離散ガウス分布 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/01-computing/05-lattice-cryptography/02-discrete-gaussian.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 格子上の離散ガウス分布 {#acs:page-discrete-gaussian keywords="Gaussian function rho_s(x) = exp(-pi |x|^2 / s^2), discrete Gaussian distribution D_{L+c,s} on a lattice coset, Poisson summation for shifted lattices rho_s(L + c) = s^n/det L sum over the dual lattice of rho_{1/s}(y) e^{2 pi i <y,c>}, rho_s(L + c) <= rho_s(L), rho_s(L + u) <= s^n rho(L) for s >= 1, smoothing parameter eta_eps(L) (Micciancio-Regev 2004), cosets have almost equal Gaussian mass above the smoothing parameter, distribution modulo a sublattice is within eps/(1-eps) of uniform, Banaszczyk's lemma rho((L+u) minus c sqrt n B) <= (c sqrt(2 pi e) e^{-pi c^2})^n rho(L), eta_{2^{-n}}(L) <= sqrt n / lambda_1(L^*), tail bound for discrete Gaussian samples"}
+
+格子暗号の安全性の証明では、格子の点をガウス関数に比例する確率で選ぶ**離散ガウス分布**が基本的な道具になる。その要点は、幅がある閾値（**平滑化パラメータ**）を超えると、離散ガウス分布が「格子の構造を忘れる」ことである。すなわち、どの剰余類にもほぼ同じ重みが乗り、部分格子を法とした分布はほぼ一様になる。このページでは、ずらした格子に対するポアソンの和公式からこれを導き、標本の長さの評価を与えるバナシュチクの補題を完全に証明する。これらは次のページ（SIS のハッシュ値の一様性）と、LWE の最悪ケースからの帰着の背景になる。
+
+## 記法と定義の確認 {#acs:sec-dg-notation}
+
+::: notation
+- このページでは $\Lambda\subseteq\mathbb{R}^{n}$ は階数 $n$ の格子（\ref{nt:lattice}）で、$\det\Lambda\defeq\operatorname{covol}(\Lambda)$ と書く。双対格子 $\Lambda^{*}$ とその基底・共体積は \ref{nt:dual-lattice}・\ref{nt:dual-lattice-basis}。$\lambda_{1}$ は \ref{nt:successive-minima} の第 1 のもの（単位閉球に関する）である。
+- 部分格子 $\Lambda'\subseteq\Lambda$（階数 $n$）について $\det\Lambda'=[\Lambda:\Lambda']\det\Lambda$ である（\ref{nt:lattice}）。とくに指数 $[\Lambda:\Lambda']$ は有限である。
+- 急減少関数とそのフーリエ変換 $\hat f(\xi)=\int_{\mathbb{R}^{n}}f(x)e^{-2\pi i\langle x,\xi\rangle}dx$、和公式 \ref{nt:poisson-summation-zn} を使う。1 変数のガウス関数のフーリエ変換は、\ref{cx:gaussian-fourier} の変数変換で $\int_{\mathbb{R}}e^{-\pi x^{2}/s^{2}}e^{-2\pi ix\xi}dx=s\,e^{-\pi s^{2}\xi^{2}}$（$s>0$）となる（\ref{nt:theta-inversion} の Step 2 で $t=1/s^{2}$ としたもの）。
+- 有限集合上の分布の全変動距離 $\lVert\mu-\nu\rVert_{\mathrm{TV}}$ とその公式は \ref{prb:total-variation}・\ref{prb:tv-formulas}。
+- 体系は $\ZF$。選択公理は使わない。ただし、引用するポアソンの和公式は、ルベーグ積分を通じて可算選択公理に依存する（\ref{nt:sec-th-notation} の注意）。
+:::
+
+## ガウス関数とポアソンの和公式 {#acs:sec-dg-gaussian}
+
+::: definition ガウス関数と離散ガウス分布 {#acs:discrete-gaussian keywords="rho_s(x) = exp(-pi |x|^2/s^2), rho = rho_1, rho_s(A) = sum over A; discrete Gaussian D_{L+c,s}(x) = rho_s(x)/rho_s(L+c) for x in L + c" index="ガウス関数（格子）|がうすかんすうこうし, 離散ガウス分布|りさんがうすぶんぷ" refname="離散ガウス分布"}
+$s>0$ について $\rho_{s}(x)\defeq e^{-\pi\lVert x\rVert^{2}/s^{2}}$（$x\in\mathbb{R}^{n}$）、$\rho\defeq\rho_{1}$ とおき、可算集合 $A\subseteq\mathbb{R}^{n}$ について $\rho_{s}(A)\defeq\sum_{x\in A}\rho_{s}(x)$ と書く。$c\in\mathbb{R}^{n}$ について、剰余類 $\Lambda+c$ の上の確率分布
+$$
+D_{\Lambda+c,s}(x)\defeq\frac{\rho_{s}(x)}{\rho_{s}(\Lambda+c)}\qquad(x\in\Lambda+c)
+$$
+を、幅 $s$ の**離散ガウス分布**という（和が有限で正であることは次の補題による）。
+:::
+
+::: intuition
+連続な正規分布の密度を格子の点の上でだけ見て、合計が $1$ になるように割ったものである。原点（あるいは剰余類の中で原点に近い点）ほど選ばれやすく、遠い点はガウス関数の速さで選ばれにくくなる。幅 $s$ はおおよそ、各座標の散らばりの大きさを表す（正規分布の標準偏差は $s/\sqrt{2\pi}$）。
+:::
+
+::: lemma ずらした格子のポアソンの和公式 {#acs:shifted-poisson keywords="rho_s(L + c) = (s^n / det L) sum_{y in L^*} rho_{1/s}(y) exp(2 pi i <y, c>), both sides absolutely convergent; proof by applying Poisson summation on Z^n to f(u) = rho_s(E u + c)" index="ポアソンの和公式（ずらした格子）|ぽあそんのわこうしきずらしたこうし" refname="ずらした格子のポアソンの和公式"}
+$\Lambda\subseteq\mathbb{R}^{n}$ を階数 $n$ の格子、$c\in\mathbb{R}^{n}$、$s>0$ とする。このとき、両辺は絶対収束し
+$$
+\rho_{s}(\Lambda+c)=\frac{s^{n}}{\det\Lambda}\sum_{y\in\Lambda^{*}}\rho_{1/s}(y)\,e^{2\pi i\langle y,c\rangle}
+\label{acs:eq-shifted-poisson}
+$$
+が成り立つ。
+:::
+
+::: proof
+**Step 1（座標で書く）.** 【主張：$\rho_{s}(\Lambda+c)=\sum_{m\in\mathbb{Z}^{n}}f(m)$、$f(u)\defeq\rho_{s}(Eu+c)$】 $E$ を列が $\Lambda$ の基底である行列とすると、$\Lambda+c=\{Em+c:m\in\mathbb{Z}^{n}\}$ で、$m\mapsto Em+c$ は単射である。$f$ は $u$ の 2 次式の指数関数 $e^{-\pi\lVert Eu+c\rVert^{2}/s^{2}}$ で、その偏微分は多項式と $f$ の積なので、急減少関数である。
+
+**Step 2（フーリエ変換）.** 【主張：$\hat f(k)=\frac{s^{n}}{\det\Lambda}\rho_{1/s}(y)e^{2\pi i\langle y,c\rangle}$、$y\defeq(E^{\mathsf T})^{-1}k$】 $w=Eu+c$ と変数変換すると $du=dw/|\det E|$ で、$\langle u,k\rangle=\langle E^{-1}(w-c),k\rangle=\langle w-c,y\rangle$ である。よって
+$$
+\hat f(k)=\frac{e^{2\pi i\langle c,y\rangle}}{|\det E|}\int_{\mathbb{R}^{n}}e^{-\pi\lVert w\rVert^{2}/s^{2}}e^{-2\pi i\langle w,y\rangle}dw=\frac{e^{2\pi i\langle c,y\rangle}}{\det\Lambda}\,s^{n}e^{-\pi s^{2}\lVert y\rVert^{2}}
+$$
+となる。積分は座標ごとの 1 変数の積分の積で、記法の項の公式を使った。$e^{-\pi s^{2}\lVert y\rVert^{2}}=\rho_{1/s}(y)$ である。
+
+**Step 3（ポアソンの和公式）.** 【主張：結論】 \ref{nt:poisson-summation-zn} から $\sum_{m}f(m)=\sum_{k\in\mathbb{Z}^{n}}\hat f(k)$ で、両辺は絶対収束する。\ref{nt:dual-lattice-basis} から $(E^{\mathsf T})^{-1}$ の列は $\Lambda^{*}$ の基底なので、$k\mapsto(E^{\mathsf T})^{-1}k$ は $\mathbb{Z}^{n}$ から $\Lambda^{*}$ への全単射である。Step 1・2 と合わせて \eqref{acs:eq-shifted-poisson} を得る。
+
+::: hypcheck
+- 階数が $n$（$\Lambda$ が $\mathbb{R}^{n}$ を張る）ことは、$E$ が正方で可逆であること（Step 2 の変数変換と双対格子の基底）に使った。
+- $c$ は任意でよい。$c=0$ のとき \eqref{acs:eq-shifted-poisson} は \ref{nt:theta-inversion} と同じ式である。
+:::
+:::
+
+::: corollary ガウス関数の重みの比較 {#acs:gaussian-mass-basic keywords="rho_s(L + c) <= rho_s(L); rho_s(L) = (s^n/det L) rho_{1/s}(L^*); for s >= 1, rho_s(L + u) <= s^n rho(L)" index="ガウス関数の重み|がうすかんすうのおもみ"}
+$\Lambda$ を階数 $n$ の格子、$c\in\mathbb{R}^{n}$、$s>0$ とする。
+1. $\rho_{s}(\Lambda)=\frac{s^{n}}{\det\Lambda}\rho_{1/s}(\Lambda^{*})$ である。
+2. $\rho_{s}(\Lambda+c)\le\rho_{s}(\Lambda)$ である。
+3. $s\ge1$ なら $\rho_{s}(\Lambda+c)\le s^{n}\rho(\Lambda)$ である。
+:::
+
+::: proof
+**1.** \eqref{acs:eq-shifted-poisson} で $c=0$ とおけばよい。
+
+**2.** \eqref{acs:eq-shifted-poisson} の右辺の絶対値を三角不等式で評価すると、$|e^{2\pi i\langle y,c\rangle}|=1$ なので $\rho_{s}(\Lambda+c)\le\frac{s^{n}}{\det\Lambda}\rho_{1/s}(\Lambda^{*})$ で、1 から右辺は $\rho_{s}(\Lambda)$ に等しい。
+
+**3.** $s\ge1$ なら各 $y$ で $\rho_{1/s}(y)=e^{-\pi s^{2}\lVert y\rVert^{2}}\le e^{-\pi\lVert y\rVert^{2}}=\rho(y)$ である。2 の途中の不等式と 1（$s=1$ の場合）から $\rho_{s}(\Lambda+c)\le\frac{s^{n}}{\det\Lambda}\rho(\Lambda^{*})=s^{n}\rho(\Lambda)$ となる。
+:::
+
+## 平滑化パラメータ {#acs:sec-dg-smoothing}
+
+::: definition 平滑化パラメータ {#acs:smoothing-parameter keywords="smoothing parameter eta_eps(L) = smallest s > 0 with rho_{1/s}(L^* minus 0) <= eps (Micciancio-Regev); well defined since the function is continuous, strictly decreasing, tends to infinity as s -> 0 and to 0 as s -> infinity" index="平滑化パラメータ|へいかつかぱらめーた" refname="平滑化パラメータ"}
+$\varepsilon>0$ について、$\rho_{1/s}(\Lambda^{*}\setminus\{0\})\le\varepsilon$ となる最小の $s>0$ を $\Lambda$ の**平滑化パラメータ**といい、$\eta_{\varepsilon}(\Lambda)$ と書く。
+:::
+
+::: intuition
+双対格子の上で、幅 $1/s$ のガウス関数の重みが原点以外にはほとんど（合計 $\varepsilon$ 以下しか）乗らなくなる最小の $s$ である。ポアソンの和公式を通じて、これはもとの格子の上で幅 $s$ のガウス関数を重ね合わせると、ほぼ平らな（どこでもほぼ同じ高さの）関数になることを意味する。
+:::
+
+::: proposition 平滑化パラメータの存在 {#acs:smoothing-exists keywords="g(s) = rho_{1/s}(L^* minus 0) is continuous and strictly decreasing on (0, infinity), g(s) -> infinity as s -> 0, g(s) -> 0 as s -> infinity; hence eta_eps exists, is positive, and g(s) <= eps iff s >= eta_eps" index="平滑化パラメータの存在|へいかつかぱらめーたのそんざい"}
+$g(s)\defeq\rho_{1/s}(\Lambda^{*}\setminus\{0\})$ は $(0,\infty)$ で連続かつ狭義単調減少で、$s\to0$ で $\infty$ に、$s\to\infty$ で $0$ に近づく。したがって任意の $\varepsilon>0$ について $\eta_{\varepsilon}(\Lambda)>0$ が存在し、$g(s)\le\varepsilon$ と $s\ge\eta_{\varepsilon}(\Lambda)$ は同値である。
+:::
+
+::: proof
+**Step 1（単調性と連続性）.** 【主張：$g$ は狭義単調減少で連続】 各項 $e^{-\pi s^{2}\lVert y\rVert^{2}}$（$y\ne0$）は $s$ について狭義単調減少で連続である。$s_{0}>0$ を固定すると、$s\ge s_{0}$ で各項は $e^{-\pi s_{0}^{2}\lVert y\rVert^{2}}$ 以下で、その和 $g(s_{0})$ は有限である（\ref{acs:shifted-poisson} の絶対収束）。ワイエルシュトラスの優級数判定法から和は $[s_{0},\infty)$ で一様収束し、$g$ はそこで連続である。
+
+**Step 2（$s\to\infty$）.** 【主張：$g(s)\to0$】 $\mu\defeq\lambda_{1}(\Lambda^{*})>0$ とする。$s\ge1$ と $y\ne0$ について $e^{-\pi s^{2}\lVert y\rVert^{2}}=e^{-\pi(s^{2}-1)\lVert y\rVert^{2}}e^{-\pi\lVert y\rVert^{2}}\le e^{-\pi(s^{2}-1)\mu^{2}}e^{-\pi\lVert y\rVert^{2}}$ なので、$g(s)\le e^{-\pi(s^{2}-1)\mu^{2}}g(1)\to0$ である。
+
+**Step 3（$s\to0$）.** 【主張：$g(s)\to\infty$】 \ref{acs:gaussian-mass-basic.1} を $\Lambda^{*}$ と幅 $1/s$ に使うと、$(\Lambda^{*})^{*}=\Lambda$、$\det\Lambda^{*}=1/\det\Lambda$（\ref{nt:dual-lattice-basis}）から $\rho_{1/s}(\Lambda^{*})=s^{-n}\det\Lambda\cdot\rho_{s}(\Lambda)\ge s^{-n}\det\Lambda$ である（$\rho_{s}(\Lambda)\ge\rho_{s}(0)=1$）。よって $g(s)=\rho_{1/s}(\Lambda^{*})-1\to\infty$ である。
+
+以上と中間値の定理から、$\{s>0:g(s)\le\varepsilon\}$ はある $\eta>0$ について $[\eta,\infty)$ に等しく、$\eta$ が最小値である。
+:::
+
+::: lemma 平滑化パラメータより上では剰余類の重みがそろう {#acs:smoothing-cosets keywords="if s >= eta_eps(L) then for every c, rho_s(L + c) lies in [1 - eps, 1 + eps] times s^n / det L, so rho_s(L + c)/rho_s(L) is in [(1-eps)/(1+eps), 1]" index="平滑化と剰余類|へいかつかとじょうよるい" refname="平滑化パラメータより上では剰余類の重みがそろう"}
+$0<\varepsilon<1$、$s\ge\eta_{\varepsilon}(\Lambda)$ とする。すべての $c\in\mathbb{R}^{n}$ について
+$$
+(1-\varepsilon)\frac{s^{n}}{\det\Lambda}\le\rho_{s}(\Lambda+c)\le(1+\varepsilon)\frac{s^{n}}{\det\Lambda}
+$$
+が成り立つ。とくに $\frac{1-\varepsilon}{1+\varepsilon}\rho_{s}(\Lambda)\le\rho_{s}(\Lambda+c)\le\rho_{s}(\Lambda)$ である。
+:::
+
+::: intuition
+幅が平滑化パラメータ以上なら、格子をどれだけずらしても、ガウス関数の重みの合計はほとんど変わらない。どの剰余類も「同じだけの重さ」をもつ。
+:::
+
+::: proof
+\eqref{acs:eq-shifted-poisson} の右辺の和を $y=0$ の項（$=1$）とそれ以外に分けると、後者の絶対値は $\sum_{y\ne0}\rho_{1/s}(y)=g(s)\le\varepsilon$ 以下である（\ref{acs:smoothing-exists}）。左辺は実数なので、$\rho_{s}(\Lambda+c)=\frac{s^{n}}{\det\Lambda}(1+r)$、$r$ は実数で $|r|\le\varepsilon$ と書ける。後半は、$c=0$ の場合の上の評価と、\ref{acs:gaussian-mass-basic.2} による。
+:::
+
+::: theorem 部分格子を法とした分布はほぼ一様 {#acs:smoothing-uniform-cosets keywords="if L' is a full-rank sublattice of L of index N and s >= eta_eps(L') with 0 < eps < 1, then for X ~ D_{L+c,s} the coset X + L' is within total variation eps/(1-eps) of uniform over the N cosets of L' in L + c" index="離散ガウス分布の剰余類の一様性|りさんがうすぶんぷのじょうよるいのいちようせい" refname="部分格子を法とした離散ガウス分布の一様性"}
+$\Lambda'\subseteq\Lambda$ を階数 $n$ の部分格子、$N\defeq[\Lambda:\Lambda']$、$0<\varepsilon<1$、$s\ge\eta_{\varepsilon}(\Lambda')$ とし、$c\in\mathbb{R}^{n}$ とする。$X$ が $D_{\Lambda+c,s}$ に従うとき、$X$ の属する $\Lambda'$ の剰余類（$\Lambda+c$ の中の $N$ 個の剰余類のどれか）の分布と、$N$ 個の剰余類の上の一様分布との全変動距離は $\varepsilon/(1-\varepsilon)$ 以下である。
+:::
+
+::: intuition
+細かい格子の上の離散ガウス分布から点を選び、粗い部分格子でどの「区画」に入ったかだけを見ると、幅が粗い格子の平滑化パラメータ以上なら、区画はほぼ一様に選ばれている。ガウス分布の「中心に寄る」偏りが、区画の単位では消えてしまう。
+:::
+
+::: proof
+**Step 1（剰余類の確率）.** 【主張：$p_{i}=\rho_{s}(\Lambda'+c_{i})/\sum_{j}\rho_{s}(\Lambda'+c_{j})$】 $\Lambda+c$ は $\Lambda'$ の $N$ 個の剰余類 $\Lambda'+c_{1},\dots,\Lambda'+c_{N}$ の交わらない和である。$X$ が $\Lambda'+c_{i}$ に入る確率 $p_{i}$ は、定義から $\rho_{s}(\Lambda'+c_{i})/\rho_{s}(\Lambda+c)$ で、分母は各剰余類の重みの和である。
+
+**Step 2（各確率の評価）.** 【主張：$\frac{1-\varepsilon}{1+\varepsilon}\frac1N\le p_{i}\le\frac{1+\varepsilon}{1-\varepsilon}\frac1N$】 $K\defeq s^{n}/\det\Lambda'$ とおくと、\ref{acs:smoothing-cosets} を $\Lambda'$ に使って各 $\rho_{s}(\Lambda'+c_{i})$ は $[(1-\varepsilon)K,(1+\varepsilon)K]$ に入る。分子を上下から、分母（$N$ 項の和）を下上から評価すればよい。
+
+**Step 3（全変動距離）.** 【主張：$\frac12\sum_{i}|p_{i}-\frac1N|\le\frac{\varepsilon}{1-\varepsilon}$】 $\frac{1+\varepsilon}{1-\varepsilon}-1=\frac{2\varepsilon}{1-\varepsilon}$、$1-\frac{1-\varepsilon}{1+\varepsilon}=\frac{2\varepsilon}{1+\varepsilon}\le\frac{2\varepsilon}{1-\varepsilon}$ なので、Step 2 から各 $i$ で $|p_{i}-\frac1N|\le\frac{2\varepsilon}{(1-\varepsilon)N}$ である。\ref{prb:tv-formulas.1} から全変動距離は $\frac12\sum_{i}|p_{i}-\frac1N|\le\frac12\cdot N\cdot\frac{2\varepsilon}{(1-\varepsilon)N}=\frac{\varepsilon}{1-\varepsilon}$ である。
+
+::: hypcheck
+- $s\ge\eta_{\varepsilon}(\Lambda')$ は Step 2 で \ref{acs:smoothing-cosets} を部分格子 $\Lambda'$ に使うために必要で、$\Lambda$ の平滑化パラメータでは足りない（剰余類の重みがそろうべきなのは $\Lambda'$ の剰余類である）。
+- $\varepsilon<1$ は Step 2 の下からの評価が正であるために使った。
+- 反例：$\Lambda=\mathbb{Z}$、$\Lambda'=2\mathbb{Z}$、$c=0$ で $s$ が小さいと、$X=0$ の確率が大きく、偶数の剰余類に偏る。
+:::
+:::
+
+## バナシュチクの補題 {#acs:sec-dg-banaszczyk}
+
+::: theorem バナシュチクの補題 {#acs:banaszczyk-lemma keywords="Banaszczyk 1993: for a full-rank lattice L, any u and c >= 1/sqrt(2 pi), rho((L + u) minus c sqrt n B) <= (c sqrt(2 pi e) e^{-pi c^2})^n rho(L), where the excluded set is the open ball of radius c sqrt n; proof by comparing rho with rho_s for s^2 = 2 pi c^2 and using rho_s(L + u) <= s^n rho(L)" index="バナシュチクの補題|ばなしゅちくのほだい" refname="バナシュチクの補題"}
+$\Lambda\subseteq\mathbb{R}^{n}$ を階数 $n$ の格子、$u\in\mathbb{R}^{n}$、$c\ge1/\sqrt{2\pi}$ とする。このとき
+$$
+\rho\bigl(\{x\in\Lambda+u:\lVert x\rVert\ge c\sqrt n\}\bigr)\le\bigl(c\sqrt{2\pi e}\,e^{-\pi c^{2}}\bigr)^{n}\rho(\Lambda)
+$$
+が成り立つ。とくに $c=1$ では右辺の底は $C_{1}\defeq\sqrt{2\pi e}\,e^{-\pi}<0.179$ である。
+:::
+
+::: intuition
+格子（をずらしたもの）の上のガウス関数の重みは、半径 $\sqrt n$ 程度の球の外にはほとんど乗らない。外側の重みは次元について指数的に小さく、その比率は格子の形によらない。$n$ 次元の標準正規分布の長さが $\sqrt n$ のまわりに集中するのと同じ現象が、格子の上でも成り立つ。
+:::
+
+::: proof
+**Step 1（ガウス関数の比較）.** 【主張：$\lVert x\rVert\ge r$ なら $\rho(x)\le e^{-\pi r^{2}(1-1/s^{2})}\rho_{s}(x)$】 $s^{2}\defeq2\pi c^{2}$ とおくと $s\ge1$ である。$\rho(x)=\rho_{s}(x)e^{-\pi\lVert x\rVert^{2}(1-1/s^{2})}$ で、$1-1/s^{2}\ge0$ なので、$\lVert x\rVert\ge r$ なら指数の部分は $e^{-\pi r^{2}(1-1/s^{2})}$ 以下である。
+
+**Step 2（和をとる）.** 【主張：左辺は $e^{-\pi c^{2}n(1-1/s^{2})}s^{n}\rho(\Lambda)$ 以下】 $r=c\sqrt n$ として Step 1 を $\lVert x\rVert\ge r$ の $x\in\Lambda+u$ について足すと、左辺は $e^{-\pi c^{2}n(1-1/s^{2})}\rho_{s}(\Lambda+u)$ 以下である。$s\ge1$ なので \ref{acs:gaussian-mass-basic.3} から $\rho_{s}(\Lambda+u)\le s^{n}\rho(\Lambda)$ である。
+
+**Step 3（計算）.** 【主張：係数は $(c\sqrt{2\pi e}\,e^{-\pi c^{2}})^{n}$】 $\pi c^{2}n/s^{2}=n/2$、$s^{n}=(2\pi)^{n/2}c^{n}$ なので、係数は $e^{-\pi c^{2}n}e^{n/2}(2\pi)^{n/2}c^{n}=(c\sqrt{2\pi e}\,e^{-\pi c^{2}})^{n}$ である。$c=1$ では $\sqrt{2\pi e}\approx4.1327$、$e^{-\pi}\approx0.043214$ で、積は $0.17859\ldots<0.179$ である。
+
+::: hypcheck
+- $c\ge1/\sqrt{2\pi}$ は Step 1 の $s\ge1$（指数の符号と \ref{acs:gaussian-mass-basic.3}）に使った。$c<1/\sqrt{2\pi}$ では底 $c\sqrt{2\pi e}e^{-\pi c^{2}}$ が $1$ を超えうるので、主張は意味をもたない。
+- 階数が $n$ であることは \ref{acs:gaussian-mass-basic.3}（ポアソンの和公式）を通じて使った。$u$ は任意でよい。
+- 幅 $s'$ に変えた形 $\rho_{s'}(\{x\in\Lambda+u:\lVert x\rVert\ge cs'\sqrt n\})\le(c\sqrt{2\pi e}e^{-\pi c^{2}})^{n}\rho_{s'}(\Lambda)$ は、格子 $\Lambda/s'$ と $u/s'$ に主張を使えば得られる。
+:::
+:::
+
+::: corollary 離散ガウス分布の標本の長さ {#acs:gaussian-tail keywords="for X ~ D_{L,s}, Pr[|X| >= s sqrt n] < 0.179^n; for X ~ D_{L+c,s} with s >= eta_eps(L), Pr[|X| >= s sqrt n] <= 0.179^n (1+eps)/(1-eps)" index="離散ガウス分布の裾|りさんがうすぶんぷのすそ"}
+$X$ が $D_{\Lambda,s}$ に従うなら $\Pr[\lVert X\rVert\ge s\sqrt n]\le C_{1}^{n}$ である。$0<\varepsilon<1$、$s\ge\eta_{\varepsilon}(\Lambda)$ なら、$X$ が $D_{\Lambda+c,s}$ に従うとき $\Pr[\lVert X\rVert\ge s\sqrt n]\le C_{1}^{n}\frac{1+\varepsilon}{1-\varepsilon}$ である。
+:::
+
+::: proof
+\ref{acs:banaszczyk-lemma} の幅 $s$ の形（hypcheck の最後の項）で $c=1$ とすると、$\Pr[\lVert X\rVert\ge s\sqrt n]=\rho_{s}(\{x\in\Lambda+c:\lVert x\rVert\ge s\sqrt n\})/\rho_{s}(\Lambda+c)\le C_{1}^{n}\rho_{s}(\Lambda)/\rho_{s}(\Lambda+c)$ である。$c=0$ なら比は $1$ で、$s\ge\eta_{\varepsilon}(\Lambda)$ なら \ref{acs:smoothing-cosets} から比は $\frac{1+\varepsilon}{1-\varepsilon}$ 以下である。
+:::
+
+::: corollary 平滑化パラメータの上からの評価 {#acs:smoothing-dual-bound keywords="eta_{2^{-n}}(L) <= sqrt n / lambda_1(L^*); for L = Z^n, eta_{2^{-n}}(Z^n) <= sqrt n; proof by Banaszczyk's lemma applied to s L^*" index="平滑化パラメータの評価|へいかつかぱらめーたのひょうか" refname="平滑化パラメータの双対格子による評価"}
+$\eta_{2^{-n}}(\Lambda)\le\sqrt n/\lambda_{1}(\Lambda^{*})$ である。とくに $\eta_{2^{-n}}(\mathbb{Z}^{n})\le\sqrt n$ である。
+:::
+
+::: proof
+$s\defeq\sqrt n/\lambda_{1}(\Lambda^{*})$ とし、$\Gamma\defeq s\Lambda^{*}$ とおく。$\rho_{1/s}(y)=\rho(sy)$ なので $g(s)=\rho(\Gamma\setminus\{0\})$ である。$\Gamma$ の $0$ でない元の長さは $s\lambda_{1}(\Lambda^{*})=\sqrt n$ 以上なので、\ref{acs:banaszczyk-lemma}（$c=1$、$u=0$）から $\rho(\Gamma\setminus\{0\})\le C_{1}^{n}\rho(\Gamma)=C_{1}^{n}(1+\rho(\Gamma\setminus\{0\}))$ となり、$g(s)\le C_{1}^{n}/(1-C_{1}^{n})$ である。$2C_{1}<0.358$ なので $(2C_{1})^{n}+C_{1}^{n}<0.358+0.179<1$、すなわち $C_{1}^{n}<2^{-n}(1-C_{1}^{n})$ が成り立ち、$g(s)<2^{-n}$ を得る。\ref{acs:smoothing-exists} から $\eta_{2^{-n}}(\Lambda)\le s$ である。$\mathbb{Z}^{n}$ の双対は $\mathbb{Z}^{n}$ で、$\lambda_{1}=1$ である。
+:::
+
+::: example 1 次元の格子 $\mathbb{Z}$ {#acs:ex-smoothing-z keywords="for L = Z, rho_{1/s}(Z minus 0) = 2 sum_{k >= 1} e^{-pi s^2 k^2}; at s = 2 this is about 7.0e-6; so eta_eps(Z) <= 2 for eps = 1e-5; D_{Z,2} modulo 2 is within about 1e-5 of uniform"}
+$\Lambda=\mathbb{Z}$ では $\Lambda^{*}=\mathbb{Z}$ で、$g(s)=2\sum_{k\ge1}e^{-\pi s^{2}k^{2}}$ である。$s=2$ では第 1 項 $2e^{-4\pi}\approx6.97\times10^{-6}$ が支配的で、残りの項の和はそれより桁違いに小さいので、$g(2)<10^{-5}$、すなわち $\eta_{10^{-5}}(\mathbb{Z})\le2$ である（数値は計算機で確かめた）。一方 $\eta_{\varepsilon}(2\mathbb{Z})=2\eta_{\varepsilon}(\mathbb{Z})$ なので、$D_{\mathbb{Z},4}$ の偶奇は一様分布に $10^{-5}$ 程度の全変動距離まで近い（\ref{acs:smoothing-uniform-cosets}）。幅 $1$ では $g(1)\approx0.0864$ で、偶奇の偏りははっきり残る。
+:::
+
+::: fact 平滑化パラメータの逐次最小による評価 {#acs:smoothing-lambda-n keywords="Micciancio-Regev: eta_eps(L) <= sqrt(ln(2n(1 + 1/eps))/pi) lambda_n(L)" index="平滑化パラメータと逐次最小|へいかつかぱらめーたとちくじさいしょう"}
+任意の $\varepsilon>0$ について $\eta_{\varepsilon}(\Lambda)\le\sqrt{\ln(2n(1+1/\varepsilon))/\pi}\;\lambda_{n}(\Lambda)$ が成り立つ（D. Micciancio と O. Regev の論文 "Worst-case to average-case reductions based on Gaussian measures"（SIAM J. Comput. 37(1), 2007, pp. 267–302。予備版は FOCS 2004）の補題とされる。書誌は 2026-12-24 に確認。補題の番号と証明は確かめていない）。ここでは証明しない。平滑化パラメータを $\lambda_{n}$ で押さえるこの評価が、SIVP の近似と平均的な問題を結びつける。
+:::
+
+## 実験との整合と反証可能性 {#acs:sec-dg-evidence}
+
+文献の情報は 2026-12-24 にウェブ検索で確かめた範囲で書いた。
+
+**モデルの帰結.** このページの結果はすべて数学的な定理で、実験に依存しない。\ref{acs:smoothing-uniform-cosets} は「幅が十分大きい離散ガウス分布は剰余類の情報を漏らさない」こと、\ref{acs:gaussian-tail} は「標本はほぼ確実に長さ $s\sqrt n$ 以下」であることを保証し、この二つが次のページ以降で、短いベクトルの分布とハッシュ値の一様性を結びつける。
+
+**文献.** 平滑化パラメータは Micciancio–Regev の上記の論文で導入された（同論文の要旨で、ガウス測度と高次元のフーリエ変換が手法の中心であることを確認）。バナシュチクの補題は W. Banaszczyk の論文 "New bounds in some transference theorems in the geometry of numbers"（Math. Ann. 296(4), 1993）に由来する（書誌は確認。論文の本文は確かめていない。ページの範囲は資料により 625–635 と 625–636 の二通りがある）。Regev の LWE の論文（arXiv 版の本文を 2026-12-24 に読んだ）は、平滑化パラメータを「$\rho_{1/s}(L^{*}\setminus\{0\})\le\varepsilon$ となる最小の $s$」と定義しており、このページの定義と同じである。
+
+**標本の生成.** 実際の暗号では、離散ガウス分布から標本を正確に効率よく生成する方法が問題になる。格子の短い基底を知っていれば、それを使って $D_{\Lambda+c,s}$ に統計的に近い分布から標本できることが C. Gentry, C. Peikert, V. Vaikuntanathan の論文（STOC 2008, pp. 197–206）で示され、署名などに使われている（要旨と二次資料で確認。証明は確かめていない）。標本の生成の実装が時間のずれを通じて秘密を漏らす危険も指摘されている（ここでは扱わない）。
+
+## 問題 {#acs:sec-dg-problems}
+
+::: problem {#acs:prob-dg-scaling}
+$a>0$ について $\eta_{\varepsilon}(a\Lambda)=a\,\eta_{\varepsilon}(\Lambda)$ を示せ。
+:::
+
+::: solution
+$(a\Lambda)^{*}=a^{-1}\Lambda^{*}$ である（$\langle ax,y\rangle\in\mathbb{Z}$ はすべての $x\in\Lambda$ について $ay\in\Lambda^{*}$ と同値）。よって $\rho_{1/s}((a\Lambda)^{*}\setminus\{0\})=\sum_{y\in\Lambda^{*}\setminus\{0\}}e^{-\pi s^{2}\lVert y\rVert^{2}/a^{2}}=\rho_{a/s}(\Lambda^{*}\setminus\{0\})$ で、これが $\varepsilon$ 以下となるのは $s/a\ge\eta_{\varepsilon}(\Lambda)$ のとき、すなわち $s\ge a\eta_{\varepsilon}(\Lambda)$ のときである（\ref{acs:smoothing-exists}）。
+:::
+
+::: problem {#acs:prob-dg-zn-product}
+$\rho_{s}(\mathbb{Z}^{n}+c)=\prod_{i=1}^{n}\rho_{s}(\mathbb{Z}+c_{i})$ を示し、$\mathbb{Z}^{n}$ の場合の \ref{acs:smoothing-cosets} が、1 次元の場合から $(1\pm\varepsilon_{1})^{n}$ の形で導けることを説明せよ。
+:::
+
+::: solution
+$\rho_{s}(x)=\prod_{i}e^{-\pi x_{i}^{2}/s^{2}}$ で、$\mathbb{Z}^{n}+c$ は $\prod_{i}(\mathbb{Z}+c_{i})$ なので、正項の多重級数の和は積に分かれる。1 次元で $s\ge\eta_{\varepsilon_{1}}(\mathbb{Z})$ なら \ref{acs:smoothing-cosets} から $\rho_{s}(\mathbb{Z}+c_{i})\in[(1-\varepsilon_{1})s,(1+\varepsilon_{1})s]$ なので、積は $[(1-\varepsilon_{1})^{n}s^{n},(1+\varepsilon_{1})^{n}s^{n}]$ に入る（$\det\mathbb{Z}^{n}=1$）。$(1+\varepsilon_{1})^{n}\le1+\varepsilon$ となるように $\varepsilon_{1}$ をとれば、同じ形の評価になる。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{acs:shifted-poisson} と \ref{acs:gaussian-mass-basic} は格子の基底の選び方によらない。\ref{acs:smoothing-uniform-cosets} は $\Lambda$ の平滑化パラメータを使わず、部分格子 $\Lambda'$ の平滑化パラメータだけを使う。\ref{acs:banaszczyk-lemma} の証明は格子の離散性をポアソンの和公式の中でしか使っていない。
+
+**変形と一般化.** ガウス関数 $\rho_{s}$ を、正定値行列 $\Sigma$ で $e^{-\pi x^{\mathsf T}\Sigma^{-1}x}$ に替えた楕円形の離散ガウス分布も、同じ議論で扱える（変数変換で球形に戻る）。バナシュチクの論文は同じ方法で、格子とその双対格子の逐次最小や被覆半径を結ぶ評価（転移定理と呼ばれる。逐次最小は \see{nt:page-gn-successive-minima}）を改良している（論文の題と要旨のキーワードによる。定理の形は確かめていない）。平滑化パラメータの考え方は、量子計算の帰着（Regev）や、格子問題の $\mathrm{coNP}$ への所属（Aharonov–Regev）の証明でも中心的な役割を果たす。
+
+**高い視点から.** ポアソンの和公式は、格子の上の関数の和を双対格子の上のフーリエ変換の和に移す。幅の広いガウス関数のフーリエ変換は幅の狭いガウス関数なので、「もとの格子で十分ぼかす」ことは「双対格子で原点以外の点が見えなくなる」ことと同じである。平滑化パラメータはこの二つの見方の境目である。比喩で言えば、碁盤の目に打った点を十分大きな筆でぼかすと、紙の上はほぼ一様な灰色になり、どこに碁盤の線があったかはもう読めない。ぼかしが足りないと、灰色の濃淡に線の跡が残る。双対格子は、その「跡」を周波数で測る道具である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
