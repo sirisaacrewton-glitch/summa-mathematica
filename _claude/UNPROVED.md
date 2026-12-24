@@ -888,7 +888,7 @@
 | SP6 | 04 | 時間階層（06 で証明）/ SP7 C 交互ゲームの PSPACE 完全性 | C | **済（2026-12-22、comp:time-hierarchy への参照）** |
 | LG1 | 05 | 2SAT の含意グラフの (⇒) | **A** | **済（2026-11-18）** |
 | LG2 | 05 | NSPACE=coNSPACE の要点 | B | **済（2026-11-18）** |
-| LG3 | 05 | クロダ・ラインゴールド・イマーマン–ヴァルディ | C | 一部（2026-12-24、イマーマン–ヴァルディは model:immerman-vardi で証明。NL=FO(TC) は model:fmt-tc-nl で事実として記載。クロダ・ラインゴールドは未） |
+| LG3 | 05 | クロダ・ラインゴールド・イマーマン–ヴァルディ | C | **済（2026-12-24、イマーマン–ヴァルディは model:immerman-vardi、クロダは comp:kuroda・comp:csl-complement、ラインゴールドは comp:reingold で証明。NL=FO(TC) は model:fmt-tc-nl、SL=L は comp:ustconn-sl-complete を事実として使う系）** |
 | LG4 | 05 | L=NL・NL=P は未解決 | D |  |
 | HI1 | 06 | 時間階層定理の単一テープ実装 | **A** | **済（2026-11-18）** |
 | HI2 | 06 | PH⊆PSPACE | B | **済（2026-11-18）** |
