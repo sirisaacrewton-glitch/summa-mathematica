@@ -9649,3 +9649,128 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/09-global-analysis/02-elliptic-hodge/08-hodge-theorem.html ― 2026-12-24 ― 問題なし
 - 04-analysis/09-global-analysis/02-elliptic-hodge/09-hodge-consequences.html ― 2026-12-24 ― 問題なし
 - 04-analysis/09-global-analysis/02-elliptic-hodge/10-heat-semigroup.html ― 2026-12-24 ― 問題なし
+- 04-analysis/07-functional-analysis/04-spectral-theory/04-unbounded-spectral.html ― 2026-12-24 ― 修正 1 件：hypcheck の「単位円上のリース–マルコフの定理をまだ示していない」を、調和解析の系列にあること（\see）とこの系列の前提にないことに改めた
+- 04-analysis/07-functional-analysis/04-spectral-theory/05-semigroups.html ― 2026-12-24 ― 修正 1 件：hypcheck のフォン・ノイマンの定理を「弱可測」と正確にし、原論文の書誌（zbMATH で確認）と内容の典拠（二次資料）を添えた
+- 04-analysis/07-functional-analysis/04-spectral-theory/06-exercises.html ― 2026-12-24 ― 修正 2 件：fa:ex-fc-1 の 3 で PQ の展開の順序の誤記（QP の展開になっていた）を直した；fa:ex-sm2-2 で f(0) を使うのに 0∈[a,b] が保証されていなかった（0∈σ(A) は常には成り立たない）ので σ(A)∪{0}⊂[a,b] とし、解答の Step 2 の「0∈σ(A)」を直した
+- 04-analysis/07-functional-analysis/07-fredholm/03-index.html ― 2026-12-24 ― 修正 1 件：アティヤ–イェーニッヒの定理の典拠で「アティヤの側の文献は未確認」を、Atiyah『K-Theory』（Benjamin 1967）の付録（zbMATH 書評で確認）に置き換え、Jänich の頁と Zbl 番号を補った
+- 04-analysis/07-functional-analysis/07-fredholm/05-elliptic-index.html ― 2026-12-24 ― 修正 2 件：APS 論文の頁と Zbl 番号を補った；族の指数定理の Atiyah–Singer IV に頁・Zbl を補い「内容は未確認」を検索結果の要約による確認（本文未読と明記）に改めた。同変指数定理は典拠未確認のまま
+- 04-analysis/08-probability/01-foundations/01-random-variables.html ― 2026-12-24 ― 修正 1 件：補足で後の系列（弱収束）のスコロホッドの表現定理への \ref を案内の \see に改めた
+- 04-analysis/08-probability/01-foundations/02-independence.html ― 2026-12-24 ― 問題なし（証明・例を確認。Hewitt–Savage の書誌を zbMATH で、Loève GTM 45 の 26.1 B・4.2 A・8.3 A を原典で確認）
+- 04-analysis/08-probability/01-foundations/03-law-of-large-numbers.html ― 2026-12-24 ― 修正 2 件：補足の後のページ（3 級数定理）への \ref を \see に；Hartman–Wintner の「内容は未確認」を zbMATH 書評の内容（モーメント条件への置き換え）による確認に改めた（Loève 19.3 A は原典で確認）
+- 04-analysis/08-probability/01-foundations/04-convergence.html ― 2026-12-24 ― 問題なし（収束の関係・ヴィタリ・分位点関数の収束・ヘリーの各 Step と問題の計算を確認）
+- 04-analysis/08-probability/01-foundations/05-central-limit-theorem.html ― 2026-12-24 ― 修正 1 件：補足で後の系列（過程）の多次元一意性への \ref を \see に改めた（証明の評価・Loève 21.3 を確認）
+- 04-analysis/08-probability/01-foundations/06-exercises.html ― 2026-12-24 ― 問題なし（全 15 問の解答の計算（カントール分布の分散 1/8、クーポン収集、連の長さの評価、リャプノフの条件など）を確認）
+- 04-analysis/08-probability/02-martingales/01-conditional-expectation.html ― 2026-12-24 ― 修正 1 件：ダグラスの定理の典拠を zbMATH 書評（Zbl 0148.12203）の内容で具体化し、確かめていない部分を明記した（Loève II 30.2 は原典で確認）
+- 04-analysis/08-probability/02-martingales/02-martingales-stopping.html ― 2026-12-24 ― 問題なし
+- 04-analysis/08-probability/02-martingales/03-convergence-theorems.html ― 2026-12-24 ― 問題なし（Brown 1971 は zbMATH Zbl 0218.60048 で再確認）
+- 04-analysis/08-probability/02-martingales/04-applications.html ― 2026-12-24 ― 問題なし（Loève I 18.2 B（同値定理）は原典で再確認）
+- 04-analysis/08-probability/02-martingales/05-exercises.html ― 2026-12-24 ― 問題なし（全 12 問の計算（継起の法則の分散 1/(6(n+2))、到達時刻の母関数、角谷の定理の評価、分枝過程の分散、投票定理など）を確認）
+- 04-analysis/08-probability/03-processes/01-markov-chains.html ― 2026-12-24 ― 問題なし
+- 04-analysis/08-probability/03-processes/02-kolmogorov-extension.html ― 2026-12-24 ― 問題なし（Sparre Andersen–Jessen 1948 は zbMATH Zbl 0031.01305 で再確認）
+- 04-analysis/08-probability/03-processes/03-brownian-motion.html ― 2026-12-24 ― 問題なし（Loève II 41.3 A・B は原典で再確認）
+- 04-analysis/08-probability/03-processes/04-strong-markov.html ― 2026-12-24 ― 修正 1 件：逆正弦法則の補足で「最大値をとる時刻についての典拠は未確認」を、Loève II 第 42 節末 Complements 7 c（M−B の最後の零点）で確認した内容に置き換えた
+- 04-analysis/08-probability/03-processes/05-exercises.html ― 2026-12-24 ― 問題なし（全 11 問の計算（キングの戻り時間 140、偏りのある酔歩のグリーン関数、共分散行列の固有値 −1,2,2 など）を確認）
+- 04-analysis/08-probability/04-stochastic-calculus/01-continuous-martingales.html ― 2026-12-24 ― 修正 1 件：Karatzas–Shreve 第 1 章・Le Gall 第 3 章の参照に、章の内容を zbMATH 書評（Zbl 0638.60065, Zbl 1378.60002）で確かめた旨を加えた（Loève II §39 の Right regularization と Meyer 1962/63 の書誌も再確認）
+- 04-analysis/08-probability/04-stochastic-calculus/02-ito-integral.html ― 2026-12-24 ― 修正 1 件：Øksendal 第 3 章・Karatzas–Shreve 第 3 章の参照に、後者は zbMATH 書評で確認、前者の章番号は原典で確かめられなかった旨を加えた（Kunita–Watanabe 1967 は Zbl 0167.46602 で再確認）
+- 04-analysis/08-probability/04-stochastic-calculus/03-ito-formula.html ― 2026-12-24 ― 修正 1 件：Karatzas–Shreve 第 3.3 節の参照に、章の内容は zbMATH 書評で確認・節番号は原典で確かめられなかった旨を加えた
+- 04-analysis/08-probability/04-stochastic-calculus/04-sde.html ― 2026-12-24 ― 修正 1 件：Øksendal 第 5 章・Karatzas–Shreve 第 5.2 節の参照に、K–S 第 5 章の内容は zbMATH 書評で確認・章節番号は原典で確かめられなかった旨を加えた（Yamada–Watanabe 1971・Lyons 1998 の書誌は zbMATH で再確認）
+- 04-analysis/09-global-analysis/02-elliptic-hodge/11-heat-kernel.html ― 2026-12-24 ― 修正 2 件：後の問題への案内を \see に、Dodziuk の書誌に頁・Zbl を補う
+- 04-analysis/09-global-analysis/02-elliptic-hodge/12-heat-asymptotics.html ― 2026-12-24 ― 修正 2 件：Minakshisundaram–Pleijel の頁・Zbl を補い、パトディの帰属に書誌（Zbl 0211.53901）を付ける
+- 04-analysis/09-global-analysis/02-elliptic-hodge/13-exercises.html ― 2026-12-24 ― 問題なし
+- 05-geometry-topology/02-algebraic-topology/02-homology/08-cw-homotopy-extension.html ― 2026-12-24 ― 問題なし
+- 05-geometry-topology/02-algebraic-topology/10-fixed-point-theory/05-fixed-point-index.html ― 2026-12-24 ― 修正 2 件：Dold・O'Neill・Brown の書誌に Zbl 番号と確認日を補う
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/01-basics.html ― 2026-12-24 ― 修正 1 件：Kelley の問題「The transfinite line」の章番号を第 4 章→第 5 章に直す
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/02-polygonal-schoenflies.html ― 2026-12-24 ― 問題なし（Moise §18 定理 7 を原典で確認）
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/03-schoenflies.html ― 2026-12-24 ― 問題なし（Moise 定理 9.6、Conway II 第 14 章 定理 5.5 を原典で確認）
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/04-tame-arcs.html ― 2026-12-24 ― 問題なし
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/05-plane-graphs.html ― 2026-12-24 ― 問題なし（Diestel 命題 4.2.6 を原典で確認）
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/06-rado.html ― 2026-12-24 ― 問題なし（Radó 1925 の書誌を zbMATH(JFM 51.0273.01) で再確認）
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/07-polygon-schemes.html ― 2026-12-24 ― 問題なし（頂点の類・F+2 の長さ・反転の模型などを再計算）
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/08-classification-surfaces.html ― 2026-12-24 ― 修正 1 件：Massey GTM 56 の引用を訂正（定理 10.1 は M* による分類で証明は概略、χ・向き付け可能性・境界成分数による形は §11 定理 11.1。原典で確認）。語の書き換えはすべて再計算して正しい
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/09-triangulation-smoothing.html ― 2026-12-24 ― 問題なし（Cairns・Whitehead の書誌を zbMATH で再確認）
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/10-exercises.html ― 2026-12-24 ― 問題なし（語の頂点の類・書き換え、7 頂点トーラス・6 頂点射影平面の条件を python で再確認）
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/01-smooth-manifolds.html ― 2026-12-24 ― 問題なし（Warner §1.21 の記述（C^k で m/m² は無限次元、Newns–Walker を引用）を原典で確認）
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/02-partitions-submanifolds.html ― 2026-12-24 ― 問題なし（8 の字の単射性、O(n) の正則値、Warner の節番号を原典で確認）
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/03-forms-on-manifolds.html ― 2026-12-24 ― 問題なし（q^*ω を再計算、Warner 2.14〜2.23 の範囲を原典で確認）
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/04-integration-stokes.html ― 2026-12-24 ― 問題なし（境界の向きの符号、det D(u/|u|²)=-|u|^{-2n}、Warner 4.8 が単体で積分を定義することを原典で確認）
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/05-tangent-bundle.html ― 2026-12-24 ― 問題なし
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/06-flows-lie-derivative.html ― 2026-12-24 ― 問題なし（Warner 命題 2.25 (b)〜(e) を原典で確認）
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/07-sard.html ― 2026-12-24 ― 問題なし（Hirsch 第 3 章 定理 1.3 の条件 r>max{0,m-n} と「証明は C^∞ のみ」を原典で確認）
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/08-whitney.html ― 2026-12-24 ― 問題なし（Hirsch 第 4 章 定理 4.7 を原典で確認、RP^{2^r} の双対スティーフェル–ホイットニー類を再計算）
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/09-smooth-structures.html ― 2026-12-24 ― 修正 1 件：E_8 多様体が平滑化できないことをドナルドソンだけに帰していたので、先にロホリンの定理（1952、Zbl 0046.40702）から従うことを加えた（Moise 第 35・36 節は原典で確認）
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/10-exercises.html ― 2026-12-24 ― 修正 1 件：演習 ex-ds-3 Step 6 で開区間 I の場合分けに I=ℝ（恒等写像）が抜けていたので加えた（他の計算・リー括弧・カスプの臨界値・正規直交性はすべて再計算して正しい）
+- 05-geometry-topology/04-manifolds/03-fiber-bundles/01-fiber-bundles.html ― 2026-12-24 ― 問題なし
+- 05-geometry-topology/04-manifolds/03-fiber-bundles/02-principal-bundles.html ― 2026-12-24 ― 問題なし
+- 05-geometry-topology/04-manifolds/03-fiber-bundles/03-vector-bundles.html ― 2026-12-24 ― 問題なし
+- 05-geometry-topology/04-manifolds/03-fiber-bundles/04-reduction.html ― 2026-12-24 ― 問題なし
+- 05-geometry-topology/04-manifolds/03-fiber-bundles/05-exercises.html ― 2026-12-24 ― 問題なし
+- 05-geometry-topology/04-manifolds/04-de-rham/01-de-rham-theorem.html ― 2026-12-24 ― 問題なし
+- 05-geometry-topology/04-manifolds/04-de-rham/02-smooth-singular.html ― 2026-12-24 ― 問題なし
+- 05-geometry-topology/04-manifolds/04-de-rham/03-integration.html ― 2026-12-24 ― 問題なし
+- 05-geometry-topology/04-manifolds/04-de-rham/04-consequences.html ― 2026-12-24 ― 修正 1 件：応用 1 の証明の英語混じりの文（[ω]≠0 in H^2）を日本語の文に直した
+- 05-geometry-topology/04-manifolds/04-de-rham/05-products.html ― 2026-12-24 ― 修正 1 件：補足の「可換な模型は作れないとされる（典拠は未確認）」に、検索で一次資料が見つからなかったこと（日付）を添えた
+- 05-geometry-topology/04-manifolds/04-de-rham/06-exercises.html ― 2026-12-24 ― 問題なし
+- 05-geometry-topology/05-differential-geometry/01-curves/04-exercises.html ― 2026-12-24 ― 問題なし
+- 05-geometry-topology/05-differential-geometry/02-surfaces/07-exercises.html ― 2026-12-24 ― 問題なし
+- 05-geometry-topology/05-differential-geometry/03-riemannian/01-riemannian-metrics.html ― 2026-12-24 ― 問題なし
+- 05-geometry-topology/05-differential-geometry/03-riemannian/02-connections.html ― 2026-12-24 ― 修正 1 件：補足の「主束の接続形式が…知られている」に典拠（Kobayashi–Nomizu Vol. I、書誌は zbMATH で確認、章・節番号は原典未確認と注記）を添えた
+- 05-geometry-topology/05-differential-geometry/03-riemannian/03-levi-civita.html ― 2026-12-24 ― 問題なし
+- 05-geometry-topology/05-differential-geometry/03-riemannian/04-curvature.html ― 2026-12-24 ― 問題なし
+- 05-geometry-topology/05-differential-geometry/03-riemannian/05-geodesics.html ― 2026-12-24 ― 修正 1 件：補足の「ハミルトン流（シンプレクティック幾何の系列で扱う予定）」を、既に確かめが書かれている \ref{symp:sec-sm-poisson} の補足への参照に替えた
+- 05-geometry-topology/05-differential-geometry/03-riemannian/06-hodge.html ― 2026-12-24 ― 問題なし
+- 05-geometry-topology/05-differential-geometry/03-riemannian/07-convex-neighborhoods.html ― 2026-12-24 ― 修正 3 件：Step 3 の「$F''>0$ on」を日本語に／補足が \ref{at:cw-local-properties.2} の内容（良い被覆を使わない一致）と食い違っていたので書き直し／半球の問題の解で exp_q が B_q(0,π) 上で微分同相である理由（微分の同型）を補った
+- 05-geometry-topology/05-differential-geometry/03-riemannian/08-exercises.html ― 2026-12-24 ― 問題なし
+- 05-geometry-topology/05-differential-geometry/04-symplectic/01-linear-algebra.html ― 2026-12-24 ― 問題なし
+- 05-geometry-topology/05-differential-geometry/04-symplectic/02-symplectic-manifolds.html ― 2026-12-24 ― 問題なし
+- 05-geometry-topology/05-differential-geometry/04-symplectic/03-darboux.html ― 2026-12-24 ― 問題なし
+- 05-geometry-topology/05-differential-geometry/04-symplectic/04-kahler.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/03-statistics/02-testing/01-framework.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/03-statistics/02-testing/02-neyman-pearson.html ― 2026-12-24 ― 修正 1 件：指数分布の単調尤度比の統計量の説明（η(λ)=−λ は減少なので η=λ, T=−Σx と書き直す）を明確化
+- 06-applied-mathematics/03-statistics/02-testing/03-normal-tests.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/03-statistics/02-testing/04-likelihood-ratio-chi-square.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/03-statistics/02-testing/05-multiple-testing.html ― 2026-12-24 ― 修正 1 件：Simmons–Nelson–Simonsohn (2011) の書誌（題・巻・頁）を補い確認日を付記（PubMed で確認）
+- 06-applied-mathematics/03-statistics/02-testing/06-exercises.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/03-statistics/03-regression/01-least-squares.html ― 2026-12-24 ― 修正 1 件：Seber–Lee の版（第 2 版, Wiley 2003, Zbl 1029.62059）と章題を明記し、番号の確認状況を注記
+- 06-applied-mathematics/03-statistics/03-regression/02-gauss-markov.html ― 2026-12-24 ― 修正 2 件：Seber–Lee の版と章題を明記／Wiener (1949) の書名に副題 with Engineering Applications を補う（zbMATH で確認）
+- 06-applied-mathematics/03-statistics/03-regression/03-normal-linear-model.html ― 2026-12-24 ― 修正 1 件：Seber–Lee の版（第 2 版, Wiley 2003）と章題を明記し、番号の確認状況を注記
+- 06-applied-mathematics/03-statistics/03-regression/04-pca.html ― 2026-12-24 ― 修正 1 件：Jolliffe（第 2 版 2002）・Bhatia（GTM 169）の版と zbMATH 番号を補い、章番号が原典で確かめられないことを注記
+- 06-applied-mathematics/03-statistics/03-regression/05-regularization.html ― 2026-12-24 ― 修正 1 件：R. J. Tibshirani (2013) の書誌に巻・頁と zbMATH 番号を補う
+- 06-applied-mathematics/03-statistics/03-regression/06-exercises.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/03-statistics/04-bayes/01-bayes-theorem.html ― 2026-12-24 ― 修正 2 件：Robert（第 2 版 2001）・Berger（第 2 版 1985）の版と zbMATH 番号を補い章番号の確認状況を注記／許容性の注で「一意」の意味（全 θ で P_θ-a.s.）を明確化（リスク関数の一致に必要）
+- 06-applied-mathematics/03-statistics/04-bayes/02-conjugate-priors.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/03-statistics/04-bayes/03-posterior-consistency.html ― 2026-12-24 ― 問題なし（書誌 8 件を zbMATH で照合）
+- 06-applied-mathematics/03-statistics/04-bayes/04-mcmc.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/03-statistics/04-bayes/05-exercises.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/03-statistics/05-time-series-extremes/01-poisson-process.html ― 2026-12-24 ― 修正 1 件：Resnick（Birkhäuser 1992）・Durrett（第 5 版 2019）の版と zbMATH 番号を補い、節番号が原典で確かめられないことを注記
+- 06-applied-mathematics/03-statistics/05-time-series-extremes/02-autoregressive.html ― 2026-12-24 ― 修正 1 件：Brockwell–Davis の版（第 2 版 1991, Zbl 0709.62080）と章の内容を明記し、章番号が原典で確かめられないことを注記
+- 06-applied-mathematics/03-statistics/05-time-series-extremes/03-extreme-values.html ― 2026-12-24 ― 修正 1 件：Embrechts–Klüppelberg–Mikosch の書名を正式名（…for Insurance and Finance, 1997）に直し、de Haan–Ferreira（2006）とともに zbMATH 番号と章の確認状況を補う
+- 06-applied-mathematics/03-statistics/05-time-series-extremes/04-heavy-tails.html ― 2026-12-24 ― 修正 2 件：EKM の書名を正式名に直し、Foss–Korshunov–Zachary（第 2 版 2013）とともに zbMATH 番号と章の確認状況を補う／Gnedenko–Kolmogorov 英訳の年（1954、原著 1949）を補う
+- 06-applied-mathematics/03-statistics/05-time-series-extremes/05-exercises.html ― 2026-12-24 ― 問題なし（数値は python で再計算）
+- 06-applied-mathematics/04-mathematical-economics/01-markets/01-preferences-utility.html ― 2026-12-24 ― 修正 1 件：フォン・ノイマン–モルゲンシュテルンの公理化が第 2 版（1947）の付録で加えられたことを確かめて「未確認」を置き換え
+- 06-applied-mathematics/04-mathematical-economics/01-markets/02-consumer.html ― 2026-12-24 ― 問題なし（文献は zbMATH で再確認：Afriat・Varian・Roy・Sonnenschein・Debreu、Houthakker と Mantel は引用元の記録の参考文献表で確認）
+- 06-applied-mathematics/04-mathematical-economics/01-markets/03-producer.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/04-quantity-inflation.html ― 2026-12-24 ― 修正 1 件：ケーガンのラッファー曲線超過の記述を具体化し確認状況を明記
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/05-banking.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/06-digital-money.html ― 2026-12-24 ― 問題なし（発行総量・確率・期待段数を計算で再確認、Eyal–Sirer の書誌を zbMATH で、日銀の 2023-02-17 公表内容を検索で確認）
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/07-exercises-money.html ― 2026-12-24 ― 問題なし（全解答を再計算）
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/08-solow.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/09-ramsey.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/10-lucas-critique.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/11-exercises-growth.html ― 2026-12-24 ― 問題なし（全解答を再計算）
+- 06-applied-mathematics/04-mathematical-economics/06-derivative-pricing/01-ftap.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/04-mathematical-economics/06-derivative-pricing/02-binomial.html ― 2026-12-24 ― 問題なし（数値を再計算）
+- 06-applied-mathematics/04-mathematical-economics/06-derivative-pricing/03-american.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/04-mathematical-economics/06-derivative-pricing/04-black-scholes.html ― 2026-12-24 ― 問題なし（数値を再計算）
+- 06-applied-mathematics/04-mathematical-economics/06-derivative-pricing/05-greeks-pde.html ― 2026-12-24 ― 修正 1 件：C が条件 1（点 (T,K) での連続性）をみたすことの確認を補足に追加
+- 06-applied-mathematics/04-mathematical-economics/06-derivative-pricing/06-barrier.html ― 2026-12-24 ― 問題なし（Broadie–Glasserman–Kou の書誌を zbMATH で確認）
+- 06-applied-mathematics/04-mathematical-economics/06-derivative-pricing/07-incomplete.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/04-mathematical-economics/06-derivative-pricing/08-exercises.html ― 2026-12-24 ― 問題なし（全解答を再計算）
+- 06-applied-mathematics/04-mathematical-economics/07-portfolio-risk/01-mean-variance.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/04-mathematical-economics/07-portfolio-risk/02-capm-apt.html ― 2026-12-24 ― 問題なし
+- 06-applied-mathematics/04-mathematical-economics/07-portfolio-risk/03-kelly.html ― 2026-12-24 ― 修正 1 件：分数ケリーについての出典未確認の記述を、MacLean–Thorp–Ziemba (2010) の典拠と確認状況つきに書き換え
+- 06-applied-mathematics/04-mathematical-economics/07-portfolio-risk/04-risk-measures.html ― 2026-12-24 ― 修正 1 件：整合的危険尺度の双対表現の帰属を正確化（ADEH は有限状態、一般の場合は Delbaen 2002、zbMATH で確認）
+- 06-applied-mathematics/04-mathematical-economics/07-portfolio-risk/05-vasicek.html ― 2026-12-24 ― 問題なし（価格式をモンテカルロで、数値例を再計算）
+- 06-applied-mathematics/04-mathematical-economics/07-portfolio-risk/06-credit.html ― 2026-12-24 ― 問題なし（Duffie–Lando の書誌を zbMATH で確認）
+- 06-applied-mathematics/04-mathematical-economics/07-portfolio-risk/07-exercises.html ― 2026-12-24 ― 問題なし（全解答を再計算）
+- 06-applied-mathematics/04-mathematical-economics/08-actuarial/01-life-tables.html ― 2026-12-24 ― 問題なし（令和 7 年簡易生命表の数値を検索で再確認、Lee–Carter を zbMATH で確認）
+- 06-applied-mathematics/04-mathematical-economics/08-actuarial/02-premiums.html ― 2026-12-24 ― 問題なし
