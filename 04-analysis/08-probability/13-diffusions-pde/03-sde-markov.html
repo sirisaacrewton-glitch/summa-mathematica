@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>拡散過程のマルコフ性 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="04-analysis/08-probability/13-diffusions-pde/03-sde-markov.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 拡散過程のマルコフ性 {#prb:page-sde-markov keywords="Markov property of solutions of SDEs with Lipschitz coefficients, transition operators P_t g(x) = E g(X^x_t), the solution is a functional of the driving Brownian motion (adapted to its filtration, law independent of the probability space), Riemann sum approximation of Picard iterates, continuous dependence on the initial value E sup |X^xi - X^eta|^2 <= C E |xi - eta|^2, gluing of solutions with discrete initial values, time shift of Ito integrals, Feller property, Chapman-Kolmogorov semigroup property P_{s+t} = P_s P_t, strong Markov property via dyadic approximation of stopping times, heat semigroup, Mehler formula for the Ornstein-Uhlenbeck process"}
+
+確率微分方程式 $dX=b(X)\,dt+\sigma(X)\,dB$ の解は、現在の位置さえ分かれば、そこから先の振る舞いの確率法則が過去によらずに決まる——これが**マルコフ性**である。直観的には明らかに見えるが、証明には、「解が駆動するブラウン運動と初期値の関数として、確率空間によらずに決まる」ことを確かめる必要がある。伊藤積分は道ごとに定義されるものではないので、これは自明ではない。このページでは、リプシッツ係数の方程式について、逐次近似をリーマン和で近似してこの事実を示し、そこからマルコフ性・フェラー性・推移作用素の半群性、さらに停止時刻での**強マルコフ性**を証明する。
+
+## 記法と定義の確認 {#prb:sec-dm-notation}
+
+::: notation
+- $(\Omega,\mathcal{F},P)$ 上のフィルトレーション $(\mathcal{F}_{t})$ と 1 次元の $(\mathcal{F}_{t})$ ブラウン運動 $B$ を固定する（\ref{prb:filtration-continuous}）。強解と道ごとの一意性の定義は \ref{prb:sde-strong-solution}、存在と一意性・逐次近似の収束は \ref{prb:sde-existence-uniqueness}、空間 $\mathcal{S}_{T}$ と評価は \ref{prb:sde-picard-estimate}、\ref{prb:iterated-integral-inequality} も使う。
+- **係数**：$b,\sigma\colon\mathbb{R}\to\mathbb{R}$ は時間によらず、定数 $L$ について $|b(x)-b(y)|+|\sigma(x)-\sigma(y)|\le L|x-y|$（リプシッツ条件）をみたすとする。このとき $|b(x)|+|\sigma(x)|\le L'(1+|x|)$、$L'\defeq\max(L,|b(0)|+|\sigma(0)|)$ なので、$L'$ を定数として \ref{prb:sde-picard-estimate} の条件がみたされる。
+- **一般の設定**：同じことを、別のフィルトレーション $(\mathcal{G}_{t})$ と 1 次元の $(\mathcal{G}_{t})$ ブラウン運動 $W$ についても考える。$\mathcal{G}_{0}$ 可測で $E\xi^{2}<\infty$ の $\xi$ について、$dX=b(X)dt+\sigma(X)dW$, $X_{0}=\xi$ の強解を $X^{\xi}$ と書く（どの $W$ についての解かは文脈で示す）。区間 $[0,T]$ の強解を $[0,T']$（$T<T'$）の強解に制限すると $[0,T]$ の強解になり（確率積分は区間を延ばしても変わらない：単純過程で一致し、等長性で極限に移る）、一意性から両者は $[0,T]$ 上で一致する。そこで $T=1,2,\dots$ の強解をつないで、$[0,\infty)$ 上の連続過程 $X^{\xi}$ を定める。$x\in\mathbb{R}$ については $X^{x}$ と書く。
+- $\mathcal{F}_{t}^{W}\defeq\sigma(\sigma(W_{r}:r\le t)\cup\mathcal{N})$。ボレル可測で有界な関数の全体を $B_{b}(\mathbb{R})$、有界連続関数の全体を $C_{b}(\mathbb{R})$ と書く。
+- 収束の関係は \ref{prb:convergence-relations}、多次元の分布の一意性は \ref{prb:multivariate-uniqueness}、多次元のブラウン運動の単純マルコフ性（$n=1$ の場合）は \ref{prb:multidim-simple-markov}、停止時刻の 2 進近似は \ref{prb:stopping-time-properties.4}、π-λ 定理は \ref{meas:pi-lambda}。
+- 体系は $\ZFC$。
+- **選択公理**：このページでは可算選択公理を使う。$[0,\infty)$ 上の解を作るときと、逐次近似やリーマン和の極限で、可算個の過程（伊藤積分を含むので区別できない過程の類として定まる）から代表の連続過程を一つずつ選ぶところである。部分列は条件をみたす最小の番号として、初期値の離散化 $\xi_{m}$ と停止時刻の近似は式で具体的に定める。また、強解の存在（\ref{prb:sde-existence-uniqueness}）と伊藤積分の構成は代表の選択で可算選択公理に、条件付き期待値の存在（\ref{prb:conditional-expectation-existence}）はラドン–ニコディムの定理を通じて可算選択公理に（従属選択公理は使わない）、ブラウン運動の存在とルベーグ積分はルベーグ測度・積測度の構成を通じて可算選択公理に依存する。
+:::
+
+## 解はブラウン運動の関数 {#prb:sec-dm-functional}
+
+::: lemma 解は駆動するブラウン運動の関数 {#prb:sde-solution-functional keywords="for a deterministic initial value x, the strong solution X^x_t is measurable with respect to the augmented filtration of the driving Brownian motion W, and the finite-dimensional joint laws of (W, X^x) do not depend on the probability space or the filtration; proof by Riemann sums for the Picard iterates" index="強解と駆動するブラウン運動|きょうかいとくどうするぶらうんうんどう, 解の法則の一意性|かいのほうそくのいちいせい" refname="解は駆動するブラウン運動の関数"}
+$x\in\mathbb{R}$ とし、$X^{x}$ を $(\mathcal{G}_{t})$ ブラウン運動 $W$ についての解とする。
+1. 各 $t\ge0$ で $X_{t}^{x}$ は $\mathcal{F}_{t}^{W}$ 可測である。
+2. $0\le s_{1}<\dots<s_{k}$ について、$(W_{s_{1}},\dots,W_{s_{k}},X_{s_{1}}^{x},\dots,X_{s_{k}}^{x})$ の分布は $b,\sigma,x,s_{1},\dots,s_{k}$ だけで決まり、確率空間・フィルトレーション・$W$ の選び方によらない。
+:::
+
+::: intuition
+伊藤積分は道ごとには定まらないが、被積分関数が連続ならリーマン和の極限として得られる。リーマン和はブラウン運動の有限個の値の関数なので、逐次近似の各段は「ブラウン運動の道を入力とする、確率空間によらない手順」で作られる。その極限である解も同じである。
+:::
+
+::: proof
+$T\ge s_{k}$ を固定し、\ref{prb:sde-existence-uniqueness.1} の逐次近似 $X^{0}\defeq x$, $X^{p+1}\defeq\Phi(X^{p})$ を考える。二つの設定 $(\Omega,\mathcal{G}_{t},W,P)$, $(\Omega',\mathcal{G}'_{t},W',P')$ の対応する量に $'$ を付ける。次の $(\mathrm{a}_{p})$, $(\mathrm{b}_{p})$ を $p$ についての帰納法で示す：
+- $(\mathrm{a}_{p})$：$t\le T$ なら $X_{t}^{p}$ は $\mathcal{F}_{t}^{W}$ 可測。
+- $(\mathrm{b}_{p})$：$[0,T]$ の有限個の時刻 $r_{1},\dots,r_{N}$ と有界連続関数 $g$ について $E[g(W_{r_{1}},\dots,W_{r_{N}},X_{r_{1}}^{p},\dots,X_{r_{N}}^{p})]=E'[g(W'_{r_{1}},\dots,X'^{p}_{r_{N}})]$。
+
+$p=0$ では $X^{0}=x$ は定数で、$W$ と $W'$ の有限次元分布は等しいので成り立つ。$(\mathrm{a}_{p})$, $(\mathrm{b}_{p})$ を仮定する。
+
+**Step 1（リーマン和による近似）.** 【主張：$t\le T$ と $r_{i}\defeq it/q$ について、$R_{q}(t)\defeq x+\sum_{i<q}b(X_{r_{i}}^{p})\frac tq+\sum_{i<q}\sigma(X_{r_{i}}^{p})(W_{r_{i+1}}-W_{r_{i}})$ は $q\to\infty$ で $X_{t}^{p+1}$ に確率収束する】$s\mapsto b(X_{s}^{p})$ は連続なので、ドリフトの和は各 $\omega$ で $\int_{0}^{t}b(X_{s}^{p})ds$ に収束する。$H_{s}\defeq\sigma(X_{s}^{p})$ は連続な適合過程で、$X^{p}\in\mathcal{S}_{T}$（\ref{prb:sde-picard-estimate.1} と帰納法）から $E\sup_{s\le T}H_{s}^{2}\le2L'^{2}(1+\|X^{p}\|_{\mathcal{S}}^{2})<\infty$ である。$H^{\pi}\defeq\sum_{i}H_{r_{i}}1_{(r_{i},r_{i+1}]}$ は各点で $H$ に収束し、$|H^{\pi}-H|^{2}\le4\sup_{s\le T}H_{s}^{2}$ なので、優収束定理から $H^{\pi}\to H$（$L_{t}^{2}$）。よって \ref{prb:ito-riemann-sums.1}（区間 $[0,t]$ で）から、確率積分の和は $\int_{0}^{t}\sigma(X^{p})dW$ に $L^{2}$ で収束する。$L^{2}$ 収束と概収束は確率収束を導く（\ref{prb:convergence-relations.1}・\ref{prb:convergence-relations.2}）。
+
+**Step 2（$(\mathrm{a}_{p+1})$）.** $R_{q}(t)$ は $W_{r}$, $X_{r}^{p}$（$r\le t$）の有限個の値のボレル関数なので、$(\mathrm{a}_{p})$ から $\mathcal{F}_{t}^{W}$ 可測である。\ref{prb:convergence-relations.3} から部分列が $X_{t}^{p+1}$ にほとんど確実に収束し、$\mathcal{F}_{t}^{W}$ は零集合を含むので、$X_{t}^{p+1}$ は $\mathcal{F}_{t}^{W}$ 可測である。
+
+**Step 3（$(\mathrm{b}_{p+1})$）.** 時刻 $r_{1},\dots,r_{N}$ と有界連続な $g$ を固定し、$V\defeq(W_{r_{1}},\dots,W_{r_{N}},X_{r_{1}}^{p+1},\dots,X_{r_{N}}^{p+1})$、$V_{q}$ を $X_{r_{j}}^{p+1}$ を $R_{q}(r_{j})$ に置き換えたものとする。$V_{q}$ は $W$, $X^{p}$ の有限個の時刻での値の、設定によらないボレル関数 $\Psi_{q}$ による像なので、$(\mathrm{b}_{p})$ と \ref{prb:multivariate-uniqueness.1} から $E[g(V_{q})]=E'[g(V'_{q})]$ である。Step 1 から $V_{q}\to V$（確率収束、成分ごと）なので、任意の部分列はさらに部分列で $V$ にほとんど確実に収束し（\ref{prb:convergence-relations.3} を成分ごとに順に使う）、そこで有界収束定理から $E[g(V_{q})]\to E[g(V)]$。数列 $E[g(V_{q})]$ の任意の部分列が $E[g(V)]$ に収束する部分列をもつので、数列全体が $E[g(V)]$ に収束する。$\Omega'$ でも同じなので、$E[g(V)]=\lim_{q}E[g(V_{q})]=\lim_{q}E'[g(V'_{q})]=E'[g(V')]$ である。
+
+**Step 4（極限）.** \ref{prb:sde-existence-uniqueness.1} から、ほとんど確実に $X^{p}\to X^{x}$（$[0,T]$ 上一様）。$\mathcal{F}_{t}^{W}$ は零集合を含むので 1 を得る。また有界連続な $g$ について有界収束定理から $E[g(W_{s_{1}},\dots,X_{s_{k}}^{p})]\to E[g(W_{s_{1}},\dots,X_{s_{k}}^{x})]$ で、$\Omega'$ でも同様なので、$(\mathrm{b}_{p})$ から両者の極限は等しい。\ref{prb:multivariate-uniqueness.1} から 2 を得る。
+:::
+
+::: lemma 初期値への連続依存 {#prb:sde-initial-continuity keywords="for square-integrable G_0-measurable initial values xi, eta: E sup_{t <= T} |X^xi_t - X^eta_t|^2 <= 3 e^{3(T+4) L^2 T} E|xi - eta|^2" index="初期値への連続依存（確率微分方程式）|しょきちへのれんぞくいぞんかくりつびぶんほうていしき" refname="初期値への連続依存"}
+$\xi,\eta$ が $\mathcal{G}_{0}$ 可測で $E\xi^{2},E\eta^{2}<\infty$ なら、$T>0$ について
+$$
+E\Bigl[\sup_{t\le T}|X_{t}^{\xi}-X_{t}^{\eta}|^{2}\Bigr]\le3e^{3(T+4)L^{2}T}E\bigl[|\xi-\eta|^{2}\bigr].
+$$
+:::
+
+::: proof
+$g(t)\defeq E[\sup_{s\le t}|X_{s}^{\xi}-X_{s}^{\eta}|^{2}]$ は $X^{\xi},X^{\eta}\in\mathcal{S}_{T}$ から有界で、単調なので可測である。$\Delta b_{s}\defeq b(X_{s}^{\xi})-b(X_{s}^{\eta})$、$\Delta\sigma_{s}$ も同様とすると $|\Delta b_{s}|,|\Delta\sigma_{s}|\le L|X_{s}^{\xi}-X_{s}^{\eta}|$ で、$s\le t$ について
+$$
+|X_{s}^{\xi}-X_{s}^{\eta}|^{2}\le3|\xi-\eta|^{2}+3t\int_{0}^{t}\Delta b_{u}^{2}du+3\Bigl|\int_{0}^{s}\Delta\sigma\,dW\Bigr|^{2}
+$$
+となる（$(a+b+c)^{2}\le3(a^{2}+b^{2}+c^{2})$ とコーシー–シュワルツ）。ドゥーブの不等式（\ref{prb:doob-continuous}）と等長性から第 3 項の $\sup_{s\le t}$ の期待値は $12L^{2}\int_{0}^{t}E|X_{u}^{\xi}-X_{u}^{\eta}|^{2}du$ 以下なので、$g(t)\le3E|\xi-\eta|^{2}+3(T+4)L^{2}\int_{0}^{t}g(u)du$ を得る。\ref{prb:iterated-integral-inequality.2} から結論が従う。
+:::
+
+::: lemma 離散的な初期値での貼り合わせ {#prb:sde-gluing keywords="if xi = sum x_j 1_{A_j} with a finite G_0-measurable partition, then X^xi = sum 1_{A_j} X^{x_j}" index="解の貼り合わせ|かいのはりあわせ"}
+$A_{1},\dots,A_{m}\in\mathcal{G}_{0}$ が $\Omega$ の分割で、$x_{1},\dots,x_{m}\in\mathbb{R}$、$\xi\defeq\sum_{j}x_{j}1_{A_{j}}$ なら、ほとんど確実にすべての $t$ で $X_{t}^{\xi}=\sum_{j}1_{A_{j}}X_{t}^{x_{j}}$。
+:::
+
+::: proof
+$Y\defeq\sum_{j}1_{A_{j}}X^{x_{j}}$ は連続な適合過程で、$b(Y_{s})=\sum_{j}1_{A_{j}}b(X_{s}^{x_{j}})$, $\sigma(Y_{s})=\sum_{j}1_{A_{j}}\sigma(X_{s}^{x_{j}})$ である。\ref{prb:ito-bounded-factor}（$a=0$, $\xi=1_{A_{j}}$）と \ref{prb:ito-stopping}（定数 $t$ で止める）から $1_{A_{j}}\int_{0}^{t}\sigma(X^{x_{j}})dW=\int_{0}^{t}1_{A_{j}}\sigma(X^{x_{j}})dW$ なので、$j$ について足すと $Y_{t}=\xi+\int_{0}^{t}b(Y)ds+\int_{0}^{t}\sigma(Y)dW$ を得る。$Y$ は初期値 $\xi$ の強解で、道ごとの一意性（\ref{prb:sde-existence-uniqueness.2}）から $Y=X^{\xi}$ である。
+:::
+
+::: lemma 確率積分の時間のずらし {#prb:ito-time-shift keywords="for s >= 0, W_u = B_{s+u} - B_s is a (F_{s+u})-Brownian motion and int_0^u H_{s+v} dW_v = int_s^{s+u} H dB for H in L^2" index="確率積分の時間のずらし|かくりつせきぶんのじかんのずらし"}
+$s\ge0$ とし、$W_{u}\defeq B_{s+u}-B_{s}$、$\mathcal{G}_{u}\defeq\mathcal{F}_{s+u}$ とおく。$W$ は $(\mathcal{G}_{u})$ ブラウン運動で、$T>s$、$H\in L_{T}^{2}$（$(\mathcal{F}_{t})$ について）なら、$\tilde{H}_{v}\defeq H_{s+v}$ は $(\mathcal{G}_{v})$ について発展的可測で $E\int_{0}^{T-s}\tilde{H}^{2}dv<\infty$、ほとんど確実にすべての $u\le T-s$ で $\int_{0}^{u}\tilde{H}\,dW=\int_{s}^{s+u}H\,dB$（$\defeq\int_{0}^{s+u}H\,dB-\int_{0}^{s}H\,dB$）。
+:::
+
+::: proof
+$W$ は連続で $W_{0}=0$、$\mathcal{G}$ に適合し、$v<u$ なら $W_{u}-W_{v}=B_{s+u}-B_{s+v}$ は $\mathcal{F}_{s+v}=\mathcal{G}_{v}$ と独立で $N(0,u-v)$ にしたがう。$W$ がブラウン運動であること（独立増分）は \ref{prb:multidim-brownian-basic.1}（$n=1$）からわかる。$\tilde{H}$ の発展的可測性は、$[0,u]\times\Omega\ni(v,\omega)\mapsto(s+v,\omega)\in[0,s+u]\times\Omega$ が $\mathcal{B}([0,u])\otimes\mathcal{F}_{s+u}$ と $\mathcal{B}([0,s+u])\otimes\mathcal{F}_{s+u}$ について可測であることから従う。$H$ が単純過程で分割点に $s$ を含むなら、$H=\sum_{i}\xi_{i}1_{(t_{i},t_{i+1}]}$ について $\tilde{H}=\sum_{t_{i}\ge s}\xi_{i}1_{(t_{i}-s,t_{i+1}-s]}$ は $(\mathcal{G}_{v})$ についての単純過程（$\xi_{i}$ は $\mathcal{F}_{t_{i}}=\mathcal{G}_{t_{i}-s}$ 可測）で、\ref{prb:ito-simple} の定義から主張の等式が成り立つ。一般の $H$ では、単純過程 $H^{p}\to H$（$L_{T}^{2}$、\ref{prb:simple-dense}）をとり、分割に $s$ を加える（同じ過程のまま）。$E\int_{0}^{T-s}(\tilde{H}^{p}-\tilde{H})^{2}dv\le\|H^{p}-H\|_{L_{T}^{2}}^{2}\to0$ なので、等長性から両辺がそれぞれ $L^{2}$ で収束し、各 $u$ で等式が a.s. に成り立つ。両辺は $u$ について連続なので、有理数の $u$ からすべての $u$ に延びる。
+:::
+
+## マルコフ性 {#prb:sec-dm-markov}
+
+::: definition 推移作用素 {#prb:transition-operator keywords="transition operators P_t g(x) = E g(X^x_t) of the diffusion dX = b(X) dt + sigma(X) dB on bounded Borel functions" index="推移作用素|すいいさようそ, 推移半群|すいいはんぐん" refname="推移作用素"}
+$t\ge0$、$g\in B_{b}(\mathbb{R})$ について $P_{t}g(x)\defeq E[g(X_{t}^{x})]$（$X^{x}$ は $B$ についての解）とおき、$P_{t}$ を**推移作用素**という。\ref{prb:sde-solution-functional.2} から、$P_{t}g(x)$ は確率空間とブラウン運動の選び方によらない。
+:::
+
+::: theorem 拡散過程のマルコフ性 {#prb:sde-markov keywords="Markov property of SDE solutions with Lipschitz coefficients: E[g(X^x_{s+t}) | F_s] = P_t g(X^x_s); Feller property: P_t maps bounded continuous functions to continuous functions and bounded Borel functions to Borel functions; semigroup property P_{s+t} = P_s P_t (Chapman-Kolmogorov)" index="マルコフ性（拡散過程）|まるこふせいかくさんかてい, フェラー性|ふぇらーせい, チャップマン–コルモゴロフの等式|ちゃっぷまんこるもごろふのとうしき" refname="拡散過程のマルコフ性"}
+$s,t\ge0$、$x\in\mathbb{R}$ とする。
+1. （フェラー性）$g\in C_{b}(\mathbb{R})$ なら $P_{t}g$ は連続である。$g\in B_{b}(\mathbb{R})$ なら $P_{t}g$ はボレル可測で有界である。
+2. （マルコフ性）$g\in B_{b}(\mathbb{R})$ について $E[g(X_{s+t}^{x})\mid\mathcal{F}_{s}]=P_{t}g(X_{s}^{x})$（a.s.）。
+3. （半群性）$g\in B_{b}(\mathbb{R})$ について $P_{s+t}g=P_{s}(P_{t}g)$。
+:::
+
+::: intuition
+時刻 $s$ までの情報をすべて知っていても、時刻 $s+t$ の位置の予測には、時刻 $s$ の位置 $X_{s}$ だけが効き、その予測は「$X_{s}$ から新しく出発した解を時間 $t$ 走らせる」ことと同じである。半群性は「$s$ だけ進めてから $t$ だけ進める」のが「$s+t$ だけ進める」のと同じだということである。
+:::
+
+::: proof
+$X\defeq X^{x}$ と書く。
+
+**Step 1（フェラー性の前半）.** 【主張：$g\in C_{b}$ なら $P_{t}g$ は連続】$x_{m}\to x$ とする。\ref{prb:sde-initial-continuity}（$\xi=x_{m}$, $\eta=x$）から $X_{t}^{x_{m}}\to X_{t}^{x}$（$L^{2}$）。任意の部分列はさらに部分列で概収束し（\ref{prb:convergence-relations.3}）、そこで有界収束定理から $P_{t}g(x_{m})\to P_{t}g(x)$。数列全体も収束する。
+
+**Step 2（時間をずらした方程式）.** 【主張：$Y_{u}\defeq X_{s+u}$ は、$W_{u}\defeq B_{s+u}-B_{s}$ と $\mathcal{G}_{u}\defeq\mathcal{F}_{s+u}$ について初期値 $\xi\defeq X_{s}$ の解 $X^{\xi}$ である】$\xi$ は $\mathcal{G}_{0}=\mathcal{F}_{s}$ 可測で、$X\in\mathcal{S}_{T}$（$T>s$）から $E\xi^{2}<\infty$。$\sigma(X)\in L_{T}^{2}$ なので、\ref{prb:ito-time-shift} から
+$$
+Y_{u}=X_{s}+\int_{s}^{s+u}b(X_{r})dr+\int_{s}^{s+u}\sigma(X_{r})dB_{r}=\xi+\int_{0}^{u}b(Y_{v})dv+\int_{0}^{u}\sigma(Y_{v})dW_{v}
+$$
+となる。$Y$ は連続で $(\mathcal{G}_{u})$ に適合するので強解で、一意性から $Y=X^{\xi}$（$W$ についての解）である。
+
+**Step 3（離散的な初期値）.** 【主張：$\mathcal{G}_{0}$ 可測で有限個の値 $x_{1},\dots,x_{m}$ をとる $\zeta$ と $A\in\mathcal{G}_{0}$、$g\in B_{b}$ について $E[g(X_{t}^{\zeta})1_{A}]=E[P_{t}g(\zeta)1_{A}]$（$X^{\zeta}$ は $W$ についての解）】$A_{j}\defeq\{\zeta=x_{j}\}$ とおくと、\ref{prb:sde-gluing} から $E[g(X_{t}^{\zeta})1_{A}]=\sum_{j}E[g(X_{t}^{x_{j}})1_{A\cap A_{j}}]$。\ref{prb:sde-solution-functional.1} から $X_{t}^{x_{j}}$ は $\mathcal{F}_{t}^{W}$ 可測で、\ref{prb:multidim-simple-markov.1}（$n=1$, $s=0$、$W$ と $(\mathcal{G}_{u})$ について）から $\sigma(W)$ は $\mathcal{G}_{0}$ と独立、零集合を加えても独立なので、$E[g(X_{t}^{x_{j}})1_{A\cap A_{j}}]=P(A\cap A_{j})E[g(X_{t}^{x_{j}})]$。\ref{prb:sde-solution-functional.2} から $E[g(X_{t}^{x_{j}})]=P_{t}g(x_{j})$ なので、和は $E[P_{t}g(\zeta)1_{A}]$ である。
+
+**Step 4（連続な $g$ での 2）.** 【主張：$g\in C_{b}$、$A\in\mathcal{F}_{s}$ なら $E[g(X_{s+t})1_{A}]=E[P_{t}g(X_{s})1_{A}]$】$\xi_{m}\defeq2^{-m}\lfloor2^{m}\xi\rfloor$（$|\xi|\le m$ のとき）、$\xi_{m}\defeq0$（それ以外）とおくと、$\xi_{m}$ は $\mathcal{G}_{0}$ 可測で有限個の値をとり、$|\xi_{m}-\xi|\le1+|\xi|$、$\xi_{m}\to\xi$（各点）なので $E|\xi_{m}-\xi|^{2}\to0$（優収束）。\ref{prb:sde-initial-continuity} から $X_{t}^{\xi_{m}}\to X_{t}^{\xi}=Y_{t}=X_{s+t}$（$L^{2}$）。Step 3 の等式 $E[g(X_{t}^{\xi_{m}})1_{A}]=E[P_{t}g(\xi_{m})1_{A}]$ で $m\to\infty$ とすると、左辺は Step 1 と同じ部分列の議論で $E[g(X_{s+t})1_{A}]$ に、右辺は $P_{t}g$ の連続性（Step 1）と有界収束定理で $E[P_{t}g(X_{s})1_{A}]$ に収束する。
+
+**Step 5（有界ボレル関数への拡張と 1 の後半）.** $g\in B_{b}$ で「$P_{t}g$ がボレル可測で、すべての $s$, $A\in\mathcal{F}_{s}$ について Step 4 の等式が成り立つ」ものの全体を $\mathcal{H}$ とする。$\mathcal{H}$ は $C_{b}$ を含む線形空間で、$0\le g_{m}\uparrow g$（$g$ 有界）なら単調収束定理から $P_{t}g_{m}\uparrow P_{t}g$ で等式も極限に移るので、有界な単調極限で閉じている。開集合 $O$ について $1_{O}=\lim_{m}\uparrow\min(1,m\operatorname{dist}(\cdot,O^{c}))\in\mathcal{H}$ なので、$1_{F}\in\mathcal{H}$ となるボレル集合 $F$ の全体は開集合の全体（π 系）を含む λ 系で、π-λ 定理（\ref{meas:pi-lambda}）からすべてのボレル集合を含む。線形性から単関数、単調極限から非負の有界ボレル関数、正負の部分に分けて $B_{b}$ 全体が $\mathcal{H}$ に含まれる。$P_{t}g(X_{s})$ は $\mathcal{F}_{s}$ 可測なので、条件付き期待値の定義から 2 を得る。
+
+**Step 6（3）.** 2 の両辺の期待値をとると $P_{s+t}g(x)=E[g(X_{s+t}^{x})]=E[P_{t}g(X_{s}^{x})]=P_{s}(P_{t}g)(x)$ である（\ref{prb:conditional-properties.3}）。
+:::
+
+::: hypcheck
+- **リプシッツ条件**：解の存在と一意性（Step 2 の同定、\ref{prb:sde-gluing}）と、初期値への連続依存（Step 1・4）に使った。一意性が崩れる係数（たとえば $b(x)=3|x|^{2/3}$, $\sigma=0$）では、$x=0$ から出発する解が複数あり、「位置だけで未来の法則が決まる」という主張そのものが意味を失う。
+- **係数が時間によらないこと**：Step 2 で、時刻 $s$ から始めた方程式が時刻 $0$ から始めた方程式と同じ形になることに使った。時間に依存する係数では、推移作用素は $P_{s,t}$ の 2 変数になる。
+- **$W$ が $(\mathcal{G}_{u})$ ブラウン運動であること**：Step 3 で、解が $\mathcal{G}_{0}$ と独立になることに使った。
+- **$g$ の有界性**：Step 4・5 の収束定理に使った。可積分性の条件があれば非有界な $g$ にも延びる。
+:::
+
+## 強マルコフ性 {#prb:sec-dm-strong-markov}
+
+::: theorem 拡散過程の強マルコフ性 {#prb:sde-strong-markov keywords="strong Markov property of SDE solutions: for a stopping time tau and A in F_tau, E[g(X_{tau + t}); A, tau < infinity] = E[P_t g(X_tau); A, tau < infinity]; proof by dyadic approximation of stopping times and the Feller property" index="強マルコフ性（拡散過程）|きょうまるこふせいかくさんかてい" refname="拡散過程の強マルコフ性"}
+$\tau$ を停止時刻、$A\in\mathcal{F}_{\tau}$、$t\ge0$、$g\in B_{b}(\mathbb{R})$、$X\defeq X^{x}$ とする。このとき
+$$
+E\bigl[g(X_{\tau+t})1_{A\cap\{\tau<\infty\}}\bigr]=E\bigl[P_{t}g(X_{\tau})1_{A\cap\{\tau<\infty\}}\bigr].
+$$
+とくに $P(\tau<\infty)=1$ なら $E[g(X_{\tau+t})\mid\mathcal{F}_{\tau}]=P_{t}g(X_{\tau})$（a.s.）。
+:::
+
+::: intuition
+決まった時刻だけでなく、「初めてある水準に達した時刻」のような、それまでの道を見て決める時刻で止めても、そこから先は止まった位置から新しく出発した解と同じ法則で動く。
+:::
+
+::: proof
+**Step 1（有限個の値をとる停止時刻）.** 【主張：$\tau$ が有限個の値 $s_{1}<\dots<s_{N}$ だけをとるなら成り立つ】$A\cap\{\tau=s_{k}\}=(A\cap\{\tau\le s_{k}\})\setminus(A\cap\{\tau\le s_{k-1}\})\in\mathcal{F}_{s_{k}}$ なので、\ref{prb:sde-markov.2} から $E[g(X_{s_{k}+t})1_{A\cap\{\tau=s_{k}\}}]=E[P_{t}g(X_{s_{k}})1_{A\cap\{\tau=s_{k}\}}]$。$k$ について足せばよい。
+
+**Step 2（有界な停止時刻と連続な $g$）.** 【主張：$\tau\le T$、$g\in C_{b}$ なら成り立つ】\ref{prb:stopping-time-properties.4} の $\tau_{m}$ は格子 $\{kT2^{-m}\}$ に値をとる停止時刻で $\tau\le\tau_{m}\downarrow\tau$。$\mathcal{F}_{\tau}\subseteq\mathcal{F}_{\tau_{m}}$（\ref{prb:stopping-time-properties.2}）なので Step 1 から $E[g(X_{\tau_{m}+t})1_{A}]=E[P_{t}g(X_{\tau_{m}})1_{A}]$。道の連続性から $X_{\tau_{m}+t}\to X_{\tau+t}$, $X_{\tau_{m}}\to X_{\tau}$ で、$g$ と $P_{t}g$（\ref{prb:sde-markov.1}）は有界連続なので、有界収束定理で両辺が収束する。
+
+**Step 3（有界な停止時刻と有界ボレル関数）.** \ref{prb:sde-markov} の Step 5 と同じ単調族の議論（$P_{t}g$ のボレル可測性は \ref{prb:sde-markov.1}）で、$g\in B_{b}$ に延びる。
+
+**Step 4（一般の停止時刻）.** $N\in\mathbb{N}$ について $A_{N}\defeq A\cap\{\tau\le N\}\in\mathcal{F}_{\tau\wedge N}$（\ref{prb:multidim-strong-markov} の証明の Step 4 と同じ確認）で、$A_{N}$ の上で $\tau\wedge N=\tau$。Step 3 を $\tau\wedge N$, $A_{N}$ に使い、$N\to\infty$ として有界収束定理を使う。最後の主張は、$X_{\tau}$ が $\mathcal{F}_{\tau}$ 可測（$X_{\tau\wedge N}$ は $\mathcal{F}_{\tau\wedge N}\subseteq\mathcal{F}_{\tau}$ 可測（\ref{prb:stopping-time-properties.3}）で、$N\to\infty$ の極限）なことから従う。
+:::
+
+::: hypcheck
+- **フェラー性**：Step 2 の極限で $P_{t}g(X_{\tau_{m}})\to P_{t}g(X_{\tau})$ に使った。$P_{t}g$ が連続でないと、2 進近似の極限がとれない。
+- **道の連続性**：Step 2 で $X_{\tau_{m}+t}\to X_{\tau+t}$ に使った。
+:::
+
+::: example 熱半群とメーラーの公式 {#prb:heat-mehler-semigroups}
+1. $b=0$, $\sigma=1$ なら $X^{x}=x+B$ で、$P_{t}g(x)=\int g(y)\frac{1}{\sqrt{2\pi t}}e^{-(y-x)^{2}/(2t)}dy$（**熱半群**）。半群性 $P_{s+t}=P_{s}P_{t}$ は、正規分布の畳み込み $N(0,s)*N(0,t)=N(0,s+t)$ の言い換えである。
+2. $b(x)=-ax$（$a>0$）、$\sigma$ が定数なら、\ref{prb:ornstein-uhlenbeck} から $X_{t}^{x}\sim N\bigl(e^{-at}x,\ \frac{\sigma^{2}}{2a}(1-e^{-2at})\bigr)$ なので、$Z$ を標準正規確率変数として
+$$
+P_{t}g(x)=E\Bigl[g\Bigl(e^{-at}x+\sqrt{\tfrac{\sigma^{2}}{2a}(1-e^{-2at})}\,Z\Bigr)\Bigr]
+$$
+となる（オルンシュタイン–ウーレンベック半群、**メーラーの公式**）。$t\to\infty$ で $P_{t}g(x)\to E[g(\sqrt{\sigma^{2}/(2a)}Z)]$（$g\in C_{b}$、有界収束）であり、初期位置を忘れて定常分布 $N(0,\sigma^{2}/(2a))$ に近づく。
+:::
+
+## 問題 {#prb:sec-dm-problems}
+
+::: problem {#prb:prob-dm-ou-semigroup}
+オルンシュタイン–ウーレンベック過程（$b(x)=-ax$, $\sigma$ は定数）について、$g(y)=y^{2}$ に対する $u(t,x)\defeq E[(X_{t}^{x})^{2}]$ を求め、$u(s+t,x)=E[u(t,X_{s}^{x})]$ を直接確かめよ（$g$ は有界でないが、両辺は有限である）。
+:::
+
+::: solution
+$v_{t}\defeq\frac{\sigma^{2}}{2a}(1-e^{-2at})$ とおくと、$X_{t}^{x}\sim N(e^{-at}x,v_{t})$ から $u(t,x)=e^{-2at}x^{2}+v_{t}$ である。$E[u(t,X_{s}^{x})]=e^{-2at}(e^{-2as}x^{2}+v_{s})+v_{t}=e^{-2a(s+t)}x^{2}+\frac{\sigma^{2}}{2a}(e^{-2at}-e^{-2a(s+t)}+1-e^{-2at})=e^{-2a(s+t)}x^{2}+v_{s+t}=u(s+t,x)$ となる。
+:::
+
+::: problem {#prb:prob-dm-hitting-restart}
+$X=X^{x}$, $c\in\mathbb{R}$ とし、$\tau\defeq\inf\{t:X_{t}=c\}$ が $P(\tau<\infty)=1$ をみたすとする。$t\ge0$, $g\in B_{b}(\mathbb{R})$ について $E[g(X_{\tau+t})]=P_{t}g(c)$ を示せ。
+:::
+
+::: solution
+$\tau$ は連続な適合過程の閉集合 $\{c\}$ への到達時刻なので停止時刻（\ref{prb:stopping-time-properties.1}）で、道の連続性から $\tau<\infty$ の上で $X_{\tau}=c$。\ref{prb:sde-strong-markov} で $A=\Omega$ とすれば $E[g(X_{\tau+t})]=E[P_{t}g(X_{\tau})]=P_{t}g(c)$ となる。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 線形増大条件はリプシッツ条件から従うので仮定しなかった。初期値の 2 乗可積分性は $\mathcal{S}_{T}$ で議論するために使ったが、$\xi$ を $\{|\xi|\le R\}$ に制限して貼り合わせれば外せる。解が駆動するブラウン運動の関数であること（\ref{prb:sde-solution-functional}）は、ここでは逐次近似のリーマン和だけで示し、山田–渡辺の定理（\see{prb:sde-existence-uniqueness} の補足）のような一般論は使わなかった。
+
+**変形と一般化.** 多次元の係数 $b\colon\mathbb{R}^{m}\to\mathbb{R}^{m}$, $\sigma\colon\mathbb{R}^{m}\to\mathbb{R}^{m\times n}$ でも、存在と一意性さえ示せば同じ証明が通る。推移作用素の族 $(P_{t})$ は、適当な関数空間（無限遠で $0$ になる連続関数の空間など）の上の縮小半群になり、その生成作用素を調べる理論がフェラー半群の理論で、関数解析のヒレ–吉田の定理（\see{fa:hille-yosida}）と結びつく。拡散過程を半群と生成作用素から組み立てる理論は E. B. Dynkin, *Markov Processes*, Vols. I–II（Springer, Grundlehren 121–122, 1965）にまとめられている（書誌は出版社のページで 2026-12-24 確認。内容の章立ては未確認）。
+
+**高い視点から.** マルコフ性は、確率微分方程式を「位置という状態をもつ機械」として見る見方である。半群性 $P_{s+t}=P_{s}P_{t}$ は、決定論的な力学系の流れ $\phi_{s+t}=\phi_{s}\circ\phi_{t}$ の確率版で、点の移動の代わりに「関数の期待値の移動」が合成則をみたす。比喩で言えば、天気が今日の天気だけで明日の天気の確率が決まる土地では、一週間後の予報は一日ごとの予報を七回重ねればよい。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
