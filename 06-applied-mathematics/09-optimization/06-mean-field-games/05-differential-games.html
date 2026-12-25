@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>N 人の確率微分ゲームとナッシュ均衡 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/06-mean-field-games/05-differential-games.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# N 人の確率微分ゲームとナッシュ均衡 {#opt:page-stochastic-differential-games keywords="N-player stochastic differential game, Markov feedback strategies, closed-loop Markov Nash equilibrium defined through the control problem of each player facing the feedback of the others, coupled system of HJB equations, verification theorem for Nash equilibria, linear quadratic game with mean interaction (flocking toward the empirical mean), symmetric equilibrium u^i = -(1 - 1/N) eta (X^i - mean) with the scalar Riccati equation eta' = (1 - 1/N^2) eta^2 - q, explicit tanh formula, best response is a stochastic LQ problem, convergence of eta^N to the mean field Riccati solution with rate 1/N^2"}
+
+戦略形ゲームのナッシュ均衡（\ref{econ:normal-form-game}）では、各主体は一度だけ戦略を選んだ。このページでは、各主体が時間の流れの中で状態を見ながら制御を選び続ける**確率微分ゲーム**を考える。他の主体たちの戦略を固定すると、一人の主体の問題は確率制御の問題（\ref{opt:page-stochastic-hjb}）になるので、ナッシュ均衡は「各主体の HJB 方程式が互いの戦略を通じて結びついた連立系」の解として求められる。このページでは、(1) マルコフ型のフィードバック戦略によるナッシュ均衡を定義し、(2) 連立した HJB 方程式の滑らかな解から均衡が得られるという検証定理を示し、(3) 各主体が全体の平均に近づこうとする線形二次のゲームで、対称な均衡を陽に求める。(4) 主体の数 $N$ を大きくすると、均衡のフィードバックの係数 $(1-\frac1N)\eta^{N}$ が一つの極限のリッカチ方程式の解 $\eta$ に一様に収束し、$\eta^{N}$ と $\eta$ の差は $1/N^{2}$ で評価できること（係数そのものの差は $1/N$ の程度）を示す。この極限が、次のページの平均場ゲーム（\see{opt:page-mfg-system}）の入口である。
+
+## 記法と定義の確認 {#opt:sec-sdg-notation}
+
+::: notation
+- $n$ 次元ブラウン運動 $B$、制御された生成作用素、許容な組、条件 (M) は \ref{opt:page-stochastic-hjb} のとおりとし、\ref{opt:stochastic-verification} とフィードバックの形（\ref{opt:stochastic-optimal-feedback}）を使う。確率線形二次問題は \ref{opt:stochastic-lq-optimal}、加法的な雑音をもつ線形方程式は \ref{opt:stochastic-linear-state} による。
+- $\mathbf 1\in\R^{N}$ はすべての成分が $1$ のベクトル、$e_{i}$ は標準基底、$I$ は単位行列である。$y\in\R^{N}$ について $\bar y\defeq\frac1N\sum_{j}y^{j}$ と書く。
+- 常微分方程式の解の一意性は \ref{ode:uniqueness}、グロンウォールの不等式は \ref{ode:gronwall} による。
+- **選択公理**：このページの議論の中では使わない（引用する結果を通じて可算選択公理に依存する）。
+:::
+
+## 確率微分ゲームとナッシュ均衡 {#opt:sec-sdg-definition}
+
+::: definition 確率微分ゲームとマルコフ型のナッシュ均衡 {#opt:markov-nash-equilibrium keywords="N-player stochastic differential game with joint state in R^d, controls u^i in U_i, drift b(s, y, v^1, ..., v^N), diffusion sigma, costs J^i; Markov feedback strategies phi^i(s, y); the control problem of player i facing phi^{-i}; a profile phi is a Markov Nash equilibrium from (t, x) if the closed-loop state exists and each player's feedback is optimal in its own control problem" index="確率微分ゲーム|かくりつびぶんげーむ, マルコフ型のナッシュ均衡|まるこふがたのなっしゅきんこう, フィードバック戦略|ふぃーどばっくせんりゃく, 閉ループのナッシュ均衡|へいるーぷのなっしゅきんこう" refname="確率微分ゲームとマルコフ型のナッシュ均衡"}
+$N\ge2$ 人の主体からなる次の組を **$N$ 人の確率微分ゲーム**という：各主体 $i$ の制御の値の集合（空でないボレル集合）$U_{i}\subseteq\R^{m_{i}}$、ボレル可測な係数 $b\colon[0,T]\times\R^{d}\times\prod_{j}U_{j}\to\R^{d}$、$\sigma\colon[0,T]\times\R^{d}\times\prod_{j}U_{j}\to\R^{d\times n}$、各主体の走行費用 $f^{i}$ と終端費用 $g^{i}$（ボレル可測）。
+1. ボレル写像 $\varphi^{i}\colon[0,T]\times\R^{d}\to U_{i}$ を主体 $i$ の**フィードバック戦略**という。組 $\varphi=(\varphi^{1},\dots,\varphi^{N})$ と $i$ について、$\varphi^{-i}$ は $\varphi^{i}$ 以外の成分を表し、$(v,\varphi^{-i}(s,y))$ は第 $i$ 成分を $v$ に替えた組を表す。
+2. $\varphi^{-i}$ に**直面した主体 $i$ の制御問題**とは、係数 $b_{i}(s,y,v)\defeq b(s,y,(v,\varphi^{-i}(s,y)))$、$\sigma_{i}$ も同様、走行費用 $f_{i}(s,y,v)\defeq f^{i}(s,y,(v,\varphi^{-i}(s,y)))$、終端費用 $g^{i}$ の確率制御の問題（\ref{opt:controlled-diffusion}）である。その許容な組の集合 $\mathcal A_{i}(t,x)$ を問題ごとに定め、期待費用を $J^{i}(t,x;u,X)$ と書く。
+3. 連続な適合過程 $X^{\varphi}$ が $s\le t$ で $x$、$[t,T]$ で閉ループの方程式 $dX=b(s,X,\varphi(s,X))ds+\sigma(s,X,\varphi(s,X))dB$ を満たし、各 $i$ について $(\varphi^{i}(\cdot,X^{\varphi}),X^{\varphi})\in\mathcal A_{i}(t,x)$ がその集合の中で $J^{i}$ を最小にするとき、$\varphi$ を $(t,x)$ からの**マルコフ型のナッシュ均衡**という。
+:::
+
+::: intuition
+他の人たちが「状態を見てこう動く」という規則を決めているとき、自分だけ規則を変えても得をしない。全員についてそうなっている規則の組がナッシュ均衡である。他の人たちの規則は、自分にとっては状態方程式と費用の一部として固定された環境になる。
+:::
+
+::: theorem 確率微分ゲームの検証定理 {#opt:nash-verification keywords="verification theorem for Markov Nash equilibria: if W^i in C^{1,2} with W^i(T) = g^i satisfy the coupled HJB inequalities W^i_t + L_i^v W^i + f_i(., ., v) >= 0 for v in U_i with equality at v = phi^i(s, y), the closed-loop state exists, the relevant pairs are admissible and satisfy condition (M), then phi is a Markov Nash equilibrium and J^i = W^i(t, x)" index="ナッシュ均衡の検証定理|なっしゅきんこうのけんしょうていり, 連立した HJB 方程式|れんりつしたえいちじぇいびーほうていしき" refname="確率微分ゲームの検証定理"}
+フィードバック戦略の組 $\varphi$ と、$W^{i}\in C^{1,2}([0,T]\times\R^{d})$（$i=1,\dots,N$）が次を満たすとする。$\mathcal L^{v}_{i}$ は $\varphi^{-i}$ に直面した主体 $i$ の制御問題の制御された生成作用素である。
+1. $W^{i}(T,\cdot)=g^{i}$ で、すべての $(s,y)\in[0,T)\times\R^{d}$ と $v\in U_{i}$ について $\partial_{t}W^{i}+\mathcal L^{v}_{i}W^{i}+f_{i}(s,y,v)\ge0$、$v=\varphi^{i}(s,y)$ で等号が成り立つ。
+2. 閉ループの方程式の解 $X^{\varphi}$ があり、各 $i$ について $(\varphi^{i}(\cdot,X^{\varphi}),X^{\varphi})\in\mathcal A_{i}(t,x)$ で、$\mathcal A_{i}(t,x)$ のすべての組が $W^{i}$ について条件 (M) を満たす。
+
+このとき $\varphi$ は $(t,x)$ からのマルコフ型のナッシュ均衡で、$J^{i}(t,x;\varphi^{i}(\cdot,X^{\varphi}),X^{\varphi})=W^{i}(t,x)$ である。
+:::
+
+::: intuition
+各主体の価値関数の候補が、他の人たちの規則を固定した自分の HJB 方程式を満たし、自分の規則がその最小値を達成していれば、規則の組は均衡である。均衡を求めることは、$N$ 本の HJB 方程式を、最小値を達成する点（各自の規則）を通じて連立させて解くことになる。
+:::
+
+::: proof
+$i$ を固定する。主体 $i$ の制御問題の係数 $b_{i}$、$\sigma_{i}$ を $v=\varphi^{i}(s,y)$ で評価すると $b(s,y,\varphi(s,y))$、$\sigma(s,y,\varphi(s,y))$ になるので、$X^{\varphi}$ はこの問題の閉ループの方程式（フィードバック $\mu=\varphi^{i}$）の解である。1 と 2 から \ref{opt:stochastic-optimal-feedback} の仮定が満たされ、$(\varphi^{i}(\cdot,X^{\varphi}),X^{\varphi})$ は $\mathcal A_{i}(t,x)$ の中で最適で、期待費用は $W^{i}(t,x)$ である。これがすべての $i$ で成り立つので、定義から $\varphi$ はナッシュ均衡である。
+
+::: hypcheck
+- **各 $i$ での等号**：主体 $i$ の最適性を \ref{opt:stochastic-optimal-feedback} で示すのに使った。均衡の条件は、全員の HJB 方程式が同時に等号で満たされることである。
+- **他の主体の戦略がフィードバックであること**：主体 $i$ の制御問題の係数が $(s,y)$ の関数として定まることに使った。他の主体が時刻とブラウン運動の道の関数（開ループ）として戦略を固定する場合は、別の均衡の概念になる（補足）。
+- **条件 (M)**：\ref{opt:stochastic-verification} を通じて、逸脱した組の費用の下界に使った。
+:::
+:::
+
+## 平均に近づこうとする線形二次のゲーム {#opt:sec-sdg-lq}
+
+$d=n=N$ とし、主体 $i$ の状態は実数 $X^{i}$ で、自分の制御 $u^{i}\in\R$ と自分のブラウン運動 $B^{i}$ だけで動くとする：
+$$
+dX^{i}_{s}=u^{i}_{s}\,ds+\sigma\,dB^{i}_{s},\qquad i=1,\dots,N.
+$$
+ここで $\sigma\ge0$ は定数である。主体 $i$ の費用は、定数 $q\ge0$、$c\ge0$ について
+$$
+J^{i}\defeq E\Bigl[\int_{t}^{T}\Bigl(\frac12(u^{i}_{s})^{2}+\frac q2\bigl(X^{i}_{s}-\bar X_{s}\bigr)^{2}\Bigr)ds+\frac c2\bigl(X^{i}_{T}-\bar X_{T}\bigr)^{2}\Bigr]
+$$
+とする（$\bar X$ は全員の状態の平均）。各主体は、制御の費用を払いながら群れの平均から離れないようにしたい。これを**平均に近づこうとする線形二次のゲーム**とよぶ。$\mathcal A_{i}(t,x)$ は、$E\int_{t}^{T}(u^{i})^{2}ds<\infty$ を満たす発展的可測な $u^{i}$ と、他の主体の戦略を代入した線形方程式の解（\ref{opt:stochastic-linear-state}）の組とする。
+
+::: lemma スカラーのリッカチ方程式 {#opt:scalar-riccati-tanh keywords="scalar Riccati equation eta' = a^2 eta^2 - q, eta(T) = c with a > 0, q, c >= 0 has a unique C^1 solution on [0, T]: eta = k (c + k tanh(a sqrt(q) (T - t)))/(k + c tanh(a sqrt(q) (T - t))) with k = sqrt(q)/a if q > 0, and c/(1 + a^2 c (T - t)) if q = 0; eta lies between c and k" index="スカラーのリッカチ方程式|すからーのりっかちほうていしき"}
+$a>0$、$q\ge0$、$c\ge0$ とする。$[0,T]$ 上の $C^{1}$ 級の関数 $\eta$ で $\dot\eta=a^{2}\eta^{2}-q$、$\eta(T)=c$ を満たすものがただ一つある。$\tau\defeq T-t$ とすると、$q>0$ のとき $k\defeq\sqrt q/a$、$\omega\defeq a\sqrt q$ として
+$$
+\eta(t)=k\,\frac{c+k\tanh(\omega\tau)}{k+c\tanh(\omega\tau)},
+$$
+$q=0$ のとき $\eta(t)=\frac{c}{1+a^{2}c\tau}$ である。どちらの場合も $\eta(t)$ は $c$ と $k$（$q=0$ なら $0$）の間にあり、とくに $\eta\ge0$ である。
+:::
+
+::: proof
+$q>0$ とし、$h\defeq\tanh(\omega\tau)\in[0,1)$ とおく。$\frac{dh}{d\tau}=\omega(1-h^{2})$ なので
+$$
+\frac{d\eta}{d\tau}=k\,\frac{kh'(k+ch)-(c+kh)ch'}{(k+ch)^{2}}=\frac{k\omega(k^{2}-c^{2})(1-h^{2})}{(k+ch)^{2}}
+$$
+である。一方 $(k+ch)^{2}-(c+kh)^{2}=(k^{2}-c^{2})(1-h^{2})$ から $q-a^{2}\eta^{2}=a^{2}(k^{2}-\eta^{2})=\frac{a^{2}k^{2}(k^{2}-c^{2})(1-h^{2})}{(k+ch)^{2}}$ で、$k\omega=a^{2}k^{2}$ なので両者は等しい。$\frac{d}{dt}=-\frac{d}{d\tau}$ だから $\dot\eta=a^{2}\eta^{2}-q$ で、$\tau=0$ では $h=0$、$\eta=c$ である。$q=0$ の場合も $\frac{d}{d\tau}\frac{c}{1+a^{2}c\tau}=-a^{2}\eta^{2}$ から同様である。一意性は、右辺が $\eta$ について局所リプシッツであることと \ref{ode:uniqueness} による。$h\mapsto k\frac{c+kh}{k+ch}$ は $[0,1]$ 上の一次分数関数で、$h=0$ で $c$、$h=1$ で $k$ をとり、分母が正なので単調である。したがって $\eta$ は $c$ と $k$ の間にある。
+:::
+
+::: theorem 平均に近づこうとするゲームの対称な均衡 {#opt:lq-flocking-nash keywords="symmetric Markov Nash equilibrium of the N-player linear quadratic game with mean interaction: phi^i(s, y) = -(1 - 1/N) eta^N(s) (y^i - mean y) where eta^N' = (1 - 1/N^2)(eta^N)^2 - q, eta^N(T) = c; value W^i = eta^N (x^i - mean x)^2 / 2 + sigma^2 (1 - 1/N)/2 int eta^N; best response is the stochastic LQ problem with P = (eta^N/2) v v^T, v = e_i - 1/N" index="線形二次の確率微分ゲーム|せんけいにじのかくりつびぶんげーむ, 対称なナッシュ均衡|たいしょうななっしゅきんこう" refname="平均に近づこうとするゲームの対称な均衡"}
+$\eta^{N}$ を $\dot\eta=(1-\frac1{N^{2}})\eta^{2}-q$、$\eta(T)=c$ の $[0,T]$ 上の解（\ref{opt:scalar-riccati-tanh} で $a^{2}=1-1/N^{2}$）とし、
+$$
+\varphi^{i}(s,y)\defeq-\Bigl(1-\frac1N\Bigr)\eta^{N}(s)\bigl(y^{i}-\bar y\bigr)
+$$
+とおく。このとき、すべての $(t,x)$ について、$\varphi=(\varphi^{1},\dots,\varphi^{N})$ は $(t,x)$ からのマルコフ型のナッシュ均衡で、主体 $i$ の均衡での費用は
+$$
+\frac{\eta^{N}(t)}2\bigl(x^{i}-\bar x\bigr)^{2}+\frac{\sigma^{2}}2\Bigl(1-\frac1N\Bigr)\int_{t}^{T}\eta^{N}(s)\,ds
+$$
+である。さらに、他の主体が $\varphi^{-i}$ に従うとき、主体 $i$ の最適な制御は $dr\otimes dP$ についてほとんど至る所 $\varphi^{i}(r,X_{r})$ に等しい。
+:::
+
+::: intuition
+各主体は、自分と群れの平均とのずれに比例した強さで平均の方へ戻ろうとする。戻る強さの係数は、時刻だけの関数で、一つのスカラーのリッカチ方程式から計算できる。自分が動くと平均も $1/N$ だけ動くので、係数には $1-1/N$ のような補正が入る。
+:::
+
+::: proof
+$i$ を固定し、$v\defeq e_{i}-\frac1N\mathbf 1$、$\kappa\defeq(1-\frac1N)\eta^{N}$ とおく。$v^{\top}y=y^{i}-\bar y$、$\abs v^{2}=(1-\frac1N)^{2}+\frac{N-1}{N^{2}}=1-\frac1N$、$\mathbf 1^{\top}v=0$ である。
+
+**Step 1（主体 $i$ の問題は確率線形二次問題）.** 【主張：$\varphi^{-i}$ に直面した主体 $i$ の問題は、$A\defeq\tilde A$、$B\defeq e_{i}$、$R\defeq\frac12$、$Q\defeq\frac q2vv^{\top}$、$Q_{T}\defeq\frac c2vv^{\top}$、$C\defeq\sigma I$ の確率線形二次問題である。ここで $\tilde A(s)$ は、第 $j$ 行（$j\neq i$）が $-\kappa(s)(e_{j}-\frac1N\mathbf 1)^{\top}$、第 $i$ 行が $0$ の行列である。】 $j\neq i$ の主体の制御 $\varphi^{j}(s,y)=-\kappa(s)(e_{j}-\frac1N\mathbf 1)^{\top}y$ を代入すると、状態方程式は $dX=(\tilde AX+e_{i}u^{i})ds+\sigma\,dB$ になる。費用は $\frac12(u^{i})^{2}+X^{\top}QX$、終端費用は $X_{T}^{\top}Q_{T}X_{T}$ である。$\tilde A$ は連続、$Q,Q_{T}\succeq0$、$R>0$ で、$\mathcal A_{i}(t,x)$ は \ref{opt:page-stochastic-lq} の許容な組の集合と同じである。
+
+**Step 2（リッカチ方程式の解）.** 【主張：$P(s)\defeq\frac{\eta^{N}(s)}2vv^{\top}$ は Step 1 のデータについてのリッカチ方程式 \eqref{opt:eq-riccati} の解で、$P(T)=Q_{T}$。】 $v^{\top}\tilde A=\sum_{j\neq i}v_{j}\tilde A_{j\cdot}=\sum_{j\neq i}(-\frac1N)(-\kappa)(e_{j}-\frac1N\mathbf 1)^{\top}=\frac\kappa N\bigl((\mathbf 1-e_{i})-\frac{N-1}N\mathbf 1\bigr)^{\top}=-\frac\kappa Nv^{\top}$ なので、$P\tilde A=\tilde A^{\top}P=-\frac{\eta^{N}\kappa}{2N}vv^{\top}$ である。$PBR^{-1}B^{\top}P=2\cdot\frac{(\eta^{N})^{2}}4v_{i}^{2}vv^{\top}=\frac{(\eta^{N})^{2}}2(1-\frac1N)^{2}vv^{\top}$ である。したがって
+$$
+-\tilde A^{\top}P-P\tilde A+PBR^{-1}B^{\top}P-Q=\frac12\Bigl(\frac{2\eta^{N}\kappa}N+\Bigl(1-\frac1N\Bigr)^{2}(\eta^{N})^{2}-q\Bigr)vv^{\top}
+$$
+で、括弧の中は $(1-\frac1N)(\frac2N+1-\frac1N)(\eta^{N})^{2}-q=(1-\frac1{N^{2}})(\eta^{N})^{2}-q=\dot\eta^{N}$ である。左辺は $\dot P=\frac{\dot\eta^{N}}2vv^{\top}$ に等しい。$P(T)=\frac c2vv^{\top}=Q_{T}$ である。
+
+**Step 3（最適反応）.** 【主張：主体 $i$ の最適な制御はほとんど至る所 $\varphi^{i}(r,X_{r})$ で、最小の費用は主張の式。】 \ref{opt:riccati-global} の一意性から、Step 2 の $P$ が Step 1 の問題のリッカチ方程式の解である。$K=R^{-1}B^{\top}P=2\cdot\frac{\eta^{N}}2v_{i}v^{\top}=\kappa v^{\top}$ なので、フィードバック $-KX=-\kappa(X^{i}-\bar X)=\varphi^{i}(s,X)$ である。\ref{opt:stochastic-lq-optimal} の 2 と 3 から、閉ループの解 $X^{\ast}$ とともにこれが最適で、最適な制御はほとんど至る所これに等しい。価値は $x^{\top}P(t)x+\int_{t}^{T}\tr(\sigma^{2}P)ds=\frac{\eta^{N}(t)}2(x^{i}-\bar x)^{2}+\frac{\sigma^{2}}2\abs v^{2}\int_{t}^{T}\eta^{N}ds$ である。
+
+**Step 4（均衡）.** 【主張：$\varphi$ はマルコフ型のナッシュ均衡。】 Step 3 の閉ループの方程式は $dX=(\tilde AX-e_{i}\kappa v^{\top}X)ds+\sigma dB$ で、$\tilde A-e_{i}\kappa v^{\top}$ の第 $j$ 行はすべての $j$ で $-\kappa(e_{j}-\frac1N\mathbf 1)^{\top}$ なので、全員が $\varphi$ に従う閉ループの方程式と同じであり、その解 $X^{\varphi}$ は $i$ によらない（\ref{opt:stochastic-linear-state.2}）。各 $i$ について $(\varphi^{i}(\cdot,X^{\varphi}),X^{\varphi})$ が $\mathcal A_{i}(t,x)$ の中で最適なので、定義から $\varphi$ はナッシュ均衡である。
+
+::: hypcheck
+- **$q,c\ge0$**：Step 1 で $Q,Q_{T}\succeq0$ とし、\ref{opt:riccati-global}（解の一意性と大域存在）と \ref{opt:stochastic-lq-optimal} を使うのに使った。$\eta^{N}$ の大域存在は \ref{opt:scalar-riccati-tanh} でも直接示した。
+- **$N\ge2$**：$a^{2}=1-1/N^{2}>0$ として \ref{opt:scalar-riccati-tanh} を使うのに使った（$N=1$ では $v=0$ で費用は制御だけになり、$u=0$ が最適である）。
+- **雑音が加法的で、主体ごとに独立であること**：Step 1 で問題を加法的な雑音の確率線形二次問題とみなすのに使った。$\sigma$ の値は均衡の戦略に影響しない（確実性等価）。
+- **他の主体が線形のフィードバックに従うこと**：Step 1 で主体 $i$ の問題が線形二次になることに使った。
+:::
+:::
+
+::: example 2 人の場合 {#opt:lq-flocking-two-players keywords="N = 2: phi^1 = -eta (y^1 - y^2)/4 with eta' = (3/4) eta^2 - q; the gap D = X^1 - X^2 is an Ornstein-Uhlenbeck type process dD = -(eta/2) D ds + sigma (dB^1 - dB^2)" refname="2 人の平均に近づこうとするゲーム"}
+$N=2$ なら $y^{1}-\bar y=\frac12(y^{1}-y^{2})$ なので $\varphi^{1}(s,y)=-\frac{\eta^{2}(s)}4(y^{1}-y^{2})$、$\varphi^{2}(s,y)=-\frac{\eta^{2}(s)}4(y^{2}-y^{1})$ で、$\eta^{2}$ は $\dot\eta=\frac34\eta^{2}-q$ の解である（上付きの $2$ は $N=2$ を表す）。二人の差 $D\defeq X^{1}-X^{2}$ は $dD=-\frac{\eta^{2}}2D\,ds+\sigma(dB^{1}-dB^{2})$ に従い、平均の $\bar X$ は $d\bar X=\frac\sigma2(dB^{1}+dB^{2})$ でドリフトをもたない。均衡では、二人は互いに引き合いながら、全体としては偶然にまかせて漂う。
+:::
+
+## 主体の数が多い極限 {#opt:sec-sdg-large-n}
+
+::: proposition 均衡の係数の極限 {#opt:flocking-coefficient-limit keywords="as N -> infinity the equilibrium coefficient (1 - 1/N) eta^N converges uniformly on [0, T] to the solution eta of eta' = eta^2 - q, eta(T) = c, with |eta^N - eta| <= M^2 T e^{2MT}/N^2, M = max(c, 2 sqrt(q/3))" index="均衡の係数の極限|きんこうのけいすうのきょくげん"}
+$\eta$ を $\dot\eta=\eta^{2}-q$、$\eta(T)=c$ の $[0,T]$ 上の解（\ref{opt:scalar-riccati-tanh} で $a=1$）とし、$M\defeq\max(c,2\sqrt{q/3})$ とおく。$N\ge2$ について、すべての $t\in[0,T]$ で
+$$
+\abs{\eta^{N}(t)-\eta(t)}\le\frac{M^{2}Te^{2MT}}{N^{2}}
+$$
+が成り立つ。したがって均衡の係数 $(1-\frac1N)\eta^{N}$ は $[0,T]$ 上一様に $\eta$ に収束する。
+:::
+
+::: proof
+\ref{opt:scalar-riccati-tanh} から、$\eta^{N}$ は $c$ と $\sqrt q/a_{N}$（$a_{N}^{2}=1-1/N^{2}\ge\frac34$）の間に、$\eta$ は $c$ と $\sqrt q$ の間にあるので、$0\le\eta^{N},\eta\le M$ である。$e\defeq\eta^{N}-\eta$ とおくと
+$$
+\dot e=\Bigl(1-\frac1{N^{2}}\Bigr)(\eta^{N})^{2}-\eta^{2}=(\eta^{N}+\eta)e-\frac{(\eta^{N})^{2}}{N^{2}}
+$$
+で、$e(T)=0$ である。$\epsilon(\tau)\defeq\abs{e(T-\tau)}$ とおくと、積分して $\epsilon(\tau)\le\frac{M^{2}T}{N^{2}}+\int_{0}^{\tau}2M\epsilon(r)\,dr$ を得る。\ref{ode:gronwall} から $\epsilon(\tau)\le\frac{M^{2}T}{N^{2}}e^{2M\tau}$ で、主張の評価が従う。係数については $\abs{(1-\frac1N)\eta^{N}-\eta}\le\abs{\eta^{N}-\eta}+\frac MN$ である。
+:::
+
+極限の方程式 $\dot\eta=\eta^{2}-q$ は、「平均 $\bar X$ を確定的な関数として与えられたものとみなし、一人の主体がそれに近づこうとする」確率線形二次問題のリッカチ方程式と同じである。主体が多いと、一人の動きが平均に与える影響（$1/N$）が無視でき、各主体は平均を外から与えられた環境として扱ってよくなる。この考え方を一般化したものが平均場ゲームである（\see{opt:page-mfg-system}、\see{opt:page-lq-mfg}）。
+
+## 問題 {#opt:sec-sdg-problems}
+
+::: problem {#opt:prob-sdg-nondeviation}
+\ref{opt:lq-flocking-nash} で、$q=c=0$ のとき、均衡の戦略と均衡での費用を求めよ。
+:::
+
+::: solution
+$q=c=0$ なら \ref{opt:scalar-riccati-tanh} から $\eta^{N}\equiv0$ で、$\varphi^{i}\equiv0$、費用は $0$ である。平均からのずれに費用がかからなければ、制御の費用を払う理由がなく、何もしないのが均衡である。
+:::
+
+::: problem {#opt:prob-sdg-mean-dynamics}
+\ref{opt:lq-flocking-nash} の均衡で、平均 $\bar X^{\varphi}$ は $d\bar X=\frac\sigma N\sum_{j}dB^{j}$ に従い、ずれ $X^{i}-\bar X$ の期待値は $(x^{i}-\bar x)\exp(-\int_{t}^{s}\kappa\,dr)$ であることを示せ（$\kappa=(1-\frac1N)\eta^{N}$）。
+:::
+
+::: solution
+均衡の制御の和は $\sum_{j}\varphi^{j}(s,y)=-\kappa\sum_{j}(y^{j}-\bar y)=0$ なので、平均の方程式のドリフトは $0$ で、$d\bar X=\frac\sigma N\sum_{j}dB^{j}$ である。$Y\defeq X^{i}-\bar X$ は $dY=-\kappa Y\,ds+\sigma(dB^{i}-\frac1N\sum_{j}dB^{j})$ に従う。\ref{opt:stochastic-lq-mean} と同じく期待値をとってフビニの定理を使うと、$m(s)\defeq E[Y_{s}]$ は $\dot m=-\kappa m$、$m(t)=x^{i}-\bar x$ を満たし、$m(s)=(x^{i}-\bar x)e^{-\int_{t}^{s}\kappa\,dr}$ である。
+:::
+
+演習は \ref{opt:sec-sdg-exercises} にもある。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{opt:nash-verification} は、均衡の一意性も、価値関数の候補の一意性も主張しない。線形二次のゲームでも、ここで求めたのは対称で線形な均衡であり、他のフィードバックの均衡がないことは示していない（各主体の最適反応が一意であることは示した）。雑音の大きさ $\sigma$ は均衡の戦略に影響せず、費用の定数項にだけ現れた。
+
+**変形と一般化.** 他の主体の戦略を、状態ではなく時刻とブラウン運動の道の関数として固定するとき、最適反応を考えて得られる均衡を**開ループのナッシュ均衡**という。開ループの均衡は確率的な最大値原理（前向き後ろ向きの確率微分方程式）で特徴づけられ、閉ループ（マルコフ型）の均衡とは一般に異なる（ここでは扱わない）。このモデルは、銀行どうしの貸し借りを平均への引き寄せとして表したカルモナ–フーク–サンのモデル（R. Carmona, J.-P. Fouque, L.-H. Sun, "Mean field games and systemic risk", *Commun. Math. Sci.* 13 (2015), no. 4。書誌は 2026-12-24 に出版社の書誌情報と arXiv:1308.2172 で確認、ページ番号と本文は未確認）を簡単にしたものである。
+
+**高い視点から.** 確率微分ゲームの均衡は、$N$ 本の HJB 方程式の連立系で、主体が増えるほど状態の次元 $N$ も方程式の数も増え、直接には解けなくなる。一方で、主体が対称で相互作用が平均を通じてだけ働くなら、一人の主体から見た環境は $N$ が大きいほど確定的になる。比喩で言えば、大きな群れの中の一羽の鳥は、隣の一羽一羽の動きではなく群れ全体の流れだけを見て飛べばよく、自分の羽ばたきが群れの流れを変えることは気にしなくてよい。この「多体問題から一体問題と流れの整合性へ」の移行が、平均場ゲームの発想である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

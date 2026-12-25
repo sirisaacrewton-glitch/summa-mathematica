@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>離散時間の確率制御と動的計画法 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/06-mean-field-games/01-stochastic-dp.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 離散時間の確率制御と動的計画法 {#opt:page-stochastic-dp keywords="discrete-time stochastic control with independent noise, state equation x_{t+1} = F_t(x_t, alpha_t, xi_{t+1}), nonanticipative controls adapted to the noise filtration, expected cost with nonnegative running and terminal costs, one-step lemma via the freezing lemma, Bellman equation W_t = inf_a (c_t + E W_{t+1}(F_t(x,a,xi))), verification theorem with measurable minimizers, optimal Markov feedback, principle of optimality, linear quadratic problem with additive noise, discrete Riccati difference equation, certainty equivalence"}
+
+この系列では、偶然の影響を受けて動く系を制御する問題（**確率制御**）から出発して、多数の参加者がそれぞれ自分の費用を最小にしようとする**平均場ゲーム**までを扱う。最初のページでは、時間が離散的な場合に、確率制御の問題を確率空間の上で定式化し、動的計画法の**検証定理**を証明する。\ref{opt:page-finite-horizon-dp} では遷移が有限個の行き先だけをもつ場合を有限和で扱ったが、ここでは雑音が一般の分布をもつ独立な確率変数の列で与えられ、制御は「それまでに観測した雑音」の関数であればよい。証明の要は、独立な雑音について条件付けると期待値が 1 段階ずつ分解できること（\ref{prb:freezing-lemma}）である。応用として、加法的な雑音をもつ線形二次問題を解き、最適なフィードバックが雑音の大きさによらないこと（**確実性等価**）を示す。連続時間の場合は \see{opt:page-stochastic-hjb} で扱う。
+
+## 記法と定義の確認 {#opt:sec-sdp-notation}
+
+::: notation
+- $(\Omega,\mathcal F,P)$ を確率空間とし、期待値を $E$ と書く。非負の確率変数の期待値は $[0,\infty]$ の値をとり、非負の確率変数の和の期待値は期待値の和である（\ref{meas:monotone-convergence} から従う積分の加法性）。
+- 期間 $N\ge1$ を固定する。$\xi_{1},\dots,\xi_{N}$ は可測空間 $(S,\mathcal S)$ に値をとる独立な確率変数（\ref{prb:independence}）で、$\xi_{t}$ の法則を $\nu_{t}$ とする。$\mathcal G_{0}\defeq\{\emptyset,\Omega\}$、$\mathcal G_{t}\defeq\sigma(\xi_{1},\dots,\xi_{t})$ とおく。\ref{prb:pi-system-independence} から、$\sigma(\xi_{t+1})$ は $\mathcal G_{t}$ と独立である。
+- 状態空間は $\R^{d}$、行動の集合は空でないボレル集合 $A\subseteq\R^{m}$ とし、どちらもボレル σ-加法族を考える。「可測」は、とくに断らなければボレル可測（積空間では積 σ-加法族について可測）を意味する。
+- 行列 $M$ の転置を $M^{\top}$、トレースを $\tr M$ と書く。対称行列 $M$ が半正定値であることを $M\succeq0$、正定値であることを $M\succ0$ と書く。
+- **選択公理**：このページの議論の中では使わない。最小値を達成する行動を状態ごとに選ぶ写像は、存在を仮定として与える。引用するルベーグ積分と条件付き期待値の性質を通じて可算選択公理に依存する。
+:::
+
+## 確率制御問題の定式化 {#opt:sec-sdp-model}
+
+::: definition 離散時間の確率制御問題 {#opt:discrete-stochastic-control keywords="discrete-time stochastic control problem: measurable dynamics F_t(x, a, z), nonnegative measurable running costs c_t(x, a) and terminal cost g(x), admissible control alpha_t G_t-measurable with values in A, state x_{t+1} = F_t(x_t, alpha_t, xi_{t+1}), expected cost J_s(x; alpha) in [0, infinity], value V_s(x) = inf J_s(x; alpha)" index="確率制御問題（離散時間）|かくりつせいぎょもんだいりさんじかん, 非予見的な制御|ひよけんてきなせいぎょ" refname="離散時間の確率制御問題"}
+$t=0,\dots,N-1$ について、可測写像 $F_{t}\colon\R^{d}\times A\times S\to\R^{d}$（状態方程式）と可測関数 $c_{t}\colon\R^{d}\times A\to[0,\infty]$（段階費用）、可測関数 $g\colon\R^{d}\to[0,\infty]$（終端費用）が与えられているとする。
+1. $0\le s\le N$ とする。$A$ に値をとる確率変数の列 $\alpha=(\alpha_{s},\dots,\alpha_{N-1})$ で、各 $\alpha_{t}$ が $\mathcal G_{t}$ 可測なものを、時刻 $s$ からの**非予見的な制御**という。その全体を $\mathcal A_{s}$ と書く。
+2. $x\in\R^{d}$ と $\alpha\in\mathcal A_{s}$ について、状態を $x_{s}\defeq x$、$x_{t+1}\defeq F_{t}(x_{t},\alpha_{t},\xi_{t+1})$（$s\le t<N$）で定める。
+3. 期待費用を
+$$
+J_{s}(x;\alpha)\defeq E\Bigl[\sum_{t=s}^{N-1}c_{t}(x_{t},\alpha_{t})+g(x_{N})\Bigr]\in[0,\infty]
+$$
+で定め、$V_{s}(x)\defeq\inf_{\alpha\in\mathcal A_{s}}J_{s}(x;\alpha)$ を**確率制御の価値関数**という。$J_{s}(x;\alpha^{\ast})=V_{s}(x)$ となる $\alpha^{\ast}$ を最適な制御という。
+:::
+
+::: intuition
+毎期、それまでに起きた偶然（雑音 $\xi_{1},\dots,\xi_{t}$）を見て行動を決め、その行動と次の雑音で次の状態が決まる。未来の雑音は見られない。行動の決め方全体の中で、費用の合計の期待値を最小にしたい。
+:::
+
+::: lemma 状態の可測性と 1 段階の分解 {#opt:sdp-one-step keywords="the state x_t is G_t-measurable; for nonnegative measurable h(x, a, z), (P_t h)(x, a) = E h(x, a, xi_{t+1}) is measurable and E h(x_t, alpha_t, xi_{t+1}) = E (P_t h)(x_t, alpha_t)" index="1 段階の分解（確率制御）|いちだんかいのぶんかいかくりつせいぎょ"}
+$\alpha\in\mathcal A_{s}$ とその状態 $(x_{t})$ について次が成り立つ。
+1. 各 $t\ge s$ で $x_{t}$ は $\mathcal G_{t}$ 可測である。
+2. 可測関数 $h\colon\R^{d}\times A\times S\to[0,\infty]$ について $(P_{t}h)(y,a)\defeq\int_{S}h(y,a,z)\,\nu_{t+1}(dz)$ とおくと、$P_{t}h$ は可測で、$s\le t<N$ について次が成り立つ：
+$$
+E\bigl[h(x_{t},\alpha_{t},\xi_{t+1})\bigr]=E\bigl[(P_{t}h)(x_{t},\alpha_{t})\bigr].
+$$
+:::
+
+::: proof
+1 は $t$ についての帰納法による。$x_{s}=x$ は定数である。$x_{t}$ と $\alpha_{t}$ が $\mathcal G_{t}$ 可測、$\xi_{t+1}$ が $\mathcal G_{t+1}$ 可測なので、$(x_{t},\alpha_{t},\xi_{t+1})$ は $\mathcal G_{t+1}$ 可測で、可測写像 $F_{t}$ との合成 $x_{t+1}$ も $\mathcal G_{t+1}$ 可測である。
+
+2 では、$Y\defeq(x_{t},\alpha_{t})$ は 1 から $\mathcal G_{t}$ 可測で、$W\defeq\xi_{t+1}$ の生成する σ-加法族は $\mathcal G_{t}$ と独立である。$P_{t}h(y,a)=E[h(y,a,\xi_{t+1})]$ なので、\ref{prb:freezing-lemma} を $\mathcal G=\mathcal G_{t}$、$\Phi=h$、事象 $\Omega$ に当てはめると、$P_{t}h$ の可測性と主張の等式を得る。
+:::
+
+## 検証定理 {#opt:sec-sdp-verification}
+
+$v\colon\R^{d}\to[0,\infty]$ が可測のとき、$(y,a,z)\mapsto v(F_{t}(y,a,z))$ は非負可測なので、
+$$
+(\mathcal Q_{t}v)(y,a)\defeq c_{t}(y,a)+\int_{S}v\bigl(F_{t}(y,a,z)\bigr)\,\nu_{t+1}(dz)
+$$
+は \ref{opt:sdp-one-step.2} から $\R^{d}\times A$ 上の可測関数で、値は $[0,\infty]$ に入る。これは「いま $a$ を選び、次の期からの費用を $v$ で見積もったときの費用」である。
+
+::: theorem 離散時間の確率制御の検証定理 {#opt:sdp-verification keywords="verification theorem for discrete-time stochastic control: if W_N = g and measurable selectors mu_t attain W_t(x) = inf_a Q_t W_{t+1}(x, a), then J_s(x; alpha) >= W_s(x) for every nonanticipative control, the Markov feedback alpha_t = mu_t(x_t) is optimal, and V_s = W_s" index="検証定理（離散時間の確率制御）|けんしょうていりりさんじかんのかくりつせいぎょ, ベルマン方程式（確率制御）|べるまんほうていしきかくりつせいぎょ" refname="離散時間の確率制御の検証定理"}
+$W_{N}\defeq g$ とし、$t=N-1,N-2,\dots,0$ の順に、可測写像 $\mu_{t}\colon\R^{d}\to A$ で、すべての $y\in\R^{d}$ について
+$$
+(\mathcal Q_{t}W_{t+1})(y,\mu_{t}(y))=\inf_{a\in A}(\mathcal Q_{t}W_{t+1})(y,a)\eqdef W_{t}(y)
+$$
+となるものがあるとする（このとき $W_{t}$ は可測写像の合成なので可測で、次の段階の仮定が意味をもつ）。$0\le s\le N$、$x\in\R^{d}$ とする。
+1. すべての $\alpha\in\mathcal A_{s}$ について $J_{s}(x;\alpha)\ge W_{s}(x)$ である。
+2. $x^{\ast}_{s}\defeq x$、$\alpha^{\ast}_{t}\defeq\mu_{t}(x^{\ast}_{t})$、$x^{\ast}_{t+1}\defeq F_{t}(x^{\ast}_{t},\alpha^{\ast}_{t},\xi_{t+1})$ で定まる $\alpha^{\ast}$ は $\mathcal A_{s}$ に属し、$J_{s}(x;\alpha^{\ast})=W_{s}(x)$ である。
+3. したがって $V_{s}=W_{s}$ で、$\alpha^{\ast}$ は最適な制御である。
+:::
+
+::: intuition
+終わりから逆向きに「残りの最小費用」の候補を、各期で最も良い行動を選ぶことで計算しておく。その最良の行動を状態の関数として選べるなら、それに従う方策は、過去の雑音全体を使うどんな方策にも負けない。
+:::
+
+::: proof
+$\alpha\in\mathcal A_{s}$ を固定し、その状態を $(x_{t})$ とする。
+
+**Step 1（1 期分の不等式）.** 【主張：$s\le t<N$ について $E[c_{t}(x_{t},\alpha_{t})]+E[W_{t+1}(x_{t+1})]=E[(\mathcal Q_{t}W_{t+1})(x_{t},\alpha_{t})]\ge E[W_{t}(x_{t})]$。】 $h(y,a,z)\defeq W_{t+1}(F_{t}(y,a,z))$ に \ref{opt:sdp-one-step.2} を使うと $E[W_{t+1}(x_{t+1})]=E[(P_{t}h)(x_{t},\alpha_{t})]$ で、非負の関数の期待値の加法性から等式を得る。不等式は、各 $\omega$ で $W_{t}(x_{t})$ が $a$ についての下限なので $(\mathcal Q_{t}W_{t+1})(x_{t},\alpha_{t})\ge W_{t}(x_{t})$ であることによる。
+
+**Step 2（逆向きの帰納法）.** 【主張：$s\le t\le N$ について $E\bigl[\sum_{r=t}^{N-1}c_{r}(x_{r},\alpha_{r})+g(x_{N})\bigr]\ge E[W_{t}(x_{t})]$。】 $t=N$ では $W_{N}=g$ なので等号である。$t+1$ で成り立つとすると、加法性と Step 1 から
+$$
+E\Bigl[\sum_{r=t}^{N-1}c_{r}+g(x_{N})\Bigr]=E[c_{t}(x_{t},\alpha_{t})]+E\Bigl[\sum_{r=t+1}^{N-1}c_{r}+g(x_{N})\Bigr]\ge E[c_{t}]+E[W_{t+1}(x_{t+1})]\ge E[W_{t}(x_{t})]
+$$
+である。$t=s$ とすると $x_{s}=x$ は定数なので、1 を得る。
+
+**Step 3（等号の場合）.** 【主張：2 が成り立つ。】 帰納法で $x^{\ast}_{t}$ が $\mathcal G_{t}$ 可測であることが \ref{opt:sdp-one-step.1} と同じ議論で示せ、$\alpha^{\ast}_{t}=\mu_{t}(x^{\ast}_{t})$ は可測写像との合成なので $\mathcal G_{t}$ 可測で $A$ に値をとる。したがって $\alpha^{\ast}\in\mathcal A_{s}$ で、その状態は $(x^{\ast}_{t})$ である。$\mu_{t}$ の性質から、各 $\omega$ で $(\mathcal Q_{t}W_{t+1})(x^{\ast}_{t},\alpha^{\ast}_{t})=W_{t}(x^{\ast}_{t})$ なので、Step 1 と Step 2 の不等式はすべて等号になり、$J_{s}(x;\alpha^{\ast})=W_{s}(x)$ である。
+
+3 は 1 と 2 から直ちに従う。
+
+::: hypcheck
+- **雑音の独立性**：Step 1 で \ref{opt:sdp-one-step.2} を通じて使った。雑音が独立でないと、次の雑音の条件付き分布が過去に依存し、状態 $y$ だけの関数 $W_{t}$ では残りの費用を表せない（そのときは過去の雑音も状態に含める）。
+- **制御が非予見的であること**：\ref{opt:sdp-one-step.1} で $(x_{t},\alpha_{t})$ が $\mathcal G_{t}$ 可測であることに使った。未来の雑音を見てよいなら、より小さい費用が達成できることがある（\ref{opt:sdp-anticipative}）。
+- **費用の非負性**：期待値が $[0,\infty]$ で定義され、Step 2 で引き算なしに加法性が使えることに使った。下に有界な費用なら、定数を足して非負にすればよい。
+- **可測な選択 $\mu_{t}$ の存在**：Step 3 で最適な制御を作るのに使い、さらに $W_{t}$ の可測性にも使った。
+:::
+:::
+
+::: corollary 確率制御の最適性の原理 {#opt:sdp-principle-of-optimality keywords="principle of optimality for discrete-time stochastic control: the optimal Markov feedback mu_t from the verification theorem is optimal from every intermediate time t and state y, and V_t(y) = W_t(y) for all t and y" index="最適性の原理（確率制御）|さいてきせいのげんりかくりつせいぎょ"}
+\ref{opt:sdp-verification} の仮定のもとで、同じ写像の列 $(\mu_{t},\dots,\mu_{N-1})$ から作ったフィードバックは、すべての時刻 $t$ と状態 $y$ から出発する問題で最適である。とくに、時刻 $s$ から最適に動いた状態がどの値 $y$ に至っても、その後の制御は時刻 $t$・状態 $y$ から出発した問題の最適な制御になっている。
+:::
+
+::: proof
+\ref{opt:sdp-verification.2} を $(t,y)$ に当てはめればよい。$\mu$ は出発点 $(s,x)$ によらずに定まっているので、時刻 $s$ から作った $\alpha^{\ast}$ の時刻 $t$ 以降は、$x^{\ast}_{t}(\omega)=y$ のとき $\mu$ から作った $(t,y)$ からのフィードバックと同じ規則に従う。
+:::
+
+::: example 未来を見ると費用が下がる例 {#opt:sdp-anticipative keywords="if the control may depend on the future noise, the cost can be strictly smaller: x_{t+1} = x_t + a + xi with symmetric xi = +-1, the anticipative control a = -xi gives cost 0 while every nonanticipative control has cost at least 1" refname="未来を見ると費用が下がる例"}
+$N=1$、$d=m=1$、$A=\R$、$S=\R$ とし、$\xi_{1}$ は $\pm1$ を確率 $\frac12$ ずつとる。$F_{0}(y,a,z)\defeq y+a+z$、$c_{0}\defeq0$、$g(y)\defeq y^{2}$ とする。$\mathcal G_{0}$ は自明なので、$\alpha_{0}$ は定数 $a$ で、$J_{0}(0;\alpha)=E[(a+\xi_{1})^{2}]=a^{2}+1\ge1$ である。等号は $a=0$ で成り立ち、$V_{0}(0)=1$ である。一方、未来の雑音を見て $\alpha_{0}\defeq-\xi_{1}$ とすれば費用は $0$ になる。この $\alpha_{0}$ は $\mathcal G_{0}$ 可測でないので許されない。
+:::
+
+## 加法的な雑音をもつ線形二次問題 {#opt:sec-sdp-lq}
+
+$S=\R^{d}$ とし、$\xi_{t}$ は $E\abs{\xi_{t}}^{2}<\infty$、$E[\xi_{t}]=0$ を満たすとする。$\Sigma_{t}\defeq E[\xi_{t}\xi_{t}^{\top}]$（共分散行列）とおく。行列 $A_{t}\in\R^{d\times d}$、$B_{t}\in\R^{d\times m}$、$Q_{t}\succeq0$、$Q_{N}\succeq0$、$R_{t}\succ0$ について、行動の集合を $A=\R^{m}$ とし、
+$$
+F_{t}(y,a,z)\defeq A_{t}y+B_{t}a+z,\qquad c_{t}(y,a)\defeq y^{\top}Q_{t}y+a^{\top}R_{t}a,\qquad g(y)\defeq y^{\top}Q_{N}y
+$$
+とおく。この問題を**加法的な雑音をもつ離散時間の線形二次問題**という。
+
+::: definition 離散時間のリッカチ方程式 {#opt:discrete-riccati keywords="discrete-time Riccati difference equation P_N = Q_N, P_t = Q_t + A^T P A - A^T P B (R + B^T P B)^{-1} B^T P A with P = P_{t+1}; gain K_t = (R + B^T P_{t+1} B)^{-1} B^T P_{t+1} A; constants r_t = r_{t+1} + tr(P_{t+1} Sigma_{t+1})" index="離散時間のリッカチ方程式|りさんじかんのりっかちほうていしき, リッカチ差分方程式|りっかちさぶんほうていしき" refname="離散時間のリッカチ方程式"}
+$P_{N}\defeq Q_{N}$、$r_{N}\defeq0$ とし、$t=N-1,\dots,0$ について、$M_{t}\defeq R_{t}+B_{t}^{\top}P_{t+1}B_{t}$、$K_{t}\defeq M_{t}^{-1}B_{t}^{\top}P_{t+1}A_{t}$ として
+$$
+\begin{aligned}
+P_{t}&\defeq Q_{t}+A_{t}^{\top}P_{t+1}A_{t}-A_{t}^{\top}P_{t+1}B_{t}M_{t}^{-1}B_{t}^{\top}P_{t+1}A_{t},\\
+r_{t}&\defeq r_{t+1}+\tr(P_{t+1}\Sigma_{t+1})
+\end{aligned}
+$$
+と定める。$P_{t}$ の列を**離散時間のリッカチ方程式**の解という。
+:::
+
+::: intuition
+残りの最小費用が状態の 2 次式 $y^{\top}P_{t}y$ と定数 $r_{t}$ の和になると予想して、1 期分の最小化を平方完成で行うと、係数 $P_{t}$ についての漸化式が得られる。雑音は定数 $r_{t}$ にだけ入る。
+:::
+
+::: theorem 離散時間の確率線形二次問題 {#opt:discrete-stochastic-lq keywords="discrete-time stochastic LQ with additive noise: P_t is well defined, symmetric and positive semidefinite, V_t(y) = y^T P_t y + r_t, the optimal control is the linear feedback alpha_t = -K_t x_t, unique among controls with finite cost; the gain K_t does not depend on the noise covariance (certainty equivalence)" index="確率線形二次問題（離散時間）|かくりつせんけいにじもんだいりさんじかん, 確実性等価|かくじつせいとうか" refname="離散時間の確率線形二次問題"}
+上の線形二次問題について次が成り立つ。
+1. すべての $t$ で $M_{t}\succ0$ で、$P_{t}$ は対称な半正定値行列である。
+2. $V_{t}(y)=y^{\top}P_{t}y+r_{t}$ で、フィードバック $\alpha^{\ast}_{t}=-K_{t}x^{\ast}_{t}$ が最適である。
+3. $\alpha\in\mathcal A_{s}$ が $J_{s}(x;\alpha)=V_{s}(x)$ を満たすなら、各 $t$ でほとんど確実に $\alpha_{t}=-K_{t}x_{t}$ である。
+4. 利得 $K_{t}$ は共分散 $\Sigma_{t}$ によらず、雑音のない問題（$\xi_{t}=0$）の最適なフィードバックと一致する。
+:::
+
+::: intuition
+雑音が加わっても、最適な行動は「雑音がないとしたときの最適な行動」と同じで、状態に行列を掛けるだけで決まる。雑音の影響は、避けられない費用 $\tr(P\Sigma)$ が毎期かかることにだけ現れる。
+:::
+
+::: proof
+**Step 1（1 期分の平方完成）.** 【主張：$P\defeq P_{t+1}$ が対称な半正定値なら、$M_{t}\succ0$ で、$W(y)\defeq y^{\top}Py+r_{t+1}$ について $(\mathcal Q_{t}W)(y,a)=(a+K_{t}y)^{\top}M_{t}(a+K_{t}y)+y^{\top}P_{t}y+r_{t}$。】 $R_{t}\succ0$、$B_{t}^{\top}PB_{t}\succeq0$ なので $M_{t}\succ0$ で、逆行列をもつ。$u\defeq A_{t}y+B_{t}a$ とおくと $(u+z)^{\top}P(u+z)=u^{\top}Pu+2u^{\top}Pz+z^{\top}Pz$ で、$\abs z\le1+\abs z^{2}$ から各項は $\nu_{t+1}$ について可積分である。$\int z\,\nu_{t+1}(dz)=E\xi_{t+1}=0$、$\int z^{\top}Pz\,\nu_{t+1}(dz)=\tr(P\Sigma_{t+1})$（成分ごとの線形性）なので、
+$$
+(\mathcal Q_{t}W)(y,a)=y^{\top}Q_{t}y+a^{\top}R_{t}a+(A_{t}y+B_{t}a)^{\top}P(A_{t}y+B_{t}a)+\tr(P\Sigma_{t+1})+r_{t+1}
+$$
+である。$a$ について展開すると $a^{\top}M_{t}a+2a^{\top}B_{t}^{\top}PA_{t}y+y^{\top}(Q_{t}+A_{t}^{\top}PA_{t})y$ に定数を足したもので、$M_{t}K_{t}=B_{t}^{\top}PA_{t}$ を使って平方完成すると主張を得る。
+
+**Step 2（$P_{t}$ の性質と最小化）.** 【主張：$P_{t}$ は対称な半正定値で、$\inf_{a}(\mathcal Q_{t}W)(y,a)=y^{\top}P_{t}y+r_{t}$ は $a=-K_{t}y$ でだけ達成される。】 対称性は定義の式の転置から従う。Step 1 で $M_{t}\succ0$ だから、平方の項は $a=-K_{t}y$ でだけ $0$ になり、最小値は $y^{\top}P_{t}y+r_{t}$ である。一方、Step 1 の前の表示から最小値は $\tr(P\Sigma_{t+1})+r_{t+1}=r_{t}$ 以上なので $y^{\top}P_{t}y\ge0$ である。$t=N-1,\dots,0$ の順にこれを繰り返すと 1 を得る。
+
+**Step 3（検証定理の適用）.** 【主張：2 が成り立つ。】 $W_{t}(y)\defeq y^{\top}P_{t}y+r_{t}$、$\mu_{t}(y)\defeq-K_{t}y$（連続なので可測）とおくと、Step 2 から \ref{opt:sdp-verification} の仮定が満たされる。同定理から $V_{t}=W_{t}$ で、$\alpha^{\ast}$ は最適である。
+
+**Step 4（一意性）.** 【主張：3 が成り立つ。】 $J_{s}(x;\alpha)=V_{s}(x)<\infty$ とする。\ref{opt:sdp-verification} の証明の Step 2 から、各 $t$ で $E[W_{t}(x_{t})]\le J_{s}(x;\alpha)<\infty$ で、すべての期待値が有限である。Step 1 の等式を $E$ の中に入れて $t=s,\dots,N-1$ について足すと、
+$$
+J_{s}(x;\alpha)=W_{s}(x)+\sum_{t=s}^{N-1}E\bigl[(\alpha_{t}+K_{t}x_{t})^{\top}M_{t}(\alpha_{t}+K_{t}x_{t})\bigr]
+$$
+を得る。左辺は $W_{s}(x)$ に等しいので、非負の各項の期待値は $0$ で、\ref{meas:markov.2} から $(\alpha_{t}+K_{t}x_{t})^{\top}M_{t}(\alpha_{t}+K_{t}x_{t})=0$ がほとんど確実に成り立つ。$M_{t}\succ0$ から $\alpha_{t}=-K_{t}x_{t}$ である。
+
+4 は、$P_{t}$ と $K_{t}$ の漸化式に $\Sigma$ が現れないことから従う。$\xi_{t}=0$ の場合にも上の議論はそのまま成り立つ（$\Sigma_{t}=0$）。
+
+::: hypcheck
+- **$R_{t}\succ0$**：Step 1 で $M_{t}$ が逆行列をもつことと、Step 2・Step 4 で最小点の一意性に使った。$Q_{t}$、$Q_{N}$ の半正定値性は Step 2 で $P_{t}\succeq0$（したがって次の段階の $M_{t-1}\succ0$）を導くのに使った。
+- **雑音の平均が $0$**：Step 1 で交差項を消すのに使った。平均 $m_{t}$ が $0$ でないと、最適な行動に定数項（アフィンなフィードバック）が加わる。
+- **雑音の 2 次モーメントの有限性**：Step 1 で期待値と $\tr(P\Sigma)$ が有限であることに使った。
+- **雑音が加法的であること**：雑音が $B_{t}$ や状態に掛かる（乗法的な雑音）と、$\Sigma$ が利得の式に入り、確実性等価は成り立たない。
+:::
+:::
+
+::: example 1 次元の例と数値による確認 {#opt:sdp-scalar-example keywords="scalar example x_{t+1} = x_t + a_t + xi_{t+1}, cost sum (x^2 + a^2) + x_N^2: P_N = 1, P_t = 1 + P/(1 + P), K_t = P_{t+1}/(1 + P_{t+1}); Monte Carlo check of the value" refname="離散時間の 1 次元の例"}
+$d=m=1$、$A_{t}=B_{t}=Q_{t}=R_{t}=Q_{N}=1$、$\xi_{t}$ は分散 $\sigma^{2}$ の正規分布とする。このとき $M_{t}=1+P_{t+1}$ で、$P_{t}=1+P_{t+1}-P_{t+1}^{2}/(1+P_{t+1})=1+P_{t+1}/(1+P_{t+1})$、$K_{t}=P_{t+1}/(1+P_{t+1})$ である。$N=3$ なら $P_{3}=1$、$P_{2}=\frac32$、$P_{1}=\frac85$、$P_{0}=\frac{21}{13}$ で、$r_{0}=\sigma^{2}(P_{1}+P_{2}+P_{3})=\frac{41}{10}\sigma^{2}$ である。$\sigma=1$、$x=1$ では $V_{0}(1)=\frac{21}{13}+\frac{41}{10}\approx5.7154$ となる。Python で $10^{6}$ 本の道を生成してフィードバック $-K_{t}x_{t}$ の費用の平均を計算すると $5.71$ 前後になり（2026-12-24 に実行）、理論値と合う。行動を常に $0$ にすると、費用の期待値は $E[x_{0}^{2}+x_{1}^{2}+x_{2}^{2}+x_{3}^{2}]=1+2+3+4=10$ で（同じ計算で平均は $10.01$ 前後）、制御によって費用がおよそ半分になる。
+:::
+
+## 問題 {#opt:sec-sdp-problems}
+
+::: problem {#opt:prob-sdp-mean-noise}
+加法的な雑音の平均が $E\xi_{t}=m_{t}\neq0$ のとき、$d=m=1$ の線形二次問題で、価値関数を $W_{t}(y)=P_{t}y^{2}+2p_{t}y+r_{t}$ の形と予想して、最適なフィードバックが $\alpha_{t}=-K_{t}x_{t}-k_{t}$ の形（アフィン）になることを示し、$P_{t}$ が平均 $0$ の場合と同じ漸化式を満たすことを確かめよ。
+:::
+
+::: solution
+Step 1 と同様に $(\mathcal Q_{t}W_{t+1})(y,a)=Q_{t}y^{2}+R_{t}a^{2}+E[P(u+\xi)^{2}+2p(u+\xi)]+r_{t+1}$（$u=A_{t}y+B_{t}a$、$P=P_{t+1}$、$p=p_{t+1}$）で、$E[P(u+\xi)^{2}+2p(u+\xi)]=Pu^{2}+2(Pm_{t+1}+p)u+P\,E\xi_{t+1}^{2}+2pm_{t+1}$ である。$a$ について 2 次式で、係数 $R_{t}+B_{t}^{2}P>0$、1 次の係数は $2B_{t}(PA_{t}y+Pm_{t+1}+p)$ なので、最小点は $a=-\frac{B_{t}(PA_{t}y+Pm_{t+1}+p)}{R_{t}+B_{t}^{2}P}$ でアフィンである。最小値の $y^{2}$ の係数は $Q_{t}+A_{t}^{2}P-A_{t}^{2}B_{t}^{2}P^{2}/(R_{t}+B_{t}^{2}P)$ で、平均 $0$ の場合と同じである。$y$ の 1 次と定数の係数から $p_{t}$、$r_{t}$ の漸化式が得られ、\ref{opt:sdp-verification} が適用できる。
+:::
+
+::: problem {#opt:prob-sdp-multiplicative}
+$d=m=1$、$x_{t+1}=x_{t}+\alpha_{t}\xi_{t+1}$（$E\xi=1$、$E\xi^{2}=1+\sigma^{2}$）、費用 $E[\sum_{t}\alpha_{t}^{2}+x_{N}^{2}]$ とする。$N=1$ のとき最適な制御を求め、$\sigma$ に依存することを確かめよ（乗法的な雑音では確実性等価が成り立たない）。
+:::
+
+::: solution
+$(\mathcal Q_{0}g)(y,a)=a^{2}+E(y+a\xi)^{2}=a^{2}+y^{2}+2ay+a^{2}(1+\sigma^{2})$ である。$a$ について微分して $0$ とおくと $a=-\frac{y}{2+\sigma^{2}}$ で、これが一意の最小点である。\ref{opt:sdp-verification} から最適な制御は $\alpha_{0}=-x/(2+\sigma^{2})$ で、雑音のない場合（$\sigma=0$）の $-x/2$ と異なる。雑音が大きいほど、制御を控えめにするのが最適である。
+:::
+
+演習は \ref{opt:sec-sdp-exercises} にもある。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{opt:sdp-verification} は、行動の集合のコンパクト性も、費用や状態方程式の連続性も使わない。必要なのは、各段階で最小値を達成する可測な選択があることだけである。雑音の同分布性も使っていない（法則 $\nu_{t}$ は時刻ごとに違ってよい）。制御が過去の雑音全体に依存してよいとしたが、最適な制御は現在の状態だけの関数として得られる。過去の情報は、独立な未来の雑音の予測に役立たないからである。
+
+**変形と一般化.** 可測な選択の存在を仮定しない場合、下限 $W_{t}$ がボレル可測とは限らず、普遍可測性や解析集合を使った精密な理論が必要になる。D. P. Bertsekas, S. E. Shreve, *Stochastic Optimal Control: The Discrete-Time Case*, Academic Press, 1978（Mathematics in Science and Engineering 139。書誌は 2026-12-24 に著者のページと図書館の目録で確認、本文は読んでいない）がこの問題を体系的に扱っている。状態の一部しか観測できない場合は、状態の条件付き分布を新しい状態とみなして同じ枠組みに帰着させる。線形二次で雑音と観測がガウス的なら、カルマン・フィルターと上の利得を組み合わせたものが最適になる（分離定理。ここでは証明しない）。割引のある無限期間の問題は \see{opt:page-discounted-dp} と同じ縮小写像の議論で扱える。
+
+**高い視点から.** 動的計画法は、時間の流れを「いま」と「残り」に分ける考え方で、確率的な場合には「残り」を条件付き期待値で要約する。雑音が独立であることは、現在の状態が未来を予測するための十分な情報であること（マルコフ性）と同じで、そのおかげで価値関数が状態だけの関数になる。比喩で言えば、霧の中の山道で、過去にどんな道を通ってきたかは、霧の向こうの天気を占う役に立たない。だから「いまどこにいるか」だけを見て、ふもとから逆算した地図に従えばよい。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
