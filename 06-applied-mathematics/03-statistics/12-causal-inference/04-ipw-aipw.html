@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>逆確率重み付けと二重頑健推定 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/12-causal-inference/04-ipw-aipw.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 逆確率重み付けと二重頑健推定 {#stat:page-ipw-aipw keywords="inverse probability weighting (IPW, Horvitz-Thompson type) estimator of the ATE: E[T Y / e(X)] = E[Y(1)], unbiasedness and strong consistency with known propensity score, normalized (Hajek) IPW estimator and its consistency, augmented inverse probability weighting (AIPW) estimator, product bias formula E[psi] - ATE = E[(e - pi)/pi (mu_1 - m_1)] + E[(e - pi)/(1 - pi)(mu_0 - m_0)], double robustness: unbiased if either the outcome regression or the propensity score model is correct, consistency of AIPW with estimated parametric working models via the uniform law of large numbers, simulation comparing IPW, regression and AIPW under misspecification, semiparametric efficiency (Hahn 1998)"}
+
+前のページ（\ref{stat:adjustment-formula}）で、強い無視可能性のもとで平均処置効果は観測データの分布から決まることを示した。このページでは、それを実際のデータから推定する方法を調べる。一つは、処置を受けた個体の結果を傾向スコアの逆数で重み付ける**逆確率重み付け**（IPW）推定量で、傾向スコアが既知なら不偏で一致性をもつ。もう一つは、結果の回帰モデルと傾向スコアのモデルを組み合わせた**拡張逆確率重み付け**（AIPW）推定量で、二つのモデルの**どちらか一方**が正しければ一致性をもつ（**二重頑健性**）。この性質は、偏りが二つのモデルの誤差の「積」で書けるという恒等式から従う。最後に、シミュレーションで各推定量の振る舞いを比べる。
+
+## 記法と定義の確認 {#stat:sec-ipw-notation}
+
+::: notation
+- 潜在結果・一致性の仮定・平均処置効果 $\tau=\tau_{\mathrm{ATE}}$ は \ref{stat:potential-outcomes}, \ref{stat:average-treatment-effect}、条件付き独立性の判定は \ref{stat:ci-binary-criterion}、傾向スコア $e$・条件付き交換可能性・正値性は \ref{stat:conditional-exchangeability}、$\mu_{t}(X)=E[Y(t)\mid X]$ は \ref{stat:adjustment-formula} のとおり。
+- **このページを通しての仮定**：$(X,T,Y(0),Y(1))$ は一致性の仮定・条件付き交換可能性・正値性をみたし、$Y(0),Y(1)\in L^{1}$ とする。観測されるのは $O\defeq(X,T,Y)$ で、$O_{1},O_{2},\dots$ は $O$ と同分布の独立な列とする（$O_{i}=(X_{i},T_{i},Y_{i})$）。
+- 条件付き期待値の性質は \ref{prb:conditional-properties}、大数の強法則は \ref{prb:strong-law}、一致性（推定量の）と確率収束の連続写像は \ref{stat:consistency}, \ref{stat:continuous-mapping-probability}、\ref{stat:uniform-lln} とその推定量の代入版 \ref{stat:uniform-lln-plugin} を使う。
+- 体系は $\ZFC$。**選択公理**：このページの議論の中では使わない（引用する条件付き期待値の存在は可算選択公理を使う）。
+:::
+
+## 逆確率重み付け {#stat:sec-ipw-ipw}
+
+::: lemma 傾向スコアによる重みの基本恒等式 {#stat:ipw-basic-identity keywords="for V >= 0 or bounded, measurable w.r.t. sigma(X, Y(1)): E[T V] = E[e(X) V]; similarly E[(1-T) V] = E[(1 - e(X)) V] for sigma(X, Y(0))-measurable V" index="逆確率重み付けの恒等式|ぎゃくかくりつおもみづけのこうとうしき"}
+$V$ が $\sigma(X,Y(1))$ 可測で、非負または有界なら $E[TV]=E[e(X)V]$ である（非負なら $[0,\infty]$ の中の等式）。同様に、$V$ が $\sigma(X,Y(0))$ 可測で非負または有界なら $E[(1-T)V]=E[(1-e(X))V]$ である。
+:::
+
+::: proof
+$V$ が有界なら、塔の性質と既知のものの取り出し（\ref{prb:conditional-properties.3}, \ref{prb:conditional-properties.4}）から $E[TV]=E\bigl[V\,P(T=1\mid X,Y(1))\bigr]$ であり、条件付き交換可能性と \ref{stat:ci-binary-criterion} から $P(T=1\mid X,Y(1))=e(X)$ なので $E[TV]=E[e(X)V]$ となる。$V\ge0$ なら有界な $V\wedge k$ に当てはめ、$k\to\infty$ として両辺に単調収束定理を使う。後半は $1-T$ と $Y(0)$ について同じ議論をすればよい（\ref{stat:adjustment-formula} の証明の Step 2 と同じく $\sigma(1-T)=\sigma(T)$）。
+:::
+
+::: theorem 逆確率重み付け推定量の不偏性と一致性 {#stat:ipw-unbiased-consistent keywords="IPW identity E[T Y / e(X)] = E[Y(1)], E[(1-T) Y/(1 - e(X))] = E[Y(0)]; the IPW estimator (1/n) sum [T_i Y_i / e(X_i) - (1 - T_i) Y_i / (1 - e(X_i))] with known propensity score is unbiased and strongly consistent for the ATE" index="逆確率重み付け|ぎゃくかくりつおもみづけ, IPW 推定量|あいぴーだぶりゅすいていりょう, ホルヴィッツ–トンプソン推定量|ほるう゛ぃっつとんぷそんすいていりょう" refname="逆確率重み付け推定量の不偏性と一致性"}
+このページの仮定のもとで、
+1. $TY/e(X)$ と $(1-T)Y/(1-e(X))$ は可積分で、$E\bigl[\frac{TY}{e(X)}\bigr]=E[Y(1)]$、$E\bigl[\frac{(1-T)Y}{1-e(X)}\bigr]=E[Y(0)]$ である。
+2. 傾向スコア $e$ が既知のとき、**逆確率重み付け推定量**
+$$
+\hat\tau_{\mathrm{IPW}}\defeq\frac1n\sum_{i=1}^{n}\Bigl(\frac{T_{i}Y_{i}}{e(X_{i})}-\frac{(1-T_{i})Y_{i}}{1-e(X_{i})}\Bigr)
+$$
+は $\tau$ の不偏推定量で、$n\to\infty$ のとき $\hat\tau_{\mathrm{IPW}}\to\tau$（a.s.）である。
+:::
+
+::: intuition
+共変量が $X$ の人が処置を受ける確率が $e(X)$ なら、処置を受けた一人は、同じ共変量をもつ $1/e(X)$ 人分を代表していると考えられる。処置を受けた人の結果をこの人数分に数え直して平均すれば、全員が処置を受けた場合の平均が得られる。
+:::
+
+::: proof
+**Step 1（可積分性）.** 【主張：$E[T\abs{Y}/e(X)]=E[\abs{Y(1)}]<\infty$】 一致性の仮定から $T\abs{Y}=T\abs{Y(1)}$ である。正値性から a.s. で $e(X)>0$ なので、$V\defeq\abs{Y(1)}/e(X)$ は a.s. で定まる非負の $\sigma(X,Y(1))$ 可測な確率変数であり、\ref{stat:ipw-basic-identity} から $E[TV]=E[e(X)V]=E[\abs{Y(1)}]$ である。
+
+**Step 2（1 の等式）.** 【主張：$E[TY/e(X)]=E[Y(1)]$】 $Y(1)=Y(1)^{+}-Y(1)^{-}$ と分け、$V_{\pm}\defeq Y(1)^{\pm}/e(X)$ に \ref{stat:ipw-basic-identity} を使うと $E[TV_{\pm}]=E[Y(1)^{\pm}]<\infty$ である。差をとると $E[TY(1)/e(X)]=E[Y(1)]$ で、一致性の仮定から左辺は $E[TY/e(X)]$ である。$Y(0)$ の側も、\ref{stat:ipw-basic-identity} の後半を使って同様である。
+
+**Step 3（2）.** 【主張：不偏性と強一致性】 和の各項 $\xi_{i}\defeq\frac{T_{i}Y_{i}}{e(X_{i})}-\frac{(1-T_{i})Y_{i}}{1-e(X_{i})}$ は $O_{i}$ の可測関数なので、$\xi_{1},\xi_{2},\dots$ は独立同分布で、1 から可積分で $E[\xi_{i}]=E[Y(1)]-E[Y(0)]=\tau$ である。よって $E[\hat\tau_{\mathrm{IPW}}]=\tau$ であり、大数の強法則（\ref{prb:strong-law}）から $\hat\tau_{\mathrm{IPW}}\to\tau$（a.s.）となる。
+
+::: hypcheck
+- **一致性の仮定**：Step 1・Step 2 で $TY$ を $TY(1)$ に置き換えるのに使った。
+- **条件付き交換可能性**：\ref{stat:ipw-basic-identity} を通じて Step 1・Step 2 で使った。外すと、$P(T=1\mid X,Y(1))\ne e(X)$ となって重み付けた平均は $E[Y(1)]$ からずれる。
+- **正値性**：Step 1 で $1/e(X)$ を定めるのに使った。$e(X)$ が $0$ に近い値をとりうると重みが大きくなり、$\hat\tau_{\mathrm{IPW}}$ の分散が大きくなる（$E[Y(1)^{2}/e(X)]=\infty$ なら有限な分散をもたない）。
+- **前提「傾向スコアが既知」**：2 で推定量を計算できるために使った。推定した傾向スコアを使う場合は \ref{stat:ipw-estimated-ps} を見よ。
+:::
+:::
+
+::: proposition 正規化した逆確率重み付け推定量 {#stat:hajek-ipw keywords="normalized (Hajek) IPW estimator: weights T_i/e(X_i) normalized to sum to one in each arm; strongly consistent; invariant under adding a constant to Y, unlike the Horvitz-Thompson type estimator" index="正規化した逆確率重み付け推定量|せいきかしたぎゃくかくりつおもみづけすいていりょう, ハーイェク推定量|はーいぇくすいていりょう"}
+傾向スコア $e$ が既知のとき、
+$$
+\hat\tau_{\mathrm{H}}\defeq\frac{\sum_{i}T_{i}Y_{i}/e(X_{i})}{\sum_{i}T_{i}/e(X_{i})}-\frac{\sum_{i}(1-T_{i})Y_{i}/(1-e(X_{i}))}{\sum_{i}(1-T_{i})/(1-e(X_{i}))}
+$$
+（分母が $0$ のときは $0$ と定める）は $\tau$ に a.s. 収束する。また、すべての $Y_{i}$ に同じ定数を足しても $\hat\tau_{\mathrm{H}}$ は変わらない。
+:::
+
+::: proof
+\ref{stat:ipw-basic-identity} を $V=1/e(X)$（非負で $\sigma(X)$ 可測）に使うと $E[T/e(X)]=E[1]=1$ である。大数の強法則から、a.s. で $\frac1n\sum_{i}T_{i}Y_{i}/e(X_{i})\to E[Y(1)]$、$\frac1n\sum_{i}T_{i}/e(X_{i})\to1$ である。後者の極限は正なので、十分大きい $n$ で分母は正であり、比は $E[Y(1)]$ に収束する。対照群の側も同様で、差は $\tau$ に収束する。定数 $c$ を足すと、第 1 項は $\frac{\sum T_{i}(Y_{i}+c)/e_{i}}{\sum T_{i}/e_{i}}=(\text{第 1 項})+c$ となり、第 2 項も $c$ 増えるので差は変わらない。
+:::
+
+## 二重頑健性 {#stat:sec-ipw-aipw}
+
+傾向スコアが未知なら推定しなければならず、そのモデルが誤っていれば逆確率重み付け推定量は偏る。一方、調整公式に基づいて $\mu_{t}$ を回帰で推定する方法は、回帰のモデルが誤っていれば偏る。次の推定量は両者を組み合わせる。
+
+::: definition 拡張逆確率重み付け推定量 {#stat:aipw-estimator keywords="augmented inverse probability weighted (AIPW) score psi(O; m, pi) = m_1(X) - m_0(X) + T (Y - m_1(X))/pi(X) - (1 - T)(Y - m_0(X))/(1 - pi(X)) with working outcome regressions m_t and working propensity pi; AIPW estimator is its sample mean (Robins, Rotnitzky and Zhao 1994)" index="拡張逆確率重み付け|かくちょうぎゃくかくりつおもみづけ, AIPW 推定量|えーあいぴーだぶりゅすいていりょう, 作業モデル|さぎょうもでる"}
+$\delta\in(0,\frac12]$ とする。可測関数 $m_{0},m_{1}\colon\mathcal{X}\to\R$（結果の回帰の**作業モデル**）と $\pi\colon\mathcal{X}\to[\delta,1-\delta]$（傾向スコアの作業モデル）について、
+$$
+\psi(O;m,\pi)\defeq m_{1}(X)-m_{0}(X)+\frac{T(Y-m_{1}(X))}{\pi(X)}-\frac{(1-T)(Y-m_{0}(X))}{1-\pi(X)}
+$$
+とおく。その標本平均 $\frac1n\sum_{i}\psi(O_{i};m,\pi)$ を**拡張逆確率重み付け（AIPW）推定量**という。
+:::
+
+::: intuition
+まず回帰モデルで各人の二つの潜在結果を予測し、その差を平均する。次に、実際に観測できた側の予測の外れ（残差）を逆確率で重み付けて足し、予測の偏りを補正する。回帰が正しければ残差の補正は平均して $0$ になり、傾向スコアが正しければ補正がちょうど回帰の偏りを打ち消す。
+:::
+
+::: lemma AIPW の偏りの積の公式 {#stat:aipw-bias-formula keywords="bias of the AIPW score: E[psi(O; m, pi)] - ATE = E[(e(X) - pi(X))/pi(X) (mu_1(X) - m_1(X))] + E[(e(X) - pi(X))/(1 - pi(X)) (mu_0(X) - m_0(X))], a product of propensity error and regression error" index="二重頑健性の積の公式|にじゅうがんけんせいのせきのこうしき"}
+このページの仮定のもとで、$m_{0}(X),m_{1}(X)\in L^{1}$、$\pi$ は $[\delta,1-\delta]$ 値とする。このとき $\psi(O;m,\pi)$ は可積分で
+$$
+\begin{aligned}
+E[\psi(O;m,\pi)]-\tau&=E\Bigl[\frac{e(X)-\pi(X)}{\pi(X)}\bigl(\mu_{1}(X)-m_{1}(X)\bigr)\Bigr]\\
+&\quad+E\Bigl[\frac{e(X)-\pi(X)}{1-\pi(X)}\bigl(\mu_{0}(X)-m_{0}(X)\bigr)\Bigr]
+\end{aligned}
+$$
+が成り立つ。
+:::
+
+::: proof
+**Step 1（可積分性）.** 【主張：$\psi$ は可積分】 $\abs{\psi}\le\bigl(1+\frac1\delta\bigr)(\abs{m_{1}(X)}+\abs{m_{0}(X)})+\frac2\delta\abs{Y}$ で、$\abs{Y}\le\abs{Y(0)}+\abs{Y(1)}$ は可積分である。
+
+**Step 2（処置群の補正項の条件付き期待値）.** 【主張：$E\bigl[\frac{T(Y-m_{1}(X))}{\pi(X)}\bigm|X\bigr]=\frac{e(X)}{\pi(X)}(\mu_{1}(X)-m_{1}(X))$】 $1/\pi(X)$ は有界で $\sigma(X)$ 可測なので取り出せる（\ref{prb:conditional-properties.4}）。\ref{stat:adjustment-formula.1}, \ref{stat:adjustment-formula.2} から $E[TY\mid X]=e(X)\mu_{1}(X)$ であり、$m_{1}(X)$ を取り出すと $E[Tm_{1}(X)\mid X]=m_{1}(X)e(X)$ である。線形性から主張を得る。
+
+**Step 3（対照群）.** 【主張：$E\bigl[\frac{(1-T)(Y-m_{0}(X))}{1-\pi(X)}\bigm|X\bigr]=\frac{1-e(X)}{1-\pi(X)}(\mu_{0}(X)-m_{0}(X))$】 Step 2 と同様に、$E[(1-T)Y\mid X]=(1-e(X))\mu_{0}(X)$ を使う。
+
+**Step 4（まとめ）.** 【主張：公式が成り立つ】 Step 2・Step 3 と \ref{prb:conditional-properties.3} から
+$$
+E[\psi]=E\Bigl[m_{1}+\frac{e}{\pi}(\mu_{1}-m_{1})\Bigr]-E\Bigl[m_{0}+\frac{1-e}{1-\pi}(\mu_{0}-m_{0})\Bigr]
+$$
+である（引数 $X$ を省いた）。$m_{1}+\frac e\pi(\mu_{1}-m_{1})=\mu_{1}+\frac{e-\pi}{\pi}(\mu_{1}-m_{1})$、$m_{0}+\frac{1-e}{1-\pi}(\mu_{0}-m_{0})=\mu_{0}-\frac{e-\pi}{1-\pi}(\mu_{0}-m_{0})$ であり、各項は可積分（係数は $\frac1\delta$ で抑えられる）なので、$E[\mu_{1}(X)-\mu_{0}(X)]=\tau$（\ref{stat:adjustment-formula.2}）と合わせて公式を得る。
+:::
+
+::: theorem 二重頑健性 {#stat:double-robustness keywords="double robustness of the AIPW score: E[psi(O; m, pi)] = ATE if either m_t(X) = mu_t(X) a.s. for t = 0, 1 (outcome model correct) or pi(X) = e(X) a.s. (propensity model correct)" index="二重頑健性|にじゅうがんけんせい, 二重頑健推定量|にじゅうがんけんすいていりょう" refname="AIPW の二重頑健性"}
+\ref{stat:aipw-bias-formula} の仮定のもとで、次のどちらかが成り立てば $E[\psi(O;m,\pi)]=\tau$ である。
+1. $t=0,1$ について $m_{t}(X)=\mu_{t}(X)$ a.s.（結果の回帰のモデルが正しい）。
+2. $\pi(X)=e(X)$ a.s.（傾向スコアのモデルが正しい）。
+:::
+
+::: intuition
+AIPW の偏りは「傾向スコアの誤差」と「回帰の誤差」の掛け算の平均なので、どちらか一方の誤差が $0$ なら偏りは消える。二つのモデルのどちらかを当てればよく、両方を当てる必要はない。
+:::
+
+::: proof
+1 なら \ref{stat:aipw-bias-formula} の右辺の二つの被積分関数は a.s. で $0$、2 なら係数 $e(X)-\pi(X)$ が a.s. で $0$ である。いずれの場合も右辺は $0$ になる。
+:::
+
+::: theorem 推定した作業モデルによる AIPW 推定量の一致性 {#stat:aipw-consistency keywords="consistency of the AIPW estimator with estimated parametric working models: compact parameter sets, continuity in parameters, integrable envelope, propensity model bounded in [delta, 1 - delta]; if beta-hat -> beta* and gamma-hat -> gamma* in probability and either m_t(.; beta*) = mu_t or pi(.; gamma*) = e, then the AIPW estimator converges in probability to the ATE" index="二重頑健推定量の一致性|にじゅうがんけんすいていりょうのいっちせい" refname="AIPW 推定量の一致性"}
+このページの仮定に加えて次をおく。
+- $\mathrm{B}\subseteq\R^{p}$, $\Gamma\subseteq\R^{q}$ は空でないコンパクト集合で、$m_{t}\colon\mathcal{X}\times\mathrm{B}\to\R$（$t=0,1$）と $\pi\colon\mathcal{X}\times\Gamma\to[\delta,1-\delta]$ は、パラメータを固定すると $x$ について可測、$x$ を固定するとパラメータについて連続である。
+- $F_{t}(x)\defeq\sup_{\beta\in\mathrm{B}}\abs{m_{t}(x;\beta)}$ について $E[F_{t}(X)]<\infty$（$t=0,1$）。
+- $\hat\beta_{n}$, $\hat\gamma_{n}$ は $O_{1},\dots,O_{n}$ から作った $\mathrm{B}$, $\Gamma$ 値の確率変数で、ある $\beta^{*}\in\mathrm{B}$, $\gamma^{*}\in\Gamma$ について $\hat\beta_{n}\xrightarrow{P}\beta^{*}$, $\hat\gamma_{n}\xrightarrow{P}\gamma^{*}$。
+
+このとき、$t=0,1$ で $m_{t}(X;\beta^{*})=\mu_{t}(X)$ a.s. であるか、$\pi(X;\gamma^{*})=e(X)$ a.s. であれば、
+$$
+\hat\tau_{\mathrm{AIPW}}\defeq\frac1n\sum_{i=1}^{n}\psi\bigl(O_{i};m(\cdot;\hat\beta_{n}),\pi(\cdot;\hat\gamma_{n})\bigr)\xrightarrow{P}\tau
+$$
+が成り立つ。
+:::
+
+::: intuition
+二つのモデルのパラメータをデータから推定しても、推定値が何らかの値に落ち着き、その極限でどちらか一方のモデルが正しければ、AIPW 推定量は真の平均処置効果に近づく。極限で正しくない方のモデルは、どれほど外れていてもよい。
+:::
+
+::: proof
+**Step 1（一様大数の法則の設定）.** 【主張：$\theta\defeq(\beta,\gamma)\in\Theta\defeq\mathrm{B}\times\Gamma$ と $g_{\theta}(o)\defeq\psi(o;m(\cdot;\beta),\pi(\cdot;\gamma))$ は \ref{stat:uniform-lln} の（U1）〜（U3）をみたす】 $\Theta$ は $\R^{p+q}$ のコンパクト集合である。（U1）：$\theta$ を固定すると $g_{\theta}$ は $o=(x,t,y)$ の可測関数の四則で書け、分母 $\pi,1-\pi$ は $\delta$ 以上なので可測である。（U2）：$o$ を固定すると、$m_{t}$, $\pi$ のパラメータについての連続性と、分母が $\delta$ 以上であることから $\theta\mapsto g_{\theta}(o)$ は連続である。（U3）：$\sup_{\theta}\abs{g_{\theta}(O)}\le\bigl(1+\frac1\delta\bigr)(F_{1}(X)+F_{0}(X))+\frac2\delta\abs{Y}$ で、右辺は可積分である。
+
+**Step 2（推定量の代入）.** 【主張：$\hat\tau_{\mathrm{AIPW}}\xrightarrow{P}E[g_{\theta^{*}}(O)]$（$\theta^{*}\defeq(\beta^{*},\gamma^{*})$）】 $(\hat\beta_{n},\hat\gamma_{n})\xrightarrow{P}\theta^{*}$ である（各成分が確率収束すれば組も確率収束する）。$\hat\tau_{\mathrm{AIPW}}=\frac1n\sum_{i}g_{\hat\theta_{n}}(O_{i})$ なので、Step 1 と \ref{stat:uniform-lln-plugin} から主張を得る。
+
+**Step 3（極限の値）.** 【主張：$E[g_{\theta^{*}}(O)]=\tau$】 $m_{t}(\cdot;\beta^{*})$ は $\abs{m_{t}(X;\beta^{*})}\le F_{t}(X)$ から可積分、$\pi(\cdot;\gamma^{*})$ は $[\delta,1-\delta]$ 値なので、\ref{stat:double-robustness} の前提がみたされ、仮定のどちらかの場合に $E[g_{\theta^{*}}(O)]=\tau$ である。
+
+::: hypcheck
+- **前提「どちらかの作業モデルが極限で正しい」**：Step 3 で使った。両方とも誤りなら、極限は \ref{stat:aipw-bias-formula} の右辺だけ $\tau$ からずれる（後の数値例の最後の行）。
+- **前提「$\pi$ が $[\delta,1-\delta]$ 値」**：Step 1 の（U2）（U3）と Step 3 で使った。傾向スコアの推定値が $0$ や $1$ に近づきうると、包絡関数が可積分でなくなりうる。
+- **コンパクト性・連続性・包絡関数**：Step 1 で一様大数の法則を使うのに使った。ロジスティック回帰や最小二乗法のようにパラメータ空間がコンパクトでない場合は、推定値が真の値（あるいは擬似真値）の近くのコンパクト集合に入る確率が $1$ に近づくことを示して同じ議論をすることが多い。
+- **条件付き交換可能性・正値性・一致性の仮定**：\ref{stat:aipw-bias-formula} を通じて Step 3 で使った。これらが崩れると、作業モデルが両方正しくても一致性は成り立たない。
+:::
+:::
+
+::: corollary 推定した傾向スコアによる逆確率重み付け {#stat:ipw-estimated-ps keywords="IPW with an estimated parametric propensity score pi(x; gamma-hat): consistent if the propensity model is correct at the limit gamma*; special case of AIPW with m_t = 0" index="推定した傾向スコア|すいていしたけいこうすこあ"}
+\ref{stat:aipw-consistency} の傾向スコアの作業モデルについての仮定のもとで、$\pi(X;\gamma^{*})=e(X)$ a.s. なら、$\frac1n\sum_{i}\bigl(\frac{T_{i}Y_{i}}{\pi(X_{i};\hat\gamma_{n})}-\frac{(1-T_{i})Y_{i}}{1-\pi(X_{i};\hat\gamma_{n})}\bigr)\xrightarrow{P}\tau$ である。
+:::
+
+::: proof
+$\mathrm{B}\defeq\{0\}\subseteq\R$、$m_{t}(x;\beta)\defeq0$ とすると、$\psi$ はちょうど和の各項になり、\ref{stat:aipw-consistency} の仮定（$F_{t}=0$）がみたされる。傾向スコアのモデルが極限で正しいので主張を得る。
+:::
+
+## 数値例 {#stat:sec-ipw-simulation}
+
+::: example 逆確率重み付け・回帰・AIPW の比較 {#stat:ipw-aipw-simulation keywords="Monte Carlo simulation: X ~ N(0,1), e(x) = expit(-1 + x), Y(0) = X + X^2 + noise, Y(1) = Y(0) + 2 + X, ATE = 2; correct and misspecified logistic propensity models and least squares outcome models; AIPW unbiased when one model is correct" index="二重頑健性の数値例|にじゅうがんけんせいのすうちれい"}
+$X\sim N(0,1)$、$e(x)=1/(1+e^{1-x})$ とし、$Y(0)=X+X^{2}+\varepsilon$（$\varepsilon\sim N(0,1)$ は $X,T$ と独立）、$Y(1)=Y(0)+2+X$ とする。$\tau=E[2+X]=2$ である。傾向スコアのモデルとして、$(1,x)$ のロジスティック回帰（正しい）と、定数だけのモデル（誤り。推定値は処置群の割合）を、結果のモデルとして、各群で $(1,x,x^{2})$ に最小二乗回帰する（正しい：$\mu_{1}(x)=2+2x+x^{2}$, $\mu_{0}(x)=x+x^{2}$）と、$(1,x)$ に回帰する（誤り）を用いた。$n=5000$ の標本を $2000$ 回作り、推定値の平均と標準偏差を python で計算した（2026-12-25 実行）：
+
+| 推定量 | 平均 | 標準偏差 |
+|---|---|---|
+| 単純な平均の差 | $3.677$ | $0.088$ |
+| IPW（傾向スコア正） | $2.002$ | $0.078$ |
+| 正規化 IPW（傾向スコア正） | $2.000$ | $0.056$ |
+| IPW（傾向スコア誤） | $3.677$ | $0.088$ |
+| 回帰（結果モデル正） | $1.999$ | $0.039$ |
+| 回帰（結果モデル誤） | $1.715$ | $0.067$ |
+| AIPW（結果正・傾向スコア正） | $1.999$ | $0.040$ |
+| AIPW（結果正・傾向スコア誤） | $1.999$ | $0.039$ |
+| AIPW（結果誤・傾向スコア正） | $2.002$ | $0.140$ |
+| AIPW（結果誤・傾向スコア誤） | $1.715$ | $0.067$ |
+
+AIPW は、少なくとも一方のモデルが正しい三つの場合に $\tau=2$ に近く、両方が誤りの場合だけ偏る。これは \ref{stat:double-robustness} のとおりである。定数の傾向スコアでは IPW は単純な平均の差と一致し、さらに各群で切片つきの最小二乗回帰をした場合は、各群で残差の和が $0$ になるので補正項が消え、AIPW は回帰の推定量と一致する（表の 4 行目と 1 行目、最後の行と 6 行目）。正しい結果モデルを使えるときは回帰や AIPW の標準偏差が IPW より小さく、結果モデルが誤りのときの AIPW は不偏だがばらつきが大きい。$n=500$ でも同じ傾向で、例えば AIPW（結果誤・傾向スコア正）の平均は $1.976$、標準偏差は $0.415$ だった。
+:::
+
+## 問題 {#stat:sec-ipw-problems}
+
+::: problem {#stat:prob-ipw-discrete}
+$X\in\{0,1\}$、$P(X=1)=\frac12$、$e(0)=\frac14$、$e(1)=\frac34$ とし、強い無視可能性と一致性の仮定をおく。$E[Y(1)\mid X=x]=1+x$ のとき、$E[TY/e(X)]$ を直接計算して $E[Y(1)]$ と一致することを確かめよ。一方、傾向スコアを誤って定数 $\frac12$ とした $E[TY/\frac12]$ はいくらか。
+:::
+
+::: solution
+\ref{stat:adjustment-formula.1} から $E[TY\mid X]=e(X)(1+X)$ である。よって $E[TY/e(X)]=E[1+X]=\frac32=E[Y(1)]$ となる。一方 $E[2TY]=2E[e(X)(1+X)]=2\bigl(\frac12\cdot\frac14\cdot1+\frac12\cdot\frac34\cdot2\bigr)=\frac74$ で、$E[Y(1)]$ より大きい（処置を受けやすい $X=1$ の人の結果が大きいため）。
+:::
+
+::: problem {#stat:prob-ipw-aipw-ipw-bias}
+\ref{stat:aipw-bias-formula} で $m_{0}=m_{1}=0$ とおき、傾向スコアの作業モデル $\pi$ を使った IPW の期待値の偏りが $E\bigl[\frac{e-\pi}{\pi}\mu_{1}\bigr]+E\bigl[\frac{e-\pi}{1-\pi}\mu_{0}\bigr]$ となることを確かめよ。この偏りが $\mu_{0},\mu_{1}$ に定数を足すと変わりうることを注意し、正規化した推定量（\ref{stat:hajek-ipw}）との違いを述べよ。
+:::
+
+::: solution
+$m_{t}=0$ なら $\psi=\frac{TY}{\pi}-\frac{(1-T)Y}{1-\pi}$ で、公式はそのまま主張の形になる。$\mu_{t}$ に定数 $c$ を足すと偏りは $c\,E\bigl[\frac{e-\pi}{\pi}+\frac{e-\pi}{1-\pi}\bigr]=c\,E\bigl[\frac{e-\pi}{\pi(1-\pi)}\bigr]$ だけ変わり、これは一般に $0$ でない。つまり $\pi$ が誤っていると、IPW の偏りは結果の目盛りの原点の取り方に依存する。正規化した推定量は定数の加算で変わらないので、この種の偏りをもたない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{stat:aipw-bias-formula} と \ref{stat:double-robustness} は、作業モデル $m_{t}$, $\pi$ がパラメトリックであることを使わない。どんな関数でもよく、機械学習で推定した関数でもよい。\ref{stat:aipw-consistency} でパラメトリックとコンパクト性を仮定したのは一様大数の法則を使うためで、柔軟な推定法を使う場合には、標本分割（交差適合）で推定と評価を分けるのが標準的な手法である（\see{stat:page-iv-late}）。
+
+**変形と一般化.** AIPW 推定量は、ロビンス・ロトニツキー・ジャオ（JASA 89 巻 427 号、1994 年、846–866 頁。書誌と抄録を 2026-12-25 に確認）の、欠測のある回帰での逆確率重み付けの推定方程式の研究に由来する。二つのモデルがともに正しいとき、AIPW 推定量は漸近分散が最小（セミパラメトリック効率的）になることが知られており、平均処置効果の効率の限界はハーン（Econometrica 66 巻 2 号、1998 年、315 頁から。書誌と抄録の要旨を 2026-12-25 に確認）で調べられている。ここでは証明しない。
+
+**高い視点から.** 積の公式（\ref{stat:aipw-bias-formula}）は、AIPW の推定関数が二つの局外パラメータ（$\mu_{t}$ と $e$）の摂動に対して「一次の感度をもたない」ことを表す。偏りは誤差の積、すなわち二次の量なので、二つの推定がそれぞれ $n^{-1/4}$ 程度の速さでしか正しくならなくても、積は $n^{-1/2}$ より速く小さくなる。これが、局外パラメータを機械学習で推定しても平均処置効果を $\sqrt n$ の速さで推定できるという、二重機械学習の考え方の出発点である。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \ref[演習]{stat:sec-ipw-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

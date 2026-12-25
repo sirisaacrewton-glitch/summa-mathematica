@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>因果 DAG と d 分離 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/12-causal-inference/05-causal-dag.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 因果 DAG と d 分離 {#stat:page-causal-dag keywords="directed acyclic graph (DAG), parents, ancestors, descendants, non-descendants, ancestral sets, topological order; recursive factorization p(x) = prod p(x_v | x_pa(v)) of a discrete distribution; conditional independence of discrete random vectors; local directed Markov property; marginalization over ancestral sets; walks, paths, colliders, active paths, d-separation; shortening an active walk to an active path; moral graph; separation in the moral graph of the ancestral set implies conditional independence; d-separation implies moral separation (Lauritzen, Dawid, Larsen and Leimer 1990); global directed Markov property; equivalence of factorization, local and global Markov properties; completeness of d-separation (Meek 1995)"}
+
+前のページまでは、どの共変量 $X$ で調整すれば条件付き交換可能性（\ref{stat:conditional-exchangeability}）が成り立つかを、仮定として外から与えていた。この判断を助けるのが、変数の間の因果の向きを矢印で表した**有向非巡回グラフ**（DAG）である。このページでは準備として、DAG に沿って分解する確率分布（ベイジアンネットワーク）について、グラフから読み取れる条件付き独立性を調べる。中心となるのは、経路の「塞がれ方」で定義される **d 分離**が、分布の条件付き独立性を必ず導くという**大域マルコフ性**である。証明は、祖先的集合への周辺化と、グラフの「モラル化」（同じ子をもつ親どうしを結ぶ）による。次のページでは、これを使って介入の効果を観測分布から求める。
+
+## 記法と定義の確認 {#stat:sec-dag-notation}
+
+::: notation
+- このページでは、確率変数はすべて**有限集合**に値をとるとする。$V$ を有限集合とし、各 $v\in V$ について有限集合 $\mathcal{X}_{v}$ に値をとる確率変数 $X_{v}$ を考える。$A\subseteq V$ について $X_{A}\defeq(X_{v})_{v\in A}$、その値を $x_{A}\in\mathcal{X}_{A}\defeq\prod_{v\in A}\mathcal{X}_{v}$ と書き、$p(x_{A})\defeq P(X_{A}=x_{A})$ とする（$A=\emptyset$ なら $p(x_{\emptyset})\defeq1$）。$p(x_{A}\mid x_{B})\defeq p(x_{A},x_{B})/p(x_{B})$（$p(x_{B})>0$ のとき）。
+- $x_{A}$ と $x_{B}$ を並べた $p(x_{A},x_{B})$ では、$A\cap B\ne\emptyset$ なら共通の座標の値が一致する場合だけを考える（一致しなければ $0$）。
+- 条件付き独立性の一般の定義は \ref{stat:conditional-independence} だが、このページでは離散の場合の次の形（\ref{stat:dag-conditional-independence}）だけを使う。
+- 体系は $\ZFC$。**選択公理**：このページの議論の中では使わない（すべて有限の対象である）。
+:::
+
+::: definition 離散の確率変数の条件付き独立性 {#stat:dag-conditional-independence keywords="conditional independence of discrete random vectors X_I and X_J given X_K: p(x_I, x_J, x_K) p(x_K) = p(x_I, x_K) p(x_J, x_K) for all values" index="条件付き独立性（離散）|じょうけんつきどくりつせい"}
+互いに素な $I,J,K\subseteq V$ について、すべての値 $x_{I},x_{J},x_{K}$ で
+$$
+p(x_{I},x_{J},x_{K})\,p(x_{K})=p(x_{I},x_{K})\,p(x_{J},x_{K})
+$$
+が成り立つとき、$X_{I}\perp\!\!\!\perp X_{J}\mid X_{K}$ と書く。$K=\emptyset$ のときは $X_{I}$ と $X_{J}$ の独立性である。
+:::
+
+::: intuition
+$X_{K}$ の値を固定した世界（確率が正の場合）で、$X_{I}$ と $X_{J}$ の同時分布が各々の分布の積になる、ということである。分母を払った形で書いておくと、確率 $0$ の値で割る心配がない。
+:::
+
+この形は、等式の両辺を $X_{I}$ や $X_{J}$ の一部の座標について和をとっても保たれる（右辺の各因子は $x_{I}$ と $x_{J}$ の片方しか含まないので、和が因子ごとに分かれる）。したがって $X_{I}\perp\!\!\!\perp X_{J}\mid X_{K}$ なら、$I'\subseteq I$, $J'\subseteq J$ について $X_{I'}\perp\!\!\!\perp X_{J'}\mid X_{K}$ である。以下この事実を「周辺化」と呼んで使う。
+
+## 有向非巡回グラフと分解 {#stat:sec-dag-factorization}
+
+::: definition 有向非巡回グラフ {#stat:dag keywords="directed graph G = (V, E) without loops; directed walk; DAG: no closed directed walk; parents pa(v), children, ancestors, descendants de(v), non-descendants nd(v) = V minus ({v} union de(v)); An(S) = S together with its ancestors; ancestral set; topological order" index="有向非巡回グラフ|ゆうこうひじゅんかいぐらふ, DAG|だぐ, 親（グラフ）|おや, 子（グラフ）|こ, 祖先|そせん, 子孫|しそん, 非子孫|ひしそん, 祖先的集合|そせんてきしゅうごう, トポロジカル順序|とぽろじかるじゅんじょ"}
+有限集合 $V$ と $E\subseteq\{(u,w)\in V\times V:u\ne w\}$ の組 $G=(V,E)$ を有向グラフといい、$(u,w)\in E$ を $u\to w$ と書く。$u\to w$ のとき $u$ を $w$ の**親**、$w$ を $u$ の**子**という。$u_{0}\to u_{1}\to\dots\to u_{r}$（$r\ge1$）を**有向歩道**といい、$u_{0}=u_{r}$ となる有向歩道がないとき $G$ を**有向非巡回グラフ**（DAG）という。DAG について：
+1. $\mathrm{pa}(v)$ を $v$ の親の集合とする。$v$ から $w$ への有向歩道があるとき、$v$ を $w$ の**祖先**、$w$ を $v$ の**子孫**という（DAG では $v$ は自分自身の祖先・子孫ではない）。$\mathrm{de}(v)$ を $v$ の子孫の集合、$\mathrm{nd}(v)\defeq V\setminus(\{v\}\cup\mathrm{de}(v))$ を**非子孫**の集合とする。$A\subseteq V$ について $\mathrm{de}(A)\defeq\bigcup_{v\in A}\mathrm{de}(v)$ とする。
+2. $S\subseteq V$ について、$S$ と $S$ の元の祖先全体の和集合を $\mathrm{An}(S)$ と書く。$\mathrm{An}(S)=S$ となる $S$ を**祖先的集合**という。
+3. $V$ の元の並べ方 $v_{1},\dots,v_{n}$ で、$v_{i}\to v_{j}$ なら $i<j$ となるものを**トポロジカル順序**という。
+:::
+
+::: intuition
+矢印 $u\to w$ は「$u$ が $w$ の直接の原因」を表す。矢印をたどって元に戻れない（循環がない）とき DAG という。祖先的集合は、その中のどの頂点についても原因をたどると集合の中にとどまるような集合である。
+:::
+
+::: lemma DAG の基本性質 {#stat:dag-basic keywords="every nonempty DAG has a vertex without children (a sink); every DAG has a topological order; S is ancestral iff pa(v) is contained in S for all v in S; nd(v) and nd(v) union {v} are ancestral; the induced subgraph on an ancestral set has the same parent sets" index="シンク（グラフ）|しんく"}
+$G=(V,E)$ を DAG とする。
+1. $V\ne\emptyset$ なら、子をもたない頂点がある。$G$ にはトポロジカル順序がある。
+2. $S\subseteq V$ が祖先的であることは、すべての $v\in S$ で $\mathrm{pa}(v)\subseteq S$ となることと同値である。
+3. $v\in V$ について、$\mathrm{nd}(v)$ と $\mathrm{nd}(v)\cup\{v\}$ は祖先的である。
+:::
+
+::: proof
+**1.** 子をもたない頂点がないとすると、任意の頂点から子をたどって無限に続く列 $u_{0}\to u_{1}\to\cdots$ が作れる。$V$ は有限なので $u_{i}=u_{j}$（$i<j$）となり、有向歩道 $u_{i}\to\dots\to u_{j}$ で元に戻るので DAG に反する。トポロジカル順序は、子をもたない頂点 $s$ を最後に置き、$V\setminus\{s\}$ 上の部分グラフ（これも DAG）のトポロジカル順序をその前に並べる、という帰納法で作れる（$s$ から出る矢印はないので条件が保たれる）。
+
+**2.** 祖先的なら親は祖先なので $\mathrm{pa}(v)\subseteq S$。逆に親について閉じていれば、$w\in S$ の祖先 $u$ への有向歩道 $u=u_{0}\to\dots\to u_{r}=w$ について、$r$ からさかのぼる帰納法で $u_{r-1}\in\mathrm{pa}(u_{r})\subseteq S$, … となり $u\in S$ である。
+
+**3.** $w\in\mathrm{nd}(v)$ の親 $u$ について、$u=v$ なら $w$ は $v$ の子で子孫になり、$u\in\mathrm{de}(v)$ なら $w$ も子孫になる。どちらも $w\in\mathrm{nd}(v)$ に反するので $u\in\mathrm{nd}(v)$ であり、2 から $\mathrm{nd}(v)$ は祖先的である。$v$ の親は $v$ の子孫ではない（子孫なら有向歩道で $v$ に戻る）ので $\mathrm{pa}(v)\subseteq\mathrm{nd}(v)$ であり、$\mathrm{nd}(v)\cup\{v\}$ も祖先的である。
+:::
+
+::: definition DAG に沿った分解と局所マルコフ性 {#stat:dag-factorization keywords="recursive factorization along a DAG: p(x) = prod_v k_v(x_v | x_pa(v)) with probability kernels k_v; local directed Markov property: X_v independent of X_{nd(v) minus pa(v)} given X_pa(v); Bayesian network" index="DAG に沿った分解|だぐにそったぶんかい, 局所マルコフ性|きょくしょまるこふせい, ベイジアンネットワーク|べいじあんねっとわーく"}
+$G=(V,E)$ を DAG とし、$X=X_{V}$ を有限集合に値をとる確率変数の族とする。
+1. 各 $v\in V$ について関数 $k_{v}(x_{v}\mid x_{\mathrm{pa}(v)})\ge0$ で $\sum_{x_{v}\in\mathcal{X}_{v}}k_{v}(x_{v}\mid x_{\mathrm{pa}(v)})=1$（すべての $x_{\mathrm{pa}(v)}$）をみたすもの（**核**）があり、すべての $x\in\mathcal{X}_{V}$ で
+$$
+p(x)=\prod_{v\in V}k_{v}(x_{v}\mid x_{\mathrm{pa}(v)})
+$$
+となるとき、$X$ の分布は $G$ に沿って**分解する**という。
+2. すべての $v\in V$ で $X_{v}\perp\!\!\!\perp X_{\mathrm{nd}(v)\setminus\mathrm{pa}(v)}\mid X_{\mathrm{pa}(v)}$ のとき、$X$ は $G$ について**局所マルコフ性**をもつという。
+:::
+
+::: intuition
+分解とは、各変数をその直接の原因（親）の値だけから確率的に生成していく、という生成の仕組みで同時分布が書けることである。局所マルコフ性は、親の値を知れば、自分の子孫でない変数からはそれ以上の情報が得られない、という性質である。
+:::
+
+::: lemma 祖先的集合への周辺化 {#stat:ancestral-marginal keywords="if p factorizes along G and W is ancestral, then p(x_W) = prod_{v in W} k_v(x_v | x_pa(v)): summing out a childless vertex removes its kernel" index="祖先的集合への周辺化|そせんてきしゅうごうへのしゅうへんか"}
+$X$ の分布が DAG $G$ に沿って分解し（核 $k_{v}$）、$W\subseteq V$ が祖先的なら、すべての $x_{W}$ で $p(x_{W})=\prod_{v\in W}k_{v}(x_{v}\mid x_{\mathrm{pa}(v)})$ である。
+:::
+
+::: proof
+$\abs{V\setminus W}$ についての帰納法で示す。$W=V$ なら分解の定義そのものである。$W\ne V$ とし、$V\setminus W$ 上の部分グラフで子をもたない頂点 $s$ をとる（\ref{stat:dag-basic.1}）。$s$ の子 $c$ が $W$ にあれば $s\in\mathrm{pa}(c)\subseteq W$（\ref{stat:dag-basic.2}）となって矛盾するので、$s$ は $G$ で子をもたない。よって $x_{s}$ は $k_{s}$ 以外の核に現れず、$V'\defeq V\setminus\{s\}$ について
+$$
+p(x_{V'})=\sum_{x_{s}}\prod_{v\in V}k_{v}(x_{v}\mid x_{\mathrm{pa}(v)})=\prod_{v\in V'}k_{v}(x_{v}\mid x_{\mathrm{pa}(v)})\sum_{x_{s}}k_{s}(x_{s}\mid x_{\mathrm{pa}(s)})=\prod_{v\in V'}k_{v}(x_{v}\mid x_{\mathrm{pa}(v)})
+$$
+となる。$V'$ は祖先的（$s$ は誰の親でもない）なので、$X_{V'}$ の分布は $V'$ 上の部分グラフ（親の集合は $G$ と同じ）に沿って分解する。$W\subseteq V'$ はそこでも祖先的で、$\abs{V'\setminus W}<\abs{V\setminus W}$ なので、帰納法の仮定から主張を得る。
+:::
+
+::: theorem 分解と局所マルコフ性の同値 {#stat:factorization-local-markov keywords="for discrete distributions, factorization along a DAG is equivalent to the local directed Markov property; the kernels can be taken to be the conditional probabilities p(x_v | x_pa(v))" index="分解と局所マルコフ性|ぶんかいときょくしょまるこふせい" refname="分解と局所マルコフ性の同値"}
+DAG $G$ と有限集合に値をとる $X=X_{V}$ について、$X$ の分布が $G$ に沿って分解することと、$X$ が $G$ について局所マルコフ性をもつことは同値である。このとき核は、$p(x_{\mathrm{pa}(v)})>0$ なら $k_{v}(x_{v}\mid x_{\mathrm{pa}(v)})=p(x_{v}\mid x_{\mathrm{pa}(v)})$ と選べる。
+:::
+
+::: intuition
+「各変数を親から生成する」という生成の仕組みがあることと、「親を知れば子孫でない変数は余計な情報をもたない」ことは、同じことの二つの言い方である。
+:::
+
+::: proof
+**Step 1（分解 ⇒ 局所）.** 【主張：$N\defeq\mathrm{nd}(v)$, $\Pi\defeq\mathrm{pa}(v)$ について $p(x_{v},x_{N})\,p(x_{\Pi})=p(x_{v},x_{\Pi})\,p(x_{N})$】 $N\cup\{v\}$ と $N$ は祖先的（\ref{stat:dag-basic.3}）なので、\ref{stat:ancestral-marginal} から $p(x_{v},x_{N})=k_{v}(x_{v}\mid x_{\Pi})\prod_{w\in N}k_{w}=k_{v}(x_{v}\mid x_{\Pi})\,p(x_{N})$ である（$\Pi\subseteq N$）。これを $x_{N\setminus\Pi}$ について和をとると $p(x_{v},x_{\Pi})=k_{v}(x_{v}\mid x_{\Pi})\,p(x_{\Pi})$ である。二つの式から、$p(x_{v},x_{N})p(x_{\Pi})=k_{v}p(x_{N})p(x_{\Pi})=p(x_{v},x_{\Pi})p(x_{N})$ となる。これは $I=\{v\}$, $J=N\setminus\Pi$, $K=\Pi$ の条件付き独立性である。
+
+**Step 2（局所 ⇒ 分解：核の定義）.** 【主張：トポロジカル順序 $v_{1},\dots,v_{n}$ と $P_{i}\defeq\{v_{1},\dots,v_{i-1}\}$ について、$p(x_{P_{i}})>0$ なら $p(x_{v_{i}}\mid x_{P_{i}})=p(x_{v_{i}}\mid x_{\mathrm{pa}(v_{i})})$】 トポロジカル順序では子孫は後に来るので $P_{i}\subseteq\mathrm{nd}(v_{i})$、また $\mathrm{pa}(v_{i})\subseteq P_{i}$ である。局所マルコフ性を周辺化して $X_{v_{i}}\perp\!\!\!\perp X_{P_{i}\setminus\mathrm{pa}(v_{i})}\mid X_{\mathrm{pa}(v_{i})}$ を得る。$p(x_{P_{i}})>0$ なら $p(x_{\mathrm{pa}(v_{i})})\ge p(x_{P_{i}})>0$ なので、その式を $p(x_{P_{i}})p(x_{\mathrm{pa}(v_{i})})$ で割ると主張になる。そこで $k_{v}(x_{v}\mid x_{\mathrm{pa}(v)})$ を、$p(x_{\mathrm{pa}(v)})>0$ なら $p(x_{v}\mid x_{\mathrm{pa}(v)})$、そうでなければ $\mathcal{X}_{v}$ 上の一様分布の確率と定める。これは核である。
+
+**Step 3（局所 ⇒ 分解：積の式）.** 【主張：すべての $x$ で $p(x)=\prod_{v}k_{v}(x_{v}\mid x_{\mathrm{pa}(v)})$】 $p(x)>0$ なら、すべての $i$ で $p(x_{P_{i}})>0$ で、$p(x)=\prod_{i=1}^{n}\frac{p(x_{P_{i+1}})}{p(x_{P_{i}})}=\prod_{i}p(x_{v_{i}}\mid x_{P_{i}})$（$P_{1}=\emptyset$, $P_{n+1}=V$）であり、Step 2 から各因子は $k_{v_{i}}$ に等しい。$p(x)=0$ なら、$p(x_{P_{i+1}})=0$ となる最小の $i$ をとる。$p(x_{P_{i}})>0$ なので Step 2 から $k_{v_{i}}(x_{v_{i}}\mid x_{\mathrm{pa}(v_{i})})=p(x_{v_{i}}\mid x_{P_{i}})=0$ となり、積も $0$ である。
+
+::: hypcheck
+- **前提「非巡回」**：Step 1 で \ref{stat:dag-basic} と \ref{stat:ancestral-marginal} を、Step 2 でトポロジカル順序を使うのに使った。循環のあるグラフでは「親から生成する」順番が定まらない。
+- **前提「有限集合に値をとる」**：和と比を初等的に扱うのに使った。密度をもつ連続の場合も、積測度に関する密度で同じ同値が成り立つ（ローリッツェンら 1990。下の補足）。
+- **使わなかった前提**：分布の正値性（$p(x)>0$）は使っていない。
+:::
+:::
+
+## d 分離 {#stat:sec-dag-d-separation}
+
+::: definition 歩道・経路・合流点と d 分離 {#stat:d-separation keywords="walk and path (trail) in a DAG ignoring directions; collider at an interior position w_{i-1} -> w_i <- w_{i+1}; a walk is active given S if every non-collider is outside S and every collider is in An(S); A and B are d-separated by S if no path from A to B is active given S" index="歩道（グラフ）|ほどう, 経路（グラフ）|けいろ, 合流点|ごうりゅうてん, 衝突点|しょうとつてん, コライダー|こらいだー, 活性な経路|かっせいなけいろ, 塞がれた経路|ふさがれたけいろ, d 分離|でぃーぶんり"}
+$G=(V,E)$ を DAG とし、$u,w$ は $u\to w$ または $w\to u$ のとき**隣接する**という（DAG では両方が同時に成り立つことはない）。
+1. 頂点の列 $\omega=(w_{0},\dots,w_{k})$（$k\ge0$）で、隣り合う $w_{i-1},w_{i}$ がつねに隣接するものを $w_{0}$ から $w_{k}$ への**歩道**といい、頂点がすべて異なる歩道を**経路**という。$0<i<k$ の位置 $i$ を内部の位置といい、$w_{i-1}\to w_{i}\leftarrow w_{i+1}$ のとき位置 $i$ を**合流点**、そうでないとき非合流点という。
+2. $S\subseteq V$ について、歩道 $\omega$ の内部の位置で、非合流点の頂点はすべて $S$ に属さず、合流点の頂点はすべて $\mathrm{An}(S)$ に属するとき、$\omega$ は $S$ のもとで**活性**であるという。活性でない経路は $S$ で**塞がれている**という。
+3. 互いに素な $A,B,S\subseteq V$ について、$A$ の頂点から $B$ の頂点への経路で $S$ のもとで活性なものがないとき、$A$ と $B$ は $S$ で **d 分離**されるという。
+:::
+
+::: intuition
+経路を流れる「情報」は、非合流点（鎖 $\to w\to$ や分岐 $\leftarrow w\to$）では、その点を条件付けると止まり、合流点（$\to w\leftarrow$）では逆に、その点かその子孫を条件付けないと止まる。どの経路もどこかで止められているとき、二つの集合は d 分離されているという。
+:::
+
+::: example
+1. 鎖 $a\to m\to b$：$\emptyset$ のもとで活性、$\{m\}$ で塞がれる。分岐 $a\leftarrow c\to b$ も同様である。
+2. 合流 $a\to c\leftarrow b$：$\emptyset$ で塞がれ（$a$ と $b$ は d 分離される）、$\{c\}$ や、$c\to d$ のときの $\{d\}$ のもとでは活性になる。例えば、二つの独立な原因 $a,b$ の共通の結果 $c$ で条件を付けると、$a$ と $b$ に見かけの関連が生じる。
+:::
+
+活性な歩道は、同じ頂点を二度通る部分を切り詰めて活性な経路にできる。
+
+::: lemma 活性な歩道から活性な経路へ {#stat:walk-to-path keywords="if there is a walk from a to b (a != b, both outside S) active given S, then there is a path from a to b active given S whose vertices are among those of the walk; if moreover the first edge of the walk points into a and a occurs only at the start, the path can be chosen with the same property" index="活性な歩道|かっせいなほどう"}
+$G$ を DAG、$S\subseteq V$、$a,b\notin S$, $a\ne b$ とし、$\omega$ を $a$ から $b$ への $S$ のもとで活性な歩道とする。
+1. $a$ から $b$ への経路で、$S$ のもとで活性で、頂点がすべて $\omega$ の頂点であるものがある。
+2. さらに $\omega$ の最初の辺が $a$ に向かい（$w_{1}\to a$）、$a$ が $\omega$ の位置 $0$ にしか現れないなら、1 の経路として最初の辺が $a$ に向かうものがとれる。
+:::
+
+::: proof
+1 の場合は条件「$S$ のもとで活性で、頂点が $\omega$ の頂点」をみたす $a$ から $b$ への歩道の全体を、2 の場合はそれに「最初の辺が $a$ に向かい、$a$ は位置 $0$ にだけ現れる」を加えた全体を考える。いずれも $\omega$ を含み空でないので、その中で長さ最小の歩道 $\omega'=(w_{0},\dots,w_{k})$ をとる。$\omega'$ が経路であることを示せばよい。$w_{i}=w_{j}$（$i<j$）と仮定し、$\omega''\defeq(w_{0},\dots,w_{i},w_{j+1},\dots,w_{k})$ が同じ全体に属することを示して最小性に矛盾させる。
+
+**Step 1（端の場合）.** 【主張：$i=0$ かつ $j=k$ は起こらず、2 の場合は $i\ge1$】 $i=0$, $j=k$ なら $a=w_{0}=w_{k}=b$ となり $a\ne b$ に反する。2 の場合は $a$ が位置 $0$ にだけ現れるので $i\ge1$ である。
+
+**Step 2（位置 $i$ 以外）.** 【主張：$\omega''$ の位置 $i$ 以外の各位置の合流点・非合流点の別は $\omega'$ と同じ】 二頂点の間の辺は高々一つで向きも決まっているので、$\omega''$ の各内部の位置での両側の辺は、位置 $i$ を除き $\omega'$ の対応する位置と同じ辺である（$w_{i}$ と $w_{j+1}$ の辺は $w_{j}$ と $w_{j+1}$ の辺そのもの）。よって、$\omega''$ の位置 $i$ が端点（$i=0$ または $j=k$）なら $\omega''$ は活性である。2 の場合の追加の条件も、$i\ge1$ から最初の辺は変わらず、頂点を減らしただけなので保たれる。
+
+**Step 3（位置 $i$ が非合流点のとき）.** 【主張：$0<i$, $j<k$ で位置 $i$ が $\omega''$ の非合流点なら $w_{i}\notin S$】 $w_{i}\in S$ とすると、$\omega'$ の内部の位置 $i$, $j$ はともに頂点が $S$ に属するので、活性であることから合流点であり、$w_{i-1}\to w_{i}$ かつ $w_{j+1}\to w_{j}=w_{i}$ となる。すると $\omega''$ の位置 $i$ も合流点になり、仮定に反する。
+
+**Step 4（位置 $i$ が合流点のとき）.** 【主張：$0<i$, $j<k$ で位置 $i$ が $\omega''$ の合流点なら $w_{i}\in\mathrm{An}(S)$】 $w_{i}\notin\mathrm{An}(S)$ とする。$\omega''$ で合流点なので $w_{i-1}\to w_{i}$ である。$l=i,i+1,\dots,j-1$ について $w_{l}\to w_{l+1}$ を帰納法で示す。$\omega'$ の位置 $l$（$i\le l<j\le k$ なので内部）は左の辺が $w_{l}$ に向かっている（$l=i$ では $w_{i-1}\to w_{i}$、$l>i$ では帰納法の仮定 $w_{l-1}\to w_{l}$）。もし合流点なら $w_{l}\in\mathrm{An}(S)$ で、有向歩道 $w_{i}\to\dots\to w_{l}$（$l=i$ なら長さ $0$）から $w_{i}\in\mathrm{An}(S)$ となって矛盾する。よって非合流点で、左の辺が向かってくる非合流点なので右の辺は出ていく：$w_{l}\to w_{l+1}$。こうして有向歩道 $w_{i}\to\dots\to w_{j}=w_{i}$（長さ $j-i\ge1$）が得られ、非巡回性に反する。
+
+Step 2〜4 から $\omega''$ は同じ全体に属し、$\omega'$ より短い。これは最小性に反するので、$\omega'$ の頂点はすべて異なる。
+:::
+
+## モラル化と大域マルコフ性 {#stat:sec-dag-global}
+
+::: definition モラルグラフ {#stat:moral-graph keywords="moral graph of a DAG on W: undirected graph joining u and w if they are adjacent or have a common child in W ('marrying the parents'); separation in an undirected graph" index="モラルグラフ|もらるぐらふ, モラル化|もらるか, 分離（無向グラフ）|ぶんり"}
+DAG $G$ と祖先的集合 $W$ について、$W$ を頂点集合とし、$u\ne w$ が $G$ で隣接するか、$W$ の中に共通の子をもつとき $u$ と $w$ を辺で結んだ無向グラフを $(G_{W})^{m}$ と書き、$G_{W}$ の**モラルグラフ**という。互いに素な $I,J,K\subseteq W$ について、$I$ の頂点から $J$ の頂点への $(G_{W})^{m}$ の道（隣接する頂点の列）がすべて $K$ の頂点を通るとき、$K$ は $(G_{W})^{m}$ で $I$ と $J$ を**分離する**という。
+:::
+
+::: intuition
+同じ子をもつ親どうしを「結婚させ」、矢印の向きを忘れたグラフである。合流点 $\to c\leftarrow$ で $c$ を条件付けると親どうしに関連が生じることを、親どうしを直接結ぶ辺で表している。
+:::
+
+::: lemma モラルグラフでの分離は条件付き独立性を導く {#stat:moral-separation-ci keywords="if p(x_W) = prod_{v in W} psi_v(x_{{v} union pa(v)}) and K separates I from J in the moral graph of W, then X_I is independent of X_J given X_K" index="モラルグラフでの分離|もらるぐらふでのぶんり"}
+$W$ を祖先的集合とし、関数 $\psi_{v}\ge0$（$v\in W$）について、すべての $x_{W}$ で $p(x_{W})=\prod_{v\in W}\psi_{v}(x_{\{v\}\cup\mathrm{pa}(v)})$ とする。互いに素な $I,J,K\subseteq W$ について $K$ が $(G_{W})^{m}$ で $I$ と $J$ を分離するなら、$X_{I}\perp\!\!\!\perp X_{J}\mid X_{K}$ である。
+:::
+
+::: proof
+**Step 1（頂点の二分）.** 【主張：$I^{*}$ を、$I$ の頂点から $K$ を通らない道で到達できる $W\setminus K$ の頂点全体（$I$ を含む）、$J^{*}\defeq W\setminus(K\cup I^{*})$ とすると、$J\subseteq J^{*}$ で、各 $C_{v}\defeq\{v\}\cup\mathrm{pa}(v)$ は $I^{*}$ と $J^{*}$ の両方とは交わらない】 分離の仮定から $J\cap I^{*}=\emptyset$ なので $J\subseteq J^{*}$ である。$C_{v}$ の異なる二点は $(G_{W})^{m}$ で隣接する（$v$ とその親は隣接し、親どうしは共通の子 $v\in W$ をもつ）。$u\in C_{v}\cap I^{*}$, $w\in C_{v}\cap J^{*}$ があれば、$u$ への $K$ を通らない道に $w\notin K$ をつないで $w\in I^{*}$ となり矛盾する。
+
+**Step 2（積への分解）.** 【主張：$p(x_{W})=g(x_{I^{*}},x_{K})\,h(x_{J^{*}},x_{K})$ と書ける】 $C_{v}\cap J^{*}=\emptyset$ となる $v$ の因子の積を $g$、残りの因子の積を $h$ とする。前者は $C_{v}\subseteq I^{*}\cup K$ なので $g$ は $x_{I^{*}},x_{K}$ だけの関数であり、後者は Step 1 から $C_{v}\cap I^{*}=\emptyset$ なので $h$ は $x_{J^{*}},x_{K}$ だけの関数である。
+
+**Step 3（条件付き独立性）.** 【主張：$X_{I}\perp\!\!\!\perp X_{J}\mid X_{K}$】 $G(x_{K})\defeq\sum_{x_{I^{*}}}g$, $H(x_{K})\defeq\sum_{x_{J^{*}}}h$ とおくと、$p(x_{I^{*}},x_{K})=gH$, $p(x_{J^{*}},x_{K})=Gh$, $p(x_{K})=GH$ なので
+$$
+p(x_{I^{*}},x_{J^{*}},x_{K})\,p(x_{K})=gh\,GH=p(x_{I^{*}},x_{K})\,p(x_{J^{*}},x_{K})
+$$
+であり、$X_{I^{*}}\perp\!\!\!\perp X_{J^{*}}\mid X_{K}$ である。周辺化から主張を得る。
+:::
+
+::: lemma d 分離ならモラルグラフで分離される {#stat:d-sep-moral keywords="if A and B are d-separated by S in a DAG G, then S separates A and B in the moral graph of the ancestral set An(A union B union S) (Lauritzen, Dawid, Larsen and Leimer 1990)" index="d 分離とモラルグラフ|でぃーぶんりともらるぐらふ"}
+DAG $G$ で互いに素な $A,B,S$ について $A$ と $B$ が $S$ で d 分離されるなら、$W\defeq\mathrm{An}(A\cup B\cup S)$ について、$S$ は $(G_{W})^{m}$ で $A$ と $B$ を分離する。
+:::
+
+::: proof
+対偶を示す。$(G_{W})^{m}$ の道 $u_{0},\dots,u_{r}$ で $u_{0}\in A$, $u_{r}\in B$ で $S$ の頂点を通らないものがあるとする。
+
+**Step 1（$G$ の歩道を作る）.** 【主張：$A$ の頂点から $B$ の頂点への $G$ の歩道で、頂点がすべて $W$ にあり、内部の非合流点の頂点は $S$ に属さず、合流点の頂点は $W$ に属するものがある】 道の各辺 $u_{l}-u_{l+1}$ が $G$ の辺ならそのまま使い、そうでなければ $u_{l},u_{l+1}$ は $W$ の中に共通の子 $c_{l}$ をもつので $u_{l}\to c_{l}\leftarrow u_{l+1}$ に置き換える。得られる歩道では、挿入した $c_{l}$ の位置は合流点で、非合流点はすべて $u_{l}$ の位置にあり $u_{l}\notin S$ である。
+
+**Step 2（合流点を $\mathrm{An}(S)$ に入れる）.** 【主張：Step 1 の条件をみたす歩道のうち合流点の位置の数が最小のもの $\omega=(w_{0},\dots,w_{k})$ では、合流点の頂点はすべて $\mathrm{An}(S)$ に属する】 合流点の位置 $i$ で $w_{i}\notin\mathrm{An}(S)$ とする。$w_{i}\in W$ なので $w_{i}\in\mathrm{An}(A\cup B)$ である。$w_{i}$ から $A\cup B$ への長さ最小の有向歩道 $w_{i}=d_{0}\to d_{1}\to\dots\to d_{m}$（$m\ge0$, $d_{m}\in A\cup B$）をとる。どの $d_{l}$ も $S$ に属さない（属せば $w_{i}\in\mathrm{An}(S)$）。$d_{m}\in A$ なら $(d_{m},d_{m-1},\dots,d_{1},w_{i},w_{i+1},\dots,w_{k})$、$d_{m}\in B$ なら $(w_{0},\dots,w_{i},d_{1},\dots,d_{m})$ を考える。新しく内部に入った $d_{l}$（$1\le l<m$）と $w_{i}$ の位置は、隣の辺の一方が自分から出ていくので非合流点で、頂点は $S$ に属さない。残りの位置の別は変わらず、頂点はすべて $W$ にある（$W$ は祖先的で、$d_{l}$ は $d_{m}\in W$ の祖先）。こうして Step 1 の条件をみたし、合流点の数が少なくとも一つ少ない歩道ができ、最小性に反する。
+
+**Step 3.** 【主張：$A$ と $B$ は $S$ で d 分離されない】 Step 2 の $\omega$ は $S$ のもとで活性な、$A$ の頂点から $B$ の頂点への歩道である。端点は $S$ に属さず（互いに素）、異なる（$A\cap B=\emptyset$）。\ref{stat:walk-to-path.1} から活性な経路があり、d 分離されない。
+:::
+
+::: theorem 大域マルコフ性 {#stat:global-markov keywords="global directed Markov property: if the distribution factorizes along the DAG G and A, B are d-separated by S, then X_A is independent of X_B given X_S; for discrete distributions factorization, local Markov property and global Markov property are equivalent (Lauritzen, Dawid, Larsen, Leimer 1990)" index="大域マルコフ性|たいいきまるこふせい, 有向グラフの大域マルコフ性|ゆうこうぐらふのたいいきまるこふせい" refname="DAG の大域マルコフ性"}
+DAG $G$ と有限集合に値をとる $X=X_{V}$ について、次は同値である。
+1. $X$ の分布は $G$ に沿って分解する。
+2. $X$ は $G$ について局所マルコフ性をもつ。
+3. （**大域マルコフ性**）互いに素な $A,B,S\subseteq V$（$A,B\ne\emptyset$）について、$A$ と $B$ が $S$ で d 分離されるなら $X_{A}\perp\!\!\!\perp X_{B}\mid X_{S}$。
+:::
+
+::: intuition
+グラフの上で、二つの変数の集合を結ぶどの経路も第三の集合によって塞がれているなら、その分布で二つは第三の集合のもとで条件付き独立である。グラフの形を見るだけで、分布の計算をせずに条件付き独立性が読み取れる。
+:::
+
+::: proof
+**Step 1（1 ⇔ 2）.** 【主張：1 と 2 は同値】 \ref{stat:factorization-local-markov} である。
+
+**Step 2（1 ⇒ 3）.** 【主張：分解すれば大域マルコフ性が成り立つ】 $W\defeq\mathrm{An}(A\cup B\cup S)$ は祖先的なので、\ref{stat:ancestral-marginal} から $p(x_{W})=\prod_{v\in W}k_{v}(x_{v}\mid x_{\mathrm{pa}(v)})$ で、各因子は $x_{\{v\}\cup\mathrm{pa}(v)}$ だけの関数である。\ref{stat:d-sep-moral} から $S$ は $(G_{W})^{m}$ で $A$ と $B$ を分離するので、\ref{stat:moral-separation-ci} から $X_{A}\perp\!\!\!\perp X_{B}\mid X_{S}$ である。
+
+**Step 3（3 ⇒ 2：親から入る経路）.** 【主張：$v$ から $w\in\mathrm{nd}(v)\setminus\mathrm{pa}(v)$ への経路で、最初の辺が $w_{1}\to v$ のものは $\mathrm{pa}(v)$ で塞がれる】 $w_{1}\in\mathrm{pa}(v)$ で、$w\notin\mathrm{pa}(v)$ なので $w_{1}$ は内部の頂点である。位置 1 では辺 $w_{1}\to v$ が $w_{1}$ から出ていくので非合流点で、$w_{1}\in\mathrm{pa}(v)$ だから塞がれる。
+
+**Step 4（3 ⇒ 2：子へ出る経路）.** 【主張：最初の辺が $v\to w_{1}$ の経路も $\mathrm{pa}(v)$ で塞がれ、局所マルコフ性が従う】 経路がすべて向きどおり $v\to w_{1}\to\dots\to w_{k}=w$ なら $w\in\mathrm{de}(v)$ となり矛盾する。よって $w_{j}\leftarrow w_{j+1}$ となる最小の $j\ge1$ があり、位置 $j$ は合流点で $w_{j}\in\mathrm{de}(v)$ である。$w_{j}\in\mathrm{An}(\mathrm{pa}(v))$ なら、$w_{j}$ から $v$ の親 $u$ への有向歩道（長さ $0$ も含む）と $u\to v$ と $v\to\dots\to w_{j}$ をつないで $v$ に戻る有向歩道ができ、非巡回性に反する。よって合流点 $w_{j}$ は $\mathrm{An}(\mathrm{pa}(v))$ に属さず、経路は塞がれる。Step 3・Step 4 から $\{v\}$ と $\mathrm{nd}(v)\setminus\mathrm{pa}(v)$ は（後者が空でなければ）$\mathrm{pa}(v)$ で d 分離され、3 から局所マルコフ性の式を得る（後者が空なら局所マルコフ性の式は自明に成り立つ）。
+
+::: hypcheck
+- **前提「非巡回」**：Step 2 で \ref{stat:d-sep-moral} と \ref{stat:walk-to-path} を通じて、Step 4 で直接使った。
+- **前提「有限集合に値をとる」**：\ref{stat:ancestral-marginal} と \ref{stat:moral-separation-ci} の和の計算に使った。積測度に関する密度をもつ分布でも同じ同値が成り立つ（ローリッツェンら 1990 の抄録による）。
+- **使わなかった前提**：分布の正値性（$p(x)>0$）は使っていない。無向グラフのマルコフ性（ハマーズリー–クリフォードの定理）とは違い、有向グラフでは正値性なしに同値が成り立つ。
+:::
+:::
+
+::: fact d 分離の完全性 {#stat:d-separation-completeness keywords="completeness of d-separation: for every DAG and every triple not d-separated there is a discrete (or Gaussian) distribution factorizing along G in which the conditional independence fails; almost all discrete distributions factorizing along G are faithful (Meek 1995)" index="d 分離の完全性|でぃーぶんりのかんぜんせい, 忠実性|ちゅうじつせい"}
+\ref{stat:global-markov} の逆向きとして、$A$ と $B$ が $S$ で d 分離されないなら、$G$ に沿って分解する離散分布で $X_{A}\perp\!\!\!\perp X_{B}\mid X_{S}$ が成り立たないものがある。さらにミーク（C. Meek, "Strong completeness and faithfulness in Bayesian networks", UAI 1995、411–418 頁。書誌と抄録を 2026-12-25 に確認）は、$G$ に沿って分解する離散分布の「ほとんどすべて」（核のパラメータの空間でルベーグ測度 $0$ の集合を除いて）が、d 分離で導かれる条件付き独立性しかもたない（**忠実**である）ことを示した。ここでは証明しない。
+:::
+
+## 問題 {#stat:sec-dag-problems}
+
+::: problem {#stat:prob-dag-dsep-list}
+DAG $z\to a\to y$, $z\to y$, $a\to m\to y$, $u\to m$, $u\to y$ を考える。(1) $\{a\}$ と $\{u\}$ は $\emptyset$ で d 分離されるか。(2) $\{m\}$ のもとではどうか。(3) $\{z\}$ と $\{m\}$ は $\{a\}$ で d 分離されるか。
+:::
+
+::: solution
+(1) $a$ から $u$ への経路は $a\to m\leftarrow u$、$a\to y\leftarrow u$、$a\to m\to y\leftarrow u$、$a\to y\leftarrow m\leftarrow u$、$a\leftarrow z\to y\leftarrow u$、$a\leftarrow z\to y\leftarrow m\leftarrow u$ で、どれも合流点（$m$ または $y$）を含み、$\emptyset$ のもとでは合流点が $\mathrm{An}(\emptyset)=\emptyset$ に入らないので塞がれる。よって d 分離される。(2) $\{m\}$ のもとでは $a\to m\leftarrow u$ の合流点 $m$ が $\mathrm{An}(\{m\})$ に属し、内部の非合流点はないので活性になる。よって d 分離されない。(3) $a$ の親は $z$ だけなので、$a$ が経路の内部にあるとき合流点にはならず（合流点には経路上の二つの親が要る）、$a\in\{a\}$ の非合流点として経路を塞ぐ。$a$ を通らない経路は $z$ のもう一つの隣接点 $y$ を内部に通るが、$y$ の隣接点 $z,a,m,u$ はすべて $y$ の親なので $y$ はつねに合流点で、$y$ は $a$ の子孫だから $y\notin\mathrm{An}(\{a\})$ であり、経路は塞がれる。よって d 分離される。
+:::
+
+::: problem {#stat:prob-dag-collider-dependence}
+$X_{a},X_{b}$ を独立で $P(X_{a}=1)=P(X_{b}=1)=\frac12$ の $\{0,1\}$ 値の確率変数とし、$X_{c}\defeq\max(X_{a},X_{b})$ とする。DAG $a\to c\leftarrow b$ に沿って分解することを確かめ、$X_{a}\perp\!\!\!\perp X_{b}$ だが $X_{a}\perp\!\!\!\perp X_{b}\mid X_{c}$ は成り立たないことを示せ。
+:::
+
+::: solution
+$k_{a}=k_{b}=\frac12$、$k_{c}(x_{c}\mid x_{a},x_{b})=\mathbf{1}_{\{x_{c}=\max(x_{a},x_{b})\}}$ とすれば $p(x)=k_{a}k_{b}k_{c}$ である。$X_{a}\perp\!\!\!\perp X_{b}$ は仮定である。$x_{a}=x_{b}=0$, $x_{c}=1$ をとると、左辺 $p(0,0,1)p(x_{c}=1)=0\cdot\frac34=0$、右辺 $p(x_{a}=0,x_{c}=1)\,p(x_{b}=0,x_{c}=1)=\frac14\cdot\frac14\ne0$ なので条件付き独立性は成り立たない。$c$ が合流点なので、\ref{stat:global-markov} は $\{c\}$ のもとでの独立性を主張せず、実際に成り立たない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{stat:global-markov} の証明は分布の正値性も、核の具体的な形も使わない。必要なのは分解の形だけで、\ref{stat:moral-separation-ci} はさらに一般に、モラルグラフの完全部分集合ごとの積に分解する任意の関数について成り立つ。有限集合の仮定は和の計算を初等的にするためで、積測度に関する密度に置き換えても証明の流れは変わらない。
+
+**変形と一般化.** 局所マルコフ性・大域マルコフ性・分解の同値と、d 分離をモラル化した祖先的集合での分離で言い換える方法は、ローリッツェン・ダウィッド・ラーセン・ライマー（S. L. Lauritzen, A. P. Dawid, B. N. Larsen, H.-G. Leimer, "Independence properties of directed Markov fields", Networks 20 巻 5 号、1990 年、491–505 頁。書誌と抄録を 2026-12-25 に確認）による。d 分離の規準はパールが導入したとされる（ミークの論文の抄録による。次のページで因果効果の識別に使う：\see{stat:page-scm-do}）。\ref{stat:d-sep-moral} の逆向き（モラルグラフで分離されるなら d 分離される）も成り立ち、二つの規準は同値であることが知られているが、ここでは証明しない。
+
+**高い視点から.** d 分離は、グラフの上の「情報の流れ」を局所的な規則（鎖と分岐は条件付けで閉じ、合流は条件付けで開く）で定め、大域マルコフ性はその規則が確率論的に正しいことを保証する。モラル化は、有向グラフの非対称な規則を、無向グラフの単純な「切断」に翻訳する装置である：祖先だけに話を限れば、合流点で開く情報の道は親どうしの結婚の辺としてあらかじめ描き込んでおけるのである。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \ref[演習]{stat:sec-dag-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

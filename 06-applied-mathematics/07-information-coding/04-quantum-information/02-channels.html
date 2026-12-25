@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>量子チャネル | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/07-information-coding/04-quantum-information/02-channels.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 量子チャネル {#info:page-qi-channels keywords="linear maps on matrices, positive and completely positive maps, trace preserving, quantum channel (CPTP map), Choi matrix J(Phi) = sum E_ij tensor Phi(E_ij), transpose is positive but not completely positive, Choi's theorem: CP iff Choi matrix positive iff Kraus form, Kraus operators, trace preservation sum K^* K = I, unitary freedom of Kraus operators, Stinespring dilation Phi(X) = tr_E(V X V^*) with an isometry V, examples: partial trace, unitary channel, measurement channel, depolarizing channel, tensor products and compositions of channels, no-cloning theorem for channels via Stinespring"}
+
+量子系に施せる操作（時間発展、雑音、測定してから結果を記録すること、系の一部を捨てること）は、密度作用素を密度作用素に写す線形写像で表される。ただし「状態を状態に写す」だけでは足りず、遠くにある別の系ともつれていても状態を状態に写すこと（**完全正値性**）が要る。このページでは、有限次元の**量子チャネル**（完全正値でトレースを保つ写像）を、チョイ行列による判定（**チョイの定理**）、作用素の和による表示（**クラウス表現**）、大きな系のユニタリな発展の一部とみる表示（**スタインスプリング表現**）の三つの面から特徴づける。応用として、複製不可能定理を任意のチャネルに広げる。
+
+## 記法と定義の確認 {#info:sec-qc-notation}
+
+::: notation
+- 前のページの \ref{info:qi-density-operator}, \ref{info:qi-partial-trace}, \ref{info:qi-schmidt}, \ref{info:qi-purification} に従う。$L(\mathcal H_{A})$ を $M_{d_{A}}(\C)$ と同一視し、$\{e_{i}\}$ を標準基底、$E_{ij}\defeq e_{i}e_{j}^{*}$ を行列単位とする。
+- **非正規化の最大もつれベクトル** $\Omega\defeq\sum_{i=1}^{d_{A}}e_{i}\otimes e_{i}\in\mathcal H_{A}\otimes\mathcal H_{A}$ を使う。$\Omega\Omega^{*}=\sum_{i,j}E_{ij}\otimes E_{ij}$ である。
+- 線形写像 $\Phi:L(\mathcal H_{A})\to L(\mathcal H_{B})$ と $k\ge1$ について、$\id_{k}\otimes\Phi:L(\C^{k}\otimes\mathcal H_{A})\to L(\C^{k}\otimes\mathcal H_{B})$ は $X\otimes Y\mapsto X\otimes\Phi(Y)$ を線形に延ばした写像である（$X\otimes Y$ の形の元が張るので、\ref{info:qi-partial-trace} の Step 2 と同じ理由でただ一つに定まる）。
+- 線形写像 $V:\mathcal H\to\mathcal K$ が**等長**とは $V^{*}V=I$ のことである。
+- **選択公理**：使わない。
+:::
+
+## 完全正値写像とチョイ行列 {#info:sec-qc-choi}
+
+::: definition 完全正値写像と量子チャネル {#info:qi-channel keywords="positive map, k-positive map, completely positive (CP) map: id_k tensor Phi positive for every k; trace preserving (TP); quantum channel = CPTP map; Choi matrix J(Phi) = (id tensor Phi)(Omega Omega^*) = sum E_ij tensor Phi(E_ij)" index="正値写像|せいちしゃぞう, 完全正値写像|かんぜんせいちしゃぞう, 量子チャネル|りょうしちゃねる, トレースを保つ写像|とれーすをたもつしゃぞう, チョイ行列|ちょいぎょうれつ" refname="量子チャネル"}
+線形写像 $\Phi:L(\mathcal H_{A})\to L(\mathcal H_{B})$ について：
+1. $X\ge0$ なら $\Phi(X)\ge0$ となるとき**正値**、$\id_{k}\otimes\Phi$ が正値のとき **$k$ 正値**、すべての $k\ge1$ で $k$ 正値のとき**完全正値**（CP）という。
+2. すべての $X$ で $\tr\Phi(X)=\tr X$ となるとき、**トレースを保つ**（TP）という。
+3. 完全正値でトレースを保つ写像を**量子チャネル**（または単にチャネル）という。
+4. $J(\Phi)\defeq(\id_{d_{A}}\otimes\Phi)(\Omega\Omega^{*})=\sum_{i,j}E_{ij}\otimes\Phi(E_{ij})\in L(\mathcal H_{A}\otimes\mathcal H_{B})$ を $\Phi$ の**チョイ行列**という。
+:::
+
+::: intuition
+正値写像は「状態を状態に写す」写像、完全正値写像は「外にある別の系と組にしても、全体の状態を状態に写す」写像である。チョイ行列は、最大にもつれた相棒の片側に写像を施した結果で、写像の情報をすべて含む一枚の行列である。
+:::
+
+::: example 転置は正値だが完全正値でない {#info:qi-ex-transpose keywords="the transpose map T(X) = X^T is positive and trace preserving but not 2-positive: its Choi matrix is the swap operator F with eigenvalue -1 on antisymmetric vectors" index="転置写像|てんちしゃぞう, 入れ替え作用素|いれかえさようそ"}
+転置 $T(X)\defeq X^{\mathsf T}$ を $L(\C^{d})$ 上で考える。$X\ge0$ なら $\langle v,X^{\mathsf T}v\rangle=\overline{\langle\bar v,X\bar v\rangle}=\langle\bar v,X\bar v\rangle\ge0$ なので正値で、トレースも保つ。しかしチョイ行列は $J(T)=\sum_{i,j}E_{ij}\otimes E_{ji}$ で、これは**入れ替え作用素** $F(u\otimes v)=v\otimes u$ に等しい（$F(e_{k}\otimes e_{l})=e_{l}\otimes e_{k}$ を両辺で確かめる）。$d\ge2$ なら $F(e_{1}\otimes e_{2}-e_{2}\otimes e_{1})=-(e_{1}\otimes e_{2}-e_{2}\otimes e_{1})$ なので $J(T)$ は固有値 $-1$ をもち、半正値でない。$\Omega\Omega^{*}\ge0$ なので $\id_{d}\otimes T$ は正値でなく、$T$ は $d$ 正値でない。$d=2$ ならこれは 2 正値でないことを意味する。
+:::
+
+::: theorem チョイの定理 {#info:qi-choi-theorem keywords="Choi's theorem (1975): for Phi : L(C^{d_A}) -> L(C^{d_B}) the following are equivalent: CP; d_A-positive; Choi matrix J(Phi) >= 0; Kraus form Phi(X) = sum_{k=1}^r K_k X K_k^* with r = rank J(Phi) <= d_A d_B" index="チョイの定理|ちょいのていり, クラウス表現|くらうすひょうげん, クラウス作用素|くらうすさようそ" refname="チョイの定理"}
+線形写像 $\Phi:L(\mathcal H_{A})\to L(\mathcal H_{B})$ について、次は同値である。
+1. $\Phi$ は完全正値。
+2. $\Phi$ は $d_{A}$ 正値。
+3. $J(\Phi)\ge0$。
+4. $d_{B}\times d_{A}$ 行列 $K_{1},\dots,K_{r}$（$r\le d_{A}d_{B}$）で、すべての $X$ について次をみたすものがある。
+$$
+\Phi(X)=\sum_{k=1}^{r}K_{k}XK_{k}^{*}
+$$
+4 の形を $\Phi$ の**クラウス表現**、$K_{k}$ を**クラウス作用素**という。$r$ は $\rank J(\Phi)$ にとれる。
+:::
+
+::: intuition
+完全正値かどうかは、無限に多くの $k$ を調べなくても、チョイ行列という一枚の行列が半正値かどうかで決まる。そして完全正値写像は、必ず「行列を左右から挟んで足す」形に書ける。
+:::
+
+::: proof
+**Step 1（1⇒2⇒3）.** 1⇒2 は定義による。2 を仮定すると、$\Omega\Omega^{*}\ge0$ なので $J(\Phi)=(\id_{d_{A}}\otimes\Phi)(\Omega\Omega^{*})\ge0$ である。
+
+**Step 2（3⇒4：ベクトルからクラウス作用素へ）.** 【主張：$J(\Phi)=\sum_{k}v_{k}v_{k}^{*}$ と書き、$v_{k}=\sum_{i}e_{i}\otimes K_{k}e_{i}$ で $K_{k}$ を定められる】 $J(\Phi)\ge0$ をスペクトル分解して、$0$ でない固有値 $\mu_{k}>0$ と正規直交な固有ベクトル $w_{k}$（$k=1,\dots,r$, $r=\rank J(\Phi)\le d_{A}d_{B}$）によって $J(\Phi)=\sum_{k}v_{k}v_{k}^{*}$, $v_{k}\defeq\sqrt{\mu_{k}}w_{k}$ と書く。$K_{k}e_{i}\defeq(e_{i}^{*}\otimes I)v_{k}\in\mathcal H_{B}$ で $K_{k}:\mathcal H_{A}\to\mathcal H_{B}$ を定めると、$v_{k}=\sum_{i}e_{i}\otimes(e_{i}^{*}\otimes I)v_{k}=\sum_{i}e_{i}\otimes K_{k}e_{i}$ である。
+
+**Step 3（3⇒4：一致の確認）.** 【主張：$\sum_{k}K_{k}E_{ij}K_{k}^{*}=\Phi(E_{ij})$】 $J(\Phi)=\sum_{i,j}E_{ij}\otimes\Phi(E_{ij})$ に $(e_{i}^{*}\otimes I)$ と $(e_{j}\otimes I)$ を左右から掛けると $\Phi(E_{ij})=(e_{i}^{*}\otimes I)J(\Phi)(e_{j}\otimes I)$ である。一方、Step 2 から
+$$
+(e_{i}^{*}\otimes I)J(\Phi)(e_{j}\otimes I)=\sum_{k}(K_{k}e_{i})(K_{k}e_{j})^{*}=\sum_{k}K_{k}E_{ij}K_{k}^{*}
+$$
+である。両辺は $X$ について線形で、$E_{ij}$ は $L(\mathcal H_{A})$ を張るので、すべての $X$ で 4 の式が成り立つ。
+
+**Step 4（4⇒1）.** 【主張：$(\id_{k}\otimes\Phi)(M)=\sum_{l}(I\otimes K_{l})M(I\otimes K_{l})^{*}$】 両辺は $M$ について線形なので、$M=X\otimes Y$ で確かめればよく、$(I\otimes K_{l})(X\otimes Y)(I\otimes K_{l}^{*})=X\otimes K_{l}YK_{l}^{*}$ から成り立つ。$M\ge0$ なら各項 $(I\otimes K_{l})M(I\otimes K_{l})^{*}$ は半正値（$\langle v,NMN^{*}v\rangle=\langle N^{*}v,MN^{*}v\rangle\ge0$）なので、和も半正値である。
+
+::: hypcheck
+- Step 1 で $d_{A}$ 正値性を、$\Omega\Omega^{*}$ という一つの半正値行列に使うだけで済んだ。チョイ行列は $\Phi$ を決める（Step 3 の $\Phi(E_{ij})$ の式）ので、この一つの検査で十分になる。
+- **$d_{A}$ を $d_{A}-1$ に下げると偽**：転置（\ref{info:qi-ex-transpose}）は $1$ 正値（正値）だが $2$ 正値でない（$d_{A}=2$）。
+- 有限次元はスペクトル分解（Step 2）と行列単位による展開（Step 3）に使った。
+:::
+:::
+
+::: proposition トレース保存の判定 {#info:qi-tp-criterion keywords="Phi(X) = sum K_k X K_k^* is trace preserving iff sum K_k^* K_k = I iff tr_B J(Phi) = I_A" index="トレース保存の判定|とれーすほぞんのはんてい" refname="トレース保存の判定"}
+$\Phi(X)=\sum_{k}K_{k}XK_{k}^{*}$ とする。次は同値である。
+1. $\Phi$ はトレースを保つ。
+2. $\sum_{k}K_{k}^{*}K_{k}=I_{A}$。
+3. $\tr_{B}J(\Phi)=I_{A}$。
+:::
+
+::: proof
+$S\defeq\sum_{k}K_{k}^{*}K_{k}$ とおく。$\tr\Phi(X)=\sum_{k}\tr(K_{k}XK_{k}^{*})=\tr(SX)$ である。これがすべての $X$ で $\tr X$ に等しいことは、$\tr((S-I)X)=0$（$\forall X$）と同値で、$X=E_{ji}$ とすると $(S-I)_{ij}=0$ なので、$S=I$ と同値である。よって 1⇔2 である。また $\tr_{B}J(\Phi)=\sum_{i,j}\tr\Phi(E_{ij})E_{ij}=\sum_{i,j}\tr(SE_{ij})E_{ij}=\sum_{i,j}S_{ji}E_{ij}=S^{\mathsf T}$ なので、2⇔3 である。
+:::
+
+::: proposition クラウス作用素の自由度 {#info:qi-kraus-freedom keywords="two Kraus families {K_k}, {L_l} (padded to the same length N) define the same map iff L_l = sum_k W_{lk} K_k for a unitary W" index="クラウス作用素の自由度|くらうすさようそのじゆうど" refname="クラウス作用素の自由度"}
+クラウス作用素の族 $\{K_{k}\}_{k=1}^{N}$, $\{L_{l}\}_{l=1}^{N}$（個数が違えば零行列を加える）が同じ写像を定めるのは、ユニタリ $W\in\mathrm U(N)$ で $L_{l}=\sum_{k}W_{lk}K_{k}$ となるものがあるとき、またそのときに限る。
+:::
+
+::: proof
+$d_{B}\times d_{A}$ 行列 $K$ に $v(K)\defeq\sum_{i}e_{i}\otimes Ke_{i}$ を対応させると、これは線形な全単射である（$K$ の第 $i$ 列が $v(K)$ の第 $i$ ブロック）。\ref{info:qi-choi-theorem} の Step 3 の計算を逆にたどると、$\Phi(X)=\sum_{k}K_{k}XK_{k}^{*}$ のチョイ行列は $\sum_{k}v(K_{k})v(K_{k})^{*}$ である（実際 $(e_{i}^{*}\otimes I)\bigl(\sum_{k}v(K_{k})v(K_{k})^{*}\bigr)(e_{j}\otimes I)=\sum_{k}K_{k}E_{ij}K_{k}^{*}$）。チョイ行列は写像を決め、写像はチョイ行列を決めるので、二つの族が同じ写像を定めることは $\sum_{k}v(K_{k})v(K_{k})^{*}=\sum_{l}v(L_{l})v(L_{l})^{*}$ と同値である。\ref{info:qi-vector-freedom} から、これは $v(L_{l})=\sum_{k}W_{lk}v(K_{k})$ となるユニタリ $W$ があることと同値で、$v$ の線形性と単射性から $L_{l}=\sum_{k}W_{lk}K_{k}$ と同値である。
+:::
+
+## スタインスプリング表現 {#info:sec-qc-stinespring}
+
+::: theorem スタインスプリング表現 {#info:qi-stinespring keywords="Stinespring dilation (finite-dimensional): Phi is a quantum channel iff Phi(X) = tr_E(V X V^*) for an isometry V : H_A -> H_B tensor H_E; one can take dim H_E <= d_A d_B; V u = sum_k K_k u tensor g_k" index="スタインスプリング表現|すたいんすぷりんぐひょうげん, 環境系|かんきょうけい, 補チャネル|ほちゃねる" refname="スタインスプリング表現"}
+線形写像 $\Phi:L(\mathcal H_{A})\to L(\mathcal H_{B})$ について、次は同値である。
+1. $\Phi$ は量子チャネルである。
+2. ヒルベルト空間 $\mathcal H_{E}$（**環境系**）と等長写像 $V:\mathcal H_{A}\to\mathcal H_{B}\otimes\mathcal H_{E}$ で、すべての $X$ について $\Phi(X)=\tr_{E}(VXV^{*})$ となるものがある。
+
+1 のとき、$\dim\mathcal H_{E}\le d_{A}d_{B}$ にとれる。
+:::
+
+::: intuition
+どんな量子チャネルも、「見えない環境の系をつけ加えて、全体を等長に（ユニタリに）動かし、最後に環境を捨てる」という操作として実現できる。雑音とは、情報が環境へ漏れ出すことである。
+:::
+
+::: proof
+**Step 1（1⇒2：等長写像の構成）.** 【主張：$Vu\defeq\sum_{k}K_{k}u\otimes g_{k}$ は等長】 \ref{info:qi-choi-theorem} からクラウス表現 $\Phi(X)=\sum_{k=1}^{r}K_{k}XK_{k}^{*}$（$r\le d_{A}d_{B}$）をとり、$\mathcal H_{E}\defeq\C^{r}$ の標準基底を $g_{k}$ とする。$\langle Vu,Vu'\rangle=\sum_{k,l}\langle K_{k}u,K_{l}u'\rangle\langle g_{k},g_{l}\rangle=\sum_{k}\langle u,K_{k}^{*}K_{k}u'\rangle$ で、\ref{info:qi-tp-criterion} から $\sum_{k}K_{k}^{*}K_{k}=I$ なので $\langle u,u'\rangle$ に等しい。
+
+**Step 2（1⇒2：部分トレース）.** 【主張：$\tr_{E}(VXV^{*})=\Phi(X)$】 $V=\sum_{k}(I\otimes g_{k})K_{k}$ と書けるので、$VXV^{*}=\sum_{k,l}(K_{k}XK_{l}^{*})\otimes g_{k}g_{l}^{*}$ である。\ref{info:qi-partial-trace.1} から $\tr_{E}$ をとると $\sum_{k}K_{k}XK_{k}^{*}=\Phi(X)$ である。
+
+**Step 3（2⇒1）.** 【主張：$X\mapsto\tr_{E}(VXV^{*})$ はクラウス表現をもち、トレースを保つ】 $\mathcal H_{E}$ の正規直交基底 $\{g_{k}\}$ をとり、$K_{k}\defeq(I\otimes g_{k}^{*})V:\mathcal H_{A}\to\mathcal H_{B}$ とおく。\ref{info:qi-partial-trace.3} から $\tr_{E}(VXV^{*})=\sum_{k}K_{k}XK_{k}^{*}$ なので、\ref{info:qi-choi-theorem} の 4⇒1 から完全正値である。$\sum_{k}K_{k}^{*}K_{k}=V^{*}\bigl(\sum_{k}I\otimes g_{k}g_{k}^{*}\bigr)V=V^{*}V=I$ なので、\ref{info:qi-tp-criterion} からトレースを保つ。
+
+::: hypcheck
+- **トレース保存**：Step 1 で $V$ が等長になることに使った。トレースを保たない完全正値写像でも、$V$ を等長でない線形写像にすれば同じ形に書ける。
+- **完全正値性**：Step 1 でクラウス表現の存在（チョイの定理）に使った。正値なだけの転置は、このような形に書けない（書けたら Step 3 から完全正値になってしまう）。
+:::
+:::
+
+$X\mapsto\tr_{B}(VXV^{*})$ も量子チャネル（$A$ から $E$ へ）で、$\Phi$ の**補チャネル**という。$\Phi$ で $B$ に届かなかった情報は、補チャネルで環境 $E$ に流れたと考えられる。
+
+::: proposition チャネルの例と演算 {#info:qi-channel-examples keywords="examples of channels: unitary conjugation, partial trace tr_B, preparation of a fixed state, measurement channel X -> sum_y tr(M_y X) E_yy for a POVM, depolarizing channel; compositions and tensor products of channels are channels" index="測定チャネル|そくていちゃねる, 脱分極チャネル|だつぶんきょくちゃねる, チャネルのテンソル積|ちゃねるのてんそるせき" refname="チャネルの例と演算"}
+次はすべて量子チャネルである。
+1. ユニタリ $U$ による $X\mapsto UXU^{*}$。
+2. 部分トレース $\tr_{B}:L(\mathcal H_{A}\otimes\mathcal H_{B})\to L(\mathcal H_{A})$。
+3. 固定した状態 $\sigma\in\mathcal D(\mathcal H_{B})$ を付け加える写像 $X\mapsto X\otimes\sigma$。
+4. POVM $\{M_{y}\}_{y=1}^{m}$ による**測定チャネル** $X\mapsto\sum_{y}\tr(M_{y}X)E_{yy}\in L(\C^{m})$。
+5. 量子チャネルの合成 $\Psi\circ\Phi$、テンソル積 $\Phi\otimes\Psi$（$X\otimes Y\mapsto\Phi(X)\otimes\Psi(Y)$ を線形に延ばしたもの）。
+:::
+
+::: proof
+各場合にクラウス作用素を与え、$\sum K^{*}K=I$ を確かめれば、\ref{info:qi-choi-theorem} と \ref{info:qi-tp-criterion} から量子チャネルである。
+- 1：$K=U$ で、$U^{*}U=I$ である。
+- 2：$K_{j}\defeq I\otimes f_{j}^{*}$（\ref{info:qi-partial-trace.3}）で、$\sum_{j}K_{j}^{*}K_{j}=\sum_{j}I\otimes f_{j}f_{j}^{*}=I$ である。
+- 3：$\sigma=\sum_{l}\mu_{l}h_{l}h_{l}^{*}$（スペクトル分解）とし、$K_{l}\defeq\sqrt{\mu_{l}}(I\otimes h_{l}):u\mapsto\sqrt{\mu_{l}}u\otimes h_{l}$ とおくと $\sum_{l}K_{l}XK_{l}^{*}=X\otimes\sigma$、$\sum_{l}K_{l}^{*}K_{l}=\sum_{l}\mu_{l}I=I$ である。
+- 4：$K_{y,j}\defeq e_{y}e_{j}^{*}M_{y}^{1/2}$（$e_{j}$ は $\mathcal H$ の基底、$M_{y}^{1/2}$ は \ref{lin:svd.1} の平方根）とおくと、$\sum_{j}K_{y,j}XK_{y,j}^{*}=\sum_{j}\langle e_{j},M_{y}^{1/2}XM_{y}^{1/2}e_{j}\rangle E_{yy}=\tr(M_{y}X)E_{yy}$、$\sum_{y,j}K_{y,j}^{*}K_{y,j}=\sum_{y}M_{y}^{1/2}\bigl(\sum_{j}e_{j}e_{j}^{*}\bigr)M_{y}^{1/2}=\sum_{y}M_{y}=I$ である。
+- 5：$\Phi$, $\Psi$ のクラウス作用素を $K_{k}$, $L_{l}$ とすると、合成は $L_{l}K_{k}$、テンソル積は $K_{k}\otimes L_{l}$ をクラウス作用素にもつ（テンソル積は $X\otimes Y$ で確かめ、線形性で全体に及ぶ）。$\sum_{k,l}K_{k}^{*}L_{l}^{*}L_{l}K_{k}=\sum_{k}K_{k}^{*}K_{k}=I$、$\sum_{k,l}(K_{k}\otimes L_{l})^{*}(K_{k}\otimes L_{l})=\bigl(\sum_{k}K_{k}^{*}K_{k}\bigr)\otimes\bigl(\sum_{l}L_{l}^{*}L_{l}\bigr)=I$ である。
+:::
+
+::: example 脱分極チャネル {#info:qi-ex-depolarizing keywords="qubit depolarizing map Phi_lambda(X) = lambda X + (1 - lambda) tr(X) I/2: positive iff -1 <= lambda <= 1, completely positive iff -1/3 <= lambda <= 1 (Choi matrix eigenvalues (1 + 3 lambda)/2 and (1 - lambda)/2)" index="脱分極チャネル|だつぶんきょくちゃねる"}
+量子ビットの写像 $\Phi_{\lambda}(X)\defeq\lambda X+(1-\lambda)\tr(X)\frac I2$（$\lambda\in\R$）を考える。トレースは保たれる。ブロッホ球（\ref{info:qi-bloch-ball}）の言葉では $r\mapsto\lambda r$ なので、正値であるのは $\abs\lambda\le1$ のときである。チョイ行列は $J(\Phi_{\lambda})=\lambda\Omega\Omega^{*}+\frac{1-\lambda}{2}I\otimes I$ で、$\Omega\Omega^{*}$ は固有値 $\norm{\Omega}^{2}=2$（固有ベクトル $\Omega$）と $0$（$\Omega$ の直交補空間、3 次元）をもつので、$J(\Phi_{\lambda})$ の固有値は $2\lambda+\frac{1-\lambda}{2}=\frac{1+3\lambda}{2}$ と $\frac{1-\lambda}{2}$（3 重）である。チョイの定理から、完全正値であるのは $-\frac13\le\lambda\le1$ のときである。たとえば $\lambda=-1$（$r\mapsto-r$、ブロッホ球の点対称）は正値だが完全正値でない。
+:::
+
+## 複製不可能定理 {#info:sec-qc-no-cloning}
+
+量子計算の系列では、ユニタリによる複製が不可能であることを見た（\ref{acs:no-cloning}）。チャネルは環境を使ってよいので、より広い操作である。それでも複製はできない。
+
+::: theorem 複製不可能定理（チャネル版） {#info:qi-no-cloning keywords="no-cloning theorem for channels: if a quantum channel Phi : L(H) -> L(H tensor H) satisfies Phi(psi psi^*) = psi psi^* tensor psi psi^* and Phi(phi phi^*) = phi phi^* tensor phi phi^* for unit vectors psi, phi, then |<phi, psi>| is 0 or 1; proof via Stinespring dilation" index="複製不可能定理（チャネル版）|ふくせいふかのうていりちゃねるばん" refname="複製不可能定理（チャネル版）"}
+$\Phi:L(\mathcal H)\to L(\mathcal H\otimes\mathcal H)$ を量子チャネル、$\psi,\varphi\in\mathcal H$ を単位ベクトルとする。
+$$
+\Phi(\psi\psi^{*})=\psi\psi^{*}\otimes\psi\psi^{*},\qquad\Phi(\varphi\varphi^{*})=\varphi\varphi^{*}\otimes\varphi\varphi^{*}
+$$
+が成り立つなら、$\abs{\langle\varphi,\psi\rangle}\in\{0,1\}$ である。すなわち、二つの状態を同時に複製できるチャネルがあるのは、それらが直交するか、同じ状態（大域位相を除いて）のときに限る。
+:::
+
+::: intuition
+環境を自由に使ってよく、雑音が入ってもよい装置でさえ、重なりのある二つの状態を両方とも正しく複製することはできない。複製できるのは、互いに完全に区別できる状態か、同じ状態だけである。
+:::
+
+::: proof
+**Step 1（環境は積の形でつく）.** 【主張：$V\psi=\psi\otimes\psi\otimes\varepsilon_{\psi}$、$V\varphi=\varphi\otimes\varphi\otimes\varepsilon_{\varphi}$（$\varepsilon_{\psi},\varepsilon_{\varphi}$ は $\mathcal H_{E}$ の単位ベクトル）】 \ref{info:qi-stinespring} から等長写像 $V:\mathcal H\to(\mathcal H\otimes\mathcal H)\otimes\mathcal H_{E}$ で $\Phi(X)=\tr_{E}(VXV^{*})$ となるものをとる。$V\psi$ は単位ベクトルで、その $\mathcal H\otimes\mathcal H$ への縮約状態は $\tr_{E}(V\psi\psi^{*}V^{*})=\Phi(\psi\psi^{*})=(\psi\otimes\psi)(\psi\otimes\psi)^{*}$ で純粋である。\ref{info:qi-product-criterion} の最後の主張から、$V\psi=(\psi\otimes\psi)\otimes\varepsilon_{\psi}$ となる単位ベクトル $\varepsilon_{\psi}$ がある。$\varphi$ も同様である。
+
+**Step 2（内積の比較）.** 【主張：$\langle\varphi,\psi\rangle=\langle\varphi,\psi\rangle^{2}\langle\varepsilon_{\varphi},\varepsilon_{\psi}\rangle$】 $V$ は等長なので内積を保ち、テンソル積の内積は成分の内積の積なので、$\langle\varphi,\psi\rangle=\langle V\varphi,V\psi\rangle=\langle\varphi,\psi\rangle^{2}\langle\varepsilon_{\varphi},\varepsilon_{\psi}\rangle$ である。
+
+**Step 3（結論）.** $c\defeq\langle\varphi,\psi\rangle\neq0$ とすると、Step 2 を $c$ で割って $1=c\langle\varepsilon_{\varphi},\varepsilon_{\psi}\rangle$ を得る。\ref{lin:cauchy-schwarz}から $\abs{c}\le1$ かつ $\abs{\langle\varepsilon_{\varphi},\varepsilon_{\psi}\rangle}\le1$ なので、$\abs{c}=1$ である。よって $c=0$ または $\abs c=1$ である。
+
+::: hypcheck
+- **完全正値性とトレース保存**：Step 1 でスタインスプリング表現（等長な $V$）をとるのに使った。トレースを保つことは、Step 1 で $V$ を等長にし、Step 2 で内積を保つことに使った。
+- **出力が純粋**：Step 1 で環境が積の形でつくことに本質的に使った。近似的な複製（出力が元の状態に近いだけ）は可能で、その最良の忠実度が研究されている。
+- **$\abs{\langle\varphi,\psi\rangle}=1$ または $0$ の場合**：実際に複製できる。直交する状態は、それらを含む正規直交基底で測定して結果の状態を二つ用意すればよく、量子計算の系列の \ref{acs:ex-cnot-copies-basis} はその一例である。
+:::
+:::
+
+## 問題 {#info:sec-qc-problems}
+
+::: problem {#info:prob-qc-dephasing}
+量子ビットの**位相緩和チャネル** $\Delta_{p}(X)\defeq(1-p)X+pZXZ$（$0\le p\le1$）のクラウス作用素とチョイ行列を求めよ。$p=\frac12$ のとき $\Delta_{1/2}(X)$ が $X$ の対角部分になることを確かめよ。
+:::
+
+::: solution
+クラウス作用素は $K_{1}=\sqrt{1-p}\,I$, $K_{2}=\sqrt p\,Z$ で、$K_{1}^{*}K_{1}+K_{2}^{*}K_{2}=(1-p)I+pZ^{2}=I$ である。$Z E_{ij}Z=(-1)^{i+j}E_{ij}$（$i,j\in\{0,1\}$）なので $\Delta_{p}(E_{ij})=(1-p+p(-1)^{i+j})E_{ij}$ であり、チョイ行列は基底 $e_{00},e_{01},e_{10},e_{11}$ で $J=E_{00}\otimes E_{00}+E_{11}\otimes E_{11}+(1-2p)(E_{01}\otimes E_{01}+E_{10}\otimes E_{10})$、すなわち $(1,1)$, $(4,4)$ 成分が $1$、$(1,4)$, $(4,1)$ 成分が $1-2p$、ほかが $0$ の行列である。固有値は $2-2p$, $2p$, $0$, $0$ で、$0\le p\le1$ で半正値である。$p=\frac12$ なら非対角の係数 $1-2p$ が $0$ なので、$\Delta_{1/2}(X)=X_{00}E_{00}+X_{11}E_{11}$ である。
+:::
+
+::: problem {#info:prob-qc-kraus-unitary}
+$\Phi(X)=\frac12X+\frac12ZXZ$ のクラウス作用素として $\{\frac1{\sqrt2}I,\frac1{\sqrt2}Z\}$ と $\{E_{00},E_{11}\}$ の二通りがあることを確かめ、\ref{info:qi-kraus-freedom} のユニタリ $W$ を求めよ。
+:::
+
+::: solution
+$E_{00}XE_{00}+E_{11}XE_{11}=X_{00}E_{00}+X_{11}E_{11}$ で、前問から $\Phi(X)$ に等しい。$E_{00}=\frac12(I+Z)=\frac1{\sqrt2}\bigl(\frac1{\sqrt2}I\bigr)+\frac1{\sqrt2}\bigl(\frac1{\sqrt2}Z\bigr)$、$E_{11}=\frac1{\sqrt2}\bigl(\frac1{\sqrt2}I\bigr)-\frac1{\sqrt2}\bigl(\frac1{\sqrt2}Z\bigr)$ なので、$W=\frac1{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}$（アダマール行列）である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** チョイの定理の 3⇒4 はトレース保存を使わない。トレース保存は、スタインスプリング表現の $V$ を等長にする（環境を含めて確率を保つ）ためだけに使う。複製不可能定理の証明は、$V$ の線形性ではなく内積の保存だけを使う。
+
+**変形と一般化.** スタインスプリングの元の定理は、単位的 $C^{*}$ 環 $\mathcal A$ から $B(\mathcal H)$ への完全正値写像 $\Phi$ を $\Phi(a)=V^{*}\pi(a)V$（$\pi$ は表現、$V$ は有界作用素）と表すもので、ここでの定理は随伴をとった有限次元の場合にあたる。混合状態の複製については、互いに可換でない二つの状態は「ブロードキャスト」（各部分の縮約状態が元の状態に一致する、という弱い複製）もできないことが知られている（H. Barnum, C. M. Caves, C. A. Fuchs, R. Jozsa, B. Schumacher, Phys. Rev. Lett. 1996。著者と題・年は arXiv quant-ph/9511010 の記録で確認、巻とページは未確認、2026-12-25）。
+
+**高い視点から.** チョイ行列の対応 $\Phi\mapsto J(\Phi)$ は、写像の空間 $L(L(\mathcal H_{A}),L(\mathcal H_{B}))$ と行列の空間 $L(\mathcal H_{A}\otimes\mathcal H_{B})$ の線形同型で、完全正値写像の錐を半正値行列の錐に写す。量子チャネルとは「状態の空間をテンソル積の相棒と一緒に扱っても壊れない写像」であり、その全体が半正値行列という具体的な対象で記述できることが、有限次元の量子情報理論を計算可能にしている。比喩で言えば、チャネルの性能を調べるには、最大にもつれた相棒の片割れを一度だけ通してみれば十分で、相棒に残った「指紋」（チョイ行列）からチャネルのすべてが読み取れる。
+
+**文献.** M.-D. Choi, Completely positive linear maps on complex matrices, Linear Algebra Appl. 10 (1975) 285–290。W. F. Stinespring, Positive functions on $C^{*}$-algebras, Proc. Amer. Math. Soc. 6 (1955) 211–216。K. Kraus, *States, Effects, and Operations*, Lecture Notes in Physics 190, Springer, 1983。チャネル版の複製不可能定理の主張は標準的で、ユニタリ版は W. K. Wootters, W. H. Zurek, Nature 299 (1982) 802–803 と D. Dieks, Phys. Lett. A 92 (1982) 271–272 による。以上の書誌は 2026-12-25 に出版社・データベースの記録で確認した（本文は読んでいない）。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

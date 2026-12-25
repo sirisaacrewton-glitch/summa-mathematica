@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>潜在結果の枠組みと平均処置効果 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/12-causal-inference/01-potential-outcomes.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 潜在結果の枠組みと平均処置効果 {#stat:page-potential-outcomes keywords="potential outcomes framework (Neyman-Rubin causal model): potential outcomes Y(0), Y(1), SUTVA (no interference, no hidden versions of treatment), consistency Y = T Y(1) + (1-T) Y(0), fundamental problem of causal inference, average treatment effect ATE, average treatment effect on the treated ATT, selection bias decomposition, randomization identifies ATE, Simpson's paradox (kidney stone data), no reversal under independence of strata and treatment"}
+
+「薬を飲んだ人のほうが治った割合が高い」という観察から「薬が効いた」と結論してよいのはどんなときか。**統計的因果推論**は、この問いを確率論の言葉で定式化し、観測できる量から因果的な量を取り出す条件を調べる分野である。この系列ではまず、各個体に「処置を受けた場合の結果」と「受けなかった場合の結果」の二つを考える**潜在結果**の枠組み（ネイマン・ルービンの枠組み）を導入する。このページでは、因果効果の平均（平均処置効果）を定義し、単純な群間の差が因果効果と選択の偏りの和に分かれること、処置を無作為に割り付ければ偏りが消えることを示す。最後に、集計の仕方で関連の向きが逆転する**シンプソンのパラドックス**を実際の臨床データで確かめる。
+
+## 記法と定義の確認 {#stat:sec-po-notation}
+
+::: notation
+- 確率空間 $(\Omega,\mathcal{F},P)$、確率変数・期待値・独立性は \ref{prb:random-variable}, \ref{prb:expectation}, \ref{prb:independence} のとおり。事象 $B$ で $P(B)>0$ のとき、可積分な $Y$ について $E[Y\mid B]\defeq E[Y\mathbf{1}_{B}]/P(B)$ と書く（初等的な条件付き期待値）。
+- 独立な可積分確率変数の積の期待値は \ref{prb:independence-criteria.3}、独立な確率変数の関数の独立性は \ref{prb:independence-criteria.2} を使う。
+- 処置は $T\in\{0,1\}$（$1$ が処置あり、$0$ が処置なし（対照））とする。結果 $Y$ は実数値とする。
+- 体系は $\ZFC$。**選択公理**：このページの議論の中では使わない。
+:::
+
+## 潜在結果と SUTVA {#stat:sec-po-framework}
+
+::: definition 潜在結果 {#stat:potential-outcomes keywords="potential outcomes Y(0), Y(1) of a unit; observed outcome; consistency Y = T Y(1) + (1 - T) Y(0); SUTVA: stable unit treatment value assumption (no interference between units, no hidden versions of treatments); individual treatment effect Y(1) - Y(0); fundamental problem of causal inference" index="潜在結果|せんざいけっか, 反実仮想|はんじつかそう, SUTVA|すとぅうば, 安定な個体処置値の仮定|あんていなこたいしょちちのかてい, 一致性の仮定|いっちせいのかてい, 個体処置効果|こたいしょちこうか, 因果推論の根本問題|いんがすいろんのこんぽんもんだい"}
+処置 $T\in\{0,1\}$ と、実数値の確率変数の組 $(Y(0),Y(1))$ が同じ確率空間の上に与えられているとする。$Y(t)$ を処置 $t$ のもとでの**潜在結果**という。観測される結果を
+$$
+Y\defeq TY(1)+(1-T)Y(0)
+\label{stat:eq-consistency}
+$$
+で定める。これを**一致性の仮定**という。$Y(1)-Y(0)$ を**個体処置効果**という。
+
+複数の個体 $i=1,\dots,n$ を考えるとき、次の二つをまとめて **SUTVA**（安定な個体処置値の仮定）という。
+1. （干渉がない）個体 $i$ の潜在結果は、$i$ 自身の処置だけで決まり、他の個体の処置に依存しない。すなわち潜在結果は $Y_{i}(t)$（$t\in\{0,1\}$）と書ける。
+2. （隠れた処置の種類がない）処置 $t$ には一つの版しかなく、処置 $t$ を受けた個体の結果はつねに $Y_{i}(t)$ である。
+:::
+
+::: intuition
+各個体には「処置を受けたらこうなる」と「受けなかったらこうなる」の二つの結果が前もって備わっていると考え、実際に見えるのは受けた処置の側の結果だけだとする。SUTVA は、他人の処置が自分の結果に影響せず、同じ名前の処置はどれも同じ中身であるという約束で、これがあるから潜在結果を個体ごとに二つだけ用意すればよい。
+:::
+
+::: example
+1. （干渉がある例）ワクチンの接種では、周りの人が接種すると自分の感染の確率も下がる（集団免疫）。このとき個体 $i$ の結果は全員の接種状況 $(t_{1},\dots,t_{n})$ に依存し、$Y_{i}(t)$ の二つでは書けないので、SUTVA の 1 が成り立たない。
+2. （隠れた版がある例）「運動する」という処置が、ある人には毎日の散歩、別の人には週一回の水泳を意味するなら、処置 $1$ の結果は版によって違い、2 が成り立たない。
+3. **因果推論の根本問題**：一つの個体について、$Y(1)$ と $Y(0)$ の両方を同時に観測することはできない。\eqref{stat:eq-consistency} から $T=1$ の個体では $Y=Y(1)$ が見え $Y(0)$ は見えず、$T=0$ の個体ではその逆である。したがって個体処置効果は観測から直接は求まらず、集団の平均のような量を、仮定を置いて推測することになる。
+:::
+
+::: definition 平均処置効果 {#stat:average-treatment-effect keywords="average treatment effect ATE = E[Y(1) - Y(0)], average treatment effect on the treated ATT = E[Y(1) - Y(0) | T = 1], associational difference E[Y | T = 1] - E[Y | T = 0]" index="平均処置効果|へいきんしょちこうか, ATE|えーてぃーいー, 処置群の平均処置効果|しょちぐんのへいきんしょちこうか, ATT|えーてぃーてぃー"}
+$Y(0),Y(1)$ が可積分のとき、
+$$
+\tau_{\mathrm{ATE}}\defeq E[Y(1)-Y(0)]
+$$
+を**平均処置効果**（ATE）という。$0<P(T=1)<1$ のとき、$\tau_{\mathrm{ATT}}\defeq E[Y(1)-Y(0)\mid T=1]$ を**処置群の平均処置効果**（ATT）という。
+:::
+
+::: intuition
+平均処置効果は「全員が処置を受けた世界」と「誰も受けなかった世界」の平均の差であり、処置群の平均処置効果は、実際に処置を受けた人たちだけでその差を平均したものである。どちらも、各人の見えない方の潜在結果を含むので、そのままでは観測から計算できない。
+:::
+
+## 関連と因果のずれ {#stat:sec-po-bias}
+
+観測から直接計算できるのは、処置群と対照群の平均の差 $E[Y\mid T=1]-E[Y\mid T=0]$（**関連の差**）である。これと因果効果の関係は、次の恒等式で表される。
+
+::: proposition 選択の偏りによる分解 {#stat:selection-bias-decomposition keywords="E[Y | T=1] - E[Y | T=0] = ATT + selection bias, where selection bias = E[Y(0) | T=1] - E[Y(0) | T=0]" index="選択の偏り|せんたくのかたより, 選択バイアス|せんたくばいあす"}
+$Y(0),Y(1)$ は可積分で、$0<P(T=1)<1$ とし、一致性の仮定 \eqref{stat:eq-consistency} をおく。このとき
+$$
+E[Y\mid T=1]-E[Y\mid T=0]=\tau_{\mathrm{ATT}}+\bigl(E[Y(0)\mid T=1]-E[Y(0)\mid T=0]\bigr)
+$$
+が成り立つ。右辺の括弧を**選択の偏り**という。
+:::
+
+::: proof
+事象 $\{T=1\}$ の上では \eqref{stat:eq-consistency} から $Y=Y(1)$ なので $Y\mathbf{1}_{\{T=1\}}=Y(1)\mathbf{1}_{\{T=1\}}$ であり、$E[Y\mid T=1]=E[Y(1)\mid T=1]$ となる。同様に $E[Y\mid T=0]=E[Y(0)\mid T=0]$ である。したがって、左辺に $E[Y(0)\mid T=1]$ を足して引くと
+$$
+E[Y(1)\mid T=1]-E[Y(0)\mid T=1]+E[Y(0)\mid T=1]-E[Y(0)\mid T=0]
+$$
+となり、最初の二項は初等的な条件付き期待値の線形性から $\tau_{\mathrm{ATT}}$ に等しい。
+:::
+
+::: example
+重い患者ほど新しい治療を選びやすい（$T=1$ になりやすい）とすると、治療を受けなかった場合の結果 $Y(0)$（例えば回復の度合い）は、処置群のほうが平均して低い。すると選択の偏り $E[Y(0)\mid T=1]-E[Y(0)\mid T=0]$ は負になり、治療に効果があっても、関連の差は小さく、あるいは負にさえなりうる。
+:::
+
+::: theorem 無作為化による識別 {#stat:randomization-identification keywords="if T is independent of (Y(0), Y(1)) and 0 < P(T = 1) < 1, then E[Y | T=1] - E[Y | T=0] = ATE = ATT; randomized experiments identify the average treatment effect" index="無作為化|むさくいか, ランダム化|らんだむか, 無作為化実験|むさくいかじっけん" refname="無作為化による平均処置効果の識別"}
+$Y(0),Y(1)$ は可積分で、$0<P(T=1)<1$とし、一致性の仮定 \eqref{stat:eq-consistency} をおく。$T$ が $(Y(0),Y(1))$ と独立なら、
+$$
+E[Y\mid T=1]-E[Y\mid T=0]=\tau_{\mathrm{ATE}}=\tau_{\mathrm{ATT}}
+$$
+が成り立つ。
+:::
+
+::: intuition
+処置をくじ引きで決めれば、処置群と対照群は潜在結果の分布が同じ集団になるので、二つの群の平均の差がそのまま平均処置効果になる。くじ引きで決めた処置の割り付けは、各人が元々もっている性質とは無関係だからである。
+:::
+
+::: proof
+**Step 1（群ごとの平均）.** 【主張：$t\in\{0,1\}$ について $E[Y(t)\mid T=t']=E[Y(t)]$（$t'\in\{0,1\}$）】 $T$ と $(Y(0),Y(1))$ が独立なので、$\mathbf{1}_{\{T=t'\}}$ と $Y(t)$ は独立である（\ref{prb:independence-criteria.2}）。よって \ref{prb:independence-criteria.3} から $E[Y(t)\mathbf{1}_{\{T=t'\}}]=E[Y(t)]P(T=t')$ であり、$P(T=t')>0$ で割ると主張を得る。
+
+**Step 2（関連の差）.** 【主張：$E[Y\mid T=1]-E[Y\mid T=0]=\tau_{\mathrm{ATE}}$】 \ref{stat:selection-bias-decomposition} の証明と同じく $E[Y\mid T=t]=E[Y(t)\mid T=t]$ であり、Step 1 からこれは $E[Y(t)]$ に等しい。差をとると主張を得る。
+
+**Step 3（ATT）.** 【主張：$\tau_{\mathrm{ATT}}=\tau_{\mathrm{ATE}}$】 Step 1 で $t'=1$ とすれば $E[Y(1)\mid T=1]-E[Y(0)\mid T=1]=E[Y(1)]-E[Y(0)]$ である。
+
+::: hypcheck
+- **前提「$T$ と $(Y(0),Y(1))$ が独立」**：Step 1 で使った。各 $t$ ごとに $T$ と $Y(t)$ が独立であれば十分で、組 $(Y(0),Y(1))$ との同時の独立性は使っていない。外すと偽：\ref{stat:selection-bias-decomposition} の後の例のように、選択の偏りが残る。
+- **前提「$0<P(T=1)<1$」**：Step 1 で $P(T=t')$ で割るのに使った。どちらかの群が空なら、その群の平均は定義できない。
+- **一致性の仮定**：Step 2 で、観測値 $Y$ を潜在結果に置き換えるのに使った。SUTVA が崩れて一致性の仮定が成り立たなければ、観測された平均が何の平均なのかが定まらない。
+- **可積分性**：期待値の差が意味をもつために使った。
+:::
+:::
+
+## シンプソンのパラドックス {#stat:sec-po-simpson}
+
+関連の差は、集団を層（部分集団）に分けると向きが逆になることがある。これを**シンプソンのパラドックス**という。
+
+::: example シンプソンのパラドックス：腎結石の治療 {#stat:simpson-kidney keywords="Simpson's paradox, kidney stone data of Charig et al. (BMJ 1986): open surgery vs percutaneous nephrolithotomy; open surgery has higher success in both small and large stone strata but lower overall success because of unequal allocation by stone size" index="シンプソンのパラドックス|しんぷそんのぱらどっくす"}
+Charig ら（BMJ 292 巻、1986 年）は、腎結石に対する開腹手術（A）と経皮的腎砕石術（B）の成績を比べた。その論文の抄録によれば全体の成功率は A が $273/350\approx78\%$、B が $289/350\approx83\%$ である。結石の大きさで分けた数（Julious–Mullee による 1994 年の BMJ のレターなどで広く引用される分割。抄録と二次資料で確認、2026-12-25）は次のとおりで、どちらの層でも A のほうが成功率が高い：
+
+| 層 | A（開腹手術） | B（経皮的腎砕石術） |
+|---|---|---|
+| 小さい結石 | $81/87\approx93.1\%$ | $234/270\approx86.7\%$ |
+| 大きい結石 | $192/263\approx73.0\%$ | $55/80\approx68.8\%$ |
+| 合計 | $273/350=78.0\%$ | $289/350\approx82.6\%$ |
+
+各層の数を足すと合計の行に一致する（$81+192=273$, $87+263=350$, $234+55=289$, $270+80=350$）。層ごとでは A が優れ、合計では B が優れて見えるのは、治りにくい大きい結石の患者の多く（$263$ 人）が A に、治りやすい小さい結石の患者の多く（$270$ 人）が B に割り付けられていたためである。全患者 $700$ 人の結石の大きさの分布（小 $357$ 人、大 $343$ 人）で層ごとの成功率を平均し直すと、
+$$
+\tfrac{357}{700}\cdot\tfrac{81}{87}+\tfrac{343}{700}\cdot\tfrac{192}{263}\approx0.833,\qquad\tfrac{357}{700}\cdot\tfrac{234}{270}+\tfrac{343}{700}\cdot\tfrac{55}{80}\approx0.779
+$$
+となり、A が上回る（この計算は python で確かめた）。これは後のページの \see{stat:adjustment-formula} の形の計算である。ただし、どちらの集計を「因果効果」と読むべきかはデータだけでは決まらず、結石の大きさが治療の選択と結果の両方に影響する（交絡する）という因果の構造についての知識による（\see{stat:page-causal-dag}）。また、Julious–Mullee のレターが指摘するとおり、この二つの治療は実施された時期が異なる歴史的な比較で、無作為化された試験ではない。
+:::
+
+次の命題は、層と処置が独立なら逆転は起こらないことを示す。逆転には、層ごとの処置の割り付けの偏りが必要なのである。
+
+::: proposition 層と処置が独立なら逆転しない {#stat:simpson-no-reversal keywords="if the stratum variable S is independent of T, then E[Y | T=1] - E[Y | T=0] is a convex combination of the within-stratum differences, so no Simpson reversal can occur" index="シンプソンのパラドックス（逆転しない条件）|しんぷそんのぱらどっくす"}
+$S$ を有限集合 $\mathcal{S}$ に値をとる確率変数、$Y$ を可積分とし、すべての $s\in\mathcal{S}$, $t\in\{0,1\}$ で $P(S=s,T=t)>0$ とする。$S$ と $T$ が独立なら
+$$
+E[Y\mid T=1]-E[Y\mid T=0]=\sum_{s\in\mathcal{S}}P(S=s)\bigl(E[Y\mid T=1,S=s]-E[Y\mid T=0,S=s]\bigr)
+$$
+が成り立つ。とくに、すべての層で層の中の差が正（非負）なら、全体の差も正（非負）である。
+:::
+
+::: proof
+$t\in\{0,1\}$ について、$\{T=t\}$ を $\{T=t,S=s\}$（$s\in\mathcal{S}$）に分けて
+$$
+E[Y\mathbf{1}_{\{T=t\}}]=\sum_{s}E[Y\mathbf{1}_{\{T=t,S=s\}}]=\sum_{s}P(T=t,S=s)\,E[Y\mid T=t,S=s]
+$$
+である。独立性から $P(T=t,S=s)=P(T=t)P(S=s)$ なので、両辺を $P(T=t)$ で割ると $E[Y\mid T=t]=\sum_{s}P(S=s)E[Y\mid T=t,S=s]$ となる。$t=1$ と $t=0$ の式の差をとると主張の等式を得る。$P(S=s)\ge0$ で和が $1$ なので、右辺は層の中の差の凸結合であり、後半が従う。
+:::
+
+::: example
+腎結石のデータでは $P(\text{A}\mid\text{小})=87/357\approx0.24$、$P(\text{A}\mid\text{大})=263/343\approx0.77$ で、層と処置は独立からほど遠い。これが \ref{stat:simpson-no-reversal} の仮定が崩れる典型であり、逆転が起きている。
+:::
+
+## 問題 {#stat:sec-po-problems}
+
+::: problem {#stat:prob-po-att-atc}
+一致性の仮定をおき、$0<P(T=1)<1$ とし、$Y(0),Y(1)$ を可積分とする。対照群の平均処置効果 $\tau_{\mathrm{ATC}}\defeq E[Y(1)-Y(0)\mid T=0]$ について、$\tau_{\mathrm{ATE}}=P(T=1)\tau_{\mathrm{ATT}}+P(T=0)\tau_{\mathrm{ATC}}$ を示せ。さらに、関連の差 $E[Y\mid T=1]-E[Y\mid T=0]$ を $\tau_{\mathrm{ATC}}$ と「処置ありの潜在結果についての選択の偏り」の和に分解せよ。
+:::
+
+::: solution
+$\mathbf{1}_{\{T=1\}}+\mathbf{1}_{\{T=0\}}=1$ なので $E[Y(1)-Y(0)]=E[(Y(1)-Y(0))\mathbf{1}_{\{T=1\}}]+E[(Y(1)-Y(0))\mathbf{1}_{\{T=0\}}]=P(T=1)\tau_{\mathrm{ATT}}+P(T=0)\tau_{\mathrm{ATC}}$ である。後半：\ref{stat:selection-bias-decomposition} の証明と同じく $E[Y\mid T=t]=E[Y(t)\mid T=t]$ であり、$E[Y(1)\mid T=0]$ を足して引くと、関連の差は $\tau_{\mathrm{ATC}}+\bigl(E[Y(1)\mid T=1]-E[Y(1)\mid T=0]\bigr)$ に等しい。
+:::
+
+::: problem {#stat:prob-po-simpson-construct}
+二つの層 $s=1,2$ と処置 $t=0,1$ について、結果 $Y\in\{0,1\}$ の成功率がどちらの層でも処置群のほうが高いのに、合計では対照群のほうが高くなるような人数の表を一つ作れ。また、そのような表では層と処置が独立でないことを \ref{stat:simpson-no-reversal} から説明せよ。
+:::
+
+::: solution
+例えば、層 1 で処置群 $10$ 人中 $9$ 人成功（$90\%$）、対照群 $90$ 人中 $72$ 人成功（$80\%$）、層 2 で処置群 $90$ 人中 $27$ 人成功（$30\%$）、対照群 $10$ 人中 $2$ 人成功（$20\%$）とする。合計では処置群 $36/100=36\%$、対照群 $74/100=74\%$ で逆転する。もし層と処置が独立なら、\ref{stat:simpson-no-reversal} から全体の差は層の中の差（$+10\%$ と $+10\%$）の凸結合で正になるはずなので、逆転が起きる表では層と処置は独立でない（実際、処置群の $90\%$ が層 2 にいるのに対し、対照群では $10\%$ である）。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{stat:randomization-identification} は、$T$ と各 $Y(t)$ の独立性（周辺ごとの独立性）だけを使い、$(Y(0),Y(1))$ の同時分布についての仮定は使わない。同時分布は観測からは決まらず（同じ個体で両方を見られないため）、平均処置効果のような周辺分布だけで決まる量が推論の主な対象になるのはこのためである。
+
+**変形と一般化.** 処置が多値（$t\in\{0,1,\dots,K\}$）や連続のときも、潜在結果 $Y(t)$ の族を考えれば同じ枠組みになる。干渉があるときは、潜在結果を処置の割り付け全体の関数 $Y_{i}(t_{1},\dots,t_{n})$ として扱う研究がある。潜在結果による定式化はネイマンの 1923 年の論文（\see{stat:page-neyman-randomization}）にさかのぼり、観察研究まで含めた一般の枠組みとしてはルービンの 1974 年の論文（Journal of Educational Psychology 66 巻 5 号、688–701 頁。書誌を 2026-12-25 に確認）で広く用いられるようになった。
+
+**高い視点から.** 潜在結果の枠組みは、因果の問いを「欠測データ」の問題に言い換える。全員について $(Y(0),Y(1))$ の表があれば因果効果は単なる平均の差だが、各行で片方の欄が必ず欠けている。無作為化は欠け方をくじ引きにして、欠けた欄の平均を見えている欄の平均で代用できるようにする操作である。シンプソンのパラドックスは、欠け方が層によって偏っていると、見えている欄の単純な平均が誤った物語を語ることを示している。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \ref[演習]{stat:sec-po-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

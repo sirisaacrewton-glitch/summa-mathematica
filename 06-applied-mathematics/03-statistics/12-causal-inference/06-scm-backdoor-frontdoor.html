@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>構造方程式モデルとバックドア・フロントドア基準 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/12-causal-inference/06-scm-backdoor-frontdoor.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 構造方程式モデルとバックドア・フロントドア基準 {#stat:page-scm-do keywords="structural causal model (structural equation model) with independent exogenous noises and discrete endogenous variables, unique solution and factorization along the DAG, Pearl's do-intervention do(X_A = a), mutilated graph, truncated factorization, consistency of interventions, non-descendants are unaffected, intervention indicator nodes (augmented graph), rerouting colliders lemma, back-door criterion and back-door adjustment formula p(y | do(a)) = sum_z p(y | a, z) p(z) (Pearl 1993, 1995), front-door criterion and front-door adjustment formula p(y | do(a)) = sum_m p(m | a) sum_a' p(y | a', m) p(a'), smoking-tar-cancer example with a latent confounder"}
+
+前のページ（\ref{stat:global-markov}）では、DAG に沿って分解する分布について、d 分離が条件付き独立性を導くことを示した。このページでは、各変数が親と独立な雑音から決定的に作られるという**構造方程式モデル**を導入し、変数の値を外から固定する**介入**（パールの **do 演算**）を定める。介入後の分布は一般には観測分布と違うが、グラフの形が適切なら観測分布から計算できる。その代表が、**バックドア基準**をみたす変数の集合で調整する公式と、処置と結果の間に未観測の交絡があっても中間の変数を経由して効果を求める**フロントドア基準**の公式である。どちらも d 分離と大域マルコフ性から完全に導く。
+
+## 記法と定義の確認 {#stat:sec-scm-notation}
+
+::: notation
+- DAG の用語（親 $\mathrm{pa}$、子孫 $\mathrm{de}$、$\mathrm{An}$、祖先的集合、トポロジカル順序）は \ref{stat:dag}, \ref{stat:dag-basic}、分解・条件付き独立性・d 分離・大域マルコフ性は \ref{stat:dag-factorization}, \ref{stat:dag-conditional-independence}, \ref{stat:d-separation}, \ref{stat:global-markov}、歩道から経路への切り詰めは \ref{stat:walk-to-path} のとおり。前のページと同じく $p(x_{A})$, $p(x_{A}\mid x_{B})$ と書く。
+- 経路 $(w_{0},\dots,w_{k})$ の**最初の辺が $w_{0}$ に向かう**とは $w_{1}\to w_{0}$ のことをいう。
+- DAG $G$ と $A\subseteq V$ について、$A$ の頂点に入る辺をすべて除いたグラフを $G_{\overline{A}}$ と書く。
+- 内生変数 $X_{v}$ は有限集合 $\mathcal{X}_{v}$ に値をとる。外生変数（雑音）$U_{v}$ は一般の可測空間 $(\mathcal{U}_{v},\mathcal{E}_{v})$ に値をとってよい。
+- 体系は $\ZFC$。**選択公理**：このページの議論の中では使わない。
+:::
+
+## 構造方程式モデルと介入 {#stat:sec-scm-model}
+
+::: definition 構造方程式モデル {#stat:scm keywords="structural causal model M = (G, (U_v), (f_v)): DAG G, mutually independent exogenous variables U_v, measurable structural functions f_v : X_pa(v) x U_v -> X_v, endogenous variables solving X_v = f_v(X_pa(v), U_v)" index="構造方程式モデル|こうぞうほうていしきもでる, 構造的因果モデル|こうぞうてきいんがもでる, 外生変数|がいせいへんすう, 内生変数|ないせいへんすう"}
+DAG $G=(V,E)$、独立な確率変数 $U_{v}$（$v\in V$、$\mathcal{U}_{v}$ 値）、可測関数 $f_{v}\colon\mathcal{X}_{\mathrm{pa}(v)}\times\mathcal{U}_{v}\to\mathcal{X}_{v}$ の組 $\mathcal{M}=(G,(U_{v}),(f_{v}))$ を**構造方程式モデル**という（$\mathcal{X}_{\mathrm{pa}(v)}$ には離散 σ-加法族を入れる）。すべての $\omega\in\Omega$ と $v\in V$ で
+$$
+X_{v}(\omega)=f_{v}\bigl(X_{\mathrm{pa}(v)}(\omega),U_{v}(\omega)\bigr)
+$$
+をみたす $X=X_{V}$ を $\mathcal{M}$ の**解**という。$U_{v}$ を外生変数、$X_{v}$ を内生変数という。
+:::
+
+::: intuition
+各変数は、直接の原因（親）の値と、その変数だけに働く独立な偶然の要素から、決まった仕組み $f_{v}$ で作られる。グラフの矢印は「どの変数がどの変数の仕組みに入るか」を表す。
+:::
+
+::: lemma 構造方程式モデルの解と分解 {#stat:scm-solution keywords="a structural causal model has a unique solution, defined recursively along a topological order; its law factorizes along G with kernels k_v(x_v | x_pa) = P(f_v(x_pa, U_v) = x_v)" index="構造方程式モデルの解|こうぞうほうていしきもでるのかい"}
+構造方程式モデル $\mathcal{M}$ について、
+1. 解 $X$ がただ一つ存在する（各 $\omega$ ごとに一意）。
+2. $k_{v}(x_{v}\mid x_{\mathrm{pa}(v)})\defeq P\bigl(f_{v}(x_{\mathrm{pa}(v)},U_{v})=x_{v}\bigr)$ は核で、すべての $x$ で $p(x)=\prod_{v\in V}k_{v}(x_{v}\mid x_{\mathrm{pa}(v)})$ である。とくに $X$ の分布は $G$ に沿って分解し、大域マルコフ性（\ref{stat:global-markov}）が成り立つ。
+:::
+
+::: proof
+**1.** トポロジカル順序 $v_{1},\dots,v_{n}$（\ref{stat:dag-basic.1}）をとる。$\mathrm{pa}(v_{i})\subseteq\{v_{1},\dots,v_{i-1}\}$ なので、$X_{v_{1}},X_{v_{2}},\dots$ を順に式で定められ、各 $X_{v_{i}}$ は $(U_{v_{1}},\dots,U_{v_{i}})$ の可測関数である。別の解 $X'$ があれば、$i$ についての帰納法で $X'_{v_{i}}=f_{v_{i}}(X'_{\mathrm{pa}(v_{i})},U_{v_{i}})=f_{v_{i}}(X_{\mathrm{pa}(v_{i})},U_{v_{i}})=X_{v_{i}}$ となる。
+
+**2.** $x_{\mathrm{pa}(v)}$ を固定すると $u\mapsto f_{v}(x_{\mathrm{pa}(v)},u)$ は可測なので、$B_{v}\defeq\{f_{v}(x_{\mathrm{pa}(v)},U_{v})=x_{v}\}\in\sigma(U_{v})$ である。$\{X=x\}=\bigcap_{v}B_{v}$ を示す。$X=x$ なら各 $v$ で $x_{v}=f_{v}(x_{\mathrm{pa}(v)},U_{v})$ なので左辺は右辺に含まれる。逆に $\bigcap_{v}B_{v}$ の上では、トポロジカル順序の帰納法で $X_{v_{i}}=f_{v_{i}}(X_{\mathrm{pa}(v_{i})},U_{v_{i}})=f_{v_{i}}(x_{\mathrm{pa}(v_{i})},U_{v_{i}})=x_{v_{i}}$ となる。$U_{v}$ たちは独立なので $P(\bigcap_{v}B_{v})=\prod_{v}P(B_{v})$ で、これが主張の積である。$\sum_{x_{v}}k_{v}(x_{v}\mid x_{\mathrm{pa}(v)})=1$ は、$B_{v}$ が $x_{v}$ について $\Omega$ の分割になることから従う。
+:::
+
+::: definition 介入（do 演算） {#stat:do-intervention keywords="intervention do(X_A = a) in a structural causal model: replace f_v by the constant a_v for v in A; the intervened model M_a has graph G with arrows into A removed (mutilated graph); interventional distribution p_a(x) = P(X^(a) = x), also written p(x | do(a)); X^(a) are potential outcomes" index="介入|かいにゅう, do 演算|どぅーえんざん, 介入分布|かいにゅうぶんぷ, 切断されたグラフ|せつだんされたぐらふ"}
+構造方程式モデル $\mathcal{M}$、$A\subseteq V$、$a\in\mathcal{X}_{A}$ について、$v\in A$ の $f_{v}$ を定数関数 $a_{v}$ に取り替えたモデルを $\mathcal{M}_{a}$ と書く。$\mathcal{M}_{a}$ はグラフ $G_{\overline{A}}$ の構造方程式モデルで（$v\in A$ の関数は親によらない）、その解を $X^{(a)}$、その分布を $p_{a}(x)\defeq P(X^{(a)}=x)$ と書き、**介入** $\mathrm{do}(X_{A}=a)$ のもとでの分布という。互いに素な $A,B$ について $(\mathcal{M}_{a})_{b}=\mathcal{M}_{(a,b)}$ であり、その分布を $p_{a,b}$ と書く。
+:::
+
+::: intuition
+介入とは、変数 $X_{A}$ をそれ自身の原因から切り離し、外から値 $a$ に固定することである。他の仕組みと雑音はそのままにして、その後の世界がどうなるかを計算する。$X_{Y}^{(a)}$ は「$X_{A}$ を $a$ にしたら $X_{Y}$ はどうなっていたか」を表し、潜在結果（\ref{stat:potential-outcomes}）の具体的な作り方になっている。
+:::
+
+::: proposition 介入の基本性質 {#stat:intervention-properties keywords="truncated factorization p_a(x) = 1{x_A = a} prod_{v not in A} k_v(x_v | x_pa(v)); consistency: X^(a) = X on the event {X_A = a}; variables that are not descendants of A are unchanged by do(X_A = a)" index="切断された分解|せつだんされたぶんかい, 介入の一致性|かいにゅうのいっちせい"}
+構造方程式モデル $\mathcal{M}$ と $A\subseteq V$, $a\in\mathcal{X}_{A}$ について、
+1. （切断された分解）$p_{a}(x)=\mathbf{1}_{\{x_{A}=a\}}\prod_{v\notin A}k_{v}(x_{v}\mid x_{\mathrm{pa}(v)})$（$k_{v}$ は \ref{stat:scm-solution.2} の核）。
+2. （一致性）事象 $\{X_{A}=a\}$ の上で $X^{(a)}=X$。
+3. （非子孫は変わらない）$N\defeq V\setminus(A\cup\mathrm{de}(A))$ について、すべての $\omega$ で $X_{N}^{(a)}=X_{N}$。とくに $p_{a}(x_{N})=p(x_{N})$。
+:::
+
+::: proof
+**1.** $\mathcal{M}_{a}$ に \ref{stat:scm-solution.2} を使う。$v\in A$ の核は $\mathbf{1}_{\{x_{v}=a_{v}\}}$、$v\notin A$ の核は $\mathcal{M}$ と同じである。
+
+**2.** $\{X_{A}=a\}$ の上で、トポロジカル順序の帰納法を使う。$v\in A$ なら $X_{v}^{(a)}=a_{v}=X_{v}$、$v\notin A$ なら $X_{v}^{(a)}=f_{v}(X^{(a)}_{\mathrm{pa}(v)},U_{v})=f_{v}(X_{\mathrm{pa}(v)},U_{v})=X_{v}$ である。
+
+**3.** $N$ は祖先的である：$v\in N$ の親 $u$ が $A$ に属すれば $v\in\mathrm{de}(A)$、$u\in\mathrm{de}(A)$ なら $v\in\mathrm{de}(A)$ となり、いずれも矛盾する。$N\cap A=\emptyset$ なので、$N$ の頂点の式は $\mathcal{M}$ と $\mathcal{M}_{a}$ で同じで、親も $N$ にある。トポロジカル順序の帰納法で $X_{v}^{(a)}=X_{v}$（$v\in N$）を得る。
+:::
+
+::: example
+$A=\{t\}$、$\mathcal{X}_{t}=\{0,1\}$ とし、$Y(s)\defeq X_{y}^{(s)}$（$s=0,1$）、$T\defeq X_{t}$、$Y\defeq X_{y}$ とおくと、\ref{stat:intervention-properties.2} から $\{T=s\}$ の上で $Y=Y(s)$、すなわち $Y=TY(1)+(1-T)Y(0)$ である。構造方程式モデルは、潜在結果の枠組みの一致性の仮定（\ref{stat:potential-outcomes}）をみたす潜在結果を自動的に与える。
+:::
+
+## 介入を表す頂点と経路の付け替え {#stat:sec-scm-tools}
+
+介入を条件付けに置き換えるため、介入の有無を表す頂点を加える。
+
+::: lemma 介入を表す頂点 {#stat:intervention-augmentation keywords="augmented DAG G+ with a root F_v -> v for each v in A; augmented structural model in which F_v in {0,1} switches between the original mechanism and the constant a_v; the joint law of (X+, F) factorizes along G+, and conditioning on F = 0 or F = 1 gives p and p_a" index="介入変数|かいにゅうへんすう, 介入を表す頂点|かいにゅうをあらわすちょうてん"}
+構造方程式モデル $\mathcal{M}$ と $A\subseteq V$, $a\in\mathcal{X}_{A}$ について、$G$ に新しい頂点 $F_{v}$（$v\in A$）と辺 $F_{v}\to v$ を加えたグラフを $G^{+}$ とする。$U$ と独立で、互いに独立に $\{0,1\}$ 上の一様分布に従う $F_{v}$ をとり、$v\in A$ について
+$$
+f^{+}_{v}(x_{\mathrm{pa}(v)},f_{v},u)\defeq\begin{cases}f_{v}(x_{\mathrm{pa}(v)},u)&(f_{v}=0)\\a_{v}&(f_{v}=1)\end{cases}
+$$
+とし、他の頂点の関数は $\mathcal{M}$ と同じとする（$F_{v}$ 自身は親をもたず、雑音 $F_{v}$ をそのまま値とする）。これは $G^{+}$ の構造方程式モデルで、その解を $(X^{+},F)$ とすると、$(X^{+},F)$ の分布は $G^{+}$ に沿って分解し、$\mathbf{0},\mathbf{1}$ をすべて $0$, すべて $1$ のベクトルとして、すべての $x$ で
+$$
+P(X^{+}=x\mid F=\mathbf{0})=p(x),\qquad P(X^{+}=x\mid F=\mathbf{1})=p_{a}(x)
+$$
+が成り立つ。
+:::
+
+::: proof
+$G^{+}$ は DAG である（新しい頂点には入る辺がない）。各雑音（$U_{v}$ と $F_{v}$）は独立なので \ref{stat:scm-solution} が使え、分解がわかる。事象 $\{F=\mathbf{0}\}$ の上では、$X^{+}$ は各 $\omega$ で $\mathcal{M}$ の式をみたすので、解の一意性（\ref{stat:scm-solution.1}）から $X^{+}=X$ である。同様に $\{F=\mathbf{1}\}$ の上で $X^{+}=X^{(a)}$ である。$X$ と $X^{(a)}$ は $U$ の関数で $F$ と独立なので、$P(X^{+}=x,F=\mathbf{0})=P(X=x)P(F=\mathbf{0})$ であり、$P(F=\mathbf{0})=2^{-\abs{A}}>0$ で割って第 1 式を得る。第 2 式も同様である。
+:::
+
+次の補題は、合流点がある集合の祖先であるために開いている経路を、その集合へ向かう経路に付け替えるものである。
+
+::: lemma 合流点からの付け替え {#stat:collider-rerouting keywords="rerouting lemma: if a path from a in T' to b starts with an arrow into a, avoids T' elsewhere, has non-colliders outside T and colliders in An(T union T'), then some a' in T' has a path to b starting with an arrow into a', avoiding T' elsewhere, active given T" index="合流点からの付け替え|ごうりゅうてんからのつけかえ"}
+DAG $G$ で、$T,T'\subseteq V$ は互いに素、$a\in T'$, $b\notin T\cup T'$ とする。$a$ から $b$ への経路 $\pi=(w_{0},\dots,w_{k})$ が次をみたすとする：最初の辺が $a$ に向かう；$w_{1},\dots,w_{k}$ は $T'$ に属さない；内部の非合流点の頂点は $T$ に属さない；合流点の頂点は $\mathrm{An}(T\cup T')$ に属する。このとき、ある $a'\in T'$ から $b$ への経路で、最初の辺が $a'$ に向かい、$a'$ 以外の頂点は $T'$ に属さず、$T$ のもとで活性なものがある。
+:::
+
+::: proof
+**Step 1（付け替える合流点）.** 【主張：$\pi$ が $T$ のもとで活性でないなら、合流点の位置 $p$ で $w_{p}\notin\mathrm{An}(T)$ となるもののうち最大のものがあり、$w_{p}$ から $T'$ への有向経路 $w_{p}=d_{0}\to d_{1}\to\dots\to d_{m}$（$m\ge1$, $d_{m}\in T'$）で、$d_{1},\dots,d_{m-1}\notin T'$、どの $d_{l}$ も $\mathrm{An}(T)$ に属さないものがある】 非合流点についての条件は $T$ のもとでの活性と同じなので、活性でなければ $\mathrm{An}(T)$ に属さない合流点があり、その位置の最大のものを $p$ とする。$w_{p}\in\mathrm{An}(T\cup T')=\mathrm{An}(T)\cup\mathrm{An}(T')$ なので $w_{p}\in\mathrm{An}(T')$ で、$w_{p}\notin T'$（$p\ge1$）だから $T'$ への長さ $m\ge1$ の有向歩道がある。長さ最小のものをとれば頂点は異なり、$d_{1},\dots,d_{m-1}\notin T'$ である。$d_{l}\in\mathrm{An}(T)$ なら $w_{p}\in\mathrm{An}(T)$ となるので、どの $d_{l}$ も $\mathrm{An}(T)$ に属さない。
+
+**Step 2（新しい歩道）.** 【主張：$a'\defeq d_{m}$ から始まる歩道 $\omega\defeq(d_{m},d_{m-1},\dots,d_{1},w_{p},w_{p+1},\dots,w_{k})$ は $T$ のもとで活性で、最初の辺が $a'$ に向かい、$a'$ は位置 $0$ にだけ現れ、他の頂点は $T'$ に属さない】 最初の辺は $d_{m-1}\to d_{m}$（$m=1$ なら $w_{p}\to d_{1}$）で $a'$ に向かう。$d_{1},\dots,d_{m-1}$ と $w_{p},\dots,w_{k}$ は $T'$ に属さない（仮定と Step 1）。内部の位置のうち、$d_{l}$（$1\le l<m$）と $w_{p}$ の位置は、一方の辺が自分から出ていく（$d_{l}\to d_{l+1}$, $w_{p}\to d_{1}$）ので非合流点で、頂点は $T$ に属さない（$\mathrm{An}(T)$ にすら属さない）。$w_{p+1},\dots,w_{k-1}$ の位置の別は $\pi$ と同じで、非合流点は仮定から $T$ に属さず、合流点は $p$ の最大性から $\mathrm{An}(T)$ に属する。
+
+**Step 3.** 【主張：結論の経路がある】 $\pi$ が $T$ のもとで活性なら $a'=a$, $\pi$ 自身でよい。そうでなければ Step 2 の $\omega$ に \ref{stat:walk-to-path.2} を使う（$a'\in T'$ と $b$ は $T$ に属さず、$a'\ne b$）。得られる経路の頂点は $\omega$ の頂点なので、$a'$ 以外は $T'$ に属さない。
+:::
+
+## バックドア基準 {#stat:sec-scm-backdoor}
+
+::: definition バックドア基準 {#stat:backdoor-criterion keywords="back-door criterion relative to (A, Y): Z contains no descendant of A, and Z blocks every path from a vertex a in A to a vertex in Y whose first edge points into a (back-door path)" index="バックドア基準|ばっくどあきじゅん, 裏口基準|うらぐちきじゅん, バックドア経路|ばっくどあけいろ"}
+DAG $G$ で、$A,Y\subseteq V$ は空でなく互いに素とし、$Z\subseteq V\setminus(A\cup Y)$ とする。$a\in A$ から $y\in Y$ への経路で最初の辺が $a$ に向かうものを、$(A,Y)$ の**バックドア経路**という。次の二つが成り立つとき、$Z$ は $(A,Y)$ について**バックドア基準**をみたすという。
+1. $Z$ の頂点はどれも $A$ の頂点の子孫でない（$Z\cap\mathrm{de}(A)=\emptyset$）。
+2. $(A,Y)$ のバックドア経路はすべて $Z$ で塞がれる（$Z$ のもとで活性でない）。
+:::
+
+::: intuition
+処置から結果への因果の道筋（処置から出ていく矢印をたどる道）以外に、処置に入ってくる矢印から始まる「裏口」の道があると、処置と結果の間に見かけの関連が生じる。処置の結果ではない変数の集合 $Z$ で、そうした裏口をすべて塞げるなら、$Z$ で調整すればよい。
+:::
+
+::: theorem バックドア調整公式 {#stat:backdoor-adjustment keywords="back-door adjustment (Pearl): if Z satisfies the back-door criterion relative to (A, Y) and p(a, z) > 0 whenever p(z) > 0, then p_a(y) = sum_z p(y | a, z) p(z); proof via intervention indicators, the rerouting lemma and the global Markov property" index="バックドア調整公式|ばっくどあちょうせいこうしき, バックドア調整|ばっくどあちょうせい, 共変量調整|きょうへんりょうちょうせい" refname="バックドア調整公式"}
+構造方程式モデル $\mathcal{M}$ で、$Z$ が $(A,Y)$ についてバックドア基準をみたし、$a\in\mathcal{X}_{A}$ は $p(z)>0$ となるすべての $z$ で $p(a,z)>0$ をみたすとする。このとき、すべての $y\in\mathcal{X}_{Y}$ で
+$$
+p_{a}(y)=\sum_{z:\,p(z)>0}p(y\mid a,z)\,p(z)
+$$
+が成り立つ。$Z=\emptyset$ なら $p_{a}(y)=p(y\mid a)$ である。
+:::
+
+::: intuition
+バックドア基準をみたす変数で層に分けると、各層の中では処置を受けた人の結果の分布が、処置を介入で与えた場合の分布に等しくなる。それを層の大きさで平均すれば介入の効果が得られる。これは \ref{stat:adjustment-formula} と同じ形で、どの変数で調整すればよいかをグラフが教えてくれる。
+:::
+
+::: proof
+**Step 1（介入を表す頂点）.** 【主張：\ref{stat:intervention-augmentation} の $(X^{+},F)$ について、$p(a,z)>0$ なら $P(X^{+}_{Y}=y\mid X^{+}_{A}=a,X^{+}_{Z}=z,F=\mathbf{0})=p(y\mid a,z)$、$p(z)>0$ なら $P(X^{+}_{Y}=y\mid X^{+}_{A}=a,X^{+}_{Z}=z,F=\mathbf{1})=p_{a}(y\mid z)$】 第 1 式は \ref{stat:intervention-augmentation} の第 1 式から明らかである。第 2 式：\ref{stat:intervention-properties.3} から $Z$ は $A$ の子孫でないので $p_{a}(z)=p(z)>0$ であり、$X^{(a)}_{A}=a$ がつねに成り立つから $p_{a}(a,z)=p_{a}(z)$, $p_{a}(y,a,z)=p_{a}(y,z)$ である。\ref{stat:intervention-augmentation} の第 2 式から、左辺は $p_{a}(y,a,z)/p_{a}(a,z)=p_{a}(y\mid z)$ となる。
+
+**Step 2（d 分離）.** 【主張：$G^{+}$ で $\{F_{v}:v\in A\}$ と $Y$ は $A\cup Z$ で d 分離される】 $A\cup Z$ のもとで活性な経路 $\pi$ が、ある $F_{v_{0}}$ から $y\in Y$ へあるとする。$F_{v}$ は隣接点を一つしかもたないので経路の内部には現れず、$\pi=(F_{v_{0}},v_{0},\dots,y)$ で残りは $G$ の中にある。$v_{0}\in A$ は内部の頂点なので、$\pi$ 上の $A$ の頂点のうち最後のもの $a^{*}$ も内部の頂点で（$y\notin A$）、$A\cup Z$ に属するから合流点である。よって $a^{*}$ から $y$ への部分経路 $\pi^{*}$ は最初の辺が $a^{*}$ に向かい、$a^{*}$ 以外に $A$ の頂点を含まず、内部の非合流点は $Z$ に属さず、合流点は $\mathrm{An}(A\cup Z)$ に属する（$V$ の頂点の祖先は $G$ と $G^{+}$ で同じである：$F_{v}$ を通る有向歩道は $F_{v}$ から始まるものしかない）。\ref{stat:collider-rerouting}（$T=Z$, $T'=A$）から、$Z$ のもとで活性な $(A,Y)$ のバックドア経路がある。これはバックドア基準の 2 に反する。
+
+**Step 3（条件の付け替え）.** 【主張：$p(z)>0$ なら $p_{a}(y\mid z)=p(y\mid a,z)$】 \ref{stat:intervention-augmentation} から $(X^{+},F)$ の分布は $G^{+}$ に沿って分解するので、Step 2 と大域マルコフ性（\ref{stat:global-markov}）から $F\perp\!\!\!\perp X^{+}_{Y}\mid X^{+}_{A\cup Z}$ である。$q(f)\defeq P(F=f,X^{+}_{A}=a,X^{+}_{Z}=z)$ が $f=\mathbf{0}$ と $f=\mathbf{1}$ で正（$2^{-\abs{A}}p(a,z)$ と $2^{-\abs{A}}p_{a}(z)$）なので、条件付き独立性の式をそれぞれ $q(f)P(X^{+}_{A}=a,X^{+}_{Z}=z)$ で割ると、$f=\mathbf{0},\mathbf{1}$ のどちらでも $P(X^{+}_{Y}=y\mid X^{+}_{A}=a,X^{+}_{Z}=z,F=f)=P(X^{+}_{Y}=y\mid X^{+}_{A}=a,X^{+}_{Z}=z)$ となる。Step 1 と合わせて主張を得る。
+
+**Step 4（まとめ）.** 【主張：公式が成り立つ】 $p_{a}(z)=p(z)$（Step 1）と Step 3 から、
+$$
+p_{a}(y)=\sum_{z:\,p_{a}(z)>0}p_{a}(z)\,p_{a}(y\mid z)=\sum_{z:\,p(z)>0}p(z)\,p(y\mid a,z)
+$$
+である。$Z=\emptyset$ のときは和が一項だけで、$p_{a}(y)=p(y\mid a)$ となる。
+
+::: hypcheck
+- **バックドア基準の 1（$Z$ は子孫でない）**：Step 1 で $p_{a}(z)=p(z)$ とするのに使った。外すと偽：$a\to z\to y$ で $Z=\{z\}$ とすると、バックドア経路はないので 2 はみたされるが、公式の右辺は $\sum_{z}p(y\mid a,z)p(z)$ で、$p_{a}(y)=\sum_{z}p(y\mid z)p(z\mid a)$ と一般に異なる。
+- **バックドア基準の 2（裏口を塞ぐ）**：Step 2 で使った。外すと偽：$a\leftarrow u\to y$（$u$ は観測しない共通の原因）で $Z=\emptyset$ とすると、$p(y\mid a)\ne p_{a}(y)=p(y)$ となる例が作れる。なお証明が実際に使ったのは、$a'$ 以外に $A$ の頂点を含まないバックドア経路が塞がれることだけである。
+- **前提「$p(a,z)>0$」**：Step 3 で条件付き確率を定めるのに使った（正値性。\ref{stat:positivity-violation} と同じ役割）。
+- **構造方程式モデル（独立な雑音）**：Step 2・Step 3 で、拡張したモデルが $G^{+}$ に沿って分解することに使った。雑音が独立でないと（未観測の共通原因があると）、それをグラフに頂点として描き込まない限り、大域マルコフ性が使えない。
+:::
+:::
+
+::: example
+$z\to a\to y$, $z\to y$ では $Z=\{z\}$ がバックドア基準をみたし、$p_{a}(y)=\sum_{z}p(y\mid a,z)p(z)$ である。$u$ を観測しない変数として $u\to z\to a$, $u\to y$, $a\to y$ の場合も、バックドア経路 $a\leftarrow z\leftarrow u\to y$ は非合流点 $z$ で塞がれるので、$Z=\{z\}$ で調整すればよい。公式には $u$ が現れないので、$u$ を観測していなくても計算できる。
+:::
+
+## フロントドア基準 {#stat:sec-scm-frontdoor}
+
+処置と結果の両方に影響する変数が観測できず、バックドア経路を塞げない場合でも、処置の効果がすべて観測できる中間の変数を通って伝わるなら、効果を求められる。
+
+::: definition フロントドア基準 {#stat:frontdoor-criterion keywords="front-door criterion: M intercepts every directed path from A to Y, every back-door path from A to M is blocked by the empty set, and every back-door path from M to Y is blocked by A" index="フロントドア基準|ふろんとどあきじゅん, 表口基準|おもてぐちきじゅん"}
+DAG $G$ で、$A,M,Y\subseteq V$ は空でなく互いに素とする。次の三つが成り立つとき、$M$ は $(A,Y)$ について**フロントドア基準**をみたすという。
+1. $A$ の頂点から $Y$ の頂点への有向経路は、すべて $M$ の頂点を通る。
+2. $(A,M)$ のバックドア経路（$a\in A$ から $m\in M$ への、最初の辺が $a$ に向かう経路）はすべて $\emptyset$ で塞がれる（合流点を含む）。
+3. $(M,Y)$ のバックドア経路はすべて $A$ で塞がれる。
+:::
+
+::: intuition
+処置の影響はすべて中間の変数を通って結果に届き（1）、処置と中間の変数の間には裏口がなく（2）、中間の変数と結果の間の裏口は処置で塞げる（3）。このとき、処置から中間の変数への効果と、中間の変数から結果への効果を別々に求めて、つなぎ合わせればよい。
+:::
+
+::: theorem フロントドア調整公式 {#stat:frontdoor-adjustment keywords="front-door adjustment (Pearl 1995): if M satisfies the front-door criterion relative to (A, Y) and p(a', m) > 0 for all a', m, then p_a(y) = sum_m p(m | a) sum_{a'} p(y | a', m) p(a')" index="フロントドア調整公式|ふろんとどあちょうせいこうしき" refname="フロントドア調整公式"}
+構造方程式モデル $\mathcal{M}$ で、$M$ が $(A,Y)$ についてフロントドア基準をみたし、すべての $a'\in\mathcal{X}_{A}$, $m\in\mathcal{X}_{M}$ で $p(a',m)>0$ とする。このとき、すべての $a\in\mathcal{X}_{A}$, $y\in\mathcal{X}_{Y}$ で
+$$
+p_{a}(y)=\sum_{m\in\mathcal{X}_{M}}p(m\mid a)\sum_{a'\in\mathcal{X}_{A}}p(y\mid a',m)\,p(a')
+$$
+が成り立つ。
+:::
+
+::: intuition
+処置を $a$ にしたときの中間の変数の分布は、単に処置が $a$ の人の中間の変数の分布である。中間の変数を $m$ にしたときの結果の分布は、処置で調整して求められる。この二つを掛けて中間の変数について足し合わせれば、処置の効果になる。
+:::
+
+::: proof
+**Step 1（処置から中間の変数へ）.** 【主張：$p_{a}(m)=p(m\mid a)$】 $\emptyset$ は $(A,M)$ についてバックドア基準をみたす：1 は自明、2 はフロントドア基準の 2 そのものである（$\emptyset$ のもとで活性な経路とは合流点のない経路のこと）。$p(a)>0$ なので、\ref{stat:backdoor-adjustment}（$Y$ を $M$、$Z=\emptyset$ として）から主張を得る。
+
+**Step 2（介入した世界での条件付けと介入）.** 【主張：$p_{a}(y\mid m)=p_{a,m}(y)$】 モデル $\mathcal{M}_{a}$（グラフ $G_{\overline{A}}$）で、$Z\defeq A$ が $(M,Y)$ についてバックドア基準をみたすことを示す。1：$A$ の頂点は $G_{\overline{A}}$ で親をもたないので、$M$ の頂点の子孫でない。2：$G_{\overline{A}}$ の $(M,Y)$ のバックドア経路 $\pi$ が $A$ のもとで活性だとする。$\pi$ は $G$ の経路でもあり、辺の向きも同じなので合流点・非合流点の別も同じで、$G_{\overline{A}}$ での祖先は $G$ での祖先でもあるから、$\pi$ は $G$ でも $A$ のもとで活性になり、フロントドア基準の 3 に反する。$\mathcal{M}_{a}$ では $X_{A}^{(a)}=a$ がつねに成り立ち、Step 1 から $p_{a}(m,a)=p_{a}(m)=p(m\mid a)>0$ なので正値性の条件もみたす。\ref{stat:backdoor-adjustment} を $\mathcal{M}_{a}$ に使うと、$p_{a,m}(y)=\sum_{a'}p_{a}(y\mid m,a')p_{a}(a')=p_{a}(y\mid m,a)=p_{a}(y\mid m)$ となる（$p_{a}(a')$ は $a'=a$ のときだけ $1$ で他は $0$）。
+
+**Step 3（中間の変数を固定すれば処置は効かない）.** 【主張：$p_{a,m}(y)=p_{m}(y)$】 モデル $\mathcal{M}_{m}$（グラフ $G_{\overline{M}}$）で、$Y$ の頂点は $A$ の頂点の子孫でない：$G_{\overline{M}}$ の有向経路 $a\to\dots\to y$ は $G$ の有向経路なので、フロントドア基準の 1 から $M$ の頂点を通るが、$G_{\overline{M}}$ では $M$ の頂点に入る辺がないので、有向経路の始点以外に $M$ の頂点は現れず、始点 $a\notin M$ に矛盾する。よって \ref{stat:intervention-properties.3} を $\mathcal{M}_{m}$ と介入 $\mathrm{do}(X_{A}=a)$ に使うと $X_{Y}^{(m,a)}=X_{Y}^{(m)}$ であり、主張を得る（$\mathcal{M}_{(m,a)}=\mathcal{M}_{(a,m)}$）。
+
+**Step 4（中間の変数から結果へ）.** 【主張：$p_{m}(y)=\sum_{a'}p(y\mid a',m)p(a')$】 $\mathcal{M}$ で $Z\defeq A$ が $(M,Y)$ についてバックドア基準をみたす。2 はフロントドア基準の 3 である。1：ある $a'\in A$ がある $m\in M$ の子孫なら、$m$ から $A$ への長さ最小の有向経路 $m\to\dots\to a''$ を逆にたどった経路は、$(A,M)$ のバックドア経路で合流点を含まないので、フロントドア基準の 2 に反する。$p(a',m)>0$ なので \ref{stat:backdoor-adjustment} から主張を得る（$p(a')=0$ の項は和に寄与しない）。
+
+**Step 5（まとめ）.** 【主張：公式が成り立つ】 Step 1〜Step 4 から
+$$
+p_{a}(y)=\sum_{m:\,p_{a}(m)>0}p_{a}(m)\,p_{a}(y\mid m)=\sum_{m}p(m\mid a)\,p_{m}(y)=\sum_{m}p(m\mid a)\sum_{a'}p(y\mid a',m)p(a')
+$$
+である（仮定から $p(m\mid a)>0$ がすべての $m$ で成り立つ）。
+
+::: hypcheck
+- **フロントドア基準の 1**：Step 3 で使った。外すと偽：$a\to y$ の直接の辺があれば、$m$ を固定しても $a$ は $y$ に影響し、$p_{a,m}(y)\ne p_{m}(y)$ となりうる。
+- **フロントドア基準の 2**：Step 1 と Step 4 の 1 で使った。$a$ と $m$ に共通の未観測の原因があると、$p_{a}(m)\ne p(m\mid a)$ となりうる。
+- **フロントドア基準の 3**：Step 2 と Step 4 の 2 で使った。$m$ と $y$ に共通の未観測の原因があると、$a$ で調整しても裏口が残る。
+- **前提「$p(a',m)>0$」**：Step 2・Step 4 の正値性と Step 5 で使った。
+:::
+:::
+
+::: example 喫煙・タール・肺がん {#stat:frontdoor-smoking-example keywords="front-door example: smoking A -> tar M -> cancer Y with an unobserved confounder U -> A, U -> Y; numerical check that the front-door formula recovers p(y | do(a)) while p(y | a) does not" index="フロントドア基準の例|ふろんとどあきじゅんのれい"}
+説明のための仮想の例として、喫煙 $a$、肺のタール $m$、肺がん $y$ と、観測できない遺伝的素因 $u$ を考え、DAG を $u\to a\to m\to y$, $u\to y$ とする（数値は説明のための架空のもの）。$\{a\}$ から $\{y\}$ への有向経路は $a\to m\to y$ だけで $m$ を通る。$(\{a\},\{m\})$ のバックドア経路は $a\leftarrow u\to y\leftarrow m$ だけで合流点 $y$ を含む。$(\{m\},\{y\})$ のバックドア経路は $m\leftarrow a\leftarrow u\to y$ だけで非合流点 $a$ で塞がれる。よって $M=\{m\}$ はフロントドア基準をみたす。すべて $\{0,1\}$ 値で、$P(u=1)=\frac12$、$P(a=1\mid u)=0.2,0.8$（$u=0,1$）、$P(m=1\mid a)=0.1,0.9$（$a=0,1$）、$P(y=1\mid m,u)$ を $(m,u)=(0,0),(0,1),(1,0),(1,1)$ の順に $0.1,0.3,0.4,0.6$ とする。切断された分解（\ref{stat:intervention-properties.1}）で直接計算すると $p_{a=0}(y=1)=0.23$, $p_{a=1}(y=1)=0.47$ で、フロントドア公式で観測分布 $p(a,m,y)$ だけから計算した値もこれと完全に一致した（有理数の厳密計算を python で行った、2026-12-25）。一方、単純な条件付き確率は $p(y=1\mid a=0)=0.17$, $p(y=1\mid a=1)=0.53$ で、効果（$0.24$）を $0.36$ と過大に見せる。
+:::
+
+## 問題 {#stat:sec-scm-problems}
+
+::: problem {#stat:prob-scm-truncated}
+DAG $z\to a\to y$, $z\to y$ の構造方程式モデルで、切断された分解（\ref{stat:intervention-properties.1}）だけから $p_{a}(y)=\sum_{z}p(y\mid a,z)p(z)$ を直接導け（$p(a,z)>0$ を仮定する）。
+:::
+
+::: solution
+$p_{a}(z,a',y)=\mathbf{1}_{\{a'=a\}}k_{z}(z)k_{y}(y\mid a,z)$ なので $p_{a}(y)=\sum_{z}k_{z}(z)k_{y}(y\mid a,z)$ である。一方、観測分布は $p(z,a,y)=k_{z}(z)k_{a}(a\mid z)k_{y}(y\mid a,z)$ で、\ref{stat:ancestral-marginal} から $p(z)=k_{z}(z)$、$p(z,a)=k_{z}(z)k_{a}(a\mid z)$ である。よって $p(a,z)>0$ のとき $p(y\mid a,z)=k_{y}(y\mid a,z)$ となり、代入して主張を得る。
+:::
+
+::: problem {#stat:prob-scm-backdoor-choice}
+DAG $z_{1}\to a$, $z_{1}\to z_{2}$, $z_{3}\to z_{2}$, $z_{3}\to y$, $a\to y$ で、$(\{a\},\{y\})$ について (1) $\emptyset$、(2) $\{z_{2}\}$、(3) $\{z_{1},z_{2}\}$ はバックドア基準をみたすか。
+:::
+
+::: solution
+バックドア経路は $a\leftarrow z_{1}\to z_{2}\leftarrow z_{3}\to y$ だけである（$a$ の親は $z_{1}$ だけで、$z_{1}$ から $y$ へ $a$ を通らずに行くには $z_{2}$, $z_{3}$ を通るしかない）。どの集合も $a$ の子孫（$y$ だけ）を含まないので、1 はみたされる。(1) 合流点 $z_{2}\notin\mathrm{An}(\emptyset)$ なので塞がれ、みたす。(2) 合流点 $z_{2}$ が条件に入り、非合流点 $z_{1}$, $z_{3}$ は条件にないので活性になり、みたさない。(3) 非合流点 $z_{1}$ が条件に入るので塞がれ、みたす。(2) は、合流点で条件を付けると裏口が開く例である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** バックドア調整公式とフロントドア調整公式は、グラフの一部の変数（例の $u$）を観測していなくても成り立つ。公式に現れるのは $A$, $Z$, $M$, $Y$ の観測分布だけだからである。また、構造方程式の関数 $f_{v}$ の形（線形性など）は一切使っていない。内生変数が有限集合に値をとるという仮定は、条件付き確率を初等的に扱うためのものである。
+
+**変形と一般化.** バックドア基準の結論は、潜在結果の言葉では「$Z$ について条件付き交換可能性が成り立つ」ことに対応し、\ref{stat:adjustment-formula} の仮定をグラフで確かめる手段になる。バックドア基準とフロントドア基準を含む一般の識別の問題には、パールの do 計算（介入の計算規則）がある。ここでは扱わない。因果ダイアグラムによる識別の枠組みは Pearl（"Causal diagrams for empirical research", Biometrika 82 巻 4 号、1995 年、669 頁から（討論と応答を含めて 710 頁まで）。書誌と抄録の要旨を 2026-12-25 に確認）で導入され、体系的な解説は Pearl『Causality: Models, Reasoning, and Inference』（Cambridge University Press、初版 2000 年、第 2 版 2009 年。書誌を 2026-12-25 に確認）にある。
+
+**高い視点から.** 介入は、グラフの上では「矢印を切る」手術であり、確率の上では「核を一つ取り替える」操作である。観測データからの識別とは、この手術後の分布を、手術前の分布の演算（条件付け・周辺化）だけで書き表すことにほかならない。介入を表す頂点 $F$ を加える工夫は、手術の有無そのものを一つの変数とみなし、「介入」を「その変数での条件付け」に変える翻訳であり、それによって d 分離という純粋にグラフの道具が因果の問いに使えるようになる。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \ref[演習]{stat:sec-scm-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

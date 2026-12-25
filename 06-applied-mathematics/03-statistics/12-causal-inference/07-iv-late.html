@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>操作変数と局所平均処置効果 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/12-causal-inference/07-iv-late.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 操作変数と局所平均処置効果 {#stat:page-iv-late keywords="instrumental variables in the potential outcomes framework: binary instrument Z, potential treatments D(0), D(1), exclusion restriction, independence, relevance, monotonicity (no defiers); compliance types (compliers, always-takers, never-takers, defiers); Imbens-Angrist theorem: the Wald estimand equals the local average treatment effect (LATE) for compliers; counterexample without monotonicity; strong consistency of the Wald estimator; sharp regression discontinuity design identifies the effect at the cutoff under continuity; difference-in-differences identifies the ATT under parallel trends; recent developments: double/debiased machine learning (Chernozhukov et al. 2018), causal forests (Wager-Athey 2018), 2021 Nobel prize (Card, Angrist, Imbens)"}
+
+これまでのページでは、処置と結果の両方に影響する変数（交絡因子）をすべて観測しているか（\ref{stat:adjustment-formula}, \ref{stat:backdoor-adjustment}）、効果を伝える中間の変数があること（\ref{stat:frontdoor-adjustment}）を仮定した。このページでは、未観測の交絡があっても、処置の受けやすさだけを無作為に動かす変数（**操作変数**）があれば、ある部分集団での平均の効果が求まることを示す。中心はインベンスとアングリストの定理で、処置を勧められると受け、勧められないと受けない人たち（**遵守者**）の平均処置効果（**局所平均処置効果**、LATE）が、単純な比（ワルド推定量）の極限になる。続いて、自然実験のもう二つの代表的な方法である回帰不連続デザインと差の差法を、識別の命題として紹介し、最後に最近の発展を出典とともにまとめる。
+
+## 記法と定義の確認 {#stat:sec-iv-notation}
+
+::: notation
+- 潜在結果と一致性の仮定、平均処置効果は \ref{stat:potential-outcomes}, \ref{stat:average-treatment-effect} のとおり。初等的な条件付き期待値 $E[V\mid B]=E[V\mathbf{1}_{B}]/P(B)$（$P(B)>0$）を使う。
+- 独立な確率変数の関数の独立性と積の期待値は \ref{prb:independence-criteria.2}, \ref{prb:independence-criteria.3}、大数の強法則は \ref{prb:strong-law}、条件付き期待値の性質は \ref{prb:conditional-properties} のとおり。
+- 体系は $\ZFC$。**選択公理**：このページの議論の中では使わない。
+:::
+
+## 操作変数の枠組み {#stat:sec-iv-framework}
+
+::: definition 操作変数の仮定と遵守の型 {#stat:iv-assumptions keywords="binary instrument Z, potential treatments D(z), potential outcomes Y(d, z); exclusion restriction Y(d, 0) = Y(d, 1); independence of Z and all potential variables; relevance; monotonicity D(1) >= D(0); compliance types: complier, always-taker, never-taker, defier" index="操作変数|そうさへんすう, 除外制約|じょがいせいやく, 単調性（操作変数）|たんちょうせい, 遵守者|じゅんしゅしゃ, 常時受容者|じょうじじゅようしゃ, 非受容者|ひじゅようしゃ, 反抗者|はんこうしゃ"}
+$Z\in\{0,1\}$ を**操作変数**、$D(z)\in\{0,1\}$（$z=0,1$）を操作変数が $z$ のときの潜在的な処置、$Y(d,z)$（$d,z\in\{0,1\}$）を実数値の潜在結果とする。観測されるのは
+$$
+D\defeq ZD(1)+(1-Z)D(0),\qquad Y\defeq Y(D,Z)
+$$
+である。次の仮定を考える。
+1. （除外制約）$Y(d,0)=Y(d,1)$（$d=0,1$）。この値を $Y(d)$ と書く。
+2. （独立性）$Z$ は $(Y(0,0),Y(0,1),Y(1,0),Y(1,1),D(0),D(1))$ と独立で、$0<P(Z=1)<1$。
+3. （単調性）$D(1)\ge D(0)$ a.s.
+4. （関連性）$E[D\mid Z=1]\ne E[D\mid Z=0]$。
+
+個体を $(D(0),D(1))$ で分類し、$(0,1)$ を**遵守者**、$(1,1)$ を**常時受容者**、$(0,0)$ を**非受容者**、$(1,0)$ を**反抗者**という。遵守者の事象を $C\defeq\{D(0)=0,D(1)=1\}$ と書く。
+:::
+
+::: intuition
+操作変数は、例えば「くじで決まった処置の勧め」である。勧めは処置を受けるかどうかには影響するが、結果には処置を通してしか影響せず（除外制約）、勧めはくじなので各人の性質と無関係である（独立性）。勧められて逆に処置をやめる天邪鬼（反抗者）はいないとする（単調性）。
+:::
+
+::: theorem インベンス–アングリストの定理（LATE） {#stat:late-theorem keywords="Imbens-Angrist (1994): under exclusion, independence, monotonicity and relevance, E[D | Z=1] - E[D | Z=0] = P(complier) and the Wald estimand (E[Y | Z=1] - E[Y | Z=0])/(E[D | Z=1] - E[D | Z=0]) equals E[Y(1) - Y(0) | complier], the local average treatment effect" index="局所平均処置効果|きょくしょへいきんしょちこうか, LATE|れいと, ワルド推定量|わるどすいていりょう, インベンス–アングリストの定理|いんべんすあんぐりすとのていり, 遵守者平均因果効果|じゅんしゅしゃへいきんいんがこうか" refname="インベンス–アングリストの LATE 定理"}
+\ref{stat:iv-assumptions} の 1〜4 を仮定し、$Y(0),Y(1)$ は可積分とする。このとき
+1. $E[D\mid Z=1]-E[D\mid Z=0]=P(C)>0$。
+2. $E[Y\mid Z=1]-E[Y\mid Z=0]=E[(Y(1)-Y(0))\mathbf{1}_{C}]$。
+3. したがって
+$$
+\frac{E[Y\mid Z=1]-E[Y\mid Z=0]}{E[D\mid Z=1]-E[D\mid Z=0]}=E[Y(1)-Y(0)\mid C].
+$$
+:::
+
+::: intuition
+勧めの有無による結果の平均の差を、勧めの有無による処置を受けた割合の差で割ると、勧めに従って処置を変える人たち（遵守者）だけの平均の効果になる。勧めに関係なく処置を受ける人や受けない人については、勧めが何も変えないので、データは彼らの効果について何も語らない。
+:::
+
+::: proof
+**Step 1（観測値を潜在変数で書く）.** 【主張：$z\in\{0,1\}$ について、事象 $\{Z=z\}$ の上で $D=D(z)$、$Y=Y^{z}\defeq D(z)Y(1)+(1-D(z))Y(0)$】 $\{Z=z\}$ の上で $D=D(z)$ は定義から従う。除外制約から $Y=Y(D,Z)=Y(D)$ で、$D\in\{0,1\}$ なので $Y(D)=DY(1)+(1-D)Y(0)$ であり、$D=D(z)$ を代入すればよい。
+
+**Step 2（群ごとの平均）.** 【主張：$E[Y\mid Z=z]=E[Y^{z}]$、$E[D\mid Z=z]=E[D(z)]$】 $Y^{z}$ と $D(z)$ は潜在変数の組の関数なので、独立性から $\mathbf{1}_{\{Z=z\}}$ と独立である（\ref{prb:independence-criteria.2}）。Step 1 と \ref{prb:independence-criteria.3} から $E[Y\mathbf{1}_{\{Z=z\}}]=E[Y^{z}\mathbf{1}_{\{Z=z\}}]=E[Y^{z}]P(Z=z)$ であり、$P(Z=z)>0$ で割ると第 1 式を得る（$Y^{z}$ は $\abs{Y^{z}}\le\abs{Y(0)}+\abs{Y(1)}$ から可積分）。第 2 式も同様である。
+
+**Step 3（差の計算）.** 【主張：1 と 2】 Step 2 から $E[D\mid Z=1]-E[D\mid Z=0]=E[D(1)-D(0)]$、
+$$
+E[Y\mid Z=1]-E[Y\mid Z=0]=E[Y^{1}-Y^{0}]=E\bigl[(D(1)-D(0))(Y(1)-Y(0))\bigr]
+$$
+である。単調性から $D(1)-D(0)\in\{0,1\}$ で、それが $1$ となるのはちょうど $C$ の上なので、a.s. で $D(1)-D(0)=\mathbf{1}_{C}$ である。代入して 1 の等式と 2 を得る。関連性から $P(C)\ne0$ なので $P(C)>0$ である。
+
+**Step 4.** 【主張：3】 2 を 1 で割ると、右辺は $E[(Y(1)-Y(0))\mathbf{1}_{C}]/P(C)=E[Y(1)-Y(0)\mid C]$ である。
+
+::: hypcheck
+- **除外制約**：Step 1 で $Y$ を $Y(D)$ と書くのに使った。勧めそのものが結果に影響すると（例えば勧められたことで生活習慣を変える）、分子に処置以外の効果が混ざる。
+- **独立性**：Step 2 で使った。
+- **単調性**：Step 3 で $D(1)-D(0)=\mathbf{1}_{C}$ とするのに使った。外すと偽：遵守者の割合 $0.3$、反抗者の割合 $0.2$ で、遵守者の効果が一律 $1$、反抗者の効果が一律 $3$ なら、分子は $0.3\cdot1-0.2\cdot3=-0.3$、分母は $0.3-0.2=0.1$ で比は $-3$ になり、全員の効果が正なのに負の値になる。
+- **関連性**：Step 4 で割るのに使った。
+- **使わなかった前提**：処置と潜在結果の間の独立性（交絡がないこと）はまったく仮定していない。処置 $D$ は潜在結果と自由に関連してよい。
+:::
+:::
+
+::: example
+勧め（$Z$）が無作為で、勧められた群では $60\%$ が、勧められなかった群では $20\%$ が処置を受け、結果の平均がそれぞれ $5.0$ と $4.2$ だったとする。単調性などの仮定のもとで、遵守者の割合は $0.4$、遵守者の平均処置効果は $\frac{5.0-4.2}{0.4}=2.0$ である。勧めの効果そのもの（ITT）の $0.8$ は、処置を受けた割合の差で薄められた値である。
+:::
+
+::: proposition ワルド推定量の強一致性 {#stat:wald-iv-consistency keywords="sample Wald estimator (Y-bar_1 - Y-bar_0)/(D-bar_1 - D-bar_0) based on i.i.d. observations (Z_i, D_i, Y_i) is strongly consistent for the LATE under the Imbens-Angrist assumptions" index="ワルド推定量の一致性|わるどすいていりょうのいっちせい"}
+\ref{stat:late-theorem} の仮定のもとで、$(Z_{i},D_{i},Y_{i})$（$i\ge1$）を $(Z,D,Y)$ と同分布の独立な列とする。$n_{z}\defeq\#\{i\le n:Z_{i}=z\}$、$\bar Y_{z}\defeq\frac1{n_{z}}\sum_{i\le n:Z_{i}=z}Y_{i}$、$\bar D_{z}$ も同様とし（$n_{z}=0$ や分母が $0$ のときは $0$ と定める）、$\hat\beta_{n}\defeq\frac{\bar Y_{1}-\bar Y_{0}}{\bar D_{1}-\bar D_{0}}$ とおく。このとき $\hat\beta_{n}\to E[Y(1)-Y(0)\mid C]$（a.s.）である。
+:::
+
+::: proof
+大数の強法則（\ref{prb:strong-law}）を $\mathbf{1}_{\{Z_{i}=z\}}$, $Y_{i}\mathbf{1}_{\{Z_{i}=z\}}$, $D_{i}\mathbf{1}_{\{Z_{i}=z\}}$（いずれも可積分な独立同分布の列）に使うと、a.s. で $n_{z}/n\to P(Z=z)>0$、$\frac1n\sum_{i:Z_{i}=z}Y_{i}\to E[Y\mathbf{1}_{\{Z=z\}}]$ などとなる。よって十分大きい $n$ で $n_{z}>0$ であり、比をとって $\bar Y_{z}\to E[Y\mid Z=z]$、$\bar D_{z}\to E[D\mid Z=z]$（a.s.）である。$\hat\beta_{n}$ は分母の極限 $P(C)>0$（\ref{stat:late-theorem.1}）の近くで連続な関数で表されるので、極限は \ref{stat:late-theorem.3} の左辺、すなわち $E[Y(1)-Y(0)\mid C]$ である。
+:::
+
+## 回帰不連続デザイン {#stat:sec-iv-rdd}
+
+奨学金がある点数以上の人だけに与えられるように、処置が連続な変数（**割り当て変数**）がしきい値を超えるかどうかで決まる場合を考える。このデザインはシスルスウェイトとキャンベル（Journal of Educational Psychology 51 巻、1960 年、309–317 頁。書誌と要旨を 2026-12-25 に確認）が、表彰の効果の分析に用いたのに始まるとされる。
+
+::: proposition 鋭い回帰不連続デザインでの識別 {#stat:sharp-rdd keywords="sharp regression discontinuity: T = 1{X >= c}; if m_t(x) with E[Y(t) | X] = m_t(X) are continuous at c and X has a positive density near c, then the regression function E[Y | X = x] has one-sided limits whose difference equals m_1(c) - m_0(c), the average effect at the cutoff" index="回帰不連続デザイン|かいきふれんぞくでざいん, 割り当て変数|わりあてへんすう"}
+$X$ を実数値の確率変数、$c\in\R$、$T\defeq\mathbf{1}_{\{X\ge c\}}$ とし、一致性の仮定 $Y=TY(1)+(1-T)Y(0)$ と $Y(0),Y(1)\in L^{1}$ をおく。可測関数 $m_{t}\colon\R\to\R$ が $E[Y(t)\mid X]=m_{t}(X)$ a.s. をみたし、$c$ で連続であるとし、$X$ はある $\varepsilon>0$ について $(c-\varepsilon,c+\varepsilon)$ の上で正の密度をもつとする。このとき
+1. $m(x)\defeq m_{1}(x)$（$x\ge c$）、$m_{0}(x)$（$x<c$）とおくと $E[Y\mid X]=m(X)$ a.s.
+2. さらに $m_{0},m_{1}$ が $(c-\varepsilon,c+\varepsilon)$ で連続なら、$E[Y\mid X]=\tilde m(X)$ a.s. となる可測関数 $\tilde m$ で $(c-\varepsilon,c)$ と $(c,c+\varepsilon)$ の上で連続なものは、そこで $m$ と一致する。したがって $\lim_{x\downarrow c}\tilde m(x)-\lim_{x\uparrow c}\tilde m(x)=m_{1}(c)-m_{0}(c)$ であり、これは観測分布だけで決まる。
+:::
+
+::: proof
+**1.** $T$ は $\sigma(X)$ 可測で有界なので、既知のものの取り出し（\ref{prb:conditional-properties.4}）から $E[Y\mid X]=TE[Y(1)\mid X]+(1-T)E[Y(0)\mid X]=Tm_{1}(X)+(1-T)m_{0}(X)=m(X)$ である。
+
+**2.** $m(X)=\tilde m(X)$ a.s. なので、$X$ の分布で $\{x:m(x)\ne\tilde m(x)\}$ は零集合であり、$(c,c+\varepsilon)$ で $X$ は正の密度をもつから、その区間でこの集合はルベーグ零集合である。ルベーグ零集合の補集合は区間の中で稠密なので、$(c,c+\varepsilon)$ の上で連続な $m=m_{1}$ と $\tilde m$ は稠密な集合で一致し、連続性からその区間全体で一致する。$(c-\varepsilon,c)$ でも同様である。$m_{1}$, $m_{0}$ の $c$ での連続性から $\lim_{x\downarrow c}\tilde m(x)=m_{1}(c)$, $\lim_{x\uparrow c}\tilde m(x)=m_{0}(c)$ である。
+:::
+
+::: intuition
+しきい値のすぐ上の人とすぐ下の人は、処置の有無以外はほとんど同じだと考えられる。処置がないときの結果の平均が割り当て変数について連続に変わるなら、しきい値での回帰関数の跳びの大きさが、しきい値の人の平均処置効果になる。
+:::
+
+## 差の差法 {#stat:sec-iv-did}
+
+::: proposition 平行トレンドのもとでの差の差 {#stat:difference-in-differences keywords="difference-in-differences with two groups and two periods: under no anticipation and parallel trends E[Y_1(0) - Y_0(0) | G=1] = E[Y_1(0) - Y_0(0) | G=0], the ATT in period 1 equals the difference of the before-after differences" index="差の差法|さのさほう, 平行トレンド|へいこうとれんど, 平行トレンドの仮定|へいこうとれんどのかてい"}
+群 $G\in\{0,1\}$（$0<P(G=1)<1$）と二つの時点 $s=0,1$ を考え、時点 $s$ の潜在結果 $Y_{s}(0),Y_{s}(1)$（可積分）をとる。処置は時点 $1$ の群 $1$ だけに行われ、観測値は $Y_{0}\defeq Y_{0}(0)$、$Y_{1}\defeq GY_{1}(1)+(1-G)Y_{1}(0)$ とする。**平行トレンド**の仮定 $E[Y_{1}(0)-Y_{0}(0)\mid G=1]=E[Y_{1}(0)-Y_{0}(0)\mid G=0]$ のもとで、
+$$
+E[Y_{1}(1)-Y_{1}(0)\mid G=1]=\bigl(E[Y_{1}\mid G=1]-E[Y_{0}\mid G=1]\bigr)-\bigl(E[Y_{1}\mid G=0]-E[Y_{0}\mid G=0]\bigr)
+$$
+が成り立つ。
+:::
+
+::: proof
+$\{G=1\}$ の上で $Y_{1}=Y_{1}(1)$、$\{G=0\}$ の上で $Y_{1}=Y_{1}(0)$、どちらでも $Y_{0}=Y_{0}(0)$ である。よって右辺は $E[Y_{1}(1)-Y_{0}(0)\mid G=1]-E[Y_{1}(0)-Y_{0}(0)\mid G=0]$ に等しい。平行トレンドから第 2 項を $E[Y_{1}(0)-Y_{0}(0)\mid G=1]$ に置き換えると、差は $E[Y_{1}(1)-Y_{1}(0)\mid G=1]$ になる。
+:::
+
+::: intuition
+処置を受けた群の前後の変化から、受けなかった群の前後の変化を引く。処置がなければ二つの群は同じように変化したはずだ（平行トレンド）と仮定すれば、残った差が処置の効果である。群の間の水準の違いは、前後の差をとることで消える。
+:::
+
+差の差法の古典的な応用として、カードとクルーガー（American Economic Review 84 巻 4 号、1994 年、772–793 頁。書誌と要旨を 2026-12-25 に確認）は、1992 年のニュージャージー州の最低賃金の引き上げの前後で、同州と隣接するペンシルベニア州東部のファストフード店の雇用を比べた。
+
+## 最近の発展 {#stat:sec-iv-recent}
+
+以下は、確認した文献の書誌と抄録・要旨に基づく紹介であり、定理の正確な条件は原論文による（いずれも 2026-12-25 に確認）。ここでは証明しない。
+
+- **二重機械学習**：チェルノジューコフ・チェトヴェリコフ・デミレル・デュフロ・ハンセン・ニューイ・ロビンス（"Double/debiased machine learning for treatment and structural parameters", The Econometrics Journal 21 巻 1 号、2018 年、C1–C68 頁。NBER ワーキングペーパー 23564 は 2017 年）は、局外パラメータ（\ref{stat:aipw-estimator} の $\mu_{t}$ や $e$ に当たる関数）を機械学習で推定するときに生じる正則化の偏りと過適合の影響を、ネイマン直交なスコア（\ref{stat:aipw-bias-formula} のように局外パラメータの一次の摂動に鈍感な推定関数）と、標本を分けて推定と評価を交互に行う**交差適合**によって取り除けることを示した。応用として、部分線形モデル、無視可能性のもとでの平均処置効果、局所平均処置効果などを扱っている。
+- **因果フォレスト**：ウェイジャーとアシー（"Estimation and inference of heterogeneous treatment effects using random forests", JASA 113 巻 523 号、2018 年、1228–1242 頁）は、無視可能性のもとで、ランダムフォレストを改良した因果フォレストが共変量ごとの処置効果を各点で一致して推定し、漸近正規な分布をもつことを示し、信頼区間を作る方法を与えた。
+- **教科書**：潜在結果の枠組みによる体系的な教科書として Imbens–Rubin『Causal Inference for Statistics, Social, and Biomedical Sciences: An Introduction』（Cambridge University Press、2015 年）、疫学の立場から Hernán–Robins『Causal Inference: What If』（Chapman & Hall/CRC、2020 年。著者のサイトで無料公開され、版が更新されている）がある。
+- **ノーベル賞**：2021 年のアルフレッド・ノーベル記念スウェーデン国立銀行経済学賞は、半分がデービッド・カードに「労働経済学への実証的貢献」に対して、残りの半分がジョシュア・アングリストとグイド・インベンスに「因果関係の分析への方法論的貢献」に対して授与された（ノーベル賞の公式サイトによる）。インベンスとアングリストの論文（"Identification and estimation of local average treatment effects", Econometrica 62 巻 2 号、1994 年、467–475 頁）が \ref{stat:late-theorem} の出典であり、アングリスト・インベンス・ルービン（JASA 91 巻 434 号、1996 年、444–455 頁）は操作変数の推定量を潜在結果の枠組みの中に位置づけた。
+
+## 問題 {#stat:sec-iv-problems}
+
+::: problem {#stat:prob-iv-complier-mean}
+\ref{stat:late-theorem} の仮定のもとで、$E[YD\mid Z=1]-E[YD\mid Z=0]=E[Y(1)\mathbf{1}_{C}]$ を示せ。これと \ref{stat:late-theorem.1} から、遵守者の処置ありの潜在結果の平均 $E[Y(1)\mid C]$ が観測分布から求まることを結論せよ。
+:::
+
+::: solution
+$\{Z=z\}$ の上で $YD=Y(D(z))D(z)=Y(1)D(z)$ である（$D(z)=1$ なら $Y=Y(1)$）。\ref{stat:late-theorem} の証明の Step 2 と同じく独立性から $E[YD\mid Z=z]=E[Y(1)D(z)]$ なので、差は $E[Y(1)(D(1)-D(0))]=E[Y(1)\mathbf{1}_{C}]$ である（単調性）。これを $P(C)=E[D\mid Z=1]-E[D\mid Z=0]>0$ で割れば $E[Y(1)\mid C]$ になる。
+:::
+
+::: problem {#stat:prob-iv-did-trend}
+差の差法（\ref{stat:difference-in-differences}）で、平行トレンドが成り立たず $E[Y_{1}(0)-Y_{0}(0)\mid G=1]-E[Y_{1}(0)-Y_{0}(0)\mid G=0]=\Delta$ のとき、差の差の値と処置群の平均処置効果の差を求めよ。
+:::
+
+::: solution
+証明と同じ計算で、差の差の値は $E[Y_{1}(1)-Y_{0}(0)\mid G=1]-E[Y_{1}(0)-Y_{0}(0)\mid G=0]=E[Y_{1}(1)-Y_{1}(0)\mid G=1]+\Delta$ となる。よって差は $\Delta$（トレンドの差）である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{stat:late-theorem} は、処置と潜在結果の関係について何も仮定しない。その代わりに、答えは遵守者という観測できない（個人が遵守者かどうかは分からない）部分集団についての平均になる。遵守者の割合と、遵守者の共変量の分布は求められるが（問題を参照）、誰が遵守者かは分からない。回帰不連続デザインでは、処置が割り当て変数の関数なので条件付き交換可能性は自明に成り立つが、正値性がまったく成り立たず（\ref{stat:positivity-violation} と同じ状況）、その代わりに回帰関数の連続性で境界を越えて外挿している。
+
+**変形と一般化.** 処置を受けるかどうかがしきい値で確率的に跳ぶだけの「ファジーな」回帰不連続デザインは、しきい値の近くでの操作変数とみなせ、しきい値の遵守者の局所平均処置効果が跳びの比で求まる。処置の強度が多値の場合について、アングリストとインベンス（JASA 90 巻 430 号、1995 年、431 頁から。書誌と要旨を 2026-12-25 に確認）は、穏やかな条件のもとで 2 段階最小二乗推定量の推定対象が単位あたりの効果の重み付き平均になることを論じた。差の差法については、処置の時期や効果が群・時点によって異なる場合に、通常の二方向固定効果の回帰係数が群・時点ごとの平均処置効果の重み付き和になり、一部の重みが負になりうることが、ド・シェズマルタンとドルトフイユ（American Economic Review 110 巻 9 号、2020 年、2964–2996 頁。書誌と要旨を 2026-12-25 に確認）によって指摘されている。
+
+**高い視点から.** 操作変数・回帰不連続・差の差は、どれも「自然や制度が行った部分的な無作為化」を見つけ出して利用する方法で、自然実験と呼ばれる。無作為化実験が「処置そのもの」を無作為にするのに対し、操作変数は「処置への後押し」を、回帰不連続は「しきい値の近くでの偶然」を、差の差は「時間の流れの共通性」を利用する。そのかわり、答えは全員の平均ではなく、遵守者・しきい値の人・処置群といった局所的な集団の平均になる。何がわかるかは、どんな偶然を使えたかで決まるのである。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \ref[演習]{stat:sec-iv-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

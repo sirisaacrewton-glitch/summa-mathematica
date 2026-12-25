@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>条件付き交換可能性と傾向スコア | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/12-causal-inference/03-ignorability-propensity.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 条件付き交換可能性と傾向スコア {#stat:page-ignorability-propensity keywords="conditional independence of sigma-algebras P(A and B | C) = P(A | C) P(B | C), criterion for a binary treatment P(T=1 | B v C) = P(T=1 | C), conditional exchangeability (ignorability, unconfoundedness) T independent of Y(t) given X, positivity (overlap) 0 < e(X) < 1, identification of the ATE by the adjustment formula (g-formula, standardization) E[Y(t)] = E[mu_t(X)], positivity violation makes the ATE non-identifiable, propensity score e(X) = P(T = 1 | X), Rosenbaum-Rubin theorem: balancing property T independent of X given e(X), characterization of balancing scores, ignorability given the propensity score"}
+
+無作為化できない観察研究では、処置を受けるかどうかが個体の性質に依存する。前のページまでの議論（\ref{stat:randomization-identification}）はそのままでは使えないが、処置の選択に影響する性質（共変量）$X$ をすべて測っていれば、$X$ の値ごとには無作為化実験とみなせるかもしれない。この「$X$ を固定すれば処置は潜在結果と無関係」という仮定（**条件付き交換可能性**）と、どの $X$ の値でも両方の処置が起こりうるという仮定（**正値性**）のもとで、平均処置効果が観測データの分布から一意に決まる（識別される）ことを示すのがこのページの目標である。その公式（**調整公式**）を示した後、多次元の $X$ をただ一つの数 $e(X)=P(T=1\mid X)$（**傾向スコア**）に要約しても同じことが言えるという、ローゼンバウムとルービンの定理を証明する。
+
+## 記法と定義の確認 {#stat:sec-ip-notation}
+
+::: notation
+- 潜在結果・一致性の仮定・平均処置効果は \ref{stat:potential-outcomes}, \ref{stat:average-treatment-effect} のとおり。一致性の仮定 $Y=TY(1)+(1-T)Y(0)$ を仮定し、$Y(0),Y(1)$ は可積分とする。
+- 条件付き期待値 $E[\,\cdot\mid\mathcal{G}]$ と条件付き確率 $P(A\mid\mathcal{G})=E[\mathbf{1}_{A}\mid\mathcal{G}]$ は \ref{prb:conditional-expectation}、その性質（線形性・単調性・塔の性質・既知のものの取り出し）は \ref{prb:conditional-properties}、$E[V\mid X]$ が $X$ の可測関数で書けることは \ref{prb:doob-dynkin}、可算分割の場合の表示は \ref{prb:conditional-examples} のとおり。π 系・λ 系と π-λ 定理は \ref{meas:pi-lambda-systems}, \ref{meas:pi-lambda}。
+- 共変量 $X$ は可測空間 $(\mathcal{X},\mathcal{A})$ に値をとる確率変数とする（$\R^{k}$ 値でなくてよい）。確率変数の族 $Z_{1},\dots,Z_{r}$ について $\sigma(Z_{1},\dots,Z_{r})$ はそれらが生成する σ-加法族、$\mathcal{B}\vee\mathcal{C}\defeq\sigma(\mathcal{B}\cup\mathcal{C})$ である。$E[V\mid X,W]\defeq E[V\mid\sigma(X,W)]$ と書く。
+- 条件付き期待値の等式・不等式は a.s. の意味である。
+- 体系は $\ZFC$。**選択公理**：このページの議論の中では使わない。ただし引用する条件付き期待値の存在定理（\ref{prb:conditional-expectation-existence}）は、ラドン–ニコディムの定理を通じて可算選択公理を使う。
+:::
+
+## 条件付き独立性 {#stat:sec-ip-ci}
+
+::: definition 条件付き独立性 {#stat:conditional-independence keywords="conditional independence of sigma-algebras B and D given C: P(B and D | C) = P(B | C) P(D | C) a.s. for all B in B, D in D; for random variables via generated sigma-algebras; notation U independent of V given W" index="条件付き独立性|じょうけんつきどくりつせい, 条件付き独立|じょうけんつきどくりつ"}
+部分 σ-加法族 $\mathcal{B},\mathcal{D},\mathcal{C}\subseteq\mathcal{F}$ について、すべての $B\in\mathcal{B}$, $D\in\mathcal{D}$ で
+$$
+P(B\cap D\mid\mathcal{C})=P(B\mid\mathcal{C})\,P(D\mid\mathcal{C})\quad\text{a.s.}
+$$
+が成り立つとき、$\mathcal{B}$ と $\mathcal{D}$ は $\mathcal{C}$ のもとで**条件付き独立**であるといい、$\mathcal{B}\perp\!\!\!\perp\mathcal{D}\mid\mathcal{C}$ と書く。確率変数については生成する σ-加法族で定め、$U\perp\!\!\!\perp V\mid W$ などと書く。
+:::
+
+::: intuition
+$\mathcal{C}$ の情報を知った上でなら、$\mathcal{B}$ の事象と $\mathcal{D}$ の事象が起こるかどうかは互いに独立だ、ということである。$\mathcal{C}$ が自明な σ-加法族なら普通の独立性に戻る。
+:::
+
+処置 $T$ が $0,1$ の二値のときは、次の判定法が使いやすい。
+
+::: lemma 二値の処置についての条件付き独立性の判定 {#stat:ci-binary-criterion keywords="for a binary T: sigma(T) independent of B given C iff P(T = 1 | B v C) = P(T = 1 | C) a.s.; additional information in B does not change the conditional probability of treatment" index="条件付き独立性の判定|じょうけんつきどくりつせいのはんてい"}
+$T$ を $\{0,1\}$ に値をとる確率変数、$\mathcal{B},\mathcal{C}$ を部分 σ-加法族とする。次は同値である。
+1. $\sigma(T)\perp\!\!\!\perp\mathcal{B}\mid\mathcal{C}$。
+2. $P(T=1\mid\mathcal{B}\vee\mathcal{C})=P(T=1\mid\mathcal{C})$ a.s.
+:::
+
+::: proof
+$A_{1}\defeq\{T=1\}$ とおく。$\sigma(T)=\{\emptyset,A_{1},A_{1}^{c},\Omega\}$ である。
+
+**Step 1（2 ⇒ 1 の $A_{1}$ の場合）.** 【主張：2 のもとで、$B\in\mathcal{B}$ について $P(A_{1}\cap B\mid\mathcal{C})=P(A_{1}\mid\mathcal{C})P(B\mid\mathcal{C})$】 塔の性質（\ref{prb:conditional-properties.5}）と、$\mathbf{1}_{B}$ が $\mathcal{B}\vee\mathcal{C}$ 可測であることによる既知のものの取り出し（\ref{prb:conditional-properties.4}）から
+$$
+P(A_{1}\cap B\mid\mathcal{C})=E\bigl[\mathbf{1}_{B}P(A_{1}\mid\mathcal{B}\vee\mathcal{C})\bigm|\mathcal{C}\bigr]=E\bigl[\mathbf{1}_{B}P(A_{1}\mid\mathcal{C})\bigm|\mathcal{C}\bigr]
+$$
+である（第 2 の等号で 2 を使った）。$P(A_{1}\mid\mathcal{C})$ は有界で $\mathcal{C}$ 可測なので、もう一度取り出して $P(A_{1}\mid\mathcal{C})P(B\mid\mathcal{C})$ を得る。
+
+**Step 2（2 ⇒ 1 の残り）.** 【主張：$\sigma(T)$ の他の元でも積の式が成り立つ】 $A_{1}^{c}$ については、線形性（\ref{prb:conditional-properties.1}）から $P(A_{1}^{c}\cap B\mid\mathcal{C})=P(B\mid\mathcal{C})-P(A_{1}\cap B\mid\mathcal{C})=(1-P(A_{1}\mid\mathcal{C}))P(B\mid\mathcal{C})$ であり、$1-P(A_{1}\mid\mathcal{C})=P(A_{1}^{c}\mid\mathcal{C})$ である。$\emptyset$ と $\Omega$ については両辺が $0$ または $P(B\mid\mathcal{C})$ で一致する（$P(\Omega\mid\mathcal{C})=1$）。
+
+**Step 3（1 ⇒ 2：π 系の上で）.** 【主張：1 のもとで、$B\in\mathcal{B}$, $C\in\mathcal{C}$ について $E[\mathbf{1}_{A_{1}};B\cap C]=E[P(A_{1}\mid\mathcal{C});B\cap C]$】 条件付き期待値の定義（$C\in\mathcal{C}$）と 1 から
+$$
+E[\mathbf{1}_{A_{1}\cap B}\mathbf{1}_{C}]=E\bigl[P(A_{1}\cap B\mid\mathcal{C})\mathbf{1}_{C}\bigr]=E\bigl[P(A_{1}\mid\mathcal{C})P(B\mid\mathcal{C})\mathbf{1}_{C}\bigr]
+$$
+である。$Z\defeq\mathbf{1}_{C}P(A_{1}\mid\mathcal{C})$ は有界で $\mathcal{C}$ 可測なので、\ref{prb:conditional-properties.4} と \ref{prb:conditional-properties.3} から $E[ZP(B\mid\mathcal{C})]=E[E[Z\mathbf{1}_{B}\mid\mathcal{C}]]=E[Z\mathbf{1}_{B}]$ であり、右辺は $E[P(A_{1}\mid\mathcal{C});B\cap C]$ に等しい。
+
+**Step 4（1 ⇒ 2：π-λ 定理）.** 【主張：1 のもとで、すべての $G\in\mathcal{B}\vee\mathcal{C}$ について $E[\mathbf{1}_{A_{1}};G]=E[P(A_{1}\mid\mathcal{C});G]$ で、2 が成り立つ】 $\Pi\defeq\{B\cap C:B\in\mathcal{B},C\in\mathcal{C}\}$ は共通部分について閉じた（π 系）で、$\mathcal{B}\cup\mathcal{C}\subseteq\Pi\subseteq\mathcal{B}\vee\mathcal{C}$ なので $\sigma(\Pi)=\mathcal{B}\vee\mathcal{C}$ である。等式が成り立つ $G\in\mathcal{B}\vee\mathcal{C}$ の全体 $\mathcal{L}$ は λ 系である：$\Omega\in\Pi\subseteq\mathcal{L}$、$G\subseteq G'$ がともに $\mathcal{L}$ に入れば両辺の差をとって $G'\setminus G\in\mathcal{L}$、$G_{k}\uparrow G$ なら両辺に単調収束定理を使って $G\in\mathcal{L}$（被積分関数は $[0,1]$ 値）。Step 3 から $\Pi\subseteq\mathcal{L}$ なので、π-λ 定理（\ref{meas:pi-lambda}）から $\mathcal{B}\vee\mathcal{C}\subseteq\mathcal{L}$ となる。$P(A_{1}\mid\mathcal{C})$ は $\mathcal{B}\vee\mathcal{C}$ 可測で可積分なので、条件付き期待値の一意性（\ref{prb:conditional-expectation-existence.1}）から 2 を得る。
+:::
+
+## 識別：調整公式 {#stat:sec-ip-identification}
+
+::: definition 条件付き交換可能性と正値性 {#stat:conditional-exchangeability keywords="conditional exchangeability (ignorability, unconfoundedness, no unmeasured confounding): sigma(T) independent of sigma(Y(t)) given sigma(X) for t = 0, 1; propensity score e(X) = P(T = 1 | X); positivity (overlap): 0 < e(X) < 1 a.s.; strong ignorability = both" index="条件付き交換可能性|じょうけんつきこうかんかのうせい, 無視可能性|むしかのうせい, 強い無視可能性|つよいむしかのうせい, 未測定交絡がない|みそくていこうらくがない, 正値性|せいちせい, 重なり|かさなり, 傾向スコア|けいこうすこあ"}
+$T\in\{0,1\}$ を処置、$X$ を共変量とする。
+1. 可測関数 $e\colon\mathcal{X}\to[0,1]$ で $e(X)=P(T=1\mid X)$ a.s. となるものを**傾向スコア**という（\ref{prb:doob-dynkin} から存在し、\ref{prb:conditional-properties.2} から値を $[0,1]$ にとれる。$e(X)$ は a.s. で一意である）。
+2. $t=0,1$ のそれぞれについて $\sigma(T)\perp\!\!\!\perp\sigma(Y(t))\mid\sigma(X)$ が成り立つことを、$X$ についての**条件付き交換可能性**（**無視可能性**）という。
+3. $0<e(X)<1$ a.s. を**正値性**という。2 と 3 を合わせて**強い無視可能性**という。
+:::
+
+::: intuition
+条件付き交換可能性は「共変量の値が同じ人どうしの中では、誰が処置を受けるかは、各人の潜在結果と無関係に決まっている」という仮定で、処置と結果の両方に影響する要因（交絡因子）をすべて $X$ に含めていることを意味する。正値性は「どんな共変量の値の人にも、処置を受ける可能性と受けない可能性の両方がある」という仮定である。
+:::
+
+::: theorem 調整公式による平均処置効果の識別 {#stat:adjustment-formula keywords="under consistency, conditional exchangeability and positivity: E[Y 1{T=1} | X] = e(X) E[Y(1) | X], mu_1(X) = E[Y 1{T=1} | X]/e(X) = E[Y(1) | X], ATE = E[mu_1(X) - mu_0(X)] (adjustment formula, g-formula, standardization); for discrete X: ATE = sum_x P(X = x)(E[Y | T=1, X=x] - E[Y | T=0, X=x])" index="調整公式|ちょうせいこうしき, g 公式|じーこうしき, 標準化|ひょうじゅんか, 識別|しきべつ" refname="調整公式"}
+一致性の仮定、$Y(0),Y(1)\in L^{1}$、条件付き交換可能性と正値性（\ref{stat:conditional-exchangeability}）を仮定する。
+1. $E[Y\mathbf{1}_{\{T=1\}}\mid X]=e(X)E[Y(1)\mid X]$、$E[Y\mathbf{1}_{\{T=0\}}\mid X]=(1-e(X))E[Y(0)\mid X]$。
+2. a.s. で定まる
+$$
+\mu_{1}(X)\defeq\frac{E[Y\mathbf{1}_{\{T=1\}}\mid X]}{e(X)},\qquad\mu_{0}(X)\defeq\frac{E[Y\mathbf{1}_{\{T=0\}}\mid X]}{1-e(X)}
+$$
+について $\mu_{t}(X)=E[Y(t)\mid X]$ であり、$\tau_{\mathrm{ATE}}=E[\mu_{1}(X)-\mu_{0}(X)]$ が成り立つ。
+3. $X$ が可算集合に値をとり、$P(X=x)>0$ となるすべての $x$ と $t\in\{0,1\}$ で $P(X=x,T=t)>0$ なら、
+$$
+\tau_{\mathrm{ATE}}=\sum_{x:P(X=x)>0}P(X=x)\bigl(E[Y\mid T=1,X=x]-E[Y\mid T=0,X=x]\bigr).
+$$
+:::
+
+::: intuition
+共変量の値ごとに処置群と対照群の結果の平均を比べ、その差を共変量の分布で平均し直せば、平均処置効果になる。$\mu_{1}(X)$ は「共変量が $X$ で処置を受けた人の結果の平均」で、観測データの分布だけで決まる量である。
+:::
+
+::: proof
+**Step 1（$T=1$ の側の 1）.** 【主張：$E[Y\mathbf{1}_{\{T=1\}}\mid X]=e(X)E[Y(1)\mid X]$】 一致性の仮定から $Y\mathbf{1}_{\{T=1\}}=Y(1)\mathbf{1}_{\{T=1\}}$ で、これは可積分である。$\mathcal{H}\defeq\sigma(X,Y(1))\supseteq\sigma(X)$ について塔の性質（\ref{prb:conditional-properties.5}）を使い、$Y(1)$ が $\mathcal{H}$ 可測であることから既知のものを取り出す（\ref{prb:conditional-properties.4}）と
+$$
+E[Y(1)\mathbf{1}_{\{T=1\}}\mid X]=E\bigl[Y(1)P(T=1\mid\mathcal{H})\bigm|X\bigr]
+$$
+となる。条件付き交換可能性と \ref{stat:ci-binary-criterion}（$\mathcal{B}=\sigma(Y(1))$, $\mathcal{C}=\sigma(X)$）から $P(T=1\mid\mathcal{H})=P(T=1\mid X)=e(X)$ である。$e(X)$ は有界で $\sigma(X)$ 可測なので、もう一度取り出して $e(X)E[Y(1)\mid X]$ を得る。
+
+**Step 2（$T=0$ の側の 1）.** 【主張：$E[Y\mathbf{1}_{\{T=0\}}\mid X]=(1-e(X))E[Y(0)\mid X]$】 $T'\defeq1-T$ とおくと $\sigma(T')=\sigma(T)$ なので、$t=0$ の条件付き交換可能性は $\sigma(T')\perp\!\!\!\perp\sigma(Y(0))\mid\sigma(X)$ と同じであり、$P(T'=1\mid X)=1-e(X)$ である。Step 1 の議論を $T'$ と $Y(0)$ に使えばよい。
+
+**Step 3（2）.** 【主張：$\mu_{t}(X)=E[Y(t)\mid X]$ a.s. で、$\tau_{\mathrm{ATE}}=E[\mu_{1}(X)-\mu_{0}(X)]$】 正値性から事象 $\{0<e(X)<1\}$ の確率は $1$ で、その上で 1 の両辺を $e(X)$ または $1-e(X)$ で割ると $\mu_{t}(X)=E[Y(t)\mid X]$ となる。とくに $\mu_{t}(X)$ は可積分で、\ref{prb:conditional-properties.3} から $E[\mu_{t}(X)]=E[Y(t)]$ である。差をとれば主張を得る。
+
+**Step 4（3）.** 【主張：離散の場合の公式】 \ref{prb:conditional-examples.2}（分割 $\{X=x\}$）から、$P(X=x)>0$ のとき事象 $\{X=x\}$ の上で $e(X)=P(T=1,X=x)/P(X=x)$、$E[Y\mathbf{1}_{\{T=1\}}\mid X]=E[Y\mathbf{1}_{\{T=1,X=x\}}]/P(X=x)$ である。比をとると、$\{X=x\}$ の上で $\mu_{1}(X)=E[Y\mathbf{1}_{\{T=1,X=x\}}]/P(T=1,X=x)=E[Y\mid T=1,X=x]$ となる（$\mu_{0}$ も同様）。仮定から $P(X=x)>0$ なら $0<e(x)<1$ なので正値性も成り立ち、2 から $\tau_{\mathrm{ATE}}=E[\mu_{1}(X)-\mu_{0}(X)]=\sum_{x}P(X=x)(\mu_{1}(x)-\mu_{0}(x))$ を得る。
+
+::: hypcheck
+- **一致性の仮定**：Step 1 で観測値 $Y\mathbf{1}_{\{T=1\}}$ を潜在結果 $Y(1)\mathbf{1}_{\{T=1\}}$ に置き換えるのに使った。
+- **条件付き交換可能性**：Step 1・Step 2 で $P(T=1\mid X,Y(t))=e(X)$ とするのに使った。外すと偽：$X$ が定数なら主張は $E[Y\mid T=1]-E[Y\mid T=0]=\tau_{\mathrm{ATE}}$ になり、\ref{stat:selection-bias-decomposition} の選択の偏りがあると成り立たない。
+- **正値性**：Step 3 で $e(X)$, $1-e(X)$ で割るのに使った。外すと平均処置効果は観測分布から決まらない（\ref{stat:positivity-violation}）。
+- **可積分性**：条件付き期待値と既知のものの取り出しの前提として使った。
+- **使わなかった前提**：$(Y(0),Y(1))$ と $T$ の同時の条件付き独立性は要らず、$t$ ごとの条件付き独立性で足りる。$X$ の値域についての仮定（有限次元など）も使っていない。
+:::
+:::
+
+::: example 正値性が崩れると識別できない {#stat:positivity-violation keywords="positivity violation: if T = X deterministically, observed data do not determine E[Y(1) | X = 0] and the ATE is not identified although conditional exchangeability holds" index="正値性の破れ|せいちせいのやぶれ"}
+$X\in\{0,1\}$ で $P(X=1)=\frac12$、処置を $T\defeq X$ と決め、$Y(1)\defeq1$、$Y(0)\defeq a\mathbf{1}_{\{X=1\}}$（$a\in\R$ は定数）とする。$T$ は $X$ の関数なので $P(T=1\mid X,Y(t))=\mathbf{1}_{\{X=1\}}=P(T=1\mid X)$ であり、\ref{stat:ci-binary-criterion} から条件付き交換可能性は成り立つ。一方 $e(X)=X$ なので正値性は成り立たない。観測される $(X,T,Y)$ は $X=1$ なら $(1,1,1)$、$X=0$ なら $(0,0,0)$ で、その分布は $a$ によらない。しかし $\tau_{\mathrm{ATE}}=1-\frac a2$ は $a$ によって変わる。よって平均処置効果は観測データの分布から決まらない。
+:::
+
+## 傾向スコア {#stat:sec-ip-propensity}
+
+共変量 $X$ が高次元だと、$X$ の値ごとに群を比べるのは難しい。ローゼンバウムとルービン（Biometrika 70 巻 1 号、1983 年、41–55 頁。書誌と抄録を 2026-12-25 に確認）は、傾向スコアというただ一つの数で条件を付ければ十分であることを示した。
+
+::: theorem 傾向スコアの釣り合い性（ローゼンバウム–ルービンの定理） {#stat:propensity-balancing keywords="Rosenbaum-Rubin (1983): balancing property of the propensity score, T independent of X given e(X); more generally a function b(X) is a balancing score (T independent of X given b(X)) iff e(X) = E[e(X) | b(X)] a.s., i.e. e(X) is a.s. a function of b(X); the propensity score is the coarsest balancing score" index="釣り合い性|つりあいせい, バランシングスコア|ばらんしんぐすこあ, ローゼンバウム–ルービンの定理|ろーぜんばうむるーびんのていり" refname="ローゼンバウム–ルービンの定理（釣り合い性）"}
+$T\in\{0,1\}$、$X$ を共変量、$e$ を傾向スコアとし、$b\colon\mathcal{X}\to\mathcal{Y}$ を別の可測空間への可測関数とする。
+1. $\sigma(T)\perp\!\!\!\perp\sigma(X)\mid\sigma(b(X))$ であることと、$e(X)=E[e(X)\mid b(X)]$ a.s. であることは同値である。
+2. とくに $\sigma(T)\perp\!\!\!\perp\sigma(X)\mid\sigma(e(X))$ であり、$P(T=1\mid e(X))=e(X)$ が成り立つ。
+:::
+
+::: intuition
+傾向スコアが同じ人たちを集めると、その中では処置群と対照群の共変量の分布が同じになる（釣り合う）。共変量のどんな要約でも、それが傾向スコアを決めるだけの情報を含んでいれば同じことが言え、含んでいなければ言えない。傾向スコアはそのような要約の中で最も粗いものである。
+:::
+
+::: proof
+**Step 1（判定法への帰着）.** 【主張：1 の条件付き独立性は $P(T=1\mid X)=P(T=1\mid b(X))$ a.s. と同値】 $b(X)$ は $\sigma(X)$ 可測なので $\sigma(X)\vee\sigma(b(X))=\sigma(X)$ である。\ref{stat:ci-binary-criterion}（$\mathcal{B}=\sigma(X)$, $\mathcal{C}=\sigma(b(X))$）から主張を得る。
+
+**Step 2（右辺の計算）.** 【主張：$P(T=1\mid b(X))=E[e(X)\mid b(X)]$】 $\sigma(b(X))\subseteq\sigma(X)$ なので、塔の性質（\ref{prb:conditional-properties.5}）から $P(T=1\mid b(X))=E[P(T=1\mid X)\mid b(X)]=E[e(X)\mid b(X)]$ である。
+
+**Step 3（1 の結論）.** 【主張：1 が成り立つ】 Step 1・Step 2 と $P(T=1\mid X)=e(X)$ から、条件付き独立性は $e(X)=E[e(X)\mid b(X)]$ a.s. と同値である。
+
+**Step 4（2）.** 【主張：$b=e$ のとき 1 の条件が成り立つ】 $e(X)$ は $\sigma(e(X))$ 可測なので \ref{prb:conditional-properties.3} から $E[e(X)\mid e(X)]=e(X)$ である。よって 1 から条件付き独立性が成り立ち、Step 2 から $P(T=1\mid e(X))=E[e(X)\mid e(X)]=e(X)$ である。
+
+::: hypcheck
+- **前提「$T$ は二値」**：Step 1 で \ref{stat:ci-binary-criterion} を使うのに使った。多値の処置では、各値の確率のベクトル（一般化傾向スコア）が同じ役割をする。
+- **前提「$b$ は $X$ の関数」**：Step 1 で $\sigma(X)\vee\sigma(b(X))=\sigma(X)$、Step 2 で塔の性質を使うのに使った。
+- **使わなかった前提**：潜在結果・一致性の仮定・正値性はまったく使っていない。釣り合い性は、処置と共変量の同時分布だけについての性質である。
+:::
+:::
+
+::: example
+$X\in\{1,2,3,4\}$ が等確率で、$e(1)=e(2)=0.2$、$e(3)=e(4)=0.6$ とする。$e(X)=0.2$ の層では $X$ は $\{1,2\}$ の上で等確率で、その中で $T$ は $X$ によらず確率 $0.2$ で $1$ になるので、処置群でも対照群でも $X$ の条件付き分布は $\{1,2\}$ 上の一様分布になる。$b(X)\defeq\mathbf{1}_{\{X\ge2\}}$ とすると、$b(X)=1$ の層 $\{2,3,4\}$ では $E[e(X)\mid b(X)=1]=\frac{0.2+0.6+0.6}{3}\ne e(2)$ なので、\ref{stat:propensity-balancing.1} から $b$ では釣り合わない。実際、その層の処置群では $X=2$ の割合が $\frac{0.2}{1.4}=\frac17$ で、層の中の割合 $\frac13$ より小さい。
+:::
+
+::: theorem 傾向スコアのもとでの無視可能性 {#stat:propensity-ignorability keywords="if treatment assignment is strongly ignorable given X then it is strongly ignorable given the propensity score e(X): T independent of Y(t) given e(X), 0 < P(T=1 | e(X)) < 1; hence ATE = E[nu_1(e(X)) - nu_0(e(X))] with nu_t the regression on the propensity score" index="傾向スコアによる調整|けいこうすこあによるちょうせい" refname="傾向スコアのもとでの無視可能性"}
+$X$ について条件付き交換可能性と正値性が成り立つとする。このとき $e(X)$ についても成り立つ：$t=0,1$ について $\sigma(T)\perp\!\!\!\perp\sigma(Y(t))\mid\sigma(e(X))$ であり、$P(T=1\mid e(X))=e(X)\in(0,1)$ a.s. である。とくに、一致性の仮定と $Y(t)\in L^{1}$ のもとで
+$$
+\tau_{\mathrm{ATE}}=E\Bigl[\frac{E[Y\mathbf{1}_{\{T=1\}}\mid e(X)]}{e(X)}-\frac{E[Y\mathbf{1}_{\{T=0\}}\mid e(X)]}{1-e(X)}\Bigr]
+$$
+が成り立つ。
+:::
+
+::: intuition
+共変量全体で条件を付ければ処置が潜在結果と無関係になるなら、傾向スコアという一つの数で条件を付けるだけでも無関係になる。したがって、傾向スコアが近い人どうしを比べる（マッチング・層別）ことで平均処置効果を求められる。
+:::
+
+::: proof
+**Step 1（条件付き交換可能性）.** 【主張：$P(T=1\mid Y(t),e(X))=P(T=1\mid e(X))$】 $\mathcal{H}\defeq\sigma(Y(t),e(X))$ は $\sigma(Y(t),X)$ に含まれる。$X$ についての条件付き交換可能性と \ref{stat:ci-binary-criterion} から $P(T=1\mid Y(t),X)=e(X)$ なので、塔の性質から $P(T=1\mid\mathcal{H})=E[e(X)\mid\mathcal{H}]=e(X)$ である（$e(X)$ は $\mathcal{H}$ 可測）。一方 \ref{stat:propensity-balancing.2} から $P(T=1\mid e(X))=e(X)$ である。両者が等しいので、\ref{stat:ci-binary-criterion}（$\mathcal{B}=\sigma(Y(t))$, $\mathcal{C}=\sigma(e(X))$）から $\sigma(T)\perp\!\!\!\perp\sigma(Y(t))\mid\sigma(e(X))$ を得る。
+
+**Step 2（正値性と公式）.** 【主張：共変量を $e(X)$ として \ref{stat:adjustment-formula} の前提がみたされ、公式が成り立つ】 Step 1 から $e(X)$ に関する傾向スコアは（$[0,1]$ 上の恒等写像を $e(X)$ に代入したもの）$e(X)$ 自身であり、仮定の正値性から $0<e(X)<1$ a.s. である。よって共変量を $e(X)$（$[0,1]$ 値）として \ref{stat:adjustment-formula.2} を使えば公式を得る。
+
+::: hypcheck
+- **前提「$X$ についての条件付き交換可能性」**：Step 1 で使った。
+- **前提「正値性」**：Step 2 で使った。正値性は $X$ についても $e(X)$ についても同じ条件 $0<e(X)<1$ である。
+- **補足**：Step 1 は $Y(t)$ の代わりに任意の確率変数 $V$ で $T\perp\!\!\!\perp V\mid X$ が成り立てば $T\perp\!\!\!\perp V\mid e(X)$ が成り立つ、という形でそのまま通る。
+:::
+:::
+
+## 問題 {#stat:sec-ip-problems}
+
+::: problem {#stat:prob-ip-discrete-ci}
+$T\in\{0,1\}$、$V$ と $X$ が有限集合に値をとり、$P(X=x)>0$ がすべての $x$ で成り立つとする。\ref{stat:ci-binary-criterion} を使って、$T\perp\!\!\!\perp V\mid X$ が「$P(V=v,X=x)>0$ となるすべての $(v,x)$ で $P(T=1\mid V=v,X=x)=P(T=1\mid X=x)$」と同値であることを示せ（右辺は初等的な条件付き確率）。
+:::
+
+::: solution
+$\sigma(V)\vee\sigma(X)=\sigma(V,X)$ は有限分割 $\{V=v,X=x\}$ が生成する。\ref{prb:conditional-examples.2} から、$P(T=1\mid V,X)$ は $\{V=v,X=x\}$（確率正）の上で $P(T=1\mid V=v,X=x)$ に、$P(T=1\mid X)$ は $\{X=x\}$ の上で $P(T=1\mid X=x)$ に等しい。確率正の各原子の上で値を比べれば、二つの確率変数が a.s. で等しいことは右辺の条件と同値であり、\ref{stat:ci-binary-criterion} から主張を得る。
+:::
+
+::: problem {#stat:prob-ip-adjust-number}
+$X\in\{0,1\}$ で $P(X=1)=0.4$、$e(0)=0.2$、$e(1)=0.7$、$E[Y\mid T=1,X=0]=3$、$E[Y\mid T=0,X=0]=1$、$E[Y\mid T=1,X=1]=6$、$E[Y\mid T=0,X=1]=5$ とする。強い無視可能性と一致性の仮定のもとで平均処置効果を求め、関連の差 $E[Y\mid T=1]-E[Y\mid T=0]$ と比べよ。
+:::
+
+::: solution
+\ref{stat:adjustment-formula.3} から $\tau_{\mathrm{ATE}}=0.6\cdot(3-1)+0.4\cdot(6-5)=1.6$ である。関連の差については、$P(T=1,X=0)=0.12$、$P(T=1,X=1)=0.28$、$P(T=0,X=0)=0.48$、$P(T=0,X=1)=0.12$ なので、$E[Y\mid T=1]=\frac{0.12\cdot3+0.28\cdot6}{0.4}=5.1$、$E[Y\mid T=0]=\frac{0.48\cdot1+0.12\cdot5}{0.6}=1.8$ で、差は $3.3$ である。$X=1$ の人は処置を受けやすく結果も大きいので、関連の差は効果を過大に見せる。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{stat:adjustment-formula} は $X$ の値域に何の構造も仮定しない。高次元でも無限次元でもよいが、実際に $\mu_{t}$ を推定するのが難しくなるだけである。また \ref{stat:propensity-balancing} は潜在結果をまったく含まない主張なので、傾向スコアのモデルが正しいかどうかは、共変量の釣り合いを観測データで確かめることで点検できる。
+
+**変形と一般化.** 処置群の平均処置効果だけなら、条件付き交換可能性は $t=0$ の側だけ、正値性は $e(X)<1$ だけで足りる。多値・連続の処置では、傾向スコアの代わりに処置の条件付き分布（一般化傾向スコア）を使う。条件付き交換可能性は観測データからは検証できない仮定であり、どの $X$ を選べばよいかの判断には、因果の構造を有向グラフで表す方法が役立つ（\see{stat:backdoor-adjustment}）。
+
+**高い視点から.** 調整公式は「共変量の分布を処置群と対照群で揃えて比べる」という標準化の考え方で、人口統計の年齢調整死亡率と同じものである。傾向スコアの定理は、その揃えるべき情報が、処置の割り付けの仕組みを表すただ一つの数に圧縮できることを言っている。いわば、自然が行った割り付けの「サイコロの偏り」を個体ごとに読み取れば、観察研究は層別の無作為化実験に変わるのである。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \ref[演習]{stat:sec-ip-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

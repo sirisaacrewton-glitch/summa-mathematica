@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>演習：量子情報理論 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/07-information-coding/04-quantum-information/08-exercises.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 演習：量子情報理論 {#info:page-qi-exercises keywords="exercises, qubit Bloch vectors and overlaps, trine ensemble and the Schrodinger-HJW unitary, amplitude damping channel, channels with rank-one Choi matrix are isometries, GHZ marginal, entropy versus purity bound S >= -log tr rho^2, Chebyshev bound for the typical subspace, Jensen bound on the Schumacher fidelity, concavity of entropy from joint convexity, mutual information at most 2 log d, trine ensemble Holevo quantity 1 bit, monotonicity of the Holevo quantity under channels, PPT test of a mixture of a Bell state and a product state, reduction criterion"}
+
+この系列（量子情報理論）の各ページの内容を使う演習を、ページの順に並べた。各ページの末尾の「問題」はそのページの内容の確認で、ここに集めたのは計算練習や、二つ以上のページの道具を組み合わせるものである。難易度は ★（基本）・★★（標準）・★★★（発展）で示す。対数の底は $2$ である。
+
+## 記法と定義の確認 {#info:sec-qex-notation}
+
+::: notation
+- 記号と用語は、各節の見出しの下に示した対応するページの約束に従う。パウリ行列は $X,Y,Z$、$e_{\pm}\defeq(e_{0}\pm e_{1})/\sqrt2$、ベル状態は $\Phi^{+}=\Phi_{2}$ である。
+- 数値は小数第 3〜4 位で丸めている。数値は python（numpy）で確かめた。
+- **選択公理**：使わない。
+:::
+
+## 密度作用素と部分トレース {#info:sec-qex-density}
+
+対応するページ：\ref{info:page-qi-density-operators}
+
+::: problem ★ 基本：ブロッホ・ベクトルと重なり {#info:ex-qd-overlap}
+量子ビットの状態 $\rho=\frac12(I+r\cdot\sigma)$, $\tau=\frac12(I+s\cdot\sigma)$（\ref{info:qi-bloch-ball}）について $\tr(\rho\tau)=\frac12(1+r\cdot s)$ を示せ。直交する二つの純粋状態のブロッホ・ベクトルは互いに反対向きであることを結論せよ。
+:::
+
+::: solution
+$\tr I=2$、$\tr X=\tr Y=\tr Z=0$、パウリ行列 $\sigma_{i},\sigma_{j}$ について $\tr(\sigma_{i}\sigma_{j})=2\delta_{ij}$ である（$\sigma_{i}^{2}=I$、$i\neq j$ なら $\sigma_{i}\sigma_{j}$ は $\pm i$ 倍の第三のパウリ行列でトレース $0$）。よって $\tr(\rho\tau)=\frac14(2+2r\cdot s)=\frac12(1+r\cdot s)$ である。純粋状態 $\psi\psi^{*}$, $\varphi\varphi^{*}$ では $\tr(\psi\psi^{*}\varphi\varphi^{*})=\abs{\langle\psi,\varphi\rangle}^{2}$ で、$\abs r=\abs s=1$ である。直交すれば $r\cdot s=-1$ で、単位ベクトルどうしなので $s=-r$ である。
+:::
+
+::: problem ★★ 標準：三つ組のアンサンブル {#info:ex-qd-trine}
+$\varphi_{k}\defeq\cos\frac{2\pi k}3e_{0}+\sin\frac{2\pi k}3e_{1}$（$k=0,1,2$）とする。アンサンブル $\{\frac13,\varphi_{k}\}$ と $\{\frac12,e_{0};\frac12,e_{1};0,0\}$ がともに $I/2$ を与えることを確かめ、\ref{info:qi-hjw} のユニタリ $W$ を一つ求めよ。
+:::
+
+::: solution
+$\sum_{k}\cos^{2}\frac{2\pi k}3=\sum_{k}\sin^{2}\frac{2\pi k}3=\frac32$、$\sum_{k}\cos\frac{2\pi k}3\sin\frac{2\pi k}3=\frac12\sum_{k}\sin\frac{4\pi k}3=0$ なので、$\frac13\sum_{k}\varphi_{k}\varphi_{k}^{*}=\frac12I$ である。$\sqrt{\frac13}\varphi_{k}=W_{k0}\frac1{\sqrt2}e_{0}+W_{k1}\frac1{\sqrt2}e_{1}$ となるには $W_{k0}=\sqrt{\frac23}\cos\frac{2\pi k}3$、$W_{k1}=\sqrt{\frac23}\sin\frac{2\pi k}3$ とすればよい。上の和の計算からこの 2 列は正規直交で、$\sum_{k}\cos\frac{2\pi k}3=\sum_{k}\sin\frac{2\pi k}3=0$ から第 3 列を $\frac1{\sqrt3}(1,1,1)^{\mathsf T}$ とすれば $W$ はユニタリ（実直交行列）になる。第 3 列は確率 $0$ の項に掛かるので、等式に影響しない。
+:::
+
+## 量子チャネル {#info:sec-qex-channels}
+
+対応するページ：\ref{info:page-qi-channels}
+
+::: problem ★ 基本：振幅減衰チャネル {#info:ex-qc-amplitude-damping}
+$0\le\gamma\le1$ について $K_{0}\defeq\mathrm{diag}(1,\sqrt{1-\gamma})$, $K_{1}\defeq\sqrt\gamma E_{01}$ とし、$\mathcal A_{\gamma}(X)\defeq K_{0}XK_{0}^{*}+K_{1}XK_{1}^{*}$ とおく。$\mathcal A_{\gamma}$ が量子チャネルであることを示し、$\mathcal A_{\gamma}(E_{11})$ を求めよ。
+:::
+
+::: solution
+$K_{0}^{*}K_{0}=\mathrm{diag}(1,1-\gamma)$, $K_{1}^{*}K_{1}=\gamma E_{10}E_{01}=\gamma E_{11}$ で、和は $I$ である。\ref{info:qi-choi-theorem} と \ref{info:qi-tp-criterion} から量子チャネルである。$K_{0}E_{11}K_{0}^{*}=(1-\gamma)E_{11}$、$K_{1}E_{11}K_{1}^{*}=\gamma E_{01}E_{11}E_{10}=\gamma E_{00}$ なので、$\mathcal A_{\gamma}(E_{11})=\gamma E_{00}+(1-\gamma)E_{11}$ である。励起状態 $e_{1}$ が確率 $\gamma$ で基底状態 $e_{0}$ に落ちる。
+:::
+
+::: problem ★★ 標準：チョイ行列の階数が 1 のチャネル {#info:ex-qc-rank-one}
+量子チャネル $\Phi$ のチョイ行列の階数が $1$ であることと、等長写像 $V$ によって $\Phi(X)=VXV^{*}$ と書けることは同値であることを示せ。
+:::
+
+::: solution
+$\rank J(\Phi)=1$ なら、\ref{info:qi-choi-theorem} の証明（Step 2）から、クラウス作用素を一つ $K$ でとれる。\ref{info:qi-tp-criterion} から $K^{*}K=I$ で、$K$ は等長である。逆に $\Phi(X)=VXV^{*}$ なら、\ref{info:qi-kraus-freedom} の証明と同じく $J(\Phi)=v(V)v(V)^{*}$（$v(V)=\sum_{i}e_{i}\otimes Ve_{i}\neq0$）で、階数は $1$ である。
+:::
+
+## フォン・ノイマン・エントロピー {#info:sec-qex-entropy}
+
+対応するページ：\ref{info:page-qi-von-neumann-entropy}
+
+::: problem ★ 基本：GHZ 状態の二体部分 {#info:ex-qe-ghz-marginal}
+GHZ 状態 $\frac1{\sqrt2}(e_{0}\otimes e_{0}\otimes e_{0}+e_{1}\otimes e_{1}\otimes e_{1})$ の $AB$ への縮約状態 $\rho_{AB}$ を求め、$S(AB)$, $S(A)$, $S(B)$, $I(A{:}B)$, $S(A\mid B)$ を計算せよ。ベル状態（\ref{info:qi-ex-negative-conditional}）と比べよ。
+:::
+
+::: solution
+$\rho_{AB}=\frac12(E_{00}\otimes E_{00}+E_{11}\otimes E_{11})$ で、これは固有値 $\frac12,\frac12$ をもつ対角行列なので $S(AB)=1$ である。$\rho_{A}=\rho_{B}=I/2$ なので $S(A)=S(B)=1$、$I(A{:}B)=1$、$S(A\mid B)=0$ である。ベル状態は $I(A{:}B)=2$、$S(A\mid B)=-1$ だった。GHZ 状態の二体部分は古典的に完全に相関した二つのビットと同じ相関しかもたない。
+:::
+
+::: problem ★★ 標準：純度による下界 {#info:ex-qe-purity}
+$\rho\in\mathcal D(\mathcal H)$ について $S(\rho)\ge-\log\tr\rho^{2}$ を示せ。等号はいつ成り立つか。
+:::
+
+::: solution
+$\rho$ の正の固有値を $\lambda_{i}$ とすると、\ref{info:qi-log-jensen} を重み $w_{i}=\lambda_{i}$、値 $q_{i}=\lambda_{i}$ に使って $\sum_{i}\lambda_{i}\log\lambda_{i}\le\log\sum_{i}\lambda_{i}^{2}=\log\tr\rho^{2}$ である。符号を変えれば $S(\rho)\ge-\log\tr\rho^{2}$ である。等号はすべての正の $\lambda_{i}$ が等しいとき、すなわち $\rho$ がある部分空間への射影をその次元で割ったものであるときに限る。
+:::
+
+## シューマッハの量子情報源符号化 {#info:sec-qex-schumacher}
+
+対応するページ：\ref{info:page-qi-schumacher}
+
+::: problem ★ 基本：典型部分空間のチェビシェフ評価 {#info:ex-qs-chebyshev}
+$\rho=\mathrm{diag}(\frac34,\frac14)$、$\varepsilon=0.1$ とする。\ref{info:qi-typical-subspace-properties.1} の評価で $\tr(\rho^{\otimes n}\Pi_{\varepsilon}^{(n)})\ge0.9$ が保証される $n$ の範囲を求めよ。
+:::
+
+::: solution
+$-\log\lambda(Y)$ は確率 $\frac34$ で $\log\frac43$、確率 $\frac14$ で $2$ をとる。2 点に値をとる確率変数の分散は $p(1-p)(a-b)^{2}$ なので、$\sigma_{\lambda}^{2}=\frac{3}{16}\bigl(2-\log\frac43\bigr)^{2}=\frac3{16}(\log3)^{2}\approx0.4710$ である。$\frac{\sigma_{\lambda}^{2}}{n\varepsilon^{2}}\le0.1$ は $n\ge\frac{0.4710}{0.1\cdot0.01}=471.0$ と同値なので、$n\ge472$ なら保証される（境界の値を丸めずに計算すると $n\ge471.02\ldots$）。
+:::
+
+::: problem ★ 基本：忠実度の下界の改良 {#info:ex-qs-jensen}
+\ref{info:qi-schumacher-theorem} の Step 2 で、$t^{2}\ge2t-1$ の代わりに $t\mapsto t^{2}$ の凸性を使うと、$F_{n}\ge\bigl(\tr(\rho^{\otimes n}\Pi)\bigr)^{2}$ が得られることを示せ。
+:::
+
+::: solution
+Step 2 から $F_{n}\ge\sum_{x^{n}}p(x^{n})t_{x^{n}}^{2}$（$t_{x^{n}}\defeq\langle\psi_{x^{n}},\Pi\psi_{x^{n}}\rangle$）である。確率の重みでの平均について $\sum p\,t^{2}\ge(\sum p\,t)^{2}$（分散が $0$ 以上であることと同じ）なので、$F_{n}\ge(\sum p(x^{n})t_{x^{n}})^{2}=(\tr(\rho^{\otimes n}\Pi))^{2}$ である。$0\le s\le1$ なら $s^{2}\ge2s-1$ なので、これは元の評価より良い。
+:::
+
+## 相対エントロピーの単調性と強劣加法性 {#info:sec-qex-ssa}
+
+対応するページ：\ref{info:page-qi-strong-subadditivity}
+
+::: problem ★ 基本：同時凸性から凹性へ {#info:ex-qm-concavity}
+$d$ 次元で $S(\rho)=\log d-D(\rho\Vert I/d)$ を示し、\ref{info:qi-joint-convexity} から \ref{info:qi-entropy-concave} の不等式を導け。
+:::
+
+::: solution
+$\log(I/d)=-(\log d)I$ で台は全空間なので、$D(\rho\Vert I/d)=\tr(\rho\log\rho)+\log d=\log d-S(\rho)$ である。同時凸性を $\sigma_{k}=I/d$ として使うと $D(\sum_{k}\lambda_{k}\rho_{k}\Vert I/d)\le\sum_{k}\lambda_{k}D(\rho_{k}\Vert I/d)$ で、代入すると $S(\sum_{k}\lambda_{k}\rho_{k})\ge\sum_{k}\lambda_{k}S(\rho_{k})$ である（凹性のページの証明はクラインの不等式だけで済むので、こちらは別の道である）。
+:::
+
+::: problem ★★ 標準：相互情報量の最大値 {#info:ex-qm-mutual-max}
+$\rho_{AB}\in\mathcal D(\mathcal H_{A}\otimes\mathcal H_{B})$ について $I(A{:}B)\le2\log\min(d_{A},d_{B})$ を示し、$d_{A}=d_{B}=d$ のとき $\Phi_{d}$ で等号が成り立つことを確かめよ。
+:::
+
+::: solution
+\ref{info:qi-araki-lieb} から $S(AB)\ge\abs{S(A)-S(B)}$ なので、$I(A{:}B)=S(A)+S(B)-S(AB)\le S(A)+S(B)-\abs{S(A)-S(B)}=2\min(S(A),S(B))$ である。\ref{info:qi-entropy-basic.1} から $S(A)\le\log d_{A}$, $S(B)\le\log d_{B}$ なので、$I(A{:}B)\le2\log\min(d_{A},d_{B})$ である。$\Phi_{d}$ では $S(AB)=0$, $S(A)=S(B)=\log d$ で、$I=2\log d$ である。
+:::
+
+## ホレボ限界と古典容量 {#info:sec-qex-holevo}
+
+対応するページ：\ref{info:page-qi-holevo}
+
+::: problem ★ 基本：三つ組のホレボ量 {#info:ex-qh-trine}
+\ref{info:ex-qd-trine} のアンサンブル $\{\frac13,\varphi_{k}\}$ のホレボ量を求めよ。三つの状態のどれが送られたかについて、受け手が得られる情報は何ビット以下か。
+:::
+
+::: solution
+$\varphi_{k}$ は純粋状態なので $S(\varphi_{k}\varphi_{k}^{*})=0$、平均は $I/2$ で $S=1$ である。よって $\chi=1$ で、\ref{info:qi-holevo-bound} から $I(X;Y)\le1$ ビットである。三つの文字の一様分布のエントロピーは $\log3\approx1.585$ ビットなので、文字を確実に区別することはできない。
+:::
+
+::: problem ★★ 標準：チャネルはホレボ量を減らす {#info:ex-qh-monotone}
+量子チャネル $\Phi$ とアンサンブル $\{p_{x},\rho_{x}\}$ について $\chi(\{p_{x},\Phi(\rho_{x})\})\le\chi(\{p_{x},\rho_{x}\})$ を示せ。
+:::
+
+::: solution
+\ref{info:qi-holevo-basic.1} から、両辺はそれぞれ古典–量子状態 $(\id\otimes\Phi)(\rho_{XQ})$ と $\rho_{XQ}$ の相互情報量 $I(X{:}Q)$ である。$(\id\otimes\Phi)(\rho_{XQ})=\sum_{x}p_{x}E_{xx}\otimes\Phi(\rho_{x})$ であり、\ref{info:qi-ssa-consequences.2}（局所的な処理は相互情報量を増やさない）から主張が成り立つ。
+:::
+
+## もつれの判定と蒸留 {#info:sec-qex-entanglement}
+
+対応するページ：\ref{info:page-qi-entanglement}
+
+::: problem ★ 基本：ベル状態と積状態の混合 {#info:ex-qx-mixture}
+$\rho\defeq\frac12\Phi^{+}(\Phi^{+})^{*}+\frac12E_{00}\otimes E_{00}$ の部分転置の固有値を求め、$\rho$ がもつれていることを示せ。
+:::
+
+::: solution
+基底 $e_{00},e_{01},e_{10},e_{11}$ で $\rho=\frac14\begin{pmatrix}3&0&0&1\\0&0&0&0\\0&0&0&0\\1&0&0&1\end{pmatrix}$ である。部分転置は $(e_{00},e_{11})$ 成分の $\frac14$ を $(e_{01},e_{10})$ 成分に移すので、$\rho^{T_{B}}$ は対角成分 $\frac34,0,0,\frac14$ と $(e_{01},e_{10})$ の非対角成分 $\frac14$ をもつ。固有値は $\frac34$, $\frac14$, $\pm\frac14$ で、$-\frac14<0$ なので、\ref{info:qi-peres-criterion} から $\rho$ はもつれている（numpy でも確かめた）。
+:::
+
+::: problem ★★ 標準：縮約判定 {#info:ex-qx-reduction}
+$\rho_{AB}$ が分離可能なら $\rho_{A}\otimes I-\rho_{AB}\ge0$ であることを示せ（**縮約判定**）。これを使って $\Phi_{d}$ がもつれていることを示せ。
+:::
+
+::: solution
+$\rho_{AB}=\sum_{k}p_{k}\alpha_{k}\otimes\beta_{k}$ なら $\rho_{A}=\sum_{k}p_{k}\alpha_{k}$ で、$\rho_{A}\otimes I-\rho_{AB}=\sum_{k}p_{k}\alpha_{k}\otimes(I-\beta_{k})$ である。$\beta_{k}$ の固有値は $[0,1]$ にあるので $I-\beta_{k}\ge0$ で、半正値行列のテンソル積は半正値なので、和も半正値である。$\Phi_{d}$ では $\rho_{A}=I/d$ で、$\frac1dI\otimes I-\Phi_{d}\Phi_{d}^{*}$ は $\Phi_{d}$ を固有ベクトルとして固有値 $\frac1d-1<0$ をもつ（$d\ge2$）。よって $\Phi_{d}$ は分離可能でない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 演習の多くは、固有値の計算と、各ページの不等式（クラインの不等式・劣加法性・データ処理不等式）の当てはめだけで解ける。リーブの凹性定理が背後にあるのは、相対エントロピーの単調性の節の問題とホレボ量の単調性の問題である。
+
+**変形と一般化.** 縮約判定は、正値写像 $Y\mapsto\tr(Y)I-Y$ を片側に施した判定で、\ref{info:qi-horodecki-sufficiency.1} の正値写像による判定の一例である。量子ビットでは、この写像は転置とユニタリ共役の合成に等しい（$\tr(Y)I-Y=(XZ)Y^{\mathsf T}(XZ)^{*}$ を確かめよ）ので、縮約判定は PPT 判定と同値になる。
+
+**高い視点から.** 量子情報理論の多くの結果は、「エントロピーの差を相対エントロピーとして書き、その非負性や単調性を使う」という同じ型の議論でできている。比喩で言えば、相対エントロピーは量子情報理論の物差しで、ほとんどの不等式は、物差しを正しい二つの状態の間に当てることで読み取れる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

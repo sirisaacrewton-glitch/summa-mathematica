@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>演習：統計的因果推論 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/12-causal-inference/08-exercises.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 演習：統計的因果推論 {#stat:page-exercises-causal-inference keywords="exercises, causal inference, ATE ATT and selection bias from a joint table, Simpson's paradox and standardization to each group's stratum distribution, exact Neyman variance by enumeration, Bernoulli randomization and Horvitz-Thompson estimator variance, propensity score constant implies independence, ATT under one-sided positivity by odds weighting, variance of IPW, efficiency of AIPW with true nuisance functions over IPW, Markov equivalence of chains and forks, back-door adjustment numerical example, parents of the treatment satisfy the back-door criterion, Wald estimator and compliance type proportions"}
+
+この系列（統計的因果推論）の各ページの内容を使う演習を、ページの順に並べた。各ページの末尾の「問題」はそのページの内容の確認で、ここに集めたのは計算練習、仮定を変えたときの振る舞いを調べるもの、二つ以上のページの結果を組み合わせるものである。難しさの目安は ★ 基本、★★ 標準、★★★ 発展である。
+
+## 記法と定義の確認 {#stat:sec-cix-notation}
+
+::: notation
+- 記号と用語は、各節の見出しの下に示した対応するページの約束に従う。$T$ は処置、$Y(t)$ は潜在結果、$\tau=\tau_{\mathrm{ATE}}$ は平均処置効果、$e$ は傾向スコア、$\mu_{t}(X)=E[Y(t)\mid X]$ である。
+- **選択公理**：このページの解答の中では使わない（引用する結果が使う場合は、そのページの注意のとおり）。
+:::
+
+## 潜在結果の枠組み {#stat:sec-po-exercises}
+
+対応するページ：\ref{stat:page-potential-outcomes}
+
+::: problem ★ 基本：表から平均処置効果と選択の偏りを求める {#stat:ex-pox-table}
+個体が 4 つの型に分かれ、その割合と $(T,Y(0),Y(1))$ が次のとおりとする：型 1（割合 $0.3$）$(1,2,5)$、型 2（$0.2$）$(1,4,4)$、型 3（$0.4$）$(0,1,2)$、型 4（$0.1$）$(0,3,6)$。一致性の仮定のもとで $\tau_{\mathrm{ATE}}$、$\tau_{\mathrm{ATT}}$、関連の差、選択の偏りを求め、\ref{stat:selection-bias-decomposition} が成り立つことを確かめよ。
+:::
+
+::: solution
+個体処置効果は型の順に $3,0,1,3$ なので $\tau_{\mathrm{ATE}}=0.9+0+0.4+0.3=1.6$ である。$P(T=1)=0.5$ で、$\tau_{\mathrm{ATT}}=(0.3\cdot3+0.2\cdot0)/0.5=1.8$ である。$E[Y\mid T=1]=E[Y(1)\mid T=1]=(0.3\cdot5+0.2\cdot4)/0.5=4.6$、$E[Y\mid T=0]=E[Y(0)\mid T=0]=(0.4\cdot1+0.1\cdot3)/0.5=1.4$ で、関連の差は $3.2$ である。選択の偏りは $E[Y(0)\mid T=1]-E[Y(0)\mid T=0]=(0.3\cdot2+0.2\cdot4)/0.5-1.4=2.8-1.4=1.4$ で、$1.8+1.4=3.2$ となり分解が確かめられる。
+:::
+
+::: problem ★★ 標準：腎結石のデータの標準化 {#stat:ex-pox-simpson-standardize}
+\ref{stat:simpson-kidney} の表で、層ごとの成功率を (1) A（開腹手術）を受けた患者の結石の大きさの分布、(2) B を受けた患者の分布で平均し直し、どちらの分布で比べても A の成功率が B より高いことを確かめよ。この結果と全体の成功率の比較が食い違う理由を、\ref{stat:simpson-no-reversal} を使って説明せよ。
+:::
+
+::: solution
+(1) A の患者の分布は小 $87/350$、大 $263/350$ である。A は $\frac{87}{350}\cdot\frac{81}{87}+\frac{263}{350}\cdot\frac{192}{263}=\frac{273}{350}\approx0.780$、B は $\frac{87}{350}\cdot\frac{234}{270}+\frac{263}{350}\cdot\frac{55}{80}\approx0.732$。(2) B の患者の分布は小 $270/350$、大 $80/350$ で、A は $\frac{270}{350}\cdot\frac{81}{87}+\frac{80}{350}\cdot\frac{192}{263}\approx0.885$、B は $\frac{289}{350}\approx0.826$ である（python で確かめた）。どちらでも A が高い。同じ層の分布で比べれば層の中の差の凸結合になり（\ref{stat:simpson-no-reversal} の証明と同じ計算）、層の中ではどちらも A が高いからである。全体の成功率は各治療が自分の患者の層の分布で平均したもので、二つの分布が大きく違う（層と処置が独立でない）ために逆転する。
+:::
+
+## ネイマンの無作為化実験 {#stat:sec-ney-exercises}
+
+対応するページ：\ref{stat:page-neyman-randomization}
+
+::: problem ★ 基本：数え上げによるネイマンの分散の確認 {#stat:ex-neyx-enumerate}
+$n=4$, $n_{1}=2$ の完全無作為化実験で、潜在結果を $Y(1)=(3,5,4,8)$、$Y(0)=(1,2,4,3)$ とする。6 通りの割り付けすべてについて $\hat\tau$ を計算し、その平均と分散が \ref{stat:neyman-unbiased-variance} の値と一致することを確かめよ。
+:::
+
+::: solution
+$\tau=\frac{20-10}{4}=2.5$ である。処置群が $\{1,2\},\{1,3\},\{1,4\},\{2,3\},\{2,4\},\{3,4\}$ のとき $\hat\tau=0.5,1,2.5,2.5,4,4.5$ で、平均は $15/6=2.5=\tau$ である。分散は $\frac16\sum(\hat\tau-2.5)^{2}=\frac16(4+2.25+0+0+2.25+4)=\frac{12.5}{6}=\frac{25}{12}$ である。一方 $S_{1}^{2}=\frac{14}{3}$、$S_{0}^{2}=\frac53$、$S_{\tau}^{2}=\frac{13}{3}$（個体処置効果は $(2,3,0,5)$）で、公式の値は $\frac{14}{6}+\frac56-\frac{13}{12}=\frac{25}{12}$ となり一致する（python でも確かめた）。
+:::
+
+::: problem ★★ 標準：ベルヌーイ割り付けとホルヴィッツ–トンプソン型の推定量 {#stat:ex-neyx-bernoulli}
+潜在結果を定数とし、$W_{1},\dots,W_{n}$ を独立に $P(W_{i}=1)=q\in(0,1)$ で割り付ける。$\hat\tau_{\mathrm{HT}}\defeq\frac1n\sum_{i}\bigl(\frac{W_{i}Y_{i}(1)}{q}-\frac{(1-W_{i})Y_{i}(0)}{1-q}\bigr)$ が $\tau$ の不偏推定量であることを示し、その分散を求めよ。
+:::
+
+::: solution
+$E[W_{i}]=q$ から不偏性が従う。$\hat\tau_{\mathrm{HT}}=\frac1n\sum_{i}W_{i}b_{i}-\frac1n\sum_{i}\frac{Y_{i}(0)}{1-q}$（$b_{i}\defeq\frac{Y_{i}(1)}{q}+\frac{Y_{i}(0)}{1-q}$）と書け、$W_{i}$ は独立なので
+$$
+\operatorname{Var}(\hat\tau_{\mathrm{HT}})=\frac{q(1-q)}{n^{2}}\sum_{i}b_{i}^{2}=\frac1{n^{2}}\sum_{i}\Bigl(\frac{1-q}{q}Y_{i}(1)^{2}+\frac{q}{1-q}Y_{i}(0)^{2}+2Y_{i}(1)Y_{i}(0)\Bigr)
+$$
+である。平方和がそのまま現れるので、潜在結果に定数を足すと分散が変わる（完全無作為化の平均の差では、\ref{stat:neyman-unbiased-variance.2} のとおり分散は偏差だけで決まる）。
+:::
+
+## 条件付き交換可能性と傾向スコア {#stat:sec-ip-exercises}
+
+対応するページ：\ref{stat:page-ignorability-propensity}
+
+::: problem ★ 基本：傾向スコアが定数なら処置は共変量と独立 {#stat:ex-ipx-constant-ps}
+傾向スコアが定数 $e(X)=q$ a.s. なら、$T$ と $X$ は独立であることを示せ。逆も成り立つことを示せ。
+:::
+
+::: solution
+$e(X)=q$ とする。$B\in\sigma(X)$ について、条件付き期待値の定義から $P(\{T=1\}\cap B)=E[e(X)\mathbf{1}_{B}]=qP(B)=P(T=1)P(B)$（$P(T=1)=E[e(X)]=q$）で、$\{T=0\}$ についても補集合をとって同様である。逆に独立なら \ref{prb:conditional-properties.6} から $P(T=1\mid X)=P(T=1)$ で定数である。
+:::
+
+::: problem ★★ 標準：片側の正値性のもとでの処置群の平均処置効果 {#stat:ex-ipx-att-odds}
+$t=0$ についての条件付き交換可能性 $\sigma(T)\perp\!\!\!\perp\sigma(Y(0))\mid\sigma(X)$ と、ある $\delta>0$ について $e(X)\le1-\delta$ a.s. を仮定し（$e(X)>0$ は仮定しない）、一致性の仮定と $Y(0),Y(1)\in L^{1}$、$P(T=1)>0$ をおく。
+$$
+E[Y(0)\mid T=1]=\frac1{P(T=1)}E\Bigl[\frac{e(X)}{1-e(X)}(1-T)Y\Bigr]
+$$
+を示し、$\tau_{\mathrm{ATT}}$ が観測分布から決まることを結論せよ。
+:::
+
+::: solution
+\ref{stat:ipw-basic-identity} の後半（その証明は $t=0$ の条件付き交換可能性だけを使い、正値性は使わない）を、非負で $\sigma(X,Y(0))$ 可測な $V\defeq\frac{e(X)}{1-e(X)}Y(0)^{\pm}$ と $V'\defeq Y(0)^{\pm}$ に使う。前者から $E[(1-T)V]=E[(1-e(X))V]=E[e(X)Y(0)^{\pm}]$、後者から $E[(1-T)Y(0)^{\pm}]=E[(1-e(X))Y(0)^{\pm}]$ で、後者の両辺は有限なので $E[Y(0)^{\pm}]$ から引くと $E[TY(0)^{\pm}]=E[e(X)Y(0)^{\pm}]$ を得る。よって $E[(1-T)V]=E[TY(0)^{\pm}]$ で、$\frac{e}{1-e}\le\frac1\delta$ からどれも有限である。$\pm$ の差をとり、一致性の仮定から $(1-T)Y=(1-T)Y(0)$ を使うと $E\bigl[\frac{e(X)}{1-e(X)}(1-T)Y\bigr]=E[TY(0)]$ となり、$P(T=1)$ で割ると主張である。$E[Y(1)\mid T=1]=E[Y\mid T=1]$ は観測から決まるので、$\tau_{\mathrm{ATT}}$ も決まる。
+:::
+
+## 逆確率重み付けと二重頑健推定 {#stat:sec-ipw-exercises}
+
+対応するページ：\ref{stat:page-ipw-aipw}
+
+::: problem ★ 基本：逆確率重み付け推定量の分散 {#stat:ex-ipwx-variance}
+共変量がなく傾向スコアが定数 $q$（$T$ は潜在結果と独立）で、$Y(1)\equiv1$, $Y(0)\equiv0$ とする。$\hat\tau_{\mathrm{IPW}}$ と正規化した推定量 $\hat\tau_{\mathrm{H}}$（\ref{stat:hajek-ipw}）の分散を比べよ。
+:::
+
+::: solution
+$\hat\tau_{\mathrm{IPW}}=\frac1n\sum_{i}T_{i}/q$ で、$\operatorname{Var}(T_{i}/q)=\frac{1-q}{q}$ なので分散は $\frac{1-q}{nq}$ である。一方 $\hat\tau_{\mathrm{H}}$ は、処置群が空でなければ $\frac{\sum T_{i}/q}{\sum T_{i}/q}-0=1$ でつねに正しい値をとり、分散は処置群が空になる確率 $(1-q)^{n}$ の分だけしかない（その場合 $0$ と定めたので、分散は $(1-q)^{n}(1-(1-q)^{n})$）。結果が定数のときに重みの合計の揺らぎをそのまま拾うのが IPW の弱点で、正規化はそれを取り除く。
+:::
+
+::: problem ★★★ 発展：真の局外関数をもつ AIPW は IPW より分散が小さい {#stat:ex-ipwx-efficiency}
+このページの仮定に加え、$Y(0),Y(1)\in L^{2}$、$e(X)\in[\delta,1-\delta]$ とする。$\xi\defeq\frac{TY}{e(X)}-\frac{(1-T)Y}{1-e(X)}$ と、真の $\mu_{t}$, $e$ を使った $\psi^{*}\defeq\psi(O;\mu,e)$（\ref{stat:aipw-estimator}）について、$\operatorname{Var}(\xi)=\operatorname{Var}(\psi^{*})+\operatorname{Var}(\xi-\psi^{*})$ を示せ。とくに、傾向スコアが既知でも、真の回帰関数で補正した AIPW の方が漸近分散が小さいか等しい。
+:::
+
+::: solution
+$R\defeq\xi-\psi^{*}=\bigl(\frac{T}{e}-1\bigr)\mu_{1}-\bigl(\frac{1-T}{1-e}-1\bigr)\mu_{0}$（引数 $X$ を省く）である。$E[T\mid X]=e$ から $E[R\mid X]=0$ で、$E[R]=0$ である。$\psi^{*}=\mu_{1}-\mu_{0}+\frac{T(Y-\mu_{1})}{e}-\frac{(1-T)(Y-\mu_{0})}{1-e}$ の各項と $R$ の積の期待値を調べる。$E[R(\mu_{1}-\mu_{0})]=E[(\mu_{1}-\mu_{0})E[R\mid X]]=0$ である。$T=1$ のとき $R=g(X)$（$g\defeq(\frac1e-1)\mu_{1}+\mu_{0}$）なので、$\frac{T(Y-\mu_{1})}{e}R=\frac{T(Y-\mu_{1})}{e}g(X)$ と書ける。\ref{stat:aipw-bias-formula} の証明の Step 2 と同じく $E[T(Y-\mu_{1})\mid X]=e(\mu_{1}-\mu_{1})=0$ なので、塔の性質と取り出しから（$L^{2}$ の仮定と $e\ge\delta$ で積は可積分）この期待値は $0$ である。対照群の項も同様に $0$ である。よって $\operatorname{Cov}(\psi^{*},R)=0$ で、$\xi=\psi^{*}+R$ から主張を得る。\ref{prb:clt} から $\sqrt n$ 倍した標本平均の漸近分散はそれぞれ $\operatorname{Var}(\xi)$, $\operatorname{Var}(\psi^{*})$ である。
+:::
+
+## 因果 DAG と d 分離 {#stat:sec-dag-exercises}
+
+対応するページ：\ref{stat:page-causal-dag}
+
+::: problem ★ 基本：鎖の分解から条件付き独立性 {#stat:ex-dagx-chain}
+DAG $a\to b\to c$ に沿って分解する分布 $p(x)=k_{a}(x_{a})k_{b}(x_{b}\mid x_{a})k_{c}(x_{c}\mid x_{b})$ について、$X_{a}\perp\!\!\!\perp X_{c}\mid X_{b}$ を直接の計算で確かめよ。これは \ref{stat:global-markov} のどの d 分離に当たるか。
+:::
+
+::: solution
+$p(x_{a},x_{b})=k_{a}k_{b}$（$x_{c}$ について和）、$p(x_{b},x_{c})=\bigl(\sum_{x_{a}}k_{a}k_{b}\bigr)k_{c}=p(x_{b})k_{c}$ である。よって $p(x_{a},x_{b},x_{c})p(x_{b})=k_{a}k_{b}k_{c}p(x_{b})=p(x_{a},x_{b})p(x_{b},x_{c})$ となる。$a$ と $c$ を結ぶ唯一の経路 $a\to b\to c$ は非合流点 $b$ で塞がれるので、$\{a\}$ と $\{c\}$ は $\{b\}$ で d 分離され、これがその実例である。
+:::
+
+::: problem ★★ 標準：マルコフ同値 {#stat:ex-dagx-equivalence}
+3 頂点の DAG $a\to b\to c$、$a\leftarrow b\leftarrow c$、$a\leftarrow b\to c$、$a\to b\leftarrow c$ について、それぞれの d 分離の関係（互いに素な一点集合の組と条件の集合）をすべて列挙し、はじめの三つは同じ d 分離の関係をもち、四つ目だけが異なることを示せ。
+:::
+
+::: solution
+どの DAG でも $a$-$b$, $b$-$c$ は隣接するので、それらを分離する集合はない。$a$ と $c$ を結ぶ経路は $a-b-c$ だけである。はじめの三つでは $b$ は非合流点なので、経路は $\emptyset$ のもとで活性、$\{b\}$ で塞がれる：$a$ と $c$ は $\{b\}$ で d 分離され、$\emptyset$ では d 分離されない。四つ目では $b$ は合流点なので逆に、$\emptyset$ で塞がれ、$\{b\}$ のもとで活性である。よって四つ目だけ d 分離の関係が異なる。観測分布の条件付き独立性からは、はじめの三つの向きは区別できない（\ref{stat:global-markov} と \ref{stat:d-separation-completeness}）。
+:::
+
+## 構造方程式モデルとバックドア・フロントドア基準 {#stat:sec-scm-exercises}
+
+対応するページ：\ref{stat:page-scm-do}
+
+::: problem ★ 基本：バックドア調整の数値例 {#stat:ex-scmx-backdoor-number}
+DAG $z\to a\to y$, $z\to y$ のすべて $\{0,1\}$ 値の構造方程式モデルで、$P(z=1)=0.5$、$P(a=1\mid z)=0.2,0.8$（$z=0,1$）、$P(y=1\mid a,z)$ を $(a,z)=(0,0),(0,1),(1,0),(1,1)$ の順に $0.1,0.5,0.3,0.7$ とする。$p_{a}(y=1)$（$a=0,1$）と $p(y=1\mid a)$ を求め比べよ。
+:::
+
+::: solution
+\ref{stat:backdoor-adjustment}（$Z=\{z\}$）から $p_{a=1}(y=1)=0.5\cdot0.3+0.5\cdot0.7=0.5$、$p_{a=0}(y=1)=0.5\cdot0.1+0.5\cdot0.5=0.3$ で、効果は $0.2$ である。$P(a=1)=0.5$ で、$p(y=1\mid a=1)=(0.5\cdot0.2\cdot0.3+0.5\cdot0.8\cdot0.7)/0.5=0.62$、$p(y=1\mid a=0)=(0.5\cdot0.8\cdot0.1+0.5\cdot0.2\cdot0.5)/0.5=0.18$ で、差は $0.44$ である。$z=1$ の人ほど処置を受けやすく結果も良いので、単純な比較は効果を過大に見せる。
+:::
+
+::: problem ★★ 標準：親による調整 {#stat:ex-scmx-parents}
+処置が一頂点 $A=\{a\}$ で、$Y\cap\mathrm{pa}(a)=\emptyset$ とする。$Z\defeq\mathrm{pa}(a)$ はつねに $(A,Y)$ についてバックドア基準をみたすことを示せ。
+:::
+
+::: solution
+1：$u\in\mathrm{pa}(a)$ が $a$ の子孫なら $a\to\dots\to u\to a$ と $a$ に戻る有向歩道ができ、非巡回性に反する。2：バックドア経路 $(a,w_{1},\dots,w_{k})$ は $w_{1}\to a$ なので $w_{1}\in\mathrm{pa}(a)$ で、$w_{k}\in Y$ は $\mathrm{pa}(a)$ に属さないから $w_{1}$ は内部の頂点である。位置 1 では辺 $w_{1}\to a$ が $w_{1}$ から出ていくので非合流点で、$w_{1}\in Z$ だから経路は塞がれる。
+:::
+
+## 操作変数と局所平均処置効果 {#stat:sec-iv-exercises}
+
+対応するページ：\ref{stat:page-iv-late}
+
+::: problem ★ 基本：遵守の型の割合 {#stat:ex-ivx-types}
+\ref{stat:late-theorem} の仮定のもとで、常時受容者の割合は $E[D\mid Z=0]$、非受容者の割合は $1-E[D\mid Z=1]$ であることを示せ。勧められた群で $60\%$、勧められなかった群で $20\%$ が処置を受けたとき、三つの型の割合を求めよ。
+:::
+
+::: solution
+\ref{stat:late-theorem} の証明の Step 2 から $E[D\mid Z=0]=E[D(0)]=P(D(0)=1)$ で、単調性から $D(0)=1$ なら $D(1)=1$ なので、これは常時受容者の割合である。同様に $1-E[D\mid Z=1]=P(D(1)=0)$ は、単調性から $D(0)=0$ も成り立つので非受容者の割合である。数値では常時受容者 $0.2$、非受容者 $0.4$、遵守者 $0.6-0.2=0.4$ である。
+:::
+
+::: problem ★★ 標準：処置を受けた人と受けなかった人の単純比較の偏り {#stat:ex-ivx-naive}
+\ref{stat:late-theorem} の仮定のもとで、$Z$ を無視して $D=1$ と $D=0$ の人の結果を比べた $E[Y\mid D=1]-E[Y\mid D=0]$ は、一般に遵守者の平均処置効果と一致しないことを、常時受容者の $Y(1)$ の平均が遵守者のそれより大きい例で示せ。
+:::
+
+::: solution
+$P(Z=1)=\frac12$、型の割合を常時受容者 $0.2$、遵守者 $0.4$、非受容者 $0.4$ とし、潜在結果は型ごとに定数で、常時受容者 $(Y(0),Y(1))=(5,6)$、遵守者 $(1,2)$、非受容者 $(1,1)$ とする（遵守者の効果は $1$）。$D=1$ は常時受容者全員と $Z=1$ の遵守者で、確率は $0.2+0.2=0.4$、$E[Y\mid D=1]=(0.2\cdot6+0.2\cdot2)/0.4=4$ である。$D=0$ は非受容者全員と $Z=0$ の遵守者で、確率 $0.6$、$E[Y\mid D=0]=(0.4\cdot1+0.2\cdot1)/0.6=1$ である。差は $3$ で、遵守者の効果 $1$ と一致しない。一方ワルドの比は $\frac{E[Y\mid Z=1]-E[Y\mid Z=0]}{0.6-0.2}$ で、$E[Y\mid Z=1]=0.2\cdot6+0.4\cdot2+0.4\cdot1=2.4$、$E[Y\mid Z=0]=0.2\cdot6+0.4\cdot1+0.4\cdot1=2.0$ から $0.4/0.4=1$ となり、正しく遵守者の効果を与える。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 数値の問題は、どれも仮定の役割を見るために単純な離散の場合にしてある。結論は、各ページの定理の仮定（独立性・一致性の仮定・正値性・バックドア基準など）がみたされる限り、連続の場合にもそのまま通じる。
+
+**変形と一般化.** AIPW が IPW より分散が小さいという問題の結論は、AIPW の推定関数が局外パラメータの接空間に直交する（効率的影響関数である）ことの、最も簡単な場合の現れである。マルコフ同値の問題は、観測分布だけからは因果の向きが部分的にしか決まらないことを示し、構造学習の出発点になる。
+
+**高い視点から.** これらの演習は、系列全体の二つの柱を練習するものである。一つは、因果効果を「欠けた潜在結果の平均」として書き、仮定のもとで観測できる量に書き換える計算である。もう一つは、どの仮定が成り立つかをグラフの形から判定する組合せの議論である。前者は確率論の計算、後者はグラフの探索であり、統計的因果推論はこの二つを橋渡しする学問だと言える。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
