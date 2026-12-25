@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>シャプレー値の確率的解釈と別の特徴づけ | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/04-mathematical-economics/12-cooperative-games/04-shapley.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# シャプレー値の確率的解釈と別の特徴づけ {#econ:page-cg-shapley keywords="Shapley value as expected marginal contribution in a uniformly random order, Monte Carlo estimation with Hoeffding bound, multilinear extension (Owen 1972), Shapley value as integral of the gradient along the diagonal, Banzhaf value as the gradient at the center, beta integrals, UN Security Council indices 421/2145 and 4/2145, unanimity games are linearly independent, Young's theorem (marginality, efficiency, symmetry characterize the Shapley value, 1985), potential of Hart and Mas-Colell (1989), SHAP (Lundberg and Lee 2017), data Shapley"}
+
+シャプレー値の公理による特徴づけ（効率性・対称性・ナルプレイヤー・加法性）は\ref{soc:shapley-theorem}で証明した。このページでは、シャプレー値を別の角度から三通りに眺める。(1) **確率の言葉**：シャプレー値は、参加者をでたらめな順に並べたときの限界貢献の期待値であり、乱数で並べ方を抜き出せば推定できる。さらに、各参加者が独立に確率 $t$ で提携に加わるとして、$t$ を $[0,1]$ で一様に選ぶと、シャプレー値は「自分の参加が価値を変える量」の期待値になる（オーウェンの多重線形拡張）。$t=\frac12$ に固定したものがバンザフ指数である。国連安全保障理事会の二つの指数を、この方法で一度に計算する。(2) **ヤングの定理**：加法性の代わりに、「自分の限界貢献だけで自分の取り分が決まる」という条件を課しても、シャプレー値がただ一つの解になる。(3) **ポテンシャル**：シャプレー値は、ある関数（ポテンシャル）の「差分による勾配」である（ハート–マスコレル）。最後に、機械学習で予測の根拠を説明する方法（SHAP）への応用を紹介する。
+
+## 記法と定義の確認 {#econ:sec-cgs-notation}
+
+::: notation
+- 提携ゲームとその空間 $\mathcal{G}_{N}$、シャプレー値 $\phi$、解、配分の公理、全員一致ゲーム $u_{T}$ とその展開の係数 $d_{T}$ は\ref{soc:page-shapley-shubik}のとおりである（\ref{soc:tu-game}、\ref{soc:shapley-value}、\ref{soc:shapley-axioms}、\ref{soc:unanimity-game}、\ref{soc:unanimity-basis}）。
+- 並べ方の全体 $\Pi$ と $m^{\sigma}$ は\ref{econ:cg-marginal-vector}のとおりで、$\phi(v)=\frac{1}{n!}\sum_{\sigma}m^{\sigma}$ である（\ref{econ:cg-marginal-vector-sums}）。
+- \ref{soc:simple-game}と\ref{soc:banzhaf-index}の記法（絶対指数 $\beta'_{i}$）を使う。
+- 確率は有限の標本空間の上だけで使い、独立な確率変数の標本平均の評価には\ref{prb:hoeffding-sample-mean}を使う。
+- **選択公理**：このページでは使わない。
+:::
+
+## でたらめな順番と標本による推定 {#econ:sec-cgs-random-order}
+
+::: proposition 限界貢献の期待値 {#econ:cg-shapley-expectation keywords="if sigma is uniformly distributed on the n! orderings, phi_i(v) = E[m^sigma_i]; i.i.d. samples give an unbiased estimator whose error is controlled by Hoeffding's inequality" refname="シャプレー値は限界貢献の期待値"}
+$\sigma$ を $\Pi$ の上の一様分布に従う確率変数とする。
+
+1. $\phi_{i}(v)=E[m^{\sigma}_{i}]$ である。
+2. $\sigma_{1},\dots,\sigma_{K}$ を独立に一様に選び、$\hat\phi_{i}\defeq\frac1K\sum_{k=1}^{K}m^{\sigma_{k}}_{i}$ とおく。$a_{i}\le v(S+i)-v(S)\le b_{i}$（$S\subseteq N-i$）となる $a_{i}<b_{i}$ をとると、すべての $\varepsilon>0$ について次が成り立つ。
+
+$$
+P\bigl(|\hat\phi_{i}-\phi_{i}(v)|\ge\varepsilon\bigr)\le2\exp\Bigl(-\frac{2K\varepsilon^{2}}{(b_{i}-a_{i})^{2}}\Bigr).
+$$
+:::
+
+::: intuition
+参加者をでたらめな順に並べて、その人が加わったときに増えた価値を記録する。これを何度も繰り返して平均すれば、シャプレー値に近づく。何回繰り返せば十分かは、限界貢献の幅だけで決まり、参加者の数には直接よらない。
+:::
+
+::: proof
+1 は\ref{soc:shapley-value}の式が、$n!$ 個の並べ方に等しい確率 $1/n!$ を与えた期待値であることを書き直したものである。2 では、$X_{k}\defeq m^{\sigma_{k}}_{i}$ は独立で同じ分布に従い、値は $[a_{i},b_{i}]$ にあり、1 から平均は $\phi_{i}(v)$ である。よって\ref{prb:hoeffding-sample-mean}から主張が従う。
+:::
+
+## 多重線形拡張 {#econ:sec-cgs-multilinear}
+
+::: definition 多重線形拡張 {#econ:cg-multilinear-extension keywords="f_v(x) = sum over S of v(S) prod_{i in S} x_i prod_{j not in S} (1 - x_j) on [0,1]^n; f_v(x) = E[v(R)] for a random coalition R containing each i independently with probability x_i; f_v agrees with v at the vertices" index="多重線形拡張|たじゅうせんけいかくちょう" refname="多重線形拡張"}
+$v\in\mathcal{G}_{N}$ について、$x\in[0,1]^{n}$ の関数を次で定め、$v$ の**多重線形拡張**という。
+
+$$
+f_{v}(x)\defeq\sum_{S\subseteq N}v(S)\prod_{i\in S}x_{i}\prod_{j\in N\setminus S}(1-x_{j}).
+$$
+:::
+
+::: intuition
+各参加者 $i$ が、ほかの人と独立に確率 $x_{i}$ で提携に加わるとき、できあがった提携の価値の期待値が $f_{v}(x)$ である。全員の確率が $0$ か $1$（立方体の頂点）なら提携は確定し、$f_{v}$ はもとの $v$ の値に一致する。
+:::
+
+::: lemma 多重線形拡張の偏微分 {#econ:cg-multilinear-derivative keywords="partial derivative of f_v in x_i equals sum over S subset N - i of (v(S + i) - v(S)) prod_{j in S} x_j prod_{j in N - i - S} (1 - x_j): the expected marginal contribution of i to the random coalition of the others" refname="多重線形拡張の偏微分"}
+$x\in[0,1]^{n}$ と $i\in N$ について、次が成り立つ。
+
+$$
+\frac{\partial f_{v}}{\partial x_{i}}(x)=\sum_{S\subseteq N-i}\bigl(v(S+i)-v(S)\bigr)\prod_{j\in S}x_{j}\prod_{j\in N\setminus(S+i)}(1-x_{j}).
+$$
+:::
+
+::: intuition
+多重線形拡張を一人の参加確率で微分すると、ほかの人がでたらめに集まった提携に、その人が加わったときに増える価値の期待値になる。
+:::
+
+::: proof
+$S\subseteq N-i$ について $p_{S}(x)\defeq\prod_{j\in S}x_{j}\prod_{j\in N\setminus(S+i)}(1-x_{j})$ とおくと、$p_{S}$ は $x_{i}$ を含まない。$N$ の部分集合は、$S\subseteq N-i$ と $S+i$ のどちらかの形にちょうど一通りに書けるので、定義の和を組にまとめると次のようになる。
+
+$$
+f_{v}(x)=\sum_{S\subseteq N-i}\bigl(v(S+i)\,x_{i}+v(S)\,(1-x_{i})\bigr)p_{S}(x).
+$$
+
+これは $x_{i}$ の一次式なので、$x_{i}$ で微分すれば主張の式を得る。
+:::
+
+::: lemma ベータ積分 {#econ:cg-beta-integral keywords="for nonnegative integers s and r, the integral of t^s (1-t)^r over [0,1] equals s! r! / (s + r + 1)!" refname="整数のベータ積分"}
+$0$ 以上の整数 $s,r$ について、次が成り立つ。
+
+$$
+\int_{0}^{1}t^{s}(1-t)^{r}\,dt=\frac{s!\,r!}{(s+r+1)!}.
+$$
+:::
+
+::: intuition
+区間 $[0,1]$ の上の $t^{s}(1-t)^{r}$ の積分は、階乗だけで書ける。$n$ 人をでたらめに並べたとき、特定の $s$ 人が自分の前に、残りの $r$ 人が後ろに来る確率と同じ形をしている。
+:::
+
+::: proof
+$r$ についての帰納法で、すべての $s$ について同時に示す。$r=0$ では左辺は $\frac{1}{s+1}=\frac{s!}{(s+1)!}$ である。$r\ge1$ とし、$r-1$ では成り立つとする。部分積分で、境界項 $\bigl[\frac{t^{s+1}}{s+1}(1-t)^{r}\bigr]_{0}^{1}$ が $0$ になることを使うと次のようになる。
+
+$$
+\int_{0}^{1}t^{s}(1-t)^{r}\,dt=\frac{r}{s+1}\int_{0}^{1}t^{s+1}(1-t)^{r-1}\,dt=\frac{r}{s+1}\cdot\frac{(s+1)!\,(r-1)!}{(s+r+1)!}=\frac{s!\,r!}{(s+r+1)!}.
+$$
+
+ここで二つ目の等号に帰納法の仮定を $(s+1,r-1)$ について使った。
+:::
+
+::: theorem オーウェンの公式 {#econ:cg-owen-formula keywords="Owen 1972: phi_i(v) = integral from 0 to 1 of the i-th partial derivative of the multilinear extension at (t, ..., t); the Banzhaf value (1/2^(n-1)) sum of marginal contributions equals the partial derivative at (1/2, ..., 1/2); for simple games this is the absolute Banzhaf index" index="オーウェンの公式|おーうぇんのこうしき" refname="オーウェンの公式"}
+$v\in\mathcal{G}_{N}$、$i\in N$ について、$\mathbf{t}\defeq(t,\dots,t)$ と書く。
+
+1. $\phi_{i}(v)=\int_{0}^{1}\frac{\partial f_{v}}{\partial x_{i}}(\mathbf{t})\,dt$ である。
+2. $\beta_{i}(v)\defeq\frac{1}{2^{n-1}}\sum_{S\subseteq N-i}\bigl(v(S+i)-v(S)\bigr)$ とおくと、$\beta_{i}(v)=\frac{\partial f_{v}}{\partial x_{i}}(\tfrac12,\dots,\tfrac12)$ である。$v$ が単純ゲームなら $\beta_{i}(v)$ は絶対バンザフ指数 $\beta'_{i}$ に等しい。
+:::
+
+::: intuition
+全員が同じ確率 $t$ で賛成する（独立に）とき、ある人の参加で増える価値の期待値を考える。シャプレー値は、この「全員に共通の賛成しやすさ」$t$ を $0$ から $1$ まで一様にばらつかせた平均であり、バンザフ指数は $t=\frac12$（コイン投げ）に固定したものである。二つの指数の違いは、投票者の賛否が「共通の雰囲気」で相関しているとみるか、完全に独立とみるかの違いである。
+:::
+
+::: proof
+**Step 1（対角線上の偏微分）.** 【主張：$\frac{\partial f_{v}}{\partial x_{i}}(\mathbf{t})=\sum_{S\subseteq N-i}\bigl(v(S+i)-v(S)\bigr)t^{|S|}(1-t)^{n-1-|S|}$。】 \ref{econ:cg-multilinear-derivative} で $x_{j}=t$ とおけばよい（$|N\setminus(S+i)|=n-1-|S|$）。
+
+**Step 2（1）.** 【主張：積分がシャプレー値の重みを与える。】 Step 1 を $t$ について $[0,1]$ で積分し、\ref{econ:cg-beta-integral} を $s=|S|$、$r=n-1-|S|$ に使うと、$S$ の項の係数は $\frac{|S|!\,(n-1-|S|)!}{n!}$ となる。これは\ref{soc:shapley-subset-formula}の重み $c_{|S|}$ なので、積分は $\phi_{i}(v)$ に等しい。
+
+**Step 3（2）.** 【主張：$t=\frac12$ での値。】 Step 1 で $t=\frac12$ とすると、各項の係数は $2^{-(n-1)}$ で、$\beta_{i}(v)$ に一致する。単純ゲームでは、$v(S+i)-v(S)$ は $S+i$ が勝ち $S$ が負けるときに $1$、それ以外は $0$ である（単調性）。$S\mapsto S+i$ は、そのような $S$ と $i$ のスイング（\ref{soc:banzhaf-index}）の一対一対応なので、和は $\eta_{i}$ であり、$\beta_{i}(v)=\eta_{i}/2^{n-1}=\beta'_{i}$ である。
+
+::: hypcheck
+- 1 は任意の提携ゲームで成り立ち、単調性も優加法性も使わない。2 の後半でだけ、単純ゲームの単調性を使った。
+- 積分の計算は有限和の項ごとの積分であり、極限の交換は要らない。
+:::
+:::
+
+::: example 安全保障理事会の二つの指数 {#econ:cg-ex-unsc-owen keywords="Shapley-Shubik index of a permanent member 421/2145 and of a nonpermanent member 4/2145; absolute Banzhaf indices 53/1024 and 21/4096"}
+\ref{soc:unsc-weighted} の規則で、非常任理事国 $j$ の限界貢献が $1$ になるのは、ほかの国の賛成の集合が、常任理事国 5 か国と、ほかの非常任理事国 9 か国のうちちょうど 3 か国からなるときである。よって全員の確率が $t$ のとき、次が成り立つ。
+
+$$
+\frac{\partial f_{v}}{\partial x_{j}}(\mathbf{t})=\binom{9}{3}t^{8}(1-t)^{6}.
+$$
+
+\ref{econ:cg-owen-formula}から、シャプレー–シュービック指数は $84\cdot\frac{8!\,6!}{15!}=\frac{4}{2145}\approx0.00186$、絶対バンザフ指数は $84/2^{14}=21/4096\approx0.00513$ である。常任理事国 $i$ については、ほかの常任理事国 4 か国と非常任理事国 $m\ge4$ か国が賛成しているときに限り限界貢献が $1$ なので、次が成り立つ。
+
+$$
+\frac{\partial f_{v}}{\partial x_{i}}(\mathbf{t})=\sum_{m=4}^{10}\binom{10}{m}t^{4+m}(1-t)^{10-m}.
+$$
+
+積分すると $\sum_{m=4}^{10}\binom{10}{m}\frac{(4+m)!\,(10-m)!}{15!}=\frac{421}{2145}\approx0.196$、$t=\frac12$ では $848/2^{14}=53/1024\approx0.0518$ である（いずれも分数の計算機で確かめた。シャプレー–シュービック指数の和は $5\cdot\frac{421}{2145}+10\cdot\frac{4}{2145}=1$ である）。これらは\ref{soc:pex-unsc-shapley}、\ref{soc:pex-unsc-banzhaf}の値と一致する。正規化したバンザフ指数では、常任理事国一か国は $848/5080\approx0.167$、非常任理事国一か国は $84/5080\approx0.0165$ で、シャプレー–シュービック指数より非常任理事国の比重が約 9 倍大きい。
+:::
+
+## ヤングの定理 {#econ:sec-cgs-young}
+
+::: definition 限界性と強い単調性 {#econ:cg-marginality keywords="marginality: if v(S + i) - v(S) = w(S + i) - w(S) for all S not containing i then psi_i(v) = psi_i(w); strong monotonicity: inequality of marginal contributions implies inequality of payoffs; strong monotonicity implies marginality" index="限界性|げんかいせい, 強い単調性（解）|つよいたんちょうせい" refname="限界性と強い単調性"}
+$\mathcal{G}_{N}$ 上の解 $\psi$ について、次の条件を考える。
+
+1. **限界性**：$i$ を含まないすべての $S$ について $v(S+i)-v(S)=w(S+i)-w(S)$ なら、$\psi_{i}(v)=\psi_{i}(w)$。
+2. **強い単調性**：$i$ を含まないすべての $S$ について $v(S+i)-v(S)\ge w(S+i)-w(S)$ なら、$\psi_{i}(v)\ge\psi_{i}(w)$。
+
+強い単調性を $v,w$ と $w,v$ の両方に使えば限界性が従う。
+:::
+
+::: intuition
+限界性は、「自分の取り分は、自分がどの提携にどれだけ貢献するかだけで決まり、ほかの人どうしの関係には左右されない」という要請である。強い単調性は、「どの提携への貢献も増えたなら、取り分は減らない」という要請である。
+:::
+
+::: lemma 全員一致ゲームの一次独立性 {#econ:cg-unanimity-independent keywords="the unanimity games u_T are linearly independent, so the coefficients d_T(v) are unique; phi(v) = sum over T of d_T phi(u_T) with phi_i(u_T) = 1/|T| for i in T" refname="全員一致ゲームの一次独立性"}
+1. 実数 $c_{T}$（$T\ne\emptyset$）について $\sum_{T}c_{T}u_{T}=0$ なら、すべての $c_{T}=0$ である。したがって $v=\sum_{T}d_{T}u_{T}$ の係数 $d_{T}=d_{T}(v)$ は $v$ から一意に決まる。
+2. $\phi_{i}(v)=\sum_{T\ni i}d_{T}(v)/|T|$ である。
+:::
+
+::: intuition
+全員一致ゲームによる展開の係数は一通りに決まる。シャプレー値は、各係数を「そろうべき全員で等分」して足したものである。
+:::
+
+::: proof
+**1.** $c_{T}\ne0$ となる $T$ があるとして、そのうち要素の数が最小のものを $T_{0}$ とする。$\sum_{T}c_{T}u_{T}(T_{0})=\sum_{T\subseteq T_{0}}c_{T}$ で、$T\subsetneq T_{0}$ なら $c_{T}=0$ なので、これは $c_{T_{0}}\ne0$ に等しく、仮定に反する。$v=\sum d_{T}u_{T}=\sum d'_{T}u_{T}$ なら差に当てはめて $d_{T}=d'_{T}$ を得る。
+
+**2.** \ref{soc:shapley-value}の式は $v$ について線形なので $\phi(v)=\sum_{T}d_{T}\phi(u_{T})$ である。$\phi$ は配分の公理を満たす（\ref{soc:shapley-theorem}）ので、$u_{T}$ では $T$ の外の参加者はナルプレイヤーで $0$、$T$ の参加者は互いに対称で値が等しく、効率性から各 $1/|T|$ である（\ref{soc:shapley-theorem}の証明の Step 4 と同じ議論）。
+:::
+
+::: theorem ヤングの定理 {#econ:cg-young-theorem keywords="Young 1985: the Shapley value is the unique solution on G_N satisfying efficiency, symmetry and marginality (in particular strong monotonicity); proof by induction on the number of nonzero unanimity coefficients" index="ヤングの定理|やんぐのていり" refname="ヤングの定理"}
+$\mathcal{G}_{N}$ 上の解 $\psi$ が効率性・対称性・限界性を満たすなら、$\psi=\phi$ である。シャプレー値はこの三つ（さらに強い単調性）を満たす。
+:::
+
+::: intuition
+取り分を、全体を分け切り、立場が同じ人を同じに扱い、自分の貢献だけで決まるように定める方法は、シャプレー値しかない。加法性という技術的な条件を、「自分の貢献だけで決まる」という解釈しやすい条件に置き換えられる。
+:::
+
+::: proof
+**Step 1（シャプレー値が条件を満たす）.** 【主張：$\phi$ は効率性・対称性・強い単調性（したがって限界性）を満たす。】 効率性と対称性は\ref{soc:shapley-theorem}である。\ref{soc:shapley-subset-formula}で $\phi_{i}(v)$ は $i$ の限界貢献の正の重み付きの和なので、強い単調性が成り立つ。
+
+$v\in\mathcal{G}_{N}$ について、$d_{T}(v)\ne0$ となる $T$ の個数を $I(v)$ とする（\ref{econ:cg-unanimity-independent.1} から $d_{T}(v)$ は一意に定まる）。$I(v)$ についての帰納法で $\psi(v)=\phi(v)$ を示す。
+
+**Step 2（$I(v)=0$）.** 【主張：$\psi(0)=\phi(0)=0$。】 $I(v)=0$ なら $v=0$ である。零ゲームではどの二人も対称なので $\psi_{i}(0)$ はすべて等しく、効率性から和は $0$ なので、すべて $0$ である。$\phi(0)=0$ も同様である。
+
+**Step 3（共通部分の外の参加者）.** $I(v)\ge1$ とし、$I$ がより小さいゲームでは主張が成り立つとする。$T_{0}\defeq\bigcap\{T:d_{T}(v)\ne0\}$ とおく。【主張：$i\notin T_{0}$ なら $\psi_{i}(v)=\phi_{i}(v)$。】 $w\defeq\sum_{T\ni i}d_{T}(v)u_{T}$ とおく。$i\notin T_{0}$ なので $d_{T}(v)\ne0$ かつ $i\notin T$ となる $T$ があり、\ref{econ:cg-unanimity-independent.1} から $I(w)<I(v)$ である。$v-w=\sum_{T\not\ni i}d_{T}(v)u_{T}$ で、$i\notin T$ なら $u_{T}(S+i)=u_{T}(S)$（$S\not\ni i$）なので、$i$ は $v-w$ のナルプレイヤーであり、$i$ の限界貢献は $v$ と $w$ で等しい。限界性（$\psi$ と、Step 1 から $\phi$ の両方）と帰納法の仮定から、$\psi_{i}(v)=\psi_{i}(w)=\phi_{i}(w)=\phi_{i}(v)$ である。
+
+**Step 4（共通部分の参加者）.** 【主張：$i\in T_{0}$ でも $\psi_{i}(v)=\phi_{i}(v)$。】 $i,j\in T_{0}$ と $i,j$ を含まない $S$ について、$d_{T}(v)\ne0$ となる $T$ は $j$ を含むので $T\not\subseteq S+i$ であり、$u_{T}(S+i)=0$、同様に $u_{T}(S+j)=0$ である。よって $v(S+i)=0=v(S+j)$ で、$i,j$ は $v$ で対称である。対称性から $\psi$ も $\phi$ も $T_{0}$ の上で定数である。効率性と Step 3 から次が成り立つ。
+
+$$
+\sum_{i\in T_{0}}\psi_{i}(v)=v(N)-\sum_{i\notin T_{0}}\psi_{i}(v)=v(N)-\sum_{i\notin T_{0}}\phi_{i}(v)=\sum_{i\in T_{0}}\phi_{i}(v).
+$$
+
+$T_{0}\ne\emptyset$ なら、両辺の定数を比べて $\psi_{i}(v)=\phi_{i}(v)$（$i\in T_{0}$）である（$T_{0}=\emptyset$ なら Step 3 ですべての参加者が済んでいる）。
+
+::: hypcheck
+- **効率性**：Step 2 と Step 4 で使った。
+- **対称性**：Step 2 と Step 4 で使った。
+- **限界性**：Step 3 で使った。加法性は仮定していない（結果として $\psi=\phi$ は加法的になる）。
+- **定義域が $\mathcal{G}_{N}$ 全体であること**：Step 3 で補助のゲーム $w$ に $\psi$ を適用するのに使った。
+- 循環論法の確認：Step 3・4 で使う $\phi$ の性質は Step 1 と\ref{soc:shapley-theorem}で示したもので、ヤングの定理を使わない。
+:::
+:::
+
+::: remark ヤングの定理の文献 {#econ:cg-young-literature}
+H. P. Young, "Monotonic solutions of cooperative games", Internat. J. Game Theory 14 (1985) 65–72 は強い単調性で述べている（\ref{soc:page-shapley-shubik} の補足に書いた確認による。zbMATH の書評、2026-12-23）。上の証明は限界性だけを使うので、少し強い形になっている。
+:::
+
+## ポテンシャル {#econ:sec-cgs-potential}
+
+::: definition ポテンシャル {#econ:cg-potential keywords="Hart-Mas-Colell potential: a function P_v on coalitions with P_v(empty) = 0 and sum over i in S of (P_v(S) - P_v(S - i)) = v(S) for every nonempty S" index="ポテンシャル（提携ゲーム）|ぽてんしゃる" refname="ポテンシャル"}
+$v\in\mathcal{G}_{N}$ について、関数 $P:2^{N}\to\mathbb{R}$ が $P(\emptyset)=0$ と、すべての空でない $S$ について次を満たすとき、$P$ を $v$ の**ポテンシャル**という。
+
+$$
+\sum_{i\in S}\bigl(P(S)-P(S-i)\bigr)=v(S).
+$$
+:::
+
+::: intuition
+$P(S)-P(S-i)$ を、提携 $S$ の中での $i$ の「差分による限界貢献」とみなす。ポテンシャルとは、どの提携でも差分による限界貢献の合計がちょうどその提携の価値になる（効率的になる）ような関数である。
+:::
+
+::: theorem ハート–マスコレルの定理 {#econ:cg-potential-theorem keywords="every game has a unique potential P_v(S) = sum over nonempty T subset S of d_T / |T|, and P_v(N) - P_v(N - i) = phi_i(v); more generally P_v(S) - P_v(S - i) is the Shapley value of i in the subgame on S" index="ハート–マスコレルの定理|はーと–ますこれるのていり" refname="ハート–マスコレルの定理"}
+$v\in\mathcal{G}_{N}$ はただ一つのポテンシャル $P_{v}$ をもち、$P_{v}(S)=\sum_{\emptyset\ne T\subseteq S}d_{T}(v)/|T|$ である。さらに、空でない $S$ と $i\in S$ について、$P_{v}(S)-P_{v}(S-i)$ は部分ゲーム $v_{S}$（\ref{econ:cg-totally-balanced}）での $i$ のシャプレー値に等しい。特に $P_{v}(N)-P_{v}(N-i)=\phi_{i}(v)$ である。
+:::
+
+::: intuition
+すべての提携で「差分の貢献の合計が価値に等しい」という条件だけで、関数 $P$ は一通りに決まり、その差分がシャプレー値になる。シャプレー値は、ある一つの関数の勾配として、すべての部分ゲームで同時に一貫して定まる。
+:::
+
+::: proof
+**Step 1（一意性）.** 【主張：ポテンシャルは高々一つ。】 定義の式は $P(S)=\frac{1}{|S|}\bigl(v(S)+\sum_{i\in S}P(S-i)\bigr)$ と書き直せるので、$P(\emptyset)=0$ から始めて、要素の少ない提携から順に $P$ の値が一通りに決まる。
+
+**Step 2（存在）.** 【主張：$P(S)\defeq\sum_{\emptyset\ne T\subseteq S}d_{T}/|T|$（$d_{T}=d_{T}(v)$）はポテンシャル。】 $P(\emptyset)=0$ である。$i\in S$ について、$P(S)-P(S-i)$ は $T\subseteq S$ で $i\in T$ となる項の和 $\sum_{T\subseteq S,\,T\ni i}d_{T}/|T|$ である。$i\in S$ について足すと、各 $T\subseteq S$ の項は $T$ の要素の数 $|T|$ 回現れるので、和は $\sum_{\emptyset\ne T\subseteq S}d_{T}$ となる。これは\ref{soc:unanimity-basis}の展開を $S$ で評価した $v(S)$ に等しい。
+
+**Step 3（部分ゲームのシャプレー値）.** 【主張：$P(S)-P(S-i)=\phi_{i}(v_{S})$。】 $d_{T}(v)$ の式は $T$ の部分集合での $v$ の値だけを使うので、$T\subseteq S$ なら $d_{T}(v_{S})=d_{T}(v)$ である。\ref{econ:cg-unanimity-independent.2} を参加者の集合 $S$ の部分ゲーム $v_{S}$ に使うと $\phi_{i}(v_{S})=\sum_{T\subseteq S,\,T\ni i}d_{T}(v)/|T|$ であり、Step 2 の差の式と一致する。$S=N$ とすれば最後の主張を得る。
+:::
+
+::: example
+手袋のゲーム（\ref{econ:cg-ex-glove}）では $d_{\{1,2\}}=d_{\{1,3\}}=1$、$d_{N}=-1$、他は $0$ である（\ref{soc:prob-ss-dividends}）。よって $P(N)=\frac12+\frac12-\frac13=\frac23$、$P(\{2,3\})=0$、$P(\{1,3\})=P(\{1,2\})=\frac12$ で、$P(N)-P(N-1)=\frac23$、$P(N)-P(N-2)=\frac16$ となり、シャプレー値 $(2/3,1/6,1/6)$ を得る。
+:::
+
+::: remark ポテンシャルの文献 {#econ:cg-potential-literature}
+ポテンシャルは S. Hart, A. Mas-Colell, "Potential, value, and consistency", Econometrica 57 (1989) 589–614 による。同論文は、ポテンシャルを使ってシャプレー値を部分ゲームとの整合性（一貫性）で特徴づけ、重み付きの場合や効用が譲渡できない場合にも広げている（IDEAS/RePEc の記録と著者の公開ページの要旨で 2026-12-25 に確認。原文は読んでいない）。
+:::
+
+## 機械学習での応用 {#econ:sec-cgs-shap}
+
+以下は 2026-12-25 に原論文・会議録の記録で確かめた範囲の紹介であり、このページの定理の証明には使わない。
+
+**SHAP.** 学習済みのモデル $f$ が入力 $x=(x_{1},\dots,x_{M})$ に対して出した予測 $f(x)$ を、特徴量ごとの寄与に分けたい。S. M. Lundberg と S.-I. Lee（"A unified approach to interpreting model predictions", Advances in Neural Information Processing Systems 30 (NIPS 2017) 4765–4774。arXiv:1705.07874）は、特徴量を参加者とみなし、特徴量の集合 $S$ の価値を、$S$ の特徴量だけを $x$ に固定したときの予測の条件付き期待値 $E[f(z)\mid z_{S}]$ とする提携ゲームを考え、そのシャプレー値を **SHAP 値**とよんだ。効率性から、SHAP 値の和は「何も知らないときの予測の平均」$E[f(z)]$ から実際の予測 $f(x)$ までの差に等しい。同論文の定理 1 は、局所的な正確さ（効率性にあたる）・欠けた特徴量への配分が $0$ であること・一貫性（強い単調性にあたる）を満たす加法的な説明はただ一つであると述べ、その根拠として H. P. Young の 1985 年の定理（\ref{econ:cg-young-theorem}）を挙げている（arXiv 版の本文で確認）。厳密な計算は $2^{M}$ 個の提携を要するので、\ref{econ:cg-shapley-expectation} と同じ並べ方の抜き出しや、重み付き回帰による近似が使われる。
+
+**データの価値.** A. Ghorbani と J. Zou（"Data Shapley: equitable valuation of data for machine learning", Proceedings of the 36th ICML, PMLR 97 (2019) 2242–2251）は、訓練データの各点を参加者とし、データの部分集合で学習したモデルの性能を価値として、データ点のシャプレー値を「データの価値」とする方法を提案した。
+
+**注意.** 価値の関数の作り方（条件付き期待値を使うか、特徴量を基準値に置き換えるかなど）によって、同じモデルでもシャプレー値は異なり、公理による正当化の意味も変わることが指摘されている（M. Sundararajan, A. Najmi, "The many Shapley values for model explanation", Proceedings of the 37th ICML, PMLR 119 (2020) 9269–9278。会議録の要旨で確認）。
+
+## 問題 {#econ:sec-cgs-problems}
+
+::: problem {#econ:prob-cgs-majority-owen}
+三人の多数決（\ref{econ:cg-ex-majority}）の多重線形拡張を求め、\ref{econ:cg-owen-formula}でシャプレー値と絶対バンザフ指数を計算せよ。
+:::
+
+::: solution
+$v(S)=1$ となるのは $|S|\ge2$ のときなので、$f_{v}(x)=x_{1}x_{2}(1-x_{3})+x_{1}(1-x_{2})x_{3}+(1-x_{1})x_{2}x_{3}+x_{1}x_{2}x_{3}=x_{1}x_{2}+x_{1}x_{3}+x_{2}x_{3}-2x_{1}x_{2}x_{3}$ である。$\partial f_{v}/\partial x_{1}=x_{2}+x_{3}-2x_{2}x_{3}$ で、対角線上では $2t-2t^{2}$ となる。積分すると $1-\frac23=\frac13$ がシャプレー値、$t=\frac12$ での値 $1-\frac12=\frac12$ が絶対バンザフ指数である（参加者 $1$ は、ほかの二人の賛否が分かれる二通りでスイングする）。
+:::
+
+::: problem {#econ:prob-cgs-potential-recursion}
+\ref{econ:cg-ex-three-firms} のゲームのポテンシャルを、\ref{econ:cg-potential-theorem}の Step 1 の漸化式で求め、シャプレー値 $(32,23,17)$ を確かめよ。
+:::
+
+::: solution
+一人提携では $P(\{i\})=v(\{i\})=0$ である。二人提携では $P(S)=\frac12(v(S)+0+0)$ なので、$P(\{1,2\})=30$、$P(\{1,3\})=24$、$P(\{2,3\})=15$ である。$P(N)=\frac13(72+30+24+15)=47$ である。よって $P(N)-P(\{2,3\})=32$、$P(N)-P(\{1,3\})=23$、$P(N)-P(\{1,2\})=17$ で、シャプレー値と一致する。
+:::
+
+計算練習と、ほかのページと組み合わせた問題は\ref{econ:sec-cgx-shapley}にある。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{econ:cg-young-theorem} では加法性もナルプレイヤーも仮定していない（ナルプレイヤーの性質は、限界性と零ゲームでの値から従う）。\ref{econ:cg-owen-formula} は任意の提携ゲームで成り立ち、単純ゲームであることは後半の指数との一致にだけ使う。
+
+**変形と一般化.** 多重線形拡張は G. Owen, "Multilinear extensions of games", Management Science 18 (1972) P64–P79 による（INFORMS と EconPapers の記録と要旨で 2026-12-25 に確認）。バンザフ指数は J. F. Banzhaf III, "Weighted voting doesn't work: a mathematical analysis", Rutgers Law Review 19 (1965) 317–343 による（書誌を複数の文献表で 2026-12-25 に確認）。オーウェンの公式で、$t$ の一様分布を一般の確率分布に替えると、シャプレー値とバンザフ指数を含む「半値」の族が得られる。
+
+**高い視点から.** シャプレー値には三つの顔がある。並べ方についての平均（組合せ論）、立方体の対角線に沿った勾配の積分（解析）、ポテンシャルの差分による勾配（力学）である。最後の見方では、シャプレー値は物理のポテンシャルエネルギーから力を導くのと同じ形をしている。比喩で言えば、提携の全体という格子の上に「高さ」$P$ が一通りに決まっていて、各人の取り分は、自分が抜けたときに高さがどれだけ下がるかで測られる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
