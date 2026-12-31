@@ -11689,3 +11689,15 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 02-algebra/03-commutative-algebra/01-basics/07-euclid-pid-ufd.html ― 2026-12-31 ― 修正 1 件：一意分解環の判定 Step 2（⇐）の帰納法で、$n=1$ かつ $m\ge2$ の場合が抜けていた（$n\ge2$ を暗に仮定して $(uq_{2})q_{3}\cdots$ と書いていた）のを、場合分けして補った
 - 02-algebra/03-commutative-algebra/01-basics/09-gcd-bezout.html ― 2026-12-31 ― 修正 1 件：補足の「ネーターな付値環はちょうど離散付値環」に「体でない」を補った（体もネーターな付値環だが DVR ではない）
 - 02-algebra/03-commutative-algebra/01-basics/07-euclid-pid-ufd.html ― 2026-12-31 ― 修正 1 件：フレーリッヒ–シェファードソンの書誌を未確認と明記
+- 04-analysis/03-measure-theory/01-measures/02-caratheodory.html ― 2026-12-31 ― 修正 1 件：半環の補題 3 の証明で各 j の分解 D_{ji} を同時に選ぶ箇所に可算選択公理の使用を明記し、拡張定理の hypcheck（選択公理）にも Step 1 経由の使用を追記
+- 04-analysis/05-partial-differential-equations/01-classical/18-separation-laplace.html ― 2026-12-31 ― 修正 1 件：補足「円周の上の熱の流れ」の半群の生成作用素の符号（√(-∂θ²) → -√(-∂θ²)、半群 e^{-s√(-∂θ²)} を明記）
+- 04-analysis/05-partial-differential-equations/02-functional/04-regularity-counterexamples.html ― 2026-12-31 ― 修正 1 件：L 字型領域の反例で切り落とし関数 η に 0≤η≤1 を追加（Step 3・4 の |u|≤r^α, |∇u|≤|η'|r^α+αr^{α-1} に必要）
+- 04-analysis/06-harmonic-analysis/01-fourier-series/02-fejer.html ― 2026-12-31 ― 修正 1 件：導入文の「f∈L^p なら L^p で収束」に 1≤p<∞ を追加（p=∞ では偽）
+- 05-geometry-topology/01-general-topology/05-advanced-properties/12-implication-map.html ― 2026-12-31 ― 修正 1 件：top:imp-small-spaces の証明 Step 2 で一点集合 {a},{b} を「二点集合」と呼んでいた誤記を「異なる二点 a,b の一点集合 {a},{b} は交わらない閉集合」に直した
+- 05-geometry-topology/02-algebraic-topology/04-spectral-sequences/03-wang-sequence.html ― 2026-12-31 ― 修正 1 件：球面の上のルレー–ヒルシュの定理の hypcheck（θ=0 を外した場合）の「e∪σ(a') は一次独立でも全体を張らない」「道の空間では θ は同型」を訂正（θ≠0 なら i^* は全射でなく σ は存在しない、Θ̄ の核は im θ、道の空間では θ は正の次数で同型で e=0）
+- 05-geometry-topology/02-algebraic-topology/06-cohomology-operations/02-obstruction-theory.html ― 2026-12-31 ― 修正 1 件：相対骨格の補題の証明で p=-1（B≠∅）の端の場合の欠落（「Q^p は 1 点」は p≥0 でのみ正しい）を補い、Step 3 で p=-1 を除き、Step 4 に q=0 の場合（Q は離散）を追加
+- 05-geometry-topology/03-algebraic-geometry/04-duality-surfaces/01-projective-cohomology.html ― 2026-12-31 ― 修正 1 件：射影的なスキームの消滅の hypcheck で、有限体の反例の記述「すべての k 有理点を通る超平面しかない」（字義どおりには偽）を「どの超平面も X のどれかの有理点を通る」に直し、P^1_{F_2} の 3 点で 1 が成り立たないことを具体的に書いた
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/04-limit-cycles.html ― 2026-12-31 ― 修正 1 件：タッカーの計算機援用証明の書誌を未確認と明記
+- 04-analysis/09-global-analysis/02-elliptic-hodge/19-garding.html ― 2026-12-31 ― 修正 1 件：人名の表記をガルディングに統一
+- 05-geometry-topology/02-algebraic-topology/02-homology/17-cw-metrizable.html ― 2026-12-31 ― 修正 1 件：Whitehead の箇所の内容の断言を、未確認であることがわかる書き方に改めた
+- 05-geometry-topology/04-manifolds/06-morse-theory/02-existence.html ― 2026-12-31 ― 修正 1 件：ギユマン–ポラックの方針との一致の断言を、本文未確認とわかる書き方に改めた
