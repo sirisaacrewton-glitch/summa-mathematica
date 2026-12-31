@@ -11701,3 +11701,21 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/09-global-analysis/02-elliptic-hodge/19-garding.html ― 2026-12-31 ― 修正 1 件：人名の表記をガルディングに統一
 - 05-geometry-topology/02-algebraic-topology/02-homology/17-cw-metrizable.html ― 2026-12-31 ― 修正 1 件：Whitehead の箇所の内容の断言を、未確認であることがわかる書き方に改めた
 - 05-geometry-topology/04-manifolds/06-morse-theory/02-existence.html ― 2026-12-31 ― 修正 1 件：ギユマン–ポラックの方針との一致の断言を、本文未確認とわかる書き方に改めた
+- 06-applied-mathematics/04-mathematical-economics/02-market-failures/01-externalities.html ― 2026-12-31 ― 修正 1 件：hypcheck「$d'\ge0$ だけなら $q^{m}\ge q^{o}$」は解が一意でないと偽（反例 $d'\equiv0$, $P_{D}-c'$ が $[1,2]$ で 0）。成り立つ条件と反例を書いた
+- 06-applied-mathematics/04-mathematical-economics/10-ai-economy/07-ai-market-stability.html ― 2026-12-31 ― 修正 1 件：無取引定理の主張の後半（取引費用がある場合）を「どちらも応じる状態は存在しない」から「両者が応じる状態の集合が空でない共有知識の事象になることはない」に限定（共有知識でなければ両者が応じる状態は存在しうる。証明 Step 4 が示すのも後者）
+- 06-applied-mathematics/06-social-sciences/02-power/01-simple-games.html ― 2026-12-31 ― 修正 2 件：導入の「どの採決でもルクセンブルクの票は結果を変えない」を委員会提案の特定多数決に限定（同ページの証拠節・問題で二重条件のもとではダミーでないと述べている）／安保理の直感の「常任の一票を非常任の全員より重く」（7<10 で誤り）を「非常任が必要な 4 票を超えて出せる余り 6 票より重く」に修正
+- 06-applied-mathematics/07-information-coding/02-coding-theory/05-reed-muller-golay.html ― 2026-12-31 ― 修正 1 件：supplement「使わなかった前提」で、拡大ゴレイ符号の最小距離の証明が「次数が奇数」しか使わないとしていたのを「頂点 12 個・次数 5」に訂正（G の行の重み 8≡0 mod 4 に次数 5 が要る。次数 3 なら行の重み 10 で反例）
+- 07-combinatorics/01-enumerative-combinatorics/01-basic-counting/04-mobius-inversion.html ― 2026-12-31 ― 修正 1 件：接続代数の intuition の「x_i≤x_j の成分だけが 0 でありうる上三角行列」（逆の意味）を「x_i≤x_j となる (i,j) 成分以外はすべて 0 の上三角行列」に訂正
+- 07-combinatorics/02-graph-theory/02-matching-flows/04-menger.html ― 2026-12-31 ― 修正 1 件：辺版メンガーの系の後半に条件 |G|>1 を補った（|G|=1 では右辺が空虚に真だが ℓ 辺連結の定義は |G|>1 を要求するので偽。証明の Step 4 はすでに |G|>1 を使っていた）
+- 07-combinatorics/02-graph-theory/06-minors-wqo/02-tree-width.html ― 2026-12-31 ― 修正 1 件：格子の十字の例の「実際は k」を「k≥2 なら実際は k」に（1×1 格子の木幅は 0）
+- 07-combinatorics/04-designs-matroids/01-designs/01-block-designs.html ― 2026-12-31 ― 修正 1 件：補足のレイ=チャウドゥリ–ウィルソンの不等式に必要な条件 $v\ge k+s$ を補い、外せない反例（$(v-1)$ 元部分集合全体の 4-$(v,v-1,v-4)$ デザイン）を添えた
+- 07-combinatorics/06-discrete-geometry/02-polytopes/01-polytopes-polyhedra.html ― 2026-12-31 ― 修正 1 件：凸多面体の特徴づけ 2 に「$x_{1},\dots,x_{n}$ は相異なる」を補った（重複があると ⇒ が偽）
+- 01-foundations/02-model-theory/04-uncountable-categoricity/03-vaught-pairs.html ― 2026-12-31 ― 修正 1 件：問題 prob-vp-equivalence の解答の「(ii) のような二基数モデル」を (i) に直し、理由（同値類が増えないことが組の文で表せる、(ii) は二基数モデルでない）を添えた
+- 01-foundations/02-model-theory/06-stability-theory/02-stable-theories.html ― 2026-12-31 ― 修正 1 件：補足の木性（tree property）の説明を「k 本の枝分かれで k 個ずつ矛盾」から「可算無限個の子、兄弟のどの k 個も矛盾、枝に沿って無矛盾」に訂正（有限分岐版はランダムグラフでも成り立ち、単純性の特徴づけにならない）
+- 01-foundations/02-model-theory/06-stability-theory/03-forking.html ― 2026-12-31 ― 修正 1 件：forking しない延長の存在（model:forking-extension）の主張に（AC）を付けた（証明と hypcheck では選択公理を使っている）
+- 01-foundations/03-computation/01-automata/01-finite-automata.html ― 2026-12-31 ― 修正 1 件：部分集合構成の hypcheck「この（2^|Q| の）増加が避けられない例がある」を、引用先の問題が示す内容（n+1 状態の NFA に対し DFA は 2^n 状態以上＝指数的な増加）に合わせた
+- 01-foundations/03-computation/04-complexity/14-ph-karp-lipton.html ― 2026-12-31 ― 修正 1 件：量化子による特徴づけ（comp:ph-quantifiers）の ⇒ の証明で、量化子が長さ p(n) 以下の任意の文字列を動くのに、関係 R が長さ T(n)⌈log₂b⌉ ちょうどの文字列についてしか定義されていなかった（短い文字列では「次の値」が尽きる）。p(n)≔T(n)⌈log₂b⌉ と定め、文字列を末尾に 0 を補って選択列に読む約束を書き足した（b≥2 としてよいことも明記）。
+- 06-applied-mathematics/04-mathematical-economics/10-ai-economy/07-ai-market-stability.html ― 2026-12-31 ― 修正 1 件：導入の要約を、直した無取引定理の主張に合わせた
+- 06-applied-mathematics/04-mathematical-economics/04-games/04-repeated.html ― 2026-12-31 ― 修正 1 件：クールノー競争の問題で、定理の前提（有限の行動・有界な利得）を満たすよう数量を有限集合に制限した
+- 01-foundations/02-model-theory/04-uncountable-categoricity/01-stability.html ― 2026-12-31 ― 修正 1 件：ヴォート対に対応するのは (ii) でなく (i)（二基数モデル）であると直した
+- 01-foundations/02-model-theory/02-types-and-countable-models/03-saturated-models.html ― 2026-12-31 ― 修正 1 件：超冪の ℵ1 飽和に「可算の言語では」を補った
