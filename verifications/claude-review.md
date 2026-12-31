@@ -11624,3 +11624,8 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 07-combinatorics/04-designs-matroids/02-matroids/01-matroid-axioms.html ― 2026-12-25 ― 横に長い数式 1 本を改行
 - 07-combinatorics/05-algebraic-combinatorics/01-spectral/02-laplacian-matrix-tree.html ― 2026-12-25 ― 横に長い数式 1 本を改行
 - 07-combinatorics/06-discrete-geometry/03-face-numbers/01-euler-dehn-sommerville.html ― 2026-12-25 ― 横に長い数式 2 本を改行
+- 06-applied-mathematics/05-music-acoustics/04-rhythm-systems/03-deep-rhythms.html ― 2026-12-31 ― 修正 1 件：計算機による確認の記述で、生成されたリズムの「拡大」を除外し忘れていた（{0,2}⊂Z/4 などが反例になる）のを補った
+- 01-foundations/05-proof-theory/09-type-theory/03-system-f.html ― 2026-12-31 ― 修正 1 件：問題 prob-f-exponent の解答で、型付けの規則の順序を (→I)→(∀I) から (∀I)→(→I) に直した（元の順序では ∀β が外側に付き Nat→Nat→Nat にならない）
+- 01-foundations/02-model-theory/01-elementary-extensions/04-acf.html ― 2026-12-31 ― 修正 1 件：レフシェッツの原理の 4⇒2 で ACF_p が無矛盾であること（モデルの存在）を使うのに、証明が明示せず hypcheck が「モデルの存在は使わない」と誤って述べていた。証明に無矛盾性を明記し、hypcheck を訂正。
+- 01-foundations/01-general-logic/01-propositional-logic/04-intuitionistic.html ― 2026-12-31 ― 修正 1 件：NJ の基本性質 3 の n=0 の注記「左辺を {⊤}⊢φ と読む」を「右辺を」に訂正（連言が現れるのは右辺）。
+- 01-foundations/01-general-logic/03-modal-logic/05-canonical-models.html ― 2026-12-31 ― 修正 1 件：導入文のギーチの公理の添字の置き方を定義に合わせた
