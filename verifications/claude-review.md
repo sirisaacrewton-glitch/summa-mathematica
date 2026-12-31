@@ -11839,3 +11839,13 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/04-first-inequality.html ― 2026-12-31 ― 修正 1 件：Neukirch の演習番号を未確認と明記
 - 04-analysis/06-harmonic-analysis/04-groups/08-inversion-plancherel.html ― 2026-12-31 ― 修正 1 件：典拠未確認の「知られている」を「とされる」に改めた
 - 05-geometry-topology/02-algebraic-topology/03-cohomology/03-cech-comparison.html ― 2026-12-31 ― 修正 1 件：記法欄の選択公理の注に、一致の定理の 2 が選択公理を使う層の比較定理を引くことを補った
+- 01-foundations/04-set-theory/10-descriptive-set-theory/08-exercises.html ― 2026-12-31 ― 修正 1 件：set:ex-bh-2 の解答で、ポーランド空間であることしか述べていない \ref{top:polish-closure.3} を「コンパクト距離空間」の根拠として引いていたのを「ポーランド空間（.3）なのでベール空間（.4）」に直した
+- 02-algebra/01-linear-algebra/05-multilinear/04-exercises.html ― 2026-12-31 ― 修正 1 件：アダマールの不等式の解答に A が可逆でない場合（左辺 0、等号はある列が 0 のとき）を補い、等号条件の記述を整理
+- 03-number-theory/03-analytic-number-theory/01-zeta-l-functions/04-exercises.html ― 2026-12-31 ― 修正 1 件：演習「密度の和」の解答で、漸近式 ∼ の和から「log(1/(s−1))+O(1)」と誤差 O(1) まで結論していたのを「(1+o(1))log(1/(s−1))」に直し、zeta-continuation.3 とは整合と述べる形にした
+- 04-analysis/01-real-analysis/02-calculus/11-exercises.html ― 2026-12-31 ― 修正 1 件：calc:ex-ft-3 の解答が「条件収束」のうち絶対収束しないことを示していなかったので、∫|sin x|/x=∞ の評価を追加
+- 04-analysis/02-complex-analysis/02-residues/05-exercises.html ― 2026-12-31 ― 修正 1 件：cx:ex-rt-4 の単根の議論で z^{n-1}(z-n)=0 から z=0 の場合（n≥2）が落ちていたので、g(0)=-1≠0 で除外する文を追加
+- 04-analysis/07-functional-analysis/01-banach-hilbert/06-exercises.html ― 2026-12-31 ― 修正 2 件：fa:ex-dw-2 の 2（⇒）で引く弱収束列の有界性が一様有界性原理（従属選択公理）とハーン–バナッハの定理に依存するのに選択公理の記述から漏れていたので、c₀*≅ℓ¹ の稠密な列と座標汎関数で ZF になることを補った；fa:ex-dw-1 の 1 の弱極限の一意性（ハーン–バナッハ経由）を L^p で直接示す一文を補った
+- 04-analysis/08-probability/01-foundations/06-exercises.html ― 2026-12-31 ― 修正 1 件：prb:ex-cv-3 の補足で「ex-cv-1.3 の収束は sup E[(T_n/n)^2]<∞ による一様可積分性で説明できる」としていたが、それで従うのは平均の収束だけなので、「平均の収束」に直し、分散には (T_n/n)^2 の一様可積分性（3 次モーメントの有界性から）が要ることを補った
+- 05-geometry-topology/03-algebraic-geometry/03-morphisms-differentials/07-exercises.html ― 2026-12-31 ― 修正 1 件：ag:ex-rm-1 の解答で、標数 p が n を割る場合の c≠0 での分岐指数（「p^r の倍数」→ ちょうど p^r、(t^m−c^m)^{p^r} の分解による）と dim Ω（g=0 なので全閉点で O_x、無限次元）が欠けていたのを補い、char∤n の条件が e=1 の主張全体にかかるよう 2 つの場合に分けて書き直した
+- 03-number-theory/04-quadratic-forms/02-unimodular-lattices/03-exercises.html ― 2026-12-31 ― 修正 1 件：見出しの「長さ 2」を本文に合わせ「長さの 2 乗が 4」とした
+- 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/06-exercises.html ― 2026-12-31 ― 修正 1 件：見出しの「長さ 2」を本文に合わせ「長さの 2 乗が 4」とした
