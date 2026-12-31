@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>変形複体と期待次元 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="05-geometry-topology/05-differential-geometry/19-seiberg-witten/06-deformation-dimension.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 変形複体と期待次元 {#riem:page-sw-dimension keywords="linearization of the Seiberg-Witten equations, infinitesimal gauge action delta_0 f = (-2 df, f phi), deformation complex 0 -> Omega^0(iR) -> Omega^1(iR) + Gamma(S^+) -> Omega^+(iR) + Gamma(S^-) -> 0, delta_1 delta_0 = 0 at solutions, H^0 = 0 at irreducible solutions, rolled-up operator delta_0^* + delta_1 elliptic, index = h^1 - h^0 - h^2 equals b_1 - 1 - b^+ + 2 ind_C D_A^+, spin^c index theorem ind_C D_A^+ = (c_1(L)^2 - sigma)/8, expected dimension d = (c_1(L)^2 - 2 chi - 3 sigma)/4, examples K3, CP^2, CP^2 # k(-CP^2), S^2 x S^2, hypersurfaces, transversality and orientation (fact)"}
+
+モジュライ空間 $\mathcal{M}(\mathfrak{s},g,\eta)$ がどのくらいの大きさの空間になるかは、方程式を解の近くで線形化し、ゲージ変換の方向を除いて数えることで見積もられる。このページでは、サイバーグ–ウィッテン方程式の線形化とゲージ群の無限小の作用を計算し、それらが解の上で複体（**変形複体**）をなすことを示す。この複体を一つの作用素にまとめたものは楕円型で、その指数が**期待次元**
+$$
+d(\mathfrak{s})=\frac{c_{1}(L)^{2}-(2\chi(X)+3\sigma(X))}{4}
+$$
+に等しい。指数の計算は、可換なヤン–ミルズ理論の複体の指数（$b_{1}-1-b^{+}$）と、Spin$^{c}$ ディラック作用素の指数（アティヤ–シンガーの指数定理、事実として使う）の和に帰着し、和の計算は完全に行う。最後に、いくつかの 4 次元多様体で期待次元を計算し（python で検算した）、摂動を一般にとるとモジュライ空間が期待次元の滑らかな多様体になるという横断性の事実を、主張と出典を述べて紹介する。
+
+## 記法と定義の確認 {#riem:sec-swv-notation}
+
+::: notation
+- $X$, $\mathfrak{s}$, $L$, $S^{\pm}$, 配置、摂動 $\eta$、方程式、ゲージ群 $\mathcal{G}$ とその作用は \ref{riem:sw-equations}, \ref{riem:sw-gauge-group}。$\Omega^{k}(X;i\mathbb{R})$ は純虚数値の $k$ 形式、$\Omega^{+}(X;i\mathbb{R})$ はその自己双対なもの。$d^{+}a\defeq(da)^{+}$。
+- $\chi(X)$ はオイラー標数、$\sigma(X)=b^{+}-b^{-}$ は符号数（\ref{gl:selfdual-harmonic-signature}）、$b_{2}=b^{+}+b^{-}$。ポアンカレ双対性から $b_{3}=b_{1}$, $b_{4}=b_{0}=1$ なので $\chi(X)=2-2b_{1}+b_{2}$（\ref{at:euler-poincare}, \ref{at:poincare-duality}）。
+- 二次写像の微分 $d\sigma_{\phi}(\psi)=\phi\otimes\psi^{*}+\psi\otimes\phi^{*}-\operatorname{Re}\langle\psi,\phi\rangle\id$ は \ref{riem:sw-quadratic-properties.7}。$dq_{\phi}\defeq(\rho^{+})^{-1}\circ d\sigma_{\phi}$ とおく（$d\sigma_{\phi}(\psi)$ はトレースが $0$ のエルミートな自己準同型なので、$dq_{\phi}(\psi)$ は純虚数値の自己双対 2 形式である）。
+- 実ベクトル空間の間の作用素の形式的随伴は、$L^{2}$ 内積の実部 $\operatorname{Re}(\cdot,\cdot)$ について考える。楕円型作用素の指数 $\operatorname{ind}P=\dim\ker P-\dim\ker P^{*}$ とフレドホルム性は \ref{gl:elliptic-fredholm}、低階の項で指数が変わらないことは \ref{fa:fr-elliptic-lower-order}。複素線形な作用素の実の指数は複素の指数の 2 倍である。
+- **選択公理**：使わない（$\ZF$）。引用する指数定理と横断性の事実の公理への依存は出典による。
+:::
+
+## 線形化と無限小のゲージ作用 {#riem:sec-swv-linearization}
+
+::: definition 線形化と無限小のゲージ作用 {#riem:sw-linearization keywords="Seiberg-Witten map SW_eta(A, phi) = (F_A^+ - q(phi) - i eta, D_A^+ phi); its derivative delta_1(a, psi) = (d^+ a - dq_phi(psi), D_A^+ psi + (1/2) a . phi); infinitesimal gauge action delta_0(f) = (-2 df, f phi) for f in Omega^0(iR)" index="サイバーグ–ウィッテン方程式の線形化|さいばーぐうぃってんほうていしきのせんけいか, 無限小のゲージ作用（サイバーグ–ウィッテン）|むげんしょうのげーじさようさいばーぐうぃってん"}
+配置 $(A,\phi)$ について、
+$$
+\delta_{0}\colon\Omega^{0}(X;i\mathbb{R})\to\Omega^{1}(X;i\mathbb{R})\oplus\Gamma(S^{+}),\qquad\delta_{0}(f)\defeq(-2\,df,\ f\phi),
+$$
+$$
+\begin{aligned}&\delta_{1}\colon\Omega^{1}(X;i\mathbb{R})\oplus\Gamma(S^{+})\to\Omega^{+}(X;i\mathbb{R})\oplus\Gamma(S^{-}),\\&\delta_{1}(a,\psi)\defeq\Bigl(d^{+}a-dq_{\phi}(\psi),\ D_{A}^{+}\psi+\frac12a\cdot\phi\Bigr)\end{aligned}
+$$
+と定める。
+:::
+
+::: intuition
+$\delta_{0}$ はゲージ変換 $e^{tf}$ で配置が動く方向、$\delta_{1}$ は方程式の左辺を配置について微分したものである。モジュライ空間の接空間は、方程式を保つ方向（$\delta_{1}$ の核）から、ゲージ変換の方向（$\delta_{0}$ の像）を除いたものと期待される。
+:::
+
+この定義が名前どおりの意味をもつことを確かめる。$f\in\Omega^{0}(X;i\mathbb{R})$ について $u_{t}\defeq e^{tf}\in\mathcal{G}$ とすると、$u_{t}\cdot(A,\phi)=(A-2t\,df,\ e^{tf}\phi)$ で、$t=0$ での微分は $\delta_{0}(f)$ である。また $\mathcal{SW}_{\eta}(A,\phi)\defeq(F_{A}^{+}-q(\phi)-i\eta,\ D_{A}^{+}\phi)$ とおくと、$F_{A+ta}^{+}=F_{A}^{+}+t\,d^{+}a$（\ref{riem:ym-unitary-affine.4}）、$q(\phi+t\psi)$ の微分は $dq_{\phi}(\psi)$、$D_{A+ta}^{+}(\phi+t\psi)=D_{A}^{+}\phi+t(D_{A}^{+}\psi+\frac12a\cdot\phi)+\frac{t^{2}}{2}a\cdot\psi$（\ref{riem:sw-spinc-dirac-properties.3}）なので、$\frac{d}{dt}\big|_{t=0}\mathcal{SW}_{\eta}(A+ta,\phi+t\psi)=\delta_{1}(a,\psi)$ である。$\mathcal{SW}_{\eta}(A,\phi)=0$ は $\eta$ で摂動された方程式と同値である（\ref{riem:sw-equations}）。
+
+::: theorem サイバーグ–ウィッテン方程式の変形複体 {#riem:sw-deformation-complex refname="サイバーグ–ウィッテン方程式の変形複体" keywords="at a solution delta_1 delta_0 = 0, since dq_phi(f phi) = 0 for imaginary f and D_A^+(f phi) = df . phi + f D_A^+ phi; H^0 = ker delta_0 is 0 at irreducible solutions and iR at reducible ones; the rolled-up operator T = delta_0^* + delta_1 is first order elliptic with ker T = ker delta_1 cap ker delta_0^* and ker T^* = ker delta_0 + ker delta_1^*" index="サイバーグ–ウィッテン方程式の変形複体|さいばーぐうぃってんほうていしきのへんけいふくたい"}
+$(A,\phi)$ を $\eta$ で摂動された方程式の解とする。
+1. $\delta_{1}\circ\delta_{0}=0$。したがって
+$$
+0\to\Omega^{0}(X;i\mathbb{R})\xrightarrow{\delta_{0}}\Omega^{1}(X;i\mathbb{R})\oplus\Gamma(S^{+})\xrightarrow{\delta_{1}}\Omega^{+}(X;i\mathbb{R})\oplus\Gamma(S^{-})\to0
+$$
+は複体である。これを**変形複体**という。
+2. $\ker\delta_{0}=0$（$\phi\not\equiv0$ のとき）、$\ker\delta_{0}=\{$定数関数$\}\cong i\mathbb{R}$（$\phi\equiv0$ のとき）。
+3. $T\defeq\delta_{0}^{*}\oplus\delta_{1}\colon\Omega^{1}(X;i\mathbb{R})\oplus\Gamma(S^{+})\to\Omega^{0}(X;i\mathbb{R})\oplus\Omega^{+}(X;i\mathbb{R})\oplus\Gamma(S^{-})$ は 1 階の楕円型作用素で、$\ker T=\ker\delta_{1}\cap\ker\delta_{0}^{*}$、$\ker T^{*}=\ker\delta_{0}\oplus\ker\delta_{1}^{*}$ である。
+:::
+
+::: proof
+**Step 1（1 の証明）.** 【主張：$\delta_{1}(\delta_{0}f)=(0,\ fD_{A}^{+}\phi)$】 第 1 成分は $d^{+}(-2df)-dq_{\phi}(f\phi)$ で、$d^{2}=0$ から第 1 項は $0$。$d\sigma_{\phi}(f\phi)=\bar f\,\phi\otimes\phi^{*}+f\,\phi\otimes\phi^{*}-\operatorname{Re}(f|\phi|^{2})\id$（$(f\phi)^{*}=\bar f\phi^{*}$）で、$f$ は純虚数なので $f+\bar f=0$、$\operatorname{Re}(f|\phi|^{2})=0$ となり $0$ である。第 2 成分：局所正規直交フレームで $D_{A}^{+}(f\phi)=\sum_{i}E_{i}\cdot((E_{i}f)\phi+f\nabla^{A}_{E_{i}}\phi)=df\cdot\phi+fD_{A}^{+}\phi$ なので、$D_{A}^{+}(f\phi)+\frac12(-2df)\cdot\phi=fD_{A}^{+}\phi$。解では $D_{A}^{+}\phi=0$ である。
+
+**Step 2（2 の証明）.** 【主張：$\delta_{0}f=0$ は $f$ が定数で $f\phi=0$ であること】 $df=0$ から $f$ は定数（$X$ は連結）。$\phi(x_{0})\neq0$ となる点があれば $f\phi(x_{0})=0$ から $f=0$。$\phi\equiv0$ ならすべての定数が核に入る。これは \ref{riem:sw-free-action} の無限小版である。
+
+**Step 3（楕円性）.** 【主張：$T$ は 1 階の楕円型作用素】 $\delta_{0}^{*}(a,\psi)=-2\delta a+(\phi\text{ を含む }0\text{ 階の項})$ で、$\delta$ は余微分（\ref{riem:codifferential-adjoint}）である。$dq_{\phi}(\psi)$ と $\frac12a\cdot\phi$ も 0 階の項なので、$T=T_{0}+R$、$T_{0}(a,\psi)\defeq(-2\delta a,\ d^{+}a,\ D_{A}^{+}\psi)$、$R$ は 0 階と書ける。$T_{0}$ の第 1 の部分 $a\mapsto(-2\delta a,d^{+}a)$ は、\ref{riem:ym-deformation-elliptic} の作用素 $d^{*}+d^{+}$ の（自明な直線束についての）定数倍の成分を含むもので、主表象は $\xi\mapsto(2i\,\iota_{\xi^{\sharp}},\ i(\xi\wedge\cdot)^{+})$ の形をしており、\ref{riem:ym-deformation-elliptic.1} の証明と同じく $\xi\neq0$ で同型である（定数倍 $-2$ は同型であることに影響しない）。$D_{A}^{+}$ は楕円型（\ref{riem:sw-spinc-dirac-properties.1}）。主表象の直和は同型なので $T_{0}$ は楕円型で、$R$ は主表象を変えない（\ref{fa:fr-elliptic-lower-order.2}）。
+
+**Step 4（核と余核）.** 【主張：$\ker T=\ker\delta_{1}\cap\ker\delta_{0}^{*}$、$\ker T^{*}=\ker\delta_{0}\oplus\ker\delta_{1}^{*}$】 前半は定義から明らかである。$T^{*}(f,w)=\delta_{0}f+\delta_{1}^{*}w$ である。$T^{*}(f,w)=0$ なら、$\delta_{0}f$ との内積（の実部）をとって、1 から $\|\delta_{0}f\|^{2}=-\operatorname{Re}(\delta_{1}^{*}w,\delta_{0}f)=-\operatorname{Re}(w,\delta_{1}\delta_{0}f)=0$。よって $\delta_{0}f=0$ かつ $\delta_{1}^{*}w=0$。逆は明らかである。
+
+::: hypcheck
+- **解であること**：Step 1 で $D_{A}^{+}\phi=0$ を使った。第 2 式は使っていない。$\delta_{1}\circ\delta_{0}=0$ は解でない配置では一般に成り立たず、Step 4 の余核の記述もそこで崩れる。楕円性（Step 3）は任意の配置で成り立つ。
+- **$f$ が純虚数値であること**：Step 1 で $dq_{\phi}(f\phi)=0$ に使った。これは $\sigma$ が $\mathrm{U}(1)$ の作用で不変であること（\ref{riem:sw-quadratic-properties.4}）の無限小版である。
+- **閉多様体**：Step 4 の部分積分（随伴）に使った。
+- **選択公理**：使わない。
+:::
+:::
+
+$H^{0}\defeq\ker\delta_{0}$、$H^{1}\defeq\ker\delta_{1}\cap\ker\delta_{0}^{*}$、$H^{2}\defeq\ker\delta_{1}^{*}$ とおき、$h^{i}\defeq\dim_{\mathbb{R}}H^{i}$ とすると、\ref{riem:sw-deformation-complex.3} と \ref{gl:elliptic-fredholm} から $\operatorname{ind}T=h^{1}-h^{0}-h^{2}$ である（楕円型作用素の核は有限次元で滑らかな元からなる、\ref{gl:elliptic-kernel-range.1}）。既約な解では $h^{0}=0$ で、$h^{2}=0$ ならモジュライ空間はその点の近くで $h^{1}=\operatorname{ind}T$ 次元の多様体になる、というのが期待次元の意味である（後の横断性の事実を参照）。
+
+## 指数の計算 {#riem:sec-swv-index}
+
+::: lemma 可換な部分の指数 {#riem:sw-abelian-operator-index keywords="the operator Omega^1 -> Omega^0 + Omega^+, a -> (delta a, d^+ a) on real forms of a closed connected oriented 4-manifold has kernel the harmonic 1-forms and cokernel constants plus self-dual harmonic 2-forms; index b_1 - 1 - b^+" index="可換な部分の指数|かかんなぶぶんのしすう"}
+$X$ を連結な向きづけられた閉 4 次元リーマン多様体とし、$P\colon\Omega^{1}(X)\to\Omega^{0}(X)\oplus\Omega^{+}(X)$, $P(a)\defeq(\delta a,d^{+}a)$ とする。$P$ は楕円型で、$\operatorname{ind}P=b_{1}-1-b^{+}$ である。
+:::
+
+::: proof
+楕円性は \ref{riem:sw-deformation-complex} の証明の Step 3 と同じである。核：$\delta a=0$ かつ $d^{+}a=0$ なら、\ref{riem:ym-abelian-index.1} から $da=0$ で、$a$ は調和 1 形式である。逆に調和 1 形式は $da=0$, $\delta a=0$ をみたす。\ref{gl:hodge-theorem.2} から $\dim\ker P=b_{1}$。余核：$P^{*}(f,w)=df+\delta w$ である（$w$ が自己双対なら $(d^{+}a,w)=(da,w)=(a,\delta w)$）。\ref{riem:sw-deformation-complex} の証明の Step 4 と同じく、$d^{+}d=0$ から $P^{*}(f,w)=0$ は $df=0$ かつ $\delta w=0$ と同値である。$df=0$ は $f$ が定数であること（1 次元）。自己双対な $w$ について $\delta w=-\star d\star w=-\star dw$（\ref{riem:codifferential}）なので、$\delta w=0$ は $dw=0$ と同値で、$w$ は自己双対な調和形式である（$b^{+}$ 次元）。よって $\dim\ker P^{*}=1+b^{+}$。
+:::
+
+次の事実は、Spin$^{c}$ ディラック作用素についてのアティヤ–シンガーの指数定理で、ここでは証明しない。
+
+::: fact Spin^c ディラック作用素の指数 {#riem:sw-spinc-index keywords="Atiyah-Singer index theorem for the spin^c Dirac operator on a closed oriented 4-manifold: ind_C D_A^+ = (c_1(L)^2 - sigma(X)) / 8; for a spin structure with trivial L this is -sigma/8 = A-hat; integrality corresponds to c^2 = sigma mod 8 for characteristic c" index="Spin^c ディラック作用素の指数|すぴんしーでぃらっくさようそのしすう" refname="Spin^c ディラック作用素の指数定理"}
+$X$ を向きづけられた閉 4 次元リーマン多様体、$\mathfrak{s}$ を Spin$^{c}$ 構造、$A\in\mathcal{A}(L)$ とすると、
+$$
+\operatorname{ind}_{\mathbb{C}}D_{A}^{+}=\dim_{\mathbb{C}}\ker D_{A}^{+}-\dim_{\mathbb{C}}\ker D_{A}^{-}=\frac{c_{1}(L)^{2}-\sigma(X)}{8}
+$$
+が成り立つ。
+:::
+
+これは一般の指数定理（\see{fa:fr-atiyah-singer}）で、Spin$^{c}$ ディラック作用素の指数が $\int_{X}e^{c_{1}(L)/2}\hat A(X)$ となることの 4 次元の場合であり、$\hat A(X)=-\frac{\sigma(X)}{8}$（\ref{riem:a-hat-genus}, \ref{at:cob-hirzebruch-four}）と $e^{c_{1}/2}$ の 4 次の部分 $\frac{c_{1}^{2}}{8}$ から上の式になる。スピン構造から得られる Spin$^{c}$ 構造（$L$ は自明）では \ref{riem:atiyah-singer-dirac} の $\hat A(X)=-\frac{\sigma}{8}$ に戻る。出典としては Morgan の教科書（\ref{riem:sw-spinc-existence} の直後）が 4 次元の Spin$^{c}$ ディラック作用素の指数をこの形で用いており、一般の形は H. B. Lawson and M.-L. Michelsohn, *Spin Geometry*, Princeton University Press, 1989 の付録にある（書誌の確認は 2026-12-31。どちらも該当する定理の番号は確かめていない）。左辺が整数であることは、特性元 $c$ について $c^{2}\equiv\sigma\pmod8$ という格子の性質に対応する。
+
+::: theorem 期待次元の公式 {#riem:sw-dimension-formula refname="サイバーグ–ウィッテンのモジュライ空間の期待次元" keywords="index of the rolled-up deformation operator: ind T = h^1 - h^0 - h^2 = b_1 - 1 - b^+ + (c_1(L)^2 - sigma)/4 = (c_1(L)^2 - 2 chi - 3 sigma)/4 =: d(s); d(s) is independent of the metric, the perturbation and the solution" index="期待次元（サイバーグ–ウィッテン）|きたいじげんさいばーぐうぃってん, サイバーグ–ウィッテンのモジュライ空間の次元|さいばーぐうぃってんのもじゅらいくうかんのじげん"}
+$(A,\phi)$ を $\eta$ で摂動された方程式の解とする。\ref{riem:sw-deformation-complex.3} の $T$ について
+$$
+\operatorname{ind}T=h^{1}-h^{0}-h^{2}=b_{1}-1-b^{+}+\frac{c_{1}(L)^{2}-\sigma}{4}=\frac{c_{1}(L)^{2}-(2\chi+3\sigma)}{4}
+$$
+が成り立つ。この値 $d(\mathfrak{s})$ を**期待次元**という。$d(\mathfrak{s})$ は計量・摂動・解の取り方によらない。
+:::
+
+::: intuition
+モジュライ空間の次元は、接続の方向から数えた「可換なヤン–ミルズ理論の分」とスピノルの方向から数えた「ディラック作用素の分」の和である。前者は多様体のベッチ数だけで決まり、後者は指数定理によって $c_{1}(L)^{2}$ と符号数で決まる。
+:::
+
+::: proof
+**Step 1（低階の項を落とす）.** 【主張：$\operatorname{ind}T=\operatorname{ind}T_{0}$】 \ref{riem:sw-deformation-complex} の証明の Step 3 の分解 $T=T_{0}+R$ と \ref{fa:fr-elliptic-lower-order.2} による。
+
+**Step 2（$T_{0}$ の分解）.** 【主張：$\operatorname{ind}T_{0}=(b_{1}-1-b^{+})+2\operatorname{ind}_{\mathbb{C}}D_{A}^{+}$】 $T_{0}$ は $a\mapsto(-2\delta a,d^{+}a)$ と $D_{A}^{+}$ の直和で、指数は直和について加法的である（核と随伴の核がそれぞれ直和になる）。純虚数値の形式は $i$ を掛けて実数値の形式と同一視でき、前者の指数は \ref{riem:sw-abelian-operator-index} から $b_{1}-1-b^{+}$ である（$-2\delta$ と $\delta$ の核は等しく、随伴の核も等しい）。$D_{A}^{+}$ は複素線形なので、実の指数は複素の指数の 2 倍である。
+
+**Step 3（指数定理の代入）.** 【主張：$\operatorname{ind}T=b_{1}-1-b^{+}+\frac{c_{1}(L)^{2}-\sigma}{4}$】 \ref{riem:sw-spinc-index} を Step 2 に代入する。
+
+**Step 4（位相不変量で書き直す）.** 【主張：$b_{1}-1-b^{+}+\frac{c_{1}(L)^{2}-\sigma}{4}=\frac{c_{1}(L)^{2}-(2\chi+3\sigma)}{4}$】 $\chi=2-2b_{1}+b^{+}+b^{-}$, $\sigma=b^{+}-b^{-}$ から $2\chi+3\sigma=4-4b_{1}+5b^{+}-b^{-}$ である。一方、左辺の 4 倍は $4b_{1}-4-4b^{+}+c_{1}(L)^{2}-b^{+}+b^{-}=c_{1}(L)^{2}-(4-4b_{1}+5b^{+}-b^{-})$ で、一致する。
+
+最後の主張は、右辺が $c_{1}(L)^{2}$（コホモロジー類の交叉数）と $X$ の位相不変量だけで書けていることによる。
+
+::: hypcheck
+- **閉多様体**：指数の有限性（\ref{gl:elliptic-fredholm}）と低階の項による不変性（\ref{fa:fr-elliptic-lower-order}）に使った。
+- **連結性**：\ref{riem:sw-abelian-operator-index} で定数関数の空間が 1 次元であることに使った。
+- **解であること**：$\operatorname{ind}T=h^{1}-h^{0}-h^{2}$ の第 1 の等号（\ref{riem:sw-deformation-complex.3} の核の記述）に使った。指数そのものは任意の配置で同じ値である。
+- **選択公理**：使わない。
+:::
+:::
+
+## 例 {#riem:sec-swv-examples}
+
+::: example 期待次元の計算 {#riem:sw-dimension-examples keywords="expected dimensions: K3 surface with c_1(L) = 0 gives d = 0; T^4 with c = 0 gives 0; CP^2 with c = (2k+1)H gives d = ((2k+1)^2 - 9)/4: -2, 0, 4, 10 for 1, 3, 5, 7 H; CP^2 # k(-CP^2) with the canonical class gives 0 for k = 0..9; S^2 x S^2 with c = 0 gives -2; quintic surface K^2 = 5, chi = 55, sigma = -35 gives d(K) = 0" index="期待次元の例|きたいじげんのれい"}
+$c\defeq c_{1}(L)$ と書く。次の値を python で $d=\frac{c^{2}-2\chi-3\sigma}{4}$ と $b_{1}-1-b^{+}+\frac{c^{2}-\sigma}{4}$ の両方から計算し、一致を確かめた（2026-12-31）。
+- **K3 曲面**（$b_{1}=0$, $b^{+}=3$, $b^{-}=19$, $\chi=24$, $\sigma=-16$）：$2\chi+3\sigma=0$ で、$c=0$（スピン構造から得られる Spin$^{c}$ 構造）なら $d=0$。
+- **4 次元トーラス** $T^{4}$（$\chi=0$, $\sigma=0$）：$c=0$ なら $d=0$。
+- **$\mathbb{C}P^{2}$**（$\chi=3$, $\sigma=1$, $2\chi+3\sigma=9$）：$c=(2k+1)H$ なら $d=\frac{(2k+1)^{2}-9}{4}$ で、$c=\pm H,\pm3H,\pm5H,\pm7H$ に対して $-2,0,4,10$。
+- **$\mathbb{C}P^{2}\#k\overline{\mathbb{C}P^{2}}$**（$\chi=3+k$, $\sigma=1-k$, $2\chi+3\sigma=9-k$）：$c=3H-E_{1}-\dots-E_{k}$（$E_{i}$ は $\overline{\mathbb{C}P^{2}}$ の生成元で $E_{i}^{2}=-1$）なら $c^{2}=9-k$ で、$k=0,\dots,9$ のすべてで $d=0$。
+- **$S^{2}\times S^{2}$**（$\chi=4$, $\sigma=0$）：$c=0$ なら $d=-2$、$c=(2,2)$（$c^{2}=8$）なら $d=0$。
+- **5 次の複素曲面**（$\mathbb{C}P^{3}$ の 5 次超曲面。$\chi=55$, $\sigma=-35$, $K^{2}=5$）：$c=\pm c_{1}(K)$ なら $2\chi+3\sigma=5=c^{2}$ で $d=0$。
+上の $\mathbb{C}P^{2}\#k\overline{\mathbb{C}P^{2}}$ の例では、$c^{2}\equiv\sigma\pmod8$（$9-k\equiv1-k$）が成り立ち、\ref{riem:sw-spinc-index} の左辺が整数であることと合っている。
+:::
+
+最後の三つの例のように、複素曲面（より一般に概複素 4 次元多様体）では、標準的な Spin$^{c}$ 構造の $c=c_{1}(X)$ について $c_{1}(X)^{2}=2\chi+3\sigma$ が成り立ち、期待次元は $0$ になることが知られている（ここでは証明しない。概複素構造について $c_{2}=e$ とヒルツェブルフの符号数定理 $\sigma=\frac13p_{1}=\frac13(c_{1}^{2}-2c_{2})$ から従う。\ref{at:cob-hirzebruch-four}）。
+
+## 横断性と向き {#riem:sec-swv-transversality}
+
+次の事実は、無限次元のバナッハ多様体の上の陰関数定理とサードの定理の無限次元版（スメールの定理）を要するので、ここでは証明しない。
+
+::: fact モジュライ空間の横断性と向き {#riem:sw-transversality keywords="for generic perturbation eta (in the complement of a meagre set, avoiding the wall when b^+ >= 1), the irreducible moduli space M^*(s, g, eta) is a smooth manifold of dimension d(s) (empty if d < 0), compact if there are no reducible solutions; it is orientable, and an orientation of H^0 + H^1(X; R) + H^+(X; R) (homology orientation) orients it; for b^+ >= 2 generic paths of (g, eta) give compact cobordisms" index="モジュライ空間の横断性|もじゅらいくうかんのおうだんせい, ホモロジーの向き|ほもろじーのむき" refname="サイバーグ–ウィッテンのモジュライ空間の横断性と向き"}
+$X$ を連結な向きづけられた閉 4 次元リーマン多様体、$\mathfrak{s}$ を Spin$^{c}$ 構造とする。
+1. （**横断性**）痩せた集合（第一類集合）の外にある一般の $\eta\in\Omega^{+}(X)$ について、すべての既約な解で $h^{2}=0$ となり、$\mathcal{M}^{*}(\mathfrak{s},g,\eta)$ は $d(\mathfrak{s})$ 次元の滑らかな多様体（$d(\mathfrak{s})<0$ なら空集合）で、その点 $[A,\phi]$ での接空間は $H^{1}$ と同一視される。$\eta\notin W_{g}$ なら可約な解はなく、\ref{riem:sw-compactness} から $\mathcal{M}(\mathfrak{s},g,\eta)=\mathcal{M}^{*}$ はコンパクトである。
+2. （**向き**）$\mathcal{M}^{*}$ は向きづけ可能で、$H^{1}(X;\mathbb{R})\oplus\mathcal{H}^{+}$ の向き（**ホモロジーの向き**）を一つ選ぶと、それから向きが定まる。
+3. （**コボルディズム**）$b^{+}\ge2$ なら、二つの一般の組 $(g_{0},\eta_{0})$, $(g_{1},\eta_{1})$ を結ぶ一般の道 $(g_{t},\eta_{t})$ は壁に交わらず、モジュライ空間の和集合 $\bigcup_{t}\mathcal{M}(\mathfrak{s},g_{t},\eta_{t})$ は $\mathcal{M}(\mathfrak{s},g_{0},\eta_{0})$ と $\mathcal{M}(\mathfrak{s},g_{1},\eta_{1})$ の間の向きづけられたコンパクトなコボルディズムである。
+:::
+
+3 で $b^{+}\ge2$ が要るのは、壁 $W_{g}$ が余次元 $b^{+}$（\ref{riem:sw-reducible-wall.4}）で、1 パラメーターの族が一般には余次元 2 以上の集合に交わらないからである。これらは Witten の論文（\ref{riem:sw-compactness} の直後）で述べられ、Morgan、Nicolaescu の教科書（同所）に詳しい証明がある（書誌の確認は 2026-12-31。定理の番号は確かめていない）。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 変形複体が複体であること（\ref{riem:sw-deformation-complex.1}）には、方程式の第 1 式だけを使い、第 2 式は使わなかった。指数の計算（\ref{riem:sw-dimension-formula}）には解であることも使わず、任意の配置で同じ値になる。期待次元は計量によらないが、実際のモジュライ空間は計量と摂動に強く依存する。
+
+**変形と一般化.** ヤン–ミルズ理論のインスタントンの期待次元は $8k-3(1-b_{1}+b^{+})$ だった（\ref{riem:ym-ahs-dimension}）。両者とも「接続の部分の可換な指数 $b_{1}-1-b^{+}$ の何倍か」と「曲率の積分（位相的な数）」の和という同じ形をしている。サイバーグ–ウィッテン理論では、期待次元が $0$ となる Spin$^{c}$ 構造が特に重要で、そのとき不変量は有限個の点を符号つきで数えたものになる（次のページ）。
+
+**高い視点から.** 指数定理は「無限次元の空間で方程式を解いたときに、解の集合が何次元になるべきか」を、多様体の位相から計算する道具である。比喩でいえば、方程式の数と未知数の数がどちらも無限個でも、その「差」は有限で、しかも位相的に決まっている。期待次元の公式はその差を、ベッチ数と $c_{1}(L)^{2}$ で表したものである。
+:::
+
+## 問題 {#riem:sec-swv-problems}
+
+::: problem {#riem:prob-swv-dimension-parity}
+$X$ を閉 4 次元多様体、$c$ を特性元とする。$d=\frac{c^{2}-2\chi-3\sigma}{4}$ が整数であることを、$c^{2}\equiv\sigma\pmod8$（\ref{riem:sw-spinc-index} の左辺が整数であることから従う）を使って示せ。さらに $b_{1}=0$ で $b^{+}$ が偶数なら $d$ は奇数であることを示せ。
+:::
+
+::: solution
+\ref{riem:sw-dimension-formula} から $d=b_{1}-1-b^{+}+\frac{c^{2}-\sigma}{4}$ で、$c^{2}-\sigma$ は 8 で割り切れるので $\frac{c^{2}-\sigma}{4}$ は偶数の整数である。よって $d$ は整数で、$d\equiv b_{1}-1-b^{+}\pmod2$ である。$b_{1}=0$ で $b^{+}$ が偶数なら $d\equiv-1\equiv1\pmod2$ で、$d$ は奇数である。とくにこのとき $d=0$ となる Spin$^{c}$ 構造はない（$b^{+}$ が奇数の多様体、たとえば K3 曲面や $\mathbb{C}P^{2}\#k\overline{\mathbb{C}P^{2}}$ で $d=0$ の例が現れたことと合っている）。
+:::
+
+::: problem {#riem:prob-swv-k3-classes}
+K3 曲面で $d(\mathfrak{s})\ge0$ となる Spin$^{c}$ 構造の $c=c_{1}(L)$ は $c^{2}\ge0$ をみたすものに限ることを示せ。また $c=0$ の Spin$^{c}$ 構造の期待次元を求めよ。
+:::
+
+::: solution
+K3 曲面では $2\chi+3\sigma=48-48=0$ なので $d=\frac{c^{2}}{4}$ で、$d\ge0$ と $c^{2}\ge0$ は同値である。$c=0$ なら $d=0$ である。K3 曲面はスピン（交叉形式が偶）なので、$c=0$ は特性元である。K3 曲面のサイバーグ–ウィッテン不変量（次のページ）が $0$ でないのは $c=0$ の Spin$^{c}$ 構造に限ることが知られている（ここでは証明しない）。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
