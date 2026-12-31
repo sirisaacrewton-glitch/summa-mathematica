@@ -11729,3 +11729,19 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/06-harmonic-analysis/04-groups/05-compact-su2.html ― 2026-12-31 ― 修正 1 件：補足「別の見方」で、密度 sin²θ が角 θ の分布の密度であり Re a 自身の密度（√(1-(Re a)²) に比例）ではないことを明記
 - 04-analysis/03-measure-theory/02-integration/03-fubini.html ― 2026-12-31 ― 修正 1 件：選択公理の記述に、引用する結果（ルベーグ測度の構成など）の中での使用を除く旨を補った
 - 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/04-heights-descent.html ― 2026-12-31 ― 修正 1 件：Silverman–Tate に沿うという断言を、本文未確認とわかる書き方に改めた
+- 05-geometry-topology/02-algebraic-topology/03-cohomology/05-orientation.html ― 2026-12-31 ― 修正 3 件：向き・基本類の補題の局所整合性で球を「x を内部に含む」に（閉球の境界点では整合性が片側だけになり、非向き付け可能多様体にも「向き」ができてしまう）、Step 6 の有限被覆を内部の開被覆から取ると明記、RP^n の例に n≥1 を追加
+- 05-geometry-topology/05-differential-geometry/05-comparison-geometry/06-synge.html ― 2026-12-31 ― 修正 1 件：最短閉測地線の存在の証明 Step 2 で「部分弧の点は始点から部分弧の長さ未満の距離にある」（等号の場合があり偽）を「距離は部分弧の長さ L(c)/N 以下で λ 未満」に直した
+- 06-applied-mathematics/03-statistics/02-testing/03-normal-tests.html ― 2026-12-31 ― 修正 2 件：補足「高い視点から」の不変性の記述（$T=\sqrt n(\bar X-m_0)/S$ は平行移動では不変でない。$m_0$ を中心とする正の定数倍 $x_i\mapsto m_0+c(x_i-m_0)$ で不変、に直した）；ウェルチの注の漸近正規性に「$\mu_1=\mu_2$ のもとで」を補った
+- 06-applied-mathematics/03-statistics/04-bayes/01-bayes-theorem.html ― 2026-12-31 ― 修正 1 件：\ref{stat:bayes-estimator-posterior-loss} の 3（事後中央値）に条件 $\Theta\subseteq\mathbb{R}$ を補った（中央値は実数値パラメータでしか定義されない）
+- 06-applied-mathematics/05-music-acoustics/02-tuning/03-equal-temperament.html ― 2026-12-31 ― 修正 1 件：「数学が答える範囲」で 7 を近似分数の分母としていた誤り（7 は中間分数 4/7 の分母。問題 mus:prob-et-seven と矛盾）を直した
+- 06-applied-mathematics/05-music-acoustics/05-digital-audio/05-transform-coding.html ― 2026-12-31 ― 修正 1 件：補足の「MDCT を連ねた変換は直交変換で、係数の量子化誤差の和と復元誤差の和が一致」に、係数を √(2/M) 倍に正規化する条件を追加（このページの正規化のままでは復元誤差の二乗和は 2/M 倍）
+- 06-applied-mathematics/06-social-sciences/01-social-choice/02-may.html ― 2026-12-31 ― 修正 2 件：独立性の hypcheck「他の n でも同様の例が作れる」は n=1 で偽（すべての規則が匿名的で F=M が従う）なので訂正し n≥2 の例を記述／問題「±1 票・奇数 n で匿名性・中立性・単調性から F=M」は値 0 を許すと常に 0 の規則が反例になるので、値を {1,-1} に制限する仮定を問題文・解答・補足に追加
+- 06-applied-mathematics/06-social-sciences/03-ethics-systems/01-welfare-axioms.html ― 2026-12-31 ― 修正 1 件：ダイアモンドの批判の説明（「各人の期待効用が等しくなるように作れば」は不可能な設定）を、x I y なら公平なくじの社会の効用が w(x) に等しくなる、という正しい形に書き直し
+- 06-applied-mathematics/08-numerical-analysis/01-numerical-linear-algebra/03-least-squares.html ― 2026-12-31 ― 修正 1 件：ハウスホルダーの hypcheck で、逆符号の v が 0 になる条件を「e_1 の正の倍数」から「e_1 の定数倍」に訂正（x=-νe_1 で v=0）
+- 06-applied-mathematics/08-numerical-analysis/01-numerical-linear-algebra/05-eigenvalues.html ― 2026-12-31 ― 修正 2 件：バウアー–ファイクの hypcheck「この性質をもつノルムなら何でもよい」に誘導ノルムであることを追加／補足「対角化可能でも同じ形の収束」を角に限定し、レイリー商の tan² の評価は非直交では 1 次に落ちることを明記
+- 01-foundations/01-general-logic/03-modal-logic/01-normal-modal-logics.html ― 2026-12-31 ― 修正 1 件：S5 の様相は高々 6 個の直感で、効くのは「一番外側（最後に付けた）」ではなく「一番内側（最初に付けた）」様相であることに直した
+- 01-foundations/02-model-theory/02-types-and-countable-models/06-fraisse-limits.html ― 2026-12-31 ― 修正 1 件：存在の証明 Step 1 で増加列の初項 $D_{0}$ が未定義だったので、空の構造（$\mathcal{K}$ が空でなく HP をもつので $\mathcal{K}$ に属する）と定めた
+- 01-foundations/01-general-logic/02-first-order-logic/09-craig-robinson.html ― 2026-12-31 ― 修正 1 件：問題の解答で濃度の比較（選択公理）を使わず、領域の積の成分の入れ替えで済ませた
+- 01-foundations/01-general-logic/03-modal-logic/07-incomplete-modal-logic.html ― 2026-12-31 ― 修正 1 件：K4 にヘンキンの規則を加えると GL になるという主張を未確認と明記
+- 05-geometry-topology/05-differential-geometry/02-surfaces/06-gauss-bonnet-global.html ― 2026-12-31 ― 修正 1 件：keywords の「or is flat」（R^3 の閉曲面には平坦なものはない）を削った
+- 04-analysis/08-probability/03-processes/03-brownian-motion.html ― 2026-12-31 ― 修正 1 件：存在定理 2 の Step 2 に a.s. 収束から確率収束への引用を補った
