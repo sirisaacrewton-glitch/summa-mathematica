@@ -11629,3 +11629,11 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 01-foundations/02-model-theory/01-elementary-extensions/04-acf.html ― 2026-12-31 ― 修正 1 件：レフシェッツの原理の 4⇒2 で ACF_p が無矛盾であること（モデルの存在）を使うのに、証明が明示せず hypcheck が「モデルの存在は使わない」と誤って述べていた。証明に無矛盾性を明記し、hypcheck を訂正。
 - 01-foundations/01-general-logic/01-propositional-logic/04-intuitionistic.html ― 2026-12-31 ― 修正 1 件：NJ の基本性質 3 の n=0 の注記「左辺を {⊤}⊢φ と読む」を「右辺を」に訂正（連言が現れるのは右辺）。
 - 01-foundations/01-general-logic/03-modal-logic/05-canonical-models.html ― 2026-12-31 ― 修正 1 件：導入文のギーチの公理の添字の置き方を定義に合わせた
+- 01-foundations/06-category-theory/02-monoidal-categories/15-adjoints-topology.html ― 2026-12-31 ― 修正 1 件：ハウスドルフ化の Step 2 で全関係の商を「一点空間」としていたのを「高々一点の空間で、ハウスドルフ」に（X が空のとき商は空空間）
+- 02-algebra/06-homological-algebra/04-spectral-sequences/04-low-degree-sequences.html ― 2026-12-31 ― 修正 1 件：二重複体の五項完全列の例で「縦のコホモロジーが q=0,1 にしかなければ次数 1 までの全複体のコホモロジーが決まる」という誤った主張（d_2 と拡大が未知なので決まらず、仮定も無関係）を、「完全列は仮定なしに成り立ち、d_2=0 なら H^1 の短完全列と H^2_hH^0_v→H^2 の単射が得られる。拡大の形は E_2 から決まらない」に直した
+- 07-combinatorics/01-enumerative-combinatorics/01-basic-counting/01-binomial-coefficients.html ― 2026-12-31 ― 修正 1 件：二項係数の恒等式 (5)(6) の条件の不足（(5) に $n\ge1$、(6) に $j\le n$ を追加。$n=0$ や $j>n$ では $\binom{n-1}{k-1}$・$\binom{n-j}{k-j}$ の上の数が負になり、二項係数の定義域（$n\in\N$）の外になる）
+- 01-foundations/03-computation/04-complexity/23-meyer.html ― 2026-12-31 ― 修正 1 件：検査の関係 Chk で回路 D を評価する回数「高々 5r 回」を「高々 10r 回」に訂正（条件 1〜4 に現れる升は 1+3+5+1=10 個）
+- 01-foundations/03-computation/03-advanced-computability/15-rogers-isomorphism.html ― 2026-12-31 ― 修正 1 件：記法欄の「同じ証明で s^2_1 も単射」を訂正（長さ 4+y1+y2+lh(e) は (y1,y2) について単射でないため、長さに加えて inc(1)/inc(2) の命令の並びを比べる、と根拠を直した。主張自体は正しく、本文では使われていない）
+- 01-foundations/06-category-theory/06-enriched-rigid/09-drinfeld-pivotal.html ― 2026-12-31 ― 修正 1 件：ドリンフェルトの同型とテンソル積の証明 Step 1 で、R の終域を b⊗b*⊗a から b*⊗b⊗a に訂正（γ_{b,b*}⊗1_a の後で ev_b: b*⊗b→I に渡すため）
+- 02-algebra/03-commutative-algebra/01-basics/06-ideal-arithmetic.html ― 2026-12-31 ― 修正 1 件：例「自己準同型環の計算」3 の $\Hom_{A}(I,A)\cong(A:_{K}I)$ に条件「$I\neq0$」を補った（$I=0$ では左辺 $0$、右辺 $K$ で偽。\ref{ring:hom-fractional} の前提 $M\neq0$）。
+- 02-algebra/06-homological-algebra/05-derived-categories/03-localization.html ― 2026-12-31 ― 修正 1 件：\ref{ha:dc-roof-equivalence} Step 2 で (MS2) から得る $\tau$ を「$S$ に属する」と読める記述を「射 $\tau$」に直した（(MS2) は $\sigma\in S$ しか与えず、$\tau\in S$ は証明でも使わない）。
