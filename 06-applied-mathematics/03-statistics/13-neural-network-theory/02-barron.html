@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>近似の速さ：バロンの定理 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/13-neural-network-theory/02-barron.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 近似の速さ：バロンの定理 {#stat:page-barron keywords="rate of approximation by one-hidden-layer networks, Barron's theorem (1993): if f has a Fourier representation with finite first moment C_f = int |omega| |F(omega)| d omega, then for every probability measure mu on the ball B_r there is a network with n units such that ||f - f(0) - f_n||_{L^2(mu)}^2 <= (2 r C_f)^2 / n, dimension-free rate O(1/sqrt n); Maurey's empirical method (probabilistic proof by sampling), Hilbert space version, Jones 1992, Heaviside and sigmoidal units"}
+
+前のページ（\ref{stat:page-universal-approximation}）で、隠れ層が一つのネットワークはどんな連続関数でも近似できることを見た。しかし、精度 $\varepsilon$ を達成するのに必要なユニットの数 $n$ については何も言っていなかった。一般の連続関数（あるいはリプシッツ関数）を固定した $n$ 個の基底関数の一次結合で近似すると、誤差は $n^{-1/d}$ 程度にしか下がらないことが多く、次元 $d$ が大きいと絶望的に遅い（「次元の呪い」）。このページでは、A. R. Barron (1993) による、フーリエ表示の一次のモーメントが有限な関数については、ネットワークの $L^{2}$ 誤差が $n$ 個のユニットで $O(1/\sqrt n)$ になり、その指数が次元によらないことを示す。証明の鍵は、関数を「ユニットの確率的な重ね合わせ」と書き、ユニットを $n$ 個ランダムに選んで平均をとると誤差の平均が $1/n$ で減る、という B. Maurey の確率的な方法である。
+
+## 記法と定義の確認 {#stat:sec-br-notation}
+
+::: notation
+- ネットワーク $\mathcal{N}_{\sigma}(d)$、シグモイド型の関数は \ref{stat:shallow-network} のとおり。$H(t)\defeq\mathbf{1}\{t>0\}$ を**ヘヴィサイド関数**とよぶ（ユニット $H(\langle a,x\rangle+b)$ は半空間の指示関数である）。
+- $B_{r}\defeq\{x\in\mathbb{R}^{d}:\abs x\le r\}$。$\mu$ が $B_{r}$ 上のボレル確率測度のとき、$\norm g_{\mu}\defeq\bigl(\int_{B_{r}}g^{2}\,d\mu\bigr)^{1/2}$ とおく（有界なボレル関数 $g$ について）。三角不等式 $\norm{g+h}_{\mu}\le\norm g_{\mu}+\norm h_{\mu}$ はミンコフスキーの不等式である。
+- 積測度とトネリ・フビニの定理は \ref{meas:tonelli}, \ref{meas:fubini}、優収束定理は \ref{meas:dominated-convergence} のとおり。確率空間 $(Z,\mathcal{Z},\nu)$ について、$\nu^{n}$ は $Z^{n}$ 上の積測度である。
+- 体系は $\ZFC$。**選択公理**：このページの証明では、有限回の選択しか使わない。
+:::
+
+## モーリーの補題 {#stat:sec-br-maurey}
+
+::: lemma モーリーの補題 {#stat:maurey-lemma keywords="Maurey's empirical method, function version: if g(x) = int phi(z,x) nu(dz) with |phi| <= b jointly measurable and mu a probability measure, then for n i.i.d. samples z_1..z_n from nu, E ||g - (1/n) sum phi(z_j, .)||_mu^2 <= (b^2 - ||g||_mu^2)/n; hence there exist z_1..z_n outside any prescribed nu^n-null set with this bound" index="モーリーの補題|もーりーのほだい, モーリーの経験的方法|もーりーのけいけんてきほうほう" refname="モーリーの補題"}
+$(Z,\mathcal{Z},\nu)$ を確率空間、$\mu$ を $B_{r}$ 上のボレル確率測度、$\varphi\colon Z\times B_{r}\to\mathbb{R}$ を $\mathcal{Z}\otimes\mathcal{B}(B_{r})$ 可測で $\abs\varphi\le b$ をみたす関数とし、$g(x)\defeq\int_{Z}\varphi(z,x)\,\nu(dz)$ とおく。$n\ge1$ について
+$$
+Y(z_{1},\dots,z_{n})\defeq\Bigl\lVert g-\frac1n\sum_{j=1}^{n}\varphi(z_{j},\cdot)\Bigr\rVert_{\mu}^{2}
+$$
+とおくと、$\int Y\,d\nu^{n}\le(b^{2}-\norm g_{\mu}^{2})/n$ である。とくに、どんな $\nu^{n}$-零集合 $N\subseteq Z^{n}$ についても、$(z_{1},\dots,z_{n})\notin N$ で $Y(z_{1},\dots,z_{n})\le(b^{2}-\norm g_{\mu}^{2})/n$ となるものがある。
+:::
+
+::: intuition
+関数 $g$ が「部品 $\varphi(z,\cdot)$ の平均」として書けているとき、部品を $n$ 個ランダムに選んで平均をとると、それは $g$ の不偏な推定になり、誤差の二乗の平均は部品の大きさの二乗を $n$ で割ったもの以下になる。平均がそれ以下なので、実際にそれ以下になる選び方がある。
+:::
+
+::: proof
+**Step 1（可測性）.** トネリの定理（\ref{meas:tonelli}。$\varphi+b\ge0$ に使う）から $g$ はボレル可測で $\abs g\le b$ である。$\Psi(z_{1},\dots,z_{n},x)\defeq\bigl(g(x)-\frac1n\sum_{j}\varphi(z_{j},x)\bigr)^{2}$ は $Z^{n}\times B_{r}$ 上の非負の可測関数で、$Y=\int\Psi(\dots,x)\,\mu(dx)$ は可測である。
+
+**Step 2（各点での分散）.** 【主張：各 $x$ について $\int\Psi(z,x)\,\nu^{n}(dz)\le(b^{2}-g(x)^{2})/n$】$x$ を固定し、$\nu^{n}$ のもとで $X_{j}\defeq\varphi(z_{j},x)$ とおくと、$X_{1},\dots,X_{n}$ は独立で同じ分布に従い、平均は $g(x)$、二乗の平均は $b^{2}$ 以下である。$i\ne j$ なら独立性から $E[(X_{i}-g(x))(X_{j}-g(x))]=0$ なので、
+$$
+E\Bigl[\Bigl(\frac1n\sum_{j}(X_{j}-g(x))\Bigr)^{2}\Bigr]=\frac1{n^{2}}\sum_{j}E[(X_{j}-g(x))^{2}]=\frac{E[X_{1}^{2}]-g(x)^{2}}{n}\le\frac{b^{2}-g(x)^{2}}{n}
+$$
+である。
+
+**Step 3（積分と零集合の回避）.** トネリの定理で積分の順序を入れ替えると、Step 2 から $\int Y\,d\nu^{n}=\int\int\Psi\,d\nu^{n}\,d\mu\le\int(b^{2}-g^{2})\,d\mu/n=c$（$c\defeq(b^{2}-\norm g_{\mu}^{2})/n$）である。【主張：$\nu^{n}(\{Y\le c\}\setminus N)>0$】そうでないとすると、$\nu^{n}$-ほとんどいたるところ $Y>c$ である。$Y-c$ はほとんどいたるところ正なので $\int(Y-c)\,d\nu^{n}>0$（正の関数の積分が $0$ なら関数はほとんどいたるところ $0$）となり、$\int Y\,d\nu^{n}\le c$ に矛盾する。とくに $\{Y\le c\}\setminus N$ は空でない。
+
+::: hypcheck
+- **$\abs\varphi\le b$**：Step 2 で二乗の平均を抑えるのに使った。
+- **独立に選ぶこと**：Step 2 で交差項を消すのに使った。
+- **$\mu$ が確率測度**：Step 3 で $\int b^{2}\,d\mu=b^{2}$ に使った。有限測度なら右辺に $\mu(B_{r})$ が掛かる。
+:::
+:::
+
+::: corollary ヒルベルト空間でのモーリーの補題 {#stat:maurey-hilbert keywords="Maurey-Jones lemma: in a Hilbert space, if every element of G has norm at most b and g lies in the closed convex hull of G, then for every n, inf over convex combinations g_n of n elements of G (with equal weights) of ||g - g_n||^2 <= (b^2 - ||g||^2)/n" index="モーリー–ジョーンズの補題|もーりーじょーんずのほだい"}
+$\mathcal{H}$ を実ヒルベルト空間、$G\subseteq\mathcal{H}$ を $\norm h\le b$（$h\in G$）をみたす集合、$g$ を $G$ の凸包の閉包の元とする。各 $n\ge1$ について
+$$
+\inf\Bigl\{\Bigl\lVert g-\frac1n\sum_{j=1}^{n}h_{j}\Bigr\rVert^{2}:h_{1},\dots,h_{n}\in G\Bigr\}\le\frac{b^{2}-\norm g^{2}}{n}
+$$
+が成り立つ。
+:::
+
+::: proof
+まず $g=\sum_{k=1}^{K}\lambda_{k}h_{k}'$（$\lambda_{k}\ge0$、$\sum\lambda_{k}=1$、$h_{k}'\in G$）の場合を示す。$\{1,\dots,K\}^{n}$ の上で、各座標を独立に確率 $\lambda_{k}$ で $k$ とする確率を考え、$X_{j}\defeq h_{k_{j}}'$ とおく。$E[X_{j}]=g$ で、\ref{stat:maurey-lemma} の Step 2 と同じ計算（内積の展開。有限和なので初等的）から $E\norm{g-\frac1n\sum_{j}X_{j}}^{2}=(E\norm{X_{1}}^{2}-\norm g^{2})/n\le(b^{2}-\norm g^{2})/n$ である。平均がこの値以下なので、この値以下となる $(k_{1},\dots,k_{n})$ がある。一般の $g$ では、凸包の元 $g'$ を $\norm{g-g'}\le\delta$ ととると、$h_{j}\in G$ で $\norm{g-\frac1n\sum h_{j}}\le\delta+\sqrt{(b^{2}-\norm{g'}^{2})/n}$ となるものがある。$\delta\to0$ で $\norm{g'}\to\norm g$ なので、下限は主張の値以下である。
+:::
+
+## バロンの定理 {#stat:sec-br-barron}
+
+::: definition バロンのクラス {#stat:barron-class keywords="Barron class: f(x) = int F(omega) exp(i <omega,x>) d omega for all x, with F measurable complex-valued, int (1 + |omega|) |F(omega)| d omega < infinity; Barron constant C_f = int |omega| |F(omega)| d omega" index="バロンのクラス|ばろんのくらす, バロン定数|ばろんていすう"}
+関数 $f\colon\mathbb{R}^{d}\to\mathbb{R}$ について、ボレル可測な $F\colon\mathbb{R}^{d}\to\mathbb{C}$ で $\int(1+\abs\omega)\abs{F(\omega)}\,d\omega<\infty$ をみたし、すべての $x$ で
+$$
+f(x)=\int_{\mathbb{R}^{d}}F(\omega)\,e^{i\langle\omega,x\rangle}\,d\omega
+$$
+となるものがあるとき、$f$ は**バロンのクラス**に属するといい、$C_{f}\defeq\int\abs\omega\abs{F(\omega)}\,d\omega$ とおく（$F$ の選び方に依存しうるが、一つ固定する）。
+:::
+
+::: intuition
+$f$ を周波数 $\omega$ の波 $e^{i\langle\omega,x\rangle}$ の重ね合わせで書いたとき、振幅に周波数の大きさを掛けたものの総和が $C_{f}$ である。$C_{f}$ が有限とは、勾配のフーリエ表示が絶対可積分であるということで、「振動が激しすぎない」ことを表す。
+:::
+
+::: example ガウス関数
+$f(x)=e^{-\abs x^{2}/2}$ は $F(\omega)=(2\pi)^{-d/2}e^{-\abs\omega^{2}/2}$ についてこの表示をもつ（ガウス関数のフーリエ変換の計算。ここでは証明しない）。$Z$ を $d$ 次元標準正規分布に従う確率ベクトルとすると $C_{f}=E\abs Z\le(E\abs Z^{2})^{1/2}=\sqrt d$ である。次元 $d$ が大きくなっても $C_{f}$ は $\sqrt d$ でしか増えない。
+:::
+
+::: theorem バロンの定理 {#stat:barron-theorem keywords="Barron's approximation theorem: for f in the Barron class with constant C_f, r > 0, a probability measure mu on B_r and n >= 1, there are Heaviside units H(<a_j,x> + b_j), |a_j| = 1, |b_j| <= r, and coefficients |c_j| <= 2 r C_f with ||f - f(0) - (1/n) sum c_j H(<a_j,x> + b_j)||_mu^2 <= (2 r C_f)^2 / n; for a continuous sigmoidal sigma the same bound holds up to any epsilon > 0" index="バロンの定理|ばろんのていり, 近似の速さ|きんじのはやさ" refname="バロンの定理"}
+$f$ をバロンのクラスの関数、$r>0$、$\mu$ を $B_{r}$ 上のボレル確率測度、$n\ge1$ とする。
+1. $\abs{a_{j}}=1$、$\abs{b_{j}}\le r$、$\abs{c_{j}}\le2rC_{f}$（$j\le n$）で、$\mu(\{x:\langle a_{j},x\rangle+b_{j}=0\})=0$ かつ
+$$
+\Bigl\lVert f-f(0)-\frac1n\sum_{j=1}^{n}c_{j}H(\langle a_{j},x\rangle+b_{j})\Bigr\rVert_{\mu}^{2}\le\frac{(2rC_{f})^{2}}{n}
+$$
+をみたすものがある。
+2. $\sigma$ が連続なシグモイド型関数なら、どんな $\varepsilon>0$ についても、$n$ 個のユニットからなる $f_{n}\in\mathcal{N}_{\sigma}(d)$ で $\norm{f-f(0)-f_{n}}_{\mu}^{2}\le(2rC_{f})^{2}/n+\varepsilon$ となるものがある。
+:::
+
+::: intuition
+フーリエ・モーメントが有限な関数は、$n$ 個のユニットで二乗平均誤差 $(2rC_{f})^{2}/n$ 以下に近似できる。誤差の減り方 $1/n$ は次元 $d$ によらない。次元は定数 $C_{f}$ の中にしか入らない。
+:::
+
+::: proof
+$C_{f}=0$ なら、$\omega\ne0$ でほとんどいたるところ $F=0$ なので $f(x)=f(0)$ がすべての $x$ で成り立ち（$\{0\}$ は零集合）、$c_{j}=0$ とすればよい。以下 $C_{f}>0$ とする。
+
+**Step 1（実数の表示）.** $F(\omega)=\abs{F(\omega)}e^{i\theta(\omega)}$ となるボレル可測な $\theta$ をとる（偏角を $(-\pi,\pi]$ にとる。偏角の関数は負の実軸の外で連続なのでボレル可測で、$F=0$ では $\theta=0$ とする）。【主張：$x\in\mathbb{R}^{d}$ について $f(x)-f(0)=\int_{\omega\ne0}\abs{F(\omega)}\bigl(\cos(\langle\omega,x\rangle+\theta(\omega))-\cos\theta(\omega)\bigr)\,d\omega$】$f$ は実数値なので $f(x)$ は表示の実部に等しく、$\operatorname{Re}(F(\omega)e^{i\langle\omega,x\rangle})=\abs{F(\omega)}\cos(\langle\omega,x\rangle+\theta(\omega))$ である。$x$ と $0$ での値を引き、零集合 $\{0\}$ を除けばよい。
+
+**Step 2（一変数の階段関数による表示）.** $\omega\ne0$ について $\hat\omega\defeq\omega/\abs\omega$ とし、$s\in[-r,r]$ について
+$$
+\kappa(\omega,s)\defeq\begin{cases}-\sin(\abs\omega s+\theta(\omega))&(s\ge0)\\\sin(\abs\omega s+\theta(\omega))&(s<0)\end{cases},\qquad S(\omega,s,x)\defeq\begin{cases}H(\langle\hat\omega,x\rangle-s)&(s\ge0)\\H(s-\langle\hat\omega,x\rangle)&(s<0)\end{cases}
+$$
+とおく。【主張：$x\in B_{r}$ について $\cos(\langle\omega,x\rangle+\theta)-\cos\theta=\abs\omega\int_{-r}^{r}\kappa(\omega,s)S(\omega,s,x)\,ds$】$t\defeq\langle\hat\omega,x\rangle\in[-r,r]$、$\alpha\defeq\abs\omega$ とおくと、左辺は $\cos(\alpha t+\theta)-\cos\theta=-\int_{0}^{t}\alpha\sin(\alpha s+\theta)\,ds$ である。$t\ge0$ なら、右辺の $s<0$ の部分は $H(s-t)=0$ で消え、$s\ge0$ の部分は $\int_{0}^{r}(-\alpha\sin(\alpha s+\theta))\mathbf{1}\{s<t\}\,ds$ で左辺に等しい。$t<0$ なら、$s\ge0$ の部分は $H(t-s)=0$ で消え、$s<0$ の部分は $\int_{-r}^{0}\alpha\sin(\alpha s+\theta)\mathbf{1}\{s>t\}\,ds=\int_{t}^{0}\alpha\sin(\alpha s+\theta)\,ds$ で、これも左辺に等しい。
+
+**Step 3（確率的な重ね合わせ）.** $Z\defeq(\mathbb{R}^{d}\setminus\{0\})\times[-r,r]$ 上の確率測度 $\nu(d\omega\,ds)\defeq\abs\omega\abs{F(\omega)}/(2rC_{f})\,d\omega\,ds$（全質量は $2r\int\abs\omega\abs F\,d\omega/(2rC_{f})=1$）と、$\varphi((\omega,s),x)\defeq2rC_{f}\,\kappa(\omega,s)S(\omega,s,x)$ を考える。$\varphi$ は可測で $\abs\varphi\le2rC_{f}$ である。【主張：$x\in B_{r}$ について $f(x)-f(0)=\int_{Z}\varphi(z,x)\,\nu(dz)$】Step 1 と Step 2 から $f(x)-f(0)=\int_{\omega\ne0}\int_{-r}^{r}\abs{F(\omega)}\abs\omega\kappa S\,ds\,d\omega$ で、被積分関数の絶対値は $\abs\omega\abs{F(\omega)}$ 以下で $Z$ 上可積分なので、\ref{meas:fubini} から $Z$ 上の積分にまとめられる。これは $\int\varphi\,d\nu$ に等しい。
+
+**Step 4（1 の証明）.** 【主張：$E\defeq\{(\omega,s)\in Z:\mu(\{x:\langle\hat\omega,x\rangle=s\})>0\}$ は $\nu$-零集合】$\omega$ を固定すると、超平面 $\{\langle\hat\omega,x\rangle=s\}$（$s\in\mathbb{R}$）は互いに交わらず、$\mu$ は確率測度なので、測度が $1/k$ より大きいものは $k$ 個未満で、測度が正の $s$ は可算個である。$(\omega,s)\mapsto\mu(\{x:\langle\hat\omega,x\rangle=s\})$ はトネリの定理から可測で、$E$ の $\omega$ での切り口は可算集合（ルベーグ測度 $0$）なので、トネリの定理から $\nu(E)=0$ である。$N\defeq\bigcup_{j}\{(z_{1},\dots,z_{n}):z_{j}\in E\}$ は $\nu^{n}$-零集合で、\ref{stat:maurey-lemma}（$b=2rC_{f}$）から $(z_{1},\dots,z_{n})\notin N$ で $\norm{f-f(0)-\frac1n\sum_{j}\varphi(z_{j},\cdot)}_{\mu}^{2}\le(2rC_{f})^{2}/n$ となるものがある。$z_{j}=(\omega_{j},s_{j})$ について、$s_{j}\ge0$ なら $a_{j}\defeq\hat\omega_{j}$、$b_{j}\defeq-s_{j}$、$s_{j}<0$ なら $a_{j}\defeq-\hat\omega_{j}$、$b_{j}\defeq s_{j}$ とし、$c_{j}\defeq2rC_{f}\kappa(z_{j})$ とおけば、$\varphi(z_{j},x)=c_{j}H(\langle a_{j},x\rangle+b_{j})$ で、条件をすべてみたす。
+
+**Step 5（2 の証明）.** 1 のユニットについて、$\lambda\to\infty$ のとき $\sigma(\lambda(\langle a_{j},x\rangle+b_{j}))$ は超平面 $\{\langle a_{j},x\rangle+b_{j}=0\}$ の外で $H(\langle a_{j},x\rangle+b_{j})$ に収束し、その超平面は $\mu$-零集合である。$\sigma$ は有界なので、優収束定理から $\eta_{j}(\lambda)\defeq\norm{\sigma(\lambda(\langle a_{j},\cdot\rangle+b_{j}))-H(\langle a_{j},\cdot\rangle+b_{j})}_{\mu}\to0$ である。$f_{n}\defeq\frac1n\sum_{j}c_{j}\sigma(\lambda(\langle a_{j},x\rangle+b_{j}))$ とおくと、三角不等式から $\norm{f-f(0)-f_{n}}_{\mu}\le2rC_{f}/\sqrt n+2rC_{f}\max_{j}\eta_{j}(\lambda)$ で、$\lambda$ を大きくとれば二乗は $(2rC_{f})^{2}/n+\varepsilon$ 以下になる。
+
+::: hypcheck
+- **$C_{f}<\infty$**：Step 3 で $\nu$ を確率測度に正規化することと、部品の大きさ $2rC_{f}$ に使った。
+- **$\int\abs{F}<\infty$**：表示の積分が定まること（Step 1）に使った。
+- **$x\in B_{r}$**：Step 2 で $t\in[-r,r]$ とし、$s$ の範囲を $[-r,r]$ に限るのに使った。そのため部品の大きさに $r$ が入る。
+- **$\mu$ が確率測度**：\ref{stat:maurey-lemma} と、Step 4 で測度が正の超平面が可算個であることに使った。
+- **シグモイド型**：Step 5 で急にしたユニットがヘヴィサイド関数に収束することに使った。
+:::
+:::
+
+::: remark 次元によらないこととその限界 {#stat:barron-remarks}
+1. 誤差の評価 $(2rC_{f})^{2}/n$ は次元 $d$ を直接は含まない。ただし $C_{f}$ は $d$ に依存しうる（ガウス関数では $\sqrt d$ 以下）。
+2. Barron の論文では、固定した $n$ 個の基底関数の一次結合（線形な近似）では、同じクラスの関数に対して一様には誤差を $n^{-2/d}$ 程度より小さくできない、という下界も示されているとされる（二次資料による。原論文の該当箇所は確かめていない。2026-12-31）。ネットワークはユニットの向き $a_{j}$ を関数に合わせて選べる（非線形な近似）ことで、この壁を越えている。
+3. この定理は存在を述べるだけで、勾配法などで実際にその近似が見つかるかは別の問題である（\see{stat:page-overparameterization}）。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{stat:barron-theorem} の証明では $f$ の連続性やなめらかさを直接は使っていない。使ったのは表示の存在と $C_{f}<\infty$ だけである。測度 $\mu$ は $B_{r}$ 上の任意の確率測度でよく、近似の対象として、データの分布に合わせた誤差の評価が得られる。
+
+**変形と一般化.** A. R. Barron, "Universal approximation bounds for superpositions of a sigmoidal function", *IEEE Transactions on Information Theory* 39 (1993), no. 3, 930–945（書誌を確認した。2026-12-31）。そこでは $F$ を複素測度とした、より広いクラスで同じ評価が述べられている。ヒルベルト空間での補題（\ref{stat:maurey-hilbert}）は、B. Maurey の未発表の結果を G. Pisier が紹介したもの（"Remarques sur un résultat non publié de B. Maurey", Séminaire d'Analyse Fonctionnelle 1980–1981, École Polytechnique）と、L. K. Jones, "A simple lemma on greedy approximation in Hilbert space and convergence rates for projection pursuit regression and neural network training", *Annals of Statistics* 20 (1992), 608–613 に遡るとされる（書誌を確認した。内容と帰属の詳細は確かめていない）。Jones の論文では、$n$ 個のユニットを一つずつ貪欲に選んでも同じ速さが得られることが示されているとされる。ReLU のユニットについても、二次のフーリエ・モーメントを使った同様の評価が知られている。
+
+**高い視点から.** モーリーの方法は「平均より悪くない選び方が必ずある」という確率的方法である。世論調査で、全員に聞かなくても $n$ 人の無作為抽出で誤差 $1/\sqrt n$ の推定ができるのと同じで、関数 $f$ という「世論」を、ユニットという「有権者」の平均として書けば、$n$ 人の標本で $1/\sqrt n$ の精度が得られる。次元は、有権者の名簿の長さには影響しても、抽出の精度には影響しない。
+:::
+
+## 問題 {#stat:sec-br-problems}
+
+::: problem {#stat:prob-br-cosine}
+$d=1$、$f(x)=\cos(kx)$（$k>0$）とする。$F$ を $\omega=\pm k$ の近くに集中した関数で近似することは考えず、\ref{stat:barron-theorem} の Step 2 の表示を直接使って、$x\in[-r,r]$ で $f(x)-f(0)=\int_{-r}^{r}\psi(s)S(s,x)\,ds$（$S(s,x)=H(x-s)$（$s\ge0$）、$H(s-x)$（$s<0$））となる $\psi$ を求め、$\int_{-r}^{r}\abs{\psi}\le2rk$ を確かめよ。これから、$H$ のユニット $n$ 個で $\int_{-r}^{r}(f-f(0)-f_{n})^{2}\,\frac{dx}{2r}\le(2rk)^{2}/n$ となる $f_{n}$ があることを導け。
+:::
+
+::: solution
+$\cos(kx)-1=-\int_{0}^{x}k\sin(ks)\,ds$ なので、Step 2 と同じ計算で $\psi(s)=-k\sin(ks)$（$s\ge0$）、$\psi(s)=k\sin(ks)$（$s<0$）とすればよい。$\abs\psi\le k$ から $\int_{-r}^{r}\abs\psi\le2rk$ である。$\nu(ds)\defeq\abs{\psi(s)}ds/V$（$V\defeq\int\abs\psi>0$）、$\varphi(s,x)\defeq V\operatorname{sgn}(\psi(s))S(s,x)$ とおけば $\abs\varphi\le V\le2rk$ で、\ref{stat:maurey-lemma} を $\mu(dx)=dx/(2r)$ に使えばよい（超平面は点で、$\mu$-零集合である）。
+:::
+
+::: problem {#stat:prob-br-maurey-sharp}
+\ref{stat:maurey-hilbert} で、$G=\{e_{1},\dots,e_{K}\}$（正規直交系）、$g=\frac1K\sum_{k}e_{k}$ とする。$n\le K$ のとき、$n$ 個の元の平均 $g_{n}$ について $\norm{g-g_{n}}^{2}\ge\frac1n-\frac1K$ であることを示し、評価 $(b^{2}-\norm g^{2})/n=(1-\frac1K)/n$ と比べよ。
+:::
+
+::: solution
+$g_{n}=\frac1n\sum_{k}m_{k}e_{k}$（$m_{k}\ge0$ は $e_{k}$ が選ばれた回数、$\sum m_{k}=n$）と書ける。$\norm{g-g_{n}}^{2}=\sum_{k}(\frac1K-\frac{m_{k}}n)^{2}=\frac1{n^{2}}\sum_{k}m_{k}^{2}-\frac2{nK}\sum_{k}m_{k}+\frac1K=\frac1{n^{2}}\sum m_{k}^{2}-\frac1K$ で、$m_{k}$ は非負整数なので $m_{k}^{2}\ge m_{k}$、よって $\sum m_{k}^{2}\ge n$ から $\norm{g-g_{n}}^{2}\ge\frac1n-\frac1K$ である。評価 $(1-\frac1K)/n$ との差は $\frac1K(1-\frac1n)$ で、$K\to\infty$ では両者は一致する。したがって $1/n$ の速さは一般には改善できない。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

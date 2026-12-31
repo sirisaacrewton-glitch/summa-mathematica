@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReLU ネットワークの VC 次元 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/13-neural-network-theory/04-relu-vc-dimension.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ReLU ネットワークの VC 次元 {#stat:page-relu-vc-dimension keywords="VC dimension of ReLU network classifiers x -> 1{f(x;theta) > 0}: path monomials (products of weights along paths), linearization of preactivations given activation patterns, growth function bound prod_l Phi_{Q_l}(N m_l) <= (N U' + 1)^Q, VCdim <= 2 Q log2(4 Q U'), one hidden layer: VCdim = O(W log W), lower bound m+1 in dimension one, pointwise measurability, generalization of ERM; Bartlett-Harvey-Liaw-Mehrabian 2019: O(W L log W) and Omega(W L log(W/L))"}
+
+前のページ（\ref{stat:page-depth-separation}）では、ReLU ネットワークが入力空間を何個の線形領域に分けるかを数えた。このページでは視点を**パラメータの空間**に移し、ネットワークを分類器 $x\mapsto\mathbf{1}\{f(x;\theta)>0\}$ として使ったときの仮説クラスの VC 次元を評価する。VC 次元が有限なら、\ref{stat:rademacher-vc} などから、標本数がそれより十分大きければ経験リスク最小化はよく汎化する。証明の考え方は、標本の点を固定し、パラメータの空間を「活性化パターンが一定の部分」に順に分けていくことである。パターンを固定すると、各ユニットの入力はパラメータの多項式になるが、現れる単項式は**経路に沿った重みの積**に限られるので、それを新しい変数とみれば線形になり、前のページの符号パターンの数え上げ（\ref{stat:affine-sign-patterns}）が使える。隠れ層が一つなら、パラメータの数 $W$ について $O(W\log W)$ の上界を完全に証明する。深いネットワークについては、P. L. Bartlett, N. Harvey, C. Liaw and A. Mehrabian (2019) による $O(WL\log W)$ という、深さ $L$ に線形にしか依存しない上界を紹介する。
+
+## 記法と定義の確認 {#stat:sec-rv-notation}
+
+::: notation
+- 制限・打ち砕き・VC 次元・成長関数 $\tau_{\mathcal{H}}$ は \ref{stat:vc-dimension}、$\Phi_{D}(K)$ と符号パターンの数の評価は \ref{stat:affine-sign-patterns}、深い ReLU ネットワークの構成・活性化パターンは \ref{stat:deep-relu-network} のとおり。点ごと可測性は \ref{stat:pointwise-measurable}、ERM の汎化の評価は \ref{stat:rademacher-vc} を使う。
+- 構成 $(d;m_{1},\dots,m_{L})$ のネットワークで、出力を第 $L+1$ 層とみて $m_{L+1}\defeq1$、$W_{L+1}\defeq v^{\top}$、$b_{L+1}\defeq c$、$z^{(L+1)}\defeq f$ と書く（第 $L+1$ 層には ReLU を施さない）。パラメータ全体を $\theta\in\mathbb{R}^{W}$ と書き、$f(x;\theta)$、$z^{(\ell)}(x;\theta)$ のように依存を明示する。$U'\defeq\sum_{\ell=1}^{L+1}m_{\ell}=U+1$ とおく。
+- 構成 $A=(d;m_{1},\dots,m_{L})$ の**ネットワーク分類器のクラス**を $\mathcal{H}_{A}\defeq\{x\mapsto\mathbf{1}\{f(x;\theta)>0\}:\theta\in\mathbb{R}^{W}\}$ とする。
+- 体系は $\ZFC$。**選択公理**：このページでは使わない（点ごと可測性の証明では、有理数の固定した数え上げで列を一つに定める）。
+:::
+
+## 経路の単項式 {#stat:sec-rv-paths}
+
+::: definition 経路と経路の単項式 {#stat:network-path keywords="path in a feedforward network ending at a unit u of layer l: starts at an input coordinate k or at the bias of a unit of some layer l0 <= l and passes through one unit of each subsequent layer; path monomial mu_pi(theta) = product of the weights along the path (times the bias); q_1 = d + 1, q_l = 1 + m_{l-1} q_{l-1}, Q_l = m_l q_l" index="経路の単項式|けいろのたんこうしき"}
+第 $\ell$ 層（$1\le\ell\le L+1$）のユニット $u$ で終わる**経路**とは、次のどちらかである。
+1. 入力の座標 $k\in\{1,\dots,d\}$ から始まり、第 $1,\dots,\ell$ 層のユニット $u_{1},\dots,u_{\ell}=u$ を一つずつ通るもの。その単項式を $\mu_{\pi}(\theta)\defeq\prod_{\ell'=1}^{\ell}(W_{\ell'})_{u_{\ell'}u_{\ell'-1}}$（$u_{0}\defeq k$）と定める。
+2. ある $\ell_{0}\le\ell$ について第 $\ell_{0}$ 層のユニット $u_{\ell_{0}}$ のバイアスから始まり、第 $\ell_{0},\dots,\ell$ 層のユニット $u_{\ell_{0}},\dots,u_{\ell}=u$ を通るもの。その単項式を $\mu_{\pi}(\theta)\defeq(b_{\ell_{0}})_{u_{\ell_{0}}}\prod_{\ell'=\ell_{0}+1}^{\ell}(W_{\ell'})_{u_{\ell'}u_{\ell'-1}}$ と定める。
+
+第 $\ell$ 層の一つのユニットで終わる経路の数を $q_{\ell}$、第 $\ell$ 層のすべてのユニットで終わる経路の数を $Q_{\ell}\defeq m_{\ell}q_{\ell}$ とし、$Q\defeq\sum_{\ell=1}^{L+1}Q_{\ell}$ とおく。
+:::
+
+::: intuition
+経路の単項式は、入力（またはバイアス）からユニットまで信号が通る道筋に沿って、重みを掛け合わせたものである。ネットワークは、点灯しているユニットだけを通る経路の寄与の和として信号を伝える。
+:::
+
+経路は、ユニット $u$ のバイアスだけからなるもの（$1$ 本）と、前の層のユニットで終わる経路に辺を一本足したものに分かれるので、$q_{1}=d+1$、$q_{\ell}=1+m_{\ell-1}q_{\ell-1}$（$2\le\ell\le L+1$）である。
+
+::: lemma 活性化パターンを固定したときの線形化 {#stat:path-linearization keywords="for a fixed input x and a fixed activation pattern of layers < l at x, the preactivation z_u^(l)(x; theta) is a linear combination sum_pi c_pi mu_pi(theta) of the path monomials ending at u, with coefficients depending only on x and the pattern" index="活性化パターンを固定したときの線形化|かっせいかぱたーんをこていしたときのせんけいか"}
+入力 $x\in\mathbb{R}^{d}$ と $1\le\ell\le L+1$、第 $1,\dots,\ell-1$ 層のパターン $\tau=(\tau_{1},\dots,\tau_{\ell-1})$ を固定する。$x$ でのパターンが $\tau$ となるすべての $\theta$ について、第 $\ell$ 層の各ユニット $u$ で
+$$
+z_{u}^{(\ell)}(x;\theta)=\sum_{\pi}c_{\pi}\,\mu_{\pi}(\theta)
+$$
+が成り立つ。ここで和は $u$ で終わる経路 $\pi$ にわたり、係数 $c_{\pi}$ は $x$ と $\tau$ だけで決まる（$\theta$ によらない）。
+:::
+
+::: proof
+$\ell$ についての帰納法で示す。$\ell=1$ なら $z_{u}^{(1)}=\sum_{k}(W_{1})_{uk}x_{k}+(b_{1})_{u}$ で、$c_{\pi}=x_{k}$（入力 $k$ からの経路）、$c_{\pi}=1$（バイアスからの経路）とすればよい。$\ell-1$ で成り立つとする。パターンが $\tau$ なら $\operatorname{ReLU}(z_{v}^{(\ell-1)})=\tau_{\ell-1}(v)z_{v}^{(\ell-1)}$（$\tau_{\ell-1}(v)\in\{0,1\}$）なので
+$$
+z_{u}^{(\ell)}=\sum_{v}(W_{\ell})_{uv}\,\tau_{\ell-1}(v)\sum_{\pi'}c_{\pi'}\mu_{\pi'}(\theta)+(b_{\ell})_{u}
+$$
+である（$\pi'$ は $v$ で終わる経路）。$(W_{\ell})_{uv}\mu_{\pi'}(\theta)$ は $\pi'$ に辺 $(v,u)$ を足した経路の単項式で、係数は $\tau_{\ell-1}(v)c_{\pi'}$ である。$(b_{\ell})_{u}$ は $u$ のバイアスだけからなる経路の単項式である。$u$ で終わる経路はこれらで尽くされ、重複もない。
+:::
+
+## VC 次元の上界 {#stat:sec-rv-upper}
+
+::: theorem ReLU ネットワーク分類器の VC 次元の上界 {#stat:relu-vc-upper keywords="for the class H_A of ReLU network classifiers of architecture A: tau(N) <= prod_{l=1}^{L+1} Phi_{Q_l}(N m_l) <= (N U' + 1)^Q, and VCdim(H_A) <= 2 Q log2(4 Q U'), where Q is the total number of paths; proof by successive refinement of the parameter space by activation patterns and the sign pattern bound in the path-monomial coordinates" index="ReLU ネットワークの VC 次元|れるねっとわーくのぶいしーじげん" refname="ReLU ネットワーク分類器の VC 次元の上界"}
+構成 $A=(d;m_{1},\dots,m_{L})$ について、すべての $N\ge1$ で
+$$
+\tau_{\mathcal{H}_{A}}(N)\le\prod_{\ell=1}^{L+1}\Phi_{Q_{\ell}}(Nm_{\ell})\le(NU'+1)^{Q}
+$$
+が成り立ち、$\operatorname{VCdim}(\mathcal{H}_{A})\le2Q\log_{2}(4QU')$ である。
+:::
+
+::: intuition
+$N$ 個の点に対してネットワークが作れるラベルの付け方は、経路の総数 $Q$ を次元とする多項式（$N^{Q}$ 程度）個しかない。$2^{N}$ 通りすべてを作るには $N$ が $Q\log Q$ 程度以下でなければならない。
+:::
+
+::: proof
+点 $x_{1},\dots,x_{N}$ を固定する。$0\le\ell\le L+1$ について、$\theta$ を、すべての $x_{i}$ での第 $1,\dots,\ell$ 層のパターンの組で分類したときの空でない類の集まりを $\mathcal{S}_{\ell}$ とする（$\mathcal{S}_{0}=\{\mathbb{R}^{W}\}$。第 $L+1$ 層の「パターン」は $(\mathbf{1}\{f(x_{i};\theta)>0\})_{i}$ とする）。
+
+**Step 1（一つの層での細分）.** 【主張：$\abs{\mathcal{S}_{\ell}}\le\abs{\mathcal{S}_{\ell-1}}\,\Phi_{Q_{\ell}}(Nm_{\ell})$】$S\in\mathcal{S}_{\ell-1}$ を固定する。$S$ の上では各 $x_{i}$ での第 $\ell-1$ 層までのパターンが一定なので、\ref{stat:path-linearization} から、$\theta\in S$ について
+$$
+z_{u}^{(\ell)}(x_{i};\theta)=\sum_{\pi}c_{i,\pi}\,\mu_{\pi}(\theta)\qquad(i\le N,\ u\le m_{\ell})
+$$
+となる係数 $c_{i,\pi}$ がある（和は $u$ で終わる経路）。第 $\ell$ 層で終わる経路の単項式を並べたベクトルを $\mu^{(\ell)}(\theta)\in\mathbb{R}^{Q_{\ell}}$ とすると、$Nm_{\ell}$ 個の関数 $z_{u}^{(\ell)}(x_{i};\cdot)$ は、$\mathbb{R}^{Q_{\ell}}$ 上の線形関数 $g_{i,u}(y)\defeq\sum_{\pi}c_{i,\pi}y_{\pi}$ と $\mu^{(\ell)}$ の合成である。よって $S$ の中の第 $\ell$ 層のパターンは、集合 $\mu^{(\ell)}(S)\subseteq\mathbb{R}^{Q_{\ell}}$ の上の $g_{i,u}$ の符号パターンで、\ref{stat:affine-sign-patterns} から $\Phi_{Q_{\ell}}(Nm_{\ell})$ 個以下である。各 $S$ はこの個数以下の類に分かれる。
+
+**Step 2（成長関数）.** 【主張：$\abs{\mathcal{H}_{A,(x_{1},\dots,x_{N})}}\le\prod_{\ell}\Phi_{Q_{\ell}}(Nm_{\ell})$】ラベルの組 $(\mathbf{1}\{f(x_{i};\theta)>0\})_{i}$ は $\theta$ の属する $\mathcal{S}_{L+1}$ の類で決まるので、その個数は $\abs{\mathcal{S}_{L+1}}$ 以下で、Step 1 を繰り返せばよい。点は任意なので成長関数についても成り立つ。$\Phi_{Q_{\ell}}(Nm_{\ell})\le(Nm_{\ell}+1)^{Q_{\ell}}\le(NU'+1)^{Q_{\ell}}$ から二つ目の不等式を得る。
+
+**Step 3（VC 次元）.** 【主張：$\mathcal{H}_{A}$ が $N$ 点を打ち砕くなら $N\le2Q\log_{2}(4QU')$】打ち砕くなら $2^{N}\le(NU'+1)^{Q}$、すなわち $\varphi(N)\defeq N-Q\log_{2}(NU'+1)\le0$ である。実数 $t\ge Q/\ln2$ では $\varphi'(t)=1-QU'/((tU'+1)\ln2)>1-Q/(t\ln2)\ge0$ なので $\varphi$ は増加する。$N_{0}\defeq2Q\log_{2}(4QU')$ とおくと $N_{0}\ge4Q>Q/\ln2$ で、$N_{0}U'+1\le2N_{0}U'=4QU'\log_{2}(4QU')$ から
+$$
+Q\log_{2}(N_{0}U'+1)\le Q\log_{2}(4QU')+Q\log_{2}\log_{2}(4QU')<2Q\log_{2}(4QU')=N_{0}
+$$
+である（$y\defeq\log_{2}(4QU')\ge2$ について $\log_{2}y<y$）。よって $\varphi(N_{0})>0$ で、$N>N_{0}$ なら $\varphi(N)>0$ となり、打ち砕けない。
+
+::: hypcheck
+- **ReLU が区分的に線形であること**：\ref{stat:path-linearization} で、パターンを固定すると $\operatorname{ReLU}(z)=\tau z$ となることに使った。滑らかな活性化関数（シグモイドなど）ではこの線形化は使えず、VC 次元の評価には別の道具が要る（補足）。
+- **符号パターンの評価が任意の部分集合で成り立つこと**：Step 1 で、$\mu^{(\ell)}(S)$ が凸とは限らないことに対処した。
+- **出力の閾値**：分類器を $\mathbf{1}\{f>0\}$ とした。$\mathbf{1}\{f\ge0\}$ でも、Step 1 の符号を $\ge0$ と $<0$ に替えれば同じ評価が成り立つ。
+:::
+:::
+
+::: corollary 隠れ層が一つの場合 {#stat:shallow-vc-upper keywords="one hidden layer ReLU classifiers with m units in R^d and W = m(d+2) + 1 parameters: VCdim <= 4 W log2(8 W^2) = O(W log W)" index="隠れ層が一つのネットワークの VC 次元|かくれそうがひとつのねっとわーくのぶいしーじげん"}
+$L=1$、幅 $m$ のとき（$W=m(d+2)+1$）、$\operatorname{VCdim}(\mathcal{H}_{A})\le4W\log_{2}(8W^{2})$ である。
+:::
+
+::: proof
+$Q_{1}=m(d+1)$、$Q_{2}=q_{2}=1+m(d+1)$ なので $Q=2m(d+1)+1\le2W$、また $U'=m+1\le W$ である。\ref{stat:relu-vc-upper} から $\operatorname{VCdim}\le2Q\log_{2}(4QU')\le4W\log_{2}(8W^{2})$ となる。
+:::
+
+::: proposition 一次元の下界 {#stat:shallow-vc-lower keywords="for d = 1 and one hidden layer of width m, the ReLU classifiers shatter every m+1 distinct points, so VCdim >= m + 1" index="ReLU ネットワークの VC 次元の下界|れるねっとわーくのぶいしーじげんのかかい"}
+$d=1$、$L=1$、幅 $m$ のとき、$\mathcal{H}_{A}$ は相異なる $m+1$ 点をすべて打ち砕く。とくに $\operatorname{VCdim}(\mathcal{H}_{A})\ge m+1$ である。
+:::
+
+::: proof
+$s_{0}<s_{1}<\dots<s_{m}$ とラベル $y_{0},\dots,y_{m}\in\{0,1\}$ をとり、$\eta_{j}\defeq2y_{j}-1$ とおく。\ref{stat:relu-universal} の Step 2 と同じく、$\sigma_{0}\defeq0$、$\sigma_{j}\defeq(\eta_{j}-\eta_{j-1})/(s_{j}-s_{j-1})$ とし、$f(t)\defeq\eta_{0}+\sum_{j=1}^{m}(\sigma_{j}-\sigma_{j-1})\operatorname{ReLU}(t-s_{j-1})$ とおく（出力のバイアス $c=\eta_{0}$、$m$ 個のユニット）。$t\in[s_{k-1},s_{k}]$ で $f$ は傾き $\sigma_{k}$ の一次関数なので、帰納法で $f(s_{k})=\eta_{k}$ となる。よって $\mathbf{1}\{f(s_{j})>0\}=y_{j}$ である。
+:::
+
+\ref{stat:shallow-vc-upper} と合わせると、一次元・隠れ層一つ・幅 $m$（$W=3m+1$）では VC 次元は $m+1$ 以上 $O(m\log m)$ 以下で、パラメータの数の程度で決まる。深いネットワークでは、\ref{stat:relu-vc-upper} の $Q$ は経路の数で、幅 $m$・深さ $L$ ならおよそ $m^{L}$ になり、パラメータの数 $W\approx Lm^{2}$ よりずっと大きい。経路の単項式を独立な変数とみなすことは、深いネットワークでは粗すぎる。
+
+::: fact バートレット–ハーヴィー–リャオ–メラビアンの評価 {#stat:bartlett-harvey-vc keywords="Bartlett-Harvey-Liaw-Mehrabian (JMLR 2019): ReLU networks with W parameters and L layers have VC dimension O(W L log W), and there are such networks with VC dimension Omega(W L log(W/L)); in terms of the number U of non-linear units the bound Theta(W U) is tight" index="バートレット–ハーヴィー–リャオ–メラビアンの評価|ばーとれっとはーう゛ぃーりゃおめらびあんのひょうか" refname="バートレット–ハーヴィー–リャオ–メラビアンの評価"}
+パラメータが $W$ 個、層が $L$ 個の ReLU ネットワーク分類器のクラスの VC 次元は $O(WL\log W)$ で、VC 次元が $\Omega(WL\log(W/L))$ となる例がある。非線形なユニットの数 $U$ で測ると、上界 $O(WU)$ は定数倍を除いて改善できない。P. L. Bartlett, N. Harvey, C. Liaw and A. Mehrabian, "Nearly-tight VC-dimension and pseudodimension bounds for piecewise linear neural networks", *Journal of Machine Learning Research* 20 (2019), no. 63, 1–17（書誌と要旨を確認した。2026-12-31）。証明は、このページと同じく層ごとにパラメータの空間を細分するが、各段で現れる多項式の符号パターンの数を、変数の数と次数による評価（ウォーレンの定理の型）で数える。ここでは証明しない。
+:::
+
+::: intuition
+VC 次元はパラメータの数と深さの積の程度で、深いネットワークほどパラメータ一つあたりの複雑さが大きい。この上界と下界は対数の因子を除いて一致する。
+:::
+
+## 汎化への帰結 {#stat:sec-rv-generalization}
+
+::: lemma ネットワーク分類器のクラスの点ごと可測性 {#stat:network-pointwise-measurable keywords="the class H_A of ReLU network classifiers is pointwise measurable: approximate theta by rational parameters with the output bias slightly decreased" index="ネットワーク分類器の点ごと可測性|ねっとわーくぶんるいきのてんごとかそくせい"}
+$\mathcal{H}_{A}$ は点ごと可測である。
+:::
+
+::: proof
+$\theta$ のうち出力のバイアス $c$ 以外の成分を $\theta'$ と書く。$x$ を固定すると $\theta\mapsto f(x;\theta)$ は局所リプシッツである（各層の写像は多項式と $1$-リプシッツな ReLU の合成で、局所リプシッツな関数の和・積・合成は局所リプシッツ）。有理数の固定した数え上げで、$\theta_{k}'\in\mathbb{Q}^{W-1}$ を $\abs{\theta_{k}'-\theta'}<k^{-2}$ をみたす最初のもの、$c_{k}\in\mathbb{Q}$ を $c-\frac2k<c_{k}<c-\frac1k$ をみたす最初のものとし、$\theta_{k}\defeq(\theta_{k}',c_{k})$ とおく。局所リプシッツ性から、$x$ と $\theta$ に依存する $C$ があって、十分大きい $k$ で $\abs{f(x;(\theta_{k}',c))-f(x;\theta)}\le C/k^{2}$ である。よって $f(x;\theta_{k})\le f(x;\theta)+C/k^{2}-1/k$ かつ $f(x;\theta_{k})\to f(x;\theta)$ となる。$f(x;\theta)>0$ なら十分大きい $k$ で $f(x;\theta_{k})>0$、$f(x;\theta)\le0$ なら十分大きい $k$ で $f(x;\theta_{k})<0$ で、どちらの場合もラベルは一致する。可算集合 $\{\mathbf{1}\{f(\cdot;\eta)>0\}:\eta\in\mathbb{Q}^{W}\}$ で各点の極限として近似できた。各仮説はボレル可測である（$f$ は連続）。
+:::
+
+::: corollary ネットワーク分類器の経験リスク最小化 {#stat:network-erm-generalization keywords="ERM over ReLU network classifiers of architecture A with VCdim <= D: with probability 1 - delta, L_D(A(S)) <= inf L_D(h) + 4 sqrt(2 D log(em/D)/m) + 2 sqrt(log(2/delta)/(2m)) for m >= D" index="ネットワーク分類器の汎化|ねっとわーくぶんるいきのはんか"}
+$\mathcal{X}=\mathbb{R}^{d}$（ボレル集合族）とし、$D_{A}\defeq\operatorname{VCdim}(\mathcal{H}_{A})$ とする（\ref{stat:relu-vc-upper} から有限で、$\mathcal{H}_{A}$ は半空間の指示関数をすべて含むので $D_{A}\ge d+1\ge2$）。標本数 $m\ge D_{A}$ と $\delta\in(0,1)$ について、確率 $1-\delta$ 以上で、$\mathcal{H}_{A}$ のどの ERM の算法 $\mathsf{A}$ についても
+$$
+L_{D}(\mathsf{A}(S))\le\inf_{h\in\mathcal{H}_{A}}L_{D}(h)+4\sqrt{\frac{2D_{A}\log(em/D_{A})}{m}}+2\sqrt{\frac{\log(2/\delta)}{2m}}
+$$
+が成り立つ（\ref{stat:rademacher-vc} と同じく外確率の意味で）。とくに右辺の第二項は $D_{A}\le2Q\log_{2}(4QU')$ で置き換えてよい。
+:::
+
+::: proof
+半空間 $\mathbf{1}\{\langle w,x\rangle+b>0\}$ は、第 $1$ 層の一つのユニットに $w,b$ を、出力に $v=e_{1}$、$c=0$ を与え、他を $0$ にしたネットワークで実現される（$\operatorname{ReLU}(z)>0\iff z>0$）。\ref{stat:halfspace-vc} の証明の打ち砕かれる点 $0,e_{1},\dots,e_{d}$ は、閾値を $>0$ にしたクラスでも、$b$ を少しずらせば打ち砕かれるので $D_{A}\ge d+1$ である。\ref{stat:network-pointwise-measurable} から $\mathcal{H}_{A}$ は点ごと可測なので、\ref{stat:rademacher-vc.2} を $d=D_{A}$ で使えばよい。右辺は $D_{A}$ について増加する（$m\ge D$ の範囲で $D\log(em/D)$ は $D$ について増加）ので、上界で置き換えてよい。
+:::
+
+::: remark 過剰パラメータ化との食い違い {#stat:vc-overparameterization-gap}
+実際に使われるネットワークでは、パラメータの数 $W$ が標本数 $m$ よりはるかに大きいことが多い。VC 次元はパラメータの数の程度かそれ以上になりうる（一次元では \ref{stat:shallow-vc-lower}、一般には \ref{stat:bartlett-harvey-vc} の下界）ので、そのとき VC 次元による評価は意味をなさない。しかも、そのようなネットワークはランダムなラベルにも当てはまりうる（\see{stat:sec-krn-deep}）。パラメータの数ではなく、学習で得られる重みの**大きさ**で複雑さを測る評価を、次のページで扱う。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{stat:relu-vc-upper} の証明は、活性化関数が「$0$ と恒等写像を切り替える」形であることだけを使った。区分の数が $p$ の区分的線形関数なら、各ユニットの「パターン」が $p$ 通りになり、Step 1 の符号パターンを $p-1$ 個の閾値についての数え上げに替えれば同様の評価が得られる。
+
+**変形と一般化.** Bartlett らの $O(WL\log W)$ の証明では、パターンを固定したときのユニットの入力を、次数 $\ell$ の多項式として、変数の数 $W$ のまま扱う。$K$ 個の次数 $D$ 以下の多項式（$W$ 変数）の符号パターンの数は $(cKD/W)^{W}$ 程度以下である、という実代数幾何の評価（ウォーレンの定理、ミルナー–トムの定理の系）を使うのが要点で、経路の単項式で線形化する本ページの方法より、深さへの依存がはるかによい。シグモイドのような解析的な活性化関数では、パターンによる線形化が使えず、指数関数を含む式の符号を数える、より深い道具（o-極小構造の理論など）が使われる。
+
+**高い視点から.** 本ページの方法は、パラメータの空間を「活性化パターンという名の地図」で区画に分け、各区画の中ではネットワークが（経路の単項式という座標で）線形分類器にすぎない、と見るものである。地図の区画の数と、各区画での線形分類器の自由度の両方が、ラベルの付け方の数を抑える。深いネットワークでは区画の数そのものより、各区画での座標の数（経路の数）が爆発する点が、この方法の限界である。
+:::
+
+## 問題 {#stat:sec-rv-problems}
+
+::: problem {#stat:prob-rv-paths}
+構成 $(2;3,3)$（入力 $2$ 次元、幅 $3$ の隠れ層が二つ）について、$q_{\ell}$、$Q_{\ell}$（$\ell=1,2,3$）、$Q$、パラメータの数 $W$ を計算せよ。
+:::
+
+::: solution
+$q_{1}=d+1=3$、$q_{2}=1+3\cdot3=10$、$q_{3}=1+3\cdot10=31$ である。$Q_{1}=3\cdot3=9$、$Q_{2}=3\cdot10=30$、$Q_{3}=1\cdot31=31$ で、$Q=70$ である。$W=(3\cdot2+3)+(3\cdot3+3)+3+1=25$ で、$Q$ は $W$ の約 $3$ 倍になる。
+:::
+
+::: problem {#stat:prob-rv-step-network}
+活性化関数をヘヴィサイド関数 $H$ に替え、隠れ層が一つで幅 $m$ のネットワーク $x\mapsto\mathbf{1}\{\sum_{j}v_{j}H(\langle w_{j},x\rangle+b_{j})+c>0\}$（$x\in\mathbb{R}^{d}$）のクラスの成長関数が $\Phi_{d+1}(N)^{m}\,\Phi_{m+1}(N)$ 以下であることを示せ。
+:::
+
+::: solution
+$N$ 点を固定する。第 $1$ 層の各ユニット $j$ の値の組 $(H(\langle w_{j},x_{i}\rangle+b_{j}))_{i}$ は、$(w_{j},b_{j})\in\mathbb{R}^{d+1}$ の線形関数 $(w,b)\mapsto\langle w,x_{i}\rangle+b$ の符号パターンなので、\ref{stat:affine-sign-patterns} から $\Phi_{d+1}(N)$ 通り以下で、$m$ 個のユニットで $\Phi_{d+1}(N)^{m}$ 通り以下である。それを固定すると、出力は $(v,c)\in\mathbb{R}^{m+1}$ の線形関数 $\sum_{j}v_{j}h_{ij}+c$ の符号パターンなので、$\Phi_{m+1}(N)$ 通り以下である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ノルムによる汎化の評価 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/13-neural-network-theory/05-norm-based-generalization.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ノルムによる汎化の評価 {#stat:page-norm-based-generalization keywords="norm-based capacity control of neural networks: Rademacher complexity of networks with per-unit l1 norm constraints, layer-wise peeling R(H_{l+1}) <= 2 B_{l+1} R(H_l) via the contraction lemma, bound 2^L prod B_l X_inf sqrt(2 log(2d)/m) independent of width, rescaling invariance of ReLU networks, margin bound for network classifiers with the ramp loss, Neyshabur-Tomioka-Srebro 2015, Golowich-Rakhlin-Shamir 2018 (sqrt L dependence)"}
+
+前のページ（\ref{stat:page-relu-vc-dimension}）の VC 次元による評価は、パラメータの数で複雑さを測るので、パラメータが標本数より多い現代のネットワークには使えない。このページでは、パラメータの数ではなく**重みの大きさ（ノルム）**で複雑さを測る。各ユニットへの入力の重みの $\ell^{1}$ ノルムが抑えられたネットワークのクラスについて、ラデマッハー複雑度を層ごとに「剥がして」評価し、幅（ユニットの数）によらない上界を得る（B. Neyshabur, R. Tomioka and N. Srebro (2015) の型の評価）。剥がしの各段では \ref{stat:contraction-lemma} を使う。最後に、これを分類のマージンによる汎化誤差の評価に結びつける。
+
+## 記法と定義の確認 {#stat:sec-nb-notation}
+
+::: notation
+- $\operatorname{Rad}$、$\hat{\mathfrak{R}}_{S}$、$\mathfrak{R}_{m}$ の定義は \ref{stat:rademacher-complexity}、その基本性質は \ref{stat:rademacher-basic}、汎化誤差の評価は \ref{stat:rademacher-generalization}、有限集合と縮約の評価は \ref{stat:massart-lemma}, \ref{stat:contraction-lemma}、ランプ損失 $\phi_{\gamma}$ とマージンによる評価の型は \ref{stat:margin-bound} の証明のとおり。
+- このページでは、ラデマッハー変数を $\varepsilon=(\varepsilon_{1},\dots,\varepsilon_{m})$ と書き（$\sigma$ は活性化関数に使う）、$E_{\varepsilon}$ は $\{-1,1\}^{m}$ の点についての平均である。
+- 標本 $S=(x_{1},\dots,x_{m})$（$x_{i}\in\mathbb{R}^{d}$）を固定し、関数の集合 $\mathcal{H}$（標本の上で有界なもの）について、**絶対値つきの経験ラデマッハー複雑度**を
+$$
+\bar{\mathfrak{R}}_{S}(\mathcal{H})\defeq E_{\varepsilon}\Bigl[\sup_{h\in\mathcal{H}}\Bigl|\frac1m\sum_{i=1}^{m}\varepsilon_{i}h(x_{i})\Bigr|\Bigr]
+$$
+と定める。定義から $\hat{\mathfrak{R}}_{S}(\mathcal{H})\le\bar{\mathfrak{R}}_{S}(\mathcal{H})$ である。$X_{\infty}\defeq\max_{i}\norm{x_{i}}_{\infty}$ とおく。
+- 活性化関数 $\sigma\colon\mathbb{R}\to\mathbb{R}$ は $1$-リプシッツで $\sigma(0)=0$ とする（ReLU はこれをみたす）。
+- 体系は $\ZFC$。**選択公理**：このページでは使わない（点ごと可測性の証明では、有理数の固定した数え上げで列を一つに定める）。
+:::
+
+## ℓ¹ ノルムで抑えたネットワーク {#stat:sec-nb-classes}
+
+::: definition ℓ¹ ノルムで抑えたネットワークのクラス {#stat:l1-network-class keywords="classes H_1 = {x -> <w,x> : ||w||_1 <= B_1}, H_{l+1} = {x -> sum_j w_j sigma(h_j(x)) : h_j in H_l, ||w||_1 <= B_{l+1}}; a network without biases whose incoming weight vectors of units in layer l have l1 norm at most B_l and whose output weights have l1 norm at most B_{L+1} belongs to H_{L+1}" index="ℓ¹ ノルムで抑えたネットワーク|えるいちのるむでおさえたねっとわーく"}
+$B_{1},\dots,B_{L+1}>0$ とする。関数の集合を帰納的に
+$$
+\mathcal{H}_{1}\defeq\{x\mapsto\langle w,x\rangle:\norm w_{1}\le B_{1}\},\qquad\mathcal{H}_{\ell+1}\defeq\Bigl\{x\mapsto\sum_{j=1}^{k}w_{j}\sigma(h_{j}(x)):k\ge1,\ h_{j}\in\mathcal{H}_{\ell},\ \norm w_{1}\le B_{\ell+1}\Bigr\}
+$$
+と定める（$\norm w_{1}=\sum_{j}\abs{w_{j}}$）。バイアスのない深さ $L$ のネットワーク $f(x)=\langle v,\sigma(W_{L}\sigma(\cdots\sigma(W_{1}x)))\rangle$ で、$W_{\ell}$ の各行（第 $\ell$ 層の各ユニットへの入力の重み）の $\ell^{1}$ ノルムが $B_{\ell}$ 以下、$\norm v_{1}\le B_{L+1}$ のものは $\mathcal{H}_{L+1}$ に属する。
+:::
+
+::: intuition
+各ユニットは、前の層のユニットの出力に、絶対値の合計が $B$ 以下の重みを付けて足し、$\sigma$ を通す。幅がいくら大きくても、重みの合計の大きさが抑えられていれば、クラスは $\mathcal{H}_{L+1}$ に収まる。
+:::
+
+最後の主張は、第 $\ell$ 層の各ユニットの出力が $\sigma(h)$（$h\in\mathcal{H}_{\ell}$）の形であることを $\ell$ についての帰納法で確かめればよい。バイアスは入力に定数の座標 $1$ を加えれば第 $1$ 層に取り込める。また $\abs{\sigma(t)}\le\abs t$ から、帰納法で $h\in\mathcal{H}_{\ell}$ について $\abs{h(x)}\le B_{1}\cdots B_{\ell}\norm x_{\infty}$ である（$\abs{\langle w,x\rangle}\le\norm w_{1}\norm x_{\infty}$）。とくに各 $\mathcal{H}_{\ell}$ は標本の上で有界で、$w=0$ から零関数を含み、$w\mapsto-w$ から $h\in\mathcal{H}_{\ell}\Rightarrow-h\in\mathcal{H}_{\ell}$ である。
+
+::: proposition ReLU ネットワークの尺度の付け替え {#stat:relu-rescaling keywords="positive homogeneity of ReLU: replacing W_l by c W_l and W_{l+1} by W_{l+1}/c (c > 0) does not change the network, and the product of the layer norms is invariant" index="尺度の付け替え|しゃくどのつけかえ"}
+$\sigma=\operatorname{ReLU}$ とし、$1\le\ell\le L$、$c>0$ とする。$W_{\ell}$ を $cW_{\ell}$ に、$W_{\ell+1}$（$\ell=L$ なら $v$）を $c^{-1}W_{\ell+1}$ に替えても、ネットワーク $f$ は変わらない。このとき層ごとのノルムの積 $\prod_{\ell}B_{\ell}$ も変わらない。
+:::
+
+::: proof
+$c>0$ なら $\operatorname{ReLU}(ct)=c\operatorname{ReLU}(t)$ なので、第 $\ell$ 層の出力が $c$ 倍になり、次の層の入力 $c^{-1}W_{\ell+1}\cdot c\,a^{(\ell)}=W_{\ell+1}a^{(\ell)}$ は変わらない。行の $\ell^{1}$ ノルムの上界は $B_{\ell}\mapsto cB_{\ell}$、$B_{\ell+1}\mapsto c^{-1}B_{\ell+1}$ と替えればよく、積は変わらない。
+:::
+
+この不変性から、ReLU ネットワークの複雑さを測る量として自然なのは、個々の層のノルムではなく、その積である。
+
+## 層ごとの剥がし {#stat:sec-nb-peeling}
+
+::: lemma 剥がしの補題 {#stat:peeling-lemma keywords="peeling lemma: bar R_S(H_{l+1}) <= 2 B_{l+1} bar R_S(H_l) for 1-Lipschitz sigma with sigma(0) = 0; proof by the triangle inequality over the l1 ball, symmetrization of the absolute value using 0 in H_l, and the contraction lemma" index="剥がしの補題|はがしのほだい, ピーリング|ぴーりんぐ" refname="剥がしの補題"}
+$1\le\ell\le L$ について $\bar{\mathfrak{R}}_{S}(\mathcal{H}_{\ell+1})\le2B_{\ell+1}\bar{\mathfrak{R}}_{S}(\mathcal{H}_{\ell})$ が成り立つ。
+:::
+
+::: intuition
+一つの層を剥がすごとに、複雑さは「その層の重みの大きさ」の $2$ 倍以下にしか増えない。重みの $\ell^{1}$ ノルムが $B$ 以下の和は、一つの項の $B$ 倍で抑えられ、活性化関数は縮約原理で取り除けるからである。
+:::
+
+::: proof
+$\varepsilon$ を固定し、$g\in\mathcal{H}_{\ell}$ について $Y_{g}\defeq\sum_{i}\varepsilon_{i}\sigma(g(x_{i}))$ とおく。
+
+**Step 1（$\ell^{1}$ の球）.** 【主張：$\sup_{h\in\mathcal{H}_{\ell+1}}\abs{\sum_{i}\varepsilon_{i}h(x_{i})}\le B_{\ell+1}\sup_{g\in\mathcal{H}_{\ell}}\abs{Y_{g}}$】$h=\sum_{j}w_{j}\sigma(h_{j})$ なら、和の順序を入れ替えて三角不等式を使うと
+$$
+\Bigl|\sum_{i}\varepsilon_{i}h(x_{i})\Bigr|=\Bigl|\sum_{j}w_{j}Y_{h_{j}}\Bigr|\le\sum_{j}\abs{w_{j}}\abs{Y_{h_{j}}}\le\norm w_{1}\sup_{g\in\mathcal{H}_{\ell}}\abs{Y_{g}}
+$$
+である。
+
+**Step 2（絶対値を外す）.** 【主張：$E_{\varepsilon}\sup_{g}\abs{Y_{g}}\le2E_{\varepsilon}\sup_{g}Y_{g}$】零関数 $0\in\mathcal{H}_{\ell}$ について $Y_{0}=0$ なので、$\sup_{g}Y_{g}\ge0$、$\sup_{g}(-Y_{g})\ge0$ で、$\sup_{g}\abs{Y_{g}}=\max(\sup_{g}Y_{g},\sup_{g}(-Y_{g}))\le\sup_{g}Y_{g}+\sup_{g}(-Y_{g})$ である。$-\varepsilon$ も $\{-1,1\}^{m}$ 上の一様分布に従うので $E_{\varepsilon}\sup_{g}(-Y_{g})=E_{\varepsilon}\sup_{g}Y_{g}$ である。
+
+**Step 3（縮約）.** 【主張：$E_{\varepsilon}\sup_{g}Y_{g}\le E_{\varepsilon}\sup_{g}\abs{\sum_{i}\varepsilon_{i}g(x_{i})}$】$A\defeq\{(g(x_{1}),\dots,g(x_{m})):g\in\mathcal{H}_{\ell}\}$ は有界なので、\ref{stat:contraction-lemma} を $\varphi_{i}=\sigma$（$1$-リプシッツ）に使うと $\operatorname{Rad}(\sigma(A))\le\operatorname{Rad}(A)$、すなわち $E_{\varepsilon}\sup_{g}Y_{g}\le E_{\varepsilon}\sup_{g}\sum_{i}\varepsilon_{i}g(x_{i})$ である。右辺の上限の中身は絶対値以下である。
+
+Step 1〜3 を合わせ、$m$ で割って $E_{\varepsilon}$ をとれば主張を得る。
+
+::: hypcheck
+- **$\sigma$ が $1$-リプシッツ**：Step 3 で縮約原理を使うのに使った。$L_{\sigma}$-リプシッツなら係数は $2L_{\sigma}B_{\ell+1}$ になる。
+- **$\sigma(0)=0$**：$\abs{h(x)}\le B_{1}\cdots B_{\ell}\norm x_{\infty}$（有界性）と、Step 2 で $Y_{0}=0$ とすることに使った。
+- **$\ell^{1}$ ノルムの制約**：Step 1 で、和を一つの項の上限で抑えるのに使った。各行の $\ell^{2}$ ノルムを抑えるだけでは、幅に依存しない評価はこの方法では得られない（補足）。
+:::
+:::
+
+::: theorem ℓ¹ ノルムで抑えたネットワークのラデマッハー複雑度 {#stat:l1-network-rademacher keywords="Rademacher complexity of depth-L networks with per-unit l1 constraints: bar R_S(H_{L+1}) <= 2^L B_1 ... B_{L+1} X_inf sqrt(2 log(2d) / m), independent of the widths; Neyshabur-Tomioka-Srebro type bound" index="ネットワークのラデマッハー複雑度|ねっとわーくのらでまっはーふくざつど" refname="ℓ¹ ノルムで抑えたネットワークのラデマッハー複雑度"}
+すべての $L\ge0$ について
+$$
+\bar{\mathfrak{R}}_{S}(\mathcal{H}_{L+1})\le2^{L}\Bigl(\prod_{\ell=1}^{L+1}B_{\ell}\Bigr)X_{\infty}\sqrt{\frac{2\log(2d)}{m}}
+$$
+が成り立つ（$L=0$ は線形関数のクラス $\mathcal{H}_{1}$ で $B_{1}$ を $B_{L+1}$ と読む）。
+:::
+
+::: intuition
+重みの大きさの積が抑えられた深さ $L$ のネットワークは、どれだけ幅が広くても、ランダムな符号に合わせる能力が $2^{L}\times$（重みの積）$\times1/\sqrt m$ 程度しかない。入力の次元は $\sqrt{\log d}$ でしか効かない。
+:::
+
+::: proof
+**Step 1（線形関数のクラス）.** 【主張：$\bar{\mathfrak{R}}_{S}(\mathcal{H}_{1})\le B_{1}X_{\infty}\sqrt{2\log(2d)/m}$】$v_{k}\defeq\sum_{i}\varepsilon_{i}x_{ik}$ とおくと $\sum_{i}\varepsilon_{i}\langle w,x_{i}\rangle=\langle w,v\rangle$ で、$\abs{\langle w,v\rangle}\le\norm w_{1}\max_{k}\abs{v_{k}}$ である（等号は $w=\pm B_{1}e_{k}$ で成り立つ）。よって
+$$
+\sup_{\norm w_{1}\le B_{1}}\Bigl|\sum_{i}\varepsilon_{i}\langle w,x_{i}\rangle\Bigr|=B_{1}\max_{a\in A_{0}}\sum_{i}\varepsilon_{i}a_{i}
+$$
+となる。ここで $A_{0}\defeq\{\pm(x_{1k},\dots,x_{mk}):k\le d\}\subseteq\mathbb{R}^{m}$ は $2d$ 個以下の元からなり、各元の長さは $\sqrt mX_{\infty}$ 以下である。\ref{stat:massart-lemma} から $\operatorname{Rad}(A_{0})\le\sqrt mX_{\infty}\sqrt{2\log(2d)}/m$ で、主張が従う。
+
+**Step 2（帰納法）.** 【主張：$\bar{\mathfrak{R}}_{S}(\mathcal{H}_{\ell})\le2^{\ell-1}B_{1}\cdots B_{\ell}X_{\infty}\sqrt{2\log(2d)/m}$】$\ell=1$ は Step 1 で、$\ell$ から $\ell+1$ へは \ref{stat:peeling-lemma} を使えばよい。$\ell=L+1$ とすれば定理を得る。
+
+::: hypcheck
+- **$\ell^{1}$ ノルムの制約と $\sigma$ の性質**：\ref{stat:peeling-lemma} を通じて使った。
+- **入力の大きさ $X_{\infty}$**：Step 1 でマサートの補題のベクトルの長さに使った。
+- **幅**：どこでも使っていない。評価は幅によらない。
+:::
+:::
+
+::: example 幅によらないことの意味
+隠れ層が一つ（$L=1$）で、ユニットへの入力の重みが $\norm{w_{j}}_{1}\le1$、出力の重みが $\norm v_{1}\le B$ のネットワークは、幅 $10^{6}$ でも $\bar{\mathfrak{R}}_{S}\le2BX_{\infty}\sqrt{2\log(2d)/m}$ である。パラメータの数で測る \ref{stat:shallow-vc-upper} の評価は幅に比例して悪くなるのに対し、こちらは変わらない。
+:::
+
+## マージンによる汎化の評価 {#stat:sec-nb-margin}
+
+::: theorem ネットワーク分類器のマージンによる汎化の評価 {#stat:network-margin-bound keywords="margin bound for ReLU network classifiers with per-unit l1 norm constraints: with probability 1 - delta, for all such networks f, P(y f(x) <= 0) <= (1/m) #{i : y_i f(x_i) < gamma} + (2/gamma) 2^L prod B_l X_inf sqrt(2 log(2d)/m) + sqrt(log(1/delta)/(2m))" index="ネットワークのマージンによる汎化の評価|ねっとわーくのまーじんによるはんかのひょうか" refname="ネットワーク分類器のマージンによる汎化の評価"}
+構成 $(d;m_{1},\dots,m_{L})$ のバイアスのない ReLU ネットワークで、$W_{\ell}$ の各行の $\ell^{1}$ ノルムが $B_{\ell}$ 以下、$\norm v_{1}\le B_{L+1}$ のものの全体を $\mathcal{F}$ とする。$D$ を $\mathcal{X}\times\{-1,1\}$（$\mathcal{X}\defeq\{x\in\mathbb{R}^{d}:\norm x_{\infty}\le X_{\infty}\}$）上の確率測度、$S$ を $D$ に従う大きさ $m$ の i.i.d. 標本、$\gamma>0$、$\delta\in(0,1)$ とする。確率 $1-\delta$ 以上で、すべての $f\in\mathcal{F}$ について
+$$
+D\bigl(yf(x)\le0\bigr)\le\frac1m\#\{i:y_{i}f(x_{i})<\gamma\}+\frac{2^{L+1}}{\gamma}\Bigl(\prod_{\ell=1}^{L+1}B_{\ell}\Bigr)X_{\infty}\sqrt{\frac{2\log(2d)}{m}}+\sqrt{\frac{\log(1/\delta)}{2m}}
+$$
+が成り立つ。
+:::
+
+::: intuition
+訓練データのほとんどを余裕 $\gamma$ 以上で正しく分類する、重みの積が小さいネットワークは、新しいデータでもよく分類する。評価に幅もパラメータの数も入らない。複雑さを測るのは「重みの積と余裕の比」である。
+:::
+
+::: proof
+**Step 1（点ごと可測性）.** $\mathcal{G}\defeq\{(x,y)\mapsto\phi_{\gamma}(yf(x)):f\in\mathcal{F}\}$ とおく（$\phi_{\gamma}$ は \ref{stat:margin-bound} のランプ損失）。【主張：$\mathcal{G}$ は値が $[0,1]$ に入る点ごと可測なクラス】パラメータの集合 $\Theta\subseteq\mathbb{R}^{W}$ は $\ell^{1}$ の球（各行と $v$）の直積で、凸で内点をもつので、内点の集合の閉包は $\Theta$ 全体で、$\Theta\cap\mathbb{Q}^{W}$ は $\Theta$ で稠密である。$\theta\in\Theta$ について、有理数の固定した数え上げで $\abs{\theta_{k}-\theta}<1/k$ をみたす最初の $\theta_{k}\in\Theta\cap\mathbb{Q}^{W}$ をとる。$f(x;\theta)$ は $\theta$ について連続で、$\phi_{\gamma}$ も連続なので、$\phi_{\gamma}(yf(x;\theta_{k}))\to\phi_{\gamma}(yf(x;\theta))$ が各点で成り立つ。各関数は連続なので可測である。
+
+**Step 2（損失の比較）.** \ref{stat:margin-bound} の Step 2 と同じく $\mathbf{1}\{t\le0\}\le\phi_{\gamma}(t)\le\mathbf{1}\{t<\gamma\}$ である。
+
+**Step 3（ラデマッハー複雑度）.** 【主張：$\hat{\mathfrak{R}}_{S}(\mathcal{G})\le\frac{2^{L}}{\gamma}\prod_{\ell}B_{\ell}X_{\infty}\sqrt{2\log(2d)/m}$】$A\defeq\{(y_{i}f(x_{i}))_{i}:f\in\mathcal{F}\}$ は有界で、$\phi_{\gamma}$ は $\frac1\gamma$-リプシッツなので、\ref{stat:contraction-lemma} から $\hat{\mathfrak{R}}_{S}(\mathcal{G})\le\frac1\gamma\operatorname{Rad}(A)$ である。$\varepsilon\mapsto(\varepsilon_{i}y_{i})_{i}$ は $\{-1,1\}^{m}$ の全単射なので $\operatorname{Rad}(A)=\hat{\mathfrak{R}}_{(x_{i})}(\mathcal{F})\le\bar{\mathfrak{R}}_{(x_{i})}(\mathcal{H}_{L+1})$ で（$\mathcal{F}\subseteq\mathcal{H}_{L+1}$）、\ref{stat:l1-network-rademacher} を使えばよい。
+
+**Step 4.** Step 3 の評価はすべての標本で成り立つので $\mathfrak{R}_{m}(\mathcal{G})$ も同じ値以下である。\ref{stat:rademacher-generalization.1} を $\mathcal{G}$ に使い、Step 2 と合わせれば主張を得る。
+
+::: hypcheck
+- **ノルムの制約**：Step 3 で \ref{stat:l1-network-rademacher} を使うのに使った。
+- **入力が有界であること**：Step 3 の $X_{\infty}$ と、$A$ の有界性に使った。
+- **$\gamma>0$**：Step 3 のリプシッツ定数 $1/\gamma$ に使った。
+- **i.i.d.**：\ref{stat:rademacher-generalization} に使った。
+- **ノルムの上界を事前に固定すること**：評価は $B_{\ell}$ を標本を見る前に決めたときのものである。学習後の重みのノルムで評価するには、$B_{\ell}$ を $2^{k}$ の格子にとって確率 $\delta_{k}$ を割り振る（和集合の上界）必要がある。
+:::
+:::
+
+::: remark 文献 {#stat:norm-based-history}
+B. Neyshabur, R. Tomioka and N. Srebro, "Norm-based capacity control in neural networks", *Proceedings of the 28th Conference on Learning Theory* (COLT 2015), PMLR 40, 1376–1401 は、ユニットごとのノルムや全体の $\ell^{p}$ ノルムで抑えたネットワークのクラスの大きさを調べ、要旨によれば、ユニットごとの制約で大きさに依存しない評価が得られるのは $\ell^{1}$ ノルムの場合に限ること、全体の重みの大きさの和を抑えても深さへの指数的な依存は避けられないことを示した（書誌と要旨を確認した。2026-12-31）。本ページの \ref{stat:l1-network-rademacher} はその $\ell^{1}$ の場合の型の評価である。N. Golowich, A. Rakhlin and O. Shamir, "Size-independent sample complexity of neural networks", *Proceedings of the 31st Conference on Learning Theory* (COLT 2018), PMLR 75, 297–299（拡張要旨。完全版は arXiv:1712.06541）は、各層の行列のノルムを抑えたときのラデマッハー複雑度の評価を、深さへの依存が改善された形（因子 $2^{L}$ を $\sqrt L$ 程度に）で与え、追加の仮定のもとでは大きさに全く依存しない評価を示した（書誌と要旨を確認した。深さへの依存の具体形は二次資料による）。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{stat:l1-network-rademacher} では活性化関数が ReLU であることは使わず、$1$-リプシッツで $\sigma(0)=0$ であることだけを使った（$\tanh$ も条件をみたす）。ReLU の正の斉次性（\ref{stat:relu-rescaling}）は、ノルムの積が意味のある量であることの説明に使っただけである。
+
+**変形と一般化.** 因子 $2^{L}$ は Step 2 で絶対値を外すたびに生じる。Golowich らは、$\lambda>0$ について $E\exp(\lambda\sup\abs{\cdot})$ を層ごとに剥がす（指数関数は凸で増加なので縮約原理の一般形が使える）ことで、フロベニウスノルムで抑えたクラスについて因子を $\sqrt L$ 程度にした。スペクトルノルムの積と、層ごとの補正項による評価（マージンを正規化したもの）も知られている。
+
+**高い視点から.** VC 次元が「何本の調整つまみがあるか」を数えるのに対し、ノルムによる評価は「つまみをどれだけ回したか」を測る。つまみが百万本あっても、ほとんど回していなければ、装置の出力はでたらめな信号に合わせられない。勾配法が小さいノルムの解を選ぶ傾向（暗黙の正則化）があるなら、過剰パラメータ化したネットワークがよく汎化する理由の一部を説明できる。ただし、実際に学習された重みのノルムの積は大きく、この型の評価が実際の汎化を十分に説明するかは定まっていない（これは筆者の判断で、特定の出典による主張ではない）。
+:::
+
+## 問題 {#stat:sec-nb-problems}
+
+::: problem {#stat:prob-nb-no-absolute}
+\ref{stat:peeling-lemma} の Step 2 で、クラスが零関数を含まないと $\sup_{g}\abs{Y_{g}}\le\sup_{g}Y_{g}+\sup_{g}(-Y_{g})$ が成り立たない例を作れ。
+:::
+
+::: solution
+$m=1$、$\sigma(t)=t$、クラスを一つの関数 $g$（$g(x_{1})=1$）だけからなるものとする。$Y_{g}=\varepsilon_{1}$ で、$\sup\abs{Y}=1$、$\sup Y+\sup(-Y)=\varepsilon_{1}-\varepsilon_{1}=0$ である。
+:::
+
+::: problem {#stat:prob-nb-linear-l2}
+$\mathcal{H}=\{x\mapsto\langle w,x\rangle:\abs w\le B\}$（$\ell^{2}$ ノルム）について $\bar{\mathfrak{R}}_{S}(\mathcal{H})\le B\max_{i}\abs{x_{i}}/\sqrt m$ を示し、$\ell^{1}$ の球の評価 $B\,X_{\infty}\sqrt{2\log(2d)/m}$ と、$x_{i}\in\{-1,1\}^{d}$ のときに比べよ。
+:::
+
+::: solution
+コーシー–シュワルツの不等式から $\sup_{\abs w\le B}\abs{\sum_{i}\varepsilon_{i}\langle w,x_{i}\rangle}=B\abs{\sum_{i}\varepsilon_{i}x_{i}}$ で、\ref{stat:sec-rad-contraction} の線形関数のクラスの例と同じく $E_{\varepsilon}\abs{\sum_{i}\varepsilon_{i}x_{i}}\le(\sum_{i}\abs{x_{i}}^{2})^{1/2}\le\sqrt m\max_{i}\abs{x_{i}}$ である。$x_{i}\in\{-1,1\}^{d}$ なら $\abs{x_{i}}=\sqrt d$、$X_{\infty}=1$ なので、$\ell^{2}$ の評価は $B\sqrt{d/m}$、$\ell^{1}$ の評価は $B\sqrt{2\log(2d)/m}$ で、高次元では $\ell^{1}$ の制約のほうがはるかに小さい評価を与える（ただし二つのクラスは異なり、$\ell^{1}$ の球は $\ell^{2}$ の球に含まれる）。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
