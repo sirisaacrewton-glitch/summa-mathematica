@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>周辺分布の密度とフォッカー–プランク方程式 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/14-diffusion-models/02-fokker-planck.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 周辺分布の密度とフォッカー–プランク方程式 {#stat:page-dm-fokker-planck keywords="marginal densities of the forward process of a diffusion model are smooth Gaussian mixtures p_t(x) = int phi_{sigma_t}(x - alpha_t y) mu(dy) for any data distribution; explicit verification of the Fokker-Planck equation d_t p = -div(a x p) + g^2 Delta p / 2; multidimensional Fokker-Planck equation for dX = b(t, X) dt + g(t) dW with time-dependent drift; continuity equation form with the probability flow velocity v = b - g^2 grad log p / 2"}
+
+前のページ（\ref{stat:page-dm-forward-process}）で、前向き過程の時刻 $t>0$ の分布は、データ分布を縮めたものに正規分布を畳み込んだ密度 $p_{t}$ をもつことを見た（\ref{stat:dm-marginal-mixture}）。このページでは、まず $p_{t}$ がデータ分布によらず時刻と位置について滑らかで正であることを示し（\ref{stat:dm-marginal-smooth}）、それがフォッカー–プランク方程式をみたすことを直接の計算で確かめる（\ref{stat:dm-forward-fokker-planck}）。次に、ドリフトが時刻と位置に依存する一般の多次元の確率微分方程式について、密度が滑らかならフォッカー–プランク方程式が成り立つことを示す（\ref{stat:dm-fokker-planck-general}）。これは 1 次元の \ref{prb:fokker-planck} の多次元・時間依存版で、次のページ以降、逆向き過程の解析に使う。最後に、フォッカー–プランク方程式を「速度場 $b-\frac12g^{2}\nabla\log p$ による連続の方程式」に書き直す（\ref{stat:dm-continuity-equation}）。この書き直しが、確率流 ODE（\ref[時間反転と確率流 ODE]{stat:page-dm-time-reversal}）の出発点になる。
+
+## 記法と定義の確認 {#stat:sec-dmfp-notation}
+
+::: notation
+- \ref{stat:dm-linear-forward} の記号 $\alpha_{t}$, $\sigma_{t}$ を使う。解の表示は \ref{stat:dm-forward-solution}、$\varphi_{s}$ は \ref{stat:dm-gaussian-density} のとおり。$\sigma_{t}>0$（$t>0$）である（$g>0$ による）。データ分布 $\mu$ は $\R^{d}$ 上の任意のボレル確率測度で、モーメントの条件はおかない。
+- $\nabla$, $\nabla\cdot$, $\Delta$ は空間変数 $x\in\R^{d}$ についての勾配・発散・ラプラシアン、$\partial_{i}\defeq\partial/\partial x_{i}$ である。$C^{1,2}(U)$（$U\subseteq(0,\infty)\times\R^{d}$ は開集合）は、$\partial_{t}u$, $\partial_{i}u$, $\partial_{i}\partial_{j}u$ が存在して $U$ 上で連続な関数の全体である。$C_{c}^{2}(\R^{d})$ はコンパクトな台をもつ $C^{2}$ 級関数の全体である。
+- \ref{meas:parameter-integrals}、\ref{meas:fubini}、\ref{prb:change-of-variables}、変分法の基本補題 \ref{fa:fundamental-lemma}、\ref{prb:multidim-ito-formula}、\ref{prb:stopped-bounded-integral} を使う。
+- 体系は $\ZFC$。**選択公理**：このページの証明の中では使わない。伊藤積分・条件付き期待値・ルベーグ積分の構成は、引用を通じて可算選択公理に依存する。
+:::
+
+## 周辺分布の密度の滑らかさ {#stat:sec-dmfp-smooth}
+
+::: proposition 周辺分布の密度の滑らかさ {#stat:dm-marginal-smooth keywords="the marginal density p_t(x) = int k(t, x, y) mu(dy), k = phi_{sigma_t}(x - alpha_t y), is positive and C^{1,2} on (0, infinity) x R^d (C^infinity in x) for every data distribution mu; derivatives pass under the integral; grad p_t(x) = - int (x - alpha_t y)/sigma_t^2 k mu(dy)" index="周辺分布の密度の滑らかさ|しゅうへんぶんぷのみつどのなめらかさ" refname="周辺分布の密度の滑らかさ"}
+$k(t,x,y)\defeq\varphi_{\sigma_{t}}(x-\alpha_{t}y)$（$t>0$, $x,y\in\R^{d}$）とおき、$p_{t}(x)=p(t,x)\defeq\int k(t,x,y)\,\mu(dy)$ とする。
+1. $p>0$ で、$p\in C^{1,2}((0,\infty)\times\R^{d})$ である。さらに $x$ についての任意の階数の偏導関数が存在して連続である。
+2. $\partial_{t}p$, $\partial_{i}p$, $\partial_{i}\partial_{j}p$ は、$k$ の対応する偏導関数を $\mu(dy)$ で積分したものに等しい。とくに
+$$
+\nabla p_{t}(x)=-\int\frac{x-\alpha_{t}y}{\sigma_{t}^{2}}\,k(t,x,y)\,\mu(dy)
+$$
+である。
+:::
+
+::: intuition
+データの分布がどんなに荒くても（有限個の点に集中していても）、正規分布の雑音を少しでも加えれば、分布の密度は至るところ正の滑らかな関数になる。微分は、雑音の密度を微分してからデータについて平均すればよい。
+:::
+
+::: proof
+**Step 1（偏導関数の形）.** 【主張：$z\defeq x-\alpha_{t}y$, $v\defeq\sigma_{t}^{2}$ とおくと、$\partial_{i}k=-\frac{z_{i}}{v}k$、$\partial_{i}\partial_{j}k=\bigl(\frac{z_{i}z_{j}}{v^{2}}-\frac{\delta_{ij}}{v}\bigr)k$、$\partial_{t}k=\bigl(-\frac{dv'}{2v}+\frac{\abs z^{2}v'}{2v^{2}}+\frac{\langle z,\alpha_{t}'y\rangle}{v}\bigr)k$】$\log k=-\frac d2\log(2\pi v)-\frac{\abs z^{2}}{2v}$ を微分すればよい。$\alpha$ と $v=\alpha_{t}^{2}\int_{0}^{t}g^{2}/\alpha^{2}$ は $C^{1}$ 級で、$\partial_{t}z=-\alpha_{t}'y$ である。$x$ についての高階の偏導関数も、同様に「$z$ の成分と $1/v$ の多項式」と $k$ の積になる。
+
+**Step 2（$y$ によらない上界）.** 【主張：コンパクト集合 $K\defeq[t_{1},t_{2}]\times\{\abs x\le R\}$（$0<t_{1}$）の上で、Step 1 のどの偏導関数も、$(t,x)\in K$ と $y\in\R^{d}$ によらない定数で抑えられる】$K$ の上で $\alpha_{t}$, $v$ は正の最小値 $\alpha_{-}$, $v_{-}$ と最大値 $v_{+}$ をもち、$\abs{\alpha'}$, $\abs{v'}$ は有界である。$\abs y\le(\abs x+\abs z)/\alpha_{-}\le(R+\abs z)/\alpha_{-}$ なので、$\abs{\langle z,\alpha'y\rangle}\le C(1+\abs z^{2})$ である。よってどの偏導関数も、ある多項式 $P$ について $P(\abs z)(2\pi v_{-})^{-d/2}e^{-\abs z^{2}/(2v_{+})}$ で抑えられ、これは $z\in\R^{d}$ について有界である。
+
+**Step 3（積分記号下の微分）.** 【主張：1・2】$\mu$ は確率測度なので、定数は $\mu$ について可積分である。Step 2 の上界は $K$ の上で一様なので、\ref{meas:parameter-integrals.2} を一つの変数（$t$ または $x_{i}$）ごとに使うと、$K$ の内部で偏導関数が存在して積分の中で微分でき、\ref{meas:parameter-integrals.1} から得られた偏導関数は連続である。$K$ は任意なので $(0,\infty)\times\R^{d}$ 全体で成り立つ。$k>0$ と $\mu(\R^{d})=1$ から $p>0$ である。$\nabla p$ の式は Step 1 の $\partial_{i}k$ を代入したものである。
+:::
+
+## 前向き過程のフォッカー–プランク方程式 {#stat:sec-dmfp-forward}
+
+::: theorem 前向き過程のフォッカー–プランク方程式 {#stat:dm-forward-fokker-planck keywords="the marginal densities of the linear forward process satisfy the Fokker-Planck equation d_t p = - div(a(t) x p) + (g(t)^2/2) Delta p on (0, infinity) x R^d for every data distribution, verified by direct computation on the Gaussian kernel using (sigma_t^2)' = 2 a sigma_t^2 + g^2" index="フォッカー–プランク方程式（前向き過程）|ふぉっかーぷらんくほうていしきまえむきかてい" refname="前向き過程のフォッカー–プランク方程式"}
+線形の前向き過程の周辺分布の密度 $p$ は、$(0,\infty)\times\R^{d}$ の上で
+$$
+\partial_{t}p(t,x)=-\nabla\cdot\bigl(a(t)x\,p(t,x)\bigr)+\frac{g(t)^{2}}{2}\Delta p(t,x)
+$$
+をみたす。
+:::
+
+::: intuition
+雑音を加えた後の密度は、原点への引き戻し（$a<0$ のとき）で運ばれ、拡散で広がる。この二つの効果の和が密度の時間変化になる、という保存則が、データ分布によらずに成り立つ。
+:::
+
+::: proof
+**Step 1（分散の微分）.** 【主張：$v\defeq\sigma_{t}^{2}$ は $v'=2a(t)v+g(t)^{2}$ をみたす】$v=\alpha_{t}^{2}\int_{0}^{t}g^{2}/\alpha^{2}$ を積の微分で微分すると、$\alpha'=a\alpha$ から $v'=2a\alpha^{2}\int_{0}^{t}g^{2}/\alpha^{2}+\alpha_{t}^{2}g(t)^{2}/\alpha_{t}^{2}=2av+g^{2}$ である。
+
+**Step 2（核がみたす方程式）.** 【主張：各 $y$ について、$k(\cdot,\cdot,y)$ が同じ方程式をみたす】\ref{stat:dm-marginal-smooth} の Step 1 の記号で、$\alpha'y=a\alpha y=a(x-z)$ なので $\langle z,\alpha'y\rangle=a\langle z,x\rangle-a\abs z^{2}$ である。Step 1 の $v'$ を代入すると
+$$
+\frac{\partial_{t}k}{k}=-ad-\frac{dg^{2}}{2v}+\frac{a\abs z^{2}}{v}+\frac{g^{2}\abs z^{2}}{2v^{2}}+\frac{a\langle z,x\rangle}{v}-\frac{a\abs z^{2}}{v}=-ad-\frac{dg^{2}}{2v}+\frac{g^{2}\abs z^{2}}{2v^{2}}+\frac{a\langle z,x\rangle}{v}
+$$
+となる。一方 $\nabla k=-\frac zvk$、$\Delta k=\bigl(\frac{\abs z^{2}}{v^{2}}-\frac dv\bigr)k$ なので、$-\nabla\cdot(axk)=-adk-a\langle x,\nabla k\rangle=\bigl(-ad+\frac{a\langle x,z\rangle}{v}\bigr)k$、$\frac{g^{2}}2\Delta k=\bigl(\frac{g^{2}\abs z^{2}}{2v^{2}}-\frac{dg^{2}}{2v}\bigr)k$ である。両者の和は $\partial_{t}k$ に等しい。
+
+**Step 3（積分）.** 【主張：$p$ が方程式をみたす】\ref{stat:dm-marginal-smooth.2} から $\partial_{t}p$, $\nabla p$, $\Delta p$ は $k$ の偏導関数の $\mu$ についての積分であり、$-\nabla\cdot(axp)=-adp-a\langle x,\nabla p\rangle$ も同様である。Step 2 の等式を $\mu(dy)$ で積分すればよい。
+
+::: hypcheck
+- **$t>0$**：$\sigma_{t}>0$ を通じて、$k$ が滑らかな密度であること（Step 2）と積分記号下の微分（Step 3）に使った。$t=0$ では $\mu$ が密度をもつとは限らない。
+- **$a$, $g$ の連続性**：Step 1 の微分（$\alpha$, $v$ が $C^{1}$ 級）に使った。
+- **データ分布の条件**：使わなかった。どんな確率測度 $\mu$ でも成り立つ。
+:::
+:::
+
+## 一般のフォッカー–プランク方程式 {#stat:sec-dmfp-general}
+
+::: theorem 多次元のフォッカー–プランク方程式 {#stat:dm-fokker-planck-general keywords="multidimensional Fokker-Planck (Kolmogorov forward) equation for dX = b(t, X) dt + g(t) dW in R^d with b continuous and continuously differentiable in x: if X_t has a density p(t, .) which is C^{1,2} on an open time interval, then d_t p = - div(b p) + g^2 Delta p / 2; weak form d/dt E phi(X_t) = E L_t phi(X_t)" index="多次元のフォッカー–プランク方程式|たじげんのふぉっかーぷらんくほうていしき" refname="多次元のフォッカー–プランク方程式"}
+$0\le t_{0}<t_{1}$ とし、$b\colon[t_{0},t_{1}]\times\R^{d}\to\R^{d}$ は連続で、$x$ について連続な偏導関数 $\partial_{i}b$ をもつとする。$g\colon[t_{0},t_{1}]\to\R$ を連続関数とする。連続な適合過程 $X$ が、ほとんど確実にすべての $t\in[t_{0},t_{1}]$ で
+$$
+X_{t}=X_{t_{0}}+\int_{t_{0}}^{t}b(r,X_{r})\,dr+\int_{t_{0}}^{t}g(r)\,dW_{r}
+$$
+をみたすとする。
+1. $\phi\in C_{c}^{2}(\R^{d})$ について $L_{t}\phi\defeq\langle b(t,\cdot),\nabla\phi\rangle+\frac{g(t)^{2}}2\Delta\phi$ とおくと、$t\mapsto E[\phi(X_{t})]$ は $[t_{0},t_{1}]$ で $C^{1}$ 級で、$\frac{d}{dt}E[\phi(X_{t})]=E[L_{t}\phi(X_{t})]$ である。
+2. さらに、各 $t\in(t_{0},t_{1})$ で $X_{t}$ が密度 $p(t,\cdot)$ をもち、$p\in C^{1,2}((t_{0},t_{1})\times\R^{d})$ なら、$(t_{0},t_{1})\times\R^{d}$ の上で
+$$
+\partial_{t}p=-\nabla\cdot(b\,p)+\frac{g^{2}}2\Delta p
+$$
+が成り立つ。
+:::
+
+::: intuition
+粒子の雲の濃さは、各点の流れ $b$ に運ばれ、ゆらぎ $g$ で広がる。ドリフトが時刻と場所によって変わっても、雲の濃さの変化はその二つの効果の和で決まる。
+:::
+
+::: proof
+**Step 1（伊藤の公式）.** 【主張：$t_{0}\le s<t\le t_{1}$ なら $E[\phi(X_{t})]-E[\phi(X_{s})]=\int_{s}^{t}E[L_{r}\phi(X_{r})]\,dr$】$X$ は $K_{r}=b(r,X_{r})$、$H_{r}=g(r)I$ の $d$ 次元の伊藤過程である（$K$ は連続な適合過程なので発展的可測）。\ref{prb:multidim-ito-formula}（拡散行列 $a=g^{2}I$）から
+$$
+\phi(X_{t})-\phi(X_{s})=\int_{s}^{t}L_{r}\phi(X_{r})\,dr+\sum_{k}\int_{s}^{t}g(r)\partial_{k}\phi(X_{r})\,dW_{r}^{k}
+$$
+である。被積分関数 $g\partial_{k}\phi(X)$ は有界なので、\ref{prb:stopped-bounded-integral}（$\tau$ を定数の時刻にとる）から確率積分は平均 $0$ のマルチンゲールで、その期待値は $0$ である。$\phi$ の台 $S$ はコンパクトで、$b$ は $[t_{0},t_{1}]\times S$ の上で有界なので、$L_{r}\phi$ は $(r,x)$ について有界である。フビニの定理から期待値と $dr$ を交換できる。
+
+**Step 2（微分可能性）.** 【主張：1】$r\mapsto L_{r}\phi(X_{r})$ は道ごとに連続で有界なので、有界収束定理（\ref{meas:dominated-convergence}）から $r\mapsto E[L_{r}\phi(X_{r})]$ は連続である。Step 1 と\ref{calc:fundamental-theorem}から 1 を得る。
+
+**Step 3（密度での表示）.** 【主張：$t\in(t_{0},t_{1})$ で $\int\phi\,\partial_{t}p(t,\cdot)\,dx=\int(L_{t}\phi)\,p(t,\cdot)\,dx$】密度による期待値の表示（\ref{prb:change-of-variables}）から $E[\phi(X_{t})]=\int\phi\,p(t,\cdot)\,dx$、$E[L_{t}\phi(X_{t})]=\int L_{t}\phi\,p(t,\cdot)\,dx$ である。$t$ を含むコンパクトな区間 $J\subset(t_{0},t_{1})$ の上で、$\partial_{t}p$ は $J\times S$ の上で連続なので有界であり、\ref{meas:parameter-integrals.2} から $\frac{d}{dt}\int\phi p\,dx=\int\phi\,\partial_{t}p\,dx$ である。1 と合わせればよい。
+
+**Step 4（部分積分）.** 【主張：$\int(L_{t}\phi)p\,dx=\int\phi\bigl(-\nabla\cdot(bp)+\frac{g^{2}}2\Delta p\bigr)dx$】$\phi$ はコンパクトな台をもち、$b_{i}p$ は $x_{i}$ について $C^{1}$ 級、$p$ は $C^{2}$ 級なので、各座標方向に境界項の出ない部分積分を（フビニの定理で 1 変数ずつ）行うと、$\int b_{i}(\partial_{i}\phi)p\,dx=-\int\phi\,\partial_{i}(b_{i}p)\,dx$、$\int(\partial_{i}^{2}\phi)p\,dx=\int\phi\,\partial_{i}^{2}p\,dx$ である。
+
+**Step 5（結論）.** Step 3・4 から、すべての $\phi\in C_{c}^{\infty}(\R^{d})$ について $\int\phi\bigl(\partial_{t}p+\nabla\cdot(bp)-\frac{g^{2}}2\Delta p\bigr)dx=0$ である。括弧の中は $x$ について連続なので、変分法の基本補題（\ref{fa:fundamental-lemma}）から、ほとんどすべての $x$、したがって連続性からすべての $x$ で $0$ である。
+
+::: hypcheck
+- **$b$ の連続性**：Step 1 で $L_{r}\phi$ の有界性に、Step 2 で連続性に使った。
+- **$b$ の $x$ についての微分可能性**：Step 4 で $\nabla\cdot(bp)$ が意味をもつために使った。1 はこの仮定なしに成り立ち、これは 2 の方程式が超関数の意味で成り立つことを表す。
+- **密度の存在と $C^{1,2}$ 級であること**：仮定である。線形の前向き過程では \ref{stat:dm-marginal-smooth} がこれを保証する。一般の係数では、$g$ が $0$ にならず $b$ が滑らかなら成り立つことが知られている（放物型方程式の正則性理論。ここでは扱わない）。
+- **解の存在**：仮定である。この定理は、方程式をみたす過程があればその密度がみたす方程式を述べるもので、解の存在は別の問題である。
+:::
+:::
+
+::: remark 線形の場合との整合
+$b(t,x)=a(t)x$ のとき、\ref{stat:dm-forward-solution.1} の解に \ref{stat:dm-fokker-planck-general.2} を使うと、\ref{stat:dm-marginal-smooth} から仮定がみたされ、\ref{stat:dm-forward-fokker-planck} の方程式が再び得られる。前の節の直接の計算は、確率積分を使わずに同じ方程式を確かめたことになる。
+:::
+
+## 連続の方程式としての書き直し {#stat:sec-dmfp-continuity}
+
+::: corollary 連続の方程式と確率流の速度場 {#stat:dm-continuity-equation keywords="if p > 0 solves the Fokker-Planck equation d_t p = -div(b p) + g^2 Delta p / 2, then d_t p + div(v p) = 0 with the probability flow velocity v = b - (g^2/2) grad log p; Delta p = div(p grad log p)" index="連続の方程式|れんぞくのほうていしき, 確率流の速度場|かくりつりゅうのそくどば" refname="連続の方程式と確率流の速度場"}
+$U\subseteq(0,\infty)\times\R^{d}$ を開集合、$p\in C^{1,2}(U)$ を正の関数、$b$ を $U$ 上連続で $x$ について連続な偏導関数をもつベクトル場、$g$ を連続関数とし、$p$ が $U$ の上で $\partial_{t}p=-\nabla\cdot(bp)+\frac{g^{2}}2\Delta p$ をみたすとする。
+$$
+v(t,x)\defeq b(t,x)-\frac{g(t)^{2}}2\nabla\log p(t,x)
+$$
+とおくと、$U$ の上で $\partial_{t}p+\nabla\cdot(v\,p)=0$ が成り立つ。$v$ を**確率流の速度場**という。
+:::
+
+::: intuition
+拡散によって濃さが広がることは、「濃い所から薄い所へ向かう流れ $-\frac{g^{2}}2\nabla\log p$」に運ばれることと、雲全体の濃さの変化としては区別できない。拡散を流れに置き換えれば、雲の動きはただの流体の運動（連続の方程式）になる。
+:::
+
+::: proof
+$p>0$ なので $p\nabla\log p=\nabla p$ で、$\nabla\cdot(p\nabla\log p)=\Delta p$ である。よって $\nabla\cdot(vp)=\nabla\cdot(bp)-\frac{g^{2}}2\Delta p=-\partial_{t}p$ である。
+:::
+
+::: example 正規分布のデータ {#stat:dm-gaussian-data-marginal}
+$\mu=N(m,\tau^{2}I)$（$\tau\ge0$）なら、\ref{stat:dm-forward-solution.3} と \ref{stat:dm-gaussian-density.2} から $p_{t}$ は $N(\alpha_{t}m,v_{t}I)$、$v_{t}\defeq\alpha_{t}^{2}\tau^{2}+\sigma_{t}^{2}$ の密度である。よって $\nabla\log p_{t}(x)=-(x-\alpha_{t}m)/v_{t}$ で、確率流の速度場は
+$$
+v(t,x)=a(t)x+\frac{g(t)^{2}}{2v_{t}}(x-\alpha_{t}m)
+$$
+となる。分散保存型で $\tau=1$, $m=0$ なら $v_{t}=1$ で、$v(t,x)=-\frac{\beta}2x+\frac\beta2x=0$ である。標準正規分布はこの前向き過程の定常分布なので、流れは止まっている。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{stat:dm-forward-fokker-planck} の証明では確率積分を一切使っていない。前向き過程の周辺分布の族 $(p_{t})$ を「正規分布の核の混合」として定義し直せば、方程式は純粋に解析的な事実である。逆に \ref{stat:dm-fokker-planck-general} では、方程式の導出に過程の存在と伊藤の公式を使い、密度の滑らかさは仮定した。
+
+**変形と一般化.** 拡散係数が行列 $G(t,x)$ のときは、$\frac{g^{2}}2\Delta p$ の代わりに $\frac12\sum_{i,j}\partial_{i}\partial_{j}\bigl((GG^{\top})_{ij}p\bigr)$ が現れ、証明は同じである。密度の滑らかさを仮定しない場合、1 の弱い形は「確率測度の族 $(\mathrm{Law}(X_{t}))$ がフォッカー–プランク方程式の測度値の弱解である」ことを意味する。
+
+**高い視点から.** フォッカー–プランク方程式は「確率の保存則」である。お金の総額が一定のまま、口座の間でお金が流れるように、確率の総量 $1$ は保たれたまま空間を流れる。連続の方程式への書き直しは、ランダムな動きをする無数の粒子の集団の振る舞いを、一つの決定論的な流体の流れで代用できることを示している。ただし代用できるのは各時刻の「濃さ」だけで、個々の粒子の軌道は別物である。
+:::
+
+## 問題 {#stat:sec-dmfp-problems}
+
+::: problem {#stat:prob-dmfp-score-bound}
+データ分布 $\mu$ の台が球 $\{\abs y\le M\}$ に含まれるとき、$t>0$ で $\abs{\nabla\log p_{t}(x)}\le(\abs x+\alpha_{t}M)/\sigma_{t}^{2}$ を示せ。
+:::
+
+::: solution
+\ref{stat:dm-marginal-smooth.2} から
+$$
+\nabla\log p_{t}(x)=\frac{\nabla p_{t}(x)}{p_{t}(x)}=-\int\frac{x-\alpha_{t}y}{\sigma_{t}^{2}}\,w_{x}(y)\,\mu(dy),\qquad w_{x}(y)\defeq\frac{k(t,x,y)}{p_{t}(x)}
+$$
+である。$w_{x}\ge0$ で $\int w_{x}\,d\mu=1$ だから、右辺は $-(x-\alpha_{t}y)/\sigma_{t}^{2}$ の重みつき平均である。$\mu$ のほとんどすべての $y$ で $\abs y\le M$ なので $\abs{x-\alpha_{t}y}\le\abs x+\alpha_{t}M$ であり、平均もこれを $\sigma_{t}^{2}$ で割ったもの以下である。
+:::
+
+::: problem {#stat:prob-dmfp-ou-gaussian}
+オルンシュタイン–ウーレンベック過程 $dX=-X\,dt+\sqrt2\,dW$ で $\mu=\delta_{y}$（一点 $y$ に集中する分布）とするとき、$p_{t}$ と確率流の速度場 $v(t,x)$ を求めよ。
+:::
+
+::: solution
+$\alpha_{t}=e^{-t}$, $\sigma_{t}^{2}=1-e^{-2t}$ で、\ref{stat:dm-gaussian-data-marginal}（$m=y$, $\tau=0$）から $p_{t}$ は $N(e^{-t}y,(1-e^{-2t})I)$ の密度、$v(t,x)=-x+\frac{x-e^{-t}y}{1-e^{-2t}}=\frac{e^{-2t}x-e^{-t}y}{1-e^{-2t}}$ である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

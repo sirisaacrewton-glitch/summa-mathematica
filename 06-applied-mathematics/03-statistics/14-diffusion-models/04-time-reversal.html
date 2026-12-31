@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>時間反転と確率流 ODE | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/14-diffusion-models/04-time-reversal.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 時間反転と確率流 ODE {#stat:page-dm-time-reversal keywords="time reversal of diffusions (Anderson 1982, Haussmann-Pardoux 1986): reverse-time SDE with drift -b + g^2 grad log p_t, the reversed marginals solve the Fokker-Planck equation of the reverse SDE, identification of marginals via monotonicity of the relative entropy between two solutions of the same Fokker-Planck equation, probability flow ODE dx/dt = b - g^2 grad log p_t / 2 (Song et al. 2021) pushes p_delta to p_t by the continuity equation and Liouville's formula, family of SDEs with the same marginals, Gaussian example"}
+
+前向き過程はデータを正規分布に溶かす（\ref{stat:page-dm-forward-process}）。生成には、それを逆にたどって、正規分布から出発してデータの分布にたどり着く過程が要る。このページの主結果は二つある。第一に、前向き過程の周辺分布 $p_{t}$ を時間の向きを逆にして並べた $q_{s}\defeq p_{T-s}$ は、ドリフト $-b+g^{2}\nabla\log p$ の確率微分方程式（**逆向き SDE**）のフォッカー–プランク方程式をみたし（\ref{stat:dm-reverse-fokker-planck}）、密度が滑らかで十分減衰するという条件のもとで、逆向き SDE の解の周辺分布は実際に $q_{s}$ に一致する（\ref{stat:dm-reverse-marginals}）。一致の証明には、同じフォッカー–プランク方程式の二つの解の相対エントロピーが増えないこと（\ref{stat:dm-kl-derivative}）を使う。第二に、雑音をまったく使わない常微分方程式 $\dot x=b-\frac12g^{2}\nabla\log p_{t}$（**確率流 ODE**）の流れも、同じ周辺分布を運ぶ（\tref{stat:dm-probability-flow}）。どちらの過程も、スコア関数 $\nabla\log p_{t}$（\ref{stat:dm-score}）さえわかれば動かせる。
+
+## 記法と定義の確認 {#stat:sec-dmtr-notation}
+
+::: notation
+- **前向き過程の設定**：$b\colon[0,\infty)\times\R^{d}\to\R^{d}$ を連続で、$x$ について連続な偏導関数をもつベクトル場、$g\colon[0,\infty)\to(0,\infty)$ を連続関数とする（$g(0)>0$ でなくてもよいが、以下で使うのは $t>0$ だけである）。$X$ を $dX=b(t,X)dt+g(t)dW$ の解（連続な適合過程）とし、各 $t>0$ で $X_{t}$ が密度 $p_{t}=p(t,\cdot)$ をもち、$p$ は $(0,\infty)\times\R^{d}$ の上で正で $C^{1,2}$ 級であると仮定する。このとき \ref{stat:dm-fokker-planck-general.2} から $p$ は $\partial_{t}p=-\nabla\cdot(bp)+\frac{g^{2}}2\Delta p$ をみたす。\ref{stat:dm-linear-forward} では、データ分布によらずこの仮定がみたされる（\ref{stat:dm-marginal-smooth}）。
+- $T>0$ と $0<\delta<T$ を固定し、$S\defeq T-\delta$ とおく。$s$ を**逆向きの時刻**とよび、前向きの時刻 $t=T-s$ に対応させる。スコア関数は \ref{stat:dm-score}、\ref{stat:dm-continuity-equation}、発散の積分は \ref{stat:dm-divergence-integral-zero}、相対エントロピーとその非負性は \ref{info:relative-entropy-density}、\ref{info:relative-entropy-density-nonnegative}。
+- 常微分方程式の一般解 $\phi(t,t_{0},\xi)$、最大解、初期値への $C^{1}$ 依存性と変分方程式は \ref{ode:maximal-solution}、\ref{ode:c1-dependence}、\ref{ode:liouville-formula}、\ref{ode:linear-growth-global} を使う。ルベーグ積分の変数変換は \ref{meas:change-of-variables}。
+- 体系は $\ZFC$。**選択公理**：このページの証明の中では使わない。引用する確率積分・条件付き期待値・ルベーグ積分の構成は可算選択公理に依存する。
+:::
+
+## 逆向きのフォッカー–プランク方程式 {#stat:sec-dmtr-reverse-fp}
+
+::: definition 逆向き SDE {#stat:dm-reverse-sde keywords="reverse-time SDE of a diffusion model: dY_s = bar b(s, Y_s) ds + bar g(s) d bar W_s with bar b(s, x) = - b(T - s, x) + g(T - s)^2 grad log p_{T-s}(x), bar g(s) = g(T - s), started from p_T; reversed marginals q_s = p_{T-s}" index="逆向き SDE|ぎゃくむきえすでぃーいー, 逆向きのドリフト|ぎゃくむきのどりふと" refname="逆向き SDE"}
+$s<T$ について
+$$
+q(s,x)\defeq p(T-s,x),\qquad\bar b(s,x)\defeq-b(T-s,x)+g(T-s)^{2}\nabla\log p(T-s,x),\qquad\bar g(s)\defeq g(T-s)
+$$
+とおく。確率微分方程式 $dY_{s}=\bar b(s,Y_{s})\,ds+\bar g(s)\,d\bar W_{s}$（$\bar W$ は $d$ 次元ブラウン運動）を**逆向き SDE** とよび、$\bar b$ を**逆向きのドリフト**とよぶ。
+:::
+
+::: intuition
+逆向きの過程は、前向きのドリフトを逆にしたうえで、スコア関数の向き（密度の高い方）へ $g^{2}$ 倍の補正を受けながら、前向きと同じ強さの雑音を受けて動く。補正の項が、雑音で散らばろうとする粒子を、データの集まっている所へ押し戻す。
+:::
+
+::: theorem 逆向きのフォッカー–プランク方程式 {#stat:dm-reverse-fokker-planck keywords="the reversed marginals q_s = p_{T-s} satisfy the Fokker-Planck equation of the reverse SDE: d_s q = - div(bar b q) + bar g^2 Delta q / 2, since div(g^2 q grad log q) = g^2 Delta q" index="逆向きのフォッカー–プランク方程式|ぎゃくむきのふぉっかーぷらんくほうていしき" refname="逆向きのフォッカー–プランク方程式"}
+$\bar b$ は $(-\infty,T)\times\R^{d}$ の上で連続で、$x$ について連続な偏導関数をもつ。$q$ はそこで
+$$
+\partial_{s}q=-\nabla\cdot(\bar b\,q)+\frac{\bar g^{2}}2\Delta q
+$$
+をみたす。
+:::
+
+::: intuition
+前向きの周辺分布を逆の順に並べたフィルムは、逆向き SDE の粒子の雲が従う方程式をみたしている。フィルムの逆回しは、雑音の向きはそのままに、流れを逆にしてスコア関数の分だけ補正した運動として再生できる。
+:::
+
+::: proof
+$\nabla\log p=\nabla p/p$ は、$p\in C^{1,2}$ と $p>0$ から連続で、$x$ について連続な偏導関数をもつ。$b$ も同様なので $\bar b$ についての主張が従う。$\partial_{s}q(s,x)=-\partial_{t}p(T-s,x)$ である。$t=T-s$ での値を考えると、$q\nabla\log q=\nabla q$ から
+$$
+-\nabla\cdot(\bar bq)+\frac{\bar g^{2}}2\Delta q=\nabla\cdot(bp)-g^{2}\nabla\cdot(\nabla p)+\frac{g^{2}}2\Delta p=\nabla\cdot(bp)-\frac{g^{2}}2\Delta p
+$$
+であり、前向きのフォッカー–プランク方程式から右辺は $-\partial_{t}p(T-s,x)=\partial_{s}q(s,x)$ に等しい。
+:::
+
+## 相対エントロピーの単調性 {#stat:sec-dmtr-kl}
+
+::: definition フォッカー–プランク方程式の正則な組 {#stat:dm-regular-pair keywords="regular pair of positive classical solutions r, q of Fokker-Planck equations with drifts b_r, b_q and common diffusion bar g on an interval: the relative entropy F(s) = D(r_s || q_s) is finite and differentiable with derivative int d_s(r log(r/q)), and the fluxes r u_r log h, r u_r, r u_q and their divergences are integrable (sufficient decay for integration by parts)" index="正則な組（フォッカー–プランク方程式）|せいそくなくみふぉっかーぷらんくほうていしき" refname="フォッカー–プランク方程式の正則な組"}
+$J$ を開区間、$\bar g\colon J\to\R$ を連続関数、$b_{r},b_{q}\colon J\times\R^{d}\to\R^{d}$ を連続で $x$ について連続な偏導関数をもつベクトル場とする。$r,q\in C^{1,2}(J\times\R^{d})$ は正で、各 $s\in J$ で $r(s,\cdot)$, $q(s,\cdot)$ は確率密度であり、$J\times\R^{d}$ の上で
+$$
+\partial_{s}r=-\nabla\cdot(b_{r}r)+\frac{\bar g^{2}}2\Delta r,\qquad\partial_{s}q=-\nabla\cdot(b_{q}q)+\frac{\bar g^{2}}2\Delta q
+$$
+をみたすとする。$h\defeq r/q$、$u_{r}\defeq b_{r}-\frac{\bar g^{2}}2\nabla\log r$、$u_{q}\defeq b_{q}-\frac{\bar g^{2}}2\nabla\log q$ とおく。次の二つが成り立つとき、$(r,q)$ を $J$ 上の**正則な組**という。
+1. 各 $s\in J$ で $F(s)\defeq D(r(s,\cdot)\Vert q(s,\cdot))$ が定義され、$F$ は $J$ で微分可能で、$F'(s)=\int\partial_{s}\bigl(r\log h\bigr)(s,x)\,dx$（被積分関数は可積分）である。
+2. 各 $s\in J$ で、ベクトル場 $G_{1}\defeq ru_{r}\log h$、$G_{2}\defeq ru_{r}$、$G_{3}\defeq ru_{q}$（$s$ を固定して $x$ の関数とみる）とそれらの発散は、$\R^{d}$ 上可積分である。
+:::
+
+::: intuition
+二つの密度がどちらも滑らかで、無限遠で十分速く減衰し、積分と微分の交換や境界項の出ない部分積分が許される、という条件をまとめたものである。正規分布の混合のように裾が正規分布程度に軽い場合を想定している。
+:::
+
+::: lemma 相対エントロピーの時間微分 {#stat:dm-kl-derivative keywords="for a regular pair, F'(s) = int r <u_r - u_q, grad log h> <= (1/(2 bar g^2)) int r |b_r - b_q|^2; if b_r = b_q then F'(s) = -(bar g^2/2) int r |grad log(r/q)|^2 <= 0 (relative Fisher information); relative entropy between two solutions of the same Fokker-Planck equation is nonincreasing" index="相対エントロピーの単調性|そうたいえんとろぴーのたんちょうせい, 相対フィッシャー情報量|そうたいふぃっしゃーじょうほうりょう" refname="相対エントロピーの時間微分"}
+$(r,q)$ を $J$ 上の正則な組とし、$s\in J$ で $\bar g(s)\neq0$ とする。
+1. $F'(s)\le\dfrac{1}{2\bar g(s)^{2}}\displaystyle\int r(s,x)\abs{b_{r}(s,x)-b_{q}(s,x)}^{2}dx$（右辺は $+\infty$ でもよい）。
+2. $b_{r}=b_{q}$ なら $F'(s)=-\dfrac{\bar g(s)^{2}}2\displaystyle\int r\abs{\nabla\log h}^{2}dx\le0$。
+:::
+
+::: proof
+**Step 1（連続の方程式の形）.** 【主張：$\partial_{s}r=-\nabla\cdot(ru_{r})$、$\partial_{s}q=-\nabla\cdot(qu_{q})$】\ref{stat:dm-continuity-equation} を $r$ と $q$ に使えばよい。
+
+**Step 2（各点での恒等式）.** 【主張：$\partial_{s}(r\log h)=-\nabla\cdot(G_{1}+G_{2}-G_{3})+r\langle u_{r}-u_{q},\nabla\log h\rangle$】$\partial_{s}(r\log h)=(\partial_{s}r)\log h+\partial_{s}r-h\,\partial_{s}q$ である（$\partial_{s}\log h=\partial_{s}r/r-\partial_{s}q/q$）。Step 1 と積の微分から
+$$
+(\partial_{s}r)\log h=-\nabla\cdot G_{1}+r\langle u_{r},\nabla\log h\rangle,\qquad\partial_{s}r=-\nabla\cdot G_{2}
+$$
+である。また $q\nabla h=qh\nabla\log h=r\nabla\log h$ なので
+$$
+h\,\partial_{s}q=-h\nabla\cdot(qu_{q})=-\nabla\cdot(hqu_{q})+q\langle u_{q},\nabla h\rangle=-\nabla\cdot G_{3}+r\langle u_{q},\nabla\log h\rangle
+$$
+である。三つを合わせればよい。$G_{i}$ が $x$ について $C^{1}$ 級であることは、$ru_{r}=b_{r}r-\frac{\bar g^{2}}2\nabla r$、$ru_{q}=b_{q}r-\frac{\bar g^{2}}2r\nabla\log q$ と $r,q\in C^{1,2}$ による。
+
+**Step 3（積分）.** 【主張：$F'(s)=\int r\langle u_{r}-u_{q},\nabla\log h\rangle dx$】正則な組の 2 と \ref{stat:dm-divergence-integral-zero} から $\int\nabla\cdot G_{i}\,dx=0$（$i=1,2,3$）である。正則な組の 1 から左辺の積分は可積分なので、Step 2 の最後の項も可積分で、積分すると主張を得る。
+
+**Step 4（評価）.** 【主張：1・2】$w\defeq\nabla\log h$ とおくと $u_{r}-u_{q}=(b_{r}-b_{q})-\frac{\bar g^{2}}2w$ である。各点で $\langle e,w\rangle\le\frac{\abs e^{2}}{2\bar g^{2}}+\frac{\bar g^{2}}2\abs w^{2}$ なので
+$$
+r\langle u_{r}-u_{q},w\rangle=r\langle b_{r}-b_{q},w\rangle-\frac{\bar g^{2}}2r\abs w^{2}\le\frac{r\abs{b_{r}-b_{q}}^{2}}{2\bar g^{2}}
+$$
+であり、Step 3 から 1 を得る。$b_{r}=b_{q}$ なら左辺は $-\frac{\bar g^{2}}2r\abs w^{2}$ そのものなので 2 を得る。
+
+::: hypcheck
+- **正則な組の 1**：Step 3 で $F'$ を積分で表すのに使った。
+- **正則な組の 2**：Step 3 で発散の項を消すのに使った。これがないと境界項（無限遠からの確率の流入）が残りうる。
+- **拡散の係数が共通であること**：Step 2 で $u_{r}-u_{q}$ に $\nabla\log h$ の項がまとまって現れるのに使った。拡散の強さが違う二つの方程式では、相対エントロピーは単調とは限らない。
+:::
+:::
+
+## 逆向き SDE の周辺分布 {#stat:sec-dmtr-reverse}
+
+::: theorem 逆向き SDE の周辺分布 {#stat:dm-reverse-marginals keywords="Anderson's time reversal at the level of marginals: if Y solves the reverse SDE on [0, S] with Y_0 ~ p_T and Y_s has a smooth positive density r_s forming a regular pair with q_s = p_{T-s}, with D(r_s || q_s) -> 0 as s -> 0, then Y_s ~ p_{T-s} for all s in [0, S]; proof by the monotonicity of relative entropy" index="逆向き SDE の周辺分布|ぎゃくむきえすでぃーいーのしゅうへんぶんぷ, 時間反転の公式|じかんはんてんのこうしき" refname="逆向き SDE の周辺分布"}
+フィルトレーション $(\mathcal{G}_{s})$ と $d$ 次元 $(\mathcal{G}_{s})$ ブラウン運動 $\bar W$ について、連続な適合過程 $Y$ が、ほとんど確実にすべての $s\in[0,S]$ で
+$$
+Y_{s}=Y_{0}+\int_{0}^{s}\bar b(r,Y_{r})\,dr+\int_{0}^{s}\bar g(r)\,d\bar W_{r}
+$$
+をみたし、$Y_{0}$ は $\mathcal{G}_{0}$ 可測で密度 $q(0,\cdot)=p_{T}$ をもつとする。さらに次を仮定する。
+1. 各 $s\in(0,S)$ で $Y_{s}$ は密度 $r(s,\cdot)$ をもち、$r$ は $(0,S)\times\R^{d}$ の上で正で $C^{1,2}$ 級である。
+2. $(r,q)$ は $(0,S)$ 上の正則な組である（$b_{r}=b_{q}=\bar b$）。
+3. $s\downarrow0$ のとき $D(r(s,\cdot)\Vert q(s,\cdot))\to0$。
+
+このとき、すべての $s\in[0,S]$ で $Y_{s}$ の分布は $X_{T-s}$ の分布 $p_{T-s}\,dx$ に等しい。とくに $Y_{S}$ の分布は $p_{\delta}\,dx$ である。
+:::
+
+::: intuition
+最終時刻の雑音の分布 $p_{T}$ から出発して逆向き SDE を走らせると、各時刻で、前向き過程をその時刻まで逆にたどった分布が得られる。最後には、雑音をほんの少しだけ加えたデータの分布 $p_{\delta}$ にたどり着く。
+:::
+
+::: proof
+**Step 1（二つのフォッカー–プランク方程式）.** 【主張：$r$ と $q$ は、ともにドリフト $\bar b$・拡散 $\bar g$ のフォッカー–プランク方程式を $(0,S)\times\R^{d}$ でみたす】$q$ については \ref{stat:dm-reverse-fokker-planck} である。$\bar b$ は $[0,S]\times\R^{d}$ の上で連続で $x$ について連続な偏導関数をもつ（$t=T-s\in[\delta,T]\subset(0,\infty)$）ので、$r$ については \ref{stat:dm-fokker-planck-general.2}（区間 $(0,S)$）から従う。
+
+**Step 2（単調性）.** 【主張：$F(s)\defeq D(r(s,\cdot)\Vert q(s,\cdot))$ は $(0,S)$ で非増加】仮定 2 と \ref{stat:dm-kl-derivative.2}（$\bar g>0$）から $F'\le0$ である。
+
+**Step 3（一致）.** 【主張：$s\in(0,S)$ で $r(s,\cdot)=q(s,\cdot)$】$0<\varepsilon<s<S$ なら平均値の定理から $F(s)\le F(\varepsilon)$ で、$\varepsilon\downarrow0$ として仮定 3 から $F(s)\le0$ である。\ref{info:relative-entropy-density-nonnegative.2} から $F(s)\ge0$ で、$F(s)=0$ となるのはほとんど至るところ $r=q$ のときに限る。両者は連続なので至るところ等しい。
+
+**Step 4（端点）.** 【主張：$s=S$ でも分布が一致する】有界連続関数 $\phi$ について、$s\uparrow S$ のとき、$Y$ と $X$ の道の連続性と有界収束定理から $E[\phi(Y_{s})]\to E[\phi(Y_{S})]$、$E[\phi(X_{T-s})]\to E[\phi(X_{\delta})]$ である。Step 3 から左辺どうしは等しいので $E[\phi(Y_{S})]=E[\phi(X_{\delta})]$ であり、\ref{prb:multivariate-uniqueness.1} から分布が一致する。$s=0$ では仮定そのものである。
+
+::: hypcheck
+- **$g>0$**：Step 2 で \ref{stat:dm-kl-derivative} の $\bar g\neq0$ に使った。また $\bar b$ が $g^{2}\nabla\log p$ を含むので、$g$ が $0$ になる時刻ではスコア関数の補正が効かない。
+- **$\delta>0$（早期打ち切り）**：Step 1 で $\bar b$ が $[0,S]$ 上で連続であることに使った。$t\to0$ ではデータ分布が密度をもたないことがあり、$\nabla\log p_{t}$ は爆発しうる（データが一点 $y$ なら $\nabla\log p_{t}(x)=-(x-\alpha_{t}y)/\sigma_{t}^{2}$ で $\sigma_{t}\to0$）。
+- **仮定 1〜3**：密度の存在・滑らかさ・減衰はここでは仮定した。これらが成り立つ十分条件を与えるのは、放物型方程式の正則性理論の仕事である。次の例では、すべてを直接確かめられる。
+:::
+:::
+
+::: example 正規分布のデータでの直接の確認 {#stat:dm-reverse-gaussian-example}
+分散保存型の前向き過程で $\mu=N(0,\tau^{2}I)$ とする。\ref{stat:dm-gaussian-data-marginal} から $p_{t}$ は $N(0,v_{t}I)$、$v_{t}\defeq1+\alpha_{t}^{2}(\tau^{2}-1)>0$ の密度で、$\nabla\log p_{t}(x)=-x/v_{t}$ である。逆向きのドリフトは $\bar b(s,x)=c(s)x$、$c(s)\defeq\beta(T-s)\bigl(\frac12-\frac1{v_{T-s}}\bigr)$ で、逆向き SDE は係数が連続な線形の方程式である。\ref{stat:dm-forward-solution} を係数 $c$, $\bar g$ に使うと、$Y_{0}\sim N(0,v_{T}I)$ から出発した解について、$Y_{s}$ は $N(0,w(s)I)$、$w(s)\defeq\tilde\alpha_{s}^{2}v_{T}+\tilde\sigma_{s}^{2}$ にしたがう（$\tilde\alpha$, $\tilde\sigma$ は係数 $c$, $\bar g$ についての $\alpha$, $\sigma$。\ref{stat:dm-gaussian-density.2} による）。$(\tilde\alpha^{2})'=2c\tilde\alpha^{2}$ と $(\tilde\sigma^{2})'=2c\tilde\sigma^{2}+\bar g^{2}$（\ref{stat:dm-forward-fokker-planck} の証明の Step 1）から $w'=2cw+\bar g^{2}$ である。一方 $u(s)\defeq v_{T-s}$ は、$v_{t}'=-\beta(t)\alpha_{t}^{2}(\tau^{2}-1)=-\beta(t)(v_{t}-1)$ から $u'(s)=\beta(T-s)(u(s)-1)$ をみたし、
+$$
+2c(s)u(s)+\bar g(s)^{2}=\beta(T-s)\bigl(u(s)-2\bigr)+\beta(T-s)=\beta(T-s)\bigl(u(s)-1\bigr)=u'(s)
+$$
+である。$w$ と $u$ は同じ線形の微分方程式と同じ初期値 $w(0)=u(0)=v_{T}$ をもつので、差 $D=w-u$ は $D'=2cD$, $D(0)=0$ をみたし、$D\equiv0$ である。ゆえに $Y_{s}$ の分布は $p_{T-s}\,dx$ に等しい。
+:::
+
+::: fact 道の法則としての時間反転 {#stat:dm-time-reversal-fact keywords="Anderson 1982 (Stochastic Processes and their Applications 12, 313-326) and Haussmann-Pardoux 1986 (Annals of Probability 14, 1188-1205): under regularity conditions the time-reversed process X_{T-s} is itself a diffusion, a weak solution of the reverse SDE with drift -b + g^2 grad log p, so the laws on path space coincide" index="アンダーソンの時間反転公式|あんだーそんのじかんはんてんこうしき, ハウスマン–パルドゥーの定理|はうすまんぱるどぅーのていり"}
+適当な条件のもとで、前向き過程を逆にたどった過程 $\bar X_{s}\defeq X_{T-s}$（$0\le s\le S$）そのものが、あるブラウン運動について逆向き SDE の（弱い意味の）解になる。したがって、逆向き SDE の解の道の法則は $\bar X$ の道の法則に一致する。この公式は B. D. O. Anderson, "Reverse-time diffusion equation models", *Stochastic Processes and their Applications* 12 (1982), no. 3, 313–326 が導き、U. G. Haussmann, É. Pardoux, "Time reversal of diffusions", *The Annals of Probability* 14 (1986), no. 4, 1188–1205 が、拡散係数の一様楕円性（または退化した場合の追加の条件）などの条件のもとで、時間反転がまた拡散過程になり、その生成作用素が上の形になることを厳密に示した（いずれも書誌と要旨・二次資料で確かめた範囲。正確な条件は原論文を見よ。2026-12-31 確認）。ここでは証明しない。
+:::
+
+## 確率流 ODE {#stat:sec-dmtr-flow}
+
+::: lemma 連続の方程式と流れによる押し出し {#stat:dm-continuity-pushforward keywords="if rho is a positive C^1 family of probability densities solving d_t rho + div(rho v) = 0, v is continuous with continuous D_x v and all solutions of x' = v(t, x) through points of [t_0, t_1] x R^d exist on [t_0, t_1], then the flow map Phi_{t_0, t} pushes rho_{t_0} forward to rho_t; proof by Liouville's formula det D Phi = exp(int div v) and the change of variables formula" index="連続の方程式と押し出し|れんぞくのほうていしきとおしだし" refname="連続の方程式と流れによる押し出し"}
+$J$ を開区間、$t_{0}<t_{1}$ を $J$ の点とする。$v\colon J\times\R^{d}\to\R^{d}$ は連続で $x$ について連続な偏導関数をもち、$[t_{0},t_{1}]\times\R^{d}$ のどの点を通る $\dot x=v(t,x)$ の最大解も $[t_{0},t_{1}]$ 全体で定義されているとする。$\rho\colon J\times\R^{d}\to(0,\infty)$ は $C^{1}$ 級で、各 $t$ で $\rho(t,\cdot)$ は確率密度であり、$\partial_{t}\rho+\nabla\cdot(\rho v)=0$ をみたすとする。$\Phi_{t}(\xi)\defeq\phi(t,t_{0},\xi)$（$t_{0}$ に $\xi$ を通る解の時刻 $t$ での値）とおく。このとき、$X$ が密度 $\rho(t_{0},\cdot)$ をもてば、$t\in[t_{0},t_{1}]$ について $\Phi_{t}(X)$ は密度 $\rho(t,\cdot)$ をもつ。
+:::
+
+::: proof
+**Step 1（流れは微分同相）.** 【主張：$\Phi_{t}\colon\R^{d}\to\R^{d}$ は $C^{1}$ 微分同相写像で、$D\Phi_{t}(\xi)$ は変分方程式 $Y'=D_{x}v(t,\Phi_{t}(\xi))Y$, $Y(t_{0})=I$ の解である】\ref{ode:c1-dependence} から $\phi$ は $C^{1}$ 級で、変分方程式の主張が成り立つ。$\Psi(\eta)\defeq\phi(t_{0},t,\eta)$（時刻 $t$ に $\eta$ を通る解の時刻 $t_{0}$ での値）も仮定から $\R^{d}$ 全体で定義された $C^{1}$ 写像で、最大解の一意性（\ref{ode:maximal-solution}）から $\Psi\circ\Phi_{t}=\Phi_{t}\circ\Psi=\mathrm{id}$ である。
+
+**Step 2（リウヴィルの公式）.** 【主張：$J_{t}(\xi)\defeq\det D\Phi_{t}(\xi)=\exp\bigl(\int_{t_{0}}^{t}(\nabla\cdot v)(r,\Phi_{r}(\xi))\,dr\bigr)>0$】\ref{ode:liouville-formula} を $A(r)\defeq D_{x}v(r,\Phi_{r}(\xi))$、$\Phi(t_{0})=I$ に使い、$\operatorname{tr}A(r)=(\nabla\cdot v)(r,\Phi_{r}(\xi))$ に注意すればよい。
+
+**Step 3（保存量）.** 【主張：$\rho(t,\Phi_{t}(\xi))J_{t}(\xi)=\rho(t_{0},\xi)$】$\frac{d}{dt}\Phi_{t}(\xi)=v(t,\Phi_{t}(\xi))$ と連鎖律、Step 2 の $\frac{d}{dt}J_{t}=(\nabla\cdot v)(t,\Phi_{t})J_{t}$ から
+$$
+\frac{d}{dt}\bigl(\rho(t,\Phi_{t})J_{t}\bigr)=\bigl(\partial_{t}\rho+\langle\nabla\rho,v\rangle+\rho\,\nabla\cdot v\bigr)(t,\Phi_{t})\,J_{t}=\bigl(\partial_{t}\rho+\nabla\cdot(\rho v)\bigr)(t,\Phi_{t})\,J_{t}=0
+$$
+であり、$t=t_{0}$ では $\Phi_{t_{0}}=\mathrm{id}$, $J_{t_{0}}=1$ である。
+
+**Step 4（変数変換）.** 【主張：$\Phi_{t}(X)$ の密度は $\rho(t,\cdot)$】非負のボレル関数 $\psi$ について、Step 3 と \ref{meas:change-of-variables.2}（微分同相写像 $\Phi_{t}$）から
+$$
+E[\psi(\Phi_{t}(X))]=\int\psi(\Phi_{t}(\xi))\rho(t_{0},\xi)\,d\xi=\int\psi(\Phi_{t}(\xi))\rho(t,\Phi_{t}(\xi))J_{t}(\xi)\,d\xi=\int\psi(\eta)\rho(t,\eta)\,d\eta
+$$
+である。
+
+::: hypcheck
+- **解の大域的な存在**：Step 1 で $\Phi_{t}$ が $\R^{d}$ 全体で定義された全単射であることに使った。解が有限時間で爆発すると、質量の一部が無限遠へ逃げ、押し出しの密度は $\rho(t,\cdot)$ より小さくなりうる。
+- **$D_{x}v$ の連続性**：Step 1 の変分方程式と Step 2 のリウヴィルの公式に使った。
+- **$\rho$ の $C^{1}$ 級と連続の方程式**：Step 3 の微分に使った。
+:::
+:::
+
+::: theorem 確率流 ODE {#stat:dm-probability-flow keywords="probability flow ODE (Song et al. 2021): dx/dt = v(t, x) = b(t, x) - g(t)^2 grad log p_t(x)/2 has the same marginals as the forward SDE; its flow pushes p_delta to p_t, and the reverse ODE dy/ds = -v(T - s, y) started from p_T gives p_{T-s}; holds for the linear forward process with compactly supported data by linear growth of the score" index="確率流 ODE|かくりつりゅうおーでぃーいー" refname="確率流 ODE"}
+前向き過程の設定で、確率流の速度場 $v(t,x)\defeq b(t,x)-\frac{g(t)^{2}}2\nabla\log p(t,x)$（\ref{stat:dm-continuity-equation}）が $(0,\infty)\times\R^{d}$ の上で連続で $x$ について連続な偏導関数をもち、$p$ が $C^{1}$ 級で、$[\delta,T]\times\R^{d}$ のどの点を通る $\dot x=v(t,x)$ の最大解も $[\delta,T]$ 全体で定義されているとする。
+1. $X'$ が密度 $p_{\delta}$ をもてば、$t\in[\delta,T]$ について $\phi(t,\delta,X')$ は密度 $p_{t}$ をもつ。
+2. $Y_{0}$ が密度 $p_{T}$ をもち、$Y$ が逆向きの常微分方程式 $\dot Y_{s}=-v(T-s,Y_{s})$ の解なら、$s\in[0,S]$ について $Y_{s}$ は密度 $p_{T-s}$ をもつ。とくに $Y_{S}$ の密度は $p_{\delta}$ である。
+:::
+
+::: intuition
+雑音を一切使わずに、各点で「確率流の速度」に従って粒子を動かすだけで、前向き過程と同じ時刻ごとの分布が得られる。逆に流せば、正規分布に近い $p_{T}$ の標本を、決定論的にデータに近い $p_{\delta}$ の標本へ写す写像が得られる。
+:::
+
+::: proof
+**1.** \ref{stat:dm-continuity-equation} から $p$ は $(0,\infty)\times\R^{d}$ で $\partial_{t}p+\nabla\cdot(pv)=0$ をみたす。\ref{stat:dm-continuity-pushforward} を $J=(0,\infty)$、$t_{0}=\delta$、$t_{1}=T$、$\rho=p$ に使えばよい。
+
+**2.** $\tilde\rho(s,x)\defeq p(T-s,x)$、$\tilde v(s,x)\defeq-v(T-s,x)$（$s<T$）とおくと、$\partial_{s}\tilde\rho+\nabla\cdot(\tilde\rho\tilde v)=-\bigl(\partial_{t}p+\nabla\cdot(pv)\bigr)(T-s,\cdot)=0$ である。$\dot y=\tilde v(s,y)$ の解は $\dot x=v(t,x)$ の解を時間反転したものなので、$[0,S]\times\R^{d}$ のどの点を通る最大解も $[0,S]$ 全体で定義される。\ref{stat:dm-continuity-pushforward} を $J=(-\infty,T)$、$t_{0}=0$、$t_{1}=S$ に使えばよい。
+:::
+
+::: corollary 有界な台のデータでの確率流 {#stat:dm-probability-flow-compact keywords="for the linear forward process with a, g continuous and data supported in a ball, the probability flow ODE is globally solvable on [delta, T] and pushes p_delta to p_t, since the score grows at most linearly" index="確率流 ODE（有界な台）|かくりつりゅうおーでぃーいーゆうかいなだい"}
+線形の前向き過程で、データ分布の台が球 $\{\abs y\le M\}$ に含まれるとする。このとき \ref{stat:dm-probability-flow} の仮定はすべてみたされ、その結論が成り立つ。
+:::
+
+::: proof
+\ref{stat:dm-marginal-smooth} の証明と同じ評価で、$\partial_{t}\partial_{i}p$ も $k$ の偏導関数（$z$ と $y$ の多項式と $k$ の積）の積分として存在して連続なので、$v(t,x)=a(t)x-\frac{g(t)^{2}}2\nabla\log p(t,x)$ は連続で $x$ について連続な偏導関数をもち、$p$ は $C^{1}$ 級である。\ref{stat:dm-marginal-smooth.2} から $\nabla\log p_{t}(x)=-\int\frac{x-\alpha_{t}y}{\sigma_{t}^{2}}w_{x}(y)\mu(dy)$（$w_{x}\defeq k/p_{t}\ge0$, $\int w_{x}\,d\mu=1$）で、$\mu$ のほとんどすべての $y$ で $\abs y\le M$ なので $\abs{\nabla\log p_{t}(x)}\le(\abs x+\alpha_{t}M)/\sigma_{t}^{2}$ である。よって $\abs{v(t,x)}\le A(t)+B(t)\abs x$（$A$, $B$ は $(0,\infty)$ 上の連続関数）で、\ref{ode:linear-growth-global} から、$(0,\infty)$ のどの点を通る最大解も $(0,\infty)$ 全体で定義される。
+:::
+
+::: proposition 同じ周辺分布をもつ確率微分方程式の族 {#stat:dm-reverse-family keywords="for every lambda >= 0, the reversed marginals q_s solve the Fokker-Planck equation with drift -b + (1 + lambda^2) g^2 grad log p / 2 and diffusion lambda g; lambda = 1 is the reverse SDE, lambda = 0 the (reversed) probability flow ODE" index="同じ周辺分布をもつ過程の族|おなじしゅうへんぶんぷをもつかていのぞく"}
+$\lambda\ge0$ について $\bar b_{\lambda}(s,x)\defeq-b(T-s,x)+\frac{1+\lambda^{2}}2g(T-s)^{2}\nabla\log p(T-s,x)$ とおくと、$q$ は $\partial_{s}q=-\nabla\cdot(\bar b_{\lambda}q)+\frac{\lambda^{2}\bar g^{2}}2\Delta q$ をみたす。$\lambda=1$ は \ref{stat:dm-reverse-fokker-planck}、$\lambda=0$ は確率流 ODE を逆にたどったものに対応する。
+:::
+
+::: proof
+$t=T-s$ での値として、$q\nabla\log q=\nabla q$ から $-\nabla\cdot(\bar b_{\lambda}q)+\frac{\lambda^{2}\bar g^{2}}2\Delta q=\nabla\cdot(bp)-\frac{1+\lambda^{2}}2g^{2}\Delta p+\frac{\lambda^{2}}2g^{2}\Delta p=\nabla\cdot(bp)-\frac{g^{2}}2\Delta p$ であり、これは $-\partial_{t}p=\partial_{s}q$ に等しい。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{stat:dm-reverse-fokker-planck} と \ref{stat:dm-reverse-family} は純粋な計算で、過程の存在もスコア関数の推定も使わない。周辺分布の一致（\ref{stat:dm-reverse-marginals}）を示すには、フォッカー–プランク方程式の解の一意性に相当する議論が要り、そこで相対エントロピーの単調性と減衰の仮定を使った。\ref{stat:dm-probability-flow} では、常微分方程式の解の一意性がその役割を果たすので、減衰の仮定は要らない。
+
+**変形と一般化.** 確率流 ODE は Y. Song, J. Sohl-Dickstein, D. P. Kingma, A. Kumar, S. Ermon, B. Poole, "Score-based generative modeling through stochastic differential equations", ICLR 2021（arXiv:2011.13456。書誌と要旨を確かめた範囲。2026-12-31 確認）が導入し、可逆な写像なので尤度の計算にも使える。\ref{stat:dm-reverse-family} の族の中間の $\lambda$ は、雑音の量を調節する標本生成法として使われる。経路の法則の一致（\ref{stat:dm-time-reversal-fact}）は、周辺分布の一致より強い主張で、ギルサノフの定理による誤差評価（\see[収束の理論]{stat:page-dm-convergence}）の土台になる。
+
+**高い視点から.** 時間を逆に回すと、拡散は「集中」になる。インクが水に溶けていく映像を逆回しすると、散らばったインクが一点に集まっていく。逆回しの映像を物理法則として再現するには、各点で「インクの濃い方へ押す力」が要り、それがスコア関数 $\nabla\log p_{t}$ である。確率流 ODE は、同じ映像を「水の流れ」だけで再現する別の方法で、個々のインクの粒の動きは違っても、映像（各時刻の濃さ）は同じになる。
+:::
+
+## 問題 {#stat:sec-dmtr-problems}
+
+::: problem {#stat:prob-dmtr-ou-reverse-drift}
+オルンシュタイン–ウーレンベック過程 $dX=-X\,dt+\sqrt2\,dW$ で $\mu=N(0,\tau^{2}I)$ とする。逆向きのドリフト $\bar b(s,x)$ と確率流の速度場 $v(t,x)$ を求め、$\tau=1$ のときにどうなるかを説明せよ。
+:::
+
+::: solution
+$\alpha_{t}=e^{-t}$ で $p_{t}$ は $N(0,v_{t}I)$、$v_{t}=1+e^{-2t}(\tau^{2}-1)$ の密度である（\ref{stat:dm-gaussian-data-marginal}）。$b(t,x)=-x$, $g=\sqrt2$ なので、$\bar b(s,x)=x-\frac{2x}{v_{T-s}}$、$v(t,x)=-x+\frac{x}{v_{t}}$ である。$\tau=1$ なら $v_{t}=1$ で、$\bar b(s,x)=-x$（逆向きの過程も同じオルンシュタイン–ウーレンベック過程）、$v\equiv0$（流れは止まる）となる。標準正規分布は定常分布なので、時間を逆にしても分布は変わらない。
+:::
+
+::: problem {#stat:prob-dmtr-flow-gaussian-1d}
+$d=1$、線形の前向き過程で $\mu=N(m,\tau^{2})$ とし、$v_{t}\defeq\alpha_{t}^{2}\tau^{2}+\sigma_{t}^{2}$ とおく。確率流 ODE の解が $\phi(t,t_{0},x)=\alpha_{t}m+\sqrt{v_{t}/v_{t_{0}}}\,(x-\alpha_{t_{0}}m)$ であることを確かめよ。
+:::
+
+::: solution
+$y(t)\defeq\alpha_{t}m+\sqrt{v_{t}/v_{t_{0}}}(x-\alpha_{t_{0}}m)$ とおくと $y(t_{0})=x$ で、$y-\alpha_{t}m=\sqrt{v_{t}/v_{t_{0}}}(x-\alpha_{t_{0}}m)$ だから $\dot y=a\alpha_{t}m+\frac{v_{t}'}{2v_{t}}(y-\alpha_{t}m)$ である。一方、確率流の速度場は（\ref{stat:dm-gaussian-data-marginal}）$v(t,y)=ay+\frac{g^{2}}{2v_{t}}(y-\alpha_{t}m)=a\alpha_{t}m+\bigl(a+\frac{g^{2}}{2v_{t}}\bigr)(y-\alpha_{t}m)$ である。$v_{t}'=2a\alpha_{t}^{2}\tau^{2}+(2a\sigma_{t}^{2}+g^{2})=2av_{t}+g^{2}$（\ref{stat:dm-forward-fokker-planck} の証明の Step 1）なので $\frac{v_{t}'}{2v_{t}}=a+\frac{g^{2}}{2v_{t}}$ であり、$\dot y=v(t,y)$ となる。解の一意性から $\phi(t,t_{0},x)=y(t)$ である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

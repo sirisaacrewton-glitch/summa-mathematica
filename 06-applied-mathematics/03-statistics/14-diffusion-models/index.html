@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>拡散モデルの数学（スコアに基づく生成モデル） | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/14-diffusion-models/index.html" data-kind="dir">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 拡散モデルの数学（スコアに基づく生成モデル）（Mathematics of Diffusion Models (Score-Based Generative Models)）
+
+線形の前向き過程（分散保存型・分散爆発型・オルンシュタイン–ウーレンベック過程）の明示解とガウス型の推移核、ワッサースタイン距離と相対エントロピーでの標準正規分布への収束、周辺分布の密度の滑らかさとフォッカー–プランク方程式（明示的な計算と一般の場合）、スコア関数と明示的スコアマッチング（ハイバリネンの部分積分）、デノイジング・スコアマッチングが明示的スコアマッチングと定数を除いて一致すること（ヴィンセント）、ツイーディの公式と最適なノイズ除去、時間反転の公式（逆向きのドリフト b − g²∇log p）と周辺分布の一致（相対エントロピーの単調性による）、確率流 ODE（連続の方程式と流れの押し出し）、離散時間の DDPM の事後分布・変分下界・ノイズ予測の目的関数、ガウス混合での逆向き SDE と確率流 ODE の数値実験、スコアの誤差から生成分布の相対エントロピーへの評価と離散化を含む収束理論（紹介）、流れのマッチングと確率的補間（線形補間の速度場の条件付き期待値表示）、シュレーディンガー橋。
+
+<p class="mn-msc">MSC2020: 68T07, 60J60, 60H10, 62G07, 35Q84</p>
+
+## 前提知識
+
+- [確率論と確率過程 › 確率解析](../../../04-analysis/08-probability/04-stochastic-calculus/index.html)（全体、6 ページ）：伊藤積分・伊藤の公式・確率微分方程式・ギルサノフの定理
+- [確率論と確率過程 › 拡散過程と偏微分方程式](../../../04-analysis/08-probability/13-diffusions-pde/index.html) [§1](../../../04-analysis/08-probability/13-diffusions-pde/01-multidim-brownian.html)〜[§4](../../../04-analysis/08-probability/13-diffusions-pde/04-generator-kolmogorov.html)（多次元のブラウン運動と強マルコフ性 〜 生成作用素とコルモゴロフの方程式）：多次元のブラウン運動・多次元の伊藤の公式・独立な成分の代入・フォッカー–プランク方程式
+- [確率論と確率過程 › 確率過程](../../../04-analysis/08-probability/03-processes/index.html)（全体、5 ページ）：多次元正規分布と特性関数による一意性
+- [確率論と確率過程 › 条件付き期待値とマルチンゲール](../../../04-analysis/08-probability/02-martingales/index.html)（全体、5 ページ）：条件付き期待値・条件付きイェンセンの不等式・ドゥーブ–ディンキンの補題
+- [確率論と確率過程 › 確率論の基礎](../../../04-analysis/08-probability/01-foundations/index.html)（全体、6 ページ）：特性関数・期待値の変数変換
+- [測度とルベーグ積分 › ルベーグ積分](../../../04-analysis/03-measure-theory/02-integration/index.html)（全体、9 ページ）：優収束定理・パラメータ積分の微分・トネリとフビニの定理
+- [実解析 › 多変数解析](../../../04-analysis/01-real-analysis/03-multivariable-calculus/index.html)（全体、14 ページ）：変数変換の公式
+- [情報理論と符号 › 情報理論](../../../06-applied-mathematics/07-information-coding/01-information-theory/index.html)（全体、7 ページ）：密度の相対エントロピーと非負性
+- [変分法と凸解析 › 最適輸送](../../../04-analysis/11-calculus-of-variations/05-optimal-transport/index.html)（全体、8 ページ）：ワッサースタイン距離と弱収束
+- [常微分方程式 › 常微分方程式の基礎](../../../04-analysis/04-ordinary-differential-equations/01-basics/index.html)（全体、7 ページ）：グロンウォールの不等式・流れの基本性質・リウヴィルの公式
+- [関数解析 › 超関数とソボレフ空間](../../../04-analysis/07-functional-analysis/03-distributions-sobolev/index.html)（全体、7 ページ）：変分法の基本補題
+- [多様体論 › 可微分多様体](../../../05-geometry-topology/04-manifolds/02-smooth-manifolds/index.html)（全体、10 ページ）：隆起関数（切り落とし）
+
+## 目次
+
+<ol class="mn-dirtoc">
+<li value="1"><a href="01-forward-process.html">§1 前向き過程：線形の確率微分方程式とガウス分布への収束</a><ul class="mn-dirtoc-items"><li><span class="mn-dirtoc-kind">補題 1.1</span> <span class="mn-dirtoc-title">正規分布 $N(m,s^{2}I)$ の密度</span></li><li><span class="mn-dirtoc-kind">補題 1.2</span> <span class="mn-dirtoc-title">ウィーナー積分のベクトル</span></li><li><span class="mn-dirtoc-kind">定義 1.3</span> <span class="mn-dirtoc-title">線形の前向き過程</span></li><li><span class="mn-dirtoc-kind">定理 1.4</span> <span class="mn-dirtoc-title">線形の前向き過程の解</span></li><li><span class="mn-dirtoc-kind">補題 1.5</span> <span class="mn-dirtoc-title">正規分布の間の相対エントロピー</span></li><li><span class="mn-dirtoc-kind">補題 1.6</span> <span class="mn-dirtoc-title">混合の相対エントロピー</span></li><li><span class="mn-dirtoc-kind">補題 1.7</span> <span class="mn-dirtoc-title">前向き過程の周辺分布の密度</span></li><li><span class="mn-dirtoc-kind">定理 1.8</span> <span class="mn-dirtoc-title">分散保存型の過程の正規分布への収束</span></li></ul></li>
+<li value="2"><a href="02-fokker-planck.html">§2 周辺分布の密度とフォッカー–プランク方程式</a><ul class="mn-dirtoc-items"><li><span class="mn-dirtoc-kind">命題 2.1</span> <span class="mn-dirtoc-title">周辺分布の密度の滑らかさ</span></li><li><span class="mn-dirtoc-kind">定理 2.2</span> <span class="mn-dirtoc-title">前向き過程のフォッカー–プランク方程式</span></li><li><span class="mn-dirtoc-kind">定理 2.3</span> <span class="mn-dirtoc-title">多次元のフォッカー–プランク方程式</span></li><li><span class="mn-dirtoc-kind">系 2.5</span> <span class="mn-dirtoc-title">連続の方程式と確率流の速度場</span></li></ul></li>
+<li value="3"><a href="03-score-matching.html">§3 スコア関数とスコアマッチング</a><ul class="mn-dirtoc-items"><li><span class="mn-dirtoc-kind">定義 3.1</span> <span class="mn-dirtoc-title">スコア関数</span></li><li><span class="mn-dirtoc-kind">補題 3.2</span> <span class="mn-dirtoc-title">発散の積分</span></li><li><span class="mn-dirtoc-kind">定理 3.3</span> <span class="mn-dirtoc-title">ハイバリネンの恒等式</span></li><li><span class="mn-dirtoc-kind">命題 3.4</span> <span class="mn-dirtoc-title">スコア関数は条件付き期待値</span></li><li><span class="mn-dirtoc-kind">定理 3.5</span> <span class="mn-dirtoc-title">デノイジング・スコアマッチング</span></li><li><span class="mn-dirtoc-kind">定理 3.7</span> <span class="mn-dirtoc-title">ツイーディの公式</span></li><li><span class="mn-dirtoc-kind">命題 3.8</span> <span class="mn-dirtoc-title">最適なノイズ除去</span></li></ul></li>
+<li value="4"><a href="04-time-reversal.html">§4 時間反転と確率流 ODE</a><ul class="mn-dirtoc-items"><li><span class="mn-dirtoc-kind">定義 4.1</span> <span class="mn-dirtoc-title">逆向き SDE</span></li><li><span class="mn-dirtoc-kind">定理 4.2</span> <span class="mn-dirtoc-title">逆向きのフォッカー–プランク方程式</span></li><li><span class="mn-dirtoc-kind">定義 4.3</span> <span class="mn-dirtoc-title">フォッカー–プランク方程式の正則な組</span></li><li><span class="mn-dirtoc-kind">補題 4.4</span> <span class="mn-dirtoc-title">相対エントロピーの時間微分</span></li><li><span class="mn-dirtoc-kind">定理 4.5</span> <span class="mn-dirtoc-title">逆向き SDE の周辺分布</span></li><li><span class="mn-dirtoc-kind">補題 4.7</span> <span class="mn-dirtoc-title">連続の方程式と流れによる押し出し</span></li><li><span class="mn-dirtoc-kind">定理 4.8</span> <span class="mn-dirtoc-title">確率流 ODE</span></li><li><span class="mn-dirtoc-kind">系 4.9</span> <span class="mn-dirtoc-title">有界な台のデータでの確率流</span></li><li><span class="mn-dirtoc-kind">命題 4.10</span> <span class="mn-dirtoc-title">同じ周辺分布をもつ確率微分方程式の族</span></li></ul></li>
+<li value="5"><a href="05-ddpm.html">§5 離散時間の拡散モデル：DDPM と変分下界</a><ul class="mn-dirtoc-items"><li><span class="mn-dirtoc-kind">定義 5.1</span> <span class="mn-dirtoc-title">DDPM の前向きの連鎖</span></li><li><span class="mn-dirtoc-kind">命題 5.2</span> <span class="mn-dirtoc-title">前向きの連鎖の分布</span></li><li><span class="mn-dirtoc-kind">命題 5.3</span> <span class="mn-dirtoc-title">前向きの連鎖の事後分布</span></li><li><span class="mn-dirtoc-kind">定義 5.4</span> <span class="mn-dirtoc-title">逆向きの連鎖のモデル</span></li><li><span class="mn-dirtoc-kind">定理 5.5</span> <span class="mn-dirtoc-title">DDPM の変分下界</span></li><li><span class="mn-dirtoc-kind">系 5.6</span> <span class="mn-dirtoc-title">ノイズ予測の目的関数</span></li></ul></li>
+<li value="6"><a href="06-numerics.html">§6 数値実験：ガウス混合での逆向き SDE と確率流 ODE</a><ul class="mn-dirtoc-items"><li><span class="mn-dirtoc-kind">命題 6.1</span> <span class="mn-dirtoc-title">ガウス混合のスコア関数</span></li><li><span class="mn-dirtoc-kind">定義 6.3</span> <span class="mn-dirtoc-title">逆向き SDE と確率流 ODE の離散化</span></li></ul></li>
+<li value="7"><a href="07-convergence.html">§7 収束の理論・流れのマッチング・シュレーディンガー橋</a><ul class="mn-dirtoc-items"><li><span class="mn-dirtoc-kind">定理 7.1</span> <span class="mn-dirtoc-title">スコア関数の誤差と相対エントロピー</span></li><li><span class="mn-dirtoc-kind">系 7.2</span> <span class="mn-dirtoc-title">全変動距離での評価</span></li><li><span class="mn-dirtoc-kind">定義 7.7</span> <span class="mn-dirtoc-title">線形補間と流れのマッチング</span></li><li><span class="mn-dirtoc-kind">定理 7.8</span> <span class="mn-dirtoc-title">補間の速度場は条件付き期待値</span></li><li><span class="mn-dirtoc-kind">命題 7.9</span> <span class="mn-dirtoc-title">条件付き流れのマッチングの目的関数</span></li><li><span class="mn-dirtoc-kind">命題 7.10</span> <span class="mn-dirtoc-title">補間の速度場とスコア関数</span></li></ul></li>
+<li value="8"><a href="08-exercises.html">§8 演習：拡散モデルの数学</a></li>
+</ol>
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn/guides.js?v=43f49644"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
