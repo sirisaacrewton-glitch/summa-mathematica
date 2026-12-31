@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>特異モジュライの値と $e^{\pi\sqrt{163}}$ | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="03-number-theory/05-elliptic-curves-modular-forms/05-complex-multiplication/06-singular-values.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 特異モジュライの値と $e^{\pi\sqrt{163}}$ {#nt:page-cm-singular-values keywords="class polynomial H_D(X) = prod (X - j(tau_f)) has integer coefficients and is irreducible of degree h(D) (statement), j(tau) real for tau on the boundary of the fundamental domain, singular moduli of class number one are rational integers: j(i) = 1728, j(rho) = 0, j((1+sqrt -7)/2) = -3375, j(sqrt -2) = 8000, j((1+sqrt -163)/2) = -640320^3, numerical verification with mpmath, e^{pi sqrt 163} = 640320^3 + 744 - epsilon with 0 < epsilon < 10^{-12} explained from the q-expansion, e^{pi sqrt 67}, e^{pi sqrt 43}, class polynomials for D = -15, -20, -23, Ramanujan 1914 and Chudnovsky 1988 series for 1/pi"}
+
+前のページの \ref{nt:cm-j-algebraic-integer} で、虚 2 次の $\tau$ での $j(\tau)$ が代数的整数であることを示した。
+このページでは、特異モジュライの共役が同じ判別式の $j$ 値で尽くされるという定理（主張と出典）を認めて、類数 1 の判別式では $j(\tau)$ が有理整数になることを導き、その値を数値計算で決める。たとえば $j(\frac{1+\sqrt{-163}}{2})=-640320^{3}$ である。これと $j$ の $q$ 展開を組み合わせると、$e^{\pi\sqrt{163}}$ が整数 $640320^{3}+744$ と $10^{-12}$ 未満しか違わない理由が完全に説明できる。最後に、同じ数 $640320$ が現れる、円周率の速く収束する級数（チュドノフスキーの公式）とラマヌジャンの級数を、主張と数値で紹介する。
+
+## 記法と定義の確認 {#nt:sec-cms-notation}
+
+::: notation
+- $j$ の $q$ 展開 $j=\sum_{n\ge-1}c(n)q^{n}$ と $c(n)\ge0$ は \ref{nt:cm-j-q-expansion}、$j(i)=1728$, $j(\rho)=0$ は \ref{nt:j-invariant.1}。
+- CM の $j$ 値の個数は \ref{nt:cm-j-count}、$j(\tau)$ が代数的整数であることは \ref{nt:cm-j-algebraic-integer}
+、類数の表と類数 1 の判別式は \ref{nt:cm-class-number-table}, \ref{nt:heegner-baker-stark}。
+- 判別式 $D$ について、$\tau_{D}\defeq\frac{\varepsilon+\sqrt D}{2}$（$\varepsilon\in\{0,1\}$, $\varepsilon\equiv D\pmod2$）とおく。$\tau_{D}$ は判別式 $D$ の主形式 $(1,-\varepsilon,\frac{\varepsilon-D}4)$ の根で、主形式 $(1,\varepsilon,\frac{\varepsilon-D}{4})$ の根 $\tau_{D}-\varepsilon$ と $T$ で移り合うので、$j(\tau_{D})$ は主形式の類の $j$ 値である。
+- 数値計算は Python の mpmath（50〜80 桁）で行い、$j(\tau)=E_{4}(\tau)^{3}/(q\prod(1-q^{n})^{24})$（\ref{nt:cm-j-q-expansion} の Step 1）を使った。実行は 2026-12-31。
+- 体系は $\ZF$。**選択公理**：使わない。
+:::
+
+## 類多項式（主張） {#nt:sec-cms-class-polynomial}
+
+::: fact 類多項式 {#nt:cm-class-polynomial keywords="class polynomial H_D(X) = prod over form classes of (X - j(tau_f)) lies in Z[X] and is irreducible over Q and over Q(sqrt D); hence [Q(j(tau)) : Q] = h(D) and the conjugates of j(tau_D) are the j(tau_f)" index="類多項式|るいたこうしき, 類方程式|るいほうていしき" refname="類多項式"}
+$D<0$, $D\equiv0,1\pmod4$ とし、
+$$
+H_{D}(X)\defeq\prod_{[f]\in C(D)}\bigl(X-j(\tau_{f})\bigr)
+$$
+とおく（$f$ は各類の代表。\ref{nt:cm-j-count} から $j(\tau_{f})$ は代表によらない）。
+1. $H_{D}(X)\in\mathbb{Z}[X]$ であり、$H_{D}$ は $\mathbb{Q}$ 上でも $\mathbb{Q}(\sqrt D)$ 上でも既約である。
+2. したがって $[\mathbb{Q}(j(\tau_{f})):\mathbb{Q}]=h(D)$ で、$j(\tau_{f})$ の $\mathbb{Q}$ 上の共役は、判別式 $D$ の $h(D)$ 個の $j$ 値全体である。
+
+ここでは証明しない（D. A. Cox, *Primes of the Form $x^{2}+ny^{2}$*, 第 2 版（Wiley, 2013）第 3 章「Complex Multiplication」の「Modular Functions and Singular j-Invariants」「The Class Equation」の節（節の題は出版社の目次の検索結果による、2026-12-31。本文は読んでいない）。J. H. Silverman, *Advanced Topics in the Arithmetic of Elliptic Curves*（GTM 151, Springer, 1994）第 II 章「Complex Multiplication」にも、整数環の場合の証明がある（章の題は著者のページで確認、2026-12-31。定理番号は確かめていない））。1 の係数が整数であることのうち「係数が代数的整数であること」は \ref{nt:cm-j-algebraic-integer} から従う（代数的整数の対称式）。係数が有理数であることと既約性が、このページで証明しない部分である。
+:::
+
+::: intuition
+判別式 $D$ の $j$ 値は、互いに「ガロア共役」で、一つの既約な整数係数の方程式の根として仲間になっている。類数が 1 なら仲間は自分だけなので、$j$ の値そのものが有理数、しかも代数的整数なので整数になる。
+:::
+
+## 実数になる $j$ 値と類数 1 の場合 {#nt:sec-cms-class-number-one}
+
+::: proposition $j$ の実数値 {#nt:cm-j-real keywords="j(-conj tau) = conj j(tau); j is real on Re tau = 0, on Re tau = +-1/2 and on |tau| = 1; j(tau_D) is real" index="j の実数値|じぇいのじっすうち"}
+1. $\tau\in H$ について $j(-\bar\tau)=\overline{j(\tau)}$ である。
+2. $\operatorname{Re}\tau\in\{0,\pm\frac12\}$ または $\abs\tau=1$ なら $j(\tau)\in\mathbb{R}$ である。特に $j(\tau_{D})\in\mathbb{R}$ である。
+:::
+
+::: proof
+**Step 1（1）.** $q(-\bar\tau)=e^{2\pi i(-\bar\tau)}=\overline{e^{2\pi i\tau}}=\overline{q(\tau)}$ で、$j$ の $q$ 展開の係数は実数（整数）なので（\ref{nt:cm-j-q-expansion}）、$j(-\bar\tau)=\sum c(n)\overline{q}^{n}=\overline{j(\tau)}$ である。
+
+**Step 2（2）.** $\operatorname{Re}\tau=0$ なら $-\bar\tau=\tau$、$\operatorname{Re}\tau=\pm\frac12$ なら $-\bar\tau=\tau\mp1$、$\abs\tau=1$ なら $-\bar\tau=-1/\tau$ である。どの場合も $-\bar\tau$ は $\tau$ と $\SL_{2}(\mathbb{Z})$ で移り合うので、$j(-\bar\tau)=j(\tau)$ であり、1 から $j(\tau)$ は実数である。$\operatorname{Re}\tau_{D}\in\{0,\frac12\}$ なので $j(\tau_{D})\in\mathbb{R}$ である。
+:::
+
+::: corollary 類数 1 の特異モジュライは整数 {#nt:cm-j-class-number-one keywords="if h(D) = 1 then j(tau_D) is a rational integer; the thirteen values j = 0, 1728, -3375, 8000, -32768, 54000, 287496, -884736, -12288000, 16581375, -884736000, -147197952000, -262537412640768000" index="類数 1 の特異モジュライ|るいすういちのとくいもじゅらい" refname="類数 1 の特異モジュライは整数"}
+$h(D)=1$ なら $j(\tau_{D})\in\mathbb{Z}$ である。13 個の判別式での値は次の表の通りである。
+:::
+
+::: proof
+\ref{nt:cm-class-polynomial.2} から $[\mathbb{Q}(j(\tau_{D})):\mathbb{Q}]=h(D)=1$、すなわち $j(\tau_{D})\in\mathbb{Q}$ である（この証明は \ref{nt:cm-class-polynomial} を認めた上でのものである）。\ref{nt:cm-j-algebraic-integer} から代数的整数でもあり、$\mathbb{Q}$ に属する代数的整数は整数である（\ref{nt:integers-basic.1}）。表の値は、mpmath で $j(\tau_{D})$ を 60 桁で計算し、最も近い整数との差がどれも $10^{-40}$ 未満であることから決めた（整数であることがわかっているので、差が $\frac12$ 未満なら値が確定する）。
+:::
+
+::: table 類数 1 の判別式の $j$ 値 {#nt:cm-j-table keywords="table of j(tau_D) for the 13 discriminants of class number one, with cube roots for fundamental discriminants"}
+| $D$ | $j(\tau_{D})$ | 備考 |
+|---|---|---|
+| $-3$ | $0$ | $=0^{3}$ |
+| $-4$ | $1728$ | $=12^{3}$ |
+| $-7$ | $-3375$ | $=-15^{3}$ |
+| $-8$ | $8000$ | $=20^{3}$ |
+| $-11$ | $-32768$ | $=-32^{3}$ |
+| $-12$ | $54000$ | $=2\cdot30^{3}$ |
+| $-16$ | $287496$ | $=66^{3}$ |
+| $-19$ | $-884736$ | $=-96^{3}$ |
+| $-27$ | $-12288000$ | $=-3\cdot160^{3}$ |
+| $-28$ | $16581375$ | $=255^{3}$ |
+| $-43$ | $-884736000$ | $=-960^{3}$ |
+| $-67$ | $-147197952000$ | $=-5280^{3}$ |
+| $-163$ | $-262537412640768000$ | $=-640320^{3}$ |
+:::
+
+基本判別式の 9 個では値が整数の 3 乗になっている。これは、$3\nmid D$ のとき $j(\tau_{D})$ の 3 乗根（ウェーバーの関数 $\gamma_{2}$ の値）が $\mathbb{Q}(j(\tau_{D}))$ に入るという古典的な事実の現れである（Cox 前掲 第 3 章。本文は未確認。ここでは証明しない）。
+
+## $e^{\pi\sqrt{163}}$ がほとんど整数である理由 {#nt:sec-cms-ramanujan-constant}
+
+::: theorem $e^{\pi\sqrt{163}}$ の近似 {#nt:cm-e-pi-sqrt163 keywords="e^{pi sqrt 163} = 640320^3 + 744 - epsilon with 0 < epsilon < 10^{-12}, epsilon approximately 196884 e^{-pi sqrt 163} = 7.4993 * 10^{-13}; proof from j((1+sqrt -163)/2) = -640320^3 and the bound sum_{n >= 1} c(n) r^n <= (r / e^{-2 pi}) (984 - e^{2 pi}); also e^{pi sqrt 67} and e^{pi sqrt 43}" index="ラマヌジャンの定数|らまぬじゃんのていすう, e^(π√163)|いーのぱいるーといちろくさんじょう" refname="e^{π√163} の近似"}
+\ref{nt:cm-class-polynomial} を認めると、
+$$
+e^{\pi\sqrt{163}}=640320^{3}+744-\varepsilon,\qquad 0<\varepsilon<10^{-12}
+$$
+が成り立つ。同様に $e^{\pi\sqrt{67}}=5280^{3}+744-\varepsilon'$（$0<\varepsilon'<2\cdot10^{-6}$）、$e^{\pi\sqrt{43}}=960^{3}+744-\varepsilon''$（$0<\varepsilon''<3\cdot10^{-4}$）である。
+:::
+
+::: intuition
+$\tau=\frac{1+\sqrt{-163}}{2}$ では $q=e^{2\pi i\tau}=-e^{-\pi\sqrt{163}}$ は $-4\times10^{-18}$ 程度のとても小さい負の数である。$j(\tau)$ は $q^{-1}+744$ と $q$ の 1 次以上の項の和で、左辺は整数 $-640320^{3}$、$q^{-1}=-e^{\pi\sqrt{163}}$、そして残りの項は $196884q$ 程度の小ささしかない。だから $e^{\pi\sqrt{163}}$ は整数 $640320^{3}+744$ と、ほんのわずかしか違わない。
+:::
+
+::: proof
+**Step 1（尾の評価）.** 【主張：$0<r\le r_{0}\defeq e^{-2\pi}$ なら $\sum_{n\ge1}c(n)r^{n}\le\frac{r}{r_{0}}S_{0}$、$S_{0}\defeq984-e^{2\pi}<449$】 \ref{nt:cm-j-q-expansion} から $c(n)\ge0$ で、$\tau=i$（$q=r_{0}$）での展開は $j(i)=r_{0}^{-1}+744+\sum_{n\ge1}c(n)r_{0}^{n}$ である。$j(i)=1728$ なので $\sum_{n\ge1}c(n)r_{0}^{n}=1728-744-e^{2\pi}=S_{0}$ で、$e^{2\pi}>535$ から $S_{0}<449$ である（数値は $S_{0}=448.508\ldots$）。$n\ge1$ について $r^{n}=r\cdot r^{n-1}\le r\cdot r_{0}^{n-1}=\frac{r}{r_{0}}r_{0}^{n}$ なので、主張が従う。同様に $n\ge2$ の項だけの和は $\le(\frac{r}{r_{0}})^{2}S_{0}$ である（$r^{n}\le(\frac r{r_{0}})^{2}r_{0}^{n}$）。
+
+**Step 2（$j(\tau)$ の値）.** 【主張：$\tau=\tau_{-163}$ で $j(\tau)=-640320^{3}$】 \ref{nt:heegner-baker-stark} を使うまでもなく、$h(-163)=1$ は簡約形式の数え上げ（\ref{nt:cm-class-number-table}）で確かめてある。\ref{nt:cm-j-class-number-one} から $j(\tau)\in\mathbb{Z}$ で、表の値が $-640320^{3}$ である。
+
+**Step 3（$e^{\pi\sqrt{163}}$ の式）.** 【主張：$e^{\pi\sqrt{163}}=640320^{3}+744-\varepsilon$, $\varepsilon\defeq-\sum_{n\ge1}c(n)q^{n}$】 $\tau=\frac{1+i\sqrt{163}}{2}$ なので $q=e^{\pi i}e^{-\pi\sqrt{163}}=-r$, $r\defeq e^{-\pi\sqrt{163}}$ である。$j(\tau)=q^{-1}+744+\sum_{n\ge1}c(n)q^{n}=-e^{\pi\sqrt{163}}+744-\varepsilon$ と Step 2 から、$e^{\pi\sqrt{163}}=640320^{3}+744-\varepsilon$ である。
+
+**Step 4（$\varepsilon$ の範囲）.** 【主張：$0<\varepsilon<10^{-12}$】 $\varepsilon=196884r-\sum_{n\ge2}c(n)(-r)^{n}$ である（$c(1)=196884$）。Step 1 から $\abs{\sum_{n\ge2}c(n)(-r)^{n}}\le(\frac{r}{r_{0}})^{2}S_{0}$ で、$\abs\varepsilon\le\frac{r}{r_{0}}S_{0}$ である。$r=e^{-\pi\sqrt{163}}<3.82\times10^{-18}$, $r_{0}^{-1}=e^{2\pi}<535.5$ なので、$\frac{r}{r_{0}}S_{0}<3.82\times10^{-18}\cdot535.5\cdot449<9.2\times10^{-13}$ であり、$\varepsilon<10^{-12}$ である。また $(\frac{r}{r_{0}})^{2}S_{0}<(2.1\times10^{-15})^{2}\cdot449<2\times10^{-27}<196884r$ なので $\varepsilon>0$ である。
+
+**Step 5（$67$, $43$）.** $h(-67)=h(-43)=1$ と表の値 $-5280^{3}$, $-960^{3}$ で Step 3・4 と同じ議論を行う。$r=e^{-\pi\sqrt{67}}<6.8\times10^{-12}$ では $\frac{r}{r_{0}}S_{0}<1.7\times10^{-6}$、$r=e^{-\pi\sqrt{43}}<1.14\times10^{-9}$ では $\frac{r}{r_{0}}S_{0}<2.8\times10^{-4}$ で、いずれも $(\frac{r}{r_{0}})^{2}S_{0}<196884r$ なので $\varepsilon',\varepsilon''$ は正である。
+
+::: hypcheck
+- **$c(n)\ge0$**：Step 1 で、尾を $\tau=i$ での値で抑えるのに使った（係数の絶対値の和を $j(i)$ で表せる）。
+- **$j(\tau)\in\mathbb{Z}$**：Step 2 で使い、ここで \ref{nt:cm-class-polynomial}（証明しない）に依存する。整数性がなければ、数値計算は $j(\tau)$ が $-640320^{3}$ に近いことしか示さない。
+- **$h(-163)=1$**：Step 2 で使った。類数が 2 以上の判別式でも $e^{\pi\sqrt{\abs D}}$ は代数的整数 $-j(\tau_{D})+744$ に近いが、それは整数でないので「ほとんど整数」にはならない（例：$e^{\pi\sqrt{58}}$ と次の注意）。
+:::
+:::
+
+::: example 数値
+mpmath（80 桁）で $e^{\pi\sqrt{163}}=262537412640768743.99999999999925007\ldots$ で、$640320^{3}+744=262537412640768744$ との差は $\varepsilon\approx7.4993\times10^{-13}$、$196884e^{-\pi\sqrt{163}}\approx7.4993\times10^{-13}$ と一致する。$e^{\pi\sqrt{67}}=147197952743.9999986624\ldots$、$e^{\pi\sqrt{43}}=884736743.99977746\ldots$ である（2026-12-31）。
+:::
+
+## 類数 2・3 の類多項式の数値例 {#nt:sec-cms-examples}
+
+::: example
+\ref{nt:cm-j-count} の $j$ 値を数値計算し、根と係数の関係から $H_{D}$ の係数を求めると、整数との差はどれも $10^{-30}$ 未満で、次を得る（2026-12-31）。
+- $D=-15$（$h=2$）：$j(\frac{-1+\sqrt{-15}}2)\approx-191657.8329$, $j(\frac{-1+\sqrt{-15}}4)\approx632.8329$ で、$H_{-15}(X)=X^{2}+191025X-121287375$。
+- $D=-20$（$h=2$）：$j(\sqrt{-5})\approx1264538.9095$, $j(\frac{-1+\sqrt{-5}}{2})\approx-538.9095$ で、$H_{-20}(X)=X^{2}-1264000X-681472000$。
+- $D=-23$（$h=3$）：実根 $j(\frac{-1+\sqrt{-23}}{2})\approx-3493225.70$ と共役な複素根 $737.85\pm1764.02i$ で、$H_{-23}(X)=X^{3}+3491750X^{2}-5151296875X+12771880859375$。
+
+$D=-15,-20$ では二つの根がどちらも実数で（\ref{nt:cm-j-real.2}：$\frac{-1+\sqrt{-15}}4$ は $\abs\tau=1$ の上に、ほかの三つの $\tau$ は $\operatorname{Re}\tau\in\{0,-\frac12\}$ の上にある）、どちらの 2 次式も判別式が $5$ 掛ける平方数（$191025^{2}+4\cdot121287375=5\cdot85995^{2}$, $1264000^{2}+4\cdot681472000=5\cdot565760^{2}$）なので、$j$ 値は $\mathbb{Q}(\sqrt5)$ に属する。
+:::
+
+## 円周率の級数（主張と数値） {#nt:sec-cms-pi}
+
+::: fact チュドノフスキーの公式とラマヌジャンの級数 {#nt:cm-pi-series keywords="Chudnovsky formula 1/pi = 12 sum (-1)^k (6k)! (13591409 + 545140134 k) / ((3k)! (k!)^3 640320^{3k + 3/2}), about 14 digits per term; Ramanujan 1914: 1/pi = (2 sqrt 2 / 9801) sum (4k)! (1103 + 26390 k) / ((k!)^4 396^{4k}), about 8 digits per term" index="チュドノフスキーの公式|ちゅどのふすきーのこうしき, ラマヌジャンの級数（1/π）|らまぬじゃんのきゅうすう" refname="チュドノフスキーの公式とラマヌジャンの級数"}
+1. （チュドノフスキー）
+$$
+\frac1\pi=12\sum_{k\ge0}\frac{(-1)^{k}(6k)!\,(13591409+545140134k)}{(3k)!\,(k!)^{3}\,640320^{3k+3/2}}.
+$$
+2. （ラマヌジャン）
+$$
+\frac1\pi=\frac{2\sqrt2}{9801}\sum_{k\ge0}\frac{(4k)!\,(1103+26390k)}{(k!)^{4}\,396^{4k}}.
+$$
+
+1 は D. V. Chudnovsky, G. V. Chudnovsky, "Approximations and complex multiplication according to Ramanujan", in *Ramanujan Revisited*（G. E. Andrews ほか編, Academic Press, 1988）, 375–472 による。2 は S. Ramanujan, "Modular equations and approximations to $\pi$", *Quart. J. Math.* 45 (1914), 350–372 で証明なしに述べられた 17 の級数の一つで、J. M. Borwein と P. B. Borwein が 1987 年に証明したとされる（書誌はどちらも出版社・論文集の記録と検索結果の要約で確認、2026-12-31。本文は読んでいない）。ここでは証明しない。1 の $640320^{3}$ は $-j(\tau_{-163})$（\ref{nt:cm-j-table}）そのもので、級数は判別式 $-163$ の虚数乗法から導かれる。
+:::
+
+::: example 収束の速さ
+最初の $N$ 項で打ち切った値と $\pi$ の差を mpmath（80 桁）で計算すると、次のようになった（2026-12-31）。
+
+| $N$ | チュドノフスキー | ラマヌジャン |
+|---|---|---|
+| 1 | $-5.9\times10^{-14}$ | $7.6\times10^{-8}$ |
+| 2 | $3.1\times10^{-28}$ | $6.4\times10^{-16}$ |
+| 3 | $-1.7\times10^{-42}$ | $5.7\times10^{-24}$ |
+| 4 | $1.0\times10^{-56}$ | $5.2\times10^{-32}$ |
+
+1 項ごとにおよそ 14 桁・8 桁ずつ精度が上がる。項の比は $\abs{-640320^{3}}/12^{3}=(640320/12)^{3}$ と $396^{4}/4^{4}=99^{4}$ にほぼ等しく、$\log_{10}(53360^{3})\approx14.2$、$\log_{10}(99^{4})\approx8.0$ である。また $e^{\pi\sqrt{58}}=396^{4}-104.000000178\ldots$ で、396 も判別式 $-4\cdot58=-232$（$h(-232)=2$、\ref{nt:cm-class-number-reduced} の方法で確かめられる）の特異モジュライと関係するとされる（未確認）。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{nt:cm-e-pi-sqrt163} の誤差の評価は、$j$ の係数が 0 以上であることと $j(i)=1728$ だけを使い、係数の増大度の漸近式は使っていない。整数性の部分だけが \ref{nt:cm-class-polynomial} に依存する。
+
+**変形と一般化.** 類数 2 の判別式でも、$j(\tau_{D})$ は 2 次の代数的整数なので、$e^{\pi\sqrt{\abs D}}$ は 2 次の無理数にきわめて近い（たとえば $D=-15$ では $e^{\pi\sqrt{15}}\approx191657.83-744$）。$e^{\pi\sqrt{163}}$ 自身は超越数である（\ref{nt:gelfond-schneider-examples}）。
+
+**高い視点から.** $j$ は上半平面の「無限遠の近く」で $q^{-1}+744$ にほとんど等しい。$\operatorname{Im}\tau$ が大きい CM 点ほど無限遠に近く、そこでの $j$ の値が整数なら、$e^{2\pi\operatorname{Im}\tau}$ も整数に近くなる。比喩で言えば、$e^{\pi\sqrt{163}}$ は、整数という港に停泊した船（$j$ の値）から、ほんのわずかな潮の満ち引き（$q$ の 1 次以上の項）だけずれた位置にいる。
+:::
+
+## 問題 {#nt:sec-cms-problems}
+
+::: problem {#nt:prob-cms-e-pi-sqrt19}
+\ref{nt:cm-e-pi-sqrt163} と同じ方法で、$e^{\pi\sqrt{19}}$ と整数 $96^{3}+744=885480$ の差の上限を求めよ。
+:::
+
+::: solution
+$h(-19)=1$ なので、$j(\tau_{-19})=-96^{3}$ である（\ref{nt:cm-j-table}）。
+$q=-r$, $r=e^{-\pi\sqrt{19}}$ で、$e^{\pi\sqrt{19}}=96^{3}+744-\varepsilon$、$\abs\varepsilon\le\frac{r}{r_{0}}S_{0}$ である。$\pi\sqrt{19}\approx13.694$ なので $r\approx1.13\times10^{-6}$ で、$\frac{r}{r_{0}}S_{0}\approx1.13\times10^{-6}\cdot535.5\cdot448.5\approx0.27$ である。よって差は $0.27$ 以下で、実際 $e^{\pi\sqrt{19}}\approx885479.78$（差は約 $0.22\approx196884r$）である。
+:::
+
+::: problem {#nt:prob-cms-j-sqrt-minus-2}
+$j(\sqrt{-2})=8000$ を、\ref{nt:cm-j-class-number-one} を使わずに、\ref{nt:cm-j-algebraic-integer} の例の $\Phi_{2}(X,X)$ と、$j(\sqrt{-2})$ が実数で $q$ 展開から $j(\sqrt{-2})\approx e^{2\pi\sqrt2}+744$ であることから導け。
+:::
+
+::: solution
+$\Phi_{2}(X,X)=-X^{4}+2978X^{3}+40449375X^{2}+17496000000X-157464000000000$ は、展開して確かめられるように $-(X-8000)(X-1728)(X+3375)^{2}$ に等しい（$X^{3}$ の係数は $8000+1728-2\cdot3375=2978$、定数項は $-8000\cdot1728\cdot3375^{2}$）。$\mathbb{Z}[\sqrt{-2}]$ はノルム 2 の元 $\sqrt{-2}$ をもつので、$j(\sqrt{-2})$ はこの方程式の根で（\ref{nt:cm-j-algebraic-integer} の Step 2）、$8000,1728,-3375$ のどれかである。$q=e^{-2\pi\sqrt2}$ とすると $q^{-1}\approx7228.35$ で、\ref{nt:cm-e-pi-sqrt163} の Step 1 から $j(\sqrt{-2})=q^{-1}+744+\delta$、$0\le\delta\le\frac{q}{r_{0}}S_{0}<33.3$ である。よって $7972<j(\sqrt{-2})<8006$ で、三つの候補のうちこの範囲にあるのは $8000$ だけなので、$j(\sqrt{-2})=8000$ である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
