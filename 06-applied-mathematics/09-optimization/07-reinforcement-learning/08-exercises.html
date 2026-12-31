@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>演習：強化学習の数理 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/07-reinforcement-learning/08-exercises.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 演習：強化学習の数理 {#opt:page-rl-exercises keywords="exercises on reinforcement learning: policy improvement with Q-functions, bounds on Q*, deterministic Robbins-Siegmund, stochastic gradient for the mean in R^d, cyclic Q-learning, max-norm versus Euclidean contraction, tabular features and TD, constant feature TD fixed point, softmax score and Fisher matrix, sample sizes, variance of the empirical backup, eigenvalues in Baird's example, divergence with diminishing step sizes"}
+
+この系列の各ページの内容から 2 問ずつ選んだ演習である。★は基本、★★は標準、★★★は発展を表す。
+
+## 行動価値関数 {#opt:sec-rx-q}
+
+::: problem ★ 基本：Q 関数による方策の改善 {#opt:ex-rq-1}
+定常方策 $\mu$ と、$Q^{\mu}$ に関して貪欲な定常方策 $\mu'$（\ref{opt:q-bellman-operator.4}）について、$V^{\mu'}\ge V^{\mu}$ を示せ。
+:::
+
+::: solution
+\ref{opt:value-equation.2} から $V^{\mu}(x)=Q^{\mu}(x,\mu(x))$ である。$T_{\mu'}v=r_{\mu'}+\gamma P_{\mu'}v$ について $(T_{\mu'}V^{\mu})(x)=Q^{\mu}(x,\mu'(x))=\max_{a}Q^{\mu}(x,a)\ge V^{\mu}(x)$ である。$T_{\mu'}$ は単調（$P_{\mu'}\ge0$）なので、帰納法で $T_{\mu'}^{k}V^{\mu}\ge V^{\mu}$ が成り立つ。$k\to\infty$ とすると、\ref{opt:value-equation.1} とバナッハの不動点定理から $T_{\mu'}^{k}V^{\mu}\to V^{\mu'}$ で、$V^{\mu'}\ge V^{\mu}$ である。
+:::
+
+::: problem ★★ 標準：Q* の大きさと符号 {#opt:ex-rq-2}
+$\norm{Q^{\ast}}\le\frac{\bar r}{1-\gamma}$ を示せ。また $r\ge0$ なら $Q^{\ast}\ge0$ であることを示せ。
+:::
+
+::: solution
+$\norm Q\le\frac{\bar r}{1-\gamma}$ なら $\abs{(HQ)(x,a)}\le\bar r+\gamma\frac{\bar r}{1-\gamma}=\frac{\bar r}{1-\gamma}$ なので、$H$ は閉球 $\{\norm Q\le\frac{\bar r}{1-\gamma}\}$ を自身に移す。$0$ から反復すると \ref{opt:q-bellman-equation.1} とバナッハの不動点定理から $H^{k}0\to Q^{\ast}$ で、閉球は閉集合なので $Q^{\ast}$ も属する。$r\ge0$ なら $Q\ge0$ から $HQ\ge0$ なので、同じ議論で非負の関数の閉集合に $Q^{\ast}$ が属する。
+:::
+
+## 確率近似 {#opt:sec-rx-sa}
+
+::: problem ★ 基本：確定的なロビンス–ジークムント {#opt:ex-sa-1}
+非負の実数列 $u_{n},\beta_{n},\xi_{n}$ が $u_{n+1}\le(1+\beta_{n})u_{n}+\xi_{n}$、$\sum\beta_{n}<\infty$、$\sum\xi_{n}<\infty$ を満たせば、$u_{n}$ は収束することを、\ref{opt:robbins-siegmund} から導け。
+:::
+
+::: solution
+自明なフィルトレーション $\mathcal F_{n}=\{\emptyset,\Omega\}$ のもとで、定数の確率変数 $V_{n}\defeq u_{n}$、$\zeta_{n}\defeq0$ を考えると、条件付き期待値は値そのものなので仮定 \eqref{opt:eq-almost-supermartingale} が成り立つ。\ref{opt:robbins-siegmund} から $u_{n}$ は（ほとんど確実に、すなわち確定的に）有限の極限に収束する。
+:::
+
+::: problem ★★ 標準：多次元の平均の確率近似 {#opt:ex-sa-2}
+$Z_{0},Z_{1},\dots$ を $\R^{d}$ に値をとる独立で同じ分布の確率変数で $E\abs{Z_{0}}^{2}<\infty$、$m\defeq E[Z_{0}]$ とする。$[0,1]$ の数列 $a_{n}$ が歩幅の条件を満たすとき、$x_{0}=0$、$x_{n+1}\defeq x_{n}+a_{n}(Z_{n}-x_{n})$ が $m$ に概収束することを \ref{opt:euclidean-contraction-sa} から示せ。
+:::
+
+::: solution
+$F(x)\defeq m$（定数写像）は縮小率 $0$ の縮小写像で、不動点は $m$ である。$w_{n}\defeq Z_{n}-m$ とおくと $x_{n+1}=x_{n}+a_{n}(F(x_{n})-x_{n}+w_{n})$ である。$\mathcal F_{n}\defeq\sigma(Z_{0},\dots,Z_{n-1})$ とすると、$Z_{n}$ は $\mathcal F_{n}$ と独立なので $E[w_{n}\mid\mathcal F_{n}]=0$、$E[\abs{w_{n}}^{2}\mid\mathcal F_{n}]=E\abs{Z_{0}-m}^{2}$（定数）である（\ref{prb:conditional-properties.6}）。\ref{opt:euclidean-contraction-sa} の仮定が $A=E\abs{Z_{0}-m}^{2}$、$B=0$ で成り立ち、$x_{n}\to m$（a.s.）である。
+:::
+
+## Q 学習 {#opt:sec-rx-ql}
+
+::: problem ★ 基本：巡回する順序の Q 学習 {#opt:ex-ql-1}
+$D$ の元を $(x_{1},a_{1}),\dots,(x_{m},a_{m})$ と並べ、時刻 $t$ に $(X_{t},A_{t})\defeq(x_{j},a_{j})$（$j\equiv t+1\pmod m$）と確定的に選び、次の状態は生成モデルで引くとする。\ref{opt:visit-count-steps} の歩幅の Q 学習が $Q^{\ast}$ に概収束することを示せ。
+:::
+
+::: solution
+$(X_{t},A_{t})$ は定数なので $\mathcal F_{t}$ 可測で、\ref{opt:sampling-construction} の構成が使える。各組は $m$ 歩ごとに必ず訪れられるので無限回訪れられ、\ref{opt:visit-count-steps.1} から歩幅の条件が（確定的に）成り立つ。\ref{opt:q-learning-convergence} から $Q_{t}\to Q^{\ast}$（a.s.）である。
+:::
+
+::: problem ★★ 標準：最大値ノルムとユークリッドノルム {#opt:ex-ql-2}
+$\frac{1}{\sqrt2}<\gamma<1$ とし、$H\colon\R^{2}\to\R^{2}$、$H(x_{1},x_{2})\defeq(\gamma x_{2},\gamma x_{2})$ とする。$H$ は最大値ノルムで縮小率 $\gamma$ の縮小写像だが、ユークリッドノルムでは縮小写像でないことを示せ。この $H$ に \ref{opt:euclidean-contraction-sa} は直接使えないが、\ref{opt:async-sa} は使えることを説明せよ。
+:::
+
+::: solution
+$\norm{Hx-Hy}=\gamma\abs{x_{2}-y_{2}}\le\gamma\norm{x-y}$ である。$x-y=(0,1)$ なら $\abs{Hx-Hy}=\gamma\sqrt2>1=\abs{x-y}$ なので、ユークリッドノルムでは距離が伸びる。\ref{opt:euclidean-contraction-sa} はユークリッドノルムでの縮小性を仮定するので使えない。\ref{opt:async-sa} は最大値ノルムでの縮小性しか仮定しないので、雑音と歩幅の条件と反復の有界性が成り立てば使える。ベルマン作用素 $H$（\ref{opt:q-bellman-operator.2}）も一般に最大値ノルムでしか縮小しない。
+:::
+
+## TD 学習 {#opt:sec-rx-td}
+
+::: problem ★ 基本：表形式の特徴量 {#opt:ex-td-1}
+\ref{opt:projected-bellman} で $\Phi=I$（$k=\abs X$）とすると、$\Pi=I$ で、TD の不動点は $V^{\pi}$ に等しいことを示せ。
+:::
+
+::: solution
+$\Phi=I$ なら $\Pi=D^{-1}D=I$（$D$ は $d>0$ から可逆）である。射影ベルマン方程式は $\theta=T_{\pi}\theta$ で、\ref{opt:value-equation.1} からその解は $V^{\pi}$ だけである。\ref{opt:projected-bellman.4} の右辺も $0$ で、評価と合っている。
+:::
+
+::: problem ★★ 標準：定数の特徴量 {#opt:ex-td-2}
+特徴量が一つで $\phi(x)=1$（すべての $x$）のとき、TD の不動点 $\theta^{\ast}$ と最良近似 $\Pi V^{\pi}$ の係数がともに $\frac{dr_{\pi}}{1-\gamma}$ に等しいことを示せ（$dr_{\pi}\defeq\sum_{x}d(x)r_{\pi}(x)$）。
+:::
+
+::: solution
+$\Phi=\mathbf 1$ で、$A=\mathbf 1^{\top}D(I-\gamma P)\mathbf 1=1-\gamma$（$P\mathbf 1=\mathbf 1$、$\sum d=1$）、$b=dr_{\pi}$ なので $\theta^{\ast}=\frac{dr_{\pi}}{1-\gamma}$ である。最良近似の係数は $\langle\mathbf 1,V^{\pi}\rangle_{d}=dV^{\pi}=\sum_{t}\gamma^{t}dP^{t}r_{\pi}=\sum_{t}\gamma^{t}dr_{\pi}=\frac{dr_{\pi}}{1-\gamma}$ である（定常性 $dP=d$）。
+:::
+
+## 方策勾配 {#opt:sec-rx-pg}
+
+::: problem ★ 基本：一つのパラメータのソフトマックス {#opt:ex-pg-1}
+状態が一つ、行動が二つで、$\pi_{\theta}(1)=\sigma(\theta)\defeq\frac{1}{1+e^{-\theta}}$、$\pi_{\theta}(2)=1-\sigma(\theta)$（$\theta\in\R$）とする。報酬 $r(1)$、$r(2)$、$\rho=\delta_{x}$ について、方策勾配定理から $J'(\theta)=\frac{\sigma(\theta)(1-\sigma(\theta))(r(1)-r(2))}{1-\gamma}$ を導き、直接の微分と比べよ。
+:::
+
+::: solution
+$d_{\theta}(x)=\frac1{1-\gamma}$、スコアは $\psi(1)=1-\sigma$、$\psi(2)=-\sigma$（$\sigma'=\sigma(1-\sigma)$ による）である。$Q_{\theta}(a)=r(a)+\gamma V_{\theta}$ で、$b=\gamma V_{\theta}$ を引くと $J'=\frac1{1-\gamma}\bigl(\sigma(1-\sigma)r(1)-(1-\sigma)\sigma r(2)\bigr)$ で、主張の式である。直接には $J=\frac{\sigma r(1)+(1-\sigma)r(2)}{1-\gamma}$ を微分して同じ式を得る。
+:::
+
+::: problem ★★ 標準：ソフトマックスのフィッシャー行列 {#opt:ex-pg-2}
+表形式のソフトマックス方策で状態が一つのとき、$F(\theta)=\frac{1}{1-\gamma}\bigl(\operatorname{diag}(\pi)-\pi\pi^{\top}\bigr)$ を示し、$F$ が特異で核が定数ベクトルで張られることを示せ（$\pi_{\theta}(a)>0$）。
+:::
+
+::: solution
+スコアは $\psi(a)=e_{a}-\pi$ である。$\sum_{a}\pi(a)(e_{a}-\pi)(e_{a}-\pi)^{\top}=\sum_{a}\pi(a)e_{a}e_{a}^{\top}-\pi\pi^{\top}-\pi\pi^{\top}+\pi\pi^{\top}=\operatorname{diag}(\pi)-\pi\pi^{\top}$ で、$d_{\theta}=\frac1{1-\gamma}$ を掛ける。$v^{\top}(\operatorname{diag}(\pi)-\pi\pi^{\top})v=\sum_{a}\pi(a)v_{a}^{2}-(\sum_{a}\pi(a)v_{a})^{2}$ は $v$ の $\pi$ についての分散で、$0$ になるのは $v$ が定数のときに限る。$F$ は半正定値なので、$v^{\top}Fv=0$ と $Fv=0$ は同値であり、核は定数ベクトルで張られる。これは、すべての $\theta(a)$ に同じ数を足しても方策が変わらないことに対応する。
+:::
+
+## 標本複雑度 {#opt:sec-rx-sc}
+
+::: problem ★ 基本：標本数の計算 {#opt:ex-sc-1}
+$\abs D=10$、$\gamma=0.5$、$\bar r=1$、$\delta=0.1$、$\varepsilon=0.05$ のとき、\ref{opt:generative-sample-complexity.2} の条件を満たす最小の整数 $n$ の目安を求めよ。
+:::
+
+::: solution
+$\log(2\abs D/\delta)=\log200\approx5.30$、$(1-\gamma)^{4}=\frac1{16}$、$\varepsilon^{2}=0.0025$ なので、条件は $n\ge\frac{2\cdot0.25\cdot5.30}{0.0625\cdot0.0025}\approx1.70\times10^{4}$ である。各組で約 $1.7$ 万個、全部で約 $17$ 万個の標本で足りる。
+:::
+
+::: problem ★★ 標準：経験的な更新の分散 {#opt:ex-sc-2}
+ある組 $(x,a)$ で、次の状態が確率 $q$ で $V^{\ast}$ の値 $\frac{\bar r}{1-\gamma}$ の状態、確率 $1-q$ で値 $0$ の状態であるとする。$(\hat pV^{\ast})(x,a)$ の分散を求め、ヘフディングの不等式が使った値の範囲 $\frac{2\bar r}{1-\gamma}$ に基づく評価（分散 $\le\frac{(\text{範囲})^{2}}{4n}$）と比べよ。
+:::
+
+::: solution
+$(\hat pV^{\ast})(x,a)=\frac{\bar r}{1-\gamma}\cdot\frac1n\#\{i:Y^{(i)}=\text{前者}\}$ で、個数は二項分布 $B(n,q)$ に従うので、分散は $\frac{\bar r^{2}}{(1-\gamma)^{2}}\cdot\frac{q(1-q)}{n}$ である。範囲に基づく評価は $\frac{(2\bar r/(1-\gamma))^{2}}{4n}=\frac{\bar r^{2}}{(1-\gamma)^{2}n}$ で、$q$ が $0$ か $1$ に近いと実際の分散ははるかに小さい。分散を使う評価（ベルンシュタインの不等式）が、\ref{opt:azar-munos-kappen} で $(1-\gamma)$ の冪を改善する理由の一端である。
+:::
+
+## 関数近似と発散 {#opt:sec-rx-dv}
+
+::: problem ★ 基本：割引が小さいベアードの例 {#opt:ex-dv-1}
+\ref{opt:baird-counterexample.1} の行列 $N$ について、$\gamma=0.8$ のとき、$0$ 以外の固有値の実部が負であることを示せ。
+:::
+
+::: solution
+固有多項式は $\mu(\mu^{2}-(17\cdot0.8-15)\mu+26\cdot0.2)=\mu(\mu^{2}+1.4\mu+5.2)$ である。二次式の根の和は $-1.4$、判別式は $1.96-20.8<0$ なので、根は共役な複素数で実部は $-0.7<0$ である。部分空間 $W$ の上では、小さい歩幅の期待値の反復は（$0$ の固有値の方向を除いて）減衰する。
+:::
+
+::: problem ★★ 標準：減っていく歩幅でも発散する {#opt:ex-dv-2}
+\ref{opt:two-state-divergence} の設定（$\frac12<\gamma<1$、$d'=(1,0)$）で、歩幅を $\alpha_{k}=\frac{1}{k+1}$ とした反復 $\theta_{k+1}=\theta_{k}+\alpha_{k}(2\gamma-1)\theta_{k}$ が、$\theta_{0}\ne0$ なら発散することを示せ。
+:::
+
+::: solution
+$c\defeq2\gamma-1\in(0,1)$ とすると $\theta_{k}=\theta_{0}\prod_{j=1}^{k}(1+\frac cj)$ である。$\log(1+u)\ge u-\frac{u^{2}}2$（$u\ge0$）から $\log\prod_{j=1}^{k}(1+\frac cj)\ge c\sum_{j=1}^{k}\frac1j-\frac{c^{2}}2\sum_{j\ge1}\frac1{j^{2}}$ で、調和級数は発散するので積は $\infty$ に発散する。歩幅の条件（$\sum\alpha=\infty$、$\sum\alpha^{2}<\infty$）は発散を防がない。平均の動きの向き（$B$ の符号）が悪ければ、歩幅をどう減らしても、和が無限大である限り発散する。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 演習の多くは状態と行動の有限性の範囲で解いた。\ref{opt:ex-sa-2} は縮小率 $0$ という極端な場合で、確率近似の定理が大数の強法則を含むことを示している。
+
+**変形と一般化.** \ref{opt:ex-ql-2} の現象は、ベルマン作用素がユークリッドノルムでは一般に縮小しないことの縮図であり、非同期な確率的反復の定理（\ref{opt:async-sa}）が最大値ノルムで述べられている理由である。\ref{opt:ex-dv-2} は、確率近似の収束には歩幅の条件だけでなく、平均の動きの安定性（縮小性や正定値性）が本質的であることを示す。
+
+**高い視点から.** この系列の定理は、すべて「平均の動きが安定な不動点に向かい、雑音の影響が歩幅の条件で抑えられる」という一つの図式の変奏である。Q 学習と TD 学習では平均の動きは最大値ノルムの縮小、線形 TD では正定値な行列、方策勾配では目的関数の上り坂であり、発散の例はこの図式の前半（平均の動きの安定性）が崩れた場合にあたる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

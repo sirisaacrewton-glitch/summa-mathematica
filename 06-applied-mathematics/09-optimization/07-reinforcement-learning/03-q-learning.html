@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>最大値ノルムの縮小写像の非同期な確率的反復と Q 学習 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/07-reinforcement-learning/03-q-learning.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 最大値ノルムの縮小写像の非同期な確率的反復と Q 学習 {#opt:page-q-learning keywords="asynchronous stochastic approximation, max-norm contraction with noise, componentwise step sizes, sandwich argument with shrinking boxes, Tsitsiklis 1994, Jaakkola-Jordan-Singh 1994, tabular Q-learning, Watkins 1989, Watkins-Dayan 1992, almost sure convergence of Q-learning, boundedness of Q-learning iterates, step sizes 1/(number of visits), every state-action pair visited infinitely often, generative model, numerical experiment, slow convergence for gamma close to 1"}
+
+**Q 学習**は、標本の模型（\ref{opt:sampling-model}）で得た遷移 $(X_{t},A_{t},Y_{t})$ だけを使って、表 $Q_{t}\in\R^{D}$ の一つの成分を
+$$
+Q_{t+1}(X_{t},A_{t})=Q_{t}(X_{t},A_{t})+\alpha_{t}\bigl(r(X_{t},A_{t})+\gamma\max_{b}Q_{t}(Y_{t},b)-Q_{t}(X_{t},A_{t})\bigr)
+$$
+と更新する算法で、ワトキンスの博士論文（C. J. C. H. Watkins, *Learning from Delayed Rewards*, PhD thesis, University of Cambridge, 1989。書誌は 2026-12-31 に検索で確認）で導入された。遷移確率を推定せずに、方程式 $Q^{\ast}=HQ^{\ast}$（\ref{opt:q-bellman-equation}）を直接解く。これは \ref{opt:euclidean-contraction-sa} の形の確率的反復だが、(1) 写像 $H$ はユークリッドノルムではなく**最大値ノルム**で縮小し、(2) 毎回一つの成分しか更新しない（**非同期**）。このページでは、この二点に対応した確率的反復の収束定理を、成分ごとに上下からはさむ議論で証明し、それを使って Q 学習の概収束（ワトキンス–ダヤンの定理）を示す。
+
+## 記法と定義の確認 {#opt:sec-ql-notation}
+
+::: notation
+- $I$ を有限集合とし、$\R^{I}$ に最大値ノルム $\norm x\defeq\max_{i\in I}\abs{x(i)}$ を入れる。フィルトレーション $(\mathcal F_{t})_{t\ge0}$ を固定する。
+- 歩幅の条件と、ロビンス–ジークムントの定理・雑音の平均化は \ref{opt:page-stochastic-approximation} のとおりとする。
+- 決定過程の記号（$D$、$r$、$\bar r$、$H$、$Q^{\ast}$）は \ref{opt:page-rl-q-functions} のとおりとする。
+- **選択公理**：使わない（$\ZF$）。証明の中で時刻を選ぶところは、条件を満たす最小の自然数をとる。
+:::
+
+## 非同期な確率的反復 {#opt:sec-ql-async}
+
+::: theorem 最大値ノルムの縮小写像の非同期な確率的反復 {#opt:async-sa keywords="asynchronous stochastic approximation (Tsitsiklis 1994): H a gamma-contraction in the max norm on R^I with fixed point x*; componentwise update x_{t+1}(i) = (1 - alpha_t(i)) x_t(i) + alpha_t(i)((H x_t)(i) + w_t(i)); alpha_t(i) in [0,1] adapted with sum_t alpha_t(i) = infinity, sum_t alpha_t(i)^2 < infinity a.s.; E[w_t(i) | F_t] = 0, E[w_t(i)^2 | F_t] <= A + B ||x_t||^2; if the iterates are bounded a.s. then x_t -> x* a.s." index="非同期な確率的反復|ひどうきなかくりつてきはんぷく, 非同期確率近似|ひどうきかくりつきんじ" refname="非同期な確率的反復の収束定理"}
+$H\colon\R^{I}\to\R^{I}$ が最大値ノルムについて縮小率 $\gamma<1$ の縮小写像で、不動点を $x^{\ast}$ とする。各 $i\in I$ について次を仮定する。
+1. $\alpha_{t}(i)$ は $[0,1]$ に値をとる適合した確率変数で、ほとんど確実に $\sum_{t}\alpha_{t}(i)=\infty$、$\sum_{t}\alpha_{t}(i)^{2}<\infty$ である。
+2. $w_{t}(i)\in L^{2}$ は $\mathcal F_{t+1}$ 可測で、定数 $A,B$ について $E[w_{t}(i)\mid\mathcal F_{t}]=0$、$E[w_{t}(i)^{2}\mid\mathcal F_{t}]\le A+B\norm{x_{t}}^{2}$ である。
+
+$\mathcal F_{0}$ 可測な $x_{0}$ から
+$$
+x_{t+1}(i)\defeq(1-\alpha_{t}(i))x_{t}(i)+\alpha_{t}(i)\bigl((Hx_{t})(i)+w_{t}(i)\bigr)\qquad(i\in I)
+$$
+と定める。ほとんど確実に $\sup_{t}\norm{x_{t}}<\infty$ ならば、$x_{t}\to x^{\ast}$（a.s.）である。
+:::
+
+::: intuition
+成分ごとに歩幅が違い、更新されない成分（歩幅 $0$）があってもよい。どの成分も十分たくさん（歩幅の和が無限大になるだけ）更新されれば、最大値ノルムで縮む写像の不動点に、雑音があっても近づく。証明では、反復を囲む箱を、縮小率より少し大きい倍率で次々に縮めていく。
+:::
+
+\ref{opt:async-sa} の証明は二つの補題に分ける。
+
+::: lemma 途中から始めた雑音の平均 {#opt:restarted-noise keywords="restarted averages of noise W^{(s)}_t; W^{(s)}_t = W_t - Pi_{s,t} W_s with Pi_{s,t} = prod (1 - alpha_r); if W_t -> 0 then W^{(s)}_t -> 0 for all s simultaneously; Pi_{s,t} -> 0 when sum alpha = infinity" index="途中から始めた雑音の平均|とちゅうからはじめたざつおんのへいきん"}
+\see{opt:async-sa} の仮定のもとで、$i\in I$ と $s\ge0$ について $W^{(s)}_{s}(i)\defeq0$、$W^{(s)}_{t+1}(i)\defeq(1-\alpha_{t}(i))W^{(s)}_{t}(i)+\alpha_{t}(i)w_{t}(i)$（$t\ge s$）と定め、$\Pi_{s,t}(i)\defeq\prod_{r=s}^{t-1}(1-\alpha_{r}(i))$ とおく。
+1. $W^{(s)}_{t}(i)=W^{(0)}_{t}(i)-\Pi_{s,t}(i)W^{(0)}_{s}(i)$（$t\ge s$）であり、$0\le\Pi_{s,t}(i)\le\exp\bigl(-\sum_{r=s}^{t-1}\alpha_{r}(i)\bigr)$ である。
+2. ほとんど確実に、すべての $s$ と $i$ について $\lim_{t\to\infty}W^{(s)}_{t}(i)=0$ かつ $\lim_{t\to\infty}\Pi_{s,t}(i)=0$ である。
+:::
+
+::: proof
+**1.** $t=s$ では両辺 $0$ である。$t$ で成り立てば、$W^{(0)}$ も同じ漸化式を満たすので
+$$
+\begin{aligned}
+W^{(s)}_{t+1}(i)&=(1-\alpha_{t}(i))\bigl(W^{(0)}_{t}(i)-\Pi_{s,t}(i)W^{(0)}_{s}(i)\bigr)+\alpha_{t}(i)w_{t}(i)\\
+&=W^{(0)}_{t+1}(i)-\Pi_{s,t+1}(i)W^{(0)}_{s}(i)
+\end{aligned}
+$$
+となる。$0\le1-u\le e^{-u}$（$0\le u\le1$）から $\Pi$ の評価を得る。
+
+**2.** $\Pi_{s,t}(i)\to0$ は 1 と $\sum_{t}\alpha_{t}(i)=\infty$ による。1 から、$W^{(0)}_{t}(i)\to0$ を示せば十分である（$\abs{\Pi}\le1$）。$M\in\N$ について $G^{M}_{t}\defeq\mathbf 1_{\{\max_{u\le t}\norm{x_{u}}\le M\}}$ とおく。帰納法で $x_{t}$ は $\mathcal F_{t}$ 可測（$H$ はリプシッツ連続なのでボレル可測）であり、$G^{M}_{t}$ も $\mathcal F_{t}$ 可測である。$w^{M}_{t}(i)\defeq G^{M}_{t}w_{t}(i)$ は $L^{2}$ で、既知のものの取り出し（\ref{prb:conditional-properties.4}）から $E[w^{M}_{t}(i)\mid\mathcal F_{t}]=0$、$E[w^{M}_{t}(i)^{2}\mid\mathcal F_{t}]=G^{M}_{t}E[w_{t}(i)^{2}\mid\mathcal F_{t}]\le A+BM^{2}$ である。\ref{opt:noise-averaging} を $w^{M}$ に当てはめると、$w^{M}$ から作った平均 $W^{M}_{t}(i)$（$W^{M}_{0}=0$）はほとんど確実に $0$ に収束する。集合 $\{\sup_{t}\norm{x_{t}}\le M\}$ の上ではすべての $t$ で $w^{M}_{t}=w_{t}$ なので $W^{M}_{t}=W^{(0)}_{t}$ である。仮定からこれらの集合の $M\in\N$ についての和集合は確率 $1$ なので、$W^{(0)}_{t}(i)\to0$（a.s.）である。$I$ は有限なので、すべての $i$ について同時に成り立つ。
+:::
+
+::: lemma 箱による挟み込み {#opt:box-sandwich keywords="if H(0) = 0, ||x_t|| <= D for t >= s, then -Y_t + W^{(s)}_t <= x_t <= Y_t + W^{(s)}_t with Y_s = D, Y_{t+1} = (1 - alpha_t) Y_t + alpha_t gamma D; hence limsup |x_t(i)| <= gamma D" index="箱による挟み込み|はこによるはさみこみ"}
+\see{opt:async-sa} の仮定のもとで $x^{\ast}=0$ とする。\ref{opt:restarted-noise.2} の結論が成り立つ $\omega$ を固定し、自然数 $s$ と実数 $D>0$ について、すべての $t\ge s$ で $\norm{x_{t}}\le D$ であるとする。このとき、すべての $i$ で $\limsup_{t\to\infty}\abs{x_{t}(i)}\le\gamma D$ である。
+:::
+
+::: proof
+**Step 1（上下からの評価）.** 【主張：$Y_{s}(i)\defeq D$、$Y_{t+1}(i)\defeq(1-\alpha_{t}(i))Y_{t}(i)+\alpha_{t}(i)\gamma D$ とおくと、$t\ge s$ で $-Y_{t}(i)+W^{(s)}_{t}(i)\le x_{t}(i)\le Y_{t}(i)+W^{(s)}_{t}(i)$ である。】 $t=s$ では $\abs{x_{s}(i)}\le D$ と $W^{(s)}_{s}=0$ による。$t$ で成り立つとする。$H(0)=0$ と縮小性から $\abs{(Hx_{t})(i)}\le\gamma\norm{x_{t}}\le\gamma D$ である。$1-\alpha_{t}(i)\ge0$ なので
+$$
+\begin{aligned}
+x_{t+1}(i)&\le(1-\alpha_{t}(i))\bigl(Y_{t}(i)+W^{(s)}_{t}(i)\bigr)+\alpha_{t}(i)\gamma D+\alpha_{t}(i)w_{t}(i)\\
+&=Y_{t+1}(i)+W^{(s)}_{t+1}(i)
+\end{aligned}
+$$
+であり、下からの評価も同様である。
+
+**Step 2（極限）.** 【主張：$\limsup\abs{x_{t}(i)}\le\gamma D$。】 帰納法で $Y_{t}(i)-\gamma D=\Pi_{s,t}(i)(D-\gamma D)$ であり、\ref{opt:restarted-noise.2} から $Y_{t}(i)\to\gamma D$、$W^{(s)}_{t}(i)\to0$ である。Step 1 から主張を得る。
+:::
+
+::: restate {ref="opt:async-sa"}
+:::
+
+::: proof
+**Step 1（平行移動）.** 【主張：$x^{\ast}=0$ と仮定してよい。】 $\tilde H(z)\defeq H(z+x^{\ast})-x^{\ast}$、$z_{t}\defeq x_{t}-x^{\ast}$ とおくと、$\tilde H$ は縮小率 $\gamma$ の縮小写像で $\tilde H(0)=0$、$z_{t}$ は同じ形の漸化式を同じ $\alpha_{t}$、$w_{t}$ で満たす。$\norm{x_{t}}^{2}\le2\norm{z_{t}}^{2}+2\norm{x^{\ast}}^{2}$ なので雑音の条件は定数を取り替えて保たれ、$\sup\norm{z_{t}}<\infty$ も保たれる。
+
+**Step 2（箱の縮小）.** 【主張：$x^{\ast}=0$ のとき、ほとんど確実に $x_{t}\to0$ である。】 $\sup_{t}\norm{x_{t}}<\infty$ と \ref{opt:restarted-noise.2} の結論が成り立つ $\omega$ を固定する。$\gamma<\beta<1$ を固定し、$D_{0}\defeq\sup_{t}\norm{x_{t}}+1$、$D_{k}\defeq\beta^{k}D_{0}$、$s_{0}\defeq0$ とおく。$t\ge s_{k}$ で $\norm{x_{t}}\le D_{k}$ と仮定すると、\ref{opt:box-sandwich} から各 $i$ で $\limsup_{t}\abs{x_{t}(i)}\le\gamma D_{k}<D_{k+1}$ なので、$I$ が有限であることから、$t\ge s_{k+1}$ で $\norm{x_{t}}\le D_{k+1}$ となる最小の $s_{k+1}\ge s_{k}$ が存在する。帰納法で、すべての $k$ について十分先で $\norm{x_{t}}\le\beta^{k}D_{0}$ となり、$\beta<1$ から $x_{t}\to0$ である。
+
+::: hypcheck
+- **最大値ノルムでの縮小性**：\ref{opt:box-sandwich} の Step 1 で $\abs{(Hx_{t})(i)}\le\gamma\norm{x_{t}}$ に使った。各成分を他のすべての成分の最大値でおさえるので、最大値ノルムがちょうど合う。重みつきの最大値ノルム $\max_{i}\abs{x(i)}/\xi(i)$（$\xi>0$）でも、箱を $\xi$ に比例した形にすれば同じ証明が通る。
+- **$\sum_{t}\alpha_{t}(i)=\infty$**：\ref{opt:restarted-noise.2} で $\Pi_{s,t}\to0$ と雑音の平均の収束に使った。ある成分が有限回しか更新されなければ、その成分は初期値の影響を残し、一般に収束しない。
+- **$\sum_{t}\alpha_{t}(i)^{2}<\infty$**：\ref{opt:noise-averaging} を通して雑音の平均の収束に使った。雑音がない（$w=0$）なら不要で、たとえば $\alpha_{t}(i)=1$ は非同期な価値反復になる。
+- **有界性 $\sup_{t}\norm{x_{t}}<\infty$**：\ref{opt:restarted-noise.2} の打ち切りと、箱の出発点 $D_{0}$ に使った。この仮定は条件付き分散の増大の条件と縮小性から導けることが知られている（ツィツィクリスの 1994 年の論文の主要な部分。ここでは証明しない）。Q 学習ではこの仮定が直接確かめられる（\ref{opt:q-learning-convergence} の Step 1）。
+- **$\alpha_{t}(i)\le1$**：\ref{opt:box-sandwich} の Step 1 で $1-\alpha_{t}(i)\ge0$ に使った。
+:::
+:::
+
+## Q 学習の収束 {#opt:sec-ql-convergence}
+
+::: definition Q 学習 {#opt:q-learning keywords="tabular Q-learning on a sampling model: Q_{t+1}(x,a) = Q_t(x,a) + alpha_t(x,a)(r(X_t,A_t) + gamma max_b Q_t(Y_t,b) - Q_t(x,a)), with step sizes alpha_t(x,a) in [0,1], F_t-measurable and zero unless (x,a) = (X_t,A_t)" index="Q 学習|きゅーがくしゅう, 表形式の Q 学習|ひょうけいしきのきゅーがくしゅう"}
+標本の模型（\ref{opt:sampling-model}）と、$\mathcal F_{0}$ 可測な $Q_{0}\in\R^{D}$ で、ある定数 $c_{0}$ について $\norm{Q_{0}}\le c_{0}$ となるものをとる。各 $(x,a)\in D$ について、$\alpha_{t}(x,a)$ は $[0,1]$ に値をとる $\mathcal F_{t}$ 可測な確率変数で、$(x,a)\neq(X_{t},A_{t})$ なら $\alpha_{t}(x,a)=0$ とする。
+$$
+Q_{t+1}(x,a)\defeq Q_{t}(x,a)+\alpha_{t}(x,a)\Bigl(r(x,a)+\gamma\max_{b\in A(Y_{t})}Q_{t}(Y_{t},b)-Q_{t}(x,a)\Bigr)
+$$
+で定まる列 $(Q_{t})$ を **Q 学習**という。括弧の中を **TD 誤差**という。
+:::
+
+::: intuition
+いま訪れた組 $(X_{t},A_{t})$ の値だけを、「得た報酬＋次の状態での最善の値の割引」という一回分の標本に向けて、割合 $\alpha_{t}$ だけ動かす。標本の平均がちょうど $HQ_{t}$ なので、歩幅を減らしながら繰り返すと $Q^{\ast}=HQ^{\ast}$ の解に近づく。
+:::
+
+::: theorem Q 学習の概収束 {#opt:q-learning-convergence keywords="convergence of tabular Q-learning with probability one (Watkins-Dayan 1992, Tsitsiklis 1994, Jaakkola-Jordan-Singh 1994): if for every state-action pair sum_t alpha_t(x,a) = infinity and sum_t alpha_t(x,a)^2 < infinity almost surely, then Q_t -> Q* almost surely; the iterates satisfy ||Q_t|| <= max(c_0, rbar/(1-gamma))" index="Q 学習の収束|きゅーがくしゅうのしゅうそく, ワトキンス–ダヤンの定理|わときんすだやんのていり" refname="Q 学習の概収束"}
+Q 学習（\ref{opt:q-learning}）で、すべての $(x,a)\in D$ について、ほとんど確実に $\sum_{t}\alpha_{t}(x,a)=\infty$、$\sum_{t}\alpha_{t}(x,a)^{2}<\infty$ であるとする。このとき $Q_{t}\to Q^{\ast}$（a.s.）であり、すべての $t$ で $\norm{Q_{t}}\le M_{0}\defeq\max\bigl(c_{0},\frac{\bar r}{1-\gamma}\bigr)$ である（$c_{0}$ は \ref{opt:q-learning} の定数）。
+:::
+
+::: intuition
+どの状態と行動の組も無限回試され、その組の歩幅が「合計は無限、二乗の合計は有限」の割合で減っていけば、Q 学習の表はほとんど確実に最適な行動価値関数に収束する。行動の選び方（探索の仕方）は、すべての組を無限回試す限り何でもよい。
+:::
+
+::: proof
+**Step 1（有界性）.** 【主張：$\norm{Q_{t}}\le M_{0}$（a.s.）である。】 帰納法による。$\norm{Q_{t}}\le M_{0}$ なら、更新される成分について $\abs{r+\gamma\max_{b}Q_{t}(Y_{t},b)}\le\bar r+\gamma M_{0}\le M_{0}$（$\bar r\le(1-\gamma)M_{0}$ による）なので、$\abs{Q_{t+1}(x,a)}\le(1-\alpha_{t})M_{0}+\alpha_{t}M_{0}=M_{0}$ である。更新されない成分は変わらない。
+
+**Step 2（非同期な反復の形）.** 【主張：$w_{t}(x,a)\defeq\mathbf 1_{\{(x,a)=(X_{t},A_{t})\}}\bigl(r(x,a)+\gamma\max_{b}Q_{t}(Y_{t},b)-(HQ_{t})(x,a)\bigr)$ とおくと、$Q_{t+1}(x,a)=(1-\alpha_{t}(x,a))Q_{t}(x,a)+\alpha_{t}(x,a)\bigl((HQ_{t})(x,a)+w_{t}(x,a)\bigr)$ が $I\defeq D$ のすべての成分で成り立つ。】 $(x,a)=(X_{t},A_{t})$ なら右辺は定義の式そのものである。そうでなければ $\alpha_{t}(x,a)=0$ なので両辺とも $Q_{t}(x,a)$ である。
+
+**Step 3（雑音の条件）.** 【主張：$w_{t}(x,a)$ は $\mathcal F_{t+1}$ 可測で、$\abs{w_{t}(x,a)}\le2M_{0}$、$E[w_{t}(x,a)\mid\mathcal F_{t}]=0$ である。】 帰納法で $Q_{t}$ は $\mathcal F_{t}$ 可測（$Q_{t+1}$ は $Q_{t}$、$\alpha_{t}$、$X_{t}$、$A_{t}$、$Y_{t}$ の可測関数）なので、$w_{t}$ は $\mathcal F_{t+1}$ 可測である。Step 1 から $\abs{r+\gamma\max Q_{t}(Y_{t},\cdot)}\le M_{0}$、$\abs{HQ_{t}}\le M_{0}$ である。\ref{opt:one-step-conditional} と既知のものの取り出しから
+$$
+E[w_{t}(x,a)\mid\mathcal F_{t}]=\mathbf 1_{\{(x,a)=(X_{t},A_{t})\}}\bigl((HQ_{t})(X_{t},A_{t})-(HQ_{t})(x,a)\bigr)=0
+$$
+である。
+
+**Step 4（定理の適用）.** 【主張：$Q_{t}\to Q^{\ast}$。】 \ref{opt:q-bellman-equation.1} から $H$ は最大値ノルムで縮小率 $\gamma$ の縮小写像で、不動点は $Q^{\ast}$ である。Step 3 から $E[w_{t}(x,a)^{2}\mid\mathcal F_{t}]\le4M_{0}^{2}$ で、Step 1 から反復は有界なので、\ref{opt:async-sa} から主張を得る。
+
+::: hypcheck
+- **歩幅の条件（すべての組）**：Step 4 で \ref{opt:async-sa.1} に使った。和が無限大になるには、その組が無限回訪れられることが必要である。ある組を有限回しか訪れなければ、その組の $Q_{t}$ は真の値に近づかず、その組が最適な行動に関わるなら貪欲な方策も最適にならない。
+- **報酬の有界性と $\alpha\le1$**：Step 1 の有界性に使った。
+- **標本の模型の条件付き分布**：Step 3 で雑音の平均が $0$ になることに使った。遷移が $p$ と違う分布から出てくる（たとえば、次の状態を選び直す）と、極限は別の作用素の不動点になる。
+- **表形式（$D$ が有限）**：\ref{opt:async-sa} の有限な添字集合に使った。関数近似の場合は一般に収束しない（\see{opt:page-rl-divergence}）。
+- **行動の選び方**：$A_{t}$ が $\mathcal F_{t}$ 可測でありさえすれば、どの方策で選んでもよい（方策オフ型の学習）。これを使わなかった。
+:::
+:::
+
+::: supplement
+**出典と歴史.** Q 学習の収束の最初の証明はワトキンスの博士論文で概略が与えられ、C. J. C. H. Watkins, P. Dayan, Q-learning, Machine Learning 8 (1992) 279–292 が「行動再生過程」と呼ばれる構成による証明を与えた。確率近似の理論による証明は、J. N. Tsitsiklis, Asynchronous stochastic approximation and Q-learning, Machine Learning 16 (1994) 185–202 と、T. Jaakkola, M. I. Jordan, S. P. Singh, On the convergence of stochastic iterative dynamic programming algorithms, Neural Computation 6 (1994)、1185 頁から（巻と開始頁は 2026-12-31 に DOI の記載で確認。終了頁は確認していない）による。上の \ref{opt:async-sa} は有界性を仮定した形のツィツィクリスの定理で、証明は箱を縮める議論の標準的な形に従った（書誌はすべて 2026-12-31 に検索で確認。ツィツィクリスの論文には著者による正誤表があり、補題の一つの証明の修正が公開されている）。
+:::
+
+## 歩幅と探索 {#opt:sec-ql-steps}
+
+::: proposition 訪問回数の逆数の歩幅 {#opt:visit-count-steps keywords="step sizes alpha_t(x,a) = 1/(number of visits to (x,a) up to time t) on visits: sum of squares is finite always, sum is infinite iff (x,a) is visited infinitely often; under a generative model with i.i.d. uniform pairs every pair is visited infinitely often almost surely" index="訪問回数|ほうもんかいすう"}
+$n_{t}(x,a)\defeq\#\{s\le t:(X_{s},A_{s})=(x,a)\}$ とし、$\alpha_{t}(x,a)\defeq\mathbf 1_{\{(x,a)=(X_{t},A_{t})\}}/n_{t}(x,a)$ とおく。
+1. $\alpha_{t}(x,a)$ は \ref{opt:q-learning} の条件を満たし、$\sum_{t}\alpha_{t}(x,a)^{2}\le\sum_{k\ge1}k^{-2}<\infty$ である。$\sum_{t}\alpha_{t}(x,a)=\infty$ であることと、$(x,a)$ が無限回訪れられることは同値である。
+2. \ref{opt:sampling-examples.1} の生成モデルでは、ほとんど確実にすべての組が無限回訪れられる。したがって Q 学習はほとんど確実に $Q^{\ast}$ に収束する。
+:::
+
+::: proof
+**1.** $(X_{s},A_{s})$ は $\mathcal F_{s}\subset\mathcal F_{t}$ 可測なので $\alpha_{t}$ は $\mathcal F_{t}$ 可測で、値は $[0,1]$ にある。$(x,a)$ の $k$ 回目の訪問の時刻で $\alpha=\frac1k$、それ以外で $0$ なので、$\sum_{t}\alpha_{t}(x,a)$ は訪問回数を $K\le\infty$ として $\sum_{k\le K}\frac1k$ に等しく、$K=\infty$ のときに限り発散する。二乗の和は $\sum_{k\le K}k^{-2}$ である。
+
+**2.** $(X_{t},A_{t})=\phi(U_{2t})$ は独立な確率変数の関数なので独立であり（\ref{prb:independence-criteria.2} と同じく \ref{prb:pi-system-independence.2} から）、事象 $\{(X_{t},A_{t})=(x,a)\}$ は独立で確率 $\frac1{\abs D}$ をもつ。\ref{prb:borel-cantelli.2} から、ほとんど確実に無限回起こる。$D$ は有限なので、すべての組について同時に成り立つ。最後の主張は 1 と \ref{opt:q-learning-convergence} による。
+:::
+
+::: example 二つの状態の問題での数値実験 {#opt:ql-experiment keywords="numerical experiment: Q-learning on the two-state example with gamma = 0.9, generative uniform sampling, step size 1/n; max-norm error about 0.1 after 10^3 steps, 0.02 after 10^4, 0.01 after 10^5, 0.002-0.003 after 10^6"}
+\ref{opt:rq-two-state} の決定過程（$\gamma=0.9$）で、$D$ 上の一様な生成モデルと \ref{opt:visit-count-steps} の歩幅を使い、$Q_{0}=0$ から Q 学習を走らせた（python で乱数の種を三通りに変えて計算）。$\norm{Q_{t}-Q^{\ast}}$ は、$t=10^{3}$ で $0.10$〜$0.16$、$t=10^{4}$ で約 $0.02$、$t=10^{5}$ で約 $0.01$、$t=10^{6}$ で $0.002$〜$0.003$ であった。歩幅を $n_{t}^{-0.6}$ に替えると、同じ種で $t=10^{6}$ の誤差は約 $0.024$ であった。誤差はおおよそ $t^{-1/2}$ の速さで減っており、これは標本平均の揺らぎの大きさと同じ程度である。
+:::
+
+## 問題 {#opt:sec-ql-problems}
+
+::: problem {#opt:prob-ql-deterministic}
+遷移が確定的（各 $(x,a)$ について $p(\cdot\mid x,a)$ が一点に集中する）とき、Q 学習で $\alpha_{t}(x,a)=\mathbf 1_{\{(x,a)=(X_{t},A_{t})\}}$（歩幅 $1$）としても、すべての組が無限回訪れられれば $Q_{t}\to Q^{\ast}$ となることを示せ。
+:::
+
+::: solution
+遷移が確定的なら $Y_{t}$ は $(X_{t},A_{t})$ で決まり（$p(Y_{t}\mid X_{t},A_{t})=1$ となる点にほとんど確実に等しい）、更新は $Q_{t+1}(X_{t},A_{t})=(HQ_{t})(X_{t},A_{t})$ で、雑音は $w_{t}=0$ である。\ref{opt:async-sa} の証明で $\sum\alpha^{2}<\infty$ を使ったのは雑音の平均の収束だけで、$w=0$ なら $W^{(s)}=0$ である。$\Pi_{s,t}(x,a)$ は、$s$ 以後に $(x,a)$ を一度でも訪れれば $0$ になるので、無限回の訪問から $\Pi_{s,t}\to0$ である。有界性は \ref{opt:q-learning-convergence} の Step 1 と同じである。したがって \ref{opt:box-sandwich} と定理の Step 2 がそのまま通り、$Q_{t}\to Q^{\ast}$ である。
+:::
+
+::: problem {#opt:prob-ql-slow}
+状態と行動が一つずつで、$r=1$、遷移は自分自身へ確率 $1$、$0<1-\gamma\le\frac12$ とする。$\alpha_{t}=\frac1{t+1}$ で Q 学習を $Q_{0}=0$ から走らせると、$e_{t}\defeq Q^{\ast}-Q_{t}$ について $e_{t}\ge\frac{1}{1-\gamma}\exp\bigl(-(1-\gamma)(1+\log t)-\frac{\pi^{2}}{24}\bigr)$（$t\ge1$）となることを示せ。$\gamma$ が $1$ に近いと収束が遅いことを説明せよ。
+:::
+
+::: solution
+$Q^{\ast}=\frac{1}{1-\gamma}$ で、$Q_{t+1}=Q_{t}+\frac{1}{t+1}(1+\gamma Q_{t}-Q_{t})$ から $e_{t+1}=\bigl(1-\frac{1-\gamma}{t+1}\bigr)e_{t}$ である。よって $e_{t}=\frac1{1-\gamma}\prod_{j=1}^{t}\bigl(1-\frac{1-\gamma}{j}\bigr)$ である。$0\le u\le\frac12$ で $\log(1-u)\ge-u-u^{2}$ が成り立つ（$h(u)\defeq\log(1-u)+u+u^{2}$ は $h(0)=0$、$h'(u)=\frac{u(1-2u)}{1-u}\ge0$）。$u=\frac{1-\gamma}{j}\le\frac12$ に使うと
+$$
+\begin{aligned}
+\log\prod_{j=1}^{t}\Bigl(1-\frac{1-\gamma}{j}\Bigr)&\ge-(1-\gamma)\sum_{j=1}^{t}\frac1j-(1-\gamma)^{2}\sum_{j\ge1}\frac1{j^{2}}\\
+&\ge-(1-\gamma)(1+\log t)-\frac14\cdot\frac{\pi^{2}}{6}
+\end{aligned}
+$$
+となり（$\sum_{j\le t}\frac1j\le1+\log t$）、主張を得る。誤差は $t^{-(1-\gamma)}$ 程度でしか減らないので、$\gamma=0.99$ なら誤差を $\frac1{10}$ にするのに $t$ を $10^{100}$ 倍にする必要がある。歩幅 $\frac1{t+1}$ は、割引で遠い将来の値を足し込む速さに比べて小さすぎるのである。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{opt:q-learning-convergence} は行動の選び方について何も仮定しない。探索の方策は、すべての組を無限回試すことを保証するためだけに必要で、学習の目標（$Q^{\ast}$）は探索の方策によらない（方策オフ型）。報酬が確率的でも、有界で条件付き平均が $r(X_{t},A_{t})$ なら同じ証明が通る。
+
+**変形と一般化.** 行動を学習中の $Q_{t}$ に従って選び、その行動の値で更新する SARSA も、探索を次第に減らす条件のもとで、同じ型の確率近似の議論で収束を示せることが知られている（ここでは証明せず、文献も確認していない）。収束の速さについては、\ref{opt:prob-ql-slow} のように歩幅 $\frac1n$ では $\gamma$ が $1$ に近いと極端に遅くなることが知られ、歩幅 $n^{-\kappa}$（$\frac12<\kappa<1$）や、反復の平均をとる方法が使われる。最大値をとる操作が推定値の上振れを拾う「過大評価」の問題に対しては、二つの表を使う二重 Q 学習がある。
+
+**高い視点から.** 価値反復が地図全体を一斉に塗り直すのに対し、Q 学習は旅人が通った一本道の一区画だけを、その日の経験に合わせて少しだけ塗り直す。どの区画も何度も通り、塗り直す量を適切に減らしていけば、塗り直しの順序がでたらめでも地図は正しくなる。最大値ノルムで縮むことは、「どの区画の誤りも、隣の区画の最大の誤りの $\gamma$ 倍に縮む」ことで、その縮みが局所的な塗り直しでも失われないことが、非同期な反復の定理の中身である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

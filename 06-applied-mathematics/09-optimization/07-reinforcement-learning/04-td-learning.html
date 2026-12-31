@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TD 学習と線形関数近似 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/07-reinforcement-learning/04-td-learning.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# TD 学習と線形関数近似 {#opt:page-td-learning keywords="policy evaluation, temporal-difference learning TD(0), Sutton 1988, tabular TD(0) converges almost surely to V^pi, stationary distribution weighted norm, P_pi is a nonexpansion in the D-norm, projected Bellman equation, Pi T_pi is a gamma-contraction, TD fixed point A theta = b with A positive definite, error bound 1/sqrt(1 - gamma^2), linear TD(0) with i.i.d. samples from the stationary distribution converges almost surely, Tsitsiklis-Van Roy 1997 theorem for a single trajectory, TD(lambda)"}
+
+方策を一つ固定して、その価値関数 $V^{\pi}$（\ref{opt:action-value-function}）を標本から推定する問題を**方策の評価**という。サットンの **TD 学習**（R. S. Sutton, Learning to predict by the methods of temporal differences, Machine Learning 3 (1988) 9–44。書誌は 2026-12-31 に検索で確認）は、次の状態での推定値を目標にして現在の推定値を直す。表形式では、これは方策のベルマン作用素 $T_{\pi}$ の非同期な確率的反復で、\ref{opt:async-sa} から概収束が従う。状態が多いときは、価値関数を特徴量の線形結合 $\Phi\theta$ で近似する。このときは最大値ノルムの縮小性が失われるが、**定常分布で重みをつけたノルム**では、射影したベルマン作用素が縮小写像になる。このページでは (1) 表形式の TD(0) の概収束、(2) 定常分布のノルムでの縮小性と射影ベルマン方程式、(3) その解の近似誤差の評価、(4) 定常分布から独立に標本をとる場合の線形 TD(0) の概収束を証明し、(5) 一本の軌道に沿う場合のツィツィクリス–ヴァン・ロイの定理を紹介する。
+
+## 記法と定義の確認 {#opt:sec-td-notation}
+
+::: notation
+- 決定過程の記号は \ref{opt:page-rl-q-functions} のとおりとし、確率的な定常方策 $\pi$ を固定する。$P\defeq P_{\pi}$、$r_{\pi}$、$T_{\pi}v=r_{\pi}+\gamma Pv$、$V^{\pi}$ は \ref{opt:value-equation} のとおりである。
+- $\R^{X}$ の元を列ベクトルとみなす。確率ベクトル $d$（$d(x)\ge0$、$\sum_{x}d(x)=1$）が $dP=d$、すなわち $\sum_{x}d(x)P(x,y)=d(y)$ を満たすとき**定常分布**という（\ref{prb:stationary-distribution} と同じ。既約な連鎖での存在と一意性は \see{prb:stationary-existence}）。
+- $\R^{d}$ のユークリッドノルムを $\abs{\cdot}$、行列の作用素ノルムを $\norm{\cdot}_{\mathrm{op}}$ と書く。
+- **選択公理**：使わない（$\ZF$）。
+:::
+
+## 表形式の TD(0) {#opt:sec-td-tabular}
+
+::: definition 方策の評価の標本の模型と TD(0) {#opt:td0 keywords="sampling model for evaluating a policy pi: F_t-measurable states X_t, F_{t+1}-measurable actions A_t and next states Y_t with P(A_t = a, Y_t = y | F_t) = pi(a|X_t) p(y|X_t,a), reward R_t = r(X_t,A_t); tabular TD(0): V_{t+1}(x) = V_t(x) + alpha_t(x)(R_t + gamma V_t(Y_t) - V_t(x)), alpha_t(x) = 0 unless x = X_t" index="TD 学習|てぃーでぃーがくしゅう, TD(0)|てぃーでぃーぜろ, 時間差分学習|じかんさぶんがくしゅう, 方策の評価|ほうさくのひょうか"}
+1. フィルトレーション $(\mathcal F_{t})$ と、$\mathcal F_{t}$ 可測な $X$ 値の $X_{t}$、$\mathcal F_{t+1}$ 可測な $A_{t}$、$Y_{t}$ で、$a\in A(X_{t})$ と $y\in X$ について $P(A_{t}=a,\ Y_{t}=y\mid\mathcal F_{t})=\pi(a\mid X_{t})p(y\mid X_{t},a)$（a.s.）を満たすものを、**方策 $\pi$ の評価の標本の模型**という。$R_{t}\defeq r(X_{t},A_{t})$ とおく。
+2. 各 $x\in X$ について $\alpha_{t}(x)$ は $[0,1]$ に値をとる $\mathcal F_{t}$ 可測な確率変数で、$x\neq X_{t}$ なら $0$ とする。$\mathcal F_{0}$ 可測で $\norm{V_{0}}\le c_{0}$（$c_{0}$ は定数）となる $V_{0}\in\R^{X}$ から
+$$
+V_{t+1}(x)\defeq V_{t}(x)+\alpha_{t}(x)\bigl(R_{t}+\gamma V_{t}(Y_{t})-V_{t}(x)\bigr)
+$$
+と定める列を **TD(0)** という。括弧の中も、Q 学習（\ref{opt:q-learning}）と同じく TD 誤差という。
+:::
+
+::: intuition
+いまの状態の推定値を、「得た報酬＋次の状態の推定値の割引」という一歩先を見た目標に向けて少し動かす。最後まで報酬を足し合わせるのを待たずに、推定値どうしの差（時間差分）から学ぶので、一回ごとに更新できる。
+:::
+
+::: theorem 表形式の TD(0) の概収束 {#opt:td0-convergence keywords="tabular TD(0) converges almost surely to V^pi when sum_t alpha_t(x) = infinity and sum_t alpha_t(x)^2 < infinity a.s. for every state; proof via asynchronous stochastic approximation with H = T_pi" index="TD(0) の収束|てぃーでぃーぜろのしゅうそく" refname="表形式の TD(0) の概収束"}
+TD(0)（\ref{opt:td0}）で、すべての $x\in X$ について、ほとんど確実に $\sum_{t}\alpha_{t}(x)=\infty$、$\sum_{t}\alpha_{t}(x)^{2}<\infty$ であるとする。このとき $V_{t}\to V^{\pi}$（a.s.）である。
+:::
+
+::: intuition
+どの状態も無限回訪れ、その状態の歩幅が適切に減っていけば、TD(0) の推定値はほとんど確実に方策の真の価値関数に収束する。
+:::
+
+::: proof
+**Step 1（有界性）.** 【主張：$M_{0}\defeq\max(c_{0},\frac{\bar r}{1-\gamma})$ について $\norm{V_{t}}\le M_{0}$ である。】 \ref{opt:q-learning-convergence} の Step 1 と同じく、$\abs{R_{t}+\gamma V_{t}(Y_{t})}\le\bar r+\gamma M_{0}\le M_{0}$ から帰納法で従う。
+
+**Step 2（一歩先の条件付き期待値）.** 【主張：$\mathcal F_{t}$ 可測で有界な $f(y)$（$y\in X$）について $E[R_{t}+\gamma f(Y_{t})\mid\mathcal F_{t}]=r_{\pi}(X_{t})+\gamma\sum_{y}P(X_{t},y)f(y)$ である。】 $R_{t}+\gamma f(Y_{t})=\sum_{a,y}\mathbf 1_{\{A_{t}=a,Y_{t}=y\}}\bigl(r(X_{t},a)+\gamma f(y)\bigr)$（$a$ は $\bigcup_{x}A(x)$ を動き、$a\notin A(X_{t})$ の項は $0$）と書き、各項に既知のものの取り出し（\ref{prb:conditional-properties.4}）と模型の条件を使うと、右辺は $\sum_{a}\pi(a\mid X_{t})\bigl(r(X_{t},a)+\gamma\sum_{y}p(y\mid X_{t},a)f(y)\bigr)$ となり、$r_{\pi}$ と $P_{\pi}$ の定義（\ref{opt:randomized-stationary-policy.2}）から主張の形になる。
+
+**Step 3（定理の適用）.** 【主張：$V_{t}\to V^{\pi}$。】 $w_{t}(x)\defeq\mathbf 1_{\{x=X_{t}\}}\bigl(R_{t}+\gamma V_{t}(Y_{t})-(T_{\pi}V_{t})(x)\bigr)$ とおくと、\ref{opt:q-learning-convergence} の Step 2 と同じく、$V_{t+1}(x)=(1-\alpha_{t}(x))V_{t}(x)+\alpha_{t}(x)\bigl((T_{\pi}V_{t})(x)+w_{t}(x)\bigr)$ がすべての $x$ で成り立つ。$\abs{w_{t}}\le2M_{0}$ で、Step 2 から $E[w_{t}(x)\mid\mathcal F_{t}]=0$ である。\ref{opt:value-equation.1} から $T_{\pi}$ は最大値ノルムで縮小率 $\gamma$ の縮小写像で不動点は $V^{\pi}$ なので、\ref{opt:async-sa} から主張を得る。
+
+::: hypcheck
+- **歩幅の条件（すべての状態）**：Step 3 で \ref{opt:async-sa.1} に使った。
+- **行動が $\pi$ に従うこと**：Step 2 に使った。別の方策 $b$ で行動を選ぶと、TD(0) は $b$ の価値関数に収束する。$\pi$ を評価するには重み $\pi(A_{t}\mid X_{t})/b(A_{t}\mid X_{t})$ を掛ける必要があり（重点抽出）、関数近似と組み合わせると発散しうる（\see{opt:page-rl-divergence}）。
+- **報酬の有界性**：Step 1 に使った。
+:::
+:::
+
+## 定常分布のノルムと射影ベルマン方程式 {#opt:sec-td-projected}
+
+以下この節では、$\pi$ の定常分布 $d$ で、すべての $x$ で $d(x)>0$ となるものを固定し、$\R^{X}$ に内積 $\langle u,v\rangle_{d}\defeq\sum_{x}d(x)u(x)v(x)$ とノルム $\norm v_{d}\defeq\langle v,v\rangle_{d}^{1/2}$ を入れる。特徴量の行列 $\Phi\in\R^{X\times k}$（第 $x$ 行を $\phi(x)^{\top}$ と書く）は列が一次独立であるとし、$\mathcal S\defeq\{\Phi\theta:\theta\in\R^{k}\}$ とおく。
+
+::: lemma 定常分布のノルムでの非拡大性 {#opt:stationary-nonexpansive keywords="for a stationary distribution d of P, ||P v||_d <= ||v||_d; hence T_pi is a gamma-contraction in the d-weighted norm" index="定常分布のノルム|ていじょうぶんぷののるむ"}
+すべての $v\in\R^{X}$ について $\norm{Pv}_{d}\le\norm v_{d}$ であり、$\norm{T_{\pi}u-T_{\pi}v}_{d}\le\gamma\norm{u-v}_{d}$ である。
+:::
+
+::: proof
+$P(x,\cdot)$ は確率ベクトルなので、コーシー–シュワルツの不等式（重み $P(x,y)$ について）から $\bigl(\sum_{y}P(x,y)v(y)\bigr)^{2}\le\sum_{y}P(x,y)v(y)^{2}$ である。$d$ を掛けて足し、定常性を使うと
+$$
+\norm{Pv}_{d}^{2}\le\sum_{x}d(x)\sum_{y}P(x,y)v(y)^{2}=\sum_{y}d(y)v(y)^{2}=\norm v_{d}^{2}
+$$
+となる。後半は $T_{\pi}u-T_{\pi}v=\gamma P(u-v)$ による。
+:::
+
+::: theorem 射影ベルマン方程式 {#opt:projected-bellman keywords="projected Bellman equation Phi theta = Pi T_pi Phi theta with the d-orthogonal projection Pi = Phi (Phi^T D Phi)^{-1} Phi^T D; Pi T_pi is a gamma-contraction in the d-norm, unique solution Phi theta*; equivalent to A theta = b with A = Phi^T D (I - gamma P) Phi, b = Phi^T D r_pi; theta^T A theta >= (1 - gamma) ||Phi theta||_d^2; error bound ||Phi theta* - V^pi||_d <= ||Pi V^pi - V^pi||_d / sqrt(1 - gamma^2)" index="射影ベルマン方程式|しゃえいべるまんほうていしき, TD の不動点|てぃーでぃーのふどうてん" refname="射影ベルマン方程式"}
+$D\defeq\operatorname{diag}(d)$、$\Pi\defeq\Phi(\Phi^{\top}D\Phi)^{-1}\Phi^{\top}D$ とし、
+$$
+A\defeq\Phi^{\top}D(I-\gamma P)\Phi,\qquad b\defeq\Phi^{\top}Dr_{\pi}
+$$
+とおく。
+1. $\Phi^{\top}D\Phi$ は可逆で、$\Pi$ は $\langle\cdot,\cdot\rangle_{d}$ についての $\mathcal S$ への直交射影である。
+2. $\Pi T_{\pi}$ は $(\R^{X},\norm\cdot_{d})$ の縮小率 $\gamma$ の縮小写像で、その不動点はただ一つ、$\mathcal S$ の元 $\Phi\theta^{\ast}$ である（**射影ベルマン方程式** $\Phi\theta=\Pi T_{\pi}\Phi\theta$ の解）。
+3. $\theta\in\R^{k}$ について、$\Phi\theta=\Pi T_{\pi}\Phi\theta$ と $A\theta=b$ は同値である。すべての $\theta$ で $\theta^{\top}A\theta\ge(1-\gamma)\norm{\Phi\theta}_{d}^{2}$ であり、$A$ は可逆である。
+4. $\norm{\Phi\theta^{\ast}-V^{\pi}}_{d}\le\frac{1}{\sqrt{1-\gamma^{2}}}\norm{\Pi V^{\pi}-V^{\pi}}_{d}$ である。
+:::
+
+::: intuition
+価値関数を特徴量の線形結合の範囲で近似するとき、「ベルマン作用素を当ててから、重みつきの最小二乗で範囲に戻す」操作は、定常分布で重みをつける限り縮小写像になる。その不動点（TD の不動点）は、真の価値関数の最良近似から、割引因子だけで決まる定数倍しか離れない。
+:::
+
+::: proof
+**Step 1（射影）.** 【主張：1 が成り立つ。】 $\theta^{\top}\Phi^{\top}D\Phi\theta=\norm{\Phi\theta}_{d}^{2}$ は、$d>0$ と列の一次独立性から $\theta\neq0$ で正なので、$\Phi^{\top}D\Phi$ は正定値で可逆である。$\Pi v\in\mathcal S$ であり、すべての $\eta$ で $\langle\Phi\eta,v-\Pi v\rangle_{d}=\eta^{\top}(\Phi^{\top}Dv-\Phi^{\top}D\Phi(\Phi^{\top}D\Phi)^{-1}\Phi^{\top}Dv)=0$ なので、$\Pi$ は直交射影である。特にピタゴラスの定理から $\norm{\Pi v}_{d}\le\norm v_{d}$ である。
+
+**Step 2（縮小性）.** 【主張：2 が成り立つ。】 Step 1 と \ref{opt:stationary-nonexpansive} から $\norm{\Pi T_{\pi}u-\Pi T_{\pi}v}_{d}\le\norm{T_{\pi}u-T_{\pi}v}_{d}\le\gamma\norm{u-v}_{d}$ である。$\R^{X}$ は有限次元で完備なので、\ref{top:banach-fixed-point} から不動点はただ一つで、それは $\Pi$ の像 $\mathcal S$ に属する。
+
+**Step 3（連立一次方程式）.** 【主張：3 が成り立つ。】 Step 1 から、$\Phi\theta=\Pi u$ であることと、$\Phi^{\top}D(u-\Phi\theta)=0$ であることは同値である（$\Phi^{\top}D$ を掛けると前者から後者、$(\Phi^{\top}D\Phi)^{-1}$ を掛けると後者から $\theta=(\Phi^{\top}D\Phi)^{-1}\Phi^{\top}Du$ で前者が出る）。$u=T_{\pi}\Phi\theta=r_{\pi}+\gamma P\Phi\theta$ とすると、後者は $b-A\theta=0$ である。また、コーシー–シュワルツの不等式と \ref{opt:stationary-nonexpansive} から
+$$
+\begin{aligned}
+\theta^{\top}A\theta&=\norm{\Phi\theta}_{d}^{2}-\gamma\langle\Phi\theta,P\Phi\theta\rangle_{d}\\
+&\ge\norm{\Phi\theta}_{d}^{2}-\gamma\norm{\Phi\theta}_{d}\norm{P\Phi\theta}_{d}\\
+&\ge(1-\gamma)\norm{\Phi\theta}_{d}^{2}
+\end{aligned}
+$$
+であり、右辺は $\theta\neq0$ で正なので、$A\theta=0$ なら $\theta=0$ であり $A$ は可逆である。
+
+**Step 4（誤差の評価）.** 【主張：4 が成り立つ。】 $V\defeq V^{\pi}$ とおく。$V-\Pi V$ は $\mathcal S$ に直交し、$\Pi V-\Phi\theta^{\ast}\in\mathcal S$ なので、ピタゴラスの定理から $\norm{V-\Phi\theta^{\ast}}_{d}^{2}=\norm{V-\Pi V}_{d}^{2}+\norm{\Pi V-\Phi\theta^{\ast}}_{d}^{2}$ である。$V=T_{\pi}V$、$\Phi\theta^{\ast}=\Pi T_{\pi}\Phi\theta^{\ast}$ と Step 2 から $\norm{\Pi V-\Phi\theta^{\ast}}_{d}=\norm{\Pi T_{\pi}V-\Pi T_{\pi}\Phi\theta^{\ast}}_{d}\le\gamma\norm{V-\Phi\theta^{\ast}}_{d}$ である。代入して移項すると $(1-\gamma^{2})\norm{V-\Phi\theta^{\ast}}_{d}^{2}\le\norm{V-\Pi V}_{d}^{2}$ である。
+
+::: hypcheck
+- **$d$ が定常分布であること**：\ref{opt:stationary-nonexpansive} を通して、Step 2 の縮小性と Step 3 の正定値性に使った。定常でない重みでは $\Pi T_{\pi}$ が拡大写像になりうる（\ref{opt:prob-td-nonstationary} と \see{opt:page-rl-divergence}）。
+- **$d>0$ と列の一次独立性**：Step 1 で $\Phi^{\top}D\Phi$ の可逆性に使った。
+- **$\gamma<1$**：Step 2 と Step 4 に使った。
+:::
+:::
+
+## 線形 TD(0) の収束 {#opt:sec-td-linear}
+
+::: theorem 独立な標本による線形 TD(0) の概収束 {#opt:linear-td-iid keywords="linear TD(0) theta_{t+1} = theta_t + alpha_t (R_t + gamma phi(Y_t)^T theta_t - phi(X_t)^T theta_t) phi(X_t) with (X_t, A_t, Y_t) i.i.d., X_t ~ d stationary, independent of the past; deterministic step sizes with sum alpha = infinity, sum alpha^2 < infinity; then theta_t -> theta* (the TD fixed point A theta* = b) almost surely; proof by a Euclidean contraction F(theta) = theta + c(b - A theta)" index="線形 TD(0)|せんけいてぃーでぃーぜろ" refname="線形 TD(0) の概収束（独立な標本）"}
+$(X_{t},A_{t},Y_{t})_{t\ge0}$ を独立で同じ分布に従う確率変数の列で、$P(X_{t}=x,A_{t}=a,Y_{t}=y)=d(x)\pi(a\mid x)p(y\mid x,a)$ を満たすものとし、$\mathcal F_{t}\defeq\sigma\bigl((X_{s},A_{s},Y_{s})_{s<t}\bigr)$、$R_{t}\defeq r(X_{t},A_{t})$ とする。正の数の列 $(\alpha_{t})$ は歩幅の条件を満たすとする。定数 $\theta_{0}\in\R^{k}$ から
+$$
+\theta_{t+1}\defeq\theta_{t}+\alpha_{t}\bigl(R_{t}+\gamma\phi(Y_{t})^{\top}\theta_{t}-\phi(X_{t})^{\top}\theta_{t}\bigr)\phi(X_{t})
+$$
+と定めると、$\theta_{t}\to\theta^{\ast}$（a.s.）である。ここで $\theta^{\ast}$ は \ref{opt:projected-bellman} の $A\theta^{\ast}=b$ の解である。
+:::
+
+::: intuition
+定常分布から状態を選んでは一歩だけ動かし、そのたびに TD 誤差の方向に係数を直す。平均すると係数は $b-A\theta$ の方向に動き、$A$ が正定値なので、この平均の動きは TD の不動点に向かう縮小になる。
+:::
+
+::: proof
+**Step 1（平均の動きと雑音）.** 【主張：$g(\theta;x,a,y)\defeq\bigl(r(x,a)+\gamma\phi(y)^{\top}\theta-\phi(x)^{\top}\theta\bigr)\phi(x)$ について、$E[g(\theta_{t};X_{t},A_{t},Y_{t})\mid\mathcal F_{t}]=b-A\theta_{t}$ である。】 帰納法で $\theta_{t}$ は $\mathcal F_{t}$ 可測で、$\abs{\theta_{t}}\in L^{2}$（$g$ は $\theta$ について一次で係数は有界）である。$Z_{t}\defeq(X_{t},A_{t},Y_{t})$ は有限集合に値をとり $\mathcal F_{t}$ と独立である（\ref{prb:pi-system-independence.2}）。$g(\theta_{t};Z_{t})=\sum_{z}\mathbf 1_{\{Z_{t}=z\}}g(\theta_{t};z)$ と書き、各項に既知のものの取り出しと独立性（\ref{prb:conditional-properties.4}・\ref{prb:conditional-properties.6}）を使うと、条件付き期待値は $\sum_{z}P(Z_{t}=z)g(\theta_{t};z)$ である。これを計算すると
+$$
+\begin{aligned}
+&\sum_{x}d(x)\phi(x)\Bigl(r_{\pi}(x)+\gamma\sum_{y}P(x,y)\phi(y)^{\top}\theta_{t}-\phi(x)^{\top}\theta_{t}\Bigr)\\
+&\qquad=\Phi^{\top}D\bigl(r_{\pi}+\gamma P\Phi\theta_{t}-\Phi\theta_{t}\bigr)
+\end{aligned}
+$$
+となり、これは $b-A\theta_{t}$ に等しい。
+
+**Step 2（縮小写像）.** 【主張：$\kappa\defeq\min_{\abs v=1}v^{\top}Av$、$c\defeq\kappa/\norm A_{\mathrm{op}}^{2}$、$F(\theta)\defeq\theta+c(b-A\theta)$ とおくと、$F$ はユークリッドノルムで縮小率 $\rho\defeq(1-\kappa^{2}/\norm A_{\mathrm{op}}^{2})^{1/2}<1$ の縮小写像で、不動点は $\theta^{\ast}$ である。】 単位球面はコンパクトで $v\mapsto v^{\top}Av$ は連続なので最小値が達成され、\ref{opt:projected-bellman.3} から $\kappa>0$ である。$v^{\top}Av\le\norm A_{\mathrm{op}}\abs v^{2}$ から $\kappa\le\norm A_{\mathrm{op}}$ である。$F(\theta)-F(\eta)=(I-cA)(\theta-\eta)$ で、$v\defeq\theta-\eta$ について
+$$
+\begin{aligned}
+\abs{(I-cA)v}^{2}&=\abs v^{2}-2cv^{\top}Av+c^{2}\abs{Av}^{2}\\
+&\le\Bigl(1-2c\kappa+c^{2}\norm A_{\mathrm{op}}^{2}\Bigr)\abs v^{2}\\
+&=\rho^{2}\abs v^{2}
+\end{aligned}
+$$
+である。$F(\theta)=\theta$ は $A\theta=b$ と同値である。
+
+**Step 3（確率的反復の形）.** 【主張：$t\ge t_{0}$ で $a_{t}\defeq\alpha_{t}/c\le1$ となる $t_{0}$ をとると、$\theta_{t+1}=\theta_{t}+a_{t}\bigl(F(\theta_{t})-\theta_{t}+w_{t}\bigr)$、$w_{t}\defeq c\bigl(g(\theta_{t};Z_{t})-(b-A\theta_{t})\bigr)$ であり、$E[w_{t}\mid\mathcal F_{t}]=0$、$E[\abs{w_{t}}^{2}\mid\mathcal F_{t}]\le K(1+\abs{\theta_{t}-\theta^{\ast}}^{2})$（$K$ は定数）である。】 $\alpha_{t}\to0$（$\sum\alpha_{t}^{2}<\infty$）なので $t_{0}$ は存在する。$a_{t}(F(\theta_{t})-\theta_{t})=\alpha_{t}(b-A\theta_{t})$ から漸化式の形を得る。条件付き平均が $0$ であることは Step 1 による。$\abs{g(\theta;z)}\le L(1+\abs\theta)$、$\abs{b-A\theta}\le L(1+\abs\theta)$（$L$ は特徴量・報酬・$A$・$b$ で決まる定数）から $\abs{w_{t}}^{2}\le8c^{2}L^{2}(1+\abs{\theta_{t}}^{2})$ で、$\abs{\theta_{t}}^{2}\le2\abs{\theta^{\ast}}^{2}+2\abs{\theta_{t}-\theta^{\ast}}^{2}$ から主張を得る。
+
+**Step 4（結論）.** 【主張：$\theta_{t}\to\theta^{\ast}$。】 時刻を $t_{0}$ だけずらした列 $(\theta_{t_{0}+n})_{n\ge0}$ とフィルトレーション $(\mathcal F_{t_{0}+n})$ に \ref{opt:euclidean-contraction-sa} を当てはめる（$\theta_{t_{0}}\in L^{2}$、$\sum a_{t}=\infty$、$\sum a_{t}^{2}<\infty$）。
+
+::: hypcheck
+- **$X_{t}$ が定常分布に従うこと**：Step 1 で平均の動きが $b-A\theta$ になることと、\ref{opt:projected-bellman.3} の正定値性（Step 2 の $\kappa>0$）に使った。別の分布 $d'$ から状態を選ぶと、平均の動きは $D$ を $\operatorname{diag}(d')$ に替えたもので、その行列は正定値とは限らず、反復は発散しうる（\see{opt:page-rl-divergence}）。
+- **独立な標本**：Step 1 で条件付き期待値を計算するのに使った。一本の軌道に沿う場合は標本が相関し、混合の議論が要る（\ref{opt:tsitsiklis-van-roy}）。
+- **歩幅の条件**：Step 4 で使った。歩幅が確定的であることは $t_{0}$ を確定的にとるのに使った。
+:::
+:::
+
+::: fact ツィツィクリス–ヴァン・ロイの定理 {#opt:tsitsiklis-van-roy keywords="Tsitsiklis-Van Roy theorem (IEEE TAC 1997): linear TD(lambda) along a single trajectory of an irreducible aperiodic finite Markov chain with linearly independent features and step sizes satisfying sum alpha = infinity, sum alpha^2 < infinity converges almost surely to the unique solution of the projected Bellman equation for TD(lambda); error bound (1 - lambda gamma)/(1 - gamma) times the best approximation error in the stationary norm" index="ツィツィクリス–ヴァン・ロイの定理|つぃつぃくりすゔぁんろいのていり" refname="ツィツィクリス–ヴァン・ロイの定理"}
+状態の有限なマルコフ連鎖 $P$ が既約で非周期的、$d$ をその定常分布とし、特徴量の行列 $\Phi$ の列が一次独立であるとする。連鎖の一本の軌道 $X_{0},X_{1},\dots$ に沿って、確定的な歩幅（$\sum\alpha_{t}=\infty$、$\sum\alpha_{t}^{2}<\infty$）で線形 TD($\lambda$)（$0\le\lambda\le1$）を行うと、係数はほとんど確実に、$\lambda$ に応じた射影ベルマン方程式のただ一つの解に収束し、その近似誤差は $\norm{\Phi\theta^{\ast}_{\lambda}-V}_{d}\le\frac{1-\lambda\gamma}{1-\gamma}\norm{\Pi V-V}_{d}$ を満たす。$\lambda=0$ の場合の極限は \ref{opt:projected-bellman} の $\theta^{\ast}$ である。
+
+出典：J. N. Tsitsiklis, B. Van Roy, An analysis of temporal-difference learning with function approximation, IEEE Transactions on Automatic Control 42 (1997) 674–690（書誌と要旨は 2026-12-31 に検索で確認。定理の正確な仮定（歩幅の単調性などの技術的な条件を含む）と誤差の係数は、本文の該当箇所を確認していないので、ここでは主張の概略として述べる。ここでは証明しない）。
+:::
+
+::: intuition
+一本の軌道に沿って線形の TD 学習を走らせても、方策に従う限り係数は射影ベルマン方程式の解に収束し、その近似の悪さは最良近似の悪さの定数倍で済む。標本の相関は、連鎖が定常分布に近づく速さで打ち消される。
+:::
+
+## 問題 {#opt:sec-td-problems}
+
+::: problem {#opt:prob-td-fixed-point}
+状態を $X=\{1,2\}$ とし、方策のもとでの遷移を $P=\begin{pmatrix}0&1\\1&0\end{pmatrix}$、報酬を $r_{\pi}=(1,0)^{\top}$、特徴量を一つ $\phi(1)=1$、$\phi(2)=2$ とする。定常分布 $d$、$A$、$b$、TD の不動点 $\theta^{\ast}$ を求め、真の価値関数 $V^{\pi}$ とその最良近似 $\Pi V^{\pi}$ と比べよ。
+:::
+
+::: solution
+$d=(\frac12,\frac12)$ である。$\Phi=(1,2)^{\top}$、$P\Phi=(2,1)^{\top}$ なので $A=\frac12\bigl(1\cdot(1-2\gamma)+2\cdot(2-\gamma)\bigr)=\frac{5-4\gamma}{2}$、$b=\frac12$ で、$\theta^{\ast}=\frac{1}{5-4\gamma}$ である。$V^{\pi}=(I-\gamma P)^{-1}r_{\pi}=\frac{1}{1-\gamma^{2}}(1,\gamma)^{\top}$ で、最良近似の係数は $\frac{\langle\Phi,V^{\pi}\rangle_{d}}{\norm\Phi_{d}^{2}}=\frac{(1+2\gamma)/(1-\gamma^{2})}{5}$ である。たとえば $\gamma=0.9$ では $\theta^{\ast}=\frac1{1.4}\approx0.714$、最良近似の係数は $\frac{2.8/0.19}{5}\approx2.95$ で、TD の不動点は最良近似からかなり離れる（どちらの近似も、$V^{\pi}(1)>V^{\pi}(2)$ を $\phi(1)<\phi(2)$ では表せないので悪い）。誤差は $\norm{\Phi\theta^{\ast}-V^{\pi}}_{d}\approx3.98$、$\norm{\Pi V^{\pi}-V^{\pi}}_{d}\approx1.83$ で、比 $2.17$ は \ref{opt:projected-bellman.4} の上界 $\frac1{\sqrt{1-0.81}}\approx2.29$ 以下である。
+:::
+
+::: problem {#opt:prob-td-nonstationary}
+\ref{opt:stationary-nonexpansive} が定常でない重みでは成り立たないことを、$X=\{1,2\}$、$P=\begin{pmatrix}0&1\\0&1\end{pmatrix}$、重み $d'=(\frac12,\frac12)$ の例で確かめよ。
+:::
+
+::: solution
+$v=(0,1)^{\top}$ とすると $Pv=(1,1)^{\top}$ で、$\norm{Pv}_{d'}^{2}=1>\frac12=\norm v_{d'}^{2}$ である。$d'P=(0,1)\ne d'$ なので $d'$ は定常でない（この連鎖の定常分布は $(0,1)$ で、$d(1)>0$ という仮定を満たさない）。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{opt:td0-convergence} では状態の訪れ方について何も仮定しない。どの状態も無限回訪れれば、軌道に沿っても生成モデルでもよい。\ref{opt:projected-bellman.4} の係数 $\frac1{\sqrt{1-\gamma^{2}}}$ は、ツィツィクリスとヴァン・ロイの論文に現れる形 $\frac{1}{1-\gamma}$（$\lambda=0$）より良い。これはピタゴラスの定理を使ったからで、この改良は文献でよく知られている（初出は確認していない）。
+
+**変形と一般化.** TD($\lambda$) は、一歩先の目標の代わりに、$n$ 歩先の目標を重み $(1-\lambda)\lambda^{n-1}$ で平均したものを使う。$\lambda=1$ はモンテカルロ法（報酬の和そのものを目標にする）にあたり、その極限は $\norm\cdot_{d}$ での最良近似 $\Pi V^{\pi}$ である。行動価値関数を線形に近似する方策オフ型の学習（Q 学習の関数近似版）は、一般には収束しない（\see{opt:page-rl-divergence}）。勾配 TD 法と呼ばれる二つの時間尺度の算法は、方策オフ型でも収束するように設計されている（ここでは扱わない）。
+
+**高い視点から.** TD の不動点は、ベルマン作用素と射影という二つの操作の釣り合いの点である。ベルマン作用素は定常分布の目盛りで測ると縮み、射影はどの目盛りでも伸びないので、合成も縮む。目盛りを定常分布からずらすと、ベルマン作用素がその目盛りで伸びることがあり、二つの操作が押し合って発散しうる。この「どの目盛りで測るか」という問題が、表形式から関数近似に移るときの最大の難しさである。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

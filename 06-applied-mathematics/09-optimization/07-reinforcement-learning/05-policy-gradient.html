@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>方策勾配定理と REINFORCE | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/07-reinforcement-learning/05-policy-gradient.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 方策勾配定理と REINFORCE {#opt:page-policy-gradient keywords="policy gradient methods, parametrized randomized policies, softmax (Gibbs) policies, discounted state visitation measure d_rho^theta = rho^T (I - gamma P_theta)^{-1}, derivative of the matrix inverse, policy gradient theorem of Sutton-McAllester-Singh-Mansour, baselines and advantage function, gradient of the tabular softmax policy, REINFORCE estimator of Williams 1992, unbiasedness on a finite horizon, reward-to-go and state-dependent baselines, Fisher information matrix, compatible function approximation, natural policy gradient of Kakade, multiplicative-weights form of the natural gradient for tabular softmax"}
+
+Q 学習や TD 学習は価値関数を学んでから方策を決めるが、**方策勾配法**は方策そのものをパラメータ $\theta$ で表し、期待される報酬 $J(\theta)$ の勾配の方向に $\theta$ を動かす。状態や行動が多い問題や、確率的な方策が自然な問題で使われる。そのためには、遷移確率を知らずに $\nabla J(\theta)$ を標本から推定できなければならない。このページでは、(1) 割引した状態の訪問の測度と行動価値関数で勾配を表す**方策勾配定理**、(2) 基準値（ベースライン）を引いても勾配が変わらないこと、(3) 有限期間の軌道一本から勾配の不偏な推定量を作る **REINFORCE** の不偏性を、すべて有限和の計算で証明し、(4) フィッシャー情報行列で勾配を補正する**自然方策勾配**と、それが表形式のソフトマックス方策では乗法的な更新になることを示す。
+
+## 記法と定義の確認 {#opt:sec-pg-notation}
+
+::: notation
+- 決定過程の記号・確率的な定常方策・価値関数・行動価値関数は \ref{opt:page-rl-q-functions} のとおりとする。初期状態の分布 $\rho$（$X$ 上の確率ベクトル、行ベクトルとみなす）を固定する。
+- $\Theta\subset\R^{k}$ を開集合とし、各 $\theta\in\Theta$ に確率的な定常方策 $\pi_{\theta}$ が対応し、各 $(x,a)\in D$ について $\theta\mapsto\pi_{\theta}(a\mid x)$ が $C^{1}$ 級で正の値をとるとする。$\psi_{\theta}(x,a)\defeq\nabla_{\theta}\log\pi_{\theta}(a\mid x)\in\R^{k}$ を**スコア**という。$P_{\theta}\defeq P_{\pi_{\theta}}$、$V_{\theta}\defeq V^{\pi_{\theta}}$、$Q_{\theta}\defeq Q^{\pi_{\theta}}$ と書く。
+- **目的関数**を $J(\theta)\defeq\rho V_{\theta}=\sum_{x}\rho(x)V_{\theta}(x)$ とする。
+- **選択公理**：使わない（$\ZF$）。
+:::
+
+::: example ソフトマックス方策 {#opt:softmax-policy keywords="softmax (Gibbs, log-linear) policy pi_theta(a|x) proportional to exp(theta^T phi(x,a)); score phi(x,a) - sum_b pi(b|x) phi(x,b); tabular softmax with theta in R^D" index="ソフトマックス方策|そふとまっくすほうさく, 対数線形方策|たいすうせんけいほうさく"}
+特徴量 $\varphi\colon D\to\R^{k}$ について $\pi_{\theta}(a\mid x)\defeq\exp(\theta^{\top}\varphi(x,a))/\sum_{b\in A(x)}\exp(\theta^{\top}\varphi(x,b))$ を**ソフトマックス方策**という。対数をとって微分すると、スコアは $\psi_{\theta}(x,a)=\varphi(x,a)-\sum_{b}\pi_{\theta}(b\mid x)\varphi(x,b)$ である。$k=\abs D$、$\varphi(x,a)$ を $(x,a)$ 成分だけが $1$ の単位ベクトルとすると、$\theta\in\R^{D}$ を表として持つ**表形式のソフトマックス方策**になる。
+:::
+
+## 方策勾配定理 {#opt:sec-pg-theorem}
+
+::: definition 割引した状態の訪問の測度 {#opt:discounted-visitation keywords="discounted state visitation d_rho^theta = rho (I - gamma P_theta)^{-1} = sum_t gamma^t rho P_theta^t; total mass 1/(1 - gamma); d(y) = sum_t gamma^t (probability of being at y at time t)" index="割引した状態の訪問の測度|わりびきしたじょうたいのほうもんのそくど, 割引訪問分布|わりびきほうもんぶんぷ"}
+$d_{\theta}\defeq\rho(I-\gamma P_{\theta})^{-1}=\sum_{t\ge0}\gamma^{t}\rho P_{\theta}^{t}$（行ベクトル）を**割引した状態の訪問の測度**という。\ref{opt:path-probability} から $(\rho P_{\theta}^{t})(y)$ は時刻 $t$ に状態 $y$ にいる確率であり、$d_{\theta}$ の成分は非負で、和は $\frac{1}{1-\gamma}$ である。
+:::
+
+::: intuition
+各状態に「その状態を訪れる回数を、時刻ごとに割り引いて数えたもの」の期待値を割り当てる。割引のある問題では、遠い将来の訪問ほど軽く数える。
+:::
+
+::: lemma 逆行列の微分 {#opt:inverse-derivative keywords="if M(theta) is C^1 and invertible then M^{-1} is C^1 and d(M^{-1}) = -M^{-1} (dM) M^{-1}" index="逆行列の微分|ぎゃくぎょうれつのびぶん"}
+正方行列に値をとる $C^{1}$ 級の写像 $\theta\mapsto M(\theta)$ が各点で可逆なら、$\theta\mapsto M(\theta)^{-1}$ も $C^{1}$ 級で、$\partial_{j}(M^{-1})=-M^{-1}(\partial_{j}M)M^{-1}$ である。
+:::
+
+::: proof
+クラメルの公式から、$M^{-1}$ の各成分は $M$ の成分の多項式（余因子）を $\det M$（成分の多項式で $0$ でない）で割ったものなので、$C^{1}$ 級である。$MM^{-1}=I$ を積の微分法で微分すると $(\partial_{j}M)M^{-1}+M\partial_{j}(M^{-1})=0$ で、左から $M^{-1}$ を掛けると主張を得る。
+:::
+
+::: theorem 方策勾配定理 {#opt:policy-gradient-theorem keywords="policy gradient theorem (Sutton, McAllester, Singh, Mansour, NIPS 1999): grad J(theta) = sum_x d_theta(x) sum_a grad pi_theta(a|x) Q_theta(x,a) = sum_x d_theta(x) sum_a pi_theta(a|x) psi_theta(x,a) Q_theta(x,a); Q may be replaced by Q - b(x) for any baseline, e.g. the advantage Q - V" index="方策勾配定理|ほうさくこうばいていり, ベースライン|べーすらいん, 優位関数|ゆういかんすう, アドバンテージ関数|あどばんてーじかんすう" refname="方策勾配定理"}
+$J$ は $\Theta$ 上で $C^{1}$ 級で、各 $j$ と、状態だけの任意の関数 $b\colon X\to\R$ について次が成り立つ：
+$$
+\partial_{j}J(\theta)=\sum_{x}d_{\theta}(x)\sum_{a}\pi_{\theta}(a\mid x)\,\psi_{\theta,j}(x,a)\bigl(Q_{\theta}(x,a)-b(x)\bigr).
+\label{opt:eq-policy-gradient}
+$$
+特に $b=V_{\theta}$ とすると、$Q_{\theta}-V_{\theta}$（**優位関数**）で勾配が表される。
+:::
+
+::: intuition
+方策を少し変えたときの全体の報酬の変化は、「各状態をどれだけ訪れるか」と「その状態で行動の確率を変えたときの、その行動の価値」を掛けて足したものになる。訪問の仕方そのものが変わる効果は、行動価値関数の中に自動的に織り込まれているので、遷移確率の微分は現れない。
+:::
+
+::: proof
+**Step 1（微分可能性と価値関数の微分）.** 【主張：$\partial_{j}V_{\theta}=(I-\gamma P_{\theta})^{-1}\bigl(\partial_{j}r_{\pi_{\theta}}+\gamma(\partial_{j}P_{\theta})V_{\theta}\bigr)$ である。】 $M(\theta)\defeq I-\gamma P_{\theta}$ の成分は $\pi_{\theta}(a\mid x)$ の一次式なので $C^{1}$ 級で、\ref{opt:value-equation.1} から可逆である。$V_{\theta}=M^{-1}r_{\pi_{\theta}}$ と \ref{opt:inverse-derivative} から、$V_{\theta}$ は $C^{1}$ 級で
+$$
+\begin{aligned}
+\partial_{j}V_{\theta}&=-M^{-1}(\partial_{j}M)M^{-1}r_{\pi_{\theta}}+M^{-1}\partial_{j}r_{\pi_{\theta}}\\
+&=M^{-1}\bigl(\gamma(\partial_{j}P_{\theta})V_{\theta}+\partial_{j}r_{\pi_{\theta}}\bigr)
+\end{aligned}
+$$
+である。
+
+**Step 2（行動価値関数による表示）.** 【主張：$\bigl(\partial_{j}r_{\pi_{\theta}}+\gamma(\partial_{j}P_{\theta})V_{\theta}\bigr)(x)=\sum_{a}\partial_{j}\pi_{\theta}(a\mid x)Q_{\theta}(x,a)$ である。】 $r_{\pi}$、$P_{\pi}$ の定義（\ref{opt:randomized-stationary-policy.2}）を成分ごとに微分すると、左辺は $\sum_{a}\partial_{j}\pi_{\theta}(a\mid x)\bigl(r(x,a)+\gamma\sum_{y}p(y\mid x,a)V_{\theta}(y)\bigr)$ で、括弧の中は $Q_{\theta}(x,a)$ である。
+
+**Step 3（基準値）.** 【主張：\eqref{opt:eq-policy-gradient} が成り立つ。】 Step 1・Step 2 と $d_{\theta}=\rho M^{-1}$ から、$\partial_{j}J=\rho\,\partial_{j}V_{\theta}=\sum_{x}d_{\theta}(x)\sum_{a}\partial_{j}\pi_{\theta}(a\mid x)Q_{\theta}(x,a)$ である。$\partial_{j}\pi_{\theta}(a\mid x)=\pi_{\theta}(a\mid x)\psi_{\theta,j}(x,a)$ であり、$\sum_{a}\pi_{\theta}(a\mid x)=1$ を微分すると $\sum_{a}\partial_{j}\pi_{\theta}(a\mid x)b(x)=0$ なので、$Q_{\theta}$ から $b(x)$ を引いてもよい。
+
+::: hypcheck
+- **$\pi_{\theta}$ の $C^{1}$ 級性**：Step 1 の微分に使った。スコアを使う形では $\pi_{\theta}>0$ も使った（$\nabla\pi$ の形なら正値性は要らない）。
+- **$\gamma<1$**：Step 1 で $M$ が可逆であること（\ref{opt:value-equation.1}）に使った。
+- **遷移確率と報酬が $\theta$ によらないこと**：Step 2 で、微分が方策の確率にだけかかることに使った。
+- **基準値が行動によらないこと**：Step 3 に使った。行動に依存する $b(x,a)$ では一般に勾配が変わる。
+:::
+:::
+
+::: corollary 表形式のソフトマックス方策の勾配 {#opt:softmax-gradient keywords="for the tabular softmax policy, partial J / partial theta(x,a) = d_theta(x) pi_theta(a|x) (Q_theta(x,a) - V_theta(x))" index="ソフトマックス方策の勾配|そふとまっくすほうさくのこうばい"}
+表形式のソフトマックス方策（\ref{opt:softmax-policy}）について、$\frac{\partial J}{\partial\theta(x,a)}=d_{\theta}(x)\pi_{\theta}(a\mid x)\bigl(Q_{\theta}(x,a)-V_{\theta}(x)\bigr)$ である。
+:::
+
+::: proof
+\ref{opt:softmax-policy} のスコアの $(x,a)$ 成分は $\psi_{\theta}(x',b)_{(x,a)}=\mathbf 1_{\{x'=x\}}(\mathbf 1_{\{b=a\}}-\pi_{\theta}(a\mid x))$ である。\eqref{opt:eq-policy-gradient} で $b=V_{\theta}$ とすると、$x'=x$ の項だけが残り
+$$
+\begin{aligned}
+&d_{\theta}(x)\sum_{b}\pi_{\theta}(b\mid x)(\mathbf 1_{\{b=a\}}-\pi_{\theta}(a\mid x))(Q_{\theta}(x,b)-V_{\theta}(x))\\
+&\qquad=d_{\theta}(x)\pi_{\theta}(a\mid x)(Q_{\theta}(x,a)-V_{\theta}(x))
+\end{aligned}
+$$
+となる（$\sum_{b}\pi_{\theta}(b\mid x)(Q_{\theta}(x,b)-V_{\theta}(x))=0$ は \ref{opt:value-equation.2} による）。
+:::
+
+## REINFORCE {#opt:sec-pg-reinforce}
+
+有限の期間 $N$ を固定する。長さ $N$ の履歴 $h=(x_{0},a_{0},\dots,x_{N})$ の確率を $P_{\theta}(h)\defeq\rho(x_{0})P^{\pi_{\theta}}_{x_{0}}(h)$（\ref{opt:randomized-stationary-policy.3}）とし、割引した報酬の和を $G(h)\defeq\sum_{t<N}\gamma^{t}r(x_{t},a_{t})$、**期間 $N$ の目的関数**を $J_{N}(\theta)\defeq\sum_{h}P_{\theta}(h)G(h)$ とする（和は長さ $N$ の履歴全体の有限集合でとる）。\ref{opt:path-probability} から $J_{N}(\theta)=\sum_{t<N}\gamma^{t}\rho P_{\theta}^{t}r_{\pi_{\theta}}$ で、$\abs{J(\theta)-J_{N}(\theta)}\le\frac{\gamma^{N}\bar r}{1-\gamma}$ である。
+
+::: lemma 先の部分の周辺化 {#opt:future-marginalization keywords="for f depending on the history up to x_t and g on (x_t, a_t), sum_h P(h) f(h_t) g(x_t,a_t) = sum_{h_t} P(h_t) f(h_t) sum_a pi(a|x_t) g(x_t,a)" index="周辺化|しゅうへんか"}
+$t<N$ とし、$f$ を長さ $t$ の履歴 $h_{t}$ の関数、$g$ を $D$ 上の関数とする。$h$ の長さ $t$ の頭を $h_{t}$ と書くと、次が成り立つ：
+$$
+\begin{aligned}
+&\sum_{h}P_{\theta}(h)f(h_{t})g(x_{t},a_{t})\\
+&\qquad=\sum_{h_{t}}P_{\theta}(h_{t})f(h_{t})\sum_{a}\pi_{\theta}(a\mid x_{t})g(x_{t},a).
+\end{aligned}
+$$
+:::
+
+::: proof
+$h$ は、頭 $h_{t}$、行動 $a_{t}$、次の状態 $x_{t+1}$、$x_{t+1}$ から始まる長さ $N-t-1$ の履歴 $h'$ に一対一に分かれ、$P_{\theta}(h)=P_{\theta}(h_{t})\pi_{\theta}(a_{t}\mid x_{t})p(x_{t+1}\mid x_{t},a_{t})P^{\pi_{\theta}}_{x_{t+1}}(h')$ である。$h'$ について足すと \ref{opt:path-probability}（$f=1$）から $1$、次に $x_{t+1}$ について足すと $\sum_{y}p(y\mid x_{t},a_{t})=1$ で、残りが右辺である。
+:::
+
+::: theorem REINFORCE の不偏性 {#opt:reinforce-unbiased keywords="REINFORCE (Williams 1992): grad J_N(theta) = E[G(H) sum_t psi_theta(X_t, A_t)] = E[sum_t psi_theta(X_t,A_t)(sum_{s>=t} gamma^s r(X_s,A_s) - gamma^t b(X_t))] for a trajectory H sampled from P_theta and any baseline b; likelihood ratio (score function) gradient estimator" index="REINFORCE|りいんふぉーす, 尤度比による勾配推定|ゆうどひによるこうばいすいてい, スコア関数推定量|すこあかんすうすいていりょう" refname="REINFORCE の不偏性"}
+任意の $b\colon X\to\R$ について、長さ $N$ の履歴の関数
+$$
+\begin{aligned}
+\hat g_{1}(h)&\defeq G(h)\sum_{t<N}\psi_{\theta}(x_{t},a_{t}),\\
+\hat g_{2}(h)&\defeq\sum_{t<N}\psi_{\theta}(x_{t},a_{t})\Bigl(\sum_{s=t}^{N-1}\gamma^{s}r(x_{s},a_{s})-\gamma^{t}b(x_{t})\Bigr)
+\end{aligned}
+$$
+は、ともに $\sum_{h}P_{\theta}(h)\hat g_{i}(h)=\nabla J_{N}(\theta)$ を満たす。すなわち、分布 $P_{\theta}$ に従う軌道 $H$ を一本とれば、$\hat g_{1}(H)$、$\hat g_{2}(H)$ は $\nabla J_{N}(\theta)$ の不偏な推定量である。
+:::
+
+::: intuition
+軌道を一本走らせ、各時刻の「選んだ行動の確率の対数の勾配」に、その後に得た報酬の合計を掛けて足すと、平均がちょうど期待報酬の勾配になる。遷移確率を知る必要はない。その時刻より前の報酬や、状態だけで決まる基準値は、掛けても平均が $0$ なので、取り除いて推定のばらつきを減らせる。
+:::
+
+::: proof
+**Step 1（尤度比）.** 【主張：$\nabla J_{N}=\sum_{h}P_{\theta}(h)\hat g_{1}(h)$。】 $P_{\theta}(h)=\rho(x_{0})\prod_{t<N}\pi_{\theta}(a_{t}\mid x_{t})p(x_{t+1}\mid x_{t},a_{t})$ で、$\rho$ と $p$ は $\theta$ によらない。積の微分法から $\nabla P_{\theta}(h)=P_{\theta}(h)\sum_{t<N}\psi_{\theta}(x_{t},a_{t})$ である（$P_{\theta}(h)=0$ のときも両辺 $0$）。有限和なので微分と和を交換できて主張を得る。
+
+**Step 2（過去の報酬の除去）.** 【主張：$s<t$ なら $\sum_{h}P_{\theta}(h)r(x_{s},a_{s})\psi_{\theta}(x_{t},a_{t})=0$ である。】 $r(x_{s},a_{s})$ は頭 $h_{t}$ の関数なので、\ref{opt:future-marginalization} から左辺は $\sum_{h_{t}}P_{\theta}(h_{t})r(x_{s},a_{s})\sum_{a}\pi_{\theta}(a\mid x_{t})\psi_{\theta}(x_{t},a)$ で、$\sum_{a}\pi_{\theta}(a\mid x)\psi_{\theta}(x,a)=\sum_{a}\nabla\pi_{\theta}(a\mid x)=\nabla1=0$ から $0$ である。
+
+**Step 3（基準値）.** 【主張：$\sum_{h}P_{\theta}(h)b(x_{t})\psi_{\theta}(x_{t},a_{t})=0$ である。】 Step 2 と同じく、$b(x_{t})$ は $h_{t}$ の関数で、$\sum_{a}\pi_{\theta}(a\mid x_{t})\psi_{\theta}(x_{t},a)=0$ による。
+
+**Step 4（結論）.** 【主張：$\hat g_{2}$ も不偏である。】 $\hat g_{1}(h)=\sum_{t}\psi_{\theta}(x_{t},a_{t})\sum_{s<N}\gamma^{s}r(x_{s},a_{s})$ から、$\hat g_{1}-\hat g_{2}$ は $s<t$ の項 $\gamma^{s}r(x_{s},a_{s})\psi_{\theta}(x_{t},a_{t})$ と $\gamma^{t}b(x_{t})\psi_{\theta}(x_{t},a_{t})$ の和である。Step 2・Step 3 からその期待値は $0$ である。
+
+::: hypcheck
+- **遷移確率が $\theta$ によらないこと**：Step 1 で、$\log P_{\theta}(h)$ の勾配から遷移の項が消えることに使った。これが、遷移確率を知らなくても勾配が推定できる理由である。
+- **$\pi_{\theta}>0$**：スコア $\psi_{\theta}$ を定義するために使った。
+- **有限期間**：すべての和を有限和にし、微分と和の交換を自明にするのに使った。割引した無限期間では、$J_{N}$ の勾配が $J$ の勾配に $N\to\infty$ で一様に近づくことを別に示す必要がある（ここでは扱わない）。
+- **基準値が状態（あるいは $h_{t}$）だけの関数であること**：Step 3 に使った。
+:::
+:::
+
+::: supplement
+**出典.** REINFORCE は R. J. Williams, Simple statistical gradient-following algorithms for connectionist reinforcement learning, Machine Learning 8 (1992) 229–256 による。方策勾配定理は R. S. Sutton, D. McAllester, S. Singh, Y. Mansour, Policy gradient methods for reinforcement learning with function approximation, in: *Advances in Neural Information Processing Systems 12*（NIPS 1999、MIT Press 2000）, 1057–1063 による（書誌はいずれも 2026-12-31 に検索で確認）。上の証明は、原論文の展開ではなく、状態と行動が有限の場合の行列の計算に直したものである。
+:::
+
+## 自然方策勾配 {#opt:sec-pg-natural}
+
+::: definition 方策のフィッシャー情報行列と自然勾配 {#opt:fisher-natural-gradient keywords="Fisher information matrix of the policy F(theta) = sum_x d_theta(x) sum_a pi_theta(a|x) psi psi^T; natural gradient F^{-1} grad J (Kakade 2001)" index="方策のフィッシャー情報行列|ほうさくのふぃっしゃーじょうほうぎょうれつ, 自然方策勾配|しぜんほうさくこうばい, 自然勾配|しぜんこうばい"}
+$F(\theta)\defeq\sum_{x}d_{\theta}(x)\sum_{a}\pi_{\theta}(a\mid x)\psi_{\theta}(x,a)\psi_{\theta}(x,a)^{\top}$ を**方策のフィッシャー情報行列**という。$F(\theta)$ が可逆なとき、$F(\theta)^{-1}\nabla J(\theta)$ を**自然方策勾配**という。
+:::
+
+::: intuition
+パラメータの空間の距離ではなく、方策（行動の確率分布）の変化の大きさで測ったときの最急上昇の方向が自然勾配である。パラメータの付け方を変えても、方策の動きは変わらない。
+:::
+
+::: proposition 両立する関数近似 {#opt:compatible-approximation keywords="compatible function approximation: if w minimizes L(w) = sum_x d(x) sum_a pi(a|x)(w^T psi(x,a) - Q(x,a))^2 then F w = grad J; minimizers exist; for invertible F the natural gradient equals the least-squares coefficient w*" index="両立する関数近似|りょうりつするかんすうきんじ"}
+$\theta$ を固定し、$L(w)\defeq\sum_{x}d_{\theta}(x)\sum_{a}\pi_{\theta}(a\mid x)\bigl(w^{\top}\psi_{\theta}(x,a)-Q_{\theta}(x,a)\bigr)^{2}$（$w\in\R^{k}$）とおく。
+1. $L$ の最小値を達成する $w$ が存在し、$w$ が最小値を達成することと $F(\theta)w=\nabla J(\theta)$ は同値である。
+2. $F(\theta)$ が可逆なら、$L$ の最小値を達成する $w$ はただ一つで、自然方策勾配に等しい。
+:::
+
+::: proof
+$c\defeq\sum_{x}d_{\theta}(x)\sum_{a}\pi_{\theta}(a\mid x)\psi_{\theta}(x,a)Q_{\theta}(x,a)$ とおくと、\ref{opt:policy-gradient-theorem}（$b=0$）から $c=\nabla J(\theta)$ である。展開すると $L(w)=w^{\top}Fw-2w^{\top}c+L(0)$ である。$Fv=0$ なら $0=v^{\top}Fv=\sum d\pi(\psi^{\top}v)^{2}$ から $d_{\theta}(x)\pi_{\theta}(a\mid x)>0$ となる項で $\psi^{\top}v=0$ で、$v^{\top}c=0$ である。$F$ は対称なので、$c$ は $\ker F$ の直交補空間、すなわち $F$ の像に属し、$Fw^{\ast}=c$ となる $w^{\ast}$ がある。このとき任意の $w$ について $L(w)-L(w^{\ast})=(w-w^{\ast})^{\top}F(w-w^{\ast})\ge0$ である（展開して $Fw^{\ast}=c$ を使う）。したがって $w^{\ast}$ は最小値を達成し、$L(w)=L(w^{\ast})$ は $F(w-w^{\ast})=0$、すなわち $Fw=c$ と同値である。2 は 1 から従う。
+:::
+
+::: proposition 表形式のソフトマックス方策の自然勾配 {#opt:softmax-natural-gradient keywords="for the tabular softmax policy, w = Q_theta minimizes the compatible least squares, so the natural gradient step theta + eta Q_theta gives the multiplicative-weights update pi_new(a|x) proportional to pi(a|x) exp(eta (Q(x,a) - V(x)))" index="乗法的な更新|じょうほうてきなこうしん"}
+表形式のソフトマックス方策で $d_{\theta}(x)>0$（すべての $x$）とする。$w=Q_{\theta}$（$\R^{D}$ の元とみる）は \ref{opt:compatible-approximation} の $L$ の最小値を達成し、したがって $F(\theta)Q_{\theta}=\nabla J(\theta)$ である。$\theta'\defeq\theta+\eta Q_{\theta}$（$\eta>0$）とすると $\pi_{\theta'}(a\mid x)\propto\pi_{\theta}(a\mid x)\exp\bigl(\eta(Q_{\theta}(x,a)-V_{\theta}(x))\bigr)$ である。
+:::
+
+::: proof
+\ref{opt:softmax-gradient} の証明のスコアの形から、$w^{\top}\psi_{\theta}(x,a)=w(x,a)-\sum_{b}\pi_{\theta}(b\mid x)w(x,b)$ で、これは各 $x$ で $\pi_{\theta}(\cdot\mid x)$ についての平均が $0$ の関数である。逆に平均が $0$ の関数 $f$ は $w=f$ で表せる。平均が $0$ の $f$ について
+$$
+\begin{aligned}
+&\sum_{a}\pi_{\theta}(a\mid x)\bigl(f(x,a)-Q_{\theta}(x,a)\bigr)^{2}\\
+&\qquad=\sum_{a}\pi_{\theta}(a\mid x)\bigl(f(x,a)-(Q_{\theta}(x,a)-V_{\theta}(x))\bigr)^{2}+V_{\theta}(x)^{2}
+\end{aligned}
+$$
+が成り立つ（展開すると交差項が $-2V_{\theta}(x)\sum_{a}\pi_{\theta}(f-Q_{\theta}+V_{\theta})=0$ になる。\ref{opt:value-equation.2} を使う）。したがって $L$ は $f=Q_{\theta}-V_{\theta}$ のとき最小で、これは $w=Q_{\theta}$ で実現される。後半はソフトマックスの定義から、$\exp(\eta V_{\theta}(x))$ の因子が正規化で消えることによる。
+:::
+
+::: supplement
+**出典と展開.** 自然方策勾配は S. Kakade, A natural policy gradient, in: *Advances in Neural Information Processing Systems 14*（NIPS 2001、MIT Press 2002）, 1531–1538 による（書誌は 2026-12-31 に検索で確認）。両立する関数近似（\ref{opt:compatible-approximation}）の考え方はサットンらの方策勾配の論文に、自然勾配との関係はカカデの論文にある。表形式のソフトマックス方策で、方策勾配法や自然方策勾配法が最適な方策に大域的に収束することと、その速さは、A. Agarwal, S. M. Kakade, J. D. Lee, G. Mahajan, On the theory of policy gradient methods: optimality, approximation, and distribution shift, JMLR 22 (2021) no. 98 で論じられている（書誌と要旨は 2026-12-31 に検索で確認。収束の速さの具体的な式は確認していないので書かない）。
+:::
+
+## 問題 {#opt:sec-pg-problems}
+
+::: problem {#opt:prob-pg-bandit}
+状態が一つ（$X=\{x\}$、$p(x\mid x,a)=1$）で行動が二つ $\{1,2\}$、報酬 $r(1)>r(2)$ の問題で、表形式のソフトマックス方策の $J(\theta)$ と勾配を $q\defeq\pi_{\theta}(1)$ で表し、勾配上昇の連続版 $\dot\theta=\nabla J(\theta)$ のもとで $q\to1$ となることを示せ（$\rho=\delta_{x}$）。
+:::
+
+::: solution
+$V_{\theta}=\frac{qr(1)+(1-q)r(2)}{1-\gamma}$、$d_{\theta}(x)=\frac1{1-\gamma}$、$Q_{\theta}(a)=r(a)+\gamma V_{\theta}$ である。\ref{opt:softmax-gradient} から $\partial_{\theta(1)}J=\frac{q(Q_{\theta}(1)-V_{\theta})}{1-\gamma}$ で、$Q_{\theta}(1)-V_{\theta}=r(1)-(1-\gamma)V_{\theta}=(1-q)(r(1)-r(2))$ なので、$\partial_{\theta(1)}J=\frac{q(1-q)\Delta}{1-\gamma}$、$\partial_{\theta(2)}J=-\frac{q(1-q)\Delta}{1-\gamma}$（$\Delta\defeq r(1)-r(2)>0$）である。$u\defeq\theta(1)-\theta(2)$ とすると $q=\frac{1}{1+e^{-u}}$ で $\dot u=\frac{2q(1-q)\Delta}{1-\gamma}>0$ である。$u$ は単調に増加し、有限の極限 $u_{\infty}$ をもつとすると $\dot u$ は正の定数以上にとどまって矛盾するので、$u\to\infty$、すなわち $q\to1$ である。$q$ が $1$ に近いと $\dot u\approx\frac{2(1-q)\Delta}{1-\gamma}$ と小さくなり、収束は遅い。
+:::
+
+::: problem {#opt:prob-pg-baseline-variance}
+\ref{opt:prob-pg-bandit} の問題で $N=1$、$\gamma$ は任意として、REINFORCE の推定量 $\hat g_{2}$ の $\theta(1)$ 成分の分散を、基準値 $b$（定数）の関数として求め、分散を最小にする $b$ を求めよ。
+:::
+
+::: solution
+$N=1$ では $\hat g_{2}=\psi_{\theta}(x,a_{0})(r(a_{0})-b)$ で、$\theta(1)$ 成分は $a_{0}=1$ なら $(1-q)(r(1)-b)$、$a_{0}=2$ なら $-q(r(2)-b)$ である。平均は $q(1-q)\Delta$（$b$ によらない）で、二乗平均は $q(1-q)^{2}(r(1)-b)^{2}+(1-q)q^{2}(r(2)-b)^{2}$ である。これを $b$ で微分して $0$ とおくと $(1-q)(r(1)-b)+q(r(2)-b)=0$、すなわち $b=(1-q)r(1)+qr(2)$ が分散を最小にする。これは平均報酬 $qr(1)+(1-q)r(2)$ とは一般に異なり、スコアの二乗で重みをつけた平均である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{opt:policy-gradient-theorem} の証明は行列の計算だけで、行動価値関数を推定する方法には依らない。実際の算法では $Q_{\theta}$ を TD 学習などで推定する（行動者–批評者法）。その推定に偏りがあっても、\ref{opt:compatible-approximation} の形の近似なら勾配に偏りが生じないことが、両立する関数近似の意味である。
+
+**変形と一般化.** 状態や行動が連続の場合も、方策が密度をもち微分と積分の交換が正当化できれば、同じ形の方策勾配定理が成り立つ（ここでは証明しない）。自然勾配の更新は、方策の間の相対エントロピーの制約のもとでの最適化の一次近似とみなせ、信頼領域法や近接方策最適化と呼ばれる実用的な算法の出発点になった。表形式での乗法的な更新（\ref{opt:softmax-natural-gradient}）は、敵対的バンディットの EXP3（\see{opt:page-exp3}）の指数重みと同じ形である。
+
+**高い視点から.** 方策勾配定理は、「全体の報酬の感度」を「局所的な選択の感度×その選択の価値」に分解する、一種の連鎖律である。遷移の変化が見かけ上消えるのは、その効果がすべて行動価値関数に吸収されているからである。比喩で言えば、料理全体の味の変化を、各工程での塩加減の変化と、その工程の味への影響（それより後の工程をすべて含んだもの）の積の和で表すことにあたる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

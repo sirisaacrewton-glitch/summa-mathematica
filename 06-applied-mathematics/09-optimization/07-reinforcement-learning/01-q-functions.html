@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>強化学習の枠組みと行動価値関数 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/07-reinforcement-learning/01-q-functions.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 強化学習の枠組みと行動価値関数 {#opt:page-rl-q-functions keywords="reinforcement learning, finite Markov decision process with rewards, randomized stationary policies, value function V^pi = sum gamma^t P_pi^t r_pi, path probabilities, action-value function Q^pi, Bellman optimality operator on Q-functions, max-norm contraction, optimal action-value function Q*, greedy policies, performance of the greedy policy 2 epsilon/(1-gamma), sampling model with a filtration, generative model, online trajectories, construction from independent uniform variables"}
+
+**強化学習**は、遷移確率を知らない決定過程で、試行から得られる標本だけを使って良い方策を学ぶ問題である。\ref{opt:page-discounted-dp} では、遷移確率がわかっているときに、ベルマン作用素の不動点として最適な費用を求めた。強化学習の算法の多くは、この不動点を「標本から作った雑音つきのベルマン作用素」を繰り返し当てはめて近似する。その対象として便利なのが、状態と行動の組の関数である**行動価値関数**（Q 関数）である。このページでは、報酬を最大にする形で決定過程を書き直し、(1) 確率的な定常方策の価値関数を級数と線形方程式で定め、(2) 行動価値関数のベルマン作用素が最大値ノルムで縮小写像になり、その不動点 $Q^{\ast}$ に関して貪欲な方策が最適であること、(3) 近似した $Q$ に関して貪欲な方策の損失の評価、(4) 標本を集める仕組み（標本の模型）と、その構成を示す。以後の頁の確率近似・Q 学習・TD 学習・方策勾配はすべてこの枠組みの上で述べる。
+
+## 記法と定義の確認 {#opt:sec-rq-notation}
+
+::: notation
+- この系列では、状態の集合 $X$ と各 $x\in X$ の行動の集合 $A(x)$ を空でない**有限集合**とする（表形式の場合）。$D\defeq\{(x,a):x\in X,\ a\in A(x)\}$ とおく。遷移確率 $p(\cdot\mid x,a)$ と割引因子 $0<\gamma<1$ は決定過程（\ref{opt:decision-process}）と同じで、費用の代わりに**報酬** $r\colon D\to\R$ を与える。$\bar r\defeq\max_{(x,a)\in D}\abs{r(x,a)}$ とおく。
+- 費用 $c\defeq-r$、終端費用 $g\defeq0$ とした決定過程を、**対応する費用の問題**と呼ぶ。期間が無限の方策 $\pi$ の割引した費用 $J^{\pi}$（\ref{opt:discounted-cost}）について、$-J^{\pi}(x)$ を**割引した報酬**という。
+- $\R^{X}$、$\R^{D}$ には最大値ノルム $\norm v\defeq\max\abs{v(\cdot)}$ を入れる。有限次元なので完備である（\ref{top:bounded-functions-complete} の特別な場合）。関数の不等式は各点での不等式とする。
+- 確率論の記号（条件付き期待値・フィルトレーション・優マルチンゲール）は \ref{prb:conditional-expectation}・\ref{prb:martingale} のとおりとする。
+- **選択公理**：使わない（$\ZF$）。最大値を達成する行動は有限集合 $A(x)$ の固定した数え上げで最初のものを選べばよい。
+:::
+
+## 確率的な方策と価値関数 {#opt:sec-rq-policies}
+
+::: definition 確率的な定常方策 {#opt:randomized-stationary-policy keywords="randomized stationary policy pi(a|x), a probability distribution on A(x) for each state; deterministic stationary policies as the special case; induced transition matrix P_pi(x,y) = sum_a pi(a|x) p(y|x,a) and reward vector r_pi(x) = sum_a pi(a|x) r(x,a); path probabilities P_x^pi(h_t)" index="確率的な方策|かくりつてきなほうさく, 確率的な定常方策|かくりつてきなていじょうほうさく, 誘導された遷移行列|ゆうどうされたせんいぎょうれつ"}
+1. 各 $x\in X$ に $A(x)$ 上の確率分布 $\pi(\cdot\mid x)$ を対応させるものを**確率的な定常方策**という。各 $x$ で $\pi(\cdot\mid x)$ が一点 $\mu(x)$ に集中するとき、これを定常方策 $\mu$（\ref{opt:page-discounted-dp} の記法）と同一視する。
+2. $P_{\pi}(x,y)\defeq\sum_{a\in A(x)}\pi(a\mid x)p(y\mid x,a)$、$r_{\pi}(x)\defeq\sum_{a\in A(x)}\pi(a\mid x)r(x,a)$ とおく。$P_{\pi}$ は各行の和が $1$ の非負の行列である。
+3. $x\in X$ から始まる長さ $t$ の履歴 $h_{t}=(x_{0},a_{0},\dots,x_{t})$（$x_{0}=x$、$a_{s}\in A(x_{s})$）の**確率**を $P^{\pi}_{x}(h_{t})\defeq\prod_{s<t}\pi(a_{s}\mid x_{s})p(x_{s+1}\mid x_{s},a_{s})$ と定める。
+:::
+
+::: intuition
+確率的な方策は、各状態で行動をさいころで選ぶ規則である。方策を固定すると状態はマルコフ連鎖のように動き、その一歩の遷移の行列が $P_{\pi}$、一歩で得る報酬の平均が $r_{\pi}$ である。
+:::
+
+::: lemma 経路の確率と遷移行列の冪 {#opt:path-probability keywords="sum over histories of length t of P_x^pi(h_t) f(x_t, a_t) equals (P_pi^t f_pi)(x); total probability 1; the t-step distribution of states is the x-row of P_pi^t" index="経路の確率|けいろのかくりつ"}
+確率的な定常方策 $\pi$、$x\in X$、関数 $f\colon D\to\R$ について、$f_{\pi}(y)\defeq\sum_{a}\pi(a\mid y)f(y,a)$ とおく。和を長さ $t$ の履歴全体（有限集合）でとると次が成り立つ：
+$$
+\sum_{h_{t}}P^{\pi}_{x}(h_{t})\sum_{a\in A(x_{t})}\pi(a\mid x_{t})f(x_{t},a)=(P_{\pi}^{t}f_{\pi})(x).
+$$
+特に $f=1$ とすると、確率の和は $1$ である。
+:::
+
+::: proof
+$t$ についての帰納法による。$t=0$ では履歴は $(x)$ だけで、両辺は $f_{\pi}(x)$ である。$t$ で成り立つとする。長さ $t+1$ の履歴は、最初の組 $(x,a_{0},x_{1})$ と、$x_{1}$ から始まる長さ $t$ の履歴 $h'$ に一対一に分かれ、$P^{\pi}_{x}(h_{t+1})=\pi(a_{0}\mid x)p(x_{1}\mid x,a_{0})P^{\pi}_{x_{1}}(h')$ である。したがって左辺は、帰納法の仮定から
+$$
+\begin{aligned}
+\sum_{a_{0},x_{1}}\pi(a_{0}\mid x)p(x_{1}\mid x,a_{0})(P_{\pi}^{t}f_{\pi})(x_{1})&=\sum_{x_{1}}P_{\pi}(x,x_{1})(P_{\pi}^{t}f_{\pi})(x_{1})\\
+&=(P_{\pi}^{t+1}f_{\pi})(x)
+\end{aligned}
+$$
+に等しい。$f=1$ なら $f_{\pi}=1$ で、$P_{\pi}$ の行の和が $1$ なので $P_{\pi}^{t}1=1$ である。
+:::
+
+::: definition 価値関数と行動価値関数 {#opt:action-value-function keywords="value function V^pi = sum_t gamma^t P_pi^t r_pi of a randomized stationary policy, expected discounted reward over paths; action-value function (Q-function) Q^pi(x,a) = r(x,a) + gamma sum_y p(y|x,a) V^pi(y)" index="価値関数|かちかんすう, 行動価値関数|こうどうかちかんすう, Q 関数|きゅーかんすう, 状態価値関数|じょうたいかちかんすう"}
+確率的な定常方策 $\pi$ について、
+$$
+V^{\pi}\defeq\sum_{t=0}^{\infty}\gamma^{t}P_{\pi}^{t}r_{\pi}\in\R^{X}
+$$
+と定め、$\pi$ の**価値関数**という（$\norm{P_{\pi}^{t}r_{\pi}}\le\bar r$ なので級数は絶対収束する）。さらに $Q^{\pi}(x,a)\defeq r(x,a)+\gamma\sum_{y}p(y\mid x,a)V^{\pi}(y)$（$(x,a)\in D$）と定め、$\pi$ の**行動価値関数**（**Q 関数**）という。
+:::
+
+::: intuition
+\ref{opt:path-probability} から、$(P_{\pi}^{t}r_{\pi})(x)$ は「$x$ から方策に従って動いたとき、時刻 $t$ に得る報酬の平均」である。価値関数はそれを割り引いて足したもの、行動価値関数は「最初の一歩だけ行動 $a$ を選び、その後は方策に従う」ときの値である。
+:::
+
+::: lemma 価値関数の方程式 {#opt:value-equation keywords="V^pi is the unique solution of V = r_pi + gamma P_pi V, i.e. V^pi = (I - gamma P_pi)^{-1} r_pi; ||V^pi|| <= rbar/(1-gamma); V^pi(x) = sum_a pi(a|x) Q^pi(x,a); for a deterministic stationary policy mu, V^mu = -J^mu of the corresponding cost problem" index="価値関数の方程式|かちかんすうのほうていしき"}
+確率的な定常方策 $\pi$ について、$T_{\pi}v\defeq r_{\pi}+\gamma P_{\pi}v$（$v\in\R^{X}$）とおく。
+1. $T_{\pi}$ は $\R^{X}$ の縮小率 $\gamma$ の縮小写像で、$V^{\pi}$ はその唯一の不動点である。特に $I-\gamma P_{\pi}$ は可逆で、$V^{\pi}=(I-\gamma P_{\pi})^{-1}r_{\pi}$、$\norm{V^{\pi}}\le\frac{\bar r}{1-\gamma}$ である。
+2. $V^{\pi}(x)=\sum_{a}\pi(a\mid x)Q^{\pi}(x,a)$ である。
+3. 定常方策 $\mu$ については、対応する費用の問題の割引した費用について $V^{\mu}=-J^{\mu}$ である。
+:::
+
+::: proof
+**1.** $\abs{(P_{\pi}v)(x)}\le\sum_{y}P_{\pi}(x,y)\abs{v(y)}\le\norm v$ なので $\norm{T_{\pi}v-T_{\pi}w}=\gamma\norm{P_{\pi}(v-w)}\le\gamma\norm{v-w}$ である。級数を項別に変形すると
+$$
+r_{\pi}+\gamma P_{\pi}V^{\pi}=r_{\pi}+\sum_{t=0}^{\infty}\gamma^{t+1}P_{\pi}^{t+1}r_{\pi}=V^{\pi}
+$$
+となる（有限次元で絶対収束するので、行列を掛けることと和をとることは交換できる）。不動点の一意性は \ref{top:banach-fixed-point} による。$c=0$ の場合の一意性から $(I-\gamma P_{\pi})v=0$ の解は $0$ だけで、正方行列なので可逆である。ノルムの評価は $\sum_{t}\gamma^{t}\bar r$ による。
+
+**2.** $Q^{\pi}$ の定義を $\pi(a\mid x)$ で平均すると $r_{\pi}(x)+\gamma(P_{\pi}V^{\pi})(x)=(T_{\pi}V^{\pi})(x)=V^{\pi}(x)$ である。
+
+**3.** \ref{opt:policy-iteration.1} から、$J^{\mu}$ は $(I-\gamma P_{\mu})J=c_{\mu}=-r_{\mu}$ のただ一つの解であり、1 から $-V^{\mu}$ もその解である。
+:::
+
+## ベルマン最適作用素 {#opt:sec-rq-bellman}
+
+::: definition 行動価値関数のベルマン作用素 {#opt:q-bellman-operator keywords="Bellman optimality operator on value functions (Tv)(x) = max_a [r(x,a) + gamma sum_y p(y|x,a) v(y)]; on Q-functions (HQ)(x,a) = r(x,a) + gamma sum_y p(y|x,a) max_b Q(y,b); evaluation operator H_pi Q; greedy policy for Q" index="ベルマン最適作用素|べるまんさいてきさようそ, 行動価値関数のベルマン作用素|こうどうかちかんすうのべるまんさようそ, 貪欲な方策|どんよくなほうさく"}
+$v\in\R^{X}$、$Q\in\R^{D}$ と確率的な定常方策 $\pi$ について次のように定める。
+1. $(T^{\ast}v)(x)\defeq\max_{a\in A(x)}\bigl(r(x,a)+\gamma\sum_{y}p(y\mid x,a)v(y)\bigr)$。$T^{\ast}$ を（報酬の形の）**ベルマン最適作用素**という。
+2. $(HQ)(x,a)\defeq r(x,a)+\gamma\sum_{y}p(y\mid x,a)\max_{b\in A(y)}Q(y,b)$。
+3. $(H_{\pi}Q)(x,a)\defeq r(x,a)+\gamma\sum_{y}p(y\mid x,a)\sum_{b}\pi(b\mid y)Q(y,b)$。
+4. 定常方策 $\mu$ が $Q$ に関して**貪欲**とは、すべての $x$ で $Q(x,\mu(x))=\max_{b}Q(x,b)$ となることをいう。
+:::
+
+::: intuition
+$H$ は「今日の報酬に、明日の最善の行動の値を割り引いて足す」操作を、状態と行動の組ごとに行う。$T^{\ast}$ と違って最大化が期待値の内側にあるので、遷移を一つ標本にとるだけで $HQ$ の不偏な推定ができる。これが Q 学習の出発点になる。
+:::
+
+::: theorem 行動価値関数のベルマン方程式 {#opt:q-bellman-equation keywords="H and H_pi are gamma-contractions in the max norm; Q^pi is the unique fixed point of H_pi; H has a unique fixed point Q*; V*(x) = max_a Q*(x,a) solves V* = T* V* and equals the supremum of the discounted reward over all history-dependent policies; V^pi <= V* for all randomized stationary policies; a policy greedy for Q* is optimal and Q^mu = Q*" index="最適行動価値関数|さいてきこうどうかちかんすう, Q 関数のベルマン方程式|きゅーかんすうのべるまんほうていしき" refname="行動価値関数のベルマン方程式"}
+1. $H$ と $H_{\pi}$ は $\R^{D}$ の縮小率 $\gamma$ の縮小写像で、$Q^{\pi}$ は $H_{\pi}$ の唯一の不動点である。
+2. $H$ の唯一の不動点を $Q^{\ast}$ とし、$V^{\ast}(x)\defeq\max_{a}Q^{\ast}(x,a)$ とおくと、$V^{\ast}=T^{\ast}V^{\ast}$ であり、$-V^{\ast}$ は対応する費用の問題の最適な費用（\ref{opt:bellman-equation-discounted} の不動点）に等しい。特に、履歴に依存する方策を含むすべての方策の割引した報酬は $V^{\ast}$ 以下で、その上限が $V^{\ast}$ である。
+3. すべての確率的な定常方策 $\pi$ について $V^{\pi}\le V^{\ast}$ である。
+4. $Q^{\ast}$ に関して貪欲な定常方策 $\mu$ について、$V^{\mu}=V^{\ast}$、$Q^{\mu}=Q^{\ast}$ である。
+:::
+
+::: intuition
+最適な行動価値関数 $Q^{\ast}$ は、作用素 $H$ を繰り返し当てはめれば得られる唯一の解である。$Q^{\ast}$ さえわかれば、遷移確率を知らなくても、各状態で $Q^{\ast}$ が最大の行動を選ぶだけで最適な方策になる。履歴を使う方策やさいころを使う方策でも、これより良くはならない。
+:::
+
+::: proof
+**Step 1（縮小性）.** 【主張：1 が成り立つ。】 $Q,Q'\in\R^{D}$ と $y$ について、$\max_{b}Q(y,b)\le\max_{b}Q'(y,b)+\norm{Q-Q'}$ と、その対称な式から $\abs{\max_{b}Q(y,b)-\max_{b}Q'(y,b)}\le\norm{Q-Q'}$ である。したがって $\abs{(HQ)(x,a)-(HQ')(x,a)}\le\gamma\sum_{y}p(y\mid x,a)\norm{Q-Q'}=\gamma\norm{Q-Q'}$ である。$H_{\pi}$ でも、$\abs{\sum_{b}\pi(b\mid y)(Q-Q')(y,b)}\le\norm{Q-Q'}$ から同じ評価が成り立つ。\ref{opt:value-equation.2} から $\sum_{b}\pi(b\mid y)Q^{\pi}(y,b)=V^{\pi}(y)$ なので、$H_{\pi}Q^{\pi}$ は $Q^{\pi}$ の定義の式そのものであり、$Q^{\pi}$ は $H_{\pi}$ の不動点である。一意性は \ref{top:banach-fixed-point} による。
+
+**Step 2（費用の問題との対応）.** 【主張：2 が成り立つ。】 $Q^{\ast}=HQ^{\ast}$ は $Q^{\ast}(x,a)=r(x,a)+\gamma\sum_{y}p(y\mid x,a)V^{\ast}(y)$ を意味し、両辺で $a$ について最大をとると $V^{\ast}=T^{\ast}V^{\ast}$ である。費用 $c=-r$ のベルマン作用素 $T$（\ref{opt:bellman-operator-finite}）について、$\inf$ と $-\max$ の関係から $T(-v)=-T^{\ast}v$ がすべての $v$ で成り立つので、$-V^{\ast}$ は $T$ の不動点である。\ref{opt:bellman-equation-discounted} から $-V^{\ast}$ は最適な費用に等しく、\ref{opt:discounted-optimality.1}・\ref{opt:discounted-optimality.2} の符号を変えると後半を得る。
+
+**Step 3（確率的な方策）.** 【主張：$V^{\pi}\le V^{\ast}$。】 平均は最大値を超えないので、$V^{\pi}=T_{\pi}V^{\pi}\le T^{\ast}V^{\pi}$ である。$T^{\ast}$ は単調（$v\le w$ なら $T^{\ast}v\le T^{\ast}w$。各 $a$ の括弧の中が $\gamma p\ge0$ から大小を保つ）なので、帰納法で $V^{\pi}\le(T^{\ast})^{k}V^{\pi}$ がすべての $k$ で成り立つ。$T^{\ast}v=-T(-v)$ と \ref{opt:bellman-equation-discounted} から $(T^{\ast})^{k}V^{\pi}\to V^{\ast}$ で、$k\to\infty$ として主張を得る。
+
+**Step 4（貪欲な方策）.** 【主張：4 が成り立つ。】 $\mu$ が $Q^{\ast}$ に関して貪欲なら $T_{\mu}V^{\ast}(x)=Q^{\ast}(x,\mu(x))=V^{\ast}(x)$ なので、$V^{\ast}$ は $T_{\mu}$ の不動点で、\ref{opt:value-equation.1} から $V^{\mu}=V^{\ast}$ である。$Q^{\mu}$ の定義に代入すると $Q^{\mu}=r+\gamma\sum_{y}p(y\mid\cdot)V^{\ast}(y)=Q^{\ast}$ である。
+
+::: hypcheck
+- **$\gamma<1$**：Step 1 の縮小性と、Step 2・Step 3 での \ref{opt:bellman-equation-discounted} の適用に使った。
+- **$X$、$A(x)$ が有限**：最大値の存在（貪欲な方策の存在）と、$\R^{D}$ が有限次元で完備であることに使った。行動が無限なら最大値が達成されないことがあり、そのとき 4 の貪欲な方策は存在しない（\ref{opt:fh-no-optimal} と同じ現象）。
+- **遷移確率の和が $1$**：Step 1 の評価 $\gamma\sum_{y}p(y\mid x,a)\norm{Q-Q'}=\gamma\norm{Q-Q'}$ に使った。
+:::
+:::
+
+::: proposition 近似した Q 関数に関して貪欲な方策 {#opt:greedy-q-performance keywords="if ||Q - Q*|| <= epsilon and mu is greedy for Q then 0 <= V* - V^mu <= 2 epsilon/(1 - gamma)" index="貪欲な方策の損失|どんよくなほうさくのそんしつ"}
+$Q\in\R^{D}$ が $\norm{Q-Q^{\ast}}\le\varepsilon$ を満たし、定常方策 $\mu$ が $Q$ に関して貪欲なら、$0\le V^{\ast}-V^{\mu}\le\frac{2\varepsilon}{1-\gamma}$ である。
+:::
+
+::: proof
+$V^{\mu}\le V^{\ast}$ は \ref{opt:q-bellman-equation.3} による。$x$ を固定し、$a^{\ast}$ を $Q^{\ast}(x,\cdot)$ の最大値を達成する行動、$a\defeq\mu(x)$ とする。\ref{opt:value-equation.2} から $V^{\mu}(x)=Q^{\mu}(x,a)$ なので
+$$
+V^{\ast}(x)-V^{\mu}(x)=\bigl(Q^{\ast}(x,a^{\ast})-Q^{\ast}(x,a)\bigr)+\bigl(Q^{\ast}(x,a)-Q^{\mu}(x,a)\bigr)
+$$
+と分ける。貪欲性から $Q(x,a^{\ast})\le Q(x,a)$ なので、第 1 項は $Q^{\ast}(x,a^{\ast})-Q(x,a^{\ast})+Q(x,a)-Q^{\ast}(x,a)\le2\varepsilon$ である。第 2 項は、$Q^{\ast}=r+\gamma\sum_{y}p(y\mid\cdot)V^{\ast}(y)$ と $Q^{\mu}$ の定義から $\gamma\sum_{y}p(y\mid x,a)(V^{\ast}(y)-V^{\mu}(y))\le\gamma\norm{V^{\ast}-V^{\mu}}$ である。$x$ について最大をとると $\norm{V^{\ast}-V^{\mu}}\le2\varepsilon+\gamma\norm{V^{\ast}-V^{\mu}}$ となり、移項して主張を得る。
+:::
+
+::: example 二つの状態の問題の Q 関数 {#opt:rq-two-state keywords="Q* for the two-state example with rewards r = -c: Q*(1,s) = -2 - 2 gamma/(2 - gamma), Q*(1,m) = Q*(2,m) = -2/(2 - gamma), Q*(2,s) = 0"}
+\ref{opt:dd-two-state} の決定過程で報酬を $r\defeq-c$ とする。そこで求めた最適な費用から $V^{\ast}(1)=-\frac{2}{2-\gamma}$、$V^{\ast}(2)=0$ であり（\ref{opt:q-bellman-equation.2}）、$Q^{\ast}=r+\gamma\sum_{y}p(y\mid\cdot)V^{\ast}(y)$ に代入すると次を得る。
+$$
+\begin{aligned}
+Q^{\ast}(1,\mathrm{s})&=-2-\frac{2\gamma}{2-\gamma}, & Q^{\ast}(1,\mathrm{m})&=-1-\frac{\gamma}{2-\gamma}=-\frac{2}{2-\gamma},\\
+Q^{\ast}(2,\mathrm{s})&=0, & Q^{\ast}(2,\mathrm{m})&=-\frac{2}{2-\gamma}.
+\end{aligned}
+$$
+したがって「状態 $1$ では $\mathrm{m}$、状態 $2$ では $\mathrm{s}$」が $Q^{\ast}$ に関して貪欲である。$\gamma=0.9$ では $Q^{\ast}(1,\mathrm{s})=-\frac{40}{11}$、$Q^{\ast}(1,\mathrm{m})=Q^{\ast}(2,\mathrm{m})=-\frac{20}{11}$ である。
+:::
+
+## 標本の模型 {#opt:sec-rq-sampling}
+
+強化学習の算法は、遷移確率 $p$ を直接は使わず、「状態と行動の組を選ぶと、次の状態が一つ $p$ に従って返ってくる」という仕組みだけを使う。これを条件付き確率で次のように定める。
+
+::: definition 標本の模型 {#opt:sampling-model keywords="sampling model: a filtration (F_t), F_t-measurable state-action pairs (X_t, A_t) in D, F_{t+1}-measurable next states Y_t with P(Y_t = y | F_t) = p(y | X_t, A_t); online trajectory when X_{t+1} = Y_t; generative model when the pairs are chosen freely" index="標本の模型|ひょうほんのもけい, 生成モデル|せいせいもでる, オンラインの軌道|おんらいんのきどう"}
+確率空間 $(\Omega,\mathcal F,P)$ 上のフィルトレーション $(\mathcal F_{t})_{t\ge0}$ と、確率変数の列 $(X_{t},A_{t})$（$D$ に値をとる）、$Y_{t}$（$X$ に値をとる）の組で、次を満たすものを**標本の模型**という。
+1. $(X_{t},A_{t})$ は $\mathcal F_{t}$ 可測、$Y_{t}$ は $\mathcal F_{t+1}$ 可測である。
+2. すべての $y\in X$ と $t$ で、$P(Y_{t}=y\mid\mathcal F_{t})\defeq E[\mathbf 1_{\{Y_{t}=y\}}\mid\mathcal F_{t}]=p(y\mid X_{t},A_{t})$（a.s.）である。
+
+時刻 $t$ に得る報酬は $r(X_{t},A_{t})$ とする。$X_{t+1}=Y_{t}$ がすべての $t$ で成り立つとき**オンラインの軌道**といい、組 $(X_{t},A_{t})$ を自由に選べる場合を**生成モデル**という。
+:::
+
+::: intuition
+時刻 $t$ までに知っていること（$\mathcal F_{t}$）をもとに組 $(X_{t},A_{t})$ を選ぶと、次の状態 $Y_{t}$ は、それまでの経緯によらず遷移確率 $p(\cdot\mid X_{t},A_{t})$ に従って出てくる。実際に一本の軌道を走らせる場合も、模擬装置に好きな組を問い合わせる場合も、この形に入る。
+:::
+
+::: lemma 一歩先の条件付き期待値 {#opt:one-step-conditional keywords="for an F_t-measurable bounded random function f on X, E[f(Y_t) | F_t] = sum_y p(y | X_t, A_t) f(y)" index="一歩先の条件付き期待値|いっぽさきのじょうけんつききたいち"}
+標本の模型で、各 $y\in X$ について $f(y)$ が $\mathcal F_{t}$ 可測な有界な確率変数であるとする（$\omega$ によってよい）。このとき $f(Y_{t})\defeq\sum_{y}\mathbf 1_{\{Y_{t}=y\}}f(y)$ について次が成り立つ：
+$$
+E[f(Y_{t})\mid\mathcal F_{t}]=\sum_{y\in X}p(y\mid X_{t},A_{t})f(y)\quad\text{(a.s.)}.
+$$
+とくに $Q\in\R^{D}$ に値をとる $\mathcal F_{t}$ 可測な有界な確率変数 $Q_{t}$ について、$E[r(X_{t},A_{t})+\gamma\max_{b}Q_{t}(Y_{t},b)\mid\mathcal F_{t}]=(HQ_{t})(X_{t},A_{t})$ である。
+:::
+
+::: proof
+有限和の各項に \ref{prb:conditional-properties.4}（既知のものの取り出し。$f(y)$ は有界で $\mathcal F_{t}$ 可測）と \ref{opt:sampling-model.2} を使い、\ref{prb:conditional-properties.1} で足し合わせると前半を得る。後半は $f(y)\defeq\max_{b}Q_{t}(y,b)$ とし、$r(X_{t},A_{t})$ が $\mathcal F_{t}$ 可測であること（\ref{prb:conditional-properties.3}）と $H$ の定義を使う。
+:::
+
+::: proposition 標本の模型の構成 {#opt:sampling-construction keywords="construction of a sampling model from independent uniform variables U_0, U_1, ...: next state Y_t = psi(X_t, A_t, U_{2t+1}) by the inverse distribution function; (X_t, A_t) any function of U_0, ..., U_{2t} (online epsilon-greedy exploration, generative uniform sampling)" index="標本の模型の構成|ひょうほんのもけいのこうせい"}
+$U_{0},U_{1},\dots$ を独立で一様分布 $U(0,1)$ に従う確率変数とする（\ref{prb:independent-sequence-existence.2} から存在する）。$X=\{y_{1},\dots,y_{m}\}$ と番号を付け、$(x,a)\in D$、$u\in[0,1)$ について、$\sum_{j<k}p(y_{j}\mid x,a)\le u<\sum_{j\le k}p(y_{j}\mid x,a)$ となる $k$ で $\psi(x,a,u)\defeq y_{k}$ と定める（$u$ がどの区間にも入らない場合は $y_{1}$ とする）。$\mathcal F_{t}\defeq\sigma(U_{0},\dots,U_{2t})$ とし、各 $t$ で $(X_{t},A_{t})$ を $\mathcal F_{t}$ 可測な $D$ 値の確率変数、$Y_{t}\defeq\psi(X_{t},A_{t},U_{2t+1})$ とすると、これは標本の模型である。
+:::
+
+::: proof
+$Y_{t}$ は $U_{0},\dots,U_{2t+1}$ の可測関数なので $\mathcal F_{t+1}$ 可測である。$(x,a)\in D$ を固定すると、$P(\psi(x,a,U)=y_{k})$ は長さ $p(y_{k}\mid x,a)$ の区間の確率で、$U$ が一様分布なので $p(y_{k}\mid x,a)$ に等しい。$\sigma(U_{2t+1})$ と $\mathcal F_{t}$ は独立である（\ref{prb:pi-system-independence.2}）。$D$ は有限集合なので
+$$
+\mathbf 1_{\{Y_{t}=y\}}=\sum_{(x,a)\in D}\mathbf 1_{\{(X_{t},A_{t})=(x,a)\}}\mathbf 1_{\{\psi(x,a,U_{2t+1})=y\}}
+$$
+と書ける。各項に既知のものの取り出し（\ref{prb:conditional-properties.4}）と独立性（\ref{prb:conditional-properties.6}）を使うと、$P(Y_{t}=y\mid\mathcal F_{t})=\sum_{(x,a)}\mathbf 1_{\{(X_{t},A_{t})=(x,a)\}}p(y\mid x,a)=p(y\mid X_{t},A_{t})$ を得る。
+:::
+
+::: example 典型的な標本の集め方 {#opt:sampling-examples keywords="generative model with i.i.d. uniform state-action pairs; online trajectory with epsilon-greedy exploration based on the current Q-table"}
+1. （生成モデル）$(X_{t},A_{t})\defeq\phi(U_{2t})$ とし、$\phi$ で一様分布 $U(0,1)$ を $D$ 上の一様分布に移す（\ref{opt:sampling-construction} の $\psi$ と同じ作り方）。$(X_{t},A_{t})$ は独立で同じ分布に従う。
+2. （オンラインの軌道と $\varepsilon$-貪欲な探索）$X_{0}$ を定数とし、$X_{t+1}\defeq Y_{t}$ とする。時刻 $t$ までの標本から計算した表 $Q_{t}$ に対し、$U_{2t}<\varepsilon$ なら $A(X_{t})$ から一様に（$U_{2t}/\varepsilon$ を使って）選び、そうでなければ $Q_{t}(X_{t},\cdot)$ を最大にする行動（固定した順序で最初のもの）を選ぶ。$Q_{t}$ が $U_{0},\dots,U_{2t-1}$ の関数なら、$A_{t}$ は $\mathcal F_{t}$ 可測である。
+:::
+
+## 問題 {#opt:sec-rq-problems}
+
+::: problem {#opt:prob-rq-randomized}
+\ref{opt:rq-two-state} の決定過程（$\gamma=0.9$）で、どちらの状態でも確率 $\frac12$ ずつ $\mathrm{s}$ と $\mathrm{m}$ を選ぶ確率的な方策 $\pi$ の価値関数 $V^{\pi}$ を求め、\ref{opt:q-bellman-equation.3} を確かめよ。
+:::
+
+::: solution
+$P_{\pi}$ は、状態 $1$ から $1$ へ $\frac12+\frac14=\frac34$、$2$ へ $\frac14$、状態 $2$ から $1$ へ $\frac14$、$2$ へ $\frac34$ の行列で、$r_{\pi}(1)=-\frac32$、$r_{\pi}(2)=-\frac12$ である。$V=r_{\pi}+0.9P_{\pi}V$ の両辺を $40$ 倍して整理すると
+$$
+13V(1)-9V(2)=-60,\qquad -9V(1)+13V(2)=-20
+$$
+となる。係数の行列式は $169-81=88$ で、クラメルの公式から $V^{\pi}(1)=\frac{-780-180}{88}=-\frac{120}{11}$、$V^{\pi}(2)=\frac{-260-540}{88}=-\frac{100}{11}$ を得る。$V^{\ast}(1)=-\frac{20}{11}$、$V^{\ast}(2)=0$ より $V^{\pi}\le V^{\ast}$ である。
+:::
+
+::: problem {#opt:prob-rq-q-iteration}
+$H$ の反復 $Q_{k+1}\defeq HQ_{k}$ について $\norm{Q_{k}-Q^{\ast}}\le\gamma^{k}\norm{Q_{0}-Q^{\ast}}$ を示し、$Q_{k}$ に関して貪欲な方策 $\mu_{k}$ が $\norm{V^{\ast}-V^{\mu_{k}}}\le\frac{2\gamma^{k}}{1-\gamma}\norm{Q_{0}-Q^{\ast}}$ を満たすことを示せ。
+:::
+
+::: solution
+$Q^{\ast}=HQ^{\ast}$ と \ref{opt:q-bellman-equation.1} から $\norm{Q_{k+1}-Q^{\ast}}=\norm{HQ_{k}-HQ^{\ast}}\le\gamma\norm{Q_{k}-Q^{\ast}}$ で、帰納法で前半を得る。後半は \ref{opt:greedy-q-performance} に $\varepsilon\defeq\gamma^{k}\norm{Q_{0}-Q^{\ast}}$ を当てはめればよい。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 報酬を確定的な $r(X_{t},A_{t})$ としたが、有界な確率的な報酬 $R_{t}$（$\mathcal F_{t+1}$ 可測で $E[R_{t}\mid\mathcal F_{t}]=r(X_{t},A_{t})$）でも以下の頁の議論はそのまま通る。状態と行動の有限性は、貪欲な方策の存在と、$\R^{D}$ の上の表として値を保存できること（表形式）に使った。\ref{opt:greedy-q-performance} の係数 $\frac{2}{1-\gamma}$ は、$\varepsilon$ の誤差が将来にわたって積み重なることを表す。
+
+**変形と一般化.** 状態が無限（あるいは連続）の場合は、行動価値関数を有限個のパラメータの関数で近似する（関数近似）。そのときの困難は \see{opt:page-rl-divergence} で扱う。割引のない平均報酬の問題や、終点で止まる問題でも、ベルマン作用素の性質を適切な重みのノルムで取り直すと同様の枠組みが作れる（ここでは証明しない）。
+
+**高い視点から.** 動的計画法が「地図（遷移確率）を見て最短路を計算する」方法だとすれば、強化学習は「地図なしで歩き回り、歩いた経験から地図の要点だけを覚える」方法である。行動価値関数は、その要点を「この交差点でこの道を選んだらどれだけ得か」という形で直接記録する帳簿にあたる。ベルマンの著書（R. Bellman, *Dynamic Programming*, Princeton University Press, 1957。書誌は 2026-12-31 に検索で確認）以来の不動点の見方が、標本だけを使う算法の正しさの根拠になる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

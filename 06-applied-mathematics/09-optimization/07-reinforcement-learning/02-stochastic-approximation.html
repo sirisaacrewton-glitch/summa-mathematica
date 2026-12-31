@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>確率近似：ロビンス–ジークムントの定理とロビンス–モンロー法 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/07-reinforcement-learning/02-stochastic-approximation.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 確率近似：ロビンス–ジークムントの定理とロビンス–モンロー法 {#opt:page-stochastic-approximation keywords="stochastic approximation, Robbins-Siegmund theorem on nonnegative almost supermartingales, localization by stopping times, Robbins-Monro procedure for root finding with noisy observations, step sizes sum a_n = infinity and sum a_n^2 < infinity, almost sure convergence, sample mean as a Robbins-Monro procedure, noisy iteration of a contraction in the Euclidean norm, averaging of martingale-difference noise"}
+
+関数 $f$ の値が雑音つきでしか観測できないとき、方程式 $f(x)=0$ の根を求めるには、観測値の方向に少しずつ動き、その歩幅を次第に小さくしていけばよい。これが**確率近似**の考え方で、ロビンスとモンローの論文（H. Robbins, S. Monro, A stochastic approximation method, Ann. Math. Statist. 22 (1951) 400–407。書誌は 2026-12-31 に検索で確認）に始まる。強化学習の Q 学習や TD 学習は、ベルマン方程式の根を雑音つきの観測で求める確率近似である。このページでは、収束の証明の道具である (1) **ロビンス–ジークムントの定理**（ほとんど優マルチンゲールの収束）を証明し、それを使って (2) 歩幅が $\sum a_{n}=\infty$、$\sum a_{n}^{2}<\infty$ を満たすときの**ロビンス–モンロー法**の概収束、(3) マルチンゲール差の雑音の平均化、(4) ユークリッドノルムで縮小する写像の雑音つき反復の概収束を示す。最大値ノルムの場合と Q 学習は \see{opt:page-q-learning} で扱う。
+
+## 記法と定義の確認 {#opt:sec-sa-notation}
+
+::: notation
+- 確率空間 $(\Omega,\mathcal F,P)$ とフィルトレーション $(\mathcal F_{n})_{n\ge0}$（\ref{prb:martingale.1}）を固定する。条件付き期待値の性質は \ref{prb:conditional-properties} を、項目の番号で引用する。等式・不等式に付ける「a.s.」は、条件付き期待値を含む式では断らずに省くことがある。
+- 確率変数の列 $(Z_{n})$ が**適合**しているとは各 $Z_{n}$ が $\mathcal F_{n}$ 可測なことをいう。
+- **歩幅の条件**とは、非負の数（または確率変数）の列 $(a_{n})$ について $\sum_{n}a_{n}=\infty$ かつ $\sum_{n}a_{n}^{2}<\infty$ となることをいう。例：$a_{n}=\frac{1}{n+1}$、より一般に $a_{n}=(n+1)^{-\kappa}$（$\frac12<\kappa\le1$）。
+- **選択公理**：使わない（$\ZF$）。
+:::
+
+## ロビンス–ジークムントの定理 {#opt:sec-sa-robbins-siegmund}
+
+::: theorem ロビンス–ジークムントの定理 {#opt:robbins-siegmund keywords="Robbins-Siegmund theorem (1971): if V_n, beta_n, xi_n, zeta_n are nonnegative adapted, integrable, E[V_{n+1} | F_n] <= (1 + beta_n) V_n + xi_n - zeta_n, sum beta_n < infinity and sum xi_n < infinity a.s., then V_n converges a.s. to a finite limit and sum zeta_n < infinity a.s.; almost supermartingale" index="ロビンス–ジークムントの定理|ろびんすじーくむんとのていり, ほとんど優マルチンゲール|ほとんどゆうまるちんげーる" refname="ロビンス–ジークムントの定理"}
+$V_{n},\beta_{n},\xi_{n},\zeta_{n}$ を非負の適合した確率変数の列とし、$V_{n},\xi_{n},\zeta_{n}$ は可積分であるとする。すべての $n$ で
+$$
+E[V_{n+1}\mid\mathcal F_{n}]\le(1+\beta_{n})V_{n}+\xi_{n}-\zeta_{n}
+\label{opt:eq-almost-supermartingale}
+$$
+が成り立ち、ほとんど確実に $\sum_{n}\beta_{n}<\infty$、$\sum_{n}\xi_{n}<\infty$ であるとする。このとき、ほとんど確実に $V_{n}$ は有限の極限に収束し、$\sum_{n}\zeta_{n}<\infty$ である。
+:::
+
+::: intuition
+毎回の期待値の増え方が「わずかな倍率 $1+\beta_{n}$ と、足し合わせて有限な量 $\xi_{n}$」でおさえられる非負の量は、ほとんど確実に収束する。さらに、毎回差し引かれる量 $\zeta_{n}$ は合計しても有限である。収束の証明では、$\zeta_{n}$ に「目標からの距離」を入れ、その合計が有限であることから距離が $0$ に近づくことを導く。
+:::
+
+::: proof
+**Step 1（倍率の除去）.** 【主張：$\pi_{n}\defeq\prod_{k<n}(1+\beta_{k})$、$V'_{n}\defeq V_{n}/\pi_{n}$、$\xi'_{n}\defeq\xi_{n}/\pi_{n+1}$、$\zeta'_{n}\defeq\zeta_{n}/\pi_{n+1}$ とおくと、$E[V'_{n+1}\mid\mathcal F_{n}]\le V'_{n}+\xi'_{n}-\zeta'_{n}$ である。】 $\pi_{n+1}\ge1$ は $\mathcal F_{n}$ 可測で、$1/\pi_{n+1}$ は $[0,1]$ に値をとる有界な確率変数である。$V'_{n}\le V_{n}$ などから各量は可積分である。既知のものの取り出し（\ref{prb:conditional-properties.4}）と単調性（\ref{prb:conditional-properties.2}）から
+$$
+\begin{aligned}
+E[V'_{n+1}\mid\mathcal F_{n}]&=\frac{E[V_{n+1}\mid\mathcal F_{n}]}{\pi_{n+1}}\\
+&\le\frac{(1+\beta_{n})V_{n}+\xi_{n}-\zeta_{n}}{\pi_{n+1}}\\
+&=V'_{n}+\xi'_{n}-\zeta'_{n}
+\end{aligned}
+$$
+である（$\pi_{n+1}=(1+\beta_{n})\pi_{n}$ を使った）。
+
+**Step 2（優マルチンゲール）.** 【主張：$U_{n}\defeq V'_{n}-\sum_{k<n}(\xi'_{k}-\zeta'_{k})$ は優マルチンゲールである。】 $U_{n}$ は適合して可積分で、$\sum_{k<n+1}$ のうち $k=n$ の項は $\mathcal F_{n}$ 可測なので、Step 1 から $E[U_{n+1}\mid\mathcal F_{n}]\le V'_{n}+\xi'_{n}-\zeta'_{n}-\sum_{k\le n}(\xi'_{k}-\zeta'_{k})=U_{n}$ である。
+
+**Step 3（局所化）.** 【主張：$U_{n}$ はほとんど確実に有限の極限に収束する。】 $c>0$ について $\tau_{c}\defeq\inf\{n:\sum_{k\le n}\xi'_{k}>c\}$（$\inf\emptyset=\infty$）とおく。$\sum_{k\le n}\xi'_{k}$ は $\mathcal F_{n}$ 可測なので $\tau_{c}$ は停止時刻である。停止過程 $U_{n\wedge\tau_{c}}$ は優マルチンゲールである（$-U$ に \ref{prb:optional-stopping.1} を使う）。$m\le\tau_{c}$ なら $\sum_{k<m}\xi'_{k}\le c$ なので、$V'\ge0$、$\zeta'\ge0$ から $U_{n\wedge\tau_{c}}\ge-\sum_{k<n\wedge\tau_{c}}\xi'_{k}\ge-c$ である。したがって $U_{n\wedge\tau_{c}}+c$ は非負の優マルチンゲールで、\ref{prb:martingale-convergence} からほとんど確実に有限の極限をもつ。集合 $\{\tau_{c}=\infty\}$ の上では $U_{n\wedge\tau_{c}}=U_{n}$ なので、$U_{n}$ は収束する。$\sum_{k}\xi'_{k}\le\sum_{k}\xi_{k}<\infty$（a.s.）から、$P\bigl(\bigcup_{c\in\N}\{\tau_{c}=\infty\}\bigr)=1$ であり、主張を得る。
+
+**Step 4（結論）.** 【主張：$V_{n}$ は収束し、$\sum\zeta_{n}<\infty$。】 $V'_{n}+\sum_{k<n}\zeta'_{k}=U_{n}+\sum_{k<n}\xi'_{k}$ で、右辺はほとんど確実に有限の極限をもつ。左辺の第 2 項は $n$ について増加し、第 1 項は非負なので、$\sum_{k}\zeta'_{k}<\infty$ であり、したがって $V'_{n}$ も収束する。$\log\pi_{n}=\sum_{k<n}\log(1+\beta_{k})\le\sum_{k<n}\beta_{k}$ から $\pi_{n}$ は有限の極限 $\pi_{\infty}\ge1$ に増加して収束する。よって $V_{n}=\pi_{n}V'_{n}$ は収束し、$\sum\zeta_{n}=\sum\pi_{n+1}\zeta'_{n}\le\pi_{\infty}\sum\zeta'_{n}<\infty$ である。
+
+::: hypcheck
+- **非負性**：Step 3 で停止過程を下から $-c$ でおさえ、Step 4 で $\sum\zeta'$ の有限性を引き出すのに使った。$V_{n}$ が非負でないと、たとえば $V_{n}=-n$ は \eqref{opt:eq-almost-supermartingale}（$\beta=\xi=\zeta=0$ で $E[V_{n+1}\mid\mathcal F_{n}]\le V_{n}$）を満たすが収束しない。
+- **$\sum\xi_{n}<\infty$**：Step 3 の局所化に使った。$\xi_{n}=1$ なら $V_{n}=n$ が反例である。
+- **$\sum\beta_{n}<\infty$**：Step 4 で $\pi_{\infty}<\infty$ に使った。$\beta_{n}=1$ なら $V_{n}=2^{n}$ が反例である。
+- **可積分性**：条件付き期待値と優マルチンゲールを定義するために仮定した。$\beta_{n}$ は可積分でなくてよい（Step 1 で $1/\pi_{n+1}$ が有界なことだけを使った）。
+:::
+:::
+
+::: supplement
+**出典.** H. Robbins, D. Siegmund, A convergence theorem for non negative almost supermartingales and some applications, in: J. S. Rustagi (ed.), *Optimizing Methods in Statistics*, Academic Press, 1971（題と年・編者・出版社は 2026-12-31 に検索で確認。頁 233–257 は二次資料の記載だけで、一次資料では確認していない）。上の証明の局所化の議論は標準的なもので、原論文の証明の形とは確認していない。
+:::
+
+## ロビンス–モンロー法 {#opt:sec-sa-robbins-monro}
+
+::: theorem ロビンス–モンロー法の概収束 {#opt:robbins-monro keywords="Robbins-Monro procedure x_{n+1} = x_n - a_n Y_n with E[Y_n | F_n] = f(x_n), E[Y_n^2 | F_n] <= C(1 + (x_n - theta)^2), (x - theta) f(x) > 0 bounded away from 0 on compact sets avoiding theta, step sizes sum a_n = infinity, sum a_n^2 < infinity; then x_n -> theta almost surely (Blum 1954 type result, proof via Robbins-Siegmund)" index="ロビンス–モンロー法|ろびんすもんろーほう, 確率近似|かくりつきんじ" refname="ロビンス–モンロー法の概収束"}
+$\theta\in\R$ と可測関数 $f\colon\R\to\R$ が、すべての $0<\varepsilon<1$ について
+$$
+\inf\{(x-\theta)f(x):\varepsilon\le\abs{x-\theta}\le\varepsilon^{-1}\}>0
+$$
+を満たすとする。正の数の列 $(a_{n})$ は歩幅の条件を満たすとする。$x_{0}\in L^{2}$ を $\mathcal F_{0}$ 可測とし、$Y_{n}\in L^{2}$ を $\mathcal F_{n+1}$ 可測な確率変数で、ある定数 $C$ について
+$$
+E[Y_{n}\mid\mathcal F_{n}]=f(x_{n}),\qquad E[Y_{n}^{2}\mid\mathcal F_{n}]\le C\bigl(1+(x_{n}-\theta)^{2}\bigr)
+$$
+を満たすものとする。ここで $x_{n+1}\defeq x_{n}-a_{n}Y_{n}$ である。このとき $x_{n}\to\theta$（a.s.）である。
+:::
+
+::: intuition
+根 $\theta$ の右では $f$ が正、左では負なので、観測値 $Y_{n}$ の符号と逆向きに動けば平均的には根に近づく。歩幅の和が無限大なので根まで届くだけの距離を進め、歩幅の二乗の和が有限なので雑音の影響は積み重なっても有限にとどまる。
+:::
+
+::: proof
+**Step 1（二乗誤差の漸化式）.** 【主張：$V_{n}\defeq(x_{n}-\theta)^{2}$ について $E[V_{n+1}\mid\mathcal F_{n}]\le(1+Ca_{n}^{2})V_{n}+Ca_{n}^{2}-2a_{n}(x_{n}-\theta)f(x_{n})$ である。】 帰納法で $x_{n}\in L^{2}$（$x_{n+1}$ は $L^{2}$ の元の一次結合）で、$x_{n}$ は $\mathcal F_{n}$ 可測である。展開すると $V_{n+1}=V_{n}-2a_{n}(x_{n}-\theta)Y_{n}+a_{n}^{2}Y_{n}^{2}$ である。$(x_{n}-\theta)Y_{n}$ はコーシー–シュワルツの不等式から可積分で、既知のものの取り出し（\ref{prb:conditional-properties.4}）から $E[(x_{n}-\theta)Y_{n}\mid\mathcal F_{n}]=(x_{n}-\theta)f(x_{n})$ である。$E[Y_{n}^{2}\mid\mathcal F_{n}]$ の仮定と合わせて主張を得る。
+
+**Step 2（ロビンス–ジークムントの定理の適用）.** 【主張：$V_{n}$ はほとんど確実に有限の極限 $L$ に収束し、$\sum_{n}a_{n}(x_{n}-\theta)f(x_{n})<\infty$ である。】 $\zeta_{n}\defeq2a_{n}(x_{n}-\theta)f(x_{n})$ は Step 1 から $2a_{n}E[(x_{n}-\theta)Y_{n}\mid\mathcal F_{n}]$ に等しく可積分で、仮定から非負である（$x_{n}=\theta$ なら $0$）。$\beta_{n}=\xi_{n}\defeq Ca_{n}^{2}$ は定数で和が有限である。\ref{opt:robbins-siegmund} から主張を得る。
+
+**Step 3（極限が 0）.** 【主張：$L=0$（a.s.）。】 Step 2 の結論が成り立つ $\omega$ で $L>0$ と仮定する。ある $N$ より先で $\frac L2\le V_{n}\le2L$、すなわち $\sqrt{L/2}\le\abs{x_{n}-\theta}\le\sqrt{2L}$ である。$\varepsilon\defeq\min(\sqrt{L/2},(2L)^{-1/2},\frac12)$ とすると、仮定から $\delta\defeq\inf\{(x-\theta)f(x):\varepsilon\le\abs{x-\theta}\le\varepsilon^{-1}\}>0$ で、$n\ge N$ について $(x_{n}-\theta)f(x_{n})\ge\delta$ である。すると $\sum_{n\ge N}a_{n}(x_{n}-\theta)f(x_{n})\ge\delta\sum_{n\ge N}a_{n}=\infty$ となり、Step 2 に反する。よって $L=0$、すなわち $x_{n}\to\theta$ である。
+
+::: hypcheck
+- **$\sum a_{n}^{2}<\infty$**：Step 2 で $\sum\beta_{n},\sum\xi_{n}<\infty$ に使った。$a_{n}=1$ だと雑音が減らず収束しない（$f(x)=x$、$Y_{n}=x_{n}+\varepsilon_{n}$ で $\varepsilon_{n}$ が独立な $\pm1$ なら $x_{n+1}=-\varepsilon_{n}$）。
+- **$\sum a_{n}=\infty$**：Step 3 に使った。$\sum a_{n}<\infty$ なら、雑音がなくても $x_{n}$ は根から離れたところで止まりうる（$f(x)=x$ で $x_{n+1}=(1-a_{n})x_{n}$ なら $x_{n}\to x_{0}\prod(1-a_{n})\ne0$）。
+- **$f$ の符号の条件**：Step 2 で $\zeta_{n}\ge0$、Step 3 で $\delta>0$ に使った。$\theta$ から遠い所で $(x-\theta)f(x)$ が $0$ に近づいてもよい（下限は有界な範囲でだけ仮定した）。
+- **条件付き分散の増大の条件**：Step 1 に使った。これがないと、$f$ が急に増える場合に反復が振動して発散しうる。
+:::
+:::
+
+::: example 標本平均 {#opt:robbins-monro-mean keywords="estimating a mean by Robbins-Monro with a_n = 1/(n+1) gives the sample mean; strong law of large numbers for i.i.d. L^2 variables as a consequence"}
+$Z_{0},Z_{1},\dots$ を独立で同じ分布に従う $L^{2}$ の確率変数、$m\defeq E[Z_{0}]$ とし、$\mathcal F_{n}\defeq\sigma(Z_{0},\dots,Z_{n-1})$、$x_{0}\defeq0$、$Y_{n}\defeq x_{n}-Z_{n}$、$a_{n}\defeq\frac1{n+1}$ とする。$f(x)\defeq x-m$ は $(x-m)f(x)=(x-m)^{2}$ で、仮定を満たす。$Z_{n}$ と $\mathcal F_{n}$ の独立性（\ref{prb:conditional-properties.6}）から $E[Y_{n}\mid\mathcal F_{n}]=x_{n}-m$、$E[Y_{n}^{2}\mid\mathcal F_{n}]=(x_{n}-m)^{2}+\operatorname{Var}(Z_{0})$ である。帰納法で $x_{n}=\frac1n\sum_{k<n}Z_{k}$（$n\ge1$）となるので、\ref{opt:robbins-monro} から標本平均は $m$ に概収束する。これは $L^{2}$ の場合の大数の強法則（\ref{prb:strong-law}）の別証明になっている。
+:::
+
+## 雑音の平均化と縮小写像の確率的反復 {#opt:sec-sa-contraction}
+
+::: lemma 雑音の平均化 {#opt:noise-averaging keywords="averaging of martingale-difference noise: W_{t+1} = (1 - alpha_t) W_t + alpha_t w_t with alpha_t in [0,1] adapted, sum alpha_t = infinity, sum alpha_t^2 < infinity a.s., E[w_t | F_t] = 0, E[w_t^2 | F_t] <= K; then W_t -> 0 almost surely" index="雑音の平均化|ざつおんのへいきんか, マルチンゲール差|まるちんげーるさ"}
+$\alpha_{t}$ を $[0,1]$ に値をとる適合した確率変数の列で、ほとんど確実に $\sum_{t}\alpha_{t}=\infty$、$\sum_{t}\alpha_{t}^{2}<\infty$ を満たすものとする。$w_{t}\in L^{2}$ を $\mathcal F_{t+1}$ 可測で、定数 $K$ について $E[w_{t}\mid\mathcal F_{t}]=0$、$E[w_{t}^{2}\mid\mathcal F_{t}]\le K$ を満たすものとする。$\mathcal F_{0}$ 可測な $W_{0}\in L^{2}$ から $W_{t+1}\defeq(1-\alpha_{t})W_{t}+\alpha_{t}w_{t}$ と定めると、$W_{t}\to0$（a.s.）である。
+:::
+
+::: proof
+帰納法で $W_{t}\in L^{2}$ は $\mathcal F_{t}$ 可測である。$W_{t}w_{t}$ はコーシー–シュワルツの不等式から可積分で、既知のものの取り出し（\ref{prb:conditional-properties.4}）から $E[\alpha_{t}(1-\alpha_{t})W_{t}w_{t}\mid\mathcal F_{t}]=\alpha_{t}(1-\alpha_{t})W_{t}E[w_{t}\mid\mathcal F_{t}]=0$ である。$0\le\alpha_{t}\le1$ から $(1-\alpha_{t})^{2}\le1-\alpha_{t}$ なので、
+$$
+\begin{aligned}
+E[W_{t+1}^{2}\mid\mathcal F_{t}]&=(1-\alpha_{t})^{2}W_{t}^{2}+\alpha_{t}^{2}E[w_{t}^{2}\mid\mathcal F_{t}]\\
+&\le W_{t}^{2}+K\alpha_{t}^{2}-\alpha_{t}W_{t}^{2}
+\end{aligned}
+$$
+である。\ref{opt:robbins-siegmund} を $V_{t}\defeq W_{t}^{2}$、$\beta_{t}\defeq0$、$\xi_{t}\defeq K\alpha_{t}^{2}$、$\zeta_{t}\defeq\alpha_{t}W_{t}^{2}$（いずれも可積分）に当てはめると、$W_{t}^{2}$ は有限の極限 $L$ に収束し、$\sum_{t}\alpha_{t}W_{t}^{2}<\infty$ である。$L>0$ なら、ある時刻より先で $W_{t}^{2}\ge\frac L2$ となり、$\sum\alpha_{t}=\infty$ から $\sum\alpha_{t}W_{t}^{2}=\infty$ となって矛盾する。よって $L=0$ である。
+:::
+
+::: theorem ユークリッドノルムの縮小写像の確率的反復 {#opt:euclidean-contraction-sa keywords="stochastic approximation for a contraction F in the Euclidean norm with modulus gamma < 1 and fixed point x*: x_{n+1} = x_n + a_n (F(x_n) - x_n + w_n), a_n in [0,1] adapted with sum a_n = infinity, sum a_n^2 < infinity a.s., E[w_n | F_n] = 0, E[|w_n|^2 | F_n] <= A + B |x_n - x*|^2; then x_n -> x* almost surely" index="縮小写像の確率的反復|しゅくしょうしゃぞうのかくりつてきはんぷく" refname="ユークリッドノルムの縮小写像の確率的反復"}
+$F\colon\R^{d}\to\R^{d}$ がユークリッドノルム $\abs{\cdot}$ について縮小率 $\gamma<1$ の縮小写像で、不動点を $x^{\ast}$ とする。$a_{n}$ を $[0,1]$ に値をとる適合した確率変数の列で、ほとんど確実に $\sum a_{n}=\infty$、$\sum a_{n}^{2}<\infty$ を満たすものとする。$x_{0}\in L^{2}$ を $\mathcal F_{0}$ 可測とし、$w_{n}$ を $\mathcal F_{n+1}$ 可測で $\abs{w_{n}}\in L^{2}$、定数 $A,B$ について
+$$
+E[w_{n}\mid\mathcal F_{n}]=0,\qquad E[\abs{w_{n}}^{2}\mid\mathcal F_{n}]\le A+B\abs{x_{n}-x^{\ast}}^{2}
+$$
+を満たす $\R^{d}$ 値の確率変数とする（条件付き期待値は成分ごと）。$x_{n+1}\defeq x_{n}+a_{n}\bigl(F(x_{n})-x_{n}+w_{n}\bigr)$ と定めると、$x_{n}\to x^{\ast}$（a.s.）である。
+:::
+
+::: intuition
+縮小写像の不動点は、$x\mapsto F(x)$ を繰り返せば求まる（\ref{top:banach-fixed-point}）。$F(x)$ が雑音つきでしか評価できなくても、いまの点と評価値の内分点へ少しずつ動き、その割合を歩幅の条件に従って減らしていけば、やはり不動点に近づく。
+:::
+
+::: proof
+**Step 1（決定的な部分の縮み）.** 【主張：$\abs{x_{n}+a_{n}(F(x_{n})-x_{n})-x^{\ast}}^{2}\le(1-(1-\gamma)a_{n})\abs{x_{n}-x^{\ast}}^{2}$ である。】 左辺の中身は $(1-a_{n})(x_{n}-x^{\ast})+a_{n}(F(x_{n})-F(x^{\ast}))$ で、三角不等式と縮小性からそのノルムは $(1-a_{n})\abs{x_{n}-x^{\ast}}+a_{n}\gamma\abs{x_{n}-x^{\ast}}=(1-(1-\gamma)a_{n})\abs{x_{n}-x^{\ast}}$ 以下である。$0\le1-(1-\gamma)a_{n}\le1$ なので、二乗はそれ自身以下である。
+
+**Step 2（二乗誤差の漸化式）.** 【主張：$V_{n}\defeq\abs{x_{n}-x^{\ast}}^{2}$ について $E[V_{n+1}\mid\mathcal F_{n}]\le(1+Ba_{n}^{2})V_{n}+Aa_{n}^{2}-(1-\gamma)a_{n}V_{n}$ である。】 $u_{n}\defeq x_{n}+a_{n}(F(x_{n})-x_{n})-x^{\ast}$ は $\mathcal F_{n}$ 可測で、$V_{n+1}=\abs{u_{n}}^{2}+2a_{n}\langle u_{n},w_{n}\rangle+a_{n}^{2}\abs{w_{n}}^{2}$ である。帰納法で $\abs{x_{n}}\in L^{2}$（$F$ はリプシッツなので $\abs{F(x_{n})}\le\abs{F(x^{\ast})}+\gamma\abs{x_{n}-x^{\ast}}$）であり、内積の項は成分ごとに既知のものの取り出しを使うと条件付き期待値が $0$ である。Step 1 と仮定を合わせて主張を得る。
+
+**Step 3（結論）.** 【主張：$x_{n}\to x^{\ast}$。】 \ref{opt:robbins-siegmund} を $\beta_{n}\defeq Ba_{n}^{2}$、$\xi_{n}\defeq Aa_{n}^{2}$、$\zeta_{n}\defeq(1-\gamma)a_{n}V_{n}$ に当てはめると、$V_{n}$ は有限の極限 $L$ に収束し、$\sum a_{n}V_{n}<\infty$ である。\ref{opt:noise-averaging} の証明の最後と同じく、$\sum a_{n}=\infty$ から $L=0$ である。
+
+::: hypcheck
+- **縮小性**：Step 1 に使った。縮小率 $\gamma=1$（たとえば回転）では $\zeta_{n}=0$ となり、収束は保証されない。
+- **ユークリッドノルム**：Step 2 で、二乗ノルムの展開と内積の項の消去に使った。最大値ノルムで縮小する写像では二乗の展開が使えないので、成分ごとに上下からはさむ別の議論が要る（\see{opt:page-q-learning}）。
+- **歩幅の条件**：Step 3 で、$\sum\beta_{n},\sum\xi_{n}<\infty$ と $L=0$ に使った。
+- **$a_{n}\le1$**：Step 1 で $(1-a_{n})\ge0$ と、二乗を元の量でおさえるのに使った。
+:::
+:::
+
+## 問題 {#opt:sec-sa-problems}
+
+::: problem {#opt:prob-sa-quantile}
+$Z_{0},Z_{1},\dots$ を独立で同じ連続な分布関数 $G$ に従う確率変数とし、$0<q<1$ について $G(\theta)=q$ となる $\theta$ がただ一つで、$G$ は $\theta$ の近くで真に増加するとする。$x_{n+1}\defeq x_{n}-a_{n}(\mathbf 1_{\{Z_{n}\le x_{n}\}}-q)$（$x_{0}=0$、$a_{n}=\frac1{n+1}$）が $\theta$ に概収束することを示せ（分位点の確率近似）。
+:::
+
+::: solution
+$\mathcal F_{n}\defeq\sigma(Z_{0},\dots,Z_{n-1})$ とし、$Y_{n}\defeq\mathbf 1_{\{Z_{n}\le x_{n}\}}-q$ とおく。$x_{n}$ は $\mathcal F_{n}$ 可測、$Z_{n}$ は $\mathcal F_{n}$ と独立なので、$E[Y_{n}\mid\mathcal F_{n}]=G(x_{n})-q\eqdef f(x_{n})$ である（$\mathbf 1_{\{Z_{n}\le x\}}$ を $x$ の有理数の近似で書き、独立性と条件付き単調収束を使う）。$\abs{Y_{n}}\le1$ なので条件付き二乗平均は $1$ 以下である。$G$ は単調で $G(\theta)=q$、$\theta$ の近くで真に増加し $\theta$ がただ一つなので、$x>\theta$ で $G(x)>q$、$x<\theta$ で $G(x)<q$ であり、$G$ の単調性から $\varepsilon\le\abs{x-\theta}\le\varepsilon^{-1}$ での $(x-\theta)f(x)$ の下限は $\varepsilon\min(G(\theta+\varepsilon)-q,\ q-G(\theta-\varepsilon))>0$ 以上である。\ref{opt:robbins-monro} から $x_{n}\to\theta$（a.s.）である。
+:::
+
+::: problem {#opt:prob-sa-step-sizes}
+(1) $a_{n}=(n+1)^{-\kappa}$ が歩幅の条件を満たすのは $\frac12<\kappa\le1$ のときに限ることを示せ。(2) \ref{opt:noise-averaging} で $\alpha_{t}=\frac1{t+1}$、$W_{0}=0$ のとき、$W_{t}$ は $w_{0},\dots,w_{t-1}$ の平均であることを示せ。
+:::
+
+::: solution
+(1) $\sum(n+1)^{-\kappa}$ は $\kappa\le1$ で発散し $\kappa>1$ で収束し、$\sum(n+1)^{-2\kappa}$ は $2\kappa>1$ で収束し $2\kappa\le1$ で発散する（積分判定法）。両方の条件を満たすのは $\frac12<\kappa\le1$ のときである。(2) $tW_{t}=\sum_{s<t}w_{s}$ を帰納法で示す。$t=0$ は両辺 $0$ である。$t$ で成り立てば $(t+1)W_{t+1}=(t+1)\bigl(\frac{t}{t+1}W_{t}+\frac1{t+1}w_{t}\bigr)=tW_{t}+w_{t}=\sum_{s\le t}w_{s}$ である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{opt:robbins-monro} では歩幅を確定的な数としたが、適合した確率変数でも、$\sum a_{n}=\infty$、$\sum a_{n}^{2}<\infty$ がほとんど確実に成り立てば同じ証明が通る（ロビンス–ジークムントの定理は $\beta_{n},\xi_{n}$ が確率変数でよい。ただし $\xi_{n}=Ca_{n}^{2}$ の可積分性のため $a_{n}$ は有界とする）。ロビンスとモンローの原論文は $L^{2}$ での収束（したがって確率収束）を示し、概収束への強化はブルムによる（J. R. Blum, Approximation methods which converge with probability one, Ann. Math. Statist. 25 (1954) 382–386。書誌は 2026-12-31 に検索で確認し、この帰属は二次資料（ドヴォレツキーの 1956 年の解説などを引く文献）による）。
+
+**変形と一般化.** 歩幅を $a_{n}=(n+1)^{-\kappa}$（$\frac12<\kappa<1$）と大きめにとり、反復の平均 $\bar x_{n}\defeq\frac1n\sum_{k<n}x_{k}$ を使うと、漸近的に最適な分散が得られる（ポリャク–ルパートの平均化。ここでは証明しない）。微分方程式 $\dot x=-f(x)$ の大域的な安定性から確率近似の収束を導く「常微分方程式の方法」は、多次元で縮小性のない場合の標準的な道具である（ここでは証明しない）。確率的勾配法は、$f=\nabla\Phi$ のロビンス–モンロー法にあたる。
+
+**高い視点から.** 確率近似は、霧の中で谷底を探す登山者にたとえられる。一歩ごとの足元の傾きの読みは狂っているが、歩幅を「合計は無限、二乗の合計は有限」の割合で縮めていけば、読みの狂いは打ち消し合い、谷底にたどり着く。ロビンス–ジークムントの定理は、その歩みの「目標までの距離の二乗」が、多少の上振れを許した優マルチンゲールになることを言っており、マルチンゲールの収束定理がその土台にある。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
