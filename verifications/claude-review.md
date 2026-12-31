@@ -11665,3 +11665,14 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 01-foundations/04-set-theory/02-infinitary-combinatorics/10-club-filter.html ― 2026-12-31 ― 修正 1 件：小さい集合のイデアルの κ 完備性（κ 正則）を、各集合の上限を使って選択公理なしに示し直した（AC の表示を外した）
 - 01-foundations/05-proof-theory/04-provability-logic-extensions/06-glb-fixed-point.html ― 2026-12-31 ― 修正 1 件：イグナチェフの標準形の注意で、Dα がすべて偽という確認していない断言を未確認と明記した
 - 02-algebra/01-linear-algebra/05-multilinear/01-tensor.html ― 2026-12-31 ― 修正 1 件：V*⊗W→Hom(V,W) が同型でないのは V, W がともに無限次元のときに限ることを明記（エージェントの修正文の誤りを直した）
+- 05-geometry-topology/03-algebraic-geometry/02-schemes/10-valuative-criteria.html ― 2026-12-31 ― 修正 1 件：\ref{ag:image-closed-specialization} の hypcheck の反例（⊔Spec F_p → Spec Z）で、像が特殊化で閉じる理由が「生成点 (0) の特殊化」という無関係な文になっていたのを「像の点 (p) は閉点で、その特殊化は自身だけ」に修正
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/01-smooth-manifolds.html ― 2026-12-31 ― 修正 1 件：「C^r 級（r<∞）では導分の空間が無限次元」は r=0 で偽（連続関数の芽では m=m² で導分は 0 だけ）なので、remark を「1≤r<∞ では無限次元、r=0 では 0」に、接空間の基底の hypcheck を「C^k 級（1≤k<∞）」に直した
+- 05-geometry-topology/05-differential-geometry/01-curves/03-total-curvature-fenchel.html ― 2026-12-31 ― 修正 1 件：球面上の距離の下界 Step 2 で「φ(b)<π なら t₁=b」としていたが、途中で φ=π に達すると (t₀,t₁) 上で 0<φ<π が崩れるので、「(t₀,b] で φ<π なら t₁=b」に直した
+- 06-applied-mathematics/03-statistics/01-estimation/02-point-estimation.html ― 2026-12-31 ― 修正 1 件：最尤推定量の例 2（ポアソン）で、∑x_i=0（正の確率で起こる）のとき Θ=(0,∞) では最尤推定量が存在しないことを補い、Θ=[0,∞) なら端点 0 で最大と明記
+- 06-applied-mathematics/04-mathematical-economics/05-money-macro/08-solow.html ― 2026-12-31 ― 修正 1 件：黄金律の Step 3 の不等式の連鎖 $c(k(t))>c(k^{*}(s))$ は $t=0$ で等号になるので $\ge$ に直し、全体が狭義になる理由を添えた
+- 06-applied-mathematics/04-mathematical-economics/07-portfolio-risk/01-mean-variance.html ― 2026-12-31 ― 修正 1 件：問題（無相関 2 資産のシャープ比）の解答「どちらの資産のシャープ比よりも大きくなる」を「以上（もう一方が 0 でなければ真に大きい）」に（一方のシャープ比が 0 のとき等号）
+- 06-applied-mathematics/04-mathematical-economics/10-ai-economy/01-ai-tasks.html ― 2026-12-31 ― 修正 1 件：hypcheck の「$x=1$ では $V$ は $\alpha$ について微分可能でない場合がある」は誤り（境界で両側の式が $C^{1}$ につながる）。微分可能でないのは賃金 $W$（左微分 $-\frac1{1-\alpha}$、右微分 $0$）であることに書き直した
+- 06-applied-mathematics/04-mathematical-economics/10-ai-economy/05-oshi-economy.html ― 2026-12-31 ― 修正 1 件：人間が作るものへの支出の割合の定理の keywords の式（a^σ/(a^σ+(1-a)^σA^(σ-1))）を、本文の効用の重み a^{1/σ} に合う a/(a+(1-a)A^(σ-1)) に直した
+- 06-applied-mathematics/05-music-acoustics/02-tuning/02-just-intonation.html ― 2026-12-31 ― 修正 1 件：5 限界の格子の定理の hypcheck で「素数でない数（たとえば 2、4）」（2 は素数）を「素数でない数を含む組（たとえば 2 と 4）」に直した
+- 06-applied-mathematics/05-music-acoustics/02-tuning/05-scales.html ― 2026-12-31 ― 修正 1 件：三距離定理の 3「間隔が 2 種類以下 ⇔ u+v=N」は a=b のとき偽（α=2/5, N=4 で u+v=5>4 だが間隔は 1/5 と 2/5 の 2 種類）。a≠b（α 無理数ならつねに成立）の条件を付け、Step 5 に 3 種類になる理由と α 無理数で a≠b を補った（分母 39 までの有理数で総当たりして確認）
+- 05-geometry-topology/02-algebraic-topology/05-characteristic-classes/07-grassmannian-cohomology.html ― 2026-12-31 ― 修正 1 件：Z[1/2] 係数の向き付けられたグラスマン多様体のコホモロジーを n の偶奇で書き分けた
