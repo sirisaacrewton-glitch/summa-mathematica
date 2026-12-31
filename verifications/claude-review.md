@@ -11849,3 +11849,18 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 05-geometry-topology/03-algebraic-geometry/03-morphisms-differentials/07-exercises.html ― 2026-12-31 ― 修正 1 件：ag:ex-rm-1 の解答で、標数 p が n を割る場合の c≠0 での分岐指数（「p^r の倍数」→ ちょうど p^r、(t^m−c^m)^{p^r} の分解による）と dim Ω（g=0 なので全閉点で O_x、無限次元）が欠けていたのを補い、char∤n の条件が e=1 の主張全体にかかるよう 2 つの場合に分けて書き直した
 - 03-number-theory/04-quadratic-forms/02-unimodular-lattices/03-exercises.html ― 2026-12-31 ― 修正 1 件：見出しの「長さ 2」を本文に合わせ「長さの 2 乗が 4」とした
 - 03-number-theory/05-elliptic-curves-modular-forms/01-modular-forms/06-exercises.html ― 2026-12-31 ― 修正 1 件：見出しの「長さ 2」を本文に合わせ「長さの 2 乗が 4」とした
+- 06-applied-mathematics/02-mathematical-physics/03-relativity/07-exercises.html ― 2026-12-31 ― 修正 1 件：地上の重力赤方偏移の解答で「(R+h)/R は 1 との差が 10^{-8} 以下」は誤り（実際は h/R≈3.5×10^{-6}）。f(R) と (R+h)/R の評価を分け、近似の比が 1 と 10^{-5} 未満しか違わないと書き直した（数値の答え 2.5×10^{-15} は不変）。
+- 06-applied-mathematics/04-mathematical-economics/02-market-failures/05-exercises.html ― 2026-12-31 ― 修正 1 件：弾力性一定の独占の解答に、引用する独占の定理の前提（最大点 q^M>0 の存在、c>0 の必要、P(q^M)>0・P'(q^M)<0、|ε|=η）の確認を追加
+- 06-applied-mathematics/04-mathematical-economics/07-portfolio-risk/07-exercises.html ― 2026-12-31 ― 修正 1 件：無相関資産の最小分散の解答が「μ が 1 の定数倍でない」を仮定する最小分散フロンティアの定理に依拠していた（問題に μ がない）ので、コーシー–シュワルツによる直接の証明に置き換え、定理とは一致の確認として引用
+- 06-applied-mathematics/06-social-sciences/01-social-choice/06-exercises.html ― 2026-12-31 ― 修正 1 件：vex-condorcet-median の後半（全体の定義域で勝者のないプロファイルがあり、拡張が非独裁的）に必要な n≥3 かつ m≥3 を問題文・解答・補足に補った（n=1 や m=2 では常にコンドルセ勝者があり、n=1 では独裁的で耐戦略的）
+- 06-applied-mathematics/08-numerical-analysis/01-numerical-linear-algebra/06-exercises.html ― 2026-12-31 ― 修正 1 件：num:ex-ls-rank-one-pseudoinverse の末尾「A が射影なら A^+=A」を直交射影の場合に限定し、斜めの射影では成り立たない例を添えた
+- 06-applied-mathematics/09-optimization/01-linear-programming/04-exercises.html ― 2026-12-31 ― 修正 1 件：ex-sx-alternative-optima で \bar c_j=0 なのに \bar c_j<0 を仮定する opt:pivot の 2 を引いていた。符号を使わない証明の Step 1・3・4 を引く形に直した
+- 06-applied-mathematics/09-optimization/03-algorithms/04-exercises.html ― 2026-12-31 ― 修正 1 件：ex-gd-least-squares に A≠0 を追加（A=0 なら L=0 で L 平滑の定義（L>0）と刻み幅 1/L が成り立たない）。解答に L>0 の確認を追加
+- 07-combinatorics/01-enumerative-combinatorics/02-generating-functions/05-exercises.html ― 2026-12-31 ― 修正 1 件：ex-gf-1 の和 Σ_{k≥0} binom(n-k,k) は k>n で上の数が負になり定義外（二項係数は上の数が N のときだけ定義）。和を 0≤k≤n に直し、解答の n=m+k に m≥0 を明記
+- 07-combinatorics/02-graph-theory/02-matching-flows/06-exercises.html ― 2026-12-31 ― 修正 2 件：ex-nf-vertex-capacity で「整数の最大流は値 1 の道に分解できる」（流れの閉路があると偽）を graph:flow-path-decomposition の形に直した／最小カットが v^-v^+ だけからなり頂点の分離集合にあたるのは s→t の弧がないときに限ると明記
+- 07-combinatorics/06-discrete-geometry/01-convex-sets/03-exercises.html ― 2026-12-31 ― 修正 1 件：ヘリーの演習（単位円板）で点が 2 個以下だと仮定が空になり主張が偽になるため、問題文に「3 個以上」を加え、解答でヘリーの定理の前提 m≥3 を明示
+- 07-combinatorics/02-graph-theory/05-hamilton-infinite/03-exercises.html ― 2026-12-31 ― 修正 1 件：記法欄の意味の通らない括弧書きを消した
+- 07-combinatorics/03-extremal-probabilistic/03-probabilistic/03-exercises.html ― 2026-12-31 ― 修正 1 件：問題の見出しを主張（直径がちょうど 2）に合わせた
+- 06-applied-mathematics/05-music-acoustics/01-acoustics/06-exercises.html ― 2026-12-31 ― 修正 1 件：長三度と五度のうなりの比較で基音をそろえた（五度は 261.63 Hz で毎秒約 0.89 回）
+- 06-applied-mathematics/04-mathematical-economics/06-derivative-pricing/08-exercises.html ― 2026-12-31 ― 修正 1 件：チューザーと比べるコールとプットの和を丸める前の値（約 17.91）にした
+- 06-applied-mathematics/06-social-sciences/03-ethics-systems/06-exercises.html ― 2026-12-31 ― 修正 1 件：等しい所得の均衡が効率的であることに局所非飽和の仮定を明記
