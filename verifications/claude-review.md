@@ -11719,3 +11719,13 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 06-applied-mathematics/04-mathematical-economics/04-games/04-repeated.html ― 2026-12-31 ― 修正 1 件：クールノー競争の問題で、定理の前提（有限の行動・有界な利得）を満たすよう数量を有限集合に制限した
 - 01-foundations/02-model-theory/04-uncountable-categoricity/01-stability.html ― 2026-12-31 ― 修正 1 件：ヴォート対に対応するのは (ii) でなく (i)（二基数モデル）であると直した
 - 01-foundations/02-model-theory/02-types-and-countable-models/03-saturated-models.html ― 2026-12-31 ― 修正 1 件：超冪の ℵ1 飽和に「可算の言語では」を補った
+- 01-foundations/05-proof-theory/03-provability-logic/09-interpolation-k-k4.html ― 2026-12-31 ― 修正 1 件：問題（S4 の補間定理）の解答で、R の反射性の理由を「□G∈w なら G∈w」から「{□G:□G∈w}⊂w は明らか」に直した（前者は真理補題で使う性質であり、反射性の理由ではない）
+- 02-algebra/02-group-theory/09-geometric-group-theory/05-hyperbolic-groups.html ― 2026-12-31 ― 修正 1 件：モースの補題の証明に n=0 の場合（W が空になり d(p,W) が定義されない）の処理を追加
+- 03-number-theory/03-analytic-number-theory/01-zeta-l-functions/01-dirichlet-series.html ― 2026-12-31 ― 修正 1 件：補足の箇条書きの途中に孤立していた「。」の段落を前の文に結合（表示の崩れ）
+- 03-number-theory/03-analytic-number-theory/01-zeta-l-functions/02-dirichlet-theorem.html ― 2026-12-31 ― 修正 1 件：リンニクの定理の典拠「同書第 30 章」が直前の Neukirch を指してしまうので「上記 Davenport 第 2 版の第 30 章」に明示
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/03-torsion.html ― 2026-12-31 ― 修正 1 件：E(p^ν) の定義で y=0 の点では t=x/y, s=1/y が定まらないのに「すべての P について」と判定法を述べていたので、y≠0 に制限し、y=0 の点は x が整数で E(p) に入らないことを注記
+- 04-analysis/02-complex-analysis/03-global/03-normal-families.html ― 2026-12-31 ― 修正 2 件：モンテルの定理 Step 1 で M を max(1, sup) にし M=0 のとき Step 3 の η=εδ/(3M) が定義できない穴を塞いだ／hypcheck の「1 ⇒ 2（局所有界 ⇒ 正規）」が定義の番号（1 正規族・2 局所有界）と逆向きだったので番号を外した
+- 04-analysis/02-complex-analysis/04-riemann-surfaces/01-riemann-surfaces.html ― 2026-12-31 ― 修正 2 件：複素トーラスの単射性の条件「|a-b|<δ なら a≁b」を「0<|a-b|<δ なら」に（a=b で偽）、局所標準形の主張 1 で z^k となる範囲を「U の上で」から「φ(U) の上で」に
+- 04-analysis/06-harmonic-analysis/04-groups/05-compact-su2.html ― 2026-12-31 ― 修正 1 件：補足「別の見方」で、密度 sin²θ が角 θ の分布の密度であり Re a 自身の密度（√(1-(Re a)²) に比例）ではないことを明記
+- 04-analysis/03-measure-theory/02-integration/03-fubini.html ― 2026-12-31 ― 修正 1 件：選択公理の記述に、引用する結果（ルベーグ測度の構成など）の中での使用を除く旨を補った
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/04-heights-descent.html ― 2026-12-31 ― 修正 1 件：Silverman–Tate に沿うという断言を、本文未確認とわかる書き方に改めた
