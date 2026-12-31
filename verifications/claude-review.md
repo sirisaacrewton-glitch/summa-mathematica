@@ -11676,3 +11676,16 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 06-applied-mathematics/05-music-acoustics/02-tuning/02-just-intonation.html ― 2026-12-31 ― 修正 1 件：5 限界の格子の定理の hypcheck で「素数でない数（たとえば 2、4）」（2 は素数）を「素数でない数を含む組（たとえば 2 と 4）」に直した
 - 06-applied-mathematics/05-music-acoustics/02-tuning/05-scales.html ― 2026-12-31 ― 修正 1 件：三距離定理の 3「間隔が 2 種類以下 ⇔ u+v=N」は a=b のとき偽（α=2/5, N=4 で u+v=5>4 だが間隔は 1/5 と 2/5 の 2 種類）。a≠b（α 無理数ならつねに成立）の条件を付け、Step 5 に 3 種類になる理由と α 無理数で a≠b を補った（分母 39 までの有理数で総当たりして確認）
 - 05-geometry-topology/02-algebraic-topology/05-characteristic-classes/07-grassmannian-cohomology.html ― 2026-12-31 ― 修正 1 件：Z[1/2] 係数の向き付けられたグラスマン多様体のコホモロジーを n の偶奇で書き分けた
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/19-special-aronszajn.html ― 2026-12-31 ― 修正 1 件：特殊化定理 Step 1 で Δ システム補題の後、W1 上で ξ↦dom(p_ξ) が単射になるよう添字の選び方を補った（a_ξ が互いに素であることの根拠）
+- 01-foundations/04-set-theory/04-consistency-proofs/07-zermelo-model.html ― 2026-12-31 ― 修正 1 件：問題（λ=ω+ω+1）の解答で rank(R(ω+ω))=ω+ω の根拠を補い、引用を rank-ordinal.1 だけから rank-basic.3 と rank-ordinal に直した
+- 01-foundations/04-set-theory/11-large-cardinals/02-weakly-compact.html ― 2026-12-31 ― 修正 1 件：補足の「lex-no-long-sequence の証明は選択公理を使わない」は誤り（Step 2 が後続基数の正則性 successor-regular と regular-small-union（どちらも AC）を使う）なので、AC の使用箇所を明記する文に直した
+- 01-foundations/05-proof-theory/03-provability-logic/11-solovay-extensions.html ― 2026-12-31 ― 修正 1 件：補足の「高さ」とヴィッサーの定理の文に「無矛盾な T について」を加えた（矛盾した T は k≥1 の定義で高さ 1 になるが、証明可能性論理は GL+□⊥ でなく全体になるため）
+- 01-foundations/06-category-theory/01-basics/03-constructions.html ― 2026-12-31 ― 修正 1 件：関手圏の局所小（cat:functor-category-size の証明）で、局所小の D の対象は小さい集合とは限らず S の対象関数が小さいとは言えないので、射を (S,τ,T) でなく射関数の三つ組 (S_1,τ,T_1) で表すよう直し、反例を注記
+- 01-foundations/06-category-theory/01-basics/05-yoneda.html ― 2026-12-31 ― 修正 1 件：米田の補題の hypcheck で「Nat(D(r,-),K) は小さい」とあったのを、D が大きいとき Nat の元は Ob D 添字の族で小さい集合ではなく、小さい集合 Kr と全単射であるだけ、と訂正
+- 01-foundations/06-category-theory/02-monoidal-categories/06-monoidal-functors.html ― 2026-12-31 ― 修正 1 件：厳密化定理の圏 S で S(s,t)=M(F(s),F(t)) とすると異なる (s,t) の hom 集合が交わる（F[b,c]=F[b□c]）ので、形式的には射を三つ組 (s,f,t) とする旨を補った
+- 01-foundations/06-category-theory/10-model-categories/04-homotopy-category.html ― 2026-12-31 ― 修正 1 件：補足の「Ho(C) は C_c/~_l や C_f/~_r とも圏同値」は誤り（終域がファイブラントでないと hom 集合が小さすぎる。単体的集合の Δ^1/∂Δ^1 の例）。C_c・C_f を弱同値で局所化した圏との同値に直し、反例を添えた
+- 02-algebra/02-group-theory/03-sylow/06-preservation-table.html ― 2026-12-31 ― 修正 1 件：直感の欄で「有限生成性と自由性は剰余群には伝わるが部分群には伝わらない」と両方をまとめていたのを、自由性は逆（部分群に伝わり剰余群に伝わらない）と書き分けた
+- 02-algebra/02-group-theory/09-geometric-group-theory/03-free-actions-trees.html ― 2026-12-31 ― 修正 1 件：シュライアーの公式 Step 2 の辺の表示の一意性で、比較する辺が $\{g',gx'\}$ と誤記されていたのを $\{g',g'x'\}$ に直し、$g=g'$ の場合（$x=x'$）を補った
+- 02-algebra/03-commutative-algebra/01-basics/07-euclid-pid-ufd.html ― 2026-12-31 ― 修正 1 件：一意分解環の判定 Step 2（⇐）の帰納法で、$n=1$ かつ $m\ge2$ の場合が抜けていた（$n\ge2$ を暗に仮定して $(uq_{2})q_{3}\cdots$ と書いていた）のを、場合分けして補った
+- 02-algebra/03-commutative-algebra/01-basics/09-gcd-bezout.html ― 2026-12-31 ― 修正 1 件：補足の「ネーターな付値環はちょうど離散付値環」に「体でない」を補った（体もネーターな付値環だが DVR ではない）
+- 02-algebra/03-commutative-algebra/01-basics/07-euclid-pid-ufd.html ― 2026-12-31 ― 修正 1 件：フレーリッヒ–シェファードソンの書誌を未確認と明記
