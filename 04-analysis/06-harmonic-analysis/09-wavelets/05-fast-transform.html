@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>高速ウェーブレット変換 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="04-analysis/06-harmonic-analysis/09-wavelets/05-fast-transform.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 高速ウェーブレット変換 {#four:page-wv-fast-transform keywords="fast wavelet transform, pyramid algorithm (Mallat 1989): scaling and wavelet coefficients c_{j,k} = <f, phi_{j,k}>, d_{j,k} = <f, psi_{j,k}>; decomposition c_{j-1,k} = sum conj(h_{l-2k}) c_{j,l}, d_{j-1,k} = sum conj(g_{l-2k}) c_{j,l}; reconstruction c_{j,l} = sum h_{l-2k} c_{j-1,k} + g_{l-2k} d_{j-1,k}; unitarity on l^2; filter conditions in coefficient form via sum a_k conj(b_{k+2m}); periodic filter bank on C^n is unitary for every even n; operation count O(n); Haar example on (4,6,10,12,8,6,5,5); Daubechies D4 annihilates linear sequences; initialization by samples 2^{-J/2} f(k 2^{-J}) with error O(2^{-3J/2})"}
+
+正規直交ウェーブレット展開の係数 $d_{j,k}=\langle f,\psi_{j,k}\rangle$ を、積分を一つずつ計算せずに求める方法がある。2 スケール関係 $\varphi_{j-1,k}=\sum_{l}h_{l-2k}\varphi_{j,l}$ を使うと、細かい段の係数列 $(c_{j,l})_{l}$ から粗い段の係数列 $(c_{j-1,k})$ と $(d_{j-1,k})$ が、フィルター $(h_{k})$・$(g_{k})$ との「畳み込みと 1 つおきの間引き」で得られ、逆の操作で元に戻せる。これを繰り返すのが S. Mallat の**ピラミッド算法**（IEEE Trans. Pattern Anal. Mach. Intell. 11 (1989), 674–693。書誌は著者の公開版と記録で確かめた、2026-12-31）で、長さ $n$ の信号に対して $O(n)$ 回の演算で済む。このページでは、算法の正しさとユニタリ性、有限の長さの信号に対する周期化したフィルター列のユニタリ性を完全に証明し、ハールとドブシーの D4 フィルターで数値例を示す。
+
+## 記法と定義の確認 {#four:sec-wv5-notation}
+
+::: notation
+- $((V_{j}),\varphi)$ は \ref{four:wv-mra}、$m_{0}(\xi)=2^{-1/2}\sum_{k}h_{k}e^{-2\pi ik\xi}$ は低域フィルター、$\psi=\sqrt2\sum_{k}g_{k}\varphi(2\,\cdot-k)$、$g_{k}=(-1)^{k}\overline{h_{1-k}}$ は標準のウェーブレット、$m_{1}(\xi)=2^{-1/2}\sum_{k}g_{k}e^{-2\pi ik\xi}=-e^{-2\pi i\xi}\overline{m_{0}(\xi+\frac12)}$ は高域フィルター（\ref{four:wv-refinement}, \ref{four:wv-mra-wavelet}）。
+- $f\in L^{2}$ について $c_{j,k}\defeq\langle f,\varphi_{j,k}\rangle$（**スケーリング係数**）、$d_{j,k}\defeq\langle f,\psi_{j,k}\rangle$（ウェーブレット係数）とおく。$c_{j}\defeq(c_{j,k})_{k}$、$d_{j}\defeq(d_{j,k})_{k}$ と書く。
+- $\ell^{2}=\ell^{2}(\mathbb{Z})$ は 2 乗総和可能な複素数列の空間。
+- ハールの MRA のフィルターは $h_{0}=h_{1}=2^{-1/2}$、D4 のフィルターは \ref{four:wv-daubechies} の後の例のとおり。
+- **選択公理**：このページの議論の中では使わない。
+:::
+
+## フィルターの条件の係数による表示 {#four:sec-wv5-filters}
+
+::: lemma フィルター条件の係数表示 {#four:wv-filter-coefficients keywords="for a, b in l^2 with A(xi) = 2^{-1/2} sum a_k e^{-2 pi i k xi}, B likewise: A conj B + A(.+1/2) conj B(.+1/2) = c a.e. iff sum_k a_k conj(b_{k+2m}) = c delta_{m0}; hence sum h_k conj(h_{k+2m}) = delta_{m0}, sum g_k conj(g_{k+2m}) = delta_{m0}, sum g_k conj(h_{k+2m}) = 0" index="フィルター条件の係数表示|ふぃるたーじょうけんのけいすうひょうじ, 完全再構成条件|かんぜんさいこうせいじょうけん"}
+$a,b\in\ell^{2}$ とし、$A(\xi)\defeq2^{-1/2}\sum_{k}a_{k}e^{-2\pi ik\xi}$、$B(\xi)\defeq2^{-1/2}\sum_{k}b_{k}e^{-2\pi ik\xi}$（$L^{2}(\mathbb{T})$ の元）とする。定数 $c$ について、ほとんどすべての $\xi$ で $A(\xi)\overline{B(\xi)}+A(\xi+\frac12)\overline{B(\xi+\frac12)}=c$ が成り立つことと、すべての $m\in\mathbb{Z}$ で $\sum_{k}a_{k}\overline{b_{k+2m}}=c\,\delta_{m0}$ が成り立つことは同値である。とくに、多重解像度解析のフィルターについて、すべての $m$ で次が成り立つ：
+$$
+\sum_{k}h_{k}\overline{h_{k+2m}}=\delta_{m0},\qquad\sum_{k}g_{k}\overline{g_{k+2m}}=\delta_{m0},\qquad\sum_{k}g_{k}\overline{h_{k+2m}}=0.
+$$
+:::
+
+::: proof
+$F\defeq A\bar B+A(\cdot+\frac12)\overline{B(\cdot+\frac12)}\in L^{1}(\mathbb{T})$ の第 $n$ フーリエ係数を計算する。パーセヴァルの等式（\ref{four:l2-theory.2}）から $\int_{0}^{1}A\bar Be^{-2\pi in\xi}d\xi=\langle Ae^{-2\pi in\xi},B\rangle=\frac12\sum_{k}a_{k-n}\overline{b_{k}}$ で、$\xi\mapsto\xi+\frac12$ のずらしはこれに $(-1)^{n}$ を掛けるので、$\hat F(n)=\frac{1+(-1)^{n}}{2}\sum_{k}a_{k-n}\overline{b_{k}}$ である。奇数の $n$ では $0$、$n=-2m$ では $\sum_{k}a_{k}\overline{b_{k+2m}}$（$k$ を $k+2m$ に置き換えた）である。一意性定理（\ref{four:uniqueness}）から $F=c$ は $\hat F(n)=c\,\delta_{n0}$ と同値で、主張を得る。フィルターについては、$(A,B)=(m_{0},m_{0})$ の場合が直交性の条件 \eqref{four:eq-wv-qmf}、$(m_{1},m_{1})$ と $(m_{1},m_{0})$ の場合が \ref{four:prob-wv3-unitary-matrix} の二つの等式である。
+:::
+
+## ピラミッド算法 {#four:sec-wv5-pyramid}
+
+::: lemma 粗い段の関数の細かい段による展開 {#four:wv-two-scale-shifted keywords="phi_{j-1,k} = sum_l h_{l-2k} phi_{j,l} and psi_{j-1,k} = sum_l g_{l-2k} phi_{j,l} in L^2" index="2 スケール関係（平行移動つき）|にすけーるかんけいへいこういどうつき"}
+すべての $j,k$ について、$L^{2}$ で収束する級数として次が成り立つ：
+$$
+\varphi_{j-1,k}=\sum_{l}h_{l-2k}\varphi_{j,l},\qquad\psi_{j-1,k}=\sum_{l}g_{l-2k}\varphi_{j,l}.
+$$
+:::
+
+::: proof
+2 スケール関係 $\varphi=\sum_{l}h_{l}\varphi_{1,l}$（\ref{four:wv-refinement.2}）に、ユニタリ作用素 $u\mapsto2^{(j-1)/2}u(2^{j-1}\cdot-k)$ を施す。$\varphi_{1,l}$ は $2^{(j-1)/2}2^{1/2}\varphi(2(2^{j-1}x-k)-l)=\varphi_{j,2k+l}(x)$ に写るので、$\varphi_{j-1,k}=\sum_{l}h_{l}\varphi_{j,2k+l}=\sum_{l}h_{l-2k}\varphi_{j,l}$ である。$\psi=\sum_{l}g_{l}\varphi_{1,l}$（\ref{four:wv-mra-wavelet.3}）にも同じ作用素を施せばよい。
+:::
+
+::: theorem ピラミッド算法 {#four:wv-pyramid keywords="Mallat's pyramid algorithm: decomposition c_{j-1,k} = sum_l conj(h_{l-2k}) c_{j,l}, d_{j-1,k} = sum_l conj(g_{l-2k}) c_{j,l}; reconstruction c_{j,l} = sum_k (h_{l-2k} c_{j-1,k} + g_{l-2k} d_{j-1,k}); the map c_j -> (c_{j-1}, d_{j-1}) is a unitary operator from l^2 onto l^2 + l^2; for f in V_J, f = sum_k c_{J_0,k} phi_{J_0,k} + sum_{J_0 <= j < J} sum_k d_{j,k} psi_{j,k}" index="ピラミッド算法|ぴらみっどさんぽう, 高速ウェーブレット変換|こうそくうぇーぶれっとへんかん, 離散ウェーブレット変換|りさんうぇーぶれっとへんかん, マラの算法|まらのさんぽう" refname="ピラミッド算法"}
+$f\in L^{2}$ とする。すべての $j$ について次が成り立つ。
+1. （分解）$c_{j-1,k}=\sum_{l}\overline{h_{l-2k}}\,c_{j,l}$、$d_{j-1,k}=\sum_{l}\overline{g_{l-2k}}\,c_{j,l}$。
+2. （再構成）$c_{j,l}=\sum_{k}\bigl(h_{l-2k}c_{j-1,k}+g_{l-2k}d_{j-1,k}\bigr)$。
+3. 1 の式で定まる写像 $T\colon\ell^{2}\to\ell^{2}\oplus\ell^{2}$、$c\mapsto(c',d')$ はユニタリで、その逆は 2 の式で与えられる。
+4. $f\in V_{J}$ なら、$J_{0}<J$ について次が成り立つ：
+$$
+f=\sum_{k}c_{J_{0},k}\varphi_{J_{0},k}+\sum_{j=J_{0}}^{J-1}\sum_{k}d_{j,k}\psi_{j,k}.
+$$
+:::
+
+::: intuition
+一段細かいスケーリング係数の列に低域フィルターと高域フィルターをそれぞれ掛けて一つおきに取り出すと、一段粗いスケーリング係数とウェーブレット係数が得られる。逆に、それらをフィルターで補間して足し合わせると、元の細かい係数に戻る。この分解は係数列のエネルギーを保つ。
+:::
+
+::: proof
+**Step 1（分解）.** 【主張：1 が成り立つ】 \ref{four:wv-two-scale-shifted} の級数は $L^{2}$ で収束し、内積は連続なので、$c_{j-1,k}=\langle f,\sum_{l}h_{l-2k}\varphi_{j,l}\rangle=\sum_{l}\overline{h_{l-2k}}\langle f,\varphi_{j,l}\rangle$ である。$d_{j-1,k}$ も同じである。
+
+**Step 2（再構成）.** 【主張：2 が成り立つ】 \ref{four:wv-mra-wavelet} から $V_{j}=V_{j-1}\oplus W_{j-1}$ で、$\{\varphi_{j-1,k}\}_{k}\cup\{\psi_{j-1,k}\}_{k}$ は $V_{j}$ の正規直交基底である。$P_{j}f$ をこの基底で展開すると、$\langle P_{j}f,\varphi_{j-1,k}\rangle=c_{j-1,k}$、$\langle P_{j}f,\psi_{j-1,k}\rangle=d_{j-1,k}$（$\varphi_{j-1,k},\psi_{j-1,k}\in V_{j}$）なので、$P_{j}f=\sum_{k}c_{j-1,k}\varphi_{j-1,k}+\sum_{k}d_{j-1,k}\psi_{j-1,k}$ である。両辺と $\varphi_{j,l}$ の内積をとると、左辺は $c_{j,l}$、右辺は \ref{four:wv-two-scale-shifted} と $\{\varphi_{j,l}\}_{l}$ の正規直交性から $\langle\varphi_{j-1,k},\varphi_{j,l}\rangle=h_{l-2k}$、$\langle\psi_{j-1,k},\varphi_{j,l}\rangle=g_{l-2k}$ を使って主張の形になる。
+
+**Step 3（ユニタリ性）.** 【主張：3 が成り立つ】 $S_{j}\colon\ell^{2}\to V_{j}$、$c\mapsto\sum_{l}c_{l}\varphi_{j,l}$ はユニタリで、$R\colon\ell^{2}\oplus\ell^{2}\to V_{j}$、$(c',d')\mapsto\sum_{k}c'_{k}\varphi_{j-1,k}+\sum_{k}d'_{k}\psi_{j-1,k}$ もユニタリである（いずれも正規直交基底による展開）。$c\in\ell^{2}$ について $u\defeq S_{j}c$ とおくと、Step 1 の計算（$f$ を $u$ に置き換える。$\langle u,\varphi_{j,l}\rangle=c_{l}$）から $Tc=R^{-1}u$、すなわち $T=R^{-1}S_{j}$ であり、ユニタリである。逆写像 $S_{j}^{-1}R$ は Step 2 の計算から 2 の式で与えられる。
+
+**Step 4.** 【主張：4 が成り立つ】 $V_{J}=V_{J_{0}}\oplus W_{J_{0}}\oplus\cdots\oplus W_{J-1}$（$V_{j+1}=V_{j}\oplus W_{j}$ を繰り返す）で、各空間の正規直交基底で $f=P_{J}f$ を展開すればよい。
+
+::: hypcheck
+- **$V_{j}=V_{j-1}\oplus W_{j-1}$ と基底**：Step 2・3 で使った。これは \ref{four:wv-mra-wavelet.1} による。
+- **$f\in L^{2}$ が $V_{j}$ に属すること**：1〜3 には不要である（$P_{j}f$ の係数として働く）。4 だけで $f\in V_{J}$ を使った。
+:::
+:::
+
+## 有限の長さの信号 {#four:sec-wv5-finite}
+
+::: proposition 周期化したフィルター列のユニタリ性 {#four:wv-periodic-filter-bank keywords="for finitely supported filters h, g satisfying the coefficient conditions and any even n, the periodized analysis map C^n -> C^{n/2} x C^{n/2}, a_k = sum_{l mod n} conj(h~(l - 2k)) c_l, d_k likewise with h~(l) = sum_p h_{l + p n}, is unitary; operation count at most 2(L+1)n for the full pyramid" index="周期化したフィルター列|しゅうきかしたふぃるたーれつ, 周期的ウェーブレット変換|しゅうきてきうぇーぶれっとへんかん"}
+$(h_{k})$ の $0$ でない項は有限個とし、$n\ge2$ を偶数とする。添字を $n$ を法として考え、$\tilde h(l)\defeq\sum_{p\in\mathbb{Z}}h_{l+pn}$、$\tilde g(l)\defeq\sum_{p}g_{l+pn}$（$l\in\mathbb{Z}/n\mathbb{Z}$）とおく。$c\in\mathbb{C}^{n}$ について
+$$
+a_{k}\defeq\sum_{l\in\mathbb{Z}/n\mathbb{Z}}\overline{\tilde h(l-2k)}\,c_{l},\qquad d_{k}\defeq\sum_{l\in\mathbb{Z}/n\mathbb{Z}}\overline{\tilde g(l-2k)}\,c_{l}\qquad(0\le k<\tfrac n2)
+$$
+と定めると、写像 $c\mapsto(a,d)$ は $\mathbb{C}^{n}$ から $\mathbb{C}^{n/2}\times\mathbb{C}^{n/2}$ へのユニタリ写像であり、逆写像は $c_{l}=\sum_{k}\bigl(\tilde h(l-2k)a_{k}+\tilde g(l-2k)d_{k}\bigr)$ で与えられる。$h_{k}$ が $0\le k\le L$ の外で $0$ なら、一段の分解は高々 $(L+1)n$ 回の積で計算でき、$n=2^{J}$ の信号を $J$ 段すべて分解するのに要する積は $2(L+1)n$ 回以下である。
+:::
+
+::: proof
+$H_{k},G_{k}\in\mathbb{C}^{n}$ を $H_{k}(l)\defeq\tilde h(l-2k)$、$G_{k}(l)\defeq\tilde g(l-2k)$ と定めると、$a_{k}=\langle c,H_{k}\rangle$、$d_{k}=\langle c,G_{k}\rangle$（$\mathbb{C}^{n}$ の標準内積）である。$\{H_{k}\}\cup\{G_{k}\}$（$0\le k<\frac n2$）が $\mathbb{C}^{n}$ の正規直交基底であることを示せば、写像は正規直交基底に関する係数をとる写像としてユニタリで、逆写像は基底による展開 $c=\sum_{k}a_{k}H_{k}+d_{k}G_{k}$ である。$l$ を $\mathbb{Z}/n\mathbb{Z}$ の代表元と $p$ に分けた和は $l\in\mathbb{Z}$ の和にまとめられる（和は有限）ので、
+$$
+\langle H_{k},H_{k'}\rangle=\sum_{l\in\mathbb{Z}}\sum_{p'\in\mathbb{Z}}h_{l-2k}\overline{h_{l-2k'+p'n}}=\sum_{p'}\delta_{(k-k')+p'n/2,\,0}
+$$
+となる。ここで \ref{four:wv-filter-coefficients} を $2m=2(k-k')+p'n$（$n$ は偶数なので偶数）として使った。$0\le k,k'<\frac n2$ なら右辺は $\delta_{kk'}$ である。$\langle G_{k},G_{k'}\rangle=\delta_{kk'}$、$\langle G_{k},H_{k'}\rangle=0$ も、\ref{four:wv-filter-coefficients} の他の二つの等式から同じ計算で得られる（$g_{k}=(-1)^{k}\overline{h_{1-k}}$ も有限個を除いて $0$）。ベクトルの個数は $n$ なので基底である。演算回数：各 $a_{k}$ と $d_{k}$ は高々 $L+1$ 項の和で、それぞれ $\frac n2$ 個あるので $(L+1)n$ 回である。次の段は長さ $\frac n2$ の列 $a$ に同じ操作をするので、全体は $(L+1)(n+\frac n2+\frac n4+\cdots)\le2(L+1)n$ である。
+:::
+
+::: remark
+周期化は信号の両端をつないで円にすることに当たり、端の近くでは「つないだ先」の値が係数に混ざる。そのため有限区間の上の正規直交ウェーブレットとしては不自然な係数が端に生じる。実用では、端で信号を対称に折り返す方法や、区間用に修正したウェーブレットが使われる（JPEG 2000 の第 1 部の符号化器が対称な延長を使うことは、規格を解説した論文の記述で確かめた。\see{four:sec-wv7-applications}）。
+:::
+
+## 数値例 {#four:sec-wv5-examples}
+
+::: example
+**ハールの場合.** ハールのフィルターでは分解は $a_{k}=\frac{c_{2k}+c_{2k+1}}{\sqrt2}$、$d_{k}=\frac{c_{2k}-c_{2k+1}}{\sqrt2}$ である（$g_{0}=2^{-1/2}$、$g_{1}=-2^{-1/2}$）。$c=(4,6,10,12,8,6,5,5)$ に 3 段の分解を施すと、
+- 第 1 段：$a=(5\sqrt2,11\sqrt2,7\sqrt2,5\sqrt2)$、$d=(-\sqrt2,-\sqrt2,\sqrt2,0)$。
+- 第 2 段：$a=(16,12)$、$d=(-6,2)$。
+- 第 3 段：$a=(14\sqrt2)$、$d=(2\sqrt2)$。
+
+となる。エネルギーは $\sum c_{l}^{2}=446$ で、係数の側でも $392+8+(36+4)+(2+2+2+0)=446$ と保たれる。値が一定の部分（$5,5$）では細部の係数が $0$ になり、変化の大きい部分で大きな係数が出る。この計算は python で確かめた。
+:::
+
+::: example
+**D4 と一次関数.** D4 のフィルターでは $\sum_{k}(-1)^{k}h_{k}=\sum_{k}(-1)^{k}kh_{k}=0$（\ref{four:wv-vanishing-moments.1}）なので、$\sum_{l}\overline{g_{l-2k}}\,(\alpha l+\beta)=0$ である。実際、$g_{m}=(-1)^{m}h_{1-m}$ から $\sum_{l}g_{l-2k}(\alpha l+\beta)=\sum_{m}(-1)^{m}h_{1-m}(\alpha(m+2k)+\beta)$ で、$m=1-k'$ とおけば $(-1)^{1-k'}h_{k'}$ の 0 次と 1 次のモーメントに帰着する。したがって、一次関数を標本化した列の細部の係数は、周期化の影響を受ける端を除いて $0$ になる。$c=(0,1,2,\dots,7)$ に周期化した D4 の一段の分解を施すと、$d=(-2\sqrt2,0,0,0)$ となり（$d_{0}$ だけが、$c_{-2}=c_{6}$、$c_{-1}=c_{7}$ という折り返しのために $0$ でない）、再構成で元の列に戻ることを python で確かめた。ハールでは $d_{k}=\frac{c_{2k}-c_{2k+1}}{\sqrt2}=-\frac{1}{\sqrt2}$ がすべての $k$ で残る。
+:::
+
+## 算法の初期値 {#four:sec-wv5-initial}
+
+::: proposition 標本値による初期化 {#four:wv-sampling-initialization keywords="if phi is integrable with int |y| |phi(y)| dy < infinity and int phi = 1, and f is C^1 with bounded derivative, then |c_{J,k} - 2^{-J/2} f(k 2^{-J})| <= 2^{-3J/2} sup |f'| int |y| |phi(y)| dy" index="ウェーブレット変換の初期化|うぇーぶれっとへんかんのしょきか"}
+$\varphi\in L^{1}\cap L^{2}$、$\int|y||\varphi(y)|dy<\infty$、$\int\varphi=1$ とし、$f\in L^{2}$ は $C^{1}$ 級で $f'$ は有界とする。このとき、すべての $J,k$ で次が成り立つ：
+$$
+\bigl|c_{J,k}-2^{-J/2}f(k2^{-J})\bigr|\le2^{-3J/2}\sup|f'|\int|y||\varphi(y)|\,dy.
+$$
+:::
+
+::: proof
+$x=2^{-J}(y+k)$ と変数変換すると $c_{J,k}=2^{-J/2}\int f(2^{-J}(y+k))\overline{\varphi(y)}dy$ である。$\int\overline{\varphi}=\overline{\int\varphi}=1$ なので、
+$$
+c_{J,k}-2^{-J/2}f(k2^{-J})=2^{-J/2}\int\bigl(f(2^{-J}(y+k))-f(2^{-J}k)\bigr)\overline{\varphi(y)}\,dy
+$$
+であり、平均値の定理から被積分関数の絶対値は $2^{-J}|y|\sup|f'|\,|\varphi(y)|$ 以下である。
+:::
+
+::: remark
+\ref{four:wv-product-orthonormal} の $\varphi$（コンパクトな台、$\hat\varphi(0)=1$）は仮定を満たす。したがって、間隔 $2^{-J}$ で標本化した値に $2^{-J/2}$ を掛けた列をピラミッド算法の初期値とすると、各係数の誤差は $O(2^{-3J/2})$ である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{four:wv-pyramid} は MRA の構造（$V_{j}=V_{j-1}\oplus W_{j-1}$ と 2 スケール関係）だけを使い、ウェーブレットの滑らかさや台は使わない。周期化したフィルター列のユニタリ性（\ref{four:wv-periodic-filter-bank}）は係数の条件だけから出て、$n$ がフィルターの長さより小さくても成り立つ（ただしそのときは周期化で項が重なり、もとの関数空間との対応は失われる）。
+
+**変形と一般化.** 画像のような 2 次元の信号では、行と列に順に一段の分解を施し、低域・低域の部分に次の段を施す（テンソル積の MRA）。Mallat の 1989 年の論文は画像の符号化・テクスチャの識別への応用を扱っている（論文の要旨による、2026-12-31）。分解のフィルターと再構成のフィルターを別々に選ぶと（双直交ウェーブレット）、正規直交性を失う代わりに対称なフィルターが使え、JPEG 2000 のフィルターはこの型である。
+
+**高い視点.** 一段の分解は、$\ell^{2}(\mathbb{Z})$ を「偶数番目」と「奇数番目」の二つの部分に分けたうえでの $2\times2$ のユニタリ行列（多相行列）の作用とみなせる。\see{four:page-wv-construction} の補足で見た行列 $\begin{pmatrix}m_{0}(\xi)&m_{0}(\xi+\frac12)\\m_{1}(\xi)&m_{1}(\xi+\frac12)\end{pmatrix}$ のユニタリ性がその正体で、ピラミッド算法はこのユニタリ行列の積を段ごとに施す計算である。比喩で言えば、ピラミッド算法は、写真を半分の大きさの縮小版と「縮小で失われた細部」に分ける作業を、縮小版に対して繰り返すことである。
+:::
+
+## 問題 {#four:sec-wv5-problems}
+
+::: problem {#four:prob-wv5-haar-reconstruct}
+ハールの場合に、第 3 段の係数 $a=(14\sqrt2)$、$d=(2\sqrt2)$ から再構成の式で第 2 段の $a=(16,12)$ が戻ることを確かめよ。
+:::
+
+::: solution
+ハールの再構成は $c_{2k}=\frac{a_{k}+d_{k}}{\sqrt2}$、$c_{2k+1}=\frac{a_{k}-d_{k}}{\sqrt2}$ である（$h_{0}=h_{1}=g_{0}=2^{-1/2}$、$g_{1}=-2^{-1/2}$ を \ref{four:wv-pyramid.2} に代入）。$\frac{14\sqrt2+2\sqrt2}{\sqrt2}=16$、$\frac{14\sqrt2-2\sqrt2}{\sqrt2}=12$ で、確かに $(16,12)$ が戻る。
+:::
+
+::: problem {#four:prob-wv5-filter-length}
+$L\ge1$ とし、$h_{k}$ が $0\le k\le L$ の外で $0$ で、$h_{0}\ne0$、$h_{L}\ne0$ とする。\ref{four:wv-filter-coefficients} の $\sum_{k}h_{k}\overline{h_{k+2m}}=\delta_{m0}$ から、$L$ が奇数であることを示せ。
+:::
+
+::: solution
+$L$ が偶数 $L=2m$（$m\ge1$）なら、$\sum_{k}h_{k}\overline{h_{k+2m}}$ の項で $0$ でないのは $k=0$ だけ（$k+2m\le L$ から $k\le0$）で、値は $h_{0}\overline{h_{L}}\ne0$ である。これは $\delta_{m0}=0$ に反する。よって $L$ は奇数である（ハールでは $L=1$、D4 では $L=3$）。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
