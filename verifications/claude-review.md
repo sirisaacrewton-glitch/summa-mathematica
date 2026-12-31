@@ -11745,3 +11745,22 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 01-foundations/01-general-logic/03-modal-logic/07-incomplete-modal-logic.html ― 2026-12-31 ― 修正 1 件：K4 にヘンキンの規則を加えると GL になるという主張を未確認と明記
 - 05-geometry-topology/05-differential-geometry/02-surfaces/06-gauss-bonnet-global.html ― 2026-12-31 ― 修正 1 件：keywords の「or is flat」（R^3 の閉曲面には平坦なものはない）を削った
 - 04-analysis/08-probability/03-processes/03-brownian-motion.html ― 2026-12-31 ― 修正 1 件：存在定理 2 の Step 2 に a.s. 収束から確率収束への引用を補った
+- 01-foundations/03-computation/04-complexity/17-single-tape-time.html ― 2026-12-31 ― 修正 1 件：線形加速定理 Step 2 の書き戻しの段数の数え方（第 i−1 升目から第 i+1 升目へは 2 回動くので「3 段」は誤り。4 段＋移動 1 段で合計 9≤10 に直した。結論の 10 段以内は不変）
+- 01-foundations/04-set-theory/05-definability/02-ordinal-definable.html ― 2026-12-31 ― 修正 1 件：問題の解答の「実数がすべて OD に属さないモデル」（どの実数も OD でないと読め、偽）を「OD に属さない実数があるモデル」に直した
+- 01-foundations/04-set-theory/11-large-cardinals/05-normal-measures.html ― 2026-12-31 ― 修正 1 件：\ref{set:measurable-gch} の後半の理由づけ。「無限基数の集合 {λ<κ: λ≥ω}（補集合 ω）」は無限順序数の集合で基数の集合ではなく、仮定の集合が λ を基数に限る読みでは理由にならないので、「κ 未満の強到達不能基数の集合が U に属し（\ref{set:measurable-many-below.1}）、仮定の集合に含まれる」に差し替えた。
+- 01-foundations/05-proof-theory/10-lean-type-theory/04-lean-set-model.html ― 2026-12-31 ― 修正 2 件：記法欄の選択公理の使用箇所に \ref{logic:set-model-inductive} の 2（Ψ の繰り返しが止まる論証で添字の集合の整列順序を使う）を追加／問題 prob-lsm-pi-prop の主張に「すべての e で値が 1 のとき」の条件を追加（ある e で値が 0 なら関数の集合は ∅=0∈2 となり、元の主張は偽）
+- 01-foundations/06-category-theory/09-topos-theory/05-sites.html ― 2026-12-31 ― 修正 1 件：補足のジローの定理の要約に、条件「有限の極限と小さい余極限をもつ」が抜けていたので補った
+- 02-algebra/01-linear-algebra/01-vector-spaces/02-linear-maps.html ― 2026-12-31 ― 修正 1 件：問題（微分の核）の注「標数 p では x^p も核に入る」を「標数 p で p≤n なら」に限定（p>n なら x^p は V に入らない）
+- 02-algebra/01-linear-algebra/05-multilinear/03-applications.html ― 2026-12-31 ― 修正 2 件：hypcheck「不定値の内積では外冪の内積も不定値」は誤り（k=n では 1 次元で定値。符号 (1,1) の R^2 の Λ^2 は負定値）なので「正定値とは限らない」に直して例を添えた／補足で「有限個の平行体の和集合」を「ジョルダン可測集合」と同一視していた括弧書きを削除
+- 02-algebra/06-homological-algebra/01-abelian-categories/02-abelian.html ― 2026-12-31 ― 修正 1 件：「アーベル圏でない例」の圏を「自由アーベル群の圏」から「有限生成自由アーベル群の圏」に直し、核・余核の形を添えた（無限階数を含む自由アーベル群全体の圏では余核をもたない射がある：Z^N を自由群 G の純な部分群 H による商として実現すると、H→G の余核は Z^N から自由群への普遍な射になるが、Hom(Z^N,Z)≅⊕Z（Specker）は有限生成でも非可算でもなく、どの自由群 U の Hom(U,Z) とも同型でない）。
+- 02-algebra/04-associative-rings/01-module-theory/02-exact-sequences.html ― 2026-12-31 ― 修正 1 件：Hom の左完全性の intuition が Hom(-,X) についても「左端が単射の完全列」を入力とするように読めたのを、入力は右端が全射の完全列であると直した。
+- 03-number-theory/03-analytic-number-theory/03-dedekind-zeta/01-dedekind-zeta.html ― 2026-12-31 ― 修正 1 件：nt:quadratic-zeta-factorization の証明 Step 5 で「s=1 に 1 位の極」の根拠（L(1,(·/p))≠0、\ref{nt:l-one-nonvanishing}）が抜けていたので補った
+- 04-analysis/01-real-analysis/02-calculus/05-fundamental-theorem.html ― 2026-12-31 ― 修正 1 件：リーマン–スティルチェス積分の基本性質 2 の証明で、U−L<ε(α(b)−α(a)) を ≤ に直した（α(b)=α(a) のとき U−L=0 で狭義不等式が偽）
+- 02-algebra/03-commutative-algebra/04-completion-dimension/02-completion.html ― 2026-12-31 ― 修正 1 件：永田『可換環論』の定理番号を未確認と明記
+- 02-algebra/02-group-theory/02-group-actions/02-class-equation.html ― 2026-12-31 ― 修正 1 件：リンクのない項目の引用「3 より」を対応定理の項目 3 への参照にした
+- 02-algebra/02-group-theory/05-infinite-abelian/05-ext-whitehead.html ― 2026-12-31 ― 修正 1 件：選択公理が必要な理由の断言を、ZF での証明不能性は未確認とわかる書き方に改めた
+- 02-algebra/01-linear-algebra/03-eigen/02-jordan.html ― 2026-12-31 ― 修正 1 件：Bourbaki の箇所の内容の断言を、未確認とわかる書き方に改めた
+- 02-algebra/03-commutative-algebra/05-dedekind-domains/05-preservation-table.html ― 2026-12-31 ― 修正 1 件：備考 30 の Bourbaki の命題・演習番号を未確認と明記
+- 01-foundations/03-computation/04-complexity/04-space-complexity.html ― 2026-12-31 ― 修正 1 件：TQBF 完全性の hypcheck で「決定性を使わなかった」を、Step 3 の停止段数の根拠で使っていると直した
+- 01-foundations/05-proof-theory/06-second-order-arithmetic/03-choice-and-transfinite.html ― 2026-12-31 ― 修正 1 件：符号化された ω モデルの真理を「算術的に扱える」としていたのを、Π¹₁-CA₀ で充足関係がとれることに改めた
+- 01-foundations/05-proof-theory/04-provability-logic-extensions/02-set-theory.html ― 2026-12-31 ― 修正 1 件：原典未確認の Boolos の証明内容の断言を「とされるが未確認」とした
