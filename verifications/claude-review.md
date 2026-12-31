@@ -11649,3 +11649,19 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 01-foundations/03-computation/02-computability/13-models-summary.html ― 2026-12-31 ― 修正 1 件：hypcheck の「部分関数版は証明していない」を、部分関数版は別ページ（logic:page-partial-lambda-definability）で示している、に訂正
 - 01-foundations/03-computation/03-advanced-computability/08-friedberg-muchnik.html ― 2026-12-31 ― 修正 1 件：クリーネ–ポストの構成の「ある場合」の探索に、条件 β_s ⊆ σ を明記（抜けていると β_{s+1}=σ0 が β_s を延長しない）
 - 01-foundations/03-computation/04-complexity/15-ladner.html ― 2026-12-31 ― 修正 1 件：問題 comp:prob-ld-many の解答 Step 2 で、A に属さない文字列として「0（1 を含まないので ψ01^k の形でない）」としていたが、0 は ψ=空列・k=0 の ψ01^k の形なので理由が誤り。A∉P から存在する固定した文字列 z_0 に置き換えた
+- 01-foundations/04-set-theory/07-forcing/05-larger-partial-functions.html ― 2026-12-31 ― 修正 1 件：fn-lambda-collapse の Step 2 で「上界 β」を「すべての元より大きい β」に直した（β 自身が dom(p) の位置に入りうる隙間）
+- 01-foundations/05-proof-theory/02-incompleteness/03-reasoning-and-semantics.html ― 2026-12-31 ― 修正 1 件：translation-dictionary の 3 で「T=Q ならどの集合についても使えず」（Q も Ind_{x=x,x} などは証明する）を「帰納法の公理を一つももたないので一般には使えず」に直した
+- 01-foundations/05-proof-theory/04-provability-logic-extensions/06-glb-fixed-point.html ― 2026-12-31 ― 修正 1 件：補足の「n は GL の場合の □ 部分論理式の個数より大きく」を「個数 j 以上（[1] を含めば真に大きく）」に訂正（k=0 では n=j）
+- 01-foundations/06-category-theory/08-sheaf-cohomology/01-presheaves-sheaves.html ― 2026-12-31 ― 修正 2 件：例 4「$U$ が連結なら $\underline{A}(U)=A$」はサイトの規約（空集合は連結）では $U=\emptyset$ で偽なので「空でない連結開集合」に限定、茎による判定の hypcheck で定数前層の反例が「$G$ が分離的」の反例のように読めたので「$F$ が層でないと偽」と帰属を正した
+- 01-foundations/06-category-theory/10-model-categories/03-homotopy.html ― 2026-12-31 ― 修正 1 件：ホワイトヘッドの定理 Step 3 で切断 $s$（$p\circ s=1_{X}$）の存在理由を「$C$ がコファイブラント」としていたが、持ち上げに要るのは $X$ のコファイブラント性なので直し（$C$ のコファイブラント性は $p_{*}$ の全単射に使う）、hypcheck も合わせた
+- 02-algebra/01-linear-algebra/05-multilinear/01-tensor.html ― 2026-12-31 ― 修正 2 件：テンソル代数の普遍性 Step 4 の $A^{\otimes k}$ を $(A^{n})^{\otimes k}$ に訂正／hypcheck の無限次元の反例の条件を訂正（$(V\otimes W)^{*}\supsetneq V^{*}\otimes W^{*}$ は両方が無限次元のときに限る。Hom の非同型は $V$ 無限次元・$W\neq0$）
+- 02-algebra/04-associative-rings/03-central-simple-algebras/01-central-simple-algebras.html ― 2026-12-31 ― 修正 1 件：代数のテンソル積 2 で a↦a⊗1, b↦1⊗b を無条件に「単射」としていたのを「A,B≠0 なら単射」に（零代数では偽。証明は B≠0 を仮定していた）
+- 02-algebra/04-associative-rings/03-central-simple-algebras/02-skolem-noether.html ― 2026-12-31 ― 修正 1 件：単純代数上の加群 Step 2 で「0 の成分は直和の極大性から現れない」という誤った理由（0 の成分は直和性を壊さないので極大な J はむしろそれを含む）を「各 Sx_i は和の次元を増やすように選んだので 0 でない」に差し替え
+- 04-analysis/03-measure-theory/01-measures/04-measurable-functions.html ― 2026-12-31 ― 修正 1 件：ルジンの定理の hypcheck で、A=R^n の場合の近似を入れ子の立方体ではなく互いに素な殻ごとに行うよう修正（入れ子のままでは和が局所有限にならない）
+- 05-geometry-topology/01-general-topology/05-advanced-properties/10-preservation.html ― 2026-12-31 ― 修正 1 件：問題 prob-pres-sum-compact の解答で、N が 0 を含むのに (t,n)↦(1/n,t/n) としていた（n=0 で未定義）のを (1/(n+1),t/(n+1)) に直した
+- 05-geometry-topology/02-algebraic-topology/02-homology/02-singular.html ― 2026-12-31 ― 修正 1 件：「計算の観点」の「S_n(X) は非可算階数」は n=0 で偽（Δ^0 では t_0=1 のみで構成が働かず、S_0(X) は X 上の自由群。例：シェルピンスキー空間）なので n≥1 に限定し、S_0 について一言補った
+- 05-geometry-topology/01-general-topology/03-function-spaces/02-exponential-law.html ― 2026-12-31 ― 修正 1 件：evaluation-q-discontinuous の Step 2 の関数 f の式が K=∅ のとき d(x,∅) で定義されないので、K=∅ なら f≡1 と補った
+- 05-geometry-topology/01-general-topology/03-function-spaces/01-function-space-topologies.html ― 2026-12-31 ― 修正 1 件：uniform-space-complete の証明で C(X,Y) が閉であることに依るので、引用を bounded-functions-complete から項目 .2 に直した
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/10-club-filter.html ― 2026-12-31 ― 修正 1 件：小さい集合のイデアルの κ 完備性（κ 正則）を、各集合の上限を使って選択公理なしに示し直した（AC の表示を外した）
+- 01-foundations/05-proof-theory/04-provability-logic-extensions/06-glb-fixed-point.html ― 2026-12-31 ― 修正 1 件：イグナチェフの標準形の注意で、Dα がすべて偽という確認していない断言を未確認と明記した
+- 02-algebra/01-linear-algebra/05-multilinear/01-tensor.html ― 2026-12-31 ― 修正 1 件：V*⊗W→Hom(V,W) が同型でないのは V, W がともに無限次元のときに限ることを明記（エージェントの修正文の誤りを直した）
