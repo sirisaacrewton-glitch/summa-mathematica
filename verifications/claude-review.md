@@ -11802,3 +11802,21 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 01-foundations/05-proof-theory/07-reverse-mathematics/06-friedman.html ― 2026-12-31 ― 修正 1 件：最小の原始再帰的に閉じた切断が半正則でないという断言を、未確認とわかる書き方に改めた
 - 02-algebra/05-field-theory/04-transcendental-extensions/02-separably-generated.html ― 2026-12-31 ― 修正 1 件：Jacobson の章・節を未確認と明記
 - 04-analysis/07-functional-analysis/04-spectral-theory/05-semigroups.html ― 2026-12-31 ― 修正 1 件：ストーンの定理の hypcheck で「強連続性は本質的」と自動連続性の記述が食い違っていたのを、正則性が要るが弱可測性で足りるという形に直した
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/02-partitions-submanifolds.html ― 2026-12-31 ― 修正 2 件：滑らかな 1 の分割の hypcheck（ハウスドルフ性）で、原点が二つある直線の反例の文「他方の原点の開近傍の外で 0」を「他方の原点で 0」に（元の文では反例にならない）／補足のホイットニーの埋め込み定理に「$d\ge1$ なら」を追加（$d=0$ で 2 点以上なら $\mathbb{R}^{0}$ に埋め込めない）
+- 01-foundations/04-set-theory/10-descriptive-set-theory/04-separation-suslin.html ― 2026-12-31 ― 修正 1 件：ルジン–ススリンの定理 Step 3 の「すべての n で y∈D_{α|n}⊆cl(A_{α|n})」は n=0（D_∅=Y）で偽なので n≥1 に限定
+- 01-foundations/05-proof-theory/06-second-order-arithmetic/01-language-and-subsystems.html ― 2026-12-31 ― 修正 1 件：ACA₀⊢WKL の延長可能な節点の集合 E の定義（|τ|=k では k<|σ| のとき空になり E={空列} になる）を |τ|=|σ|+k に直し、σ0 か σ1 が E に入る議論を対応する長さで書き直し
+- 01-foundations/05-proof-theory/10-lean-type-theory/02-lean-axioms.html ― 2026-12-31 ― 修正 1 件：商型から関数外延性の hypcheck「計算規則が命題の等式でも結論は同じ」は誤り（各点の等式から λ の等式に進むのに funext が要り循環）なので直した
+- 04-analysis/02-complex-analysis/05-several-variables/02-hartogs.html ― 2026-12-31 ― 修正 2 件：例の「延ばせない特異点の集まりは球面のような集合ではありえない」を、補集合が連結なコンパクト集合に限る形に直し球面の反例を添えた／補足の「f の正則性は Step 2 にしか使っていない」を Step 1・2・6 で使うと直した
+- 05-geometry-topology/02-algebraic-topology/01-homotopy/06-hurewicz-whitehead.html ― 2026-12-31 ― 修正 1 件：アイレンバーグの部分複体 Step 1 の k≤n-1 の場合、HEP の延長の後に rel ∂ の零ホモトピーを「後ろにつなぐ」と ∂Δ^k×I 上で時間の尺度が変わり条件 (c) が崩れる。上面を x0 とした境界 ∂(Δ^k×I)≅S^k 上の写像を π_k=0 で D^{k+1} に延ばす形に書き換えた
+- 04-analysis/05-partial-differential-equations/02-functional/11-comparison.html ― 2026-12-31 ― 修正 2 件：発散形の L について「係数とデータが C^{0,α} でシャウダー理論から C^2 解」としていた箇所（\ref{pde:cmp-dirichlet-sobolev-route} の前提の検査、その補足「似た定理」）を、主係数 a^{ij} は C^{1,α}（非発散形なら C^{0,α}）に訂正（n=1 の -(au')'=0 の反例を添えた）
+- 05-geometry-topology/02-algebraic-topology/03-cohomology/04-counterexamples.html ― 2026-12-31 ― 修正 1 件：問題 at:prob-warsaw-pi1 の解答 Step 1 で「第 2 成分が y0 から 1/2 未満の範囲で x>0 の W の点は S の点に限る」は誤り（C の右の線分 x=1 の点が入る）。「0<x<1 の点は S に限る」に直し、x(γ(t_k))<1 となる k をとるようにした。
+- 05-geometry-topology/03-algebraic-geometry/01-varieties/03-projective-varieties.html ― 2026-12-31 ― 修正 1 件：ag:regular-functions-projective-space の証明で、φ=0 のとき「x_i∤G_i で一意に書ける」が成り立たない端の場合を除外（φ≠0 とし、各 U_i への制限も 0 でないことを一致の原理で補った）。
+- 06-applied-mathematics/02-mathematical-physics/04-quantum-mechanics/04-angular-momentum.html ― 2026-12-31 ― 修正 1 件：分類定理の hypcheck「有限次元」の例（J3 の固有値が上下に限りなく続く表現）は、エルミート性と J^2 スカラーのもとでは ‖J±v‖²≥0 から起こらないので、エルミート性も外したときの例と書き直した
+- 06-applied-mathematics/05-music-acoustics/01-acoustics/04-beats-consonance.html ― 2026-12-31 ― 修正 1 件：倍音の一致の定理 3（と Step 3・keywords）の「低い方の音」を「基本振動数 f の音（r>1 なら低い方）」に（r<1 では個数は floor(N/q) になり誤り）
+- 01-foundations/05-proof-theory/05-quantified-provability-logic/01-quantified-provability-logic.html ― 2026-12-31 ― 修正 1 件：上界の命題の証明で、R・U が含意の形なので文のゲーデル数でない i も右辺を満たす。QSent(i)∧ を加えた
+- 01-foundations/05-proof-theory/07-reverse-mathematics/04-ramsey.html ― 2026-12-31 ― 修正 1 件：エルデシュ–ラドーの木の性質 3 は k=0, q=0 で偽（g(0)=0 の色が違いうる。反例を添えた）。主張を k=0 では q≥1 に限り、RT の帰納段階の証明の k=0 の場合（f̂ が定義できない）を H={g(q):q≥1} で別に示した
+- 06-applied-mathematics/02-mathematical-physics/03-relativity/01-special-relativity-axioms.html ― 2026-12-31 ― 修正 1 件：Bourbaki の演習の箇所を未確認と明記
+- 05-geometry-topology/05-differential-geometry/06-connections-chern-weil/05-gauss-bonnet.html ― 2026-12-31 ― 修正 1 件：原論文未確認のチャーンの証明方法の断言を「一般に言われている」に改めた
+- 07-combinatorics/06-discrete-geometry/01-convex-sets/02-faces-polarity.html ― 2026-12-31 ― 修正 1 件：双極定理の Step 4 で境界の点が C に入る理由（C が閉）を補った
+- 05-geometry-topology/04-manifolds/05-transversality/05-oriented-degree.html ― 2026-12-31 ― 修正 1 件：Hirsch の章・補題番号を未確認と明記
+- 02-algebra/05-field-theory/02-galois-theory/05-solvability.html ― 2026-12-31 ― 修正 1 件：正標数の注意に分解体の分離性の仮定を明記した
