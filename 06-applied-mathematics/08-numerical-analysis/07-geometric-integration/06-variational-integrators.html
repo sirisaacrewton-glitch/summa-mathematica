@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>変分積分法とエネルギー保存の限界 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/07-geometric-integration/06-variational-integrators.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 変分積分法とエネルギー保存の限界 {#num:page-gi-variational keywords="discrete Lagrangian L_d(q_0, q_1) approximating the action over one step, discrete action sum, discrete Euler-Lagrange equations D_2 L_d(q_{k-1}, q_k) + D_1 L_d(q_k, q_{k+1}) = 0, discrete Legendre transforms p_0 = - D_1 L_d, p_1 = D_2 L_d, variational integrator (q_0, p_0) -> (q_1, p_1) is symplectic, proof D alpha^T J D alpha = D beta^T J D beta, discrete Noether theorem p_1 . X(q_1) = p_0 . X(q_0), Stormer-Verlet as a variational integrator from the trapezoidal discrete Lagrangian, symplectic Euler from the rectangle rule, Ge-Marsden theorem on symplectic energy-conserving integrators, linear symplectic energy-preserving maps of the harmonic oscillator are time-reparametrized flows, history of symplectic integration (de Vogelaere, Ruth, Feng Kang, Sanz-Serna, Yoshida), recent developments (Tao 2016, learned Hamiltonians 2022, explicit symplectic integrators for nonseparable Hamiltonians 2025)"}
+
+これまでのページでは、シンプレクティックな方法を「一段写像がシンプレクティックになるように」作った。このページでは逆に、力学の基本原理である**最小作用の原理**（\see{phys:page-lagrangian}）を時間について離散化し、その「離散的な作用」の停留点として数値解を定める方法（**変分積分法**）を扱う。こうして作った方法は自動的にシンプレクティックになり、対称性があれば対応する保存量（運動量）を正確に保つ。シュテルマー–フェルレ法も、この枠組みから自然に得られる。最後に、シンプレクティック性とエネルギーの正確な保存を両立させることの限界（ゲー–マースデンの定理）と、この分野の歴史と最近の展開を述べる。
+
+## 記法と定義の確認 {#num:sec-gw-notation}
+
+::: notation
+- $Q\subset\R^{d}$ を開集合とし、位置を $q\in Q$、運動量を $p\in\R^{d}$、相空間の点を $y=(q,p)$、$J=\begin{pmatrix}0&I\\-I&0\end{pmatrix}$ とする（\ref{num:sec-gh-notation}）。写像のシンプレクティック性は \ref{num:symplectic-map} のとおりとする。
+- $C^{2}$ 級の関数 $L_{d}\colon Q\times Q\to\R$、$(q_{0},q_{1})\mapsto L_{d}(q_{0},q_{1})$ について、$D_{1}L_{d}$、$D_{2}L_{d}$ を第 1・第 2 変数についての勾配（$\R^{d}$ の縦ベクトル）とする。$d\times d$ 行列 $S_{11}$、$S_{12}$、$S_{21}$、$S_{22}$ を $(S_{ab})_{ij}\defeq\frac{\partial^{2}L_{d}}{\partial q_{a,i}\partial q_{b,j}}$（$q_{a,i}$ は $q_{a}$ の第 $i$ 成分、$a,b\in\{0,1\}$ を $1,2$ と読み替える）で定める。シュヴァルツの定理（\ref{calc:schwarz-theorem}）から $S_{11}$、$S_{22}$ は対称で、$S_{21}=S_{12}^{\mathsf T}$ である。
+- 連続時間のラグランジュ力学は \ref{phys:action}、\ref{phys:euler-lagrange}、\ref{phys:noether} に従う。\ref{calc:inverse-function-theorem} を使う。
+- **選択公理**：このページの議論の中では使わない（$\ZF$ で足りる）。
+:::
+
+## 離散的な変分原理 {#num:sec-gw-discrete}
+
+::: definition 離散ラグランジアンと離散作用 {#num:discrete-lagrangian keywords="discrete Lagrangian L_d: Q x Q -> R approximating int_0^h L(q, q') dt along the solution from q_0 to q_1; discrete action S_d(q_0, ..., q_N) = sum L_d(q_k, q_{k+1}); examples: rectangle and trapezoidal rules for L = q'^T M q'/2 - V(q)" index="離散ラグランジアン|りさんらぐらんじあん, 離散作用|りさんさよう" refname="離散ラグランジアン"}
+$C^{2}$ 級の関数 $L_{d}\colon Q\times Q\to\R$ を**離散ラグランジアン**という。点列 $(q_{0},q_{1},\dots,q_{N})\in Q^{N+1}$ に対して
+$$
+S_{d}(q_{0},\dots,q_{N})\defeq\sum_{k=0}^{N-1}L_{d}(q_{k},q_{k+1})
+$$
+を**離散作用**という。両端 $q_{0}$、$q_{N}$ を固定したとき、$S_{d}$ を $(q_{1},\dots,q_{N-1})\in Q^{N-1}$ の関数とみて、その勾配が $0$ となる点列を、離散作用の**停留点列**という。
+:::
+
+::: intuition
+離散ラグランジアン $L_{d}(q_{0},q_{1})$ は、時刻 $0$ に $q_{0}$ にあった系が時刻 $h$ に $q_{1}$ に来るときの作用 $\int_{0}^{h}L\,dt$ を近似したものである。連続な曲線の代わりに、時刻 $0,h,2h,\dots$ での位置の列を考え、作用の積分を和に置き換えて、その停留点を数値解とする。
+:::
+
+典型的な例は、ラグランジアン $L(q,\dot q)=\frac12\dot q^{\mathsf T}M\dot q-V(q)$（$M$ は正定値対称行列、$V\in C^{\infty}(Q)$）に対し、速度を差分商 $\frac{q_{1}-q_{0}}{h}$ で、ポテンシャルの積分を台形則で近似した
+$$
+L_{d}^{\mathrm{tr}}(q_{0},q_{1})\defeq\frac{1}{2h}(q_{1}-q_{0})^{\mathsf T}M(q_{1}-q_{0})-\frac{h}{2}\bigl(V(q_{0})+V(q_{1})\bigr)
+$$
+である。台形則の代わりに左端点の値 $hV(q_{0})$ を使ったものを $L_{d}^{\mathrm{re}}$ と書く。
+
+::: proposition 離散オイラー–ラグランジュ方程式 {#num:discrete-euler-lagrange keywords="a point sequence is stationary for the discrete action with fixed endpoints iff D_2 L_d(q_{k-1}, q_k) + D_1 L_d(q_k, q_{k+1}) = 0 for 1 <= k <= N - 1; for the trapezoidal L_d this is M(q_{k+1} - 2 q_k + q_{k-1}) = - h^2 grad V(q_k)" index="離散オイラー–ラグランジュ方程式|りさんおいらーらぐらんじゅほうていしき" refname="離散オイラー–ラグランジュ方程式"}
+両端を固定した点列 $(q_{0},\dots,q_{N})$ が離散作用の停留点列であることと、
+$$
+D_{2}L_{d}(q_{k-1},q_{k})+D_{1}L_{d}(q_{k},q_{k+1})=0\qquad(1\le k\le N-1)
+$$
+が成り立つことは同値である。この方程式を**離散オイラー–ラグランジュ方程式**という。
+:::
+
+::: proof
+$1\le k\le N-1$ について、$q_{k}$ は和 $S_{d}$ の中で $L_{d}(q_{k-1},q_{k})$（第 2 変数）と $L_{d}(q_{k},q_{k+1})$（第 1 変数）の 2 項にだけ現れる。ゆえに $S_{d}$ の $q_{k}$ についての勾配は $D_{2}L_{d}(q_{k-1},q_{k})+D_{1}L_{d}(q_{k},q_{k+1})$ で、勾配全体が $0$ であることと、これがすべての $k$ で $0$ であることは同値である。
+:::
+
+$L_{d}^{\mathrm{tr}}$ では $D_{1}L_{d}^{\mathrm{tr}}(q_{0},q_{1})=-\frac1hM(q_{1}-q_{0})-\frac h2\nabla V(q_{0})$、$D_{2}L_{d}^{\mathrm{tr}}(q_{0},q_{1})=\frac1hM(q_{1}-q_{0})-\frac h2\nabla V(q_{1})$ なので、離散オイラー–ラグランジュ方程式は $M(q_{k+1}-2q_{k}+q_{k-1})=-h^{2}\nabla V(q_{k})$ となる。これはシュテルマー–フェルレ法の 2 段階形（\ref{num:stormer-verlet-explicit.3}）であり、ニュートンの運動方程式 $M\ddot q=-\nabla V(q)$ の 2 階微分を中心差分で置き換えたものでもある。
+
+::: definition 離散ルジャンドル変換と変分積分法 {#num:discrete-legendre keywords="discrete Legendre transforms p_0 = - D_1 L_d(q_0, q_1), p_1 = D_2 L_d(q_0, q_1); if S_12 is invertible, alpha(q_0, q_1) = (q_0, - D_1 L_d) is a local diffeomorphism and the variational integrator is F = beta o alpha^{-1}, beta(q_0, q_1) = (q_1, D_2 L_d); orbits of F are exactly solutions of the discrete Euler-Lagrange equations" index="離散ルジャンドル変換|りさんるじゃんどるへんかん, 変分積分法|へんぶんせきぶんほう" refname="離散ルジャンドル変換と変分積分法"}
+$L_{d}$ を離散ラグランジアンとし、
+$$
+\alpha(q_{0},q_{1})\defeq\bigl(q_{0},\,-D_{1}L_{d}(q_{0},q_{1})\bigr),\qquad\beta(q_{0},q_{1})\defeq\bigl(q_{1},\,D_{2}L_{d}(q_{0},q_{1})\bigr)
+$$
+を**離散ルジャンドル変換**という。点 $(\bar q_{0},\bar q_{1})\in Q\times Q$ で $S_{12}$ が正則であるとする。このとき \ref{calc:inverse-function-theorem} から、$(\bar q_{0},\bar q_{1})$ の開近傍 $V$ で、$\alpha\vert_{V}$ が開集合 $\alpha(V)\subset\R^{2d}$ への $C^{1}$ 級微分同相となるものがある（$\det D\alpha=\det(-S_{12})\neq0$：下の証明の Step 1 を見よ）。写像
+$$
+F\defeq\beta\circ(\alpha\vert_{V})^{-1}\colon\alpha(V)\to\R^{2d},\qquad(q_{0},p_{0})\mapsto(q_{1},p_{1})
+$$
+を $L_{d}$ の**変分積分法**という。すなわち、$q_{1}$ を $p_{0}=-D_{1}L_{d}(q_{0},q_{1})$ の（$V$ の中の）解とし、$p_{1}\defeq D_{2}L_{d}(q_{0},q_{1})$ とする。
+:::
+
+::: intuition
+離散ルジャンドル変換は、1 歩の始点と終点での「運動量」を離散ラグランジアンから定める。始点の位置と運動量が与えられると、運動量の式を満たすように 1 歩先の位置を決め、終点の運動量を計算する。この写像を繰り返すことが、離散オイラー–ラグランジュ方程式を解くことに当たる。
+:::
+
+$(q_{k},p_{k})$ を $F$ で順に写した点列とすると、$p_{k}=D_{2}L_{d}(q_{k-1},q_{k})$（$q_{k}$ に着いたときの運動量）と $p_{k}=-D_{1}L_{d}(q_{k},q_{k+1})$（$q_{k}$ から出るときの運動量）が両方成り立つので、二式を引いて離散オイラー–ラグランジュ方程式を得る。逆に、離散オイラー–ラグランジュ方程式の解 $(q_{k})$ で隣り合う組が $V$ に属するものは、$p_{k}\defeq-D_{1}L_{d}(q_{k},q_{k+1})$ とおけば $F$ の軌道になる。
+
+::: theorem 変分積分法はシンプレクティック {#num:variational-integrator-symplectic keywords="the variational integrator F = beta o alpha^{-1} of a C^2 discrete Lagrangian with invertible S_12 is symplectic: D alpha^T J D alpha = D beta^T J D beta = [[0, - S_12], [S_21, 0]]" index="変分積分法のシンプレクティック性|へんぶんせきぶんほうのしんぷれくてぃっくせい" refname="変分積分法はシンプレクティック"}
+$L_{d}$ を $C^{2}$ 級の離散ラグランジアンとし、\ref{num:discrete-legendre} の状況で $V$ 上 $S_{12}$ が正則であるとする。このとき変分積分法 $F\colon\alpha(V)\to\R^{2d}$ はシンプレクティック写像である。
+:::
+
+::: intuition
+変分積分法の 1 歩は、始点の位置・運動量と終点の位置・運動量を、一つの関数 $L_{d}$ の偏微分でつないでいる。このように一つの関数（母関数）から作られる写像は、必ずシンプレクティックになる。
+:::
+
+::: proof
+**Step 1（ヤコビ行列）.** 【主張：$D\alpha=\begin{pmatrix}I&0\\-S_{11}&-S_{12}\end{pmatrix}$、$D\beta=\begin{pmatrix}0&I\\S_{21}&S_{22}\end{pmatrix}$】 変数を $(q_{0},q_{1})$ の順に並べる。$\alpha$ の第 1 成分 $q_{0}$ の微分は $(I\ 0)$、第 2 成分 $-D_{1}L_{d}$ の $q_{0}$、$q_{1}$ についてのヤコビ行列は、定義から $-S_{11}$、$-S_{12}$ である。$\beta$ も同様である。とくに $\det D\alpha=\det(-S_{12})$ で、$V$ 上 $D\alpha$ は正則である。
+
+**Step 2（ブロック行列の計算）.** 【主張：$D\alpha^{\mathsf T}JD\alpha=D\beta^{\mathsf T}JD\beta=\begin{pmatrix}0&-S_{12}\\S_{21}&0\end{pmatrix}$】 $d\times d$ のブロック $A,B,C,D'$ からなる $N=\begin{pmatrix}A&B\\C&D'\end{pmatrix}$ について、$JN=\begin{pmatrix}C&D'\\-A&-B\end{pmatrix}$ から
+$$
+N^{\mathsf T}JN=\begin{pmatrix}A^{\mathsf T}C-C^{\mathsf T}A&A^{\mathsf T}D'-C^{\mathsf T}B\\B^{\mathsf T}C-D'^{\mathsf T}A&B^{\mathsf T}D'-D'^{\mathsf T}B\end{pmatrix}
+$$
+である。$N=D\alpha$（$A=I$、$B=0$、$C=-S_{11}$、$D'=-S_{12}$）では、$S_{11}^{\mathsf T}=S_{11}$ から左上は $-S_{11}+S_{11}=0$、右上は $-S_{12}$、左下は $S_{12}^{\mathsf T}=S_{21}$、右下は $0$ である。$N=D\beta$（$A=0$、$B=I$、$C=S_{21}$、$D'=S_{22}$）では、左上は $0$、右上は $-S_{21}^{\mathsf T}=-S_{12}$、左下は $S_{21}$、右下は $S_{22}-S_{22}^{\mathsf T}=0$ である。
+
+**Step 3（結論）.** 【主張：$DF^{\mathsf T}JDF=J$】 $(q_{0},p_{0})\in\alpha(V)$ について $(q_{0},q_{1})\defeq(\alpha\vert_{V})^{-1}(q_{0},p_{0})$ とおくと、連鎖律から $DF(q_{0},p_{0})=D\beta(q_{0},q_{1})\,D\alpha(q_{0},q_{1})^{-1}$ である。Step 2 から
+$$
+DF^{\mathsf T}JDF=D\alpha^{-\mathsf T}\bigl(D\beta^{\mathsf T}JD\beta\bigr)D\alpha^{-1}=D\alpha^{-\mathsf T}\bigl(D\alpha^{\mathsf T}JD\alpha\bigr)D\alpha^{-1}=J
+$$
+となる。
+
+::: hypcheck
+- **$S_{12}$ の正則性**：Step 1・3 で $D\alpha$ が正則であること、したがって $F$ が定義されて微分できることに使った。$S_{12}$ が退化する離散ラグランジアン（例えば $L_{d}(q_{0},q_{1})=g(q_{0})+g(q_{1})$）では、離散ルジャンドル変換から 1 歩先の位置が決まらない。
+- **$L_{d}$ が $C^{2}$ 級**：Step 2 で $S_{11}$、$S_{22}$ の対称性と $S_{21}=S_{12}^{\mathsf T}$（シュヴァルツの定理）に使った。これがこの証明の核心で、二つの運動量が一つの関数の偏微分であることが効いている。
+- **$L_{d}$ がラグランジアンをよく近似すること**：使わなかった。どんな $L_{d}$ からもシンプレクティック写像が得られ、近似の良さは方法の次数（精度）だけに関わる。
+:::
+:::
+
+::: theorem 離散ネーターの定理 {#num:discrete-noether keywords="if L_d(Psi_s(q_0), Psi_s(q_1)) = L_d(q_0, q_1) for a C^1 family Psi_s with Psi_0 = id and generator X, then the momentum map I(q, p) = p . X(q) is exactly preserved by the variational integrator: p_1 . X(q_1) = p_0 . X(q_0); translation invariance gives total momentum, rotation invariance angular momentum" index="離散ネーターの定理|りさんねーたーのていり" refname="離散ネーターの定理"}
+開区間 $(-\varepsilon,\varepsilon)$ で添字付けられた写像 $\Psi_{s}\colon Q\to Q$ が、$(s,q)$ について $C^{1}$ 級で $\Psi_{0}=\mathrm{id}$ を満たすとし、$X(q)\defeq\partial_{s}\Psi_{s}(q)\vert_{s=0}$ とおく。すべての $s$ と $(q_{0},q_{1})$ で $L_{d}(\Psi_{s}(q_{0}),\Psi_{s}(q_{1}))=L_{d}(q_{0},q_{1})$ なら、変分積分法 $F(q_{0},p_{0})=(q_{1},p_{1})$ について
+$$
+p_{1}\cdot X(q_{1})=p_{0}\cdot X(q_{0})
+$$
+が成り立つ。すなわち $I(q,p)\defeq p\cdot X(q)$ は $F$ で正確に保存される。
+:::
+
+::: intuition
+離散ラグランジアンが空間の平行移動や回転で変わらないなら、それに対応する運動量や角運動量は、数値解でも丸め誤差を除いて正確に保たれる。連続時間の \ref{phys:noether} が、そのまま離散的な形で成り立つ。
+:::
+
+::: proof
+不変性の式を $s$ で微分して $s=0$ とおくと、連鎖律から $D_{1}L_{d}(q_{0},q_{1})\cdot X(q_{0})+D_{2}L_{d}(q_{0},q_{1})\cdot X(q_{1})=0$ である。$p_{0}=-D_{1}L_{d}(q_{0},q_{1})$、$p_{1}=D_{2}L_{d}(q_{0},q_{1})$ を代入すると $-p_{0}\cdot X(q_{0})+p_{1}\cdot X(q_{1})=0$ となる。
+:::
+
+例えば $d=2$、$M=I$ で $V(q)=U(\abs{q})$ のとき、回転 $\Psi_{s}(q)=\begin{pmatrix}\cos s&-\sin s\\\sin s&\cos s\end{pmatrix}q$ について $L_{d}^{\mathrm{tr}}$ は不変で、$X(q)=(-q_{2},q_{1})$ から角運動量 $q_{1}p_{2}-q_{2}p_{1}$ が保存される（ここで $q_{i}$、$p_{i}$ は成分を表す）。これは、シュテルマー–フェルレ法でケプラー問題を解くと角運動量が正確に保たれることの、もう一つの説明である（\ref{num:rk-angular-momentum} も見よ）。
+
+::: proposition シュテルマー–フェルレ法は変分積分法 {#num:verlet-variational keywords="the variational integrator of the trapezoidal discrete Lagrangian L_d = (q_1 - q_0)^T M (q_1 - q_0)/(2h) - h(V(q_0) + V(q_1))/2 is exactly the Stormer-Verlet method for H = p^T M^{-1} p/2 + V(q), globally defined since S_12 = - M/h; the rectangle rule gives symplectic Euler A" index="シュテルマー–フェルレ法の変分的導出|しゅてるまーふぇるれほうのへんぶんてきどうしゅつ" refname="シュテルマー–フェルレ法は変分積分法"}
+$Q=\R^{d}$、$H(q,p)=\frac12p^{\mathsf T}M^{-1}p+V(q)$ とする。$L_{d}^{\mathrm{tr}}$ の変分積分法は $\R^{2d}$ 全体で定義され、シュテルマー–フェルレ法 $\Phi_{h}^{\mathrm{SV}}$ に一致する。
+:::
+
+::: proof
+$S_{12}=-\frac1hM$ は正則である。$p_{0}=-D_{1}L_{d}^{\mathrm{tr}}(q_{0},q_{1})=\frac1hM(q_{1}-q_{0})+\frac h2\nabla V(q_{0})$ は $q_{1}$ について一意に解けて、$q_{1}=q_{0}+hM^{-1}\bigl(p_{0}-\frac h2\nabla V(q_{0})\bigr)$ となる。ゆえに $\alpha$ は $\R^{2d}$ の全単射で、逆写像も滑らかである。$p_{1/2}\defeq p_{0}-\frac h2\nabla V(q_{0})$ とおくと $q_{1}=q_{0}+hM^{-1}p_{1/2}$ で、$p_{1}=D_{2}L_{d}^{\mathrm{tr}}(q_{0},q_{1})=\frac1hM(q_{1}-q_{0})-\frac h2\nabla V(q_{1})=p_{1/2}-\frac h2\nabla V(q_{1})$ である。$\nabla T(p)=M^{-1}p$（$T(p)=\frac12p^{\mathsf T}M^{-1}p$）なので、これは \ref{num:stormer-verlet-explicit.2} の式そのものである。
+:::
+
+## シンプレクティック性とエネルギー保存の両立 {#num:sec-gw-ge-marsden}
+
+シンプレクティックな方法はエネルギーを正確には保存しない（\ref{num:verlet-oscillator-invariant}、\ref{num:long-time-energy}）。両方を正確に保つ方法を作れないかという問いに対して、次の否定的な結果が知られている。
+
+::: fact ゲー–マースデンの定理 {#num:ge-marsden keywords="Ge-Marsden 1988: a constant time-step integrator that is symplectic and exactly conserves energy (and the momentum map) for a Hamiltonian system without other independent integrals must coincide with the exact flow up to a time reparametrization" index="ゲー–マースデンの定理|げーまーすでんのていり" refname="ゲー–マースデンの定理"}
+刻み幅を一定とする数値積分法が、シンプレクティックであり、かつエネルギー（と、対称性に対応する運動量）を正確に保存するとする。ハミルトン系がそれ以外に独立な保存量をもたないなら、その数値積分法の一段写像は、時間を取り替えた正確な流れ（ある $\tau(h,y)$ について $\varphi_{\tau}$）に一致しなければならない。
+:::
+
+出典：Ge Zhong and J. E. Marsden, "Lie–Poisson Hamilton–Jacobi theory and Lie–Poisson integrators", Phys. Lett. A 133 (1988), 134–139（書誌を出版社の記録で確認、2026-12-31。定理の内容は二次資料による。本文は確認していない）。正確な仮定（非可積分性の意味など）は原論文と Marsden–West の概説（下記）を参照されたい。一般の正確な流れは計算できないので、この定理は「刻み幅一定でシンプレクティックかつエネルギーを正確に保存する、実際に計算できる方法は、一般には存在しない」と読まれる。
+
+1 自由度の調和振動子では、線形の方法について、この現象を直接確かめることができる。
+
+::: proposition 調和振動子での例 {#num:oscillator-reparametrization keywords="a linear map A of R^2 that is symplectic (det A = 1) and preserves q^2 + p^2 is a rotation, hence equals the exact flow phi_tau of the harmonic oscillator for some tau; e.g. the implicit midpoint rule gives tau = 2 arctan(h/2)" index="調和振動子の時間の取り替え|ちょうわしんどうしのじかんのとりかえ"}
+$H(q,p)=\frac12(q^{2}+p^{2})$（$d=1$）とし、$2\times2$ 実行列 $A$ が $A^{\mathsf T}JA=J$ と、すべての $y$ で $\abs{Ay}=\abs{y}$ を満たすとする。このとき、ある $\tau\in\R$ について $A=\varphi_{\tau}$ である。陰的中点則では $\tau=2\arctan\frac h2$ である。
+:::
+
+::: proof
+$\abs{A(y+z)}^{2}=\abs{y+z}^{2}$ を展開して $\abs{Ay}=\abs{y}$、$\abs{Az}=\abs{z}$ を使うと $(Ay)\cdot(Az)=y\cdot z$ がすべての $y,z$ で成り立つので、$A^{\mathsf T}A=I$ である。\ref{num:symplectic-two-dimensional} より $A^{\mathsf T}JA=(\det A)J$ なので $\det A=1$ である。直交行列で行列式 $1$ の $2\times2$ 行列は、ある $\theta$ について $\begin{pmatrix}\cos\theta&-\sin\theta\\\sin\theta&\cos\theta\end{pmatrix}$ である（第 1 列は単位ベクトル $(\cos\theta,\sin\theta)$ で、第 2 列はそれに直交する単位ベクトルのうち行列式を $1$ にするもの）。調和振動子の流れは $\varphi_{t}(q,p)=(q\cos t+p\sin t,\,-q\sin t+p\cos t)$ で、$\tau\defeq-\theta$ とすれば $A=\varphi_{\tau}$ である。
+
+陰的中点則は $A=(I-\frac h2J)^{-1}(I+\frac h2J)$ で、\ref{num:rk-quadratic-invariants.2} と \ref{num:symplectic-rk-condition} からこの二つの条件を満たす。$J^{2}=-I$ から、$aI+bJ$（$a,b\in\R$）の形の行列は複素数 $a+ib$ と同じ規則で積と逆をとれる。$\frac{1+ih/2}{1-ih/2}$ は絶対値 $1$ で偏角 $\tau\defeq2\arctan\frac h2$ の複素数 $\cos\tau+i\sin\tau$ なので、$A=\cos\tau\,I+\sin\tau\,J$ である。これは上の $\varphi_{\tau}$ の式そのものである。
+:::
+
+$\tau=2\arctan\frac h2=h-\frac{h^{3}}{12}+O(h^{5})$ なので、陰的中点則は調和振動子の解を正確な軌道の上で、わずかに遅れた時刻でたどる。このように、エネルギーとシンプレクティック性を両方保つ代償は、時間の進み方のずれ（位相の誤差）として現れる。
+
+## 歴史と最近の展開 {#num:sec-gw-history}
+
+ハミルトン系の構造を保つ数値解法の考えは、R. de Vogelaere の 1956 年の報告（ノートルダム大学の技術報告。未刊行だったものの翻刻が arXiv:2003.12268 として 2020 年に公開されている）にさかのぼり、そこでは 1 次と 2 次のシンプレクティックな方法が与えられている。加速器物理の R. D. Ruth は 1983 年に陽的なシンプレクティックな方法を（IEEE Trans. Nucl. Sci. 30 (1983), 2669–2671）、馮康（Feng Kang）は 1984 年の北京での微分幾何・微分方程式シンポジウム（論文集は 1985 年刊）で、差分法とシンプレクティック幾何学の関係を体系的に論じた。1988 年には、サンツ＝セルナ、ラザーニ、スリスが独立にシンプレクティックなルンゲ–クッタ法の条件を与え（\ref{num:symplectic-rk-condition}）、1990 年に吉田が合成による高次の方法を構成した（\ref{num:yoshida-composition}）。後退誤差解析による長時間挙動の説明は、Benettin–Giorgilli（1994）、Hairer–Lubich（1997）らによって確立された（\ref{num:backward-error-exponential}）。変分積分法の体系は J. E. Marsden と M. West の概説 "Discrete mechanics and variational integrators", Acta Numerica 10 (2001), 357–514 にまとめられ、分野全体は E. Hairer, Ch. Lubich, G. Wanner『Geometric Numerical Integration』（第 2 版、Springer Series in Computational Mathematics 31、2006）に集大成されている。（以上の書誌は 2026-12-31 に出版社・arXiv の記録で確認した。内容の要約は要旨と二次資料による。）
+
+最近の展開として、次のものがある（いずれも 2026-12-31 に書誌と要旨を確認した。本文は確認していない）。
+- **分離可能でないハミルトニアンへの陽的な方法**：M. Tao, "Explicit symplectic approximation of nonseparable Hamiltonians: algorithm and long time performance", Phys. Rev. E 94 (2016), 043303 は、相空間を 2 倍に広げ、二つのコピーを結合する項を加えることで、分離可能でない $H$ に対しても陽的でシンプレクティックな方法を構成した。さらに 2025 年 4 月 17 日に arXiv に投稿された L. Mei, X. Wu, Y. Jiang の論文（arXiv:2504.12567）は、一般の分離可能でないハミルトン系に対する陽的なシンプレクティック積分法の存在を論じている。
+- **学習されたハミルトン系**：C. Offen and S. Ober-Blöbaum, "Symplectic integration of learned Hamiltonian systems", Chaos 32 (2022) は、データからハミルトニアンを機械学習で推定する際に、シンプレクティックな方法の修正ハミルトニアン（\ref{num:modified-equation-hamiltonian}）を学習の対象にする考え方を扱っている。
+
+## 問題 {#num:sec-gw-problems}
+
+::: problem {#num:prob-gw-rectangle}
+$M=I$、$L_{d}^{\mathrm{re}}(q_{0},q_{1})=\frac{1}{2h}\abs{q_{1}-q_{0}}^{2}-hV(q_{0})$ の変分積分法が、$H=\frac12\abs{p}^{2}+V(q)$ に対する \ref{num:symplectic-euler} の (A) に一致することを示せ。
+:::
+
+::: solution
+$p_{0}=-D_{1}L_{d}^{\mathrm{re}}=\frac1h(q_{1}-q_{0})+h\nabla V(q_{0})$ から $q_{1}=q_{0}+h\bigl(p_{0}-h\nabla V(q_{0})\bigr)$ で、$p_{1}=D_{2}L_{d}^{\mathrm{re}}=\frac1h(q_{1}-q_{0})=p_{0}-h\nabla V(q_{0})$ である。ゆえに $p_{1}=p_{0}-h\nabla V(q_{0})$、$q_{1}=q_{0}+hp_{1}$ となる。一方、(A) の式は $p_{1}=p_{0}-h\nabla_{q}H(q_{0},p_{1})=p_{0}-h\nabla V(q_{0})$、$q_{1}=q_{0}+h\nabla_{p}H(q_{0},p_{1})=q_{0}+hp_{1}$ で、一致する。
+:::
+
+::: problem {#num:prob-gw-momentum}
+$N$ 個の粒子（各 $\R^{3}$）の位置 $q=(x_{1},\dots,x_{N})$ について、$V$ が相対位置 $x_{i}-x_{j}$ だけの関数のとき、$M=\operatorname{diag}(m_{1}I,\dots,m_{N}I)$ の $L_{d}^{\mathrm{tr}}$ による変分積分法（シュテルマー–フェルレ法）が全運動量 $\sum_{i}p_{i}$（$p_{i}\in\R^{3}$ は粒子 $i$ の運動量）を正確に保存することを、離散ネーターの定理を使って示せ。
+:::
+
+::: solution
+$a\in\R^{3}$ を固定し、平行移動 $\Psi_{s}(x_{1},\dots,x_{N})\defeq(x_{1}+sa,\dots,x_{N}+sa)$ を考える。$q_{1}-q_{0}$ と相対位置はこの平行移動で変わらないので、$L_{d}^{\mathrm{tr}}(\Psi_{s}q_{0},\Psi_{s}q_{1})=L_{d}^{\mathrm{tr}}(q_{0},q_{1})$ である。$X(q)=(a,\dots,a)$ なので、\ref{num:discrete-noether} から $p\cdot X(q)=a\cdot\sum_{i}p_{i}$ が保存される。$a$ は任意なので $\sum_{i}p_{i}$ が保存される。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{num:variational-integrator-symplectic} は $L_{d}$ の具体形も、連続のラグランジアンとの関係も使わず、$C^{2}$ 級であることと $S_{12}$ の正則性だけを使う。離散ネーターの定理は $\Psi_{s}$ が群をなすことを使わず、$s=0$ での微分だけを使う。
+
+**変形と一般化.** $L_{d}$ を、両端を固定した真の解に沿う作用 $\int_{0}^{h}L\,dt$ に取ると、変分積分法は正確な流れになる（**正確な離散ラグランジアン**）。$L_{d}$ がこれを $O(h^{r+1})$ で近似すれば変分積分法は次数 $r$ をもつことが知られている（Marsden–West の概説による。ここでは証明しない）。ガウス点での求積と多項式による近似を使うと、\ref{num:gauss-runge-kutta} を含む高次の変分積分法が得られる。束縛条件がある系、散逸のある系、偏微分方程式（多重シンプレクティック積分法）にも拡張されている。
+
+**高い視点から.** 離散ラグランジアンは、シンプレクティック写像の**母関数**（第 1 種の母関数）にほかならない。$p_{0}=-\partial L_{d}/\partial q_{0}$、$p_{1}=\partial L_{d}/\partial q_{1}$ は、解析力学の正準変換の母関数の公式であり、連続の場合には $L_{d}$ を正確な作用に取るとハミルトンの主関数になる。このページは、ハミルトン力学の「流れはシンプレクティック」と、ラグランジュ力学の「解は作用の停留点」という二つの見方が、離散化しても対応し続けることを示している。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

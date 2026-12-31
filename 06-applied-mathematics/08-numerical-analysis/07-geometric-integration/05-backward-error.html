@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>後退誤差解析 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/07-geometric-integration/05-backward-error.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 後退誤差解析 {#num:page-gi-backward-error keywords="backward error analysis, modified differential equation y' = f(y) + h f_2(y) + h^2 f_3(y) + ..., formal construction by matching Taylor coefficients in h, flow of an h-dependent vector field via scaling z' = sum h^k f_k(z), f_2 = d_2 - f'f/2, f_j = 0 for 2 <= j <= p for a method of order p, explicit Euler f_2 = -f'f/2 and energy growth, symplectic Euler modified Hamiltonian H - h H_p H_q / 2, modified equation of a symplectic method is Hamiltonian (induction, Poincare lemma), truncated modified Hamiltonian conserved up to O(h^{N+1}) per step, energy error O(h^p) over polynomially long times, exponentially small error e^{-c/h} (Benettin-Giorgilli 1994, Hairer-Lubich 1997), long-time energy conservation for n h <= e^{c/2h}, RK4 energy drift for the harmonic oscillator |R(ih)|^2 = 1 - h^6/72 + h^8/576"}
+
+前のページまでで、シンプレクティックな方法がエネルギーを長時間にわたって有界な誤差で保つことを数値実験（\ref{num:gi-energy-experiment}）と調和振動子の具体的な計算（\ref{num:verlet-oscillator-invariant}）で見た。このページでは、その理由を一般的に説明する**後退誤差解析**を扱う。考え方は、「数値解は、元の方程式の近似解である」と見る代わりに、「数値解は、少しだけ修正された別の方程式（修正方程式）の、ほぼ正確な解である」と見ることである。修正方程式を $h$ のべき級数として形式的に構成し、方法がシンプレクティックなら修正方程式がハミルトン系になることを示す。すると、修正されたハミルトニアンがほぼ正確に保存されることから、元のエネルギーの誤差が長時間にわたって $O(h^{p})$ にとどまることが従う。
+
+## 記法と定義の確認 {#num:sec-gb-notation}
+
+::: notation
+- 自励系 $y'=f(y)$（$f\colon U\to\R^{D}$ は $C^{\infty}$ 級、$U\subset\R^{D}$ は開集合）、その流れ $\varphi_{t}$、一段写像 $\Phi_{h}$ と次数は \ref{num:one-step-map} のとおりとする。$d_{j}(y)\defeq\frac{1}{j!}\partial_{h}^{j}\Phi_{h}(y)\vert_{h=0}$ を一段写像の**テイラー係数**と呼ぶ（$d_{j}$ は $U$ 上の $C^{\infty}$ 級写像）。
+- \ref{num:order-factorization}、\ref{num:hamiltonian-flow-symplectic}、\ref{num:hamiltonian-energy-conservation}、\ref{num:symplectic-flow-hamiltonian}、\ref{ode:parameter-dependence}、\ref{calc:schwarz-theorem}、\ref{calc:poincare-lemma}、\ref{calc:mean-value-inequality} を使う。
+- $h$ に依存するベクトル場 $F(y,h)$ について、$h$ を固定して $y'=F(y,h)$ を時間 $h$ だけ解いた写像を「$F$ の時間 $h$ の流れ」と呼ぶ。
+- **選択公理**：このページの議論の中では使わない（$\ZF$ で足りる）。修正方程式の係数は漸化式で一つに定まり、ハミルトニアンはポアンカレの補題の具体的な積分で与えられる。
+:::
+
+## 修正方程式の形式的構成 {#num:sec-gb-modified}
+
+::: lemma $h$ に依存するベクトル場の流れの展開 {#num:gi-flow-expansion keywords="for F_N(y, h) = sum_{k=1}^N h^{k-1} f_k(y) the time-h flow psi_N(h, y) has Taylor coefficients (1/j!) d^j psi_N / dh^j (0, y) = f_j(y) + P_j(y) for j <= N, where P_j depends only on f_1, ..., f_{j-1}; P_1 = 0, P_2 = f_1' f_1 / 2; proof by the scaling z(tau) = x(h tau), z' = sum h^k f_k(z)" index="修正方程式の流れの展開|しゅうせいほうていしきのながれのてんかい"}
+$f_{1},\dots,f_{N}\colon U\to\R^{D}$ を $C^{\infty}$ 級とし、$F_{N}(y,h)\defeq\sum_{k=1}^{N}h^{k-1}f_{k}(y)$ の時間 $h$ の流れを $\psi_{N}(h,y)$ とする。このとき $\psi_{N}$ は $\{0\}\times U$ を含む開集合の上で $C^{\infty}$ 級で、$1\le j\le N$ について
+$$
+\frac{1}{j!}\partial_{h}^{j}\psi_{N}(h,y)\Big\vert_{h=0}=f_{j}(y)+P_{j}(y)
+$$
+となる。ここで $C^{\infty}$ 級写像 $P_{j}$ は $f_{1},\dots,f_{j-1}$ だけから（$N$ や $f_{j},\dots,f_{N}$ によらずに）定まる。とくに $P_{1}=0$、$P_{2}=\frac12f_{1}'f_{1}$ である。
+:::
+
+::: proof
+**Step 1（時間の尺度の変換）.** 【主張：$z'=G(z,h)\defeq\sum_{k=1}^{N}h^{k}f_{k}(z)$、$z(0)=y$ の解を $z(\tau;h,y)$ とすると、$\psi_{N}(h,y)=z(1;h,y)$ で、$z$ は $[0,1]\times\{0\}\times U$ を含む開集合の上で $C^{\infty}$ 級である】 $x$ を $x'=F_{N}(x,h)$、$x(0)=y$ の解とすると、$\tilde z(\tau)\defeq x(h\tau)$ は $\frac{d\tilde z}{d\tau}=hF_{N}(\tilde z,h)=G(\tilde z,h)$、$\tilde z(0)=y$ を満たすので、解の一意性から $\tilde z=z(\cdot;h,y)$ で、$\tau=1$ で $x(h)=z(1;h,y)$ である。$G$ は $(z,h)$ について $C^{\infty}$ 級なので、\ref{ode:parameter-dependence} から、解 $z(\tau;h,y)$ は定義域（開集合）の上で $C^{\infty}$ 級である。$h=0$ では $G(\cdot,0)=0$ なので $z(\tau;0,y)=y$ がすべての $\tau$ で定義され、定義域は $[0,1]\times\{0\}\times U$ を含む。
+
+**Step 2（係数の満たす方程式）.** 【主張：$z_{j}(\tau,y)\defeq\frac{1}{j!}\partial_{h}^{j}z(\tau;0,y)$ は $z_{j}(0,y)=0$ と $\partial_{\tau}z_{j}=f_{j}(y)+R_{j}(\tau,y)$ を満たし、$R_{j}$ は $f_{1},\dots,f_{j-1}$ と $z_{1},\dots,z_{j-1}$ だけで定まる】 $z(0;h,y)=y$ はすべての $h$ で成り立つので、$h$ で微分して $z_{j}(0,y)=0$ である。$z$ は $C^{\infty}$ 級なので、$\partial_{\tau}z=G(z,h)$ を $h$ で $j$ 回微分してよく、\ref{calc:schwarz-theorem} から $\partial_{h}^{j}\partial_{\tau}z=\partial_{\tau}\partial_{h}^{j}z$ である。ライプニッツの公式から、$h^{k}f_{k}(z(\tau;h,y))$ の $h=0$ での $j$ 階微分は、$k>j$ なら $0$、$k\le j$ なら $\binom{j}{k}k!\,\partial_{h}^{j-k}\bigl[f_{k}(z(\tau;h,y))\bigr]_{h=0}$ である。$k=j$ の項は $j!f_{j}(y)$ である（$z(\tau;0,y)=y$）。$k<j$ の項は、連鎖律を繰り返し使うと、$f_{k}$ の $y$ での高階微分に $\partial_{h}^{i}z(\tau;0,y)$（$1\le i\le j-k\le j-1$）を代入したものの和になる。$j!$ で割れば主張を得る。
+
+**Step 3（帰納法）.** 【主張：$z_{j}(1,y)=f_{j}(y)+P_{j}(y)$ で、$P_{j}$ は $f_{1},\dots,f_{j-1}$ だけで定まる】 $j$ についての帰納法による。Step 2 から $z_{j}(\tau,y)=\tau f_{j}(y)+\int_{0}^{\tau}R_{j}(\sigma,y)\,d\sigma$ で、帰納法の仮定から $z_{1},\dots,z_{j-1}$ は $f_{1},\dots,f_{j-1}$ だけで定まるので、$R_{j}$ も $f_{1},\dots,f_{j-1}$ だけで定まる。$P_{j}(y)\defeq\int_{0}^{1}R_{j}(\sigma,y)\,d\sigma$ とおけばよい。$\psi_{N}(h,y)=z(1;h,y)$ から $\frac{1}{j!}\partial_{h}^{j}\psi_{N}\vert_{h=0}=z_{j}(1,y)$ である。
+
+最後に $j=1,2$ を計算する。$\partial_{\tau}z_{1}=\partial_{h}[hf_{1}(z)]_{h=0}=f_{1}(y)$ なので $z_{1}=\tau f_{1}(y)$、$P_{1}=0$ である。$\partial_{\tau}z_{2}=\frac12\partial_{h}^{2}[hf_{1}(z)+h^{2}f_{2}(z)]_{h=0}=f_{1}'(y)z_{1}+f_{2}(y)=\tau f_{1}'(y)f_{1}(y)+f_{2}(y)$ なので、$z_{2}(1,y)=f_{2}(y)+\frac12f_{1}'(y)f_{1}(y)$ である。
+
+::: hypcheck
+- **$f_{k}$ の滑らかさ**：Step 1 で $z$ が $C^{\infty}$ 級であることに使った。$j$ 階までの係数だけなら、$f_{k}$ が $C^{j}$ 級であれば足りる。
+- **流れが時間 $h$ だけであること**：Step 1 の尺度の変換で、$h$ が方程式の係数と時間の両方に入ることを $G$ にまとめた。
+:::
+:::
+
+::: theorem 修正方程式の形式的構成 {#num:modified-equation keywords="for every one-step map there is a unique sequence of smooth vector fields f_1, f_2, ... with f_j = d_j - P_j(f_1, ..., f_{j-1}) such that the time-h flow of the truncated modified equation y' = f_1 + h f_2 + ... + h^{N-1} f_N agrees with Phi_h up to O(h^{N+1}); f_1 = f for consistent methods, f_2 = ... = f_p = 0 for a method of order p" index="修正方程式|しゅうせいほうていしき, 後退誤差解析|こうたいごさかいせき" refname="修正方程式の形式的構成"}
+一段写像 $\Phi_{h}$ について、$U$ 上の $C^{\infty}$ 級のベクトル場の列 $f_{1},f_{2},\dots$ で、すべての $N\ge1$ について、$F_{N}(y,h)\defeq\sum_{k=1}^{N}h^{k-1}f_{k}(y)$ の時間 $h$ の流れ $\psi_{N}$ が
+$$
+\Phi_{h}(y)-\psi_{N}(h,y)=h^{N+1}E_{N}(h,y)\qquad(E_{N}\text{ は }C^{\infty}\text{ 級})
+$$
+を（$\{0\}\times U$ を含む $h$ について星形の開集合の上で）満たすものが、ただ一つ存在する。それは $f_{j}=d_{j}-P_{j}$（$P_{j}$ は \ref{num:gi-flow-expansion} のもの）で帰納的に定まる。とくに
+1. $f_{1}=d_{1}$、$f_{2}=d_{2}-\frac12d_{1}'d_{1}$ である。
+2. $\Phi$ が $y'=f(y)$ について次数 $p\ge1$ をもつなら、$f_{1}=f$、$f_{2}=\dots=f_{p}=0$ である。
+:::
+
+形式的な級数 $y'=f_{1}(y)+hf_{2}(y)+h^{2}f_{3}(y)+\cdots$ を $\Phi$ の**修正方程式**、$F_{N}$ をその $N$ 項での打ち切りという。
+
+::: intuition
+どんな一段法の数値解も、元の方程式に刻み幅 $h$ の高次の補正項を足した「修正方程式」の解とみなせる。補正項は一段法の展開から順に一つずつ決まり、何項目まで取るかを決めれば、修正方程式の正確な解と数値解の 1 歩のずれは刻み幅のいくらでも高いべきに比例して小さくなる。
+:::
+
+::: proof
+**Step 1（構成と一致）.** 【主張：$f_{j}\defeq d_{j}-P_{j}[f_{1},\dots,f_{j-1}]$ で帰納的に定めると、各 $N$ について $\Phi_{h}-\psi_{N}(h,\cdot)$ の $h$ についての $0$ 階から $N$ 階までの係数がすべて $0$ になる】 $P_{j}$ は $f_{1},\dots,f_{j-1}$ だけで決まるので、この定義は帰納的に意味をもつ。$0$ 階の係数は $\Phi_{0}(y)-\psi_{N}(0,y)=y-y=0$ である。$1\le j\le N$ の係数は、\ref{num:gi-flow-expansion} から $d_{j}-(f_{j}+P_{j})=0$ である。\ref{num:order-factorization.1} から主張の形の $E_{N}$ が得られる。
+
+**Step 2（一意性）.** 【主張：条件を満たす列は Step 1 の列に限る】 別の列 $g_{1},g_{2},\dots$ が条件を満たすとし、$g_{k}=f_{k}$（$k<j$）と仮定する。$N=j$ の条件から、$\Phi_{h}$ と $g$ の打ち切りの流れの $j$ 階の係数は一致するので、\ref{num:gi-flow-expansion} から $d_{j}=g_{j}+P_{j}[g_{1},\dots,g_{j-1}]=g_{j}+P_{j}[f_{1},\dots,f_{j-1}]$ で、$g_{j}=f_{j}$ となる。
+
+**Step 3（1 と 2）.** 【主張：1 と 2 が成り立つ】 1 は $P_{1}=0$、$P_{2}=\frac12f_{1}'f_{1}$ から従う。2 について、真の流れ $\varphi_{h}$ は、列 $(f,0,0,\dots)$ の打ち切りの流れそのものなので、その係数は $\frac{1}{j!}\partial_{h}^{j}\varphi_{h}\vert_{h=0}=\delta_{j1}f+P_{j}[f,0,\dots,0]$ である（$\delta_{j1}$ はクロネッカーのデルタ）。$\Phi$ が次数 $p$ をもつなら、\ref{num:order-factorization.2} より $1\le j\le p$ で $d_{j}$ はこの係数に等しい。$j=1$ から $f_{1}=d_{1}=f$ である。$2\le j\le p$ について $f_{2}=\dots=f_{j-1}=0$ と仮定すると、$f_{j}=d_{j}-P_{j}[f,0,\dots,0]=0$ となる。
+
+::: hypcheck
+- **一段写像の滑らかさ**：Step 1 で $d_{j}$ が定まることと、\ref{num:order-factorization.1} の分解に使った。
+- **級数の収束**：使わなかった。主張は各 $N$ での打ち切りについてのもので、級数 $\sum h^{k-1}f_{k}$ そのものは一般に収束しない（\see{num:sec-gb-exponential}）。
+:::
+:::
+
+::: example 修正方程式の例 {#num:modified-equation-examples keywords="explicit Euler: f_2 = - f'f/2, for the harmonic oscillator f_2 = y/2 and the modified flow multiplies the energy by e^{h t}; symplectic Euler A: f_2 = J grad H_2 with H_2 = - grad_p H^T grad_q H / 2, modified Hamiltonian H - (h/2) p q for the oscillator, which is K_h / 2" index="修正ハミルトニアン|しゅうせいはみるとにあん" refname="修正方程式の例"}
+1. **陽的オイラー法** $\Phi_{h}(y)=y+hf(y)$ では $d_{1}=f$、$d_{2}=0$ なので $f_{2}=-\frac12f'f$ である。調和振動子 $f(y)=Jy$ では $f'f=J^{2}y=-y$ なので $f_{2}=\frac12y$ で、修正方程式は $y'=Jy+\frac{h}{2}y+O(h^{2})$ である。打ち切り $y'=Jy+\frac{h}{2}y$ に沿って $\frac{d}{dt}\frac12\abs{y}^{2}=y^{\mathsf T}Jy+\frac{h}{2}\abs{y}^{2}=h\cdot\frac12\abs{y}^{2}$ なので、エネルギーは $e^{ht}$ 倍になる。これは \ref{num:explicit-euler-not-symplectic} の $(1+h^{2})^{n}\approx e^{ht_{n}}$ と合う。
+2. \ref{num:symplectic-euler} の (A) では、$P(h)$ を $P=p-h\nabla_{q}H(q,P)$ の解とすると $\partial_{h}^{2}P\vert_{0}=2H_{qp}\nabla_{q}H$ で、$Q=q+h\nabla_{p}H(q,P)$ から $\partial_{h}^{2}Q\vert_{0}=-2H_{pp}\nabla_{q}H$ である（記法は \ref{num:sec-gv-notation}、$H$ とその微分は $(q,p)$ で評価する）。ゆえに $d_{2}=(-H_{pp}\nabla_{q}H,\ H_{qp}\nabla_{q}H)$ である。$f=(\nabla_{p}H,-\nabla_{q}H)$ のヤコビ行列は $f'=\begin{pmatrix}H_{pq}&H_{pp}\\-H_{qq}&-H_{qp}\end{pmatrix}$ なので
+$$
+f_{2}=d_{2}-\frac12f'f=\Bigl(-\frac12\bigl(H_{pp}\nabla_{q}H+H_{pq}\nabla_{p}H\bigr),\ \frac12\bigl(H_{qp}\nabla_{q}H+H_{qq}\nabla_{p}H\bigr)\Bigr)
+$$
+となる。$H_{2}\defeq-\frac12\nabla_{p}H^{\mathsf T}\nabla_{q}H$ とおくと、$\nabla_{p}H_{2}=-\frac12(H_{pp}\nabla_{q}H+H_{pq}\nabla_{p}H)$、$\nabla_{q}H_{2}=-\frac12(H_{qp}\nabla_{q}H+H_{qq}\nabla_{p}H)$ なので、$f_{2}=J\nabla H_{2}$ である。調和振動子では $H+hH_{2}=\frac12(p^{2}+q^{2})-\frac{h}{2}pq$ で、これは \ref{num:verlet-oscillator-invariant} で正確に保存されていた $K_{h}$ のちょうど半分である。
+:::
+
+## シンプレクティックな方法の修正方程式 {#num:sec-gb-symplectic}
+
+::: theorem シンプレクティックな方法の修正方程式はハミルトン系 {#num:modified-equation-hamiltonian keywords="if Phi_h is symplectic for y' = J grad H on a star-shaped domain U (e.g. R^{2d}), then every coefficient f_j of the modified equation is Hamiltonian, f_j = J grad H_j with smooth H_j; the truncated modified equation is the Hamiltonian system of H~_N = H + h H_2 + ... + h^{N-1} H_N; proof by induction comparing D Phi_h with the symplectic flow of the truncation" index="修正ハミルトニアンの存在|しゅうせいはみるとにあんのそんざい" refname="シンプレクティックな方法の修正方程式はハミルトン系"}
+$U\subset\R^{2d}$ をある点に関して星形の開集合（例えば $\R^{2d}$）、$H\in C^{\infty}(U)$ とし、$y'=J\nabla H(y)$ に適用した一段写像 $\Phi_{h}$ が次数 $1$ 以上をもち、定義域の各点でシンプレクティックであるとする。このとき、修正方程式の係数 $f_{j}$（\ref{num:modified-equation}）は、すべて $C^{\infty}$ 級の関数 $H_{j}\colon U\to\R$ によって $f_{j}=J\nabla H_{j}$ と書ける（$H_{1}=H$）。したがって、各 $N$ について打ち切り $F_{N}$ は、**修正ハミルトニアン**
+$$
+\tilde H_{N}(y,h)\defeq H(y)+hH_{2}(y)+\dots+h^{N-1}H_{N}(y)
+$$
+のハミルトン系である。
+:::
+
+::: intuition
+シンプレクティックな方法の数値解は、元のハミルトニアンを少しだけ修正した別のハミルトニアン（修正ハミルトニアン）のハミルトン系の、ほぼ正確な解である。シンプレクティックでない方法では、修正方程式はハミルトン系にならない。
+:::
+
+::: proof
+$f_{j}=J\nabla H_{j}$ を $j$ についての帰納法で示す。$j=1$ では \ref{num:modified-equation.2} より $f_{1}=J\nabla H$ である。$r\ge1$ とし、$f_{1},\dots,f_{r}$ について $f_{k}=J\nabla H_{k}$ と仮定する。
+
+**Step 1（打ち切りの流れはシンプレクティック）.** 【主張：$\psi_{r}(h,\cdot)$ は各 $h$ でシンプレクティックである】 $h$ を固定すると、$F_{r}(\cdot,h)=J\nabla\tilde H_{r}(\cdot,h)$ は $C^{\infty}$ 級のハミルトニアン $\tilde H_{r}(\cdot,h)$ のハミルトン系である。\ref{num:hamiltonian-flow-symplectic} より、その時間 $h$ の流れ $\psi_{r}(h,\cdot)$ はシンプレクティックである。
+
+**Step 2（ずれの主要項）.** 【主張：$\Phi_{h}(y)-\psi_{r}(h,y)=h^{r+1}E(h,y)$、$E(0,y)=f_{r+1}(y)$ となる $C^{\infty}$ 級の $E$ がある】 $\psi_{r}$ は列 $(f_{1},\dots,f_{r},0,0,\dots)$ の $r+1$ 項での打ち切りの流れでもあるので、\ref{num:gi-flow-expansion} より、$\psi_{r}$ と $\psi_{r+1}$ の $h$ についての係数は $r$ 階までは一致し、$r+1$ 階では $P_{r+1}$ と $f_{r+1}+P_{r+1}$ である。\ref{num:modified-equation} より $\Phi_{h}$ と $\psi_{r+1}$ の係数は $r+1$ 階まで一致する。ゆえに $\Phi_{h}-\psi_{r}$ の係数は $r$ 階まで $0$ で、$r+1$ 階は $f_{r+1}$ である。\ref{num:order-factorization.1} から主張を得る。
+
+**Step 3（無限小の条件）.** 【主張：$f_{r+1}'(y)^{\mathsf T}J+Jf_{r+1}'(y)=0$】 Step 2 を $y$ で微分すると $D\Phi_{h}=D\psi_{r}+h^{r+1}D_{y}E$ である（$D$ は $y$ についてのヤコビ行列）。$\Phi_{h}$ と $\psi_{r}(h,\cdot)$ はシンプレクティックなので
+$$
+J=D\Phi_{h}^{\mathsf T}JD\Phi_{h}=J+h^{r+1}\bigl(D\psi_{r}^{\mathsf T}JD_{y}E+D_{y}E^{\mathsf T}JD\psi_{r}\bigr)+h^{2r+2}D_{y}E^{\mathsf T}JD_{y}E
+$$
+となる。$h\neq0$ で $h^{r+1}$ で割り、$h\to0$ とする。$D\psi_{r}(0,y)=I$（$\psi_{r}(0,\cdot)=\mathrm{id}$）と、$D_{y}E$ の連続性から $D_{y}E(0,y)=f_{r+1}'(y)$ であることを使うと、主張を得る。
+
+**Step 4（ポアンカレの補題）.** 【主張：$f_{r+1}=J\nabla H_{r+1}$ となる $C^{\infty}$ 級の $H_{r+1}$ がある】 $g\defeq-Jf_{r+1}$ とおくと、Step 3 から $Dg^{\mathsf T}=f_{r+1}'^{\mathsf T}J=-Jf_{r+1}'=Dg$ で、$Dg$ は対称である。1 形式 $\sum_{i}g_{i}dy_{i}$ は閉なので、\ref{calc:poincare-lemma} より $\nabla H_{r+1}=g$ となる $H_{r+1}$ が $U$ 上にあり、$g$ が $C^{\infty}$ 級なので $H_{r+1}$ も $C^{\infty}$ 級である。$Jg=-J^{2}f_{r+1}=f_{r+1}$ から $f_{r+1}=J\nabla H_{r+1}$ である（この 2 段は \ref{num:symplectic-flow-hamiltonian} の Step 2・3 と同じ議論である）。
+
+::: hypcheck
+- **$\Phi_{h}$ のシンプレクティック性**：Step 3 で使った。各 $h$ について成り立つことが必要で、$h\to0$ の極限で無限小の条件を取り出した。
+- **$U$ が星形**：Step 4 で使った。星形でない領域では、$f_{j}$ は各点の星形の近傍でだけハミルトン系になる（局所的な修正ハミルトニアン）。
+- **次数 1 以上**：帰納法の出発点 $f_{1}=J\nabla H$ に使った。
+- **級数の収束**：使わなかった。すべての主張は有限の $N$ での打ち切りについてのものである。
+:::
+:::
+
+修正ハミルトニアンは $H_{j}$ の定数項を除いて一意である。$\Phi$ が次数 $p$ をもつなら、\ref{num:modified-equation.2} より $2\le j\le p$ で $\nabla H_{j}=0$ なので、$U$ の連結性から $H_{j}$ は定数で、以下 $H_{2}=\dots=H_{p}=0$ と選ぶ。すると $\tilde H_{N}=H+h^{p}H_{p+1}+\dots+h^{N-1}H_{N}$ である。
+
+::: theorem 修正ハミルトニアンによるエネルギーの評価 {#num:energy-polynomial-time keywords="for a symplectic method of order p on a star-shaped domain and a compact set K containing the numerical trajectory: |H(y_n) - H(y_0)| <= C h^p + C_N n h^{N+1} for every N; hence the energy error stays O(h^p) for n h <= T h^{p-N}, i.e. over polynomially long times; proof by conservation of the truncated modified Hamiltonian and telescoping" index="エネルギー誤差の長時間評価|えねるぎーごさのちょうじかんひょうか" refname="修正ハミルトニアンによるエネルギーの評価"}
+\ref{num:modified-equation-hamiltonian} の仮定の下で、$\Phi$ が次数 $p\ge1$ をもつとし、$N\ge p$ を固定する。コンパクト集合 $K\subset U$ に対して、ある $h_{0}>0$、$C$、$C_{N}$ があって、$0<\abs{h}\le h_{0}$ と、$y_{0},\dots,y_{n}\in K$ を満たす数値解 $y_{k+1}=\Phi_{h}(y_{k})$ について
+$$
+\abs{H(y_{n})-H(y_{0})}\le C\abs{h}^{p}+C_{N}\,n\abs{h}^{N+1}
+$$
+が成り立つ。とくに、$n\abs{h}\le T\abs{h}^{p-N}$ なら $\abs{H(y_{n})-H(y_{0})}\le(C+C_{N}T)\abs{h}^{p}$ である。
+:::
+
+::: intuition
+数値解が有界な範囲にとどまっている限り、シンプレクティックな方法のエネルギーの誤差は、刻み幅の次数乗の大きさにとどまり、それが成り立つ時間は刻み幅の負のべき（$h^{-10}$ でも $h^{-100}$ でも）まで延ばせる。修正ハミルトニアンがほぼ正確に保存され、それが元のエネルギーと近いからである。
+:::
+
+::: proof
+**Step 1（定数の準備）.** 【主張：$\delta>0$、$h_{0}>0$ を小さくとると、$K_{\delta}\defeq\{y:\operatorname{dist}(y,K)\le\delta\}\subset U$ で、$y\in K$、$\abs{h}\le h_{0}$ なら $\Phi_{h}(y)$ と $\psi_{N}(h,y)$ が定義されて $\bar B(y,\delta)$ に属する】 $K$ はコンパクトで $U$ は開なので $K_{\delta}\subset U$ となる $\delta>0$ がある（$U=\R^{2d}$ なら任意の $\delta$）。$\Phi$ と $\psi_{N}$ の定義域は $\{0\}\times U$ を含む開集合で、$\Phi_{0}=\psi_{N}(0,\cdot)=\mathrm{id}$ なので、コンパクト集合上の一様連続性から $h_{0}$ をとれる。このとき $C_{1}\defeq\max\{\abs{H_{j}(y)}:y\in K,\ p+1\le j\le N\}$、$C_{2}\defeq\max\{\abs{\nabla_{y}\tilde H_{N}(y,h)}:y\in K_{\delta},\ \abs{h}\le h_{0}\}$、$C_{3}\defeq\max\{\abs{E_{N}(h,y)}:y\in K,\ \abs{h}\le h_{0}\}$（$E_{N}$ は \ref{num:modified-equation} のもの）は有限である（必要なら $h_{0}\le1$ とする）。
+
+**Step 2（修正ハミルトニアンと $H$ の差）.** 【主張：$y\in K$ なら $\abs{\tilde H_{N}(y,h)-H(y)}\le NC_{1}\abs{h}^{p}$】 $\tilde H_{N}-H=\sum_{j=p+1}^{N}h^{j-1}H_{j}$ で、$\abs{h}\le1$ なら各項は $C_{1}\abs{h}^{p}$ 以下である。
+
+**Step 3（1 歩での修正ハミルトニアンの変化）.** 【主張：$y\in K$ なら $\abs{\tilde H_{N}(\Phi_{h}(y),h)-\tilde H_{N}(y,h)}\le C_{2}C_{3}\abs{h}^{N+1}$】 \ref{num:modified-equation-hamiltonian} より $\psi_{N}(h,\cdot)$ はハミルトニアン $\tilde H_{N}(\cdot,h)$ のハミルトン系の時間 $h$ の流れなので、\ref{num:hamiltonian-energy-conservation} から $\tilde H_{N}(\psi_{N}(h,y),h)=\tilde H_{N}(y,h)$ である。Step 1 より $\Phi_{h}(y)$ と $\psi_{N}(h,y)$ を結ぶ線分は凸集合 $\bar B(y,\delta)\subset K_{\delta}$ に含まれるので、\ref{calc:mean-value-inequality} から
+$$
+\abs{\tilde H_{N}(\Phi_{h}(y),h)-\tilde H_{N}(\psi_{N}(h,y),h)}\le C_{2}\abs{\Phi_{h}(y)-\psi_{N}(h,y)}=C_{2}\abs{h}^{N+1}\abs{E_{N}(h,y)}\le C_{2}C_{3}\abs{h}^{N+1}
+$$
+となる。
+
+**Step 4（足し合わせ）.** 【主張：結論の不等式】 $y_{k}\in K$ なので Step 3 を $y=y_{k}$（$0\le k\le n-1$）に使って足し合わせると、$\abs{\tilde H_{N}(y_{n},h)-\tilde H_{N}(y_{0},h)}\le nC_{2}C_{3}\abs{h}^{N+1}$ である。Step 2 を $y_{n}$ と $y_{0}$ に使うと、$\abs{H(y_{n})-H(y_{0})}\le2NC_{1}\abs{h}^{p}+nC_{2}C_{3}\abs{h}^{N+1}$ を得る。$C\defeq2NC_{1}$、$C_{N}\defeq C_{2}C_{3}$ とすればよい。後半は $n\abs{h}^{N+1}=n\abs{h}\cdot\abs{h}^{N}\le T\abs{h}^{p}$ から従う。
+
+::: hypcheck
+- **シンプレクティック性**：\ref{num:modified-equation-hamiltonian} を通して Step 3 で、修正方程式の打ち切りがハミルトン系で、その流れが $\tilde H_{N}$ を保存することに使った。シンプレクティックでない方法では Step 3 が成り立たず、例えば陽的オイラー法の調和振動子ではエネルギーが $e^{ht}$ のように増える（\ref{num:modified-equation-examples.1}）。
+- **数値解が $K$ にとどまること**：Step 3・4 で仮定として使った。この仮定は評価の中では示されない。例えば $H$ の等位集合がコンパクトなら、評価と合わせて「とどまり続けること」を帰納的に確かめられる場合がある。
+- **次数 $p$**：Step 2 で $\tilde H_{N}-H=O(h^{p})$ に使った。
+- **定数 $C_{N}$ の $N$ への依存**：評価できていない。$N$ を大きくすると $C_{N}$ は一般に急速に大きくなり、それが次節の指数的な評価で $N$ を $h$ に応じて選ぶ理由である。
+:::
+:::
+
+## 指数的に小さい誤差と長時間のエネルギー保存 {#num:sec-gb-exponential}
+
+修正方程式の級数 $\sum h^{k-1}f_{k}$ は一般に収束しないが、$f$ と一段写像が実解析的なら、打ち切りの項数 $N$ を $h$ に応じて選ぶことで、数値解と修正方程式の流れのずれを指数的に小さくできる。次の二つの結果は、ここでは証明しない。
+
+::: fact 打ち切った修正方程式の指数的に小さい誤差 {#num:backward-error-exponential keywords="Benettin-Giorgilli 1994, Hairer-Lubich 1997: for analytic f and analytic one-step maps, truncating the modified equation at N of order 1/h gives |Phi_h(y) - psi_N(h, y)| <= C h e^{-c/h} on compact sets; for symplectic maps the truncated modified Hamiltonian interpolates the map up to exponentially small errors" index="指数的に小さい誤差（後退誤差解析）|しすうてきにちいさいごさこうたいごさかいせき"}
+$f$ と一段写像 $(h,y)\mapsto\Phi_{h}(y)$ が実解析的で、ある複素近傍に解析接続されて有界であるとする。このとき、コンパクト集合 $K$ に対してある定数 $c>0$、$C$、$h_{0}$ があり、$0<h\le h_{0}$ について打ち切りの項数を $N\approx c'/h$（$c'$ は定数）と選ぶと、$y\in K$ で
+$$
+\abs{\Phi_{h}(y)-\psi_{N}(h,y)}\le Che^{-c/h}
+$$
+が成り立つ。シンプレクティックな写像については、修正ハミルトニアンの打ち切りで同様の評価が成り立つ。
+:::
+
+出典：G. Benettin and A. Giorgilli, "On the Hamiltonian interpolation of near-to-the-identity symplectic mappings with application to symplectic integration algorithms", J. Stat. Phys. 74 (1994), 1117–1143、E. Hairer and Ch. Lubich, "The life-span of backward error analysis for numerical integrators", Numer. Math. 76 (1997), 441–462（いずれも書誌を出版社の記録で、Hairer–Lubich は要旨を著者の所属機関のリポジトリの記録で確認、2026-12-31。本文は確認していない）。打ち切りを $N\sim C/h$ と選ぶと誤差が指数的に小さくなることは、両論文を紹介する二次資料で確認した。定数の正確な形と仮定は、Hairer–Lubich–Wanner『Geometric Numerical Integration』（第 2 版、Springer、2006）の後退誤差解析の章を参照されたい（章の内容は二次資料による）。
+
+::: fact 長時間のエネルギー保存 {#num:long-time-energy keywords="for a symplectic method of order p applied to an analytic Hamiltonian, if the numerical solution stays in a compact set, |H(y_n) - H(y_0)| <= C h^p for exponentially long times n h <= e^{c/2h} (Benettin-Giorgilli, Hairer-Lubich)" index="長時間のエネルギー保存|ちょうじかんのえねるぎーほぞん" refname="長時間のエネルギー保存"}
+$H$ が実解析的で、次数 $p$ のシンプレクティックな方法（解析的な一段写像を与えるもの）の数値解が、$H$ の解析接続が有界な領域の中のコンパクト集合にとどまるとする。このとき、ある定数 $c>0$、$C$、$h_{0}$ があって、$0<h\le h_{0}$ について
+$$
+\abs{H(y_{n})-H(y_{0})}\le Ch^{p}\qquad\bigl(nh\le e^{c/(2h)}\bigr)
+$$
+が成り立つ。
+:::
+
+これは \ref{num:energy-polynomial-time} の証明の $N$ を $h$ に応じて選び、1 歩のずれ $Che^{-c/h}$ を $n$ 歩足し合わせたもの（$n\cdot he^{-c/h}\le e^{-c/(2h)}$）とみることができる。この形の評価は Hairer–Lubich–Wanner の上記の本や、E. Hairer のピサでの講義の資料（題は未確認）に述べられているとされる（検索で見た資料の抜粋による、2026-12-31 確認。本の定理番号は確認していない）。
+
+::: example 古典的ルンゲ–クッタ法のエネルギーの減少 {#num:rk4-energy-drift keywords="classical RK4 for the harmonic oscillator: y_{n+1} = R(hJ) y_n with |R(ih)|^2 = 1 - h^6/72 + h^8/576, so the energy decays like (1 - h^6/72)^n, a linear drift h^5 t/72 H_0, matching the numerical table" index="ルンゲ–クッタ法のエネルギー誤差|るんげくったほうのえねるぎーごさ"}
+調和振動子 $f(y)=Jy$ に古典的ルンゲ–クッタ法を使うと、$y_{n+1}=R(hJ)y_{n}$、$R(z)\defeq1+z+\frac{z^{2}}{2}+\frac{z^{3}}{6}+\frac{z^{4}}{24}$（\ref{num:rk-stability-function}）である。$J^{2}=-I$ なので、$J$ の多項式は $i$ の多項式と同じ規則で計算でき、$R(hJ)=aI+bJ$（$a\defeq\operatorname{Re}R(ih)$、$b\defeq\operatorname{Im}R(ih)$）である。$y^{\mathsf T}Jy=0$ と $\abs{Jy}=\abs{y}$ から $\abs{(aI+bJ)y}^{2}=(a^{2}+b^{2})\abs{y}^{2}=\abs{R(ih)}^{2}\abs{y}^{2}$ となる。
+$$
+\abs{R(ih)}^{2}=\Bigl(1-\frac{h^{2}}{2}+\frac{h^{4}}{24}\Bigr)^{2}+\Bigl(h-\frac{h^{3}}{6}\Bigr)^{2}=1-\frac{h^{6}}{72}+\frac{h^{8}}{576}
+$$
+なので、$H(y_{n})=\bigl(1-\frac{h^{6}}{72}+\frac{h^{8}}{576}\bigr)^{n}H(y_{0})$ である。$h=0.05$、$H(y_{0})=\frac12$、$t_{n}=nh=1000$ では $H(y_{0})-H(y_{n})\approx\frac{h^{5}t_{n}}{72}H(y_{0})\approx2.2\times10^{-6}$ で、\ref{num:gi-energy-experiment} の値と合う。エネルギーの誤差は時間に比例して増え続け、$t_{n}\to\infty$ で $H(y_{n})\to0$ となる。修正方程式の言葉では、古典的ルンゲ–クッタ法の修正方程式は $h^{5}$ の項でハミルトン系からずれ、それがエネルギーのゆっくりした変化を生む。
+:::
+
+## 問題 {#num:sec-gb-problems}
+
+::: problem {#num:prob-gb-implicit-euler-f2}
+陰的オイラー法 $y_{1}=y_{0}+hf(y_{1})$ の修正方程式の $f_{2}$ を求めよ。調和振動子ではエネルギーが減ることを、打ち切った修正方程式で確かめよ。
+:::
+
+::: solution
+$y_{1}(h)$ を $y_{1}=y_{0}+hf(y_{1})$ の解とすると、$\partial_{h}y_{1}=f(y_{1})+hf'(y_{1})\partial_{h}y_{1}$ で、$h=0$ で $\partial_{h}y_{1}=f(y_{0})$ である。もう一度微分して $h=0$ とおくと $\partial_{h}^{2}y_{1}=2f'(y_{0})f(y_{0})$ なので $d_{2}=f'f$ である。ゆえに $f_{2}=d_{2}-\frac12f'f=\frac12f'f$ である。調和振動子では $f_{2}=-\frac12y$ で、打ち切り $y'=Jy-\frac{h}{2}y$ に沿って $\frac{d}{dt}\frac12\abs{y}^{2}=-\frac{h}{2}\abs{y}^{2}$ なので、エネルギーは $e^{-ht}$ 倍に減る。これは \ref{num:explicit-euler-not-symplectic.3} の $(1+h^{2})^{-n}\approx e^{-ht_{n}}$ と合う。
+:::
+
+::: problem {#num:prob-gb-midpoint-f2}
+陰的中点則の修正方程式で $f_{2}=0$ であることを示せ（次数 $2$ であることからも従う）。さらに、対称な方法の修正方程式では $f_{2k}=0$（$k\ge1$）がすべて成り立つことを示せ。（ヒント：$\Phi_{-h}\circ\Phi_{h}=\mathrm{id}$ から、$\Phi_{h}^{-1}=\Phi_{-h}$ の修正方程式を二通りに求めよ。）
+:::
+
+::: solution
+前半：\ref{num:symmetric-examples.1} より陰的中点則は次数 $2$ をもつので、\ref{num:modified-equation.2} から $f_{2}=0$ である。
+
+後半：$\Phi_{h}$ の修正方程式の打ち切り $F_{N}(y,h)=\sum h^{k-1}f_{k}$ の時間 $h$ の流れを $\psi_{N}(h,\cdot)$ とする。$\Phi_{-h}$ の修正方程式は、定義の $h$ を $-h$ に替えたものなので、その打ち切りの時間 $-h$ の流れが $\psi_{N}(-h,\cdot)$ で、$\Phi_{-h}(y)-\psi_{N}(-h,y)=O(h^{N+1})$ である。ここで $\psi_{N}(-h,\cdot)$ は、ベクトル場 $F_{N}(\cdot,-h)$ を時間 $-h$ だけ流した写像、すなわちベクトル場 $-F_{N}(\cdot,-h)=\sum_{k}(-1)^{k}h^{k-1}f_{k}$ を時間 $h$ だけ流した写像である。一方、対称性から $\Phi_{-h}=\Phi_{h}^{-1}$ で、$\psi_{N}(h,\cdot)^{-1}$ はベクトル場 $-F_{N}(\cdot,h)=-\sum_{k}h^{k-1}f_{k}$ の時間 $h$ の流れである。$\Phi_{h}^{-1}-\psi_{N}(h,\cdot)^{-1}=O(h^{N+1})$（\ref{num:composition-expansion} と同様の議論）なので、修正方程式の一意性（\ref{num:modified-equation}）から $(-1)^{k}f_{k}=-f_{k}$、すなわち $k$ が偶数なら $f_{k}=0$ である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{num:modified-equation} はどんな一段写像にも成り立ち、シンプレクティック性も次数も使わない。\ref{num:modified-equation-hamiltonian} では方法がすべてのハミルトン系でシンプレクティックであることは使わず、与えられた $H$ について $\Phi_{h}$ がシンプレクティックであることだけを使う。\ref{num:energy-polynomial-time} は実解析性を使わず、$C^{\infty}$ 級で成り立つ。
+
+**変形と一般化.** ここでの考え方は、偏微分方程式の差分法の「数値粘性・数値分散」の解析と同じ発想である（\see{num:fd-modified-equation}）。可逆な方法（\ref{num:symmetric-reversible}）の修正方程式は可逆なベクトル場になり、可逆な可積分系では KAM 理論と組み合わせて、長時間のエネルギー保存や誤差の線形増大が示される。修正方程式の各項 $f_{j}$ は根付き木で添字付けられた初等微分の和として書け、ルンゲ–クッタ法の係数との対応はブッチャー級数の理論で整理される。
+
+**高い視点から.** 後退誤差解析は、「数値解法は問題を少しだけ解き間違える」のではなく、「少しだけ違う問題を正しく解く」と見方を逆転させる。シンプレクティックな方法が解く「少しだけ違う問題」は、やはりハミルトン系なので、エネルギー保存・リウヴィルの定理・KAM 理論など、ハミルトン系のあらゆる性質（の修正版）を数値解も受け継ぐ（\see{dyn:kam-theorem}）。地図の比喩で言えば、シンプレクティックな方法は、正しい地形をほんの少しなだらかに描き直した地図の上で、正確に等高線をたどっている。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
