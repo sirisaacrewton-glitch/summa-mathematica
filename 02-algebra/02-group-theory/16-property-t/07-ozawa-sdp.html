@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>オザワの判定法と計算機による証明 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="02-algebra/02-group-theory/16-property-t/07-ozawa-sdp.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# オザワの判定法と計算機による証明 {#grp:page-ozawa-sdp keywords="real group ring R[G] with involution, Laplacian Delta = sum_s (1 - s), sums of hermitian squares, Ozawa's criterion: Delta^2 - lambda Delta is a sum of squares implies property (T) with kappa >= sqrt(2 lambda / |S|), Ozawa 2016 converse, semidefinite programming and Gram matrices, exact examples Z/2, Z/3, Z/4, cyclic groups, Netzer-Thom SL(3,Z), Fujiwara-Kabaya, Kaluba-Nowak-Ozawa Aut(F_5), Kaluba-Kielak-Nowak Aut(F_n), Nitsche Aut(F_4), recent progress"}
+
+\tref{grp:zuk-criterion}は、性質 (T) を有限グラフのスペクトルの計算に帰着させた。N. Ozawa（小沢登高）は 2016 年に、性質 (T) が**群環の中の代数的な等式**と同値であることを示した：ラプラシアン $\Delta=\sum_{s\in S}(1-s)$ について、ある $\lambda>0$ で $\Delta^{2}-\lambda\Delta$ がエルミート平方和 $\sum_{i}\xi_{i}^{*}\xi_{i}$ に書けることである。このページでは、平方和の等式から性質 (T) とカズダン定数の下界 $\sqrt{2\lambda/\abs{S}}$ が出る方向を完全に証明し（\tref{grp:oz-criterion}）、平方和の問題が半正定値計画（SDP）になることを説明する（\ref{grp:oz-gram}）。有限巡回群では等式を手で書き下せて、評価は正確な値に一致する（\ref{grp:oz-examples}）。最後に、この方法による計算機援用証明（$\SL_{3}(\Z)$ の定数、$\mathrm{Aut}(F_{n})$ の性質 (T)）と最近の進展を日付つきでまとめる。
+
+## 記法と定義の確認 {#grp:sec-oz-notation}
+
+::: notation
+- 表現・カズダン対・カズダン定数とその言い換えは \ref{grp:property-t}, \ref{grp:kt-reformulation.1}、スペクトルギャップの補題は \ref{grp:zk-spectral-gap-lemma}。
+- 有限集合 $S\subseteq G$ について $S=S^{-1}$ を**対称**という。このページでは $S$ は $G$ を生成する対称な有限集合で、$e\notin S$ とする。
+- 実対称行列 $P$ が**半正定値**（$P\succeq0$）とは、すべての実ベクトル $x$ で ${}^{t}xPx\ge0$ となることをいう。実対称行列の対角化は \ref{lin:spectral-theorem}。
+- **選択公理**：このページでは使わない。
+:::
+
+## 群環の平方和と性質 (T) {#grp:sec-oz-criterion}
+
+::: definition 群環と平方和 {#grp:oz-group-ring keywords="real group ring R[G], involution (sum a_g g)^* = sum a_g g^{-1}, augmentation, Laplacian Delta = sum_{s in S}(1 - s) = |S| - sum s, cone Sigma^2 R[G] of sums of hermitian squares" index="群環のラプラシアン|ぐんかんのらぷらしあん, エルミート平方和|えるみーとへいほうわ"}
+離散群 $G$ について次のように定める。
+1. 有限個を除いて $0$ の実数の族 $(a_{g})_{g\in G}$ を形式和 $\sum_{g}a_{g}g$ と書き、その全体を**実群環** $\R[G]$ という。積は $G$ の積を双線形に延ばしたもの、**対合**は $\bigl(\sum a_{g}g\bigr)^{*}\defeq\sum a_{g}g^{-1}$ である。$(xy)^{*}=y^{*}x^{*}$ が成り立つ。
+2. $\Delta\defeq\sum_{s\in S}(1-s)=\abs{S}\cdot1-\sum_{s\in S}s$ を $S$ に関する**ラプラシアン**という。$S$ が対称なので $\Delta^{*}=\Delta$ である。
+3. 有限個の $\xi_{i}\in\R[G]$ による $\sum_{i}\xi_{i}^{*}\xi_{i}$ の形の元を**平方和**という。
+:::
+
+::: intuition
+$\R[G]$ の元は「群の元の重みつきの和」で、表現 $\pi$ に入れると作用素 $\sum a_{g}\pi(g)$ になる。平方和 $\xi^{*}\xi$ は、どの表現に入れても $\pi(\xi)^{*}\pi(\xi)\ge0$ になるので、「すべての表現で正」であることを代数的に保証する証拠である。
+:::
+
+$(xy)^{*}=y^{*}x^{*}$ は、$g,h\in G$ について $(gh)^{-1}=h^{-1}g^{-1}$ であることを双線形に延ばせばよい。$G$ の表現 $\pi$ について $\pi\bigl(\sum a_{g}g\bigr)\defeq\sum a_{g}\pi(g)$ と定めると、$\pi(xy)=\pi(x)\pi(y)$, $\pi(x^{*})=\pi(x)^{*}$ である（$\pi(g)^{*}=\pi(g)^{-1}=\pi(g^{-1})$ による）。
+
+::: theorem オザワの判定法 {#grp:oz-criterion keywords="Ozawa's criterion: if Delta^2 - lambda Delta is a sum of hermitian squares in R[G] for some lambda > 0, then G has property (T) and kappa(G,S) >= sqrt(2 lambda / |S|)" index="オザワの判定法|おざわのはんていほう, 小沢の判定法|おざわのはんていほう" refname="オザワの判定法"}
+ある $\lambda>0$ と $\xi_{1},\dots,\xi_{k}\in\R[G]$ について
+$$
+\Delta^{2}-\lambda\Delta=\sum_{i=1}^{k}\xi_{i}^{*}\xi_{i}
+$$
+が成り立つなら、$G$ は性質 (T) をもち、$\kappa(G,S)\ge\sqrt{2\lambda/\abs{S}}$ である。
+:::
+
+::: intuition
+等式を表現に入れると、作用素 $T=\pi(\Delta)$ について $T^{2}-\lambda T\ge0$ が得られ、スペクトルギャップの補題からラプラシアンは不変ベクトルの外で $\lambda$ 以上になる。ラプラシアンの値は生成元によるずれの 2 乗の和なので、どれかの生成元が一定以上ずらす。
+:::
+
+::: proof
+$\pi$ を $G$ の表現とし、$T\defeq\pi(\Delta)=\sum_{s\in S}(I-\pi(s))$ とおく。
+
+**Step 1.** 【主張：$T$ は自己共役で $\langle Tv,v\rangle=\frac12\sum_{s\in S}\norm{\pi(s)v-v}^{2}$】 $\Delta^{*}=\Delta$ から $T^{*}=T$ である。$\norm{\pi(s)v-v}^{2}=2\norm{v}^{2}-2\mathrm{Re}\langle\pi(s)v,v\rangle$ を $s$ について足し、$\langle Tv,v\rangle$ が実数であることを使えばよい。とくに $T\ge0$ である。
+
+**Step 2.** 【主張：$\langle T^{2}v,v\rangle\ge\lambda\langle Tv,v\rangle$】 等式を $\pi$ に入れると $T^{2}-\lambda T=\sum_{i}\pi(\xi_{i})^{*}\pi(\xi_{i})$ で、$\langle\pi(\xi_{i})^{*}\pi(\xi_{i})v,v\rangle=\norm{\pi(\xi_{i})v}^{2}\ge0$ である。
+
+**Step 3.** 【主張：$\ker T$ は $\pi$ の不変ベクトルの空間】 Step 1 から、$Tv=0$ ならすべての $s\in S$ で $\pi(s)v=v$ で、$S$ は $G$ を生成するので $v$ は不変である。逆は明らかである。
+
+**Step 4.** \ref{grp:zk-spectral-gap-lemma} と Step 2・3 から、$\pi$ が $0$ でない不変ベクトルをもたなければ $\langle Tv,v\rangle\ge\lambda\norm{v}^{2}$ である。Step 1 から
+$$
+\max_{s\in S}\norm{\pi(s)v-v}^{2}\ge\frac{1}{\abs{S}}\sum_{s\in S}\norm{\pi(s)v-v}^{2}=\frac{2}{\abs{S}}\langle Tv,v\rangle\ge\frac{2\lambda}{\abs{S}}\norm{v}^{2}
+$$
+となり、\ref{grp:kt-reformulation.1} から $\kappa(G,S)\ge\sqrt{2\lambda/\abs{S}}$ である。$S$ は有限なので $G$ は性質 (T) をもつ。
+
+::: hypcheck
+- **$\lambda>0$**：Step 4 で \ref{grp:zk-spectral-gap-lemma} を使うのに使った。$\Delta^{2}=\Delta^{*}\Delta$ はいつも平方和なので、$\lambda=0$ では何も言えない。
+- **$S$ が生成系**：Step 3 で使った。
+- **$S$ が対称**：Step 1 で $T$ の自己共役性に使った。
+:::
+:::
+
+::: fact オザワの定理 {#grp:oz-converse keywords="Ozawa 2016: a finitely generated group G has property (T) if and only if Delta^2 - epsilon Delta is a sum of hermitian squares for some epsilon > 0" index="オザワの定理（性質 (T) と平方和）|おざわのていりせいしつてぃーとへいほうわ"}
+有限生成群 $G$ が性質 (T) をもつなら、ある $\lambda>0$ について $\Delta^{2}-\lambda\Delta$ は $\R[G]$ の平方和である。
+:::
+
+これは N. Ozawa, "Noncommutative real algebraic geometry of Kazhdan's property (T)"（*J. Inst. Math. Jussieu* 15 (2016) 85–90、arXiv:1312.5431。書誌と要旨を 2026-12-31 確認）の主定理である。ここでは証明しない。したがって、性質 (T) の証明は原理的にはいつも、有限個の元 $\xi_{i}$ を見つける有限の計算に帰着する。
+
+## 半正定値計画としての定式化 {#grp:sec-oz-sdp}
+
+::: proposition グラム行列による定式化 {#grp:oz-gram keywords="x in R[G] is a sum of squares of elements supported in a finite set E iff x = sum_{a,b in E} P_{ab} a^{-1} b for some positive semidefinite real matrix P indexed by E; finding the largest lambda is a semidefinite program" index="グラム行列（群環）|ぐらむぎょうれつぐんかん, 半正定値計画|はんせいていちけいかく"}
+$E\subseteq G$ を有限集合とし、$x\in\R[G]$ とする。次は同値である。
+1. 台が $E$ に含まれる $\xi_{1},\dots,\xi_{k}$ によって $x=\sum_{i}\xi_{i}^{*}\xi_{i}$ と書ける。
+2. $E$ で添字づけた実対称な半正定値行列 $P=(P_{ab})_{a,b\in E}$ で、$x=\sum_{a,b\in E}P_{ab}\,a^{-1}b$ となるものがある。
+:::
+
+::: proof
+1 ⇒ 2：$\xi_{i}=\sum_{a\in E}c_{i,a}a$ と書くと、$\xi_{i}^{*}\xi_{i}=\sum_{a,b}c_{i,a}c_{i,b}a^{-1}b$ である。$c_{i}\defeq(c_{i,a})_{a\in E}$ として $P\defeq\sum_{i}c_{i}{}^{t}c_{i}$ とおくと、$P$ は実対称で ${}^{t}yPy=\sum_{i}({}^{t}c_{i}y)^{2}\ge0$ である。
+
+2 ⇒ 1：\ref{lin:spectral-theorem} から $P=\sum_{i}\mu_{i}u_{i}{}^{t}u_{i}$（$\mu_{i}\ge0$, $u_{i}$ は実ベクトル）と書ける。$\xi_{i}\defeq\sqrt{\mu_{i}}\sum_{a\in E}u_{i,a}a$ とおくと、1 ⇒ 2 の計算を逆にたどって $\sum_{i}\xi_{i}^{*}\xi_{i}=\sum_{a,b}P_{ab}a^{-1}b=x$ である。
+:::
+
+$\Delta^{2}-\lambda\Delta$ の台は $\{e\}\cup S\cup S^{2}$ に含まれる。$E$ を固定すると、条件 2 は「$P\succeq0$ と、各 $g\in E^{-1}E$ について $\sum_{a^{-1}b=g}P_{ab}$ が $\Delta^{2}-\lambda\Delta$ の $g$ の係数に等しい」という、$P$ と $\lambda$ についての線形な等式と半正定値条件である。$\lambda$ を最大化する問題は**半正定値計画**（SDP）であり、数値的に解ける。通常は $E$ を単位元の中心の半径 $r$ の球（$S$ の語の長さ $r$ 以下の元）にとり、$r$ を大きくしていく。
+
+数値的に得た $P$ は等式を丸め誤差の範囲でしか満たさない。数値解から厳密な証明を得るための誤差評価の補題（等式の誤差 $r$ が $\Delta$ の倍数で吸収できることを、$r$ の係数の絶対値の和と台の大きさで評価するもの）は、Ozawa の論文と、M. Kaluba と P. W. Nowak の論文（arXiv:1703.09680、2017 年。要旨を 2026-12-31 確認）、T. Netzer と A. Thom の論文（下記）にある。ここでは証明しない。
+
+::: example 有限巡回群の厳密な等式 {#grp:oz-examples keywords="exact sums of squares: Z/2 with S = {s}: Delta^2 = 2 Delta; Z/3: Delta^2 = 3 Delta; Z/4: Delta^2 - 2 Delta = (1/2) xi^* xi with xi = (1 - s)(1 + s^2); the resulting bounds equal 2 sin(pi/n)" index="オザワの判定法の例|おざわのはんていほうのれい"}
+$G=\Z/n\Z$ を $s$ で生成される巡回群とする。
+1. $n=2$, $S=\{s\}$：$\Delta=1-s$, $\Delta^{2}=1-2s+s^{2}=2-2s=2\Delta$ である。$\Delta^{2}-2\Delta=0$ は空な平方和なので、$\lambda=2$ で $\kappa\ge\sqrt{4/1}=2$ を得る。
+2. $n=3$, $S=\{s,s^{2}\}$：$\Delta=2-s-s^{2}$ で、$s^{3}=1$ を使って展開すると $\Delta^{2}=6-3s-3s^{2}=3\Delta$ である。$\lambda=3$ で $\kappa\ge\sqrt{6/2}=\sqrt3$ を得る。
+3. $n=4$, $S=\{s,s^{3}\}$：$\Delta=2-s-s^{3}$, $\Delta^{2}=6-4s+2s^{2}-4s^{3}$ から $\Delta^{2}-2\Delta=2(1-s+s^{2}-s^{3})$ である。一方 $\xi\defeq(1-s)(1+s^{2})=1-s+s^{2}-s^{3}$ について $\xi^{*}=1-s^{3}+s^{2}-s$ で、$\xi^{*}\xi=4(1-s+s^{2}-s^{3})$ である。よって
+$$
+\Delta^{2}-2\Delta=\frac12\xi^{*}\xi
+$$
+が成り立ち、$\lambda=2$ で $\kappa\ge\sqrt{4/2}=\sqrt2$ を得る。
+:::
+
+三つの値 $2$, $\sqrt3$, $\sqrt2$ は \ref{grp:kt-cyclic-kazhdan-constant} の正確な値 $2\sin(\pi/n)$（$n=2,3,4$）に一致し、判定法の評価はこれらの群で等号となる。等式は計算機代数（sympy）でも確かめた。一般の $n\ge3$ と $S=\{s,s^{-1}\}$ でも、$\lambda=2-2\cos(2\pi/n)$ で $\Delta^{2}-\lambda\Delta$ は平方和で（演習 \see{grp:sec-oz-exercises}）、$\sqrt{2\lambda/2}=\sqrt{2-2\cos(2\pi/n)}=2\sin(\pi/n)$ となる（$n=3,\dots,8$ で数値的にも一致を確かめた）。
+
+## 計算機による証明 {#grp:sec-oz-computer}
+
+以下の書誌は、出版社・arXiv の記録と要旨で 2026-12-31 に確かめたものである。定数は要旨または二次資料に書かれた値で、本文での条件（生成系の取り方など）までは確かめていないものがある。
+
+::: table オザワの判定法による計算機援用証明 {#grp:oz-computer-table}
+| 年 | 著者 | 結果 | 掲載 |
+|---|---|---|---|
+| 2015 | T. Netzer, A. Thom | $\SL_{3}(\Z)$ の基本行列 12 個について $\Delta^{2}-\frac16\Delta$ が平方和 | *Exp. Math.* 24 (2015) 371–374 |
+| 2017 | K. Fujiwara, Y. Kabaya | $\kappa(\SL_{3}(\Z))\ge0.2155$, $\kappa(\SL_{4}(\Z))\ge0.3285$（基本行列について） | arXiv:1703.04555（掲載誌は未確認） |
+| 2019 | M. Kaluba, P. W. Nowak, N. Ozawa | $\mathrm{Aut}(F_{5})$ は性質 (T) をもつ | *Math. Ann.* 375 (2019) 1169–1191 |
+| 2021 | M. Kaluba, D. Kielak, P. W. Nowak | $n\ge6$ で $\mathrm{Aut}(F_{n})$ は性質 (T) をもつ | *Ann. of Math.* 193 (2021) 539–562 |
+| 2020 | M. Nitsche | $\mathrm{Aut}(F_{4})$ は性質 (T) をもつ | arXiv:2009.05134（v1 2020-09-10、v3 2022-12-26。掲載誌は未確認） |
+:::
+
+Netzer–Thom の等式から、\tref{grp:oz-criterion}によって $\kappa\ge\sqrt{2\cdot\frac16/12}=\frac16$ が従う。$\mathrm{Aut}(F_{n})$（階数 $n$ の自由群の自己同型群）が $n\ge4$ で性質 (T) をもつかは長く未解決だった問題で、2019 年の $n=5$、2021 年の $n\ge6$ に続き、Nitsche のプレプリントが $n=4$ を扱った（$n=2,3$ では性質 (T) をもたないことが以前から知られている。要旨による）。Kaluba–Kielak–Nowak の証明の要点は、$n$ の小さい場合の計算機の証明（$\mathrm{SAut}(F_{5})$ についての平方和）を、$n$ についての帰納的な議論で $n\ge6$ に延ばすことである（要旨による）。同じ方法で、$n\ge3$ について $\SL_{n}(\Z)$ のカズダン定数の新しい下界も得られた（要旨による）。
+
+## 最近の進展 {#grp:sec-oz-recent}
+
+いずれも arXiv の記録で 2026-12-31 に確かめた。プレプリントは査読前の主張である。
+
+- M. Nitsche（arXiv:2312.13917、2023-12-21 投稿、v2 2024-01-19）：大きな $n$ について、ある群の族の性質 (T) を計算機を使わずに証明する方法を与えた（要旨による）。
+- P. Mizerka（arXiv:2404.10287、2024 年、v3 2025-04-23）：次数 $1$ のラプラシアン（コホモロジーの次数 $1$ への一般化）について平方和の方法を使い、$n\ge3$ の $\SL_{n}(\Z)$ の性質 (T) の別証明を与えた（要旨による）。
+- I. Oppenheim（arXiv:2609.21255、2026-09-18 投稿、v3 2026-12-02）：グロモフの密度モデルのランダム群が性質 (T) をもつ閾値が密度 $\frac14$ であることを示した（密度 $\frac14$ 未満の側は Ashcroft の先行結果と合わせて、と要旨にある）。
+- R. Sauer, M. Schesler（付録 F. Fournier-Facio。arXiv:2610.09524、2026-10-07 投稿）：高次元のブリン–トンプソン群 $nV$ が大きな $n$ で性質 (T) をもつことを示し、同じ議論が $\mathrm{Aut}(F_{n})$ や $\mathrm{EL}_{n}(R)$ にも適用できると述べている（要旨による）。
+
+逆向きの方向として、性質 (T) をもつことが性質 (FH) を導くこと（\tref{grp:dg-t-implies-fh}）の逆は、$\sigma$ コンパクトな局所コンパクト群で成り立つ（\ref{grp:dg-fh-implies-t}）。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \tref{grp:oz-criterion}は表現の連続性も可分性も使わず、平方和の等式を各表現に入れるだけである。$\xi_{i}$ の係数が実数であることも本質的でなく、複素係数の群環でも同じ証明が通る。
+
+**変形と一般化.** $\R[G]$ を $\mathrm{Aut}(F_{n})$ や $\SL_{n}(\Z)$ の部分群の群環に取り替え、対称性（$S$ を保つ有限群の作用）を使って SDP の大きさを減らすことが、上の計算機援用証明の実用上の鍵だった（Kaluba–Nowak–Ozawa の要旨による）。次数 $1$ のラプラシアンへの一般化は、群のコホモロジーの消滅（$H^{1}$ だけでなく高次）を同じ方法で証明する道を開いた。
+
+**高い視点から.** オザワの判定法は、ヒルベルトの第 17 問題（非負の多項式は有理関数の平方和か）に始まる「実代数幾何の正値性の証明書」の非可換版である。性質 (T) という無限次元の解析的な性質が、有限個の元からなる代数的な証明書で保証され、しかもその証明書は計算機で探せる。表現論・作用素環・最適化・実代数幾何が一点で出会う例である。
+:::
+
+## 問題 {#grp:sec-oz-problems}
+
+::: problem {#grp:prob-oz-z6}
+$G=\Z/6\Z$（生成元 $s$）、$S=\{s,s^{-1}\}$ とし、$\eta_{1}\defeq(1-s)(1-s+s^{2})$, $\eta_{2}\defeq(1-s^{2})(1-s+s^{2})$ とおく。$\Delta^{2}-\Delta=\frac13\eta_{1}^{*}\eta_{1}+\frac16\eta_{2}^{*}\eta_{2}$ を確かめ、\tref{grp:oz-criterion}から得られる下界を $2\sin(\pi/6)$ と比べよ。
+:::
+
+::: solution
+$s^{6}=1$ を使って展開する。$\Delta=2-s-s^{5}$ から $\Delta^{2}=6-4s+s^{2}+s^{4}-4s^{5}$ で、
+$$
+\Delta^{2}-\Delta=4-3s+s^{2}+s^{4}-3s^{5}
+$$
+である。$\eta_{1}=1-2s+2s^{2}-s^{3}$, $\eta_{1}^{*}=1-2s^{5}+2s^{4}-s^{3}$ から $\eta_{1}^{*}\eta_{1}=10-8s+4s^{2}-2s^{3}+4s^{4}-8s^{5}$ である（$g$ の係数は、$\eta_{1}$ の係数の列とその $g$ だけずらした列の内積）。同様に $\eta_{2}=1-s+s^{3}-s^{4}$ から $\eta_{2}^{*}\eta_{2}=4-2s-2s^{2}+4s^{3}-2s^{4}-2s^{5}$ である。$\frac13$ 倍と $\frac16$ 倍を足すと、定数項 $\frac{10}{3}+\frac46=4$、$s$ と $s^{5}$ の係数 $-\frac83-\frac26=-3$、$s^{2}$ と $s^{4}$ の係数 $\frac43-\frac26=1$、$s^{3}$ の係数 $-\frac23+\frac46=0$ で、$\Delta^{2}-\Delta$ に一致する（sympy でも確かめた）。$\lambda=1$, $\abs{S}=2$ から $\kappa\ge\sqrt{2/2}=1=2\sin(\pi/6)$ で、正確な値に一致する。
+:::
+
+::: problem {#grp:prob-oz-sos-positive}
+$x\in\R[G]$ が平方和なら、$G$ のすべての表現 $\pi$ で $\pi(x)\ge0$ であることを示せ。とくに、$\Delta^{2}-\lambda\Delta$ が平方和となる $\lambda$ は、正則表現 $\ell^{2}(G)$ での $\Delta$ の作用の $0$ でない固有値の最小値以下であることを示せ（$G$ が有限群のとき）。
+:::
+
+::: solution
+$\langle\pi(\xi^{*}\xi)v,v\rangle=\norm{\pi(\xi)v}^{2}\ge0$ を足せばよい。$G$ が有限なら正則表現 $\ell^{2}(G)$ の $T=\pi(\Delta)$ は自己共役な行列で、$T^{2}-\lambda T\ge0$ から、$T$ の固有値 $t$ はすべて $t^{2}-\lambda t\ge0$、すなわち $t=0$ か $t\ge\lambda$ を満たす（$t$ の固有ベクトルを入れる。$T\ge0$ より $t\ge0$）。よって $\lambda$ は $0$ でない固有値の最小値以下である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
