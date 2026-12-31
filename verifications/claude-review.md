@@ -11764,3 +11764,22 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 01-foundations/03-computation/04-complexity/04-space-complexity.html ― 2026-12-31 ― 修正 1 件：TQBF 完全性の hypcheck で「決定性を使わなかった」を、Step 3 の停止段数の根拠で使っていると直した
 - 01-foundations/05-proof-theory/06-second-order-arithmetic/03-choice-and-transfinite.html ― 2026-12-31 ― 修正 1 件：符号化された ω モデルの真理を「算術的に扱える」としていたのを、Π¹₁-CA₀ で充足関係がとれることに改めた
 - 01-foundations/05-proof-theory/04-provability-logic-extensions/02-set-theory.html ― 2026-12-31 ― 修正 1 件：原典未確認の Boolos の証明内容の断言を「とされるが未確認」とした
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/02-sobolev-spaces.html ― 2026-12-31 ― 修正 1 件：マイヤーズ–セリンの定理 Step 1 で、「各点は高々 4 個の V_j に属する」（各点ごとの有限性）から「局所的に有限和」を出していた飛躍を、近傍 Ω_(m) が j≥m+2 の V_j と交わらないことで正当化
+- 04-analysis/07-functional-analysis/03-distributions-sobolev/03-extension-trace.html ― 2026-12-31 ― 修正 1 件：ガウス–グリーンの公式の証明が「w=ζ_i u ごとに ∫∂_j w=∫ w ν_j dσ を示せばよい」としていたが、これは σ が座標近傍の取り方によらないこと（hypcheck で「不要」と明言）を要する。σ の定義の和を直接使い、第 i 近傍だけの式 I_i と比べる形に直し、hypcheck の該当文も合わせた
+- 05-geometry-topology/02-algebraic-topology/01-homotopy/04-homotopy-groups.html ― 2026-12-31 ― 修正 1 件：CW 対の連結性 2 の k=0 で、π_0 の単射性が基点付き集合の完全列からは出ないので、胞体近似による直接の証明を補った
+- 05-geometry-topology/02-algebraic-topology/03-cohomology/01-singular-cohomology.html ― 2026-12-31 ― 修正 1 件：奇写像の写像度の hypcheck で、次数 0 の τ_*=0 を使った箇所の参照を Step 3 から Step 2 に直した
+- 05-geometry-topology/02-algebraic-topology/05-characteristic-classes/03-leray-hirsch.html ― 2026-12-31 ― 修正 1 件：hypcheck の「生成系なら結論は Φ が全射に弱まる」は誤り（RP^2×RP^2, Z 係数の次数 3 が反例）なので、反例つきの記述に直した
+- 05-geometry-topology/02-algebraic-topology/06-cohomology-operations/01-eilenberg-maclane.html ― 2026-12-31 ― 修正 2 件：(1) 一意性定理 Step 3 は n=1・π 非可換で同一視と「共役を除いて」しか両立しないと認めており定理の主張（無条件の両立）を証明していなかった → ホモトピー逆写像を基点付きに取り替え、内部自己同型を 1_{K_2} とホモトープな自己写像 h で打ち消す議論に書き直し、hypcheck も更新。(2) supplement「有限生成の群なら K^{n+1} を有限複体にとれる」は n=1 で偽（有限生成だが有限表示でない群）→ 「n≥2 は有限生成アーベル群、n=1 は有限表示の群」に直し、反例の理由を追記。
+- 05-geometry-topology/05-differential-geometry/03-riemannian/05-geodesics.html ― 2026-12-31 ― 修正 1 件：測地線の最短性の証明 2 の最初の主張の範囲を「U_ρ の中」から「U_ε∖{p} の中」に直した（r が定義されるのは U_ε∖{p} で、後で使う点 c(t_1) は U_ρ の外）。U_σ の定義を主張の前に出した。
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/01-compact-lie-groups.html ― 2026-12-31 ― 修正 1 件：不変内積の定理の Step 6 で、代数閉体の上で示された lalg:semisimple-corollaries.1 を実リー環 s に使っていたのを、不変内積による直接の議論（[g,g] の s 内の直交補空間は中心に入るので 0）に置き換えた。
+- 06-applied-mathematics/03-statistics/01-estimation/01-sampling.html ― 2026-12-31 ― 修正 1 件：hypcheck のガイリーの定理の記述に「または一点に集中した分布」を補った（補足の記述と一致させた。退化分布では X̄ と S² は自明に独立）。
+- 06-applied-mathematics/06-social-sciences/01-social-choice/01-voting-rules.html ― 2026-12-31 ― 修正 1 件：コンドルセの逆説の証明 Step 5 の「すべての投票者が a を r より好む」は逆順の組で偽なので、投票者 1,2,3（と n 偶数の投票者 n）と打ち消しの組による差の計算に直した
+- 06-applied-mathematics/06-social-sciences/01-social-choice/05-escapes.html ― 2026-12-31 ― 修正 1 件：予算の例の keywords「峰 8 の委員は結果を 3 にするか 5 のままにするかしかできない」は誤り（峰 4 と偽ると 4）なので「4 か 3 に下げるか 5 のまま」に直した
+- 01-foundations/02-model-theory/04-uncountable-categoricity/07-morley.html ― 2026-12-31 ― 修正 1 件：補足「似た定理」で完全に範疇的な理論の例「標数 p の無限体上のベクトル空間」を「有限体 F_p 上の無限次元ベクトル空間」に訂正（可算無限体上では ℵ0 範疇的でない旨を添えた）
+- 01-foundations/04-set-theory/09-new-foundations/01-typed-set-theory.html ― 2026-12-31 ― 修正 2 件：型 1 の対象どうしが異なることの理由を「外延性」から「等号の規則（等しければ同じ元をもつ）」に訂正（σ₁ の例と問題 σ₂ の解答。同ページの命題の Step 1 が述べるとおり外延性はこの向きには不要）
+- 06-applied-mathematics/04-mathematical-economics/01-markets/01-preferences-utility.html ― 2026-12-31 ― 修正 1 件：効用表現の可分性の条件で「稠密」の意味を弱い意味に明記した（強い意味では 2 点集合が反例）
+- 05-geometry-topology/06-lie-groups/03-compact-lie-groups/01-compact-lie-groups.html ― 2026-12-31 ― 修正 1 件：hypcheck の R の例に、忠実なユニタリ表現はあるが像が閉でも同相でもないことを補った
+- 01-foundations/04-set-theory/06-constructible-sets/03-ac-gch-in-l.html ― 2026-12-31 ― 修正 1 件：ゲーデル演算を「Kunen による」としていた典拠を、未確認とわかる書き方に改めた
+- 04-analysis/07-functional-analysis/07-fredholm/04-toeplitz.html ― 2026-12-31 ― 修正 1 件：Step 3 の主張の ‖g‖₂=1 を ‖g_r‖₂=1 に直した
+- 04-analysis/04-ordinary-differential-equations/02-stability-boundary/05-sturm-liouville.html ― 2026-12-31 ― 修正 1 件：hypcheck の周期条件の場合に p(a)=p(b) の条件を補った
+- 04-analysis/07-functional-analysis/01-banach-hilbert/01-normed-spaces.html ― 2026-12-31 ― 修正 1 件：一般のバナッハ空間の自動連続性の無矛盾性の断言を、原典未確認とわかる書き方にし、到達不能基数の仮定を明記した
