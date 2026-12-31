@@ -11820,3 +11820,22 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 07-combinatorics/06-discrete-geometry/01-convex-sets/02-faces-polarity.html ― 2026-12-31 ― 修正 1 件：双極定理の Step 4 で境界の点が C に入る理由（C が閉）を補った
 - 05-geometry-topology/04-manifolds/05-transversality/05-oriented-degree.html ― 2026-12-31 ― 修正 1 件：Hirsch の章・補題番号を未確認と明記
 - 02-algebra/05-field-theory/02-galois-theory/05-solvability.html ― 2026-12-31 ― 修正 1 件：正標数の注意に分解体の分離性の仮定を明記した
+- 01-foundations/02-model-theory/02-types-and-countable-models/04-indiscernibles.html ― 2026-12-31 ― 修正 1 件：識別不能列の存在の証明で「変数を補って全論理式を同じ n 変数にそろえる（両辺の添字組を増加なまま延ばせる）」は一般には不可（I=ω+ω* の反例）。各論理式の変数の数 p_l を保ち、n 元部分集合の最初の p_l 成分で色を付ける形に直した
+- 01-foundations/02-model-theory/03-ultraproducts/02-ultrapower-saturation.html ― 2026-12-31 ― 修正 1 件：hypcheck「可算完全（たとえば単項）だと超積は成分の一つと同型」は可算完全・非単項では偽。単項の場合に限定し、可算完全なら可算構造の超冪がもとと同型になることを理由つきで述べる形に直した
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/08-p-adic.html ― 2026-12-31 ― 修正 1 件：nt:p-adic-integers の証明 Step 3 で、π_1(x)≠0（単元）のとき max が空集合になる端の場合を補い、m=0 の場合を明示
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/03-unramified-ramified.html ― 2026-12-31 ― 修正 1 件：supplement の「Gal(K^ur/K)≅Ẑ、フロベニウスが位相的生成元」に条件「局所体（剰余体が有限）では」を補う（一般の完備離散付値体では偽）
+- 04-analysis/01-real-analysis/01-real-numbers/03-construction.html ― 2026-12-31 ― 修正 1 件：コーシー列の環の補題 1 で「収束列の有界性の証明がそのまま通る」としていた箇所を、コーシー列の有界性の直接の証明（極限 a を a_N に替える）に書き換え
+- 04-analysis/05-partial-differential-equations/01-classical/11-heat-uniqueness.html ― 2026-12-31 ― 修正 1 件：初期値問題の一意性の系 3 で |u| ≤ sup|g| + t sup|f| の引用に heat-cauchy-solution.2 を追加（heat-duhamel.2 は t sup|f| の部分だけ）
+- 04-analysis/06-harmonic-analysis/01-fourier-series/04-applications.html ― 2026-12-31 ― 修正 1 件：ワイルの一様分布定理の有理数の場合で α=p/q を既約分数と明記（既約でないと「0 をとる n は q の倍数、割合 1/q」が誤り）
+- 05-geometry-topology/02-algebraic-topology/02-homology/14-kunneth.html ― 2026-12-31 ― 修正 2 件：非輪状モデルの定理の選択公理の記述「実際には従属選択」を「各 M_n が有限なら従属選択で足りる」に限定／「一方の空間が有限 CW 複体なら選択公理なしで済む」（記法欄・キュネットの定理の hypcheck）を「短完全列は ZF、分裂は両方が有限 CW 複体のとき ZF」に訂正
+- 05-geometry-topology/02-algebraic-topology/03-cohomology/06-poincare-duality.html ― 2026-12-31 ― 修正 1 件：射影空間のコホモロジー環 Step 4 で、RP^n の帰納法に要る次数 n-1 の制限の同型（Step 2 の類似では i≤n-2 しか出ない）を補った
+- 05-geometry-topology/03-algebraic-geometry/03-morphisms-differentials/04-nonsingular-differentials.html ― 2026-12-31 ― 修正 1 件：微分が消える体の拡大の hypcheck「有限生成でない代数拡大でも Ω=0 ⇔ 分離代数的」は偽（F_p(t)(t^{1/p^∞}) が反例）なので、⇐ だけが残ると訂正し反例を追加
+- 06-applied-mathematics/02-mathematical-physics/03-relativity/06-schwarzschild.html ― 2026-12-31 ― 修正 1 件：静的球対称な計量の曲率の hypcheck で「A が t にもよると Ric_01 が 0 でなくなる」は誤り（Ric_01 = (2/r)∂_0 B で、A だけの時間依存では 0 のまま。SymPy で確認）なので、B の時間依存に直した
+- 06-applied-mathematics/06-social-sciences/01-social-choice/03-arrow.html ― 2026-12-31 ― 修正 1 件：仮定の独立性の命題の冒頭「$m\ge3$、$n\ge2$ とする」が項目 4（$m=2$）と矛盾していたので「$n\ge2$ とし、1〜3 では $m\ge3$ とする」に直す
+- 01-foundations/02-model-theory/01-elementary-extensions/07-sturm.html ― 2026-12-31 ― 修正 1 件：Basu–Pollack–Roy に沿うという断言を未確認とわかる書き方にした
+- 03-number-theory/01-algebraic-number-theory/01-number-fields/08-p-adic.html ― 2026-12-31 ― 修正 1 件：補足の D_P≅Gal(K_P/Q_p) に K/Q がガロア拡大という前提を補った
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/01-places-adeles.html ― 2026-12-31 ― 修正 1 件：Neukirch の演習番号を未確認と明記
+- 03-number-theory/01-algebraic-number-theory/02-local-fields/02-extensions.html ― 2026-12-31 ― 修正 1 件：Serre の演習番号を未確認と明記
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/04-first-inequality.html ― 2026-12-31 ― 修正 1 件：Neukirch の演習番号を未確認と明記
+- 04-analysis/06-harmonic-analysis/04-groups/08-inversion-plancherel.html ― 2026-12-31 ― 修正 1 件：典拠未確認の「知られている」を「とされる」に改めた
+- 05-geometry-topology/02-algebraic-topology/03-cohomology/03-cech-comparison.html ― 2026-12-31 ― 修正 1 件：記法欄の選択公理の注に、一致の定理の 2 が選択公理を使う層の比較定理を引くことを補った
