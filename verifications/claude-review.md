@@ -11783,3 +11783,22 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 04-analysis/07-functional-analysis/07-fredholm/04-toeplitz.html ― 2026-12-31 ― 修正 1 件：Step 3 の主張の ‖g‖₂=1 を ‖g_r‖₂=1 に直した
 - 04-analysis/04-ordinary-differential-equations/02-stability-boundary/05-sturm-liouville.html ― 2026-12-31 ― 修正 1 件：hypcheck の周期条件の場合に p(a)=p(b) の条件を補った
 - 04-analysis/07-functional-analysis/01-banach-hilbert/01-normed-spaces.html ― 2026-12-31 ― 修正 1 件：一般のバナッハ空間の自動連続性の無矛盾性の断言を、原典未確認とわかる書き方にし、到達不能基数の仮定を明記した
+- 01-foundations/04-set-theory/10-descriptive-set-theory/01-polish-trees.html ― 2026-12-31 ― 修正 1 件：sequence-space-metric の 2「半径 2^{-k} 以下の開球は N_{α|k+1}」（半径の小さい球では偽）を「半径 r が 2^{-k-1}<r≤2^{-k} の開球 B(α,r) は N_{α|k+1}」に直した
+- 01-foundations/05-proof-theory/01-sequent-calculus/07-herbrand.html ― 2026-12-31 ― 修正 1 件：herbrand-existential の証明で「∃x⃗A は ¬∀x⃗¬A の略記」としていたが、略記は 1 変数だけで定義されており、k≥2 では ∃x1⋯∃xkA は ¬∀x1¬¬∀x2⋯ に展開される。両者がカットなしで互いに導出できること、カット除去で導出可能性が同じことを補った
+- 01-foundations/05-proof-theory/07-reverse-mathematics/06-friedman.html ― 2026-12-31 ― 修正 2 件：\ref{pt:semiregular-exists} Step 1 の述語 B で区間の包含を集合の包含と読むと空区間 [0,0) で B が自明に真になるので、数の不等式 y≤y'・z'≤z の意味と明記／「B(x,y,z) なら y<z」は y=0 で偽なので「y≥1 かつ」を加え、帰納法の理由を書いた
+- 01-foundations/05-proof-theory/08-ordinal-analysis/05-goodstein.html ― 2026-12-31 ― 修正 2 件：\ref{pt:base-bump-ordinal} の証明で 3 が max(m,m') の累積帰納法では扱えない（置き換えた指数が m を超えうる。例 4[2:=3]=27>16）ので、1・2・4 を先に示し 3 を m の帰納法で示す構成に直した／例 m=3 の列の添字のずれ（m_2 を 3 進、m_3=3 と書いていた）を直した
+- 02-algebra/03-commutative-algebra/05-dedekind-domains/06-counterexamples.html ― 2026-12-31 ― 修正 1 件：直積が局所環でないこと（ring:product-counterexamples）は A, B の極大イデアルの存在を通して選択公理を使う（ZF では A に極大イデアルがなく B が体なら A×B は局所環になりうる）ことを本文と記法欄に明記
+- 02-algebra/03-commutative-algebra/05-dedekind-domains/01-dedekind.html ― 2026-12-31 ― 修正 1 件：問題 ring:prob-dedekind-semilocal-pid の解答で体の場合（極大イデアル 0 で p=p^2）を除外し、中国剰余定理を使うイデアルの組（p_i^2 と p_j）を正確に書いた
+- 03-number-theory/01-algebraic-number-theory/03-adeles-class-field-theory/02-ideles.html ― 2026-12-31 ― 修正 2 件：近似補題 Step 2 で T=∅ のとき w=0 を許していた穴（w≠0 を明示）／補足で「C_K^m が 1 の基本近傍系をなす」を「開部分群の中で共終」に訂正し理由を書いた
+- 04-analysis/02-complex-analysis/03-global/01-representations.html ― 2026-12-31 ― 修正 2 件：ミッタク–レフラーの定理の仮定に「$Q_{n}$ は 0 でない」を追加（$Q_{n}=0$ なら「極がちょうど $\{a_{n}\}$」が偽）／問題 cos の無限積の解答で除外集合を $z\notin\frac12+\mathbb{Z}$ から $z\notin\mathbb{Z}$（分母 $\sin\pi z\neq0$）に訂正
+- 04-analysis/02-complex-analysis/03-global/04-riemann-mapping.html ― 2026-12-31 ― 修正 1 件：例 3 で右半平面を上半平面に写す写像を $-iz$（下半平面に写る）から $iz$ に訂正
+- 04-analysis/06-harmonic-analysis/03-real-variable/02-maximal-functions.html ― 2026-12-31 ― 修正 1 件：four:one-third-trick の hypcheck「定数 24^n/ω_n は次元への依存の形（指数的）が 3^n と同じ」は誤り（1/ω_n は指数関数より速く増える）なので、指数関数より速く増えると訂正
+- 04-analysis/09-global-analysis/01-integration-sobolev/06-embeddings.html ― 2026-12-31 ― 修正 1 件：レリッヒの定理の前提条件の使用箇所の反例 β(·−ie_1) は台（半径 2）が重なり「互いの距離が一定」が偽だったので、β(·−4ie_1)（\ref{mfd:bump-function} の β）に替え、距離 √2‖β‖ を明記
+- 04-analysis/09-global-analysis/02-elliptic-hodge/11-heat-kernel.html ― 2026-12-31 ― 修正 1 件：補足の「非コンパクトな多様体の熱核はコンパクトな領域での熱核の極限として作る必要がある」（典拠未確認の断言で、関数計算による構成もあるので過大）を「作る方法がある」に弱めた
+- 05-geometry-topology/01-general-topology/05-advanced-properties/06-beta-n.html ― 2026-12-31 ― 修正 1 件：記法の節の選択公理の記述「対称差の元は有限個で」（対称差そのものは無限集合でありうるので誤り）を「選ぶのは有限個の組ごとに対称差の元を一つずつで、対称差（N の空でない部分集合）の最小元をとれば一つに決まる」に直した
+- 05-geometry-topology/04-manifolds/01-topological-manifolds/05-plane-graphs.html ― 2026-12-31 ― 修正 1 件：θ 形グラフの標準形の hypcheck「P° が ext J にあるときは反転で内部の場合に帰着する」は誤り（R² の同相写像は int J を T° に写すので、その場合 H(P)=P' は不可能）。前提が外せない理由を書き、反転による帰着は Ĉ の同相写像を許す場合に限ると直した
+- 02-algebra/03-commutative-algebra/06-regular-homological/09-operations-invariance.html ― 2026-12-31 ― 修正 1 件：永田『可換環論』の節・定理番号を未確認と明記
+- 02-algebra/03-commutative-algebra/05-dedekind-domains/01-dedekind.html ― 2026-12-31 ― 修正 1 件：hypcheck の「3⇒1 も使わない」を「選択公理を使わない」の意味に直した
+- 01-foundations/05-proof-theory/07-reverse-mathematics/06-friedman.html ― 2026-12-31 ― 修正 1 件：最小の原始再帰的に閉じた切断が半正則でないという断言を、未確認とわかる書き方に改めた
+- 02-algebra/05-field-theory/04-transcendental-extensions/02-separably-generated.html ― 2026-12-31 ― 修正 1 件：Jacobson の章・節を未確認と明記
+- 04-analysis/07-functional-analysis/04-spectral-theory/05-semigroups.html ― 2026-12-31 ― 修正 1 件：ストーンの定理の hypcheck で「強連続性は本質的」と自動連続性の記述が食い違っていたのを、正則性が要るが弱可測性で足りるという形に直した
