@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>演習問題（幾何学的数値積分） | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/07-geometric-integration/07-exercises.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 演習問題（幾何学的数値積分） {#num:page-gi-exercises keywords="exercises on geometric numerical integration: symplectic linear maps and shears, stability interval of Stormer-Verlet for the harmonic oscillator 0 < h < 2, symplectic Euler for the pendulum, Gauss two-stage M = 0, diagonally implicit symplectic RK methods as compositions of midpoint rules, symmetric adjoint Verlet, sign of composition coefficients, modified equation of explicit Euler for y' = lambda y, invariant quadratic forms of linear symplectic maps with |trace| < 2, midpoint discrete Lagrangian, volume preservation of variational integrators"}
+
+このページは、系列「幾何学的数値積分」の各ページの内容を確かめる演習問題である。難しさの目安を ★（基本：定義の確認）、★★（標準：標準的な計算・証明）、★★★（発展：いくつかの結果を組み合わせるもの）で示す。各問題の後に解答をつける。
+
+## 記法と定義の確認 {#num:sec-gq-notation}
+
+::: notation
+- 記法は系列の各ページ（\ref{num:page-gi-hamiltonian}、\ref{num:page-gi-verlet}、\ref{num:page-gi-symplectic-rk}、\ref{num:page-gi-composition}、\ref{num:page-gi-backward-error}、\ref{num:page-gi-variational}）に従う。とくに $J=\begin{pmatrix}0&I\\-I&0\end{pmatrix}$、相空間の点は $y=(q,p)$ である。
+- **選択公理**：このページの議論の中では使わない（$\ZF$ で足りる）。
+:::
+
+## ハミルトン系とシンプレクティック写像 {#num:sec-gq-symplectic}
+
+::: problem ★ 基本：拡大とシンプレクティック性 {#num:ex-gi-scaling}
+$d=1$ とする。(1) $a\neq0$ について $A=\begin{pmatrix}a&0\\0&1/a\end{pmatrix}$ はシンプレクティックであることを示せ。(2) 実数 $c$ について、拡大 $(q,p)\mapsto(cq,cp)$ がシンプレクティックであるのは $c=\pm1$ のときに限ることを示せ。
+:::
+
+::: solution
+\ref{num:symplectic-two-dimensional} より、$2\times2$ 行列 $A$ について $A^{\mathsf T}JA=(\det A)J$ である。(1) $\det A=a\cdot\frac1a=1$ なので $A^{\mathsf T}JA=J$ である。(2) $\det(cI)=c^{2}$ なので、$(cI)^{\mathsf T}J(cI)=c^{2}J$ が $J$ に等しいのは $c^{2}=1$ のときに限る。
+:::
+
+::: problem ★★ 標準：ずらし写像 {#num:ex-gi-shear}
+$G\colon\R^{d}\to\R^{d}$ を $C^{1}$ 級とする。写像 $\Psi(q,p)\defeq(q,\,p+G(q))$ がシンプレクティックであることと、すべての $q$ で $DG(q)$ が対称行列であることは同値であることを示せ。$G=-h\nabla V$ のとき、これはシュテルマー–フェルレ法の「キック」（\ref{num:stormer-verlet-explicit.2} の $p$ の更新）である。
+:::
+
+::: solution
+$D\Psi=\begin{pmatrix}I&0\\DG&I\end{pmatrix}$ である。\ref{num:variational-integrator-symplectic} の証明の Step 2 のブロック行列の公式を $A=I$、$B=0$、$C=DG$、$D'=I$ に使うと
+$$
+D\Psi^{\mathsf T}JD\Psi=\begin{pmatrix}DG-DG^{\mathsf T}&I\\-I&0\end{pmatrix}
+$$
+となる。これが $J$ に等しいのは $DG-DG^{\mathsf T}=0$ のときに限る。$G=-h\nabla V$（$V\in C^{2}$）なら、$DG=-h\nabla^{2}V$ はシュヴァルツの定理（\ref{calc:schwarz-theorem}）により対称なので、キックはシンプレクティックである。
+:::
+
+## シンプレクティック・オイラー法とシュテルマー–フェルレ法 {#num:sec-gq-verlet}
+
+::: problem ★★ 標準：シュテルマー–フェルレ法の安定区間 {#num:ex-gi-verlet-stability}
+調和振動子 $H=\frac12(q^{2}+p^{2})$ にシュテルマー–フェルレ法を使う。1 歩の行列 $M_{h}$ を求め、$0<h<2$ ならすべての数値解が有界であり、$h>2$ なら有界でない数値解があることを示せ。
+:::
+
+::: solution
+\ref{num:stormer-verlet-explicit.2} から $p_{1/2}=p-\frac h2q$、$q_{1}=q+hp_{1/2}$、$p_{1}=p_{1/2}-\frac h2q_{1}$ なので、
+$$
+M_{h}=\begin{pmatrix}1-\frac{h^{2}}{2}&h\\-h\bigl(1-\frac{h^{2}}{4}\bigr)&1-\frac{h^{2}}{2}\end{pmatrix}
+$$
+であり、$\det M_{h}=\bigl(1-\frac{h^{2}}{2}\bigr)^{2}+h^{2}\bigl(1-\frac{h^{2}}{4}\bigr)=1$、$\operatorname{tr}M_{h}=2-h^{2}$ である。固有値 $\lambda$ は $\lambda^{2}-(2-h^{2})\lambda+1=0$ の根である。$0<h<2$ なら $\abs{2-h^{2}}<2$ なので、2 根は互いに共役な相異なる複素数で、積が $1$ だから絶対値 $1$ である。相異なる固有値をもつので $M_{h}$ は（複素数の範囲で）対角化でき、$M_{h}^{n}$ の成分は有界である。$h>2$ なら $2-h^{2}<-2$ なので、2 根は実数で積が $1$、和が $-2$ より小さいから、一方は $\lambda<-1$ を満たす。その固有ベクトルを初期値にとると $\abs{y_{n}}=\abs{\lambda}^{n}\abs{y_{0}}\to\infty$ である。$0<h<2$ のときに保存される二次形式は \ref{num:verlet-oscillator-invariant} のとおりである。
+:::
+
+::: problem ★ 基本：振り子のシンプレクティック・オイラー法 {#num:ex-gi-pendulum-euler}
+振り子 $H=\frac12p^{2}-\cos q$ にシンプレクティック・オイラー法 (A) を使ったときの 1 歩を陽的な式で書き、そのヤコビ行列の行列式が $1$ であることを直接確かめよ。
+:::
+
+::: solution
+$\nabla_{q}H=\sin q$、$\nabla_{p}H=p$ なので、(A) の式（\ref{num:symplectic-euler}）は $p_{1}=p-h\sin q$、$q_{1}=q+hp_{1}=q+hp-h^{2}\sin q$ で、右辺に $p_{1}$ が現れないので陽的である。$(q,p)$ についてのヤコビ行列は
+$$
+\begin{pmatrix}1-h^{2}\cos q&h\\-h\cos q&1\end{pmatrix}
+$$
+で、行列式は $1-h^{2}\cos q+h^{2}\cos q=1$ である。$d=1$ なので、\ref{num:symplectic-two-dimensional} からシンプレクティックである。
+:::
+
+## シンプレクティックなルンゲ–クッタ法 {#num:sec-gq-rk}
+
+::: problem ★ 基本：2 段のガウス法の条件 {#num:ex-gi-gauss2}
+2 段のガウス法 $a_{11}=a_{22}=\frac14$、$a_{12}=\frac14-\frac{\sqrt3}{6}$、$a_{21}=\frac14+\frac{\sqrt3}{6}$、$b_{1}=b_{2}=\frac12$ が、\ref{num:symplectic-rk-condition} の条件 $m_{ij}=0$ を満たすことを直接確かめよ。
+:::
+
+::: solution
+$m_{11}=2b_{1}a_{11}-b_{1}^{2}=2\cdot\frac12\cdot\frac14-\frac14=0$ で、同様に $m_{22}=0$ である。$m_{12}=m_{21}=b_{1}a_{12}+b_{2}a_{21}-b_{1}b_{2}=\frac12\bigl(\frac14-\frac{\sqrt3}{6}+\frac14+\frac{\sqrt3}{6}\bigr)-\frac14=0$ である。
+:::
+
+::: problem ★★ 標準：中点則の合成としての対角陰的法 {#num:ex-gi-dirk}
+$b_{1},\dots,b_{s}$ を実数とし、$a_{ii}=\frac{b_{i}}{2}$、$a_{ij}=b_{j}$（$j<i$）、$a_{ij}=0$（$j>i$）とする。(1) この対角陰的ルンゲ–クッタ法がシンプレクティックであることを示せ。(2) この方法の 1 歩が、陰的中点則を刻み幅 $b_{1}h,\dots,b_{s}h$ で順に合成したもの $\Phi_{b_{s}h}^{\mathrm{IM}}\circ\cdots\circ\Phi_{b_{1}h}^{\mathrm{IM}}$ に等しいことを示せ。
+:::
+
+::: solution
+(1) $m_{ii}=2b_{i}\frac{b_{i}}{2}-b_{i}^{2}=0$ である。$i>j$ なら $m_{ij}=b_{i}a_{ij}+b_{j}a_{ji}-b_{i}b_{j}=b_{i}b_{j}+0-b_{i}b_{j}=0$ で、$M$ は対称なので $i<j$ でも $0$ である。\ref{num:symplectic-rk-condition} よりシンプレクティックである。
+
+(2) $z_{0}\defeq y_{0}$、$z_{i}\defeq z_{i-1}+hb_{i}f(Y_{i})$ とおく。段の方程式は $Y_{i}=y_{0}+h\sum_{j<i}b_{j}f(Y_{j})+\frac{hb_{i}}{2}f(Y_{i})=z_{i-1}+\frac{hb_{i}}{2}f(Y_{i})$ で、これは $z_{i-1}$ から刻み幅 $b_{i}h$ の陰的中点則の段の方程式（$Y=\frac{z_{i-1}+z_{i}}{2}$）である。ゆえに $h$ が小さいとき（段の一意性、\ref{num:gi-implicit-step}）$z_{i}=\Phi_{b_{i}h}^{\mathrm{IM}}(z_{i-1})$ で、$y_{1}=y_{0}+h\sum_{i}b_{i}f(Y_{i})=z_{s}$ である。(1) は、この表示と \ref{num:composition-order.3} からも従う。
+:::
+
+## 対称な方法と合成法 {#num:sec-gq-composition}
+
+::: problem ★ 基本：順序を入れ替えたフェルレ法 {#num:ex-gi-adjoint-verlet}
+$\Phi^{\mathrm A}$、$\Phi^{\mathrm B}$ の合成の順序を入れ替えた $\Psi_{h}\defeq\Phi_{h/2}^{\mathrm A}\circ\Phi_{h/2}^{\mathrm B}$ も対称で、次数 $2$ のシンプレクティックな方法であることを示せ。
+:::
+
+::: solution
+\ref{num:symmetric-examples.2} の $\Phi_{-h/2}^{\mathrm B}\circ\Phi_{h/2}^{\mathrm A}=\mathrm{id}$ を使うと、$\Psi_{-h}\circ\Psi_{h}=\Phi_{-h/2}^{\mathrm A}\circ\bigl(\Phi_{-h/2}^{\mathrm B}\circ\Phi_{h/2}^{\mathrm A}\bigr)\circ\Phi_{h/2}^{\mathrm B}=\Phi_{-h/2}^{\mathrm A}\circ\Phi_{h/2}^{\mathrm B}=\mathrm{id}$ である（最後は同じ命題のもう一方の式）。1 階の係数は $\frac12f+\frac12f=f$ なので次数 $1$ をもち、\ref{num:symmetric-even-order} から次数 $2$ をもつ。シンプレクティック性は \ref{num:symplectic-euler-symplectic} と \ref{num:symplectic-map-basic.1} から従う。
+:::
+
+::: problem ★★ 標準：合成の係数の符号 {#num:ex-gi-negative-steps}
+$\Phi$ を次数 $p\ge1$ の方法とし、実数 $\gamma_{1},\dots,\gamma_{s}$ が $\sum_{k}\gamma_{k}=1$ と $\sum_{k}\gamma_{k}^{p+1}=0$ を満たすとする（\ref{num:composition-order}）。(1) $p$ は偶数でなければならないことを示せ。(2) ある $k$ で $\gamma_{k}<0$ となることを示せ。
+:::
+
+::: solution
+(1) $p$ が奇数なら $p+1$ は偶数で、$\gamma_{k}^{p+1}\ge0$ である。和が $0$ なのですべての $\gamma_{k}=0$ となり、$\sum\gamma_{k}=1$ に反する。(2) すべての $\gamma_{k}\ge0$ と仮定すると、$\gamma_{k}^{p+1}\ge0$ で和が $0$ なのですべて $0$ となり、同じく矛盾する。とくに、次数 $2$ の方法から合成で次数 $3$ 以上を得るには負の刻み幅が必要である。
+:::
+
+## 後退誤差解析 {#num:sec-gq-backward}
+
+::: problem ★★ 標準：陽的オイラー法の修正方程式の和 {#num:ex-gi-euler-log}
+スカラーの方程式 $y'=\lambda y$（$\lambda\in\R$）に陽的オイラー法を使う。$\abs{h\lambda}<1$ のとき、方程式 $y'=\mu(h)y$、$\mu(h)\defeq\frac{1}{h}\log(1+h\lambda)$ の時間 $h$ の流れが $\Phi_{h}$ に正確に一致することを示し、$\mu(h)$ の展開の最初の 2 項が \ref{num:modified-equation-examples.1} の $f_{1}$、$f_{2}$ と合うことを確かめよ。
+:::
+
+::: solution
+$y'=\mu y$ の時間 $h$ の流れは $y\mapsto e^{h\mu}y=(1+h\lambda)y=\Phi_{h}(y)$ である。$\abs{x}<1$ で $\log(1+x)=x-\frac{x^{2}}{2}+\frac{x^{3}}{3}-\cdots$ なので、$\mu(h)=\lambda-\frac{h\lambda^{2}}{2}+\frac{h^{2}\lambda^{3}}{3}-\cdots$ である。一方 $f(y)=\lambda y$ について $f_{1}=f$、$f_{2}=-\frac12f'f=-\frac12\lambda^{2}y$ で、$\mu(h)y$ の $h^{0}$、$h^{1}$ の係数に一致する。級数 $\mu(h)y$ を $N$ 項で打ち切った流れは $\Phi_{h}$ と $O(h^{N+1})$ で一致するので、\ref{num:modified-equation} の一意性から、修正方程式は $y'=\mu(h)y$ の展開そのものである。この例では修正方程式の級数は $\abs{h\lambda}<1$ で収束する。
+:::
+
+::: problem ★★★ 発展：線形シンプレクティック写像の不変二次形式 {#num:ex-gi-invariant-form}
+$A$ を $2\times2$ 実行列で $\det A=1$、$\abs{\operatorname{tr}A}<2$ を満たすものとする。(1) 正定値な二次形式 $K(y)$ で $K(Ay)=K(y)$ となるものが存在することを示せ。(2) これを使って、調和振動子に対する線形のシンプレクティックな方法（例えば \ref{num:ex-gi-verlet-stability} の $M_{h}$、$0<h<2$）の数値解が有界であることを説明せよ。
+:::
+
+::: solution
+(1) 固有多項式 $\lambda^{2}-(\operatorname{tr}A)\lambda+1$ の判別式は $(\operatorname{tr}A)^{2}-4<0$ なので、固有値は互いに共役な $e^{\pm i\theta}$（$\theta\notin\pi\Z$）である。$e^{i\theta}$ の固有ベクトルを $v=u+iw$（$u,w\in\R^{2}$）とする。$u$、$w$ が線形従属なら、ある複素数 $c\neq0$ について $v=c\,x$（$x$ は実ベクトル）となり、$Ax=e^{i\theta}x$ の左辺は実、右辺は実でないので矛盾する。ゆえに $P\defeq(u\ w)$ は正則である。$Av=e^{i\theta}v$ の実部と虚部を比べると $Au=\cos\theta\,u-\sin\theta\,w$、$Aw=\sin\theta\,u+\cos\theta\,w$ なので、$AP=PR$、$R\defeq\begin{pmatrix}\cos\theta&\sin\theta\\-\sin\theta&\cos\theta\end{pmatrix}$ である。$K(y)\defeq\abs{P^{-1}y}^{2}$ とおくと、$K$ は正定値で、$K(Ay)=\abs{P^{-1}APP^{-1}y}^{2}=\abs{RP^{-1}y}^{2}=\abs{P^{-1}y}^{2}=K(y)$ である。
+
+(2) $K$ は正定値なので、ある $c_{1},c_{2}>0$ について $c_{1}\abs{y}^{2}\le K(y)\le c_{2}\abs{y}^{2}$（単位円周上の最小値と最大値）である。$K(y_{n})=K(y_{0})$ から $\abs{y_{n}}^{2}\le\frac{c_{2}}{c_{1}}\abs{y_{0}}^{2}$ で、数値解は有界である。シンプレクティックな $2\times2$ 行列は $\det A=1$ を満たすので（\ref{num:symplectic-two-dimensional}）、$\abs{\operatorname{tr}A}<2$ という条件だけから有界性が従う（$\abs{\operatorname{tr}A}=2$ のときは、$A=\pm I$ なら有界だが、ずらし写像 $\begin{pmatrix}1&1\\0&1\end{pmatrix}$ のように有界でない場合もある）。
+:::
+
+## 変分積分法 {#num:sec-gq-variational}
+
+::: problem ★ 基本：中点の離散ラグランジアン {#num:ex-gi-midpoint-lagrangian}
+$M=I$、$L_{d}(q_{0},q_{1})\defeq\frac{1}{2h}\abs{q_{1}-q_{0}}^{2}-hV\bigl(\frac{q_{0}+q_{1}}{2}\bigr)$ の離散オイラー–ラグランジュ方程式を求めよ。
+:::
+
+::: solution
+$m\defeq\frac{q_{0}+q_{1}}{2}$ とすると、$D_{1}L_{d}=-\frac1h(q_{1}-q_{0})-\frac h2\nabla V(m)$、$D_{2}L_{d}=\frac1h(q_{1}-q_{0})-\frac h2\nabla V(m)$ である。$m_{k+1/2}\defeq\frac{q_{k}+q_{k+1}}{2}$ とおくと、\ref{num:discrete-euler-lagrange} の方程式は $\frac1h(q_{k}-q_{k-1})-\frac h2\nabla V(m_{k-1/2})-\frac1h(q_{k+1}-q_{k})-\frac h2\nabla V(m_{k+1/2})=0$、すなわち
+$$
+q_{k+1}-2q_{k}+q_{k-1}=-\frac{h^{2}}{2}\bigl(\nabla V(m_{k-1/2})+\nabla V(m_{k+1/2})\bigr)
+$$
+である。ポテンシャルの勾配を、隣り合う 2 区間の中点での値の平均で置き換えた中心差分になっている。
+:::
+
+::: problem ★★ 標準：変分積分法の体積保存 {#num:ex-gi-volume}
+\ref{num:variational-integrator-symplectic} の状況で、$\det DF=1$ を、シンプレクティック性を使わずに $D\alpha$ と $D\beta$ の行列式から直接示せ。
+:::
+
+::: solution
+$D\alpha=\begin{pmatrix}I&0\\-S_{11}&-S_{12}\end{pmatrix}$ はブロック下三角なので $\det D\alpha=\det(-S_{12})=(-1)^{d}\det S_{12}$ である。$D\beta=\begin{pmatrix}0&I\\S_{21}&S_{22}\end{pmatrix}$ では、前半の $d$ 列と後半の $d$ 列を入れ替える（隣り合う列の交換を $d^{2}$ 回行う）と $\begin{pmatrix}I&0\\S_{22}&S_{21}\end{pmatrix}$ になるので、$\det D\beta=(-1)^{d^{2}}\det S_{21}=(-1)^{d}\det S_{12}$ である（$S_{21}=S_{12}^{\mathsf T}$、$(-1)^{d^{2}}=(-1)^{d}$）。ゆえに $\det DF=\det D\beta/\det D\alpha=1$ である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{num:ex-gi-negative-steps} は方法の性質を何も使わず、実数のべき乗の符号だけで決まる。\ref{num:ex-gi-invariant-form} はシンプレクティック性のうち $\det A=1$ だけを使い、$A$ がどの方法から来たかによらない。
+
+**変形と一般化.** \ref{num:ex-gi-verlet-stability} の安定性の条件 $h<2$ は、振動数 $\omega$ の調和振動子では $h\omega<2$ となり、多くの振動数を含む系では最大の振動数が刻み幅を制限する。\ref{num:ex-gi-invariant-form} は高い次元では、線形シンプレクティック写像の固有値が単位円上の相異なる点にあるとき、保存される正定値二次形式があるという主張に一般化される。\ref{num:ex-gi-dirk} の方法は、陰的中点則の合成として、吉田の係数（\ref{num:yoshida-composition}）と組み合わせて高次の方法を作るのにも使える。
+
+**高い視点から.** これらの演習は、系列全体の二つの柱を小さな例で確かめるものである。一つは「シンプレクティック性は代数的な条件（$A^{\mathsf T}JA=J$、$m_{ij}=0$、二階微分の対称性）で確かめられる」こと、もう一つは「シンプレクティックな方法の長時間の振る舞いは、正確に保存される量、あるいはほぼ保存される修正ハミルトニアンによって支配される」ことである。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

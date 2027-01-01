@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ハミルトン系とシンプレクティック写像 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/07-geometric-integration/01-hamiltonian-symplectic.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ハミルトン系とシンプレクティック写像 {#num:page-gi-hamiltonian keywords="Hamiltonian system y' = J grad H(y), canonical matrix J, energy conservation, symplectic map D Phi^T J D Phi = J, symplectic linear maps in dimension two are exactly det = 1, the flow of a Hamiltonian system is symplectic (variational equation), a vector field with symplectic flow is Hamiltonian on star-shaped domains (Poincare lemma), autonomous one-step map Phi_h, order of a one-step map via Taylor coefficients in h, symplectic integrator, explicit Euler is not symplectic and multiplies the energy of the harmonic oscillator by 1 + h^2, implicit Euler divides it by 1 + h^2"}
+
+常微分方程式の数値解法の系列（\ref{num:page-one-step}〜\ref{num:page-stiff}）では、有限の時間区間 $[t_{0},T]$ で刻み幅 $h\to0$ としたときの誤差を調べた。惑星の運動や分子動力学のように、ハミルトン系を非常に長い時間にわたって解く問題では、$h$ を固定したまま歩数 $n$ を大きくしたときの振る舞いが重要になる。そこで効いてくるのが、ハミルトン系の流れがもつ幾何学的な性質（シンプレクティック性）を数値解法が受け継ぐかどうかである。このページでは、数値解析に必要な形で、ハミルトン系とシンプレクティック写像の定義を座標で述べ、流れがシンプレクティックであることを変分方程式から直接示す。最後に、刻み幅を固定した数値解法を「一段写像」として捉え直し、陽的オイラー法がシンプレクティックでなく、調和振動子のエネルギーを指数的に増やしてしまうことを確かめる。
+
+## 記法と定義の確認 {#num:sec-gh-notation}
+
+::: notation
+- $\R^{2d}$ の点を $y=(q,p)$（$q,p\in\R^{d}$）と書く。$\abs{\cdot}$ はユークリッド・ノルム、$u^{\mathsf T}v$ は内積である。行列のノルム $\norm{\cdot}$ はユークリッド・ノルムから定まる作用素ノルム（\ref{calc:operator-norm}）とする。
+- $2d$ 次の正方行列
+$$
+J\defeq\begin{pmatrix}0&I\\-I&0\end{pmatrix}
+$$
+を使う（$I$ は $d$ 次の単位行列）。これは \ref{symp:symplectic-group} の $\Omega_{0}$ と同じ行列で、$J^{\mathsf T}=-J=J^{-1}$、$J^{2}=-I$ を満たす。
+- $U\subset\R^{2d}$ は開集合、$H\colon U\to\R$ は $C^{\infty}$ 級とする（多くの主張は $C^{2}$ 級や $C^{3}$ 級で足りる。必要な滑らかさは各 hypcheck に書く）。$\nabla H$ は勾配（列ベクトル）、$\nabla^{2}H$ はヘッセ行列である。$\nabla_{q}H$、$\nabla_{p}H$ は $q$、$p$ についての部分勾配である。
+- 自励系 $y'=f(y)$ の流れ $\varphi_{t}$ とその性質は \ref{ode:flow-def}・\ref{ode:flow-theorem} のとおりとする（そこでは流れを $\Phi_{t}$ と書いているが、この系列では $\Phi$ を数値解法の写像に使うので、流れは $\varphi_{t}$ と書く）。第一積分は \ref{ode:first-integral} のとおりとする。
+- \ref{calc:multivariable-chain-rule}、\ref{calc:taylor-integral}、\ref{calc:poincare-lemma}、\ref{num:one-step-method} を使う。
+- 体系は $\ZFC$。**選択公理**：このページの議論の中では使わない（$\ZF$ で足りる）。扱うのは具体的に与えた行列と関数の微分・積分だけで、流れは最大解から一つに定まる。
+:::
+
+## ハミルトン系 {#num:sec-gh-hamiltonian}
+
+::: definition ハミルトン系 {#num:hamiltonian-system keywords="Hamiltonian system y' = J grad H, q' = grad_p H, p' = - grad_q H; Hamiltonian (energy) H; separable Hamiltonian H = T(p) + U(q); harmonic oscillator, pendulum, Kepler problem" index="ハミルトン系|はみるとんけい, 分離可能なハミルトニアン|ぶんりかのうなはみるとにあん" refname="ハミルトン系"}
+$C^{1}$ 級のベクトル場 $J\nabla H\colon U\to\R^{2d}$ が定める自励系
+$$
+y'=J\nabla H(y),\qquad\text{すなわち}\qquad q'=\nabla_{p}H(q,p),\quad p'=-\nabla_{q}H(q,p)
+$$
+を、**ハミルトニアン** $H$ の**ハミルトン系**という。$H(q,p)=T(p)+V(q)$ の形のハミルトニアンを**分離可能なハミルトニアン**という。
+:::
+
+::: intuition
+ハミルトン系は、一つの関数（エネルギー）$H$ から、その勾配を行列 $J$ で 90 度回して作ったベクトル場に沿って動く系である。位置 $q$ の速さは $H$ を運動量 $p$ で微分したもの、運動量の変化は $H$ を位置で微分したものの符号を変えたものになる。
+:::
+
+::: example 代表的なハミルトン系 {#num:hamiltonian-examples}
+1. **調和振動子**：$d=1$、$H=\frac12(p^{2}+q^{2})$。方程式は $q'=p$、$p'=-q$ で、解は $q(t)=q_{0}\cos t+p_{0}\sin t$、$p(t)=-q_{0}\sin t+p_{0}\cos t$ である（\ref{symp:prob-sm-harmonic-oscillator}）。
+2. **振り子**：$d=1$、$H=\frac12p^{2}-\cos q$。方程式は $q'=p$、$p'=-\sin q$ である。
+3. **ケプラー問題**：$d=2$、$U=\{(q,p):q\neq0\}$、$H=\frac12\abs{p}^{2}-\frac{1}{\abs{q}}$。方程式は $q'=p$、$p'=-q/\abs{q}^{3}$ である（重力定数と質量を $1$ にとった。\ref{phys:page-central-force} の中心力の運動の特別な場合）。
+4. 分離可能な $H=\frac12p^{\mathsf T}M^{-1}p+V(q)$（$M$ は正定値対称行列）では、方程式は $q'=M^{-1}p$、$p'=-\nabla V(q)$、すなわち $Mq''=-\nabla V(q)$ というニュートンの運動方程式になる。
+:::
+
+::: proposition エネルギーの保存 {#num:hamiltonian-energy-conservation keywords="H is a first integral of y' = J grad H since grad H^T J grad H = 0 by skew-symmetry of J" index="エネルギー保存（ハミルトン系）|えねるぎーほぞんはみるとんけい"}
+$H$ は $y'=J\nabla H(y)$ の $U$ 上の第一積分である。とくに、解 $y$ に沿って $H(y(t))$ は一定である。
+:::
+
+::: proof
+$J^{\mathsf T}=-J$ なので、任意の $v\in\R^{2d}$ について $v^{\mathsf T}Jv=(v^{\mathsf T}Jv)^{\mathsf T}=v^{\mathsf T}J^{\mathsf T}v=-v^{\mathsf T}Jv$ となり、$v^{\mathsf T}Jv=0$ である。ゆえに $DH(y)\,J\nabla H(y)=\nabla H(y)^{\mathsf T}J\nabla H(y)=0$ がすべての $y\in U$ で成り立ち、$H$ は第一積分である（\ref{ode:first-integral}）。多様体の言葉での同じ主張は \see{symp:hamiltonian-conservation} にある。
+:::
+
+## シンプレクティック写像 {#num:sec-gh-symplectic-map}
+
+::: definition シンプレクティック写像 {#num:symplectic-map keywords="symplectic map: C^1 map Phi with D Phi(y)^T J D Phi(y) = J for all y; linear case Sp(2d, R); canonical transformation" index="シンプレクティック写像|しんぷれくてぃっくしゃぞう, 正準変換|せいじゅんへんかん" refname="シンプレクティック写像"}
+$V\subset\R^{2d}$ を開集合とする。$C^{1}$ 級の写像 $\Phi\colon V\to\R^{2d}$ が、すべての $y\in V$ で
+$$
+D\Phi(y)^{\mathsf T}\,J\,D\Phi(y)=J
+$$
+を満たすとき、$\Phi$ を**シンプレクティック写像**（**正準変換**）という。線形写像 $y\mapsto Ay$ がシンプレクティックであることは $A\in\mathrm{Sp}(2d,\R)$（\ref{symp:symplectic-group}）と同じである。
+:::
+
+::: intuition
+二つの微小なベクトル $u$、$v$ に対して $u^{\mathsf T}Jv$ は、$(q_{i},p_{i})$ 平面への射影が張る符号つき面積の和である。シンプレクティック写像とは、この面積の和を各点で保つ写像のことである。
+:::
+
+::: lemma 2 次元の場合 {#num:symplectic-two-dimensional keywords="for 2x2 matrices A^T J A = det(A) J; a map of the plane is symplectic iff it preserves area and orientation, det D Phi = 1" index="面積保存写像|めんせきほぞんしゃぞう"}
+$d=1$ のとき、任意の $2\times2$ 実行列 $A$ について $A^{\mathsf T}JA=(\det A)\,J$ である。したがって、平面の開集合上の $C^{1}$ 級写像 $\Phi$ がシンプレクティックであることと、各点で $\det D\Phi=1$（面積と向きを保つこと）は同値である。
+:::
+
+::: proof
+$A=\begin{pmatrix}a&b\\c&e\end{pmatrix}$ とおくと、$JA=\begin{pmatrix}c&e\\-a&-b\end{pmatrix}$ であり、
+$$
+A^{\mathsf T}JA=\begin{pmatrix}a&c\\b&e\end{pmatrix}\begin{pmatrix}c&e\\-a&-b\end{pmatrix}=\begin{pmatrix}0&ae-bc\\bc-ae&0\end{pmatrix}=(\det A)\,J
+$$
+となる。$J\neq0$ なので、$A^{\mathsf T}JA=J$ は $\det A=1$ と同値である。これを $A=D\Phi(y)$ に当てはめればよい。
+:::
+
+::: proposition シンプレクティック写像の基本性質 {#num:symplectic-map-basic keywords="composition of symplectic maps is symplectic; inverse of a symplectic diffeomorphism is symplectic; det D Phi = +-1, hence Lebesgue measure is preserved by injective symplectic maps" index="シンプレクティック写像の合成|しんぷれくてぃっくしゃぞうのごうせい"}
+1. $\Phi\colon V\to\R^{2d}$、$\Psi\colon W\to\R^{2d}$ がシンプレクティックで $\Phi(V)\subset W$ なら、$\Psi\circ\Phi$ もシンプレクティックである。
+2. シンプレクティック写像 $\Phi\colon V\to\Phi(V)$ が $C^{1}$ 級の微分同相（$\Phi(V)$ は開集合）なら、$\Phi^{-1}$ もシンプレクティックである。
+3. シンプレクティック写像の各点のヤコビ行列は可逆で、$\det D\Phi(y)=\pm1$ である。
+:::
+
+::: proof
+1 は連鎖律 $D(\Psi\circ\Phi)(y)=D\Psi(\Phi(y))D\Phi(y)$ から、
+$$
+D(\Psi\circ\Phi)^{\mathsf T}JD(\Psi\circ\Phi)=D\Phi^{\mathsf T}\bigl(D\Psi^{\mathsf T}JD\Psi\bigr)D\Phi=D\Phi^{\mathsf T}JD\Phi=J
+$$
+として従う（$D\Psi$ は $\Phi(y)$ で、$D\Phi$ は $y$ で評価する）。
+
+3 は、$D\Phi^{\mathsf T}JD\Phi=J$ の両辺の行列式をとると $(\det D\Phi)^{2}\det J=\det J$ で、$\det J\neq0$（$J^{2}=-I$ より $J$ は可逆）なので $(\det D\Phi)^{2}=1$ となることから従う。
+
+2 について、$A\defeq D\Phi(x)$（$x=\Phi^{-1}(z)$）とおくと $D\Phi^{-1}(z)=A^{-1}$ である。$A^{\mathsf T}JA=J$ の左から $(A^{-1})^{\mathsf T}$、右から $A^{-1}$ を掛けると $J=(A^{-1})^{\mathsf T}JA^{-1}$ を得る。
+:::
+
+ここでは $\det D\Phi=\pm1$ までしか示さなかったが、実際には $\det D\Phi=1$ である（線形の場合は \ref{symp:symplectic-group} の直後に、外積代数を使って示されている）。この系列ではこの符号を使わない。とくに、単射なシンプレクティック写像は（\ref{meas:change-of-variables} により）ルベーグ測度を保つ。
+
+## ハミルトン流のシンプレクティック性 {#num:sec-gh-flow}
+
+::: theorem ハミルトン流はシンプレクティック {#num:hamiltonian-flow-symplectic keywords="Poincare's theorem: for each t the time-t flow map phi_t of a Hamiltonian system is a symplectic map on its domain W_t; proof via the variational equation Y' = J S(t) Y with S symmetric and d/dt (Y^T J Y) = 0" index="ハミルトン流のシンプレクティック性|はみるとんりゅうのしんぷれくてぃっくせい, ポアンカレの定理（ハミルトン流）|ぽあんかれのていりはみるとんりゅう" refname="ハミルトン流のシンプレクティック性"}
+$H\colon U\to\R$ を $C^{2}$ 級とし、$y'=J\nabla H(y)$ の流れを $\varphi_{t}$ とする。各 $t\in\R$ について、$W_{t}\defeq\{\xi\in U:(t,\xi)\text{ は流れの定義域に属する}\}$（開集合）の上で $\varphi_{t}\colon W_{t}\to\R^{2d}$ はシンプレクティック写像である。
+:::
+
+::: intuition
+ハミルトン系の解を時間 $t$ だけ追う写像は、相空間の微小な面積（$(q_{i},p_{i})$ 平面ごとの面積の和）を保つ。エネルギーが保存されることと並ぶ、ハミルトン系のもう一つの基本的な性質である。
+:::
+
+::: proof
+**Step 1（変分方程式）.** 【主張：$\xi\in W_{t}$ を固定し、$s$ を $0$ と $t$ を結ぶ閉区間で動かすとき、$Y(s)\defeq D\varphi_{s}(\xi)$ は $Y'(s)=JS(s)Y(s)$、$Y(0)=I$ を満たす。ここで $S(s)\defeq\nabla^{2}H(\varphi_{s}(\xi))$ は対称行列である】 $H$ が $C^{2}$ 級なので $F\defeq J\nabla H$ は $C^{1}$ 級で、$DF(y)=J\nabla^{2}H(y)$ である。$\xi\in W_{t}$ なら $t\in I_{\xi}$ で、$I_{\xi}$ は $0$ を含む区間なので、$0$ と $t$ を結ぶ閉区間の各 $s$ について $\xi\in W_{s}$ である。\ref{ode:flow-theorem.4} により $Y(s)=D\varphi_{s}(\xi)$ は $Y'=DF(\varphi_{s}(\xi))Y$、$Y(0)=I$ の解である。ヘッセ行列は \ref{calc:schwarz-theorem} により対称である。
+
+**Step 2（$Y^{\mathsf T}JY$ は一定）.** 【主張：$\frac{d}{ds}\bigl(Y(s)^{\mathsf T}JY(s)\bigr)=0$】 積の微分と Step 1 から
+$$
+\frac{d}{ds}\bigl(Y^{\mathsf T}JY\bigr)=(JSY)^{\mathsf T}JY+Y^{\mathsf T}J(JSY)=Y^{\mathsf T}S^{\mathsf T}J^{\mathsf T}JY+Y^{\mathsf T}J^{2}SY
+$$
+となる。$J^{\mathsf T}J=I$、$J^{2}=-I$、$S^{\mathsf T}=S$ を使うと、右辺は $Y^{\mathsf T}SY-Y^{\mathsf T}SY=0$ である。
+
+**Step 3（結論）.** 【主張：$D\varphi_{t}(\xi)^{\mathsf T}JD\varphi_{t}(\xi)=J$】 Step 2 から $Y(s)^{\mathsf T}JY(s)$ は区間上で一定で、$s=0$ での値は $I^{\mathsf T}JI=J$ である。$s=t$ とおけば主張を得る。$\xi\in W_{t}$ は任意で、$\varphi_{t}$ は $W_{t}$ 上 $C^{1}$ 級（\ref{ode:flow-theorem.1}）なので、$\varphi_{t}$ はシンプレクティック写像である。
+
+::: hypcheck
+- **$H$ が $C^{2}$ 級**：Step 1 で、ベクトル場 $J\nabla H$ が $C^{1}$ 級であること（流れの微分可能性と変分方程式）と、ヘッセ行列の対称性に使った。
+- **ベクトル場がハミルトン系であること**：Step 2 で、$JDF=J^{2}S=-S$ が対称であることに使った。一般のベクトル場 $F$ では $\frac{d}{ds}(Y^{\mathsf T}JY)=Y^{\mathsf T}(DF^{\mathsf T}J+JDF)Y$ で、これは $0$ とは限らない。例えば減衰振動 $q'=p$、$p'=-q-\gamma p$（$\gamma>0$）では、\ref{ode:liouville-formula} より $\det D\varphi_{t}=e^{-\gamma t}\neq1$ で、\ref{num:symplectic-two-dimensional} からシンプレクティックでない。
+- **時刻 $t$ の符号**：使わなかった。$t<0$ でも同じ議論が成り立つ。
+:::
+:::
+
+::: theorem シンプレクティックな流れはハミルトン系 {#num:symplectic-flow-hamiltonian keywords="converse: if f is C^1 on a star-shaped open set U and every flow map phi_t (t near 0) is symplectic, then D f^T J + J D f = 0 and f = J grad H for a C^2 function H on U, by the Poincare lemma; globally on R^{2d}" index="局所的にハミルトンなベクトル場|きょくしょてきにはみるとんなべくとるば" refname="シンプレクティックな流れはハミルトン系"}
+$U\subset\R^{2d}$ をある点に関して星形の開集合、$f\colon U\to\R^{2d}$ を $C^{1}$ 級のベクトル場とし、その流れを $\varphi_{t}$ とする。ある $\varepsilon>0$ について、$\abs{t}<\varepsilon$ のとき $\varphi_{t}$ が $W_{t}$ 上でシンプレクティックならば、$C^{2}$ 級の関数 $H\colon U\to\R$ で $f=J\nabla H$ となるものが存在する。とくに $U=\R^{2d}$ なら $H$ は $\R^{2d}$ 全体で定まる。
+:::
+
+::: intuition
+流れが面積の和を保つベクトル場は、星形の領域の上では必ずあるエネルギー関数のハミルトン系になっている。シンプレクティック性とハミルトン系であることは、（星形の領域では）同じことである。
+:::
+
+::: proof
+**Step 1（無限小の条件）.** 【主張：すべての $\xi\in U$ で $Df(\xi)^{\mathsf T}J+JDf(\xi)=0$】 $\xi\in U$ を固定する。流れの定義域は $\{0\}\times U$ を含む開集合なので、ある $\delta\in(0,\varepsilon)$ について $\abs{t}<\delta$ なら $\xi\in W_{t}$ である。$Y(t)\defeq D\varphi_{t}(\xi)$ は $Y'=Df(\varphi_{t}(\xi))Y$、$Y(0)=I$ を満たす（\ref{ode:flow-theorem.4}）。仮定より $Y(t)^{\mathsf T}JY(t)=J$ がすべての $\abs{t}<\delta$ で成り立つので、$t=0$ で微分して $Y'(0)^{\mathsf T}J+JY'(0)=0$、すなわち $Df(\xi)^{\mathsf T}J+JDf(\xi)=0$ を得る。
+
+**Step 2（勾配であること）.** 【主張：$g\defeq-Jf$ のヤコビ行列 $Dg$ は各点で対称である】 $Dg=-JDf$ で、その転置は $-Df^{\mathsf T}J^{\mathsf T}=Df^{\mathsf T}J$ である。Step 1 より $Df^{\mathsf T}J=-JDf=Dg$ なので、$Dg^{\mathsf T}=Dg$ である。
+
+**Step 3（ポアンカレの補題）.** 【主張：$\nabla H=g$ となる $C^{2}$ 級の $H$ が $U$ 上に存在する】 平行移動して、$U$ は原点に関して星形であるとしてよい。$C^{1}$ 級の 1 形式 $\omega\defeq\sum_{i}g_{i}\,dy_{i}$ の外微分は $d\omega=\sum_{j<i}(\partial_{j}g_{i}-\partial_{i}g_{j})\,dy_{j}\wedge dy_{i}$ で、Step 2 より $0$ である。\ref{calc:poincare-lemma} より、ある $C^{1}$ 級の関数（0 形式）$H$ で $dH=\omega$、すなわち $\nabla H=g$ となるものがある。$g$ が $C^{1}$ 級なので $H$ は $C^{2}$ 級である。最後に、$g=-Jf$ の両辺に左から $J$ を掛けると $Jg=-J^{2}f=f$ となるので、$f=J\nabla H$ である。
+
+::: hypcheck
+- **$U$ が星形**：Step 3 でポアンカレの補題に使った。星形でない領域では偽になりうる。例えば $U=\R^{2}\setminus\{0\}$ 上の $f(q,p)\defeq\frac{1}{q^{2}+p^{2}}(q,p)$ では、$-Jf=\frac{1}{q^{2}+p^{2}}(-p,q)$ のヤコビ行列が対称（角度の 1 形式 $\frac{q\,dp-p\,dq}{q^{2}+p^{2}}$ が閉）である。\ref{num:hamiltonian-flow-symplectic} の証明は $JDf$ が対称であることしか使わないので、この流れはシンプレクティックである。しかし単位円を反時計回りに一周する線積分は $2\pi\neq0$ なので、$\nabla H=-Jf$ となる $H$ は $U$ 全体では存在しない。
+- **流れのシンプレクティック性は $t=0$ の近くだけで使った**：Step 1 では $t=0$ での微分しか使わない。逆に Step 1 の条件があれば、\ref{num:hamiltonian-flow-symplectic} によりすべての $t$ でシンプレクティックになる。
+:::
+:::
+
+## 刻み幅を固定した数値解法 {#num:sec-gh-numerical}
+
+以下、自励系 $y'=f(y)$（$f\colon U\to\R^{D}$ は $C^{\infty}$ 級、$U\subset\R^{D}$ は開集合）を考える。ハミルトン系では $D=2d$、$f=J\nabla H$ である。
+
+::: definition 一段写像と次数 {#num:one-step-map keywords="one-step map Phi: D -> R^D, smooth on an open set D containing {0} x U, Phi_0 = id, y_{n+1} = Phi_h(y_n); increment (Phi_h(y) - y)/h; order p: |Phi_h(y) - phi_h(y)| <= C |h|^{p+1} uniformly on compact sets; symplectic method: Phi_h symplectic for every Hamiltonian system" index="一段写像|いちだんしゃぞう, シンプレクティックな数値解法|しんぷれくてぃっくなすうちかいほう, シンプレクティック積分法|しんぷれくてぃっくせきぶんほう" refname="一段写像と次数"}
+$\R\times U$ の開集合 $\mathcal D$ で $\{0\}\times U$ を含むものの上の $C^{\infty}$ 級写像 $(h,y)\mapsto\Phi_{h}(y)\in\R^{D}$ で、$\Phi_{0}(y)=y$ を満たすものを**一段写像**といい、近似値を $y_{n+1}\defeq\Phi_{h}(y_{n})$ で作る。
+1. 任意のコンパクト集合 $K\subset U$ について、ある $h_{0}>0$ と $C$ があって、$y\in K$、$\abs{h}\le h_{0}$ なら $(h,y)\in\mathcal D$、$\varphi_{h}(y)$ が定義され、$\abs{\Phi_{h}(y)-\varphi_{h}(y)}\le C\abs{h}^{p+1}$ となるとき、一段写像は**次数 $p$** をもつという。
+2. ハミルトン系に適用する方法（ハミルトニアン $H$ ごとに一段写像 $\Phi_{h}$ が定まるもの）が、すべての $H$ と、$(h,\cdot)$ が定義されるすべての $h$ について $\Phi_{h}$ をシンプレクティック写像にするとき、その方法を**シンプレクティックな方法**（**シンプレクティック積分法**）という。
+:::
+
+::: intuition
+刻み幅 $h$ を固定すると、数値解法は相空間から相空間への一つの写像 $\Phi_{h}$ を繰り返し当てることになる。次数は、この写像が真の流れ $\varphi_{h}$ とどれだけ近いかを表し、シンプレクティックな方法とは、この写像自身が真の流れと同じく面積の和を保つ方法である。
+:::
+
+一段写像は、増分関数を $\Phi(t,y,h)\defeq\frac{\Phi_{h}(y)-y}{h}$（$h=0$ では $\partial_{h}\Phi_{h}(y)\vert_{h=0}$）とした \ref{num:one-step-method} の一段法である。真の解 $y(t)=\varphi_{t-t_{0}}(y_{0})$ に沿った局所打ち切り誤差は
+$$
+\tau_{n+1}(h)=\frac{\varphi_{h}(y(t_{n}))-\Phi_{h}(y(t_{n}))}{h}
+$$
+となる。解の軌道 $\{y(t)\}$ はコンパクトなので、次数 $p$ の一段写像は次数 $p$ で整合的であり、増分関数が \ref{num:one-step-convergence} のリプシッツ条件を満たせば、有限時間 $[t_{0},T]$ での大域誤差は $O(h^{p})$ になる。
+
+::: lemma 次数のテイラー係数による判定 {#num:one-step-order-taylor keywords="if E(h, y) is C^{p+1} and d^k E/dh^k (0, y) = 0 for k <= p, then |E(h, y)| <= C |h|^{p+1} on compact sets; Taylor coefficients of the exact flow: d/dh phi_h = f, d^2/dh^2 = f'f, d^3/dh^3 = f''(f, f) + f'f'f at h = 0" index="次数条件（一段写像）|じすうじょうけんいちだんしゃぞう"}
+1. $K\subset U$ をコンパクト集合、$h_{0}>0$ とし、$E$ が $[-h_{0},h_{0}]\times K$ を含む開集合の上で $C^{p+1}$ 級で、すべての $y\in K$ と $0\le k\le p$ について $\partial_{h}^{k}E(0,y)=0$ とする。このとき、$C\defeq\frac{1}{p!}\sup_{\abs{s}\le h_{0},\,y\in K}\abs{\partial_{h}^{p+1}E(s,y)}<\infty$ について、$\abs{h}\le h_{0}$、$y\in K$ なら $\abs{E(h,y)}\le C\abs{h}^{p+1}$ である。
+2. 真の流れについて、$y\in U$ で
+$$
+\partial_{h}\varphi_{h}(y)\big\vert_{h=0}=f(y),\qquad\partial_{h}^{2}\varphi_{h}(y)\big\vert_{h=0}=f'(y)f(y)
+$$
+であり、$\partial_{h}^{3}\varphi_{h}(y)\vert_{h=0}=f''(y)(f(y),f(y))+f'(y)f'(y)f(y)$ である。ここで $f'$ はヤコビ行列、$f''(y)(u,v)$ は 2 階微分の双線形写像である。
+3. したがって、一段写像 $\Phi_{h}$ について $\partial_{h}^{k}\Phi_{h}(y)\vert_{h=0}=\partial_{h}^{k}\varphi_{h}(y)\vert_{h=0}$ がすべての $y\in U$ と $1\le k\le p$ で成り立てば、$\Phi_{h}$ は次数 $p$ をもつ。
+:::
+
+::: proof
+1：$y\in K$ を固定し、$E$ の各成分に $h$ についての積分形の剰余項をもつテイラーの定理（\ref{calc:taylor-integral}）を $n=p$ で使う。$0\le k\le p$ の項は仮定から $0$ なので、
+$$
+E(h,y)=\frac{1}{p!}\int_{0}^{h}\partial_{h}^{p+1}E(s,y)(h-s)^{p}\,ds
+$$
+となる（ベクトル値の積分は成分ごと）。$\abs{\int_{0}^{h}v(s)\,ds}\le\abs{\int_{0}^{h}\abs{v(s)}\,ds}$ を使うと、$\abs{E(h,y)}\le\frac{1}{p!}\cdot\sup\abs{\partial_{h}^{p+1}E}\cdot\frac{\abs{h}^{p+1}}{p+1}\le C\abs{h}^{p+1}$ を得る。上限は、コンパクト集合 $[-h_{0},h_{0}]\times K$ 上の連続関数の最大値なので有限である。
+
+2：$\partial_{h}\varphi_{h}(y)=f(\varphi_{h}(y))$ を $h$ で微分すると、連鎖律より $\partial_{h}^{2}\varphi_{h}(y)=f'(\varphi_{h}(y))f(\varphi_{h}(y))$ となる。もう一度微分すると、$f'(\varphi_{h})$ の微分が $f''(\varphi_{h})(f(\varphi_{h}),\cdot)$ を、$f(\varphi_{h})$ の微分が $f'(\varphi_{h})f(\varphi_{h})$ を与えるので、
+$$
+\partial_{h}^{3}\varphi_{h}(y)=f''(\varphi_{h})\bigl(f(\varphi_{h}),f(\varphi_{h})\bigr)+f'(\varphi_{h})f'(\varphi_{h})f(\varphi_{h})
+$$
+である。$h=0$ とおき $\varphi_{0}(y)=y$ を使えばよい。
+
+3：流れは $C^{\infty}$ 級（\ref{ode:flow-theorem.1}）で、その定義域は $\{0\}\times U$ を含む開集合なので、コンパクト集合 $K$ に対して、ある $h_{0}>0$ について $[-h_{0},h_{0}]\times K$ は流れの定義域と $\mathcal D$ の両方に含まれる（コンパクト集合と開集合の補集合の距離が正であることによる）。$E(h,y)\defeq\Phi_{h}(y)-\varphi_{h}(y)$ に 1 を使う。$k=0$ では $E(0,y)=y-y=0$ である。
+:::
+
+## 陽的オイラー法と調和振動子 {#num:sec-gh-euler}
+
+::: proposition 陽的オイラー法はシンプレクティックでない {#num:explicit-euler-not-symplectic keywords="explicit Euler for the harmonic oscillator: Phi_h = I + h J, Phi_h^T J Phi_h = (1 + h^2) J, H(y_{n+1}) = (1 + h^2) H(y_n), energy grows like e^{h t_n}; implicit Euler: H(y_{n+1}) = H(y_n)/(1 + h^2), energy decays" index="陽的オイラー法のエネルギー増大|ようてきおいらーほうのえねるぎーぞうだい" refname="陽的オイラー法はシンプレクティックでない"}
+調和振動子 $H=\frac12(q^{2}+p^{2})$（$d=1$）を考える。
+1. 陽的オイラー法の一段写像は $\Phi_{h}(y)=(I+hJ)y$ で、$\Phi_{h}^{\mathsf T}J\Phi_{h}=(1+h^{2})J$ である。とくに $h\neq0$ ならシンプレクティックでない。
+2. 陽的オイラー法の近似値は $H(y_{n})=(1+h^{2})^{n}H(y_{0})$ を満たす。とくに $h\neq0$、$H(y_{0})>0$ なら $H(y_{n})\ge(1+nh^{2})H(y_{0})\to\infty$（$n\to\infty$）である。
+3. 陰的オイラー法 $y_{n+1}=y_{n}+hJy_{n+1}$ の近似値は $H(y_{n})=(1+h^{2})^{-n}H(y_{0})$ を満たし、$h\neq0$ なら $H(y_{n})\to0$ である。
+:::
+
+::: intuition
+陽的オイラー法で調和振動子を解くと、1 歩ごとにエネルギーがちょうど $1+h^{2}$ 倍になり、解は外向きの渦巻きになる。陰的オイラー法では逆に $1+h^{2}$ で割られ、内向きの渦巻きになる。どちらも、刻み幅を固定して長く計算すると、真の解の「エネルギー一定の円運動」という性質を失う。
+:::
+
+::: proof
+調和振動子では $\nabla H(y)=y$ なので $f(y)=Jy$ である。
+
+1：陽的オイラー法は $\Phi_{h}(y)=y+hJy=(I+hJ)y$ である。$J^{\mathsf T}=-J$、$J^{\mathsf T}J=I$、$J^{2}=-I$ を使うと
+$$
+(I+hJ)^{\mathsf T}J(I+hJ)=(I-hJ)J(I+hJ)=(J+hI)(I+hJ)=J+hJ^{2}+hI+h^{2}J=(1+h^{2})J
+$$
+となる。
+
+2：$\abs{(I+hJ)y}^{2}=y^{\mathsf T}(I-hJ)(I+hJ)y=y^{\mathsf T}(I-h^{2}J^{2})y=(1+h^{2})\abs{y}^{2}$ である（$-hJ+hJ=0$ を使った）。$H(y)=\frac12\abs{y}^{2}$ なので $H(y_{n+1})=(1+h^{2})H(y_{n})$ で、帰納法により $H(y_{n})=(1+h^{2})^{n}H(y_{0})$ となる。ベルヌーイの不等式 $(1+h^{2})^{n}\ge1+nh^{2}$ から後半が従う。
+
+3：$(I-hJ)y_{n+1}=y_{n}$ で、2 と同じ計算から $\abs{(I-hJ)z}^{2}=(1+h^{2})\abs{z}^{2}$ なので、$I-hJ$ は可逆で $\abs{y_{n}}^{2}=(1+h^{2})\abs{y_{n+1}}^{2}$ である。帰納法で主張を得る。
+:::
+
+$t_{n}=nh$ を固定して $h\to0$ とすれば $(1+h^{2})^{t_{n}/h}\to1$ なので、有限の時間区間での収束（\ref{num:one-step-convergence}）とは矛盾しない。問題は $h$ を固定して $n\to\infty$ としたときで、$(1+h^{2})^{n}=\exp(n\log(1+h^{2}))$ はおよそ $e^{ht_{n}}$ のように増える。次のページでは、同じく 1 次の精度しかもたないのに、エネルギーを有界に保つ方法（シンプレクティック・オイラー法）を扱う。
+
+## 問題 {#num:sec-gh-problems}
+
+::: problem {#num:prob-gh-implicit-euler}
+調和振動子 $H=\frac12(q^{2}+p^{2})$ に陰的オイラー法を適用したときの一段写像 $\Phi_{h}=(I-hJ)^{-1}$ について、$\Phi_{h}^{\mathsf T}J\Phi_{h}=(1+h^{2})^{-1}J$ を示せ。
+:::
+
+::: solution
+$A\defeq I-hJ$ とおくと、\ref{num:explicit-euler-not-symplectic} の 1 と同じ計算（$h$ を $-h$ に替える）で $A^{\mathsf T}JA=(1+h^{2})J$ である。$\Phi_{h}=A^{-1}$ なので、両辺に左から $(A^{-1})^{\mathsf T}$、右から $A^{-1}$ を掛けると $J=(1+h^{2})\Phi_{h}^{\mathsf T}J\Phi_{h}$ を得る。ゆえに $\Phi_{h}^{\mathsf T}J\Phi_{h}=(1+h^{2})^{-1}J$ である。
+:::
+
+::: problem {#num:prob-gh-quadratic-flow}
+$S$ を $2d$ 次の実対称行列、$H(y)\defeq\frac12y^{\mathsf T}Sy$ とする。$y'=J\nabla H$ の流れが $\varphi_{t}(y)=e^{tJS}y$ であることを確かめ、$(e^{tJS})^{\mathsf T}Je^{tJS}=J$ を \ref{num:hamiltonian-flow-symplectic} を使わずに、$t$ についての微分で示せ。
+:::
+
+::: solution
+$\nabla H(y)=Sy$ なので方程式は $y'=JSy$ で、定数係数の線形方程式の解は $e^{tJS}y_{0}$ である（\ref{ode:constant-coefficients}）。$P(t)\defeq(e^{tJS})^{\mathsf T}Je^{tJS}$ とおくと、$\frac{d}{dt}e^{tJS}=JSe^{tJS}$ と $(JS)^{\mathsf T}=S^{\mathsf T}J^{\mathsf T}=-SJ$ から
+$$
+P'(t)=(e^{tJS})^{\mathsf T}\bigl((JS)^{\mathsf T}J+J(JS)\bigr)e^{tJS}=(e^{tJS})^{\mathsf T}\bigl(-SJ^{2}+J^{2}S\bigr)e^{tJS}
+$$
+となる。$J^{2}=-I$ より $-SJ^{2}+J^{2}S=S-S=0$ なので $P'=0$ で、$P(0)=J$ から $P(t)=J$ がすべての $t$ で成り立つ。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{num:hamiltonian-flow-symplectic} はハミルトニアンの $C^{2}$ 級性だけを使い、$H$ の有界性や流れの完備性は使わない（各時刻の定義域 $W_{t}$ の上での主張である）。\ref{num:one-step-map} では一段写像を $C^{\infty}$ 級としたが、次数 $p$ の判定（\ref{num:one-step-order-taylor}）には $C^{p+1}$ 級で足りる。シンプレクティック写像の定義はヤコビ行列だけを使うので、写像が単射であることは要らない。
+
+**変形と一般化.** 多様体の言葉では、シンプレクティック写像は $\Phi^{\ast}\omega=\omega$ を満たす写像で、流れのシンプレクティック性はカルタンの公式から $\mathcal L_{X_{H}}\omega=d\,i_{X_{H}}\omega=ddH=0$ として示される（\see{symp:hamiltonian-conservation}）。ここでの変分方程式による証明は、その座標版である。\ref{num:symplectic-flow-hamiltonian} の星形の仮定を外すと、流れがシンプレクティックなベクトル場は局所的にしかハミルトン系にならず、大域的な $H$ の有無はド・ラーム・コホモロジー $H^{1}(U)$ で測られる。
+
+**高い視点から.** エネルギー保存は一つの関数（$H$）を保つ性質であるのに対し、シンプレクティック性は各点で $d(2d-1)$ 個もの式からなる「形」を保つ性質で、相空間のあらゆる方向の微小な面積に効く。数値解法でエネルギーをそのまま保つのは一般には難しい（\see{num:page-gi-variational}）が、シンプレクティック性は後のページで見るように多くの方法が正確に保てる。そして、\see{num:page-gi-backward-error} の議論によって、シンプレクティック性を正確に保つことが、エネルギーを長時間にわたって近似的に保つことにつながる。地図にたとえれば、エネルギー保存は「高度」を記録すること、シンプレクティック性は「面積の縮尺」を狂わせないことで、後者を守っていれば前者も大きくは狂わない。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

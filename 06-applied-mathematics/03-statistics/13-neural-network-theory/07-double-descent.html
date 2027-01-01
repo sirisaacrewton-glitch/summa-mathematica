@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>二重降下・良性の過学習と展望 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/13-neural-network-theory/07-double-descent.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 二重降下・良性の過学習と展望 {#stat:page-double-descent keywords="minimum-norm least squares and interpolation: characterizations via the pseudo-inverse, ridgeless limit and gradient descent from zero; bias-variance decomposition E|beta-hat - beta|^2 = |(I - P) beta|^2 + sigma^2 sum 1/s_i^2; Gaussian design: E P = (E rank X / p) I by rotation invariance; double descent curve sigma^2 gamma/(1-gamma) and r^2 (1 - 1/gamma) + sigma^2/(gamma - 1) (Hastie-Montanari-Rosset-Tibshirani), numerical experiment; benign overfitting (Bartlett-Long-Lugosi-Tsigler 2020), Belkin et al. 2019; outlook: transformers, universal approximation of sequence-to-sequence functions, large language models and mathematics (AlphaProof, IMO 2025)"}
+
+\ref{stat:page-overparameterization} で見たように、過剰パラメータ化したネットワークを勾配法で学習すると、訓練データを完全に再現する（**補間する**）解に収束し、その解は線形化したモデルの最小ノルム補間に近い。古典的な統計学では、訓練データに完全に当てはまる推定量は過学習しており、予測は悪いと考える。ところが実際には、モデルを大きくすると、テスト誤差が補間の閾値の付近で最大になった後、再び下がる**二重降下**が観察される（\see{stat:sec-krn-deep}）。このページでは、最も簡単な場合として、線形回帰の最小ノルム補間を調べる。偏りと分散への分解を完全に証明し、正規分布の計画行列について、偏りの項を回転不変性から正確に計算する。分散の項の漸近形は既知の結果として述べ、数値実験で二重降下の曲線を確かめる。最後に、トランスフォーマーと大規模言語モデルに関する数学的な結果と、数学そのものへの応用の現状を、日付を付けてまとめる。
+
+## 記法と定義の確認 {#stat:sec-dd-notation}
+
+::: notation
+- 計画行列 $X\in\mathbb{R}^{n\times p}$（第 $i$ 行が $x_{i}^{\top}$）、応答 $y\in\mathbb{R}^{n}$ とする。特異値分解（\ref{lin:svd.3}）を $X=U\Sigma V^{\top}$（$U\in\mathrm{O}(n)$、$V\in\mathrm{O}(p)$、特異値 $s_{1}\ge\dots\ge s_{r}>0$、$r=\operatorname{rank}X$）と書き、$U,V$ の列を $u_{i},v_{i}$ とする。
+- $X^{+}\defeq\sum_{i=1}^{r}s_{i}^{-1}v_{i}u_{i}^{\top}$ を**擬似逆行列**とよび、$P\defeq X^{+}X=\sum_{i\le r}v_{i}v_{i}^{\top}$ は $X$ の行空間への直交射影である。
+- 二乗ノルムの罰則付き最小二乗法の解は \ref{stat:ridge-regression}、カーネル法での最小ノルム補間は \ref{stat:min-norm-interpolation}、標本共分散行列の固有値分布は \ref{prb:marchenko-pastur-law} のとおり。
+- 体系は $\ZFC$。**選択公理**：このページでは使わない。
+:::
+
+## 最小ノルムの最小二乗解 {#stat:sec-dd-min-norm}
+
+::: proposition 最小ノルムの最小二乗解の特徴づけ {#stat:min-norm-least-squares keywords="the minimum-norm least squares solution beta-hat = X^+ y: unique minimizer of |beta| among minimizers of |y - X beta|^2; limit of ridge regression as lambda -> 0; limit of gradient descent from 0 with step 0 < eta < 2/s_1^2; interpolates when rank X = n" index="最小ノルムの最小二乗解|さいしょうのるむのさいしょうにじょうかい, 擬似逆行列|ぎじぎゃくぎょうれつ, リッジなし回帰|りっじなしかいき"}
+$\hat\beta\defeq X^{+}y$ とおく。
+1. $\hat\beta$ は $\abs{y-X\beta}^{2}$ の最小点のうちノルム $\abs\beta$ が最小のものただ一つである。$\operatorname{rank}X=n$（したがって $p\ge n$）なら $X\hat\beta=y$ である。
+2. $\lambda\to+0$ で、リッジ回帰の解 $(X^{\top}X+\lambda I)^{-1}X^{\top}y$ は $\hat\beta$ に収束する。
+3. $0<\eta<2/s_{1}^{2}$ とし、勾配法 $\beta_{k+1}\defeq\beta_{k}-\eta X^{\top}(X\beta_{k}-y)$ を $\beta_{0}=0$ から始めると、$\beta_{k}\to\hat\beta$ である。
+:::
+
+::: proof
+$\beta=V\gamma$、$y=Uz$ と座標を替える（$V,U$ は直交行列なのでノルムを保つ）。$X\beta=U\Sigma\gamma$ なので
+$$
+\abs{y-X\beta}^{2}=\sum_{i\le r}(z_{i}-s_{i}\gamma_{i})^{2}+\sum_{i>r}z_{i}^{2}
+$$
+である（二つ目の和は $i\le n$ にわたる）。
+
+1. 最小点は $\gamma_{i}=z_{i}/s_{i}$（$i\le r$）で $\gamma_{i}$（$i>r$）が任意のものである。そのうち $\abs\gamma^{2}$ が最小なのは $\gamma_{i}=0$（$i>r$）のときだけで、それは $\beta=\sum_{i\le r}(z_{i}/s_{i})v_{i}=X^{+}y$ である（$z_{i}=u_{i}^{\top}y$）。$r=n$ なら残差の二つ目の和は空で、最小値は $0$ である。
+2. $X^{\top}X+\lambda I=V(\Sigma^{\top}\Sigma+\lambda I)V^{\top}$ から、リッジ回帰の解は $\sum_{i\le r}\frac{s_{i}z_{i}}{s_{i}^{2}+\lambda}v_{i}$ で、$\lambda\to0$ で $\sum_{i\le r}(z_{i}/s_{i})v_{i}$ に収束する。
+3. $\gamma$ の座標で勾配法は $\gamma_{k+1,i}=\gamma_{k,i}-\eta s_{i}(s_{i}\gamma_{k,i}-z_{i})$（$i\le r$）、$\gamma_{k+1,i}=\gamma_{k,i}$（$i>r$）である。よって $i>r$ では $\gamma_{k,i}=0$ のままで、$i\le r$ では $\gamma_{k,i}-z_{i}/s_{i}=(1-\eta s_{i}^{2})^{k}(0-z_{i}/s_{i})$ となる。$0<\eta s_{i}^{2}\le\eta s_{1}^{2}<2$ から $\abs{1-\eta s_{i}^{2}}<1$ なので $\gamma_{k,i}\to z_{i}/s_{i}$ である。
+:::
+
+::: intuition
+方程式の解が無数にあるとき、ノルムが最小の解を選ぶのが擬似逆行列である。リッジ回帰の罰則を $0$ に近づけても、勾配法を $0$ から始めても、同じ解に行き着く。勾配法は、データが張る方向（行空間）の外には一歩も動かないからである。
+:::
+
+## 偏りと分散 {#stat:sec-dd-risk}
+
+::: theorem 最小ノルム補間の偏りと分散 {#stat:min-norm-risk-decomposition keywords="for y = X beta + xi with E xi = 0, Cov xi = sigma^2 I and fixed X, the minimum-norm estimator satisfies E|beta-hat - beta|^2 = |(I - P) beta|^2 + sigma^2 sum_{i<=r} 1/s_i^2; this is the excess risk for an isotropic test point" index="最小ノルム補間の偏りと分散|さいしょうのるむほかんのかたよりとぶんさん" refname="最小ノルム補間の偏りと分散"}
+$X$ を固定し、$y=X\beta+\xi$（$E[\xi]=0$、$E[\xi\xi^{\top}]=\sigma^{2}I_{n}$）とする。$\hat\beta=X^{+}y$ について
+$$
+E\abs{\hat\beta-\beta}^{2}=\abs{(I-P)\beta}^{2}+\sigma^{2}\sum_{i=1}^{r}\frac1{s_{i}^{2}}
+$$
+が成り立つ。とくに、新しい入力 $x$ が $E[xx^{\top}]=I_{p}$ をみたし $\xi$ と独立なら、予測の超過リスク $E[(\langle x,\hat\beta\rangle-\langle x,\beta\rangle)^{2}]$ はこれに等しい。
+:::
+
+::: intuition
+誤差は二つに分かれる。データが張らない方向の真のパラメータの成分は推定できず、そのまま偏りになる。データが張る方向では雑音が特異値の逆数倍に増幅され、小さい特異値があると分散が爆発する。
+:::
+
+::: proof
+**Step 1（分解）.** 【主張：$\hat\beta-\beta=-(I-P)\beta+X^{+}\xi$】$\hat\beta=X^{+}X\beta+X^{+}\xi=P\beta+X^{+}\xi$ から従う。
+
+**Step 2（交差項と分散）.** 【主張：$E\langle(I-P)\beta,X^{+}\xi\rangle=0$、$E\abs{X^{+}\xi}^{2}=\sigma^{2}\sum_{i\le r}s_{i}^{-2}$】一つ目は $E[\xi]=0$ と線形性から従う。二つ目は $E\abs{X^{+}\xi}^{2}=E\operatorname{tr}(X^{+}\xi\xi^{\top}X^{+\top})=\sigma^{2}\operatorname{tr}(X^{+}X^{+\top})$ で、$X^{+}X^{+\top}=\sum_{i\le r}s_{i}^{-2}v_{i}v_{i}^{\top}$ の跡は $\sum_{i\le r}s_{i}^{-2}$ である。
+
+Step 1, 2 から主張が従う。最後の主張は、$x$ と $\hat\beta$ の独立性から $E[(\langle x,\hat\beta-\beta\rangle)^{2}\mid\hat\beta]=(\hat\beta-\beta)^{\top}E[xx^{\top}](\hat\beta-\beta)=\abs{\hat\beta-\beta}^{2}$ となることによる。
+
+::: hypcheck
+- **雑音が無相関で分散が等しいこと**：Step 2 で $E[\xi\xi^{\top}]=\sigma^{2}I$ を使った。一般の共分散 $\Sigma_{\xi}$ なら分散の項は $\operatorname{tr}(X^{+}\Sigma_{\xi}X^{+\top})$ になる。
+- **テスト入力の等方性**：最後の主張で使った。$E[xx^{\top}]=\Sigma$ なら超過リスクは $(\hat\beta-\beta)^{\top}\Sigma(\hat\beta-\beta)$ で、良性の過学習の議論ではこの非等方性が本質的になる。
+:::
+:::
+
+::: proposition 正規分布の計画行列での偏り {#stat:gaussian-design-bias keywords="if X has i.i.d. N(0,1) entries, the projection P onto its row space satisfies E P = (E rank X / p) I by rotation invariance, hence E|(I - P) beta|^2 = |beta|^2 (1 - E rank X / p)" index="正規分布の計画行列での偏り|せいきぶんぷのけいかくぎょうれつでのかたより"}
+$X$ の成分が独立に標準正規分布に従うとし、$\beta\in\mathbb{R}^{p}$ を固定する。このとき $E[P]=\frac{E[\operatorname{rank}X]}pI_{p}$ であり、
+$$
+E\abs{(I-P)\beta}^{2}=\abs\beta^{2}\Bigl(1-\frac{E[\operatorname{rank}X]}p\Bigr)
+$$
+が成り立つ。
+:::
+
+::: proof
+**Step 1（回転不変性）.** 【主張：すべての直交行列 $O\in\mathrm{O}(p)$ で $O^{\top}E[P]O=E[P]$】$X$ の各行は $p$ 次元標準正規分布に従い、その分布は直交変換で不変なので、$XO$ と $X$ は同じ分布に従う。$XO$ の行空間は $O^{\top}$（$X$ の行空間）なので、$P(XO)=O^{\top}P(X)O$ である。$P(X)$ は $X$ の可測関数（$\lambda\to+0$ での $X^{\top}(XX^{\top}+\lambda I)^{-1}X$ の極限。\ref{stat:min-norm-least-squares.2} と同じ計算）で、成分は $[-1,1]$ に入るので期待値が定まる。期待値をとれば主張を得る。
+
+**Step 2（スカラー行列）.** 【主張：$E[P]=cI$、$c=E[\operatorname{rank}X]/p$】$M\defeq E[P]$ とおき、単位ベクトル $e$ について鏡映 $O=I-2ee^{\top}$ を Step 1 に使うと $OMO=M$、すなわち $MO=OM$ である。$OMe=MOe=-Me$ なので $Me$ は $O$ の固有値 $-1$ の固有空間 $\mathbb{R}e$ に属し、$Me=c_{e}e$ と書ける。すべての $e$ が固有ベクトルなので、$c_{e}$ は $e$ によらない（二つの独立な固有ベクトルの和も固有ベクトルであることから）。よって $M=cI$ で、$pc=\operatorname{tr}M=E[\operatorname{tr}P]=E[\operatorname{rank}X]$ である。
+
+**Step 3.** $I-P$ は直交射影なので $\abs{(I-P)\beta}^{2}=\beta^{\top}(I-P)\beta$ で、期待値は $\beta^{\top}(I-M)\beta=\abs\beta^{2}(1-c)$ である。
+
+::: hypcheck
+- **行の分布の回転不変性**：Step 1 で使った。共分散が等方的でない正規分布では $E[P]$ はスカラー行列にならない。
+- **成分の独立性**：行の分布が $p$ 次元標準正規分布であることに使った。
+:::
+:::
+
+$X$ の階数は確率 $1$ で $\min(n,p)$ であることが知られている（ここでは証明しない。上の命題は $E[\operatorname{rank}X]$ のまま述べたので、この事実には依存しない）。これを認めると、$p>n$ のとき偏りは $\abs\beta^{2}(1-n/p)$ で、$p$ が大きいほど大きくなる。$p\le n$ なら偏りは $0$ である。
+
+::: fact 最小ノルム補間の漸近リスク {#stat:ridgeless-asymptotics keywords="Hastie-Montanari-Rosset-Tibshirani (Ann. Statist. 2022): for isotropic Gaussian features, |beta| = r, noise variance sigma^2 and p/n -> gamma, the risk of minimum-norm least squares converges to sigma^2 gamma / (1 - gamma) for gamma < 1 and to r^2 (1 - 1/gamma) + sigma^2 / (gamma - 1) for gamma > 1 (double descent); finite sample formulas via the inverse Wishart mean" index="最小ノルム補間の漸近リスク|さいしょうのるむほかんのぜんきんりすく, 二重降下|にじゅうこうか" refname="最小ノルム補間の漸近リスク"}
+$X$ の成分が独立に標準正規分布に従い、$\abs\beta=r$、$p/n\to\gamma\in(0,\infty)\setminus\{1\}$ とする。\ref{stat:min-norm-risk-decomposition} の量 $E\abs{\hat\beta-\beta}^{2}$ は
+$$
+\frac{\sigma^{2}\gamma}{1-\gamma}\quad(\gamma<1),\qquad r^{2}\Bigl(1-\frac1\gamma\Bigr)+\frac{\sigma^{2}}{\gamma-1}\quad(\gamma>1)
+$$
+に収束する。分散の項の収束は、$\sum_{i}s_{i}^{-2}=\operatorname{tr}((X^{\top}X)^{+})$ の振る舞いを、\ref{prb:marchenko-pastur-law} と最小特異値の評価から求めるものである。有限の $n,p$ でも、逆ウィシャート分布の平均の公式から $p<n-1$ なら $E\sum_{i}s_{i}^{-2}=p/(n-p-1)$、$p>n+1$ なら $n/(p-n-1)$ となる。T. Hastie, A. Montanari, S. Rosset and R. J. Tibshirani, "Surprises in high-dimensional ridgeless least squares interpolation", *Annals of Statistics* 50 (2022), no. 2, 949–986（書誌と要旨を確認した。2026-12-31。定理の形は二次資料と下の数値実験で確かめたもので、論文の該当箇所は読んでいない）。ここでは証明しない。
+:::
+
+::: intuition
+次元と標本数の比 $\gamma$ が $1$ に近づくとリスクは発散し、$\gamma>1$ では再び下がって、$\gamma\to\infty$ で $\abs\beta^{2}$ に近づく。分散の項の発散は、小さい特異値が $0$ に近づくことから生じる。
+:::
+
+::: example 二重降下の数値実験
+$n=100$、$\sigma=1$、$r=1$ とし、$p$ を変えて、$X$ と $\beta$（半径 $1$ の球面上の一様分布）と雑音を $200$ 回ずつ生成し、$\abs{\hat\beta-\beta}^{2}$ の平均を Python（numpy の擬似逆行列、乱数の種 $0$）で計算した（2026-12-31 実行）。\ref{stat:ridgeless-asymptotics} の有限標本の式（偏りは \ref{stat:gaussian-design-bias}）と漸近形（$\gamma=p/n$）と比べると次のとおりである。
+
+| $p$ | 実験の平均 | 有限標本の式 | 漸近形 |
+|---|---|---|---|
+| 10 | 0.105 | 0.112 | 0.111 |
+| 50 | 1.025 | 1.020 | 1.000 |
+| 90 | 9.90 | 10.00 | 9.00 |
+| 95 | 22.27 | 23.75 | 19.00 |
+| 105 | 23.34 | 25.05 | 20.05 |
+| 110 | 11.05 | 11.20 | 10.09 |
+| 150 | 2.345 | 2.374 | 2.333 |
+| 300 | 1.173 | 1.169 | 1.167 |
+| 1000 | 1.011 | 1.011 | 1.011 |
+
+リスクは $p$ とともに増えて補間の閾値 $p=n$ の付近で爆発し、$p>n$ では再び下がって $r^{2}=1$（すべてを $0$ と予測したときのリスク）に近づく。これが二重降下の曲線である。閾値の近くでは最小特異値の逆数の二乗の分布の裾が重く、$200$ 回の平均は大きくばらつく。この等方的な例では、補間する領域のリスクは $r^{2}$ を下回らず、過剰パラメータ化の利点は現れない。利点が現れるには、特徴の共分散が非等方的であることが要る（次の節）。
+:::
+
+## 良性の過学習 {#stat:sec-dd-benign}
+
+P. L. Bartlett, P. M. Long, G. Lugosi and A. Tsigler, "Benign overfitting in linear regression", *Proceedings of the National Academy of Sciences* 117 (2020), no. 48, 30063–30070 は、特徴 $x$ の共分散 $\Sigma$ が一般の場合に、雑音のある線形回帰の最小ノルム補間の超過リスク $(\hat\beta-\beta)^{\top}\Sigma(\hat\beta-\beta)$ が $0$ に近づくための条件を、有限標本の上界と下界で特徴づけた。要旨によれば、条件は二つの「有効階数」で述べられ、小さいほうの有効階数が $\Sigma$ の固有値を大きいものと小さいものに分け、超過リスクは小さい固有値の部分の（もう一方の）有効階数が $n$ に比べて大きいときにだけ小さくなる。言い換えると、雑音を吸収する多数の小さな方向が必要で、小さい固有値はゆっくり減らなければならない（書誌と要旨を確認した。2026-12-31。有効階数の正確な定義と定理の定数は原論文で確かめていない）。
+
+直感的な説明は \ref{stat:min-norm-risk-decomposition} の分解から読み取れる。補間解は雑音もすべて当てはめるが、雑音の当てはめが多数の重要でない方向（小さい固有値の方向）に薄く分散されれば、予測への影響は小さい。一方で、重要な方向（大きい固有値の方向）の信号は、少数なのでよく推定される。M. Belkin, D. Hsu, S. Ma and S. Mandal, "Reconciling modern machine-learning practice and the classical bias–variance trade-off", *Proceedings of the National Academy of Sciences* 116 (2019), no. 32, 15849–15854 は、二重降下の曲線をランダム特徴のモデルやニューラルネットワークで示し、この現象に注意を向けた（書誌は \ref{stat:sec-krn-deep} で確認したもの）。
+
+## 展望：トランスフォーマー・大規模言語モデルと数学 {#stat:sec-dd-outlook}
+
+この節は紹介で、数学的な主張は述べない。事実として書くことは出典と確認日を添え、筆者の推測はそうと明記する。
+
+**トランスフォーマー.** A. Vaswani ほか、"Attention is all you need", *Advances in Neural Information Processing Systems* 30 (NIPS 2017)（arXiv:1706.03762）は、再帰も畳み込みも使わず、注意機構（入力の各位置が、他の位置との内積から作った重みで情報を集める仕組み）だけからなるネットワーク（トランスフォーマー）を提案した（書誌と要旨を確認した。2026-12-31）。現在の大規模言語モデルの多くはこの構造に基づく。C. Yun, S. Bhojanapalli, A. S. Rawat, S. J. Reddi and S. Kumar, "Are Transformers universal approximators of sequence-to-sequence functions?", ICLR 2020（arXiv:1912.10077）は、要旨によれば、トランスフォーマーがコンパクトな台をもつ連続で置換同変な系列から系列への関数の普遍近似器であり、位置の符号化を加えれば任意の連続な系列から系列への関数を近似できることを示した（書誌と要旨を確認した）。これは \ref{stat:cybenko} のような普遍近似定理の、系列から系列への関数についての類似である（証明の方法は異なる）。
+
+**数学の問題を解く AI（2026-12-31 確認）.**
+- Google DeepMind のブログ（2024 年 7 月 25 日）によれば、形式的な証明（Lean）を強化学習で探す AlphaProof と、幾何の AlphaGeometry 2 を組み合わせた系統が、2024 年の国際数学オリンピック（IMO）の問題で 42 点中 28 点をとり、銀メダルの水準に達した。AlphaProof の方法は T. Hubert ほか、"Olympiad-level formal mathematical reasoning with reinforcement learning", *Nature* 651 (2026), 607–613（2025 年 11 月 12 日オンライン公開）に発表された（ブログと論文の要旨・書誌情報を確認した）。
+- 2025 年の IMO について、Google DeepMind は 2025 年 7 月 21 日に、Gemini Deep Think の発展版が自然言語で 6 問中 5 問を完答して 35 点をとり、IMO の採点者による金メダル水準の認定を受けたと発表した。OpenAI も 2025 年 7 月 19 日に、実験的なモデルが同じく 35 点に相当する解答を書いたと発表したが、こちらは元メダリストによる採点で、IMO による公式の認定ではないと報じられている（DeepMind のブログと報道を確認した）。
+- 研究の水準の問題については、Quanta Magazine が 2026 年 8 月 3 日に記事 "Why the Legendary Erdős Problems Are Falling to AI" を掲載し、エルデシュの問題が AI の道具の助けで次々に解決済みになっている状況を伝えた（題と日付は検索で確認した。記事の本文は読んでいない。2026-12-31）。検索結果の要約によれば、AI の道具が関わって「解決済み」に移ったエルデシュの問題は 2025 年 10 月以降で約 100 問と 2026 年初めの Scientific American が報じ、その多くは既存の文献を見つけたことによるとされる（二次的な要約による。この数を誰が見積もったか、Quanta の記事が同じ数を伝えているかは確かめていない）。
+
+**理論との距離（筆者の推測）.** このページまでの理論は、主に隠れ層の少ないネットワーク、二乗損失、勾配流、独立同分布のデータを扱った。大規模言語モデルの学習（次の語の予測による自己教師あり学習）、文脈の中の例から学ぶ能力（文脈内学習）、モデルの大きさとデータ量に対する性能の冪的な振る舞い（スケーリング則）は、いずれも観察が先行しており、普遍近似・汎化・最適化の理論で十分に説明されているとは言えない、と筆者は考える。他方、形式的な証明の検証（Lean など）と組み合わせると、AI が出した証明の正しさは人間の信頼に頼らずに確かめられるので、数学は AI の能力を検証可能な形で測れる数少ない分野の一つになっている、というのも筆者の見方である。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{stat:min-norm-risk-decomposition} は $X$ を固定した主張で、計画行列の分布を使わない。正規性は \ref{stat:gaussian-design-bias} の回転不変性にだけ使った。雑音の正規性はどこでも使っていない。
+
+**変形と一般化.** カーネル回帰の最小ノルム補間（\ref{stat:min-norm-interpolation}）や、ランダム特徴のモデル（ランダムな重みを固定した隠れ層一つのネットワークの出力層だけを学習するもの）についても、同様の偏り・分散の解析と二重降下の曲線が得られている。最適な罰則のリッジ回帰のリスクは、最小ノルム補間のリスクより小さい（性能で上回る）ことも示されている（Hastie らの論文の主な結果の一つとして検索結果の要約にある。2026-12-31。論文の該当箇所は読んでいない）。
+
+**高い視点から.** 補間の閾値で分散が爆発するのは、方程式の数と未知数の数がちょうど釣り合い、解が一意に決まるが不安定になるからである。それより先では解が無数にあり、最小ノルムという「最も控えめな解」を選ぶ余地が生まれる。満員電車（未知数と方程式が釣り合う状態）では身動きがとれず小さな揺れが大きな押し合いになるが、車両が十分に広ければ、乗客（雑音）は散らばって互いに影響しない。良性の過学習は、その車両の形（共分散の固有値の並び）についての条件である。
+:::
+
+## 問題 {#stat:sec-dd-problems}
+
+::: problem {#stat:prob-dd-orthogonal}
+$p\le n$ で $X^{\top}X=nI_{p}$ のとき、\ref{stat:min-norm-risk-decomposition} の右辺が $\sigma^{2}p/n$ になることを確かめ、正規分布の計画行列の漸近形 $\sigma^{2}\gamma/(1-\gamma)$ と比べよ。
+:::
+
+::: solution
+$X^{\top}X=nI$ なら $r=p$、$s_{i}^{2}=n$（すべての $i$）、$P=I$ なので、右辺は $0+\sigma^{2}p/n$ である。$\gamma=p/n$ とすると $\sigma^{2}\gamma$ で、正規分布の計画行列の $\sigma^{2}\gamma/(1-\gamma)$ より小さい。正規分布の計画行列では特異値がばらつき、小さい特異値が $\sum s_{i}^{-2}$ を大きくするためである（$\gamma\to1$ で最小特異値は $0$ に近づく）。
+:::
+
+::: problem {#stat:prob-dd-gd-early}
+\ref{stat:min-norm-least-squares.3} の勾配法を $k$ 回で止めた $\beta_{k}$ は、$\gamma$ の座標で $\gamma_{k,i}=(1-(1-\eta s_{i}^{2})^{k})z_{i}/s_{i}$ であることを確かめ、リッジ回帰の $\frac{s_{i}^{2}}{s_{i}^{2}+\lambda}\cdot\frac{z_{i}}{s_{i}}$ と比べて、早期停止が正則化として働くことを説明せよ。
+:::
+
+::: solution
+証明の 3 から $\gamma_{k,i}-z_{i}/s_{i}=-(1-\eta s_{i}^{2})^{k}z_{i}/s_{i}$ なので主張の式を得る。係数 $1-(1-\eta s_{i}^{2})^{k}$ は、$s_{i}$ が大きい方向ではほぼ $1$、$\eta ks_{i}^{2}\ll1$ となる小さい方向ではおよそ $\eta ks_{i}^{2}$ で、リッジ回帰の係数 $s_{i}^{2}/(s_{i}^{2}+\lambda)$ と同じく、小さい特異値の方向を縮める（$\lambda\approx1/(\eta k)$ に対応する）。小さい特異値の方向は分散を増幅する方向なので、早期停止は分散を抑える正則化として働く。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

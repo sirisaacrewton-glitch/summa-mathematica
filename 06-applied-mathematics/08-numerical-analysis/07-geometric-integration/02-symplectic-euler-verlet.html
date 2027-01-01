@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>シンプレクティック・オイラー法とシュテルマー–フェルレ法 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/07-geometric-integration/02-symplectic-euler-verlet.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# シンプレクティック・オイラー法とシュテルマー–フェルレ法 {#num:page-gi-verlet keywords="solvability of implicit one-step equations by contraction and the implicit function theorem, symplectic Euler methods A and B for general Hamiltonians, proof of symplecticity by implicit differentiation, order one, Stormer-Verlet (leapfrog, velocity Verlet) as composition B_{h/2} o A_{h/2}, two-step form q_{n+1} - 2 q_n + q_{n-1} = -h^2 M^{-1} grad V(q_n), second order for separable Hamiltonians, exact quadratic invariants for the harmonic oscillator p^2 + q^2 - h p q and p^2 + (1 - h^2/4) q^2, bounded energy error, numerical experiments for harmonic oscillator, pendulum and Kepler problem with explicit Euler, symplectic Euler, Verlet and RK4"}
+
+前のページ（\ref{num:page-gi-hamiltonian}）で、陽的オイラー法は調和振動子のエネルギーを 1 歩ごとに $1+h^{2}$ 倍にしてしまうことを見た。このページでは、陽的オイラー法の $q$ と $p$ の更新を「半分だけ陰的に」ずらしたシンプレクティック・オイラー法と、それを半歩ずつ組み合わせたシュテルマー–フェルレ法を扱う。どちらも分離可能なハミルトニアンでは陽的に計算でき、シンプレクティックである。シュテルマー–フェルレ法は 2 次の精度をもつ。調和振動子では両者が正確に保つ二次形式を具体的に書き下してエネルギーの誤差が有界であることを示し、振り子とケプラー問題を含む数値実験で、エネルギーの誤差が増え続ける方法との違いを確かめる。
+
+## 記法と定義の確認 {#num:sec-gv-notation}
+
+::: notation
+- ハミルトン系 $y'=J\nabla H(y)$（$y=(q,p)\in U\subset\R^{2d}$、$H\in C^{\infty}(U)$）の約束、写像に対する条件 $D\Phi^{\mathsf T}JD\Phi=J$、一段写像の次数は、それぞれ \ref{num:hamiltonian-system}、\ref{num:symplectic-map}、\ref{num:one-step-map} に従う。真の流れを $\varphi_{h}$ と書く。
+- 2 階の偏微分を $H_{qq}\defeq\nabla_{q}^{2}H$、$H_{pp}\defeq\nabla_{p}^{2}H$、$H_{qp}\defeq\bigl(\frac{\partial^{2}H}{\partial q_{i}\partial p_{j}}\bigr)_{ij}$、$H_{pq}\defeq H_{qp}^{\mathsf T}$ と書く（いずれも $d\times d$ 行列で、$H_{qq}$、$H_{pp}$ は対称）。
+- 接ベクトル $u=(\delta q,\delta p)$、$v=(\delta q',\delta p')$ について $\omega(u,v)\defeq u^{\mathsf T}Jv=\delta q^{\mathsf T}\delta p'-\delta p^{\mathsf T}\delta q'$ とおく。$C^{1}$ 級の $\Phi$ がシンプレクティックであることは、すべての $u,v$ について $\omega(D\Phi\,u,D\Phi\,v)=\omega(u,v)$ が成り立つことと同じである（$\omega(D\Phi u,D\Phi v)=u^{\mathsf T}D\Phi^{\mathsf T}JD\Phi v$ で、行列はすべての $u,v$ での値で決まる）。
+- \ref{top:banach-fixed-point}、\ref{calc:implicit-function-theorem}、\ref{calc:mean-value-inequality}、\ref{num:symplectic-map-basic}、\ref{num:one-step-order-taylor} を使う。
+- **選択公理**：このページの議論の中では使わない（$\ZF$ で足りる）。陰的な方程式の解は縮小写像の反復の極限として一つに定まり、選ぶのは有限個の近傍と定数だけである。
+:::
+
+## 陰的な方程式の可解性 {#num:sec-gv-solvability}
+
+この系列の陰的な方法（シンプレクティック・オイラー法、陰的ルンゲ–クッタ法）は、すべて次の形の方程式を各ステップで解く。
+
+::: lemma 陰的な一段の方程式の可解性 {#num:gi-implicit-step keywords="equation Z = z_0(y) + h G(y, Z): for each compact K there are r, h_0 such that for |h| <= h_0 the map is a 1/2-contraction of the closed ball of radius r around z_0(y); the solution is the limit of fixed-point iterates from z_0(y), satisfies |Z - z_0(y)| <= r/2 and depends smoothly on (h, y) by the implicit function theorem" index="陰的な方法の可解性|いんてきなほうほうのかかいせい" refname="陰的な一段の方程式の可解性"}
+$U\subset\R^{D}$ を開集合、$z_{0}\colon U\to\R^{m}$ を $C^{\infty}$ 級、$\mathcal O\subset\R^{D}\times\R^{m}$ を $\{(y,z_{0}(y)):y\in U\}$ を含む開集合、$G\colon\mathcal O\to\R^{m}$ を $C^{\infty}$ 級とし、方程式
+$$
+Z=z_{0}(y)+h\,G(y,Z)
+$$
+を考える。$T_{h,y}(Z)\defeq z_{0}(y)+hG(y,Z)$ とおく。任意のコンパクト集合 $K\subset U$ について、ある $r>0$、$h_{0}>0$ があって次が成り立つ。
+1. $y\in K$、$\abs{h}\le h_{0}$ なら、$T_{h,y}$ は閉球 $\bar B(z_{0}(y),r)$ をそれ自身に写す縮小写像（縮小率 $\frac12$）で、方程式は $\bar B(z_{0}(y),r)$ の中にただ一つの解 $Z(h,y)$ をもつ。それは $\lim_{k\to\infty}T_{h,y}^{k}(z_{0}(y))$ に等しく、$\abs{Z(h,y)-z_{0}(y)}\le\frac{r}{2}$ を満たす。
+2. $(h,y)\mapsto Z(h,y)$ は $(-h_{0},h_{0})\times\Int K$ の上で $C^{\infty}$ 級である。
+:::
+
+::: proof
+**Step 1（定数の選び方）.** 【主張：$N\defeq\{(y,Z):y\in K,\ \abs{Z-z_{0}(y)}\le r\}$ が $\mathcal O$ に含まれるコンパクト集合になる $r>0$ がある】 $\Gamma\defeq\{(y,z_{0}(y)):y\in K\}$ はコンパクト集合 $K$ の連続写像による像なのでコンパクトで、開集合 $\mathcal O$ に含まれる。$\mathcal O\neq\R^{D+m}$ なら、補集合までの距離は $\Gamma$ 上の正の連続関数なので最小値 $\rho>0$ をもつ（$\mathcal O$ が全体なら $\rho\defeq1$ とする）。$r\defeq\rho/2$ とすると、$(y,Z)\in N$ と $(y,z_{0}(y))\in\Gamma$ の距離は $r<\rho$ なので $N\subset\mathcal O$ である。$N$ は有界で、$(y,Z)\mapsto\abs{Z-z_{0}(y)}$ の連続性と $K$ の閉性から閉集合なので、コンパクトである。$M\defeq\max_{N}\abs{G}$、$L\defeq\max_{N}\norm{D_{Z}G}$ とし、$h_{0}\defeq\min\bigl(\frac{r}{2M+1},\frac{1}{2L+1}\bigr)$ とおく。
+
+**Step 2（縮小写像）.** 【主張：$y\in K$、$\abs{h}\le h_{0}$ なら 1 が成り立つ】 $Z\in\bar B(z_{0}(y),r)$ なら $(y,Z)\in N$ なので $\abs{T_{h,y}(Z)-z_{0}(y)}=\abs{h}\abs{G(y,Z)}\le h_{0}M\le\frac{r}{2}$ であり、$T_{h,y}$ は閉球を（半径 $\frac{r}{2}$ の閉球の中へ）それ自身に写す。閉球は凸なので、$Z\mapsto G(y,Z)$ に \ref{calc:mean-value-inequality} を使うと $\abs{T_{h,y}(Z)-T_{h,y}(Z')}\le\abs{h}L\abs{Z-Z'}\le\frac12\abs{Z-Z'}$ となる。閉球は完備なので、\ref{top:banach-fixed-point} から、ただ一つの不動点が存在し、$z_{0}(y)$ からの反復の極限に等しい。不動点は $T_{h,y}$ の像に属するので $\abs{Z(h,y)-z_{0}(y)}\le\frac{r}{2}$ である。
+
+**Step 3（滑らかさ）.** 【主張：$(h_{\ast},y_{\ast})\in(-h_{0},h_{0})\times\Int K$ の近くで $Z$ は $C^{\infty}$ 級である】 $F(h,y,Z)\defeq Z-z_{0}(y)-hG(y,Z)$ とおくと $D_{Z}F=I-hD_{Z}G$ である。$(y_{\ast},Z_{\ast})\in N$（$Z_{\ast}\defeq Z(h_{\ast},y_{\ast})$）では $\norm{hD_{Z}G}\le\frac12$ なので、$(I-hD_{Z}G)v=0$ なら $\abs{v}\le\frac12\abs{v}$ で $v=0$ となり、$D_{Z}F$ は可逆である。\ref{calc:implicit-function-theorem}（変数 $x=(h,y)$）より、$(h_{\ast},y_{\ast})$ の開近傍 $A$ と $C^{\infty}$ 級の $\phi$ で、$\phi(h_{\ast},y_{\ast})=Z_{\ast}$、$F(h,y,\phi(h,y))=0$ となるものがある。$\abs{Z_{\ast}-z_{0}(y_{\ast})}\le\frac{r}{2}<r$ と連続性から、$A$ を小さくとり直して、$A\subset(-h_{0},h_{0})\times\Int K$ かつ $A$ 上で $\abs{\phi(h,y)-z_{0}(y)}<r$ としてよい。すると $\phi(h,y)$ は閉球の中の解なので、1 の一意性から $\phi(h,y)=Z(h,y)$ である。
+
+::: hypcheck
+- **$K$ のコンパクト性**：Step 1 で $M$、$L$ が有限であることと $r>0$ がとれることに使った。
+- **$G$ の滑らかさ**：Step 2 で $D_{Z}G$ の有界性（縮小性）に、Step 3 で陰関数定理に使った。$G$ が $C^{k}$ 級なら $Z$ も $C^{k}$ 級になる。
+- **$\abs{h}$ が小さいこと**：Step 2 で縮小性に使った。大きな $h$ では解が存在しないことも複数あることもある（例：$Z=1+hZ^{2}$ は $h>\frac14$ で実数解をもたず、$0<h<\frac14$ では二つの実数解をもつ。ここで選ぶのは $z_{0}=1$ に近い方である）。
+:::
+:::
+
+二つのコンパクト集合 $K$、$K'$ について 1 の解はどちらも同じ反復 $T_{h,y}^{k}(z_{0}(y))$ の極限なので、両方の範囲に入る $(h,y)$ では一致する。したがって、$\mathcal D\defeq\bigcup_{K}(-h_{0}(K),h_{0}(K))\times\Int K$（$K$ は $U$ の中の閉球全体を動く）は $\{0\}\times U$ を含む開集合で、その上で $Z(h,y)$ は矛盾なく定まる $C^{\infty}$ 級写像である。以下、陰的な方法の一段写像は、すべてこの解を使って定める。
+
+## シンプレクティック・オイラー法 {#num:sec-gv-symplectic-euler}
+
+::: definition シンプレクティック・オイラー法 {#num:symplectic-euler keywords="symplectic Euler method A: p_{n+1} = p_n - h grad_q H(q_n, p_{n+1}), q_{n+1} = q_n + h grad_p H(q_n, p_{n+1}); method B: q_{n+1} = q_n + h grad_p H(q_{n+1}, p_n), p_{n+1} = p_n - h grad_q H(q_{n+1}, p_n); explicit for separable Hamiltonians" index="シンプレクティック・オイラー法|しんぷれくてぃっくおいらーほう, 半陰的オイラー法|はんいんてきおいらーほう" refname="シンプレクティック・オイラー法"}
+ハミルトン系に対する次の二つの一段法を**シンプレクティック・オイラー法**という。
+- (A) $p_{n+1}=p_{n}-h\nabla_{q}H(q_{n},p_{n+1})$、$q_{n+1}=q_{n}+h\nabla_{p}H(q_{n},p_{n+1})$。
+- (B) $q_{n+1}=q_{n}+h\nabla_{p}H(q_{n+1},p_{n})$、$p_{n+1}=p_{n}-h\nabla_{q}H(q_{n+1},p_{n})$。
+
+(A) の $p_{n+1}$ は \ref{num:gi-implicit-step} で $y=(q,p)$、$z_{0}(y)=p$、$\mathcal O=\{(q,p,P):(q,p)\in U,\ (q,P)\in U\}$、$G(y,P)=-\nabla_{q}H(q,P)$ としたときの解 $P$ で定め、$q_{n+1}$ はそれを代入して陽的に計算する。(B) も $q_{n+1}$ について同様である。こうして得られる一段写像を $\Phi_{h}^{\mathrm A}$、$\Phi_{h}^{\mathrm B}$ と書く。
+:::
+
+::: intuition
+陽的オイラー法は $q$ と $p$ の両方を古い値で更新するが、シンプレクティック・オイラー法は片方を先に新しくし、もう片方の更新にはその新しい値を使う。分離可能なハミルトニアン $H=T(p)+V(q)$ では (A) は $p_{n+1}=p_{n}-h\nabla V(q_{n})$、$q_{n+1}=q_{n}+h\nabla T(p_{n+1})$ となり、陽的オイラー法と同じ手間で計算できる。
+:::
+
+::: theorem シンプレクティック・オイラー法はシンプレクティック {#num:symplectic-euler-symplectic keywords="both symplectic Euler maps Phi_h^A and Phi_h^B are symplectic for every smooth Hamiltonian and every admissible h, proof by implicit differentiation and cancellation of the symmetric terms H_qq, H_pp; both have order one" index="シンプレクティック・オイラー法のシンプレクティック性|しんぷれくてぃっくおいらーほうのしんぷれくてぃっくせい" refname="シンプレクティック・オイラー法のシンプレクティック性"}
+$H\in C^{\infty}(U)$ とする。$\Phi_{h}^{\mathrm A}$ と $\Phi_{h}^{\mathrm B}$ は、定義される $(h,y)$ のすべてについてシンプレクティック写像であり、どちらも次数 $1$ をもつ。
+:::
+
+::: intuition
+片方の変数を先に新しくするという小さな変更だけで、1 歩の写像が真の流れと同じく面積の和を保つようになる。精度は陽的オイラー法と同じ 1 次である。
+:::
+
+::: proof
+(A) を示す。$(Q,P)\defeq\Phi_{h}^{\mathrm A}(q,p)$ とし、$H$ の 2 階の偏微分はすべて $(q,P)$ で評価する。
+
+**Step 1（陰関数の微分）.** 【主張：接ベクトル $u=(\delta q,\delta p)$ の像 $D\Phi_{h}^{\mathrm A}u=(\delta Q,\delta P)$ は、$E\defeq I+hH_{pq}$ について $E^{\mathsf T}\delta P=\delta p-hH_{qq}\delta q$、$\delta Q=E\,\delta q+hH_{pp}\delta P$ を満たす】 \ref{num:gi-implicit-step} より $P$ は $(q,p)$ の $C^{\infty}$ 級関数なので、$P=p-h\nabla_{q}H(q,P)$ を $u$ の方向に微分できて、$\delta P=\delta p-h(H_{qq}\delta q+H_{qp}\delta P)$ となる。$E^{\mathsf T}=I+hH_{qp}$ なので前半を得る。$Q=q+h\nabla_{p}H(q,P)$ を微分すると $\delta Q=\delta q+h(H_{pq}\delta q+H_{pp}\delta P)$ で、後半を得る。
+
+**Step 2（$\omega$ の保存）.** 【主張：$\omega(D\Phi_{h}^{\mathrm A}u,D\Phi_{h}^{\mathrm A}v)=\omega(u,v)$】 $v=(\delta q',\delta p')$ の像を $(\delta Q',\delta P')$ とする。Step 1 と $H_{pp}$、$H_{qq}$ の対称性から
+$$
+\begin{aligned}
+\delta Q^{\mathsf T}\delta P'&=\delta q^{\mathsf T}E^{\mathsf T}\delta P'+h\,\delta P^{\mathsf T}H_{pp}\delta P'=\delta q^{\mathsf T}\delta p'-h\,\delta q^{\mathsf T}H_{qq}\delta q'+h\,\delta P^{\mathsf T}H_{pp}\delta P',\\
+\delta P^{\mathsf T}\delta Q'&=(E^{\mathsf T}\delta P)^{\mathsf T}\delta q'+h\,\delta P^{\mathsf T}H_{pp}\delta P'=\delta p^{\mathsf T}\delta q'-h\,\delta q^{\mathsf T}H_{qq}\delta q'+h\,\delta P^{\mathsf T}H_{pp}\delta P'
+\end{aligned}
+$$
+となる。引き算すると、$H_{qq}$ と $H_{pp}$ の項が消えて $\delta Q^{\mathsf T}\delta P'-\delta P^{\mathsf T}\delta Q'=\delta q^{\mathsf T}\delta p'-\delta p^{\mathsf T}\delta q'$ を得る。記法の確認で述べたとおり、これは $\Phi_{h}^{\mathrm A}$ がシンプレクティックであることを意味する。
+
+**Step 3（(B) の場合）.** 【主張：$\Phi_{h}^{\mathrm B}$ もシンプレクティックである】 $(Q,P)\defeq\Phi_{h}^{\mathrm B}(q,p)$ とし、2 階の偏微分を $(Q,p)$ で評価する。$F\defeq I-hH_{qp}$ とおくと、Step 1 と同様に $F^{\mathsf T}\delta Q=\delta q+hH_{pp}\delta p$、$\delta P=F\delta p-hH_{qq}\delta Q$ を得る。すると
+$$
+\delta Q^{\mathsf T}\delta P'-\delta P^{\mathsf T}\delta Q'=(F^{\mathsf T}\delta Q)^{\mathsf T}\delta p'-\delta p^{\mathsf T}(F^{\mathsf T}\delta Q')=(\delta q+hH_{pp}\delta p)^{\mathsf T}\delta p'-\delta p^{\mathsf T}(\delta q'+hH_{pp}\delta p')
+$$
+となり（$H_{qq}$ の二つの項 $\mp h\,\delta Q^{\mathsf T}H_{qq}\delta Q'$ は打ち消し合う）、$H_{pp}$ の対称性から右辺は $\delta q^{\mathsf T}\delta p'-\delta p^{\mathsf T}\delta q'$ に等しい。
+
+**Step 4（次数 1）.** 【主張：$\partial_{h}\Phi_{h}^{\mathrm A}(y)\vert_{h=0}=\partial_{h}\Phi_{h}^{\mathrm B}(y)\vert_{h=0}=J\nabla H(y)$】 (A) の $P(h)$ について、$h=0$ で $P=p$ で、$P=p-h\nabla_{q}H(q,P)$ を $h$ で微分して $h=0$ とおくと $\partial_{h}P\vert_{0}=-\nabla_{q}H(q,p)$ である。$Q=q+h\nabla_{p}H(q,P)$ から $\partial_{h}Q\vert_{0}=\nabla_{p}H(q,p)$ である。(B) も同様である。\ref{num:one-step-order-taylor.2}・\ref{num:one-step-order-taylor.3}（$p=1$）から次数 $1$ をもつ。
+
+::: hypcheck
+- **$H$ の滑らかさ**：Step 1・3 で陰関数の微分に、Step 2・3 で $H_{qq}$、$H_{pp}$ の対称性（\ref{calc:schwarz-theorem}）に使った。シンプレクティック性には $H\in C^{2}$ で足りる。
+- **片方だけを陰的にすること**：Step 2 で、$\delta Q$ と $\delta P$ がともに $E$ とその転置で表されることが打ち消し合いの鍵になった。両方を古い値で評価する陽的オイラー法ではこの打ち消し合いが起きず、シンプレクティックでない（\ref{num:explicit-euler-not-symplectic}）。
+- **$E$ の可逆性**：使わなかった。$\delta P$ の存在は $P$ の滑らかさ（\ref{num:gi-implicit-step}）から従う。
+:::
+:::
+
+## シュテルマー–フェルレ法 {#num:sec-gv-verlet}
+
+::: definition シュテルマー–フェルレ法 {#num:stormer-verlet keywords="Stormer-Verlet method Phi_h = Phi^B_{h/2} o Phi^A_{h/2}: p_{n+1/2} = p_n - h/2 grad_q H(q_n, p_{n+1/2}), q_{n+1} = q_n + h/2 (grad_p H(q_n, p_{n+1/2}) + grad_p H(q_{n+1}, p_{n+1/2})), p_{n+1} = p_{n+1/2} - h/2 grad_q H(q_{n+1}, p_{n+1/2}); velocity Verlet and leapfrog for separable Hamiltonians" index="シュテルマー–フェルレ法|しゅてるまーふぇるれほう, ストーマー–ベルレ法|すとーまーべるれほう, フェルレ法|ふぇるれほう, リープフロッグ法|りーぷふろっぐほう, 速度ベルレ法|そくどべるれほう" refname="シュテルマー–フェルレ法"}
+一段写像 $\Phi_{h}^{\mathrm{SV}}\defeq\Phi_{h/2}^{\mathrm B}\circ\Phi_{h/2}^{\mathrm A}$ で定まる方法を**シュテルマー–フェルレ法**（ストーマー–ベルレ法）という。
+:::
+
+::: intuition
+シンプレクティック・オイラー法の (A) で半歩進み、続けて (B) で半歩進む。こうすると 1 次の誤差が打ち消し合って 2 次の方法になり、分離可能なハミルトニアンでは「運動量を半歩、位置を 1 歩、運動量を半歩」という陽的な計算になる。
+:::
+
+::: proposition シュテルマー–フェルレ法の具体形 {#num:stormer-verlet-explicit keywords="equations of Stormer-Verlet for general H; separable case: p_{1/2} = p - h/2 grad V(q), q_1 = q + h grad T(p_{1/2}), p_1 = p_{1/2} - h/2 grad V(q_1); for T = p^T M^{-1} p / 2 the two-step form q_{n+1} - 2 q_n + q_{n-1} = - h^2 M^{-1} grad V(q_n)" index="シュテルマー–フェルレ法の 2 段階形|しゅてるまーふぇるれほうのにだんかいけい"}
+1. $(q_{n+1},p_{n+1})=\Phi_{h}^{\mathrm{SV}}(q_{n},p_{n})$ は、ある $p_{n+1/2}$ とともに次を満たす：
+   $$
+   \begin{aligned}
+   p_{n+1/2}&=p_{n}-\tfrac{h}{2}\nabla_{q}H(q_{n},p_{n+1/2}),\\
+   q_{n+1}&=q_{n}+\tfrac{h}{2}\bigl(\nabla_{p}H(q_{n},p_{n+1/2})+\nabla_{p}H(q_{n+1},p_{n+1/2})\bigr),\\
+   p_{n+1}&=p_{n+1/2}-\tfrac{h}{2}\nabla_{q}H(q_{n+1},p_{n+1/2}).
+   \end{aligned}
+   $$
+2. $H=T(p)+V(q)$ なら、$p_{n+1/2}=p_{n}-\frac{h}{2}\nabla V(q_{n})$、$q_{n+1}=q_{n}+h\nabla T(p_{n+1/2})$、$p_{n+1}=p_{n+1/2}-\frac{h}{2}\nabla V(q_{n+1})$ である（すべて陽的）。
+3. さらに $T(p)=\frac12p^{\mathsf T}M^{-1}p$ なら、$n\ge1$ で $q_{n+1}-2q_{n}+q_{n-1}=-h^{2}M^{-1}\nabla V(q_{n})$ である。
+:::
+
+::: proof
+1：$\Phi_{h/2}^{\mathrm A}(q_{n},p_{n})=(q_{\ast},p_{n+1/2})$ とすると、(A) の定義から $p_{n+1/2}=p_{n}-\frac{h}{2}\nabla_{q}H(q_{n},p_{n+1/2})$、$q_{\ast}=q_{n}+\frac{h}{2}\nabla_{p}H(q_{n},p_{n+1/2})$ である。次に $\Phi_{h/2}^{\mathrm B}(q_{\ast},p_{n+1/2})=(q_{n+1},p_{n+1})$ は、(B) の定義から $q_{n+1}=q_{\ast}+\frac{h}{2}\nabla_{p}H(q_{n+1},p_{n+1/2})$、$p_{n+1}=p_{n+1/2}-\frac{h}{2}\nabla_{q}H(q_{n+1},p_{n+1/2})$ を満たす。$q_{\ast}$ を代入すれば主張の 3 式になる。
+
+2：$\nabla_{q}H=\nabla V(q)$、$\nabla_{p}H=\nabla T(p)$ を 1 に代入すればよい。
+
+3：2 で $\nabla T(p)=M^{-1}p$ なので $q_{n+1}-q_{n}=hM^{-1}p_{n+1/2}$、$q_{n}-q_{n-1}=hM^{-1}p_{n-1/2}$ である。また $p_{n}=p_{n-1/2}-\frac{h}{2}\nabla V(q_{n})$ と $p_{n+1/2}=p_{n}-\frac{h}{2}\nabla V(q_{n})$ から $p_{n+1/2}=p_{n-1/2}-h\nabla V(q_{n})$ となる。差をとって $M^{-1}$ を掛ければよい。
+:::
+
+::: theorem シュテルマー–フェルレ法のシンプレクティック性と 2 次精度 {#num:stormer-verlet-properties keywords="Stormer-Verlet is symplectic for every smooth Hamiltonian as a composition of symplectic Euler maps; for separable H = T(p) + V(q) it has order exactly two, checked by Taylor coefficients d^2/dh^2 = f'f; for the harmonic oscillator the order is not three" index="シュテルマー–フェルレ法の 2 次精度|しゅてるまーふぇるれほうのにじせいど" refname="シュテルマー–フェルレ法のシンプレクティック性と 2 次精度"}
+1. $H\in C^{\infty}(U)$ なら、$\Phi_{h}^{\mathrm{SV}}$ は定義されるすべての $(h,y)$ でシンプレクティック写像である。
+2. $H=T(p)+V(q)$（$T,V$ は $C^{\infty}$ 級）なら、$\Phi_{h}^{\mathrm{SV}}$ は次数 $2$ をもつ。調和振動子では次数 $3$ をもたない。
+:::
+
+::: intuition
+シュテルマー–フェルレ法は、シンプレクティックな写像を二つ合成したものなのでシンプレクティックであり、真の流れとの 1 歩のずれは刻み幅の 3 乗に比例する（大域誤差は 2 乗に比例する）。
+:::
+
+::: proof
+**Step 1（シンプレクティック性）.** 【主張：1 が成り立つ】 \ref{num:symplectic-euler-symplectic} より $\Phi_{h/2}^{\mathrm A}$、$\Phi_{h/2}^{\mathrm B}$ はシンプレクティックで、\ref{num:symplectic-map-basic.1} より合成もシンプレクティックである。
+
+**Step 2（$h$ についての 1 階・2 階の係数）.** 【主張：分離可能な $H$ では、$\partial_{h}\Phi_{h}^{\mathrm{SV}}\vert_{h=0}=(\nabla T(p),-\nabla V(q))$、$\partial_{h}^{2}\Phi_{h}^{\mathrm{SV}}\vert_{h=0}=(-\nabla^{2}T(p)\nabla V(q),\,-\nabla^{2}V(q)\nabla T(p))$】 \ref{num:stormer-verlet-explicit.2} より $q_{1}(h)=q+h\nabla T\bigl(p-\frac{h}{2}\nabla V(q)\bigr)$ である。$g(h)\defeq\nabla T(p-\frac{h}{2}\nabla V(q))$ とおくと $q_{1}=q+hg(h)$、$q_{1}'=g+hg'$、$q_{1}''=2g'+hg''$ で、$g(0)=\nabla T(p)$、$g'(0)=-\frac12\nabla^{2}T(p)\nabla V(q)$ である。ゆえに $q_{1}'(0)=\nabla T(p)$、$q_{1}''(0)=-\nabla^{2}T(p)\nabla V(q)$ である。次に $p_{1}(h)=p-\frac{h}{2}\nabla V(q)-\frac{h}{2}\nabla V(q_{1}(h))$ で、$k(h)\defeq\nabla V(q_{1}(h))$ とおくと $k(0)=\nabla V(q)$、$k'(0)=\nabla^{2}V(q)q_{1}'(0)=\nabla^{2}V(q)\nabla T(p)$ である。$\frac{d^{2}}{dh^{2}}\bigl(\frac{h}{2}k(h)\bigr)=k'(h)+\frac{h}{2}k''(h)$ なので、$p_{1}'(0)=-\frac12\nabla V(q)-\frac12k(0)=-\nabla V(q)$、$p_{1}''(0)=-k'(0)=-\nabla^{2}V(q)\nabla T(p)$ である。
+
+**Step 3（真の流れとの比較）.** 【主張：$\Phi_{h}^{\mathrm{SV}}$ は次数 $2$ をもつ】 $f(q,p)=(\nabla T(p),-\nabla V(q))$ のヤコビ行列は $f'=\begin{pmatrix}0&\nabla^{2}T\\-\nabla^{2}V&0\end{pmatrix}$ なので、$f'f=(-\nabla^{2}T\nabla V,\,-\nabla^{2}V\nabla T)$ である。\ref{num:one-step-order-taylor.2} から、Step 2 の係数は真の流れの係数 $f$、$f'f$ と一致する。\ref{num:one-step-order-taylor.3}（$p=2$）より次数 $2$ をもつ。
+
+**Step 4（調和振動子で次数 3 をもたないこと）.** 【主張：$T=\frac12p^{2}$、$V=\frac12q^{2}$ では、$\Phi_{h}^{\mathrm{SV}}(q,p)-\varphi_{h}(q,p)$ の $q$ 成分の $h^{3}$ の係数は $\frac{p}{6}$ である】 Step 2 の式から $q_{1}(h)=q+h\bigl(p-\frac{h}{2}q\bigr)=q+hp-\frac{h^{2}}{2}q$ で、$h^{3}$ の項はない。真の流れは $q\cos h+p\sin h=q+hp-\frac{h^{2}}{2}q-\frac{h^{3}}{6}p+O(h^{4})$ である。ゆえに $p\neq0$ の点では差が $h^{3}$ の大きさで、$\abs{\Phi_{h}^{\mathrm{SV}}-\varphi_{h}}\le C\abs{h}^{4}$ とはならない。
+
+::: hypcheck
+- **$H$ の滑らかさ**：Step 1 でシンプレクティック・オイラー法の性質に、Step 2 で $T$、$V$ の 2 階微分に使った。次数 $2$ の評価には $T,V\in C^{3}$ で足りる（\ref{num:one-step-order-taylor.1} を $p=2$ で使う）。
+- **分離可能性**：Step 2 の具体的な計算だけに使った。一般の $H$ でもシュテルマー–フェルレ法は次数 $2$ をもつ。これは方法が対称であることから従う（\see{num:symmetric-even-order}）。
+- **半歩ずつの組み合わせ**：(A) を 1 歩、(B) を 1 歩とする組み合わせ $\Phi_{h}^{\mathrm B}\circ\Phi_{h}^{\mathrm A}$ は、刻み幅 $2h$ のシュテルマー–フェルレ法であり、同じ方法である。(A) だけを繰り返すと 1 次のままである。
+:::
+:::
+
+## 調和振動子での正確な保存量 {#num:sec-gv-oscillator}
+
+::: proposition 調和振動子での保存量とエネルギーの有界性 {#num:verlet-oscillator-invariant keywords="for H = (p^2 + q^2)/2 and 0 < h < 2: symplectic Euler A preserves K = p^2 + q^2 - h p q exactly, Stormer-Verlet preserves p^2 + (1 - h^2/4) q^2 exactly; hence |H(y_n) - H(y_0)| <= 2h/(2 - h) H(y_0) and <= h^2/(4 - h^2) H(y_0) for all n" index="修正エネルギー（調和振動子）|しゅうせいえねるぎーちょうわしんどうし" refname="調和振動子での保存量とエネルギーの有界性"}
+調和振動子 $H=\frac12(p^{2}+q^{2})$（$d=1$）と $0<h<2$ を考える。
+1. シンプレクティック・オイラー法 (A) は $K_{h}(q,p)\defeq p^{2}+q^{2}-hpq$ を正確に保つ。すべての $n$ について $\abs{H(y_{n})-H(y_{0})}\le\frac{2h}{2-h}H(y_{0})$ である。
+2. シュテルマー–フェルレ法は $L_{h}(q,p)\defeq p^{2}+\bigl(1-\frac{h^{2}}{4}\bigr)q^{2}$ を正確に保つ。すべての $n$ について $\abs{H(y_{n})-H(y_{0})}\le\frac{h^{2}}{4-h^{2}}H(y_{0})$ である。
+:::
+
+::: intuition
+調和振動子では、シンプレクティック・オイラー法とシュテルマー–フェルレ法の近似値は、真のエネルギーを少しだけゆがめた二次形式の等高線（わずかに傾いた、またはつぶれた楕円）の上を正確に回り続ける。そのため、エネルギーの誤差は何歩進んでも一定の大きさ以下にとどまる。
+:::
+
+::: proof
+1：(A) は $p_{1}=p-hq$、$q_{1}=q+hp_{1}$ である。$q_{1}=q+h(p-hq)$ を使って展開すると
+$$
+\begin{aligned}
+p_{1}^{2}+q_{1}^{2}-hp_{1}q_{1}&=p_{1}^{2}+q_{1}(q_{1}-hp_{1})=p_{1}^{2}+q_{1}q\\
+&=(p-hq)^{2}+q^{2}+hq(p-hq)=p^{2}+q^{2}-hpq
+\end{aligned}
+$$
+となる（$q_{1}-hp_{1}=q$ を使った）。ゆえに $K_{h}(y_{n})=K_{h}(y_{0})$ である。$\abs{pq}\le\frac12(p^{2}+q^{2})=H$ から $(2-h)H\le K_{h}\le(2+h)H$ となるので、
+$$
+H(y_{n})\le\frac{K_{h}(y_{n})}{2-h}=\frac{K_{h}(y_{0})}{2-h}\le\frac{2+h}{2-h}H(y_{0})
+$$
+であり、同様に $H(y_{n})\ge\frac{2-h}{2+h}H(y_{0})$ である。$\frac{2+h}{2-h}-1=\frac{2h}{2-h}$、$1-\frac{2-h}{2+h}=\frac{2h}{2+h}\le\frac{2h}{2-h}$ から主張を得る。
+
+2：シュテルマー–フェルレ法は $p_{1/2}=p-\frac{h}{2}q$、$q_{1}=q+hp_{1/2}$、$p_{1}=p_{1/2}-\frac{h}{2}q_{1}$ である。$c\defeq1-\frac{h^{2}}{4}$ とおく。$p_{1}^{2}+cq_{1}^{2}=\bigl(p_{1/2}-\frac{h}{2}q_{1}\bigr)^{2}+cq_{1}^{2}=p_{1/2}^{2}-hp_{1/2}q_{1}+q_{1}^{2}$ で、$q_{1}-hp_{1/2}=q$ から $-hp_{1/2}q_{1}+q_{1}^{2}=q_{1}q$ である。ゆえに
+$$
+p_{1}^{2}+cq_{1}^{2}=p_{1/2}^{2}+q(q+hp_{1/2})=\bigl(p_{1/2}+\tfrac{h}{2}q\bigr)^{2}+\Bigl(1-\frac{h^{2}}{4}\Bigr)q^{2}=p^{2}+cq^{2}
+$$
+となる。次に $2H(y_{n})-\frac{h^{2}}{4}q_{n}^{2}=L_{h}(y_{n})=L_{h}(y_{0})=2H(y_{0})-\frac{h^{2}}{4}q_{0}^{2}$ から $\abs{H(y_{n})-H(y_{0})}=\frac{h^{2}}{8}\abs{q_{n}^{2}-q_{0}^{2}}\le\frac{h^{2}}{8}\max(q_{n}^{2},q_{0}^{2})$ である。$cq^{2}\le L_{h}$ と $L_{h}(y_{0})\le2H(y_{0})$ から $q_{n}^{2}\le\frac{2H(y_{0})}{c}$ で、$q_{0}^{2}\le2H(y_{0})\le\frac{2H(y_{0})}{c}$ でもあるので、$\abs{H(y_{n})-H(y_{0})}\le\frac{h^{2}}{8}\cdot\frac{2H(y_{0})}{c}=\frac{h^{2}}{4-h^{2}}H(y_{0})$ を得る。
+:::
+
+$K_{h}=2\bigl(H-\frac{h}{2}pq\bigr)$ は、後で述べる「修正ハミルトニアン」$H-\frac{h}{2}\nabla_{p}H^{\mathsf T}\nabla_{q}H$ のちょうど 2 倍になっている（\see{num:modified-equation-examples}）。$h\ge2$ では $K_{h}$ も $L_{h}$ も正定値でなくなり、どちらの方法も調和振動子に対して不安定になる。
+
+## 数値実験 {#num:sec-gv-experiments}
+
+::: example エネルギーの誤差の数値実験 {#num:gi-energy-experiment keywords="numerical experiment: max |H(y_n) - H(y_0)| up to t = 10, 100, 1000 for harmonic oscillator (h = 0.05), pendulum H = p^2/2 - cos q with p_0 = 1.8 (h = 0.05), Kepler problem with eccentricity 0.6 (h = 0.01); explicit Euler grows (overflow-like 1e21 for the oscillator), symplectic Euler and Stormer-Verlet stay bounded (1e-2 and 1e-4), RK4 drifts linearly in time" index="エネルギー誤差の数値実験|えねるぎーごさのすうちじっけん" refname="エネルギーの誤差の数値実験"}
+次の三つの問題を、陽的オイラー法、シンプレクティック・オイラー法 (A)、シュテルマー–フェルレ法、古典的ルンゲ–クッタ法（\ref{num:rk-examples}。次数 $4$ でシンプレクティックでない）で解き、時刻 $t$ までの $\max_{nh\le t}\abs{H(y_{n})-H(y_{0})}$ を倍精度（Python と NumPy）で計算した（2026-12-31 に実行）。
+- 調和振動子 $H=\frac12(p^{2}+q^{2})$、$(q_{0},p_{0})=(1,0)$、$h=0.05$。
+- 振り子 $H=\frac12p^{2}-\cos q$、$(q_{0},p_{0})=(0,1.8)$（$H(y_{0})=0.62$、振動の振幅は約 $2.24$ ラジアン）、$h=0.05$。
+- ケプラー問題 $H=\frac12\abs{p}^{2}-\frac{1}{\abs{q}}$、離心率 $e=0.6$ の楕円軌道の近日点から出発（$q_{0}=(1-e,0)$、$p_{0}=(0,\sqrt{(1+e)/(1-e)})$、$H(y_{0})=-\frac12$、周期 $2\pi$）、$h=0.01$。
+
+| 問題 | 方法 | $t=10$ | $t=100$ | $t=1000$ |
+|---|---|---|---|---|
+| 調和振動子 | 陽的オイラー | $3.2\times10^{-1}$ | $7.3\times10^{1}$ | $2.4\times10^{21}$ |
+| | シンプレクティック・オイラー | $1.3\times10^{-2}$ | $1.3\times10^{-2}$ | $1.3\times10^{-2}$ |
+| | シュテルマー–フェルレ | $3.1\times10^{-4}$ | $3.1\times10^{-4}$ | $3.1\times10^{-4}$ |
+| | 古典的ルンゲ–クッタ | $2.2\times10^{-8}$ | $2.2\times10^{-7}$ | $2.2\times10^{-6}$ |
+| 振り子 | 陽的オイラー | $2.9\times10^{-1}$ | $2.4\times10^{0}$ | $2.5\times10^{1}$ |
+| | シンプレクティック・オイラー | $3.4\times10^{-2}$ | $3.4\times10^{-2}$ | $3.4\times10^{-2}$ |
+| | シュテルマー–フェルレ | $8.1\times10^{-4}$ | $8.1\times10^{-4}$ | $8.1\times10^{-4}$ |
+| | 古典的ルンゲ–クッタ | $1.3\times10^{-7}$ | $4.3\times10^{-7}$ | $3.6\times10^{-6}$ |
+| ケプラー | 陽的オイラー | $2.5\times10^{-1}$ | $4.3\times10^{-1}$ | $4.9\times10^{-1}$ |
+| | シンプレクティック・オイラー | $1.5\times10^{-2}$ | $1.5\times10^{-2}$ | $1.5\times10^{-2}$ |
+| | シュテルマー–フェルレ | $3.7\times10^{-4}$ | $3.7\times10^{-4}$ | $3.7\times10^{-4}$ |
+| | 古典的ルンゲ–クッタ | $4.9\times10^{-8}$ | $2.0\times10^{-7}$ | $1.8\times10^{-6}$ |
+
+読み取れることは次のとおりである。
+- 陽的オイラー法の調和振動子の値は、\ref{num:explicit-euler-not-symplectic} の $H(y_{n})-H(y_{0})=\frac12\bigl((1+h^{2})^{n}-1\bigr)$（$n=20000$ で約 $2.4\times10^{21}$）と合う。ケプラー問題ではエネルギーが $-\frac12$ から $0$ に向かって増え続け（$t=1000$ で約 $-0.012$。まだ負なので軌道は束縛されたままだが、長半径 $-1/(2H)$ は約 $40$ 倍に広がる）、正しい軌道から大きく外れていく。
+- シンプレクティックな二つの方法では、誤差は最初の周期のうちに最大値に達し、その後は増えない。調和振動子の値 $1.3\times10^{-2}$、$3.1\times10^{-4}$ は、\ref{num:verlet-oscillator-invariant} の上界 $\frac{2h}{2-h}H(y_{0})\approx2.6\times10^{-2}$、$\frac{h^{2}}{4-h^{2}}H(y_{0})\approx3.1\times10^{-4}$ 以下である。誤差の大きさは、方法の次数どおり $h$ と $h^{2}$ に比例する。
+- 古典的ルンゲ–クッタ法は次数が高いので短時間の誤差ははるかに小さいが、誤差は時間にほぼ比例して増え続ける（$t$ が 10 倍になると誤差も約 10 倍）。十分長い時間では、シンプレクティックな低次の方法の方がエネルギーをよく保つ。
+:::
+
+::: intuition
+シンプレクティックな方法のエネルギーの誤差は、初めに少し揺れたあと、何万歩進んでも増えない。シンプレクティックでない方法では、どんなに次数が高くても、誤差はゆっくりと積み重なっていく。
+:::
+
+計算に使った Python のコードの要点は次のとおりである（`gU` はポテンシャルの勾配、`h` は刻み幅）。
+
+```python
+def symplectic_euler(q, p, h):      # (A): 運動量を先に更新する
+    p1 = p - h * gU(q)
+    return q + h * p1, p1
+
+def stormer_verlet(q, p, h):        # 運動量を半歩、位置を 1 歩、運動量を半歩
+    ph = p - 0.5 * h * gU(q)
+    q1 = q + h * ph
+    return q1, ph - 0.5 * h * gU(q1)
+```
+
+ルンゲ–クッタ法でのエネルギーの誤差の増え方は、\see{num:page-gi-backward-error} で説明される。
+
+## 問題 {#num:sec-gv-problems}
+
+::: problem {#num:prob-gv-euler-b-oscillator}
+調和振動子にシンプレクティック・オイラー法 (B) を適用したとき、$p^{2}+q^{2}+hpq$ が正確に保たれることを示せ。
+:::
+
+::: solution
+(B) は $q_{1}=q+hp$、$p_{1}=p-hq_{1}$ である。$p_{1}+hq_{1}=p$ を使うと $p_{1}^{2}+q_{1}^{2}+hp_{1}q_{1}=p_{1}(p_{1}+hq_{1})+q_{1}^{2}=p_{1}p+q_{1}^{2}$ である。代入すると
+$$
+p_{1}p+q_{1}^{2}=\bigl(p-h(q+hp)\bigr)p+(q+hp)^{2}=p^{2}-hpq-h^{2}p^{2}+q^{2}+2hpq+h^{2}p^{2}=p^{2}+q^{2}+hpq
+$$
+となり、保たれる。
+:::
+
+::: problem {#num:prob-gv-leapfrog-start}
+$H=\frac12p^{\mathsf T}M^{-1}p+V(q)$ とする。2 段階形 $q_{n+1}=2q_{n}-q_{n-1}-h^{2}M^{-1}\nabla V(q_{n})$ で計算を始めるには $q_{1}$ が必要である。$q_{1}\defeq q_{0}+hM^{-1}p_{0}-\frac{h^{2}}{2}M^{-1}\nabla V(q_{0})$ とすれば、2 段階形で作った列はシュテルマー–フェルレ法の $q_{n}$ と一致することを示せ。また、運動量を中心差分 $\frac{1}{2h}M(q_{n+1}-q_{n-1})$ で復元すると、シュテルマー–フェルレ法の $p_{n}$ と一致することを示せ。
+:::
+
+::: solution
+シュテルマー–フェルレ法の最初の 1 歩は $q_{1}=q_{0}+hM^{-1}p_{1/2}$、$p_{1/2}=p_{0}-\frac{h}{2}\nabla V(q_{0})$ なので、与えた $q_{1}$ と一致する。$n\ge1$ では \ref{num:stormer-verlet-explicit.3} より、シュテルマー–フェルレ法の $q_{n}$ も同じ 2 段階の漸化式を満たすので、帰納法で両者は一致する。速度については、$q_{n+1}-q_{n}=hM^{-1}p_{n+1/2}$、$q_{n}-q_{n-1}=hM^{-1}p_{n-1/2}$ を足すと $q_{n+1}-q_{n-1}=hM^{-1}(p_{n+1/2}+p_{n-1/2})$ であり、$p_{n+1/2}=p_{n}-\frac{h}{2}\nabla V(q_{n})$、$p_{n-1/2}=p_{n}+\frac{h}{2}\nabla V(q_{n})$ から $p_{n+1/2}+p_{n-1/2}=2p_{n}$ である。ゆえに $p_{n}=\frac{1}{2h}M(q_{n+1}-q_{n-1})$ で、中心差分そのものがシュテルマー–フェルレ法の運動量に一致する。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{num:symplectic-euler-symplectic} は $H\in C^{2}$ だけを使い、分離可能性は使わない。分離可能性は、方法が陽的になることと、2 次精度を直接の計算で確かめることにだけ使った。\ref{num:verlet-oscillator-invariant} の $h<2$ は、保存量が正定値になるための条件である。
+
+**変形と一般化.** シンプレクティック・オイラー法 (A) と (B) は互いに「随伴」の関係にあり（(B) は (A) の時間を逆にした写像の逆）、両者を半歩ずつ組み合わせたシュテルマー–フェルレ法は対称な方法になる（\see{num:page-gi-composition}）。束縛条件のある力学系へのシュテルマー–フェルレ法の拡張として RATTLE などがある。ハミルトニアン・モンテカルロ法では、この方法（リープフロッグ法）が体積を保ち、運動量の反転と組み合わせると対合になることが、提案の詳細つり合いに使われる（\see{stat:leapfrog-involution}）。シュテルマー–フェルレ法は、離散的な作用の停留点としても得られる（\see{num:verlet-variational}）。
+
+**歴史.** ハミルトン系の構造を保つ数値解法を最初に示したのは R. de Vogelaere の 1956 年の報告（Notre Dame 大学の Report No. 4。未刊行）で、1 次と 2 次の方法（一部は陰的）が与えられている（R. D. Skeel と J. L. Cieśliński による翻刻と解説 arXiv:2003.12268 の要旨で確認、2026-12-31。報告の本文は確認していない）。分子動力学では L. Verlet, "Computer 'experiments' on classical fluids. I", Phys. Rev. 159 (1967), 98–103 にちなんでフェルレ法と呼ばれる（書誌を二次資料で確認、2026-12-31）。Hairer–Lubich–Wanner『Geometric Numerical Integration』（第 2 版、Springer Series in Computational Mathematics 31、2006。書誌を Springer の記録で確認、本文は確認していない）は、この方法がそれ以前の文献にも繰り返し現れることを指摘しているとされる（二次資料による、2026-12-31 確認）。
+
+**高い視点から.** シンプレクティック・オイラー法は、ハミルトン系 $q'=\nabla_{p}H$、$p'=-\nabla_{q}H$ の二つの式を「交互に」解く方法と見ることもできる。分離可能な場合、(A) は「ポテンシャルだけの流れ（$q$ を止めて $p$ を蹴る）」と「運動エネルギーだけの流れ（$p$ を止めて $q$ を流す）」の厳密な流れを一つずつ合成したもので、それぞれがハミルトン流なのでシンプレクティックであることが、計算なしでもわかる。ビリヤードの玉を「突く」「転がす」を交互に繰り返すと考えるとわかりやすい。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

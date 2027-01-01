@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>関数近似と発散：ベアードの反例と深層強化学習の展望 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/07-reinforcement-learning/07-divergence-deep-rl.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 関数近似と発散：ベアードの反例と深層強化学習の展望 {#opt:page-rl-divergence keywords="divergence of off-policy temporal-difference learning with linear function approximation, expected semi-gradient update theta <- theta + alpha B theta, B = Phi^T D' (gamma P - I) Phi, two-state example theta -> 2 theta, Baird's star counterexample (1995) with 7 states and 8 parameters, invariant symmetric subspace, characteristic polynomial mu^3 - (17 gamma - 15) mu^2 + 26 (1 - gamma) mu, positive eigenvalue for gamma = 0.99, divergence for every step size, numerical experiment, deadly triad of function approximation, bootstrapping and off-policy learning, residual gradient, deep reinforcement learning, DQN 2015, AlphaGo 2016, AlphaGo Zero 2017, AlphaZero 2018, reinforcement learning from human feedback"}
+
+表形式の Q 学習と TD 学習は、最大値ノルムでの縮小性によって収束した（\ref{opt:q-learning-convergence}、\ref{opt:td0-convergence}）。線形関数近似でも、方策に従って得た状態の分布（定常分布）で重みをつける限り、射影したベルマン作用素は縮小写像だった（\ref{opt:projected-bellman}）。このページでは、重みを定常分布からずらす（**方策オフ型**の学習）と、真の価値関数が近似の範囲にちょうど入っている場合でさえ、TD 学習の期待値の反復が**すべての歩幅で発散する**ことを、二つの具体例で証明する。一つは二つの状態の最小の例、もう一つはベアードの反例（L. Baird, Residual algorithms: reinforcement learning with function approximation, Proceedings of the 12th International Conference on Machine Learning (ICML 1995), 30–37。書誌は 2026-12-31 に検索で確認）である。最後に、この理論上の困難を抱えたまま大きな成功を収めた深層強化学習の展開を、出典と時点を添えて紹介する。
+
+## 記法と定義の確認 {#opt:sec-dv-notation}
+
+::: notation
+- 方策の評価の記号（$P\defeq P_{\pi}$、$r_{\pi}$、特徴量の行列 $\Phi$、$A$、$b$）は \ref{opt:page-td-learning} のとおりとする。ただしこのページでは $\Phi$ の列の一次独立性を仮定しない。
+- 状態の上の確率ベクトル $d'$ を**標本の重み**と呼び、$D'\defeq\operatorname{diag}(d')$ とおく。$d'$ が $P$ の定常分布であるとは限らない。
+- **選択公理**：使わない（$\ZF$）。
+:::
+
+## 期待値の反復とその発散 {#opt:sec-dv-expected}
+
+標本の重み $d'$ に従って状態 $X_{t}$ を選び、方策 $\pi$ のもとで次の状態を引いて線形 TD(0) の更新をすると、\ref{opt:linear-td-iid} の Step 1 と同じ計算で、一回の更新の条件付き期待値は $\Phi^{\top}D'(r_{\pi}+\gamma P\Phi\theta-\Phi\theta)$ になる（行動を別の方策で選び、重点抽出の重みで補正する場合も同じ式になる）。そこで次の決定的な反復を考える。
+
+::: definition 期待値の半勾配 TD 反復 {#opt:expected-semigradient-td keywords="expected semi-gradient TD(0) iteration theta_{k+1} = theta_k + alpha (b' + B theta_k) with B = Phi^T D' (gamma P - I) Phi and b' = Phi^T D' r_pi; off-policy when d' is not stationary" index="半勾配 TD|はんこうばいてぃーでぃー, 方策オフ型|ほうさくおふがた, 期待値の TD 反復|きたいちのてぃーでぃーはんぷく"}
+$B\defeq\Phi^{\top}D'(\gamma P-I)\Phi$、$b'\defeq\Phi^{\top}D'r_{\pi}$ とし、歩幅 $\alpha>0$ と $\theta_{0}$ から $\theta_{k+1}\defeq\theta_{k}+\alpha(b'+B\theta_{k})$ と定める反復を、**期待値の半勾配 TD 反復**という。$d'$ が $P$ の定常分布でないとき、**方策オフ型**という。
+:::
+
+::: intuition
+標本ごとの揺らぎを平均で消した、TD 学習の「平均の動き」である。標本による TD 学習は、歩幅が小さければこの平均の動きのまわりで揺らぐので、平均の動きが発散すれば標本による学習もふつう発散する。
+:::
+
+::: lemma 正の固有値による発散 {#opt:positive-eigenvalue-divergence keywords="if b' = 0 and B has a real eigenvalue lambda > 0 with eigenvector u, then theta_0 = u gives theta_k = (1 + alpha lambda)^k u, diverging for every step size alpha > 0" index="固有値による発散|こゆうちによるはっさん"}
+$b'=0$ とし、$B$ が実の固有値 $\lambda>0$ と実の固有ベクトル $u\neq0$ をもつとする。$\theta_{0}=u$ とすると、すべての $\alpha>0$ について $\theta_{k}=(1+\alpha\lambda)^{k}u$ であり、$\abs{\theta_{k}}\to\infty$ である。
+:::
+
+::: proof
+帰納法による。$\theta_{k}=(1+\alpha\lambda)^{k}u$ なら $\theta_{k+1}=(1+\alpha\lambda)^{k}(u+\alpha Bu)=(1+\alpha\lambda)^{k+1}u$ である。$1+\alpha\lambda>1$ から発散する。
+:::
+
+::: remark 定常分布の場合との比較 {#opt:dv-on-policy-remark}
+$d'$ が定常分布で $d'>0$、$\Phi$ の列が一次独立なら、$B=-A$ で、\ref{opt:projected-bellman.3} から $\theta^{\top}B\theta\le-(1-\gamma)\norm{\Phi\theta}_{d'}^{2}<0$（$\theta\ne0$）である。したがって $B$ の実の固有値はすべて負で、\ref{opt:positive-eigenvalue-divergence} のような発散は起こらない（実際、歩幅が小さければ反復は TD の不動点に収束する。\ref{opt:linear-td-iid} の Step 2 と同じ議論）。発散は重みを定常分布からずらしたことから生じる。
+:::
+
+## 二つの状態の例 {#opt:sec-dv-two-state}
+
+::: counterexample 二つの状態での発散 {#opt:two-state-divergence keywords="two-state counterexample: features 1 and 2, transition 1 -> 2 and 2 -> 2, zero rewards, updates only at state 1 (d' = delta_1): theta_{k+1} = (1 + alpha(2 gamma - 1)) theta_k diverges for gamma > 1/2 and every alpha > 0, although V = 0 is represented by theta = 0" index="二つの状態の反例|ふたつのじょうたいのはんれい"}
+$X=\{1,2\}$、遷移は $1\to2$、$2\to2$（確率 $1$）、報酬は $0$、特徴量は一つで $\phi(1)=1$、$\phi(2)=2$ とし、標本の重みを $d'=(1,0)$（状態 $1$ だけで更新する）とする。$\frac12<\gamma<1$ なら、すべての $\alpha>0$ と $\theta_{0}\neq0$ について期待値の半勾配 TD 反復は $\abs{\theta_{k}}\to\infty$ となる。真の価値関数は $V^{\pi}=0=\Phi\cdot0$ で、近似の範囲に入っている。
+:::
+
+::: proof
+報酬が $0$ なので $b'=0$ である。$B=\phi(1)\bigl(\gamma\phi(2)-\phi(1)\bigr)=2\gamma-1>0$ で、$\theta_{k}=(1+\alpha(2\gamma-1))^{k}\theta_{0}$ である。\ref{opt:positive-eigenvalue-divergence} と同じく発散する。$V^{\pi}=\sum_{t}\gamma^{t}P^{t}r_{\pi}=0$ である。
+:::
+
+::: intuition
+状態 $1$ の推定値 $\theta$ を、次の状態 $2$ の推定値 $2\theta$ の割引 $2\gamma\theta$ に近づけようとすると、$\theta$ を増やすことになる。ところが同じ $\theta$ が状態 $2$ の推定値も決めているので、目標 $2\gamma\theta$ も一緒に逃げていく。状態 $2$ でも更新すれば（定常分布は $(0,1)$）、$\theta$ は $2\theta$ を $2\gamma\theta$ に近づけるよう減らされて収束するが、状態 $1$ だけで更新するとこの歯止めがない。
+:::
+
+## ベアードの反例 {#opt:sec-dv-baird}
+
+::: counterexample ベアードの反例 {#opt:baird-counterexample keywords="Baird's star counterexample (ICML 1995, version of Sutton-Barto 2nd ed. 2018, section 11.2): 7 states, 8 parameters, v(i) = 2 w_i + w_8 for i = 1..6 and v(7) = w_7 + 2 w_8, target policy always moves to state 7, zero rewards, uniform sampling weights d' = 1/7, gamma = 0.99; B leaves the symmetric subspace invariant, characteristic polynomial mu^3 - (17 gamma - 15) mu^2 + 26 (1 - gamma) mu of 7B on it, positive eigenvalue lambda = 0.2393 at gamma = 0.99, divergence for every step size" index="ベアードの反例|べあーどのはんれい" refname="ベアードの反例"}
+状態を $X=\{1,\dots,7\}$、パラメータを $\theta=(\theta_{1},\dots,\theta_{8})\in\R^{8}$ とし、特徴量を
+$$
+v_{\theta}(i)=2\theta_{i}+\theta_{8}\ (1\le i\le6),\qquad v_{\theta}(7)=\theta_{7}+2\theta_{8}
+$$
+で与える（$\Phi$ は $7\times8$ 行列）。評価する方策のもとでは、どの状態からも確率 $1$ で状態 $7$ に移り、報酬はすべて $0$ とする。標本の重みは一様 $d'=(\frac17,\dots,\frac17)$ とする。このとき次が成り立つ。
+1. 部分空間 $W\defeq\{(a,\dots,a,b,c)\}$（最初の六成分が等しい）は $B$ で不変で、座標 $(a,b,c)$ で $7B|_{W}$ は行列
+$$
+N\defeq\begin{pmatrix}-4&2\gamma&4\gamma-2\\0&\gamma-1&2\gamma-2\\-12&8\gamma-2&16\gamma-10\end{pmatrix}
+$$
+で表され、その固有多項式は $\mu^{3}-(17\gamma-15)\mu^{2}+26(1-\gamma)\mu$ である。
+2. $\gamma=0.99$ のとき、$B$ は実の固有値 $\lambda_{+}=\frac{1.83+\sqrt{2.3089}}{14}\approx0.2393>0$ をもち、その固有ベクトルを $\theta_{0}$ とすると、すべての $\alpha>0$ で期待値の半勾配 TD 反復は発散する。
+3. 真の価値関数は $V^{\pi}=0=\Phi\cdot0$ で、近似の範囲に入っている。
+:::
+
+::: intuition
+七つの状態と八つの係数の線形近似で、真の価値（すべて $0$）を正確に表せるのに、一様な重みで TD 学習の平均の動きをとると、ある方向に沿って係数が指数的に大きくなる。歩幅をどれだけ小さくしても、この発散は止まらない。
+:::
+
+::: proof
+**Step 1（$B$ の作用）.** 【主張：$\theta=(a,\dots,a,b,c)$ について $B\theta$ の成分は、$i\le6$ で $\frac27\bigl(\gamma(b+2c)-(2a+c)\bigr)$、第 7 成分が $\frac17(\gamma-1)(b+2c)$、第 8 成分が $\frac17\bigl(6(\gamma(b+2c)-(2a+c))+2(\gamma-1)(b+2c)\bigr)$ である。】 $v_{\theta}(i)=2a+c$（$i\le6$）、$v_{\theta}(7)=b+2c$ で、$(\gamma Pv_{\theta}-v_{\theta})(s)=\gamma v_{\theta}(7)-v_{\theta}(s)$ である。$B\theta=\frac17\sum_{s}\phi(s)(\gamma v_{\theta}(7)-v_{\theta}(s))$ で、$\phi(i)=2e_{i}+e_{8}$（$i\le6$）、$\phi(7)=e_{7}+2e_{8}$ を代入すると主張を得る。
+
+**Step 2（行列と固有多項式）.** 【主張：1 が成り立つ。】 Step 1 から $B\theta\in W$ で、$7B\theta$ の座標 $(a',b',c')$ は、展開すると $a'=-4a+2\gamma b+(4\gamma-2)c$、$b'=(\gamma-1)b+(2\gamma-2)c$、$c'=-12a+(8\gamma-2)b+(16\gamma-10)c$ である（第 8 成分の係数は $6\cdot2\gamma+2(\gamma-1)\cdot1=8\gamma-2$ と $6(2\gamma-1)+2(\gamma-1)\cdot2=16\gamma-10$）。$\det(\mu I-N)$ を第 2 行で展開すると
+$$
+\det(\mu I-N)=(\mu-\gamma+1)\bigl[(\mu+4)(\mu-16\gamma+10)+12(4\gamma-2)\bigr]-(2\gamma-2)\bigl[(\mu+4)(8\gamma-2)-24\gamma\bigr]
+$$
+である（$\mu I-N$ の第 2 行は $(0,\ \mu-\gamma+1,\ -(2\gamma-2))$ で、$(2,3)$ 成分の余因子は、符号 $-1$ と小行列式 $(\mu+4)(-(8\gamma-2))-(-2\gamma)\cdot12$ の積である）。展開して整理すると $\mu^{3}-(17\gamma-15)\mu^{2}+26(1-\gamma)\mu$ を得る。
+
+**Step 3（正の固有値と発散）.** 【主張：2 が成り立つ。】 $\gamma=0.99$ では、固有多項式は $\mu(\mu^{2}-1.83\mu+0.26)$ で、二次式の判別式は $1.83^{2}-1.04=2.3089>0$ なので、正の実根 $\mu_{+}=\frac{1.83+\sqrt{2.3089}}{2}\approx1.675$ をもつ。$N$ は実行列なので、$\mu_{+}$ に対する実の固有ベクトル $(a,b,c)\ne0$ があり、$u\defeq(a,\dots,a,b,c)\in\R^{8}$ は $Bu=\frac{\mu_{+}}{7}u$ を満たす。報酬が $0$ なので $b'=0$ で、\ref{opt:positive-eigenvalue-divergence} から発散する。$\lambda_{+}=\mu_{+}/7$ である。
+
+**Step 4（真の価値関数）.** 【主張：3 が成り立つ。】 報酬が $0$ なので $V^{\pi}=\sum_{t}\gamma^{t}P^{t}r_{\pi}=0$ で、$\theta=0$ で表される。
+:::
+
+::: example ベアードの反例の数値実験 {#opt:baird-numerics keywords="numerical experiment for Baird's counterexample: expected iteration and sampled off-policy semi-gradient TD(0) with importance ratios 7 and 0, alpha = 0.01, initial weights (1,1,1,1,1,1,10,1), norms grow from 10.3 to about 4 times 10^2 in 1000 steps"}
+python で $\gamma=0.99$ として計算すると、$B$（$8\times8$）の固有値は $-\frac47$（五重）、$0$、$0.0222$、$0.2393$ で、正の固有値は $W$ の上の二つである（\ref{opt:baird-counterexample.1} の二次式のもう一つの根 $\frac{1.83-\sqrt{2.3089}}{14}\approx0.0222$ も正である）。初期値を $\theta_{0}=(1,1,1,1,1,1,10,1)$、$\alpha=0.01$ として期待値の反復を行うと、$\abs{\theta_{k}}$ は $k=0,100,500,1000$ で $10.3$、$16.8$、$101$、$437$ と増加した。標本による方策オフ型の半勾配 TD(0)（行動の方策は確率 $\frac67$ で状態 $1$〜$6$ のどれかへ一様に、確率 $\frac17$ で状態 $7$ へ移り、重点抽出の重みは状態 $7$ への遷移で $7$、それ以外で $0$）でも、同じ初期値と歩幅で、ある乱数の種で $10.3$、$23.9$、$125$、$416$ と増加した。この行動の方策のもとでは、次の状態はどこからでも一様に分布するので、状態の分布は一様 $d'$ である。
+:::
+
+::: supplement
+**出典の確認.** ベアードの原論文の例の形は確認していない。上の形（7 状態・8 パラメータ・$\gamma=0.99$・特徴量の係数）は Sutton–Barto の教科書（R. S. Sutton, A. G. Barto, *Reinforcement Learning: An Introduction*, 2nd ed., MIT Press, 2018。第 11 章 Off-policy Methods with Approximation の 11.2 節 Baird's Counterexample。章と節の題は 2026-12-31 に目次で確認）で広く知られている形に従った。二つの状態の例は、同書の第 11 章で発散の最初の例として扱われているものと同じ形と思われるが、位置は確認していない。
+:::
+
+## 三つの要素と対策 {#opt:sec-dv-triad}
+
+二つの反例に共通するのは、(1) 関数近似（一つのパラメータが多くの状態の値を決める）、(2) ブートストラップ（推定値を目標に使う TD 型の更新）、(3) 方策オフ型の標本の重み、の三つがそろっていることである。どれか一つを外すと発散は防げる。表形式なら \ref{opt:q-learning-convergence}、定常分布の重みなら \ref{opt:projected-bellman} と \ref{opt:tsitsiklis-van-roy}、ブートストラップをやめて報酬の和そのものを目標にする（モンテカルロ法）なら最小二乗の確率的勾配法になる。この三つの組は、しばしば「死の三つ組」（deadly triad）と呼ばれる。
+
+ベアードの論文は、二乗ベルマン残差 $\norm{r_{\pi}+\gamma P\Phi\theta-\Phi\theta}_{d'}^{2}$ の本当の勾配を下る**残差勾配法**を提案した（\ref{opt:prob-dv-residual}）。これは凸な二次関数の勾配降下なので発散しないが、一般に学習が遅く、標本で行うには同じ状態から独立な次の状態を二つ引く必要がある。
+
+## 深層強化学習の展望 {#opt:sec-dv-deep}
+
+価値関数や方策を深いニューラルネットワークで表す**深層強化学習**は、上の発散の危険を抱えながら、工夫を重ねて大きな成功を収めた。以下は 2026-12-31 に検索で書誌と要旨を確認した範囲の記述である（各論文の本文の数値は要旨の記述による）。
+
+::: table 深層強化学習の主な成果 {#opt:table-deep-rl}
+| 年 | 成果 | 内容（要旨による） | 出典 |
+|---|---|---|---|
+| 2015 | DQN | 画面の画素から Q 関数を深いネットワークで学び、49 本のアタリ 2600 のゲームで同じ構造・同じ設定のまま学習。経験再生と、目標を固定する別のネットワークで学習を安定させた | V. Mnih ほか, Nature 518 (2015) 529–533 |
+| 2016 | AlphaGo | 人の棋譜による教師あり学習と自己対局の強化学習で方策と価値のネットワークを訓練し、モンテカルロ木探索と組み合わせた。ヨーロッパ王者に 5 対 0 で勝った | D. Silver ほか, Nature 529 (2016) 484–489 |
+| 2017 | AlphaGo Zero | 人のデータを使わず、ルールだけから自己対局の強化学習で学び、AlphaGo に 100 対 0 で勝った | D. Silver ほか, Nature 550 (2017) 354–359 |
+| 2018 | AlphaZero | 同じ算法と構造でチェス・将棋・囲碁を学んだ | D. Silver ほか, Science 362 (2018) 1140–1144 |
+| 2022 | InstructGPT | 人の順位づけから報酬の模型を学び、それを最大にするよう言語模型を強化学習で調整した（人のフィードバックからの強化学習） | L. Ouyang ほか, NeurIPS 2022（arXiv:2203.02155） |
+:::
+
+DQN の経験再生は標本を混ぜて相関を減らし、目標のネットワークは \ref{opt:two-state-divergence} で見た「目標が一緒に逃げる」現象を遅らせる工夫と解釈できる。ただし、これらの工夫のもとでの収束を一般に保証する定理は知られておらず（2026-12-31 時点での理解。網羅的には確認していない）、理論と実践の間には大きな隔たりがある。
+
+## 問題 {#opt:sec-dv-problems}
+
+::: problem {#opt:prob-dv-on-policy}
+\ref{opt:two-state-divergence} の連鎖で、標本の重みを $d'=(q,1-q)$（$0\le q\le1$）とする。$B$ を求め、期待値の反復が小さい $\alpha>0$ で収束する $q$ の範囲を求めよ。
+:::
+
+::: solution
+$B=q\cdot1\cdot(2\gamma-1)+(1-q)\cdot2\cdot(2\gamma-2)=q(2\gamma-1)-4(1-q)(1-\gamma)$ である。反復は $\theta_{k}=(1+\alpha B)^{k}\theta_{0}$ なので、小さい $\alpha$ で収束するのは $B<0$、すなわち $q(2\gamma-1)<4(1-q)(1-\gamma)$ のときである。$\gamma\le\frac12$ ならすべての $q<1$ と、$\gamma<\frac12$ なら $q=1$ でも収束する。$\gamma>\frac12$ では $q<\frac{4(1-\gamma)}{4(1-\gamma)+2\gamma-1}=\frac{4-4\gamma}{3-2\gamma}$ が条件である。定常分布 $q=0$ は常にこの範囲に入る。
+:::
+
+::: problem {#opt:prob-dv-residual}
+\ref{opt:two-state-divergence} の設定で、残差勾配法の期待値の反復 $\theta_{k+1}\defeq\theta_{k}-\alpha\nabla_{\theta}\frac12\norm{\gamma P\Phi\theta-\Phi\theta}_{d'}^{2}$ を書き下し、$0<\alpha<\frac{2}{(2\gamma-1)^{2}}$ なら $\theta_{k}\to0$ となることを示せ（$\gamma\ne\frac12$）。
+:::
+
+::: solution
+$d'=(1,0)$ なので $\frac12\norm{\gamma P\Phi\theta-\Phi\theta}_{d'}^{2}=\frac12\bigl(\gamma\cdot2\theta-\theta\bigr)^{2}=\frac12(2\gamma-1)^{2}\theta^{2}$ で、その勾配は $(2\gamma-1)^{2}\theta$ である。よって $\theta_{k+1}=(1-\alpha(2\gamma-1)^{2})\theta_{k}$ で、$0<\alpha(2\gamma-1)^{2}<2$ なら $\abs{1-\alpha(2\gamma-1)^{2}}<1$ となり $\theta_{k}\to0$ である。半勾配 TD が目標 $2\gamma\theta$ を固定して $\theta$ だけを動かすのに対し、残差勾配法は目標の側の $\theta$ も微分するので、二乗誤差の勾配降下になり発散しない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 二つの反例はどちらも報酬が $0$ で、真の価値関数が近似の範囲に入っている。したがって発散は近似の誤差のせいではなく、更新の仕組みそのもの（方策オフ型の重みとブートストラップの組み合わせ）から来る。上の反例で $\gamma=0.99$ を選んだのは数値を具体的にするためで、\ref{opt:baird-counterexample.1} の二次式の根の和 $\frac{17\gamma-15}{7}$ と積 $\frac{26(1-\gamma)}{49}$ がともに正になる $\frac{15}{17}<\gamma<1$ では、固有値の実部が正になる（実根でないときも、反復は一般の初期値で振動しながら発散する。ここでは証明しない）。
+
+**変形と一般化.** 方策オフ型でも収束するように設計された算法として、勾配 TD 法（二乗射影ベルマン誤差の勾配を二つの時間尺度で追う）や、標本の重みを補正する強調 TD 法がある（ここでは扱わない）。非線形な関数近似では、方策に従った標本でも TD 学習が発散しうることが、ツィツィクリスとヴァン・ロイの論文で例示されている（要旨による）。
+
+**高い視点から.** 表形式の学習が「自分の地図の一区画を、隣の区画の記録に合わせて直す」ことだとすれば、関数近似は「一枚の絵の具の塗り方を変えると、地図全体の色が一斉に変わる」ことにあたる。隣の区画の記録に合わせて直したつもりが、その隣の区画の色も変えてしまい、追いかけっこが止まらなくなるのが発散である。定常分布で重みをつけることは、実際によく通る区画ほど丁寧に合わせることで、この追いかけっこに歯止めをかける。深層強化学習の多くの工夫は、理論が保証しないこの歯止めを、経験に基づいて付け加えたものと見ることができる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

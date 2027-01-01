@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>対称な方法と合成法 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/07-geometric-integration/04-symmetric-composition.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 対称な方法と合成法 {#num:page-gi-composition keywords="factorization Phi_h - phi_h = h^{p+1} E(h, y) and principal error term, composition lemma for two near-flow maps, symmetric methods Phi_{-h} o Phi_h = id, symmetric methods have even order, implicit midpoint and Stormer-Verlet are symmetric, adjoint of explicit Euler is implicit Euler, rho-reversible vector fields and reversible maps, symmetric and rho-compatible methods are reversible, composition methods Phi_{gamma_s h} o ... o Phi_{gamma_1 h}, order conditions sum gamma = 1 and sum gamma^{p+1} = 0, Yoshida triple jump gamma_1 = gamma_3 = 1/(2 - 2^{1/(2k+1)}), gamma_2 = - 2^{1/(2k+1)}/(2 - 2^{1/(2k+1)}), fourth-order explicit symplectic method, numerical order check for the Kepler problem"}
+
+\ref{num:stormer-verlet} は 2 次の精度をもつシンプレクティックな方法だった。精度を上げるには、\ref{num:gauss-runge-kutta} のような陰的な方法を使う道のほかに、低い次数の方法を、刻み幅の倍率を変えて何回か合成する道がある。合成したものは、もとの方法がシンプレクティックならシンプレクティックであり、分離可能なハミルトニアンなら陽的なままである。このページでは、まず時間を逆にしても形が変わらない「対称な」方法の次数が必ず偶数になることを示し、それを使って、吉田による 3 段の合成で 2 次の方法から 4 次の方法を作る係数を導く。
+
+## 記法と定義の確認 {#num:sec-gc-notation}
+
+::: notation
+- 自励系 $y'=f(y)$（$f\colon U\to\R^{D}$ は $C^{\infty}$ 級）の流れを $\varphi_{t}$ とし、一段写像の約束は \ref{num:one-step-map} に従う。
+- $\R\times U$ の部分集合 $\mathcal D$ が、$(h,y)\in\mathcal D$ なら $\tau\in[0,1]$ について $(\tau h,y)\in\mathcal D$ を満たすとき、**$h$ について星形**という。開集合 $\mathcal O\supset\{0\}\times U$ に対し $\mathcal O^{\star}\defeq\{(h,y):\text{すべての }\tau\in[0,1]\text{ で }(\tau h,y)\in\mathcal O\}$ は $h$ について星形で、$\{0\}\times U$ を含む開集合である（線分 $\{(\tau h,y)\}$ はコンパクトなので $\mathcal O$ の中に $\varepsilon$ 近傍をもち、$\abs{(\tau h',y')-(\tau h,y)}\le\abs{h'-h}+\abs{y'-y}$ から近くの点の線分もその中に入る）。流れの定義域（\ref{ode:flow-def}）と \ref{num:gi-implicit-step} の定義域は $h$ について星形である。以下、一段写像や合成写像の定義域は、必要なら $\mathcal O^{\star}$ に取り替えて、$h$ について星形とする。
+- 一段写像 $F$ と実数 $\alpha$ について、「$F_{h}(y)=\varphi_{\alpha h}(y)+h^{p+1}A(h,y)$（$A$ は $C^{\infty}$ 級）」という形の等式を、$\{0\}\times U$ を含む $h$ について星形の開集合の上での等式として扱う。
+- \ref{calc:taylor-integral}、\ref{calc:differentiation-under-integral}、\ref{calc:multivariable-chain-rule}、\ref{num:one-step-order-taylor}、\ref{num:gi-implicit-step}、\ref{num:symplectic-map-basic} を使う。
+- **選択公理**：このページの議論の中では使わない（$\ZF$ で足りる）。扱うのは有限個の写像の合成と、具体的な代数方程式の実数解（奇数乗根）だけである。
+:::
+
+## 誤差の主要項と合成 {#num:sec-gc-expansion}
+
+::: lemma 次数の言い換え {#num:order-factorization keywords="for a one-step map, order p iff all h-derivatives of Phi_h - phi_h of order <= p vanish at h = 0 iff Phi_h(y) - phi_h(y) = h^{p+1} E(h, y) with E smooth; principal error term E(0, y) = (1/(p+1)!) d^{p+1}/dh^{p+1} (Phi_h - phi_h) at h = 0" index="誤差の主要項|ごさのしゅようこう" refname="次数の言い換え"}
+$\mathcal D$ を $\{0\}\times U$ を含む $h$ について星形の開集合、$R\colon\mathcal D\to\R^{D}$ を $C^{\infty}$ 級とし、$p\ge0$ とする。
+1. すべての $y\in U$ と $0\le k\le p$ で $\partial_{h}^{k}R(0,y)=0$ なら、$\mathcal D$ 上の $C^{\infty}$ 級写像 $E$ で $R(h,y)=h^{p+1}E(h,y)$、$E(0,y)=\frac{1}{(p+1)!}\partial_{h}^{p+1}R(0,y)$ となるものがある。
+2. 一段写像 $\Phi_{h}$ について、次の 3 条件は同値である：(a) 次数 $p$ をもつ。(b) すべての $y$ と $0\le k\le p$ で $\partial_{h}^{k}(\Phi_{h}-\varphi_{h})(y)\vert_{h=0}=0$。(c) $\Phi_{h}(y)=\varphi_{h}(y)+h^{p+1}E(h,y)$（$E$ は $C^{\infty}$ 級）。このとき $E(0,y)$ を**誤差の主要項**という。
+:::
+
+::: proof
+1：$(h,y)\in\mathcal D$ を固定すると、$s\mapsto(s,y)$ は $0$ と $h$ を結ぶ線分の上で $\mathcal D$ に属する。\ref{calc:taylor-integral} を $n=p$ で各成分に使い、$s=\tau h$ と置換すると
+$$
+R(h,y)=\frac{1}{p!}\int_{0}^{h}\partial_{h}^{p+1}R(s,y)(h-s)^{p}\,ds=\frac{h^{p+1}}{p!}\int_{0}^{1}\partial_{h}^{p+1}R(\tau h,y)(1-\tau)^{p}\,d\tau
+$$
+となる。$E(h,y)$ を最後の積分に $\frac{1}{p!}$ を掛けたものと定めると、被積分関数は $(h,y,\tau)$ について $C^{\infty}$ 級なので、\ref{calc:differentiation-under-integral} を繰り返し使って $E$ は $C^{\infty}$ 級である。$E(0,y)=\frac{1}{p!}\partial_{h}^{p+1}R(0,y)\int_{0}^{1}(1-\tau)^{p}d\tau=\frac{1}{(p+1)!}\partial_{h}^{p+1}R(0,y)$ である。
+
+2：(b)⇒(c) は 1 から、(c)⇒(a) はコンパクト集合 $K$ と $h_{0}$ をとって $\abs{E}$ の $[-h_{0},h_{0}]\times K$ 上の最大値を $C$ とすれば従う。(a)⇒(b) を示す。ある $y$ とある $k\le p$ で $\partial_{h}^{k}R(0,y)\neq0$（$R\defeq\Phi_{h}-\varphi_{h}$）と仮定し、そのような最小の $k$ をとる。1 を $p=k-1$ で使うと $R(h,y)=h^{k}E_{k}(h,y)$、$E_{k}(0,y)=\frac{1}{k!}\partial_{h}^{k}R(0,y)\neq0$ である（$k=0$ のときは 1 を使わずに $E_{0}\defeq R$ とする）。一方 (a) より、$K=\{y\}$ について $\abs{h}^{k}\abs{E_{k}(h,y)}\le C\abs{h}^{p+1}$ なので、$h\neq0$ で $\abs{E_{k}(h,y)}\le C\abs{h}^{p+1-k}\to0$（$h\to0$）となり、$E_{k}$ の連続性から $E_{k}(0,y)=0$ となって矛盾する。
+:::
+
+::: lemma 二つの写像の合成 {#num:composition-expansion keywords="if F_h = phi_{alpha h} + h^{p+1} A(h, .) and G_h = phi_{beta h} + h^{p+1} B(h, .) then G_h o F_h = phi_{(alpha + beta) h} + h^{p+1} C(h, .) with C(0, y) = A(0, y) + B(0, y): leading error terms add" index="合成の誤差の主要項|ごうせいのごさのしゅようこう"}
+$F$、$G$ を一段写像、$\alpha,\beta\in\R$、$p\ge0$ とし、$C^{\infty}$ 級の $A$、$B$ で
+$$
+F_{h}(y)=\varphi_{\alpha h}(y)+h^{p+1}A(h,y),\qquad G_{h}(z)=\varphi_{\beta h}(z)+h^{p+1}B(h,z)
+$$
+が成り立つとする。このとき、$C^{\infty}$ 級の $C$ で、$\{0\}\times U$ の近傍の上で
+$$
+G_{h}(F_{h}(y))=\varphi_{(\alpha+\beta)h}(y)+h^{p+1}C(h,y),\qquad C(0,y)=A(0,y)+B(0,y)
+$$
+となるものがある。
+:::
+
+::: proof
+**Step 1（$F_{h}(y)$ と $\varphi_{\alpha h}(y)$ のずれを運ぶ）.** 【主張：$C^{\infty}$ 級の行列値関数 $K$ で $K(0,y)=I$、$G_{h}(F_{h}(y))-G_{h}(\varphi_{\alpha h}(y))=h^{p+1}K(h,y)A(h,y)$ となるものがある】 $(h,y)$ が $\{0\}\times U$ に十分近ければ、線分 $\varphi_{\alpha h}(y)+\theta h^{p+1}A(h,y)$（$0\le\theta\le1$）は $G_{h}$ の定義域に入る。$K(h,y)\defeq\int_{0}^{1}DG_{h}\bigl(\varphi_{\alpha h}(y)+\theta h^{p+1}A(h,y)\bigr)\,d\theta$ とおくと、微分積分学の基本定理を $\theta\mapsto G_{h}(\varphi_{\alpha h}(y)+\theta h^{p+1}A)$ に使って主張の等式を得る。$K$ は \ref{calc:differentiation-under-integral} により $C^{\infty}$ 級で、$G_{0}=\mathrm{id}$ から $DG_{0}=I$ なので $K(0,y)=I$ である。
+
+**Step 2（流れの合成）.** 【主張：$G_{h}(\varphi_{\alpha h}(y))=\varphi_{(\alpha+\beta)h}(y)+h^{p+1}B(h,\varphi_{\alpha h}(y))$】 $G$ の仮定に $z=\varphi_{\alpha h}(y)$ を代入し、流れの性質 $\varphi_{\beta h}\circ\varphi_{\alpha h}=\varphi_{(\alpha+\beta)h}$（\ref{ode:flow-theorem.2}）を使えばよい。
+
+Step 1・2 から $C(h,y)\defeq K(h,y)A(h,y)+B(h,\varphi_{\alpha h}(y))$ とおけばよい。$C$ は $C^{\infty}$ 級で、$\varphi_{0}(y)=y$ と $K(0,y)=I$ から $C(0,y)=A(0,y)+B(0,y)$ である。
+:::
+
+## 対称な方法 {#num:sec-gc-symmetric}
+
+::: definition 対称な方法 {#num:symmetric-method keywords="adjoint method Phi*_h = (Phi_{-h})^{-1}; symmetric (self-adjoint, time-reversible) method: Phi_{-h} o Phi_h = id near {0} x U" index="対称な方法（数値解法）|たいしょうなほうほうすうちかいほう, 随伴な方法|ずいはんなほうほう, 自己随伴な方法|じこずいはんなほうほう" refname="対称な方法"}
+一段写像 $\Phi$ が、$\{0\}\times U$ を含む開集合の上で $\Phi_{-h}(\Phi_{h}(y))=y$ を満たすとき、$\Phi$ を**対称な方法**という。一般に、$\Phi_{-h}$ の（局所的な）逆写像 $\Phi_{h}^{\ast}\defeq(\Phi_{-h})^{-1}$ を $\Phi$ の**随伴**といい、対称な方法とは $\Phi^{\ast}=\Phi$ となる方法である。
+:::
+
+::: intuition
+対称な方法とは、刻み幅 $h$ で 1 歩進んだあと、同じ方法を刻み幅 $-h$ で使うと、ちょうど元の点に戻る方法である。真の流れは $\varphi_{-h}\circ\varphi_{h}=\mathrm{id}$ を満たすので、この性質を数値解法にも求めることになる。
+:::
+
+::: theorem 対称な方法の次数は偶数 {#num:symmetric-even-order keywords="if a symmetric method has odd order p then it has order p + 1; hence the maximal order of a symmetric method is even; proof by the composition lemma with alpha = 1, beta = -1" index="対称な方法の次数|たいしょうなほうほうのじすう" refname="対称な方法の次数は偶数"}
+対称な方法 $\Phi$ が奇数の次数 $p$ をもつなら、$\Phi$ は次数 $p+1$ をもつ。とくに、次数 $1$ をもつ対称な方法は次数 $2$ をもつ。
+:::
+
+::: intuition
+対称な方法では、刻み幅を $-h$ に替えても誤差の主要項の形が変わらないので、主要項が $h$ の奇数乗なら、行って帰ったときに打ち消し合わずに残ってしまう。行って帰ると必ず元に戻ることから、その主要項は $0$ でなければならない。
+:::
+
+::: proof
+**Step 1（主要項の形）.** 【主張：$E$ を $\Phi$ の \ref{num:order-factorization.2} の (c) の $E$ とすると、$\Phi_{-h}(z)=\varphi_{-h}(z)+h^{p+1}(-1)^{p+1}E(-h,z)$】 (c) の $h$ を $-h$ に替えれば $\Phi_{-h}(z)=\varphi_{-h}(z)+(-h)^{p+1}E(-h,z)$ である。
+
+**Step 2（合成）.** 【主張：$E(0,y)+(-1)^{p+1}E(0,y)=0$】 \ref{num:composition-expansion} を $F_{h}=\Phi_{h}$（$\alpha=1$、$A=E$）、$G_{h}=\Phi_{-h}$（$\beta=-1$、$B(h,z)=(-1)^{p+1}E(-h,z)$）に使うと、$\Phi_{-h}(\Phi_{h}(y))=\varphi_{0}(y)+h^{p+1}C(h,y)$、$C(0,y)=E(0,y)+(-1)^{p+1}E(0,y)$ となる。対称性から左辺は $y=\varphi_{0}(y)$ なので、$h\neq0$ で $C(h,y)=0$ であり、連続性から $C(0,y)=0$ である。
+
+**Step 3（結論）.** 【主張：$p$ が奇数なら次数 $p+1$】 $p$ が奇数なら $(-1)^{p+1}=1$ なので、Step 2 から $2E(0,y)=0$ である。\ref{num:order-factorization.1} を $R=E$、$p=0$ で使うと $E(h,y)=h\tilde E(h,y)$（$\tilde E$ は $C^{\infty}$ 級）で、$\Phi_{h}(y)-\varphi_{h}(y)=h^{p+2}\tilde E(h,y)$ となる。\ref{num:order-factorization.2} より次数 $p+1$ をもつ。
+
+::: hypcheck
+- **対称性**：Step 2 で $\Phi_{-h}\circ\Phi_{h}=\mathrm{id}$ として使った。対称でない方法では偶数への繰り上げは起きない（陽的オイラー法は次数 $1$ だけ）。
+- **$p$ が奇数**：Step 3 で使った。$p$ が偶数なら Step 2 の等式は $0=0$ で何も言わず、実際、対称な方法の次数は $2$ のまま止まりうる（シュテルマー–フェルレ法は調和振動子で次数 $3$ をもたない：\ref{num:stormer-verlet-properties.2}）。
+- **方法の滑らかさ**：誤差の分解（\ref{num:order-factorization}）と合成の補題に使った。
+:::
+:::
+
+::: proposition 対称な方法の例 {#num:symmetric-examples keywords="implicit midpoint rule is symmetric and has order 2; symplectic Euler B is the adjoint of A: Phi^B_{-h} o Phi^A_h = id; Stormer-Verlet is symmetric, hence of order two for every smooth Hamiltonian; the adjoint of explicit Euler is implicit Euler" index="陰的中点則の対称性|いんてきちゅうてんそくのたいしょうせい"}
+1. \ref{num:implicit-midpoint} は対称で、次数 $2$ をもつ。
+2. \ref{num:symplectic-euler} について、$\{0\}\times U$ の近傍で $\Phi_{-h}^{\mathrm B}\circ\Phi_{h}^{\mathrm A}=\mathrm{id}$、$\Phi_{-h}^{\mathrm A}\circ\Phi_{h}^{\mathrm B}=\mathrm{id}$ である。
+3. シュテルマー–フェルレ法は対称で、任意の $H\in C^{\infty}(U)$ について次数 $2$ をもつ。
+:::
+
+::: proof
+1：$y_{1}=\Phi_{h}(y_{0})$ の段は $Y=y_{0}+\frac{h}{2}f(Y)$ の解で、$Y=\frac{y_{0}+y_{1}}{2}$、$\abs{Y-y_{0}}=\frac{\abs{h}}{2}\abs{f(Y)}$ である。$\Phi_{-h}(y_{1})$ の段は $Y'=y_{1}-\frac{h}{2}f(Y')$ の、$y_{1}$ の近くの解で、$Y'=Y$ はこれを満たす（$y_{1}-\frac{h}{2}f(Y)=y_{1}-\frac{y_{1}-y_{0}}{2}=Y$）。$\abs{Y-y_{1}}=\frac{\abs{h}}{2}\abs{f(Y)}$ は $h$ が小さければ \ref{num:gi-implicit-step.1} の半径以下なので、一意性から $\Phi_{-h}(y_{1})$ の段は $Y$ で、$\Phi_{-h}(y_{1})=y_{1}-hf(Y)=y_{0}$ である。$\partial_{h}\Phi_{h}(y)\vert_{h=0}=f(y)$（段の方程式を $h$ で微分して $h=0$ とおく）から次数 $1$ をもち、\ref{num:symmetric-even-order} から次数 $2$ をもつ。
+
+2：$(Q,P)\defeq\Phi_{h}^{\mathrm A}(q,p)$ とすると、$q=Q-h\nabla_{p}H(q,P)$、$p=P+h\nabla_{q}H(q,P)$ である。これは、$\Phi_{-h}^{\mathrm B}(Q,P)$ の定義の方程式「$q'=Q-h\nabla_{p}H(q',P)$、$p'=P+h\nabla_{q}H(q',P)$」を $(q',p')=(q,p)$ が満たすことを意味する。$\abs{q-Q}=\abs{h}\abs{\nabla_{p}H(q,P)}$ は $h$ が小さければ一意性の半径以下なので、$\Phi_{-h}^{\mathrm B}(Q,P)=(q,p)$ である。もう一方も同様である。
+
+3：$\Phi_{h}^{\mathrm{SV}}=\Phi_{h/2}^{\mathrm B}\circ\Phi_{h/2}^{\mathrm A}$ なので、2 を $h/2$ で使うと
+$$
+\Phi_{-h}^{\mathrm{SV}}\circ\Phi_{h}^{\mathrm{SV}}=\Phi_{-h/2}^{\mathrm B}\circ\bigl(\Phi_{-h/2}^{\mathrm A}\circ\Phi_{h/2}^{\mathrm B}\bigr)\circ\Phi_{h/2}^{\mathrm A}=\Phi_{-h/2}^{\mathrm B}\circ\Phi_{h/2}^{\mathrm A}=\mathrm{id}
+$$
+である。$\Phi^{\mathrm A}$、$\Phi^{\mathrm B}$ はともに $\partial_{h}\vert_{h=0}=f$（\ref{num:symplectic-euler-symplectic} の Step 4）なので、合成 $\Phi_{h}^{\mathrm{SV}}$ の $h$ についての 1 階の係数は $\frac12f+\frac12f=f$ で、次数 $1$ をもつ（\ref{num:one-step-order-taylor.3}）。\ref{num:symmetric-even-order} から次数 $2$ をもつ。
+:::
+
+## 可逆性 {#num:sec-gc-reversible}
+
+::: definition 可逆なベクトル場と可逆な写像 {#num:reversible-map keywords="linear involution rho, rho-reversible vector field f(rho y) = - rho f(y), rho-reversible map rho o Phi = Phi^{-1} o rho, reversible flow rho o phi_t = phi_{-t} o rho; H(q, -p) = H(q, p) gives rho(q, p) = (q, -p)" index="可逆なベクトル場|かぎゃくなべくとるば, 可逆な写像|かぎゃくなしゃぞう, 時間反転対称性|じかんはんてんたいしょうせい" refname="可逆なベクトル場と可逆な写像"}
+$\rho$ を $\R^{D}$ の線形な対合（$\rho^{2}=\mathrm{id}$）で直交変換であるもの、$U$ を $\rho(U)=U$ を満たす開集合とする。$f(\rho y)=-\rho f(y)$（$y\in U$）のとき、$f$ を **$\rho$ 可逆なベクトル場**という。写像 $\Phi$ が $\rho\circ\Phi\circ\rho\circ\Phi=\mathrm{id}$（すなわち $\rho\circ\Phi=\Phi^{-1}\circ\rho$）を満たすとき、**$\rho$ 可逆な写像**という。
+:::
+
+::: intuition
+時間を逆に流すことが、ある線形変換（典型的には速度・運動量の符号を変える変換）で表せるとき、系は可逆であるという。可逆な写像は、1 歩進んで運動量を反転させ、もう 1 歩進んで運動量を戻すと、元の点に戻る。
+:::
+
+::: proposition 可逆な流れと可逆な方法 {#num:symmetric-reversible keywords="if H(q, -p) = H(q, p) the Hamiltonian vector field is rho-reversible for rho(q, p) = (q, -p); the flow of a rho-reversible field satisfies rho o phi_t = phi_{-t} o rho; Runge-Kutta methods and Stormer-Verlet satisfy rho o Phi_h = Phi_{-h} o rho; such a method is rho-reversible iff it is symmetric" index="可逆な方法|かぎゃくなほうほう"}
+1. $H(q,-p)=H(q,p)$ なら、$\rho(q,p)\defeq(q,-p)$ について $J\nabla H$ は $\rho$ 可逆である。
+2. $f$ が $\rho$ 可逆なら、流れは $\rho\circ\varphi_{t}=\varphi_{-t}\circ\rho$ を満たし、$\varphi_{t}$ は $\rho$ 可逆な写像である。
+3. $f$ が $\rho$ 可逆なら、任意のルンゲ–クッタ法の一段写像は、$\{0\}\times U$ の近傍で $\rho\circ\Phi_{h}=\Phi_{-h}\circ\rho$ を満たす。1 の状況では、シュテルマー–フェルレ法も同じ関係を満たす。
+4. $\rho\circ\Phi_{h}=\Phi_{-h}\circ\rho$ を満たす一段写像について、$\Phi$ が対称であることと、各 $\Phi_{h}$ が（$\{0\}\times U$ の近傍で）$\rho$ 可逆であることは同値である。
+:::
+
+::: proof
+1：$H(q,-p)=H(q,p)$ を微分すると $\nabla_{q}H(q,-p)=\nabla_{q}H(q,p)$、$\nabla_{p}H(q,-p)=-\nabla_{p}H(q,p)$ である。$f=(\nabla_{p}H,-\nabla_{q}H)$ なので $f(\rho y)=(-\nabla_{p}H(y),-\nabla_{q}H(y))=-\rho f(y)$ である。
+
+2：$z(t)\defeq\rho\varphi_{-t}(y)$ とおくと、$z'(t)=-\rho f(\varphi_{-t}(y))=f(\rho\varphi_{-t}(y))=f(z(t))$、$z(0)=\rho y$ なので、解の一意性から $z(t)=\varphi_{t}(\rho y)$ である。ゆえに $\rho\varphi_{-t}=\varphi_{t}\rho$ で、$t$ を $-t$ に替えて主張を得る。さらに $\rho\varphi_{t}\rho\varphi_{t}=\varphi_{-t}\rho\rho\varphi_{t}=\varphi_{-t}\varphi_{t}=\mathrm{id}$ である。
+
+3：段 $Y_{i}$ が $Y_{i}=y+h\sum_{j}a_{ij}f(Y_{j})$ を満たすなら、$\rho$ を掛けて $\rho Y_{i}=\rho y+h\sum_{j}a_{ij}\rho f(Y_{j})=\rho y-h\sum_{j}a_{ij}f(\rho Y_{j})$ となる。これは $\Phi_{-h}(\rho y)$ の段の方程式で、$\rho$ が直交変換なので $\abs{\rho Y_{i}-\rho y}=\abs{Y_{i}-y}$ であり、\ref{num:gi-implicit-step.1} の一意性（$h$ が小さいとき）から $\Phi_{-h}(\rho y)$ の段は $\rho Y_{i}$ である。ゆえに $\Phi_{-h}(\rho y)=\rho y-h\sum_{i}b_{i}f(\rho Y_{i})=\rho\Phi_{h}(y)$ である。シュテルマー–フェルレ法については、まず $\rho\circ\Phi_{h}^{\mathrm A}=\Phi_{-h}^{\mathrm A}\circ\rho$ を示す。$(Q,P)=\Phi_{h}^{\mathrm A}(q,p)$ とすると、1 の偶奇性から $-P=-p+h\nabla_{q}H(q,-P)$、$Q=q-h\nabla_{p}H(q,-P)$ が成り立ち、これは $(Q,-P)$ が $\Phi_{-h}^{\mathrm A}(q,-p)$ の方程式を満たすことを意味する（一意性は上と同様）。$\Phi^{\mathrm B}$ も同様で、$\rho\Phi_{h}^{\mathrm{SV}}=\rho\Phi_{h/2}^{\mathrm B}\Phi_{h/2}^{\mathrm A}=\Phi_{-h/2}^{\mathrm B}\Phi_{-h/2}^{\mathrm A}\rho=\Phi_{-h}^{\mathrm{SV}}\rho$ である。
+
+4：仮定から $\rho\Phi_{h}\rho\Phi_{h}=\Phi_{-h}\rho\rho\Phi_{h}=\Phi_{-h}\Phi_{h}$ である。ゆえに、左辺が恒等写像であること（$\rho$ 可逆）と右辺が恒等写像であること（対称）は同値である。
+:::
+
+## 合成法 {#num:sec-gc-composition}
+
+::: theorem 合成法の次数 {#num:composition-order keywords="composition Psi_h = Phi_{gamma_s h} o ... o Phi_{gamma_1 h} of a method of order p with principal error E: Psi_h = phi_{(sum gamma) h} + h^{p+1} C with C(0, y) = (sum gamma_k^{p+1}) E(0, y); order p + 1 if sum gamma_k = 1 and sum gamma_k^{p+1} = 0; compositions of symplectic maps are symplectic" index="合成法|ごうせいほう" refname="合成法の次数"}
+$\Phi$ を次数 $p$ の一段写像、$E$ を \ref{num:order-factorization.2} の (c) の写像とし、実数 $\gamma_{1},\dots,\gamma_{s}$ について
+$$
+\Psi_{h}\defeq\Phi_{\gamma_{s}h}\circ\cdots\circ\Phi_{\gamma_{2}h}\circ\Phi_{\gamma_{1}h}
+$$
+とおく。
+1. $C^{\infty}$ 級の $C$ で $\Psi_{h}(y)=\varphi_{(\gamma_{1}+\dots+\gamma_{s})h}(y)+h^{p+1}C(h,y)$、$C(0,y)=\bigl(\sum_{k}\gamma_{k}^{p+1}\bigr)E(0,y)$ となるものがある。
+2. したがって $\sum_{k}\gamma_{k}=1$ なら $\Psi$ は次数 $p$ をもち、さらに $\sum_{k}\gamma_{k}^{p+1}=0$ なら次数 $p+1$ をもつ。
+3. $\Phi$ がシンプレクティックな方法なら、$\Psi$ もシンプレクティックな方法である。
+:::
+
+::: intuition
+次数 $p$ の方法を、刻み幅を $\gamma_{1}h,\dots,\gamma_{s}h$ に変えて順に使うと、誤差の主要項はそれぞれ $\gamma_{k}^{p+1}$ 倍されて足し合わされる。倍率の和が $1$ で、$p+1$ 乗の和が $0$ になるように選べば、主要項が打ち消し合って次数が一つ上がる。
+:::
+
+::: proof
+1：$s$ についての帰納法で示す。$s=1$ では、(c) の $h$ を $\gamma_{1}h$ に替えて $\Phi_{\gamma_{1}h}(y)=\varphi_{\gamma_{1}h}(y)+h^{p+1}\gamma_{1}^{p+1}E(\gamma_{1}h,y)$ で、$C(h,y)\defeq\gamma_{1}^{p+1}E(\gamma_{1}h,y)$ とすればよい。$s-1$ 個の合成 $\Psi'_{h}$ について主張が成り立つとすると、$\Psi_{h}=\Phi_{\gamma_{s}h}\circ\Psi'_{h}$ に \ref{num:composition-expansion} を $\alpha=\gamma_{1}+\dots+\gamma_{s-1}$、$\beta=\gamma_{s}$ で使えば、主要項は $\bigl(\sum_{k<s}\gamma_{k}^{p+1}\bigr)E(0,y)+\gamma_{s}^{p+1}E(0,y)$ となる。
+
+2：1 と \ref{num:order-factorization.2} から従う。$\sum\gamma_{k}^{p+1}=0$ なら $C(0,y)=0$ で、\ref{num:order-factorization.1}（$p=0$）から $C(h,y)=h\tilde C(h,y)$ となるので、$\Psi_{h}-\varphi_{h}=h^{p+2}\tilde C$ である。
+
+3：\ref{num:symplectic-map-basic.1} から従う。
+:::
+
+::: theorem 吉田の三段合成 {#num:yoshida-composition keywords="Yoshida's triple jump (1990): if Phi is symmetric of order 2k, then Psi_h = Phi_{gamma_1 h} o Phi_{gamma_2 h} o Phi_{gamma_1 h} with gamma_1 = 1/(2 - 2^{1/(2k+1)}), gamma_2 = - 2^{1/(2k+1)}/(2 - 2^{1/(2k+1)}) is symmetric of order 2k + 2, and these are the only symmetric three-stage coefficients; k = 1 with Stormer-Verlet gives gamma_1 = 1.3512..., gamma_2 = -1.7024..., an explicit fourth-order symplectic method" index="吉田の三段合成|よしだのさんだんごうせい, 三段跳び合成|さんだんとびごうせい, 吉田の 4 次のシンプレクティック積分法|よしだのよじのしんぷれくてぃっくせきぶんほう" refname="吉田の三段合成"}
+$\Phi$ を次数 $2k$（$k\ge1$）の対称な方法とする。
+1. $\gamma_{3}=\gamma_{1}$ とした $\Psi_{h}\defeq\Phi_{\gamma_{3}h}\circ\Phi_{\gamma_{2}h}\circ\Phi_{\gamma_{1}h}$ が $\sum\gamma_{k}=1$ と $\sum\gamma_{k}^{2k+1}=0$ を満たすのは、
+$$
+\gamma_{1}=\gamma_{3}=\frac{1}{2-2^{1/(2k+1)}},\qquad\gamma_{2}=-\frac{2^{1/(2k+1)}}{2-2^{1/(2k+1)}}
+$$
+のときに限る。
+2. このとき $\Psi$ は対称で、次数 $2k+2$ をもつ。$\Phi$ がシンプレクティックなら $\Psi$ もシンプレクティックである。
+:::
+
+::: intuition
+2 次の対称な方法を、前に大きく進み、後ろに少し戻り、もう一度前に大きく進む（三段跳び）ように組み合わせると、4 次の方法になる。同じことを繰り返せば 6 次、8 次と、いくらでも次数を上げられる。そのためには途中で必ず時間を逆向きに進む必要がある。
+:::
+
+::: proof
+**Step 1（係数の導出）.** 【主張：1 が成り立つ】 $\gamma_{3}=\gamma_{1}$ のとき、二つの条件は $2\gamma_{1}+\gamma_{2}=1$、$2\gamma_{1}^{2k+1}+\gamma_{2}^{2k+1}=0$ である。$c\defeq2^{1/(2k+1)}$（$c^{2k+1}=2$ となる唯一の実数）とおく。第 2 式は $\gamma_{2}^{2k+1}=-2\gamma_{1}^{2k+1}=(-c\gamma_{1})^{2k+1}$ で、$x\mapsto x^{2k+1}$ は $\R$ 上狭義単調増加なので $\gamma_{2}=-c\gamma_{1}$ と同値である。第 1 式に代入すると $\gamma_{1}(2-c)=1$ で、$1<c<2$ から $2-c\neq0$ なので、$\gamma_{1}=\frac{1}{2-c}$、$\gamma_{2}=-\frac{c}{2-c}$ となる。逆にこの値は二つの条件を満たす。
+
+**Step 2（対称性）.** 【主張：$\Psi_{-h}\circ\Psi_{h}=\mathrm{id}$】 $\Phi$ は対称なので、任意の実数 $\gamma$ について $\Phi_{-\gamma h}\circ\Phi_{\gamma h}=\mathrm{id}$ である（定義の $h$ を $\gamma h$ に替える）。$\gamma_{3}=\gamma_{1}$ を使うと
+$$
+\Psi_{-h}\circ\Psi_{h}=\Phi_{-\gamma_{1}h}\circ\Phi_{-\gamma_{2}h}\circ\bigl(\Phi_{-\gamma_{1}h}\circ\Phi_{\gamma_{1}h}\bigr)\circ\Phi_{\gamma_{2}h}\circ\Phi_{\gamma_{1}h}
+$$
+となり、内側から順に恒等写像になる。
+
+**Step 3（次数）.** 【主張：$\Psi$ は次数 $2k+2$ をもつ】 Step 1 の条件と \ref{num:composition-order.2}（$p=2k$）から、$\Psi$ は次数 $2k+1$ をもつ。$2k+1$ は奇数で、Step 2 より $\Psi$ は対称なので、\ref{num:symmetric-even-order} から次数 $2k+2$ をもつ。シンプレクティック性は \ref{num:composition-order.3} から従う。
+
+::: hypcheck
+- **$\Phi$ の対称性**：Step 2 で $\Psi$ の対称性に、したがって Step 3 で次数を 1 つ余分に上げるのに使った。対称でない次数 $2k$ の方法に同じ係数を使っても、次数は $2k+1$ にしか上がらない。
+- **$\gamma_{3}=\gamma_{1}$**：Step 2 で使った。対称な配置でないと $\Psi$ は対称にならない。
+- **次数が偶数 $2k$**：Step 1 で $2k+1$ 乗の和を扱い、奇数乗根が実数で一意であることに使った。
+:::
+:::
+
+実数 $\gamma_{k}$ が $\sum\gamma_{k}^{3}=0$ を満たすなら、すべてが正ということはありえないので、2 次の方法から合成で 3 次以上の方法を作るには、必ず負の刻み幅（時間を逆に進む段）が要る。$k=1$ では $\gamma_{1}=\gamma_{3}\approx1.3512$、$\gamma_{2}\approx-1.7024$ で、シュテルマー–フェルレ法に使えば、分離可能なハミルトニアンに対する陽的な 4 次のシンプレクティックな方法が得られる。$k=2$（6 次の方法を作る段）では $\gamma_{1}\approx1.1747$、$\gamma_{2}\approx-1.3493$ である。
+
+この構成は H. Yoshida, "Construction of higher order symplectic integrators", Phys. Lett. A 150 (1990), 262–268 による（書誌と、対称な $2n$ 次の方法から三つの合成で $2n+2$ 次の方法を作る構成であることを要旨と二次資料で確認、2026-12-31。本文は確認していない）。同じ 4 次の方法は E. Forest と R. D. Ruth がそれ以前に得ていたことが、吉田の論文の中で述べられているとされる（二次資料による、2026-12-31 確認）。
+
+::: example 4 次の合成法の数値的な確認 {#num:yoshida-numerical keywords="Kepler problem with eccentricity 0.6 over one period 2 pi: global position error of Stormer-Verlet decreases by factor 4 when N doubles, Yoshida's composition by factor 16" index="吉田の合成法の数値例|よしだのごうせいほうのすうちれい"}
+離心率 $e=0.6$ のケプラー問題（\ref{num:gi-energy-experiment} と同じ初期値）を、1 周期 $T=2\pi$ だけ $N$ 歩で解き、ケプラー方程式から求めた真の位置との誤差 $\abs{q_{N}-q(T)}$ を倍精度で計算した（2026-12-31 に実行）。
+
+| $N$ | シュテルマー–フェルレ | 比 | 吉田の 4 次の合成 | 比 |
+|---|---|---|---|---|
+| 200 | $1.36\times10^{-1}$ | | $1.80\times10^{-3}$ | |
+| 400 | $3.38\times10^{-2}$ | 4.02 | $1.15\times10^{-4}$ | 15.7 |
+| 800 | $8.43\times10^{-3}$ | 4.01 | $7.19\times10^{-6}$ | 15.9 |
+| 1600 | $2.11\times10^{-3}$ | 4.00 | $4.50\times10^{-7}$ | 16.0 |
+| 3200 | $5.27\times10^{-4}$ | 4.00 | $2.81\times10^{-8}$ | 16.0 |
+
+$N$ を 2 倍にすると誤差は約 $2^{2}=4$ 分の 1 と $2^{4}=16$ 分の 1 になり、次数 $2$ と次数 $4$ に合う。吉田の合成は 1 歩あたりシュテルマー–フェルレ法 3 回分の計算量なので、同じ計算量で比べるには $N$ を 3 倍にずらして読む（例えば吉田の $N=400$ はシュテルマー–フェルレ法の $N=1200$ と同じ手間で、誤差は約 $10^{-4}$ と約 $4\times10^{-3}$）。
+:::
+
+## 問題 {#num:sec-gc-problems}
+
+::: problem {#num:prob-gc-euler-adjoint}
+陽的オイラー法 $\Phi_{h}^{\mathrm{EE}}(y)=y+hf(y)$ の随伴は陰的オイラー法 $\Phi_{h}^{\mathrm{IE}}$（$z=y+hf(z)$ の $y$ の近くの解）であることを示せ。さらに、$\Phi_{h/2}^{\mathrm{EE}}\circ\Phi_{h/2}^{\mathrm{IE}}$ が陰的中点則に等しいことを示せ。
+:::
+
+::: solution
+$z=(\Phi_{-h}^{\mathrm{EE}})^{-1}(y)$ は $y=\Phi_{-h}^{\mathrm{EE}}(z)=z-hf(z)$、すなわち $z=y+hf(z)$ を満たす点で、これは陰的オイラー法の定義そのものである（$y$ の近くの解をとる）。次に $w\defeq\Phi_{h/2}^{\mathrm{IE}}(y)$ は $w=y+\frac{h}{2}f(w)$ を満たし、$y_{1}\defeq\Phi_{h/2}^{\mathrm{EE}}(w)=w+\frac{h}{2}f(w)$ である。二式から $y_{1}-w=w-y$、すなわち $w=\frac{y+y_{1}}{2}$ で、$y_{1}=y+hf(w)=y+hf\bigl(\frac{y+y_{1}}{2}\bigr)$ となる。これは陰的中点則である（$w$ は陰的中点則の段 $Y$ に等しい）。
+:::
+
+::: problem {#num:prob-gc-five-stage}
+次数 $2$ の対称な方法 $\Phi$ について、5 段の対称な合成 $\Psi_{h}=\Phi_{\gamma h}\circ\Phi_{\gamma h}\circ\Phi_{\delta h}\circ\Phi_{\gamma h}\circ\Phi_{\gamma h}$ が次数 $4$ をもつための $\gamma$、$\delta$ を求めよ。三段合成より係数の絶対値が小さいことを確かめよ。
+:::
+
+::: solution
+対称な配置なので、Step 2 と同じ議論で $\Psi$ は対称である。\ref{num:composition-order.2}（$p=2$）より、$4\gamma+\delta=1$、$4\gamma^{3}+\delta^{3}=0$ なら次数 $3$、対称性から次数 $4$ をもつ。第 2 式から $\delta=-4^{1/3}\gamma$ で、第 1 式に代入して $\gamma=\frac{1}{4-4^{1/3}}\approx0.4145$、$\delta=-\frac{4^{1/3}}{4-4^{1/3}}\approx-0.6580$ を得る。三段合成の $\abs{\gamma_{1}}\approx1.351$、$\abs{\gamma_{2}}\approx1.702$ より小さく、1 回の刻みが元の $h$ を大きく超えない。その代わり 1 歩あたりの計算量は $\Phi$ の 5 回分になる。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{num:symmetric-even-order} と \ref{num:composition-order} は方法の滑らかさと流れの性質だけを使い、シンプレクティック性やハミルトン系であることは使わない。合成法はどんな自励系にも使える。\ref{num:yoshida-composition} の係数は $\Phi$ によらない。
+
+**変形と一般化.** 吉田の構成を $k=1,2,3,\dots$ と繰り返すと、$3^{k}$ 回の合成で次数 $2k+2$ の対称な方法が得られる。段数を増やして条件を同時に解けば、より少ない合成回数で同じ次数を達成できる（吉田の論文は 6 次と 8 次の係数を数値的に求めている：要旨による）。分離可能なハミルトニアンでは、運動エネルギーとポテンシャルの厳密な流れを交互に合成する「分割法」として同じ考えが現れる。
+
+**高い視点から.** 誤差の主要項が加法的に振る舞うこと（\ref{num:composition-expansion}）は、流れの合成が $h$ の 1 次ではベクトル場の和になることの、もう一段高い次数での類似である。より高い次数ではベクトル場の交換子（リー括弧）が現れ、合成法の次数条件はリー環の言葉（ベイカー–キャンベル–ハウスドルフの公式）で整理される。三段跳びは、ずれの方向を前後に振って打ち消し合わせる工夫で、船が向かい風の中をジグザグに進むことにたとえられる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

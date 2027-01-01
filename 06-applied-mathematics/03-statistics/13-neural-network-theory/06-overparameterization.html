@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>過剰パラメータ化と勾配流 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/13-neural-network-theory/06-overparameterization.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 過剰パラメータ化と勾配流 {#stat:page-overparameterization keywords="over-parameterized neural networks and gradient flow: neural tangent kernel (NTK) Gram matrix G = J J^T, function-space dynamics du/dt = -G (u - y), linearized model and gradient flow converging to the minimum-norm interpolant (kernel regression with the NTK at initialization), two-layer network f(x;W) = m^(-1/2) sum a_r phi(<w_r,x>) with smooth activation: if lambda_min(G(W_0)) >= lambda and m > 64 M^2 n^3 ||u(0)-y||^2 / lambda^4, the squared loss decays like exp(-lambda t) and the weights stay within O(sqrt(n) ||u(0)-y|| / lambda) (lazy training), random Gaussian initialization via Hoeffding and Markov inequalities, Jacot-Gabriel-Hongler 2018, Du-Zhai-Poczos-Singh 2019"}
+
+ここまでのページは、ネットワークが「何を表せるか」と「表せる関数のクラスがどれだけ大きいか」を調べた。しかし、学習で実際に行うのは、損失関数を勾配法で最小化することであり、ネットワークの損失関数はパラメータについて凸ではない。それにもかかわらず、パラメータの数が標本数より十分多い（**過剰パラメータ化**された）ネットワークでは、勾配法が訓練誤差 $0$ の大域的な最小点に速く収束することが観察される。このページでは、その仕組みの一つを数学的に示す。鍵は**ニューラル接核**（NTK）と呼ばれるグラム行列で、学習中の出力の変化はこの行列で決まる。幅 $m$ が大きいと、学習の間パラメータはほとんど動かず、ネットワークはその線形化（初期値での一次近似）のようにふるまう。滑らかな活性化関数をもつ隠れ層一つのネットワークについて、勾配流が二乗損失を指数的に減らすことを完全に証明する（S. S. Du ら (2019) の議論を簡単化したもの）。
+
+## 記法と定義の確認 {#stat:sec-op-notation}
+
+::: notation
+- データ $(x_{i},y_{i})$（$i\le n$、$x_{i}\in\mathbb{R}^{d}$、$y_{i}\in\mathbb{R}$）を固定し、$y\defeq(y_{1},\dots,y_{n})$ とおく。$\abs\cdot$ はユークリッドノルム、行列の $\norm\cdot_{\mathrm F}$ はフロベニウスノルム、$\norm\cdot$ は作用素ノルムである。対称行列 $A$ の最小・最大固有値を $\lambda_{\min}(A)$、$\lambda_{\max}(A)$ と書く。
+- 実対称行列の対角化は \ref{lin:spectral-theorem}、固有値の摂動は \ref{prb:weyl-perturbation}（$\abs{\lambda_{k}(A)-\lambda_{k}(B)}\le\norm{A-B}\le\norm{A-B}_{\mathrm F}$）を使う。$v^{\top}Av\ge\lambda_{\min}(A)\abs v^{2}$ はスペクトル定理から従う。
+- 常微分方程式の最大解と逃避補題は \ref{ode:maximal-solution}, \ref{ode:escape-corollaries}、確率の不等式は \ref{prb:basic-inequalities}, \ref{prb:hoeffding-inequality}、正定値カーネルと最小ノルム補間は \ref{stat:feature-map}, \ref{stat:min-norm-interpolation} のとおり。
+- 体系は $\ZFC$。**選択公理**：このページでは使わない。
+:::
+
+## ニューラル接核と勾配流 {#stat:sec-op-ntk}
+
+::: definition 勾配流とニューラル接核 {#stat:neural-tangent-kernel keywords="gradient flow theta' = -grad L(theta) for the squared loss L(theta) = (1/2) sum (f(x_i;theta) - y_i)^2; Jacobian J(theta) with rows grad_theta f(x_i;theta); neural tangent kernel K_theta(x,x') = <grad_theta f(x;theta), grad_theta f(x';theta)> and its Gram matrix G(theta) = J J^T" index="勾配流|こうばいりゅう, ニューラル接核|にゅーらるせっかく, NTK|えぬてぃーけー"}
+パラメータ $\theta\in\mathbb{R}^{p}$ をもつモデル $f(x;\theta)$ が $\theta$ について $C^{1}$ 級であるとする。
+1. $u(\theta)\defeq(f(x_{1};\theta),\dots,f(x_{n};\theta))$、**二乗損失** $\mathcal{L}(\theta)\defeq\frac12\abs{u(\theta)-y}^{2}$ とし、$J(\theta)$ を第 $i$ 行が $\nabla_{\theta}f(x_{i};\theta)$ の $n\times p$ 行列とする。$\nabla\mathcal{L}(\theta)=J(\theta)^{\top}(u(\theta)-y)$ である。微分方程式 $\theta'(t)=-\nabla\mathcal{L}(\theta(t))$ の解を**勾配流**という（勾配法の刻み幅を $0$ に近づけた極限）。
+2. $K_{\theta}(x,x')\defeq\langle\nabla_{\theta}f(x;\theta),\nabla_{\theta}f(x';\theta)\rangle$ を $\theta$ での**ニューラル接核**、$G(\theta)\defeq J(\theta)J(\theta)^{\top}=(K_{\theta}(x_{i},x_{j}))_{i,j}$ をそのグラム行列という。
+:::
+
+::: intuition
+パラメータを少し動かすと、各データ点での出力がどれだけ動くかは勾配で決まる。二つの入力の勾配の内積（ニューラル接核）は、「一方の点に合わせてパラメータを動かすと、もう一方の点の出力がどれだけ連動して動くか」を表す。
+:::
+
+\ref{stat:feature-map} から、$K_{\theta}$ は特徴写像 $x\mapsto\nabla_{\theta}f(x;\theta)$ をもつ正定値カーネルで、$G(\theta)$ は半正定値である。
+
+::: lemma 出力の空間での力学 {#stat:function-space-dynamics keywords="along a gradient flow, du/dt = -G(theta(t)) (u - y) and d/dt |u - y|^2 = -2 (u - y)^T G (u - y) <= -2 lambda_min(G) |u - y|^2" index="出力の空間での力学|しゅつりょくのくうかんでのりきがく"}
+$\theta(t)$ を勾配流とし、$u(t)\defeq u(\theta(t))$ とおく。このとき
+$$
+\frac{d}{dt}u(t)=-G(\theta(t))\,(u(t)-y),\qquad\frac{d}{dt}\abs{u(t)-y}^{2}=-2(u-y)^{\top}G(\theta(t))(u-y)
+$$
+であり、右辺は $-2\lambda_{\min}(G(\theta(t)))\abs{u(t)-y}^{2}$ 以下である。
+:::
+
+::: proof
+連鎖律から $\frac{d}{dt}u_{i}=\langle\nabla_{\theta}f(x_{i};\theta),\theta'\rangle=-\langle\nabla_{\theta}f(x_{i};\theta),J^{\top}(u-y)\rangle=-(JJ^{\top}(u-y))_{i}$ である。二つ目は $\frac{d}{dt}\abs{u-y}^{2}=2\langle u-y,u'\rangle$ から従い、最後の不等式は $v^{\top}Gv\ge\lambda_{\min}(G)\abs v^{2}$ による。
+:::
+
+グラム行列の最小固有値が学習の間ずっと $\lambda>0$ 以上なら、$\abs{u-y}^{2}$ は $e^{-2\lambda t}$ の速さで $0$ に向かう。問題は、$G(\theta(t))$ は $\theta(t)$ とともに変わることである。まず $G$ が変わらない場合、すなわちモデルを初期値で線形化した場合を調べる。
+
+::: theorem 線形化したモデルの勾配流 {#stat:linearized-gradient-flow keywords="gradient flow for the linearized model f_lin(x;theta) = f(x;theta_0) + <grad f(x;theta_0), theta - theta_0> from theta_0: if G_0 = J_0 J_0^T is invertible, theta(t) - theta_0 = J_0^T G_0^{-1} (I - exp(-t G_0)) (y - u_0), the residual decays as exp(-t G_0)(u_0 - y), the limit is the minimum-norm interpolant, and the limiting predictor is kernel interpolation with the NTK at initialization" index="線形化したモデルの勾配流|せんけいかしたもでるのこうばいりゅう" refname="線形化したモデルの勾配流"}
+$\theta_{0}\in\mathbb{R}^{p}$ を固定し、$f_{\mathrm{lin}}(x;\theta)\defeq f(x;\theta_{0})+\langle\nabla_{\theta}f(x;\theta_{0}),\theta-\theta_{0}\rangle$ とおく。$J_{0}\defeq J(\theta_{0})$、$u_{0}\defeq u(\theta_{0})$、$G_{0}\defeq J_{0}J_{0}^{\top}$ とし、$G_{0}$ は可逆であるとする。$G_{0}=\sum_{k}\lambda_{k}p_{k}p_{k}^{\top}$（正規直交固有ベクトル $p_{k}$、$\lambda_{k}>0$）と書き、$e^{-tG_{0}}\defeq\sum_{k}e^{-t\lambda_{k}}p_{k}p_{k}^{\top}$ とおく。
+1. $f_{\mathrm{lin}}$ の二乗損失の勾配流で $\theta(0)=\theta_{0}$ のものはただ一つで、
+$$
+\theta(t)=\theta_{0}+J_{0}^{\top}G_{0}^{-1}(I-e^{-tG_{0}})(y-u_{0})
+$$
+である。出力の残差は $u_{\mathrm{lin}}(t)-y=e^{-tG_{0}}(u_{0}-y)$ で、$\abs{u_{\mathrm{lin}}(t)-y}\le e^{-\lambda_{\min}(G_{0})t}\abs{u_{0}-y}$ である。
+2. $t\to\infty$ で $\theta(t)\to\theta_{\infty}\defeq\theta_{0}+J_{0}^{\top}G_{0}^{-1}(y-u_{0})$ であり、$\theta_{\infty}$ は $f_{\mathrm{lin}}(x_{i};\theta)=y_{i}$（すべての $i$）をみたす $\theta$ のうち $\abs{\theta-\theta_{0}}$ が最小のものただ一つである。
+3. $f_{\mathrm{lin}}(x;\theta_{\infty})-f(x;\theta_{0})=\sum_{i}\beta_{i}K_{\theta_{0}}(x_{i},x)$（$\beta\defeq G_{0}^{-1}(y-u_{0})$）であり、これはカーネル $K_{\theta_{0}}$ の再生核ヒルベルト空間で残差 $y-u_{0}$ を補間する最小ノルムの関数である。
+:::
+
+::: intuition
+初期値で線形化したモデルを勾配流で学習すると、訓練誤差は指数的に $0$ になり、パラメータは「初期値から最も近い、データを完全に再現するパラメータ」に収束する。得られる予測は、初期値でのニューラル接核を使ったカーネル法の補間と同じである。
+:::
+
+::: proof
+**Step 1（解の検証）.** $f_{\mathrm{lin}}$ の出力は $u_{\mathrm{lin}}(\theta)=u_{0}+J_{0}(\theta-\theta_{0})$、損失の勾配は $J_{0}^{\top}(u_{\mathrm{lin}}(\theta)-y)$ なので、勾配流は線形の方程式 $\theta'=-J_{0}^{\top}(J_{0}(\theta-\theta_{0})+u_{0}-y)$ である。\ref{ode:linear-existence} から、初期値 $\theta_{0}$ の解は $[0,\infty)$ 上にただ一つある。【主張：主張の $\theta(t)$ はこの方程式の解】$\frac{d}{dt}e^{-tG_{0}}=-G_{0}e^{-tG_{0}}$（固有ベクトルごとに微分する）なので、$\theta'(t)=J_{0}^{\top}G_{0}^{-1}G_{0}e^{-tG_{0}}(y-u_{0})=J_{0}^{\top}e^{-tG_{0}}(y-u_{0})$ である。一方 $J_{0}(\theta(t)-\theta_{0})+u_{0}-y=(I-e^{-tG_{0}})(y-u_{0})-(y-u_{0})=-e^{-tG_{0}}(y-u_{0})$ なので、右辺は $J_{0}^{\top}e^{-tG_{0}}(y-u_{0})$ に等しい。$\theta(0)=\theta_{0}$ である。残差の式は今の計算そのもので、$\abs{e^{-tG_{0}}v}\le e^{-\lambda_{\min}t}\abs v$ は固有ベクトルで展開すれば従う。
+
+**Step 2（最小ノルム）.** 【主張：補間する $\theta$ のうち $\abs{\theta-\theta_{0}}$ が最小なのは $\theta_{\infty}$ だけ】$\theta(t)\to\theta_{\infty}$ は $e^{-tG_{0}}\to0$ から従う。$J_{0}(\theta_{\infty}-\theta_{0})=y-u_{0}$ なので $\theta_{\infty}$ は補間する。補間する $\theta$ は $\theta-\theta_{0}=(\theta_{\infty}-\theta_{0})+\zeta$、$J_{0}\zeta=0$ と書け、$\langle\theta_{\infty}-\theta_{0},\zeta\rangle=\langle G_{0}^{-1}(y-u_{0}),J_{0}\zeta\rangle=0$ なので $\abs{\theta-\theta_{0}}^{2}=\abs{\theta_{\infty}-\theta_{0}}^{2}+\abs\zeta^{2}$ である。最小は $\zeta=0$ のときだけである。
+
+**Step 3（カーネル補間）.** $f_{\mathrm{lin}}(x;\theta_{\infty})-f(x;\theta_{0})=\langle\nabla_{\theta}f(x;\theta_{0}),J_{0}^{\top}\beta\rangle=\sum_{i}\beta_{i}\langle\nabla_{\theta}f(x;\theta_{0}),\nabla_{\theta}f(x_{i};\theta_{0})\rangle$ で、これは $\sum_{i}\beta_{i}K_{\theta_{0}}(x_{i},x)$ である。$K_{\theta_{0}}$ のグラム行列は $G_{0}$ で可逆なので、\ref{stat:min-norm-interpolation.1} から、これが残差 $y-u_{0}$ を補間する最小ノルムの関数である。
+
+::: hypcheck
+- **$G_{0}$ の可逆性**：Step 1 で $G_{0}^{-1}$ を使い、Step 2 で補間の解の存在に使った。可逆でなければ、残差は $G_{0}$ の像への射影の成分だけが減り、一般に $0$ にならない。
+- **線形化**：Step 1 で方程式が線形になることに使った。元のモデルでは $J$ が $\theta$ とともに変わり、この計算は成り立たない。次の定理はその差を評価する。
+:::
+:::
+
+## 隠れ層が一つのネットワークの勾配流 {#stat:sec-op-two-layer}
+
+以下、次の設定を考える。$m\ge1$、$a_{r}\in\{-1,1\}$（$r\le m$）を固定し、$W=(w_{1},\dots,w_{m})\in\mathbb{R}^{d\times m}$ をパラメータとして
+$$
+f(x;W)\defeq\frac1{\sqrt m}\sum_{r=1}^{m}a_{r}\,\varphi(\langle w_{r},x\rangle)
+$$
+とおく。活性化関数 $\varphi\colon\mathbb{R}\to\mathbb{R}$ は $C^{2}$ 級で、$\abs{\varphi'}\le1$、$\abs{\varphi''}\le M$ をみたすとし、データは $\abs{x_{i}}\le1$ をみたすとする。出力の重み $a_{r}$ は学習せず、$W$ だけを勾配流で学習する。このとき
+$$
+G(W)_{ij}=\frac1m\sum_{r=1}^{m}\varphi'(\langle w_{r},x_{i}\rangle)\varphi'(\langle w_{r},x_{j}\rangle)\langle x_{i},x_{j}\rangle
+$$
+である（$a_{r}^{2}=1$）。係数 $1/\sqrt m$ により、各ユニットの寄与は小さく、$G(W)$ は $m$ 個の項の平均になる。
+
+::: lemma グラム行列の評価 {#stat:two-layer-gram-bounds keywords="for the two-layer network with |phi'| <= 1, |phi''| <= M and |x_i| <= 1: tr G(W) <= n, so |J^T v| <= sqrt(n) |v|; and ||G(W) - G(W')||_F <= (2 M n / sqrt m) ||W - W'||_F" index="グラム行列の評価|ぐらむぎょうれつのひょうか"}
+1. $\operatorname{tr}G(W)\le n$ であり、すべての $v\in\mathbb{R}^{n}$ で $\abs{J(W)^{\top}v}\le\sqrt n\abs v$ である。
+2. $\norm{G(W)-G(W')}_{\mathrm F}\le\dfrac{2Mn}{\sqrt m}\norm{W-W'}_{\mathrm F}$ である。
+:::
+
+::: proof
+1. 対角成分は $\frac1m\sum_{r}\varphi'(\cdot)^{2}\abs{x_{i}}^{2}\le1$ なので $\operatorname{tr}G\le n$ である。$G$ は半正定値なので $\abs{J^{\top}v}^{2}=v^{\top}Gv\le\lambda_{\max}(G)\abs v^{2}\le\operatorname{tr}G\,\abs v^{2}$ である。
+2. $\abs{\varphi'(s)\varphi'(s')-\varphi'(t)\varphi'(t')}\le\abs{\varphi'(s)-\varphi'(t)}+\abs{\varphi'(s')-\varphi'(t')}\le M(\abs{s-t}+\abs{s'-t'})$ である（$\abs{\varphi'}\le1$ と平均値の定理）。$s=\langle w_{r},x_{i}\rangle$、$t=\langle w_{r}',x_{i}\rangle$ なら $\abs{s-t}\le\abs{w_{r}-w_{r}'}$ なので、コーシー–シュワルツの不等式から
+$$
+\abs{G(W)_{ij}-G(W')_{ij}}\le\frac{2M}m\sum_{r}\abs{w_{r}-w_{r}'}\le\frac{2M}{\sqrt m}\norm{W-W'}_{\mathrm F}
+$$
+である。$n^{2}$ 個の成分について二乗和をとればよい。
+:::
+
+::: theorem 過剰パラメータ化したネットワークの勾配流 {#stat:gradient-flow-convergence keywords="deterministic convergence of gradient flow for the two-layer network: if lambda_min(G(W_0)) >= lambda > 0 and m > 64 M^2 n^3 |u(0) - y|^2 / lambda^4, the gradient flow exists for all t >= 0, |u(t) - y|^2 <= exp(-lambda t) |u(0) - y|^2 and ||W(t) - W_0||_F <= 2 sqrt(n) |u(0) - y| / lambda; the NTK Gram matrix moves by O(1/sqrt m)" index="過剰パラメータ化したネットワークの勾配流|かじょうぱらめーたかしたねっとわーくのこうばいりゅう, 怠惰な学習|たいだながくしゅう" refname="過剰パラメータ化したネットワークの勾配流"}
+初期値 $W_{0}$ について $\lambda_{\min}(G(W_{0}))\ge\lambda>0$ とし、$e_{0}\defeq\abs{u(W_{0})-y}$ が
+$$
+m>\frac{64M^{2}n^{3}e_{0}^{2}}{\lambda^{4}}
+$$
+をみたすとする。このとき勾配流 $W(t)$（$W(0)=W_{0}$）はすべての $t\ge0$ で定まり、
+1. $\abs{u(t)-y}^{2}\le e^{-\lambda t}e_{0}^{2}$、
+2. $\norm{W(t)-W_{0}}_{\mathrm F}\le R'\defeq2\sqrt ne_{0}/\lambda$、
+3. $\norm{G(W(t))-G(W_{0})}_{\mathrm F}\le4Mn^{3/2}e_{0}/(\lambda\sqrt m)$
+
+がすべての $t\ge0$ で成り立つ。
+:::
+
+::: intuition
+初期値でグラム行列の最小固有値が正で、幅が十分大きければ、訓練誤差は指数的に $0$ に向かう。その間、各パラメータは初期値からほとんど動かず（移動量は幅によらないが、ユニット一つあたりでは $1/\sqrt m$ 程度）、グラム行列も $1/\sqrt m$ 程度しか変わらない。ネットワークは学習の間ずっと、初期値での線形化とほぼ同じにふるまう（「怠惰な学習」）。
+:::
+
+::: proof
+**Step 1（最大解）.** 【主張：勾配流の最大解 $W\colon[0,\beta)\to\mathbb{R}^{d\times m}$ がただ一つある】$\varphi\in C^{2}$ なので $-\nabla\mathcal{L}(W)=-J(W)^{\top}(u(W)-y)$ は $C^{1}$ 級で、局所リプシッツである。\ref{ode:maximal-solution} から従う（$t\ge0$ の側だけを考える）。
+
+**Step 2（固有値が保たれる半径）.** $R\defeq\lambda\sqrt m/(4Mn)$ とおく。【主張：$\norm{W-W_{0}}_{\mathrm F}\le R$ なら $\lambda_{\min}(G(W))\ge\lambda/2$、また $R'<R$】\ref{stat:two-layer-gram-bounds.2} から $\norm{G(W)-G(W_{0})}\le\norm{G(W)-G(W_{0})}_{\mathrm F}\le2MnR/\sqrt m=\lambda/2$ で、\ref{prb:weyl-perturbation.3} から $\lambda_{\min}(G(W))\ge\lambda-\lambda/2$ である。$R'<R$ は $2\sqrt ne_{0}/\lambda<\lambda\sqrt m/(4Mn)$、すなわち $8Mn^{3/2}e_{0}<\lambda^{2}\sqrt m$ と同値で、仮定から成り立つ。
+
+**Step 3（半径の中での減衰と移動量）.** $T\defeq\sup\{t\in[0,\beta):\text{すべての }s\in[0,t]\text{ で }\norm{W(s)-W_{0}}_{\mathrm F}<R\}$ とおく（$W$ は連続なので $T>0$）。【主張：$t\in[0,T)$ で $\abs{u(t)-y}^{2}\le e^{-\lambda t}e_{0}^{2}$ かつ $\norm{W(t)-W_{0}}_{\mathrm F}\le R'(1-e^{-\lambda t/2})$】Step 2 と \ref{stat:function-space-dynamics} から $\frac{d}{dt}\abs{u-y}^{2}\le-\lambda\abs{u-y}^{2}$ で、$\frac{d}{dt}(e^{\lambda t}\abs{u-y}^{2})\le0$ から一つ目を得る。\ref{stat:two-layer-gram-bounds.1} から $\norm{W'(s)}_{\mathrm F}=\abs{J^{\top}(u-y)}\le\sqrt n\,e^{-\lambda s/2}e_{0}$ で、$0$ から $t$ まで積分すれば二つ目を得る。
+
+**Step 4（大域解）.** 【主張：$T=\beta=\infty$】$T<\beta$ なら、Step 3 と連続性から $\norm{W(T)-W_{0}}_{\mathrm F}\le R'<R$ で、連続性から $T$ の少し先まで $\norm{W(s)-W_{0}}_{\mathrm F}<R$ となり、$T$ の定義に反する。よって $T=\beta$ で、$W(t)$ は $[0,\beta)$ 上で、$W_{0}$ を中心とする半径 $R'$ の閉球（コンパクト）に留まる。\ref{ode:escape-corollaries.3} から $\beta=\infty$ である。
+
+Step 3, 4 から 1 と 2 が従い、3 は 2 と \ref{stat:two-layer-gram-bounds.2} から $2Mn R'/\sqrt m=4Mn^{3/2}e_{0}/(\lambda\sqrt m)$ として得られる。
+
+::: hypcheck
+- **$\lambda_{\min}(G(W_{0}))>0$**：Step 2, 3 で減衰の速さに使った。$n>dm$ なら $G=JJ^{\top}$ の階数は $dm$ 以下で、最小固有値は $0$ になる。過剰パラメータ化（$dm\ge n$）はこの条件の必要条件である。
+- **幅の条件**：Step 2 で、学習の間の移動量 $R'$ がグラム行列の固有値を保つ半径 $R$ より小さいことに使った。係数 $1/\sqrt m$ の尺度のもとで、$R$ は $\sqrt m$ に比例して大きくなり、$R'$ は $m$ によらない。
+- **$\varphi\in C^{2}$、$\abs{\varphi''}\le M$**：Step 1 の解の存在と一意性、Step 2 のグラム行列のリプシッツ性に使った。ReLU では $\varphi'$ が不連続で、この証明は使えない（補足）。
+- **$\abs{\varphi'}\le1$、$\abs{x_{i}}\le1$**：\ref{stat:two-layer-gram-bounds} の定数に使った。
+:::
+:::
+
+## ランダムな初期値 {#stat:sec-op-random}
+
+\ref{stat:gradient-flow-convergence} の仮定は初期値 $W_{0}$ についての条件である。初期値をランダムにとると、幅が大きいときグラム行列は大数の法則で決定的な行列に近づくので、仮定は高い確率でみたされる。
+
+::: theorem ランダムな初期値からの勾配流 {#stat:gradient-flow-random-init keywords="random initialization w_r ~ N(0, I_d), a_r uniform in {-1,1}: with H_inf_ij = E[phi'(<w,x_i>) phi'(<w,x_j>)] <x_i,x_j> and lambda_0 = lambda_min(H_inf) > 0, if m >= (8 n^2 / lambda_0^2) log(2 n^2 / delta) and m > 2^11 M^2 n^4 (2 phi(0)^2 + 3) / (delta lambda_0^4), then with probability at least 1 - 2 delta the gradient flow drives the squared loss to zero at rate exp(-lambda_0 t / 2)" index="ランダムな初期値からの勾配流|らんだむなしょきちからのこうばいりゅう" refname="ランダムな初期値からの勾配流"}
+$w_{1},\dots,w_{m}$ を $d$ 次元標準正規分布に従う独立な確率ベクトル、$a_{1},\dots,a_{m}$ を $\{-1,1\}$ 上の一様分布に従う独立な確率変数とし、$(w_{r})$ と $(a_{r})$ は独立とする。$\abs{y_{i}}\le1$ とし、$w$ を標準正規分布に従う確率ベクトルとして
+$$
+H^{\infty}_{ij}\defeq E\bigl[\varphi'(\langle w,x_{i}\rangle)\varphi'(\langle w,x_{j}\rangle)\bigr]\langle x_{i},x_{j}\rangle,\qquad\lambda_{0}\defeq\lambda_{\min}(H^{\infty})
+$$
+とおき、$\lambda_{0}>0$ を仮定する。$\delta\in(0,1)$ について
+$$
+m\ge\frac{8n^{2}}{\lambda_{0}^{2}}\log\frac{2n^{2}}\delta\quad\text{かつ}\quad m>\frac{2^{11}M^{2}n^{4}(2\varphi(0)^{2}+3)}{\delta\lambda_{0}^{4}}
+$$
+なら、確率 $1-2\delta$ 以上で、$W_{0}\defeq(w_{1},\dots,w_{m})$ からの勾配流はすべての $t\ge0$ で定まり、$\abs{u(t)-y}^{2}\le e^{-\lambda_{0}t/2}\abs{u(0)-y}^{2}$ をみたす。
+:::
+
+::: intuition
+初期値を正規分布から独立にとると、幅が $n$ と $1/\lambda_{0}$、$1/\delta$ の多項式程度より大きければ、高い確率で、勾配流は訓練誤差を指数的に $0$ にする。$\lambda_{0}$ は、幅が無限大の極限でのグラム行列（ニューラル接核の極限）の最小固有値である。
+:::
+
+::: proof
+**Step 1（グラム行列の集中）.** 【主張：確率 $1-\delta$ 以上で $\lambda_{\min}(G(W_{0}))\ge\lambda_{0}/2$】$(i,j)$ を固定すると、$G(W_{0})_{ij}=\frac1m\sum_{r}\xi_{r}$、$\xi_{r}\defeq\varphi'(\langle w_{r},x_{i}\rangle)\varphi'(\langle w_{r},x_{j}\rangle)\langle x_{i},x_{j}\rangle$ で、$\xi_{r}$ は独立で $[-1,1]$ に値をとり、平均は $H^{\infty}_{ij}$ である。\ref{prb:hoeffding-inequality.3} を $D=4m$ で使うと、$t>0$ について $P(\abs{G(W_{0})_{ij}-H^{\infty}_{ij}}\ge t)\le2e^{-2m^{2}t^{2}/(4m)}=2e^{-mt^{2}/2}$ である。$t=\lambda_{0}/(2n)$ とおくと、$m$ の条件から右辺は $2e^{-m\lambda_{0}^{2}/(8n^{2})}\le\delta/n^{2}$ である。$n^{2}$ 個の成分について和をとると、確率 $1-\delta$ 以上ですべての成分の差が $\lambda_{0}/(2n)$ 未満で、そのとき $\norm{G(W_{0})-H^{\infty}}_{\mathrm F}<\lambda_{0}/2$ である。\ref{prb:weyl-perturbation.3} から主張が従う。
+
+**Step 2（初期の誤差）.** 【主張：確率 $1-\delta$ 以上で $e_{0}^{2}\le2n(2\varphi(0)^{2}+3)/\delta$】$r\ne s$ なら $a_{r},a_{s}$ は互いに、また $W_{0}$ と独立で平均 $0$ なので、
+$$
+E[u_{i}(0)^{2}]=\frac1m\sum_{r,s}E[a_{r}a_{s}]E[\varphi(\langle w_{r},x_{i}\rangle)\varphi(\langle w_{s},x_{i}\rangle)]=E[\varphi(\langle w,x_{i}\rangle)^{2}]
+$$
+である。$\abs{\varphi(t)}\le\abs{\varphi(0)}+\abs t$ と $E[\langle w,x_{i}\rangle^{2}]=\abs{x_{i}}^{2}\le1$ から、これは $2\varphi(0)^{2}+2$ 以下である。よって $E[e_{0}^{2}]\le\sum_{i}2(E[u_{i}(0)^{2}]+y_{i}^{2})\le2n(2\varphi(0)^{2}+3)$ で、\ref{prb:basic-inequalities.1} から主張が従う。
+
+**Step 3（決定的な定理の適用）.** Step 1, 2 の事象がともに起こる確率は $1-2\delta$ 以上である。そのとき $\lambda\defeq\lambda_{0}/2$ について
+$$
+\frac{64M^{2}n^{3}e_{0}^{2}}{\lambda^{4}}\le\frac{64\cdot16M^{2}n^{3}}{\lambda_{0}^{4}}\cdot\frac{2n(2\varphi(0)^{2}+3)}\delta=\frac{2^{11}M^{2}n^{4}(2\varphi(0)^{2}+3)}{\delta\lambda_{0}^{4}}<m
+$$
+なので、\ref{stat:gradient-flow-convergence} が使える。
+
+::: hypcheck
+- **$\lambda_{0}>0$**：Step 1 で使った。データの条件から $\lambda_{0}>0$ を示すのは別の問題である（補足）。
+- **独立性**：Step 1 でヘフディングの不等式に、Step 2 で交差項を消すのに使った。
+- **$\abs{y_{i}}\le1$**：Step 2 の定数に使った。
+:::
+:::
+
+::: remark 文献と極限の描像 {#stat:ntk-history}
+1. A. Jacot, F. Gabriel and C. Hongler, "Neural tangent kernel: convergence and generalization in neural networks", *Advances in Neural Information Processing Systems* 31 (NeurIPS 2018) は、ニューラル接核を導入し、要旨によれば、幅を無限大にする極限で、初期値でのニューラル接核が決定的なカーネルに収束し、学習の間一定に保たれることを示した。データが球面上にあり活性化関数が多項式でないとき、極限のカーネルが正定値であることも示している（書誌と要旨を確認した。2026-12-31）。\ref{stat:gradient-flow-convergence} の 3 は、有限の幅でこの「一定に保たれる」ことの量的な形である。
+2. S. S. Du, X. Zhai, B. Póczos and A. Singh, "Gradient descent provably optimizes over-parameterized neural networks", ICLR 2019（arXiv:1810.02054）は、ReLU を活性化関数とする隠れ層一つのネットワークについて、二つの入力が平行でなければ $\lambda_{0}>0$ であること、幅が $n$、$1/\lambda_{0}$、$1/\delta$ の多項式以上なら、ランダムな初期値からの勾配法が線形の速さで大域的な最小点に収束することを示した（書誌と要旨を確認した。幅の条件の正確な形は確かめていない）。本ページは、活性化関数を滑らかなものに替えて ReLU の微分不可能性の扱いを避け、同じ骨組みの議論を完全に書いたものである。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{stat:gradient-flow-convergence} は初期値の分布を使わない決定的な主張で、ネットワークの具体形は \ref{stat:two-layer-gram-bounds} の二つの評価にしか入っていない。同じ評価が成り立つモデル（深いネットワークで尺度を適切にとったものなど）にはそのまま使える。勾配流を刻み幅 $\eta$ の勾配法に替えても、$\eta$ が $1/\lambda_{\max}(G)$ 程度より小さければ、離散時間で同様の議論が成り立つ。
+
+**変形と一般化.** この「怠惰な」領域では、ネットワークは本質的に固定したカーネル（初期値でのニューラル接核）によるカーネル法であり（\ref{stat:linearized-gradient-flow}）、特徴そのものを学習しない。L. Chizat, E. Oyallon and F. Bach, "On lazy training in differentiable programming", *Advances in Neural Information Processing Systems* 32 (NeurIPS 2019)（arXiv:1812.07956）は、要旨によれば、この現象が過剰パラメータ化に特有のものではなく、暗黙の尺度の選び方から生じることを指摘し、画像認識の深い畳み込みネットワークは怠惰な領域で学習すると性能が落ちることを実験で報告した（書誌と要旨を確認した。2026-12-31）。尺度を $1/m$ にとると、ユニットの分布の勾配流（平均場の極限）が現れ、特徴の学習が起こる。実際の深層学習の成功がどちらの領域で説明されるかは、2026 年 12 月の時点でも研究が続いている（筆者の判断）。
+
+**高い視点から.** 損失関数は非凸の起伏の多い地形だが、過剰パラメータ化すると、初期値のすぐ近くに谷底（訓練誤差 $0$ の点の集まり）が広がっていて、坂を下るだけでそこに着く。地形が凸でなくても、出力の空間で見れば $\frac{d}{dt}u=-G(u-y)$ という、ほぼ線形で安定な流れになっている。パラメータの空間の複雑さを、出力の空間の単純さに写し取るのがニューラル接核の役目である。
+:::
+
+## 問題 {#stat:sec-op-problems}
+
+::: problem {#stat:prob-op-rank}
+\ref{stat:sec-op-two-layer} の設定で、$n>dm$ なら $\lambda_{\min}(G(W))=0$ であることを示せ。
+:::
+
+::: solution
+$J(W)$ は $n\times dm$ 行列なので階数は $dm$ 以下で、$G=JJ^{\top}$ の階数も $dm$ 以下である。$n>dm$ なら $G$ は $n\times n$ の行列で正則でなく、固有値 $0$ をもつ。$G$ は半正定値なので最小固有値は $0$ である。
+:::
+
+::: problem {#stat:prob-op-linear-model}
+$f(x;\theta)=\langle\theta,\psi(x)\rangle$（$\psi\colon\mathbb{R}^{d}\to\mathbb{R}^{p}$ は固定した特徴写像）は線形化と一致する。$\theta_{0}=0$ からの勾配流の極限 $\theta_{\infty}$ は、$\Psi$（第 $i$ 行が $\psi(x_{i})$）が行フルランクのとき $\Psi^{\top}(\Psi\Psi^{\top})^{-1}y$ であることを \ref{stat:linearized-gradient-flow} から確かめ、これが最小ノルムの最小二乗解であることを述べよ。
+:::
+
+::: solution
+$\nabla_{\theta}f(x;\theta)=\psi(x)$ なので $J_{0}=\Psi$、$u_{0}=0$、$G_{0}=\Psi\Psi^{\top}$（行フルランクなので可逆）である。\ref{stat:linearized-gradient-flow.2} から $\theta_{\infty}=\Psi^{\top}(\Psi\Psi^{\top})^{-1}y$ で、これは $\Psi\theta=y$ をみたす $\theta$ のうちノルムが最小のものである。補間できるので最小二乗解であり、最小二乗解の中でノルム最小である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

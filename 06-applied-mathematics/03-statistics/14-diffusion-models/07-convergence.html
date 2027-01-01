@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>収束の理論・流れのマッチング・シュレーディンガー橋 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/14-diffusion-models/07-convergence.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 収束の理論・流れのマッチング・シュレーディンガー橋 {#stat:page-dm-convergence keywords="convergence theory of diffusion models: relative entropy between the true reversed marginals and the generated marginals bounded by the initial mismatch plus the integrated L2 score error (continuous-time, via Fokker-Planck; Girsanov skeleton), Chen-Chewi-Li-Li-Salim-Zhang 2023 (TV bound with discretization), Benton-De Bortoli-Doucet-Deligiannidis 2024 (nearly linear in d), Li-Yan O(d/T); flow matching (Lipman et al. 2023) and stochastic interpolants (Albergo-Vanden-Eijnden 2023): the velocity of the linear interpolant is a conditional expectation, conditional flow matching loss, relation to the score; Schrodinger bridge and entropic optimal transport; recent developments"}
+
+前のページまでで、正しいスコア関数を使えば逆向き SDE と確率流の ODE が前向き過程の周辺分布を逆にたどることを示し（\ref{stat:dm-reverse-marginals}、\ref{stat:dm-probability-flow}）、数値実験で確かめた（\ref{stat:page-dm-numerics}）。実際にはスコア関数は学習で得た近似 $\hat s$ でしかない。このページではまず、近似の 2 乗誤差の時間積分が、生成される分布と目標の分布の相対エントロピーを抑えることを、フォッカー–プランク方程式の計算で示す（\ref{stat:dm-kl-error-bound}）。続いて、時間の離散化も含めた収束の理論を、ギルサノフの定理による証明の骨格とともに紹介する。後半では、拡散モデルと同じ考え方で、雑音から出発する代わりに二つの分布を直線で結ぶ**流れのマッチング**を扱い、その速度場が条件付き期待値として書けること（\ref{stat:dm-interpolant-velocity}）と、スコア関数との関係（\ref{stat:dm-velocity-score}）を示す。最後にシュレーディンガー橋と最近の進展に触れる。
+
+## 記法と定義の確認 {#stat:sec-dmcv-notation}
+
+::: notation
+- 前向き過程の設定は \ref{stat:sec-dmtr-notation} のとおり。\ref{stat:dm-reverse-sde}、\ref{stat:dm-regular-pair}、\ref{stat:dm-kl-derivative} を使う。分散保存型の正規分布への収束は \ref{stat:dm-vp-convergence}、ピンスカーの不等式による全変動距離の評価は \ref{stat:dm-tv-pinsker}、\ref{stat:dm-tweedie}、\ref{stat:dm-optimal-denoiser}、流れによる押し出しは \ref{stat:dm-continuity-pushforward}。
+- 条件付き期待値の性質は \ref{prb:conditional-properties}、ドゥーブ–ディンキンの補題は \ref{prb:doob-dynkin}、パラメータ積分の微分は \ref{meas:parameter-integrals}、変分法の基本補題は \ref{fa:fundamental-lemma}。
+- 体系は $\ZFC$。**選択公理**：このページの証明の中では使わない。条件付き期待値の存在は引用を通じて可算選択公理に依存する。
+:::
+
+## スコア関数の誤差と相対エントロピー {#stat:sec-dmcv-kl}
+
+::: theorem スコア関数の誤差と相対エントロピー {#stat:dm-kl-error-bound keywords="continuous-time error bound for score-based generative models: if the generated reverse SDE uses an approximate score s-hat and starts from r_0, then D(p_{T-s} || r_s) <= D(p_T || r_0) + (1/2) int_{T-s}^T g(t)^2 E_{p_t}|s-hat(t, X) - grad log p_t(X)|^2 dt under regularity (regular pair); for the VP process with r_0 standard Gaussian the initial term is at most (d alpha_T^4 + alpha_T^2 m_2)/2" index="スコア関数の誤差と相対エントロピー|すこあかんすうのごさとそうたいえんとろぴー, 生成分布の誤差評価|せいせいぶんぷのごさひょうか" refname="スコア関数の誤差と相対エントロピー"}
+前向き過程の設定（\ref{stat:sec-dmtr-notation}）で、$\hat s\colon(0,\infty)\times\R^{d}\to\R^{d}$ を連続で $x$ について連続な偏導関数をもつ関数（**スコア関数の近似**）とし、
+$$
+\hat b(s,x)\defeq-b(T-s,x)+g(T-s)^{2}\hat s(T-s,x)
+$$
+とおく。連続な適合過程 $\hat Y$ が $[0,S]$ 上で $d\hat Y_{s}=\hat b(s,\hat Y_{s})ds+\bar g(s)d\bar W_{s}$ をみたし、$\hat Y_{0}$ は確率密度 $r_{0}$ をもつとする。さらに次を仮定する。
+1. 各 $s\in(0,S)$ で $\hat Y_{s}$ は密度 $r(s,\cdot)$ をもち、$r$ は $(0,S)\times\R^{d}$ の上で正で $C^{1,2}$ 級である。
+2. $q(s,\cdot)\defeq p_{T-s}$ とおく。\ref{stat:dm-regular-pair} の第 1 の密度（そこでの $r$）を $q$、第 2 の密度（そこでの $q$）を $r$ とした組は、$(0,S)$ 上の正則な組である。$F(s)\defeq D(q(s,\cdot)\Vert r(s,\cdot))$ は $[0,S]$ で連続である（$s=0$ では $F(0)=D(p_{T}\Vert r_{0})$ とする。また $\hat Y_{S}$ は密度 $r(S,\cdot)$ をもつとし、$F(S)\defeq D(p_{\delta}\Vert r(S,\cdot))$ とする）。
+3. $\varepsilon(t)^{2}\defeq E\abs{\hat s(t,X_{t})-\nabla\log p_{t}(X_{t})}^{2}$ は $t\in[\delta,T]$ について有限で連続である。
+
+このとき $s\in[0,S]$ について
+$$
+D\bigl(p_{T-s}\big\Vert r(s,\cdot)\bigr)\le D(p_{T}\Vert r_{0})+\frac12\int_{T-s}^{T}g(t)^{2}\varepsilon(t)^{2}\,dt
+$$
+が成り立つ。とくに分散保存型で $r_{0}=\varphi_{1}$、データ分布の 2 次のモーメントが $m_{2}<\infty$、$\alpha_{T}^{2}\le\frac12$ なら
+$$
+D\bigl(p_{\delta}\big\Vert r(S,\cdot)\bigr)\le\frac12\bigl(d\alpha_{T}^{4}+\alpha_{T}^{2}m_{2}\bigr)+\frac12\int_{\delta}^{T}\beta(t)\varepsilon(t)^{2}\,dt
+$$
+である。
+:::
+
+::: intuition
+生成される分布のずれ（相対エントロピー）は、「出発点のずれ」と「各時刻のスコア関数の 2 乗誤差を、雑音の強さで重みづけて時間について足したもの」の和で抑えられる。スコア関数を平均 2 乗の意味でよく学習すれば、生成される分布はよい。
+:::
+
+::: proof
+**Step 1（二つのフォッカー–プランク方程式）.** 【主張：$q$ はドリフト $\bar b$、$r$ はドリフト $\hat b$ の、拡散 $\bar g$ のフォッカー–プランク方程式をみたす】$q$ は \ref{stat:dm-reverse-fokker-planck}、$r$ は \ref{stat:dm-fokker-planck-general.2}（$\hat b$ は $[0,S]\times\R^{d}$ で連続で $x$ について連続な偏導関数をもつ）による。
+
+**Step 2（微分の評価）.** 【主張：$s\in(0,S)$ で $F'(s)\le\frac12\bar g(s)^{2}\varepsilon(T-s)^{2}$】$b_{q}-b_{r}=\bar b-\hat b=\bar g^{2}(\nabla\log p_{T-s}-\hat s(T-s,\cdot))$ である。\ref{stat:dm-kl-derivative.1}（第 1 の密度が $q$、第 2 の密度が $r$ で、重みは第 1 の密度）から
+$$
+F'(s)\le\frac1{2\bar g^{2}}\int q\,\bar g^{4}\abs{\nabla\log p_{T-s}-\hat s(T-s,\cdot)}^{2}dx=\frac{\bar g(s)^{2}}2\varepsilon(T-s)^{2}
+$$
+である（$q(s,\cdot)$ は $X_{T-s}$ の密度）。
+
+**Step 3（積分）.** 【主張：結論の第 1 の不等式】$\psi(s)\defeq\frac12\bar g(s)^{2}\varepsilon(T-s)^{2}$ は $[0,S]$ で連続なので、$G(s)\defeq F(s)-\int_{0}^{s}\psi$ は $[0,S]$ で連続、$(0,S)$ で微分可能で $G'\le0$ である。平均値の定理から $G(s)\le G(0)=F(0)$ であり、変数を $t=T-s$ に替えれば主張を得る。
+
+**Step 4（分散保存型）.** 分散保存型では $g^{2}=\beta$ で、\ref{stat:dm-vp-convergence.2} から $D(p_{T}\Vert\varphi_{1})\le\frac12(d\alpha_{T}^{4}+\alpha_{T}^{2}m_{2})$ である。
+
+::: hypcheck
+- **仮定 1・2（密度の存在・滑らかさ・減衰）**：Step 1・2 で \ref{stat:dm-kl-derivative} を使うために要った。ギルサノフの定理による証明（下の注意）では、これらの仮定を外せる。
+- **仮定 3（誤差の連続性）**：Step 3 で $\psi$ の積分を使うのに要った。可積分性だけでも、より細かい議論で同じ結論が得られる。
+- **誤差を測る分布**：誤差 $\varepsilon(t)$ は、生成される分布ではなく真の分布 $p_{t}$ のもとでの平均 2 乗である。これは、スコア関数の学習（\ref{stat:dm-dsm}）が真の分布からの標本で行われることと噛み合っている。相対エントロピーの向き $D(p\Vert r)$ が逆になると、この利点は失われる。
+:::
+:::
+
+::: corollary 全変動距離での評価 {#stat:dm-tv-error-bound keywords="by Pinsker's inequality, TV(p_delta, r_S) <= sqrt((d alpha_T^4 + alpha_T^2 m_2)/4 + (1/4) int beta epsilon^2) for the VP process" index="全変動距離での評価（拡散モデル）|ぜんへんどうきょりでのひょうかかくさんもでる"}
+\ref{stat:dm-kl-error-bound} の分散保存型の場合に、ピンスカーの不等式（\ref{stat:dm-tv-pinsker}）から
+$$
+\frac12\int\abs{p_{\delta}-r(S,\cdot)}\,dx\le\Bigl(\frac{d\alpha_{T}^{4}+\alpha_{T}^{2}m_{2}}4+\frac14\int_{\delta}^{T}\beta\,\varepsilon^{2}\,dt\Bigr)^{1/2}
+$$
+が成り立つ。
+:::
+
+::: remark ギルサノフの定理による評価の骨格 {#stat:dm-girsanov-sketch}
+\ref{stat:dm-kl-error-bound} は、道の空間の上の相対エントロピーを使っても示せる。ここでは骨格だけを説明し、証明はしない。$[0,S]$ の連続関数の空間の上で、真の逆向きの過程（\ref{stat:dm-time-reversal-fact} によれば、出発点 $p_{T}$ の逆向き SDE の解）の道の法則を $\mathbb{Q}$、出発点 $r_{0}$ の生成過程 $\hat Y$ の道の法則を $\hat{\mathbb{P}}$ とする。二つの過程は拡散係数が同じでドリフトだけが違うので、ギルサノフの定理（\ref{prb:girsanov} の多次元・非有界な場合への拡張）から、ラドン–ニコディム導関数が確率積分の指数関数として書け、その対数の期待値を計算すると
+$$
+D(\mathbb{Q}\Vert\hat{\mathbb{P}})=D(p_{T}\Vert r_{0})+\frac12\int_{0}^{S}\bar g(s)^{2}\,E\bigl\lvert\hat s(T-s,\bar X_{s})-\nabla\log p_{T-s}(\bar X_{s})\bigr\rvert^{2}ds
+$$
+となる（$\bar X_{s}=X_{T-s}$）。時刻 $S$ での周辺分布への写像は道の空間からの可測写像なので、相対エントロピーは減り（データ処理不等式）、\ref{stat:dm-kl-error-bound} と同じ評価を得る。この形の議論では、ギルサノフの定理を使うための可積分性（ノビコフの条件など）が問題になり、Chen らは近似の議論でこれを避けている。また、ドリフトの差が確率積分の形で効くので、密度の滑らかさや減衰の仮定は要らない。
+:::
+
+## 離散化を含む収束の理論 {#stat:sec-dmcv-discrete}
+
+実際の生成では、\ref{stat:dm-euler-schemes} のように時間を離散化し、スコア関数の近似も有限個の時刻でしか使わない。ここでは離散化を含む代表的な結果を紹介する。いずれもここでは証明しない。
+
+::: fact チェンらの収束定理 {#stat:dm-chen-theorem keywords="Chen, Chewi, Li, Li, Salim, Zhang, Sampling is as easy as learning the score (ICLR 2023): under an L-Lipschitz score of every q_t, finite second moment m_2 and L2 score error epsilon_score at the discretization times, DDPM with step h <~ 1/L satisfies TV(p_T, q) <~ sqrt(KL(q || gamma)) exp(-T) + (L sqrt(d h) + L m_2 h) sqrt(T) + epsilon_score sqrt(T); polynomial complexity without log-concavity" index="チェンらの収束定理|ちぇんらのしゅうそくていり"}
+オルンシュタイン–ウーレンベック過程 $dX=-X\,dt+\sqrt2\,dW$ を前向き過程とし、データ分布 $q$ について次を仮定する：すべての $t\ge0$ で $\nabla\log q_{t}$（時刻 $t$ の周辺分布のスコア関数）が $L$-リプシッツ（$L\ge1$）、$m_{2}^{2}\defeq E_{q}\abs{\cdot}^{2}<\infty$、刻み $h=T/N$ の各時刻で $E_{q_{kh}}\abs{s_{kh}-\nabla\log q_{kh}}^{2}\le\varepsilon_{\mathrm{score}}^{2}$。このとき、$h\lesssim1/L$ なら、DDPM 型の離散化の出力 $p_{T}$ について
+$$
+\mathrm{TV}(p_{T},q)\lesssim\sqrt{\mathrm{KL}(q\Vert\gamma_{d})}\,e^{-T}+\bigl(L\sqrt{dh}+Lm_{2}h\bigr)\sqrt T+\varepsilon_{\mathrm{score}}\sqrt T
+$$
+が成り立つ（$\lesssim$ は普遍定数倍を除いた不等式）。この定理の記号は論文のもので、このシリーズの記号とは違う：$q$ はデータ分布、$q_{t}$ は前向き過程の時刻 $t$ の周辺分布（このシリーズの $p_{t}$）、$p_{T}$ はアルゴリズムの出力（このシリーズの $p_{T}$ は前向き過程の周辺分布）、$m_{2}$ は 2 次のモーメントの平方根（\ref{stat:dm-vp-convergence} の $m_{2}$ はその 2 乗）である。時間の尺度も違う：論文のオルンシュタイン–ウーレンベック過程は \ref{stat:dm-linear-forward} の $\beta\equiv2$ の分散保存型で、$\alpha_{t}=e^{-t}$ である。一般の $\beta$ の分散保存型（\ref{stat:dm-numerics-experiment} の $\beta(t)=0.1+19.9t$ など）は、時刻を $t\mapsto B(t)/2$（$B(t)=\int_{0}^{t}\beta$）と変えるとこの過程に写るので、$e^{-T}$ は $\alpha_{T}=e^{-B(T)/2}$ に、論文の時刻 $T$ と刻み $h$ は $B(T)/2$ とその尺度での刻みに読み替える。データ分布の対数凹性や関数不等式を仮定せず、すべてのパラメータについて多項式の計算量で済む点が重要である。（S. Chen, S. Chewi, J. Li, Y. Li, A. Salim, A. R. Zhang, "Sampling is as easy as learning the score: theory for diffusion models with minimal data assumptions", ICLR 2023、arXiv:2209.11215。第 3 節の Theorem 2 の主張を論文の本文で確かめた。2026-12-31 確認。）
+:::
+
+::: fact ベントンらの次元についてほぼ線形な評価 {#stat:dm-benton-theorem keywords="Benton, De Bortoli, Doucet, Deligiannidis (ICLR 2024): diffusion models need at most O~(d log^2(1/delta)/epsilon^2) steps to approximate an arbitrary distribution on R^d corrupted with Gaussian noise of variance delta to within epsilon^2 in KL, assuming L2-accurate scores and finite second moment; first bounds linear in d up to logarithmic factors without smoothness assumptions, via stochastic localization" index="ベントンらの収束定理|べんとんらのしゅうそくていり"}
+スコア関数の近似が $L^{2}$ の意味で正確で、データ分布の 2 次のモーメントが有限なら、$\R^{d}$ 上の任意の分布に分散 $\delta$ の正規分布の雑音を加えたもの（早期打ち切りの目標 $p_{\delta}$ に当たる）を、相対エントロピーで $\varepsilon^{2}$ の精度で近似するのに必要な刻みの数は、対数の因子を除いて $d\log^{2}(1/\delta)/\varepsilon^{2}$ 程度で済む。滑らかさの仮定なしに次元について（対数の因子を除いて）線形な評価を与えた最初の結果とされ、ギルサノフの定理による方法に、確率的局所化に着想を得た離散化誤差の扱いを加えて示される。（J. Benton, V. De Bortoli, A. Doucet, G. Deligiannidis, "Nearly $d$-linear convergence bounds for diffusion models via stochastic localization", ICLR 2024、arXiv:2308.03686。要旨を確かめた範囲。2026-12-31 確認。）
+:::
+
+::: remark その後の評価
+G. Li, Y. Yan, "O(d/T) convergence theory for diffusion probabilistic models under minimal assumptions"（arXiv:2409.18959、2024 年 9 月投稿。ICLR 2025 と *Journal of Machine Learning Research* 26 (2025) に掲載）は、1 次のモーメントが有限な任意のデータ分布について、$\ell^{2}$ の意味で正確なスコア関数のもとで、DDPM の出力の全変動距離が対数の因子を除いて $O(d/T)$（$T$ は刻みの数）になることを示し、係数を工夫するとデータの内在的な次元 $k$ について $O(k/T)$ に改善できることも述べている（要旨を確かめた範囲。2026-12-31 確認）。統計的な側面では、K. Oko, S. Akiyama, T. Suzuki, "Diffusion models are minimax optimal distribution estimators", ICML 2023（PMLR 202）が、データの密度がベソフ空間に属するとき、経験的なスコアマッチングの損失を適切に最小化した拡散モデルの生成分布が、全変動距離と 1 次のワッサースタイン距離でほぼミニマックス最適な推定の速さを達成することを示している（要旨を確かめた範囲。同日確認）。
+:::
+
+## 流れのマッチングと確率的補間 {#stat:sec-dmcv-flow-matching}
+
+::: definition 線形補間と流れのマッチング {#stat:dm-linear-interpolant keywords="linear interpolant I_t = (1 - t) X_0 + t X_1 between a source X_0 ~ rho_0 (e.g. standard Gaussian) and a target X_1 ~ rho_1 (data) under any coupling; flow matching: learn a velocity field u(t, x) by regressing on X_1 - X_0; conditional flow matching loss E|u(t, I_t) - (X_1 - X_0)|^2; rectified flow" index="線形補間（確率的補間）|せんけいほかんかくりつてきほかん, 流れのマッチング|ながれのまっちんぐ, 確率的補間|かくりつてきほかん" refname="線形補間と流れのマッチング"}
+$X_{0}$, $X_{1}$ を同じ確率空間上の $\R^{d}$ 値確率変数で $E\abs{X_{0}}+E\abs{X_{1}}<\infty$ をみたすものとし（同時分布は任意）、$t\in[0,1]$ について $I_{t}\defeq(1-t)X_{0}+tX_{1}$ とおく。$I_{t}$ の分布を $\rho_{t}$ と書く。各 $t$ で、\ref{prb:doob-dynkin} を成分ごとに使って $E[X_{1}-X_{0}\mid I_{t}]=v_{t}(I_{t})$ となるボレル関数 $v_{t}$ をとり、$v(t,x)\defeq v_{t}(x)$ を**補間の速度場**とよぶ。速度場の近似 $u(t,x)$ を目的関数 $E\abs{u(t,I_{t})-(X_{1}-X_{0})}^{2}$ の最小化で学習することを**流れのマッチング**という。
+:::
+
+::: intuition
+出発点（たとえば正規分布の標本）と行き先（データ）を組にして直線で結び、各時刻にその直線の上を等速で進む粒子の雲を考える。ある時刻にある場所を通る粒子の速度の平均が、その場所の流れの速さである。
+:::
+
+::: theorem 補間の速度場は条件付き期待値 {#stat:dm-interpolant-velocity keywords="the law rho_t of the linear interpolant solves the continuity equation d_t rho + div(rho v) = 0 weakly with v_t(I_t) = E[X_1 - X_0 | I_t]: d/dt E phi(I_t) = E <grad phi(I_t), v_t(I_t)> for phi in C^1_c; with smooth positive densities and a globally solvable velocity field the flow of v pushes rho_{t_0} to rho_t" index="補間の速度場|ほかんのそくどば" refname="補間の速度場は条件付き期待値"}
+\ref{stat:dm-linear-interpolant} の設定で次が成り立つ。
+1. $\phi\in C_{c}^{1}(\R^{d})$ について、$t\mapsto E[\phi(I_{t})]$ は $[0,1]$ で $C^{1}$ 級で、$\frac{d}{dt}E[\phi(I_{t})]=E\langle\nabla\phi(I_{t}),v_{t}(I_{t})\rangle$ である。
+2. $0<t_{0}<t_{1}<1$ とし、開区間 $J\subset(0,1)$ が $[t_{0},t_{1}]$ を含むとする。$I_{t}$（$t\in J$）が正の密度 $\rho(t,\cdot)$ をもち、$\rho\in C^{1}(J\times\R^{d})$、$v$ は $J\times\R^{d}$ で連続で $x$ について連続な偏導関数をもち、$\rho v$ は $x$ について $C^{1}$ 級で、$[t_{0},t_{1}]\times\R^{d}$ のどの点を通る $\dot x=v(t,x)$ の最大解も $[t_{0},t_{1}]$ 全体で定義されているとする。このとき $\phi(t,t_{0},I_{t_{0}})$ の分布は $\rho_{t}$ である（$\phi(t,t_{0},\xi)$ は常微分方程式の一般解）。
+:::
+
+::: intuition
+直線の上を動く粒子の雲の濃さは、「その場所を通る粒子の平均の速度」による流れに従って動く。したがって、平均の速度場を学習して、その流れに沿って出発点の標本を動かせば、行き先の分布の標本が得られる。
+:::
+
+::: proof
+**Step 1（微分）.** 【主張：$\frac{d}{dt}E[\phi(I_{t})]=E\langle\nabla\phi(I_{t}),X_{1}-X_{0}\rangle$ で、右辺は $t$ について連続】$\frac{d}{dt}\phi(I_{t})=\langle\nabla\phi(I_{t}),X_{1}-X_{0}\rangle$ の絶対値は $\norm{\nabla\phi}_{\infty}(\abs{X_{0}}+\abs{X_{1}})$ で抑えられ、これは可積分である。\ref{meas:parameter-integrals.2} から微分と期待値を交換でき、\ref{meas:parameter-integrals.1}（$\nabla\phi$ の連続性と $I_{t}$ の $t$ についての連続性）から右辺は連続である。
+
+**Step 2（条件付き期待値）.** 【主張：1】$\nabla\phi(I_{t})$ の成分は $\sigma(I_{t})$ 可測で有界なので、\ref{prb:conditional-properties.4} と \ref{prb:conditional-properties.3} から $E\langle\nabla\phi(I_{t}),X_{1}-X_{0}\rangle=E\langle\nabla\phi(I_{t}),E[X_{1}-X_{0}\mid I_{t}]\rangle=E\langle\nabla\phi(I_{t}),v_{t}(I_{t})\rangle$ である。
+
+**Step 3（連続の方程式）.** 【主張：2 の仮定のもとで $J\times\R^{d}$ の上で $\partial_{t}\rho+\nabla\cdot(\rho v)=0$】$\phi\in C_{c}^{\infty}$ について、1 の両辺を密度で書くと $\frac{d}{dt}\int\phi\rho\,dx=\int\langle\nabla\phi,v\rangle\rho\,dx$ である。左辺は、$\partial_{t}\rho$ が $[a,b]\times\operatorname{supp}\phi$（$[a,b]\subset J$）で有界なので \ref{meas:parameter-integrals.2} から $\int\phi\,\partial_{t}\rho\,dx$ に等しい。右辺は、境界項の出ない部分積分で $-\int\phi\,\nabla\cdot(\rho v)\,dx$ に等しい。変分法の基本補題（\ref{fa:fundamental-lemma}）と連続性から主張を得る。
+
+**Step 4（押し出し）.** Step 3 と \ref{stat:dm-continuity-pushforward} から 2 を得る。
+
+::: hypcheck
+- **$E\abs{X_{0}}+E\abs{X_{1}}<\infty$**：Step 1 の優関数と、条件付き期待値の存在に使った。
+- **結合の仕方**：使わなかった。$X_{0}$ と $X_{1}$ が独立でも、最適輸送計画で結合していても成り立つ。結合を変えると速度場 $v$ も変わる。
+- **2 の滑らかさと大域的な解の存在**：Step 3・4 に使った。$\rho_{0}$ が正規分布で $X_{0}$ と $X_{1}$ が独立なら、$t<1$ で $\rho_{t}$ は正の滑らかな密度をもつ（\ref{stat:dm-marginal-smooth} と同じ議論）。
+:::
+:::
+
+::: proposition 条件付き流れのマッチングの目的関数 {#stat:dm-cfm-loss keywords="conditional flow matching: if E|X_1 - X_0|^2 < infinity, then E|u(I_t) - (X_1 - X_0)|^2 = E|u(I_t) - v_t(I_t)|^2 + E|v_t(I_t) - (X_1 - X_0)|^2 for Borel u with E|u(I_t)|^2 finite; the regression target X_1 - X_0 can replace the unknown marginal velocity" index="条件付き流れのマッチング|じょうけんつきながれのまっちんぐ" refname="条件付き流れのマッチングの目的関数"}
+$E\abs{X_{1}-X_{0}}^{2}<\infty$ とし、$t\in[0,1]$ を固定する。ボレル可測な $u\colon\R^{d}\to\R^{d}$ で $E\abs{u(I_{t})}^{2}<\infty$ となるものについて
+$$
+E\abs{u(I_{t})-(X_{1}-X_{0})}^{2}=E\abs{u(I_{t})-v_{t}(I_{t})}^{2}+E\abs{v_{t}(I_{t})-(X_{1}-X_{0})}^{2}
+$$
+が成り立つ。とくに左辺を最小にする $u$ は、$\rho_{t}$ についてほとんど至るところ $v_{t}$ に等しいものに限る。
+:::
+
+::: proof
+\ref{stat:dm-optimal-denoiser} の証明で、$X$ を $I_{t}$、$X_{0}$ を $X_{1}-X_{0}$、$m$ を $v_{t}$ に替えればよい（$v_{t}(I_{t})\in L^{2}$ は条件付きイェンセンの不等式 \ref{prb:conditional-jensen.2} による）。
+:::
+
+::: proposition 補間の速度場とスコア関数 {#stat:dm-velocity-score keywords="for X_0 standard Gaussian independent of data X_1 with E|X_1| finite, the linear interpolant I_t = t X_1 + (1 - t) X_0 is a noisy observation with alpha = t, sigma = 1 - t, and the velocity is v_t(x) = (x + (1 - t) grad log rho_t(x))/t for 0 < t < 1; flow matching and score-based models carry the same information" index="補間の速度場とスコア関数|ほかんのそくどばとすこあかんすう" refname="補間の速度場とスコア関数"}
+$X_{0}\sim\gamma_{d}$ と $X_{1}$ が独立で $E\abs{X_{1}}<\infty$ とし、$0<t<1$ とする。このとき $\rho_{t}$ は正の滑らかな密度（同じ記号 $\rho_{t}$ で書く）をもち、$\rho_{t}$ についてほとんど至るところ
+$$
+v_{t}(x)=\frac{x+(1-t)\nabla\log\rho_{t}(x)}{t}
+$$
+が成り立つ。
+:::
+
+::: proof
+$I_{t}=tX_{1}+(1-t)X_{0}$ は、雑音を加えた観測の設定（\ref{stat:sec-dmsm-notation}）で、データを $X_{1}$、雑音を $Z=X_{0}$、$\alpha=t$、$\sigma=1-t$ としたものである。よって $\rho_{t}$ は正の滑らかな密度をもつ。\ref{stat:dm-tweedie} から $E[X_{0}\mid I_{t}]=-(1-t)\nabla\log\rho_{t}(I_{t})$、$E[X_{1}\mid I_{t}]=(I_{t}+(1-t)^{2}\nabla\log\rho_{t}(I_{t}))/t$ である。差をとると
+$$
+E[X_{1}-X_{0}\mid I_{t}]=\frac{I_{t}+(1-t)^{2}\nabla\log\rho_{t}(I_{t})+t(1-t)\nabla\log\rho_{t}(I_{t})}{t}=\frac{I_{t}+(1-t)\nabla\log\rho_{t}(I_{t})}{t}
+$$
+である。$v_{t}(I_{t})$ も同じ条件付き期待値なので、両者は $\rho_{t}$ についてほとんど至るところ一致する。
+:::
+
+::: fact 流れのマッチングと確率的補間の文献 {#stat:dm-flow-matching-references keywords="flow matching (Lipman, Chen, Ben-Hamu, Nickel, Le, ICLR 2023), stochastic interpolants (Albergo, Vanden-Eijnden, ICLR 2023; Albergo, Boffi, Vanden-Eijnden, JMLR 2025), rectified flow (Liu, Gong, Liu, ICLR 2023)" index="整流フロー|せいりゅうふろー"}
+流れのマッチングは Y. Lipman, R. T. Q. Chen, H. Ben-Hamu, M. Nickel, M. Le, "Flow matching for generative modeling", ICLR 2023（arXiv:2210.02747）が、固定した条件付きの確率の道の速度場への回帰として連続正規化流を学習する方法として導入した。同時期に M. S. Albergo, E. Vanden-Eijnden, "Building normalizing flows with stochastic interpolants", ICLR 2023（arXiv:2209.15571）は、二つの密度をつなぐ補間の確率流の速度を 2 次の損失で学習する方法を与え、M. S. Albergo, N. M. Boffi, E. Vanden-Eijnden, "Stochastic interpolants: a unifying framework for flows and diffusions"（arXiv:2303.08797。*Journal of Machine Learning Research* 26 (2025)）が、拡散モデルと流れを統一する枠組みに広げた。X. Liu, C. Gong, Q. Liu, "Flow straight and fast: learning to generate and transfer data with rectified flow", ICLR 2023（arXiv:2209.03003）は、学習した流れで結合を作り直して道をまっすぐにする「整流」を提案した。（いずれも書誌と要旨を確かめた範囲。2026-12-31 確認。）ここでは証明しない。
+:::
+
+## シュレーディンガー橋 {#stat:sec-dmcv-schrodinger}
+
+::: fact シュレーディンガー橋と最適輸送 {#stat:dm-schrodinger-bridge keywords="Schrodinger bridge problem: minimize the relative entropy D(P || R) over path measures P with prescribed marginals P_0 = mu, P_1 = nu, R a reference Brownian motion; static version is entropic optimal transport; small noise limit is quadratic optimal transport (Leonard 2014 survey); diffusion Schrodinger bridge via iterative proportional fitting, a continuous analogue of Sinkhorn (De Bortoli, Thornton, Heng, Doucet, NeurIPS 2021)" index="シュレーディンガー橋|しゅれーでぃんがーきょう, エントロピー正則化最適輸送|えんとろぴーせいそくかさいてきゆそう"}
+$\R^{d}$ 上の確率測度 $\mu$, $\nu$ と、参照の過程（拡散係数 $\varepsilon>0$ のブラウン運動など）の道の法則 $R$ について、道の空間の確率測度 $P$ で時刻 $0$ と $1$ の周辺分布がそれぞれ $\mu$, $\nu$ となるもののうち、相対エントロピー $D(P\Vert R)$ を最小にするものを求める問題を**シュレーディンガー問題**といい、その解を**シュレーディンガー橋**という。解は、端点の同時分布についての静的な問題（エントロピーで正則化した最適輸送）の解に、参照の過程の橋を貼り合わせたものになり、$\varepsilon\to0$ の極限は 2 乗の費用の最適輸送（\ref{var:ot-wasserstein-distance}）と結びつく。（C. Léonard, "A survey of the Schrödinger problem and some of its connections with optimal transport", *Discrete and Continuous Dynamical Systems* 34 (2014), no. 4, 1533–1574。書誌と要旨・二次資料で確かめた範囲。2026-12-31 確認。）拡散モデルとの関係では、V. De Bortoli, J. Thornton, J. Heng, A. Doucet, "Diffusion Schrödinger bridge with applications to score-based generative modeling", NeurIPS 2021（arXiv:2106.01357）が、反復比例当てはめ（シンクホーンのアルゴリズムの連続版）を拡散過程で近似する方法を与え、その最初の反復が Song らのスコアに基づく方法に一致し、反復を重ねると生成分布と目標の分布のずれが縮むことを述べている（要旨を確かめた範囲。同日確認）。ここでは証明しない。
+:::
+
+::: remark 拡散モデルとシュレーディンガー橋の違い
+拡散モデルでは、前向き過程を固定し、有限の時刻 $T$ で正規分布に「近い」ところまで進めてから逆にたどる。出発点の誤差 $D(p_{T}\Vert\varphi_{1})$（\ref{stat:dm-kl-error-bound}）は $T$ を大きくすると指数的に小さくなるが $0$ にはならない。シュレーディンガー橋は、両端の分布を正確に指定したうえで、参照の過程に最も近い（相対エントロピーの意味で）過程を探すので、有限の時間で正確に二つの分布をつなぐ。流れのマッチング（\ref{stat:dm-linear-interpolant}）も有限の時間で正確につなぐが、確率的な過程ではなく決定論的な流れを使う。
+:::
+
+## 最近の進展 {#stat:sec-dmcv-recent}
+
+以下は 2026-12-31 に検索で確かめた範囲の紹介である（いずれも要旨を確かめた範囲）。
+
+- **言語への拡張**：S. Nie らの "Large language diffusion models"（arXiv:2502.09992、2025 年 2 月投稿、同年 10 月改訂）は、語を隠す前向き過程と、隠した語を予測する逆向き過程からなる離散的な拡散モデル（マスク拡散モデル）LLaDA を、80 億パラメータの規模で事前学習から作り、自己回帰型の同規模のモデルと比べられる性能を報告している。
+- **理論の改良**：上の Li–Yan の $O(d/T)$ の評価（2024–2025 年）のように、離散化の誤差を次元と刻みの数について改良する研究が続いている。
+- **教科書的なまとめ**：C.-H. Lai, Y. Song, D. Kim, Y. Mitsufuji, S. Ermon, "The principles of diffusion models"（arXiv:2510.21890、2025 年 10 月投稿）は、変分的な見方・スコアに基づく見方・流れの見方を統一的に解説している。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{stat:dm-kl-error-bound} では、スコア関数の近似 $\hat s$ がどう得られたか（ニューラルネットワーク、デノイジング・スコアマッチングなど）は使っていない。必要なのは真の分布のもとでの平均 2 乗誤差だけである。\ref{stat:dm-interpolant-velocity} の 1 では、$X_{0}$ と $X_{1}$ の結合の仕方も分布の滑らかさも使っていない。
+
+**変形と一般化.** 確率流 ODE（決定論的な生成）についても収束の評価が研究されているが、逆向き SDE と違って、スコア関数の誤差だけでなくその微分（ヤコビ行列）の誤差の制御が必要になることが多いとされる（\ref{stat:dm-numerics-biased-score} の実験で、ODE の方が誤差に敏感だったことと整合する）。また、補間を $I_{t}=a(t)X_{0}+b(t)X_{1}$ と一般化すると、\ref{stat:dm-velocity-score} と同じ計算で、速度場はスコア関数と $x$ の 1 次結合で書ける。拡散モデルの前向き過程は $a(t)=\sigma_{t}$, $b(t)=\alpha_{t}$ の補間に当たる。
+
+**高い視点から.** 拡散モデル・流れのマッチング・シュレーディンガー橋は、いずれも「簡単な分布から目標の分布への道を、時間とともに変わる確率分布の族として設計し、その族を実現する速度場（またはドリフト）を回帰で学ぶ」という一つの考え方の変種である。どの道を選ぶか（雑音を加える道、直線で結ぶ道、エントロピーの意味で最短の道）によって、学習のしやすさと生成の速さが変わる。数学の言葉では、確率測度の空間の中の曲線を選び、それを連続の方程式で実現するベクトル場を、条件付き期待値として計算することである。
+:::
+
+## 問題 {#stat:sec-dmcv-problems}
+
+::: problem {#stat:prob-dmcv-constant-error}
+分散保存型で、スコア関数の近似の誤差が時刻によらず $\varepsilon(t)\equiv\varepsilon_{0}$ のとき、\ref{stat:dm-kl-error-bound} の第 2 項が $\frac{\varepsilon_{0}^{2}}2\int_{\delta}^{T}\beta$ であることを確かめよ。$\beta(t)=0.1+19.9t$、$T=1$、$\delta=10^{-3}$ のとき、この項を $0.01$ 以下にするには $\varepsilon_{0}$ をどこまで小さくすればよいか。
+:::
+
+::: solution
+$g^{2}=\beta$ なので第 2 項は $\frac12\int_{\delta}^{T}\beta\varepsilon_{0}^{2}dt=\frac{\varepsilon_{0}^{2}}2\int_{\delta}^{T}\beta$ である。$\int_{\delta}^{1}\beta=0.1(1-\delta)+\frac{19.9}2(1-\delta^{2})\approx10.05$ なので、$\frac{\varepsilon_{0}^{2}}2\cdot10.05\le0.01$、すなわち $\varepsilon_{0}\le\sqrt{0.02/10.05}\approx0.0446$ であればよい。
+:::
+
+::: problem {#stat:prob-dmcv-interpolant-gaussian}
+$d=1$、$X_{0}\sim N(0,1)$ と $X_{1}\sim N(m,\tau^{2})$ が独立とする。$0<t<1$ で $\rho_{t}$ を求め、\ref{stat:dm-velocity-score} を使って補間の速度場 $v_{t}(x)$ を求めよ。
+:::
+
+::: solution
+$I_{t}=tX_{1}+(1-t)X_{0}$ は独立な正規確率変数の和なので $\rho_{t}=N(tm,w_{t})$、$w_{t}\defeq t^{2}\tau^{2}+(1-t)^{2}$ である（\ref{stat:dm-gaussian-density.2}）。$\nabla\log\rho_{t}(x)=-(x-tm)/w_{t}$ を代入すると
+$$
+v_{t}(x)=\frac1t\Bigl(x-\frac{(1-t)(x-tm)}{w_{t}}\Bigr)=\frac{(w_{t}-(1-t))x+t(1-t)m}{tw_{t}}
+$$
+である。$w_{t}-(1-t)=t^{2}\tau^{2}-t(1-t)$ なので $v_{t}(x)=\frac{(t\tau^{2}-(1-t))x+(1-t)m}{w_{t}}$ となる。$\tau=1$, $m=0$ なら $v_{t}(x)=\frac{(2t-1)x}{t^{2}+(1-t)^{2}}$ で、$t<\frac12$ では原点へ向かい、$t>\frac12$ では原点から離れる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

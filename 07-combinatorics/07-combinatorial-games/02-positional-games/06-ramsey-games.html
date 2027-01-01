@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ラムゼー型のゲームと計算機による解決 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="07-combinatorics/07-combinatorial-games/02-positional-games/06-ramsey-games.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ラムゼー型のゲームと計算機による解決 {#cgt:page-ramsey-games keywords="clique game: first player wins for n >= R(q,q) by Ramsey and strategy stealing; Maker-Breaker clique game between (1/2) log2 n and 2 log2 n; n^d tic-tac-toe: first player wins for large d by Hales-Jewett, draw by pairing for n >= 3^d - 1 (odd) and n >= 2^{d+1} - 2 (even); Sim cannot end in a draw since R(3,3)=6 and is a second player win (computer); Qubic, Connect Four, Gomoku; solved Hex boards; PSPACE-completeness; recent progress"}
+
+ラムゼー理論の定理は「どう 2 色に塗っても単色の構造がある」と主張する。これは強いゲームの言葉では「引き分けの最終局面がない」ことを意味し、戦略盗用論法（\ref{cgt:strong-game-first-not-lose}）と組み合わせると先手必勝が出る。このページでは、この組み合わせをクリークゲームと高次元の三目並べに使い、逆にペアリング（\ref{cgt:pairing-strategy}）で引き分けになる範囲も示す。さらに、ラムゼー数 $R(3,3)=6$ から引き分けがないとわかる逆形のゲーム Sim を計算機で解き、四目並べ・五目並べ・ヘックスなどの計算機による解決と、位置ゲームの最近の進展を、出典と日付をつけてまとめる。
+
+## 記法と定義の確認 {#cgt:sec-rg-notation}
+
+::: notation
+- ラムゼー数 $R(s,t)$、$R(r)=R(r,r)$ は \tref{comb:ramsey-number}、その有限性と上界 $R(r)<4^{r}$ は \ref{comb:erdos-szekeres-ramsey}、$R(3,3)=6$ は \ref{comb:small-ramsey-numbers.1} のとおり。$K^{n}$ の辺の 2 色の彩色に単色の $K^{s}$ があることは、$n\ge R(s,s)$ なら成り立つ（$R(s,s)$ 頂点の部分完全グラフに制限すればよい）。
+- 組合せ直線とヘイルズ–ジュエットの定理は \ref{comb:combinatorial-line}・\tref{comb:hales-jewett} のとおり。$A_{t}=\{0,\dots,t\}$ である。
+- 強いゲーム・メーカー–ブレイカーゲーム・戦略盗用論法・ペアリングは、それぞれ \ref{cgt:strong-game}・\ref{cgt:maker-breaker}・\ref{cgt:strategy-stealing}・\ref{cgt:pairing} のとおり。
+- 体系は $\ZF$。**選択公理**：使わない。
+:::
+
+## クリークゲーム {#cgt:sec-rg-clique}
+
+::: definition クリークゲーム {#cgt:clique-game keywords="clique game (K_n, K_q): board is the edge set of K_n, winning sets are edge sets of q-cliques" index="クリークゲーム|くりーくげーむ, ラムゼーゲーム|らむぜーげーむ"}
+$n\ge q\ge2$ について、$K_{n}$ の辺全体を盤とし、$q$ 頂点の完全部分グラフの辺集合全体を勝ちの集合とする強いゲームを**クリークゲーム** $(K_{n},K_{q})$ という。同じハイパーグラフ上のメーカー–ブレイカーゲームを、メーカー–ブレイカーのクリークゲームという。
+:::
+
+::: intuition
+二人が完全グラフの辺を自分の色で塗っていき、先に自分の色の $K_{q}$ を作った方が勝ちである。エルデシュとセルフリッジはこれを「ラムゼーゲーム」と呼んだ。
+:::
+
+::: theorem クリークゲームは十分大きな盤で先手必勝 {#cgt:clique-game-first-player keywords="the clique game (K_n, K_q) is a first player win for n >= R(q,q), by Ramsey's theorem and strategy stealing" index="クリークゲームの先手必勝|くりーくげーむのせんてひっしょう" refname="クリークゲームの先手必勝"}
+$n\ge R(q,q)$ なら、クリークゲーム $(K_{n},K_{q})$ で先手は必勝の戦略をもつ。とくに、メーカーが先手のメーカー–ブレイカーのクリークゲームでメーカーが勝つ。
+:::
+
+::: intuition
+盤を塗り終えると、どちらかの色に必ず $K_{q}$ がある（ラムゼーの定理）ので引き分けはなく、強いゲームでは先手は負けない（戦略盗用論法）。だから先手が勝つ。ただし、どう指せば勝てるかはこの証明からはわからない。
+:::
+
+::: proof
+盤を二つに分けるどの分け方 $P\sqcup Q$ も $K^{n}$ の辺の 2 色の彩色を定めるので、$n\ge R(q,q)$ から $P$ か $Q$ が $q$ 頂点の完全部分グラフの辺集合を含む。よって \ref{cgt:strong-game-first-not-lose.2} の仮定が満たされ、先手は必勝の戦略をもつ。後半は \ref{cgt:strong-vs-mb.1} による。
+:::
+
+::: example
+1. $(K_{6},K_{3})$ では、$R(3,3)=6$ から先手必勝である。この系列のための計算（2026-12-31、Python による総当たり）では、先手は自分の 4 手目までに必ず三角形を作れ、3 手目までに作ることは強制できない。
+2. メーカー–ブレイカーのクリークゲームでメーカーが勝つ最大の $q$ を $q(n)$ とする。上の定理と $R(q,q)<4^{q}$（\ref{comb:erdos-szekeres-ramsey}）から、$n\ge4^{q}$ ならメーカーが勝つので $q(n)\ge\lfloor\frac12\log_{2}n\rfloor$ である。一方 \ref{cgt:mb-clique-breaker} から、$n\le2^{q/2}$（$q\ge3$）ならブレイカーが勝つので $q(n)<2\log_{2}n$ である。ベックはその著書で、下からの評価を漸近的に最良の $(2-o(1))\log_{2}n$ まで上げる議論を述べている（Krivelevich の概説による。J. Beck, *Combinatorial Games: Tic-Tac-Toe Theory*, Encyclopedia Math. Appl. 114, Cambridge Univ. Press, 2008。書誌は出版社と MAA の書評で 2026-12-31 に確認、本書は読んでいない）。
+:::
+
+## 高次元の三目並べ {#cgt:sec-rg-nd}
+
+::: definition n^d の三目並べ {#cgt:nd-tic-tac-toe keywords="n^d tic-tac-toe: board {0..n-1}^d, winning sets are geometric lines; combinatorial lines are geometric lines" index="高次元の三目並べ|こうじげんのさんもくならべ, 幾何的な直線|きかてきなちょくせん"}
+$n\ge2$, $d\ge1$ とし、盤を $X\defeq\{0,\dots,n-1\}^{d}$ とする。$\varepsilon\in\{-1,0,1\}^{d}\setminus\{0\}$ と、$\varepsilon_{i}=0$ の座標の値 $a_{i}\in\{0,\dots,n-1\}$ について、
+$$
+L_{\varepsilon,a}\defeq\bigl\{(p_{1}(s),\dots,p_{d}(s)): s=0,\dots,n-1\bigr\},\quad p_{i}(s)=\begin{cases}a_{i}&(\varepsilon_{i}=0)\\ s&(\varepsilon_{i}=1)\\ n-1-s&(\varepsilon_{i}=-1)\end{cases}
+$$
+の形の $n$ 点集合を**幾何的な直線**という。幾何的な直線全体を勝ちの集合とする強いゲームを **$n^{d}$ の三目並べ**という。
+:::
+
+::: intuition
+$d$ 次元の $n\times\dots\times n$ の立方体の盤で、縦・横・高さ・各種の斜めのどれかの方向に $n$ 個を並べた方が勝ちである。$3^{2}$ が通常の三目並べ、$n^{2}$ が \ref{cgt:tic-tac-toe-board} の $n\times n$ の三目並べである。
+:::
+
+::: theorem 高次元の三目並べは先手必勝 {#cgt:nd-first-player keywords="for every n, the n^d tic-tac-toe is a first player win for d >= HJ(n-1, 2), by the Hales-Jewett theorem and strategy stealing" index="高次元の三目並べの先手必勝|こうじげんのさんもくならべのせんてひっしょう"}
+$n\ge2$ と $d\ge\mathrm{HJ}(n-1,2)$（\ref{comb:hales-jewett} の数）について、$n^{d}$ の三目並べは先手必勝である。
+:::
+
+::: intuition
+次元が十分高いと、盤をどう 2 色に塗っても単色の直線ができる（ヘイルズ–ジュエットの定理）。だから引き分けはなく、戦略盗用論法で先手が勝つ。
+:::
+
+::: proof
+盤 $X=\{0,\dots,n-1\}^{d}$ は $A_{n-1}^{d}$ と同じ集合である。組合せ直線（\ref{comb:combinatorial-line}）は、変数語 $w$ について $\{w(y): y\in A_{n-1}\}$ の形で、$w$ の文字の位置を $\varepsilon_{i}=0$（$a_{i}$ をその文字）、$*$ の位置を $\varepsilon_{i}=1$ とすれば $L_{\varepsilon,a}$ に一致する（$w$ には $*$ が少なくとも一つあるので $\varepsilon\neq0$）。よって組合せ直線は幾何的な直線である。盤を二つに分けるどの分け方も $A_{n-1}^{d}$ の 2 色の彩色を定め、$d\ge\mathrm{HJ}(n-1,2)$ なので単色の組合せ直線がある。\ref{comb:hales-jewett} は次元 $N=\mathrm{HJ}(n-1,2)$ について述べているが、$d\ge N$ なら、最後の $d-N$ 座標を $0$ に固定した $A_{n-1}^{N}$ の写しの中の組合せ直線（固定した座標を文字 $0$ とする変数語）を考えればよい。したがって \ref{cgt:strong-game-first-not-lose.2} の仮定が満たされる。
+:::
+
+::: lemma 直線の次数 {#cgt:nd-line-degree keywords="each point of [n]^d lies on at most (3^d-1)/2 geometric lines, and on at most 2^d - 1 if n is even" index="直線の次数（高次元の三目並べ）|ちょくせんのじすう"}
+$n^{d}$ の三目並べの盤の各点を含む幾何的な直線の個数は $(3^{d}-1)/2$ 以下であり、$n$ が偶数なら $2^{d}-1$ 以下である。
+:::
+
+::: proof
+**Step 1（向きを決めれば直線は高々一つ）.** 【主張：点 $x$ と $\varepsilon\neq0$ について、$x$ を含む $L_{\varepsilon,a}$ の形の直線は高々一つで、$L_{\varepsilon,a}=L_{-\varepsilon,a}$】$x\in L_{\varepsilon,a}$ なら、$\varepsilon_{i}=0$ の座標で $a_{i}=x_{i}$ なので $a$ は $x$ と $\varepsilon$ から決まる。また $s\mapsto n-1-s$ で媒介変数を取り替えると $L_{\varepsilon,a}=L_{-\varepsilon,a}$ である。
+
+Step 1 から、$x$ を含む直線の個数は、$\{-1,0,1\}^{d}\setminus\{0\}$ を $\varepsilon\sim-\varepsilon$ で割った $(3^{d}-1)/2$ 個以下である。
+
+**Step 2（$n$ が偶数の場合）.** 【主張：$n$ が偶数なら、$x$ を含む直線は動く座標の集合 $J\defeq\{i:\varepsilon_{i}\neq0\}$ で決まる】$x=p(s_{0})$ とすると、$i\in J$ では $x_{i}\in\{s_{0},n-1-s_{0}\}$ で、$n$ が偶数なので $s_{0}\neq n-1-s_{0}$ である。したがって $J$ の座標は $x_{i}$ の値によって二組に分かれ、$\varepsilon$ の符号の配置は $J$ と $x$ から全体の符号の反転を除いて決まる。Step 1 と合わせ、直線の個数は空でない $J$ の個数 $2^{d}-1$ 以下である。
+:::
+
+::: theorem 高次元の三目並べのペアリング {#cgt:nd-pairing keywords="n^d tic-tac-toe is a draw if n >= 3^d - 1 for odd n and n >= 2^{d+1} - 2 for even n, by pairing (Hales-Jewett 1963)" index="高次元の三目並べの引き分け|こうじげんのさんもくならべのひきわけ"}
+$n$ が奇数で $n\ge3^{d}-1$、または $n$ が偶数で $n\ge2^{d+1}-2$ なら、$n^{d}$ の三目並べはペアリングをもち、引き分けである（メーカー–ブレイカーゲームではブレイカーが先手でも後手でも勝つ）。
+:::
+
+::: intuition
+一列の長さ $n$ が、一つのマスを通る直線の本数の 2 倍以上あれば、各直線に専用の 2 マスを割り当てられ、相手が一方を取るたびにもう一方を取るだけで、どの直線もそろえさせない。次元が低く一列が長い盤は引き分けになる。
+:::
+
+::: proof
+勝ちの集合はどれも $n$ 点で、\ref{cgt:nd-line-degree} から各点の次数は奇数なら $(3^{d}-1)/2$、偶数なら $2^{d}-1$ 以下である。仮定はちょうど $n\ge2\cdot(\text{次数の上界})$ なので、\ref{cgt:pairing-hall.2} と \ref{cgt:pairing-hall.1} からペアリングが存在し、\ref{cgt:pairing-strategy} から主張が従う。
+:::
+
+$d=2$ では、奇数 $n\ge8$（すなわち $n\ge9$）と偶数 $n\ge6$ でペアリングがあることになり、\ref{cgt:tic-tac-toe-draw} の Step 2 と同じ結論である。ペアリングによるこの結果は A. W. Hales, R. I. Jewett, "Regularity and positional games", *Trans. Amer. Math. Soc.* 106 (1963), 222–229 に遡り、ヘイルズ–ジュエットの定理もこの論文で位置ゲームを動機として示された（Krivelevich の概説の定理 2.1・系 3.4 とその説明による。書誌は概説の文献表で 2026-12-31 に確認、原論文は読んでいない）。
+
+::: example ヘイルズ–ジュエット数と小さい次元
+ヘイルズ–ジュエットの定理の数は、文字数 3・2 色（このサイトの記法で $\mathrm{HJ}(2,2)$。文献では文字数を書いて $\mathrm{HJ}(3,2)$ と書くことが多い）について $4$ であることが知られている（N. Hindman, E. Tressler, "The first nontrivial Hales–Jewett number is four", *Ars Combin.* 113 (2014), 385–390。書誌と結果は二次資料で 2026-12-31 に確認、本文は読んでいない）。したがって \ref{cgt:nd-first-player} から $3^{4}$ の三目並べは先手必勝である。文字数 4 については、M. Lavrov, "An upper bound for the Hales–Jewett number HJ(4,2)", *SIAM J. Discrete Math.* 30 (2016), 1333–1342 が $10^{11}$ 未満であることを示した（arXiv の要旨による）。$4^{3}$ の三目並べ（Qubic）は、O. Patashnik（*Math. Mag.*, 1980）が計算機を使って先手必勝であることを示した（二次資料による。2026-12-31 確認）。この場合、ヘイルズ–ジュエットの定理の次元よりずっと低い次元で先手必勝になっている。
+:::
+
+## Sim：ラムゼー数が保証する逆形のゲーム {#cgt:sec-rg-sim}
+
+::: definition Sim {#cgt:sim keywords="Sim: players alternately colour edges of K_6, the player who first completes a triangle in his own colour loses" index="Sim|しむ"}
+$K_{6}$ の 15 本の辺を盤とし、二人が交互に空いている辺を一つずつ取る。先に自分の辺だけで三角形を作った方が**負け**とする（最後まで誰も作らなければ引き分け）。この取り合いゲームを **Sim** という。
+:::
+
+::: intuition
+三角形を作ったら負けという、クリークゲーム $(K_{6},K_{3})$ の勝敗を逆にしたゲームである。
+:::
+
+::: proposition Sim は引き分けにならない {#cgt:sim-no-draw keywords="Sim cannot end in a draw because R(3,3) = 6" index="Sim の引き分けのなさ|しむのひきわけのなさ"}
+Sim のどの完全な手順でも、どちらかが三角形を作る。
+:::
+
+::: proof
+完全な手順の最後の二人の辺の集合は $K^{6}$ の辺の 2 色の彩色を定める。$R(3,3)=6$（\ref{comb:small-ramsey-numbers.1}）から単色の三角形があり、それはどちらかの辺だけでできた三角形である。
+:::
+
+::: example Sim は後手必勝（計算機による）{#cgt:sim-second-player}
+この系列のために Python で書いたプログラム（2026-12-31）で、局面を二人の辺の集合のビット列で表し、「手番の者が、自分の三角形を作らずに、相手が負ける局面へ移る手をもつか」を再帰とメモ化で計算した。三角形を作らない手がなければ手番の者の負けである（\ref{cgt:sim-no-draw} から、盤が埋まる前に必ずそうなる）。結果は**後手必勝**で、調べた局面は 112096 個だった（対称性による同一視はしていない）。また、$K^{6}$ の辺の $2^{15}$ 通りの 2 色の彩色すべてに単色の三角形があることも同じプログラムで確かめた。後手必勝は E. Mead, A. Rosa, C. Huang, "The game of Sim: a winning strategy for the second player", *Math. Mag.* 47 (1974) で計算機によって示されたとされる（二次資料による。2026-12-31 確認）。ゲームは G. J. Simmons, *J. Recreational Math.* 2 (1969) が紹介したとされる（同）。
+:::
+
+Sim では戦略盗用論法は使えない。勝ちの条件が「三角形を含まない」という、点が増えると不利になる条件だからである（\ref{cgt:strategy-stealing} の hypcheck）。実際、結果は後手必勝であり、強いゲームの「先手は負けない」は成り立たない。
+
+## 計算機による解決 {#cgt:sec-rg-computer}
+
+::: table 計算機で解かれた位置ゲームの例 {#cgt:table-solved-games}
+| ゲーム | 結果 | 出典（確認の範囲） |
+|---|---|---|
+| $3\times3$ の三目並べ | 引き分け | この系列の総当たり（\ref{cgt:tic-tac-toe-computation}） |
+| Sim | 後手必勝 | この系列の総当たり（\ref{cgt:sim-second-player}）、Mead–Rosa–Huang 1974（二次資料） |
+| $4^{3}$ の三目並べ（Qubic） | 先手必勝 | Patashnik 1980（二次資料） |
+| 四目並べ（Connect Four、横 7・縦 6、重力あり） | 先手必勝 | J. D. Allen（1988 年 10 月 1 日に発表）と V. Allis（1988 年 10 月 16 日、アムステルダム自由大学の修士論文）が独立に（二次資料） |
+| 五目並べ（15×15、禁じ手なし） | 先手必勝 | V. Allis（1993 年とされる。二次資料） |
+| $n\times n$ のヘックス（$n\le4$） | 先手必勝、必勝の初手は \ref{cgt:hex-small-boards} | この系列の総当たり |
+| $8\times8$ のヘックス | すべての初手の勝敗を決定 | Henderson–Arneson–Hayward, IJCAI 2009（要旨） |
+| $9\times9$ のヘックス | すべての初手の勝敗を決定。$10\times10$ の初手一つも | Pawlewicz–Hayward, CG 2013（要旨） |
+:::
+
+表の「二次資料」は、百科事典や講義資料などの記述で確かめ、原論文は読んでいないことを表す（すべて 2026-12-31 確認）。四目並べは 7 列 6 行の盤に下から石を積むゲームで、上の三目並べ型の強いゲームとは手の制約が異なるが、勝ちの集合（縦・横・斜めの 4 連）をもつ位置ゲームの仲間である。強いゲームでは先手は負けないので（\ref{cgt:strong-game-first-not-lose}）、こうした計算の主な問いは「先手が勝つか、引き分けか」である（四目並べは重力の制約のため強いゲームそのものではなく、この議論はそのままは当てはまらない）。
+
+## 最近の進展 {#cgt:sec-rg-recent}
+
+以下は 2026-12-31 に検索で確かめた範囲の記述で、括弧内に典拠と確認の範囲を書く。
+
+1. **ヘックスの盤の解決状況.** アルバータ大学のグループが、$8\times8$ のすべての初手を解き（P. Henderson, B. Arneson, R. B. Hayward, "Solving 8x8 Hex", IJCAI 2009。要旨による）、続いて並列の証明数探索で $9\times9$ の未解決の初手をすべて解き、$10\times10$ の初手を一つ初めて解いた（J. Pawlewicz, R. B. Hayward, Computers and Games 2013。要旨による。最も難しい初手に 111 日、$10\times10$ の初手に 63 日を要したと要旨にある）。後の Hayward の論文は $10\times10$ の初手が二つ解かれていると述べている（二次資料。二つ目の時期は確かめられなかった）。標準の $11\times11$ の盤については、先手必勝が戦略盗用論法でわかっているだけで（「超弱解決」）、具体的な必勝法は知られていない（2025 年の arXiv の概説 arXiv:2508.00865 の記述による。2026-12-31 の検索では、それより大きな盤の解決の報告は見つからなかった）。
+2. **計算量.** ヘックスの局面の勝敗の判定は PSPACE 完全である（Reisch 1981、\ref{cgt:page-hex} の補足）。一般のメーカー–ブレイカーゲームの勝者の判定は、勝ちの集合の大きさが 11 以下でも PSPACE 完全であることを T. J. Schaefer（1978）が示し、これが 6-一様（M. L. Rahman, T. Watson, STACS 2021、*Combinatorica* 43 (2023), 595–612）、5-一様（F. Koepke, *Electron. J. Combin.* 32(4) (2025), #P4.41）へと改良された。さらに 4-一様でも PSPACE 完全であるというプレプリントがある（F. Galliot, arXiv:2509.13819, 2025 年 9 月。査読つきの出版は確かめられなかった）。このプレプリントによれば、大きさ 3 以下の場合は多項式時間で解けることが知られており、これで境目が決まることになる（いずれも要旨と二次資料による）。
+3. **しきい値バイアス.** 連結性ゲーム・最小次数ゲーム（Gebauer–Szabó 2009）とハミルトン閉路のゲーム（Krivelevich 2011）のしきい値が $(1+o(1))n/\ln n$ と決まり、ランダムグラフの直観が裏づけられた（\ref{cgt:connectivity-threshold}、\ref{cgt:random-graph-intuition}）。三角形のゲームのしきい値の定数は、2014 年の Krivelevich の概説の時点で未解決とされている。
+4. **ヘイルズ–ジュエット数.** 上の例のとおり、$\mathrm{HJ}(3,2)=4$（文献の記法）が 2014 年に、$\mathrm{HJ}(4,2)<10^{11}$ が 2016 年に示された。その後もこの評価を改良したと称するプレプリントが出ている（arXiv、2026 年。題名を見ただけで、内容は確かめていない）。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{cgt:clique-game-first-player} と \ref{cgt:nd-first-player} の証明は、ラムゼー型の定理が与える「引き分けの最終局面がない」ことだけを使い、ラムゼー数やヘイルズ–ジュエット数の大きさは使っていない。そのため、得られるのは先手必勝の存在だけで、必勝の手順の長さや具体的な手は何もわからない。
+
+**変形と一般化.** ラムゼー型の議論と戦略盗用論法は、強いゲームを扱うほとんど唯一の一般的な道具である（Krivelevich の概説、第 3 節）。メーカー–ブレイカーゲームではこれに加えて、エルデシュ–セルフリッジ型の潜在関数（\ref{cgt:erdos-selfridge}、\tref{cgt:biased-erdos-selfridge}）、ペアリング（\ref{cgt:pairing-strategy}）、ベックの判定法（\ref{cgt:beck-maker-criterion}）が使え、理論がずっと進んでいる。
+
+**高い視点から.** ラムゼー理論は「完全な無秩序は不可能」と言い、位置ゲームはそれを「どちらかが必ず勝つ」と読み替える。ただしラムゼー数が巨大であることは、盤が巨大でないと引き分けを排除できないことを意味し、実際の小さな盤では引き分け（ペアリング）や計算機による解決が主役になる。存在証明と構成の間の溝が、ヘックスや高次元の三目並べでは今もはっきり残っている。
+:::
+
+この系列の演習は \see{cgt:sec-rg-exercises} にある。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

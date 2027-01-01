@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ヘックス：引き分けがないことと先手必勝 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="07-combinatorics/07-combinatorial-games/02-positional-games/04-hex.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ヘックス：引き分けがないことと先手必勝 {#cgt:page-hex keywords="game of Hex on an n by n rhombus, hexagonal adjacency on Z^2, crossings, Hex theorem: every two-colouring of the board contains a black left-right crossing or a white bottom-top crossing, Gale's proof by walking along bichromatic edges of a triangulation, first player wins Hex by strategy stealing, exhaustive search on 3x3 and 4x4 boards, Piet Hein, John Nash"}
+
+ヘックスは、菱形に並べた六角形のマスを二人が交互に自分の色で塗り、先手（黒）は左右の 2 辺を、後手（白）は上下の 2 辺を自分の色のマスの列でつなぐことを目指すゲームである。このゲームは引き分けにならない：盤がすべて塗られると、どちらか一方が必ずつながっている。この「ヘックスの定理」を、盤の三角形分割の辺をたどる組合せ論的な議論（ゲール）で証明する。さらに盤の対称性と戦略盗用論法（\tref{cgt:strategy-stealing}）から、先手に必勝の戦略があることを示す。最後に、$3\times3$ と $4\times4$ の盤で先手の必勝の手を総当たりで求める。ヘックスの定理が 2 次元のブラウワーの不動点定理と同値であることは次のページで扱う。
+
+## 記法と定義の確認 {#cgt:sec-hx-notation}
+
+::: notation
+- $e_{1}=(1,0)$, $e_{2}=(0,1)$ とし、$\Z^{2}$ の点 $u,v$ が**隣接する**とは $u-v\in\{\pm e_{1},\pm e_{2},\pm(e_{1}+e_{2})\}$ となることをいう。各点はちょうど 6 個の点と隣接する。この隣接関係は、六角形のマスを平行四辺形の格子に並べたときの「辺を共有する」関係と同じものである（盤を斜めにゆがめて正方格子に描いたもの）。
+- 強いゲーム（勝ちの族が二人で異なるものを含む）は \ref{cgt:strong-game}、取り合いゲームの決定性は \tref{cgt:claiming-determinacy}、戦略盗用論法は \tref{cgt:strategy-stealing} のとおり。
+- 体系は $\ZF$。**選択公理**：使わない。
+:::
+
+## ヘックスの盤と横断 {#cgt:sec-hx-board}
+
+::: definition ヘックスの盤と横断 {#cgt:hex-board keywords="Hex board {1..n}^2 with hexagonal adjacency; black crossing joins x1 = 1 to x1 = n; white crossing joins x2 = 1 to x2 = n" index="ヘックスの盤|へっくすのばん, 横断（ヘックス）|おうだん"}
+$n\ge1$ について、**ヘックスの盤** $\mathbb{H}_{n}\defeq\{1,\dots,n\}^{2}$ の元を**マス**という。$S\subseteq\mathbb{H}_{n}$ の**黒の横断**とは、マスの列 $c_{0},c_{1},\dots,c_{m}$（$m\ge0$）で、すべてが $S$ に属し、$c_{i}$ と $c_{i+1}$ が隣接し、$c_{0}$ の第 1 座標が $1$、$c_{m}$ の第 1 座標が $n$ であるものをいう。第 2 座標について同じ条件（$c_{0}$ の第 2 座標が $1$、$c_{m}$ の第 2 座標が $n$）を満たすものを**白の横断**という。
+:::
+
+::: intuition
+黒は西の辺（第 1 座標が $1$）と東の辺（第 1 座標が $n$）を、白は南の辺（第 2 座標が $1$）と北の辺（第 2 座標が $n$）を、隣り合う自分のマスの列でつなぎたい。
+:::
+
+::: definition ヘックス {#cgt:hex-game keywords="Hex as a strong game: first player (black) wins by owning a black crossing, second player (white) by owning a white crossing" index="ヘックス（ゲーム）|へっくす"}
+$\mathcal{H}_{\mathrm{I}}$ を黒の横断のマスの集合 $\{c_{0},\dots,c_{m}\}$ 全体、$\mathcal{H}_{\mathrm{II}}$ を白の横断のマスの集合全体とする。$(\mathbb{H}_{n};\mathcal{H}_{\mathrm{I}},\mathcal{H}_{\mathrm{II}})$ 上の強いゲーム（\ref{cgt:strong-game}）を $n\times n$ の**ヘックス**という。先手を黒、後手を白と呼ぶ。
+:::
+
+::: intuition
+先に自分の 2 辺をつないだ方が勝ちである。強いゲームの定義の「勝ちの集合を含む」は、自分のマスの中に横断があることと同じである。
+:::
+
+## ヘックスの定理 {#cgt:sec-hx-theorem}
+
+::: theorem ヘックスの定理 {#cgt:hex-theorem keywords="Hex theorem: for every partition of the Hex board into black and white cells there is a black crossing of the black cells or a white crossing of the white cells; Hex cannot end in a draw" index="ヘックスの定理|へっくすのていり" refname="ヘックスの定理"}
+$n\ge1$ とし、$\mathbb{H}_{n}=K\sqcup W$ をマスの黒と白への塗り分けとする。このとき、$K$ の黒の横断か、$W$ の白の横断の少なくとも一方が存在する。
+:::
+
+::: intuition
+盤をどう塗り分けても、黒が左右をつなぐか、白が上下をつなぐかのどちらかが必ず起こる。黒が左右をつなげないなら、その「壁」に沿って白の道が上下に通っている、ということである。
+:::
+
+証明のために、盤を一回り大きくした正方形 $R\defeq\{0,1,\dots,n+1\}^{2}$ と、その三角形分割を用意する。$z\in\{0,\dots,n\}^{2}$ について
+$$
+\Delta^{+}_{z}\defeq\{z,\ z+e_{1},\ z+e_{1}+e_{2}\},\qquad \Delta^{-}_{z}\defeq\{z,\ z+e_{2},\ z+e_{1}+e_{2}\}
+$$
+とおき、これら $2(n+1)^{2}$ 個の 3 点集合を**三角形**と呼ぶ。三角形の 3 点は互いに隣接する。隣接する 2 点の組（両方とも $R$ に属するもの）を**辺**と呼ぶ。
+
+::: lemma 三角形分割の辺 {#cgt:hex-triangulation-edges keywords="each edge of the triangulation of R lies in two triangles, except boundary edges on the outer rows and columns, which lie in one" index="三角形分割（ヘックス）|さんかくけいぶんかつ"}
+$R$ の辺 $\{u,u+d\}$（$d\in\{e_{1},e_{2},e_{1}+e_{2}\}$、$u=(a,b)$）を含む三角形の個数は次のとおりである。
+
+1. $d=e_{1}$ のとき、$1\le b\le n$ なら $2$ 個、$b\in\{0,n+1\}$ なら $1$ 個。
+2. $d=e_{2}$ のとき、$1\le a\le n$ なら $2$ 個、$a\in\{0,n+1\}$ なら $1$ 個。
+3. $d=e_{1}+e_{2}$ のとき $2$ 個。
+
+また、相異なる三角形が共有する辺は高々一つである。$b\in\{0,n+1\}$ の 1 の辺と $a\in\{0,n+1\}$ の 2 の辺を**境界の辺**と呼ぶ。
+:::
+
+::: proof
+三角形 $\Delta^{+}_{z}$ に含まれる差 $e_{1}$ の組は $\{z,z+e_{1}\}$、差 $e_{2}$ の組は $\{z+e_{1},z+e_{1}+e_{2}\}$、差 $e_{1}+e_{2}$ の組は $\{z,z+e_{1}+e_{2}\}$ だけである。$\Delta^{-}_{z}$ では、差 $e_{1}$ の組は $\{z+e_{2},z+e_{1}+e_{2}\}$、差 $e_{2}$ の組は $\{z,z+e_{2}\}$、差 $e_{1}+e_{2}$ の組は $\{z,z+e_{1}+e_{2}\}$ だけである。したがって $\{u,u+e_{1}\}$ を含むのは $\Delta^{+}_{u}$（$u\in\{0,\dots,n\}^{2}$、すなわち $b\le n$ のとき）と $\Delta^{-}_{u-e_{2}}$（$b\ge1$ のとき）であり（$u$ と $u+e_{1}$ が $R$ に属するので $0\le a\le n$）、1 が従う。2 も同様に、$\{u,u+e_{2}\}$ を含むのは $\Delta^{-}_{u}$（$a\le n$ のとき。$u+e_{2}\in R$ から $b\le n$ は成り立つ）と $\Delta^{+}_{u-e_{1}}$（$a\ge1$ のとき）であることによる。3 は $\Delta^{\pm}_{u}$ の 2 個である。最後の主張：二つの辺を共有すれば 3 点すべてを共有し、三角形は 3 点の集合として定まるので同じ三角形である（$\Delta^{+}_{z}$ と $\Delta^{-}_{z'}$ は差 $e_{1}$ の組の位置が異なり一致しない）。
+:::
+
+::: restate {ref="cgt:hex-theorem"}
+:::
+
+::: proof
+**Step 1（外枠の塗り分け）.** 【主張：$R$ の点を次のように塗ると、境界の辺のうち両端の色が異なるもの（二色の辺）はちょうど 4 本である】盤のマスは与えられた色、外枠の点は次のように塗る：$\{(0,b): 0\le b\le n\}$ と $\{(n+1,b): 1\le b\le n+1\}$ を黒、$\{(a,0): 1\le a\le n+1\}$ と $\{(a,n+1): 0\le a\le n\}$ を白。外枠の各点はちょうど一度塗られる（四隅は $(0,0),(n+1,n+1)$ が黒、$(n+1,0),(0,n+1)$ が白）。境界の辺を一周たどると、下の行 $b=0$ では $(0,0)$ だけが黒、右の列 $a=n+1$ では $(n+1,0)$ だけが白、上の行 $b=n+1$ では $(n+1,n+1)$ だけが黒、左の列 $a=0$ では $(0,n+1)$ だけが白なので、二色の境界の辺は
+$$
+\begin{aligned}&f_{\mathrm{SW}}=\{(0,0),(1,0)\},&&f_{\mathrm{SE}}=\{(n+1,0),(n+1,1)\},\\&f_{\mathrm{NE}}=\{(n,n+1),(n+1,n+1)\},&&f_{\mathrm{NW}}=\{(0,n),(0,n+1)\}\end{aligned}
+$$
+の 4 本である。
+
+**Step 2（二色の三角形のグラフ）.** 【主張：3 点の色が一色でない三角形（二色の三角形）全体を頂点とし、二色の辺を共有する二つを結んだグラフ $\Gamma$ で、$T_{\mathrm{SW}}\defeq\Delta^{+}_{(0,0)}$, $T_{\mathrm{SE}}\defeq\Delta^{+}_{(n,0)}$, $T_{\mathrm{NE}}\defeq\Delta^{-}_{(n,n)}$, $T_{\mathrm{NW}}\defeq\Delta^{-}_{(0,n)}$ の次数は $1$、他の頂点の次数は $2$】二色の三角形では、一つの色が 1 点だけに現れ、その点から出る 2 本の辺が二色で、残りの 1 本は一色である。二色の辺は \ref{cgt:hex-triangulation-edges} により、境界の辺でなければちょうどもう一つの三角形に含まれ（それも二色の辺を含むので二色の三角形）、境界の辺ならほかの三角形に含まれない。相異なる三角形の共有する辺は高々一つなので、二色の三角形の次数は「境界の辺でない二色の辺の数」$=2-$（それが含む二色の境界の辺の数）である。Step 1 の 4 本はそれぞれ $T_{\mathrm{SW}},T_{\mathrm{SE}},T_{\mathrm{NE}},T_{\mathrm{NW}}$ に含まれ（$f_{\mathrm{SW}}\subseteq\Delta^{+}_{(0,0)}$ などを定義から確かめる）、これらは相異なり（$n\ge1$）、それぞれ 4 本のうちちょうど 1 本を含む。
+
+**Step 3（次数 1 から出る道）.** 【主張：$\Gamma$ には $T_{\mathrm{SW}}$ から始まり $T_{\mathrm{SE}},T_{\mathrm{NE}},T_{\mathrm{NW}}$ のどれかで終わる道 $T_{\mathrm{SW}}=v_{0},v_{1},\dots,v_{m}$（相異なる頂点、$v_{i}$ と $v_{i+1}$ が隣接）がある】$v_{1}$ を $v_{0}$ のただ一つの隣接点とし、$v_{i}$（$i\ge1$）の次数が $2$ なら $v_{i+1}$ を $v_{i-1}$ でない方の隣接点と定める。$v_{0},\dots,v_{j}$ が相異なるうちは列を延ばせる。$v_{j+1}=v_{i}$（$i\le j-1$）となったとすると、$i=0$ なら $v_{j}$ は $v_{0}$ の隣接点なので $v_{j}=v_{1}$ となり $j=1$、ところが $v_{2}\neq v_{0}$ と定めたので矛盾する。$i\ge1$ なら $v_{i}$ の隣接点は $v_{i-1},v_{i+1}$ だけなので $v_{j}\in\{v_{i-1},v_{i+1}\}$ となり、相異なることから $j=i+1$、すると $v_{j+1}=v_{i}=v_{j-1}$ となって定め方に反する。よって列は相異なる頂点からなり、$\Gamma$ が有限なので、次数 $1$ の頂点 $v_{m}\neq v_{0}$ で止まる。
+
+**Step 4（道の両側の色の歩み）.** 【主張：$g_{0}\defeq f_{\mathrm{SW}}$、$g_{i}$（$1\le i\le m$）を $v_{i-1},v_{i}$ の共有する二色の辺、$g_{m+1}$ を $v_{m}$ の含む二色の境界の辺とし、$g_{i}$ の黒の端点を $\beta_{i}$、白の端点を $\omega_{i}$ とすると、各 $i\le m$ で $\beta_{i},\beta_{i+1}$ は等しいか隣接し、$\omega_{i},\omega_{i+1}$ も等しいか隣接する】$g_{i}$ と $g_{i+1}$ はどちらも三角形 $v_{i}$ に含まれ、三角形の点は互いに隣接するからである。
+
+**Step 5（場合分け）.** 【主張：黒の点の列 $\beta_{0},\dots,\beta_{m+1}$ が $a=0$ の列から $a=n+1$ の列に至るか、白の点の列 $\omega_{0},\dots,\omega_{m+1}$ が $b=0$ の行から $b=n+1$ の行に至る】$\beta_{0}=(0,0)$, $\omega_{0}=(1,0)$ である。$v_{m}=T_{\mathrm{SE}}$ なら $\beta_{m+1}=(n+1,1)$、$v_{m}=T_{\mathrm{NE}}$ なら $\beta_{m+1}=(n+1,n+1)$ で、どちらも黒の列が $a=0$ から $a=n+1$ に至る。$v_{m}=T_{\mathrm{NW}}$ なら $\omega_{m+1}=(0,n+1)$ で、白の列が $b=0$ から $b=n+1$ に至る。
+
+**Step 6（盤の中の横断の取り出し）.** 【主張：黒の点の列で、隣り合う項が等しいか隣接し、$a=0$ の点から $a=n+1$ の点に至るものがあれば、$K$ の黒の横断がある】列の中で第 1 座標が $n+1$ の最初の項を $\beta_{i_{1}}$、それより前で第 1 座標が $0$ の最後の項を $\beta_{i_{0}}$ とする。隣接する点の第 1 座標の差は $1$ 以下で、$n+1\ge2$ なので $i_{1}\ge i_{0}+2$ である。$i_{0}<i<i_{1}$ の項は第 1 座標が $1$ 以上 $n$ 以下の黒の点で、外枠の黒の点は $a\in\{0,n+1\}$ のものだけなので、盤のマスで $K$ に属する。$\beta_{i_{0}+1}$ は第 1 座標 $0$ の点と等しいか隣接するので第 1 座標は $1$、$\beta_{i_{1}-1}$ は同様に第 1 座標が $n$ である。この部分列から、続けて等しい項を一つにまとめれば、$K$ の黒の横断が得られる。白についても、外枠の白の点が $b\in\{0,n+1\}$ のものだけであることから、座標の役割を入れ替えた同じ議論で $W$ の白の横断が得られる。
+
+Step 5・6 から定理が従う。
+
+::: hypcheck
+- **隣接関係が六角形のもの（対角線 $e_{1}+e_{2}$ を含む）であること**：Step 4 で「三角形の 3 点が互いに隣接する」ことに使った。対角線のない正方格子の 4 近傍では偽：$2\times2$ の盤を市松模様に塗ると、黒も白も横断をもたない（引き分けになる）。
+- **外枠の塗り方**：Step 1 で二色の境界の辺をちょうど 4 本にし、Step 6 で外枠の黒が左右の列だけにあることに使った。
+- **有限性**：Step 3 の道が止まることに使った。
+- **公理**：$\ZF$ で足りる。
+:::
+:::
+
+::: fact 両方の横断は同時には存在しない {#cgt:hex-not-both keywords="a black crossing and a white crossing cannot both exist; planarity, Jordan curve theorem" index="ヘックスの定理（排他性）|へっくすのていりはいたせい"}
+\ref{cgt:hex-theorem} の状況で、$K$ の黒の横断と $W$ の白の横断が両方存在することはない。ここでは証明しない。これは平面性による主張で、たとえば横断を折れ線とみなして\see{at:jordan-curve} から導ける。この系列の定理・命題の証明では使わない。これに依存するのは下の \ref{cgt:hex-maker-breaker} だけである。
+:::
+
+$n\le4$ のすべての塗り分け（$2^{n^{2}}$ 通り）について、黒の横断と白の横断のちょうど一方が存在することを計算機で確かめた（2026-12-31、この系列のための Python のプログラム）。
+
+## 先手必勝 {#cgt:sec-hx-first-player}
+
+::: theorem ヘックスは先手必勝 {#cgt:hex-first-player-wins keywords="Hex is a first player win on every n by n board, by the Hex theorem (no draw) and strategy stealing with the transposition symmetry" index="ヘックスの先手必勝|へっくすのせんてひっしょう" refname="ヘックスは先手必勝"}
+すべての $n\ge1$ について、$n\times n$ のヘックスで先手（黒）は必勝の戦略をもつ。
+:::
+
+::: intuition
+引き分けはなく（ヘックスの定理）、盤は黒と白の役割を入れ替える対称性をもつので、戦略盗用論法から後手には必勝法がない。残る可能性は先手必勝だけである。
+:::
+
+::: proof
+**Step 1（対称性）.** 【主張：転置 $\pi(x_{1},x_{2})\defeq(x_{2},x_{1})$ は $\mathbb{H}_{n}$ の対合で、白の横断のマスの集合を黒の横断のマスの集合に写す】$\pi\circ\pi=\mathrm{id}$ である。$u-v\in\{\pm e_{1},\pm e_{2},\pm(e_{1}+e_{2})\}$ なら $\pi(u)-\pi(v)$ も同じ集合に属するので、$\pi$ は隣接関係を保つ。白の横断 $c_{0},\dots,c_{m}$ では $c_{0}$ の第 2 座標が $1$、$c_{m}$ の第 2 座標が $n$ なので、$\pi(c_{0}),\dots,\pi(c_{m})$ は第 1 座標が $1$ から $n$ に至る黒の横断である。
+
+**Step 2（後手は勝てない）.** 【主張：ヘックスの値 $v$（\ref{cgt:claiming-determinacy}）は $0$ 以上】Step 1 から \ref{cgt:strategy-stealing} の仮定が満たされる。
+
+**Step 3（引き分けはない）.** 【主張：どの完全な手順の結果も $0$ でない】完全な手順の最後に、黒のマス $P^{\mathrm{I}}_{N}$ と白のマス $P^{\mathrm{II}}_{N}$ は盤を塗り分ける。\ref{cgt:hex-theorem} からどちらかに横断があり、そのマスの集合は $\mathcal{H}_{\mathrm{I}}$ または $\mathcal{H}_{\mathrm{II}}$ の元なので、達成の時刻は有限である。
+
+Step 2 から先手は値 $0$ 以上を保証する戦略をもち、Step 3 からその戦略に従う手順の結果は $1$ である。よってそれは必勝の戦略である。
+
+::: hypcheck
+- **盤の対称性**：Step 1 で使った。$n\times m$（$n\neq m$）の長方形の盤では転置が盤を保たないので、この論法は使えない。
+- **ヘックスの定理**：Step 3 で引き分けを除くのに使った。両方の横断が同時に存在しないこと（\ref{cgt:hex-not-both}）は使っていない。
+- **公理**：$\ZF$ で足りる。
+:::
+:::
+
+::: remark ヘックスはメーカー–ブレイカーゲームでもある {#cgt:hex-maker-breaker}
+\ref{cgt:hex-theorem} と \ref{cgt:hex-not-both} を合わせると、盤がすべて塗られたとき、白の横断があることと黒の横断がないことは同値になる。したがって、ヘックスは「黒がメーカー、白がブレイカー」のメーカー–ブレイカーゲーム（勝ちの集合 $\mathcal{H}_{\mathrm{I}}$）と同じ勝敗をもつ。強いゲームとしての勝敗（先に横断を作った方の勝ち）とも一致する：最後の塗り分けで横断をもつのは一方だけなので、途中で先に横断を作った者がその一方である。
+:::
+
+## 小さい盤の計算 {#cgt:sec-hx-small}
+
+::: example 3×3 と 4×4 のヘックスの必勝の手 {#cgt:hex-small-boards keywords="exhaustive search of Hex on 3x3 and 4x4 boards: winning first moves" index="ヘックスの必勝の手（小さい盤）|へっくすのひっしょうのて"}
+この系列のために Python で書いたプログラム（2026-12-31）で、各初手 $c$ について「黒が $c$ を取った後、白が手番の局面で白が勝てるか」を、\ref{cgt:claiming-determinacy} の再帰（自分の横断を作る手があれば勝ち、そうでなければ相手が負ける局面に移る手があれば勝ち）をメモ化して計算した。マスを $(x_{1},x_{2})$ と書く（黒は第 1 座標の方向をつなぐ）。
+
+1. $1\times1$：唯一の手 $(1,1)$ で勝つ。
+2. $2\times2$：必勝の初手は $(1,1)$ と $(2,2)$ の 2 マス。
+3. $3\times3$：必勝の初手は $(1,1)$, $(2,1)$, $(2,2)$, $(2,3)$, $(3,3)$ の 5 マス（9 マス中）。
+4. $4\times4$：必勝の初手は $(1,1)$, $(2,2)$, $(3,3)$, $(4,4)$ の 4 マス（16 マス中）。
+
+ここで $(1,1)$ と $(n,n)$ は隣接するマスが 3 個の角（鈍角の角）で、$(k,k)$ の列はこの二つの角を結ぶ短い方の対角線である。$4\times4$ では、必勝の初手はちょうどこの対角線上の 4 マスで、それ以外の初手では白が勝つ。$n=1,3$ では中央のマス $((n+1)/2,(n+1)/2)$ も必勝の初手に含まれる。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** ヘックスの定理の証明は盤が正方形であることを使っていない。$\{1,\dots,n\}\times\{1,\dots,m\}$ の長方形の盤でも、外枠を同じように塗れば同じ議論が通る。先手必勝の証明では、正方形であること（転置の対称性）が本質的に使われた。
+
+**変形と一般化.** ゲール（D. Gale, "The game of Hex and the Brouwer fixed-point theorem", *Amer. Math. Monthly* 86 (1979), 818–827）は、ヘックスの定理を $d$ 人・$d$ 次元に一般化し、ブラウワーの不動点定理と結びつけた（\ref{cgt:page-hex-brouwer}）。書誌は Krivelevich の概説の文献表と MAA の賞の記録で 2026-12-31 に確認し、論文の構成は二次資料（論文の紹介レポート）による。ヘックスの局面の勝敗の判定は PSPACE 完全である（S. Reisch, "Hex ist PSPACE-vollständig", *Acta Inform.* 15 (1981), 167–191。書誌は DOI の記録で確認、本文は読んでいない）。
+
+**歴史.** ヘックスは 1942 年にピート・ハインがデンマークで考案し、新聞 Politiken で「Polygon」の名で紹介された。1948〜49 年ごろプリンストンでジョン・ナッシュが独立に考案したとされ、ナッシュは戦略盗用論法で正方形の盤の先手必勝を示したとされる（いずれも二次資料による。2026-12-31 確認。ハイン自身はナッシュの独立な発見を疑っていたとも伝えられる）。
+
+**高い視点から.** ヘックスの定理は「平面では、左右をつなぐ道と上下をつなぐ道は交わらずにはいられない」という位相的な事実の離散版である。証明で二色の辺をたどる歩みは、黒と白の境界線を迷路の壁に右手をつけて歩くようにたどるもので、同じ「次数を数えて道の端を見つける」議論はシュペルナーの補題の証明でも使われる。
+:::
+
+この系列の演習は \see{cgt:sec-hx-exercises} にある。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

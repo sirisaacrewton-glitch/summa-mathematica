@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>前向き過程：線形の確率微分方程式とガウス分布への収束 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/14-diffusion-models/01-forward-process.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 前向き過程：線形の確率微分方程式とガウス分布への収束 {#stat:page-dm-forward-process keywords="forward (noising) process of diffusion models: linear SDE dX = a(t) X dt + g(t) dW in R^d, explicit solution X_t = alpha_t X_0 + alpha_t int g/alpha dW, Gaussian transition kernel N(alpha_t/alpha_s x, sigma_{s,t}^2 I), variance preserving (VP) and variance exploding (VE) SDEs, Ornstein-Uhlenbeck process, convergence to the standard Gaussian in Wasserstein distance W_2 (synchronous coupling) and in relative entropy (KL divergence) via convexity, KL divergence between Gaussians"}
+
+拡散モデル（スコアに基づく生成モデル）は、二つの過程を組み合わせる。データに少しずつ雑音を加えて標準正規分布に近づける**前向き過程**と、それを時間の向きを逆にたどって雑音からデータを作る**逆向き過程**である。この系列では、その数学的な骨組みを順に証明する。このページでは前向き過程を扱う。前向き過程として使われるのは、係数が時刻だけによる線形の確率微分方程式で、解が明示的に書け、各時刻の分布は「データを縮めたもの」と「独立な正規雑音」の和になる（\ref{stat:dm-forward-solution}）。そのうえで、分散保存型の過程の分布がワッサースタイン距離と相対エントロピーの両方で標準正規分布に指数的に近づくことを示す（\ref{stat:dm-vp-convergence}）。この収束が、逆向き過程を標準正規分布から出発させてよいことの根拠になる。
+
+## 記法と定義の確認 {#stat:sec-dmfw-notation}
+
+::: notation
+- $(\Omega,\mathcal{F},P)$ 上のフィルトレーション $(\mathcal{F}_{t})$ と、$d$ 次元 $(\mathcal{F}_{t})$ ブラウン運動 $W=(W^{1},\dots,W^{d})$（\ref{prb:multidim-brownian}）を固定する。各座標 $W^{k}$ は 1 次元の $(\mathcal{F}_{t})$ ブラウン運動である（\ref{prb:multidim-brownian-basic.1}）。\ref{prb:ito-integral}、\ref{prb:ito-simple} を使い、$\int_{s}^{t}H\,dW^{k}\defeq\int_{0}^{t}H\,dW^{k}-\int_{0}^{s}H\,dW^{k}$ と書く。ベクトル値の関数 $h$ について $\int h\,dW$ は座標ごとの積分のベクトル $(\int h\,dW^{1},\dots,\int h\,dW^{d})$ である。
+- \ref{prb:multidim-ito-process}、\ref{prb:multidim-ito-formula}、\ref{ode:gronwall}、\ref{prb:freezing-lemma} を使う。
+- 多次元正規分布 $N(m,\Sigma)$ は \ref{prb:multivariate-normal} で特性関数によって定義したもので、その基本性質は \ref{prb:multivariate-normal-properties}、特性関数による一意性は \ref{prb:multivariate-uniqueness}、1 次元の正規分布の特性関数は \ref{prb:characteristic-basic.4} のとおり。$I$ は $d$ 次単位行列、$\gamma_{d}\defeq N(0,I)$ を**標準正規分布**とよぶ。$\abs{\cdot}$ はユークリッドノルムである。
+- ワッサースタイン距離 $W_{2}$ と $\mathcal{P}_{2}(\R^{d})$ は \ref{var:ot-wasserstein-distance}、それが距離であることは \ref{var:ot-wasserstein-metric}、$W_{2}$ での収束と弱収束の関係は \ref{var:ot-wasserstein-convergence}。相対エントロピー $D(f\Vert g)$ は \ref{info:relative-entropy-density}、その非負性は \ref{info:relative-entropy-density-nonnegative}。トネリ・フビニの定理は \ref{meas:tonelli}、\ref{meas:fubini}。
+- 体系は $\ZFC$。**選択公理**：このページの証明の中では使わない（分割は等分で、近似は式で定める）。伊藤積分の構成とブラウン運動の存在は、引用を通じて可算選択公理に依存する。
+:::
+
+## 正規分布の密度とウィーナー積分 {#stat:sec-dmfw-gaussian}
+
+::: lemma 正規分布 $N(m,s^{2}I)$ の密度 {#stat:dm-gaussian-density keywords="for s > 0, N(m, s^2 I) on R^d has density phi_s(x - m) = (2 pi s^2)^{-d/2} exp(-|x - m|^2/(2 s^2)); if X ~ N(m_1, s_1^2 I) and Y ~ N(m_2, s_2^2 I) are independent then X + Y ~ N(m_1 + m_2, (s_1^2 + s_2^2) I)" index="正規分布の密度|せいきぶんぷのみつど"}
+$s>0$ について $\varphi_{s}(z)\defeq(2\pi s^{2})^{-d/2}\exp\bigl(-\abs{z}^{2}/(2s^{2})\bigr)$（$z\in\R^{d}$）とおく。
+1. $m\in\R^{d}$ について、$N(m,s^{2}I)$ は密度 $x\mapsto\varphi_{s}(x-m)$ をもつ。
+2. $X\sim N(m_{1},s_{1}^{2}I)$ と $Y\sim N(m_{2},s_{2}^{2}I)$ が独立なら $X+Y\sim N(m_{1}+m_{2},(s_{1}^{2}+s_{2}^{2})I)$ である。$s_{1}$ や $s_{2}$ が $0$ でもよい（$N(m,0)$ は $m$ の一点に集中する分布）。
+:::
+
+::: proof
+**1.** $\varphi_{s}(x-m)=\prod_{k=1}^{d}\psi(x_{k})$、$\psi(y)\defeq(2\pi s^{2})^{-1/2}e^{-(y-m_{k})^{2}/(2s^{2})}$（$k$ ごとに $m_{k}$ を入れたもの）と分解できるので、フビニの定理から、この密度の確率測度の特性関数は 1 次元の積分の積 $\prod_{k}e^{iu_{k}m_{k}-s^{2}u_{k}^{2}/2}=e^{i\langle u,m\rangle-s^{2}\abs{u}^{2}/2}$ になる（\ref{prb:characteristic-basic.4}）。これは $N(m,s^{2}I)$ の特性関数なので、\ref{prb:multivariate-uniqueness.2} から主張を得る。
+
+**2.** 独立性から $E[e^{i\langle u,X+Y\rangle}]=E[e^{i\langle u,X\rangle}]E[e^{i\langle u,Y\rangle}]=e^{i\langle u,m_{1}+m_{2}\rangle-(s_{1}^{2}+s_{2}^{2})\abs{u}^{2}/2}$ であり、\ref{prb:multivariate-uniqueness.2} から従う。
+:::
+
+::: lemma ウィーナー積分のベクトル {#stat:dm-wiener-vector keywords="for deterministic continuous h on [s, t], xi = int_s^t h dW (componentwise) is N(0, (int_s^t h^2) I) and independent of F_s; proof by Riemann sums, Ito isometry and characteristic functions" index="ウィーナー積分|うぃーなーせきぶん"}
+$0\le s<t$、$h\colon[s,t]\to\R$ を連続関数とし、$\xi\defeq\int_{s}^{t}h(r)\,dW_{r}\in\R^{d}$ とおく。このとき $\xi\sim N\bigl(0,(\int_{s}^{t}h^{2})I\bigr)$ で、$\sigma(\xi)$ は $\mathcal{F}_{s}$ と独立である。
+:::
+
+::: proof
+**Step 1（リーマン和）.** 【主張：$A\in\mathcal{F}_{s}$, $u\in\R^{d}$ について $S_{n}\defeq\sum_{i<n}h(r_{i})(W_{r_{i+1}}-W_{r_{i}})$（$r_{i}\defeq s+i(t-s)/n$）は $E[1_{A}e^{i\langle u,S_{n}\rangle}]=P(A)\exp\bigl(-\frac12\abs{u}^{2}\sum_{i<n}h(r_{i})^{2}(r_{i+1}-r_{i})\bigr)$ をみたす】$\Delta_{i}\defeq W_{r_{i+1}}-W_{r_{i}}$ は $\mathcal{F}_{r_{i}}$ と独立で $N(0,(r_{i+1}-r_{i})I)$ にしたがう（\ref{prb:multidim-brownian}）。$1_{A}e^{i\langle u,\sum_{i<n-1}h(r_{i})\Delta_{i}\rangle}$ は $\mathcal{F}_{r_{n-1}}$ 可測なので、最後の因子 $e^{i\langle u,h(r_{n-1})\Delta_{n-1}\rangle}$ の期待値 $e^{-\abs{u}^{2}h(r_{n-1})^{2}(r_{n}-r_{n-1})/2}$ を外に出せる。これを $n$ 回くり返せばよい。
+
+**Step 2（$L^{2}$ 収束）.** 【主張：$E\abs{S_{n}-\xi}^{2}\to0$】$h_{n}\defeq\sum_{i<n}h(r_{i})1_{(r_{i},r_{i+1}]}$ は確定的な単純過程で、$S_{n}$ の第 $k$ 座標は $\int_{s}^{t}h_{n}\,dW^{k}$ に等しい（\ref{prb:ito-simple}）。伊藤の等長性（\ref{prb:ito-integral.2}）から $E\abs{S_{n}-\xi}^{2}=d\int_{s}^{t}(h_{n}-h)^{2}dr$ であり、$h$ は $[s,t]$ 上一様連続なので $\sup\abs{h_{n}-h}\to0$、よって右辺は $0$ に収束する。
+
+**Step 3（極限）.** 【主張：$E[1_{A}e^{i\langle u,\xi\rangle}]=P(A)e^{-\abs{u}^{2}\int_{s}^{t}h^{2}/2}$】$\abs{e^{ia}-e^{ib}}\le\abs{a-b}$ から $\abs{E[1_{A}e^{i\langle u,S_{n}\rangle}]-E[1_{A}e^{i\langle u,\xi\rangle}]}\le\abs{u}\,E\abs{S_{n}-\xi}\to0$ であり、Step 1 の右辺の和はリーマン和として $\int_{s}^{t}h^{2}$ に収束する。
+
+**Step 4（結論）.** $A=\Omega$ とすると、$\xi$ の特性関数は $N(0,(\int h^{2})I)$ のものに等しい。$P(A)>0$ なら、条件付き確率 $P(\cdot\mid A)$ のもとでの $\xi$ の特性関数も同じなので、\ref{prb:multivariate-uniqueness.2} からボレル集合 $B$ について $P(\xi\in B\mid A)=P(\xi\in B)$、すなわち $P(\{\xi\in B\}\cap A)=P(\xi\in B)P(A)$ である。$P(A)=0$ ならこれは自明である。
+:::
+
+## 線形の前向き過程 {#stat:sec-dmfw-linear}
+
+::: definition 線形の前向き過程 {#stat:dm-linear-forward keywords="linear forward SDE of a diffusion model: dX_t = a(t) X_t dt + g(t) dW_t, X_0 ~ mu (data distribution), a, g continuous scalar functions; alpha_t = exp(int_0^t a), sigma_{s,t}^2 = alpha_t^2 int_s^t g^2/alpha^2, sigma_t = sigma_{0,t}; VP SDE a = -beta/2, g = sqrt(beta), sigma_t^2 = 1 - alpha_t^2; VE SDE a = 0; Ornstein-Uhlenbeck beta = 2" index="前向き過程|まえむきかてい, 分散保存型の確率微分方程式|ぶんさんほぞんがたのかくりつびぶんほうていしき, 分散爆発型の確率微分方程式|ぶんさんばくはつがたのかくりつびぶんほうていしき, データ分布|でーたぶんぷ" refname="線形の前向き過程"}
+$a,g\colon[0,\infty)\to\R$ を連続関数とし、$g(t)>0$（$t>0$）とする。$X_{0}$ を $\mathcal{F}_{0}$ 可測な $\R^{d}$ 値確率変数とし、その分布 $\mu$ を**データ分布**とよぶ。連続な適合過程 $X$ が、ほとんど確実にすべての $t\ge0$ で
+$$
+X_{t}=X_{0}+\int_{0}^{t}a(r)X_{r}\,dr+\int_{0}^{t}g(r)\,dW_{r}
+$$
+をみたすとき、$X$ を確率微分方程式 $dX_{t}=a(t)X_{t}\,dt+g(t)\,dW_{t}$ の解とよび、これを**線形の前向き過程**という。次の記号を使う：
+$$
+\alpha_{t}\defeq\exp\Bigl(\int_{0}^{t}a\Bigr),\qquad\sigma_{s,t}^{2}\defeq\alpha_{t}^{2}\int_{s}^{t}\frac{g(r)^{2}}{\alpha_{r}^{2}}\,dr\quad(0\le s\le t),\qquad\sigma_{t}\defeq\sigma_{0,t}\ge0.
+$$
+連続関数 $\beta\colon[0,\infty)\to(0,\infty)$ について $a=-\beta/2$, $g=\sqrt\beta$ とした場合を**分散保存型**（VP）、$a=0$ の場合を**分散爆発型**（VE）という。$\beta\equiv2$ の分散保存型 $dX=-X\,dt+\sqrt2\,dW$ は（多次元の）オルンシュタイン–ウーレンベック過程である。
+:::
+
+::: intuition
+前向き過程は「データを少しずつ縮めながら、正規分布の雑音を少しずつ足していく」操作の連続版である。$\alpha_{t}$ は時刻 $t$ までにデータが縮む倍率、$\sigma_{t}^{2}$ は足された雑音の分散を表す。
+:::
+
+::: example
+分散保存型では $B(t)\defeq\int_{0}^{t}\beta$ とおくと $\alpha_{t}=e^{-B(t)/2}$ で、$\frac{d}{dr}e^{B(r)}=\beta(r)e^{B(r)}$ から
+$$
+\sigma_{t}^{2}=e^{-B(t)}\int_{0}^{t}\beta(r)e^{B(r)}\,dr=e^{-B(t)}\bigl(e^{B(t)}-1\bigr)=1-\alpha_{t}^{2}
+$$
+となる。$X_{0}$ の分散が $I$ なら $X_{t}$ の分散も $\alpha_{t}^{2}I+\sigma_{t}^{2}I=I$ のままである（\ref{stat:dm-forward-solution.3}）。これが「分散保存」の名の由来である。分散爆発型では $\alpha_{t}=1$、$\sigma_{t}^{2}=\int_{0}^{t}g^{2}$ で、雑音の分散だけが増えていく。
+:::
+
+::: theorem 線形の前向き過程の解 {#stat:dm-forward-solution keywords="explicit solution of the linear forward SDE: X_t = alpha_t X_0 + alpha_t int_0^t g/alpha dW; pathwise uniqueness by Gronwall; X_t = (alpha_t/alpha_s) X_s + xi_{s,t} with xi_{s,t} ~ N(0, sigma_{s,t}^2 I) independent of F_s; Gaussian transition kernel; marginal law of alpha_t X_0 + sigma_t Z with Z standard normal independent of X_0" index="前向き過程の解|まえむきかていのかい, 推移核（前向き過程）|すいいかくまえむきかてい" refname="線形の前向き過程の解"}
+\ref{stat:dm-linear-forward} の設定で、次が成り立つ。
+1. $X_{t}\defeq\alpha_{t}X_{0}+\alpha_{t}\int_{0}^{t}\frac{g(r)}{\alpha_{r}}\,dW_{r}$ は解である。
+2. 解は道ごとに一意である：$X'$ も解なら、ほとんど確実にすべての $t$ で $X_{t}=X'_{t}$。
+3. $0\le s<t$ について $X_{t}=\frac{\alpha_{t}}{\alpha_{s}}X_{s}+\xi_{s,t}$、$\xi_{s,t}\defeq\alpha_{t}\int_{s}^{t}\frac{g}{\alpha}\,dW$ と書け、$\xi_{s,t}\sim N(0,\sigma_{s,t}^{2}I)$ は $\mathcal{F}_{s}$ と独立である。とくに $X_{t}$ は、$Z\sim\gamma_{d}$ を $X_{0}$ と独立にとったときの $\alpha_{t}X_{0}+\sigma_{t}Z$ と同じ分布をもつ。
+4. 有界なボレル関数 $\phi$ について、ほとんど確実に
+$$
+E[\phi(X_{t})\mid\mathcal{F}_{s}]=\int\phi\Bigl(\frac{\alpha_{t}}{\alpha_{s}}X_{s}+\sigma_{s,t}z\Bigr)\gamma_{d}(dz)
+$$
+が成り立つ。すなわち、$\mathcal{F}_{s}$ のもとでの $X_{t}$ の条件付き分布は $N\bigl(\frac{\alpha_{t}}{\alpha_{s}}X_{s},\sigma_{s,t}^{2}I\bigr)$ である。
+:::
+
+::: intuition
+前向き過程の解は、はじめのデータを $\alpha_{t}$ 倍に縮め、それと独立な正規分布の雑音を足したものとして具体的に書ける。途中の時刻 $s$ から見ても同じ形で、未来は「今の値を縮めて雑音を足す」だけで決まる。
+:::
+
+::: proof
+**Step 1（解であること）.** 【主張：1 の $X$ は解である】$\alpha$ は $C^{1}$ 級で $\alpha'=a\alpha$、$\alpha>0$ である。$Y_{t}\defeq\int_{0}^{t}\frac{g}{\alpha}\,dW$ と、定数の過程 $X_{0}$ を並べた $(X_{0},Y)$ は $2d$ 次元の伊藤過程（$X_{0}$ の成分は $K=H=0$、$Y^{k}$ の成分は $K=0$、$H^{kj}=\delta_{kj}g/\alpha$）である。$F(t,x,y)\defeq\alpha_{t}(x+y)$ は $C^{1,2}$ 級で、$\partial_{t}F=a(t)F$、$\nabla_{y}F=\alpha_{t}I$、2 階の導関数は $0$ である。\ref{prb:multidim-ito-formula} から
+$$
+\alpha_{t}(X_{0}+Y_{t})=X_{0}+\int_{0}^{t}a(r)\alpha_{r}(X_{0}+Y_{r})\,dr+\int_{0}^{t}\alpha_{r}\frac{g(r)}{\alpha_{r}}\,dW_{r}
+$$
+がほとんど確実にすべての $t$ で成り立つ。これは $X$ が解であることを示す。$X$ は連続で適合している。
+
+**Step 2（一意性）.** 【主張：解 $X'$ について $X=X'$】$D\defeq X-X'$ とおくと、確率積分の項は同じなので消え、ほとんど確実にすべての $t$ で $D_{t}=\int_{0}^{t}a(r)D_{r}\,dr$ である。$T>0$ を固定し、$A\defeq\max_{[0,T]}\abs a$ とすると、$u(t)\defeq\abs{D_{t}}$ は連続で $u(t)\le\int_{0}^{t}Au(r)\,dr$ をみたす。グロンウォールの不等式（\ref{ode:gronwall}、定数 $C=0$）から $u\equiv0$ が $[0,T]$ で成り立つ。$T=1,2,\dots$ についての可算個の零集合を合わせればよい。
+
+**Step 3（分解）.** 【主張：$X_{t}=\frac{\alpha_{t}}{\alpha_{s}}X_{s}+\xi_{s,t}$ で、$\xi_{s,t}\sim N(0,\sigma_{s,t}^{2}I)$ は $\mathcal{F}_{s}$ と独立】1 の式から $X_{t}-\frac{\alpha_{t}}{\alpha_{s}}X_{s}=\alpha_{t}(Y_{t}-Y_{s})=\xi_{s,t}$ である。\ref{stat:dm-wiener-vector} を連続関数 $h=\alpha_{t}g/\alpha$ に使うと、$\xi_{s,t}$ は $N\bigl(0,(\alpha_{t}^{2}\int_{s}^{t}g^{2}/\alpha^{2})I\bigr)=N(0,\sigma_{s,t}^{2}I)$ にしたがい、$\mathcal{F}_{s}$ と独立である。$s=0$ とすると $X_{t}=\alpha_{t}X_{0}+\xi_{0,t}$ で、$X_{0}$ は $\mathcal{F}_{0}$ 可測、$\xi_{0,t}$ はそれと独立だから、$(X_{0},\xi_{0,t})$ の同時分布は $(X_{0},\sigma_{t}Z)$ のものと等しい。
+
+**Step 4（条件付き分布）.** 【主張：4 の等式】$X_{s}$ は $\mathcal{F}_{s}$ 可測、$\xi_{s,t}$ は $\mathcal{F}_{s}$ と独立なので、\ref{prb:freezing-lemma} を $\Phi(x,\xi)\defeq\phi(\frac{\alpha_{t}}{\alpha_{s}}x+\xi)$ に使うと、$E[\phi(X_{t})\mid\mathcal{F}_{s}]=\psi(X_{s})$、$\psi(x)\defeq E[\phi(\frac{\alpha_{t}}{\alpha_{s}}x+\xi_{s,t})]$ である。$\xi_{s,t}$ は $\sigma_{s,t}Z$ と同じ分布なので $\psi(x)=\int\phi(\frac{\alpha_{t}}{\alpha_{s}}x+\sigma_{s,t}z)\gamma_{d}(dz)$ である。
+
+::: hypcheck
+- **$a$, $g$ の連続性**：Step 1 で $\alpha\in C^{1}$（伊藤の公式の $C^{1,2}$ 級の条件）に、Step 2 でグロンウォールの不等式の $A<\infty$ に、Step 3 で \ref{stat:dm-wiener-vector} の連続性の仮定に使った。可測で局所可積分な係数でも、近似によって同じ公式が得られるが、ここでは扱わない。
+- **$g>0$**：使わなかった。$\sigma_{t}>0$（後のページで密度をもつために必要）を保証するための仮定である。
+- **$X_{0}$ の $\mathcal{F}_{0}$ 可測性**：Step 1 で $X_{0}$ を伊藤過程の初期値とするのに、Step 3 で $X_{0}$ と雑音の独立性に使った。$X_{0}$ に可積分性の条件は要らない。
+:::
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 一意性（Step 2）では、二つの解が同じブラウン運動で駆動されることだけを使い、可積分性は使っていない。係数がリプシッツなので、\ref{prb:sde-existence-uniqueness} を多次元にした一般論からも存在と一意性は従うが、線形の場合は解を書き下せるので一般論は要らない。
+
+**変形と一般化.** 拡散係数を行列 $G(t)$、ドリフトを $A(t)x$ としても、$\alpha_{t}$ を行列の方程式 $\Phi'=A\Phi$ の基本解に替えれば同じ議論が通り、推移核は一般の共分散行列をもつ正規分布になる。拡散モデルの「臨界減衰ランジュバン拡散」はこの型（位置と速度を並べた線形の方程式）である。
+
+**高い視点から.** 線形の前向き過程は、ガウス過程の世界の中に閉じている。前向き過程の役割は「どんなデータ分布も、決まった手順で正規分布に溶かす」ことで、その手順が線形であるおかげで、溶かす途中のどの時刻の分布も「データの縮小コピーに正規分布を畳み込んだもの」として明示的に書ける。生成とはこの溶かし方を逆に再生することであり、溶かし方が単純であるほど逆の再生に必要な情報（次のページ以降のスコア）が扱いやすくなる。
+:::
+
+## 正規分布への収束 {#stat:sec-dmfw-convergence}
+
+::: lemma 正規分布の間の相対エントロピー {#stat:dm-gaussian-kl keywords="KL divergence between isotropic Gaussians: D(N(m_1, s_1^2 I) || N(m_2, s_2^2 I)) = (d/2)(s_1^2/s_2^2 - 1 - log(s_1^2/s_2^2)) + |m_1 - m_2|^2/(2 s_2^2)" index="正規分布の相対エントロピー|せいきぶんぷのそうたいえんとろぴー" refname="正規分布の間の相対エントロピー"}
+$s_{1},s_{2}>0$、$m_{1},m_{2}\in\R^{d}$ について、$f_{i}(x)\defeq\varphi_{s_{i}}(x-m_{i})$ とおくと
+$$
+D(f_{1}\Vert f_{2})=\frac d2\Bigl(\frac{s_{1}^{2}}{s_{2}^{2}}-1-\log\frac{s_{1}^{2}}{s_{2}^{2}}\Bigr)+\frac{\abs{m_{1}-m_{2}}^{2}}{2s_{2}^{2}}
+$$
+である。
+:::
+
+::: proof
+$\log\frac{f_{1}(x)}{f_{2}(x)}=\frac d2\log\frac{s_{2}^{2}}{s_{1}^{2}}-\frac{\abs{x-m_{1}}^{2}}{2s_{1}^{2}}+\frac{\abs{x-m_{2}}^{2}}{2s_{2}^{2}}$ は $x$ の 2 次式なので、$f_{1}\log\frac{f_{1}}{f_{2}}$ は可積分である。$X\sim N(m_{1},s_{1}^{2}I)$ について $E\abs{X-m_{1}}^{2}=ds_{1}^{2}$、$E\abs{X-m_{2}}^{2}=ds_{1}^{2}+\abs{m_{1}-m_{2}}^{2}$ である（\ref{prb:multivariate-normal-properties.3}、$E[X-m_{1}]=0$）。これを代入すると
+$$
+D(f_{1}\Vert f_{2})=\frac d2\log\frac{s_{2}^{2}}{s_{1}^{2}}-\frac d2+\frac{ds_{1}^{2}+\abs{m_{1}-m_{2}}^{2}}{2s_{2}^{2}}
+$$
+であり、整理すると主張の式になる。
+:::
+
+::: lemma 混合の相対エントロピー {#stat:dm-kl-mixture keywords="convexity of relative entropy for mixtures: if p(x) = int k(x | y) mu(dy) with probability densities k(. | y), and q > 0 is a density, then D(p || q) <= int D(k(. | y) || q) mu(dy); proof by the tangent-line inequality for Phi(u) = u log u - u + 1" index="相対エントロピーの凸性|そうたいえんとろぴーのとつせい" refname="混合の相対エントロピー"}
+$\mu$ を可測空間 $(E,\mathcal{E})$ 上の確率測度、$k\colon\R^{d}\times E\to(0,\infty)$ を可測で、各 $y$ について $k(\cdot\mid y)\defeq k(\cdot,y)$ が確率密度となるものとし、$p(x)\defeq\int k(x\mid y)\mu(dy)$ とおく。$q$ を至るところ正の確率密度とし、各 $y$ で $D(k(\cdot\mid y)\Vert q)$ が定義され、$\int D(k(\cdot\mid y)\Vert q)\mu(dy)<\infty$ とする。このとき $D(p\Vert q)$ は定義され、
+$$
+D(p\Vert q)\le\int D(k(\cdot\mid y)\Vert q)\,\mu(dy)
+$$
+である。
+:::
+
+::: proof
+$\Phi(u)\defeq u\log u-u+1$（$u>0$）、$\Phi(0)\defeq1$ とおくと、$\Phi\ge0$ で、$\Phi$ は凸、$\Phi'(m)=\log m$ である。凸性から接線の不等式 $\Phi(u)\ge\Phi(m)+(u-m)\log m$（$u\ge0$, $m>0$）が成り立つ。確率密度 $f$、$q$ について $\int q\Phi(f/q)=\int f\log\frac fq-\int f+\int q$ なので、$f\log\frac fq$ が可積分なら $\int q\Phi(f/q)\,dx=D(f\Vert q)$ である。逆に $\int q\Phi(f/q)<\infty$ なら、$f\log\frac fq=q\Phi(f/q)+f-q$ は可積分である。
+
+$x$ を固定し、$u(y)\defeq k(x\mid y)/q(x)$、$m\defeq p(x)/q(x)=\int u\,d\mu>0$ とおく（$p(x)$ はトネリの定理から $x$ の可測関数で、$\int p=1$ なのでほとんどすべての $x$ で有限である）。接線の不等式を $\mu$ で積分すると、1 次の項は $\int(u-m)\,d\mu=0$ となるので、$\Phi(p(x)/q(x))\le\int\Phi(k(x\mid y)/q(x))\mu(dy)$ である。両辺に $q(x)$ をかけて $x$ について積分し、右辺にトネリの定理（被積分関数は非負）を使うと
+$$
+\int q\,\Phi\Bigl(\frac pq\Bigr)dx\le\int\Bigl(\int q\,\Phi\Bigl(\frac{k(\cdot\mid y)}{q}\Bigr)dx\Bigr)\mu(dy)=\int D(k(\cdot\mid y)\Vert q)\,\mu(dy)<\infty
+$$
+を得る。前の段落から $D(p\Vert q)$ は定義され、左辺に等しい。
+:::
+
+::: lemma 前向き過程の周辺分布の密度 {#stat:dm-marginal-mixture keywords="for t > 0, the law of alpha_t X_0 + sigma_t Z has density p_t(x) = int phi_{sigma_t}(x - alpha_t y) mu(dy), a Gaussian mixture (convolution of the scaled data distribution with a Gaussian)" index="周辺分布の密度（前向き過程）|しゅうへんぶんぷのみつどまえむきかてい"}
+$\sigma_{t}>0$ なら、$X_{t}$ は密度
+$$
+p_{t}(x)\defeq\int\varphi_{\sigma_{t}}(x-\alpha_{t}y)\,\mu(dy)
+$$
+をもつ。
+:::
+
+::: proof
+\ref{stat:dm-forward-solution.3} から $X_{t}$ は $\alpha_{t}X_{0}+\sigma_{t}Z$ と同じ分布をもつ。ボレル集合 $B$ について、独立性とトネリの定理、$Z$ の密度（\ref{stat:dm-gaussian-density.1}）と平行移動・拡大の変数変換 $x=\alpha_{t}y+\sigma_{t}z$（\ref{calc:change-of-variables}、ヤコビアン $\sigma_{t}^{d}$）から
+$$
+P(\alpha_{t}X_{0}+\sigma_{t}Z\in B)=\int\!\!\int1_{B}(\alpha_{t}y+\sigma_{t}z)\varphi_{1}(z)\,dz\,\mu(dy)=\int_{B}\int\varphi_{\sigma_{t}}(x-\alpha_{t}y)\,\mu(dy)\,dx
+$$
+となる（$\sigma_{t}^{-d}\varphi_{1}(z/\sigma_{t})=\varphi_{\sigma_{t}}(z)$）。
+:::
+
+::: theorem 分散保存型の過程の正規分布への収束 {#stat:dm-vp-convergence keywords="convergence of the VP forward process to the standard Gaussian: W_2(p_t^mu, p_t^nu) <= alpha_t W_2(mu, nu) (synchronous coupling, contraction), W_2(p_t, gamma_d) <= alpha_t W_2(mu, gamma_d); D(p_t || gamma_d) <= (d/2)(-alpha_t^2 - log(1 - alpha_t^2)) + alpha_t^2 m_2/2 <= (d alpha_t^4 + alpha_t^2 m_2)/2 if alpha_t^2 <= 1/2; Ornstein-Uhlenbeck: e^{-t} rate" index="正規分布への収束（前向き過程）|せいきぶんぷへのしゅうそくまえむきかてい" refname="分散保存型の過程の正規分布への収束"}
+分散保存型の前向き過程（$\sigma_{t}^{2}=1-\alpha_{t}^{2}$）を考え、$\mu$ から出発したときの $X_{t}$ の分布を $\mu P_{t}$ と書く。$\mu,\nu\in\mathcal{P}_{2}(\R^{d})$、$m_{2}\defeq\int\abs{y}^{2}\mu(dy)$ とする。
+1. $W_{2}(\mu P_{t},\nu P_{t})\le\alpha_{t}W_{2}(\mu,\nu)$。$\gamma_{d}P_{t}=\gamma_{d}$ なので、とくに $W_{2}(\mu P_{t},\gamma_{d})\le\alpha_{t}W_{2}(\mu,\gamma_{d})$ である。
+2. $t>0$ なら、$\mu P_{t}$ の密度 $p_{t}$ と $\gamma_{d}$ の密度 $\varphi_{1}$ について
+$$
+D(p_{t}\Vert\varphi_{1})\le\frac d2\bigl(-\alpha_{t}^{2}-\log(1-\alpha_{t}^{2})\bigr)+\frac{\alpha_{t}^{2}m_{2}}{2}
+$$
+が成り立ち、$\alpha_{t}^{2}\le\frac12$ なら右辺は $\frac12(d\alpha_{t}^{4}+\alpha_{t}^{2}m_{2})$ 以下である。
+3. $\int_{0}^{\infty}\beta=\infty$ なら $t\to\infty$ で $\alpha_{t}\to0$ で、1・2 の右辺は $0$ に収束する。とくに $\mu P_{t}$ は $\gamma_{d}$ に弱収束する。オルンシュタイン–ウーレンベック過程（$\beta\equiv2$）では $\alpha_{t}=e^{-t}$ である。
+:::
+
+::: intuition
+雑音を加え続けると、どんなデータの分布も標準正規分布に指数的な速さで近づく。距離で測っても（$W_{2}$）、情報量で測っても（相対エントロピー）、ずれは縮む倍率 $\alpha_{t}$（の 2 乗）に比例して小さくなる。
+:::
+
+::: proof
+**Step 1（同期した結合）.** 【主張：1 の不等式】$W_{2}(\mu,\nu)$ の最適輸送計画 $\pi$（\ref{var:ot-wasserstein-distance}）をとり、積の確率空間 $(\R^{d}\times\R^{d}\times\R^{d},\pi\otimes\gamma_{d})$ の上で座標を $(U,V,Z)$ とする。$U'\defeq\alpha_{t}U+\sigma_{t}Z$、$V'\defeq\alpha_{t}V+\sigma_{t}Z$ とおくと、$Z$ は $U$ と独立なので、\ref{stat:dm-forward-solution.3} から $U'$ の分布は $\mu P_{t}$、同じく $V'$ の分布は $\nu P_{t}$ である。よって $(U',V')$ の分布は $\mu P_{t}$ と $\nu P_{t}$ の輸送計画で、
+$$
+W_{2}(\mu P_{t},\nu P_{t})^{2}\le E\abs{U'-V'}^{2}=\alpha_{t}^{2}E\abs{U-V}^{2}=\alpha_{t}^{2}W_{2}(\mu,\nu)^{2}
+$$
+である。$V\sim\gamma_{d}$ なら \ref{stat:dm-gaussian-density.2} から $V'\sim N(0,(\alpha_{t}^{2}+\sigma_{t}^{2})I)=\gamma_{d}$ である。
+
+**Step 2（混合の分解）.** 【主張：2 の第 1 の不等式】\ref{stat:dm-marginal-mixture} から $p_{t}=\int k(\cdot\mid y)\mu(dy)$、$k(x\mid y)\defeq\varphi_{\sigma_{t}}(x-\alpha_{t}y)$ は $N(\alpha_{t}y,\sigma_{t}^{2}I)$ の密度である。\ref{stat:dm-gaussian-kl} から
+$$
+D(k(\cdot\mid y)\Vert\varphi_{1})=\frac d2(\sigma_{t}^{2}-1-\log\sigma_{t}^{2})+\frac{\alpha_{t}^{2}\abs y^{2}}{2}
+$$
+であり、$\sigma_{t}^{2}-1=-\alpha_{t}^{2}$ である。これを $\mu$ で積分したものは有限なので、\ref{stat:dm-kl-mixture} から主張を得る。
+
+**Step 3（評価の整理）.** 【主張：$0\le v\le\frac12$ なら $-v-\log(1-v)\le v^{2}$】$-\log(1-v)-v=\sum_{k\ge2}v^{k}/k\le\frac{v^{2}}2\sum_{j\ge0}v^{j}=\frac{v^{2}}{2(1-v)}\le v^{2}$ である。$v=\alpha_{t}^{2}$ とすれば 2 の後半を得る。
+
+**Step 4（収束）.** 分散保存型では $\alpha_{t}=e^{-B(t)/2}$ なので、$B(t)\to\infty$ なら $\alpha_{t}\to0$ である。1 から $W_{2}(\mu P_{t},\gamma_{d})\to0$ で、\ref{var:ot-wasserstein-convergence} から弱収束する。
+
+::: hypcheck
+- **分散保存型であること**：Step 1 で $\gamma_{d}P_{t}=\gamma_{d}$ に、Step 2 で $\sigma_{t}^{2}=1-\alpha_{t}^{2}$ に使った。分散爆発型では $\alpha_{t}=1$ なので 1 の縮小は起こらず、分布は正規分布に近づくのではなく広がり続ける。
+- **2 次のモーメントが有限であること**：$W_{2}$ が定義されるため（Step 1）と、Step 2 で右辺を有限にするために使った。$m_{2}=\infty$ でも弱収束は特性関数 $E e^{i\langle u,X_{t}\rangle}=\hat\mu(\alpha_{t}u)e^{-\sigma_{t}^{2}\abs u^{2}/2}$ から従うが、収束の速さは一般にはわからない。
+- **$t>0$**：Step 2 で $\sigma_{t}>0$（密度の存在）に使った。$t=0$ で $\mu$ が密度をもたなければ $D(\mu\Vert\gamma_{d})$ は定義されない。
+:::
+:::
+
+::: remark 全変動距離での収束 {#stat:dm-tv-pinsker}
+密度 $p$、$q$ の間の全変動距離 $\frac12\int\abs{p-q}$ は、ピンスカーの不等式 $\frac12\int\abs{p-q}\le\sqrt{D(p\Vert q)/2}$ によって相対エントロピーで抑えられる。ピンスカーの不等式はここでは証明しない（標準的な教科書として T. M. Cover, J. A. Thomas『Elements of Information Theory』第 2 版（Wiley, 2006）がある。書名と版を確かめた範囲）。これと 2 から、$\frac12\int\abs{p_{t}-\varphi_{1}}\le\frac12\sqrt{d\alpha_{t}^{4}+\alpha_{t}^{2}m_{2}}$（$\alpha_{t}^{2}\le\frac12$）を得る。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 1 の縮小の評価では、データ分布の形（多峰性・台の次元など）を一切使っていない。どんなに複雑なデータでも、正規分布への近づき方は $\alpha_{t}$ だけで決まる。2 で次元 $d$ が現れるのは、各点の雑音の分散 $\sigma_{t}^{2}$ が $1$ からずれている分の寄与で、$\alpha_{t}^{4}$ の小さい項である。
+
+**変形と一般化.** $\mu$ が密度をもち $D(\mu\Vert\gamma_{d})<\infty$ なら、相対エントロピーが $D(\mu P_{t}\Vert\gamma_{d})\le e^{-2t}D(\mu\Vert\gamma_{d})$（オルンシュタイン–ウーレンベック過程）のように初期の相対エントロピーそのものの指数的減衰で評価できることが知られている（使うのは $\mu$ ではなく定常分布 $\gamma_{d}$ の対数ソボレフ不等式（ガウスの対数ソボレフ不等式）である。ここでは証明しない）。2 の評価は $\mu$ が密度をもたなくても使える点で、拡散モデルの解析（データが低次元の集合に集中する場合）に向いている。
+
+**高い視点から.** 1 の証明は、二つの粒子に「同じ雑音」を加えると、雑音は差に効かず、差は決定的に $\alpha_{t}$ 倍に縮むという観察である。インクを二滴、同じ水流の中に落とすと、流れが縮む向きなら二つの滴は近づいていく。前向き過程は、水流（ドリフト $-\frac12\beta x$）がすべてを原点へ縮め、拡散がすべてを同じ正規分布に溶かす装置である。
+:::
+
+## 問題 {#stat:sec-dmfw-problems}
+
+::: problem {#stat:prob-dmfw-ve-variance}
+分散爆発型の前向き過程で $g(t)=\sigma_{\max}^{t}\sqrt{2\log\sigma_{\max}}$（$\sigma_{\max}>1$ は定数）とするとき、$\sigma_{t}^{2}=\sigma_{\max}^{2t}-1$ を示せ。
+:::
+
+::: solution
+$\alpha\equiv1$ なので $\sigma_{t}^{2}=\int_{0}^{t}g^{2}=2\log\sigma_{\max}\int_{0}^{t}\sigma_{\max}^{2r}dr=2\log\sigma_{\max}\cdot\frac{\sigma_{\max}^{2t}-1}{2\log\sigma_{\max}}=\sigma_{\max}^{2t}-1$ である。
+:::
+
+::: problem {#stat:prob-dmfw-chapman}
+\ref{stat:dm-forward-solution} の記号で、$0\le r<s<t$ について $\sigma_{r,t}^{2}=\frac{\alpha_{t}^{2}}{\alpha_{s}^{2}}\sigma_{r,s}^{2}+\sigma_{s,t}^{2}$ を定義から確かめ、これが推移核の合成（$r$ から $s$、$s$ から $t$ と二段階で雑音を加えること）と整合していることを説明せよ。
+:::
+
+::: solution
+定義から $\frac{\alpha_{t}^{2}}{\alpha_{s}^{2}}\sigma_{r,s}^{2}=\alpha_{t}^{2}\int_{r}^{s}g^{2}/\alpha^{2}$ であり、これに $\sigma_{s,t}^{2}=\alpha_{t}^{2}\int_{s}^{t}g^{2}/\alpha^{2}$ を足すと $\alpha_{t}^{2}\int_{r}^{t}g^{2}/\alpha^{2}=\sigma_{r,t}^{2}$ になる。二段階では $X_{t}=\frac{\alpha_{t}}{\alpha_{s}}\bigl(\frac{\alpha_{s}}{\alpha_{r}}X_{r}+\xi_{r,s}\bigr)+\xi_{s,t}$ で、$\xi_{r,s}$ は $\mathcal{F}_{s}$ 可測、$\xi_{s,t}$ は $\mathcal{F}_{s}$ と独立だから、\ref{stat:dm-gaussian-density.2} から雑音の和は $N\bigl(0,(\frac{\alpha_{t}^{2}}{\alpha_{s}^{2}}\sigma_{r,s}^{2}+\sigma_{s,t}^{2})I\bigr)$ にしたがう。これが一段階の雑音 $N(0,\sigma_{r,t}^{2}I)$ と一致することが、確かめた等式である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

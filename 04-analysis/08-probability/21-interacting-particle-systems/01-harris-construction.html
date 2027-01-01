@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ハリスの構成（グラフ表現） | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="04-analysis/08-probability/21-interacting-particle-systems/01-harris-construction.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ハリスの構成（グラフ表現） {#prb:page-harris-construction keywords="graphical representation of interacting particle systems (Harris construction): configurations in {0,1}^V, families of Poisson clocks with uniform marks, local update rules F_k acting on finite domains D_k, solutions of the update rules, almost sure finiteness of active clusters in short time windows, existence and uniqueness of the solution for every initial configuration, influence sets and locality, finite-volume approximation, measurability of the solution map; examples: contact process, voter model, symmetric and totally asymmetric simple exclusion"}
+
+格子 $\Z^{d}$ の各点に $0$ か $1$ の状態をもつ無限個の「粒子」が、近くの粒子の状態に応じてランダムな時刻に状態を変える。感染の広がり（接触過程）、意見の伝播（投票者模型）、交通の流れ（排他過程）などのモデルを、まとめて**相互作用粒子系**という。状態を変える点は無限個あるので、「次に起こる出来事」は存在せず、連続時間マルコフ連鎖（\ref{prb:page-continuous-time-chains}）のように出来事を順に並べて過程を作ることはできない。このページでは、T. E. Harris の考えた**グラフ表現**（ハリスの構成）によって過程を作る：各点・各辺に独立なポアソン過程の時計を置き、時計が鳴るたびに局所的な規則で状態を書き換える。鍵になるのは、短い時間の窓の中では「互いに影響し合える鳴った時計のかたまり」がすべて有限であることで、そのかたまりの中では鳴った順に規則を当てはめればよい。こうして、すべての初期配置について規則を満たす過程がただ一つ定まり、各点の状態が有限個の時計と有限個の初期値だけで決まること（**局所性**）がわかる。
+
+構成の考え方は T. E. Harris, Nearest-neighbor Markov interaction processes on multidimensional lattices, *Adv. Math.* 9 (1972), 66–89 による（書誌は確認した。論文の本文は読んでいない。2026-12-31 確認）。ここでは、そこで使われる「短い時間の窓でのパーコレーションの議論」を、後の系列全体で使える形に整える。
+
+## 記法と定義の確認 {#prb:sec-hc-notation}
+
+::: notation
+- 強度 $r$ の \ref{stat:poisson-process} は、独立な指数分布の待ち時間 $T_{1},T_{2},\dots$ と到着時刻 $S_{i}=T_{1}+\dots+T_{i}$ から作る計数過程である。到着時刻の密度は \ref{stat:arrival-times-density}、増分の分布は \ref{stat:poisson-increments} による。指数分布 $\mathrm{Exp}(r)$ は \ref{prb:distribution-examples}。
+- 独立な確率変数の族の存在は \ref{prb:independent-sequence-existence}、独立性のまとめは \ref{prb:pi-system-independence}。
+- $V$ は空でない可算集合（**サイト**の集合）とする。$\Xi_{V}\defeq\{0,1\}^{V}$ の元を**配置**といい、座標写像 $\eta\mapsto\eta(x)$ をすべて可測にする最小の σ-加法族 $\mathcal{X}_{V}$（積 σ-加法族）を考える。$W\subseteq V$ について $\eta|_{W}\in\Xi_{W}$ は制限である。$\eta(x)=1$ を「$x$ に粒子がある」「$x$ が感染している」などと読む。部分集合 $A\subseteq V$ と指示関数 $\mathbf{1}_{A}\in\Xi_{V}$ を同一視することがある。
+- $\Z^{d}$ の点 $x,y$ は $\norm{x-y}_{1}=1$ のとき**隣接する**といい、$x\sim y$ と書く。
+- 体系は $\ZFC$。**選択公理**：このページの議論の中では使わない（時計の添字集合は可算で、数え上げを一つ固定して与えられたものとする）。ただし、独立な確率変数の族の存在（\ref{prb:independent-sequence-existence}）とルベーグ積分は、確率論の基礎の系列と同じく可算選択公理に依存する。
+:::
+
+## 時計の族と更新規則 {#prb:sec-hc-data}
+
+::: definition 時計の族 {#prb:clock-family keywords="family of Poisson clocks indexed by a countable set K: rates r_k > 0, i.i.d. exponential waiting times T^k_i with rate r_k, ring times S^k_i, i.i.d. uniform marks U^k_i on [0,1), all independent; a ring of clock k is a pair (S^k_i, U^k_i)" index="時計の族|とけいのぞく, ポアソン時計|ぽあそんとけい, 鳴る（時計）|なる, 印（時計）|しるし"}
+$K$ を可算集合、$(r_{k})_{k\in K}$ を正の実数の族とする。確率空間 $(\Omega,\mathcal{F},P)$ 上の確率変数 $T^{k}_{i}$, $U^{k}_{i}$（$k\in K$, $i\ge1$）で、
+1. すべてが互いに独立であり、
+2. $T^{k}_{i}$ は $\mathrm{Exp}(r_{k})$ に、$U^{k}_{i}$ は $[0,1)$ 上の一様分布に従う
+
+ものの組 $\omega=(T^{k}_{i},U^{k}_{i})_{k,i}$ を、強度 $(r_{k})$ の**時計の族**という。$S^{k}_{i}\defeq T^{k}_{1}+\dots+T^{k}_{i}$ を時計 $k$ の第 $i$ の**鳴る時刻**、$U^{k}_{i}$ をその**印**といい、組 $(k,S^{k}_{i},U^{k}_{i})$ を時計 $k$ の**鳴り**という。$N_{k}(t)\defeq\#\{i\ge1:S^{k}_{i}\le t\}$ は強度 $r_{k}$ のポアソン過程である。
+:::
+
+::: intuition
+可算個の目覚まし時計がそれぞれ独立に、平均して単位時間に $r_{k}$ 回の割合で鳴る。鳴るたびに $[0,1)$ の一様乱数を一つ引いておき、規則がランダムな選択を含むときにその乱数を使う。
+:::
+
+時計の族は存在する：$K\times\Z_{\ge1}\times\{0,1\}$ は可算なので、その数え上げを一つ固定すれば、\ref{prb:independent-sequence-existence.3} から、指定した分布をもつ独立な確率変数の列として $(T^{k}_{i})$ と $(U^{k}_{i})$ を同時に作れる。
+
+::: definition 局所的な更新規則の系 {#prb:local-update-system keywords="interacting particle system data S = (V, K, D_k, r_k, F_k): sites V, clocks K with finite domains D_k, rates r_k <= M, update maps F_k from {0,1}^{D_k} x [0,1) to {0,1}^{D_k} measurable in the mark; |D_k| <= B and each site belongs to at most B domains; the updated configuration xi^{k,u}" index="局所的な更新規則の系|きょくしょてきなこうしんきそくのけい, 更新規則|こうしんきそく, 定義域（時計）|ていぎいき"}
+次の組 $\mathcal{S}=(V,K,(D_{k},r_{k},F_{k})_{k\in K})$ を**局所的な更新規則の系**（以下、単に**系**）という。
+1. $V$ はサイトの可算集合、$K$ は可算集合（時計の添字）である。
+2. 各 $k\in K$ について、$D_{k}\subseteq V$ は空でない有限集合（時計 $k$ の**定義域**）、$r_{k}>0$ は強度、$F_{k}\colon\Xi_{D_{k}}\times[0,1)\to\Xi_{D_{k}}$ は、各 $\zeta\in\Xi_{D_{k}}$ について $u\mapsto F_{k}(\zeta,u)$ がボレル可測な写像（**更新規則**）である。
+3. （**有界性**）定数 $M>0$ と整数 $B\ge1$ があって、すべての $k$ で $r_{k}\le M$, $\abs{D_{k}}\le B$ であり、すべての $x\in V$ で $K_{x}\defeq\{k\in K:x\in D_{k}\}$ の元の個数は $B$ 以下である。
+
+配置 $\xi\in\Xi_{V}$、$k\in K$、$u\in[0,1)$ について、$D_{k}$ の上では $F_{k}(\xi|_{D_{k}},u)$、$D_{k}$ の外では $\xi$ に等しい配置を $\xi^{k,u}$ と書く。
+:::
+
+::: intuition
+時計 $k$ が印 $u$ で鳴ると、有限集合 $D_{k}$ の中の状態だけが、$D_{k}$ の中の現在の状態と $u$ から決まる新しい状態に書き換わる。有界性は、どの時計も速すぎず、定義域が大きすぎず、一つのサイトに関わる時計が多すぎないことを意味する。
+:::
+
+::: example 代表的な系（$V=\Z^{d}$）
+以下、有向辺とは隣接する点の順序対 $(x,y)$ のことである。
+1. （**接触過程**）$\lambda>0$ とする。時計は、各 $x$ の回復の時計 $x$（定義域 $\{x\}$、強度 $1$、規則：$\eta(x)$ を $0$ にする）と、各有向辺 $(x,y)$ の感染の時計（定義域 $\{x,y\}$、強度 $\lambda$、規則：$\eta(x)=1$ なら $\eta(y)$ を $1$ にし、そうでなければ何もしない）である。$M=\max(1,\lambda)$, $B=4d+1$ ととれる（$K_{x}$ は回復の時計 $1$ 個と、$x$ を端点にもつ有向辺 $4d$ 本）。 \see{prb:page-contact-process} で詳しく扱う。
+2. （**投票者模型**）各有向辺 $(x,y)$ に強度 $\frac{1}{2d}$ の時計を置き、規則は「$\eta(x)$ を $\eta(y)$ に書き換える」とする。$x$ は単位時間あたり $1$ の割合で、一様に選んだ隣人の意見に合わせる。 \see{prb:page-voter-model} で詳しく扱う。
+3. （**対称単純排他過程**）各無向辺 $\{x,y\}$ に強度 $1$ の時計を置き、規則は「$\eta(x)$ と $\eta(y)$ を入れ替える」とする。 \see{prb:page-exclusion-processes} で詳しく扱う。
+4. （**全非対称単純排他過程**、$d=1$）各辺 $(x,x+1)$ に強度 $1$ の時計を置き、規則は「$\eta(x)=1$, $\eta(x+1)=0$ なら $\eta(x)=0$, $\eta(x+1)=1$ にし、そうでなければ何もしない」とする。
+
+これらの規則は印 $u$ を使わない。印は、一般のスピン系（\see{prb:spin-system}）のように遷移の割合が配置に依存する場合に使う。
+:::
+
+::: definition 解 {#prb:harris-solution keywords="solution of the update rules for a given clock family and initial configuration: each coordinate is right-continuous and constant on intervals without rings of clocks in K_x, and at a ring (k, s, u) the values on D_k are F_k applied to the left limits" index="解（更新規則）|かい, ハリスの構成の解|はりすのこうせいのかい"}
+系 $\mathcal{S}$ と時計の族の実現 $\omega$、配置 $\eta\in\Xi_{V}$ を固定する。$t\ge0$ ごとに配置 $\eta_{t}\in\Xi_{V}$ を与える写像 $t\mapsto\eta_{t}$ が、初期配置 $\eta$ の**解**であるとは、$\eta_{0}=\eta$ で、次の二つが成り立つことをいう。
+1. 各 $x\in V$ について、$t\mapsto\eta_{t}(x)$ は右連続で、$K_{x}$ の時計が鳴らない区間 $[a,b)$ の上では一定である。
+2. 時計 $k$ が時刻 $s$ に印 $u$ で鳴るなら、$\eta_{s}|_{D_{k}}=F_{k}(\eta_{s-}|_{D_{k}},u)$ である。ここで $\eta_{s-}(y)\defeq\lim_{t\uparrow s}\eta_{t}(y)$ である。
+
+$[a,b)$ の上の解も同様に定める（$\eta_{a}$ を初期配置とし、1 と 2 を $[a,b)$ の中の時刻について要求する）。
+:::
+
+::: intuition
+解とは、「各サイトの状態は、そのサイトに関わる時計が鳴ったときにしか変わらず、鳴ったときは直前の状態から規則どおりに書き換わる」という記述を、すべての時刻で満たす状態の歴史である。2 の左極限の存在は、後で見るように、有界な時間の中で $K_{x}$ の時計が有限回しか鳴らないことから従う。
+:::
+
+## 時計の一般的な性質と活動的なクラスター {#prb:sec-hc-clusters}
+
+::: lemma 時計の一般的な性質 {#prb:clock-generic keywords="almost surely: every clock rings finitely often in bounded intervals, no two rings happen at the same time, and no ring happens at any given countable set of times" index="時計の一般的な性質|とけいのいっぱんてきなせいしつ"}
+時計の族 $\omega$ について、次の事象はどれも確率 $1$ である。
+1. 各 $k$ と各 $t\ge0$ について $N_{k}(t)<\infty$。
+2. $(k,i)\ne(k',i')$ なら $S^{k}_{i}\ne S^{k'}_{i'}$（同時に鳴る二つの鳴りはない）。
+3. 与えられた可算集合 $\Theta\subseteq(0,\infty)$ について、どの鳴る時刻も $\Theta$ に属さない。
+:::
+
+::: proof
+1 は \ref{stat:arrival-times-density.2} で各 $k$ について確率 $1$ であり、$K$ は可算である。3：$S^{k}_{i}$ は \ref{stat:arrival-times-density.1}（の最後の成分の周辺密度）から密度をもつので、各 $\theta$ について $P(S^{k}_{i}=\theta)=0$ であり、可算個の和をとればよい。2：$k=k'$ なら $T^{k}_{j}>0$（確率 $1$）から鳴る時刻は狭義に増加する。$k\ne k'$ なら $S^{k}_{i}$ と $S^{k'}_{i'}$ は独立な族の関数なので独立であり（\ref{prb:pi-system-independence.2}）、フビニ–トネリの定理から $P(S^{k}_{i}=S^{k'}_{i'})=\int P(S^{k}_{i}=\theta)\,P_{S^{k'}_{i'}}(d\theta)=0$ である。添字の組は可算個である。
+:::
+
+以下、系 $\mathcal{S}$ の定数 $M,B$ について
+$$
+t_{0}\defeq\frac{1}{2MB^{2}}
+$$
+とおき、**窓** $I_{m}\defeq[mt_{0},(m+1)t_{0})$（$m\ge0$）を考える。異なる時計 $k,k'$ は $D_{k}\cap D_{k'}\ne\emptyset$ のとき**隣り合う**といい、$k\approx k'$ と書く。時計 $k$ が窓 $I_{m}$ の中で少なくとも一回鳴るとき、$k$ は窓 $I_{m}$ で**活動的**であるという。窓 $I_{m}$ で活動的な時計の全体を頂点とし、隣り合う組を辺とするグラフの連結成分を、窓 $I_{m}$ の**活動的なクラスター**という。
+
+各時計 $k$ の隣り合う時計の個数は $B(B-1)<B^{2}$ 以下である。実際、$D_{k}$ の各点（$B$ 個以下）は $k$ 以外の高々 $B-1$ 個の時計の定義域に属する。
+
+::: lemma 活動的なクラスターの有限性 {#prb:active-clusters-finite keywords="with t_0 = 1/(2 M B^2), almost surely every active cluster in every window [m t_0, (m+1) t_0) is finite; proof by counting self-avoiding chains of adjacent active clocks, each of probability at most (M t_0)^{n+1}" index="活動的なクラスター|かつどうてきなくらすたー, 影響の連鎖の有限性|えいきょうのれんさのゆうげんせい"}
+確率 $1$ で、すべての $m\ge0$ について、窓 $I_{m}$ の活動的なクラスターはすべて有限集合である。
+:::
+
+::: intuition
+短い時間の窓の中では、各時計が鳴る確率は小さい。互いに影響し合える鳴った時計が長くつながるには、隣り合う時計が次々にみな鳴らなければならず、その確率は長さについて指数的に小さい。これは、確率の小さいサイト・パーコレーションで無限クラスターができないこと（\see{prb:pc-lower-bound} と同じ数え上げ）にあたる。
+:::
+
+::: proof
+**Step 1（一つの連鎖の確率）.** 【主張：相異なる時計の列 $k_{0}\approx k_{1}\approx\dots\approx k_{n}$ がすべて窓 $I_{m}$ で活動的である確率は $(Mt_{0})^{n+1}$ 以下】時計 $k$ が $I_{m}$ で鳴らない事象は $\{N_{k}((m+1)t_{0})-N_{k}(mt_{0})=0\}$ で、\ref{stat:poisson-increments} からその確率は $e^{-r_{k}t_{0}}$ である。よって活動的である確率は $1-e^{-r_{k}t_{0}}\le r_{k}t_{0}\le Mt_{0}$ である。相異なる時計の活動の事象は、独立な族 $(T^{k}_{i})_{i}$ の関数なので独立であり（\ref{prb:pi-system-independence.2}）、確率は積で抑えられる。
+
+**Step 2（無限クラスターから長い連鎖へ）.** 【主張：$k$ を含む活動的なクラスター $C$ が無限なら、各 $n$ について、$k$ から始まる相異なる活動的な時計の列 $k=k_{0}\approx k_{1}\approx\dots\approx k_{n}$ がある】$C$ の中のグラフ距離を考える。各時計の隣は有限個なので、$k$ から距離 $n-1$ 以下の $C$ の元は有限個である。$C$ は無限で連結なので、距離がちょうど $n$ の元 $k'$ がある。$k$ から $k'$ への最短の道は同じ時計を二度通らない。
+
+**Step 3（評価）.** 【主張：$k$ を含むクラスターが無限である確率は $0$】$k$ から始まる長さ $n$ の隣り合う時計の列は $(B^{2})^{n}$ 個以下である。Step 1・2 から、その確率は $(B^{2})^{n}(Mt_{0})^{n+1}\le Mt_{0}\,2^{-n}$ 以下であり（$B^{2}Mt_{0}=\frac12$）、$n\to\infty$ として $0$ を得る。$(m,k)$ は可算個なので、すべての窓・すべての時計について同時に成り立つ。
+
+::: hypcheck
+- **有界性（$r_{k}\le M$）**：Step 1 で各時計が活動的である確率を一様に小さくするのに使った。強度が非有界だと、短い窓でも多くの時計が鳴りうる。
+- **有界性（$\abs{D_{k}}\le B$, $\abs{K_{x}}\le B$）**：隣り合う時計の個数の上界 $B^{2}$ として Step 2・3 に使った。一つのサイトに無限個の時計が関わると、そのサイトの状態は有限の時間に無限回変わりうる。
+- **時計の独立性**：Step 1 で積の評価に使った。
+:::
+:::
+
+以下、\ref{prb:clock-generic} の 1・2 と、$\Theta=\{mt_{0}:m\ge1\}$ についての 3 が成り立ち、すべての窓のすべての活動的なクラスターが有限である、という確率 $1$ の事象を $\Omega_{0}$（系を明示するときは $\Omega_{0}(\mathcal{S})$）と書く。
+
+## 解の存在と一意性 {#prb:sec-hc-construction}
+
+::: theorem ハリスの構成 {#prb:harris-construction keywords="Harris construction: for a bounded local update system and every realization of the clocks in the full-probability event Omega_0, every initial configuration has exactly one solution; inside each window the solution is obtained by applying the update maps of each finite active cluster in the order of the rings" index="ハリスの構成|はりすのこうせい, グラフ表現|ぐらふひょうげん" refname="ハリスの構成"}
+系 $\mathcal{S}$ と時計の族 $\omega$ について、$\omega\in\Omega_{0}$ なら、すべての配置 $\eta\in\Xi_{V}$ について、初期配置 $\eta$ の解 $(\eta_{t})_{t\ge0}$ がただ一つ存在する。さらに窓 $I_{m}$ の中では、解は次のように与えられる：$I_{m}$ の活動的なクラスター $C$ ごとに、$D(C)\defeq\bigcup_{k\in C}D_{k}$ の上の状態は、$C$ の時計の $I_{m}$ の中の鳴りを時刻の順に当てはめて変わり、どの $D(C)$ にも属さないサイトの状態は $I_{m}$ の中で変わらない。
+:::
+
+::: intuition
+無限個の時計があっても、短い窓の中で互いに関わり合う鳴りは有限個のかたまりに分かれている。かたまりごとに、鳴った順に規則を当てはめればよい。窓をつないでいけば、すべての時刻の状態が決まる。
+:::
+
+::: proof
+$\omega\in\Omega_{0}$ を固定する。
+
+**Step 1（クラスターの基本性質）.** 【主張：窓 $I_{m}$ の相異なる活動的なクラスター $C,C'$ について $D(C)\cap D(C')=\emptyset$。$x$ がどの $D(C)$ にも属さなければ、$K_{x}$ の時計は $I_{m}$ で鳴らない。$x\in D(C)$ なら、$I_{m}$ で鳴る $K_{x}$ の時計はすべて $C$ に属する】$x\in D(C)\cap D(C')$ なら、$x\in D_{k}\cap D_{k'}$ となる $k\in C$, $k'\in C'$ があり、$k=k'$ か $k\approx k'$ なので同じクラスターに属し、矛盾である。$K_{x}$ の時計 $k'$ が $I_{m}$ で鳴れば $k'$ は活動的で、$k'$ を含むクラスター $C'$ について $x\in D_{k'}\subseteq D(C')$ である。$x\in D(C)$ なら $x\in D_{k}$（$k\in C$）で、$k'=k$ か $k'\approx k$ なので $k'\in C$ である。
+
+**Step 2（窓の中の解の存在）.** 【主張：$I_{m}$ の中の解で、時刻 $mt_{0}$ の配置が任意に与えた $\zeta$ であるものが存在する】$C$ は有限で各時計は $I_{m}$ の中で有限回しか鳴らないので、$C$ の時計の $I_{m}$ の中の鳴りは有限個であり、$\Omega_{0}$ の性質から時刻は相異なる。それを $(k_{1},s_{1},u_{1}),\dots,(k_{L},s_{L},u_{L})$（$s_{1}<\dots<s_{L}$）とし、$\xi_{0}\defeq\zeta|_{D(C)}$、$\xi_{j}$ を「$D_{k_{j}}$ の上では $F_{k_{j}}(\xi_{j-1}|_{D_{k_{j}}},u_{j})$、$D(C)\setminus D_{k_{j}}$ の上では $\xi_{j-1}$」と定める。$s_{0}\defeq mt_{0}$, $s_{L+1}\defeq(m+1)t_{0}$ とし、$s\in[s_{j},s_{j+1})$ で $\eta_{s}|_{D(C)}\defeq\xi_{j}$ とおく。どの $D(C)$ にも属さない $x$ では $\eta_{s}(x)\defeq\zeta(x)$ とする。Step 1 からこれは矛盾なく定まる。解の条件 1：$x\in D(C)$ の状態が変わりうるのは $x\in D_{k_{j}}$ となる時刻 $s_{j}$ だけで、それは $K_{x}$ の時計の鳴る時刻であり、右連続性は区間 $[s_{j},s_{j+1})$ の形から従う。条件 2：$I_{m}$ で鳴る時計は活動的なのでどれかの $C$ に属し、その鳴りは $(k_{j},s_{j},u_{j})$ のどれかである。$\eta_{s_{j}-}|_{D(C)}=\xi_{j-1}$ なので、$\xi_{j}$ の定義が条件 2 そのものである。
+
+**Step 3（窓の中の解の一意性）.** 【主張：$I_{m}$ の中の解 $\eta'$ で $\eta'_{mt_{0}}=\zeta$ となるものは、Step 2 の解に等しい】どの $D(C)$ にも属さない $x$ では、Step 1 から $K_{x}$ の時計は $I_{m}$ で鳴らないので、条件 1 から $\eta'_{s}(x)=\zeta(x)$ である。クラスター $C$ について、$j$ についての帰納法で「$[s_{j},s_{j+1})$ の上で $\eta'|_{D(C)}=\xi_{j}$」を示す。$x\in D(C)$ に関わる鳴りは Step 1 から $s_{1},\dots,s_{L}$ のどれかでしか起きないので、条件 1 から $\eta'(x)$ は各 $[s_{j},s_{j+1})$ の上で一定である。$j=0$ では $\eta'_{mt_{0}}=\zeta$ である。$j\ge1$ では、$\eta'_{s_{j}-}|_{D(C)}=\xi_{j-1}$（帰納法の仮定）と条件 2 から $D_{k_{j}}$ の上で $\eta'_{s_{j}}=F_{k_{j}}(\xi_{j-1}|_{D_{k_{j}}},u_{j})$ である。$x\in D(C)\setminus D_{k_{j}}$ では、時刻 $s_{j}$ に鳴るのは $k_{j}$ だけで（$\Omega_{0}$ の性質）$k_{j}\notin K_{x}$ なので、$s_{j}$ を含む小さな区間に $K_{x}$ の鳴りはなく、$\eta'_{s_{j}}(x)=\xi_{j-1}(x)$ である。
+
+**Step 4（窓をつなぐ）.** 【主張：$[0,\infty)$ の上の解がただ一つ存在する】$\zeta_{0}\defeq\eta$ とし、Step 2 の窓 $I_{0}$ の解を作る。各 $x$ で $\eta_{s}(x)$ は $I_{0}$ の中で有限回しか変わらないので、$\zeta_{1}(x)\defeq\lim_{s\uparrow t_{0}}\eta_{s}(x)$ が存在する。$\zeta_{1}$ を初期値として $I_{1}$ の解を作り、以下同様に続ける。時刻 $(m+1)t_{0}$ には鳴りがないので（$\Omega_{0}$ の性質）、つないだものは $(m+1)t_{0}$ でも右連続で条件 1・2 を満たし、解である。逆に任意の解は、各窓に制限すると時刻 $mt_{0}$ の値を初期値とする窓の中の解であり、時刻 $(m+1)t_{0}$ の値は左極限に等しい（そこに鳴りがないので条件 1 から）。$m$ についての帰納法と Step 3 から、作った解に一致する。
+
+::: hypcheck
+- **$\omega\in\Omega_{0}$（クラスターの有限性）**：Step 2 で鳴りを有限個の列に並べるのに使った。無限クラスターがあると、「最初の鳴り」がない無限の連鎖が影響しうるので、この方法では状態が定まらない。
+- **$\omega\in\Omega_{0}$（同時に鳴らないこと、$mt_{0}$ に鳴らないこと）**：Step 2・3 の順序づけと Step 4 の接続に使った。
+- **有界性**：$\Omega_{0}$ が確率 $1$ であること（\ref{prb:active-clusters-finite}）を通じて使った。この定理の主張そのもの（$\omega\in\Omega_{0}$ なら解が一意）は、窓の長さ $t_{0}$ とクラスターの有限性だけを使う。
+:::
+:::
+
+## 影響の連鎖と局所性 {#prb:sec-hc-locality}
+
+::: definition 影響の集合 {#prb:influence-set keywords="influence set Inf(B, t): starting from B at the window containing t and going backwards window by window, add the domains D(C) of the active clusters meeting the current set; a finite random set of sites" index="影響の集合|えいきょうのしゅうごう, 影響の連鎖|えいきょうのれんさ"}
+$\omega\in\Omega_{0}$、有限集合 $B\subseteq V$、$t\ge0$ とし、$m_{t}\defeq\lfloor t/t_{0}\rfloor$ とおく。$B_{m_{t}+1}\defeq B$ とし、$m=m_{t},m_{t}-1,\dots,0$ の順に
+$$
+B_{m}\defeq B_{m+1}\cup\bigcup\bigl\{D(C):C\text{ は窓 }I_{m}\text{ の活動的なクラスターで }D(C)\cap B_{m+1}\ne\emptyset\bigr\}
+$$
+と定める。$\mathrm{Inf}(B,t)\defeq B_{0}$ を $(B,t)$ の**影響の集合**という。
+:::
+
+::: intuition
+時刻 $t$ の $B$ の状態を知るには、その窓で $B$ に関わったかたまりの範囲の、窓の始まりの状態を知ればよい。これを窓ごとに過去へさかのぼって集めたものが影響の集合である。各段で有限個の有限集合を加えるだけなので、影響の集合は有限である（相異なるクラスターの $D(C)$ は互いに素なので、$D(C)\cap B_{m+1}\neq\emptyset$ となる $C$ は $\abs{B_{m+1}}$ 個以下）。
+:::
+
+::: theorem 局所性 {#prb:harris-locality keywords="locality of the Harris construction: if two systems share all clocks touching the influence set Inf(B, t) (same domains, rates, maps, rings and marks) and the initial configurations agree on Inf(B, t), then the solutions agree on B up to time t" index="局所性（ハリスの構成）|きょくしょせい" refname="ハリスの構成の局所性"}
+二つの系 $\mathcal{S}=(V,K,\dots)$, $\mathcal{S}'=(V',K',\dots)$ が同じ定数 $M,B$ をもち、同じ確率空間の上にそれぞれの時計の族 $\omega$, $\omega'$ があり、$\omega\in\Omega_{0}(\mathcal{S})$, $\omega'\in\Omega_{0}(\mathcal{S}')$ とする。有限集合 $B\subseteq V\cap V'$ と $t\ge0$ について $B_{0}\defeq\mathrm{Inf}_{\mathcal{S}}(B,t)$（$\omega$ で定めたもの）とし、次を仮定する。
+1. $B_{0}\subseteq V'$ で、各 $y\in B_{0}$ について $K_{y}=K'_{y}$ であり、$k\in K_{y}$ の定義域・強度・規則と、鳴る時刻・印は二つの系で同じである。
+2. 初期配置 $\eta$, $\eta'$ は $B_{0}$ の上で一致する。
+
+このとき、それぞれの解は $B$ の上で $[0,t]$ を通じて一致する：$s\in[0,t]$ なら $\eta_{s}|_{B}=\eta'_{s}|_{B}$。
+:::
+
+::: intuition
+時刻 $t$ までの $B$ の状態は、影響の集合に関わる時計と、影響の集合の初期状態だけで決まる。それ以外の時計や初期状態をどう変えても、あるいは遠くの格子の形を変えても、$B$ の状態は変わらない。
+:::
+
+::: proof
+$m=0,1,\dots,m_{t}$ について「$s\in I_{m}\cap[0,t]$ なら $\eta_{s}=\eta'_{s}$ が $B_{m+1}$ の上で成り立つ」ことを、$m$ についての帰納法で示す。$B\subseteq B_{m+1}$ なので、これで主張が従う。
+
+**Step 1（窓の始まり）.** 【主張：$\eta_{mt_{0}}=\eta'_{mt_{0}}$ が $B_{m}$ の上で成り立つ】$m=0$ では仮定 2 である。$m\ge1$ では、帰納法の仮定から窓 $I_{m-1}$ の中で $B_{m}$ の上で一致し、時刻 $mt_{0}$ にはどちらの系でも鳴りがないので（$\Omega_{0}$ の性質）、解の条件 1 から時刻 $mt_{0}$ の値は左極限に等しく、やはり一致する。
+
+**Step 2（クラスターに含まれる点）.** 【主張：$y\in B_{m+1}$ が $\mathcal{S}$ の窓 $I_{m}$ の活動的なクラスター $C$ について $y\in D(C)$ なら、窓の中で $\eta(y)=\eta'(y)$】定義から $D(C)\subseteq B_{m}\subseteq B_{0}$ である。$C$ の時計は $D(C)$ の点を定義域に含むので、仮定 1 から $\mathcal{S}'$ の時計でもあり、同じ鳴りをもつので $\mathcal{S}'$ でも活動的である。$C$ は $\mathcal{S}'$ でも活動的なクラスター全体をなす：$\mathcal{S}'$ の活動的な時計 $k'$ が $k\in C$ と隣り合えば、$k'$ は $D_{k}\subseteq B_{0}$ の点 $x$ を定義域に含み、$k'\in K'_{x}=K_{x}$ なので $\mathcal{S}$ でも活動的で $k$ と隣り合い、$k'\in C$ である。よって \ref{prb:harris-construction} の窓の中の記述から、どちらの解も $D(C)$ の上で、窓の始まりの値（Step 1 から $D(C)\subseteq B_{m}$ の上で一致）に同じ鳴りの列を同じ規則で当てはめて得られ、一致する。
+
+**Step 3（クラスターに含まれない点）.** $y\in B_{m+1}$ がどの $D(C)$ にも属さなければ、$\mathcal{S}$ では $K_{y}$ の時計は $I_{m}$ で鳴らない。$y\in B_{0}$ なので仮定 1 から $K'_{y}=K_{y}$ で鳴りも同じであり、$\mathcal{S}'$ でも鳴らない。解の条件 1 から、どちらも窓の中で一定で、Step 1 から始まりの値が一致する。
+
+::: hypcheck
+- **仮定 1**：Step 2 で $C$ が $\mathcal{S}'$ でもクラスター全体であることに、Step 3 で $\mathcal{S}'$ に余分な鳴りがないことに使った。影響の集合に関わる時計が一つでも違えば、一般に結論は成り立たない。
+- **仮定 2**：Step 1 の $m=0$ に使った。
+- **$\omega'\in\Omega_{0}(\mathcal{S}')$**：Step 2 で $\mathcal{S}'$ の解の窓の中の記述を使うのと、Step 1 に使った。
+:::
+:::
+
+::: corollary 有限体積近似 {#prb:finite-volume-approximation keywords="finite-volume approximation: for finite clock sets K_n increasing to K, the solutions using only the clocks in K_n agree with the full solution on a finite set B during [0, t] with probability tending to 1" index="有限体積近似|ゆうげんたいせききんじ" refname="有限体積近似"}
+系 $\mathcal{S}$ について、$K$ の有限部分集合の増加列 $K_{1}\subseteq K_{2}\subseteq\cdots$ で $\bigcup_{n}K_{n}=K$ となるものをとり、$\mathcal{S}_{n}\defeq(V,K_{n},\dots)$（時計を $K_{n}$ に制限した系、時計の族も制限する）とする。同じ初期配置 $\eta$ の $\mathcal{S}$ の解を $(\eta_{t})$、$\mathcal{S}_{n}$ の解を $(\eta^{(n)}_{t})$ とすると、有限集合 $B\subseteq V$ と $t\ge0$ について、$\omega\in\Omega_{0}(\mathcal{S})$ なら十分大きなすべての $n$ で $\eta^{(n)}_{s}|_{B}=\eta_{s}|_{B}$（$s\in[0,t]$）が成り立つ。とくに、その事象の確率は $n\to\infty$ で $1$ に収束する。
+:::
+
+::: proof
+$\mathcal{S}_{n}$ は同じ定数 $M,B$ をもつ系である。$\mathcal{S}_{n}$ の活動的なクラスターは $\mathcal{S}$ の活動的なクラスターの部分集合なので有限であり、\ref{prb:clock-generic} の性質も引き継ぐので、$\Omega_{0}(\mathcal{S})\subseteq\Omega_{0}(\mathcal{S}_{n})$ である。$\omega\in\Omega_{0}(\mathcal{S})$ とし、$B_{0}\defeq\mathrm{Inf}_{\mathcal{S}}(B,t)$ とおく。$B_{0}$ は有限で各 $K_{y}$ も有限なので、$\bigcup_{y\in B_{0}}K_{y}\subseteq K_{n}$ となる $n_{0}$ がある。$n\ge n_{0}$ なら $y\in B_{0}$ について $\mathcal{S}_{n}$ の $K_{y}$ は $K_{y}\cap K_{n}=K_{y}$ で、\ref{prb:harris-locality} の仮定がみたされる。確率についての主張：$n$ での一致の事象を $A_{n}$ とすると、$\bigcap_{n'\ge n}A_{n'}$ は $n$ について増加し、その和集合は $\Omega_{0}(\mathcal{S})$ を含むので、$P(A_{n})\ge P(\bigcap_{n'\ge n}A_{n'})\to1$ である（事象の可測性は次の補題による）。
+:::
+
+::: lemma 解の可測性 {#prb:harris-measurability keywords="the solution map (eta, omega) -> eta_t(x) is jointly measurable on {0,1}^V x Omega_0, and events defined by the influence set and the active clusters are measurable" index="解の可測性|かいのかそくせい"}
+各 $x\in V$, $t\ge0$ について、$(\eta,\omega)\mapsto\eta_{t}(x)$ は $\Xi_{V}\times\Omega_{0}$ の上で $\mathcal{X}_{V}\otimes\mathcal{F}$ 可測である。また、有限集合 $b$ について事象 $\{\mathrm{Inf}(\{x\},t)=b\}$ は可測である。
+:::
+
+::: proof
+「時計 $k$ が窓 $I_{m}$ で活動的」は $\{N_{k}((m+1)t_{0})>N_{k}(mt_{0})\}$ で可測である。有限集合 $C\subseteq K$ について「$C$ が窓 $I_{m}$ の活動的なクラスターである」は、$C$ の時計がすべて活動的で、$C$ が隣り合う関係で連結であり、$C$ の外で $C$ のどれかと隣り合う（有限個の）時計がどれも活動的でない、という有限個の可測な条件で表せる。影響の集合の定義はこれらの事象の有限個の組合せなので、$\{\mathrm{Inf}(\{x\},t)=b\}$ は可測である。
+
+次に、$\Omega_{0}$ を可算個の可測な部分に分ける。分け方の情報は、各窓 $I_{m}$（$m\le m_{t}$）について影響の集合の定義に現れるクラスターの組と、それらのクラスターの時計の $[mt_{0},\min((m+1)t_{0},t)]$ の中の鳴りを時刻の順に並べたときの「時計の添字の有限列」と「それぞれが時計の何回目の鳴りか」である。可能性は可算個で、各部分は「指定した $N_{k}$ の増分が指定した値をとり、指定した到着時刻がこの順に並ぶ」という可測な条件で表せる。各部分の上で、\ref{prb:harris-construction} の窓の中の記述と \ref{prb:harris-locality} の証明から、$\eta_{t}(x)$ は $\eta|_{b}$（$b$ はその部分の影響の集合）と指定した有限個の印 $U^{k}_{i}$ に、規則 $F_{k}$ を有限回合成した写像を当てはめたものに等しい。$\eta|_{b}$ は有限個の座標なので可測で、各 $F_{k}(\zeta,\cdot)$ は可測なので、この合成は可測である。可算個の可測な部分の上で可測な関数は、全体で可測である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** $V$ が格子であることや、規則が平行移動で不変であることは使っていない。有界性の定数 $B$ は「各サイトに関わる時計の数」と「定義域の大きさ」の両方を抑えるために一つにまとめたが、隣り合う時計の個数が一様に有界であることだけが本質である。窓の長さ $t_{0}=1/(2MB^{2})$ は、パーコレーションの議論が成り立つ十分条件として選んだもので、最適な値ではない。
+
+**変形と一般化.** 強度が有界でない系（ゼロレンジ過程の一部や、遠くまで飛ぶ排他過程）では、このページの議論はそのままでは使えず、遷移の割合の和についての条件（たとえば $\sup_{x}\sum_{y}p(x,y)<\infty$ と各サイトでの割合の可和性）のもとで、より精密な評価が要る。半群と生成作用素から過程を作る方法（\see{prb:liggett-generator-construction}）は、グラフ表現とは独立に、こうした一般の系を扱う。
+
+**高い視点から.** グラフ表現は「乱数（時計）を先に全部用意しておき、過程はその決定的な関数として読み取る」という考え方である。一つの乱数の上で多くの過程を同時に動かせるので、後のページで見る単調な結合（\see{prb:page-monotone-coupling}）や双対性（\see{prb:contact-self-duality}）が、確率の計算ではなく標本路の上の比較として得られる。影響の集合が有限であることは、「情報は有限の速さでしか伝わらない」という、相対論の光円錐にも似た性質を表している。
+:::
+
+## 問題 {#prb:sec-hc-problems}
+
+::: problem {#prb:prob-hc-contact-constants}
+$\Z^{d}$ 上の接触過程（例の 1）について、有界性の定数を $M=\max(1,\lambda)$, $B=4d+1$ ととれることを確かめ、$d=1$, $\lambda=2$ のときの窓の長さ $t_{0}$ を求めよ。
+:::
+
+::: solution
+回復の時計 $x$ の定義域は $\{x\}$、感染の時計 $(x,y)$ の定義域は $\{x,y\}$ なので $\abs{D_{k}}\le2\le B$ である。$K_{x}$ は回復の時計 $x$ と、$x$ を始点または終点とする有向辺 $(x,y)$, $(y,x)$（$y\sim x$、各 $2d$ 本）からなり、$1+4d$ 個である。強度は $1$ か $\lambda$ なので $\max(1,\lambda)$ 以下である。$d=1$, $\lambda=2$ なら $M=2$, $B=5$ で、$t_{0}=1/(2\cdot2\cdot25)=1/100$ である。
+:::
+
+::: problem {#prb:prob-hc-two-sites}
+$V=\{1,2\}$ とし、時計は二つ：時計 $a$（定義域 $\{1,2\}$、強度 $1$、規則：$\eta(2)$ を $\eta(1)$ に書き換える）と時計 $b$（定義域 $\{1\}$、強度 $1$、規則：$\eta(1)$ を $1-\eta(1)$ にする）とする。初期配置 $\eta=(0,0)$ で、時計 $b$ が時刻 $0.3$ と $0.9$ に、時計 $a$ が時刻 $0.5$ と $1.2$ に鳴り、それ以外は時刻 $2$ まで鳴らないとき、解の $[0,2]$ の上の値を求めよ。また、$a$ の時刻 $0.5$ の鳴りと $b$ の時刻 $0.3$ の鳴りの順序を入れ替えると時刻 $2$ の値はどう変わるか。
+:::
+
+::: solution
+鳴りを時刻の順に当てはめる（\ref{prb:harris-construction}）。$[0,0.3)$ で $(0,0)$、$0.3$ で $b$ により $(1,0)$、$0.5$ で $a$ により $(1,1)$、$0.9$ で $b$ により $(0,1)$、$1.2$ で $a$ により $(0,0)$ となり、$[1.2,2]$ で $(0,0)$ である。$a$ が $0.3$、$b$ が $0.5$ に鳴るとすると、$0.3$ で $(0,0)$ のまま、$0.5$ で $(1,0)$、$0.9$ で $(0,0)$、$1.2$ で $(0,0)$ となり、時刻 $2$ の値は同じ $(0,0)$ だが、途中の $[0.5,0.9)$ の値は $(1,1)$ から $(1,0)$ に変わる。規則は可換でないので、鳴りの順序が途中の状態を左右する。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

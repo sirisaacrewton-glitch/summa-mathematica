@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>類数の計算と類数 1 の判別式 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="03-number-theory/05-elliptic-curves-modular-forms/05-complex-multiplication/03-class-numbers.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 類数の計算と類数 1 の判別式 {#nt:page-cm-class-numbers keywords="computing class numbers h(D) by counting strictly reduced forms (Python), table of h(D) for fundamental discriminants |D| < 200, fundamental discriminants of class number one -3, -4, -7, -8, -11, -19, -43, -67, -163, the thirteen discriminants of class number one, Rabinowitsch criterion: n^2 + n + q is prime for 0 <= n <= q - 2 iff h(1 - 4q) = 1, x^2 + x + 41, Heegner-Baker-Stark theorem, Gauss class number problem, class number formula for orders checked numerically, Watkins class numbers up to 100"}
+
+前の二つのページで、類数 $h(D)$ は判別式 $D$ の厳密な簡約原始形式の個数に等しく（\ref{nt:cm-class-number-reduced}）、$D$ が基本判別式なら虚 2 次体の類数 $h_{K}$ に等しい（\ref{nt:cm-forms-ideals}）ことを示した。このページではまず、簡約形式を数える計算で類数の表を作る。次に、類数 1 の判別式と「素数を多く生む 2 次式」$n^{2}+n+41$ の関係（ラビノヴィッチの判定法）を完全に証明する。最後に、類数 1 の虚 2 次体が 9 個しかないというヘーグナー–ベイカー–スタークの定理を、主張と出典で述べる。
+
+## 記法と定義の確認 {#nt:sec-cmc-notation}
+
+::: notation
+- 原始形式・$C(D)$・$h(D)$ は \ref{nt:cm-primitive-form}、厳密な簡約形式は \ref{nt:cm-strictly-reduced}、主形式は \ref{nt:page-cm-reduction} の \ref{nt:cm-primitive-form} の直後の定義。類数の計算法は \ref{nt:cm-class-number-reduced}。
+- 基本判別式と整環は \ref{nt:cm-order}, \ref{nt:cm-order-classification}。$D<0$ が基本判別式であることは、「$D\equiv1\pmod4$ で平方因子をもたない」か「$D=4m$, $m\equiv2,3\pmod4$ で $m$ は平方因子をもたない」ことと同値である（\ref{nt:quadratic-integers}）。
+- 形式が表す整数は、狭義同値な形式で同じである（\ref{nt:cm-form-action.3}）。
+- 数値計算は Python 3 で行い、2026-12-31 に実行した。
+- 体系は $\ZF$。**選択公理**：使わない。
+:::
+
+## 簡約形式による類数の計算 {#nt:sec-cmc-computation}
+
+\ref{nt:cm-class-number-reduced} から、$h(D)$ を求めるには、$1\le a\le\sqrt{\abs D/3}$, $\abs b\le a$, $b\equiv D\pmod 2$ の範囲で $4a\mid b^{2}-D$ となる $(a,b)$ を探し、$c=(b^{2}-D)/(4a)$ が $c\ge a$ をみたし、境界条件（$\abs b=a$ または $a=c$ なら $b\ge0$）と $\gcd(a,b,c)=1$ をみたすものを数えればよい。探索する $(a,b)$ は $O(\abs D)$ 個である。次の Python の関数がこれを行う。
+
+```python
+from math import gcd, isqrt
+
+def reduced_forms(D):
+    """判別式 D < 0 の厳密な簡約原始形式 (a, b, c) の一覧"""
+    out = []
+    a = 1
+    while 3 * a * a <= -D:
+        for b in range(-a + 1, a + 1):          # b = -a は |b| = a で b < 0 なので除く
+            if (b * b - D) % (4 * a):
+                continue
+            c = (b * b - D) // (4 * a)
+            if c < a or (b < 0 and a == c):
+                continue
+            if gcd(gcd(a, abs(b)), c) == 1:
+                out.append((a, b, c))
+        a += 1
+    return out
+
+h = lambda D: len(reduced_forms(D))
+```
+
+$b\equiv D\pmod 2$ は $4a\mid b^{2}-D$ から自動的にみたされるので、条件に入れていない。
+
+::: table 基本判別式 $\abs D<200$ の類数 {#nt:cm-class-number-table keywords="table of class numbers h(D) of all fundamental discriminants -200 < D < 0, computed by counting strictly reduced forms"}
+上の関数で、$-200<D<0$ のすべての基本判別式（62 個）について $h(D)$ を計算した（2026-12-31）。
+
+| $D$ | $h$ | $D$ | $h$ | $D$ | $h$ | $D$ | $h$ | $D$ | $h$ |
+|---|---|---|---|---|---|---|---|---|---|
+| $-3$ | 1 | $-31$ | 3 | $-59$ | 3 | $-95$ | 8 | $-127$ | 5 |
+| $-4$ | 1 | $-35$ | 2 | $-67$ | 1 | $-103$ | 5 | $-131$ | 5 |
+| $-7$ | 1 | $-39$ | 4 | $-68$ | 4 | $-104$ | 6 | $-132$ | 4 |
+| $-8$ | 1 | $-40$ | 2 | $-71$ | 7 | $-107$ | 3 | $-136$ | 4 |
+| $-11$ | 1 | $-43$ | 1 | $-79$ | 5 | $-111$ | 8 | $-139$ | 3 |
+| $-15$ | 2 | $-47$ | 5 | $-83$ | 3 | $-115$ | 2 | $-143$ | 10 |
+| $-19$ | 1 | $-51$ | 2 | $-84$ | 4 | $-116$ | 6 | $-148$ | 2 |
+| $-20$ | 2 | $-52$ | 2 | $-87$ | 6 | $-119$ | 10 | $-151$ | 7 |
+| $-23$ | 3 | $-55$ | 4 | $-88$ | 2 | $-120$ | 4 | $-152$ | 6 |
+| $-24$ | 2 | $-56$ | 4 | $-91$ | 2 | $-123$ | 2 | $-155$ | 4 |
+
+残りは $h(-159)=10$, $h(-163)=1$, $h(-164)=8$, $h(-167)=11$, $h(-168)=4$, $h(-179)=5$, $h(-183)=8$, $h(-184)=4$, $h(-187)=2$, $h(-191)=13$, $h(-195)=4$, $h(-199)=9$ である。
+:::
+
+::: example 類数 1・2・3 の判別式の探索
+同じ関数で、$-100000<D<0$ の基本判別式のうち $h(D)=1$ となるものを探すと、
+$$
+D=-3,\,-4,\,-7,\,-8,\,-11,\,-19,\,-43,\,-67,\,-163
+$$
+の 9 個だけが見つかる（2026-12-31 実行）。基本判別式に限らない $-5000<D<0$ の範囲では、これに $-12,-16,-27,-28$ を加えた 13 個である。$-5000<D<0$ の基本判別式で $h(D)=2$ となるものは $-15,-20,-24,-35,-40,-51,-52,-88,-91,-115,-123,-148,-187,-232,-235,-267,-403,-427$ の 18 個、$h(D)=3$ となるものは $-23,-31,-59,-83,-107,-139,-211,-283,-307,-331,-379,-499,-547,-643,-883,-907$ の 16 個が見つかった。もちろん有限の範囲の探索は、それより先に類数 1 の判別式がないことを示さない（\ref{nt:heegner-baker-stark}）。
+:::
+
+::: example 整環の類数の公式の数値的な確認
+\ref{nt:cm-ring-class-group.2} の公式を、$d_{K}\in\{-3,-4,-7,-8,-11,-15,-20,-23,-24\}$ と $1\le f\le12$ のすべての組（108 組）について、左辺 $h(f^{2}d_{K})$ を上の関数で、右辺を $[\mathcal{O}_{K}^{\times}:\mathcal{O}^{\times}]=w(d_{K})/2$（$f>1$）として計算して比べ、すべて一致することを確かめた（2026-12-31）。たとえば $h(-12)=h(-27)=1$（$d_{K}=-3$, $f=2,3$：単数の指数 3 が $f\prod(1-(\frac{-3}{p})\frac1p)=3$ を打ち消す）、$h(-16)=h(-28)=1$ である。
+:::
+
+## ラビノヴィッチの判定法 {#nt:sec-cmc-rabinowitsch}
+
+$n^{2}+n+41$ は $n=0,1,\dots,39$ で素数になる。この現象は、判別式 $1-4\cdot41=-163$ の類数が $1$ であることと同値である。
+
+::: theorem ラビノヴィッチの判定法 {#nt:rabinowitsch keywords="Rabinowitsch criterion 1913: for q >= 2 with D = 1 - 4q squarefree, h(D) = 1 iff n^2 + n + q is prime for all 0 <= n <= q - 2; q = 2, 3, 5, 11, 17, 41" index="ラビノヴィッチの判定法|らびのゔぃっちのはんていほう, 素数を生む 2 次式|そすうをうむにじしき" refname="ラビノヴィッチの判定法"}
+$q\ge2$ を整数とし、$D\defeq1-4q$ は平方因子をもたないとする。次は同値である。
+1. $h(D)=1$。
+2. $0\le n\le q-2$ のすべての整数 $n$ について、$n^{2}+n+q$ は素数である。
+:::
+
+::: intuition
+判別式 $1-4q$ の主形式は $x^{2}+xy+qy^{2}$ で、$y\neq0$ なら値は $q$ 近くより大きい。$n^{2}+n+q$ が小さな素数 $\ell$ で割り切れることは、判別式 $1-4q$ の形式で $\ell$ を表すものがあることと同じで、そのような形式は主形式とは同値になれない。だから「小さい素因数が現れない」ことと「主形式以外の類がない」ことが同じになる。
+:::
+
+::: proof
+**Step 1（約数から形式を作る）.** 【主張：素数 $\ell$ と整数 $n$ が $\ell\mid n^{2}+n+q$ をみたすなら、$(\ell,2n+1,\frac{n^{2}+n+q}{\ell})$ は判別式 $D$ の正定値原始形式である】 $c\defeq(n^{2}+n+q)/\ell$ とおくと、判別式は $(2n+1)^{2}-4\ell c=(2n+1)^{2}-4(n^{2}+n+q)=1-4q=D$ で、$\ell>0$, $D<0$ なので正定値である。$\gcd(\ell,2n+1,c)>1$ なら $\ell\mid2n+1$ かつ $\ell\mid c$ で、$D=(2n+1)^{2}-4\ell c$ は $\ell^{2}$ で割り切れ、$D$ が平方因子をもたないことに反する。よって原始的である。
+
+**Step 2（1 ⇒ 2）.** 【主張：$h(D)=1$ なら $n^{2}+n+q$（$0\le n\le q-2$）は素数】 ある $n$ で $N\defeq n^{2}+n+q$ が素数でないとすると、$N\ge q\ge2$ なので素因数 $\ell\le\sqrt N$ をもつ。$n\le q-2$ から $N\le(q-2)^{2}+(q-2)+q=q^{2}-2q+2<q^{2}$ なので $\ell<q$ である。Step 1 の形式 $g=(\ell,2n+1,c)$ は $g(1,0)=\ell$ で $\ell$ を表す。$h(D)=1$ なので $g$ は主形式 $x^{2}+xy+qy^{2}$ と狭義同値で、主形式も $\ell$ を表す（\ref{nt:cm-form-action.3}）。しかし $x^{2}+xy+qy^{2}=(x+\frac y2)^{2}+\frac{4q-1}{4}y^{2}$ は、$y\neq0$ なら $\ge\frac{4q-1}4>q-1$ で、値は整数なので $\ge q>\ell$ であり、$y=0$ なら平方数 $x^{2}$ で素数でない。これは矛盾である。
+
+**Step 3（2 ⇒ 1 の準備）.** 【主張：$h(D)>1$ なら、厳密な簡約原始形式 $(a,b,c)$ で $2\le a\le q-1$ となるものがある】 $h(D)>1$ なら、主形式でない厳密な簡約原始形式 $(a,b,c)$ がある（\ref{nt:cm-class-number-reduced}）。$a=1$ なら $\abs b\le1$、$b\equiv D\equiv1\pmod 2$ と境界条件から $b=1$ で、$c=q$ となり主形式になるので、$a\ge2$ である。また $a\le\sqrt{\abs D/3}=\sqrt{(4q-1)/3}$ で、$q\ge3$ なら $(4q-1)/3\le(q-1)^{2}$（$3q^{2}-10q+4\ge0$ は $q\ge3$ で成り立つ）なので $a\le q-1$ である。$q=2$ では $D=-7$, $h(-7)=1$（\ref{nt:cm-class-number-reduced} の例）なので、この場合は起こらない。
+
+**Step 4（2 ⇒ 1）.** 【主張：Step 3 の形式があれば、$0\le n\le q-2$ で $n^{2}+n+q$ が素数でないものがある】 $\ell$ を $a$ の素因数とする。$b^{2}-D=4ac$ なので $\ell\mid b^{2}-D$ である。$\ell$ が奇数なら、$2n+1\equiv b\pmod\ell$ となる $0\le n\le\ell-1$ をとると、$4(n^{2}+n+q)=(2n+1)^{2}-D\equiv b^{2}-D\equiv0\pmod\ell$ で、$\ell\mid n^{2}+n+q$ である。$\ell=2$ なら $a$ は偶数で $8\mid4ac=b^{2}-D$、$b$ は奇数なので $D\equiv b^{2}\equiv1\pmod8$、すなわち $q$ は偶数で、$n=0$ について $\ell\mid q=n^{2}+n+q$ である。どちらの場合も $n\le\ell-1\le a-1\le q-2$ で、$n^{2}+n+q\ge q>a\ge\ell$ なので、$n^{2}+n+q$ は $\ell$ より大きく $\ell$ で割り切れ、素数でない。Step 3 と合わせて、2 が成り立てば $h(D)=1$ である。
+
+::: hypcheck
+- **$D$ が平方因子をもたない**：Step 1 で形式が原始的になることに使い、Step 2（1 ⇒ 2）で必要である。外すと偽：$q=7$ では $D=-27$, $h(-27)=1$ だが $1^{2}+1+7=9$ は素数でない（Step 1 の形式は $(3,3,3)$ で原始的でない）。
+- **$n\le q-2$**：Step 2 で $\ell<q$ を導くのに使った。$n=q-1$ では $n^{2}+n+q=q^{2}$ で、つねに素数でない。
+- **2 ⇒ 1**：平方因子の条件を使っていない。
+:::
+:::
+
+::: example
+$D=1-4q$ が平方因子をもたない $2\le q<200$ について、条件 2 を直接確かめた結果と $h(D)=1$ は一致し、条件をみたす $q$ は $2,3,5,11,17,41$（$D=-7,-11,-19,-43,-67,-163$）の 6 個だった（2026-12-31、Python で実行）。$q=41$ は $n^{2}+n+41$ が $n=0,\dots,39$ で素数であることを表す。判別式 $-3$（$q=1$）は $q\ge2$ の範囲の外で、$-4,-8$ は $1-4q$ の形でない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 証明は形式だけで完結し、イデアルや類体論を使わない。虚 2 次体の言葉では、2 は「$\mathbb{Z}[\frac{1+\sqrt D}2]$ で、$q$ 未満の素数がすべて惰性的である」ことで、1 は「$\mathcal{O}_{K}$ が単項イデアル整域である」ことである（\ref{nt:cm-prime-representation}）。
+
+**変形と一般化.** この判定法は G. Rabinowitsch, "Eindeutigkeit der Zerlegung in Primzahlfaktoren in quadratischen Zahlkörpern", *J. Reine Angew. Math.* 142 (1913), 153–164 による（書誌は EuDML の記録と二次資料で確認、2026-12-31。原論文は読んでいない。著者は後に G. Y. Rainich の名で知られる）。判別式 $-4q$（$x^{2}+qy^{2}$）についても同様の判定法があり、$n^{2}+q$ の形の数の素数性と結びつく。
+
+**高い視点から.** 素数を生む 2 次式の「異常な成功」は偶然ではなく、虚 2 次体の整数環での素因数分解の一意性という代数的な性質の影である。比喩で言えば、$n^{2}+n+41$ がしばらく素数ばかり出すのは、$41$ より小さい素数がすべて $\mathbb{Q}(\sqrt{-163})$ の中で「割れない」（惰性的である）ので、小さな素因数の入り込む隙がないからである。
+:::
+
+## ヘーグナー–ベイカー–スタークの定理 {#nt:sec-cmc-hbs}
+
+::: fact ヘーグナー–ベイカー–スタークの定理 {#nt:heegner-baker-stark keywords="Heegner 1952, Baker 1966, Stark 1967: the only imaginary quadratic fields of class number one have discriminants -3, -4, -7, -8, -11, -19, -43, -67, -163; Gauss class number problem; all negative discriminants of class number one: 13" index="ヘーグナー–ベイカー–スタークの定理|へーぐなーべいかーすたーくのていり, 類数 1 問題|るいすういちもんだい, ガウスの類数問題|がうすのるいすうもんだい" refname="ヘーグナー–ベイカー–スタークの定理"}
+1. 基本判別式 $D<0$ で $h(D)=1$ となるものは $-3,-4,-7,-8,-11,-19,-43,-67,-163$ の 9 個だけである。すなわち類数 1 の虚 2 次体は $\mathbb{Q}(\sqrt{-m})$, $m=1,2,3,7,11,19,43,67,163$ だけである。
+2. 判別式 $D<0$（基本判別式とは限らない）で $h(D)=1$ となるものは、1 の 9 個に $-12,-16,-27,-28$ を加えた 13 個だけである。
+
+1 は K. Heegner, "Diophantische Analysis und Modulfunktionen", *Math. Z.* 56 (1952), 227–253、A. Baker（*Mathematika* 13 (1966)）、H. M. Stark, "A complete determination of the complex quadratic fields of class-number one", *Michigan Math. J.* 14 (1967) による（書誌は zbMATH（Zbl 0049.16202, Zbl 0161.05201, Zbl 0148.27802）で 2026-12-22 に確認したもの：\ref{nt:page-class-group} の注意。Heegner の論文の題と頁は 2026-12-31 の検索でも確認した）。ヘーグナーの証明は当初ギャップがあると見なされ、スタークがのちにその議論が正しいことを示した（H. M. Stark, "On the 'gap' in a theorem of Heegner", *J. Number Theory* 1 (1969)。百科事典の記事の検索結果の要約による、2026-12-31。原論文は読んでいない）。2 は 1 と \ref{nt:cm-ring-class-group.2} から次のように従う。$d_{K}\neq-3,-4$ なら単数の指数は 1 で、右辺は $h_{K}f\prod_{p\mid f}(1-(\frac{d_{K}}{p})\frac1p)\ge h_{K}\varphi(f)$ なので、右辺が 1 になるのは $h_{K}=1$ かつ $f=1$、または $f=2$, $(\frac{d_{K}}2)=1$（$d_{K}=-7$ で $D=-28$）の場合だけである。$d_{K}=-4$（指数 2）からは $f=2$ の $D=-16$、$d_{K}=-3$（指数 3）からは $f=2,3$ の $D=-12,-27$ だけが加わる。1 はここでは証明しない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 上の探索（$\abs D<100000$）は 9 個以外がないことを示さない。ヘーグナーの方法は、類数 1 なら $j(\frac{1+\sqrt D}{2})$ が有理整数になること（\see{nt:page-cm-singular-values}）と、ウェーバーの類不変量の性質を使って、ある楕円曲線の整数点の問題に帰着させる。
+
+**変形と一般化.** ガウスは『整数論』（1801）第 303 条で、小さい類数の判別式の表を与え、それが完全であると予想した（二次資料による、2026-12-31）。類数が与えられた値になる虚 2 次体が有限個しかないこと（$h(D)\to\infty$）は、\ref{nt:page-class-number-formula} の補足にあるジーゲルの定理から従うが、その証明は有効でない（例外の判別式を計算で消せない）。有効な下界は D. Goldfeld の方法と B. Gross–D. Zagier の公式を組み合わせて得られ、M. Watkins, "Class numbers of imaginary quadratic fields", *Math. Comp.* 73 (2004), 907–938 は、類数 100 以下の虚 2 次体をすべて決定した（書誌は AMS の論文ページで確認、2026-12-31。内容は要旨と二次資料による）。
+
+**高い視点から.** 類数 1 の 9 個の体は、整数環で素因数分解が一意になる虚 2 次体であり、同時に $j$ 関数の値が有理整数になる点（\see{nt:page-cm-singular-values}）、$e^{\pi\sqrt{163}}$ がほとんど整数になる理由（\see{nt:cm-e-pi-sqrt163}）とも結びついている。代数（類群）・解析（$L$ 関数の値）・モジュラー関数（$j$ の特殊値）という三つの顔をもつ問題である。
+:::
+
+## 問題 {#nt:sec-cmc-problems}
+
+::: problem {#nt:prob-cmc-h-minus-47}
+簡約形式を手で数えて $h(-47)=5$ を示せ。
+:::
+
+::: solution
+$a\le\sqrt{47/3}<4$、$b$ は奇数である。$a=1$ なら $b=1$, $c=12$ で、$(1,1,12)$ を得る。
+$a=2$：$8\mid b^{2}+47$ となる $b=\pm1$（$48$）で $c=6$、$(2,\pm1,6)$。$a=3$：$12\mid b^{2}+47$ となる奇数 $b\in\{\pm1,\pm3\}$ は $b=\pm1$（$48$）で $c=4$、$(3,\pm1,4)$。どれも $\abs b<a<c$ で境界上になく、原始的なので、\ref{nt:cm-class-number-reduced} から $h(-47)=5$ である。
+:::
+
+::: problem {#nt:prob-cmc-rabinowitsch-17}
+\ref{nt:rabinowitsch} を使わずに $n^{2}+n+17$（$0\le n\le15$）がすべて素数であることを直接確かめ、それと $h(-67)=1$ の関係を述べよ。
+:::
+
+::: solution
+値は $17,19,23,29,37,47,59,73,89,107,127,149,173,199,227,257$ で、どれも素数である（$\sqrt{257}<17$ なので、$13$ 以下の素数で割り切れないことを確かめれば足りる）。$1-4\cdot17=-67$ は平方因子をもたないので、\ref{nt:rabinowitsch} からこれは $h(-67)=1$ と同値である。実際 $a\le\sqrt{67/3}<5$ で、$a=2,3,4$ について $4a\mid b^{2}+67$ となる $\abs b\le a$ の奇数 $b$ はない（$b^{2}+67\in\{68,76\}$ を $8,12,16$ で割ると余りが出る）ので、厳密な簡約形式は $(1,1,17)$ だけで $h(-67)=1$ である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

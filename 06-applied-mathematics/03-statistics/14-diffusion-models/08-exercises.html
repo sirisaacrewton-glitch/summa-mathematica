@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>演習：拡散モデルの数学 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/14-diffusion-models/08-exercises.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 演習：拡散モデルの数学 {#stat:page-dm-exercises keywords="exercises on diffusion models: stationarity and covariance of the Ornstein-Uhlenbeck process, relative entropy decay of the VE process, velocity field for a point mass, evolution of moments, second-order Tweedie formula for the posterior covariance, score and Fisher information of a Gaussian, reverse SDE for a point mass is a Brownian bridge, variance equation for the lambda-family, DDPM posterior variance and the last term of the variational bound, linear growth of the mixture score, one Euler step of the probability flow, straight flows for a point mass target, sharpness of the score error bound for Gaussian data"}
+
+この系列の各ページの内容を使う演習を、ページの順に並べた。各ページの末尾の「問題」とは別の問題で、各ページの確認と、二つ以上のページの道具を組み合わせる練習を兼ねる。難易度は ★（基本）・★★（標準）・★★★（発展）で示す。
+
+## 記法と定義の確認 {#stat:sec-dmex-notation}
+
+::: notation
+- 記号と用語は、各節の見出しの下に示した対応するページの約束に従う。とくに $\alpha_{t}$, $\sigma_{t}$, $\sigma_{s,t}$ は \ref{stat:dm-linear-forward}、雑音を加えた観測の設定は \ref{stat:sec-dmsm-notation} のとおり。
+- **選択公理**：解答の中では使わない。ただし、引用する条件付き期待値の存在は可算選択公理に依存する。
+:::
+
+## 前向き過程 {#stat:sec-dmfw-exercises}
+
+対応するページ：\ref{stat:page-dm-forward-process}
+
+::: problem ★ 基本：オルンシュタイン–ウーレンベック過程の定常性と共分散 {#stat:ex-dmfw-ou-stationary}
+$a\equiv-1$, $g\equiv\sqrt2$ の線形の前向き過程（オルンシュタイン–ウーレンベック過程）で $X_{0}\sim\gamma_{d}$ とする。すべての $t\ge0$ で $X_{t}\sim\gamma_{d}$ であり、$0\le s\le t$ について $E[X_{s}X_{t}^{\top}]=e^{-(t-s)}I$ であることを示せ。
+:::
+
+::: solution
+$\alpha_{t}=e^{-t}$ で、$\sigma_{s,t}^{2}=e^{-2t}\int_{s}^{t}2e^{2r}dr=1-e^{-2(t-s)}$ である。\ref{stat:dm-forward-solution.3} から $X_{t}$ は $e^{-t}X_{0}+\sqrt{1-e^{-2t}}\,Z$（$Z\sim\gamma_{d}$ は $X_{0}$ と独立）と同じ分布をもち、これは独立な $N(0,e^{-2t}I)$ と $N(0,(1-e^{-2t})I)$ の和なので $\gamma_{d}$ にしたがう（\ref{stat:dm-gaussian-density.2}）。共分散は、同じく \ref{stat:dm-forward-solution.3} の $X_{t}=e^{-(t-s)}X_{s}+\xi_{s,t}$ で $\xi_{s,t}$ が $\mathcal{F}_{s}$ と独立で平均 $0$ なので、$E[X_{s}X_{t}^{\top}]=e^{-(t-s)}E[X_{s}X_{s}^{\top}]+E[X_{s}]E[\xi_{s,t}]^{\top}=e^{-(t-s)}I$ である。
+:::
+
+::: problem ★★ 標準：分散爆発型の過程の相対エントロピー {#stat:ex-dmfw-ve-kl}
+$a\equiv0$ の線形の前向き過程（分散爆発型。$\alpha_{t}=1$, $\sigma_{t}^{2}=\int_{0}^{t}g^{2}$）で、データ分布 $\mu$ の 2 次のモーメントを $m_{2}<\infty$ とする。$t>0$ で $D\bigl(p_{t}\big\Vert\varphi_{\sigma_{t}}\bigr)\le\dfrac{m_{2}}{2\sigma_{t}^{2}}$ を示せ。$\sigma_{t}\to\infty$ のとき何がいえるか。
+:::
+
+::: solution
+\ref{stat:dm-marginal-mixture} から $p_{t}(x)=\int\varphi_{\sigma_{t}}(x-y)\mu(dy)$ である。\ref{stat:dm-kl-mixture}（$k(x\mid y)=\varphi_{\sigma_{t}}(x-y)$, $q=\varphi_{\sigma_{t}}$）から $D(p_{t}\Vert\varphi_{\sigma_{t}})\le\int D\bigl(\varphi_{\sigma_{t}}(\cdot-y)\big\Vert\varphi_{\sigma_{t}}\bigr)\mu(dy)$ で、\ref{stat:dm-gaussian-kl}（分散が等しい場合）から被積分関数は $\abs y^{2}/(2\sigma_{t}^{2})$ である。積分すれば主張を得る。$\sigma_{t}\to\infty$ なら、$p_{t}$ は（データ分布によらない）正規分布 $N(0,\sigma_{t}^{2}I)$ に相対エントロピーの意味で近づく。ただし近づく先の正規分布そのものが広がり続けるので、分散保存型のような一つの極限分布への収束ではない。
+:::
+
+## フォッカー–プランク方程式 {#stat:sec-dmfp-exercises}
+
+対応するページ：\ref{stat:page-dm-fokker-planck}
+
+::: problem ★ 基本：1 点から出発したときの確率流の速度場 {#stat:ex-dmfp-point-velocity}
+分散保存型で $\mu=\delta_{y}$ とする。$t>0$ での確率流の速度場 $v=b-\frac12g^{2}\nabla\log p_{t}$（\ref{stat:dm-continuity-equation}）を求め、$x$ のアフィン関数であることを確かめよ。
+:::
+
+::: solution
+$p_{t}=\varphi_{\sigma_{t}}(\cdot-\alpha_{t}y)$ なので $\nabla\log p_{t}(x)=-(x-\alpha_{t}y)/\sigma_{t}^{2}$ である。$b(t,x)=-\frac12\beta(t)x$, $g^{2}=\beta$ から
+$$
+v(t,x)=-\frac{\beta(t)}2x+\frac{\beta(t)}{2\sigma_{t}^{2}}(x-\alpha_{t}y)=\frac{\beta(t)}2\Bigl(\frac{1-\sigma_{t}^{2}}{\sigma_{t}^{2}}x-\frac{\alpha_{t}}{\sigma_{t}^{2}}y\Bigr)=\frac{\beta(t)\alpha_{t}}{2\sigma_{t}^{2}}(\alpha_{t}x-y)
+$$
+であり（$1-\sigma_{t}^{2}=\alpha_{t}^{2}$）、$x$ のアフィン関数である。
+:::
+
+::: problem ★★ 標準：モーメントの時間発展 {#stat:ex-dmfp-moments}
+線形の前向き過程で $E\abs{X_{0}}^{2}<\infty$ とする。$m(t)\defeq E[X_{t}]$ と $M(t)\defeq E\abs{X_{t}}^{2}$ が $t>0$ で $m'=a m$、$M'=2aM+dg^{2}$ をみたすことを示せ。
+:::
+
+::: solution
+\ref{stat:dm-forward-solution.3} から $X_{t}$ は $\alpha_{t}X_{0}+\sigma_{t}Z$ と同じ分布をもつので、$m(t)=\alpha_{t}E[X_{0}]$、$M(t)=\alpha_{t}^{2}E\abs{X_{0}}^{2}+d\sigma_{t}^{2}$ である（交差項は独立性と $E[Z]=0$ から消える）。$\alpha'=a\alpha$ と、$\sigma_{t}^{2}=\alpha_{t}^{2}\int_{0}^{t}g^{2}/\alpha^{2}$ から $(\sigma^{2})'=2a\sigma^{2}+g^{2}$ が従うので、$m'=a m$、$M'=2a\alpha^{2}E\abs{X_{0}}^{2}+d(2a\sigma^{2}+g^{2})=2aM+dg^{2}$ である。
+:::
+
+## スコア関数とスコアマッチング {#stat:sec-dmsm-exercises}
+
+対応するページ：\ref{stat:page-dm-score-matching}
+
+::: problem ★ 基本：正規分布のスコア関数とフィッシャー情報量 {#stat:ex-dmsm-gaussian-score}
+$\Sigma$ を正定値対称行列とし、$p$ を $N(m,\Sigma)$ の密度とする。$\nabla\log p(x)=-\Sigma^{-1}(x-m)$ と $E\abs{\nabla\log p(X)}^{2}=\operatorname{tr}\Sigma^{-1}$（$X\sim p$）を示せ。
+:::
+
+::: solution
+$\log p(x)=-\frac12\langle x-m,\Sigma^{-1}(x-m)\rangle+c$ で、$\Sigma^{-1}$ の対称性から勾配は $-\Sigma^{-1}(x-m)$ である。$Y\defeq X-m$ について $E\abs{\Sigma^{-1}Y}^{2}=E[\operatorname{tr}(\Sigma^{-1}YY^{\top}\Sigma^{-1})]=\operatorname{tr}(\Sigma^{-1}\Sigma\Sigma^{-1})=\operatorname{tr}\Sigma^{-1}$ である。
+:::
+
+::: problem ★★★ 発展：2 次のツイーディの公式 {#stat:ex-dmsm-second-tweedie}
+雑音を加えた観測の設定で $E\abs{X_{0}}^{2}<\infty$ とする。
+1. 有界なボレル関数 $h$ について、ほとんど確実に $E[h(X_{0})\mid X]=H(X)$、$H(x)\defeq\dfrac1{p(x)}\displaystyle\int h(y)\varphi_{\sigma}(x-\alpha y)\mu(dy)$ であることを示せ。$h$ が $\abs{h(y)}\le C(1+\abs y^{2})$ をみたすボレル関数でも同じであることを示せ。
+2. ほとんど確実に
+$$
+\operatorname{Cov}[X_{0}\mid X]\defeq E\bigl[(X_{0}-E[X_{0}\mid X])(X_{0}-E[X_{0}\mid X])^{\top}\bigm|X\bigr]=\frac{\sigma^{2}}{\alpha^{2}}\bigl(I+\sigma^{2}\nabla^{2}\log p(X)\bigr)
+$$
+が成り立つことを示せ（$\nabla^{2}$ はヘッセ行列）。
+:::
+
+::: solution
+**1.** $H$ はボレル可測である（トネリ・フビニの定理の可測性の部分）。有界なボレル関数 $\psi$ について、同時分布の表示（\ref{stat:sec-dmsm-notation}。正部分と負部分に分けて使う）から
+$$
+E[\psi(X)h(X_{0})]=\int\!\!\int\psi(x)h(y)\varphi_{\sigma}(x-\alpha y)\,dx\,\mu(dy)=\int\psi(x)H(x)p(x)\,dx=E[\psi(X)H(X)]
+$$
+である（2 番目の等号はフビニの定理による）。$\psi=\mathbf{1}_{B}$ とすれば、$H(X)$ が条件付き期待値の定義をみたすことがわかる。$\abs{h(y)}\le C(1+\abs y^{2})$ の場合は、$h_{n}\defeq\max(-n,\min(h,n))$ に上の結果を使い、両辺で $n\to\infty$ とする。左辺は、$h_{n}=\min(h^{+},n)-\min(h^{-},n)$ と書いて各項に条件付き単調収束（\ref{prb:conditional-properties.7}。$h^{\pm}(X_{0})\le C(1+\abs{X_{0}}^{2})\in L^{1}$）を使う、右辺は各 $x$ での優収束定理（$\int(1+\abs y^{2})\varphi_{\sigma}(x-\alpha y)\mu(dy)\le\sup_{u}(1+\abs{(x-u)/\alpha}^{2})\varphi_{\sigma}(u)<\infty$）による。
+
+**2.** \ref{stat:dm-marginal-smooth.2} と同じ優関数の議論（$\abs{x-\alpha y}^{k}\varphi_{\sigma}(x-\alpha y)$ が $y$ について一様に有界であること）で 2 回微分と積分を交換できて、
+$$
+\frac{\nabla p(x)}{p(x)}=-\frac{1}{\sigma^{2}}\,\frac{\int(x-\alpha y)\varphi_{\sigma}(x-\alpha y)\mu(dy)}{p(x)},\qquad\frac{\nabla^{2}p(x)}{p(x)}=\frac{\int\bigl((x-\alpha y)(x-\alpha y)^{\top}/\sigma^{4}-I/\sigma^{2}\bigr)\varphi_{\sigma}(x-\alpha y)\mu(dy)}{p(x)}
+$$
+である。$U\defeq X-\alpha X_{0}$ とおく。1 を $h(y)=y_{i}$ と $h(y)=y_{i}y_{j}$ に使うと、$\int(x-\alpha y)\varphi_{\sigma}(x-\alpha y)\mu(dy)/p(x)$ と $\int(x-\alpha y)(x-\alpha y)^{\top}\varphi_{\sigma}(x-\alpha y)\mu(dy)/p(x)$ の $x=X$ での値は、それぞれ $X-\alpha E[X_{0}\mid X]$ と $XX^{\top}-\alpha XE[X_{0}\mid X]^{\top}-\alpha E[X_{0}\mid X]X^{\top}+\alpha^{2}E[X_{0}X_{0}^{\top}\mid X]$ になる。$X$ は $\sigma(X)$ 可測で $X$, $X_{0}$ は 2 乗可積分なので、\ref{prb:conditional-properties.4} からこれらは $E[U\mid X]$ と $E[UU^{\top}\mid X]$ に等しい。よって、ほとんど確実に $\frac{\nabla p}{p}(X)=-E[U\mid X]/\sigma^{2}$、$\frac{\nabla^{2}p}{p}(X)=E[UU^{\top}\mid X]/\sigma^{4}-I/\sigma^{2}$ である。$\nabla^{2}\log p=\frac{\nabla^{2}p}{p}-\frac{\nabla p}{p}\frac{\nabla p^{\top}}{p}$ なので
+$$
+\nabla^{2}\log p(X)=\frac{E[UU^{\top}\mid X]-E[U\mid X]E[U\mid X]^{\top}}{\sigma^{4}}-\frac{I}{\sigma^{2}}=\frac{\operatorname{Cov}[U\mid X]}{\sigma^{4}}-\frac{I}{\sigma^{2}}
+$$
+である。$U=X-\alpha X_{0}$ で $X$ は $\sigma(X)$ 可測なので（\ref{prb:conditional-properties.4}）、$\operatorname{Cov}[U\mid X]=\alpha^{2}\operatorname{Cov}[X_{0}\mid X]$ である。整理すれば主張を得る。とくに $I+\sigma^{2}\nabla^{2}\log p$ は半正定値で、$\nabla^{2}\log p\succeq-I/\sigma^{2}$ がいつも成り立つ。
+:::
+
+## 時間反転と確率流 ODE {#stat:sec-dmtr-exercises}
+
+対応するページ：\ref{stat:page-dm-time-reversal}
+
+::: problem ★ 基本：1 点から出発したときの逆向き SDE はブラウン橋 {#stat:ex-dmtr-brownian-bridge}
+$a\equiv0$, $g\equiv g_{0}>0$（定数）の線形の前向き過程で $\mu=\delta_{0}$ とする。\ref{stat:dm-reverse-sde} のドリフトが $-x/(T-s)$ であることを示せ。また、$Y_{0}\sim N(0,g_{0}^{2}TI)$ から出発する解の分散 $w(s)$（$E[Y_{s}Y_{s}^{\top}]=w(s)I$）が、逆向きの解の正規分布の例（\ref{stat:dm-reverse-gaussian-example}）と同じく $w'=2cw+\bar g^{2}$ の形の方程式をみたすとして、$w(s)=g_{0}^{2}(T-s)$ がその解であることを確かめよ。
+:::
+
+::: solution
+$p_{t}=\varphi_{g_{0}\sqrt t}$ なので $\nabla\log p_{t}(x)=-x/(g_{0}^{2}t)$ で、$b=0$ から逆向きのドリフトは $g_{0}^{2}\nabla\log p_{T-s}(x)=-x/(T-s)$ である。ドリフトが $c(s)x$、$c(s)=-1/(T-s)$、拡散が $\bar g=g_{0}$ なので、分散は $w'=-2w/(T-s)+g_{0}^{2}$ をみたす。$w=g_{0}^{2}(T-s)$ なら左辺は $-g_{0}^{2}$、右辺は $-2g_{0}^{2}+g_{0}^{2}=-g_{0}^{2}$ で、初期値 $w(0)=g_{0}^{2}T$ も合う。これは $p_{T-s}$ の分散 $g_{0}^{2}(T-s)$ に等しく、$s\to T$ で $0$ に縮む。この方程式は原点で終わるブラウン橋の確率微分方程式である。
+:::
+
+::: problem ★★ 標準：同じ周辺分布をもつ族での分散の方程式 {#stat:ex-dmtr-family-variance}
+分散保存型で $d=1$、$\mu=N(0,\tau^{2})$ とする。$v(t)\defeq\alpha_{t}^{2}\tau^{2}+\sigma_{t}^{2}$ とおくと $p_{t}=N(0,v(t))$ である。$\lambda\ge0$ について、\ref{stat:dm-reverse-family} のドリフト $\bar b_{\lambda}$ と拡散 $\lambda\bar g$ をもつ線形の確率微分方程式の分散 $w(s)$ は $w'=2c_{\lambda}w+\lambda^{2}\bar g^{2}$（$\bar b_{\lambda}(s,x)=c_{\lambda}(s)x$）をみたす。$w(s)=v(T-s)$ がこの方程式をみたすことを、$\lambda$ によらずに確かめよ。
+:::
+
+::: solution
+$t=T-s$ と書く。$\bar b_{\lambda}=\frac{\beta}2x-\frac{1+\lambda^{2}}2\beta\frac{x}{v}$ なので $c_{\lambda}=\frac\beta2\bigl(1-\frac{1+\lambda^{2}}{v}\bigr)$ である。$w=v(T-s)$ なら $w'=-v'(t)$ で、\ref{stat:ex-dmfp-moments} から $v'=-\beta v+\beta$ なので $w'=\beta v-\beta$ である。一方、右辺は $2c_{\lambda}v+\lambda^{2}\beta=\beta v-(1+\lambda^{2})\beta+\lambda^{2}\beta=\beta v-\beta$ で、両者は一致する。
+:::
+
+## DDPM {#stat:sec-dmdp-exercises}
+
+対応するページ：\ref{stat:page-dm-ddpm}
+
+::: problem ★ 基本：事後分布の分散 {#stat:ex-dmdp-posterior-variance}
+\ref{stat:dm-ddpm-posterior} の $\tilde\beta_{k}$ について $0<\tilde\beta_{k}<\beta_{k}$ を示し、$\tilde\beta_{k}/\beta_{k}$ を $\bar\alpha_{k-1}$, $\bar\alpha_{k}$ で表せ。
+:::
+
+::: solution
+$\tilde\beta_{k}/\beta_{k}=(1-\bar\alpha_{k-1})/(1-\bar\alpha_{k})$ である。$0<\bar\alpha_{k}=\bar\alpha_{k-1}(1-\beta_{k})<\bar\alpha_{k-1}\le1$ なので、$k\ge2$ で $0<1-\bar\alpha_{k-1}<1-\bar\alpha_{k}$ で、比は $0$ と $1$ の間にある。データ $x_{0}$ も知っていると、一つ前の点の不確かさは前向きの一歩の雑音の分散より小さくなる。
+:::
+
+::: problem ★★ 標準：変分下界の最後の項 {#stat:ex-dmdp-last-term}
+\ref{stat:dm-ddpm-noise-loss} の平均の表し方を $k=1$ にも使う。$L_{0}(y)=\frac d2\log(2\pi\sigma_{1}^{2})+\dfrac{\beta_{1}}{2\sigma_{1}^{2}(1-\beta_{1})}E\abs{\varepsilon_{\theta}(x_{1},1)-\varepsilon}^{2}$（$x_{1}=\sqrt{1-\beta_{1}}\,y+\sqrt{\beta_{1}}\,\varepsilon$）を示し、重みが $k\ge2$ の重みの式で $k=1$ としたものに一致することを確かめよ。
+:::
+
+::: solution
+$-\log p_{\theta}(y\mid x_{1})=\frac d2\log(2\pi\sigma_{1}^{2})+\abs{y-\mu_{\theta}(x_{1},1)}^{2}/(2\sigma_{1}^{2})$ である。$\bar\alpha_{1}=1-\beta_{1}$ なので $\mu_{\theta}(x_{1},1)=(x_{1}-\sqrt{\beta_{1}}\,\varepsilon_{\theta})/\sqrt{1-\beta_{1}}$ で、$x_{1}$ を代入すると $y-\mu_{\theta}=\sqrt{\beta_{1}/(1-\beta_{1})}\,(\varepsilon_{\theta}-\varepsilon)$ である。よって主張の式を得る。$k\ge2$ の重み $\frac{\beta_{k}^{2}}{2\sigma_{k}^{2}(1-\beta_{k})(1-\bar\alpha_{k})}$ に $k=1$, $1-\bar\alpha_{1}=\beta_{1}$ を代入すると $\frac{\beta_{1}}{2\sigma_{1}^{2}(1-\beta_{1})}$ で、一致する。
+:::
+
+## 数値実験 {#stat:sec-dmnu-exercises}
+
+対応するページ：\ref{stat:page-dm-numerics}
+
+::: problem ★ 基本：ガウス混合のスコア関数の増大度 {#stat:ex-dmnu-score-growth}
+\ref{stat:dm-mixture-score} の設定で、$\abs{\nabla\log p_{t}(x)}\le\max_{j}\abs{x-\alpha_{t}m_{j}}/v_{j}(t)$ を示し、$t>0$ を固定すると $\nabla\log p_{t}$ が線形増大をみたすことを確かめよ。
+:::
+
+::: solution
+$\nabla\log p_{t}$ は、重み $\pi_{j}\ge0$, $\sum_{j}\pi_{j}=1$ によるベクトル $-(x-\alpha_{t}m_{j})/v_{j}$ の凸結合なので、三角不等式から主張の評価を得る。$v_{j}(t)\ge\sigma_{t}^{2}>0$ なので右辺は $(\abs x+\alpha_{t}\max_{j}\abs{m_{j}})/\sigma_{t}^{2}$ 以下で、線形増大をみたす。
+:::
+
+::: problem ★★ 標準：確率流のオイラー法の一歩 {#stat:ex-dmnu-one-euler-step}
+$a\equiv0$, $g\equiv1$, $d=1$, $\mu=\delta_{0}$ とする。逆向きの確率流 ODE は $\dot y=-y/(2(T-s))$ で、その解は $y(s)=y(0)\sqrt{(T-s)/T}$ であることを示せ。$[0,T-\delta]$ を刻み $1$ 個のオイラー法で解くと、出力の分散は $p_{\delta}$ の分散 $\delta$ の何倍になるか。$\delta\to0$ でどうなるか。
+:::
+
+::: solution
+$p_{t}=N(0,t)$ で $\nabla\log p_{t}(x)=-x/t$、速度場は $v=-\frac12\nabla\log p_{t}=x/(2t)$ なので、逆向きの方程式は $\dot y=-v(T-s,y)=-y/(2(T-s))$ である。$\frac{d}{ds}\log y=-\frac1{2(T-s)}$ を積分して $y(s)=y(0)\sqrt{(T-s)/T}$ を得る。$y(0)\sim N(0,T)$ なら $y(T-\delta)\sim N(0,\delta)$ である。刻み $h=T-\delta$ のオイラー法の一歩は $y_{1}=y_{0}\bigl(1-\frac{T-\delta}{2T}\bigr)=y_{0}\frac{T+\delta}{2T}$ で、分散は $T\frac{(T+\delta)^{2}}{4T^{2}}=\frac{(T+\delta)^{2}}{4T}$、$\delta$ の $\frac{(T+\delta)^{2}}{4T\delta}$ 倍である。$\delta\to0$ でこの比は $\infty$ に発散する。$s\to T$ で速度場が特異になるので、最後の部分は細かく刻む必要がある。
+:::
+
+## 収束の理論と流れのマッチング {#stat:sec-dmcv-exercises}
+
+対応するページ：\ref{stat:page-dm-convergence}
+
+::: problem ★ 基本：1 点への流れのマッチング {#stat:ex-dmcv-point-target}
+$X_{0}\sim\gamma_{d}$、$X_{1}=c$（定数）とする。$0\le t<1$ で補間の速度場が $v_{t}(x)=(c-x)/(1-t)$ であることを、条件付き期待値の定義から直接示せ。$\dot x=v(t,x)$ の解は直線で、$t\to1$ で $c$ に達することを確かめよ。
+:::
+
+::: solution
+$I_{t}=(1-t)X_{0}+tc$ なので $X_{0}=(I_{t}-tc)/(1-t)$ は $\sigma(I_{t})$ 可測で、$X_{1}-X_{0}=c-(I_{t}-tc)/(1-t)=(c-I_{t})/(1-t)$ も $\sigma(I_{t})$ 可測である。よって $E[X_{1}-X_{0}\mid I_{t}]=(c-I_{t})/(1-t)$ で（\ref{prb:conditional-properties.3}）、$v_{t}(x)=(c-x)/(1-t)$ にとれる。$z\defeq x-c$ は $\dot z=-z/(1-t)$ をみたすので $z(t)=z(0)(1-t)$、すなわち $x(t)=c+(x(0)-c)(1-t)$ で、$x(0)$ と $c$ を結ぶ線分を等速で進み、$t\to1$ で $c$ に達する。
+:::
+
+::: problem ★★★ 発展：正規分布のデータでの誤差評価の鋭さ {#stat:ex-dmcv-sharpness}
+分散保存型で $d=1$、$\mu=N(0,\tau^{2})$、$\eta\defeq\tau^{2}-1$ とし、スコア関数の近似を $\hat s(t,x)\defeq-x$（データが標準正規分布であると思い込んだもの）とする。
+1. $r_{0}=\varphi_{1}$ から出発した生成過程の各時刻の分布が $\varphi_{1}$ であることを示せ。
+2. $v_{t}\defeq1+\alpha_{t}^{2}\eta$ とおく。\ref{stat:dm-kl-error-bound} の両辺がそれぞれ $\frac12(v_{\delta}-1-\log v_{\delta})$ と $\frac12(v_{T}-1-\log v_{T})+\frac12\int_{\delta}^{T}\beta\frac{(1-v_{t})^{2}}{v_{t}}dt$ であることを示し、$\eta\to0$ で両辺がともに $\frac14\alpha_{\delta}^{4}\eta^{2}+O(\eta^{3})$ であることを示せ。
+:::
+
+::: solution
+**1.** 生成過程のドリフトは $\hat b=\frac\beta2x+\beta(-x)=-\frac\beta2x$、拡散は $\sqrt\beta$ で、これは前向き過程（時刻を $T-s$ に読み替えたもの）と同じ形の線形の方程式である。分散 $w$ は $w'=-\beta w+\beta$ をみたし（\ref{stat:ex-dmfp-moments} と同じ計算）、$w(0)=1$ なら $w\equiv1$ で、分布は $N(0,1)$ のままである（\ref{stat:dm-forward-solution.3} と同じく各時刻で正規分布）。
+
+**2.** $p_{t}=N(0,v_{t})$ なので、\ref{stat:dm-gaussian-kl} から $D(p_{t}\Vert\varphi_{1})=\frac12(v_{t}-1-\log v_{t})$ である。左辺は 1 から $t=\delta$ の値、右辺の第 1 項は $t=T$ の値である。$\varepsilon(t)^{2}=E\bigl\lvert-X_{t}+X_{t}/v_{t}\bigr\rvert^{2}=(1-1/v_{t})^{2}v_{t}=(1-v_{t})^{2}/v_{t}$ から第 2 項を得る。$u-1-\log u=\frac12(u-1)^{2}+O((u-1)^{3})$ と $v_{t}-1=\alpha_{t}^{2}\eta$（$0<\alpha_{t}\le1$ なので $O$ は $t$ について一様）から、左辺は $\frac14\alpha_{\delta}^{4}\eta^{2}+O(\eta^{3})$ である。右辺は $\frac14\alpha_{T}^{4}\eta^{2}+\frac12\eta^{2}\int_{\delta}^{T}\beta\alpha_{t}^{4}dt+O(\eta^{3})$ で、$(\alpha^{4})'=-2\beta\alpha^{4}$ から $\int_{\delta}^{T}\beta\alpha^{4}=\frac12(\alpha_{\delta}^{4}-\alpha_{T}^{4})$ なので、右辺も $\frac14\alpha_{\delta}^{4}\eta^{2}+O(\eta^{3})$ である。したがって、この例では評価は $\eta$ の 2 次まで等号で成り立ち、定数 $\frac12$ を改善することはできない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{stat:ex-dmsm-second-tweedie} では、データ分布に 2 次のモーメントがあることだけを使い、密度の存在は使わなかった。\ref{stat:ex-dmcv-sharpness} の 2 で両辺の値を計算するときは、仮定 1〜3 の検証（正則な組であること）を省いた。正規分布どうしなので確かめられるが、ここでは結果の比較が目的である。
+
+**変形と一般化.** 2 次のツイーディの公式をさらに微分すると、条件付き分布の高次のキュムラントが $\log p$ の高階の導関数で表される。これは指数型分布族で、キュムラント母関数を微分するとキュムラントが得られることの言い換えである。\ref{stat:ex-dmcv-sharpness} の計算は、スコア関数の誤差が小さい極限で、相対エントロピーの評価の主要項が等号になる例であり、評価の形そのものが改善できないことを示している。
+
+**高い視点から.** これらの演習の多くは、データが 1 点や正規分布の場合のように、すべてが閉じた形で計算できる「模型」での計算である。拡散モデルの理論の主張（逆向きの過程、確率流、誤差評価）は、模型では一つ一つ手で確かめられる。高次元の実際のデータでは計算できないが、模型での振る舞いは、どこで誤差が生じ、どの仮定が効いているかを見る目安になる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

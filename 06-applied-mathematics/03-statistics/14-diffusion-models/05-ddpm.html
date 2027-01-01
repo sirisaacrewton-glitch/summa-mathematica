@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>離散時間の拡散モデル：DDPM と変分下界 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/14-diffusion-models/05-ddpm.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 離散時間の拡散モデル：DDPM と変分下界 {#stat:page-dm-ddpm keywords="denoising diffusion probabilistic models (Ho, Jain, Abbeel 2020; Sohl-Dickstein et al. 2015): forward Gaussian Markov chain x_k = sqrt(1 - beta_k) x_{k-1} + sqrt(beta_k) eps_k, closed-form marginal q(x_k | x_0) = N(sqrt(abar_k) x_0, (1 - abar_k) I), Gaussian posterior q(x_{k-1} | x_k, x_0) with mean mu-tilde and variance beta-tilde, evidence lower bound (variational bound) on the negative log-likelihood as a sum of KL divergences, KL between Gaussians, noise-prediction parametrization and the weighted noise-prediction loss, relation to denoising score matching and to the VP SDE"}
+
+これまでのページでは時間を連続にした拡散モデルを扱った。実際に最初に成功した拡散モデルは、時間を離散にしたもの（DDPM）である。このページでは、前向き過程を正規分布の雑音を加えるマルコフ連鎖とし、その周辺分布と、データと現在の点を与えたときの一つ前の点の条件付き分布（**事後分布**）が正規分布として明示的に書けることを示す（\ref{stat:dm-ddpm-marginal}、\ref{stat:dm-ddpm-posterior}）。次に、逆向きの連鎖のモデルの負の対数尤度の上界（**変分下界**）を、正規分布の間の相対エントロピーの和として書き下し（\ref{stat:dm-ddpm-elbo}）、平均をノイズの予測で表すと、各項が重みつきの「雑音を当てる」2 乗誤差になることを示す（\ref{stat:dm-ddpm-noise-loss}）。最後に、その最適解がスコア関数で書けること、DDPM が分散保存型の確率微分方程式の離散化とみなせることを説明する。
+
+## 記法と定義の確認 {#stat:sec-dmdp-notation}
+
+::: notation
+- $\varphi_{s}$ と正規分布の密度は \ref{stat:dm-gaussian-density}、\ref{stat:dm-gaussian-kl}、\ref{info:relative-entropy-density}、\ref{stat:dm-dsm}、\ref{stat:dm-tweedie}、\ref{stat:dm-optimal-denoiser} を使う。
+- $m\in\R^{d}$, $s>0$ について $\mathcal{N}(x;m,s^{2})\defeq\varphi_{s}(x-m)$ と書く（$N(m,s^{2}I)$ の密度）。$x_{i:j}\defeq(x_{i},\dots,x_{j})$ である。
+- 変数変換は \ref{meas:change-of-variables}、トネリの定理は \ref{meas:tonelli} を使う。
+- 体系は $\ZFC$。**選択公理**：このページの証明の中では使わない。
+:::
+
+## 前向きの連鎖 {#stat:sec-dmdp-forward}
+
+::: definition DDPM の前向きの連鎖 {#stat:dm-ddpm-forward keywords="DDPM forward chain with variance schedule beta_1, ..., beta_N in (0, 1): x_k = sqrt(1 - beta_k) x_{k-1} + sqrt(beta_k) eps_k with i.i.d. standard Gaussian eps_k independent of x_0 ~ mu; abar_k = prod (1 - beta_i); transition density q(x_k | x_{k-1}) = N(x_k; sqrt(1 - beta_k) x_{k-1}, beta_k I)" index="DDPM|でぃーでぃーぴーえむ, 雑音のスケジュール|ざつおんのすけじゅーる" refname="DDPM の前向きの連鎖"}
+$N\ge1$ と $\beta_{1},\dots,\beta_{N}\in(0,1)$（**雑音のスケジュール**）を固定し、$\bar\alpha_{0}\defeq1$、$\bar\alpha_{k}\defeq\prod_{i=1}^{k}(1-\beta_{i})$ とおく。$x_{0}$ を分布 $\mu$ の確率変数、$\varepsilon_{1},\dots,\varepsilon_{N}$ を $x_{0}$ と独立な、互いに独立な $N(0,I)$ の確率変数とし、
+$$
+x_{k}\defeq\sqrt{1-\beta_{k}}\,x_{k-1}+\sqrt{\beta_{k}}\,\varepsilon_{k}\qquad(k=1,\dots,N)
+$$
+で定めた列を **DDPM の前向きの連鎖**という。$q(x_{k}\mid x_{k-1})\defeq\mathcal{N}(x_{k};\sqrt{1-\beta_{k}}\,x_{k-1},\beta_{k})$、$q(x_{k}\mid x_{0})\defeq\mathcal{N}(x_{k};\sqrt{\bar\alpha_{k}}\,x_{0},1-\bar\alpha_{k})$（$k\ge1$）と書く。
+:::
+
+::: intuition
+各段階で、今の点を少しだけ縮め、小さな正規分布の雑音を足す。$N$ 段階の後には、データの痕跡はほとんど消えて標準正規分布に近くなる。
+:::
+
+::: proposition 前向きの連鎖の分布 {#stat:dm-ddpm-marginal keywords="joint density of x_{1:N} given x_0 = y is prod q(x_k | x_{k-1}); x_k = sqrt(abar_k) x_0 + sqrt(1 - abar_k) epsbar_k with epsbar_k standard Gaussian independent of x_0; Chapman-Kolmogorov int q(x_k | u) q(u | x_0) du = q(x_k | x_0)" index="前向きの連鎖の分布|まえむきのれんさのぶんぷ"}
+1. 非負の可測関数 $F$ について
+$$
+E[F(x_{0},x_{1:N})]=\int\mu(dy)\int F(y,x_{1:N})\prod_{k=1}^{N}q(x_{k}\mid x_{k-1})\Big|_{x_{0}=y}\,dx_{1:N}
+$$
+が成り立つ。
+2. $k\ge1$ について $x_{k}=\sqrt{\bar\alpha_{k}}\,x_{0}+\sqrt{1-\bar\alpha_{k}}\,\bar\varepsilon_{k}$ と書け、$\bar\varepsilon_{k}\sim N(0,I)$ は $x_{0}$ と独立である。とくに $x_{0}=y$ のときの $x_{k}$ の条件付き密度は $q(x_{k}\mid y)$ で、$2\le k$ と $u\in\R^{d}$ について $\int q(x_{k}\mid u)\,q(u\mid y)\,du=q(x_{k}\mid y)$ である。
+:::
+
+::: proof
+**1.** $y$ を固定すると、写像 $(\varepsilon_{1},\dots,\varepsilon_{N})\mapsto(x_{1},\dots,x_{N})$ は下三角のブロック行列による $\R^{dN}$ のアフィンな全単射で、ヤコビアンは $\prod_{k}\beta_{k}^{d/2}$ である。$(\varepsilon_{k})$ の密度 $\prod_{k}\varphi_{1}(\varepsilon_{k})$ をこの写像で移すと（\ref{meas:change-of-variables.2}）、$\varepsilon_{k}=(x_{k}-\sqrt{1-\beta_{k}}x_{k-1})/\sqrt{\beta_{k}}$ と $\beta_{k}^{-d/2}\varphi_{1}(\cdot/\sqrt{\beta_{k}})=\varphi_{\sqrt{\beta_{k}}}$ から、密度 $\prod_{k}q(x_{k}\mid x_{k-1})$ を得る。$x_{0}$ と $(\varepsilon_{k})$ の独立性とトネリの定理から 1 が従う。
+
+**2.** $k$ についての帰納法で、$\bar\varepsilon_{k}$ が $\varepsilon_{1},\dots,\varepsilon_{k}$ の線形結合で $N(0,I)$ にしたがうことを示す。$k=1$ では $\bar\varepsilon_{1}=\varepsilon_{1}$ である。$k-1$ で成り立てば
+$$
+x_{k}=\sqrt{\bar\alpha_{k}}\,x_{0}+\sqrt{1-\beta_{k}}\sqrt{1-\bar\alpha_{k-1}}\,\bar\varepsilon_{k-1}+\sqrt{\beta_{k}}\,\varepsilon_{k}
+$$
+で、最後の二項は独立な $N(0,(1-\beta_{k})(1-\bar\alpha_{k-1})I)$ と $N(0,\beta_{k}I)$ の和なので、\ref{stat:dm-gaussian-density.2} から $N(0,(1-\bar\alpha_{k})I)$ にしたがう（$(1-\beta_{k})(1-\bar\alpha_{k-1})+\beta_{k}=1-\bar\alpha_{k}$）。これを $\sqrt{1-\bar\alpha_{k}}\,\bar\varepsilon_{k}$ とおけばよい。$\bar\varepsilon_{k}$ は $x_{0}$ と独立である。条件付き密度の主張はこれと \ref{stat:dm-gaussian-density.1} から従う。最後の等式は、$U\sim N(\sqrt{\bar\alpha_{k-1}}y,(1-\bar\alpha_{k-1})I)$ と独立な $\varepsilon\sim N(0,I)$ について $\sqrt{1-\beta_{k}}U+\sqrt{\beta_{k}}\varepsilon$ の密度を二通りに計算したものである（左辺はトネリの定理による表示、右辺は \ref{stat:dm-gaussian-density.2} による）。
+:::
+
+## 事後分布 {#stat:sec-dmdp-posterior}
+
+::: proposition 前向きの連鎖の事後分布 {#stat:dm-ddpm-posterior keywords="Gaussian posterior of the DDPM forward chain: q(x_k | x_{k-1}) q(x_{k-1} | x_0) = q(x_k | x_0) N(x_{k-1}; mu-tilde_k(x_k, x_0), beta-tilde_k I) with beta-tilde_k = (1 - abar_{k-1}) beta_k/(1 - abar_k) and mu-tilde_k = sqrt(abar_{k-1}) beta_k/(1 - abar_k) x_0 + sqrt(1 - beta_k)(1 - abar_{k-1})/(1 - abar_k) x_k; completing the square" index="事後分布（DDPM）|じごぶんぷでぃーでぃーぴーえむ" refname="前向きの連鎖の事後分布"}
+$2\le k\le N$ について
+$$
+\tilde\beta_{k}\defeq\frac{(1-\bar\alpha_{k-1})\beta_{k}}{1-\bar\alpha_{k}},\qquad\tilde\mu_{k}(x_{k},x_{0})\defeq\frac{\sqrt{\bar\alpha_{k-1}}\,\beta_{k}}{1-\bar\alpha_{k}}\,x_{0}+\frac{\sqrt{1-\beta_{k}}\,(1-\bar\alpha_{k-1})}{1-\bar\alpha_{k}}\,x_{k}
+$$
+とおくと、すべての $x_{0},x_{k-1},x_{k}\in\R^{d}$ について
+$$
+q(x_{k}\mid x_{k-1})\,q(x_{k-1}\mid x_{0})=q(x_{k}\mid x_{0})\,\mathcal{N}\bigl(x_{k-1};\tilde\mu_{k}(x_{k},x_{0}),\tilde\beta_{k}\bigr)
+$$
+が成り立つ。右辺の第 2 因子を $\tilde q(x_{k-1}\mid x_{k},x_{0})$ と書き、**事後分布**の密度という。
+:::
+
+::: intuition
+データ $x_{0}$ と、雑音を加えた後の点 $x_{k}$ の両方を知っていれば、一つ前の点 $x_{k-1}$ は二つの間を内分する点のまわりの正規分布にしたがう。この「答えのわかった逆向きの一歩」を、データを知らないモデルにまねさせるのが DDPM の学習である。
+:::
+
+::: proof
+**Step 1（平方完成）.** 【主張：左辺は $C(x_{k},x_{0})\,\mathcal{N}(x_{k-1};\tilde\mu_{k},\tilde\beta_{k})$ の形をもつ】$u\defeq x_{k-1}$ とおく。左辺の指数部分は
+$$
+-\frac{\abs{u-\sqrt{\bar\alpha_{k-1}}x_{0}}^{2}}{2(1-\bar\alpha_{k-1})}-\frac{\abs{x_{k}-\sqrt{1-\beta_{k}}\,u}^{2}}{2\beta_{k}}
+$$
+で、$\abs u^{2}$ の係数は $-\frac12\bigl(\frac1{1-\bar\alpha_{k-1}}+\frac{1-\beta_{k}}{\beta_{k}}\bigr)=-\frac12\cdot\frac{\beta_{k}+(1-\beta_{k})(1-\bar\alpha_{k-1})}{(1-\bar\alpha_{k-1})\beta_{k}}=-\frac1{2\tilde\beta_{k}}$ である（分子は $1-\bar\alpha_{k}$）。$u$ の 1 次の項は $\langle u,c\rangle$、$c\defeq\frac{\sqrt{\bar\alpha_{k-1}}}{1-\bar\alpha_{k-1}}x_{0}+\frac{\sqrt{1-\beta_{k}}}{\beta_{k}}x_{k}$ で、$\tilde\beta_{k}c=\tilde\mu_{k}$ である。よって指数部分は $-\abs{u-\tilde\mu_{k}}^{2}/(2\tilde\beta_{k})$ と $u$ によらない項の和で、主張を得る。
+
+**Step 2（定数の決定）.** 【主張：$C(x_{k},x_{0})=q(x_{k}\mid x_{0})$】Step 1 の等式を $u$ について積分すると、右辺は $C$ になり、左辺は \ref{stat:dm-ddpm-marginal.2} の最後の等式から $q(x_{k}\mid x_{0})$ になる。
+:::
+
+## 変分下界 {#stat:sec-dmdp-elbo}
+
+::: definition 逆向きの連鎖のモデル {#stat:dm-ddpm-model keywords="reverse model of DDPM: p_theta(x_{0:N}) = pi(x_N) prod p_theta(x_{k-1} | x_k), pi standard Gaussian density, p_theta(x_{k-1} | x_k) = N(x_{k-1}; mu_theta(x_k, k), sigma_k^2 I) with mu_theta of linear growth; model likelihood p_theta(x_0) = int p_theta(x_{0:N}) dx_{1:N}" index="逆向きの連鎖のモデル|ぎゃくむきのれんさのもでる" refname="逆向きの連鎖のモデル"}
+$\sigma_{1},\dots,\sigma_{N}>0$ と、ボレル可測な $\mu_{\theta}(\cdot,k)\colon\R^{d}\to\R^{d}$（$k=1,\dots,N$）で、ある定数 $C$ について $\abs{\mu_{\theta}(x,k)}\le C(1+\abs x)$ をみたすものを考える。$\pi\defeq\varphi_{1}$、$p_{\theta}(x_{k-1}\mid x_{k})\defeq\mathcal{N}(x_{k-1};\mu_{\theta}(x_{k},k),\sigma_{k}^{2})$ とおき、
+$$
+p_{\theta}(x_{0:N})\defeq\pi(x_{N})\prod_{k=1}^{N}p_{\theta}(x_{k-1}\mid x_{k}),\qquad p_{\theta}(x_{0})\defeq\int p_{\theta}(x_{0:N})\,dx_{1:N}
+$$
+と定める。$p_{\theta}(x_{0})$ は正の有限値で（$p_{\theta}(x_{0}\mid x_{1})\le(2\pi\sigma_{1}^{2})^{-d/2}$ なので、$x_{1}$ を最後に積分すれば $p_{\theta}(x_{0})\le(2\pi\sigma_{1}^{2})^{-d/2}$）、$x_{0}$ の確率密度である（トネリの定理で $x_{0},x_{1},\dots,x_{N}$ の順に積分すれば $1$）。標本は $x_{N}\sim\pi$ から出発し、$x_{k-1}=\mu_{\theta}(x_{k},k)+\sigma_{k}z_{k}$（$z_{k}\sim N(0,I)$ は独立）と逆向きにたどって作る。
+:::
+
+::: theorem DDPM の変分下界 {#stat:dm-ddpm-elbo keywords="evidence lower bound (variational bound) for DDPM: -log p_theta(y) <= L(y) = D(q(x_N | y) || pi) + sum_{k=2}^N E[D(q(x_{k-1} | x_k, y) || p_theta(x_{k-1} | x_k))] - E[log p_theta(y | x_1)]; proof by the tangent line inequality for log (Jensen) and telescoping with the Gaussian posterior" index="変分下界|へんぶんかかい, エビデンス下界|えびでんすかかい" refname="DDPM の変分下界"}
+$y\in\R^{d}$ を固定し、$E_{y}[\,\cdot\,]$ で $x_{1:N}$ を密度 $\prod_{k}q(x_{k}\mid x_{k-1})|_{x_{0}=y}$ で積分することを表す（\ref{stat:dm-ddpm-marginal.1}）。このとき
+$$
+-\log p_{\theta}(y)\le L(y)\defeq L_{N}(y)+\sum_{k=2}^{N}L_{k-1}(y)+L_{0}(y)
+$$
+が成り立つ。ここで
+- $L_{N}(y)\defeq D\bigl(q(\cdot\mid y)\big\Vert\pi\bigr)$（$q(\cdot\mid y)$ は $x_{N}$ の条件付き密度）、
+- $L_{k-1}(y)\defeq E_{y}\Bigl[D\bigl(\tilde q(\cdot\mid x_{k},y)\big\Vert p_{\theta}(\cdot\mid x_{k})\bigr)\Bigr]$（$2\le k\le N$）、
+- $L_{0}(y)\defeq-E_{y}[\log p_{\theta}(y\mid x_{1})]$
+
+であり、すべて有限である。
+:::
+
+::: intuition
+モデルがデータ $y$ を生成する確率の対数は、「前向きの連鎖が最後に正規分布にどれだけ近いか」「各段階でモデルの逆向きの一歩が、答えのわかった逆向きの一歩（事後分布）にどれだけ近いか」「最後の一歩でデータをどれだけ正確に復元するか」の三種類の量の和で下から抑えられる。各段階の近さは正規分布どうしの相対エントロピーなので、明示的に計算できる。
+:::
+
+::: proof
+**Step 1（可積分性）.** 【主張：$R\defeq p_{\theta}(y,x_{1:N})/\prod_{k}q(x_{k}\mid x_{k-1})$ について $E_{y}\abs{\log R}<\infty$】$\log R$ は $\log\pi(x_{N})$, $\log p_{\theta}(x_{k-1}\mid x_{k})$, $\log q(x_{k}\mid x_{k-1})$ の和と差で、$\mu_{\theta}$ の線形増大から、それぞれの絶対値は $C'(1+\abs y^{2}+\sum_{k}\abs{x_{k}}^{2})$ で抑えられる。\ref{stat:dm-ddpm-marginal.2} から $E_{y}\abs{x_{k}}^{2}=\bar\alpha_{k}\abs y^{2}+d(1-\bar\alpha_{k})<\infty$ である。
+
+**Step 2（接線の不等式）.** 【主張：$\log p_{\theta}(y)\ge E_{y}[\log R]$】$E_{y}[R]=\int p_{\theta}(y,x_{1:N})\,dx_{1:N}=p_{\theta}(y)\eqdef m>0$ である。凹関数 $\log$ の接線の不等式 $\log u\le\log m+(u-m)/m$（$u>0$）に $u=R$ を代入して $E_{y}$ をとると、$E_{y}[\log R]\le\log m+(m-m)/m=\log m$ である。
+
+**Step 3（望遠鏡和）.** 【主張：$-\log R=\log\frac{q(x_{N}\mid y)}{\pi(x_{N})}+\sum_{k=2}^{N}\log\frac{\tilde q(x_{k-1}\mid x_{k},y)}{p_{\theta}(x_{k-1}\mid x_{k})}-\log p_{\theta}(y\mid x_{1})$】$-\log R=-\log\pi(x_{N})-\sum_{k=1}^{N}\log p_{\theta}(x_{k-1}\mid x_{k})+\sum_{k=1}^{N}\log q(x_{k}\mid x_{k-1})$（$x_{0}=y$）である。$k\ge2$ の項に \ref{stat:dm-ddpm-posterior} を使うと $\log q(x_{k}\mid x_{k-1})=\log\tilde q(x_{k-1}\mid x_{k},y)+\log q(x_{k}\mid y)-\log q(x_{k-1}\mid y)$ で、$\sum_{k=2}^{N}(\log q(x_{k}\mid y)-\log q(x_{k-1}\mid y))=\log q(x_{N}\mid y)-\log q(x_{1}\mid y)$ である。$k=1$ の項 $\log q(x_{1}\mid y)$ と打ち消し合い、主張を得る。
+
+**Step 4（期待値の計算）.** 【主張：Step 3 の各項の $E_{y}$ は $L_{N}$, $L_{k-1}$, $L_{0}$ に等しい】$E_{y}$ のもとで、$x_{N}$ の密度は $q(x_{N}\mid y)$ なので、第 1 項の期待値は $L_{N}(y)$ である。$2\le k\le N$ について、$(x_{k-1},x_{k})$ の同時密度は（他の変数をトネリの定理で積分し、\ref{stat:dm-ddpm-marginal.2} を使うと）$q(x_{k-1}\mid y)q(x_{k}\mid x_{k-1})=q(x_{k}\mid y)\tilde q(x_{k-1}\mid x_{k},y)$ である。よって第 2 項の各項の期待値は
+$$
+\int q(x_{k}\mid y)\Bigl(\int\tilde q(x_{k-1}\mid x_{k},y)\log\frac{\tilde q(x_{k-1}\mid x_{k},y)}{p_{\theta}(x_{k-1}\mid x_{k})}\,dx_{k-1}\Bigr)dx_{k}=L_{k-1}(y)
+$$
+である（各項の可積分性は Step 1 と同じ評価による）。最後の項は $L_{0}(y)$ の定義そのものである。Step 2 と合わせて $-\log p_{\theta}(y)\le E_{y}[-\log R]=L(y)$ を得る。
+
+::: hypcheck
+- **$\mu_{\theta}$ の線形増大**：Step 1 で $\log R$ の可積分性に使った。これがないと $L(y)=+\infty$ になりうるが、そのときも不等式は（右辺を $+\infty$ として）意味をもつ。
+- **前向きの連鎖が正規分布であること**：Step 3 で事後分布の明示的な形（\ref{stat:dm-ddpm-posterior}）を使った。Step 2 の不等式は任意の前向きの連鎖で成り立つが、各項が正規分布どうしの相対エントロピーになって計算できるのは、この形のおかげである。
+:::
+:::
+
+## ノイズの予測 {#stat:sec-dmdp-noise}
+
+::: corollary ノイズ予測の目的関数 {#stat:dm-ddpm-noise-loss keywords="with mu_theta(x, k) = (x - beta_k eps_theta(x, k)/sqrt(1 - abar_k))/sqrt(1 - beta_k), each term L_{k-1} equals C_k + beta_k^2/(2 sigma_k^2 (1 - beta_k)(1 - abar_k)) E|eps_theta(sqrt(abar_k) y + sqrt(1 - abar_k) eps, k) - eps|^2, a weighted noise prediction loss; Ho et al.'s simplified objective drops the weights; the optimal eps is -sqrt(1 - abar_k) grad log q_k" index="ノイズ予測|のいずよそく, 簡略化した目的関数|かんりゃくかしたもくてきかんすう" refname="ノイズ予測の目的関数"}
+ボレル可測な $\varepsilon_{\theta}(\cdot,k)$ で $\abs{\varepsilon_{\theta}(x,k)}\le C(1+\abs x)$ をみたすものについて
+$$
+\mu_{\theta}(x,k)\defeq\frac1{\sqrt{1-\beta_{k}}}\Bigl(x-\frac{\beta_{k}}{\sqrt{1-\bar\alpha_{k}}}\,\varepsilon_{\theta}(x,k)\Bigr)
+$$
+とおく。$2\le k\le N$ について、$\varepsilon\sim N(0,I)$ として
+$$
+L_{k-1}(y)=C_{k}+\frac{\beta_{k}^{2}}{2\sigma_{k}^{2}(1-\beta_{k})(1-\bar\alpha_{k})}\,E\bigl\lvert\varepsilon_{\theta}\bigl(\sqrt{\bar\alpha_{k}}\,y+\sqrt{1-\bar\alpha_{k}}\,\varepsilon,k\bigr)-\varepsilon\bigr\rvert^{2}
+$$
+が成り立つ。ここで $C_{k}\defeq\frac d2\bigl(\frac{\tilde\beta_{k}}{\sigma_{k}^{2}}-1-\log\frac{\tilde\beta_{k}}{\sigma_{k}^{2}}\bigr)\ge0$ は $\varepsilon_{\theta}$ によらない（$\sigma_{k}^{2}=\tilde\beta_{k}$ なら $0$）。さらに、$x_{0}\sim\mu$ について平均した $E\bigl\lvert\varepsilon(\sqrt{\bar\alpha_{k}}\,x_{0}+\sqrt{1-\bar\alpha_{k}}\,\varepsilon,k)-\varepsilon\bigr\rvert^{2}$ を、2 乗可積分なボレル関数 $\varepsilon(\cdot,k)$ の全体で最小にするものは、$x_{k}$ の密度 $q_{k}$ について $\varepsilon(x,k)=-\sqrt{1-\bar\alpha_{k}}\,\nabla\log q_{k}(x)$（$x_{k}$ の分布についてほとんど至るところ）である。
+:::
+
+::: intuition
+逆向きの一歩の平均を「今の点から、推定した雑音を少し引いたもの」と表すと、変分下界の各項は「加えた雑音を当てる」2 乗誤差に重みをかけたものになる。そして最良の雑音の推定は、雑音を加えた分布のスコア関数に $-\sqrt{1-\bar\alpha_{k}}$ をかけたものである。
+:::
+
+::: proof
+**Step 1（平均の差）.** 【主張：$x_{k}=\sqrt{\bar\alpha_{k}}y+\sqrt{1-\bar\alpha_{k}}\varepsilon$ なら $\tilde\mu_{k}(x_{k},y)-\mu_{\theta}(x_{k},k)=\frac{\beta_{k}}{\sqrt{1-\beta_{k}}\sqrt{1-\bar\alpha_{k}}}(\varepsilon_{\theta}(x_{k},k)-\varepsilon)$】$y=(x_{k}-\sqrt{1-\bar\alpha_{k}}\varepsilon)/\sqrt{\bar\alpha_{k}}$ を $\tilde\mu_{k}$ に代入する。$\sqrt{\bar\alpha_{k-1}}/\sqrt{\bar\alpha_{k}}=1/\sqrt{1-\beta_{k}}$ なので、$x_{k}$ の係数は
+$$
+\frac{\beta_{k}}{(1-\bar\alpha_{k})\sqrt{1-\beta_{k}}}+\frac{\sqrt{1-\beta_{k}}(1-\bar\alpha_{k-1})}{1-\bar\alpha_{k}}=\frac{\beta_{k}+(1-\beta_{k})(1-\bar\alpha_{k-1})}{(1-\bar\alpha_{k})\sqrt{1-\beta_{k}}}=\frac1{\sqrt{1-\beta_{k}}}
+$$
+であり、$\varepsilon$ の係数は $-\frac{\beta_{k}\sqrt{1-\bar\alpha_{k}}}{(1-\bar\alpha_{k})\sqrt{1-\beta_{k}}}=-\frac{\beta_{k}}{\sqrt{1-\beta_{k}}\sqrt{1-\bar\alpha_{k}}}$ である。よって $\tilde\mu_{k}=\frac1{\sqrt{1-\beta_{k}}}\bigl(x_{k}-\frac{\beta_{k}}{\sqrt{1-\bar\alpha_{k}}}\varepsilon\bigr)$ で、$\mu_{\theta}$ との差は主張の形になる。
+
+**Step 2（相対エントロピー）.** 【主張：$L_{k-1}$ の式】\ref{stat:dm-gaussian-kl}（$s_{1}^{2}=\tilde\beta_{k}$, $s_{2}^{2}=\sigma_{k}^{2}$）から $D(\tilde q(\cdot\mid x_{k},y)\Vert p_{\theta}(\cdot\mid x_{k}))=C_{k}+\abs{\tilde\mu_{k}-\mu_{\theta}}^{2}/(2\sigma_{k}^{2})$ である。$E_{y}$ のもとで $x_{k}$ は $\sqrt{\bar\alpha_{k}}y+\sqrt{1-\bar\alpha_{k}}\varepsilon$ と同じ分布をもつ（\ref{stat:dm-ddpm-marginal.2}）ので、Step 1 を代入すればよい。$\mu_{\theta}$ は線形増大をみたすので \ref{stat:dm-ddpm-elbo} が使える。
+
+**Step 3（最適解）.** 【主張：最小化するのは $-\sqrt{1-\bar\alpha_{k}}\nabla\log q_{k}$】雑音を加えた観測の設定（\ref{stat:sec-dmsm-notation}）で $\alpha=\sqrt{\bar\alpha_{k}}$, $\sigma=\sqrt{1-\bar\alpha_{k}}$ とした場合であり、\ref{stat:dm-optimal-denoiser} の雑音の予測の主張から従う。
+:::
+
+::: remark 簡略化した目的関数と分散保存型の確率微分方程式 {#stat:dm-ddpm-sde-limit}
+J. Ho, A. Jain, P. Abbeel, "Denoising diffusion probabilistic models", NeurIPS 2020（arXiv:2006.11239。書誌と要旨を確かめた範囲。2026-12-31 確認）は、$\sigma_{k}^{2}$ を $\beta_{k}$ または $\tilde\beta_{k}$ に固定し、\ref{stat:dm-ddpm-noise-loss} の重みを外した $\sum_{k}E\abs{\varepsilon_{\theta}(\sqrt{\bar\alpha_{k}}x_{0}+\sqrt{1-\bar\alpha_{k}}\varepsilon,k)-\varepsilon}^{2}$（$k$ を一様に選ぶ）で学習すると標本の質がよいことを報告した。この目的関数は、各 $k$ についての \ref{stat:dm-dsm} の目的関数を重み $1-\bar\alpha_{k}$ で足し合わせたものと、定数を除いて一致する。
+
+連続関数 $\beta(t)$ と刻み $h=T/N$ について $\beta_{k}=\beta(kh)h$ とすると、前向きの連鎖の一歩 $x_{k}-x_{k-1}=(\sqrt{1-\beta_{k}}-1)x_{k-1}+\sqrt{\beta(kh)h}\,\varepsilon_{k}$ は、$\sqrt{1-\beta_{k}}-1=-\frac12\beta(kh)h+O(h^{2})$ から、分散保存型の確率微分方程式 $dX=-\frac12\beta X\,dt+\sqrt\beta\,dW$ のオイラー–丸山法の一歩と $O(h^{2})$ の差しかない。また $\log\bar\alpha_{k}=\sum_{i\le k}\log(1-\beta(ih)h)$ は $-\int_{0}^{kh}\beta$ に収束し、$\bar\alpha_{k}$ は $\alpha_{kh}^{2}$ に近づく。最適な $\varepsilon$ を代入した逆向きの一歩の平均は
+$$
+\mu(x,k)=\frac{x+\beta_{k}\nabla\log q_{k}(x)}{\sqrt{1-\beta_{k}}}=x+h\,\beta(kh)\Bigl(\frac x2+\nabla\log q_{k}(x)\Bigr)+O(h^{2})
+$$
+であり（$x$ と $\nabla\log q_{k}(x)$ を固定したとき）、これは \ref{stat:dm-reverse-sde} のドリフト $\frac12\beta x+\beta\nabla\log p$ による一歩に当たる。ここでの $O(h^{2})$ は各点での展開で、離散化誤差の厳密な評価ではない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{stat:dm-ddpm-elbo} はすべてのデータ点 $y$ について成り立ち、データ分布 $\mu$ が密度をもつ必要はない。期待値 $E[-\log p_{\theta}(x_{0})]\le E[L(x_{0})]$ の形にするには、$L(x_{0})$ の可積分性（たとえば $\mu$ の 2 次のモーメントが有限なこと）があればよい。
+
+**変形と一般化.** 拡散モデルの考え方そのもの（非平衡熱力学から着想した、構造を徐々に壊す前向きの過程と、それを学習で逆にたどる生成過程）は J. Sohl-Dickstein, E. Weiss, N. Maheswaranathan, S. Ganguli, "Deep unsupervised learning using nonequilibrium thermodynamics", ICML 2015（PMLR 37, 2256–2265。書誌と要旨を確かめた範囲。2026-12-31 確認）による。DDPM はそれを、ノイズの予測という目的関数に書き直して大きく改善した。逆向きの分散 $\sigma_{k}^{2}$ も学習する変種や、雑音を使わない決定論的な逆向きの更新（確率流 ODE の離散化にあたる）もある。
+
+**高い視点から.** 変分下界は、観測できない途中の段階 $x_{1:N}$ をもつ潜在変数モデルの尤度を、変分推論の考え方で抑えたものである。ふつうの変分推論では潜在変数の事後分布の近似も学習するが、DDPM では前向きの連鎖を固定してしまうので、近似事後分布が正確に計算でき（\ref{stat:dm-ddpm-posterior}）、学習するのは逆向きの連鎖だけになる。地図の作り方を固定し、帰り道の歩き方だけを学ぶようなものである。
+:::
+
+## 問題 {#stat:sec-dmdp-problems}
+
+::: problem {#stat:prob-dmdp-constant-schedule}
+$\beta_{k}\equiv\beta\in(0,1)$ のとき $\bar\alpha_{N}=(1-\beta)^{N}$ である。$L_{N}(y)=\frac d2\bigl(-\bar\alpha_{N}-\log(1-\bar\alpha_{N})\bigr)+\frac{\bar\alpha_{N}\abs y^{2}}2$ を示し、$\bar\alpha_{N}\le\frac12$ なら $L_{N}(y)\le\frac12(d\bar\alpha_{N}^{2}+\bar\alpha_{N}\abs y^{2})$ であることを確かめよ。
+:::
+
+::: solution
+$x_{N}$ の条件付き密度は $\mathcal{N}(\cdot;\sqrt{\bar\alpha_{N}}y,1-\bar\alpha_{N})$ なので、\ref{stat:dm-gaussian-kl}（$s_{1}^{2}=1-\bar\alpha_{N}$, $s_{2}^{2}=1$, $m_{1}=\sqrt{\bar\alpha_{N}}y$, $m_{2}=0$）から $L_{N}(y)=\frac d2(1-\bar\alpha_{N}-1-\log(1-\bar\alpha_{N}))+\frac{\bar\alpha_{N}\abs y^{2}}2$ である。後半は $0\le v\le\frac12$ で $-v-\log(1-v)\le v^{2}$（\ref{stat:dm-vp-convergence} の証明の Step 3）を $v=\bar\alpha_{N}$ に使えばよい。
+:::
+
+::: problem {#stat:prob-dmdp-x0-prediction}
+\ref{stat:dm-ddpm-noise-loss} の代わりに、データの予測 $\hat x_{\theta}(x,k)$ を使って $\mu_{\theta}(x,k)\defeq\tilde\mu_{k}(x,\hat x_{\theta}(x,k))$ とおく。$\abs{\tilde\mu_{k}(x_{k},y)-\mu_{\theta}(x_{k},k)}^{2}=\frac{\bar\alpha_{k-1}\beta_{k}^{2}}{(1-\bar\alpha_{k})^{2}}\abs{y-\hat x_{\theta}(x_{k},k)}^{2}$ を示せ。
+:::
+
+::: solution
+$\tilde\mu_{k}(x_{k},\cdot)$ は第 2 引数についてアフィンで、その係数は $\frac{\sqrt{\bar\alpha_{k-1}}\beta_{k}}{1-\bar\alpha_{k}}$ である。$x_{k}$ の項は打ち消し合うので、差は $\frac{\sqrt{\bar\alpha_{k-1}}\beta_{k}}{1-\bar\alpha_{k}}(y-\hat x_{\theta}(x_{k},k))$ であり、2 乗すれば主張を得る。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

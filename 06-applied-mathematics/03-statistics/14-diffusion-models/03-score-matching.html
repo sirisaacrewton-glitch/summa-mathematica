@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>スコア関数とスコアマッチング | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/14-diffusion-models/03-score-matching.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# スコア関数とスコアマッチング {#stat:page-dm-score-matching keywords="score function grad log p of a density (Stein score), explicit score matching objective, Hyvarinen's integration by parts (2005): E|s - grad log p|^2/2 = E[|s|^2/2 + div s] + const, denoising score matching (Vincent 2011): E|s(X) + Z/sigma|^2/2 equals the explicit objective up to a constant independent of s, score as a conditional expectation grad log p(X) = E[-Z/sigma | X], Tweedie's formula E[X_0 | X] = (X + sigma^2 grad log p(X))/alpha (Robbins 1956, Efron 2011), optimal denoiser, noise prediction"}
+
+逆向き過程を動かすには、各時刻の周辺分布の密度 $p_{t}$ そのものではなく、その対数の勾配 $\nabla\log p_{t}$（**スコア関数**）が要る（\ref{stat:page-dm-time-reversal}）。スコア関数は正規化定数によらないが、$p_{t}$ は未知なので、データの標本からスコア関数を推定しなければならない。このページでは、その推定の原理を三つの定理として証明する。部分積分によって未知のスコア関数を目的関数から消す恒等式（\ref{stat:dm-hyvarinen}）、雑音を加えた標本と加えた雑音の組だけから計算できる目的関数が、真のスコア関数との 2 乗誤差と定数を除いて一致するというヴィンセントの定理（\ref{stat:dm-dsm}）、そしてスコア関数が「観測から元のデータを推定する」条件付き期待値と同じ情報をもつという公式（\ref{stat:dm-tweedie}）である。
+
+## 記法と定義の確認 {#stat:sec-dmsm-notation}
+
+::: notation
+- $\varphi_{s}$ は \ref{stat:dm-gaussian-density}、周辺分布の密度とその滑らかさは \ref{stat:dm-marginal-mixture}、\ref{stat:dm-marginal-smooth} のとおり。$\langle\cdot,\cdot\rangle$ はユークリッド内積、$\nabla\cdot s=\sum_{i}\partial_{i}s_{i}$ は発散である。
+- **雑音を加えた観測の設定**：$X_{0}$ を分布 $\mu$ の $\R^{d}$ 値確率変数、$Z\sim\gamma_{d}$ を $X_{0}$ と独立な確率変数、$\alpha>0$, $\sigma>0$ を定数とし、$X\defeq\alpha X_{0}+\sigma Z$ とおく。$k(x\mid y)\defeq\varphi_{\sigma}(x-\alpha y)$ は $X_{0}=y$ のときの $X$ の条件付き密度で、$X$ の密度は $p(x)=\int k(x\mid y)\mu(dy)$ である（\ref{stat:dm-marginal-mixture} と同じ計算）。前向き過程の時刻 $t>0$ では $\alpha=\alpha_{t}$, $\sigma=\sigma_{t}$ で、$X$ は $X_{t}$ と同じ分布をもつ（\ref{stat:dm-forward-solution.3}）。\ref{stat:dm-marginal-smooth} の証明は $\alpha$, $\sigma$ を定数としても同じなので、$p$ は正の $C^{\infty}$ 級関数で、$\nabla p(x)=-\int\frac{x-\alpha y}{\sigma^{2}}k(x\mid y)\mu(dy)$ である。
+- 同時分布の表示：非負の可測関数 $F$ について、独立性・トネリの定理・変数変換から $E[F(X_{0},X)]=\int\!\!\int F(y,x)k(x\mid y)\,dx\,\mu(dy)$ である（\ref{stat:dm-marginal-mixture} の証明と同じ）。
+- 条件付き期待値は \ref{prb:conditional-expectation}、その性質は \ref{prb:conditional-properties}、条件付きイェンセンの不等式は \ref{prb:conditional-jensen}、ドゥーブ–ディンキンの補題は \ref{prb:doob-dynkin}。ベクトル値の確率変数の条件付き期待値は成分ごとにとる。$\mathcal{B}$ はボレル集合族である。
+- 体系は $\ZFC$。**選択公理**：このページの証明の中では使わない（切り落とし関数は \ref{mfd:canonical-bump} で一通りに定まる）。条件付き期待値の存在は引用を通じて可算選択公理に依存する。
+:::
+
+## スコア関数 {#stat:sec-dmsm-score}
+
+::: definition スコア関数 {#stat:dm-score keywords="score function (Stein score, data score) of a positive C^1 density p on R^d: s_p = grad log p = grad p / p; independent of the normalizing constant; Fisher information J(p) = E|grad log p(X)|^2; explicit score matching objective J_ESM(s) = E|s(X) - grad log p(X)|^2 / 2" index="スコア関数（密度の対数の勾配）|すこあかんすうみつどのたいすうのこうばい, 明示的スコアマッチング|めいじてきすこあまっちんぐ" refname="スコア関数（密度の対数の勾配）"}
+$p$ を $\R^{d}$ 上の至るところ正の $C^{1}$ 級の確率密度とする。$\nabla\log p=\nabla p/p\colon\R^{d}\to\R^{d}$ を $p$ の**スコア関数**という。$X$ の密度が $p$ で $E\abs{\nabla\log p(X)}^{2}<\infty$ のとき、ボレル可測な $s\colon\R^{d}\to\R^{d}$ で $E\abs{s(X)}^{2}<\infty$ となるものについて
+$$
+J_{\mathrm{E}}(s)\defeq\frac12E\bigl\lvert s(X)-\nabla\log p(X)\bigr\rvert^{2}
+$$
+を**明示的スコアマッチング**の目的関数という。
+:::
+
+::: intuition
+スコア関数は各点で「密度が最も速く増える向き」を指す矢印で、その長さは対数の増え方を表す。密度に定数をかけてもスコア関数は変わらないので、正規化定数のわからない分布でも扱える。
+:::
+
+::: example
+$p$ が $N(m,vI)$ の密度なら $\nabla\log p(x)=-(x-m)/v$ で、矢印は平均 $m$ を向き、遠いほど長い。統計学の推定論で使う「スコア関数」（\ref{stat:fisher-information}）は、パラメータについての対数尤度の微分であり、ここでの位置 $x$ についての微分とは別物である。
+:::
+
+::: lemma 発散の積分 {#stat:dm-divergence-integral-zero keywords="if G is a C^1 vector field on R^d with G and div G integrable, then int div G = 0; proof with rescaled cutoff functions" index="発散の積分|はっさんのせきぶん"}
+$G\colon\R^{d}\to\R^{d}$ を $C^{1}$ 級とし、$\abs G$ と $\nabla\cdot G$ が $\R^{d}$ 上可積分とする。このとき $\int\nabla\cdot G\,dx=0$ である。
+:::
+
+::: proof
+\ref{mfd:canonical-bump.1} から、$C^{\infty}$ 級の $\chi\colon\R^{d}\to[0,1]$ で、$\{\abs x\le1\}$ の上で $1$、台が $\{\abs x<2\}$ に含まれるものをとる。$\chi_{R}(x)\defeq\chi(x/R)$ とおくと、$\chi_{R}G$ はコンパクトな台をもつ $C^{1}$ 級のベクトル場なので、座標ごとの部分積分（フビニの定理で 1 変数ずつ、境界項は出ない）から
+$$
+\int\chi_{R}\,\nabla\cdot G\,dx=-\int\langle\nabla\chi_{R},G\rangle\,dx
+$$
+である。$\abs{\nabla\chi_{R}}\le\norm{\nabla\chi}_{\infty}/R$ なので、右辺の絶対値は $\norm{\nabla\chi}_{\infty}\norm{G}_{L^{1}}/R\to0$（$R\to\infty$）である。左辺は、$\abs{\chi_{R}\nabla\cdot G}\le\abs{\nabla\cdot G}$ と $\chi_{R}\to1$（各点）から、優収束定理（\ref{meas:dominated-convergence}）で $\int\nabla\cdot G\,dx$ に収束する。
+:::
+
+::: theorem ハイバリネンの恒等式 {#stat:dm-hyvarinen keywords="Hyvarinen's score matching identity (JMLR 2005): if E|grad log p(X)|^2, E|s(X)|^2, E|div s(X)| are finite and s is C^1, then J_ESM(s) = E[|s(X)|^2/2 + div s(X)] + E|grad log p(X)|^2/2; the unknown score disappears by integration by parts" index="ハイバリネンの恒等式|はいばりねんのこうとうしき, スコアマッチング|すこあまっちんぐ" refname="ハイバリネンの恒等式"}
+$p$ を至るところ正の $C^{1}$ 級の確率密度、$X$ を密度 $p$ の確率変数とし、$E\abs{\nabla\log p(X)}^{2}<\infty$ とする。$s\colon\R^{d}\to\R^{d}$ が $C^{1}$ 級で、$E\abs{s(X)}^{2}<\infty$、$E\abs{\nabla\cdot s(X)}<\infty$ なら
+$$
+J_{\mathrm{E}}(s)=E\Bigl[\frac12\abs{s(X)}^{2}+\nabla\cdot s(X)\Bigr]+\frac12E\abs{\nabla\log p(X)}^{2}
+$$
+が成り立つ。最後の項は $s$ によらない。
+:::
+
+::: intuition
+真のスコア関数との 2 乗誤差は、未知の真のスコア関数を含まない量（候補 $s$ の大きさと発散の平均）と定数の和に書き直せる。したがって、標本平均で右辺の第 1 項を最小化すれば、真のスコア関数を知らなくてもそれに近い $s$ を探せる。
+:::
+
+::: proof
+**Step 1（展開）.** 【主張：$J_{\mathrm{E}}(s)=\frac12E\abs{s(X)}^{2}-E\langle s(X),\nabla\log p(X)\rangle+\frac12E\abs{\nabla\log p(X)}^{2}$】2 乗を展開すればよい。交差項はコーシー–シュワルツの不等式から可積分である。
+
+**Step 2（部分積分）.** 【主張：$E\langle s(X),\nabla\log p(X)\rangle=-E[\nabla\cdot s(X)]$】$G\defeq ps$ は $C^{1}$ 級で、$\int\abs G\,dx=E\abs{s(X)}\le(E\abs{s(X)}^{2})^{1/2}<\infty$ である。$\nabla\cdot G=\langle s,\nabla p\rangle+p\,\nabla\cdot s$ で、$\int\abs{\langle s,\nabla p\rangle}dx=E\abs{\langle s(X),\nabla\log p(X)\rangle}<\infty$（コーシー–シュワルツ）、$\int p\abs{\nabla\cdot s}\,dx=E\abs{\nabla\cdot s(X)}<\infty$ なので、$\nabla\cdot G$ は可積分である。\ref{stat:dm-divergence-integral-zero} から $0=\int\nabla\cdot G\,dx=E\langle s(X),\nabla\log p(X)\rangle+E[\nabla\cdot s(X)]$ を得る。
+
+Step 1・2 を合わせれば主張を得る。
+
+::: hypcheck
+- **$E\abs{\nabla\log p(X)}^{2}<\infty$**：Step 1 で $J_{\mathrm{E}}$ が有限であることと、Step 2 で $\langle s,\nabla p\rangle$ の可積分性に使った。
+- **$s\in C^{1}$ と $E\abs{\nabla\cdot s(X)}<\infty$**：Step 2 で $\nabla\cdot G$ が定義されて可積分であるために使った。$s$ が微分できないとこの形は使えない。これが、次の節のデノイジング・スコアマッチングの利点になる。
+- **$p>0$**：$\log p$ を定義するために使った。$p$ が $0$ になる点があると、その境界で部分積分の境界項が残りうる（たとえば $[0,1]$ 上の一様分布では、境界の値が現れる）。
+:::
+:::
+
+## デノイジング・スコアマッチング {#stat:sec-dmsm-dsm}
+
+::: proposition スコア関数は条件付き期待値 {#stat:dm-score-conditional keywords="for X = alpha X_0 + sigma Z with Z standard Gaussian independent of X_0: grad log p(X) = E[grad_x log k(X | X_0) | X] = E[-Z/sigma | X] a.s.; consequently E|grad log p(X)|^2 <= d/sigma^2" index="スコア関数の条件付き期待値表示|すこあかんすうのじょうけんつききたいちひょうじ" refname="スコア関数は条件付き期待値"}
+雑音を加えた観測の設定で、$\nabla_{x}\log k(x\mid y)=-(x-\alpha y)/\sigma^{2}$ なので $\nabla_{x}\log k(X\mid X_{0})=-Z/\sigma$ である。
+1. ほとんど確実に $\nabla\log p(X)=E[-Z/\sigma\mid X]$ が成り立つ。
+2. $E\abs{\nabla\log p(X)}^{2}\le d/\sigma^{2}$ である。
+:::
+
+::: proof
+**Step 1（可積分性）.** 【主張：$E\abs{\nabla\log p(X)}<\infty$】$\abs{\nabla p(x)}\le\int\frac{\abs{x-\alpha y}}{\sigma^{2}}k(x\mid y)\mu(dy)$ なので、同時分布の表示から $E\abs{\nabla\log p(X)}=\int\abs{\nabla p}\,dx\le E\abs{\sigma Z}/\sigma^{2}=E\abs Z/\sigma<\infty$ である。
+
+**Step 2（定義の確認）.** 【主張：$B\in\mathcal{B}(\R^{d})$ について $E[1_{B}(X)(-Z/\sigma)]=E[1_{B}(X)\nabla\log p(X)]$】同時分布の表示（被積分関数は $\abs{x-\alpha y}k$ で可積分なのでフビニの定理が使える）と $\nabla p$ の表示から
+$$
+E\Bigl[1_{B}(X)\Bigl(-\frac{X-\alpha X_{0}}{\sigma^{2}}\Bigr)\Bigr]=\int1_{B}(x)\Bigl(-\int\frac{x-\alpha y}{\sigma^{2}}k(x\mid y)\mu(dy)\Bigr)dx=\int_{B}\nabla p\,dx=E[1_{B}(X)\nabla\log p(X)]
+$$
+である。$\nabla\log p(X)$ は $\sigma(X)$ 可測で可積分なので、条件付き期待値の定義（\ref{prb:conditional-expectation}）と一意性から 1 を得る。
+
+**Step 3（2 乗の評価）.** 1 と条件付きイェンセンの不等式（\ref{prb:conditional-jensen.2}、$p=2$）を成分ごとに使うと $E\abs{\nabla\log p(X)}^{2}\le E\abs Z^{2}/\sigma^{2}=d/\sigma^{2}$ である。
+:::
+
+::: theorem デノイジング・スコアマッチング {#stat:dm-dsm keywords="Vincent's theorem (Neural Computation 2011): the denoising score matching objective J_DSM(s) = E|s(X) - grad_x log k(X | X_0)|^2/2 = E|s(X) + Z/sigma|^2/2 equals the explicit score matching objective J_ESM(s) plus a constant C = (d/sigma^2 - E|grad log p(X)|^2)/2 >= 0 independent of s; minimizers coincide and the minimizer is the score; no differentiability of s required" index="デノイジング・スコアマッチング|でのいじんぐすこあまっちんぐ, ヴィンセントの定理|う゛ぃんせんとのていり" refname="デノイジング・スコアマッチング"}
+雑音を加えた観測の設定で、ボレル可測な $s\colon\R^{d}\to\R^{d}$ が $E\abs{s(X)}^{2}<\infty$ をみたすとき
+$$
+J_{\mathrm{D}}(s)\defeq\frac12E\bigl\lvert s(X)-\nabla_{x}\log k(X\mid X_{0})\bigr\rvert^{2}=\frac12E\Bigl\lvert s(X)+\frac Z\sigma\Bigr\rvert^{2}
+$$
+とおく。このとき
+$$
+J_{\mathrm{D}}(s)=J_{\mathrm{E}}(s)+C,\qquad C\defeq\frac12\Bigl(\frac d{\sigma^{2}}-E\abs{\nabla\log p(X)}^{2}\Bigr)\ge0
+$$
+が成り立つ。$C$ は $s$ によらない。とくに $J_{\mathrm{D}}$ の最小値は $C$ で、最小にする $s$ は、$X$ の分布についてほとんど至るところ $\nabla\log p$ に等しいものに限る。
+:::
+
+::: intuition
+データに雑音を加え、「雑音を加えた点」から「加えた雑音の向き（を $-1/\sigma$ 倍したもの）」を当てる回帰問題を解くと、その最良の答えは雑音を加えた分布のスコア関数になる。真のスコア関数を知らなくても、データと自分で加えた雑音だけで、真のスコア関数への 2 乗誤差を（定数を除いて）最小化できる。
+:::
+
+::: proof
+**Step 1（展開）.** 【主張：$J_{\mathrm{D}}(s)=\frac12E\abs{s(X)}^{2}+E\langle s(X),Z/\sigma\rangle+\frac d{2\sigma^{2}}$】2 乗を展開し、$E\abs Z^{2}=d$ を使う。交差項はコーシー–シュワルツの不等式から可積分である。
+
+**Step 2（交差項）.** 【主張：$E\langle s(X),Z/\sigma\rangle=-E\langle s(X),\nabla\log p(X)\rangle$】$s(X)$ の各成分は $\sigma(X)$ 可測で、$s_{i}(X)Z_{i}$ は可積分である。既知のものの取り出し（\ref{prb:conditional-properties.4}）と \ref{prb:conditional-properties.3}、\ref{stat:dm-score-conditional.1} から $E[s_{i}(X)Z_{i}/\sigma]=E\bigl[s_{i}(X)E[Z_{i}/\sigma\mid X]\bigr]=-E[s_{i}(X)\partial_{i}\log p(X)]$ である（右辺の可積分性は \ref{stat:dm-score-conditional.2} とコーシー–シュワルツの不等式による）。
+
+**Step 3（比較）.** 【主張：$J_{\mathrm{D}}=J_{\mathrm{E}}+C$】\ref{stat:dm-score-conditional.2} から $J_{\mathrm{E}}(s)$ は有限で、$J_{\mathrm{E}}(s)=\frac12E\abs{s(X)}^{2}-E\langle s(X),\nabla\log p(X)\rangle+\frac12E\abs{\nabla\log p(X)}^{2}$ である。Step 1・2 と比べればよい。$C\ge0$ は \ref{stat:dm-score-conditional.2} による。
+
+**Step 4（最小化）.** $J_{\mathrm{E}}\ge0$ で、$J_{\mathrm{E}}(s)=0$ となるのは $s(X)=\nabla\log p(X)$（a.s.）のときに限る。Step 3 から最後の主張を得る。
+
+::: hypcheck
+- **雑音が正規分布であること**：Step 2 で \ref{stat:dm-score-conditional} を通じて使った。証明で本質的に使ったのは「$X_{0}=y$ のときの $X$ の条件付き密度 $k(\cdot\mid y)$ が微分可能で、$\nabla p=\int\nabla_{x}k\,d\mu$ と微分と積分が交換できる」ことだけで、雑音の分布は他のものでもよい。
+- **$E\abs{s(X)}^{2}<\infty$**：Step 1・2 の可積分性に使った。$s$ の微分可能性は使わない（ハイバリネンの恒等式との違い）。
+- **データ分布 $\mu$ の条件**：使わなかった。$\mu$ が密度をもたなくても（たとえば低次元の集合に集中していても）成り立つ。
+:::
+:::
+
+::: remark 時刻についての重みつき目的関数 {#stat:dm-weighted-dsm}
+拡散モデルでは、時刻 $t$ も入力にとる関数 $s_{\theta}(t,x)$ を、重み $\lambda(t)>0$ をつけた目的関数
+$$
+\int_{\delta}^{T}\lambda(t)\,E\Bigl\lvert s_{\theta}(t,\alpha_{t}X_{0}+\sigma_{t}Z)+\frac{Z}{\sigma_{t}}\Bigr\rvert^{2}dt
+$$
+の最小化で学習する。各 $t$ で \ref{stat:dm-dsm} が成り立つので、全体の最小化は各時刻のスコア関数 $\nabla\log p_{t}$ との重みつき 2 乗誤差の最小化と同じである。Song らは $\lambda(t)=\sigma_{t}^{2}$ を使った（Y. Song, J. Sohl-Dickstein, D. P. Kingma, A. Kumar, S. Ermon, B. Poole, "Score-based generative modeling through stochastic differential equations", ICLR 2021、arXiv:2011.13456。書誌と要旨を確かめた範囲。2026-12-31 確認）。
+:::
+
+## ツイーディの公式 {#stat:sec-dmsm-tweedie}
+
+::: theorem ツイーディの公式 {#stat:dm-tweedie keywords="Tweedie's formula: for X = alpha X_0 + sigma Z, E[Z | X] = - sigma grad log p(X) and, if E|X_0| < infinity, E[X_0 | X] = (X + sigma^2 grad log p(X))/alpha; posterior mean from the score of the marginal density (Robbins 1956, Efron 2011)" index="ツイーディの公式|ついーでぃのこうしき" refname="ツイーディの公式"}
+雑音を加えた観測の設定で、次がほとんど確実に成り立つ。
+1. $E[Z\mid X]=-\sigma\nabla\log p(X)$。
+2. $E\abs{X_{0}}<\infty$ なら $E[X_{0}\mid X]=\dfrac{X+\sigma^{2}\nabla\log p(X)}{\alpha}$。
+:::
+
+::: intuition
+雑音まじりの観測から元のデータを推定する最良の推定値（事後平均）は、観測をスコア関数の向きに少し動かしてから、縮んだ分を元に戻せば得られる。観測の分布だけを知っていれば、データの分布を知らなくても事後平均が計算できる。
+:::
+
+::: proof
+1 は \ref{stat:dm-score-conditional.1} の両辺に $-\sigma$ をかけたものである（\ref{prb:conditional-properties.1}）。2 では $X_{0}=(X-\sigma Z)/\alpha$ で、$X$ は可積分（$X_{0}$ と $Z$ が可積分）かつ $\sigma(X)$ 可測なので $E[X\mid X]=X$（\ref{prb:conditional-properties.3}）である。線形性と 1 から $E[X_{0}\mid X]=(X-\sigma E[Z\mid X])/\alpha=(X+\sigma^{2}\nabla\log p(X))/\alpha$ を得る。
+:::
+
+::: proposition 最適なノイズ除去 {#stat:dm-optimal-denoiser keywords="if E|X_0|^2 < infinity, the conditional expectation m(X) = E[X_0 | X] minimizes the mean squared error E|D(X) - X_0|^2 over Borel D with E|D(X)|^2 finite, with the Pythagorean decomposition E|D(X) - X_0|^2 = E|D(X) - m(X)|^2 + E|m(X) - X_0|^2; the optimal noise predictor is E[Z | X] = - sigma grad log p(X)" index="最適なノイズ除去|さいてきなのいずじょきょ" refname="最適なノイズ除去"}
+$E\abs{X_{0}}^{2}<\infty$ とし、\ref{prb:doob-dynkin} によって $E[X_{0}\mid X]=m(X)$ となるボレル関数 $m$ をとる。ボレル可測な $D\colon\R^{d}\to\R^{d}$ で $E\abs{D(X)}^{2}<\infty$ となるものについて
+$$
+E\abs{D(X)-X_{0}}^{2}=E\abs{D(X)-m(X)}^{2}+E\abs{m(X)-X_{0}}^{2}
+$$
+が成り立つ。とくに左辺を最小にする $D$ は、$X$ の分布についてほとんど至るところ $m$ に等しいものに限り、ツイーディの公式から $m(x)=(x+\sigma^{2}\nabla\log p(x))/\alpha$（$X$ の分布についてほとんど至るところ）である。同様に、雑音の予測 $E\abs{\hat\varepsilon(X)-Z}^{2}$ を最小にするのは $\hat\varepsilon=-\sigma\nabla\log p$ である。
+:::
+
+::: proof
+$m(X)\in L^{2}$ は \ref{prb:conditional-jensen.2} による。$D(X)-m(X)$ の成分は $\sigma(X)$ 可測で 2 乗可積分なので、既知のものの取り出しと \ref{prb:conditional-properties.3} から $E\langle D(X)-m(X),m(X)-X_{0}\rangle=E\langle D(X)-m(X),E[m(X)-X_{0}\mid X]\rangle=0$ である。$D(X)-X_{0}=(D(X)-m(X))+(m(X)-X_{0})$ の 2 乗を展開すれば等式を得る。雑音の予測についても、$X_{0}$ を $Z$ に替えて同じ議論を行い、ツイーディの公式の 1 を使えばよい。
+:::
+
+::: example 正規分布のデータとウィーナーフィルター {#stat:dm-tweedie-gaussian}
+$\mu=N(m,\tau^{2}I)$ なら $p$ は $N(\alpha m,vI)$、$v\defeq\alpha^{2}\tau^{2}+\sigma^{2}$ の密度で（\ref{stat:dm-gaussian-data-marginal}）、$\nabla\log p(x)=-(x-\alpha m)/v$ である。ツイーディの公式から
+$$
+E[X_{0}\mid X=x]=\frac1\alpha\Bigl(x-\frac{\sigma^{2}}v(x-\alpha m)\Bigr)=m+\frac{\alpha\tau^{2}}{v}(x-\alpha m)
+$$
+となる（最後の等式は $v-\sigma^{2}=\alpha^{2}\tau^{2}$ による）。これは観測を事前の平均の方へ縮める線形の推定量（ウィーナーフィルター）で、雑音が小さい（$\sigma\to0$）ほど観測 $x/\alpha$ そのものに近づく。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** デノイジング・スコアマッチングとツイーディの公式では、データ分布 $\mu$ に密度も滑らかさも要らない。これは、画像のように低次元の集合の近くに集中したデータを扱う拡散モデルにとって本質的である。ハイバリネンの恒等式は逆に、データの密度 $p$ そのものが滑らかで正であることを要求する。
+
+**変形と一般化.** スコアマッチングは A. Hyvärinen, "Estimation of non-normalized statistical models by score matching", *Journal of Machine Learning Research* 6 (2005) 695–709 による（書誌と要旨を確かめた範囲。2026-12-31 確認）。デノイジング・スコアマッチングとの一致は P. Vincent, "A connection between score matching and denoising autoencoders", *Neural Computation* 23 (2011), no. 7, 1661–1674 による（書誌と要旨を確かめた範囲。同日確認）。ツイーディの公式の名は、H. Robbins が 1956 年に M. C. K. Tweedie に帰して紹介したことによると、B. Efron, "Tweedie's formula and selection bias", *Journal of the American Statistical Association* 106 (2011) 1602–1614 は述べている（要旨と二次資料で確かめた範囲。同日確認）。2 階の微分を使うと、事後共分散も $\mathrm{Cov}[X_{0}\mid X]=\frac{\sigma^{2}}{\alpha^{2}}\bigl(I+\sigma^{2}\nabla^{2}\log p(X)\bigr)$ と表せる（\see[演習]{stat:page-dm-exercises}で示す）。
+
+**高い視点から.** スコア関数・事後平均・雑音の予測は、同じ一つの情報を三つの言葉で言い換えたものである。霧の中の景色（観測 $X$）から本当の景色（$X_{0}$）を推測するとき、「霧の濃さの勾配」（スコア関数）を知っていれば、どちらへどれだけ補正すればよいかがわかる。拡散モデルのニューラルネットワークが「雑音を当てる」訓練をしているのは、実はスコア関数を学んでいるのと同じことである。
+:::
+
+## 問題 {#stat:sec-dmsm-problems}
+
+::: problem {#stat:prob-dmsm-gaussian-hyvarinen}
+$p$ を $N(0,vI)$ の密度、$c\in\R$、$s_{c}(x)\defeq-cx$ とする。ハイバリネンの恒等式の右辺の第 1 項 $E[\frac12\abs{s_{c}(X)}^{2}+\nabla\cdot s_{c}(X)]$ を計算し、それを最小にする $c$ が $1/v$ であることを確かめよ。
+:::
+
+::: solution
+$\abs{s_{c}(x)}^{2}=c^{2}\abs x^{2}$、$\nabla\cdot s_{c}=-cd$、$E\abs X^{2}=dv$ なので、第 1 項は $\frac12c^{2}dv-cd=\frac d2(vc^{2}-2c)$ である。これは $c$ の 2 次式で、$c=1/v$ で最小になる。このとき $s_{c}(x)=-x/v=\nabla\log p(x)$ で、真のスコア関数に一致する。
+:::
+
+::: problem {#stat:prob-dmsm-two-points}
+$d=1$、$\mu=\frac12(\delta_{-1}+\delta_{1})$ とする。ベイズの公式で $E[X_{0}\mid X=x]=\tanh(\alpha x/\sigma^{2})$ を求め、ツイーディの公式と一致することを確かめよ。
+:::
+
+::: solution
+$p(x)=\frac12(\varphi_{\sigma}(x-\alpha)+\varphi_{\sigma}(x+\alpha))$ で、$X=x$ のとき $X_{0}=\pm1$ となる条件付き確率は $\varphi_{\sigma}(x\mp\alpha)/(2p(x))$ である（同時分布の表示から、$\{X_{0}=1\}\cap\{X\in B\}$ の確率は $\frac12\int_{B}\varphi_{\sigma}(x-\alpha)dx$）。$\varphi_{\sigma}(x\mp\alpha)\propto e^{\pm\alpha x/\sigma^{2}}$（共通因子 $e^{-(x^{2}+\alpha^{2})/(2\sigma^{2})}$ を除く）なので $E[X_{0}\mid X=x]=\frac{e^{\alpha x/\sigma^{2}}-e^{-\alpha x/\sigma^{2}}}{e^{\alpha x/\sigma^{2}}+e^{-\alpha x/\sigma^{2}}}=\tanh(\alpha x/\sigma^{2})$ である。一方 $\log p(x)=-\frac{x^{2}}{2\sigma^{2}}+\log\cosh(\alpha x/\sigma^{2})+(\text{定数})$ だから $(\log p)'(x)=-\frac x{\sigma^{2}}+\frac\alpha{\sigma^{2}}\tanh(\alpha x/\sigma^{2})$ で、$(x+\sigma^{2}(\log p)'(x))/\alpha=\tanh(\alpha x/\sigma^{2})$ となり一致する。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

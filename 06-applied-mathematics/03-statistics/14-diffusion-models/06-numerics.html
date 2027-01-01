@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数値実験：ガウス混合での逆向き SDE と確率流 ODE | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/14-diffusion-models/06-numerics.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 数値実験：ガウス混合での逆向き SDE と確率流 ODE {#stat:page-dm-numerics keywords="numerical experiment for diffusion models with an explicitly known score: Gaussian mixture data, closed-form marginals and score of the VP forward process, Euler-Maruyama discretization of the reverse SDE and Euler discretization of the probability flow ODE, early stopping, comparison of histograms (total variation) and moments with the exact marginal, effect of the number of steps and of a biased score"}
+
+これまでのページで、逆向き SDE（\ref{stat:dm-reverse-marginals}）と \ref{stat:dm-probability-flow} の流れが、正しいスコア関数を使えば前向き過程の周辺分布を逆にたどることを示した。このページでは、データがガウス混合のときにスコア関数が明示的に書けること（\ref{stat:dm-mixture-score}）を示し、それを使って二つの方法を数値的に解き、得られた標本の分布が理論どおりになることを、ヒストグラムとモーメントで確かめる。さらに、時間の刻みの数と、スコア関数にわざと加えた誤差が、生成される分布にどう影響するかを調べる。
+
+## 記法と定義の確認 {#stat:sec-dmnu-notation}
+
+::: notation
+- \ref{stat:dm-linear-forward}（分散保存型を含む）、\ref{stat:dm-marginal-mixture}、\ref{stat:dm-gaussian-data-marginal}、\ref{stat:dm-reverse-sde}、\ref{stat:dm-continuity-equation} を使う。
+- 密度 $f$, $g$ の間の全変動距離を $\mathrm{TV}(f,g)\defeq\frac12\int\abs{f-g}\,dx$ と書く（\ref{stat:dm-tv-pinsker}）。
+- 体系は $\ZFC$。**選択公理**：このページでは使わない。
+:::
+
+## ガウス混合のスコア関数 {#stat:sec-dmnu-mixture}
+
+::: proposition ガウス混合のスコア関数 {#stat:dm-mixture-score keywords="for Gaussian mixture data mu = sum w_j N(m_j, tau_j^2 I), the forward marginal is the Gaussian mixture p_t = sum w_j N(alpha_t m_j, v_j(t) I), v_j = alpha_t^2 tau_j^2 + sigma_t^2, and the score is the posterior-weighted average sum pi_j(t, x)(-(x - alpha_t m_j)/v_j(t)) with responsibilities pi_j" index="ガウス混合のスコア関数|がうすこんごうのすこあかんすう" refname="ガウス混合のスコア関数"}
+$w_{1},\dots,w_{J}>0$, $\sum_{j}w_{j}=1$、$m_{j}\in\R^{d}$、$\tau_{j}\ge0$ とし、データ分布を $\mu=\sum_{j}w_{j}N(m_{j},\tau_{j}^{2}I)$ とする。線形の前向き過程の時刻 $t>0$ で $v_{j}(t)\defeq\alpha_{t}^{2}\tau_{j}^{2}+\sigma_{t}^{2}$ とおくと
+$$
+p_{t}(x)=\sum_{j}w_{j}\,\varphi_{\sqrt{v_{j}(t)}}(x-\alpha_{t}m_{j}),\qquad\nabla\log p_{t}(x)=-\sum_{j}\pi_{j}(t,x)\,\frac{x-\alpha_{t}m_{j}}{v_{j}(t)}
+$$
+が成り立つ。ここで $\pi_{j}(t,x)\defeq w_{j}\varphi_{\sqrt{v_{j}(t)}}(x-\alpha_{t}m_{j})/p_{t}(x)$ は、$X_{t}=x$ のときにデータが第 $j$ 成分から来た条件付き確率（**責任度**）である。
+:::
+
+::: intuition
+ガウス混合に雑音を加えても、成分ごとに平均が縮み分散が増えるだけで、ガウス混合のままである。スコア関数は、各成分のスコア関数（その成分の中心へ向かう矢印）を、その点がどの成分から来たらしいかの確率で重みづけて平均したものになる。
+:::
+
+::: proof
+\ref{stat:dm-marginal-mixture} の式 $p_{t}(x)=\int\varphi_{\sigma_{t}}(x-\alpha_{t}y)\mu(dy)$ は $\mu$ について線形なので、$p_{t}=\sum_{j}w_{j}p_{t}^{(j)}$ で、$p_{t}^{(j)}$ はデータ分布を $N(m_{j},\tau_{j}^{2}I)$ としたときの密度である。\ref{stat:dm-gaussian-data-marginal} から $p_{t}^{(j)}(x)=\varphi_{\sqrt{v_{j}(t)}}(x-\alpha_{t}m_{j})$ である。各項を微分すると $\nabla p_{t}^{(j)}(x)=-\frac{x-\alpha_{t}m_{j}}{v_{j}(t)}p_{t}^{(j)}(x)$ なので、$p_{t}$ で割れば第 2 式を得る。責任度の解釈は、同時分布の表示（\ref{stat:sec-dmsm-notation}）を成分ごとに分けて、ベイズの公式を使えばよい。
+:::
+
+::: remark 混合のモーメント
+$d=1$ で、$p_{t}$ の各成分の平均を $\mu_{j}\defeq\alpha_{t}m_{j}$、分散を $v_{j}$ と書くと、$p_{t}$ の $k$ 次のモーメントは成分のモーメントの重みつき和で、$E[Y]=\sum w_{j}\mu_{j}$、$E[Y^{2}]=\sum w_{j}(\mu_{j}^{2}+v_{j})$ である。また $P(Y<0)=\sum_{j}w_{j}\Phi(-\mu_{j}/\sqrt{v_{j}})$（$\Phi$ は標準正規分布の分布関数）である。
+:::
+
+## 離散化 {#stat:sec-dmnu-schemes}
+
+::: definition 逆向き SDE と確率流 ODE の離散化 {#stat:dm-euler-schemes keywords="Euler-Maruyama scheme for the reverse SDE Y_{n+1} = Y_n + h bar b(s_n, Y_n) + sqrt(h) bar g(s_n) xi_n and Euler scheme for the reversed probability flow ODE Y_{n+1} = Y_n - h v(T - s_n, Y_n), started from the standard Gaussian instead of p_T, with early stopping at forward time delta" index="オイラー–丸山法|おいらーまるやまほう, 早期打ち切り|そうきうちきり" refname="逆向き SDE と確率流 ODE の離散化"}
+分散保存型の前向き過程と $0<\delta<T$、刻みの数 $K$ を固定し、$h\defeq(T-\delta)/K$、$s_{n}\defeq nh$ とする。$\xi_{0},\dots,\xi_{K-1}$ を独立な $N(0,I)$ の確率変数、$Y_{0}\sim\gamma_{d}$ をそれらと独立にとる。
+1. （**オイラー–丸山法**）$Y_{n+1}\defeq Y_{n}+h\,\bar b(s_{n},Y_{n})+\sqrt h\,\bar g(s_{n})\,\xi_{n}$。分散保存型では $\bar b(s,x)=\beta(T-s)\bigl(\frac x2+\nabla\log p_{T-s}(x)\bigr)$、$\bar g(s)=\sqrt{\beta(T-s)}$ である。
+2. （**オイラー法**）$Y_{n+1}\defeq Y_{n}-h\,v(T-s_{n},Y_{n})$、$-v(t,x)=\beta(t)\bigl(\frac x2+\frac12\nabla\log p_{t}(x)\bigr)$。
+
+最後の $Y_{K}$ を生成された標本とし、その分布を $p_{\delta}$ と比べる。前向きの時刻 $\delta$ で止めることを**早期打ち切り**という。
+:::
+
+::: intuition
+逆向きの方程式を、時間を小さく刻んで、各区間の始めの値で傾きを固定して一歩ずつ進める。確率的な方法では各歩で雑音も加え、決定論的な方法では加えない。出発点の分布は、$T$ が十分大きければ $p_{T}$ とほとんど同じなので、標準正規分布で代用する。
+:::
+
+出発点を $p_{T}$ の代わりに $\gamma_{d}$ とすることの影響は、\ref{stat:dm-vp-convergence.2} で測れる。下の実験では $\int_{0}^{T}\beta\approx10.05$ なので $\alpha_{T}^{2}\approx4.3\times10^{-5}$ で、$D(p_{T}\Vert\varphi_{1})\le\frac12(\alpha_{T}^{4}+\alpha_{T}^{2}m_{2})$ は $10^{-4}$ 程度である（$m_{2}=0.3\cdot(4+0.16)+0.7\cdot(2.25+0.36)\approx3.08$ で、右辺は約 $6.6\times10^{-5}$）。
+
+## 実験 {#stat:sec-dmnu-experiment}
+
+::: example 二つの成分のガウス混合 {#stat:dm-numerics-experiment keywords="numerical results: 1D mixture 0.3 N(-2, 0.4^2) + 0.7 N(1.5, 0.6^2), VP schedule beta(t) = 0.1 + 19.9 t on [0, 1], delta = 10^-3; with K = 1000 steps both the reverse SDE and the probability flow ODE reproduce p_delta (TV about 0.005-0.007, at the sampling noise level 0.006); with few steps the ODE is more accurate than the SDE (K = 10: TV 0.043 vs 0.097)"}
+$d=1$、データ分布を $\mu=0.3\,N(-2,0.4^{2})+0.7\,N(1.5,0.6^{2})$ とし、分散保存型で $\beta(t)=0.1+19.9t$、$T=1$、$\delta=10^{-3}$ とした。真の $p_{\delta}$ の平均は $0.4500$、分散は $2.8723$、$P(Y<0)=0.3044$ である（上の注意の公式による）。標本数を $n=2\times10^{5}$ とし、$[-4.5,4.5]$ を幅 $0.1$ の $90$ 個の区間に分けたヒストグラムと、真の密度の各区間の確率との全変動距離（区間の外に出た標本の割合の半分を加える）を計算した（python と numpy による。乱数の種は 20261231）。比較のため、$p_{\delta}$ から直接とった $n$ 個の標本の同じ量も計算した。結果は次のとおりである。
+
+| 方法 | 刻み $K$ | 平均 | 分散 | $P(Y<0)$ | 全変動距離 |
+|---|---|---|---|---|---|
+| 真の分布 | — | 0.4500 | 2.8723 | 0.3044 | 0 |
+| 真の分布からの標本 | — | 0.4457 | 2.8689 | 0.3049 | 0.0059 |
+| 逆向き SDE | 10 | 0.4323 | 3.1366 | 0.3212 | 0.0974 |
+| 逆向き SDE | 30 | 0.4461 | 2.9448 | 0.3089 | 0.0279 |
+| 逆向き SDE | 100 | 0.4490 | 2.8909 | 0.3056 | 0.0095 |
+| 逆向き SDE | 1000 | 0.4511 | 2.8742 | 0.3043 | 0.0050 |
+| 確率流 ODE | 10 | 0.4511 | 2.8714 | 0.3091 | 0.0433 |
+| 確率流 ODE | 30 | 0.4416 | 2.8900 | 0.3086 | 0.0151 |
+| 確率流 ODE | 100 | 0.4443 | 2.8838 | 0.3065 | 0.0079 |
+| 確率流 ODE | 1000 | 0.4443 | 2.8794 | 0.3062 | 0.0068 |
+
+$K=1000$ では、どちらの方法でも全変動距離は真の分布からの標本の値（標本の揺らぎの大きさ）と同じ程度で、モーメントも標本の揺らぎの範囲で一致している。これは \ref{stat:dm-reverse-marginals} と \ref{stat:dm-probability-flow} の結論と整合する。刻みが少ないと、この実験では確率流 ODE の方が誤差が小さかった（$K=10$ で $0.043$ 対 $0.097$）。逆向き SDE の $K=10$ では分散が大きくなっており、雑音を加える項の離散化誤差が目立つ。
+:::
+
+::: example スコア関数に誤差がある場合 {#stat:dm-numerics-biased-score keywords="numerical results with a biased score s + c: total variation grows roughly linearly in c; for the reverse SDE it stays below the bound sqrt(KL/2) with KL <= (c^2/2) int beta from the Girsanov/Fokker-Planck estimate, while the probability flow ODE has larger errors (c = 0.1: TV 0.088 for the SDE, 0.190 for the ODE, bound 0.159)"}
+同じ設定で、スコア関数を $\nabla\log p_{t}+c$（$c$ は定数）に替えて $K=1000$ で生成した（$n=10^{5}$、乱数の種は 7）。誤差のある逆向き SDE については、後のページの評価（\see[スコア関数の誤差と相対エントロピー]{stat:dm-kl-error-bound}）から $D(p_{\delta}\Vert r)\le D(p_{T}\Vert\varphi_{1})+\frac{c^{2}}2\int_{\delta}^{T}\beta$ が従い、ピンスカーの不等式で全変動距離の上界 $\sqrt{D/2}$ を得る（$D(p_{T}\Vert\varphi_{1})$ は $10^{-4}$ 程度なので無視した。また離散化の誤差は含まない）。
+
+| $c$ | 逆向き SDE の全変動距離 | 確率流 ODE の全変動距離 | 上界 $\sqrt{c^{2}\int\beta/4}$ |
+|---|---|---|---|
+| 0.05 | 0.0437 | 0.0965 | 0.0793 |
+| 0.10 | 0.0878 | 0.1896 | 0.1585 |
+| 0.20 | 0.1718 | 0.3808 | 0.3170 |
+
+逆向き SDE の誤差は上界の半分ほどで、$c$ にほぼ比例して増えた。確率流 ODE の誤差はその約 2 倍で、上界を超えている。上界は逆向き SDE についての評価であって、確率流 ODE には当てはまらない。雑音を加えない決定論的な流れでは、スコア関数の誤差によるずれが拡散によって均されないためと考えられる（この実験からの推測）。
+:::
+
+計算に使った主要な部分は次のとおりである（$\beta$, $\alpha_{t}$ は上の設定、`w`, `m`, `tau` は混合の重み・平均・標準偏差の配列）。
+
+```python
+def score(t, x):                      # ガウス混合のスコア関数
+    a = alpha(t); v = a**2 * tau**2 + 1 - a**2
+    lw = np.log(w) - 0.5*np.log(2*np.pi*v) - (x[:, None] - a*m)**2 / (2*v)
+    pi = np.exp(lw - lw.max(1, keepdims=True)); pi /= pi.sum(1, keepdims=True)
+    return (pi * (-(x[:, None] - a*m) / v)).sum(1)
+
+def sample(K, mode, n, rng):
+    h = (T - delta) / K; y = rng.standard_normal(n)
+    for i in range(K):
+        t = T - i*h; b = beta(t); sc = score(t, y)
+        if mode == 'sde':
+            y = y + h*(0.5*b*y + b*sc) + np.sqrt(h*b)*rng.standard_normal(n)
+        else:
+            y = y + h*(0.5*b*y + 0.5*b*sc)
+    return y
+```
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 実験では、理論の仮定のうち出発点の分布 $p_{T}$ を標準正規分布で代用した。その影響は \ref{stat:dm-vp-convergence.2} から $10^{-4}$ 程度の相対エントロピーにとどまり、表の誤差の大きさに比べて無視できる。スコア関数は明示式で計算したので、学習の誤差はない。実際の拡散モデルでは、スコア関数をニューラルネットワークで近似したことによる誤差、時間の離散化の誤差、出発点の誤差の三つが重なる。
+
+**変形と一般化.** 刻みを等間隔にせず、$\beta(t)$ が大きい $t$ の近く（逆向きの終わり）を細かく刻むと、同じ $K$ で誤差を減らせることが多い。ホインの方法などの高次の常微分方程式の解法を確率流 ODE に使うと、刻みの数をさらに減らせる。逆向き SDE の予測子に、ランジュバン法による修正子（同じ時刻の分布を保つ MCMC の一歩）を組み合わせる方法もある。
+
+**高い視点から.** この実験は、数式で示した「周辺分布が一致する」という主張を、具体的な数字で確かめたものである。確率的な方法と決定論的な方法は、正確なスコア関数のもとでは同じ答えを出すが、近似のもとでは性格が違う。確率的な方法は、雑音が過去の誤差を少しずつ忘れさせるので誤差に強く、決定論的な方法は滑らかで少ない刻みでも正確だが、誤差をそのまま運んでしまう。地図の誤りに対して、ときどき周りを見回しながら歩く人と、方位磁針だけを頼りにまっすぐ進む人の違いに似ている。
+:::
+
+## 問題 {#stat:sec-dmnu-problems}
+
+::: problem {#stat:prob-dmnu-responsibility}
+\ref{stat:dm-mixture-score} で $J=2$、$d=1$、$\tau_{1}=\tau_{2}=\tau$ とすると、$\pi_{1}(t,x)$ は $x$ の 1 次関数のロジスティック関数 $1/(1+e^{-(ax+c)})$ の形になることを示し、$a$ を求めよ。
+:::
+
+::: solution
+$v\defeq\alpha_{t}^{2}\tau^{2}+\sigma_{t}^{2}$ は両成分で共通なので、$\frac{\pi_{1}}{\pi_{2}}=\frac{w_{1}}{w_{2}}\exp\Bigl(-\frac{(x-\alpha_{t}m_{1})^{2}-(x-\alpha_{t}m_{2})^{2}}{2v}\Bigr)=\frac{w_{1}}{w_{2}}\exp\Bigl(\frac{\alpha_{t}(m_{1}-m_{2})x}{v}-\frac{\alpha_{t}^{2}(m_{1}^{2}-m_{2}^{2})}{2v}\Bigr)$ である。$\pi_{1}+\pi_{2}=1$ から $\pi_{1}=1/(1+\pi_{2}/\pi_{1})$ で、$a=\alpha_{t}(m_{1}-m_{2})/v$、$c=\log\frac{w_{1}}{w_{2}}-\frac{\alpha_{t}^{2}(m_{1}^{2}-m_{2}^{2})}{2v}$ である。
+:::
+
+::: problem {#stat:prob-dmnu-euler-gaussian}
+$d=1$、分散保存型で $\mu=N(0,1)$ とする。オイラー法（\ref{stat:dm-euler-schemes.2}）の各歩は $Y_{n+1}=Y_{n}$ であることを示せ。オイラー–丸山法（\ref{stat:dm-euler-schemes.1}）で $\beta$ が定数 $\beta_{0}$ のとき、$Y_{n}$ の分散 $w_{n}$ が $w_{n+1}=(1-\frac12\beta_{0}h)^{2}w_{n}+\beta_{0}h$ をみたすことを示し、その不動点が $1$ からずれていることを確かめよ。
+:::
+
+::: solution
+$\mu=N(0,1)$ なら $p_{t}=\varphi_{1}$（\ref{stat:dm-gaussian-data-marginal}）で $\nabla\log p_{t}(x)=-x$、$-v(t,x)=\beta(\frac x2-\frac x2)=0$ なので $Y_{n+1}=Y_{n}$ である。オイラー–丸山法では $\bar b(s,x)=\beta_{0}(\frac x2-x)=-\frac{\beta_{0}}2x$ なので $Y_{n+1}=(1-\frac12\beta_{0}h)Y_{n}+\sqrt{\beta_{0}h}\,\xi_{n}$ で、$\xi_{n}$ と $Y_{n}$ の独立性から $w_{n+1}=(1-\frac12\beta_{0}h)^{2}w_{n}+\beta_{0}h$ である。不動点 $w^{*}$ は $w^{*}(1-(1-\frac12\beta_{0}h)^{2})=\beta_{0}h$、すなわち $w^{*}(\beta_{0}h-\frac14\beta_{0}^{2}h^{2})=\beta_{0}h$ から $w^{*}=\frac{1}{1-\beta_{0}h/4}>1$ である。真の値 $1$ との差は $O(h)$ で、離散化の誤差を表す。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

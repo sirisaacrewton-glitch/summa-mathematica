@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>深さの効果と線形領域 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/13-neural-network-theory/03-depth-separation.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 深さの効果と線形領域 {#stat:page-depth-separation keywords="deep ReLU networks: architecture, activation patterns, ReLU networks are continuous piecewise affine functions, sign patterns of K affine functions on a convex set in R^D are at most sum_{i<=D} binom(K,i) (hyperplane arrangements), upper bound prod_l Phi_d(m_l) on the number of linear regions, Montufar-Pascanu-Cho-Bengio 2014, tent map and sawtooth functions, Telgarsky depth separation (2016): the k-fold composition of the tent map is computed with depth k and width 2, while networks with fewer than 2^(k-2) pieces have L1 error at least 1/8"}
+
+前の二つのページでは隠れ層が一つのネットワークを扱った。実際に使われるネットワークは層を何段も重ねる（**深い**）。このページでは、ReLU を活性化関数とする深いネットワークが**区分的にアフィンな連続関数**を表すことを確かめ、アフィンになる領域（**線形領域**）の数の上界を、超平面の配置の符号パターンの数え上げで証明する。上界は、浅いネットワークではユニットの数の多項式、深いネットワークでは深さについて指数的である。この差が実際に効くことを、M. Telgarsky (2016) の深さ分離の定理で示す：テント写像を $k$ 回合成した鋸歯関数は、深さ $k$・幅 $2$ のネットワークで正確に表せるが、区分の数が $2^{k-2}$ 以下の関数（たとえば $2^{k-2}-1$ 個以下のユニットの浅いネットワーク）は、それを $L^{1}$ の意味で誤差 $1/8$ 未満には近似できない。
+
+## 記法と定義の確認 {#stat:sec-ds-notation}
+
+::: notation
+- ReLU と隠れ層が一つのネットワークは \ref{stat:shallow-network} のとおり。ベクトルへの $\operatorname{ReLU}$ は成分ごとに施す。
+- $\Phi_{D}(K)\defeq\sum_{i=0}^{D}\binom Ki$（$\binom Ki=0$（$i>K$））は \ref{stat:sauer-shelah} と同じ記号で、$K\ge D\ge1$ なら $\Phi_{D}(K)\le(eK/D)^{D}$ である（\ref{stat:sauer-polynomial.1}）。
+- 関数 $g\colon[0,1]\to\mathbb{R}$ について、$[0,1]$ を有限個の区間に分けて各区間で $g$ がアフィン（一次関数）になるとき、その区間の個数の最小値を $g$ の**区分の数**という。
+- 体系は $\ZFC$。**選択公理**：このページでは使わない。
+:::
+
+## ReLU ネットワークは区分的にアフィンである {#stat:sec-ds-piecewise}
+
+::: definition 深い ReLU ネットワーク {#stat:deep-relu-network keywords="deep ReLU network with architecture (d; m_1, ..., m_L): z^(l) = W_l a^(l-1) + b_l, a^(l) = ReLU(z^(l)), f(x) = <v, a^(L)> + c; depth L, widths m_l, number of units U = sum m_l, number of parameters W; activation pattern (1{z_u^(l)(x) > 0})" index="深い ReLU ネットワーク|ふかいれるねっとわーく, 深さ|ふかさ, 幅|はば, 活性化パターン|かっせいかぱたーん"}
+$d,L\ge1$、$m_{1},\dots,m_{L}\ge1$ とし、$m_{0}\defeq d$ とおく。パラメータ $W_{\ell}\in\mathbb{R}^{m_{\ell}\times m_{\ell-1}}$、$b_{\ell}\in\mathbb{R}^{m_{\ell}}$（$1\le\ell\le L$）、$v\in\mathbb{R}^{m_{L}}$、$c\in\mathbb{R}$ について、$x\in\mathbb{R}^{d}$ から
+$$
+a^{(0)}(x)\defeq x,\quad z^{(\ell)}(x)\defeq W_{\ell}a^{(\ell-1)}(x)+b_{\ell},\quad a^{(\ell)}(x)\defeq\operatorname{ReLU}(z^{(\ell)}(x))
+$$
+と定め、$f(x)\defeq\langle v,a^{(L)}(x)\rangle+c$ とおく。$f$ を構成 $(d;m_{1},\dots,m_{L})$ の **ReLU ネットワーク**という。$L$ を**深さ**、$m_{\ell}$ を第 $\ell$ 層の**幅**、$U\defeq\sum_{\ell}m_{\ell}$ をユニットの数、$W\defeq\sum_{\ell=1}^{L}(m_{\ell}m_{\ell-1}+m_{\ell})+m_{L}+1$ をパラメータの数という。$x$ の**活性化パターン**とは、$0/1$ の組 $(\mathbf{1}\{z_{u}^{(\ell)}(x)>0\})_{\ell\le L,\,u\le m_{\ell}}$ のことである。
+:::
+
+::: intuition
+各層で、前の層の出力にアフィン写像を施し、負の成分を $0$ に切り捨てる。深さ $1$ なら前のページまでのネットワークである。どのユニットが「点灯」しているか（正か）の組が活性化パターンで、パターンが同じ入力の集まりの上では、切り捨ては決まった座標を $0$ にするだけの線形写像になる。
+:::
+
+::: lemma アフィン関数の符号パターンの数 {#stat:affine-sign-patterns keywords="for a convex set C in R^D and affine functions g_1..g_K, the number of sign patterns (1{g_i(x) > 0})_i, x in C, is at most Phi_D(K) = sum_{i<=D} binom(K,i); proof by induction using the hyperplane {g_K = 0} (Schlafli, Zaslavsky type bound)" index="アフィン関数の符号パターンの数|あふぃんかんすうのふごうぱたーんのかず, 超平面配置|ちょうへいめんはいち" refname="アフィン関数の符号パターンの数"}
+$C\subseteq\mathbb{R}^{D}$ を凸集合、$g_{1},\dots,g_{K}\colon\mathbb{R}^{D}\to\mathbb{R}$ をアフィン関数とする。符号パターンの集合
+$$
+P(C;g_{1},\dots,g_{K})\defeq\bigl\{(\mathbf{1}\{g_{1}(x)>0\},\dots,\mathbf{1}\{g_{K}(x)>0\}):x\in C\bigr\}\subseteq\{0,1\}^{K}
+$$
+の元の個数は $\Phi_{D}(K)$ 以下である。とくに、$\mathbb{R}^{D}$ の任意の部分集合の上の符号パターンの個数も $\Phi_{D}(K)$ 以下で、$\Phi_{D}(K)\le(K+1)^{D}$ である。
+:::
+
+::: intuition
+$K$ 枚の超平面で $D$ 次元の空間（の凸な部分）を切ると、できる部分の数は $K$ の $D$ 次の多項式程度で、$2^{K}$ よりずっと少ない。新しい超平面を一枚加えると、増える部分の数は、その超平面（$D-1$ 次元）の上での部分の数以下だからである。
+:::
+
+::: proof
+$K+D$ についての帰納法で示す。$K=0$ ならパターンは空の組だけで、$1=\Phi_{D}(0)$ である。$D=0$ なら $\mathbb{R}^{0}$ は一点なので $C$ は一点以下で、パターンは $1=\Phi_{0}(K)$ 個以下である。$K,D\ge1$ とし、$K-1$ 個の関数のパターン $\tau$ について $C_{\tau}\defeq\{x\in C:(\mathbf{1}\{g_{i}(x)>0\})_{i<K}=\tau\}$ とおく。
+
+**Step 1（二つに分かれるパターン）.** $K$ 個の関数のパターンを最初の $K-1$ 成分に制限する写像を考えると、各 $\tau$ の逆像は $2$ 個以下である。【主張：逆像が $2$ 個の $\tau$ は $P(C\cap A;g_{1},\dots,g_{K-1})$ に属する。ここで $A\defeq\{g_{K}=0\}$】逆像が $2$ 個なら、$x,y\in C_{\tau}$ で $g_{K}(x)>0\ge g_{K}(y)$ となるものがある。$C_{\tau}$ は $C$ と半空間 $\{g_{i}>0\}$ または $\{g_{i}\le0\}$ の共通部分なので凸で、線分 $[x,y]$ を含む。$s\mapsto g_{K}((1-s)x+sy)$ は連続で、中間値の定理から $g_{K}(z)=0$ となる $z\in[x,y]\subseteq C_{\tau}$ がある。このとき $z\in C\cap A$ で、$z$ のパターンは $\tau$ である。
+
+**Step 2（超平面の上での数え上げ）.** 【主張：逆像が $2$ 個の $\tau$ は $\Phi_{D-1}(K-1)$ 個以下】$g_{K}$ が定数なら逆像が $2$ 個の $\tau$ はない。そうでなければ $A$ は $D-1$ 次元のアフィン部分空間で、アフィンな全単射 $\psi\colon\mathbb{R}^{D-1}\to A$ がとれる。$\psi^{-1}(C\cap A)$ は凸で、$g_{i}\circ\psi$ はアフィンなので、帰納法の仮定から $\abs{P(C\cap A;g_{1},\dots,g_{K-1})}\le\Phi_{D-1}(K-1)$ である。Step 1 と合わせればよい。
+
+**Step 3（パスカルの公式）.** Step 1, 2 と帰納法の仮定から
+$$
+\abs{P(C;g_{1},\dots,g_{K})}\le\Phi_{D}(K-1)+\Phi_{D-1}(K-1)=\sum_{i=0}^{D}\Bigl[\binom{K-1}{i}+\binom{K-1}{i-1}\Bigr]=\Phi_{D}(K)
+$$
+である（$\binom{K-1}{-1}=0$）。
+
+部分集合 $S\subseteq\mathbb{R}^{D}$ の上のパターンは $C=\mathbb{R}^{D}$ の上のパターンの一部である。最後に、$i\le D$ なら $\binom Ki\le K^{i}/i!\le\binom DiK^{i}$ なので、$\Phi_{D}(K)\le\sum_{i\le D}\binom DiK^{i}=(K+1)^{D}$ である。
+
+::: hypcheck
+- **凸性**：Step 1 で $C_{\tau}$ が線分を含むことに使った。凸でない集合（たとえば二点）では、$g_{K}$ の零点を通らずに符号が変わりうる。それでも部分集合への制限で数は増えないので、結論は任意の部分集合で成り立つ。
+- **アフィン性**：Step 1 で連続性と、Step 2 で $\{g_{K}=0\}$ が $D-1$ 次元になることに使った。
+:::
+:::
+
+::: theorem ReLU ネットワークの線形領域の数 {#stat:linear-regions-bound keywords="a ReLU network of architecture (d; m_1..m_L) is a continuous piecewise affine function: R^d is the disjoint union of at most prod_l Phi_d(m_l) convex sets (activation regions), on each of which f is affine; for one hidden layer at most Phi_d(m) = O(m^d) regions, in one dimension at most prod (m_l + 1) pieces" index="線形領域の数|せんけいりょういきのかず, 区分的線形関数|くぶんてきせんけいかんすう" refname="ReLU ネットワークの線形領域の数"}
+構成 $(d;m_{1},\dots,m_{L})$ の ReLU ネットワーク $f$ について、活性化パターンが一定の集合（**活性化領域**）はそれぞれ凸で、空でないものは
+$$
+\prod_{\ell=1}^{L}\Phi_{d}(m_{\ell})
+$$
+個以下であり、各活性化領域の上で $f$ はアフィンである。とくに $f$ は連続で区分的にアフィンであり、$d=1$ なら $f$ の $[0,1]$ での区分の数は $\prod_{\ell}(m_{\ell}+1)$ 以下である。
+:::
+
+::: intuition
+ReLU ネットワークは折れ面（多面体に分けて、それぞれの上で一次関数）を表す。面の数は、各層の幅 $m$ について $m^{d}$ 程度の因子の積以下である。浅いネットワークではユニットの数の多項式でしか増えないが、層を重ねると因子が掛け算で効くので、深さについて指数的に増えうる。
+:::
+
+::: proof
+**Step 1（層ごとの帰納法）.** $\ell\le L$ と、第 $1$ 層から第 $\ell$ 層までのパターン $\tau=(\tau_{1},\dots,\tau_{\ell})$ について、$R_{\tau}\defeq\{x:\text{第 }\ell'\text{ 層のパターンが }\tau_{\ell'}\ (\ell'\le\ell)\}$ とおく。【主張：$R_{\tau}$ は凸で、$R_{\tau}$ の上で $a^{(\ell)}$ はアフィン写像 $\mathbb{R}^{d}\to\mathbb{R}^{m_{\ell}}$ の制限に等しく、空でない $R_{\tau}$ は $\prod_{\ell'\le\ell}\Phi_{d}(m_{\ell'})$ 個以下】$\ell=0$（パターンなし）では $R=\mathbb{R}^{d}$、$a^{(0)}(x)=x$ である。$\ell-1$ まで成り立つとし、$R_{\tau}$ を第 $\ell-1$ 層までの空でない領域、その上で $a^{(\ell-1)}(x)=Ax+\beta$ とする。$G(x)\defeq W_{\ell}(Ax+\beta)+b_{\ell}$ は $\mathbb{R}^{d}$ 上のアフィン写像で、$R_{\tau}$ の上で $z^{(\ell)}=G$ である。よって $R_{\tau}$ の中の第 $\ell$ 層のパターンは、凸集合 $R_{\tau}$ の上の $m_{\ell}$ 個のアフィン関数 $G_{1},\dots,G_{m_{\ell}}$ の符号パターンで、\ref{stat:affine-sign-patterns} から $\Phi_{d}(m_{\ell})$ 個以下である。パターン $\tau_{\ell}$ の領域 $R_{\tau}\cap\bigcap_{u}\{G_{u}>0\text{ または }G_{u}\le0\}$ は凸で、その上で $a^{(\ell)}(x)=\Delta_{\tau_{\ell}}G(x)$（$\Delta_{\tau_{\ell}}$ は対角に $\tau_{\ell}$ を並べた行列）はアフィンである。個数は掛け算で評価される。
+
+**Step 2（結論）.** $\ell=L$ の Step 1 から、活性化領域は凸で $\prod_{\ell}\Phi_{d}(m_{\ell})$ 個以下で、その上で $f=\langle v,a^{(L)}\rangle+c$ はアフィンである。$f$ は連続写像の合成なので連続である。$d=1$ では、活性化領域は $\mathbb{R}$ の凸集合すなわち区間で、それと $[0,1]$ の共通部分は $[0,1]$ を $\prod_{\ell}\Phi_{1}(m_{\ell})=\prod_{\ell}(m_{\ell}+1)$ 個以下の区間に分け、各区間で $f$ はアフィンである。
+
+::: hypcheck
+- **ReLU が区分的に線形であること**：Step 1 で、パターンを固定すると活性化が線形写像 $\Delta_{\tau_{\ell}}$ になることに使った。シグモイド型の活性化関数では線形領域という概念はない。
+- **符号パターンの評価**：Step 1 で各層の因子 $\Phi_{d}(m_{\ell})$ を得るのに使った。入力の次元 $d$ が小さいほど評価はよい。
+:::
+:::
+
+::: example 浅いネットワークと深いネットワーク
+1. 隠れ層が一つで幅 $m\ge d$ なら、線形領域は $\Phi_{d}(m)\le(em/d)^{d}$ 個以下で、ユニットの数の $d$ 次の多項式である。
+2. $d=1$、深さ $L$、幅 $m$ なら区分の数は $(m+1)^{L}$ 以下で、ユニットの数 $U=Lm$ が同じでも、深さを増やすと上界は指数的に大きくなる。次節の鋸歯関数は、ユニットの数 $2k$ で区分の数 $2^{k}$ を実現する。
+:::
+
+## テント写像と深さ分離 {#stat:sec-ds-telgarsky}
+
+::: definition テント写像と鋸歯関数 {#stat:tent-map keywords="tent map Delta(x) = 2x on [0,1/2], 2 - 2x on [1/2,1], Delta(x) = 2 ReLU(x) - 4 ReLU(x - 1/2) on [0,1]; sawtooth function Delta^k (k-fold composition)" index="テント写像|てんとしゃぞう, 鋸歯関数|のこぎりばかんすう"}
+$[0,1]$ 上の関数 $\Delta(x)\defeq2x$（$x\le\frac12$）、$\Delta(x)\defeq2-2x$（$x\ge\frac12$）を**テント写像**といい、その $k$ 回の合成 $\Delta^{k}\defeq\Delta\circ\cdots\circ\Delta$ を**鋸歯関数**という。$\Delta$ は $[0,1]$ を $[0,1]$ に写すので、合成は定まる。
+:::
+
+::: intuition
+テント写像は区間を二倍に引き伸ばして折り返す。$k$ 回繰り返すと、$[0,1]$ の上を $0$ と $1$ の間で $2^{k-1}$ 回往復する鋸の歯の形になる。
+:::
+
+::: lemma 鋸歯関数の形 {#stat:sawtooth-shape keywords="Delta^k is affine on each I_j = [j 2^-k, (j+1) 2^-k], with Delta^k(j 2^-k) = 0 for even j and 1 for odd j; Delta^k is computed on [0,1] by a ReLU network of depth k and width 2" index="鋸歯関数の形|のこぎりばかんすうのかたち"}
+$k\ge1$、$h\defeq2^{-k}$、$I_{j}\defeq[jh,(j+1)h]$（$0\le j<2^{k}$）とする。
+1. $\Delta^{k}$ は各 $I_{j}$ の上でアフィンで、$\Delta^{k}(jh)$ は $j$ が偶数なら $0$、奇数なら $1$ である（$0\le j\le2^{k}$）。
+2. 構成 $(1;2,\dots,2)$（深さ $k$）の ReLU ネットワークで、$[0,1]$ 上で $\Delta^{k}$ に等しいものがある。
+:::
+
+::: proof
+1. $k$ についての帰納法で示す。$k=1$ は定義そのものである。$k$ で成り立つとし、$h'\defeq2^{-k-1}$、$0\le j\le2^{k+1}$ とする。$\Delta^{k+1}=\Delta^{k}\circ\Delta$ である。$j\le2^{k}$ なら $\Delta(jh')=jh$ で、値は $j$ の偶奇で決まる。$j\ge2^{k}$ なら $\Delta(jh')=2-jh=(2^{k+1}-j)h$ で、$2^{k+1}-j$ と $j$ の偶奇は等しい。また $\Delta$ は $[jh',(j+1)h']$（$j<2^{k}$）を $I_{j}$ にアフィンに、$[jh',(j+1)h']$（$j\ge2^{k}$）を $I_{2^{k+1}-1-j}$ にアフィンに写すので、帰納法の仮定から $\Delta^{k+1}$ はその上でアフィンである。
+2. $x\in[0,1]$ について $\Delta(x)=2\operatorname{ReLU}(x)-4\operatorname{ReLU}(x-\frac12)$ である（$x\le\frac12$ では $2x$、$x\ge\frac12$ では $2x-4x+2$）。第 $1$ 層を $z^{(1)}=(x,x-\frac12)$、第 $\ell\ge2$ 層を $z^{(\ell)}=(2a_{1}^{(\ell-1)}-4a_{2}^{(\ell-1)},\ 2a_{1}^{(\ell-1)}-4a_{2}^{(\ell-1)}-\frac12)$、出力を $2a_{1}^{(k)}-4a_{2}^{(k)}$ とする。$\Delta$ は $[0,1]$ を $[0,1]$ に写すので、帰納法で $z^{(\ell)}=(\Delta^{\ell-1}(x),\Delta^{\ell-1}(x)-\frac12)$ となり、出力は $\Delta^{k}(x)$ である。
+:::
+
+::: lemma テントとアフィン関数の距離 {#stat:tent-affine-distance keywords="if u is affine on [alpha, alpha+h] and on [alpha+h, alpha+2h] with u(alpha) = u(alpha+2h) = 0, u(alpha+h) = 1 (or the reverse 1, 0, 1), then for every affine g, int |u - g| >= h/2 over [alpha, alpha+2h]" index="テントとアフィン関数の距離|てんととあふぃんかんすうのきょり"}
+$h>0$ とし、$u$ は $[\alpha,\alpha+h]$ と $[\alpha+h,\alpha+2h]$ のそれぞれでアフィンで、$(u(\alpha),u(\alpha+h),u(\alpha+2h))$ が $(0,1,0)$ または $(1,0,1)$ であるとする。任意のアフィン関数 $g$ について $\int_{\alpha}^{\alpha+2h}\abs{u-g}\ge h/2$ である。
+:::
+
+::: proof
+$e\defeq u-g$ は二つの半分のそれぞれでアフィンである。【主張：長さ $h$ の区間でアフィンで、端点の値が $p,q$ の関数 $e$ について $\int\abs e\ge h(\abs p+\abs q)/4$】$p,q$ が同符号（一方が $0$ を含む）なら $\int\abs e=h(\abs p+\abs q)/2$ である。異符号なら、$e$ は区間の中の一点で $0$ になり、$\int\abs e=h(p^{2}+q^{2})/(2(\abs p+\abs q))$（二つの三角形の面積）で、$p^{2}+q^{2}\ge(\abs p+\abs q)^{2}/2$ から $h(\abs p+\abs q)/4$ 以上である。二つの半分に使うと
+$$
+\int_{\alpha}^{\alpha+2h}\abs e\ge\frac h4\bigl(\abs{e(\alpha)}+2\abs{e(\alpha+h)}+\abs{e(\alpha+2h)}\bigr)\ge\frac h4\abs{2e(\alpha+h)-e(\alpha)-e(\alpha+2h)}
+$$
+である。$g$ はアフィンなので $2g(\alpha+h)-g(\alpha)-g(\alpha+2h)=0$ で、右辺の絶対値の中は $2u(\alpha+h)-u(\alpha)-u(\alpha+2h)=\pm2$ に等しい。よって右辺は $h/2$ である。
+:::
+
+::: theorem テルガルスキーの深さ分離 {#stat:telgarsky-depth-separation keywords="Telgarsky's depth separation (simplified): Delta^k is computed by a ReLU network of depth k and width 2, but every g on [0,1] with at most p pieces satisfies int_0^1 |Delta^k - g| >= 1/4 - (p-1) 2^(-k-1); hence every ReLU network with prod (m_l + 1) <= 2^(k-2), e.g. a one-hidden-layer network with fewer than 2^(k-2) units, has L1 error at least 1/8" index="テルガルスキーの深さ分離|てるがるすきーのふかさぶんり, 深さ分離|ふかさぶんり" refname="テルガルスキーの深さ分離"}
+$k\ge2$ とする。
+1. 区分の数が $p$ 以下の関数 $g\colon[0,1]\to\mathbb{R}$ について
+$$
+\int_{0}^{1}\abs{\Delta^{k}(x)-g(x)}\,dx\ge\frac14-\frac{p-1}{2^{k+1}}
+$$
+が成り立つ。とくに $p\le2^{k-2}$ なら左辺は $1/8$ 以上である。
+2. 構成 $(1;m_{1},\dots,m_{L})$ の ReLU ネットワーク $f$ が $\prod_{\ell}(m_{\ell}+1)\le2^{k-2}$ をみたすなら、$\int_{0}^{1}\abs{\Delta^{k}-f}\ge1/8$ である。とくに隠れ層が一つなら、$m_{1}<2^{k-2}$ で誤差は $1/8$ 以上である。
+3. 一方 $\Delta^{k}$ は、深さ $k$、幅 $2$（ユニット $2k$ 個）の ReLU ネットワークで $[0,1]$ 上正確に表せる。
+:::
+
+::: intuition
+鋸の歯は $2^{k-1}$ 本あり、一本の歯（山）を一つの一次関数で近似すると、どうしても面積 $h/2$ 程度の誤差が出る。折れ目の少ない関数は、ほとんどの歯の上で一次関数なので、誤差が積み上がる。浅いネットワークは折れ目を増やすのにユニットの数に比例するコストがかかるが、深いネットワークは合成によって折れ目を倍々に増やせる。
+:::
+
+::: proof
+**Step 1（歯の対）.** $h\defeq2^{-k}$、$J_{i}\defeq[2ih,(2i+2)h]$（$0\le i<2^{k-1}$）とおく。【主張：各 $J_{i}$ の上で $\Delta^{k}$ は \ref{stat:tent-affine-distance} の $u$ の条件をみたす】\ref{stat:sawtooth-shape.1} から、$\Delta^{k}$ は $[2ih,(2i+1)h]$ と $[(2i+1)h,(2i+2)h]$ の上でアフィンで、値は $(0,1,0)$ である。
+
+**Step 2（折れ目のない対の数）.** $g$ の区分を与える分割を一つとり、その内部の分点（$p-1$ 個以下）を考える。【主張：内部に分点を含まない $J_{i}$ は $2^{k-1}-(p-1)$ 個以上あり、その上で $g$ はアフィン】$J_{i}$ の内部は互いに交わらないので、一つの分点は高々一つの $J_{i}$ の内部にある。内部に分点を含まない $J_{i}$ は分割の一つの区間に含まれ、そこで $g$ はアフィンである。
+
+**Step 3（1 の証明）.** Step 2 の各 $J_{i}$ の上で、\ref{stat:tent-affine-distance} から $\int_{J_{i}}\abs{\Delta^{k}-g}\ge h/2$ である。$J_{i}$ は内部が交わらないので
+$$
+\int_{0}^{1}\abs{\Delta^{k}-g}\ge\bigl(2^{k-1}-(p-1)\bigr)\frac{2^{-k}}2=\frac14-\frac{p-1}{2^{k+1}}
+$$
+となる。$p\le2^{k-2}$ なら右辺は $\frac14-\frac{2^{k-2}}{2^{k+1}}=\frac18$ 以上である。
+
+**Step 4（2 と 3）.** \ref{stat:linear-regions-bound} から $f$ の $[0,1]$ での区分の数は $\prod_{\ell}(m_{\ell}+1)\le2^{k-2}$ 以下なので、1 から 2 が従う。3 は \ref{stat:sawtooth-shape.2} である。
+
+::: hypcheck
+- **$\Delta^{k}$ の歯が $0$ と $1$ の間を往復すること**：Step 1 で \ref{stat:tent-affine-distance} の条件として使った。振幅 $A$ の鋸歯なら評価は $A$ 倍になる。
+- **区分の数の評価**：Step 4 で、ネットワークの区分の数が深さについて掛け算でしか増えないことに使った。
+- **$L^{1}$ 誤差**：Step 3 で面積を足し合わせるのに使った。一様誤差（$\sup$）ではさらに単純で、一つの歯の上でアフィン関数との差は $1/2$ 以上ある。
+:::
+:::
+
+::: example 数値例
+$k=10$ とすると、$\Delta^{10}$ は深さ $10$、幅 $2$ の $20$ 個のユニットで表せるが、隠れ層が一つのネットワークで $L^{1}$ 誤差を $1/8$ 未満にするには $2^{8}=256$ 個以上のユニットが要る。Python（numpy）で $\Delta^{k}$ を $2^{14}+1$ 点で評価して傾きの変化を数えると、$k=1,2,3,5$ で区分の数は $2,4,8,32$ になり、最大値 $1$、最小値 $0$ をとることを確かめた。また、\ref{stat:tent-affine-distance} の下界 $h/2$（$h=1$ で $\frac12$）は、$[-1,1]$ 上のテント $1-\abs t$ とアフィン関数の $L^{1}$ 距離の最小値を数値最適化で求めた値 $0.5$ と一致し、改善できない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{stat:linear-regions-bound} は、活性化関数が区分的に線形であることだけを使い、ReLU 以外の区分的線形関数（たとえば $\max(t,\alpha t)$）でも、因子を一つのユニットの折れ目の数に応じて変えれば成り立つ。\ref{stat:telgarsky-depth-separation} の 1 は、ネットワークに限らず区分の数が少ないどんな関数にも成り立つ。
+
+**変形と一般化.** G. Montúfar, R. Pascanu, K. Cho and Y. Bengio, "On the number of linear regions of deep neural networks", *Advances in Neural Information Processing Systems* 27 (NIPS 2014), 2924–2932 は、深さについて指数的に多い線形領域をもつ ReLU ネットワークを構成し、浅いネットワークの多項式の上界と対比した（書誌と要旨を確認した。2026-12-31）。M. Telgarsky, "Benefits of depth in neural networks", *Proceedings of the 29th Conference on Learning Theory* (COLT 2016), PMLR 49, 1517–1539 では、およそ $k^{3}$ 層で各層のユニットが定数個のネットワークが表す関数は、$O(k)$ 層のネットワークでは $2^{k}$ 程度のユニットがなければ近似できない、という形の深さ分離が、ReLU に限らない半代数的な活性化関数について示されている（書誌と要旨を確認した）。ここでの 2 はその最も単純な場合である。
+
+**高い視点から.** 浅いネットワークは「足し算」で折れ目を増やし、深いネットワークは「合成」で折れ目を増やす。紙を半分に折ることを $k$ 回繰り返すと折り目は $2^{k}-1$ 本になるが、一回ずつ鋏で切れ込みを入れるなら $2^{k}-1$ 回の作業が要る。深さの効果とは、この「折り紙」の効率である。ただし、表せる関数が多いことは学習しやすさや汎化を保証しない（\see{stat:page-relu-vc-dimension}）。
+:::
+
+## 問題 {#stat:sec-ds-problems}
+
+::: problem {#stat:prob-ds-two-regions}
+$d=2$、隠れ層が一つで幅 $m=3$ のネットワークの線形領域の数の上界 $\Phi_{2}(3)$ を計算し、三本の直線が一般の位置にあるとき平面が実際にその数の部分に分かれることを確かめよ。
+:::
+
+::: solution
+$\Phi_{2}(3)=\binom30+\binom31+\binom32=1+3+3=7$ である。一般の位置（どの二本も平行でなく、三本が一点で交わらない）の三本の直線は、平面を $7$ 個の部分に分ける：一本目で $2$ 個、二本目は一本目と一点で交わり $2$ 個増えて $4$ 個、三本目は前の二本と二点で交わって $3$ つの区間に分かれ、$3$ 個増えて $7$ 個である。各ユニット $\operatorname{ReLU}(\langle w_{j},x\rangle+b_{j})$ の折れ目がこの直線で、$7$ 個の部分のそれぞれで活性化パターンが異なる（三本の直線のどちら側かの組が異なる）ので、活性化領域はちょうど $7$ 個である。
+:::
+
+::: problem {#stat:prob-ds-uniform}
+$k\ge2$ とし、$g\colon[0,1]\to\mathbb{R}$ の区分の数が $2^{k-1}$ 未満なら $\sup_{[0,1]}\abs{\Delta^{k}-g}\ge\frac12$ であることを示せ。
+:::
+
+::: solution
+\ref{stat:telgarsky-depth-separation} の Step 2 と同じく、$2^{k-1}$ 個の $J_{i}$ のうち少なくとも一つは内部に分点を含まず、その上で $g$ はアフィンである。$J_{i}=[\alpha,\alpha+2h]$ の上で $e\defeq\Delta^{k}-g$ とおくと、$2e(\alpha+h)-e(\alpha)-e(\alpha+2h)=2$（$g$ のアフィン性）なので、$\abs{e(\alpha)}+2\abs{e(\alpha+h)}+\abs{e(\alpha+2h)}\ge2$ である。左辺は $4\max\abs e$ 以下なので $\max\abs e\ge\frac12$ となる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

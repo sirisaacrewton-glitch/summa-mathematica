@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>生成モデルの標本複雑度と探索 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/07-reinforcement-learning/06-sample-complexity.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 生成モデルの標本複雑度と探索 {#opt:page-rl-sample-complexity keywords="sample complexity of reinforcement learning with a generative model, empirical (certainty-equivalent) model, model-based Q-value iteration, simulation lemma ||Qhat* - Q*|| <= gamma/(1-gamma) ||(Phat - P) V*||, Hoeffding bound and union bound, |D| log(|D|/delta) / ((1-gamma)^4 epsilon^2) samples, epsilon-optimal greedy policy, minimax rate (1-gamma)^{-3} of Azar-Munos-Kappen 2013, exploration-exploitation, regret, optimism in the face of uncertainty, UCB1, UCRL2 regret D S sqrt(A T) of Jaksch-Ortner-Auer 2010, diameter, lower bound sqrt(D S A T)"}
+
+\ref{opt:q-learning-convergence} は、標本が十分たくさんあれば正しい答えに近づくことを保証するが、**何個の標本で**どれだけ近づくかは述べていない。この問いを扱うのが標本複雑度の理論である。このページでは最も単純な設定として、どの組 $(x,a)$ についても次の状態を独立に何度でも引ける**生成モデル**を考え、(1) 各組で $n$ 個ずつ標本をとって作った経験的な模型の最適行動価値関数が、真の $Q^{\ast}$ に最大値ノルムで近いことを、ヘフディングの不等式で評価する。その結果、$\varepsilon$ の精度に必要な標本の総数は $\abs D\log(\abs D/\delta)/((1-\gamma)^{4}\varepsilon^{2})$ の定数倍で足りる。(2) この評価の $(1-\gamma)$ の冪は最適ではなく、アザール–ムノス–カッペンの定理では $(1-\gamma)^{-3}$ が上界と下界の両方で正しい冪であることを紹介する。(3) 生成モデルがなく、一本の軌道で学びながら報酬を稼ぐ場合には、探索と活用の釣り合いが問題になる。バンディットの UCB1 の結果を確認し、表形式の決定過程での UCRL2 の後悔の評価を紹介する。
+
+## 記法と定義の確認 {#opt:sec-sc-notation}
+
+::: notation
+- 決定過程の記号（$D$、$r$、$\bar r$、$H$、$Q^{\ast}$、$V^{\ast}$）は \ref{opt:page-rl-q-functions} のとおりとし、$\bar r>0$ とする。$v\in\R^{X}$ と遷移確率の族 $q(\cdot\mid x,a)$ について $(qv)(x,a)\defeq\sum_{y}q(y\mid x,a)v(y)$ と書き、$(qv)\in\R^{D}$ とみなす。
+- 集中不等式は \ref{prb:hoeffding-inequality} を使う。
+- **選択公理**：使わない（$\ZF$）。
+:::
+
+## 経験的な模型 {#opt:sec-sc-empirical}
+
+::: definition 経験的な模型 {#opt:empirical-model keywords="generative model samples Y_{x,a}^{(1..n)} independent with laws p(.|x,a); empirical transition probabilities phat(y|x,a) = (1/n) #{i : Y^{(i)} = y}; empirical Bellman operator Hhat and its fixed point Qhat*; certainty equivalence" index="経験的な模型|けいけんてきなもけい, 確実性等価|かくじつせいとうか, 模型に基づく強化学習|もけいにもとづくきょうかがくしゅう"}
+自然数 $n\ge1$ について、$X$ に値をとる確率変数 $Y^{(i)}_{x,a}$（$(x,a)\in D$、$1\le i\le n$）がすべて独立で、$P(Y^{(i)}_{x,a}=y)=p(y\mid x,a)$ を満たすとする（\ref{prb:independent-sequence-existence.2} の一様分布の変数を \ref{opt:sampling-construction} の $\psi$ で変換すれば存在する）。
+1. $\hat p(y\mid x,a)\defeq\frac1n\#\{i:Y^{(i)}_{x,a}=y\}$ を**経験的な遷移確率**という。各 $(x,a)$ で $\hat p(\cdot\mid x,a)$ は $X$ 上の確率分布である。
+2. 遷移確率を $\hat p$ に替えた決定過程を**経験的な模型**といい、その行動価値関数のベルマン作用素を $\hat H$、その不動点（\ref{opt:q-bellman-equation.2}）を $\hat Q^{\ast}$、$\hat V^{\ast}(x)\defeq\max_{a}\hat Q^{\ast}(x,a)$ と書く。
+:::
+
+::: intuition
+各組 $(x,a)$ で模擬装置に $n$ 回問い合わせ、次の状態の出方の頻度で遷移確率を見積もる。見積もった模型を正しいものとみなして、動的計画法で最適な行動価値関数を計算する。標本は全部で $n\abs D$ 個使う。
+:::
+
+::: lemma 模型の誤差の伝わり方 {#opt:simulation-lemma keywords="simulation lemma: for two models with the same rewards, ||Qhat* - Q*|| <= gamma/(1 - gamma) ||(phat - p) V*||; also ||Vhat* - V*|| <= ||Qhat* - Q*||" index="模型の誤差の伝わり方|もけいのごさのつたわりかた"}
+遷移確率の族 $\hat p$ を任意の確率分布の族とし、$\hat Q^{\ast}$、$\hat V^{\ast}$ を上と同じく定める。このとき次が成り立つ。
+1. $\norm{\hat V^{\ast}-V^{\ast}}\le\norm{\hat Q^{\ast}-Q^{\ast}}$。
+2. $\norm{\hat Q^{\ast}-Q^{\ast}}\le\frac{\gamma}{1-\gamma}\norm{(\hat p-p)V^{\ast}}$。
+:::
+
+::: proof
+**1.** \ref{opt:q-bellman-equation} の Step 1 と同じく、$\abs{\max_{b}\hat Q^{\ast}(x,b)-\max_{b}Q^{\ast}(x,b)}\le\norm{\hat Q^{\ast}-Q^{\ast}}$ である。
+
+**2.** $Q^{\ast}=r+\gamma pV^{\ast}$、$\hat Q^{\ast}=r+\gamma\hat p\hat V^{\ast}$ から
+$$
+\hat Q^{\ast}-Q^{\ast}=\gamma(\hat p-p)V^{\ast}+\gamma\hat p(\hat V^{\ast}-V^{\ast})
+$$
+である。$\hat p(\cdot\mid x,a)$ は確率分布なので $\norm{\hat p(\hat V^{\ast}-V^{\ast})}\le\norm{\hat V^{\ast}-V^{\ast}}$ で、1 と合わせて $\norm{\hat Q^{\ast}-Q^{\ast}}\le\gamma\norm{(\hat p-p)V^{\ast}}+\gamma\norm{\hat Q^{\ast}-Q^{\ast}}$ を得る。移項して $1-\gamma>0$ で割る。
+:::
+
+## ヘフディング型の上界 {#opt:sec-sc-hoeffding}
+
+::: theorem 生成モデルの標本複雑度の上界 {#opt:generative-sample-complexity keywords="with probability at least 1 - delta, ||Qhat* - Q*|| <= gamma rbar/(1-gamma)^2 sqrt(2 log(2|D|/delta)/n); hence n >= 2 gamma^2 rbar^2 log(2|D|/delta)/((1-gamma)^4 epsilon^2) samples per pair suffice for epsilon-accuracy, a total of O(|D| log(|D|/delta)/((1-gamma)^4 epsilon^2)) samples; the greedy policy for Qhat* is 2 epsilon/(1-gamma)-optimal" index="標本複雑度|ひょうほんふくざつど, 生成モデルの標本複雑度|せいせいもでるのひょうほんふくざつど" refname="生成モデルの標本複雑度の上界"}
+$0<\delta<1$ とし、
+$$
+\varepsilon_{n,\delta}\defeq\frac{\gamma\bar r}{(1-\gamma)^{2}}\sqrt{\frac{2\log(2\abs D/\delta)}{n}}
+$$
+とおく。
+1. 確率 $1-\delta$ 以上で $\norm{\hat Q^{\ast}-Q^{\ast}}\le\varepsilon_{n,\delta}$ である。
+2. $\varepsilon>0$ について、$n\ge\frac{2\gamma^{2}\bar r^{2}\log(2\abs D/\delta)}{(1-\gamma)^{4}\varepsilon^{2}}$ なら、確率 $1-\delta$ 以上で $\norm{\hat Q^{\ast}-Q^{\ast}}\le\varepsilon$ である。
+3. 2 の事象の上で、$\hat Q^{\ast}$ に関して貪欲な定常方策 $\hat\mu$ は $\norm{V^{\ast}-V^{\hat\mu}}\le\frac{2\varepsilon}{1-\gamma}$ を満たす。
+:::
+
+::: intuition
+各組で $n$ 個ずつ標本をとれば、経験的な模型で計算した最適な行動価値関数の誤差は、確率 $1-\delta$ 以上で $1/\sqrt n$ に比例して小さくなる。精度 $\varepsilon$ を得るのに必要な標本の総数は、組の数に比例し、$\varepsilon^{2}$ に反比例し、割引の効く長さ $\frac1{1-\gamma}$ の 4 乗に比例する（対数の因子を除く）。
+:::
+
+::: proof
+**Step 1（一つの組の集中）.** 【主張：各 $(x,a)$ と $t>0$ で $P\bigl(\abs{((\hat p-p)V^{\ast})(x,a)}\ge t\bigr)\le2\exp\bigl(-\frac{n(1-\gamma)^{2}t^{2}}{2\bar r^{2}}\bigr)$ である。】 $(\hat pV^{\ast})(x,a)=\frac1n\sum_{i=1}^{n}V^{\ast}(Y^{(i)}_{x,a})$ で、$V^{\ast}(Y^{(i)}_{x,a})$（$i=1,\dots,n$）は独立で、\ref{opt:value-equation.1} と \ref{opt:q-bellman-equation.4} から区間 $[-\frac{\bar r}{1-\gamma},\frac{\bar r}{1-\gamma}]$ に値をとり、期待値は $(pV^{\ast})(x,a)$ である。\ref{prb:hoeffding-inequality.3} を和 $S=\sum_{i}V^{\ast}(Y^{(i)}_{x,a})$ と $nt$ に当てはめると、区間の幅の二乗の和は $n\bigl(\frac{2\bar r}{1-\gamma}\bigr)^{2}$ なので、$2\exp\bigl(-2n^{2}t^{2}(1-\gamma)^{2}/(4n\bar r^{2})\bigr)$ が上界で、これは主張の式に等しい。
+
+**Step 2（和の評価）.** 【主張：1 が成り立つ。】 $t\defeq\frac{\bar r}{1-\gamma}\sqrt{\frac{2\log(2\abs D/\delta)}{n}}$ とすると、Step 1 の上界は $\frac{\delta}{\abs D}$ である。$\abs D$ 個の組について和をとると、確率 $1-\delta$ 以上で $\norm{(\hat p-p)V^{\ast}}<t$ である。\ref{opt:simulation-lemma.2} から、この事象の上で $\norm{\hat Q^{\ast}-Q^{\ast}}\le\frac{\gamma}{1-\gamma}t=\varepsilon_{n,\delta}$ である。
+
+**Step 3（2 と 3）.** 【主張：2 と 3 が成り立つ。】 $n$ が 2 の不等式を満たせば $\varepsilon_{n,\delta}\le\varepsilon$ なので、2 は 1 から従う。3 は \ref{opt:greedy-q-performance} による。
+
+::: hypcheck
+- **標本の独立性**：Step 1 でヘフディングの不等式を使うのに使った。同じ組の $n$ 個の標本の独立性だけを使い、異なる組の標本の独立性は使わなかった（和の評価は和集合の確率の評価で、独立性は要らない）。
+- **$V^{\ast}$ が標本によらないこと**：Step 1 の要点である。$\hat V^{\ast}$ は標本に依存するので、$\norm{(\hat p-p)\hat V^{\ast}}$ をこの方法で直接評価することはできない。\ref{opt:simulation-lemma.2} が $V^{\ast}$ の形になっていることが効いている。
+- **報酬の有界性**：Step 1 で値の範囲を定めるのに使った。
+:::
+:::
+
+::: example 必要な標本数の目安 {#opt:sc-numbers keywords="numerical illustration: |D| = 100, gamma = 0.9, rbar = 1, delta = 0.05, epsilon = 0.1 gives n about 13 million per pair"}
+$\abs D=100$、$\gamma=0.9$、$\bar r=1$、$\delta=0.05$、$\varepsilon=0.1$ とすると、$\log(2\abs D/\delta)=\log4000\approx8.29$ で、\ref{opt:generative-sample-complexity.2} の条件は $n\ge\frac{2\cdot0.81\cdot8.29}{10^{-4}\cdot10^{-2}}\approx1.34\times10^{7}$ である。$Q^{\ast}$ の値の大きさは $\frac{\bar r}{1-\gamma}=10$ 程度なので、相対誤差 $1\%$ のために各組で一千万回を超える標本が要るという評価になる。$(1-\gamma)^{-4}=10^{4}$ の因子が大きく効いている。
+:::
+
+::: fact アザール–ムノス–カッペンの定理 {#opt:azar-munos-kappen keywords="minimax sample complexity of reinforcement learning with a generative model (Azar, Munos, Kappen, Machine Learning 91 (2013) 325-349): model-based Q-value iteration needs O(N log(N/delta)/((1 - gamma)^3 epsilon^2)) samples for epsilon-accurate Q* with probability 1 - delta for small epsilon, and every algorithm needs Omega(N log(N/delta)/((1 - gamma)^3 epsilon^2)), N = number of state-action pairs" index="アザール–ムノス–カッペンの定理|あざーるむのすかっぺんのていり, ミニマックス標本複雑度|みにまっくすひょうほんふくざつど" refname="アザール–ムノス–カッペンの定理"}
+生成モデルで、組の数を $N=\abs D$ とする。$\varepsilon$ が十分小さいとき、経験的な模型に基づく Q 値反復は、$O\bigl(\frac{N\log(N/\delta)}{(1-\gamma)^{3}\varepsilon^{2}}\bigr)$ 個の標本で確率 $1-\delta$ 以上で $\varepsilon$ の精度の $Q^{\ast}$ を与え、逆に、どの算法も $Q^{\ast}$ をこの精度で推定するには $\Omega\bigl(\frac{N\log(N/\delta)}{(1-\gamma)^{3}\varepsilon^{2}}\bigr)$ 個の標本を要する問題がある。
+
+出典：M. G. Azar, R. Munos, H. J. Kappen, Minimax PAC bounds on the sample complexity of reinforcement learning with a generative model, Machine Learning 91 (2013) 325–349（書誌と要旨は 2026-12-31 に検索で確認。「$\varepsilon$ が十分小さい」の正確な範囲と定数は本文で確認していない。ここでは証明しない）。上界の改良は、ヘフディングの不等式の代わりに分散を使う不等式（\ref{prb:bernstein-inequality}）と、割引した報酬の和の分散の評価を組み合わせることによる。
+:::
+
+::: intuition
+生成モデルで必要な標本の総数は、組の数に比例し、精度の二乗に反比例し、割引の効く長さ $\frac1{1-\gamma}$ の 3 乗に比例する。これより少ない標本で済む算法はない。
+:::
+
+## 探索と後悔 {#opt:sec-sc-exploration}
+
+生成モデルがなく、一本の軌道の上で行動を選びながら報酬を稼ぐ場合には、まだよく知らない行動を試す**探索**と、いま最善と思う行動を選ぶ**活用**の釣り合いが問題になる。性能は、最適な方策で得られたはずの報酬との差の合計（**後悔**）で測る。状態が一つの場合は多腕バンディットで、後悔の定義（\ref{opt:regret}）、UCB1 の対数オーダーの上界（\ref{opt:ucb1-regret}）、ライ–ロビンズの漸近下界（\ref{opt:lai-robbins-bound}）は既に証明した。UCB1 の考え方は「不確かなものは楽観的に見積もる」（不確かさに直面した楽観主義）で、信頼区間の上端が最大の腕を選ぶ。
+
+::: fact UCRL2 の後悔の上界と下界 {#opt:ucrl2 keywords="UCRL2 (Jaksch, Ortner, Auer, JMLR 11 (2010) 1563-1600): for communicating MDPs with S states, A actions and diameter D, the regret after T steps is O~(D S sqrt(A T)) with high probability; every algorithm has regret Omega(sqrt(D S A T)) on some MDP; extended value iteration over a confidence set of models" index="UCRL2|ゆーしーあーるえるつー, 直径|ちょっけい, 楽観主義の原理|らっかんしゅぎのげんり" refname="UCRL2 の後悔の評価"}
+状態が $S$ 個、各状態の行動が $A$ 個の決定過程で、**直径** $D$（どの二つの状態の間も、ある方策で平均 $D$ 歩以内に到達できる最小の数）が有限であるとし、性能を長期平均報酬で測る。信頼区間の中で最も楽観的な模型の最適方策を、段階ごとに計算し直す算法 UCRL2 は、高い確率で、$T$ 歩までの後悔が対数の因子を除いて $DS\sqrt{AT}$ の定数倍以下である。逆に、どの算法にも、後悔が $\sqrt{DSAT}$ の定数倍以上になる決定過程がある。
+
+出典：T. Jaksch, R. Ortner, P. Auer, Near-optimal regret bounds for reinforcement learning, JMLR 11 (2010) 1563–1600（書誌と要旨の上界・下界の形は 2026-12-31 に検索で確認。定数・対数の因子・平均報酬の後悔の正確な定義は本文で確認していない。ここでは証明しない）。
+:::
+
+::: intuition
+不確かな部分を楽観的に見積もって行動する算法は、どの状態にも行ける決定過程なら、試行回数の平方根に比例する程度の損失で最適な振る舞いに追いつく。その平方根の前の係数には、状態の数や状態の間の距離が入る。
+:::
+
+::: remark 二つの評価の差 {#opt:sc-gap-remark}
+\ref{opt:ucrl2} の上界と下界の間には $\sqrt{DS}$ の差がある。この差を縮める研究がその後も続いている（どこまで縮められたかは、ここでは確認していない）。生成モデルの場合（\ref{opt:azar-munos-kappen}）とは違い、軌道の上で学ぶ場合には、遠い状態に到達するための探索のコストが直径 $D$ を通して効いてくる。
+:::
+
+## 問題 {#opt:sec-sc-problems}
+
+::: problem {#opt:prob-sc-policy}
+\ref{opt:generative-sample-complexity} を使って、確率 $1-\delta$ 以上で $\varepsilon'$-最適（$\norm{V^{\ast}-V^{\hat\mu}}\le\varepsilon'$）な方策を得るのに十分な、各組の標本数 $n$ を求めよ。総数の $(1-\gamma)$ の冪はいくつか。
+:::
+
+::: solution
+\ref{opt:generative-sample-complexity.3} で $\frac{2\varepsilon}{1-\gamma}=\varepsilon'$、すなわち $\varepsilon=\frac{(1-\gamma)\varepsilon'}{2}$ とすればよい。2 の条件に代入すると $n\ge\frac{8\gamma^{2}\bar r^{2}\log(2\abs D/\delta)}{(1-\gamma)^{6}\varepsilon'^{2}}$ で十分である。総数は $\abs Dn$ で、$(1-\gamma)^{-6}$ に比例する。
+:::
+
+::: problem {#opt:prob-sc-reverse}
+\ref{opt:simulation-lemma.2} の $V^{\ast}$ を $\hat V^{\ast}$ に替えた評価 $\norm{\hat Q^{\ast}-Q^{\ast}}\le\frac{\gamma}{1-\gamma}\norm{(\hat p-p)\hat V^{\ast}}$ も成り立つことを示し、それが標本複雑度の評価に直接は使いにくい理由を述べよ。
+:::
+
+::: solution
+$\hat Q^{\ast}-Q^{\ast}=\gamma(\hat p-p)\hat V^{\ast}+\gamma p(\hat V^{\ast}-V^{\ast})$ と分ければ、$p$ が確率分布であることと \ref{opt:simulation-lemma.1} から同じように示せる。しかし $\hat V^{\ast}$ は標本 $Y^{(i)}_{x,a}$ 全体に依存するので、$(\hat p\hat V^{\ast})(x,a)$ は独立な変数の平均ではなく、ヘフディングの不等式をそのまま当てはめられない。すべての有界な $v$ について一様に評価すれば使えるが、そのときは $\abs X$ に依存する余分な因子が入る。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{opt:generative-sample-complexity} で、経験的な模型の最適行動価値関数 $\hat Q^{\ast}$ を正確に計算することを仮定した。実際には Q 値反復（\ref{opt:prob-rq-q-iteration}）を有限回行い、その誤差 $\gamma^{k}\norm{Q_{0}-\hat Q^{\ast}}$ を加える。報酬の値域が $[0,\bar r]$ なら、値の範囲が半分になり、評価の定数が改善する。
+
+**変形と一般化.** 生成モデルで Q 学習そのもの（模型を作らない方法）を使った場合の標本複雑度も研究されており、歩幅の選び方によって $(1-\gamma)$ の冪が変わる（ここでは扱わない）。探索の問題では、状態と行動の数に依存しない評価を得るため、関数近似のもとでの「楽観的な」算法や、事後分布からの抽出（トンプソン抽出。\see{opt:sec-ucb-thompson}）の決定過程版が研究されている。
+
+**高い視点から.** 生成モデルの標本複雑度は「地図の測量にどれだけの手間がかかるか」、探索の後悔は「測量しながら目的地へ急ぐとき、どれだけ遠回りするか」を測る。前者では割引の効く長さ $\frac1{1-\gamma}$ が誤差を何倍にも増幅し、後者では状態の間の距離（直径）が探索のコストになる。どちらの評価も、バンディットの集中不等式と楽観主義という二つの道具が、状態の遷移という構造の上に積み上がったものである。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
