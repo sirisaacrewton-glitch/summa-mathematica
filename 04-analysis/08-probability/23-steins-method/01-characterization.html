@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>確率距離とスタインの特徴づけ | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="04-analysis/08-probability/23-steins-method/01-characterization.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 確率距離とスタインの特徴づけ {#prb:page-stein-characterization keywords="Stein's method, probability metrics, Wasserstein distance d_W = sup over 1-Lipschitz h, d_W = int |F - G| on the real line, Kolmogorov distance d_K, total variation distance d_TV, d_K <= sqrt(2 C d_W), Mills ratio inequalities, Stein's lemma E f'(Z) = E Z f(Z), Stein equation f' - x f = h - E h(Z), explicit solution for indicator test functions, Stein's characterization of the normal distribution"}
+
+確率変数 $W$ の分布が標準正規分布 $N(0,1)$ に「どれくらい近いか」を、数値で評価したい。中心極限定理（\ref{prb:lindeberg-clt}）は極限の存在を述べるだけで、有限の $n$ での誤差は与えない。C. スタインが 1972 年に導入した方法（**スタインの方法**）は、正規分布が恒等式 $E[f'(Z)]=E[Zf(Z)]$ で特徴づけられることを出発点にし、「$E[f'(W)-Wf(W)]$ がどれだけ $0$ からずれるか」を誤差の尺度に変える。特性関数を使わないので、独立でない確率変数の和にもそのまま使えるのが最大の利点である。
+
+このページでは、誤差を測る三つの距離（ワッサースタイン距離・コルモゴロフ距離・全変動距離）とその関係を整え、スタインの恒等式、スタイン方程式 $f'-xf=h-E[h(Z)]$ の解の表示、検定関数が指示関数の場合の解の評価を示して、正規分布の**スタインの特徴づけ**を両向きとも完全に証明する。リプシッツな検定関数に対する解の評価は次のページ（\see{prb:page-stein-solutions}）で扱う。
+
+## 記法と定義の確認 {#prb:sec-stc-notation}
+
+::: notation
+- $Z$ はつねに標準正規分布 $N(0,1)$ に従う確率変数、$\varphi(x)\defeq\frac{1}{\sqrt{2\pi}}e^{-x^{2}/2}$ はその密度、$\Phi(x)\defeq\int_{-\infty}^{x}\varphi$ は分布関数である。$\int\varphi=1$ は \ref{calc:gaussian-integral} から従う。$\varphi'(x)=-x\varphi(x)$ であり、これから $\varphi(x)=\int_{x}^{\infty}y\varphi(y)\,dy$（すべての $x$）と $E|Z|=2\int_{0}^{\infty}y\varphi(y)\,dy=2\varphi(0)=\sqrt{2/\pi}$ を得る。
+- 確率変数の分布関数は $F_{W}(x)\defeq P(W\le x)$、分布関数が分布を決めることは \ref{prb:distribution-function}、期待値と変数変換の公式は \ref{prb:expectation}・\ref{prb:change-of-variables}、法則収束は \ref{prb:convergence-in-distribution} のとおり。$W\overset{d}{=}W'$ は分布が等しいことを表す。
+- 関数 $f\colon\mathbb{R}\to\mathbb{R}$ が**局所絶対連続**であるとは、すべての有界閉区間の上で絶対連続（\ref{meas:absolutely-continuous-function}）であることをいう。このとき $f$ はほとんど至る所微分可能で、$f(b)-f(a)=\int_{a}^{b}f'$（\ref{meas:ftc-lebesgue}）である。リプシッツ関数は局所絶対連続で、導関数は（ほとんど至る所）リプシッツ定数で抑えられる。$\|g\|\defeq\sup_{x}|g(x)|$ は上限ノルムで、$g$ がほとんど至る所でしか定まらないときは本質的上限とする。
+- 積分の交換は \ref{meas:fubini}、極限との交換は \ref{meas:dominated-convergence}、独立な確率変数の存在は \ref{prb:independent-sequence-existence}、独立な確率変数の組の分布が積測度になることは \ref{prb:independence-criteria} による。
+- 体系は $\ZFC$。**選択公理**：このページの議論の中では使わない（定める関数はすべて式で与える）。
+:::
+
+## 三つの確率距離 {#prb:sec-stc-metrics}
+
+::: definition 確率距離 {#prb:stein-probability-metrics keywords="probability metric d_H(W, W') = sup over h in H of |E h(W) - E h(W')|; Wasserstein distance over 1-Lipschitz functions, Kolmogorov distance over indicators of half lines, total variation distance over indicators of Borel sets" index="ワッサースタイン距離|わっさーすたいんきょり, コルモゴロフ距離|こるもごろふきょり, 全変動距離（実数値確率変数）|ぜんへんどうきょりじっすうちかくりつへんすう"}
+実数値確率変数 $W,W'$ と、可測関数 $h\colon\mathbb{R}\to\mathbb{R}$ の族 $\mathcal{H}$ について、$E|h(W)|,E|h(W')|<\infty$（$h\in\mathcal{H}$）のとき
+$$
+d_{\mathcal{H}}(W,W')\defeq\sup_{h\in\mathcal{H}}\bigl|E[h(W)]-E[h(W')]\bigr|
+$$
+とおく。次の三つを使う。
+1. $\mathcal{H}_{W}\defeq\{h:|h(x)-h(y)|\le|x-y|\ (x,y\in\mathbb{R})\}$（$1$-リプシッツ関数の全体）のとき、$E|W|,E|W'|<\infty$ の $W,W'$ について $d_{W}\defeq d_{\mathcal{H}_{W}}$ を**ワッサースタイン距離**という。
+2. $\mathcal{H}_{K}\defeq\{\mathbf{1}_{(-\infty,z]}:z\in\mathbb{R}\}$ のとき、$d_{K}(W,W')=\sup_{z}|F_{W}(z)-F_{W'}(z)|$ を**コルモゴロフ距離**という。
+3. $\mathcal{H}_{TV}\defeq\{\mathbf{1}_{A}:A\text{ はボレル集合}\}$ のとき、$d_{TV}(W,W')=\sup_{A}|P(W\in A)-P(W'\in A)|$ を**全変動距離**という。
+:::
+
+::: intuition
+二つの確率変数の分布の違いを、「ある種類の関数の期待値」で見たときの最大の差で測る。リプシッツ関数で見るのがワッサースタイン距離、分布関数の値で見るのがコルモゴロフ距離、すべての事象の確率で見るのが全変動距離である。調べる関数の種類が多いほど、距離は厳しくなる。
+:::
+
+三つとも $W,W'$ の分布だけで決まる。有限集合の上の確率分布では、全変動距離は \see{prb:total-variation} と同じものである。ワッサースタイン距離は、最適輸送の $p=1$ のワッサースタイン距離（\see{var:ot-wasserstein-distance}）とカントロヴィチ–ルビンシュタインの双対性（\see{var:ot-kantorovich-rubinstein}）によって一致するが、このページでは上の定義だけを使う。
+
+::: proposition ワッサースタイン距離の分布関数による表示 {#prb:stein-wasserstein-cdf keywords="for W, W' with finite first moment and Lipschitz h, E h(W) - E h(W') = int h'(x) (F_{W'}(x) - F_W(x)) dx, hence d_W(W, W') = int |F_W - F_{W'}| dx; d_W is a metric on laws with finite first moment" index="ワッサースタイン距離の分布関数による表示|わっさーすたいんきょりのぶんぷかんすうによるひょうじ"}
+$E|W|,E|W'|<\infty$ とする。
+1. リプシッツ関数 $h$ について
+$$
+E[h(W)]-E[h(W')]=\int_{-\infty}^{\infty}h'(x)\bigl(F_{W'}(x)-F_{W}(x)\bigr)\,dx
+$$
+であり、右辺は絶対収束する。
+2. $d_{W}(W,W')=\int_{-\infty}^{\infty}|F_{W}(x)-F_{W'}(x)|\,dx$ である。
+3. $d_{W}$ は、1 次のモーメントが有限な $\mathbb{R}$ 上の確率分布の全体の上の距離である。
+:::
+
+::: proof
+**Step 1（1 変数の表示）.** 【主張：$E[h(W)]-h(0)=\int_{0}^{\infty}h'(x)(1-F_{W}(x))\,dx-\int_{-\infty}^{0}h'(x)F_{W}(x)\,dx$】$h$ のリプシッツ定数を $L$ とする。$h$ は局所絶対連続なので、すべての $y$ について
+$$
+h(y)-h(0)=\int_{-\infty}^{\infty}h'(x)\bigl(\mathbf{1}\{0\le x<y\}-\mathbf{1}\{y\le x<0\}\bigr)\,dx
+$$
+である。$y=W(\omega)$ とおいて期待値をとる。被積分関数の絶対値は $L\cdot\mathbf{1}\{x\text{ は }0\text{ と }W\text{ の間}\}$ 以下で、その $x$ についての積分は $L|W|$ なので可積分である。フビニの定理で積分の順序を交換し、$P(0\le x<W)=1-F_{W}(x)$（$x\ge0$）、$P(W\le x<0)=F_{W}(x)$（$x<0$）を使えば主張を得る。$h(x)=|x|$ に使うと $\int_{0}^{\infty}(1-F_{W})+\int_{-\infty}^{0}F_{W}=E|W|<\infty$ もわかる。
+
+**Step 2（1 の証明）.** Step 1 の式を $W'$ についても書いて引くと 1 の等式を得る。$|F_{W'}-F_{W}|\le(1-F_{W})+(1-F_{W'})$（$x\ge0$）、$\le F_{W}+F_{W'}$（$x<0$）なので、Step 1 の最後の評価から右辺は絶対収束する。
+
+**Step 3（2 の証明）.** 【主張：$d_{W}(W,W')=\int|F_{W}-F_{W'}|$】$h\in\mathcal{H}_{W}$ なら $|h'|\le1$（ほとんど至る所）なので、1 から $|E[h(W)]-E[h(W')]|\le\int|F_{W}-F_{W'}|$ である。逆に $s(x)\defeq\operatorname{sgn}(F_{W'}(x)-F_{W}(x))$、$h_{0}(x)\defeq\int_{0}^{x}s$ とおく。$|s|\le1$ から $h_{0}\in\mathcal{H}_{W}$ である。\ref{meas:ftc-lebesgue.3} から $h_{0}(x)=\int_{0}^{x}h_{0}'$ なので、すべての区間で $\int(h_{0}'-s)=0$ となり、$h_{0}'=s$（ほとんど至る所）である。1 を $h_{0}$ に使うと $E[h_{0}(W)]-E[h_{0}(W')]=\int|F_{W'}-F_{W}|$ となり、上限が達成される。
+
+**Step 4（3 の証明）.** 対称性と三角不等式は上限の定義から従う。$d_{W}(W,W')=0$ なら 2 から $F_{W}=F_{W'}$（ほとんど至る所）で、分布関数は右連続なので至る所で一致し、\ref{prb:distribution-function} から分布が等しい。
+
+::: hypcheck
+- **1 次のモーメントの有限性**：Step 1 でフビニの定理を使うための可積分性（$L|W|$）と、右辺の絶対収束に使った。$E|W|=\infty$ なら $h(x)=|x|$ の期待値が定まらず、$d_{W}$ は定義されない。
+- **リプシッツ性**：$h$ を導関数の積分で表すこと（局所絶対連続性）と、被積分関数の有界性に使った。
+:::
+:::
+
+::: proposition 距離の間の関係 {#prb:stein-metric-relations keywords="d_K <= d_TV; if W' has a Lebesgue density bounded by C then d_K(W, W') <= sqrt(2 C d_W(W, W')); d_K(W, Z) <= (2/pi)^{1/4} sqrt(d_W(W, Z)); on a countable set d_TV = (1/2) sum |P(W = k) - P(W' = k)|" index="確率距離の関係|かくりつきょりのかんけい"}
+$W,W'$ を実数値確率変数とする。
+1. $d_{K}(W,W')\le d_{TV}(W,W')$。
+2. $E|W|,E|W'|<\infty$ で、$W'$ が $C$ 以下の密度 $p$ をもつなら、$d_{K}(W,W')\le\sqrt{2C\,d_{W}(W,W')}$。
+3. とくに $E|W|<\infty$ なら $d_{K}(W,Z)\le(2/\pi)^{1/4}\sqrt{d_{W}(W,Z)}$。
+4. 可算集合 $S\subset\mathbb{R}$ があって $P(W\in S)=P(W'\in S)=1$ なら、$d_{TV}(W,W')=\frac12\sum_{k\in S}|P(W=k)-P(W'=k)|$ で、上限は $A=\{k\in S:P(W=k)>P(W'=k)\}$ で達成される。
+:::
+
+::: proof
+1 は $\mathcal{H}_{K}\subset\mathcal{H}_{TV}$ から従う。
+
+**Step 1（2：上からの評価）.** 【主張：$P(W\le z)-P(W'\le z)\le d_{W}/\varepsilon+C\varepsilon/2$】$\varepsilon>0$, $z\in\mathbb{R}$ とし、$h(x)\defeq1$（$x\le z$）、$1-(x-z)/\varepsilon$（$z<x<z+\varepsilon$）、$0$（$x\ge z+\varepsilon$）とおく。$\varepsilon h\in\mathcal{H}_{W}$ なので $E[h(W)]\le E[h(W')]+d_{W}/\varepsilon$ である。$\mathbf{1}_{(-\infty,z]}\le h$ と
+$$
+E[h(W')]=P(W'\le z)+\int_{z}^{z+\varepsilon}\Bigl(1-\frac{x-z}{\varepsilon}\Bigr)p(x)\,dx\le P(W'\le z)+\frac{C\varepsilon}{2}
+$$
+から主張を得る。
+
+**Step 2（2：下からの評価と最適化）.** $\tilde h(x)\defeq h(x+\varepsilon)$（$z-\varepsilon$ で $1$ から下がり始め $z$ で $0$ になる）を使うと、$\tilde h\le\mathbf{1}_{(-\infty,z]}$ と $E[\tilde h(W')]\ge P(W'\le z)-C\varepsilon/2$ から同様に $P(W\le z)-P(W'\le z)\ge-d_{W}/\varepsilon-C\varepsilon/2$ となる。よって $d_{K}\le d_{W}/\varepsilon+C\varepsilon/2$ がすべての $\varepsilon>0$ で成り立つ。$d_{W}=0$ なら $\varepsilon\to0$ として $d_{K}=0$、$d_{W}>0$ なら $\varepsilon=\sqrt{2d_{W}/C}$ とおいて 2 を得る。
+
+**Step 3（3 と 4）.** $Z$ の密度は $\varphi\le\varphi(0)=1/\sqrt{2\pi}$ なので、2 から $d_{K}\le(2d_{W}/\sqrt{2\pi})^{1/2}=(2/\pi)^{1/4}\sqrt{d_{W}}$ である。4 では $\mu_{k}\defeq P(W=k)$, $\nu_{k}\defeq P(W'=k)$, $D_{\pm}\defeq\sum_{k}(\mu_{k}-\nu_{k})_{\pm}$ とおく。$\sum_{k}(\mu_{k}-\nu_{k})=0$ から $D_{+}=D_{-}=\frac12\sum_{k}|\mu_{k}-\nu_{k}|$ である。ボレル集合 $A$ について $P(W\in A)-P(W'\in A)=\sum_{k\in A\cap S}(\mu_{k}-\nu_{k})$ は $D_{+}$ 以下かつ $-D_{-}$ 以上で、$A=\{\mu_{k}>\nu_{k}\}$ で $D_{+}$ に等しい。
+:::
+
+::: example
+1. $W$ が可算集合に値をとり（たとえば整数値）、$Z$ が密度をもつなら、$W$ の値の集合 $A$ について $P(W\in A)=1$, $P(Z\in A)=0$ なので $d_{TV}(W,Z)=1$ である。格子上の値をとる和の正規近似では全変動距離は役に立たず、$d_{K}$ や $d_{W}$ を使う。
+2. $W=\sigma Z$（$\sigma>0$）なら、\ref{prb:stein-wasserstein-cdf.2} と変数変換から $d_{W}(\sigma Z,Z)=\int|\Phi(x/\sigma)-\Phi(x)|\,dx=|\sigma-1|E|Z|=|\sigma-1|\sqrt{2/\pi}$ である（$\sigma>1$ なら $x>0$ で $\Phi(x/\sigma)<\Phi(x)$ で、$\int_{0}^{\infty}(\Phi(x)-\Phi(x/\sigma))\,dx=E[(\sigma Z)_{+}]-E[Z_{+}]$）。
+:::
+
+## スタインの恒等式 {#prb:sec-stc-identity}
+
+::: lemma ミルズ比の評価 {#prb:mills-ratio keywords="Mills ratio inequalities: for x > 0, x phi(x)/(1 + x^2) < 1 - Phi(x) < phi(x)/x; consequences x(1 - Phi(x)) < phi(x), -x Phi(x) < phi(x), (1 + x^2)(1 - Phi(x)) > x phi(x) for all real x" index="ミルズ比|みるずひ, ミルズ比の評価|みるずひのひょうか"}
+1. $x>0$ なら $\dfrac{x}{1+x^{2}}\varphi(x)<1-\Phi(x)<\dfrac{\varphi(x)}{x}$。
+2. すべての $x\in\mathbb{R}$ で $x(1-\Phi(x))<\varphi(x)$ かつ $-x\Phi(x)<\varphi(x)$。
+3. すべての $x\in\mathbb{R}$ で $(1+x^{2})(1-\Phi(x))>x\varphi(x)$ かつ $(1+x^{2})\Phi(x)>-x\varphi(x)$。
+:::
+
+::: proof
+1 について、$g_{1}(x)\defeq\varphi(x)/x-(1-\Phi(x))$、$g_{2}(x)\defeq(1-\Phi(x))-x\varphi(x)/(1+x^{2})$ とおく（$x>0$）。$\varphi'=-x\varphi$ を使って微分すると
+$$
+g_{1}'(x)=-\frac{\varphi(x)}{x^{2}},\qquad g_{2}'(x)=-\varphi(x)-\frac{(1-x^{2})(1+x^{2})-2x^{2}}{(1+x^{2})^{2}}\varphi(x)=-\frac{2\varphi(x)}{(1+x^{2})^{2}}
+$$
+となり、どちらも負である。$x\to\infty$ で $g_{1},g_{2}\to0$ なので、$g_{1},g_{2}>0$ である。2 の第 1 式は、$x\le0$ では左辺が $0$ 以下なので明らかで、$x>0$ では 1 から従う。第 2 式は $\Phi(x)=1-\Phi(-x)$ と $\varphi(-x)=\varphi(x)$ から第 1 式を $-x$ に使ったものである。3 の第 1 式も、$x\le0$ では左辺が正で右辺が $0$ 以下、$x>0$ では 1 から従い、第 2 式は第 1 式を $-x$ に使ったものである。
+:::
+
+::: lemma スタインの恒等式 {#prb:stein-identity-normal keywords="Stein's lemma: if Z ~ N(0,1) and f is locally absolutely continuous with E|f'(Z)| < infinity, then E|Z f(Z)| < infinity and E f'(Z) = E Z f(Z); Gaussian integration by parts" index="スタインの恒等式|すたいんのこうとうしき, ガウスの部分積分|がうすのぶぶんせきぶん" refname="スタインの恒等式（正規分布）"}
+$f\colon\mathbb{R}\to\mathbb{R}$ を局所絶対連続で $E|f'(Z)|<\infty$ とする。このとき $E|Zf(Z)|<\infty$ で
+$$
+E[f'(Z)]=E[Zf(Z)]
+$$
+である。
+:::
+
+::: intuition
+正規分布の密度は $\varphi'=-x\varphi$ をみたすので、部分積分で微分を密度の側に移すと $x$ を掛けることになる。これが「$f'$ の期待値は $xf$ の期待値に等しい」という形に現れる。
+:::
+
+::: proof
+**Step 1（可積分性）.** 【主張：$E|Z(f(Z)-f(0))|\le E|f'(Z)|$】$|f(y)-f(0)|\le\int_{0\wedge y}^{0\vee y}|f'|$ である。トネリの定理と $\int_{x}^{\infty}y\varphi(y)\,dy=\varphi(x)$、$\int_{-\infty}^{x}(-y)\varphi(y)\,dy=\varphi(x)$ から
+$$
+\int_{0}^{\infty}y\varphi(y)\int_{0}^{y}|f'(x)|\,dx\,dy=\int_{0}^{\infty}|f'(x)|\varphi(x)\,dx
+$$
+であり、負の側も同様なので主張を得る。$E|Z|<\infty$ と合わせて $E|Zf(Z)|<\infty$ である。
+
+**Step 2（部分積分）.** Step 1 で絶対収束を確かめたので、同じ積分の順序交換を符号つきで行える。$x\ge0$ の部分は
+$$
+\int_{0}^{\infty}f'(x)\varphi(x)\,dx=\int_{0}^{\infty}f'(x)\int_{x}^{\infty}y\varphi(y)\,dy\,dx=\int_{0}^{\infty}y\varphi(y)\bigl(f(y)-f(0)\bigr)\,dy
+$$
+となる。$x<0$ の部分は $\varphi(x)=-\int_{-\infty}^{x}y\varphi(y)\,dy$ から $\int_{-\infty}^{0}f'\varphi=-\int_{-\infty}^{0}y\varphi(y)\int_{y}^{0}f'\,dy=\int_{-\infty}^{0}y\varphi(y)(f(y)-f(0))\,dy$ となる。足し合わせると $E[f'(Z)]=E[Z(f(Z)-f(0))]=E[Zf(Z)]$ である（$E[Z]=0$）。
+:::
+
+## スタイン方程式 {#prb:sec-stc-equation}
+
+::: proposition スタイン方程式の解 {#prb:stein-equation-normal keywords="Stein equation f'(x) - x f(x) = h(x) - E h(Z) for E|h(Z)| < infinity: solution f_h(x) = (1/phi(x)) int_{-infinity}^x (h - E h(Z)) phi = -(1/phi(x)) int_x^infinity (h - E h(Z)) phi; general solution f_h + c/phi; uniqueness of the bounded solution" index="スタイン方程式|すたいんほうていしき" refname="スタイン方程式の解（正規分布）"}
+$h$ を可測関数で $E|h(Z)|<\infty$ とし、$\tilde h\defeq h-E[h(Z)]$、
+$$
+f_{h}(x)\defeq\frac{1}{\varphi(x)}\int_{-\infty}^{x}\tilde h(t)\varphi(t)\,dt
+\label{prb:eq-stein-solution}
+$$
+とおく。
+1. $f_{h}(x)=-\dfrac{1}{\varphi(x)}\displaystyle\int_{x}^{\infty}\tilde h(t)\varphi(t)\,dt$ である。
+2. $f_{h}$ は局所絶対連続で、**スタイン方程式** $f_{h}'(x)-xf_{h}(x)=\tilde h(x)$ をほとんど至る所の $x$ と、$h$ の連続点であるすべての $x$ でみたす。
+3. 局所絶対連続な $g$ がほとんど至る所で $g'-xg=\tilde h$ をみたすなら、定数 $c$ があって $g=f_{h}+c/\varphi$ である。とくに、有界な解は高々一つで、$f_{h}$ が有界ならそれが唯一の有界な解である。
+:::
+
+::: intuition
+スタイン方程式は 1 階の線形常微分方程式で、積分因子 $\varphi$ を掛ければ解ける。解は定数倍の $1/\varphi$ だけの自由度をもつが、$1/\varphi$ は無限遠で爆発するので、有界な解は一つに決まる。
+:::
+
+::: proof
+1 は $\int\tilde h\varphi=E[\tilde h(Z)]=0$ から従う。2 について、$\psi(x)\defeq\int_{-\infty}^{x}\tilde h\varphi$ は局所絶対連続で、ほとんど至る所と $h$ の連続点で $\psi'=\tilde h\varphi$ である（\ref{meas:ftc-lebesgue}）。$1/\varphi$ は $C^{1}$ で $(1/\varphi)'=x/\varphi$ なので、有界区間上の絶対連続関数の積として $f_{h}=\psi/\varphi$ は局所絶対連続であり、$f_{h}'=x\psi/\varphi+\tilde h=xf_{h}+\tilde h$ である。3 について、$u\defeq\varphi(g-f_{h})$ は局所絶対連続で、ほとんど至る所で
+$$
+u'=\varphi\bigl((g'-xg)-(f_{h}'-xf_{h})\bigr)=0
+$$
+なので、$u$ は定数 $c$ である。$c\ne0$ なら $c/\varphi$ は有界でないので、$g$ と $f_{h}$ の両方が有界になるのは $c=0$ のときに限る。
+:::
+
+::: proposition 指示関数に対する解 {#prb:stein-indicator-solution keywords="solution f_z of the Stein equation for h = 1_{(-infinity, z]}: f_z(x) = Phi(x)(1 - Phi(z))/phi(x) for x <= z and Phi(z)(1 - Phi(x))/phi(x) for x > z; 0 < f_z <= sqrt(2 pi)/4, |x f_z(x)| <= 1, |f_z'| <= 1, |(w+u) f_z(w+u) - (w+v) f_z(w+v)| <= (|w| + sqrt(2 pi)/4)(|u| + |v|); Polya's inequality 4 Phi(1 - Phi) <= exp(-z^2/2)" index="指示関数に対するスタイン方程式の解|しじかんすうにたいするすたいんほうていしきのかい" refname="指示関数に対するスタイン方程式の解"}
+$z\in\mathbb{R}$、$h=\mathbf{1}_{(-\infty,z]}$ とし、$f_{z}\defeq f_{h}$ とおく。
+$$
+f_{z}(x)=\begin{cases}\dfrac{\Phi(x)(1-\Phi(z))}{\varphi(x)}&(x\le z)\\[2mm]\dfrac{\Phi(z)(1-\Phi(x))}{\varphi(x)}&(x>z)\end{cases}
+$$
+であり、次が成り立つ。
+1. $0<f_{z}(x)\le f_{z}(z)\le\sqrt{2\pi}/4$。
+2. すべての $x$ で $|xf_{z}(x)|\le1$。
+3. $f_{z}$ は $\mathbb{R}\setminus\{z\}$ で $C^{1}$ である。$f_{z}'(z)\defeq zf_{z}(z)+1-\Phi(z)$ と定めると、すべての $x$ で $f_{z}'(x)=xf_{z}(x)+\mathbf{1}_{(-\infty,z]}(x)-\Phi(z)$ かつ $|f_{z}'(x)|\le1$ である。さらに $(-\infty,z]$ で $f_{z}'\ge0$、$(z,\infty)$ で $f_{z}'\le0$。
+4. $f_{z}$ は $1$-リプシッツで、すべての $a<b$ で $f_{z}(b)-f_{z}(a)=\int_{a}^{b}f_{z}'$。
+5. すべての $w,u,v\in\mathbb{R}$ で $\bigl|(w+u)f_{z}(w+u)-(w+v)f_{z}(w+v)\bigr|\le\bigl(|w|+\frac{\sqrt{2\pi}}{4}\bigr)(|u|+|v|)$。
+:::
+
+::: intuition
+分布関数の差 $P(W\le z)-\Phi(z)$ を測るときに使う解は、具体的な式で書けて、それ自身も、$x$ を掛けたものも、導関数も、すべて $1$ 以下に収まる。これらの一様な評価が、コルモゴロフ距離の評価の材料になる。
+:::
+
+::: proof
+**Step 1（式）.** $x\le z$ では $\int_{-\infty}^{x}\tilde h\varphi=(1-\Phi(z))\Phi(x)$ である。$x>z$ では \ref{prb:stein-equation-normal.1} から $-\int_{x}^{\infty}(0-\Phi(z))\varphi=\Phi(z)(1-\Phi(x))$ である。
+
+**Step 2（単調性）.** 【主張：$f_{z}$ は $(-\infty,z]$ で増加し、$(z,\infty)$ で減少する】$\varphi'=-x\varphi$ から
+$$
+\Bigl(\frac{\Phi}{\varphi}\Bigr)'=1+\frac{x\Phi(x)}{\varphi(x)},\qquad\Bigl(\frac{1-\Phi}{\varphi}\Bigr)'=-1+\frac{x(1-\Phi(x))}{\varphi(x)}
+$$
+であり、\ref{prb:mills-ratio.2} から前者は正、後者は負である。よって $f_{z}$ の最大値は $f_{z}(z)=\Phi(z)(1-\Phi(z))/\varphi(z)$ である。
+
+**Step 3（1：ポリアの不等式）.** 【主張：$4\Phi(z)(1-\Phi(z))\le e^{-z^{2}/2}$】$\Phi(z)(1-\Phi(z))$ は偶関数なので $z\ge0$ としてよい。$Z_{1},Z_{2}$ を独立な標準正規確率変数とすると、$(Z_{1},Z_{2})$ の分布は密度 $\frac{1}{2\pi}e^{-(x^{2}+y^{2})/2}$ をもち、正方形 $[-z,z]^{2}$ は半径 $z$ の円板を含むので、極座標（\ref{meas:polar-coordinates}）で計算して
+$$
+(2\Phi(z)-1)^{2}=P(|Z_{1}|\le z,\ |Z_{2}|\le z)\ge\int_{0}^{2\pi}\!\!\int_{0}^{z}\frac{1}{2\pi}e^{-r^{2}/2}r\,dr\,d\theta=1-e^{-z^{2}/2}
+$$
+である。$4\Phi(1-\Phi)=1-(2\Phi-1)^{2}$ なので主張を得る。よって $f_{z}(z)\le e^{-z^{2}/2}/(4\varphi(z))=\sqrt{2\pi}/4$ で、$f_{z}>0$ は式から明らかである。
+
+**Step 4（2）.** 【主張：$|xf_{z}(x)|\le1$】$x\le z$ とする。$x\le0$ なら、$\Phi(x)=1-\Phi(|x|)$ と \ref{prb:mills-ratio.1} から $|x|f_{z}(x)\le|x|(1-\Phi(|x|))/\varphi(|x|)<1$ である（$x=0$ では $0$）。$0<x\le z$ なら $1-\Phi(z)\le1-\Phi(x)$, $\Phi(x)\le1$ から $xf_{z}(x)\le x(1-\Phi(x))/\varphi(x)<1$ である。$x>z$ の場合も、$x\ge0$ なら $xf_{z}(x)\le x(1-\Phi(x))/\varphi(x)<1$、$z<x<0$ なら $\Phi(z)\le\Phi(x)$ から $|x|f_{z}(x)\le|x|\Phi(x)/\varphi(x)<1$ である。
+
+**Step 5（3：導関数の評価）.** 【主張：$(-\infty,z]$ で $0\le f_{z}'\le1$、$(z,\infty)$ で $-1\le f_{z}'\le0$】$x<z$ では Step 2 から $f_{z}'(x)=(1-\Phi(z))(1+x\Phi(x)/\varphi(x))=xf_{z}(x)+1-\Phi(z)\ge0$ である。$x\le0$ なら $1+x\Phi/\varphi\le1$ なので $f_{z}'\le1$ で、$0<x<z$ なら \ref{prb:mills-ratio.2} から
+$$
+f_{z}'(x)\le(1-\Phi(x))+\Phi(x)\cdot\frac{x(1-\Phi(x))}{\varphi(x)}<(1-\Phi(x))+\Phi(x)=1
+$$
+である。$x>z$ では $f_{z}'(x)=\Phi(z)(-1+x(1-\Phi(x))/\varphi(x))=xf_{z}(x)-\Phi(z)\le0$ で、$x\ge0$ なら $f_{z}'\ge-\Phi(z)\ge-1$、$z<x<0$ なら $\Phi(z)\le\Phi(x)$ と $|x|\Phi(x)/\varphi(x)<1$ から $|f_{z}'(x)|\le\Phi(x)+(1-\Phi(x))\cdot|x|\Phi(x)/\varphi(x)<1$ である。$x=z$ での定義は左側の式の極限なので、同じ評価をみたす。
+
+**Step 6（4 と 5）.** $f_{z}$ は連続で、$(-\infty,z]$ と $[z,\infty)$ の各々で $C^{1}$ の関数の制限であり、導関数は $1$ 以下なので、微積分学の基本定理を各区間で使ってつなげば 4 を得る。5 は
+$$
+\begin{aligned}
+&\bigl|(w+u)f_{z}(w+u)-(w+v)f_{z}(w+v)\bigr|\\
+&\qquad\le|w|\,|f_{z}(w+u)-f_{z}(w+v)|+|u|f_{z}(w+u)+|v|f_{z}(w+v)
+\end{aligned}
+$$
+と、4 の $|f_{z}(w+u)-f_{z}(w+v)|\le|u-v|\le|u|+|v|$、1 の $f_{z}\le\sqrt{2\pi}/4$ から従う。
+
+::: hypcheck
+- **ミルズ比の評価**：Step 2 の単調性、Step 4・Step 5 の評価のすべてで使った。
+- **ポリアの不等式**：Step 3 の最良の定数 $\sqrt{2\pi}/4$ だけに使った。より粗い $f_{z}\le\sqrt{\pi/2}$ なら、$(1-\Phi)/\varphi$ の単調減少（Step 2）と $\Phi\le1$ だけから出る。
+- **$f_{z}'(z)$ の定め方**：$f_{z}$ は $z$ で微分可能でない（左右の微分係数の差は $1$）。$z$ での値を左側の値に定めたことで、スタイン方程式がすべての点で成り立ち、$W$ が $z$ に原子をもつ場合も期待値の計算ができる。
+:::
+:::
+
+## スタインの特徴づけ {#prb:sec-stc-characterization}
+
+指定された導関数つきの関数の族 $\mathcal{F}_{0}$ を、次をみたす組 $(f,f')$ の全体とする：$f$ は有界連続で $xf(x)$ も有界、$f'\colon\mathbb{R}\to\mathbb{R}$ は有界可測で、すべての $a<b$ について $f(b)-f(a)=\int_{a}^{b}f'$。ここで $f'$ は $f$ のほとんど至る所の導関数の一つの版を指定したもので、確率変数 $W$ が原子をもっても $f'(W)$ が定まるようにするためのものである。\ref{prb:stein-indicator-solution.3} と \ref{prb:stein-indicator-solution.4} から、$(f_{z},f_{z}')\in\mathcal{F}_{0}$ である。
+
+::: theorem スタインの特徴づけ {#prb:stein-characterization keywords="Stein's characterization of the normal distribution: W ~ N(0,1) iff E f'(W) = E W f(W) for all bounded continuous f with bounded x f(x) and bounded designated derivative f'; for every W and z, P(W <= z) - Phi(z) = E[f_z'(W) - W f_z(W)]" index="スタインの特徴づけ|すたいんのとくちょうづけ" refname="スタインの特徴づけ（正規分布）"}
+実数値確率変数 $W$ について、次の二つは同値である。
+1. $W\sim N(0,1)$。
+2. すべての $(f,f')\in\mathcal{F}_{0}$ について $E[f'(W)]=E[Wf(W)]$。
+
+さらに、任意の $W$ とすべての $z$ について
+$$
+\begin{aligned}
+P(W\le z)-\Phi(z)&=E\bigl[f_{z}'(W)-Wf_{z}(W)\bigr],\\
+d_{K}(W,Z)&=\sup_{z\in\mathbb{R}}\bigl|E[f_{z}'(W)-Wf_{z}(W)]\bigr|
+\end{aligned}
+\label{prb:eq-stein-kolmogorov}
+$$
+である。
+:::
+
+::: intuition
+正規分布は「$f'$ の期待値と $xf$ の期待値がつねに等しい」ただ一つの分布である。逆向きの証明では、分布関数の値をちょうど取り出すような $f$（スタイン方程式の解）を選ぶ。その結果、正規分布からのずれは、この等式がどれだけ破れるかで正確に測れる。
+:::
+
+::: proof
+**Step 1（1 ⇒ 2）.** 【主張：$W\sim N(0,1)$ なら $E[f'(W)]=E[Wf(W)]$】$(f,f')\in\mathcal{F}_{0}$ なら $f$ は局所絶対連続で、\ref{meas:ftc-lebesgue} から $f$ のほとんど至る所の導関数は指定された $f'$ とほとんど至る所で一致する。$W$ は密度をもつので、$f'(W)$ は版の取り方によらず a.s. に定まり、$E|f'(W)|\le\|f'\|<\infty$ である。\ref{prb:stein-identity-normal} から主張を得る。
+
+**Step 2（等式 \eqref{prb:eq-stein-kolmogorov}）.** 【主張：$P(W\le z)-\Phi(z)=E[f_{z}'(W)-Wf_{z}(W)]$】\ref{prb:stein-indicator-solution.3} から、すべての $x$ で $f_{z}'(x)-xf_{z}(x)=\mathbf{1}_{(-\infty,z]}(x)-\Phi(z)$ であり、両辺は有界である（$|xf_{z}|\le1$）。$x=W$ とおいて期待値をとれば主張を得る。上限をとれば $d_{K}$ の表示になる。
+
+**Step 3（2 ⇒ 1）.** $(f_{z},f_{z}')\in\mathcal{F}_{0}$ なので、2 と Step 2 からすべての $z$ で $P(W\le z)=\Phi(z)$ である。\ref{prb:distribution-function} から $W\sim N(0,1)$ である。
+
+::: hypcheck
+- **$xf(x)$ の有界性**：2 の式の $E[Wf(W)]$ が、$W$ の可積分性を仮定しなくても定まるために入れた。Step 3 では \ref{prb:stein-indicator-solution.2} で確かめた。
+- **指定された導関数**：Step 2 で $W$ が $z$ に原子をもつ場合にも等式をすべての点で使うために必要である。1 ⇒ 2 では $W$ が密度をもつので、版の取り方は効かない。
+- **族の大きさ**：2 ⇒ 1 には $\{(f_{z},f_{z}'):z\in\mathbb{R}\}$ だけで足りる。逆に 1 ⇒ 2 は、\ref{prb:stein-identity-normal} により $E|f'(Z)|<\infty$ の局所絶対連続な $f$ の全体に広げられる。
+:::
+:::
+
+::: example
+1. $W=\sigma Z$（$\sigma>0$）なら、\ref{prb:stein-identity-normal} を $x\mapsto f(\sigma x)$ に使って $E[Wf(W)]=\sigma^{2}E[f'(W)]$ なので、$E[f'(W)-Wf(W)]=(1-\sigma^{2})E[f'(\sigma Z)]$ である。等式の破れが分散のずれ $1-\sigma^{2}$ に比例することが見える。
+2. $W$ が $\pm1$ を確率 $\frac12$ ずつとるとき、奇関数 $f$ について $E[Wf(W)]=f(1)$, $E[f'(W)]=f'(1)$ で、$f(x)=x$ では等式が成り立つが、$f(x)=x^{3}$ では $E[f'(W)]=3\ne1=E[Wf(W)]$ である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** スタインの恒等式（\ref{prb:stein-identity-normal}）では $f$ の有界性も $f'$ の連続性も使わず、$E|f'(Z)|<\infty$ だけを仮定した。特徴づけの 2 ⇒ 1 では、検定関数の族として半直線の指示関数の解だけを使ったので、族を $C^{1}$ 関数に限っても（$f_{z}$ を滑らかな関数で近似すれば）同じ結論になるが、ここではその近似を避け、指定された導関数の形で述べた。
+
+**変形と一般化.** 同じ考え方は他の分布にも使える。密度 $p$ が区間上で正で十分滑らかなら、$(p f)'/p=f'+(\log p)'f$ という作用素が「$p$ の下で期待値 $0$」を特徴づける（密度の方法）。ポアソン分布では、差分の作用素 $\lambda f(k+1)-kf(k)$ が同じ役割を果たす（\see{prb:page-chen-stein}）。正規分布の作用素 $f'(x)-xf(x)$ は、$g=f'$ とおけばオルンシュタイン–ウーレンベック過程の生成作用素 $g''-xg'$（\see{prb:ou-generator}）にほかならない。出典：C. Stein, A bound for the error in the normal approximation to the distribution of a sum of dependent random variables, *Proc. Sixth Berkeley Symp. Math. Statist. Probab.* Vol. 2 (1972), 583–602（書誌は Project Euclid の目録で 2027-01-01 確認）、C. Stein, *Approximate Computation of Expectations*, IMS Lecture Notes–Monograph Series 7（1986。書誌は図書館目録で 2027-01-01 確認）。
+
+**高い視点から.** スタインの方法は、分布を「それを不変にする作用素」で捉える。正規分布は、$f'(x)-xf(x)$ の期待値を $0$ にする唯一の分布であり、この作用素はガウス測度の上の部分積分そのものである。誤差の評価は、(i) 距離を検定関数の上限で書き、(ii) 各検定関数についてスタイン方程式を解き、(iii) $W$ の構造（独立性・局所依存・結合）を使って $E[f'(W)-Wf(W)]$ を評価する、の三段階に分かれる。比喩で言えば、本物の硬貨かどうかを重さや直径で一つずつ比べる代わりに、「本物だけが必ず通り抜ける型」を作り、通り抜けるときの引っかかり具合で偽物の度合いを測るのである。
+:::
+
+## 問題 {#prb:sec-stc-problems}
+
+::: problem {#prb:prob-stc-moments}
+\ref{prb:stein-identity-normal} を $f(x)=x^{m}$ に使い、$Z\sim N(0,1)$ の偶数次のモーメントが $E[Z^{2m}]=(2m-1)!!$ であることを示せ。
+:::
+
+::: solution
+$f(x)=x^{2m-1}$ は局所絶対連続で $E|f'(Z)|<\infty$ なので、$E[Z^{2m}]=E[Zf(Z)]=E[f'(Z)]=(2m-1)E[Z^{2m-2}]$ である。$E[Z^{0}]=1$ から帰納法で $E[Z^{2m}]=(2m-1)(2m-3)\cdots1$ である。
+:::
+
+::: problem {#prb:prob-stc-uniform}
+$W$ を $[-\sqrt3,\sqrt3]$ 上の一様分布に従う確率変数とする（$E[W]=0$, $E[W^{2}]=1$）。$f(x)=x^{3}$ について $E[f'(W)]$ と $E[Wf(W)]$ を計算し、$W$ が正規分布に従わないことを確かめよ。
+:::
+
+::: solution
+$E[W^{2}]=1$, $E[W^{4}]=\frac{1}{2\sqrt3}\int_{-\sqrt3}^{\sqrt3}x^{4}\,dx=\frac{9}{5}$ である。$E[f'(W)]=3E[W^{2}]=3$, $E[Wf(W)]=E[W^{4}]=\frac95$ で等しくない。$f(x)=x^{3}$ は局所絶対連続で、$Z$ については $E|f'(Z)|<\infty$ なので、\ref{prb:stein-identity-normal} から $W$ は $N(0,1)$ に従わない（$W$ は有界なので、$f$ を $W$ の値域の外で有界になるよう変えれば $\mathcal{F}_{0}$ の元にでき、\ref{prb:stein-characterization} からも同じ結論を得る）。
+:::
+
+演習は \see{prb:sec-stc-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

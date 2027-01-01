@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>局所依存の正規近似 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="04-analysis/08-probability/23-steins-method/04-local-dependence.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 局所依存の正規近似 {#prb:page-stein-local-dependence keywords="normal approximation under local dependence by Stein's method, dependency graph, closed neighbourhoods N_i, max degree D, d_W(W, Z) <= sigma^{-3} sum E|X_i V_i^2| + sqrt(2/pi) sigma^{-2} sqrt(Var sum X_i V_i), corollary with D^2 sum E|X_i|^3 and D^{3/2} sqrt(sum E X_i^4), m-dependent sequences, number of triangles in G(n,p), occurrences of the pattern HH in coin tossing, Baldi-Rinott 1989, Chen-Shao 2004, Rucinski 1988"}
+
+独立でない確率変数の和でも、各項が「近くの」少数の項とだけ依存し、遠くの項とは独立なら、和は正規分布に近い。この状況を**依存グラフ**で表し、前のページの独立和の議論（\ref{prb:stein-independent-wasserstein}）を一般化する。独立な場合は一つの項 $\xi_{i}$ を抜けば残りと独立だったが、局所依存の場合は項 $X_{i}$ の**近傍**全体 $V_{i}=\sum_{j\in N_{i}}X_{j}$ を抜く。その代償として、誤差に「近傍との積 $X_{i}V_{i}$ の和の揺らぎ」という新しい項が現れる。応用として、ランダムグラフ $\mathcal{G}(n,p)$ の三角形の数と、硬貨投げでの表の連続 HH の出現回数の正規近似を、数値つきで示す。
+
+## 記法と定義の確認 {#prb:sec-stl-notation}
+
+::: notation
+- $Z\sim N(0,1)$、$d_{W}$ は \ref{prb:stein-probability-metrics}、族 $\mathcal{F}_{W}$（$\|f'\|\le\sqrt{2/\pi}$、$f'$ は $2$-リプシッツ）は \ref{prb:stein-basic-bounds} のとおり。$f\in\mathcal{F}_{W}$ なら、すべての $w,d$ について
+$$
+\bigl|f(w)-f(w-d)-df'(w)\bigr|=\Bigl|\int_{w-d}^{w}(f'(s)-f'(w))\,ds\Bigr|\le d^{2}
+$$
+である（$|f'(s)-f'(w)|\le2|s-w|$ を積分した）。
+- 独立性は \ref{prb:independence}、独立な族の関数の独立性は \ref{prb:pi-system-independence} のとおり。ランダムグラフ $\mathcal{G}(n,p)$ の辺は独立に確率 $p$ で現れる（\ref{comb:random-graph-basic}）。
+- 相加相乗平均の不等式から、実数 $a_{1},\dots,a_{k}$ について $|a_{1}\cdots a_{k}|\le\frac1k\sum_{j}|a_{j}|^{k}$ である。共分散はコーシー–シュワルツの不等式から $|\operatorname{Cov}(Y,Y')|\le\frac12(E[Y^{2}]+E[Y'^{2}])$ をみたす。
+- 体系は $\ZFC$。**選択公理**：このページの議論の中では使わない。
+:::
+
+## 依存グラフ {#prb:sec-stl-graph}
+
+::: definition 依存グラフ {#prb:dependency-graph keywords="dependency graph of a finite family of random variables: a graph on the index set such that for disjoint sets A, B with no edge between them the families (X_i)_{i in A} and (X_j)_{j in B} are independent; closed neighbourhood N_i; maximal size D of N_i" index="依存グラフ|いぞんぐらふ"}
+有限集合 $I$ で添字づけられた確率変数の族 $(X_{i})_{i\in I}$ と、$I$ を頂点集合とする（単純無向）グラフ $G$ について、$G$ が $(X_{i})$ の**依存グラフ**であるとは、互いに交わらない $A,B\subset I$ で $A$ と $B$ の間に辺がないものについて、$(X_{i})_{i\in A}$ と $(X_{j})_{j\in B}$ が独立であることをいう。$N_{i}\defeq\{i\}\cup\{j:ij\text{ は辺}\}$ を $i$ の閉近傍、$D\defeq\max_{i}|N_{i}|$ とおく。
+:::
+
+::: intuition
+依存グラフは「誰と誰が影響し合っているか」の地図である。地図の上で辺でつながっていない二つのグループは、まとめて独立になる。各頂点の近傍が小さいほど、全体は独立に近い。
+:::
+
+::: example
+1. 独立な族では、辺のないグラフが依存グラフで、$N_{i}=\{i\}$、$D=1$ である。
+2. $\varepsilon_{1},\varepsilon_{2},\dots$ が独立なとき、$X_{i}\defeq g(\varepsilon_{i},\dots,\varepsilon_{i+m})$ の族（$m$-依存列）では、$|i-j|\le m$ のときに辺を張ったグラフが依存グラフで、$D\le2m+1$ である。$A$ と $B$ の間に辺がなければ、$(X_{i})_{i\in A}$ と $(X_{j})_{j\in B}$ は交わらない $\varepsilon$ の集まりの関数だからである。
+3. $\mathcal{G}(n,p)$ の 3 点集合 $a$ ごとの「$a$ が三角形をなす」ことの指示関数 $Y_{a}$ の族では、二つの 3 点集合が 2 点以上を共有する（辺を共有する）ときに辺を張ったグラフが依存グラフで、$|N_{a}|=1+3(n-3)=3n-8$ である。辺の集合が交わらない 3 点集合の集まりは、交わらない辺の集まりの関数だからである。
+:::
+
+::: lemma 依存グラフの基本性質 {#prb:dependency-graph-basic keywords="in a dependency graph X_i is independent of (X_j)_{j not in N_i}, and E X_i X_j = E X_i E X_j for j not in N_i; relation j in N_i is symmetric" index="依存グラフの基本性質|いぞんぐらふのきほんせいしつ"}
+$G$ を $(X_{i})_{i\in I}$ の依存グラフとする。
+1. $X_{i}$ と $(X_{j})_{j\notin N_{i}}$ は独立である。
+2. $X_{i},X_{j}\in L^{2}$、$j\notin N_{i}$ なら $E[X_{i}X_{j}]=E[X_{i}]E[X_{j}]$ である。
+3. $j\in N_{i}$ と $i\in N_{j}$ は同値で、$|\{i:j\in N_{i}\}|=|N_{j}|\le D$ である。
+:::
+
+::: proof
+1 は定義を $A=\{i\}$, $B=I\setminus N_{i}$ に使えばよい（$i$ と $B$ の間に辺はない）。2 は 1 と独立な確率変数の積の期待値の公式から従う。3 はグラフが無向であることから従う。
+:::
+
+## 局所依存の正規近似 {#prb:sec-stl-theorem}
+
+::: theorem 局所依存の正規近似 {#prb:stein-local-dependence keywords="Stein's method under local dependence: for mean zero X_i with dependency graph, sigma^2 = Var(sum X_i) > 0, W = sum X_i / sigma, V_i = sum_{j in N_i} X_j, d_W(W, Z) <= sigma^{-3} sum E|X_i| V_i^2 + sqrt(2/pi) sigma^{-2} sqrt(Var(sum X_i V_i))" index="局所依存の正規近似|きょくしょいぞんのせいききんじ" refname="局所依存の正規近似"}
+$(X_{i})_{i\in I}$ を $E[X_{i}]=0$, $E[X_{i}^{4}]<\infty$ をみたす確率変数の有限族、$G$ をその依存グラフとし、$\sigma^{2}\defeq\operatorname{Var}(\sum_{i}X_{i})>0$、$W\defeq\sigma^{-1}\sum_{i}X_{i}$、$V_{i}\defeq\sum_{j\in N_{i}}X_{j}$ とおく。このとき
+$$
+d_{W}(W,Z)\le\frac{1}{\sigma^{3}}\sum_{i\in I}E\bigl[|X_{i}|V_{i}^{2}\bigr]+\frac{\sqrt{2/\pi}}{\sigma^{2}}\sqrt{\operatorname{Var}\Bigl(\sum_{i\in I}X_{i}V_{i}\Bigr)}
+$$
+である。
+:::
+
+::: intuition
+各項が近所の項とだけ依存しているなら、和は正規分布に近い。誤差は二つの部分からなる：近所との結びつきの強さ（第 1 項）と、近所との積の合計が一定の値（分散）のまわりでどれだけ揺らぐか（第 2 項）である。
+:::
+
+::: proof
+**Step 1（近傍を抜く）.** 【主張：$f\in\mathcal{F}_{W}$ について $E[Wf(W)]=\sigma^{-1}\sum_{i}E[X_{i}(f(W)-f(W-\sigma^{-1}V_{i}))]$】$W-\sigma^{-1}V_{i}=\sigma^{-1}\sum_{j\notin N_{i}}X_{j}$ は、\ref{prb:dependency-graph-basic.1} から $X_{i}$ と独立である。$E[X_{i}]=0$ なので $E[X_{i}f(W-\sigma^{-1}V_{i})]=0$ であり（$f$ は有界）、$E[Wf(W)]=\sigma^{-1}\sum_{i}E[X_{i}f(W)]$ から主張を得る。
+
+**Step 2（テイラー展開）.** 【主張：$\bigl|E[Wf(W)]-\sigma^{-2}E[f'(W)T]\bigr|\le\sigma^{-3}\sum_{i}E[|X_{i}|V_{i}^{2}]$、ただし $T\defeq\sum_{i}X_{i}V_{i}$】記法の不等式を $w=W$, $d=\sigma^{-1}V_{i}$ に使うと $|f(W)-f(W-\sigma^{-1}V_{i})-\sigma^{-1}V_{i}f'(W)|\le\sigma^{-2}V_{i}^{2}$ である。これに $\sigma^{-1}|X_{i}|$ を掛けて期待値をとり、$i$ について足せばよい（4 次のモーメントが有限なので、相加相乗平均の不等式から各項は可積分である）。
+
+**Step 3（$T$ の平均）.** 【主張：$E[T]=\sigma^{2}$】\ref{prb:dependency-graph-basic.2} から $j\notin N_{i}$ なら $E[X_{i}X_{j}]=0$ なので
+$$
+E[T]=\sum_{i}\sum_{j\in N_{i}}E[X_{i}X_{j}]=\sum_{i,j\in I}E[X_{i}X_{j}]=\operatorname{Var}\Bigl(\sum_{i}X_{i}\Bigr)=\sigma^{2}
+$$
+である。
+
+**Step 4（結論）.** Step 2・3 から
+$$
+\bigl|E[f'(W)-Wf(W)]\bigr|\le\Bigl|E\Bigl[f'(W)\Bigl(1-\frac{T}{\sigma^{2}}\Bigr)\Bigr]\Bigr|+\frac{1}{\sigma^{3}}\sum_{i}E[|X_{i}|V_{i}^{2}]
+$$
+で、右辺第 1 項は $\|f'\|\sigma^{-2}E|T-E[T]|\le\sqrt{2/\pi}\,\sigma^{-2}\operatorname{Var}(T)^{1/2}$ 以下である。$E|W|\le1$ なので \ref{prb:stein-basic-bounds} から主張を得る。
+
+::: hypcheck
+- **依存グラフ**：Step 1 で $X_{i}$ と $W-\sigma^{-1}V_{i}$ の独立性に、Step 3 で近傍の外との無相関に使った。近傍の外との独立性を仮定せず無相関だけを仮定すると、Step 1 が成り立たない。
+- **4 次のモーメント**：$\operatorname{Var}(T)$ が有限であるために使った。第 1 項だけなら 3 次のモーメントで足りる。
+- **平均 $0$**：Step 1 の $E[X_{i}f(W-\sigma^{-1}V_{i})]=0$ に使った。
+:::
+:::
+
+独立な場合（$N_{i}=\{i\}$、$\sum_{i}E[X_{i}^{2}]=1$）には、$T=\sum_{i}X_{i}^{2}$ なので第 2 項は $\sqrt{2/\pi}\,(\sum_{i}\operatorname{Var}(X_{i}^{2}))^{1/2}$ で、4 次のモーメントが必要になる。3 次のモーメントだけで済んだ \ref{prb:stein-independent-wasserstein} は、$K$ 関数で $T$ の揺らぎを避けた、独立な場合に特有の改良である。
+
+::: corollary 依存グラフの次数による評価 {#prb:stein-local-dependence-degree keywords="corollary of Stein's method under local dependence with maximal closed neighbourhood size D: d_W(W, Z) <= D^2 sigma^{-3} sum E|X_i|^3 + 2 sqrt(2/pi) D^{3/2} sigma^{-2} sqrt(sum E X_i^4); for m-dependent sequences D = 2m + 1" index="依存グラフの次数による評価|いぞんぐらふのじすうによるひょうか"}
+\ref{prb:stein-local-dependence} の仮定の下で
+$$
+d_{W}(W,Z)\le\frac{D^{2}}{\sigma^{3}}\sum_{i}E|X_{i}|^{3}+\frac{2\sqrt{2/\pi}\,D^{3/2}}{\sigma^{2}}\sqrt{\sum_{i}E[X_{i}^{4}]}
+$$
+である。
+:::
+
+::: proof
+**Step 1（第 1 項）.** 【主張：$\sum_{i}E[|X_{i}|V_{i}^{2}]\le D^{2}\sum_{i}E|X_{i}|^{3}$】$V_{i}^{2}\le\sum_{j,k\in N_{i}}|X_{j}X_{k}|$ と相加相乗平均の不等式から
+$$
+\begin{aligned}
+\sum_{i}E[|X_{i}|V_{i}^{2}]&\le\frac13\sum_{i}\sum_{j,k\in N_{i}}\bigl(E|X_{i}|^{3}+E|X_{j}|^{3}+E|X_{k}|^{3}\bigr)\\
+&\le\frac13\Bigl(D^{2}\sum_{i}E|X_{i}|^{3}+2D\sum_{i}\sum_{j\in N_{i}}E|X_{j}|^{3}\Bigr)
+\end{aligned}
+$$
+であり、\ref{prb:dependency-graph-basic.3} から $\sum_{i}\sum_{j\in N_{i}}E|X_{j}|^{3}=\sum_{j}|N_{j}|E|X_{j}|^{3}\le D\sum_{j}E|X_{j}|^{3}$ なので主張を得る。
+
+**Step 2（第 2 項：共分散が消える組）.** 【主張：$\operatorname{Var}(T)\le\sum_{a}|R(a)|E[Y_{a}^{2}]$】$P\defeq\{(i,j):j\in N_{i}\}$、$a=(i,j)\in P$ について $Y_{a}\defeq X_{i}X_{j}$ とおくと $T=\sum_{a\in P}Y_{a}$ である。$R(a)$ を、$\{k,l\}\cap(N_{i}\cup N_{j})\ne\emptyset$ となる $b=(k,l)\in P$ の全体とする。$b\notin R(a)$ なら $\{k,l\}$ と $\{i,j\}$ は交わらず間に辺もないので、依存グラフの定義から $(X_{i},X_{j})$ と $(X_{k},X_{l})$ は独立で $\operatorname{Cov}(Y_{a},Y_{b})=0$ である。$b\in R(a)$ と $a\in R(b)$ は同値なので、
+$$
+\operatorname{Var}(T)\le\sum_{a}\sum_{b\in R(a)}\frac{E[Y_{a}^{2}]+E[Y_{b}^{2}]}{2}=\sum_{a}|R(a)|\,E[Y_{a}^{2}]
+$$
+である。
+
+**Step 3（数え上げ）.** 【主張：$\operatorname{Var}(T)\le4D^{3}\sum_{i}E[X_{i}^{4}]$】$b=(k,l)\in R(a)$ なら、$k\in N_{i}\cup N_{j}$（$k$ の選び方は $2D$ 通り以下、$l\in N_{k}$ は $D$ 通り以下）か、$l\in N_{i}\cup N_{j}$（同様に $2D\cdot D$ 通り以下。$k\in N_{l}$ を使う）なので $|R(a)|\le4D^{2}$ である。$E[Y_{a}^{2}]\le\frac12(E[X_{i}^{4}]+E[X_{j}^{4}])$ と Step 1 と同じ数え方から $\sum_{a}E[Y_{a}^{2}]\le D\sum_{i}E[X_{i}^{4}]$ である。合わせて主張を得る。$\sqrt{4D^{3}}=2D^{3/2}$ として定理に代入すればよい。
+:::
+
+## 応用：三角形の数とパターンの出現回数 {#prb:sec-stl-applications}
+
+::: proposition ランダムグラフの三角形の数の正規近似 {#prb:triangle-count-normal keywords="normal approximation of the number T of triangles in G(n,p): Var T = C(n,3) p^3 (1 - p^3 + 3(n-3) p^2 (1-p)), d_W((T - E T)/sigma, Z) <= explicit bound with D = 3n - 8, which is O(1/n) for fixed p" index="三角形の数の正規近似|さんかくけいのかずのせいききんじ"}
+$T$ を $\mathcal{G}(n,p)$（$n\ge3$, $0<p<1$）の三角形の個数、$N\defeq\binom n3$、$D\defeq3n-8$ とする。
+1. $E[T]=Np^{3}$、$\sigma^{2}\defeq\operatorname{Var}(T)=Np^{3}\bigl(1-p^{3}+3(n-3)p^{2}(1-p)\bigr)$。
+2. $q\defeq p^{3}$ とおくと、
+$$
+\begin{aligned}
+d_{W}\Bigl(\frac{T-E[T]}{\sigma},Z\Bigr)&\le\frac{D^{2}Nq(1-q)\bigl((1-q)^{2}+q^{2}\bigr)}{\sigma^{3}}\\
+&\quad+\frac{2\sqrt{2/\pi}\,D^{3/2}\sqrt{Nq(1-q)((1-q)^{3}+q^{3})}}{\sigma^{2}}
+\end{aligned}
+$$
+である。
+3. $p$ を固定すれば、右辺は $O(1/n)$ である。
+:::
+
+::: proof
+3 点集合 $a$ ごとに $Y_{a}$ を $a$ が三角形をなすことの指示関数とすると、$T=\sum_{a}Y_{a}$、$E[Y_{a}]=q$ である。二つの異なる 3 点集合は、共有する点が 1 点以下なら共有する辺がなく独立、ちょうど 2 点を共有するなら 1 辺を共有して $E[Y_{a}Y_{b}]=p^{5}$ である。ちょうど 2 点を共有する順序対 $(a,b)$ は $3N(n-3)$ 個なので
+$$
+\operatorname{Var}(T)=N(q-q^{2})+3N(n-3)(p^{5}-p^{6})
+$$
+であり、1 を得る。$X_{a}\defeq Y_{a}-q$ の族は、例 3 の依存グラフ（$|N_{a}|=D$）をもち、$E|X_{a}|^{3}=q(1-q)^{3}+(1-q)q^{3}$、$E[X_{a}^{4}]=q(1-q)^{4}+(1-q)q^{4}$ である。\ref{prb:stein-local-dependence-degree} に代入すれば 2 を得る。3 について、$p$ を固定すると $\sigma^{2}\ge3N(n-3)p^{5}(1-p)$ は $n^{4}$ の程度、$N$ は $n^{3}$、$D$ は $n$ の程度なので、第 1 項は $n^{2}\cdot n^{3}/n^{6}$、第 2 項は $n^{3/2}\cdot n^{3/2}/n^{4}$ の程度で、どちらも $O(1/n)$ である。
+:::
+
+::: proposition 表の連続の出現回数の正規近似 {#prb:pattern-hh-normal keywords="number of occurrences of the pattern HH in n+1 independent coin tosses with success probability p: mean n p^2, variance n(p^2 - p^4) + 2(n-1)(p^3 - p^4), 1-dependent with D = 3, d_W = O(n^{-1/2})" index="パターンの出現回数の正規近似|ぱたーんのしゅつげんかいすうのせいききんじ"}
+$\varepsilon_{1},\dots,\varepsilon_{n+1}$ を独立で $P(\varepsilon_{i}=1)=p\in(0,1)$ の確率変数とし、$H\defeq\sum_{i=1}^{n}\varepsilon_{i}\varepsilon_{i+1}$（表の後に表が続く回数）とする（$n\ge2$）。$r\defeq p^{2}$ とおくと、
+1. $E[H]=nr$、$\sigma^{2}\defeq\operatorname{Var}(H)=n(r-r^{2})+2(n-1)(p^{3}-p^{4})$、
+2. $d_{W}\bigl((H-nr)/\sigma,Z\bigr)\le9nr(1-r)((1-r)^{2}+r^{2})/\sigma^{3}+2\sqrt{2/\pi}\,3^{3/2}\sqrt{nr(1-r)((1-r)^{3}+r^{3})}/\sigma^{2}$
+である。右辺は $O(n^{-1/2})$ である。
+:::
+
+::: proof
+$Y_{i}\defeq\varepsilon_{i}\varepsilon_{i+1}$ は $E[Y_{i}]=r$、$E[Y_{i}Y_{i+1}]=p^{3}$、$|i-j|\ge2$ なら $Y_{i},Y_{j}$ は独立なので、1 の分散の式を得る。$X_{i}\defeq Y_{i}-r$ は例 2（$m=1$）の依存グラフをもち $D\le3$ で、3 次・4 次のモーメントは三角形の場合と同じ形である。\ref{prb:stein-local-dependence-degree} に代入すれば 2 を得る。$\sigma^{2}$ は $n$ の程度なので、両項とも $n^{-1/2}$ の程度である。
+:::
+
+::: table 局所依存の評価と実際の距離 {#prb:table-stein-local-dependence}
+| 例 | $n$ | \ref{prb:stein-local-dependence-degree} の評価 | 実際の $d_{W}$ |
+|---|---|---|---|
+| 三角形の数（$p=\frac12$） | 10 | 22.36 | 0.139（模擬実験） |
+| 三角形の数（$p=\frac12$） | 20 | 13.23 | 0.071（模擬実験） |
+| 三角形の数（$p=\frac12$） | 40 | 7.11 | 0.034（模擬実験） |
+| 三角形の数（$p=\frac12$） | 1000 | 0.302 | — |
+| 三角形の数（$p=\frac12$） | 10000 | 0.0303 | — |
+| HH の回数（$p=\frac12$） | 100 | 1.370 | 0.0566 |
+| HH の回数（$p=\frac12$） | 1000 | 0.432 | 0.0178 |
+| HH の回数（$p=\frac12$） | 10000 | 0.136 | 0.0056 |
+:::
+
+表の値は Python で計算した（2027-01-01）。HH の回数の実際の $d_{W}$ は、直前の硬貨の表裏と回数を状態にした漸化式で正確な分布を求め、\ref{prb:stein-wasserstein-cdf.2} の積分で計算した。三角形の数の「模擬実験」は、$\mathcal{G}(n,\frac12)$ を $2\times10^{4}$ 回生成した経験分布と正規分布の間の $\int|F-\Phi|$ で、標本の揺らぎによる誤差（$0.01$ 程度）を含む。評価はどちらの例でも正しい速さ（三角形では $1/n$、HH では $n^{-1/2}$）を与えるが、定数は三角形で 150〜200 倍、HH で 24 倍ほど大きい。三角形の評価が $n\le40$ で $1$ を超えて役に立たないのは、次数 $D=3n-8$ による粗い数え上げ（\ref{prb:stein-local-dependence-degree}）のためで、\ref{prb:stein-local-dependence} の二つの項を直接計算すればずっと良くなる。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 同分布性も、近傍の大きさがそろっていることも使わなかった。依存グラフの性質のうち、証明で本当に使ったのは「$X_{i}$ と近傍の外が独立」（Step 1）と「$(X_{i},X_{j})$ と遠くの組が独立」（系の Step 2）だけである。
+
+**変形と一般化.** 依存グラフによる正規近似の評価は P. Baldi, Y. Rinott, On normal approximations of distributions in terms of dependency graphs, *Ann. Probab.* 17 (1989), 1646–1650 に始まり、L. H. Y. Chen, Q.-M. Shao, Normal approximation under local dependence, *Ann. Probab.* 32 (2004), 1985–2028 がコルモゴロフ距離の一様・非一様な評価に拡げた（どちらも書誌と要旨を Project Euclid と arXiv で 2027-01-01 確認、本文は読んでいない）。このページの定理と系は、N. Ross の概説（*Probab. Surveys* 8 (2011)）の定理 3.5 と同じ形で、系の定数 $2\sqrt{2/\pi}$ は概説の $\sqrt{28/\pi}$ より小さい（分散の数え上げを $|R(a)|\le4D^{2}$ でまとめたため）。$\mathcal{G}(n,p)$ の部分グラフの個数については、A. Ruciński, When are small subgraphs of a random graph normally distributed?, *Probab. Theory Related Fields* 78 (1988), 1–10 が、三角形の個数が漸近正規になるのは $np\to\infty$ かつ $n^{2}(1-p)\to\infty$ のときに限ることを示した（書誌は Springer の記録で確認、主張は図書目録の要約による二次資料、2027-01-01）。上の評価は $p$ が $0$ に近いときこの条件を再現しない。
+
+**高い視点から.** 独立性を「依存の範囲が有限」に弱めても、中心極限定理の仕組み（多数の小さな寄与の足し合わせ）は壊れない。スタインの方法は、依存の範囲を「近傍を抜いたテイラー展開」で処理し、依存の代償を揺らぎの項 $\operatorname{Var}(\sum X_{i}V_{i})$ として明示する。比喩で言えば、隣近所とだけ噂話をする大きな町では、町全体の意見の分布は、一人ひとりが独立に意見を決める町とほとんど変わらない。違いは「ご近所の輪」の大きさと、輪の中での意見の揃い方だけで測れる。
+:::
+
+## 問題 {#prb:sec-stl-problems}
+
+::: problem {#prb:prob-stl-moving-average}
+$\varepsilon_{1},\varepsilon_{2},\dots$ を独立で $\pm1$ を確率 $\frac12$ ずつとる確率変数とし、$X_{i}\defeq\varepsilon_{i}\varepsilon_{i+1}$（$i=1,\dots,n$）とする。$X_{i}$ が互いに独立でもあることを示し、$W=n^{-1/2}\sum_{i}X_{i}$ について \ref{prb:stein-independent-wasserstein} と \ref{prb:stein-local-dependence-degree} の評価を比べよ。
+:::
+
+::: solution
+$(\varepsilon_{1},\dots,\varepsilon_{n+1})\mapsto(\varepsilon_{1},X_{1},\dots,X_{n})$ は $\{\pm1\}^{n+1}$ の全単射（$\varepsilon_{i+1}=X_{i}\varepsilon_{i}$ で逆がとれる）なので、$(\varepsilon_{1},X_{1},\dots,X_{n})$ は $\{\pm1\}^{n+1}$ 上の一様分布に従い、とくに $X_{1},\dots,X_{n}$ は独立で $\pm1$ を確率 $\frac12$ ずつとる。独立和として $\gamma=n^{-1/2}$ なので $d_{W}\le3n^{-1/2}$ である。依存グラフ（$m=1$, $D=3$）として扱うと、$\sigma^{2}=n$, $E|X_{i}|^{3}=E[X_{i}^{4}]=1$ から $d_{W}\le9n^{-1/2}+2\sqrt{2/\pi}\cdot3^{3/2}n^{-1/2}\approx17.3n^{-1/2}$ である。依存グラフは独立性を見落とす分だけ粗い。
+:::
+
+::: problem {#prb:prob-stl-triangle-variance}
+\ref{prb:triangle-count-normal.1} の分散の式で、$p$ が固定され $n\to\infty$ のとき、$\operatorname{Var}(T)$ の主要項が $\frac{1}{2}n^{4}p^{5}(1-p)$ であることを示せ。三角形の個数の揺らぎを主に生むのは何か。
+:::
+
+::: solution
+$N=\binom n3\sim n^{3}/6$ なので $3N(n-3)(p^{5}-p^{6})\sim\frac{n^{4}}{2}p^{5}(1-p)$ で、$N(q-q^{2})$ は $n^{3}$ の程度である。主要項は、1 辺を共有する三角形の組の共分散から来る。すなわち揺らぎは主に辺の数の揺らぎによる：辺が平均より多いと、その辺を含む約 $n$ 個の三角形の候補が一斉に増える。
+:::
+
+演習は \see{prb:sec-stl-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
