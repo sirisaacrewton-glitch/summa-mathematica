@@ -11888,3 +11888,19 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 01-foundations/05-proof-theory/07-reverse-mathematics/06-friedman.html ― 2027-01-01 ― 修正 1 件：2026-12-31 に付けた「未確認」の注を取り消した（2026-12-22 に照合済みだったため。田中一之 編『ゲーデルと 20 世紀の論理学 3』第 II 部第 3 章 補題 3.28 の後の注意。2026-12-23 にも「補題 3.28 とその注で照合」）
 - 02-algebra/03-commutative-algebra/04-completion-dimension/02-completion.html ― 2027-01-01 ― 修正 1 件：2026-12-31 に付けた「定理番号は未確認」の注を取り消した（2026-12-23 に永田 定理 8.0.3 を原典で照合済み）
 - 01-foundations/04-set-theory/06-constructible-sets/03-ac-gch-in-l.html ― 2027-01-01 ― 修正 1 件：2026-12-31 に付けた「典拠は未確認」を取り消し、照合済みの Kunen（1980）第 VI 章 §4 を典拠として明記（ゲーデル 1940 の原論文は未確認と区別）
+- 01-foundations/05-proof-theory/09-type-theory/03-system-f.html ― 2027-01-01 ― 修正 1 件：問題 prob-f-exponent の「exp c_m c_n ↠ c_{m^n}」は n=0 で偽（c_0 c_m →β λx.x は β 正規形で c_1=λf x.f x と異なり、η 同値なだけ）。問題文と解答を n≥1 に限定し、n=0 で起こることを解答に書いた
+- 06-applied-mathematics/06-social-sciences/01-social-choice/05-escapes.html ― 2027-01-01 ― 修正 1 件：単峰的な領域での多数決・中央値の規則の「独裁者をもたない」は |A|=1 で偽（どの投票者も空に独裁者）なので、定理の主張・Step・hypcheck に |A|≥2 を補った
+- 05-geometry-topology/04-manifolds/05-transversality/05-oriented-degree.html ― 2027-01-01 ― 修正 1 件：2026-12-31 に「章・番号は原典で確かめられなかった」とした Hirsch GTM 33 第 5 章 補題 1.5・定理 1.6 (a) の注を 12-31 より前の文に戻した（12-23 に同じ典拠を付けた記録があり、原典でも補題 1.5＝連続写像はホモトピックな C^∞ 写像で近似できる、定理 1.6 (a)＝ホモトピックな写像は写像度が等しい、を確認）
+- 01-foundations/02-model-theory/02-types-and-countable-models/04-indiscernibles.html ― 2027-01-01 ― 修正 1 件：導入の「無限モデルをもつ理論は任意の無限濃度で自己同型の多いモデルをもつ」は言語が非可算だと偽（濃度が言語より小さいモデルがないことがある）。「可算言語の理論」に直し、系への参照と非可算言語の場合の条件を補った
+- 05-geometry-topology/05-differential-geometry/06-connections-chern-weil/05-gauss-bonnet.html ― 2027-01-01 ― 修正 1 件：導入で主定理の証明を「チャーンの方法による」と断言していたが、補足では原論文未確認としている。導入を「チャーンの方法として一般に紹介されるもの（原論文との照合はしていない）」に改めた
+- 05-geometry-topology/04-manifolds/06-morse-theory/01-morse-lemma.html ― 2027-01-01 ― 修正 1 件：補足の「証明は C^{k+2} 級なら C^k 級の座標を与える」に k≥1 の条件を補った（H_ij は C^k 級で、Step 4 の逆関数定理には C^1 が要るので k=0 ではこの証明は座標を与えない）
+- 04-analysis/03-measure-theory/01-measures/04-measurable-functions.html ― 2027-01-01 ― 修正 1 件：ルジンの定理 Step 4 の延長が一般のティーツェの拡張定理 top:tietze（証明に DC を使う）を引いており、記法の「可算選択公理だけ」と合わなかったので、距離空間版 top:tietze-metric-zf（ZF）に引用を替え、記法と選択公理の行を合わせた
+- 06-applied-mathematics/04-mathematical-economics/10-ai-economy/05-oshi-economy.html ― 2027-01-01 ― 修正 1 件：hypcheck の「代替の弾力性は現時点では測られていない（分からない）」という確認なしの断定を「確立した推定値は見当たらない（未確認）」に（2026-12-21 の記録にある修正が本文に反映されていなかった）
+- 02-algebra/01-linear-algebra/03-eigen/02-jordan.html ― 2027-01-01 ― 修正 1 件：hypcheck の「ℝ 上の回転行列は…有理標準形 C(t²+1) をもつ」を「90° の回転行列」に限定（一般の角 θ では C(t²−2cosθ t+1)、θ=π では −I でジョルダン標準形をもつ）
+- 02-algebra/03-commutative-algebra/05-dedekind-domains/06-counterexamples.html ― 2027-01-01 ― 修正 1 件：ring:subring-not-noetherian の主張で「有限生成の例もある」（k[x,xy,xy²,…] 自体は有限生成でない。有限生成ならヒルベルトの基底定理でネーター）を「有限生成な k 代数 k[x,y] の部分環の例」に直した
+- 02-algebra/01-linear-algebra/01-vector-spaces/02-linear-maps.html ― 2027-01-01 ― 修正 1 件：注意（無限次元の双対）の「章・定理番号は原典で確かめられなかった」を、Jacobson GTM 31 第 IX 章 §5 定理 2（斜体上、dim V* = |Δ|^{dim V}）を本文で確認した旨に置き換えた
+- 02-algebra/04-associative-rings/01-module-theory/02-exact-sequences.html ― 2027-01-01 ― 修正 1 件：Hom と直和・直積の hypcheck「後者で ∏ を ⊕ に替えると、X が有限生成なら成り立つ」は左辺の ∏ だけを替える読みでは偽（X=R で ⊕M_i と ∏M_i）。両辺を替えた Hom(X,⊕M_i)≅⊕Hom(X,M_i)（自然な写像）が有限生成で成り立つと明記し、左辺だけ替えた場合は単射だが全射でないことを付記
+- 06-applied-mathematics/04-mathematical-economics/02-market-failures/01-externalities.html ― 2027-01-01 ― 修正 1 件：交渉の費用の問題の「いくら以上」を、解答 k>1/4（k=1/4 では利得 0 で決まらない）に合わせ「いくらより大きければ」とした
+- 06-applied-mathematics/04-mathematical-economics/08-actuarial/04-pensions.html ― 2027-01-01 ― 修正 1 件：補足の「現在価値の和が収束せず」が何の和かを明記（拠出の現在価値。損失の現在価値は G=1+r で 0 なので、問題の解答と食い違って読めた）
+- 01-foundations/03-computation/03-advanced-computability/08-friedberg-muchnik.html ― 2027-01-01 ― 修正 1 件：資料欄の新井 §6.4 の定理番号に、2026-12-22 に照合できなかったことを明記
+- 01-foundations/02-model-theory/04-uncountable-categoricity/03-vaught-pairs.html ― 2027-01-01 ― 修正 1 件：資料欄の新井 系 5.6.16 に、2026-12-22 に照合できなかったことを明記
