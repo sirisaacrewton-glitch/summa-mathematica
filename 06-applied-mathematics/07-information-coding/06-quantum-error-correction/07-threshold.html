@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>連接符号としきい値定理 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/07-information-coding/06-quantum-error-correction/07-threshold.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 連接符号としきい値定理 {#info:page-qec-threshold keywords="concatenated codes, code capacity model with independent Pauli errors and hierarchical decoding, logical failure probability p_l <= (c p)^{2^l}/c with c = binom(n,2), threshold 1/c, polylogarithmic overhead, threshold theorem for fault-tolerant quantum computation (Aharonov-Ben-Or, Kitaev, Knill-Laflamme-Zurek), surface code below threshold experiment (Google Quantum AI, Nature 2025), asymptotically good quantum LDPC codes (Panteleev-Kalachev 2022), quantum Tanner codes"}
+
+距離 $d$ の符号一つでは、物理的な誤りの確率 $p$ をいくら小さくしても、論理的な誤りの確率は $p^{\lceil d/2\rceil}$ 程度までしか下がらない。誤りの確率を任意に小さくするには、距離が大きくなる符号の族が要る。このページでは、まず、符号の中にさらに符号を埋め込む**連接符号**について、各量子ビットが独立にパウリ誤りを受け、符号化・シンドロームの測定・訂正そのものは誤らないという模型で、物理的な誤りの確率が $1/\binom n2$ 未満なら論理的な誤りの確率が二重指数的に $0$ に近づくことを完全に証明する。次に、ゲートや測定そのものも誤る現実的な状況での**しきい値定理**を、出典とともに主張だけ述べる。最後に、表面符号でしきい値以下の動作を示した実験と、量子 LDPC 符号の理論の進展を、日付とともに紹介する。
+
+## 記法と定義の確認 {#info:sec-qec-th-notation}
+
+::: notation
+- スタビライザー符号、シンドローム、正規化群、論理パウリ演算子、距離は \ref{info:page-qec-stabilizer} と \ref{info:page-qec-logical-distance} のとおりである。
+- パウリ作用素を位相を除いて考えるときは、$\varphi$ の像 $\F_{2}^{2n}$ の元と同一視する（\ref{info:qec-pauli-group-props.1}）。一量子ビットのパウリ作用素は位相を除いて $I,X,Y,Z$ の四つである。
+- 確率は有限の確率空間の上で考え、事象の独立性は通常の意味である。
+- **選択公理**：使わない。
+:::
+
+## 連接符号の模型 {#info:sec-qec-th-concatenation}
+
+::: definition 復号写像と連接 {#info:qec-concatenation-model keywords="decoder of an [[n,1,d]] stabilizer code D with d >= 3: a correction R_sigma for each syndrome correcting all errors of weight <= 1; the logical residue lambda(E) in {I, X, Y, Z}; level-l decoding map lambda_l of the concatenated code defined recursively on Pauli errors of n^l qubits" index="連接符号|れんせつふごう, 復号写像|ふくごうしゃぞう" refname="連接符号の復号写像"}
+$D$ を距離 $3$ 以上の $[[n,1]]$ スタビライザー符号とし、スタビライザー群を $S$、論理パウリ演算子を $\bar X,\bar Z$（\tref{info:qec-logical-paulis}）とする。
+1. 各シンドローム $\sigma$ について、$\sigma(R_{\sigma})=\sigma$ となるパウリ作用素 $R_{\sigma}$ を、重み $1$ 以下のもので $\sigma$ をシンドロームにもつものがあればその一つとし、なければ任意に一つ選んで固定する。$n$ 量子ビットのパウリ作用素 $E$ について、$R_{\sigma(E)}^{*}E\in N(S)$ は $\lambda s\bar X^{a}\bar Z^{b}$（$s\in S$、$a,b\in\F_{2}$）の形にただ一通りに書ける。このとき $\Lambda(E)\defeq X^{a}Z^{b}$（位相を除く）を $E$ の**論理的な残差**という。
+2. $\Lambda_{0}(E)\defeq E$（一量子ビットのパウリ作用素、位相を除く）とし、$\ell\ge1$ について、$n^{\ell}$ 量子ビットを $n$ 個の $n^{\ell-1}$ 量子ビットの組（**第 $\ell-1$ 段のブロック**）に分け、パウリ作用素 $E=E_{1}\otimes\dots\otimes E_{n}$（$E_{j}$ は第 $j$ ブロックの上のパウリ作用素）について次のように定める。
+$$
+\Lambda_{\ell}(E)\defeq\Lambda\bigl(\Lambda_{\ell-1}(E_{1})\otimes\dots\otimes\Lambda_{\ell-1}(E_{n})\bigr).
+$$
+$\Lambda_{\ell}(E)\ne I$ のとき、第 $\ell$ 段の復号は**失敗する**という。
+:::
+
+::: intuition
+一つの論理量子ビットを $D$ で $n$ 量子ビットに符号化し、その $n$ 個の量子ビットをそれぞれまた $D$ で符号化し、ということを $\ell$ 回繰り返すのが $\ell$ 段の連接符号である。復号は下の段から行い、各ブロックの復号の結果として残る論理的な誤り（残差）を、一つ上の段の符号にとっての「一量子ビットの誤り」とみなして、また復号する。
+:::
+
+::: remark 定義の確認と模型の解釈
+1 の表示の存在と一意性：$R_{\sigma(E)}^{*}E$ のシンドロームは $\sigma(E)+\sigma(E)=0$ なので $N(S)$ に属し（\ref{info:qec-normalizer-structure.1}）、\ref{info:qec-logical-paulis.1} から $\varphi(N(S))=V_{S}^{\perp}$ は $V_{S}$ と $\varphi(\bar X)$、$\varphi(\bar Z)$ で張られ、それらは $V_{S}$ を法として一次独立なので、$(a,b)$ と $s$ は一意に決まる（$\varphi|_{S}$ は単射）。\ref{info:qec-logical-paulis.2} の同型 $W$ を通すと、$R_{\sigma(E)}^{*}E$ は符号空間の上で、位相を除いて論理量子ビットの $X^{a}Z^{b}$ として働く。したがって $\Lambda(E)$ は、誤り $E$ を受けた状態でシンドロームを測定し $R_{\sigma}^{*}$ で訂正した後に、符号化された量子ビットに残るパウリ誤りである。$\Lambda_{\ell}$ は、これを段ごとに繰り返す階層的な復号を表す。この模型では、符号化・シンドロームの測定・訂正の操作はすべて誤らないと仮定しており、その意味で、符号そのものの能力（符号容量）だけを見る模型である。
+:::
+
+::: theorem 連接符号のしきい値（符号容量の模型） {#info:qec-concatenation-threshold keywords="if each of the n^l physical qubits independently suffers a non-identity Pauli error with probability at most p, the level-l decoding fails with probability at most (c p)^{2^l}/c where c = binom(n,2); for p < 1/c the failure probability tends to zero doubly exponentially; block length for failure probability epsilon is polylogarithmic in 1/epsilon" index="連接符号のしきい値|れんせつふごうのしきいち" refname="連接符号のしきい値"}
+$D$ を定義のとおりとし、$c\defeq\binom n2$ とおく。$n^{\ell}$ 個の物理量子ビットがそれぞれ独立に、確率 $p$ 以下で $I$ 以外のパウリ誤りを受けるとする（どのパウリ誤りがどの確率で起こるかは量子ビットごとに任意でよい）。第 $\ell$ 段の復号が失敗する確率を $p_{\ell}$ とすると、次が成り立つ。
+1. $p_{\ell}\le\dfrac{(cp)^{2^{\ell}}}{c}$ である。
+2. $cp<1$ かつ $0<\varepsilon<1/c$ とし、$q\defeq\log(1/(cp))$、$Q\defeq\log(1/(c\varepsilon))$ とおく。$2^{\ell}\ge Q/q$ となる最小の $\ell\ge0$ について $p_{\ell}\le\varepsilon$ であり、ブロックの長さは次をみたす。
+$$
+n^{\ell}\le\max\Bigl\{1,\ n\Bigl(\frac{Q}{q}\Bigr)^{\log_{2}n}\Bigr\}
+$$
+:::
+
+::: intuition
+一段ごとに、ブロックが失敗するには少なくとも二つの下位のブロックが失敗しなければならないので、失敗の確率はおおよそ二乗される。二乗を繰り返すと、最初の値が $1/c$ より小さければ、失敗の確率は $p^{2},p^{4},p^{8},\dots$ のように急速に $0$ に近づき、そのために必要な量子ビットの数は、目標の精度の対数の多項式で済む。
+:::
+
+::: proof
+**Step 1（一つの失敗は直る）.** 【主張：重み $1$ 以下の誤り $E'$ について $\Lambda(E')=I$】 $E'$ と同じシンドローム $\sigma$ をもつ重み $1$ 以下の作用素があるので、$R_{\sigma}$ は重み $1$ 以下に選ばれている。$D$ は距離 $3$ 以上なので、\ref{info:qec-stabilizer-distance.2} と \ref{info:qec-stabilizer-kl.2} から $R_{\sigma}^{*}E'\notin N(S)\setminus\langle iI\rangle S$ であり、シンドロームが $0$ なので $R_{\sigma}^{*}E'\in N(S)$、よって $R_{\sigma}^{*}E'\in\langle iI\rangle S$ で、$a=b=0$ である。
+
+**Step 2（失敗には二つの下位の失敗が要る）.** 【主張：$\Lambda_{\ell}(E)\ne I$ なら、少なくとも二つの $j$ で $\Lambda_{\ell-1}(E_{j})\ne I$】 $\Lambda_{\ell-1}(E_{j})\ne I$ となる $j$ が一つ以下なら、$\Lambda_{\ell-1}(E_{1})\otimes\dots\otimes\Lambda_{\ell-1}(E_{n})$ は重み $1$ 以下なので、Step 1 から $\Lambda_{\ell}(E)=I$ である。
+
+**Step 3（1：帰納法の準備）.** 【主張：$\ell=0$ で 1 が成り立つ】 $b_{\ell}\defeq(cp)^{2^{\ell}}/c$ とおき、$\ell$ についての帰納法で、仮定をみたすすべての誤りの分布について $p_{\ell}\le b_{\ell}$ を示す。$\ell=0$ では、ブロックは一量子ビットで、$\Lambda_{0}(E)\ne I$ は誤りが $I$ でないことなので $p_{0}\le p=b_{0}$ である。
+
+**Step 4（1：独立性と漸化式）.** 【主張：$p_{\ell}\le c\,b_{\ell-1}^{2}=b_{\ell}$】 $\Lambda_{\ell-1}(E_{j})$ は第 $j$ ブロックの量子ビットの誤りだけで決まり、ブロックは互いに交わらないので、事象 $A_{j}\defeq\{\Lambda_{\ell-1}(E_{j})\ne I\}$（$1\le j\le n$）は独立である。各ブロックの中の量子ビットも独立に確率 $p$ 以下で誤りを受けるので、帰納法の仮定から $\Pr(A_{j})\le b_{\ell-1}$ である。Step 2 と和の上界から次を得る。
+$$
+p_{\ell}\le\sum_{j<j'}\Pr(A_{j}\cap A_{j'})=\sum_{j<j'}\Pr(A_{j})\Pr(A_{j'})\le\binom n2b_{\ell-1}^{2}.
+$$
+右辺は $c\cdot(cp)^{2^{\ell}}/c^{2}=b_{\ell}$ である。
+
+**Step 5（2）.** 【主張：$p_{\ell}\le\varepsilon$ とブロックの長さの評価】 $q>0$、$Q>0$ である。1 から、$2^{\ell}q\ge Q$ なら $p_{\ell}\le c^{-1}(cp)^{2^{\ell}}=c^{-1}2^{-2^{\ell}q}\le c^{-1}2^{-Q}=\varepsilon$ である。$\ell=0$ なら $n^{\ell}=1$ である。$\ell\ge1$ なら、最小性から $2^{\ell-1}<Q/q$ であり、$n^{\ell-1}=(2^{\ell-1})^{\log_{2}n}<(Q/q)^{\log_{2}n}$ なので、$n^{\ell}<n(Q/q)^{\log_{2}n}$ である。
+
+::: hypcheck
+- **距離 $3$ 以上**：Step 1 で、重み $1$ 以下の誤りが訂正されることに使った。距離が大きい $D$ では、Step 2 の「二つ」を「$\lceil d/2\rceil$ 個」に置き換えて、より速い減少が得られる。
+- **量子ビットごとの独立性**：Step 4 で $\Pr(A_{j}\cap A_{j'})=\Pr(A_{j})\Pr(A_{j'})$ に使った。相関のある誤りでは、この評価は成り立たない。
+- **操作が誤らないこと**：模型の定義（\ref{info:qec-concatenation-model}）そのものに含まれる。シンドロームの測定や訂正の操作が誤る場合には、誤りが増殖しないように回路を設計する必要があり、これがしきい値定理の主な難しさである。
+- **誤りがパウリ誤りであること**：$\Lambda$ をパウリ作用素の上で定義するのに使った。一般の雑音は、\ref{info:qec-discretization} のようにパウリ誤りの重ね合わせとして扱うが、確率の評価には追加の議論が要る。
+:::
+:::
+
+::: example しきい値の値 {#info:qec-ex-concatenation-values}
+スティーン符号（$n=7$、\ref{info:qec-steane-713}）では $c=21$ なので、この模型では $p<1/21\approx0.048$ なら連接によって失敗確率を任意に小さくできる。5 量子ビット符号（$n=5$、\ref{info:qec-five-qubit}）では $c=10$ で、$p<0.1$ である。これらは、操作が誤らない模型での、しかも上界からの十分条件であり、現実の装置で必要な物理的な誤り率の目安ではない。
+:::
+
+## しきい値定理 {#info:sec-qec-th-theorem}
+
+::: fact しきい値定理 {#info:qec-threshold-theorem keywords="threshold theorem for fault-tolerant quantum computation: there is a constant p_th > 0 such that if every elementary operation fails independently with probability p < p_th, any circuit of size N can be simulated with error at most epsilon at a cost polylogarithmic in N/epsilon; Aharonov-Ben-Or, Kitaev, Knill-Laflamme-Zurek" index="しきい値定理|しきいちていり, 閾値定理（量子計算）|しきいちていり, 誤り耐性量子計算|あやまりたいせいりょうしけいさん" refname="しきい値定理"}
+量子回路の各基本操作（一・二量子ビットのゲート、量子ビットの準備、測定、待機）が、それぞれ独立に確率 $p$ 以下で任意の誤りを起こすという雑音の模型について、定数 $p_{\mathrm{th}}>0$ があって、次が成り立つ：$p<p_{\mathrm{th}}$ なら、大きさ $N$ の任意の量子回路を、全体の誤りの確率 $\varepsilon$ 以下で、大きさ $N\cdot\mathrm{poly}(\log(N/\varepsilon))$ の回路で模倣できる。
+:::
+
+::: intuition
+物理的な部品の誤りの確率がある一定の値より小さければ、誤り訂正を誤りに強い方法で組み込むことで、どんなに長い量子計算も、わずかな（対数の多項式倍の）手間の増加で、好きなだけ正確に実行できる。
+:::
+
+上の主張は**ここでは証明しない**。主張の細部（雑音の模型、ゲートの局所性、古典計算の扱い、$p_{\mathrm{th}}$ の値）は文献によって異なり、上は典型的な形を述べたものである。次の文献で、連接符号と誤りに強い（誤りを増殖させない）回路の構成によって独立に示されたとされる（書誌は 2027-01-01 に出版社・arXiv・大学の研究情報の記録で確認。内容は要旨による）。
+
+- D. Aharonov and M. Ben-Or, "Fault-tolerant quantum computation with constant error"（第 29 回 STOC、1997 年。arXiv: quant-ph/9611025）、その完全版 "Fault-tolerant quantum computation with constant error rate", SIAM J. Comput. 38 (2008) 1207–1282（arXiv: quant-ph/9906129）。要旨によれば、各ゲート・各量子ビットの誤りの確率が定数のしきい値未満なら、時間と空間の多重対数倍の費用で誤りに強い計算ができる。
+- E. Knill, R. Laflamme and W. H. Zurek, "Resilient quantum computation", Science 279 (1998) 342–345、および同じ著者の "Resilient quantum computation: error models and thresholds", Proc. R. Soc. Lond. A 454 (1998) 365–384（arXiv: quant-ph/9702058）。
+- A. Yu. Kitaev, "Quantum computations: algorithms and error correction", Russian Math. Surveys 52 (1997)（DOI 10.1070/RM1997v052n06ABEH002155。目次に「トーラス符号」と「計算の過程での誤り訂正」の節がある。巻の号・ページと、しきい値の主張の正確な形は確かめていない）と、\ref{info:page-qec-toric} で引いた "Fault-tolerant quantum computation by anyons"（Annals of Physics 303 (2003) 2–30）。
+
+教科書では、Nielsen–Chuang の第 10 章がしきい値定理を扱っている（出版社の章の紹介による）。
+
+## 最近の進展 {#info:sec-qec-th-recent}
+
+文献の情報は、2027-01-01 にウェブ検索で、出版社・arXiv・研究機関の記録と要旨を確かめた範囲で書く。論文の本文の数値は、要旨または公式の紹介にあるものだけを引く。
+
+**表面符号のしきい値以下の動作（2024〜2025 年）.** Google Quantum AI と共同研究者の論文 "Quantum error correction below the surface code threshold", Nature 638 (2025) 920–926（DOI 10.1038/s41586-024-08449-y、arXiv: 2408.13687、2024 年 8 月投稿、Google の紹介記事は 2024 年 12 月 9 日）は、超伝導量子ビットのプロセッサー Willow の上で、距離 $7$ と距離 $5$ の表面符号の量子メモリーを動作させた。要旨によれば、距離を $2$ 増やすごとに論理的な誤り率が $\Lambda=2.14\pm0.02$ 倍に抑えられ、$101$ 量子ビットの距離 $7$ の符号で、誤り訂正の一周期あたりの誤り $0.143\%\pm0.003\%$ を得た。距離 $5$ では、実時間の復号（平均の遅延 $63$ マイクロ秒、一周期 $1.1$ マイクロ秒）でもしきい値以下の動作を保ったこと、繰り返し符号の実験では、およそ一時間に一回のまれな相関のある誤りが性能を制限したことも報告されている。距離とともに論理的な誤りが指数的に減ることは、\ref{info:qec-concatenation-threshold} と同じ種類の振る舞い（ここでは連接ではなく距離を増やす族）であり、相関のある誤りは、その定理の独立性の仮定の外にある。
+
+**漸近的に良い量子 LDPC 符号（2021〜2022 年）.** スタビライザー群の生成元の重みと、各量子ビットが関わる生成元の個数がともに定数で抑えられる符号の族を、量子 LDPC 符号という。トーリック符号はその例だが、$k=2$、$d=L=\sqrt{n/2}$ なので、符号化率 $k/n$ も相対距離 $d/n$ も $0$ に近づく（\ref{info:qec-toric-parameters}）。P. Panteleev and G. Kalachev, "Asymptotically good quantum and locally testable classical LDPC codes"（STOC 2022、ローマ。DOI 10.1145/3519935.3520017、arXiv: 2111.03654、2021 年 11 月投稿）は、非可換群の上の持ち上げ積（lifted product）の構成により、符号化率と相対距離がともに正の定数で下から抑えられる量子 LDPC 符号の族を与え、量子 LDPC 予想を肯定的に解決した（要旨による）。同じ論文は、定数の符号化率・相対距離・局所性をもつ古典的な局所検査可能符号も与えている。A. Leverrier and G. Zémor, "Quantum Tanner codes"（FOCS 2022, 872–883、arXiv: 2202.13641）は、左右ケイリー複体の上のタナー符号として、その簡略化された変種を与え、最小距離の評価を改良した（要旨による）。
+
+**議論の分かれる点.** 大規模な誤り耐性量子計算に、表面符号と量子 LDPC 符号のどちらが有利か、また必要な物理量子ビットの数がどれだけかは、装置の接続の制約や復号の速さにも依存し、研究が進行中である（特定の見積もりはここでは引かない）。
+
+## 問題 {#info:sec-qec-th-problems}
+
+::: problem {#info:prob-qec-th-levels}
+スティーン符号の連接で $p=10^{-2}$ のとき、\ref{info:qec-concatenation-threshold} の上界で失敗確率を $10^{-15}$ 以下にするには何段あれば十分か。そのときのブロックの長さを求めよ。
+:::
+
+::: solution
+$c=21$、$cp=0.21$ である。$p_{\ell}\le(0.21)^{2^{\ell}}/21$ で、$\ell=4$ では $(0.21)^{16}/21\approx6.8\times10^{-13}$ で $10^{-15}$ を超え、$\ell=5$ では $(0.21)^{32}/21\approx9.7\times10^{-24}$ である。よって、この上界では $\ell=5$ で十分で $\ell=4$ では足りず、ブロックの長さは $7^{5}=16807$ 量子ビットである。
+:::
+
+::: problem {#info:prob-qec-th-distance-five}
+$D$ の距離が $5$（重み $2$ 以下の誤りを訂正）なら、\ref{info:qec-concatenation-threshold} の証明を変えて $p_{\ell}\le\binom n3p_{\ell-1}^{3}$ を示せ。
+:::
+
+::: solution
+$R_{\sigma}$ を、重み $2$ 以下の作用素で $\sigma$ をシンドロームにもつものがあればその一つに選ぶ。重み $2$ 以下の誤り $E'$ については、$R_{\sigma}^{*}E'$ が重み $4\le d-1$ 以下で $N(S)$ に属するので、距離の定義から $\langle iI\rangle S$ に属し、$\Lambda(E')=I$ である。よって第 $\ell$ 段の失敗には、少なくとも三つの下位のブロックの失敗が要る。独立性と和の上界から、$p_{\ell}\le\sum_{j<j'<j''}\Pr(A_{j})\Pr(A_{j'})\Pr(A_{j''})\le\binom n3p_{\ell-1}^{3}$ である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{info:qec-concatenation-threshold} は、符号 $D$ の構造を「重み $1$ 以下の誤りを訂正する」ことにしか使わず、符号の長さ $n$ は $c=\binom n2$ を通してだけ現れる。各量子ビットでどのパウリ誤りが起こるかの内訳も使わない。
+
+**変形と一般化.** 連接符号でゲートや測定も誤る場合を扱うには、一つの部品の誤りが符号ブロックの中で二つ以上の誤りに増殖しないような回路（横断的なゲート、\ref{info:qec-steane-transversal-h}、や誤りに強い測定）を使い、各段の失敗確率について同じ形の漸化式 $p_{\ell}\le c'p_{\ell-1}^{2}$ を導く。これがしきい値定理の証明の骨格である（ここでは証明しない）。トーリック符号・表面符号では、連接ではなく格子の大きさ $L$ を大きくすることで距離を増やす。
+
+**高い視点から.** 連接は、小さな符号を部品にして大きな符号を組み立てる「くりこみ」の操作である。各段で誤りの確率が二乗されるので、$cp<1$ という条件は、くりこみの流れの不動点 $p=1/c$ のどちら側から出発するかを判定している。比喩で言えば、伝言ゲームで各人が隣の二人の多数決で伝言を直すとき、一人あたりの聞き間違いがある割合より少なければ、班をいくつ重ねても伝言はますます正確になり、その割合より多ければますます崩れる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
