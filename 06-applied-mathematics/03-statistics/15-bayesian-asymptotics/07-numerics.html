@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数値実験と無限次元でのベルンシュタイン–フォン・ミーゼスの定理の破れ | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/15-bayesian-asymptotics/07-numerics.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 数値実験と無限次元でのベルンシュタイン–フォン・ミーゼスの定理の破れ {#stat:page-ba-numerics keywords="numerical experiments: Dirichlet process by stick-breaking, Chinese restaurant process table counts against sum M/(M+i), Dirichlet posterior contraction at rate 1/sqrt(n), total variation between the beta posterior and the Bernstein-von Mises normal; Gaussian sequence model with conjugate Gaussian prior, explicit posterior, failure of the nonparametric Bernstein-von Mises theorem for the squared l2 norm (credible balls overcover); Cox 1993, Freedman 1999, Castillo-Nickl nonparametric BvM in weak topologies, Szabo-van der Vaart-van Zanten coverage of adaptive credible sets, variational Bayes asymptotics"}
+
+これまでのページで証明した結果を、数値で確かめる。スティック・ブレイキング（\ref{stat:stick-breaking}）で作ったディリクレ過程の集合の確率の平均と分散、中華料理店過程のテーブル数（\ref{stat:dp-number-of-clusters}）、ディリクレ過程の事後分布の集中（\ref{stat:dp-posterior-consistency}）、ベルンシュタイン–フォン・ミーゼスの定理（\ref{stat:bvm-bernoulli}）の全変動距離の減り方、の四つである。後半では、無限次元のモデルではベルンシュタイン–フォン・ミーゼスの定理が成り立たないことを、正規分布の数列モデルで完全に証明し、数値でも確かめる。最後に、この問題をめぐる研究の流れ（コックス、フリードマン、カスティーヨ–ニクル、変分ベイズ）を年代とともにまとめる。
+
+## 記法と定義の確認 {#stat:sec-banu-notation}
+
+::: notation
+- 前のページまでの \ref{stat:dirichlet-process}, \ref{stat:stick-breaking}, \ref{stat:crp}, \ref{stat:dp-posterior}、有限次元の定理は \ref{stat:bvm} を使う。
+- 正規分布 $N(m,s^{2})$ の密度は \ref{stat:dm-gaussian-density} のとおり。確率変数の列の独立性と無限直積は \ref{prb:kolmogorov-extension} で作る。
+- 数値計算は Python（NumPy 2.5、SciPy 1.18）で行い、乱数の種は固定した。表の値は $1$ 回の実行の結果である。
+- 体系は $\ZFC$。**選択公理**：このページの議論の中では使わない。無限直積の土台は、確率論の基礎の系列と同じく可算選択公理に依存する。
+:::
+
+## ディリクレ過程の数値実験 {#stat:sec-banu-dp}
+
+**実験 1（スティック・ブレイキング）.** 基底測度を標準正規分布、集中度 $M=1,5$ とし、残りの棒の長さが $10^{-10}$ 未満になるまで棒を折って $\mathrm{DP}(\alpha)$ の近似標本を $20000$ 個作り、$P((-\infty,0])$ の標本平均と標本分散を、\ref{stat:dirichlet-process} の例の値 $\frac12$、$\frac1{4(M+1)}$ と比べた。質量の $99\%$ を占めるのに要する原子の数（重みの大きい順）の平均も記録した。
+
+| $M$ | 平均 | 理論値 | 分散 | 理論値 | $99\%$ の質量の原子数 |
+|---|---|---|---|---|---|
+| 1 | 0.5028 | 0.5 | 0.1254 | 0.1250 | 5.2 |
+| 5 | 0.5004 | 0.5 | 0.0419 | 0.0417 | 21.4 |
+
+平均と分散は理論値とモンテカルロ誤差の範囲で一致している。集中度が小さいと、ほとんどの質量が少数の原子に集まる（\ref{stat:dp-discrete} で示した離散性が目に見える形で現れる）。
+
+**実験 2（中華料理店過程）.** \ref{stat:crp.1} の規則で $n=1000$ 人の客を座らせ、テーブル数 $K_{n}$ の平均（$500$ 回）を、\ref{stat:dp-number-of-clusters} の $\sum_{i<n}\frac M{M+i}$ と比べた。
+
+| $M$ | $K_{n}$ の平均 | $\sum_{i<n}M/(M+i)$ | $M\log(1+n/M)$ |
+|---|---|---|---|
+| 1 | 7.44 | 7.49 | 6.91 |
+| 5 | 27.34 | 27.03 | 26.52 |
+
+平均は理論値とよく合い、テーブル数は $n=1000$ でも $M\log n$ 程度にしかならない。
+
+**実験 3（ディリクレ過程の事後分布）.** 真の分布を指数分布 $\mathrm{Exp}(1)$、基底測度を標準正規分布、$M=1$ とする。実数直線を $P_{0}$ の確率がほぼ $5\%$ ずつの $20$ 個の区間 $A_{1},\dots,A_{20}$ に分けると、\ref{stat:dp-posterior} から事後分布のもとで $(P(A_{j}))_{j}\sim\mathrm{Dir}((\alpha(A_{j})+N_{j})_{j})$（$N_{j}$ は $A_{j}$ に入った観測の数）なので、これを直接サンプルして、事後分布のもとでの $\max_{j}\abs{P(A_{j})-P_{0}(A_{j})}$ の平均を求めた（データ $200$ 組、各組で事後標本 $200$ 個）。
+
+| $n$ | 20 | 200 | 2000 | 20000 |
+|---|---|---|---|---|
+| 最大誤差の平均 | 0.1808 | 0.0487 | 0.0149 | 0.0047 |
+| $\sqrt n$ 倍 | 0.81 | 0.69 | 0.67 | 0.66 |
+
+基底測度が真の分布とかけ離れていても、事後分布は真の分布のまわりに速さ $1/\sqrt n$ で集まる。$\sqrt n$ 倍がほぼ一定なのは、\ref{stat:dp-posterior-consistency} の証明の分散の評価 $\frac1{4(M+n+1)}$ に対応している。
+
+## ベルンシュタイン–フォン・ミーゼスの定理の数値実験 {#stat:sec-banu-bvm}
+
+**実験 4.** \ref{stat:bvm-bernoulli} の状況で $\theta_{0}=0.3$ とし、事後分布 $\mathrm{Beta}(a+K_{n},b+n-K_{n})$ と $N(\bar X_{n},\theta_{0}(1-\theta_{0})/n)$ の全変動距離を、$(0,1)$ の $40$ 万等分の格子での数値積分で求めた（正規分布の $(0,1)$ の外の質量も加えた）。値はデータ $100$ 組の平均である。
+
+| 事前分布 | $n=10$ | $100$ | $1000$ | $10000$ | $\sqrt n$ 倍（$n=10000$） |
+|---|---|---|---|---|---|
+| $\mathrm{Beta}(1,1)$ | 0.1246 | 0.0328 | 0.0101 | 0.0031 | 0.31 |
+| $\mathrm{Beta}(5,2)$ | 0.4823 | 0.2262 | 0.0754 | 0.0242 | 2.42 |
+
+どちらの事前分布でも全変動距離は $0$ に近づき、その速さはほぼ $1/\sqrt n$ である。真の値 $0.3$ から遠い所に重心をもつ事前分布 $\mathrm{Beta}(5,2)$ では、事前分布の影響が消えるのに多くのデータが要る。\ref{stat:bvm} は近似がいつか成り立つことだけを述べ、どのくらいの $n$ で成り立つかは事前分布によることが、数値から分かる。
+
+計算の主要部分は次のとおりである（`rng` は NumPy の乱数生成器）。
+
+```python
+def stick_breaking(M, base_sampler, rng, tol=1e-10):
+    w, atoms, rest = [], [], 1.0
+    while rest > tol:                         # 残りの棒が tol 未満になるまで折る
+        v = rng.beta(1.0, M)
+        w.append(rest * v); atoms.append(base_sampler(rng)); rest *= 1.0 - v
+    return np.array(w), np.array(atoms)
+
+def crp_tables(M, n, rng):                    # 中華料理店過程のテーブル数
+    sizes = []
+    for i in range(n):
+        u = rng.uniform(0, M + i)
+        if u < M: sizes.append(1)
+        else: sizes[np.searchsorted(np.cumsum(sizes), u - M, side='right')] += 1
+    return len(sizes)
+
+# 実験 3：区間の確率の事後分布はディリクレ分布
+D = rng.dirichlet(M * base_probs + counts, size=200)
+# 実験 4：事後ベータ密度 f と正規密度 g の全変動距離
+tv = 0.5 * np.abs(f - g).sum() * dx + 0.5 * (1 - g.sum() * dx)
+```
+
+## 正規分布の数列モデル {#stat:sec-banu-sequence}
+
+無限次元のモデルの最も簡単な例が、**正規分布の数列モデル**である。未知のパラメータは数列 $\theta=(\theta_{k})_{k\ge1}\in\ell^{2}$ で、観測は
+$$
+Y_{k}=\theta_{k}+\frac1{\sqrt n}Z_{k}\qquad(k\ge1,\ Z_{k}\text{ は独立に }N(0,1))
+$$
+である。関数の回帰や白色雑音モデルを正規直交基底で展開すると、この形になる。$n$ は標本の大きさの役を果たす。$\alpha>0$ を固定し、事前分布として $\theta_{k}$ を独立に $N(0,\tau_{k}^{2})$、$\tau_{k}^{2}\defeq k^{-1-2\alpha}$ とする。$\sum_{k}\tau_{k}^{2}<\infty$ なので、単調収束定理から $E\sum_{k}\theta_{k}^{2}<\infty$ で、$\theta\in\ell^{2}$（a.s.）である。以下、
+$$
+\lambda_{k}\defeq\frac{n\tau_{k}^{2}}{1+n\tau_{k}^{2}},\qquad s_{k}^{2}\defeq\frac{\tau_{k}^{2}}{1+n\tau_{k}^{2}}
+$$
+とおく。
+
+::: lemma 正規分布の数列モデルの事後分布 {#stat:sequence-posterior keywords="Gaussian sequence model Y_k = theta_k + Z_k/sqrt(n) with independent N(0, tau_k^2) priors: the posterior is the product of N(lambda_k Y_k, s_k^2), lambda_k = n tau_k^2/(1 + n tau_k^2), s_k^2 = tau_k^2/(1 + n tau_k^2); completing the square; conditional law given all coordinates factorizes because the pairs (theta_k, Y_k) are independent" index="正規分布の数列モデル|せいきぶんぷのすうれつもでる, ガウス数列モデル|がうすすうれつもでる" refname="正規分布の数列モデルの事後分布"}
+1. 各 $k$ について、$Y_{k}$ を与えたときの $\theta_{k}$ の条件付き分布は $N(\lambda_{k}Y_{k},s_{k}^{2})$ である。
+2. $Y=(Y_{k})_{k}$ を与えたときの $\theta$ の条件付き分布（事後分布）は、直積測度 $\bigotimes_{k}N(\lambda_{k}Y_{k},s_{k}^{2})$ である。
+:::
+
+::: proof
+**Step 1（平方完成）.** 【主張：$(\theta_{k},Y_{k})$ の同時密度は $\varphi_{s_{k}}(t-\lambda_{k}y)\cdot q_{k}(y)$ の形に書ける（$q_{k}$ は $y$ だけの関数で、$Y_{k}$ の密度）】同時密度は $\frac1{2\pi\tau_{k}/\sqrt n}\exp\bigl(-\frac{t^{2}}{2\tau_{k}^{2}}-\frac{n(y-t)^{2}}2\bigr)$ である。指数の中の $t$ の 2 次式は
+$$
+\frac{t^{2}}{2\tau_{k}^{2}}+\frac{n(y-t)^{2}}2=\frac{(t-\lambda_{k}y)^{2}}{2s_{k}^{2}}+\frac{ny^{2}}{2(1+n\tau_{k}^{2})}
+$$
+と書ける（$t^{2}$ の係数は $\frac1{2\tau_{k}^{2}}+\frac n2=\frac1{2s_{k}^{2}}$、$t$ の係数は $-ny=-\lambda_{k}y/s_{k}^{2}$ で一致し、定数項は $\frac{ny^{2}}2-\frac{\lambda_{k}^{2}y^{2}}{2s_{k}^{2}}=\frac{ny^{2}}2(1-\lambda_{k})$ である）。$t$ について積分すれば第 2 因子が $Y_{k}$ の密度であることが分かる。
+
+**Step 2（1）.** 可測集合 $A$, $B$ について、Step 1 とトネリの定理から $P(\theta_{k}\in A,Y_{k}\in B)=\int_{B}N(\lambda_{k}y,s_{k}^{2})(A)\,q_{k}(y)\,dy=E[\mathbf{1}_{B}(Y_{k})N(\lambda_{k}Y_{k},s_{k}^{2})(A)]$ で、これは条件付き分布の定義である。
+
+**Step 3（2）.** 【主張：有限個の座標の柱集合 $C=A_{1}\times\dots\times A_{K}\times\R^{\N}$ と、$Y$ の有限個の座標の柱集合 $B$ について $P(\theta\in C,Y\in B)=E[\mathbf{1}_{B}(Y)\prod_{k\le K}N(\lambda_{k}Y_{k},s_{k}^{2})(A_{k})]$】$B$ を座標 $1,\dots,L$（$L\ge K$）の直方体 $B_{1}\times\dots\times B_{L}$ としてよい（π-λ 定理）。対 $(\theta_{k},Y_{k})$ は $k$ について独立なので、左辺は $\prod_{k\le K}P(\theta_{k}\in A_{k},Y_{k}\in B_{k})\prod_{K<k\le L}P(Y_{k}\in B_{k})$ で、1 と独立性から右辺に等しい。柱集合は π 系で $\sigma$ 加法族を生成するので、\ref{meas:pi-lambda} から、すべての可測集合 $C$, $B$ について $P(\theta\in C,Y\in B)=E[\mathbf{1}_{B}(Y)\bigotimes_{k}N(\lambda_{k}Y_{k},s_{k}^{2})(C)]$ が成り立つ（右辺の被積分関数の可測性も同じ λ 系の議論で得られる）。
+:::
+
+真の数列を $\theta_{0}$ とし、事後平均を $\hat\theta\defeq(\lambda_{k}Y_{k})_{k}$ と書く。有限次元のベルンシュタイン–フォン・ミーゼスの定理の結論は、「事後分布での $\theta-\hat\theta$ の分布」と「頻度論的な $\hat\theta-\theta_{0}$ の分布」が漸近的に一致することである（\ref{stat:bvm-credible-confidence}）。そうであれば、事後分布で作った信用集合は、同じ水準の信頼集合になる。無限次元では、ノルム $\norm{\theta-\hat\theta}^{2}$ についてさえ、これが成り立たない。
+
+::: proposition 無限次元での破れ（$\ell^{2}$ ノルム） {#stat:sequence-bvm-failure keywords="in the Gaussian sequence model with priors N(0, k^{-1-2 alpha}) and true theta_0 = 0, the posterior law of ||theta - hat theta||^2 and the sampling law of ||hat theta - theta_0||^2 have means differing by sum tau_k^2/(1+n tau_k^2)^2, which is of larger order than both standard deviations; the credible ball of any level gamma in (0,1) covers theta_0 with probability tending to one; failure of the nonparametric Bernstein-von Mises theorem in l^2" index="ノンパラメトリックなベルンシュタイン–フォン・ミーゼスの定理の破れ|のんぱらめとりっくなべるんしゅたいんふぉんみーぜすのていりのやぶれ, 信用球|しんようきゅう" refname="無限次元での破れ（ℓ² ノルム）"}
+真の数列を $\theta_{0}=0$ とする。事後分布のもとでの $T\defeq\norm{\theta-\hat\theta}^{2}$ の平均と標準偏差を $m_{n}$, $\sigma_{n}$、$P_{0}$ のもとでの $F\defeq\norm{\hat\theta-\theta_{0}}^{2}$ の平均と標準偏差を $\mu_{n}$, $\rho_{n}$ とすると、
+1. $m_{n}=\sum_{k}s_{k}^{2}$、$\sigma_{n}^{2}=2\sum_{k}s_{k}^{4}$、$\mu_{n}=\sum_{k}\lambda_{k}s_{k}^{2}$、$\rho_{n}^{2}=2\sum_{k}\lambda_{k}^{2}s_{k}^{4}\le\sigma_{n}^{2}$。
+2. $(m_{n}-\mu_{n})/\sigma_{n}\to\infty$（$n\to\infty$）。
+3. $\gamma\in(0,1)$ について、$r_{n}(Y)$ を事後分布での $T$ の $\gamma$ 分位点（$\Pi(T\le r)\ge\gamma$ となる最小の $r$）とし、**信用球** $\{\theta:\norm{\theta-\hat\theta}^{2}\le r_{n}\}$ を考えると、$P_{0}(\norm{\theta_{0}-\hat\theta}^{2}\le r_{n})\to1$ である。
+:::
+
+::: intuition
+事後分布は、データが説明しきれない高い周波数の座標で、事前分布のばらつきをそのまま残す。その分だけ事後分布の広がり（$m_{n}$）は、推定量が実際にぶれる大きさ（$\mu_{n}$）より大きくなり、しかもその差は広がりの揺らぎ（$\sigma_{n}$）より桁違いに大きい。だから信用球は、名目の水準が $5\%$ でも $95\%$ でも、ほぼ確実に真の値を含む。信用集合の大きさが、頻度論的な不確かさを正しく表していない。
+:::
+
+::: proof
+**Step 1（1）.** 事後分布のもとで $\theta_{k}-\hat\theta_{k}=s_{k}W_{k}$（$W_{k}$ は独立に $N(0,1)$）なので、$T=\sum_{k}s_{k}^{2}W_{k}^{2}$ である。$E[W^{2}]=1$、$\operatorname{Var}(W^{2})=E[W^{4}]-1=2$ と、独立な項の和の分散の加法性（単調収束定理で無限和に移る）から $m_{n}$, $\sigma_{n}^{2}$ の式を得る。$\theta_{0}=0$ なら $\hat\theta_{k}=\lambda_{k}Z_{k}/\sqrt n$ で、$\lambda_{k}^{2}/n=\lambda_{k}s_{k}^{2}$（$\lambda_{k}/n=s_{k}^{2}$ による）なので、同様に $\mu_{n}$, $\rho_{n}^{2}$ の式を得る。$\lambda_{k}<1$ から $\rho_{n}\le\sigma_{n}$ である。
+
+**Step 2（平均の差の下界）.** 【主張：$N\defeq n^{1/(1+2\alpha)}$ について $m_{n}-\mu_{n}\ge\frac{(N+1)^{-2\alpha}}{8\alpha}$】$m_{n}-\mu_{n}=\sum_{k}(1-\lambda_{k})s_{k}^{2}=\sum_{k}\frac{\tau_{k}^{2}}{(1+n\tau_{k}^{2})^{2}}$ である。$k\ge N$ なら $n\tau_{k}^{2}\le nN^{-1-2\alpha}=1$ なので、その項は $\tau_{k}^{2}/4$ 以上である。$k_{0}\defeq\lceil N\rceil$ とすると、$t\mapsto t^{-1-2\alpha}$ が減少関数であることから
+$$
+m_{n}-\mu_{n}\ge\frac14\sum_{k\ge k_{0}}k^{-1-2\alpha}\ge\frac14\int_{k_{0}}^{\infty}t^{-1-2\alpha}dt=\frac{k_{0}^{-2\alpha}}{8\alpha}\ge\frac{(N+1)^{-2\alpha}}{8\alpha}
+$$
+である。
+
+**Step 3（標準偏差の上界）.** 【主張：$n\ge1$ で $\sigma_{n}^{2}\le c_{\alpha}N^{-1-4\alpha}$（$c_{\alpha}\defeq2(1+\frac{2^{1+4\alpha}}{1+4\alpha})$）】$s_{k}^{2}\le\tau_{k}^{2}$ かつ $s_{k}^{2}\le1/n$ なので $s_{k}^{4}\le\min(n^{-2},k^{-2-4\alpha})$ である。$k\le N$ の項の和は $N/n^{2}=N\cdot N^{-2(1+2\alpha)}=N^{-1-4\alpha}$ 以下である。$k>N$ の項は、$k_{1}\defeq\lfloor N\rfloor\ge1$ として $\sum_{k>k_{1}}k^{-2-4\alpha}\le\int_{k_{1}}^{\infty}t^{-2-4\alpha}dt=\frac{k_{1}^{-1-4\alpha}}{1+4\alpha}\le\frac{(N/2)^{-1-4\alpha}}{1+4\alpha}$ である（$k_{1}\ge N/2$）。合わせて主張を得る。
+
+**Step 4（2）.** Step 2・3 から $\frac{m_{n}-\mu_{n}}{\sigma_{n}}\ge\frac{(N+1)^{-2\alpha}}{8\alpha\sqrt{c_{\alpha}}}N^{\frac12+2\alpha}$ で、$N\to\infty$ とともに右辺は $N^{1/2}$ の定数倍の程度で $\infty$ に発散する。
+
+**Step 5（3）.** 【主張：$r_{n}\ge m_{n}-\sigma_{n}\sqrt{2/\gamma}$】$T$ の事後分布は $Y$ によらない（$s_{k}$ だけで決まる）ので $r_{n}$ は定数である。チェビシェフの不等式から $\Pi(T\le m_{n}-\sigma_{n}\sqrt{2/\gamma})\le\frac\gamma2<\gamma$ なので、分位点の定義から主張を得る。よって、2 から十分大きな $n$ で $r_{n}-\mu_{n}\ge(m_{n}-\mu_{n})-\sigma_{n}\sqrt{2/\gamma}>0$ で、チェビシェフの不等式と 1 の $\rho_{n}\le\sigma_{n}$ から
+$$
+P_{0}(F>r_{n})\le\frac{\rho_{n}^{2}}{(r_{n}-\mu_{n})^{2}}\le\frac1{\bigl((m_{n}-\mu_{n})/\sigma_{n}-\sqrt{2/\gamma}\bigr)^{2}}\to0
+$$
+である。
+
+::: hypcheck
+- **事前分布の分散の減り方 $\tau_{k}^{2}=k^{-1-2\alpha}$**：Step 2・3 で、$N=n^{1/(1+2\alpha)}$ を境に座標を二つに分けるのに使った。$N$ は「データが事前分布に勝つ」座標の数である。
+- **$\theta_{0}=0$**：Step 1 で $F$ の平均と分散を明示的に計算するのに使った。一般の $\theta_{0}$ では $\hat\theta$ の偏り $(1-\lambda_{k})\theta_{0,k}$ が加わり、信用球の被覆確率は $0$ にも $1$ にもなりうる（下の注意）。
+- **無限次元**：Step 2 の下界は、$N$ より先の無限個の座標から来る。座標が有限個 $K$ なら、$n\to\infty$ で $m_{n}-\mu_{n}=O(n^{-2})$ となり、破れは起きない。
+:::
+:::
+
+**実験 5.** 上の命題を、真の数列 $\theta_{0,k}=k^{-1-\alpha}\sin k$（$\alpha=1$）で数値的に確かめた。座標は $K=20000$ 個で打ち切り、$\hat\theta$ は $400$ 回の模擬実験で求めた。
+
+| $n$ | $m_{n}$ | $\sigma_{n}$ | $F$ の平均 | $F$ の標準偏差 | （$F$ の平均 $-m_{n}$）$/\sigma_{n}$ |
+|---|---|---|---|---|---|
+| $10^{2}$ | $5.11\times10^{-2}$ | $2.55\times10^{-2}$ | $3.35\times10^{-2}$ | $2.00\times10^{-2}$ | $-0.69$ |
+| $10^{4}$ | $2.56\times10^{-3}$ | $5.81\times10^{-4}$ | $1.71\times10^{-3}$ | $4.89\times10^{-4}$ | $-1.45$ |
+| $10^{6}$ | $1.20\times10^{-4}$ | $1.27\times10^{-5}$ | $7.99\times10^{-5}$ | $1.07\times10^{-5}$ | $-3.20$ |
+
+$\theta_{0}\ne0$ でも同じ現象が見られる。平均の比 $F/m_{n}$ はおよそ $0.66$ で一定だが、標準偏差で測った差は $n$ とともに広がる。有限次元なら、この比は $1$ に、標準化した差は $0$ に近づくはずである。
+
+::: remark
+\ref{stat:sequence-bvm-failure} の破れは、信用球が「大きすぎる」方向のものだった。真の数列によっては、$\hat\theta$ の偏り $\sum_{k}(1-\lambda_{k})^{2}\theta_{0,k}^{2}$ が加わって逆向きの破れも起きる。例えば $\theta_{0,k}=k^{-1/2-\beta}$（$0<\beta<\alpha$）では、偏りの寄与は $N^{-2\beta}$ の程度で、$m_{n}$（$N^{-2\alpha}$ の程度）を上回るので、被覆確率は $0$ に近づく（Step 2・3 と同様の評価で示せるが、ここでは詳細を省く）。コックスの論文は、事前分布から選んだほとんどすべての真の関数で、信用集合の被覆確率が $0$ に近づくことを示した（\ref{stat:nonparametric-bvm-failure}）。
+:::
+
+## 研究の流れ {#stat:sec-banu-history}
+
+::: fact 無限次元でのベルンシュタイン–フォン・ミーゼスの定理の破れ {#stat:nonparametric-bvm-failure keywords="Cox (1993): in Gaussian white noise regression with a Gaussian process prior, Bayesian credible sets have frequentist coverage tending to zero for almost every true function under the prior; Freedman (1999, Wald lecture): in the Gaussian sequence model the posterior and sampling distributions of the squared l2 error are asymptotically mutually singular after standardization" index="コックスの定理（信用集合）|こっくすのていり, フリードマンの定理（ベルンシュタイン–フォン・ミーゼス）|ふりーどまんのていり"}
+1. （コックス、1993 年）正規分布の白色雑音の回帰モデルで、関数に正規過程の事前分布を置くと、$\ell^{2}$ の信用集合の頻度論的な被覆確率は、事前分布に関してほとんどすべての真の関数について $0$ に近づく（D. D. Cox, "An analysis of Bayesian inference for nonparametric regression", Ann. Statist. 21 (1993) 903–923）。
+2. （フリードマン、1999 年）正規分布の数列モデルで、有限次元の滑らかなモデルで成り立つベイズ推定と最尤推定の漸近的な一致が、最も簡単な無限次元のモデルですでに成り立たないことを、二乗誤差 $\norm{\theta-\hat\theta}^{2}$ の事後分布と頻度論的な分布の比較などの例で示した。ワルド記念講演（D. Freedman, "On the Bernstein–von Mises theorem with infinite-dimensional parameters", Ann. Statist. 27 (1999) 1119–1141）。
+
+ここでは証明しない（\ref{stat:sequence-bvm-failure} はその最も簡単な場合である）。書誌は Project Euclid の記録（DOI 10.1214/aos/1176349157、10.1214/aos/1017938917）で確認した（2027-01-01。要旨のみ読んだ。2 の論文の定理の正確な形は確かめていない）。
+:::
+
+- **2000 年**：ガーサル–ゴーシュ–ファン・デル・ファールトの収縮率の一般定理（\ref{stat:contraction-rate} と \ref{stat:ggv-hellinger-fact}）。事後分布の「速さ」の理論が整い、以後の研究の基盤になった。
+- **2012 年**：誤特定されたパラメトリック・モデルでのベルンシュタイン–フォン・ミーゼスの定理（B. J. K. Kleijn and A. W. van der Vaart, "The Bernstein–von Mises theorem under misspecification", Electron. J. Statist. 6 (2012) 354–381）。事後分布は相対エントロピーの最小点のまわりの正規分布に近づくが、共分散がサンドイッチ型の分散と異なるため、信用集合は信頼集合にならない。
+- **2013・2014 年**：カスティーヨとニクルは、$\ell^{2}$ よりも弱い位相（負の指数のソボレフ空間に当たるノルムや、多重スケールのノルム）を使えば、無限次元でもベルンシュタイン–フォン・ミーゼスの定理が成り立つことを示し、それを使って信用集合の被覆を論じた（I. Castillo and R. Nickl, "Nonparametric Bernstein–von Mises theorems in Gaussian white noise", Ann. Statist. 41 (2013) 1999–2028；"On the Bernstein–von Mises phenomenon for nonparametric Bayes procedures", Ann. Statist. 42 (2014) 1941–1969）。
+- **2015 年**：滑らかさを経験ベイズで選ぶ適応的な事前分布の信用集合の被覆確率（B. Szabó, A. W. van der Vaart and J. H. van Zanten, "Frequentist coverage of adaptive nonparametric Bayesian credible sets", Ann. Statist. 43 (2015) 1391–1428、討論つき）。「磨かれた裾」の条件をみたす真の数列では被覆が保証されるが、そうでない数列では適応が不確かさの評価を誤らせる。
+- **2019〜2020 年**：変分ベイズ（事後分布を扱いやすい分布族で近似する方法）の漸近論。有限次元の変分ベイズ版のベルンシュタイン–フォン・ミーゼスの定理（Y. Wang and D. M. Blei, "Frequentist consistency of variational Bayes", J. Amer. Statist. Assoc. 114 (2019) 1147–1161）、変分事後分布の収縮率の一般定理（F. Zhang and C. Gao, "Convergence rates of variational posterior distributions", Ann. Statist. 48 (2020) 2180–2207；P. Alquier and J. Ridgway, "Concentration of tempered posteriors and of their variational approximations", Ann. Statist. 48 (2020) 1475–1497）。変分近似は収縮率を保つことが多いが、平均場近似は共分散を過小評価し、信用集合の被覆は一般に保たれない。
+
+書誌は Project Euclid・出版社・arXiv の記録で確認した（2027-01-01）。内容の要約は各論文の要旨による。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{stat:sequence-bvm-failure} で $\theta_{0}=0$ としたのは計算を明示的にするためで、実験 5 が示すとおり現象そのものは一般の $\theta_{0}$ で起きる。事前分布が正規分布であることも本質的ではなく、破れの原因は「データが事前分布に勝てない座標が無限個ある」ことである。数値実験の打ち切り（棒の長さ $10^{-10}$、座標 $20000$ 個）は、結果の有効数字に影響しない程度に選んだ。
+
+**変形と一般化.** 関数全体の $\ell^{2}$ ノルムではなく、滑らかな汎関数 $\int\theta(t)g(t)dt$ のような一次元の量については、無限次元のモデルでもベルンシュタイン–フォン・ミーゼスの定理が成り立つことが多く、半パラメトリックなベルンシュタイン–フォン・ミーゼスの定理として研究されている（Ghosal–van der Vaart の上記の本の第 12 章の主題とされる。章の内容は未確認）。カスティーヨ–ニクルの弱い位相での定理は、この「滑らかな汎関数なら成り立つ」という事実を、すべての滑らかな汎関数について一様に述べ直したものとみなせる。
+
+**高い視点から.** 有限次元では、データの情報は $n$ とともにすべての方向で事前分布の情報を圧倒し、事前分布は忘れられる。無限次元では、どんなに $n$ が大きくても、データが事前分布に勝てない方向が無限に残り、その方向では事後分布は事前分布の「意見」をそのまま報告し続ける。比喩で言えば、事後分布は大勢の証人の証言を集める裁判官で、有限個の争点なら証言が偏見を打ち消すが、無限個の争点があれば、証言の届かない大多数の争点で裁判官の偏見がそのまま判決に残る。どの争点（どの位相）について判決を信じてよいかを見極めることが、ノンパラメトリック・ベイズの不確かさの評価の中心の課題である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

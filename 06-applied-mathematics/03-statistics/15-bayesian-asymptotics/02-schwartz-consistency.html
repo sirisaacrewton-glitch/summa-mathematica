@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>シュヴァルツの定理と一致しない例 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/15-bayesian-asymptotics/02-schwartz-consistency.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# シュヴァルツの定理と一致しない例 {#stat:page-schwartz-consistency keywords="Schwartz's theorem (1965): if the true density lies in the Kullback-Leibler support of the prior and there are uniformly consistent tests of the truth against the complement of a neighbourhood, the posterior probability of the complement tends to zero almost surely at an exponential rate; exponentially consistent tests from uniformly consistent tests by blocking and Hoeffding's inequality; lower bound for the normalizing constant; weak consistency under the Kullback-Leibler property; inconsistency when the truth is only in the weak support; Freedman 1963 and Diaconis-Freedman 1986 counterexamples"}
+
+前のページのドゥーブの定理（\ref{stat:doob-consistency}）は、事前確率 $0$ の例外集合を除いて一致性を保証するが、与えられた真の値が例外集合に入らないかどうかは教えてくれない。シュヴァルツの定理は、真の値ごとに確かめられる二つの条件：**真の分布の相対エントロピーの意味の近傍に事前分布が正の確率を置くこと**と、**真の分布と近傍の外を一様に区別する検定があること**から、その真の値での一致性を導く。証明は、事後確率を分子と分母に分け、分母は相対エントロピーの条件で下から、分子は検定で上から評価するという、以後のページでも繰り返し使う型をしている。最後に、相対エントロピーの条件を弱位相の条件に弱めると一致性が崩れる例を作り、フリードマン、ダイアコニス–フリードマンの反例を紹介する。
+
+## 記法と定義の確認 {#stat:sec-basch-notation}
+
+::: notation
+- 前のページの設定（データの空間 $\mathfrak{X}\subseteq\R^{d}$、無限直積 $P^{\infty}$、\ref{stat:mixture-measure}）を使う。ただしこのページでは、パラメータ空間 $\Theta$ は任意の可測空間でよい。
+- **密度をもつモデル**：$\mathfrak{X}$ 上の $\sigma$ 有限測度 $\mu$ と、$(\theta,x)$ について可測な非負関数 $p_{\theta}(x)$ で、各 $\theta$ について $p_{\theta}$ が確率測度 $P_{\theta}$ の $\mu$ に関する密度であるものを固定する。事前分布 $\pi$ は $\Theta$ 上の確率測度である。
+- **真の分布**：データ $X_{1},X_{2},\dots$ は、$\mu$ に関する密度 $p_{0}$ をもつ確率測度 $P_{0}$ から独立に生成されるとする（$P_{0}$ はモデルに入っていなくてもよい）。「a.s.」と $E_{0}$ は $P_{0}^{\infty}$ についてである。確率 $1$ ですべての $i$ で $p_{0}(X_{i})>0$ である。
+- **事後分布**：$X_{1..n}\defeq(X_{1},\dots,X_{n})$、
+$$
+R_{n}(\theta)\defeq\prod_{i\le n}\frac{p_{\theta}(X_{i})}{p_{0}(X_{i})},\qquad D_{n}\defeq\int_{\Theta}R_{n}(\theta)\,\pi(d\theta)
+$$
+とおき（$p_{0}(X_{i})>0$ の事象の上で）、$0<D_{n}<\infty$ のとき $\Pi_{n}(B)\defeq D_{n}^{-1}\int_{B}R_{n}\,d\pi$ とする。分子と分母に $\prod_{i}p_{0}(X_{i})$ を掛ければ、これは事後密度（\ref{stat:prior-posterior}）による事後分布である。トネリの定理（\ref{meas:tonelli}）から $E_{0}[D_{n}]=\int\int_{\{p_{0}^{\otimes n}>0\}}\prod_{i}p_{\theta}(x_{i})\mu^{n}(dx)\pi(d\theta)\le1$ なので、$D_{n}<\infty$（a.s.）である。
+- **検定**：可測関数 $\phi_{n}\colon\mathfrak{X}^{n}\to[0,1]$ を検定という（値 $1$ は「$P_{0}$ でない」と判定する）。$P_{\theta}^{n}\phi_{n}\defeq E_{\theta}[\phi_{n}(X_{1..n})]$ と書く。
+- 確率の評価の道具として \ref{prb:hoeffding-inequality}, \ref{prb:borel-cantelli}, \ref{meas:fatou} を使う。
+- 体系は $\ZFC$。**選択公理**：このページの議論の中では使わない（検定は式で与え、ブロックの分け方も固定する）。大数の強法則と積測度の土台は、確率論の基礎の系列と同じく可算選択公理に依存する。
+:::
+
+::: definition 相対エントロピーの意味の台 {#stat:kl-support keywords="Kullback-Leibler divergence K(p_0; p) = E_0 log(p_0/p) in [0, infinity], well defined by the general information inequality; p_0 is in the Kullback-Leibler support of the prior if pi(K(p_0; p_theta) < epsilon) > 0 for every epsilon > 0 (Kullback-Leibler property)" index="相対エントロピーの意味の台|そうたいえんとろぴーのいみのだい, カルバック–ライブラーの台|かるばっくらいぶらーのだい, KL 性|けーえるせい"}
+密度 $p$ について、$p_{0}$ からの**相対エントロピー**（カルバック–ライブラー情報量）を
+$$
+K(p_{0};p)\defeq-E_{0}\Bigl[\log\frac{p(X)}{p_{0}(X)}\Bigr]\in[0,\infty]
+$$
+と定める。$\pi(\{\theta:K(p_{0};p_{\theta})<\varepsilon\})>0$ がすべての $\varepsilon>0$ で成り立つとき、$p_{0}$ は事前分布 $\pi$ の**相対エントロピーの意味の台**にある（$\pi$ は $p_{0}$ で**KL 性**をもつ）という。
+:::
+
+::: intuition
+相対エントロピーは「$p_{0}$ から出たデータを $p$ で説明したときに、1 個あたり平均してどれだけ対数尤度を損するか」である。KL 性は、事前分布が「データをほとんど損なく説明できる密度」の集まりにきちんと確率を置いていることを意味する。
+:::
+
+$\log(p/p_{0})$ の正の部分の期待値は有限なので（$P\ne P_{0}$ なら \ref{stat:information-inequality-general}、$P=P_{0}$ なら $P_{0}$-a.s. に $p=p_{0}$ で $0$）、$K(p_{0};p)$ は $[0,\infty]$ の値として定まる。また、$(\theta,x)\mapsto\log(p_{\theta}(x)/p_{0}(x))$ の正の部分と負の部分にトネリの定理を使えば、$\theta\mapsto K(p_{0};p_{\theta})$ は可測である。
+
+## 指数的な検定 {#stat:sec-basch-tests}
+
+::: definition 一様一致検定 {#stat:uniformly-consistent-tests keywords="uniformly consistent tests of P_0 against a set V of parameters: P_0^n phi_n -> 0 and sup over V of P_theta^n (1 - phi_n) -> 0; exponentially consistent if both errors are at most exp(-C n)" index="一様一致検定|いちよういっちけんてい, 指数的に一致する検定|しすうてきにいっちするけんてい"}
+可測集合 $V\subseteq\Theta$ について、検定の列 $(\phi_{n})$ が
+$$
+P_{0}^{n}\phi_{n}\to0,\qquad\sup_{\theta\in V}P_{\theta}^{n}(1-\phi_{n})\to0
+$$
+をみたすとき、$P_{0}$ と $V$ の**一様一致検定**という。定数 $C>0$ があって十分大きな $n$ で両方の誤りの確率が $e^{-Cn}$ 以下になるとき、**指数的に一致する**という。
+:::
+
+::: lemma 一様一致検定から指数的な検定へ {#stat:exponential-tests keywords="if uniformly consistent tests of P_0 against V exist then there are indicator tests psi_n and C > 0 with P_0^n(psi_n = 1) <= exp(-C n) and sup_V P_theta^n(psi_n = 0) <= exp(-C n) for all large n; proof by splitting the sample into blocks, majority vote and Hoeffding's inequality" index="指数的な検定の構成|しすうてきなけんていのこうせい" refname="一様一致検定から指数的な検定へ"}
+$P_{0}$ と $V$ の一様一致検定があれば、$\{0,1\}$ に値をとる検定 $\psi_{n}$ と $C>0$、$n_{0}$ があって、$n\ge n_{0}$ で
+$$
+P_{0}^{n}(\psi_{n}=1)\le e^{-Cn},\qquad\sup_{\theta\in V}P_{\theta}^{n}(\psi_{n}=0)\le e^{-Cn}
+$$
+となる。
+:::
+
+::: intuition
+一回では弱い検定でも、データを独立なブロックに分けて同じ検定を何度も行い、多数決をとれば、誤りの確率はブロックの数について指数的に小さくなる。
+:::
+
+::: proof
+**Step 1（ブロックに分ける）.** 一様一致検定 $(\phi_{n})$ から、$P_{0}^{k}\phi_{k}<\frac14$ かつ $\sup_{V}P_{\theta}^{k}(1-\phi_{k})<\frac14$ となる $k$ を一つ固定する。$n\ge2k$ について $m\defeq\lfloor n/k\rfloor$ とし、$j=1,\dots,m$ について $Y_{j}\defeq\phi_{k}(X_{(j-1)k+1},\dots,X_{jk})\in[0,1]$ とおく。どの $P_{\theta}^{n}$（と $P_{0}^{n}$）のもとでも $Y_{1},\dots,Y_{m}$ は独立同分布である（互いに交わらない座標の組の関数なので）。$\psi_{n}\defeq\mathbf{1}\{\frac1m\sum_{j}Y_{j}>\frac12\}$ とする（$n<2k$ では $\psi_{n}\defeq0$）。
+
+**Step 2（第 1 種の誤り）.** 【主張：$P_{0}^{n}(\psi_{n}=1)\le e^{-m/8}$】$P_{0}$ のもとで $E[Y_{j}]<\frac14$ なので、$\{\frac1m\sum Y_{j}>\frac12\}\subseteq\{\sum_{j}(Y_{j}-E Y_{j})\ge\frac m4\}$ であり、\ref{prb:hoeffding-inequality.1}（$a_{j}=0$, $b_{j}=1$, $t=m/4$）から確率は $e^{-2(m/4)^{2}/m}=e^{-m/8}$ 以下である。
+
+**Step 3（第 2 種の誤り）.** 【主張：$\theta\in V$ なら $P_{\theta}^{n}(\psi_{n}=0)\le e^{-m/8}$】$P_{\theta}$ のもとで $E[Y_{j}]>\frac34$ なので、$\{\frac1m\sum Y_{j}\le\frac12\}\subseteq\{\sum_{j}(Y_{j}-EY_{j})\le-\frac m4\}$ であり、\ref{prb:hoeffding-inequality.2} から確率は $e^{-m/8}$ 以下である。
+
+**Step 4（指数の整理）.** $n\ge2k$ なら $m\ge\frac nk-1\ge\frac n{2k}$ なので、$e^{-m/8}\le e^{-n/(16k)}$ である。$C\defeq1/(16k)$, $n_{0}\defeq2k$ とすればよい。
+
+::: hypcheck
+- **一様性**：Step 1 で $\sup_{V}$ が $\frac14$ 未満になる $k$ をとるのに使った。各 $\theta$ ごとの一致性だけでは、$V$ 全体で同じ $k$ がとれない。
+- **独立同分布**：Step 1 でブロックの検定値が独立になることに使った。
+- **検定の値が $[0,1]$**：ヘフディングの不等式の有界性に使った。確率化された検定でもよい。
+:::
+:::
+
+## 分母の下界 {#stat:sec-basch-denominator}
+
+::: lemma KL 性による分母の下界 {#stat:kl-denominator keywords="if p_0 is in the Kullback-Leibler support of pi then for every c > 0, exp(n c) int prod p_theta(X_i)/p_0(X_i) d pi(theta) -> infinity almost surely under P_0; proof by the strong law for each theta, Tonelli and Fatou" index="分母の下界（KL 性）|ぶんぼのかかい" refname="KL 性による分母の下界"}
+$p_{0}$ が $\pi$ の相対エントロピーの意味の台にあれば、各 $c>0$ について、$P_{0}^{\infty}$-a.s. に $e^{nc}D_{n}\to\infty$ である。
+:::
+
+::: intuition
+相対エントロピーが $\varepsilon$ 未満の密度は、1 個のデータあたり平均して $\varepsilon$ しか尤度を損しないので、$n$ 個では $e^{-n\varepsilon}$ 程度しか尤度比が小さくならない。そのような密度に正の事前確率があれば、分母はどんな指数関数よりもゆっくりしか $0$ に近づかない。
+:::
+
+::: proof
+**Step 1（各 $\theta$ での大数の法則）.** 【主張：$K_{\varepsilon}\defeq\{\theta:K(p_{0};p_{\theta})<\varepsilon\}$ の各 $\theta$ で、a.s. に $\frac1n\log R_{n}(\theta)\to-K(p_{0};p_{\theta})$】$\varepsilon\defeq c/2$ とおく。$\theta\in K_{\varepsilon}$ なら $\ell_{\theta}(x)\defeq\log(p_{\theta}(x)/p_{0}(x))$ の正の部分の期待値は有限で（定義の直後の注意）、期待値 $-K(p_{0};p_{\theta})$ は有限なので、負の部分の期待値も有限、すなわち $\ell_{\theta}(X)$ は可積分である。$\frac1n\log R_{n}(\theta)=\frac1n\sum_{i}\ell_{\theta}(X_{i})$ に大数の強法則（\ref{prb:strong-law}）を使えばよい。
+
+**Step 2（$\theta$ についてまとめる）.** 【主張：a.s. に、$\pi$-a.e. の $\theta\in K_{\varepsilon}$ で Step 1 の収束が成り立つ】Step 1 の収束が成り立つ $(\theta,x)\in K_{\varepsilon}\times\mathfrak{X}^{\N}$ の集合 $G$ は、可測関数の列の収束点の集合なので可測である。積測度 $\pi\otimes P_{0}^{\infty}$ について、トネリの定理から $(\pi\otimes P_{0}^{\infty})(G^{c}\cap(K_{\varepsilon}\times\mathfrak{X}^{\N}))=\int_{K_{\varepsilon}}P_{0}^{\infty}(G_{\theta}^{c})\pi(d\theta)=0$ であり、同じ量を逆の順に積分すると $\int\pi(\{\theta\in K_{\varepsilon}:(\theta,x)\notin G\})P_{0}^{\infty}(dx)=0$ である。よって a.s. の $x$ で、$\pi$-a.e. の $\theta\in K_{\varepsilon}$ が $G_{x}$ に属する。
+
+**Step 3（ファトゥの補題）.** Step 2 の $x$ を固定する。$\theta\in K_{\varepsilon}\cap G_{x}$ なら $\frac1n\log(e^{nc}R_{n}(\theta))\to c-K(p_{0};p_{\theta})>c-\varepsilon=\varepsilon>0$ なので $e^{nc}R_{n}(\theta)\to\infty$ である。ファトゥの補題（\ref{meas:fatou}）から
+$$
+\liminf_{n}e^{nc}D_{n}\ge\liminf_{n}\int_{K_{\varepsilon}}e^{nc}R_{n}\,d\pi\ge\int_{K_{\varepsilon}}\liminf_{n}e^{nc}R_{n}\,d\pi=\infty
+$$
+であり、最後の等号は $\pi(K_{\varepsilon})>0$ による。
+
+::: hypcheck
+- **KL 性**：Step 3 の最後の等号で $\pi(K_{\varepsilon})>0$ を使った。
+- **$(\theta,x)$ についての可測性**：Step 2 のトネリの定理に使った。
+:::
+:::
+
+## シュヴァルツの定理 {#stat:sec-basch-theorem}
+
+::: theorem シュヴァルツの定理 {#stat:schwartz-consistency keywords="Schwartz's theorem: if p_0 is in the Kullback-Leibler support of the prior and there exist uniformly consistent tests of P_0 against a measurable set V, then the posterior probability of V tends to zero almost surely, in fact exponentially fast; if such tests exist for the complement of every neighbourhood, the posterior is consistent at p_0" index="シュヴァルツの定理|しゅゔぁるつのていり, 事後分布の一致性（シュヴァルツ）|じごぶんぷのいっちせい" refname="シュヴァルツの定理"}
+$p_{0}$ が $\pi$ の相対エントロピーの意味の台にあり、可測集合 $V\subseteq\Theta$ について $P_{0}$ と $V$ の一様一致検定があるとする。このとき $C>0$ があって、$P_{0}^{\infty}$-a.s. に十分大きな $n$ で
+$$
+\Pi_{n}(V)\le e^{-Cn}
+$$
+となる。特に $\Pi_{n}(V)\to0$（a.s.）である。
+:::
+
+::: intuition
+$V$ の事後確率は「$V$ の上の尤度比の平均」を「全体の尤度比の平均」で割ったものである。検定が $V$ を見分けられるので分子は指数的に小さく、KL 性から分母はどんな指数関数よりもゆっくりしか小さくならない。
+:::
+
+::: proof
+**Step 1（検定で分ける）.** \ref{stat:exponential-tests} の $\psi_{n}$ と $C_{1}>0$ をとる。$0<D_{n}<\infty$ の事象の上で、$\Pi_{n}(V)\le1$ から
+$$
+\Pi_{n}(V)\le\psi_{n}+(1-\psi_{n})\Pi_{n}(V)=\psi_{n}+\frac{(1-\psi_{n})N_{n}}{D_{n}},\qquad N_{n}\defeq\int_{V}R_{n}\,d\pi
+$$
+である。
+
+**Step 2（検定が最終的に $0$ になる）.** 【主張：a.s. に十分大きな $n$ で $\psi_{n}=0$】$\sum_{n}P_{0}^{n}(\psi_{n}=1)\le\sum_{n<n_{0}}1+\sum_{n\ge n_{0}}e^{-C_{1}n}<\infty$ なので、\ref{prb:borel-cantelli.1} から従う。
+
+**Step 3（分子の評価）.** 【主張：a.s. に十分大きな $n$ で $(1-\psi_{n})N_{n}\le e^{-C_{1}n/2}$】トネリの定理から
+$$
+E_{0}[(1-\psi_{n})N_{n}]=\int_{V}\int_{\{p_{0}^{\otimes n}>0\}}(1-\psi_{n})\prod_{i}p_{\theta}(x_{i})\,\mu^{n}(dx)\,\pi(d\theta)\le\int_{V}P_{\theta}^{n}(\psi_{n}=0)\,\pi(d\theta)
+$$
+であり、$n\ge n_{0}$ で右辺は $e^{-C_{1}n}$ 以下である。マルコフの不等式（\ref{prb:basic-inequalities}）から $P_{0}((1-\psi_{n})N_{n}>e^{-C_{1}n/2})\le e^{-C_{1}n/2}$ で、これは和が有限なので、ボレル–カンテリの補題から主張が従う。
+
+**Step 4（分母の評価と結論）.** \ref{stat:kl-denominator}（$c=C_{1}/4$）から、a.s. に十分大きな $n$ で $D_{n}\ge e^{-C_{1}n/4}>0$ である。Step 1〜3 から、a.s. に十分大きな $n$ で $\Pi_{n}(V)\le0+e^{-C_{1}n/2}e^{C_{1}n/4}=e^{-C_{1}n/4}$ であり、$C\defeq C_{1}/4$ とすればよい。
+
+::: hypcheck
+- **KL 性**：Step 4 の分母の下界に使った。弱めると定理は成り立たない（\ref{stat:weak-support-inconsistency}）。
+- **一様一致検定**：Step 1〜3 で指数的な検定を通して使った。分子の期待値を $\sup_{V}P_{\theta}^{n}(\psi_{n}=0)$ で抑えるところで一様性が本質的である。
+- **真の分布がモデルに入ること**：使っていない。$p_{0}$ はモデルの外でもよく、その場合 KL 性は「モデルの中に $p_{0}$ を相対エントロピーでいくらでもよく近似する密度がある」ことを要求する。
+:::
+:::
+
+この定理を、$p_{0}=p_{\theta_{0}}$ と $\theta_{0}$ の近傍 $U$ の補集合 $V=U^{c}$ に使えば、検定が各近傍について存在するとき、事後分布は $\theta_{0}$ の各近傍 $U$ について $\Pi_{n}(U)\to1$（a.s.）をみたす。ドゥーブの定理と違い、どの $\theta_{0}$ で成り立つかが条件から直接わかる。
+
+::: corollary KL 性による弱位相での一致性 {#stat:weak-consistency-kl keywords="if p_0 is in the Kullback-Leibler support of the prior then for every weak neighbourhood U = {theta: |P_theta g_j - P_0 g_j| < epsilon, j <= m} with bounded measurable g_j, the posterior probability of U tends to one almost surely; tests from empirical averages and Hoeffding's inequality" index="弱位相での一致性|じゃくいそうでのいっちせい, 弱一致性|じゃくいっちせい"}
+$p_{0}$ が $\pi$ の相対エントロピーの意味の台にあるとする。$[0,1]$ に値をとる可測関数 $g_{1},\dots,g_{m}$ と $\varepsilon>0$ について
+$$
+U\defeq\Bigl\{\theta:\Bigl|\int g_{j}\,dP_{\theta}-\int g_{j}\,dP_{0}\Bigr|<\varepsilon\ (j=1,\dots,m)\Bigr\}
+$$
+とおくと、$P_{0}^{\infty}$-a.s. に $\Pi_{n}(U)\to1$ である。
+:::
+
+::: proof
+$\hat g_{j}\defeq\frac1n\sum_{i\le n}g_{j}(X_{i})$ とし、$\phi_{n}\defeq\mathbf{1}\{\max_{j}\abs{\hat g_{j}-P_{0}g_{j}}\ge\varepsilon/2\}$（$P g\defeq\int g\,dP$）とおく。$P_{0}$ のもとで \ref{prb:hoeffding-sample-mean} を各 $j$ に使うと $P_{0}^{n}\phi_{n}\le2me^{-n\varepsilon^{2}/2}\to0$ である。$\theta\in U^{c}$ なら $\abs{P_{\theta}g_{j}-P_{0}g_{j}}\ge\varepsilon$ となる $j$ があり、$\phi_{n}=0$ なら $\abs{\hat g_{j}-P_{0}g_{j}}<\varepsilon/2$ なので $\abs{\hat g_{j}-P_{\theta}g_{j}}>\varepsilon/2$ である。よって $P_{\theta}^{n}(\phi_{n}=0)\le2e^{-n\varepsilon^{2}/2}$ で、これは $\theta\in U^{c}$ について一様である。$U^{c}$ は可測なので（$\theta\mapsto P_{\theta}g_{j}$ はトネリの定理から可測）、\ref{stat:schwartz-consistency} を $V=U^{c}$ に使えばよい。
+:::
+
+$g_{j}$ を有界連続関数にとれば、$U$ は確率測度の弱位相での $P_{0}$ の基本近傍である（有界な関数は一次変換で $[0,1]$ 値にできる）。したがって KL 性だけで、事後分布は弱位相の各近傍に集中する。これはノンパラメトリックなモデルで一致性を示す標準的な道筋である。
+
+## 弱位相の台だけでは足りない {#stat:sec-basch-counterexample}
+
+KL 性を、より自然に見える「真の分布の弱位相でのどの近傍にも事前確率が正」という条件に弱めると、一致性は崩れる。まず、最も単純な形で完全に示す。
+
+::: counterexample 弱位相の台だけでは一致しない例 {#stat:weak-support-inconsistency keywords="a prior on distributions on [0,1] charging uniform distributions on finite grids, which converge weakly to the uniform distribution P_0, and one wrong continuous distribution Q: P_0 is in the weak support of the prior but the posterior equals the point mass at Q after one observation; the Kullback-Leibler property fails" index="弱位相の台だけでは一致しない例|じゃくいそうのだいだけではいっちしないれい" refname="弱位相の台だけでは一致しない例"}
+$\mathfrak{X}=[0,1]$、$\mu\defeq\lambda+\#_{\mathbb{Q}}$（$\lambda$ は $[0,1]$ 上のルベーグ測度、$\#_{\mathbb{Q}}$ は $[0,1]\cap\mathbb{Q}$ 上の数え上げ測度。$\sigma$ 有限）とする。$\Theta\defeq\{\ast,\,q\}\cup\{2,3,4,\dots\}$ とし、密度を
+$$
+p_{\ast}(x)=\mathbf{1}\{x\notin\mathbb{Q}\},\quad p_{q}(x)=2x\,\mathbf{1}\{x\notin\mathbb{Q}\},\quad p_{k}(x)=\tfrac1k\mathbf{1}\{x\in\{\tfrac1k,\tfrac2k,\dots,1\}\}
+$$
+と定める（$P_{\ast}$ は一様分布、$P_{q}$ はベータ分布 $\mathrm{Beta}(2,1)$、$P_{k}$ は $k$ 個の格子点の上の一様分布）。事前分布を $\pi(\ast)=0$、$\pi(q)=\frac12$、$\pi(k)=2^{-k}$（$k\ge2$）とする。真の分布を $P_{0}=P_{\ast}$ とすると、
+1. $P_{k}$ は $P_{0}$ に弱収束し、$P_{0}$ の弱位相のどの近傍にも事前確率は正である。
+2. a.s. に、すべての $n\ge1$ で事後分布は $\delta_{q}$ である。特に $P_{0}$ の弱位相の近傍で $P_{q}$ を含まないものの事後確率は $0$ のままで、事後分布は一致しない。
+3. $K(p_{0};p_{k})=\infty$（$k\ge2$）、$K(p_{0};p_{q})=1-\log2>0$ で、$p_{0}$ は相対エントロピーの意味の台にない。
+:::
+
+::: proof
+**Step 1（1）.** $g$ を $[0,1]$ 上の連続関数とすると、$\int g\,dP_{k}=\frac1k\sum_{j=1}^{k}g(j/k)$ はリーマン和なので $\int_{0}^{1}g\,dx=\int g\,dP_{0}$ に収束する。よって、有限個の有界連続関数 $g_{j}$ と $\varepsilon>0$ で定まる $P_{0}$ の近傍は、十分大きな $k$ の $P_{k}$ を含み、その事前確率は $2^{-k}>0$ 以上である。
+
+**Step 2（2）.** $P_{0}$ のもとで $X_{i}$ は確率 $1$ で無理数である（有理数全体はルベーグ測度 $0$）。無理数 $x$ では $p_{k}(x)=0$（$k\ge2$）、$p_{\ast}(x)=1$、$p_{q}(x)=2x$ であり、a.s. に $X_{1}>0$ である。したがって $n\ge1$ で尤度 $\prod_{i}p_{\theta}(X_{i})$ は $\theta=k$ で $0$、$\theta=q$ で正、$\theta=\ast$ では正だが事前確率が $0$ なので、事後分布は $\delta_{q}$ である。$P_{q}\ne P_{0}$ なので、$\int g\,dP_{q}\ne\int g\,dP_{0}$ となる連続関数 $g$（たとえば $g(x)=x$ で $\frac23\ne\frac12$）があり、$\varepsilon\defeq\frac1{12}$ として $U\defeq\{\abs{\int g\,dP-\frac12}<\varepsilon\}$ は $P_{q}$ を含まない $P_{0}$ の近傍で、その事後確率は常に $0$ である。
+
+**Step 3（3）.** $P_{0}$-a.s. に $p_{k}(X)=0$ なので $\log(p_{k}/p_{0})(X)=-\infty$ で、$K(p_{0};p_{k})=\infty$ である。$K(p_{0};p_{q})=-\int_{0}^{1}\log(2x)\,dx=-\log2-\int_{0}^{1}\log x\,dx=1-\log2$ である。$\pi(\ast)=0$ なので、$\varepsilon<1-\log2$ では $\pi(\{K(p_{0};p_{\theta})<\varepsilon\})=0$ である。
+:::
+
+この例でモデルは識別可能で、ドゥーブの定理とも矛盾しない：一致しない $\ast$ は事前確率 $0$ である。また、格子の上の分布が連続なデータを「まったく説明できない」ことが、弱位相では見えず相対エントロピーでは見えることに注意する。上の例は人工的だが、すべての候補の分布が互いに絶対連続であるような自然なモデルでも同じ現象が起きることが知られている。
+
+::: fact フリードマンとダイアコニス–フリードマンの反例 {#stat:freedman-diaconis-counterexamples keywords="Freedman (1963): for i.i.d. observations with values in a countable set, there are priors with the true distribution in the weak support whose posterior is inconsistent, while for finitely many values support suffices; Diaconis and Freedman (1986): inconsistent Bayes estimates of a location parameter with a Dirichlet-process based prior on the error distribution" index="フリードマンの反例|ふりーどまんのはんれい, ダイアコニス–フリードマンの反例|だいあこにすふりーどまんのはんれい"}
+1. データが有限集合に値をとる独立同分布の場合、パラメータ（分布そのもの）の事前分布の台に真の分布が入っていれば事後分布は一致する。可算無限集合（自然数）に値をとる場合には、真の分布が事前分布の（弱位相での）台に入っているのに一致しない例がある（D. A. Freedman, "On the asymptotic behavior of Bayes' estimates in the discrete case", Ann. Math. Statist. 34 (1963) 1386–1403）。
+2. 位置母数のモデル $X_{i}=\theta+\varepsilon_{i}$ で、誤差分布に \see{stat:dirichlet-process} を使った事前分布を置くと、位置母数のベイズ推定が一致しない真の誤差分布がある（P. Diaconis and D. Freedman, "On inconsistent Bayes estimates of location", Ann. Statist. 14 (1986) 68–87。同じ号の "On the consistency of Bayes estimates", Ann. Statist. 14 (1986) 1–26 は、この種の反例と一致性の意味を論じた討論つきの論文である）。
+
+ここでは証明しない。書誌は Project Euclid の記録（DOI 10.1214/aoms/1177703871、10.1214/aos/1176349843、10.1214/aos/1176349830）で確認した（2027-01-01）。1 の主張の内容は、後年の Freedman–Diaconis の論文による要約（検索結果の要約）で確認したもので、原論文の本文は読んでいない。2 の主張は論文の要旨による。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** シュヴァルツの定理は、パラメータ空間の位相も、真の分布がモデルに入ることも使わない。必要なのは、分母を支える KL 性と、分子を抑える検定だけである。KL 性は「分母が指数関数より遅く減る」ことにしか使っていないので、事前分布が $n$ とともに変わる場合にも、$\pi_{n}(K_{\varepsilon})\ge e^{-n\varepsilon}$ の形の条件に置き換えられる。これが後のページの収束率の定理の出発点になる。
+
+**変形と一般化.** 定理は L. Schwartz, "On Bayes procedures", Z. Wahrscheinlichkeitstheorie verw. Gebiete 4 (1965) 10–26 による（書誌は Springer の記録 DOI 10.1007/BF00535479 で確認、2027-01-01。要旨のみ読んだ）。一様一致検定は、全変動距離やヘリンガー距離で測った近傍の補集合では一般には存在しない。そのため、パラメータ空間を「ふるい」と呼ばれる部分集合の列で近似し、ふるいの上では被覆数（エントロピー）で検定を作り、ふるいの外は事前確率が指数的に小さいことで処理する（\see{stat:contraction-rate}）。現代的な扱いは Ghosal–van der Vaart の上記の本の第 6 章による。
+
+**高い視点から.** 事後確率は「説明力の相対的な分け前」である。KL 性は、真実をよく説明する候補たちが最初から一定の分け前を持っていることを、検定の存在は、見当外れの候補たちの説明力が指数的に失われることを保証する。比喩で言えば、選挙で真実の候補が最初から一定の支持を得ていて、しかも偽の候補たちへの支持が毎回の討論で一定の割合ずつ剥がれていくなら、最後には真実の候補が勝つ。弱位相の台の条件は「真実に似た顔の候補がいる」と言うだけで、その候補たちが実際の討論（尤度）で通用するかは保証しない。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
