@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自己整合関数とニュートン法 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/08-interior-point-acceleration/05-self-concordance.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 自己整合関数とニュートン法 {#opt:page-self-concordance keywords="self-concordant functions |D^3 f(x)[h,h,h]| <= 2 (D^2 f(x)[h,h])^{3/2}, closedness, local norm |h|_x, bound on symmetric trilinear forms |T[h,u,u]| <= 2 |h| |u|^2, Dikin ellipsoid contained in the domain, Hessian comparison (1 - r)^2 H(x) <= H(y) <= (1 - r)^{-2} H(x), omega(r) = r - log(1 + r), Newton decrement lambda(x), existence of minimizer when lambda < 1, quadratic convergence lambda(x+) <= (lambda/(1 - lambda))^2, damped Newton step decreases f by omega(lambda), two-phase analysis independent of condition numbers, affine invariance, log barrier"}
+
+\ref{opt:damped-newton} の大域収束の評価は条件数 $L/\mu$ に依存し、ニュートン法の本来の速さ（\ref{opt:newton-local}）を表していなかった。ネステロフとネミロフスキーは、ニュートン法が座標の取り方に依存しない（\ref{opt:prob-nt-affine-invariance}）ことに合わせて、関数の 3 階微分を 2 階微分で測る「自己整合性」という条件を導入し、その下ではニュートン法の反復回数が条件数にまったくよらずに評価できることを示した。このページでは自己整合関数の基本性質を証明する。ヘッセ行列で測った単位球（デーケン楕円体）が定義域に含まれること、その中でヘッセ行列がほとんど変わらないこと、ニュートン減少量と呼ばれる量で最小点までの近さが測れること、そして減衰ニュートン法が「一定量ずつ減る相」と「2 次収束する相」の 2 相で働くことである。これは次のページの内点法の解析の道具になる。
+
+## 記法と定義の確認 {#opt:sec-scf-notation}
+
+::: notation
+- $D\subseteq\R^{N}$ は空でない開凸集合、$f\colon D\to\R$ は $C^{3}$ 級とする。$x\in D$、$h_{1},h_{2},h_{3}\in\R^{N}$ について、$D^{k}f(x)[h_{1},\dots,h_{k}]\defeq\sum\partial_{i_{k}}\cdots\partial_{i_{1}}f(x)\,(h_{1})_{i_{1}}\cdots(h_{k})_{i_{k}}$（$k\le3$）と書く。これは対称な $k$ 重線形形式で（\ref{calc:ck-symmetric}）、$\varphi(t)\defeq f(x+th)$ について $\varphi^{(k)}(t)=D^{k}f(x+th)[h,\dots,h]$ である（\ref{calc:derivative-along-line}）。さらに $t\mapsto D^{2}f(x+th)[u,u]$ の導関数は $D^{3}f(x+th)[h,u,u]$ である（偏導関数の連鎖律 \ref{calc:multivariable-chain-rule}）。$Df(x)[h]=\langle\nabla f(x),h\rangle$、$D^{2}f(x)[u,v]=u^{\top}\nabla^{2}f(x)v$ である。
+- 正定値な対称双線形形式 $B$ について $\norm u_{B}\defeq\sqrt{B[u,u]}$ は $\R^{N}$ のノルムで、$B$ は内積である（\ref{lin:cauchy-schwarz} が使える）。\ref{calc:norm-equivalence}、\ref{top:heine-borel}、\ref{top:extreme-value} を使う。
+- $\omega(r)\defeq r-\log(1+r)$（$r\ge0$）、$\omega_{\ast}(r)\defeq-r-\log(1-r)$（$0\le r<1$）とおく。どちらも $0$ で $0$ の、単調増加な関数である（導関数が $\frac{r}{1+r}\ge0$、$\frac{r}{1-r}\ge0$）。
+- \ref{opt:convex-differentiable}、\ref{opt:newton-method}、\ref{opt:damped-newton} を使う。
+- **選択公理**：使わない。最大値・最小値の存在は有限次元のコンパクト集合上の連続関数についてだけ使う。
+:::
+
+## 自己整合関数 {#opt:sec-scf-definition}
+
+::: definition 自己整合関数 {#opt:self-concordant keywords="a C^3 function f on an open convex set D is (standard, nondegenerate) self-concordant if D^2 f(x) is positive definite, |D^3 f(x)[h,h,h]| <= 2 (D^2 f(x)[h,h])^{3/2} for all x, h, and f(x_k) -> infinity whenever x_k tends to a boundary point of D; local norm |h|_x = sqrt(D^2 f(x)[h,h]); Dikin ellipsoid W(x) = {y : |y - x|_x < 1}" index="自己整合関数|じこせいごうかんすう, 局所ノルム|きょくしょのるむ, デーケン楕円体|でーけんだえんたい, ディキン楕円体|でぃきんだえんたい" refname="自己整合関数"}
+$f\colon D\to\R$ が次の 3 条件を満たすとき、$f$ を $D$ 上の**自己整合関数**という。
+1. すべての $x\in D$ で $D^{2}f(x)$ は正定値である。
+2. すべての $x\in D$、$h\in\R^{N}$ で $\abs{D^{3}f(x)[h,h,h]}\le2\bigl(D^{2}f(x)[h,h]\bigr)^{3/2}$ である。
+3. （**閉性**）$D$ の点列 $(x_{k})$ が $D$ の境界の点に収束するなら、$f(x_{k})\to+\infty$ である。
+
+$x\in D$ で $\norm h_{x}\defeq\sqrt{D^{2}f(x)[h,h]}$ を**局所ノルム**、$W(x)\defeq\{y\in\R^{N}:\norm{y-x}_{x}<1\}$ を**デーケン楕円体**という。
+:::
+
+::: intuition
+2 は「ヘッセ行列が、ヘッセ行列自身で測った距離に比べてゆっくりしか変わらない」という条件である。2 次関数では 3 階微分が $0$ なので自動的に満たされる。条件の両辺はともに座標の 1 次変換で同じように変わるので、自己整合性は座標の取り方によらない。3 は、関数が定義域の縁で無限大に発散し、反復が縁から外へ出ないための「壁」である。
+:::
+
+::: example
+$D=(0,\infty)$、$f(x)=-\log x$ なら $f''(x)=\frac1{x^{2}}$、$f'''(x)=-\frac{2}{x^{3}}$ なので $\abs{f'''(x)h^{3}}=2\abs h^{3}/x^{3}=2(f''(x)h^{2})^{3/2}$ で、2 は等号で成り立つ。$x\to0$ で $f(x)\to\infty$ なので 3 も成り立ち、$f$ は自己整合である。$\norm h_{x}=\frac{\abs h}x$ なので、デーケン楕円体は区間 $(0,2x)$ で、定義域に含まれている。$f(x)=x^{4}$ は $0$ で $f''=0$ となり 1 を満たさない。$f(x)=e^{x}$ は $\abs{f'''}=e^{x}\le2e^{3x/2}$ が $x\ge-2\log2$ でしか成り立たないので、$\R$ 上では自己整合でない。
+:::
+
+::: proposition 自己整合性の保存 {#opt:self-concordant-operations keywords="sums of self-concordant functions on D_1 and D_2 are self-concordant on D_1 cap D_2 (if nonempty); adding a linear function preserves self-concordance; composition with an affine map with injective linear part preserves self-concordance; -sum log x_i is self-concordant on the positive orthant" index="自己整合性の保存|じこせいごうせいのほぞん"}
+1. $f_{1},f_{2}$ がそれぞれ $D_{1},D_{2}$ 上で自己整合で、$D\defeq D_{1}\cap D_{2}\neq\varnothing$ なら、$f_{1}+f_{2}$ は $D$ 上で自己整合である。
+2. $f$ が $D$ 上で自己整合なら、1 次関数 $\ell$ と定数 $c$ について $f+\ell+c$ も $D$ 上で自己整合である。
+3. $\Phi$ が開凸集合 $Q\subseteq\R^{m}$ 上で自己整合、$\mathcal A(x)=b-Ax$（$A$ は $m\times N$ 行列で $Ax=0$ なら $x=0$）、$D\defeq\{x:\mathcal A(x)\in Q\}\neq\varnothing$ なら、$\Phi\circ\mathcal A$ は $D$ 上で自己整合である。
+4. $-\sum_{i=1}^{N}\log x_{i}$ は $\R_{>0}^{N}\defeq\{x:x_{i}>0\ (\forall i)\}$ 上で自己整合である。
+:::
+
+::: proof
+**1.** $D$ は開凸集合である。2 階微分の和は正定値である。$a\defeq D^{2}f_{1}(x)[h,h]$、$b\defeq D^{2}f_{2}(x)[h,h]$ とおくと、3 階微分の和は $2a^{3/2}+2b^{3/2}$ 以下で、$a^{3/2}+b^{3/2}\le(a+b)^{3/2}$（$a,b\ge0$。$a+b>0$ として $\frac{a}{a+b}$ と $\frac b{a+b}$ の $\frac32$ 乗の和が $\frac{a}{a+b}+\frac{b}{a+b}=1$ 以下であることによる）から 2 が成り立つ。閉性：$x_{k}\to\bar x\in\partial D$ とする。$\bar x\notin D$ なので $\bar x\notin D_{1}$ か $\bar x\notin D_{2}$ であり、$\bar x\in\overline{D_{1}}\cap\overline{D_{2}}$ である。$\bar x\notin D_{1}$ なら $\bar x\in\partial D_{1}$ で $f_{1}(x_{k})\to\infty$ であり、$f_{2}(x_{k})$ は、$\bar x\in D_{2}$ なら連続性から有限の値に収束し、$\bar x\notin D_{2}$ なら $+\infty$ に発散する。どちらでも和は $+\infty$ に発散する。$\bar x\notin D_{2}$ の場合も同様である。
+
+**2.** $\ell$ の 2 階・3 階微分は $0$ なので、1〜3 はそのまま保たれる。
+
+**3.** $D$ は開凸集合である。連鎖律から $D^{k}(\Phi\circ\mathcal A)(x)[h,\dots,h]=D^{k}\Phi(\mathcal A(x))[-Ah,\dots,-Ah]$（$k=2,3$）で、$h\neq0$ なら $-Ah\neq0$ なので 1 と 2 は $\Phi$ の性質から従う。閉性：$x_{k}\to\bar x\in\partial D$ なら $\mathcal A(x_{k})\to\mathcal A(\bar x)\in\overline Q$ で、$\mathcal A(\bar x)\in Q$ なら $\bar x\in D$ となって矛盾するので $\mathcal A(\bar x)\in\partial Q$、したがって $\Phi(\mathcal A(x_{k}))\to\infty$ である。
+
+**4.** $F(x)\defeq-\sum_{i}\log x_{i}$ について、$a_{i}\defeq h_{i}/x_{i}$ とおくと $D^{2}F(x)[h,h]=\sum_{i}a_{i}^{2}$、$D^{3}F(x)[h,h,h]=-2\sum_{i}a_{i}^{3}$ である。前者は $h\neq0$ なら正である。$\abs{\sum_{i}a_{i}^{3}}\le\max_{i}\abs{a_{i}}\sum_{i}a_{i}^{2}\le\bigl(\sum_{i}a_{i}^{2}\bigr)^{3/2}$ なので 2 が成り立つ。閉性：$x_{k}\to\bar x\in\partial\R_{>0}^{N}$ なら $\bar x_{i}\ge0$ で、ある $j$ で $\bar x_{j}=0$ である。$\bar x_{i}>0$ の項 $-\log x_{k,i}$ は有限の値に収束し、$\bar x_{i}=0$ の項は $+\infty$ に発散するので、和は $+\infty$ に発散する。
+:::
+
+## 3 重線形形式の評価 {#opt:sec-scf-trilinear}
+
+自己整合性の条件 2 は「同じ方向 $h$ を 3 回入れた値」しか制限していないが、異なる方向の値も同じ定数で抑えられる。これがヘッセ行列の比較に必要になる。
+
+::: lemma 対称 3 重線形形式の評価 {#opt:trilinear-bound keywords="for a symmetric trilinear form T on an inner product space with |T[v,v,v]| <= 2|v|^3 for all v, one has |T[h,u,u]| <= 2|h| |u|^2; proof by maximizing over the product of unit spheres and a two-dimensional computation with cos 3 theta" index="対称 3 重線形形式の評価|たいしょうさんじゅうせんけいけいしきのひょうか"}
+$\R^{N}$ に内積 $\langle\cdot,\cdot\rangle$（ノルム $\norm\cdot$）を与え、$T$ を対称な 3 重線形形式で、すべての $v$ で $\abs{T[v,v,v]}\le2\norm v^{3}$ を満たすとする。このとき、すべての $h,u$ で $\abs{T[h,u,u]}\le2\norm h\norm u^{2}$ である。
+:::
+
+::: proof
+$S\defeq\{v:\norm v=1\}$ とし、$\lambda\defeq\max_{h,u\in S}T[h,u,u]$ とおく。$S\times S$ はコンパクトで（\ref{calc:norm-equivalence}、\ref{top:heine-borel}）、$T$ は連続なので最大値は存在する（\ref{top:extreme-value}）。$T[-h,u,u]=-T[h,u,u]$ なので $\lambda=\max\abs{T[h,u,u]}\ge0$ であり、同次性から $\lambda\le2$ を示せば十分である。$\lambda=0$ なら明らかなので $\lambda>0$ とし、最大値をとる $(h_{0},u_{0})$ を一つ固定する。
+
+**Step 1（$h$ についての最大性）.** 【主張：すべての $w$ で $T[w,u_{0},u_{0}]=\lambda\langle h_{0},w\rangle$ である。】 $w\mapsto T[w,u_{0},u_{0}]$ は線形なので、正規直交基底で表して $\langle a,w\rangle$ の形に書ける。$h\in S$ についての最大値は \ref{lin:cauchy-schwarz} から $\norm a$ で、これが $\lambda$ に等しく、$\langle a,h_{0}\rangle=\norm a\norm{h_{0}}$ の等号条件から $h_{0}=a/\norm a$、すなわち $a=\lambda h_{0}$ である。
+
+**Step 2（$u$ についての最大性）.** 【主張：すべての $w$ で $T[h_{0},u_{0},w]=\lambda\langle u_{0},w\rangle$ である。】 $Q(u)\defeq T[h_{0},u,u]$ は $u\in S$ で最大値 $\lambda$ をとるので、同次性からすべての $u$ で $Q(u)\le\lambda\norm u^{2}$ である。$u=u_{0}+\varepsilon w$ を代入して $Q(u_{0})=\lambda$ を使うと
+$$
+2\varepsilon\bigl(T[h_{0},u_{0},w]-\lambda\langle u_{0},w\rangle\bigr)+\varepsilon^{2}\bigl(Q(w)-\lambda\norm w^{2}\bigr)\le0
+$$
+がすべての実数 $\varepsilon$ で成り立つ。$\varepsilon>0$ と $\varepsilon<0$ で割って $\varepsilon\to0$ とすると、括弧の中の第 1 項は $0$ 以下かつ $0$ 以上である。
+
+**Step 3（$h_{0}=\pm u_{0}$ の場合）.** 【主張：$\lambda\le2$ である。】 $\lambda=T[\pm u_{0},u_{0},u_{0}]=\pm T[u_{0},u_{0},u_{0}]\le\abs{T[u_{0},u_{0},u_{0}]}\le2$ である。
+
+**Step 4（平面の中での計算）.** 【主張：$h_{0}\neq\pm u_{0}$ なら、$u_{0}$ に直交する単位ベクトル $e$ と $0<\phi<\pi$、実数 $\delta$ があって、$v(\vartheta)\defeq\cos\vartheta\,u_{0}+\sin\vartheta\,e$ について $T[v,v,v]=\lambda\cos(3\vartheta-\phi)+(\lambda\sin\phi+\delta)\sin^{3}\vartheta$ である。】 $h_{0}$ と $u_{0}$ は一次独立なので、$h_{0}=\cos\phi\,u_{0}+\sin\phi\,e$（$e\perp u_{0}$、$\norm e=1$、$0<\phi<\pi$）と書ける。Step 1 で $w=u_{0},e$ とすると $T[u_{0},u_{0},u_{0}]=\lambda\cos\phi$、$T[e,u_{0},u_{0}]=\lambda\sin\phi$ である。Step 2 で $w=e$ とすると $\cos\phi\,T[u_{0},u_{0},e]+\sin\phi\,T[e,u_{0},e]=0$ なので $T[u_{0},e,e]=-\lambda\cos\phi$ である。$\delta\defeq T[e,e,e]$ とおき、$c\defeq\cos\vartheta$、$s\defeq\sin\vartheta$ として展開すると
+$$
+T[v,v,v]=\lambda\cos\phi\,(c^{3}-3cs^{2})+3\lambda\sin\phi\,c^{2}s+\delta s^{3}
+$$
+である。$c^{3}-3cs^{2}=\cos3\vartheta$、$3c^{2}s=\sin3\vartheta+s^{3}$（3 倍角の公式）を代入し、加法定理で $\cos\phi\cos3\vartheta+\sin\phi\sin3\vartheta=\cos(3\vartheta-\phi)$ とまとめれば主張を得る。
+
+**Step 5（$\lambda\le2$）.** 【主張：$\vartheta_{0}\defeq\frac\phi3$ か $\vartheta_{2}\defeq\frac{\phi+4\pi}3$ のどちらかで $T[v,v,v]\ge\lambda$ である。】 どちらでも $\cos(3\vartheta-\phi)=1$ である。$0<\vartheta_{0}<\frac\pi3$ なので $\sin\vartheta_{0}>0$、$\frac{4\pi}3<\vartheta_{2}<\frac{5\pi}3$ なので $\sin\vartheta_{2}<0$ である。したがって $(\lambda\sin\phi+\delta)\sin^{3}\vartheta\ge0$ となる方が選べ、そこで $T[v,v,v]\ge\lambda$ である。$\norm v=1$ なので仮定から $\lambda\le T[v,v,v]\le2$ である。
+
+::: hypcheck
+- **$T$ の対称性**：Step 1・Step 2 で変数の位置を入れ替えること（$T[h_{0},u_{0},w]=T[w,u_{0},h_{0}]$ など）と、Step 4 の展開に使った。
+- **内積のノルム**：Step 1 のコーシー–シュワルツの等号条件と、Step 4 の直交分解に使った。一般のノルムでは、定数 $2$ は次元に依存する定数に悪化しうる。
+:::
+:::
+
+## デーケン楕円体とヘッセ行列の比較 {#opt:sec-scf-dikin}
+
+::: lemma 直線上の自己整合性 {#opt:sc-one-dimensional keywords="along a line, psi(t) = (D^2 f(x + t h)[h,h])^{-1/2} satisfies |psi'| <= 1, so D^2 f(x+th)[h,h] lies between r^2/(1 + |t| r)^2 and r^2/(1 - |t| r)^2 where r = |h|_x" index="直線上の自己整合性|ちょくせんじょうのじこせいごうせい"}
+$f$ を $D$ 上の自己整合関数、$x\in D$、$h\neq0$、$r\defeq\norm h_{x}$、$I\defeq\{t:x+th\in D\}$ とする。$I$ は $0$ を含む開区間で、$\rho(t)\defeq D^{2}f(x+th)[h,h]$ について、すべての $t\in I$ で
+$$
+\rho(t)\ge\frac{r^{2}}{(1+\abs tr)^{2}}
+$$
+であり、さらに $\abs tr<1$ なら $\rho(t)\le\frac{r^{2}}{(1-\abs tr)^{2}}$ である。
+:::
+
+::: proof
+$I$ は開凸集合の開集合による逆像なので、$0$ を含む開区間である。$\rho>0$ は $C^{1}$ 級で $\rho'(t)=D^{3}f(x+th)[h,h,h]$ なので、$\psi\defeq\rho^{-1/2}$ は $C^{1}$ 級で、自己整合性の 2 から $\abs{\psi'}=\frac{\abs{\rho'}}{2\rho^{3/2}}\le1$ である。平均値の定理から $\abs{\psi(t)-\psi(0)}\le\abs t$、すなわち $\frac1r-\abs t\le\psi(t)\le\frac1r+\abs t$ である。右の不等式から $\rho(t)\ge\frac{r^{2}}{(1+\abs tr)^{2}}$ を得る。$\abs tr<1$ なら左の不等式の左辺は正で、$\rho(t)\le\frac{r^{2}}{(1-\abs tr)^{2}}$ を得る。
+:::
+
+::: theorem デーケン楕円体とヘッセ行列の比較 {#opt:dikin-ellipsoid keywords="for self-concordant f and x in D: the Dikin ellipsoid W(x) is contained in D, and for y with r = |y - x|_x < 1, (1 - r)^2 D^2 f(x) <= D^2 f(y) <= (1 - r)^{-2} D^2 f(x)" index="デーケン楕円体の包含|でーけんだえんたいのほうがん, ヘッセ行列の比較|へっせぎょうれつのひかく" refname="デーケン楕円体とヘッセ行列の比較"}
+$f$ を $D$ 上の自己整合関数、$x\in D$ とする。
+1. $W(x)\subseteq D$ である。
+2. $y\in W(x)$、$r\defeq\norm{y-x}_{x}$ なら、すべての $u$ で
+$$
+(1-r)^{2}\norm u_{x}^{2}\le\norm u_{y}^{2}\le\frac{1}{(1-r)^{2}}\norm u_{x}^{2}
+$$
+である。
+:::
+
+::: intuition
+点 $x$ のヘッセ行列で測って半径 $1$ 未満の楕円体の中は、必ず定義域の中で、しかもそこではヘッセ行列（局所的な曲がり具合）が $x$ でのものと定数倍しか違わない。ニュートン法はヘッセ行列で局所的な 2 次模型を作るので、この楕円体が「模型を信頼してよい範囲」になる。範囲の大きさは関数自身の曲がり具合で決まり、外から与える定数は現れない。
+:::
+
+::: proof
+$h\defeq y-x$、$I\defeq\{t:x+th\in D\}$ とする。$h=0$ なら明らかなので $h\neq0$ とする。
+
+**Step 1（1 の証明）.** 【主張：$[0,1]\subseteq I$ である。】 $\tau\defeq\sup I$ とし、$\tau\le1$ と仮定する。$\tau\notin I$（$I$ は開区間）なので、$x+\tau h$ は $D$ の閉包の点で $D$ の点でない、すなわち境界の点である。$0\le t<\tau$ で $tr<r<1$ なので \ref{opt:sc-one-dimensional} から $\rho(t)\le\frac{r^{2}}{(1-r)^{2}}\eqdef M$ であり、$\varphi(t)\defeq f(x+th)$ について $\varphi''=\rho$ なので、テイラーの定理（\ref{calc:taylor-lagrange}）から $f(x+th)\le f(x)+t\abs{Df(x)[h]}+\frac{M}{2}t^{2}$ は $[0,\tau)$ で有界である。一方、$t\uparrow\tau$ で $x+th$ は境界の点に収束するので、閉性から $f(x+th)\to\infty$ であり、矛盾する。したがって $\tau>1$ で、$y=x+h\in D$ である。
+
+**Step 2（2 の証明）.** 【主張：$\sigma(t)\defeq D^{2}f(x+th)[u,u]$（$u\neq0$）について $\abs{(\log\sigma)'(t)}\le\frac{2r}{1-tr}$（$0\le t\le1$）である。】 Step 1 から $[0,1]\subseteq I$ で、$\sigma>0$ は $C^{1}$ 級、$\sigma'(t)=D^{3}f(x+th)[h,u,u]$ である。\ref{opt:trilinear-bound} を内積 $D^{2}f(x+th)$ と $T\defeq D^{3}f(x+th)$ に使う（仮定は自己整合性の 2）と、$\abs{\sigma'(t)}\le2\norm h_{x+th}\sigma(t)$ である。\ref{opt:sc-one-dimensional} から $\norm h_{x+th}=\sqrt{\rho(t)}\le\frac{r}{1-tr}$ なので主張を得る。
+
+**Step 3（積分する）.** 【主張：$\abs{\log\sigma(1)-\log\sigma(0)}\le-2\log(1-r)$ である。】 $\int_{0}^{1}\frac{2r}{1-tr}\,dt=-2\log(1-r)$ なので、Step 2 と微分積分学の基本定理から従う。$\sigma(1)=\norm u_{y}^{2}$、$\sigma(0)=\norm u_{x}^{2}$ なので、指数をとれば 2 である。
+
+::: hypcheck
+- **閉性**：Step 1 でのみ使った。閉性がないと楕円体が定義域からはみ出しうる（$-\log x$ を $(0,1)$ に制限すると、$x=\frac12$ のデーケン楕円体 $(0,1)$ は定義域に含まれるが、$x$ を $1$ に近づけると楕円体 $(0,2x)$ ははみ出す）。
+- **自己整合性の 2**：\ref{opt:sc-one-dimensional} と Step 2 で、\ref{opt:trilinear-bound} を通して使った。
+- **$r<1$**：Step 2 の上界の分母と Step 3 の積分に使った。
+:::
+:::
+
+::: proposition 関数値と勾配の評価 {#opt:sc-function-bounds keywords="for self-concordant f, x, y in D, r = |y - x|_x: f(y) >= f(x) + Df(x)[y - x] + omega(r); <grad f(y) - grad f(x), y - x> >= r^2/(1 + r); if r < 1, f(y) <= f(x) + Df(x)[y - x] + omega_*(r); omega(r) = r - log(1 + r), omega_*(r) = -r - log(1 - r)" index="自己整合関数の関数値の評価|じこせいごうかんすうのかんすうちのひょうか"}
+$f$ を $D$ 上の自己整合関数、$x,y\in D$、$r\defeq\norm{y-x}_{x}$ とする。
+1. $Df(y)[y-x]-Df(x)[y-x]\ge\frac{r^{2}}{1+r}$ である。
+2. $f(y)\ge f(x)+Df(x)[y-x]+\omega(r)$ である。
+3. $r<1$ なら $f(y)\le f(x)+Df(x)[y-x]+\omega_{\ast}(r)$ である。
+:::
+
+::: proof
+$h\defeq y-x\neq0$ としてよい。$D$ は凸なので $[0,1]\subseteq I$ で、$\varphi(t)\defeq f(x+th)$ は $\varphi'(t)=Df(x+th)[h]$、$\varphi''(t)=\rho(t)$ を満たす。\ref{opt:sc-one-dimensional} から $0\le t\le1$ で $\rho(t)\ge\frac{r^{2}}{(1+tr)^{2}}$ で、$r<1$ なら $\rho(t)\le\frac{r^{2}}{(1-tr)^{2}}$ である。1 は $\varphi'(1)-\varphi'(0)=\int_{0}^{1}\rho\ge\int_{0}^{1}\frac{r^{2}}{(1+tr)^{2}}dt=r-\frac{r}{1+r}=\frac{r^{2}}{1+r}$ である。2 は
+$$
+\varphi(1)-\varphi(0)-\varphi'(0)=\int_{0}^{1}\!\!\int_{0}^{s}\rho(t)\,dt\,ds\ge\int_{0}^{1}\Bigl(r-\frac{r}{1+sr}\Bigr)ds=r-\log(1+r)
+$$
+から従う。3 は同様に $\int_{0}^{1}\bigl(\frac{r}{1-sr}-r\bigr)ds=-\log(1-r)-r$ から従う。
+:::
+
+## ニュートン減少量 {#opt:sec-scf-decrement}
+
+::: definition ニュートン減少量 {#opt:newton-decrement keywords="Newton decrement lambda(x) = sup_{h != 0} Df(x)[h]/|h|_x = sqrt(grad f(x)^T Hessian^{-1} grad f(x)) = |n(x)|_x where n(x) = -Hessian^{-1} grad f(x) is the Newton direction; Df(x)[h] = -<n(x), h>_x" index="ニュートン減少量|にゅーとんげんしょうりょう" refname="ニュートン減少量"}
+自己整合関数 $f$ と $x\in D$ について、
+$$
+\lambda_{f}(x)\defeq\sup_{h\neq0}\frac{Df(x)[h]}{\norm h_{x}}
+$$
+を $x$ での**ニュートン減少量**という。
+:::
+
+::: intuition
+ニュートン減少量は、勾配の大きさを、その点のヘッセ行列が決める物差しで測ったものである。普通のノルムで測った勾配と違い、座標を 1 次変換しても変わらない。これが小さいことは「ニュートン法の 2 次模型の上で、最小点がすぐ近くにある」ことを意味する。
+:::
+
+::: lemma ニュートン方向と減少量 {#opt:newton-decrement-direction keywords="with H = Hessian, n(x) = -H^{-1} grad f(x): Df(x)[h] = -<n(x), h>_x, lambda(x) = |n(x)|_x = sqrt(grad^T H^{-1} grad), Df(x)[n(x)] = -lambda(x)^2" index="ニュートン方向と減少量|にゅーとんほうこうとげんしょうりょう"}
+$H\defeq\nabla^{2}f(x)$、$n(x)\defeq-H^{-1}\nabla f(x)$（\ref{opt:newton-method} のニュートン方向）とする。すべての $h$ で $Df(x)[h]=-D^{2}f(x)[n(x),h]$ であり、$\lambda_{f}(x)=\norm{n(x)}_{x}=\sqrt{\nabla f(x)^{\top}H^{-1}\nabla f(x)}$、$Df(x)[n(x)]=-\lambda_{f}(x)^{2}$ である。
+:::
+
+::: proof
+$D^{2}f(x)[n(x),h]=n(x)^{\top}Hh=-\nabla f(x)^{\top}h=-Df(x)[h]$ である。\ref{lin:cauchy-schwarz} を内積 $D^{2}f(x)$ に使うと $Df(x)[h]\le\norm{n(x)}_{x}\norm h_{x}$ で、$h=-n(x)$ で等号が成り立つ（$n(x)=0$ なら両辺 $0$）ので、上限は $\norm{n(x)}_{x}$ である。$\norm{n(x)}_{x}^{2}=\nabla f(x)^{\top}H^{-1}HH^{-1}\nabla f(x)$ で、最後の式は $h=n(x)$ とすれば得られる。
+:::
+
+::: theorem ニュートン減少量と最小点 {#opt:decrement-minimizer keywords="if lambda(x) < 1 then a self-concordant f has a unique minimizer x*, |x - x*|_x <= lambda/(1 - lambda) and f(x) - f* <= omega_*(lambda); a self-concordant function bounded below attains its minimum" index="ニュートン減少量と最小点|にゅーとんげんしょうりょうとさいしょうてん" refname="ニュートン減少量と最小点"}
+$f$ を $D$ 上の自己整合関数、$x\in D$、$\lambda\defeq\lambda_{f}(x)<1$ とする。このとき $f$ は最小点 $x^{\ast}$ をただ一つもち、
+$$
+\norm{x-x^{\ast}}_{x}\le\frac{\lambda}{1-\lambda},\qquad f(x)-f(x^{\ast})\le\omega_{\ast}(\lambda)
+$$
+である。
+:::
+
+::: intuition
+ニュートン減少量が $1$ より小さい点が一つでもあれば、最小点は必ず存在し、しかもその点から局所ノルムで $\frac\lambda{1-\lambda}$ 以内にある。関数値の差も $\lambda$ だけで抑えられ、$\lambda$ が小さいときはおよそ $\frac{\lambda^{2}}2$ である。
+:::
+
+::: proof
+**Step 1（下からの評価）.** 【主張：すべての $y\in D$ で $f(y)\ge f(x)+(1-\lambda)r-\log(1+r)$（$r\defeq\norm{y-x}_{x}$）である。】 \ref{opt:sc-function-bounds.2} と、定義から $Df(x)[y-x]\ge-\lambda r$ であることを合わせればよい。
+
+**Step 2（最小点の存在）.** 【主張：$S\defeq\{y\in D:f(y)\le f(x)\}$ はコンパクトである。】 Step 1 の右辺は $r\to\infty$ で $+\infty$ に発散するので、$S$ は局所ノルム $\norm\cdot_{x}$ について有界であり、\ref{calc:norm-equivalence} からユークリッドノルムでも有界である。$S$ の点列 $y_{k}\to\bar y$ なら $\bar y\in\overline D$ で、$\bar y$ が境界の点なら閉性から $f(y_{k})\to\infty$ となって $f(y_{k})\le f(x)$ に反するので $\bar y\in D$、連続性から $\bar y\in S$ である。\ref{top:heine-borel} から $S$ はコンパクトで、$x\in S$ なので、\ref{top:extreme-value} から $f$ は $S$ 上で最小値をとり、それは $D$ 上の最小値である。
+
+**Step 3（一意性）.** 【主張：最小点は一つしかない。】 $D^{2}f$ は正定値なので \ref{opt:convex-differentiable.3} から $f$ は凸で、最小点 $x^{\ast}$ では $\nabla f(x^{\ast})=0$ である。別の点 $y\neq x^{\ast}$ では \ref{opt:sc-function-bounds.2} から $f(y)\ge f(x^{\ast})+\omega(\norm{y-x^{\ast}}_{x^{\ast}})>f(x^{\ast})$ である。
+
+**Step 4（距離の評価）.** 【主張：$r^{\ast}\defeq\norm{x^{\ast}-x}_{x}\le\frac{\lambda}{1-\lambda}$ である。】 \ref{opt:sc-function-bounds.1} を $x$ と $y=x^{\ast}$ に使うと、$Df(x^{\ast})=0$ から $-Df(x)[x^{\ast}-x]\ge\frac{(r^{\ast})^{2}}{1+r^{\ast}}$ で、左辺は $\lambda r^{\ast}$ 以下である。$r^{\ast}>0$ なら割って $\frac{r^{\ast}}{1+r^{\ast}}\le\lambda$、すなわち $r^{\ast}\le\frac\lambda{1-\lambda}$ である。
+
+**Step 5（関数値の評価）.** 【主張：$f(x)-f(x^{\ast})\le\omega_{\ast}(\lambda)$ である。】 Step 1 から $f(x)-f(x^{\ast})\le\lambda r-\omega(r)$（$r=r^{\ast}$）である。$r\mapsto\lambda r-\omega(r)$ の導関数は $\lambda-\frac{r}{1+r}$ で、$r=\frac\lambda{1-\lambda}$ の前後で正から負に変わるので、最大値はそこでの値 $\frac{\lambda^{2}}{1-\lambda}-\frac{\lambda}{1-\lambda}+\log\frac1{1-\lambda}=\omega_{\ast}(\lambda)$ である。
+
+::: hypcheck
+- **$\lambda<1$**：Step 2 で下界が発散すること（$1-\lambda>0$）と、Step 4・Step 5 の式に使った。$\lambda\ge1$ では最小点がないことがある（$f(x)=x-\log x$ は最小点 $1$ をもつが、$f(x)=-\log x$ は最小点をもたず、どの点でも $\lambda=1$ である）。
+- **閉性**：Step 2 で $S$ が閉であることに使った。
+:::
+:::
+
+## 減衰ニュートン法の 2 相の解析 {#opt:sec-scf-two-phase}
+
+::: theorem 自己整合関数のニュートン法 {#opt:sc-newton-steps keywords="for self-concordant f: the damped Newton step x+ = x + n(x)/(1 + lambda) stays in D and f(x+) <= f(x) - omega(lambda); if lambda < 1 the full Newton step x+ = x + n(x) stays in D and lambda(x+) <= (lambda/(1 - lambda))^2" index="減衰ニュートン法（自己整合）|げんすいにゅーとんほうじこせいごう, ニュートン法の 2 次収束（自己整合）|にゅーとんほうのにじしゅうそくじこせいごう" refname="自己整合関数のニュートン法"}
+$f$ を $D$ 上の自己整合関数、$x\in D$、$\lambda\defeq\lambda_{f}(x)$、$n\defeq n(x)$ とする。
+1. （減衰ステップ）$x^{+}\defeq x+\frac{1}{1+\lambda}n$ は $D$ に属し、$f(x^{+})\le f(x)-\omega(\lambda)$ である。
+2. （全ステップ）$\lambda<1$ なら、$x^{+}\defeq x+n$ は $D$ に属し、$\lambda_{f}(x^{+})\le\bigl(\frac{\lambda}{1-\lambda}\bigr)^{2}$ である。
+:::
+
+::: intuition
+ニュートン減少量が大きい間は、刻み幅 $\frac1{1+\lambda}$ の減衰ステップで関数値が少なくとも $\omega(\lambda)$ だけ確実に減る。減少量が小さくなれば刻み幅 $1$ の純粋なニュートン法に切り替えてよく、減少量は毎回ほぼ 2 乗になる。どちらの評価にも条件数のような関数ごとの定数は現れない。
+:::
+
+::: proof
+**Step 1（1 の証明）.** 【主張：$r\defeq\norm{x^{+}-x}_{x}=\frac{\lambda}{1+\lambda}<1$ で、関数値の上界から減少量が出る。】 \ref{opt:newton-decrement-direction} から $\norm n_{x}=\lambda$ なので $r=\frac{\lambda}{1+\lambda}<1$ で、\ref{opt:dikin-ellipsoid.1} から $x^{+}\in D$ である。\ref{opt:sc-function-bounds.3} と $Df(x)[n]=-\lambda^{2}$ から
+$$
+f(x^{+})\le f(x)-\frac{\lambda^{2}}{1+\lambda}-\frac{\lambda}{1+\lambda}-\log\Bigl(1-\frac{\lambda}{1+\lambda}\Bigr)=f(x)-\lambda+\log(1+\lambda)
+$$
+であり、これは主張である。
+
+**Step 2（2 の準備：双線形形式の評価）.** 【主張：$y\in W(x)$、$s\defeq\norm{y-x}_{x}$ なら、すべての $u,v$ で $\abs{D^{2}f(y)[u,v]-D^{2}f(x)[u,v]}\le\bigl((1-s)^{-2}-1\bigr)\norm u_{x}\norm v_{x}$ である。】 $G\defeq D^{2}f(y)-D^{2}f(x)$、$M\defeq(1-s)^{-2}-1$ とおく。\ref{opt:dikin-ellipsoid.2} から $-(1-(1-s)^{2})\norm u_{x}^{2}\le G[u,u]\le M\norm u_{x}^{2}$ で、$(1-s)^{-2}+(1-s)^{2}\ge2$ から $1-(1-s)^{2}\le M$ なので $\abs{G[u,u]}\le M\norm u_{x}^{2}$ である。$\norm u_{x}=\norm v_{x}=1$ なら、分極 $4G[u,v]=G[u+v,u+v]-G[u-v,u-v]$ と中線定理から $4\abs{G[u,v]}\le M(\norm{u+v}_{x}^{2}+\norm{u-v}_{x}^{2})=4M$ であり、一般の $u,v$ は同次性で帰着する。
+
+**Step 3（新しい点での勾配）.** 【主張：すべての $h$ で $\abs{Df(x^{+})[h]}\le\frac{\lambda^{2}}{1-\lambda}\norm h_{x}$ である。】 $\norm n_{x}=\lambda<1$ なので \ref{opt:dikin-ellipsoid.1} から $x^{+}\in D$ で、線分 $x+sn$（$0\le s\le1$）も $D$ に含まれる。$s\mapsto Df(x+sn)[h]$ の導関数は $D^{2}f(x+sn)[n,h]$ なので、\ref{opt:newton-decrement-direction} の $Df(x)[h]=-D^{2}f(x)[n,h]$ と合わせて
+$$
+Df(x^{+})[h]=\int_{0}^{1}\bigl(D^{2}f(x+sn)-D^{2}f(x)\bigr)[n,h]\,ds
+$$
+である。Step 2（$y=x+sn$、$\norm{y-x}_{x}=s\lambda$）から被積分関数の絶対値は $\bigl((1-s\lambda)^{-2}-1\bigr)\lambda\norm h_{x}$ 以下で、$\int_{0}^{1}\bigl((1-s\lambda)^{-2}-1\bigr)ds=\frac{1}{1-\lambda}-1=\frac{\lambda}{1-\lambda}$ である。
+
+**Step 4（2 の証明）.** 【主張：局所ノルムを $x^{+}$ のものに取り替える。】 \ref{opt:dikin-ellipsoid.2}（$r=\lambda$）から $\norm h_{x}\le\frac{1}{1-\lambda}\norm h_{x^{+}}$ なので、Step 3 から $Df(x^{+})[h]\le\frac{\lambda^{2}}{(1-\lambda)^{2}}\norm h_{x^{+}}$ であり、上限をとって主張を得る。
+
+::: hypcheck
+- **自己整合性**：Step 1 の関数値の上界、Step 2・Step 4 のヘッセ行列の比較、Step 1・Step 3 のデーケン楕円体の包含に使った。
+- **$\lambda<1$（2 で）**：Step 3 で全ステップが楕円体の中に収まることと、積分の有限性に使った。
+:::
+:::
+
+::: theorem 減衰ニュートン法の 2 相 {#opt:sc-two-phase keywords="two-phase analysis of Newton's method for self-concordant functions bounded below: damped steps while lambda >= 1/4, at most (f(x_0) - inf f)/omega(1/4) of them, omega(1/4) > 0.026; then full steps with lambda_{K+j} <= (9/16)(4/9)^{2^j} and f(x_{K+j}) - f* <= (2/3) lambda_{K+j}^2; number of iterations for accuracy epsilon is O(f(x_0) - f* + log log(1/epsilon)) independent of condition numbers" index="減衰ニュートン法の 2 相|げんすいにゅーとんほうのにそう" refname="減衰ニュートン法の 2 相"}
+$f$ を $D$ 上の下に有界な自己整合関数とし、$x_{0}\in D$ から、$\lambda_{k}\defeq\lambda_{f}(x_{k})$ が $\frac14$ 以上なら減衰ステップ、$\frac14$ 未満なら全ステップ（\ref{opt:sc-newton-steps}）で $x_{k+1}$ を作る。
+1. 減衰ステップの回数は $\frac{f(x_{0})-\inf f}{\omega(1/4)}$ 以下である（$\omega(\frac14)=\frac14-\log\frac54>0.026$）。
+2. 初めて $\lambda_{K}<\frac14$ となる $K$ の後はずっと全ステップで、$f$ の最小点 $x^{\ast}$ が存在し、すべての $j\ge0$ で
+$$
+\lambda_{K+j}\le\frac{9}{16}\Bigl(\frac49\Bigr)^{2^{j}},\qquad f(x_{K+j})-f(x^{\ast})\le\frac23\lambda_{K+j}^{2}
+$$
+である。
+:::
+
+::: intuition
+最初の相では関数値が毎回一定量以上減るので、その回数は「初期点の関数値と最小値の差」で決まる。第 2 の相では誤差の桁数が毎回ほぼ倍になるので、精度 $\varepsilon$ までの回数は $\log\log\frac1\varepsilon$ 程度で、実際上は数回である。条件数やリプシッツ定数はどこにも現れない。
+:::
+
+::: proof
+**Step 1（第 1 相）.** 【主張：$\lambda_{k}\ge\frac14$ となる $k$ では $f(x_{k+1})\le f(x_{k})-\omega(\frac14)$ であり、$\lambda_{K}<\frac14$ となる最初の $K$ が存在して $K\le\frac{f(x_{0})-\inf f}{\omega(1/4)}$ である。】 $\omega$ は単調増加なので、前半は \ref{opt:sc-newton-steps.1} から従う。$k<K$ ではすべて $\lambda_{k}\ge\frac14$ で減衰ステップなので、$f(x_{K})\le f(x_{0})-K\omega(\frac14)$ であり、$f(x_{K})\ge\inf f$ から $K$ の評価を得る。そのような $K$ がなければ、すべての $k$ で $\inf f\le f(x_{k})\le f(x_{0})-k\omega(\frac14)$ となり、$k\to\infty$ で矛盾する。
+
+**Step 2（第 2 相が続くこと）.** 【主張：$\lambda_{k}<\frac14$ なら $\lambda_{k+1}\le\frac{16}9\lambda_{k}^{2}<\frac14$ である。】 \ref{opt:sc-newton-steps.2} から $\lambda_{k+1}\le\frac{\lambda_{k}^{2}}{(1-\lambda_{k})^{2}}\le\frac{16}{9}\lambda_{k}^{2}$ で、$\frac{16}9\lambda_{k}^{2}<\frac{16}{9}\cdot\frac14\lambda_{k}=\frac49\lambda_{k}<\frac14$ である。したがって $K$ 以降は全ステップだけが続き、減衰ステップは $k<K$ の $K$ 回だけである。これと Step 1 から 1 を得る。
+
+**Step 3（2 の証明）.** 【主張：$\mu_{j}\defeq\frac{16}{9}\lambda_{K+j}$ は $\mu_{j+1}\le\mu_{j}^{2}$、$\mu_{0}<\frac49$ を満たす。】 Step 2 の両辺に $\frac{16}9$ を掛ければ前者、$\lambda_{K}<\frac14$ から後者を得る。帰納法で $\mu_{j}\le\mu_{0}^{2^{j}}<(\frac49)^{2^{j}}$ で、第 1 式を得る。$\lambda_{K}<1$ なので \ref{opt:decrement-minimizer} から最小点 $x^{\ast}$ が存在し、$f(x_{K+j})-f(x^{\ast})\le\omega_{\ast}(\lambda_{K+j})$ である。$0\le\lambda<\frac14$ では $\omega_{\ast}(\lambda)=\sum_{m\ge2}\frac{\lambda^{m}}m\le\frac{\lambda^{2}}2\cdot\frac{1}{1-\lambda}\le\frac23\lambda^{2}$ である。
+
+::: hypcheck
+- **下に有界であること**：Step 1 で第 1 相が終わることにだけ使った。下に有界でない自己整合関数（$-\log x$ に $-x$ を足したもの）では減衰ステップが永遠に続く。
+- **しきい値 $\frac14$**：Step 2 で $\frac{16}{9}\lambda^{2}<\frac14$ を保つことと Step 3 の定数に使った。$1$ 未満で $\frac{\lambda}{(1-\lambda)^{2}}<1$ となる値（$\frac{3-\sqrt5}2$ 未満）なら何でもよく、定数が変わるだけである。
+- **条件数**：どこにも使っていない。
+:::
+:::
+
+## 歴史 {#opt:sec-scf-history}
+
+自己整合関数の理論は、Yu. Nesterov, A. Nemirovskii, *Interior-Point Polynomial Algorithms in Convex Programming*, SIAM Studies in Applied Mathematics 13, SIAM, 1994（ix+405 頁。書誌は 2027-01-01 に出版社と図書館の目録で確認した）にまとめられた。デーケン楕円体の名は、線形計画のアフィン変換法（アフィン・スケーリング法）を提案した I. I. Dikin にちなむ（I. I. Dikin, Iterative solution of problems of linear and quadratic programming, Dokl. Akad. Nauk SSSR 174 (1967), no. 4, 747–748。書誌は 2027-01-01 に Math-Net.ru の記録で確認したが、本文は確認していない）。この方法は、カーマーカーの論文（\see{opt:sec-pdl-history}）の後に再発見されたとされる。本ページの証明の流れ（1 次元への制限、3 重線形形式の評価、ヘッセ行列の比較、ニュートン減少量による 2 相の解析）は、Nesterov の教科書の第 2 版（\ref{opt:lower-bound-other-classes} の後に挙げた書誌）の第 5 章「Polynomial-time Interior-Point Methods」（章の題目は書店と RePEc の目録で 2027-01-01 に確認）や S. Boyd, L. Vandenberghe『Convex Optimization』（Cambridge University Press, 2004。zbMATH の記録 Zbl 1058.90049）の扱いに近いが、3 重線形形式の評価の証明（Step 4・Step 5 の 3 倍角による議論）は本サイトで書いたものである。J. Renegar, *A Mathematical View of Interior-Point Methods in Convex Optimization*, MPS-SIAM Series on Optimization, SIAM, 2001（書誌は 2027-01-01 に図書館の目録と出版社の記録で確認）は、\ref{opt:dikin-ellipsoid.2} に当たる性質の方を自己整合性の定義に採る流儀をとるとされる（本文は確認していない）。
+
+## 問題 {#opt:sec-scf-problems}
+
+::: problem {#opt:prob-scf-scaling}
+$f$ が自己整合で $c>0$ のとき、$cf$ が自己整合になるための $c$ の条件を求めよ。
+:::
+
+::: solution
+$D^{2}(cf)=cD^{2}f$、$D^{3}(cf)=cD^{3}f$ なので、条件 2 は $c\abs{D^{3}f[h,h,h]}\le2c^{3/2}(D^{2}f[h,h])^{3/2}$ となる。$c\ge1$ なら $c\le c^{3/2}$ なので $f$ の条件から従う。$c<1$ では一般に成り立たない：$f=-\log x$ では等号が成り立つので、$c\cdot2\abs h^{3}/x^{3}\le2c^{3/2}\abs h^{3}/x^{3}$ は $c\ge1$ と同値である。1 と 3 は $c>0$ で保たれるので、条件は（$-\log x$ のように条件 2 が等号になりうる関数については）$c\ge1$ である。
+:::
+
+::: problem {#opt:prob-scf-decrement-log}
+$f(x)=tx-\log x$（$t>0$、$D=(0,\infty)$）について $\lambda_{f}(x)=\abs{1-tx}$ を示し、全ステップの後の点 $x^{+}$ について $\lambda_{f}(x^{+})=\lambda_{f}(x)^{2}$ を確かめよ。\ref{opt:sc-newton-steps.2} の評価と比べよ。
+:::
+
+::: solution
+$f'(x)=t-\frac1x$、$f''(x)=\frac1{x^{2}}$ なので、$\lambda_{f}(x)=\abs{f'(x)}/\sqrt{f''(x)}=\abs{tx-1}$ である。ニュートン方向は $n=-f'/f''=-(tx-1)x$ なので $x^{+}=x-(tx-1)x=2x-tx^{2}$ で、$1-tx^{+}=1-2tx+t^{2}x^{2}=(1-tx)^{2}$ である。したがって $\lambda_{f}(x^{+})=\lambda_{f}(x)^{2}$（$\lambda<1$ なら $x^{+}>0$ も成り立つ）で、一般の評価 $\bigl(\frac\lambda{1-\lambda}\bigr)^{2}$ より少し良い。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{opt:trilinear-bound} は自己整合性と無関係な線形代数の命題で、内積空間の対称 3 重線形形式について一般に成り立つ。\ref{opt:dikin-ellipsoid.2} の証明は、この評価を $(h,u,u)$ という形でしか使っていない。閉性は、デーケン楕円体の包含と最小点の存在にだけ使い、ヘッセ行列の比較そのもの（楕円体が定義域に入ることを認めた後）には使わない。
+
+**変形と一般化.** 条件 2 の定数 $2$ を $2/\sqrt{M}$ に変えたものも扱われるが、関数を定数倍すれば $2$ に戻せる（上の問題）。$D^{3}f$ を $D^{2}f$ の $\frac32$ 乗で抑える代わりに、より弱い冪で抑える「一般化された自己整合性」も研究されており、ロジスティック回帰の損失などが含まれる。
+
+**高い視点から.** 自己整合性は、ヘッセ行列 $\nabla^{2}f(x)$ を $D$ 上のリーマン計量と見て、「この計量で測ると 3 階微分が有界」という条件である。デーケン楕円体はこの計量の単位球で、ヘッセ行列の比較は計量が単位球の中でほぼ一定であることを述べている。ニュートン法はこの計量での勾配法（自然勾配法）にあたり、計量そのものが関数から作られているので、外から決める物差し（条件数）に左右されない。比喩で言えば、自己整合関数は、自分の曲がり具合を測る物差しを各点に持っていて、その物差しで測るかぎり、どこも同じような丸いお椀に見える関数である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

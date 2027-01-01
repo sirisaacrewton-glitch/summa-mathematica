@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ネステロフの加速勾配法 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/08-interior-point-acceleration/02-accelerated-gradient.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ネステロフの加速勾配法 {#opt:page-accelerated-gradient keywords="Nesterov's accelerated gradient method, three-sequence form y = (1-theta) x + theta z, x+ = y - grad f(y)/L, z+ = z - grad f(y)/(L theta), Lyapunov function (1/theta^2)(f(x) - f*) + (L/2)|z - x*|^2, O(1/k^2) rate f(x_k) - f* <= 2 L |x_0 - x*|^2 / (k+1)^2, momentum form y_{k+1} = x_{k+1} + k/(k+3) (x_{k+1} - x_k), strongly convex case linear rate (1 - sqrt(mu/L))^k, momentum coefficient (sqrt(kappa) - 1)/(sqrt(kappa) + 1), non-monotonicity, optimality"}
+
+前のページで、勾配だけを使う方法は $L$ 平滑な凸関数で誤差を $L\abs{x_{0}-x^{\ast}}^{2}/k^{2}$ の定数倍より速くは減らせないことを示した（\ref{opt:first-order-lower-bound}）。このページでは、この限界を定数倍を除いて達成する**ネステロフの加速勾配法**を扱う。勾配法との違いは、勾配を調べる点を、現在の点から「前回の進み方」の向きに少し先へずらすことだけである。収束の証明には、関数値の誤差と最小点までの距離を重みつきで足した量（リアプノフ関数）が反復で増えないことを使う。強凸な関数では、同じ考え方で線形収束率 $1-\sqrt{\mu/L}$ が得られ、勾配法の $1-\mu/L$（\ref{opt:gd-strongly-convex}）に比べて、条件数 $\kappa=L/\mu$ への依存が $\sqrt\kappa$ に改善される。
+
+## 記法と定義の確認 {#opt:sec-agm-notation}
+
+::: notation
+- $\R^{n}$ の内積を $\langle u,v\rangle$、ユークリッドノルムを $\abs u$ と書く。$f\colon\R^{n}\to\R$ は $L$ 平滑（\ref{opt:l-smooth}）かつ凸（\ref{opt:convex-function}）で、最小点 $x^{\ast}$ をもつとし、$f^{\ast}\defeq f(x^{\ast})$ とおく。
+- \ref{opt:descent-lemma}、\ref{opt:convex-differentiable}、\ref{opt:gd-strongly-convex}、\ref{opt:first-order-lower-bound} を使う。
+- **選択公理**：使わない。点列は漸化式で一つに決まる。
+:::
+
+## 加速勾配法と O(1/k²) 収束 {#opt:sec-agm-convex}
+
+::: definition 加速勾配法 {#opt:agm keywords="accelerated gradient method in three-sequence form: x_0 = z_0, y_k = (1 - theta_k) x_k + theta_k z_k, x_{k+1} = y_k - grad f(y_k)/L, z_{k+1} = z_k - grad f(y_k)/(L theta_k), with theta_k in (0,1]" index="加速勾配法|かそくこうばいほう, ネステロフの加速法|ねすてろふのかそくほう" refname="加速勾配法"}
+$(0,1]$ の数列 $(\theta_{k})_{k\ge0}$ と初期点 $x_{0}$ を与え、$z_{0}\defeq x_{0}$ として、$k=0,1,2,\dots$ について
+$$
+\begin{aligned}
+y_{k}&\defeq(1-\theta_{k})x_{k}+\theta_{k}z_{k},\\
+x_{k+1}&\defeq y_{k}-\frac1L\nabla f(y_{k}),\\
+z_{k+1}&\defeq z_{k}-\frac1{L\theta_{k}}\nabla f(y_{k})
+\end{aligned}
+$$
+と定める方法を**加速勾配法**という。
+:::
+
+::: intuition
+$x_{k}$ は勾配法の 1 段で得られる「慎重な」点、$z_{k}$ は勾配を $\frac{1}{\theta_{k}}$ 倍の大きな歩幅で足し込んでいく「大胆な」点である。勾配を調べる点 $y_{k}$ は二つを混ぜたもので、$\theta_{k}$ が小さくなるほど慎重な点に寄る。大胆な点は勾配の情報を長く覚えておく役割をもち、これが慣性（モーメンタム）になる。
+:::
+
+::: lemma 1 段のリアプノフ不等式 {#opt:agm-one-step keywords="one-step inequality of the accelerated gradient method: f(x_{k+1}) - f* <= (1 - theta_k)(f(x_k) - f*) + (L theta_k^2/2)(|z_k - x*|^2 - |z_{k+1} - x*|^2)" index="加速勾配法の 1 段の不等式|かそくこうばいほうのいちだんのふとうしき"}
+加速勾配法の各段で
+$$
+f(x_{k+1})-f^{\ast}\le(1-\theta_{k})\bigl(f(x_{k})-f^{\ast}\bigr)+\frac{L\theta_{k}^{2}}2\bigl(\abs{z_{k}-x^{\ast}}^{2}-\abs{z_{k+1}-x^{\ast}}^{2}\bigr)
+$$
+が成り立つ。
+:::
+
+::: proof
+$y\defeq y_{k}$、$g\defeq\nabla f(y_{k})$、$\theta\defeq\theta_{k}$ と書く。
+
+**Step 1（降下補題と凸性を合わせる）.** 【主張：$f(x_{k+1})\le(1-\theta)f(x_{k})+\theta f^{\ast}+\theta\langle g,z_{k}-x^{\ast}\rangle-\frac1{2L}\abs g^{2}$ である。】 \ref{opt:descent-lemma.2} を $t=\frac1L$ で使うと $f(x_{k+1})\le f(y)-\frac1{2L}\abs g^{2}$ である。\ref{opt:convex-differentiable.1} の (b) を点 $y$ で $x_{k}$ と $x^{\ast}$ に使うと
+$$
+f(y)\le f(x_{k})+\langle g,y-x_{k}\rangle,\qquad f(y)\le f^{\ast}+\langle g,y-x^{\ast}\rangle
+$$
+である。前者に $1-\theta$、後者に $\theta$ を掛けて足すと $f(y)\le(1-\theta)f(x_{k})+\theta f^{\ast}+\langle g,y-(1-\theta)x_{k}-\theta x^{\ast}\rangle$ で、$y-(1-\theta)x_{k}=\theta z_{k}$ なので内積は $\theta\langle g,z_{k}-x^{\ast}\rangle$ に等しい。
+
+**Step 2（距離の変化で内積を書き直す）.** 【主張：$\theta\langle g,z_{k}-x^{\ast}\rangle=\frac{L\theta^{2}}2\bigl(\abs{z_{k}-x^{\ast}}^{2}-\abs{z_{k+1}-x^{\ast}}^{2}\bigr)+\frac1{2L}\abs g^{2}$ である。】 $z_{k+1}-x^{\ast}=(z_{k}-x^{\ast})-\frac{1}{L\theta}g$ を展開すると
+$$
+\abs{z_{k+1}-x^{\ast}}^{2}=\abs{z_{k}-x^{\ast}}^{2}-\frac{2}{L\theta}\langle g,z_{k}-x^{\ast}\rangle+\frac{1}{L^{2}\theta^{2}}\abs g^{2}
+$$
+であり、両辺に $\frac{L\theta^{2}}2$ を掛けて整理すれば主張を得る。
+
+Step 2 を Step 1 に代入すると、$\pm\frac{1}{2L}\abs g^{2}$ が打ち消し合い、両辺から $f^{\ast}$ を引いて補題の不等式を得る。
+:::
+
+::: theorem 加速勾配法の収束 {#opt:agm-convergence keywords="with theta_0 = 1 and (1 - theta_k)/theta_k^2 <= 1/theta_{k-1}^2, e.g. theta_k = 2/(k+2), the Lyapunov function Phi_k = (1/theta_{k-1}^2)(f(x_k) - f*) + (L/2)|z_k - x*|^2 is nonincreasing and f(x_k) - f* <= 2 L |x_0 - x*|^2 / (k+1)^2" index="加速勾配法の収束|かそくこうばいほうのしゅうそく, リアプノフ関数（最適化）|りあぷのふかんすうさいてきか" refname="加速勾配法の収束"}
+$\theta_{0}=1$ とし、すべての $k\ge1$ で
+$$
+\frac{1-\theta_{k}}{\theta_{k}^{2}}\le\frac1{\theta_{k-1}^{2}}
+$$
+を満たすとする（例えば $\theta_{k}=\frac2{k+2}$）。$k\ge1$ について $\Phi_{k}\defeq\frac1{\theta_{k-1}^{2}}\bigl(f(x_{k})-f^{\ast}\bigr)+\frac L2\abs{z_{k}-x^{\ast}}^{2}$ とおくと、
+1. $\Phi_{1}\le\frac L2\abs{x_{0}-x^{\ast}}^{2}$ で、$(\Phi_{k})_{k\ge1}$ は単調非増加である。
+2. すべての $k\ge1$ で $f(x_{k})-f^{\ast}\le\frac L2\theta_{k-1}^{2}\abs{x_{0}-x^{\ast}}^{2}$ であり、$\theta_{k}=\frac2{k+2}$ なら
+$$
+f(x_{k})-f^{\ast}\le\frac{2L\abs{x_{0}-x^{\ast}}^{2}}{(k+1)^{2}}
+$$
+である。
+:::
+
+::: intuition
+関数値の誤差に大きな重み $\frac1{\theta^{2}}\approx\frac{k^{2}}4$ を掛け、最小点までの距離を足したものを「エネルギー」と考えると、加速勾配法の 1 段はこのエネルギーを増やさない。重みが $k^{2}$ の速さで増えるのに和は初めの距離で抑えられたままなので、誤差は $1/k^{2}$ の速さで減るしかない。勾配法では同じ議論の重みが $k$ にしかならない。
+:::
+
+::: proof
+**Step 1（$\theta_{k}=\frac2{k+2}$ が条件を満たすこと）.** 【主張：$\frac{1-\theta_{k}}{\theta_{k}^{2}}=\frac{k(k+2)}{4}\le\frac{(k+1)^{2}}4=\frac1{\theta_{k-1}^{2}}$ である。】 $1-\theta_{k}=\frac k{k+2}$、$\frac1{\theta_{k}^{2}}=\frac{(k+2)^{2}}4$ から等式を得て、$k(k+2)=(k+1)^{2}-1$ から不等式を得る。$\theta_{0}=1$ も満たす。
+
+**Step 2（1 の証明）.** 【主張：$\Phi_{1}\le\frac L2\abs{z_{0}-x^{\ast}}^{2}$ かつ $\Phi_{k+1}\le\Phi_{k}$ である。】 \ref{opt:agm-one-step} を $\theta_{k}^{2}$ で割ると
+$$
+\frac{f(x_{k+1})-f^{\ast}}{\theta_{k}^{2}}+\frac L2\abs{z_{k+1}-x^{\ast}}^{2}\le\frac{1-\theta_{k}}{\theta_{k}^{2}}\bigl(f(x_{k})-f^{\ast}\bigr)+\frac L2\abs{z_{k}-x^{\ast}}^{2}
+$$
+である。$k=0$ では $1-\theta_{0}=0$ なので右辺は $\frac L2\abs{z_{0}-x^{\ast}}^{2}=\frac L2\abs{x_{0}-x^{\ast}}^{2}$ で、左辺は $\Phi_{1}$ である。$k\ge1$ では $f(x_{k})-f^{\ast}\ge0$ と仮定の不等式から右辺は $\Phi_{k}$ 以下で、左辺は $\Phi_{k+1}$ である。
+
+**Step 3（2 の証明）.** 【主張：誤差は $\theta_{k-1}^{2}\Phi_{k}$ 以下である。】 $\Phi_{k}\ge\frac1{\theta_{k-1}^{2}}(f(x_{k})-f^{\ast})$ と 1 から $f(x_{k})-f^{\ast}\le\theta_{k-1}^{2}\Phi_{1}\le\frac L2\theta_{k-1}^{2}\abs{x_{0}-x^{\ast}}^{2}$ である。$\theta_{k-1}=\frac2{k+1}$ を代入して後半を得る。
+
+::: hypcheck
+- **$L$ 平滑性**：\ref{opt:agm-one-step} の Step 1 で降下補題を使うのに使った。刻み幅 $\frac1L$ の $L$ は、$L$ 平滑性の定数以上でなければならない。
+- **凸性**：\ref{opt:agm-one-step} の Step 1 の二つの 1 階の下界に使った。凸でない関数では、加速勾配法は勾配法より悪くなりうる。
+- **$\theta_{k}$ の条件**：Step 2 でエネルギーが増えないことに使った。条件を等号で満たす最大の減り方が、ベックとテブールの数列（\see{opt:fista-convergence}）である。
+- **最小点の存在**：$x^{\ast}$ を使うのに使った。最小点がなくても、任意の点 $u$ で $f(x_{k})-f(u)\le\frac{2L\abs{x_{0}-u}^{2}}{(k+1)^{2}}$ が同じ証明で成り立つ。
+:::
+:::
+
+::: proposition モーメンタムの形 {#opt:agm-momentum keywords="eliminating z: z_{k+1} = x_k + (x_{k+1} - x_k)/theta_k, so y_{k+1} = x_{k+1} + theta_{k+1}(1/theta_k - 1)(x_{k+1} - x_k); for theta_k = 2/(k+2) the momentum coefficient is k/(k+3)" index="モーメンタム（加速法）|もーめんたむかそくほう"}
+加速勾配法で、すべての $k\ge0$ について
+1. $z_{k+1}=x_{k}+\frac1{\theta_{k}}(x_{k+1}-x_{k})$ である。
+2. $y_{k+1}=x_{k+1}+\theta_{k+1}\bigl(\frac1{\theta_{k}}-1\bigr)(x_{k+1}-x_{k})$ であり、$\theta_{k}=\frac2{k+2}$ なら係数は $\frac k{k+3}$ である。
+:::
+
+::: proof
+1 は、$x_{k+1}-(1-\theta_{k})x_{k}=y_{k}-(1-\theta_{k})x_{k}-\frac1L\nabla f(y_{k})=\theta_{k}z_{k}-\frac1L\nabla f(y_{k})=\theta_{k}z_{k+1}$ を $\theta_{k}$ で割って得る。2 は、1 を $y_{k+1}=(1-\theta_{k+1})x_{k+1}+\theta_{k+1}z_{k+1}$ に代入して $x_{k+1}$ と $x_{k+1}-x_{k}$ で整理すれば得られる。$\theta_{k}=\frac2{k+2}$ なら $\theta_{k+1}(\frac1{\theta_{k}}-1)=\frac2{k+3}\cdot\frac k2=\frac k{k+3}$ である。
+:::
+
+したがって加速勾配法は、$y_{0}=x_{0}$ から
+$$
+x_{k+1}=y_{k}-\frac1L\nabla f(y_{k}),\qquad y_{k+1}=x_{k+1}+\frac{k}{k+3}(x_{k+1}-x_{k})
+$$
+と書ける。前回の進み方 $x_{k+1}-x_{k}$ の $\frac k{k+3}$ 倍だけ先の点で勾配を調べるのが「加速」の正体である。問い合わせ点 $y_{k}$ は勾配の線形結合だけ動くので、加速勾配法は線形スパン条件（\ref{opt:krylov-method}）を満たし、\ref{opt:first-order-lower-bound} と比べると、その速さは定数倍（$2$ と $\frac{3}{32}$ の比、約 $21$ 倍）を除いて最良である。
+
+::: example 関数値は単調に減るとは限らない {#opt:agm-nonmonotone}
+$n=2$、$f(x)=\frac12(\mu x_{1}^{2}+x_{2}^{2})$（$L=1$）、$\mu=10^{-3}$、$x_{0}=(1,0)$ として、上のモーメンタムの形で計算すると、第 1 座標は符号を変えながらゆっくり $0$ に近づき、関数値は $k=122$ で初めて増加し、その後も増加と減少を繰り返す（400 回までの反復で増加は 129 回。Python で 2027-01-01 に計算した）。それでも $f(x_{k})$ は $k=0$ の $5.0\times10^{-4}$ から $k=400$ の $1.6\times10^{-7}$ まで減っている。勾配法の単調性（\ref{opt:descent-lemma}）と違い、加速勾配法が単調に減らすのはリアプノフ関数 $\Phi_{k}$ の方である。
+:::
+
+## 強凸な関数での線形収束 {#opt:sec-agm-strong}
+
+::: theorem 強凸な関数での加速勾配法 {#opt:agm-strongly-convex keywords="for mu-strongly convex L-smooth f, theta = sqrt(mu/L): y_k = (x_k + theta z_k)/(1 + theta), x_{k+1} = y_k - grad f(y_k)/L, z_{k+1} = (1 - theta) z_k + theta y_k - (theta/mu) grad f(y_k); Phi_k = f(x_k) - f* + (mu/2)|z_k - x*|^2 satisfies Phi_{k+1} <= (1 - sqrt(mu/L)) Phi_k, hence f(x_k) - f* <= 2 (1 - sqrt(mu/L))^k (f(x_0) - f*); momentum form with coefficient (sqrt(kappa) - 1)/(sqrt(kappa) + 1)" index="加速勾配法（強凸）|かそくこうばいほうきょうとつ" refname="強凸な関数での加速勾配法"}
+$f$ を $L$ 平滑で $\mu$ 強凸とし、$\theta\defeq\sqrt{\mu/L}$、$z_{0}\defeq x_{0}$ として、$k=0,1,2,\dots$ について
+$$
+\begin{aligned}
+y_{k}&\defeq\frac{1}{1+\theta}x_{k}+\frac{\theta}{1+\theta}z_{k},\qquad x_{k+1}\defeq y_{k}-\frac1L\nabla f(y_{k}),\\
+z_{k+1}&\defeq(1-\theta)z_{k}+\theta y_{k}-\frac\theta\mu\nabla f(y_{k})
+\end{aligned}
+$$
+と定める。$\Phi_{k}\defeq f(x_{k})-f^{\ast}+\frac\mu2\abs{z_{k}-x^{\ast}}^{2}$ とおくと、
+1. すべての $k$ で $\Phi_{k+1}\le(1-\theta)\Phi_{k}$ である。
+2. すべての $k$ で
+$$
+f(x_{k})-f^{\ast}\le2\Bigl(1-\sqrt{\frac\mu L}\Bigr)^{k}\bigl(f(x_{0})-f^{\ast}\bigr)
+$$
+である。
+3. $z$ を消去すると、$y_{0}=x_{0}$、$y_{k+1}=x_{k+1}+\frac{\sqrt\kappa-1}{\sqrt\kappa+1}(x_{k+1}-x_{k})$（$\kappa\defeq\frac L\mu$）である。
+:::
+
+::: intuition
+誤差を $\varepsilon$ 倍にするのに、勾配法はおよそ $\kappa\log\frac1\varepsilon$ 回、加速勾配法はおよそ $\sqrt\kappa\log\frac1\varepsilon$ 回の反復で足りる。条件数が $10^{4}$ なら、反復回数がおよそ百分の一になる。慣性の係数 $\frac{\sqrt\kappa-1}{\sqrt\kappa+1}$ は $1$ に近く、細長い谷では前の勢いをほとんど保ったまま谷底を進む。
+:::
+
+::: proof
+$y\defeq y_{k}$、$g\defeq\nabla f(y)$、$x\defeq x_{k}$、$z\defeq z_{k}$ と書く。最小点 $x^{\ast}$ の存在は \ref{opt:gd-strongly-convex} による。
+
+**Step 1（二つの凸結合の関係）.** 【主張：$\theta(z-y)=y-x$、$\theta^{2}/\mu=1/L$ である。】 $y$ の定義から $(1+\theta)y=x+\theta z$ で、整理すると $\theta(z-y)=y-x$ である。後者は $\theta^{2}=\mu/L$ から従う。
+
+**Step 2（距離の項の評価）.** 【主張：$\frac\mu2\abs{z_{k+1}-x^{\ast}}^{2}\le(1-\theta)\frac\mu2\abs{z-x^{\ast}}^{2}+\theta\frac\mu2\abs{y-x^{\ast}}^{2}-\theta\langle g,y-x^{\ast}\rangle-(1-\theta)\langle g,y-x\rangle+\frac1{2L}\abs g^{2}$ である。】 $a\defeq(1-\theta)(z-x^{\ast})+\theta(y-x^{\ast})$ とおくと $z_{k+1}-x^{\ast}=a-\frac\theta\mu g$ で、
+$$
+\frac\mu2\abs{z_{k+1}-x^{\ast}}^{2}=\frac\mu2\abs a^{2}-\theta\langle g,a\rangle+\frac{\theta^{2}}{2\mu}\abs g^{2}
+$$
+である。$\abs{\cdot}^{2}$ の凸性（$\abs{(1-\theta)u+\theta v}^{2}=(1-\theta)\abs u^{2}+\theta\abs v^{2}-\theta(1-\theta)\abs{u-v}^{2}$）から $\abs a^{2}\le(1-\theta)\abs{z-x^{\ast}}^{2}+\theta\abs{y-x^{\ast}}^{2}$ である。また $a=(y-x^{\ast})+(1-\theta)(z-y)$ と Step 1 から $\theta\langle g,a\rangle=\theta\langle g,y-x^{\ast}\rangle+(1-\theta)\langle g,y-x\rangle$ であり、$\frac{\theta^{2}}{2\mu}=\frac1{2L}$ である。これらを代入して主張を得る。
+
+**Step 3（関数値の項と合わせる）.** 【主張：$\Phi_{k+1}\le(1-\theta)\bigl(f(y)-\langle g,y-x\rangle-f^{\ast}\bigr)+(1-\theta)\frac\mu2\abs{z-x^{\ast}}^{2}$ である。】 \ref{opt:descent-lemma.2} から $f(x_{k+1})-f^{\ast}\le f(y)-f^{\ast}-\frac1{2L}\abs g^{2}$ である。強凸性の 1 階の特徴付け（\ref{opt:convex-differentiable.2}）を点 $y$ と $x^{\ast}$ に使うと $f^{\ast}\ge f(y)+\langle g,x^{\ast}-y\rangle+\frac\mu2\abs{x^{\ast}-y}^{2}$、すなわち
+$$
+-\theta\langle g,y-x^{\ast}\rangle+\theta\frac\mu2\abs{y-x^{\ast}}^{2}\le-\theta\bigl(f(y)-f^{\ast}\bigr)
+$$
+である。Step 2 とこれらを足すと、$\frac1{2L}\abs g^{2}$ が打ち消し合って主張を得る。
+
+**Step 4（1 の証明）.** 【主張：$f(y)-\langle g,y-x\rangle\le f(x)$ である。】 \ref{opt:convex-differentiable.1} の (b) を点 $y$ と $x$ に使えば $f(x)\ge f(y)+\langle g,x-y\rangle$ で、これが主張である。Step 3 に代入すると $\Phi_{k+1}\le(1-\theta)\Phi_{k}$ を得る。
+
+**Step 5（2 の証明）.** 【主張：$\Phi_{0}\le2(f(x_{0})-f^{\ast})$ である。】 $z_{0}=x_{0}$ と \ref{opt:convex-differentiable.2}（$x^{\ast}$ で勾配が $0$）から $\frac\mu2\abs{x_{0}-x^{\ast}}^{2}\le f(x_{0})-f^{\ast}$ なので主張を得る。1 を繰り返して $f(x_{k})-f^{\ast}\le\Phi_{k}\le(1-\theta)^{k}\Phi_{0}$ である。
+
+**Step 6（3 の証明）.** 【主張：$z_{k+1}=\frac1\theta\bigl(x_{k+1}-(1-\theta)x_{k}\bigr)$ である。】 $g=L(y-x_{k+1})$ と $\frac{\theta L}\mu=\frac1\theta$ から $\frac\theta\mu g=\frac1\theta(y-x_{k+1})$ であり、Step 1 から $z=\frac1\theta\bigl((1+\theta)y-x\bigr)$ である。これらを $z_{k+1}$ の定義に代入すると
+$$
+\theta z_{k+1}=(1-\theta)\bigl((1+\theta)y-x\bigr)+\theta^{2}y-y+x_{k+1}=x_{k+1}-(1-\theta)x
+$$
+となる。これを $y_{k+1}=\frac{x_{k+1}+\theta z_{k+1}}{1+\theta}$ に代入すると $y_{k+1}=x_{k+1}+\frac{1-\theta}{1+\theta}(x_{k+1}-x_{k})$ で、$\theta=\frac1{\sqrt\kappa}$ から係数は $\frac{\sqrt\kappa-1}{\sqrt\kappa+1}$ である。$k=0$ では $z_{0}=x_{0}$ から $y_{0}=x_{0}$ である。
+
+::: hypcheck
+- **$\mu$ 強凸性**：Step 3 の強い下界と Step 5 で使った。$\mu=0$ では $\theta=0$ となり、この形の方法は意味をなさない（凸の場合は \ref{opt:agm-convergence} の可変の $\theta_{k}$ を使う）。
+- **$L$ 平滑性**：Step 3 の降下補題に使った。
+- **$\theta=\sqrt{\mu/L}$ という選び方**：Step 2 で $\frac{\theta^{2}}{2\mu}=\frac1{2L}$ として $\abs g^{2}$ の項を打ち消すのに使った。$\theta$ をこれより大きくすると打ち消しが起きず、小さくすると収束率 $1-\theta$ が悪くなる。
+- **凸性**：Step 4 で使った（強凸性から従う）。
+:::
+:::
+
+\ref{opt:lower-bound-other-classes.1} の下界の縮小率 $\bigl(\frac{\sqrt\kappa-1}{\sqrt\kappa+1}\bigr)^{2}\approx1-\frac{4}{\sqrt\kappa}$（1 反復あたり、距離の 2 乗について）と比べると、加速勾配法の $1-\frac1{\sqrt\kappa}$ は、$\kappa$ が大きいときの反復回数 $\sqrt\kappa\log\frac1\varepsilon$ の次数の意味で最良である。
+
+## 歴史と変形 {#opt:sec-agm-history}
+
+加速勾配法は、ネステロフが 1983 年の論文（Yu. E. Nesterov, A method of solving a convex programming problem with convergence rate $O(1/k^{2})$, Dokl. Akad. Nauk SSSR 269 (1983), no. 3, 543–547。英訳 Soviet Math. Dokl. 27 (1983) 372–376。書誌の確認の記録は \see{opt:sec-gd-acceleration}）で導入した。慣性つきの反復そのものはポリャクの重球法としてそれ以前から研究されていたとされる（文献は確認していない）が、一般の平滑な凸関数について $1/k^{2}$ を保証したのはこの論文である（論文の題名がこの速さを掲げている）。ネステロフの教科書（\ref{opt:lower-bound-other-classes} の後に挙げた第 2 版の第 2 章）では、「推定列」（関数の下からの 2 次の模型を順に更新していく方法）によって証明されているとされる（本文は確認していない）。このページのリアプノフ関数による証明は、推定列の証明から補助の模型を消去したものに当たり、S. Bubeck, *Convex Optimization: Algorithms and Complexity*, Foundations and Trends in Machine Learning 8 (2015), no. 3–4, 231–357（書誌は出版社の記録で 2027-01-01 に確認）などの解説でも、似た形の証明が使われているとされる（解説の本文は確認していない）。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{opt:agm-convergence} は最小点の存在を本質的には使わない（hypcheck）。$L$ が未知でも、アルミホ型の直線探索で $L$ の推定値を増やしていく版が作れ、同じ次数の評価が得られる。\ref{opt:agm-strongly-convex} は $\mu$ を知っている必要があり、$\mu$ が未知のときは、凸の場合の方法を一定の回数ごとに再出発させると、対数因子を除いて同じ速さになることが知られている（ここでは証明しない）。
+
+**変形と一般化.** 次のページの近接写像を使うと、微分できない項を含む関数 $g+h$ に同じ加速を施せる（\see{opt:page-ista-fista} の FISTA）。証明は \ref{opt:agm-one-step} の降下補題を、近接勾配の 1 段についての不等式に置き換えるだけである。距離 $\frac L2\abs{z-x^{\ast}}^{2}$ をブレグマン距離に置き換えると、非ユークリッドな幾何での加速（ミラー降下の加速版）になる。
+
+**高い視点から.** 刻み幅を $0$ に近づけた極限で、$\theta_{k}=\frac{2}{k+2}$ の加速勾配法は 2 階の常微分方程式 $\ddot X+\frac3s\dot X+\nabla f(X)=0$ に対応し、摩擦が時間とともに弱まる重い球の運動と見なせる（W. Su, S. Boyd, E. J. Candès, A differential equation for modeling Nesterov's accelerated gradient method: theory and insights, J. Mach. Learn. Res. 17 (2016), no. 153, 1–43。書誌と、2 階の常微分方程式を極限として導くという要旨は 2027-01-01 に JMLR のページで確認した。方程式の係数 $\frac3s$ は本文では確認していない）。勾配法が勾配流（摩擦の大きすぎる 1 階の運動）の離散化だったのに対し、加速法は慣性をもつ運動の離散化であり、その違いが $1/k$ と $1/k^{2}$ の違いになる。比喩で言えば、勾配法は斜面を一歩ずつ踏みしめて降りる人、加速法は勢いをつけて滑り降りるそりで、そりは行き過ぎて少し戻ることもあるが、全体としてはずっと速く谷底に着く。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
