@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ギャップ制約充足問題と近似の困難さ | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/03-computation/10-pcp/02-gap-csp.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ギャップ制約充足問題と近似の困難さ {#comp:page-pcp-gap-csp keywords="constraint satisfaction problem qCSP, value of an instance, gap problem rho-GAP qCSP, NP-hardness of gap problems, PCP theorem is equivalent to NP-hardness of GAP-CSP, reduction from qCSP to 3CNF, MAX-3SAT is hard to approximate within some constant, hardness of approximation"}
+
+\ref{comp:pcp-theorem} は検証者についての主張だが、これを最適化問題の言葉に言い換えることができる。検証者の一つの乱数列は、証明の定数個のビットについての一つの「制約」とみなせる。証明を変数への値の割り当てとみると、受理確率は「満たされる制約の割合」になる。したがって PCP 定理は、「すべての制約を満たせる」場合と「どう割り当てても半分しか満たせない」場合を区別することが NP 困難である、と言い換えられる（\ref{comp:pcp-gap-csp-equivalence}）。この言い換えから、MAX-3SAT を最適値のある定数倍以内で近似することさえ、$\mathrm{P}\ne\mathrm{NP}$ なら多項式時間ではできないことが従う（\ref{comp:max3sat-hardness}）。
+
+> 資料：S. Arora and B. Barak, *Computational Complexity: A Modern Approach*（2009）第 11 章の「二つの見方の同値性」の流れを参考にした（本文は写していない）。乱数列の数が制約の数の倍数でない場合の扱い、制約を 3CNF に直すときの節の数の評価は、ここで補って証明した。
+
+## 記法と定義の確認 {#comp:sec-gc-notation}
+
+::: notation
+- PCP 検証者、$\mathrm{acc}_{V}(x,\pi)$、$\mathrm{PCP}(r(n),q(n))$ は \ref{comp:pcp-verifier}, \ref{comp:pcp-class} のとおり。健全性の閾値を $1$ 未満の定数に変えてもよいこと（\ref{comp:pcp-soundness-constant}）を使う。
+- 近似比と近似アルゴリズムは \ref{comp:approx-ratio} のとおり。3CNF・3SAT は \ref{comp:3sat-complete} のとおりで、3SAT は NP 完全である。
+- $[n]\defeq\{1,\dots,n\}$。変数 $u=(u_{1},\dots,u_{n})\in\{0,1\}^{n}$ の値 $1$ を真、$0$ を偽と読む。
+- **選択公理**：使わない（有限の対象だけを扱う）。
+:::
+
+## 制約充足問題とギャップ問題 {#comp:sec-gc-csp}
+
+::: definition q 変数の制約充足問題 {#comp:qcsp keywords="qCSP instance: n Boolean variables and m constraints, each a q-ary predicate applied to a q-tuple of variables given by its truth table; value val(phi) = maximum fraction of satisfied constraints" index="制約充足問題|せいやくじゅうそくもんだい, qCSP|きゅーしーえすぴー, 制約充足問題の値|せいやくじゅうそくもんだいのあたい"}
+$q\ge1$ を定数とする。**$q$CSP のインスタンス** $\varphi$ とは、変数の数 $n\ge1$ と、$m\ge1$ 個の**制約** $\varphi_{1},\dots,\varphi_{m}$ の組である。各制約 $\varphi_{i}$ は、添字の列 $(j_{1},\dots,j_{q})\in[n]^{q}$（重複を許す）と真理値表 $T_{i}\colon\{0,1\}^{q}\to\{0,1\}$ で与えられ、$\varphi_{i}(u)\defeq T_{i}(u_{j_{1}},\dots,u_{j_{q}})$ と定める。$\varphi_{i}(u)=1$ のとき $u$ は $\varphi_{i}$ を満たすという。$\varphi$ の**値**を
+$$
+\mathrm{val}(\varphi)\defeq\max_{u\in\{0,1\}^{n}}\frac{\#\{i\in[m]:\varphi_{i}(u)=1\}}{m}
+$$
+と定める。$\varphi$ は、各制約の添字の列と真理値表を並べて符号化する（$q$ が定数なので、長さは $m\,(q\log n+2^{q})$ の定数倍で抑えられる）。
+:::
+
+::: intuition
+$q$CSP とは、二値の変数がたくさんあり、それぞれの制約が $q$ 個以下の変数の値の組だけを見て「良い・悪い」を決める問題である。値とは、変数をうまく決めたときに満たせる制約の割合の最大値である。
+:::
+
+::: example
+3CNF $\psi=C_{1}\wedge\cdots\wedge C_{m}$ は 3CSP のインスタンスとみなせる。節 $C_{i}$ のリテラルが $3$ 個未満なら、添字の列をその変数の繰り返しで長さ $3$ に補い、真理値表を「節が真になる」で定めればよい。このとき $\mathrm{val}(\psi)$ は、一つの付値で同時に充足できる節の割合の最大値で、$\psi$ が充足可能であることと $\mathrm{val}(\psi)=1$ は同値である。
+:::
+
+::: definition ギャップ問題とその NP 困難性 {#comp:gap-csp keywords="gap problem rho-GAP qCSP: distinguish val = 1 from val <= rho; a gap problem is NP-hard if every NP language reduces to it in polynomial time with the YES/NO promise; rho-GAP 3SAT" index="ギャップ問題|ぎゃっぷもんだい, GAP-CSP|ぎゃっぷしーえすぴー, ギャップ問題の NP 困難性|ぎゃっぷもんだいのえぬぴーこんなんせい"}
+$0<\rho<1$ とする。**$\rho$-GAP $q$CSP** とは、$q$CSP のインスタンス $\varphi$ について、$\mathrm{val}(\varphi)=1$ の場合と $\mathrm{val}(\varphi)\le\rho$ の場合を区別する問題である（どちらでもないインスタンスについては何も求めない）。これが NP 困難であるとは、すべての $L\in\mathrm{NP}$ について、多項式時間で計算できる関数 $f$ で、各 $x$ を $q$CSP のインスタンス $f(x)$ に写し、
+$$
+x\in L\ \Rightarrow\ \mathrm{val}(f(x))=1,\qquad x\notin L\ \Rightarrow\ \mathrm{val}(f(x))\le\rho
+$$
+を満たすものがあることをいう。3CNF に限ったものを **$\rho$-GAP 3SAT** という（NP 困難性の定義では、$f(x)$ が 3CNF であることを求める）。
+:::
+
+::: intuition
+ギャップ問題では、「すべて満たせる」か「どう頑張っても割合 $\rho$ 以下しか満たせない」かのどちらかだと約束されたインスタンスだけを考える。これが NP 困難なら、満たせる割合をおおよそ見積もることさえ難しい。
+:::
+
+ギャップ問題が NP 困難なら、$\rho$-GAP $q$CSP を多項式時間で区別するアルゴリズムは、NP のすべての言語を多項式時間で決定するのに使える（$f(x)$ に適用すればよい）。よって $\mathrm{P}\ne\mathrm{NP}$ なら、そのようなアルゴリズムはない。
+
+## PCP 定理とギャップ問題の同値性 {#comp:sec-gc-equivalence}
+
+::: theorem PCP 定理とギャップ問題の NP 困難性の同値性 {#comp:pcp-gap-csp-equivalence keywords="NP is contained in PCP(log n, 1) if and only if there are q and rho < 1 such that rho-GAP qCSP is NP-hard; random strings become constraints and proofs become assignments" index="PCP 定理の同値な言い換え|ぴーしーぴーていりのどうちなじいかえ" refname="PCP 定理と GAP-CSP の同値性"}
+次の二条件は同値である。
+
+1. $\mathrm{NP}\subseteq\mathrm{PCP}(\log n,1)$。
+2. ある定数 $q\ge1$ と $0<\rho<1$ について、$\rho$-GAP $q$CSP は NP 困難である。
+
+\ref{comp:pcp-log-in-np} とあわせると、1 は PCP 定理 $\mathrm{NP}=\mathrm{PCP}(\log n,1)$ と同値である。
+:::
+
+::: intuition
+検証者の乱数列の一つひとつを、証明の数ビットについての制約と読み替えると、受理確率は満たされる制約の割合になる。逆に、制約の一つを無作為に選んでそれだけを確かめる検証者を作れば、ギャップ問題から検証者が得られる。
+:::
+
+::: proof
+**Step 1（1 ⇒ 2：検証者から制約を作る）.** 【主張：3SAT の PCP 検証者 $V$ があれば、各 $x$ から多項式時間で、$\mathrm{val}(\varphi_{x})=\max_{\pi}\mathrm{acc}_{V}(x,\pi)$ となる $q$CSP のインスタンス $\varphi_{x}$ が作れる】 1 と \ref{comp:3sat-complete} から、3SAT の PCP 検証者 $V$ があり、ある $c$ で $R(n)\le c(\log n+1)$、$Q(n)\le2c$ である。$q\defeq2c$ とおく。入力 $x$（$\lvert x\rvert=n$）について、すべての $\rho\in\Sigma^{R(n)}$ で問い合わせる位置を計算し、その全体 $I(x)$ に小さい順に $1,2,\dots,N$ と番号を付ける（$I(x)=\varnothing$ なら、どの位置にも対応しない変数を一つ置いて $N=1$）。各 $\rho$ について、問い合わせる位置 $(i_{1},\dots,i_{k})$（$k\le q$）の番号の列を、先頭の番号の繰り返し（$k=0$ なら番号 $1$）で長さ $q$ に補い、真理値表を $T_{\rho}(b_{1},\dots,b_{q})\defeq[V_{\mathrm{dec}}(x,\rho,b_{1}\cdots b_{k})\text{ が受理}]$ と定めて、制約 $\varphi_{\rho}$ とする。制約の数は $2^{R(n)}\le(2n)^{c}$ で、各真理値表は $V_{\mathrm{dec}}$ を $2^{q}$ 回走らせれば求まるので、$\varphi_{x}$ は多項式時間で作れる。証明 $\pi$ に、$I(x)$ の位置のビットを並べた割り当て $u$ を対応させると、各 $\rho$ で「$V$ が $\rho$ のもとで $\pi$ を受理する」ことと「$u$ が $\varphi_{\rho}$ を満たす」ことは同値であり、逆にどの $u$ もある $\pi$（$I(x)$ の外は $0$）から来る。ゆえに $\mathrm{val}(\varphi_{x})=\max_{\pi}\mathrm{acc}_{V}(x,\pi)$ である。
+
+**Step 2（1 ⇒ 2：結論）.** 【主張：$\frac{1}{2}$-GAP $q$CSP は NP 困難である】 Step 1 と $V$ の完全性・健全性から、$x\in\mathrm{3SAT}\Rightarrow\mathrm{val}(\varphi_{x})=1$、$x\notin\mathrm{3SAT}\Rightarrow\mathrm{val}(\varphi_{x})\le\frac{1}{2}$ である。$L\in\mathrm{NP}$ なら $L\le_{\mathrm{P}}\mathrm{3SAT}$ が関数 $g$ で与えられるので、$x\mapsto\varphi_{g(x)}$ が求める還元である。
+
+**Step 3（2 ⇒ 1：検証者の構成）.** 【主張：$L\in\mathrm{NP}$ について、証明を割り当てと読み、一つの制約を（ほぼ）一様に選んで確かめる検証者 $V$ を作れる】 $L$ から $\rho$-GAP $q$CSP への還元 $f$ をとる。$f$ は多項式時間なので、広義単調増加な多項式 $p$ で、$\lvert x\rvert=n$ なら $f(x)$ の制約の数 $m$ が $p(n)$ 以下になるものがある。$R(n)\defeq\lceil\log_{2}p(n)\rceil$（$p\ge1$ とする）とおく。$V$ は、$\varphi\defeq f(x)$ を計算し、乱数列 $\rho$ を二進数 $t\in[0,2^{R(n)})$ と読む。$a\defeq m\lfloor2^{R(n)}/m\rfloor$ とし、$t\ge a$ なら何も問い合わせずに受理する。$t<a$ なら $i\defeq(t\bmod m)+1$ とし、制約 $\varphi_{i}$ の添字 $j_{1},\dots,j_{q}$ に対応する位置 $j_{1}-1,\dots,j_{q}-1$ を問い合わせ、読んだビットで $T_{i}$ が $1$ なら受理する。
+
+**Step 4（2 ⇒ 1：受理確率）.** 【主張：証明の先頭 $n_{\varphi}$ ビットを $u$ とすると、$\mathrm{acc}_{V}(x,\pi)=(1-\alpha)+\alpha\cdot\frac{\#\{i:\varphi_{i}(u)=1\}}{m}$。ここで $\alpha\defeq a/2^{R(n)}\ge\frac{1}{2}$】 $t<a$ のとき、各 $i\in[m]$ に対応する $t$ はちょうど $\lfloor2^{R(n)}/m\rfloor$ 個あるので、$t<a$ という条件のもとで $i$ は一様である。よって受理確率は上の式になる。$2^{R(n)}\ge m$ なので $y\defeq2^{R(n)}/m\ge1$ であり、$\lfloor y\rfloor\ge y/2$ から $\alpha=\lfloor y\rfloor/y\ge\frac{1}{2}$ である。
+
+**Step 5（2 ⇒ 1：完全性と健全性）.** 【主張：$V$ は完全性をもち、健全性の閾値は $\frac{1+\rho}{2}<1$】 $x\in L$ なら $\mathrm{val}(\varphi)=1$ なので、すべての制約を満たす $u$ を先頭に置いた証明の受理確率は $1$ である。$x\notin L$ なら、どの $u$ についても満たされる割合は $\rho$ 以下なので、Step 4 から $\mathrm{acc}_{V}(x,\pi)\le1-\alpha(1-\rho)\le1-\frac{1-\rho}{2}=\frac{1+\rho}{2}$ である。乱数は $R(n)\le c'(\log n+1)$ ビット（$p$ が多項式なので）、問い合わせは $q$ 回である。\ref{comp:pcp-soundness-constant} から $L\in\mathrm{PCP}(\log n,1)$ であり、1 が成り立つ。
+
+::: hypcheck
+- **問い合わせる位置が証明によらないこと**：Step 1 で、意味のある位置の全体 $I(x)$ を証明を見ずに決め、乱数列ごとに一つの制約を作るのに使った。
+- **乱数が $O(\log n)$ ビット**：Step 1 で制約の数 $2^{R(n)}$ を多項式に抑えるのに使った。
+- **問い合わせの数が定数**：Step 1 で真理値表の大きさ $2^{q}$ を定数にするのに使った。問い合わせが $\mathrm{poly}(n)$ 回なら、制約の真理値表は指数の大きさになる。
+- **ギャップ $\rho<1$**：Step 5 で健全性の閾値 $\frac{1+\rho}{2}$ を $1$ 未満にするのに使った。
+- **制約の数が多項式**：Step 3 で乱数を $O(\log n)$ ビットに抑えるのに使った。
+:::
+:::
+
+## 3CNF への変換と MAX-3SAT {#comp:sec-gc-max3sat}
+
+::: lemma qCSP から 3CNF へのギャップを保つ変換 {#comp:csp-to-3cnf keywords="gap-preserving reduction from qCSP to 3SAT: each constraint becomes at most 2^q clauses of width q, each split into q-2 clauses of width 3; val = 1 maps to satisfiable and val <= rho maps to at most a 1 - (1-rho)/(q 2^q) fraction of satisfiable clauses" index="ギャップを保つ還元|ぎゃっぷをたもつかんげん"}
+$q\ge1$ を定数とする。$q$CSP のインスタンス $\varphi$（$m$ 個の制約）から、多項式時間で 3CNF $\psi$ を作り、その節の数 $M$ が $M\le m\,q\,2^{q}$ となり、次を満たすようにできる。
+
+1. $\mathrm{val}(\varphi)=1$ なら $\psi$ は充足可能である。
+2. $0<\rho<1$ について $\mathrm{val}(\varphi)\le\rho$ なら、$M\ge1$ であり、$\psi$ のどの付値も少なくとも $(1-\rho)m\ge\frac{1-\rho}{q2^{q}}M$ 個の節を偽にする。
+:::
+
+::: proof
+**Step 1（制約を節に直す）.** 【主張：制約 $\varphi_{i}$ ごとに、幅 $q$ 以下の節の集合 $\mathcal{C}_{i}$（$2^{q}$ 個以下）で、$u$ が $\varphi_{i}$ を満たすことと $u$ が $\mathcal{C}_{i}$ のすべての節を充足することが同値になるものがある】 $\varphi_{i}$ の添字を $(j_{1},\dots,j_{q})$、真理値表を $T_{i}$ とする。$T_{i}(b)=0$ となる各 $b\in\{0,1\}^{q}$ について、節 $C_{i,b}\defeq\ell_{1}\vee\cdots\vee\ell_{q}$ を、$b_{l}=0$ なら $\ell_{l}\defeq u_{j_{l}}$、$b_{l}=1$ なら $\ell_{l}\defeq\neg u_{j_{l}}$ で定める。$C_{i,b}$ が偽になるのは、すべての $l$ で $\ell_{l}$ が偽、すなわち $u_{j_{l}}=b_{l}$ となるときに限る（同じ変数が $u$ と $\neg u$ で現れる節は恒真で、そのときこの条件は決して成り立たない）。よって $u$ が $\mathcal{C}_{i}\defeq\{C_{i,b}:T_{i}(b)=0\}$ のある節を偽にすることと、$(u_{j_{1}},\dots,u_{j_{q}})$ が $T_{i}$ の値 $0$ の点であることは同値である。
+
+**Step 2（幅を 3 にする）.** 【主張：幅 $w>3$ の節 $C=\ell_{1}\vee\cdots\vee\ell_{w}$ を、新しい変数 $y_{1},\dots,y_{w-3}$ を使う $w-2$ 個の幅 3 の節
+$$
+(\ell_{1}\vee\ell_{2}\vee y_{1}),\ (\neg y_{1}\vee\ell_{3}\vee y_{2}),\ \dots,\ (\neg y_{w-3}\vee\ell_{w-1}\vee\ell_{w})
+$$
+に置き換えると、(a) $C$ を充足する $u$ はある $y$ と合わせてこれらをすべて充足し、(b) $C$ を偽にする $u$ は、どの $y$ と合わせてもこれらのどれかを偽にする】 (a) $\ell_{t}$ が真とし、$s\le t-2$ で $y_{s}\defeq1$、$s\ge t-1$ で $y_{s}\defeq0$ とおく。$\ell_{t}$ を含む節は $\ell_{t}$ で充足され、それより前の節は $y_{s}=1$（正のリテラル $y_{s}$）で、後の節は $y_{s-1}=0$（負のリテラル $\neg y_{s-1}$）で充足される。(b) すべての $\ell_{l}$ が偽なら、第 1 の節から $y_{1}=1$ が必要で、第 $s+1$ の節から $y_{s}=1\Rightarrow y_{s+1}=1$ が必要になり、帰納的に $y_{w-3}=1$ となって最後の節が偽になる。
+
+**Step 3（構成と大きさ）.** 【主張：$M\le mq2^{q}$】 各 $\mathcal{C}_{i}$ の各節に Step 2 を（節ごとに新しい変数で）施したものすべての連言を $\psi$ とする（幅 $3$ 以下の節はそのまま）。一つの節からできる節は $\max(1,q-2)\le q$ 個なので、$M\le m\cdot2^{q}\cdot q$ であり、構成は多項式時間である。
+
+**Step 4（1 と 2）.** 【主張：1, 2 が成り立つ】 1：すべての制約を満たす $u$ は、Step 1 からすべての $C_{i,b}$ を充足し、Step 2 (a) で各節の新しい変数を選べば $\psi$ を充足する。2：どの付値 $(u,y)$ についても、$u$ は少なくとも $(1-\rho)m$ 個の制約を満たさない。そのような $\varphi_{i}$ ごとに、Step 1 からある $C_{i,b}$ が $u$ で偽であり、Step 2 (b) からそこから作った節のどれかが $(u,y)$ で偽である。これらの偽の節は $i$ ごとに異なるので、少なくとも $(1-\rho)m$ 個ある。$(1-\rho)m>0$ なので $M\ge1$ であり、$M\le mq2^{q}$ から $(1-\rho)m\ge\frac{1-\rho}{q2^{q}}M$ である。
+:::
+
+::: theorem MAX-3SAT の近似の困難さ {#comp:max3sat-hardness keywords="assuming the PCP theorem: there is epsilon > 0 such that (1-epsilon)-GAP 3SAT is NP-hard; if P != NP, MAX-3SAT has no polynomial-time approximation algorithm with ratio below 1/(1-epsilon); conversely NP-hardness of (1-epsilon)-GAP 3SAT implies the PCP theorem" index="MAX-3SAT の近似困難性|まっくすすりーさっとのきんじこんなんせい, 近似困難性|きんじこんなんせい" refname="MAX-3SAT の近似困難性"}
+次が成り立つ。
+
+1. \ref{comp:pcp-theorem} と、ある $\varepsilon>0$ について $(1-\varepsilon)$-GAP 3SAT が NP 困難であることは同値である。
+2. PCP 定理を認めると、ある定数 $\varepsilon>0$ について次が成り立つ：$\mathrm{P}\ne\mathrm{NP}$ なら、MAX-3SAT（3CNF について、同時に充足できる節の数を最大にする最大化問題）に、近似比 $k<\frac{1}{1-\varepsilon}$ の多項式時間近似アルゴリズムはない。
+:::
+
+::: intuition
+PCP 定理は、「3CNF をすべて充足できるか、それともどの付値でも一定の割合の節が偽になるか」を見分けることが NP 困難だ、という主張と同じである。その結果、充足できる節の最大数を、ある定数倍の精度で見積もることさえ、P ≠ NP なら効率よくはできない。
+:::
+
+::: proof
+**Step 1（1 の ⇒）.** 【主張：PCP 定理から、ある $\varepsilon>0$ で $(1-\varepsilon)$-GAP 3SAT が NP 困難】 PCP 定理と \ref{comp:pcp-gap-csp-equivalence} から、ある $q,\rho$ で $\rho$-GAP $q$CSP が NP 困難である。$L\in\mathrm{NP}$ の還元 $f$ に \ref{comp:csp-to-3cnf} の変換を合成すると、$x\in L$ なら 3CNF は充足可能（値 $1$）、$x\notin L$ ならどの付値でも節の割合 $\frac{1-\rho}{q2^{q}}$ 以上が偽になる。$\varepsilon\defeq\frac{1-\rho}{q2^{q}}$ とおけばよい。
+
+**Step 2（1 の ⇐）.** 【主張：$(1-\varepsilon)$-GAP 3SAT の NP 困難性から PCP 定理】 3CNF は 3CSP のインスタンスとみなせ（\ref{comp:qcsp} の後の例）、値は同じなので、$(1-\varepsilon)$-GAP 3CSP が NP 困難である。\ref{comp:pcp-gap-csp-equivalence} の 2 ⇒ 1 から $\mathrm{NP}\subseteq\mathrm{PCP}(\log n,1)$ であり、\ref{comp:pcp-log-in-np} とあわせて PCP 定理が成り立つ。
+
+**Step 3（2）.** 【主張：近似比 $k<\frac{1}{1-\varepsilon}$ の多項式時間アルゴリズム $A$ があれば $\mathrm{P}=\mathrm{NP}$】 Step 1 の $\varepsilon$ を、必要なら小さくして有理数にとる（$(1-\varepsilon)$-GAP の NP 困難性は $\varepsilon$ を小さくしても保たれる）。3SAT の入力 $x$ に Step 1 の還元を施して 3CNF $\psi$（節の数 $M$）を得る。$x\in\mathrm{3SAT}$ なら充足可能なので、$\psi$ の最適値は $M$ で、$A$ の出力の値は $M/k>(1-\varepsilon)M$ 以上である。$x\notin\mathrm{3SAT}$ なら、どの付値の値も $(1-\varepsilon)M$ 以下なので、出力の値も $(1-\varepsilon)M$ 以下である。よって「出力の値が $(1-\varepsilon)M$ を超えるか」で 3SAT が多項式時間で決定でき、3SAT は NP 完全なので $\mathrm{P}=\mathrm{NP}$ である（\ref{comp:np-complete} の後の系）。
+
+::: hypcheck
+- **PCP 定理**：Step 1 でだけ使った（Step 2 はその逆向き）。2 は PCP 定理を仮定した条件付きの主張である。
+- **$\mathrm{P}\ne\mathrm{NP}$**：Step 3 の対偶として使った。
+- **インスタンスの約束（値が $1$ か $1-\varepsilon$ 以下）**：Step 3 で、閾値 $(1-\varepsilon)M$ により二つの場合を分けるのに使った。
+:::
+:::
+
+::: remark
+節がちょうど $3$ 個の異なる変数のリテラルからなる 3CNF では、一様に無作為な付値は各節を確率 $\frac{7}{8}$ で充足するので、期待値の線形性から節の $\frac{7}{8}$ 以上を充足する付値があり、それを多項式時間で見つけることもできる（\see{comp:max-e3sat-random}）。ホースタッドは、この $\frac{7}{8}$ が最適であること、すなわちどの $\varepsilon>0$ についても $(\frac{7}{8}+\varepsilon)$-GAP 3SAT（節の長さがちょうど $3$ のもの）が NP 困難であることを示した（\see{comp:hastad-max3sat}）。
+:::
+
+## 問題 {#comp:sec-gc-problems}
+
+::: problem {#comp:prob-gc-2csp-easy}
+二値変数の 2CSP（$q=2$）では、$\mathrm{val}(\varphi)=1$ かどうかを多項式時間で判定できることを示せ。とくに、どの $0<\rho<1$ についても $\rho$-GAP 2CSP は多項式時間で解ける。
+:::
+
+::: solution
+各制約 $\varphi_{i}$（添字 $j_{1},j_{2}$）について、\ref{comp:csp-to-3cnf} の証明の Step 1 と同じく、$T_{i}$ の値 $0$ の点ごとに幅 $2$ 以下の節を作る。その Step 1 から、$u$ がすべての制約を満たすことと、得られた 2CNF のすべての節を充足することは同値である。よって $\mathrm{val}(\varphi)=1$ であることは、この 2CNF が充足可能であることと同値であり、2CNF の充足可能性は多項式時間で判定できる（\ref{comp:prob-2sat-p}）。$\rho$-GAP 2CSP のインスタンスでは $\mathrm{val}(\varphi)=1$ か $\mathrm{val}(\varphi)\le\rho<1$ なので、この判定で二つの場合が区別できる。したがって PCP 定理を 2 変数の制約で述べるには、変数の値を二値より大きな有限集合にとる必要がある（\see{comp:constraint-graph}）。
+:::
+
+::: problem {#comp:prob-gc-conjunction}
+ある $q$ と $0<\rho<1$ について $\rho$-GAP $q$CSP が NP 困難なら、どの $\delta>0$ についても、ある $q'$ で $\delta$-GAP $q'$CSP が NP 困難であることを示せ。
+:::
+
+::: solution
+$\rho^{t}\le\delta$ となる定数 $t$ をとる。$q$CSP のインスタンス $\varphi$（制約 $\varphi_{1},\dots,\varphi_{m}$）から、$t$ 個組 $(i_{1},\dots,i_{t})\in[m]^{t}$ ごとに、制約 $\varphi_{i_{1}}\wedge\cdots\wedge\varphi_{i_{t}}$（$qt$ 個の添字を並べ、真理値表は $t$ 個の真理値表の積）をもつ $qt$CSP のインスタンス $\varphi^{\wedge t}$ を作る。制約は $m^{t}$ 個、真理値表は $2^{qt}$ の大きさなので、$t,q$ が定数なら多項式時間で作れる。割り当て $u$ が満たす $\varphi$ の制約の割合を $s(u)$ とすると、$u$ が満たす $\varphi^{\wedge t}$ の制約は、$t$ 個すべてが満たされる組なので、その割合は $s(u)^{t}$ である。よって $\mathrm{val}(\varphi^{\wedge t})=\mathrm{val}(\varphi)^{t}$ であり、$\mathrm{val}(\varphi)=1\Rightarrow\mathrm{val}(\varphi^{\wedge t})=1$、$\mathrm{val}(\varphi)\le\rho\Rightarrow\mathrm{val}(\varphi^{\wedge t})\le\rho^{t}\le\delta$ である。$\rho$-GAP $q$CSP への還元にこの変換を合成すれば、$q'\defeq qt$ について $\delta$-GAP $q'$CSP が NP 困難である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{comp:pcp-gap-csp-equivalence} の証明で使ったのは、検証者の乱数が $O(\log n)$ ビット（制約の数が多項式）であることと、問い合わせが定数個（真理値表が定数の大きさ）であることだけで、健全性の閾値 $\frac{1}{2}$ の値は本質的でない。同じ議論で、$\mathrm{PCP}(r(n),q(n))$ の検証者は $2^{O(r(n))}$ 個の制約、各制約が $O(q(n))$ 変数の CSP を与える。
+
+**変形と一般化.** \ref{comp:max3sat-hardness} の $\varepsilon$ は、この議論では $\frac{1-\rho}{q2^{q}}$ の形の非常に小さな数になる。ホースタッドの 3 ビット検証者（\see{comp:hastad-3bit}）を使うと最適な値 $\varepsilon=\frac{1}{8}-\delta$ が得られる。近似の困難さの証明では、ここでの「ギャップを保つ還元」を問題から問題へとつないでいく。たとえば独立集合とクリークへの還元は \see{comp:fglss-reduction} で扱う。
+
+**高い視点から：二つの見方の辞書.** PCP 定理の二つの見方は、次の辞書で対応する：証明 ↔ 変数への割り当て、乱数列 ↔ 制約、問い合わせる位置 ↔ 制約が見る変数、受理確率の最大値 ↔ 値 $\mathrm{val}$、健全性 ↔ ギャップ。比喩で言えば、検証者が「証明の抜き打ち検査」をすることと、監査人が「帳簿の項目の整合性を無作為に一つ調べる」ことは同じ行為の二つの記述であり、PCP 定理は「どの帳簿も、不正があれば一定の割合の項目が食い違うように書き直せる」ことを保証する。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

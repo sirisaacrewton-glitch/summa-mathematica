@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>制約グラフと前処理：次数の正則化とエクスパンダー化 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/03-computation/10-pcp/05-constraint-graphs.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 制約グラフと前処理：次数の正則化とエクスパンダー化 {#comp:page-pcp-constraint-graphs keywords="constraint graph over an alphabet Sigma, binary constraints, UNSAT value, 3-coloring as a constraint graph, multigraph with loops, adjacency matrix, lambda(G) as the largest |Rayleigh quotient| on the complement of constants, edge expansion from spectral gap, explicit expanders of every size, degree reduction by expander clouds, expanderization by adding an expander and self-loops, Dinur's preprocessing"}
+
+ディヌールによる PCP 定理の証明（I. Dinur, 2007）は、制約充足問題の「満たせない割合」を、インスタンスの大きさを定数倍しか増やさずに倍にする操作（ギャップ増幅、\see{comp:gap-amplification-theorem}）をくり返す。その対象は**制約グラフ**（各辺に二つの端点の値についての制約が付いたグラフ）である。増幅の中心である「グラフの冪乗」（\see{comp:cg-powering}）は、グラフが正則で、各頂点にループをもち、エクスパンダー（第 2 固有値が次数より一定量小さい）であることを必要とする。このページでは、任意の制約グラフを、満たせない割合を定数倍しか減らさずに、この形に直す二つの操作を完全に証明する：次数の正則化（\ref{comp:cg-regularize}）とエクスパンダー化（\ref{comp:cg-expanderize}）。使うのはエクスパンダーの明示的な構成（\ref{comp:explicit-expanders}。ここでは証明しない）と、二次形式についての初等的な不等式だけである。
+
+> 資料：I. Dinur, *The PCP theorem by gap amplification*, J. ACM 54 (2007), no. 3, Art. 12 と、S. Arora and B. Barak, *Computational Complexity: A Modern Approach*（2009）第 22 章の構成を参考にした（論文の本文と書籍の本文は、書誌を確かめた範囲で参照し、写していない）。ループの数え方、固有値の代わりにレイリー商の上限で $\lambda(G)$ を定めること、正則化での「最頻値」による議論の定数は、ここで定めて証明した。
+
+## 記法と定義の確認 {#comp:sec-cg-notation}
+
+::: notation
+- NP 完全、3COLOR の NP 完全性は \ref{comp:np-complete}, \ref{comp:3color-complete} のとおり。$q$CSP とギャップ問題は \ref{comp:qcsp}, \ref{comp:gap-csp} のとおり。
+- **多重グラフ**とは、有限集合 $V$ と、辺の有限な列 $E$ の組で、各辺 $e$ に順序のついた端点の組 $(u_{e},v_{e})\in V\times V$ が対応するものである（同じ端点の辺が複数あってよく、$u_{e}=v_{e}$ の辺を**ループ**という）。頂点 $v$ の**次数** $\deg(v)$ は、$v$ を端点とする辺の端の数（ループは $2$ と数える）で、すべての次数が $d$ のとき **$d$ 正則**という。
+- 隣接行列 $A\in\R^{V\times V}$ を、$v\ne w$ なら端点が $\{v,w\}$（向きは問わない）の辺の数、$A_{vv}\defeq2\times(v\text{ のループの数})$ で定める。各行の和は $\deg(v)$ である。$\R^{V}$ の標準内積を $\langle x,y\rangle$、ノルムを $\lVert x\rVert$、全成分が $1$ のベクトルを $\mathbf{1}$ と書く。
+- $S\subseteq V$ について、一方の端点が $S$、他方が $V\setminus S$ にある辺の数を $e(S,V\setminus S)$ と書く。
+- **選択公理**：使わない（有限の対象だけを扱い、選ぶものは固定した順序で最小のものとして一意に定める）。
+:::
+
+## 制約グラフ {#comp:sec-cg-constraint-graph}
+
+::: definition 制約グラフ {#comp:constraint-graph keywords="constraint graph G = (V, E, Sigma, c) with a binary constraint c_e subset of Sigma x Sigma on each edge; assignment sigma; UNSAT_sigma(G) fraction of violated edges; UNSAT(G) = min over sigma; size(G) = |V| + |E|; same as 2CSP over alphabet Sigma" index="制約グラフ|せいやくぐらふ, UNSAT（制約グラフ）|あんさっとせいやくぐらふ, アルファベット（制約グラフ）|あるふぁべっとせいやくぐらふ"}
+有限集合 $\Sigma$（**アルファベット**）上の**制約グラフ** $G$ とは、多重グラフ $(V,E)$（$E$ は空でない）と、各辺 $e$ に対する制約 $c_{e}\subseteq\Sigma\times\Sigma$ の組である。写像 $\sigma\colon V\to\Sigma$ を**割り当て**といい、$(\sigma(u_{e}),\sigma(v_{e}))\in c_{e}$ のとき $\sigma$ は辺 $e$ を満たすという。
+$$
+\mathrm{UNSAT}_{\sigma}(G)\defeq\frac{\#\{e\in E:\sigma\text{ は }e\text{ を満たさない}\}}{\lvert E\rvert},\qquad\mathrm{UNSAT}(G)\defeq\min_{\sigma}\mathrm{UNSAT}_{\sigma}(G)
+$$
+と定め、$\mathrm{size}(G)\defeq\lvert V\rvert+\lvert E\rvert$ とする。制約グラフは、各辺の端点と制約の表（$\lvert\Sigma\rvert^{2}$ ビット）を並べて符号化する。
+:::
+
+::: intuition
+制約グラフでは、各頂点に有限個の「色」のどれかを塗り、各辺が両端の色の組み合わせに注文を付ける。UNSAT は、どう塗っても守れない注文の割合の最小値で、$0$ なら全部守れる。これは変数の値が $\Sigma$ に属する 2CSP と同じものである。
+:::
+
+::: example 3 彩色の制約グラフ {#comp:3color-constraint-graph}
+辺が $m\ge1$ 本のグラフ $H=(V,E)$ に、$\Sigma\defeq\{1,2,3\}$ 上の制約グラフ $G_{H}$ を、同じ頂点と辺に制約 $c_{e}\defeq\{(a,b):a\ne b\}$ を付けて対応させる。$\mathrm{UNSAT}(G_{H})=0$ であることと $H$ が $3$ 彩色可能であることは同値で、$3$ 彩色可能でなければ、どの割り当ても少なくとも $1$ 本の辺を満たさないので $\mathrm{UNSAT}(G_{H})\ge\frac{1}{m}$ である。3COLOR は NP 完全（\ref{comp:3color-complete}）なので、「$\mathrm{UNSAT}=0$ か $\mathrm{UNSAT}\ge\frac{1}{\mathrm{size}}$ か」を区別することは NP 困難である。ギャップ増幅は、この $\frac{1}{m}$ の差を定数の差に広げる。
+:::
+
+## 多重グラフの二次形式 {#comp:sec-cg-spectral}
+
+::: definition 正則多重グラフの λ {#comp:cg-lambda keywords="for a d-regular multigraph on N >= 2 vertices, lambda(G) = sup over nonzero x orthogonal to 1 of |x^T A x| / |x|^2; spectral gap d - lambda(G)" index="λ(G)（正則多重グラフ）|らむだじーせいそくたじゅうぐらふ, スペクトルギャップ（多重グラフ）|すぺくとるぎゃっぷたじゅうぐらふ"}
+$d$ 正則な多重グラフ $G$ の頂点が $N\ge2$ 個のとき、
+$$
+\lambda(G)\defeq\sup\Bigl\{\frac{\lvert x^{\mathsf{T}}Ax\rvert}{\lVert x\rVert^{2}}:x\in\R^{V},\ x\ne0,\ \langle x,\mathbf{1}\rangle=0\Bigr\}
+$$
+と定め、$N=1$ のときは $\lambda(G)\defeq0$ とする。$d-\lambda(G)$ を**スペクトルギャップ**という。
+:::
+
+::: intuition
+$\lambda(G)$ は、定数でない（平均 $0$ の）ベクトルに隣接行列がどれだけ強く働くかの最大値である。これが次数 $d$ より十分小さいとき、グラフはよく混ざる（エクスパンダーである）。単純グラフでは、これは固有値の絶対値で定めた $\lambda(G)$（\see{graph:edge-expansion}）と一致する。
+:::
+
+::: lemma 二次形式の基本的な等式と不等式 {#comp:cg-quadratic keywords="x^T A x = sum over edges 2 x_u x_v; sum over edges (x_u - x_v)^2 = sum deg(v) x_v^2 - x^T A x; for d-regular G, |x^T A x| <= d |x|^2 and lambda(G) <= d" index="多重グラフの二次形式|たじゅうぐらふのにじけいしき"}
+多重グラフ $G$ と $x\in\R^{V}$ について次が成り立つ。
+
+1. $x^{\mathsf{T}}Ax=\sum_{e\in E}2x_{u_{e}}x_{v_{e}}$。
+2. $\sum_{e\in E}(x_{u_{e}}-x_{v_{e}})^{2}=\sum_{v}\deg(v)x_{v}^{2}-x^{\mathsf{T}}Ax$。
+3. $G$ が $d$ 正則なら $\lvert x^{\mathsf{T}}Ax\rvert\le d\lVert x\rVert^{2}$。とくに $\lambda(G)\le d$。
+:::
+
+::: proof
+1：$A$ は、各辺 $e$ について「ループでなければ $(u_{e},v_{e})$ と $(v_{e},u_{e})$ の成分が $1$、ループなら $(u_{e},u_{e})$ の成分が $2$、他は $0$」の行列 $A^{(e)}$ の和であり、どちらの場合も $x^{\mathsf{T}}A^{(e)}x=2x_{u_{e}}x_{v_{e}}$ である。2：$\sum_{e}(x_{u_{e}}^{2}+x_{v_{e}}^{2})$ では $x_{v}^{2}$ が $v$ の辺の端の数、すなわち $\deg(v)$ 回現れるので、$(x_{u}-x_{v})^{2}=x_{u}^{2}+x_{v}^{2}-2x_{u}x_{v}$ を辺について足して 1 を使えばよい。3：$2\lvert x_{u}x_{v}\rvert\le x_{u}^{2}+x_{v}^{2}$ を辺について足すと、1 と 2 の計算から $\lvert x^{\mathsf{T}}Ax\rvert\le\sum_{v}\deg(v)x_{v}^{2}=d\lVert x\rVert^{2}$ である。
+:::
+
+::: lemma スペクトルギャップから辺の拡大 {#comp:cg-edge-expansion keywords="for a d-regular multigraph and S subset V with |S| = s: e(S, V - S) >= (d - lambda) s (N - s) / N; in particular >= (d - lambda) s / 2 when s <= N/2" index="スペクトルギャップと辺の拡大|すぺくとるぎゃっぷとへんのかくだい"}
+$G$ を頂点が $N$ 個の $d$ 正則な多重グラフ、$S\subseteq V$, $s\defeq\lvert S\rvert$ とする。このとき
+$$
+e(S,V\setminus S)\ \ge\ \bigl(d-\lambda(G)\bigr)\frac{s(N-s)}{N}
+$$
+であり、とくに $s\le N/2$ なら $e(S,V\setminus S)\ge\frac{1}{2}(d-\lambda(G))\,s$ である。
+:::
+
+::: proof
+$s=0$ か $s=N$ なら両辺とも $0$ である。そうでないとき、$x\defeq\mathbf{1}_{S}-\frac{s}{N}\mathbf{1}$ とおくと $\langle x,\mathbf{1}\rangle=s-s=0$ かつ $x\ne0$ である。各辺の $(x_{u_{e}}-x_{v_{e}})^{2}$ は、辺が $S$ と $V\setminus S$ をまたぐとき $1$、そうでないとき $0$ なので、\ref{comp:cg-quadratic.2} から
+$$
+e(S,V\setminus S)=d\lVert x\rVert^{2}-x^{\mathsf{T}}Ax\ge\bigl(d-\lambda(G)\bigr)\lVert x\rVert^{2}
+$$
+である（不等号は $\lambda(G)$ の定義から $x^{\mathsf{T}}Ax\le\lambda(G)\lVert x\rVert^{2}$ による）。$\lVert x\rVert^{2}=s(1-\frac{s}{N})^{2}+(N-s)(\frac{s}{N})^{2}=\frac{s(N-s)}{N}$ を代入すればよい。$s\le N/2$ なら $\frac{N-s}{N}\ge\frac{1}{2}$ である。
+:::
+
+::: lemma 和をとったグラフの λ {#comp:cg-union keywords="if G_1 is d_1-regular and G_2 is d_2-regular on the same vertex set, their union is (d_1 + d_2)-regular and lambda(G_1 + G_2) <= lambda(G_1) + lambda(G_2); adding l loops at each vertex adds 2l to both degree and lambda" index="多重グラフの和|たじゅうぐらふのわ"}
+同じ頂点集合の $d_{1}$ 正則な多重グラフ $G_{1}$ と $d_{2}$ 正則な多重グラフ $G_{2}$ の辺の列をつないだ多重グラフ $G_{1}+G_{2}$ は $(d_{1}+d_{2})$ 正則で、$\lambda(G_{1}+G_{2})\le\lambda(G_{1})+\lambda(G_{2})$ である。
+:::
+
+::: proof
+隣接行列は $A_{1}+A_{2}$ で、次数は足し合わされる。$x\perp\mathbf{1}$, $x\ne0$ について $\lvert x^{\mathsf{T}}(A_{1}+A_{2})x\rvert\le\lvert x^{\mathsf{T}}A_{1}x\rvert+\lvert x^{\mathsf{T}}A_{2}x\rvert\le(\lambda(G_{1})+\lambda(G_{2}))\lVert x\rVert^{2}$ である。
+:::
+
+::: fact エクスパンダーの明示的な構成 {#comp:explicit-expanders keywords="there are an even constant d_0, a constant lambda_0 < d_0 and a polynomial-time algorithm that on input N (in unary) outputs a d_0-regular multigraph on N vertices with lambda <= lambda_0" index="エクスパンダーの明示的な構成|えくすぱんだーのめいじてきなこうせい"}
+偶数の定数 $d_{0}$、定数 $\lambda_{0}<d_{0}$ と、$N\ge1$ を（一進で）入力として、頂点集合 $[N]$ の $d_{0}$ 正則な多重グラフ $H_{N}$ で $\lambda(H_{N})\le\lambda_{0}$ となるものを $N$ の多項式時間で出力するアルゴリズムがある。
+:::
+
+この事実はここでは証明しない。次数一定のエクスパンダーの明示的な構成は、S. Hoory, N. Linial and A. Wigderson, *Expander graphs and their applications*, Bull. Amer. Math. Soc. 43 (2006), 439–561（書誌を出版社の記録で 2027-01-01 に確認）で解説されており、ディヌールの証明もこの形の構成を前提とする。この系列の前提の系列では、ジグザグ積によって頂点数が $D^{4t}$ の形のエクスパンダーの族を作っている（\see{graph:zigzag-family}）が、すべての頂点数 $N$ に対する上の形を導く議論は与えていない。すべての $N$ についての形をどの文献がどの形で証明しているかは確かめていない。
+
+## 次数の正則化 {#comp:sec-cg-regularize}
+
+::: proposition 次数の正則化 {#comp:cg-regularize keywords="degree regularization: replace each vertex v by a cloud of deg(v) copies connected by an expander with equality constraints; the result is (d_0 + 1)-regular, size grows by a constant factor, satisfiability is preserved and UNSAT decreases by at most a constant factor (plurality decoding)" index="次数の正則化|じすうのせいそくか"}
+$\Sigma$ 上の制約グラフ $G$ から、多項式時間で $\Sigma$ 上の制約グラフ $G'$ を作り、次を満たすようにできる。
+
+1. $G'$ は $(d_{0}+1)$ 正則で、$\lvert E'\rvert=(1+d_{0})\lvert E\rvert$、$\mathrm{size}(G')\le(3+d_{0})\,\mathrm{size}(G)$。
+2. $\mathrm{UNSAT}(G)=0$ なら $\mathrm{UNSAT}(G')=0$。
+3. $\mathrm{UNSAT}(G')\ge c_{1}\,\mathrm{UNSAT}(G)$。ここで $\kappa\defeq\frac{d_{0}-\lambda_{0}}{4}$, $c_{1}\defeq\frac{\min(1,\kappa)}{1+d_{0}}$ で、$d_{0},\lambda_{0}$ は \ref{comp:explicit-expanders} の定数である。
+:::
+
+::: intuition
+次数がばらばらの頂点を、次数の数だけの分身の集まり（雲）に置き換え、元の辺を分身に一本ずつ配り、雲の中をエクスパンダーと「同じ値であれ」という制約で結ぶ。雲の中で値が割れていると多くの等号の制約が破れるので、ずるい割り当ては得をしない。
+:::
+
+::: proof
+**Step 1（構成）.** 【主張：$G'$ は多項式時間で作れ、1 を満たす】 次数 $0$ の頂点は UNSAT に関係しないので除く。各頂点 $v$ について、$v$ の辺の端に番号 $1,\dots,\deg(v)$ を付け（辺の列の順で、ループは二つの端を順に数える）、**雲** $K_{v}\defeq\{(v,1),\dots,(v,\deg(v))\}$ を作る。$G$ の各辺 $e$ を、その $u_{e}$ 側の端の番号 $j$ と $v_{e}$ 側の端の番号 $j'$ について、$(u_{e},j)$ から $(v_{e},j')$ への辺にし、同じ制約 $c_{e}$ を付ける（**元の辺**）。さらに各雲 $K_{v}$ に $H_{\deg(v)}$ の辺を置き、制約 $\{(a,a):a\in\Sigma\}$ を付ける（**雲の辺**）。各分身はちょうど一つの辺の端なので、次数は $d_{0}+1$ である。頂点は $\sum_{v}\deg(v)=2\lvert E\rvert$ 個、雲の辺は $\sum_{v}d_{0}\deg(v)/2=d_{0}\lvert E\rvert$ 本なので、$\lvert E'\rvert=(1+d_{0})\lvert E\rvert$ で、$\mathrm{size}(G')=(3+d_{0})\lvert E\rvert\le(3+d_{0})\,\mathrm{size}(G)$ である。\ref{comp:explicit-expanders} の $H_{N}$ は $N\le2\lvert E\rvert$ について多項式時間で作れる。
+
+**Step 2（2 の証明）.** 【主張：$G$ を満たす $\sigma$ があれば $G'$ を満たす割り当てがある】 $\sigma'(v,j)\defeq\sigma(v)$ とおくと、元の辺の制約は $\sigma$ が満たし、雲の辺の等号の制約は雲の中の値がすべて等しいので満たされる。
+
+**Step 3（最頻値による復号）.** 【主張：$G'$ の割り当て $\sigma'$ から $G$ の割り当て $\sigma$ を作ると、$\sigma$ が満たさない辺の数 $\lvert F\rvert$ について $\lvert F\rvert\le v_{0}+\sum_{v}\lvert S_{v}\rvert$】 各 $v$ について、$\sigma'$ の $K_{v}$ 上の値のうち最も多く現れるもの（同数なら $\Sigma$ に固定した順序で最小のもの）を $\sigma(v)$ とし、$S_{v}\defeq\{k\in K_{v}:\sigma'(k)\ne\sigma(v)\}$ とおく。$\sigma'$ が満たさない元の辺の数を $v_{0}$ とする。$e\in F$ の両端の分身がどちらも $S$ に属さなければ、その分身の値は $\sigma(u_{e}),\sigma(v_{e})$ で、元の辺は $\sigma'$ で満たされない。各分身はちょうど一つの辺の端なので、$S_{v}$ の分身に端をもつ $F$ の辺は $\lvert S_{v}\rvert$ 本以下である。よって $\lvert F\rvert\le v_{0}+\sum_{v}\lvert S_{v}\rvert$ である。
+
+**Step 4（雲の中の破れ）.** 【主張：$K_{v}$ の雲の辺のうち $\sigma'$ が満たさないものは $\kappa\lvert S_{v}\rvert$ 本以上】 $a\in\Sigma$ について $C_{a}\defeq\{k\in K_{v}:\sigma'(k)=a\}$ とおく。$a\ne\sigma(v)$ なら $\lvert C_{a}\rvert\le\lvert C_{\sigma(v)}\rvert$ なので、$\lvert C_{a}\rvert\le\deg(v)/2$ である。\ref{comp:cg-edge-expansion} を $H_{\deg(v)}$（$\lambda\le\lambda_{0}$）に使うと、$C_{a}$ と $K_{v}\setminus C_{a}$ をまたぐ雲の辺は $\frac{1}{2}(d_{0}-\lambda_{0})\lvert C_{a}\rvert$ 本以上あり、それらは両端の値が異なるので満たされない。$a\ne\sigma(v)$ について足すと $\frac{1}{2}(d_{0}-\lambda_{0})\lvert S_{v}\rvert$ 以上で、満たされない雲の辺は、この和の中でたかだか $2$ 回（両端の類で一回ずつ）数えられるので、$\frac{1}{4}(d_{0}-\lambda_{0})\lvert S_{v}\rvert=\kappa\lvert S_{v}\rvert$ 本以上ある。
+
+**Step 5（3 の証明）.** 【主張：$\mathrm{UNSAT}_{\sigma'}(G')\ge c_{1}\,\mathrm{UNSAT}(G)$】 Step 3, 4 から、$\sigma'$ が満たさない辺の数は
+$$
+v_{0}+\kappa\sum_{v}\lvert S_{v}\rvert\ \ge\ \min(1,\kappa)\Bigl(v_{0}+\sum_{v}\lvert S_{v}\rvert\Bigr)\ \ge\ \min(1,\kappa)\lvert F\rvert\ \ge\ \min(1,\kappa)\,\mathrm{UNSAT}(G)\lvert E\rvert
+$$
+以上である。$\lvert E'\rvert=(1+d_{0})\lvert E\rvert$ で割ればよい。$\sigma'$ は任意なので 3 が従う。
+
+::: hypcheck
+- **雲のグラフのスペクトルギャップ $d_{0}-\lambda_{0}>0$**：Step 4 で、値の割れた雲では多くの等号の制約が破れることに使った。雲を辺のないグラフにすると、ずるい割り当て（各分身が自分の辺だけに都合のよい値をとる）が $G'$ のすべての元の辺を満たしてしまう。
+- **最頻値の性質 $\lvert C_{a}\rvert\le\deg(v)/2$**：Step 4 で \ref{comp:cg-edge-expansion} の後半を使える形にするのに使った。
+- **各分身がちょうど一つの元の辺の端であること**：Step 1 で正則性に、Step 3 で $\lvert S_{v}\rvert$ による評価に使った。
+:::
+:::
+
+## エクスパンダー化 {#comp:sec-cg-expanderize}
+
+::: proposition エクスパンダー化 {#comp:cg-expanderize keywords="expanderization: add an expander with trivial constraints and one self-loop at each vertex; the result is (d + d_0 + 2)-regular with lambda <= d + lambda_0 + 2, has a loop at every vertex, and UNSAT(G'') = UNSAT(G) |E| / |E''| >= UNSAT(G) d / (d + d_0 + 2)" index="エクスパンダー化|えくすぱんだーか"}
+$G$ を $\Sigma$ 上の $d$ 正則な制約グラフ（$d\ge1$、頂点数 $N$）とする。$G$ に $H_{N}$ の辺と、各頂点に一本ずつのループを加え、加えた辺にはすべて自明な制約 $\Sigma\times\Sigma$ を付けた制約グラフを $G''$ とする。このとき次が成り立つ。
+
+1. $G''$ は $D\defeq d+d_{0}+2$ 正則で、各頂点にループをもち、$\lambda(G'')\le d+\lambda_{0}+2=D-(d_{0}-\lambda_{0})$。
+2. $\lvert E''\rvert=\frac{D}{d}\lvert E\rvert$ で、すべての割り当て $\sigma$ について $\mathrm{UNSAT}_{\sigma}(G'')=\frac{d}{D}\mathrm{UNSAT}_{\sigma}(G)$。とくに $\mathrm{UNSAT}(G'')=\frac{d}{D}\mathrm{UNSAT}(G)$。
+:::
+
+::: intuition
+制約の付いていないエクスパンダーの辺と、自分自身へのループを足すと、グラフ全体がエクスパンダーになる。足した辺はいつでも満たされるので、満たせない辺の割合は、辺が増えた分だけ薄まるだけである。
+:::
+
+::: proof
+**Step 1（1 の証明）.** 【主張：次数・ループ・$\lambda$ の評価】 各頂点に一本ずつのループだけからなる多重グラフ $L$ は $2$ 正則で、隣接行列は $2I$ なので、$x\perp\mathbf{1}$ で $x^{\mathsf{T}}(2I)x=2\lVert x\rVert^{2}$ であり $\lambda(L)=2$（$N\ge2$）である。$G''=G+H_{N}+L$ なので \ref{comp:cg-union} から $D$ 正則で、\ref{comp:cg-quadratic.3} の $\lambda(G)\le d$ と合わせて $\lambda(G'')\le d+\lambda_{0}+2$ である。$N=1$ なら定義から $\lambda(G'')=0$ で、評価は明らかに成り立つ。
+
+**Step 2（2 の証明）.** 【主張：辺の数と UNSAT】 正則性から $2\lvert E\rvert=dN$、$2\lvert E''\rvert=DN$ なので $\lvert E''\rvert=\frac{D}{d}\lvert E\rvert$ である。加えた辺の制約は自明なのでどの割り当てでも満たされ、満たされない辺は $G$ の辺で $\sigma$ が満たさないものと一致する。よって $\mathrm{UNSAT}_{\sigma}(G'')=\frac{\lvert E\rvert}{\lvert E''\rvert}\mathrm{UNSAT}_{\sigma}(G)=\frac{d}{D}\mathrm{UNSAT}_{\sigma}(G)$ であり、最小値をとれば最後の等式を得る。
+:::
+
+## 前処理のまとめ {#comp:sec-cg-summary}
+
+::: theorem ディヌールの前処理 {#comp:cg-preprocessing keywords="preprocessing lemma: there are constants d, lambda < d, beta_1 > 0, C_1 such that every constraint graph can be transformed in polynomial time into a d-regular constraint graph with a loop at every vertex and lambda <= lambda, with size <= C_1 size, preserving satisfiability and with UNSAT >= beta_1 UNSAT" index="ディヌールの前処理|でぃぬーるのぜんしょり" refname="ディヌールの前処理"}
+定数 $d_{*}\defeq2d_{0}+3$, $\lambda_{*}\defeq d_{0}+\lambda_{0}+3<d_{*}$, $C_{1}\defeq3(3+d_{0})$, $\beta_{1}\defeq c_{1}\frac{d_{0}+1}{2d_{0}+3}>0$（$c_{1}$ は \ref{comp:cg-regularize} の定数）について、次が成り立つ。どのアルファベット $\Sigma$ 上の制約グラフ $G$ からも、多項式時間で同じ $\Sigma$ 上の制約グラフ $G_{\mathrm{pre}}$ を作り、(i) $G_{\mathrm{pre}}$ は $d_{*}$ 正則で各頂点にループをもち $\lambda(G_{\mathrm{pre}})\le\lambda_{*}$、(ii) $\mathrm{size}(G_{\mathrm{pre}})\le C_{1}\,\mathrm{size}(G)$、(iii) $\mathrm{UNSAT}(G)=0\Rightarrow\mathrm{UNSAT}(G_{\mathrm{pre}})=0$、(iv) $\mathrm{UNSAT}(G_{\mathrm{pre}})\ge\beta_{1}\mathrm{UNSAT}(G)$ とできる。
+:::
+
+::: intuition
+どんな制約グラフも、満たせない割合を一定の比率でしか減らさずに、大きさを定数倍するだけで、次数がそろい、どの頂点にもループがあり、よく混ざるグラフに直せる。
+:::
+
+::: proof
+\ref{comp:cg-regularize} で $G'$（$(d_{0}+1)$ 正則）を作り、それに \ref{comp:cg-expanderize} を $d=d_{0}+1$ で施したものを $G_{\mathrm{pre}}$ とする。次数は $D=(d_{0}+1)+d_{0}+2=d_{*}$、$\lambda\le(d_{0}+1)+\lambda_{0}+2=\lambda_{*}$ で、$\lambda_{*}<d_{*}$ は $\lambda_{0}<d_{0}$ と同値である。$\frac{D}{d}=\frac{2d_{0}+3}{d_{0}+1}<3$ なので、大きさは $\mathrm{size}(G_{\mathrm{pre}})=\lvert V'\rvert+\frac{D}{d}\lvert E'\rvert\le3\,\mathrm{size}(G')\le3(3+d_{0})\,\mathrm{size}(G)$ である。(iii) は二つの命題の 2 から、(iv) は $\mathrm{UNSAT}(G'')=\frac{d_{0}+1}{2d_{0}+3}\mathrm{UNSAT}(G')\ge\frac{d_{0}+1}{2d_{0}+3}c_{1}\mathrm{UNSAT}(G)$ から従う。
+:::
+
+## 問題 {#comp:sec-cg-problems}
+
+::: problem {#comp:prob-cg-complete-graph}
+$N\ge2$ 頂点の完全グラフ $K_{N}$（単純グラフ、$(N-1)$ 正則）について $\lambda(K_{N})=1$ を示せ。また、各頂点に $\ell$ 本のループを加えたグラフの $\lambda$ を求めよ。
+:::
+
+::: solution
+隣接行列は $J-I$（$J$ は全成分が $1$ の行列）である。$x\perp\mathbf{1}$ なら $Jx=\langle x,\mathbf{1}\rangle\mathbf{1}=0$ なので $x^{\mathsf{T}}(J-I)x=-\lVert x\rVert^{2}$ であり、$\lvert x^{\mathsf{T}}Ax\rvert/\lVert x\rVert^{2}=1$ がすべての $x\ne0$, $x\perp\mathbf{1}$ で成り立つ。よって $\lambda(K_{N})=1$ である。ループを $\ell$ 本ずつ加えると隣接行列は $J-I+2\ell I$ で、同じ計算から $x^{\mathsf{T}}Ax=(2\ell-1)\lVert x\rVert^{2}$ なので、$\lambda=\lvert2\ell-1\rvert$ である（次数は $N-1+2\ell$）。
+:::
+
+::: problem {#comp:prob-cg-no-expander}
+\ref{comp:cg-regularize} の構成で、雲の中に辺を置かない（$d_{0}=0$ の場合にあたる）と、3 が成り立たない例を挙げよ。
+:::
+
+::: solution
+$\Sigma=\{1,2\}$ とし、$G$ を一つの頂点 $v$ と、$v$ のループ二本からなるグラフで、一本目の制約を $\{(1,1)\}$、二本目を $\{(2,2)\}$ とする。どの割り当ても二本のうち一本を満たさないので $\mathrm{UNSAT}(G)=\frac{1}{2}$ である。雲 $K_{v}$ は四つの分身からなり、一本目のループは分身 $1,2$ を、二本目は分身 $3,4$ を結ぶ。雲の中に辺がなければ、分身 $1,2$ に $1$、分身 $3,4$ に $2$ を割り当てると $G'$ のすべての辺が満たされ、$\mathrm{UNSAT}(G')=0$ となる。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{comp:cg-expanderize} では $G$ のスペクトルについて何も仮定していない（$\lambda(G)\le d$ という自明な評価だけを使った）。エクスパンダーの性質はすべて加えた $H_{N}$ が担う。ループを加えるのは、次のページのグラフの冪乗の解析（\see{comp:cg-powering}）で、ランダムウォークが「その場にとどまる」ことを許すためで、$\lambda$ の評価にはむしろ不利に働く（$2$ だけ増える）が、ギャップ $D-\lambda$ は変わらない。
+
+**変形と一般化.** $\lambda(G)$ は、実対称行列のスペクトル定理により、$\mathbf{1}^{\perp}$ 上の固有値の絶対値の最大値に等しい（\see{graph:normalized-lambda}）。ここでは固有値を使わずに、レイリー商の上限として定義し、必要な評価（\ref{comp:cg-edge-expansion} と \ref{comp:cg-union}）を直接示した。正則化の雲の構成は、PCP 以外でも「次数を下げる」標準的な手法である。
+
+**高い視点から：民主主義の分身.** 正則化は、影響力の大きすぎる頂点（次数の大きい頂点）を、一票ずつしかもたない分身の集まりに分割し、分身どうしを「意見をそろえよ」という制約で結ぶ操作である。雲がエクスパンダーなので、少数の分身だけが意見を変えることは高くつき、全体として「雲の多数意見」が元の頂点の意見として振る舞う。エクスパンダー化は、さらに全体を風通しのよいネットワークにし、後の冪乗で情報が速く広がるようにする。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
