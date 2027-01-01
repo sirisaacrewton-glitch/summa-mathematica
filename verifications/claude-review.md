@@ -11904,3 +11904,13 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 06-applied-mathematics/04-mathematical-economics/08-actuarial/04-pensions.html ― 2027-01-01 ― 修正 1 件：補足の「現在価値の和が収束せず」が何の和かを明記（拠出の現在価値。損失の現在価値は G=1+r で 0 なので、問題の解答と食い違って読めた）
 - 01-foundations/03-computation/03-advanced-computability/08-friedberg-muchnik.html ― 2027-01-01 ― 修正 1 件：資料欄の新井 §6.4 の定理番号に、2026-12-22 に照合できなかったことを明記
 - 01-foundations/02-model-theory/04-uncountable-categoricity/03-vaught-pairs.html ― 2027-01-01 ― 修正 1 件：資料欄の新井 系 5.6.16 に、2026-12-22 に照合できなかったことを明記
+- 01-foundations/03-computation/02-computability/13-models-summary.html ― 2027-01-01 ― 修正 1 件：補足「似た定理」の「非決定性の除去は指数時間を要する」は下界の主張で誤り（comp:ntm-time は上界 2^{O(t)} の模倣のみ。下界は未解決）。「すべての枝を試す方法では指数時間かかる（上界であり、より速い模倣の可否は未解決）」に直した
+- 02-algebra/06-homological-algebra/04-spectral-sequences/04-low-degree-sequences.html ― 2027-01-01 ― 修正 1 件：「二行の例」で「縦のコホモロジーが q=0,1 にしかなければ全複体のコホモロジーは H_hH^0_v と H_hH^1_v から決まる（拡大の問題を除く）」としていたのを、d_2 が E_2 から決まらないので決まらないこと、d_2=0 なら短完全列 0→H^n_hH^0_v→H^n(Tot)→H^{n-1}_hH^1_v→0 が得られ拡大が残ることに直した（第 1 巡で直した五項完全列の例と同じ種類の誤り）。あわせて \ref{ha:double-complex-ss} の前提に合わせ「有界な二重複体」とした
+- 05-geometry-topology/05-differential-geometry/02-surfaces/06-gauss-bonnet-global.html ― 2027-01-01 ― 修正 1 件：オイラーの多面体定理の問題で「外接球面に射影」（一般の凸多面体には外接球面がない）を「内部の点を中心とする球面へその点から射影」に直した
+- 06-applied-mathematics/04-mathematical-economics/10-ai-economy/01-ai-tasks.html ― 2027-01-01 ― 修正 1 件：完全な自動化の系の直感「A が大きくなると労働の割合 L/(AK+L) は 0 に近づく」は、系の条件 α≥AK/(AK+L) のもとでは割合が 1−α 以上で、α を固定して A→∞ とすると条件が崩れ分配率は 1−α にとどまるので誤り。条件の下での下限と、0 に近づくのは α も 1 に近づくときであることを書いた
+- 06-applied-mathematics/04-mathematical-economics/06-derivative-pricing/08-exercises.html ― 2027-01-01 ― 修正 1 件：イン・アウト・パリティの検算で、ダウン・アンド・インの公式の適用範囲に落ちていた条件 K≥H を補った（H=S_0 での整合は K≥S_0 のときの話）
+- 06-applied-mathematics/08-numerical-analysis/01-numerical-linear-algebra/06-exercises.html ― 2027-01-01 ― 修正 1 件：num:ex-ls-qr-2 の末尾「対角成分を正にするには Q の両方の列と R の両方の行の符号を変える」は誤り（R の (2,2) 成分 2/5 が負になる）。Q の第 1 列と R の第 1 行だけを変える形に直し、結果の R を添えた
+- 07-combinatorics/01-enumerative-combinatorics/01-basic-counting/04-mobius-inversion.html ― 2027-01-01 ― 修正 1 件：分割束のメビウス関数の定理に $n\ge1$ を補う（$n=0$ では右辺 $(-1)^{-1}(-1)!$ が定義されず、証明 Step 3 の「$\abs{\tau}=1$ は $\hat1$ だけ」も使えない）
+- 07-combinatorics/04-designs-matroids/01-designs/01-block-designs.html ― 2027-01-01 ― 修正 1 件：対称デザインの例「$n$ 次元射影空間の点と超平面」に $n\ge2$ を補う（$n=1$ では超平面が 1 点で $k=1<t=2$）
+- 07-combinatorics/06-discrete-geometry/01-convex-sets/03-exercises.html ― 2027-01-01 ― 修正 1 件：線分の内部が空である理由「直線を含まないので開円板を含まない」（開円板も直線を含まないので推論になっていない）を「線分は直線に含まれ、直線上の点を中心とする開円板は直線の外の点を含む」に直した
+- 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/04-heights-descent.html ― 2027-01-01 ― 修正 1 件：補足の単数基準に、高さの正規化（log H(x) から作るので通常の 2 倍）の定数倍を除くことを明記
