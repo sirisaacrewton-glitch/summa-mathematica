@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>円分 ℤ_p 拡大と正規化されたトレース | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="03-number-theory/01-algebraic-number-theory/08-p-adic-hodge/03-normalized-trace.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 円分 ℤ_p 拡大と正規化されたトレース {#nt:page-ph-normalized-trace keywords="cyclotomic character chi: G_K -> Z_p^x, cyclotomic tower K_n = K(zeta_{p^n}), K_infinity, Gamma_K = Gal(K_infinity/K), H_K, Tate's normalized trace R_n = p^{-(m-n)} Tr_{K_m/K_n}, explicit computation for Q_p(zeta_{p^n}): integral basis zeta^j, trace of zeta^j, bound v(R_n(x)) >= v(x) - c_n, gamma - 1 is invertible on the kernel of R_n with bounded inverse, base change from Q_p to a general p-adic field K, extension to the completion of K_infinity, numerical check in Python"}
+
+$p$ 進体 $K$ に $1$ の $p$ 冪乗根をすべて添加した体 $K_{\infty}$ は、ガロア群が $\mathbb{Z}_{p}^{\times}$ の開部分群になる、最も基本的な無限次拡大である。テイトは、$K_{\infty}$ の元を有限段 $K_{n}=K(\zeta_{p^{n}})$ へ射影する**正規化されたトレース** $R_{n}=p^{-(m-n)}\operatorname{Tr}_{K_{m}/K_{n}}$ が、分母 $p^{m-n}$ にもかかわらず一様に有界であることを見いだした。このページではまず $K=\mathbb{Q}_{p}$ の場合に、整数環の基底を使って $R_{n}$ を明示的に計算し、$R_{n}$ の有界性と、$R_{n}$ の核の上で $\gamma-1$（$\gamma$ はガロア群の生成元）が有界な逆をもつことを示す（\ref{nt:ph-normalized-trace-qp}）。次に、一般の $K$ の場合を $\mathbb{Q}_{p}$ の場合からの基底変換で導き（\ref{nt:ph-normalized-trace}）、$\widehat{K_{\infty}}$ の分解 $\widehat{K_{\infty}}=K_{n}\oplus\hat X_{n}$ を得る。これが次のページのテイトの定理の道具になる（\see[テイトの定理]{nt:page-ph-tate}）。
+
+> 資料：J. Tate, "p-divisible groups"（1967）の §3 で導入された議論の流れを、Brinon–Conrad の講義ノートと Fontaine–Ouyang の草稿の記述を参考に組み立て直した。一般の $K$ を $\mathbb{Q}_{p}$ に帰着させる基底変換の議論は、このページで独自に書いたもので、定数の評価は最良ではない。
+
+## 記法と定義の確認 {#nt:sec-ph-nt-notation}
+
+::: notation
+- $\bar K$, $\mathbb{C}_{p}$, $v$（$v(p)=1$）、$G_{L}$、$\hat L$ は \ref{nt:page-ph-cp} のとおり。$K$ は $p$ 進体である。$\varphi$ はオイラー関数。
+- $1$ の原始 $p^{n}$ 乗根の列 $\zeta_{p^{n}}\in\bar K$（$n\ge0$）を、$\zeta_{p}\ne1$, $\zeta_{p^{n+1}}^{p}=\zeta_{p^{n}}$ となるように一つ固定する（$X^{p}-\zeta_{p^{n}}$ の根を順に選ぶ）。$Q_{n}\defeq\mathbb{Q}_{p}(\zeta_{p^{n}})$, $Q_{\infty}\defeq\bigcup_{n}Q_{n}$, $K_{n}\defeq K(\zeta_{p^{n}})$, $K_{\infty}\defeq\bigcup_{n}K_{n}$ とおく。
+- $Q_{n}/\mathbb{Q}_{p}$ は次数 $\varphi(p^{n})$ の完全分岐ガロア拡大で、$\zeta_{p^{n}}-1$ が一意化元、ガロア群は $\sigma_{a}(\zeta_{p^{n}})=\zeta_{p^{n}}^{a}$ により $(\Z/p^{n}\Z)^{\times}$ と同型である（\ref{nt:cyclotomic-ramification-groups.1}）。$1$ の原始 $p^{m}$ 乗根 $\eta$（$1\le m\le n$）は $v(\eta-1)=1/\varphi(p^{m})$ をみたす（\ref{nt:cyclotomic-ramification-groups.2}）。
+- ノルムとトレースは \ref{fld:trace-norm}、埋め込みによる表示は \ref{fld:norm-trace-embeddings}、推移律は \ref{fld:norm-trace-tower}。
+- $n\ge0$ について $c_{n}\defeq\sum_{k\ge\max(n,1)}\frac{1}{\varphi(p^{k})}$ とおく。$n\ge1$ なら $c_{n}=\frac{1}{p^{n-1}(p-1)}\cdot\frac{1}{1-p^{-1}}=\frac{p^{2-n}}{(p-1)^{2}}$ である。
+:::
+
+## 円分指標 {#nt:sec-ph-nt-character}
+
+::: definition 円分指標 {#nt:ph-cyclotomic-character keywords="p-adic cyclotomic character chi: G_K -> Z_p^x defined by sigma(zeta_{p^n}) = zeta_{p^n}^{chi(sigma) mod p^n}; H_K = ker chi = G_{K_infinity}; Gamma_K = Gal(K_infinity/K); Gamma_{K,n} = Gal(K_infinity/K_n)" index="円分指標|えんぶんしひょう, 円分 Z_p 拡大|えんぶんぜっとぴーかくだい" refname="円分指標"}
+$\sigma\in G_{K}$ について、各 $n$ で $\sigma(\zeta_{p^{n}})=\zeta_{p^{n}}^{a_{n}}$ となる $a_{n}\in(\Z/p^{n}\Z)^{\times}$ がただ一つあり、$(a_{n})_{n}$ は両立する（$a_{n+1}\equiv a_{n}\pmod{p^{n}}$）。その極限 $\chi(\sigma)\in\mathbb{Z}_{p}^{\times}$ を $\sigma$ の**円分指標**の値という。$H_{K}\defeq G_{K_{\infty}}$, $\Gamma_{K}\defeq\operatorname{Gal}(K_{\infty}/K)$, $\Gamma_{K,n}\defeq\operatorname{Gal}(K_{\infty}/K_{n})$ とおく。
+:::
+
+::: intuition
+ガロア群の元が $1$ の $p$ 冪乗根をどの冪に移すかを、すべての段をまとめて一つの $p$ 進整数として記録したものが円分指標である。$1$ の冪根の群は $\mathbb{Z}_{p}$ の「単位の向き」をもつ円周のようなもので、ガロア群はそれを $\chi(\sigma)$ 倍に引き伸ばす。
+:::
+
+$a_{n}$ の存在と一意性：$\sigma(\zeta_{p^{n}})$ も $1$ の原始 $p^{n}$ 乗根なので $\zeta_{p^{n}}$ の冪 $\zeta_{p^{n}}^{a}$（$a$ は $p^{n}$ を法として一意で $p$ と素）である。両立性：$\zeta_{p^{n}}^{a_{n}}=\sigma(\zeta_{p^{n+1}}^{p})=\zeta_{p^{n+1}}^{pa_{n+1}}=\zeta_{p^{n}}^{a_{n+1}}$ から $a_{n+1}\equiv a_{n}\pmod{p^{n}}$ である。$\chi$ は準同型で（$\sigma\tau(\zeta)=\sigma(\zeta^{b})=\zeta^{ab}$）、$\chi(\sigma)\equiv1\pmod{p^{n}}$ は $\sigma$ が $\zeta_{p^{n}}$ を、したがって $K_{n}$ を固定することと同値である。よって $\ker\chi=H_{K}$ で、$\chi$ の逆像 $\chi^{-1}(1+p^{n}\mathbb{Z}_{p})=G_{K_{n}}$ は開部分群（\ref{fld:galois-profinite.1}）なので、$\chi$ は連続である。$K_{\infty}/K$ は有限次ガロア拡大 $K_{n}/K$ の合併なのでガロア拡大で、$\chi$ は単射準同型 $\Gamma_{K}\to\mathbb{Z}_{p}^{\times}$ を誘導する（以下これも $\chi$ と書く）。
+
+::: lemma $p$ 乗と付値 {#nt:ph-power-valuation keywords="if u in Z_p with v_p(u - 1) = n >= 1 (n >= 2 for p = 2) then v_p(u^p - 1) = n + 1; hence v_p(u^{p^j} - 1) = n + j" index="p 乗と付値|ぴーじょうとふち"}
+$u\in\mathbb{Z}_{p}$ が $v_{p}(u-1)=n$ をみたし、$n\ge1$（$p=2$ なら $n\ge2$）とする。このとき $v_{p}(u^{p}-1)=n+1$ であり、帰納的に $v_{p}(u^{p^{j}}-1)=n+j$（$j\ge0$）である。
+:::
+
+::: proof
+$u=1+p^{n}s$（$s\in\mathbb{Z}_{p}^{\times}$）と書くと、二項展開から次が成り立つ：
+$$
+u^{p}-1=p^{n+1}s+\sum_{i=2}^{p}\tbinom{p}{i}p^{ni}s^{i}.
+$$
+$2\le i\le p-1$ の項は $p\mid\binom pi$ から付値 $1+ni\ge1+2n>n+1$ をもつ。$i=p$ の項は付値 $np$ で、$p\ge3$ なら $np\ge3n\ge n+2$、$p=2$ なら $2n\ge n+2$（$n\ge2$）である。よって和の付値は最初の項の付値 $n+1$ に等しい（\ref{nt:non-archimedean-criterion.2}）。$u^{p}$ は再び仮定をみたすので、帰納法で後半を得る。
+:::
+
+::: proposition 円分 $\mathbb{Z}_{p}$ 拡大の基本性質 {#nt:ph-cyclotomic-tower-qp keywords="chi: Gal(Q_infinity/Q_p) -> Z_p^x is an isomorphism of topological groups; Gal(Q_infinity/Q_n) corresponds to 1 + p^n Z_p; for n >= 1, Q_{n+1}/Q_n has degree p, O_{Q_{n+1}} is free over O_{Q_n} with basis zeta^j (j < p), Tr(zeta^j) = 0 for 0 < j < p; gamma with v_p(chi(gamma) - 1) = n topologically generates Gal(Q_infinity/Q_n) for n >= 2" index="円分 Z_p 拡大の基本性質|えんぶんぜっとぴーかくだいのきほんせいしつ"}
+1. $\chi\colon\operatorname{Gal}(Q_{\infty}/\mathbb{Q}_{p})\to\mathbb{Z}_{p}^{\times}$ は全単射で、$\operatorname{Gal}(Q_{\infty}/Q_{n})$ を $1+p^{n}\mathbb{Z}_{p}$ に移す。
+2. $n\ge1$ なら $[Q_{n+1}:Q_{n}]=p$ で、$\zeta\defeq\zeta_{p^{n+1}}$ について $1,\zeta,\dots,\zeta^{p-1}$ は $\mathcal{O}_{Q_{n+1}}$ の $\mathcal{O}_{Q_{n}}$ 上の基底である。$1\le j\le p-1$ なら $\operatorname{Tr}_{Q_{n+1}/Q_{n}}(\zeta^{j})=0$ である。
+3. $n\ge1$, $x=\sum_{j<p}a_{j}\zeta^{j}\in Q_{n+1}$（$a_{j}\in Q_{n}$）なら、すべての $j$ で $v(a_{j})>v(x)-\frac1{\varphi(p^{n})}$ であり、$v(x)\ge\min_{j}v(a_{j})$ である。
+4. $n\ge2$ とし、$\gamma\in\operatorname{Gal}(Q_{\infty}/Q_{n})$ が $v_{p}(\chi(\gamma)-1)=n$ をみたすとする。このとき $\gamma$ の生成する部分群は $\operatorname{Gal}(Q_{\infty}/Q_{n})$ で稠密で、$k\ge n$ について $g\defeq\gamma^{p^{k-n}}$ は $\operatorname{Gal}(Q_{\infty}/Q_{k})$ に属し、ある $s\in\Z$（$p\nmid s$）について $g(\zeta_{p^{k+1}}^{j})=\zeta_{p}^{sj}\zeta_{p^{k+1}}^{j}$ をみたす。
+:::
+
+::: proof
+**Step 1（1）.** $\operatorname{Gal}(Q_{m}/\mathbb{Q}_{p})\to(\Z/p^{m}\Z)^{\times}$ は同型（記法の項）で、これらは $m$ について両立する。$\sigma\in\operatorname{Gal}(Q_{\infty}/\mathbb{Q}_{p})$ は制限の族で決まるので $\chi$ は単射である。$u\in\mathbb{Z}_{p}^{\times}$ に対し、各 $m$ で $\sigma_{u\bmod p^{m}}\in\operatorname{Gal}(Q_{m}/\mathbb{Q}_{p})$ は両立する族をなし、\ref{fld:galois-profinite.2} から $\chi(\sigma)=u$ となる $\sigma$ がある。後半は定義の後の注意による。
+
+**Step 2（2）.** 1 から $[Q_{n+1}:Q_{n}]=\varphi(p^{n+1})/\varphi(p^{n})=p$ である。$Q_{n+1}/\mathbb{Q}_{p}$ は完全分岐なので $Q_{n+1}/Q_{n}$ も完全分岐で、一意化元 $\Pi\defeq\zeta-1$ について \ref{nt:totally-ramified-eisenstein.1} から $\mathcal{O}_{Q_{n+1}}=\mathcal{O}_{Q_{n}}[\Pi]$ は基底 $1,\Pi,\dots,\Pi^{p-1}$ をもつ。$\zeta^{j}=(1+\Pi)^{j}=\Pi^{j}+(\text{低次の項の整数係数の和})$ なので、$\zeta^{j}$（$j<p$）への基底の取り替えは対角成分 $1$ の整数係数の三角行列で与えられ、$\zeta^{j}$ も基底である。$\zeta^{p}=\zeta_{p^{n}}\in Q_{n}$ なので $\zeta$ の $Q_{n}$ 上の最小多項式は $X^{p}-\zeta_{p^{n}}$ で、その根は $\zeta\zeta_{p}^{i}$（$0\le i<p$）である。$Q_{n+1}/Q_{n}$ はガロア拡大なので、\ref{fld:norm-trace-embeddings} から $1\le j\le p-1$ について $\operatorname{Tr}(\zeta^{j})=\zeta^{j}\sum_{i<p}(\zeta_{p}^{j})^{i}=0$ である（$\zeta_{p}^{j}\ne1$ は $X^{p}-1=(X-1)(1+X+\dots+X^{p-1})$ の根）。
+
+**Step 3（3）.** $Q_{n}$ の値群は $\frac1{\varphi(p^{n})}\Z$ である（一意化元 $\zeta_{p^{n}}-1$）。$x\ne0$ とし、$c\in Q_{n}^{\times}$ を $v(c)\le v(x)<v(c)+\frac1{\varphi(p^{n})}$ となるようにとる。$x/c\in\mathcal{O}_{Q_{n+1}}$ を 2 の基底で展開すると係数は $a_{j}/c$ なので $a_{j}/c\in\mathcal{O}_{Q_{n}}$、すなわち $v(a_{j})\ge v(c)>v(x)-\frac1{\varphi(p^{n})}$ である。後半は $v(\zeta)=0$ と超距離不等式による。
+
+**Step 4（4）.** $\chi(\gamma)=u$ とおく。\ref{nt:ph-power-valuation}（$n\ge2$）から $v_{p}(u^{p^{j}}-1)=n+j$ である。したがって $m>n$ について、$\operatorname{Gal}(Q_{m}/Q_{n})\cong(1+p^{n}\Z)/(1+p^{m}\Z)$（位数 $p^{m-n}$）の中で $u$ の位数はちょうど $p^{m-n}$ であり、$\gamma$ の像は $\operatorname{Gal}(Q_{m}/Q_{n})$ を生成する。$Q_{\infty}/Q_{n}$ の有限次部分拡大はある $Q_{m}$ に含まれるので、クルル位相の定義から $\gamma$ の生成する部分群は稠密である。$g=\gamma^{p^{k-n}}$ について $\chi(g)=u^{p^{k-n}}=1+p^{k}s'$（$s'\in\mathbb{Z}_{p}^{\times}$）なので $g\in\operatorname{Gal}(Q_{\infty}/Q_{k})$ であり、$s\in\Z$ を $s\equiv s'\pmod p$ ととると、$\zeta_{p^{k+1}}^{p^{k}}=\zeta_{p}$ から $g(\zeta_{p^{k+1}})=\zeta_{p^{k+1}}^{1+p^{k}s'}=\zeta_{p}^{s}\zeta_{p^{k+1}}$ となる。$j$ 乗すれば主張を得る。
+:::
+
+## $\mathbb{Q}_{p}$ の正規化されたトレース {#nt:sec-ph-nt-qp}
+
+$n\ge1$, $m\ge n$, $x\in Q_{m}$ について $R_{n}(x)\defeq p^{-(m-n)}\operatorname{Tr}_{Q_{m}/Q_{n}}(x)$ とおく。$x\in Q_{m}\subseteq Q_{m+1}$ なら、推移律と $\operatorname{Tr}_{Q_{m+1}/Q_{m}}(x)=px$ から
+$$
+p^{-(m+1-n)}\operatorname{Tr}_{Q_{m+1}/Q_{n}}(x)=p^{-(m+1-n)}\operatorname{Tr}_{Q_{m}/Q_{n}}(px)=R_{n}(x)
+$$
+となるので、$R_{n}$ は $Q_{\infty}$ 全体の上の写像として定まる。これを**正規化されたトレース**という。$X_{n}\defeq\{x\in Q_{\infty}:R_{n}(x)=0\}$ とおく。
+
+::: theorem 正規化されたトレース（$\mathbb{Q}_{p}$ の場合） {#nt:ph-normalized-trace-qp keywords="Tate's normalized trace on Q_p(zeta_{p^infinity}): R_n is Q_n-linear, idempotent, Galois equivariant, v(R_n(x)) >= v(x) - c_n; on X_n = ker R_n, gamma - 1 is bijective with v((gamma - 1)^{-1} x) >= v(x) - b_n" index="正規化されたトレース|せいきかされたとれーす, テイトの正規化されたトレース|ていとのせいきかされたとれーす" refname="正規化されたトレース（ℚ_p）"}
+$n\ge1$ とする。
+1. $R_{n}\colon Q_{\infty}\to Q_{n}$ は $Q_{n}$ 線形で、$Q_{n}$ の上で恒等写像、$n\le n'$ なら $R_{n}\circ R_{n'}=R_{n}$ であり、$\operatorname{Gal}(Q_{\infty}/\mathbb{Q}_{p})$ の作用と可換である。$Q_{\infty}=Q_{n}\oplus X_{n}$ である。
+2. $x\in Q_{\infty}$ について $v(R_{n}(x))\ge v(x)-c_{n}$ である。
+3. $n\ge2$ とし、$\gamma\in\operatorname{Gal}(Q_{\infty}/Q_{n})$ が $v_{p}(\chi(\gamma)-1)=n$ をみたすとする。$\gamma-1$ は $X_{n}$ の $Q_{n}$ 線形な全単射で、$b_{n}\defeq c_{n}+\frac1{\varphi(p^{n})}+\frac1{p-1}$ とおくと、$x\in X_{n}$ について $v\bigl((\gamma-1)^{-1}x\bigr)\ge v(x)-b_{n}$ である。
+:::
+
+::: intuition
+$Q_{m}$ から $Q_{n}$ へのトレースを次数 $p^{m-n}$ で割ったものは、ガロア群の軌道の「平均」である。$\mathbb{Q}_{p}$ の世界では $p$ で割ると大きくなるので、平均が元の大きさを保つのは当たり前ではないが、段ごとの計算では平均は基底 $\zeta^{j}$ の定数項を取り出すだけで、失うのは各段で $1/\varphi(p^{k})$ だけ、合計しても有界である。平均が $0$ の部分では、ガロア群の生成元は $1$ の $p$ 乗根倍という「回転」として働くので、$\gamma-1$ は割り算ができる。
+:::
+
+::: proof
+**Step 1（1 段の計算）.** 【主張：$k\ge1$, $y=\sum_{j<p}a_{j}\zeta_{p^{k+1}}^{j}\in Q_{k+1}$ なら $R_{k}(y)=a_{0}$】\ref{nt:ph-cyclotomic-tower-qp.2} から $\operatorname{Tr}_{Q_{k+1}/Q_{k}}(y)=\sum_{j}a_{j}\operatorname{Tr}(\zeta_{p^{k+1}}^{j})=pa_{0}$ である。
+
+**Step 2（1）.** $Q_{n}$ 線形性はトレースの線形性から、$x\in Q_{n}$ なら $\operatorname{Tr}_{Q_{m}/Q_{n}}(x)=p^{m-n}x$ から恒等写像である。$n\le n'\le m$ なら推移律から $\operatorname{Tr}_{Q_{m}/Q_{n}}=\operatorname{Tr}_{Q_{n'}/Q_{n}}\circ\operatorname{Tr}_{Q_{m}/Q_{n'}}$ で、分母も $p^{m-n}=p^{n'-n}p^{m-n'}$ と分かれるので $R_{n}=R_{n}\circ R_{n'}$ である。$\sigma\in\operatorname{Gal}(Q_{\infty}/\mathbb{Q}_{p})$ について、$\operatorname{Gal}(Q_{m}/\mathbb{Q}_{p})$ は可換（\ref{nt:ph-cyclotomic-tower-qp.1}）なので $\sigma\operatorname{Tr}_{Q_{m}/Q_{n}}(x)=\sum_{\tau}\sigma\tau x=\sum_{\tau}\tau\sigma x=\operatorname{Tr}_{Q_{m}/Q_{n}}(\sigma x)$ である（$\tau$ は $\operatorname{Gal}(Q_{m}/Q_{n})$ を動く）。$x=R_{n}(x)+(x-R_{n}(x))$ と $R_{n}(x-R_{n}(x))=0$ から $Q_{\infty}=Q_{n}\oplus X_{n}$ である。
+
+**Step 3（2）.** 【主張：$x\in Q_{m}$ なら $v(R_{n}(x))\ge v(x)-\sum_{k=n}^{m-1}\frac1{\varphi(p^{k})}$】$m=n$ なら明らか。1 から $R_{n}=R_{n}\circ R_{m-1}$ で、$R_{m-1}(x)$ は Step 1 から $x$ の基底展開の定数項なので、\ref{nt:ph-cyclotomic-tower-qp.3} から $v(R_{m-1}(x))\ge v(x)-\frac1{\varphi(p^{m-1})}$ である。$m$ についての帰納法で主張を得る。和は $c_{n}$ 以下である。
+
+**Step 4（1 段での逆）.** 【主張：$k\ge n$, $\Delta_{k}\defeq Q_{k+1}\cap X_{k}$ とすると、$\gamma-1$ は $\Delta_{k}$ の全単射で、$v((\gamma-1)^{-1}y)\ge v(y)-\frac1{\varphi(p^{k})}-\frac1{p-1}$】Step 1 から $\Delta_{k}=\bigoplus_{1\le j<p}Q_{k}\zeta_{p^{k+1}}^{j}$ である。$g=\gamma^{p^{k-n}}$ は \ref{nt:ph-cyclotomic-tower-qp.4} から $Q_{k}$ を固定し、$y=\sum_{j\ge1}a_{j}\zeta_{p^{k+1}}^{j}$ を $\sum_{j\ge1}\zeta_{p}^{sj}a_{j}\zeta_{p^{k+1}}^{j}$ に移す。$p\nmid sj$ なので $\zeta_{p}^{sj}$ は $1$ の原始 $p$ 乗根で、$v(\zeta_{p}^{sj}-1)=\frac1{p-1}$ である。よって $g-1$ は $\Delta_{k}$ の全単射で、逆は $y\mapsto\sum_{j\ge1}(\zeta_{p}^{sj}-1)^{-1}a_{j}\zeta_{p^{k+1}}^{j}$ であり、\ref{nt:ph-cyclotomic-tower-qp.3} から $v((g-1)^{-1}y)\ge\min_{j}v(a_{j})-\frac1{p-1}\ge v(y)-\frac1{\varphi(p^{k})}-\frac1{p-1}$ となる。$S\defeq\sum_{i=0}^{p^{k-n}-1}\gamma^{i}$ とおくと $(\gamma-1)S=S(\gamma-1)=g-1$ である。$\Delta_{k}$ は ガロア作用で保たれる（$R_{k}$ は作用と可換）ので、$\gamma-1$ は $\Delta_{k}$ を $\Delta_{k}$ に移す $Q_{n}$ 線形写像で、$(\gamma-1)\circ S(g-1)^{-1}=\mathrm{id}$ から全射、$\Delta_{k}$ は $Q_{n}$ 上有限次元なので全単射であり、$(\gamma-1)^{-1}=S(g-1)^{-1}$ となる。$\gamma^{i}$ は等長なので $v(Sz)\ge v(z)$ であり、評価を得る。
+
+**Step 5（3）.** 【主張：$x\in X_{n}\cap Q_{m}$ は $\Delta_{n},\dots,\Delta_{m-1}$ の元の和に一意に分かれ、各成分の付値は $v(x)-c_{n}$ 以上】$x_{k}\defeq R_{k+1}(x)-R_{k}(x)$（$n\le k<m$, $R_{m}(x)=x$）とおくと、$x_{k}\in Q_{k+1}$ で、1 から $R_{k}(x_{k})=R_{k}(x)-R_{k}(x)=0$ なので $x_{k}\in\Delta_{k}$ である。$R_{n}(x)=0$ なので $x=\sum_{k}x_{k}$（望遠鏡和）で、2 から $v(x_{k})\ge v(x)-c_{n}$ である（$c_{k}\le c_{n}$）。一意性：$\sum_{k}y_{k}=0$（$y_{k}\in\Delta_{k}$）なら、$R_{m-1}$ を施すと $y_{m-1}$ 以外は $Q_{m-1}$ に入るので不変で $y_{m-1}$ は消え、$\sum_{k<m-1}y_{k}=0$ となる。帰納法ですべて $0$ である。$\gamma-1$ は各 $\Delta_{k}$ を保つので、Step 4 から $y\defeq\sum_{k}(\gamma-1)^{-1}x_{k}\in X_{n}$ が $(\gamma-1)y=x$ をみたし、次が成り立つ：
+$$
+v(y)\ge\min_{k}\Bigl(v(x_{k})-\frac1{\varphi(p^{k})}-\frac1{p-1}\Bigr)\ge v(x)-b_{n}.
+$$
+単射性：$(\gamma-1)y=0$（$y\in X_{n}$）なら、$y$ を成分に分けると、成分ごとに $(\gamma-1)y_{k}=0$（分解の一意性）で、Step 4 から $y_{k}=0$ である。
+
+::: hypcheck
+- **前提「$n\ge2$」**（3）：\ref{nt:ph-power-valuation} を $p=2$ でも使うために置いた。$p$ が奇素数なら $n\ge1$ で同じ証明が通る。
+- **前提「$v_{p}(\chi(\gamma)-1)=n$」**（3）：Step 4 で $g$ の作用が $1$ の原始 $p$ 乗根倍になることに使った。$v_{p}(\chi(\gamma)-1)>n$ なら $\gamma$ は $\Delta_{n}$ の上で恒等写像になり、$\gamma-1$ は単射でない。
+- **整数環の基底**：Step 3 と Step 4 の評価はすべて \ref{nt:ph-cyclotomic-tower-qp.3}、すなわち $\zeta^{j}$ が整数環の基底であることから来る。基底が整数環を張らなければ、係数の評価ができない。
+:::
+:::
+
+::: example
+**Python による数値確認.** 元を $\Z[X]/(\Phi_{p^{m}})$（$X=\zeta_{p^{m}}$）の多項式として表し、$\Pi\defeq\zeta_{p^{m}}-1$ の冪の基底 $1,\Pi,\dots,\Pi^{\varphi(p^{m})-1}$ が直交基底である（付値 $k/\varphi(p^{m})$ が $1$ を法として相異なるので、$v(\sum c_{k}\Pi^{k})=\min_{k}(v_{p}(c_{k})+k/\varphi(p^{m}))$）ことを使って付値を計算した（2027-01-01 実行）。$R_{n}$ の「損失」$\min_{k}\bigl(v(R_{n}(\Pi^{k}))-v(\Pi^{k})\bigr)$ は、直交基底の上で最小値をとるので、$Q_{m}$ の上での正確な値になる。
+
+| $p$ | $m$ | $n$ | 損失の実際の値 | Step 3 の評価 $-\sum_{k=n}^{m-1}1/\varphi(p^{k})$ |
+|---|---|---|---|---|
+| 2 | 4 | 2 | $-3/8$ | $-3/4$ |
+| 2 | 6 | 2 | $-15/32$ | $-15/16$ |
+| 3 | 3 | 1 | $-4/9$ | $-2/3$ |
+| 3 | 5 | 1 | $-40/81$ | $-20/27$ |
+| 5 | 3 | 1 | $-6/25$ | $-3/10$ |
+| 7 | 3 | 2 | $-1/49$ | $-1/42$ |
+
+どの場合も評価が成り立ち、実際の損失は $-\frac{p^{m-n}-1}{p^{m-1}(p-1)}$ に一致した（計算した範囲での観察）。これは $m\to\infty$ で $-\frac{1}{p^{n-1}(p-1)}=-\frac{1}{\varphi(p^{n})}$ に近づき、Step 3 の評価 $-c_{n}=-\frac{p}{p-1}\cdot\frac1{\varphi(p^{n})}$ より $\frac{p}{p-1}$ 倍だけよい。同じ計算で、差積の付値 $v(\Phi_{p^{m}}'(\zeta_{p^{m}}))=m-\frac1{p-1}$ も確かめた。
+:::
+
+## 一般の $p$ 進体への基底変換 {#nt:sec-ph-nt-general}
+
+::: theorem 正規化されたトレース {#nt:ph-normalized-trace keywords="Tate's normalized trace for a p-adic field K: there is n_0 such that for n >= n_0, R_n = p^{-(m-n)} Tr_{K_m/K_n} is bounded uniformly, Galois equivariant, extends to the completion of K_infinity, giving K_infinity-hat = K_n + X_n-hat; gamma_n - 1 is invertible on X_n-hat with bounded inverse; Gamma_{K,n} is isomorphic to 1 + p^n Z_p and topologically generated by gamma_n" index="正規化されたトレース（一般の p 進体）|せいきかされたとれーす" refname="テイトの正規化されたトレース" refscope="field"}
+$n_{0}\ge2$ と定数 $C\ge1$ で、$n\ge n_{0}$ について次をみたすものがある。
+1. $\chi$ は $\Gamma_{K,n}$ を $1+p^{n}\mathbb{Z}_{p}$ の上へ同型に移す。$\chi(\gamma_{n})=1+p^{n}$ となる $\gamma_{n}\in\Gamma_{K,n}$ の生成する部分群は $\Gamma_{K,n}$ で稠密で、$[K_{m}:K_{n}]=p^{m-n}$（$m\ge n$）である。
+2. $R_{n}(x)\defeq p^{-(m-n)}\operatorname{Tr}_{K_{m}/K_{n}}(x)$（$x\in K_{m}$, $m\ge n$）は $K_{\infty}\to K_{n}$ の $K_{n}$ 線形写像を定め、$K_{n}$ の上で恒等写像で、$\Gamma_{K}$ の作用と可換であり、$\abs{R_{n}(x)}\le C\abs x$ をみたす。
+3. $R_{n}$ は $\widehat{K_{\infty}}\to K_{n}$ の連続な $K_{n}$ 線形写像に一意に延び（これも $R_{n}$ と書く）、2 の性質を保つ。$\hat X_{n}\defeq\{x\in\widehat{K_{\infty}}:R_{n}(x)=0\}$ とおくと、$\widehat{K_{\infty}}=K_{n}\oplus\hat X_{n}$ であり、$x\in\widehat{K_{\infty}}$ について $R_{n}(x)\to x$（$n\to\infty$）である。
+4. $\gamma_{n}-1$ は $\hat X_{n}$ の全単射で、$x\in\hat X_{n}$ について $\abs{(\gamma_{n}-1)^{-1}x}\le C\abs x$ である。
+:::
+
+::: intuition
+$K$ に $1$ の $p$ 冪乗根を添加していくと、十分先の段からは「$K$ の部分」と「円分体の部分」が独立になり、$K_{m}$ は $K_{n_{0}}$ の基底を係数 $Q_{m}$ で並べたものになる。するとトレースもガロア作用も基底の係数ごとに働くので、$\mathbb{Q}_{p}$ の場合の評価がそのまま使え、失うのは基底の取り替えによる一定の定数だけである。
+:::
+
+::: proof
+**Step 1（次数の安定）.** 【主張：$d_{n}\defeq[K_{n}:Q_{n}]$ は $n$ について減少で、ある $n_{0}\ge2$ から先は一定値 $d$】$K_{n+1}=K_{n}(\zeta_{p^{n+1}})$ は $Q_{n+1}$ 上 $K_{n}$ の $Q_{n}$ 上の基底で張られる。実際、その $Q_{n+1}$ 上の張る空間 $V$ は積で閉じた（基底の積は $K_{n}$ の元なので再び $Q_{n}$ 係数の一次結合）有限次元の整域なので体であり（元 $a\ne0$ を掛ける写像は単射な線形写像なので、有限次元性から全射で、$a$ は逆元をもつ）、$K_{n}$ と $\zeta_{p^{n+1}}$ を含むので $V=K_{n+1}$ である。よって $d_{n+1}\le d_{n}$ で、正の整数の減少列はある番号から一定である。その番号を $2$ 以上にとって $n_{0}$ とする。
+
+**Step 2（座標）.** 【主張：$K_{n_{0}}$ の $Q_{n_{0}}$ 上の基底 $e_{1},\dots,e_{d}$ は、$m\ge n_{0}$ で $K_{m}$ の $Q_{m}$ 上の基底であり、$x=\sum_{i}y_{i}(x)e_{i}$（$y_{i}(x)\in Q_{m}$）について $C_{1}^{-1}\max_{i}\abs{y_{i}(x)}\le\abs x\le C_{2}\max_{i}\abs{y_{i}(x)}$ となる、$m$ によらない定数 $C_{1},C_{2}$ がある】Step 1 と同じ議論で $e_{i}$ は $K_{m}$ を $Q_{m}$ 上張り、個数が $d=[K_{m}:Q_{m}]$ なので基底である。$C_{2}\defeq\max\abs{e_{i}}$ とすれば右の不等式は超距離不等式による。左：$K_{n_{0}}/Q_{n_{0}}$ は分離的なのでトレース形式 $(a,b)\mapsto\operatorname{Tr}_{K_{n_{0}}/Q_{n_{0}}}(ab)$ は非退化で（\ref{fld:trace-separable}：$a\ne0$ なら $b\mapsto\operatorname{Tr}(ab)$ は全射なトレースと同じく $0$ でない）、双対基底 $e_{i}^{*}$（$\operatorname{Tr}(e_{i}^{*}e_{j})=\delta_{ij}$）がある。$z\in K_{n_{0}}$ の乗法の表現行列は基底 $e_{i}$ について $Q_{n_{0}}$ 上でも $Q_{m}$ 上でも同じなので、$\operatorname{Tr}_{K_{m}/Q_{m}}(z)=\operatorname{Tr}_{K_{n_{0}}/Q_{n_{0}}}(z)$ である。よって $y_{i}(x)=\operatorname{Tr}_{K_{m}/Q_{m}}(e_{i}^{*}x)$ である。\ref{fld:norm-trace-embeddings} からトレースは $K_{m}$ の $Q_{m}$ 上の埋め込み $\tau\colon K_{m}\to\bar K$ についての和で、各 $\tau$ は $G_{Q_{m}}$ の元に延びる（\ref{fld:embedding-algebraic-closure}）ので等長である。したがって $\abs{y_{i}(x)}\le\max_{\tau}\abs{\tau(e_{i}^{*}x)}=\abs{e_{i}^{*}}\abs x$ となり、$C_{1}\defeq\max\abs{e_{i}^{*}}$ とおけばよい（$C_{1},C_{2}$ が $1$ 未満なら $1$ に置き換える）。
+
+**Step 3（ガロア群）.** 【主張：1 と、$\sigma\in\operatorname{Gal}(K_{\infty}/K_{n})$ は座標ごとに $\sigma(\sum y_{i}e_{i})=\sum\sigma(y_{i})e_{i}$ と作用し、制限 $\operatorname{Gal}(K_{\infty}/K_{n})\to\operatorname{Gal}(Q_{\infty}/Q_{n})$ は $\chi$ と両立する同型】$m\ge n\ge n_{0}$ とする。$K_{m}/K_{n}$ は $X^{p^{m}}-1$ の分解体なのでガロア拡大で、制限 $\operatorname{Gal}(K_{m}/K_{n})\to\operatorname{Gal}(Q_{m}/Q_{n})$ は、$K_{m}=K_{n}Q_{m}$ から単射である。塔の公式から $[K_{m}:K_{n}]=[K_{m}:Q_{m}][Q_{m}:Q_{n}]/[K_{n}:Q_{n}]=[Q_{m}:Q_{n}]=p^{m-n}$ なので同型である。$m$ について極限をとると（\ref{fld:galois-profinite.2}）制限 $\Gamma_{K,n}\to\operatorname{Gal}(Q_{\infty}/Q_{n})$ は同型で、$\chi$ は $\zeta_{p^{m}}$ への作用だけで決まるので両立する。\ref{nt:ph-cyclotomic-tower-qp.1} から $\chi(\Gamma_{K,n})=1+p^{n}\mathbb{Z}_{p}$ である。$\gamma_{n}$ の生成する部分群の稠密性は \ref{nt:ph-cyclotomic-tower-qp.4}（$v_{p}(p^{n})=n$）を同型で移せばよい。$e_{i}\in K_{n_{0}}\subseteq K_{n}$ は固定されるので、作用は座標ごとである。
+
+**Step 4（2）.** 【主張：$R_{n}(\sum y_{i}e_{i})=\sum R_{n}^{\mathbb{Q}}(y_{i})e_{i}$（$R_{n}^{\mathbb{Q}}$ は $\mathbb{Q}_{p}$ の場合の正規化されたトレース）】Step 3 から $\operatorname{Tr}_{K_{m}/K_{n}}(\sum y_{i}e_{i})=\sum_{\sigma}\sum_{i}\sigma(y_{i})e_{i}=\sum_{i}\operatorname{Tr}_{Q_{m}/Q_{n}}(y_{i})e_{i}$ であり、$p^{m-n}$ で割って主張を得る。$R_{n}$ の $m$ によらない定義・$K_{n}$ 線形性・$K_{n}$ の上で恒等写像であること・$\Gamma_{K}$ と可換であることは、\ref{nt:ph-normalized-trace-qp} の Step 2 と同じ議論（$\Gamma_{K}\subseteq\mathbb{Z}_{p}^{\times}$ は可換）で示される。評価は Step 2 と \ref{nt:ph-normalized-trace-qp.2} から次のようになる：
+$$
+\abs{R_{n}(x)}\le C_{2}\max_{i}\abs{R_{n}^{\mathbb{Q}}(y_{i})}\le C_{2}p^{c_{n}}\max_{i}\abs{y_{i}}\le C_{1}C_{2}p^{c_{n_{0}}}\abs x.
+$$
+
+**Step 5（$K_{\infty}$ の上での 4）.** 【主張：$X_{n}\defeq\ker(R_{n}|_{K_{\infty}})$ の上で $\gamma_{n}-1$ は全単射で、$\abs{(\gamma_{n}-1)^{-1}x}\le C_{1}C_{2}p^{b_{n_{0}}}\abs x$】Step 4 から $x\in X_{n}$ であることと、すべての座標が $\mathbb{Q}_{p}$ の場合の $X_{n}$ に入ることは同値である。$\gamma_{n}$ は座標ごとに作用し、その $Q_{\infty}$ への制限は $v_{p}(\chi(\gamma_{n})-1)=n$ をみたすので、\ref{nt:ph-normalized-trace-qp.3} を座標ごとに使えばよい。評価は Step 2 と $b_{n}\le b_{n_{0}}$ から従う。
+
+**Step 6（完備化：3 と 4）.** $C\defeq C_{1}C_{2}p^{b_{n_{0}}}$ とおく（$c_{n_{0}}\le b_{n_{0}}$）。$R_{n}$ と $(\gamma_{n}-1)^{-1}$ は、ノルムが $C$ 以下の線形写像なので一様連続で、完備な $\widehat{K_{\infty}}$（と、その閉部分空間）へ一意に連続に延びる。等式 $R_{n}\circ R_{n}=R_{n}$, $R_{n}\sigma=\sigma R_{n}$（$\sigma\in\Gamma_{K}$、作用は連続）、$(\gamma_{n}-1)\circ(\gamma_{n}-1)^{-1}=\mathrm{id}$, $(\gamma_{n}-1)^{-1}\circ(\gamma_{n}-1)=\mathrm{id}$ は稠密な部分で成り立ち、両辺が連続なので延長でも成り立つ。【主張：$\hat X_{n}$ は $X_{n}$ の閉包で、$(\gamma_{n}-1)^{-1}$ の延長は $\hat X_{n}$ の上で定義される】$x\in\hat X_{n}$, $x=\lim x_{k}$（$x_{k}\in K_{\infty}$）なら $x_{k}-R_{n}(x_{k})\in X_{n}$ は $x-R_{n}(x)=x$ に収束する。逆に $X_{n}$ の閉包の元は、$R_{n}$ の連続性から $\hat X_{n}$ に入る。$\widehat{K_{\infty}}=K_{n}\oplus\hat X_{n}$ は $x=R_{n}(x)+(x-R_{n}(x))$ による。最後に、$x\in\widehat{K_{\infty}}$ と $\varepsilon>0$ について $\abs{x-y}<\varepsilon$ となる $y\in K_{m}$ をとると、$n\ge m$ で $R_{n}(y)=y$ なので $\abs{x-R_{n}(x)}\le\max(\abs{x-y},\abs{R_{n}(y-x)})\le C\varepsilon$ となり、$R_{n}(x)\to x$ である。
+
+::: hypcheck
+- **前提「$K$ は $\mathbb{Q}_{p}$ 上有限次」**：Step 1 で $d_{n}$ が有限な正の整数であることに使った。
+- **前提「標数 $0$（分離性）」**：Step 2 で双対基底をとるのに使った。
+- **一様性**：Step 2 の定数 $C_{1},C_{2}$ が $m$ によらないことが、すべての段をまとめた $K_{\infty}$ の上での評価の要である。$e_{i}$ が $m$ によらない一つの基底であることがそれを保証する。
+- **選択公理**：基底 $e_{i}$ と $\zeta_{p^{n}}$ の列の選択だけで、後者は可算個の有限集合からの選択（従属選択）である。
+:::
+:::
+
+## 問題 {#nt:sec-ph-nt-problems}
+
+::: problem {#nt:prob-ph-nt-trace-image}
+$n\ge1$ について $\operatorname{Tr}_{Q_{n+1}/Q_{n}}(\mathcal{O}_{Q_{n+1}})=p\mathcal{O}_{Q_{n}}$ を示せ。
+:::
+
+::: solution
+\ref{nt:ph-cyclotomic-tower-qp.2} から $y=\sum_{j<p}a_{j}\zeta^{j}\in\mathcal{O}_{Q_{n+1}}$（$a_{j}\in\mathcal{O}_{Q_{n}}$）について $\operatorname{Tr}(y)=pa_{0}$ であり、$a_{0}$ は $\mathcal{O}_{Q_{n}}$ の任意の元をとりうる。よって像は $p\mathcal{O}_{Q_{n}}$ である。
+:::
+
+::: problem {#nt:prob-ph-nt-fixed}
+$n\ge n_{0}$ とする。$\widehat{K_{\infty}}$ の元で $\gamma_{n}$ によって固定されるものは $K_{n}$ の元だけであることを示せ。
+:::
+
+::: solution
+$x=R_{n}(x)+y$（$y\in\hat X_{n}$）と分ける。$\gamma_{n}$ は $K_{n}$ を固定し、$R_{n}$ と可換なので $\hat X_{n}$ を保つ。$\gamma_{n}x=x$ なら $(\gamma_{n}-1)y=0$ で、\ref{nt:ph-normalized-trace.4} の単射性から $y=0$、すなわち $x=R_{n}(x)\in K_{n}$ である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** $\mathbb{Q}_{p}$ の場合の証明（\ref{nt:ph-normalized-trace-qp}）は、剰余体が有限であることを使っていない。使ったのは、$Q_{n+1}/Q_{n}$ が次数 $p$ の完全分岐拡大で、整数環が $\zeta$ の冪で張られることだけである。一般の $K$ への帰着では、$K$ の分岐の様子を一切調べず、基底の取り替えの定数 $C_{1}C_{2}$ にすべてを押し込めた。定数は最良ではないが、次のページでは有界性だけを使う。
+
+**変形と一般化.** $K_{\infty}/K$ は「深く分岐した」拡大の典型で、テイトは、$K_{\infty}$ の任意の有限次拡大 $M$ についてトレース $\operatorname{Tr}_{M/K_{\infty}}$ の像が $K_{\infty}$ の極大イデアルを含むことを示した（\see[深い分岐の事実]{nt:ph-deeply-ramified}）。同じ型の議論は、ガロア群が $p$ 進リー群になるほかの拡大にも広がることが知られており、「テイト–センの公理」と呼ばれる枠組みにまとめられている（ここでは扱わない）。
+
+**高い視点から.** $R_{n}$ は、コンパクト群 $\Gamma_{K,n}$ の上の「平均化作用素」の離散版である。実数の世界では、コンパクト群の上の平均は有界な射影を与える（ハール測度の全質量は $1$）。$p$ 進の世界では $p$ で割るので平均化は一般に有界でないが、円分塔では分岐のおかげで、分子のトレースがちょうど $p^{m-n}$ に近い割合で小さくなり、割り算の損失を打ち消す。比喩で言えば、深い分岐が「$p$ 進のハール測度」の代わりをしている。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \see[演習]{nt:sec-ph-nt-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
