@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三角補間とエイリアシング | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/09-spectral-methods/02-trig-interpolation.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 三角補間とエイリアシング {#num:page-spectral-trig-interpolation keywords="trigonometric interpolation at an even number N = 2m of equispaced points x_j = 2 pi j/N, discrete Fourier coefficients tilde f_k, the space T'_N spanned by e^{ikx} for |k| < m and cos(mx), Nyquist mode, periodic cardinal function S_N(x) = sin(Nx/2)/(N tan(x/2)), aliasing formula tilde f_k = sum_l hat f_{k+lN}, interpolation error ||f - I_N f||_infinity <= 2 sum_{|n| >= m} |hat f_n|, Sobolev estimate ||f - I_N f||_{H^r} <= C m^{r-s} ||f||_{H^s} for s > 1/2, exponential convergence for analytic functions"}
+
+スペクトル法で実際に計算されるのは、切断フーリエ級数（\ref{num:page-spectral-fourier-decay}）ではなく、格子点での値から作った三角多項式である。係数の積分を正確に計算する代わりに、等間隔の点での値から FFT で係数を求めるので、標本化によって高い周波数が低い周波数に化けるエイリアシングが起こる。奇数個の点での三角補間とエイリアシングの公式は \ref{num:page-fft} で扱った。このページでは、FFT やスペクトル微分（\ref{num:page-spectral-fourier-differentiation}）で標準的な**偶数個**の点での三角補間を定め、周期的な基本関数による表示を与え、エイリアシングを通じて補間誤差を一様ノルムとソボレフノルムで評価する。結論は、補間誤差が切断誤差と同じ速さで減ることである。
+
+## 記法と定義の確認 {#num:sec-ti-notation}
+
+::: notation
+- 周期 $2\pi$ の関数のフーリエ係数 $\hat f_{n}$、部分和 $S_{N}f$、ノルム $\norm\cdot_{\infty}$、$\norm\cdot_{2}$、周期的ソボレフ空間 $H^{s}_{\mathrm{per}}$ とそのノルム $\norm\cdot_{H^{s}}$ は \ref{num:page-spectral-fourier-decay} と \ref{num:periodic-sobolev} のとおりとする。$e_{k}(x)\defeq e^{ikx}$ と書く。
+- このページでは $N=2m$（$m\ge1$）を偶数とし、格子幅を $h\defeq\frac{2\pi}{N}$、格子点を $x_{j}\defeq jh$（$0\le j\le N-1$）とする。$\omega\defeq e^{2\pi i/N}$ とすると $e_{k}(x_{j})=\omega^{jk}$ である。
+- \ref{num:dft} と \ref{num:dft-inverse} を使う。$\zeta(t)\defeq\sum_{l\ge1}l^{-t}$（$t>1$）とする。
+- **選択公理**：このページの議論の中では使わない。
+:::
+
+## 偶数個の点での三角補間 {#num:sec-ti-even}
+
+::: definition 離散フーリエ係数と三角補間 {#num:even-trig-interpolant keywords="discrete Fourier coefficients tilde f_k = (1/N) sum_j f(x_j) e^{-ikx_j}, periodic in k with period N; T'_N = span{e^{ikx} : |k| < m} + span{cos(mx)}; interpolant I_N f = sum_{|k| < m} tilde f_k e^{ikx} + tilde f_m cos(mx)" index="離散フーリエ係数|りさんふーりえけいすう, 三角補間|さんかくほかん, ナイキスト・モード|ないきすともーど" refname="偶数個の点での三角補間"}
+格子点での値をもつ関数 $f$ について、**離散フーリエ係数**を
+$$
+\tilde f_{k}\defeq\frac1N\sum_{j=0}^{N-1}f(x_{j})e^{-ikx_{j}}\qquad(k\in\Z)
+$$
+と定める。$\tilde f_{k}$ は $k$ について周期 $N$ をもつ。$\{e_{k}:\abs k<m\}$ と $\cos(mx)$ で張られる $N$ 次元の空間を $\mathcal T'_{N}$ とし、
+$$
+I_{N}f\defeq\sum_{\abs k<m}\tilde f_{k}e_{k}+\tilde f_{m}\cos(mx)\in\mathcal T'_{N}
+$$
+を $f$ の（$N$ 点での）**三角補間**という。周波数 $m=\frac N2$ の成分を**ナイキスト・モード**という。
+:::
+
+::: intuition
+$N$ 個の値から $N$ 個の係数を決めるので、周波数 $-m+1$ から $m-1$ までの $N-1$ 個の波に、周波数 $m$ の波を一つだけ加える。周波数 $m$ の $\sin(mx)$ は格子点ですべて $0$ になって見えないので、$\cos(mx)$ だけを使う。$\tilde f_{m}\cos(mx)=\frac{\tilde f_{m}}2(e_{m}+e_{-m})$ だから、これは $\pm m$ の二つの成分に係数を半分ずつ配ったものでもある。
+:::
+
+::: proposition 三角補間の存在と一意性・周期的な基本関数 {#num:even-trig-cardinal keywords="I_N f(x_j) = f(x_j), uniqueness in T'_N, I_N q = q for q in T'_N, I_N f(x) = sum_j f(x_j) S_N(x - x_j) with S_N(x) = sin(mx) cot(x/2)/N = sin(Nx/2)/(N tan(x/2)), S_N(0) = 1, S_N(x_j) = delta_{j0}" index="周期的な基本関数|しゅうきてきなきほんかんすう, 周期的シンク関数|しゅうきてきしんくかんすう" refname="三角補間の存在と一意性"}
+1. $I_{N}f(x_{j})=f(x_{j})$（$0\le j\le N-1$）であり、$\mathcal T'_{N}$ の元で格子点で $f$ と一致するものは $I_{N}f$ だけである。特に $q\in\mathcal T'_{N}$ なら $I_{N}q=q$ である。
+2. $S_{N}(x)\defeq\frac1N\bigl(\sum_{\abs k<m}e^{ikx}+\cos(mx)\bigr)$ とおくと、$x\notin2\pi\Z$ では
+$$
+S_{N}(x)=\frac{\sin(mx)}{N\tan(x/2)}
+$$
+で、$S_{N}(x_{j})=\delta_{j0}$（$0\le j\le N-1$）、$I_{N}f(x)=\sum_{j=0}^{N-1}f(x_{j})S_{N}(x-x_{j})$ である。
+:::
+
+::: intuition
+三角補間は、各格子点で $1$、他の格子点で $0$ となる周期的な「山」$S_{N}(x-x_{j})$ に値 $f(x_{j})$ を掛けて足したものである。$S_{N}$ は、実数直線上の標本化定理に現れるシンク関数 $\frac{\sin(\pi x/h)}{\pi x/h}$ の周期版で、多項式補間のラグランジュの基本多項式にあたる。
+:::
+
+::: proof
+**Step 1（格子点での値）.** 【主張：$I_{N}f(x_{j})=f(x_{j})$。】 $\cos(mx_{j})=\cos(j\pi)=(-1)^{j}=\omega^{jm}$ なので、$I_{N}f(x_{j})=\sum_{k=-m+1}^{m}\tilde f_{k}\omega^{jk}$ である。$\{-m+1,\dots,m\}$ は $N$ を法とする剰余類の代表系で、$\tilde f_{k}\omega^{jk}$ は $k$ について周期 $N$ なので、和は $\sum_{k=0}^{N-1}\tilde f_{k}\omega^{jk}$ に等しく、\ref{num:dft-inverse} の 2 から $f(x_{j})$ である（$N\tilde f_{k}$ はデータ $(f(x_{j}))_{j}$ の DFT）。
+
+**Step 2（一意性）.** 【主張：格子点で $0$ となる $q\in\mathcal T'_{N}$ は $0$。】 $q=\sum_{\abs k<m}d_{k}e_{k}+d_{m}\cos(mx)$ とする。Step 1 と同じく $q(x_{j})=\sum_{k=-m+1}^{m}d_{k}\omega^{jk}$ で、代表系を $0,\dots,N-1$ に並べ替えると、これは係数ベクトルの逆 DFT の $N$ 倍である。$F_{N}$ は可逆（\ref{num:dft-inverse}）なので、すべての $d_{k}$ が $0$ である。$q\in\mathcal T'_{N}$ なら $q-I_{N}q$ は格子点で $0$ となる $\mathcal T'_{N}$ の元なので $I_{N}q=q$ である。
+
+**Step 3（ディリクレ核の和）.** 【主張：$x\notin2\pi\Z$ で $\sum_{\abs k<m}e^{ikx}=\frac{\sin((m-\frac12)x)}{\sin(x/2)}$。】 左辺に $e^{ix/2}-e^{-ix/2}=2i\sin\frac x2$ を掛けると、和が隣り合う項で打ち消し合い $e^{i(m-\frac12)x}-e^{-i(m-\frac12)x}=2i\sin((m-\frac12)x)$ が残る。
+
+**Step 4（$S_{N}$ の閉じた形）.** 【主張：$S_{N}(x)=\frac{\sin(mx)}{N\tan(x/2)}$、$S_{N}(x_{j})=\delta_{j0}$。】 加法定理 $\sin((m-\frac12)x)=\sin(mx)\cos\frac x2-\cos(mx)\sin\frac x2$ と Step 3 から
+$$
+NS_{N}(x)=\frac{\sin(mx)\cos\frac x2}{\sin\frac x2}-\cos(mx)+\cos(mx)=\frac{\sin(mx)}{\tan(x/2)}
+$$
+である。$1\le j\le N-1$ では $\sin(mx_{j})=\sin(j\pi)=0$、$\tan(x_{j}/2)\neq0,\infty$（$0<x_{j}/2<\pi$ かつ $x_{j}/2\neq\frac\pi2$ のとき）なので $S_{N}(x_{j})=0$ である。$x_{j}=\pi$（$j=m$）では $\frac1{\tan(x/2)}=0$ で、やはり $S_{N}(x_{m})=0$ である。$S_{N}(0)=\frac1N(2m-1+1)=1$ は定義から従う。
+
+**Step 5（基本関数による表示）.** 【主張：$I_{N}f=\sum_{j}f(x_{j})S_{N}(\cdot-x_{j})$。】 右辺は $\mathcal T'_{N}$ の元の平行移動の和である。$\cos(m(x-x_{j}))=\cos(mx)\cos(mx_{j})+\sin(mx)\sin(mx_{j})=(-1)^{j}\cos(mx)$ なので平行移動は $\mathcal T'_{N}$ を保ち、右辺は $\mathcal T'_{N}$ に属する。Step 4 から右辺は格子点で $f(x_{j})$ をとるので、Step 2 の一意性から $I_{N}f$ に等しい。
+
+::: hypcheck
+- **$N$ が偶数であること**：Step 1 で $\cos(mx_{j})=\omega^{jm}$ となり、$\{-m+1,\dots,m\}$ が代表系になることに使った。$N$ が奇数なら $\mathcal T'_{N}$ の代わりに次数 $\frac{N-1}2$ 以下の三角多項式の全体を使う（\ref{num:trig-interpolation}）。
+- **$\cos(mx)$ を選んだこと**：Step 2 の一意性に使った。$\sin(mx)$ は格子点で $0$ なので、$e_{m}$ と $e_{-m}$ の両方を許すと一意性が崩れる。
+:::
+:::
+
+## エイリアシングと補間誤差 {#num:sec-ti-error}
+
+::: theorem 三角補間のエイリアシングと誤差 {#num:even-trig-aliasing-error keywords="for continuous f with sum |hat f_n| < infinity: tilde f_k = sum_l hat f_{k+lN}; ||f - I_N f||_infinity <= 2 sum_{|n| >= m} |hat f_n|; for f in H^s_per with s > 1/2 and 0 <= r <= s, ||f - I_N f||_{H^r} <= sqrt(1 + 2^{r+1} zeta(2s)) m^{r-s} ||f||_{H^s}; for strip-analytic f, ||f - I_N f||_infinity <= 4 M(b) e^{-bm}/(1 - e^{-b})" index="エイリアシング（偶数個の点）|えいりあしんぐぐうすうこのてん, 三角補間の誤差|さんかくほかんのごさ" refname="三角補間のエイリアシングと誤差"}
+$f$ を周期 $2\pi$ の連続関数で $\sum_{n}\abs{\hat f_{n}}<\infty$ とする。
+1. （エイリアシング）すべての $k$ について $\tilde f_{k}=\sum_{l\in\Z}\hat f_{k+lN}$ である。
+2. $\norm{f-I_{N}f}_{\infty}\le2\sum_{\abs n\ge m}\abs{\hat f_{n}}$ である。
+3. $s>\frac12$、$0\le r\le s$、$f\in H^{s}_{\mathrm{per}}$ なら
+$$
+\norm{f-I_{N}f}_{H^{r}}\le\sqrt{1+2^{r+1}\zeta(2s)}\;m^{r-s}\norm f_{H^{s}}
+$$
+である。
+4. $f$ が \ref{num:fourier-analytic-decay} の 1 の仮定を満たすなら、$0<b<a$ について $\norm{f-I_{N}f}_{\infty}\le\frac{4M(b)e^{-bm}}{1-e^{-b}}$ である。
+:::
+
+::: intuition
+格子点だけを見ると周波数 $k$ と $k+N$ の波は区別できないので、離散フーリエ係数には $N$ の倍数だけずれた高い周波数の係数がすべて折り重なる。その混入の大きさは捨てた高い周波数の係数の大きさと同程度なので、補間誤差は切断誤差の定数倍で抑えられ、関数が滑らかなほど速く、解析的なら指数関数的に小さくなる。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：$\tilde f_{k}=\sum_{l}\hat f_{k+lN}$。】 $g(t)\defeq f(2\pi t)$ は周期 $1$ の連続関数で $\hat g(n)=\hat f_{n}$、$g(\frac jN)=f(x_{j})$ である。\ref{num:aliasing} の 1（$N$ の偶奇によらない）を $g$ に使えばよい。
+
+**Step 2（誤差の係数）.** 【主張：$f-I_{N}f$ の係数の表示。】 \ref{four:absolutely-convergent} から $f=\sum_{n}\hat f_{n}e_{n}$（一様収束）で、$\cos(mx)=\frac12(e_{m}+e_{-m})$ なので、$f-I_{N}f=\sum_{n}\varepsilon_{n}e_{n}$（一様収束）と書け、
+$$
+\varepsilon_{n}=\begin{cases}\hat f_{n}-\tilde f_{n}=-\sum_{l\neq0}\hat f_{n+lN}&(\abs n<m),\\ \hat f_{n}-\frac12\tilde f_{m}&(n=\pm m),\\ \hat f_{n}&(\abs n>m)\end{cases}
+$$
+である（1 を使った）。$n=\pm m$ では、$\tilde f_{m}=\sum_{l}\hat f_{m+lN}$ の和に $\hat f_{m}$（$l=0$）と $\hat f_{-m}$（$l=-1$）が一度ずつ含まれるので、$\varepsilon_{m}=\frac12\hat f_{m}-\frac12\hat f_{-m}-\frac12\sum_{l\neq0,-1}\hat f_{m+lN}$ で、$\varepsilon_{-m}$ も同様である。したがって $\abs{\varepsilon_{\pm m}}\le\frac12\sum_{l\in\Z}\abs{\hat f_{m+lN}}$ である。
+
+**Step 3（2）.** 【主張：2。】 $\abs{f-I_{N}f}\le\sum_{n}\abs{\varepsilon_{n}}$ である。Step 2 から
+$$
+\sum_{n}\abs{\varepsilon_{n}}\le\sum_{\abs k<m}\sum_{l\neq0}\abs{\hat f_{k+lN}}+\sum_{l}\abs{\hat f_{m+lN}}+\sum_{\abs n>m}\abs{\hat f_{n}}
+$$
+である。第 1 項の添字 $n=k+lN$（$\abs k<m$、$l\neq0$）は相異なり、すべて $\abs n>m$ かつ $n\not\equiv m\pmod N$ を満たす（$\abs n\ge N-\abs k>m$）。第 2 項の添字 $m+lN$ は相異なり $\abs{m+lN}\ge m$ を満たす。したがって第 1 項と第 2 項の和は $\sum_{\abs n\ge m}\abs{\hat f_{n}}$ 以下で、第 3 項と合わせて 2 を得る。
+
+**Step 4（3：重みの和）.** 【主張：$\abs k<m$ なら $\sum_{l\neq0}(1+(k+lN)^{2})^{-s}\le2\zeta(2s)m^{-2s}$、また $\sum_{l}(1+(m+lN)^{2})^{-s}\le2\zeta(2s)m^{-2s}$。】 $\abs k<m$、$l\neq0$ なら $\abs{k+lN}\ge2\abs lm-m\ge\abs lm$ なので、第 1 の和は $\sum_{l\neq0}(\abs lm)^{-2s}=2\zeta(2s)m^{-2s}$ 以下である。$\abs{m+lN}=\abs{2l+1}m$ なので、第 2 の和は $2m^{-2s}\sum_{j\text{ 奇数}\ge1}j^{-2s}\le2\zeta(2s)m^{-2s}$ 以下である。$s>\frac12$ から $\zeta(2s)<\infty$ である。
+
+**Step 5（3：評価）.** 【主張：3。】 $w_{n}\defeq(1+n^{2})^{s}\abs{\hat f_{n}}^{2}$ とおく。コーシー–シュワルツの不等式と Step 4 から、$\abs k<m$ について
+$$
+\abs{\varepsilon_{k}}^{2}\le\Bigl(\sum_{l\neq0}(1+(k+lN)^{2})^{-s}\Bigr)\Bigl(\sum_{l\neq0}w_{k+lN}\Bigr)\le2\zeta(2s)m^{-2s}\sum_{l\neq0}w_{k+lN}
+$$
+で、同様に Step 2 の評価から $\abs{\varepsilon_{m}}^{2}+\abs{\varepsilon_{-m}}^{2}\le\frac12\bigl(\sum_{l}\abs{\hat f_{m+lN}}\bigr)^{2}\le\zeta(2s)m^{-2s}\sum_{l}w_{m+lN}$ である。$\abs n\le m$ では $(1+n^{2})^{r}\le(1+m^{2})^{r}$、$\abs n>m$ では $(1+n^{2})^{r}\abs{\hat f_{n}}^{2}\le(1+m^{2})^{r-s}w_{n}$ である。Step 3 で見たとおり添字の集合 $\{k+lN:\abs k<m,\ l\neq0\}$ と $\{m+lN:l\in\Z\}$ は交わらないので
+$$
+\norm{f-I_{N}f}_{H^{r}}^{2}\le\bigl((1+m^{2})^{r-s}+2\zeta(2s)m^{-2s}(1+m^{2})^{r}\bigr)\norm f_{H^{s}}^{2}
+$$
+である。$m\ge1$ では $(1+m^{2})^{r-s}\le m^{2(r-s)}$、$(1+m^{2})^{r}\le(2m^{2})^{r}$ なので、右辺の括弧は $(1+2^{r+1}\zeta(2s))m^{2(r-s)}$ 以下である。$f\in H^{s}_{\mathrm{per}}$、$s>\frac12$ なら \ref{num:truncated-fourier-error} の 3 の証明と同様に $\sum\abs{\hat f_{n}}<\infty$ なので、前提は満たされている。
+
+**Step 6（4）.** 【主張：4。】 2 と \ref{num:fourier-analytic-decay} の 1 から $\norm{f-I_{N}f}_{\infty}\le2\cdot2M(b)\sum_{n\ge m}e^{-bn}=\frac{4M(b)e^{-bm}}{1-e^{-b}}$ である。
+
+::: hypcheck
+- **$\sum\abs{\hat f_{n}}<\infty$**：Step 1 で \ref{num:aliasing} を使うのと、Step 2 で誤差をフーリエ級数で表すのに使った。連続なだけの関数では三角補間は一様収束するとは限らない。
+- **3 の $s>\frac12$**：Step 4 で $\zeta(2s)<\infty$ に使った。$s\le\frac12$ の関数は点での値が意味をもたないことがあり、補間そのものが定まらない。
+- **3 の $r\le s$**：Step 5 で $\abs n>m$ の項を $(1+m^{2})^{r-s}$ で抑えるのに使った。
+:::
+:::
+
+::: example エイリアシングの実例 {#num:even-aliasing-example keywords="sin 9x and sin x coincide at the 8 points x_j = 2 pi j/8; discrete coefficients of e^{sin x} agree with the aliasing sums; interpolation errors for 1/(2 - cos x), |sin x|^3 and e^{sin x}"}
+$N=8$ では $\sin(9x_{j})=\sin(x_{j}+2\pi j)=\sin(x_{j})$ なので、$\sin(9x)$ の 8 点での三角補間は $\sin x$ であり、周波数 $9$ の波は周波数 $1$ の波に化ける（倍精度の計算での差は $1.1\times10^{-15}$）。$f(x)=e^{\sin x}$ について、8 点の離散フーリエ係数と、$2^{12}$ 点の FFT で求めた $\hat f_{n}$ から作った和 $\sum_{\abs l\le50}\hat f_{k+8l}$ を比べると、$k=0,1,2,3$ で 15 桁以上一致した（2027-01-01 に NumPy で計算）。次の表は、三つの関数の三角補間の一様誤差 $\norm{f-I_{N}f}_{\infty}$（$[0,2\pi]$ の 4001 点で測った値）である。
+:::
+
+::: table 三角補間の一様誤差 {#num:table-even-interpolation-errors}
+| $N$ | $\frac1{2-\cos x}$ | $e^{\sin x}$ | $\abs{\sin x}^{3}$ |
+|---|---|---|---|
+| 8 | $3.4\times10^{-3}$ | $1.1\times10^{-3}$ | $1.7\times10^{-2}$ |
+| 16 | $1.8\times10^{-5}$ | $2.2\times10^{-8}$ | $2.1\times10^{-3}$ |
+| 32 | $4.7\times10^{-10}$ | $1.8\times10^{-15}$ | $2.6\times10^{-4}$ |
+| 64 | $1.2\times10^{-15}$ | $1.8\times10^{-15}$ | $3.3\times10^{-5}$ |
+| 128 | $1.1\times10^{-15}$ | $1.8\times10^{-15}$ | $4.1\times10^{-6}$ |
+:::
+
+$\frac1{2-\cos x}$ では $N$ を $16$ 増やす（$m$ を $8$ 増やす）ごとに誤差がほぼ $(2-\sqrt3)^{8}\approx2.7\times10^{-5}$ 倍になり、\ref{num:even-trig-aliasing-error} の 4 の速さと合う（$N=16$ での評価の値は約 $8\times10^{-5}$ で、実際の誤差の約 5 倍である）。$\abs{\sin x}^{3}$ では係数が $n^{-4}$ で減るので、2 から誤差は $N^{-3}$ 程度で、表の比は $8$ に近い。$e^{\sin x}$ は整関数で、どの帯でも有界なので、誤差は幾何級数より速く減る。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{num:even-trig-cardinal} は $f$ について格子点での値しか使わない。\ref{num:even-trig-aliasing-error} の 2 と 3 で使ったのは係数の絶対総和可能性と重みつき 2 乗和の有限性だけで、微分可能性は係数の減衰を通じてのみ効く。定数 $\sqrt{1+2^{r+1}\zeta(2s)}$ は最良ではなく、$m^{r-s}$ の冪が本質である。
+
+**変形と一般化.** $d$ 次元のトーラスでは、各方向に $N$ 点のテンソル積格子で同じ議論ができ、3 の評価は $s>\frac d2$ で成り立つ。奇数個の点の場合は \ref{num:aliasing} の 2 がナイキスト・モードの扱いなしに同じ評価を与える。3 の型の評価はスペクトル法の誤差解析で標準的で、コロケーション法の誤差をこの補間誤差に帰着させる（\ref{num:page-spectral-galerkin-collocation}）。エイリアシングは、非線形項の計算で誤差の原因になり、2/3 規則で取り除ける（\ref{num:page-spectral-dealiasing}）。
+
+**高い視点から.** 等間隔の標本化は、周波数の群 $\Z$ を商群 $\Z/N\Z$ に落とす操作で、エイリアシングの公式は「標本化の後のフーリエ変換は、フーリエ変換の後に周期化したもの」というポアソンの和公式の離散版である。三角補間は、各剰余類から代表（$\abs k<m$ と、半分ずつの $\pm m$）を選んで持ち上げる操作にあたる。比喩で言えば、一定の間隔で撮った映画のフィルムでは、速く回る車輪が止まって見えたり逆に回って見えたりする。エイリアシングはこの錯覚の数学的な表現で、撮影の間隔に対して十分ゆっくりした動き（滑らかな関数）なら錯覚は小さい。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>非線形項とデエイリアシング | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/09-spectral-methods/07-dealiasing.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 非線形項とデエイリアシング {#num:page-spectral-dealiasing keywords="nonlinear terms in spectral methods, pseudospectral evaluation of products on the grid, aliasing of products, u v for u, v of degree K has degree 2K, the 2/3 rule: N >= 3K + 1 grid points compute P_K(uv) exactly, sharpness N = 3K, 3/2 zero padding, p-fold products need N >= (p+1)K + 1, Orszag 1971, Fourier-Galerkin method for the Burgers equation, energy conservation (u, (u^2)_x) = 0, dissipation with viscosity, global existence of the Galerkin ODE, dealiased collocation equals Galerkin, numerical experiments: inviscid Burgers before the shock, blow-up of the aliased scheme after the shock, spectral viscosity (Tadmor 1989), KdV soliton with integrating factor RK4 and exponential convergence"}
+
+線形の定数係数の問題では、スペクトル法はフーリエ係数ごとに独立した問題に分かれた（\ref{num:page-spectral-galerkin-collocation}）。非線形の問題では、例えば $uu_{x}$ のような積が異なる周波数の成分を結びつける。積を係数のまま計算する（畳み込み）と $N^{2}$ 回の演算が要るが、格子点で値を掛け合わせれば FFT と合わせて $O(N\log N)$ 回で済む。その代わり、格子点での積には高い周波数のエイリアシング（\ref{num:even-trig-aliasing-error} の 1）が混入する。このページでは、この混入を完全に取り除くのに必要十分な格子点の数を求め（**2/3 規則**）、デエイリアシングしたスペクトル法がガレルキン法に一致してエネルギーを保存することを示す。最後にバーガーズ方程式と KdV 方程式の数値実験で、エイリアシングの影響と指数関数的な収束を確かめる。
+
+## 記法と定義の確認 {#num:sec-da-notation}
+
+::: notation
+- フーリエ係数、$V_{K}=\operatorname{span}\{e_{k}:\abs k\le K\}$、内積 $\langle u,v\rangle=\frac1{2\pi}\int_{0}^{2\pi}u\bar v$ は \ref{num:page-spectral-galerkin-collocation} のとおりとする。$P_{K}$ は $V_{K}$ への直交射影（$P_{K}u=S_{K}u$）である。
+- $N\ge1$ 点の等間隔の格子 $x_{j}=\frac{2\pi j}N$ と離散フーリエ係数 $\tilde w_{k}=\frac1N\sum_{j}w(x_{j})e^{-ikx_{j}}$ は \ref{num:even-trig-interpolant} と同じ式で定める（このページでは $N$ の偶奇を問わない）。
+- 常微分方程式の最大解とその延長は \ref{num:page-spectral-galerkin-collocation} の範囲外なので、\ref{ode:maximal-solution} と \ref{ode:escape-lemma} を引用する。
+- **選択公理**：このページの議論の中では使わない。
+:::
+
+## 積のエイリアシングと 2/3 規則 {#num:sec-da-two-thirds}
+
+::: definition 擬スペクトル積とデエイリアシング {#num:pseudospectral-product keywords="pseudospectral product: evaluate u and v on an N-point grid, multiply pointwise and take discrete Fourier coefficients tilde w_k of w = uv; it is dealiased if tilde w_k = hat w_k for all retained |k| <= K" index="擬スペクトル積|ぎすぺくとるせき, デエイリアシング|でえいりあしんぐ" refname="擬スペクトル積とデエイリアシング"}
+$u,v\in V_{K}$ について、$N$ 点の格子の上で値の積 $u(x_{j})v(x_{j})$ を作り、その離散フーリエ係数 $\tilde w_{k}$（$\abs k\le K$）を $w\defeq uv$ の係数の近似とすることを、**擬スペクトル積**という。すべての $u,v\in V_{K}$ と $\abs k\le K$ で $\tilde w_{k}=\hat w_{k}$ となるとき、この格子での擬スペクトル積は**デエイリアシングされている**という。
+:::
+
+::: intuition
+格子で値を掛け合わせると、積に含まれる周波数 $2K$ までの成分のうち、格子で表せない高い周波数の成分が、低い周波数に折り返して混ざる。デエイリアシングとは、残したい周波数 $\abs k\le K$ にこの混ざりが入らないようにすることである。
+:::
+
+::: theorem 2/3 規則 {#num:two-thirds-rule keywords="for u, v in V_K, w = uv is in V_{2K} and tilde w_k = sum_l hat w_{k + lN} (finite sum); the pseudospectral product on N points is dealiased iff N >= 3K + 1; equivalently, with N grid points one keeps |k| <= (N-1)/3, about two thirds of the N resolved modes; p-fold products are dealiased iff N >= (p+1)K + 1" index="2/3 規則|さんぶんのにきそく, 3/2 規則|にぶんのさんきそく, ゼロ詰め|ぜろづめ" refname="2/3 規則"}
+$K\ge1$ とする。
+1. $u,v\in V_{K}$ なら $w=uv\in V_{2K}$ で、すべての $k$ について $\tilde w_{k}=\sum_{l\in\Z}\hat w_{k+lN}$（有限和）である。
+2. $N$ 点の格子での擬スペクトル積がデエイリアシングされているための必要十分条件は $N\ge3K+1$ である。
+3. より一般に $p\ge2$ 個の $V_{K}$ の元の積について、$N$ 点の格子で $\abs k\le K$ の係数がすべて正確に求まるための必要十分条件は $N\ge(p+1)K+1$ である。
+:::
+
+::: intuition
+周波数 $K$ までの二つの波を掛けると周波数 $2K$ までの波ができる。$N$ 点の格子では周波数が $N$ だけずれた波が同じに見えるので、周波数 $2K$ の成分は $2K-N$ に化ける。これが残したい範囲 $\abs k\le K$ に入らないためには $2K-N<-K$、すなわち $N>3K$ が必要十分である。$N$ 点の格子で表せる周波数はおよそ $-\frac N2$ から $\frac N2$ までなので、その $\frac23$ だけを残して残りの $\frac13$ を捨てればよい、というのが 2/3 規則の名前の由来である。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：1。】 $e_{k}e_{k'}=e_{k+k'}$ なので、$u=\sum_{\abs k\le K}\hat u_{k}e_{k}$、$v=\sum\hat v_{k'}e_{k'}$ の積は $\abs n\le2K$ の $e_{n}$ の有限和で、$\hat w_{n}=\sum_{k+k'=n}\hat u_{k}\hat v_{k'}$ である。$w(x_{j})=\sum_{n}\hat w_{n}\omega^{jn}$（$\omega=e^{2\pi i/N}$）を $\tilde w_{k}$ の定義に代入し、\ref{num:dft-inverse} の 1 を使うと $\tilde w_{k}=\sum_{n\equiv k\pmod N}\hat w_{n}$ である（\ref{num:aliasing} の 1 の証明と同じで、ここでは和は有限である）。
+
+**Step 2（2 の十分性）.** 【主張：$N\ge3K+1$ ならデエイリアシングされている。】 $\abs k\le K$、$l\neq0$ なら $\abs{k+lN}\ge N-K\ge2K+1$ なので $\hat w_{k+lN}=0$ で、1 から $\tilde w_{k}=\hat w_{k}$ である。
+
+**Step 3（2 の必要性）.** 【主張：$N\le3K$ ならデエイリアシングされていない。】 $u=v=e_{K}$ とすると $w=e_{2K}$ で、$\hat w_{n}$ は $n=2K$ で $1$、他で $0$ である。$k\defeq2K-N$ とおく。$N\le3K$ なら $k\ge-K$ で、$N\ge K$ なら $k\le K$ である（$N<K$ のときは $k$ を $N$ だけずらして $[-K,K]$ に入れる。$K\ge1$ で $N\ge1$ なので、長さ $2K+1>N$ の区間 $[-K,K]$ は $k$ の剰余類の代表を含む）。いずれにしても $\abs k\le K$、$k\equiv2K\pmod N$、$k\neq2K$ なる $k$ があり、1 から $\tilde w_{k}=1\neq0=\hat w_{k}$ である。
+
+**Step 4（3）.** 【主張：3。】 $p$ 個の積は $V_{pK}$ に属し、1 と同様に $\tilde w_{k}=\sum_{l}\hat w_{k+lN}$ である。$N\ge(p+1)K+1$ なら $\abs k\le K$、$l\neq0$ で $\abs{k+lN}\ge N-K\ge pK+1$ なので混入はない。$N\le(p+1)K$ なら、すべての因子を $e_{K}$ とした積 $e_{pK}$ について、$k\equiv pK\pmod N$、$\abs k\le K$、$k\neq pK$ なる $k$ が Step 3 と同様にとれる（$k\defeq pK-N\ge-K$ から始めて必要なら $N$ ずつずらす）。
+
+::: hypcheck
+- **$u,v\in V_{K}$（帯域制限）**：Step 1 で積が有限の周波数 $2K$ までしか含まないことに使った。一般の滑らかな関数の積では、2/3 規則で捨てた高い周波数の成分の寄与（小さい）が残る。
+- **必要性の例が複素数値であること**：Step 3 の $e_{K}$ は複素数値である。実数値の $u=v=\cos Kx$ でも、$w=\frac12+\frac12\cos2Kx$ の $e_{2K}$ の成分（係数 $\frac14$）が Step 3 と同じ $k$ に折り返す。$e_{-2K}$ の成分の寄与も係数が正なので打ち消し合わず、$\tilde w_{k}\ge\hat w_{k}+\frac14$ となって、やはりデエイリアシングされない。
+:::
+:::
+
+::: remark
+2 の条件は、格子の点を増やす代わりに、$V_{K}$ の係数の配列に $0$ を詰めて長さ $M\ge3K+1$（$\frac32$ 倍程度）の格子に移し、そこで積をとってから $\abs k\le K$ の係数だけを戻す、と言い換えられる（**3/2 規則**、ゼロ詰め）。高い周波数の成分を捨ててエイリアシングを除く方法は S. A. Orszag の論文（"On the elimination of aliasing in finite-difference schemes by filtering high-wavenumber components", *J. Atmos. Sci.* 28 (1971)、1074 ページから。書誌（巻・号・開始ページ）は 2027-01-01 に論文データベースの検索結果で確認し、本文は確認していない）に遡るとされる。ゼロ詰めの方法を Orszag の 1971 年の仕事に帰する記述は後の論文に見られるが、どの論文のどの主張かは確かめていない。
+:::
+
+## ガレルキン法のエネルギー保存 {#num:sec-da-energy}
+
+バーガーズ方程式 $u_{t}+\bigl(\frac{u^{2}}2\bigr)_{x}=\nu u_{xx}$（$\nu\ge0$、周期 $2\pi$）と KdV 方程式 $u_{t}+\bigl(\frac{u^{2}}2\bigr)_{x}+u_{xxx}=0$ を考える。$uu_{x}=\bigl(\frac{u^{2}}2\bigr)_{x}$ である。
+
+::: definition 非線形方程式のフーリエ・ガレルキン法 {#num:nonlinear-fourier-galerkin keywords="Fourier-Galerkin method for u_t + (u^2/2)_x = nu u_xx + mu u_xxx: u_K(t) in V_K real with u_K' = -P_K((u_K^2/2)_x) + nu u_K'' - mu u_K''', u_K(0) = P_K u_0" index="バーガーズ方程式のスペクトル法|ばーがーずほうていしきのすぺくとるほう" refname="非線形方程式のフーリエ・ガレルキン法"}
+$\nu\ge0$、$\mu\in\R$ とし、実数値の $u_{0}$ に対して、実数値の $V_{K}$ の元の曲線 $u_{K}(t)$ で
+$$
+\partial_{t}u_{K}=-P_{K}\Bigl(\bigl(\tfrac12u_{K}^{2}\bigr)_{x}\Bigr)+\nu\,\partial_{x}^{2}u_{K}-\mu\,\partial_{x}^{3}u_{K},\qquad u_{K}(0)=P_{K}u_{0}
+$$
+を満たすものを、$u_{t}+(\frac{u^{2}}2)_{x}=\nu u_{xx}-\mu u_{xxx}$ のフーリエ・ガレルキン解という（\ref{num:fourier-galerkin-collocation} の 1 と同じ考え方）（$\mu=0$ がバーガーズ方程式、$\nu=0$、$\mu=1$ が KdV 方程式）。
+:::
+
+::: intuition
+ガレルキン法では、非線形項を正確に計算してから、$V_{K}$ に入らない高い周波数の成分を捨てる。係数で書けば $u_{K}$ の $2K+1$ 個の係数についての常微分方程式系である。
+:::
+
+::: theorem ガレルキン法のエネルギー保存と大域存在 {#num:galerkin-energy-conservation keywords="for the Fourier-Galerkin solution, d/dt ||u_K||_2^2 = -2 nu ||u_K'||_2^2 <= 0, in particular the energy is conserved for inviscid Burgers and KdV; the Galerkin ODE has a unique solution for all t >= 0; with N >= 3K + 1 points the dealiased pseudospectral right-hand side equals the Galerkin right-hand side exactly" index="エネルギー保存（ガレルキン法）|えねるぎーほぞんがれるきんほう" refname="ガレルキン法のエネルギー保存と大域存在"}
+1. フーリエ・ガレルキン解は、$t\ge0$ のすべてで一意に存在する。
+2. $\frac{d}{dt}\norm{u_{K}}_{2}^{2}=-2\nu\norm{\partial_{x}u_{K}}_{2}^{2}\le0$ である。特に $\nu=0$ ならエネルギー $\norm{u_{K}}_{2}^{2}$ は保存される。
+3. $N\ge3K+1$ なら、$N$ 点の格子で値 $u_{K}(x_{j})^{2}$ の離散フーリエ係数の $\abs k\le K$ の部分から作った $V_{K}$ の元は $P_{K}(u_{K}^{2})$ に等しい。したがって、非線形項を $-\partial_{x}$ と擬スペクトル積で計算したデエイリアシングされたスペクトル法は、ガレルキン法と同じ常微分方程式系である。
+:::
+
+::: intuition
+ガレルキン法では、非線形項はエネルギーを周波数の間でやりとりさせるだけで、全体の量を変えない。粘性があればエネルギーは減るだけである。デエイリアシングした擬スペクトル法はガレルキン法そのものなので、この保存則を受け継ぐ。エイリアシングを残すと、折り返しがエネルギーを作り出すことがあり、計算が破綻しうる。
+:::
+
+::: proof
+**Step 1（非線形項の直交性）.** 【主張：実数値の $u\in V_{K}$ について $\langle P_{K}((u^{2})_{x}),u\rangle=0$。】 $P_{K}$ は直交射影で $u\in V_{K}$ なので $\langle P_{K}g,u\rangle=\langle g,P_{K}u\rangle=\langle g,u\rangle$ である。$u$ は実数値の三角多項式で $(u^{2})_{x}u=2u^{2}u_{x}=\frac23(u^{3})_{x}$、周期性から $\int_{0}^{2\pi}(u^{3})_{x}dx=0$ である。
+
+**Step 2（線形項）.** 【主張：$\langle u'',u\rangle=-\norm{u'}_{2}^{2}$、$\langle u''',u\rangle=0$（実数値の $u\in V_{K}$）。】 部分積分（\ref{calc:substitution-parts}）と周期性から $\int u''u=-\int(u')^{2}$、$\int u'''u=-\int u''u'=-\frac12\int((u')^{2})'=0$ である。
+
+**Step 3（2）.** 【主張：2。】 実数値なので $\frac d{dt}\norm{u_{K}}_{2}^{2}=2\langle\partial_{t}u_{K},u_{K}\rangle$ で、Step 1（$\frac12$ 倍）と Step 2 から右辺は $-2\nu\norm{\partial_{x}u_{K}}_{2}^{2}$ である。
+
+**Step 4（1）.** 【主張：1。】 $u_{K}$ を実数値の $V_{K}$ の元として実係数 $(a_{0},a_{k},b_{k})$（$u_{K}=a_{0}+\sum_{k=1}^{K}(a_{k}\cos kx+b_{k}\sin kx)$）で表すと、方程式は $\R^{2K+1}$ の自励系 $y'=F(y)$ で、$F$ は $y$ の 2 次以下の多項式なので局所リプシッツ連続である（$P_{K}$ と微分は実数値の三角多項式を実数値の三角多項式に写す）。\ref{ode:maximal-solution} から一意な最大解が開区間 $(\alpha,\beta)$ に存在する。2 から $\norm{u_{K}(t)}_{2}^{2}=a_{0}^{2}+\frac12\sum(a_{k}^{2}+b_{k}^{2})$ は $t\ge0$ で増えないので、$t\in[0,\beta)$ で $y(t)$ はコンパクトな球の中にとどまる。$\beta<\infty$ なら \ref{ode:escape-lemma} に反するので $\beta=\infty$ である。
+
+**Step 5（3）.** 【主張：3。】 $u_{K}\in V_{K}$ なので \ref{num:two-thirds-rule} の 2 から、$\abs k\le K$ で離散フーリエ係数は $u_{K}^{2}$ のフーリエ係数に等しく、それから作った元は $P_{K}(u_{K}^{2})$ である。$P_{K}$ と $\partial_{x}$ は可換（どちらも係数ごとの操作）なので、$-\partial_{x}P_{K}(\frac12u_{K}^{2})=-P_{K}((\frac12u_{K}^{2})_{x})$ である。
+
+::: hypcheck
+- **$P_{K}$ が直交射影であること**：Step 1 で $P_{K}$ を内積の反対側に移すのに使った。エイリアシングのある擬スペクトル積は直交射影ではなく、Step 1 の打ち消しが成り立たない。
+- **非線形項が保存形 $(u^{2})_{x}$ であること**：Step 1 で $u^{2}u_{x}$ が完全微分になることに使った。ガレルキン法では $P_{K}(uu_{x})=\frac12P_{K}((u^{2})_{x})$ なので形は問わないが、エイリアシングのある擬スペクトル法では、保存形・非保存形・両者の平均（歪対称形）で性質が異なる（ここでは扱わない）。
+- **実数値であること**：Step 1 と Step 3 で使った。
+:::
+:::
+
+## 数値実験 {#num:sec-da-experiments}
+
+::: example 衝撃波ができる前のバーガーズ方程式 {#num:burgers-before-shock-example keywords="inviscid Burgers with u_0 = sin x up to t = 0.8 before the shock at t = 1; maximum error against the characteristic solution and energy change for dealiased (K = N/3) and aliased (K = N/2 - 1) pseudospectral schemes with RK4"}
+$\nu=0$、$u_{0}=\sin x$ とする。特性曲線の方法で、解は $u=\sin(x-tu)$ の解として $t<1$ で滑らかに定まり、$t=1$ で $x=\pi$ に衝撃波ができる（$\min u_{0}'=-1$）。$N$ 点の格子で、$\abs k\le\frac N3$ の係数だけを残すデエイリアシングされた方法と、$\abs k\le\frac N2-1$ を残してエイリアシングを許す方法を、古典的ルンゲ–クッタ法（$\Delta t\approx\frac{0.2}N$）で $t=0.8$ まで解いた。最大誤差（$u=\sin(x-tu)$ をブレント法で解いた値との差）とエネルギー $\frac1N\sum_{j}u_{j}^{2}$ の変化は次のとおりである（2027-01-01 に NumPy・SciPy で計算）。
+:::
+
+::: table 衝撃波の前のバーガーズ方程式 {#num:table-burgers-before-shock}
+| $N$ | 誤差（デエイリアシング） | エネルギーの変化 | 誤差（エイリアシングあり） | エネルギーの変化 |
+|---|---|---|---|---|
+| 32 | $2.3\times10^{-2}$ | $-9.9\times10^{-12}$ | $1.6\times10^{-2}$ | $6.8\times10^{-5}$ |
+| 64 | $4.9\times10^{-3}$ | $-1.2\times10^{-12}$ | $1.6\times10^{-3}$ | $7.9\times10^{-7}$ |
+| 128 | $4.7\times10^{-4}$ | $-7.9\times10^{-14}$ | $3.7\times10^{-5}$ | $4.0\times10^{-10}$ |
+| 192 | $4.0\times10^{-5}$ | $-1.6\times10^{-14}$ | $1.1\times10^{-6}$ | $3.7\times10^{-13}$ |
+:::
+
+デエイリアシングされた方法では、エネルギーは時間積分の誤差の範囲で保存される（\ref{num:galerkin-energy-conservation} の 2）。衝撃波の前の滑らかな解では、エイリアシングによる誤差も $N$ とともに速く小さくなり、残すモードが多い分だけエイリアシングを許した方法の誤差のほうが小さい。$t=0.8$ の解は $t=1$ の特異点に近く、解析的である帯の幅が狭いので、収束は解析的な例より遅い。
+
+::: example 衝撃波の後：エイリアシングによる破綻 {#num:burgers-after-shock-example keywords="after the shock time t = 1, the dealiased Galerkin scheme keeps the energy 0.5 and stays bounded (with Gibbs oscillations), while the aliased scheme blows up at t ≈ 1.43 (N = 64) and t ≈ 1.27 (N = 128); spectral viscosity"}
+同じ問題を $\Delta t=\frac{0.1}N$ で $t=5$ まで続けると、デエイリアシングされた方法ではエネルギーが初期値 $0.5$ のまま保たれ、解は有界にとどまる（$N=64$ で $t=5$ の $\max\abs u\approx1.50$）。一方、エイリアシングを許した方法は $N=64$ で $t\approx1.43$、$N=128$ で $t\approx1.27$ に数値が発散した（2027-01-01 に NumPy で計算）。ただし、衝撃波の後のガレルキン解はエネルギーを保存するため、衝撃波で運動エネルギーが失われる物理的な解（\ref{pde:entropy-solution}）とは異なり、衝撃波のまわりに振動を伴う（$\max\abs u$ は初期値の最大 $1$ を超えている）。E. Tadmor は、高い周波数だけに働く小さな人工粘性（スペクトル粘性）を加えたフーリエ法が振動を抑え、エントロピー解に収束することを示した（E. Tadmor, "Convergence of spectral methods for nonlinear conservation laws", *SIAM J. Numer. Anal.* 26 (1989) 30–44。書誌と要旨は 2027-01-01 に著者の所属大学の文献リポジトリの記録で確認し、本文は読んでいない）。
+:::
+
+::: example KdV 方程式のソリトン {#num:kdv-soliton-spectral-example keywords="KdV u_t + u u_x + u_xxx = 0 with the soliton 3c sech^2(sqrt(c)(x - ct)/2), period 40, c = 1, T = 10: Fourier pseudospectral method with 2/3 dealiasing and integrating factor RK4, maximum errors 2.3e-1, 1.2e-2, 6.8e-4, 2.3e-6, 4.6e-8 for N = 32, 48, 64, 96, 128; saturation at 2.6e-8 due to the periodization of the soliton"}
+KdV 方程式 $u_{t}+uu_{x}+u_{xxx}=0$ は、$c>0$ について進行波解（ソリトン）$u=3c\operatorname{sech}^{2}\bigl(\frac{\sqrt c}2(x-ct-x_{0})\bigr)$ をもつ（代入して確かめられる。\ref{phys:page-kdv-soliton} も参照）。周期 $40$ の区間で $c=1$、$x_{0}=-10$ とし、線形項 $u_{xxx}$ を積分因子 $e^{-ik^{3}t}$ で正確に扱い（係数ごとに $\hat v_{k}\defeq e^{-ik^{3}t}\hat u_{k}$ と変数変換する）、非線形項を 2/3 規則でデエイリアシングして、古典的ルンゲ–クッタ法（$\Delta t=10^{-3}$）で $t=10$ まで解いた。ここで $k$ は周期 $40$ に合わせた波数 $\frac{2\pi}{40}n$ である。厳密解との最大誤差は $N=32,48,64,96,128$ で $2.3\times10^{-1}$、$1.2\times10^{-2}$、$6.8\times10^{-4}$、$2.3\times10^{-6}$、$4.6\times10^{-8}$ で、$N=256$ では $2.6\times10^{-8}$ にとどまった（2027-01-01 に NumPy で計算。$\Delta t=2\times10^{-3}$ でも $N=128$ の誤差は変わらなかったので、時間積分の誤差は無視できる）。$N\le128$ では誤差は指数関数的に減る。$N=256$ で頭打ちになるのは、周期 $40$ に並べたソリトンが実数直線上のソリトンと $3\cdot4e^{-20}\approx2.5\times10^{-8}$ 程度ずれる（ソリトンの裾が隣の周期と重なる）ためである。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{num:two-thirds-rule} は三角多項式の周波数の足し算だけを使い、方程式には依存しない。\ref{num:galerkin-energy-conservation} の 2 は、非線形項が $P_{K}$ を通じて $V_{K}$ に直交射影されることと保存形であることだけを使い、時間について連続のまま述べた。時間積分法によってはエネルギーが厳密には保存されない（ルンゲ–クッタ法では $\Delta t$ の高次の誤差が残る）。
+
+**変形と一般化.** $d$ 次元の非圧縮性ナヴィエ–ストークス方程式の周期的なスペクトル法でも、2 次の非線形項には各方向に同じ 2/3 規則が使われる。デエイリアシングの代わりに、格子を半分ずらした二つの計算を平均してエイリアシングの主要部分を打ち消す方法（位相シフト法）もある（ここでは扱わない）。エイリアシングを許した場合でも、非線形項を保存形と非保存形の平均（歪対称形）で書くと、離散的なエネルギー保存が回復することが知られている（ここでは証明しない）。
+
+**高い視点から.** 積のエイリアシングは、周波数の加法 $\Z\times\Z\to\Z$ と標本化による商写像 $\Z\to\Z/N\Z$ の相性の悪さの表れである。2/3 規則は、周波数 $[-K,K]$ の二つの集合の和 $[-2K,2K]$ が、$N$ だけずらした $[-K,K]$ と交わらない条件にすぎない。比喩で言えば、格子での積は狭い部屋で合奏するようなもので、高い音が壁に反響して低い音に混ざる。部屋を $\frac32$ 倍に広げて（ゼロ詰め）演奏し、聞きたい音域だけを取り出せば、反響は聞きたい音に届かない。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

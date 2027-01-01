@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ガレルキン法・コロケーション法と時間発展の安定性 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/09-spectral-methods/06-galerkin-collocation.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ガレルキン法・コロケーション法と時間発展の安定性 {#num:page-spectral-galerkin-collocation keywords="Fourier-Galerkin method and Fourier collocation (pseudospectral) method for the periodic Helmholtz equation -u'' + sigma u = f, Galerkin solution equals the truncated Fourier series of the exact solution, collocation solution equals L^{-1} applied to the trigonometric interpolant of f, error estimates in Sobolev norms, heat equation u_t = u_xx: semi-discrete Galerkin and collocation (method of lines) solutions, error uniform in time, time stepping with stability function R, normal matrices and eigenvalues, classical Runge-Kutta stability on the imaginary axis |y| <= 2 sqrt 2, CFL conditions: Fourier advection Delta t = O(N^{-1}), Fourier diffusion Delta t = O(N^{-2}), Chebyshev advection O(N^{-2}) and diffusion O(N^{-4}), A-stable implicit methods"}
+
+スペクトル法で微分方程式を解く方法には、大きく二つある。一つは、近似解を三角多項式の空間から選び、方程式の残差がその空間と直交するように決める**ガレルキン法**、もう一つは、格子点で方程式を満たすように決める**コロケーション法**（擬スペクトル法）である。このページでは、周期的なヘルムホルツ方程式 $-u''+\sigma u=f$ と熱方程式 $u_{t}=u_{xx}$ について、二つの方法の解を具体的に求め、誤差を切断誤差（\ref{num:truncated-fourier-error}）と補間誤差（\ref{num:even-trig-aliasing-error}）に帰着させて評価する。後半では、空間をスペクトル法で離散化した常微分方程式系を時間について陽的に解くときの安定性を、微分行列の固有値（\ref{num:fourier-differentiation-eigen}）から調べ、時間刻みに課される CFL 条件を導く。
+
+## 記法と定義の確認 {#num:sec-gk-notation}
+
+::: notation
+- フーリエ係数、ノルム、$H^{s}_{\mathrm{per}}$ は \ref{num:page-spectral-fourier-decay} のとおりとし、$\langle u,v\rangle\defeq\frac1{2\pi}\int_{0}^{2\pi}u\bar v\,dx$ とする。$V_{K}\defeq\operatorname{span}\{e_{k}:\abs k\le K\}$ とおく。
+- $N=2m$、格子点 $x_{j}$、$\mathcal T'_{N}$、三角補間 $I_{N}$、微分行列 $D_{N}$、$D^{(2)}_{N}$ は \ref{num:page-spectral-trig-interpolation}、\ref{num:page-spectral-fourier-differentiation} のとおりとする。
+- 一段法の安定性関数と絶対安定領域は \ref{num:a-stability} のとおりとする。ルンゲ–クッタ法の記号と古典的な 4 段の方法（RK4）は \ref{num:explicit-runge-kutta}、\ref{num:rk-examples} による。
+- **選択公理**：このページの議論の中では使わない。
+:::
+
+## 周期的なヘルムホルツ方程式 {#num:sec-gk-helmholtz}
+
+$\sigma>0$ とし、周期 $2\pi$ の $f$ について $-u''+\sigma u=f$ を考える。フーリエ係数で書くと、$(n^{2}+\sigma)\hat u_{n}=\hat f_{n}$ である。係数ごとに $\frac1{n^{2}+\sigma}$ を掛ける写像を $L^{-1}$ と書く：$\widehat{(L^{-1}g)}_{n}\defeq\frac{\hat g_{n}}{n^{2}+\sigma}$。$L^{-1}$ は $V_{K}$ と $\mathcal T'_{N}$ を保つ（$\cos(mx)$ を $\frac{\cos(mx)}{m^{2}+\sigma}$ に写す）。
+
+::: lemma 周期的なヘルムホルツ方程式の解 {#num:periodic-helmholtz-solution keywords="for continuous periodic f with sum |hat f_n| < infinity, u = L^{-1} f = sum hat f_n/(n^2 + sigma) e_n is the unique 2 pi-periodic C^2 solution of -u'' + sigma u = f; ||L^{-1} g||_{H^{r+2}} <= max(1, 1/sigma) ||g||_{H^r}"}
+1. $f$ が連続で $\sum\abs{\hat f_{n}}<\infty$ なら、$u\defeq L^{-1}f$ は $-u''+\sigma u=f$ を満たす周期 $2\pi$ の $C^{2}$ 級関数で、そのような関数はこれだけである。
+2. $r\ge0$、$g\in H^{r}_{\mathrm{per}}$ なら $\norm{L^{-1}g}_{H^{r+2}}\le\max(1,\sigma^{-1})\norm g_{H^{r}}$ である。
+:::
+
+::: proof
+**Step 1（1：存在）.** 【主張：$L^{-1}f$ は $C^{2}$ 級の解。】 $\sum_{n}n^{2}\frac{\abs{\hat f_{n}}}{n^{2}+\sigma}\le\sum\abs{\hat f_{n}}<\infty$ なので、\ref{num:fourier-algebraic-decay} の 3 から $u$ は $C^{2}$ 級で、$-u''+\sigma u=\sum(n^{2}+\sigma)\hat u_{n}e_{n}=\sum\hat f_{n}e_{n}=f$（\ref{four:absolutely-convergent}）である。
+
+**Step 2（1：一意性）.** 【主張：$C^{2}$ 級の解はただ一つ。】 $v$ が $C^{2}$ 級の解なら、\ref{num:fourier-algebraic-decay} の 1 から $\widehat{(v'')}_{n}=-n^{2}\hat v_{n}$ で、$(n^{2}+\sigma)\hat v_{n}=\hat f_{n}$ である。$v$ と $u$ は係数がすべて一致する連続関数なので、\ref{four:uniqueness} から等しい。
+
+**Step 3（2）.** 【主張：2。】 $\frac{1+n^{2}}{n^{2}+\sigma}\le\max(1,\sigma^{-1})$ から、$(1+n^{2})^{r+2}\frac{\abs{\hat g_{n}}^{2}}{(n^{2}+\sigma)^{2}}\le\max(1,\sigma^{-1})^{2}(1+n^{2})^{r}\abs{\hat g_{n}}^{2}$ である。
+:::
+
+::: definition フーリエ・ガレルキン法とフーリエ・コロケーション法 {#num:fourier-galerkin-collocation keywords="Fourier-Galerkin: u_K in V_K with <-u_K'' + sigma u_K - f, e_k> = 0 for |k| <= K; Fourier collocation: u_N in T'_N with -u_N''(x_j) + sigma u_N(x_j) = f(x_j) for all grid points, i.e. (-D^{(2)}_N + sigma I) v = (f(x_j))" index="フーリエ・ガレルキン法|ふーりえがれるきんほう, フーリエ・コロケーション法|ふーりえころけーしょんほう, 擬スペクトル法|ぎすぺくとるほう" refname="フーリエ・ガレルキン法とフーリエ・コロケーション法"}
+1. $\langle-u_{K}''+\sigma u_{K}-f,e_{k}\rangle=0$（$\abs k\le K$）を満たす $u_{K}\in V_{K}$ を、$-u''+\sigma u=f$ の**フーリエ・ガレルキン解**という。
+2. $-u_{N}''(x_{j})+\sigma u_{N}(x_{j})=f(x_{j})$（$0\le j\le N-1$）を満たす $u_{N}\in\mathcal T'_{N}$ を**フーリエ・コロケーション解**という。格子点での値 $v\defeq(u_{N}(x_{j}))_{j}$ は $(-D^{(2)}_{N}+\sigma I)v=(f(x_{j}))_{j}$ を満たす。
+:::
+
+::: intuition
+ガレルキン法は、残差を近似の空間のすべての波に対して「平均して」$0$ にする。コロケーション法は、残差を格子点で $0$ にする。前者は係数の積分を必要とし、後者は格子点での値と FFT だけで計算できる。
+:::
+
+::: theorem ヘルムホルツ方程式のガレルキン解とコロケーション解の誤差 {#num:helmholtz-spectral-error keywords="the Fourier-Galerkin solution is u_K = S_K u and ||u - u_K||_{H^r} <= (K+1)^{-(s+2-r)} max(1, 1/sigma) ||f||_{H^s}; the collocation solution exists uniquely, u_N = L^{-1} I_N f, u - u_N = L^{-1}(f - I_N f), ||u - u_N||_{H^{r+2}} <= max(1, 1/sigma) sqrt(1 + 2^{r+1} zeta(2s)) m^{r-s} ||f||_{H^s} for s > 1/2; ||u - u_N||_infinity <= (2/sigma) sum_{|n| >= m} |hat f_n|" index="スペクトル法の誤差評価|すぺくとるほうのごさひょうか" refname="ヘルムホルツ方程式のガレルキン解とコロケーション解の誤差"}
+$f$ を周期 $2\pi$ の連続関数で $\sum\abs{\hat f_{n}}<\infty$ とし、$u=L^{-1}f$ とする。
+1. ガレルキン解はただ一つあり、$u_{K}=S_{K}u$ である。$s\ge0$、$f\in H^{s}_{\mathrm{per}}$、$0\le r\le s+2$ なら $\norm{u-u_{K}}_{H^{r}}\le(K+1)^{-(s+2-r)}\max(1,\sigma^{-1})\norm f_{H^{s}}$ である。
+2. コロケーション解はただ一つあり、$u_{N}=L^{-1}I_{N}f$、したがって $u-u_{N}=L^{-1}(f-I_{N}f)$ である。
+3. $s>\frac12$、$0\le r\le s$、$f\in H^{s}_{\mathrm{per}}$ なら
+$$
+\norm{u-u_{N}}_{H^{r+2}}\le\max(1,\sigma^{-1})\sqrt{1+2^{r+1}\zeta(2s)}\,m^{r-s}\norm f_{H^{s}}
+$$
+である。また $\norm{u-u_{N}}_{\infty}\le\frac2\sigma\sum_{\abs n\ge m}\abs{\hat f_{n}}$ である。
+:::
+
+::: intuition
+ガレルキン解は真の解のフーリエ級数をちょうど $K$ 番目で切ったものになり、コロケーション解は右辺 $f$ を三角補間してから方程式を正確に解いたものになる。どちらの誤差も右辺（または解）の高い周波数の成分の大きさで決まるので、右辺が解析的なら誤差は指数関数的に小さい。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：$u_{K}=S_{K}u$ と誤差。】 $u_{K}=\sum_{\abs k\le K}d_{k}e_{k}$ とすると、$\langle-u_{K}''+\sigma u_{K},e_{k}\rangle=(k^{2}+\sigma)d_{k}$、$\langle f,e_{k}\rangle=\hat f_{k}$ なので、条件は $d_{k}=\frac{\hat f_{k}}{k^{2}+\sigma}=\hat u_{k}$ と同値である。誤差は \ref{num:truncated-fourier-error} の 2（$s$ を $s+2$ として）と \ref{num:periodic-helmholtz-solution} の 2 による。
+
+**Step 2（2）.** 【主張：$u_{N}=L^{-1}I_{N}f$。】 $w\in\mathcal T'_{N}$ の離散フーリエ係数を $\tilde w_{k}$（$-m<k\le m$）とすると、\ref{num:spectral-derivative-fft} の 2 から $-w''+\sigma w$ の格子点での値の離散フーリエ係数は $(k^{2}+\sigma)\tilde w_{k}$ である。$\mathcal T'_{N}$ の元は格子点での値で決まり（\ref{num:even-trig-cardinal} の 1）、値と離散フーリエ係数は DFT で一対一に対応するので、コロケーションの条件は $(k^{2}+\sigma)\tilde w_{k}=\tilde f_{k}$（$-m<k\le m$）と同値である。これはただ一つの解 $\tilde w_{k}=\frac{\tilde f_{k}}{k^{2}+\sigma}$ をもち、その $w$ は $L^{-1}I_{N}f$ に等しい（$I_{N}f$ の係数は $\tilde f_{k}$ で、ナイキスト・モード $\tilde f_{m}\cos(mx)$ は $L^{-1}$ で $\frac{\tilde f_{m}}{m^{2}+\sigma}\cos(mx)$ に写る）。$u-u_{N}=L^{-1}f-L^{-1}I_{N}f$ である。
+
+**Step 3（3）.** 【主張：3。】 Step 2、\ref{num:periodic-helmholtz-solution} の 2、\ref{num:even-trig-aliasing-error} の 3 から $H^{r+2}$ の評価を得る。一様ノルムについては、$f-I_{N}f=\sum\varepsilon_{n}e_{n}$（\ref{num:even-trig-aliasing-error} の証明の Step 2）とすると $\abs{(u-u_{N})(x)}\le\sum_{n}\frac{\abs{\varepsilon_{n}}}{n^{2}+\sigma}\le\frac1\sigma\sum\abs{\varepsilon_{n}}$ で、同じ証明の Step 3 から $\sum\abs{\varepsilon_{n}}\le2\sum_{\abs n\ge m}\abs{\hat f_{n}}$ である。
+
+::: hypcheck
+- **$\sigma>0$**：\ref{num:periodic-helmholtz-solution} と Step 2 で $n^{2}+\sigma\neq0$ に使った。$\sigma=0$（ポアソン方程式）では $\hat f_{0}=0$ が解の存在に必要で、解は定数の差を除いて一意になる。その場合も平均 $0$ の関数の空間で同じ議論が成り立つ。
+- **定数係数**：Step 2 で微分作用素が離散フーリエ係数ごとの掛け算になることに使った。変数係数 $-u''+c(x)u=f$ のコロケーション法の行列は $-D^{(2)}_{N}+\operatorname{diag}(c(x_{j}))$ で、FFT では対角化されない。
+:::
+:::
+
+::: example ガレルキン解とコロケーション解の比較 {#num:helmholtz-spectral-example keywords="-u'' + u = f with u = e^{sin x}: normalized L^2 errors of collocation (N points) and Galerkin (|k| <= N/2) solutions"}
+$\sigma=1$、$u(x)=e^{\sin x}$（$f=u(1+\sin x-\cos^{2}x)$）とする。$N$ 点のコロケーション解と、$\abs k\le\frac N2$ のガレルキン解の誤差 $\norm{u-\cdot}_{2}$ を、$2^{12}$ 点の FFT で求めた係数から計算すると、$N=8,12,16,20,24$ でコロケーション解は $1.1\times10^{-3}$、$4.9\times10^{-6}$、$1.5\times10^{-8}$、$3.2\times10^{-11}$、$4.9\times10^{-14}$、ガレルキン解は $3.9\times10^{-4}$、$2.3\times10^{-6}$、$7.8\times10^{-9}$、$1.8\times10^{-11}$、$2.8\times10^{-14}$ であった（2027-01-01 に NumPy で計算）。どちらも指数関数的に収束し、コロケーション解の誤差はガレルキン解の 1.7〜2.9 倍である。
+:::
+
+## 熱方程式 {#num:sec-gk-heat}
+
+周期 $2\pi$ の初期値 $f$ に対する熱方程式 $u_{t}=u_{xx}$ の解を $u(t)=E(t)f\defeq\sum_{n}\hat f_{n}e^{-n^{2}t}e_{n}$ と書く。\ref{four:heat-equation}（周期 $1$、$U_{t}=U_{yy}$）の解 $U$ から $u(t,x)\defeq U(\frac{t}{4\pi^{2}},\frac{x}{2\pi})$ とおけば、$u$ は周期 $2\pi$ の $u_{t}=u_{xx}$ の解で、この級数で表される。$E(t)$ は係数ごとに $e^{-n^{2}t}\le1$ を掛けるので、すべての $r\ge0$ で $\norm{E(t)g}_{H^{r}}\le\norm g_{H^{r}}$ であり、$V_{K}$ と $\mathcal T'_{N}$ を保つ。
+
+::: theorem 熱方程式の半離散スペクトル法の誤差 {#num:heat-spectral-error keywords="semi-discrete Fourier-Galerkin solution u_K(t) = S_K u(t) with error <= (K+1)^{-(s-r)} e^{-(K+1)^2 t} ||f||_{H^s}; method of lines with Fourier collocation v' = D^{(2)}_N v, v(0) = (f(x_j)): u_N(t) = I_N v(t) = E(t) I_N f and ||u(t) - u_N(t)||_{H^r} <= sqrt(1 + 2^{r+1} zeta(2s)) m^{r-s} ||f||_{H^s} uniformly in t >= 0" index="熱方程式のスペクトル法|ねつほうていしきのすぺくとるほう, method of lines|めそっどおぶらいんず" refname="熱方程式の半離散スペクトル法の誤差"}
+$f$ を周期 $2\pi$ の連続関数で $\sum\abs{\hat f_{n}}<\infty$ とし、$u(t)=E(t)f$ とする。
+1. （ガレルキン法）$u_{K}\colon[0,\infty)\to V_{K}$ が $\langle\partial_{t}u_{K}-\partial_{x}^{2}u_{K},e_{k}\rangle=0$（$\abs k\le K$）、$u_{K}(0)=S_{K}f$ を満たすなら、$u_{K}(t)=S_{K}u(t)$ で、$0\le r\le s$、$f\in H^{s}_{\mathrm{per}}$ なら $\norm{u(t)-u_{K}(t)}_{H^{r}}\le(K+1)^{-(s-r)}e^{-(K+1)^{2}t}\norm f_{H^{s}}$ である。
+2. （コロケーション法）$v\colon[0,\infty)\to\C^{N}$ を $v'=D^{(2)}_{N}v$、$v(0)=(f(x_{j}))_{j}$ の解とし、$u_{N}(t)\defeq I_{N}v(t)$ とする。このとき $u_{N}(t)=E(t)I_{N}f$、$u(t)-u_{N}(t)=E(t)(f-I_{N}f)$ で、$s>\frac12$、$0\le r\le s$、$f\in H^{s}_{\mathrm{per}}$ なら、すべての $t\ge0$ で
+$$
+\norm{u(t)-u_{N}(t)}_{H^{r}}\le\sqrt{1+2^{r+1}\zeta(2s)}\,m^{r-s}\norm f_{H^{s}}
+$$
+である。
+:::
+
+::: intuition
+熱方程式は高い周波数ほど速く減衰させるので、スペクトル法の誤差は時間が経っても増えない。コロケーション法の解は、初期値を三角補間してから熱方程式を正確に解いたものにちょうど等しく、誤差は初期値の補間誤差を熱の流れで運んだものである。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：$u_{K}=S_{K}u$。】 $u_{K}(t)=\sum_{\abs k\le K}d_{k}(t)e_{k}$ とすると、条件は $d_{k}'=-k^{2}d_{k}$、$d_{k}(0)=\hat f_{k}$ で、その解は $d_{k}(t)=\hat f_{k}e^{-k^{2}t}$ である（線形常微分方程式の解の一意性）。誤差は $\sum_{\abs n>K}(1+n^{2})^{r}e^{-2n^{2}t}\abs{\hat f_{n}}^{2}$ の平方根で、$\abs n\ge K+1$ では $e^{-2n^{2}t}\le e^{-2(K+1)^{2}t}$、$(1+n^{2})^{r-s}\le(K+1)^{-2(s-r)}$ である。
+
+**Step 2（2：係数の方程式）.** 【主張：$u_{N}(t)=E(t)I_{N}f$。】 $v(t)$ の離散フーリエ係数を $\tilde v_{k}(t)$（$-m<k\le m$）とする。DFT は定数の線形写像なので、\ref{num:spectral-derivative-fft} の 2 から $v'=D^{(2)}_{N}v$ は $\tilde v_{k}'=-k^{2}\tilde v_{k}$ と同値で、$\tilde v_{k}(0)=\tilde f_{k}$ から $\tilde v_{k}(t)=\tilde f_{k}e^{-k^{2}t}$ である。したがって $u_{N}(t)=\sum_{\abs k<m}\tilde f_{k}e^{-k^{2}t}e_{k}+\tilde f_{m}e^{-m^{2}t}\cos(mx)=E(t)I_{N}f$ である。
+
+**Step 3（2：誤差）.** 【主張：2 の評価。】 $u(t)-u_{N}(t)=E(t)f-E(t)I_{N}f=E(t)(f-I_{N}f)$ で、$\norm{E(t)g}_{H^{r}}\le\norm g_{H^{r}}$ と \ref{num:even-trig-aliasing-error} の 3 による。
+
+::: hypcheck
+- **周期境界条件と定数係数**：Step 1 と Step 2 で、微分作用素がフーリエ係数ごとの掛け算になることに使った。
+- **熱方程式の散逸性**（$e^{-n^{2}t}\le1$）：Step 3 で誤差が時間とともに増えないことに使った。波動方程式のように $\abs{e^{\lambda_{n}t}}=1$ の場合も同じ評価が成り立つが、増大するモードがある方程式では成り立たない。
+:::
+:::
+
+## 時間発展と安定性 {#num:sec-gk-stability}
+
+空間をスペクトル法で離散化すると、線形の問題は $v'=Av$（$A$ は微分行列から作った行列）という常微分方程式系になる（**method of lines**）。これを時間刻み $\Delta t$ の一段法で解くと、安定性関数 $R$ について $v_{n+1}=R(\Delta tA)v_{n}$ となる。
+
+::: lemma 線形系への陽的ルンゲ–クッタ法と古典的ルンゲ–クッタ法の安定性関数 {#num:rk4-stability-imaginary keywords="an explicit Runge-Kutta method applied to y' = Ay gives y_{n+1} = R(hA) y_n with the same polynomial R as for y' = lambda y, lambda complex; classical RK4 has R(z) = 1 + z + z^2/2 + z^3/6 + z^4/24; |R(iy)|^2 = 1 - y^6/72 + y^8/576, so |R(iy)| <= 1 iff |y| <= 2 sqrt 2"}
+1. 陽的ルンゲ–クッタ法を $y'=Ay$（$A\in M_{d}(\C)$）に適用すると、ある多項式 $R$ について $y_{n+1}=R(hA)y_{n}$ で、$R$ は同じ方法を $y'=\lambda y$（$\lambda\in\C$）に適用したときの $y_{n+1}=R(h\lambda)y_{n}$ の $R$ と同じである。
+2. 古典的ルンゲ–クッタ法では $R(z)=1+z+\frac{z^{2}}2+\frac{z^{3}}6+\frac{z^{4}}{24}$ である。
+3. 実数 $y$ について $\abs{R(iy)}^{2}=1-\frac{y^{6}}{72}+\frac{y^{8}}{576}$ で、$\abs{R(iy)}\le1$ と $\abs y\le2\sqrt2$ は同値である。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：1。】 段 $k_{i}=A\bigl(y_{n}+h\sum_{j<i}a_{ij}k_{j}\bigr)$ について、$i$ についての帰納法で $k_{i}=Aq_{i}(hA)y_{n}$（$q_{i}$ は方法の係数だけで決まる多項式）を示す。$k_{1}=Ay_{n}$ で、$k_{j}=Aq_{j}(hA)y_{n}$（$j<i$）なら $k_{i}=A\bigl(1+\sum_{j<i}a_{ij}hAq_{j}(hA)\bigr)y_{n}$ で、$q_{i}(z)\defeq1+z\sum_{j<i}a_{ij}q_{j}(z)$ とすればよい。よって $y_{n+1}=y_{n}+h\sum_{i}b_{i}k_{i}=R(hA)y_{n}$、$R(z)\defeq1+z\sum_{i}b_{i}q_{i}(z)$ である。$d=1$、$A=\lambda$ でも同じ計算である。
+
+**Step 2（2）.** 【主張：2。】 $z=h\lambda$ として Step 1 の漸化式を計算すると、$q_{1}=1$、$q_{2}=1+\frac z2$、$q_{3}=1+\frac z2+\frac{z^{2}}4$、$q_{4}=1+z+\frac{z^{2}}2+\frac{z^{3}}4$ で、
+$$
+R(z)=1+\frac z6\bigl(q_{1}+2q_{2}+2q_{3}+q_{4}\bigr)=1+\frac z6\Bigl(6+3z+z^{2}+\frac{z^{3}}4\Bigr)
+$$
+となり、主張の式を得る。
+
+**Step 3（3）.** 【主張：3。】 $R(iy)=\bigl(1-\frac{y^{2}}2+\frac{y^{4}}{24}\bigr)+i\bigl(y-\frac{y^{3}}6\bigr)$ で、実部の 2 乗は $1-y^{2}+\frac{y^{4}}3-\frac{y^{6}}{24}+\frac{y^{8}}{576}$、虚部の 2 乗は $y^{2}-\frac{y^{4}}3+\frac{y^{6}}{36}$ である。足すと $1-\frac{y^{6}}{72}+\frac{y^{8}}{576}$ で、これが $1$ 以下であることは $y^{8}\le8y^{6}$、すなわち $y^{2}\le8$ と同値である。
+:::
+
+::: theorem 正規行列の時間発展の安定性 {#num:normal-matrix-stability keywords="if A is normal with eigenvalues lambda_l and R is a polynomial (or rational without poles at Delta t lambda_l), then ||R(Delta t A)^n||_2 = max_l |R(Delta t lambda_l)|^n; hence sup_n ||R(Delta t A)^n|| <= 1 iff Delta t lambda_l lies in the stability region for all l, and otherwise the norms grow exponentially" index="正規行列の安定性|せいきぎょうれつのあんていせい" refname="正規行列の時間発展の安定性"}
+$A\in M_{d}(\C)$ を正規行列とし、固有値を $\lambda_{1},\dots,\lambda_{d}$ とする。$R$ を多項式（または $\Delta t\lambda_{l}$ に極をもたない有理関数）とすると、すべての $n\ge0$ で $\norm{R(\Delta tA)^{n}}_{2}=\max_{l}\abs{R(\Delta t\lambda_{l})}^{n}$ である。したがって、次は同値である：(i) $\sup_{n}\norm{R(\Delta tA)^{n}}_{2}<\infty$、(ii) $\sup_{n}\norm{R(\Delta tA)^{n}}_{2}\le1$、(iii) すべての $l$ で $\Delta t\lambda_{l}$ が絶対安定領域 $S$ に属する。
+:::
+
+::: intuition
+微分行列が正規行列なら、時間発展の安定性は固有値だけで決まる。すべての固有値に時間刻みを掛けた点が時間積分法の安定領域に入っていれば数値解は増大せず、一つでもはみ出せば、その固有ベクトルの成分が指数関数的に増大する。
+:::
+
+::: proof
+**Step 1（対角化）.** 【主張：$\norm{R(\Delta tA)^{n}}_{2}=\max_{l}\abs{R(\Delta t\lambda_{l})}^{n}$。】 正規行列はユニタリ行列 $Q$ で $A=Q\Lambda Q^{\ast}$（$\Lambda$ は対角）と対角化される。すると $R(\Delta tA)^{n}=QR(\Delta t\Lambda)^{n}Q^{\ast}$ で、ユニタリ行列を掛けてもスペクトルノルムは変わらないので、対角行列 $R(\Delta t\Lambda)^{n}$ のノルム、すなわち対角成分の絶対値の最大値に等しい。
+
+**Step 2（同値性）.** 【主張：(i)(ii)(iii) は同値。】 Step 1 から、(iii) なら各 $n$ でノルムは $1$ 以下で (ii)、(ii) なら (i) は明らかである。(iii) が成り立たなければ、ある $l$ で $\abs{R(\Delta t\lambda_{l})}>1$ で、ノルムは $n$ について指数関数的に増大し (i) が成り立たない。
+
+::: hypcheck
+- **$A$ が正規であること**：Step 1 で、ユニタリ行列による対角化に使った。正規でない行列では、固有値が安定領域に入っていても $\norm{R(\Delta tA)^{n}}$ が一時的に大きくなりうる。一般の対角化可能な行列では $\kappa_{2}(Q)$ 倍の因子が入る（\ref{num:a-stable-linear-systems} と同じ）。
+:::
+:::
+
+::: corollary フーリエ・スペクトル法の CFL 条件 {#num:spectral-cfl keywords="Fourier collocation for u_t + u_x = 0 with RK4 is stable iff Delta t (m - 1) <= 2 sqrt 2, i.e. Delta t = O(N^{-1}); Fourier collocation for u_t = u_xx with forward Euler is stable iff Delta t m^2 <= 2, i.e. Delta t <= 8/N^2 = O(N^{-2}); A-stable implicit methods are unconditionally stable for diffusion" index="CFL 条件（スペクトル法）|しーえふえるじょうけんすぺくとるほう" refname="フーリエ・スペクトル法の CFL 条件"}
+$N=2m\ge4$ とする。
+1. 移流方程式 $u_{t}+u_{x}=0$ のフーリエ・コロケーション法 $v'=-D_{N}v$ を古典的ルンゲ–クッタ法で解くとき、$\sup_{n}\norm{R(-\Delta tD_{N})^{n}}_{2}\le1$ と $\Delta t\le\frac{2\sqrt2}{m-1}$ は同値である。
+2. 熱方程式 $u_{t}=u_{xx}$ のフーリエ・コロケーション法 $v'=D^{(2)}_{N}v$ を陽的オイラー法で解くとき、$\sup_{n}\norm{(I+\Delta tD^{(2)}_{N})^{n}}_{2}\le1$ と $\Delta t\le\frac2{m^{2}}=\frac8{N^{2}}$ は同値である。
+3. 同じ熱方程式を A 安定な方法（陰的オイラー法、台形則）で解くと、すべての $\Delta t>0$ で $\norm{v_{n}}_{2}\le\norm{v_{0}}_{2}$ である。
+:::
+
+::: intuition
+陽的な方法の時間刻みは、微分行列の最も大きい固有値で決まる。フーリエの場合、1 階微分の固有値は最大で $m$ 程度、2 階微分では $m^{2}$ なので、移流では刻みを $N$ に反比例して、拡散では $N^{2}$ に反比例して小さくしなければならない。陰的な A 安定な方法ならこの制限はない。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：1。】 \ref{num:fourier-differentiation-eigen} から $-D_{N}$ は実の交代行列（正規）で、固有値は $-ik$（$\abs k\le m-1$）と $0$ である。\ref{num:normal-matrix-stability} と \ref{num:rk4-stability-imaginary} の 3 から、安定性は $\Delta t\abs k\le2\sqrt2$（$\abs k\le m-1$）と同値で、最も厳しいのは $\abs k=m-1$ である。
+
+**Step 2（2）.** 【主張：2。】 $D^{(2)}_{N}$ は実対称（正規）で固有値は $-k^{2}$（$\abs k\le m$）である。陽的オイラー法の $R(z)=1+z$ について、負の実数 $z$ で $\abs{1+z}\le1$ は $z\ge-2$ と同値なので（\ref{num:explicit-not-a-stable}）、安定性は $\Delta tk^{2}\le2$（$\abs k\le m$）と同値である。
+
+**Step 3（3）.** 【主張：3。】 $D^{(2)}_{N}$ の固有値は $\C^{-}$（閉左半平面）に入り、正規なので直交行列で対角化され $\kappa_{2}=1$ である。\ref{num:a-stable-linear-systems} から従う（そこでの仮定「固有値が $\C^{-}$ にある」を満たす）。
+:::
+
+::: example CFL 条件の数値実験 {#num:spectral-cfl-example keywords="N = 64 Fourier collocation for u_t + u_x = 0 with RK4 up to t = 20: max |v| = 2.718 with Delta t = 0.98 times the critical value, 1.06e3 with 1.02 times; RK4 real stability interval [-2.7853, 0]"}
+$N=64$（$m=32$）で、$u_{t}+u_{x}=0$、$u(0,x)=e^{\sin x}$ に振幅 $10^{-10}$ の周波数 $m-1$ の成分を加えた初期値を古典的ルンゲ–クッタ法で $t=20$ まで解いた。臨界値 $\Delta t_{c}=\frac{2\sqrt2}{31}\approx0.0912$ の $0.98$ 倍の刻みでは $\max\abs v\approx2.718$（$=\max e^{\sin x}$）のまま保たれ、$1.02$ 倍の刻みでは $\max\abs v\approx1.06\times10^{3}$ に増大した（2027-01-01 に NumPy で計算）。熱方程式を古典的ルンゲ–クッタ法で解く場合の条件は、負の実軸上の安定区間 $[-c,0]$ で決まり、$c\approx2.7853$（$\abs{R(-c)}=1$ の数値解）なので $\Delta t\le\frac{c}{m^{2}}$ である。
+:::
+
+チェビシェフ・スペクトル法では、境界条件を課した微分行列は正規行列でなく、\ref{num:normal-matrix-stability} の同値性はそのままは使えない。それでも、固有値 $\lambda$ に対して $\Delta t\lambda\notin S$ なら、その固有ベクトルを初期値とする数値解は $\abs{R(\Delta t\lambda)}^{n}$ 倍に増大するので、固有値が安定領域に入ることは必要条件である。\ref{num:table-chebyshev-eigenvalues} の数値的な観察（移流で $\max\abs\lambda\approx0.089N^{2}$、拡散で $\approx0.047N^{4}$）から、陽的な方法の時間刻みは移流で $\Delta t=O(N^{-2})$、拡散で $\Delta t=O(N^{-4})$ に制限される。フーリエの場合（移流で $O(N^{-1})$、拡散で $O(N^{-2})$）より厳しく、拡散項を陰的に扱う方法（陰的・陽的の組み合わせ）が実用上重要になる理由である。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{num:helmholtz-spectral-error} と \ref{num:heat-spectral-error} の証明は、微分作用素がフーリエ係数ごとの掛け算であることだけを使い、$\sigma$ の値や熱方程式の具体形は $L^{-1}$ や $E(t)$ の有界性を通じてのみ効く。\ref{num:normal-matrix-stability} は方法がルンゲ–クッタ法であることを使わず、安定性関数で $v_{n+1}=R(\Delta tA)v_{n}$ と書けることだけを使う。
+
+**変形と一般化.** ガレルキン解は、双線形形式 $a(u,v)=\langle u',v'\rangle+\sigma\langle u,v\rangle$ について $V_{K}$ への $a$ 直交射影であり（\ref{num:galerkin-orthogonality}）、有限要素法と同じ枠組みに入る。周期的でない問題のルジャンドル・ガレルキン法やチェビシェフ・タウ法も同じ考え方で構成される。コロケーション法の誤差をガレルキン法と比較する一般的な方法は、格子点での和による離散内積が $\abs k+\abs l<N$ の積 $e_{k}\bar e_{l}$ を正確に積分すること（\ref{num:periodic-trapezoid} の 2）を使う。
+
+**高い視点から.** 周期的な定数係数の問題では、フーリエ変換が微分作用素を対角化するので、スペクトル法は「対角化された問題を有限個のモードで切る」方法であり、誤差は切り捨てたモードと折り重なったモードの大きさだけで決まる。時間発展の安定性も、各モードの増幅率 $R(\Delta t\lambda_{k})$ の問題に分解され、差分法のフォン・ノイマンの解析（\ref{num:fd-von-neumann}）と同じ形になる。違いは、スペクトル法では $\lambda_{k}$ が連続の作用素の固有値そのもの（$ik$、$-k^{2}$）である点にある。比喩で言えば、スペクトル法の時間刻みは、オーケストラで最も速く振動する楽器（最高周波数のモード）に合わせて拍を刻まなければならない指揮者の制約で、速い楽器を忠実に鳴らすほど（$N$ が大きいほど）拍は細かくなる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

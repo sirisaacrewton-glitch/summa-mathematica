@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>境界要素法とヘルムホルツ方程式 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/10-boundary-integral-equations/06-bem-helmholtz.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 境界要素法とヘルムホルツ方程式 {#num:page-bie-bem-helmholtz keywords="boundary element method: Galerkin method with piecewise constant elements for the second kind boundary integral equation in L^2(Gamma), orthogonal projection onto piecewise constants, quasi-optimality and O(h) error, collocation method, first kind Galerkin method for the single layer in H^{-1/2}; Helmholtz equation, outgoing fundamental solution (i/4) H_0^(1)(k|x|), spurious resonances at interior eigenvalues, the unit circle and zeros of Bessel functions, combined field integral equation of Brakhage-Werner, Burton-Miller formulation"}
+
+前のページのナイストレム法は、求積則で積分を置き換えた。もう一つの代表的な方法は、未知の密度を、境界を小さな要素に分けた上の**区分多項式**で近似するもので、**境界要素法**と呼ばれる。このページでは、区分定数の要素による**ガレルキン法**を第 2 種方程式に使い、その可解性と誤差 $O(h)$ を完全に証明する。選点法と第 1 種方程式のガレルキン法については、結果と出典を述べる。後半では、波動の問題に現れる**ヘルムホルツ方程式** $\Delta u+k^{2}u=0$ の境界積分方程式を扱う。そこでは、ラプラス方程式にはなかった**見かけの共鳴**（内部の固有値で積分方程式が一意に解けなくなる現象）が起こる。単位円でそれを具体的に確かめ、その回避法である結合型の積分方程式を紹介する。
+
+## 記法と定義の確認 {#num:sec-bbh-notation}
+
+::: notation
+- $\Omega$ は $C^{3}$ 級の境界曲線 $\gamma$ をもつ領域（\ref{num:bie-regular-domain}）、$\Gamma$, $\sigma$, $L$ はこれまでと同じ。二重層作用素 $K$ と、記法 $a(t,s)$, $A$, $g$, $\varphi$ は \ref{num:page-bie-nystrom} のものである。
+- $L^{2}(\Gamma)\defeq L^{2}(\Gamma,\sigma)$（実数値）に内積 $\langle\mu,\psi\rangle=\int_{\Gamma}\mu\psi\,d\sigma$ とノルム $\|\cdot\|_{2}$ を入れたヒルベルト空間を考える（\ref{meas:lp-space}, \ref{meas:riesz-fischer}）。$\|\mu\|_{2}\le L^{1/2}\|\mu\|_{\infty}$ である。
+- $0=\tau_{0}<\tau_{1}<\dots<\tau_{n}=2\pi$ を分割とし、**要素** $\Gamma_{i}\defeq\gamma([\tau_{i-1},\tau_{i}))$（$i=1,\dots,n$）、**メッシュ幅** $h\defeq\max_{i}\sigma(\Gamma_{i})$ とおく。$\Gamma$ は $\Gamma_{i}$ たちの互いに素な和である。
+- $V_{h}$ は、各要素の上で定数の関数全体（$n$ 次元）で、$P_{h}$ は $L^{2}(\Gamma)$ から $V_{h}$ への直交射影（\ref{fa:orthogonal-decomposition}）である。
+- 有界な線形作用素のノイマン級数は \ref{fa:neumann-series}、フレドホルムの二者択一は \ref{fa:fredholm-alternative}。
+:::
+
+## 区分定数のガレルキン法 {#num:sec-bbh-galerkin}
+
+$L^{2}(\Gamma)$ の上で第 2 種方程式 $\mu-2K\mu=-2f$（\ref{num:bie-interior-dirichlet} の方程式に $-2$ を掛けたもの）を考える。$\mathcal{A}\defeq2K$, $\mathfrak{g}\defeq-2f$ と書く。
+
+::: definition ガレルキン法（境界要素法） {#num:bie-galerkin-method keywords="Galerkin boundary element method with piecewise constant elements for the second kind equation mu - A mu = g in L^2(Gamma): find mu_h in V_h with <mu_h - A mu_h, v> = <g, v> for all v in V_h, equivalently mu_h - P_h A mu_h = P_h g" index="ガレルキン法（境界要素法）|がれるきんほうきょうかいようそほう, 境界要素法|きょうかいようそほう, 区分定数要素|くぶんていすうようそ"}
+$\mu_{h}\in V_{h}$ で、すべての $v\in V_{h}$ について $\langle\mu_{h}-\mathcal{A}\mu_{h},v\rangle=\langle\mathfrak{g},v\rangle$ となるものを、方程式 $\mu-\mathcal{A}\mu=\mathfrak{g}$ の**区分定数のガレルキン近似**という。要素 $\Gamma_{i}$ の上の値を $x_{i}$ とおくと、これは $n$ 元の連立 1 次方程式
+$$
+\sigma(\Gamma_{i})\,x_{i}-\sum_{j=1}^{n}\Bigl(\int_{\Gamma_{i}}\int_{\Gamma_{j}}2k(z,y)\,d\sigma(y)\,d\sigma(z)\Bigr)x_{j}=\int_{\Gamma_{i}}\mathfrak{g}\,d\sigma\qquad(i=1,\dots,n)
+$$
+である（$v$ として各要素の特性関数をとる）。
+:::
+
+::: intuition
+密度を、各要素の上で一定の値をとる階段関数で近似する。方程式を各点で満たすことは無理なので、残差が、すべての階段関数と直交するという条件で近似解を決める。
+:::
+
+::: lemma 区分定数への直交射影 {#num:bie-piecewise-projection keywords="orthogonal projection onto piecewise constants is the element average, has norm one, converges strongly to the identity as the mesh width tends to zero, satisfies ||mu - P_h mu||_infinity <= h ||d mu/ds||_infinity for C^1 densities, and ||(I - P_h) A|| -> 0 for compact A" index="区分定数への射影|くぶんていすうへのしゃえい"}
+1. $P_{h}\mu=\sum_{i}\bigl(\frac{1}{\sigma(\Gamma_{i})}\int_{\Gamma_{i}}\mu\,d\sigma\bigr)\mathbf{1}_{\Gamma_{i}}$ で、$\|P_{h}\|\le1$ である。
+2. $\mu\in C(\Gamma)$ なら $\|\mu-P_{h}\mu\|_{\infty}\le\sup\{|\mu(y)-\mu(z)|:|y-z|\le h\}$ であり、$\mu\in C^{1}(\Gamma)$ なら右辺は $h\,\|\tilde\mu\|_{\infty}$ 以下である（$\tilde\mu$ は弧長についての導関数 $\tilde\mu(\gamma(s))\defeq(\mu\circ\gamma)'(s)/|\gamma'(s)|$）。
+3. すべての $\mu\in L^{2}(\Gamma)$ について、$h\to0$ のとき $\|\mu-P_{h}\mu\|_{2}\to0$ である（分割の列はどのようにとってもよい）。
+4. $\mathcal{B}$ が $L^{2}(\Gamma)$ の上のコンパクト作用素なら、$h\to0$ のとき $\|(I-P_{h})\mathcal{B}\|\to0$ である。
+:::
+
+::: proof
+**1.** 右辺を $Q\mu$ とおく。$Q\mu\in V_{h}$ で、各 $v=\mathbf{1}_{\Gamma_{i}}$ について $\langle\mu-Q\mu,v\rangle=0$ なので、$\mu-Q\mu\perp V_{h}$ であり、$Q\mu=P_{h}\mu$ である。直交射影のノルムは $1$ 以下である（$\|\mu\|_{2}^{2}=\|P_{h}\mu\|_{2}^{2}+\|\mu-P_{h}\mu\|_{2}^{2}$）。
+
+**2.** $z\in\Gamma_{i}$ なら $\mu(z)-P_{h}\mu(z)=\frac{1}{\sigma(\Gamma_{i})}\int_{\Gamma_{i}}(\mu(z)-\mu(y))\,d\sigma(y)$ で、$y,z\in\Gamma_{i}$ については、弦の長さは弧の長さ以下なので $|y-z|\le\sigma(\Gamma_{i})\le h$ である。$C^{1}$ の場合、$y=\gamma(s)$, $z=\gamma(t)$（$s,t\in[\tau_{i-1},\tau_{i})$）について、微積分の基本定理から $|\mu(y)-\mu(z)|\le\bigl|\int_{t}^{s}|(\mu\circ\gamma)'|\,dr\bigr|\le\|\tilde\mu\|_{\infty}\bigl|\int_{t}^{s}|\gamma'(r)|\,dr\bigr|\le\|\tilde\mu\|_{\infty}h$ である。
+
+**3.** $\varepsilon>0$ とする。$C(\Gamma)$ は $L^{2}(\Gamma)$ で稠密である（\ref{num:bie-arclength} で $L^{2}(\Gamma)$ を重み $|\gamma'|$ つきの $L^{2}(0,2\pi)$ と同一視すると、重みは上下から正の定数で抑えられるので、\ref{meas:cc-dense} の $n=1$ から、$(0,2\pi)$ にコンパクト台をもつ連続関数で近似でき、それは $C(\Gamma)$ の元を与える）。$\|\mu-\eta\|_{2}<\varepsilon$ となる $\eta\in C(\Gamma)$ をとると、1 から $\|\mu-P_{h}\mu\|_{2}\le\|\mu-\eta\|_{2}+\|\eta-P_{h}\eta\|_{2}+\|P_{h}(\eta-\mu)\|_{2}<2\varepsilon+L^{1/2}\|\eta-P_{h}\eta\|_{\infty}$ で、2 と $\eta$ の一様連続性から最後の項は $h\to0$ で $0$ に近づく。
+
+**4.** $U\defeq\{\mathcal{B}\mu:\|\mu\|_{2}\le1\}$ は相対コンパクトである。$\varepsilon>0$ について、有限個の $\psi_{1},\dots,\psi_{m}\in U$ で $U$ の各点がどれかから距離 $\varepsilon$ 未満にあるものをとる。3 から、$h$ が十分小さければすべての $i$ で $\|(I-P_{h})\psi_{i}\|_{2}<\varepsilon$ である。$\|I-P_{h}\|\le1$ なので、$\psi\in U$ について $\|(I-P_{h})\psi\|_{2}<2\varepsilon$ である。
+:::
+
+::: theorem 第 2 種方程式の区分定数ガレルキン法の収束 {#num:bie-galerkin-convergence keywords="convergence of the piecewise constant Galerkin boundary element method for the second kind Dirichlet equation in L^2(Gamma): unique solvability for small mesh width, quasi-optimality ||mu - mu_h|| <= C ||mu - P_h mu||, and O(h) error for C^1 densities" index="ガレルキン法の収束|がれるきんほうのしゅうそく, 準最適性|じゅんさいてきせい" refname="区分定数ガレルキン法の収束"}
+$\Omega$ を $C^{3}$ 級の境界曲線をもつ領域、$f\in C(\Gamma)$、$\mu\in C(\Gamma)$ を $\mu-\mathcal{A}\mu=\mathfrak{g}$ の解とする。$h_{0}>0$ と $C$ があって、メッシュ幅 $h\le h_{0}$ の分割について次が成り立つ。
+1. ガレルキン近似 $\mu_{h}$ がただ一つ存在する。
+2. $\|\mu-\mu_{h}\|_{2}\le C\|\mu-P_{h}\mu\|_{2}$（準最適性）。とくに $h\to0$ で $\|\mu-\mu_{h}\|_{2}\to0$ である。
+3. $\gamma\in C^{4}$、$f\circ\gamma\in C^{1}$ なら、$\|\mu-\mu_{h}\|_{2}\le CL^{1/2}\|\tilde\mu\|_{\infty}\,h$ である。
+:::
+
+::: intuition
+ガレルキン近似の誤差は、階段関数で真の密度を近似するときの最良の誤差の定数倍を超えない。階段関数の近似の誤差は要素の大きさに比例するので、要素を半分にすると誤差もほぼ半分になる。
+:::
+
+::: proof
+**Step 1（$L^{2}$ での可逆性）.** 【主張：$\mathcal{A}$ は $L^{2}(\Gamma)$ の上のコンパクト作用素で、$I-\mathcal{A}$ は $L^{2}(\Gamma)$ の上で有界な逆をもつ】 核 $2k$ は $\Gamma\times\Gamma$ の上で連続なので、コーシー–シュワルツの不等式から、$\|\mu\|_{2}\le1$ について $|\mathcal{A}\mu(z)|\le2\|k\|_{\infty}L^{1/2}$、$|\mathcal{A}\mu(z)-\mathcal{A}\mu(z')|\le2L^{1/2}\sup_{y}|k(z,y)-k(z',y)|$ である。\ref{top:ascoli-classical.1} から $\{\mathcal{A}\mu:\|\mu\|_{2}\le1\}$ は $C(\Gamma)$ で相対コンパクトで、$\|\cdot\|_{2}\le L^{1/2}\|\cdot\|_{\infty}$ から $L^{2}(\Gamma)$ でも相対コンパクトである。$\mu\in L^{2}(\Gamma)$ が $\mu=\mathcal{A}\mu$ を満たせば、$\mu$ は（ほとんど至る所）連続関数 $\mathcal{A}\mu$ に等しく、\ref{num:bie-interior-dirichlet.1}（$f=0$）から $\mu=0$ である。\ref{fa:fredholm-alternative} から $I-\mathcal{A}$ は $L^{2}(\Gamma)$ の上で全単射で、逆は有界である。$R\defeq(I-\mathcal{A})^{-1}$ とおく。
+
+**Step 2（ガレルキン方程式の書き換え）.** 【主張：$\mu_{h}$ がガレルキン近似であることと、$\mu_{h}\in L^{2}(\Gamma)$ が $\mu_{h}-P_{h}\mathcal{A}\mu_{h}=P_{h}\mathfrak{g}$ を満たすことは同値】 ガレルキン近似の条件は、$\mu_{h}\in V_{h}$ かつ $P_{h}(\mu_{h}-\mathcal{A}\mu_{h}-\mathfrak{g})=0$、すなわち $\mu_{h}=P_{h}\mu_{h}=P_{h}\mathcal{A}\mu_{h}+P_{h}\mathfrak{g}$ である。逆に $\mu_{h}-P_{h}\mathcal{A}\mu_{h}=P_{h}\mathfrak{g}$ なら $\mu_{h}=P_{h}(\mathcal{A}\mu_{h}+\mathfrak{g})\in V_{h}$ で、両辺に $P_{h}$ を掛ければ元の条件が得られる。
+
+**Step 3（1）.** 【主張：$h$ が小さければ $I-P_{h}\mathcal{A}$ は有界な逆をもち、$\|(I-P_{h}\mathcal{A})^{-1}\|\le2\|R\|$】 $I-P_{h}\mathcal{A}=(I-\mathcal{A})+(I-P_{h})\mathcal{A}=(I-\mathcal{A})\bigl(I+R(I-P_{h})\mathcal{A}\bigr)$ である。\ref{num:bie-piecewise-projection.4} から、$h\le h_{0}$ なら $\|R(I-P_{h})\mathcal{A}\|\le\frac12$ となる $h_{0}$ がとれ、\ref{fa:neumann-series} から括弧の中は可逆で逆のノルムは $2$ 以下である。よって $I-P_{h}\mathcal{A}$ は可逆で主張の評価をもつ。Step 2 から 1 が従う。
+
+**Step 4（2）.** 【主張：準最適性】 $(I-P_{h}\mathcal{A})(\mu-\mu_{h})=\mu-P_{h}\mathcal{A}\mu-P_{h}\mathfrak{g}=\mu-P_{h}(\mathcal{A}\mu+\mathfrak{g})=\mu-P_{h}\mu$ なので、Step 3 から $C\defeq2\|R\|$ でよい。後半は \ref{num:bie-piecewise-projection.3} から従う。
+
+**Step 5（3）.** 【主張：$O(h)$】 $\gamma\in C^{4}$ なら $a$ は $C^{2}$ 級なので、\ref{meas:parameter-integrals.2} から $\mathcal{A}$ は $C(\Gamma)$ を $C^{1}(\Gamma)$ に写し、$\mu=\mathfrak{g}+\mathcal{A}\mu\in C^{1}(\Gamma)$ である。\ref{num:bie-piecewise-projection.2} と $\|\cdot\|_{2}\le L^{1/2}\|\cdot\|_{\infty}$ から従う。
+
+::: hypcheck
+- **$I-\mathcal{A}$ の可逆性**：Step 3 の摂動の議論の出発点である。これは \ref{num:bie-interior-dirichlet} の単射性から来た。
+- **$\mathcal{A}$ のコンパクト性**：Step 3 で $\|(I-P_{h})\mathcal{A}\|\to0$ を出すのに使った。$P_{h}$ そのものは $I$ にノルムで収束しない。
+- **分割の形**：要素の大きさが一様である必要はなく、メッシュ幅 $h$ だけが効いた。
+:::
+:::
+
+::: fact 選点法と第 1 種方程式のガレルキン法 {#num:bie-collocation-first-kind keywords="piecewise constant collocation for second kind equations converges with O(h) error; Galerkin method for the first kind single layer equation in H^{-1/2}(Gamma) is quasi-optimal when cap(Gamma) < 1, with error O(h^{3/2}) in the H^{-1/2} norm for smooth densities" index="選点法|せんてんほう, 第 1 種方程式のガレルキン法|だいいっしゅほうていしきのがれるきんほう"}
+ここでは証明しない。
+1. 各要素の中点で方程式を満たすように $\mu_{h}\in V_{h}$ を決める**選点法**も、第 2 種方程式では $h$ が小さければ解け、密度が $C^{1}$ 級なら誤差は上限ノルムで $O(h)$ である。射影法の一般論（選点法は補間の射影を使う射影法）による。K. E. Atkinson『The Numerical Solution of Integral Equations of the Second Kind』（Cambridge University Press, 1997）の第 3 章「Projection methods」がこの一般論を扱う。
+2. 第 1 種方程式 $S\psi=f$ では、$\operatorname{cap}(\Gamma)<1$ なら $S$ はソボレフ空間 $H^{-1/2}(\Gamma)$ の上で強圧的（$\langle S\psi,\psi\rangle\ge c\|\psi\|_{H^{-1/2}}^{2}$）であり、区分定数のガレルキン法は $H^{-1/2}(\Gamma)$ のノルムで準最適で、密度が滑らかなら誤差は $O(h^{3/2})$ である。G. C. Hsiao と W. L. Wendland『Boundary Integral Equations』（Springer, Applied Mathematical Sciences 164, 2008。第 2 版 2021）と S. A. Sauter と C. Schwab『Boundary Element Methods』（Springer Series in Computational Mathematics 39, 2011）が、ガレルキン法による境界要素法の理論を扱っている。
+
+書誌はいずれも 2027-01-01 に出版社や図書館の目録で確認した。本文は読んでおらず、各主張の書中の箇所は確かめていない。
+:::
+
+## ヘルムホルツ方程式と見かけの共鳴 {#num:sec-bbh-helmholtz}
+
+時間について周波数 $\omega$ で振動する音波 $\mathrm{Re}(u(x)e^{-i\omega t})$ の振幅 $u$ は、**ヘルムホルツ方程式** $\Delta u+k^{2}u=0$（$k=\omega/c>0$ は波数）を満たす。障害物 $\overline{\Omega}$ による散乱では、$\Omega_{e}$ の上の解で、無限遠で外向きに伝わる条件（ゾンマーフェルトの放射条件 $\partial_{r}u-iku=o(r^{-1/2})$）を満たすものを求める。
+
+::: definition ヘルムホルツ方程式の層ポテンシャル {#num:bie-helmholtz-potentials keywords="outgoing fundamental solution of the Helmholtz equation in the plane Phi_k(x) = (i/4) H_0^(1)(k|x|), Hankel function of the first kind H_n^(1) = J_n + i Y_n, single and double layer potentials S_k and D_k" index="ヘルムホルツ方程式|へるむほるつほうていしき, ハンケル関数|はんけるかんすう, 外向きの基本解|そとむきのきほんかい"}
+$J_{n}$ を第 1 種ベッセル関数（\ref{calc:bessel-function}）、$Y_{n}$ を第 2 種ベッセル関数（ノイマン関数）とし、$H_{n}^{(1)}\defeq J_{n}+iY_{n}$ を第 1 種**ハンケル関数**という。$\Phi_{k}(x)\defeq\frac{i}{4}H_{0}^{(1)}(k|x|)$（$x\ne0$）を、ヘルムホルツ方程式の外向きの基本解という。$\psi,\mu\in C(\Gamma)$ について
+$$
+S_{k}\psi(x)\defeq\int_{\Gamma}\Phi_{k}(x-y)\psi(y)\,d\sigma(y),\qquad D_{k}\mu(x)\defeq\int_{\Gamma}\partial_{\nu(y)}\Phi_{k}(x-y)\,\mu(y)\,d\sigma(y)
+$$
+とおき、境界の上の作用素 $K_{k}$, $K_{k}'$ を、ラプラスの場合（\ref{num:bie-layer-potentials}）と同じく核を境界の上で評価して定める。
+:::
+
+::: intuition
+$\Phi_{k}$ は、原点に置いた点音源から外へ広がる円筒波である。$x\to0$ では $\Phi_{k}(x)=-\frac{1}{2\pi}\log|x|+(\text{なめらかな項と }|x|^{2}\log|x|\text{ 程度の項})$ となり、ラプラス方程式の基本解と同じ特異性をもつ。そのため跳びの関係式とコンパクト性は、ラプラスの場合と同じ形で成り立つ。
+:::
+
+::: fact ヘルムホルツ方程式の境界積分方程式の可解性 {#num:bie-helmholtz-resonance keywords="for the Helmholtz equation the layer potentials satisfy the same jump relations; the exterior Dirichlet problem with radiation condition is uniquely solvable for every k > 0; the double layer equation (I/2 + K_k) mu = f fails to be injective exactly when k^2 is an interior Neumann eigenvalue, the single layer equation when k^2 is an interior Dirichlet eigenvalue; spurious resonances" index="見かけの共鳴|みかけのきょうめい, 内部共鳴|ないぶきょうめい"}
+ここでは証明しない。$\Omega$ を $C^{2}$ 級の境界曲線をもつ領域、$k>0$ とする。
+1. $S_{k}\psi$, $D_{k}\mu$ は $\Gamma$ の外でヘルムホルツ方程式と放射条件を満たし、\ref{num:bie-double-layer-jump}, \ref{num:bie-single-layer-continuous}, \ref{num:bie-single-layer-normal-jump} と同じ形の跳びの関係式が成り立つ。$K_{k}$, $K_{k}'$, $S_{k}$ は $C(\Gamma)$ の上のコンパクト作用素である。
+2. 外部ディリクレ問題（$\Omega_{e}$ で $\Delta u+k^{2}u=0$、放射条件、$\Gamma$ の上で $u=f$）は、すべての $k>0$ についてただ一つの解をもつ（レリッヒの補題による一意性）。
+3. 二重層で $u=D_{k}\mu$ とおくと方程式 $(\frac12I+K_{k})\mu=f$ が得られるが、$\frac12I+K_{k}$ が単射でないのは、ちょうど $k^{2}$ が $\Omega$ の**内部ノイマン問題の固有値**（$-\Delta v=k^{2}v$、$\partial_{\nu}v=0$ の $0$ でない解がある値）のときである。一重層で $u=S_{k}\psi$ とおくと第 1 種方程式 $S_{k}\psi=f$ が得られるが、$S_{k}$ が単射でないのは、ちょうど $k^{2}$ が**内部ディリクレ問題の固有値**のときである。
+
+この 3 の現象を**見かけの共鳴**（または内部共鳴）という。外部の問題は一意に解けるのに、それを表す積分方程式が、外部の問題と関係のない内部の固有値で一意に解けなくなる。D. Colton と R. Kress『Inverse Acoustic and Electromagnetic Scattering Theory』（Springer, Applied Mathematical Sciences 93。第 4 版 2019。書誌を出版社のページで確認、2027-01-01）が、主に 3 次元の場合にこれらの結果を扱っている（本文は読んでおらず、章や定理の位置は確かめていない）。
+:::
+
+::: example 単位円での一重層作用素 {#num:bie-circle-helmholtz keywords="on the unit circle S_k e^{i n theta} = (i pi/2) J_n(k) H_n^(1)(k) e^{i n theta}; S_k fails to be injective exactly at zeros of J_n(k), i.e. interior Dirichlet eigenvalues of the unit disc" index="単位円のヘルムホルツ一重層|たんいえんのへるむほるついちじゅうそう"}
+$\Gamma$ を単位円とし、$e_{n}(\theta)\defeq e^{in\theta}$（複素数値の密度。$S_{k}$ を複素数値の関数にそのまま延ばす）とする。グラフの加法定理
+$$
+H_{0}^{(1)}(k|x-y|)=\sum_{m\in\Z}J_{m}(k|y|)H_{m}^{(1)}(k|x|)e^{im(\theta_{x}-\theta_{y})}\qquad(|y|<|x|)
+$$
+（$\theta_{x}$, $\theta_{y}$ は $x$, $y$ の偏角。ここでは証明しない）を $|x|=r>1$ で使い、$y$ について単位円の上で積分すると、項別積分（級数は $y$ について一様収束する）から
+$$
+S_{k}e_{n}(x)=\frac{i}{4}\cdot2\pi J_{n}(k)H_{n}^{(1)}(kr)e^{in\theta_{x}}
+$$
+である。$r\downarrow1$ とすると、一重層の連続性（1 の跳びの関係式の一部）から、単位円の上で
+$$
+S_{k}e_{n}=\frac{i\pi}{2}J_{n}(k)H_{n}^{(1)}(k)\,e_{n}
+$$
+となる。$H_{n}^{(1)}(k)\ne0$（$J_{n}$ と $Y_{n}$ は共通の正の零点をもたない。ロンスキアン $J_{n}Y_{n}'-J_{n}'Y_{n}=\frac{2}{\pi x}$ による。ここでは証明しない）なので、$S_{k}e_{n}=0$ となるのは $J_{n}(k)=0$ のときに限る。一方、$J_{n}(kr)e^{in\theta}$ は単位円板で $-\Delta v=k^{2}v$ を満たし、$J_{n}(k)=0$ のとき境界で $0$ になるので、このとき $k^{2}$ は内部ディリクレ問題の固有値である。たとえば $n=0$ では、$J_{0}$ の最初の正の零点 $k\approx2.4048$ で $S_{k}$ は単射でない。この固有値の公式を、単位円の上の 1 点で $S_{k}e_{n}$ を数値積分して確かめた。$\Phi_{k}(x-y)$ から $-\frac{1}{2\pi}\log|x-y|$ を引いた残りを $N=256$ 点の台形則で、対数の部分を正確に積分すると、$k=3.7$, $n=0,1,2,5$ で相対誤差は $2\times10^{-5}$ 以下だった。特異点を除いただけの素朴な台形則では、相対誤差は $6\times10^{-2}$ から $5\times10^{-1}$ で、対数の特異性を処理する必要がわかる（Python・SciPy、2027-01-01）。
+:::
+
+::: intuition
+単位円の内側に閉じ込めた波がちょうど境界で $0$ になる振動数（太鼓の固有振動数）では、境界に塗った音源の分布 $e^{in\theta}$ が、境界の上で打ち消し合って $0$ の音圧を作る。外部の問題とは関係がないのに、境界の上だけを見る方程式にはそれが区別できない。
+:::
+
+::: fact 結合型の積分方程式 {#num:bie-combined-field keywords="combined field integral equation of Brakhage and Werner (1965): u = D_k mu - i eta S_k mu with eta > 0 gives (I/2 + K_k - i eta S_k) mu = f uniquely solvable for all k > 0; Burton-Miller (1971) formulation for the Neumann problem combining the integral equation and its normal derivative" index="結合型の積分方程式|けつごうがたのせきぶんほうていしき, CFIE|しーえふあいいー, ブラクハーゲ–ヴェルナーの方法|ぶらくはーげゔぇるなーのほうほう, バートン–ミラーの方法|ばーとんみらーのほうほう"}
+ここでは証明しない。
+1. $\eta>0$ を定数とし、解を $u=D_{k}\mu-i\eta S_{k}\mu$ の形で探すと、外部ディリクレ問題は方程式 $(\frac12I+K_{k}-i\eta S_{k})\mu=f$ に帰着し、この作用素は**すべての** $k>0$ について $C(\Gamma)$ の上で可逆である。H. Brakhage と P. Werner の論文（*Arch. Math.* 16 (1965), 325–329）による。同じ 1965 年に R. Leis（*Math. Z.* 90）と O. I. Panich も独立に同様の方法を与えた（この帰属は後の文献の記述による）。二重層と一重層の「虚数の比での結合」により、内部の問題が虚数の係数をもつロバン境界条件の問題になり、それには実数の固有値がないことが証明の要である。
+2. 外部ノイマン問題（音響的に硬い障害物）については、A. J. Burton と G. F. Miller の論文（*Proc. R. Soc. Lond. A* 323 (1971), 201–210）が、境界積分方程式とその法線微分を複素数の係数で結合する方法を与えた。これは二重層の法線微分という超特異な作用素を含む。
+
+書誌は 2027-01-01 に出版社のページと図書館の目録で確認した。論文の本文は読んでおらず、内容は二次資料と教科書の記述による。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** ガレルキン法の収束（\ref{num:bie-galerkin-convergence}）の証明で、要素が区分定数であることは、$P_{h}$ が各点で $I$ に収束すること（\ref{num:bie-piecewise-projection.3}）と近似の誤差 $O(h)$ にしか使っていない。区分 $1$ 次や高次の要素でも同じ議論で準最適性が成り立ち、近似の次数に応じた誤差になる。直交射影であること（$\|P_{h}\|\le1$）も本質的ではなく、一様に有界で各点で $I$ に収束する射影の列であればよい（選点法がそれにあたるが、補間の射影は $L^{2}$ では有界でないので、$C(\Gamma)$ で議論する）。
+
+**変形と一般化.** 境界要素法では、行列が密（すべての要素が相互作用する）で、その成分の計算に特異な二重積分が要る。前者は次のページの高速多重極法や階層行列で、後者は特異点を解析的に処理する求積で扱われる。ヘルムホルツ方程式では、波数 $k$ が大きいと 1 波長あたり一定の点数が要るので未知数が $k$ に比例して増え、さらに結合型の方程式の条件数の $k$ への依存が問題になる。3 次元の電磁波の散乱では、同じ見かけの共鳴の問題が、電場と磁場の積分方程式の結合（CFIE）で回避される。
+
+**高い視点から.** 見かけの共鳴は、「外部の問題を解くのに、境界という内部と外部の共通部分の上の方程式を使う」ことの代償である。境界の上の方程式は、内部の問題と外部の問題を同時に見ており、内部の問題が解けない（固有値をもつ）ときには、その影響が外部の問題の方程式に混ざる。結合型の方程式は、内部の問題を固有値のない問題（虚数の係数のロバン条件）にすり替える工夫である。ラプラス方程式で外部ディリクレ問題の作用素に $P$ を加えた（\ref{num:bie-exterior-dirichlet}）のも、同じく境界の方程式の核を消す工夫で、ヘルムホルツの場合はその核が波数とともに現れたり消えたりする。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

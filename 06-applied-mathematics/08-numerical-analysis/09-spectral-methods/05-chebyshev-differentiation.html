@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>チェビシェフ微分行列とコロケーション法 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/09-spectral-methods/05-chebyshev-differentiation.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# チェビシェフ微分行列とコロケーション法 {#num:page-chebyshev-differentiation keywords="differentiation matrix for polynomial interpolation, barycentric weights, l_j'(x_i) = (w_j/w_i)/(x_i - x_j), diagonal entries sum 1/(x_i - x_k) and negative row sums, node polynomial (x^2 - 1) T_N'(x), Chebyshev differential equation (1 - x^2) T'' - x T' + N^2 T = 0, barycentric weights (-1)^j delta_j at Chebyshev extreme points, Chebyshev differentiation matrix entries (c_i/c_j)(-1)^{i+j}/(x_i - x_j), D_00 = (2N^2+1)/6, D_jj = -x_j/(2(1 - x_j^2)), nilpotency, Markov inequality |T_k'| <= k^2, |T_k''| <= k^4, error of Chebyshev derivatives, Chebyshev collocation for u'' = f with u(±1) = 0, Green's function, Gauss quadrature with weight sqrt(1 - x^2) and Chebyshev polynomials of the second kind, exponential convergence, eigenvalues with boundary conditions O(N^2) and O(N^4), ultraspherical spectral method, T_k' = k U_{k-1}, T_k = (U_k - U_{k-2})/2, Olver-Townsend, Chebfun"}
+
+チェビシェフ点での補間（\ref{num:page-chebyshev-interpolation}）を微分すれば、周期的でない問題のスペクトル微分が得られる。このページでは、チェビシェフ極値点での補間多項式の導関数を格子点で評価する**チェビシェフ微分行列**の成分を、チェビシェフの微分方程式から完全に導く。次に、スペクトル微分の誤差が係数の減衰で抑えられることを示し、境界値問題 $u''=f$、$u(\pm1)=0$ のチェビシェフ・コロケーション法が、解が解析的なら指数関数的に収束することを証明する。最後に、境界条件を課した微分行列の固有値の大きさを数値的に調べ（時間発展の安定性で使う）、近年の ultraspherical スペクトル法の基礎になる恒等式と、関数を数値的に扱うソフトウェア Chebfun を紹介する。
+
+## 記法と定義の確認 {#num:sec-cd-notation}
+
+::: notation
+- $N\ge1$、チェビシェフ極値点 $x_{j}=\cos\frac{j\pi}N$（$0\le j\le N$。$x_{0}=1>x_{1}>\dots>x_{N}=-1$）、チェビシェフ係数 $a_{k}$、補間多項式 $p_{N}$、$k'$ は \ref{num:page-chebyshev-interpolation} のとおりとする。$c_{0}=c_{N}\defeq2$、$c_{j}\defeq1$（$1\le j\le N-1$）とおく。
+- 相異なる節点 $y_{0},\dots,y_{n}$ のラグランジュの基本多項式を $\ell_{j}$（\ref{num:interpolating-polynomial}）、節点多項式を $\omega(x)\defeq\prod_{k=0}^{n}(x-y_{k})$、**重心の重み**を $w_{j}\defeq\prod_{k\neq j}(y_{j}-y_{k})^{-1}=\omega'(y_{j})^{-1}$ とする。
+- 記号は \ref{num:weighted-inner-product}、\ref{num:three-term-recurrence}、\ref{num:gauss-quadrature} のとおりとする。
+- **選択公理**：このページの議論の中では使わない。
+:::
+
+## 補間多項式の微分行列 {#num:sec-cd-general}
+
+::: lemma 補間の微分行列と重心の重み {#num:interpolation-differentiation-matrix keywords="for distinct nodes, the differentiation matrix D_{ij} = l_j'(y_i) satisfies D_{ij} = (w_j/w_i)/(y_i - y_j) for i != j and D_{ii} = sum_{k != i} 1/(y_i - y_k) = omega''(y_i)/(2 omega'(y_i)) = -sum_{j != i} D_{ij}" index="微分行列|びぶんぎょうれつ, 重心の重み|じゅうしんのおもみ"}
+$D_{ij}\defeq\ell_{j}'(y_{i})$（$0\le i,j\le n$）とおくと、$p\in\mathcal P_{n}$ について $(p'(y_{i}))_{i}=D(p(y_{j}))_{j}$ であり、
+1. $i\neq j$ なら $D_{ij}=\dfrac{w_{j}/w_{i}}{y_{i}-y_{j}}$ である。
+2. $D_{ii}=\sum_{k\neq i}\dfrac1{y_{i}-y_{k}}=\dfrac{\omega''(y_{i})}{2\omega'(y_{i})}=-\sum_{j\neq i}D_{ij}$ である。
+:::
+
+::: proof
+**Step 1（行列の意味）.** 【主張：$(p'(y_{i}))=D(p(y_{j}))$。】 $p=\sum_{j}p(y_{j})\ell_{j}$（\ref{num:interpolating-polynomial} の一意性）を微分して $y_{i}$ を代入すればよい。
+
+**Step 2（1）.** 【主張：1。】 $\ell_{j}(x)=w_{j}\frac{\omega(x)}{x-y_{j}}$ である（両辺とも $\prod_{k\neq j}(x-y_{k})$ の定数倍で、$y_{j}$ での値が $1$）。$i\neq j$ なら $\omega(y_{i})=0$ なので、商の微分から $\ell_{j}'(y_{i})=w_{j}\frac{\omega'(y_{i})}{y_{i}-y_{j}}$ で、$\omega'(y_{i})=w_{i}^{-1}$ である。
+
+**Step 3（2）.** 【主張：2。】 $g_{i}(x)\defeq\prod_{k\neq i}(x-y_{k})$ とおくと $\ell_{i}=w_{i}g_{i}$、$\omega=(x-y_{i})g_{i}$ である。$\ell_{i}'(y_{i})=\frac{g_{i}'(y_{i})}{g_{i}(y_{i})}=\sum_{k\neq i}\frac1{y_{i}-y_{k}}$（積の対数微分）である。$\omega'=g_{i}+(x-y_{i})g_{i}'$、$\omega''=2g_{i}'+(x-y_{i})g_{i}''$ から $\omega'(y_{i})=g_{i}(y_{i})$、$\omega''(y_{i})=2g_{i}'(y_{i})$ で、第 2 の等式を得る。$\sum_{j}\ell_{j}=1$（定数 $1$ の補間）を微分すれば第 3 の等式を得る。
+:::
+
+## チェビシェフ微分行列の成分 {#num:sec-cd-entries}
+
+::: lemma チェビシェフの微分方程式と節点多項式 {#num:chebyshev-node-polynomial keywords="(1 - x^2) T_N'' - x T_N' + N^2 T_N = 0; T_N'(cos theta) = N sin(N theta)/sin(theta); T_N'(1) = N^2, T_N'(-1) = (-1)^{N-1} N^2, T_N''(±1) = (±1)^N N^2 (N^2 - 1)/3; the node polynomial of the Chebyshev extreme points is (x^2 - 1) T_N'(x)/(N 2^{N-1}); barycentric weights w_j = (2^{N-1}/N)(-1)^j/c_j" index="チェビシェフの微分方程式|ちぇびしぇふのびぶんほうていしき"}
+$T=T_{N}$、$K\defeq N2^{N-1}$ とする。
+1. $(1-x^{2})T''-xT'+N^{2}T=0$ かつ $(1-x^{2})T'''=3xT''+(1-N^{2})T'$（すべての $x$）である。
+2. $T'(\cos\theta)=\frac{N\sin N\theta}{\sin\theta}$（$\sin\theta\neq0$）で、$T'(1)=N^{2}$、$T'(-1)=(-1)^{N-1}N^{2}$、$T''(1)=\frac{N^{2}(N^{2}-1)}3$、$T''(-1)=\frac{(1-N^{2})T'(-1)}3$ である。
+3. チェビシェフ極値点の節点多項式は $\omega(x)=\frac{(x^{2}-1)T'(x)}{K}$ で、重心の重みは $w_{j}=\frac{2^{N-1}}{N}\cdot\frac{(-1)^{j}}{c_{j}}$ である。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：1。】 $y(\theta)\defeq T(\cos\theta)=\cos N\theta$ を微分すると $y'=-\sin\theta\,T'(\cos\theta)$、$y''=\sin^{2}\theta\,T''(\cos\theta)-\cos\theta\,T'(\cos\theta)$ で、$y''=-N^{2}y$ から $x=\cos\theta\in[-1,1]$ で第 1 式が成り立つ。左辺は多項式で、$[-1,1]$ の無限個の点で $0$ なので恒等的に $0$ である（\ref{lin:interpolation}）。第 1 式を微分すると $-2xT''+(1-x^{2})T'''-T'-xT''+N^{2}T'=0$ で、第 2 式を得る。
+
+**Step 2（2）.** 【主張：2。】 Step 1 の $y'$ の式と $y'=-N\sin N\theta$ から第 1 式を得る。第 1 の微分方程式に $x=1$ を代入すると $-T'(1)+N^{2}T(1)=0$、$T(1)=1$ から $T'(1)=N^{2}$ である。$x=-1$ では $T'(-1)+N^{2}T(-1)=0$、$T(-1)=\cos N\pi=(-1)^{N}$ から $T'(-1)=(-1)^{N-1}N^{2}$ である。第 2 式に $x=\pm1$ を代入すると $0=\pm3T''(\pm1)+(1-N^{2})T'(\pm1)$ で、$T''(\pm1)$ の値を得る。
+
+**Step 3（3：節点多項式）.** 【主張：$\omega=\frac{(x^{2}-1)T'}{K}$。】 $1\le j\le N-1$ では $\theta_{j}\defeq\frac{j\pi}N\in(0,\pi)$ で $\sin\theta_{j}\neq0$、$\sin N\theta_{j}=0$ なので、2 から $T'(x_{j})=0$ である。$T'$ は次数 $N-1$、最高次の係数 $N2^{N-1}$（\ref{num:chebyshev-minimax} の 1）の多項式で、$N-1$ 個の相異なる零点 $x_{1},\dots,x_{N-1}$ をもつので $T'=K\prod_{j=1}^{N-1}(x-x_{j})$ である。$x_{0}=1$、$x_{N}=-1$ を合わせて主張を得る。
+
+**Step 4（3：重み）.** 【主張：$w_{j}=\frac{2^{N-1}}{N}\frac{(-1)^{j}}{c_{j}}$。】 $K\omega'=2xT'+(x^{2}-1)T''$ である。$1\le j\le N-1$ では $T'(x_{j})=0$ で、1 から $(1-x_{j}^{2})T''(x_{j})=-N^{2}T(x_{j})=-N^{2}(-1)^{j}$ なので、$K\omega'(x_{j})=N^{2}(-1)^{j}$ である。$x_{0}=1$ では $K\omega'(1)=2T'(1)=2N^{2}$、$x_{N}=-1$ では $K\omega'(-1)=-2T'(-1)=2(-1)^{N}N^{2}$ である。$w_{j}=\omega'(x_{j})^{-1}$ と $\frac{K}{N^{2}}=\frac{2^{N-1}}N$ から主張を得る。
+:::
+
+::: theorem チェビシェフ微分行列の成分 {#num:chebyshev-differentiation-matrix keywords="Chebyshev differentiation matrix at x_j = cos(j pi/N): D_{ij} = (c_i/c_j)(-1)^{i+j}/(x_i - x_j) for i != j, D_{00} = (2N^2 + 1)/6, D_{NN} = -(2N^2 + 1)/6, D_{jj} = -x_j/(2(1 - x_j^2)) for 1 <= j <= N-1, with c_0 = c_N = 2 and c_j = 1 otherwise; D^{N+1} = 0" index="チェビシェフ微分行列|ちぇびしぇふびぶんぎょうれつ" refname="チェビシェフ微分行列の成分"}
+チェビシェフ極値点での補間の微分行列 $D_{N}$（$(D_{N})_{ij}\defeq\ell_{j}'(x_{i})$）の成分は
+$$
+(D_{N})_{ij}=\frac{c_{i}}{c_{j}}\cdot\frac{(-1)^{i+j}}{x_{i}-x_{j}}\qquad(i\neq j),
+$$
+$$
+(D_{N})_{00}=\frac{2N^{2}+1}6,\qquad(D_{N})_{NN}=-\frac{2N^{2}+1}6,\qquad(D_{N})_{jj}=-\frac{x_{j}}{2(1-x_{j}^{2})}\quad(1\le j\le N-1)
+$$
+である。さらに $D_{N}^{N+1}=0$ である。
+:::
+
+::: intuition
+チェビシェフ微分行列は、周期的な場合の $\cot$ の式と同じく、すべての点の値を使い、符号が一つおきに変わる。区間の端の行の成分は $N^{2}$ 程度と大きく、端の近くに点が密に集まっていることを反映している。
+:::
+
+::: proof
+**Step 1（非対角成分）.** 【主張：$i\neq j$ の式。】 \ref{num:interpolation-differentiation-matrix} の 1 と \ref{num:chebyshev-node-polynomial} の 3 から $\frac{w_{j}}{w_{i}}=\frac{(-1)^{j}c_{i}}{(-1)^{i}c_{j}}$ で、$(-1)^{j-i}=(-1)^{i+j}$ である。
+
+**Step 2（$\omega''$ の表示）.** 【主張：$K\omega''=(1+N^{2})T'+xT''$。】 $K\omega=(x^{2}-1)T'$ を 2 回微分すると $K\omega''=2T'+4xT''+(x^{2}-1)T'''$ で、\ref{num:chebyshev-node-polynomial} の 1 の第 2 式から $(x^{2}-1)T'''=-3xT''-(1-N^{2})T'$ を代入すればよい。
+
+**Step 3（内部の対角成分）.** 【主張：$(D_{N})_{jj}=-\frac{x_{j}}{2(1-x_{j}^{2})}$。】 $1\le j\le N-1$ では $T'(x_{j})=0$、$T''(x_{j})=-\frac{N^{2}(-1)^{j}}{1-x_{j}^{2}}$（\ref{num:chebyshev-node-polynomial} の証明の Step 4）で、Step 2 から $K\omega''(x_{j})=-\frac{x_{j}N^{2}(-1)^{j}}{1-x_{j}^{2}}$、また $K\omega'(x_{j})=N^{2}(-1)^{j}$ である。\ref{num:interpolation-differentiation-matrix} の 2 から $(D_{N})_{jj}=\frac{\omega''(x_{j})}{2\omega'(x_{j})}$ で、主張を得る。
+
+**Step 4（端の対角成分）.** 【主張：$(D_{N})_{00}$ と $(D_{N})_{NN}$ の値。】 $x=1$ では $K\omega'(1)=2N^{2}$、Step 2 と \ref{num:chebyshev-node-polynomial} の 2 から $K\omega''(1)=(1+N^{2})N^{2}+\frac{N^{2}(N^{2}-1)}3=\frac{N^{2}(4N^{2}+2)}3$ で、$(D_{N})_{00}=\frac{4N^{2}+2}{12}=\frac{2N^{2}+1}6$ である。$x=-1$ では $K\omega'(-1)=-2T'(-1)$、$K\omega''(-1)=(1+N^{2})T'(-1)-T''(-1)=T'(-1)\bigl(1+N^{2}-\frac{1-N^{2}}3\bigr)=T'(-1)\frac{4N^{2}+2}3$ で、$(D_{N})_{NN}=-\frac{4N^{2}+2}{12}$ である。
+
+**Step 5（冪零性）.** 【主張：$D_{N}^{N+1}=0$。】 任意の $v\in\C^{N+1}$ について $v$ を補間する $p\in\mathcal P_{N}$ をとると、\ref{num:interpolation-differentiation-matrix} から $D_{N}v$ は $p'\in\mathcal P_{N-1}$ の節点での値であり、$D_{N}^{k}v$ は $p^{(k)}$ の値である。$p^{(N+1)}=0$ である。
+
+::: hypcheck
+- **チェビシェフ極値点**：Step 1〜4 で節点多項式が $(x^{2}-1)T_{N}'$ の定数倍であることに使った。一般の節点では \ref{num:interpolation-differentiation-matrix} の式をそのまま使う。
+- **$N\ge1$**：$N=1$ では節点は $\pm1$ だけで、$(D_{1})_{00}=\frac12$、$(D_{1})_{01}=-\frac12$ となり、1 次式の傾きを与える（公式と一致する）。
+:::
+:::
+
+::: remark
+成分の式どおりに計算すると、$x_{i}-x_{j}$ の差に桁落ちが生じうるので、実際の計算では対角成分を \ref{num:interpolation-differentiation-matrix} の 2 の最後の式（非対角成分の和の符号を変えたもの）で求めることが多い。$N=8$ で二つの計算法の差は $7\times10^{-15}$ であった（2027-01-01 に NumPy で計算）。\ref{num:chebyshev-differentiation-matrix} の冪零性から、境界条件を課さない $D_{N}$ の固有値はすべて $0$ で、固有値は時間発展の安定性の目安にならない。境界条件を課した行列の固有値は後の節で調べる。
+:::
+
+## スペクトル微分の誤差とコロケーション法 {#num:sec-cd-collocation}
+
+::: lemma チェビシェフ多項式の導関数の評価 {#num:chebyshev-derivative-bounds keywords="T_k'(cos theta) = k sin(k theta)/sin(theta) = k U_{k-1}(cos theta); |T_k'| <= k^2 on [-1,1] (Markov); T_k' = 2k sum' T_j over j = k-1, k-3, ... with the T_0 term halved; |T_k''| <= k^4"}
+$k\ge1$ とする。
+1. $[-1,1]$ で $\abs{T_{k}'}\le k^{2}$ である。
+2. $T_{k}'=2k\sum'T_{j}$ である。ここで和は $j=k-1,k-3,\dots$ で $j\ge0$ のものにわたり、$\sum'$ は $j=0$ の項を半分にすることを表す。
+3. $[-1,1]$ で $\abs{T_{k}''}\le k^{4}$ である。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：1。】 \ref{num:chebyshev-node-polynomial} の 2（$N=k$）から $T_{k}'(\cos\theta)=\frac{k\sin k\theta}{\sin\theta}$ である。$\abs{\sin k\theta}\le k\abs{\sin\theta}$ を $k$ についての帰納法で示す：$\abs{\sin(k+1)\theta}=\abs{\sin k\theta\cos\theta+\cos k\theta\sin\theta}\le k\abs{\sin\theta}+\abs{\sin\theta}$ である。よって $(-1,1)$ で $\abs{T_{k}'}\le k^{2}$ で、連続性から $\pm1$ でも成り立つ。
+
+**Step 2（2）.** 【主張：2。】 $2\sin\theta\cos j\theta=\sin(j+1)\theta-\sin(j-1)\theta$ を $j=k-1,k-3,\dots$ について足すと、隣り合う項が打ち消し合い、$k$ が偶数なら（$j$ は奇数で $1$ まで）$\sin k\theta-\sin0$、$k$ が奇数なら（$j=0$ の項を半分にして）$\sin k\theta$ が残る。したがって $\frac{\sin k\theta}{\sin\theta}=2\sum'\cos j\theta$ で、$\cos j\theta=T_{j}(\cos\theta)$ と Step 1 から $[-1,1]$ の内部で 2 が成り立ち、両辺が多項式なので恒等式である。
+
+**Step 3（3）.** 【主張：3。】 2 を微分すると $T_{0}'=0$ なので $T_{k}''=2k\sum_{j}T_{j}'$（$j=k-1,k-3,\dots\ge1$）である。項の数は $\frac k2$ 以下で、1 から各項の絶対値は $j^{2}<k^{2}$ 以下なので、$\abs{T_{k}''}\le2k\cdot\frac k2\cdot k^{2}=k^{4}$ である。
+:::
+
+::: theorem チェビシェフ・スペクトル微分の誤差 {#num:chebyshev-derivative-error keywords="if sum k^2 |a_k| < infinity then ||f' - p_N'||_infinity <= 2 sum_{k > N} k^2 |a_k|; if f is analytic in the Bernstein region D_rho with |f| <= M, the error is at most 4M sum_{k > N} k^2 rho^{-k} = O(N^2 rho^{-N})" index="チェビシェフ・スペクトル微分の誤差|ちぇびしぇふすぺくとるびぶんのごさ" refname="チェビシェフ・スペクトル微分の誤差"}
+$f$ を $[-1,1]$ 上の連続関数で $\sum_{k}k^{2}\abs{a_{k}}<\infty$ とする。このとき $f$ は $C^{1}$ 級で、
+$$
+\max_{i}\abs{(D_{N}f)_{i}-f'(x_{i})}\le\norm{f'-p_{N}'}_{\infty}\le2\sum_{k>N}k^{2}\abs{a_{k}}
+$$
+である（$D_{N}f$ は $(f(x_{j}))_{j}$ に $D_{N}$ を掛けたもの）。$f$ が \ref{num:chebyshev-analytic-decay} の 1 の仮定を満たすなら、右辺は $4M\sum_{k>N}k^{2}\rho^{-k}$ 以下である。
+:::
+
+::: intuition
+チェビシェフ多項式 $T_{k}$ の導関数は最大で $k^{2}$ の大きさになるので、微分によって係数に $k^{2}$ が掛かる。それでも解析的な関数では係数が幾何級数的に減るので、導関数の近似も指数関数的に正確になる。
+:::
+
+::: proof
+**Step 1（$f'$ の展開）.** 【主張：$f'=\sum_{k}a_{k}T_{k}'$（一様収束）。】 \ref{num:chebyshev-derivative-bounds} の 1 と M 判定法（\ref{calc:uniform-limit-theorems} の 3）から $\sum a_{k}T_{k}'$ は一様収束し、$\sum a_{k}T_{k}$ は $f$ に一様収束する（\ref{num:chebyshev-series-convergence} の 2）ので、\ref{calc:uniform-derivative} から $f$ は微分可能で主張が成り立つ。$f'$ は連続関数の一様極限なので連続である。
+
+**Step 2（$p_{N}'$ の展開）.** 【主張：$p_{N}'=\sum_{k}a_{k}T_{k'}'$（絶対収束）。】 \ref{num:chebyshev-interpolation-error} の 1 から $p_{N}=\sum_{j\le N}c_{j}T_{j}$ は有限和で、$c_{j}$ は $a_{k}$ の絶対収束する和である。$p_{N}'=\sum_{j}c_{j}T_{j}'$ を $c_{j}$ の定義に戻して並べ替えればよい（$\abs{T_{k'}'}\le N^{2}$ なので絶対収束する）。
+
+**Step 3（評価）.** 【主張：主張の評価。】 $k\le N$ なら $k'=k$ なので、$f'-p_{N}'=\sum_{k>N}a_{k}(T_{k}'-T_{k'}')$ で、$\abs{T_{k}'-T_{k'}'}\le k^{2}+N^{2}\le2k^{2}$ である。$(D_{N}f)_{i}=p_{N}'(x_{i})$ から左の不等式を得る。解析的な場合は \ref{num:chebyshev-analytic-decay} の 1 による。
+
+::: hypcheck
+- **$\sum k^{2}\abs{a_{k}}<\infty$**：Step 1 で項別微分に使った。\ref{num:chebyshev-series-convergence} の 3 から、例えば $f\circ\cos$ が $C^{4}$ 級ならこれは成り立つ。
+:::
+:::
+
+::: theorem チェビシェフ・コロケーション法の収束 {#num:chebyshev-collocation-convergence keywords="Chebyshev collocation for u'' = f on [-1,1], u(±1) = 0: find p in P_N with p(±1) = 0 and p''(x_j) = f(x_j) at interior Chebyshev points; unique solvability; error ||u - p||_infinity <= 2 sum_{k > N} |a_k| + (pi/sqrt 2) sum_{k > N} k^4 |a_k| where a_k are the Chebyshev coefficients of u; proof via Green's function |G| <= 1/2 and Gauss quadrature for the weight sqrt(1 - x^2) whose nodes are the interior Chebyshev extreme points" index="チェビシェフ・コロケーション法|ちぇびしぇふころけーしょんほう, コロケーション法|ころけーしょんほう" refname="チェビシェフ・コロケーション法の収束"}
+$N\ge2$ とし、$f$ を $[-1,1]$ 上の実数値連続関数とする。
+1. $p(\pm1)=0$ かつ $p''(x_{j})=f(x_{j})$（$1\le j\le N-1$）を満たす $p\in\mathcal P_{N}$ がただ一つある（**チェビシェフ・コロケーション法**の解）。
+2. $u\in C^{2}[-1,1]$ が $u''=f$、$u(\pm1)=0$ を満たし、$u$ のチェビシェフ係数 $a_{k}$ が $\sum k^{4}\abs{a_{k}}<\infty$ を満たすなら
+$$
+\norm{u-p}_{\infty}\le2\sum_{k>N}\abs{a_{k}}+\frac{\pi}{\sqrt2}\sum_{k>N}k^{4}\abs{a_{k}}
+$$
+である。特に $u$ が \ref{num:chebyshev-analytic-decay} の 1 の仮定を満たせば、誤差は $O(N^{4}\rho^{-N})$ である。
+:::
+
+::: intuition
+境界値問題の解を、チェビシェフ点の内部で微分方程式を満たし、両端で境界条件を満たす多項式で近似する。その誤差は、解そのものの補間誤差と、補間の 2 階導関数の誤差の定数倍で抑えられ、解が解析的なら指数関数的に小さい。コロケーション法が「不安定に誤差を増幅しない」ことの鍵は、内部のチェビシェフ点が第 2 種チェビシェフ多項式のガウス求積の節点になっていることである。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：解はただ一つ。】 条件は $p$ の $N+1$ 個の係数についての $N+1$ 本の 1 次方程式なので、同次の問題の解が $0$ だけであることを示せばよい。$p(\pm1)=0$、$p''(x_{j})=0$（$1\le j\le N-1$）とすると、$p''\in\mathcal P_{N-2}$ は $N-1$ 個の相異なる零点をもつので $p''=0$ で（\ref{lin:interpolation}）、$p$ は 1 次式で両端で $0$ だから $p=0$ である。
+
+**Step 2（誤差の分解）.** 【主張：$q\defeq p_{N}$（$u$ の補間多項式）、$r\defeq p-q$ とすると、$r(\pm1)=0$ で $r''(x_{j})=u''(x_{j})-q''(x_{j})\eqdef g_{j}$。】 $q(\pm1)=u(\pm1)=0$ であり、$p''(x_{j})=f(x_{j})=u''(x_{j})$ である。$\norm{u-p}_{\infty}\le\norm{u-q}_{\infty}+\norm r_{\infty}$ で、\ref{num:chebyshev-interpolation-error} の 2 から $\norm{u-q}_{\infty}\le2\sum_{k>N}\abs{a_{k}}$ である。
+
+**Step 3（グリーン関数）.** 【主張：$\norm r_{\infty}\le\frac12\int_{-1}^{1}\abs{r''}$。】 $G(x,t)\defeq-\frac12(1-x)(1+t)$（$t\le x$）、$-\frac12(1+x)(1-t)$（$t>x$）とおく。$R(x)\defeq\int_{-1}^{x}(x-t)r''(t)dt$ は $R''=r''$、$R(-1)=0$ を満たす（\ref{calc:fundamental-theorem}）ので、$r-R$ は 1 次式で $-1$ で $0$、$1$ で $-R(1)$ をとり、$r(x)=R(x)-\frac{x+1}2R(1)$ である。これを書き直すと、$t\le x$ では被積分関数の係数が $(x-t)-\frac{(x+1)(1-t)}2=-\frac{(1-x)(1+t)}2$、$t>x$ では $-\frac{(x+1)(1-t)}2$ なので、$r(x)=\int_{-1}^{1}G(x,t)r''(t)dt$ である。$t\le x$ なら $(1-x)(1+t)\le(1-t)(1+t)\le1$、$t>x$ なら $(1+x)(1-t)\le(1+t)(1-t)\le1$ なので $\abs G\le\frac12$ である。
+
+**Step 4（重みつきの評価）.** 【主張：$\int_{-1}^{1}\abs{r''}\le\sqrt\pi\bigl(\int_{-1}^{1}(r'')^{2}\sqrt{1-x^{2}}\,dx\bigr)^{1/2}$。】 $\abs{r''}=\abs{r''}(1-x^{2})^{1/4}\cdot(1-x^{2})^{-1/4}$ にコーシー–シュワルツの不等式を使い、$\int_{-1}^{1}(1-x^{2})^{-1/2}dx=\pi$（$x=\cos\theta$ と置換）を使う。
+
+**Step 5（第 2 種チェビシェフ多項式とガウス求積）.** 【主張：重み $\sqrt{1-x^{2}}$ の $N-1$ 点のガウス求積の節点は $x_{1},\dots,x_{N-1}$ で、重みの和は $\frac\pi2$。】 $U_{n}\defeq\frac{T_{n+1}'}{n+1}$ とおくと、\ref{num:chebyshev-derivative-bounds} の証明から $U_{n}(\cos\theta)=\frac{\sin(n+1)\theta}{\sin\theta}$ で、$U_{n}$ は次数 $n$、最高次の係数 $2^{n}$ である。$x=\cos\theta$ と置換すると
+$$
+\int_{-1}^{1}U_{m}U_{n}\sqrt{1-x^{2}}\,dx=\int_{0}^{\pi}\sin(m+1)\theta\,\sin(n+1)\theta\,d\theta
+$$
+で、これは $m\neq n$ なら $0$ である。したがって $2^{-n}U_{n}$ は重み $\sqrt{1-x^{2}}$ のモニック直交多項式で（\ref{num:three-term-recurrence} の一意性）、$U_{N-1}=\frac{T_{N}'}{N}$ の零点は \ref{num:chebyshev-node-polynomial} の証明の Step 3 から $x_{1},\dots,x_{N-1}$ である。\ref{num:gauss-quadrature} の 1 と 2 から、これらを節点とする求積 $\sum_{j}\lambda_{j}h(x_{j})$ は $\mathcal P_{2N-3}$ で正確で、$\lambda_{j}>0$、$\sum_{j}\lambda_{j}=\int_{-1}^{1}\sqrt{1-x^{2}}\,dx=\frac\pi2$ である。
+
+**Step 6（$r$ の評価）.** 【主張：$\norm r_{\infty}\le\frac\pi{2\sqrt2}\max_{j}\abs{g_{j}}$。】 $(r'')^{2}\in\mathcal P_{2N-4}\subset\mathcal P_{2N-3}$ なので、Step 5 から $\int(r'')^{2}\sqrt{1-x^{2}}=\sum_{j}\lambda_{j}g_{j}^{2}\le\frac\pi2\max_{j}g_{j}^{2}$ である。Step 3 と Step 4 と合わせて $\norm r_{\infty}\le\frac12\sqrt\pi\sqrt{\frac\pi2}\max\abs{g_{j}}$ を得る。
+
+**Step 7（$g_{j}$ の評価）.** 【主張：$\max\abs{g_{j}}\le2\sum_{k>N}k^{4}\abs{a_{k}}$。】 \ref{num:chebyshev-derivative-error} の証明の Step 1〜3 と同じ議論を 2 階導関数について行う（項別微分を 2 回使い、\ref{num:chebyshev-derivative-bounds} の 3 で $\abs{T_{k}''}\le k^{4}$、$\abs{T_{k'}''}\le N^{4}\le k^{4}$）と、$\norm{u''-q''}_{\infty}\le2\sum_{k>N}k^{4}\abs{a_{k}}$ である。Step 2 と Step 6 と合わせて 2 の評価を得る。解析的な場合、$\sum_{k>N}k^{4}\rho^{-k}=O(N^{4}\rho^{-N})$ である。
+
+::: hypcheck
+- **節点がチェビシェフ極値点であること**：Step 5 で、内部の節点が重み $\sqrt{1-x^{2}}$ のガウス求積の節点であることに使った。これによって、内部の点での 2 階導関数の値から $r''$ の重みつき $L^{2}$ ノルムが正確に求まり、増幅の定数が $N$ によらなくなる。
+- **$f$ が実数値であること**：Step 6 で $(r'')^{2}$ を多項式として求積したことに使った。複素数値なら実部と虚部に分ければよい。
+- **$\sum k^{4}\abs{a_{k}}<\infty$**：Step 7 で項別微分に使った。
+:::
+:::
+
+::: example 境界値問題の数値例 {#num:chebyshev-collocation-example keywords="u'' = e^{4x}, u(±1) = 0, exact solution (e^{4x} - x sinh 4 - cosh 4)/16, Chebyshev collocation error 2.3e-1, 6.6e-4, 5.0e-7, 1.3e-10, 1.7e-14 for N = 4, 8, 12, 16, 20"}
+$u''=e^{4x}$、$u(\pm1)=0$ の解は $u(x)=\frac1{16}(e^{4x}-x\sinh4-\cosh4)$ である。$D_{N}^{2}$ の最初と最後の行と列を除いた $(N-1)$ 次の行列を係数とする連立 1 次方程式を解いてコロケーション法の解を求め、重心公式で $[-1,1]$ の 2001 点に補間して最大誤差を測ると、$N=4,8,12,16,20$ で $2.3\times10^{-1}$、$6.6\times10^{-4}$、$5.0\times10^{-7}$、$1.3\times10^{-10}$、$1.7\times10^{-14}$ であった（2027-01-01 に NumPy で計算）。$u$ は整関数なので、\ref{num:chebyshev-collocation-convergence} から誤差はどの $\rho$ についても $O(N^{4}\rho^{-N})$ で、実際に $N$ を $4$ 増やすごとに約 3 桁ずつ減っている。
+:::
+
+## 境界条件を課した微分行列の固有値 {#num:sec-cd-eigen}
+
+時間発展の問題では、微分行列の固有値の大きさが陽的な時間積分の刻み幅を制限する（\ref{num:page-spectral-galerkin-collocation}）。移流方程式 $u_{t}=u_{x}$ では情報が右から左へ流れるので、流入境界 $x=1$ に境界条件 $u(1,t)=0$ を課し、$D_{N}$ の第 0 行と第 0 列を除いた $N$ 次の行列 $\tilde D_{N}$ を使う。熱方程式 $u_{t}=u_{xx}$、$u(\pm1,t)=0$ では、$D_{N}^{2}$ の最初と最後の行と列を除いた $N-1$ 次の行列 $\tilde D^{(2)}_{N}$ を使う。これらの固有値を計算した結果が次の表である（2027-01-01 に NumPy で計算）。
+
+::: table 境界条件を課したチェビシェフ微分行列の固有値 {#num:table-chebyshev-eigenvalues}
+| $N$ | $\max\abs\lambda$（$\tilde D_{N}$） | $\max\abs\lambda/N^{2}$ | $\max\abs\lambda$（$\tilde D^{(2)}_{N}$） | $\max\abs\lambda/N^{4}$ | $\min\abs\lambda$（$\tilde D^{(2)}_{N}$） |
+|---|---|---|---|---|---|
+| 8 | $7.0$ | $0.109$ | $2.14\times10^{2}$ | $0.0523$ | $2.4674$ |
+| 16 | $23.6$ | $0.092$ | $3.17\times10^{3}$ | $0.0484$ | $2.4674$ |
+| 32 | $91.6$ | $0.089$ | $4.99\times10^{4}$ | $0.0476$ | $2.4674$ |
+| 64 | $363.8$ | $0.089$ | $7.96\times10^{5}$ | $0.0474$ | $2.4674$ |
+| 128 | $1452.7$ | $0.089$ | $1.27\times10^{7}$ | $0.0474$ | $2.4674$ |
+:::
+
+$\tilde D_{N}$ の固有値はすべて実部が負で（$N=8,16,32$ で実部の最大はそれぞれ約 $-1.33$、$-1.75$、$-2.63$）、絶対値の最大は $N^{2}$ に比例して増える。$\tilde D^{(2)}_{N}$ の固有値はこの範囲ではすべて負の実数で、絶対値の最大は $N^{4}$ に比例して増え、最小のものは $-\frac{d^{2}}{dx^{2}}$ の最小固有値 $\frac{\pi^{2}}4\approx2.4674$ に一致している。周期的な場合（\ref{num:fourier-differentiation-eigen}）の $O(N)$ と $O(N^{2})$ に比べて $N$ の冪が一つずつ大きいのは、チェビシェフ点の端での間隔が $O(N^{-2})$ と狭いことに対応する。これらの増え方は数値的な観察で、ここでは証明しない。
+
+## ultraspherical スペクトル法と Chebfun {#num:sec-cd-recent}
+
+チェビシェフ・コロケーション法の行列は密で、$N$ が大きいと条件数が大きくなる（$\tilde D^{(2)}_{N}$ の固有値の比は上の表から $N^{4}$ 程度）。S. Olver と A. Townsend は、解のチェビシェフ係数を直接未知数とし、ほぼ帯行列で条件数の小さい連立 1 次方程式に帰着させる方法を提案した（S. Olver, A. Townsend, "A fast and well-conditioned spectral method", *SIAM Rev.* 55 (2013) 462–489、プレプリントは arXiv:1202.1347（2012 年 2 月）。書誌と要旨は 2027-01-01 に検索結果で確認し、本文は読んでいない）。要旨によれば、この方法は超球多項式（ultraspherical polynomials）を使い、解（とその導関数）のチェビシェフ係数を機械精度まで計算する。その基礎にある次の二つの恒等式は、このページの道具で示せる。
+
+::: proposition 微分と基底の変換の疎性 {#num:ultraspherical-identities keywords="U_n(cos theta) = sin((n+1)theta)/sin(theta) Chebyshev polynomials of the second kind; T_k' = k U_{k-1}; T_0 = U_0, T_1 = U_1/2, T_k = (U_k - U_{k-2})/2 for k >= 2; differentiation is diagonal from T-coefficients to U-coefficients and the conversion T -> U is banded" index="第 2 種チェビシェフ多項式|だいにしゅちぇびしぇふたこうしき, ultraspherical スペクトル法|うるとらすふぇりかるすぺくとるほう" refname="微分と基底の変換の疎性"}
+$U_{n}\defeq\frac{T_{n+1}'}{n+1}$（第 2 種チェビシェフ多項式）とする。
+1. $k\ge1$ で $T_{k}'=kU_{k-1}$ である。したがって $u=\sum_{k}a_{k}T_{k}$（有限和）なら $u'=\sum_{k\ge1}ka_{k}U_{k-1}$ で、係数の写像 $(a_{k})\mapsto(ka_{k})$ は（添字を一つずらすだけの）対角行列で表される。
+2. $T_{0}=U_{0}$、$T_{1}=\frac12U_{1}$、$k\ge2$ で $T_{k}=\frac12(U_{k}-U_{k-2})$ である。したがって $T$ の係数から $U$ の係数への変換は、対角線とその二つ上の成分だけが $0$ でない帯行列で表される。
+:::
+
+::: intuition
+微分は $T$ の係数から $U$ の係数へ移ると、番号を一つずらして $k$ 倍するだけの操作になる。$T$ から $U$ への基底の取り替えも隣の二つの項しか混ぜない。どちらも疎な行列なので、係数を未知数にすれば密な微分行列を使わずに済む。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：1。】 定義そのものである。
+
+**Step 2（2）.** 【主張：2。】 $U_{n}(\cos\theta)=\frac{\sin(n+1)\theta}{\sin\theta}$（\ref{num:chebyshev-collocation-convergence} の証明の Step 5）で、$\sin(k+1)\theta-\sin(k-1)\theta=2\cos k\theta\sin\theta$ から $U_{k}-U_{k-2}=2T_{k}$（$k\ge2$）が $[-1,1]$ の内部で成り立ち、多項式の恒等式である。$U_{0}=1=T_{0}$、$U_{1}=\frac{T_{2}'}{2}=2x=2T_{1}$ である。
+:::
+
+微分方程式 $u'+b(x)u=f$ をこの形で書くと、$u'$ は $U$ の係数で対角的に、$u$ は変換行列で帯状に表され、$b$ が低い次数の多項式（またはそれで近似できる関数）なら $b$ を掛ける操作も帯行列になる。境界条件の行を加えると「ほぼ帯行列」の連立 1 次方程式が得られる。コロケーション法の密な行列とのこの違いが、Olver–Townsend の方法の速さと条件数のよさの出発点であるが、その解析（条件数の評価など）はここでは扱わない。
+
+このような「関数をチェビシェフ補間で表して、ベクトルや行列のように計算する」考え方を実装したのが MATLAB のソフトウェア Chebfun である。Chebfun は 2002 年に Oxford 大学の L. N. Trefethen と Z. Battles が始めたもので、MATLAB のベクトルと行列の命令を関数に対する命令として多重定義する（例えば和の命令が定積分を与える）（Z. Battles, L. N. Trefethen, "An extension of MATLAB to continuous functions and operators", *SIAM J. Sci. Comput.* 25 (2004) 1743–1770。書誌と要旨は 2027-01-01 に検索結果で確認）。その後 2 変数への拡張 Chebfun2（A. Townsend, L. N. Trefethen, *SIAM J. Sci. Comput.* 35 (2013) C495–C518）などが作られた。Wikipedia の記事（2027-01-01 に検索結果で確認）は安定版の最新を 2017 年 6 月の v5.7.0 としているが、それ以後の版の有無は確かめていない。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{num:interpolation-differentiation-matrix} は任意の相異なる節点で成り立ち、チェビシェフ点の特別な性質は重心の重みの計算（\ref{num:chebyshev-node-polynomial}）にだけ使った。\ref{num:chebyshev-collocation-convergence} の証明で、解 $u$ の解析性は係数の減衰を通じてのみ効き、安定性の部分（$\norm r_{\infty}\le\frac{\pi}{2\sqrt2}\max\abs{g_{j}}$）は $u$ によらない。
+
+**変形と一般化.** 一般の 2 階の方程式 $u''+a(x)u'+b(x)u=f$ のコロケーション法は、行列 $D_{N}^{2}+\operatorname{diag}(a)D_{N}+\operatorname{diag}(b)$ の境界の行を境界条件に置き換えて解く。その誤差解析は重みつきソボレフ空間を使うのが標準的で（C. Canuto, M. Y. Hussaini, A. Quarteroni, T. A. Zang, *Spectral Methods: Fundamentals in Single Domains*, Springer, 2006。書誌は出版社の情報の検索結果で確認、本文は確認していない）、ここでは扱わない。ルジャンドル点（ガウス–ロバット点）を使うルジャンドル・スペクトル法も同様に構成できる。
+
+**高い視点から.** コロケーション法は「方程式を有限個の点でだけ満たす」方法、ガレルキン法は「方程式の残差を有限次元の空間に直交させる」方法で、チェビシェフ点ではガウス型の求積が両者をつなぐ。\ref{num:chebyshev-collocation-convergence} の証明で、点での値の情報が求積を通じて重みつきの $L^{2}$ ノルムに変わったのがその現れである。比喩で言えば、コロケーション法は橋を数本の支柱でだけ支えるが、支柱を立てる位置（チェビシェフ点）を上手に選べば、支柱の間でも橋は大きくたわまない。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
