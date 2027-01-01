@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>クリーク数と彩色数 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="07-combinatorics/03-extremal-probabilistic/10-random-graphs/06-clique-chromatic.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# クリーク数と彩色数 {#comb:page-rg-clique-chromatic keywords="clique number of G(n,p) for constant p concentrated on two values near 2 log_{1/p} n (Matula, Grimmett-McDiarmid, Bollobas-Erdos), expected number of k-cliques, second moment with the overlap sum, exponentially small probability of no large clique via edge-disjoint cliques and McDiarmid's inequality (Bollobas 1988), chromatic number of G(n,p) asymptotic to n / (2 log_{1/(1-p)} n), greedy colouring by large independent sets, concentration of the chromatic number (Shamir-Spencer, Heckel 2021, Heckel-Riordan 2023), numerical experiments"}
+
+辺の確率 $p$ が定数のランダムグラフ $\mathcal{G}(n,p)$ では、最大のクリークの頂点数（**クリーク数** $\omega(G)$）はほとんど確実に $2\log_{1/p}n$ に近く、しかも隣り合う二つの整数のどちらかにほぼ確定する。補グラフに移すと、最大の独立集合の頂点数 $\alpha(G)$ は $2\log_{1/(1-p)}n$ に近い。各色の頂点集合は独立集合なので、彩色数は $n/\alpha(G)$ 以上であり、$\chi(G)\ge(1-o(1))\frac{n}{2\log_{1/(1-p)}n}$ となる（\ref{comb:random-chromatic}）。
+
+逆向きの不等式、すなわち $\chi(G)\le(1+o(1))\frac{n}{2\log_{1/(1-p)}n}$ はボロバシュ（1988）による。「大きな独立集合を一つとって色を塗り、残りで繰り返す」という貪欲な彩色を行うには、どの $m$ 頂点（$m=n/(\log n)^{3}$ 程度）の中にも大きな独立集合がなければならず、大きな独立集合がない確率が $m$ 頂点の部分集合の個数 $2^{n}$ に打ち勝つほど小さいことが要る。ボロバシュは、2 次モーメント法では得られないこの指数的に小さい評価を、**辺を共有しないクリークの最大個数**にマクダーミッドの不等式を使うことで得た。このページでは、クリーク数の 2 値への集中と、ボロバシュの上界を完全に証明する。
+
+## 記法と定義の確認 {#comb:sec-rgk-notation}
+
+::: notation
+- $\mathcal{G}(n,p)$・和の上界・2 次モーメント法は \ref{comb:random-graph}・\ref{comb:first-moment}・\ref{comb:second-moment} のとおり。$q\defeq1-p$。
+- グラフ $G$ の**クリーク**は、どの 2 頂点も辺で結ばれた頂点集合で、$\omega(G)$ はその頂点数の最大値である。**独立集合**は、どの 2 頂点も辺で結ばれない頂点集合で、$\alpha(G)$ はその頂点数の最大値である。彩色数 $\chi(G)$ は \ref{graph:chromatic-basic-bounds} のとおり。
+- 有界差の性質をもつ関数の集中は \ref{prb:mcdiarmid} のとおり（有限の積の確率空間で使う）。
+- このページを通して、$0<p<1$ は定数で $b\defeq1/p>1$ とする。$\log_{b}$ は底 $b$ の対数。$X_{k}$ は $G\in\mathcal{G}(n,p)$ の $k$ 頂点のクリークの個数、$f_{n}(k)\defeq\mathbb{E}[X_{k}]=\binom{n}{k}p^{\binom{k}{2}}$ とする（$k>n$ では $f_{n}(k)=0$）。
+- 体系は $\ZF$。確率空間はすべて有限で、「最大の個数」や「辞書式で最小の部分集合」は有限集合の中での選択なので、選択公理を使わない。
+:::
+
+## クリークの個数の期待値 {#comb:sec-rgk-expectation}
+
+::: definition クリーク数の基準値 {#comb:clique-threshold-value keywords="K(n) = min{k >= 1 : binom(n,k) p^{binom(k,2)} < n^{-1/4}}, the reference value for the clique number of G(n,p)" index="クリーク数の基準値|くりーくすうのきじゅんち" refname="クリーク数の基準値"}
+$K(n)=K_{p}(n)\defeq\min\{k\ge1:f_{n}(k)<n^{-1/4}\}$ とおく（$f_{n}(n+1)=0$ なので最小値は存在する）。
+:::
+
+::: lemma クリークの個数の期待値の変化 {#comb:clique-expectation-growth keywords="for (3/2) log_b n <= k <= n, f(k+1)/f(k) <= n^{-1/2}; for large n, 2 log_b n - 3 log_b log_b n - 1 < K(n) <= 2 log_b n + 2; f(K-1-j) >= n^{-1/4 + j/2} as long as K-1-j >= (3/2) log_b n" index="クリークの個数の期待値|くりーくのこすうのきたいち"}
+1. $\frac32\log_{b}n\le k\le n$ なら $f_{n}(k+1)\le n^{-1/2}f_{n}(k)$ である。
+2. 十分大きい $n$ で $2\log_{b}n-3\log_{b}\log_{b}n-1<K(n)\le2\log_{b}n+2$ である。
+3. $j\ge0$ が $K(n)-1-j\ge\frac32\log_{b}n$ を満たせば $f_{n}(K(n)-1-j)\ge n^{-1/4+j/2}$ である。
+:::
+
+::: proof
+**Step 1（1 の証明）.** $f_{n}(k+1)/f_{n}(k)=\frac{n-k}{k+1}p^{k}\le n\cdot b^{-k}\le n\cdot n^{-3/2}$ である。
+
+**Step 2（上からの評価）.** $k_{1}\defeq\lceil2\log_{b}n\rceil+1$ とおく。$\binom{n}{k}\le n^{k}/k!$ から $f_{n}(k_{1})\le\frac{1}{k_{1}!}\bigl(np^{(k_{1}-1)/2}\bigr)^{k_{1}}$ で、$(k_{1}-1)/2\ge\log_{b}n$ なので括弧の中は $1$ 以下である。$k_{1}!\ge(k_{1}/e)^{k_{1}}$ で $k_{1}\log(k_{1}/e)$ は $\log n$ より速く増えるので、大きい $n$ で $1/k_{1}!<n^{-1/4}$ であり、$K(n)\le k_{1}\le2\log_{b}n+2$ である。
+
+**Step 3（下からの評価）.** $1\le k\le2\log_{b}n-3\log_{b}\log_{b}n$ とする。$\binom{n}{k}\ge(n/k)^{k}$ から $f_{n}(k)\ge\bigl(\frac nk p^{(k-1)/2}\bigr)^{k}\ge\bigl(\frac nk b^{-k/2}\bigr)^{k}$ である。$b^{-k/2}\ge(\log_{b}n)^{3/2}/n$ と $k\le2\log_{b}n$ から、括弧の中は $(\log_{b}n)^{1/2}/2$ 以上で、大きい $n$ で $1$ 以上である。よって $f_{n}(k)\ge1>n^{-1/4}$ で、$K(n)$ はそのような $k$ より大きい。
+
+**Step 4（3 の証明）.** $K(n)$ の最小性から $f_{n}(K(n)-1)\ge n^{-1/4}$ である（$K(n)-1\ge1$ のとき。$K(n)-1-j\ge\frac32\log_{b}n$ なら成り立つ）。$i=K(n)-1-j,\dots,K(n)-2$ は $\frac32\log_{b}n$ 以上なので、1 を $j$ 回使って $f_{n}(K(n)-1-j)\ge n^{j/2}f_{n}(K(n)-1)$ を得る。
+:::
+
+::: intuition
+クリークの頂点数を一つ増やすごとに、その個数の期待値はおよそ $n$ 分の一になる。だから期待値が「十分大きい」から「十分小さい」に切り替わるのは、ほんの一、二歩の間である。
+:::
+
+## 重なりの和 {#comb:sec-rgk-overlap}
+
+$S,T$ を $k$ 頂点の集合で $\abs{S\cap T}=i$ とすると、$S$ と $T$ がともにクリークである確率は $p^{2\binom{k}{2}-\binom{i}{2}}$ である。そのような順序対 $(S,T)$ は $\binom{n}{k}\binom{k}{i}\binom{n-k}{k-i}$ 個あるので、
+$$
+g_{n,k}(i)\defeq\frac{\binom{k}{i}\binom{n-k}{k-i}}{\binom{n}{k}}\,b^{\binom{i}{2}}
+$$
+とおくと、$\abs{S\cap T}=i$ の順序対についての $\mathbb{P}[S,T\text{ がともにクリーク}]$ の和は $f_{n}(k)^{2}g_{n,k}(i)$ に等しい。
+
+::: lemma 重なりの和の評価 {#comb:clique-overlap-sum keywords="for large n and (3/2) log_b n <= k <= 2 log_b n + 2, sum_{i=2}^{k} g(i) <= 130 b^2 k^{17} / n^2 + 2 / f(k); small overlaps by log-convexity, large overlaps compared with 1/f(k)" index="重なりの和|かさなりのわ"}
+十分大きい $n$ と $\frac32\log_{b}n\le k\le2\log_{b}n+2$ について
+$$
+\sum_{i=2}^{k}g_{n,k}(i)\le\frac{130b^{2}k^{17}}{n^{2}}+\frac{2}{f_{n}(k)}
+$$
+が成り立つ。
+:::
+
+::: proof
+$i_{0}\defeq\lfloor3k/4\rfloor$ とおく。大きい $n$ では $i_{0}\ge8$ で $k\le n/2$ である。
+
+**Step 1（小さい重なりの各項）.** 【主張：$2\le i\le i_{0}$ で $g_{n,k}(i)\le h(i)/2$、ただし $h(i)\defeq\bigl(\frac{2k^{2}}{n}\bigr)^{i}b^{i(i-1)/2}$】$\binom{k}{i}\le k^{i}/i!\le k^{i}/2$ である。$\binom{n-k}{k-i}\le\binom{n}{k-i}$ で、$\frac{\binom{n}{k-i}}{\binom{n}{k}}=\prod_{t=0}^{i-1}\frac{k-t}{n-k+t+1}\le\bigl(\frac{k}{n-k}\bigr)^{i}\le\bigl(\frac{2k}{n}\bigr)^{i}$ である。掛け合わせて主張を得る。
+
+**Step 2（対数凸性）.** $\log h(i)=i\log\frac{2k^{2}}{n}+\frac{i(i-1)}{2}\log b$ は $i$ の 2 次式で、$i^{2}$ の係数 $\frac12\log b$ は正なので、区間 $[2,i_{0}]$ での最大値は端点でとる。$h(2)=4bk^{4}/n^{2}$ である。$i\le i_{0}$ では $\frac{i-1}{2}\le\frac{3k/4-1}{2}\le\frac34\log_{b}n+\frac14$ なので $h(i)=\bigl(\frac{2k^{2}}{n}b^{(i-1)/2}\bigr)^{i}\le x^{i}$、ただし $x\defeq2b^{1/4}k^{2}n^{-1/4}$ である。大きい $n$ で $x\le1$ なので $h(i_{0})\le x^{8}=256b^{2}k^{16}n^{-2}$ である。よって
+$$
+\sum_{i=2}^{i_{0}}g_{n,k}(i)\le\frac k2\cdot\frac{4bk^{4}+256b^{2}k^{16}}{n^{2}}\le\frac{130b^{2}k^{17}}{n^{2}}
+$$
+である。
+
+**Step 3（大きい重なり）.** 【主張：$0\le j<k/4$ で $g_{n,k}(k-j)\le n^{-j/4}/f_{n}(k)$】定義から $g_{n,k}(k-j)f_{n}(k)=\binom{k}{j}\binom{n-k}{j}p^{\binom{k}{2}-\binom{k-j}{2}}$ で、$\binom{k}{2}-\binom{k-j}{2}=\frac{j(2k-j-1)}{2}\ge j\bigl(\frac{7k}{8}-\frac12\bigr)$ である。$p^{7k/8}\le n^{-21/16}$（$k\ge\frac32\log_{b}n$）と $\binom{k}{j}\binom{n-k}{j}\le(kn)^{j}$ から、右辺は $\bigl(b^{1/2}kn^{-5/16}\bigr)^{j}$ 以下で、大きい $n$ で $n^{-j/4}$ 以下である。$\sum_{j\ge0}n^{-j/4}\le2$ なので、$i>i_{0}$ の項の和は $2/f_{n}(k)$ 以下である。$2\le i\le k$ の $i$ は $i\le i_{0}$ か $k-i<k/4$ のどちらかを満たすので、Step 2 と合わせて結論を得る。
+:::
+
+## クリーク数の 2 値への集中 {#comb:sec-rgk-two-point}
+
+::: theorem クリーク数の 2 値への集中 {#comb:clique-two-point keywords="for constant p, almost every G in G(n,p) has K(n) - 2 <= omega(G) <= K(n) - 1, so the clique number is concentrated on two consecutive values, omega ~ 2 log_{1/p} n" index="クリーク数の集中|くりーくすうのしゅうちゅう, ランダムグラフのクリーク数|らんだむぐらふのくりーくすう" refname="クリーク数の 2 値への集中"}
+定数 $0<p<1$ について、ほとんどすべての $G\in\mathcal{G}(n,p)$ は $K(n)-2\le\omega(G)\le K(n)-1$ を満たす。とくに $\omega(G)/(2\log_{1/p}n)\to1$（確率収束）である。
+:::
+
+::: intuition
+期待値が $n^{-1/4}$ より小さい大きさのクリークはまず現れず、期待値が $n^{1/4}$ 以上ある大きさのクリークは、重なり方が十分ばらばらなので、ほとんど確実に現れる。その境目は隣り合う二つの整数の間にある。
+:::
+
+::: proof
+**Step 1（上からの評価）.** $\omega(G)\ge K(n)$ なら $X_{K(n)}\ge1$ なので、マルコフの不等式（\ref{comb:first-moment.1}）から確率は $f_{n}(K(n))<n^{-1/4}$ 以下である。
+
+**Step 2（期待値）.** $k\defeq K(n)-2$ とおく。\ref{comb:clique-expectation-growth.2} から大きい $n$ で $k-1\ge\frac32\log_{b}n$ で、\ref{comb:clique-expectation-growth.3}（$j=1$）から $f_{n}(k)\ge n^{1/4}$ である。
+
+**Step 3（分散）.** 【主張：$\mathrm{Var}(X_{k})\le f_{n}(k)^{2}\sum_{i=2}^{k}g_{n,k}(i)$】$X_{k}=\sum_{S}\mathbf{1}_{S}$（$S$ は $k$ 頂点の集合、$\mathbf{1}_{S}$ は $S$ がクリークである事象の指示関数）と書くと、$\mathrm{Var}(X_{k})=\sum_{S,T}\bigl(\mathbb{E}[\mathbf{1}_{S}\mathbf{1}_{T}]-\mathbb{E}[\mathbf{1}_{S}]\mathbb{E}[\mathbf{1}_{T}]\bigr)$ である。$\abs{S\cap T}\le1$ なら $S$ の中の対と $T$ の中の対は共通部分がないので、二つの事象は独立で（\ref{comb:random-graph-basic}）、項は $0$ である。そのほかの項は $\mathbb{E}[\mathbf{1}_{S}\mathbf{1}_{T}]$ 以下なので、重なりの和の定義から主張を得る。
+
+**Step 4（結論）.** \ref{comb:clique-overlap-sum} から $\mathrm{Var}(X_{k})/f_{n}(k)^{2}\le130b^{2}k^{17}n^{-2}+2n^{-1/4}\to0$ で、\ref{comb:second-moment.2} からほとんど確実に $X_{k}>0$、すなわち $\omega(G)\ge K(n)-2$ である。Step 1 と合わせて前半を得る。後半は \ref{comb:clique-expectation-growth.2} による。
+
+::: hypcheck
+- **$p$ が定数**：\ref{comb:clique-expectation-growth} で、期待値が一歩で $n^{-1/2}$ 倍以下になることと、$K(n)=O(\log n)$ に使った。$p\to0$ では一歩の比が大きくなり、集中する値の個数の議論が変わる。
+- **辺の独立性**：Step 3 で、頂点を 1 個以下しか共有しないクリークの事象が独立であることに使った。
+- **$K(n)$ の定義の $n^{-1/4}$**：Step 1 では $0$ に収束すること、Step 2 では一歩戻ると $n^{1/2}$ 倍になって $\infty$ に発散することを使った。$n^{-\delta}$（$0<\delta<1/2$）ならどれでもよい。
+:::
+:::
+
+この種の 2 値への集中は D. W. Matula, "The employee party problem", *Notices Amer. Math. Soc.* 19 (1972), A-382（学会の講演要旨）と、G. R. Grimmett, C. J. H. McDiarmid, "On colouring random graphs", *Math. Proc. Cambridge Philos. Soc.* 77 (1975), 313–324、B. Bollobás, P. Erdős, "Cliques in random graphs", *Math. Proc. Cambridge Philos. Soc.* 80 (1976), 419–427 に遡るとされる（書誌は 2027-01-01 に出版社の記録・zbMATH の写し・引用文献の記述で確認。どの論文が上の形の主張を最初に示したかは二次資料による）。
+
+## ボロバシュの上界 {#comb:sec-rgk-bollobas}
+
+::: lemma 大きなクリークがない確率 {#comb:clique-exponential-bound keywords="for large m and k = K(m) - 6, P(omega(G(m,p)) < k) <= exp(-m^2 / (70000 b^4 k^{34})); maximum number Y of edge-disjoint k-cliques, random thinning gives E Y >= min(mu/2, mu^2 / (2 E W)), Y is 1-Lipschitz in each edge, McDiarmid" index="辺を共有しないクリーク|へんをきょうゆうしないくりーく" refname="大きなクリークがない確率の評価"}
+十分大きい $m$ で、$k\defeq K(m)-6$ とおくと
+$$
+\mathbb{P}\bigl[\omega(G)<k\bigr]\le\exp\Bigl(-\frac{m^{2}}{70000\,b^{4}k^{34}}\Bigr)\qquad(G\in\mathcal{G}(m,p))
+$$
+が成り立つ。
+:::
+
+::: proof
+$\mu\defeq f_{m}(k)$ とおく。大きい $m$ で $k-1\ge\frac32\log_{b}m$ なので（\ref{comb:clique-expectation-growth.2}）、\ref{comb:clique-expectation-growth.3}（$j=5$）から $\mu\ge m^{9/4}$ である。$Y(G)$ を、$G$ の $k$ 頂点のクリークの族で、どの二つも辺を共有しないものの元の個数の最大値とする。
+
+**Step 1（間引き）.** 【主張：$\mathbb{E}[Y]\ge\min\bigl(\mu/2,\ \mu^{2}/(2\mathbb{E}[W])\bigr)$、ただし $W$ は $\abs{S\cap T}\ge2$ の相異なるクリークの順序対 $(S,T)$ の個数】$0<r\le1$ とする。$\mathcal{G}(m,p)$ と、$k$ 頂点の集合で添字づけた独立な確率 $r$ の硬貨の族との積の有限確率空間を考え、硬貨が表のクリークを選ぶ。選ばれたクリークの個数の期待値は $r\mu$、ともに選ばれた $\abs{S\cap T}\ge2$ の非順序対の個数の期待値は $r^{2}\mathbb{E}[W]/2$ である。そのような対ごとに一方を除くと、残りのどの二つも頂点を 1 個以下しか共有しないので辺を共有せず、$Y$ はその個数以上である。よって $\mathbb{E}[Y]\ge r\mu-r^{2}\mathbb{E}[W]/2$ である。$\mathbb{E}[W]\le\mu$ なら $r=1$ として $\mathbb{E}[Y]\ge\mu/2$、そうでなければ $r=\mu/\mathbb{E}[W]$ として $\mathbb{E}[Y]\ge\mu^{2}/(2\mathbb{E}[W])$ を得る。
+
+**Step 2（$W$ の期待値）.** 重なりの和の定義から $\mathbb{E}[W]\le\mu^{2}\sum_{i=2}^{k}g_{m,k}(i)$ で、\ref{comb:clique-overlap-sum} から $\mathbb{E}[W]\le130b^{2}k^{17}\mu^{2}/m^{2}+2\mu\le2\max(130b^{2}k^{17}\mu^{2}/m^{2},\,2\mu)$ である。Step 1 と合わせて $\mathbb{E}[Y]\ge\min\bigl(\mu/8,\ m^{2}/(520b^{2}k^{17})\bigr)$ を得る。$\mu\ge m^{9/4}$ なので、大きい $m$ で $\mathbb{E}[Y]\ge t\defeq m^{2}/(520b^{2}k^{17})$ である。
+
+**Step 3（有界差）.** 【主張：一つの対の有無だけが異なる $G,G'$ で $\abs{Y(G)-Y(G')}\le1$】$G$ で最大の族 $\mathcal{F}$ をとる。辺を共有しないので、その対を辺として使うクリークは $\mathcal{F}$ の中に高々一つで、それを除いた族は $G'$ でもクリークの族である。よって $Y(G')\ge Y(G)-1$ で、$G,G'$ を入れ替えて主張を得る。
+
+**Step 4（マクダーミッド）.** $Y$ は $\binom{m}{2}$ 個の独立な対の硬貨の関数で、各座標について定数 $1$ の有界差の性質をもつ（\ref{prb:bounded-differences}）。\ref{prb:mcdiarmid} から
+$$
+\mathbb{P}[\omega(G)<k]=\mathbb{P}[Y=0]\le\mathbb{P}\bigl[Y-\mathbb{E}[Y]\le-t\bigr]\le\exp\Bigl(-\frac{2t^{2}}{\binom{m}{2}}\Bigr)\le\exp\Bigl(-\frac{4t^{2}}{m^{2}}\Bigr)
+$$
+であり、$4t^{2}/m^{2}=4m^{2}/(520^{2}b^{4}k^{34})\ge m^{2}/(70000b^{4}k^{34})$ である。
+:::
+
+::: theorem ボロバシュの定理 {#comb:bollobas-chromatic keywords="Bollobas 1988: for constant p and eps > 0, almost every G in G(n,p) has chi(G) <= (1+eps) n / (2 log_d n) with d = 1/(1-p); together with the lower bound, chi(G(n,p)) ~ n / (2 log_d n); greedy colouring by independent sets of size about 2 log_d m in every m-subset" index="ボロバシュの定理（彩色数）|ぼろばしゅのていりさいしょくすう, ランダムグラフの彩色数の漸近|らんだむぐらふのさいしょくすうのぜんきん" refname="ボロバシュの彩色数の定理"}
+$0<p<1$ を定数、$q\defeq1-p$, $d\defeq1/q$ とし、$\varepsilon>0$ とする。ほとんどすべての $G\in\mathcal{G}(n,p)$ は
+$$
+\chi(G)\le(1+\varepsilon)\frac{n}{2\log_{d}n}
+$$
+を満たす。\ref{comb:random-chromatic} と合わせて、$\chi(G)\big/\frac{n}{2\log_{d}n}\to1$（確率収束）である。とくに $p=\frac12$ では $\chi(G)\sim\frac{n}{2\log_{2}n}$ である。
+:::
+
+::: intuition
+どこを切り取っても大きな独立集合が見つかるなら、大きな独立集合を一つずつ取り除いては色を塗っていけばよい。取り除くたびに使う色は一色で、一色あたりおよそ $2\log_{d}n$ 個の頂点が塗れるので、全体でおよそ $n/(2\log_{d}n)$ 色で足りる。
+:::
+
+::: proof
+**Step 1（補グラフ）.** 【主張：$G\in\mathcal{G}(n,p)$ の補グラフ $\overline{G}$ は $\mathcal{G}(n,q)$ に従う】$G\mapsto\overline{G}$ は標本空間の全単射で、辺が $e$ 本のグラフの $\mathcal{G}(n,p)$ での確率 $p^{e}q^{N-e}$ は、補グラフ（辺が $N-e$ 本）の $\mathcal{G}(n,q)$ での確率に等しい（$N=\binom n2$）。$G$ の独立集合は $\overline{G}$ のクリークである。$m$ 頂点の集合 $U$ について、$\overline{G}[U]$ は（頂点の名前を付け替えると）$\mathcal{G}(m,q)$ に従う。以下、$K_{q}$ を辺の確率 $q$ で定めたクリーク数の基準値とする。
+
+**Step 2（どの $m$ 頂点にも大きな独立集合）.** $m\defeq\lceil n/(\log n)^{3}\rceil$, $k\defeq K_{q}(m)-6$ とおく。\ref{comb:clique-exponential-bound}（$b$ を $d$ に替える）と和の上界から、$\alpha(G[U])<k$ となる $m$ 頂点の集合 $U$ がある確率は
+$$
+\binom{n}{m}\exp\Bigl(-\frac{m^{2}}{70000\,d^{4}k^{34}}\Bigr)\le2^{n}\exp\Bigl(-\frac{n^{2}}{70000\,d^{4}k^{34}(\log n)^{6}}\Bigr)
+$$
+以下である。$k\le2\log_{d}n+2$ なので指数の中は $n^{2}$ を $\log n$ の多項式で割ったもので、右辺は $0$ に収束する。
+
+**Step 3（貪欲な彩色）.** Step 2 の事象の補事象の上で、次のように色を塗る。色の塗られていない頂点が $m$ 個以上ある間は、そのうち番号の小さい $m$ 個の集合 $U$ をとり、$U$ の中の $k$ 頂点の独立集合のうち辞書式で最小のものに新しい色を塗る。各回で $k$ 頂点が塗られるので、この操作は $n/k$ 回以下で終わる。残った $m$ 個未満の頂点には一つずつ新しい色を塗る。同じ色の頂点は独立集合をなすので、$\chi(G)\le n/k+m$ である。
+
+**Step 4（漸近）.** \ref{comb:clique-expectation-growth.2}（$m$ と $d$ について）から $k\ge2\log_{d}m-3\log_{d}\log_{d}m-7$ で、$\log_{d}m\ge\log_{d}n-3\log_{d}\log n$ なので $k/(2\log_{d}n)\to1$ である。また $m/(n/\log n)\to0$ である。よって大きい $n$ で $n/k+m\le(1+\varepsilon)\frac{n}{2\log_{d}n}$ で、結論を得る。後半は \ref{comb:random-chromatic}（$\frac{\log(1/q)\,n}{\log n}=\frac{n}{\log_{d}n}$）による。
+
+::: hypcheck
+- **指数的に小さい評価**：Step 2 で、$m$ 頂点の部分集合の個数 $2^{n}$ に打ち勝つために \ref{comb:clique-exponential-bound} の $e^{-m^{2-o(1)}}$ を使った。2 次モーメント法（\ref{comb:clique-two-point}）の $o(1)$ の評価では足りない。
+- **$m=o(n/\log n)$**：Step 4 で、最後に一つずつ塗る頂点の色の数を無視するために使った。一方、$m^{2}/(\log m)^{34}\gg n$ も Step 2 で必要で、$m=n/(\log n)^{3}$ は両方を満たす。
+- **$p$ が定数**：$\log_{d}m\sim\log_{d}n$ や、\ref{comb:clique-expectation-growth} の評価に使った。
+:::
+:::
+
+この定理は B. Bollobás, "The chromatic number of random graphs", *Combinatorica* 8 (1988), 49–55 による（書誌は 2027-01-01 に出版社の記録と引用文献の記述で確認。本文は読んでおらず、マクダーミッドの不等式を辺を共有しないクリークの個数に使うという方法の説明は二次資料による）。因子 $2$ の違いを除いた評価 $\frac{n}{2\log_{d}n}\lesssim\chi\lesssim\frac{n}{\log_{d}n}$ は、前掲のグリメット–マクダーミッド（1975）が示したとされる（二次資料による）。ここでの証明の定数（$130$, $70000$ など）は、この系列で組み立てた評価のもので、最良ではない。
+
+## 彩色数の集中 {#comb:sec-rgk-concentration}
+
+彩色数の値は $\frac{n}{2\log_{d}n}$ の程度だが、その分布の幅については \ref{prb:shamir-spencer} が、期待値を知らなくても、$\chi$ が長さ $O(\sqrt n)$ の区間にほとんど確実に入ることを示す。$p=n^{-\alpha}$（$\alpha>5/6$）のように疎な場合には、4 個の値に集中する（\ref{prb:chromatic-four-values}）。$p$ が定数の場合、幅が本当に $\sqrt n$ の程度まで広がりうるかは長く未解決だったが、次のことが知られている。
+
+::: fact 彩色数の集中の幅の下界 {#comb:chromatic-concentration-width keywords="Heckel 2021 (JAMS): chi(G(n,1/2)) is not concentrated on fewer than n^{1/4 - eps} consecutive values; Heckel-Riordan 2023 (JLMS): for some n, not concentrated on fewer than n^{1/2 - o(1)} values, matching Shamir-Spencer up to n^{o(1)}" index="彩色数の集中の幅|さいしょくすうのしゅうちゅうのはば" refname="彩色数の集中の幅の下界"}
+1. （ヘッケル）任意の $\varepsilon>0$ について、$n$ が十分大きければ、$\chi(\mathcal{G}(n,\frac12))$ は連続する $n^{1/4-\varepsilon}$ 個より少ない値にはほとんど確実には集中しない（正確な定式化は原論文による）。
+2. （ヘッケル–リオーダン）無限に多くの $n$ について、集中の幅は $n^{1/2-o(1)}$ 以上である。これはシャミール–スペンサーの上界 $O(\sqrt n)$ と $n^{o(1)}$ の因子を除いて一致する。
+:::
+
+1 は A. Heckel, "Non-concentration of the chromatic number of a random graph", *J. Amer. Math. Soc.* 34 (2021), 245–260（arXiv:1906.11808）、2 は A. Heckel, O. Riordan, "How does the chromatic number of a random graph vary?", *J. London Math. Soc.* (2)（2023 年、DOI 10.1112/jlms.12794、arXiv:2103.14014）による（2027-01-01 に arXiv の要旨と書誌の記録で確認。巻・号は確認できなかった。「正確な定式化」は要旨の範囲でしか確認していない）。ここでは証明しない。疎な場合 $p=c/n$ の彩色数については T. Łuczak, "The chromatic number of random graphs", *Combinatorica* 11 (1991), 45–54 があるが、書誌だけを確認し、内容は確認していない。
+
+## 数値実験 {#comb:sec-rgk-experiment}
+
+$\mathcal{G}(n,\frac12)$ を各 $n$ について 50 個生成し、クリーク数を正確に計算した（ピボットつきのブロン–ケルボッシュ法。2027-01-01 実行）。
+
+::: table クリーク数の分布と基準値（$p=\frac12$、50 回） {#comb:table-clique-experiment}
+| $n$ | $K(n)$ | $f_{n}(K-2)$ | $f_{n}(K-1)$ | $f_{n}(K)$ | $\omega$ の度数 | $2\log_{2}n$ |
+|---|---|---|---|---|---|---|
+| 50 | 9 | 47.6 | 2.0 | 0.036 | 7：21 回、8：27 回、9：2 回 | 11.29 |
+| 100 | 11 | 27.7 | 0.49 | 0.004 | 9：38 回、10：12 回 | 13.29 |
+| 200 | 12 | 638.1 | 10.8 | 0.083 | 11：45 回、12：5 回 | 15.29 |
+:::
+
+ほとんどの試行で $\omega\in\{K-2,K-1\}$ となり、$\omega=K$ となった割合（$n=50$ で 2 回、$n=200$ で 5 回）は、その確率の上界 $f_{n}(K)$ と同じ程度である。$n=100$ では $f_{n}(K-1)<1$ なので、$\omega$ は $K-2$ に偏る。$2\log_{2}n$ との差は、$K(n)$ の下からの評価にある $\log_{b}\log_{b}n$ の程度の補正による（\ref{comb:clique-expectation-growth.2} の下からの評価を見よ）。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{comb:clique-two-point} の証明は、クリークの個数の 1 次と 2 次のモーメントしか使っておらず、$K(n)$ の定義の $n^{-1/4}$ は $n^{-\delta}$（$0<\delta<1/2$）のどれでもよい。\ref{comb:clique-exponential-bound} の $k=K(m)-6$ の「6」は、$\mu\ge m^{2+\delta}$ を確保するための余裕で、より精密な評価（ジャンソンの不等式など）を使えば $K(m)$ に近い $k$ でも指数的に小さい評価が得られる。貪欲な彩色で、独立集合を $m$ 頂点の部分集合の中から探すのは評価を一様にするための便宜である。
+
+**変形と一般化.** $p=p(n)\to0$ の場合にも、独立数と彩色数の漸近が調べられている。ただし、このページの評価は $p$ が定数であることを何度も使っていて（\ref{comb:clique-expectation-growth.1} の一歩の比など）、そのままでは使えない。辺を共有しない構造の最大個数にマクダーミッドの不等式を使う方法は、ほかの部分グラフや、ハイパーグラフの独立集合にも使える。
+
+**高い視点から.** クリーク数の 2 値への集中は、「一歩ごとに期待値が $n$ 分の一になる」という急な坂の上に境目があることから来る。彩色数はそれとは異なり、多くの独立集合をどう組み合わせるかという大域的な最適化なので、ずっと広い幅でゆらぎうる。比喩で言えば、クリーク数は崖の縁の位置で、崖が急なのでほとんど動かないが、彩色数は多数の石を積み上げた塔の高さで、一つ一つの石の大きさがよく分かっていても、塔の高さは石の組み方によって $\sqrt n$ の程度まで揺れうる。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \ref[演習：クリーク数と彩色数]{comb:sec-exrg-clique} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
