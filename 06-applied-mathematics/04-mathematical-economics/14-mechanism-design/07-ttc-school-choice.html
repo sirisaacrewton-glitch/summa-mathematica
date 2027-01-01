@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>住宅市場の TTC と学校選択 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/04-mathematical-economics/14-mechanism-design/07-ttc-school-choice.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 住宅市場の TTC と学校選択 {#econ:page-md-ttc-school-choice keywords="Shapley-Scarf housing market, top trading cycles (Gale), strict core (weak domination) and core, the TTC allocation is the unique strict core allocation (Roth-Postlewaite), competitive equilibrium prices by rounds, strategy-proofness of TTC (Roth 1982), school choice with priorities, Boston (immediate acceptance) mechanism and its manipulability, student-proposing deferred acceptance eliminates justified envy, school-choice TTC is efficient but not stable (Abdulkadiroglu-Sonmez 2003), kidney exchange, market design practice, Python code"}
+
+これまでのマッチングは、二つの側の両方に選好がある市場だった。このページでは、(1) 各人が家を一軒ずつ持ち寄って交換する**住宅市場**（シャプレー–スカーフ）で、ゲールの**トップ・トレーディング・サイクル**（TTC）が、どの集まりも自分たちの家だけで交換し直して得をすることのない配分（**強いコア**）をただ一つ与えること、(2) TTC では正直な申告が支配戦略であることを証明する。次に、生徒が学校に志願し、学校は選好の代わりに優先順位をもつ**学校選択**の問題に移り、(3) 実際に使われていたボストン方式が嘘の申告で操作できることを例で示し、受け入れ保留方式と学校選択版の TTC の長所と短所を比べる。最後に、マーケットデザインの実践と最近の進展を日付つきでまとめる。
+
+## 記法と定義の確認 {#econ:sec-mdt-notation}
+
+::: notation
+- 住宅市場では、主体の集合 $N=\{1,\dots,n\}$ の各 $i$ が家 $h_{i}$ を一軒持つ。家を持ち主の番号と同一視し、各 $i$ は $N$ の上の厳密な全順序 $\succ_{i}$（家への選好）をもつ。
+- 学校選択では、生徒の集合 $I$ と学校の集合 $S$ があり、学校 $s$ は定員 $q_{s}$ と、生徒の上の厳密な全順序（**優先順位**）をもつ。生徒は学校の上の厳密な選好をもつ。
+- 一般の結婚市場と安定マッチングは \ref{econ:md-marriage-market}、受け入れ保留方式の男性最適性は \ref{econ:md-da-general}、申し込む側の耐戦略性は \ref{econ:md-dubins-freedman} のとおりである。
+- **選択公理**：使わない。
+:::
+
+## 住宅市場とトップ・トレーディング・サイクル {#econ:sec-mdt-housing}
+
+::: definition 住宅市場の配分とコア {#econ:md-housing-market keywords="Shapley-Scarf housing market: an allocation is a permutation sigma of N (agent i receives house sigma(i)); a coalition S weakly blocks sigma if there is a bijection tau : S -> S with tau(i) weakly preferred to sigma(i) for all i in S and strictly for some; the strict core consists of allocations not weakly blocked; the core of allocations not blocked by coalitions in which everybody strictly gains" index="住宅市場|じゅうたくしじょう, 強いコア|つよいこあ, 弱い支配|よわいしはい" refname="住宅市場の配分とコア"}
+1. $N$ の置換 $\sigma$ を**配分**という（$i$ は家 $\sigma(i)$ を受け取る）。
+2. 空でない $S\subseteq N$ と全単射 $\tau:S\to S$ が、すべての $i\in S$ で $\tau(i)\succeq_{i}\sigma(i)$、ある $i\in S$ で $\tau(i)\succ_{i}\sigma(i)$ を満たすとき、$S$ は $\sigma$ を**弱くブロック**するという（$S$ の人たちが自分たちの家だけを交換し直して、誰も損をせず誰かが得をする）。すべての $i\in S$ で $\tau(i)\succ_{i}\sigma(i)$ なら、**強くブロック**するという。
+3. 弱くブロックされない配分の全体を**強いコア**、強くブロックされない配分の全体を**コア**という。強いコアはコアに含まれる。
+:::
+
+::: intuition
+自分たちの持ち寄った家だけで交換をやり直して、誰も損をせず誰かが得をするグループがあれば、そのグループは全体の配分から抜けてしまう。どのグループもそうしない配分が強いコアである。
+:::
+
+::: definition トップ・トレーディング・サイクル {#econ:md-ttc keywords="Gale's top trading cycles: in each round every remaining agent points to the owner of his most preferred remaining house; the pointing graph has at least one cycle; every agent in a cycle receives the house he points to and the cycle is removed; repeat; rounds of removal" index="トップ・トレーディング・サイクル|とっぷとれーでぃんぐさいくる, TTC|てぃーてぃーしー" refname="トップ・トレーディング・サイクル"}
+残っている主体の集合を $R$（最初は $R=N$）とし、次を $R=\emptyset$ まで繰り返す。
+1. 各 $i\in R$ は、$R$ の家のうち $\succ_{i}$ で最も好む家の持ち主を**指す**。
+2. 有限集合 $R$ の上の写像「指す先」には、少なくとも一つの閉路（$i_{1}\to i_{2}\to\dots\to i_{\ell}\to i_{1}$、$\ell=1$ も含む）がある。閉路はどの二つも交わらない。すべての閉路の上の各主体に、その主体が指す家を与え、閉路の主体を $R$ から取り除く。
+
+この手順の出力を **TTC の配分**という。$i$ が取り除かれる回を $i$ の**回**と呼ぶ。
+:::
+
+閉路が存在するのは、$i\in R$ から指す先をたどると、$R$ が有限なので同じ主体が二度現れ、その間が閉路になるからである。各回で少なくとも一人が取り除かれるので、手順は $n$ 回以内に終わる。閉路の上の主体は閉路の次の主体の家を受け取るので、出力は置換である。
+
+::: lemma TTC の回の性質 {#econ:md-ttc-rounds keywords="in the TTC allocation, an agent removed in round r receives his most preferred house among the houses of agents removed in rounds >= r; every house he strictly prefers belongs to an agent removed in an earlier round; each round maps its agents bijectively onto their own houses" index="TTC の回の性質|てぃーてぃーしーのかいのせいしつ"}
+TTC の配分を $\sigma$ とし、回 $r$ の主体の集合を $N_{r}$ とする。
+1. $i\in N_{r}$ の受け取る $\sigma(i)$ は、回が $r$ 以上の主体の家のうち $i$ が最も好むものである。したがって $i$ が $\sigma(i)$ より好む家は、すべて回が $r$ より小さい主体の家である。
+2. $\sigma$ は $N_{r}$ を $N_{r}$ の上に全単射に写す。
+:::
+
+::: proof
+回 $r$ が始まるとき残っている主体の集合は、回が $r$ 以上の主体の集合である。$i\in N_{r}$ はそのときの最も好む家の持ち主を指し、その家を受け取るので 1 が従う。閉路の主体は閉路の主体の家を受け取るので 2 が従う。
+:::
+
+::: theorem TTC の配分はただ一つの強いコアの配分 {#econ:md-ttc-strict-core keywords="Shapley-Scarf 1974 and Roth-Postlewaite 1977: the TTC allocation is in the strict core of the housing market, and it is the only allocation in the strict core; hence the core is nonempty" index="シャプレー–スカーフの定理|しゃぷれーすかーふのていり, ロス–ポストルウェイトの定理|ろすぽすとるうぇいとのていり" refname="TTC の配分はただ一つの強いコアの配分"}
+住宅市場で、TTC の配分 $\sigma$ は強いコアに属し、強いコアに属する配分は $\sigma$ だけである。特にコアは空でない。
+:::
+
+::: intuition
+最初の回で閉路を作る人たちは、全体の中で最も好む家を手に入れるので、どのグループに入っても得をしない。次の回の人たちは、最初の回の人たちが抜けた後で最も好む家を得る。前の回の人の家を欲しがっても、その家の持ち主は決して手放さない。この順番の構造が、TTC の配分だけを安定なものにする。
+:::
+
+::: proof
+**Step 1（ブロックする集まりの中の最初の回）.** 【主張：$S$, $\tau$ が $\sigma$ を弱くブロックするとし、$\tau(j)\ne\sigma(j)$ となる $j\in S$ のうち回が最小のものの回を $r$ とすると、その $j$ について $\tau(j)$ は回が $r$ より小さい主体 $x\in S$ の家である】ブロックの定義から、ある $j\in S$ で $\tau(j)\succ_{j}\sigma(j)$ なので、$\tau(j)\ne\sigma(j)$ となる $j$ はある。回 $r$ のそのような $j$ では、$\tau(j)\succeq_{j}\sigma(j)$ と $\tau(j)\ne\sigma(j)$ から $\tau(j)\succ_{j}\sigma(j)$ で、\ref{econ:md-ttc-rounds.1} から $\tau(j)$ は回が $r$ より小さい主体 $x$ の家である。$\tau$ は $S$ の家だけを配るので $x\in S$ である。
+
+**Step 2（強いコアに属する）.** 【主張：$\sigma$ を弱くブロックする集まりはない】Step 1 の $x$ の回を $s<r$ とし、$x$ を含む回 $s$ の閉路を $D$ とする。$r$ の最小性から、回が $r$ より小さい $S$ の主体 $y$ では $\tau(y)=\sigma(y)$ である。$y\in S\cap D$ なら、$\sigma(y)=\tau(y)$ は $S$ の家なので、$D$ の上で $y$ の次の主体（$\sigma(y)$ の持ち主）も $S$ に属する。$x\in S\cap D$ から、閉路 $D$ をたどって $D\subseteq S$ である。$D$ の上で $x$ の前の主体を $y_{0}$ とすると、$y_{0}\in S$ で $\tau(y_{0})=\sigma(y_{0})=x$ の家である。$\tau$ は単射で $\tau(j)$ も $x$ の家なので $j=y_{0}$ となるが、$j$ の回は $r$、$y_{0}$ の回は $s<r$ で矛盾する。
+
+**Step 3（一意性）.** 【主張：$\nu\ne\sigma$ なら、ある集まりが $\nu$ を弱くブロックする】$\nu(j)\ne\sigma(j)$ となる $j$ の回の最小値を $t$ とし、$S\defeq N_{t}$、$\tau\defeq\sigma|_{N_{t}}$ とおく。\ref{econ:md-ttc-rounds.2} から $\tau$ は $S$ から $S$ への全単射である。回が $t$ より小さい主体では $\nu=\sigma$ で、\ref{econ:md-ttc-rounds.2} から彼らは回が $t$ より小さい主体の家をすべて受け取っているので、$j\in N_{t}$ の $\nu(j)$ は回が $t$ 以上の主体の家である。\ref{econ:md-ttc-rounds.1} から $\sigma(j)\succeq_{j}\nu(j)$ で、$t$ の定義から $\nu(j)\ne\sigma(j)$ となる $j\in N_{t}$ では $\sigma(j)\succ_{j}\nu(j)$ である。よって $S$ は $\nu$ を弱くブロックする。強いコアはコアに含まれるので、コアは $\sigma$ を含み空でない。
+
+::: hypcheck
+- **厳密な選好**：Step 1 と Step 3 で「$\ne$ かつ $\succeq$ なら $\succ$」を使った。選好に同点があると、強いコアは空にもなりうる（ロス–ポストルウェイトの論文の要旨は、弱い支配で定めたコアが空になる市場があることを述べている）。
+- **一人一軒**：\ref{econ:md-ttc-rounds.2} の全単射に使った。
+- **お金がないこと**：使っていないが、お金の移転があれば問題は割当ゲーム（\ref{econ:page-cg-assignment}）になる。
+:::
+:::
+
+::: proposition TTC の配分は競争均衡の配分 {#econ:md-ttc-competitive keywords="with prices p(h) = n - r for houses of agents removed in round r, each agent can afford exactly the houses of rounds >= his round, his most preferred affordable house is his TTC house, and the market clears: the TTC allocation is a competitive equilibrium allocation" index="住宅市場の競争均衡|じゅうたくしじょうのきょうそうきんこう"}
+回 $r$ の主体の家の価格を $p_{r}\defeq n-r$ とし、各主体の予算を自分の家の価格とする。各主体が予算の範囲で最も好む家を選ぶと、それは TTC の配分の家で、どの家もちょうど一人に選ばれる。
+:::
+
+::: proof
+回 $r$ の主体の予算は $n-r$ で、買える家は価格が $n-r$ 以下、すなわち回が $r$ 以上の主体の家である。\ref{econ:md-ttc-rounds.1} から、その中で最も好む家は $\sigma(i)$ である。$\sigma$ は置換なので、どの家もちょうど一人に選ばれる。
+:::
+
+::: theorem TTC の耐戦略性 {#econ:md-ttc-strategyproof keywords="Roth 1982 (Economics Letters): in the top trading cycles mechanism truthful reporting of preferences is a dominant strategy; proof: under any report of agent i, every cycle formed before i's round in the truthful run still forms and leaves as a whole, so i can only obtain a house from rounds >= his own, where his truthful house is the best" index="TTC の耐戦略性|てぃーてぃーしーのたいせんりゃくせい" refname="TTC の耐戦略性"}
+TTC（申告された選好に対して TTC の配分を与える仕組み）では、他人の申告がどうであっても、各主体にとって正直な申告は支配戦略である。
+:::
+
+::: intuition
+自分の番（回）が来る前に閉路を作って抜けていく人たちは、自分が何と申告しても、同じ閉路を作って抜けていく。だから自分が手に入れられるのは、その人たちが抜けた後に残る家だけで、正直に申告すれば、その中で最も好む家が手に入る。
+:::
+
+::: proof
+**Step 1（設定）.** 他人の申告を固定し、$i$ が正直に申告したときの TTC を「正直な実行」、別の申告 $\succ_{i}'$ をしたときを「嘘の実行」と呼ぶ。正直な実行での $i$ の回を $k$ とし、回が $k$ より小さい主体の集合を $L$ とする。$i\notin L$ なので、$L$ の主体の申告は二つの実行で同じである。
+
+**Step 2（回の単調性）.** 【主張：嘘の実行で、$L$ の主体 $x$（正直な実行での回を $s$、閉路を $D_{x}$ とする）が残っていて、$D_{x}$ の全員も残っているなら、$x$ は $D_{x}$ の上の次の主体か、正直な実行での回が $s$ より小さい主体を指す】$x$ の申告は真の選好で、$x$ が正直な実行で受け取る家（$D_{x}$ の次の主体の家）は残っている。\ref{econ:md-ttc-rounds.1} から、$x$ がそれより好む家は回が $s$ より小さい主体の家なので、$x$ が指す先はそのどちらかである。
+
+**Step 3（前の回の閉路はそのまま抜ける）.** 【主張：正直な実行で回が $k$ より小さい閉路 $D$ は、嘘の実行でも閉路としてそのまま取り除かれる】$D$ の回 $r$ についての帰納法による。回が $r$ より小さい閉路については主張が成り立つとする。嘘の実行で $D$ の主体が最初に取り除かれる時点と、そのときの閉路 $E$、$E$ の上の $D$ の主体 $j$ を考える。それまで $D$ の全員が残っている。帰納法の仮定から、回が $r$ より小さい閉路は一度に取り除かれるので、残っている $L$ の主体の閉路は全員が残っている。Step 2 から、$E$ を $j$ から指す先へたどると、正直な実行での回は増えず、$D$ の外に出るのは回が $r$ より小さい主体へ移るときだけで、一度 $r$ より小さくなると $r$ に戻らない。$E$ は $j$ に戻る閉路なので、$E$ は $D$ の外に出ず、$D$ の次の主体を順に指す。よって $E=D$ である。手順は全員を取り除いて終わるので、$D$ は必ず取り除かれる。
+
+**Step 4（結論）.** 【主張：嘘の実行で $i$ が受け取る家は、$i$ が正直に申告して受け取る $\sigma(i)$ より好ましくない】Step 3 から、嘘の実行でも $L$ の主体は $L$ の家を受け取るので、$i$ が受け取る家は回が $k$ 以上の主体の家である。\ref{econ:md-ttc-rounds.1} から、その中で $i$ が最も好むのは $\sigma(i)$ である。
+
+::: hypcheck
+- **他人の申告を固定**：Step 1 で $L$ の主体の申告が二つの実行で同じであることに使った（$L$ の主体が嘘をついていても、その嘘を「真の選好」と読み替えて同じ議論ができる）。
+- **厳密な選好**：Step 2 で、指す先が一意であることに使った。
+- **一人の嘘**：集まりで嘘をつく場合については、この証明は何も言わない。
+:::
+:::
+
+::: example TTC の実行 {#econ:md-ex-ttc}
+4 人の選好（左ほど好む）を $1:3,2,4,1$、$2:1,4,3,2$、$3:2,1,3,4$、$4:3,1,2,4$ とする。1 回目に 1→3、2→1、3→2、4→3 と指し、閉路 $1\to3\to2\to1$ ができる。1 は家 3、3 は家 2、2 は家 1 を受け取る。2 回目には 4 だけが残り、自分を指して家 4 を受け取る。次の Python の関数で確かめた（2027-01-01 に実行）。
+
+```python
+def top_trading_cycles(pref):
+    """pref[i] = i の選好（家の持ち主の番号で、好む順）。i は家 i を持つ。"""
+    left, alloc = set(pref), {}
+    while left:
+        point = {i: next(h for h in pref[i] if h in left) for i in left}
+        i = next(iter(left)); seen = []
+        while i not in seen:           # 指す先をたどると必ず閉路に入る
+            seen.append(i); i = point[i]
+        cyc = seen[seen.index(i):]
+        for j in cyc:
+            alloc[j] = point[j]
+        left -= set(cyc)
+    return alloc
+
+print(top_trading_cycles({1: [3, 2, 4, 1], 2: [1, 4, 3, 2], 3: [2, 1, 3, 4], 4: [3, 1, 2, 4]}))
+# {1: 3, 3: 2, 2: 1, 4: 4}
+```
+
+この関数は各回で閉路を一つずつ取り除くが、同じ回の閉路は互いに独立なので、結果は \ref{econ:md-ttc} と同じである。
+:::
+
+## 学校選択 {#econ:sec-mdt-school}
+
+::: definition ボストン方式 {#econ:md-boston-mechanism keywords="Boston (immediate acceptance) mechanism: in round k each unassigned student applies to his k-th choice; a school with remaining seats admits applicants by priority up to its remaining capacity, permanently; rejected students continue" index="ボストン方式|ぼすとんほうしき, 即時受け入れ方式|そくじうけいれほうしき" refname="ボストン方式"}
+**ボストン方式**（即時受け入れ方式）は次の手順である。第 $k$ 回に、まだ割り当てられていない各生徒は自分の第 $k$ 志望の学校に志願する。各学校は、残りの定員の範囲で志願者を優先順位の高い順に受け入れ、受け入れた生徒は確定する（後で取り消さない）。残りの定員を超えた志願者は次の回に進む。
+:::
+
+::: example ボストン方式の操作 {#econ:md-ex-boston-manipulation}
+生徒 $a,b,c$、学校 $s_{1},s_{2},s_{3}$（定員はどれも 1）とし、生徒の選好を $a:s_{1},s_{2},s_{3}$、$b:s_{1},s_{2},s_{3}$、$c:s_{2},s_{1},s_{3}$、学校の優先順位を $s_{1}:a,b,c$、$s_{2}:b,c,a$、$s_{3}:a,b,c$ とする。正直に申告すると、第 1 回に $a,b$ が $s_{1}$、$c$ が $s_{2}$ に志願し、$s_{1}$ は $a$ を、$s_{2}$ は $c$ を受け入れる。第 2 回に $b$ は $s_{2}$ に志願するが定員は埋まっており、第 3 回に $s_{3}$ に入る。$b$ が「$s_{2}$ が第一志望」と申告すると、第 1 回に $s_{2}$ は優先順位の高い $b$ を受け入れ、$b$ は $s_{3}$ より好む $s_{2}$ に入る。正直な申告の結果では、$b$ は $s_{2}$ を $s_{3}$ より好み、$s_{2}$ での優先順位は $c$ より高いのに $c$ が $s_{2}$ に入っている（**正当な羨望**がある）。生徒が申し込む受け入れ保留方式（学校を女性、生徒を男性とし、優先順位を学校の選好とみる）を使うと、正直な申告で $a:s_{1}$, $b:s_{2}$, $c:s_{3}$ となり、正当な羨望はない（この例は上の Python の関数で確かめた）。
+:::
+
+ボストン方式では、人気のある学校を第一志望に書いて落ちると、第二志望の学校もすでに埋まっていることがあるので、生徒は「入れそうな学校」を第一志望に書く動機をもつ。受け入れ保留方式では、\ref{econ:md-dubins-freedman} と同じ理由で、正直な申告が申し込む側（生徒）の支配戦略になる。
+
+::: fact 学校選択の受け入れ保留方式と TTC {#econ:md-school-choice-fact keywords="Abdulkadiroglu-Sonmez 2003: in school choice with priorities, the student-proposing deferred acceptance mechanism is strategy-proof for students and eliminates justified envy, and it Pareto dominates every other mechanism without justified envy for students, but it need not be Pareto efficient; the school-choice top trading cycles mechanism (students point to schools, schools point to their highest-priority remaining student) is strategy-proof and Pareto efficient but may have justified envy" index="学校選択|がっこうせんたく, 正当な羨望|せいとうなせんぼう, 学校選択の TTC|がっこうせんたくのてぃーてぃーしー" refname="学校選択の受け入れ保留方式と TTC"}
+定員のある学校選択で、生徒が申し込む受け入れ保留方式は、生徒にとって耐戦略的で、正当な羨望のない割り当ての中で生徒全員にとって最善の割り当てを与えるが、生徒の間でパレート効率的とは限らない。**学校選択の TTC**（各回に、残っている生徒は残りの定員のある最も好む学校を指し、各学校は残っている生徒のうち優先順位の最も高い生徒を指し、閉路の上の生徒を指す先の学校に入れ、定員を一つ減らす）は、耐戦略的で生徒の間でパレート効率的だが、正当な羨望が残りうる（A. Abdulkadiroğlu, T. Sönmez, "School choice: a mechanism design approach", Am. Econ. Rev. 93 (2003) 729–747。書誌と要旨を 2027-01-01 に確認、各主張の正確な形は本文で確認していない。ここでは証明しない）。
+:::
+
+::: example 受け入れ保留方式と TTC の比較 {#econ:md-ex-da-vs-ttc}
+生徒 $i_{1},i_{2},i_{3}$、学校 $s_{1},s_{2},s_{3}$（定員 1）、生徒の選好を $i_{1}:s_{2},s_{1},s_{3}$、$i_{2}:s_{1},s_{2},s_{3}$、$i_{3}:s_{1},s_{2},s_{3}$、優先順位を $s_{1}:i_{1},i_{3},i_{2}$、$s_{2}:i_{2},i_{1},i_{3}$、$s_{3}:i_{1},i_{2},i_{3}$ とする。生徒が申し込む受け入れ保留方式の結果は $i_{1}:s_{1}$, $i_{2}:s_{2}$, $i_{3}:s_{3}$ である（$i_{3}$ の申し込みが $s_{1}$ で $i_{2}$ を追い出し、その連鎖で $i_{1}$ も $s_{2}$ を追い出される）。$i_{1}$ と $i_{2}$ は学校を交換すればどちらも得をするので、この結果はパレート効率的でない。学校選択の TTC では、1 回目に $i_{1}\to s_{2}\to i_{2}\to s_{1}\to i_{1}$ の閉路ができて $i_{1}:s_{2}$, $i_{2}:s_{1}$、2 回目に $i_{3}:s_{3}$ となる。これはパレート効率的だが、$i_{3}$ は $s_{3}$ より $s_{1}$ を好み、$s_{1}$ での優先順位は $i_{2}$ より高いので、正当な羨望がある。どちらの結果も Python の実装で確かめた（2027-01-01）。
+:::
+
+## マーケットデザインの実践と最近の進展 {#econ:sec-mdt-practice}
+
+次の表は、この系列の理論とかかわる実践と研究の進展を、確かめた範囲でまとめたものである（確認日はすべて 2027-01-01。「要旨」と書いたものは、論文の要旨や出版元の紹介だけを確かめ、本文は読んでいない）。
+
+::: table マーケットデザインと関連する研究の年表 {#econ:md-table-practice}
+| 年 | 出来事・文献 | 内容（確かめた範囲） |
+|---|---|---|
+| 1962 | Gale–Shapley, Am. Math. Monthly 69 | 受け入れ保留方式と安定マッチングの存在（\ref{econ:gale-shapley-theorem}） |
+| 1974 | Shapley–Scarf, J. Math. Econ. 1, 23–37 | 住宅市場とコア、TTC（書誌は図書館の記録による） |
+| 1977 | Roth–Postlewaite, J. Math. Econ. 4, 131–137 | 弱い支配と強い支配のコア（\ref{econ:md-ttc-strict-core}。要旨） |
+| 1981 | Myerson, Math. Oper. Res. 6 | 最適オークション（\ref{econ:md-optimal-auction}） |
+| 1982 | Roth, Econ. Lett. 9, 127–132 | TTC の誘因両立性（\ref{econ:md-ttc-strategyproof}。要旨） |
+| 1999 | Roth–Peranson, Am. Econ. Rev. 89, 748–780 | 米国の研修医の配属（NRMP）の手続きの設計し直し（要旨） |
+| 2001 | Nisan–Ronen, Games Econ. Behav. 35, 166–196 | アルゴリズム的メカニズムデザイン（要旨） |
+| 2003 | Abdulkadiroğlu–Sönmez, Am. Econ. Rev. 93, 729–747 | 学校選択のメカニズムデザイン（要旨） |
+| 2004 | Roth–Sönmez–Ünver, Q. J. Econ. 119, 457–488 | 生体腎移植のドナーの交換（要旨） |
+| 2005 | Abdulkadiroğlu–Pathak–Roth–Sönmez, Am. Econ. Rev. 95, 368–371 | ボストンの学校の割り当て（書誌） |
+| 2012 | ノーベル経済学賞（ロス、シャプレー） | 「安定な配分の理論とマーケットデザインの実践」（NBER の発表） |
+| 2014 | Daskalakis–Deckelbaum–Tzamos, SODA 2014 | 複数の品物の最適な仕組みの計算の困難（要旨） |
+| 2017 | Daskalakis–Deckelbaum–Tzamos, Econometrica 85, 735–767 | 複数の品物の独占の強双対性（要旨） |
+| 2020 | ノーベル経済学賞（ミルグロム、ウィルソン） | オークション理論の改良と新しい形式の発明（スタンフォード大学の発表） |
+| 2020 | Milgrom–Segal, J. Political Econ. 128, 1–31 | 周波数の再配分のための時計式競売（要旨） |
+:::
+
+生体腎移植では、患者と、その患者には適合しないドナーの組が多数あるとき、組どうしでドナーを交換する（ドナーを「家」とみなした住宅市場に近い）。Roth–Sönmez–Ünver の論文の要旨は、提案する交換の理論的な性質と、規模を大きくしたときの移植の数の増加の模擬実験の結果を述べている。ボストンについては、Abdulkadiroğlu, Pathak, Roth, Sönmez の後の論文 "Changing the Boston school choice mechanism" が、2005 年 7 月に学校委員会がボストン方式を受け入れ保留方式に替えることを決めたと報告している、と検索結果の要約は伝えている（原文・書誌の詳細は未確認）。
+
+## 問題 {#econ:sec-mdt-problems}
+
+::: problem {#econ:prob-mdt-ttc-two}
+2 人の住宅市場で、強いコアの配分を選好のすべての場合について求めよ。
+:::
+
+::: solution
+TTC の配分を求めればよい（\ref{econ:md-ttc-strict-core}）。二人とも相手の家を好むなら交換、それ以外（少なくとも一人が自分の家を好む）なら交換しない。例えば 1 が家 2 を好み 2 が自分の家を好むと、1 回目に 2 は自分を指して家 2 を取り、1 は残った家 1 を取る。
+:::
+
+::: problem {#econ:prob-mdt-boston-truthful}
+\ref{econ:md-ex-boston-manipulation} で、$a$ と $c$ にとっては正直な申告が最善であることを確かめよ（他の二人は正直とする）。
+:::
+
+::: solution
+$a$ は正直な申告で第一志望の $s_{1}$ に入るので、それより良い結果はない。$c$ も正直な申告で第一志望の $s_{2}$ に入る。ボストン方式で得をする嘘をつく動機があるのは、第一志望に落ちる $b$ だけである。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** TTC の強いコアの定理と耐戦略性は、選好の形を使わない（厳密な全順序であることだけを使う）。主体の人数や家の性質も使わない。
+
+**変形と一般化.** 住宅市場にすでに住んでいる人と新しく来る人が混ざる場合や、ドナーの交換で閉路だけでなく鎖（待機者名簿への寄付から始まる列）を許す場合に、TTC を拡張した仕組みが研究されている（二つ目は Roth–Sönmez–Ünver の論文の要旨にある「待機者名簿の優先権と引き換えの交換」にあたる）。学校選択では、受け入れ保留方式の公平性（正当な羨望がない）と TTC の効率性の間の選択が、制度の設計の論点になる（\ref{econ:md-school-choice-fact}）。
+
+**高い視点から.** TTC の証明の核心は、回ごとの階層（\ref{econ:md-ttc-rounds}）である。前の回の人ほど「強い」人で、彼らの取り分は後の回の人の申告に影響されない。これは受け入れ保留方式の「保留の単調性」と並ぶ、マッチングの理論のもう一つの柱である。比喩で言えば、TTC は「指を差し合って輪になった人たちから順に抜けていく」遊びで、先に抜ける輪は後の人が何をしても同じ形で抜けていく。お金のない世界で、誰の家も取り上げずに（個人合理的で）、しかも嘘をつく意味がない交換の仕組みを作れることを、この単純な遊びが保証している。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \ref[演習]{econ:sec-mdx-ttc} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
