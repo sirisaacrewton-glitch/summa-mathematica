@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>H∞ノルム・離散時間・データによる制御 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/09-linear-control-theory/07-hinf-discrete.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# H∞ノルム・離散時間・データによる制御 {#opt:page-hinf-discrete keywords="H-infinity norm of a stable transfer function sup_omega sigma_max(G(i omega)), Hamiltonian test: ||G||_inf < gamma iff H_gamma has no imaginary eigenvalues (Boyd-Balakrishnan-Kabamba bisection), Riccati inequality implies the bound, bounded real lemma, Doyle-Glover-Khargonekar-Francis two-Riccati solution of the H-infinity control problem, discrete-time reachability and Kalman rank condition, discrete Lyapunov equation, discrete algebraic Riccati equation by duality with the Kalman filter, Willems fundamental lemma (2005), data-driven stabilization by De Persis and Tesi (2020), policy gradient for LQR by Fazel, Ge, Kakade and Mesbahi (2018)"}
+
+このページでは、ここまでの理論を三つの方向に広げる。第 1 は**$H_{\infty}$ ノルム**で、安定な系が入力をどれだけ増幅しうるかを測る量である。その値が $\gamma$ 未満かどうかを、$2n$ 次のハミルトン行列の固有値が虚軸上にあるかどうかで判定できることを完全に証明し、リッカチ不等式による十分条件を示す。有界実補題と、$H_{\infty}$ 制御問題の二つのリッカチ方程式による解（ドイル–グローバー–カルゴネカー–フランシス）は、主張と出典だけを述べる。第 2 は**離散時間**の系 $x_{k+1}=Ax_{k}+Bu_{k}$ で、可制御性の判定、可安定性、リアプノフ方程式、代数リッカチ方程式が連続時間とどう対応するかを簡潔にまとめる。第 3 は、系の行列 $A,B$ を知らずに、測定データから直接制御則を作る近年の研究で、ウィレムスらの基本補題（2005）、デ・ペルシス–テージのデータによる安定化（2020）、ファゼルらの方策勾配法の大域収束（2018）を紹介し、デ・ペルシス–テージの安定化の条件は完全に証明する。
+
+## 記法と定義の確認 {#opt:sec-hd-notation}
+
+::: notation
+- 複素行列 $M\in\C^{p\times m}$ の作用素ノルムを $\norm M\defeq\sup\{\abs{Mv}:v\in\C^{m},\ \abs v\le1\}$ と書く。$M^{*}M$ はエルミート行列で、\ref{lin:spectral-theorem.1} からユニタリ行列 $U$ と実対角行列 $\operatorname{diag}(d_{1},\dots,d_{m})$ で $M^{*}M=U\operatorname{diag}(d_{i})U^{*}$ と書け、$d_{i}=\abs{Mu_{i}}^{2}\ge0$（$u_{i}$ は $U$ の列）である。$\abs{Mv}^{2}=\sum_{i}d_{i}\abs{(U^{*}v)_{i}}^{2}$ から、$\norm M^{2}$ は $M^{*}M$ の最大固有値である。$M^{*}M$ の固有値の平方根を $M$ の**特異値**、最大のものを $\sigma_{\max}(M)=\norm M$ と書く（実行列では \ref{calc:operator-norm-eigenvalue} と同じ）。
+- 離散時間の系では、$\rho(F)$ を $F$ の固有値の絶対値の最大値とし、$\rho(F)<1$ となる $F$ を**シュール安定**という。
+- **選択公理**：使わない。
+:::
+
+## H∞ノルム {#opt:sec-hd-hinf}
+
+::: definition H∞ノルム {#opt:hinf-norm keywords="for Hurwitz A, the H-infinity norm ||G||_inf = sup_{omega in R} sigma_max(G(i omega)) of G(s) = C (sI - A)^{-1} B; it is finite and attained or approached, and G(i omega) -> 0 as |omega| -> infinity" index="H∞ノルム|えいちむげんだいのるむ" refname="H∞ノルム"}
+$A$ を安定行列、$G(s)\defeq C(sI-A)^{-1}B$ とする。$A$ は虚軸上に固有値をもたないので、$G(\mathrm i\omega)$ はすべての $\omega\in\R$ で定まる。
+$$
+\norm G_{\infty}\defeq\sup_{\omega\in\R}\sigma_{\max}\bigl(G(\mathrm i\omega)\bigr)
+$$
+を $G$ の **$H_{\infty}$ ノルム**という。
+:::
+
+::: intuition
+周波数 $\omega$ の正弦波の入力を加えると、十分時間がたった後の出力は同じ周波数の正弦波で、その振幅の倍率の最大値が $\sigma_{\max}(G(\mathrm i\omega))$ である。$H_{\infty}$ ノルムは、すべての周波数と入力の方向にわたる最大の増幅率である。
+:::
+
+$f(\omega)\defeq\sigma_{\max}(G(\mathrm i\omega))$ は有限で、$\R$ 上で連続である。実際、$G(\mathrm i\omega)$ の成分は $\omega$ の連続関数（分母が $0$ にならない有理関数）で、作用素ノルムは $\norm M-\norm{M'}\le\norm{M-M'}$ から成分について連続である。また $\abs\omega>\norm A$ では \ref{opt:markov-parameters.1} の級数から $\norm{(\mathrm i\omega I-A)^{-1}}\le\sum_{k}\norm A^{k}\abs\omega^{-k-1}=(\abs\omega-\norm A)^{-1}$ で、$f(\omega)\le\norm C\norm B(\abs\omega-\norm A)^{-1}\to0$（$\abs\omega\to\infty$）である。よって $\norm G_{\infty}<\infty$ で、$\norm G_{\infty}>0$ なら上限は最大値である（$f<\norm G_{\infty}/2$ となる $\abs\omega$ の外の有界閉区間で、\tref{top:extreme-value} から最大値をとる）。
+
+::: theorem H∞ノルムのハミルトン行列による判定 {#opt:hinf-hamiltonian-test keywords="for Hurwitz A and gamma > 0: i omega is an eigenvalue of H_gamma = [[A, B B^T / gamma^2], [-C^T C, -A^T]] iff gamma is a singular value of G(i omega); hence ||G||_inf < gamma iff H_gamma has no eigenvalue on the imaginary axis; basis of the bisection algorithm" index="H∞ノルムの計算|えいちむげんだいのるむのけいさん, ハミルトン行列による判定|はみるとんぎょうれつによるはんてい" refname="H∞ノルムのハミルトン行列による判定"}
+$A$ を安定行列、$\gamma>0$ とし、
+$$
+H_{\gamma}\defeq\begin{pmatrix}A&\gamma^{-2}BB^{\top}\\-C^{\top}C&-A^{\top}\end{pmatrix}
+$$
+とおく。
+1. $\omega\in\R$ について、$\mathrm i\omega$ が $H_{\gamma}$ の固有値であることと、$\gamma$ が $G(\mathrm i\omega)$ の特異値であることは同値である。
+2. $\norm G_{\infty}<\gamma$ であることと、$H_{\gamma}$ が虚軸上に固有値をもたないことは同値である。
+:::
+
+::: intuition
+ある周波数でちょうど $\gamma$ 倍に増幅される入力があることは、ハミルトン行列の虚軸上の固有値として現れる。増幅率は周波数について連続で、高い周波数では $0$ に近づくので、最大の増幅率が $\gamma$ 以上なら、途中のどこかでちょうど $\gamma$ を通る。
+:::
+
+::: proof
+**Step 1（特異値から固有値）.** 【主張：$\gamma$ が $G(\mathrm i\omega)$ の特異値なら $\mathrm i\omega$ は固有値】 $M\defeq G(\mathrm i\omega)$、$M^{*}Mv=\gamma^{2}v$、$v\ne0$ とし、$w\defeq\gamma^{-1}Mv$ とおくと $M^{*}w=\gamma v$ である。$A$ は実なので $M^{*}=B^{\top}(-\mathrm i\omega I-A^{\top})^{-1}C^{\top}$ である。
+$$
+x\defeq(\mathrm i\omega I-A)^{-1}Bv,\qquad z\defeq\gamma(-\mathrm i\omega I-A^{\top})^{-1}C^{\top}w
+$$
+とおく（$\pm\mathrm i\omega$ は $A$、$A^{\top}$ の固有値でない）。$Cx=Mv=\gamma w$ なので $(-\mathrm i\omega I-A^{\top})z=\gamma C^{\top}w=C^{\top}Cx$、すなわち $-C^{\top}Cx-A^{\top}z=\mathrm i\omega z$ である。また $B^{\top}z=\gamma M^{*}w=\gamma^{2}v$ なので $\gamma^{-2}BB^{\top}z=Bv=(\mathrm i\omega I-A)x$、すなわち $Ax+\gamma^{-2}BB^{\top}z=\mathrm i\omega x$ である。$(x,z)=0$ なら $B^{\top}z=0$ から $v=0$ となるので、$(x,z)\ne0$ で、これは $H_{\gamma}$ の固有値 $\mathrm i\omega$ の固有ベクトルである。
+
+**Step 2（固有値から特異値）.** 【主張：$\mathrm i\omega$ が固有値なら $\gamma$ は特異値】 $H_{\gamma}(x,z)=\mathrm i\omega(x,z)$、$(x,z)\ne0$ とし、$v\defeq\gamma^{-2}B^{\top}z$ とおく。第 1 行から $(\mathrm i\omega I-A)x=Bv$、$x=(\mathrm i\omega I-A)^{-1}Bv$、$Cx=Mv$ である。第 2 行から $(-\mathrm i\omega I-A^{\top})z=C^{\top}Cx=C^{\top}Mv$、$z=(-\mathrm i\omega I-A^{\top})^{-1}C^{\top}Mv$ で、$\gamma^{2}v=B^{\top}z=M^{*}Mv$ である。$v=0$ なら $x=0$、$z=0$ となるので $v\ne0$ で、$\gamma^{2}$ は $M^{*}M$ の固有値である。
+
+**Step 3（2）.** 【主張：ノルムの判定】 $\norm G_{\infty}<\gamma$ なら、すべての $\omega$ で $G(\mathrm i\omega)$ の特異値は $\sigma_{\max}<\gamma$ 以下なので $\gamma$ に等しくなく、1 から $H_{\gamma}$ は虚軸上に固有値をもたない。逆に $\norm G_{\infty}\ge\gamma>0$ とすると、定義の後の注意から $f(\omega_{0})=\norm G_{\infty}\ge\gamma$ となる $\omega_{0}$ と、$f(\omega_{1})<\gamma$ となる $\omega_{1}$ がある。\tref{top:intermediate-value} から $f(\omega_{2})=\gamma$ となる $\omega_{2}$ があり、$\gamma=\sigma_{\max}(G(\mathrm i\omega_{2}))$ は特異値なので、1 から $\mathrm i\omega_{2}$ は $H_{\gamma}$ の固有値である。
+
+::: hypcheck
+- **$A$ の安定性**：$G(\mathrm i\omega)$ が定まること、Step 1・2 で $\mathrm i\omega I-A$ が正則であること、Step 3 で $f$ が連続であることに使った。$A$ が虚軸上に固有値をもつと、$H_{\gamma}$ は $\gamma$ によらずその固有値をもちうる（$B=0$、$C=0$ のとき $H_{\gamma}$ の固有値は $A$ と $-A^{\top}$ の固有値）。
+- **$\gamma>0$**：$H_{\gamma}$ の定義と Step 3 の中間値の議論に使った。
+:::
+:::
+
+::: remark 二分法 {#opt:hinf-bisection}
+\ref{opt:hinf-hamiltonian-test} から、$\gamma$ を二分法で動かして $H_{\gamma}$ の虚軸上の固有値の有無を調べれば、$\norm G_{\infty}$ を任意の精度で計算できる。この方法は S. Boyd, V. Balakrishnan, P. Kabamba, "A bisection method for computing the $H_{\infty}$ norm of a transfer matrix and related problems", *Math. Control Signals Systems* 2 (1989) 207–219 による（書誌と要旨は出版社の記録で 2027-01-01 確認）。$H_{\gamma}$ は $J$ について \ref{opt:hamiltonian-matrix-properties.1} と同じ性質をもち（$S$ を $-\gamma^{-2}BB^{\top}$、$Q$ を $C^{\top}C$ としたハミルトン行列）、固有値は虚軸について対称である。
+:::
+
+::: proposition リッカチ不等式による上界 {#opt:riccati-inequality-bound keywords="if a symmetric X satisfies A^T X + X A + gamma^{-2} X B B^T X + C^T C <= 0 (A Hurwitz), then ||G||_inf <= gamma; proof by evaluating the inequality at x = (i omega I - A)^{-1} B v and completing the square" index="リッカチ不等式|りっかちふとうしき" refname="リッカチ不等式による上界"}
+$A$ を安定行列、$\gamma>0$ とする。対称行列 $X$ が
+$$
+A^{\top}X+XA+\gamma^{-2}XBB^{\top}X+C^{\top}C\le0
+$$
+（左辺が半負定値）を満たすなら、$\norm G_{\infty}\le\gamma$ である。
+:::
+
+::: proof
+$\omega\in\R$、$v\in\C^{m}$ とし、$x\defeq(\mathrm i\omega I-A)^{-1}Bv$ とおくと $Ax=\mathrm i\omega x-Bv$、$Cx=G(\mathrm i\omega)v$ である。$X$ は実対称なので
+$$
+x^{*}(A^{\top}X+XA)x=(Ax)^{*}Xx+x^{*}X(Ax)=-(Bv)^{*}Xx-x^{*}XBv=-2\operatorname{Re}\bigl(v^{*}B^{\top}Xx\bigr)
+$$
+である（$\mathrm i\omega$ の項は $-\mathrm i\omega x^{*}Xx+\mathrm i\omega x^{*}Xx=0$ で消える）。仮定の不等式を $x$ で評価すると
+$$
+-2\operatorname{Re}(v^{*}B^{\top}Xx)+\gamma^{-2}\abs{B^{\top}Xx}^{2}+\abs{G(\mathrm i\omega)v}^{2}\le0
+$$
+である。一方 $0\le\abs{\gamma^{-1}B^{\top}Xx-\gamma v}^{2}=\gamma^{-2}\abs{B^{\top}Xx}^{2}-2\operatorname{Re}(v^{*}B^{\top}Xx)+\gamma^{2}\abs v^{2}$ なので、二つを合わせて $\abs{G(\mathrm i\omega)v}^{2}\le\gamma^{2}\abs v^{2}$ である。$v$ と $\omega$ は任意なので $\norm G_{\infty}\le\gamma$ である。
+:::
+
+::: fact 有界実補題とH∞制御 {#opt:bounded-real-dgkf keywords="bounded real lemma: for Hurwitz A, ||G||_inf < gamma iff the Riccati equation A^T X + X A + gamma^{-2} X B B^T X + C^T C = 0 has a stabilizing solution X >= 0 iff there is X > 0 with strict Riccati inequality (LMI); DGKF 1989: the standard H-infinity control problem has a solution with closed-loop norm < gamma iff two Riccati equations have stabilizing solutions X_inf, Y_inf >= 0 with rho(X_inf Y_inf) < gamma^2" index="有界実補題|ゆうかいじつほだい, H∞制御|えいちむげんだいせいぎょ, DGKF の定理|でぃーじーけーえふのていり" refname="有界実補題と H∞ 制御"}
+1. **（有界実補題）** $A$ を安定行列、$\gamma>0$ とする。次は同値である：(a) $\norm G_{\infty}<\gamma$。(b) $A^{\top}X+XA+\gamma^{-2}XBB^{\top}X+C^{\top}C=0$ は、$A+\gamma^{-2}BB^{\top}X$ を安定行列にする対称な解 $X\ge0$ をもつ。(c) 対称な $X>0$ で $A^{\top}X+XA+\gamma^{-2}XBB^{\top}X+C^{\top}C<0$（負定値）となるものがある。
+2. **（$H_{\infty}$ 制御）** 外乱 $w$、制御 $u$、評価出力 $z$、測定出力 $y$ をもつ系 $\dot x=Ax+B_{1}w+B_{2}u$、$z=C_{1}x+D_{12}u$、$y=C_{2}x+D_{21}w$ を考える。$(A,B_{1})$ が可安定、$(C_{1},A)$ が可検出、$(A,B_{2})$ が可安定、$(C_{2},A)$ が可検出で、$D_{12}^{\top}(C_{1},D_{12})=(0,I)$、$D_{21}(B_{1}^{\top},D_{21}^{\top})=(0,I)$ を満たすとする。このとき、閉ループを安定にし、$w$ から $z$ への伝達関数の $H_{\infty}$ ノルムを $\gamma$ 未満にする動的な出力フィードバックが存在することと、次の三つは同値である：(i) $A^{\top}X+XA+X(\gamma^{-2}B_{1}B_{1}^{\top}-B_{2}B_{2}^{\top})X+C_{1}^{\top}C_{1}=0$ の安定化解 $X_{\infty}\ge0$ がある。(ii) $AY+YA^{\top}+Y(\gamma^{-2}C_{1}^{\top}C_{1}-C_{2}^{\top}C_{2})Y+B_{1}B_{1}^{\top}=0$ の安定化解 $Y_{\infty}\ge0$ がある。(iii) $\rho(X_{\infty}Y_{\infty})<\gamma^{2}$。そのとき、次元 $n$ の制御器が $X_{\infty}$、$Y_{\infty}$ から陽に書ける。
+
+ここでは証明しない（1 の (c)⇒(a) の非狭義版は \ref{opt:riccati-inequality-bound}）。1 は標準的な教科書 K. Zhou, J. C. Doyle, K. Glover, *Robust and Optimal Control*, Prentice Hall, 1996 で扱われている（書誌は著者の公開ページで 2027-01-01 確認。該当の章と番号は確認していない）。2 は J. C. Doyle, K. Glover, P. P. Khargonekar, B. A. Francis, "State-space solutions to standard $H_{2}$ and $H_{\infty}$ control problems", *IEEE Trans. Automat. Control* 34 (1989) 831–847 の主結果である（書誌と要旨は出版社の記録で 2027-01-01 確認。仮定の細部は本文を見ていないので、上の仮定は要旨と教科書的な形に合わせたものである）。2 の二つのリッカチ方程式は、$\gamma\to\infty$ で LQR の方程式（\ref{opt:algebraic-riccati-equation}）と定常カルマンフィルタの方程式に近づき、その極限は分離原理（\tref{opt:separation-principle}）による LQG 制御器になる。
+:::
+
+## 離散時間の場合 {#opt:sec-hinf-discrete}
+
+離散時間の線形時不変系 $x_{k+1}=Ax_{k}+Bu_{k}$（$k=0,1,2,\dots$、$u_{k}\in\R^{m}$）を考える。$x_{0}=\xi$ からの状態は
+$$
+x_{N}=A^{N}\xi+\sum_{j=0}^{N-1}A^{N-1-j}Bu_{j}=A^{N}\xi+\mathcal C_{N}\,(u_{N-1};u_{N-2};\dots;u_{0})
+$$
+である（$\mathcal C_{N}=(B,AB,\dots,A^{N-1}B)$）。原点から $N$ 歩で到達できる状態の全体は $\operatorname{im}\mathcal C_{N}$ である。
+
+::: proposition 離散時間の可到達性 {#opt:discrete-reachability keywords="discrete-time system x_{k+1} = A x_k + B u_k: im C_N = im C for N >= n by Cayley-Hamilton; every state is reachable from 0 iff rank C = n iff the PBH condition holds, and then in at most n steps; reachability differs from null controllability when A is singular" index="可到達性（離散時間）|かとうたつせいりさんじかん, 離散時間の可制御性|りさんじかんのかせいぎょせい" refname="離散時間の可到達性"}
+1. $N\ge n$ なら $\operatorname{im}\mathcal C_{N}=\operatorname{im}\mathcal C(A,B)$ である。
+2. すべての状態が原点から有限歩で到達できることは、$\operatorname{rank}\mathcal C(A,B)=n$ と同値で、そのとき $n$ 歩で到達できる。これは連続時間の可制御性と同じ条件で、\ref{opt:pbh-test} の条件とも同値である。
+:::
+
+::: proof
+1 は \ref{opt:reachable-subspace-properties} の証明と同じく、\ref{lin:cayley-hamilton} から $A^{k}B$（$k\ge n$）の列が $B,\dots,A^{n-1}B$ の列の 1 次結合になることによる。$N<n$ では $\operatorname{im}\mathcal C_{N}\subseteq\operatorname{im}\mathcal C_{n}$ なので、原点から到達できる状態の全体は $\operatorname{im}\mathcal C(A,B)$ で、2 の前半を得る。後半は \ref{opt:kalman-rank-condition} と \ref{opt:pbh-test} が $A,B$ の代数的な条件の同値性であることによる。
+:::
+
+::: remark 原点への可制御性と可安定性 {#opt:discrete-null-controllability}
+離散時間では、任意の状態を有限歩で原点に移せること（原点への可制御性）は可到達性より弱い。たとえば $A=0$、$B=0$ では、どの状態も 1 歩で原点に移るが、原点からはどこにも到達できない。$A$ が正則ならこの二つは同値である（$x_{N}=0$ は $\mathcal C_{N}u=-A^{N}\xi$ と書け、$A^{N}$ は全射）。離散時間の可安定性（$\rho(A-BK)<1$ となる $K$ の存在）は、固有値の絶対値が $1$ 以上の左固有ベクトルによるハウタス条件と同値で、その証明は \ref{opt:discrete-stabilizability} で与えた。
+:::
+
+::: proposition 離散時間のリアプノフ方程式 {#opt:discrete-lyapunov keywords="discrete Lyapunov (Stein) equation A^T P A - P = -Q: if rho(A) < 1 the unique solution is sum_k (A^T)^k Q A^k; conversely P >= 0 with Q = C^T C and (C, A) detectable in the discrete sense implies rho(A) < 1" index="離散時間のリアプノフ方程式|りさんじかんのりあぷのふほうていしき, スタイン方程式|すたいんほうていしき" refname="離散時間のリアプノフ方程式"}
+1. $\rho(A)<1$ なら、$A^{\top}PA-P=-Q_{0}$ はただ一つの解 $P=\sum_{k\ge0}(A^{\top})^{k}Q_{0}A^{k}$ をもつ。$Q_{0}\ge0$ なら $P\ge0$ である。
+2. 対称な $P\ge0$ が $A^{\top}PA-P=-C^{\top}C$ を満たし、$Av=\lambda v$、$\abs\lambda\ge1$、$Cv=0$ となる $v\ne0$ がないなら、$\rho(A)<1$ である。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：級数解とその一意性】 存在と級数の形は \ref{stat:lyapunov-series} を $M=A^{\top}$、$S=Q_{0}$ に使ったものである。一意性：$A^{\top}DA=D$ なら $D=(A^{\top})^{k}DA^{k}$ で、$\rho(A)<1$ から $A^{k}\to0$（\ref{stat:lyapunov-series} の証明の評価）なので $D=0$ である。$Q_{0}\ge0$ なら級数の各項は半正定値である。
+
+**Step 2（2）.** 【主張：固有値の絶対値は $1$ 未満】 $Av=\lambda v$、$v\ne0$ とすると、$v^{*}(A^{\top}PA-P)v=(\abs\lambda^{2}-1)v^{*}Pv=-\abs{Cv}^{2}$ である。$\abs\lambda\ge1$ なら左辺は $0$ 以上なので $Cv=0$ となり、仮定に反する。
+:::
+
+離散時間の LQR は、費用 $\sum_{k\ge0}(\abs{Cx_{k}}^{2}+u_{k}^{\top}Ru_{k})$ を最小にする問題で、対応する**離散代数リッカチ方程式**は
+$$
+P=A^{\top}PA+C^{\top}C-A^{\top}PB(R+B^{\top}PB)^{-1}B^{\top}PA
+$$
+である。これは状態空間モデルの系列のリッカチ写像 \tref{stat:riccati-map} で $(A,C,Q,R)$ を $(A^{\top},B^{\top},C^{\top}C,R)$ に置き換えたものにほかならない。\ref{stat:riccati-convergence} をこの置き換えで読むと、$(A,B)$ が離散時間の意味で可安定、$(C,A)$ が可検出（固有ベクトルの条件。\ref{opt:discrete-stabilizability} で可安定性の定義と同値）なら、この方程式はただ一つの半正定値な解 $P$ をもち、$K\defeq(R+B^{\top}PB)^{-1}B^{\top}PA$ について $\rho(A-BK)<1$ で（$\rho(F)=\rho(F^{\top})$ による）、有限区間の問題の価値の反復（$P_{0}=0$ からのリッカチの漸化式）は $P$ に収束する。$u_{k}=-Kx_{k}$ が無限時間の最適制御であることは、連続時間（\ref{opt:lqr-infinite-horizon}）と同じ平方完成で示せるが、ここでは証明しない。
+
+## データによる制御 {#opt:sec-hd-data}
+
+2010 年代後半から、系の行列を推定する段階を経ずに、測定データから直接制御則を作る研究が盛んになった。以下、離散時間の系 $x_{k+1}=Ax_{k}+Bu_{k}$ で、$A,B$ は未知とし、ある入力 $u_{0},\dots,u_{T-1}$ を加えて状態 $x_{0},\dots,x_{T}$ を測ったとする。
+$$
+U_{0}\defeq(u_{0},\dots,u_{T-1}),\qquad X_{0}\defeq(x_{0},\dots,x_{T-1}),\qquad X_{1}\defeq(x_{1},\dots,x_{T})
+$$
+とおくと、$X_{1}=AX_{0}+BU_{0}$ である。
+
+::: fact ウィレムスの基本補題 {#opt:willems-fundamental-lemma keywords="Willems, Rapisarda, Markovsky, De Moor 2005: for a controllable LTI system and an input that is persistently exciting of order L + n, the columns of the depth-L Hankel matrix of the measured input-output data span the space of all length-L input-output trajectories" index="基本補題（ウィレムス）|きほんほだいうぃれむす, 持続的励振|じぞくてきれいしん" refname="ウィレムスの基本補題"}
+$(A,B)$ を可制御とする。入力の列 $u_{0},\dots,u_{T-1}$ が $L+n$ 次の**持続的励振**をもつ（$u$ を縦に $L+n$ 個ずつずらして並べたハンケル行列の行が 1 次独立）なら、測定した入出力の列から作った深さ $L$ のハンケル行列の列ベクトルは、系の長さ $L$ の入出力の列の全体を張る。とくに、状態を測る場合は $\begin{pmatrix}U_{0}\\X_{0}\end{pmatrix}$ の行が 1 次独立である。
+
+ここでは証明しない。J. C. Willems, P. Rapisarda, I. Markovsky, B. L. M. De Moor, "A note on persistency of excitation", *Systems & Control Letters* 54 (2005) 325–329 による（書誌と要旨は出版社の記録で 2027-01-01 確認）。
+:::
+
+::: theorem データによる状態フィードバック {#opt:data-driven-stabilization keywords="De Persis and Tesi 2020: if [U0; X0] has full row rank, then for every K there is G with [K; I] = [U0; X0] G and A + BK = X1 G; a stabilizing K = U0 Q (X0 Q)^{-1} exists iff the LMI X0 Q = (X0 Q)^T, [[X0 Q, X1 Q], [(X1 Q)^T, X0 Q]] > 0 is feasible" index="データによる制御|でーたによるせいぎょ, データ駆動制御|でーたくどうせいぎょ" refname="データによる状態フィードバック"}
+$\begin{pmatrix}U_{0}\\X_{0}\end{pmatrix}\in\R^{(m+n)\times T}$ の行が 1 次独立であるとする。
+1. 任意の $K\in\R^{m\times n}$ について、$\begin{pmatrix}K\\I\end{pmatrix}=\begin{pmatrix}U_{0}\\X_{0}\end{pmatrix}G$ となる $G\in\R^{T\times n}$ があり、そのような $G$ について $A+BK=X_{1}G$ である。
+2. $Q\in\R^{T\times n}$ が、$X_{0}Q$ は対称で
+$$
+\begin{pmatrix}X_{0}Q&X_{1}Q\\(X_{1}Q)^{\top}&X_{0}Q\end{pmatrix}>0
+\label{opt:eq-data-lmi}
+$$
+を満たすなら、$X_{0}Q$ は正則で、$K\defeq U_{0}Q(X_{0}Q)^{-1}$ について $\rho(A+BK)<1$ である。
+3. 逆に $\rho(A+BK)<1$ となる $K$ があるなら、\eqref{opt:eq-data-lmi} を満たす $Q$ がある。
+:::
+
+::: intuition
+入力と状態を十分に揺らしたデータがあれば、どんなフィードバック利得の閉ループ行列も、データ行列 $X_{1}$ の列の 1 次結合として書ける。だから、閉ループの安定性を未知の $A,B$ を使わずにデータだけの行列不等式で表せ、それを解けば安定化する利得が得られる。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：$A+BK=X_{1}G$】 行が 1 次独立なので $\begin{pmatrix}U_{0}\\X_{0}\end{pmatrix}$ の像は $\R^{m+n}$ 全体で（\ref{lin:rank-nullity}）、$\begin{pmatrix}K\\I\end{pmatrix}$ の各列を像の元として書けば $G$ を得る。そのとき
+$$
+A+BK=(B,A)\begin{pmatrix}K\\I\end{pmatrix}=(B,A)\begin{pmatrix}U_{0}\\X_{0}\end{pmatrix}G=(BU_{0}+AX_{0})G=X_{1}G
+$$
+である。
+
+**Step 2（行列不等式の書き換え）.** 【主張：$P>0$、$N\in\R^{n\times n}$ について、$\begin{pmatrix}P&N\\N^{\top}&P\end{pmatrix}>0$ なら $P-NP^{-1}N^{\top}>0$】 左上のブロックに $x\ne0$、$y=0$ を入れると $P>0$ で、$P$ は正則である。$E\defeq\begin{pmatrix}I&-NP^{-1}\\0&I\end{pmatrix}$ は正則で、$E\begin{pmatrix}P&N\\N^{\top}&P\end{pmatrix}E^{\top}=\begin{pmatrix}P-NP^{-1}N^{\top}&0\\0&P\end{pmatrix}$ である。正定値性は正則な $E$ による合同変換で保たれるので、左上のブロックは正定値である。
+
+**Step 3（2）.** 【主張：$\rho(A+BK)<1$】 $P\defeq X_{0}Q$ とおくと、Step 2 から $P>0$ で正則である。$G\defeq QP^{-1}$ とおくと $X_{0}G=I$、$U_{0}G=K$ なので、Step 1 から $M\defeq A+BK=X_{1}G$、すなわち $X_{1}Q=MP$ である。Step 2 を $N=MP$ に使うと $P-MPM^{\top}>0$ である。$y^{*}M=\lambda y^{*}$、$y\ne0$ とすると、$y^{*}(P-MPM^{\top})y=(1-\abs\lambda^{2})y^{*}Py>0$ で、$y^{*}Py>0$ から $\abs\lambda<1$ である。
+
+**Step 4（3）.** 【主張：安定化する利得があれば $Q$ がある】 $M\defeq A+BK$ で $\rho(M)<1$ とする。\ref{stat:lyapunov-series}（$S=I$）から $P\defeq\sum_{s\ge0}M^{s}(M^{s})^{\top}$ は $P=MPM^{\top}+I$ を満たし、$P\ge I>0$ である。Step 1 の $G$ をとって $Q\defeq GP$ とおくと、$X_{0}Q=P$ は対称で、$X_{1}Q=MP$ である。$E$ を Step 2 のものとすると \eqref{opt:eq-data-lmi} の左辺は $E^{-1}\operatorname{diag}(P-MPM^{\top},P)E^{-\top}=E^{-1}\operatorname{diag}(I,P)E^{-\top}$ で、正定値である。
+
+::: hypcheck
+- **データ行列の行の独立性**：Step 1 で $G$ の存在に使った。基本補題（\ref{opt:willems-fundamental-lemma}）から、可制御な系に十分な持続的励振をもつ入力を加えれば成り立つ。
+- **雑音がないこと**：$X_{1}=AX_{0}+BU_{0}$ を正確に使った。雑音のあるデータでは、頑健性の議論が別に要る。
+- **状態を測ること**：$X_{0}$、$X_{1}$ を作るのに使った。
+:::
+:::
+
+::: fact 方策勾配法による LQR {#opt:policy-gradient-lqr keywords="Fazel, Ge, Kakade, Mesbahi 2018: the discrete-time LQR cost as a function of the feedback gain K is nonconvex on the set of stabilizing gains but satisfies a gradient domination condition, so gradient descent and natural gradient converge globally to the optimal gain at a linear rate; model-free versions with zeroth-order estimates have polynomial sample complexity" index="方策勾配法（LQR）|ほうさくこうばいほうえるきゅーあーる" refname="方策勾配法による LQR"}
+離散時間の LQR で、初期状態を確率的にとった費用の期待値を、安定化する利得 $K$ の関数 $\mathcal J(K)$ とみる。安定化する利得の集合の上で $\mathcal J$ は一般に凸でないが、勾配支配条件（$\mathcal J(K)-\mathcal J(K^{\ast})\le c\norm{\nabla\mathcal J(K)}^{2}$）を満たし、適切な歩幅の勾配法・自然勾配法は最適な利得 $K^{\ast}$ に大域的に 1 次収束する。モデルを使わず費用の値だけから勾配を推定する方法でも、多項式の標本数で同じ結論が得られる。
+
+ここでは証明しない。M. Fazel, R. Ge, S. M. Kakade, M. Mesbahi, "Global convergence of policy gradient methods for the linear quadratic regulator", *Proceedings of the 35th International Conference on Machine Learning*, PMLR 80 (2018) 1467–1476（arXiv:1801.05039）による（書誌と要旨は会議録と arXiv の記録で 2027-01-01 確認）。その後の発展は B. Hu, K. Zhang, N. Li, M. Mesbahi, M. Fazel, T. Başar, "Toward a theoretical foundation of policy optimization for learning control policies", *Annual Review of Control, Robotics, and Autonomous Systems* 6 (2023) 123–158 にまとめられている（書誌と要旨は出版社の記録で 2027-01-01 確認）。
+:::
+
+## 問題 {#opt:sec-hd-problems}
+
+::: problem {#opt:prob-hd-first-order}
+$n=m=p=1$、$A=-a$（$a>0$）、$B=b$、$C=c$ とする。$\norm G_{\infty}$ を求め、$H_{\gamma}$ の固有値が虚軸上にないことと $\gamma>\norm G_{\infty}$ が同値であることを直接確かめよ。
+:::
+
+::: solution
+$G(\mathrm i\omega)=\frac{bc}{\mathrm i\omega+a}$ で $\abs{G(\mathrm i\omega)}=\frac{\abs{bc}}{\sqrt{\omega^{2}+a^{2}}}$ は $\omega=0$ で最大なので、$\norm G_{\infty}=\frac{\abs{bc}}{a}$ である。$H_{\gamma}=\begin{pmatrix}-a&b^{2}/\gamma^{2}\\-c^{2}&a\end{pmatrix}$ の固有多項式は $t^{2}-a^{2}+\frac{b^{2}c^{2}}{\gamma^{2}}$ で、固有値は $\pm\sqrt{a^{2}-b^{2}c^{2}/\gamma^{2}}$ である。これが虚軸上にないこと（根号の中が正）は $\gamma>\frac{\abs{bc}}{a}$ と同値である。
+:::
+
+::: problem {#opt:prob-hd-data}
+$n=m=1$ の系 $x_{k+1}=ax_{k}+bu_{k}$ で、$x_{0}=1$、$u_{0}=0$、$u_{1}=1$ を加えたところ $x_{1}=2$、$x_{2}=5$ だった。$a,b$ を使わずに、\ref{opt:data-driven-stabilization.1} で $A+BK=0$ となる $K$ を求めよ。
+:::
+
+::: solution
+$U_{0}=(0,1)$、$X_{0}=(1,2)$、$X_{1}=(2,5)$ で、$\begin{pmatrix}U_{0}\\X_{0}\end{pmatrix}=\begin{pmatrix}0&1\\1&2\end{pmatrix}$ は正則である。$A+BK=X_{1}G$ を $0$ にするには $G=(g_{1},g_{2})^{\top}$ で $2g_{1}+5g_{2}=0$ かつ $X_{0}G=g_{1}+2g_{2}=1$ とすればよく、$g_{1}=5$、$g_{2}=-2$、$K=U_{0}G=-2$ である。実際、データから $a=2$（$x_{1}=a$）、$b=5-2\cdot2=1$ で、$a+bK=0$ となっている。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{opt:hinf-hamiltonian-test} では直達項 $D$ を $0$ とした。$D\ne0$ でも $\sigma_{\max}(D)<\gamma$ なら、$\gamma^{2}I-D^{\top}D$ の逆行列を含む形のハミルトン行列で同じ判定ができる。\ref{opt:data-driven-stabilization} の証明は行列の計算とリアプノフ不等式だけで、基本補題は行の独立性を保証するためにしか使わない。
+
+**変形と一般化.** 離散時間でも、$H_{\infty}$ ノルムは単位円周上の最大特異値で定義され、ハミルトン行列の代わりにシンプレクティック行列の単位円周上の固有値で判定できる。データによる制御は、雑音のあるデータでの頑健な安定化、LQR や予測制御（ウィレムスの基本補題を使う DeePC など）、非線形系への拡張へと広がっている。デ・ペルシス–テージの結果は C. De Persis, P. Tesi, "Formulas for data-driven control: stabilization, optimality, and robustness", *IEEE Trans. Automat. Control* 65 (2020) 909–924（arXiv:1903.06842）による（書誌と要旨は出版社の記録と arXiv で 2027-01-01 確認。\ref{opt:data-driven-stabilization} はその状態フィードバックの定理を、本ページの記法で書き直したものである）。
+
+**高い視点から.** このページの三つの話題は、「系をどれだけ知っているか」の段階に対応している。$H_{\infty}$ 制御は、モデルの誤差を入出力の増幅率で測り、最悪の場合に備える。データによる制御は、モデルを作らずにデータ行列そのものを系の表現として使う。ハンケル行列によるその表現は、前のページの実現理論（\ref{opt:minimal-realization}）と同じ考え方である。方策勾配法は、強化学習の手法が最も基本的な制御問題でどこまで保証できるかを調べる試金石で、凸でない問題でも構造があれば大域的な収束が言える例になっている。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

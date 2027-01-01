@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>伝達関数と最小実現 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/09-linear-control-theory/06-realization.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 伝達関数と最小実現 {#opt:page-realization keywords="transfer function G(s) = C (sI - A)^{-1} B + D, Markov parameters h_k = C A^{k-1} B, impulse response C e^{tA} B, realization of a proper rational matrix by a block companion form, minimal realization, minimal iff controllable and observable (Kalman 1963), uniqueness of minimal realizations up to similarity via Hankel matrices, Ho-Kalman rank of the block Hankel matrix, scalar case: minimal dimension equals the degree of the reduced denominator, McMillan degree"}
+
+ここまでは状態 $x$ を中心に系を見てきた。工学では、状態を見ずに、入力 $u$ から出力 $y$ への応答だけで系を記述することが多い。原点から出発したとき、出力は $y(t)=\int_{0}^{t}Ce^{(t-s)A}Bu(s)\,ds$（\ref{opt:lti-variation-of-constants}）で、入出力の関係は**インパルス応答** $Ce^{tA}B$、あるいはその「周波数表示」である**伝達関数** $C(sI-A)^{-1}B$ で決まる。逆に、与えられた伝達関数をもつ状態空間の系を作ることを**実現**という。このページでは、(1) 伝達関数・インパルス応答・マルコフパラメータ $CA^{k-1}B$ が同じ情報をもつことを示し、(2) 真に有理な行列はすべて実現できることを示し、(3) 次元が最小の実現は可制御かつ可観測な実現にほかならないこと、(4) 最小実現は座標変換を除いてただ一つであることを、ハンケル行列を使って完全に証明する。
+
+## 記法と定義の確認 {#opt:sec-real-notation}
+
+::: notation
+- $\R(s)$ は実係数の有理関数の体、$\R(s)^{p\times m}$ はその元を成分とする行列の全体とする。有理関数 $a/b$（$b\ne0$）が**プロパー**とは $\deg a\le\deg b$、**真にプロパー**とは $\deg a<\deg b$ であることをいい、行列ではすべての成分について考える。有理関数は、分母の根を除く $\C$ の点で値をもつ。$0$ でない有理関数が $0$ になる点は有限個である（既約な表示の分子の根だけ）。
+- $(A,B,C)$ に $D\in\R^{p\times m}$ を加えた $(A,B,C,D)$ も線形時不変系とよび、出力を $y=Cx+Du$ とする。行列の作用素ノルムを $\norm\cdot$ と書く。
+- 正則行列 $T$ による座標変換（\ref{opt:sec-ltio-notation}）は $(A,B,C,D)$ を $(T^{-1}AT,T^{-1}B,CT,D)$ に移す。
+- 可制御行列・可観測行列を $N$ 段に延ばしたものを $\mathcal C_{N}\defeq(B,AB,\dots,A^{N-1}B)$、$\mathcal O_{N}\defeq(C;CA;\dots;CA^{N-1})$ と書く（$N=n$ のとき $\mathcal C(A,B)$、$\mathcal O(C,A)$）。
+- **選択公理**：使わない。
+:::
+
+## 伝達関数とマルコフパラメータ {#opt:sec-real-transfer}
+
+::: definition 伝達関数・実現・マルコフパラメータ {#opt:transfer-function keywords="transfer function G(s) = C (sI - A)^{-1} B + D, a proper rational matrix; realization (A, B, C, D) of G of dimension n; minimal realization of smallest dimension; Markov parameters h_0 = D, h_k = C A^{k-1} B; impulse response C e^{tA} B" index="伝達関数|でんたつかんすう, 実現（制御系）|じつげんせいぎょけい, 最小実現|さいしょうじつげん, マルコフパラメータ|まるこふぱらめーた, インパルス応答|いんぱるすおうとう" refname="伝達関数と実現"}
+1. $(A,B,C,D)$ の**伝達関数**を $G(s)\defeq C(sI-A)^{-1}B+D$ と定める。
+2. $G\in\R(s)^{p\times m}$ について、伝達関数が $G$ である $(A,B,C,D)$ を $G$ の**実現**、$A$ の大きさ $n$ をその次元という。次元が最小の実現を**最小実現**という。
+3. $h_{0}\defeq D$、$h_{k}\defeq CA^{k-1}B$（$k\ge1$）を**マルコフパラメータ**、$t\mapsto Ce^{tA}B$（$t\ge0$）を**インパルス応答**という。
+:::
+
+::: intuition
+伝達関数は、入力を「周波数ごとの成分」に分けたとき、各成分がどれだけ増幅されて出力に現れるかを表す行列である。実現とは、与えられた入出力の関係を、内部の状態をもつ微分方程式として組み立てることである。
+:::
+
+$(sI-A)^{-1}=\operatorname{adj}(sI-A)/\chi_{A}(s)$（\ref{lin:adjugate}）で、余因子行列の成分は次数 $n-1$ 以下の多項式なので、$C(sI-A)^{-1}B$ は真にプロパーな有理行列、$G$ はプロパーな有理行列である。座標変換で伝達関数は変わらない（$CT(sI-T^{-1}AT)^{-1}T^{-1}B=C(sI-A)^{-1}B$）。
+
+::: lemma マルコフパラメータと伝達関数 {#opt:markov-parameters keywords="for |s| > ||A||, (sI - A)^{-1} = sum_{k >= 0} A^k s^{-k-1} and G(s) = sum_k h_k s^{-k}; two systems have the same transfer function iff they have the same Markov parameters iff they have the same D and the same impulse response" index="マルコフパラメータと伝達関数|まるこふぱらめーたとでんたつかんすう"}
+1. $\abs s>\norm A$ なら $(sI-A)^{-1}=\sum_{k\ge0}A^{k}s^{-k-1}$（成分ごとに絶対収束）で、$G(s)=\sum_{k\ge0}h_{k}s^{-k}$ である。
+2. 二つの系 $(A,B,C,D)$、$(A',B',C',D')$（次元は違ってよい）について、次は同値である：(a) 伝達関数が等しい。(b) すべての $k\ge0$ でマルコフパラメータが等しい。(c) $D=D'$ で、すべての $t\ge0$ で $Ce^{tA}B=C'e^{tA'}B'$。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：ノイマン級数】 $\norm{A^{k}s^{-k-1}}\le\norm A^{k}\abs s^{-k-1}$ で、$\abs s>\norm A$ なら等比級数で抑えられるので、級数は成分ごとに絶対収束する。部分和について $(sI-A)\sum_{k=0}^{N}A^{k}s^{-k-1}=I-A^{N+1}s^{-N-1}$ で、右辺は $I$ に収束する。よって $(sI-A)\sum_{k\ge0}A^{k}s^{-k-1}=I$ で、主張の式を得る。$C$、$B$ を掛ければ $G$ の式になる。
+
+**Step 2（(a)⇔(b)）.** 【主張：伝達関数の一致とマルコフパラメータの一致は同値】 (b) なら、1 から $\abs s>r\defeq\max\{\norm A,\norm{A'}\}$ で $G(s)=G'(s)$ なので、$G-G'$ の各成分は無限個の点で $0$ になる有理関数で、恒等的に $0$ である。逆に (a) を仮定する。$\Delta_{k}\defeq h_{k}-h_{k}'$ とおき、$\Delta_{j}=0$（$j<k$）まで示したとする。$s>r$（実数）について、1 から $s^{k}(G(s)-G'(s))=\Delta_{k}+\sum_{j>k}\Delta_{j}s^{k-j}$ で、左辺は $0$ である。$\norm{\Delta_{j}}\le c(r+1)^{j}$（$c$ は $j$ によらない定数。$\norm{h_{j}}\le\norm C\norm A^{j-1}\norm B$）なので、$s>2(r+1)$ で右辺の和のノルムは $c(r+1)^{k}\sum_{i\ge1}((r+1)/s)^{i}\le2c(r+1)^{k+1}/s$ 以下で、$s\to\infty$ で $0$ に近づく。よって $\Delta_{k}=0$ である。
+
+**Step 3（(b)⇔(c)）.** 【主張：マルコフパラメータの一致とインパルス応答の一致は同値】 $Ce^{tA}B=\sum_{k\ge0}h_{k+1}t^{k}/k!$（\ref{lin:matrix-exponential.1}）なので (b)⇒(c) である。逆に、$Ce^{tA}B$ を $t$ で $k$ 回微分して $t=0$ とおくと、\ref{lin:matrix-exponential.5} から $CA^{k}B=h_{k+1}$ なので、(c) から $h_{k+1}=h_{k+1}'$（$k\ge0$）で、$h_{0}=D=D'$ である（$t\ge0$ でしか一致を仮定していないので、$t=0$ の微分は右側の微分で、$[0,\infty)$ で等しい関数の右側の導関数は等しい）。
+:::
+
+::: proposition 実現の存在 {#opt:realization-existence keywords="every proper rational p x m matrix has a realization: write G = D + N(s)/d(s) with d the monic least common denominator of degree r and N of degree < r; the block companion realization A = companion(d) tensor I_m, B = (0, ..., 0, I)^T, C = (N_0, ..., N_{r-1}) has dimension rm" index="実現の存在|じつげんのそんざい, ブロック同伴行列|ぶろっくどうはんぎょうれつ" refname="実現の存在"}
+$G\in\R(s)^{p\times m}$ をプロパーとする。$D\defeq\lim_{s\to\infty}G(s)$、$G_{0}\defeq G-D$（真にプロパー）とし、$G_{0}$ のすべての成分の分母の積を $d(s)=s^{r}+d_{r-1}s^{r-1}+\dots+d_{0}$（モニックにしたもの）とする。$d\,G_{0}=N(s)=\sum_{i<r}N_{i}s^{i}$（$N_{i}\in\R^{p\times m}$）と書き、
+$$
+A\defeq\begin{pmatrix}0&I&&\\&\ddots&\ddots&\\&&0&I\\-d_{0}I&-d_{1}I&\cdots&-d_{r-1}I\end{pmatrix},\quad B\defeq\begin{pmatrix}0\\\vdots\\0\\I\end{pmatrix},\quad C\defeq(N_{0},N_{1},\dots,N_{r-1})
+$$
+（$I$ は $m$ 次の単位行列、$A\in\R^{rm\times rm}$）とおくと、$(A,B,C,D)$ は $G$ の実現である。
+:::
+
+::: proof
+$N$ の成分が次数 $r-1$ 以下の多項式であることを確かめる。$G_{0}$ の成分を既約な表示 $a/b$（$\deg a<\deg b$）とすると、$b$ の定数倍は $d$ を割り切り、$d\cdot a/b=a\cdot(d/b)$ は次数が $\deg d-\deg b+\deg a<r$ の多項式である。次に、$s$ が $A$ の固有値でないとき、$X(s)\defeq d(s)^{-1}(I;sI;\dots;s^{r-1}I)\in\R(s)^{rm\times m}$ とおく。$(sI-A)X$ の第 $i$ ブロック（$i<r$）は $d^{-1}(s\cdot s^{i-1}-s^{i})I=0$、第 $r$ ブロックは $d^{-1}(s\cdot s^{r-1}+\sum_{i<r}d_{i}s^{i})I=I$ なので、$(sI-A)X=B$、すなわち $(sI-A)^{-1}B=X$ である。よって $C(sI-A)^{-1}B=d^{-1}\sum_{i<r}N_{i}s^{i}=G_{0}$ で、$G(s)=C(sI-A)^{-1}B+D$ である。
+:::
+
+## 最小実現 {#opt:sec-real-minimal}
+
+$(A,B,C,D)$ の次元を $n$ とする。$N\ge1$ について、マルコフパラメータを並べた**ブロックハンケル行列**を $\mathcal H_{N}\defeq(h_{i+j-1})_{i,j=1}^{N}\in\R^{pN\times mN}$、一つずらしたものを $\mathcal H_{N}^{\sigma}\defeq(h_{i+j})_{i,j=1}^{N}$ と書く。$h_{i+j-1}=CA^{i-1}A^{j-1}B$ から
+$$
+\mathcal H_{N}=\mathcal O_{N}\mathcal C_{N},\qquad\mathcal H_{N}^{\sigma}=\mathcal O_{N}A\,\mathcal C_{N}
+\label{opt:eq-hankel-factorization}
+$$
+である。ハンケル行列はマルコフパラメータだけで決まり、実現の取り方によらない。
+
+::: theorem 最小実現の特徴付け {#opt:minimal-realization keywords="a realization is minimal iff (A, B) is controllable and (C, A) is observable (Kalman 1963); reduction of non-minimal realizations by the Kalman decomposition; lower bound on the dimension via rank of the Hankel matrix H_n = O_n C_n" index="最小実現の特徴付け|さいしょうじつげんのとくちょうづけ, 既約な実現|きやくなじつげん" refname="最小実現の特徴付け"}
+$(A,B,C,D)$ を $G$ の実現とする。これが最小実現であることと、$(A,B)$ が可制御かつ $(C,A)$ が可観測であることは同値である。
+:::
+
+::: intuition
+実現の中に、入力で動かせない状態や出力に現れない状態があれば、それを取り除いても入出力の関係は変わらないので、次元を減らせる。逆に、すべての状態が動かせて見えるなら、それ以上小さい実現はない。
+:::
+
+::: proof
+**Step 1（可制御でなければ最小でない）.** 【主張：可制御でない実現は次元を減らせる】 $(A,B)$ が可制御でないとし、\ref{opt:controllable-decomposition} の $T$ をとって $CT=(C_{1},C_{2})$（$C_{1}\in\R^{p\times r}$、$r<n$）と書く。その証明の Step 2 から $T^{-1}A^{k}B=\begin{pmatrix}A_{11}^{k}B_{1}\\0\end{pmatrix}$ なので、$CA^{k}B=CT\,T^{-1}A^{k}B=C_{1}A_{11}^{k}B_{1}$ である。\ref{opt:markov-parameters.2} から $(A_{11},B_{1},C_{1},D)$ は次元 $r<n$ の $G$ の実現である。
+
+**Step 2（可観測でなければ最小でない）.** 【主張：可観測でない実現は次元を減らせる】 $(C,A)$ が可観測でないなら、\ref{opt:observability-duality.2} から $(A^{\top},C^{\top})$ は可制御でない。系 $(A^{\top},C^{\top},B^{\top},D^{\top})$ のマルコフパラメータは $(CA^{k}B)^{\top}$ で、Step 1 から同じマルコフパラメータをもつ次元 $r<n$ の系 $(A',B',C',D^{\top})$ がある。転置した $(A'^{\top},C'^{\top},B'^{\top},D)$ のマルコフパラメータは $CA^{k}B$ で、これは次元 $r$ の $G$ の実現である。
+
+**Step 3（可制御かつ可観測なら最小）.** 【主張：可制御かつ可観測なら、どの実現の次元も $n$ 以上】 $(A',B',C',D')$ を $G$ の次元 $n'$ の実現とする。\ref{opt:markov-parameters.2} からマルコフパラメータが等しいので、\eqref{opt:eq-hankel-factorization} から $\mathcal O_{n}\mathcal C_{n}=\mathcal H_{n}=\mathcal O_{n}'\mathcal C_{n}'$ である（$\mathcal O_{n}'$、$\mathcal C_{n}'$ は $(A',B',C')$ の $n$ 段の行列）。仮定から $\mathcal O_{n}$ は階数 $n$（$n$ 列なので単射）、$\mathcal C_{n}$ は階数 $n$（全射）なので、$\operatorname{im}\mathcal O_{n}\mathcal C_{n}=\mathcal O_{n}(\R^{n})$ は $n$ 次元で、$\operatorname{rank}\mathcal H_{n}=n$ である。一方 $\mathcal O_{n}'\mathcal C_{n}'$ は $\R^{n'}$ を経由するので、階数は $n'$ 以下である。よって $n\le n'$ である。
+
+::: hypcheck
+- **カルマンの分解**：Step 1・2 で、動かせない部分・見えない部分を取り除いてもマルコフパラメータが変わらないことに使った。
+- **マルコフパラメータと伝達関数の同値性**：Step 1〜3 で、伝達関数の一致をマルコフパラメータの一致に言い換えるのに使った（\ref{opt:markov-parameters}）。
+- **可制御性と可観測性の両方**：Step 3 で $\mathcal O_{n}$ の単射性と $\mathcal C_{n}$ の全射性の両方を使った。片方だけでは \ref{opt:kalman-decomposition-example} のように次元を減らせる。
+:::
+:::
+
+::: theorem 最小実現の一意性 {#opt:realization-similarity keywords="two minimal realizations of the same transfer function are similar: there is a unique invertible T with A' = T^{-1} A T, B' = T^{-1} B, C' = C T, D' = D; proof by the Hankel factorizations O C = O' C' and O A C = O' A' C'" index="最小実現の一意性|さいしょうじつげんのいちいせい, 状態空間同型定理|じょうたいくうかんどうけいていり" refname="最小実現の一意性"}
+$(A,B,C,D)$ と $(A',B',C',D')$ を同じ $G$ の最小実現とする。このとき、正則な $T\in\R^{n\times n}$ で
+$$
+A'=T^{-1}AT,\qquad B'=T^{-1}B,\qquad C'=CT,\qquad D'=D
+$$
+となるものがただ一つある。
+:::
+
+::: intuition
+入出力の関係から、動かせて見える部分だけの内部構造は、座標の取り方を除いて完全に決まる。外から見える振る舞いが同じ二つの最小の系は、状態に名前の付け替えをしただけのものである。
+:::
+
+::: proof
+**Step 1（二つの分解）.** 【主張：$\mathcal O_{n}\mathcal C_{n}=\mathcal O_{n}'\mathcal C_{n}'$、$\mathcal O_{n}A\mathcal C_{n}=\mathcal O_{n}'A'\mathcal C_{n}'$、$D=D'$】 最小実現の次元は等しいので、どちらも次元 $n$ である。\ref{opt:markov-parameters.2} からマルコフパラメータが等しく、\eqref{opt:eq-hankel-factorization} の両辺は $\mathcal H_{n}$、$\mathcal H_{n}^{\sigma}$ で等しい。$D=h_{0}=h_{0}'=D'$ である。\ref{opt:minimal-realization} から、どちらの実現でも $\mathcal O_{n}$ は単射、$\mathcal C_{n}$ は全射である。
+
+**Step 2（$T$ の構成）.** 【主張：$\mathcal C_{n}=T\mathcal C_{n}'$ となる正則な $T$ がある】 $\mathcal O_{n}$ は単射なので $\mathcal O_{n}^{\top}\mathcal O_{n}$ は正則で（$\mathcal O_{n}^{\top}\mathcal O_{n}x=0$ なら $\abs{\mathcal O_{n}x}^{2}=0$）、$\mathcal O_{n}^{+}\defeq(\mathcal O_{n}^{\top}\mathcal O_{n})^{-1}\mathcal O_{n}^{\top}$ は $\mathcal O_{n}^{+}\mathcal O_{n}=I$ を満たす。$T\defeq\mathcal O_{n}^{+}\mathcal O_{n}'$ とおくと、Step 1 の第 1 式に左から $\mathcal O_{n}^{+}$ を掛けて $\mathcal C_{n}=T\mathcal C_{n}'$ である。左辺の階数は $n$ なので $n\le\operatorname{rank}T$ で、$T$ は正則である。
+
+**Step 3（$B,C$ の関係）.** 【主張：$B'=T^{-1}B$、$C'=CT$】 $\mathcal C_{n}=T\mathcal C_{n}'$ の最初のブロック列から $B=TB'$ である。Step 1 の第 1 式に $\mathcal C_{n}'=T^{-1}\mathcal C_{n}$ を代入すると $(\mathcal O_{n}-\mathcal O_{n}'T^{-1})\mathcal C_{n}=0$ で、$\mathcal C_{n}$ は全射なので $\mathcal O_{n}'=\mathcal O_{n}T$ である。最初のブロック行から $C'=CT$ である。
+
+**Step 4（$A$ の関係と一意性）.** 【主張：$A'=T^{-1}AT$ で、$T$ は一意】 Step 1 の第 2 式に Step 3 を代入すると $\mathcal O_{n}A\mathcal C_{n}=\mathcal O_{n}T\,A'\,T^{-1}\mathcal C_{n}$ で、$\mathcal O_{n}$ の単射性と $\mathcal C_{n}$ の全射性から $A=TA'T^{-1}$ である。一意性：$T_{2}$ も主張を満たすなら、$A'^{k}B'=T_{2}^{-1}A^{k}B$ から $\mathcal C_{n}=T_{2}\mathcal C_{n}'$ で、$(T-T_{2})\mathcal C_{n}'=0$ と $\mathcal C_{n}'$ の全射性から $T=T_{2}$ である。
+
+::: hypcheck
+- **最小性**：Step 1 で、両方の実現で $\mathcal O_{n}$ が単射、$\mathcal C_{n}$ が全射であることに使った。最小でない実現どうしは一般に相似でない（次元が違いうる）。
+- **ずらしたハンケル行列**：Step 4 で $A$ を決めるのに、マルコフパラメータを $h_{2n}$ まで使った。
+:::
+:::
+
+::: corollary ホー–カルマンの階数 {#opt:hankel-rank keywords="the dimension of a minimal realization equals rank H_N for every N >= n, where n is the dimension of any realization" index="ハンケル行列の階数|はんけるぎょうれつのかいすう" refname="ハンケル行列の階数"}
+$G$ が次元 $n$ の実現をもつなら、$N\ge n$ について、最小実現の次元は $\operatorname{rank}\mathcal H_{N}$ に等しい。
+:::
+
+::: proof
+\ref{opt:minimal-realization} の Step 1・2 を繰り返すと、次元 $n_{0}\le n$ の可制御かつ可観測な実現が得られ、それは最小実現である。その実現で $\mathcal H_{N}=\mathcal O_{N}\mathcal C_{N}$ である。$N\ge n_{0}$ なので $\mathcal O_{N}$ は $\mathcal O_{n_{0}}$ を含んで単射、$\mathcal C_{N}$ は $\mathcal C_{n_{0}}$ を含んで全射で、\ref{opt:minimal-realization} の Step 3 と同じく $\operatorname{rank}\mathcal H_{N}=n_{0}$ である。
+:::
+
+::: proposition 1 入力 1 出力の最小実現 {#opt:scalar-minimal-realization keywords="for a strictly proper scalar G = q/d in lowest terms with d monic, the minimal dimension is deg d, and a realization is minimal iff chi_A = d; poles of G are the eigenvalues of A of a minimal realization" index="1 入力 1 出力の最小実現|いちにゅうりょくいちしゅつりょくのさいしょうじつげん, 伝達関数の極|でんたつかんすうのきょく"}
+$p=m=1$ とし、真にプロパーな $G=q/d$（$q,d$ は互いに素、$d$ はモニック）を考える。
+1. $G$ の最小実現の次元は $\deg d$ である。
+2. 次元 $n$ の実現 $(A,B,C)$ について、$d$ は $\chi_{A}$ を割り切る。それが最小実現であることと $\chi_{A}=d$ は同値である。とくに、最小実現の $A$ の固有値は $G$ の極（$d$ の根）と重複度を込めて一致する。
+:::
+
+::: proof
+\ref{opt:realization-existence} を $m=1$ と分母 $d$ に使うと、次元 $\deg d$ の実現がある。次元 $n$ の実現について、$G=C\operatorname{adj}(sI-A)B/\chi_{A}$ で、$M\defeq C\operatorname{adj}(sI-A)B$ は多項式である。$q/d=M/\chi_{A}$ から $q\chi_{A}=dM$ で、$d$ は $q\chi_{A}$ を割り切り、$q$ と互いに素なので $\chi_{A}$ を割り切る（$\R[s]$ は単項イデアル整域）。よって $\deg d\le n$ で、1 を得る。2：最小なら $n=\deg d$ で、$d\mid\chi_{A}$ と両者がモニックで次数が等しいことから $\chi_{A}=d$ である。逆に $\chi_{A}=d$ なら $n=\deg d$ で最小である。
+:::
+
+::: example 相殺と最小でない実現 {#opt:pole-zero-cancellation keywords="G(s) = 1/(s+1) realized by A = diag(1, -1), B = (0, 1)^T, C = (1, 1): the unstable mode 1 is uncontrollable and cancels; the realization is not minimal and the internal state can diverge although the transfer function is stable" index="極零相殺|きょくぜろそうさい"}
+$A=\operatorname{diag}(1,-1)$、$B=(0,1)^{\top}$、$C=(1,1)$ とすると $C(sI-A)^{-1}B=\frac{1}{s+1}$ である。これは $G=\frac1{s+1}$ の次元 $2$ の実現だが、$\chi_{A}=(s-1)(s+1)\ne s+1$ なので最小でない（$AB=-B$ で可制御でない）。不安定な固有値 $1$ は伝達関数から「相殺」されて見えないが、初期状態の第 1 成分は $e^{t}$ で増える。伝達関数が安定でも内部の状態が安定とは限らないことを示す例で、実現が最小（可制御かつ可観測）なら、\ref{opt:scalar-minimal-realization.2} から伝達関数の極と内部の固有値は一致する。
+:::
+
+::: fact マクミラン次数 {#opt:mcmillan-degree keywords="McMillan degree of a proper rational matrix: the sum of the degrees of the denominators in the Smith-McMillan form; it equals the dimension of a minimal realization" index="マクミラン次数|まくみらんじすう, スミス–マクミラン標準形|すみすまくみらんひょうじゅんけい" refname="マクミラン次数"}
+プロパーな $G\in\R(s)^{p\times m}$ は、$\R[s]$ 上のユニモジュラー行列（行列式が $0$ でない定数の多項式行列）$U,V$ によって $U(G-D)V=\operatorname{diag}(\epsilon_{1}/\psi_{1},\dots,\epsilon_{k}/\psi_{k},0,\dots,0)$（$\epsilon_{i},\psi_{i}$ はモニックで互いに素、$\epsilon_{i}\mid\epsilon_{i+1}$、$\psi_{i+1}\mid\psi_{i}$）の形に変形でき（スミス–マクミラン標準形）、$\sum_{i}\deg\psi_{i}$ を $G$ の**マクミラン次数**という。$G$ の最小実現の次元はマクミラン次数に等しい。ここでは証明しない（$p=m=1$ の場合が \ref{opt:scalar-minimal-realization.1}）。スミス–マクミラン標準形は、$G-D$ の分母の最小公倍数 $d$ を掛けた多項式行列 $d(G-D)$ のスミス標準形（\see{lin:invariant-factors}）を $d$ で割って約分したものである。マクミラン次数と最小実現の関係は、標準的な教科書（たとえば K. Zhou, J. C. Doyle, K. Glover『Robust and Optimal Control』Prentice Hall, 1996。書誌は著者の公開ページで 2027-01-01 確認、該当箇所は確認していない）で扱われているとされる。
+:::
+
+## 問題 {#opt:sec-real-problems}
+
+::: problem {#opt:prob-real-second-order}
+$G(s)=\frac{s+3}{s^{2}+3s+2}$ の最小実現を一つ求め、その次元が $2$ であることを確かめよ。$G(s)=\frac{s+1}{s^{2}+3s+2}$ ではどうか。
+:::
+
+::: solution
+$d=s^{2}+3s+2$、$N=3+s$ なので、\ref{opt:realization-existence}（$m=1$）から $A=\begin{pmatrix}0&1\\-2&-3\end{pmatrix}$、$B=\begin{pmatrix}0\\1\end{pmatrix}$、$C=(3,1)$ が実現である。$s+3$ と $(s+1)(s+2)$ は互いに素なので、\ref{opt:scalar-minimal-realization.1} から最小次元は $2$ で、これは最小実現である（$\mathcal O=\begin{pmatrix}3&1\\-2&0\end{pmatrix}$ は正則で可観測、$\mathcal C=\begin{pmatrix}0&1\\1&-3\end{pmatrix}$ は正則で可制御）。後者は $\frac{s+1}{(s+1)(s+2)}=\frac1{s+2}$ なので最小次元は $1$ で、同じ形の実現 $C=(1,1)$ は $\mathcal O=\begin{pmatrix}1&1\\-2&-2\end{pmatrix}$ が特異で可観測でない。
+:::
+
+::: problem {#opt:prob-real-hankel}
+$h_{k}=2^{k-1}+(-1)^{k-1}$（$k\ge1$）、$h_{0}=0$ をマルコフパラメータとする 1 入力 1 出力の系の伝達関数を求め、$\operatorname{rank}\mathcal H_{N}=2$（$N\ge2$）を確かめよ。
+:::
+
+::: solution
+$A=\operatorname{diag}(2,-1)$、$B=(1,1)^{\top}$、$C=(1,1)$ とすると $CA^{k-1}B=2^{k-1}+(-1)^{k-1}$ なので、これが実現で、伝達関数は $\frac1{s-2}+\frac1{s+1}=\frac{2s-1}{(s-2)(s+1)}$ である。分子と分母は互いに素なので最小次元は $2$ で、\ref{opt:hankel-rank} から $N\ge2$ で $\operatorname{rank}\mathcal H_{N}=2$ である。直接には、$\mathcal H_{N}$ の行は $(2^{i-1}\cdot2^{j-1})_{j}$ と $((-1)^{i-1}(-1)^{j-1})_{j}$ の和なので、二つのベクトル $(2^{j-1})_{j}$、$((-1)^{j-1})_{j}$ の張る空間に入り、$N\ge2$ ではその二つが実際に現れる（$\mathcal H_{2}=\begin{pmatrix}2&1\\1&5\end{pmatrix}$ は正則）。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** このページの議論は、マルコフパラメータの列 $(h_{k})$ とその有限個のハンケル行列だけを使い、解析は \ref{opt:markov-parameters} の級数の収束にしか現れない。実数体を任意の体に替えても、伝達関数を形式的なローラン級数 $\sum h_{k}s^{-k}$ と読めば、最小実現の特徴付けと一意性は同じ証明で成り立つ。
+
+**変形と一般化.** 最小実現が可制御かつ可観測な実現であることは R. E. Kalman, "Mathematical description of linear dynamical systems", *SIAM J. Control, Ser. A* 1 (1963) で示され（要旨は論文の写しの先頭で 2027-01-01 確認）、マルコフパラメータのハンケル行列から最小実現を計算する手順は B. L. Ho と Kalman の 1960 年代半ばの仕事にさかのぼるとされる（書誌は確認していない）。ハンケル行列を特異値分解で低い階数で近似する方法は、データからの系の同定（部分空間法）や、次数の低い近似（平衡打ち切り）の基礎になっている。
+
+**高い視点から.** 入出力の関係だけを与えると、状態空間は「過去の入力の全体を、未来の出力に与える影響で割った商空間」として内在的に定まる。ハンケル行列は過去の入力を未来の出力へ送る写像で、その像の次元が最小実現の次元である。比喩で言えば、系の外から叩いて響きを聞くだけで、中の部屋数（最小次元）と間取り（座標変換を除いた $A,B,C$）は完全に決まるが、使われていない物置（動かせない部分や見えない部分）があるかどうかは外からは決してわからない。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

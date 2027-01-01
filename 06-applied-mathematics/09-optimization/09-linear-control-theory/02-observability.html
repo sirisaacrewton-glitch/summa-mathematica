@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>可観測性・双対性・カルマンの正準分解 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/09-linear-control-theory/02-observability.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 可観測性・双対性・カルマンの正準分解 {#opt:page-lti-observability keywords="observability of (C, A), unobservable subspace ker O, observability Gramian M(t) = int_0^t e^{sA^T} C^T C e^{sA} ds, duality (C, A) observable iff (A^T, C^T) controllable, reconstruction of the initial state from input and output, PBH test for observability, controllable decomposition [[A11, A12], [0, A22]], uncontrollable modes, Kalman canonical decomposition into controllable-observable, controllable-unobservable, uncontrollable-observable and uncontrollable-unobservable parts"}
+
+前のページ（\ref{opt:page-lti-controllability}）では、制御で状態をどこまで動かせるかを調べた。このページでは逆向きの問題、すなわち入力と出力 $y=Cx$ を観測して、初期状態がどこまでわかるかを調べる。(1) 観測で区別できない初期状態の全体が部分空間 $\ker(C;CA;\dots;CA^{n-1})$ であることを示し、(2) 可観測性が転置した系の可制御性と同値であること（**双対性**）から、可観測性の判定をすべて前のページの結果に帰着させ、(3) 状態空間を「制御で動かせる部分」と「動かせない部分」、「観測で見える部分」と「見えない部分」に分ける**カルマンの正準分解**を完全に証明する。この分解は、後のページの極配置（\see{opt:page-pole-placement}）と最小実現（\see{opt:page-realization}）の基礎になる。
+
+## 記法と定義の確認 {#opt:sec-ltio-notation}
+
+::: notation
+- 線形時不変系 $(A,B,C)$、軌道 $x^{\xi,u}$、許容制御の全体 $\mathcal U_{\infty}$、可制御行列 $\mathcal C(A,B)$、可到達部分空間 $\mathcal R$、可制御グラミアンは \ref{opt:lti-system} と \ref{opt:controllability} のとおりとする。
+- 正則な $T\in\R^{n\times n}$ による**座標変換**とは、$x=T\tilde x$ とおいて $(A,B,C)$ を $(T^{-1}AT,\ T^{-1}B,\ CT)$ に取り替えることをいう。$\tilde x$ は $\dot{\tilde x}=T^{-1}AT\tilde x+T^{-1}Bu$、$y=CT\tilde x$ を満たす。
+- 行列をブロックに分けるときは、ブロックの大きさは文脈から定まるものとし、大きさ $0$ のブロックも許す（そのブロックの行・列は現れない）。
+- **選択公理**：使わない（引用するルベーグ積分の理論を除く）。
+:::
+
+## 可観測性と双対性 {#opt:sec-ltio-observability}
+
+::: definition 可観測性・可観測行列・不可観測部分空間 {#opt:observability keywords="(C, A) observable: C e^{tA} xi = 0 for all t in [0, t1] with some t1 > 0 implies xi = 0; observability matrix O = [C; CA; ...; CA^{n-1}]; unobservable subspace N = ker O; observability Gramian M(t)" index="可観測（連続時間）|かかんそくれんぞくじかん, 不可観測部分空間|ふかかんそくぶぶんくうかん, 可観測グラミアン|かかんそくぐらみあん" refname="可観測性（連続時間）"}
+1. $(C,A)$ が**可観測**であるとは、ある $t_{1}>0$ について、「すべての $t\in[0,t_{1}]$ で $Ce^{tA}\xi=0$」となる $\xi\in\R^{n}$ が $\xi=0$ だけであることをいう。
+2. $\mathcal O(C,A)\defeq\begin{pmatrix}C\\CA\\\vdots\\CA^{n-1}\end{pmatrix}\in\R^{pn\times n}$ を**可観測行列**、$\mathcal N\defeq\ker\mathcal O(C,A)$ を**不可観測部分空間**という。
+3. $t\ge0$ について $M(t)\defeq\int_{0}^{t}e^{sA^{\top}}C^{\top}Ce^{sA}\,ds$ を**可観測グラミアン**という。
+:::
+
+::: intuition
+同じ制御を加えたとき、初期状態 $\xi$ と $\xi'$ から出た軌道の出力の差は $Ce^{tA}(\xi-\xi')$ である（\ref{opt:lti-variation-of-constants}）。可観測とは、この差が少しの時間でも恒等的に $0$ なら $\xi=\xi'$ であること、つまり出力を見れば初期状態を見分けられることである。
+:::
+
+$\mathcal O(C,A)^{\top}=(C^{\top},A^{\top}C^{\top},\dots,(A^{\top})^{n-1}C^{\top})=\mathcal C(A^{\top},C^{\top})$ であり、$(A^{\top},C^{\top})$ の可制御グラミアンは $\int_{0}^{t}e^{sA^{\top}}C^{\top}Ce^{sA}ds=M(t)$ である。この二つの等式が、以下のすべての判定を前のページに帰着させる。
+
+::: theorem 可観測性の双対性と判定 {#opt:observability-duality keywords="duality: (C, A) observable iff (A^T, C^T) controllable iff M(t) is positive definite for every t > 0 iff rank O = n iff rank [lambda I - A; C] = n for all complex lambda iff no eigenvector of A lies in ker C; ker M(t) = N for every t > 0" index="双対性（可制御性と可観測性）|そうついせいかせいぎょせいとかかんそくせい, カルマンの可観測性条件|かるまんのかかんそくせいじょうけん" refname="可観測性の双対性"}
+1. すべての $t>0$ について、$\ker M(t)=\mathcal N=\{\xi:\ Ce^{sA}\xi=0\ (0\le s\le t)\}$ である。
+2. 次は同値である：(a) $(C,A)$ は可観測。(b) $(A^{\top},C^{\top})$ は可制御。(c) すべての $t>0$ について $M(t)$ は正定値。(d) $\operatorname{rank}\mathcal O(C,A)=n$。(e) すべての $\lambda\in\C$ について $\operatorname{rank}\begin{pmatrix}\lambda I-A\\C\end{pmatrix}=n$。(f) $Av=\lambda v$ かつ $Cv=0$ となる $0\ne v\in\C^{n}$、$\lambda\in\C$ は存在しない。
+:::
+
+::: intuition
+「出力から初期状態がわかる」ことと「転置した系で状態をどこへでも動かせる」ことは、同じ行列の階数の条件で表される。観測で見えない状態は、観測行列 $C$ の核に入り、しかも $A$ の作用で核から出ていかない方向の状態である。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：$\ker M(t)=\mathcal N=\{\xi:\ Ce^{sA}\xi=0\ (0\le s\le t)\}$】 $M(t)$ は $(A^{\top},C^{\top})$ の可制御グラミアンで、$(A^{\top},C^{\top})$ の可到達部分空間は $\operatorname{im}\mathcal C(A^{\top},C^{\top})=\operatorname{im}\mathcal O(C,A)^{\top}$ である。\ref{opt:reachable-set.1} から $\ker M(t)=(\operatorname{im}\mathcal O^{\top})^{\perp}$ で、$\xi\perp\operatorname{im}\mathcal O^{\top}$ は $\mathcal O\xi=0$ と同じなので $\ker M(t)=\mathcal N$ である。また \ref{opt:reachable-subspace-properties.3} を $(A^{\top},C^{\top})$ と $v=\xi$ に使うと、$\xi\in\mathcal N$ は「すべての $s\in[0,t]$ で $\xi^{\top}e^{sA^{\top}}C^{\top}=0$」、すなわち $Ce^{sA}\xi=0$ と同値である。
+
+**Step 2（(a)⇔(d)）.** 【主張：可観測 $\iff\mathcal N=\{0\}$】 Step 1 から、どの $t_{1}>0$ についても、$[0,t_{1}]$ で $Ce^{tA}\xi=0$ となる $\xi$ の全体は $\mathcal N$ である。よって (a) は $\mathcal N=\{0\}$ と同値で、次元定理（\ref{lin:rank-nullity}）から (d) と同値である。
+
+**Step 3（残り）.** 【主張：(b)(c)(e)(f) も (d) と同値】 (d) は $\operatorname{rank}\mathcal C(A^{\top},C^{\top})=n$ と同じなので、\ref{opt:kalman-rank-condition} の 1⇔5 から (b) と、同じ定理の 4⇔5 から (c) と同値である。\ref{opt:pbh-test} を $(A^{\top},C^{\top})$ に使うと、(b) は「$w^{*}A^{\top}=\lambda w^{*}$ かつ $w^{*}C^{\top}=0$ となる $w\ne0$ がない」と同値である。共役転置をとり $v\defeq\bar w$ とおくと、これは $Av=\bar\lambda v$、$Cv=0$ となる $v\ne0$ がないことと同じで、$\lambda$ は任意なので (f) と同値である。(e)⇔(f) は、$n$ 列の行列の階数が $n$ より小さいことが列の非自明な 1 次関係 $\begin{pmatrix}\lambda I-A\\C\end{pmatrix}v=0$ の存在と同じであることによる。
+
+::: hypcheck
+- **転置で可制御性に帰着すること**：すべての Step で使った。係数が時刻による系では、双対な系は時間の向きを逆にしたものになる。
+- **$t>0$**：Step 1 で \ref{opt:reachable-set.1} を使うのに要る。
+:::
+:::
+
+::: proposition 初期状態の復元 {#opt:state-reconstruction keywords="if (C, A) is observable, the initial state is recovered from the input and the output on [0, t]: xi = M(t)^{-1} int_0^t e^{sA^T} C^T (y(s) - int_0^s C e^{(s-r)A} B u(r) dr) ds" index="初期状態の復元|しょきじょうたいのふくげん" refname="初期状態の復元"}
+$(C,A)$ を可観測、$t>0$ とする。$\xi\in\R^{n}$、$u\in\mathcal U_{\infty}$、$y\defeq Cx^{\xi,u}$ について
+$$
+\xi=M(t)^{-1}\int_{0}^{t}e^{sA^{\top}}C^{\top}\tilde y(s)\,ds,\qquad\tilde y(s)\defeq y(s)-\int_{0}^{s}Ce^{(s-r)A}Bu(r)\,dr
+$$
+が成り立つ。
+:::
+
+::: proof
+\ref{opt:lti-variation-of-constants} から $\tilde y(s)=Ce^{sA}\xi$ である。よって $\int_{0}^{t}e^{sA^{\top}}C^{\top}\tilde y(s)\,ds=\int_{0}^{t}e^{sA^{\top}}C^{\top}Ce^{sA}ds\,\xi=M(t)\xi$ で、\ref{opt:observability-duality.2} から $M(t)$ は正則である。
+:::
+
+::: proposition 不可観測部分空間の特徴付け {#opt:unobservable-subspace keywords="N = ker O is A-invariant and contained in ker C, and it is the largest such subspace; N^perp = im O^T is the reachable subspace of the dual pair" index="不可観測部分空間の特徴付け|ふかかんそくぶぶんくうかんのとくちょうづけ"}
+$\mathcal N$ は $A$ で保たれ、$\ker C$ に含まれる。$A$ で保たれ $\ker C$ に含まれる部分空間は $\mathcal N$ に含まれる。
+:::
+
+::: proof
+$\xi\in\mathcal N$ なら $CA^{k}\xi=0$（$k<n$）で、ケーリー–ハミルトンの定理（\tref{lin:cayley-hamilton}）から $A^{n}\xi$ は $\xi,\dots,A^{n-1}\xi$ の 1 次結合なので、すべての $k\ge0$ で $CA^{k}\xi=0$ である。よって $CA^{k}(A\xi)=0$ で $A\xi\in\mathcal N$、また $k=0$ から $\xi\in\ker C$ である。$V$ が $A$ で保たれ $\ker C$ に含まれるなら、$\xi\in V$ について $A^{k}\xi\in V\subseteq\ker C$ なので $\xi\in\mathcal N$ である。
+:::
+
+## 可制御部分への分解 {#opt:sec-ltio-controllable-decomposition}
+
+::: theorem 可制御部分への分解 {#opt:controllable-decomposition keywords="if dim R = r, a change of coordinates brings (A, B) to [[A11, A12], [0, A22]], [B1; 0] with (A11, B1) controllable; chi_A = chi_{A11} chi_{A22}; lambda is an eigenvalue of A22 iff rank [lambda I - A, B] < n (uncontrollable modes); the uncontrollable part evolves independently of the control" index="可制御部分への分解|かせいぎょぶぶんへのぶんかい, 可制御でないモード|かせいぎょでないもーど, 不可制御モード|ふかせいぎょもーど" refname="可制御部分への分解"}
+$r\defeq\dim\mathcal R$ とし、$\mathcal R$ の基底 $t_{1},\dots,t_{r}$ を $\R^{n}$ の基底 $t_{1},\dots,t_{n}$ に延長して $T\defeq(t_{1},\dots,t_{n})$ とおく。
+1. 次の形になる：
+$$
+T^{-1}AT=\begin{pmatrix}A_{11}&A_{12}\\0&A_{22}\end{pmatrix},\qquad T^{-1}B=\begin{pmatrix}B_{1}\\0\end{pmatrix}\qquad(A_{11}\in\R^{r\times r},\ B_{1}\in\R^{r\times m}).
+$$
+2. $(A_{11},B_{1})$ は可制御である。
+3. $\chi_{A}=\chi_{A_{11}}\chi_{A_{22}}$ である。
+4. $\lambda\in\C$ について、$\operatorname{rank}(\lambda I-A,\ B)<n$ であることと、$\lambda$ が $A_{22}$ の固有値であることは同値である（$r=n$ なら $A_{22}$ はなく、どの $\lambda$ でも階数は $n$）。
+:::
+
+::: intuition
+状態空間は、制御で動かせる部分 $\mathcal R$ と残りに分けられる。残りの成分は制御の影響を受けず、$A_{22}$ に従って勝手に動く。$A_{22}$ の固有値が、制御では変えられない「可制御でないモード」である。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：ブロックの形】 \ref{opt:reachable-subspace-properties.2} から $A\mathcal R\subseteq\mathcal R$ なので、$j\le r$ について $At_{j}$ は $t_{1},\dots,t_{r}$ の 1 次結合で、$T^{-1}At_{j}$ の第 $r+1$ 成分以降は $0$ である。これは $T^{-1}AT$ の左下のブロックが $0$ であることを意味する。同様に $\operatorname{im}B\subseteq\mathcal R$ から $T^{-1}B$ の下のブロックは $0$ である。
+
+**Step 2（2）.** 【主張：$\operatorname{rank}\mathcal C(A_{11},B_{1})=r$】 1 の形から、帰納法で $T^{-1}A^{k}B=(T^{-1}AT)^{k}T^{-1}B=\begin{pmatrix}A_{11}^{k}B_{1}\\0\end{pmatrix}$ なので、
+$$
+T^{-1}\mathcal C(A,B)=\begin{pmatrix}\mathcal C_{n}\\0\end{pmatrix},\qquad\mathcal C_{n}\defeq(B_{1},A_{11}B_{1},\dots,A_{11}^{n-1}B_{1})
+$$
+である。左辺の階数は $\operatorname{rank}\mathcal C(A,B)=r$ なので $\operatorname{rank}\mathcal C_{n}=r$ である。$r\le n$ なので、\ref{opt:reachable-subspace-properties.1} を $(A_{11},B_{1})$ に使うと $\operatorname{im}\mathcal C_{n}=\operatorname{im}\mathcal C(A_{11},B_{1})$ で、$(A_{11},B_{1})$ の可制御行列の階数は $r$ である。\ref{opt:kalman-rank-condition} から可制御である。
+
+**Step 3（3）.** 【主張：$\chi_{A}=\chi_{A_{11}}\chi_{A_{22}}$】 相似な行列の固有多項式は等しく、$tI-T^{-1}AT$ はブロック上三角なので、\ref{lin:block-determinant.1} から従う。
+
+**Step 4（4）.** 【主張：可制御でないモードは $A_{22}$ の固有値】 $(\lambda I-T^{-1}AT,\ T^{-1}B)=T^{-1}(\lambda I-A,\ B)\operatorname{diag}(T,I)$ なので、両者の階数は等しい。左辺は
+$$
+\begin{pmatrix}\lambda I-A_{11}&-A_{12}&B_{1}\\0&\lambda I-A_{22}&0\end{pmatrix}
+$$
+である。$\lambda$ が $A_{22}$ の固有値なら、$w^{*}A_{22}=\lambda w^{*}$ となる $w\ne0$（$A_{22}^{\top}$ の固有値 $\bar\lambda$ の固有ベクトル $\bar w$ をとる）について、行ベクトル $(0,w^{*})$ はこの行列を $0$ にするので階数は $n$ より小さい。逆に $(v_{1}^{*},v_{2}^{*})\ne0$ がこの行列を $0$ にするなら、$v_{1}^{*}(\lambda I-A_{11})=0$、$v_{1}^{*}B_{1}=0$ で、2 と \ref{opt:pbh-test} から $v_{1}=0$ である。すると $v_{2}\ne0$ で $v_{2}^{*}(\lambda I-A_{22})=0$ なので、$\lambda$ は $A_{22}$ の固有値である。
+
+::: hypcheck
+- **$\mathcal R$ の $A$ 不変性と $\operatorname{im}B\subseteq\mathcal R$**：Step 1 で二つの $0$ のブロックを作るのに使った。
+- **$\mathcal R$ の補空間の選び方**：任意でよい。$A_{22}$ は補空間の選び方によって相似な行列に変わるだけで、その固有値（4 の集合）は選び方によらない。
+:::
+:::
+
+双対な分解も同様に得られる。$\mathcal N$ の基底を後ろに置いて $\R^{n}$ の基底を作り、\ref{opt:unobservable-subspace} を使うと、$T^{-1}AT=\begin{pmatrix}A_{11}'&0\\A_{21}'&A_{22}'\end{pmatrix}$、$CT=(C_{1}',0)$ で $(C_{1}',A_{11}')$ が可観測な形になる（\ref{opt:controllable-decomposition} を $(A^{\top},C^{\top})$ に使い、転置すればよい）。
+
+## カルマンの正準分解 {#opt:sec-ltio-kalman-decomposition}
+
+::: theorem カルマンの正準分解 {#opt:kalman-decomposition keywords="Kalman canonical decomposition: with V1 = R cap N, R = V1 + V2, N = V1 + V3, R^n = (R + N) + V4, the system takes the block form with A22 the controllable and observable part; (A22, B2) controllable, (C2, A22) observable, and C A^k B = C2 A22^k B2 for all k, so the input-output behaviour from zero initial state depends only on (A22, B2, C2)" index="カルマンの正準分解|かるまんのせいじゅんぶんかい, カルマン分解|かるまんぶんかい" refname="カルマンの正準分解"}
+$V_{1}\defeq\mathcal R\cap\mathcal N$ とし、部分空間 $V_{2},V_{3},V_{4}$ を $\mathcal R=V_{1}\oplus V_{2}$、$\mathcal N=V_{1}\oplus V_{3}$、$\R^{n}=(\mathcal R+\mathcal N)\oplus V_{4}$ となるようにとる。
+1. $\R^{n}=V_{1}\oplus V_{2}\oplus V_{3}\oplus V_{4}$ である。
+2. $V_{1},\dots,V_{4}$ の基底を順に並べた行列を $T$ とすると、
+$$
+T^{-1}AT=\begin{pmatrix}A_{11}&A_{12}&A_{13}&A_{14}\\0&A_{22}&0&A_{24}\\0&0&A_{33}&A_{34}\\0&0&0&A_{44}\end{pmatrix},\quad T^{-1}B=\begin{pmatrix}B_{1}\\B_{2}\\0\\0\end{pmatrix},\quad CT=(0,C_{2},0,C_{4})
+$$
+の形になる。
+3. $(A_{22},B_{2})$ は可制御で、$(C_{2},A_{22})$ は可観測である。
+4. すべての $k\ge0$ で $CA^{k}B=C_{2}A_{22}^{k}B_{2}$ であり、したがってすべての $t$ で $Ce^{tA}B=C_{2}e^{tA_{22}}B_{2}$ である。
+:::
+
+::: intuition
+状態空間は四つの部分に分かれる：制御で動かせて観測でも見える部分（$V_{2}$）、動かせるが見えない部分（$V_{1}$）、動かせないが見える部分（$V_{4}$）、動かせず見えもしない部分（$V_{3}$）。原点から出発して入力から出力への応答に関わるのは、動かせて見える部分だけである。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：四つの部分空間の和は直和で全空間】 $V_{1}+V_{2}+V_{3}=\mathcal R+\mathcal N$ は定義による。次元を数えると、$\dim(\mathcal R+\mathcal N)=\dim\mathcal R+\dim\mathcal N-\dim(\mathcal R\cap\mathcal N)=\dim V_{1}+\dim V_{2}+\dim V_{3}$ なので、和 $V_{1}+V_{2}+V_{3}$ は直和である（和の次元が各次元の和に等しい）。これと $\R^{n}=(\mathcal R+\mathcal N)\oplus V_{4}$ から主張を得る。
+
+**Step 2（2）.** 【主張：ブロックの形】 $\mathcal R$ と $\mathcal N$ は $A$ で保たれる（\ref{opt:reachable-subspace-properties.2}、\ref{opt:unobservable-subspace}）ので、$V_{1}=\mathcal R\cap\mathcal N$ も $A$ で保たれる。よって $AV_{1}\subseteq V_{1}$、$AV_{2}\subseteq\mathcal R=V_{1}\oplus V_{2}$、$AV_{3}\subseteq\mathcal N=V_{1}\oplus V_{3}$ で、これが $T^{-1}AT$ の第 1〜3 列のブロックの $0$ を与える（第 4 列には制限がない）。$\operatorname{im}B\subseteq\mathcal R=V_{1}\oplus V_{2}$ から $T^{-1}B$ の第 3・4 ブロックは $0$ である。$V_{1}\oplus V_{3}=\mathcal N\subseteq\ker C$ から $CT$ の第 1・3 ブロックは $0$ である。
+
+**Step 3（部分系の可制御性）.** 【主張：$(A_{22},B_{2})$ は可制御】 2 の形から、帰納法で $T^{-1}A^{k}B=(X_{k}^{\top},(A_{22}^{k}B_{2})^{\top},0,0)^{\top}$（$X_{k}$ はある行列）である。$w^{*}A_{22}=\lambda w^{*}$、$w^{*}B_{2}=0$ となる $w$ があったとすると、$w^{*}A_{22}^{k}B_{2}=\lambda^{k}w^{*}B_{2}=0$ である。一方、$V_{1}\oplus V_{2}=\mathcal R$ は $T^{-1}\mathcal C(A,B)$ の列の張る空間を $T$ で移したものなので、座標で見ると $\operatorname{im}T^{-1}\mathcal C(A,B)$ は第 1・2 ブロックの座標空間全体である。その第 2 ブロックへの射影は $(B_{2},A_{22}B_{2},\dots,A_{22}^{n-1}B_{2})$ の像で、全体になる。$w^{*}$ はこの像を $0$ にするので $w=0$ である。\ref{opt:pbh-test} から $(A_{22},B_{2})$ は可制御である。
+
+**Step 4（部分系の可観測性）.** 【主張：$(C_{2},A_{22})$ は可観測】 $\xi_{2}$ を $V_{2}$ のブロックの座標とし、すべての $k$ で $C_{2}A_{22}^{k}\xi_{2}=0$ と仮定する。$\tilde\xi\defeq(0,\xi_{2},0,0)^{\top}$ について、2 の形から $(T^{-1}AT)^{k}\tilde\xi$ の第 3・4 ブロックは $0$、第 2 ブロックは $A_{22}^{k}\xi_{2}$ なので、$CA^{k}T\tilde\xi=CT(T^{-1}AT)^{k}\tilde\xi=C_{2}A_{22}^{k}\xi_{2}=0$ である。よって $T\tilde\xi\in\mathcal N$ である。また $T\tilde\xi\in V_{2}\subseteq\mathcal R$ なので $T\tilde\xi\in\mathcal R\cap\mathcal N=V_{1}$ で、$V_{1}\cap V_{2}=\{0\}$ から $T\tilde\xi=0$、すなわち $\xi_{2}=0$ である。これは $\ker\mathcal O(C_{2},A_{22})=\{0\}$ を意味し、\ref{opt:observability-duality.2} から可観測である。
+
+**Step 5（4）.** 【主張：$CA^{k}B=C_{2}A_{22}^{k}B_{2}$】 Step 3 の式と $CT=(0,C_{2},0,C_{4})$ から、$CA^{k}B=CT\,T^{-1}A^{k}B=C_{2}A_{22}^{k}B_{2}$ である。$e^{tA}=\sum_{k}t^{k}A^{k}/k!$（\ref{lin:matrix-exponential.1}）を代入すると、$Ce^{tA}B=\sum_{k}t^{k}C_{2}A_{22}^{k}B_{2}/k!=C_{2}e^{tA_{22}}B_{2}$ である。
+
+::: hypcheck
+- **$\mathcal R$、$\mathcal N$ の $A$ 不変性**：Step 2 でブロックの $0$ を作るのに使った。
+- **$V_{1}$ を $\mathcal R\cap\mathcal N$ にとること**：Step 4 で、見えない状態が $V_{2}$ に入らないことに使った。補空間 $V_{2},V_{3},V_{4}$ の選び方は任意で、選び方を変えると $A_{22}$ などは相似な行列に変わる。
+- **Step 3 の射影**：第 2 ブロックへの射影が全射であることは、$V_{1}\oplus V_{2}=\mathcal R$ の座標が第 1・2 ブロックで、$T^{-1}\mathcal C(A,B)$ の列がその座標空間を張ることによる。
+:::
+:::
+
+::: example 四つの部分がすべて現れる例 {#opt:kalman-decomposition-example keywords="diagonal example with four one-dimensional parts: A = diag(a1, a2, a3, a4), B = (1, 1, 0, 0)^T, C = (0, 1, 0, 1); R = span(e1, e2), N = span(e1, e3); only a2 appears in C e^{tA} B = e^{a2 t}" index="カルマンの正準分解の例|かるまんのせいじゅんぶんかいのれい"}
+$A=\operatorname{diag}(a_{1},a_{2},a_{3},a_{4})$（$a_{1},a_{2}$ は相異なる）、$B=(1,1,0,0)^{\top}$、$C=(0,1,0,1)$ とする。$A^{k}B=(a_{1}^{k},a_{2}^{k},0,0)^{\top}$ で、$a_{1}\ne a_{2}$ なので $\mathcal R=\operatorname{span}(e_{1},e_{2})$ である。$a_{2}\ne a_{4}$ とすると $CA^{k}=(0,a_{2}^{k},0,a_{4}^{k})$ から $\mathcal N=\operatorname{span}(e_{1},e_{3})$ である。$V_{1}=\operatorname{span}(e_{1})$、$V_{2}=\operatorname{span}(e_{2})$、$V_{3}=\operatorname{span}(e_{3})$、$V_{4}=\operatorname{span}(e_{4})$ ととれ、$Ce^{tA}B=e^{a_{2}t}$ には $a_{2}$ だけが現れる。$a_{1}$ のモードは入力で揺らされるが出力に現れず、$a_{4}$ のモードは出力に現れるが入力で揺らされない。
+:::
+
+## 問題 {#opt:sec-ltio-problems}
+
+::: problem {#opt:prob-ltio-position}
+二重積分器 $A=\begin{pmatrix}0&1\\0&0\end{pmatrix}$ で、位置だけを測る $C=(1,0)$ と速度だけを測る $C'=(0,1)$ の可観測性を調べよ。速度だけを測る場合に区別できない初期状態の組を答えよ。
+:::
+
+::: solution
+$\mathcal O(C,A)=\begin{pmatrix}1&0\\0&1\end{pmatrix}$ は階数 $2$ なので、位置を測れば可観測である。$\mathcal O(C',A)=\begin{pmatrix}0&1\\0&0\end{pmatrix}$ は階数 $1$ で、$\mathcal N=\operatorname{span}(e_{1})$ である。\ref{opt:observability-duality.1} から、初期状態 $\xi,\xi'$ が同じ制御の下で同じ出力を与えるのは $\xi-\xi'\in\mathcal N$、すなわち速度が等しく位置だけが違うときである。速度を積分しても、積分定数である初期位置はわからない。
+:::
+
+::: problem {#opt:prob-ltio-feedback-observability}
+状態フィードバックは可制御性を保つ（\ref{opt:controllability-invariance}）が、可観測性を保つとは限らないことを、$A=\begin{pmatrix}0&1\\0&0\end{pmatrix}$、$B=\begin{pmatrix}0\\1\end{pmatrix}$、$C=(1,1)$ と適当な $K$ で示せ。
+:::
+
+::: solution
+$\mathcal O(C,A)=\begin{pmatrix}1&1\\0&1\end{pmatrix}$ は正則なので $(C,A)$ は可観測である。$K=(k_{1},k_{2})$ とすると $A-BK=\begin{pmatrix}0&1\\-k_{1}&-k_{2}\end{pmatrix}$ で、$C(A-BK)=(-k_{1},1-k_{2})$ である。$\mathcal O(C,A-BK)=\begin{pmatrix}1&1\\-k_{1}&1-k_{2}\end{pmatrix}$ の行列式は $1-k_{2}+k_{1}$ で、たとえば $K=(0,1)$ なら $0$ になり、$(C,A-BK)$ は可観測でない。実際 $v=(1,-1)^{\top}$ は $Cv=0$、$(A-BK)v=(-1,1)^{\top}=-v$ を満たす。フィードバックで固有値 $-1$ を $C$ の核の方向に置いたため、そのモードが出力から消えた。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 可観測性の定義では制御を $0$ にしてよかった。制御の影響は \ref{opt:lti-variation-of-constants} の積分の項として出力から差し引けるからである（\ref{opt:state-reconstruction}）。カルマンの正準分解は $A,B,C$ の線形代数だけで決まり、実数体を任意の体に替えても（可制御性・可観測性を階数の条件で定義すれば）同じ証明が通る。
+
+**変形と一般化.** 正準分解は R. E. Kalman, "Mathematical description of linear dynamical systems", *SIAM J. Control, Ser. A* 1 (1963) にあり、同じ論文で、入出力の応答を実現する系が既約であることと、可制御かつ可観測であることが同値であると示されたとされる（書誌と要旨は論文の写しの先頭で 2027-01-01 確認。証明の細部は読んでいない。後のページの \see{opt:minimal-realization}）。係数が時刻による系でも、可観測グラミアンを推移行列で定義すれば、双対性は時間の向きを逆にした系との関係として成り立つ。
+
+**高い視点から.** 可到達部分空間は「$\operatorname{im}B$ を含む最小の不変部分空間」、不可観測部分空間は「$\ker C$ に含まれる最大の不変部分空間」で、転置（双対空間への移行）で互いに入れ替わる：$\mathcal N(C,A)^{\perp}=\mathcal R(A^{\top},C^{\top})$。比喩で言えば、制御は外から系を「押す」手段で、観測は外から系を「覗く」手段であり、押して届く所と覗いて見える所は、鏡に映すように同じ数学で記述される。正準分解は、その二つの視点で状態空間を四つの部屋に仕切る間取り図である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
