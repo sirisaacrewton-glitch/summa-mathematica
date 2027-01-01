@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>前処理 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/08-krylov-multigrid/04-preconditioning.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 前処理 {#num:page-preconditioning keywords="preconditioned conjugate gradient method PCG, z_k = M^{-1} r_k, equivalence with CG for L^{-1} A L^{-T} where M = L L^T, PCG minimizes the energy norm over x_0 + K_k(M^{-1} A, M^{-1} r_0), convergence with kappa(M^{-1} A), spectral equivalence c_1 M <= A <= c_2 M gives kappa <= c_2/c_1, Jacobi (diagonal) preconditioner removes diagonal scaling, van der Sluis, incomplete Cholesky IC(0), Meijerink - van der Vorst, no fill-in gives exact factorization, left and right preconditioned GMRES, numerical experiments for the five-point Laplacian and for a badly scaled matrix"}
+
+共役勾配法の反復回数は、おおまかに条件数の平方根 $\sqrt\kappa$ に比例する（\ref{num:cg-convergence.3}）。偏微分方程式を離散化した行列では $\kappa$ が $h^{-2}$ の速さで大きくなり（\ref{num:stiffness-condition}、\ref{num:fd-laplacian-eigen.2}）、反復回数は $h^{-1}$ に比例して増える。これを改善するのが**前処理**で、$A$ を近似し、しかも $Mz=r$ が安く解ける正定値対称行列 $M$ を選んで、実質的に $M^{-1}A$ に対するクリロフ部分空間法を行う。このページでは、前処理つき共役勾配法が、ある対称な変換をした問題への共役勾配法と同じであることを証明し、収束が $M^{-1}A$ の固有値で決まることを示す。例として、ヤコビ前処理（対角成分によるスケーリング）と不完全コレスキー分解を扱い、数値実験で効果を確かめる。最後に GMRES の前処理について述べる。最も強力な前処理の一つであるマルチグリッド法は、次のページから扱う。
+
+## 記法と定義の確認 {#num:sec-kp-notation}
+
+::: notation
+- $A$ は $n\times n$ の実の正定値対称行列、$x^{*}\defeq A^{-1}b$ とする。正定値対称行列の固有値の最大・最小を $\lambda_{\max}$、$\lambda_{\min}$ と書く。
+- 共役勾配法は \ref{num:conjugate-gradient}、その性質は \ref{num:cg-properties} と \ref{num:cg-convergence} による。\ref{num:cholesky} を使う。
+- 正定値対称行列 $M$ について、$\lambda$ が $M^{-1}A$ の固有値であるとは、$M^{-1}Ax=\lambda x$ となる $x\neq0$ があることとする。$M^{-1}A$ 自身は一般に対称でない。
+- 二つの対称行列について $X\preceq Y$ は、すべての $x$ で $x^{\top}Xx\le x^{\top}Yx$ であることとする。
+- **選択公理**：このページの議論の中では使わない。
+:::
+
+## 前処理つき共役勾配法 {#num:sec-kp-pcg}
+
+::: definition 前処理つき共役勾配法 {#num:pcg keywords="PCG with SPD preconditioner M: z_k = M^{-1} r_k, alpha_k = r_k^T z_k/p_k^T A p_k, x_{k+1} = x_k + alpha_k p_k, r_{k+1} = r_k - alpha_k A p_k, beta_k = r_{k+1}^T z_{k+1}/r_k^T z_k, p_{k+1} = z_{k+1} + beta_k p_k" index="前処理|まえしょり, 前処理つき共役勾配法|まえしょりつききょうやくこうばいほう, 前処理行列|まえしょりぎょうれつ" refname="前処理つき共役勾配法"}
+正定値対称行列 $M$（**前処理行列**）を選ぶ。$x_{0}$ を初期値とし、$r_{0}\defeq b-Ax_{0}$、$z_{0}\defeq M^{-1}r_{0}$、$p_{0}\defeq z_{0}$ とする。$r_{k}\neq0$ である限り
+$$
+\begin{aligned}&\alpha_{k}\defeq\frac{r_{k}^{\top}z_{k}}{p_{k}^{\top}Ap_{k}},\quad x_{k+1}\defeq x_{k}+\alpha_{k}p_{k},\quad r_{k+1}\defeq r_{k}-\alpha_{k}Ap_{k},\\&z_{k+1}\defeq M^{-1}r_{k+1},\quad\beta_{k}\defeq\frac{r_{k+1}^{\top}z_{k+1}}{r_{k}^{\top}z_{k}},\quad p_{k+1}\defeq z_{k+1}+\beta_{k}p_{k}\end{aligned}
+$$
+で反復することを、**前処理つき共役勾配法**（PCG 法）という。
+:::
+
+::: intuition
+共役勾配法の各段で、残差 $r_{k}$ をそのまま使う代わりに、近似的な逆行列を掛けた $z_{k}=M^{-1}r_{k}$ を使う。$M=A$ なら $z_{0}$ はそのまま誤差の修正量になり、一段で解に到達する。$M=I$ なら普通の共役勾配法である。
+:::
+
+::: theorem 前処理つき共役勾配法の性質 {#num:pcg-properties keywords="with M = L L^T (Cholesky), PCG for A coincides with CG for hat A = L^{-1} A L^{-T}, hat b = L^{-1} b, hat x_0 = L^T x_0 via x_k = L^{-T} hat x_k, r_k = L hat r_k, p_k = L^{-T} hat p_k; hence x_k minimizes ||x - x^*||_A over x_0 + K_k(M^{-1} A, M^{-1} r_0), terminates in at most n steps, and ||e_k||_A <= 2 q^k ||e_0||_A with kappa = lambda_max(M^{-1} A)/lambda_min(M^{-1} A)" index="前処理つき共役勾配法の収束|まえしょりつききょうやくこうばいほうのしゅうそく" refname="前処理つき共役勾配法の性質"}
+$M=LL^{\top}$ を \ref{num:cholesky}（$L$ は対角成分が正の下三角行列）とし、$\hat A\defeq L^{-1}AL^{-\top}$、$\hat b\defeq L^{-1}b$、$\hat x_{0}\defeq L^{\top}x_{0}$ とおく。$\hat Ax=\hat b$ に $\hat x_{0}$ から共役勾配法を使ったときの近似解・残差・探索方向を $\hat x_{k}$、$\hat r_{k}$、$\hat p_{k}$ とする。
+1. $\hat A$ は正定値対称で、その固有値は $M^{-1}A$ の固有値と（重複をこめて）一致し、すべて正である。
+2. 前処理つき共役勾配法は、$\hat r_{k}\neq0$ である限り定義でき、$x_{k}=L^{-\top}\hat x_{k}$、$r_{k}=L\hat r_{k}$、$z_{k}=L^{-\top}\hat r_{k}$、$p_{k}=L^{-\top}\hat p_{k}$ で、係数 $\alpha_{k}$、$\beta_{k}$ は共役勾配法のものと一致する。特に、ある $k\le n$ で $r_{k}=0$ となる。
+3. $r_{0},\dots,r_{k-1}\neq0$ なら、$x_{k}$ は $x_{0}+\mathcal K_{k}(M^{-1}A,M^{-1}r_{0})$ の中で $\norm{x-x^{*}}_{A}$ を最小にするただ一つの点である。
+4. $\kappa\defeq\lambda_{\max}(M^{-1}A)/\lambda_{\min}(M^{-1}A)$ とおくと、$\norm{x_{k}-x^{*}}_{A}\le2\bigl(\frac{\sqrt\kappa-1}{\sqrt\kappa+1}\bigr)^{k}\norm{x_{0}-x^{*}}_{A}$ である。
+:::
+
+::: intuition
+前処理つき共役勾配法は、座標を $L^{\top}$ で変換して行列を $L^{-1}AL^{-\top}$ に取り替えた問題に、普通の共役勾配法を使うのと同じである。しかも計算の中に $L$ は現れず、$M$ で割る操作だけが要る。収束の速さは $A$ の条件数ではなく、$M^{-1}A$ の固有値の比で決まる。
+:::
+
+::: proof
+**Step 1（変換した行列）.** 【主張：1。】 $\hat A^{\top}=L^{-1}A^{\top}L^{-\top}=\hat A$ で、$y\neq0$ なら $L^{-\top}y\neq0$ なので $y^{\top}\hat Ay=(L^{-\top}y)^{\top}A(L^{-\top}y)>0$ である。また $M^{-1}A=L^{-\top}L^{-1}A=L^{-\top}\hat AL^{\top}$ なので、$M^{-1}A$ と $\hat A$ は相似で、固有値は重複をこめて一致する。正定値対称行列の固有値は正である。
+
+**Step 2（漸化式の対応）.** 【主張：2 の対応がすべての段で成り立つ。】 $k$ についての帰納法で示す。$k=0$ では $r_{0}=b-Ax_{0}=L(\hat b-\hat A\hat x_{0})=L\hat r_{0}$（$Ax_{0}=LL^{-1}AL^{-\top}L^{\top}x_{0}$）、$z_{0}=L^{-\top}L^{-1}r_{0}=L^{-\top}\hat r_{0}$ で、$\hat p_{0}=\hat r_{0}$ から $p_{0}=z_{0}=L^{-\top}\hat p_{0}$ である。第 $k$ 段で対応が成り立つとすると、
+$$
+r_{k}^{\top}z_{k}=\hat r_{k}^{\top}L^{\top}L^{-\top}\hat r_{k}=\hat r_{k}^{\top}\hat r_{k},\qquad p_{k}^{\top}Ap_{k}=\hat p_{k}^{\top}L^{-1}AL^{-\top}\hat p_{k}=\hat p_{k}^{\top}\hat A\hat p_{k}
+$$
+となるので $\alpha_{k}$ は共役勾配法の係数 $\hat r_{k}^{\top}\hat r_{k}/\hat p_{k}^{\top}\hat A\hat p_{k}$ と一致し、$\hat r_{k}\neq0$ なら分母は正である（\ref{num:cg-properties} の証明の Step 1 と同じく $\hat p_{k}\neq0$）。すると $x_{k+1}=L^{-\top}(\hat x_{k}+\alpha_{k}\hat p_{k})=L^{-\top}\hat x_{k+1}$、$r_{k+1}=L(\hat r_{k}-\alpha_{k}\hat A\hat p_{k})=L\hat r_{k+1}$（$Ap_{k}=L\hat A\hat p_{k}$）、$z_{k+1}=L^{-\top}\hat r_{k+1}$ で、同じ計算で $\beta_{k}$ も一致し、$p_{k+1}=L^{-\top}(\hat r_{k+1}+\beta_{k}\hat p_{k})=L^{-\top}\hat p_{k+1}$ となる。$r_{k}=0\iff\hat r_{k}=0$ なので、有限回での終了は \ref{num:cg-properties.5} から従う。
+
+**Step 3（最良近似）.** 【主張：3。】 $\hat x^{*}\defeq L^{\top}x^{*}$ は $\hat A\hat x=\hat b$ の解で、$x=L^{-\top}\hat x$ について $\norm{x-x^{*}}_{A}^{2}=(\hat x-\hat x^{*})^{\top}L^{-1}AL^{-\top}(\hat x-\hat x^{*})=\norm{\hat x-\hat x^{*}}_{\hat A}^{2}$ である。また $L^{-\top}\hat A^{j}\hat r_{0}=L^{-\top}(L^{-1}AL^{-\top})^{j}L^{-1}r_{0}=(M^{-1}A)^{j}M^{-1}r_{0}$ なので、$L^{-\top}$ は $\hat x_{0}+\mathcal K_{k}(\hat A,\hat r_{0})$ を $x_{0}+\mathcal K_{k}(M^{-1}A,M^{-1}r_{0})$ の上へ全単射に写す。\ref{num:cg-properties.4} を変換した問題に使えばよい。
+
+**Step 4（収束の速さ）.** 【主張：4。】 Step 3 のノルムの等式と \ref{num:cg-convergence.3} を $\hat A$ に使い、Step 1 から $\kappa_{2}(\hat A)=\lambda_{\max}(\hat A)/\lambda_{\min}(\hat A)=\kappa$ である。
+
+::: hypcheck
+- **$M$ の正定値対称性**：コレスキー分解 $M=LL^{\top}$ の存在に使い、それが Step 1 で $\hat A$ の対称性を保証した。$M$ が対称でなければ、前処理した行列は一般に対称にならず、共役勾配法の理論は使えない（GMRES などを使う）。
+- **$A$ の正定値対称性**：Step 1 で $\hat A$ の正定値性に使った。
+- **$L$ を計算しないこと**：証明の中だけで使う補助の量であり、アルゴリズムには $M^{-1}$ を掛ける操作（$Mz=r$ を解くこと）しか現れない。
+:::
+:::
+
+::: proposition スペクトル同値による条件数の評価 {#num:spectral-equivalence keywords="if c_1 M <= A <= c_2 M in the sense of quadratic forms then all eigenvalues of M^{-1} A lie in [c_1, c_2] and kappa(M^{-1} A) <= c_2/c_1; a preconditioner is optimal if c_2/c_1 is bounded independently of the mesh" index="スペクトル同値|すぺくとるどうち" refname="スペクトル同値による条件数の評価"}
+$M$ を正定値対称とし、定数 $0<c_{1}\le c_{2}$ で $c_{1}M\preceq A\preceq c_{2}M$ とする。このとき $M^{-1}A$ の固有値はすべて $[c_{1},c_{2}]$ に入り、\ref{num:pcg-properties.4} の $\kappa$ は $c_{2}/c_{1}$ 以下である。
+:::
+
+::: proof
+$M^{-1}Ax=\lambda x$、$x\neq0$ とすると $Ax=\lambda Mx$ で、$x^{\top}$ を掛けて $x^{\top}Ax=\lambda\,x^{\top}Mx$ を得る。$x^{\top}Mx>0$ なので $\lambda=x^{\top}Ax/x^{\top}Mx$ で、仮定から $c_{1}\le\lambda\le c_{2}$ である（$\lambda$ は \ref{num:pcg-properties.1} から実数である）。
+:::
+
+この命題は、よい前処理の目標をはっきりさせる。離散化の系列 $A_{h}$ に対して、$c_{1}M_{h}\preceq A_{h}\preceq c_{2}M_{h}$ が $h$ によらない定数で成り立ち、しかも $M_{h}z=r$ が $O(n)$ の手間で解けるなら、前処理つき共役勾配法は $h$ によらない反復回数で収束し、全体の手間は $O(n)$ になる。マルチグリッド法はこれを実現する（\see{num:vcycle-preconditioner}）。
+
+## ヤコビ前処理と不完全コレスキー分解 {#num:sec-kp-examples}
+
+::: proposition ヤコビ前処理と対角スケーリング {#num:jacobi-preconditioner keywords="Jacobi preconditioner M = diag(A); if A = D B D with D positive diagonal and diag(B) = I then M^{-1} A is similar to B and kappa(M^{-1} A) = kappa_2(B): Jacobi removes any diagonal scaling; if diag(A) = c I then PCG with M = diag(A) produces the same iterates as CG" index="ヤコビ前処理|やこびまえしょり, 対角スケーリング|たいかくすけーりんぐ" refname="ヤコビ前処理と対角スケーリング"}
+$M\defeq\operatorname{diag}(a_{11},\dots,a_{nn})$（$A$ の対角部分。$A$ は正定値なので $a_{ii}=e_{i}^{\top}Ae_{i}>0$）を**ヤコビ前処理**という。
+1. $A=DBD$ で、$D$ は対角成分が正の対角行列、$B$ は対角成分がすべて $1$ の正定値対称行列とすると、$M=D^{2}$ で、$M^{-1}A$ の固有値は $B$ の固有値に等しく、\ref{num:pcg-properties.4} の $\kappa$ は $\kappa_{2}(B)$ である。
+2. $A$ の対角成分がすべて等しいなら、ヤコビ前処理つき共役勾配法の近似解 $x_{k}$ は、前処理のない共役勾配法の近似解と一致する。
+:::
+
+::: proof
+1 について、$a_{ii}=d_{i}^{2}b_{ii}=d_{i}^{2}$ なので $M=D^{2}$ で、\ref{num:pcg-properties} の $L$ として $L=D$ がとれ、$\hat A=D^{-1}DBDD^{-1}=B$ である。\ref{num:pcg-properties.1} から固有値は一致する。2 について、$M=cI$（$c>0$）なら $\mathcal K_{k}(M^{-1}A,M^{-1}r_{0})=\mathcal K_{k}(A/c,r_{0}/c)=\mathcal K_{k}(A,r_{0})$ である。\ref{num:pcg-properties.3} から前処理つきの $x_{k}$ は $x_{0}+\mathcal K_{k}(A,r_{0})$ の中で $\norm{x-x^{*}}_{A}$ を最小にするただ一つの点で、\ref{num:cg-properties.4} から前処理のない共役勾配法の $x_{k}$ も同じ点である（どちらかが先に解に到達すれば、その段で両方とも $r=0$ になる：$r_{k}=0$ は $x_{k}=x^{*}$ と同値で、最小点の一致から同じ段で起こる）。
+:::
+
+1 は、変数や方程式の単位の取り方（物理量の尺度）がばらばらな問題で、ヤコビ前処理が条件数を劇的に下げうることを示す。一方 2 から、5 点差分の行列（対角成分はすべて $4/h^{2}$）ではヤコビ前処理は何の効果もない。A. van der Sluis は、各行の非零成分が少ない正定値対称行列では、ヤコビ前処理が対角行列による前処理のうちでほぼ最良になることを示した（A. van der Sluis, "Condition numbers and equilibration of matrices", Numer. Math. 14 (1969), 14–23。書誌を 2027-01-01 に確認。正確な定数と条件は原論文を参照されたい。ここでは証明しない）。
+
+::: definition 不完全コレスキー分解 {#num:incomplete-cholesky keywords="IC(0): lower triangular L with the sparsity pattern of the lower part of A such that (L L^T)_{ij} = a_{ij} for all (i, j) in the pattern; computed by the Cholesky recursion with fill-in discarded; M = L L^T" index="不完全コレスキー分解|ふかんぜんこれすきーぶんかい, IC(0)|あいしーぜろ" refname="不完全コレスキー分解"}
+$A$ の下三角部分の非零成分の位置の集合を $S\defeq\{(i,j):i\ge j,\ a_{ij}\neq0\}$ とする。$i=1,\dots,n$ の順に、$(i,j)\in S$（$j<i$）について $j$ の小さい順に
+$$
+l_{ij}\defeq\frac1{l_{jj}}\Bigl(a_{ij}-\sum_{k<j,\ (i,k),(j,k)\in S}l_{ik}l_{jk}\Bigr),\qquad l_{ii}\defeq\Bigl(a_{ii}-\sum_{k<i,\ (i,k)\in S}l_{ik}^{2}\Bigr)^{1/2}
+$$
+と定め（根号の中が正である限り）、$(i,j)\notin S$ では $l_{ij}\defeq0$ とした下三角行列 $L$ を、$A$ の**不完全コレスキー分解**（IC(0)）といい、$M\defeq LL^{\top}$ を前処理に使う。
+:::
+
+::: intuition
+コレスキー分解の漸化式をそのまま実行するが、もとの行列で $0$ だった位置に新しく生じる成分（フィルイン）は捨てる。$L$ はもとの行列と同じだけ疎で、$Mz=r$ は二回の三角方程式で安く解ける。その代わり $LL^{\top}$ は $A$ に正確には一致しない。
+:::
+
+$(LL^{\top})_{ij}=\sum_{k}l_{ik}l_{jk}$ なので、定義の漸化式は「$(i,j)\in S$ の位置で $(LL^{\top})_{ij}=a_{ij}$」という方程式を順に解いたものである。根号の中が正になる（分解が最後まで実行できる）ことは一般の正定値対称行列では保証されないが、非対角成分が $0$ 以下の正定値対称行列（対称な M 行列。5 点差分の行列はその例）では保証されることが知られている（ここでは証明しない。J. A. Meijerink, H. A. van der Vorst, "An iterative solution method for linear systems of which the coefficient matrix is a symmetric M-matrix", Math. Comp. 31 (1977), 148–162。書誌と要旨を 2027-01-01 に出版元の記録で確認）。不完全コレスキー前処理と共役勾配法の組み合わせは ICCG 法と呼ばれ、この論文から広く使われるようになった。
+
+::: proposition フィルインがなければ不完全コレスキー分解は正確 {#num:ic-no-fill keywords="if the exact Cholesky factor of A has no nonzero entries outside the lower pattern of A (e.g. A tridiagonal) then IC(0) equals the exact Cholesky factor and PCG converges in one step" index="フィルイン|ふぃるいん" refname="フィルインがなければ不完全コレスキー分解は正確"}
+$A=R^{\top}R$ をコレスキー分解とし、$R^{\top}$ の非零成分がすべて $S$ の中にあるとする（たとえば $A$ が三重対角なら成り立つ）。このとき不完全コレスキー分解は最後まで実行でき、$L=R^{\top}$、$M=A$ となる。したがって前処理つき共役勾配法は一段で解に到達する。
+:::
+
+::: proof
+$\tilde L\defeq R^{\top}$ は $A=\tilde L\tilde L^{\top}$ を満たすので、$(i,j)\in S$ について $a_{ij}=\sum_{k\le j}\tilde l_{ik}\tilde l_{jk}$ であり、仮定から和は $(i,k),(j,k)\in S$ の $k$ に制限してよい。これは定義の漸化式と同じ式で、$i$ と $j$ についての帰納法で $l_{ij}=\tilde l_{ij}$（根号の中は $\tilde l_{ii}^{2}>0$）を得る。$S$ の外ではどちらも $0$ である。三重対角の場合、\ref{num:cholesky} の漸化式で $\tilde l_{ij}$（$i>j+1$）は、帰納法で $0$ の項の和しか含まないので $0$ である。$M=A$ なら $z_{0}=A^{-1}r_{0}=x^{*}-x_{0}$、$\alpha_{0}=r_{0}^{\top}z_{0}/z_{0}^{\top}Az_{0}=1$ で、$x_{1}=x^{*}$ となる。
+:::
+
+## 数値実験 {#num:sec-kp-experiments}
+
+次の表は、単位正方形の 5 点差分の行列 $A_{h}$（\ref{num:fd-laplacian-eigen}、$h=1/N$、未知数 $n=(N-1)^{2}$）に、右辺 $b=(1,\dots,1)^{\top}$、$x_{0}=0$ から、前処理なし・ヤコビ前処理・IC(0) 前処理の共役勾配法を使い、相対残差が $10^{-8}$ を下回るまでの反復回数を数えたものである（2027-01-01 に倍精度の Python（NumPy・SciPy）で計算。IC(0) は上の定義のとおりに実装）。$\kappa(A_{h})=\cot^{2}\frac{\pi h}2$ は \ref{num:fd-laplacian-eigen.2} の値、$\kappa_{\mathrm{IC}}$ は $L^{-1}A_{h}L^{-\top}$ の固有値を直接計算した比（$N\le32$ のみ）である。
+
+::: table 5 点差分の行列での前処理の効果 {#num:table-pcg-poisson}
+| $N$ | $n$ | CG | ヤコビ前処理 | IC(0) 前処理 | $\kappa(A_{h})$ | $\kappa_{\mathrm{IC}}$ |
+|---|---|---|---|---|---|---|
+| 16 | 225 | 27 | 27 | 16 | $1.03\times10^{2}$ | $10.0$ |
+| 32 | 961 | 58 | 58 | 29 | $4.14\times10^{2}$ | $37.5$ |
+| 64 | 3969 | 118 | 118 | 51 | $1.66\times10^{3}$ | — |
+| 128 | 16129 | 237 | 237 | 99 | $6.64\times10^{3}$ | — |
+:::
+
+ヤコビ前処理は \ref{num:jacobi-preconditioner.2} のとおり反復回数を変えない。IC(0) は反復回数をおよそ半分にし、条件数を約 $10$ 分の $1$ にするが、格子幅を半分にすると反復回数がほぼ 2 倍になる（条件数はほぼ 4 倍になる）ことは変わらない。IC(0) は $h^{-2}$ の程度を改善しない。
+
+次の表は、同じ $A_{h}$ を対角成分で割って対角成分を $1$ にした行列 $B$ を作り、ランダムな対角行列 $D$（対角成分は $10^{3U}$、$U$ は $[0,1)$ の一様乱数）で $A=DBD$ としたものに、前処理なしとヤコビ前処理の共役勾配法を使った反復回数である（同じ条件で計算）。
+
+::: table 対角スケーリングの悪い行列でのヤコビ前処理 {#num:table-pcg-scaled}
+| $N$ | CG | ヤコビ前処理 | $\kappa(A)$ | $\kappa(B)$ |
+|---|---|---|---|---|
+| 16 | 4198 | 53 | $5.7\times10^{6}$ | $1.03\times10^{2}$ |
+| 32 | 19805 | 110 | $1.9\times10^{7}$ | $4.14\times10^{2}$ |
+| 64 | 46557 | 222 | — | $1.66\times10^{3}$ |
+:::
+
+前処理なしでは $n$ をはるかに超える反復が必要である（厳密な算術なら高々 $n$ 回で終わるが、丸め誤差で大きく遅れる。\see{num:sec-kc-finite-precision}）。ヤコビ前処理では \ref{num:jacobi-preconditioner.1} のとおり $\kappa(B)$ で決まる回数に戻る（ヤコビ前処理の回数が最初の表より多いのは、変換した右辺 $D^{-1}b$ が一様でなく、より多くの固有ベクトルの成分を含むためと考えられる）。
+
+## GMRES の前処理 {#num:sec-kp-gmres}
+
+対称でない行列では前処理行列 $M$ も対称である必要はない。$M$ を正則とする。
+
+::: proposition 左前処理と右前処理 {#num:left-right-preconditioning keywords="left preconditioned GMRES applied to M^{-1} A x = M^{-1} b minimizes ||M^{-1}(b - A x)|| over x_0 + K_k(M^{-1} A, M^{-1} r_0); right preconditioned GMRES for A M^{-1} u = b, x = M^{-1} u, minimizes the true residual ||b - A x|| over x_0 + M^{-1} K_k(A M^{-1}, r_0)" index="左前処理|ひだりまえしょり, 右前処理|みぎまえしょり" refname="左前処理と右前処理"}
+1. **左前処理**：GMRES を $M^{-1}Ax=M^{-1}b$ に $x_{0}$ から使うと、$x_{k}$ は $x_{0}+\mathcal K_{k}(M^{-1}A,M^{-1}r_{0})$ の中で $\norm{M^{-1}(b-Ax)}$ を最小にする点である。
+2. **右前処理**：GMRES を $AM^{-1}u=b$ に $u_{0}\defeq Mx_{0}$ から使い、$x_{k}\defeq M^{-1}u_{k}$ とすると、$x_{k}$ は $x_{0}+M^{-1}\mathcal K_{k}(AM^{-1},r_{0})$ の中で真の残差 $\norm{b-Ax}$ を最小にする点であり、$x_{0}+M^{-1}\mathcal K_{k}(AM^{-1},r_{0})=x_{0}+\mathcal K_{k}(M^{-1}A,M^{-1}r_{0})$ である。
+:::
+
+::: proof
+1 は \ref{num:gmres} を行列 $M^{-1}A$、右辺 $M^{-1}b$ に当てはめたもので、その初期残差は $M^{-1}b-M^{-1}Ax_{0}=M^{-1}r_{0}$ である。2 について、$u_{0}=Mx_{0}$ の初期残差は $b-AM^{-1}u_{0}=r_{0}$ で、$u_{k}$ は $u_{0}+\mathcal K_{k}(AM^{-1},r_{0})$ で $\norm{b-AM^{-1}u}$ を最小にする。$x=M^{-1}u$ と置き換えれば $b-AM^{-1}u=b-Ax$ で、$u$ の動く範囲は $x$ の範囲 $x_{0}+M^{-1}\mathcal K_{k}(AM^{-1},r_{0})$ に対応する。最後の等式は $M^{-1}(AM^{-1})^{j}r_{0}=(M^{-1}A)^{j}M^{-1}r_{0}$ から従う。
+:::
+
+どちらも同じアフィン部分空間の中を探すが、最小にする量が違う。右前処理は真の残差を最小にするので、停止判定がそのまま元の方程式の残差になる利点がある。反復ごとに前処理を変える場合（内側で別の反復法を使う場合など）には、右前処理を拡張した flexible GMRES が使われる（ここでは扱わない）。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{num:pcg-properties} は $M$ の具体的な形を使わない。コレスキー分解の因子 $L$ の代わりに、$M=CC^{\top}$ となる任意の正則な $C$（たとえば対称な平方根 $M^{1/2}$）を使っても同じ証明が通る。\ref{num:spectral-equivalence} は、固有値の区間を与えるだけで、固有値の分布の細部（外れ値や塊）は使わない。実際には、よい前処理は固有値を $1$ の近くに集め、\see{num:cg-outliers} の意味で外れ値を少数残すことが多い。
+
+**変形と一般化.** 不完全コレスキー分解には、捨てたフィルインの分を対角に足して行の和を保つ修正版（MIC）、小さい成分だけを捨てる閾値版、フィルインを一段階まで許す IC($k$) などがある。SSOR 法（\see{num:splitting-methods}）の反復行列から作る SSOR 前処理や、近似逆行列を直接作る方法もある。領域分割法では、部分領域ごとの問題を解く前処理に、粗い格子の問題を加えることで $h$ によらない条件数が得られる。これらは Saad『Iterative Methods for Sparse Linear Systems』第 2 版（SIAM, 2003）が詳しい（書誌は 2027-01-01 に確認）。
+
+**高い視点から.** 前処理は「問題を解きやすい座標で見直すこと」である。条件数は、エネルギーノルムの単位球（楕円体）がどれだけ細長いかを表し、前処理 $M$ はその楕円体をほぼ球に見せる新しい物差しを与える。$M=A$ なら楕円体は完全な球になるが、その物差しを作ること自体が元の問題を解くことと同じ難しさになる。よい前処理とは、安く作れて、楕円体を「ほどほどに丸くする」物差しであり、その中で最も理想に近いもの（$h$ によらず丸くする物差し）の一つが、次のページから扱うマルチグリッド法である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

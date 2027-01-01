@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>固有値の分布と共役勾配法・MINRES・有限精度での振る舞い | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/08-krylov-multigrid/03-cg-spectrum-minres.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 固有値の分布と共役勾配法・MINRES・有限精度での振る舞い {#num:page-cg-spectrum-minres keywords="conjugate gradient convergence with outlying eigenvalues: ||e_k||_A <= 2 C_m q^{k-m} ||e_0||_A, large outliers cost one iteration each, small outliers cost log(b/lambda_j)/log(1/q), superlinear convergence, example eigenvalues 1 + 1/(2 j^2), van der Sluis - van der Vorst, CG breaks down for symmetric indefinite matrices, MINRES of Paige and Saunders via Lanczos and Givens rotations with short recurrences, bound 2((kappa - 1)/(kappa + 1))^{floor(k/2)} for spectra in [-b, -a] union [a, b], finite precision behaviour, loss of orthogonality and Ritz value convergence (Paige), Greenbaum's perturbed Lanczos theorem, delay of convergence, Strakos matrices, numerical experiments"}
+
+共役勾配法の評価 $2\bigl(\frac{\sqrt\kappa-1}{\sqrt\kappa+1}\bigr)^{k}$（\ref{num:cg-convergence.3}）は、固有値が区間 $[\lambda_{\min},\lambda_{\max}]$ に入ることしか使っていない。実際の共役勾配法は、固有値の分布全体に適応して、この評価よりずっと速く収束することが多い。このページでは、まず外れた少数の固有値（外れ値）の効果を正確に評価し、そこから収束が途中で加速する現象（超一次収束）を説明する。次に、対称だが正定値でない行列では共役勾配法が破綻しうることを見て、その代わりとなる MINRES 法を前のページの GMRES（\ref{num:gmres-properties}）と \ref{num:lanczos-process} から導く。最後に、浮動小数点での共役勾配法・ランチョス過程の振る舞いについて、知られている結果と数値実験を述べる。
+
+## 記法と定義の確認 {#num:sec-kc-notation}
+
+::: notation
+- $A$ は $n\times n$ の実対称行列、$x^{*}\defeq A^{-1}b$、$x_{0}$ は初期値、$r_{0}\defeq b-Ax_{0}\neq0$ とする。$A$ の固有値を（重複をこめて）$\lambda_{1},\dots,\lambda_{n}$ と書く。
+- $A$ が正定値のとき、共役勾配法（\ref{num:conjugate-gradient}）の近似解を $x_{k}$、誤差を $e_{k}\defeq x_{k}-x^{*}$、エネルギーノルムを $\norm\cdot_{A}$ と書く。共役勾配法が第 $k$ 段より前に解に到達した（ある $j<k$ で $r_{j}=0$）ときは、$x_{k}\defeq x^{*}$ と約束する。
+- \ref{num:cg-properties}、\ref{num:cg-convergence}、\ref{num:chebyshev-interval}、\ref{num:gmres-properties}、\ref{num:gmres-givens}、\ref{num:gmres-diagonalizable}、\ref{num:lanczos-process} を使う。$\mathcal P_{k}^{0}$ は次数 $k$ 以下で $p(0)=1$ の実係数多項式の全体である。
+- **選択公理**：このページの議論の中では使わない。
+:::
+
+## 外れた固有値と超一次収束 {#num:sec-kc-outliers}
+
+::: theorem 外れ値のある固有値分布での共役勾配法 {#num:cg-outliers keywords="if all eigenvalues of SPD A except lambda_1, ..., lambda_m lie in [a, b] then ||e_k||_A <= 2 C_m q^{k-m} ||e_0||_A for k >= m, with q = (sqrt(b/a) - 1)/(sqrt(b/a) + 1) and C_m = max over [a, b] of prod |1 - lambda/lambda_j|; C_m <= 1 if all outliers exceed b; |1 - lambda/lambda_j| <= b/lambda_j - 1 for outliers below a" index="外れ値（固有値の）|はずれちこゆうちの, 超一次収束|ちょういちじしゅうそく" refname="外れ値のある固有値分布での共役勾配法"}
+$A$ を正定値対称とし、$0<a<b$、$0\le m\le n$ とする。$\lambda_{1},\dots,\lambda_{m}$ 以外の固有値 $\lambda_{m+1},\dots,\lambda_{n}$ がすべて $[a,b]$ に入るとし、
+$$
+q\defeq\frac{\sqrt{b/a}-1}{\sqrt{b/a}+1},\qquad C_{m}\defeq\max_{a\le\lambda\le b}\prod_{j=1}^{m}\Bigl\lvert1-\frac{\lambda}{\lambda_{j}}\Bigr\rvert
+$$
+とおく（$m=0$ なら $C_{0}=1$）。
+1. $k\ge m$ なら $\norm{e_{k}}_{A}\le2C_{m}q^{k-m}\norm{e_{0}}_{A}$ である。
+2. $\lambda_{j}>b$ なら $[a,b]$ の上で $\abs{1-\lambda/\lambda_{j}}<1$、$\lambda_{j}<a$ なら $[a,b]$ の上で $\abs{1-\lambda/\lambda_{j}}\le b/\lambda_{j}-1$ である。特に、外れ値がすべて $b$ より大きければ $C_{m}\le1$ である。
+:::
+
+::: intuition
+共役勾配法は、外れた固有値を一つずつ「多項式の根で消し」、残りの区間には区間に合わせたチェビシェフ多項式を当てるのと同じくらいよく収束する。大きな外れ値は一つにつき反復一回分の損で済み、小さな外れ値は、区間からの離れ具合の対数に比例する回数の損になる。
+:::
+
+::: proof
+**Step 1（多項式の構成）.** 【主張：$p(\lambda)\defeq\prod_{j=1}^{m}(1-\lambda/\lambda_{j})\cdot p_{k-m}(\lambda)$ は $\mathcal P_{k}^{0}$ に属し、$A$ のすべての固有値で $\abs{p}\le2C_{m}q^{k-m}$。】 $p_{k-m}$ は \ref{num:chebyshev-interval} の多項式で、次数 $k-m$、$p_{k-m}(0)=1$ なので、$p$ は次数 $k$ で $p(0)=1$ である。外れ値 $\lambda_{j}$（$j\le m$）では第 1 因子が $0$ である。$[a,b]$ に入る固有値では、第 1 因子の絶対値は $C_{m}$ 以下、第 2 因子は \ref{num:chebyshev-interval} から $2q^{k-m}$ 以下である。
+
+**Step 2（評価）.** 【主張：1。】 共役勾配法が第 $k$ 段より前に解に到達していれば $e_{k}=0$ で主張は自明である。そうでなければ \ref{num:cg-convergence.2} を Step 1 の $p$ に使えばよい。
+
+**Step 3（外れ値の因子）.** 【主張：2。】 $\lambda_{j}>b$ なら $\lambda\in[a,b]$ で $0<\lambda/\lambda_{j}<1$ なので $0<1-\lambda/\lambda_{j}<1$ である。$\lambda_{j}<a$ なら $\lambda\in[a,b]$ で $1<\lambda/\lambda_{j}\le b/\lambda_{j}$ なので $0<\lambda/\lambda_{j}-1\le b/\lambda_{j}-1$ である。
+
+::: hypcheck
+- **正定値性**：\ref{num:cg-convergence.2} を使うために必要である。外れ値 $\lambda_{j}$ が負だと共役勾配法そのものが定義されないことがある（\ref{num:cg-indefinite-breakdown}）。
+- **外れ値の個数 $m\le k$**：Step 1 で $p_{k-m}$ の次数が負にならないために使った。
+- **$[a,b]$ の選び方**：どの $m$ 個を外れ値とみなすかは自由で、評価は $m$ と $[a,b]$ のすべての選び方の最小値として使える。これが超一次収束の説明になる（下の例）。
+:::
+:::
+
+評価の意味を数で見る。外れ値がすべて $b$ より大きいとき、誤差を $\varepsilon$ 倍にするには $m+\lceil\log(\varepsilon/2)/\log q\rceil$ 回で十分であり、外れ値一つにつき反復が一回増えるだけである。これに対し \ref{num:cg-convergence.3} を全体の条件数 $\kappa=\lambda_{\max}/\lambda_{\min}$ で使うと、$\sqrt\kappa$ に比例する回数が必要になる。外れ値が $a$ より小さいときは、$C_{m}\le\prod_{j}(b/\lambda_{j}-1)$ なので、余分な回数は $\sum_{j}\log(b/\lambda_{j})/\log(1/q)$ 程度である。
+
+::: example 超一次収束 {#num:cg-superlinear-example keywords="eigenvalues lambda_j = 1 + 1/(2 j^2), j = 1, ..., n: taking the m largest eigenvalues as outliers gives the rate q_m -> 0, explaining superlinear convergence; numerical values for n = 1000" index="超一次収束の例|ちょういちじしゅうそくのれい" refname="超一次収束の例"}
+固有値が $\lambda_{j}=1+\frac1{2j^{2}}$（$j=1,\dots,n$）の正定値対称行列を考える。全体の条件数は $\kappa<3/2$ で、\ref{num:cg-convergence.3} は一回の反復で誤差が $q_{0}\defeq\frac{\sqrt\kappa-1}{\sqrt\kappa+1}\approx0.10$ 倍になることしか保証しない。一方、大きい方から $m$ 個 $\lambda_{1},\dots,\lambda_{m}$ を外れ値とみなすと、残りは $[1,\,1+\frac1{2(m+1)^{2}}]$ に入り、外れ値はすべて $b$ より大きいので $C_{m}\le1$、したがって \ref{num:cg-outliers.1} から $k\ge m$ で
+$$
+\norm{e_{k}}_{A}\le2q_{m}^{k-m}\norm{e_{0}}_{A},\qquad q_{m}\defeq\frac{\sqrt{1+\frac1{2(m+1)^{2}}}-1}{\sqrt{1+\frac1{2(m+1)^{2}}}+1}\le\frac1{8(m+1)^{2}}
+$$
+となる（最後の不等式は $\sqrt{1+x}-1\le x/2$ と分母が $2$ 以上であることによる）。$m$ を大きくとるほど減少率 $q_{m}$ は $0$ に近づき、評価 $\min_{0\le m\le k}2q_{m}^{k-m}$ の一段あたりの減少率は $k$ とともに $0$ に近づく。これが、反復が進むほど収束が速くなる**超一次収束**である。$n=1000$、$b=(1,\dots,1)^{\top}/\sqrt n$、$x_{0}=0$ で計算すると（2027-01-01 に倍精度の Python で計算）、次の表のように、実際の誤差は $k=1$ で既に全体の条件数による評価を大きく下回り、一段あたりの減少率も $0.08$ 程度から $0.005$ 程度まで小さくなっている。
+:::
+
+::: table 超一次収束の例の誤差と評価 {#num:table-cg-superlinear}
+| $k$ | $1$ | $2$ | $4$ | $6$ | $8$ |
+|---|---|---|---|---|---|
+| $\norm{e_{k}}_{A}/\norm{e_{0}}_{A}$（実際） | $1.4\times10^{-2}$ | $1.1\times10^{-3}$ | $8.9\times10^{-7}$ | $1.1\times10^{-10}$ | $3.7\times10^{-15}$ |
+| $\min_{m}2q_{m}^{k-m}$ | $2.0\times10^{-1}$ | $2.0\times10^{-2}$ | $5.1\times10^{-5}$ | $4.4\times10^{-8}$ | $1.2\times10^{-11}$ |
+| $2q_{0}^{k}$（\ref{num:cg-convergence.3}） | $2.0\times10^{-1}$ | $2.0\times10^{-2}$ | $2.1\times10^{-4}$ | $2.1\times10^{-6}$ | $2.2\times10^{-8}$ |
+:::
+
+超一次収束の一般的な説明として、A. van der Sluis と H. A. van der Vorst は、両端のリッツ値（\tref{num:ritz-values}。共役勾配法では \ref{num:cg-lanczos} によりランチョス過程の $T_{k}$ の固有値）が端の固有値にある程度近づくと、その後の共役勾配法はその固有値を取り除いた行列の上での収束と同じ速さで進むことを示した（ここでは証明しない。"The rate of convergence of conjugate gradients", Numer. Math. 48 (1986), 543–560。書誌と要旨を 2027-01-01 に確認）。\ref{num:cg-outliers} は、多項式で外れ値を正確に消すという、その最も単純な場合にあたる。
+
+次の表は、$n=1000$ の対角行列（固有値を指定）に、同じ $b$ と $x_{0}=0$ から共役勾配法を使い、$\norm{e_{k}}_{A}/\norm{e_{0}}_{A}<10^{-8}$ となるまでの反復回数を数えたものである（倍精度。「評価」は \ref{num:cg-convergence.3} から得られる回数）。
+
+::: table 固有値の分布と共役勾配法の反復回数 {#num:table-cg-spectra}
+| 固有値の分布 | $\kappa$ | 反復回数 | \ref{num:cg-convergence.3} による回数 |
+|---|---|---|---|
+| $[1,10^{4}]$ に等間隔に $1000$ 個 | $10^{4}$ | 203 | 956 |
+| $[1,10^{4}]$ に等間隔に $10^{5}$ 個（$n=10^{5}$） | $10^{4}$ | 903 | 956 |
+| $[1,10^{4}]$ のチェビシェフ点に $1000$ 個 | $10^{4}$ | 937 | 956 |
+| $[1,2]$ に $995$ 個と、大きな外れ値 $2000,4000,\dots,10^{4}$ の 5 個 | $10^{4}$ | 26 | 956 |
+| $[1,2]$ に $995$ 個と、小さな外れ値 $10^{-4},\dots,10^{-3}$ の 5 個 | $2\times10^{4}$ | 39 | 1352 |
+:::
+
+等間隔の $1000$ 個では、小さい方の固有値が（$1,11,21,\dots$ と）互いに離れていて外れ値のように働き、超一次収束が起こる。固有値を $10^{5}$ 個に詰めたり、両端に集まるチェビシェフ点に置いたりすると、反復回数はチェビシェフ多項式による評価に近づく。小さな外れ値の行では、\ref{num:cg-outliers} で $[a,b]=[1,2]$、$m=5$ とした評価から $k\ge41$ で十分とわかり、実際の 39 回とほぼ一致する。大きな外れ値の行では、同じ評価から $k\ge16$ で十分で、小数点以下 60 桁の計算では実際に 16 回だったが、倍精度では 26 回かかった。この差は丸め誤差による遅れで、\see{num:sec-kc-finite-precision} で扱う。
+
+## 対称不定値の行列と MINRES {#num:sec-kc-minres}
+
+::: example 対称不定値の行列での共役勾配法の破綻 {#num:cg-indefinite-breakdown keywords="A = diag(1, -1), b = (1, 1), x_0 = 0: p_0^T A p_0 = r_0^T A r_0 = 0 so alpha_0 is undefined; the energy x^T A x is not a norm for indefinite A" index="共役勾配法の破綻|きょうやくこうばいほうのはたん" refname="対称不定値の行列での共役勾配法の破綻"}
+$A=\operatorname{diag}(1,-1)$、$b=(1,1)^{\top}$、$x_{0}=0$ とすると、$p_{0}=r_{0}=b$ で $p_{0}^{\top}Ap_{0}=1-1=0$ となり、共役勾配法の係数 $\alpha_{0}=r_{0}^{\top}r_{0}/p_{0}^{\top}Ap_{0}$ は定義されない。より一般に、不定値の $A$ では $x^{\top}Ax$ がノルムでないので、\ref{num:cg-properties.4} の「誤差のエネルギーノルムの最小化」はそもそも意味をもたない。
+:::
+
+対称な $A$ は正規なので、GMRES の収束の評価（\ref{num:gmres-diagonalizable.2}）は固有値の位置だけで決まる。しかも、アーノルディ過程は \ref{num:lanczos-process} になり、$\underline H_{k}$ は三重対角行列 $T_{k}$ に第 $k+1$ 行 $\beta_{k}e_{k}^{\top}$ を加えた行列 $\underline T_{k}$ になる。この構造を使うと、GMRES を短い漸化式で実行できる。これが C. C. Paige と M. A. Saunders の **MINRES** 法である。
+
+::: definition MINRES {#num:minres keywords="MINRES for symmetric (possibly indefinite) invertible A: the GMRES iterate computed with the Lanczos process, minimizing ||b - A x|| over x_0 + K_k; underline T_k tridiagonal" index="MINRES|みんれす, 最小残差法|さいしょうざんさほう" refname="MINRES"}
+$A$ を正則な実対称行列とする。\ref{num:gmres} の近似解 $x_{k}$（$x_{0}+\mathcal K_{k}(A,r_{0})$ で残差の 2 ノルムを最小にする点）を、ランチョス過程と下の命題の漸化式で計算する方法を **MINRES** 法という。
+:::
+
+::: intuition
+対称な行列に対する GMRES である。行列の対称性のおかげで、過去のベクトルをすべて覚えておく必要がなく、共役勾配法と同じように、一定の記憶と一定の手間で一段ずつ進める。
+:::
+
+::: proposition MINRES の短い漸化式 {#num:minres-recurrence keywords="for symmetric A the Givens QR of underline T_k gives R_k with only two superdiagonals; W_k = Q_k R_k^{-1} satisfies r_{kk} w_k = q_k - r_{k-1,k} w_{k-1} - r_{k-2,k} w_{k-2}; x_k = x_{k-1} + g_k w_k with g_k the k-th entry of the rotated right-hand side" index="MINRES の漸化式|みんれすのぜんかしき" refname="MINRES の短い漸化式"}
+$A$ を正則な実対称行列、$d\defeq d(A,r_{0})$ とし、\ref{num:gmres-givens} の記号（$\underline H_{k}=\underline T_{k}$ に対する回転 $G_{j}$、上三角行列 $R_{k}=(\rho_{ij})$、回転した右辺 $g$）を使う。$1\le k<d$ とする。
+1. $R_{k}$ の成分は、$\rho_{ij}\neq0$ となりうるのが $j-2\le i\le j$ の場合だけである。
+2. $R_{k}$ は $R_{k+1}$ の左上の $k\times k$ 部分に等しく、回転した右辺の第 $1$ 成分から第 $k$ 成分は第 $k$ 段と第 $k+1$ 段で等しい。その第 $j$ 成分を $g_{j}$ と書く。
+3. $w_{0}\defeq w_{-1}\defeq0$ とし、$w_{j}\defeq(q_{j}-\rho_{j-1,j}w_{j-1}-\rho_{j-2,j}w_{j-2})/\rho_{jj}$ と定めると（$\rho_{0,1}\defeq\rho_{-1,1}\defeq\rho_{0,2}\defeq0$）、$x_{k}=x_{k-1}+g_{k}w_{k}$ である。
+:::
+
+::: proof
+**Step 1（帯の形）.** 【主張：1。】 $\underline T_{k}$ の第 $j$ 列の非零成分は第 $j-1,j,j+1$ 行だけである。回転 $G_{i}$ は第 $i,i+1$ 行だけを混ぜるので、第 $j$ 列の第 $j-2$ 行以上の成分に影響するのは $i\le j-2$ の回転で、そのうち第 $j$ 列の非零成分（第 $j-1$ 行）を動かすのは $G_{j-2}$ だけである。よって第 $j$ 列の非零成分は、回転の後も第 $j-2$ 行から第 $j$ 行（$G_{j}$ が第 $j+1$ 行を消す）に限られる。
+
+**Step 2（前の段との関係）.** 【主張：2。】 $\underline T_{k+1}$ の最初の $k$ 列は、$\underline T_{k}$ の下に零の行を加えたものである。$G_{1},\dots,G_{k}$ は最初の $k$ 列の成分だけで決まるので第 $k+1$ 段でも同じで（\ref{num:gmres-givens} の Step 3）、$G_{k+1}$ は第 $k+1,k+2$ 行だけを混ぜ、最初の $k$ 列のそこの成分は $0$ なので、最初の $k$ 列の回転後の形は $\begin{pmatrix}R_{k}\\0\end{pmatrix}$ のままである。右辺についても、$G_{k+1}$ は第 $k+1,k+2$ 成分だけを変える。
+
+**Step 3（漸化式）.** 【主張：3。】 $W_{k}\defeq Q_{k}R_{k}^{-1}$ とおくと $W_{k}R_{k}=Q_{k}$ で、Step 2 から $W_{k+1}$ の最初の $k$ 列は $W_{k}$ に等しい。$W_{k}R_{k}=Q_{k}$ の第 $j$ 列を Step 1 の帯の形で書くと $\rho_{j-2,j}w_{j-2}+\rho_{j-1,j}w_{j-1}+\rho_{jj}w_{j}=q_{j}$ であり、$\rho_{jj}\neq0$（$R_{k}$ は正則）から $w_{j}$ の式を得る。\ref{num:gmres-givens} から $x_{k}=x_{0}+Q_{k}R_{k}^{-1}(g_{1},\dots,g_{k})^{\top}=x_{0}+\sum_{j\le k}g_{j}w_{j}$ で、Step 2 から $g_{1},\dots,g_{k-1}$ は第 $k-1$ 段と同じなので $x_{k}-x_{k-1}=g_{k}w_{k}$ である。
+
+::: hypcheck
+- **対称性**：$\underline H_{k}$ が三重対角になること（\ref{num:lanczos-process}）を通して、Step 1 の帯の形のすべての源になっている。
+- **正則性**：\ref{num:gmres-properties} を使うために必要で、正定値性は使っていない。
+:::
+:::
+
+この命題から、MINRES の第 $k$ 段で必要なのは $q_{k-1},q_{k},q_{k+1}$（ランチョス過程の三項漸化式）と $w_{k-2},w_{k-1}$ と直近の二つの回転だけで、記憶と一段の手間は $k$ によらない。
+
+::: theorem 対称不定値行列での MINRES の収束 {#num:minres-indefinite keywords="if the eigenvalues of symmetric A lie in [-b, -a] union [a, b] with 0 < a < b then MINRES satisfies ||r_k|| <= 2((kappa - 1)/(kappa + 1))^{floor(k/2)} ||r_0|| with kappa = b/a; the rate is that of CG with condition number kappa^2" index="対称不定値行列|たいしょうふていちぎょうれつ" refname="対称不定値行列での MINRES の収束"}
+$A$ を実対称行列とし、固有値がすべて $[-b,-a]\cup[a,b]$（$0<a<b$）に入るとする。$\kappa\defeq b/a$ とおくと、MINRES の残差は $1\le k\le d(A,r_{0})$ で
+$$
+\norm{r_{k}}\le2\Bigl(\frac{\kappa-1}{\kappa+1}\Bigr)^{\lfloor k/2\rfloor}\norm{r_{0}}
+$$
+を満たす。
+:::
+
+::: intuition
+正負の両側に固有値がある対称行列では、固有値の 2 乗を考えると正の区間 $[a^{2},b^{2}]$ の問題になり、条件数が 2 乗された正定値の問題と同じ速さで収束する。不定値であることの代償は、おおまかに条件数の平方根が条件数に置き換わることである。
+:::
+
+::: proof
+**Step 1（多項式の構成）.** 【主張：$j\defeq\lfloor k/2\rfloor$、$p(\lambda)\defeq\tilde p_{j}(\lambda^{2})$ は $\mathcal P_{k}^{0}$ に属し、$[-b,-a]\cup[a,b]$ の上で $\abs{p}\le2\bigl(\frac{\kappa-1}{\kappa+1}\bigr)^{j}$。】 ここで $\tilde p_{j}$ は \ref{num:chebyshev-interval} の多項式を区間 $[a^{2},b^{2}]$ で作ったものである。$p$ は次数 $2j\le k$ で $p(0)=\tilde p_{j}(0)=1$ である。$\lambda\in[-b,-a]\cup[a,b]$ なら $\lambda^{2}\in[a^{2},b^{2}]$ で、区間の条件数は $b^{2}/a^{2}=\kappa^{2}$ なので、\ref{num:chebyshev-interval} から $\abs{p(\lambda)}\le2\bigl(\frac{\sqrt{\kappa^{2}}-1}{\sqrt{\kappa^{2}}+1}\bigr)^{j}$ である。
+
+**Step 2（評価）.** 【主張：主張の不等式。】 MINRES の近似解は GMRES の近似解（\tref{num:minres}）で、$A$ は対称なので正規である。\ref{num:gmres-diagonalizable.2} を Step 1 の $p$ に使えばよい。
+
+::: hypcheck
+- **対称性**：Step 2 で $\kappa_{2}(V)=1$（正規性）に使った。
+- **区間が原点について対称であること**：本質的ではない。$[-b',-a']\cup[a,b]$ のような非対称な場合にも、二つの区間に合わせた多項式で同様の（より複雑な）評価が得られる。
+:::
+:::
+
+MINRES の原論文は C. C. Paige, M. A. Saunders, "Solution of sparse indefinite systems of linear equations", SIAM J. Numer. Anal. 12 (1975), 617–629 で、同じ論文で、ランチョス過程の上でガレルキン条件を満たす近似を安定に計算する SYMMLQ 法も与えられている（書誌を 2027-01-01 に開発者のページと二次資料で確認。内容は二次資料による）。
+
+## 有限精度での振る舞い {#num:sec-kc-finite-precision}
+
+これまでの結果はすべて厳密な算術でのものである。浮動小数点では、ランチョス過程のベクトル $q_{k}$ も、共役勾配法の残差 $r_{k}$ も、互いの直交性を次第に失う。その結果、\ref{num:cg-properties.5} の「高々 $n$ 回で終わる」ことは成り立たなくなる。それでも共役勾配法が実用上よく働く理由については、次のことが知られている（いずれもここでは証明しない）。
+
+::: fact 直交性の喪失とリッツ値の収束 {#num:paige-loss-orthogonality keywords="Paige: in finite precision Lanczos, loss of orthogonality of the computed Lanczos vectors goes hand in hand with convergence of a Ritz value; the new vector loses orthogonality mainly in the direction of converged Ritz vectors" index="直交性の喪失|ちょっこうせいのそうしつ" refname="直交性の喪失とリッツ値の収束"}
+浮動小数点で三項漸化式だけを使うランチョス過程では、計算したベクトル $q_{k+1}$ が大きく直交性を失うのは、あるリッツ値が $A$ の固有値に収束したとき（\ref{num:ritz-residual.1} の残差 $\beta_{k}\abs{e_{k}^{\top}y}$ が小さくなったとき）であり、失われる方向は主にその収束したリッツベクトルの方向である。
+:::
+
+出典：C. C. Paige, "Accuracy and effectiveness of the Lanczos algorithm for the symmetric eigenproblem", Linear Algebra Appl. 34 (1980), 235–258（書誌を 2027-01-01 に確認。主張の内容は二次資料による要約で、本文は確認していない）。直交性が失われると、同じ固有値のリッツ値が何度も現れる（「幽霊」の固有値）が、反復を十分に続ければ固有値は正確に求まることも知られている。
+
+::: fact 摂動したランチョス漸化式の振る舞い {#num:greenbaum-perturbed keywords="Greenbaum 1989: the finite precision CG (Lanczos) computation for A behaves like exact CG (Lanczos) for a larger matrix whose eigenvalues lie in tiny intervals about the eigenvalues of A" index="グリーンバウムの定理|ぐりーんばうむのていり" refname="摂動したランチョス漸化式の振る舞い"}
+浮動小数点での共役勾配法（ランチョス過程）の最初の $k$ 段は、ある条件のもとで、$A$ の各固有値のごく近くの小さな区間に固有値が集まった、より大きな行列に対する厳密な共役勾配法の最初の $k$ 段とほぼ同じように振る舞う。
+:::
+
+出典：A. Greenbaum, "Behavior of slightly perturbed Lanczos and conjugate-gradient recurrences", Linear Algebra Appl. 113 (1989), 7–63（書誌を 2027-01-01 に出版元の記録で確認。主張は二次資料による要約で、正確な条件と区間の幅の評価は原論文と、同じ著者の教科書 A. Greenbaum, Iterative Methods for Solving Linear Systems, SIAM（Frontiers in Applied Mathematics 17）, 1997 を参照されたい。教科書の書誌は出版元の目録で確認）。この見方では、大きな固有値の近くに固有値の「塊」ができ、それを消すために余分な反復が要る。大きな外れ値があると \ref{num:cg-outliers} の「一つにつき一回」が崩れるのはこのためである。
+
+次の表は、Z. Strakoš が導入した固有値の族 $\lambda_{i}=\lambda_{1}+\frac{i-1}{n-1}(\lambda_{n}-\lambda_{1})\rho^{n-i}$（$n=48$、$\lambda_{1}=0.1$、$\lambda_{n}=1000$。Z. Strakoš, "On the real convergence rate of the conjugate gradient method", Linear Algebra Appl. 154–156 (1991), 535–549。書誌を 2027-01-01 に確認。固有値の式の記号は原論文と異なりうる）をもつ対角行列に、$b=(1,\dots,1)^{\top}/\sqrt n$、$x_{0}=0$ から共役勾配法を使い、$\norm{e_{k}}_{A}/\norm{e_{0}}_{A}<10^{-10}$ となるまでの反復回数を、倍精度と小数点以下 200 桁の計算（厳密な算術の代わり）で比べたものである（2027-01-01 に Python と mpmath で計算）。$\rho<1$ では固有値が小さい方に集まり、大きい方の固有値がまばらになる。
+
+::: table 有限精度による共役勾配法の遅れ {#num:table-cg-finite-precision}
+| $\rho$ | $0.6$ | $0.8$ | $0.9$ | $1.0$ |
+|---|---|---|---|---|
+| 200 桁での反復回数 | 26 | 45 | 48 | 46 |
+| 倍精度での反復回数 | 61 | 140 | 99 | 46 |
+:::
+
+厳密な算術では高々 $n=48$ 回で終わるはずが、倍精度では $\rho=0.8$ で 140 回かかる。等間隔の $\rho=1$ では遅れはない。大きな固有値がまばらにある（$\rho<1$）と、それに対応するリッツ値が早く収束し、\ref{num:paige-loss-orthogonality} に従って直交性が失われ、\ref{num:greenbaum-perturbed} の意味での固有値の塊ができて収束が遅れる、と解釈できる。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{num:cg-outliers} は、外れ値が $[a,b]$ の外にあることすら使っていない（中にあっても評価は正しいが、得をしない）。固有値の重複も使っていない。\ref{num:minres-indefinite} では正則性も本質的でない：評価の多項式が固有値の上で小さければよく、$0$ が固有値でないことは区間の仮定に含まれている。
+
+**変形と一般化.** 固有値の塊が複数あるときは、塊ごとに一次式を掛けた多項式を使えば同様の評価が得られる。浮動小数点で直交性を保つには、新しいランチョスベクトルを過去のベクトルに対して選択的に直交化し直す方法（選択的再直交化）が使われる。共役勾配法の「到達できる精度」（残差の漸化式と真の残差 $b-Ax_{k}$ のずれ）についても研究がある。これらの有限精度の理論は Liesen–Strakoš『Krylov Subspace Methods: Principles and Analysis』（Oxford University Press, 2013）と Greenbaum の前掲書で詳しく扱われている（書誌は 2027-01-01 に確認。該当する章は未確認）。
+
+**高い視点から.** 共役勾配法は、固有値の分布という「地形」を見ながら、多項式で谷を埋めていく適応的な方法である。チェビシェフ多項式の評価は、地形を一つの平らな区間とみなした最悪の場合の見積もりにすぎず、実際の地形に尖った峰（外れ値）や狭い谷（塊）があれば、共役勾配法は自動的にそれを利用する。有限精度では、この地形そのものが少しぼやけ、一つの峰が近くの小さな峰の群れに見えてしまう。グリーンバウムの結果は、そのぼやけた地形の上でも共役勾配法は「厳密に」働いている、という見方を与える。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

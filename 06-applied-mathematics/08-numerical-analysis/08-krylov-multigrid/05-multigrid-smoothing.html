@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>マルチグリッド法（1）：平滑化と格子間の作用素 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/08-krylov-multigrid/05-multigrid-smoothing.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# マルチグリッド法（1）：平滑化と格子間の作用素 {#num:page-multigrid-smoothing keywords="multigrid, model problem -u'' = f on (0,1) with h = 1/N, discrete sine modes w^(j) with ||w^(j)||^2 = N/2, smooth and oscillatory modes, weighted (damped) Jacobi iteration S_omega = I - (omega h^2/2) A_h, eigenvalues 1 - 2 omega sin^2(j pi h/2), smoothing factor max(|1 - omega|, |1 - 2 omega|) minimized by omega = 2/3 with value 1/3, two-dimensional smoothing factor 3/5 at omega = 4/5, smoothing property ||A_h S^nu|| <= (4/h^2) nu^nu/(nu+1)^(nu+1), linear interpolation P, full weighting R = P^T/2, Galerkin coarse operator R A_h P = A_{2h}, action of R and P on Fourier modes, aliasing"}
+
+ヤコビ法やガウス–ザイデル法は、5 点差分の方程式では格子幅 $h$ を小さくするほど遅くなる（\ref{num:fd-jacobi-rate}）。しかし、遅いのは誤差の「滑らかな」成分だけで、格子の幅で振動する成分は数回の反復で急速に減る。滑らかな誤差は粗い格子でも表せるので、そこで（より安く）修正すればよい。これを多段の格子で再帰的に繰り返すのが**マルチグリッド法**で、その考えは R. P. Fedorenko（1961 年・1964 年）にさかのぼり、A. Brandt（1977 年）が実用的な方法として発展させた。このページでは、1 次元のポアソン方程式をモデル問題として、重み付きヤコビ法の平滑化の性質をフーリエ・モード（離散的な正弦波）で正確に解析し、細かい格子と粗い格子を結ぶ補間と制限の作用素、およびそれらがフーリエ・モードにどう作用するかを計算する。次のページでは、これらを組み合わせた 2 グリッド法と V サイクルの収束率が格子幅によらないことを証明する。
+
+## 記法と定義の確認 {#num:sec-mg-notation}
+
+::: notation
+- $N\ge4$ は偶数、$h\defeq1/N$、$x_{i}\defeq ih$ とする。モデル問題 $-u''=f$（$0<x<1$）、$u(0)=u(1)=0$ を 3 点差分で離散化した $(N-1)$ 次の行列を
+$$
+A_{h}\defeq\frac1{h^{2}}\operatorname{tridiag}(-1,2,-1)
+$$
+とする（$A_{h}=\frac1hK$、$K$ は \ref{num:fem1d-spectrum} の剛性行列）。格子幅 $2h$（$N/2$ 区間）の同じ行列を $A_{2h}$ と書く。
+- 格子関数 $v\in\R^{N-1}$ には、境界の値 $v_{0}=v_{N}=0$ を付け加えて考える。$\norm\cdot$ はユークリッドノルム（2 ノルム）、$\ang{\cdot,\cdot}$ は標準内積である。
+- ヤコビ法は \ref{num:splitting-methods}、反復の収束は \ref{num:stationary-convergence}、対称行列の対角化は \ref{lin:spectral-theorem} による。
+- **選択公理**：このページの議論の中では使わない。
+:::
+
+## フーリエ・モード {#num:sec-mg-fourier}
+
+::: definition フーリエ・モードと滑らかさ {#num:fourier-modes keywords="discrete sine modes w_h^(j) = (sin(j pi i h))_{i=1}^{N-1}, j = 1, ..., N-1, theta_j = j pi h; smooth (low frequency) modes 1 <= j < N/2, oscillatory (high frequency) modes N/2 <= j <= N-1" index="フーリエ・モード|ふーりえもーど, 滑らかなモード|なめらかなもーど, 振動するモード|しんどうするもーど" refname="フーリエ・モードと滑らかさ"}
+$j=1,\dots,N-1$ について $\theta_{j}\defeq j\pi h\in(0,\pi)$、$w_{h}^{(j)}\defeq(\sin(i\theta_{j}))_{i=1}^{N-1}$ を（格子幅 $h$ の）**フーリエ・モード**という。$1\le j<N/2$ のものを**滑らかなモード**（低周波）、$N/2\le j\le N-1$ のものを**振動するモード**（高周波）という。
+:::
+
+::: intuition
+$w_{h}^{(j)}$ は区間の上で $j/2$ 回波打つ正弦波を格子点で標本化したものである。$j$ が $N/2$ 以上になると、波長が格子幅の 4 倍以下になり、一つおきの格子点（粗い格子）だけでは波の形をとらえられない。
+:::
+
+::: lemma フーリエ・モードの性質 {#num:fourier-modes-properties keywords="A_h w^(j) = (4/h^2) sin^2(theta_j/2) w^(j); the modes are orthogonal with ||w^(j)||^2 = N/2; w^(N-j)_i = (-1)^(i+1) sin(i theta_j)" index="フーリエ・モードの直交性|ふーりえもーどのちょっこうせい" refname="フーリエ・モードの性質"}
+1. $A_{h}w_{h}^{(j)}=\lambda_{j}w_{h}^{(j)}$、$\lambda_{j}\defeq\frac4{h^{2}}\sin^{2}\frac{\theta_{j}}2$ で、$\lambda_{1}<\dots<\lambda_{N-1}$ は $A_{h}$ の固有値の全体である。
+2. $w_{h}^{(1)},\dots,w_{h}^{(N-1)}$ は互いに直交し、$\norm{w_{h}^{(j)}}^{2}=N/2$ である。
+3. $1\le j\le N-1$ について $(w_{h}^{(N-j)})_{i}=(-1)^{i+1}\sin(i\theta_{j})$、$\sin^{2}\frac{\theta_{N-j}}2=\cos^{2}\frac{\theta_{j}}2$ である。
+:::
+
+::: proof
+1 は \ref{num:fem1d-spectrum.1} の $K$ の固有値を $h$ で割ったものである。2 の直交性は、対称行列 $A_{h}$ の相異なる固有値の固有ベクトルであることから従う（$\lambda_{j}\ang{w^{(j)},w^{(l)}}=\ang{A_{h}w^{(j)},w^{(l)}}=\ang{w^{(j)},A_{h}w^{(l)}}=\lambda_{l}\ang{w^{(j)},w^{(l)}}$）。ノルムについて、$\sin^{2}t=\frac12(1-\cos2t)$ と、$i=0$ の項が $0$ であることから $\norm{w^{(j)}}^{2}=\sum_{i=0}^{N-1}\sin^{2}(i\theta_{j})=\frac N2-\frac12\operatorname{Re}\sum_{i=0}^{N-1}\zeta^{i}$、$\zeta\defeq e^{2\pi\sqrt{-1}\,j/N}$ である。$1\le j\le N-1$ なので $\zeta\neq1$、$\zeta^{N}=1$ で、等比数列の和 $\sum_{i=0}^{N-1}\zeta^{i}=(\zeta^{N}-1)/(\zeta-1)=0$ から $\norm{w^{(j)}}^{2}=N/2$ を得る。3 は $\sin(i\pi-i\theta_{j})=-\cos(i\pi)\sin(i\theta_{j})=(-1)^{i+1}\sin(i\theta_{j})$ と、$\frac{\theta_{N-j}}2=\frac\pi2-\frac{\theta_{j}}2$ による。
+:::
+
+2 から、$v\in\R^{N-1}$ は $v=\sum_{j}c_{j}w_{h}^{(j)}$ と一意に展開でき、$\norm v^{2}=\frac N2\sum_{j}c_{j}^{2}$ である。以下、誤差をこの展開で調べる。
+
+## 重み付きヤコビ法の平滑化 {#num:sec-mg-smoothing}
+
+$A_{h}$ の対角成分はすべて $2/h^{2}$ なので、ヤコビ法の修正量 $D^{-1}(b-A_{h}v)$ に重み $\omega>0$ を掛けた反復
+$$
+v\leftarrow v+\omega D^{-1}(b-A_{h}v)=S_{\omega}v+\frac{\omega h^{2}}2b,\qquad S_{\omega}\defeq I-\frac{\omega h^{2}}2A_{h}
+$$
+を**重み付きヤコビ法**という（$\omega=1$ がヤコビ法）。誤差 $e=v-A_{h}^{-1}b$ は一回の反復で $S_{\omega}e$ に変わる。
+
+::: theorem 重み付きヤコビ法の平滑化因子 {#num:weighted-jacobi-smoothing keywords="S_omega w^(j) = (1 - 2 omega sin^2(theta_j/2)) w^(j); for 0 < omega <= 1 the iteration converges but the smoothest mode is reduced only by 1 - O(h^2); on oscillatory modes |1 - 2 omega sin^2(theta_j/2)| <= max(|1 - omega|, |1 - 2 omega|) =: mu(omega), minimized uniquely by omega = 2/3 with mu = 1/3; for omega = 1 the most oscillatory mode is reduced only by cos(pi h)" index="平滑化因子|へいかつかいんし, 重み付きヤコビ法|おもみつきやこびほう, 平滑化|へいかつか" refname="重み付きヤコビ法の平滑化因子"}
+$0<\omega\le1$ とする。
+1. $S_{\omega}w_{h}^{(j)}=\mu_{j}w_{h}^{(j)}$、$\mu_{j}\defeq1-2\omega\sin^{2}\frac{\theta_{j}}2$ で、すべての $j$ で $\abs{\mu_{j}}<1$ である。一方、$\mu_{1}\ge1-\frac{\omega\pi^{2}h^{2}}2$ である。
+2. 振動するモード（$N/2\le j\le N-1$）では $\abs{\mu_{j}}\le\mu(\omega)\defeq\max(\abs{1-\omega},\abs{1-2\omega})$ である。
+3. $\mu(\omega)$ は $\omega=2/3$ でだけ最小値 $1/3$ をとる。
+4. $\omega=1$ では $\mu_{N-1}=-\cos(\pi h)$ である。
+:::
+
+::: intuition
+重み付きヤコビ法は誤差の振動する成分を、格子幅によらず一回につき $1/3$ 倍以下に減らす（$\omega=2/3$ のとき）。しかし最も滑らかな成分はほとんど減らさない。こうして数回の反復の後には、誤差はほぼ滑らかな成分だけになる。これが「平滑化」である。重みを付けない普通のヤコビ法では、最も細かく振動する成分の符号が反転するだけでほとんど減らない。
+:::
+
+::: proof
+**Step 1（固有値）.** 【主張：1。】 \ref{num:fourier-modes-properties.1} から $S_{\omega}w^{(j)}=(1-\frac{\omega h^{2}}2\lambda_{j})w^{(j)}=\mu_{j}w^{(j)}$ である。$0<\sin^{2}\frac{\theta_{j}}2<1$、$0<\omega\le1$ から $-1<1-2\omega<\mu_{j}<1$ である。$\sin t\le t$ から $\sin^{2}\frac{\pi h}2\le\frac{\pi^{2}h^{2}}4$ で、$\mu_{1}\ge1-\frac{\omega\pi^{2}h^{2}}2$ である。
+
+**Step 2（振動するモード）.** 【主張：2。】 $N/2\le j\le N-1$ なら $\theta_{j}\in[\frac\pi2,\pi)$ で、$s\defeq\sin^{2}\frac{\theta_{j}}2\in[\frac12,1)$ である。$s\mapsto1-2\omega s$ は 1 次関数なので、$[\frac12,1]$ の上での絶対値の最大は端点 $s=\frac12$（値 $1-\omega$）か $s=1$（値 $1-2\omega$）でとられる。
+
+**Step 3（最適な重み）.** 【主張：3。】 $0<\omega\le1$ で $\abs{1-\omega}=1-\omega$ は狭義減少、$\abs{1-2\omega}$ は $\omega\ge\frac12$ で $2\omega-1$（狭義増加）、$\omega<\frac12$ で $1-2\omega>1-\omega$ である。よって $\omega<\frac23$ なら $\mu(\omega)\ge1-\omega>\frac13$、$\omega>\frac23$ なら $\mu(\omega)\ge2\omega-1>\frac13$、$\omega=\frac23$ なら $\mu=\frac13$ である。
+
+**Step 4（重みのないヤコビ法）.** 【主張：4。】 $\omega=1$、$j=N-1$ では $\mu_{N-1}=1-2\cos^{2}\frac{\pi h}2=-\cos(\pi h)$ である（\ref{num:fourier-modes-properties.3}）。
+
+::: hypcheck
+- **$0<\omega\le1$**：Step 1 で $\abs{\mu_{j}}<1$ に使った。$\omega>1$ では、$h$ が小さいと $\mu_{N-1}=1-2\omega\cos^{2}\frac{\pi h}2<-1$ となり発散する。
+- **定数係数と一様な格子**：フーリエ・モードが固有ベクトルになること（\ref{num:fourier-modes-properties.1}）に使った。係数が変わる問題では、局所的にこの解析を当てはめる「局所フーリエ解析」が目安として使われる。
+:::
+:::
+
+::: remark
+2 次元の 5 点差分の行列（\ref{num:fd-laplacian-eigen}）でも、重み付きヤコビ法 $I-\omega\frac{h^{2}}4A_{h}$ の固有値は $1-\omega(s_{1}+s_{2})$（$s_{1}=\sin^{2}\frac{j\pi h}2$、$s_{2}=\sin^{2}\frac{l\pi h}2$）である。「振動するモード」を $\max(j,l)\ge N/2$ のモードとすると、$s_{1}+s_{2}\in[\frac12,2)$ で、同じ議論から平滑化因子は $\max(\abs{1-\omega/2},\abs{1-2\omega})$ となり、$\omega=4/5$ で最小値 $3/5$ をとる（$1-\omega/2=2\omega-1$ を解けばよい）。
+:::
+
+マルチグリッド法の収束の証明では、平滑化の効果を、次の形の不等式（**平滑化性**）で使う。
+
+::: proposition 平滑化性 {#num:smoothing-property keywords="for the damped Jacobi iteration S = I - (h^2/4) A_h (omega = 1/2): S is symmetric with eigenvalues in (0, 1), ||S|| < 1 and ||A_h S^nu|| <= (4/h^2) nu^nu/(nu+1)^(nu+1) <= 4/(e nu h^2)" index="平滑化性|へいかつかせい" refname="平滑化性"}
+$S\defeq S_{1/2}=I-\frac{h^{2}}4A_{h}$ とする。
+1. $S$ は対称で、固有値は $1-\sin^{2}\frac{\theta_{j}}2=\cos^{2}\frac{\theta_{j}}2\in(0,1)$ であり、$A_{h}$ と可換である。
+2. $\nu\ge1$ について $\norm{A_{h}S^{\nu}}\le\dfrac4{h^{2}}\cdot\dfrac{\nu^{\nu}}{(\nu+1)^{\nu+1}}\le\dfrac4{e\nu h^{2}}$ である。
+:::
+
+::: intuition
+$A_{h}$ の大きさは $4/h^{2}$ 程度だが、$\nu$ 回平滑化した後の $A_{h}S^{\nu}$ の大きさはその $1/(e\nu)$ 倍以下になる。$A_{h}$ が大きく働くのは振動するモードの上だけなので、これは「平滑化の後には振動する成分がほとんど残っていない」ことを、モードを名指しせずに表している。
+:::
+
+::: proof
+1 は \ref{num:fourier-modes-properties.1} と、$S$ が $A_{h}$ の多項式であることから従う。2 について、$A_{h}S^{\nu}$ は対称で固有値は $\frac4{h^{2}}s_{j}(1-s_{j})^{\nu}$（$s_{j}\defeq\sin^{2}\frac{\theta_{j}}2\in(0,1)$）なので、その 2 ノルムはこれらの絶対値の最大である。$g(s)\defeq s(1-s)^{\nu}$ は $[0,1]$ で $g'(s)=(1-s)^{\nu-1}(1-(\nu+1)s)$ から $s=\frac1{\nu+1}$ で最大値 $\frac{\nu^{\nu}}{(\nu+1)^{\nu+1}}$ をとる。さらに $\frac{\nu^{\nu}}{(\nu+1)^{\nu+1}}=\frac1\nu(1+\frac1\nu)^{-(\nu+1)}$ で、$x>0$ について $\log(1+x)\ge\frac x{1+x}$（$x=0$ で等号、両辺の導関数が $\frac1{1+x}\ge\frac1{(1+x)^{2}}$）から $(\nu+1)\log(1+\frac1\nu)\ge1$、つまり $(1+\frac1\nu)^{\nu+1}\ge e$ である。
+:::
+
+## 格子間の作用素 {#num:sec-mg-transfer}
+
+粗い格子は細かい格子の偶数番目の点 $x_{2i}$（$i=0,\dots,N/2$）からなり、その内部の点は $N/2-1$ 個である。粗い格子の関数を $V=(V_{i})_{i=1}^{N/2-1}$（$V_{0}=V_{N/2}=0$）と書く。
+
+::: definition 線形補間と全重み制限 {#num:prolongation-restriction keywords="linear interpolation (prolongation) P: (P V)_{2i} = V_i, (P V)_{2i+1} = (V_i + V_{i+1})/2; full weighting restriction R = P^T/2: (R w)_i = (w_{2i-1} + 2 w_{2i} + w_{2i+1})/4" index="補間作用素|ほかんさようそ, 線形補間（格子間）|せんけいほかんこうしかん, 全重み制限|ぜんおもみせいげん" refname="線形補間と全重み制限"}
+$(N-1)\times(N/2-1)$ 行列 $P$ を
+$$
+(PV)_{2i}\defeq V_{i},\qquad(PV)_{2i+1}\defeq\tfrac12(V_{i}+V_{i+1})
+$$
+で定め、**線形補間**（延長作用素）という。$R\defeq\frac12P^{\top}$ を**全重み制限**という。成分で書けば $(Rw)_{i}=\frac14(w_{2i-1}+2w_{2i}+w_{2i+1})$（$1\le i\le N/2-1$）である。
+:::
+
+::: intuition
+補間は、粗い格子の値を折れ線でつないで細かい格子の値を作る。制限は、細かい格子の値を、粗い格子の点の周りで重み $\frac14,\frac12,\frac14$ で平均する。
+:::
+
+$R$ の成分の式は、$(P^{\top}w)_{i}=\sum_{k}P_{ki}w_{k}=w_{2i}+\frac12w_{2i-1}+\frac12w_{2i+1}$ から従う。
+
+::: proposition ガレルキンの粗い格子の行列 {#num:galerkin-coarse keywords="R A_h P = A_{2h}: the Galerkin coarse operator with linear interpolation and full weighting equals the direct discretization on the coarse grid; A_h P V vanishes at odd fine points" index="ガレルキンの粗い格子の行列|がれるきんのあらいこうしのぎょうれつ" refname="ガレルキンの粗い格子の行列"}
+$RA_{h}P=A_{2h}$ である。
+:::
+
+::: proof
+$V$ を粗い格子の関数とする。奇数番目の点では、$(A_{h}PV)_{2i+1}=h^{-2}\bigl(2\cdot\frac12(V_{i}+V_{i+1})-V_{i}-V_{i+1}\bigr)=0$ である。偶数番目の点では
+$$
+(A_{h}PV)_{2i}=\frac1{h^{2}}\Bigl(2V_{i}-\frac{V_{i-1}+V_{i}}2-\frac{V_{i}+V_{i+1}}2\Bigr)=\frac1{2h^{2}}(2V_{i}-V_{i-1}-V_{i+1})
+$$
+である（端の $i$ でも $V_{0}=V_{N/2}=0$ なので同じ式が成り立つ）。よって $(RA_{h}PV)_{i}=\frac14\cdot2\cdot\frac1{2h^{2}}(2V_{i}-V_{i-1}-V_{i+1})=\frac1{(2h)^{2}}(2V_{i}-V_{i-1}-V_{i+1})=(A_{2h}V)_{i}$ である。
+:::
+
+この等式は、粗い格子の問題を「細かい格子の行列を補間と制限ではさんだもの」として作っても、粗い格子で直接差分化したものと同じになることを意味する。一般の問題では $A_{2h}$ の代わりに $RA_{h}P$ を使い（**ガレルキンの粗い格子の行列**）、次のページの収束の証明もこの形を使う。
+
+::: proposition 格子間の作用素とフーリエ・モード {#num:transfer-fourier keywords="for 1 <= j < N/2 with c = cos^2(theta_j/2), s = sin^2(theta_j/2), w = w_h^(j), w' = w_h^(N-j), W = w_{2h}^(j): R w = c W, R w' = -s W, R w_h^(N/2) = 0, P W = c w - s w', A_h w = (4s/h^2) w, A_h w' = (4c/h^2) w', A_{2h} W = (4sc/h^2) W, ||W||^2 = N/4; aliasing of w' onto W" index="エイリアシング|えいりあしんぐ" refname="格子間の作用素とフーリエ・モード"}
+$1\le j<N/2$ とし、$\theta\defeq\theta_{j}$、$c\defeq\cos^{2}\frac\theta2$、$s\defeq\sin^{2}\frac\theta2$、$w\defeq w_{h}^{(j)}$、$w'\defeq w_{h}^{(N-j)}$、$W\defeq w_{2h}^{(j)}=(\sin(2i\theta))_{i=1}^{N/2-1}$（格子幅 $2h$ のフーリエ・モード）とする。
+1. $Rw=cW$、$Rw'=-sW$、$Rw_{h}^{(N/2)}=0$ である。
+2. $PW=cw-sw'$ である。
+3. $A_{h}w=\frac{4s}{h^{2}}w$、$A_{h}w'=\frac{4c}{h^{2}}w'$、$A_{2h}W=\frac{4sc}{h^{2}}W$、$\norm W^{2}=N/4$ である。
+:::
+
+::: proof
+**Step 1（制限）.** 【主張：1。】 加法定理 $\sin((2i-1)\theta)+\sin((2i+1)\theta)=2\sin(2i\theta)\cos\theta$ から
+$$
+(Rw)_{i}=\tfrac14\bigl(2\sin(2i\theta)\cos\theta+2\sin(2i\theta)\bigr)=\tfrac12(1+\cos\theta)\sin(2i\theta)=cW_{i}
+$$
+である。\ref{num:fourier-modes-properties.3} から $w'_{k}=(-1)^{k+1}\sin(k\theta)$ なので、$(Rw')_{i}=\frac14\bigl(\sin((2i-1)\theta)-2\sin(2i\theta)+\sin((2i+1)\theta)\bigr)=-\frac12(1-\cos\theta)\sin(2i\theta)=-sW_{i}$ である。$j=N/2$ では $\theta=\frac\pi2$ で、$(Rw_{h}^{(N/2)})_{i}=\frac14\bigl(\sin((2i-1)\tfrac\pi2)+2\sin(i\pi)+\sin((2i+1)\tfrac\pi2)\bigr)=\frac14((-1)^{i+1}+0+(-1)^{i})=0$ である。
+
+**Step 2（補間）.** 【主張：2。】 偶数番目の点では $(PW)_{2i}=\sin(2i\theta)$、$cw_{2i}-sw'_{2i}=c\sin(2i\theta)+s\sin(2i\theta)=\sin(2i\theta)$ である。奇数番目の点では $(PW)_{2i+1}=\frac12(\sin(2i\theta)+\sin((2i+2)\theta))=\cos\theta\sin((2i+1)\theta)$、$cw_{2i+1}-sw'_{2i+1}=(c-s)\sin((2i+1)\theta)=\cos\theta\sin((2i+1)\theta)$ である（$W_{0}=0$、$W_{N/2}=\sin(j\pi)=0$ なので端の点でも成り立つ）。
+
+**Step 3（固有値とノルム）.** 【主張：3。】 $A_{h}$ については \ref{num:fourier-modes-properties.1}・\ref{num:fourier-modes-properties.3} による。$A_{2h}$ の固有値は同じ補題を格子幅 $2h$ に使って $\frac4{4h^{2}}\sin^{2}\theta=\frac1{h^{2}}\cdot4sc$（$\sin\theta=2\sin\frac\theta2\cos\frac\theta2$）である。$\norm W^{2}$ は \ref{num:fourier-modes-properties.2} を $N/2$ 区間の格子に使ったものである。
+:::
+
+::: intuition
+粗い格子の上では、細かい格子の滑らかなモード $j$ と振動するモード $N-j$ が同じモード $W$ に見える（振動するモードが滑らかなモードに化ける：**エイリアシング**）。制限すると、振動するモードは重み $s$（$j$ が小さいほど小さい）で滑らかなモードに混入する。だから粗い格子に移る前に、振動する成分を平滑化で消しておく必要がある。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{num:galerkin-coarse} は $N$ が偶数であることと格子が一様であることだけを使い、フーリエ・モードは使わない。一様でない格子でも、補間を区分線形にとれば $RA_{h}P$ は粗い格子の有限要素の剛性行列（を定数倍したもの）になる。\ref{num:smoothing-property} は $\omega=1/2$ に限ったが、$0<\omega<1$ なら同じ形の評価が定数を変えて成り立つ（$S_{\omega}$ の固有値がすべて $(0,1)$ に入るのは、$0<\omega<\frac1{2\cos^{2}(\pi h/2)}$ のときである）。
+
+**変形と一般化.** ガウス–ザイデル法も良い平滑化法で、特に格子点を赤と黒に塗り分けて交互に更新する赤黒ガウス–ザイデル法は、フーリエ解析がしやすく並列化もできる。方向によって係数の大きさが大きく違う問題（異方的な問題）では、点ごとの平滑化は一つの方向の振動しか消さず、線ごとにまとめて解く平滑化や、一つの方向にだけ粗くする格子（半粗化）が必要になる。こうした局所フーリエ解析の標準的な解説は W. L. Briggs, V. E. Henson, S. F. McCormick, A Multigrid Tutorial, 2nd ed., SIAM, 2000 にある（書誌は 2027-01-01 に出版元の情報で確認）。
+
+**高い視点から.** 反復法の遅さの原因は、誤差のうち「局所的には見えない」成分、つまり隣の点と値がほとんど同じ成分にある。局所的な反復（隣の点の値だけを見て自分の値を直す）は、局所的に見える誤差、つまり振動する成分しか直せない。マルチグリッド法の着想は、「滑らかさは相対的である」という一点にある。細かい格子で滑らかな波も、格子を粗くすれば相対的に振動する波になり、そこでは局所的な反復で消せる。音楽にたとえれば、高音は細かい耳で、低音は粗い耳で聞き分ける、という分業である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
