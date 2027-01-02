@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>確率近似の ODE 法・数値実験・最近の進展 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/10-stochastic-gradient/07-ode-method-numerics.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 確率近似の ODE 法・数値実験・最近の進展 {#opt:page-sgd-ode-method keywords="ODE method for stochastic approximation (Ljung 1977, Kushner-Clark 1978), interpolated time tau_k = sum t_j, martingale-difference noise sum t_k M_{k+1} converges almost surely when sum t_k^2 < infinity, asymptotic pseudotrajectory of the flow (Benaim-Hirsch), limit sets are internally chain transitive (Benaim 1999, Borkar 2008), Borkar-Meyn stability criterion, numerical experiments with quadratic and logistic regression comparing SGD, averaged SGD and SVRG with the theoretical rates, non-convergence of Adam (Reddi-Kale-Kumar 2018), edge of stability (Cohen et al. 2021)"}
+
+このページでは、確率的勾配法を含む確率近似を、常微分方程式の流れの「雑音つきの離散化」とみる**ODE 法**を紹介する。雑音の寄与が時間をまとめると消えることを示す補題を証明し、反復の極限の集合が流れの不変集合で特徴づけられるというベナイムとボルカーの定理を主張と出典で述べる。続いて、これまでのページの定理を 2 次関数とロジスティック回帰の数値実験で確かめ、最後に、実用で広く使われる Adam の収束の問題と、大きな刻み幅での「安定性の縁」の現象という、最近の話題を日付つきで紹介する。
+
+## 記法と定義の確認 {#opt:sec-sgo-notation}
+
+::: notation
+- 記号は \ref{opt:page-sgd-strongly-convex} に従う。フィルトレーション $(\mathcal F_{k})$ と条件付き期待値の性質（\ref{prb:conditional-properties}）、$L^{2}$ で有界なマルチンゲールの収束（\ref{prb:lp-martingale-convergence}）を使う。
+- $\R^{d}$ 値の確率変数の列 $(M_{k})_{k\ge1}$ が**マルチンゲール差**であるとは、各 $M_{k+1}\in L^{2}$ が $\mathcal F_{k+1}$ 可測で、$E[M_{k+1}\mid\mathcal F_{k}]=0$ となることをいう。強化学習の系列では 1 次元の場合に雑音の平均化を扱った（\see{opt:noise-averaging}）。
+- **選択公理**：使わない（$\ZF$）。
+:::
+
+## 確率近似と ODE 法 {#opt:sec-sgo-ode}
+
+$h\colon\R^{d}\to\R^{d}$ をリプシッツ連続な写像とし、
+$$
+x_{k+1}=x_{k}+t_{k}\bigl(h(x_{k})+M_{k+1}\bigr)
+\label{opt:eq-sgo-sa}
+$$
+の形の反復を考える（$M$ はマルチンゲール差、$t_{k}>0$ は決定的）。確率的勾配法は $h=-\nabla f$、$M_{k+1}\defeq\nabla f(x_{k})-G_{k}$ の場合で、\ref{opt:sgd-conditional-moments.3} から $E[M_{k+1}\mid\mathcal F_{k}]=0$、$E[\abs{M_{k+1}}^{2}\mid\mathcal F_{k}]=v(x_{k})\le\sigma^{2}$ である。$\tau_{k}\defeq\sum_{j<k}t_{j}$ を「仮想的な時刻」とみると、\eqref{opt:eq-sgo-sa} は常微分方程式
+$$
+\dot x(\tau)=h(x(\tau))
+\label{opt:eq-sgo-ode}
+$$
+をオイラー法で刻み幅 $t_{k}$ で解き、雑音 $t_{k}M_{k+1}$ を加えたものである。ODE 法の要点は、歩幅の条件のもとで雑音の寄与が時刻の窓ごとに消え、反復が長い時間の後には \eqref{opt:eq-sgo-ode} の解をたどるようになることである。その確率論的な中身は次の補題である。
+
+::: lemma 雑音の和の収束 {#opt:sa-noise-convergence keywords="if M_{k+1} is a martingale difference sequence with E[|M_{k+1}|^2 | F_k] <= K and sum t_k^2 < infinity, then S_n = sum_{k<n} t_k M_{k+1} converges almost surely and in L^2; hence sup_{m >= n} |sum_{k=n}^{m} t_k M_{k+1}| -> 0 almost surely: the noise vanishes over time windows in the ODE method" index="雑音の和の収束|ざつおんのわのしゅうそく, ODE 法|おーでぃーいーほう, 常微分方程式の方法（確率近似）|じょうびぶんほうていしきのほうほうかくりつきんじ" refname="雑音の和の収束"}
+$(M_{k})$ をマルチンゲール差とし、定数 $K$ があってすべての $k$ で $E[\abs{M_{k+1}}^{2}\mid\mathcal F_{k}]\le K$ であるとする。正の数の列 $(t_{k})$ が $\sum_{k}t_{k}^{2}<\infty$ を満たすなら、$S_{n}\defeq\sum_{k<n}t_{k}M_{k+1}$ はほとんど確実に、かつ $L^{2}$ で収束する。とくに、ほとんど確実に
+$$
+\lim_{n\to\infty}\sup_{m\ge n}\Bigl\lvert\sum_{k=n}^{m}t_{k}M_{k+1}\Bigr\rvert=0
+$$
+である。
+:::
+
+::: intuition
+歩幅の二乗の和が有限なら、歩幅で重みをつけた雑音の和は収束する。したがって、十分先の時刻からの雑音の寄与は、どんなに長く足しても小さい。
+:::
+
+::: proof
+**Step 1（成分ごとのマルチンゲール）.** 【主張：各成分 $S_{n}^{l}$ は $(\mathcal F_{n})$ についてのマルチンゲールである。】 $S_{n}^{l}$ は $\mathcal F_{n}$ 可測で $L^{2}\subseteq L^{1}$ の元であり、$E[S_{n+1}^{l}\mid\mathcal F_{n}]=S_{n}^{l}+t_{n}E[M_{n+1}^{l}\mid\mathcal F_{n}]=S_{n}^{l}$ である（\ref{prb:conditional-properties.1}・\ref{prb:conditional-properties.3}）。
+
+**Step 2（増分の直交性と $L^{2}$ 有界性）.** 【主張：$E\abs{S_{n}}^{2}\le K\sum_{k}t_{k}^{2}$ である。】 $j<k$ なら $M_{j+1}^{l}$ は $\mathcal F_{k}$ 可測で、$M_{j+1}^{l}M_{k+1}^{l}$ は $L^{2}$ の元の積なので可積分である。既知のものの取り出し（\ref{prb:conditional-properties.4}）から $E[M_{j+1}^{l}M_{k+1}^{l}]=E\bigl[M_{j+1}^{l}E[M_{k+1}^{l}\mid\mathcal F_{k}]\bigr]=0$ である。したがって二乗を展開したときの交差項は消え、$E\abs{S_{n}}^{2}=\sum_{k<n}t_{k}^{2}E\abs{M_{k+1}}^{2}\le K\sum_{k}t_{k}^{2}$ である（$E\abs{M_{k+1}}^{2}=E\bigl[E[\abs{M_{k+1}}^{2}\mid\mathcal F_{k}]\bigr]\le K$）。
+
+**Step 3（収束）.** 【主張：$S_{n}$ はほとんど確実に、かつ $L^{2}$ で収束し、最後の式が成り立つ。】 Step 1・2 から各成分は $L^{2}$ で有界なマルチンゲールなので、\ref{prb:lp-martingale-convergence}（$p=2$）からほとんど確実に、かつ $L^{2}$ で収束する。収束する点列はコーシー列なので、$\sup_{m\ge n}\abs{S_{m+1}-S_{n}}\to0$ であり、これが最後の式である。
+
+::: hypcheck
+- **$\sum t_{k}^{2}<\infty$**：Step 2 で $L^{2}$ 有界性に使った。$t_{k}=\frac1{\sqrt{k+1}}$ で $M_{k}$ が独立な $\pm1$ なら $E\abs{S_{n}}^{2}=\sum_{k<n}\frac1{k+1}\to\infty$ で、$L^{2}$ では収束しない（\ref{opt:prob-sgo-divergent-noise}）。
+- **条件付き分散の一様な上界 $K$**：Step 2 で使った。$E[\abs{M_{k+1}}^{2}\mid\mathcal F_{k}]\le K(1+\abs{x_{k}}^{2})$ の形の場合は、$\sup_{k}\abs{x_{k}}<\infty$（a.s.）を別に示したうえで、$\{\abs{x_{k}}\le c\}$ の指示関数をかけた雑音に補題を使い、$c\to\infty$ とすれば同じ結論を得る（\ref{opt:prob-sgo-localization}）。
+- **マルチンゲール差であること**：Step 1・2 で使った。雑音に偏りがあると、その偏りは \eqref{opt:eq-sgo-ode} の右辺に加わり、反復は別の流れをたどる。
+:::
+:::
+
+補題から、時刻 $\tau_{n}$ から長さ $T$ の窓での雑音の寄与 $\sum_{k=n}^{m}t_{k}M_{k+1}$（$\tau_{m+1}\le\tau_{n}+T$）は、$n\to\infty$ で一様に $0$ に近づく。$h$ のリプシッツ性とグロンウォールの不等式で、オイラー法の誤差と雑音の寄与を合わせて評価すると、次の性質が得られる。
+
+::: definition 漸近擬軌道 {#opt:asymptotic-pseudotrajectory keywords="asymptotic pseudotrajectory of a flow Phi (Benaim-Hirsch): a continuous X : [0, infinity) -> R^d with lim_{tau -> infinity} sup_{0 <= s <= T} |X(tau + s) - Phi_s(X(tau))| = 0 for every T > 0; interpolated process of stochastic approximation" index="漸近擬軌道|ぜんきんぎきどう, 補間過程|ほかんかてい" refname="漸近擬軌道"}
+$\Phi_{s}$ を \eqref{opt:eq-sgo-ode} の流れ（$h$ がリプシッツなので大域的に定まる）とする。連続写像 $X\colon[0,\infty)\to\R^{d}$ が、すべての $T>0$ で
+$$
+\lim_{\tau\to\infty}\sup_{0\le s\le T}\abs{X(\tau+s)-\Phi_{s}(X(\tau))}=0
+$$
+を満たすとき、$X$ を $\Phi$ の**漸近擬軌道**という。確率近似 \eqref{opt:eq-sgo-sa} について、$X(\tau_{k})\defeq x_{k}$ とし、各区間 $[\tau_{k},\tau_{k+1}]$ で 1 次式で補間したものを**補間過程**という。
+:::
+
+::: intuition
+長い時間がたった後では、軌道のどの区間を切り出しても、その始点から出発した本当の流れの解と区別がつかなくなる。確率近似の反復を仮想的な時刻で折れ線につないだものが、この性質をもつ。
+:::
+
+::: fact 確率近似の ODE 法の基本定理 {#opt:benaim-borkar-ode-method keywords="ODE method: if h is Lipschitz, t_k satisfy sum t_k = infinity and sum t_k^2 < infinity, M is a martingale difference with E[|M_{k+1}|^2 | F_k] <= K(1 + |x_k|^2), and sup_k |x_k| < infinity almost surely, then the interpolated process is almost surely an asymptotic pseudotrajectory of the flow of dx/dtau = h(x), and the limit set of (x_k) is a compact connected internally chain transitive invariant set; if the ODE has a globally asymptotically stable equilibrium x*, then x_k -> x* almost surely (Benaim 1999, Borkar 2008); Borkar-Meyn criterion for boundedness via the scaled ODE" index="確率近似の ODE 法|かくりつきんじのおーでぃーいーほう, 内部連鎖推移的集合|ないぶれんさすいいてきしゅうごう, ボルカー–メインの定理|ぼるかーめいんのていり"}
+$h$ をリプシッツ連続、$(t_{k})$ を歩幅の条件を満たす列、$(M_{k})$ を $E[\abs{M_{k+1}}^{2}\mid\mathcal F_{k}]\le K(1+\abs{x_{k}}^{2})$ を満たすマルチンゲール差とし、\eqref{opt:eq-sgo-sa} の反復がほとんど確実に $\sup_{k}\abs{x_{k}}<\infty$ を満たすとする。
+1. 補間過程は、ほとんど確実に \eqref{opt:eq-sgo-ode} の流れの漸近擬軌道である。
+2. ほとんど確実に、$(x_{k})$ の極限点の集合は、流れについて不変な、空でないコンパクトで連結な内部連鎖推移的集合である。
+3. とくに \eqref{opt:eq-sgo-ode} が大域的に漸近安定な平衡点 $x^{\ast}$ をもてば、ほとんど確実に $x_{k}\to x^{\ast}$ である。
+4. （ボルカー–メイン）極限 $h_{\infty}(x)\defeq\lim_{c\to\infty}h(cx)/c$ が存在し、$\dot x=h_{\infty}(x)$ の原点が大域的に漸近安定なら、有界性の仮定 $\sup_{k}\abs{x_{k}}<\infty$（a.s.）は自動的に成り立つ。
+:::
+
+ここでは証明しない。ODE 法は L. Ljung, Analysis of recursive stochastic algorithms, IEEE Trans. Automat. Control 22 (1977), no. 4, 551–575 と H. J. Kushner, D. S. Clark, *Stochastic Approximation Methods for Constrained and Unconstrained Systems*, Applied Mathematical Sciences 26, Springer, 1978 に始まるとされる（どちらも書誌を 2027-01-02 に確認した。前者の要旨によれば、再帰的な算法の収束の解析を決定的な常微分方程式の安定性の解析に帰着している）。1・2 は M. Benaïm, Dynamics of stochastic approximation algorithms, in: Séminaire de Probabilités XXXIII, Lecture Notes in Math., Springer, 1999, 1–68（書誌は Numdam の記録で確認した。叢書の巻番号は確認していない）によるとされ、V. S. Borkar, *Stochastic Approximation: A Dynamical Systems Viewpoint*, Cambridge University Press, 2008 の第 2 章でこの形に整理されている（第 2 章の定理が「有界性のもとで反復は空でないコンパクトで連結な内部連鎖推移的不変集合に近づく」という形であることは、それを引用する論文の記述で 2027-01-02 に確認した。原典の定理番号と条件の正確な形は確認していない。第 2 版は Springer の Texts and Readings in Mathematics 48 として 2023 年に出ている）。4 は V. S. Borkar, S. P. Meyn, The O.D.E. method for convergence of stochastic approximation and reinforcement learning, SIAM J. Control Optim. 38 (2000), no. 2, 447–469 による（書誌と要旨を 2027-01-02 に確認した。要旨によれば、付随する常微分方程式の原点の漸近安定性から算法の安定性と収束が従う。上の $h_{\infty}$ による定式化は原論文の条件を簡略化したもので、正確な条件は確認していない）。
+
+::: example 勾配流と確率的勾配法 {#opt:sgd-ode-gradient-flow}
+確率的勾配法では \eqref{opt:eq-sgo-ode} は勾配流 $\dot x=-\nabla f(x)$ である。$f$ が $\mu$ 強凸なら、$V(x)\defeq\abs{x-x^{\ast}}^{2}$ は $\frac d{d\tau}V(x(\tau))=-2\langle\nabla f(x),x-x^{\ast}\rangle\le-\mu\abs{x-x^{\ast}}^{2}$（\ref{opt:smooth-strongly-convex-inequalities.2} の第 1 式）を満たすので、$x^{\ast}$ は大域的に漸近安定である。\ref{opt:benaim-borkar-ode-method.3} は、この場合の概収束（\ref{opt:sgd-almost-sure.2} で直接示した）を、力学系の言葉で言い直したものである。凸でない $f$ では、流れの不変集合は停留点の集まりになるが、そのうち不安定な停留点（鞍点など）の近くに反復がとどまる確率が $0$ であることは、雑音がどの方向にも十分に広がっているという条件のもとで研究されている（ここでは扱わない）。
+:::
+
+## 数値実験 {#opt:sec-sgo-numerics}
+
+Python と NumPy で 2027-01-02 に計算した。乱数の種を固定し、期待値は独立な繰り返しの平均で近似した。
+
+**2 次関数.** $d=2$、$A=\operatorname{diag}(1,\frac1{10})$（$\mu=\frac1{10}$、$L=1$）、$x^{\ast}=0$、$x_{0}=(5,5)$、雑音 $\varepsilon\sim N(0,I)$（$\sigma^{2}=E\abs\varepsilon^{2}=2$）の模型（\ref{opt:quadratic-noise-model}）で、4000 回の繰り返しの平均をとった。一定の刻み幅 $t=\frac1{10}$ と、\ref{opt:sgd-strongly-convex-decreasing} の刻み幅 $t_{k}=\frac2{\mu(k+\gamma)}$（$\gamma=\frac{2L}\mu=20$、$\nu=\max(\frac{4\sigma^{2}}{\mu^{2}},\gamma\abs{x_{0}}^{2})=1000$）を比べた。
+
+::: table 2 次関数での二乗誤差 $E\abs{x_{k}-x^{\ast}}^{2}$ {#opt:table-sgd-quadratic}
+| $k$ | 一定 $t=0.1$ | 上界 $(1-t\mu)^{k}\abs{x_{0}}^{2}+\frac{t\sigma^{2}}\mu$ | 減少 $t_{k}$ | 上界 $\frac{\nu}{k+\gamma}$ |
+|---|---|---|---|---|
+| 10 | $23.6$ | $47.2$ | $8.63$ | $33.3$ |
+| 100 | $3.83$ | $20.3$ | $1.26$ | $8.33$ |
+| 1000 | $0.533$ | $2.00$ | $0.141$ | $0.980$ |
+| 10000 | $0.550$ | $2.00$ | $0.0150$ | $0.0998$ |
+:::
+
+一定の刻み幅では誤差は $0.55$ 付近で止まる。各座標ごとに \ref{opt:sgd-noise-floor-example} の計算をすると、床の正確な値は $\sum_{i}\frac{t}{a_{i}(2-ta_{i})}\approx0.555$（$a_{i}=1,\frac1{10}$）で、実測とよく合う。定理の床 $\frac{t\sigma^{2}}\mu=2$ は、すべての座標を最小の曲率 $\mu$ で評価しているので、この例では約 $3.6$ 倍の余裕がある。減少する刻み幅では $k$ を $10$ 倍にすると誤差はほぼ $\frac1{10}$ 倍になり、$O(1/k)$ の次数が見える。
+
+同じ模型で刻み幅 $t_{k}=0.5(k+1)^{-0.6}$ とし、平均 $\bar x_{n}$ と最後の反復 $x_{n}$ を比べた（1000 回の繰り返し、$n=10^{6}$ まで）。\ref{opt:polyak-ruppert-quadratic.2} の極限は $\operatorname{tr}(A^{-1}SA^{-1})=101$（\ref{opt:prob-pr-trace}）である。
+
+::: table 平均化の効果：$n$ 倍した二乗誤差 {#opt:table-polyak-ruppert}
+| $n$ | $nE\abs{\bar x_{n}-x^{\ast}}^{2}$ | $nE\abs{x_{n}-x^{\ast}}^{2}$ |
+|---|---|---|
+| $10^{3}$ | $2279$ | $665$ |
+| $10^{4}$ | $1065$ | $137$ |
+| $10^{5}$ | $221$ | $269$ |
+| $10^{6}$ | $114$ | $701$ |
+:::
+
+平均の $n$ 倍の二乗誤差は、初期点 $x_{0}$ の影響（とくに曲率 $\frac1{10}$ の座標での遅い減衰）が消えるにつれて極限 $101$ に近づく（$10^{6}$ で $114$。1000 回の繰り返しによる統計的な誤差は数 % 程度）。最後の反復の $n$ 倍の二乗誤差は、\ref{opt:pr-mse} のとおり $nt_{n}\propto n^{0.4}$ の程度で増え続ける（小さい $n$ での大きな値は初期点の影響である）。
+
+**ロジスティック回帰.** $n=1000$ 個の標本 $a_{i}\sim N(0,I_{20})$ と、ロジスティック模型から生成したラベル $y_{i}\in\{\pm1\}$ で、$f_{i}(w)\defeq\log(1+e^{-y_{i}\langle a_{i},w\rangle})+\frac\lambda2\abs w^{2}$（$\lambda=0.1$）とした。$f_{i}$ は凸で $L_{i}=\frac{\abs{a_{i}}^{2}}4+\lambda$ 平滑で、$L\defeq\max_{i}L_{i}\approx11.4$、$f$ は $\lambda$ 強凸（条件数の上界 $L/\lambda\approx114$）である。$f^{\ast}$ はニュートン法で求めた。確率的勾配法（$t_{k}=\frac{2}{\lambda(k+\gamma)}$、$\gamma=\frac{2L}\lambda$）、平均化（$t_{k}=\frac4L(k+1)^{-0.6}$）、SVRG（$\eta=\frac1{10L}$、$m=\lceil\frac{50L}\lambda\rceil=5709$）を、計算した $\nabla f_{i}$ の個数で比べた。
+
+::: table ロジスティック回帰での誤差 $E[f]-f^{\ast}$（$\nabla f_{i}$ の計算回数ごと） {#opt:table-logistic}
+| $\nabla f_{i}$ の回数 | 確率的勾配法 | 平均化 | SVRG（段の終わり） |
+|---|---|---|---|
+| $10^{3}$ | $1.04\times10^{-2}$ | $1.04\times10^{-2}$ | — |
+| $10^{4}$ | $9.94\times10^{-4}$ | $4.63\times10^{-4}$ | — |
+| $1.24\times10^{4}$ | — | — | $1.67\times10^{-2}$ |
+| $2.48\times10^{4}$ | — | — | $3.26\times10^{-4}$ |
+| $4.97\times10^{4}$ | — | — | $9.98\times10^{-8}$ |
+| $10^{5}$ | $1.34\times10^{-4}$ | $3.63\times10^{-5}$ | — |
+| $9.93\times10^{4}$ | — | — | $7.9\times10^{-15}$ |
+:::
+
+確率的勾配法と平均化は 3 回、SVRG は 5 回の繰り返しの平均である。確率的勾配法の誤差は計算量を $10$ 倍にするとおよそ $\frac1{10}$ から $\frac17$ 倍で、$O(1/k)$ に近い。平均化の刻み幅 $\frac4L$ は \ref{opt:quadratic-noise-model} の条件 $t_{0}\le\frac1L$ を満たさないが（実測の曲率は $L$ よりずっと小さい）、この例では平均化の方が速かった。SVRG は最初の段では全体の勾配の計算の分だけ遅いが、その後は段ごとに誤差が大きく減り、理論の保証 $\alpha=\frac12$（\ref{opt:svrg-linear}）よりずっと速く、計算量 $10^{5}$ で確率的勾配法より $10$ 桁小さい誤差に達した。
+
+## 最近の進展 {#opt:sec-sgo-recent}
+
+以下の情報は 2027-01-02 に検索で確認した（論文の要旨と書誌による。本文は読んでいない）。
+
+**Adam の収束の問題.** 深層学習で標準的に使われる Adam（D. P. Kingma, J. Ba, Adam: A method for stochastic optimization, ICLR 2015、arXiv:1412.6980）は、勾配とその成分の二乗の指数移動平均で座標ごとに刻み幅を調整する方法で、原論文は後悔の上界による収束の解析を含んでいた。S. J. Reddi, S. Kale, S. Kumar, On the convergence of Adam and beyond, ICLR 2018（arXiv:1904.09237）は、単純な凸のオンライン最適化の問題で Adam の平均の後悔が $0$ に近づかない（最適点に収束しない）例を構成し、原因を二乗の指数移動平均が過去の大きな勾配を早く忘れることに求めた。対策として、二乗の平均の過去の最大値を使って実効的な刻み幅を増えないようにした AMSGrad を提案した。その後、Y. Zhang, C. Chen, N. Shi, R. Sun, Z.-Q. Luo, Adam can converge without any modification on update rules, NeurIPS 2022（arXiv:2208.09632）は、反例は超パラメータ $(\beta_{1},\beta_{2})$ を先に固定してから問題を選んでいるのに対し、実際には問題を固定してから超パラメータを調整することを指摘し、$\beta_{2}$ が $1$ に近く $\beta_{1}<\sqrt{\beta_{2}}$ のとき、有界な勾配を仮定せずに Adam が停留点の近くに収束することを示した。同じ論文は、$\beta_{2}$ が小さいと発散しうる領域があることも示している。
+
+**安定性の縁.** \ref{opt:descent-lemma} と \ref{opt:prob-gd-step-too-large} によれば、勾配法が単調に減るのは刻み幅 $\eta$ が $\frac2L$ 未満のときで、2 次関数では $\eta>\frac2L$ なら発散する。J. M. Cohen, S. Kaur, Y. Li, J. Z. Kolter, A. Talwalkar, Gradient descent on neural networks typically occurs at the edge of stability, ICLR 2021（arXiv:2103.00065）は、ニューラルネットワークの訓練で全データの勾配法を行うと、損失のヘッセ行列の最大固有値（鋭さ）が訓練中に増えて $\frac2\eta$ に達し、その後はその値の付近にとどまり、その間も損失は短期的には振動しながら長期的には減り続けることを実験で示した。A. Damian, E. Nichani, J. D. Lee, Self-stabilization: The implicit bias of gradient descent at the edge of stability, ICLR 2023（arXiv:2209.15594）は、損失のテイラー展開の 3 次の項が不安定になった方向の鋭さを押し戻す「自己安定化」の仕組みを示し、この状況の勾配法が鋭さ $\le\frac2\eta$ の制約のもとでの射影勾配法に暗に従うという解析を与えた。これらは、このサイトの定理が仮定する「$L$ が既知で刻み幅が $\frac1L$ 以下」という状況の外側で起きる現象であり、大域的な $L$ による解析では説明できない。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{opt:sa-noise-convergence} は $h$ についての仮定を何も使わず、$\sum t_{k}=\infty$ も使わない。$\sum t_{k}=\infty$ は、仮想的な時刻が無限大まで進み、流れの長時間の振る舞いが反復に現れるために必要になる。
+
+**変形と一般化.** 刻み幅が一定の確率近似は、ODE 法の代わりに確率微分方程式 $dX=h(X)\,d\tau+\sqrt{t}\,\Sigma^{1/2}dB$ で近似される（拡散近似）。一定の刻み幅の確率的勾配法の定常分布の広がり（雑音の床）は、この近似では刻み幅に比例する分散として現れ、\ref{opt:sgd-strongly-convex-constant} の床 $t\sigma^{2}/\mu$ と同じ次数である。2 つの時間尺度をもつ確率近似（速い変数と遅い変数で刻み幅の減り方を変える）も ODE 法で扱われ、強化学習の俳優–批評家法の解析に使われる（\see{opt:page-policy-gradient}）。
+
+**高い視点から.** ODE 法は、確率的な問題を「決定的な力学系 $+$ 消えていく摂動」に分解する。雑音の情報は \ref{opt:sa-noise-convergence} に閉じ込められ、残りは力学系の位相的な性質（不変集合・連鎖推移性・リャプノフ関数）の問題になる。比喩で言えば、風に揺られる舟も、風が次第に弱まるなら、最後は川の流れ（ベクトル場 $h$）が運ぶ先に着く。どこに着きうるかは川の地図だけで決まり、風の細かな吹き方にはよらない。
+:::
+
+## 問題 {#opt:sec-sgo-problems}
+
+::: problem {#opt:prob-sgo-divergent-noise}
+$M_{1},M_{2},\dots$ を独立で $P(M_{k}=1)=P(M_{k}=-1)=\frac12$ の確率変数、$\mathcal F_{k}\defeq\sigma(M_{1},\dots,M_{k})$、$t_{k}=\frac1{\sqrt{k+1}}$ とする。$(M_{k})$ はマルチンゲール差であり、$S_{n}=\sum_{k<n}t_{k}M_{k+1}$ について $E[S_{n}^{2}]\to\infty$ となることを示せ。
+:::
+
+::: solution
+$M_{k+1}$ は $\mathcal F_{k}$ と独立で平均 $0$ なので、\ref{prb:conditional-properties.6} から $E[M_{k+1}\mid\mathcal F_{k}]=0$ で、マルチンゲール差である。$j<k$ なら $M_{j+1}$ と $M_{k+1}$ は独立なので $E[M_{j+1}M_{k+1}]=0$（\ref{prb:independence-criteria.3}）で、$E[S_{n}^{2}]=\sum_{k<n}t_{k}^{2}=\sum_{k<n}\frac1{k+1}\to\infty$ である。したがって $S_{n}$ は $L^{2}$ で有界でなく、\ref{opt:sa-noise-convergence} の $\sum t_{k}^{2}<\infty$ は $L^{2}$ の収束に欠かせない。
+:::
+
+::: problem {#opt:prob-sgo-sgd-as-sa}
+確率的勾配法（オラクルは不偏で分散が $\sigma^{2}$ 以下、$f$ は $L$ 平滑）が、$h=-\nabla f$、$M_{k+1}\defeq\nabla f(x_{k})-G_{k}$ として \eqref{opt:eq-sgo-sa} の形に書けること、$(M_{k})$ がマルチンゲール差で $E[\abs{M_{k+1}}^{2}\mid\mathcal F_{k}]\le\sigma^{2}$ を満たすことを確かめよ。
+:::
+
+::: solution
+$x_{k+1}=x_{k}-t_{k}G_{k}=x_{k}+t_{k}\bigl(-\nabla f(x_{k})+(\nabla f(x_{k})-G_{k})\bigr)$ である。$M_{k+1}$ は $\mathcal F_{k+1}$ 可測な $L^{2}$ の元（\ref{opt:sgd-conditional-moments.2}）で、\ref{opt:sgd-conditional-moments.3} から $E[M_{k+1}\mid\mathcal F_{k}]=\nabla f(x_{k})-\nabla f(x_{k})=0$、$E[\abs{M_{k+1}}^{2}\mid\mathcal F_{k}]=v(x_{k})\le\sigma^{2}$ である。$h=-\nabla f$ は $L$-リプシッツである。
+:::
+
+::: problem {#opt:prob-sgo-localization}
+\ref{opt:sa-noise-convergence} で、条件付き分散の上界を $E[\abs{M_{k+1}}^{2}\mid\mathcal F_{k}]\le K(1+\abs{x_{k}}^{2})$（$x_{k}$ は $\mathcal F_{k}$ 可測）に弱め、ほとんど確実に $\sup_{k}\abs{x_{k}}<\infty$ であるとする。このときも $S_{n}$ はほとんど確実に収束することを示せ。
+:::
+
+::: solution
+$c>0$ について $M_{k+1}^{(c)}\defeq1_{\{\abs{x_{k}}\le c\}}M_{k+1}$ とおく。$1_{\{\abs{x_{k}}\le c\}}$ は有界で $\mathcal F_{k}$ 可測なので、\ref{prb:conditional-properties.4} から $E[M_{k+1}^{(c)}\mid\mathcal F_{k}]=0$、$E[\abs{M_{k+1}^{(c)}}^{2}\mid\mathcal F_{k}]=1_{\{\abs{x_{k}}\le c\}}E[\abs{M_{k+1}}^{2}\mid\mathcal F_{k}]\le K(1+c^{2})$ である。よって補題から $\sum_{k<n}t_{k}M_{k+1}^{(c)}$ は $n\to\infty$ でほとんど確実に収束する。$c=1,2,\dots$ についての例外集合の和と、$\sup_{k}\abs{x_{k}}=\infty$ となる事象を合わせた零集合の外の $\omega$ では、$c>\sup_{k}\abs{x_{k}(\omega)}$ となる整数 $c$ をとるとすべての $k$ で $M_{k+1}^{(c)}(\omega)=M_{k+1}(\omega)$ なので、$S_{n}(\omega)$ は収束する。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

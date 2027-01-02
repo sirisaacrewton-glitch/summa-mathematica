@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>確率的オラクルの下界 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/10-stochastic-gradient/06-lower-bounds.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 確率的オラクルの下界 {#opt:page-stochastic-lower-bounds keywords="lower bounds for stochastic first-order methods, information-based complexity (Nemirovski-Yudin), randomized methods with k oracle calls, reduction to two-point hypothesis testing (Le Cam), total variation bounded by the chi-square divergence, tensorization of chi-square, biased coin with bias eta ~ 1/sqrt(k) cannot be detected, Omega(G R / sqrt(k)) for convex Lipschitz functions, Omega(sigma^2 / (mu k)) for strongly convex functions, optimality of SGD up to constants, Agarwal-Bartlett-Ravikumar-Wainwright 2012"}
+
+前のページまでで、確率的勾配法は凸でリプシッツな場合に $O(GR/\sqrt k)$、強凸な場合に $O(\sigma^{2}/(\mu k))$ の精度を達成した（\ref{opt:sgd-convex-averaged}、\ref{opt:sgd-strongly-convex-decreasing}）。これより速い方法はあるだろうか。決定的な勾配の場合は、加速法によって次数が改善できた（\see{opt:first-order-lower-bound}）。確率的な場合には、**どんな方法でも**この次数は改善できない。理由は統計的である：$k$ 回の雑音つきの答えからは、偏りが $1/\sqrt k$ 程度の硬貨と公平な硬貨を見分けられない。このページでは、この考えを「2 点の仮説検定」として定式化し、1 次元の例で二つの下界を完全に証明する。一般の次元での下界（ネミロフスキーとユーディン、アガルワルほか）は主張と出典で述べる。
+
+## 記法と定義の確認 {#opt:sec-slb-notation}
+
+::: notation
+- \ref{opt:stochastic-oracle} の記号を使う。有限集合 $\Omega_{0}$ 上の確率分布 $P$ を確率関数 $p(\omega)\defeq P(\{\omega\})$ と同一視し、$P^{\otimes k}$ で $\Omega_{0}^{k}$ 上の積分布（確率関数 $p(\omega_{1})\cdots p(\omega_{k})$）を表す。
+- 二つの分布の**全変動距離**は $\norm{P-Q}_{\mathrm{TV}}\defeq\max_{A\subseteq\Omega_{0}}\abs{P(A)-Q(A)}$（\ref{prb:total-variation}）である。
+- 実数値確率変数の組の同時分布が、独立なら周辺分布の積になること（\ref{prb:independence-criteria.1}）と、\ref{meas:fubini} を使う。
+- **選択公理**：使わない（$\ZF$）。
+:::
+
+## 方法の模型 {#opt:sec-slb-model}
+
+::: definition 確率的オラクルを $k$ 回呼ぶ方法 {#opt:stochastic-oracle-method keywords="a randomized method with k calls to a stochastic oracle: internal randomness U (real-valued, independent of the oracle noise), query points x_0 = phi_0(U), x_{j+1} = phi_{j+1}(U, y_0, ..., y_j) with answers y_j = G(x_j, xi_j), output x_hat = psi(U, y_0, ..., y_{k-1}); includes SGD, averaging, mini-batching" index="確率的オラクルを呼ぶ方法|かくりつてきおらくるをよぶほうほう, 情報論的計算量|じょうほうろんてきけいさんりょう" refname="確率的オラクルを k 回呼ぶ方法"}
+$k\ge1$ とする。確率的オラクル $(\xi,G)$ を **$k$ 回呼ぶ方法**とは、ボレル可測な写像 $\varphi_{0}\colon\R\to\R^{d}$、$\varphi_{j}\colon\R\times(\R^{d})^{j}\to\R^{d}$（$1\le j<k$）、$\psi\colon\R\times(\R^{d})^{k}\to\R^{d}$ の組のことである。実数値の確率変数 $U$（内部の乱数）と、$\xi$ と同じ法則に従う $\xi_{0},\dots,\xi_{k-1}$ を、$U,\xi_{0},\dots,\xi_{k-1}$ が独立であるようにとり、
+$$
+x_{0}\defeq\varphi_{0}(U),\qquad y_{j}\defeq G(x_{j},\xi_{j}),\qquad x_{j+1}\defeq\varphi_{j+1}(U,y_{0},\dots,y_{j})
+$$
+と問い合わせ、$\hat x\defeq\psi(U,y_{0},\dots,y_{k-1})$ を方法の出力とする。
+:::
+
+::: intuition
+方法は、自分の乱数とそれまでのオラクルの答えだけを見て次に問い合わせる点を決め、$k$ 回の問い合わせの後に答えを一つ出す。問い合わせる点の選び方にも出力の作り方にも制限はない。
+:::
+
+確率的勾配法・平均化・ミニバッチ（大きさ $b$ なら $k$ 回の呼び出しで $k/b$ 段）はどれもこの形である。内部の乱数を実数値一つにしたのは制限にならない：$[0,1)$ 上の一様乱数一つから独立な乱数の列を作れる（\ref{prb:independent-sequence-existence}）。
+
+## 2 点の仮説検定 {#opt:sec-slb-testing}
+
+::: lemma カイ二乗による全変動距離の評価 {#opt:chi-square-tv keywords="for distributions P, Q on a finite set with q > 0: ||P - Q||_TV = (1/2) sum |p - q| <= (1/2) sqrt(chi^2(P||Q)), chi^2 = sum (p - q)^2 / q; tensorization 1 + chi^2(P^k || Q^k) = (1 + chi^2(P||Q))^k; for the biased coins P_{+-}(1) = (1 +- eta)/2 on {-1, 1}, chi^2 = 4 eta^2/(1 - eta^2) and eta^2 <= 1/(8k) gives ||P_+^k - P_-^k||_TV <= 1/2" index="カイ二乗ダイバージェンス|かいにじょうだいばーじぇんす, 全変動距離のカイ二乗による評価|ぜんへんどうきょりのかいにじょうによるひょうか" refname="カイ二乗による全変動距離の評価"}
+$P$, $Q$ を有限集合 $\Omega_{0}$ 上の確率分布とし、すべての $\omega$ で $q(\omega)>0$ とする。$\chi^{2}(P\Vert Q)\defeq\sum_{\omega}\frac{(p(\omega)-q(\omega))^{2}}{q(\omega)}$ とおく。
+1. $\norm{P-Q}_{\mathrm{TV}}=\frac12\sum_{\omega}\abs{p(\omega)-q(\omega)}\le\frac12\sqrt{\chi^{2}(P\Vert Q)}$ である。
+2. $1+\chi^{2}(P^{\otimes k}\Vert Q^{\otimes k})=\bigl(1+\chi^{2}(P\Vert Q)\bigr)^{k}$ である。
+3. $0\le\eta<1$ とし、$\{-1,1\}$ 上の分布 $B_{\pm}$ を $B_{\pm}(\{1\})\defeq\frac{1\pm\eta}2$ で定める。$\eta^{2}\le\frac1{8k}$ なら $\norm{B_{+}^{\otimes k}-B_{-}^{\otimes k}}_{\mathrm{TV}}\le\frac12$ である。
+:::
+
+::: intuition
+二つの分布の「見分けやすさ」（全変動距離）は、カイ二乗という量の平方根でおさえられ、カイ二乗は独立な観測を重ねると掛け算で増える。表の出る確率が $\frac12$ から $\eta$ だけずれた硬貨を $k$ 回投げても、$\eta$ が $1/\sqrt{8k}$ 以下なら、どちらにずれているかを確率 $\frac34$ を超えて当てることはできない。
+:::
+
+::: proof
+**Step 1（全変動距離の表示）.** 【主張：1 の等式が成り立つ。】 $A^{+}\defeq\{\omega:p(\omega)>q(\omega)\}$ とおく。任意の $A$ について $P(A)-Q(A)=\sum_{A}(p-q)\le\sum_{A^{+}}(p-q)$ で、$\sum_{\Omega_{0}}(p-q)=0$ から $\sum_{A^{+}}(p-q)=\sum_{(A^{+})^{c}}(q-p)=\frac12\sum\abs{p-q}$ である。$Q(A)-P(A)$ についても同様で、$A=A^{+}$ で等号が成り立つ。
+
+**Step 2（カイ二乗による評価）.** 【主張：1 の不等式が成り立つ。】 \ref{lin:cauchy-schwarz} から
+$$
+\sum_{\omega}\abs{p-q}=\sum_{\omega}\frac{\abs{p-q}}{\sqrt q}\sqrt q\le\Bigl(\sum_{\omega}\frac{(p-q)^{2}}q\Bigr)^{1/2}\Bigl(\sum_{\omega}q\Bigr)^{1/2}=\sqrt{\chi^{2}(P\Vert Q)}
+$$
+である。
+
+**Step 3（積への分解）.** 【主張：2 が成り立つ。】 $\sum q=\sum p=1$ から $\chi^{2}(P\Vert Q)=\sum\frac{p^{2}}q-2\sum p+\sum q=\sum\frac{p^{2}}q-1$ である。$\Omega_{0}^{k}$ 上では確率関数が積なので
+$$
+\sum_{(\omega_{1},\dots,\omega_{k})}\prod_{i=1}^{k}\frac{p(\omega_{i})^{2}}{q(\omega_{i})}=\Bigl(\sum_{\omega}\frac{p(\omega)^{2}}{q(\omega)}\Bigr)^{k}
+$$
+であり、これが主張である。
+
+**Step 4（偏った硬貨）.** 【主張：3 が成り立つ。】 $p_{\pm}\defeq\frac{1\pm\eta}2$ とおくと、$\chi^{2}(B_{+}\Vert B_{-})=\frac{(p_{+}-p_{-})^{2}}{p_{-}}+\frac{(p_{+}-p_{-})^{2}}{1-p_{-}}=\frac{\eta^{2}}{p_{-}(1-p_{-})}=\frac{4\eta^{2}}{1-\eta^{2}}$ である。$k\ge1$ から $\eta^{2}\le\frac18$、すなわち $1-\eta^{2}\ge\frac78$ で、$1+u\le e^{u}$ と 2 から
+$$
+1+\chi^{2}(B_{+}^{\otimes k}\Vert B_{-}^{\otimes k})\le\exp\Bigl(\frac{4k\eta^{2}}{1-\eta^{2}}\Bigr)\le\exp\Bigl(\frac{1/2}{7/8}\Bigr)=e^{4/7}<2
+$$
+である（$\frac47<0.6<\log2$）。したがって $\chi^{2}(B_{+}^{\otimes k}\Vert B_{-}^{\otimes k})<1$ で、1 から全変動距離は $\frac12$ 以下である。
+:::
+
+::: lemma 2 点への帰着 {#opt:two-point-reduction keywords="Le Cam two-point method for stochastic oracles: if two oracles G(x, e) share the same map and differ only in the law B_+ or B_- of a coin e in {-1, 1} with bias eta, eta^2 <= 1/(8k), then every method with k calls satisfies P_+(x_hat in A) + P_-(x_hat not in A) >= 1/2 for every Borel set A" index="ル・カムの 2 点法|るかむのにてんほう, 2 点の仮説検定|にてんのかせつけんてい" refname="2 点への帰着"}
+$h\colon\R^{d}\times\{-1,1\}\to\R^{d}$ を可測とし、$\upsilon\in\{+1,-1\}$ について、オラクル $(\epsilon^{(\upsilon)},h)$ を $\epsilon^{(\upsilon)}$ の法則が $B_{\upsilon}$（\ref{opt:chi-square-tv.3}、$\eta^{2}\le\frac1{8k}$）であるものとする。$k$ 回呼ぶ方法を一つ固定し、オラクル $\upsilon$ に対して方法を行ったときの出力の法則を $P_{\upsilon}$ と書く（内部の乱数 $U$ の法則は $\upsilon$ によらない）。このとき、すべてのボレル集合 $A\subseteq\R^{d}$ で
+$$
+P_{+}(\hat x\in A)+P_{-}(\hat x\notin A)\ge\frac12
+$$
+である。
+:::
+
+::: intuition
+二つのオラクルの違いが硬貨の偏りだけなら、どんな方法の出力も、どちらのオラクルに対しても同じ仕方で硬貨の列から作られる。硬貨の列が見分けにくい以上、出力がある集合に入るかどうかで二つを見分けることもできず、少なくとも一方では「誤った側」に出る確率が大きい。
+:::
+
+::: proof
+**Step 1（出力は硬貨の列の関数）.** 【主張：ボレル可測な $\Psi\colon\R\times\{-1,1\}^{k}\to\R^{d}$ があって、どちらのオラクルでも $\hat x=\Psi(U,\epsilon_{0},\dots,\epsilon_{k-1})$ である（$\epsilon_{j}$ は $j$ 回目の硬貨）。】 $y_{j}=h(x_{j},\epsilon_{j})$ で、$x_{0}=\varphi_{0}(U)$、$x_{j+1}=\varphi_{j+1}(U,y_{0},\dots,y_{j})$ なので、帰納法で $x_{j}$ と $y_{j}$ は $(U,\epsilon_{0},\dots,\epsilon_{j})$ の可測関数で、その関数の形は $\upsilon$ によらない（$h$ と $\varphi_{j}$ が共通なので）。$\psi$ を合成すればよい。
+
+**Step 2（硬貨の列の法則で書く）.** 【主張：$A_{u}\defeq\{e\in\{-1,1\}^{k}:\Psi(u,e)\in A\}$ とおくと、$P_{\upsilon}(\hat x\in A)=\int B_{\upsilon}^{\otimes k}(A_{u})\,\mu_{U}(du)$ である（$\mu_{U}$ は $U$ の法則）。】 $U,\epsilon_{0},\dots,\epsilon_{k-1}$ は独立な実数値確率変数なので、同時分布は $\mu_{U}\otimes B_{\upsilon}^{\otimes k}$ である（\ref{prb:independence-criteria.1}）。\ref{meas:fubini} で $e$ についての和を先に行えば主張を得る。$u\mapsto B_{\upsilon}^{\otimes k}(A_{u})=\sum_{e}B_{\upsilon}^{\otimes k}(\{e\})1_{A}(\Psi(u,e))$ は可測関数の有限和なので可測である。
+
+**Step 3（各 $u$ での評価）.** 【主張：主張の不等式が成り立つ。】 各 $u$ で、\ref{opt:chi-square-tv.3} から $B_{+}^{\otimes k}(A_{u})+B_{-}^{\otimes k}(A_{u}^{c})=1-\bigl(B_{-}^{\otimes k}(A_{u})-B_{+}^{\otimes k}(A_{u})\bigr)\ge1-\frac12$ である。Step 2 の表示で $u$ について積分すれば（$\mu_{U}$ は確率測度）、主張を得る。
+:::
+
+## 二つの下界 {#opt:sec-slb-bounds}
+
+::: theorem 確率的オラクルの下界（凸でリプシッツな場合） {#opt:stochastic-lower-bound-convex keywords="for every k >= 1, G, R > 0 there are two linear functions f_{+-}(x) = +- delta x on C = [-R, R], delta = G/(2 sqrt(2k)), with unbiased stochastic subgradient oracles bounded by G, such that every method with k calls and output in C has max E[f(x_hat) - min_C f] >= G R/(8 sqrt(2k)); the O(GR/sqrt(k)) rate of averaged SGD is optimal up to a constant" index="確率的オラクルの下界（凸）|かくりつてきおらくるのかかいとつ, ネミロフスキー–ユーディンの下界|ねみろふすきーゆーでぃんのかかい" refname="確率的オラクルの下界（凸でリプシッツな場合）"}
+$k\ge1$、$G>0$、$R>0$、$C\defeq[-R,R]\subseteq\R$ とし、$\eta\defeq\frac1{2\sqrt{2k}}$、$\delta\defeq G\eta$ とおく。$\upsilon\in\{+1,-1\}$ について $f_{\upsilon}(x)\defeq\upsilon\delta x$、オラクルを $(\epsilon^{(\upsilon)},h)$、$h(x,e)\defeq Ge$（$\epsilon^{(\upsilon)}$ の法則は $B_{\upsilon}$）とする。このとき
+1. 各 $f_{\upsilon}$ は凸で $G$-リプシッツであり、オラクルは $E[h(x,\epsilon^{(\upsilon)})]=f_{\upsilon}'(x)$、$\abs{h(x,e)}=G$ を満たす（$C$ 上の確率的劣勾配オラクルで $M=G$）。
+2. $C$ に値をとる出力をもつ、$k$ 回呼ぶ任意の方法について
+$$
+\max_{\upsilon=\pm1}E_{\upsilon}\Bigl[f_{\upsilon}(\hat x)-\min_{C}f_{\upsilon}\Bigr]\ge\frac{GR}{8\sqrt{2k}}
+$$
+である。
+:::
+
+::: intuition
+定義域の両端のどちらが最小点かを決めるのは、傾きの符号だけである。オラクルは傾きの大きさを、表と裏がわずかに偏った硬貨の形でしか教えない。$k$ 回では偏りの向きを確実には当てられないので、どんな方法でも、誤差が $GR/\sqrt k$ 程度残る二つの関数のどちらかがある。
+:::
+
+::: proof
+**Step 1（1 の確認）.** 【主張：1 が成り立つ。】 $f_{\upsilon}$ は 1 次関数なので凸で、傾き $\delta\le G$ のリプシッツ関数である。$E[h(x,\epsilon^{(\upsilon)})]=G\bigl(\frac{1+\upsilon\eta}2-\frac{1-\upsilon\eta}2\bigr)=G\upsilon\eta=\upsilon\delta=f_{\upsilon}'(x)$ で、$\abs{h}=G$ である。
+
+**Step 2（誤差と誤った側）.** 【主張：$\min_{C}f_{\upsilon}=-\delta R$ で、$x\in C$ が $\upsilon x\ge0$ を満たせば $f_{\upsilon}(x)-\min_{C}f_{\upsilon}\ge\delta R$ である。】 $f_{\upsilon}(x)+\delta R=\delta(R+\upsilon x)$ は $C$ 上で非負で、$x=-\upsilon R$ で $0$ になる。$\upsilon x\ge0$ なら $\delta(R+\upsilon x)\ge\delta R$ である。
+
+**Step 3（2 点への帰着）.** 【主張：2 が成り立つ。】 $A\defeq[0,\infty)$ とおく。Step 2 から $E_{+}[f_{+}(\hat x)+\delta R]\ge\delta R\,P_{+}(\hat x\in A)$、$E_{-}[f_{-}(\hat x)+\delta R]\ge\delta R\,P_{-}(\hat x\le0)\ge\delta R\,P_{-}(\hat x\notin A)$ である。\ref{opt:two-point-reduction} から二つの和は $\frac{\delta R}2$ 以上なので、大きい方は $\frac{\delta R}4=\frac{GR}{8\sqrt{2k}}$ 以上である。
+
+::: hypcheck
+- **$\eta^{2}\le\frac1{8k}$**：Step 3 で \ref{opt:two-point-reduction} を使うのに必要だった。偏りを大きくとると硬貨の向きは見分けられるが、その分だけ $\delta=G\eta$ が大きくなり、両者の釣り合いが $\eta\asymp1/\sqrt k$ を決める。
+- **オラクルの答えが点によらない**：\ref{opt:two-point-reduction} の Step 1 で、二つのオラクルの写像 $h$ を共通にするのに使った。一般の下界の証明では、答えが点に依存してもよいように情報量の連鎖律を使う。
+- **出力が $C$ に入ること**：Step 2 で誤差を非負にするのに使った。
+- **次元 $1$**：使ったのは 1 次元の例だけである。次元が高くても、この例を 1 つの座標に埋め込めば同じ下界が成り立つ。
+:::
+:::
+
+::: theorem 確率的オラクルの下界（強凸な場合） {#opt:stochastic-lower-bound-strongly-convex keywords="for every k >= 1, mu, sigma > 0 there are two quadratics f_{+-}(x) = (mu/2)(x -+ Delta)^2 on R, Delta = sigma/(2 mu sqrt(2k)), with unbiased oracles of variance at most sigma^2, such that every method with k calls has max E[f(x_hat) - f*] >= sigma^2/(64 mu k) and max E|x_hat - x*|^2 >= sigma^2/(32 mu^2 k); the O(sigma^2/(mu k)) rate of SGD is optimal up to a constant" index="確率的オラクルの下界（強凸）|かくりつてきおらくるのかかいきょうとつ" refname="確率的オラクルの下界（強凸な場合）"}
+$k\ge1$、$\mu>0$、$\sigma>0$ とし、$\eta\defeq\frac1{2\sqrt{2k}}$、$\Delta\defeq\frac{\sigma\eta}\mu$ とおく。$\upsilon\in\{+1,-1\}$ について $f_{\upsilon}(x)\defeq\frac\mu2(x-\upsilon\Delta)^{2}$（$x\in\R$）、オラクルを $(\epsilon^{(\upsilon)},h)$、$h(x,e)\defeq\mu x-\sigma e$ とする。このとき
+1. 各 $f_{\upsilon}$ は $\mu$ 強凸で $\mu$ 平滑で、オラクルは不偏で分散は $\sigma^{2}(1-\eta^{2})\le\sigma^{2}$ である。
+2. $k$ 回呼ぶ任意の方法について
+$$
+\max_{\upsilon=\pm1}E_{\upsilon}\bigl[f_{\upsilon}(\hat x)-f_{\upsilon}^{\ast}\bigr]\ge\frac{\sigma^{2}}{64\mu k},\qquad\max_{\upsilon=\pm1}E_{\upsilon}\abs{\hat x-\upsilon\Delta}^{2}\ge\frac{\sigma^{2}}{32\mu^{2}k}
+$$
+である。
+:::
+
+::: intuition
+最小点が $+\Delta$ か $-\Delta$ かは、雑音の平均のわずかな偏りでしか分からない。$k$ 回の観測で偏りの向きを当てられない幅は $\Delta\asymp\sigma/(\mu\sqrt k)$ で、どんな方法でもその程度の位置の誤差、すなわち $\sigma^{2}/(\mu k)$ 程度の関数値の誤差が残る。
+:::
+
+::: proof
+**Step 1（1 の確認）.** 【主張：1 が成り立つ。】 $f_{\upsilon}''=\mu$ なので $\mu$ 強凸かつ $\mu$ 平滑である。$E[\epsilon^{(\upsilon)}]=\upsilon\eta$ から $E[h(x,\epsilon^{(\upsilon)})]=\mu x-\sigma\upsilon\eta=\mu(x-\upsilon\Delta)=f_{\upsilon}'(x)$ で、分散は $\sigma^{2}\operatorname{Var}(\epsilon^{(\upsilon)})=\sigma^{2}(1-\eta^{2})$ である。
+
+**Step 2（誤った側での誤差）.** 【主張：$\upsilon x\le0$ なら $\abs{x-\upsilon\Delta}\ge\Delta$、したがって $f_{\upsilon}(x)-f_{\upsilon}^{\ast}\ge\frac{\mu\Delta^{2}}2$ である。】 $\upsilon x\le0$ なら $x$ と $\upsilon\Delta$ は $0$ をはさんで反対側（または $x=0$）にあるので $\abs{x-\upsilon\Delta}=\abs x+\Delta\ge\Delta$ である。$f_{\upsilon}^{\ast}=0$ である。
+
+**Step 3（2 点への帰着）.** 【主張：2 が成り立つ。】 $A\defeq(-\infty,0]$ とおく。Step 2 から $E_{+}[f_{+}(\hat x)]\ge\frac{\mu\Delta^{2}}2P_{+}(\hat x\in A)$、$E_{-}[f_{-}(\hat x)]\ge\frac{\mu\Delta^{2}}2P_{-}(\hat x\ge0)\ge\frac{\mu\Delta^{2}}2P_{-}(\hat x\notin A)$ である。\ref{opt:two-point-reduction} から和は $\frac{\mu\Delta^{2}}4$ 以上で、大きい方は $\frac{\mu\Delta^{2}}8=\frac{\sigma^{2}\eta^{2}}{8\mu}=\frac{\sigma^{2}}{64\mu k}$ 以上である。同じ議論を $\abs{\hat x-\upsilon\Delta}^{2}\ge\Delta^{2}1_{\{\upsilon\hat x\le0\}}$ に使えば、第 2 式の $\frac{\Delta^{2}}4=\frac{\sigma^{2}}{32\mu^{2}k}$ を得る。
+
+::: hypcheck
+- **雑音 $\sigma>0$**：$\Delta$ の大きさを決めるのに使った。$\sigma=0$ なら $\Delta=0$ で下界は $0$ になり、実際に雑音がなければ勾配法は線形収束する（\ref{opt:gd-strongly-convex}）。
+- **$\eta^{2}\le\frac1{8k}$**：Step 3 で \ref{opt:two-point-reduction} を使うのに必要だった。
+- **出力の制限**：なかった。$\hat x$ は $\R$ の任意の点でよい。
+:::
+:::
+
+::: remark 上界との比較 {#opt:stochastic-lower-upper-comparison}
+\ref{opt:sgd-convex-averaged.1} は、直径 $2R$ の $C=[-R,R]$ 上で（$\abs{x_{0}-x^{\ast}}\le2R$、$M=G$）、$E[f(\bar x_{k})]-f^{\ast}\le\frac{2RG}{\sqrt k}$ を与える。下界 $\frac{GR}{8\sqrt{2k}}$ との比は $16\sqrt2<23$ で、$k$ によらない。強凸な場合、\ref{opt:sgd-strongly-convex-decreasing} は $E\abs{x_{k}-x^{\ast}}^{2}\le\frac{\nu}{k+\gamma}$、$\nu\approx\frac{4\sigma^{2}}{\mu^{2}}$（$k$ が大きく雑音が支配的なとき）を与え、下界 $\frac{\sigma^{2}}{32\mu^{2}k}$ とは定数倍 $128$ の違いである。したがって確率的勾配法は、この二つの関数のクラスでは次数の意味で最良である。
+:::
+
+::: fact 一般の次元での下界 {#opt:nemirovski-yudin-stochastic keywords="information-based lower bounds for stochastic convex optimization in dimension d: Nemirovski-Yudin (1983); Agarwal, Bartlett, Ravikumar, Wainwright, IEEE Trans. Inf. Theory 58 (2012) 3235-3249, minimax oracle complexity of convex Lipschitz and strongly convex classes via reduction to statistical estimation and Fano-type inequalities"}
+$\R^{d}$ の凸集合の上の凸でリプシッツな関数や強凸な関数のクラスについても、確率的一次オラクルを $k$ 回呼ぶ任意の方法の最悪の場合の誤差が、それぞれ $GR/\sqrt k$、$\sigma^{2}/(\mu k)$ の次数（定義域の形と次元に依存する因子を含む）を下回らないことが示されている。
+:::
+
+ここでは証明しない。この種の下界は A. S. Nemirovsky, D. B. Yudin, *Problem Complexity and Method Efficiency in Optimization*, Wiley, 1983（書誌は \see{opt:sec-flb-history} に記録がある）に遡る。A. Agarwal, P. L. Bartlett, P. Ravikumar, M. J. Wainwright, Information-theoretic lower bounds on the oracle complexity of stochastic convex optimization, IEEE Trans. Inf. Theory 58 (2012), no. 5, 3235–3249（arXiv:1009.0571）は、最適化の問題を統計的な推定の問題に帰着して情報理論の不等式で下界を示し、次元への依存をネミロフスキーとユーディンの結果より改善したとされる（書誌と要旨を 2027-01-02 に確認した。定理の正確な形と定数は確認していない）。上の主張は、その内容を次数だけに限って述べたものである。また、滑らかな凸関数では、誤差のうち初期点に由来する部分だけを加速でき、雑音の部分 $\sigma R/\sqrt k$ と決定的な部分 $LR^{2}/k^{2}$ の和を達成する方法（AC-SA）が G. Lan, An optimal method for stochastic composite optimization, Math. Program. 133 (2012), 365–397 で与えられている（書誌と要旨を 2027-01-02 に確認した。要旨によれば、この方法は確率的な合成凸最適化の下界を達成する。ここでは証明しない）。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 二つの定理の証明は、方法の計算量や問い合わせる点の選び方に何の制限も課していない。内部の乱数を使ってもよく、問い合わせの点は $C$ の外でもよい。制限したのは、オラクルの答えの情報量だけである。
+
+**変形と一般化.** 全変動距離をカイ二乗でおさえる代わりに、相対エントロピー（カルバック–ライブラー情報量）とピンスカーの不等式を使うのが標準的である。そちらは、問い合わせる点によって答えの分布が変わる場合にも、情報量の連鎖律によって $k$ 回分を足し合わせられるという利点がある。仮説を 2 つではなく多数用意してファノの不等式を使うと、次元 $d$ への依存まで含めた下界が得られる（\ref{opt:nemirovski-yudin-stochastic} の Agarwal ほかの論文の方法）。
+
+**高い視点から.** 確率的最適化の下界は、統計の推定の下界と同じものである。最小点を求めることは、雑音つきの観測から母数（ここでは硬貨の偏り）を推定することで、$1/\sqrt k$ は標本平均の標準誤差の次数そのものである。決定的な場合の下界（\see{opt:first-order-lower-bound}）が「情報が届く範囲（線形スパン）の制約」から来るのと対照的に、確率的な場合の下界は「雑音の中の情報の少なさ」から来る。比喩で言えば、決定的な場合は地図が少しずつしか見えない探検、確率的な場合は地図全体が見えているのに文字がかすれて読めない探検である。
+:::
+
+## 問題 {#opt:sec-slb-problems}
+
+::: problem {#opt:prob-slb-tv-two-coins}
+$k=1$、$\eta\in[0,1)$ のとき $\norm{B_{+}-B_{-}}_{\mathrm{TV}}=\eta$ であることを示し、\ref{opt:chi-square-tv.1} の評価 $\frac12\sqrt{\chi^{2}}$ と比べよ。
+:::
+
+::: solution
+$\frac12\sum\abs{p-q}=\frac12\bigl(\abs{\frac{1+\eta}2-\frac{1-\eta}2}+\abs{\frac{1-\eta}2-\frac{1+\eta}2}\bigr)=\eta$ である。一方 $\frac12\sqrt{\chi^{2}}=\frac12\sqrt{\frac{4\eta^{2}}{1-\eta^{2}}}=\frac{\eta}{\sqrt{1-\eta^{2}}}$ で、$\eta$ が小さければ真の値 $\eta$ とほぼ一致する。
+:::
+
+::: problem {#opt:prob-slb-batch}
+大きさ $b$ のミニバッチを使う確率的勾配法で $k/b$ 段を行う方法は、オラクルを $k$ 回呼ぶ方法であることを確かめ、\ref{opt:stochastic-lower-bound-strongly-convex} からこの方法の誤差についての下界を述べよ。
+:::
+
+::: solution
+各段で $b$ 回オラクルを呼び、問い合わせる点は同じ段の中では前の段までの答えだけで決まるので、$j$ 回目の問い合わせの点は $U$ とそれまでの答えの可測関数であり、\ref{opt:stochastic-oracle-method} の形である（同じ段の中で前の答えを使わないことは、使ってもよい情報を使わないだけである）。したがって、ミニバッチをどう組んでも、二つの 2 次関数のどちらかで $E[f(\hat x)-f^{\ast}]\ge\frac{\sigma^{2}}{64\mu k}$ となる。バッチを大きくしても、オラクルの呼び出しの総数 $k$ あたりの精度は改善できない。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

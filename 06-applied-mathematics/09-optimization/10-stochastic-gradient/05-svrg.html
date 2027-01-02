@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>分散縮小法 SVRG | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/10-stochastic-gradient/05-svrg.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 分散縮小法 SVRG {#opt:page-svrg keywords="stochastic variance reduced gradient (SVRG, Johnson-Zhang 2013), finite-sum strongly convex optimization f = (1/n) sum f_i with convex L-smooth f_i, control variate grad f_i(y) - grad f_i(x_tilde) + grad f(x_tilde), variance bound 4L(f(y) - f*) + 4L(f(x_tilde) - f*), inequality |grad phi(x) - grad phi(y)|^2 <= 2L(phi(x) - phi(y) - <grad phi(y), x - y>), linear convergence E f(x_tilde_s) - f* <= alpha^s (f(x_tilde_0) - f*), total complexity O((n + L/mu) log(1/epsilon)), SAG and SAGA"}
+
+確率的勾配法の遅さ（強凸でも $O(1/k)$）の原因は、最小点でも確率的勾配の分散が $0$ にならないことにある（\ref{opt:sgd-strongly-convex-constant} の床）。目的関数が有限和 $f=\frac1n\sum_{i}f_{i}$ のときは、ときどき全体の勾配 $\nabla f(\tilde x)$ を計算しておき、それを「制御変量」として使うと、最小点に近づくほど分散が小さくなる確率的勾配が作れる。これがジョンソンとチャンの**確率的分散縮小勾配法**（SVRG）で、一回あたりの手間は確率的勾配法とほぼ同じまま、決定的な勾配法と同じく等比数列的に収束する。このページでは、各 $f_{i}$ が凸で $L$ 平滑、$f$ が $\mu$ 強凸のとき、SVRG の線形収束を完全に証明し、全体の計算量が $O((n+L/\mu)\log(1/\varepsilon))$ になることを示す。
+
+## 記法と定義の確認 {#opt:sec-vr-notation}
+
+::: notation
+- 記号は \ref{opt:page-sgd-strongly-convex} に従う。\ref{opt:l-smooth}、\ref{opt:convex-differentiable}、\ref{opt:smooth-strongly-convex-inequalities}、\ref{prb:freezing-lemma} を使う。
+- このページでは $f\defeq\frac1n\sum_{i=1}^{n}f_{i}$ で、各 $f_{i}\colon\R^{d}\to\R$ は凸で $L$ 平滑、$f$ は $\mu$ 強凸（$\mu>0$）とし、その最小点を $x^{\ast}$、$f^{\ast}\defeq f(x^{\ast})$ とする。$f$ も $L$ 平滑である（$\abs{\nabla f(x)-\nabla f(y)}\le\frac1n\sum_{i}\abs{\nabla f_{i}(x)-\nabla f_{i}(y)}$ から）。
+- $\{1,\dots,n\}$ 上の一様分布に従う確率変数 $\iota$ についての期待値を $E_{\iota}$ と書く。
+- **選択公理**：使わない（$\ZF$）。
+:::
+
+## 算法 {#opt:sec-vr-algorithm}
+
+::: definition SVRG {#opt:svrg keywords="SVRG: outer loop s with snapshot x_tilde_s and full gradient mu_s = grad f(x_tilde_s); inner loop y_0 = x_tilde_s, y_{j+1} = y_j - eta (grad f_{i_j}(y_j) - grad f_{i_j}(x_tilde_s) + mu_s), j < m, with i_j uniform; x_tilde_{s+1} = y_J with J uniform on {0, ..., m-1} (option II)" index="SVRG|えすぶいあーるじー, 確率的分散縮小勾配法|かくりつてきぶんさんしゅくしょうこうばいほう, 分散縮小法|ぶんさんしゅくしょうほう, 制御変量|せいぎょへんりょう" refname="SVRG"}
+刻み幅 $\eta>0$、内側の反復回数 $m\ge1$、初期点 $\tilde x_{0}\in\R^{d}$（定数）を定める。$\{1,\dots,n\}$ 上の一様分布に従う $i_{s,j}$（$s\ge0$、$0\le j<m$）と、$\{0,\dots,m-1\}$ 上の一様分布に従う $J_{s}$（$s\ge0$）を、これらがすべて独立であるようにとる。$s=0,1,2,\dots$ について次を行う：
+1. 全体の勾配 $\tilde g_{s}\defeq\nabla f(\tilde x_{s})$ を計算し、$y_{s,0}\defeq\tilde x_{s}$ とおく。
+2. $j=0,\dots,m-1$ について
+$$
+y_{s,j+1}\defeq y_{s,j}-\eta v_{s,j},\qquad v_{s,j}\defeq\nabla f_{i_{s,j}}(y_{s,j})-\nabla f_{i_{s,j}}(\tilde x_{s})+\tilde g_{s}
+$$
+とする。
+3. $\tilde x_{s+1}\defeq y_{s,J_{s}}$ とする。
+
+この点列を **SVRG**（確率的分散縮小勾配法）という。
+:::
+
+::: intuition
+外側の各段で、基準点 $\tilde x$ での全体の勾配を一度だけ正確に計算しておく。内側では、ランダムに選んだ一つの $f_{i}$ について「今の点での勾配と基準点での勾配の差」を全体の勾配に足したものを、確率的勾配として使う。今の点と基準点がどちらも最小点に近いと、この差は小さいので、ゆらぎも小さい。
+:::
+
+## 分散の評価 {#opt:sec-vr-variance}
+
+::: lemma 凸で平滑な関数の勾配の差 {#opt:smooth-convex-gradient-bound keywords="for convex L-smooth phi: |grad phi(x) - grad phi(y)|^2 <= 2L (phi(x) - phi(y) - <grad phi(y), x - y>); for f = (1/n) sum f_i with convex L-smooth f_i: (1/n) sum |grad f_i(x) - grad f_i(x*)|^2 <= 2L (f(x) - f*)" index="凸で平滑な関数の勾配の差|とつでへいかつなかんすうのこうばいのさ" refname="凸で平滑な関数の勾配の差"}
+1. $\varphi\colon\R^{d}\to\R$ が凸で $L$ 平滑なら、すべての $x,y$ で $\abs{\nabla\varphi(x)-\nabla\varphi(y)}^{2}\le2L\bigl(\varphi(x)-\varphi(y)-\langle\nabla\varphi(y),x-y\rangle\bigr)$ である。
+2. このページの $f$ について、すべての $x$ で $\frac1n\sum_{i}\abs{\nabla f_{i}(x)-\nabla f_{i}(x^{\ast})}^{2}\le2L(f(x)-f^{\ast})$ である。
+:::
+
+::: intuition
+凸で滑らかな関数では、二点での勾配の差の大きさは、関数が接平面からどれだけ上に離れているかで測れる。とくに有限和の各成分の勾配が最小点でばらついていても、そのばらつきの「今の点での変化分」は関数値の誤差で抑えられる。
+:::
+
+::: proof
+1：$y$ を固定し、$g(z)\defeq\varphi(z)-\langle\nabla\varphi(y),z\rangle$ とおく。$g$ は凸で、$\nabla g(z)=\nabla\varphi(z)-\nabla\varphi(y)$ なので $L$ 平滑であり、$\nabla g(y)=0$ である。凸関数の 1 階の特徴付け（\ref{opt:convex-differentiable}）から $g(z)\ge g(y)+\langle\nabla g(y),z-y\rangle=g(y)$ なので、$\inf g=g(y)$ である。\ref{opt:smooth-strongly-convex-inequalities.1} を $g$ に使うと $\abs{\nabla g(x)}^{2}\le2L(g(x)-g(y))$ で、$g(x)-g(y)=\varphi(x)-\varphi(y)-\langle\nabla\varphi(y),x-y\rangle$ を代入すれば主張を得る。
+
+2：1 を各 $f_{i}$、$y=x^{\ast}$ に使って平均をとると、右辺は $2L\bigl(f(x)-f^{\ast}-\langle\nabla f(x^{\ast}),x-x^{\ast}\rangle\bigr)$ で、$\nabla f(x^{\ast})=0$ からこれは $2L(f(x)-f^{\ast})$ である。
+:::
+
+::: lemma SVRG の確率的勾配の分散 {#opt:svrg-variance keywords="for fixed y and x_tilde and iota uniform: v = grad f_iota(y) - grad f_iota(x_tilde) + grad f(x_tilde) satisfies E v = grad f(y) and E|v|^2 <= 4L(f(y) - f*) + 4L(f(x_tilde) - f*); the variance vanishes as y, x_tilde -> x*" index="SVRG の分散の評価|えすぶいあーるじーのぶんさんのひょうか" refname="SVRG の確率的勾配の分散"}
+$y,\tilde x\in\R^{d}$ を固定し、$v\defeq\nabla f_{\iota}(y)-\nabla f_{\iota}(\tilde x)+\nabla f(\tilde x)$ とおく。このとき $E_{\iota}v=\nabla f(y)$ で、
+$$
+E_{\iota}\abs v^{2}\le4L\bigl(f(y)-f^{\ast}\bigr)+4L\bigl(f(\tilde x)-f^{\ast}\bigr)
+$$
+である。
+:::
+
+::: intuition
+SVRG の確率的勾配は不偏で、その二乗平均は「今の点の誤差」と「基準点の誤差」の和でおさえられる。両方が最小点に近づけば、ゆらぎは $0$ に近づく。普通の確率的勾配法では、最小点でもゆらぎは残る。
+:::
+
+::: proof
+$E_{\iota}\nabla f_{\iota}(z)=\frac1n\sum_{i}\nabla f_{i}(z)=\nabla f(z)$ から平均の式を得る。$a\defeq\nabla f_{\iota}(y)-\nabla f_{\iota}(x^{\ast})$、$Z\defeq\nabla f_{\iota}(\tilde x)-\nabla f_{\iota}(x^{\ast})$ とおくと、$\nabla f(x^{\ast})=0$ から $E_{\iota}Z=\nabla f(\tilde x)$ で、$v=a-(Z-E_{\iota}Z)$ である。$\abs{p+q}^{2}\le2\abs p^{2}+2\abs q^{2}$ と、分散は二乗平均以下であること（$E_{\iota}\abs{Z-E_{\iota}Z}^{2}=E_{\iota}\abs Z^{2}-\abs{E_{\iota}Z}^{2}$）から $E_{\iota}\abs v^{2}\le2E_{\iota}\abs a^{2}+2E_{\iota}\abs Z^{2}$ である。\ref{opt:smooth-convex-gradient-bound.2} から $E_{\iota}\abs a^{2}\le2L(f(y)-f^{\ast})$、$E_{\iota}\abs Z^{2}\le2L(f(\tilde x)-f^{\ast})$ で、主張を得る。
+:::
+
+## 線形収束 {#opt:sec-vr-convergence}
+
+::: theorem SVRG の線形収束 {#opt:svrg-linear keywords="Johnson-Zhang theorem: for convex L-smooth f_i and mu-strongly convex f, with 0 < eta < 1/(4L) and m so large that alpha = 1/(mu eta (1 - 2 L eta) m) + 2 L eta/(1 - 2 L eta) < 1, SVRG satisfies E f(x_tilde_s) - f* <= alpha^s (f(x_tilde_0) - f*); eta = 1/(10L), m >= 50 L/mu gives alpha <= 1/2" index="SVRG の線形収束|えすぶいあーるじーのせんけいしゅうそく" refname="SVRG の線形収束"}
+$0<\eta<\frac1{4L}$ とし、$m$ を
+$$
+\alpha\defeq\frac1{\mu\eta(1-2L\eta)m}+\frac{2L\eta}{1-2L\eta}<1
+$$
+となるようにとる。このとき SVRG の外側の点列は、すべての $s$ で $E[f(\tilde x_{s})]-f^{\ast}\le\alpha^{s}\bigl(f(\tilde x_{0})-f^{\ast}\bigr)$ を満たす。たとえば $\eta=\frac1{10L}$、$m\ge\frac{50L}\mu$ なら $\alpha\le\frac12$ である。
+:::
+
+::: intuition
+有限和の強凸な問題では、SVRG は外側の一段ごとに関数値の誤差を一定の割合（たとえば半分）に縮める。内側の反復回数は条件数 $L/\mu$ に比例させれば十分で、データの個数 $n$ にはよらない。
+:::
+
+::: proof
+外側の段 $s$ を固定し、$\tilde x\defeq\tilde x_{s}$、$y_{j}\defeq y_{s,j}$、$v_{j}\defeq v_{s,j}$、$i_{j}\defeq i_{s,j}$ と略す。$\mathcal H_{s}\defeq\sigma(i_{r,j},J_{r}:r<s,\ j<m)$、$\mathcal G_{j}\defeq\mathcal H_{s}\vee\sigma(i_{0},\dots,i_{j-1})$ とおく。すべての確率変数は有限個の値しかとらないので、以下の期待値はすべて有限である。$\tilde x$ は $\mathcal H_{s}$ 可測、$y_{j}$ は $\mathcal G_{j}$ 可測で、独立性の仮定から $i_{j}$ は $\mathcal G_{j}$ と独立である。
+
+**Step 1（内側の一歩）.** 【主張：$E[\abs{y_{j+1}-x^{\ast}}^{2}\mid\mathcal G_{j}]\le\abs{y_{j}-x^{\ast}}^{2}-2\eta(1-2L\eta)(f(y_{j})-f^{\ast})+4L\eta^{2}(f(\tilde x)-f^{\ast})$ である。】 $\abs{y_{j+1}-x^{\ast}}^{2}=\abs{y_{j}-x^{\ast}}^{2}-2\eta\langle v_{j},y_{j}-x^{\ast}\rangle+\eta^{2}\abs{v_{j}}^{2}$ である。$v_{j}$ は $\mathcal G_{j}$ 可測な $(y_{j},\tilde x)$ と独立な $i_{j}$ の関数なので、\ref{prb:freezing-lemma}（\ref{opt:sgd-conditional-moments} の証明の Step 3・4 と同じく、成分の正の部分と負の部分に分けて使う）から、条件付き期待値は \ref{opt:svrg-variance} の $E_{\iota}$ に $y=y_{j}$ を代入したものになる。よって右辺の条件付き期待値は $\abs{y_{j}-x^{\ast}}^{2}-2\eta\langle\nabla f(y_{j}),y_{j}-x^{\ast}\rangle+4L\eta^{2}(f(y_{j})-f^{\ast}+f(\tilde x)-f^{\ast})$ 以下である。凸性（\ref{opt:convex-differentiable}）から $\langle\nabla f(y_{j}),y_{j}-x^{\ast}\rangle\ge f(y_{j})-f^{\ast}$ を代入して主張を得る。
+
+**Step 2（内側の和）.** 【主張：$2\eta(1-2L\eta)\sum_{j<m}E[f(y_{j})-f^{\ast}]\le E\abs{\tilde x-x^{\ast}}^{2}+4Lm\eta^{2}E[f(\tilde x)-f^{\ast}]$ である。】 Step 1 の期待値をとって $j=0,\dots,m-1$ について足すと、左辺に $E\abs{y_{m}-x^{\ast}}^{2}\ge0$ が加わった不等式を得る（$y_{0}=\tilde x$）。それを捨てればよい。
+
+**Step 3（外側の一段）.** 【主張：$E[f(\tilde x_{s+1})-f^{\ast}]\le\alpha E[f(\tilde x_{s})-f^{\ast}]$ である。】 $J_{s}$ は $(y_{0},\dots,y_{m-1})$ を決める $\mathcal G_{m}$ と独立なので、\ref{prb:independence-criteria.3} から $E[f(y_{J_{s}})]=\sum_{j<m}E[f(y_{j})1_{\{J_{s}=j\}}]=\frac1m\sum_{j<m}E[f(y_{j})]$ である。また \ref{opt:smooth-strongly-convex-inequalities.2} から $\abs{\tilde x-x^{\ast}}^{2}\le\frac2\mu(f(\tilde x)-f^{\ast})$ である。これらを Step 2 に代入すると
+$$
+2\eta(1-2L\eta)m\,E[f(\tilde x_{s+1})-f^{\ast}]\le\Bigl(\frac2\mu+4Lm\eta^{2}\Bigr)E[f(\tilde x_{s})-f^{\ast}]
+$$
+となる。$\eta<\frac1{4L}$ から $1-2L\eta>\frac12>0$ なので両辺を $2\eta(1-2L\eta)m$ で割ると、係数は $\frac1{\mu\eta(1-2L\eta)m}+\frac{2L\eta}{1-2L\eta}=\alpha$ である。
+
+**Step 4（結論）.** 【主張：$E[f(\tilde x_{s})]-f^{\ast}\le\alpha^{s}(f(\tilde x_{0})-f^{\ast})$ であり、例の数値で $\alpha\le\frac12$ である。】 前半は Step 3 を $s$ について繰り返せばよい。$\eta=\frac1{10L}$ なら $1-2L\eta=\frac45$、$\frac{2L\eta}{1-2L\eta}=\frac14$ で、$m\ge\frac{50L}\mu$ なら $\mu\eta(1-2L\eta)m\ge\frac{\mu}{10L}\cdot\frac45\cdot\frac{50L}\mu=4$ なので $\alpha\le\frac14+\frac14=\frac12$ である。
+
+::: hypcheck
+- **各 $f_{i}$ の凸性**：\ref{opt:smooth-convex-gradient-bound.1} で、$g$ の最小点が $y$ であることに使った（Step 1 の分散の評価の源）。$f$ が強凸でも個々の $f_{i}$ が凸でないと、$\frac1n\sum\abs{\nabla f_{i}(x)-\nabla f_{i}(x^{\ast})}^{2}$ を $f(x)-f^{\ast}$ でおさえる定数は一般に $L$ では足りない（$f_{i}$ のヘッセ行列の固有値が $[-L,L]$ にあるとして評価をやり直す必要がある）。
+- **各 $f_{i}$ の $L$ 平滑性**：同じ補題で使った。
+- **$f$ の強凸性**：Step 3 で $\abs{\tilde x-x^{\ast}}^{2}$ を関数値の差でおさえるためだけに使った。
+- **$\eta<\frac1{4L}$**：Step 3 で $1-2L\eta>0$ と、$\alpha<1$ となる $m$ が存在すること（$\frac{2L\eta}{1-2L\eta}<1$）に使った。
+- **ランダムな $J_{s}$ による出力**：Step 3 で $E[f(\tilde x_{s+1})]$ を内側の点の平均にするのに使った。実装では $\tilde x_{s+1}\defeq y_{s,m}$（最後の点）もよく使われるが、上の証明はその場合には当てはまらない。
+:::
+:::
+
+::: corollary SVRG の計算量 {#opt:svrg-complexity keywords="SVRG with eta = 1/(10L), m = ceil(50 L/mu) reaches E f - f* <= epsilon after ceil(log_2((f(x_0) - f*)/epsilon)) stages, i.e. O((n + L/mu) log(1/epsilon)) component gradient evaluations, compared with O(n (L/mu) log(1/epsilon)) for full gradient descent" index="SVRG の計算量|えすぶいあーるじーのけいさんりょう"}
+$\eta=\frac1{10L}$、$m=\lceil\frac{50L}\mu\rceil$、$\varepsilon>0$ とする。$s\ge\log_{2}\frac{f(\tilde x_{0})-f^{\ast}}\varepsilon$ なら $E[f(\tilde x_{s})]-f^{\ast}\le\varepsilon$ で、そのために計算する $\nabla f_{i}$ の個数は $s(n+2m)$、すなわち $\bigl(n+\frac{100L}\mu+2\bigr)\lceil\log_{2}\frac{f(\tilde x_{0})-f^{\ast}}\varepsilon\rceil$ 以下である。
+:::
+
+::: proof
+\ref{opt:svrg-linear} から $E[f(\tilde x_{s})]-f^{\ast}\le2^{-s}(f(\tilde x_{0})-f^{\ast})\le\varepsilon$ である。外側の一段では、全体の勾配に $n$ 個、内側の各反復に $2$ 個（$\nabla f_{i}(y)$ と $\nabla f_{i}(\tilde x)$）の $\nabla f_{i}$ を計算するので、一段の手間は $n+2m\le n+\frac{100L}\mu+2$ である。
+:::
+
+決定的な勾配法で同じ精度に達するには \ref{opt:gd-strongly-convex} から $\frac L\mu\log\frac1\varepsilon$ 程度の反復が要り、各反復で $n$ 個の $\nabla f_{i}$ を計算するので、手間は $n\frac L\mu\log\frac1\varepsilon$ 程度である。SVRG はこの積を和 $n+\frac L\mu$ に置き換える。確率的勾配法は $n$ によらないが $\log\frac1\varepsilon$ ではなく $\frac1\varepsilon$ に比例する手間がかかる（\ref{opt:sgd-strongly-convex-decreasing}）。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 証明は $f_{i}$ の 2 階微分可能性も、$\tilde x_{0}$ の選び方も使わない。確率変数が有限個の値しかとらないことは、可積分性を簡単にするためだけに使った。
+
+**変形と一般化.** 出典は R. Johnson, T. Zhang, Accelerating stochastic gradient descent using predictive variance reduction, Advances in Neural Information Processing Systems 26 (NIPS 2013), 315–323 で、要旨によれば、滑らかで強凸な場合に SDCA・SAG と同じ速い収束率を、勾配を記憶せずに達成する（書誌と要旨を 2027-01-02 に NeurIPS の論文集のページで確認した。上の定数 $\alpha$ の形は本文で確かめていないが、証明は自分で確かめた）。各 $f_{i}$ の最新の勾配を記憶しておく方法として、SAG（N. Le Roux, M. Schmidt, F. Bach, A stochastic gradient method with an exponential convergence rate for finite training sets, NIPS 2012）と SAGA（A. Defazio, F. Bach, S. Lacoste-Julien, SAGA: A fast incremental gradient method with support for non-strongly convex composite objectives, NIPS 2014）がある（どちらも書誌と要旨を 2027-01-02 に確認した。ここでは証明しない）。勾配の二乗平均の平滑性を仮定すると、凸でない場合にも分散縮小によって $\varepsilon$-停留点を見つける手間を $\varepsilon^{-4}$ から $\varepsilon^{-3}$ の次数に下げられ、それが最適であることが示されている（\ref{opt:page-sgd-convex-nonconvex} の補足で引いた Arjevani ほかの論文の要旨による）。
+
+**高い視点から.** $v=\nabla f_{\iota}(y)-\nabla f_{\iota}(\tilde x)+\nabla f(\tilde x)$ は、モンテカルロ法の制御変量の考え方そのものである。推定したい量 $\nabla f(y)$ の推定量 $\nabla f_{\iota}(y)$ から、それと強く相関し平均が分かっている量 $\nabla f_{\iota}(\tilde x)-\nabla f(\tilde x)$ を引くと、平均は変わらず分散だけが減る。比喩で言えば、揺れる船の上で物の重さを量るとき、重さの分かっている分銅を同時に量って揺れの分を差し引くようなものである。
+:::
+
+## 問題 {#opt:sec-vr-problems}
+
+::: problem {#opt:prob-vr-alpha}
+$\eta=\frac1{8L}$ のとき、\ref{opt:svrg-linear} の $\alpha$ を $m$ と $\kappa\defeq\frac L\mu$ で表し、$\alpha\le\frac23$ となる $m$ の条件を求めよ。
+:::
+
+::: solution
+$1-2L\eta=\frac34$、$\frac{2L\eta}{1-2L\eta}=\frac{1/4}{3/4}=\frac13$、$\mu\eta(1-2L\eta)m=\frac{\mu}{8L}\cdot\frac34m=\frac{3m}{32\kappa}$ なので $\alpha=\frac{32\kappa}{3m}+\frac13$ である。$\alpha\le\frac23$ は $\frac{32\kappa}{3m}\le\frac13$、すなわち $m\ge32\kappa$ と同値である。
+:::
+
+::: problem {#opt:prob-vr-vanishing-variance}
+\ref{opt:svrg-variance} の $v$ について、$E_{\iota}\abs{v-\nabla f(y)}^{2}\le2L^{2}\bigl(\abs{y-x^{\ast}}^{2}+\abs{\tilde x-x^{\ast}}^{2}\bigr)$ を示せ。一方、普通の確率的勾配 $\nabla f_{\iota}(y)$ の分散は $y=x^{\ast}$ でも $\frac1n\sum_{i}\abs{\nabla f_{i}(x^{\ast})}^{2}$ であることを確かめよ。
+:::
+
+::: solution
+分散は二乗平均以下なので $E_{\iota}\abs{v-\nabla f(y)}^{2}\le E_{\iota}\abs v^{2}\le4L(f(y)-f^{\ast})+4L(f(\tilde x)-f^{\ast})$ である。\ref{opt:smooth-strongly-convex-inequalities.2} の最後の不等式 $f(z)-f^{\ast}\le\frac L2\abs{z-x^{\ast}}^{2}$ を代入すれば主張を得る。普通の確率的勾配については、$\nabla f(x^{\ast})=0$ なので分散は $E_{\iota}\abs{\nabla f_{\iota}(x^{\ast})}^{2}=\frac1n\sum_{i}\abs{\nabla f_{i}(x^{\ast})}^{2}$ で、各 $f_{i}$ の最小点が一致しない限り正である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
