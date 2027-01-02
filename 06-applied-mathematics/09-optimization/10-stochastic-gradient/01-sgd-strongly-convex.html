@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>確率的一次オラクルと強凸な場合の確率的勾配法 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/10-stochastic-gradient/01-sgd-strongly-convex.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 確率的一次オラクルと強凸な場合の確率的勾配法 {#opt:page-sgd-strongly-convex keywords="stochastic first-order oracle, unbiased stochastic gradient with bounded variance, stochastic gradient descent x_{k+1} = x_k - t_k G(x_k, xi_k), conditional mean and variance given the past via the freezing lemma, strongly convex and L-smooth objective, constant step size gives linear convergence up to a noise floor t sigma^2 / mu, step size 2/(mu(k+gamma)) gives E|x_k - x*|^2 = O(1/k), exact noise floor for a one-dimensional quadratic"}
+
+勾配 $\nabla f(x)$ そのものは計算できないが、平均が $\nabla f(x)$ になる乱数は安く作れる、という状況は機械学習や統計で典型的である。たとえば $f$ が $n$ 個の損失の平均 $\frac1n\sum_{i}f_{i}$ なら、添字 $i$ を一様に一つ選んだ $\nabla f_{i}(x)$ は $\nabla f(x)$ の不偏な推定量で、計算量は $\nabla f$ の $\frac1n$ で済む。この乱数を勾配の代わりに使う**確率的勾配法**（SGD）は、ロビンスとモンローの確率近似（\see{opt:page-stochastic-approximation}）を最適化に当てはめたものにあたる。このページでは、(1) 乱数つきの勾配を返す「確率的一次オラクル」と確率的勾配法を定式化し、条件付き期待値で過去と切り離して扱うための補題を示し、(2) 目的関数が強凸で $L$ 平滑なとき、刻み幅を一定にすると誤差 $E\abs{x_{k}-x^{\ast}}^{2}$ が「雑音の床」$t\sigma^{2}/\mu$ まで等比数列的に減ること、(3) 刻み幅を $k$ に反比例して減らすと $E\abs{x_{k}-x^{\ast}}^{2}=O(1/k)$ となることを証明する。決定的な勾配法の対応する結果は \ref{opt:gd-strongly-convex} で、雑音がなければ床は消える。
+
+## 記法と定義の確認 {#opt:sec-sgs-notation}
+
+::: notation
+- $\R^{d}$ の内積を $\langle u,v\rangle$、ユークリッドノルムを $\abs u$ と書く。$L$ 平滑性と勾配法は \ref{opt:l-smooth}、$\mu$ 強凸性と 1 階の特徴付けは \ref{opt:convex-function} と \ref{opt:convex-differentiable} に従う。\ref{opt:descent-lemma} と \ref{opt:gd-strongly-convex} を使う。
+- 確率空間 $(\Omega,\mathcal F,P)$ を固定する。$\R^{d}$ 値の確率変数の期待値・条件付き期待値は成分ごとにとる。条件付き期待値の性質は \ref{prb:conditional-properties} を項目の番号で引用し、等式・不等式の「a.s.」は省くことがある。$L^{2}$ は $E\abs X^{2}<\infty$ となる確率変数 $X$ の全体を表す。
+- 確率変数の独立な成分を代入する補題 \ref{prb:freezing-lemma} を使う。
+- **選択公理**：使わない（$\ZF$）。点列は漸化式で一つに決まり、強凸関数の最小点の存在（\ref{opt:gd-strongly-convex}）も有限次元の議論で $\ZF$ で成り立つ。
+:::
+
+## 確率的一次オラクルと確率的勾配法 {#opt:sec-sgs-oracle}
+
+::: definition 確率的一次オラクル {#opt:stochastic-oracle keywords="stochastic first-order oracle for a differentiable f on R^d: a measurable map G(x, xi) with E G(x, xi) = grad f(x) (unbiasedness) and E|G(x, xi) - grad f(x)|^2 <= sigma^2 (bounded variance); finite-sum example G(x, i) = grad f_i(x) with i uniform" index="確率的一次オラクル|かくりつてきいちじおらくる, 確率的勾配|かくりつてきこうばい, 不偏性（確率的勾配）|ふへんせいかくりつてきこうばい" refname="確率的一次オラクル"}
+$f\colon\R^{d}\to\R$ を微分可能とする。可測空間 $(\Xi,\mathcal X)$ に値をとる確率変数 $\xi$ と、$\mathcal B(\R^{d})\otimes\mathcal X$ 可測な写像 $G\colon\R^{d}\times\Xi\to\R^{d}$ の組を、$f$ の**確率的一次オラクル**という。$G(x,\xi)$ を $x$ での**確率的勾配**と呼ぶ。$\sigma\ge0$ について、すべての $x\in\R^{d}$ で次が成り立つとき、オラクルは**不偏で分散が $\sigma^{2}$ 以下**であるという：
+1. （不偏性）$E\abs{G(x,\xi)}<\infty$ かつ $E[G(x,\xi)]=\nabla f(x)$。
+2. （分散の有界性）$E\abs{G(x,\xi)-\nabla f(x)}^{2}\le\sigma^{2}$。
+:::
+
+::: intuition
+オラクルに点 $x$ を渡すと、ゆらぎのある勾配の推定値が返ってくる。その平均は本当の勾配に一致し、ゆらぎの大きさ（二乗平均）は点によらず $\sigma^{2}$ でおさえられる。
+:::
+
+::: example
+1. **有限和.** $f=\frac1n\sum_{i=1}^{n}f_{i}$ で各 $f_{i}$ が微分可能なとき、$\Xi\defeq\{1,\dots,n\}$、$\xi$ を一様分布、$G(x,i)\defeq\nabla f_{i}(x)$ とすると $E[G(x,\xi)]=\frac1n\sum_{i}\nabla f_{i}(x)=\nabla f(x)$ で、分散は $\frac1n\sum_{i}\abs{\nabla f_{i}(x)-\nabla f(x)}^{2}$ である。この分散は一般には $x$ について有界でない（$f_{i}(x)=\frac12(x-c_{i})^{2}$ なら $x$ によらず $\frac1n\sum(c_{i}-\bar c)^{2}$ で有界だが、$f_{i}(x)=\frac{a_{i}}2x^{2}$ で $a_{i}$ が異なると $x^{2}$ に比例して増える）。分散の有界性は、制約集合が有界な場合や、最小点の近くだけを考える場合に現実的な仮定である。
+2. **加法的な雑音.** $G(x,\xi)\defeq\nabla f(x)+\xi$ で $E\xi=0$、$E\abs\xi^{2}=\sigma^{2}$ なら、不偏で分散はちょうど $\sigma^{2}$ である。
+:::
+
+::: definition 確率的勾配法 {#opt:sgd keywords="stochastic gradient descent (SGD): x_{k+1} = P(x_k - t_k G(x_k, xi_k)) with deterministic step sizes t_k > 0, P the identity or the projection onto a closed convex set, xi_k with the law of xi and independent of F_k = sigma(x_0, xi_0, ..., xi_{k-1}); projected stochastic gradient method" index="確率的勾配法|かくりつてきこうばいほう, SGD|えすじーでぃー, 射影つき確率的勾配法|しゃえいつきかくりつてきこうばいほう" refname="確率的勾配法"}
+$(\xi,G)$ を確率的一次オラクル（不偏性は仮定しない）、$(t_{k})_{k\ge0}$ を正の数の列（刻み幅）、$P\colon\R^{d}\to\R^{d}$ を恒等写像か空でない閉凸集合 $C$ への射影 $P_{C}$（\ref{opt:projection}）とする。$x_{0}\in L^{2}$ と、$\Xi$ に値をとる確率変数 $\xi_{0},\xi_{1},\dots$ を、各 $k$ で $\xi_{k}$ の法則が $\xi$ の法則に等しく、$\xi_{k}$ が
+$$
+\mathcal F_{k}\defeq\sigma(x_{0},\xi_{0},\dots,\xi_{k-1})
+$$
+と独立であるようにとる（$x_{0},\xi_{0},\xi_{1},\dots$ が独立なら成り立つ）。このとき
+$$
+x_{k+1}\defeq P\bigl(x_{k}-t_{k}G(x_{k},\xi_{k})\bigr)
+$$
+で定まる点列を**確率的勾配法**（$P=P_{C}$ のときは**射影つき確率的勾配法**）という。$G_{k}\defeq G(x_{k},\xi_{k})$ と書く。
+:::
+
+::: intuition
+毎回新しい乱数 $\xi_{k}$ を引いて確率的勾配を一つ求め、その逆向きに少し進む。新しい乱数はそれまでの経過と無関係に引かれる。
+:::
+
+確率的勾配法の解析は、「$\xi_{k}$ が過去と独立なので、過去を固定すると $G_{k}$ の平均は $x_{k}$ での平均勾配になる」という一点にかかっている。これを条件付き期待値の言葉で述べておく。
+
+::: lemma 条件付きの平均と分散 {#opt:sgd-conditional-moments keywords="for SGD with E|G(x, xi)|^2 <= c(1 + |x|^2): x_k in L^2 is F_k-measurable, G_k in L^2, E[G_k | F_k] = m(x_k), E[|G_k - m(x_k)|^2 | F_k] = v(x_k), E[|G_k|^2 | F_k] = |m(x_k)|^2 + v(x_k) where m(x) = E G(x, xi), v(x) = E|G(x, xi) - m(x)|^2" index="確率的勾配の条件付き期待値|かくりつてきこうばいのじょうけんつききたいち" refname="条件付きの平均と分散"}
+\ref{opt:sgd} の設定で、定数 $c$ があってすべての $x$ で $E\abs{G(x,\xi)}^{2}\le c(1+\abs x^{2})$ であるとする。$m(x)\defeq E[G(x,\xi)]$、$v(x)\defeq E\abs{G(x,\xi)-m(x)}^{2}$ とおく。
+1. $m$, $v$ はボレル可測で、$\abs{m(x)}^{2}+v(x)=E\abs{G(x,\xi)}^{2}$ である。
+2. 各 $k$ で $x_{k}\in L^{2}$ は $\mathcal F_{k}$ 可測で、$G_{k}\in L^{2}$ は $\mathcal F_{k+1}$ 可測である。
+3. $E[G_{k}\mid\mathcal F_{k}]=m(x_{k})$、$E\bigl[\abs{G_{k}-m(x_{k})}^{2}\bigm|\mathcal F_{k}\bigr]=v(x_{k})$、$E\bigl[\abs{G_{k}}^{2}\bigm|\mathcal F_{k}\bigr]=\abs{m(x_{k})}^{2}+v(x_{k})$ である。
+:::
+
+::: intuition
+確率的勾配法の $k$ 歩目の確率的勾配は、それまでの履歴を知ったうえで見ると、現在の点 $x_{k}$ を固定したときのオラクルの平均と分散をそのまま持つ。過去の情報はすべて $x_{k}$ を通してしか効かない。
+:::
+
+::: proof
+**Step 1（可測性）.** 【主張：$m$, $v$ はボレル可測である。】 $G$ の第 $j$ 成分を $G^{j}=(G^{j})^{+}-(G^{j})^{-}$ と正の部分と負の部分に分ける。\ref{prb:freezing-lemma} の前半（$\varphi$ の可測性）を $\Phi\defeq(G^{j})^{\pm}\ge0$ に当てはめると、$\varphi^{j\pm}(y)\defeq E[(G^{j})^{\pm}(y,\xi)]$ はボレル可測である。仮定から $E\abs{G(y,\xi)}\le(E\abs{G(y,\xi)}^{2})^{1/2}<\infty$ なので $\varphi^{j\pm}$ は有限で、$m^{j}=\varphi^{j+}-\varphi^{j-}$ は可測である。$\psi(y)\defeq E\abs{G(y,\xi)}^{2}$ も同じ補題から可測で、各 $y$ で $\abs{G(y,\xi)-m(y)}^{2}=\abs{G(y,\xi)}^{2}-2\langle G(y,\xi),m(y)\rangle+\abs{m(y)}^{2}$ の期待値をとると $v(y)=\psi(y)-\abs{m(y)}^{2}$ となる。したがって $v$ も可測で、1 が成り立つ。
+
+**Step 2（帰納法による可積分性）.** 【主張：$x_{k}\in L^{2}$ が $\mathcal F_{k}$ 可測なら、$G_{k}\in L^{2}$ は $\mathcal F_{k+1}$ 可測で、$x_{k+1}\in L^{2}$ は $\mathcal F_{k+1}$ 可測である。】 $\xi_{k}$ は $\mathcal F_{k}$ と独立なので、\ref{prb:freezing-lemma} を $Y=x_{k}$、$W=\xi_{k}$、$\Phi(y,w)=\abs{G(y,w)}^{2}$、$A=\Omega$ に当てはめると $E\abs{G_{k}}^{2}=E[\psi(x_{k})]\le c(1+E\abs{x_{k}}^{2})<\infty$ である（$\xi_{k}$ の法則は $\xi$ と同じなので $\varphi=\psi$）。$G_{k}$ は $(x_{k},\xi_{k})$ の可測関数なので $\mathcal F_{k+1}$ 可測である。$P$ は 1-リプシッツ（\ref{opt:projection.2}）なので $\abs{P(z)}\le\abs z+\abs{P(0)}$ で、$x_{k+1}=P(x_{k}-t_{k}G_{k})$ は $L^{2}$ に属し、$P$ の連続性から $\mathcal F_{k+1}$ 可測である。$x_{0}$ は仮定から $L^{2}$ の $\mathcal F_{0}$ 可測な元なので、帰納法で 2 が成り立つ。
+
+**Step 3（条件付きの平均）.** 【主張：$E[G_{k}\mid\mathcal F_{k}]=m(x_{k})$ である。】 $A\in\mathcal F_{k}$ とする。\ref{prb:freezing-lemma} を $\Phi=(G^{j})^{\pm}$ に当てはめると $E[(G_{k}^{j})^{\pm}1_{A}]=E[\varphi^{j\pm}(x_{k})1_{A}]$ で、左辺は $G_{k}\in L^{2}$ から有限である。二つの式を引くと $E[G_{k}^{j}1_{A}]=E[m^{j}(x_{k})1_{A}]$ を得る。$m^{j}(x_{k})$ は $\mathcal F_{k}$ 可測で、$\abs{m(x_{k})}^{2}\le\psi(x_{k})$ から可積分なので、条件付き期待値の定義から $E[G_{k}^{j}\mid\mathcal F_{k}]=m^{j}(x_{k})$ である。
+
+**Step 4（条件付きの分散と二乗平均）.** 【主張：3 の残りの二つの式が成り立つ。】 $\Phi(y,w)\defeq\abs{G(y,w)-m(y)}^{2}\ge0$ は Step 1 から可測で、$\varphi=v$ である。\ref{prb:freezing-lemma} から、すべての $A\in\mathcal F_{k}$ で $E[\abs{G_{k}-m(x_{k})}^{2}1_{A}]=E[v(x_{k})1_{A}]$ であり、$v(x_{k})$ は $\mathcal F_{k}$ 可測で可積分なので第 2 式を得る。次に $\abs{G_{k}}^{2}=\abs{G_{k}-m(x_{k})}^{2}+2\langle G_{k}-m(x_{k}),m(x_{k})\rangle+\abs{m(x_{k})}^{2}$ と分ける。中央の項の各成分 $m^{j}(x_{k})(G_{k}^{j}-m^{j}(x_{k}))$ は $L^{2}$ の元の積なので可積分で、既知のものの取り出し（\ref{prb:conditional-properties.4}）と Step 3 から条件付き期待値は $m^{j}(x_{k})\cdot0=0$ である。$\abs{m(x_{k})}^{2}$ は $\mathcal F_{k}$ 可測なので（\ref{prb:conditional-properties.3}）、線形性（\ref{prb:conditional-properties.1}）と合わせて第 3 式を得る。
+
+::: hypcheck
+- **$\xi_{k}$ と $\mathcal F_{k}$ の独立性**：Step 2〜4 で \ref{prb:freezing-lemma} を使うために必要だった。$\xi_{k}$ が $x_{k}$ に依存して選ばれると（たとえば $G_{k}$ が小さくなるものだけを採用すると）、条件付きの平均は $\nabla f(x_{k})$ からずれる。
+- **増大の条件 $E\abs{G(x,\xi)}^{2}\le c(1+\abs x^{2})$**：Step 2 で $G_{k}\in L^{2}$ を示すのに使った。これがないと $G_{k}$ が可積分でなくなり、条件付き期待値そのものが定義できないことがある。
+- **$P$ が 1-リプシッツで連続**：Step 2 だけで使った。
+- **刻み幅が決定的**：$t_{k}$ が $\mathcal F_{k}$ 可測な確率変数でも同じ議論が成り立つ（$x_{k+1}$ の可積分性には $t_{k}$ の有界性が要る）。
+:::
+:::
+
+$f$ が $L$ 平滑で、オラクルが不偏で分散が $\sigma^{2}$ 以下なら、$\abs{\nabla f(x)}\le\abs{\nabla f(0)}+L\abs x$ から $E\abs{G(x,\xi)}^{2}=\abs{\nabla f(x)}^{2}+E\abs{G(x,\xi)-\nabla f(x)}^{2}\le2\abs{\nabla f(0)}^{2}+2L^{2}\abs x^{2}+\sigma^{2}$ で、補題の増大の条件が成り立つ。このとき $m=\nabla f$、$v\le\sigma^{2}$ である。
+
+## 強凸な場合の二つの不等式 {#opt:sec-sgs-inequalities}
+
+::: lemma 平滑で強凸な関数の不等式 {#opt:smooth-strongly-convex-inequalities keywords="for L-smooth f bounded below: |grad f(x)|^2 <= 2L (f(x) - inf f); for mu-strongly convex L-smooth f with minimizer x*: <grad f(x), x - x*> >= f(x) - f* + (mu/2)|x - x*|^2 and (mu/2)|x - x*|^2 <= f(x) - f* <= (L/2)|x - x*|^2" index="平滑で強凸な関数の不等式|へいかつできょうとつなかんすうのふとうしき"}
+$f\colon\R^{d}\to\R$ を $L$ 平滑とする。
+1. $f^{\ast}\defeq\inf f>-\infty$ なら、すべての $x$ で $\abs{\nabla f(x)}^{2}\le2L(f(x)-f^{\ast})$ である。
+2. $f$ が $\mu$ 強凸で最小点 $x^{\ast}$ をもつなら、すべての $x$ で
+$$
+\langle\nabla f(x),x-x^{\ast}\rangle\ge f(x)-f^{\ast}+\frac\mu2\abs{x-x^{\ast}}^{2}
+$$
+であり、さらに $\frac\mu2\abs{x-x^{\ast}}^{2}\le f(x)-f^{\ast}\le\frac L2\abs{x-x^{\ast}}^{2}$ である。
+:::
+
+::: proof
+1：\ref{opt:descent-lemma.2} を $t=\frac1L$ で使うと、$x^{+}=x-\frac1L\nabla f(x)$ について $f^{\ast}\le f(x^{+})\le f(x)-\frac1{2L}\abs{\nabla f(x)}^{2}$ となり、移項して主張を得る。
+
+2：$\mu$ 強凸性の 1 階の特徴付け（\ref{opt:convex-differentiable}）を点 $x$ から $x^{\ast}$ へ使うと $f^{\ast}\ge f(x)+\langle\nabla f(x),x^{\ast}-x\rangle+\frac\mu2\abs{x-x^{\ast}}^{2}$ で、移項すると第 1 式になる。同じ特徴付けを $x^{\ast}$ から $x$ へ使い、$\nabla f(x^{\ast})=0$（最小点なので）を代入すると $f(x)\ge f^{\ast}+\frac\mu2\abs{x-x^{\ast}}^{2}$ を得る。\ref{opt:descent-lemma.1} を $x^{\ast}$ から $x$ へ使うと $f(x)\le f^{\ast}+\frac L2\abs{x-x^{\ast}}^{2}$ を得る。
+:::
+
+## 一定の刻み幅：雑音の床までの線形収束 {#opt:sec-sgs-constant}
+
+::: theorem 一定の刻み幅の確率的勾配法（強凸） {#opt:sgd-strongly-convex-constant keywords="SGD for mu-strongly convex L-smooth f with an unbiased oracle of variance at most sigma^2 and constant step 0 < t <= 1/L: E|x_{k+1} - x*|^2 <= (1 - t mu) E|x_k - x*|^2 + t^2 sigma^2, hence E|x_k - x*|^2 <= (1 - t mu)^k E|x_0 - x*|^2 + t sigma^2 / mu; linear convergence to a noise floor" index="雑音の床|ざつおんのゆか, 確率的勾配法の線形収束|かくりつてきこうばいほうのせんけいしゅうそく" refname="一定の刻み幅の確率的勾配法（強凸）"}
+$f$ を $\mu$ 強凸で $L$ 平滑とし、最小点を $x^{\ast}$ とする。オラクルは不偏で分散が $\sigma^{2}$ 以下とし、確率的勾配法（$P$ は恒等写像）を一定の刻み幅 $t_{k}=t\in(0,\frac1L]$ で行う。このとき、すべての $k$ で
+$$
+E\bigl[\abs{x_{k+1}-x^{\ast}}^{2}\bigm|\mathcal F_{k}\bigr]\le(1-t\mu)\abs{x_{k}-x^{\ast}}^{2}-2t(1-Lt)\bigl(f(x_{k})-f^{\ast}\bigr)+t^{2}\sigma^{2}
+\label{opt:eq-sgs-one-step}
+$$
+であり、したがって
+$$
+E\abs{x_{k}-x^{\ast}}^{2}\le(1-t\mu)^{k}E\abs{x_{0}-x^{\ast}}^{2}+\frac{t\sigma^{2}}{\mu}
+$$
+である。
+:::
+
+::: intuition
+刻み幅を一定にすると、誤差は決定的な勾配法と同じ速さで等比数列的に減るが、$0$ までは減らず、刻み幅と雑音の大きさに比例する水準 $t\sigma^{2}/\mu$（雑音の床）で止まる。刻み幅を小さくすると床は下がるが、減る速さも遅くなる。
+:::
+
+::: proof
+$e_{k}\defeq x_{k}-x^{\ast}$ とおく。\ref{opt:sgd-conditional-moments} の前提はすぐ上の注意で確かめた。
+
+**Step 1（一歩の展開）.** 【主張：$E[\abs{e_{k+1}}^{2}\mid\mathcal F_{k}]\le\abs{e_{k}}^{2}-2t\langle\nabla f(x_{k}),e_{k}\rangle+t^{2}\abs{\nabla f(x_{k})}^{2}+t^{2}\sigma^{2}$ である。】 $e_{k+1}=e_{k}-tG_{k}$ から $\abs{e_{k+1}}^{2}=\abs{e_{k}}^{2}-2t\langle G_{k},e_{k}\rangle+t^{2}\abs{G_{k}}^{2}$ である。各項は $L^{2}$ の元の積なので可積分である。$e_{k}$ は $\mathcal F_{k}$ 可測なので、既知のものの取り出し（\ref{prb:conditional-properties.4}）と \ref{opt:sgd-conditional-moments.3} から $E[\langle G_{k},e_{k}\rangle\mid\mathcal F_{k}]=\langle\nabla f(x_{k}),e_{k}\rangle$、$E[\abs{G_{k}}^{2}\mid\mathcal F_{k}]=\abs{\nabla f(x_{k})}^{2}+v(x_{k})\le\abs{\nabla f(x_{k})}^{2}+\sigma^{2}$ である。単調性（\ref{prb:conditional-properties.2}）と合わせて主張を得る。
+
+**Step 2（強凸性と平滑性の代入）.** 【主張：\eqref{opt:eq-sgs-one-step} が成り立つ。】 \ref{opt:smooth-strongly-convex-inequalities.2} の第 1 式から $-2t\langle\nabla f(x_{k}),e_{k}\rangle\le-2t(f(x_{k})-f^{\ast})-t\mu\abs{e_{k}}^{2}$、\ref{opt:smooth-strongly-convex-inequalities.1} から $t^{2}\abs{\nabla f(x_{k})}^{2}\le2Lt^{2}(f(x_{k})-f^{\ast})$ である。Step 1 に代入すると \eqref{opt:eq-sgs-one-step} を得る。
+
+**Step 3（反復）.** 【主張：$a_{k}\defeq E\abs{e_{k}}^{2}$ は $a_{k}\le(1-t\mu)^{k}a_{0}+\frac{t\sigma^{2}}\mu$ を満たす。】 $t\le\frac1L$ なので $-2t(1-Lt)(f(x_{k})-f^{\ast})\le0$ である。\eqref{opt:eq-sgs-one-step} の期待値をとる（\ref{prb:conditional-properties.3}）と $a_{k+1}\le(1-t\mu)a_{k}+t^{2}\sigma^{2}$ を得る。\ref{opt:gd-strongly-convex.1} から $\mu\le L$ なので $0\le1-t\mu<1$ であり、帰納法で
+$$
+a_{k}\le(1-t\mu)^{k}a_{0}+t^{2}\sigma^{2}\sum_{j=0}^{k-1}(1-t\mu)^{j}\le(1-t\mu)^{k}a_{0}+\frac{t^{2}\sigma^{2}}{t\mu}
+$$
+となる。これが主張である。
+
+::: hypcheck
+- **強凸性**：Step 2 で、誤差 $\abs{e_{k}}^{2}$ を減らす項 $-t\mu\abs{e_{k}}^{2}$ を作るのに使った。凸なだけでは床の評価は $\mu$ で割れず、次のページのように関数値を平均で測る必要がある。
+- **$L$ 平滑性と $t\le\frac1L$**：Step 2 で $\abs{\nabla f}^{2}$ の項を関数値の差で吸収し、Step 3 でその係数 $-2t(1-Lt)$ が正でないことに使った。$t>\frac2L$ では雑音がなくても発散しうる（\ref{opt:prob-gd-step-too-large}）。
+- **不偏性**：Step 1 で交差項の条件付き期待値を $\langle\nabla f(x_{k}),e_{k}\rangle$ にするのに使った。偏りが残ると、一般には $x^{\ast}$ ではなく別の点のまわりに床ができる。
+- **分散の有界性**：Step 1 で $t^{2}\sigma^{2}$ を出すのに使った。最小点で分散が $0$ になる場合（$\sigma=0$ に当たる、たとえば \ref{opt:stochastic-oracle} の例で $c_{i}$ がすべて等しい場合）には床は消え、線形収束する。
+:::
+:::
+
+::: example 1 次元の 2 次関数での床 {#opt:sgd-noise-floor-example keywords="for f(x) = mu x^2 / 2 with additive noise of variance sigma^2, SGD with constant step t has E x_k^2 -> t sigma^2 / (mu (2 - t mu)), between t sigma^2/(2 mu) and t sigma^2/mu"}
+$f(x)=\frac\mu2x^{2}$（$x\in\R$、$x^{\ast}=0$、$L=\mu$）、$G(x,\xi)=\mu x-\xi$ で $E\xi=0$、$E\xi^{2}=\sigma^{2}$ とする。確率的勾配法は $x_{k+1}=(1-t\mu)x_{k}+t\xi_{k}$ で、$x_{k}$ は $\mathcal F_{k}$ 可測、$\xi_{k}$ はそれと独立なので $E[x_{k}\xi_{k}]=E[x_{k}]E[\xi_{k}]=0$（\ref{prb:independence-criteria.3}）である。したがって $a_{k}\defeq E[x_{k}^{2}]$ は $a_{k+1}=(1-t\mu)^{2}a_{k}+t^{2}\sigma^{2}$ を等号で満たす。$0<t\le\frac1\mu$ なら $0\le(1-t\mu)^{2}<1$ なので、$a_{k}$ は不動点
+$$
+a_{\infty}=\frac{t^{2}\sigma^{2}}{1-(1-t\mu)^{2}}=\frac{t\sigma^{2}}{\mu(2-t\mu)}
+$$
+に収束する。$1\le2-t\mu<2$ なので $\frac{t\sigma^{2}}{2\mu}<a_{\infty}\le\frac{t\sigma^{2}}\mu$ であり、\ref{opt:sgd-strongly-convex-constant} の床 $\frac{t\sigma^{2}}\mu$ は定数倍 $2$ を除いて改善できない。
+:::
+
+## 減らしていく刻み幅：$O(1/k)$ の収束 {#opt:sec-sgs-decreasing}
+
+床を $0$ にするには刻み幅を $0$ に近づける必要がある。次の定理は、刻み幅を $k$ に反比例させると、二乗誤差が $1/k$ の速さで減ることを示す。
+
+::: theorem 減少する刻み幅の確率的勾配法（強凸） {#opt:sgd-strongly-convex-decreasing keywords="SGD for mu-strongly convex L-smooth f with variance sigma^2 and step t_k = 2/(mu(k + gamma)), gamma >= 2L/mu: E|x_k - x*|^2 <= max(4 sigma^2/mu^2, gamma E|x_0 - x*|^2)/(k + gamma) and E f(x_k) - f* <= (L/2) of that; O(1/k) rate" index="確率的勾配法の収束率（強凸）|かくりつてきこうばいほうのしゅうそくりつきょうとつ" refname="減少する刻み幅の確率的勾配法（強凸）"}
+\ref{opt:sgd-strongly-convex-constant} と同じ仮定のもとで、$\gamma\ge\frac{2L}\mu$ をとり、刻み幅を $t_{k}\defeq\frac{2}{\mu(k+\gamma)}$ とする。$\nu\defeq\max\bigl(\frac{4\sigma^{2}}{\mu^{2}},\gamma E\abs{x_{0}-x^{\ast}}^{2}\bigr)$ とおくと、すべての $k$ で
+$$
+E\abs{x_{k}-x^{\ast}}^{2}\le\frac{\nu}{k+\gamma},\qquad E[f(x_{k})]-f^{\ast}\le\frac{L\nu}{2(k+\gamma)}
+$$
+である。
+:::
+
+::: intuition
+刻み幅を「何歩目か」に反比例して小さくしていくと、雑音の床も一緒に下がっていき、二乗誤差は歩数に反比例して $0$ に近づく。定数 $\nu$ は、雑音の大きさ $\sigma^{2}/\mu^{2}$ と初期誤差の大きい方で決まる。
+:::
+
+::: proof
+$a_{k}\defeq E\abs{x_{k}-x^{\ast}}^{2}$ とおく。
+
+**Step 1（各段の漸化式）.** 【主張：$a_{k+1}\le(1-\mu t_{k})a_{k}+t_{k}^{2}\sigma^{2}$ である。】 $\gamma\ge\frac{2L}\mu$ から $t_{k}\le t_{0}=\frac2{\mu\gamma}\le\frac1L$ である。\ref{opt:sgd-strongly-convex-constant} の証明の Step 1〜3 の一段分は刻み幅が段ごとに違っても同じように成り立つ（使ったのはその段の刻み幅が $\frac1L$ 以下であることだけ）ので、主張を得る。
+
+**Step 2（帰納法）.** 【主張：すべての $k$ で $a_{k}\le\frac\nu{k+\gamma}$ である。】 $k=0$ では $\nu\ge\gamma a_{0}$ から成り立つ。$a_{k}\le\frac\nu{k+\gamma}$ と仮定し、$s\defeq k+\gamma$ とおく。$\mu t_{k}=\frac2s$ で、$\gamma\ge\frac{2L}\mu\ge2$（\ref{opt:gd-strongly-convex.1}）から $s\ge2$、すなわち $1-\frac2s\ge0$ である。Step 1 と $4\sigma^{2}\le\mu^{2}\nu$ から
+$$
+a_{k+1}\le\Bigl(1-\frac2s\Bigr)\frac\nu s+\frac{4\sigma^{2}}{\mu^{2}s^{2}}\le\frac{(s-2)\nu+\nu}{s^{2}}=\frac{(s-1)\nu}{s^{2}}
+$$
+である。$(s-1)(s+1)=s^{2}-1\le s^{2}$ から $\frac{s-1}{s^{2}}\le\frac1{s+1}$ なので、$a_{k+1}\le\frac\nu{k+1+\gamma}$ を得る。
+
+**Step 3（関数値）.** 【主張：$E[f(x_{k})]-f^{\ast}\le\frac{L\nu}{2(k+\gamma)}$ である。】 \ref{opt:smooth-strongly-convex-inequalities.2} の最後の不等式から $f(x_{k})-f^{\ast}\le\frac L2\abs{x_{k}-x^{\ast}}^{2}$ で、期待値をとって Step 2 を使えばよい。
+
+::: hypcheck
+- **刻み幅の形 $t_{k}=\frac2{\mu(k+\gamma)}$**：Step 2 で $\mu t_{k}=\frac2s$ となることを使った。$t_{k}=\frac{c}{\mu(k+\gamma)}$ の形では、Step 2 の帰納法 $(1-\frac cs)\frac\nu s+\frac{c^{2}\sigma^{2}}{\mu^{2}s^{2}}\le\frac\nu{s+1}$ が $\nu$ を大きくとって通るためには $c>1$ が必要で、係数 $2$ はその一つの選び方である。$c$ を小さくしすぎると本当に遅くなる：$f(x)=\frac\mu2x^{2}$ で雑音がなく $0<c<\frac12$ なら、$x_{k}^{2}$ は $k^{-2c}$ の定数倍以上にとどまり、$1/k$ の速さは得られない（\see{opt:ex-sgs-small-constant}）。
+- **$\gamma\ge\frac{2L}\mu$**：Step 1 で各段の刻み幅が $\frac1L$ 以下になるように、Step 2 で $1-\frac2s\ge0$ に使った。
+- **強凸性の定数 $\mu$ を知っていること**：刻み幅の設計に使った。$\mu$ を過大に見積もると上の $c<1$ の状況になる。この弱点を避けるのが \see{opt:page-polyak-ruppert} の平均化である。
+:::
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 二つの定理は $f$ の 2 階微分可能性を使わない。不偏性と分散の有界性は、最小点を通る軌道に沿って成り立てば十分で、分散の条件は $E\abs{G(x,\xi)-\nabla f(x)}^{2}\le\sigma^{2}+B\abs{x-x^{\ast}}^{2}$ のように誤差とともに増える形に弱められる（Step 1 で $t^{2}B\abs{e_{k}}^{2}$ が増え、$t\mu-t^{2}B>0$ となる範囲で同じ議論が通る）。この形は \ref{opt:stochastic-oracle} の有限和の例で各 $f_{i}$ が平滑な場合を含む。
+
+**変形と一般化.** L. Bottou, F. E. Curtis, J. Nocedal, Optimization methods for large-scale machine learning, SIAM Rev. 60 (2018), no. 2, 223–311 は、本ページと同じ種類の「一定の刻み幅では床まで線形収束、減少する刻み幅では $O(1/k)$」という結果を、関数値の差と勾配の二乗平均についての増大条件のもとで体系的に述べている（書誌は 2027-01-02 に検索で確認し、arXiv:1606.04838 の要旨を読んだ。本文の定理番号は確認していない）。二乗誤差 $O(\sigma^{2}/(\mu^{2}k))$ の定数は、下界（\see{opt:page-stochastic-lower-bounds}）と比べて定数倍の違いしかない。
+
+**高い視点から.** 一定の刻み幅の確率的勾配法は、時間的に一様なマルコフ連鎖 $x_{k+1}=x_{k}-tG(x_{k},\xi_{k})$ で、雑音の床はその定常分布の広がりである。比喩で言えば、霧の中の登山者（\see{opt:page-gradient-descent} の比喩）が、さらに一歩ごとに足元をよろめかせながら谷底へ向かう状況で、歩幅を一定にすると谷底のまわりを一定の範囲でうろつき続け、歩幅を縮めていけば谷底に落ち着く。
+:::
+
+## 問題 {#opt:sec-sgs-problems}
+
+::: problem {#opt:prob-sgs-iterations}
+\ref{opt:sgd-strongly-convex-constant} の設定で、$\varepsilon>0$ と $D_{0}\defeq E\abs{x_{0}-x^{\ast}}^{2}>0$ が与えられたとする。$t\defeq\min\bigl(\frac1L,\frac{\varepsilon\mu}{2\sigma^{2}}\bigr)$（$\sigma=0$ なら $t=\frac1L$）とし、$k\ge\frac1{t\mu}\log\frac{2D_{0}}\varepsilon$ なら $E\abs{x_{k}-x^{\ast}}^{2}\le\varepsilon$ となることを示せ。
+:::
+
+::: solution
+$t\le\frac{\varepsilon\mu}{2\sigma^{2}}$ から床は $\frac{t\sigma^{2}}\mu\le\frac\varepsilon2$ である。$\log(1-u)\le-u$ から $(1-t\mu)^{k}\le e^{-t\mu k}\le\frac{\varepsilon}{2D_{0}}$ なので、第 1 項は $\frac\varepsilon2$ 以下である。合わせて $\varepsilon$ 以下になる。必要な反復回数は $\bigl(\frac L\mu+\frac{2\sigma^{2}}{\mu^{2}\varepsilon}\bigr)\log\frac{2D_{0}}\varepsilon$ 程度で、第 1 項は決定的な勾配法と同じ条件数の項、第 2 項は雑音による項である。
+:::
+
+::: problem {#opt:prob-sgs-zero-variance-at-optimum}
+\ref{opt:sgd-strongly-convex-constant} の設定で、分散の条件を「すべての $x$ で $E\abs{G(x,\xi)-\nabla f(x)}^{2}\le B\abs{x-x^{\ast}}^{2}$」に置き換える。$0<t\le\frac1L$ かつ $tB<\mu$ なら $E\abs{x_{k}-x^{\ast}}^{2}\le(1-t\mu+t^{2}B)^{k}E\abs{x_{0}-x^{\ast}}^{2}$ となることを示せ。
+:::
+
+::: solution
+増大の条件は $E\abs{G(x,\xi)}^{2}\le2\abs{\nabla f(x)}^{2}+2B\abs{x-x^{\ast}}^{2}$ から成り立ち、\ref{opt:sgd-conditional-moments} が使える。証明の Step 1 で $v(x_{k})\le B\abs{e_{k}}^{2}$ を使うと、$t^{2}\sigma^{2}$ の代わりに $t^{2}B\abs{e_{k}}^{2}$ が現れ、Step 2 と同じく $E[\abs{e_{k+1}}^{2}\mid\mathcal F_{k}]\le(1-t\mu+t^{2}B)\abs{e_{k}}^{2}$ となる。$tB<\mu$ から $0\le1-t\mu<1-t\mu+t^{2}B<1$ なので、期待値をとって反復すれば主張を得る。床は現れない。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>凸な場合と凸でない場合の確率的勾配法 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/10-stochastic-gradient/02-sgd-convex-nonconvex.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 凸な場合と凸でない場合の確率的勾配法 {#opt:page-sgd-convex-nonconvex keywords="projected stochastic subgradient method for convex Lipschitz functions, unbiased stochastic subgradients with bounded second moment M^2, weighted averaging of iterates, E f(x_bar_k) - f* <= (R^2 + M^2 sum t_j^2)/(2 sum t_j), rate RM/sqrt(k) with constant step R/(M sqrt(k)), nonconvex L-smooth objective, average of E|grad f(x_j)|^2 bounded by 2(f(x_0) - inf f)/(t k) + L t sigma^2, randomized output (Ghadimi-Lan), rate O(1/sqrt(k)) for stationarity"}
+
+前のページでは強凸性のおかげで反復そのものが最小点に近づいた。強凸性がないと、反復は最小点の集合の中をさまよいうるので、誤差を別の量で測る必要がある。このページでは、(1) 凸でリプシッツ連続な（微分可能とは限らない）関数について、射影つきの確率的劣勾配法の反復を**平均**した点の関数値の誤差が $O(1/\sqrt k)$ で減ること、(2) 凸でない $L$ 平滑な関数について、勾配の二乗の期待値の平均（したがって最小値）が $O(1/\sqrt k)$ で減ることを証明する。どちらも決定的な場合の結果（\ref{opt:subgradient-method} と \ref{opt:gd-nonconvex}）の確率版で、雑音があると速さの次数が $1/\sqrt k$ に落ちる。
+
+## 記法と定義の確認 {#opt:sec-sgc-notation}
+
+::: notation
+- 記号は \ref{opt:page-sgd-strongly-convex} に従う。\ref{opt:sgd} と \ref{opt:sgd-conditional-moments} の記号 $m$, $v$, $G_{k}$, $\mathcal F_{k}$ を使う。
+- \ref{opt:convex-function}・\ref{opt:subgradient} の定義と、\ref{opt:subdifferential-properties}（劣微分が空でない）・\ref{opt:convex-locally-lipschitz}・\ref{opt:convex-basic}（イェンセンの不等式）・\ref{opt:projection}・\ref{opt:descent-lemma} を使う。
+- **選択公理**：使わない（$\ZF$）。
+:::
+
+## 凸でリプシッツな場合：平均化した確率的劣勾配法 {#opt:sec-sgc-convex}
+
+::: definition 確率的劣勾配オラクル {#opt:stochastic-subgradient-oracle keywords="stochastic subgradient oracle for a convex f on a closed convex set C: E G(x, xi) is a subgradient of f at x and E|G(x, xi)|^2 <= M^2 for x in C" index="確率的劣勾配オラクル|かくりつてきれつこうばいおらくる, 確率的劣勾配|かくりつてきれっこうばい"}
+$f\colon\R^{d}\to\R$ を凸関数、$C$ を空でない閉凸集合、$M\ge0$ とする。\ref{opt:stochastic-oracle} の $(\xi,G)$ が、すべての $x\in C$ で
+$$
+E\abs{G(x,\xi)}^{2}\le M^{2},\qquad m(x)\defeq E[G(x,\xi)]\in\partial f(x)
+$$
+を満たすとき、$C$ 上の $f$ の**確率的劣勾配オラクル**（二乗平均が $M^{2}$ 以下）という。
+:::
+
+::: intuition
+オラクルが返す値は平均すると劣勾配の一つになり、その大きさの二乗平均は $M^{2}$ でおさえられる。$f$ が $M$-リプシッツで雑音がない場合（$G(x,\xi)=g(x)\in\partial f(x)$）を含む。
+:::
+
+::: theorem 平均化した確率的劣勾配法 {#opt:sgd-convex-averaged keywords="projected stochastic subgradient method x_{j+1} = P_C(x_j - t_j G_j) for convex f with a minimizer x* over C: weighted average x_bar_k = sum t_j x_j / sum t_j satisfies E f(x_bar_k) - f* <= (R^2 + M^2 sum_{j<k} t_j^2)/(2 sum_{j<k} t_j) with R^2 >= E|x_0 - x*|^2; constant step t = R/(M sqrt(k)) gives RM/sqrt(k); step R/(M sqrt(j+1)) gives RM(2 + log k)/(2 sqrt(k)); Nemirovski-Juditsky-Lan-Shapiro robust stochastic approximation" index="平均化した確率的劣勾配法|へいきんかしたかくりつてきれつこうばいほう, 反復の平均|はんぷくのへいきん" refname="平均化した確率的劣勾配法"}
+$f$, $C$, $M$ と確率的劣勾配オラクルを \ref{opt:stochastic-subgradient-oracle} のとおりとし、$x^{\ast}\in C$ を $C$ 上の $f$ の最小点、$f^{\ast}\defeq f(x^{\ast})$ とする。\ref{opt:sgd} を $P=P_{C}$ として、$C$ に値をとる $x_{0}$（$E\abs{x_{0}-x^{\ast}}^{2}\le R^{2}$）と刻み幅 $t_{j}>0$ で行い、
+$$
+\bar x_{k}\defeq\frac{\sum_{j<k}t_{j}x_{j}}{\sum_{j<k}t_{j}}
+$$
+とおく。このとき $\bar x_{k}\in C$ で、
+$$
+E[f(\bar x_{k})]-f^{\ast}\le\frac{R^{2}+M^{2}\sum_{j<k}t_{j}^{2}}{2\sum_{j<k}t_{j}}
+\label{opt:eq-sgc-averaged}
+$$
+である。
+1. 反復回数 $k$ を先に決めて $t_{j}\defeq\frac{R}{M\sqrt k}$（$j<k$）とすると、$E[f(\bar x_{k})]-f^{\ast}\le\frac{RM}{\sqrt k}$ である。
+2. $t_{j}\defeq\frac{R}{M\sqrt{j+1}}$ とすると、すべての $k\ge1$ で $E[f(\bar x_{k})]-f^{\ast}\le\frac{RM(2+\log k)}{2\sqrt k}$ である。
+:::
+
+::: intuition
+凸関数では、一つ一つの反復は雑音でぶれても、反復の平均をとれば関数値の誤差は反復回数の平方根に反比例して減る。刻み幅を $1/\sqrt k$ 程度にとるのが、初期誤差を縮める速さと雑音の蓄積とのつりあいになる。
+:::
+
+::: proof
+$e_{j}\defeq x_{j}-x^{\ast}$ とおく。
+
+**Step 1（補題の適用）.** 【主張：各 $j$ で $x_{j}\in C$ であり、$E[G_{j}\mid\mathcal F_{j}]=m(x_{j})\in\partial f(x_{j})$、$E[\abs{G_{j}}^{2}\mid\mathcal F_{j}]\le M^{2}$ である。】 $x_{0}\in C$ で、以後は $P_{C}$ の値なので $x_{j}\in C$ である。\ref{opt:sgd-conditional-moments} の増大の条件は $C$ の外では仮定していないが、$\tilde G(x,w)\defeq G(P_{C}(x),w)$ は可測で $E\abs{\tilde G(x,\xi)}^{2}\le M^{2}$ をすべての $x$ で満たし、$x_{j}\in C$ では $\tilde G(x_{j},\xi_{j})=G_{j}$ なので、$\tilde G$ で作った点列は $(x_{j})$ と一致する。補題を $\tilde G$ に当てはめると、$E[G_{j}\mid\mathcal F_{j}]=m(x_{j})$ と $E[\abs{G_{j}}^{2}\mid\mathcal F_{j}]=\abs{m(x_{j})}^{2}+v(x_{j})=E\abs{G(y,\xi)}^{2}$（$y=x_{j}$ を代入したもの）$\le M^{2}$ を得る（\ref{opt:sgd-conditional-moments.1}・\ref{opt:sgd-conditional-moments.3}）。
+
+**Step 2（一歩の評価）.** 【主張：$E[\abs{e_{j+1}}^{2}\mid\mathcal F_{j}]\le\abs{e_{j}}^{2}-2t_{j}\langle m(x_{j}),e_{j}\rangle+t_{j}^{2}M^{2}$ である。】 $x^{\ast}\in C$ から $P_{C}(x^{\ast})=x^{\ast}$ で、$P_{C}$ は 1-リプシッツ（\ref{opt:projection.2}）なので $\abs{e_{j+1}}=\abs{P_{C}(x_{j}-t_{j}G_{j})-P_{C}(x^{\ast})}\le\abs{e_{j}-t_{j}G_{j}}$ である。右辺の二乗を展開して条件付き期待値をとり、既知のものの取り出し（\ref{prb:conditional-properties.4}）と Step 1 を使えば主張を得る。
+
+**Step 3（劣勾配の不等式）.** 【主張：$f(x_{j})$ は可積分で、$2t_{j}E[f(x_{j})-f^{\ast}]\le E\abs{e_{j}}^{2}-E\abs{e_{j+1}}^{2}+t_{j}^{2}M^{2}$ である。】 $m(x_{j})\in\partial f(x_{j})$ なので劣勾配の定義から $f^{\ast}\ge f(x_{j})+\langle m(x_{j}),x^{\ast}-x_{j}\rangle$、すなわち $0\le f(x_{j})-f^{\ast}\le\langle m(x_{j}),e_{j}\rangle$ である（左の不等式は $x_{j}\in C$ と $x^{\ast}$ の最小性による）。$\abs{m(x_{j})}\le M$（\ref{opt:sgd-conditional-moments.1}）と $e_{j}\in L^{2}$ から右辺は可積分で、$f$ は連続（\ref{opt:convex-locally-lipschitz}）なので $f(x_{j})$ は可測かつ可積分である。Step 2 の期待値をとり（\ref{prb:conditional-properties.3}）、$\langle m(x_{j}),e_{j}\rangle\ge f(x_{j})-f^{\ast}$ を代入すれば主張を得る。
+
+**Step 4（和と平均）.** 【主張：\eqref{opt:eq-sgc-averaged} が成り立つ。】 Step 3 を $j=0,\dots,k-1$ について足すと、右辺の差は打ち消し合って
+$$
+2\sum_{j<k}t_{j}E[f(x_{j})-f^{\ast}]\le E\abs{e_{0}}^{2}-E\abs{e_{k}}^{2}+M^{2}\sum_{j<k}t_{j}^{2}\le R^{2}+M^{2}\sum_{j<k}t_{j}^{2}
+$$
+となる。$\bar x_{k}$ は $C$ の点 $x_{j}$ の凸結合なので $C$ に属し、イェンセンの不等式（\ref{opt:convex-basic}）から $f(\bar x_{k})\le\sum_{j<k}t_{j}f(x_{j})/\sum_{j<k}t_{j}$ である。期待値をとって上の式で割れば \eqref{opt:eq-sgc-averaged} を得る。
+
+**Step 5（刻み幅の選び方）.** 【主張：1 と 2 が成り立つ。】 1 では $\sum_{j<k}t_{j}=\frac{R\sqrt k}{M}$、$\sum_{j<k}t_{j}^{2}=\frac{R^{2}}{M^{2}}$ なので、右辺は $\frac{2R^{2}}{2R\sqrt k/M}=\frac{RM}{\sqrt k}$ である。2 では $\sum_{j<k}\frac1{\sqrt{j+1}}\ge k\cdot\frac1{\sqrt k}=\sqrt k$、$\sum_{j<k}\frac1{j+1}\le1+\int_{1}^{k}\frac{ds}s=1+\log k$ なので、右辺は $\frac{R^{2}(2+\log k)}{2R\sqrt k/M}$ 以下である。
+
+::: hypcheck
+- **凸性**：Step 3 の劣勾配の不等式と、Step 4 のイェンセンの不等式で使った。凸でない関数では、局所的な最小点が複数あって平均した点の値が悪くなりうるので、次節のように勾配の大きさで測る。
+- **二乗平均の有界性 $M^{2}$**：Step 2 で $t_{j}^{2}M^{2}$ を出すのに、Step 3 で $m(x_{j})$ の有界性に使った。$f$ が $M$-リプシッツなら劣勾配は $M$ 以下（\ref{opt:subgradient-method}）で、雑音の分散 $\sigma^{2}$ と合わせて $M^{2}$ を劣勾配の上界の二乗と $\sigma^{2}$ の和にとれる。
+- **平均をとること**：Step 4 でイェンセンの不等式を使うためだけに必要だった。最後の反復 $x_{k}$ については $E[f(x_{k})]-f^{\ast}=O(\log k/\sqrt k)$ が O. Shamir, T. Zhang（ICML 2013、PMLR 28, 71–79、arXiv:1212.1824）で示され、刻み幅 $\propto1/\sqrt{j}$ などの標準的な選び方では $\log k$ の因子を除けない例が N. J. A. Harvey, C. Liaw, Y. Plan, S. Randhawa（arXiv:1812.05217）で与えられている（どちらも書誌と要旨を 2027-01-02 に確認した。ここでは証明しない）。
+- **$x^{\ast}\in C$ と射影**：Step 2 の非拡大性の議論で使った。$C=\R^{d}$ でもよいが、そのときも $M^{2}$ の条件は反復が動く範囲全体で要る。
+- **滑らかさ**：使わなかった。
+:::
+:::
+
+::: example
+$f(x)=\abs x$（$x\in\R$）、$C=[-1,1]$、$G(x,\xi)=\operatorname{sgn}(x)+\xi$（$\operatorname{sgn}(0)\defeq0$、$E\xi=0$、$E\xi^{2}=\sigma^{2}$）とすると、$m(x)=\operatorname{sgn}(x)\in\partial f(x)$、$E\abs{G(x,\xi)}^{2}\le1+\sigma^{2}$ である。$x_{0}=1$、$R=1$、$M=\sqrt{1+\sigma^{2}}$ として 1 を使うと、$E\abs{\bar x_{k}}\le\sqrt{(1+\sigma^{2})/k}$ を得る。$\sigma=0$ でも、一定の刻み幅 $\frac1{\sqrt k}$ では反復は $0$ のまわりを幅 $\frac1{\sqrt k}$ で往復するので、この例では次数 $1/\sqrt k$ は刻み幅の選び方から来ている。
+:::
+
+## 凸でない場合：勾配の大きさの $O(1/\sqrt k)$ {#opt:sec-sgc-nonconvex}
+
+凸でない関数では最小点への収束は期待できない。決定的な勾配法と同じく、勾配が小さい点（近似的な停留点）を見つけることを目標にする。
+
+::: theorem 凸でない関数での確率的勾配法 {#opt:sgd-nonconvex keywords="SGD for nonconvex L-smooth f bounded below with unbiased oracle of variance sigma^2 and constant step 0 < t <= 1/L: (1/k) sum_{j<k} E|grad f(x_j)|^2 <= 2(E f(x_0) - inf f)/(t k) + L t sigma^2; with t = min(1/L, sqrt(2 Delta/(L sigma^2 k))) the bound is 2 L Delta/k + 2 sigma sqrt(2 L Delta / k); randomized output x_R with R uniform (Ghadimi-Lan 2013)" index="確率的勾配法の収束（非凸）|かくりつてきこうばいほうのしゅうそくひとつ, 近似停留点|きんじていりゅうてん" refname="凸でない関数での確率的勾配法"}
+$f\colon\R^{d}\to\R$ を $L$ 平滑で $f^{\inf}\defeq\inf f>-\infty$ とし、オラクルは不偏で分散が $\sigma^{2}$ 以下とする。確率的勾配法（$P$ は恒等写像）を一定の刻み幅 $t\in(0,\frac1L]$ で行う。このとき $f(x_{0})$ は可積分で、すべての $k\ge1$ で
+$$
+\frac1k\sum_{j<k}E\abs{\nabla f(x_{j})}^{2}\le\frac{2\bigl(E[f(x_{0})]-f^{\inf}\bigr)}{tk}+Lt\sigma^{2}
+\label{opt:eq-sgc-nonconvex}
+$$
+である。
+1. 左辺は $\min_{j<k}E\abs{\nabla f(x_{j})}^{2}$ 以上である。また、$\{0,\dots,k-1\}$ 上の一様分布に従い $\mathcal F_{k}$ と独立な確率変数 $\rho$ をとると、左辺は $E\abs{\nabla f(x_{\rho})}^{2}$ に等しい。
+2. $\Delta\ge E[f(x_{0})]-f^{\inf}$、$\Delta>0$ として $t\defeq\min\bigl(\frac1L,\sqrt{\frac{2\Delta}{L\sigma^{2}k}}\bigr)$（$\sigma=0$ なら $t=\frac1L$）とすると、
+$$
+\frac1k\sum_{j<k}E\abs{\nabla f(x_{j})}^{2}\le\frac{2L\Delta}k+2\sigma\sqrt{\frac{2L\Delta}k}
+$$
+である。
+:::
+
+::: intuition
+凸でない関数でも、刻み幅をうまく選べば、それまでに通った点のどれか（あるいは一様に選んだ一つ）での勾配の二乗の期待値は、反復回数の平方根に反比例して小さくなる。雑音がなければ決定的な勾配法と同じ $1/k$ の速さに戻る。
+:::
+
+::: proof
+**Step 1（可積分性と一歩の評価）.** 【主張：$f(x_{j})$ は可積分で、$E[f(x_{j+1})\mid\mathcal F_{j}]\le f(x_{j})-\frac t2\abs{\nabla f(x_{j})}^{2}+\frac{Lt^{2}\sigma^{2}}2$ である。】 \ref{opt:descent-lemma.1} を $f$ と $-f$（これも $L$ 平滑）に使うと $\abs{f(y)-f(0)-\langle\nabla f(0),y\rangle}\le\frac L2\abs y^{2}$ なので、$x_{j}\in L^{2}$（\ref{opt:sgd-conditional-moments.2}。前提は同じページの注意で確かめた）から $f(x_{j})$ は可積分である。同じ補題を $x=x_{j}$、$y=x_{j+1}=x_{j}-tG_{j}$ に使うと
+$$
+f(x_{j+1})\le f(x_{j})-t\langle\nabla f(x_{j}),G_{j}\rangle+\frac{Lt^{2}}2\abs{G_{j}}^{2}
+$$
+である。条件付き期待値をとると、\ref{opt:sgd-conditional-moments.3} と $m=\nabla f$、$v\le\sigma^{2}$ から右辺は $f(x_{j})-t\abs{\nabla f(x_{j})}^{2}+\frac{Lt^{2}}2(\abs{\nabla f(x_{j})}^{2}+\sigma^{2})$ 以下になる。$Lt\le1$ から $t-\frac{Lt^{2}}2\ge\frac t2$ で、主張を得る。
+
+**Step 2（和）.** 【主張：\eqref{opt:eq-sgc-nonconvex} が成り立つ。】 Step 1 の期待値をとって $j=0,\dots,k-1$ について足すと
+$$
+\frac t2\sum_{j<k}E\abs{\nabla f(x_{j})}^{2}\le E[f(x_{0})]-E[f(x_{k})]+\frac{kLt^{2}\sigma^{2}}2
+$$
+である。$f(x_{k})\ge f^{\inf}$ を使い、両辺に $\frac2{tk}$ を掛ければよい。
+
+**Step 3（出力の選び方）.** 【主張：1 が成り立つ。】 平均は最小値以上である。$\rho$ と $\mathcal F_{k}$ が独立で、$\abs{\nabla f(x_{j})}^{2}$（$j<k$）は $\mathcal F_{k}$ 可測かつ可積分（$\abs{\nabla f(x)}\le\abs{\nabla f(0)}+L\abs x$ による）なので、\ref{prb:independence-criteria.3} から $E[\abs{\nabla f(x_{j})}^{2}1_{\{\rho=j\}}]=\frac1kE\abs{\nabla f(x_{j})}^{2}$ である。$\abs{\nabla f(x_{\rho})}^{2}=\sum_{j<k}\abs{\nabla f(x_{j})}^{2}1_{\{\rho=j\}}$ の期待値をとれば主張を得る。
+
+**Step 4（刻み幅の選び方）.** 【主張：2 が成り立つ。】 $s\defeq\sqrt{2L\Delta/k}$ とおく。$t=\sqrt{\frac{2\Delta}{L\sigma^{2}k}}<\frac1L$ の場合、\eqref{opt:eq-sgc-nonconvex} の右辺は $\frac{2\Delta}{tk}+Lt\sigma^{2}=\sigma s+\sigma s=2\sigma s$ である。$t=\frac1L$ の場合は $\frac1L\le\sqrt{\frac{2\Delta}{L\sigma^{2}k}}$、すなわち $\sigma^{2}\le s^{2}$ なので、右辺は $\frac{2L\Delta}k+\sigma^{2}\le\frac{2L\Delta}k+\sigma s$ である。どちらの場合も主張の右辺以下である。
+
+::: hypcheck
+- **$L$ 平滑性と $t\le\frac1L$**：Step 1 で降下補題を使い、$t-\frac{Lt^{2}}2\ge\frac t2$ に使った。
+- **下に有界**：Step 2 で $E[f(x_{k})]\ge f^{\inf}$ に使った。$f(x)=-x$ なら勾配はつねに $1$ で、評価は成り立たない。
+- **不偏性と分散の有界性**：Step 1 の条件付き期待値で使った。
+- **凸性**：使わなかった。
+- **$\rho$ の独立性**：Step 3 で使った。$\rho$ を反復の結果を見て選ぶ（たとえば $\abs{G_{j}}$ が最小の $j$）と、この等式は成り立たない。
+:::
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{opt:sgd-convex-averaged} は $f$ の微分可能性を使わず、$M^{2}$ の条件も $C$ の上でだけ使う。$C$ が有界なら $R$ を $C$ の直径にとれる。\ref{opt:sgd-nonconvex} では、分散の条件を $E\abs{G(x,\xi)-\nabla f(x)}^{2}\le\sigma^{2}+B\abs{\nabla f(x)}^{2}$ に弱めても、$t\le\frac1{L(1+B)}$ とすれば同じ議論が通る。
+
+**変形と一般化.** 凸な場合の平均化と刻み幅 $1/\sqrt k$ の組み合わせは、A. Nemirovski, A. Juditsky, G. Lan, A. Shapiro, Robust stochastic approximation approach to stochastic programming, SIAM J. Optim. 19 (2009), no. 4, 1574–1609 で、ユークリッドでない距離を使うミラー降下法の形で「頑健な確率近似」として体系化された（書誌と要旨は 2027-01-02 に dblp と図書館の目録で確認した。本文は読んでいない）。凸でない場合の一様に選んだ出力による評価は、S. Ghadimi, G. Lan, Stochastic first- and zeroth-order methods for nonconvex stochastic programming, SIAM J. Optim. 23 (2013), no. 4, 2341–2368（arXiv:1309.5549）による（書誌と要旨を 2027-01-02 に確認した。本文の定理の定数は確認していない）。凸でない場合の $\varepsilon$-停留点（$E\abs{\nabla f}\le\varepsilon$）を見つけるのに必要なオラクルの呼び出し回数は、この模型では最悪の場合 $\varepsilon^{-4}$ の定数倍以上必要であることが示されている（Y. Arjevani, Y. Carmon, J. C. Duchi, D. J. Foster, N. Srebro, B. Woodworth, Lower bounds for non-convex stochastic optimization, Math. Program.（2023）165–214、doi:10.1007/s10107-022-01822-7、arXiv:1912.02365。書誌と要旨を 2027-01-02 に確認した。ここでは証明しない）。2 の評価で $\sqrt{2L\Delta/k}\cdot\sigma\le\varepsilon^{2}$ となる $k$ はおよそ $\varepsilon^{-4}$ なので、確率的勾配法は次数の意味で改善できない。
+
+**高い視点から.** 二つの定理はどちらも「ポテンシャルの一歩の減少量 $\ge$ 目標の量 $-$ 雑音の項」を足し合わせる議論（凸な場合は $\abs{x-x^{\ast}}^{2}$、凸でない場合は $f$ 自身）である。和をとると雑音は $\sum t_{j}^{2}$ で、目標は $\sum t_{j}$ で積み上がるので、刻み幅を小さくするほど雑音は相対的に小さくなるが歩みも遅くなり、その釣り合いが $1/\sqrt k$ を決める。比喩で言えば、揺れる船の上で目標に向かって歩くとき、歩幅を半分にすると揺れによるぶれは 4 分の 1 になるが、進む距離も半分になる。
+:::
+
+## 問題 {#opt:sec-sgc-problems}
+
+::: problem {#opt:prob-sgc-averaging-needed}
+\ref{opt:sgd-convex-averaged} の証明の Step 4 の前の式から、平均をとらずに $\min_{j<k}E[f(x_{j})]-f^{\ast}$ についても同じ右辺の評価が成り立つことを示せ。
+:::
+
+::: solution
+Step 4 の最初の式から $2\bigl(\sum_{j<k}t_{j}\bigr)\min_{j<k}E[f(x_{j})-f^{\ast}]\le2\sum_{j<k}t_{j}E[f(x_{j})-f^{\ast}]\le R^{2}+M^{2}\sum_{j<k}t_{j}^{2}$ で、割れば主張を得る。ただし、どの $j$ で最小になるかは $f$ の値を知らないと分からないので、算法の出力としては平均 $\bar x_{k}$ の方が使いやすい。
+:::
+
+::: problem {#opt:prob-sgc-deterministic-limit}
+\ref{opt:sgd-nonconvex} で $\sigma=0$ とすると、$\min_{j<k}\abs{\nabla f(x_{j})}^{2}\le\frac{2(f(x_{0})-f^{\inf})}{tk}$（$x_{0}$ は定数）となり、\ref{opt:gd-nonconvex} の $0<t\le\frac1L$ の場合と一致することを確かめよ。
+:::
+
+::: solution
+$\sigma=0$ なら分散の条件から $G(x,\xi)=\nabla f(x)$（a.s.）で、点列は決定的な勾配法と a.s. 一致する。\eqref{opt:eq-sgc-nonconvex} の第 2 項は $0$ で、左辺の平均は最小値以上なので主張の不等式を得る。\ref{opt:gd-nonconvex} の評価は $\frac{f(x_{0})-f^{\ast}}{kt(1-Lt/2)}$ で、$t\le\frac1L$ なら $1-\frac{Lt}2\ge\frac12$ から $\frac{2(f(x_{0})-f^{\ast})}{tk}$ 以下であり、同じ形になる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

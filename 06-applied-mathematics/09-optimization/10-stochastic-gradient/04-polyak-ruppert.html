@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ポリャク–ルパートの平均化 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/10-stochastic-gradient/04-polyak-ruppert.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ポリャク–ルパートの平均化 {#opt:page-polyak-ruppert keywords="Polyak-Ruppert averaging, averaged stochastic gradient, step sizes t_k = t_0 (k+1)^{-kappa} with 1/2 < kappa < 1, quadratic objective with additive noise, mean squared error E|x_k - x*|^2 <= C t_k, Abel summation, asymptotic normality sqrt(n)(x_bar_n - x*) => N(0, A^{-1} S A^{-1}), n E|x_bar_n - x*|^2 -> tr(A^{-1} S A^{-1}), asymptotic efficiency, Polyak-Juditsky 1992, Ruppert 1988"}
+
+前のページまでで見たとおり、確率的勾配法の最後の反復の二乗誤差は、刻み幅 $\frac{2}{\mu(k+\gamma)}$ のように強凸性の定数 $\mu$ に合わせて刻み幅を選んではじめて $O(1/k)$ になり（\ref{opt:sgd-strongly-convex-decreasing}）、選び方を誤ると遅くなる。ポリャクとルパートが独立に見いだしたのは、**刻み幅をそれより大きく $k^{-\kappa}$（$\frac12<\kappa<1$）で減らし、反復の算術平均をとる**と、$\mu$ を知らなくても $O(1/n)$ が得られ、しかも漸近的な共分散が最良の $A^{-1}SA^{-1}$ になる、という事実である。このページでは、目的関数が 2 次関数で雑音が加法的な場合に、この**平均化**の漸近正規性を完全に証明し、一般の場合の定理を主張と出典で述べる。
+
+## 記法と定義の確認 {#opt:sec-pr-notation}
+
+::: notation
+- 記号は \ref{opt:page-sgd-strongly-convex} に従う。$\R^{d}$ 値確率変数の法則収束 $W_{n}\Rightarrow W$ は \ref{stat:multivariate-weak-convergence} のとおりとし、\ref{stat:slutsky-multivariate}、\ref{stat:multivariate-clt}、多次元正規分布 $N(m,\Sigma)$（\ref{prb:multivariate-normal}）とその線形変換（\ref{prb:multivariate-normal-properties}）を使う。確率収束 $\xrightarrow{P}$ を示すのにマルコフの不等式（\ref{meas:markov.1}）を使う。
+- 対称行列 $B$ の作用素ノルム $\norm B\defeq\max_{\abs u=1}\abs{Bu}$ は、\ref{lin:spectral-theorem} から固有値の絶対値の最大値に等しい。
+- $L^{2}$ のノルムを $\norm X_{2}\defeq(E\abs X^{2})^{1/2}$ と書き、ミンコフスキーの不等式 $\norm{X+Y}_{2}\le\norm X_{2}+\norm Y_{2}$ を使う。
+- **選択公理**：使わない（$\ZF$）。
+:::
+
+## 2 次関数の模型 {#opt:sec-pr-model}
+
+::: definition 加法的な雑音をもつ 2 次関数の模型 {#opt:quadratic-noise-model keywords="quadratic model: f(x) = (1/2) <x - x*, A (x - x*)> with A symmetric, spectrum in [mu, L], mu > 0; oracle G(x, eps) = A(x - x*) + eps with E eps = 0, covariance S = E[eps eps^T]; SGD with steps t_k = t_0 (k+1)^{-kappa}, 1/2 < kappa < 1, 0 < t_0 <= 1/L; averaged iterate x_bar_n = (1/n) sum_{k<n} x_k" index="ポリャク–ルパートの平均化|ぽりゃくるぱーとのへいきんか, 平均化した確率的勾配法|へいきんかしたかくりつてきこうばいほう" refname="加法的な雑音をもつ 2 次関数の模型"}
+$A$ を固有値が $[\mu,L]$（$0<\mu\le L$）に入る $d$ 次の実対称行列、$x^{\ast}\in\R^{d}$ とし、$f(x)\defeq\frac12\langle x-x^{\ast},A(x-x^{\ast})\rangle$ とする。$\varepsilon$ を $E\abs\varepsilon^{2}<\infty$、$E\varepsilon=0$ の $\R^{d}$ 値確率変数とし、共分散行列を $S\defeq E[\varepsilon\varepsilon^{\top}]$ とする。オラクルを $(\varepsilon,G)$、$G(x,e)\defeq A(x-x^{\ast})+e$ とし、独立で $\varepsilon$ と同じ法則の $\varepsilon_{0},\varepsilon_{1},\dots$ と定数 $x_{0}$ から、刻み幅
+$$
+t_{k}\defeq t_{0}(k+1)^{-\kappa}\qquad\Bigl(\frac12<\kappa<1,\ 0<t_{0}\le\frac1L\Bigr)
+$$
+で確率的勾配法 $x_{k+1}=x_{k}-t_{k}G(x_{k},\varepsilon_{k})$ を行う。反復の算術平均
+$$
+\bar x_{n}\defeq\frac1n\sum_{k<n}x_{k}\qquad(n\ge1)
+$$
+を**ポリャク–ルパートの平均**という。
+:::
+
+::: intuition
+目的関数は最小点 $x^{\ast}$ を底とするお椀形の 2 次関数で、オラクルは本当の勾配に、点によらない同じ分布の雑音を足したものを返す。刻み幅はゆっくり減らし、これまでの反復すべての平均を答えとする。
+:::
+
+この模型は $\nabla f(x)=A(x-x^{\ast})$ で、オラクルは不偏で分散は $E\abs\varepsilon^{2}=\operatorname{tr}S$ に等しく、$f$ は $\mu$ 強凸で $L$ 平滑である。$\mathcal F_{k}\defeq\sigma(\varepsilon_{0},\dots,\varepsilon_{k-1})$ とすると $\varepsilon_{k}$ は $\mathcal F_{k}$ と独立で、$e_{k}\defeq x_{k}-x^{\ast}$ は
+$$
+e_{k+1}=(I-t_{k}A)e_{k}-t_{k}\varepsilon_{k}
+\label{opt:eq-pr-recursion}
+$$
+を満たし、帰納法で $\mathcal F_{k}$ 可測な $L^{2}$ の元である。
+
+## 最後の反復の二乗誤差 {#opt:sec-pr-mse}
+
+::: lemma 最後の反復の二乗誤差 {#opt:pr-mse keywords="in the quadratic model with t_k = t_0 (k+1)^{-kappa}, kappa < 1: E|x_k - x*|^2 <= C t_k for a constant C; the last iterate has error of the order of the step size" index="最後の反復の二乗誤差|さいごのはんぷくのにじょうごさ"}
+\ref{opt:quadratic-noise-model} の設定で、$s\defeq\operatorname{tr}S$ とおく。定数 $C$ があって、すべての $k$ で $E\abs{e_{k}}^{2}\le Ct_{k}$ である。
+:::
+
+::: proof
+**Step 1（漸化式）.** 【主張：$a_{k}\defeq E\abs{e_{k}}^{2}$ は $a_{k+1}\le(1-\mu t_{k})a_{k}+st_{k}^{2}$ を満たす。】 \eqref{opt:eq-pr-recursion} を展開すると $\abs{e_{k+1}}^{2}=\abs{(I-t_{k}A)e_{k}}^{2}-2t_{k}\langle(I-t_{k}A)e_{k},\varepsilon_{k}\rangle+t_{k}^{2}\abs{\varepsilon_{k}}^{2}$ である。$(I-t_{k}A)e_{k}$ の各成分は $\mathcal F_{k}$ 可測、$\varepsilon_{k}$ の各成分はそれと独立なので、\ref{prb:independence-criteria.3} から中央の項の期待値は $0$ である。$I-t_{k}A$ の固有値は $1-t_{k}\lambda$（$\lambda\in[\mu,L]$）で、$t_{k}\le t_{0}\le\frac1L$ から $[0,1-t_{k}\mu]$ に入るので $\norm{I-t_{k}A}\le1-t_{k}\mu$ である。したがって $a_{k+1}\le(1-t_{k}\mu)^{2}a_{k}+t_{k}^{2}s\le(1-t_{k}\mu)a_{k}+t_{k}^{2}s$ である。
+
+**Step 2（刻み幅の減り方）.** 【主張：$t_{k}-t_{k+1}\le\frac{\kappa t_{k}}{k+1}$ である。】 $u\mapsto u^{-\kappa}$ に平均値の定理を使うと、$(k+1)^{-\kappa}-(k+2)^{-\kappa}\le\kappa(k+1)^{-\kappa-1}$ で、$t_{0}$ を掛ければ主張を得る。
+
+**Step 3（帰納法）.** 【主張：ある $C$ ですべての $k$ について $a_{k}\le Ct_{k}$ である。】 $(K+1)^{1-\kappa}\ge\frac{2\kappa}{t_{0}\mu}$ となる最小の整数 $K\ge0$ をとり（$1-\kappa>0$ なので存在する）、$C\defeq\max\bigl(\frac{2s}\mu,\max_{k\le K}\frac{a_{k}}{t_{k}}\bigr)$ とおく。$k\le K$ では定義から $a_{k}\le Ct_{k}$ である。$k\ge K$ で $a_{k}\le Ct_{k}$ と仮定すると、Step 1 から
+$$
+a_{k+1}\le Ct_{k}-C\mu t_{k}^{2}+st_{k}^{2}\le Ct_{k}-\frac{C\mu}2t_{k}^{2}
+$$
+である（$s\le\frac{C\mu}2$ を使った）。$t_{k}^{2}=t_{k}\cdot t_{0}(k+1)^{-\kappa}$ と $(k+1)^{1-\kappa}\ge\frac{2\kappa}{t_{0}\mu}$ から $\frac{C\mu}2t_{k}^{2}\ge\frac{C\kappa t_{k}}{k+1}$ で、Step 2 からこれは $C(t_{k}-t_{k+1})$ 以上である。よって $a_{k+1}\le Ct_{k+1}$ となる。
+:::
+
+最後の反復の二乗誤差は刻み幅の程度 $t_{k}\asymp k^{-\kappa}$ にとどまり、$\kappa<1$ では $1/k$ より遅い。平均化はこれを $1/n$ に改善する。
+
+## 漸近正規性 {#opt:sec-pr-normality}
+
+::: theorem ポリャク–ルパートの平均化の漸近正規性（2 次関数） {#opt:polyak-ruppert-quadratic keywords="asymptotic normality of Polyak-Ruppert averaging in the quadratic model: sqrt(n)(x_bar_n - x*) => N(0, A^{-1} S A^{-1}) and n E|x_bar_n - x*|^2 -> tr(A^{-1} S A^{-1}); proof by A e_k = (e_k - e_{k+1})/t_k - eps_k, Abel summation and the multivariate central limit theorem" index="ポリャク–ルパートの平均化の漸近正規性|ぽりゃくるぱーとのへいきんかのぜんきんせいきせい" refname="ポリャク–ルパートの平均化の漸近正規性"}
+\ref{opt:quadratic-noise-model} の設定で、次が成り立つ。
+1. $\sqrt n(\bar x_{n}-x^{\ast})\Rightarrow N(0,A^{-1}SA^{-1})$ である。
+2. $nE\abs{\bar x_{n}-x^{\ast}}^{2}\to\operatorname{tr}(A^{-1}SA^{-1})$ である。
+:::
+
+::: intuition
+刻み幅をゆっくり減らして反復を平均すると、平均の誤差は標本平均と同じく $1/\sqrt n$ の大きさの正規分布に近づき、その共分散は、行列 $A$ を知っていて雑音の平均を直接使える場合と同じ最良のもの $A^{-1}SA^{-1}$ になる。刻み幅の定数 $t_{0}$ や指数 $\kappa$ は極限に現れない。
+:::
+
+::: proof
+$\bar e_{n}\defeq\bar x_{n}-x^{\ast}=\frac1n\sum_{k<n}e_{k}$、$W_{n}\defeq\frac1{\sqrt n}\sum_{k<n}\varepsilon_{k}$ とおく。
+
+**Step 1（平均の表示）.** 【主張：$\sqrt n\,\bar e_{n}=-A^{-1}W_{n}+A^{-1}r_{n}$、ただし $r_{n}\defeq\frac1{\sqrt n}\bigl(\frac{e_{0}}{t_{0}}-\frac{e_{n}}{t_{n-1}}+\sum_{k=1}^{n-1}e_{k}\bigl(\frac1{t_{k}}-\frac1{t_{k-1}}\bigr)\bigr)$ である。】 \eqref{opt:eq-pr-recursion} を $t_{k}$ で割って移項すると $Ae_{k}=\frac{e_{k}-e_{k+1}}{t_{k}}-\varepsilon_{k}$ である。$k=0,\dots,n-1$ について足すと、和の添字をずらす計算（アーベルの総和）
+$$
+\sum_{k<n}\frac{e_{k}-e_{k+1}}{t_{k}}=\frac{e_{0}}{t_{0}}-\frac{e_{n}}{t_{n-1}}+\sum_{k=1}^{n-1}e_{k}\Bigl(\frac1{t_{k}}-\frac1{t_{k-1}}\Bigr)
+$$
+から $A\sum_{k<n}e_{k}=\sqrt n\,r_{n}-\sqrt nW_{n}$ を得る。$A$ は正定値なので可逆で、両辺に $\frac1{\sqrt n}A^{-1}$ を掛ければ主張になる。
+
+**Step 2（剰余項の評価）.** 【主張：$\norm{r_{n}}_{2}\to0$ である。】 \ref{opt:pr-mse} から $\norm{e_{k}}_{2}\le\sqrt{Ct_{k}}=c_{1}(k+1)^{-\kappa/2}$（$c_{1}\defeq\sqrt{Ct_{0}}$）である。平均値の定理から $\frac1{t_{k}}-\frac1{t_{k-1}}=\frac{(k+1)^{\kappa}-k^{\kappa}}{t_{0}}\le\frac{\kappa k^{\kappa-1}}{t_{0}}$（$k\ge1$。$u^{\kappa-1}$ は減少）である。ミンコフスキーの不等式から
+$$
+\begin{aligned}
+\sqrt n\norm{r_{n}}_{2}&\le\frac{\abs{e_{0}}}{t_{0}}+\frac{c_{1}(n+1)^{-\kappa/2}n^{\kappa}}{t_{0}}+\frac{c_{1}\kappa}{t_{0}}\sum_{k=1}^{n-1}k^{\kappa/2-1}\\
+&\le\frac{\abs{e_{0}}}{t_{0}}+\frac{c_{1}}{t_{0}}n^{\kappa/2}+\frac{2c_{1}}{t_{0}}n^{\kappa/2}
+\end{aligned}
+$$
+である。ここで第 2 項は $t_{n-1}=t_{0}n^{-\kappa}$ と $(n+1)^{-\kappa/2}\le n^{-\kappa/2}$ から、第 3 項は $(k+1)^{-\kappa/2}\le k^{-\kappa/2}$ と、$0<a<1$ について $\sum_{k=1}^{n-1}k^{a-1}\le\int_{0}^{n}u^{a-1}du=\frac{n^{a}}a$（$k^{a-1}\le\int_{k-1}^{k}u^{a-1}du$ による）を $a=\frac\kappa2$ で使って得た。$\sqrt n$ で割ると、$\frac\kappa2<\frac12$ から右辺は $0$ に近づく。
+
+**Step 3（中心極限定理とスルツキーの定理）.** 【主張：1 が成り立つ。】 $\varepsilon_{k}$ は独立同分布で平均 $0$、共分散 $S$ なので、\ref{stat:multivariate-clt} から $W_{n}\Rightarrow Z\sim N(0,S)$ である。\ref{stat:slutsky-multivariate.2} を定数行列 $-A^{-1}$ で使うと $-A^{-1}W_{n}\Rightarrow-A^{-1}Z$ で、\ref{prb:multivariate-normal-properties} から $-A^{-1}Z\sim N(0,A^{-1}SA^{-1})$ である（$A^{-1}$ は対称）。一方、マルコフの不等式から $P(\abs{A^{-1}r_{n}}>\eta)\le\eta^{-2}\norm{A^{-1}}^{2}\norm{r_{n}}_{2}^{2}\to0$ なので、$A^{-1}r_{n}\xrightarrow{P}0$ である。Step 1 と \ref{stat:slutsky-multivariate.1} から 1 を得る。
+
+**Step 4（二乗誤差の極限）.** 【主張：2 が成り立つ。】 $k\ne l$ なら $\varepsilon_{k}$ と $\varepsilon_{l}$ は独立で平均 $0$ なので、\ref{prb:independence-criteria.3} から $E\langle A^{-1}\varepsilon_{k},A^{-1}\varepsilon_{l}\rangle=0$ である。よって $E\abs{A^{-1}W_{n}}^{2}=\frac1n\sum_{k<n}E\abs{A^{-1}\varepsilon_{k}}^{2}=E[\varepsilon^{\top}A^{-2}\varepsilon]=\operatorname{tr}(A^{-1}SA^{-1})$ で、$n$ によらない。Step 1 とミンコフスキーの不等式から $\bigl\lvert\norm{\sqrt n\,\bar e_{n}}_{2}-\norm{A^{-1}W_{n}}_{2}\bigr\rvert\le\norm{A^{-1}}\norm{r_{n}}_{2}\to0$ であり、2 を得る。
+
+::: hypcheck
+- **$\kappa<1$**：\ref{opt:pr-mse} の Step 3 で $K$ の存在に使った。$\kappa=1$（$t_{k}=\frac{t_{0}}{k+1}$）では、$t_{0}\mu$ が小さいと最後の反復が $1/k$ より遅くなり（\see{opt:ex-sgs-small-constant}）、Step 2 の剰余項が $0$ に近づく保証がなくなる。
+- **$\kappa>\frac12$**：このページの証明では使っていない。Step 2 で使ったのは $\kappa<1$ だけで、2 次関数で加法的な雑音の場合には $0<\kappa<1$ なら同じ結論が成り立つ。$\kappa>\frac12$ は、雑音が点に依存する場合や非線形の場合に、剰余項（2 次の項）を抑えるために一般の定理で必要になる条件である。
+- **$t_{0}\le\frac1L$**：\ref{opt:pr-mse} の Step 1 で $\norm{I-t_{k}A}\le1-t_{k}\mu$ に使った。有限個の段を除けば $t_{k}\le\frac1L$ となるので、本質的ではない。
+- **雑音が独立同分布で点によらない**：Step 3 の中心極限定理と Step 4 の交差項の消去に使った。点に依存する雑音ではマルチンゲールの中心極限定理が要る。
+- **$A$ の正定値性**：Step 1 で $A^{-1}$ を使い、\ref{opt:pr-mse} で $\mu>0$ を使った。
+:::
+:::
+
+::: example 最良の共分散 {#opt:polyak-ruppert-efficiency keywords="the covariance A^{-1} S A^{-1} coincides with that of the ideal estimator x* - A^{-1} (1/n) sum eps_k that knows A; in one dimension with step c/(k+1) the last iterate has asymptotic variance c^2 s / (2 c a - 1) >= s / a^2"}
+$A$ を知っている観測者が、$n$ 回のオラクルの値 $G(y,\varepsilon_{k})=A(y-x^{\ast})+\varepsilon_{k}$（$y$ は任意の固定点）から $\hat x_{n}\defeq y-A^{-1}\frac1n\sum_{k<n}G(y,\varepsilon_{k})$ を作ると、$\hat x_{n}-x^{\ast}=-A^{-1}\frac1n\sum_{k<n}\varepsilon_{k}$ で、$\sqrt n(\hat x_{n}-x^{\ast})=-A^{-1}W_{n}$ の共分散はちょうど $A^{-1}SA^{-1}$ である。\ref{opt:polyak-ruppert-quadratic} は、$A$ を知らない確率的勾配法でも、平均化すればこの理想的な推定量と漸近的に同じ精度になることを示している。1 次元（$A=a$、$S=s$）で刻み幅 $\frac c{k+1}$ の最後の反復を使う場合、$a_{k}\defeq E[e_{k}^{2}]$ は $a_{k+1}=(1-\frac{ca}{k+1})^{2}a_{k}+\frac{c^{2}s}{(k+1)^{2}}$ を等号で満たし、$2ca>1$ なら $ka_{k}\to\frac{c^{2}s}{2ca-1}$ となる（ここでは証明しない。$a=s=1$、$c=1,2,\frac34$ について漸化式を $10^{7}$ 段まで計算し、$ka_{k}$ が $1,\frac43,\frac98$ に近づくことを 2027-01-02 に数値で確かめた。この種の漸近正規性の結果は K. L. Chung（1954）と J. Sacks（1958）に遡るとされる。二次資料の記述による）。$\frac{c^{2}}{2ca-1}-\frac1{a^{2}}=\frac{(ca-1)^{2}}{a^{2}(2ca-1)}\ge0$ なので、これは $\frac s{a^{2}}$ 以上で、等号は $c=\frac1a$、すなわち未知の $a$ に合わせた刻み幅のときに限る。
+:::
+
+## 一般の場合 {#opt:sec-pr-general}
+
+::: fact ポリャク–ユディツキーの定理 {#opt:polyak-juditsky-general keywords="Polyak-Juditsky theorem (1992): for stochastic approximation x_{k+1} = x_k - t_k (grad f(x_k) + martingale-difference noise) with a unique minimizer x*, positive definite Hessian H at x*, conditional noise covariance tending to S, and step sizes decreasing more slowly than 1/k (e.g. t_k = t_0 k^{-kappa}, 1/2 < kappa < 1), the averaged iterate satisfies sqrt(n)(x_bar_n - x*) => N(0, H^{-1} S H^{-1}); Ruppert (1988) in one dimension" index="ポリャク–ユディツキーの定理|ぽりゃくゆでぃつきーのていり"}
+$f$ が $\R^{d}$ 上で唯一の最小点 $x^{\ast}$ をもち、$x^{\ast}$ の近くで 2 回微分可能で $H\defeq\nabla^{2}f(x^{\ast})$ が正定値であり、確率的勾配が $\nabla f(x_{k})$ にマルチンゲール差の雑音を加えたもので、その条件付き共分散が $S$ に近づくなどの正則性の条件を満たすとする。刻み幅が $1/k$ よりゆっくり減る適当な条件（$t_{k}=t_{0}k^{-\kappa}$、$\frac12<\kappa<1$ を含む）のもとで、確率的勾配法の反復がほとんど確実に $x^{\ast}$ に収束するならば、平均 $\bar x_{n}$ は $\sqrt n(\bar x_{n}-x^{\ast})\Rightarrow N(0,H^{-1}SH^{-1})$ を満たす。
+:::
+
+ここでは証明しない。出典は B. T. Polyak, A. B. Juditsky, Acceleration of stochastic approximation by averaging, SIAM J. Control Optim. 30 (1992), no. 4, 838–855（doi:10.1137/0330046。書誌と要旨を 2027-01-02 に検索で確認した。要旨によれば、平均化した算法の概収束と、達成できる最良の収束の速さに達することを示している。条件の正確な形は原論文で確認していないので、上の主張は条件を「適当な条件」とぼかして述べた）。1 次元の場合は D. Ruppert, Efficient estimations from a slowly convergent Robbins–Monro process, Technical Report No. 781, School of Operations Research and Industrial Engineering, Cornell University, 1988 が独立に得たとされる（題名は資料によって estimations／estimators、convergent／converging の表記の違いがある。報告書番号と年は二次資料の文献表で 2027-01-02 に確認した。本文は入手していない）。ポリャクはそれに先立って B. T. Polyak, A new method of stochastic approximation type, Avtomatika i Telemekhanika 1990, no. 7, 98–107（英訳 Automation and Remote Control 51 (1990), 937–946）を発表している（Math-Net.ru の書誌と二次資料で 2027-01-02 に確認した）。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{opt:polyak-ruppert-quadratic} の証明は $\kappa>\frac12$ を使わず、雑音の正規性や 3 次以上のモーメントも使わない（\ref{stat:multivariate-clt} は 2 次のモーメントしか要らない）。初期点は定数としたが、$\varepsilon_{0},\varepsilon_{1},\dots$ と独立な $x_{0}\in L^{2}$ でも同じである。
+
+**変形と一般化.** 平均化は、一定の刻み幅と組み合わせても有効である。最小二乗回帰（2 次関数だが雑音が点に依存する場合）では、一定の刻み幅の確率的勾配法を平均すると、強凸性の定数によらない速さで予測誤差が減ることが示されている（F. Bach, E. Moulines, Non-strongly-convex smooth stochastic approximation with convergence rate O(1/n), Advances in Neural Information Processing Systems 26 (NIPS 2013), 773–781、arXiv:1306.2119。書誌と要旨を 2027-01-02 に確認した。要旨によれば、最小二乗回帰では一定の刻み幅の平均化した確率的勾配法が関数値の誤差 $O(1/n)$ を達成する。ここでは証明しない）。最初の反復は初期点の影響を強く受けるので、実際には後半の反復だけを平均する（尾の平均）ことも多い。
+
+**高い視点から.** Step 1 の恒等式 $Ae_{k}=\frac{e_{k}-e_{k+1}}{t_{k}}-\varepsilon_{k}$ は、「反復の差分を刻み幅で割ったもの」が平均をとると小さくなる、という観察である。刻み幅を $1/k$ より大きくとると反復はすばやく最小点の近くに来て、その後は最小点のまわりで振動する。平均化はその振動を打ち消し、残るのは雑音の平均 $W_{n}$ だけになる。比喩で言えば、揺れの大きい振り子の位置を一回ずつ見るのではなく、長時間の平均の位置を見れば、振り子の支点（最小点）がよく分かる。
+:::
+
+## 問題 {#opt:sec-pr-problems}
+
+::: problem {#opt:prob-pr-abel}
+$a_{0},\dots,a_{n}$ を $\R^{d}$ の点、$t_{0},\dots,t_{n-1}>0$ とする。$\sum_{k<n}\frac{a_{k}-a_{k+1}}{t_{k}}=\frac{a_{0}}{t_{0}}-\frac{a_{n}}{t_{n-1}}+\sum_{k=1}^{n-1}a_{k}\bigl(\frac1{t_{k}}-\frac1{t_{k-1}}\bigr)$ を示せ。
+:::
+
+::: solution
+左辺を $\sum_{k=0}^{n-1}\frac{a_{k}}{t_{k}}-\sum_{k=0}^{n-1}\frac{a_{k+1}}{t_{k}}$ と分け、第 2 の和の添字を $k+1\to k$ とずらすと $\sum_{k=1}^{n}\frac{a_{k}}{t_{k-1}}$ になる。第 1 の和から $k=0$ の項、第 2 の和から $k=n$ の項を取り出し、残りの $k=1,\dots,n-1$ の項をまとめれば右辺になる。
+:::
+
+::: problem {#opt:prob-pr-trace}
+\ref{opt:quadratic-noise-model} で $A=\operatorname{diag}(1,\frac1{10})$、$S=I$ のとき、$\operatorname{tr}(A^{-1}SA^{-1})$ を求めよ。また、二つの座標のどちらが平均化した推定の誤差の大部分を占めるかを述べよ。
+:::
+
+::: solution
+$A^{-1}SA^{-1}=A^{-2}=\operatorname{diag}(1,100)$ なので、跡は $101$ である。曲率の小さい第 2 座標（固有値 $\frac1{10}$）が $100$ を占める。曲率が小さい方向では、同じ大きさの雑音が最小点の位置を大きく動かすからである。この値を実際に計算機で確かめた結果は \see{opt:sec-sgo-numerics} にある。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

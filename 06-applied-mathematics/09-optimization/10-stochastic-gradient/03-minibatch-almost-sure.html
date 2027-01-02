@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ミニバッチと概収束 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/10-stochastic-gradient/03-minibatch-almost-sure.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ミニバッチと概収束 {#opt:page-sgd-minibatch-almost-sure keywords="mini-batch stochastic gradient, variance reduced by the factor 1/b for i.i.d. sampling, finite population correction (n - b)/(n - 1) for sampling without replacement, linear speedup up to a critical batch size, almost sure convergence of SGD via the Robbins-Siegmund theorem, step sizes sum t_k = infinity and sum t_k^2 < infinity, convergence to a random minimizer for convex smooth functions (Opial-type argument), liminf of the gradient norm for nonconvex functions"}
+
+確率的勾配法の雑音は、一度に $b$ 個の確率的勾配を求めて平均すれば小さくできる。これが**ミニバッチ**で、分散はちょうど $\frac1b$ 倍になる（有限個のデータから重複なしに選ぶと、さらに小さくなる）。ただし $b$ 個の勾配を求める手間も $b$ 倍になるので、得かどうかは勘定が要る。このページでは、(1) ミニバッチの分散の公式を証明し、(2) それを前の二つのページの収束率に代入して、計算量の総量を固定したときに、ある大きさまではミニバッチが反復回数を $b$ 分の $1$ に減らすだけで精度を損なわないことを示す。後半では、(3) 刻み幅が $\sum t_{k}=\infty$、$\sum t_{k}^{2}<\infty$ を満たすとき、凸で $L$ 平滑な関数の確率的勾配法が、ほとんど確実に最小点の一つに収束することを、\ref{opt:robbins-siegmund} を使って証明する。これは 1 次元の根を求める \ref{opt:robbins-monro} の、最適化の場合の多次元版である。
+
+## 記法と定義の確認 {#opt:sec-sgm-notation}
+
+::: notation
+- 記号は \ref{opt:page-sgd-strongly-convex} に従う（\ref{opt:stochastic-oracle}、\ref{opt:sgd}、\ref{opt:sgd-conditional-moments}、\ref{opt:smooth-strongly-convex-inequalities}）。
+- $\sum_{k}t_{k}=\infty$ かつ $\sum_{k}t_{k}^{2}<\infty$ を**歩幅の条件**（\ref{opt:page-stochastic-approximation} の記法と定義の確認の節と同じ）と呼ぶ。
+- 凸関数 $f$ の最小点の全体 $S$ は凸集合で（\ref{opt:convex-minimizers}）、$f$ の連続性から閉集合である。\ref{opt:projection} を使う。
+- **選択公理**：使わない（$\ZF$）。最小点の集合の稠密な可算部分集合は、有理点の射影として具体的に作る。有界な点列の収束部分列も、$\R^{d}$ では二分法で具体的に選べる。
+:::
+
+## ミニバッチの分散 {#opt:sec-sgm-minibatch}
+
+::: definition ミニバッチ {#opt:minibatch keywords="mini-batch of size b: average of b stochastic gradients G_b(x) = (1/b) sum G(x, xi^i) with xi^1..xi^b i.i.d. copies (sampling with replacement); for a finite sum, average of grad f_i over a uniformly random b-subset (sampling without replacement)" index="ミニバッチ|みにばっち, バッチサイズ|ばっちさいず" refname="ミニバッチ"}
+$(\xi,G)$ を確率的一次オラクルとし、$b\ge1$ を整数とする。
+1. （復元抽出）$\xi$ と同じ法則に従う独立な $\xi^{1},\dots,\xi^{b}$ の組 $\xi^{(b)}\defeq(\xi^{1},\dots,\xi^{b})$ と $G_{b}(x,\xi^{(b)})\defeq\frac1b\sum_{i=1}^{b}G(x,\xi^{i})$ の組を、大きさ $b$ の**ミニバッチ**のオラクルという。
+2. （非復元抽出）$f=\frac1n\sum_{i=1}^{n}f_{i}$、$1\le b\le n$ のとき、大きさ $b$ の部分集合 $S\subseteq\{1,\dots,n\}$ を一様に選び、$G_{S}(x)\defeq\frac1b\sum_{i\in S}\nabla f_{i}(x)$ とする。
+:::
+
+::: intuition
+確率的勾配を一度に $b$ 個求めて平均したものを、一回分の確率的勾配として使う。データが有限個なら、重複を許さずに $b$ 個選ぶこともできる。
+:::
+
+::: proposition ミニバッチの分散 {#opt:minibatch-variance keywords="mini-batch variance: with i.i.d. sampling E G_b = m and E|G_b - m|^2 = v/b; without replacement from n items E|G_S - grad f|^2 = ((n - b)/(n - 1)) v / b with v = (1/n) sum |grad f_i - grad f|^2; finite population correction" index="ミニバッチの分散|みにばっちのぶんさん, 有限母集団修正|ゆうげんぼしゅうだんしゅうせい" refname="ミニバッチの分散"}
+$x$ を固定する。
+1. $E\abs{G(x,\xi)}^{2}<\infty$ なら、$m\defeq E[G(x,\xi)]$、$v\defeq E\abs{G(x,\xi)-m}^{2}$ について、$E[G_{b}(x,\xi^{(b)})]=m$、$E\abs{G_{b}(x,\xi^{(b)})-m}^{2}=\frac vb$ である。
+2. 非復元抽出では、$v\defeq\frac1n\sum_{i}\abs{\nabla f_{i}(x)-\nabla f(x)}^{2}$ について、$E[G_{S}(x)]=\nabla f(x)$、$E\abs{G_{S}(x)-\nabla f(x)}^{2}=\frac{n-b}{n-1}\cdot\frac vb$ である（$n\ge2$）。
+:::
+
+::: intuition
+独立に $b$ 個引いて平均すると、平均は変わらず、ゆらぎの二乗平均はちょうど $b$ 分の $1$ になる。有限個から重複なしに引くと、さらに「まだ引いていない割合」$\frac{n-b}{n-1}$ が掛かり、全部引けば（$b=n$）ゆらぎは消える。
+:::
+
+::: proof
+1：$Y_{i}\defeq G(x,\xi^{i})-m$ とおく。$Y_{i}$ は $\xi^{i}$ の可測関数なので $Y_{1},\dots,Y_{b}$ の各成分は独立な組の関数であり、$E[Y_{i}]=0$、$E\abs{Y_{i}}^{2}=v$ である。平均の式は線形性から従う。$i\ne j$ なら、成分ごとに独立な可積分な確率変数の積の期待値（\ref{prb:independence-criteria.3}）から $E\langle Y_{i},Y_{j}\rangle=\sum_{l}E[Y_{i}^{l}]E[Y_{j}^{l}]=0$ である。したがって
+$$
+E\Bigl\lvert\frac1b\sum_{i}Y_{i}\Bigr\rvert^{2}=\frac1{b^{2}}\Bigl(\sum_{i}E\abs{Y_{i}}^{2}+\sum_{i\ne j}E\langle Y_{i},Y_{j}\rangle\Bigr)=\frac{bv}{b^{2}}
+$$
+となり、主張を得る。
+
+2：$u_{i}\defeq\nabla f_{i}(x)-\nabla f(x)$ とおくと $\sum_{i}u_{i}=0$ で、$G_{S}(x)-\nabla f(x)=\frac1b\sum_{i}1_{\{i\in S\}}u_{i}$ である。$S$ は $\binom nb$ 個の部分集合から一様に選ばれるので、$P(i\in S)=\binom{n-1}{b-1}/\binom nb=\frac bn$、$i\ne j$ について $P(i,j\in S)=\binom{n-2}{b-2}/\binom nb=\frac{b(b-1)}{n(n-1)}$ である（$b=1$ なら後者は $0$）。平均の式は $E[G_{S}(x)]-\nabla f(x)=\frac1b\cdot\frac bn\sum_{i}u_{i}=0$ から従う。二乗を展開すると
+$$
+\begin{aligned}
+E\Bigl\lvert\sum_{i}1_{\{i\in S\}}u_{i}\Bigr\rvert^{2}&=\frac bn\sum_{i}\abs{u_{i}}^{2}+\frac{b(b-1)}{n(n-1)}\sum_{i\ne j}\langle u_{i},u_{j}\rangle\\
+&=\Bigl(\frac bn-\frac{b(b-1)}{n(n-1)}\Bigr)\sum_{i}\abs{u_{i}}^{2}
+\end{aligned}
+$$
+である。ここで $\sum_{i\ne j}\langle u_{i},u_{j}\rangle=\abs{\sum_{i}u_{i}}^{2}-\sum_{i}\abs{u_{i}}^{2}=-\sum_{i}\abs{u_{i}}^{2}$ を使った。係数は $\frac{b(n-b)}{n(n-1)}$ なので、$b^{2}$ で割ると $\frac{n-b}{b(n-1)}\cdot\frac1n\sum_{i}\abs{u_{i}}^{2}$ となる。
+:::
+
+ミニバッチのオラクル $(\xi^{(b)},G_{b})$ を \ref{opt:stochastic-oracle} とみて \ref{opt:sgd} を行うと、\ref{opt:minibatch-variance.1} から、不偏性はそのままで、分散の上界 $\sigma^{2}$ が $\frac{\sigma^{2}}b$ に置き換わる。これを前のページの定理に代入すると次を得る。
+
+::: corollary ミニバッチの効果 {#opt:minibatch-rates keywords="mini-batch SGD: constant step t <= 1/L in the strongly convex case gives noise floor t sigma^2/(mu b); in the nonconvex case with a fixed budget N = k b of stochastic gradients, the stationarity bound is 2 L Delta b / N + 2 sigma sqrt(2 L Delta / N), so batches up to b ~ sigma sqrt(N / (L Delta)) do not hurt (linear speedup)" index="ミニバッチの効果|みにばっちのこうか, 線形加速（ミニバッチ）|せんけいかそくみにばっち"}
+オラクルは不偏で分散が $\sigma^{2}$ 以下とし、大きさ $b$ のミニバッチ（復元抽出）で確率的勾配法を行う。
+1. $f$ が $\mu$ 強凸で $L$ 平滑、一定の刻み幅 $t\in(0,\frac1L]$ なら、$E\abs{x_{k}-x^{\ast}}^{2}\le(1-t\mu)^{k}E\abs{x_{0}-x^{\ast}}^{2}+\frac{t\sigma^{2}}{\mu b}$ である。
+2. $f$ が $L$ 平滑で下に有界、$\Delta\ge E[f(x_{0})]-f^{\inf}$、$\Delta>0$ とする。確率的勾配の総数 $N$ を $b$ の倍数とし、反復回数を $k=\frac Nb$、刻み幅を \ref{opt:sgd-nonconvex.2} の $t$（$\sigma^{2}$ を $\frac{\sigma^{2}}b$ に置き換えたもの）とすると、
+$$
+\frac1k\sum_{j<k}E\abs{\nabla f(x_{j})}^{2}\le\frac{2L\Delta b}{N}+2\sigma\sqrt{\frac{2L\Delta}{N}}
+$$
+である。とくに $b\le\sigma\sqrt{\frac{N}{2L\Delta}}$ なら、右辺は $4\sigma\sqrt{2L\Delta/N}$ 以下で、$b=1$ の場合の評価の $2$ 倍以内に収まる。
+:::
+
+::: intuition
+確率的勾配を使う総数を固定したとき、バッチをある大きさまで大きくしても精度はほとんど落ちず、反復回数（逐次に行う段の数）はバッチの大きさに反比例して減る。バッチの勾配は並列に計算できるので、ある大きさまでは並列化がそのまま速さになる。その大きさを超えると、同じ総数でも精度が落ち始める。
+:::
+
+::: proof
+ミニバッチのオラクルの増大の条件は、$E\abs{G_{b}(x,\xi^{(b)})}^{2}=\abs{\nabla f(x)}^{2}+\frac{v(x)}b$ から $b=1$ の場合と同じように成り立つ。1 は \ref{opt:sgd-strongly-convex-constant} を分散 $\frac{\sigma^{2}}b$ で使えばよい。2 は \ref{opt:sgd-nonconvex.2} を分散 $\frac{\sigma^{2}}b$、反復回数 $k=\frac Nb$ で使うと、右辺は $\frac{2L\Delta b}N+2\frac{\sigma}{\sqrt b}\sqrt{\frac{2L\Delta b}N}$ となり、第 2 項の $\sqrt b$ が打ち消し合う。最後の主張は、$b\le\sigma\sqrt{N/(2L\Delta)}$ のとき $\frac{2L\Delta b}N\le2\sigma\sqrt{2L\Delta/N}$ となることから従う。
+:::
+
+
+## ロビンス–ジークムントの定理による概収束 {#opt:sec-sgm-almost-sure}
+
+前のページまでの結果は期待値の評価だった。ここでは、一本一本の軌道がほとんど確実に収束することを示す。
+
+::: theorem 確率的勾配法の概収束 {#opt:sgd-almost-sure keywords="almost sure convergence of SGD with step sizes sum t_k = infinity, sum t_k^2 < infinity, t_k <= 1/(2L): for convex L-smooth f with nonempty minimizer set S and an unbiased oracle of variance sigma^2, x_k converges almost surely to an S-valued random variable and f(x_k) -> f*; for strongly convex f, x_k -> x*; for nonconvex L-smooth f bounded below, f(x_k) converges and sum t_k |grad f(x_k)|^2 < infinity, so liminf |grad f(x_k)| = 0 almost surely; proof via Robbins-Siegmund and an Opial-type argument" index="確率的勾配法の概収束|かくりつてきこうばいほうのがいしゅうそく" refname="確率的勾配法の概収束"}
+$f\colon\R^{d}\to\R$ を $L$ 平滑とし、オラクルは不偏で分散が $\sigma^{2}$ 以下とする。確率的勾配法（$P$ は恒等写像）を、歩幅の条件を満たし $t_{k}\le\frac1{2L}$ となる刻み幅で行う。
+1. $f$ が凸で、最小点の集合 $S$ が空でないなら、ほとんど確実に $x_{k}$ は $S$ のある点 $x_{\infty}$（確率変数）に収束し、$f(x_{k})\to f^{\ast}$ である。
+2. とくに $f$ が $\mu$ 強凸なら、ほとんど確実に $x_{k}\to x^{\ast}$ である。
+3. $f$ が凸とは限らず $f^{\inf}\defeq\inf f>-\infty$ なら、ほとんど確実に $f(x_{k})$ は有限の極限に収束し、$\sum_{k}t_{k}\abs{\nabla f(x_{k})}^{2}<\infty$、したがって $\liminf_{k}\abs{\nabla f(x_{k})}=0$ である。
+:::
+
+::: intuition
+歩幅の和が無限大で歩幅の二乗の和が有限なら、凸で滑らかな関数の確率的勾配法は、雑音があってもほぼ確実に最小点の一つに落ち着く。どの最小点に落ち着くかは偶然による。凸でなければ、少なくとも勾配が $0$ に近い点を無限回訪れる。
+:::
+
+::: proof
+**Step 1（固定した最小点までの距離）.** 【主張：$z\in S$ について $V_{k}\defeq\abs{x_{k}-z}^{2}$ とおくと、$E[V_{k+1}\mid\mathcal F_{k}]\le V_{k}-t_{k}(f(x_{k})-f^{\ast})+t_{k}^{2}\sigma^{2}$ であり、$f(x_{k})-f^{\ast}$ は非負で可積分である。】 \ref{opt:sgd-strongly-convex-constant} の証明の Step 1 と同じ計算で $E[V_{k+1}\mid\mathcal F_{k}]\le V_{k}-2t_{k}\langle\nabla f(x_{k}),x_{k}-z\rangle+t_{k}^{2}\abs{\nabla f(x_{k})}^{2}+t_{k}^{2}\sigma^{2}$ である。凸関数の 1 階の特徴付け（\ref{opt:convex-differentiable}）から $\langle\nabla f(x_{k}),x_{k}-z\rangle\ge f(x_{k})-f(z)=f(x_{k})-f^{\ast}$、\ref{opt:smooth-strongly-convex-inequalities.1} から $\abs{\nabla f(x_{k})}^{2}\le2L(f(x_{k})-f^{\ast})$ で、$t_{k}\le\frac1{2L}$ から $2t_{k}(1-Lt_{k})\ge t_{k}$ なので主張の不等式を得る。可積分性は \ref{opt:sgd-nonconvex} の証明の Step 1 と同じく $f$ の 2 次の評価と $x_{k}\in L^{2}$ から従う。
+
+**Step 2（ロビンス–ジークムントの定理）.** 【主張：各 $z\in S$ について、ほとんど確実に $\abs{x_{k}-z}$ は収束し、$\sum_{k}t_{k}(f(x_{k})-f^{\ast})<\infty$ である。】 \ref{opt:robbins-siegmund} を $V_{k}$、$\beta_{k}\defeq0$、$\xi_{k}\defeq t_{k}^{2}\sigma^{2}$（定数で和は有限）、$\zeta_{k}\defeq t_{k}(f(x_{k})-f^{\ast})$ に当てはめればよい（どれも非負で適合し可積分である）。
+
+**Step 3（すべての最小点について同時に）.** 【主張：確率 $1$ の事象 $\Omega_{0}$ があって、その上ですべての $z\in S$ について $\abs{x_{k}-z}$ が収束し、$\sum_{k}t_{k}(f(x_{k})-f^{\ast})<\infty$ である。】 $S$ は空でない閉凸集合なので射影 $P_{S}$ が定まる。$D\defeq\{P_{S}(q):q\in\Q^{d}\}$ は $S$ の可算部分集合で、$s\in S$ に収束する有理点の列 $q_{j}$ をとると $\abs{P_{S}(q_{j})-s}=\abs{P_{S}(q_{j})-P_{S}(s)}\le\abs{q_{j}-s}\to0$ なので、$D$ は $S$ で稠密である。Step 2 の事象を $z\in D$ について可算個交わらせたものを $\Omega_{0}$ とする。$\Omega_{0}$ の上で $z\in S$、$z'\in D$ をとると、三角不等式から $\bigl\lvert\abs{x_{k}-z}-\abs{x_{k}-z'}\bigr\rvert\le\abs{z-z'}$ なので、$\abs{x_{k}-z}$ の上極限と下極限の差は $2\abs{z-z'}$ 以下である。$z'$ を $z$ に近づければ差は $0$ で、$\abs{x_{k}-z}$ は収束する。
+
+**Step 4（極限点は最小点で、点列全体が収束する）.** 【主張：$\Omega_{0}$ の上で $x_{k}$ は $S$ のある点に収束する。】 $\Omega_{0}$ の点を固定する。$z\in S$ までの距離が収束するので $(x_{k})$ は有界である。$\sum t_{k}=\infty$ と $\sum t_{k}(f(x_{k})-f^{\ast})<\infty$ から $\liminf_{k}(f(x_{k})-f^{\ast})=0$ である（そうでなければ、ある $c>0$ と $K$ があって $k\ge K$ で $f(x_{k})-f^{\ast}\ge c$ となり、和が発散する）。$f(x_{k_{j}})\to f^{\ast}$ となる部分列をとり、有界性からさらに収束する部分列をとって極限を $\bar x$ とすると、$f$ の連続性から $f(\bar x)=f^{\ast}$、すなわち $\bar x\in S$ である。Step 3 から $\abs{x_{k}-\bar x}$ は収束し、部分列に沿って $0$ に近づくので、極限は $0$ である。よって $x_{k}\to\bar x$ で、$f(x_{k})\to f^{\ast}$ である。$x_{\infty}\defeq\lim x_{k}$（$\Omega_{0}$ の外では $0$ とおく）は可測関数の極限として可測である。以上で 1 が示された。2 は $S=\{x^{\ast}\}$ の場合である。
+
+**Step 5（凸でない場合）.** 【主張：3 が成り立つ。】 \ref{opt:sgd-nonconvex} の証明の Step 1 は段ごとに刻み幅が違っても成り立ち、$W_{k}\defeq f(x_{k})-f^{\inf}\ge0$ について $E[W_{k+1}\mid\mathcal F_{k}]\le W_{k}-\frac{t_{k}}2\abs{\nabla f(x_{k})}^{2}+\frac{Lt_{k}^{2}\sigma^{2}}2$ である。\ref{opt:robbins-siegmund} を $\beta_{k}=0$、$\xi_{k}=\frac{Lt_{k}^{2}\sigma^{2}}2$、$\zeta_{k}=\frac{t_{k}}2\abs{\nabla f(x_{k})}^{2}$ に当てはめると、$W_{k}$ の収束と $\sum t_{k}\abs{\nabla f(x_{k})}^{2}<\infty$ を得る。最後の主張は Step 4 の最初の議論と同じく $\sum t_{k}=\infty$ から従う。
+
+::: hypcheck
+- **$\sum t_{k}^{2}<\infty$**：Step 2 と Step 5 でロビンス–ジークムントの定理の $\sum\xi_{k}<\infty$ に使った。一定の刻み幅では雑音の床が残り、$x_{k}$ は $x^{\ast}$ に $L^{2}$ 収束しない（\ref{opt:sgd-noise-floor-example}）。
+- **$\sum t_{k}=\infty$**：Step 4 で $\liminf(f(x_{k})-f^{\ast})=0$ を導くのに使った。$\sum t_{k}<\infty$ なら雑音がなくても最小点に届かないことがある（\ref{opt:robbins-monro} の hypcheck の例）。
+- **$t_{k}\le\frac1{2L}$**：Step 1 で $2t_{k}(1-Lt_{k})\ge t_{k}$ に使った。歩幅の条件から $t_{k}\to0$ なので、有限個の段を除けば自動的に成り立ち、最初の有限個の段は結論に影響しない（その段の後の $x_{K}$ から始めた点列とみなせる）。
+- **凸性**：Step 1 の $\langle\nabla f(x),x-z\rangle\ge f(x)-f^{\ast}$ と、$S$ が凸で射影が使えること（Step 3）に使った。凸でないと一般には 3 の結論しか得られない。
+- **$S\neq\emptyset$**：Step 1 で $z$ をとるのに使った。$f(x)=e^{x}$ では $S=\emptyset$ で、$x_{k}\to-\infty$ となりうる。
+:::
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{opt:minibatch-variance} は $f$ の性質を何も使わない。\ref{opt:sgd-almost-sure.1} の Step 3・4 の議論（距離が収束し、極限点が目標の集合に入るなら点列全体が収束する）はオピアルの補題として知られる型の議論で、確率と無関係な部分である。3 の結論は、より強く $\nabla f(x_{k})\to0$（a.s.）にできることが、勾配の誤差を相対的な形でおさえる条件のもとで D. P. Bertsekas, J. N. Tsitsiklis, Gradient convergence in gradient methods with errors, SIAM J. Optim. 10 (2000), no. 3, 627–642 によって示されている（書誌と主結果の要旨を 2027-01-02 に検索で確認した。ここでは証明しない）。
+
+**変形と一般化.** 非復元抽出で各エポック（データを一巡する区切り）ごとにデータを並べ替える方法は、実装で広く使われる。この場合の確率的勾配は段ごとには独立でないので、\ref{opt:sgd-conditional-moments} はそのままでは使えない。ミニバッチの大きさを反復とともに増やすと、分散の項を等比数列的に減らせるので、一定の刻み幅のまま強凸な場合に線形収束させることもできる（\ref{opt:minibatch-rates.1} の床 $\frac{t\sigma^{2}}{\mu b}$ を $b$ の増加で下げていく考え方）。
+
+**高い視点から.** ミニバッチは、統計で言えば標本の大きさを $b$ にした平均による推定で、分散の $\frac1b$ 倍は大数の法則の定量版そのものである。非復元抽出の因子 $\frac{n-b}{n-1}$ は標本調査の有限母集団修正と同じものである。比喩で言えば、霧の中で傾きを確かめる回数を増やすことで、一歩一歩の方向はより確かになるが、確かめるのに時間がかかる。いくらか確かめた後は、確かめ直すより一歩進む方が得になる。
+:::
+
+## 問題 {#opt:sec-sgm-problems}
+
+::: problem {#opt:prob-sgm-full-batch}
+\ref{opt:minibatch-variance.2} で $b=n$ のとき分散が $0$ になること、$b=1$ のとき復元抽出の $b=1$ の場合と一致することを確かめよ。また、$1<b<n$ では非復元抽出の分散が復元抽出の分散より真に小さいこと（$v>0$ のとき）を示せ。
+:::
+
+::: solution
+$b=n$ なら係数 $\frac{n-b}{n-1}=0$ で、実際 $S=\{1,\dots,n\}$ から $G_{S}=\nabla f$ である。$b=1$ なら係数は $1$ で、分散は $v$ になり、復元抽出の $b=1$ の場合と一致する。$1<b<n$ なら $\frac{n-b}{n-1}<1$（$n-b<n-1$ と同値）なので、$\frac{n-b}{n-1}\cdot\frac vb<\frac vb$ である。
+:::
+
+::: problem {#opt:prob-sgm-harmonic-steps}
+$t_{k}=\frac{c}{k+k_{0}}$（$c>0$、$k_{0}\ge\max(1,2Lc)$）が歩幅の条件と $t_{k}\le\frac1{2L}$ を満たすことを示せ。また $t_{k}=\frac{c}{\sqrt{k+1}}$ は歩幅の条件を満たさないことを示せ。
+:::
+
+::: solution
+$k_{0}\ge1$ から $k+k_{0}\ge k+1$ なので $\sum_{k}\frac{c^{2}}{(k+k_{0})^{2}}\le c^{2}\sum_{m\ge1}\frac1{m^{2}}<\infty$ である。発散のほうは、$k+k_{0}\le(k+1)k_{0}$ から $\sum_{k}\frac c{k+k_{0}}\ge\frac c{k_{0}}\sum_{k}\frac1{k+1}=\infty$ による。$t_{k}\le t_{0}=\frac c{k_{0}}\le\frac1{2L}$ である。$t_{k}=\frac c{\sqrt{k+1}}$ では $\sum t_{k}^{2}=c^{2}\sum\frac1{k+1}=\infty$ で、二つ目の条件を満たさない。この刻み幅は \ref{opt:sgd-convex-averaged.2} で使ったもので、平均化と組み合わせれば期待値の評価は得られるが、この定理の概収束の議論には使えない。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

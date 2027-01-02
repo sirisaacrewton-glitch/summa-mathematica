@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>確率的勾配法の収束理論 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/10-stochastic-gradient/index.html" data-kind="dir">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 確率的勾配法の収束理論（Convergence Theory of Stochastic Gradient Methods）
+
+確率的一次オラクル（不偏性・分散の有界性）と条件付き期待値による扱い、強凸で L 平滑な場合の確率的勾配法（一定の刻み幅での雑音の床までの線形収束、刻み幅 ~1/k での O(1/k)）、凸でリプシッツな場合の平均化した射影つき確率的劣勾配法の O(1/√k)、凸でない L 平滑な場合の min E|∇f|² = O(1/√k)（ガディミ–ラン）、ミニバッチによる分散の 1/b 倍と非復元抽出の有限母集団修正、ロビンス–ジークムントの定理による概収束（最小点の集合の一点への収束）、二次関数でのポリャク–ルパートの平均化の漸近正規性と最適な共分散 A⁻¹SA⁻¹、分散縮小法 SVRG の線形収束、2 点の仮説検定による確率的オラクルの下界 Ω(GR/√k)・Ω(σ²/(μk))（ネミロフスキー–ユーディン）、確率近似の ODE 法（ベナイム・ボルカー）、二次関数とロジスティック回帰の数値実験、Adam の収束問題と安定性の縁。
+
+<p class="mn-msc">MSC2020: 90C15, 62L20, 90C25, 90C26, 68T05, 68Q25</p>
+
+## 前提知識
+
+- [最適化 › 最適化の算法](../../../06-applied-mathematics/09-optimization/03-algorithms/index.html)（全体、4 ページ）：L 平滑性と降下補題・強凸関数での勾配法・凸集合への射影・劣勾配法
+- [最適化 › 凸最適化](../../../06-applied-mathematics/09-optimization/02-convex-optimization/index.html)（全体、4 ページ）：凸関数の 1 階の特徴付け・イェンセンの不等式・劣勾配・最小点の条件
+- [最適化 › 強化学習の数理](../../../06-applied-mathematics/09-optimization/07-reinforcement-learning/index.html) [§2](../../../06-applied-mathematics/09-optimization/07-reinforcement-learning/02-stochastic-approximation.html)（確率近似：ロビンス–ジークムントの定理とロビンス–モンロー法）：ロビンス–ジークムントの定理とロビンス–モンロー法
+- [確率論と確率過程 › 条件付き期待値とマルチンゲール](../../../04-analysis/08-probability/02-martingales/index.html)（全体、5 ページ）：条件付き期待値の基本性質・マルチンゲール収束定理
+- [確率論と確率過程 › 確率論の基礎](../../../04-analysis/08-probability/01-foundations/index.html)（全体、6 ページ）：独立性と独立な確率変数の積の期待値
+- [確率論と確率過程 › 拡散過程と偏微分方程式](../../../04-analysis/08-probability/13-diffusions-pde/index.html) [§1](../../../04-analysis/08-probability/13-diffusions-pde/01-multidim-brownian.html)（多次元のブラウン運動と強マルコフ性）：独立な成分の代入
+- [統計学 › 推定](../../../06-applied-mathematics/03-statistics/01-estimation/index.html) [§5](../../../06-applied-mathematics/03-statistics/01-estimation/05-mle-theory.html)（最尤推定量の一般理論）：多次元の法則収束・スルツキーの定理・多次元の中心極限定理
+- [確率論と確率過程 › マルコフ連鎖の混合時間](../../../04-analysis/08-probability/06-mixing-times/index.html) [§1](../../../04-analysis/08-probability/06-mixing-times/01-total-variation.html)（全変動距離と混合時間）：全変動距離
+- [測度とルベーグ積分 › ルベーグ積分](../../../04-analysis/03-measure-theory/02-integration/index.html)（全体、9 ページ）：マルコフの不等式・フビニの定理
+- [線形代数 › 双線形形式と内積空間](../../../02-algebra/01-linear-algebra/04-forms/index.html)（全体、3 ページ）：スペクトル定理・コーシー–シュワルツの不等式
+
+## 目次
+
+<ol class="mn-dirtoc">
+<li value="1"><a href="01-sgd-strongly-convex.html">§1 確率的一次オラクルと強凸な場合の確率的勾配法</a><ul class="mn-dirtoc-items"><li><span class="mn-dirtoc-kind">定義 1.1</span> <span class="mn-dirtoc-title">確率的一次オラクル</span></li><li><span class="mn-dirtoc-kind">定義 1.2</span> <span class="mn-dirtoc-title">確率的勾配法</span></li><li><span class="mn-dirtoc-kind">補題 1.3</span> <span class="mn-dirtoc-title">条件付きの平均と分散</span></li><li><span class="mn-dirtoc-kind">補題 1.4</span> <span class="mn-dirtoc-title">平滑で強凸な関数の不等式</span></li><li><span class="mn-dirtoc-kind">定理 1.5</span> <span class="mn-dirtoc-title">一定の刻み幅の確率的勾配法（強凸）</span></li><li><span class="mn-dirtoc-kind">定理 1.7</span> <span class="mn-dirtoc-title">減少する刻み幅の確率的勾配法（強凸）</span></li></ul></li>
+<li value="2"><a href="02-sgd-convex-nonconvex.html">§2 凸な場合と凸でない場合の確率的勾配法</a><ul class="mn-dirtoc-items"><li><span class="mn-dirtoc-kind">定義 2.1</span> <span class="mn-dirtoc-title">確率的劣勾配オラクル</span></li><li><span class="mn-dirtoc-kind">定理 2.2</span> <span class="mn-dirtoc-title">平均化した確率的劣勾配法</span></li><li><span class="mn-dirtoc-kind">定理 2.4</span> <span class="mn-dirtoc-title">凸でない関数での確率的勾配法</span></li></ul></li>
+<li value="3"><a href="03-minibatch-almost-sure.html">§3 ミニバッチと概収束</a><ul class="mn-dirtoc-items"><li><span class="mn-dirtoc-kind">定義 3.1</span> <span class="mn-dirtoc-title">ミニバッチ</span></li><li><span class="mn-dirtoc-kind">命題 3.2</span> <span class="mn-dirtoc-title">ミニバッチの分散</span></li><li><span class="mn-dirtoc-kind">系 3.3</span> <span class="mn-dirtoc-title">ミニバッチの効果</span></li><li><span class="mn-dirtoc-kind">定理 3.4</span> <span class="mn-dirtoc-title">確率的勾配法の概収束</span></li></ul></li>
+<li value="4"><a href="04-polyak-ruppert.html">§4 ポリャク–ルパートの平均化</a><ul class="mn-dirtoc-items"><li><span class="mn-dirtoc-kind">定義 4.1</span> <span class="mn-dirtoc-title">加法的な雑音をもつ 2 次関数の模型</span></li><li><span class="mn-dirtoc-kind">補題 4.3</span> <span class="mn-dirtoc-title">最後の反復の二乗誤差</span></li><li><span class="mn-dirtoc-kind">定理 4.4</span> <span class="mn-dirtoc-title">ポリャク–ルパートの平均化の漸近正規性（2 次関数）</span></li></ul></li>
+<li value="5"><a href="05-svrg.html">§5 分散縮小法 SVRG</a><ul class="mn-dirtoc-items"><li><span class="mn-dirtoc-kind">定義 5.1</span> <span class="mn-dirtoc-title">SVRG</span></li><li><span class="mn-dirtoc-kind">補題 5.2</span> <span class="mn-dirtoc-title">凸で平滑な関数の勾配の差</span></li><li><span class="mn-dirtoc-kind">補題 5.3</span> <span class="mn-dirtoc-title">SVRG の確率的勾配の分散</span></li><li><span class="mn-dirtoc-kind">定理 5.4</span> <span class="mn-dirtoc-title">SVRG の線形収束</span></li><li><span class="mn-dirtoc-kind">系 5.5</span> <span class="mn-dirtoc-title">SVRG の計算量</span></li></ul></li>
+<li value="6"><a href="06-lower-bounds.html">§6 確率的オラクルの下界</a><ul class="mn-dirtoc-items"><li><span class="mn-dirtoc-kind">定義 6.1</span> <span class="mn-dirtoc-title">確率的オラクルを $k$ 回呼ぶ方法</span></li><li><span class="mn-dirtoc-kind">補題 6.2</span> <span class="mn-dirtoc-title">カイ二乗による全変動距離の評価</span></li><li><span class="mn-dirtoc-kind">補題 6.3</span> <span class="mn-dirtoc-title">2 点への帰着</span></li><li><span class="mn-dirtoc-kind">定理 6.4</span> <span class="mn-dirtoc-title">確率的オラクルの下界（凸でリプシッツな場合）</span></li><li><span class="mn-dirtoc-kind">定理 6.5</span> <span class="mn-dirtoc-title">確率的オラクルの下界（強凸な場合）</span></li></ul></li>
+<li value="7"><a href="07-ode-method-numerics.html">§7 確率近似の ODE 法・数値実験・最近の進展</a><ul class="mn-dirtoc-items"><li><span class="mn-dirtoc-kind">補題 7.3</span> <span class="mn-dirtoc-title">雑音の和の収束</span></li><li><span class="mn-dirtoc-kind">定義 7.4</span> <span class="mn-dirtoc-title">漸近擬軌道</span></li></ul></li>
+<li value="8"><a href="08-exercises.html">§8 演習：確率的勾配法の収束理論</a></li>
+</ol>
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn/guides.js?v=4b6092bb"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
