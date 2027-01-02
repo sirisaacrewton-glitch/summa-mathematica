@@ -11914,3 +11914,10 @@ DeepSeek の検証記録（`*_tracker.md`）がないページを、Claude が 1
 - 07-combinatorics/04-designs-matroids/01-designs/01-block-designs.html ― 2027-01-01 ― 修正 1 件：対称デザインの例「$n$ 次元射影空間の点と超平面」に $n\ge2$ を補う（$n=1$ では超平面が 1 点で $k=1<t=2$）
 - 07-combinatorics/06-discrete-geometry/01-convex-sets/03-exercises.html ― 2027-01-01 ― 修正 1 件：線分の内部が空である理由「直線を含まないので開円板を含まない」（開円板も直線を含まないので推論になっていない）を「線分は直線に含まれ、直線上の点を中心とする開円板は直線の外の点を含む」に直した
 - 03-number-theory/05-elliptic-curves-modular-forms/02-elliptic-curves/04-heights-descent.html ― 2027-01-01 ― 修正 1 件：補足の単数基準に、高さの正規化（log H(x) から作るので通常の 2 倍）の定数倍を除くことを明記
+- 05-geometry-topology/05-differential-geometry/01-curves/01-curves-frenet.html ― 2027-01-02 ― 修正 1 件：曲率の不変性の hypcheck で、向きを逆にするパラメータ変換で向きが変わるのは k≤n−1 が奇数の e_k で、e_n は向きの条件で決まる（n=2 では e_2 も変わる）と訂正
+- 01-foundations/05-proof-theory/10-lean-type-theory/03-lean-defeq.html ― 2027-01-02 ― 修正 1 件：問題 logic:prob-ldq-same-shape の解答で、一般の R では型の合わない小前提 λx k' ih. ih x r（ih x の引数の型 R x x と r : R a a が合わない）を、R≔λy x.True, r≔trivial, m≔λx k' ih. ih x trivial の場合に直した
+- 01-foundations/01-general-logic/02-first-order-logic/07-completeness.html ― 2027-01-02 ― 修正 1 件：リンデンバウムの補題の hypcheck で、整列可能な言語での超限帰納法の構成に「整列の選択に選択公理を使う」とあったのを、整列順序を一つ固定すれば文の整列は一意に定まり選択公理は不要（一般の言語の整列で選択公理が要る）に訂正
+- 05-geometry-topology/04-manifolds/02-smooth-manifolds/10-exercises.html ― 2027-01-02 ― 修正 1 件：ex-sd-3 Step 4 で逆像が空（k=0）の場合の W' の読み方が書かれていなかったので補った（∩V_i=ℂ、W'={|w−q|<1}∖P(K)。Step 5 の局所定数性が k=0 の点でも要る）
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/08-trees.html ― 2027-01-02 ― 修正 1 件：アロンシャイン木の存在の直感で「T は各レベルが非可算」を「第 ω レベルから先の各レベルが非可算」に（有限レベルは可算）
+- 01-foundations/04-set-theory/02-infinitary-combinatorics/13-diamond-plus.html ― 2027-01-02 ― 修正 1 件：区切りと代表点の性質 (1) の証明で「Y∖{0}=C∩(ξ+1)」（0∈C のとき偽）を「Y∖{0} は C∩(ξ+1) に含まれる」に、sup も Y∖{0} の sup に
+- 01-foundations/01-general-logic/02-first-order-logic/01-syntax.html ― 2027-01-02 ― 修正 1 件：記法の例「f ( x ) は長さ 3 の記号列」を長さ 4 に
