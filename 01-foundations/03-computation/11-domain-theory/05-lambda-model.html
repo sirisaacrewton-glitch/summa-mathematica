@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>型なしラムダ計算のモデル | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/03-computation/11-domain-theory/05-lambda-model.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 型なしラムダ計算のモデル {#comp:page-lambda-models keywords="model of the untyped lambda calculus, reflexive domain, D isomorphic to [D -> D], environment, denotation of lambda terms, continuity of the interpretation, alpha invariance, substitution lemma, soundness of beta, eta and extensionality, D-infinity is a nontrivial model, consistency of beta eta equality, fixed points of the Y combinator, Lawvere"}
+
+前ページで、連続写像の空間と同型な点つき dcpo $D_{\infty}\cong[D_{\infty}\to D_{\infty}]$ を構成した（\tref{comp:d-infinity-iso}）。本ページでは、このような**反射的な領域**（\ref{comp:reflexive-domain}）の上で、型なしラムダ計算の項を**環境**（変数への値の割り当て）の連続関数として解釈し（\ref{comp:lambda-denotation}）、β 簡約で移り合う項が同じ意味をもつこと（**β の健全性**、\tref{comp:beta-soundness}）を証明する。$D_{\infty}$ ではさらに η も健全で、$D_{0}$ が二元以上をもてば異なる正規形 $\lambda xy.x$ と $\lambda xy.y$ の意味が異なる（\ref{comp:d-infinity-model}）。これは β 等式（βη 等式）の無矛盾性の、チャーチ–ロッサーの定理（\ref{logic:normal-form-unique}）とは独立な意味論的証明を与える。
+
+> 資料：\ref{comp:page-d-infinity} の資料欄と同じ。解釈の定義と代入の補題は標準的なもので、本サイトの記法で組み立てた。
+
+## 記法と定義の確認 {#comp:sec-lm-notation}
+
+::: notation
+- ラムダ項、自由変数 $\mathrm{FV}(M)$、α 同値、代入 $M[N/x]$、β 簡約 $\to_{\beta}$, $=_{\beta}$ は \ref{logic:lambda-term}, \ref{logic:lambda-substitution}, \ref{logic:beta-reduction} のとおり。ただし本ページでは、α 同値による同一視の前の項（**生の項**）と、変数の単純な付け替え $M\{y/x\}$（$x$ の自由な出現を $y$ に置き換えたもの）も使う。
+- 点つき dcpo、連続写像、直積、関数空間、評価写像とカリー化 $\Lambda$ の連続性は \ref{comp:dcpo}, \ref{comp:scott-continuous}, \ref{comp:dcpo-product-basic}, \ref{comp:function-space-dcpo}, \ref{comp:dcpo-cartesian-closed} のとおり。
+- 変数全体の集合を $\mathrm{Var}$ とする。写像 $\rho\colon\mathrm{Var}\to D$ を**環境**といい、環境全体 $\mathrm{Env}\defeq\prod_{x\in\mathrm{Var}}D$ に直積の順序を入れる（点つき dcpo）。$\rho[x\mapsto d]$ は、$x$ での値だけを $d$ に変えた環境である。
+- **選択公理**：このページでは使わない。
+:::
+
+## 反射的な領域と項の解釈 {#comp:sec-lm-interpretation}
+
+::: definition 反射的な領域 {#comp:reflexive-domain keywords="reflexive domain, retraction of [D -> D] onto D, application, extensional" index="反射的な領域|はんしゃてきなりょういき, 適用（領域の元の）|てきようりょういきのげんの"}
+点つき dcpo $D$ と連続写像 $F\colon D\to[D\to D]$, $G\colon[D\to D]\to D$ の組で $F\circ G=\mathrm{id}_{[D\to D]}$ となるものを**反射的な領域**という。さらに $G\circ F=\mathrm{id}_{D}$ なら、反射的な領域は外延的であるという。$a,b\in D$ の適用を $a\cdot b\defeq F(a)(b)$ と定める（左結合で $a\cdot b\cdot c=(a\cdot b)\cdot c$）。
+:::
+
+::: intuition
+反射的な領域では、どの元も関数として他の元に適用でき（$F$）、どの連続関数も元として表せる（$G$）。関数を元にしてから関数に戻すと元の関数に戻る。外延的なら、逆に元を関数にしてから元に戻しても変わらない。
+:::
+
+::: lemma 適用と環境の更新の連続性 {#comp:application-continuous keywords="application is continuous in both arguments, updating an environment is continuous" index="適用の連続性|てきようのれんぞくせい"}
+反射的な領域 $D$ について：
+1. $(a,b)\mapsto a\cdot b$ は連続写像 $D\times D\to D$ である。
+2. $x\in\mathrm{Var}$ について、$(\rho,d)\mapsto\rho[x\mapsto d]$ は連続写像 $\mathrm{Env}\times D\to\mathrm{Env}$ である。
+:::
+
+::: proof
+1. $a\cdot b=\mathrm{ev}(F(a),b)$ は、連続写像 $(a,b)\mapsto(F(a),b)$（成分が連続：\ref{comp:dcpo-product-basic.2}）と評価写像（\ref{comp:dcpo-cartesian-closed.1}）の合成である。
+2. \ref{comp:dcpo-product-basic.2} から各成分の連続性を示せばよい。第 $x$ 成分は $(\rho,d)\mapsto d$、第 $y$ 成分（$y\neq x$）は $(\rho,d)\mapsto\rho(y)$ で、どちらも射影の合成なので連続である。
+:::
+
+::: definition 項の意味 {#comp:lambda-denotation keywords="denotation of lambda terms in a reflexive domain, environment semantics" index="項の意味（ラムダ計算）|こうのいみらむだけいさん, 表示的意味（ラムダ項の）|ひょうじてきいみらむだこうの"}
+反射的な領域 $(D,F,G)$ を固定する。生の項 $M$ に対して写像 $[\![M]\!]\colon\mathrm{Env}\to D$ を、$M$ の構成に関する再帰で
+$$
+\begin{aligned}
+[\![x]\!]\rho&\defeq\rho(x),\qquad[\![MN]\!]\rho\defeq[\![M]\!]\rho\cdot[\![N]\!]\rho,\\
+[\![\lambda x.M]\!]\rho&\defeq G\bigl(d\mapsto[\![M]\!](\rho[x\mapsto d])\bigr)
+\end{aligned}
+$$
+と定める。最後の式の右辺が意味をもつこと（$d\mapsto[\![M]\!](\rho[x\mapsto d])$ が連続であること）は、次の補題で同時に示す。
+:::
+
+::: intuition
+変数の意味は環境が与える値、適用の意味は関数部分の意味を引数部分の意味に適用したもの、抽象 $\lambda x.M$ の意味は「$x$ に $d$ を入れたときの $M$ の意味」という連続関数を $G$ で元にしたものである。
+:::
+
+::: lemma 解釈の連続性 {#comp:denotation-continuous keywords="the denotation of a term is a continuous function of the environment" index="解釈の連続性（ラムダ計算）|かいしゃくのれんぞくせいらむだけいさん"}
+すべての生の項 $M$ について $[\![M]\!]$ は意味をもち、連続写像 $\mathrm{Env}\to D$ である。
+:::
+
+::: proof
+$M$ の構成に関する帰納法。変数：$\rho\mapsto\rho(x)$ は射影で連続である（\ref{comp:dcpo-product-basic.2}）。適用：$\rho\mapsto([\![M]\!]\rho,[\![N]\!]\rho)$ は帰納法の仮定から連続で、\ref{comp:application-continuous.1} との合成として $[\![MN]\!]$ は連続である。抽象：帰納法の仮定と \ref{comp:application-continuous.2} から $h(\rho,d)\defeq[\![M]\!](\rho[x\mapsto d])$ は連続写像 $\mathrm{Env}\times D\to D$ である。カリー化（\ref{comp:dcpo-cartesian-closed.2}）から $\Lambda h(\rho)=(d\mapsto h(\rho,d))\in[D\to D]$ で、$\Lambda h$ は連続である。$[\![\lambda x.M]\!]=G\circ\Lambda h$ は連続写像の合成である。
+:::
+
+## α 不変性と代入の補題 {#comp:sec-lm-substitution}
+
+::: lemma 自由変数と付け替え {#comp:denotation-free-variables keywords="the denotation depends only on free variables; renaming a variable that does not occur" index="自由変数と意味|じゆうへんすうといみ"}
+生の項 $M$ について：
+1. 環境 $\rho,\rho'$ が $\mathrm{FV}(M)$ の上で一致すれば $[\![M]\!]\rho=[\![M]\!]\rho'$ である。
+2. 変数 $y$ が $M$ に（自由にも束縛されても）現れないなら、$[\![M\{y/x\}]\!]\rho=[\![M]\!](\rho[x\mapsto\rho(y)])$ である。
+3. $y$ が $M$ に現れないなら $[\![\lambda x.M]\!]=[\![\lambda y.M\{y/x\}]\!]$ である。
+:::
+
+::: proof
+1. $M$ に関する帰納法。変数と適用は帰納法の仮定から従う。$M=\lambda x.N$ なら、各 $d$ で $\rho[x\mapsto d]$ と $\rho'[x\mapsto d]$ は $\mathrm{FV}(N)\subseteq\mathrm{FV}(M)\cup\{x\}$ の上で一致するので、帰納法の仮定から $G$ に渡す関数が一致する。
+2. $M$ に関する帰納法。$M=x$ なら両辺とも $\rho(y)$、$M=z\neq x$ なら両辺とも $\rho(z)$ である（$z\neq y$ は $y$ が $M$ に現れないことによる）。適用は帰納法の仮定から従う。$M=\lambda z.N$ で $z=x$ なら、$M\{y/x\}=M$ であり、$x\notin\mathrm{FV}(M)$ なので 1 から両辺は等しい。$z\neq x$ なら、$y$ が $M$ に現れないので $z\neq y$ であり、各 $d$ で、帰納法の仮定から
+$$
+[\![N\{y/x\}]\!](\rho[z\mapsto d])=[\![N]\!](\rho[z\mapsto d][x\mapsto\rho(y)])=[\![N]\!](\rho[x\mapsto\rho(y)][z\mapsto d])
+$$
+となる（$\rho[z\mapsto d](y)=\rho(y)$ と、$z\neq x$ なので更新の順序を入れ替えられることによる）。$G$ を施すと $[\![\lambda z.N\{y/x\}]\!]\rho=[\![\lambda z.N]\!](\rho[x\mapsto\rho(y)])$ である。
+3. 右辺は $G(d\mapsto[\![M\{y/x\}]\!](\rho[y\mapsto d]))$ で、2 から $[\![M\{y/x\}]\!](\rho[y\mapsto d])=[\![M]\!](\rho[y\mapsto d][x\mapsto d])$ である。環境 $\rho[y\mapsto d][x\mapsto d]$ と $\rho[x\mapsto d]$ は $y$ 以外で一致し、$y\notin\mathrm{FV}(M)$ なので、1 からこれは $[\![M]\!](\rho[x\mapsto d])$ に等しい。
+:::
+
+::: corollary α 不変性 {#comp:denotation-alpha keywords="alpha equivalent terms have the same denotation; the interpretation is well defined on lambda terms" index="α 不変性（意味）|あるふぁふへんせいいみ"}
+α 同値な生の項は同じ意味をもつ。したがって $[\![M]\!]$ は、α 同値類としてのラムダ項（\ref{logic:lambda-substitution}）について矛盾なく定まる。
+:::
+
+::: proof
+項の意味は、直下の部分項の意味（$\mathrm{Env}\to D$ の写像として）だけで決まる（定義の三つの式）。よって、部分項を同じ意味の項で置き換えても全体の意味は変わらない（部分項の位置に関する帰納法）。α 同値は、部分項 $\lambda x.M$ を $\lambda y.M\{y/x\}$（$y$ は $M$ に現れない）に置き換える操作を繰り返して得られるので、\ref{comp:denotation-free-variables.3} とこの事実から従う。
+:::
+
+::: lemma 代入の補題（意味） {#comp:denotation-substitution keywords="semantic substitution lemma: [[M[N/x]]] rho = [[M]] rho[x -> [[N]] rho]" index="代入の補題（意味）|だいにゅうのほだいいみ" refname="代入の補題（表示的意味）"}
+ラムダ項 $M,N$ と変数 $x$、環境 $\rho$ について
+$$
+[\![M[N/x]]\!]\rho=[\![M]\!]\bigl(\rho[x\mapsto[\![N]\!]\rho]\bigr)
+$$
+である。
+:::
+
+::: intuition
+項に項を代入してから意味をとることは、代入する項の意味を環境の値として入れてから意味をとることと同じである。構文の代入と意味の環境の更新が対応する。
+:::
+
+::: proof
+\ref{comp:denotation-alpha} から、$M$ の束縛変数を $\{x\}\cup\mathrm{FV}(N)$ と異なるようにとってよい。$M$ に関する帰納法。$M=x$ なら両辺とも $[\![N]\!]\rho$、$M=y\neq x$ なら両辺とも $\rho(y)$ である。適用は帰納法の仮定から従う。$M=\lambda y.P$（$y\neq x$, $y\notin\mathrm{FV}(N)$）なら、$M[N/x]=\lambda y.P[N/x]$ であり、各 $d$ で、帰納法の仮定（環境 $\rho[y\mapsto d]$ について）から
+$$
+[\![P[N/x]]\!](\rho[y\mapsto d])=[\![P]\!]\bigl(\rho[y\mapsto d][x\mapsto[\![N]\!](\rho[y\mapsto d])]\bigr)
+$$
+となる。$y\notin\mathrm{FV}(N)$ なので \ref{comp:denotation-free-variables.1} から $[\![N]\!](\rho[y\mapsto d])=[\![N]\!]\rho$ で、$y\neq x$ なので更新の順序を入れ替えられ、右辺は $[\![P]\!](\rho[x\mapsto[\![N]\!]\rho][y\mapsto d])$ に等しい。両辺に $d$ についての関数として $G$ を施すと主張を得る。
+:::
+
+## β の健全性 {#comp:sec-lm-soundness}
+
+::: theorem β の健全性 {#comp:beta-soundness keywords="soundness of beta conversion in reflexive domains, eta in extensional reflexive domains" index="β の健全性|べーたのけんぜんせい, η の健全性|いーたのけんぜんせい" refname="β の健全性（反射的な領域）"}
+$(D,F,G)$ を反射的な領域とする。
+1. $M=_{\beta}N$ なら $[\![M]\!]=[\![N]\!]$ である。
+2. $D$ が外延的で $x\notin\mathrm{FV}(M)$ なら $[\![\lambda x.Mx]\!]=[\![M]\!]$ である。したがって $M=_{\beta\eta}N$ なら $[\![M]\!]=[\![N]\!]$ である。
+:::
+
+::: intuition
+β 簡約で移り合う項は、反射的な領域の中で同じ元を表す。関数を作ってすぐ適用することと、代入することが、意味の上で一致するからである。外延的な領域では、η 変換（$\lambda x.Mx$ と $M$ を同一視すること）も意味を変えない。
+:::
+
+::: proof
+**Step 1（基）.** 【主張：$[\![(\lambda x.M)N]\!]=[\![M[N/x]]\!]$】 環境 $\rho$ について、$g\defeq(d\mapsto[\![M]\!](\rho[x\mapsto d]))\in[D\to D]$ とおくと、$F\circ G=\mathrm{id}$ から
+$$
+[\![(\lambda x.M)N]\!]\rho=F(G(g))([\![N]\!]\rho)=g([\![N]\!]\rho)=[\![M]\!]\bigl(\rho[x\mapsto[\![N]\!]\rho]\bigr)
+$$
+であり、代入の補題（\ref{comp:denotation-substitution}）から右辺は $[\![M[N/x]]\!]\rho$ である。
+
+**Step 2（文脈）.** 【主張：$M\to_{\beta}M'$ なら $[\![M]\!]=[\![M']\!]$】 $\to_{\beta}$ の定義（\ref{logic:beta-reduction}）に関する帰納法。基は Step 1。文脈の規則 $MN\to_{\beta}M'N$, $NM\to_{\beta}NM'$, $\lambda x.M\to_{\beta}\lambda x.M'$ では、項の意味が直下の部分項の意味だけで決まること（\ref{comp:lambda-denotation} の三つの式）と帰納法の仮定 $[\![M]\!]=[\![M']\!]$ から従う。
+
+**Step 3（β 等式）.** 【主張：$M=_{\beta}N$ なら $[\![M]\!]=[\![N]\!]$】 $=_{\beta}$ は $\to_{\beta}$ の反射対称推移閉包で、「意味が等しい」は同値関係なので、Step 2 から従う。
+
+**Step 4（η）.** 【主張：$G\circ F=\mathrm{id}$, $x\notin\mathrm{FV}(M)$ なら $[\![\lambda x.Mx]\!]=[\![M]\!]$】 $x\notin\mathrm{FV}(M)$ なので \ref{comp:denotation-free-variables.1} から $[\![M]\!](\rho[x\mapsto d])=[\![M]\!]\rho$ で、
+$$
+[\![\lambda x.Mx]\!]\rho=G\bigl(d\mapsto[\![M]\!]\rho\cdot d\bigr)=G\bigl(F([\![M]\!]\rho)\bigr)=[\![M]\!]\rho
+$$
+となる。βη 等式は $\to_{\beta}$ と η 簡約の和の反射対称推移閉包なので、Step 2・3 と同じ議論（η 簡約の文脈の規則も Step 2 と同様）で 2 の後半が従う。
+
+::: hypcheck
+- **$F\circ G=\mathrm{id}$**：Step 1 でだけ使った。$G\circ F=\mathrm{id}$ は Step 4 でだけ使った。β の健全性には、$[D\to D]$ が $D$ の「引き込み」であれば十分で、同型は要らない。
+- **$d\mapsto[\![M]\!](\rho[x\mapsto d])$ の連続性**：抽象の意味を $G$ に渡すために要った（\ref{comp:denotation-continuous}）。$G$ の定義域は連続写像だけなので、解釈の連続性がなければ定義そのものができない。
+- **代入の補題と α 不変性**：Step 1 で使った。代入の補題は、束縛変数を代入する項の自由変数と異なるようにとれること（\ref{comp:denotation-alpha}）に依存する。
+:::
+:::
+
+::: theorem D∞ は型なしラムダ計算の自明でないモデル {#comp:d-infinity-model keywords="D-infinity is an extensional nontrivial model of the untyped lambda calculus, consistency of beta eta" index="D∞ のモデル|でぃーいんふぃにてぃのもでる, ラムダ計算のモデル|らむだけいさんのもでる" refname="D∞ は型なしラムダ計算のモデル"}
+点つき dcpo $D_{0}$ から作った $D_{\infty}$ と、\tref{comp:d-infinity-iso} の $F,G$ は外延的な反射的な領域である。したがって $M=_{\beta\eta}N$ なら $D_{\infty}$ で $[\![M]\!]=[\![N]\!]$ である。さらに $D_{0}$ が二元以上をもてば、$[\![\lambda xy.x]\!]\neq[\![\lambda xy.y]\!]$ であり、とくに $\lambda xy.x\neq_{\beta\eta}\lambda xy.y$ である。
+:::
+
+::: intuition
+スコットの $D_{\infty}$ の中では、型なしラムダ計算のすべての項が意味をもち、β・η で移り合う項は同じ元になる。しかも、最初の $D_{0}$ が一点でなければ、すべての項が同じ意味をもつわけではない。これがラムダ計算の最初の数学的なモデルである。
+:::
+
+::: proof
+外延的な反射的な領域であることは \tref{comp:d-infinity-iso} の 1・3 である。等式の健全性は \tref{comp:beta-soundness} である。$D_{0}$ が二元以上をもてば、\ref{comp:d-infinity-iso.4} から $a\neq b$ となる $a,b\in D_{\infty}$ がある。異なる変数 $u,v$ について $\rho(u)=a$, $\rho(v)=b$ となる環境をとる。$(\lambda xy.x)uv=_{\beta}u$, $(\lambda xy.y)uv=_{\beta}v$ なので、β の健全性から
+$$
+[\![\lambda xy.x]\!]\rho\cdot a\cdot b=[\![(\lambda xy.x)uv]\!]\rho=a,\qquad[\![\lambda xy.y]\!]\rho\cdot a\cdot b=b
+$$
+となる（適用の意味の定義から $[\![Puv]\!]\rho=[\![P]\!]\rho\cdot\rho(u)\cdot\rho(v)$）。$a\neq b$ なので $[\![\lambda xy.x]\!]\rho\neq[\![\lambda xy.y]\!]\rho$ である。最後の主張は健全性の対偶である。
+:::
+
+::: remark
+$\lambda xy.x\neq_{\beta}\lambda xy.y$ は、チャーチ–ロッサーの定理からも示した（\ref{logic:normal-form-unique.3}）。ここでの証明は、簡約の組合せ論を使わず、等式を満たすモデルの存在から無矛盾性を導く、一階述語論理の健全性と同じ型の議論である。
+:::
+
+::: example
+**不動点結合子の意味.** $Y\defeq\lambda f.(\lambda x.f(xx))(\lambda x.f(xx))$ は $YF=_{\beta}F(YF)$ を満たす（\ref{logic:fixed-point-combinator}）。自由変数 $f$ と $\rho(f)=a$ について健全性を使うと、$y\defeq[\![Y]\!]\rho\cdot a$ は $a\cdot y=y$ を満たす。すなわち $[\![Y]\!]$ は、$D$ の各元 $a$（連続写像 $F(a)$）に $F(a)$ の不動点を対応させる。反射的な領域では $F$ は全射（$F\circ G=\mathrm{id}$）なので、これはローヴェアの不動点定理（\tref{cat:lawvere-fixed-point}）の「点全射があればすべての自己射が不動点をもつ」の具体例でもある（\ref{cat:lawvere-ccc-form}）。この不動点が最小不動点 $\mathrm{fix}(F(a))$ 以上であることは問題で示す（\ref{comp:prob-lm-y-above-fix}）。
+:::
+
+## 問題 {#comp:sec-lm-problems}
+
+::: problem {#comp:prob-lm-identity}
+反射的な領域 $(D,F,G)$ について、$[\![\lambda x.x]\!]\rho=G(\mathrm{id}_{D})$ で、すべての $a$ で $[\![\lambda x.x]\!]\rho\cdot a=a$ となることを示せ。また、異なる変数 $x,y$ について「すべての環境 $\rho$ で $[\![\lambda x.yx]\!]\rho=[\![y]\!]\rho$」であることと、$D$ が外延的であることは同値であることを示せ。
+:::
+
+::: solution
+定義から $[\![\lambda x.x]\!]\rho=G(d\mapsto\rho[x\mapsto d](x))=G(\mathrm{id}_{D})$ で、$F(G(\mathrm{id}))=\mathrm{id}$ から $G(\mathrm{id})\cdot a=a$ である。後半：$x\neq y$ なので $[\![y]\!](\rho[x\mapsto d])=\rho(y)$ で、$[\![\lambda x.yx]\!]\rho=G(d\mapsto\rho(y)\cdot d)=G(F(\rho(y)))$ である。外延的なら $G(F(\rho(y)))=\rho(y)=[\![y]\!]\rho$ である。逆に、すべての $\rho$ で等しいなら、任意の $c\in D$ について $\rho(y)=c$ となる環境をとれば $G(F(c))=c$ となり、$G\circ F=\mathrm{id}$ である。
+:::
+
+::: problem {#comp:prob-lm-y-above-fix}
+反射的な領域で、$\rho(f)=a$ となる環境について $y\defeq[\![Y]\!]\rho\cdot a$ とおく（$Y$ は上の例の不動点結合子）。$\mathrm{fix}(F(a))\sqsubseteq y$ を示せ。
+:::
+
+::: solution
+上の例から $a\cdot y=y$、すなわち $F(a)(y)=y$ である。$F(a)$ は連続写像 $D\to D$ なので、クリーネの不動点定理（\ref{comp:dcpo-kleene.3}）から $\mathrm{fix}(F(a))\sqsubseteq y$ である。等号が成り立つかどうかはこの議論からはわからない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** β の健全性には、反射的な領域が dcpo であることも、上限の存在も直接には使わない：$[D\to D]$ の部分集合で「項の意味として現れる関数」をすべて含み、$F\circ G=\mathrm{id}$ となる $F,G$ があれば十分である。dcpo と連続写像を使うのは、そのような関数の集まりを、具体的な同型 $D_{\infty}\cong[D_{\infty}\to D_{\infty}]$ とともに実際に作るためである。
+
+**変形と一般化.** ラムダ計算のモデルの一般論では、適用をもつ集合で「環境モデル」の条件を満たすもの（ラムダ代数・ラムダモデル）が研究され、$D_{\infty}$ のほかに、冪集合 $\mathcal{P}(\N)$ の上のスコットのグラフモデル $P_{\omega}$ など、外延的でないモデルも知られている（ここでは扱わない）。反射的な領域の上の項の解釈は、デカルト閉圏での単純型付きラムダ計算の解釈（\see{logic:ccc-soundness}）を、ただ一つの型 $D$ と同型 $D\cong D^{D}$ の場合に特殊化したものと見られる。
+
+**高い視点から.** 型なしラムダ計算の項は、すべてが関数でありすべてが引数であるという、集合論の感覚では矛盾しそうな世界を記述する。反射的な領域は、それを連続性で制御された一つの空間として実現し、β の健全性は「構文の書き換え」と「空間の中の等式」を結ぶ。比喩で言えば、項は楽譜、反射的な領域は演奏で、β 簡約は楽譜の書き直し、健全性は書き直しても演奏が同じに聞こえることの保証である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

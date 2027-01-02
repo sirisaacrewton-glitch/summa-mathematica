@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>再帰的な領域方程式とスコットの D∞ | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/03-computation/11-domain-theory/04-d-infinity.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 再帰的な領域方程式とスコットの D∞ {#comp:page-d-infinity keywords="recursive domain equation, D isomorphic to [D -> D], embedding-projection pair, inverse limit of dcpos, Scott's D-infinity construction, reflexive domain, canonical embeddings and projections, the projections converge to the identity, isomorphism F and G"}
+
+型なしラムダ計算では、どの項も関数として他の項に適用でき、同時に引数にもなる。その意味を与えるには、自分自身の関数空間と同型な領域 $D\cong[D\to D]$ が要る。集合の世界では、このような集合は一点集合しかない（\ref{cat:cantor-via-lawvere}）。スコットは、連続写像だけからなる関数空間を使い、$D_{0}$ から $D_{n+1}\defeq[D_{n}\to D_{n}]$ を次々に作って、その**逆極限** $D_{\infty}$ をとることで、自明でない解を構成した。本ページでは、**射影–埋め込み対**（\ref{comp:ep-pair}）の基本性質を示したうえで、$D_{\infty}$ が点つき dcpo で、$D_{\infty}\cong[D_{\infty}\to D_{\infty}]$ となる連続な同型 $F,G$ をもつこと（\tref{comp:d-infinity-iso}）を完全に証明する。これを使って次ページで型なしラムダ計算のモデルを作る。
+
+> 資料：構成は D. Scott による。D. Scott, Continuous lattices, in: *Toposes, Algebraic Geometry and Logic*, Lecture Notes in Math. 274, Springer, 1972, 97–136 は、自身の連続写像の空間と同相な $T_{0}$ 空間を逆極限として構成している（zbMATH の書評 Zbl 0239.54006 による。\ref{logic:page-lambda-calculus} の補足と同じ典拠）。同じ年の前に出た D. Scott, *Outline of a Mathematical Theory of Computation*, Technical Monograph PRG-2, Oxford University Computing Laboratory, 1970 の要旨は、データ型を近似の順序で並べ完備束として扱う考え方と、ラムダ計算の最初の「数学的」モデルの構成を報告している（オックスフォード大学計算機科学科の出版物目録の要旨で 2027-01-02 に確認。本文は読んでいない）。以下の証明は、逆極限の標準的な議論を本サイトの記法で組み立てたものである。
+
+## 記法と定義の確認 {#comp:sec-di-notation}
+
+::: notation
+- 点つき dcpo、連続写像、関数空間 $[D\to E]$（各点ごとの順序で、有向集合の上限は各点ごと）、直積、合成の連続性は \ref{comp:dcpo}, \ref{comp:scott-continuous}, \ref{comp:function-space-dcpo}, \ref{comp:dcpo-product-basic}, \ref{comp:composition-continuous} のとおり。
+- 写像の間の $f\sqsubseteq g$ は各点ごとの順序を表す。単調写像 $h$ について、$f\sqsubseteq g$ なら $h\circ f\sqsubseteq h\circ g$、また $f\circ k\sqsubseteq g\circ k$ である（各点で確かめればよい）。
+- **増加列の対角線**：半順序集合の元の族 $a_{m,k}$（$m,k\in\N$）が各添字について増加し（$m\le m'$, $k\le k'$ なら $a_{m,k}\sqsubseteq a_{m',k'}$）、上限 $\bigsqcup_{m,k}a_{m,k}$ をもつなら、$\bigsqcup_{m}a_{m,m}$ も存在して両者は等しい（任意の $a_{m,k}$ は $a_{n,n}$、$n=\max(m,k)$、以下なので上界が一致する）。
+- **選択公理**：このページでは使わない。
+:::
+
+## 射影–埋め込み対 {#comp:sec-di-ep}
+
+::: definition 射影–埋め込み対 {#comp:ep-pair keywords="embedding-projection pair, embedding, projection, retraction" index="射影–埋め込み対|しゃえいうめこみつい, 埋め込み（領域）|うめこみりょういき, 射影（領域）|しゃえいりょういき"}
+点つき dcpo $D,E$ の間の連続写像の組 $e\colon D\to E$, $p\colon E\to D$ が
+$$
+p\circ e=\mathrm{id}_{D},\qquad e\circ p\sqsubseteq\mathrm{id}_{E}
+$$
+を満たすとき、$(e,p)$ を $D$ から $E$ への**射影–埋め込み対**といい、$e$ を埋め込み、$p$ を射影という。
+:::
+
+::: intuition
+埋め込みは小さい領域 $D$ を大きい領域 $E$ の中に忠実に写し、射影は $E$ の元を、$D$ で表せる範囲の最良の近似に落とす。一度埋め込んで射影すれば元に戻り、射影してから埋め込むと情報が減る（または変わらない）。
+:::
+
+::: lemma 射影–埋め込み対の基本性質 {#comp:ep-pair-basic keywords="embeddings are order embeddings, preserve bottom, composition of e-p pairs, lifting to function spaces" index="射影–埋め込み対の基本性質|しゃえいうめこみついのきほんせいしつ"}
+$(e,p)$ を $D$ から $E$ への射影–埋め込み対とする。
+1. $e(x)\sqsubseteq e(y)$ なら $x\sqsubseteq y$ である。$e(\bot)=\bot$, $p(\bot)=\bot$ である。
+2. $(e',p')$ が $E$ から $E'$ への射影–埋め込み対なら、$(e'\circ e,p\circ p')$ は $D$ から $E'$ への射影–埋め込み対である。
+3. $e^{\to}(f)\defeq e\circ f\circ p$, $p^{\to}(g)\defeq p\circ g\circ e$ で定まる $(e^{\to},p^{\to})$ は、$[D\to D]$ から $[E\to E]$ への射影–埋め込み対である。
+:::
+
+::: proof
+1. $e(x)\sqsubseteq e(y)$ なら、$p$ の単調性から $x=p(e(x))\sqsubseteq p(e(y))=y$ である。$\bot_{D}\sqsubseteq p(\bot_{E})$ から $e(\bot_{D})\sqsubseteq e(p(\bot_{E}))\sqsubseteq\bot_{E}$ なので $e(\bot_{D})=\bot_{E}$ であり、$p(\bot_{E})=p(e(\bot_{D}))=\bot_{D}$ である。
+2. 合成は連続で、$p\circ p'\circ e'\circ e=p\circ e=\mathrm{id}_{D}$ である。また $e\circ p\sqsubseteq\mathrm{id}_{E}$ と $e'$ の単調性から $e'\circ e\circ p\circ p'\sqsubseteq e'\circ p'\sqsubseteq\mathrm{id}_{E'}$ である。
+3. 連続写像の合成は連続なので $e^{\to}(f)\in[E\to E]$, $p^{\to}(g)\in[D\to D]$ であり、$e^{\to},p^{\to}$ は \ref{comp:composition-continuous} から連続である。$p^{\to}(e^{\to}(f))=p\circ e\circ f\circ p\circ e=f$ である。また各 $y$ で、$e(p(y))\sqsubseteq y$ と $g$ の単調性から $g(e(p(y)))\sqsubseteq g(y)$、さらに $e\circ p\sqsubseteq\mathrm{id}$ から $e(p(g(e(p(y)))))\sqsubseteq g(e(p(y)))\sqsubseteq g(y)$ なので、$e^{\to}(p^{\to}(g))\sqsubseteq g$ である。
+:::
+
+::: example
+点つき dcpo $D$ について、$e_{0}(x)\defeq(y\mapsto x)$（定数写像）、$p_{0}(f)\defeq f(\bot)$ とおくと、$(e_{0},p_{0})$ は $D$ から $[D\to D]$ への射影–埋め込み対である。実際、定数写像は連続で、$e_{0}$ は（上限が各点ごとなので）連続、$p_{0}$ は $\bot$ での評価なので連続である（\ref{comp:dcpo-cartesian-closed.1}）。$p_{0}(e_{0}(x))=x$ であり、$e_{0}(p_{0}(f))$ は定数写像 $f(\bot)$ で、$f(\bot)\sqsubseteq f(y)$ なので $f$ 以下である。
+:::
+
+## 逆極限 D∞ {#comp:sec-di-limit}
+
+::: construction スコットの D∞ {#comp:d-infinity keywords="Scott's D-infinity: D_0, D_{n+1} = [D_n -> D_n], e_n, p_n, inverse limit" index="D∞（スコットの）|でぃーいんふぃにてぃすこっとの, 逆極限（dcpo の）|ぎゃくきょくげんでぃーしーぴーおーの"}
+点つき dcpo $D_{0}$ を固定し、$D_{n+1}\defeq[D_{n}\to D_{n}]$ とおく。射影–埋め込み対 $(e_{n},p_{n})\colon D_{n}\to D_{n+1}$ を、$(e_{0},p_{0})$ は上の例とし、$e_{n+1}\defeq e_{n}^{\to}$, $p_{n+1}\defeq p_{n}^{\to}$、すなわち
+$$
+e_{n+1}(f)=e_{n}\circ f\circ p_{n},\qquad p_{n+1}(g)=p_{n}\circ g\circ e_{n}
+$$
+で定める（\ref{comp:ep-pair-basic.3} から射影–埋め込み対である）。
+$$
+D_{\infty}\defeq\Bigl\{(x_{n})_{n\in\N}\in\prod_{n}D_{n}:\text{すべての }n\text{ で }p_{n}(x_{n+1})=x_{n}\Bigr\}
+$$
+に成分ごとの順序を入れる。$m\le n$ について $e_{mn}\defeq e_{n-1}\circ\cdots\circ e_{m}\colon D_{m}\to D_{n}$, $p_{nm}\defeq p_{m}\circ\cdots\circ p_{n-1}\colon D_{n}\to D_{m}$（$m=n$ なら恒等写像）とおき、$f_{mn}$ を $m\le n$ なら $e_{mn}$、$m\ge n$ なら $p_{mn}$ と定める。さらに
+$$
+p_{\infty n}(x)\defeq x_{n},\qquad e_{n\infty}(x)\defeq\bigl(f_{nk}(x)\bigr)_{k\in\N}
+$$
+とおく。
+:::
+
+::: intuition
+$D_{n}$ は「$n$ 段まで関数を重ねた」近似の領域で、$D_{\infty}$ の元は、各段の近似を、射影で互いに整合するように並べた列である。$e_{n\infty}$ は $n$ 段目の元をすべての段に広げ、$p_{\infty n}$ は $n$ 段目を読み出す。
+:::
+
+::: lemma D∞ の基本性質 {#comp:d-infinity-basic keywords="D-infinity is a pointed dcpo, (e_{n infty}, p_{infty n}) are e-p pairs, compatibilities, the projections converge to the identity" index="D∞ の基本性質|でぃーいんふぃにてぃのきほんせいしつ"}
+1. $D_{\infty}$ は点つき dcpo で、有向集合の上限は成分ごとにとれる。
+2. $e_{n\infty}(x)\in D_{\infty}$ であり、$(e_{n\infty},p_{\infty n})$ は $D_{n}$ から $D_{\infty}$ への射影–埋め込み対である。
+3. $e_{n\infty}=e_{(n+1)\infty}\circ e_{n}$、$p_{\infty n}=p_{n}\circ p_{\infty(n+1)}$ である。$m\le n$ なら $p_{\infty m}\circ e_{n\infty}=p_{nm}$、$p_{\infty n}\circ e_{m\infty}=e_{mn}$ である。
+4. $\pi_{n}\defeq e_{n\infty}\circ p_{\infty n}$ とおくと $\pi_{0}\sqsubseteq\pi_{1}\sqsubseteq\cdots$ で、$\bigsqcup_{n}\pi_{n}=\mathrm{id}_{D_{\infty}}$ である。
+:::
+
+::: proof
+1. 有向集合 $A\subseteq D_{\infty}$ について $s_{n}\defeq\bigsqcup_{x\in A}x_{n}$ とおく（$\{x_{n}\}$ は射影 $\prod D_{k}\to D_{n}$ の像で有向）。$p_{n}$ の連続性から $p_{n}(s_{n+1})=\bigsqcup_{x\in A}p_{n}(x_{n+1})=\bigsqcup_{x\in A}x_{n}=s_{n}$ なので $(s_{n})\in D_{\infty}$ であり、直積での上限（\ref{comp:dcpo-product-basic.1}）なので $D_{\infty}$ でも上限である。$p_{n}(\bot)=\bot$（\ref{comp:ep-pair-basic.1}）から $(\bot)_{n}\in D_{\infty}$ が最小元である。
+
+2. $p_{k}(f_{n,k+1}(x))=f_{nk}(x)$ を示す。$k+1\le n$ なら $p_{k}\circ p_{n,k+1}=p_{nk}$ である。$k\ge n$ なら $p_{k}\circ e_{n,k+1}=p_{k}\circ e_{k}\circ e_{nk}=e_{nk}$ である。よって $e_{n\infty}(x)\in D_{\infty}$ である。$e_{n\infty}$ は各成分が連続なので連続（\ref{comp:dcpo-product-basic.2}）、$p_{\infty n}$ は射影なので連続である。$p_{\infty n}(e_{n\infty}(x))=f_{nn}(x)=x$ である。$y\in D_{\infty}$ について $e_{n\infty}(p_{\infty n}(y))$ の第 $k$ 成分は $f_{nk}(y_{n})$ で、$k\le n$ なら $p_{nk}(y_{n})=y_{k}$（$D_{\infty}$ の条件を繰り返し使う）、$k>n$ なら $y_{n}=p_{kn}(y_{k})$ なので $e_{nk}(p_{kn}(y_{k}))\sqsubseteq y_{k}$ である（\ref{comp:ep-pair-basic.2} から $(e_{nk},p_{kn})$ は射影–埋め込み対）。よって $e_{n\infty}\circ p_{\infty n}\sqsubseteq\mathrm{id}$ である。
+
+3. 第 $k$ 成分で比べる：$k\ge n+1$ なら $e_{n+1,k}(e_{n}(x))=e_{nk}(x)$、$k\le n$ なら $p_{n+1,k}(e_{n}(x))=p_{nk}(p_{n}(e_{n}(x)))=p_{nk}(x)$ である。$p_{\infty n}=p_{n}\circ p_{\infty(n+1)}$ は $D_{\infty}$ の定義そのものである。$m\le n$ なら、後者を繰り返して $p_{\infty m}=p_{nm}\circ p_{\infty n}$ なので $p_{\infty m}\circ e_{n\infty}=p_{nm}\circ p_{\infty n}\circ e_{n\infty}=p_{nm}$ である。$p_{\infty n}(e_{m\infty}(x))=f_{mn}(x)=e_{mn}(x)$ である。
+
+4. 3 から $\pi_{n}=e_{(n+1)\infty}\circ e_{n}\circ p_{n}\circ p_{\infty(n+1)}\sqsubseteq e_{(n+1)\infty}\circ p_{\infty(n+1)}=\pi_{n+1}$ である（$e_{n}\circ p_{n}\sqsubseteq\mathrm{id}$ と $e_{(n+1)\infty}$ の単調性）。$y\in D_{\infty}$ と $k$ について、$n\ge k$ なら $\pi_{n}(y)$ の第 $k$ 成分は $p_{nk}(y_{n})=y_{k}$ である。増加列の成分ごとの上限（1）なので、$\bigsqcup_{n}\pi_{n}(y)$ の第 $k$ 成分は $y_{k}$、すなわち $\bigsqcup_{n}\pi_{n}(y)=y$ である。
+:::
+
+## D∞ ≅ [D∞ → D∞] {#comp:sec-di-iso}
+
+::: theorem D∞ の同型 {#comp:d-infinity-iso keywords="D-infinity is isomorphic to its own function space, F and G continuous mutually inverse, reflexive object" index="D∞ の同型|でぃーいんふぃにてぃのどうけい" refname="スコットの D∞ の同型"}
+$x\in D_{\infty}$ と $f\in[D_{\infty}\to D_{\infty}]$ について
+$$
+F(x)\defeq\bigsqcup_{n}e_{n\infty}\circ x_{n+1}\circ p_{\infty n},\qquad G(f)\defeq\bigsqcup_{n}e_{(n+1)\infty}\bigl(p_{\infty n}\circ f\circ e_{n\infty}\bigr)
+$$
+とおく（$x_{n+1}\in D_{n+1}=[D_{n}\to D_{n}]$、$p_{\infty n}\circ f\circ e_{n\infty}\in[D_{n}\to D_{n}]=D_{n+1}$）。
+1. 二つの上限は増加列の上限として存在し、$F\colon D_{\infty}\to[D_{\infty}\to D_{\infty}]$, $G\colon[D_{\infty}\to D_{\infty}]\to D_{\infty}$ は連続である。
+2. $G(f)_{m+1}=p_{\infty m}\circ f\circ e_{m\infty}$ がすべての $m$ で成り立つ。
+3. $F\circ G=\mathrm{id}$, $G\circ F=\mathrm{id}$ である。とくに $D_{\infty}$ と $[D_{\infty}\to D_{\infty}]$ は連続な同型（順序同型）で結ばれる。
+4. $D_{0}$ が二元以上をもてば、$D_{\infty}$ も二元以上をもつ。
+:::
+
+::: intuition
+近似の列として作った領域 $D_{\infty}$ は、自分自身から自分自身への連続写像の空間と同じ形をしている。$D_{\infty}$ の元はそのまま $D_{\infty}$ 上の連続関数として働き、逆にどの連続関数も $D_{\infty}$ の元として表される。出発点が自明でなければ、この解も自明でない。
+:::
+
+::: proof
+**Step 1（$F$ の項の増加）.** 【主張：$e_{n\infty}\circ x_{n+1}\circ p_{\infty n}\sqsubseteq e_{(n+1)\infty}\circ x_{n+2}\circ p_{\infty(n+1)}$】 $D_{\infty}$ の条件から $x_{n+1}=p_{n+1}(x_{n+2})=p_{n}\circ x_{n+2}\circ e_{n}$ である。\ref{comp:d-infinity-basic.3} の $e_{n\infty}=e_{(n+1)\infty}\circ e_{n}$、$p_{\infty n}=p_{n}\circ p_{\infty(n+1)}$ を代入すると
+$$
+e_{n\infty}\circ x_{n+1}\circ p_{\infty n}=e_{(n+1)\infty}\circ(e_{n}\circ p_{n})\circ x_{n+2}\circ(e_{n}\circ p_{n})\circ p_{\infty(n+1)}
+$$
+となり、$e_{n}\circ p_{n}\sqsubseteq\mathrm{id}$ と $x_{n+2}$, $e_{(n+1)\infty}$ の単調性から右辺は $e_{(n+1)\infty}\circ x_{n+2}\circ p_{\infty(n+1)}$ 以下である。
+
+**Step 2（$G$ の項の増加）.** 【主張：$e_{(n+1)\infty}(g_{n})\sqsubseteq e_{(n+2)\infty}(g_{n+1})$、ただし $g_{n}\defeq p_{\infty n}\circ f\circ e_{n\infty}$】 \ref{comp:d-infinity-basic.3} から $e_{(n+1)\infty}(g_{n})=e_{(n+2)\infty}(e_{n+1}(g_{n}))$ であり、
+$$
+e_{n+1}(g_{n})=e_{n}\circ p_{\infty n}\circ f\circ e_{n\infty}\circ p_{n}=(e_{n}\circ p_{n})\circ p_{\infty(n+1)}\circ f\circ e_{(n+1)\infty}\circ(e_{n}\circ p_{n})
+$$
+は $g_{n+1}$ 以下である（Step 1 と同じ理由）。$e_{(n+2)\infty}$ の単調性から主張が従う。
+
+**Step 3（連続性）.** 【主張：$F$ と $G$ は連続】 $x\mapsto x_{n+1}$ は射影で連続、$h\mapsto e_{n\infty}\circ h\circ p_{\infty n}$ は \ref{comp:composition-continuous} から連続なので、$F_{n}(x)\defeq e_{n\infty}\circ x_{n+1}\circ p_{\infty n}$ は連続写像 $D_{\infty}\to[D_{\infty}\to D_{\infty}]$ である。Step 1 から $F_{0}\sqsubseteq F_{1}\sqsubseteq\cdots$ であり、関数空間の上限は各点ごとなので（\ref{comp:function-space-dcpo}）、$F=\bigsqcup_{n}F_{n}$ は連続である。同様に $G_{n}(f)\defeq e_{(n+1)\infty}(p_{\infty n}\circ f\circ e_{n\infty})$ は連続写像の合成で、Step 2 から増加するので $G=\bigsqcup_{n}G_{n}$ は連続である。
+
+**Step 4（$G(f)$ の成分）.** 【主張：$G(f)_{m+1}=p_{\infty m}\circ f\circ e_{m\infty}$】 まず $n\ge m$ と $h\in D_{n+1}$ について $p_{n+1,m+1}(h)=p_{nm}\circ h\circ e_{mn}$ を $n-m$ に関する帰納法で示す。$n=m$ では両辺とも $h$ である。$n$ で成り立てば、
+$$
+p_{n+2,m+1}(h)=p_{n+1,m+1}(p_{n+1}(h))=p_{nm}\circ p_{n}\circ h\circ e_{n}\circ e_{mn}=p_{n+1,m}\circ h\circ e_{m,n+1}
+$$
+である。$G(f)$ の第 $m+1$ 成分は、\ref{comp:d-infinity-basic.1} から $\bigsqcup_{n}\bigl(e_{(n+1)\infty}(g_{n})\bigr)_{m+1}$ であり、増加列なので $n\ge m$ の項だけの上限に等しい。$n\ge m$ なら $(e_{(n+1)\infty}(g_{n}))_{m+1}=p_{n+1,m+1}(g_{n})=p_{nm}\circ p_{\infty n}\circ f\circ e_{n\infty}\circ e_{mn}=p_{\infty m}\circ f\circ e_{m\infty}$ で（\ref{comp:d-infinity-basic.3}。$e_{n\infty}\circ e_{mn}=e_{m\infty}$ はその最初の等式の繰り返し）、$n$ によらない。
+
+**Step 5（$F\circ G=\mathrm{id}$）.** 【主張：すべての $f$ と $z$ で $F(G(f))(z)=f(z)$】 Step 4 から
+$$
+F(G(f))(z)=\bigsqcup_{m}e_{m\infty}\bigl(p_{\infty m}(f(e_{m\infty}(p_{\infty m}(z))))\bigr)=\bigsqcup_{m}\pi_{m}(f(\pi_{m}(z)))
+$$
+である（関数空間の上限は各点ごと）。$a_{m,k}\defeq\pi_{m}(f(\pi_{k}(z)))$ は、$\pi_{m}$ の増加（\ref{comp:d-infinity-basic.4}）と $\pi_{m}$, $f$ の単調性から各添字について増加する。$\pi_{m}$, $f$ の連続性と $\bigsqcup_{k}\pi_{k}(z)=z$ から $\bigsqcup_{k}a_{m,k}=\pi_{m}(f(z))$、さらに $\bigsqcup_{m}\pi_{m}(f(z))=f(z)$ である。増加列の対角線の性質から $\bigsqcup_{m}a_{m,m}=f(z)$ となる。
+
+**Step 6（$G\circ F=\mathrm{id}$）.** 【主張：すべての $x$ と $m$ で $G(F(x))_{m+1}=x_{m+1}$】 Step 4 と、$h\mapsto p_{\infty m}\circ h\circ e_{m\infty}$ の連続性から
+$$
+G(F(x))_{m+1}=\bigsqcup_{n}p_{\infty m}\circ e_{n\infty}\circ x_{n+1}\circ p_{\infty n}\circ e_{m\infty}
+$$
+であり、増加列なので $n\ge m$ の項の上限に等しい。$n\ge m$ では \ref{comp:d-infinity-basic.3} から $p_{\infty m}\circ e_{n\infty}=p_{nm}$、$p_{\infty n}\circ e_{m\infty}=e_{mn}$ なので、項は $p_{nm}\circ x_{n+1}\circ e_{mn}=p_{n+1,m+1}(x_{n+1})=x_{m+1}$ である（Step 4 の式と $D_{\infty}$ の条件）。よって $G(F(x))_{m+1}=x_{m+1}$ であり、第 $0$ 成分も $G(F(x))_{0}=p_{0}(G(F(x))_{1})=p_{0}(x_{1})=x_{0}$ となる。
+
+**Step 7（自明でないこと）.** 【主張：$D_{0}$ の異なる二元の像は異なる】 $e_{0\infty}$ は射影–埋め込み対の埋め込みなので、$p_{\infty0}\circ e_{0\infty}=\mathrm{id}$ から単射である。
+
+Step 5・6 から $F$ と $G$ は互いに逆な連続写像で、どちらも単調なので順序同型である。
+
+::: hypcheck
+- **$e_{n}\circ p_{n}\sqsubseteq\mathrm{id}$**：Step 1・2 で項が増加することに使った。これがなければ $F,G$ を定める上限が存在するとは限らない。
+- **$p_{n}\circ e_{n}=\mathrm{id}$**：\ref{comp:d-infinity-basic} を通して、Step 4・6 の計算（$p_{\infty m}\circ e_{n\infty}=p_{nm}$）に使った。
+- **$\bigsqcup_{n}\pi_{n}=\mathrm{id}$**：Step 5 でだけ使った。$F\circ G=\mathrm{id}$ の核心である。
+- **連続性**：Step 3 で $F,G$ の連続性に、Step 5 で $f$ と $\pi_{m}$ を上限と交換するのに、Step 6 で合成と上限を交換するのに使った。$D_{n+1}$ を単調写像全体の空間にしても $D_{n}$ は点つき dcpo になるが、Step 5 の $f$ の連続性が使えなくなる。
+- **$D_{0}$ が点つき**：$(e_{0},p_{0})$ の定義で $\bot$ での評価に使った。
+- **$D_{0}$ が二元以上**：Step 7 でだけ使った。$D_{0}$ が一点なら、すべての $D_{n}$ が一点で、$D_{\infty}$ も一点である。
+:::
+:::
+
+::: remark
+$D_{0}$ がスコット領域なら、\tref{comp:scott-domain-function-space} から各 $D_{n}$ はスコット領域である。$D_{\infty}$ の代数性などの性質は本サイトでは扱わない。本ページの証明は、$D_{0}$ が任意の点つき dcpo のときに成り立つ。$D_{\infty}$ の位相的な見方では、$F,G$ は \tref{comp:scott-continuity-topological} からスコット位相についての同相写像でもある。
+:::
+
+::: example
+$D_{0}=\{\bot\sqsubset\top\}$ とすると、$D_{1}=[D_{0}\to D_{0}]$ は三つの単調写像（定数 $\bot$、恒等写像、定数 $\top$）からなる三元の鎖で、$D_{2}=[D_{1}\to D_{1}]$ は三元の鎖の単調な自己写像全体で、$10$ 個の元をもつ（$\{0,1,2\}$ の単調な自己写像は、値の増加列 $f(0)\le f(1)\le f(2)$ の選び方で、重複組合せの数 $\binom{3+3-1}{3}=10$ 通り）。有限の dcpo では単調写像はすべて連続なので、$D_{2}$ はちょうどこの 10 元の集合である。$D_{\infty}$ の元は、これらの有限の近似を整合的に並べた無限列である。
+:::
+
+## 問題 {#comp:sec-di-problems}
+
+::: problem {#comp:prob-di-projection-unique}
+$(e,p)$ と $(e,p')$ がどちらも $D$ から $E$ への射影–埋め込み対なら $p=p'$ であることを示せ。（ヒント：$p(y)$ は $\{x:e(x)\sqsubseteq y\}$ の最大元である。）
+:::
+
+::: solution
+$e(p(y))\sqsubseteq y$ なので $p(y)$ は集合 $S_{y}\defeq\{x:e(x)\sqsubseteq y\}$ に属する。$x\in S_{y}$ なら $x=p(e(x))\sqsubseteq p(y)$ なので、$p(y)$ は $S_{y}$ の最大元である。同じ議論で $p'(y)$ も $S_{y}$ の最大元であり、最大元は一つしかないので $p(y)=p'(y)$ である。
+:::
+
+::: problem {#comp:prob-di-d1-d2}
+$D_{0}=\{\bot\sqsubset\top\}$ のとき、$e_{1}\colon D_{1}\to D_{2}$ による恒等写像 $\mathrm{id}_{D_{0}}\in D_{1}$ の像を求め、$p_{1}$ で戻ることを確かめよ。
+:::
+
+::: solution
+$e_{1}(\mathrm{id})=e_{0}\circ\mathrm{id}\circ p_{0}=e_{0}\circ p_{0}$ で、これは $f\in D_{1}$ を定数写像 $f(\bot)$ に写す。すなわち、定数 $\bot\mapsto$ 定数 $\bot$、恒等写像 $\mapsto$ 定数 $\bot$、定数 $\top\mapsto$ 定数 $\top$ である。$p_{1}(e_{1}(\mathrm{id}))=p_{0}\circ e_{0}\circ p_{0}\circ e_{0}$ は、$x\in D_{0}$ を $p_{0}(e_{0}(p_{0}(e_{0}(x))))=x$ に写すので恒等写像である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** $D_{0}$ に代数性や有界完備性は要らない。$D_{n+1}=[D_{n}\to D_{n}]$ の代わりに、$D_{n+1}=T(D_{n})$ を、射影–埋め込み対を射影–埋め込み対に写し、上限と両立する構成 $T$（直積・関数空間などの組合せ）に変えても、同じ形の議論で $D_{\infty}\cong T(D_{\infty})$ が得られる。これが**再帰的な領域方程式**の一般的な解法で、リストや木のような再帰的なデータ型の意味を与える。
+
+**変形と一般化.** 逆極限の構成は圏論的には、射影–埋め込み対の圏での余極限と、射影だけの圏での極限が一致すること（極限・余極限の一致定理）としてまとめられ、領域方程式 $D\cong T(D)$ の解は「最小の不動点」として特徴づけられる。$D_{\infty}$ は「反射的対象」（\see{logic:page-lambda-calculus} の補足の意味で、$D\cong D^{D}$ となる対象）の代表例で、デカルト閉圏で反射的対象があればすべての自己射が不動点をもつ（\ref{cat:lawvere-ccc-form}）。$D_{\infty}$ では、それはクリーネの不動点定理とも一致する。
+
+**高い視点から.** 集合の世界では、$X$ から $X$ への写像は $X$ よりずっと多い（カントールの定理）ので、$X\cong X^{X}$ は不可能である。スコットの解決は、写像を「有限の情報から有限の情報を作る」連続写像に限ることで数を抑え、さらに各段の近似を無限に積み重ねて極限をとることだった。比喩で言えば、合わせ鏡の中の像は、一段ごとに小さくなっていくが、無限に重ねた極限では「鏡の中に鏡全体が映っている」状態が実現する。$D_{n}$ は $n$ 枚目の鏡に映った像であり、$D_{\infty}$ はその極限である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

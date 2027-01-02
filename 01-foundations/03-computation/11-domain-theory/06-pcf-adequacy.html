@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PCF の意味論と適切性 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/03-computation/11-domain-theory/06-pcf-adequacy.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# PCF の意味論と適切性 {#comp:page-pcf keywords="PCF, programming language for computable functions, simply typed lambda calculus with natural numbers, booleans, conditional and fixed point, call-by-name small-step operational semantics, evaluation contexts, determinism, decomposition of open terms, subject reduction, denotational semantics in Scott domains, soundness, computational adequacy, logical relation, observational equivalence, contextual equivalence"}
+
+**PCF**（Programming language for Computable Functions）は、単純型付きラムダ計算に自然数・真偽値・条件分岐と、再帰のための不動点演算子 $\mathbf{fix}$ を加えた小さな関数型言語である（プロトキン 1977 が、スコットの LCF にもとづいて定式化した）。本ページでは、PCF の**操作的意味論**（項を一歩ずつ書き換える名前呼びの簡約、\ref{comp:pcf-reduction}）と、前ページまでの dcpo による**表示的意味論**（\ref{comp:pcf-denotation}）を定め、両者が一致すること――操作で値に至る項はその値を表し（**健全性**、\tref{comp:pcf-soundness}）、自然数や真偽値を表す閉じた項は実際にその値まで計算される（**適切性**、\tref{comp:pcf-adequacy}）――を完全に証明する。適切性の証明には、型ごとに定めた「意味と項の関係」（論理関係）を使う。系として、意味が等しい項は、どんなプログラムの中で置き換えても観察できる結果を変えない（\tref{comp:pcf-observational-soundness}）。その逆（完全抽象性）が成り立たないことは次ページで示す。
+
+> 資料：G. D. Plotkin, LCF considered as a programming language, *Theoretical Computer Science* 5 (1977), 223–255（書誌は WebSearch で 2027-01-02 に確認）は、PCF を例として操作的意味論と表示的意味論の関係を調べ、適切性と完全抽象性の二つの性質を導入した論文とされる（書誌と要旨・二次資料による。本文は読んでいない）。本ページの言語の細部（項の形、名前呼びの小さいステップの規則）と証明は本サイトで組み立てたもので、原論文の定式化と同じではない。
+
+## 記法と定義の確認 {#comp:sec-pcf-notation}
+
+::: notation
+- 点つき dcpo、連続写像、平坦な領域 $X_{\bot}$、関数空間、直積、評価とカリー化の連続性、不動点作用素 $\mathrm{fix}$ とその連続性は \ref{comp:dcpo}, \ref{comp:scott-continuous}, \ref{comp:function-space-dcpo}, \ref{comp:dcpo-cartesian-closed}, \ref{comp:fix-continuous} のとおり。$\mathrm{fix}(f)=\bigsqcup_{k}f^{k}(\bot)=f(\mathrm{fix}(f))$（\ref{comp:dcpo-kleene}）。
+- 束縛変数・α 同値・代入の扱いと代入の補題は、型なしラムダ計算と同じ（\ref{logic:lambda-substitution}, \ref{logic:lambda-substitution-lemma}）。α 同値な項を同一視する。項の意味の α 不変性と代入の補題は、前ページの \ref{comp:denotation-alpha} と \ref{comp:denotation-substitution} と同じ方法で示す。
+- 単純型付きラムダ計算とその型付け規則（\see{logic:typing-rules}）と比べ、本ページでは変数にあらかじめ型を付けておく流儀をとる。
+- $M\to^{\ast}M'$ は $\to$ の反射推移閉包、$M\to^{n}M'$ は $n$ 段の簡約を表す。
+- **選択公理**：このページでは使わない。
+:::
+
+## 構文と操作的意味論 {#comp:sec-pcf-syntax}
+
+::: definition PCF の型と項 {#comp:pcf-syntax keywords="PCF types iota and o and arrows, typed variables, numerals, tt, ff, succ, pred, zero test, conditional at ground type, application, abstraction, fix; values; closed terms" index="PCF|ぴーしーえふ, 基底型|きていがた, 値（PCF）|あたいぴーしーえふ"}
+1. **型**：$\iota$（自然数）と $o$（真偽値）は型で（**基底型**。$\gamma$ で表す）、$\sigma,\tau$ が型なら $\sigma\to\tau$ も型である。
+2. 各型 $\sigma$ に可算無限個の変数 $x^{\sigma},y^{\sigma},\dots$ を用意する。型 $\sigma$ の**項** $M:\sigma$ を次で帰納的に定める。
+   - 変数 $x^{\sigma}:\sigma$。数字 $\underline{n}:\iota$（$n\in\N$）。$\mathbf{tt},\mathbf{ff}:o$。
+   - $M:\iota$ なら $\mathbf{succ}(M):\iota$, $\mathbf{pred}(M):\iota$, $\mathbf{zero?}(M):o$。
+   - $M:o$, $N,L:\gamma$（$\gamma$ は基底型）なら $\mathbf{if}\ M\ \mathbf{then}\ N\ \mathbf{else}\ L:\gamma$。
+   - $M:\sigma\to\tau$, $N:\sigma$ なら $MN:\tau$。$M:\tau$ なら $\lambda x^{\sigma}.M:\sigma\to\tau$。
+   - $M:\sigma\to\sigma$ なら $\mathbf{fix}(M):\sigma$。
+3. 数字、$\mathbf{tt}$, $\mathbf{ff}$、抽象 $\lambda x^{\sigma}.M$ を**値**という。自由変数のない項を**閉項**という。
+:::
+
+::: intuition
+PCF は、型のついた関数と自然数・真偽値だけからなる小さなプログラミング言語である。$\mathbf{fix}(M)$ は「$M$ の不動点」で、再帰的な定義を書くのに使う。値は、計算の結果として返される「これ以上計算しない」形の項である。
+:::
+
+::: remark
+項はその構成から型が一つに決まる（変数の型が固定され、各構成の型が部分項の型から決まる）。代入 $M[N/x^{\sigma}]$ は $N:\sigma$ のときだけ考え、$M$ の型を変えない（$M$ に関する帰納法）。
+:::
+
+::: definition 簡約と評価文脈 {#comp:pcf-reduction keywords="call-by-name small-step reduction of PCF, redexes, evaluation contexts, convergence to a value, divergence" index="簡約（PCF）|かんやくぴーしーえふ, 評価文脈|ひょうかぶんみゃく, 収束（PCF）|しゅうそくぴーしーえふ, 発散（PCF）|はっさんぴーしーえふ"}
+1. 項の上の関係 $\to$（一段の簡約）を、次の**基本規則**と**文脈規則**で生成される最小の関係とする。
+   - 基本規則：$(\lambda x^{\sigma}.M)N\to M[N/x^{\sigma}]$、$\mathbf{fix}(M)\to M\,\mathbf{fix}(M)$、$\mathbf{succ}(\underline{n})\to\underline{n+1}$、$\mathbf{pred}(\underline{0})\to\underline{0}$、$\mathbf{pred}(\underline{n+1})\to\underline{n}$、$\mathbf{zero?}(\underline{0})\to\mathbf{tt}$、$\mathbf{zero?}(\underline{n+1})\to\mathbf{ff}$、$\mathbf{if}\ \mathbf{tt}\ \mathbf{then}\ N\ \mathbf{else}\ L\to N$、$\mathbf{if}\ \mathbf{ff}\ \mathbf{then}\ N\ \mathbf{else}\ L\to L$。
+   - 文脈規則：$M\to M'$ なら $MN\to M'N$、$\mathbf{succ}(M)\to\mathbf{succ}(M')$、$\mathbf{pred}(M)\to\mathbf{pred}(M')$、$\mathbf{zero?}(M)\to\mathbf{zero?}(M')$、$\mathbf{if}\ M\ \mathbf{then}\ N\ \mathbf{else}\ L\to\mathbf{if}\ M'\ \mathbf{then}\ N\ \mathbf{else}\ L$。
+2. **評価文脈**を、穴 $[\,]$ を一つもつ式として $E::=[\,]\mid E\,N\mid\mathbf{succ}(E)\mid\mathbf{pred}(E)\mid\mathbf{zero?}(E)\mid\mathbf{if}\ E\ \mathbf{then}\ N\ \mathbf{else}\ L$ で定め、$E[M]$ は穴を $M$ で置き換えた項とする（変数の捕獲は起きない：穴は束縛子の下にない）。
+3. 値 $V$ で $M\to^{\ast}V$ となるとき $M\Downarrow V$ と書き、$M$ は $V$ に**収束**するという。そのような $V$ がないとき $M$ は**発散**するといい、$M\Uparrow$ と書く。
+:::
+
+::: intuition
+計算は、項のいちばん外側で「次に計算すべき部分」（関数部分、条件の部分、$\mathbf{succ}$ などの引数）を探し、そこだけを一歩ずつ書き換えて進む。関数の引数は計算せずにそのまま渡す（名前呼び）。評価文脈は「次に計算すべき部分」の周りの枠を表す。
+:::
+
+::: example
+1. $\Omega_{\sigma}\defeq\mathbf{fix}(\lambda x^{\sigma}.x^{\sigma})$ とおくと $\Omega_{\sigma}\to(\lambda x^{\sigma}.x^{\sigma})\Omega_{\sigma}\to\Omega_{\sigma}$ で、以後これを繰り返すので、$\Omega_{\sigma}$ は発散する（次の補題で簡約が一通りしかないことがわかる）。
+2. 加法 $\mathit{plus}\defeq\mathbf{fix}(\lambda p^{\iota\to\iota\to\iota}.\lambda x^{\iota}.\lambda y^{\iota}.\,\mathbf{if}\ \mathbf{zero?}(x)\ \mathbf{then}\ y\ \mathbf{else}\ \mathbf{succ}(p\,(\mathbf{pred}(x))\,y))$ について、$\mathit{plus}\,\underline{1}\,\underline{2}\to^{\ast}\underline{3}$ である（$\mathbf{fix}$ を展開し、β 簡約と条件の評価を繰り返す）。
+:::
+
+::: lemma 分解と決定性 {#comp:pcf-decomposition keywords="every well-typed PCF term is a value, reduces in exactly one way, or is stuck on a free variable in evaluation position; subject reduction" index="分解補題（PCF）|ぶんかいほだいぴーしーえふ, 決定性（PCF）|けっていせいぴーしーえふ" refname="PCF の分解補題"}
+型 $\sigma$ の項 $M$（自由変数があってもよい）について：
+1. 次のちょうど一つが成り立つ：(a) $M$ は値である。(b) ある $M'$ で $M\to M'$ となる。(c) ある評価文脈 $E$ と変数 $x$ で $M=E[x]$ となる。
+2. (b) の $M'$ はただ一つで、$M':\sigma$ である。
+3. 閉項では (c) は起こらない。したがって閉項は、値であるか、ただ一通りに簡約される。
+4. $N\to N'$ なら、任意の評価文脈 $E$ で $E[N]\to E[N']$ である。
+:::
+
+::: intuition
+型のついた項は、計算が終わっているか、次の一歩がただ一つに決まっているか、値のわからない変数のところで止まっているかのどれかである。閉じたプログラムでは最後の場合は起こらないので、計算の進み方は一本道である。
+:::
+
+::: proof
+**Step 1.** 【主張：1・2 を $M$ の構成に関する帰納法で示す：変数と値と $\mathbf{fix}$ の場合】 $M=x$ なら (c)（$E=[\,]$）で、どの規則も左辺が変数でないので簡約されない。$M$ が値なら、基本規則の左辺はどれも値でなく、文脈規則の結論の左辺も値でないので簡約されず、$E[x]$ の形は変数か値でない形なので (c) でもない。$M=\mathbf{fix}(N)$ なら、規則は $\mathbf{fix}(N)\to N\,\mathbf{fix}(N)$ だけで、右辺は型 $\sigma$ をもつ。
+
+**Step 2.** 【主張：$M=PQ$ の場合】 $P:\tau\to\sigma$ に帰納法の仮定を使う。型 $\tau\to\sigma$ の値は抽象だけである（数字と真偽値は基底型）。$P=\lambda x^{\tau}.R$ なら、基本規則で $M\to R[Q/x^{\tau}]:\sigma$ であり、文脈規則は $P$ が簡約されないので使えない。$P\to P'$ がただ一つなら、文脈規則で $M\to P'Q$ で、$P$ は抽象でないので基本規則は使えず、帰納法の仮定から $P'Q:\sigma$ である。$P=E[x]$ なら $M=(E\,Q)[x]$ で、$P$ が抽象でなく簡約もされないので、どの規則も使えない。三つの場合は互いに排他的（帰納法の仮定）なので、1・2 が成り立つ。
+
+**Step 3.** 【主張：$\mathbf{succ}$・$\mathbf{pred}$・$\mathbf{zero?}$・$\mathbf{if}$ の場合】 $M=\mathbf{succ}(P)$ なら $P:\iota$ で、型 $\iota$ の値は数字だけなので、$P$ が値なら基本規則が一つだけ使え、$P\to P'$ なら文脈規則だけが使え、$P=E[x]$ なら $M=\mathbf{succ}(E)[x]$ でどの規則も使えない。$\mathbf{pred}$・$\mathbf{zero?}$（数字 $\underline{0}$ と $\underline{n+1}$ で規則が一つずつ）も同じである。$\mathbf{if}\ P\ \mathbf{then}\ N\ \mathbf{else}\ L$ では $P:o$ で、型 $o$ の値は $\mathbf{tt},\mathbf{ff}$ だけなので同様である。簡約後の型が $\sigma$ であることは規則ごとに確かめられる。
+
+**Step 4（3・4）.** 【主張：閉項では (c) が起こらず、評価文脈の中で簡約が進む】 $E[x]$ は $x$ を自由変数にもつので閉項でない。4 は $E$ の構成に関する帰納法で、各段で文脈規則を使えばよい。
+
+::: hypcheck
+- **型**：Step 2・3 で、関数部分や条件部分の値が規則の左辺の形をしていること（「型 $\tau\to\sigma$ の値は抽象だけ」など）に使った。型がなければ $\underline{3}\,\underline{4}$ や $\mathbf{succ}(\mathbf{tt})$ のような、値でも簡約可能でもない閉項ができる。
+- **名前呼びの規則**：引数を簡約する文脈規則がないことが、Step 2 で簡約の一意性を保証した。
+:::
+:::
+
+::: corollary 閉項の計算 {#comp:pcf-run keywords="a closed PCF term either converges to a unique value or has an infinite reduction sequence; evaluation contexts and divergence" index="閉項の計算（PCF）|へいこうのけいさんぴーしーえふ"}
+1. 閉項 $M$ からの簡約の列はただ一つに決まり、値で終わるか無限に続く。$M\Downarrow V$ となる値 $V$ はあっても一つである。
+2. 閉項 $N$ と評価文脈 $E$ で $E[N]$ が閉項のとき、$N\Uparrow$ なら $E[N]\Uparrow$ である。$E[N]\Downarrow V$ なら、ある値 $W$ で $N\Downarrow W$ かつ $E[N]\to^{\ast}E[W]\to^{\ast}V$ である。
+:::
+
+::: proof
+1. \ref{comp:pcf-decomposition.3} から、値でない閉項はただ一通りに簡約され（簡約後も閉項）、値は簡約されない。
+2. $N=N_{0}\to N_{1}\to\cdots$ を $N$ からのただ一つの簡約の列とする。$E=[\,]$ なら自明なので $E\neq[\,]$ とする。$E[N_{i}]$ は値でなく（形が値でない）、\ref{comp:pcf-decomposition.4} から $E[N_{i}]\to E[N_{i+1}]$ であり、1 からこれが $E[N_{i}]$ からのただ一つの簡約である。$N$ が発散すれば、列 $E[N_{0}]\to E[N_{1}]\to\cdots$ は無限に続き、値を含まないので $E[N]$ は発散する。$E[N]\Downarrow V$ なら、対偶から $N\Downarrow W$ で、ただ一つの簡約の列は $E[W]$ を通る。
+:::
+
+## 表示的意味論 {#comp:sec-pcf-denotation}
+
+::: definition PCF の表示的意味論 {#comp:pcf-denotation keywords="Scott model of PCF: [[iota]] = N_bot, [[o]] = B_bot, [[sigma -> tau]] = [[[sigma]] -> [[tau]]], strict extensions, conditional, fix as least fixed point" index="表示的意味論（PCF）|ひょうじてきいみろんぴーしーえふ, スコットモデル（PCF）|すこっともでるぴーしーえふ"}
+1. 型の意味：$[\![\iota]\!]\defeq\N_{\bot}$、$[\![o]\!]\defeq\mathbb{B}_{\bot}$（$\mathbb{B}\defeq\{\mathrm{true},\mathrm{false}\}$）、$[\![\sigma\to\tau]\!]\defeq[[\![\sigma]\!]\to[\![\tau]\!]]$。
+2. **環境** $\rho$ は、各変数 $x^{\sigma}$ に $\rho(x^{\sigma})\in[\![\sigma]\!]$ を割り当てる写像で、環境全体 $\mathrm{Env}\defeq\prod_{x^{\sigma}}[\![\sigma]\!]$ は直積の点つき dcpo である。
+3. 項 $M:\sigma$ の意味 $[\![M]\!]\colon\mathrm{Env}\to[\![\sigma]\!]$ を次で定める。
+$$
+\begin{aligned}
+&[\![x^{\sigma}]\!]\rho\defeq\rho(x^{\sigma}),\quad[\![\underline{n}]\!]\rho\defeq n,\quad[\![\mathbf{tt}]\!]\rho\defeq\mathrm{true},\quad[\![\mathbf{ff}]\!]\rho\defeq\mathrm{false},\\
+&[\![\mathbf{succ}(M)]\!]\rho\defeq s([\![M]\!]\rho),\quad[\![\mathbf{pred}(M)]\!]\rho\defeq q([\![M]\!]\rho),\quad[\![\mathbf{zero?}(M)]\!]\rho\defeq z([\![M]\!]\rho),\\
+&[\![\mathbf{if}\ M\ \mathbf{then}\ N\ \mathbf{else}\ L]\!]\rho\defeq c([\![M]\!]\rho,[\![N]\!]\rho,[\![L]\!]\rho),\\
+&[\![MN]\!]\rho\defeq[\![M]\!]\rho\,([\![N]\!]\rho),\quad[\![\lambda x^{\sigma}.M]\!]\rho\defeq\bigl(d\mapsto[\![M]\!](\rho[x^{\sigma}\mapsto d])\bigr),\\
+&[\![\mathbf{fix}(M)]\!]\rho\defeq\mathrm{fix}([\![M]\!]\rho).
+\end{aligned}
+$$
+ここで $s,q,z$ は $\bot$ を $\bot$ に写し、$s(n)=n+1$、$q(0)=0$, $q(n+1)=n$、$z(0)=\mathrm{true}$, $z(n+1)=\mathrm{false}$ となる写像、$c(\bot,d,e)=\bot$、$c(\mathrm{true},d,e)=d$、$c(\mathrm{false},d,e)=e$ である。
+:::
+
+::: intuition
+自然数の型は「自然数か、まだ値がない（止まらない）」を表す $\N_{\bot}$、関数の型は連続写像の空間で解釈する。$\mathbf{fix}(M)$ は $M$ の意味の最小不動点、すなわち「何もわかっていない状態から $M$ を繰り返し当てはめた極限」である。
+:::
+
+::: lemma PCF の意味の基本性質 {#comp:pcf-denotation-basic keywords="denotations are continuous, depend only on free variables, alpha invariance, substitution lemma for PCF" index="PCF の意味の基本性質|ぴーしーえふのいみのきほんせいしつ"}
+1. 各 $[\![M]\!]$ は意味をもち、連続写像 $\mathrm{Env}\to[\![\sigma]\!]$ である。
+2. $[\![M]\!]\rho$ は $\rho$ の $\mathrm{FV}(M)$ 上の値だけで決まり、α 同値な項は同じ意味をもつ。
+3. $N:\sigma$ なら $[\![M[N/x^{\sigma}]]\!]\rho=[\![M]\!](\rho[x^{\sigma}\mapsto[\![N]\!]\rho])$ である。
+:::
+
+::: proof
+1. $M$ に関する帰納法。$s,q,z$ は平坦な領域の間の単調写像なので連続である（\ref{comp:scott-continuous} の後の例 1）。$c\colon\mathbb{B}_{\bot}\times[\![\gamma]\!]\times[\![\gamma]\!]\to[\![\gamma]\!]$ は各変数ごとに連続である：第 1 変数については平坦な領域 $\mathbb{B}_{\bot}$ からの単調写像（有向集合は最大元をもつ）、第 2・第 3 変数については第 1 変数を固定すると定数 $\bot$ か射影である。\ref{comp:separate-continuity} を二回使って $c$ は連続である。適用・抽象は \ref{comp:denotation-continuous} の証明と同じく評価写像とカリー化の連続性（\tref{comp:dcpo-cartesian-closed}）により、$\mathbf{fix}$ は $\mathrm{fix}$ の連続性（\tref{comp:fix-continuous}）との合成による。
+2・3. \ref{comp:denotation-free-variables}, \ref{comp:denotation-alpha}, \ref{comp:denotation-substitution} の証明と同じ帰納法で示す。新しい構成（定数・$\mathbf{succ}$・$\mathbf{pred}$・$\mathbf{zero?}$・$\mathbf{if}$・$\mathbf{fix}$）は変数を束縛せず、意味が部分項の意味に固定された連続写像（$s,q,z,c,\mathrm{fix}$ や定数）を施したものなので、どの場合も帰納法の仮定をそのまま当てはめればよい。抽象の場合の議論（束縛変数を $x$ と $\mathrm{FV}(N)$ と異なるようにとり、環境の更新の順序を入れ替える）は前ページと同じである。
+:::
+
+::: theorem PCF の健全性 {#comp:pcf-soundness keywords="soundness of the Scott model of PCF with respect to reduction: reduction preserves denotations; if M converges to V then [[M]] = [[V]]" index="健全性（PCF）|けんぜんせいぴーしーえふ" refname="PCF の健全性"}
+$M\to M'$ なら $[\![M]\!]=[\![M']\!]$ である。とくに $M\Downarrow V$ なら $[\![M]\!]=[\![V]\!]$ である。
+:::
+
+::: intuition
+一歩の計算で項の意味は変わらない。したがって、計算して値に至る項の意味は、その値の意味である。
+:::
+
+::: proof
+**Step 1.** 【主張：基本規則は意味を保つ】 β：\ref{comp:pcf-denotation-basic.3} から $[\![(\lambda x^{\sigma}.M)N]\!]\rho=[\![M]\!](\rho[x^{\sigma}\mapsto[\![N]\!]\rho])=[\![M[N/x^{\sigma}]]\!]\rho$ である。$\mathbf{fix}$：$f\defeq[\![M]\!]\rho$ について $[\![\mathbf{fix}(M)]\!]\rho=\mathrm{fix}(f)=f(\mathrm{fix}(f))=[\![M\,\mathbf{fix}(M)]\!]\rho$ である（\ref{comp:dcpo-kleene.2}）。算術と条件の規則は、$s(n)=n+1$ などの定義そのものである。
+
+**Step 2.** 【主張：文脈規則は意味を保つ】 項の意味は直下の部分項の意味だけで決まるので、$[\![M]\!]=[\![M']\!]$ なら $[\![MN]\!]=[\![M'N]\!]$ などが成り立つ。$\to$ の定義に関する帰納法で主張が従い、$\to^{\ast}$ についても帰納法で従う。
+:::
+
+## 適切性 {#comp:sec-pcf-adequacy}
+
+::: definition 論理関係 {#comp:pcf-logical-relation keywords="logical relation between denotations and closed terms, computational adequacy relation" index="論理関係|ろんりかんけい"}
+型 $\sigma$ について、$d\in[\![\sigma]\!]$ と型 $\sigma$ の閉項 $M$ の関係 $d\lhd_{\sigma}M$ を型に関する帰納法で定める。
+1. 基底型 $\gamma$：$d\lhd_{\gamma}M$ とは、$d=\bot$ であるか、$d\neq\bot$ で $M\Downarrow V$、$[\![V]\!]=d$ となる値 $V$ があることをいう（$V$ は数字か真偽値で、$d$ から一つに決まる）。
+2. 関数型 $\sigma\to\tau$：$d\lhd_{\sigma\to\tau}M$ とは、$e\lhd_{\sigma}N$ となるすべての閉項 $N$ と $e$ について $d(e)\lhd_{\tau}MN$ となることをいう。
+:::
+
+::: intuition
+$d\lhd M$ は「意味 $d$ が主張する情報は、すべて項 $M$ を実際に計算して確かめられる」ことを表す。自然数の型なら、$d$ が数 $n$ なら $M$ は本当に $\underline{n}$ まで計算される。関数の型なら、この関係を保つ引数にはこの関係を保つ結果を返す。
+:::
+
+::: lemma 論理関係の性質 {#comp:pcf-relation-properties keywords="bottom is related to every term, closure under directed suprema, closure under backward reduction" index="論理関係の性質|ろんりかんけいのせいしつ"}
+型 $\sigma$ の閉項 $M,M'$ について：
+1. $\bot\lhd_{\sigma}M$ である。
+2. 有向集合 $A\subseteq[\![\sigma]\!]$ のすべての元 $a$ で $a\lhd_{\sigma}M$ なら、$\bigsqcup A\lhd_{\sigma}M$ である。
+3. $M\to^{\ast}M'$ かつ $d\lhd_{\sigma}M'$ なら $d\lhd_{\sigma}M$ である。
+:::
+
+::: proof
+すべて型に関する帰納法。
+1. 基底型では定義から。$\sigma\to\tau$ では、$\bot$ は定数写像 $\bot$ なので $\bot(e)=\bot\lhd_{\tau}MN$ が帰納法の仮定から成り立つ。
+2. 基底型：平坦な領域の有向集合は最大元をもち、それが上限である（\ref{comp:dcpo} の後の例 1）ので、$\bigsqcup A\in A$ である。$\sigma\to\tau$：$e\lhd_{\sigma}N$ とすると、各 $a\in A$ で $a(e)\lhd_{\tau}MN$ であり、$\{a(e):a\in A\}$ は有向で、その上限は $(\bigsqcup A)(e)$ である（\ref{comp:function-space-dcpo}）。帰納法の仮定から $(\bigsqcup A)(e)\lhd_{\tau}MN$ である。
+3. 基底型：$d=\bot$ なら 1 から成り立つ。$d\neq\bot$ なら $M'\Downarrow V$ で、$M\to^{\ast}M'\to^{\ast}V$ なので $M\Downarrow V$ である。$\sigma\to\tau$：$e\lhd_{\sigma}N$ とすると、$d(e)\lhd_{\tau}M'N$ で、文脈規則から $MN\to^{\ast}M'N$ なので、帰納法の仮定から $d(e)\lhd_{\tau}MN$ である。
+:::
+
+::: theorem 基本補題 {#comp:pcf-fundamental-lemma keywords="fundamental lemma of the logical relation for PCF: every term is related to all its closed instances" index="基本補題（論理関係）|きほんほだいろんりかんけい" refname="PCF の論理関係の基本補題"}
+項 $M:\tau$ の自由変数が $x_{1}^{\sigma_{1}},\dots,x_{k}^{\sigma_{k}}$ に含まれるとする。閉項 $N_{i}:\sigma_{i}$ と $d_{i}\lhd_{\sigma_{i}}N_{i}$（$1\le i\le k$）について、環境 $\rho$ が $\rho(x_{i}^{\sigma_{i}})=d_{i}$ を満たすなら
+$$
+[\![M]\!]\rho\ \lhd_{\tau}\ M[N_{1}/x_{1}^{\sigma_{1}},\dots,N_{k}/x_{k}^{\sigma_{k}}]
+$$
+である（右辺は同時代入で、以下 $M^{\ast}$ と書く）。
+:::
+
+::: intuition
+どの項についても、変数に「関係にある」意味と閉項を入れれば、項の意味と、閉項を代入した項は関係にある。とくに閉項そのものについて、意味が主張する情報はすべて計算で確かめられる。
+:::
+
+::: proof
+$M$ の構成に関する帰納法。$N_{i}$ は閉項なので、同時代入は一つずつの代入を順に行ったものと同じで、束縛変数の付け替えは要らない（束縛変数は $x_{i}$ と異なるようにとる）。
+
+**Step 1（変数と定数）.** 【主張：$M$ が変数・数字・$\mathbf{tt}$・$\mathbf{ff}$ なら成り立つ】 $M=x_{i}$ なら $[\![M]\!]\rho=d_{i}\lhd N_{i}=M^{\ast}$ である。$M=\underline{n}$ なら $[\![M]\!]\rho=n$ で、$M^{\ast}=\underline{n}$ は $0$ 段で $\underline{n}$ に収束する。$\mathbf{tt},\mathbf{ff}$ も同様である。
+
+**Step 2（算術と条件）.** 【主張：$\mathbf{succ}$・$\mathbf{pred}$・$\mathbf{zero?}$・$\mathbf{if}$ で成り立つ】 $M=\mathbf{succ}(P)$ とする。$[\![P]\!]\rho=\bot$ なら $[\![M]\!]\rho=\bot$ で、\ref{comp:pcf-relation-properties.1} による。$[\![P]\!]\rho=n$ なら、帰納法の仮定から $P^{\ast}\Downarrow\underline{n}$ で、\ref{comp:pcf-decomposition.4} から $\mathbf{succ}(P^{\ast})\to^{\ast}\mathbf{succ}(\underline{n})\to\underline{n+1}$ であり、$[\![M]\!]\rho=n+1$ なので成り立つ。$\mathbf{pred}$, $\mathbf{zero?}$ も同様である。$M=\mathbf{if}\ P\ \mathbf{then}\ Q\ \mathbf{else}\ R$ で $[\![P]\!]\rho=\mathrm{true}$ なら、$P^{\ast}\Downarrow\mathbf{tt}$ なので $M^{\ast}\to^{\ast}\mathbf{if}\ \mathbf{tt}\ \mathbf{then}\ Q^{\ast}\ \mathbf{else}\ R^{\ast}\to Q^{\ast}$ で、帰納法の仮定 $[\![Q]\!]\rho\lhd Q^{\ast}$ と \ref{comp:pcf-relation-properties.3} から $[\![M]\!]\rho=[\![Q]\!]\rho\lhd M^{\ast}$ である。$\mathrm{false}$ の場合も同様で、$\bot$ の場合は $[\![M]\!]\rho=\bot$ である。
+
+**Step 3（適用）.** 【主張：$M=PQ$ で成り立つ】 帰納法の仮定から $[\![P]\!]\rho\lhd P^{\ast}$, $[\![Q]\!]\rho\lhd Q^{\ast}$ であり、関数型の関係の定義から $[\![P]\!]\rho([\![Q]\!]\rho)\lhd P^{\ast}Q^{\ast}=M^{\ast}$ である。
+
+**Step 4（抽象）.** 【主張：$M=\lambda y^{\sigma}.P$ で成り立つ】 $e\lhd_{\sigma}N$ とする。環境 $\rho[y\mapsto e]$ と、$x_{1},\dots,x_{k},y$ への代入 $N_{1},\dots,N_{k},N$ に帰納法の仮定を使うと、$[\![P]\!](\rho[y\mapsto e])\lhd P^{\ast}[N/y]$ である。左辺は $[\![M]\!]\rho\,(e)$ で、$M^{\ast}N=(\lambda y.P^{\ast})N\to P^{\ast}[N/y]$ なので、\ref{comp:pcf-relation-properties.3} から $[\![M]\!]\rho\,(e)\lhd M^{\ast}N$ である。
+
+**Step 5（不動点）.** 【主張：$M=\mathbf{fix}(P)$ で成り立つ】 $f\defeq[\![P]\!]\rho$ とする。$j$ に関する帰納法で $f^{j}(\bot)\lhd\mathbf{fix}(P^{\ast})$ を示す。$j=0$ は \ref{comp:pcf-relation-properties.1} による。$f^{j}(\bot)\lhd\mathbf{fix}(P^{\ast})$ なら、帰納法の仮定 $f\lhd P^{\ast}$ から $f^{j+1}(\bot)=f(f^{j}(\bot))\lhd P^{\ast}\,\mathbf{fix}(P^{\ast})$ で、$\mathbf{fix}(P^{\ast})\to P^{\ast}\,\mathbf{fix}(P^{\ast})$ なので \ref{comp:pcf-relation-properties.3} から $f^{j+1}(\bot)\lhd\mathbf{fix}(P^{\ast})$ である。$\{f^{j}(\bot)\}$ は有向なので、\ref{comp:pcf-relation-properties.2} から $[\![M]\!]\rho=\mathrm{fix}(f)\lhd\mathbf{fix}(P^{\ast})=M^{\ast}$ である。
+
+::: hypcheck
+- **関係が $\bot$ を含み有向上限で閉じること**（\ref{comp:pcf-relation-properties.1}・\ref{comp:pcf-relation-properties.2}）：Step 5 で、近似 $f^{j}(\bot)$ から最小不動点に移るのに使った。これは $\{d:d\lhd M\}$ が許容的な述語であること（\ref{comp:admissible-predicate}）で、Step 5 は不動点帰納法（\tref{comp:fixed-point-induction}）の一例である。
+- **逆向きの簡約で閉じること**（\ref{comp:pcf-relation-properties.3}）：Step 2・4・5 で使った。名前呼びの β 規則 $(\lambda y.P^{\ast})N\to P^{\ast}[N/y]$ は引数を計算しないので、Step 4 で $N$ の収束を仮定する必要がなかった。
+- **関数型での関係の定義**：Step 3 でそのまま使った。項の構成に関する単純な帰納法（「閉項 $M:\iota$ で $[\![M]\!]=n$ なら $M\Downarrow\underline{n}$」だけを示そうとする帰納法）は、適用の場合に関数部分についての情報が足りず、うまくいかない。型ごとに強めた関係を使うのはそのためである。
+:::
+:::
+
+::: theorem PCF の適切性 {#comp:pcf-adequacy keywords="computational adequacy of the Scott model of PCF: for closed terms of ground type, [[M]] = [[V]] iff M converges to V, and [[M]] = bottom iff M diverges" index="適切性（PCF）|てきせつせいぴーしーえふ, 計算的適切性|けいさんてきてきせつせい" refname="PCF の適切性"}
+基底型の閉項 $M:\gamma$ と値 $V:\gamma$ について：
+1. $[\![M]\!]=[\![V]\!]$ なら $M\Downarrow V$ である。したがって $M\Downarrow V$ と $[\![M]\!]=[\![V]\!]$ は同値である。
+2. $M\Uparrow$ と $[\![M]\!]=\bot$ は同値である。
+:::
+
+::: intuition
+自然数や真偽値を返すプログラムについて、表示的意味が値 $n$ なら、実際に計算すると $n$ が返る。意味が $\bot$ であることと、計算が止まらないことは同じである。表示的意味論は、計算の結果について正しく完全な情報を与える。
+:::
+
+::: proof
+閉項なので環境は任意で、\ref{comp:pcf-fundamental-lemma} を $k=0$ で使うと $[\![M]\!]\lhd_{\gamma}M$ である。$[\![M]\!]=[\![V]\!]\neq\bot$ なので、関係の定義から $M\Downarrow V'$, $[\![V']\!]=[\![V]\!]$ となる値 $V'$ がある。基底型の値は意味から一つに決まるので $V'=V$ である。逆向きは \tref{comp:pcf-soundness} である。2：$M\Uparrow$ で $[\![M]\!]\neq\bot$ なら、$[\![M]\!]$ は数か真偽値で、それを表す値 $V$ について 1 から $M\Downarrow V$ となり矛盾する。$M\Downarrow V$ なら $[\![M]\!]=[\![V]\!]\neq\bot$ である。
+:::
+
+## 観察同値 {#comp:sec-pcf-observational}
+
+::: definition 観察同値 {#comp:pcf-observational-equivalence keywords="observational equivalence of closed PCF terms, program contexts as terms with one free variable, full abstraction" index="観察同値（PCF）|かんさつどうちぴーしーえふ, 文脈同値|ぶんみゃくどうち, 完全抽象性|かんぜんちゅうしょうせい"}
+1. 型 $\sigma$ の閉項 $M,M'$ が**観察同値**（$M\cong M'$）とは、自由変数が $z^{\sigma}$ だけの基底型の項 $K:\gamma$ と値 $V$ のすべてについて、$K[M/z^{\sigma}]\Downarrow V$ と $K[M'/z^{\sigma}]\Downarrow V$ が同値であることをいう。
+2. 表示的意味論が**完全抽象**であるとは、すべての型の閉項 $M,M'$ について、$[\![M]\!]=[\![M']\!]$ と $M\cong M'$ が同値であることをいう。
+:::
+
+::: intuition
+二つのプログラムが観察同値とは、それを部品として使う基底型のどんなプログラムの中に入れても、計算の結果が区別できないことである。完全抽象性は、表示的意味論での等しさが、ちょうどこの「区別できない」と一致することを求める。
+:::
+
+::: remark
+プログラムの中に閉項を埋め込む「穴のある項」（文脈）は、穴を新しい変数 $z^{\sigma}$ に置き換えた項 $K$ で表せる。閉項 $M$ には自由変数がないので、穴に $M$ を入れることと代入 $K[M/z^{\sigma}]$ は同じ結果になる。
+:::
+
+::: theorem 観察同値についての健全性 {#comp:pcf-observational-soundness keywords="equal denotations imply observational equivalence in PCF" index="観察同値についての健全性|かんさつどうちについてのけんぜんせい" refname="PCF の観察同値についての健全性"}
+型 $\sigma$ の閉項 $M,M'$ について、$[\![M]\!]=[\![M']\!]$ なら $M\cong M'$ である。
+:::
+
+::: intuition
+表示的意味論で同じ意味をもつ二つのプログラムは、どんなプログラムの部品として使っても、観察できる結果が同じになる。
+:::
+
+::: proof
+$K$ を 1 の条件を満たす項とし、$\rho$ を任意の環境とする。\ref{comp:pcf-denotation-basic.3} から
+$$
+[\![K[M/z^{\sigma}]]\!]\rho=[\![K]\!](\rho[z^{\sigma}\mapsto[\![M]\!]\rho])=[\![K]\!](\rho[z^{\sigma}\mapsto[\![M']\!]\rho])=[\![K[M'/z^{\sigma}]]\!]\rho
+$$
+である（$M,M'$ は閉項なので意味は $\rho$ によらない）。$K[M/z^{\sigma}]$, $K[M'/z^{\sigma}]$ は基底型の閉項なので、\tref{comp:pcf-adequacy} の 1 から、どちらも値 $V$ に収束することは $[\![V]\!]$ を意味にもつことと同値であり、両者の意味は等しい。
+:::
+
+::: example
+$\lambda x^{\iota}.\mathbf{succ}(\mathbf{pred}(x))$ と $\lambda x^{\iota}.x$ は観察同値でない：$K\defeq z\,\underline{0}$ について前者は $\underline{1}$、後者は $\underline{0}$ に収束する（意味も $0$ で異なる）。一方、$\lambda x^{\iota}.\mathbf{if}\ \mathbf{zero?}(x)\ \mathbf{then}\ x\ \mathbf{else}\ x$ と $\lambda x^{\iota}.x$ は、どちらの意味も $\bot$ を $\bot$ に、$n$ を $n$ に写すので意味が等しく、\tref{comp:pcf-observational-soundness} から観察同値である。
+:::
+
+## 問題 {#comp:sec-pcf-problems}
+
+::: problem {#comp:prob-pcf-plus}
+本文の $\mathit{plus}$ について、すべての $n,m$ で $[\![\mathit{plus}]\!](n)(m)=n+m$ を示し、適切性から $\mathit{plus}\,\underline{n}\,\underline{m}\Downarrow\underline{n+m}$ を導け。
+:::
+
+::: solution
+$\Phi\defeq[\![\lambda p.\lambda x.\lambda y.\cdots]\!]$ とし、$g\defeq[\![\mathit{plus}]\!]=\mathrm{fix}(\Phi)$ とおく。不動点の性質 $g=\Phi(g)$ から、$g(n)(m)=c(z(n),m,s(g(q(n))(m)))$ である。$n$ に関する帰納法：$n=0$ なら $z(0)=\mathrm{true}$ で $g(0)(m)=m$。$n=k+1$ なら $z(n)=\mathrm{false}$, $q(n)=k$ で、帰納法の仮定から $g(n)(m)=s(k+m)=n+m$ である。$[\![\mathit{plus}\,\underline{n}\,\underline{m}]\!]=n+m=[\![\underline{n+m}]\!]$ なので、\tref{comp:pcf-adequacy} から $\mathit{plus}\,\underline{n}\,\underline{m}\Downarrow\underline{n+m}$ である。
+:::
+
+::: problem {#comp:prob-pcf-omega-context}
+$\Omega_{\iota}$ を含む閉項 $M\defeq\mathbf{if}\ \mathbf{zero?}(\Omega_{\iota})\ \mathbf{then}\ \underline{0}\ \mathbf{else}\ \underline{0}$ と $\underline{0}$ は観察同値か。意味と操作の両方から答えよ。
+:::
+
+::: solution
+観察同値でない。意味：$[\![\Omega_{\iota}]\!]=\mathrm{fix}(\mathrm{id})=\bot$ なので $[\![M]\!]=c(z(\bot),0,0)=c(\bot,0,0)=\bot\neq0$ である。操作：$M=E[\Omega_{\iota}]$（$E=\mathbf{if}\ \mathbf{zero?}([\,])\ \mathbf{then}\ \underline{0}\ \mathbf{else}\ \underline{0}$）で、$\Omega_{\iota}$ は発散するので \ref{comp:pcf-run.2} から $M$ は発散する。$K\defeq z^{\iota}$ とすれば、$K[M/z]=M$ は発散し、$K[\underline{0}/z]=\underline{0}$ は $\underline{0}$ に収束するので、観察同値でない（\tref{comp:pcf-adequacy} の 2 とも一致する）。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 適切性の証明は、領域の代数性もスコット領域であることも使わず、dcpo・連続性・最小不動点だけを使った。値呼びの言語でも、引数を値にしてから渡す規則に合わせて論理関係を変えれば、同じ形の証明ができる（ここでは扱わない）。
+
+**変形と一般化.** 観察同値についての健全性（\tref{comp:pcf-observational-soundness}）は「意味が等しければ区別できない」であり、その逆が完全抽象性である。PCF のスコットモデルは完全抽象でないことを次ページで示す（\see{comp:page-full-abstraction}）。原因は、$\N_{\bot}$ などの上には「二つの引数のどちらかが止まれば答える」並列的な連続写像があり、それが逐次的な PCF では書けないことにある。
+
+**高い視点から.** 操作的意味論は「どう計算するか」、表示的意味論は「何を計算するか」を与える。健全性は表示が計算で変わらない量（保存量）であることを、適切性はその保存量が計算の結果を読み取るのに十分であることを言う。比喩で言えば、表示は計算の「設計図」で、健全性は工事の途中で設計図が変わらないこと、適切性は設計図に描かれた部屋が実際に建つことの保証である。論理関係は、設計図の一つひとつの線について、それが工事のどの段階で実現されるかを型ごとに対応づける帳簿である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
