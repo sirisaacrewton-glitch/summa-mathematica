@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NP ⊆ PCP(poly(n), 1)：二次方程式系の検査 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/03-computation/10-pcp/04-quadeq.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# NP ⊆ PCP(poly(n), 1)：二次方程式系の検査 {#comp:page-pcp-quadeq keywords="NP is contained in PCP(poly(n), 1), exponentially long proofs, QUADEQ: satisfiability of quadratic equations over F_2 is NP-complete, Walsh-Hadamard encoding of u and of the tensor u tensor u, linearity tests, tensor consistency test via local decoding, random linear combination of equations, Arora-Barak chapter 11"}
+
+\ref{comp:pcp-theorem} の証明の第一歩として、乱数を多項式ビットまで許せば、NP のどの言語も**定数個のビット**を読むだけで検査できることを完全に証明する：$\mathrm{NP}\subseteq\mathrm{PCP}(\mathrm{poly}(n),1)$（\ref{comp:np-in-pcp-poly}）。証明は指数的に長く、NP 完全な問題 QUADEQ（$\mathbb{F}_{2}$ 上の二次方程式系の可解性）の解 $u$ を、$u$ と $u\otimes u$ のアダマール符号（\ref{comp:walsh-hadamard-code}）で書いたものである。検証者は、線形性テスト（\ref{comp:blr-f2}）で二つの表が符号語に近いことを、局所復号（\ref{comp:wh-local-decoding}）とランダムな双線形形式（\ref{comp:random-bilinear}）で二つの表が同じ $u$ から来ていることを、方程式のランダムな一次結合で $u$ が解であることを確かめる。この検証者は、ディヌールの証明の最後の段階（\see{comp:cg-alphabet-reduction}）で、定数の大きさの部品として使われる。
+
+> 資料：S. Arora and B. Barak, *Computational Complexity: A Modern Approach*（2009）第 11 章の「指数的に長い証明による NP ⊆ PCP(poly(n), 1)」の節の構成を参考にした（本文は写していない）。QUADEQ の NP 完全性は 3SAT からの還元として、健全性は具体的な定数（$\delta=\frac{1}{48}$、$33$ 回の反復）で示した。
+
+## 記法と定義の確認 {#comp:sec-qe-notation}
+
+::: notation
+- $\mathbb{F}_{2}$, $u\odot x$, $\operatorname{dist}$, $\mathrm{WH}(u)$、線形関数は \ref{comp:page-pcp-hadamard} のとおり。PCP 検証者とクラスは \ref{comp:pcp-verifier}, \ref{comp:pcp-class} のとおり。
+- $\mathbb{F}_{2}^{n\times n}$ は $n\times n$ 行列の全体で、添字の組 $(j,k)\in[n]\times[n]$ に一つの順序を固定して $\mathbb{F}_{2}^{n^{2}}$ と同一視する。行列 $C$ に対応するベクトルを $\mathrm{vec}(C)$ と書く。$u,v\in\mathbb{F}_{2}^{n}$ について $u\otimes v\in\mathbb{F}_{2}^{n^{2}}$ を $(u\otimes v)_{(j,k)}\defeq u_{j}v_{k}$ と定める（$uv^{\mathsf{T}}$ に対応するベクトル）。
+- 上の同一視のもとで、$w\in\mathbb{F}_{2}^{n^{2}}$ に対応する行列を $W$ とすると、$w\odot(r\otimes r')=\sum_{j,k}W_{jk}r_{j}r'_{k}=r^{\mathsf{T}}Wr'$ であり、$w\odot\mathrm{vec}(C)=\sum_{j,k}W_{jk}C_{jk}$ である。とくに
+$$
+(u\otimes u)\odot\mathrm{vec}(C)=u^{\mathsf{T}}Cu,\qquad(u\otimes u)\odot(r\otimes r')=(u\odot r)(u\odot r')
+$$
+である（右の式は $\sum_{j,k}u_{j}u_{k}r_{j}r'_{k}=(\sum_{j}u_{j}r_{j})(\sum_{k}u_{k}r'_{k})$ による）。
+- **選択公理**：使わない（有限の対象だけを扱う）。
+:::
+
+## QUADEQ の NP 完全性 {#comp:sec-qe-quadeq}
+
+::: definition 二次方程式系と QUADEQ {#comp:quadeq keywords="system of quadratic equations over F_2: u^T A^(i) u = b_i for i = 1..m; QUADEQ = satisfiable systems" index="二次方程式系（F_2 上）|にじほうていしきけいえふにじょう, QUADEQ|くわっどいーきゅー"}
+**$\mathbb{F}_{2}$ 上の二次方程式系**とは、$n\ge1$, $m\ge1$ と、行列 $A^{(1)},\dots,A^{(m)}\in\mathbb{F}_{2}^{n\times n}$、$b\in\mathbb{F}_{2}^{m}$ の組であり、$u\in\mathbb{F}_{2}^{n}$ が**解**であるとは、すべての $i$ で $u^{\mathsf{T}}A^{(i)}u=b_{i}$ となることをいう。解をもつ系（の符号）全体を **QUADEQ** という。
+:::
+
+::: intuition
+QUADEQ は、$0$ と $1$ の値をとる変数について、「二つずつの積の和の偶奇」を指定した方程式を全部満たす値があるかを問う問題である。
+:::
+
+::: lemma 次数 2 以下の多項式の形 {#comp:quadratic-form-normal keywords="every polynomial of degree at most 2 over F_2 agrees on F_2^n with u^T A u + c, since u_j = u_j^2 on F_2" index="二次形式の標準形（F_2）|にじけいしきのひょうじゅんけいえふに"}
+$\mathbb{F}_{2}$ 係数の変数 $u_{1},\dots,u_{n}$ の多項式 $P$ で次数が $2$ 以下のものについて、行列 $A\in\mathbb{F}_{2}^{n\times n}$ と $c\in\mathbb{F}_{2}$ があって、すべての $u\in\mathbb{F}_{2}^{n}$ で $P(u)=u^{\mathsf{T}}Au+c$ となる。$A,c$ は $P$ の係数から多項式時間で求まる。
+:::
+
+::: proof
+$P$ は定数項 $c$、一次の項 $\sum_{j}\lambda_{j}u_{j}$、二次の項 $\sum_{j\le k}\mu_{jk}u_{j}u_{k}$ の和である。$u_{j}\in\mathbb{F}_{2}$ なら $u_{j}=u_{j}^{2}$ なので、$A_{jj}\defeq\lambda_{j}+\mu_{jj}$、$j<k$ で $A_{jk}\defeq\mu_{jk}$、$j>k$ で $A_{jk}\defeq0$ とおけば、$u^{\mathsf{T}}Au=\sum_{j,k}A_{jk}u_{j}u_{k}$ は一次と二次の項の和に等しい。
+:::
+
+::: theorem QUADEQ は NP 完全 {#comp:quadeq-complete keywords="QUADEQ is NP-complete, reduction from 3SAT using an auxiliary variable per clause of width 3" index="QUADEQ の NP 完全性|くわっどいーきゅーのえぬぴーかんぜんせい"}
+QUADEQ は NP 完全である。
+:::
+
+::: intuition
+節「$\ell_{1}\vee\ell_{2}\vee\ell_{3}$ が真」は、三つのリテラルの「偽である度合い」の積が $0$ という三次の方程式である。積の途中結果を新しい変数に入れれば、二次の方程式に分けられる。
+:::
+
+::: proof
+**Step 1（NP に属する）.** 【主張：$\mathrm{QUADEQ}\in\mathrm{NP}$】 証明書は解 $u$ で、各方程式 $u^{\mathsf{T}}A^{(i)}u=b_{i}$ は $O(n^{2})$ 回の演算で確かめられる。
+
+**Step 2（還元の構成）.** 【主張：3CNF $\psi$ から多項式時間で二次方程式系 $E_{\psi}$ を作れる】 $\psi$ の変数を $x_{1},\dots,x_{N}$、節を $C_{1},\dots,C_{M}$ とする。リテラル $\ell$ に、それが偽のとき $1$、真のとき $0$ をとる一次式 $F_{\ell}$ を対応させる：$F_{x_{j}}\defeq1+x_{j}$, $F_{\neg x_{j}}\defeq x_{j}$。節 $C$ は、そのリテラルのすべての $F_{\ell}$ の積が $0$ のときに限り真である。変数を $x_{1},\dots,x_{N}$ と、リテラルが $3$ 個の各節 $C$ に一つずつの新しい変数 $z_{C}$ とする。各節について次の方程式を作る。
+- リテラルがない節：方程式 $0=1$（$A=0$, $b=1$）。
+- リテラルが $1$ 個または $2$ 個の節：方程式 $\prod_{\ell\in C}F_{\ell}=0$。
+- リテラルが $3$ 個の節 $\ell_{1}\vee\ell_{2}\vee\ell_{3}$：方程式 $z_{C}+F_{\ell_{1}}F_{\ell_{2}}=0$ と $z_{C}F_{\ell_{3}}=0$。
+どの左辺も次数 $2$ 以下の多項式なので、\ref{comp:quadratic-form-normal} で $u^{\mathsf{T}}Au+c=0$、すなわち $u^{\mathsf{T}}Au=c$ の形に直せる。方程式は $2M$ 個以下で、変数は $N+M$ 個以下である。
+
+**Step 3（⇒）.** 【主張：$\psi$ が充足可能なら $E_{\psi}$ は解をもつ】 $\psi$ を充足する付値を $x$ とし、$z_{C}\defeq F_{\ell_{1}}(x)F_{\ell_{2}}(x)$ とおく。リテラルが $2$ 個以下の節の方程式は、節が真なので成り立つ。$3$ 個の節では、第一の方程式は $z_{C}$ の定義から、第二の方程式は $z_{C}F_{\ell_{3}}=F_{\ell_{1}}F_{\ell_{2}}F_{\ell_{3}}=0$（節が真）から成り立つ。
+
+**Step 4（⇐）.** 【主張：$E_{\psi}$ が解をもてば $\psi$ は充足可能】 解をとると、リテラルのない節はない（方程式 $0=1$ は解をもたない）。$3$ 個の節では、第一の方程式から $z_{C}=F_{\ell_{1}}F_{\ell_{2}}$ で、第二の方程式から $F_{\ell_{1}}F_{\ell_{2}}F_{\ell_{3}}=0$ となる。$2$ 個以下の節ではそのまま積が $0$ である。よって解の $x$ の部分は $\psi$ のすべての節を充足する。
+
+Step 2〜4 から $\mathrm{3SAT}\le_{\mathrm{P}}\mathrm{QUADEQ}$ であり、\ref{comp:3sat-complete} と Step 1 から QUADEQ は NP 完全である（\ref{comp:np-complete} の後の系）。
+:::
+
+## 検証者の構成 {#comp:sec-qe-verifier}
+
+::: construction 二次方程式系の検証者 {#comp:quadeq-verifier keywords="PCP verifier for QUADEQ: proof = (f, g) supposed to be WH(u) and WH(u tensor u); one round = linearity test on f, linearity test on g, tensor test f(r)f(r') = g(r tensor r') with local decoding, random combination of equations checked through g with local decoding; 14 queries per round" index="QUADEQ の検証者|くわっどいーきゅーのけんしょうしゃ"}
+二次方程式系 $(A^{(i)},b)$（$n$ 変数、$m$ 方程式）について、証明を二つの関数 $f\colon\mathbb{F}_{2}^{n}\to\mathbb{F}_{2}$, $g\colon\mathbb{F}_{2}^{n^{2}}\to\mathbb{F}_{2}$ の値の表と読む（$f(x)$ を位置「$x$ を二進数と読んだ数」に、$g(y)$ を位置「$2^{n}+$ $y$ を二進数と読んだ数」に置く）。正しい証明は、解 $u$ について $f=\mathrm{WH}(u)$, $g=\mathrm{WH}(u\otimes u)$ である。検証者の**一回の検査**は、次の四つを独立な乱数で行い、すべてに通れば通過とする。
+
+1. （$f$ の線形性）$x,y\in\mathbb{F}_{2}^{n}$ を一様にとり、$f(x+y)=f(x)+f(y)$ を確かめる。
+2. （$g$ の線形性）$X,Y\in\mathbb{F}_{2}^{n^{2}}$ を一様にとり、$g(X+Y)=g(X)+g(Y)$ を確かめる。
+3. （テンソルの整合性）$r,r',a,a'\in\mathbb{F}_{2}^{n}$ と $c\in\mathbb{F}_{2}^{n^{2}}$ を一様にとり、$\alpha\defeq f(r+a)+f(a)$, $\beta\defeq f(r'+a')+f(a')$, $\gamma\defeq g(r\otimes r'+c)+g(c)$ について $\alpha\beta=\gamma$ を確かめる。
+4. （方程式）$z\in\mathbb{F}_{2}^{m}$ と $c'\in\mathbb{F}_{2}^{n^{2}}$ を一様にとり、$C\defeq\sum_{i}z_{i}A^{(i)}$ について $g(\mathrm{vec}(C)+c')+g(c')=\sum_{i}z_{i}b_{i}$ を確かめる。
+
+検証者は、一回の検査を独立に $33$ 回行い、すべて通過したときだけ受理する。入力が二次方程式系の符号でなければ拒否する。
+:::
+
+一回の検査の問い合わせは $3+3+6+2=14$ か所、乱数は $2n+2n^{2}+(4n+n^{2})+(m+n^{2})=6n+4n^{2}+m$ ビットである。
+
+::: theorem 検証者の完全性と健全性 {#comp:quadeq-verifier-correct keywords="the QUADEQ verifier accepts WH(u), WH(u tensor u) with probability 1 when u is a solution, and accepts any proof with probability at most (47/48)^33 < 1/2 when the system is unsatisfiable" index="QUADEQ の検証者の健全性|くわっどいーきゅーのけんしょうしゃのけんぜんせい"}
+\ref{comp:quadeq-verifier} の検証者について次が成り立つ。
+
+1. 系が解 $u$ をもてば、$f=\mathrm{WH}(u)$, $g=\mathrm{WH}(u\otimes u)$ の証明は確率 $1$ で受理される。
+2. 系が解をもたなければ、どの証明 $(f,g)$ についても、一回の検査で不通過になる確率は $\frac{1}{48}$ 以上であり、受理される確率は $(\frac{47}{48})^{33}<\frac{1}{2}$ である。
+:::
+
+::: intuition
+正しい証明はいつも通る。解のない系に対しては、どんな表を出されても、表が符号語から遠ければ線形性テストが、二つの表の情報が食い違えばテンソルのテストが、情報が解でなければ方程式のテストが、それぞれ一定の確率で見破る。
+:::
+
+::: proof
+**Step 1（完全性）.** 【主張：正しい証明は一回の検査を必ず通過する】 $f,g$ は線形なので 1, 2 を通る。線形性から $\alpha=u\odot r$, $\beta=u\odot r'$, $\gamma=(u\otimes u)\odot(r\otimes r')$ であり、記法の確認の式から $\gamma=(u\odot r)(u\odot r')=\alpha\beta$ となって 3 を通る。4 では左辺が $(u\otimes u)\odot\mathrm{vec}(C)=u^{\mathsf{T}}Cu=\sum_{i}z_{i}u^{\mathsf{T}}A^{(i)}u=\sum_{i}z_{i}b_{i}$ となる。
+
+健全性を示すため、系が解をもたないとし、証明 $(f,g)$ を固定し、$\delta\defeq\frac{1}{48}$ とおく。
+
+**Step 2（表が符号語から遠い場合）.** 【主張：$f$ が $\delta$ 近い線形関数をもたないなら、1 で不通過になる確率は $\delta$ より大きい。$g$ についても 2 で同様】 1 で通過する確率が $1-\delta$ 以上なら、\ref{comp:blr-f2.2} から $f$ はある線形関数に $\delta$ 近い。対偶をとればよい。$g$ についても同じである。
+
+以下、$f$ が $\mathrm{WH}(u)$ に、$g$ が $\mathrm{WH}(w)$ に $\delta$ 近いとする（\ref{comp:linear-is-hadamard} から線形関数はこの形）。$w$ に対応する行列を $W$ とする。
+
+**Step 3（局所復号がすべて正しい確率）.** 【主張：3 で $\alpha=u\odot r$, $\beta=u\odot r'$, $\gamma=r^{\mathsf{T}}Wr'$ のすべてが成り立つ事象 $G$ の確率は $1-6\delta$ 以上。4 で左辺が $w\odot\mathrm{vec}(C)$ に等しい事象 $G'$ の確率は $1-2\delta$ 以上】 $r,r'$ を固定すると、\ref{comp:wh-local-decoding}（$a$, $a'$, $c$ について）から三つの等式はそれぞれ確率 $1-2\delta$ 以上で成り立ち（$\gamma$ の正しい値は $w\odot(r\otimes r')=r^{\mathsf{T}}Wr'$）、和の上界から三つ同時に成り立つ確率は $1-6\delta$ 以上である。$r,r'$ について平均しても同じ下界が成り立つ。$G'$ も $z$ を固定して $c'$ について同様である。
+
+**Step 4（二つの表の情報が食い違う場合）.** 【主張：$W\ne uu^{\mathsf{T}}$ なら、3 で不通過になる確率は $\frac{1}{4}-6\delta$ 以上】 $G$ のもとで 3 を通過するのは $(u\odot r)(u\odot r')=r^{\mathsf{T}}Wr'$、すなわち $r^{\mathsf{T}}(uu^{\mathsf{T}}+W)r'=0$ のときである（$(u\odot r)(u\odot r')=r^{\mathsf{T}}uu^{\mathsf{T}}r'$）。$uu^{\mathsf{T}}+W\ne0$ なので、\ref{comp:random-bilinear} から $\Pr_{r,r'}[r^{\mathsf{T}}(uu^{\mathsf{T}}+W)r'=1]\ge\frac{1}{4}$ である。この事象と $G$ が同時に起これば不通過なので、不通過の確率は $\frac{1}{4}-\Pr[G\text{ でない}]\ge\frac{1}{4}-6\delta$ 以上である。
+
+**Step 5（情報が解でない場合）.** 【主張：$W=uu^{\mathsf{T}}$ なら、4 で不通過になる確率は $\frac{1}{2}-2\delta$ 以上】 このとき $w=u\otimes u$ で、$w\odot\mathrm{vec}(C)=u^{\mathsf{T}}Cu=\sum_{i}z_{i}u^{\mathsf{T}}A^{(i)}u$ である。$d_{i}\defeq u^{\mathsf{T}}A^{(i)}u+b_{i}$ とおくと、$u$ は解でないので $d\ne0$ である。$G'$ のもとで 4 を通過するのは $\sum_{i}z_{i}d_{i}=d\odot z=0$ のときで、\ref{comp:random-subsum} から $\Pr_{z}[d\odot z=1]=\frac{1}{2}$ である。Step 4 と同じく、不通過の確率は $\frac{1}{2}-2\delta$ 以上である。
+
+**Step 6（結論）.** 【主張：一回の検査の不通過の確率は $\frac{1}{48}$ 以上で、受理の確率は $(\frac{47}{48})^{33}<\frac{1}{2}$】 一回の検査は四つのどれかで不通過なら不通過なので、その確率は Step 2, 4, 5 の場合に応じて $\delta$, $\frac{1}{4}-6\delta=\frac{1}{8}$, $\frac{1}{2}-2\delta\ge\frac{1}{8}$ のどれか以上であり、$\frac{1}{48}$ 以上である。$33$ 回の検査は独立なので、\ref{comp:pcp-amplification} と同じ計算で受理の確率は $(\frac{47}{48})^{33}$ 以下である。$0\le t<1$ で $\log(1-t)=-\sum_{k\ge1}t^{k}/k\le-t-\frac{t^{2}}{2}$ なので、$33\log\frac{47}{48}\le-33\bigl(\frac{1}{48}+\frac{1}{2\cdot48^{2}}\bigr)=-\frac{33}{48}-\frac{33}{4608}<-0.6946$ である。$\log2<0.6932$ なので $(\frac{47}{48})^{33}<\frac{1}{2}$ である。
+
+::: hypcheck
+- **系が解をもたないこと**：Step 5 で $d\ne0$ に使った。Step 4 の場合には使っていない（二つの表の食い違いは、系によらず見破られる）。
+- **局所復号（\ref{comp:wh-local-decoding}）**：Step 3 で使った。表を直接読んで $f(r)f(r')=g(r\otimes r')$ を確かめると、$r\otimes r'$ は $\mathbb{F}_{2}^{n^{2}}$ 上一様ではない（階数 $1$ の行列にしか当たらない）ので、$g$ が $\mathrm{WH}(w)$ に近くても、その特別な位置だけが壊れている可能性を排除できない。$\mathrm{vec}(C)$ についても同様である。
+- **各検査の乱数の独立性**：Step 3 で $r,r'$ を固定して $a,a',c$ について確率をとるのに、Step 6 で $33$ 回の検査の受理確率を積にするのに使った。
+:::
+:::
+
+::: theorem NP ⊆ PCP(poly(n), 1) {#comp:np-in-pcp-poly keywords="NP is contained in PCP(poly(n), 1): every NP language has a PCP verifier with polynomially many random bits and a constant number of queries (462 queries suffice here)" index="NP ⊆ PCP(poly, 1)|えぬぴーはぴーしーぴーぽりいちにふくまれる" refname="NP ⊆ PCP(poly(n), 1)"}
+$\mathrm{NP}\subseteq\mathrm{PCP}(\mathrm{poly}(n),1)$ である。すなわち NP のどの言語にも、乱数を多項式ビット使い、証明を定数ビット（ここでの構成では $462$ ビット）だけ問い合わせる PCP 検証者がある。
+:::
+
+::: intuition
+NP のどの主張にも、指数的に長い証明を書けば、無作為な数百か所を読むだけで、誤りを半分以上の確率で見破れる証明になる。
+:::
+
+::: proof
+**Step 1.** 【主張：$\mathrm{QUADEQ}\in\mathrm{PCP}(n^{2},1)$】 入力の長さを $N$ とすると、系の $n,m$ は $N$ 以下である。\ref{comp:quadeq-verifier} の検証者を、乱数を $R(N)\defeq33(7N+4N^{2})$ ビットとし、実際に使うのは先頭の $33(6n+4n^{2}+m)$ ビットだけにして定める（使う部分は一様なので受理確率は変わらない）。問い合わせる位置は $2^{n}+2^{n^{2}}$ 未満の数で、二進で $n^{2}+2$ ビット以下であり、位置の計算・$C=\sum z_{i}A^{(i)}$ の計算・判定はすべて $N$ の多項式時間でできる。問い合わせは $33\cdot14=462$ 回である。\ref{comp:quadeq-verifier-correct} から完全性と健全性（閾値 $\frac{1}{2}$）が成り立つ。$R(N)\le c(N^{2}+1)$, $Q\le c$ となる $c$ がある。
+
+**Step 2.** 【主張：結論】 $L\in\mathrm{NP}$ なら、\ref{comp:quadeq-complete} から $L\le_{\mathrm{P}}\mathrm{QUADEQ}$ であり、Step 1 と \ref{comp:pcp-reduction-closure} から $L\in\mathrm{PCP}(\mathrm{poly}(n),1)$ である。
+:::
+
+## 問題 {#comp:sec-qe-problems}
+
+::: problem {#comp:prob-qe-nexp}
+$\mathrm{PCP}(\mathrm{poly}(n),1)\subseteq\mathrm{NEXP}$（非決定性の時間 $2^{\mathrm{poly}(n)}$ で決定できる言語全体）を示せ。
+:::
+
+::: solution
+\ref{comp:prob-pv-ntime} から、$R(n)\le c(n^{k}+1)$, $Q(n)\le2c$ の検証者をもつ言語は、非決定性の時間 $2^{R(n)}Q(n)\,t(n)\le2^{c(n^{k}+1)}\cdot2c\cdot t(n)$（$t$ は多項式）で決定でき、これは $2^{\mathrm{poly}(n)}$ で抑えられる。
+:::
+
+::: problem {#comp:prob-qe-single-equation}
+検査 4 を「$i\in[m]$ を一様に選び、$g(\mathrm{vec}(A^{(i)})+c')+g(c')=b_{i}$ を確かめる」に置き換える。$f=\mathrm{WH}(u)$, $g=\mathrm{WH}(u\otimes u)$ で、$u$ がちょうど一つの方程式だけを満たさないとき、置き換えた検査で不通過になる確率はちょうど $\frac{1}{m}$ であり、元の検査 4 で不通過になる確率はちょうど $\frac{1}{2}$ であることを示せ。
+:::
+
+::: solution
+$g$ は線形なので、どの $y,c'$ でも $g(y+c')+g(c')=g(y)$ であり、局所復号は常に正しい値を返す。置き換えた検査では左辺は $(u\otimes u)\odot\mathrm{vec}(A^{(i)})=u^{\mathsf{T}}A^{(i)}u$ なので、不通過になるのは選んだ $i$ が満たされない方程式のときに限り、その確率は $\frac{1}{m}$ である。元の検査 4 では、\ref{comp:quadeq-verifier-correct} の証明の Step 5 のとおり不通過は $d\odot z=1$ と同値で、$d$ は一つの成分だけが $1$ なので $d\ne0$ であり、\ref{comp:random-subsum} からその確率は $\frac{1}{2}$ である。したがって一つの方程式を選ぶ方法では、健全性を定数に保つには $m$ に比例する回数の反復（問い合わせ）が要るが、ランダムな一次結合なら一回で定数の確率が得られる。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 定数 $\delta=\frac{1}{48}$ と反復回数 $33$ は、議論が通る一つの選び方にすぎない。検査 1〜4 を一回の検査にまとめる必要もなく、各検査を適当な回数ずつ独立に行っても同じ結論が得られる。QUADEQ の代わりに、回路の充足可能性を二次方程式に直す流儀もある。
+
+**変形と一般化.** ここでの証明は長さ $2^{n}+2^{n^{2}}$ で、乱数は多項式ビットである。長さを多項式に抑える（乱数を $O(\log n)$ ビットにする）には、アダマール符号の代わりに、低い次数の多変数多項式の値の表を使い、低次テストで検査する。これが PCP 定理の元の証明の道筋である。ディヌールの証明では、この指数的に長い検証者を、定数の大きさの制約ごとに部品として使い、アルファベットを縮小する（\see{comp:cg-alphabet-reduction}）。部品の大きさが定数なので、指数的な長さは定数にとどまる。
+
+**高い視点から：符号化・検査・整合性.** この検証者は、後の PCP の構成に共通する三つの要素を備えている：証明を誤り訂正符号で書く（アダマール符号）、符号語に近いかを局所的に検査する（線形性テスト）、別々に符号化した情報どうしの整合性を検査する（テンソルのテスト）。比喩で言えば、証人（$u$）の証言を、あらゆる角度から撮った写真（$\mathrm{WH}(u)$）と、あらゆる二人組の関係の写真（$\mathrm{WH}(u\otimes u)$）に書き直させ、無作為に選んだ数枚を突き合わせるだけで、証言全体の辻褄を確かめるようなものである。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

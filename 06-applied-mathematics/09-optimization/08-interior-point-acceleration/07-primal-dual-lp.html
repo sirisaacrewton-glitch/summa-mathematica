@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>線形計画の主双対内点法 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/08-interior-point-acceleration/07-primal-dual-lp.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 線形計画の主双対内点法 {#opt:page-primal-dual-lp keywords="primal-dual interior point method for linear programming, central path x o s = mu e, existence and uniqueness of the central path via the log barrier, duality gap n mu, Newton direction for the perturbed KKT system, neighborhood N_2(theta) = {||x o s - mu e|| <= theta mu}, lemma ||u o v|| <= 2^{-3/2} ||u + v||^2 for u^T v >= 0, short-step method theta = 0.4, sigma = 1 - 0.4/sqrt(n), O(sqrt(n) log(mu_0/epsilon)) iterations, Karmarkar 1984, Renegar 1988, Kojima-Mizuno-Yoshise, Monteiro-Adler 1989, Mehrotra predictor-corrector 1992, Cohen-Lee-Song LP in matrix multiplication time, van den Brand deterministic, Chen-Kyng-Liu-Peng-Probst Gutenberg-Sachdeva almost-linear time maximum flow"}
+
+前のページのパス追跡法は、主問題の変数だけを動かした。線形計画では、主問題と双対問題の変数を同時に動かし、相補性条件 $x_{j}s_{j}=0$ を $x_{j}s_{j}=\mu$ に緩めた連立方程式を、$\mu$ を小さくしながらニュートン法で追う**主双対内点法**が、理論でも実用でも標準になっている。このページでは、標準形の線形計画について中心パスの存在と一意性を示し、短ステップの主双対法が双対ギャップを $\varepsilon$ 倍にするのに $O(\sqrt n\log\frac1\varepsilon)$ 回の反復で足りることを完全に証明する。最後に、カーマーカーの 1984 年の論文から、最大流問題のほぼ線形時間の算法に至る歴史をたどり、数値実験で反復回数を確かめる。
+
+## 記法と定義の確認 {#opt:sec-pdl-notation}
+
+::: notation
+- 主問題は「$c^{\top}x$ を最小化、$Ax=b$、$x\ge0$」で、$A$ は $m\times n$ 行列で階数 $m$ とする。\ref{opt:dual-lp} は、スラック変数 $s\defeq c-A^{\top}y$ を使って「$b^{\top}y$ を最大化、$A^{\top}y+s=c$、$s\ge0$」と書く。\ref{opt:weak-duality} から、許容解について $c^{\top}x-b^{\top}y=x^{\top}s\ge0$ である（**双対ギャップ**）。
+- **狭義の許容解**の集合を $\mathcal F^{\circ}\defeq\{(x,y,s):Ax=b,\ A^{\top}y+s=c,\ x>0,\ s>0\}$ とし、これが空でないと仮定する。$x>0$ は全成分が正であることを表す。
+- $x\circ s$ は成分ごとの積、$e\defeq(1,\dots,1)^{\top}$、$\norm\cdot$ はユークリッドノルムである。$(x,y,s)\in\mathcal F^{\circ}$ について $\mu\defeq\frac{x^{\top}s}{n}$ と書く。
+- \ref{top:heine-borel}、\ref{top:extreme-value} を使う。
+- **選択公理**：使わない。
+:::
+
+## 中心パス {#opt:sec-pdl-central-path}
+
+::: theorem 線形計画の中心パス {#opt:lp-central-path keywords="if the set of strictly feasible primal-dual triples is nonempty and A has full row rank, then for each mu > 0 the system Ax = b, A^T y + s = c, x o s = mu e, x, s > 0 has a unique solution (x(mu), y(mu), s(mu)), with duality gap c^T x - b^T y = n mu; x(mu) minimizes c^T x / mu - sum log x_i on the primal interior" index="中心パス（線形計画）|ちゅうしんぱすせんけいけいかく" refname="線形計画の中心パス"}
+$\mathcal F^{\circ}\neq\varnothing$ とする。すべての $\mu>0$ について、連立方程式
+$$
+Ax=b,\qquad A^{\top}y+s=c,\qquad x\circ s=\mu e,\qquad x>0,\ s>0
+$$
+はただ一つの解 $(x(\mu),y(\mu),s(\mu))$ をもち、その双対ギャップは $c^{\top}x(\mu)-b^{\top}y(\mu)=n\mu$ である。$\mu\mapsto(x(\mu),y(\mu),s(\mu))$ を**中心パス**という。
+:::
+
+::: intuition
+最適性の条件は、主双対の許容性と相補性 $x\circ s=0$ である。相補性の右辺を $\mu e$ に緩めると、解は一つに定まり、$\mu\to0$ で最適解の方へ近づく一本の曲線になる。$x(\mu)$ は、前のページの対数障壁 $-\sum\log x_{i}$ についての中心パス（$t=\frac1\mu$）にほかならない。
+:::
+
+::: proof
+$(\hat x,\hat y,\hat s)\in\mathcal F^{\circ}$ を一つ固定する。
+
+**Step 1（障壁問題）.** 【主張：$P^{\circ}\defeq\{x>0:Ax=b\}$ 上で $\phi(x)\defeq\frac{c^{\top}x}{\mu}-\sum_{i}\log x_{i}$ は最小点をもつ。】 $Ax=b$ なら $c^{\top}x=(A^{\top}\hat y+\hat s)^{\top}x=b^{\top}\hat y+\hat s^{\top}x$ なので、$g_{i}(r)\defeq\frac{\hat s_{i}r}{\mu}-\log r$（$r>0$）とおくと $\phi(x)=\frac{b^{\top}\hat y}{\mu}+\sum_{i}g_{i}(x_{i})$ である。$g_{i}$ は $r=\frac{\mu}{\hat s_{i}}$ で最小値 $\gamma_{i}$ をとり、$r\to0$ でも $r\to\infty$ でも $+\infty$ に発散する。$\alpha\defeq\phi(\hat x)$ とし、$S\defeq\{x\in P^{\circ}:\phi(x)\le\alpha\}$ とおく。$x\in S$ なら各 $i$ で $g_{i}(x_{i})\le\alpha-\frac{b^{\top}\hat y}{\mu}-\sum_{j\neq i}\gamma_{j}$ なので、$x_{i}$ は $i$ だけで決まる閉区間 $[l_{i},u_{i}]\subseteq(0,\infty)$ に入る。したがって $S$ は有界閉集合 $\{x:Ax=b,\ l\le x\le u\}$ の中の、連続関数 $\phi$ の劣位集合として閉集合で、\ref{top:heine-borel} からコンパクトである。$\hat x\in S$ なので、\ref{top:extreme-value} から $\phi$ は $S$ 上、したがって $P^{\circ}$ 上で最小値をとる。
+
+**Step 2（最小点が方程式を満たす）.** 【主張：最小点 $x$ について、ある $y$ があって $(x,y,\mu x^{-1})$ は方程式の解である（$x^{-1}$ は成分ごとの逆数）。】 $Ad=0$ を満たす $d$ について、小さい $\tau$ で $x+\tau d\in P^{\circ}$ なので、$\tau\mapsto\phi(x+\tau d)$ は $\tau=0$ で最小になり、その微分 $(\frac c\mu-x^{-1})^{\top}d$ は $0$ である。$A$ の核に直交するベクトルは $A^{\top}$ の像に属する（$\R^{n}$ は $A^{\top}$ の像とその直交補空間 $=A$ の核の直和）ので、$\frac c\mu-x^{-1}=A^{\top}w$ となる $w$ がある。$y\defeq\mu w$、$s\defeq\mu x^{-1}>0$ とおけば $A^{\top}y+s=c$、$x\circ s=\mu e$ である。
+
+**Step 3（一意性）.** 【主張：解は一つしかない。】 $(x,y,s)$、$(x',y',s')$ を 2 つの解とする。$A(x-x')=0$、$s-s'=-A^{\top}(y-y')$ なので $(x-x')^{\top}(s-s')=0$ である。一方 $s_{i}=\frac\mu{x_{i}}$、$s'_{i}=\frac{\mu}{x'_{i}}$ なので
+$$
+(x_{i}-x'_{i})(s_{i}-s'_{i})=-\frac{\mu(x_{i}-x'_{i})^{2}}{x_{i}x'_{i}}\le0
+$$
+である。和が $0$ なので各項が $0$ で、$x=x'$、$s=s'$ である。$A^{\top}(y-y')=0$ と $A$ の階数が $m$ であることから $y=y'$ である。
+
+**Step 4（双対ギャップ）.** 【主張：$c^{\top}x-b^{\top}y=n\mu$ である。】 $c^{\top}x-b^{\top}y=(A^{\top}y+s)^{\top}x-(Ax)^{\top}y=s^{\top}x=\sum_{i}\mu=n\mu$ である。
+
+::: hypcheck
+- **$\mathcal F^{\circ}\neq\varnothing$**：Step 1 で、主の内点 $\hat x$（$S$ が空でない）と双対の内点 $\hat s>0$（$g_{i}$ が $\infty$ で発散する）の両方に使った。双対に内点がないと $\phi$ は下に有界でないことがある。
+- **$A$ の階数 $m$**：Step 3 で $y$ の一意性にだけ使った。
+:::
+:::
+
+## ニュートン方向と近傍 {#opt:sec-pdl-newton}
+
+::: definition 主双対ニュートン方向と近傍 {#opt:pd-newton-direction keywords="primal-dual Newton direction: A dx = 0, A^T dy + ds = 0, s o dx + x o ds = sigma mu e - x o s; uniquely solvable via the normal equations A diag(x/s) A^T dy = -A (r/s); dx^T ds = 0; neighborhood N_2(theta) of the central path" index="主双対ニュートン方向|しゅそうついにゅーとんほうこう, 中心パスの近傍|ちゅうしんぱすのきんぼう" refname="主双対ニュートン方向と近傍"}
+$(x,y,s)\in\mathcal F^{\circ}$ と $0\le\sigma\le1$ について、連立 1 次方程式
+$$
+A\Delta x=0,\qquad A^{\top}\Delta y+\Delta s=0,\qquad s\circ\Delta x+x\circ\Delta s=\sigma\mu e-x\circ s
+$$
+の解 $(\Delta x,\Delta y,\Delta s)$ を**主双対ニュートン方向**という。$0<\theta<1$ について
+$$
+\mathcal N_{2}(\theta)\defeq\bigl\{(x,y,s)\in\mathcal F^{\circ}:\norm{x\circ s-\mu e}\le\theta\mu\bigr\}
+$$
+を中心パスの**近傍**という。
+:::
+
+::: intuition
+方程式 $x\circ s=\sigma\mu e$ を、積の 2 次の項 $\Delta x\circ\Delta s$ を捨てて 1 次近似したものがニュートン方向である。$\sigma$ は「どれだけ中心パスに寄せるか」の重みで、$\sigma=1$ なら現在の $\mu$ の中心パスの点へ、$\sigma=0$ なら最適解へ向かう。近傍 $\mathcal N_{2}(\theta)$ は、積 $x_{i}s_{i}$ がそろっている（中心パスに近い）点の集まりである。
+:::
+
+::: lemma ニュートン方向の性質 {#opt:pd-newton-properties keywords="the primal-dual Newton direction exists uniquely, dx^T ds = 0, and along x + alpha dx, s + alpha ds the products satisfy x(alpha) o s(alpha) = x o s + alpha (sigma mu e - x o s) + alpha^2 dx o ds, mu(alpha) = (1 - alpha (1 - sigma)) mu" index="主双対ニュートン方向の性質|しゅそうついにゅーとんほうこうのせいしつ"}
+1. 主双対ニュートン方向はただ一つ存在し、$\Delta x^{\top}\Delta s=0$ である。
+2. $x(\alpha)\defeq x+\alpha\Delta x$、$s(\alpha)\defeq s+\alpha\Delta s$、$y(\alpha)\defeq y+\alpha\Delta y$ について、$Ax(\alpha)=b$、$A^{\top}y(\alpha)+s(\alpha)=c$ で、
+$$
+x(\alpha)\circ s(\alpha)=x\circ s+\alpha(\sigma\mu e-x\circ s)+\alpha^{2}\Delta x\circ\Delta s
+$$
+であり、$\mu(\alpha)\defeq\frac{x(\alpha)^{\top}s(\alpha)}{n}=\bigl(1-\alpha(1-\sigma)\bigr)\mu$ である。
+:::
+
+::: proof
+**1.** $r\defeq\sigma\mu e-x\circ s$ とおく。第 2 式から $\Delta s=-A^{\top}\Delta y$ で、第 3 式から $\Delta x=s^{-1}\circ(r+x\circ A^{\top}\Delta y)$ である。これを第 1 式に代入すると、$\Delta y$ についての方程式 $A\operatorname{diag}(x/s)A^{\top}\Delta y=-A(s^{-1}\circ r)$ を得る。左辺の行列は、$v\neq0$ なら $A^{\top}v\neq0$（階数 $m$）なので $v^{\top}A\operatorname{diag}(x/s)A^{\top}v=\sum_{i}\frac{x_{i}}{s_{i}}(A^{\top}v)_{i}^{2}>0$ となり正定値、したがって正則である。よって $\Delta y$ はただ一つ定まり、$\Delta s$、$\Delta x$ もそれに従って一つに定まる。逆にこうして作った組は 3 式を満たす。$\Delta x^{\top}\Delta s=-(A\Delta x)^{\top}\Delta y=0$ である。
+
+**2.** 等式制約は $A\Delta x=0$、$A^{\top}\Delta y+\Delta s=0$ から保たれる。積を展開して第 3 式を使えば $x(\alpha)\circ s(\alpha)$ の式を得る。$e$ との内積をとり、$e^{\top}(\Delta x\circ\Delta s)=\Delta x^{\top}\Delta s=0$、$e^{\top}(\sigma\mu e-x\circ s)=n\sigma\mu-n\mu$ を使えば $\mu(\alpha)$ の式を得る。
+:::
+
+::: lemma 成分ごとの積の評価 {#opt:hadamard-product-bound keywords="for u, v in R^n with u^T v >= 0, ||u o v|| <= 2^{-3/2} ||u + v||^2" index="成分ごとの積の評価|せいぶんごとのせきのひょうか"}
+$u,v\in\R^{n}$、$u^{\top}v\ge0$ なら $\norm{u\circ v}\le2^{-3/2}\norm{u+v}^{2}$ である。
+:::
+
+::: proof
+$I_{+}\defeq\{i:u_{i}v_{i}\ge0\}$、$I_{-}\defeq\{i:u_{i}v_{i}<0\}$、$p\defeq\sum_{i\in I_{+}}u_{i}v_{i}$ とおく。$u^{\top}v\ge0$ から $\sum_{i\in I_{-}}\abs{u_{i}v_{i}}\le p$ である。非負の数の 2 乗の和は和の 2 乗以下なので
+$$
+\norm{u\circ v}^{2}=\sum_{i\in I_{+}}(u_{i}v_{i})^{2}+\sum_{i\in I_{-}}(u_{i}v_{i})^{2}\le p^{2}+p^{2}=2p^{2}
+$$
+である。また $i\in I_{+}$ では $u_{i}v_{i}\le\frac{(u_{i}+v_{i})^{2}}{4}$（相加相乗平均）なので $p\le\frac14\norm{u+v}^{2}$ である。合わせて $\norm{u\circ v}^{2}\le\frac{2}{16}\norm{u+v}^{4}$ であり、平方根をとれば主張を得る。
+:::
+
+## 短ステップの主双対法 {#opt:sec-pdl-short-step}
+
+::: theorem 短ステップの主双対法 {#opt:short-step-primal-dual keywords="short-step primal-dual path-following for LP: theta = 0.4, sigma = 1 - 0.4/sqrt(n), full Newton steps; if (x_0, y_0, s_0) in N_2(0.4) then all iterates stay in N_2(0.4), mu_k = sigma^k mu_0, and mu_k <= epsilon mu_0 after k >= 2.5 sqrt(n) log(1/epsilon) iterations; ||dx o ds|| <= 2^{-3/2}(theta^2 + delta^2) mu/(1 - theta)" index="短ステップの主双対法|たんすてっぷのしゅそうついほう, 主双対内点法|しゅそうついないてんほう" refname="短ステップの主双対法"}
+$\theta\defeq0.4$、$\sigma\defeq1-\frac{0.4}{\sqrt n}$ とする。$(x_{0},y_{0},s_{0})\in\mathcal N_{2}(\theta)$ から、主双対ニュートン方向（この $\sigma$ で）の全ステップ $(x_{k+1},y_{k+1},s_{k+1})\defeq(x_{k},y_{k},s_{k})+(\Delta x,\Delta y,\Delta s)$ を繰り返す。このとき
+1. すべての $k$ で $(x_{k},y_{k},s_{k})\in\mathcal N_{2}(\theta)$ である。
+2. $\mu_{k}=\sigma^{k}\mu_{0}$ で、双対ギャップは $c^{\top}x_{k}-b^{\top}y_{k}=n\mu_{k}$ である。
+3. $0<\varepsilon<1$ について、$k\ge2.5\sqrt n\log\frac1\varepsilon$ なら $\mu_{k}\le\varepsilon\mu_{0}$ である。
+:::
+
+::: intuition
+中心パスの近くにいれば、ニュートン方向の 2 次の誤差 $\Delta x\circ\Delta s$ は $\mu$ の $0.19$ 倍程度に収まり、目標 $\sigma\mu$ の $0.4$ 倍以内に入る。そのため、$\mu$ を毎回 $1-\frac{0.4}{\sqrt n}$ 倍にしても近傍から出ない。$\mu$ を $\varepsilon$ 倍にするには $\sqrt n\log\frac1\varepsilon$ の定数倍の回数で足りる。\ref{opt:short-step-path-following} と同じ $\sqrt{\nu}$（ここでは $\nu=n$）が現れる。
+:::
+
+::: proof
+$(x,y,s)\defeq(x_{k},y_{k},s_{k})\in\mathcal N_{2}(\theta)$ として、次の点も $\mathcal N_{2}(\theta)$ に入ることを示す。$\delta\defeq(1-\sigma)\sqrt n=0.4$ とおく。
+
+**Step 1（2 次の項の評価）.** 【主張：$\norm{\Delta x\circ\Delta s}\le2^{-3/2}\frac{\theta^{2}+\delta^{2}}{1-\theta}\mu$ である。】 $d\defeq(x\circ s^{-1})^{1/2}$（成分ごと）とし、$u\defeq d^{-1}\circ\Delta x$、$v\defeq d\circ\Delta s$ とおく。$u\circ v=\Delta x\circ\Delta s$、$u^{\top}v=\Delta x^{\top}\Delta s=0$（\ref{opt:pd-newton-properties.1}）で、第 3 式を $(x\circ s)^{1/2}$ で割ると $u+v=(x\circ s)^{-1/2}\circ(\sigma\mu e-x\circ s)$ である。\ref{opt:hadamard-product-bound} から
+$$
+\norm{\Delta x\circ\Delta s}\le2^{-3/2}\sum_{i}\frac{(\sigma\mu-x_{i}s_{i})^{2}}{x_{i}s_{i}}\le2^{-3/2}\frac{\norm{\sigma\mu e-x\circ s}^{2}}{\min_{i}x_{i}s_{i}}
+$$
+である。近傍の条件から $\abs{x_{i}s_{i}-\mu}\le\theta\mu$ なので $\min_{i}x_{i}s_{i}\ge(1-\theta)\mu$ である。$\sigma\mu e-x\circ s=-(x\circ s-\mu e)-(1-\sigma)\mu e$ で、$e^{\top}(x\circ s-\mu e)=0$ から 2 つの項は直交するので、$\norm{\sigma\mu e-x\circ s}^{2}=\norm{x\circ s-\mu e}^{2}+(1-\sigma)^{2}\mu^{2}n\le(\theta^{2}+\delta^{2})\mu^{2}$ である。
+
+**Step 2（数値）.** 【主張：$\norm{\Delta x\circ\Delta s}\le0.19\mu$ で、$0.19\mu<\theta\sigma\mu$ である。】 $2^{-3/2}\cdot\frac{0.32}{0.6}<0.1886$ である。$n\ge1$ なので $\sigma\ge0.6$ で、$\theta\sigma\ge0.24$ である。
+
+**Step 3（正値性）.** 【主張：$0\le\alpha\le1$ で $x(\alpha)>0$、$s(\alpha)>0$ である。】 \ref{opt:pd-newton-properties.2} から
+$$
+x(\alpha)\circ s(\alpha)-\mu(\alpha)e=(1-\alpha)(x\circ s-\mu e)+\alpha^{2}\Delta x\circ\Delta s
+$$
+なので、ノルムは $(1-\alpha)\theta\mu+0.19\alpha^{2}\mu$ 以下である。一方 $\mu(\alpha)=(1-\alpha(1-\sigma))\mu\ge(1-0.4\alpha)\mu$ で、$(1-0.4\alpha)-0.4(1-\alpha)-0.19\alpha^{2}=0.6-0.19\alpha^{2}>0$ なので、各成分で $x_{i}(\alpha)s_{i}(\alpha)>0$ である。$x_{i}(\alpha)$、$s_{i}(\alpha)$ は $\alpha$ の連続関数で $\alpha=0$ で正、しかも積が $0$ にならないのでどちらも $0$ にならず、中間値の定理から $[0,1]$ でずっと正である。
+
+**Step 4（1 と 2 の証明）.** 【主張：次の点は $\mathcal N_{2}(\theta)$ に入り、$\mu_{k+1}=\sigma\mu_{k}$ である。】 $\alpha=1$ として、\ref{opt:pd-newton-properties.2} から次の点は等式制約を満たし、Step 3 から狭義の許容解で、$\mu_{k+1}=\sigma\mu$ である。$x^{+}\circ s^{+}-\sigma\mu e=\Delta x\circ\Delta s$ なので、Step 2 から $\norm{x^{+}\circ s^{+}-\mu_{k+1}e}\le0.19\mu<\theta\sigma\mu=\theta\mu_{k+1}$ である。帰納法で 1 と $\mu_{k}=\sigma^{k}\mu_{0}$ を得る。双対ギャップは \ref{opt:lp-central-path} の Step 4 と同じ計算で $x_{k}^{\top}s_{k}=n\mu_{k}$ である。
+
+**Step 5（3 の証明）.** 【主張：$\sigma^{k}\le\varepsilon$ である。】 $\log\sigma\le-(1-\sigma)=-\frac{0.4}{\sqrt n}$ なので、$k\log\sigma\le-\frac{0.4k}{\sqrt n}\le-\log\frac1\varepsilon$ である。
+
+::: hypcheck
+- **出発点が近傍にあること**：Step 1 で $\min x_{i}s_{i}\ge(1-\theta)\mu$ と $\norm{x\circ s-\mu e}\le\theta\mu$ に使った。
+- **$\Delta x^{\top}\Delta s=0$**：Step 1 で \ref{opt:hadamard-product-bound} の仮定に、\ref{opt:pd-newton-properties.2} で $\mu$ がちょうど $\sigma$ 倍になることに使った。これは主双対の許容性が保たれること（$A\Delta x=0$、$A^{\top}\Delta y+\Delta s=0$）による。
+- **定数 $\theta=0.4$、$\delta=0.4$**：Step 2 の $2^{-3/2}\frac{\theta^{2}+\delta^{2}}{1-\theta}\le\theta(1-\frac{\delta}{\sqrt n})$ を満たせば何でもよい。
+:::
+:::
+
+出発点は、例えば $x_{0}=s_{0}=e$ が狭義の許容解になるように問題を変形すれば（中心パスの上、$\mu_{0}=1$）得られる。一般の問題では、自己双対な埋め込みなどで、狭義の許容解が既知の同値な問題に変形するのが普通である（ここでは証明しない）。また、入力が整数でその全体のビット長が $L$ なら、双対ギャップを $2^{-O(L)}$ まで小さくした後、最適な基底解に丸められることが知られており、こうして線形計画が $O(\sqrt nL)$ 回の反復で厳密に解ける（ここでは証明しない）。
+
+::: example
+短ステップ法の反復回数を数値で確かめる（筆者の Python による計算）。$A$ を標準正規乱数の $m\times n$ 行列（$n=2.5m$、乱数の種 $0$）、$b\defeq Ae$、$c\defeq A^{\top}\hat y+e$（$\hat y$ も標準正規乱数）とすると、$(e,\hat y,e)$ は $\mu_{0}=1$ の中心パス上の点である。短ステップ法を $\mu\le10^{-8}$ まで行った結果が \ref{opt:table-pd-iterations} である。\ref{opt:short-step-primal-dual.2} の通り $\mu_{k}=\sigma^{k}$ なので、反復回数は $\lceil\log10^{8}/\log\frac1\sigma\rceil$ にちょうど一致し、定理の上界 $\lceil2.5\sqrt n\log10^{8}\rceil$ よりわずかに小さい。反復中の $\frac{\norm{x\circ s-\mu e}}{\mu}$ の最大値は $0.4$ をはるかに下回り、定理の評価には余裕がある。比較のため、$\sigma=0.1$ として、$x_{i}s_{i}\ge10^{-3}\mu$ と正値性を保つように刻み幅を $0.9$ 倍ずつ縮める長ステップ法も示した。反復回数は $n$ にほとんどよらない。
+:::
+
+::: table 短ステップ法と長ステップ法の反復回数（$\mu\le10^{-8}$ まで） {#opt:table-pd-iterations}
+| $m$ | $n$ | 短ステップ法 | 定理の上界 | $\frac{\norm{x\circ s-\mu e}}{\mu}$ の最大値 | 終了時の $\norm{Ax-b}$ | 長ステップ法 |
+|---|---|---|---|---|---|---|
+| 10 | 25 | 221 | 231 | $1.2\times10^{-2}$ | $1.0\times10^{-13}$ | 13 |
+| 40 | 100 | 452 | 461 | $5.4\times10^{-3}$ | $1.3\times10^{-12}$ | 16 |
+| 160 | 400 | 912 | 922 | $3.0\times10^{-3}$ | $3.2\times10^{-10}$ | 19 |
+| 640 | 1600 | 1833 | 1843 | $1.4\times10^{-3}$ | $3.0\times10^{-9}$ | 25 |
+:::
+
+短ステップ法の反復回数は $\sqrt n$ に比例して増える（$n$ を 4 倍にすると約 2 倍）。理論の上で最良の評価をもつ方法が実際には遅く、評価の悪い長ステップ法が実際には速いという逆転は、内点法によく見られる現象である。計算は Python と NumPy で 2027-01-01 に行った。
+
+## 歴史と最近の進展 {#opt:sec-pdl-history}
+
+N. Karmarkar, A new polynomial-time algorithm for linear programming, Combinatorica 4 (1984), 373–395（書誌は 2027-01-01 に出版社の記録で確認。STOC 1984 にも発表）は、射影変換とポテンシャル関数を使う内点法で、$O(n^{3.5}L)$ の算術演算で線形計画を解き、L. G. Khachiyan の 1979 年の楕円体法（書誌は \ref{opt:page-simplex} の末尾にある）と違って実用でも速いと主張して大きな反響を呼んだ。その後、内点法が古典的な障壁法と結びつくことが明らかになり、パス追跡法で $O(\sqrt nL)$ 回の反復を示した最初の論文は J. Renegar, A polynomial-time algorithm, based on Newton's method, for linear programming, Math. Program. 40 (1988), 59–93 とされる。主双対法は M. Kojima, S. Mizuno, A. Yoshise（N. Megiddo 編 Progress in Mathematical Programming, Springer, 1989, 29–47）と R. D. C. Monteiro, I. Adler（Math. Program. 44 (1989), 27–41。$O(\sqrt nL)$ 回）に始まる（書誌はいずれも 2027-01-01 に出版社と書誌データベースの記録で確認。Kojima–Mizuno–Yoshise の要旨は、Megiddo が研究した対数障壁を主双対に適用したものと述べている）。実用の主双対法の標準となった予測子・修正子法は S. Mehrotra, On the implementation of a primal-dual interior point method, SIAM J. Optim. 2 (1992), no. 4, 575–601（書誌は 2027-01-01 に dblp で確認）による。反復回数の多項式の評価は知られていないが、実際には数十回の反復で終わることが多いとされる。本ページの短ステップ法の証明は S. J. Wright, *Primal-Dual Interior-Point Methods*, SIAM, 1997 の扱いに近い形で書いたが、同書の本文と照合はしていない。
+
+最近の進展として、次の結果がある（書誌と主張の範囲は 2027-01-01 に、出版社・arXiv・会議録の記録と要旨で確認した。本文の証明は確認していない）。
+- M. B. Cohen, Y. T. Lee, Z. Song, Solving linear programs in the current matrix multiplication time, J. ACM 68 (2021), no. 1, Art. 3（STOC 2019 で発表、arXiv 1810.07896）：$n$ 変数・$O(n)$ 制約の線形計画を、現在の行列積の指数 $\omega$ について $\tilde O(n^{\omega})$ 時間（対数因子と、$\omega$ が $2$ に近いときに効く付加項を除いて）で解く乱択の内点法。中心パスを追う各反復のニュートン方程式を、近似と遅延更新のデータ構造で、反復あたり平均 $n^{\omega-1/2}$ 程度で処理する。
+- J. van den Brand, A deterministic linear program solver in current matrix multiplication time, SODA 2020, 259–278（arXiv 1910.11957）：同じ計算時間を決定的な算法で達成した。
+- L. Chen, R. Kyng, Y. P. Liu, R. Peng, M. Probst Gutenberg, S. Sachdeva, Maximum flow and minimum-cost flow in almost-linear time, FOCS 2022（arXiv 2203.00671、2022 年 3 月 1 日投稿）：辺の数 $m$ のグラフの最大流と最小費用流を $m^{1+o(1)}$ 時間で厳密に解く。最小費用流を線形計画として内点法で解き、各反復で必要な「近似的に比の最小な閉路」を動的なデータ構造で求める。同会議の最優秀論文賞を受けた。
+
+## 問題 {#opt:sec-pdl-problems}
+
+::: problem {#opt:prob-pdl-one-dim}
+$n=1$、$m=1$、$A=(1)$、$b=1$、$c=2$ の線形計画（「$2x$ を最小化、$x=1$、$x\ge0$」）について、中心パスを求め、双対ギャップが $\mu$ であることを確かめよ。
+:::
+
+::: solution
+$x=1$ は一つに決まり、$x\circ s=\mu$ から $s=\mu$、$y=c-s=2-\mu$ である（$s>0$ のために $\mu>0$）。双対ギャップは $c^{\top}x-b^{\top}y=2-(2-\mu)=\mu=n\mu$ である。$\mu\to0$ で双対の最適解 $y=2$ に近づく。
+:::
+
+::: problem {#opt:prob-pdl-hadamard-sharp}
+\ref{opt:hadamard-product-bound} の定数 $2^{-3/2}$ は改良できないことを、$n=2$ の例で示せ。
+:::
+
+::: solution
+$u=(1,1)$、$v=(1,-1)$ とすると $u^{\top}v=0$、$u+v=(2,0)$、$u\circ v=(1,-1)$ で、$\norm{u\circ v}=\sqrt2$、$\norm{u+v}^{2}=4$ である。$2^{-3/2}\cdot4=\sqrt2$ なので等号が成り立つ。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 中心パスの存在（\ref{opt:lp-central-path}）には最適解の存在を仮定しなかった。主と双対の両方に内点があれば最適解は自動的に存在する（弱双対性から目的関数は有界で、\ref{opt:strong-duality} の前提が満たされる）。短ステップ法の解析は $A$ の成分の大きさや条件数を使わず、反復回数は $n$ と精度だけで決まる（1 回の反復の計算量は、正規方程式の解法に依存する）。
+
+**変形と一般化.** 近傍を $\mathcal N_{-\infty}(\gamma)\defeq\{x_{i}s_{i}\ge\gamma\mu\}$ に広げた長ステップ法は $O(nL)$ 回の評価をもつが、実際ははるかに速い（上の表）。同じ枠組みは、2 次錐計画や半正定値計画（$x\circ s$ を行列の積の対称化に置き換える）に拡張され、実用のソルバーの基礎になっている。
+
+**高い視点から.** 主双対法は、最適性条件（KKT 条件）という非線形方程式を、相補性の右辺 $\mu$ をパラメータとする「ホモトピー」でたどる方法と見ることができる。$\mu$ が大きいときの解は簡単で、$\mu\to0$ の極限が求める最適解である。比喩で言えば、頂点を一つずつ渡り歩く単体法が多面体の稜線を伝う登山なら、内点法は多面体の内部の霧の中を、頂上へ続く一本の尾根（中心パス）に沿って直登する登山である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

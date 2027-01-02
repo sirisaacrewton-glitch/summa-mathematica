@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>高速多重極法の入口と最近の発展 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/10-boundary-integral-equations/07-fmm.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 高速多重極法の入口と最近の発展 {#num:page-bie-fmm keywords="fast multipole method in the plane: logarithmic potentials of N charges, multipole expansion with truncation error bound A c^{-p}/((p+1)(c-1)), exact translation of multipole coefficients (shift of center), quadtree and interaction lists, O(N) complexity of Greengard-Rokhlin, numerical check of the truncation bound; recent developments: Rokhlin 1985, hierarchical matrices (Hackbusch 1999), fast direct solvers (Martinsson-Rokhlin 2005), quadrature by expansion QBX (Klockner-Barnett-Greengard-O'Neil 2013)"}
+
+ナイストレム法や境界要素法で得られる連立 1 次方程式の行列は**密**で、$N$ 個の未知数に対して $N^{2}$ 個の成分をもつ。行列とベクトルの積を直接計算すると $N^{2}$ 回程度の演算が要り、ガウスの消去法では $N^{3}$ 回程度が要る。第 2 種方程式では、反復法（たとえば \ref{num:gmres}）が少ない反復回数で収束することが多いので、行列とベクトルの積を速く計算できれば全体が速くなる。**高速多重極法**（FMM）は、遠く離れた点の集まりからの影響を、少数の係数（多重極展開）でまとめて近似することにより、精度を固定したとき $O(N)$ 回の演算で積を計算する方法である。このページでは、平面の対数ポテンシャルについて、多重極展開の誤差の評価と係数の平行移動の公式を完全に証明し、アルゴリズムの骨格と計算量を述べる。最後に、この分野の最近の発展を年代順に紹介する。
+
+## 記法と定義の確認 {#num:sec-bfm-notation}
+
+::: notation
+- 平面の点を複素数とみる。$z_{1},\dots,z_{n}\in\C$ を**源点**、$q_{1},\dots,q_{n}\in\R$ をその**電荷**とし、$Q\defeq\sum_{i}q_{i}$、$A\defeq\sum_{i}|q_{i}|$ とおく。
+- 対数ポテンシャル $u(z)\defeq\sum_{i=1}^{n}q_{i}\log|z-z_{i}|$（$z\ne z_{i}$）を考える。これは基本解 $\Phi$（\ref{pde:gf-fundamental-solution}）の $-2\pi$ 倍の和で、ナイストレム法の行列とベクトルの積（\ref{num:bie-nystrom-method}。一重層の場合の核）や二重層の場合の核（\ref{num:bie-cauchy-integral} のようにコーシー核の実部）はこの形やその微分の形になる。
+- $\log$ は $\C\setminus(-\infty,0]$ の上の主値とする。$\operatorname{Re}\log w=\log|w|$ である。
+- 3 次元の電荷の多重極展開は \ref{phys:multipole-expansion} で扱われている。
+:::
+
+## 多重極展開 {#num:sec-bfm-multipole}
+
+::: lemma 対数の冪級数 {#num:bie-log-series keywords="for |zeta| < 1, log|1 - zeta| = Re(-sum_{k>=1} zeta^k/k) with tail bound |sum_{k>p} zeta^k/k| <= |zeta|^{p+1}/((p+1)(1-|zeta|))" index="対数の冪級数|たいすうのべききゅうすう"}
+$|\zeta|<1$ について $G(\zeta)\defeq-\sum_{k\ge1}\zeta^{k}/k$ とおくと、$e^{G(\zeta)}=1-\zeta$、とくに $\log|1-\zeta|=\operatorname{Re}G(\zeta)$ である。また $p\ge0$ について $\bigl|\sum_{k>p}\zeta^{k}/k\bigr|\le\frac{|\zeta|^{p+1}}{(p+1)(1-|\zeta|)}$ である。
+:::
+
+::: proof
+冪級数 $G$ は単位円板で収束し、項別微分から $G'(\zeta)=-\sum_{k\ge1}\zeta^{k-1}=-\frac{1}{1-\zeta}$ である。$H(\zeta)\defeq e^{G(\zeta)}/(1-\zeta)$ の導関数は $e^{G}\bigl(\frac{G'}{1-\zeta}+\frac{1}{(1-\zeta)^{2}}\bigr)=0$ なので、$H$ は単位円板で定数で、$H(0)=1$ である。よって $e^{G}=1-\zeta$ で、絶対値の対数をとると $\operatorname{Re}G=\log|1-\zeta|$ である。後半は $\sum_{k>p}|\zeta|^{k}/k\le\frac{1}{p+1}\sum_{k>p}|\zeta|^{k}$ から従う。
+:::
+
+::: theorem 対数ポテンシャルの多重極展開 {#num:bie-multipole-expansion keywords="multipole expansion of the logarithmic potential of charges in the disc |z_i - c| <= r: u(z) = Re(Q log(z - c) + sum a_k (z - c)^{-k}), a_k = -sum q_i (z_i - c)^k/k, truncation after p terms with error at most A (r/rho)^{p+1}/((p+1)(1 - r/rho)) = A s^{-p}/((p+1)(s-1)) for s = rho/r" index="多重極展開（対数ポテンシャル）|たじゅうきょくてんかいたいすうぽてんしゃる" refname="対数ポテンシャルの多重極展開"}
+$c\in\C$、$r>0$ とし、すべての $i$ で $|z_{i}-c|\le r$ とする。$a_{k}\defeq-\frac1k\sum_{i}q_{i}(z_{i}-c)^{k}$（$k\ge1$）とおく。$|z-c|=\rho>r$、$s\defeq\rho/r$、$p\ge0$ について
+$$
+\Bigl|u(z)-\operatorname{Re}\Bigl(Q\log(z-c)+\sum_{k=1}^{p}\frac{a_{k}}{(z-c)^{k}}\Bigr)\Bigr|\le\frac{A}{(p+1)(s-1)s^{p}}
+$$
+が成り立つ。ここで $\operatorname{Re}\log(z-c)=\log|z-c|$ なので、左辺は $\log$ の枝の選び方によらない。
+:::
+
+::: intuition
+小さな円板に集まった電荷の作る電位は、円板から十分離れたところでは、総電荷 $Q$ の点電荷の電位に、双極子・四重極子…の補正を順に加えたもので近似できる。$p$ 個の補正で打ち切った誤差は、距離と円板の半径の比 $s$ について $s^{-p}$ の速さで減る。$s=2$ なら補正を 1 個増やすごとに誤差がほぼ半分になり、$p\approx\log_{2}(1/\varepsilon)$ で精度 $\varepsilon$ が得られる。
+:::
+
+::: proof
+**Step 1（1 個の電荷の展開）.** 【主張：$w_{i}\defeq z_{i}-c$、$\zeta_{i}\defeq w_{i}/(z-c)$ について $\log|z-z_{i}|=\log|z-c|+\operatorname{Re}G(\zeta_{i})$】 $z-z_{i}=(z-c)(1-\zeta_{i})$ で、$|\zeta_{i}|\le r/\rho<1$ なので、\ref{num:bie-log-series} から $\log|1-\zeta_{i}|=\operatorname{Re}G(\zeta_{i})$ である。
+
+**Step 2（足し合わせ）.** 【主張：$u(z)=\operatorname{Re}\bigl(Q\log(z-c)+\sum_{k\ge1}a_{k}(z-c)^{-k}\bigr)$ で、級数は絶対収束する】 Step 1 を $q_{i}$ 倍して足すと、$u(z)=Q\log|z-c|+\operatorname{Re}\sum_{i}q_{i}G(\zeta_{i})$ で、$\sum_{i}q_{i}G(\zeta_{i})=-\sum_{i}\sum_{k}q_{i}\frac{w_{i}^{k}}{k(z-c)^{k}}$ は有限和と絶対収束級数の組なので、和の順序を入れ替えて $\sum_{k}a_{k}(z-c)^{-k}$ になる。
+
+**Step 3（打ち切りの誤差）.** 【主張：主張の評価】 左辺は $\bigl|\operatorname{Re}\sum_{i}q_{i}\sum_{k>p}\zeta_{i}^{k}/k\bigr|\le\sum_{i}|q_{i}|\frac{(1/s)^{p+1}}{(p+1)(1-1/s)}$ 以下で（\ref{num:bie-log-series}、$|\zeta_{i}|\le1/s$）、右辺は $\frac{A}{(p+1)(s-1)s^{p}}$ に等しい。
+
+::: hypcheck
+- **源点が円板に入ること**：Step 1 で $|\zeta_{i}|\le1/s<1$ を保証するのに使った。誤差は源点の配置の細部によらず、$r$ と $\rho$ の比だけで決まる。
+- **平面であること**：$\log|z-z_{i}|$ が正則関数の実部であることを使った。3 次元では球面調和関数による展開になり、係数の数は $p^{2}$ 程度に増える。
+:::
+:::
+
+::: example 打ち切りの誤差の確認
+単位円板の中に一様にばらまいた $n=200$ 個の源点に、標準正規分布の乱数の電荷を与え、$|z|=s$ の円周上の 400 点での誤差の最大値を、定理の右辺（上界）と比べた（Python・NumPy、2027-01-01。乱数の種を固定）。
+
+| $s$ | $p$ | 誤差の最大値 | 上界 |
+|---|---|---|---|
+| 2 | 5 | $1.9\times10^{-2}$ | $7.9\times10^{-1}$ |
+| 2 | 10 | $2.8\times10^{-4}$ | $1.3\times10^{-2}$ |
+| 2 | 20 | $1.7\times10^{-7}$ | $6.9\times10^{-6}$ |
+| 4 | 5 | $2.4\times10^{-4}$ | $8.2\times10^{-3}$ |
+| 4 | 10 | $8.8\times10^{-8}$ | $4.4\times10^{-6}$ |
+| 4 | 20 | $7.8\times10^{-14}$ | $2.2\times10^{-12}$ |
+
+実際の誤差は上界より 1〜2 桁小さいが、$p$ に対する減り方（$s=2$ では 10 項ごとに約 $2^{-10}\approx10^{-3}$ 倍、$s=4$ では約 $4^{-10}\approx10^{-6}$ 倍）は上界と一致している。上界は電荷の符号の打ち消し合いを無視しているので、乱数の電荷では過大になる。
+:::
+
+::: lemma 多重極係数の平行移動 {#num:bie-multipole-shift keywords="exact translation of multipole coefficients from center c to center c': b_l = -Q w^l/l + sum_{k=1}^l binom(l-1, k-1) w^{l-k} a_k with w = c - c'" index="多重極係数の平行移動|たじゅうきょくけいすうのへいこういどう"}
+$c,c'\in\C$、$w\defeq c-c'$ とし、$a_{k}\defeq-\frac1k\sum_{i}q_{i}(z_{i}-c)^{k}$、$b_{l}\defeq-\frac1l\sum_{i}q_{i}(z_{i}-c')^{l}$ とおく（$k,l\ge1$）。このとき
+$$
+b_{l}=-\frac{Qw^{l}}{l}+\sum_{k=1}^{l}\binom{l-1}{k-1}w^{l-k}a_{k}\qquad(l\ge1)
+$$
+である。とくに、中心 $c'$ の多重極展開の最初の $p$ 個の係数は、中心 $c$ の最初の $p$ 個の係数と $Q$ から、源点に戻らずに $O(p^{2})$ 回の演算で計算できる。
+:::
+
+::: proof
+$z_{i}-c'=(z_{i}-c)+w$ なので、2 項定理から $\sum_{i}q_{i}(z_{i}-c')^{l}=\sum_{k=0}^{l}\binom lk w^{l-k}\sum_{i}q_{i}(z_{i}-c)^{k}=Qw^{l}-\sum_{k=1}^{l}\binom lk k\,w^{l-k}a_{k}$ である。$-\frac1l$ を掛け、$\frac kl\binom lk=\binom{l-1}{k-1}$ を使えばよい。
+:::
+
+::: intuition
+小さな箱ごとに作った多重極展開を、それを含む大きな箱の中心のまわりの展開にまとめ直すとき、源点を一つずつ見直す必要はなく、係数の組だけから計算できる。この「上向きの集約」が、木構造の各段で展開を使い回すことを可能にする。
+:::
+
+## アルゴリズムの骨格と計算量 {#num:sec-bfm-algorithm}
+
+::: remark 高速多重極法の骨格 {#num:bie-fmm-outline keywords="outline of the two-dimensional fast multipole method: quadtree of boxes, well-separated boxes, upward pass (multipole expansions and shifts), interaction lists and conversion to local expansions, downward pass, direct evaluation for neighbours" index="高速多重極法|こうそくたじゅうきょくほう, 四分木|しぶんぎ"}
+源点と評価点（ナイストレム法ではどちらも節点）を含む正方形を 4 等分し、それを繰り返して、各段の箱に含まれる点が一定数以下になるまで分ける（**四分木**）。一辺 $d$ の箱の中心から見て、源点の入る箱の外接円の半径は $d/\sqrt2$ で、隣接しない同じ大きさの箱の点までの距離は $3d/2$ 以上なので、\ref{num:bie-multipole-expansion} の比は $s\ge\frac{3/2}{1/\sqrt2}=\frac{3}{\sqrt2}>2$ である。
+1. **上向き**：最下段の各箱で多重極係数を源点から計算し、\ref{num:bie-multipole-shift} で親の箱の係数にまとめる。
+2. **相互作用**：各箱について、親同士は隣接するが自分とは隣接しない同じ段の箱（高々 27 個。**相互作用リスト**）の多重極展開を、自分の中心のまわりのテイラー展開（**局所展開**）に変換して足す。
+3. **下向き**：親の局所展開を子の中心のまわりに平行移動して足す。
+4. **評価**：最下段の各箱の点で、局所展開を評価し、隣接する箱の源点からの寄与は直接計算して加える。
+
+2・3 の変換も \ref{num:bie-multipole-shift} と同じく 2 項定理による有限の公式で、誤差は \ref{num:bie-multipole-expansion} と同様に比 $s$ の冪で評価される（ここでは変換の公式と誤差の評価を書き下さない）。
+:::
+
+::: fact 高速多重極法の計算量 {#num:bie-fmm-complexity keywords="Greengard-Rokhlin (1987): for N points and fixed precision epsilon, the two-dimensional fast multipole method evaluates all pairwise logarithmic interactions in O(N) operations, with the number of terms p of order log(1/epsilon)" index="高速多重極法の計算量|こうそくたじゅうきょくほうのけいさんりょう"}
+ここでは証明しない。$N$ 個の点がほぼ一様に分布しているとき、最下段の箱に入る点の数を一定に保つように四分木を作れば、箱の総数は $O(N)$ で、各箱での作業は $O(p^{2})$ なので、上の骨格の演算の回数は $O(Np^{2})$ である。精度 $\varepsilon$ を固定すると $p$ は $\log(1/\varepsilon)$ 程度なので、$O(N)$ 回の演算ですべての点の間の相互作用が計算できる。L. Greengard と V. Rokhlin の論文「A fast algorithm for particle simulations」（*J. Comput. Phys.* 73 (1987), 325–348）がこのアルゴリズムを与え、点の分布に応じて木を細かくする適応的な版も述べている（書誌を 2027-01-01 に確認。本文は読んでおらず、この要約は二次資料による）。
+:::
+
+::: intuition
+近くの点とは直接、遠くの点とは「まとめて」相互作用させる。遠い点の集まりほど大きな箱でまとめられる。各箱が相手にする箱の数は段によらず 27 個以下で、上向きと下向きの集約で展開を使い回すので、全体の作業は箱の総数に比例する。
+:::
+
+## 最近の発展 {#num:sec-bfm-recent}
+
+境界積分方程式の数値解法のその後の主な発展を、年代順に挙げる。書誌はいずれも 2027-01-01 に出版社のページや書誌データベースで確認したが、論文の本文は読んでおらず、内容の要約は論文の要旨と後の文献の記述による。
+
+- **1985 年**：V. Rokhlin「Rapid solution of integral equations of classical potential theory」（*J. Comput. Phys.* 60, 187–207）。ラプラス方程式のディリクレ問題・ノイマン問題の第 2 種積分方程式を、高速な行列とベクトルの積と反復法で、境界の節点の数に比例する演算で解く方法を与えた。高速多重極法の出発点である。
+- **1987 年**：L. Greengard と V. Rokhlin（上の \ref{num:bie-fmm-complexity}）。四分木による高速多重極法。
+- **1999 年**：W. Hackbusch「A sparse matrix arithmetic based on $\mathcal{H}$-matrices. Part I: Introduction to $\mathcal{H}$-matrices」（*Computing* 62, 89–108）。遠く離れた点の組に対応する行列のブロックを低い階数の行列で近似する**階層行列**を導入し、積だけでなく、和・積・逆行列の近似もほぼ線形の計算量で行えるようにした。
+- **2005 年**：P. G. Martinsson と V. Rokhlin「A fast direct solver for boundary integral equations in two dimensions」（*J. Comput. Phys.* 205, 1–23）。平面の非振動的な核の境界積分方程式について、反復法を使わずに $O(N)$ の演算で連立方程式を解く**高速直接解法**を与えた。多くの右辺に対して同じ方程式を解くときや、反復法の収束が遅いときに有利である。
+- **2013 年**：A. Klöckner、A. Barnett、L. Greengard、M. O'Neil「Quadrature by expansion: A new method for the evaluation of layer potentials」（*J. Comput. Phys.* 252, 332–349。arXiv:1207.4461）。**展開による求積**（QBX）。層ポテンシャルを境界から少し離れた中心のまわりで局所展開し、その展開を境界の上や境界のごく近くで評価する。\ref{num:page-bie-nystrom} の数値実験で見た「境界に近い点で台形則の精度が落ちる」問題と、核の特異性の処理を、一つの方法で扱う。高速多重極法と組み合わせられる。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 多重極展開の誤差の評価（\ref{num:bie-multipole-expansion}）では、電荷の符号も源点の配置の細部も使わず、電荷の絶対値の和 $A$ と比 $s$ だけを使った。数値例が示すように、これは最悪の場合の評価で、打ち消し合いのある電荷では実際の誤差はずっと小さい。係数の平行移動（\ref{num:bie-multipole-shift}）は近似を含まない恒等式で、誤差が生じるのは打ち切りの段階だけである。
+
+**変形と一般化.** ヘルムホルツ方程式では、核がハンケル関数になり、展開はベッセル関数とハンケル関数の級数（グラフの加法定理）になる。波数 $k$ が大きく箱の大きさが波長より大きいと、必要な項数が箱の大きさに比例して増えるので、高周波用に展開を「対角化」した版が必要になる。3 次元のラプラス方程式では、球面調和関数による $p^{2}$ 項の展開を使う。核が陽に展開できない場合には、低い階数の近似を数値的に作る「核によらない」高速多重極法や、階層行列の方法が使われる。
+
+**高い視点から.** 高速多重極法の背後にあるのは、「遠く離れた二つの点の集まりの間の相互作用の行列は、低い数値的階数をもつ」という事実である。多重極展開の誤差の評価は、その階数が精度 $\varepsilon$ について $\log(1/\varepsilon)$ 程度で済むことを保証している。これは調和関数の「遠くでは滑らか」という性質の定量的な表現であり、密な行列も、適切な階層に分ければ「ほとんど疎」なデータで表せる。地図で、遠くの町を一つの点として扱い、近くの道だけを詳しく描くのに似ている。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

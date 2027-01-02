@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>チェビシェフ展開とチェビシェフ点での補間 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/09-spectral-methods/04-chebyshev-interpolation.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# チェビシェフ展開とチェビシェフ点での補間 {#num:page-chebyshev-interpolation keywords="Chebyshev series, Chebyshev coefficients a_k = (2/pi) int_0^pi f(cos theta) cos k theta d theta, f(cos theta) as an even periodic function, Joukowsky map, Bernstein ellipse E_rho with foci ±1 and semi-axis sum rho, region of analyticity, |a_k| <= 2M rho^{-k}, converse, truncated Chebyshev series error 2M rho^{-N}/(rho - 1), Chebyshev extreme points (Chebyshev-Lobatto points) cos(j pi/N), aliasing of Chebyshev polynomials T_{2lN ± k} = T_k at the nodes, interpolation error <= 2 sum_{k > N} |a_k| <= 4M rho^{-N}/(rho - 1), Runge function 1/(1+25x^2) with rho = (1+sqrt 26)/5, comparison with equispaced interpolation"}
+
+周期的でない関数、例えば区間 $[-1,1]$ 上の関数を大域的に近似するには、三角多項式の代わりに多項式を使う。等間隔の点での多項式補間は \ref{num:runge-phenomenon} のために使えないが、チェビシェフ点を使えば、$x=\cos\theta$ という置き換えで問題が周期関数の三角補間に帰着し、前のページまでのスペクトル精度がそのまま得られる。このページでは、チェビシェフ展開の係数が、関数が解析的である領域（ベルンシュタインの楕円）の大きさで決まる速さで幾何級数的に減ることを示し、チェビシェフ点での補間の誤差をエイリアシングを通じて評価する。
+
+## 記法と定義の確認 {#num:sec-ci-notation}
+
+::: notation
+- $T_{k}$ は \ref{num:chebyshev-polynomials} のとおりとし、$T_{k}(\cos\theta)=\cos k\theta$（\ref{num:chebyshev-minimax} の 1）を使う。$\abs{T_{k}}\le1$（$[-1,1]$ 上）である。
+- $N\ge1$ について、$x_{j}\defeq\cos\frac{j\pi}{N}$（$0\le j\le N$）を $N+1$ 個の**チェビシェフ極値点**（チェビシェフ–ロバット点）という。$T_{N}$ は $x_{j}$ で値 $(-1)^{j}$ をとる（\ref{num:chebyshev-minimax} の 1）。\ref{num:interpolating-polynomial} の意味で $f$ を $x_{0},\dots,x_{N}$ で補間する多項式を $p_{N}$ と書く。
+- 周期関数のフーリエ係数と、帯状領域 $S_{a}$ での解析性については \ref{num:page-spectral-fourier-decay}（特に \ref{num:fourier-analytic-decay}）の記法を使う。
+- ジューコフスキー変換を $J(w)\defeq\frac12(w+w^{-1})$（$w\in\C\setminus\{0\}$）とする。$J(w)=J(w^{-1})$ である。
+- **選択公理**：このページの議論の中では使わない。
+:::
+
+## チェビシェフ展開 {#num:sec-ci-series}
+
+::: definition チェビシェフ係数 {#num:chebyshev-coefficients keywords="for continuous f on [-1,1], a_0 = (1/pi) int_0^pi f(cos theta) d theta, a_k = (2/pi) int_0^pi f(cos theta) cos(k theta) d theta; with F(theta) = f(cos theta), a_0 = hat F_0 and a_k = 2 hat F_k" index="チェビシェフ係数|ちぇびしぇふけいすう, チェビシェフ展開|ちぇびしぇふてんかい" refname="チェビシェフ係数"}
+$[-1,1]$ 上の連続関数 $f$ について
+$$
+a_{0}\defeq\frac1\pi\int_{0}^{\pi}f(\cos\theta)\,d\theta,\qquad a_{k}\defeq\frac2\pi\int_{0}^{\pi}f(\cos\theta)\cos k\theta\,d\theta\quad(k\ge1)
+$$
+を $f$ の**チェビシェフ係数**、形式的な級数 $\sum_{k\ge0}a_{k}T_{k}$ を $f$ の**チェビシェフ展開**という。
+:::
+
+::: intuition
+$x=\cos\theta$ と置くと、区間上の関数 $f$ は $\theta$ の偶な周期関数 $F(\theta)=f(\cos\theta)$ になり、$T_{k}(x)$ は $\cos k\theta$ になる。チェビシェフ展開は $F$ の余弦級数（フーリエ級数）を $x$ の言葉で書き直したものである。
+:::
+
+::: proposition チェビシェフ展開の収束と係数の減衰 {#num:chebyshev-series-convergence keywords="F(theta) = f(cos theta) is even and 2 pi-periodic with hat F_k = hat F_{-k}, a_0 = hat F_0, a_k = 2 hat F_k; if sum |a_k| < infinity then f = sum a_k T_k uniformly on [-1,1]; if F is C^nu then |a_k| <= 2 ||F^{(nu)}||_infinity k^{-nu}" index="チェビシェフ展開の収束|ちぇびしぇふてんかいのしゅうそく" refname="チェビシェフ展開の収束と係数の減衰"}
+$f$ を $[-1,1]$ 上の連続関数とし、$F(\theta)\defeq f(\cos\theta)$ とする。
+1. $F$ は周期 $2\pi$ の偶な連続関数で、$\hat F_{k}=\hat F_{-k}$、$a_{0}=\hat F_{0}$、$a_{k}=2\hat F_{k}$（$k\ge1$）である。
+2. $\sum_{k}\abs{a_{k}}<\infty$ なら、$f=\sum_{k\ge0}a_{k}T_{k}$（$[-1,1]$ で一様収束）であり、$\norm{f-\sum_{k\le N}a_{k}T_{k}}_{\infty}\le\sum_{k>N}\abs{a_{k}}$ である。
+3. $F$ が $C^{\nu}$ 級なら（例えば $f\in C^{\nu}[-1,1]$ なら）、$k\ge1$ で $\abs{a_{k}}\le2\norm{F^{(\nu)}}_{\infty}k^{-\nu}$ である。
+:::
+
+::: intuition
+チェビシェフ係数の減衰の速さは、$f$ を円周の上に巻きつけた周期関数 $F$ の滑らかさで決まる。$f$ が区間の端で微分可能でも周期化しても継ぎ目は生じない（$F$ は偶関数なので $\theta=0,\pi$ で折り返すだけ）ので、チェビシェフ展開は区間の端で困らない。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：1。】 $\cos$ は偶で周期 $2\pi$ なので $F$ もそうである。$\hat F_{k}=\frac1{2\pi}\int_{-\pi}^{\pi}F(\theta)e^{-ik\theta}d\theta$ で、$F$ が偶なので虚部 $\int F(\theta)\sin k\theta\,d\theta$ は $0$ となり、$\hat F_{k}=\frac1\pi\int_{0}^{\pi}F(\theta)\cos k\theta\,d\theta$ である。これは $k$ について偶で、$a_{k}$ の定義と比べて主張を得る。
+
+**Step 2（2）.** 【主張：2。】 1 から $\sum_{n}\abs{\hat F_{n}}=\sum_{k}\abs{a_{k}}<\infty$ なので、\ref{four:absolutely-convergent} から $F(\theta)=\sum_{n}\hat F_{n}e^{in\theta}=a_{0}+\sum_{k\ge1}a_{k}\cos k\theta$ がすべての $\theta$ で一様に成り立つ。$x=\cos\theta$ とすれば $f(x)=\sum_{k}a_{k}T_{k}(x)$ で、$\abs{T_{k}}\le1$ から誤差の評価を得る。
+
+**Step 3（3）.** 【主張：3。】 $f\in C^{\nu}[-1,1]$ なら、合成関数の微分から $F=f\circ\cos$ は $C^{\nu}$ 級である。\ref{num:fourier-algebraic-decay} の 1 から $\abs{\hat F_{k}}\le\norm{F^{(\nu)}}_{\infty}k^{-\nu}$ で、1 から主張を得る。
+
+::: hypcheck
+- **$f$ の連続性**：Step 2 で \ref{four:absolutely-convergent} からすべての点での収束を得るのに使った。
+:::
+:::
+
+## ベルンシュタインの楕円と幾何級数的な減衰 {#num:sec-ci-bernstein}
+
+::: definition ベルンシュタインの楕円 {#num:bernstein-ellipse keywords="for rho > 1 the Bernstein ellipse E_rho is the image of the circle |w| = rho under the Joukowsky map J(w) = (w + 1/w)/2; an ellipse with foci ±1 and semi-axes (rho ± 1/rho)/2; D_rho = J({1 <= |w| < rho}) is the open region it bounds" index="ベルンシュタインの楕円|べるんしゅたいんのだえん, ジューコフスキー変換|じゅーこふすきーへんかん" refname="ベルンシュタインの楕円"}
+$\rho>1$ とする。円 $\abs w=\rho$ の $J$ による像 $E_{\rho}$ を**ベルンシュタインの楕円**といい、$D_{\rho}\defeq\{J(w):1\le\abs w<\rho\}$ とおく。
+:::
+
+::: intuition
+ジューコフスキー変換は、半径 $r>1$ の円を、焦点 $\pm1$ の楕円に押しつぶし、単位円を区間 $[-1,1]$（を往復する線分）に押しつぶす。$\rho$ が $1$ に近いと楕円は区間にへばりつき、$\rho$ が大きいと円に近い大きな楕円になる。$D_{\rho}$ は区間を囲む楕円の内部である。
+:::
+
+::: lemma ベルンシュタインの楕円の性質 {#num:bernstein-ellipse-properties keywords="E_rho is the ellipse x^2/alpha^2 + y^2/beta^2 = 1 with alpha = (rho + 1/rho)/2, beta = (rho - 1/rho)/2; D_rho is its open interior and contains [-1,1]; cos maps the strip |Im theta| < log rho onto D_rho; T_k(J(w)) = (w^k + w^{-k})/2"}
+$\rho>1$、$\alpha_{r}\defeq\frac12(r+r^{-1})$、$\beta_{r}\defeq\frac12(r-r^{-1})$（$r\ge1$）とする。
+1. $J(re^{is})=\alpha_{r}\cos s+i\beta_{r}\sin s$ である。特に $E_{\rho}$ は半軸 $\alpha_{\rho}$、$\beta_{\rho}$ の楕円で、焦点は $\pm1$ である。
+2. $D_{\rho}=\{x+iy:\frac{x^{2}}{\alpha_{\rho}^{2}}+\frac{y^{2}}{\beta_{\rho}^{2}}<1\}$ で、$D_{\rho}$ は $[-1,1]$ を含む開集合である。
+3. $\cos$ は帯 $S_{\log\rho}=\{\abs{\operatorname{Im}\theta}<\log\rho\}$ を $D_{\rho}$ の上へ写す。
+4. すべての $w\neq0$ と $k\ge0$ について $T_{k}(J(w))=\frac12(w^{k}+w^{-k})$ で、$\abs w\ge1$ なら $\abs{T_{k}(J(w))}\le\abs w^{k}$ である。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：1。】 $w=re^{is}$ なら $w^{-1}=r^{-1}e^{-is}$ で、実部と虚部を計算すればよい。$\alpha_{r}^{2}-\beta_{r}^{2}=1$ なので焦点は $\pm1$ である。
+
+**Step 2（2 の $\subseteq$）.** 【主張：$D_{\rho}$ は楕円の内部に含まれる。】 $\alpha_{r}$、$\beta_{r}$ は $r\ge1$ で狭義増加である。$1\le r<\rho$、$z=J(re^{is})=x+iy$ なら $\frac{x^{2}}{\alpha_{\rho}^{2}}+\frac{y^{2}}{\beta_{\rho}^{2}}=\frac{\alpha_{r}^{2}}{\alpha_{\rho}^{2}}\cos^{2}s+\frac{\beta_{r}^{2}}{\beta_{\rho}^{2}}\sin^{2}s<\cos^{2}s+\sin^{2}s=1$ である。
+
+**Step 3（2 の $\supseteq$）.** 【主張：楕円の内部の点は $D_{\rho}$ に属する。】 $z=x+iy$ を楕円の内部の点とする。$y=0$ かつ $\abs x\le1$ なら、$x=\cos s$ となる $s$ をとれば $z=J(e^{is})$ である。そうでないとき、$\varphi(r)\defeq\frac{x^{2}}{\alpha_{r}^{2}}+\frac{y^{2}}{\beta_{r}^{2}}$（$1<r\le\rho$）は連続で、$\varphi(\rho)<1$ である。$r\downarrow1$ のとき、$y\neq0$ なら $\varphi(r)\to\infty$、$y=0$（$\abs x>1$）なら $\varphi(r)\to x^{2}>1$ なので、$\varphi(r_{0})>1$ となる $r_{0}\in(1,\rho)$ がある。\ref{top:intermediate-value} から $\varphi(r)=1$ となる $r\in(r_{0},\rho)$ があり、$(\frac x{\alpha_{r}},\frac y{\beta_{r}})$ は単位円上の点なので $(\cos s,\sin s)$ と書ける。1 から $z=J(re^{is})\in D_{\rho}$ である。楕円の内部は開集合で、$[-1,1]$ を含む（$\alpha_{\rho}>1$）。
+
+**Step 4（3）.** 【主張：3。】 $\theta=s+it$ とすると $\cos\theta=\frac12(e^{i\theta}+e^{-i\theta})=J(e^{i\theta})$ で、$\abs{e^{i\theta}}=e^{-t}$ である。$J(w)=J(w^{-1})$ なので $\cos\theta=J(w')$、$\abs{w'}=e^{\abs t}$ と書け、$\abs t<\log\rho$ なら $1\le\abs{w'}<\rho$ である。逆に $w=re^{is}$（$1\le r<\rho$）には $\theta\defeq s-i\log r$ が $e^{i\theta}=w$ を満たし、$\abs{\operatorname{Im}\theta}<\log\rho$ である。
+
+**Step 5（4）.** 【主張：4。】 $T_{k}(\cos\theta)=\cos k\theta$ は実数 $\theta$ で成り立ち、両辺は $\theta$ の整関数なので、\ref{cx:identity-theorem} からすべての複素数 $\theta$ で成り立つ。任意の $w\neq0$ に $e^{i\theta}=w$ となる $\theta$ をとれば、$J(w)=\cos\theta$、$\cos k\theta=\frac12(w^{k}+w^{-k})$ である。$\abs w\ge1$ なら $\abs{w^{-k}}\le1\le\abs w^{k}$ から不等式が従う。
+:::
+
+::: theorem ベルンシュタインの楕円での解析性とチェビシェフ係数 {#num:chebyshev-analytic-decay keywords="if f is analytic in D_rho with |f| <= M there, then |a_0| <= M, |a_k| <= 2 M rho^{-k} (k >= 1), and ||f - sum_{k <= N} a_k T_k||_infinity <= 2 M rho^{-N}/(rho - 1); conversely if |a_k| <= C rho^{-k} then f extends analytically to D_rho" index="ベルンシュタインの定理（チェビシェフ係数）|べるんしゅたいんのていりちぇびしぇふけいすう" refname="ベルンシュタインの楕円での解析性とチェビシェフ係数"}
+$\rho>1$ とし、$f$ を $[-1,1]$ 上の連続関数とする。
+1. $f$ が $D_{\rho}$ 上の正則関数の制限で、$D_{\rho}$ で $\abs f\le M$ なら、$\abs{a_{0}}\le M$、$\abs{a_{k}}\le2M\rho^{-k}$（$k\ge1$）であり、
+$$
+\Bigl\lVert f-\sum_{k=0}^{N}a_{k}T_{k}\Bigr\rVert_{\infty}\le\frac{2M\rho^{-N}}{\rho-1}
+$$
+である。
+2. 逆に、ある $C$ についてすべての $k$ で $\abs{a_{k}}\le C\rho^{-k}$ なら、$f$ は $D_{\rho}$ 上の正則関数に延びる。
+:::
+
+::: intuition
+$[-1,1]$ 上の関数が、区間を囲むベルンシュタインの楕円の内部まで複素関数として延びるなら、チェビシェフ係数は比 $\frac1\rho$ で等比数列的に小さくなり、その逆も成り立つ。楕円の大きさ $\rho$ は、区間に最も近い特異点によって決まる。
+:::
+
+::: proof
+**Step 1（帯への延長）.** 【主張：$F(\theta)=f(\cos\theta)$ は $S_{\log\rho}$ で正則な関数に延び、そこで $\abs F\le M$。】 $f$ を延ばした正則関数も $f$ と書くと、\ref{num:bernstein-ellipse-properties} の 3 から $\theta\mapsto f(\cos\theta)$ は $S_{\log\rho}$ で定義され、正則関数の合成として正則で、値は $D_{\rho}$ での $f$ の値なので $\abs{\cdot}\le M$ である。
+
+**Step 2（1 の係数）.** 【主張：$\abs{a_{k}}\le2M\rho^{-k}$。】 \ref{num:fourier-analytic-decay} の 1（$a=\log\rho$、有界な場合）から $\abs{\hat F_{k}}\le Me^{-k\log\rho}=M\rho^{-k}$ で、\ref{num:chebyshev-series-convergence} の 1 から主張を得る。
+
+**Step 3（1 の切断誤差）.** 【主張：1 の評価。】 Step 2 から $\sum\abs{a_{k}}<\infty$ で、\ref{num:chebyshev-series-convergence} の 2 から誤差は $\sum_{k>N}2M\rho^{-k}=\frac{2M\rho^{-N}}{\rho-1}$ 以下である。
+
+**Step 4（2）.** 【主張：$g(z)\defeq\sum_{k}a_{k}T_{k}(z)$ は $D_{\rho}$ で正則で、$[-1,1]$ で $f$ に等しい。】 $1<r<\rho$ とする。$z\in D_{r}$ なら $z=J(w)$、$1\le\abs w<r$ で、\ref{num:bernstein-ellipse-properties} の 4 から $\abs{a_{k}T_{k}(z)}\le C(r/\rho)^{k}$ なので、M 判定法から級数は $D_{r}$ で一様収束する。$D_{\rho}$ の任意のコンパクト部分集合は、開集合の増大列 $D_{r}$（$r\uparrow\rho$、\ref{num:bernstein-ellipse-properties} の 2 から開集合）のどれか一つに含まれるので、級数は $D_{\rho}$ で広義一様収束し、\ref{cx:weierstrass-convergence} から $g$ は正則である。$\sum\abs{a_{k}}<\infty$ なので \ref{num:chebyshev-series-convergence} の 2 から $[-1,1]$ で $g=f$ である。
+
+::: hypcheck
+- **$D_{\rho}$ での有界性**：Step 2 で有界な場合の評価を使うのに使った。有界でなくても、$1<\rho'<\rho$ をとれば $f$ は $\overline{D_{\rho'}}$（コンパクト）で有界なので、$\rho'$ について同じ結論が成り立つ。
+- **楕円という形**：Step 1 で、帯 $S_{\log\rho}$ の $\cos$ による像がちょうど $D_{\rho}$ であることに使った。区間を囲む円板で解析的であっても、その円板に含まれる最大のベルンシュタインの楕円が速さを決める。
+:::
+:::
+
+## チェビシェフ点での補間 {#num:sec-ci-interpolation}
+
+::: lemma チェビシェフ多項式のエイリアシング {#num:chebyshev-aliasing keywords="at the Chebyshev extreme points x_j = cos(j pi/N), T_k(x_j) = T_{k'}(x_j) where k' in {0, ..., N} satisfies k ≡ ±k' (mod 2N); in particular T_{2lN ± k} and T_k agree at the nodes"}
+$k\ge0$ について、$k\equiv k'$ または $k\equiv-k'\pmod{2N}$ を満たす $k'\in\{0,1,\dots,N\}$ がただ一つある。すべての $j$ で $T_{k}(x_{j})=T_{k'}(x_{j})$ である。
+:::
+
+::: proof
+$k$ を $2N$ で割った余りを $\kappa\in\{0,\dots,2N-1\}$ とし、$\kappa\le N$ なら $k'\defeq\kappa$、$\kappa>N$ なら $k'\defeq2N-\kappa$ とおけば条件を満たす。$\{0,\dots,N\}$ の相異なる二つの数は $2N$ を法として一致せず、和も $2N$ の倍数にならない（和は $0$ または $2N$ のときに限り、それは $0=0$ または $N=N$ の場合）ので、$k'$ は一つである。$T_{k}(x_{j})=\cos\frac{kj\pi}{N}$ は $k$ を $2N$ で割った余りだけで決まり、$k$ を $-k$ に替えても変わらないので、$T_{k}(x_{j})=T_{k'}(x_{j})$ である。
+:::
+
+::: theorem チェビシェフ点での補間の誤差 {#num:chebyshev-interpolation-error keywords="for continuous f with sum |a_k| < infinity the interpolant at the N+1 Chebyshev extreme points is p_N = sum_k a_k T_{k'}, with coefficients c_k = a_k + sum_{l >= 1}(a_{2lN-k} + a_{2lN+k}) for 0 < k < N; ||f - p_N||_infinity <= 2 sum_{k > N} |a_k|; if f is analytic in D_rho with |f| <= M then ||f - p_N||_infinity <= 4 M rho^{-N}/(rho - 1); if F = f o cos is C^nu with nu >= 2 then ||f - p_N|| <= 4 ||F^{(nu)}||/((nu - 1) N^{nu - 1})" index="チェビシェフ補間|ちぇびしぇふほかん, チェビシェフ点での補間|ちぇびしぇふてんでのほかん" refname="チェビシェフ点での補間の誤差"}
+$f$ を $[-1,1]$ 上の連続関数で $\sum_{k}\abs{a_{k}}<\infty$ とし、$k'$ を \ref{num:chebyshev-aliasing} のとおりとする。
+1. $p_{N}=\sum_{k\ge0}a_{k}T_{k'}$（絶対収束）である。すなわち $p_{N}=\sum_{k=0}^{N}c_{k}T_{k}$ で、$0<k<N$ では $c_{k}=a_{k}+\sum_{l\ge1}(a_{2lN-k}+a_{2lN+k})$、$c_{0}=a_{0}+\sum_{l\ge1}a_{2lN}$、$c_{N}=a_{N}+\sum_{l\ge1}a_{(2l+1)N}$ である。
+2. $\norm{f-p_{N}}_{\infty}\le2\sum_{k>N}\abs{a_{k}}$ である。
+3. $f$ が $D_{\rho}$ 上の正則関数の制限で $\abs f\le M$ なら、$\norm{f-p_{N}}_{\infty}\le\frac{4M\rho^{-N}}{\rho-1}$ である。
+4. $F=f\circ\cos$ が $C^{\nu}$ 級（$\nu\ge2$）なら、$\norm{f-p_{N}}_{\infty}\le\frac{4\norm{F^{(\nu)}}_{\infty}}{(\nu-1)N^{\nu-1}}$ である。
+:::
+
+::: intuition
+チェビシェフ点だけを見ると、次数 $2N\pm k$ のチェビシェフ多項式は次数 $k$ のものと区別できない。補間多項式は、高い次数の成分を低い次数の成分に折り重ねたものになり、その誤差は切り捨てた係数の和の 2 倍を超えない。解析的な関数では、補間誤差は最良の切断展開と同じ速さ $\rho^{-N}$ で減る。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：$q\defeq\sum_{k}a_{k}T_{k'}$ は次数 $N$ 以下の多項式で $q=p_{N}$。】 $\sum\abs{a_{k}}<\infty$ なので、$k'$ の値ごとに項をまとめ直してよく（絶対収束級数の並べ替え）、$q=\sum_{j=0}^{N}c_{j}T_{j}$、$c_{j}\defeq\sum_{k:k'=j}a_{k}$ は次数 $N$ 以下の多項式である。$k'=j$ となる $k$ は、$0<j<N$ なら $j$ と $2lN\pm j$（$l\ge1$）、$j=0$ なら $2lN$（$l\ge0$）、$j=N$ なら $(2l+1)N$（$l\ge0$）なので、$c_{j}$ は主張の式である。\ref{num:chebyshev-aliasing} と \ref{num:chebyshev-series-convergence} の 2 から $q(x_{j})=\sum_{k}a_{k}T_{k}(x_{j})=f(x_{j})$ で、\ref{num:interpolating-polynomial} の一意性から $q=p_{N}$ である。
+
+**Step 2（2）.** 【主張：2。】 $k\le N$ なら $k'=k$ なので、\ref{num:chebyshev-series-convergence} の 2 と 1 から $f-p_{N}=\sum_{k>N}a_{k}(T_{k}-T_{k'})$ で、$\abs{T_{k}-T_{k'}}\le2$ から主張を得る。
+
+**Step 3（3）.** 【主張：3。】 \ref{num:chebyshev-analytic-decay} の 1 から $2\sum_{k>N}\abs{a_{k}}\le4M\sum_{k>N}\rho^{-k}=\frac{4M\rho^{-N}}{\rho-1}$ である。
+
+**Step 4（4）.** 【主張：4。】 \ref{num:chebyshev-series-convergence} の 3 から $\abs{a_{k}}\le2\norm{F^{(\nu)}}_{\infty}k^{-\nu}$ で、$\sum_{k>N}k^{-\nu}\le\int_{N}^{\infty}x^{-\nu}dx=\frac{N^{1-\nu}}{\nu-1}$ である。
+
+::: hypcheck
+- **節点がチェビシェフ極値点であること**：Step 1 で、節点での $T_{k}$ の値が $k$ を $2N$ で割った余りだけで決まることに使った。等間隔の節点ではこのような折り重ねは起こらず、補間は発散しうる（\ref{num:runge-phenomenon}）。
+- **$\sum\abs{a_{k}}<\infty$**：Step 1 の並べ替えと Step 2 の級数表示に使った。
+:::
+:::
+
+::: example ルンゲの関数のチェビシェフ補間 {#num:chebyshev-runge-example keywords="f(x) = 1/(1 + 25 x^2) has poles at ±i/5, rho = (1 + sqrt 26)/5 ≈ 1.2198, the Chebyshev coefficients satisfy |a_64/a_66| = rho^2 to ten digits; interpolation errors at Chebyshev points decrease geometrically while equispaced interpolation diverges; e^x, |x|^3, tanh(20x)"}
+$f(x)=\frac1{1+25x^{2}}$ の特異点は $\pm\frac i5$ である。点 $\frac i5$ を通るベルンシュタインの楕円は $\beta_{\rho}=\frac15$、すなわち $\rho-\rho^{-1}=\frac25$ で定まり、$\rho=\frac{1+\sqrt{26}}5\approx1.2198$ である。$1<\rho'<\rho$ なら $f$ は $\overline{D_{\rho'}}$ で正則かつ有界なので、\ref{num:chebyshev-analytic-decay} と \ref{num:chebyshev-interpolation-error} の 3 から係数と補間誤差は $\rho'^{-N}$ の速さで減る。実際、FFT で計算したチェビシェフ係数（$f$ は偶関数なので奇数番目は $0$）は $\abs{a_{64}/a_{66}}\approx1.48792156$ で、$\rho^{2}\approx1.48792156$ と 9 桁以上一致した。次の表は、チェビシェフ極値点での補間（重心公式で評価）と等間隔の節点での補間の最大誤差を、$[-1,1]$ の 20001 点で測ったものである（2027-01-01 に NumPy で計算。等間隔の補間は、丸め誤差の影響を避けるため、重心公式を mpmath の 60 桁の計算で評価した）。
+:::
+
+::: table チェビシェフ極値点での補間の誤差 {#num:table-chebyshev-interpolation-errors}
+| $N$ | $\frac1{1+25x^{2}}$（チェビシェフ） | $\frac1{1+25x^{2}}$（等間隔） | $e^{x}$ | $\abs x^{3}$ | $\tanh(20x)$ |
+|---|---|---|---|---|---|
+| 8 | $2.0\times10^{-1}$ | $1.0$ | $2.2\times10^{-8}$ | $2.1\times10^{-3}$ | $6.4\times10^{-1}$ |
+| 16 | $3.7\times10^{-2}$ | $1.4\times10^{1}$ | $1.3\times10^{-15}$ | $2.6\times10^{-4}$ | $4.2\times10^{-1}$ |
+| 32 | $1.6\times10^{-3}$ | $5.1\times10^{3}$ | $1.8\times10^{-15}$ | $3.3\times10^{-5}$ | $1.6\times10^{-1}$ |
+| 64 | $2.9\times10^{-6}$ | — | $2.2\times10^{-15}$ | $4.1\times10^{-6}$ | $1.5\times10^{-2}$ |
+| 128 | $8.7\times10^{-12}$ | — | $2.2\times10^{-15}$ | $5.1\times10^{-7}$ | $1.1\times10^{-4}$ |
+:::
+
+ルンゲの関数では、$N$ を $32$ 増やすごとに誤差がほぼ $\rho^{-32}\approx1.7\times10^{-3}$ 倍になる（$N=64$ から $128$ で約 $3\times10^{-6}$ 倍で、$\rho^{-64}\approx3\times10^{-6}$ と合う）。$e^{x}$ は整関数で、どの $\rho$ でも 3 が使えるので、$N=16$ で丸め誤差の水準に達する。$\abs x^{3}$ では $F(\theta)=\abs{\cos\theta}^{3}$ が区分的に滑らかで、3 階導関数が $\theta=\frac\pi2$ で跳ぶので（\ref{num:fourier-algebraic-decay} の 2）、係数は $k^{-4}$、補間誤差は $N^{-3}$ 程度で減る（表の比は約 $8$）。$\tanh(20x)$ は $\pm\frac{\pi i}{40}$ に極をもち、$\rho\approx1+\frac{\pi}{40}$ と $1$ に近いので、誤差が減り始めるのに大きな $N$ が要る。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{num:chebyshev-interpolation-error} の 1 と 2 で使ったのはチェビシェフ係数の絶対総和可能性だけで、解析性は 3 で係数の減衰を通じてのみ効く。補間の実際の計算には、重心公式（\ref{num:page-interpolation} の補足）を使えば $O(N)$ 回の演算で 1 点の値が求まり、チェビシェフ極値点では重みが $(-1)^{j}$（両端は半分）という簡単な形になる（\ref{num:page-chebyshev-differentiation} で示す）。係数 $c_{k}$ は、$(f(x_{j}))_{j}$ を偶に延ばした長さ $2N$ の列の DFT（離散余弦変換）で $O(N\log N)$ 回の演算で求まる。
+
+**変形と一般化.** チェビシェフ点の補間のルベーグ定数は $\log N$ 程度でしか増えないので（\ref{num:page-interpolation} の注意。ここでは証明しない）、\ref{num:lebesgue-constant} から補間誤差は最良一様近似の誤差の $O(\log N)$ 倍以内に収まる。これらの事実の標準的な解説は L. N. Trefethen, *Approximation Theory and Approximation Practice*（SIAM, 2013。拡張版 2019。書誌は 2027-01-01 に著者のページと書評の検索結果で確認。章の番号は確かめていない）にある。
+
+**高い視点から.** $x=\cos\theta$ という置き換えは、区間 $[-1,1]$ を円周の「折りたたみ」とみなすことで、区間上の多項式近似を円周上のフーリエ解析に帰着させる。ジューコフスキー変換は単位円の外側を区間の外側へ等角に写すので、円周上の帯状領域はベルンシュタインの楕円に、幾何級数的なフーリエ係数の減衰はチェビシェフ係数の減衰に移る。比喩で言えば、区間の端に点を密に置くチェビシェフ点は、円周上に等間隔に並べた点を真横から見た影で、円の上では何の偏りもない配置なのである。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

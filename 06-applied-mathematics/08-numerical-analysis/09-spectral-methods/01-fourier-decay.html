@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>フーリエ係数の減衰と切断フーリエ級数 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/09-spectral-methods/01-fourier-decay.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# フーリエ係数の減衰と切断フーリエ級数 {#num:page-spectral-fourier-decay keywords="spectral methods, decay of Fourier coefficients, C^k functions have coefficients O(|n|^{-k}), piecewise smooth functions and jumps O(|n|^{-k-1}), converse: summable |n|^k |hat f(n)| implies C^k, periodic analytic functions in a strip |Im z| < a, geometric decay |hat f(n)| <= M e^{-b|n|}, Poisson kernel 1/(2 - cos x), periodic Sobolev space H^s, truncated Fourier series, L^2 error, uniform error, spectral accuracy, Gibbs phenomenon"}
+
+スペクトル法は、未知関数を三角多項式や多項式のような「大域的で滑らかな」基底関数で展開して近似する数値解法である。差分法（\ref{num:page-fd-poisson}）や有限要素法（\ref{num:page-galerkin-fem}）の誤差が格子幅の決まった冪 $h^{p}$ で減るのに対し、スペクトル法の誤差は、解が滑らかであるほど速く減り、解析的なら基底の数 $N$ について指数関数的に減る。その根拠は、関数の滑らかさとフーリエ係数の減衰の速さの対応にある。このページでは、周期関数について、$C^{k}$ 級なら係数が $\abs n^{-k}$ の速さで減ること、実軸を含む帯状領域で解析的なら係数が幾何級数的に減ること（およびその逆）を示し、切断フーリエ級数の $L^{2}$ 誤差と一様誤差を評価する。
+
+## 記法と定義の確認 {#num:sec-fc-notation}
+
+::: notation
+- スペクトル法の慣習に合わせ、この系列では周期 $2\pi$ の関数を扱う。周期 $2\pi$ の関数 $f$（$[0,2\pi]$ で積分可能）について、フーリエ係数を
+$$
+\hat f_{n}\defeq\frac{1}{2\pi}\int_{0}^{2\pi}f(x)e^{-inx}\,dx\qquad(n\in\Z)
+$$
+と書き、部分和を $S_{N}f\defeq\sum_{\abs n\le N}\hat f_{n}e^{inx}$ とする。$g(t)\defeq f(2\pi t)$ は周期 $1$ の関数で、変数変換から $\hat g(n)=\hat f_{n}$（\ref{four:fourier-coefficients} の係数）である。したがって周期 $1$ の関数について証明された結果は、この置き換えでそのまま周期 $2\pi$ の関数に移る。特に次を使う：\ref{four:l2-theory}（$\frac1{2\pi}\int_{0}^{2\pi}\abs f^{2}=\sum_{n}\abs{\hat f_{n}}^{2}$、$S_{N}f\to f$ in $L^{2}$）、\ref{four:absolutely-convergent}、\ref{four:uniqueness}、\ref{four:coefficients-basic}。
+- $\norm f_{\infty}\defeq\sup_{x}\abs{f(x)}$、$\norm f_{2}\defeq\bigl(\frac1{2\pi}\int_{0}^{2\pi}\abs f^{2}dx\bigr)^{1/2}$（正規化した $L^{2}$ ノルム）とする。
+- \ref{calc:substitution-parts}、\ref{calc:uniform-limit-theorems}、\ref{calc:uniform-derivative}、\ref{cx:cauchy-star}、\ref{cx:identity-theorem}、\ref{cx:weierstrass-convergence} を使う。
+- **選択公理**：このページの議論の中では使わない。引用する $L^{2}$ の結果（\ref{four:l2-theory}）は $L^{2}(\mathbb T)$ の一般論としては可算選択公理に依存しうるが、このページで使うのは連続関数または区分的に連続な関数の場合で、その場合は選択なしで示せる（\ref{num:page-fft} の注意と同じ）。
+:::
+
+## 滑らかさと代数的な減衰 {#num:sec-fc-algebraic}
+
+::: theorem フーリエ係数の代数的な減衰 {#num:fourier-algebraic-decay keywords="if f is 2 pi-periodic and C^k then |hat f_n| <= ||f^{(k)}||_infinity |n|^{-k} and |n|^k hat f_n -> 0; if f is C^{k-1} and piecewise C^{k+1} then |hat f_n| <= (J + ||f^{(k+1)}||_1) |n|^{-k-1} where J is the sum of the jumps of f^{(k)}; conversely if sum |n|^k |hat f_n| < infinity for continuous f then f is C^k with termwise derivatives" index="フーリエ係数の減衰|ふーりえけいすうのげんすい" refname="フーリエ係数の代数的な減衰"}
+$f$ を周期 $2\pi$ の関数とし、$k\ge0$ を整数とする。
+1. $f$ が $C^{k}$ 級なら、$n\neq0$ で $\hat f_{n}=(in)^{-k}\widehat{(f^{(k)})}_{n}$、したがって $\abs{\hat f_{n}}\le\norm{f^{(k)}}_{\infty}\abs n^{-k}$ であり、さらに $\abs n^{k}\hat f_{n}\to0$（$\abs n\to\infty$）である。
+2. $0=\xi_{0}<\xi_{1}<\dots<\xi_{r}=2\pi$ があって、各 $[\xi_{i-1},\xi_{i}]$ で $f$ がある $C^{k+1}$ 級関数と（端点を除いて）一致し、$k\ge1$ なら $f$ は $C^{k-1}$ 級であるとする（**区分的に $C^{k+1}$ 級**）。$f^{(k)}$ の $\xi_{i}$ での跳び（右極限と左極限の差。$\xi_{0}$ と $\xi_{r}$ は周期性で同じ点とみなす）の絶対値の和を $J$ とすると、$n\neq0$ で
+$$
+\abs{\hat f_{n}}\le\frac{1}{2\pi}\Bigl(J+\int_{0}^{2\pi}\abs{f^{(k+1)}(x)}\,dx\Bigr)\abs n^{-k-1}
+$$
+である（$f^{(k+1)}$ は各区間の内部で定まる）。
+3. 逆に、$f$ が連続で $\sum_{n}\abs n^{k}\abs{\hat f_{n}}<\infty$ なら、$f$ は $C^{k}$ 級で、$0\le j\le k$ について $f^{(j)}(x)=\sum_{n}(in)^{j}\hat f_{n}e^{inx}$（一様収束）である。
+:::
+
+::: intuition
+関数が $k$ 回なめらかに微分できれば、フーリエ係数は番号の $k$ 乗に反比例するより速く小さくなる。$k$ 階導関数に跳びがあるだけなら、係数はちょうど番号の $k+1$ 乗に反比例する程度に減る。逆に係数が十分速く減れば関数はなめらかである。滑らかさと係数の減衰は、ほぼ同じことの二つの言い方である。
+:::
+
+::: proof
+**Step 1（1 の等式）.** 【主張：$C^{1}$ 級なら $\hat f_{n}=(in)^{-1}\widehat{(f')}_{n}$。】 $n\neq0$ とする。$e^{-inx}$ の実部と虚部に部分積分（\ref{calc:substitution-parts}）を使うと
+$$
+\int_{0}^{2\pi}f'(x)e^{-inx}dx=\bigl[f(x)e^{-inx}\bigr]_{0}^{2\pi}+in\int_{0}^{2\pi}f(x)e^{-inx}dx
+$$
+で、周期性から境界の項は $f(2\pi)-f(0)=0$ である。よって $\widehat{(f')}_{n}=in\hat f_{n}$ である。これを $f,f',\dots,f^{(k-1)}$ に順に使えば $\hat f_{n}=(in)^{-k}\widehat{(f^{(k)})}_{n}$ を得る。
+
+**Step 2（1 の評価）.** 【主張：$\abs{\hat f_{n}}\le\norm{f^{(k)}}_{\infty}\abs n^{-k}$、$\abs n^{k}\hat f_{n}\to0$。】 $\abs{\widehat{(f^{(k)})}_{n}}\le\frac1{2\pi}\int_{0}^{2\pi}\abs{f^{(k)}}\le\norm{f^{(k)}}_{\infty}$ から不等式が従う。また $\abs n^{k}\abs{\hat f_{n}}=\abs{\widehat{(f^{(k)})}_{n}}$ で、連続関数 $f^{(k)}$ のフーリエ係数は $0$ に収束する（\ref{four:riemann-lebesgue}）。
+
+**Step 3（2：なめらかな部分の積分）.** 【主張：$\hat f_{n}=(in)^{-k}c_{n}$、ただし $c_{n}\defeq\frac1{2\pi}\sum_{i}\int_{\xi_{i-1}}^{\xi_{i}}f^{(k)}e^{-inx}dx$。】 $0\le j\le k-1$ について、各区間で部分積分すると
+$$
+\sum_{i=1}^{r}\int_{\xi_{i-1}}^{\xi_{i}}f^{(j)}e^{-inx}dx=\frac{1}{in}\sum_{i=1}^{r}\Bigl(\int_{\xi_{i-1}}^{\xi_{i}}f^{(j+1)}e^{-inx}dx-\bigl[f^{(j)}e^{-inx}\bigr]_{\xi_{i-1}}^{\xi_{i}}\Bigr)
+$$
+となる。$j\le k-1$ では $f^{(j)}$ は連続（$f\in C^{k-1}$）なので、境界の項は隣り合う区間で打ち消し合い、残る $f^{(j)}(2\pi)-f^{(j)}(0)$ も周期性から $0$ である。これを $j=0,\dots,k-1$ で繰り返せばよい（$k=0$ なら主張は定義そのものである）。
+
+**Step 4（2：跳びの寄与）.** 【主張：2 の評価。】 $c_{n}$ の各区間でもう一度部分積分すると、$f^{(k)}(\xi_{i}^{\pm})$ を右極限・左極限として
+$$
+2\pi c_{n}=\frac{1}{in}\Bigl(\sum_{i=1}^{r}\int_{\xi_{i-1}}^{\xi_{i}}f^{(k+1)}e^{-inx}dx-\sum_{i=1}^{r}\bigl(f^{(k)}(\xi_{i}^{-})e^{-in\xi_{i}}-f^{(k)}(\xi_{i-1}^{+})e^{-in\xi_{i-1}}\bigr)\Bigr)
+$$
+である。$e^{-in\xi_{r}}=e^{-in\xi_{0}}$ に注意して第 2 の和を点ごとにまとめると、各 $\xi_{i}$ での跳び $f^{(k)}(\xi_{i}^{+})-f^{(k)}(\xi_{i}^{-})$ に $e^{-in\xi_{i}}$ を掛けたものの和になるので、その絶対値は $J$ 以下である。よって $\abs{c_{n}}\le\frac{1}{2\pi\abs n}\bigl(J+\int\abs{f^{(k+1)}}\bigr)$ で、Step 3 と合わせて 2 を得る。
+
+**Step 5（3）.** 【主張：$f\in C^{k}$。】 $0\le j\le k$ について $u_{N}^{(j)}\defeq\sum_{\abs n\le N}(in)^{j}\hat f_{n}e^{inx}$ とおくと、$u_{N}^{(j)}$ は $u_{N}^{(0)}=S_{N}f$ の $j$ 階導関数であり、$\abs{(in)^{j}\hat f_{n}e^{inx}}\le\abs n^{k}\abs{\hat f_{n}}$（$n\neq0$）なので、M 判定法（\ref{calc:uniform-limit-theorems} の 3）から $u_{N}^{(j)}$ はある連続関数 $g_{j}$ に一様収束する。項別微分（\ref{calc:uniform-derivative}）を $j=0,\dots,k-1$ に順に使うと、$g_{0}$ は $C^{k}$ 級で $g_{0}^{(j)}=g_{j}$ である。一様収束なので積分と極限を交換でき（\ref{calc:uniform-limit-theorems} の 4）、$g_{0}$ のフーリエ係数は $\hat f_{n}$ に等しい。$f$ と $g_{0}$ はともに連続なので、\ref{four:uniqueness} から $f=g_{0}$ である。
+
+::: hypcheck
+- **周期性**：Step 1 と Step 3 で境界の項が消えることに使った。周期的でない滑らかな関数を周期的に延ばすと継ぎ目で跳びが生じ、2 の $k=0$ の場合として係数は $\abs n^{-1}$ 程度でしか減らない。
+- **2 の $f\in C^{k-1}$**：Step 3 で内部の境界の項が打ち消し合うことに使った。$f^{(j)}$（$j<k$）に跳びがあれば、その最小の $j$ について係数は $\abs n^{-j-1}$ 程度になる。
+- **3 の $f$ の連続性**：Step 5 の最後に \ref{four:uniqueness} で「すべての点で等しい」を得るのに使った。可積分なだけなら、$f$ はほとんど至る所で $C^{k}$ 級関数と等しいという結論になる。
+:::
+:::
+
+::: example 代数的な減衰の例 {#num:fourier-algebraic-example keywords="f(x) = |sin x|^3 is C^2 and piecewise smooth with jumps of f''' at 0 and pi, so hat f_n = O(n^{-4}); square wave sign(sin x) has hat f_n = 2/(pi i n) for odd n"}
+$f(x)=\abs{\sin x}^{3}$ は $C^{2}$ 級で、$[0,\pi]$ と $[\pi,2\pi]$ ではそれぞれ $\pm\sin^{3}x$ と一致する（区分的に $C^{4}$ 級）。$f'''$ は $0$ と $\pi$ で跳びをもつ（$x\to0^{\pm}$ で $f'''\to\pm6$）ので、\ref{num:fourier-algebraic-decay} の 2（$k=3$）から $\hat f_{n}=O(n^{-4})$ である。$2^{16}$ 点の FFT で係数を計算すると（2027-01-01 に NumPy で計算）、$\abs{\hat f_{16}}\approx6.06\times10^{-5}$、$\abs{\hat f_{32}}\approx3.68\times10^{-6}$ で、比はほぼ $2^{4}=16$ である。一方、矩形波 $\operatorname{sign}(\sin x)$（$k=0$）では $n$ が奇数のとき $\hat f_{n}=\frac{2}{\pi in}$ で、係数は $\abs n^{-1}$ でしか減らない。
+:::
+
+## 解析性と幾何級数的な減衰 {#num:sec-fc-analytic}
+
+::: theorem 帯状領域での解析性と係数の幾何級数的な減衰 {#num:fourier-analytic-decay keywords="if a 2 pi-periodic f extends holomorphically to the strip S_a = {|Im z| < a} then |hat f_n| <= M(b) e^{-b|n|} for 0 < b < a, where M(b) = sup over |Im z| <= b; if bounded by M on S_a then |hat f_n| <= M e^{-a|n|}; conversely |hat f_n| <= C e^{-a|n|} implies a holomorphic extension to S_a with sup_{S_b} |F| <= C (1 + q)/(1 - q), q = e^{-(a-b)}" index="帯状領域|おびじょうりょういき, 幾何級数的な減衰|きかきゅうすうてきなげんすい" refname="帯状領域での解析性と係数の幾何級数的な減衰"}
+$a>0$ とし、$S_{a}\defeq\{z\in\C:\abs{\operatorname{Im}z}<a\}$ とする。$f$ を周期 $2\pi$ の連続関数とする。
+1. $f$ が $S_{a}$ 上の正則関数 $F$ の実軸への制限であるとする。このとき $F(z+2\pi)=F(z)$（$z\in S_{a}$）で、$0<b<a$ について $M(b)\defeq\sup_{\abs{\operatorname{Im}z}\le b}\abs{F(z)}$ は有限であり、すべての $n$ で
+$$
+\abs{\hat f_{n}}\le M(b)\,e^{-b\abs n}
+$$
+である。$F$ が $S_{a}$ で $\abs F\le M$ を満たすなら $\abs{\hat f_{n}}\le Me^{-a\abs n}$ である。
+2. 逆に、ある $C$ について $\abs{\hat f_{n}}\le Ce^{-a\abs n}$（すべての $n$）なら、$f$ は $S_{a}$ 上の正則関数 $F$ に延び、$0<b<a$、$q\defeq e^{-(a-b)}$ について $\sup_{\abs{\operatorname{Im}z}\le b}\abs{F(z)}\le C\frac{1+q}{1-q}$ である。
+:::
+
+::: intuition
+周期関数が、実軸のまわりの幅 $a$ の帯の中まで複素関数として滑らかに延びることと、フーリエ係数が一定の比 $e^{-a}$ で等比数列的に小さくなることは同じである。帯の幅（最も近い特異点までの距離）が、係数の減る速さを決める。
+:::
+
+::: proof
+**Step 1（周期性）.** 【主張：$F(z+2\pi)=F(z)$。】 $G(z)\defeq F(z+2\pi)-F(z)$ は $S_{a}$ で正則で、実軸上では $f$ の周期性から $0$ である。$S_{a}$ は連結で、実軸は $S_{a}$ の中に集積点をもつので、\ref{cx:identity-theorem} から $G=0$ である。
+
+**Step 2（$M(b)$ の有限性）.** 【主張：$M(b)<\infty$。】 Step 1 から $\sup_{\abs{\operatorname{Im}z}\le b}\abs F$ は、コンパクト集合 $[0,2\pi]\times[-b,b]$ 上の連続関数 $\abs F$ の最大値に等しい。
+
+**Step 3（積分路の移動）.** 【主張：1 の評価。】 $n>0$ とする。$S_{a}$ は凸なので原点に関して星形であり、$F(z)e^{-inz}$ は $S_{a}$ で正則である。頂点 $0,\ 2\pi,\ 2\pi-ib,\ -ib$ の長方形の周に \ref{cx:cauchy-star} を使うと積分は $0$ である。$e^{-in(z+2\pi)}=e^{-inz}$ と Step 1 から、二つの縦の辺の積分は向きが逆で打ち消し合うので
+$$
+\int_{0}^{2\pi}f(x)e^{-inx}dx=\int_{0}^{2\pi}F(x-ib)e^{-in(x-ib)}dx
+$$
+である。$\abs{e^{-in(x-ib)}}=e^{-nb}$ なので $\abs{\hat f_{n}}\le M(b)e^{-nb}$ を得る。$n<0$ では $-ib$ の代わりに $+ib$ の辺を使えば同様で、$n=0$ は $\abs{\hat f_{0}}\le M(b)$ から明らかである。$\abs F\le M$ なら $M(b)\le M$ で、$b\uparrow a$ として $\abs{\hat f_{n}}\le Me^{-a\abs n}$ を得る。
+
+**Step 4（2：延長の構成）.** 【主張：$F(z)\defeq\sum_{n}\hat f_{n}e^{inz}$ は $S_{a}$ で正則で、実軸上で $f$ に等しい。】 $\abs{\operatorname{Im}z}\le b<a$ では $\abs{e^{inz}}=e^{-n\operatorname{Im}z}\le e^{b\abs n}$ なので、$\abs{\hat f_{n}e^{inz}}\le Cq^{\abs n}$ である。M 判定法から級数は $\abs{\operatorname{Im}z}\le b$ で一様収束し、どの $b<a$ でもそうなので、部分和（正則）は $S_{a}$ で広義一様収束する。\ref{cx:weierstrass-convergence} から $F$ は正則である。実軸上では $\sum\abs{\hat f_{n}}<\infty$ なので、\ref{four:absolutely-convergent} から $F(x)=f(x)$ である。評価は $\sum_{n}Cq^{\abs n}=C\frac{1+q}{1-q}$ による。
+
+::: hypcheck
+- **$F$ の正則性**：Step 3 でコーシーの定理を使うのに必要である。実軸上で $C^{\infty}$ 級なだけでは係数は幾何級数的に減るとは限らない。実際、ある区間で $0$ だが恒等的には $0$ でない $C^{\infty}$ 級の周期関数（\ref{calc:non-analytic-smooth} の隆起関数を周期的に並べたもの）は、\ref{cx:identity-theorem} から帯状領域上の正則関数の制限になりえないので、2 からその係数は幾何級数的には減らない。
+- **$b<a$**：$F$ は帯の境界で定義されないので、積分路は帯の内側に置く必要がある。$F$ が $S_{a}$ 全体で有界なら境界まで評価を延ばせる。
+- **2 の $f$ の連続性**：Step 4 の最後に $F=f$ を実軸のすべての点で得るのに使った。
+:::
+:::
+
+::: example 1/(2−cos x) のフーリエ係数 {#num:fourier-poisson-example keywords="1/(2 - cos x) = (1/sqrt 3) sum (2 - sqrt 3)^{|n|} e^{inx}; poles at z = ±i log(2 + sqrt 3) ≈ ±1.317i; geometric decay with ratio 2 - sqrt 3 ≈ 0.268"}
+$r\defeq2-\sqrt3$ とおく。$0<r<1$ なので等比級数を足し合わせると、
+$$
+\sum_{n\in\Z}r^{\abs n}e^{inx}=1+2\operatorname{Re}\frac{re^{ix}}{1-re^{ix}}=\frac{1-r^{2}}{1-2r\cos x+r^{2}}
+$$
+である。$r$ は $r^{2}-4r+1=0$ の根なので $1+r^{2}=4r$、$1-r^{2}=2-4r=2\sqrt3\,r$ で、右辺は $\frac{2\sqrt3\,r}{2r(2-\cos x)}=\frac{\sqrt3}{2-\cos x}$ となる。級数は一様収束するので積分と和を交換でき、左辺の係数は $r^{\abs n}$ である。したがって
+$$
+\frac{1}{2-\cos x}\text{ のフーリエ係数は }\frac{1}{\sqrt3}(2-\sqrt3)^{\abs n}
+$$
+である。$\cos z=2$ の根は $z=\pm i\log(2+\sqrt3)+2\pi\Z$ で、$\log(2+\sqrt3)\approx1.317$ だから、$f$ はちょうど $S_{a}$（$a=\log(2+\sqrt3)$）で正則であり、$e^{-a}=2-\sqrt3$ は \ref{num:fourier-analytic-decay} の減衰の比と一致する。
+:::
+
+## 切断フーリエ級数の誤差 {#num:sec-fc-truncation}
+
+::: definition 周期的ソボレフ空間 {#num:periodic-sobolev keywords="periodic Sobolev space H^s_per: f in L^2 with ||f||_{H^s}^2 = sum (1 + n^2)^s |hat f_n|^2 < infinity" index="周期的ソボレフ空間|しゅうきてきそぼれふくうかん" refname="周期的ソボレフ空間"}
+$s\ge0$ とする。周期 $2\pi$ の関数 $f$（$\abs f^{2}$ が $[0,2\pi]$ で可積分）で
+$$
+\norm f_{H^{s}}^{2}\defeq\sum_{n\in\Z}(1+n^{2})^{s}\abs{\hat f_{n}}^{2}<\infty
+$$
+となるものの全体を**周期的ソボレフ空間** $H^{s}_{\mathrm{per}}$ という。$\norm f_{H^{0}}=\norm f_{2}$ である（\ref{four:l2-theory}）。
+:::
+
+::: intuition
+$H^{s}_{\mathrm{per}}$ は、高い周波数の係数に $\abs n^{s}$ の重みをつけても 2 乗和が有限な関数の全体で、「$s$ 回まで 2 乗平均の意味で微分できる」関数の集まりである。整数 $s=k$ で $f$ が $C^{k}$ 級なら、\ref{num:fourier-algebraic-decay} の 1 の等式と \ref{four:l2-theory} から $\sum n^{2k}\abs{\hat f_{n}}^{2}=\norm{f^{(k)}}_{2}^{2}$ なので $f\in H^{k}_{\mathrm{per}}$ である。
+:::
+
+::: theorem 切断フーリエ級数の誤差 {#num:truncated-fourier-error keywords="||f - S_N f||_2^2 = sum_{|n| > N} |hat f_n|^2; ||f - S_N f||_infinity <= sum_{|n| > N} |hat f_n|; ||f - S_N f||_{H^r} <= (N+1)^{-(s-r)} ||f||_{H^s}; for s > 1/2, ||f - S_N f||_infinity <= sqrt(2/(2s-1)) N^{1/2-s} ||f||_{H^s}; for C^k functions ||f - S_N f||_2 <= ||f^{(k)}||_2 (N+1)^{-k}; for strip-analytic f, ||f - S_N f||_infinity <= 2 M(b) e^{-b(N+1)}/(1 - e^{-b})" index="切断フーリエ級数|せつだんふーりえきゅうすう, スペクトル精度|すぺくとるせいど" refname="切断フーリエ級数の誤差"}
+$f$ を周期 $2\pi$ の関数とし、$N\ge1$ とする。
+1. $\abs f^{2}$ が可積分なら $\norm{f-S_{N}f}_{2}^{2}=\sum_{\abs n>N}\abs{\hat f_{n}}^{2}$ である。$f$ が連続で $\sum\abs{\hat f_{n}}<\infty$ なら $\norm{f-S_{N}f}_{\infty}\le\sum_{\abs n>N}\abs{\hat f_{n}}$ である。
+2. $0\le r\le s$、$f\in H^{s}_{\mathrm{per}}$ なら $\norm{f-S_{N}f}_{H^{r}}\le(N+1)^{-(s-r)}\norm f_{H^{s}}$ である。特に $f$ が $C^{k}$ 級なら $\norm{f-S_{N}f}_{2}\le\norm{f^{(k)}}_{2}(N+1)^{-k}$ である。
+3. $s>\frac12$、$f\in H^{s}_{\mathrm{per}}$ が連続なら
+$$
+\norm{f-S_{N}f}_{\infty}\le\sqrt{\frac{2}{2s-1}}\,N^{\frac12-s}\norm f_{H^{s}}
+$$
+である。
+4. $f$ が \ref{num:fourier-analytic-decay} の 1 の仮定を満たすなら、$0<b<a$ について $\norm{f-S_{N}f}_{\infty}\le\frac{2M(b)e^{-b(N+1)}}{1-e^{-b}}$ である。
+:::
+
+::: intuition
+切断フーリエ級数の誤差は、捨てた係数の大きさだけで決まる。関数が $k$ 回滑らかなら誤差は $N^{-k}$ 程度、解析的なら $e^{-bN}$ 程度で、滑らかさが増すほど収束が速くなる。差分法のように決まった次数に頭打ちされないこの性質を**スペクトル精度**という。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：1。】 $f-S_{N}f$ のフーリエ係数は $\abs n\le N$ で $0$、$\abs n>N$ で $\hat f_{n}$ なので、\ref{four:l2-theory} のパーセヴァルの等式から $L^{2}$ の等式を得る。$\sum\abs{\hat f_{n}}<\infty$ なら \ref{four:absolutely-convergent} から $f(x)=\sum_{n}\hat f_{n}e^{inx}$ がすべての $x$ で成り立ち、$\abs{f(x)-S_{N}f(x)}=\abs{\sum_{\abs n>N}\hat f_{n}e^{inx}}\le\sum_{\abs n>N}\abs{\hat f_{n}}$ である。
+
+**Step 2（2）.** 【主張：2。】 $\abs n\ge N+1$ では $(1+n^{2})^{r-s}\le(1+(N+1)^{2})^{r-s}\le(N+1)^{-2(s-r)}$ なので
+$$
+\norm{f-S_{N}f}_{H^{r}}^{2}=\sum_{\abs n>N}(1+n^{2})^{r-s}(1+n^{2})^{s}\abs{\hat f_{n}}^{2}\le(N+1)^{-2(s-r)}\norm f_{H^{s}}^{2}
+$$
+である。$C^{k}$ 級の場合は、同じ計算を $\abs{\hat f_{n}}^{2}\le(N+1)^{-2k}n^{2k}\abs{\hat f_{n}}^{2}$（$\abs n>N$）と $\sum n^{2k}\abs{\hat f_{n}}^{2}=\norm{f^{(k)}}_{2}^{2}$（\ref{num:fourier-algebraic-decay} の 1 と \ref{four:l2-theory}）で行えばよい。
+
+**Step 3（3）.** 【主張：3。】 コーシー–シュワルツの不等式から
+$$
+\sum_{\abs n>N}\abs{\hat f_{n}}\le\Bigl(\sum_{\abs n>N}(1+n^{2})^{-s}\Bigr)^{1/2}\norm f_{H^{s}}
+$$
+である。$x^{-2s}$ は減少関数なので $\sum_{n>N}(1+n^{2})^{-s}\le\sum_{n>N}n^{-2s}\le\int_{N}^{\infty}x^{-2s}dx=\frac{N^{1-2s}}{2s-1}$ で、$\pm n$ の二つ分を合わせて根号の中は $\frac{2N^{1-2s}}{2s-1}$ 以下である。特に $\sum\abs{\hat f_{n}}<\infty$ なので 1 の後半が使える。
+
+**Step 4（4）.** 【主張：4。】 \ref{num:fourier-analytic-decay} の 1 から $\sum_{\abs n>N}\abs{\hat f_{n}}\le2M(b)\sum_{n>N}e^{-bn}=\frac{2M(b)e^{-b(N+1)}}{1-e^{-b}}$ で、1 の後半による。
+
+::: hypcheck
+- **3 の $s>\frac12$**：Step 3 で重みの和が有限であることに使った。$s=\frac12$ では $H^{1/2}_{\mathrm{per}}$ に有界でない関数が含まれ、一様誤差は意味をもたない。
+- **連続性**：1 の後半で、フーリエ級数の和が各点で $f$ に等しいことに使った。不連続な関数では一様誤差は $0$ に近づかない（次の節）。
+:::
+:::
+
+## ギブス現象と不連続な関数 {#num:sec-fc-gibbs}
+
+不連続な周期関数では、\ref{num:fourier-algebraic-decay} の 2（$k=0$）のとおり係数は $\abs n^{-1}$ 程度でしか減らず、$L^{2}$ 誤差は $N^{-1/2}$ 程度、一様誤差は $0$ に近づかない。跳びの近くで部分和が跳びの大きさの約 $9\%$ だけ行き過ぎる現象がギブス現象で、のこぎり波の場合の証明は \ref{four:gibbs} にある。次の表は、三つの関数について切断フーリエ級数の誤差を計算したものである（2027-01-01 に NumPy で、$2^{16}$ 点の FFT で係数を求め、同じ格子上で誤差を計算した）。
+
+::: table 切断フーリエ級数の誤差 {#num:table-truncation-errors}
+| $N$ | $\frac1{2-\cos x}$：$\norm{f-S_{N}f}_{\infty}$ | $\abs{\sin x}^{3}$：$\norm{f-S_{N}f}_{2}$ | $\abs{\sin x}^{3}$：$\norm{f-S_{N}f}_{\infty}$ | 矩形波：$\norm{f-S_{N}f}_{2}$ |
+|---|---|---|---|---|
+| 4 | $2.2\times10^{-3}$ | $6.0\times10^{-3}$ | $1.2\times10^{-2}$ | $3.2\times10^{-1}$ |
+| 8 | $1.1\times10^{-5}$ | $6.9\times10^{-4}$ | $1.8\times10^{-3}$ | $2.2\times10^{-1}$ |
+| 16 | $3.0\times10^{-10}$ | $7.2\times10^{-5}$ | $2.6\times10^{-4}$ | $1.6\times10^{-1}$ |
+| 32 | $5.6\times10^{-16}$ | $7.0\times10^{-6}$ | $3.6\times10^{-5}$ | $1.1\times10^{-1}$ |
+| 64 | $5.6\times10^{-16}$ | $6.5\times10^{-7}$ | $4.6\times10^{-6}$ | $7.9\times10^{-2}$ |
+:::
+
+$\frac1{2-\cos x}$ では、$N$ が $8$ 増えるごとに誤差がほぼ $r^{8}\approx2.7\times10^{-5}$ 倍になり（$r=2-\sqrt3$）、$N=32$ で倍精度の丸め誤差の水準に達する。$\abs{\sin x}^{3}$ では係数が $n^{-4}$ で減るので、$L^{2}$ 誤差は $N^{-7/2}$、一様誤差は $N^{-3}$ 程度で減る（表の比はそれぞれ約 $11$ と $8$）。矩形波の $L^{2}$ 誤差は $N$ を 2 倍にするごとに約 $1/\sqrt2$ 倍になるだけである。矩形波の一様誤差は、跳びの点の近くで $f$ の値 $\pm1$ と部分和の値がずれるため、どの $N$ でも $1$ に近い。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{num:truncated-fourier-error} の 1 と 2 は、$S_{N}f$ が $L^{2}$ の直交射影であることだけを使い、$f$ の滑らかさは係数の減衰を通じてしか効かない。\ref{num:fourier-analytic-decay} の 1 で $F$ の $S_{a}$ 全体での有界性は要らず、各 $b<a$ での有界性（周期性とコンパクト性から自動的に成り立つ）で足りる。
+
+**変形と一般化.** 1 次元の結果は $d$ 次元のトーラス上でも、多重指数 $n\in\Z^{d}$ の係数について同じ形で成り立つ（\ref{num:truncated-fourier-error} の 3 は $s>\frac d2$ で成り立つ）。周期的でない $[-1,1]$ 上の関数には、$x=\cos\theta$ と置いて偶な周期関数に直すチェビシェフ展開が同じ役割を果たし、帯状領域はベルンシュタインの楕円に置き換わる（\ref[チェビシェフ点での補間]{num:page-chebyshev-interpolation}）。実軸上で $C^{\infty}$ 級だが解析的でない関数（ジュヴレ級など）では、係数は $e^{-c\abs n^{\alpha}}$（$0<\alpha<1$）型の中間的な速さで減る（ここでは扱わない）。
+
+**高い視点から.** フーリエ変換は、周期関数の空間の「微分」を係数ごとの掛け算 $in$ に、「解析接続」を係数の指数的な重み $e^{b\abs n}$ の有限性に翻訳する。滑らかさの階層（$C^{k}$、$H^{s}$、解析的）は、係数の列の重みつき空間の階層にそのまま対応し、スペクトル法の収束の速さはこの対応から読み取られる。比喩で言えば、関数の滑らかさは音の「柔らかさ」で、柔らかい音ほど高い倍音を含まず、少ない数の純音（三角関数）で忠実に再現できる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

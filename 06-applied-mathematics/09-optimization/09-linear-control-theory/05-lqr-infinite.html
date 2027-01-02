@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>無限時間の線形二次レギュレータとオブザーバ | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/09-linear-control-theory/05-lqr-infinite.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 無限時間の線形二次レギュレータとオブザーバ {#opt:page-lqr-infinite keywords="infinite-horizon linear quadratic regulator: cost int_0^infty (|Cx|^2 + u^T R u), optimal control u = -R^{-1} B^T P x with P the stabilizing solution of the algebraic Riccati equation, value xi^T P xi, finite cost implies x(t) -> 0 under detectability (L^2 inputs to stable systems), convergence of the Riccati differential equation to the stabilizing solution as the horizon grows, Luenberger observer and its error dynamics, observer pole placement by duality, separation principle for output feedback u = -K x-hat, numerical example of the linearized inverted pendulum with scipy.linalg.solve_continuous_are"}
+
+有限の区間 $[0,T]$ の線形二次レギュレータは、時刻による利得 $R^{-1}B^{\top}P(t)$ のフィードバックで解けた（\ref{opt:lqr-optimal}）。係数が時刻によらないとき、区間を無限にすると、利得は時刻によらない定数になり、それは代数リッカチ方程式の安定化解（\tref{opt:care-stabilizing-solution}）で与えられる。このページでは、(1) 可安定性と可検出性のもとで、無限時間の費用を最小にする制御がただ一つ存在して定数のフィードバック $u=-R^{-1}B^{\top}Px$ で与えられ、閉ループが安定になることを示し、(2) 有限区間のリッカチ方程式の解が、区間を長くすると安定化解に収束することを証明する。(3) 状態が直接測れないときに出力から状態を推定する**オブザーバ**を作り、(4) 推定した状態でフィードバックしても、閉ループの固有値は状態フィードバックの固有値と推定誤差の固有値を合わせたものになること（**分離原理**）を示す。最後に倒立振子の数値例を挙げる。
+
+## 記法と定義の確認 {#opt:sec-lqri-notation}
+
+::: notation
+- 線形時不変系 $(A,B,C)$、許容制御の全体 $\mathcal U_{\infty}$、軌道 $x^{\xi,u}$ は \tref{opt:lti-system} のとおりとする。$R\in\R^{m\times m}$ は対称な正定値、$Q\defeq C^{\top}C$、$S\defeq BR^{-1}B^{\top}$ とし、$(A,B)$ は可安定、$(C,A)$ は可検出とする（\ref{opt:stabilizability}）。
+- $P$ を代数リッカチ方程式 \eqref{opt:eq-care} の安定化解（\ref{opt:care-stabilizing-solution}）、$K\defeq R^{-1}B^{\top}P$ とする。$A-BK=A-SP$ は安定行列で、$P\ge0$ である。
+- $\xi\in\R^{n}$、$u\in\mathcal U_{\infty}$、$x\defeq x^{\xi,u}$ について、無限時間の費用を
+$$
+J_{\xi}(u)\defeq\int_{0}^{\infty}\bigl(\abs{Cx(t)}^{2}+u(t)^{\top}Ru(t)\bigr)dt\in[0,\infty]
+$$
+と定める（非負の可測関数の積分）。
+- $\rho_{R}\defeq\min\{v^{\top}Rv:\abs v=1\}$ とおくと、単位球面はコンパクトで $v\mapsto v^{\top}Rv$ は連続なので最小値はとられ（\tref{top:extreme-value}）、$R>0$ から $\rho_{R}>0$ で、すべての $v$ について $v^{\top}Rv\ge\rho_{R}\abs v^{2}$ である。
+- **選択公理**：このページの議論の中では使わない（引用するルベーグ積分の理論を除く）。
+:::
+
+## 無限時間の最適制御 {#opt:sec-lqri-optimal}
+
+::: lemma 二乗可積分な入力と安定な系 {#opt:l2-input-stable-system keywords="if F is Hurwitz and v is locally bounded measurable with int_0^infty |v|^2 < infinity, then x(t) = e^{tF} xi + int_0^t e^{(t-s)F} v(s) ds tends to 0; proof by splitting the convolution at t/2 and the Cauchy-Schwarz inequality" index="二乗可積分な入力|にじょうかせきぶんなにゅうりょく" refname="二乗可積分な入力と安定な系"}
+$F\in\R^{n\times n}$ を安定行列、$v\colon[0,\infty)\to\R^{n}$ を各 $[0,T]$ で有界な可測関数で $\int_{0}^{\infty}\abs v^{2}ds<\infty$ となるものとする。このとき $x(t)\defeq e^{tF}\xi+\int_{0}^{t}e^{(t-s)F}v(s)\,ds$ は $t\to\infty$ で $0$ に収束する。
+:::
+
+::: proof
+$\mu(F)<-\alpha<0$ となる $\alpha$ をとると、\ref{ode:stab-exp-bound.1} から定数 $c$ があって $\norm{e^{tF}}\le ce^{-\alpha t}$（$t\ge0$）である。$\abs{e^{tF}\xi}\le ce^{-\alpha t}\abs\xi\to0$ なので、積分の項を評価する。$t>0$ について
+$$
+\Bigl\lvert\int_{0}^{t}e^{(t-s)F}v(s)\,ds\Bigr\rvert\le c\int_{0}^{t/2}e^{-\alpha(t-s)}\abs{v(s)}\,ds+c\int_{t/2}^{t}e^{-\alpha(t-s)}\abs{v(s)}\,ds
+$$
+である。ヘルダーの不等式（\ref{meas:holder}、$p=q=2$）と $\int_{0}^{t/2}e^{-2\alpha(t-s)}ds\le\frac{e^{-\alpha t}}{2\alpha}$、$\int_{t/2}^{t}e^{-2\alpha(t-s)}ds\le\frac1{2\alpha}$ から、第 1 項は $c(2\alpha)^{-1/2}e^{-\alpha t/2}\bigl(\int_{0}^{\infty}\abs v^{2}\bigr)^{1/2}$ 以下、第 2 項は $c(2\alpha)^{-1/2}\bigl(\int_{t/2}^{\infty}\abs v^{2}\bigr)^{1/2}$ 以下である。$t\to\infty$ で前者は $0$ に近づき、後者も、優収束定理（\ref{meas:dominated-convergence}。$\abs v^{2}\mathbf 1_{[t/2,\infty)}$ は可積分な $\abs v^{2}$ で抑えられ、各点で $0$ に収束する）から $0$ に近づく。
+:::
+
+::: theorem 無限時間の線形二次レギュレータ {#opt:lqr-infinite-horizon keywords="infinite-horizon LQR: under stabilizability and detectability, for every xi the control u* = -K x* with x* solving x' = (A - BK)x is the unique optimal control (up to null sets), J_xi(u*) = xi^T P xi, the closed loop is exponentially stable; every control with finite cost drives the state to 0" index="無限時間の線形二次レギュレータ|むげんじかんのせんけいにじれぎゅれーた, 定常リッカチ方程式|ていじょうりっかちほうていしき" refname="無限時間の線形二次レギュレータ"}
+$\xi\in\R^{n}$ とし、$x^{\ast}$ を $\dot x=(A-BK)x$、$x(0)=\xi$ の解、$u^{\ast}\defeq-Kx^{\ast}$ とする。
+1. $J_{\xi}(u^{\ast})=\xi^{\top}P\xi$ で、$x^{\ast}(t)$ は指数関数的に $0$ に収束する。
+2. すべての $u\in\mathcal U_{\infty}$ について $J_{\xi}(u)\ge\xi^{\top}P\xi$ である。等号が成り立つのは、ほとんどすべての $t$ で $u(t)=u^{\ast}(t)$ となるときに限る。
+3. $J_{\xi}(u)<\infty$ なら $x^{\xi,u}(t)\to0$（$t\to\infty$）である。
+:::
+
+::: intuition
+無限の未来まで状態のずれと制御の大きさの 2 乗を足し合わせた費用を最小にするには、その時点の状態に一定の行列を掛けた力を加え続ければよい。その行列は、時間によらないリッカチ方程式の安定化解から決まり、最小の費用は出発点の 2 次形式 $\xi^{\top}P\xi$ である。費用が有限な制御は、どれも状態を原点に連れていく。
+:::
+
+::: proof
+**Step 1（有限区間での平方完成）.** 【主張：すべての $u$、$T>0$ について、$x=x^{\xi,u}$ として $\int_{0}^{T}(\abs{Cx}^{2}+u^{\top}Ru)dt=\xi^{\top}P\xi-x(T)^{\top}Px(T)+\int_{0}^{T}(u+Kx)^{\top}R(u+Kx)dt$】 定数関数 $t\mapsto P$ は、\eqref{opt:eq-care} から、区間 $[0,T]$ のリッカチ方程式 \eqref{opt:eq-riccati}（係数は定数 $A,B,Q,R$）の対称な $C^{1}$ 級の解で、終端値 $Q_{T}\defeq P\ge0$ をもつ。\ref{opt:lqr-completing-square}（$s=0$）を $u$ の $[0,T]$ への制限に使うと、$x(T)^{\top}Px(T)+\int_{0}^{T}(x^{\top}Qx+u^{\top}Ru)=\xi^{\top}P\xi+\int_{0}^{T}(u+Kx)^{\top}R(u+Kx)$ で、$x^{\top}Qx=\abs{Cx}^{2}$ なので主張を得る。
+
+**Step 2（1）.** 【主張：$u^{\ast}$ の費用は $\xi^{\top}P\xi$】 $u^{\ast}$ は連続なので許容制御で、その軌道は $x^{\ast}$ である（$x^{\ast}(t)=\xi+\int_{0}^{t}(Ax^{\ast}+Bu^{\ast})$）。$A-BK$ は安定行列なので、\ref{ode:stab-linear.1} から $\abs{x^{\ast}(t)}\le c'e^{\gamma t}\abs\xi$（ある $\gamma<0$）である。Step 1 で $u^{\ast}+Kx^{\ast}=0$ なので $\int_{0}^{T}(\abs{Cx^{\ast}}^{2}+u^{\ast\top}Ru^{\ast})=\xi^{\top}P\xi-x^{\ast}(T)^{\top}Px^{\ast}(T)$ で、$T\to\infty$ とすると、左辺は単調収束定理（\ref{meas:monotone-convergence}）から $J_{\xi}(u^{\ast})$ に、右辺は $\xi^{\top}P\xi$ に近づく。
+
+**Step 3（3）.** 【主張：費用が有限なら状態は $0$ に近づく】 $J_{\xi}(u)<\infty$ とする。可検出性から $A-LC$ が安定行列となる $L$ をとり、$v\defeq LCx+Bu$ とおくと、$x(t)=\xi+\int_{0}^{t}\bigl((A-LC)x+v\bigr)ds$ である。$v$ は各 $[0,T]$ で有界な可測関数で、$\abs v^{2}\le2\norm L^{2}\abs{Cx}^{2}+2\norm B^{2}\abs u^{2}$、$\abs u^{2}\le u^{\top}Ru/\rho_{R}$ から $\int_{0}^{\infty}\abs v^{2}\le2\norm L^{2}J_{\xi}(u)+2\norm B^{2}J_{\xi}(u)/\rho_{R}<\infty$ である。\ref{opt:lti-variation-of-constants} から $x(t)=e^{t(A-LC)}\xi+\int_{0}^{t}e^{(t-s)(A-LC)}v(s)\,ds$ で、\ref{opt:l2-input-stable-system} から $x(t)\to0$ である。
+
+**Step 4（2 の不等式）.** 【主張：$J_{\xi}(u)=\xi^{\top}P\xi+\int_{0}^{\infty}(u+Kx)^{\top}R(u+Kx)\,dt$（$J_{\xi}(u)<\infty$ のとき）】 $J_{\xi}(u)=\infty$ なら不等式は明らかである。$J_{\xi}(u)<\infty$ なら、Step 3 から $x(T)^{\top}Px(T)\to0$ で、Step 1 の両辺の $T\to\infty$ の極限を単調収束定理でとれば主張を得る。$R>0$ から被積分関数は非負なので、$J_{\xi}(u)\ge\xi^{\top}P\xi$ である。
+
+**Step 5（等号）.** 【主張：等号なら $u=u^{\ast}$ a.e.】 等号なら Step 4 の積分は $0$ で、被積分関数は非負なので、\ref{meas:markov.2} からほとんど至る所 $0$ であり、$R>0$ からほとんど至る所 $u=-Kx$ である。すると $x(t)=\xi+\int_{0}^{t}(A-BK)x\,ds$（被積分関数がほとんど至る所等しい）で、右辺は連続な関数の積分なので、\ref{calc:fundamental-theorem.1} から $x$ は $C^{1}$ 級で $\dot x=(A-BK)x$ を満たす。\ref{ode:linear-existence} の一意性から $x=x^{\ast}$ で、ほとんど至る所 $u=-Kx^{\ast}=u^{\ast}$ である。逆に $u=u^{\ast}$ a.e. なら軌道は $x^{\ast}$ で、費用は Step 2 の値に等しい。
+
+::: hypcheck
+- **可安定性**：安定化解の存在（\ref{opt:care-stabilizing-solution}）を通して、Step 2 で閉ループが安定であることに使った。可安定でなければ、費用が有限な制御がないことがある（$A=1$、$B=0$、$C=1$ なら $x=e^{t}\xi$ で $J=\infty$）。
+- **可検出性**：Step 3 で、費用が有限な制御の軌道が $0$ に近づくことに使った。可検出でないと、費用に現れない不安定なモードが残り、最適制御は系を安定にするとは限らない（$A=1$、$B=1$、$C=0$、$R=1$ では $u=0$ の費用が $0$ で最適だが、状態は発散する）。
+- **$R>0$**：Step 3 の $\abs u^{2}\le u^{\top}Ru/\rho_{R}$、Step 4 の非負性、Step 5 の一意性に使った。
+- **許容制御の範囲**：有界可測な制御に限ったが、Step 1 の平方完成は局所可積分な制御でも成り立ち、結論は変わらない。
+:::
+:::
+
+## リッカチ微分方程式の収束 {#opt:sec-lqri-convergence}
+
+有限区間の問題（\ref{opt:page-lqr}）で、係数 $A,B,Q,R$ が定数で終端の重みが $Q_{T}\ge0$ の場合を考える。$T>0$ について、$[0,T]$ 上のリッカチ方程式 \eqref{opt:eq-riccati} の解で $P(T)=Q_{T}$ となるもの（\ref{opt:riccati-global}）を $P_{T}$ と書く。
+
+::: theorem リッカチ方程式の解の安定化解への収束 {#opt:riccati-convergence-care keywords="for constant coefficients and Q_T >= 0, Pi(tau) = P_T(T - tau) does not depend on T and converges to the stabilizing solution P of the CARE as tau -> infinity; hence finite-horizon LQR gains converge to the stationary gain; proof by monotonicity of the value in the horizon for Q_T = 0, the bound by the infinite-horizon optimal control, and uniqueness of positive semidefinite solutions" index="リッカチ方程式の収束|りっかちほうていしきのしゅうそく" refname="リッカチ方程式の解の安定化解への収束"}
+$Q_{T}$ を対称な半正定値行列とする。
+1. $\tau\ge0$ について $\Pi(\tau)\defeq P_{T}(T-\tau)$（$T\ge\tau$）は $T$ によらない。$\Pi$ は $[0,\infty)$ 上で $\dot\Pi=\mathcal G(\Pi)$、$\Pi(0)=Q_{T}$ を満たす。ここで $\mathcal G(X)\defeq A^{\top}X+XA-XSX+Q$ である。
+2. $\tau\to\infty$ で $\Pi(\tau)\to P$ である。したがって、各 $t$ について $T\to\infty$ で $P_{T}(t)\to P$ であり、有限区間の最適なフィードバック利得 $R^{-1}B^{\top}P_{T}(t)$ は定常な利得 $K$ に収束する。
+:::
+
+::: intuition
+終わりまでの残り時間が長いほど、有限区間の最適な利得は、無限時間の最適な利得に近づく。残り時間を延ばすと最小の費用は増えていくが、無限時間の最適制御の費用を超えないので、どこかに落ち着く。落ち着いた先は時間によらないリッカチ方程式の半正定値な解で、それは安定化解しかない。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：$\Pi$ は $T$ によらない】 $\tau\le T_{1}<T_{2}$ とする。$\tilde P(t)\defeq P_{T_{2}}(t+T_{2}-T_{1})$（$0\le t\le T_{1}$）は、係数が定数なので $[0,T_{1}]$ 上のリッカチ方程式の $C^{1}$ 級の解で、$\tilde P(T_{1})=P_{T_{2}}(T_{2})=Q_{T}$ である。\ref{opt:riccati-global} の一意性から $\tilde P=P_{T_{1}}$ で、$t=T_{1}-\tau$ とすると $P_{T_{2}}(T_{2}-\tau)=P_{T_{1}}(T_{1}-\tau)$ である。微分方程式は $\dot\Pi(\tau)=-\dot P_{T}(T-\tau)=\mathcal G(P_{T}(T-\tau))$ による。
+
+**Step 2（価値関数による表示）.** 【主張：$\xi^{\top}\Pi(\tau)\xi=V_{\tau}(\xi)\defeq\inf_{u}\bigl(x(\tau)^{\top}Q_{T}x(\tau)+\int_{0}^{\tau}(x^{\top}Qx+u^{\top}Ru)dt\bigr)$】 下限は $[0,\tau]$ 上の有界可測な制御 $u$ についてとり、$x=x^{\xi,u}$ とする。$\tau>0$ なら、\ref{opt:lqr-optimal.1} を区間 $[0,\tau]$、$s=0$ に使うと $V_{\tau}(\xi)=\xi^{\top}P_{\tau}(0)\xi=\xi^{\top}\Pi(\tau)\xi$ である。$\tau=0$ では両辺とも $\xi^{\top}Q_{T}\xi$ である。
+
+**Step 3（$Q_{T}=0$ の場合の単調性と有界性）.** 【主張：$Q_{T}=0$ のときの $\Pi$ を $\Pi^{0}$ と書くと、$\tau\mapsto\xi^{\top}\Pi^{0}(\tau)\xi$ は単調非減少で $\xi^{\top}P\xi$ 以下】 $\tau_{1}<\tau_{2}$、$u$ を $[0,\tau_{2}]$ 上の制御とする。被積分関数は非負で、$u$ の $[0,\tau_{1}]$ への制限の軌道は $x$ の制限なので（\ref{opt:state-equation-solution.3}）、$\int_{0}^{\tau_{2}}(\cdots)\ge\int_{0}^{\tau_{1}}(\cdots)\ge V_{\tau_{1}}^{0}(\xi)$ である。$u$ について下限をとると $V_{\tau_{2}}^{0}(\xi)\ge V_{\tau_{1}}^{0}(\xi)$ である。また \ref{opt:lqr-infinite-horizon} の $u^{\ast}$ の $[0,\tau]$ への制限について、$V_{\tau}^{0}(\xi)\le\int_{0}^{\tau}(\abs{Cx^{\ast}}^{2}+u^{\ast\top}Ru^{\ast})\le J_{\xi}(u^{\ast})=\xi^{\top}P\xi$ である。Step 2 から主張を得る。
+
+**Step 4（$Q_{T}=0$ の場合の極限）.** 【主張：$\Pi^{0}(\tau)\to P$】 Step 3 から各 $\xi$ について $\xi^{\top}\Pi^{0}(\tau)\xi$ は収束する。$\Pi^{0}(\tau)$ は対称なので、$\Pi^{0}_{ij}=\frac12\bigl((e_{i}+e_{j})^{\top}\Pi^{0}(e_{i}+e_{j})-\Pi^{0}_{ii}-\Pi^{0}_{jj}\bigr)$（$i\ne j$）から各成分が収束し、極限 $\bar P$ は対称で、\ref{opt:riccati-global} から $\Pi^{0}(\tau)\ge0$ なので $\bar P\ge0$ である。$\mathcal G$ は連続なので $\dot\Pi^{0}(\tau)=\mathcal G(\Pi^{0}(\tau))\to\mathcal G(\bar P)$ である。ある成分で $c\defeq\mathcal G(\bar P)_{ij}\ne0$ と仮定すると、$\tau_{0}$ があって $\tau\ge\tau_{0}$ で $\dot\Pi^{0}_{ij}(\tau)$ は $c$ と同じ符号で絶対値が $\abs c/2$ 以上である。平均値の定理（\tref{calc:mean-value-theorem.3}）から $\abs{\Pi^{0}_{ij}(\tau)-\Pi^{0}_{ij}(\tau_{0})}\ge\abs c(\tau-\tau_{0})/2\to\infty$ となり、収束に反する。よって $\mathcal G(\bar P)=0$、すなわち $\bar P$ は \eqref{opt:eq-care} の半正定値な解で、\ref{opt:care-stabilizing-solution.4} から $\bar P=P$ である。
+
+**Step 5（一般の $Q_{T}$）.** 【主張：$\Pi(\tau)\to P$】 $Q_{T}\ge0$ から、どの制御についても終端の項は非負なので、Step 2 から $\xi^{\top}\Pi^{0}(\tau)\xi\le\xi^{\top}\Pi(\tau)\xi$ である。また $u^{\ast}$ の制限を使うと
+$$
+\xi^{\top}\Pi(\tau)\xi\le x^{\ast}(\tau)^{\top}Q_{T}x^{\ast}(\tau)+J_{\xi}(u^{\ast})\le\norm{Q_{T}}\abs{x^{\ast}(\tau)}^{2}+\xi^{\top}P\xi
+$$
+である。$\tau\to\infty$ で下からの評価は Step 4 から $\xi^{\top}P\xi$ に、上からの評価は $x^{\ast}(\tau)\to0$ から $\xi^{\top}P\xi$ に近づくので、$\xi^{\top}\Pi(\tau)\xi\to\xi^{\top}P\xi$ である。Step 4 と同じく成分に直せば $\Pi(\tau)\to P$ である。$P_{T}(t)=\Pi(T-t)$ なので残りの主張も従う。
+
+::: hypcheck
+- **可安定性**：Step 3・5 で、上からの評価に使う費用有限の制御 $u^{\ast}$ の存在に使った。
+- **可検出性**：Step 4 で、半正定値な解が安定化解に限ること（\ref{opt:care-stabilizing-solution.4}）に使った。可検出でなければ、極限は安定化解でない半正定値な解になりうる（\ref{opt:care-scalar-example.2} で $Q_{T}=0$ なら $\Pi^{0}\equiv0$ のままで、極限 $0$ は安定化解 $\frac{2ar}{b^{2}}$ と異なる）。
+- **$Q_{T}\ge0$**：Step 5 の下からの評価に使った。
+- **係数が定数であること**：Step 1 の時間のずらしに使った。
+:::
+:::
+
+## オブザーバと分離原理 {#opt:sec-lqri-observer}
+
+状態 $x$ が直接測れず、出力 $y=Cx$ だけが測れるときは、状態の推定値でフィードバックする。
+
+::: definition ルーエンバーガーのオブザーバ {#opt:luenberger-observer-def keywords="Luenberger observer: x-hat' = A x-hat + B u + L (y - C x-hat) with observer gain L, driven by the known input u and the measured output y" index="オブザーバ|おぶざーば, ルーエンバーガーのオブザーバ|るーえんばーがーのおぶざーば, 状態観測器|じょうたいかんそくき, オブザーバ利得|おぶざーばりとく" refname="ルーエンバーガーのオブザーバ"}
+$L\in\R^{n\times p}$（**オブザーバ利得**）、$\hat\xi\in\R^{n}$ とする。$u\in\mathcal U_{\infty}$、$y\defeq Cx^{\xi,u}$ について、連続な $\hat x$ で
+$$
+\hat x(t)=\hat\xi+\int_{0}^{t}\bigl(A\hat x+Bu+L(y-C\hat x)\bigr)ds\qquad(t\ge0)
+$$
+となるものを、$(u,y)$ で駆動される**オブザーバ**（ルーエンバーガーのオブザーバ）の状態という。
+:::
+
+::: intuition
+オブザーバは、系と同じ方程式を計算機の中で解きながら、実際の出力と推定した出力の差 $y-C\hat x$ に利得 $L$ を掛けて、推定を修正し続ける仕組みである。
+:::
+
+$\hat x$ はただ一つ存在する。実際、これは係数 $A-LC$、入力行列 $(B,L)$、入力 $(u,y)$ の線形時不変系の軌道で、$(u,y)$ は各 $[0,T]$ で有界な可測関数である（$y$ は連続）ので、\tref{opt:lti-system} の後の注意と同じく \ref{opt:state-equation-solution.1} から存在と一意性が従う。
+
+::: theorem オブザーバの誤差と極配置 {#opt:luenberger-observer keywords="the estimation error e = x - x-hat satisfies e(t) = e^{t(A - LC)} e(0) for every input; if A - LC is Hurwitz the error decays exponentially; such L exists iff (C, A) is detectable; the observer poles chi_{A - LC} can be assigned arbitrarily iff (C, A) is observable" index="オブザーバの誤差|おぶざーばのごさ, オブザーバの極配置|おぶざーばのきょくはいち" refname="オブザーバの誤差と極配置"}
+1. 推定誤差 $e\defeq x^{\xi,u}-\hat x$ は、入力 $u$ によらず $e(t)=e^{t(A-LC)}(\xi-\hat\xi)$ を満たす。
+2. $A-LC$ が安定行列なら、定数 $c,\beta>0$ があって、すべての $\xi,\hat\xi,u$ について $\abs{e(t)}\le ce^{-\beta t}\abs{\xi-\hat\xi}$ である。そのような $L$ があることは、$(C,A)$ が可検出であることと同じである。
+3. $(C,A)$ が可観測であることと、任意のモニックな実係数の $n$ 次多項式 $p$ について $\chi_{A-LC}=p$ となる $L$ があることは同値である。
+:::
+
+::: intuition
+推定の誤差は、どんな入力を加えても、行列 $A-LC$ の定める線形系に従って動く。この行列を安定にできれば誤差は指数関数的に消え、可観測なら誤差が消える速さを好きなだけ速くできる。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：誤差の方程式】 $x\defeq x^{\xi,u}$ の積分方程式からオブザーバの積分方程式を引き、$y=Cx$ を使うと $e(t)=(\xi-\hat\xi)+\int_{0}^{t}(Ae-LCe)\,ds$ である。\ref{opt:lti-variation-of-constants}（$F=A-LC$、$v=0$）から主張を得る。
+
+**Step 2（2）.** 【主張：指数的な減衰と可検出性】 $A-LC$ が安定行列なら、\ref{ode:stab-exp-bound.1} から $\norm{e^{t(A-LC)}}\le ce^{-\beta t}$ となる $c,\beta>0$ があり、1 から評価を得る。後半は可検出性の定義（\ref{opt:stabilizability}）そのものである。
+
+**Step 3（3）.** 【主張：可観測性と極配置】 $\chi_{A-LC}=\chi_{(A-LC)^{\top}}=\chi_{A^{\top}-C^{\top}L^{\top}}$ である。\ref{opt:pole-placement-theorem} を $(A^{\top},C^{\top})$ と利得 $L^{\top}$ に使うと、3 の右側の条件は $(A^{\top},C^{\top})$ が可制御であることと同値で、\ref{opt:observability-duality.2} からこれは $(C,A)$ が可観測であることと同値である。
+:::
+
+::: theorem 分離原理 {#opt:separation-principle keywords="separation principle: with output feedback u = -K x-hat through a Luenberger observer, the closed loop in coordinates (x, e) has block triangular matrix [[A - BK, BK], [0, A - LC]], so its characteristic polynomial is chi_{A - BK} chi_{A - LC}; state feedback and observer can be designed independently; a stabilizable and detectable system is stabilized by dynamic output feedback" index="分離原理|ぶんりげんり, 出力フィードバック|しゅつりょくふぃーどばっく, 動的出力フィードバック|どうてきしゅつりょくふぃーどばっく" refname="分離原理"}
+$K\in\R^{m\times n}$、$L\in\R^{n\times p}$ とし、$\mathcal A\defeq\begin{pmatrix}A&-BK\\LC&A-BK-LC\end{pmatrix}$ とおく。$z=(x,\hat x)$ を $\dot z=\mathcal Az$、$z(0)=(\xi,\hat\xi)$ の解とし、$u\defeq-K\hat x$ とする。
+1. $x=x^{\xi,u}$ で、$\hat x$ は $(u,Cx)$ で駆動されるオブザーバの状態である（推定した状態によるフィードバック）。
+2. $T\defeq\begin{pmatrix}I&0\\I&-I\end{pmatrix}$ について $T^{-1}=T$、$T\mathcal AT^{-1}=\begin{pmatrix}A-BK&BK\\0&A-LC\end{pmatrix}$ であり、$\chi_{\mathcal A}=\chi_{A-BK}\,\chi_{A-LC}$ である。
+3. $\mathcal A$ が安定行列であることと、$A-BK$、$A-LC$ がともに安定行列であることは同値である。とくに $(A,B)$ が可安定で $(C,A)$ が可検出なら、$x$ と $\hat x$ をともに $0$ に収束させる出力フィードバックがある。
+:::
+
+::: intuition
+推定した状態でフィードバックしても、閉じた系の固有値は「状態が全部見えるとしたときのフィードバックの固有値」と「推定誤差の固有値」を合わせたものになる。だから、フィードバックの利得と推定器の利得は別々に設計してよい。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：$z$ の成分は元の系とオブザーバの方程式を満たす】 $\dot z=\mathcal Az$ の解は \ref{ode:linear-existence} から $[0,\infty)$ 上にただ一つあり、$C^{1}$ 級である。$u=-K\hat x$ は連続なので許容制御で、第 1 成分は $\dot x=Ax-BK\hat x=Ax+Bu$ を満たすので $x=x^{\xi,u}$ である。第 2 成分は $\dot{\hat x}=LCx+(A-BK-LC)\hat x=A\hat x+Bu+L(Cx-C\hat x)$ を満たす。
+
+**Step 2（2）.** 【主張：座標 $(x,e)$ でのブロック三角形】 $T^{2}=\begin{pmatrix}I&0\\I-I&I\end{pmatrix}=I$ である。$(x,e)=T(x,\hat x)$ は $e=x-\hat x$ を意味し、Step 1 から $\dot x=Ax-BK(x-e)=(A-BK)x+BKe$、$\dot e=\dot x-\dot{\hat x}=(A-LC)e$ である（\ref{opt:luenberger-observer} の証明の Step 1 と同じ計算）。これを行列で書いたものが $T\mathcal AT^{-1}$ の式で、実際に掛け算をしても確かめられる。固有多項式は相似で変わらず、\ref{lin:block-determinant.1} から積になる。
+
+**Step 3（3）.** 【主張：安定性の同値と安定化】 2 から $\mathcal A$ の固有値の集合は $A-BK$ と $A-LC$ の固有値の集合の和で、前半を得る。可安定性から $A-BK$ を、可検出性から $A-LC$ を安定にする $K$、$L$ をとれば、$\mathcal A$ は安定行列で、\ref{ode:stab-linear.1} から $z(t)\to0$ である。
+
+::: hypcheck
+- **誤差の方程式が入力によらないこと**：Step 2 で $\dot e=(A-LC)e$ を得るのに使った。オブザーバに系と同じ $B$ と同じ入力 $u$ を入れていることが効いている。
+- **可安定性・可検出性**：Step 3 で $K$、$L$ の存在に使った。
+- **最適性は主張していない**：分離原理は安定性についての主張である。雑音のある系で 2 次の費用の期待値を最小にする問題（LQG）では、最適な出力フィードバックが「定常カルマンフィルタ（\see[状態空間モデルの系列]{stat:riccati-convergence}）による推定値 $\times$ LQR の利得」になることが知られているが、ここでは証明しない。
+:::
+:::
+
+## 数値例：倒立振子 {#opt:sec-lqri-numerics}
+
+::: example 倒立振子の LQR とオブザーバ {#opt:pendulum-lqr keywords="numerical example: linearized cart-pendulum with Q = diag(1, 1, 10, 1), R = 1; stabilizing solution via the ordered real Schur form of the Hamiltonian matrix agrees with scipy.linalg.solve_continuous_are up to rounding errors of order 1e-12; LQR gain K = (-1.000, -2.246, -30.59, -6.721), closed-loop poles -5.561, -4.054, -0.791 +- 0.494i; observer from position and angle with poles -6, -7, -8, -9; separation principle; Riccati differential equation converges" index="倒立振子の LQR|とうりつしんしのえるきゅーあーる" refname="倒立振子の LQR"}
+\ref{opt:pendulum-pole-placement} の $A,B$（$M=1$、$m=0.1$、$l=0.5$、$g=9.8$）で、$Q=\operatorname{diag}(1,1,10,1)=C^{\top}C$（$C=\operatorname{diag}(1,1,\sqrt{10},1)$。$C$ は正則なので $(C,A)$ は可観測）、$R=1$ とする。以下は Python（numpy 2.5.3、scipy 1.18.1）で 2027-01-01 に計算した値である（小数は丸めてある）。
+1. **ハミルトン行列**：$H$ の固有値は $\pm5.5611$、$\pm4.0536$、$\pm0.7908\pm0.4940\mathrm i$ で、虚軸上にはなく、\ref{opt:hamiltonian-matrix-properties.2} のとおり $\lambda\mapsto-\lambda$ で対称である。
+2. **安定化解**：`scipy.linalg.schur(H, sort='lhp')` で固有値の実部が負のものを前に並べた実シューア分解 $H=ZTZ^{\top}$ をとり、$Z$ の最初の 4 列を $\begin{pmatrix}X_{1}\\X_{2}\end{pmatrix}$ として $P=X_{2}X_{1}^{-1}$ を作った（\ref{opt:care-stabilizing-solution} の証明の Step 2〜5）。結果は
+$$
+P\approx\begin{pmatrix}2.246&2.021&6.721&1.511\\2.021&3.853&13.58&3.050\\6.721&13.58&103.3&22.09\\1.511&3.050&22.09&4.885\end{pmatrix}
+$$
+で、`scipy.linalg.solve_continuous_are(A, B, Q, R)` の値との差の成分の最大値は $10^{-11}$ 以下、方程式 \eqref{opt:eq-care} の残差の最大値は $10^{-10}$ 以下だった（丸め誤差の大きさで、正確な値は計算環境で変わる）。$P$ の固有値は $0.144$、$0.793$、$3.02$、$110.3$ で、\ref{opt:care-stabilizing-solution.5} のとおり正定値である。
+3. **LQR の利得**：$K=R^{-1}B^{\top}P\approx(-1.000,\ -2.246,\ -30.59,\ -6.721)$ で、閉ループ $A-BK$ の固有値は $-5.561$、$-4.054$、$-0.791\pm0.494\mathrm i$ であり、$H$ の安定な固有値と一致する（$A-SP$ は $\Lambda$ と相似）。\ref{opt:pendulum-pole-placement} の極配置の利得と比べると、傾きへの利得が小さく（$-30.6$ と $-49.3$）、制御の大きさを費用に入れたことが反映されている。
+4. **リッカチ微分方程式の収束**：$\dot\Pi=\mathcal G(\Pi)$、$\Pi(0)=0$ を数値的に解く（`scipy.integrate.solve_ivp`、相対許容誤差 $10^{-10}$）と、$\Pi(\tau)$ と $P$ の差の成分の最大値は $\tau=1,2,5,10$ でそれぞれ約 $35.9$、$13.1$、$0.131$、$4.6\times10^{-5}$ で、\ref{opt:riccati-convergence-care} のとおり $P$ に近づく。
+5. **オブザーバと分離原理**：台車の位置と傾きだけを測る $C_{m}=\begin{pmatrix}1&0&0&0\\0&0&1&0\end{pmatrix}$ では $\operatorname{rank}\mathcal O(C_{m},A)=4$ で可観測である。$A-LC_{m}$ の固有値を $-6,-7,-8,-9$ に置く $L$ を双対系の極配置（`place_poles(A.T, Cm.T, ...)`）で求め、$\mathcal A$ の固有値を計算すると $-9,-8,-7,-6,-5.561,-4.054,-0.791\pm0.494\mathrm i$ で、\ref{opt:separation-principle.2} のとおり二つの固有値の集合の和になっている。
+:::
+
+## 問題 {#opt:sec-lqri-problems}
+
+::: problem {#opt:prob-lqri-scalar}
+$n=m=1$、$\dot x=ax+u$、$J=\int_{0}^{\infty}(qx^{2}+u^{2})dt$（$q>0$）の最適なフィードバックと最小の費用を求めよ。$q\to0$ と $q\to\infty$ で閉ループの固有値がどうなるかを述べよ。
+:::
+
+::: solution
+$B=1$、$C=\sqrt q$、$R=1$ で、\ref{opt:care-scalar-example} から安定化解は $p=a+\sqrt{a^{2}+q}$、最適なフィードバックは $u=-(a+\sqrt{a^{2}+q})x$、最小の費用は $(a+\sqrt{a^{2}+q})\xi^{2}$ である（\ref{opt:lqr-infinite-horizon}）。閉ループの固有値は $-\sqrt{a^{2}+q}$ である。$q\to0$ では $-\abs a$ に近づき、$a>0$ なら不安定な固有値 $a$ を鏡に映した $-a$ に、$a<0$ なら元の $a$ のままに近づく（制御を使うのが割に合わなくなり、安定化に必要な最小限しか使わない）。$q\to\infty$ では $-\infty$ に発散し、状態のずれを強く嫌うほど速く原点に戻す。
+:::
+
+::: problem {#opt:prob-lqri-observer-double}
+二重積分器 $A=\begin{pmatrix}0&1\\0&0\end{pmatrix}$ で位置だけを測る（$C=(1,0)$）とき、$A-LC$ の固有値を $-\ell,-\ell$（$\ell>0$）にする $L$ を求めよ。
+:::
+
+::: solution
+$L=(l_{1},l_{2})^{\top}$ とすると $A-LC=\begin{pmatrix}-l_{1}&1\\-l_{2}&0\end{pmatrix}$ で、固有多項式は $t^{2}+l_{1}t+l_{2}$ である。$(t+\ell)^{2}=t^{2}+2\ell t+\ell^{2}$ と比べて $L=(2\ell,\ell^{2})^{\top}$ である。速度の推定は位置の推定誤差に $\ell^{2}$ を掛けて修正し、$\ell$ を大きくすると誤差は速く消えるが、測定に雑音があれば雑音も強く増幅される。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{opt:lqr-infinite-horizon} の証明は、有限区間の平方完成（\ref{opt:lqr-completing-square}）に定数の $P$ を入れるだけで、ハミルトン行列は安定化解の存在にだけ使った。費用が有限な制御の軌道が $0$ に近づくこと（Step 3）には可検出性だけを使い、可観測性は要らない。分離原理は最適性とは関係のない、行列の相似だけの主張である。
+
+**変形と一般化.** 無限時間の線形二次レギュレータと代数リッカチ方程式の理論は、R. E. Kalman, "Contributions to the theory of optimal control", *Bol. Soc. Mat. Mexicana* (2) 5 (1960) 102–119 に始まり（書誌は \see{opt:page-lqr} の補足で確認したもの）、可安定性・可検出性の条件での完全な扱いは J. C. Willems（1971、\ref{opt:page-lyapunov-riccati} の補足）などによって整えられたとされる（二次資料による）。オブザーバは D. G. Luenberger, "Observing the state of a linear system", *IEEE Trans. Military Electronics* 8 (1964) 74–80 と "Observers for multivariable systems", *IEEE Trans. Automat. Control* 11 (1966) 190–197 による（書誌と要旨は出版社の記録で 2027-01-01 確認。後者は次数 $n-p$ の縮小次元オブザーバを扱う）。雑音のある系では、オブザーバの利得を定常カルマンフィルタの利得に選ぶのが最適である（\see{stat:page-steady-state-kalman}）。
+
+**高い視点から.** 分離原理は、状態フィードバックとオブザーバを並べた系が、座標 $(x,e)$ で「誤差は勝手に消え、状態は誤差に押されながら安定に戻る」という一方向の結合（ブロック三角形）になることを言っている。比喩で言えば、地図（オブザーバ）を見ながら運転するとき、地図の誤差は運転の仕方に関係なく自分で直っていき、運転手は地図が正しいつもりでハンドルを切ってよい。ただし、誤差が消えるまでの過渡的な振る舞いや、モデルの誤差に対する頑健さは保証されない。それを扱うのが次のページの $H_{\infty}$ 制御の考え方である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

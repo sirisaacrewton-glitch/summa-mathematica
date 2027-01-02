@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>完全抽象性の問題 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/03-computation/11-domain-theory/07-full-abstraction.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 完全抽象性の問題 {#comp:page-full-abstraction keywords="full abstraction problem for PCF, parallel or is continuous but not PCF definable, sequentiality, Plotkin's test terms, failure of full abstraction of the Scott model, reduction of open terms commutes with substitution, Milner's fully abstract model, game semantics, Abramsky Jagadeesan Malacaria, Hyland Ong, Nickau, Loader undecidability of finitary PCF, probabilistic powerdomain, Jung-Tix problem, quasi-Borel predomains, quantum cpos"}
+
+前ページで、PCF のスコットモデルは適切で、意味が等しい項は観察同値であること（\tref{comp:pcf-observational-soundness}）を示した。本ページでは、その逆が成り立たない、すなわちスコットモデルは**完全抽象でない**ことを証明する。鍵は**並列 or**（\ref{comp:parallel-or}）である：$\mathrm{por}(\mathrm{true},\bot)=\mathrm{por}(\bot,\mathrm{true})=\mathrm{true}$ となる連続写像は、「どちらか一方の引数を先に計算する」逐次的な PCF では書けない（\tref{comp:por-not-definable}）。プロトキンの例にならって、$\mathrm{por}$ を引数にとったときだけ違いが出る二つの項 $T_{\mathbf{tt}},T_{\mathbf{ff}}$ を作ると、それらは観察同値だが意味が異なる（\tref{comp:scott-not-fully-abstract}）。後半では、この問題のその後――$\mathrm{por}$ を加えた言語の完全抽象性、ミルナーの完全抽象モデル、ゲーム意味論による解決、ローダーの決定不能性――と、確率的・量子的プログラムの領域理論の最近の進展を、確かめた出典とともに述べる。
+
+> 資料：前ページの資料欄と同じ。本ページの証明は、開いた項の簡約と代入の交換（\ref{comp:reduction-substitution}）を使って本サイトで組み立てたもので、原論文の議論と同じではない。後半の文献情報は各項目に確認の範囲と日付を記した。
+
+## 記法と定義の確認 {#comp:sec-fabs-notation}
+
+::: notation
+- PCF の型と項、値、簡約 $\to$、評価文脈、収束 $\Downarrow$ と発散 $\Uparrow$、分解と決定性、閉項の計算は \ref{comp:pcf-syntax}, \ref{comp:pcf-reduction}, \ref{comp:pcf-decomposition}, \ref{comp:pcf-run} のとおり。表示的意味論、健全性、適切性、観察同値、完全抽象性は \ref{comp:pcf-denotation}, \tref{comp:pcf-soundness}, \tref{comp:pcf-adequacy}, \ref{comp:pcf-observational-equivalence} のとおり。
+- $\Omega\defeq\Omega_{o}=\mathbf{fix}(\lambda x^{o}.x^{o})$ は発散し、$[\![\Omega]\!]=\bot$ である（前ページの例）。
+- 閉項の組による同時代入を $K[\vec N/\vec x]$ と書く。
+- **選択公理**：このページでは使わない。
+:::
+
+## 開いた項の簡約 {#comp:sec-fabs-open}
+
+::: lemma 簡約と代入の交換 {#comp:reduction-substitution keywords="reduction of open PCF terms commutes with substitution of closed terms; substituting into an evaluation context gives an evaluation context; innermost frame of a stuck term" index="簡約と代入の交換|かんやくとだいにゅうのこうかん"}
+$\vec N$ を閉項の組、$\vec x$ を対応する型の変数の組とする。
+1. $K\to K'$ なら $K[\vec N/\vec x]\to K'[\vec N/\vec x]$ である。したがって $K\to^{\ast}K'$ なら $K[\vec N/\vec x]\to^{\ast}K'[\vec N/\vec x]$ であり、$K$ から無限の簡約の列があれば、$K[\vec N/\vec x]$ からもある。
+2. 評価文脈 $E$ について、$E[K][\vec N/\vec x]=E'[K[\vec N/\vec x]]$ となる評価文脈 $E'$ がある（$E$ の中の項に代入したもの）。
+3. 空でない評価文脈 $E$ は、評価文脈 $E_{1}$ と一段の枠 $C\in\{[\,]\,Q,\ \mathbf{succ}([\,]),\ \mathbf{pred}([\,]),\ \mathbf{zero?}([\,]),\ \mathbf{if}\ [\,]\ \mathbf{then}\ Q\ \mathbf{else}\ R\}$ によって $E=E_{1}[C]$ と書ける。$E[x^{\tau}]$ が型をもち $\tau$ が関数型なら、$C=[\,]\,Q$ である。
+:::
+
+::: proof
+1. $K\to K'$ の導出に関する帰納法。β の基本規則 $(\lambda y.P)Q\to P[Q/y]$ では、束縛変数 $y$ を $\vec x$ と異なるようにとる（$\vec N$ は閉項なので捕獲は起きない）と、左辺に代入したものは $(\lambda y.P[\vec N/\vec x])\,Q[\vec N/\vec x]$ で、これは $P[\vec N/\vec x][Q[\vec N/\vec x]/y]$ に簡約される。代入の補題（\ref{logic:lambda-substitution-lemma}。$y\notin\mathrm{FV}(\vec N)$ なので、同時代入でも一つずつの代入を繰り返せばよい）から、これは $P[Q/y][\vec N/\vec x]$ に等しい。$\mathbf{fix}$ の規則は代入と明らかに可換で、算術と条件の規則は、数字と真偽値が閉項なので代入で変わらない。文脈規則は帰納法の仮定から従う。後半は前半の繰り返しである。
+2. $E$ の構成に関する帰納法。$E=[\,]$ なら $E'=[\,]$。$E=E_{0}\,Q$ なら $E'=E_{0}'\,Q[\vec N/\vec x]$ で、他の形も同様である。
+3. $E$ の構成に関する帰納法。$E=C[\,]$ の形（$E=E_{0}\,Q$ で $E_{0}=[\,]$ など）なら $E_{1}=[\,]$。$E=E_{0}\,Q$ で $E_{0}\neq[\,]$ なら、$E_{0}=E_{2}[C]$ として $E_{1}=E_{2}\,Q$ とおけばよい（他の形も同様）。型については、$\mathbf{succ}$, $\mathbf{pred}$, $\mathbf{zero?}$ の引数は $\iota$、$\mathbf{if}$ の条件は $o$ でなければならない（\ref{comp:pcf-syntax}）ので、穴の中身が関数型なら枠は $[\,]\,Q$ しかない。
+:::
+
+::: corollary 開いた項の計算の行き先 {#comp:open-run keywords="the reduction sequence of an open term diverges, reaches a value, or gets stuck on a free variable" index="開いた項の計算|ひらいたこうのけいさん"}
+型をもつ項 $K$ からの簡約の列はただ一つに決まり、次のどれか一つが起こる：(i) 無限に続く。(ii) 値 $V$ で終わる。(iii) 評価文脈 $E$ と変数 $x$ による $E[x]$ の形の項で終わる。
+:::
+
+::: proof
+\ref{comp:pcf-decomposition.1}・\ref{comp:pcf-decomposition.2} から、列の各項は値か、ただ一通りに簡約されるか、$E[x]$ の形であり、この三つは排他的である。簡約が止まるのは値か $E[x]$ に達したときだけである。
+:::
+
+## 並列 or {#comp:sec-fabs-por}
+
+::: definition 並列 or {#comp:parallel-or keywords="parallel or: por(true, bot) = por(bot, true) = true, por(false, false) = false" index="並列 or|へいれつおあ, 並列論理和|へいれつろんりわ"}
+$\mathrm{por}\in[\![o\to o\to o]\!]=[\mathbb{B}_{\bot}\to[\mathbb{B}_{\bot}\to\mathbb{B}_{\bot}]]$ を、$\mathrm{por}(a)(b)\defeq\mathrm{true}$（$a=\mathrm{true}$ または $b=\mathrm{true}$ のとき）、$\mathrm{false}$（$a=b=\mathrm{false}$ のとき）、$\bot$（それ以外）で定める。$\mathrm{por}(a)$ と $\mathrm{por}$ は有限の dcpo の間の単調写像なので連続であり（有限の dcpo では有向集合が最大元をもつ）、$\mathrm{por}$ は $[\![o\to o\to o]\!]$ の元である。
+:::
+
+::: intuition
+並列 or は、二つの引数のどちらか一方でも真とわかれば、もう一方が止まらなくても真を返す「or」である。実現するには二つの計算を並行して進める必要があり、どちらかを先に計算する逐次的な計算では書けない。
+:::
+
+::: lemma 逐次性の補題 {#comp:sequentiality-lemma keywords="no closed PCF term P of type o -> o -> o satisfies P tt Omega -> tt, P Omega tt -> tt and P ff ff -> ff" index="逐次性の補題|ちくじせいのほだい" refname="PCF の逐次性の補題"}
+型 $o\to o\to o$ の閉項 $P$ で、$P\,\mathbf{tt}\,\Omega\Downarrow\mathbf{tt}$、$P\,\Omega\,\mathbf{tt}\Downarrow\mathbf{tt}$、$P\,\mathbf{ff}\,\mathbf{ff}\Downarrow\mathbf{ff}$ をすべて満たすものはない。
+:::
+
+::: intuition
+PCF のプログラムは、二つの真偽値の引数のうち、どちらを先に調べるかを計算の途中で一つに決めてしまう。先に調べた引数が止まらなければ、全体も止まらない。そのため、どちらの引数が止まらなくても真を返す「並列 or」のような振る舞いはできない。
+:::
+
+::: proof
+そのような $P$ があると仮定する。型 $o$ の異なる変数 $x,y$ をとり、$K\defeq P\,x\,y$（自由変数は $x,y$ だけ）からの簡約の列を考える。\ref{comp:open-run} の三つの場合に分ける。各場合で、閉項 $P\,M_{1}\,M_{2}=K[M_{1}/x,M_{2}/y]$ の振る舞いを \ref{comp:reduction-substitution.1} で調べる。
+
+**Step 1（無限に続く場合）.** 【主張：$P\,\mathbf{tt}\,\Omega$ が発散する】 \ref{comp:reduction-substitution.1} から $K[\mathbf{tt}/x,\Omega/y]=P\,\mathbf{tt}\,\Omega$ からの無限の簡約の列がある。閉項の簡約の列はただ一つ（\ref{comp:pcf-run.1}）なので、それは値に達しない。仮定 $P\,\mathbf{tt}\,\Omega\Downarrow\mathbf{tt}$ に矛盾する。
+
+**Step 2（値で終わる場合）.** 【主張：$K\to^{\ast}V$ なら矛盾】 $V$ は型 $o$ の値なので $\mathbf{tt}$ か $\mathbf{ff}$ で、閉項である。\ref{comp:reduction-substitution.1} から $P\,\mathbf{tt}\,\Omega\to^{\ast}V$ かつ $P\,\mathbf{ff}\,\mathbf{ff}\to^{\ast}V$ である。収束先の値は一つなので（\ref{comp:pcf-run.1}）、仮定から $V=\mathbf{tt}$ かつ $V=\mathbf{ff}$ となり矛盾する。
+
+**Step 3（変数で止まる場合）.** 【主張：$K\to^{\ast}E[x]$ なら $P\,\Omega\,\mathbf{tt}$ が、$K\to^{\ast}E[y]$ なら $P\,\mathbf{tt}\,\Omega$ が発散する】 $K\to^{\ast}E[x]$ とする。\ref{comp:reduction-substitution.1}・\ref{comp:reduction-substitution.2} から、$P\,\Omega\,\mathbf{tt}=K[\Omega/x,\mathbf{tt}/y]\to^{\ast}E'[\Omega]$ となる閉じた評価文脈 $E'$ がある。$\Omega$ は発散するので、\ref{comp:pcf-run.2} から $E'[\Omega]$ は発散し、閉項の簡約の列はただ一つなので $P\,\Omega\,\mathbf{tt}$ も発散する。仮定 $P\,\Omega\,\mathbf{tt}\Downarrow\mathbf{tt}$ に矛盾する。$E[y]$ の場合は $x,y$ の役割を入れ替え、$P\,\mathbf{tt}\,\Omega$ について同じ議論をする。
+
+三つの場合すべてで矛盾するので、そのような $P$ はない。
+
+::: hypcheck
+- **三つの仮定**：$P\,\mathbf{tt}\,\Omega\Downarrow\mathbf{tt}$ は Step 1・2・3（$E[y]$ の場合）で、$P\,\Omega\,\mathbf{tt}\Downarrow\mathbf{tt}$ は Step 3（$E[x]$ の場合）で、$P\,\mathbf{ff}\,\mathbf{ff}\Downarrow\mathbf{ff}$ は Step 2 でだけ使った。最後の仮定を外すと、定数関数 $\lambda x.\lambda y.\mathbf{tt}$ が残りの二つを満たす。
+- **決定性**：Step 1・3 で、「無限の列がある」「発散する項を経由する」から「値に達しない」を導くのに使った。簡約が非決定的な言語（二つの引数を交互に計算してよい言語）では、この議論は成り立たない。
+- **開いた項の分解**：\ref{comp:open-run} を通して、$K$ の計算が「どちらかの変数を最初に必要とする」ことを取り出すのに使った。これが逐次性の核心である。
+:::
+:::
+
+::: theorem 並列 or は定義できない {#comp:por-not-definable keywords="parallel or is a continuous function in the Scott model of PCF that is not the denotation of any closed PCF term" index="並列 or の定義不能性|へいれつおあのていぎふのうせい" refname="並列 or の定義不能性"}
+$[\![P]\!]=\mathrm{por}$ となる型 $o\to o\to o$ の閉項 $P$ はない。
+:::
+
+::: intuition
+並列 or はスコットモデルの中にある正当な連続関数だが、PCF のどのプログラムもそれを意味としてもたない。モデルには、言語で書けるものより多くの関数が含まれている。
+:::
+
+::: proof
+$[\![P]\!]=\mathrm{por}$ とすると、$[\![P\,\mathbf{tt}\,\Omega]\!]=\mathrm{por}(\mathrm{true})(\bot)=\mathrm{true}$、$[\![P\,\Omega\,\mathbf{tt}]\!]=\mathrm{true}$、$[\![P\,\mathbf{ff}\,\mathbf{ff}]\!]=\mathrm{false}$ である（$[\![\Omega]\!]=\bot$）。適切性（\tref{comp:pcf-adequacy}）から三つの収束が成り立ち、\tref{comp:sequentiality-lemma} に矛盾する。
+:::
+
+## スコットモデルは完全抽象でない {#comp:sec-fabs-failure}
+
+::: definition プロトキンの検査項 {#comp:plotkin-test-terms keywords="Plotkin's test terms T_tt and T_ff of type (o -> o -> o) -> o distinguishing parallel or" index="プロトキンの検査項|ぷろときんのけんさこう"}
+$b\in\{\mathbf{tt},\mathbf{ff}\}$ について、型 $(o\to o\to o)\to o$ の閉項を
+$$
+\begin{aligned}
+T_{b}\defeq\lambda f.\ &\mathbf{if}\ f\,\mathbf{tt}\,\Omega\ \mathbf{then}\ A_{b}\ \mathbf{else}\ \Omega,\\
+A_{b}\defeq\ &\mathbf{if}\ f\,\Omega\,\mathbf{tt}\ \mathbf{then}\ \bigl(\mathbf{if}\ f\,\mathbf{ff}\,\mathbf{ff}\ \mathbf{then}\ \Omega\ \mathbf{else}\ b\bigr)\ \mathbf{else}\ \Omega
+\end{aligned}
+$$
+と定める（$f$ は型 $o\to o\to o$ の変数）。
+:::
+
+::: intuition
+$T_{b}$ は、受け取った関数 $f$ が「並列 or」と同じ三つの振る舞いをするかを順に調べ、すべて合格したときだけ $b$ を返す。PCF の中には合格する関数がないので、PCF の中では $T_{\mathbf{tt}}$ と $T_{\mathbf{ff}}$ は区別できない。しかし意味の世界には並列 or があるので、意味は異なる。
+:::
+
+::: lemma 検査項は必ず発散する {#comp:test-terms-diverge keywords="for every closed PCF term P, T_b P diverges" index="検査項の発散|けんさこうのはっさん"}
+型 $o\to o\to o$ のすべての閉項 $P$ について、$T_{b}\,P$ は発散する。
+:::
+
+::: proof
+$T_{b}\,P\Downarrow V$ と仮定する。$T_{b}\,P\to\mathbf{if}\ P\,\mathbf{tt}\,\Omega\ \mathbf{then}\ A_{b}'\ \mathbf{else}\ \Omega$（$A_{b}'\defeq A_{b}[P/f]$）で、これは評価文脈 $\mathbf{if}\ [\,]\ \mathbf{then}\ A_{b}'\ \mathbf{else}\ \Omega$ に $P\,\mathbf{tt}\,\Omega$ を入れたものである。\ref{comp:pcf-run.2} から $P\,\mathbf{tt}\,\Omega\Downarrow W$ で、ただ一つの簡約の列は $\mathbf{if}\ W\ \mathbf{then}\ A_{b}'\ \mathbf{else}\ \Omega$ を通る。$W=\mathbf{ff}$ なら次に $\Omega$ に簡約されて発散するので、$W=\mathbf{tt}$ であり、列は $A_{b}'$ を通る。同じ議論を $A_{b}'$ に使うと $P\,\Omega\,\mathbf{tt}\Downarrow\mathbf{tt}$ で、列は $\mathbf{if}\ P\,\mathbf{ff}\,\mathbf{ff}\ \mathbf{then}\ \Omega\ \mathbf{else}\ b$ を通り、さらに $P\,\mathbf{ff}\,\mathbf{ff}\Downarrow\mathbf{ff}$（$\mathbf{tt}$ なら $\Omega$ に進んで発散する）である。これは \tref{comp:sequentiality-lemma} に矛盾する。
+:::
+
+::: lemma 常に発散する関数の観察同値 {#comp:always-diverging-equivalent keywords="two closed terms of type sigma -> o that diverge on every closed argument are observationally equivalent" index="常に発散する関数|つねにはっさんするかんすう"}
+型 $\sigma\to o$ の閉項 $T,T'$ が、型 $\sigma$ のすべての閉項 $Q$ について $T\,Q\Uparrow$ かつ $T'\,Q\Uparrow$ を満たすなら、$T\cong T'$ である。
+:::
+
+::: proof
+型 $\sigma\to o$ の変数を $z$ とする。自由変数が $z$ だけの基底型の項 $K$ と値 $V$ について、「$K[T/z]\to^{n}V$ なら $K[T'/z]\Downarrow V$」を $n$ に関する帰納法で示す。$T,T'$ の役割は対称なので、これで観察同値が従う。$K$ に \ref{comp:pcf-decomposition.1} を使う。
+
+**Step 1（$K$ が値の場合）.** 【主張：$K[T'/z]\Downarrow V$】 $K$ は基底型の値なので数字か真偽値で、$z$ を含まない。$K[T/z]=K=V$ かつ $K[T'/z]=K$ である。
+
+**Step 2（$K\to K'$ の場合）.** 【主張：$K[T'/z]\Downarrow V$】 \ref{comp:reduction-substitution.1} から $K[T/z]\to K'[T/z]$ で、閉項の簡約はただ一通り（\ref{comp:pcf-decomposition.3}）なので、$K[T/z]$ は値でなく $n\ge1$、$K'[T/z]\to^{n-1}V$ である。$K'$ の自由変数は $z$ だけで型は変わらない（\ref{comp:pcf-decomposition.2}）ので、帰納法の仮定から $K'[T'/z]\Downarrow V$ であり、$K[T'/z]\to K'[T'/z]$ から $K[T'/z]\Downarrow V$ である。
+
+**Step 3（$K=E[z]$ の場合）.** 【主張：この場合は起こらない】 $K$ は基底型で $z$ は関数型なので $E\neq[\,]$ で、\ref{comp:reduction-substitution.3} から $E=E_{1}[[\,]\,Q]$ と書ける。$Q$ は型 $\sigma$ で、自由変数は $z$ だけである。\ref{comp:reduction-substitution.2} から $K[T/z]=E_{1}'[T\,Q']$（$E_{1}'$ は閉じた評価文脈、$Q'\defeq Q[T/z]$ は型 $\sigma$ の閉項）である。仮定から $T\,Q'$ は発散し、\ref{comp:pcf-run.2} から $K[T/z]$ も発散する。これは $K[T/z]\to^{n}V$ に矛盾する。
+
+::: hypcheck
+- **すべての閉項 $Q$ での発散**：Step 3 で、$Q'=Q[T/z]$ という $T$ 自身を含む引数についても発散を使った。特定の引数についての仮定だけでは足りない。
+- **$z$ が関数型であること**：Step 3 で、$z$ が評価の位置に現れるなら必ず引数に適用されていることに使った。
+- **決定性**：Step 2 で $K[T/z]$ の一歩目が $K'[T/z]$ であることに使った。
+:::
+:::
+
+::: theorem スコットモデルは完全抽象でない {#comp:scott-not-fully-abstract keywords="the Scott model of PCF is adequate but not fully abstract: T_tt and T_ff are observationally equivalent but have different denotations" index="完全抽象性の失敗|かんぜんちゅうしょうせいのしっぱい" refname="PCF のスコットモデルは完全抽象でない"}
+$T_{\mathbf{tt}}\cong T_{\mathbf{ff}}$ だが $[\![T_{\mathbf{tt}}]\!]\neq[\![T_{\mathbf{ff}}]\!]$ である。したがって PCF のスコットモデルは完全抽象でない。
+:::
+
+::: intuition
+PCF の中のどんなプログラムを使っても区別できない二つの項が、スコットモデルでは異なる意味をもつ。違いを見分けられるのは、PCF では書けない並列 or だけだからである。
+:::
+
+::: proof
+\tref{comp:test-terms-diverge} から $T_{\mathbf{tt}},T_{\mathbf{ff}}$ はすべての閉項 $P$ で発散するので、\tref{comp:always-diverging-equivalent} から $T_{\mathbf{tt}}\cong T_{\mathbf{ff}}$ である。一方、$[\![T_{b}]\!]$ を $\mathrm{por}$ に適用すると、表示的意味論の定義（$c$ は条件の意味、$[\![\Omega]\!]=\bot$）から
+$$
+[\![T_{b}]\!](\mathrm{por})=c\bigl(\mathrm{true},\ c(\mathrm{true},\ c(\mathrm{false},\bot,[\![b]\!]),\bot),\ \bot\bigr)=[\![b]\!]
+$$
+となる（$\mathrm{por}(\mathrm{true})(\bot)=\mathrm{por}(\bot)(\mathrm{true})=\mathrm{true}$、$\mathrm{por}(\mathrm{false})(\mathrm{false})=\mathrm{false}$）。$[\![\mathbf{tt}]\!]\neq[\![\mathbf{ff}]\!]$ なので、$[\![T_{\mathbf{tt}}]\!]\neq[\![T_{\mathbf{ff}}]\!]$ である。
+:::
+
+::: remark
+同じ証明で、$T_{\mathbf{tt}}$ も $T_{\mathbf{ff}}$ も $\lambda f.\Omega$ と観察同値であり、しかも $[\![\lambda f.\Omega]\!]$ は定数 $\bot$ なので三つの意味はすべて異なる。$T_{b}$ が $\mathrm{por}$ 以外の元（PCF で定義できる元）で値をとらないことは、\tref{comp:test-terms-diverge} と適切性から従う：$P$ が閉項なら $[\![T_{b}]\!]([\![P]\!])=[\![T_{b}\,P]\!]=\bot$ である。
+:::
+
+## その後の展開 {#comp:sec-fabs-history}
+
+::: fact 並列 or を加えた PCF の完全抽象性 {#comp:pcf-por-fully-abstract keywords="PCF extended with parallel or is fully abstract for the Scott model (Plotkin 1977)" index="並列 or つき PCF|へいれつおあつきぴーしーえふ"}
+PCF に並列 or にあたる構成を加えた言語では、観察同値とスコットモデルでの意味の等しさが一致する（G. D. Plotkin, *Theoretical Computer Science* 5 (1977), 223–255。同論文の要旨と二次資料の要約で「並列的な機能を加えると、考察した意味論の一つで振る舞いの同値と表示の同値が一致する」ことを 2027-01-02 に確認。証明は読んでいない）。
+:::
+
+::: fact ミルナーの完全抽象モデル {#comp:milner-fully-abstract keywords="Milner 1977: under reasonable assumptions there is a unique fully abstract extensional model of PCF, constructed syntactically" index="ミルナーの完全抽象モデル|みるなーのかんぜんちゅうしょうもでる"}
+R. Milner, Fully abstract models of typed λ-calculi, *Theoretical Computer Science* 4 (1977), 1–22 は、妥当な仮定の下で PCF のような型付きラムダ計算に外延的な完全抽象モデルがただ一つあることを示し、それを構文を使って構成した（書誌は DBLP と同誌の書誌データベースで、内容は K. Mulmuley の学位論文の要旨による二次資料で 2027-01-02 に確認）。
+:::
+
+ミルナーのモデルは構文から作られるので、「構文によらない数学的な記述」を求める問題（**完全抽象性の問題**）が残った。その答えの一つが**ゲーム意味論**である。
+
+::: fact ゲーム意味論による完全抽象モデル {#comp:game-semantics-full-abstraction keywords="game semantics: Abramsky-Jagadeesan-Malacaria 2000, Hyland-Ong 2000, Nickau 1994; fully abstract model as a quotient of an intensional games model" index="ゲーム意味論|げーむいみろん"}
+1. S. Abramsky, R. Jagadeesan, P. Malacaria, Full abstraction for PCF, *Information and Computation* 163 (2000), 409–470：型をゲーム、項を履歴によらない戦略として解釈する内包的なモデルを作り、それが PCF での定義可能性をとらえることを示したうえで、内在的な前順序で割って順序外延的な完全抽象モデルを得た。
+2. J. M. E. Hyland, C.-H. L. Ong, On full abstraction for PCF: I, II, and III, *Information and Computation* 163 (2000), 285–408：問いと答えの対話からなるゲームと戦略によって、独立に PCF の完全抽象モデルを構成した。
+3. H. Nickau, Hereditarily sequential functionals, in: *Logical Foundations of Computer Science (LFCS 1994)*, Lecture Notes in Computer Science 813, Springer, 1994, 253–264：遺伝的に逐次的な汎関数をゲームで記述した、同時期の独立な研究である。
+
+（書誌と要旨は、1・2 はオックスフォード大学の機関リポジトリと arXiv の版（arXiv:1311.6125）、3 は出版社の書誌と要旨で 2027-01-02 に確認。本文は読んでいない。）
+:::
+
+::: fact ローダーの決定不能性 {#comp:loader-undecidable keywords="Loader 2001: observational equivalence of finitary PCF is undecidable; no effectively presentable fully abstract model" index="ローダーの定理|ろーだーのていり, 有限 PCF|ゆうげんぴーしーえふ"}
+R. Loader, Finitary PCF is not decidable, *Theoretical Computer Science* 266 (2001), 341–364：真偽値だけを基底型とし、条件分岐と $\bot$ を表す項をもつ型付きラムダ計算（**有限 PCF**）について、観察同値が決定不能であることを示した（書誌は複数の文献表と DOI で、主張は Abramsky–Jagadeesan–Malacaria の arXiv 版などの二次資料で 2027-01-02 に確認）。有限 PCF の各型の意味は有限集合になるが、それでも観察同値は決定できない。したがって、有限の型で要素を計算で列挙できるような「具体的な」完全抽象モデルは存在しえない。
+:::
+
+::: remark
+本ページの議論の位置づけ：並列 or がスコットモデルにあることが完全抽象性を壊した。ゲーム意味論は、逆に「逐次的な計算の振る舞い（対話の順序）」を意味に含めることで並列 or を排除し、その商として完全抽象モデルを得た。ローダーの定理は、この商をとる操作が本質的に計算できないことを示している。
+:::
+
+## 最近の進展：確率的・量子的プログラムの領域理論 {#comp:sec-fabs-recent}
+
+以下は 2027-01-02 に WebSearch で確かめた範囲の記述で、論文の本文は読んでいない（要旨・書誌による）。
+
+- **確率的冪領域とその困難.** C. Jones, G. D. Plotkin, A probabilistic powerdomain of evaluations, *Proc. 4th IEEE Symposium on Logic in Computer Science (LICS 1989)*, 186–195 は、スコット位相の上の $[0,1]$ 値の連続な評価（valuation）による確率的冪領域を導入し、それがモナドをなすことを示した。A. Jung, R. Tix, The troublesome probabilistic powerdomain, *Electron. Notes Theor. Comput. Sci.* 13 (1998) は、確率的冪領域と関数空間の両方で閉じた連続 dcpo のクラスを見つける問題（**ユング–ティックスの問題**）の困難を論じた。2026 年 8 月に arXiv に投稿された Y. Chen, H. Kou, Z. Lyu, Finite-valuation approximable structures: a solution to the Jung–Tix problem of probabilistic powerdomains（arXiv:2608.03073、第 3 版 2026-09-10）は、デカルト閉で二つの評価の冪領域（部分確率的・確率的）で閉じた連続領域の圏を構成し、この問題の「そのような圏が存在するか」という形に肯定的に答えたと主張している（査読の有無は確認していない）。また X. Xu, Scott products and the Jones–Plotkin problem（arXiv:2612.00680、2026-12-01 投稿）は、任意の dcpo の上でスコット連続な被積分関数について連続な評価による反復積分が交換するか（フビニ–トネリの等式）という問題を、直積のスコット位相と積位相の一致の条件から調べている。
+- **高階の確率的プログラムと連続分布.** M. Vákár, O. Kammar, S. Staton, A domain theory for statistical probabilistic programming, *Proc. ACM Program. Lang.* 3 (POPL 2019), Article 36 は、再帰型・連続な確率分布・ソフトな制約をもつ言語（ベイズ統計のモデルを書く言語）の表示的意味論を、cpo と準ボレル空間を組み合わせた**準ボレル前領域**で与えた。T. Ehrhard, M. Pagani, C. Tasson, Full abstraction for probabilistic PCF, *J. ACM* 65 (2018), no. 4 は、確率的コヒーレンス空間のモデルが確率的 PCF について適切かつ（等式について）完全抽象であることを示した（会議版は POPL 2014）。確率的な選択を加えると、スコットモデルで失敗した完全抽象性が別の種類のモデルで回復する例である。
+- **量子的な領域.** A. Kornell, B. Lindenhovius, M. Mislove, Quantum CPOs, *Proc. QPL 2020*, EPTCS 340 (2021), 174–187 は、$\omega$ 完備半順序の量子版の圏 qCPO を定義し、項の再帰をもつ量子プログラミング言語のモデルを作った（続編 Categories of quantum cpos, arXiv:2406.01816 が 2024 年に投稿された）。X. Jia, A. Kornell, B. Lindenhovius, M. Mislove, V. Zamdzhiev, Semantics for variational quantum programming, *Proc. ACM Program. Lang.* 6 (POPL 2022) は、変分量子アルゴリズムを書くための、古典的な確率的効果と量子的効果をもつ言語に、健全かつ適切な表示的意味論を与えた（DOI 10.1145/3498687）。
+
+## 問題 {#comp:sec-fabs-problems}
+
+::: problem {#comp:prob-fa-left-or}
+逐次的な「左 or」$\mathit{lor}\defeq\lambda x^{o}.\lambda y^{o}.\mathbf{if}\ x\ \mathbf{then}\ \mathbf{tt}\ \mathbf{else}\ y$ について、$[\![\mathit{lor}]\!]$ を $\mathbb{B}_{\bot}\times\mathbb{B}_{\bot}$ の九つの組の上で表にし、$\mathrm{por}$ と比べて $[\![\mathit{lor}]\!]\sqsubseteq\mathrm{por}$ を確かめよ。$[\![T_{b}]\!]([\![\mathit{lor}]\!])$ を求めよ。
+:::
+
+::: solution
+$[\![\mathit{lor}]\!](a)(b)=c(a,\mathrm{true},b)$ なので、$a=\bot$ なら $\bot$、$a=\mathrm{true}$ なら $\mathrm{true}$、$a=\mathrm{false}$ なら $b$ である。$\mathrm{por}$ と異なるのは $(a,b)=(\bot,\mathrm{true})$ だけで、そこで $[\![\mathit{lor}]\!]$ は $\bot$、$\mathrm{por}$ は $\mathrm{true}$ なので、各点で $[\![\mathit{lor}]\!]\sqsubseteq\mathrm{por}$ である。$[\![T_{b}]\!]([\![\mathit{lor}]\!])=c(\mathrm{true},c(\bot,\dots),\bot)=\bot$ である（二つ目の検査 $f\,\Omega\,\mathbf{tt}$ の意味が $\bot$）。
+:::
+
+::: problem {#comp:prob-fa-por-monotone}
+$\mathrm{por}$ の定義を変えて $\mathrm{por}'(\bot)(\bot)\defeq\mathrm{true}$（他は同じ）とすると、$\mathrm{por}'$ は $[\![o\to o\to o]\!]$ の元でなくなることを示せ。
+:::
+
+::: solution
+$\mathrm{por}'(\bot)(\bot)=\mathrm{true}$ で、$\bot\sqsubseteq\mathrm{false}$ なのに $\mathrm{por}'(\mathrm{false})(\mathrm{false})=\mathrm{false}$ であり、$\mathrm{true}\not\sqsubseteq\mathrm{false}$ なので単調でない。連続写像は単調なので（\ref{comp:scott-continuous-basic.1}）、$\mathrm{por}'$ は連続でなく、関数空間の元でない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 逐次性の補題は表示的意味論を使わない純粋に操作的な主張で、意味論は「並列 or の意味が連続写像として存在する」ことと適切性だけに使った。$T_{b}$ の内側の条件の順序（先に $f\,\mathbf{tt}\,\Omega$ を調べる）は本質的でなく、三つの検査をどの順に並べても同じ議論が通る。
+
+**変形と一般化.** 本ページの議論は、$\mathbb{B}_{\bot}$ の代わりに $\N_{\bot}$ を使っても、「二つの引数のどちらかが止まれば答える」関数なら同じ形で進む：逐次性の補題の証明は、開いた項 $P\,x\,y$ の計算が最初にどちらの変数を必要とするかだけを使った。完全抽象性の問題は、状態や例外や並行性をもつ言語についても考えられ、ゲーム意味論はそれらの言語の完全抽象モデルの標準的な道具になった。
+
+**高い視点から.** 領域理論は「計算の結果」を数学的な対象として扱うが、完全抽象性の失敗は、結果だけを見る意味論が「どの順序で入力を読むか」という計算の形を見落とすことを示した。比喩で言えば、スコットモデルは料理の完成写真で、並列 or は「二つの鍋のどちらかが煮えたら出す」という、一人の料理人（逐次的な計算）には作れない料理である。完成写真のカタログにその料理が載っていると、同じ厨房では作れないもの同士の違いが写真の上でだけ区別されてしまう。ゲーム意味論は、写真の代わりに調理の手順そのものを記録することで、厨房でできることとカタログを一致させた。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

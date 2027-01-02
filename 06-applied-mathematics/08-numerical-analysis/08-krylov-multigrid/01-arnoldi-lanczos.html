@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>クリロフ部分空間とアーノルディ過程・ランチョス過程 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/08-krylov-multigrid/01-arnoldi-lanczos.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# クリロフ部分空間とアーノルディ過程・ランチョス過程 {#num:page-krylov-arnoldi-lanczos keywords="Krylov subspace K_k(A, v) = span{v, Av, ..., A^{k-1} v}, grade of a vector with respect to a matrix, invariance of K_d, A^{-1} v lies in K_d, Arnoldi process, orthonormal basis of Krylov subspace, upper Hessenberg matrix H_k = Q_k^* A Q_k, Arnoldi relation A Q_k = Q_{k+1} underline H_k, breakdown h_{k+1,k} = 0 exactly at the grade, Ritz values and Ritz residual h_{k+1,k} |e_k^T y|, Lanczos process for Hermitian matrices, tridiagonal matrix T_k, three-term recurrence, relation between CG residuals and Lanczos vectors, CG iterate x_k = x_0 + Q_k T_k^{-1} ||r_0|| e_1"}
+
+大きな疎行列 $A$ について、ベクトル $v$ から始めて $v,Av,A^{2}v,\dots$ を順に作ることは、行列とベクトルの積だけでできる。これらが張る空間（クリロフ部分空間）の中で近似解や近似固有ベクトルを探すのが**クリロフ部分空間法**で、共役勾配法（\ref{num:conjugate-gradient}）はその代表例である。ただし $v,Av,A^{2}v,\dots$ そのものは、冪乗法（\ref{num:power-method}）と同じ理由で急速に同じ方向へそろってしまい、基底としては使えない。このページでは、クリロフ部分空間の次元の振る舞いを調べたうえで、その正規直交基底を一本ずつ作る**アーノルディ過程**と、エルミート行列の場合にそれが三項漸化式に簡約される**ランチョス過程**を扱い、共役勾配法がランチョス過程と同じものを別の形で計算していることを示す。この系列の後のページ（GMRES、MINRES、前処理）は、すべてこのページの関係式の上に立つ。
+
+## 記法と定義の確認 {#num:sec-ka-notation}
+
+::: notation
+- $\mathbb K$ は $\R$ または $\mathbb C$ とし、$A$ は $n\times n$ の $\mathbb K$ 行列とする。$x\in\mathbb K^{n}$ の共役転置を $x^{*}$、標準内積を $x^{*}y$、その 2 ノルムを $\norm x$ と書く（実の場合は $x^{*}=x^{\top}$）。$e_{k}$ は第 $k$ 単位ベクトルである。
+- 正規直交系・グラム–シュミットの直交化は \ref{lin:gram-schmidt}、ケイリー–ハミルトンの定理は \ref{lin:cayley-hamilton}、最小多項式は \ref{lin:minimal-polynomial}、固有値分解には \ref{lin:spectral-theorem} を使う。
+- 共役勾配法は \ref{num:conjugate-gradient} の漸化式で定め、その性質 \ref{num:cg-properties} を使う。
+- 正方行列 $H=(h_{ij})$ が $i>j+1$ のとき $h_{ij}=0$ を満たすことを、**上ヘッセンベルグ**であるという。
+- 計算はすべて厳密な算術で考える。浮動小数点での振る舞いは \see{num:sec-kc-finite-precision} で述べる。
+- **選択公理**：このページの議論の中では使わない（有限次元の線形代数だけである）。
+:::
+
+## クリロフ部分空間 {#num:sec-ka-krylov}
+
+::: definition クリロフ部分空間とグレード {#num:krylov-subspace keywords="Krylov subspace K_k(A, v) = span{v, Av, ..., A^{k-1} v} = {p(A) v : deg p <= k - 1}; grade d(A, v) = smallest d such that A^d v lies in K_d(A, v)" index="クリロフ部分空間|くりろふぶぶんくうかん, グレード（クリロフ部分空間）|ぐれーど" refname="クリロフ部分空間とグレード"}
+$v\in\mathbb K^{n}$ と $k\ge1$ について
+$$
+\mathcal K_{k}(A,v)\defeq\operatorname{span}\{v,Av,\dots,A^{k-1}v\}
+$$
+を**クリロフ部分空間**という（$\mathcal K_{0}(A,v)\defeq\{0\}$）。$v\neq0$ のとき、$A^{d}v\in\mathcal K_{d}(A,v)$ となる最小の $d\ge1$ を、$A$ に関する $v$ の**グレード**（grade）といい、$d(A,v)$ と書く。
+:::
+
+::: intuition
+クリロフ部分空間は「$v$ に $A$ を高々 $k-1$ 回掛けて、足し合わせて作れるベクトル全体」である。グレードは、$v$ に $A$ を掛け続けたとき、初めて新しい方向が出なくなる回数である。
+:::
+
+$n+1$ 個のベクトル $v,Av,\dots,A^{n}v$ は $\mathbb K^{n}$ の中で 1 次従属なので、グレードは必ず存在する。定義から、$\mathcal K_{k}(A,v)=\{p(A)v:p\text{ は次数 }k-1\text{ 以下の多項式}\}$ である。
+
+::: lemma クリロフ部分空間の次元 {#num:krylov-dimension keywords="dim K_k = k for k <= d, K_k = K_d for k >= d, K_d is A-invariant, A^{-1} v in K_d if A is invertible, d <= degree of the minimal polynomial <= n" index="クリロフ部分空間の次元|くりろふぶぶんくうかんのじげん" refname="クリロフ部分空間の次元"}
+$v\neq0$、$d\defeq d(A,v)$ とする。
+1. $k\le d$ なら $v,Av,\dots,A^{k-1}v$ は 1 次独立で、$\dim\mathcal K_{k}(A,v)=k$ である。
+2. $\mathcal K_{d}(A,v)$ は $A$ で不変（$A\mathcal K_{d}\subset\mathcal K_{d}$）で、$k\ge d$ なら $\mathcal K_{k}(A,v)=\mathcal K_{d}(A,v)$ である。
+3. $A$ が正則なら $A^{-1}v\in\mathcal K_{d}(A,v)$ である。
+4. $d$ は $A$ の最小多項式の次数以下であり、特に $d\le n$ である。
+:::
+
+::: proof
+以下 $\mathcal K_{k}\defeq\mathcal K_{k}(A,v)$ と書く。
+
+**Step 1（1 次独立性）.** 【主張：1。】 ある $k\le d$ で $v,\dots,A^{k-1}v$ が 1 次従属だったとし、自明でない関係 $\sum_{j<k}c_{j}A^{j}v=0$ で $c_{j}\neq0$ となる最大の $j$ を $m$ とする。$m=0$ なら $c_{0}v=0$ で $v\neq0$ に反する。$m\ge1$ なら $A^{m}v=-c_{m}^{-1}\sum_{j<m}c_{j}A^{j}v\in\mathcal K_{m}$ で、$m<k\le d$ はグレードの最小性に反する。よって 1 次独立で、$\dim\mathcal K_{k}=k$ である。
+
+**Step 2（不変性）.** 【主張：2。】 $A\mathcal K_{d}=\operatorname{span}\{Av,\dots,A^{d}v\}$ で、$Av,\dots,A^{d-1}v\in\mathcal K_{d}$、$A^{d}v\in\mathcal K_{d}$（グレードの定義）なので $A\mathcal K_{d}\subset\mathcal K_{d}$ である。すると $j$ についての帰納法で $A^{j}v\in\mathcal K_{d}$（$A^{j+1}v=A(A^{j}v)\in A\mathcal K_{d}\subset\mathcal K_{d}$）がすべての $j\ge0$ で成り立ち、$k\ge d$ なら $\mathcal K_{d}\subset\mathcal K_{k}\subset\mathcal K_{d}$ である。
+
+**Step 3（逆行列）.** 【主張：3。】 $A$ が正則なら、Step 2 から $A$ の $\mathcal K_{d}$ への制限は $\mathcal K_{d}$ から $\mathcal K_{d}$ への単射な線形写像で、$\mathcal K_{d}$ は有限次元なので全射でもある。$v\in\mathcal K_{d}$ なので、$Aw=v$ となる $w\in\mathcal K_{d}$ があり、$w=A^{-1}v$ である。
+
+**Step 4（グレードの上界）.** 【主張：4。】 $A$ の最小多項式 $\mu(t)=t^{m}+\sum_{j<m}a_{j}t^{j}$ について $\mu(A)=0$ なので、$A^{m}v=-\sum_{j<m}a_{j}A^{j}v\in\mathcal K_{m}$ である。グレードの最小性から $d\le m$ で、ケイリー–ハミルトンの定理（\ref{lin:cayley-hamilton}）から $m\le n$ である。
+
+::: hypcheck
+- **$v\neq0$**：Step 1 の $m=0$ の場合に使った。$v=0$ なら全てのクリロフ部分空間は $\{0\}$ で、グレードは定義しない。
+- **$A$ の正則性**：Step 3 だけで使った。$A$ が特異なら、$Av=0$ となる $v\neq0$ について $d=1$ だが、$Ax=v$ はそもそも解をもたないことがある（$A=\begin{pmatrix}0&1\\0&0\end{pmatrix}$、$v=e_{1}$ では $Av=0$、$d=1$ で、$Ax=e_{1}$ は解をもたない）。
+:::
+:::
+
+::: remark
+\ref{num:krylov-dimension.3} を $v=r_{0}\defeq b-Ax_{0}$ に使うと、正則な $A$ について、$Ax=b$ の解 $x^{*}=x_{0}+A^{-1}r_{0}$ は $x_{0}+\mathcal K_{d}(A,r_{0})$ に属する。つまり、解は必ず有限次元のクリロフ部分空間の中にある。クリロフ部分空間法は、$k=1,2,\dots$ と空間を広げながら $x_{0}+\mathcal K_{k}(A,r_{0})$ の中で「最良」の近似を選ぶ方法であり、何を最良とするかで方法が決まる。エネルギーノルムの誤差を最小にするのが共役勾配法（\ref{num:cg-properties.4}）、残差の 2 ノルムを最小にするのが次のページの GMRES である。
+:::
+
+## アーノルディ過程 {#num:sec-ka-arnoldi}
+
+::: definition アーノルディ過程 {#num:arnoldi-process keywords="Arnoldi process: q_1 = v/||v||, h_{ik} = q_i^* A q_k, w_k = A q_k - sum_{i<=k} h_{ik} q_i, h_{k+1,k} = ||w_k||, q_{k+1} = w_k/h_{k+1,k}; stops when h_{k+1,k} = 0; H_k and underline H_k" index="アーノルディ過程|あーのるでぃかてい, ヘッセンベルグ行列|へっせんべるぐぎょうれつ" refname="アーノルディ過程"}
+$v\neq0$ とする。$q_{1}\defeq v/\norm v$ とし、$k=1,2,\dots$ について、$q_{1},\dots,q_{k}$ が定まったら
+$$
+h_{ik}\defeq q_{i}^{*}Aq_{k}\ (1\le i\le k),\qquad w_{k}\defeq Aq_{k}-\sum_{i=1}^{k}h_{ik}q_{i},\qquad h_{k+1,k}\defeq\norm{w_{k}}
+$$
+とおき、$h_{k+1,k}\neq0$ なら $q_{k+1}\defeq w_{k}/h_{k+1,k}$ として続け、$h_{k+1,k}=0$ なら止める。これを**アーノルディ過程**という。$i>k+1$ では $h_{ik}\defeq0$ とおき、$Q_{k}\defeq(q_{1}\ \cdots\ q_{k})$（$n\times k$）、$H_{k}\defeq(h_{ij})_{1\le i,j\le k}$、$\underline H_{k}\defeq(h_{ij})_{1\le i\le k+1,\,1\le j\le k}$ と書く。
+:::
+
+::: intuition
+$Aq_{k}$ を作り、それまでの基底ベクトルの成分をグラム–シュミットの直交化で取り除き、残りを長さ $1$ にして次の基底ベクトルにする。取り除いた係数を並べたものが $H_{k}$ である。
+:::
+
+実際の計算では、$w\leftarrow Aq_{k}$ から始めて $i=1,\dots,k$ の順に $h_{ik}\leftarrow q_{i}^{*}w$、$w\leftarrow w-h_{ik}q_{i}$ と一本ずつ引く形（修正グラム–シュミット法）を使う。厳密な算術ではこれは上の定義と同じ値を与える。実際、$i$ 番目の段階での $w$ は $Aq_{k}-\sum_{j<i}h_{jk}q_{j}$ であり、$q_{i}^{*}q_{j}=0$（$j<i$。下の定理で示す）から $q_{i}^{*}w=q_{i}^{*}Aq_{k}$ となる。二つの形は、浮動小数点での直交性の失われ方が違う。
+
+::: theorem アーノルディ過程の性質 {#num:arnoldi-properties keywords="for v != 0 with grade d the Arnoldi process runs without breakdown for k < d and stops exactly at k = d; q_1, ..., q_k is an orthonormal basis of K_k with nested spans; A Q_k = Q_{k+1} underline H_k for k < d and A Q_d = Q_d H_d; H_k = Q_k^* A Q_k is upper Hessenberg with positive subdiagonal" index="アーノルディの関係式|あーのるでぃのかんけいしき" refname="アーノルディ過程の性質"}
+$v\neq0$、$d\defeq d(A,v)$ とする。
+1. $k<d$ なら $h_{k+1,k}>0$（過程は止まらない）で、$h_{d+1,d}=0$（過程はちょうど $k=d$ で止まる）。
+2. $k\le d$ なら $q_{1},\dots,q_{k}$ は正規直交で、各 $j\le k$ で $\operatorname{span}\{q_{1},\dots,q_{j}\}=\mathcal K_{j}(A,v)$ である。
+3. $k<d$ なら $AQ_{k}=Q_{k+1}\underline H_{k}=Q_{k}H_{k}+h_{k+1,k}q_{k+1}e_{k}^{\top}$ であり、$AQ_{d}=Q_{d}H_{d}$ である。
+4. $k\le d$ なら $H_{k}=Q_{k}^{*}AQ_{k}$ で、$H_{k}$ は上ヘッセンベルグ、その副対角成分 $h_{j+1,j}$（$j<k$）はすべて正である。
+:::
+
+::: intuition
+アーノルディ過程は、クリロフ部分空間が広がり続ける限り新しい正規直交ベクトルを一本ずつ足し、空間が $A$ で閉じた瞬間（グレード $d$）にちょうど止まる。$A$ をこの基底で見た行列が $H_{k}$ で、「各 $Aq_{k}$ は $q_{k+1}$ までしか使わない」ことが上ヘッセンベルグという形に現れる。
+:::
+
+::: proof
+$\mathcal K_{k}\defeq\mathcal K_{k}(A,v)$ と書く。$k\le d$ についての帰納法で、「$q_{1},\dots,q_{k}$ が定義されて正規直交で、$\operatorname{span}\{q_{1},\dots,q_{j}\}=\mathcal K_{j}$（$j\le k$）」を示す。$k=1$ では $q_{1}=v/\norm v$ で成り立つ。$k\le d$ で成り立つとする。
+
+**Step 1（直交性）.** 【主張：$w_{k}$ は $q_{1},\dots,q_{k}$ のすべてに直交する。】 $l\le k$ について、帰納法の仮定の正規直交性から $q_{l}^{*}w_{k}=q_{l}^{*}Aq_{k}-\sum_{i\le k}h_{ik}q_{l}^{*}q_{i}=h_{lk}-h_{lk}=0$ である。
+
+**Step 2（止まる時点）.** 【主張：$w_{k}\neq0\iff k<d$。】 $q_{k}\in\mathcal K_{k}\setminus\mathcal K_{k-1}$ なので（$\mathcal K_{k-1}=\operatorname{span}\{q_{1},\dots,q_{k-1}\}$ に $q_{k}$ は直交し $0$ でない）、$\mathcal K_{k}$ の基底 $v,\dots,A^{k-1}v$（\ref{num:krylov-dimension.1}）で展開した $q_{k}=\sum_{j<k}c_{j}A^{j}v$ の係数 $c_{k-1}$ は $0$ でない。$k<d$ の場合、$Aq_{k}=\sum_{j<k}c_{j}A^{j+1}v$ で、$v,\dots,A^{k}v$ は 1 次独立（$k+1\le d$ と \ref{num:krylov-dimension.1}）だから $Aq_{k}\notin\mathcal K_{k}$ であり、$w_{k}$ は $Aq_{k}$ から $\mathcal K_{k}$ の元を引いたものなので $0$ でない。$k=d$ の場合、\ref{num:krylov-dimension.2} から $Aq_{d}\in\mathcal K_{d}=\operatorname{span}\{q_{1},\dots,q_{d}\}$ で、正規直交基底による展開 $Aq_{d}=\sum_{i\le d}(q_{i}^{*}Aq_{d})q_{i}$ から $w_{d}=0$ である。
+
+**Step 3（帰納法の完成）.** 【主張：$k<d$ なら $q_{k+1}$ が定まり、$q_{1},\dots,q_{k+1}$ は正規直交で $\operatorname{span}\{q_{1},\dots,q_{k+1}\}=\mathcal K_{k+1}$。】 Step 2 から $h_{k+1,k}=\norm{w_{k}}>0$ で $q_{k+1}=w_{k}/h_{k+1,k}$ は長さ $1$、Step 1 から $q_{1},\dots,q_{k}$ に直交する。$Aq_{k}\in A\mathcal K_{k}\subset\mathcal K_{k+1}$ から $q_{k+1}\in\mathcal K_{k+1}$ で、$k+1$ 個の正規直交ベクトルは 1 次独立だから、$\dim\mathcal K_{k+1}\le k+1$ と合わせて $\mathcal K_{k+1}$ を張る。
+
+以上で 1・2 が示された。
+
+**Step 4（関係式とヘッセンベルグ形）.** 【主張：3・4。】 $w_{k}$ の定義を書き直すと、$k<d$ なら $Aq_{k}=\sum_{i=1}^{k+1}h_{ik}q_{i}$、$k=d$ なら $Aq_{d}=\sum_{i=1}^{d}h_{id}q_{i}$ である。これを列ごとに並べたものが 3 である。4 について、$i\le k$、$j\le k$ なら、$Aq_{j}=\sum_{l\le\min(j+1,d)}h_{lj}q_{l}$ と正規直交性から $q_{i}^{*}Aq_{j}=h_{ij}$（$i\le j+1$）、$q_{i}^{*}Aq_{j}=0$（$i>j+1$）で、これは $h_{ij}$ の定義（$i>j+1$ なら $0$）と一致する。よって $Q_{k}^{*}AQ_{k}=H_{k}$ で、$H_{k}$ は上ヘッセンベルグ、副対角成分 $h_{j+1,j}$（$j<k\le d$）は Step 2 から正である。
+
+::: hypcheck
+- **$v\neq0$**：$q_{1}$ の定義と、\ref{num:krylov-dimension.1} を使うところ（Step 2）で使った。
+- **$A$ についての仮定**：何も使っていない。$A$ は特異でも、対称でなくてもよい。
+- **厳密な算術**：Step 1 の直交性は、前の $q_{i}$ が正確に正規直交であることを使う。浮動小数点では直交性が徐々に失われ、修正グラム–シュミット法や再直交化で補う（\see{num:sec-kc-finite-precision}）。
+:::
+:::
+
+::: definition リッツ値 {#num:ritz-values keywords="Ritz values: eigenvalues of H_k = Q_k^* A Q_k; Ritz vectors Q_k y for eigenvectors y of H_k" index="リッツ値|りっつち, リッツベクトル|りっつべくとる" refname="リッツ値"}
+$k\le d(A,v)$ のとき、$H_{k}$ の固有値を（$A$ と $v$ に関する第 $k$ 段の）**リッツ値**、$H_{k}y=\theta y$（$y\neq0$）に対するベクトル $Q_{k}y$ を**リッツベクトル**という。
+:::
+
+::: intuition
+リッツ値は、$A$ を $k$ 次元のクリロフ部分空間に「押し込めた」行列 $Q_{k}^{*}AQ_{k}$ の固有値であり、$A$ の固有値の近似として使う。
+:::
+
+::: proposition リッツ対の残差 {#num:ritz-residual keywords="if H_k y = theta y with ||y|| = 1 then ||A Q_k y - theta Q_k y|| = h_{k+1,k} |e_k^T y|; at breakdown k = d the Ritz values are exact eigenvalues of A" index="リッツ対の残差|りっつついのざんさ" refname="リッツ対の残差"}
+$k\le d\defeq d(A,v)$、$H_{k}y=\theta y$、$\norm y=1$ とし、$h_{d+1,d}\defeq0$ と約束する。
+1. $\norm{AQ_{k}y-\theta Q_{k}y}=h_{k+1,k}\abs{e_{k}^{\top}y}$ である。
+2. 特に $k=d$ なら $AQ_{d}y=\theta Q_{d}y$、$Q_{d}y\neq0$ で、第 $d$ 段のリッツ値はすべて $A$ の固有値である。
+:::
+
+::: proof
+\ref{num:arnoldi-properties.3} から $AQ_{k}y=Q_{k}H_{k}y+h_{k+1,k}q_{k+1}e_{k}^{\top}y=\theta Q_{k}y+h_{k+1,k}(e_{k}^{\top}y)q_{k+1}$（$k=d$ では最後の項はない）で、$\norm{q_{k+1}}=1$ から 1 を得る。$k=d$ なら右辺の第 2 項はなく、$Q_{d}$ の列は正規直交なので $\norm{Q_{d}y}=\norm y=1$ である。
+:::
+
+残差の大きさ $h_{k+1,k}\abs{e_{k}^{\top}y}$ は $H_{k}$ の固有ベクトルの最後の成分だけから計算でき、$n$ 次元のベクトルを作らずにリッツ値の精度を判定できる。
+
+## ランチョス過程 {#num:sec-ka-lanczos}
+
+::: theorem ランチョス過程 {#num:lanczos-process keywords="for Hermitian (real symmetric) A the Arnoldi matrix H_k is a real symmetric tridiagonal matrix T_k with diagonal alpha_j = q_j^* A q_j and off-diagonal beta_j = h_{j+1,j} > 0; three-term recurrence beta_k q_{k+1} = A q_k - alpha_k q_k - beta_{k-1} q_{k-1}" index="ランチョス過程|らんちょすかてい, 三重対角行列|さんじゅうたいかくぎょうれつ, 三項漸化式|さんこうぜんかしき" refname="ランチョス過程"}
+$A$ をエルミート行列（$\mathbb K=\R$ なら実対称行列）、$v\neq0$、$d\defeq d(A,v)$ とし、アーノルディ過程の量を使う。$\alpha_{j}\defeq h_{jj}$、$\beta_{j}\defeq h_{j+1,j}$ とおく。
+1. $k\le d$ なら $H_{k}$ は実の対称な三重対角行列
+$$
+T_{k}\defeq H_{k}=\begin{pmatrix}\alpha_{1}&\beta_{1}&&\\\beta_{1}&\alpha_{2}&\ddots&\\&\ddots&\ddots&\beta_{k-1}\\&&\beta_{k-1}&\alpha_{k}\end{pmatrix}
+$$
+であり、$\alpha_{j}=q_{j}^{*}Aq_{j}\in\R$、$\beta_{j}>0$（$j<d$）である。
+2. $q_{0}\defeq0$、$\beta_{0}\defeq0$ とすると、$1\le k\le d$ で次の**三項漸化式**が成り立つ：
+$$
+\beta_{k}q_{k+1}=Aq_{k}-\alpha_{k}q_{k}-\beta_{k-1}q_{k-1}\qquad(\text{$k=d$ では左辺は }0).
+$$
+:::
+
+::: intuition
+エルミート行列では、$Aq_{k}$ から直前の二本 $q_{k},q_{k-1}$ の成分を引くだけで、それより前のすべての基底ベクトルに自動的に直交する。そのため、記憶しておくベクトルは三本で済み、一回の反復の手間は $k$ によらない。
+:::
+
+::: proof
+**Step 1（エルミート性）.** 【主張：$H_{k}$ はエルミートである。】 \ref{num:arnoldi-properties.4} から $H_{k}^{*}=(Q_{k}^{*}AQ_{k})^{*}=Q_{k}^{*}A^{*}Q_{k}=Q_{k}^{*}AQ_{k}=H_{k}$ である。
+
+**Step 2（三重対角性）.** 【主張：$H_{k}$ は三重対角で、1 の形をもつ。】 上ヘッセンベルグ（\ref{num:arnoldi-properties.4}）から $i>j+1$ で $h_{ij}=0$ であり、エルミート性から $j>i+1$ でも $h_{ij}=\overline{h_{ji}}=0$ である。対角成分は $h_{jj}=\overline{h_{jj}}$ から実数、$h_{j,j+1}=\overline{h_{j+1,j}}=\beta_{j}$ は $\beta_{j}=\norm{w_{j}}\ge0$ が実数なのでそれ自身に等しい。$\beta_{j}>0$（$j<d$）は \ref{num:arnoldi-properties.1} による。
+
+**Step 3（漸化式）.** 【主張：2。】 アーノルディ過程の定義 $h_{k+1,k}q_{k+1}=w_{k}=Aq_{k}-\sum_{i\le k}h_{ik}q_{i}$（$k=d$ では $w_{d}=0$）で、Step 2 から和に残るのは $i=k-1,k$ の項 $h_{k-1,k}=\beta_{k-1}$、$h_{kk}=\alpha_{k}$ だけである。
+
+::: hypcheck
+- **エルミート性**：Step 1 だけで使い、それが三重対角性のすべての源である。エルミートでない $A$ では $H_{k}$ は一般に三重対角でなく、アーノルディ過程は過去のすべての $q_{i}$ を保持する必要がある。
+- **厳密な算術**：Step 2 の「それより前の $q_{i}$ に自動的に直交する」ことは正確な直交性から来る。浮動小数点では、三項漸化式だけで計算した $q_{k}$ は、あるリッツ値が収束し始めると直交性を大きく失う（\see{num:sec-kc-finite-precision}）。
+:::
+:::
+
+::: example 対角行列のランチョス過程
+$A=\operatorname{diag}(1,2,3)$、$v=(1,1,1)^{\top}$ とする。$q_{1}=\frac1{\sqrt3}(1,1,1)^{\top}$、$\alpha_{1}=\frac{1+2+3}3=2$ である。$Aq_{1}-2q_{1}=\frac1{\sqrt3}(-1,0,1)^{\top}$ から $\beta_{1}=\sqrt{2/3}$、$q_{2}=\frac1{\sqrt2}(-1,0,1)^{\top}$、$\alpha_{2}=\frac{1+3}2=2$ となる。次に $Aq_{2}-2q_{2}-\beta_{1}q_{1}=\frac{\sqrt2}6(1,-2,1)^{\top}$ から $\beta_{2}=\frac1{\sqrt3}$、$q_{3}=\frac1{\sqrt6}(1,-2,1)^{\top}$、$\alpha_{3}=\frac{1+8+3}6=2$ となる。最後に $Aq_{3}-2q_{3}-\beta_{2}q_{2}=\frac1{\sqrt6}(-1,0,1)^{\top}-\frac1{\sqrt6}(-1,0,1)^{\top}=0$ で、過程はグレード $d=3$ でちょうど止まる。リッツ値は、第 1 段が $2$、第 2 段が $\begin{pmatrix}2&\beta_{1}\\\beta_{1}&2\end{pmatrix}$ の固有値 $2\pm\sqrt{2/3}\approx1.18,\ 2.82$、第 3 段が $T_{3}-2I$ の固有値 $0,\pm\sqrt{\beta_{1}^{2}+\beta_{2}^{2}}=0,\pm1$ に $2$ を足した $1,2,3$ であり、\ref{num:ritz-residual.2} のとおり $A$ の固有値に一致する。外側のリッツ値が、段ごとに両端の固有値 $1,3$ に近づいていることに注意する。
+:::
+
+## 共役勾配法とランチョス過程 {#num:sec-ka-cg-lanczos}
+
+共役勾配法（\ref{num:conjugate-gradient}）は、三項漸化式で残差と探索方向を更新する。これがランチョス過程とどう関係するかを、次の命題で正確に述べる。
+
+::: proposition 共役勾配法の残差はランチョスベクトル {#num:cg-lanczos keywords="for SPD A and CG with nonzero residuals r_0, ..., r_{k-1}: r_j = (-1)^j ||r_j|| q_{j+1} where q_j are the Lanczos vectors for v = r_0; x_k = x_0 + Q_k y_k with T_k y_k = ||r_0|| e_1 and T_k positive definite" index="共役勾配法とランチョス過程|きょうやくこうばいほうとらんちょすかてい" refname="共役勾配法の残差はランチョスベクトル"}
+$A$ を実の正定値対称行列、$x_{0}$ を初期値、$r_{0}=b-Ax_{0}\neq0$ とし、$v=r_{0}$ についてのランチョス過程のベクトル $q_{j}$ と行列 $T_{k}$ を使う。共役勾配法の残差 $r_{0},\dots,r_{k-1}$ がすべて $0$ でないとする。
+1. $j\le k-1$ について $r_{j}=(-1)^{j}\norm{r_{j}}q_{j+1}$ である。
+2. $T_{k}$ は正定値で、$x_{k}=x_{0}+Q_{k}y_{k}$、$T_{k}y_{k}=\norm{r_{0}}e_{1}$ である。
+:::
+
+::: proof
+$\mathcal K_{j}\defeq\mathcal K_{j}(A,r_{0})$ と書く。\ref{num:cg-properties.2} から $\operatorname{span}\{r_{0},\dots,r_{j}\}=\mathcal K_{j+1}$（$j\le k-1$）で、$r_{0},\dots,r_{k-1}$ は互いに直交する $0$ でないベクトル（\ref{num:cg-properties.3}）なので $\dim\mathcal K_{k}=k$、つまり $k\le d(A,r_{0})$ であり、$q_{1},\dots,q_{k}$ と $T_{k}$ は定義される（\ref{num:arnoldi-properties.1}）。
+
+**Step 1（方向の一致）.** 【主張：$r_{j}=c_{j}q_{j+1}$、$\abs{c_{j}}=\norm{r_{j}}$。】 $r_{j}\in\mathcal K_{j+1}$ で、$r_{j}$ は $\mathcal K_{j}=\operatorname{span}\{r_{0},\dots,r_{j-1}\}$ に直交する。一方 $\mathcal K_{j+1}$ の中で $\mathcal K_{j}$ に直交するベクトル全体は、\ref{num:arnoldi-properties.2} から $q_{j+1}$ の張る 1 次元空間である。$\norm{q_{j+1}}=1$ から $\abs{c_{j}}=\norm{r_{j}}$ である。
+
+**Step 2（符号）.** 【主張：$c_{j}=(-1)^{j}\norm{r_{j}}$。】 $u\in\mathcal K_{j+1}$ を基底 $r_{0},\dots,A^{j}r_{0}$ で展開したときの $A^{j}r_{0}$ の係数を $\ell_{j}(u)$ と書く。ランチョス過程では $\ell_{0}(q_{1})=1/\norm{r_{0}}>0$ で、$q_{j+1}=(Aq_{j}-\alpha_{j}q_{j}-\beta_{j-1}q_{j-1})/\beta_{j}$ から $\ell_{j}(q_{j+1})=\ell_{j-1}(q_{j})/\beta_{j}$ なので、帰納法で $\ell_{j}(q_{j+1})>0$ である。共役勾配法では $\ell_{0}(r_{0})=1$ で、$p_{j}=r_{j}+\beta_{j-1}^{\mathrm{CG}}p_{j-1}$ と $p_{j-1}\in\mathcal K_{j}$ から $\ell_{j}(p_{j})=\ell_{j}(r_{j})$、さらに $r_{j+1}=r_{j}-\alpha_{j}^{\mathrm{CG}}Ap_{j}$ から $\ell_{j+1}(r_{j+1})=-\alpha_{j}^{\mathrm{CG}}\ell_{j}(r_{j})$ である（ここで $\alpha^{\mathrm{CG}},\beta^{\mathrm{CG}}$ は共役勾配法の係数）。$\alpha_{j}^{\mathrm{CG}}>0$ なので $\ell_{j}(r_{j})$ の符号は $(-1)^{j}$ で、$c_{j}=\ell_{j}(r_{j})/\ell_{j}(q_{j+1})$ の符号も $(-1)^{j}$ である。
+
+**Step 3（近似解の表示）.** 【主張：2。】 $y^{\top}T_{k}y=(Q_{k}y)^{\top}A(Q_{k}y)$ で、$Q_{k}$ の列は 1 次独立だから $y\neq0$ なら $Q_{k}y\neq0$、よって $T_{k}$ は正定値である。$x_{k}-x_{0}\in\mathcal K_{k}$（\ref{num:cg-properties.1}）と \ref{num:arnoldi-properties.2} から $x_{k}=x_{0}+Q_{k}y$ となる $y$ があり、$r_{k}=r_{0}-AQ_{k}y$ は $\mathcal K_{k}$ に直交する（\ref{num:cg-properties.3}）。よって $0=Q_{k}^{\top}r_{k}=Q_{k}^{\top}r_{0}-T_{k}y$ で、$Q_{k}^{\top}r_{0}=\norm{r_{0}}Q_{k}^{\top}q_{1}=\norm{r_{0}}e_{1}$ から $T_{k}y=\norm{r_{0}}e_{1}$ となり、$T_{k}$ は正則なので $y=y_{k}$ である。
+
+::: hypcheck
+- **正定値性**：Step 2 の $\alpha_{j}^{\mathrm{CG}}>0$ と Step 3 の $T_{k}$ の正則性に使った。
+- **対称性**：$T_{k}$ が三重対角になる（\ref{num:lanczos-process}）ことと、\ref{num:cg-properties} の直交性の両方に使われている。
+- **残差が $0$ でないこと**：\ref{num:cg-properties} を使う条件であり、また $k\le d(A,r_{0})$ を保証した。
+:::
+:::
+
+\ref{num:cg-lanczos.2} は、共役勾配法が「$k$ 次元のクリロフ部分空間に制限した方程式 $T_{k}y=\norm{r_{0}}e_{1}$ を解く」方法であることを示している。これは、制限した空間の上で残差を空間に直交させる**ガレルキン条件**であり、有限要素法のガレルキン近似（\see{num:page-galerkin-fem}）と同じ形をしている。共役勾配法の漸化式は、$T_{k}=L_{k}D_{k}L_{k}^{\top}$ の分解を $k$ について更新しながらこの方程式を解く計算を、ベクトルの漸化式に書き直したものと見ることができる（ここでは証明しない。この見方は Saad『Iterative Methods for Sparse Linear Systems』第 2 版（SIAM, 2003）の、ランチョス過程から共役勾配法を導く節で述べられている。書誌は 2027-01-01 に出版社の情報で確認。節番号は未確認）。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{num:krylov-dimension} と \ref{num:arnoldi-properties} は $A$ について何も仮定しない。$A$ の正則性は、解がクリロフ部分空間に属すること（\ref{num:krylov-dimension.3}）にだけ使い、エルミート性はランチョス過程の三重対角性にだけ使う。\ref{num:cg-lanczos} では正定値性を使ったが、三重対角化そのもの（\ref{num:lanczos-process}）は不定値の対称行列でも成り立つ。これが対称不定値の方程式に対する \see{num:minres} 法の出発点になる。
+
+**変形と一般化.** 対称でない $A$ についても、$A$ と $A^{*}$ の二つのクリロフ部分空間に対して互いに双直交な基底を作れば三項漸化式が得られる（非対称ランチョス過程）。この上に双共役勾配法（BiCG）や QMR 法などが作られるが、途中で分母が $0$ になる「深刻な停止」が起こりうる（ここでは扱わない。Saad の前掲書と Liesen–Strakoš『Krylov Subspace Methods: Principles and Analysis』（Oxford University Press, 2013）が詳しい。書誌は 2027-01-01 に図書館の目録で確認）。複数の初期ベクトルから始めるブロック版のアーノルディ過程・ランチョス過程もある。歴史的には、C. Lanczos が 1950 年に固有値問題のために（J. Res. Nat. Bur. Standards 45, 255–282）、1952 年に連立 1 次方程式のために（同 49, 33–53）この過程を導入し、W. E. Arnoldi が 1951 年に対称でない場合へ一般化した（Quart. Appl. Math. 9, 17–29）。共役勾配法の論文 M. R. Hestenes, E. Stiefel, J. Res. Nat. Bur. Standards 49 (1952), 409–436 も同じ時期に同じ研究所の周辺で書かれている（書誌はいずれも 2027-01-01 に出版元の記録・二次資料で確認。Hestenes–Stiefel の終わりの頁には 436 と 438 の二つの記載があり、ここでは出版元の目録の 436 に従った）。
+
+**高い視点から.** $\mathcal K_{k}(A,v)=\{p(A)v\}$ なので、クリロフ部分空間法は「多項式の空間での近似論」である。エルミートな $A=\sum_{i}\lambda_{i}u_{i}u_{i}^{*}$ では、$\langle p,q\rangle\defeq(p(A)v)^{*}(q(A)v)=\sum_{i}\abs{u_{i}^{*}v}^{2}\overline{p(\lambda_{i})}q(\lambda_{i})$ は固有値の上の離散的な測度に関する内積で、ランチョスベクトル $q_{k+1}=\pi_{k}(A)v$ の $\pi_{k}$ はその直交多項式、三項漸化式は直交多項式の三項漸化式、$T_{k}$ はその測度のヤコビ行列そのものである。リッツ値はガウス求積（\see{num:page-quadrature}）の節点にあたる（この対応は Liesen–Strakoš の前掲書が主題として扱っている）。比喩で言えば、ランチョス過程は、行列のスペクトルという見えない地形を、ベクトル $v$ という一本の測線で測量し、その測量結果を三重対角行列という最小限の地図にまとめる作業である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

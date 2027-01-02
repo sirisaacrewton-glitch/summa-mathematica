@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>均衡の計算：スカーフのアルゴリズムと計算量 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/04-mathematical-economics/15-equilibrium-existence/07-computation.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 均衡の計算：スカーフのアルゴリズムと計算量 {#econ:page-eqe-computation keywords="computing equilibria by simplicial path following (Scarf 1967, Kuhn 1968), door-to-door path in a Sperner labelling never cycles and ends at a fully labelled simplex, labelling by excess demand, convergence of fully labelled simplices to an equilibrium price, Python computation for a two-consumer three-good Cobb-Douglas economy compared with tatonnement and the exact solution, complexity class PPAD (Papadimitriou 1994), PPAD-completeness of Nash equilibria (Daskalakis-Goldberg-Papadimitriou, Chen-Deng-Teng 2009) and of Arrow-Debreu market equilibria, recent results"}
+
+スペルナーの補題（\tref{econ:eqe-sperner}）の証明は、戸口から戸口へ部屋をたどる議論として読むと、完全ラベルの単体を実際に見つける手続きになる。スカーフ（1967）は、この種の「道たどり」によって一般均衡価格を計算する方法を初めて与えた。このページでは、道たどりが必ず完全ラベルの単体で終わることを証明し、超過需要による番号づけで得られる完全ラベルの単体が、分割を細かくすると均衡価格に収束することを示す。2 人 3 財の経済で、厳密解・タトンヌマン・道たどりを Python で比べる。最後に、均衡の計算の難しさを表す計算量クラス PPAD と、ナッシュ均衡と市場均衡の計算についての結果を紹介する。
+
+## 記法と定義の確認 {#econ:sec-eqecp-notation}
+
+::: notation
+- $D_{m}$, キューン単体 $\sigma(v,\pi)$, キューン分割 $\mathcal{K}_{m}$, 重心座標 $\lambda(x)\in\Delta^{n}$, 面 $G_{j}$, 小面の張り替えは \ref{econ:page-eqe-sperner-brouwer}（\ref{econ:eqe-kuhn-simplex}, \tref{econ:eqe-pivot}, \ref{econ:eqe-boundary-facet}）、スペルナーの番号づけ・完全ラベル・戸口は \tref{econ:eqe-sperner-labelling}。
+- 価格の単体 $\Delta\defeq\{p\in\mathbb{R}_{+}^{n+1}:\sum_{k=0}^{n}p_{k}=1\}$ の座標は $0,\dots,n$ と番号づけ、格子点 $x\in D_{m}$ に価格 $\lambda(x)$ を対応させる。
+- 超過需要の条件は \ref{econ:eqe-excess-demand-conditions}、タトンヌマンは \tref{econ:eqe-tatonnement}。
+- 体系は $\ZFC$。**選択公理**：使わない（有限集合の上の手続きと、有界な点列の部分列だけを使う）。
+:::
+
+## 道たどり {#econ:sec-eqecp-path}
+
+スペルナーの補題の証明（\tref{econ:eqe-sperner} の Step 2）で見たように、スペルナーの番号づけでは、完全ラベルの単体は戸口をちょうど一つもち、番号の集合が $\{0,\dots,n-1\}$ の単体は戸口をちょうど二つもち、それ以外の単体は戸口をもたない。また、小面を含む $\mathcal{K}_{m}$ の単体は一つか二つで、一つなのは小面が境界の面に含まれるときに限る（\ref{econ:eqe-boundary-facet.1}）。
+
+::: definition 道たどり {#econ:eqe-path-following keywords="door-to-door path: start from the simplex sigma_0 containing a boundary door, and repeatedly leave the current simplex through its door other than the entrance, entering the unique other simplex through that door; stop at a fully labelled simplex or when the exit is a boundary door" index="道たどり|みちたどり, 単体の道たどり|たんたいのみちたどり, スカーフのアルゴリズム|すかーふのあるごりずむ" refname="道たどり"}
+スペルナーの番号づけ $\ell$ について、境界の戸口 $\tau_{0}$ を含む $\mathcal{K}_{m}$ の単体を $\sigma_{0}$ とする。$\sigma_{j}$ に戸口 $\tau_{j}$ から入ったとき、
+1. $\sigma_{j}$ が完全ラベルなら止まる。
+2. そうでなければ $\sigma_{j}$ の $\tau_{j}$ でない戸口を $\tau_{j+1}$ とする。$\tau_{j+1}$ が境界の戸口なら止まり、そうでなければ $\tau_{j+1}$ を含むもう一つの単体（\ref{econ:eqe-pivot} で計算できる）を $\sigma_{j+1}$ とする。
+
+この手続きを**道たどり**という。
+:::
+
+::: intuition
+戸口が二つある部屋では、入ってきたのと別の戸口から出る。出口は一つに決まるので、迷うことはない。戸口が一つしかない部屋（完全ラベルの単体）に着くか、外に出てしまうまで歩き続ける。
+:::
+
+::: theorem 道たどりの定理 {#econ:eqe-path-following-theorem keywords="the door-to-door path never visits a simplex twice, hence stops after finitely many steps, either at a fully labelled simplex or at a boundary door different from the starting one; if there is exactly one boundary door it stops at a fully labelled simplex" index="道たどりの定理|みちたどりのていり" refname="道たどりの定理"}
+道たどりで同じ単体を二度訪れることはない。したがって有限回で止まり、止まるのは完全ラベルの単体に着いたときか、$\tau_{0}$ と異なる境界の戸口から出たときである。特に、境界の戸口がちょうど一つなら、道たどりは完全ラベルの単体で止まる。
+:::
+
+::: intuition
+戸口から戸口へ進む道は同じ部屋を二度通らないので、有限回で止まる。入口が一つしかなければ、外へ出ることはできず、必ず完全ラベルの部屋で止まる。
+:::
+
+::: proof
+**Step 1（隣り合う単体）.** 【主張：$\sigma_{j+1}$ と戸口を共有する単体は $\sigma_{j}$ と（あれば）$\sigma_{j+2}$ だけ】$\sigma_{j+1}$ は完全ラベルでないので戸口はちょうど二つ、$\tau_{j+1}$ と $\tau_{j+2}$ である。$\tau_{j+1}$ を含む単体は $\sigma_{j}$ と $\sigma_{j+1}$ だけで、$\tau_{j+2}$ を含むもう一つの単体は $\sigma_{j+2}$ である。$\sigma_{0}$ については、戸口 $\tau_{0}$ は境界の戸口で $\sigma_{0}$ だけに含まれるので、$\sigma_{0}$ と戸口を共有するほかの単体は（あれば）$\sigma_{1}$ だけである。
+
+**Step 2（繰り返しがない）.** 【主張：$a<b$ なら $\sigma_{a}\ne\sigma_{b}$】そうでない組のうち $b$ が最小のものをとる。$\sigma_{b-1}$ は戸口 $\tau_{b}$ を $\sigma_{b}=\sigma_{a}$ と共有するので、Step 1 から、$a=0$ なら $\sigma_{b-1}=\sigma_{1}$、$a\ge1$ なら $\sigma_{b-1}\in\{\sigma_{a-1},\sigma_{a+1}\}$ である。$\sigma_{b-1}=\sigma_{a-1}$ は $b-1>a-1$ なので $b$ の最小性に反する。$\sigma_{b-1}=\sigma_{a+1}$（$a=0$ の場合も含む）のとき、$b-1>a+1$ なら $b$ の最小性に反し、$b-1=a+1$ なら $\sigma_{a+1}$ から入ってきた戸口 $\tau_{a+1}$ を通って $\sigma_{a}$ に戻ったことになり、規則 2 に反する（$b-1<a+1$ は $a<b$ と $\sigma_{b-1}\ne\sigma_{b}$ からありえない）。
+
+**Step 3（停止）.** $\mathcal{K}_{m}$ は有限集合なので、Step 2 から道たどりは有限回で止まる。境界の戸口から出て止まるとき、その戸口 $\tau$ は $\tau_{0}$ と異なる：$\tau=\tau_{0}$ なら $\tau_{0}$ を含む単体は $\sigma_{0}$ だけなので、止まった単体は $\sigma_{0}$ で、$\sigma_{0}$ の $\tau_{0}$ でない戸口から出たことに反する。
+
+::: hypcheck
+- **スペルナーの番号づけ**：Step 1 で戸口の個数（一つか二つ）に使った。
+- **分割の性質**：Step 1 で、小面を含む単体が高々二つで、境界の小面はちょうど一つに含まれることを使った。
+- **公理**：有限の手続きで、選択公理は使わない。
+:::
+:::
+
+::: remark
+境界の戸口は $G_{n}$ の上にあり、$n-1$ 次元の完全ラベルの単体と一対一に対応する（\ref{econ:eqe-sperner} の Step 3）。境界の戸口が複数あるとき、道たどりは境界の戸口どうしを結ぶ道で終わることもある。その場合は $n-1$ 次元の道たどりで別の境界の戸口を見つけることを繰り返す（ここでは扱わない）。
+:::
+
+## 超過需要による番号づけ {#econ:sec-eqecp-labelling}
+
+この節では、$z=(z_{0},\dots,z_{n})$ の各成分が $\Delta$ の上で $(-\infty,\infty]$ に値をとり、次を満たすとする。
+- **(H1)** 各 $k$ で、$z_{k}$ は $\{p\in\Delta:p_{k}>0\}$ の上で有限な値の連続関数である。
+- **(H2)** すべての $p\in\Delta$ で $\sum_{k:p_{k}>0}p_{k}z_{k}(p)\le0$ で、$p\gg0$ では等号（ワルラス法則）。
+- **(H3)** $p^{j}\in\Delta$, $p_{k}^{j}>0$ が $p^{j}\to\bar p$, $\bar p_{k}=0$ を満たせば、$z_{k}(p^{j})\to\infty$。
+
+::: example コブ–ダグラス型の経済
+\ref{econ:eqe-exchange-existence} の後の例の経済で、$a_{k}^{i}>0$, $\omega^{i}\ne0$, $\Omega\gg0$ とし、$p_{k}>0$ なら $z_{k}(p)\defeq\frac1{p_{k}}\sum_{i}a_{k}^{i}\,p\cdot\omega^{i}-\Omega_{k}$、$p_{k}=0$ なら $z_{k}(p)\defeq\infty$ とおく。(H1) は式から分かる。(H2)：$\sum_{k:p_{k}>0}p_{k}z_{k}=\sum_{i}p\cdot\omega^{i}\sum_{k:p_{k}>0}a_{k}^{i}-\sum_{k:p_{k}>0}p_{k}\Omega_{k}\le\sum_{i}p\cdot\omega^{i}-p\cdot\Omega=0$ で、$p\gg0$ なら等号である。(H3)：$\bar p\cdot\Omega>0$ なので $\bar p\cdot\omega^{i}>0$ となる $i$ があり、$z_{k}(p^{j})\ge a_{k}^{i}\,p^{j}\cdot\omega^{i}/p_{k}^{j}-\Omega_{k}\to\infty$ である。
+:::
+
+::: proposition 超過需要による番号づけと近似均衡 {#econ:eqe-labelling-convergence keywords="labelling l(x) = min{k : lambda_k(x) > 0, z_k(lambda(x)) <= 0} is a Sperner labelling; if sigma_m is a fully labelled simplex of K_m, every limit point of lambda(vertices of sigma_m) as m -> infinity is an equilibrium price p >> 0 with z(p) = 0" index="超過需要による番号づけ|ちょうかじゅようによるばんごうづけ, 近似均衡|きんじきんこう" refname="超過需要による番号づけと近似均衡"}
+(H1)〜(H3) のもとで、
+1. $\ell(x)\defeq\min\{k:\lambda_{k}(x)>0,\ z_{k}(\lambda(x))\le0\}$ は $D_{m}$ のスペルナーの番号づけである。
+2. $\sigma_{m}$ を $\mathcal{K}_{m}$ の完全ラベルの単体、$c_{m}$ をその頂点の価格 $\lambda(x)$ の平均とする。$(c_{m})$ の部分列が $\bar p$ に収束すれば、$\bar p\gg0$ で $z(\bar p)=0$ である。
+:::
+
+::: intuition
+各格子点に「超過需要が正でない財」の番号をつけるとスペルナーの番号づけになり、分割を細かくしたときの完全ラベルの小さな単体は均衡価格に近づく。
+:::
+
+::: proof
+**1.** $p=\lambda(x)$ で、$p_{k}>0$ となるすべての $k$ で $z_{k}(p)>0$ なら、$\sum_{k:p_{k}>0}p_{k}z_{k}(p)>0$ となり (H2) に反する。よって集合は空でなく、$\lambda_{\ell(x)}(x)>0$ である。
+
+**2.** キューン単体の頂点 $x,y$ の座標の差はすべて $0$ か $\pm1$ なので、\ref{econ:page-eqe-sperner-brouwer} の重心座標の式から $\abs{\lambda_{k}(x)-\lambda_{k}(y)}\le2/m$ であり、$\sigma_{m}$ のすべての頂点の価格は、部分列に沿って $\bar p$ に収束する。各 $k$ で、番号 $k$ の頂点 $x_{m}^{k}$ は $\lambda_{k}(x_{m}^{k})>0$ と $z_{k}(\lambda(x_{m}^{k}))\le0$ を満たす。$\bar p_{k}=0$ なら (H3) から $z_{k}(\lambda(x_{m}^{k}))\to\infty$ となり矛盾するので、$\bar p_{k}>0$ で、(H1) の連続性から $z_{k}(\bar p)\le0$ である。よって $\bar p\gg0$, $z(\bar p)\le0$ で、(H2) の等号 $\sum_{k}\bar p_{k}z_{k}(\bar p)=0$ から、各項 $\bar p_{k}z_{k}(\bar p)\le0$ はすべて $0$、すなわち $z(\bar p)=0$ である。
+:::
+
+$\Delta$ はコンパクトなので $(c_{m})$ は収束部分列をもち（\ref{top:bolzano-weierstrass}）、この命題は \ref{econ:eqe-excess-demand-existence} の、角谷の不動点定理を使わない別の証明にもなっている（(H1)〜(H3) を満たす場合）。均衡がただ一つなら、$c_{m}$ そのものが均衡価格に収束する（部分列の極限がすべて同じになるため）。
+
+## 数値例 {#econ:sec-eqecp-numerics}
+
+2 人の消費者と 3 財（番号 $0,1,2$）のコブ–ダグラス型の経済で、支出の割合を $a^{1}=(0.5,0.3,0.2)$, $a^{2}=(0.1,0.3,0.6)$、初期保有を $\omega^{1}=(1,0,2)$, $\omega^{2}=(1,3,0)$ とする（$\Omega=(2,3,2)$）。均衡の条件 $p_{k}\Omega_{k}=\sum_{i}a_{k}^{i}\,p\cdot\omega^{i}$ を解くと、
+$$
+p^{*}=\frac1{54}(19,12,23)\approx(0.35185,\ 0.22222,\ 0.42593)
+$$
+であり、所得は $p^{*}\cdot\omega^{1}=\frac{65}{54}$, $p^{*}\cdot\omega^{2}=\frac{55}{54}$ である（有理数の計算で $z(p^{*})=0$ を確かめた）。すべての財について $\sum_{i}\omega_{j}^{i}>0$ で $a_{k}^{i}>0$ なので、この経済は粗代替性を満たし（\tref{econ:eqe-gross-substitutes} の例）、均衡はただ一つで、タトンヌマンは大域安定である（\ref{econ:eqe-gs-uniqueness}, \ref{econ:eqe-gs-stability}）。
+
+次のプログラム（Python 3 と NumPy、2027-01-02 に実行）は、(i) 連立一次方程式の核として厳密解を求め、(ii) タトンヌマンを刻み $0.001$ のルンゲ–クッタ法で解き、(iii) $n=2$ のキューン分割 $\mathcal{K}_{m}$ で \ref{econ:eqe-labelling-convergence} の番号づけによる道たどりを行う。$\mathcal{K}_{m}$ の頂点 $x=(x_{1},x_{2})$ の価格は $\lambda(x)=\bigl(1-\frac{x_{1}}m,\frac{x_{1}-x_{2}}m,\frac{x_{2}}m\bigr)$ で、境界の戸口は辺 $x_{2}=0$ の上の、番号 $\{0,1\}$ をもつ区間 $[(t,0),(t+1,0)]$ である（プログラムでは座標と置換を $0$ から数える）。
+
+```python
+from fractions import Fraction
+import numpy as np
+
+A = np.array([[0.5, 0.3, 0.2], [0.1, 0.3, 0.6]])   # 支出の割合 a_{ik}
+W = np.array([[1.0, 0.0, 2.0], [1.0, 3.0, 0.0]])   # 初期保有 omega^i
+Om = W.sum(axis=0)
+
+def z(p):                                           # 総超過需要（p_k = 0 なら +inf）
+    inc = W @ p
+    return np.array([A[:, k] @ inc / p[k] - Om[k] if p[k] > 0 else np.inf
+                     for k in range(3)])
+
+# 厳密解：(diag(Omega) - A^T W) p = 0 の核
+M = np.diag(Om) - A.T @ W
+ps = np.abs(np.linalg.svd(M)[2][-1]); ps /= ps.sum()
+print("p* =", ps, "z(p*) =", z(ps))
+
+# タトンヌマン dp/dt = z(p)（古典的ルンゲ–クッタ法、刻み 0.001）
+def rk4(p, h, N):
+    for _ in range(N):
+        k1 = z(p); k2 = z(p + h/2*k1); k3 = z(p + h/2*k2); k4 = z(p + h*k3)
+        p = p + h/6*(k1 + 2*k2 + 2*k3 + k4)
+    return p
+p0 = np.array([0.6, 0.3, 0.1])
+for T in [1, 5, 20]:
+    q = rk4(p0, 0.001, T*1000)
+    print("T=%2d" % T, q/q.sum(), "|p|^2 =", round(q @ q, 6))
+
+# 単体分割 D_m = {m >= x_1 >= x_2 >= 0} の上の道たどり（n = 2）
+def bary(x, m):
+    return [Fraction(m - x[0], m), Fraction(x[0] - x[1], m), Fraction(x[1], m)]
+def label(x, m):                                    # min{k : lambda_k > 0, z_k <= 0}
+    lam = bary(x, m); zz = z(np.array([float(t) for t in lam]))
+    return min(k for k in range(3) if lam[k] > 0 and zz[k] <= 0)
+def verts(v, pi):
+    a = list(v); out = [tuple(a)]
+    for j in pi:
+        a[j] += 1; out.append(tuple(a))
+    return out
+def pivot(v, pi, k):                                # 頂点 k の反対の面で隣の単体へ
+    v, pi = list(v), list(pi)
+    if k == 1:
+        pi = pi[::-1]
+    elif k == 0:
+        v[pi[0]] += 1; pi = pi[1:] + pi[:1]
+    else:
+        v[pi[-1]] -= 1; pi = pi[-1:] + pi[:-1]
+    return tuple(v), tuple(pi)
+def inside(x, m):
+    return m >= x[0] >= x[1] >= 0
+def follow(m):
+    doors = [t for t in range(m) if {label((t, 0), m), label((t+1, 0), m)} == {0, 1}]
+    t = doors[0]; v, pi = (t, 0), (0, 1); came = {(t, 0), (t+1, 0)}; steps = 0
+    while True:
+        steps += 1
+        vs = verts(v, pi); lab = [label(x, m) for x in vs]
+        if sorted(lab) == [0, 1, 2]:
+            return vs, steps, len(doors)
+        k = next(k for k in range(3) if sorted(lab[:k] + lab[k+1:]) == [0, 1]
+                 and set(vs[:k] + vs[k+1:]) != came)
+        came = set(vs[:k] + vs[k+1:]); v, pi = pivot(v, pi, k)
+        assert all(inside(x, m) for x in verts(v, pi))
+for m in [10, 40, 160, 640]:
+    vs, steps, nd = follow(m)
+    c = np.mean([[float(t) for t in bary(x, m)] for x in vs], axis=0)
+    print("m=%3d doors=%d steps=%3d centre=%s err=%.2e"
+          % (m, nd, steps, np.round(c, 4), np.abs(c - ps).max()))
+```
+
+実行結果は次のとおりである。
+
+| 方法 | 価格 $(p_{0},p_{1},p_{2})$ | 備考 |
+|---|---|---|
+| 厳密解 | $(0.35185,\ 0.22222,\ 0.42593)$ | $\abs{z(p^{*})}<10^{-15}$ |
+| タトンヌマン $T=1$ | $(0.35262,\ 0.22226,\ 0.42512)$ | $p(0)=(0.6,0.3,0.1)$, $\abs{p}^{2}=0.46$ を保つ |
+| タトンヌマン $T=5,20$ | $(0.35185,\ 0.22222,\ 0.42593)$ | 小数第 8 位まで厳密解と一致 |
+| 道たどり $m=10$ | $(0.3333,\ 0.2333,\ 0.4333)$ | 13 歩、誤差 $1.85\times10^{-2}$ |
+| 道たどり $m=40$ | $(0.3583,\ 0.2083,\ 0.4333)$ | 49 歩、誤差 $1.39\times10^{-2}$ |
+| 道たどり $m=160$ | $(0.3521,\ 0.2208,\ 0.4271)$ | 193 歩、誤差 $1.39\times10^{-3}$ |
+| 道たどり $m=640$ | $(0.3510,\ 0.2229,\ 0.4260)$ | 770 歩、誤差 $8.10\times10^{-4}$ |
+
+道たどりの行の価格は完全ラベルの単体の頂点の価格の平均で、誤差は厳密解との成分の差の最大値である。どの $m$ でも境界の戸口はちょうど一つで、\ref{econ:eqe-path-following-theorem} のとおり、道たどりは境界に戻らずに完全ラベルの単体で止まった（プログラムの `assert` で確かめている）。誤差はおおよそ分割の幅 $1/m$ の程度で減り、歩数はおおよそ $m$ に比例した。タトンヌマンでは $\abs{p}^{2}$ が保存され（ワルラス法則）、\ref{econ:eqe-gs-stability} のとおり、同じ長さの均衡価格へ収束した。
+
+## 計算量 {#econ:sec-eqecp-complexity}
+
+道たどりは有限回で止まるが、その歩数は分割の細かさとともに増え、次元が高いと莫大になりうる。これが避けられないかどうかは、計算量の理論の問題である。
+
+::: fact 計算量クラス PPAD と均衡の計算 {#econ:eqe-ppad keywords="PPAD (Papadimitriou 1994): search problems reducible to END-OF-LINE, a directed graph of in/out-degree at most one given by circuits with a known source, find another end; discrete Brouwer and Sperner problems belong to PPAD; Nash equilibrium of 3-player games PPAD-complete (Daskalakis-Goldberg-Papadimitriou 2009), 2-player (Chen-Deng-Teng 2009); Arrow-Debreu market equilibria PPAD-hard (Leontief, Codenotti-Saberi-Varadarajan-Ye 2006) and PPAD-complete for additively separable piecewise-linear concave utilities (Chen-Dai-Du-Teng 2009, Vazirani-Yannakakis 2011)" index="PPAD|ぴーぴーえーでぃー, PPAD 完全|ぴーぴーえーでぃーかんぜん, 均衡の計算量|きんこうのけいさんりょう" refname="計算量クラス PPAD と均衡の計算"}
+1. （PPAD）各頂点の入次数と出次数が高々 $1$ の有向グラフが、頂点（長さ $N$ のビット列）の前後の頂点を返す回路で与えられ、入次数 $0$・出次数 $1$ の頂点が一つ分かっているとき、ほかの端点（入次数と出次数の一方が $0$ で他方が $1$ の頂点）を見つける問題を END-OF-LINE といい、これに多項式時間で帰着される探索問題のクラスを PPAD という。スペルナーの補題やブラウワーの不動点の離散版を求める問題は PPAD に属する。
+2. 3 人以上の有限ゲームのナッシュ均衡（の近似）を求める問題は PPAD 完全である。
+3. 2 人の有限ゲーム（双行列ゲーム）のナッシュ均衡を求める問題も PPAD 完全である。
+4. アロー–ドブリュー型の交換経済の均衡を求める問題は、レオンチェフ型の効用では 2 人ゲームのナッシュ均衡を符号化でき、PPAD 困難である。分離可能な区分線形凹の効用では PPAD 完全である。
+:::
+
+::: intuition
+道たどりの「戸口から戸口へ」の構造を抽象化したのが END-OF-LINE で、端点があることは次数の偶奇から分かるが、効率よく見つける方法は知られていない。ナッシュ均衡や市場均衡の計算は、この問題と同じだけ難しい。存在は保証されていても、見つけるのは難しい、という種類の難しさである。
+:::
+
+出典は次のとおりで、いずれもここでは証明しない（書誌と主張の要旨は 2027-01-02 にウェブ検索の記録（ACM・SIAM・IEEE の書誌、dblp、arXiv の記録）で確認。原論文の証明は読んでいない）。
+
+- 1：C. H. Papadimitriou, "On the complexity of the parity argument and other inefficient proofs of existence", J. Comput. System Sci. 48 (1994) 498–532。関連して、ブラウワーの不動点を関数の値の問い合わせだけで近似するには、最悪の場合に指数的な回数の問い合わせが要ることが M. D. Hirsch, C. H. Papadimitriou, S. A. Vavasis, "Exponential lower bounds for finding Brouwer fix points", J. Complexity 5 (1989) 379–416 で示されている。
+- 2：C. Daskalakis, P. W. Goldberg, C. H. Papadimitriou, "The complexity of computing a Nash equilibrium", SIAM J. Comput. 39 (2009) 195–259。
+- 3：X. Chen, X. Deng, S.-H. Teng, "Settling the complexity of computing two-player Nash equilibria", J. ACM 56 (2009), no. 3, Art. 14（多項式の逆数の精度の近似も PPAD 完全であることを含む）。
+- 4：B. Codenotti, A. Saberi, K. Varadarajan, Y. Ye, "Leontief economies encode nonzero sum two-player games", Proc. SODA 2006, 659–667（レオンチェフ型）。X. Chen, D. Dai, Y. Du, S.-H. Teng, "Settling the complexity of Arrow–Debreu equilibria in markets with additively separable utilities", Proc. FOCS 2009（分離可能な区分線形凹の効用で PPAD 完全）。V. V. Vazirani, M. Yannakakis, "Market equilibrium under separable, piecewise-linear, concave utilities", J. ACM 58 (2011), no. 3, Art. 10（同じ効用の市場の均衡の計算が PPAD に属すること）。
+
+**最近の進展**（いずれも 2027-01-02 にウェブ検索で書誌と要旨を確認。ここでは証明しない）。
+
+- 2016 年：A. Othman, C. H. Papadimitriou, A. Rubinstein, "The complexity of fairness through equilibrium", ACM Trans. Econ. Comput. 4 (2016)。分割できない財の配分に使われる、近似的な等所得からの競争均衡（A-CEEI）を求める問題が PPAD 完全であることを示した。
+- 2016 年：A. Rubinstein, "Settling the complexity of computing approximate two-player Nash equilibria", arXiv:1606.04550。PPAD についての指数時間仮説のもとで、2 人ゲームの定数精度の近似ナッシュ均衡の計算に、準多項式時間が必要であることを示した（会議録の書誌は確認していないので、arXiv の番号で挙げる）。
+- 2021 年：J. Fearnley, P. W. Goldberg, A. Hollender, R. Savani, "The complexity of gradient descent: CLS = PPAD ∩ PLS", Proc. STOC 2021, 46–59。連続な局所探索の計算量クラス CLS が PPAD と PLS の共通部分に一致することを示した。
+- 2024 年：E. Lock, Z. Qiu, A. Teytelboym, "The computational complexity of the housing market", arXiv:2402.08484（2024 年 2 月）。分割できない財（住宅）と貨幣があり、所得効果のある住宅市場の競争均衡を求める問題が PPAD 完全であることを示した。
+
+## 問題 {#econ:sec-eqecp-problems}
+
+::: problem {#econ:prob-eqecp-exact}
+数値例の経済で、均衡の条件 $p_{k}\Omega_{k}=\sum_{i}a_{k}^{i}\,p\cdot\omega^{i}$（$k=0,1,2$）を解き、$p^{*}=\frac1{54}(19,12,23)$ を確かめよ。
+:::
+
+::: solution
+所得は $w_{1}=p_{0}+2p_{2}$, $w_{2}=p_{0}+3p_{1}$ である。財 0：$2p_{0}=0.5w_{1}+0.1w_{2}=0.6p_{0}+0.3p_{1}+p_{2}$、すなわち $1.4p_{0}=0.3p_{1}+p_{2}$。財 1：$3p_{1}=0.3(w_{1}+w_{2})=0.6p_{0}+0.9p_{1}+0.6p_{2}$、すなわち $7p_{1}=2p_{0}+2p_{2}$。$p_{0}=19$ とおくと、二式から $p_{2}=26.6-0.3p_{1}$, $7p_{1}=38+53.2-0.6p_{1}$ で $p_{1}=12$, $p_{2}=23$ となる。和 $54$ で割ればよい。財 2 の条件はワルラス法則から自動的に成り立つ。
+:::
+
+::: problem {#econ:prob-eqecp-one-dim}
+$n=1$（2 財）のとき、\ref{econ:eqe-labelling-convergence} の番号づけによる道たどりは、区間 $[0,m]$ の格子点を左から順に調べて番号が $0$ から $1$ に変わる最初の箇所を見つける手続きになることを説明し、歩数が高々 $m$ であることを示せ。
+:::
+
+::: solution
+$n=1$ では $D_{m}=[0,m]$、単体は区間 $[t,t+1]$、小面は一点、戸口は番号 $0$ の点である。$x=0$ では $\lambda=(1,0)$ なので番号 $0$、境界の戸口は $\{0\}$ だけである（$x=m$ は番号 $1$）。$\sigma_{0}=[0,1]$ から出発し、$[t,t+1]$ が完全ラベルでなければ両端の番号が $0$ で、戸口 $t+1$ を通って $[t+1,t+2]$ に進む。よって番号が $0$ から $1$ に変わる最初の $t$ で止まり、区間は $m$ 個しかないので歩数は高々 $m$ である。二分法を使えば $\log_{2}m$ 回程度の評価で済むが、これは 1 次元に特有で、高い次元では \ref{econ:eqe-ppad} のように効率のよい方法は知られていない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 道たどりの定理は番号の意味を使わず、スペルナーの条件と分割の組合せ的な性質だけを使う。番号づけを超過需要から作るところで初めて経済の構造（ワルラス法則と境界条件）を使った。均衡の一意性は、完全ラベルの単体の列そのものが収束することにだけ使う。
+
+**変形と一般化.** 一般均衡価格の計算法は H. Scarf, "The approximation of fixed points of a continuous mapping", SIAM J. Appl. Math. 15 (1967) 1328–1343 に始まり、H. Scarf (with T. Hansen), *The Computation of Economic Equilibria*, Cowles Foundation Monograph 24, Yale University Press, 1973 にまとめられた（書誌は 2027-01-02 にウェブ検索の記録（SIAM と Cowles Foundation の書誌）で確認）。スカーフの原論文は単体分割ではなく「原始集合」を使う。単体分割による道たどりは H. W. Kuhn, "Simplicial approximation of fixed points", Proc. Natl. Acad. Sci. USA 61 (1968) 1238–1242 による（書誌は \ref{econ:page-eqe-sperner-brouwer} の補足と同じ確認による）。スペルナーの補題は E. Sperner, Abh. Math. Sem. Univ. Hamburg 6 (1928) 265–272 による（\ref{econ:page-eqe-sperner-brouwer} の補足）。道を途中から細かい分割に移す「ホモトピー法」など、多くの改良がある。
+
+**高い視点から.** 存在証明には、背理法やコンパクト性で存在だけを示すものと、見つけ方まで与えるものがある。スペルナーの補題による証明は後者で、しかも「次数の偶奇」という最も単純な組合せ論の議論である。PPAD は、まさにこの偶奇の議論で存在が保証される問題の集まりで、ナッシュ均衡や市場均衡がここに属することは、それらの存在定理がブラウワーの不動点定理と本質的に同じ強さをもつことの、計算量の言葉での表現である。比喩で言えば、出口があることは分かっている迷路だが、地図がなく、一歩ずつ歩くしかない。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \ref[演習]{econ:sec-eqex-computation} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

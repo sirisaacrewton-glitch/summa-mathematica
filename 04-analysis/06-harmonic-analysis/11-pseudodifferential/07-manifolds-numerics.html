@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>多様体への移植と数値実験 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="04-analysis/06-harmonic-analysis/11-pseudodifferential/07-manifolds-numerics.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 多様体への移植と数値実験 {#four:page-pd-manifolds keywords="coordinate invariance of pseudodifferential operators (statement), Weyl quantization and its relation to the Kohn-Nirenberg quantization, pseudodifferential operators on closed manifolds, principal symbol on the cotangent bundle, elliptic operators are Fredholm, index depends only on the homotopy class of the principal symbol, relation to the Atiyah-Singer index theorem; numerical experiment: exact composition for trigonometric coefficients, asymptotic expansion error rates, parametrix for c(x) D^2 + 1; history; recent developments: semiclassical measures on hyperbolic surfaces, fractal uncertainty principle"}
+
+このページの前半では、これまで $\mathbb{R}^{n}$ の上で組み立てた表象の計算が、座標変換で保たれること、それによって閉多様体の上の擬微分作用素が定義され、指数定理の舞台になることを、事実として紹介する。後半では、合成の公式（\ref{four:pd-composition}）とパラメトリックス（\ref{four:pd-parametrix}）を、一次元の周期的な例で数値的に確かめる。最後に歴史と近年の発展をまとめる。
+
+## 記法と定義の確認 {#four:sec-pd7-notation}
+
+::: notation
+- 表象類 $S^{m}$、量子化 $\operatorname{Op}$、合成 $\#$、随伴 $a^{*}$、楕円型表象、パラメトリックスは、このシリーズの前のページ（\ref{four:page-pd-symbols}〜\ref{four:page-pd-garding}）のとおり。
+- **主表象**：$a\in S^{m}$ の $S^{m}/S^{m-1}$ での類を $a$ の主表象という。合成の公式から、主表象は積について乗法的で（$a\#b-ab\in S^{m_{1}+m_{2}-1}$）、随伴の主表象は複素共役である（\ref{four:pd-adjoint.2}）。
+- $n=1$ の数値例では、$x$ について周期 $1$ の関数 $e^{2\pi ikx}$（$k\in\mathbb{Z}$）の有限和を係数とする表象を使う。
+:::
+
+## 座標変換と多様体 {#four:sec-pd7-manifolds}
+
+::: fact 擬微分作用素の座標不変性 {#four:pd-coordinate-invariance keywords="coordinate invariance: if kappa is a diffeomorphism between open sets and A = Op(a) is properly supported, then the pulled back operator u -> (A(u o kappa^{-1})) o kappa is again a pseudodifferential operator of the same order with symbol a(kappa(x), (kappa'(x)^T)^{-1} xi) modulo S^{m-1}; the principal symbol is a function on the cotangent bundle" index="擬微分作用素の座標不変性|ぎびぶんさようそのざひょうふへんせい" refname="擬微分作用素の座標不変性"}
+$U,V\subset\mathbb{R}^{n}$ を開集合、$\kappa\colon U\to V$ を $C^{\infty}$ 級の微分同相とし、$A$ を $V$ の上の $m$ 次の擬微分作用素（局所的な表象類 $S^{m}_{\mathrm{loc}}$ の表象をもち、台について適切な条件を満たすもの）とする。このとき $u\mapsto\bigl(A(u\circ\kappa^{-1})\bigr)\circ\kappa$ は $U$ の上の $m$ 次の擬微分作用素で、その表象 $a_{\kappa}$ は
+$$
+a_{\kappa}(x,\xi)-a\bigl(\kappa(x),({}^{t}\kappa'(x))^{-1}\xi\bigr)\in S^{m-1}_{\mathrm{loc}}
+$$
+を満たし、差は $a$ の導関数と $\kappa$ の導関数で書ける漸近展開をもつ。とくに主表象は余接束 $T^{*}U$ の上の関数として座標によらずに定まる。ここでは証明しない（L. Hörmander, *The Analysis of Linear Partial Differential Operators III*, Springer, 1985 の §18.1「The Basic Calculus」で扱われる。節の題は出版社の目次で 2027-01-01 に確認したが、定理番号は確かめていない。A. Alinhac, P. Gérard, *Pseudo-differential Operators and the Nash–Moser Theorem*, Graduate Studies in Mathematics 82, Amer. Math. Soc., 2007 にも説明がある）。
+:::
+
+::: intuition
+座標を取り替えると、擬微分作用素は擬微分作用素に写り、その表象は、位置は点の写像で、周波数は余接ベクトルの変換則で動く。表象の最高次の部分は、多様体の余接束の上の関数として意味をもつ。
+:::
+
+::: fact 閉多様体上の擬微分作用素と指数 {#four:pd-manifold-calculus keywords="pseudodifferential operators on a closed manifold: Psi^m(M) defined via charts and partitions of unity, principal symbol in S^m(T^*M)/S^{m-1}(T^*M), composition and adjoint, H^s(M) boundedness, elliptic operators have parametrices modulo smoothing operators, hence are Fredholm H^{s+m} -> H^s, and the index depends only on the homotopy class of the principal symbol; Atiyah-Singer" index="閉多様体上の擬微分作用素|へいたようたいじょうのぎびぶんさようそ" refname="閉多様体上の擬微分作用素の計算"}
+$M$ を閉多様体とする。座標近傍と 1 の分割で貼り合わせると、$M$ の上の $m$ 次の擬微分作用素の類 $\Psi^{m}(M)$ が定まり、次が成り立つ。
+1. 合成は $\Psi^{m_{1}}(M)\times\Psi^{m_{2}}(M)\to\Psi^{m_{1}+m_{2}}(M)$ を与え、主表象（余接束の上の関数の類）は乗法的である。随伴は $\Psi^{m}(M)$ を保つ。
+2. $P\in\Psi^{m}(M)$ は $H^{s}(M)$ を $H^{s-m}(M)$ に有界に写す。
+3. 楕円型の $P$ は、平滑化作用素を法とするパラメトリックス $Q\in\Psi^{-m}(M)$ をもつ。平滑化作用素は $H^{s}(M)$ の上のコンパクト作用素なので、$P\colon H^{s}(M)\to H^{s-m}(M)$ はフレドホルム作用素である。
+4. 指数 $\operatorname{ind}P$ は主表象の（楕円型のまま動かす）ホモトピー類だけで決まる。
+
+ここでは証明しない（Hörmander 1985 の第 XVIII 章「Pseudo-Differential Operators」と第 XIX 章「Elliptic Operators on a Compact Manifold Without Boundary」で扱われる。章の題は出版社の目次で 2027-01-01 に確認）。
+:::
+
+::: intuition
+このシリーズで $\mathbb{R}^{n}$ の上で組み立てた計算は、閉多様体の上にそのまま移せる。そこでは、楕円型作用素はパラメトリックスによって「コンパクトな誤差を除いて可逆」になり、指数という整数の不変量をもつ。
+:::
+
+::: remark 指数定理との関係 {#four:pd-index-remark}
+\ref{four:pd-manifold-calculus.4} は、指数が主表象の位相的なデータだけで決まることを述べる。その値を余接束の $K$ 理論と特性類で計算するのが \ref{fa:fr-atiyah-singer} である。擬微分作用素が必要になるのは、微分作用素の主表象のホモトピーの途中で、微分作用素でない作用素を通る必要があるからである。閉多様体の上の楕円型微分作用素のフレドホルム性（\see{gl:elliptic-fredholm}）と、指数のホモトピー不変性（\see{fa:fr-elliptic-homotopy}）、楕円型作用素の指数に低階の項が効かないこと（\see{fa:fr-elliptic-lower-order}）は、それぞれこのサイトの別の系列で扱われている。主表象の座標不変性の微分作用素の場合は \see{gl:principal-symbol-invariance} にある。
+:::
+
+::: remark ワイル量子化の注意 {#four:pd-weyl-remark}
+このシリーズでは $\operatorname{Op}(a)u(x)=\int e^{2\pi ix\cdot\xi}a(x,\xi)\hat u(\xi)\,d\xi$（コーン–ニーレンバーグの量子化、あるいは左量子化）を使った。これに対し**ワイル量子化**は、振動積分の意味で
+$$
+\operatorname{Op}^{W}(a)u(x)\defeq\iint e^{2\pi i(x-y)\cdot\xi}\,a\Bigl(\frac{x+y}{2},\xi\Bigr)u(y)\,dy\,d\xi
+$$
+と定める。\ref{four:pd-adjoint} の証明と同じ振動積分の計算で、$\operatorname{Op}^{W}(a)=\operatorname{Op}(a_{L})$、$a_{L}(x,\xi)=\operatorname{Os}\!\iint e^{-2\pi iz\cdot\zeta}a(x+z/2,\xi+\zeta)\,dz\,d\zeta\sim\sum_{\alpha}\frac{1}{\alpha!}\bigl(\frac12\bigr)^{|\alpha|}\partial_{\xi}^{\alpha}D_{x}^{\alpha}a$ となることが示せるが、ここでは証明しない。ワイル量子化では随伴が厳密に $\operatorname{Op}^{W}(a)^{*}=\operatorname{Op}^{W}(\bar a)$ となり、実数値の表象は対称作用素を与える。半古典解析では主にこちらを使う（M. Zworski, *Semiclassical Analysis*, Graduate Studies in Mathematics 138, Amer. Math. Soc., 2012）。
+:::
+
+## 数値実験 {#four:sec-pd7-numerics}
+
+::: proposition 三角多項式を係数とする表象の合成 {#four:pd-trigonometric-composition keywords="exact composition for symbols with trigonometric polynomial coefficients in one variable: a = sum_k e^{2 pi i k x} a_k(xi), b = sum_l e^{2 pi i l x} b_l(xi) give a # b = sum_{k,l} e^{2 pi i (k+l) x} a_k(xi + l) b_l(xi); comparison with the asymptotic expansion via Taylor's formula" index="三角多項式係数の表象の合成|さんかくたこうしきけいすうのひょうしょうのごうせい"}
+$n=1$ とし、$a_{k}\in S^{m_{1}}$, $b_{l}\in S^{m_{2}}$ を $x$ によらない表象、$a(x,\xi)=\sum_{k}e^{2\pi ikx}a_{k}(\xi)$, $b(x,\xi)=\sum_{l}e^{2\pi ilx}b_{l}(\xi)$（有限和）とする。このとき
+$$
+a\#b(x,\xi)=\sum_{k,l}e^{2\pi i(k+l)x}\,a_{k}(\xi+l)\,b_{l}(\xi)
+$$
+が成り立つ。
+:::
+
+::: proof
+$a_{k}(\cdot+l)$ も $S^{m_{1}}$ の元で（ピートルの不等式 \ref{four:pd-peetre} で $\langle\xi+l\rangle^{m_{1}-j}\le C_{l}\langle\xi\rangle^{m_{1}-j}$）、右辺は $S^{m_{1}+m_{2}}$ の元である。
+
+**Step 1.** 【主張：$w\in\mathcal{S}$, $l\in\mathbb{Z}$ について $\operatorname{Op}(a_{k})(e^{2\pi ilx}w)=e^{2\pi ilx}\operatorname{Op}(a_{k}(\cdot+l))w$】 \ref{four:transform-basic.2} から $(e^{2\pi ilx}w)^{\wedge}(\xi)=\hat w(\xi-l)$ なので、$\eta=\xi-l$ と変数変換すると $\operatorname{Op}(a_{k})(e^{2\pi ilx}w)(x)=\int e^{2\pi ix\cdot(\eta+l)}a_{k}(\eta+l)\hat w(\eta)\,d\eta$ となり、これは右辺に等しい。
+
+**Step 2.** 【主張：結論】 $u\in\mathcal{S}$ について $\operatorname{Op}(b)u=\sum_{l}e^{2\pi ilx}\operatorname{Op}(b_{l})u$（\ref{four:pd-composition-exact.2}）で、$\operatorname{Op}(a)=\sum_{k}e^{2\pi ikx}\operatorname{Op}(a_{k})$ である。Step 1 を $w=\operatorname{Op}(b_{l})u$ に使い、\ref{four:pd-composition-exact.1} で $\operatorname{Op}(a_{k}(\cdot+l))\operatorname{Op}(b_{l})=\operatorname{Op}(a_{k}(\cdot+l)b_{l})$ とすると、$\operatorname{Op}(a)\operatorname{Op}(b)u$ は右辺の表象の $\operatorname{Op}$ を $u$ に施したものに等しい。\ref{four:pd-composition.1} と \ref{four:pd-symbol-unique} から結論を得る。
+
+::: hypcheck
+- **係数が三角多項式であること**：Step 1 で、$e^{2\pi ilx}$ を掛けることが周波数の平行移動になることを使った。一般の $x$ 依存性では、この平行移動を $x$ についてのフーリエ変換で重ね合わせることになり、それが合成の振動積分の表示にほかならない。
+- **有限和**：和と作用素の交換に使った。
+:::
+:::
+
+実際、$a_{k}(\xi+l)$ を $\xi$ のまわりでテイラー展開すると $\sum_{j}\frac{l^{j}}{j!}\partial_{\xi}^{j}a_{k}(\xi)$ で、$D_{x}^{j}e^{2\pi ilx}=l^{j}e^{2\pi ilx}$ なので、これは \ref{four:pd-composition.2} の漸近展開と項ごとに一致する。展開を $M$ 項で打ち切った誤差は、テイラーの剰余 $\frac{l^{M}}{M!}\partial_{\xi}^{M}a_{k}(\xi+\theta l)$ で決まる。
+
+**実験の設定.** 一次元で、$a(x,\xi)=(2+\sin2\pi x)\langle\xi\rangle\in S^{1}$, $b(x,\xi)=(2+\cos2\pi x)\langle\xi\rangle^{-1}\in S^{-1}$ とする。入力は波束 $u_{\omega}(x)=e^{-\pi(x/3)^{2}}e^{2\pi i\omega x}$ で、そのフーリエ変換は $\xi=\omega$ のまわりの幅 $1/3$ 程度に集中しているので、$\omega$ を大きくすると「周波数 $\omega$ での作用素の振る舞い」が見える。周期 $L=64$ の区間を $8192$ 点で離散化し、フーリエ変換を高速フーリエ変換で近似する。$\operatorname{Op}(a)\operatorname{Op}(b)u_{\omega}$ と、展開を $M$ 項（$|\alpha|<M$）で打ち切った表象の $\operatorname{Op}$ を $u_{\omega}$ に施したものとの、$L^{2}$ の相対誤差は次の表のとおりである。なお、\ref{four:pd-trigonometric-composition} の厳密な表象を使うと、相対誤差は $\omega=2,8,32$ で $10^{-15}$ 程度（丸め誤差の大きさ）になり、離散化の誤差がこの表の値より十分小さいことがわかる。
+
+| $\omega$ | $M=1$ | $M=2$ | $M=3$ |
+|---|---|---|---|
+| 2 | 1.33e-1 | 8.34e-3 | 3.40e-3 |
+| 4 | 8.05e-2 | 6.16e-4 | 1.53e-4 |
+| 8 | 4.22e-2 | 3.94e-5 | 5.13e-6 |
+| 16 | 2.14e-2 | 2.48e-6 | 1.63e-7 |
+| 32 | 1.07e-2 | 1.55e-7 | 5.11e-9 |
+
+$M=1$ の誤差は $\omega$ を 2 倍にするとほぼ半分になり、$\omega^{-1}$ で減る。これは \ref{four:pd-composition.2} の剰余 $r_{1}\in S^{1-1-1}=S^{-1}$ と合う。$M=2,3$ では、$\omega$ を 2 倍にすると誤差はそれぞれ約 $1/16$, $1/32$ になり、$\omega^{-4}$, $\omega^{-5}$ で減る。これは剰余の次数 $-2$, $-3$ よりも速い。理由は、$\langle\xi\rangle$ の導関数 $\partial_{\xi}\langle\xi\rangle=\xi\langle\xi\rangle^{-1}$, $\partial_{\xi}^{2}\langle\xi\rangle=\langle\xi\rangle^{-3}$, $\partial_{\xi}^{3}\langle\xi\rangle=-3\xi\langle\xi\rangle^{-5}$ が、$j\ge2$ では表象類の評価 $\langle\xi\rangle^{1-j}$ よりも速く $\langle\xi\rangle^{-j-1}$ の程度で減ることにある。上のテイラーの剰余から、$M$ 項で打ち切った誤差の表象は $\partial_{\xi}^{M}\langle\xi\rangle\cdot\langle\xi\rangle^{-1}$ の程度で、$M=2$ では $\langle\xi\rangle^{-4}$、$M=3$ では $\langle\xi\rangle^{-5}$ になり、表とよく合う。表象類の定理が与えるのは最悪の場合の評価で、個々の表象ではもっと速く減ることがある。
+
+**パラメトリックスの実験.** $c(x)=2+\sin2\pi x$ とし、$p(x,\xi)=c(x)\xi^{2}+1$、すなわち $Pu=-\frac{c}{4\pi^{2}}u''+u$ とする。$c\ge1$ なので $p\ge\langle\xi\rangle^{2}$ で、$p$ は 2 次の楕円型表象であり、$q_{0}\defeq1/p\in S^{-2}$ である（\ref{four:pd-elliptic-inverse} の証明の Step 1・2 と同じ計算で、ここでは切り落としは要らない）。左パラメトリックスの次の項は、\ref{four:pd-composition.2} の $N=2$ の展開で $(q_{0}+q_{1})\#p=1+\partial_{\xi}q_{0}\,D_{x}p+q_{1}p+S^{-2}$ となることから、$q_{1}\defeq-\partial_{\xi}q_{0}\,D_{x}p/p$ と定めればよい。$\partial_{\xi}q_{0}=-2c\xi/p^{2}$, $D_{x}p=c'\xi^{2}/(2\pi i)$ を代入すると
+$$
+q_{1}(x,\xi)=\frac{c(x)c'(x)\xi^{3}}{\pi i\,p(x,\xi)^{3}}\in S^{-3}
+$$
+となり、$(q_{0}+q_{1})\#p-1\in S^{-2}$ である。一方 $q_{0}\#p-1=\partial_{\xi}q_{0}D_{x}p+S^{-2}$ は $S^{-1}$ の元である。$\|\operatorname{Op}(q)Pu_{\omega}-u_{\omega}\|/\|u_{\omega}\|$ を $q=q_{0}$ と $q=q_{0}+q_{1}$ で計算すると次の表のとおりで（$\operatorname{Op}(q)$ は格子の上の直接の和で計算した）、$\omega$ を 2 倍にすると誤差はそれぞれ約半分、約 $1/4$ になり、$\omega^{-1}$, $\omega^{-2}$ の減り方が予想どおりに現れる。
+
+| $\omega$ | $q_{0}$ | $q_{0}+q_{1}$ |
+|---|---|---|
+| 2 | 4.76e-1 | 2.95e-1 |
+| 4 | 2.21e-1 | 9.59e-2 |
+| 8 | 1.02e-1 | 2.31e-2 |
+| 16 | 4.96e-2 | 5.67e-3 |
+| 32 | 2.46e-2 | 1.41e-3 |
+
+波束の周波数 $\omega=64$ は格子のナイキスト周波数（$8192/(2\cdot64)=64$）に一致し、折り返しが起きるので表から除いた。実験に使った Python のコードは次のとおりである（NumPy だけを使う）。
+
+```python
+import numpy as np
+from math import factorial
+L, N = 64.0, 8192                      # 周期 L の格子（x は [-L/2, L/2)）
+x = (np.arange(N) - N // 2) * (L / N)
+xi = np.fft.fftfreq(N, d=L / N)        # 周波数 k/L
+ft  = lambda u: np.fft.fft(np.fft.ifftshift(u)) * (L / N)    # hat u の近似
+ift = lambda v: np.fft.fftshift(np.fft.ifft(v)) * (N / L)
+br  = lambda s: np.sqrt(1 + s**2)                              # <xi>
+nrm = lambda u: np.sqrt(np.sum(abs(u)**2) * (L / N))
+
+def Op(sym, u):        # sym = {k: a_k(xi)}, a(x,xi) = sum_k e^{2 pi i k x} a_k(xi)
+    uh = ft(u)
+    return sum(np.exp(2j*np.pi*k*x) * ift(f(xi) * uh) for k, f in sym.items())
+
+# a = (2 + sin 2 pi x)<xi>,  b = (2 + cos 2 pi x)<xi>^{-1}
+ca = {0: 2, 1: 1/(2j), -1: -1/(2j)}
+a = {k: (lambda c: lambda s: c * br(s))(c) for k, c in ca.items()}
+b = {0: lambda s: 2/br(s), 1: lambda s: 0.5/br(s), -1: lambda s: 0.5/br(s)}
+d = [br, lambda s: s/br(s), lambda s: br(s)**-3]              # d^j <xi> (j = 0, 1, 2)
+
+def expansion(M):      # sum_{alpha < M} (1/alpha!) d_xi^alpha a D_x^alpha b
+    out = {}
+    for k, c in ca.items():
+        for l, bl in b.items():
+            for j in range(M):
+                f = (lambda c, l, j, bl: lambda s:
+                     c * d[j](s) * l**j / factorial(j) * bl(s))(c, l, j, bl)
+                out.setdefault(k + l, []).append(f)
+    return {k: (lambda fs: lambda s: sum(f(s) for f in fs))(fs) for k, fs in out.items()}
+
+packet = lambda w: np.exp(-np.pi * (x/3)**2) * np.exp(2j*np.pi*w*x)
+for w in [2, 4, 8, 16, 32]:
+    u = packet(w); ex = Op(a, Op(b, u))
+    print(w, ["%.2e" % (nrm(ex - Op(expansion(M), u)) / nrm(ex)) for M in [1, 2, 3]])
+
+# パラメトリックス：p = c(x) xi^2 + 1,  c = 2 + sin 2 pi x
+c  = lambda t: 2 + np.sin(2*np.pi*t)
+cp = lambda t: 2*np.pi*np.cos(2*np.pi*t)
+def Opq(q, u):         # 一般の表象 q(x, xi) の Op を直接の和で計算
+    uh = ft(u); out = np.zeros(N, complex)
+    for i in range(0, N, 512):
+        X = x[i:i+512, None]
+        out[i:i+512] = (np.exp(2j*np.pi*X*xi) * q(X, xi) * uh).sum(1) / L
+    return out
+P  = lambda u: c(x) * ift(xi**2 * ft(u)) + u
+q0 = lambda X, s: 1 / (c(X)*s**2 + 1)
+q1 = lambda X, s: c(X)*cp(X)*s**3 / (np.pi*1j*(c(X)*s**2 + 1)**3)
+for w in [2, 4, 8, 16, 32]:
+    u = packet(w); Pu = P(u)
+    print(w, "%.2e %.2e" % (nrm(Opq(q0, Pu) - u) / nrm(u),
+                            nrm(Opq(lambda X, s: q0(X, s) + q1(X, s), Pu) - u) / nrm(u)))
+```
+
+コードでは、$\operatorname{Op}(a)$ を「$x$ によらない乗数を高速フーリエ変換で施し、$e^{2\pi ikx}$ を掛けて足す」ことで計算している。これは \ref{four:pd-trigonometric-composition} の証明の Step 2 の分解そのものである。
+
+## 歴史 {#four:sec-pd7-history}
+
+特異積分作用素の代数を、その「表象」の代数として扱う考えは 1950 年代のカルデロンとジグムントの仕事にさかのぼる。擬微分作用素の名前と、このシリーズで使った形の表象の計算は、J. J. Kohn, L. Nirenberg, "An algebra of pseudo-differential operators", *Comm. Pure Appl. Math.* 18 (1965), 269–305 と、L. Hörmander, "Pseudo-differential operators", *Comm. Pure Appl. Math.* 18 (1965), 501–517 で確立された。Hörmander は "Pseudo-differential operators and hypoelliptic equations", *Singular Integrals*（Proc. Sympos. Pure Math. 10, Amer. Math. Soc., 1967）, 138–183 で、より一般の表象類を導入した。同じ巻の R. T. Seeley, "Complex powers of an elliptic operator", 288–307 は、楕円型作用素の複素冪を擬微分作用素として構成した。$L^{2}$ 有界性の精密化は A.-P. Calderón, R. Vaillancourt（1971, 1972）、二次形式の下からの評価の精密化はシャープ・ガルディングの不等式（Hörmander 1966、Lax–Nirenberg 1966）、フェファーマン–フォンの不等式（1978）による（\ref{four:pd-calderon-vaillancourt}, \ref{four:pd-sharp-garding}）。指数定理の最初の証明の発表（M. F. Atiyah, I. M. Singer, *Bull. Amer. Math. Soc.* 69 (1963), 422–433）と、擬微分作用素を使った証明（*Ann. of Math.* 87 (1968), 484–530）は、この理論の発展と並行していた。以上の書誌は、出版社・書誌データベースの記録で 2027-01-01 に確認した（本文は読んでいない）。
+
+## 近年の発展 {#four:sec-pd7-recent}
+
+擬微分作用素の計算は、半古典解析（$\xi$ を $h\xi$ に替えて $h\to0$ の極限を見る）の形で、量子カオスの研究の基本的な道具になっている。ラプラシアンの固有関数 $u_{j}$（$-\Delta u_{j}=\lambda_{j}^{2}u_{j}$）について、半古典擬微分作用素 $\operatorname{Op}_{h}(a)$ の期待値 $(\operatorname{Op}_{h_{j}}(a)u_{j},u_{j})$（$h_{j}=1/\lambda_{j}$）の極限として余接束の上の測度（**半古典測度**）が定まり、その性質が問われる。
+
+- S. Dyatlov, L. Jin, "Semiclassical measures on hyperbolic surfaces have full support", *Acta Math.* 220 (2018), 297–339：コンパクトな双曲曲面では、半古典測度の台が余接球束全体であることを、J. Bourgain との共同研究によるフラクタル不確定性原理を使って示した。
+- S. Dyatlov, L. Jin, S. Nonnenmacher, "Control of eigenfunctions on surfaces of variable curvature", *J. Amer. Math. Soc.* 35 (2022), 361–465（arXiv 2019）：負曲率の（変曲率の）曲面に拡張し、シュレーディンガー方程式の可制御性への応用を与えた。
+- E. Kim, N. Miller, "Semiclassical measures on hyperbolic manifolds", arXiv:2503.01528（初版 2025 年 3 月）：高次元の双曲多様体で、半古典測度の台が、コンパクトなはめ込まれた全測地的部分多様体の余接球束を含むことを示した（査読を経た版は未確認）。
+
+以上の書誌と内容の要約は、各誌の記録と arXiv の要旨で 2027-01-01 に確認した（本文の細部は確かめていない）。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 数値実験では係数を三角多項式に限ったが、これは計算を高速フーリエ変換だけで行うためで、\ref{four:pd-composition} の主張には係数の周期性は不要である。また、周期的な格子の上では $\operatorname{Op}$ は円周 $\mathbb{R}/L\mathbb{Z}$ の上の擬微分作用素（周波数が $\frac1L\mathbb{Z}$ に離散化されたもの）として計算しているが、波束が区間の中央に集中しているので、$\mathbb{R}$ の上の作用素との差は丸め誤差より小さい。
+
+**変形と一般化.** 多様体の上では、境界のある場合（ブーテ・ド・モンヴェルの計算）、特異点のある場合（メルローズの $b$ 計算など）、非コンパクトで無限遠での振る舞いを制御する場合（散乱の計算）など、目的に応じた多くの擬微分作用素の計算が作られている。表象の $x$ についての振る舞いも制御する大域的な計算（シュービンの類）では、調和振動子 $-\Delta+|x|^{2}$ が楕円型になり、スペクトルの離散性が表象の計算から従う。
+
+**高い視点から.** 擬微分作用素の理論は、「作用素を、位置と周波数の空間（相空間）の上の関数として扱う」という見方を与える。合成は関数の積に、随伴は複素共役に、楕円性は関数が $0$ にならないことに、それぞれ次数の低い誤差を除いて対応し、多様体の上では相空間が余接束になる。比喩で言えば、作用素という「機械」を直接分解する代わりに、その機械が各位置・各周波数の波をどれだけ増幅するかという「特性表」（表象）を読み、表の計算で機械の組み合わせを予測する方法である。数値実験は、その特性表の予測が、周波数が高くなるほど正確になることを示している。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

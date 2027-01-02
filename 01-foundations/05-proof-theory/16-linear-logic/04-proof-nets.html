@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MLL の証明ネット | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/05-proof-theory/16-linear-logic/04-proof-nets.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# MLL の証明ネット {#pt:page-ll-proof-nets keywords="proof structures, proof nets, multiplicative linear logic, switching, Danos-Regnier correctness criterion, acyclic connected switching graphs, sequentialization, cut elimination on proof nets, strong normalization, confluence, Newman's lemma, Python implementation"}
+
+シーケント計算の導出は、規則を適用する順序という本質的でない情報を含む。たとえば二つの ($\mathbin{\text{⅋}}$) をどちらから先に使っても、同じ「証明」と考えたい。**証明ネット**は、単位のない $\mathsf{MLL}$ の証明を、論理式の出現をつなぐグラフとして表したもので、順序の情報を捨てる。ただし、勝手なグラフが証明を表すわけではない。どのグラフが証明から来るかを判定するのが**ダノス–レニエの判定基準**（V. Danos and L. Regnier, "The structure of multiplicatives", *Arch. Math. Logic* 28 (1989), 181–203。書誌は出版社の記録で 2027-01-01 確認）である：パーの辺を一つずつ選んで得られるすべてのグラフが木であること。本ページでは、シーケント計算の導出から作ったネットがこの基準を満たすことを完全に証明し、逆向き（順序化定理）は出典つきの事実として述べる。後半では、ネットの上のカット除去を定義し、正しさが保たれること、書き換えが必ず停止すること、結果が書き換えの順序によらないことを示す。
+
+## 記法と定義の確認 {#pt:sec-lln-notation}
+
+::: notation
+- 本ページでは**単位のない MLL** だけを扱う：論理式はリテラルと $\otimes,\mathbin{\text{⅋}}$ で作ったもの（\ref{pt:ll-formula}）、体系は (ax), ($\otimes$), ($\mathbin{\text{⅋}}$), (cut) からなる（\ref{pt:ll-sequent-calculus}）。
+- **多重グラフ**とは、有限の頂点集合と有限の辺の集合と、各辺にその二つの相異なる端点を対応させる写像の組で、同じ二頂点を結ぶ辺が複数あってもよい（ループは考えない）。道・連結性は通常どおり（\ref{graph:path-cycle}）。**閉路**とは、相異なる頂点 $v_{0},\dots,v_{k-1}$（$k\ge2$）と相異なる辺 $e_{0},\dots,e_{k-1}$ で、$e_{i}$ が $v_{i}$ と $v_{i+1}$（添字は $k$ を法とする）を結ぶものをいう。$k=2$ の閉路は同じ二頂点を結ぶ二本の辺である。閉路をもたない多重グラフを**非巡回**、連結で非巡回なものを**木**という（単純グラフについては \ref{graph:tree} と同じ）。
+- 抽象書き換え系・合流性・停止性・ニューマンの補題は \ref{cat:abstract-rewriting}, \ref{cat:newman-lemma} のとおり。
+- **選択公理**：使わない。
+:::
+
+## 多重グラフの木 {#pt:sec-lln-forests}
+
+単純グラフについての \ref{graph:tree-characterization} を、後で使う形で多重グラフについて示しておく。
+
+::: lemma 森の辺の数 {#pt:multigraph-forest keywords="an acyclic multigraph with n vertices and c components has n-c edges" index="森の辺の数（多重グラフ）|もりのへんのかずたじゅうぐらふ"}
+$n$ 頂点の多重グラフ $G$ について次が成り立つ。
+1. $G$ が非巡回で連結成分が $c$ 個なら、辺はちょうど $n-c$ 本である。
+2. $G$ の辺が $n-1$ 本なら、$G$ が非巡回であることと連結であることは同値である（したがって、どちらも $G$ が木であることと同値）。
+:::
+
+::: proof
+**1.** 辺の本数 $m$ に関する帰納法。$m=0$ なら各頂点が一つの成分で $c=n$。$m>0$ なら辺 $e$（端点 $x\ne y$）を一つとる。$G-e$ で $x$ と $y$ を結ぶ道があれば、最短のものに $e$ を加えると閉路になるので、$x$ と $y$ は $G-e$ の異なる成分に属する。$G$ で $e$ を含む成分の頂点 $z$ から $x$ への道をとると、その道のうち初めて $e$ を通る直前までの部分は $G-e$ で $z$ を $x$ か $y$ に結ぶ。よって $G-e$ の成分は、$e$ を含む成分が二つに分かれるだけで $c+1$ 個である。$G-e$ も非巡回なので、帰納法の仮定より $m-1=n-(c+1)$、すなわち $m=n-c$ を得る。
+
+**2.** 非巡回なら 1 より $n-1=n-c$ で $c=1$、すなわち連結である。連結だが閉路をもつとすると、閉路上の辺を一本除いても、その両端は閉路の残りで結ばれるので連結のままである。これを閉路がなくなるまで繰り返すと、辺が $n-1$ 本より少ない連結な非巡回多重グラフ、すなわち木が得られるが、1 より木の辺は $n-1$ 本なので矛盾する。
+:::
+
+## 証明構造とダノス–レニエの判定基準 {#pt:sec-lln-structures}
+
+::: definition 証明構造 {#pt:proof-structure keywords="MLL proof structure, links, axiom link, tensor link, par link, cut link, conclusions" index="証明構造|しょうめいこうぞう, リンク（証明構造）|りんくしょうめいこうぞう"}
+**証明構造** $R$ とは、有限集合 $V$（**頂点**、論理式の出現を表す）、写像 $\lambda$（各頂点に単位のない MLL の論理式を与える）、有限集合 $L$（リンク）の組で、各リンクが次のどれかであるものをいう。
+1. **公理リンク** $\mathrm{ax}(u,u')$：$u\ne u'$, $\lambda(u)$ はリテラルで $\lambda(u')=\lambda(u)^{\perp}$。$u,u'$ をその**結論**という。
+2. **テンソル・リンク** $\otimes(a,b;c)$：$a,b,c$ は相異なり、$\lambda(c)=\lambda(a)\otimes\lambda(b)$。$a,b$ を（左右の区別をつけた）**前提**、$c$ を結論という。
+3. **パー・リンク** $\mathbin{\text{⅋}}(a,b;c)$：同様で、$\lambda(c)=\lambda(a)\mathbin{\text{⅋}}\lambda(b)$。
+4. **カット・リンク** $\mathrm{cut}(u,u')$：$u\ne u'$, $\lambda(u')=\lambda(u)^{\perp}$。$u,u'$ を前提といい、結論はない。
+
+さらに、(i) 各頂点はちょうど一つのリンクの結論であり、(ii) 各頂点は高々一つのリンクの前提である、とする。どのリンクの前提でもない頂点を $R$ の**結論**といい、その論理式の多重集合 $\Gamma$ について $R$ は $\vdash\Gamma$ の証明構造であるという。二つの証明構造の間の、頂点とリンクの全単射で、論理式・リンクの種類・前提の左右・結論を保つものを同型という。
+:::
+
+::: intuition
+証明構造は、論理式の出現を点とし、公理・テンソル・パー・カットを「部品」として点をつないだ配線図である。どの点もちょうど一つの部品から出て、高々一つの部品に入る。どこにも入らない点が、証明の結論にあたる。
+:::
+
+::: definition スイッチングとダノス–レニエの判定基準 {#pt:danos-regnier keywords="switching, switching graph, Danos-Regnier correctness criterion, proof net" index="スイッチング|すいっちんぐ, スイッチング・グラフ|すいっちんぐぐらふ, ダノス–レニエの判定基準|だのすれにえのはんていきじゅん, 証明ネット|しょうめいねっと"}
+証明構造 $R$ の**スイッチング** $s$ とは、各パー・リンクにその前提の一方（左か右）を対応させる写像のことである（パー・リンクが $k$ 個なら $2^{k}$ 個ある。$k=0$ でも一つある）。スイッチング $s$ の**スイッチング・グラフ** $G_{s}$ とは、頂点集合を $V$ とし、次の辺をもつ多重グラフである。
+- 公理リンク $\mathrm{ax}(u,u')$ とカット・リンク $\mathrm{cut}(u,u')$ は、それぞれ $u$ と $u'$ を結ぶ辺を一本与える。
+- テンソル・リンク $\otimes(a,b;c)$ は、$a$–$c$ と $b$–$c$ の二本の辺を与える。
+- パー・リンク $\mathbin{\text{⅋}}(a,b;c)$ は、$s$ が選んだ前提と $c$ を結ぶ辺を一本だけ与える。
+
+$R$ が**ダノス–レニエの判定基準**を満たすとは、すべてのスイッチング $s$ について $G_{s}$ が木であることをいう。これを満たす証明構造を**証明ネット**という。
+:::
+
+::: intuition
+パーの部品は「二本の入力のうち一本だけが実際につながっている」と考え、つなぎ方をすべて試す。どのつなぎ方でも配線図がひとつながりで輪がない（木である）とき、その配線図は正しい証明を表す、と判定する。
+:::
+
+::: example 判定の例 {#pt:danos-regnier-examples}
+$p,q$ を命題変数とする。
+1. 公理リンク $\mathrm{ax}(p^{\perp},p)$, $\mathrm{ax}(q^{\perp},q)$ と、$\mathbin{\text{⅋}}(p^{\perp},q^{\perp};P)$, $\otimes(p,q;T)$ からなる $\vdash p^{\perp}\mathbin{\text{⅋}} q^{\perp},p\otimes q$ の構造は、スイッチングが $p^{\perp}$ を選べば $G_{s}$ は道 $P$–$p^{\perp}$–$p$–$T$–$q$–$q^{\perp}$ で、$q^{\perp}$ を選んでも同様に道になる。どちらも木なので証明ネットである。
+2. 同じ公理リンクに $\mathbin{\text{⅋}}(p^{\perp},q^{\perp};P)$, $\mathbin{\text{⅋}}(p,q;Q)$ を付けた $\vdash p^{\perp}\mathbin{\text{⅋}} q^{\perp},p\mathbin{\text{⅋}} q$ の構造は、$p^{\perp}$ と $p$ を選ぶスイッチングで $\{q^{\perp},q\}$ が孤立した成分になり、非連結である。
+3. $\otimes(p^{\perp},q^{\perp};S)$, $\otimes(p,q;T)$ を付けた $\vdash p^{\perp}\otimes q^{\perp},p\otimes q$ の構造は、閉路 $p^{\perp}$–$p$–$T$–$q$–$q^{\perp}$–$S$ をもつ。
+4. $\mathrm{ax}(p^{\perp},p)$ と $\mathrm{cut}(p,p^{\perp})$ からなる結論のない構造は、同じ二頂点を結ぶ二本の辺という閉路をもつ。
+:::
+
+::: proposition リンクの個数の関係 {#pt:proof-net-euler keywords="in a proof net, number of axiom links minus number of tensor and cut links equals one" index="証明ネットのオイラー標数|しょうめいねっとのおいらーひょうすう"}
+証明構造 $R$ の公理・テンソル・パー・カットのリンクの個数を $a,t,p,k$ とする。
+1. $R$ が証明ネットなら $t+k=a-1$ である。
+2. $t+k=a-1$ なら、$R$ が証明ネットであることは、すべてのスイッチング・グラフが非巡回であることとも、すべてのスイッチング・グラフが連結であることとも同値である。
+:::
+
+::: proof
+条件 (i) より、頂点の数は $2a+t+p$（公理リンクは結論を二つ、テンソルとパーは一つ、カットは結論をもたない）。どのスイッチング・グラフの辺の数も $a+2t+p+k$ である。$G_{s}$ が木なら \ref{pt:multigraph-forest.1} より辺の数は頂点の数 $-1$ なので、$a+2t+p+k=2a+t+p-1$、すなわち $t+k=a-1$ を得る。逆に $t+k=a-1$ なら、各 $G_{s}$ の辺の数は頂点の数 $-1$ なので、\ref{pt:multigraph-forest.2} より 2 が従う。
+:::
+
+## シーケント計算の導出からネットへ {#pt:sec-lln-sequentialization}
+
+::: definition 導出の証明構造 {#pt:proof-structure-of-derivation keywords="desequentialization: the proof structure of an MLL derivation" index="導出の証明構造|どうしゅつのしょうめいこうぞう"}
+単位のない $\mathsf{MLL}+\mathrm{cut}$ の導出 $\pi$ から、結論の各論理式の出現に $R$ の結論の頂点が一対一に対応する証明構造 $R_{\pi}$ を、導出に関する帰納法で作る。
+- $\pi$ が (ax) $\vdash p^{\perp},p$ なら、二頂点と公理リンク一つ。
+- $\pi$ が ($\otimes$) で、前提の導出が $\pi_{1},\pi_{2}$ なら、$R_{\pi_{1}}$ と $R_{\pi_{2}}$ の（頂点とリンクを互いに素にとった）和に、新しい頂点 $c$ とテンソル・リンク $\otimes(a,b;c)$ を加える。$a,b$ は主論理式の前提 $A,B$ に対応する結論の頂点である。
+- ($\mathbin{\text{⅋}}$) なら、$R_{\pi_{1}}$ に新しい頂点 $c$ とパー・リンク $\mathbin{\text{⅋}}(a,b;c)$ を加える。
+- (cut) なら、$R_{\pi_{1}}$ と $R_{\pi_{2}}$ の和に、カット論理式 $A$, $A^{\perp}$ に対応する結論の頂点を結ぶカット・リンクを加える。
+
+どの段階でも、新しく前提になる頂点はそれまで $R$ の結論だったので、条件 (i), (ii) が保たれる。
+:::
+
+::: theorem 導出の証明構造は証明ネットである {#pt:desequentialization-correct keywords="proof structures of sequent derivations satisfy the Danos-Regnier criterion" index="証明ネットの正しさ|しょうめいねっとのただしさ"}
+単位のない $\mathsf{MLL}+\mathrm{cut}$ の任意の導出 $\pi$ について、$R_{\pi}$ は証明ネットである。
+:::
+
+::: intuition
+シーケント計算の証明から作った配線図は、パーのどのつなぎ方を選んでも、ひとつながりで輪のないグラフになる。テンソルとカットは二つの独立な部分を一本の道でつなぎ、パーは一つの部分に枝を一本足すだけだからである。
+:::
+
+::: proof
+**Step 1（木をつなぐ三つの操作）.** 【主張：$T_{1},T_{2}$ を頂点を共有しない木とする。(a) $T_{1}$ の頂点 $x$ と $T_{2}$ の頂点 $y$ を辺で結んだもの、(b) 新しい頂点 $w$ を $x\in T_{1}$ と $y\in T_{2}$ に辺で結んだもの、(c) 新しい頂点 $w$ を $x\in T_{1}$ に辺で結んだもの、はどれも木である】 どれも連結なことは明らかである。閉路があるとすると、それは新しい辺を使う（$T_{1},T_{2}$ は非巡回）。(a) では、閉路から新しい辺を除いた部分は $y$ から $x$ への道で、新しい辺以外の辺は $T_{1}$ の中か $T_{2}$ の中の二頂点を結ぶので、$T_{2}$ から $T_{1}$ へ渡れない。(b) では、閉路は $w$ を通り $w$ の二本の辺を使うので、残りは $x$ から $y$ への $w$ を通らない道で、(a) と同じく不可能。(c) では $w$ の辺が一本しかないので $w$ は閉路に乗れない。
+
+**Step 2（帰納法）.** 【主張：すべてのスイッチング $s$ について $(R_{\pi})_{s}$ は木】 導出に関する帰納法。(ax) なら、スイッチングは一つで、グラフは二頂点と一本の辺なので木。($\otimes$) なら、$R_{\pi}$ のスイッチングは $R_{\pi_{1}}$ と $R_{\pi_{2}}$ のスイッチングの組 $(s_{1},s_{2})$ で、$(R_{\pi})_{s}$ は木 $(R_{\pi_{1}})_{s_{1}}$, $(R_{\pi_{2}})_{s_{2}}$ に Step 1 (b) の操作をしたものである。($\mathbin{\text{⅋}}$) なら、$s$ は $R_{\pi_{1}}$ のスイッチング $s_{1}$ と新しいパー・リンクでの選択の組で、$(R_{\pi})_{s}$ は $(R_{\pi_{1}})_{s_{1}}$ に Step 1 (c) の操作をしたもの。(cut) なら Step 1 (a) の操作である。
+
+::: hypcheck
+- **テンソル・カットの文脈の分割**：Step 2 の ($\otimes$) と (cut) で、二つの前提の構造が頂点を共有しないことを使った。これはシーケント計算の規則が文脈を分けることの反映である。
+- **パーの一本の辺**：($\mathbin{\text{⅋}}$) の前提が同じ構造の二つの結論であるため、両方の辺を付けると閉路ができる。スイッチングで一本だけ選ぶことが、Step 1 (c) を使える理由である。
+:::
+:::
+
+::: fact 順序化定理 {#pt:sequentialization keywords="sequentialization theorem: every proof net comes from a sequent derivation" index="順序化定理|じゅんじょかていり"}
+単位のない MLL の証明構造 $R$ が証明ネットなら、$R=R_{\pi}$（同型を除いて）となる $\mathsf{MLL}+\mathrm{cut}$ の導出 $\pi$ がある（Danos–Regnier 1989。判定基準の元の形（「長い旅」の条件）は Girard 1987 による。いずれも論文の存在と主題は書誌の記録と後続論文の記述で 2027-01-01 に確認したが、証明は確認していない）。
+:::
+
+この定理の標準的な証明は、結論にパー・リンクがあればそれを取り除き、なければ「取り除くと二つの証明ネットに分かれる」テンソル・リンク（またはカット・リンク）の存在を示す、という帰納法である。そのようなリンクの存在の証明が難所で、本サイトでは扱わない。順序化定理と \ref{pt:desequentialization-correct} を合わせると、証明ネットはちょうど導出の規則の順序を忘れたものである。たとえば $\vdash(p^{\perp}\mathbin{\text{⅋}} q^{\perp})\mathbin{\text{⅋}} r^{\perp},\ (p\otimes q)\otimes r$ の導出では、二つの ($\mathbin{\text{⅋}}$) と二つの ($\otimes$) の順序を入れ替えた複数の導出が、同じ証明ネットを与える。
+
+## 判定基準の実装 {#pt:sec-lln-python}
+
+スイッチングをすべて試し、各スイッチング・グラフの辺を素集合データ構造（union–find）で一本ずつ加えて、閉路（同じ成分の二頂点を結ぶ辺）と連結性を調べる。パー・リンクが $k$ 個なら $2^{k}$ 通りを試すので指数時間だが、小さなネットの検査には十分である。
+
+```python
+from itertools import product
+
+def dr_check(vertices, links):
+    """vertices: 頂点の名前のリスト。links: ('ax',u,v) / ('tensor',a,b,c) / ('par',a,b,c) / ('cut',u,v)。
+    すべてのスイッチングで、スイッチング・グラフが木（連結かつ非巡回）かを調べる。"""
+    pars = [l for l in links if l[0] == 'par']
+    for choice in product((1, 2), repeat=len(pars)):
+        sw = dict(zip(map(id, pars), choice))
+        edges = []
+        for l in links:
+            if l[0] in ('ax', 'cut'):
+                edges.append((l[1], l[2]))
+            elif l[0] == 'tensor':
+                edges += [(l[1], l[3]), (l[2], l[3])]
+            else:  # par：選んだ前提の辺だけ
+                edges.append((l[sw[id(l)]], l[3]))
+        parent = {v: v for v in vertices}
+        def find(v):
+            while parent[v] != v:
+                parent[v] = parent[parent[v]]
+                v = parent[v]
+            return v
+        for u, v in edges:
+            ru, rv = find(u), find(v)
+            if ru == rv:
+                return False, ('閉路', choice)
+            parent[ru] = rv
+        if len({find(v) for v in vertices}) != 1:
+            return False, ('非連結', choice)
+    return True, None
+
+# 例 1：⊢ p^⊥ ⅋ q^⊥, p ⊗ q（同一律 p⊗q ⊢ p⊗q の証明ネット）
+V1 = ['p~', 'q~', 'p', 'q', 'P', 'T']
+L1 = [('ax', 'p~', 'p'), ('ax', 'q~', 'q'), ('par', 'p~', 'q~', 'P'), ('tensor', 'p', 'q', 'T')]
+# 例 2：⊢ p^⊥ ⅋ q^⊥, p ⅋ q（p⊗q ⊢ p⅋q。MLL では導出できない）
+V2 = ['p~', 'q~', 'p', 'q', 'P', 'Q']
+L2 = [('ax', 'p~', 'p'), ('ax', 'q~', 'q'), ('par', 'p~', 'q~', 'P'), ('par', 'p', 'q', 'Q')]
+# 例 3：⊢ p^⊥ ⊗ q^⊥, p ⊗ q（導出できない）
+V3 = ['p~', 'q~', 'p', 'q', 'S', 'T']
+L3 = [('ax', 'p~', 'p'), ('ax', 'q~', 'q'), ('tensor', 'p~', 'q~', 'S'), ('tensor', 'p', 'q', 'T')]
+# 例 4：公理とカットの輪（結論をもたない構造）
+V4 = ['p', 'p~']
+L4 = [('ax', 'p~', 'p'), ('cut', 'p', 'p~')]
+for name, V, L in [('例1', V1, L1), ('例2', V2, L2), ('例3', V3, L3), ('例4', V4, L4)]:
+    print(name, dr_check(V, L))
+```
+
+実行結果（Python 3 で 2027-01-01 に実行）は次のとおりで、\ref{pt:danos-regnier-examples} の判定と一致する。
+
+```text
+例1 (True, None)
+例2 (False, ('非連結', (1, 1)))
+例3 (False, ('閉路', ()))
+例4 (False, ('閉路', ()))
+```
+
+閉路の検出は正しい：union–find で辺 $x$–$y$ を加えるとき $x,y$ がすでに同じ成分にあれば、その成分の中の道と新しい辺で閉路ができ、逆に閉路があれば、その辺のうち最後に加えたものの両端はすでに同じ成分にある。例 2 の (1, 1) は、二つのパー・リンクでともに左の前提（$p^{\perp}$ と $p$）を選んだスイッチングを表す。\ref{pt:proof-net-euler} を使えば、$t+k=a-1$ を先に確かめたうえで、閉路の検査か連結性の検査の一方だけで済ませることもできる。
+
+## 証明ネットのカット除去 {#pt:sec-lln-cut}
+
+::: definition ネットの書き換え {#pt:net-reduction keywords="cut reduction on proof nets: axiom-cut and tensor-par steps" index="ネットのカット除去|ねっとのかっとじょきょ, 公理–カットの書き換え|こうりかっとのかきかえ"}
+証明構造 $R$ の次の二種類の部分を**レデックス**といい、それを書き換えて $R'$ を得ることを $R\to R'$ と書く。
+1. **公理–カット**：公理リンク $\alpha=\mathrm{ax}(u,u')$ とカット・リンク $\kappa=\mathrm{cut}(u',v)$（前提の順序は問わない）で、$v\ne u$ のもの。$R'$ は、$u,u'$ と $\alpha,\kappa$ を除き、$u$ が前提だったリンクの $u$ を $v$ に取り替えたもの（$u$ が $R$ の結論だったなら、$v$ が $R'$ の結論になる）である。
+2. **テンソル–パー**：$\tau=\otimes(a,b;c)$, $\rho=\mathbin{\text{⅋}}(a',b';c')$, $\kappa=\mathrm{cut}(c,c')$。$R'$ は、$c,c'$ と $\tau,\rho,\kappa$ を除き、カット・リンク $\mathrm{cut}(a,a')$, $\mathrm{cut}(b,b')$ を加えたものである。
+
+公理–カットでは $\lambda(v)=\lambda(u')^{\perp}=\lambda(u)$、テンソル–パーでは $\lambda(a')=\lambda(a)^{\perp}$, $\lambda(b')=\lambda(b)^{\perp}$（$\lambda(c')=\lambda(c)^{\perp}=\lambda(a)^{\perp}\mathbin{\text{⅋}}\lambda(b)^{\perp}$ より）なので、$R'$ は証明構造で、結論の論理式の多重集合は $R$ と同じである。
+:::
+
+::: intuition
+公理を通ってカットに入る配線は、公理とカットを取り去って一本の線にまとめる。テンソルとパーがカットで向き合っていれば、それを外して、対応する部品どうしを二本のカットでつなぎ直す。
+:::
+
+::: theorem 書き換えは正しさを保つ {#pt:net-reduction-preserves keywords="cut reduction preserves the Danos-Regnier criterion" index="正しさの保存（証明ネット）|ただしさのほぞんしょうめいねっと"}
+$R$ が証明ネットで $R\to R'$ なら、$R'$ も証明ネットである。
+:::
+
+::: intuition
+正しい配線図の中でカットを一つ書き換えても、パーのどのつなぎ方でもひとつながりで輪がない、という性質は崩れない。
+:::
+
+::: proof
+**Step 1（公理–カット）.** 【主張：公理–カットの書き換えでは、各 $G'_{s}$ は $G_{s}$ で道 $u$–$u'$–$v$ を一点に縮めたもので、木である】 パー・リンクは $R$ と $R'$ で同じなので（前提の名前が $u$ から $v$ に替わることがあるだけ）、スイッチングは一対一に対応する。$G_{s}$ で $u'$ に接する辺は公理の辺 $u$–$u'$ とカットの辺 $u'$–$v$ だけである。$G'_{s}$ は、$u'$ とこの二辺を除き、$u$ に接していた残りの辺の端点を $v$ に付け替えたものである。$G'_{s}$ の頂点は二つ、辺は二本減るので、辺の数は頂点の数 $-1$ のままである。$G_{s}$ の任意の道で $u$ を $v$ に置き換え、$u'$ を含む部分（$u$–$u'$–$v$ かその逆）を一点にまとめると $G'_{s}$ の歩道になるので、$G'_{s}$ は連結である。\ref{pt:multigraph-forest.2} より木である。
+
+**Step 2（テンソル–パーの辺の数）.** 【主張：テンソル–パーの書き換えでも、各 $G'_{s'}$ の辺の数は頂点の数 $-1$ である】 $R'$ のスイッチング $s'$ は、$R$ のパー・リンクのうち $\rho$ 以外でのスイッチングである。$\rho$ で $a'$ を選ぶ拡張を $s_{a}$、$b'$ を選ぶ拡張を $s_{b}$ とする。$G_{s_{a}}$ から $G'_{s'}$ へ移るとき、頂点 $c,c'$ と辺 $a$–$c$, $b$–$c$, $c$–$c'$, $c'$–$a'$ の四本が消え、辺 $a$–$a'$, $b$–$b'$ の二本が加わる。頂点は二つ、辺は二本減る。
+
+**Step 3（非巡回性）.** 【主張：$G'_{s'}$ は非巡回】 閉路 $C$ があるとする。$C$ が新しい辺を使わなければ、$C$ は $G_{s_{a}}$ の閉路である。$a$–$a'$ だけを使うなら、それを $G_{s_{a}}$ の道 $a$–$c$–$c'$–$a'$ に置き換えると $G_{s_{a}}$ の閉路になる（$c,c'$ は $C$ に現れない）。$b$–$b'$ だけを使うなら、同様に $G_{s_{b}}$ の道 $b$–$c$–$c'$–$b'$ に置き換える。両方を使うなら、$C$ は $a$–$a'$ の後、$a'$ から古い辺だけで $b$ か $b'$ に達し、$b$–$b'$ を通り、古い辺だけで $a$ に戻る。$a'$ から $b'$ に達する場合は、$b$ から $a$ への古い辺の道に $a$–$c$–$b$ を加えた $G_{s_{a}}$ の閉路がある。$a'$ から $b$ に達する場合は、その道（$a'$ から $b$）に $b$–$c$–$c'$–$a'$ を加えた $G_{s_{a}}$ の閉路がある。どの場合も $R$ が証明ネットであることに反する。Step 2 と \ref{pt:multigraph-forest.2} より $G'_{s'}$ は木である。
+
+::: hypcheck
+- **$v\ne u$**：公理–カットの定義の条件で、Step 1 の「道 $u$–$u'$–$v$」が三つの相異なる頂点を通ることに使った。証明ネットでは自動的に満たされる（$v=u$ なら公理の辺とカットの辺が閉路をなす）。
+- **二つのスイッチング $s_{a},s_{b}$**：Step 3 で、$b$–$b'$ だけを使う閉路を $s_{b}$ の側で、それ以外を $s_{a}$ の側で扱った。一つのスイッチングだけでは足りない。
+:::
+:::
+
+::: theorem 証明ネットのカット除去 {#pt:net-cut-elimination keywords="strong normalization and confluence of cut elimination on MLL proof nets" index="強正規化（証明ネット）|きょうせいきかしょうめいねっと, 合流性（証明ネット）|ごうりゅうせいしょうめいねっと" refname="証明ネットのカット除去"}
+証明ネットの同型類の上の書き換え $\to$ について、次が成り立つ。
+1. **（強正規化）** 証明ネット $R$ から始まる書き換えの列の長さは、$R$ の頂点の数の半分以下である。
+2. **（合流性）** $\to$ は合流的である。したがって各証明ネットは、同型を除いてただ一つの正規形をもつ。
+3. **（正規形）** 証明ネットが正規形であることと、カット・リンクをもたないことは同値である。
+
+とくに、各証明ネットは、結論の同じ、カットのない証明ネットに（同型を除いて一意に）書き換えられる。
+:::
+
+::: intuition
+ネットのカットは、どの順序で書き換えていっても必ず有限回で終わり、最後には同じカットのないネットに行き着く。
+:::
+
+::: proof
+**Step 1（強正規化）.** 【主張：各書き換えで頂点がちょうど二つ減る】 公理–カットでは $u,u'$、テンソル–パーでは $c,c'$ が消え、新しい頂点は加わらない。よって長さ $\ell$ の列では頂点が $2\ell$ 減り、$\ell$ は頂点の数の半分以下である。とくに、証明ネットの同型類の空でない集合には頂点の数が最小のものがあり、それは $\to$ について極小なので、$\to$ は \ref{cat:abstract-rewriting} の意味で停止的である。\ref{pt:net-reduction-preserves} より、書き換えの結果は証明ネットのままである。
+
+**Step 2（重なりのないレデックス）.** 【主張：共通のリンクをもたない二つのレデックスについて、一方を書き換えた後も他方はレデックスで、どちらの順で二つを書き換えても同型な結果になる】 レデックスを書き換えても、他方のレデックスのリンクは残る。変わりうるのは、公理–カットで $u$ を $v$ に取り替えることだけで、これは他方のレデックスのリンクの前提の名前を替えるだけなので、レデックスであることは保たれる（$v\ne u$ の条件は、結果が証明ネットであることから従う）。二つの書き換えはそれぞれ二つの頂点を除き、前提の付け替えをする操作で、除く頂点は互いに異なる。どちらの順でも、$R$ から四つの頂点と二つのレデックスのリンクを除き、付け替えを順に合成したものになる。付け替えの合成は、$u_{1}\mapsto v_{1}$ の後 $u_{2}\mapsto v_{2}$ を行う場合と逆の順の場合で、$v_{1}=u_{2}$ なら $u_{1}\mapsto v_{2}$, $u_{2}\mapsto v_{2}$ となり、$v_{2}=u_{1}$ の場合も同様に、最終的に残る頂点への写像として一致する。
+
+**Step 3（重なりのあるレデックス）.** 【主張：共通のリンクをもつ相異なる二つのレデックスを書き換えた結果は同型】 テンソル・リンクとパー・リンクは、その結論が前提となるカット・リンクが高々一つなので、高々一つのレデックスにしか属さない。テンソル–パーのレデックスのカットの前提は公理リンクの結論でないので、公理–カットのレデックスとカットを共有しない。よって共有されるのは、公理–カットどうしの公理リンクかカット・リンクである。
+- カットを共有する場合：$\mathrm{ax}(w,x)$, $\mathrm{cut}(x,y)$, $\mathrm{ax}(y,z)$。前者との組を書き換えると $w,x$ が消えて $y$ が $w$ の役を引き継ぎ、$\mathrm{ax}(y,z)$ が残る。後者との組を書き換えると $y,z$ が消えて $x$ が $z$ の役を引き継ぎ、$\mathrm{ax}(w,x)$ が残る。$y\mapsto w$, $z\mapsto x$、ほかは恒等とする写像が同型を与える（$\lambda(y)=\lambda(x)^{\perp}=\lambda(w)$, $\lambda(z)=\lambda(y)^{\perp}=\lambda(x)$）。
+- 公理リンクを共有する場合：$\mathrm{ax}(u,u')$, $\mathrm{cut}(u',v)$, $\mathrm{cut}(u,y)$。どちらのカットとの組を書き換えても、$u,u'$ と公理リンクと一方のカットが消え、残るカットは $v$ と $y$ を結ぶ。結果は同じ証明構造である。
+
+**Step 4（合流性と正規形）.** 【主張：$\to$ は合流的で、正規形はカットをもたない】 Step 2・3 より $\to$ は局所合流的（分かれた二つの結果は、高々一回ずつの書き換えで同型なものに合流する）で、Step 1 より停止的なので、\tref{cat:newman-lemma} より合流的である。正規形の一意性は \ref{cat:unique-normal-form} による。カット・リンク $\mathrm{cut}(x,y)$ があるとする。$\lambda(x)$ がリテラルなら、$x$ を結論とするリンクは公理リンクだけで（テンソル・パーの結論はリテラルでない）、これは公理–カットのレデックスである（$v\ne u$ は証明ネットであることから従う）。$\lambda(x)=A\otimes B$ なら $x$ はテンソル・リンクの結論、$\lambda(y)=A^{\perp}\mathbin{\text{⅋}} B^{\perp}$ なので $y$ はパー・リンクの結論で、テンソル–パーのレデックスである。$\lambda(x)=A\mathbin{\text{⅋}} B$ の場合も同じ。よってカットをもつネットは正規形でない。カットをもたなければレデックスもない。
+
+::: hypcheck
+- **正しさ**：Step 1 で結果が証明ネットのままであること、Step 2 と Step 4 で $v\ne u$ が自動的に成り立つことに \ref{pt:net-reduction-preserves} を使った。証明構造一般では、公理とカットの輪（\ref{pt:danos-regnier-examples.4}）が書き換えられないまま残り、正規形がカットをもちうる。
+- **原子に限った公理リンク**：Step 4 で、リテラルでない論理式の頂点が公理リンクの結論にならないことを使った。一般の公理リンクを許すと、公理リンクを展開する書き換え（\ref{pt:ll-identity} の構成）が別に要る。
+:::
+:::
+
+順序化定理（\ref{pt:sequentialization}）と合わせると、単位のない $\mathsf{MLL}$ のカット除去定理（\ref{pt:mall-cut-elimination}）の別証明が得られる：導出 $\pi$ の証明ネット $R_{\pi}$ をカットのないネットに書き換え、それを順序化すればよい。ただし順序化定理は本サイトでは証明していないので、これは別証明の概略にとどまる。
+
+## 問題 {#pt:sec-lln-problems}
+
+::: problem {#pt:prob-lln-count}
+$p,q$ を異なる命題変数とする。$\vdash p^{\perp}\mathbin{\text{⅋}} q^{\perp},\ q\otimes p$ の証明ネットを描き（公理リンクの付け方を決めよ）、二つのスイッチング・グラフがともに木であることを確かめよ。また、公理リンクを $\mathrm{ax}(p^{\perp},p)$, $\mathrm{ax}(q^{\perp},q)$ 以外に付ける方法はないことを説明せよ。
+:::
+
+::: solution
+頂点を $p^{\perp},q^{\perp},q,p$ とその上の $P=p^{\perp}\mathbin{\text{⅋}} q^{\perp}$, $T=q\otimes p$ とし、リンクを $\mathrm{ax}(p^{\perp},p)$, $\mathrm{ax}(q^{\perp},q)$, $\mathbin{\text{⅋}}(p^{\perp},q^{\perp};P)$, $\otimes(q,p;T)$ とする。$P$ で $p^{\perp}$ を選ぶと、辺は $P$–$p^{\perp}$, $p^{\perp}$–$p$, $q^{\perp}$–$q$, $q$–$T$, $p$–$T$ で、道 $P$–$p^{\perp}$–$p$–$T$–$q$–$q^{\perp}$ になる。$q^{\perp}$ を選ぶと道 $p^{\perp}$–$p$–$T$–$q$–$q^{\perp}$–$P$ になる。どちらも木である。公理リンクは $\lambda(u')=\lambda(u)^{\perp}$ を満たす必要があり、$p^{\perp}$ の相手は $p$、$q^{\perp}$ の相手は $q$ しかない。
+:::
+
+::: problem {#pt:prob-lln-reduce}
+$\vdash p^{\perp}\mathbin{\text{⅋}} q^{\perp},p\otimes q$ の証明ネット二つをカットでつないだ、$\vdash p^{\perp}\mathbin{\text{⅋}} q^{\perp},p\otimes q$ の証明ネットを考える。すなわち、一方のネットの結論 $p\otimes q$ と他方のネットの結論 $p^{\perp}\mathbin{\text{⅋}} q^{\perp}$ をカットで結ぶ。これを正規形まで書き換え、書き換えの回数と、頂点の数の減り方が \ref{pt:net-cut-elimination.1} と合うことを確かめよ。
+:::
+
+::: solution
+はじめの頂点は $6+6=12$ 個、リンクは公理 4、パー 2、テンソル 2、カット 1 である。テンソル–パーの書き換え 1 回で、カットされていた $p\otimes q$ と $p^{\perp}\mathbin{\text{⅋}} q^{\perp}$ の二頂点が消え、$p$ と $p^{\perp}$、$q$ と $q^{\perp}$ を結ぶ二つのカットができる（頂点 10 個）。次に、それぞれのカットは公理–カットのレデックスで、一回ごとに二頂点が消える。二回で頂点は 6 個になり、残るのは公理 2、パー 1、テンソル 1 の、はじめのネットと同型なカットのない証明ネットである。書き換えは 3 回で、$3\le12/2$ である。
+:::
+
+このページの内容を使う演習は \ref{pt:sec-exll-nets} にもある。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 正しさの保存（\ref{pt:net-reduction-preserves}）と強正規化・合流性は、順序化定理を使わずに、グラフの性質だけから示せた。合流性の証明では、ネットを同型を除いて考えることが本質的である（頂点の名前は書き換えの順序に依存する）。
+
+**変形と一般化.** 単位 $\mathbf{1},\bot$ を含めると、$\bot$ のリンクがどこにつながるかという情報が要り、正しさの判定と証明の同一視が難しくなる。加法的結合子を含む $\mathsf{MALL}$ の証明ネットは長く未解決の課題で、D. J. D. Hughes and R. van Glabbeek, "Proof nets for unit-free multiplicative-additive linear logic", *ACM Trans. Comput. Log.* 6 (4) (2005) が、$\mathsf{MLL}$ の理論に忠実な定義を与えた（書誌と要旨で 2027-01-01 確認）。指数を含むネットでは、昇格を「箱」で囲む。判定基準の検査は、スイッチングをすべて試すと指数時間だが、線形時間で判定するアルゴリズムがある：S. Guerrini, "Correctness of multiplicative proof nets is linear", *Proc. 14th IEEE Symp. Logic in Computer Science (LICS 1999)*, 454–463 が、単位のない MLL の証明構造の正しさを線形時間で判定する最初のアルゴリズムを与えた（この位置づけは後続の論文の要旨、書誌は LICS の目録で 2027-01-01 に確認。本文は確認していない）。
+
+**高い視点から.** スイッチング・グラフが木であることは、「どの二つの部品も、ちょうど一本の経路で情報をやりとりする」ことを意味する。テンソルは二つの独立な部分を同時に使うことで、両者は互いに干渉しない（二本の経路ができると、証明が自分自身の結果を待つ「デッドロック」が生じる）。パーは一つの部分の中の二つの出力をまとめるが、その二つを同時に別々の相手に渡すことはできない（スイッチングでそのどちらかを切って確かめる）。ダノス–レニエの判定基準は、並行計算での「デッドロックがなく、ばらばらでもない」ことの幾何学的な言い換えとして読める。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

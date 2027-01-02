@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>演習：線形制御理論 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/09-linear-control-theory/08-exercises.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 演習：線形制御理論 {#opt:page-exercises-linear-control keywords="exercises: controllability Gramian and minimum energy for the double integrator, coupled carts controllability and observability, Kalman decomposition of a diagonal system, pole placement gains and their non-uniqueness for several inputs, Lyapunov function along trajectories, maximality of the stabilizing Riccati solution, scalar infinite-horizon LQR, failure of separation under model mismatch, Markov parameters and Hankel rank, minimal dimension of multi-input transfer matrices, H-infinity norm of a second-order system, discrete reachability, insufficient data for data-driven control"}
+
+この系列（線形制御理論）の各ページの内容を使う演習を、ページの順に並べた。各ページの末尾の「問題」はそのページの内容の確認で、ここに集めたのは計算練習や、仮定を変えたときの振る舞いを調べるものである。難しさの目安を ★（基本）、★★（標準）、★★★（発展）で示した。
+
+## 記法と定義の確認 {#opt:sec-elc-notation}
+
+::: notation
+- 記号と用語は、各節の見出しの下に示した対応するページの約束に従う。とくに、状態フィードバックは $u=-Kx$ の形に書き、閉ループ行列は $A-BK$ である。
+- **選択公理**：解答の中では使わない（有限次元の行列の計算と、各ページで示した定理の適用だけを使う）。
+:::
+
+## 可制御性 {#opt:sec-elc-controllability}
+
+対応するページ：\ref{opt:page-lti-controllability}
+
+::: problem ★ 基本：ばねでつないだ二台の台車 {#opt:ex-lc-carts}
+質量 $1$ の台車 1、2 がばね定数 $k$ のばねでつながれ、台車 1 にだけ力 $u$ を加える。状態を $x=(p_{1},v_{1},p_{2},v_{2})$（位置と速度）とすると
+$$
+A=\begin{pmatrix}0&1&0&0\\-k&0&k&0\\0&0&0&1\\k&0&-k&0\end{pmatrix},\qquad B=\begin{pmatrix}0\\1\\0\\0\end{pmatrix}
+$$
+である。$(A,B)$ が可制御であることと $k\ne0$ が同値であることを示せ。
+:::
+
+::: solution
+$e_{i}$ を標準基底とすると $B=e_{2}$、$AB=e_{1}$、$A^{2}B=Ae_{1}=(0,-k,0,k)^{\top}$、$A^{3}B=A(0,-k,0,k)^{\top}=(-k,0,k,0)^{\top}$ である。$\mathcal C(A,B)$ の第 3・4 行は、第 3・4 列の $\begin{pmatrix}0&k\\k&0\end{pmatrix}$ の部分以外は $0$ なので、第 1・2 列と第 3・4 行で展開すると $\det\mathcal C(A,B)=\pm k^{2}$ である。\ref{opt:kalman-rank-condition} から、可制御であることは $k\ne0$ と同値である。$k=0$ では台車 2 は力を受けず、その位置と速度は入力で変えられない。
+:::
+
+::: problem ★★ 標準：二重積分器の最小エネルギー {#opt:ex-lc-min-energy}
+$A=\begin{pmatrix}0&1\\0&0\end{pmatrix}$、$B=\begin{pmatrix}0\\1\end{pmatrix}$ について、可制御グラミアン $W(T)$ を求め、原点から時刻 $T>0$ に $(1,0)$ に移す最小エネルギーの制御とそのエネルギーを求めよ。
+:::
+
+::: solution
+$e^{sA}=\begin{pmatrix}1&s\\0&1\end{pmatrix}$、$e^{sA}B=(s,1)^{\top}$ なので
+$$
+W(T)=\int_{0}^{T}\begin{pmatrix}s^{2}&s\\s&1\end{pmatrix}ds=\begin{pmatrix}T^{3}/3&T^{2}/2\\T^{2}/2&T\end{pmatrix}
+$$
+で、$\det W(T)=T^{4}/12$、$W(T)^{-1}=\frac{12}{T^{4}}\begin{pmatrix}T&-T^{2}/2\\-T^{2}/2&T^{3}/3\end{pmatrix}$ である。$d=(1,0)^{\top}$ について $W(T)^{-1}d=(12/T^{3},-6/T^{2})^{\top}$ で、\ref{opt:minimum-energy-control} から最小エネルギーの制御は
+$$
+u^{\ast}(s)=B^{\top}e^{(T-s)A^{\top}}W(T)^{-1}d=(T-s)\frac{12}{T^{3}}-\frac{6}{T^{2}}=\frac{6(T-2s)}{T^{3}}
+$$
+で、エネルギーは $d^{\top}W(T)^{-1}d=12/T^{3}$ である。確かめると、速度 $\int_{0}^{T}u^{\ast}ds=0$、位置 $\int_{0}^{T}(T-s)u^{\ast}(s)\,ds=\frac{6}{T^{3}}\cdot\frac{T^{3}}{6}=1$ である。前半で加速し後半で同じだけ減速する制御で、時間を半分にするとエネルギーは $8$ 倍になる。
+:::
+
+## 可観測性とカルマンの分解 {#opt:sec-elc-observability}
+
+対応するページ：\ref{opt:page-lti-observability}
+
+::: problem ★ 基本：台車 2 の位置だけを測る {#opt:ex-lc-carts-observe}
+\ref{opt:ex-lc-carts} の系で台車 2 の位置だけを測る（$C=(0,0,1,0)$）とき、$(C,A)$ が可観測であることと $k\ne0$ が同値であることを示せ。
+:::
+
+::: solution
+$C=e_{3}^{\top}$、$CA=e_{4}^{\top}$、$CA^{2}=e_{4}^{\top}A=(k,0,-k,0)$、$CA^{3}=(k,0,-k,0)A=k(0,1,0,0)-k(0,0,0,1)=(0,k,0,-k)$ である。$\mathcal O(C,A)$ の第 1・2 列の部分は第 3・4 行の $\begin{pmatrix}k&0\\0&k\end{pmatrix}$ だけなので、$\det\mathcal O(C,A)=\pm k^{2}$ で、\ref{opt:observability-duality.2} から主張を得る。ばねを通して、台車 2 の動きに台車 1 の状態が現れる。
+:::
+
+::: problem ★★ 標準：対角な系のカルマンの分解 {#opt:ex-lc-kalman-diagonal}
+$A=\operatorname{diag}(1,2,3)$、$B=(1,1,0)^{\top}$、$C=(1,0,1)$ について、可制御かつ可観測なモード、可制御で可観測でないモード、可観測で可制御でないモードをそれぞれ求めよ。伝達関数 $C(sI-A)^{-1}B$ を計算し、分解との関係を述べよ。
+:::
+
+::: solution
+固有値 $1,2,3$ の固有ベクトルは $e_{1},e_{2},e_{3}$、左固有ベクトルも $e_{1}^{\top},e_{2}^{\top},e_{3}^{\top}$ である。\ref{opt:pbh-test} から、固有値 $\lambda_{i}$ が可制御なモードであることは $e_{i}^{\top}B\ne0$、可観測なモードであることは $Ce_{i}\ne0$ と同値で（可観測性は双対性 \ref{opt:observability-duality.2} による）、$e_{1}^{\top}B=1$、$e_{2}^{\top}B=1$、$e_{3}^{\top}B=0$、$Ce_{1}=1$、$Ce_{2}=0$、$Ce_{3}=1$ である。よって固有値 $1$ は可制御かつ可観測、$2$ は可制御で可観測でない、$3$ は可観測で可制御でない。可制御部分空間は $\operatorname{span}(e_{1},e_{2})$、不可観測部分空間は $\operatorname{span}(e_{2})$ で、\ref{opt:kalman-decomposition} の四つの部分は $e_{1}$、$e_{2}$、$e_{3}$ と $\{0\}$（可制御でも可観測でもない部分）である。伝達関数は $\sum_{i}\frac{(Ce_{i})(e_{i}^{\top}B)}{s-\lambda_{i}}=\frac{1}{s-1}$ で、可制御かつ可観測な部分だけが現れる（\ref{opt:minimal-realization}）。
+:::
+
+## 極配置と可安定性 {#opt:sec-elc-pole-placement}
+
+対応するページ：\ref{opt:page-pole-placement}
+
+::: problem ★ 基本：極配置の利得 {#opt:ex-lc-ackermann}
+$A=\begin{pmatrix}0&1\\2&-1\end{pmatrix}$、$B=\begin{pmatrix}0\\1\end{pmatrix}$ について、$A-BK$ の固有値を $-1,-2$ にする $K$ を求め、\ref{opt:ackermann-formula} の公式で得られるものと一致することを確かめよ。
+:::
+
+::: solution
+$K=(k_{1},k_{2})$ とすると $A-BK=\begin{pmatrix}0&1\\2-k_{1}&-1-k_{2}\end{pmatrix}$ で、固有多項式は $t^{2}+(1+k_{2})t-(2-k_{1})$ である。$(t+1)(t+2)=t^{2}+3t+2$ と比べて $k_{2}=2$、$k_{1}=4$ で、$K=(4,2)$ である。公式では $\mathcal C(A,B)=\begin{pmatrix}0&1\\1&-1\end{pmatrix}$、$e_{2}^{\top}\mathcal C^{-1}=(1,0)$、$p(A)=A^{2}+3A+2I$ で、$A^{2}=\begin{pmatrix}2&-1\\-2&3\end{pmatrix}$ から $p(A)=\begin{pmatrix}4&2\\4&2\end{pmatrix}$、$K=(1,0)p(A)=(4,2)$ である。
+:::
+
+::: problem ★ 基本：入力が二つのときの非一意性 {#opt:ex-lc-multi-input}
+$A=0\in\R^{2\times2}$、$B=I$ とする。$A-BK$ の固有値を $-1,-2$ にする異なる $K$ を二つ挙げよ。入力が一つのときとの違いを述べよ。
+:::
+
+::: solution
+$K_{1}=\operatorname{diag}(1,2)$ と $K_{2}=\begin{pmatrix}0&-2\\1&3\end{pmatrix}$ は、どちらも固有多項式 $t^{2}-3t+2$ をもつので、$A-BK_{i}=-K_{i}$ の固有値は $-1,-2$ である。入力が一つなら、固有多項式を決めると利得はただ一つに決まる（\ref{opt:ackermann-formula.2}）。入力が複数あると、固有値を決めても利得に自由度が残り、それを固有ベクトルの形や頑健さの調整に使える。
+:::
+
+## リアプノフ方程式と代数リッカチ方程式 {#opt:sec-elc-riccati}
+
+対応するページ：\ref{opt:page-lyapunov-riccati}
+
+::: problem ★ 基本：軌道に沿った 2 次形式 {#opt:ex-lc-lyapunov-trajectory}
+$A$ を安定行列、$P$ を $A^{\top}P+PA=-C^{\top}C$ の解とする。$\dot x=Ax$ の解について $x(t)^{\top}Px(t)=\int_{t}^{\infty}\abs{Cx(s)}^{2}ds$ を示せ。
+:::
+
+::: solution
+$x(s)=e^{(s-t)A}x(t)$ なので、\ref{opt:lyapunov-matrix-equation.1} の積分表示で $\sigma=s-t$ とおくと $x(t)^{\top}Px(t)=\int_{0}^{\infty}\abs{Ce^{\sigma A}x(t)}^{2}d\sigma=\int_{t}^{\infty}\abs{Cx(s)}^{2}ds$ である。あるいは、$\frac{d}{ds}x^{\top}Px=x^{\top}(A^{\top}P+PA)x=-\abs{Cx}^{2}$ を $[t,T]$ で積分し、$x(T)\to0$ を使ってもよい。
+:::
+
+::: problem ★★★ 発展：安定化解の最大性 {#opt:ex-lc-maximal}
+\ref{opt:care-stabilizing-solution} の仮定のもとで、安定化解 $P$ と \eqref{opt:eq-care} の任意の対称な解 $P'$ について $P\ge P'$ であることを示せ。\ref{opt:care-scalar-example} の場合に確かめよ。
+:::
+
+::: solution
+$\Delta\defeq P-P'$ とおく。二つの方程式を引くと $A^{\top}\Delta+\Delta A-PSP+P'SP'=0$ である。$F\defeq A-SP$ として
+$$
+F^{\top}\Delta+\Delta F=A^{\top}\Delta+\Delta A-PS\Delta-\Delta SP=PSP-P'SP'-PS\Delta-\Delta SP
+$$
+で、右辺を展開すると $-PSP+PSP'+P'SP-P'SP'=-\Delta S\Delta$ である。$\Delta S\Delta=(B^{\top}\Delta)^{\top}R^{-1}(B^{\top}\Delta)\ge0$ で $F$ は安定行列なので、\ref{opt:lyapunov-matrix-equation.1} から $\Delta\ge0$ である。1 次元の例では、解は $p_{\pm}=r(a\pm\delta)/b^{2}$ で、安定化解 $p_{+}$ が大きい方である。
+:::
+
+## 無限時間の線形二次レギュレータとオブザーバ {#opt:sec-elc-lqr}
+
+対応するページ：\ref{opt:page-lqr-infinite}
+
+::: problem ★ 基本：最適な費用を直接確かめる {#opt:ex-lc-lqr-direct}
+$\dot x=u$、$J=\int_{0}^{\infty}(x^{2}+u^{2})dt$ について、最適なフィードバックを求め、その軌道に沿って費用を直接計算して $\xi^{\top}P\xi$ と一致することを確かめよ。
+:::
+
+::: solution
+\ref{opt:care-scalar-example} で $a=0$、$b=c=r=1$ とすると $p_{+}=1$ で、最適なフィードバックは $u=-x$ である（\ref{opt:lqr-infinite-horizon}）。軌道は $x(t)=e^{-t}\xi$、$u(t)=-e^{-t}\xi$ で、$J=\int_{0}^{\infty}2e^{-2t}\xi^{2}dt=\xi^{2}$ となり、$p_{+}\xi^{2}$ に一致する。
+:::
+
+::: problem ★★ 標準：モデルの誤差と分離原理 {#opt:ex-lc-mismatch}
+$\dot x=u$、$y=x$（$A=0$、$B=C=1$）に対し、オブザーバで誤った入力係数 $\beta$ を使う：$\dot{\hat x}=\beta u+l(y-\hat x)$、$u=-k\hat x$（$k,l>0$）。閉ループ $(x,\hat x)$ の行列を求め、$A-BK=-k$、$A-LC=-l$ がともに安定でも、閉ループが不安定になる $\beta$ があることを示せ。
+:::
+
+::: solution
+$\dot x=-k\hat x$、$\dot{\hat x}=-\beta k\hat x+lx-l\hat x$ なので、行列は $\begin{pmatrix}0&-k\\l&-\beta k-l\end{pmatrix}$ で、固有多項式は $t^{2}+(\beta k+l)t+kl$ である。2 次の実係数多項式の根の実部がともに負であることは係数がともに正であることと同値なので、閉ループが安定であることは $\beta k+l>0$ と同値である。たとえば $k=l=1$、$\beta=-2$ では $t^{2}-t+1$ で、根の実部は $\frac12>0$ である。$\beta=1$（正しいモデル）なら $t^{2}+(k+l)t+kl=(t+k)(t+l)$ で、\ref{opt:separation-principle.2} のとおりである。分離原理は、オブザーバが系と同じ $B$ を使うことに依存している。
+:::
+
+## 伝達関数と最小実現 {#opt:sec-elc-realization}
+
+対応するページ：\ref{opt:page-realization}
+
+::: problem ★ 基本：調和振動子のマルコフパラメータ {#opt:ex-lc-oscillator}
+$G(s)=\frac{1}{s^{2}+1}$ のマルコフパラメータ、インパルス応答、ハンケル行列 $\mathcal H_{N}$（$N\ge2$）の階数を求めよ。
+:::
+
+::: solution
+\ref{opt:realization-existence} から $A=\begin{pmatrix}0&1\\-1&0\end{pmatrix}$、$B=(0,1)^{\top}$、$C=(1,0)$ が実現で、$A^{2}=-I$ から $h_{1}=CB=0$、$h_{2}=CAB=1$、$h_{k+2}=-h_{k}$ なので、$(h_{k})_{k\ge1}=(0,1,0,-1,0,1,\dots)$ である。インパルス応答は $Ce^{tA}B=\sin t$ である。$1$ と $s^{2}+1$ は互いに素なので最小次元は $2$ で（\ref{opt:scalar-minimal-realization.1}）、\ref{opt:hankel-rank} から $\operatorname{rank}\mathcal H_{N}=2$ である（$\mathcal H_{2}=\begin{pmatrix}0&1\\1&0\end{pmatrix}$）。
+:::
+
+::: problem ★★ 標準：多入出力の最小次元 {#opt:ex-lc-mimo-degree}
+$G_{1}(s)=\begin{pmatrix}\frac1{s+1}&0\\0&\frac1{s+1}\end{pmatrix}$ と $G_{2}(s)=\begin{pmatrix}\frac1{s+1}&\frac1{s+1}\end{pmatrix}$ の最小実現の次元を求めよ。成分の分母の次数だけでは最小次元が決まらないことを説明せよ。
+:::
+
+::: solution
+$G_{1}$ のマルコフパラメータは $h_{k}=(-1)^{k-1}I_{2}$ で、$\mathcal H_{N}$ は階数 $1$ の $N$ 次行列 $((-1)^{i+j})_{i,j}$ と $I_{2}$ のクロネッカー積で、階数は $2$ である。$A=-I_{2}$、$B=C=I_{2}$ が実現なので、\ref{opt:hankel-rank} から最小次元は $2$ である。$G_{2}$ は $h_{k}=(-1)^{k-1}(1,1)$ で $\mathcal H_{N}$ の階数は $1$、実現 $A=-1$、$B=(1,1)$、$C=1$ は次元 $1$ で最小である。どちらも成分の分母は $s+1$ だが、最小次元は違う。多入出力では、同じ極が独立な方向にいくつ現れるかまで数える必要があり、それを数えるのがマクミラン次数（\tref{opt:mcmillan-degree}）である。
+:::
+
+## H∞ノルム・離散時間・データによる制御 {#opt:sec-elc-hinf}
+
+対応するページ：\ref{opt:page-hinf-discrete}
+
+::: problem ★★ 標準：2 次系の H∞ノルム {#opt:ex-lc-second-order}
+$0<\zeta<1$ とし、$G(s)=\frac{1}{s^{2}+2\zeta s+1}$ の $H_{\infty}$ ノルムを求めよ。
+:::
+
+::: solution
+分母の根の実部は $-\zeta<0$ なので、実現の $A$ は安定行列である。$\abs{G(\mathrm i\omega)}^{-2}=(1-\omega^{2})^{2}+4\zeta^{2}\omega^{2}$ で、$w=\omega^{2}\ge0$ の関数 $g(w)=(1-w)^{2}+4\zeta^{2}w$ の最小値を求めればよい。$g'(w)=-2(1-w)+4\zeta^{2}$ は $w=1-2\zeta^{2}$ で $0$ になる。$\zeta<1/\sqrt2$ ならこれは正で、$g$ の最小値は $4\zeta^{4}+4\zeta^{2}(1-2\zeta^{2})=4\zeta^{2}(1-\zeta^{2})$ なので、$\norm G_{\infty}=\frac{1}{2\zeta\sqrt{1-\zeta^{2}}}$ である。$\zeta\ge1/\sqrt2$ なら $g$ は $w\ge0$ で単調非減少で、最小値は $g(0)=1$、$\norm G_{\infty}=1$ である。減衰が小さいほど、固有振動数の近くで共振して増幅率が大きくなる。
+:::
+
+::: problem ★ 基本：離散時間の二重積分器 {#opt:ex-lc-discrete-reach}
+離散時間の系 $x_{k+1}=Ax_{k}+Bu_{k}$、$A=\begin{pmatrix}0&1\\0&0\end{pmatrix}$、$B=\begin{pmatrix}0\\1\end{pmatrix}$ で、原点から 2 歩で $(\alpha,\beta)$ に移す入力を求めよ。1 歩では到達できない状態があることも示せ。
+:::
+
+::: solution
+$x_{1}=Bu_{0}=(0,u_{0})^{\top}$、$x_{2}=Ax_{1}+Bu_{1}=(u_{0},u_{1})^{\top}$ なので、$u_{0}=\alpha$、$u_{1}=\beta$ とすればよい。1 歩で到達できる状態は $\operatorname{im}B=\{(0,t)\}$ で、$\alpha\ne0$ の状態には届かない（\ref{opt:discrete-reachability}、$\mathcal C_{1}=B$ の階数は $1$）。
+:::
+
+::: problem ★★ 標準：データが足りないとき {#opt:ex-lc-insufficient-data}
+$n=m=1$ の系 $x_{k+1}=ax_{k}+bu_{k}$ で、データが $x_{0}=1$、$u_{0}=0$、$x_{1}=2$ の一組だけのとき、このデータと矛盾しない二つの系で、共通の安定化する利得 $K$（$\abs{a+bK}<1$）がないものを挙げよ。\ref{opt:data-driven-stabilization} の仮定との関係を述べよ。
+:::
+
+::: solution
+データから $a=x_{1}=2$ はわかるが、$u_{0}=0$ なので $b$ はわからない。$b=1$ なら安定化する $K$ は $\abs{2+K}<1$、すなわち $-3<K<-1$、$b=-1$ なら $\abs{2-K}<1$、すなわち $1<K<3$ で、共通部分はない。$\begin{pmatrix}U_{0}\\X_{0}\end{pmatrix}=\begin{pmatrix}0\\1\end{pmatrix}$ は $2\times1$ 行列で行が 1 次独立でなく、定理の仮定を満たさない。入力を揺らさないデータからは、入力の効き方は決してわからない。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 解答で使ったのは各ページの定理と、2 次・4 次の行列の直接の計算だけである。\ref{opt:ex-lc-maximal} の議論は、$P'$ が半正定値であることを使わない点で、\ref{opt:care-stabilizing-solution.4} より強い比較を与えている。
+
+**変形と一般化.** \ref{opt:ex-lc-maximal} の比較は、リッカチ不等式 $A^{\top}X+XA-XSX+Q\ge0$ を満たす任意の対称な $X$ についても同じ計算で $P\ge X$ を与え、安定化解が「最大の解」として特徴付けられる。\ref{opt:ex-lc-mismatch} のようなモデルの誤差への弱さが、$H_{\infty}$ 制御などの頑健制御を生んだ動機の一つである。\ref{opt:ex-lc-insufficient-data} は、ウィレムスの基本補題の持続的励振の条件（\tref{opt:willems-fundamental-lemma}）がなぜ必要かを最も小さい例で示している。
+
+**高い視点から.** この系列で扱った概念は、どれも「入力から状態へ」「状態から出力へ」という二つの写像の階数の問題に帰着した。可制御性と可観測性は互いに双対で、極配置とオブザーバ、LQR とカルマンフィルタ、可安定性と可検出性も双対の対をなす。演習でも、一方の結果を転置によって他方に移す操作が繰り返し現れた。比喩で言えば、制御と推定は同じ鏡の表と裏で、一方を解けば他方も解けている。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

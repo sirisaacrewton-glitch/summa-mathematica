@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自己整合障壁とパス追跡法 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/08-interior-point-acceleration/06-barrier-path-following.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 自己整合障壁とパス追跡法 {#opt:page-barrier-path-following keywords="nu-self-concordant barrier (DF(x)[h])^2 <= nu D^2F(x)[h,h], log barrier -sum log x_i with nu = n, polyhedral barrier -sum log(b_i - a_i^T x) with nu = m, log-determinant barrier -log det X on positive definite matrices with nu = n, DF(x)[y - x] < nu, central path x*(t) = argmin t<c,x> + F(x), duality-gap-like bound <c,x*(t)> - c* <= nu/t, short-step path-following method, t_{k+1} = (1 + gamma/(beta + sqrt(nu))) t_k, beta = 1/9, gamma = 5/36, O(sqrt(nu) log(nu/(t_0 epsilon))) Newton steps, analytic center, semidefinite programming, universal barrier, entropic barrier"}
+
+前のページの自己整合関数に「勾配が局所ノルムで一様に有界」という条件を加えたものが**自己整合障壁**で、その上界の 2 乗 $\nu$ を障壁のパラメータという。凸集合 $\overline D$ 上で 1 次関数 $\langle c,x\rangle$ を最小にする問題に対し、$t\langle c,x\rangle+F(x)$ の最小点の軌跡（**中心パス**）をたどる方法が**パス追跡法**である。このページでは、$t$ を毎回 $1+O(1/\sqrt\nu)$ 倍しながらニュートン法を 1 回ずつ行う短ステップのパス追跡法が、精度 $\varepsilon$ の解を $O(\sqrt\nu\log\frac{\nu}{t_{0}\varepsilon})$ 回のニュートン法で得ることを完全に証明する。障壁の例として、線形計画の対数障壁 $-\sum\log x_{i}$（$\nu=n$）と、半正定値計画の障壁 $-\log\det X$（$\nu=n$）を扱う。
+
+## 記法と定義の確認 {#opt:sec-bpf-notation}
+
+::: notation
+- 局所ノルム $\norm h_{x}$ とデーケン楕円体は \ref{opt:self-concordant}、$\lambda_{f}(x)$ は \ref{opt:newton-decrement} に従い、\ref{opt:self-concordant-operations}、\ref{opt:decrement-minimizer}、\ref{opt:sc-newton-steps}、\ref{opt:sc-two-phase}、\ref{opt:dikin-ellipsoid} を使う。
+- $D\subseteq\R^{N}$ は空でない開凸集合、$c\in\R^{N}$ とし、$c^{\ast}\defeq\inf_{x\in D}\langle c,x\rangle$ と書く。
+- 対称行列の空間 $\mathcal S^{n}$ には内積 $\langle X,Y\rangle\defeq\operatorname{tr}(XY)$ を与え、一つの基底で $\R^{n(n+1)/2}$ と同一視する。自己整合性と以下の障壁の条件は方向微分だけで書かれているので、同一視の仕方によらない。$\mathcal S_{++}^{n}$ は正定値対称行列の集合である。\ref{lin:spectral-theorem}、\ref{lin:sylvester-criterion}、\ref{lin:cauchy-schwarz} を使う。
+- **選択公理**：使わない。
+:::
+
+## 自己整合障壁 {#opt:sec-bpf-barrier}
+
+::: definition 自己整合障壁 {#opt:self-concordant-barrier keywords="nu-self-concordant barrier: a self-concordant function F on D with (DF(x)[h])^2 <= nu D^2F(x)[h,h] for all x in D and h, i.e. lambda_F(x) <= sqrt(nu), i.e. grad F^T Hessian^{-1} grad F <= nu; nu is the barrier parameter" index="自己整合障壁|じこせいごうしょうへき, 障壁のパラメータ|しょうへきのぱらめーた, 障壁関数|しょうへきかんすう" refname="自己整合障壁"}
+$\nu>0$ とする。$D$ 上の自己整合関数 $F$ が、すべての $x\in D$、$h\in\R^{N}$ で
+$$
+\bigl(DF(x)[h]\bigr)^{2}\le\nu\,D^{2}F(x)[h,h]
+$$
+を満たすとき、$F$ を $D$ の **$\nu$ 自己整合障壁**といい、$\nu$ を**障壁のパラメータ**という。これはすべての $x$ で $\lambda_{F}(x)\le\sqrt\nu$ であることと同値である。
+:::
+
+::: intuition
+自己整合障壁は、定義域の縁で無限大になる壁で、しかも「壁の傾き」が、その場所の曲がり具合で測って $\sqrt\nu$ 以下に抑えられている。パラメータ $\nu$ は、壁がどれだけ急に立ち上がるかを測る数で、後で見るようにパス追跡法の反復回数は $\sqrt\nu$ に比例する。
+:::
+
+::: proposition 障壁の例と操作 {#opt:barrier-examples keywords="-sum_{i=1}^n log x_i is an n-self-concordant barrier for the positive orthant; sums of barriers add parameters; composition with an injective affine map preserves the parameter; -sum_{i=1}^m log(b_i - a_i^T x) is an m-self-concordant barrier for {Ax < b} when A has full column rank" index="対数障壁|たいすうしょうへき" refname="障壁の例と操作"}
+1. $-\sum_{i=1}^{n}\log x_{i}$ は $\R_{>0}^{n}$ の $n$ 自己整合障壁である。
+2. $F_{1},F_{2}$ がそれぞれ $D_{1},D_{2}$ の $\nu_{1},\nu_{2}$ 自己整合障壁で $D_{1}\cap D_{2}\neq\varnothing$ なら、$F_{1}+F_{2}$ は $D_{1}\cap D_{2}$ の $(\nu_{1}+\nu_{2})$ 自己整合障壁である。
+3. $\Phi$ が $Q\subseteq\R^{m}$ の $\nu$ 自己整合障壁、$\mathcal A(x)=b-Ax$（$A$ の列は一次独立）、$D=\{x:\mathcal A(x)\in Q\}\neq\varnothing$ なら、$\Phi\circ\mathcal A$ は $D$ の $\nu$ 自己整合障壁である。
+4. 特に、$A$ の列が一次独立で $\{x:Ax<b\}\neq\varnothing$ なら、$-\sum_{i=1}^{m}\log(b_{i}-a_{i}^{\top}x)$（$a_{i}^{\top}$ は $A$ の第 $i$ 行）は $\{x:Ax<b\}$ の $m$ 自己整合障壁である。
+:::
+
+::: proof
+自己整合性はそれぞれ \ref{opt:self-concordant-operations} の 4・1・3 による。残るのは障壁の不等式である。1：$a_{i}\defeq h_{i}/x_{i}$ とすると $DF(x)[h]=-\sum a_{i}$、$D^{2}F(x)[h,h]=\sum a_{i}^{2}$ で、\ref{lin:cauchy-schwarz} から $(\sum_{i}a_{i})^{2}\le n\sum_{i}a_{i}^{2}$ である。2：$\norm h_{j}^{2}\defeq D^{2}F_{j}(x)[h,h]$ とおくと、\ref{lin:cauchy-schwarz}（$\R^{2}$ で）から
+$$
+\bigl(DF_{1}(x)[h]+DF_{2}(x)[h]\bigr)^{2}\le\bigl(\sqrt{\nu_{1}}\norm h_{1}+\sqrt{\nu_{2}}\norm h_{2}\bigr)^{2}\le(\nu_{1}+\nu_{2})\bigl(\norm h_{1}^{2}+\norm h_{2}^{2}\bigr)
+$$
+である。3：連鎖律から $D(\Phi\circ\mathcal A)(x)[h]=D\Phi(\mathcal A(x))[-Ah]$、$D^{2}(\Phi\circ\mathcal A)(x)[h,h]=D^{2}\Phi(\mathcal A(x))[-Ah,-Ah]$ なので、$\Phi$ の不等式をそのまま使えばよい。4 は 1 と 3（$Q=\R_{>0}^{m}$）を合わせたものである。
+:::
+
+::: theorem 対数行列式障壁 {#opt:log-det-barrier keywords="F(X) = -log det X is an n-self-concordant barrier for the cone of positive definite n x n matrices: with G = X^{-1/2} H X^{-1/2} and eigenvalues g_i, DF(X)[H] = -tr(X^{-1}H) = -sum g_i, D^2F(X)[H,H] = tr(X^{-1}HX^{-1}H) = sum g_i^2, D^3F(X)[H,H,H] = -2 sum g_i^3; nu = n is attained at H = X" index="対数行列式障壁|たいすうぎょうれつしきしょうへき, 半正定値計画の障壁|はんせいていちけいかくのしょうへき" refname="対数行列式障壁"}
+$F(X)\defeq-\log\det X$ は $\mathcal S_{++}^{n}$ の $n$ 自己整合障壁である。$X\in\mathcal S_{++}^{n}$、$H\in\mathcal S^{n}$ について $G\defeq X^{-1/2}HX^{-1/2}$ の固有値を $g_{1},\dots,g_{n}$ とすると
+$$
+DF(X)[H]=-\sum_{i}g_{i}=-\operatorname{tr}(X^{-1}H),\qquad D^{2}F(X)[H,H]=\sum_{i}g_{i}^{2}=\operatorname{tr}(X^{-1}HX^{-1}H)
+$$
+であり、$D^{3}F(X)[H,H,H]=-2\sum_{i}g_{i}^{3}$ である。障壁の不等式は $H=X$ で等号になるので、パラメータ $n$ はこれ以上小さくできない。
+:::
+
+::: intuition
+正定値行列の錐の上の $-\log\det$ は、固有値ごとの $-\log$ の和であり、正の象限の対数障壁 $-\sum\log x_{i}$ を行列に持ち上げたものである。行列を、$X$ を単位行列に写す座標で見直すと、どの点でも同じ形になるので、パラメータは行列のサイズ $n$ だけで決まる。
+:::
+
+::: proof
+**Step 1（定義域）.** 【主張：$\mathcal S_{++}^{n}$ は $\mathcal S^{n}$ の空でない開凸集合である。】 正定値行列の和と正の数倍は正定値なので凸で、$I$ を含む。\ref{lin:sylvester-criterion} から、正定値であることは主座小行列式がすべて正であることと同値で、主座小行列式は成分の連続関数なので、$\mathcal S_{++}^{n}$ は開集合である。
+
+**Step 2（直線への制限）.** 【主張：$X+tH\in\mathcal S_{++}^{n}$ となる $t$ で $F(X+tH)=F(X)-\sum_{i}\log(1+tg_{i})$ である。】 \ref{lin:spectral-theorem.3} から $X=Q\Lambda Q^{\top}$（$Q$ 直交、$\Lambda$ は正の対角行列）と書け、$X^{1/2}\defeq Q\Lambda^{1/2}Q^{\top}$ は $(X^{1/2})^{2}=X$ を満たす正定値対称行列である。$G$ は対称なので、再び \ref{lin:spectral-theorem.3} から $G=PMP^{\top}$（$P$ 直交、$M=\operatorname{diag}(g_{i})$）と書ける。$X+tH=X^{1/2}(I+tG)X^{1/2}$ で、$I+tG=P(I+tM)P^{\top}$ なので、行列式の乗法性から $\det(X+tH)=\det X\prod_{i}(1+tg_{i})$ である。また $v^{\top}(X+tH)v=w^{\top}(I+tG)w$（$w\defeq X^{1/2}v$）なので、$X+tH$ が正定値であることと $I+tG$ が正定値であること、すなわちすべての $i$ で $1+tg_{i}>0$ であることは同値である。対数をとれば主張を得る。
+
+**Step 3（微分の計算）.** 【主張：定理の微分の式が成り立つ。】 $\det$ は成分の多項式なので $F$ は $C^{\infty}$ 級であり、$D^{k}F(X)[H,\dots,H]$ は Step 2 の右辺を $t$ で $k$ 回微分して $t=0$ とおいたものである。$-\log(1+tg)$ の $t=0$ での 1・2・3 階の微分は $-g$、$g^{2}$、$-2g^{3}$ なので、固有値についての式を得る。$\sum_{i}g_{i}=\operatorname{tr}G=\operatorname{tr}(X^{-1/2}HX^{-1/2})=\operatorname{tr}(X^{-1}H)$、$\sum_{i}g_{i}^{2}=\operatorname{tr}(G^{2})=\operatorname{tr}(X^{-1}HX^{-1}H)$ である（トレースの巡回性）。
+
+**Step 4（自己整合性）.** 【主張：\ref{opt:self-concordant} の 1〜3 が成り立つ。】 $H\neq0$ なら $G\neq0$ なので $\sum g_{i}^{2}>0$ で 1 が成り立つ。2 は、\ref{opt:self-concordant-operations.4} の証明と同じく $\abs{\sum g_{i}^{3}}\le\max_{i}\abs{g_{i}}\sum g_{i}^{2}\le(\sum g_{i}^{2})^{3/2}$ による。3：$X_{k}\to\bar X\in\partial\mathcal S_{++}^{n}$ とする。$v^{\top}X_{k}v>0$ の極限から $\bar X$ は半正定値で、$\bar X\notin\mathcal S_{++}^{n}$ なので、ある $v\neq0$ で $v^{\top}\bar Xv=0$ である。半正定値行列 $\bar X$ について $\bar X^{1/2}$ を Step 2 と同様に作ると $\abs{\bar X^{1/2}v}^{2}=0$ なので $\bar Xv=0$ で、$\det\bar X=0$ である。$\det$ の連続性から $\det X_{k}\to0$、$\det X_{k}>0$ なので $F(X_{k})\to+\infty$ である。
+
+**Step 5（障壁のパラメータ）.** 【主張：$(DF(X)[H])^{2}\le n\,D^{2}F(X)[H,H]$ で、$H=X$ で等号が成り立つ。】 \ref{lin:cauchy-schwarz} から $(\sum_{i}g_{i})^{2}\le n\sum_{i}g_{i}^{2}$ である。$H=X$ なら $G=I$、$g_{i}=1$ で両辺は $n^{2}$ である。
+
+::: hypcheck
+- **$X$ の正定値性**：Step 2 で $X^{1/2}$ と $X^{-1/2}$ を作るのに使った。
+- **$H$ の対称性**：Step 2 で $G$ を直交行列で対角化するのに使った。対称でない方向は定義域 $\mathcal S^{n}$ の外である。
+:::
+:::
+
+::: remark
+パラメータの値はこれ以上小さくできないだけでなく、一般に、全空間でない開凸集合の自己整合障壁は $\nu\ge1$ を満たすことが知られている（ここでは証明しない）。以下の議論は $\nu\ge1$ を使わない。
+:::
+
+::: lemma 障壁の勾配の有界性 {#opt:barrier-gradient-bound keywords="for a nu-self-concordant barrier F and x, y in D: DF(x)[y - x] < nu" index="障壁の勾配の不等式|しょうへきのこうばいのふとうしき"}
+$F$ を $D$ の $\nu$ 自己整合障壁とすると、すべての $x,y\in D$ で $DF(x)[y-x]<\nu$ である。
+:::
+
+::: proof
+$h\defeq y-x$ とおく。$D$ は凸なので線分 $x+sh$（$0\le s\le1$）は $D$ に含まれ、$\varphi(s)\defeq DF(x+sh)[h]$ が定まる。$\varphi(0)\le0$ なら明らかなので $\varphi(0)>0$ とする。$\varphi'(s)=D^{2}F(x+sh)[h,h]\ge\frac{\varphi(s)^{2}}{\nu}$（障壁の不等式）なので $\varphi$ は単調非減少で、$[0,1]$ 上で $\varphi\ge\varphi(0)>0$ である。$\bigl(-\frac1\varphi\bigr)'=\frac{\varphi'}{\varphi^{2}}\ge\frac1\nu$ を $0$ から $1$ まで積分すると $\frac1{\varphi(0)}-\frac1{\varphi(1)}\ge\frac1\nu$ なので、$\frac{1}{\varphi(0)}>\frac1\nu$、すなわち $\varphi(0)<\nu$ である。
+:::
+
+## 中心パス {#opt:sec-bpf-central-path}
+
+以下、$D$ は有界で、$F$ は $D$ の $\nu$ 自己整合障壁とする。$t\ge0$ について
+$$
+f_{t}(x)\defeq t\langle c,x\rangle+F(x)\qquad(x\in D)
+$$
+とおく。$f_{t}$ は自己整合で（\ref{opt:self-concordant-operations.2}）、その局所ノルムは $F$ の局所ノルムと同じである。
+
+::: theorem 中心パスと双対ギャップの評価 {#opt:central-path keywords="for bounded D and a nu-self-concordant barrier F, f_t = t<c,x> + F has a unique minimizer x*(t) (the central path; x*(0) is the analytic center), and <c, x*(t)> - c* <= nu/t; if lambda_{f_t}(x) <= beta < 1 then <c,x> - c* <= (nu + (beta + sqrt(nu)) beta/(1 - beta))/t" index="中心パス|ちゅうしんぱす, 解析的中心|かいせきてきちゅうしん" refname="中心パスと双対ギャップの評価"}
+1. すべての $t\ge0$ で $f_{t}$ はただ一つの最小点 $x^{\ast}(t)$ をもつ（$t\mapsto x^{\ast}(t)$ を**中心パス**、$x^{\ast}(0)$ を $F$ の**解析的中心**という）。
+2. $t>0$ なら $\langle c,x^{\ast}(t)\rangle-c^{\ast}\le\frac\nu t$ である。
+3. $t>0$、$x\in D$、$\lambda_{f_{t}}(x)\le\beta<1$ なら
+$$
+\langle c,x\rangle-c^{\ast}\le\frac1t\Bigl(\nu+\frac{(\beta+\sqrt\nu)\beta}{1-\beta}\Bigr)
+$$
+である。
+:::
+
+::: intuition
+$t$ が小さいときは障壁が支配して、中心パスの点は集合の「真ん中」にあり、$t$ を大きくすると 1 次関数の重みが増して、最小点の方へ引き寄せられる。障壁の傾きが $\sqrt\nu$ で抑えられているので、パス上の点の目的関数値の誤差は $\frac\nu t$ 以下である。パスから少し外れた点でも、ニュートン減少量が小さければ同じ程度の誤差で済む。
+:::
+
+::: proof
+**Step 1（1 の証明）.** 【主張：$f_{t}$ は下に有界である。】 $x_{0}\in D$ を固定すると、凸性（\ref{opt:convex-differentiable.1}。$D^{2}F$ は正定値なので $F$ は凸）から、すべての $y\in D$ で $f_{t}(y)\ge f_{t}(x_{0})+Df_{t}(x_{0})[y-x_{0}]\ge f_{t}(x_{0})-\abs{\nabla f_{t}(x_{0})}\operatorname{diam}D$ である（$D$ は有界）。\ref{opt:sc-two-phase} から、減衰ニュートン法はある点でニュートン減少量が $1$ 未満になり、\ref{opt:decrement-minimizer} から最小点がただ一つ存在する。
+
+**Step 2（2 の証明）.** 【主張：すべての $y\in D$ で $\langle c,x^{\ast}(t)\rangle-\langle c,y\rangle<\frac\nu t$ である。】 最小点では $\nabla f_{t}(x^{\ast}(t))=0$、すなわち $tc=-\nabla F(x^{\ast}(t))$ である。$x\defeq x^{\ast}(t)$ として \ref{opt:barrier-gradient-bound} を使うと
+$$
+t\bigl(\langle c,x\rangle-\langle c,y\rangle\bigr)=\langle tc,x-y\rangle=DF(x)[y-x]<\nu
+$$
+である。$y\in D$ について下限をとれば 2 を得る。
+
+**Step 3（3 の証明）.** 【主張：$\langle c,x\rangle-\langle c,x^{\ast}(t)\rangle\le\frac{(\beta+\sqrt\nu)\beta}{t(1-\beta)}$ である。】 $h\defeq x-x^{\ast}(t)$ とおく。$t\langle c,h\rangle=Df_{t}(x)[h]-DF(x)[h]$ で、ニュートン減少量の定義と障壁の不等式から、右辺の絶対値は $(\beta+\sqrt\nu)\norm h_{x}$ 以下である。\ref{opt:decrement-minimizer} を $f_{t}$ に使うと $\norm h_{x}\le\frac\beta{1-\beta}$ なので主張を得る。2 と合わせて 3 を得る。
+
+::: hypcheck
+- **$D$ が有界であること**：Step 1 で $f_{t}$ が下に有界であることにだけ使った。有界でなくても、$f_{t}$ が下に有界なら（例えば標準形の線形計画で双対問題に内点があれば）同じ結論が成り立つ。
+- **障壁の不等式**：Step 2 で \ref{opt:barrier-gradient-bound} を通して、Step 3 で $DF(x)[h]$ の評価に使った。
+- **$\beta<1$**：Step 3 で \ref{opt:decrement-minimizer} を使うのに使った。
+:::
+:::
+
+## 短ステップのパス追跡法 {#opt:sec-bpf-path-following}
+
+::: theorem 短ステップのパス追跡法 {#opt:short-step-path-following keywords="short-step path-following: beta = 1/9, gamma = 5/36; given x_0 with lambda_{f_{t_0}}(x_0) <= beta, set t_{k+1} = (1 + gamma/(beta + sqrt(nu))) t_k and x_{k+1} = x_k + n_{f_{t_{k+1}}}(x_k); then lambda_{f_{t_k}}(x_k) <= beta for all k and <c, x_k> - c* <= (nu + (sqrt(nu) + 1/9)/8)/t_k; accuracy epsilon after k >= (1.8 + 7.2 sqrt(nu)) log((nu + (sqrt(nu)+1/9)/8)/(t_0 epsilon)) steps" index="パス追跡法|ぱすついせきほう, 短ステップ法|たんすてっぷほう, 内点法|ないてんほう" refname="短ステップのパス追跡法"}
+$\beta\defeq\frac19$、$\gamma\defeq\frac5{36}$ とする。$t_{0}>0$ と、$\lambda_{f_{t_{0}}}(x_{0})\le\beta$ を満たす $x_{0}\in D$ から、$k=0,1,2,\dots$ について
+$$
+t_{k+1}\defeq\Bigl(1+\frac{\gamma}{\beta+\sqrt\nu}\Bigr)t_{k},\qquad x_{k+1}\defeq x_{k}-\nabla^{2}F(x_{k})^{-1}\nabla f_{t_{k+1}}(x_{k})
+$$
+と定める（$f_{t_{k+1}}$ についての全ステップのニュートン法）。このとき
+1. すべての $k$ で $x_{k}\in D$、$\lambda_{f_{t_{k}}}(x_{k})\le\beta$ である。
+2. すべての $k$ で $\langle c,x_{k}\rangle-c^{\ast}\le\frac{1}{t_{k}}\bigl(\nu+\frac{\sqrt\nu+1/9}{8}\bigr)$ である。
+3. $\varepsilon>0$ について、
+$$
+k\ge\bigl(1.8+7.2\sqrt\nu\bigr)\log\frac{\nu+(\sqrt\nu+1/9)/8}{t_{0}\varepsilon}
+$$
+なら $\langle c,x_{k}\rangle-c^{\ast}\le\varepsilon$ である。
+:::
+
+::: intuition
+中心パスのすぐ近く（ニュートン減少量が $\frac19$ 以下）にいる点から、目標の $t$ を少しだけ大きくすると、点はまだパスの近く（減少量 $\frac14$ 以下）にあり、ニュートン法を 1 回行えば再び $\frac19$ 以下に戻る。$t$ は毎回 $1+\frac{\text{定数}}{\sqrt\nu}$ 倍になるので、$t$ を $\frac{\nu}{\varepsilon}$ 程度まで大きくするのに $\sqrt\nu\log\frac\nu\varepsilon$ 程度の回数で足りる。関数の条件数のような量は現れず、障壁のパラメータだけが反復回数を決める。
+:::
+
+::: proof
+$\delta\defeq\frac{\gamma}{\beta+\sqrt\nu}$ とおく。
+
+**Step 1（$t$ を増やしたときの減少量）.** 【主張：$x\in D$、$\lambda_{f_{t}}(x)\le\beta$ なら $\lambda_{f_{(1+\delta)t}}(x)\le\beta+\gamma=\frac14$ である。】 $Df_{(1+\delta)t}(x)[h]=Df_{t}(x)[h]+\delta\,t\langle c,h\rangle$ である。\ref{opt:central-path} の Step 3 と同じく $\abs{t\langle c,h\rangle}\le(\beta+\sqrt\nu)\norm h_{x}$ なので、$Df_{(1+\delta)t}(x)[h]\le\bigl(\beta+\delta(\beta+\sqrt\nu)\bigr)\norm h_{x}=(\beta+\gamma)\norm h_{x}$ であり、上限をとって主張を得る。
+
+**Step 2（1 の証明）.** 【主張：$\lambda_{f_{t_{k}}}(x_{k})\le\beta$ なら $x_{k+1}\in D$、$\lambda_{f_{t_{k+1}}}(x_{k+1})\le\beta$ である。】 Step 1 から $\lambda\defeq\lambda_{f_{t_{k+1}}}(x_{k})\le\frac14<1$ で、$x_{k+1}$ は $f_{t_{k+1}}$ の全ステップ（$\nabla^{2}f_{t_{k+1}}=\nabla^{2}F$）である。\ref{opt:sc-newton-steps.2} から $x_{k+1}\in D$ で
+$$
+\lambda_{f_{t_{k+1}}}(x_{k+1})\le\Bigl(\frac{\lambda}{1-\lambda}\Bigr)^{2}\le\Bigl(\frac{1/4}{3/4}\Bigr)^{2}=\frac19
+$$
+である（$\frac{\lambda}{1-\lambda}$ は $\lambda$ について単調増加）。$k=0$ の仮定から帰納法で 1 を得る。
+
+**Step 3（2 の証明）.** 【主張：\ref{opt:central-path.3} に $\beta=\frac19$ を代入する。】 $\frac{(\beta+\sqrt\nu)\beta}{1-\beta}=\frac{(\sqrt\nu+1/9)\cdot(1/9)}{8/9}=\frac{\sqrt\nu+1/9}{8}$ である。
+
+**Step 4（3 の証明）.** 【主張：$t_{k}\ge t_{0}\exp\bigl(\frac{k}{1.8+7.2\sqrt\nu}\bigr)$ である。】 $\log(1+a)\ge\frac{a}{1+a}$（$a\ge0$）から $\log(1+\delta)\ge\frac{\gamma}{\beta+\gamma+\sqrt\nu}$ で、$\frac{\beta+\gamma+\sqrt\nu}{\gamma}=\frac{1/4}{5/36}+\frac{36}{5}\sqrt\nu=1.8+7.2\sqrt\nu$ である。したがって $\log\frac{t_{k}}{t_{0}}=k\log(1+\delta)\ge\frac{k}{1.8+7.2\sqrt\nu}$ である。$k$ が 3 の条件を満たせば $t_{k}\ge\frac{\nu+(\sqrt\nu+1/9)/8}{\varepsilon}$ となり、2 から主張を得る。
+
+::: hypcheck
+- **自己整合性**：Step 2 で全ステップのニュートン法の 2 次収束（\ref{opt:sc-newton-steps.2}）に使った。
+- **障壁の不等式**：Step 1 で $t$ を増やす幅を $\frac{1}{\sqrt\nu}$ に比例させるのに、Step 3 で \ref{opt:central-path} を通して使った。
+- **定数 $\beta=\frac19$、$\gamma=\frac5{36}$**：Step 2 で $\beta+\gamma=\frac14$ から $\bigl(\frac{1/4}{3/4}\bigr)^{2}=\beta$ となるように選んだ。$\bigl(\frac{\beta+\gamma}{1-\beta-\gamma}\bigr)^{2}\le\beta$ を満たす正の組なら何でもよい。
+- **$D$ の有界性**：\ref{opt:central-path} を使うのに使った。
+:::
+:::
+
+::: corollary 解析的中心からの出発 {#opt:path-following-start keywords="starting the path-following method: if lambda_F(x_0) <= beta/2 and t_0 = beta/(2 |c|*_{x_0}) with |c|*_x = sup <c,h>/|h|_x, then lambda_{f_{t_0}}(x_0) <= beta; moreover |c|*_x <= max_D <c,.> - min_D <c,.> =: V, so the total number of Newton steps is O(F(x) - min F + sqrt(nu) log(nu V/epsilon))" index="パス追跡法の初期点|ぱすついせきほうのしょきてん"}
+$\norm c_{x}^{\ast}\defeq\sup_{h\neq0}\frac{\langle c,h\rangle}{\norm h_{x}}$ とし、$c\neq0$ とする。$\lambda_{F}(x_{0})\le\frac\beta2$ を満たす $x_{0}$ と $t_{0}\defeq\frac{\beta}{2\norm c_{x_{0}}^{\ast}}$ について $\lambda_{f_{t_{0}}}(x_{0})\le\beta$ である。また $\norm c_{x_{0}}^{\ast}\le V\defeq\sup_{D}\langle c,\cdot\rangle-\inf_{D}\langle c,\cdot\rangle$ なので、\ref{opt:short-step-path-following.3} の対数の中は $\frac{18V(\nu+(\sqrt\nu+1/9)/8)}{\varepsilon}$ 以下である。
+:::
+
+::: proof
+$Df_{t_{0}}(x_{0})[h]=t_{0}\langle c,h\rangle+DF(x_{0})[h]\le\bigl(t_{0}\norm c_{x_{0}}^{\ast}+\frac\beta2\bigr)\norm h_{x_{0}}=\beta\norm h_{x_{0}}$ から前半を得る。後半：$\norm h_{x_{0}}<1$ なら \ref{opt:dikin-ellipsoid.1} から $x_{0}\pm h\in D$ なので、$\langle c,h\rangle=\langle c,x_{0}+h\rangle-\langle c,x_{0}\rangle\le V$ であり、同次性から $\langle c,h\rangle\le V\norm h_{x_{0}}$ である。$\frac1{t_{0}}=\frac{2\norm c_{x_{0}}^{\ast}}{\beta}\le18V$ を代入すればよい。
+:::
+
+$\lambda_{F}(x_{0})\le\frac\beta2=\frac1{18}$ となる点は、任意の $\hat x\in D$ から \ref{opt:sc-two-phase} の減衰ニュートン法を $F$ に使えば、$\frac{F(\hat x)-\min F}{\omega(1/4)}$ 回と、さらに定数回の全ステップで得られる（$\frac1{18}$ 未満になるまでの全ステップの回数は、\ref{opt:sc-two-phase.2} の評価 $\frac{9}{16}(\frac49)^{4}<\frac1{18}$ から $2$ 回以下である）。こうして、パス追跡法全体のニュートン法の回数は $O\bigl(F(\hat x)-\min F+\sqrt\nu\log\frac{\nu V}{\varepsilon}\bigr)$ となる。線形計画（$\nu=m$）では $O(\sqrt m\log\frac{mV}\varepsilon)$ 回、$n\times n$ の半正定値計画（$\nu=n$）では $O(\sqrt n\log\frac{nV}\varepsilon)$ 回である。半正定値計画「$\langle C,X\rangle$ を最小化、$\langle A_{j},X\rangle=b_{j}$、$X\succeq0$」では、許容集合の内部 $\{X\succ0:\langle A_{j},X\rangle=b_{j}\}$ を 1 次独立な方向で $\R^{N}$ の開集合として表し、\ref{opt:barrier-examples.3} で $-\log\det$ をそこへ引き戻せば、パラメータ $n$ の障壁が得られる（許容集合の有界性と内点の存在を仮定する）。
+
+## 普遍障壁 {#opt:sec-bpf-universal}
+
+::: fact 普遍障壁の存在 {#opt:universal-barrier keywords="universal barrier of Nesterov and Nemirovski: every proper open convex domain in R^N admits an O(N)-self-concordant barrier; Lee and Yue (2021) showed the universal barrier is N-self-concordant; Bubeck and Eldan's entropic barrier has parameter (1 + o(1))N for convex bodies" index="普遍障壁|ふへんしょうへき, エントロピー障壁|えんとろぴーしょうへき" refname="普遍障壁の存在"}
+$\R^{N}$ の直線を含まない開凸集合（文献の言う proper な凸領域）には、パラメータ $O(N)$ の自己整合障壁（**普遍障壁**）が存在する（Nesterov–Nemirovski 1994）。普遍障壁のパラメータは $N$ 以下である（Y. T. Lee, M.-C. Yue, Universal barrier is $n$-self-concordant, Math. Oper. Res. 46 (2021), no. 3, 1129–1148）。また、凸体には、一様分布の対数ラプラス変換の共役として定まるパラメータ $(1+o(1))N$ の障壁（**エントロピー障壁**）がある（S. Bubeck, R. Eldan, The entropic barrier: a simple and optimal universal self-concordant barrier, COLT 2015, PMLR 40）。
+:::
+
+これらはここでは証明しない。Lee–Yue の論文の書誌と、その要旨が「普遍障壁のパラメータが $n$ 以下で、この上界は最良であり、Nesterov–Nemirovski の $O(n)$ を改良する」と述べていることは 2027-01-01 に出版社と著者の所属機関の記録で確認した。Bubeck–Eldan の書誌と要旨は同日に PMLR の記録と arXiv（1412.1587）で確認した。普遍障壁は、どんな凸集合の上の最適化も原理的には $O(\sqrt N\log\frac1\varepsilon)$ 回のニュートン法で解けることを示すが、障壁の値や微分の計算自体が一般には難しいので、実用の算法は、線形計画・2 次錐計画・半正定値計画のように障壁が明示的に書ける問題に向けて作られている。
+
+## 問題 {#opt:sec-bpf-problems}
+
+::: problem {#opt:prob-bpf-interval}
+$D=(0,1)$、$F(x)=-\log x-\log(1-x)$ は $2$ 自己整合障壁であることを確かめ、$c=1$ のときの中心パス $x^{\ast}(t)$ を求めて、$\langle c,x^{\ast}(t)\rangle-c^{\ast}\le\frac2t$ を直接確かめよ。
+:::
+
+::: solution
+\ref{opt:barrier-examples.2} と \ref{opt:barrier-examples.4}（$-\log x$ と $-\log(1-x)$ はそれぞれ $1$ 自己整合障壁）から $F$ は $2$ 自己整合障壁である。$f_{t}(x)=tx-\log x-\log(1-x)$ の導関数 $t-\frac1x+\frac1{1-x}$ を $0$ とおくと $tx^{2}-(t+2)x+1=0$ で、$(0,1)$ の根は $x^{\ast}(t)=\frac{t+2-\sqrt{t^{2}+4}}{2t}$ である。$c^{\ast}=0$ で、$\sqrt{t^{2}+4}\ge t$ から $x^{\ast}(t)\le\frac{2}{2t}=\frac1t\le\frac2t$ である。実際には $x^{\ast}(t)=\frac{2}{t+2+\sqrt{t^{2}+4}}\approx\frac1t$ で、評価 $\frac\nu t$ は定数倍を除いて正しい大きさである。
+:::
+
+::: problem {#opt:prob-bpf-logdet-hessian}
+$F(X)=-\log\det X$ について、$X=I$ でのデーケン楕円体が $\{Y\in\mathcal S^{n}:\norm{Y-I}_{F}<1\}$（$\norm\cdot_{F}$ はフロベニウスノルム）であることを確かめ、その中の $Y$ が正定値であることを直接示せ。
+:::
+
+::: solution
+\ref{opt:log-det-barrier} で $X=I$ とすると $G=H$ で、$\norm H_{I}^{2}=\operatorname{tr}(H^{2})=\norm H_{F}^{2}$ なので、楕円体は主張の集合である。$H\defeq Y-I$ の固有値 $g_{i}$ は $\sum g_{i}^{2}<1$ を満たすので $\abs{g_{i}}<1$ で、$Y=I+H$ の固有値 $1+g_{i}$ は正である（\ref{lin:spectral-theorem.3}）。したがって $Y$ は正定値で、\ref{opt:dikin-ellipsoid.1} と一致する。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{opt:short-step-path-following} の証明は $D$ の有界性を中心パスの存在にしか使わず、存在さえ保証されれば有界でない集合でもよい。$\nu\ge1$ は使っていない。定数 $\frac19$、$\frac5{36}$ は一例にすぎず、反復回数の次数 $\sqrt\nu$ は変わらない。
+
+**変形と一般化.** 実用の内点法は、$t$ を大きく（例えば $10$ 倍ずつ）増やし、各段で減衰ニュートン法を数回行う「長ステップ法」で、理論上の反復回数の評価は $O(\nu\log\frac1\varepsilon)$ と悪くなるが、実際ははるかに速い。線形計画・2 次錐計画・半正定値計画のような対称錐の上の問題では、主問題と双対問題を同時に追う主双対法が標準で、次のページで線形計画の場合を扱う。
+
+**高い視点から.** パス追跡法は、障壁の定めるリーマン計量（ヘッセ行列）の世界で、中心パスという曲線を、デーケン楕円体という「信頼できる歩幅」でたどる方法である。$\nu$ は、障壁の計量で測った、中心から縁までの「遠さ」の尺度と見ることができ、パスの長さがおよそ $\sqrt\nu\log\frac1\varepsilon$ であることが反復回数の由来である。比喩で言えば、霧の中で縁に近づくほど目盛りが細かくなる物差しを持って、崖の縁にある目的地へ向かう一本道を、物差しの一目盛りずつ進む旅である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

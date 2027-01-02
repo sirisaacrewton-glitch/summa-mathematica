@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>確率的検査可能な証明と PCP 定理 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/03-computation/10-pcp/01-pcp-verifiers.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 確率的検査可能な証明と PCP 定理 {#comp:page-pcp-verifiers keywords="probabilistically checkable proof, PCP verifier, non-adaptive queries, randomness complexity, query complexity, completeness and soundness, PCP(r(n),q(n)), NP = PCP(0, poly), PCP(log n, poly) is contained in NP, closure under polynomial-time reductions, soundness amplification by sequential repetition, PCP theorem NP = PCP(log n, 1), Arora-Safra, Arora-Lund-Motwani-Sudan-Szegedy"}
+
+NP の言語は、「はい」の入力に対して、多項式時間で確かめられる証明書をもつ言語であった（\ref{comp:class-np}）。検証機はふつう証明書を全部読む。では、検証機が硬貨を投げてよく、しかも証明のうちごく少数のビットしか読まないとしたら、どんな言語が検証できるだろうか。このページでは、この問いを定式化した**確率的検査可能な証明系**（probabilistically checkable proof, PCP）を定義し、その基本的な性質を示す。乱数のビット数 $r(n)$ と読むビット数 $q(n)$ で検証者を分類したクラス $\mathrm{PCP}(r(n),q(n))$ について、$\mathrm{NP}=\mathrm{PCP}(0,\mathrm{poly}(n))$（\ref{comp:pcp-np-zero}）と $\mathrm{PCP}(\log n,\mathrm{poly}(n))\subseteq\mathrm{NP}$（\ref{comp:pcp-log-in-np}）は易しい。驚くべきは、この二つの間に次の等式が成り立つことである：NP のどの言語も、乱数を $O(\log n)$ ビット使い、証明を**定数個のビット**だけ読む検証者で検査できる。これが **PCP 定理**（\tref{comp:pcp-theorem}）である。
+
+この系列では、PCP 定理を近似の困難さと結びつけ（\see{comp:page-pcp-gap-csp}）、アダマール符号を使う弱い形 $\mathrm{NP}\subseteq\mathrm{PCP}(\mathrm{poly}(n),1)$ を完全に証明し（\see{comp:page-pcp-quadeq}）、ディヌールのギャップ増幅による証明の構成を述べ（\see{comp:page-pcp-constraint-graphs}、\see{comp:page-pcp-gap-amplification}）、クリークの近似困難性などの応用を扱う（\see{comp:page-pcp-hardness}）。
+
+> 資料：S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, Cambridge University Press, 2009 の第 11 章（PCP theorem and hardness of approximation: an introduction）と第 22 章（Proofs of PCP theorems and the Fourier transform technique）の構成を参考にした（章番号と章題は出版社の目録で 2027-01-01 に確認。本文は写していない）。ここでは問い合わせる位置を先に決める（非適応的な）定義を採り、多項式時間の還元で閉じていることなどを命題として証明した。
+
+## 記法と定義の確認 {#comp:sec-pv-notation}
+
+::: notation
+- $\Sigma=\{0,1\}$ とし、$\lvert x\rvert$ は文字列 $x$ の長さ。TM、多項式時間、NP、多項式時間の写像還元 $\le_{\mathrm{P}}$ は \ref{comp:class-p}, \ref{comp:class-np}, \ref{comp:poly-reduction} のとおり。3CNF と 3SAT は \ref{comp:3sat-complete} の前の記法のとおり（各節のリテラルが $3$ 個以下の CNF）。
+- **証明**とは、任意の長さの文字列 $\pi\in\Sigma^{*}$ のことである。自然数 $i$ について、$i<\lvert\pi\rvert$ なら $\pi_{i}$ は $\pi$ の $i$ 番目（$0$ から数える）のビット、$i\ge\lvert\pi\rvert$ なら $\pi_{i}\defeq0$ と定める。位置 $i$ は二進表記で書く。
+- 確率はすべて有限集合の上の一様分布についてとり、事象の確率は「その事象を満たす元の個数 ÷ 全体の個数」である。$\rho$ を $\Sigma^{R}$ から一様にとるとき、$\Pr_{\rho}$ と書く。
+- 関数 $r,q\colon\N\to\R_{\ge0}$ について、$\log n$ は $n\ge1$ で $\log_{2}n$、$n=0$ で $0$ とする。
+- **選択公理**：このページの議論に選択公理は使わない（扱う対象は有限の記号列と有限の確率空間で、選ぶものは有限個の候補から一つか、最小のものとして一意に定まる）。
+:::
+
+## 検証者と PCP クラス {#comp:sec-pv-verifier}
+
+::: definition PCP 検証者 {#comp:pcp-verifier keywords="PCP verifier, non-adaptive oracle access to a proof, random string, query positions, decision procedure, acceptance probability" index="PCP 検証者|ぴーしーぴーけんしょうしゃ, 確率的検査可能な証明|かくりつてきけんさかのうなしょうめい, 受理確率（PCP）|じゅりかくりつぴーしーぴー"}
+**PCP 検証者** $V$ とは、関数 $R,Q\colon\N\to\N$ と、入力の長さの多項式時間で動く二つの決定性 TM $V_{\mathrm{pos}}$, $V_{\mathrm{dec}}$ の組で、次を満たすものである。
+
+1. $V_{\mathrm{pos}}$ は、入力 $x$（$\lvert x\rvert=n$）と**乱数列** $\rho\in\Sigma^{R(n)}$ から、自然数の列 $(i_{1},\dots,i_{k})$（$k\le Q(n)$）を出力する。これを $\rho$ で**問い合わせる位置**という。
+2. $V_{\mathrm{dec}}$ は、$x$, $\rho$ と $k$ ビットの列 $b_{1}\cdots b_{k}$ から「受理」か「拒否」を出力する。
+
+証明 $\pi$ について、$V$ が乱数列 $\rho$ のもとで $\pi$ を**受理する**とは、$V_{\mathrm{dec}}$ が $(x,\rho,\pi_{i_{1}}\cdots\pi_{i_{k}})$ を受理することをいう。$V$ が $x$ について $\pi$ を受理する確率を
+$$
+\mathrm{acc}_{V}(x,\pi)\defeq\Pr_{\rho}\bigl[V\text{ が }\rho\text{ のもとで }\pi\text{ を受理する}\bigr]
+$$
+と書く。$R(n)$ を $V$ の**乱数の量**、$Q(n)$ を**問い合わせの数**という。
+:::
+
+::: intuition
+検証者は、まず硬貨を投げて、証明のどの位置を見るかを決め、次にその位置のビットだけを見て受理するかどうかを決める。証明は非常に長くてもよいが、検証者が実際に見るのは、一回の検査でたかだか $Q(n)$ か所である。
+:::
+
+問い合わせる位置は、証明を一つも読まないうちに決まる（非適応的）。$V_{\mathrm{pos}}$ が多項式時間で動くので、問い合わせる位置は二進で多項式の長さの数、すなわち $2^{\mathrm{poly}(n)}$ 未満の数である。
+
+::: definition クラス PCP(r(n), q(n)) {#comp:pcp-class keywords="complexity class PCP(r(n), q(n)); perfect completeness; soundness 1/2; PCP(poly(n), q(n)); PCP(log n, 1)" index="PCP(r(n),q(n))|ぴーしーぴー, 完全性（PCP）|かんぜんせいぴーしーぴー, 健全性（PCP）|けんぜんせいぴーしーぴー"}
+$r,q\colon\N\to\R_{\ge0}$ とする。言語 $L$ が $\mathrm{PCP}(r(n),q(n))$ に属するとは、PCP 検証者 $V$ と定数 $c\ge1$ があって、すべての $n$ で $R(n)\le c\,(r(n)+1)$ かつ $Q(n)\le c\,(q(n)+1)$ となり、次の二条件を満たすことをいう。
+
+1. （**完全性**）$x\in L$ ならば、$\mathrm{acc}_{V}(x,\pi)=1$ となる証明 $\pi$ がある。
+2. （**健全性**）$x\notin L$ ならば、すべての証明 $\pi$ について $\mathrm{acc}_{V}(x,\pi)\le\frac{1}{2}$ である。
+
+このとき $V$ を $L$ の PCP 検証者という。また $\mathrm{PCP}(\mathrm{poly}(n),q(n))\defeq\bigcup_{k\ge1}\mathrm{PCP}(n^{k},q(n))$ とし、$q$ についても同様に $\mathrm{poly}(n)$ を読む。
+:::
+
+::: intuition
+$\mathrm{PCP}(r(n),q(n))$ は、乱数を $r(n)$ の定数倍、証明を $q(n)$ の定数倍のビットだけ読む検証者で検査できる言語のクラスである。正しい主張には必ず通る証明があり、誤った主張にはどんな証明を出されても半分以上の確率で誤りを見破れる。
+:::
+
+::: example
+$\mathrm{PCP}(\log n,0)=\mathrm{P}$ である（\ref{comp:prob-pv-no-query}）。一つも問い合わせない検証者の受理は証明によらず、完全性と健全性から「すべての乱数列で受理するか」で $x\in L$ が決まり、乱数列は多項式個しかないからである。
+:::
+
+## 易しい包含関係 {#comp:sec-pv-easy}
+
+::: lemma 多項式時間還元で閉じていること {#comp:pcp-reduction-closure keywords="PCP classes are closed under polynomial-time many-one reductions: if A <=_P B via f with |f(x)| <= p(|x|) and B in PCP(r, q) with r, q nondecreasing, then A in PCP(r o p, q o p)" index="PCP クラスと還元|ぴーしーぴーくらすとかんげん"}
+$r,q$ を広義単調増加な関数とする。$A\le_{\mathrm{P}}B$ が多項式時間で計算できる $f$ で与えられ、広義単調増加な多項式 $p$ についてすべての $x$ で $\lvert f(x)\rvert\le p(\lvert x\rvert)$ であり、$B\in\mathrm{PCP}(r(n),q(n))$ ならば、$A\in\mathrm{PCP}(r(p(n)),q(p(n)))$ である。とくに $B$ が $\mathrm{PCP}(0,\mathrm{poly}(n))$, $\mathrm{PCP}(\log n,1)$, $\mathrm{PCP}(\mathrm{poly}(n),1)$ のどれかに属するなら、$A$ も同じクラスに属する。
+:::
+
+::: proof
+$B$ の PCP 検証者を $V=(R,Q,V_{\mathrm{pos}},V_{\mathrm{dec}})$、定数を $c$ とする。$R'(n)\defeq\max_{m\le p(n)}R(m)$, $Q'(n)\defeq\max_{m\le p(n)}Q(m)$ とおく。$A$ の検証者 $V'$ を次で定める：入力 $x$（$\lvert x\rvert=n$）と $\rho'\in\Sigma^{R'(n)}$ について、$y\defeq f(x)$ を計算し、$\rho'$ の先頭 $R(\lvert y\rvert)$ ビットを $\rho$ として、$V_{\mathrm{pos}}(y,\rho)$ の位置を問い合わせ、$V_{\mathrm{dec}}(y,\rho,\cdot)$ で判定する。$\lvert y\rvert\le p(n)$ なので $R(\lvert y\rvert)\le R'(n)$ であり、$y$ の計算と $V$ の模倣は $n$ の多項式時間でできる。
+
+$\rho'$ が一様なら、その先頭 $R(\lvert y\rvert)$ ビットも一様である（残りのビットの選び方は $\rho$ によらず同数ある）。よって $\mathrm{acc}_{V'}(x,\pi)=\mathrm{acc}_{V}(f(x),\pi)$ であり、$x\in A\iff f(x)\in B$ から完全性と健全性が $V$ から移る。$r$ の単調性から $R'(n)\le\max_{m\le p(n)}c(r(m)+1)=c(r(p(n))+1)$ で、$Q'$ も同様である。
+
+とくに、$r=\log n$ なら $p(n)\le an^{b}+a$（$a,b\ge1$）として $\log p(n)\le\log(2a)+b\log n$（$n\ge1$）なので、$r(p(n))+1\le c'(\log n+1)$ となる定数 $c'$ がある。$r=0$, $q=1$ なら $r\circ p$, $q\circ p$ は変わらない。$r(n)=n^{k}$ なら $p(n)^{k}$ はある $n^{k'}$ の定数倍で抑えられ、$q(n)=n^{k}$ も同様である。
+:::
+
+::: proposition NP = PCP(0, poly(n)) {#comp:pcp-np-zero keywords="NP equals PCP(0, poly(n)): a deterministic verifier reading polynomially many proof bits" index="NP と PCP|えぬぴーとぴーしーぴー"}
+$\mathrm{NP}=\mathrm{PCP}(0,\mathrm{poly}(n))$ である。
+:::
+
+::: proof
+**Step 1.** 【主張：$\mathrm{3SAT}\in\mathrm{PCP}(0,n)$】 入力 $x$ が 3CNF $\psi$ の符号でなければ、何も問い合わせずに拒否する。$\psi$ の符号なら、$\psi$ に現れる変数を $x_{j_{1}},\dots,x_{j_{k}}$（$k\le n$）とし、位置 $j_{1}-1,\dots,j_{k}-1$ を問い合わせ、読んだビットを変数の値として $\psi$ を評価し、真なら受理する。乱数は使わない（$R=0$）。$\psi$ が充足可能なら、充足する付値を並べた証明は確率 $1$ で受理され、充足不能ならどの証明から読んだ値も $\psi$ を偽にするので確率 $0$ で受理される。
+
+**Step 2.** 【主張：$\mathrm{NP}\subseteq\mathrm{PCP}(0,\mathrm{poly}(n))$】 $A\in\mathrm{NP}$ なら、\ref{comp:3sat-complete} から $A\le_{\mathrm{P}}\mathrm{3SAT}$ である。Step 1 と \ref{comp:pcp-reduction-closure} から $A\in\mathrm{PCP}(0,\mathrm{poly}(n))$ である。
+
+**Step 3.** 【主張：$\mathrm{PCP}(0,\mathrm{poly}(n))\subseteq\mathrm{NP}$】 これは次の \ref{comp:pcp-log-in-np} の特別な場合である（$r=0\le\log n$）。
+:::
+
+::: theorem PCP(log n, poly(n)) は NP に含まれる {#comp:pcp-log-in-np keywords="PCP(log n, poly(n)) is contained in NP; in particular PCP(log n, 1) is contained in NP; guess the polynomially many relevant proof bits" index="PCP(log n, poly(n)) ⊆ NP|ぴーしーぴーろぐえぬぽりえぬはえぬぴーにふくまれる"}
+$\mathrm{PCP}(\log n,\mathrm{poly}(n))\subseteq\mathrm{NP}$ である。とくに $\mathrm{PCP}(\log n,1)\subseteq\mathrm{NP}$ である。
+:::
+
+::: intuition
+乱数が対数ビットなら、乱数列は多項式個しかない。そこで、どれかの乱数列で読まれうる多項式個のビットだけを証明書として推測し、すべての乱数列で検証者を走らせて確かめればよい。
+:::
+
+::: proof
+$L\in\mathrm{PCP}(\log n,n^{k})$ とし、PCP 検証者を $V$、定数を $c$ とする。$R(n)\le c(\log n+1)$ なので $2^{R(n)}\le(2n)^{c}$（$n\ge1$）であり、$Q(n)\le c(n^{k}+1)$ である。
+
+**Step 1（証明書の形）.** 【主張：$x$ について意味のある位置は多項式個である】 入力 $x$（$\lvert x\rvert=n$）について、$I(x)$ をどれかの $\rho\in\Sigma^{R(n)}$ で問い合わせる位置の全体とする。$\lvert I(x)\rvert\le2^{R(n)}Q(n)$ は $n$ の多項式で抑えられ、各位置は $V_{\mathrm{pos}}$ の出力なので多項式の長さの二進表記をもつ。二つの証明 $\pi,\pi'$ が $I(x)$ 上で一致すれば、各 $\rho$ で $V_{\mathrm{dec}}$ に渡るビット列が同じなので $\mathrm{acc}_{V}(x,\pi)=\mathrm{acc}_{V}(x,\pi')$ である。
+
+**Step 2（NP の検証機）.** 【主張：次の $W$ は多項式時間の検証機である】 $W$ は $\langle x,c\rangle$ について、$c$ を組 $(i,b)$（$i$ は二進の自然数、$b\in\Sigma$）の列として読み、読めないか、同じ $i$ に異なる $b$ が対応していれば拒否する。そうでなければ、$c$ に現れる $i$ では $\pi_{i}\defeq b$、それ以外では $\pi_{i}\defeq0$ として証明 $\pi^{c}$ を定め、すべての $\rho\in\Sigma^{R(n)}$ について $V$ を $\rho$ のもとで $\pi^{c}$ に対して模倣し、すべてで受理したときだけ受理する。$c$ の長さが Step 1 の上界から決まる多項式を超えるなら拒否する。模倣は $(2n)^{c}$ 回で、各回は多項式時間（位置の照合を含む）なので、$W$ は多項式時間である。
+
+**Step 3（完全性）.** 【主張：$x\in L$ なら $W$ が受理する $c$ がある】 $\mathrm{acc}_{V}(x,\pi)=1$ となる $\pi$ をとり、$c$ を組 $(i,\pi_{i})$（$i\in I(x)$）の列とする。$\pi^{c}$ は $I(x)$ 上で $\pi$ と一致するので、Step 1 から $\mathrm{acc}_{V}(x,\pi^{c})=1$、すなわちすべての $\rho$ で受理され、$W$ は受理する。
+
+**Step 4（健全性）.** 【主張：$x\notin L$ ならどの $c$ も拒否される】 $W$ がある $c$ で受理したとすると、すべての $\rho$ で $V$ は $\pi^{c}$ を受理し、$\mathrm{acc}_{V}(x,\pi^{c})=1>\frac{1}{2}$ となる。これは $V$ の健全性に反する。
+
+以上から $L=\{x:\text{ある }c\text{ で }W\text{ が }\langle x,c\rangle\text{ を受理する}\}$ であり、$L\in\mathrm{NP}$ である。
+
+::: hypcheck
+- **乱数が $O(\log n)$ ビット**：Step 2 で、すべての乱数列を多項式時間で列挙するのに使った。乱数が多項式ビットなら列挙は指数時間になる（実際、$\mathrm{NP}\subseteq\mathrm{PCP}(\mathrm{poly}(n),1)$ であり（\see{comp:np-in-pcp-poly}）、乱数の多い検証者は一般にはこの方法で決定化できない）。
+- **問い合わせる位置が証明によらない（非適応性）**：Step 1 で、意味のある位置の集合 $I(x)$ を証明を見ずに定めるのに使った。
+- **健全性の閾値 $\frac{1}{2}<1$**：Step 4 で、すべての乱数列で受理される証明がないことに使った。閾値は $1$ 未満なら何でもよい。
+- **完全性が確率 $1$**：Step 3 で、すべての乱数列で受理されることに使った。
+:::
+:::
+
+## 健全性の増幅 {#comp:sec-pv-amplification}
+
+::: lemma 逐次反復による健全性の増幅 {#comp:pcp-amplification keywords="sequential repetition of a PCP verifier: k independent runs, accept iff all accept; completeness 1 is preserved and soundness s becomes s^k; randomness and queries multiply by k" index="PCP の増幅|ぴーしーぴーのぞうふく, 逐次反復|ちくじはんぷく"}
+PCP 検証者 $V$ と $k\ge1$ について、検証者 $V^{(k)}$ を次で定める：乱数列 $(\rho_{1},\dots,\rho_{k})\in(\Sigma^{R(n)})^{k}$ について、各 $j$ で $\rho_{j}$ の問い合わせをすべて行い、すべての $j$ で $V$ が受理するときだけ受理する。このとき $V^{(k)}$ の乱数の量は $kR(n)$、問い合わせの数は $kQ(n)$ で、すべての $x,\pi$ について
+$$
+\mathrm{acc}_{V^{(k)}}(x,\pi)=\mathrm{acc}_{V}(x,\pi)^{k}
+$$
+が成り立つ。
+:::
+
+::: proof
+$x,\pi$ を固定し、$V$ が $\pi$ を受理する乱数列の集合を $S\subseteq\Sigma^{R(n)}$ とする。$V^{(k)}$ が受理する乱数列の集合はちょうど $S^{k}$ であり、$\lvert S^{k}\rvert/2^{kR(n)}=(\lvert S\rvert/2^{R(n)})^{k}$ である。$V^{(k)}$ の二つの段階が多項式時間で動くことは、$V$ の段階を $k$ 回行うことから従う（$k$ は定数か、入力の長さの多項式とする）。
+:::
+
+::: corollary 健全性の定数は何でもよい {#comp:pcp-soundness-constant keywords="the soundness threshold 1/2 in the definition of PCP(r,q) may be replaced by any constant s in (0,1)" index="健全性の閾値|けんぜんせいのしきいち"}
+$0<s<1$ を定数とする。\ref{comp:pcp-class} の健全性の閾値 $\frac{1}{2}$ を $s$ に置き換えても、クラス $\mathrm{PCP}(r(n),q(n))$ は変わらない。
+:::
+
+::: proof
+$s\ge\frac{1}{2}$ なら、閾値 $\frac{1}{2}$ の検証者は閾値 $s$ の条件も満たす。逆に閾値 $s$ の検証者 $V$ があれば、$s^{k}\le\frac{1}{2}$ となる定数 $k$ をとると、\ref{comp:pcp-amplification} の $V^{(k)}$ は完全性を保ち、健全性の閾値は $s^{k}\le\frac{1}{2}$ で、乱数と問い合わせの量は $k$ 倍（定数倍）である。$s<\frac{1}{2}$ の場合も同様に、閾値 $s$ の検証者は閾値 $\frac{1}{2}$ の条件を満たし、閾値 $\frac{1}{2}$ の検証者を $\frac{1}{2^{k}}\le s$ となる $k$ で反復すればよい。
+:::
+
+## PCP 定理 {#comp:sec-pv-theorem}
+
+::: fact PCP 定理 {#comp:pcp-theorem keywords="PCP theorem: NP = PCP(log n, 1); every NP statement has a proof that can be checked by reading a constant number of bits chosen with O(log n) random bits; Arora-Safra 1998, Arora-Lund-Motwani-Sudan-Szegedy 1998, Dinur 2007" index="PCP 定理|ぴーしーぴーていり" refname="PCP 定理"}
+$\mathrm{NP}=\mathrm{PCP}(\log n,1)$ である。すなわち、ある定数 $c$ があって、NP のどの言語 $L$ にも、乱数を $c\log n+c$ ビット使い、証明を定数ビットだけ問い合わせる PCP 検証者がある。
+:::
+
+::: intuition
+NP のどんな主張にも、書き方を工夫すれば、無作為に選んだ定数か所を読むだけで、誤りを半分以上の確率で見破れる証明が書ける。正しい主張の証明はいつも検査に通る。
+:::
+
+包含 $\mathrm{PCP}(\log n,1)\subseteq\mathrm{NP}$ は \ref{comp:pcp-log-in-np} で示した。逆向きが本質的な部分である。この系列では、逆向きの証明を次の順に組み立てる。
+
+1. PCP 定理は、制約充足問題の「ギャップ版」が NP 困難であることと同値である（\see{comp:pcp-gap-csp-equivalence}）。
+2. \see{comp:gap-amplification-theorem} から、このギャップ版の NP 困難性が従う（\see{comp:pcp-from-amplification}）。
+3. ギャップ増幅定理は四つの段階の組み合わせで得られる。そのうち次数の正則化とエクスパンダー化は完全に証明し（\see{comp:cg-preprocessing}）、残りの二段階は主張と概略を述べる（\see{comp:cg-powering}, \see{comp:cg-alphabet-reduction}）。
+
+したがってこの系列の中での PCP 定理の証明は、二つの補題（とエクスパンダーの明示的な構成）を認めたうえでの証明である。
+
+::: remark
+**適応的な検証者.** 問い合わせる位置を、それまでに読んだビットに応じて決めてよい検証者（適応的な検証者）で定義しても、問い合わせの数が定数の範囲ではクラスは変わらない。適応的に $q$ 回問い合わせる検証者は、読んだビットの可能性で分岐する深さ $q$ の二分木を、あらかじめすべての節点で問い合わせる非適応的な検証者（問い合わせはたかだか $2^{q}-1$ 回）で模倣できるからである。教科書によっては適応的な検証者で定義する。
+:::
+
+## 歴史 {#comp:sec-pv-history}
+
+PCP 定理は二つの論文、S. Arora and S. Safra, *Probabilistic checking of proofs: a new characterization of NP*, J. ACM 45 (1998), no. 1, 70–122 と、S. Arora, C. Lund, R. Motwani, M. Sudan and M. Szegedy, *Proof verification and the hardness of approximation problems*, J. ACM 45 (1998), no. 3, 501–555 によって証明された（書誌は出版社の記録とその写しで 2027-01-01 に確認。各論文の主定理の正確な形までは確かめていない）。それに先立ち、U. Feige, S. Goldwasser, L. Lovász, S. Safra and M. Szegedy, *Interactive proofs and the hardness of approximating cliques*, J. ACM 43 (1996), no. 2, 268–292（会議版は FOCS 1991）が、多証明者の対話証明とクリークの近似の難しさの関係を見いだしていた（書誌と要旨を書誌データベースで 2027-01-01 に確認）。このつながりは \see{comp:fglss-reduction} で扱う。代数的な手法によらない組合せ的な証明は、I. Dinur, *The PCP theorem by gap amplification*, J. ACM 54 (2007), no. 3, Art. 12（ECCC TR05-046, 2005）による（書誌を書誌データベースで 2027-01-01 に確認）。
+
+## 問題 {#comp:sec-pv-problems}
+
+::: problem {#comp:prob-pv-no-query}
+$\mathrm{PCP}(\log n,0)=\mathrm{P}$ を示せ。
+:::
+
+::: solution
+($\supseteq$) $L\in\mathrm{P}$ なら、乱数も問い合わせも使わず、$V_{\mathrm{dec}}$ が $x\in L$ を多項式時間で判定して受理・拒否する検証者が、完全性と健全性を満たす（受理確率は $1$ か $0$）。
+
+($\subseteq$) $L\in\mathrm{PCP}(\log n,0)$ の検証者を $V$ とする。問い合わせがないので $V_{\mathrm{dec}}$ の出力は $x,\rho$ だけで決まり、$\mathrm{acc}_{V}(x,\pi)$ は $\pi$ によらない。これを $a(x)$ と書くと、完全性から $x\in L\Rightarrow a(x)=1$、健全性から $x\notin L\Rightarrow a(x)\le\frac{1}{2}<1$ である。よって $x\in L$ であることと、すべての $\rho\in\Sigma^{R(n)}$ で $V_{\mathrm{dec}}(x,\rho,\varepsilon)$ が受理することは同値である。$2^{R(n)}\le(2n)^{c}$ 個の $\rho$ を列挙すれば多項式時間で判定できるので、$L\in\mathrm{P}$ である。
+:::
+
+::: problem {#comp:prob-pv-ntime}
+$R(n)$ ビットの乱数を使い、$Q(n)$ 回問い合わせる PCP 検証者をもつ言語 $L$ は、非決定性機械で時間 $2^{R(n)}Q(n)\cdot t(n)$ で決定できることを示せ。ここで $t(n)$ は $V_{\mathrm{pos}}$ と $V_{\mathrm{dec}}$ の時間の和に位置の照合の手間を加えた多項式である。
+:::
+
+::: solution
+\ref{comp:pcp-log-in-np} の証明と同じく、非決定的に意味のある位置の値の表（組 $(i,b)$ の列、$2^{R(n)}Q(n)$ 組以下）を推測し、すべての $\rho$ について検証者を模倣する。各 $\rho$ の模倣は、位置の計算、表の参照（表の長さに比例する時間で照合）、判定からなり、$Q(n)\,t(n)$ 程度の時間で済む。合計 $2^{R(n)}$ 回で、時間は $2^{R(n)}Q(n)\,t(n)$ の定数倍で抑えられる。正しさは同じ証明の Step 3, 4 のとおりである。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 健全性の閾値 $\frac{1}{2}$ は、\ref{comp:pcp-soundness-constant} のとおり $1$ 未満の定数なら何でもよい。一方、完全性を「確率 $1$」から「確率 $c$（$s<c<1$）」に弱めた検証者（不完全な完全性）も研究されており、後で扱うホースタッドの 3 ビット検証者（\see{comp:hastad-3bit}）では完全性が $1-\varepsilon$ である。その検証者の判定は読んだ $3$ ビットの和の偶奇を見る一次式の検査なので、$\mathrm{P}\ne\mathrm{NP}$ なら完全性を $1$ にはできない（一次方程式系がすべて満たせるかどうかはガウスの消去法で多項式時間で判定できるから）。問い合わせる位置が証明によらないという非適応性は、問い合わせが定数個なら本質的でない（上の注意）。
+
+**変形と一般化.** 乱数と問い合わせの量の組み合わせを変えると、さまざまなクラスが得られる：$\mathrm{PCP}(0,0)=\mathrm{PCP}(\log n,0)=\mathrm{P}$（\ref{comp:prob-pv-no-query}）、$\mathrm{PCP}(0,\mathrm{poly}(n))=\mathrm{NP}$（\ref{comp:pcp-np-zero}）、$\mathrm{PCP}(\log n,1)=\mathrm{NP}$（PCP 定理）。検証者が証明の代わりに、互いに連絡できない二人の証明者と対話する多証明者対話証明では $\mathrm{MIP}=\mathrm{NEXP}$ であることが知られている（\see{comp:ip-pspace} のページの補足に出典がある）。
+
+**高い視点から：証明を「ホログラム」にする.** ふつうの証明では、一行の誤りは一行にしか現れず、その一行を読まない検査は誤りを見逃す。PCP 定理は、どんな証明も、誤りがあればそれが証明全体に広がって見えるような形（一部分を切り取っても全体の情報が残るホログラムのような形）に書き直せることを主張する。その書き直しの道具が誤り訂正符号（\see{comp:page-pcp-hadamard}）であり、誤りを全体に広げる仕組みがエクスパンダーによるギャップの増幅（\see{comp:page-pcp-gap-amplification}）である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>線形論理のシーケント計算 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/05-proof-theory/16-linear-logic/01-sequent-calculus.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 線形論理のシーケント計算 {#pt:page-ll-sequent-calculus keywords="linear logic, structural rules, weakening, contraction, resources, multiplicative, additive, exponential, MLL, MALL, LL, linear negation, De Morgan duality, one-sided sequent calculus, identity expansion, truth-value collapse, consistency, atom counting"}
+
+ゲンツェンのシーケント計算 $\mathsf{LK}$ では、仮定を捨てること（弱化）と仮定を複製すること（縮約）が自由にできる。\ref{pt:lk} の定式化ではこれらが規則に吸収されていて、\ref{pt:lk-weakening} と \ref{pt:lk-contraction} がその許容性を述べていた。**線形論理**は、この二つの構造規則を一般には許さず、許す論理式を様相 $!$・${?}$ で明示する論理である（J.-Y. Girard, "Linear logic", *Theoret. Comput. Sci.* 50 (1987), 1–102。書誌は出版社の目録と書誌データベースで 2027-01-01 確認）。論理式を「一度だけ使える資源」と読むと、構造規則を外したときに「かつ」が二つ（資源を分けて両方使う $\otimes$ と、どちらか一方を選んで使う $\&$）に、「または」も二つ（$\mathbin{\text{⅋}}$ と $\oplus$）に分かれる。本ページでは、論理式、線形否定、片側シーケント計算を定め、基本的な導出と、導出できないことを示す二つの簡単な道具（真理値への忘却と原子の数の保存）を示す。
+
+## 記法と定義の確認 {#pt:sec-lls-notation}
+
+::: notation
+- **命題変数**（原子）$p,q,r,\dots$ の可算集合を固定する。線形論理の量化子は扱わない（本系列は命題線形論理だけを扱う）。
+- $\Gamma,\Delta,\Theta$ は論理式の有限**多重集合**を表し、$\Gamma,A$ は $\Gamma$ に $A$ を一つ加えたもの、$\Gamma,\Delta$ は多重集合の和を表す（\ref{pt:lk} と同じ約束）。
+- 導出の**高さ**は、\ref{pt:lk} と同じく、初期シーケントで $0$、規則の結論で前提の高さの最大値 $+1$ と定める。
+- 記号 $\mathbin{\text{⅋}}$ は「パー」と読む（乗法的な選言）。$\&$ は「ウィズ」、$\oplus$ は「プラス」、$\otimes$ は「テンソル」と読む。
+- **選択公理**：メタ理論の議論では使わない（扱うものはすべて有限の論理式と有限の導出である）。
+:::
+
+## 論理式と線形否定 {#pt:sec-lls-formulas}
+
+::: definition 線形論理の論理式 {#pt:ll-formula keywords="formulas of linear logic, literals, multiplicatives, additives, exponentials, MLL, MALL, MELL, LL" index="線形論理|せんけいろんり, 乗法的結合子|じょうほうてきけつごうし, 加法的結合子|かほうてきけつごうし, 指数|しすう, リテラル（線形論理）|りてらるせんけいろんり"}
+**リテラル**とは、命題変数 $p$ とその双対 $p^{\perp}$ のことである。**線形論理の論理式**を次で帰納的に定める。
+1. リテラルは論理式である。
+2. 定数 $\mathbf{1},\ \bot$（乗法的な単位）と $\top,\ \mathbf{0}$（加法的な単位）は論理式である。
+3. $A,B$ が論理式なら、$A\otimes B$, $A\mathbin{\text{⅋}} B$（**乗法的結合子**）、$A\mathbin{\&}B$, $A\oplus B$（**加法的結合子**）は論理式である。
+4. $A$ が論理式なら、$!A$（「もちろん $A$」）と ${?}A$（「どうぞ $A$」）（**指数**）は論理式である。
+
+リテラルと $\otimes,\mathbin{\text{⅋}}$ だけで作った論理式を **MLL** の論理式、これに $\mathbf{1},\bot$ を許したものを単位つきの MLL の論理式という。リテラル・四つの定数・$\otimes,\mathbin{\text{⅋}},\&,\oplus$ で作った論理式を **MALL** の論理式、指数も許したもの全体を **LL** の論理式という。
+:::
+
+::: intuition
+線形論理の論理式は、原子とその双対から、二種類の「かつ」（$\otimes$ と $\&$）、二種類の「または」（$\mathbin{\text{⅋}}$ と $\oplus$）、それぞれの単位、そして「何度でも使ってよい」ことを表す $!$ とその双対 ${?}$ で組み立てる。
+:::
+
+否定は結合子としては置かず、次のように論理式の上の操作として定義する。
+
+::: definition 線形否定 {#pt:ll-negation keywords="linear negation, De Morgan duality, linear implication" index="線形否定|せんけいひてい, 線形含意|せんけいがんい"}
+論理式 $A$ の**線形否定** $A^{\perp}$ を、$A$ の構成に関する帰納法で次のように定める。
+$$
+\begin{aligned}
+&(p)^{\perp}\defeq p^{\perp},\quad (p^{\perp})^{\perp}\defeq p,\quad \mathbf{1}^{\perp}\defeq\bot,\quad \bot^{\perp}\defeq\mathbf{1},\quad \top^{\perp}\defeq\mathbf{0},\quad \mathbf{0}^{\perp}\defeq\top,\\
+&(A\otimes B)^{\perp}\defeq A^{\perp}\mathbin{\text{⅋}} B^{\perp},\quad (A\mathbin{\text{⅋}} B)^{\perp}\defeq A^{\perp}\otimes B^{\perp},\\
+&(A\mathbin{\&}B)^{\perp}\defeq A^{\perp}\oplus B^{\perp},\quad (A\oplus B)^{\perp}\defeq A^{\perp}\mathbin{\&}B^{\perp},\quad (!A)^{\perp}\defeq{?}(A^{\perp}),\quad ({?}A)^{\perp}\defeq!(A^{\perp}).
+\end{aligned}
+$$
+ここで左辺の $A,B$ は任意の論理式で、右辺の $A^{\perp},B^{\perp}$ は帰納法ですでに定まったものである。**線形含意**を $A\multimap B\defeq A^{\perp}\mathbin{\text{⅋}} B$ と略記する。多重集合 $\Gamma=A_{1},\dots,A_{n}$ について $\Gamma^{\perp}\defeq A_{1}^{\perp},\dots,A_{n}^{\perp}$、${?}\Gamma\defeq{?}A_{1},\dots,{?}A_{n}$ と書く。
+:::
+
+::: intuition
+線形否定は、ド・モルガンの法則の形で内側に押し込んで定義する：テンソルとパー、ウィズとプラス、$!$ と ${?}$、$\mathbf{1}$ と $\bot$、$\top$ と $\mathbf{0}$ がそれぞれ入れ替わる。否定はリテラルにしか直接は付かない。
+:::
+
+::: lemma 線形否定の対合性 {#pt:ll-negation-involution keywords="linear negation is an involution" index="線形否定の対合性|せんけいひていのたいごうせい"}
+すべての論理式 $A$ について次が成り立つ。
+1. $(A^{\perp})^{\perp}=A$（記号列として等しい）。
+2. $A^{\perp}$ は $A$ と同じ個数の結合子・定数・リテラルをもち、$A$ が MLL・単位つき MLL・MALL の論理式なら $A^{\perp}$ も同じ断片の論理式である。
+:::
+
+::: proof
+$A$ の構成に関する帰納法。リテラルと定数については定義の表から直接確かめられる（$p^{\perp\perp}=(p^{\perp})^{\perp}=p$, $\mathbf{1}^{\perp\perp}=\bot^{\perp}=\mathbf{1}$ など）。$A=B\otimes C$ なら
+$$
+(A^{\perp})^{\perp}=(B^{\perp}\mathbin{\text{⅋}} C^{\perp})^{\perp}=B^{\perp\perp}\otimes C^{\perp\perp}=B\otimes C
+$$
+であり、最後の等号は帰納法の仮定による。$\mathbin{\text{⅋}},\&,\oplus,!,{?}$ も、定義の表で各結合子が対になっていることから同じ計算になる。2 は、定義の各行が結合子を一つの結合子に、定数を一つの定数に、リテラルを一つのリテラルに置き換えることと、MLL の結合子 $\otimes,\mathbin{\text{⅋}}$ どうし、MALL の結合子どうしが入れ替わることから、同じ帰納法で従う。
+:::
+
+## 片側シーケント計算 {#pt:sec-lls-calculus}
+
+::: definition 線形論理のシーケント計算 {#pt:ll-sequent-calculus keywords="one-sided sequent calculus for linear logic, axiom, cut, tensor, par, with, plus, top, dereliction, weakening, contraction, promotion" index="シーケント計算（線形論理）|しーけんとけいさんせんけいろんり, 昇格規則|しょうかくきそく, 遺棄規則|いききそく"}
+**シーケント**とは、論理式の有限多重集合 $\Gamma$ のことで、$\vdash\Gamma$ と書く。**導出**を次の規則で帰納的に定める。$p$ は命題変数である。
+$$
+\frac{}{\vdash p^{\perp},p}\,(\mathrm{ax})\qquad
+\frac{\vdash\Gamma,A\qquad\vdash\Delta,A^{\perp}}{\vdash\Gamma,\Delta}\,(\mathrm{cut})
+$$
+$$
+\frac{\vdash\Gamma,A\qquad\vdash\Delta,B}{\vdash\Gamma,\Delta,A\otimes B}\,(\otimes)\qquad
+\frac{\vdash\Gamma,A,B}{\vdash\Gamma,A\mathbin{\text{⅋}} B}\,(\mathbin{\text{⅋}})\qquad
+\frac{}{\vdash\mathbf{1}}\,(\mathbf{1})\qquad
+\frac{\vdash\Gamma}{\vdash\Gamma,\bot}\,(\bot)
+$$
+$$
+\frac{\vdash\Gamma,A\qquad\vdash\Gamma,B}{\vdash\Gamma,A\mathbin{\&}B}\,(\&)\qquad
+\frac{\vdash\Gamma,A}{\vdash\Gamma,A\oplus B}\,(\oplus_{1})\qquad
+\frac{\vdash\Gamma,B}{\vdash\Gamma,A\oplus B}\,(\oplus_{2})\qquad
+\frac{}{\vdash\Gamma,\top}\,(\top)
+$$
+$$
+\frac{\vdash\Gamma,A}{\vdash\Gamma,{?}A}\,(?\mathrm{d})\qquad
+\frac{\vdash\Gamma}{\vdash\Gamma,{?}A}\,(?\mathrm{w})\qquad
+\frac{\vdash\Gamma,{?}A,{?}A}{\vdash\Gamma,{?}A}\,(?\mathrm{c})\qquad
+\frac{\vdash{?}\Gamma,A}{\vdash{?}\Gamma,!A}\,(!)
+$$
+$\mathbf{0}$ には規則がない。($?$d), ($?$w), ($?$c), ($!$) をそれぞれ**遺棄**、**弱化**、**縮約**、**昇格**という。各規則で結論に新しく現れる論理式（ax の二つのリテラル、$\otimes$ の $A\otimes B$、($!$) の $!A$ など）を**主論理式**、それ以外を**文脈**という。
+
+- MLL は (ax), ($\otimes$), ($\mathbin{\text{⅋}}$) だけからなる体系、単位つきの MLL はこれに ($\mathbf{1}$), ($\bot$) を加えたもの、MALL はさらに ($\&$), ($\oplus_{1}$), ($\oplus_{2}$), ($\top$) を加えたもの、LL はさらに指数の四つの規則を加えたものである。
+- 体系 $\mathsf{S}$ について、$\vdash_{\mathsf{S}}\Gamma$ は $\mathsf{S}$ で（カットを使わずに）$\vdash\Gamma$ が導出できることを、$\vdash_{\mathsf{S}+\mathrm{cut}}\Gamma$ はカットも許して導出できることを表す。
+:::
+
+::: intuition
+シーケント $\vdash\Gamma$ は「$\Gamma$ の論理式の（乗法的な）選言」を主張する。テンソルの規則は文脈を二つの前提に**分け**、ウィズの規則は文脈を二つの前提で**共有**する。弱化と縮約は ${?}$ の付いた論理式にしか使えず、$!A$ を作れるのは、ほかの論理式がすべて ${?}$ の付いたものであるときだけである。
+:::
+
+::: remark 両側の読み方 {#pt:ll-two-sided-reading}
+両側のシーケント $A_{1},\dots,A_{m}\vdash B_{1},\dots,B_{n}$ を、片側のシーケント $\vdash A_{1}^{\perp},\dots,A_{m}^{\perp},B_{1},\dots,B_{n}$ の略記と約束する。とくに $A\vdash B$ は $\vdash A^{\perp},B$、すなわち $\vdash A\multimap B$ の規則 ($\mathbin{\text{⅋}}$) の前提である。$A\dashv\vdash B$ は $A\vdash B$ と $B\vdash A$ の両方が導出できることを表す。
+:::
+
+## 同一律と導出の例 {#pt:sec-lls-examples}
+
+初期シーケントはリテラルに限ったが、任意の論理式について同一律が導出できる。
+
+::: lemma 同一律 {#pt:ll-identity keywords="identity expansion: A^perp, A is derivable without cut" index="同一律（線形論理）|どういつりつせんけいろんり"}
+すべての論理式 $A$ について $\vdash A^{\perp},A$ がカットを使わずに導出できる。その導出は $A$ の属する最小の断片（MLL・単位つき MLL・MALL・LL）の規則だけを使う。
+:::
+
+::: proof
+$A$ の構成に関する帰納法。\ref{pt:ll-negation-involution.1} により、$A$ と $A^{\perp}$ の役割を入れ替えてもシーケントは同じ多重集合なので、$A$ がリテラル $p$、定数 $\mathbf{1},\top$、または $\otimes,\&,!$ で始まる場合を示せば、$p^{\perp},\bot,\mathbf{0},\mathbin{\text{⅋}},\oplus,{?}$ で始まる場合もそれに含まれる。
+- $A=p$ なら (ax) そのものである。
+- $A=\mathbf{1}$ なら、($\mathbf{1}$) で $\vdash\mathbf{1}$、($\bot$) で $\vdash\mathbf{1},\bot$。$A=\top$ なら ($\top$) で $\vdash\mathbf{0},\top$。
+- $A=B\otimes C$ の場合、帰納法の仮定の $\vdash B^{\perp},B$ と $\vdash C^{\perp},C$ から ($\otimes$) で $\vdash B^{\perp},C^{\perp},B\otimes C$、($\mathbin{\text{⅋}}$) で $\vdash B^{\perp}\mathbin{\text{⅋}} C^{\perp},B\otimes C$ を得る。これは $\vdash A^{\perp},A$ である。
+- $A=B\mathbin{\&}C$ の場合、$\vdash B^{\perp},B$ に ($\oplus_{1}$) で $\vdash B^{\perp}\oplus C^{\perp},B$、同様に ($\oplus_{2}$) で $\vdash B^{\perp}\oplus C^{\perp},C$ を得て、($\&$) で $\vdash B^{\perp}\oplus C^{\perp},B\mathbin{\&}C$ となる。
+- $A=!B$ の場合、$\vdash B^{\perp},B$ に ($?$d) で $\vdash{?}B^{\perp},B$、文脈 ${?}B^{\perp}$ は ${?}$ で始まるので ($!$) で $\vdash{?}B^{\perp},!B$ を得る。
+
+どの場合も、新しく使った規則は $A$ の先頭の結合子の属する断片のものである。
+:::
+
+::: example 導出できるシーケント {#pt:ll-derivable-examples}
+$A,B,C$ を任意の論理式とする。
+1. **交換律** $A\otimes B\vdash B\otimes A$：同一律の $\vdash A^{\perp},A$ と $\vdash B^{\perp},B$ から ($\otimes$) で $\vdash A^{\perp},B^{\perp},B\otimes A$、($\mathbin{\text{⅋}}$) で $\vdash A^{\perp}\mathbin{\text{⅋}} B^{\perp},B\otimes A$。
+2. **射影** $A\mathbin{\&}B\vdash A$：$\vdash A^{\perp},A$ に ($\oplus_{1}$) で $\vdash A^{\perp}\oplus B^{\perp},A$。同様に $A\vdash A\oplus B$ も ($\oplus_{1}$) 一回で得られる。
+3. **分配律** $A\otimes(B\oplus C)\vdash(A\otimes B)\oplus(A\otimes C)$：$\vdash A^{\perp},A$ と $\vdash B^{\perp},B$ から ($\otimes$), ($\oplus_{1}$) で $\vdash A^{\perp},B^{\perp},(A\otimes B)\oplus(A\otimes C)$、同様に $\vdash A^{\perp},C^{\perp},(A\otimes B)\oplus(A\otimes C)$。($\&$) で $\vdash A^{\perp},B^{\perp}\mathbin{\&}C^{\perp},(A\otimes B)\oplus(A\otimes C)$、($\mathbin{\text{⅋}}$) で目標の $\vdash A^{\perp}\mathbin{\text{⅋}}(B^{\perp}\mathbin{\&}C^{\perp}),(A\otimes B)\oplus(A\otimes C)$ を得る。
+4. **カリー化** $(A\otimes B)\multimap C\vdash A\multimap(B\multimap C)$：目標は $\vdash(A\otimes B)\otimes C^{\perp},A^{\perp}\mathbin{\text{⅋}}(B^{\perp}\mathbin{\text{⅋}} C)$ である（\ref{pt:ll-negation} より $((A^{\perp}\mathbin{\text{⅋}} B^{\perp})\mathbin{\text{⅋}} C)^{\perp}=(A\otimes B)\otimes C^{\perp}$）。$\vdash A^{\perp},A$ と $\vdash B^{\perp},B$ から ($\otimes$) で $\vdash A^{\perp},B^{\perp},A\otimes B$、これと $\vdash C^{\perp},C$ から ($\otimes$) で $\vdash A^{\perp},B^{\perp},C,(A\otimes B)\otimes C^{\perp}$、($\mathbin{\text{⅋}}$) を二回使って目標を得る。逆向きも同様である。
+:::
+
+## 導出できないことを示す二つの道具 {#pt:sec-lls-tools}
+
+構造規則がないことを確かめるには、導出できないシーケントを示す方法が要る。ここでは、カット除去を使わずに示せる二つの不変量を与える。
+
+::: definition 真理値への忘却 {#pt:ll-truth-value keywords="truth-value collapse of linear logic to classical logic" index="真理値への忘却|しんりちへのぼうきゃく"}
+**付値**とは写像 $v:\{\text{命題変数}\}\to\{0,1\}$ のことである。論理式 $A$ の値 $v(A)\in\{0,1\}$ を、$v(p^{\perp})\defeq1-v(p)$、$v(\mathbf{1})=v(\top)\defeq1$、$v(\bot)=v(\mathbf{0})\defeq0$、$v(A\otimes B)=v(A\mathbin{\&}B)\defeq\min\{v(A),v(B)\}$、$v(A\mathbin{\text{⅋}} B)=v(A\oplus B)\defeq\max\{v(A),v(B)\}$、$v(!A)=v({?}A)\defeq v(A)$ で定める。シーケント $\vdash\Gamma$ が**恒真**とは、すべての付値 $v$ について $v(A)=1$ となる $A\in\Gamma$ があることをいう。
+:::
+
+::: intuition
+二種類の「かつ」をどちらも古典論理の「かつ」と読み、二種類の「または」をどちらも「または」と読み、指数を忘れると、線形論理の論理式は古典論理の論理式になる。シーケントが恒真とは、その読み替えで選言がトートロジーになることである。
+:::
+
+::: theorem 真理値への忘却の健全性 {#pt:ll-truth-value-soundness keywords="soundness of linear logic with respect to classical truth values, consistency of LL" index="真理値への忘却の健全性|しんりちへのぼうきゃくのけんぜんせい, 線形論理の無矛盾性|せんけいろんりのむむじゅんせい"}
+$\vdash_{\mathsf{LL}+\mathrm{cut}}\Gamma$ なら $\vdash\Gamma$ は恒真である。とくに、空のシーケント $\vdash$、$\vdash\bot$、$\vdash\mathbf{0}$、$\vdash p$ はどれも $\mathsf{LL}+\mathrm{cut}$ で導出できない。
+:::
+
+::: intuition
+線形論理で証明できることは、古典論理でも正しい。したがって線形論理は矛盾しない：何も主張しないシーケントや偽を主張するシーケントは証明できない。
+:::
+
+::: proof
+**Step 1（否定と値）.** 【主張：すべての論理式 $A$ と付値 $v$ について $v(A^{\perp})=1-v(A)$】 $A$ の構成に関する帰納法。リテラルと定数は定義から直接従う。$v((A\otimes B)^{\perp})=v(A^{\perp}\mathbin{\text{⅋}} B^{\perp})=\max\{1-v(A),1-v(B)\}=1-\min\{v(A),v(B)\}$ であり、$\&$ と $\oplus$ の組も同じ計算である。$v((!A)^{\perp})=v({?}A^{\perp})=1-v(A)$ で、${?}$ も同様である。
+
+**Step 2（規則ごとの確認）.** 【主張：各規則について、前提がすべて恒真なら結論も恒真】 付値 $v$ を固定し、「$v(C)=1$ となる $C$ を含む」ことを「$v$ で真」と言う。
+- (ax)：$v(p)$ と $v(p^{\perp})=1-v(p)$ の一方は $1$。($\mathbf{1}$), ($\top$) では $v(\mathbf{1})=v(\top)=1$ である。
+- (cut)：$v(A)=1$ なら $v(A^{\perp})=0$（Step 1）なので、右の前提 $\vdash\Delta,A^{\perp}$ が $v$ で真であることから $\Delta$ が $v$ で真。$v(A)=0$ なら左の前提から $\Gamma$ が $v$ で真。
+- ($\otimes$)：$\Gamma$ と $\Delta$ の一方が $v$ で真なら結論も真。どちらも偽なら、前提から $v(A)=v(B)=1$ なので $v(A\otimes B)=1$。($\&$) も同じ（文脈が共通なだけ）。
+- ($\mathbin{\text{⅋}}$), ($\oplus_{i}$), ($\bot$), ($?$d), ($?$w), ($?$c), ($!$)：主論理式の値は前提の対応する論理式の値の最大値以上（$\mathbin{\text{⅋}},\oplus$ は $\max$、指数は同じ値）で、($\bot$), ($?$w) は文脈を変えないので、前提が $v$ で真なら結論も真。
+
+**Step 3.** 導出に関する帰納法で、導出できるシーケントはすべて恒真である。空のシーケントはどの $v$ でも真でなく、$v(\bot)=v(\mathbf{0})=0$、$v(p)=0$ となる付値があるので、後半が従う。
+
+::: hypcheck
+- **Step 1** はカットの場合にだけ使った。線形否定を結合子の表で定義したことが、値の否定と一致する理由である。
+- **指数の規則**：昇格 ($!$) の前提の「文脈がすべて ${?}$ で始まる」という条件は使わなかった。この健全性は構造規則を自由に足しても成り立ち、線形論理と古典論理の違いを見分けることはできない（次の定理を参照）。
+:::
+:::
+
+::: theorem MLL における原子の数の保存 {#pt:mll-atom-balance keywords="in MLL every provable sequent has each atom occurring equally often positively and negatively" index="原子の数の保存|げんしのかずのほぞん"}
+単位つき MLL の論理式 $A$ と命題変数 $p$ について、$A$ に現れるリテラル $p$ の個数を $n_{p}^{+}(A)$、リテラル $p^{\perp}$ の個数を $n_{p}^{-}(A)$ とし、多重集合については和をとる。$\vdash_{\mathsf{MLL}+\mathrm{cut}}\Gamma$（単位つき）なら、すべての命題変数 $p$ について $n_{p}^{+}(\Gamma)=n_{p}^{-}(\Gamma)$ である。
+:::
+
+::: intuition
+単位つき MLL で証明できるシーケントでは、どの原子も、肯定の形と否定の形でちょうど同じ回数だけ現れる。各原子は公理で一対ずつ導入され、どの規則もそれを増やしも減らしもしないからである。
+:::
+
+::: proof
+導出に関する帰納法。(ax) $\vdash p^{\perp},p$ では $p$ について $1=1$、他の命題変数について $0=0$。($\mathbf{1}$) と ($\bot$) は定数しか加えない。($\otimes$), ($\mathbin{\text{⅋}}$) では結論のリテラルの多重集合は前提のリテラルの多重集合の和なので、等式は保たれる。(cut) では \ref{pt:ll-negation} の定義から $n_{p}^{+}(A^{\perp})=n_{p}^{-}(A)$, $n_{p}^{-}(A^{\perp})=n_{p}^{+}(A)$（$A$ に関する帰納法で確かめられる）なので、前提の等式 $n_{p}^{+}(\Gamma)+n_{p}^{+}(A)=n_{p}^{-}(\Gamma)+n_{p}^{-}(A)$ と $n_{p}^{+}(\Delta)+n_{p}^{-}(A)=n_{p}^{-}(\Delta)+n_{p}^{+}(A)$ を足して $n_{p}^{+}(A)+n_{p}^{-}(A)$ を両辺から引くと、$n_{p}^{+}(\Gamma,\Delta)=n_{p}^{-}(\Gamma,\Delta)$ を得る。
+:::
+
+::: corollary MLL には弱化も縮約もない {#pt:mll-no-structural keywords="weakening and contraction are not admissible in MLL" index="構造規則（線形論理）|こうぞうきそくせんけいろんり"}
+$p,q$ を異なる命題変数とする。
+1. **（縮約の失敗）** $p\vdash p\otimes p$、すなわち $\vdash p^{\perp},p\otimes p$ は $\mathsf{MLL}+\mathrm{cut}$ で導出できない。
+2. **（弱化の失敗）** $p\otimes q\vdash p$、すなわち $\vdash p^{\perp}\mathbin{\text{⅋}} q^{\perp},p$ は $\mathsf{MLL}+\mathrm{cut}$ で導出できない。
+
+一方、どちらも恒真である。
+:::
+
+::: proof
+1 では $n_{p}^{+}=2\ne1=n_{p}^{-}$、2 では $n_{q}^{+}=0\ne1=n_{q}^{-}$ なので、\ref{pt:mll-atom-balance} より導出できない。恒真であることは、$v(p^{\perp})$ と $v(p\otimes p)=v(p)$ の一方が $1$ であること、$v(p^{\perp}\mathbin{\text{⅋}} q^{\perp})=0$ なら $v(p)=1$ であることから分かる。
+:::
+
+## 問題 {#pt:sec-lls-problems}
+
+::: problem {#pt:prob-lls-additive-copy}
+任意の論理式 $A$ について $A\vdash A\mathbin{\&}A$ が MALL で導出できることを示せ。これと \ref{pt:mll-no-structural.1} を比べ、ウィズとテンソルの違いを資源の言葉で説明せよ。
+:::
+
+::: solution
+同一律（\ref{pt:ll-identity}）の $\vdash A^{\perp},A$ を二つ並べ、($\&$) で文脈 $A^{\perp}$ を共有させると $\vdash A^{\perp},A\mathbin{\&}A$ を得る。これは $A\vdash A\mathbin{\&}A$ である。$A\mathbin{\&}A$ は「$A$ と $A$ のどちらか一方を（相手が）選べる」ことを表し、実際に使われるのは一方だけなので、資源 $A$ は一つで足りる。$p\otimes p$ は二つの $p$ を同時に使うことを表し、資源 $p$ が二つ要るので、一つの $p$ からは作れない（縮約がない）。
+:::
+
+::: problem {#pt:prob-lls-linear-distributivity}
+任意の論理式 $A,B,C$ について、**線形分配律** $A\otimes(B\mathbin{\text{⅋}} C)\vdash(A\otimes B)\mathbin{\text{⅋}} C$ を MLL で導出せよ。
+:::
+
+::: solution
+目標は $\vdash A^{\perp}\mathbin{\text{⅋}}(B^{\perp}\otimes C^{\perp}),(A\otimes B)\mathbin{\text{⅋}} C$ である。同一律の $\vdash A^{\perp},A$ と $\vdash B^{\perp},B$ から ($\otimes$) で $\vdash A^{\perp},B^{\perp},A\otimes B$。これと $\vdash C^{\perp},C$ を、主論理式を $B^{\perp}$ と $C^{\perp}$ として ($\otimes$) でつなぐと $\vdash A^{\perp},A\otimes B,C,B^{\perp}\otimes C^{\perp}$ を得る。($\mathbin{\text{⅋}}$) を二回使って $\vdash A^{\perp}\mathbin{\text{⅋}}(B^{\perp}\otimes C^{\perp}),(A\otimes B)\mathbin{\text{⅋}} C$ となる。
+:::
+
+このページの内容を使う演習は \ref{pt:sec-exll-seq} にもある。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 規則の定義では命題変数の集合の大きさを使わず、原子の数え上げ（\ref{pt:mll-atom-balance}）は異なる命題変数が二つあれば足りる。シーケントを多重集合にしたことで交換規則を書かずに済んでいるが、列として扱い交換規則を明示しても導出できるシーケントは変わらない。
+
+**変形と一般化.** 本ページでは片側シーケントを使ったが、両側シーケント $\Gamma\vdash\Delta$ で線形否定を左右の移動として書く流儀もあり、その読み替えが \ref{pt:ll-two-sided-reading} である。弱化だけを戻した体系はアフィン論理、縮約だけを戻した体系は関連論理の仲間と呼ばれる。二つとも戻すと、$A\otimes B$ と $A\mathbin{\&}B$、$A\mathbin{\text{⅋}} B$ と $A\oplus B$ が互いに導出しあうようになり、古典論理の $\mathsf{LK}$（\ref{pt:lk}）の連言・選言と同じ振る舞いになる（本サイトでは証明しない）。
+
+**高い視点から.** 構造規則を取り除くと、古典論理で一つだった「かつ」と「または」が、それぞれ乗法的なもの（$\otimes,\mathbin{\text{⅋}}$）と加法的なもの（$\&,\oplus$）の二つに分かれる。文脈をどう扱うか（分けるか共有するか）という証明論の細部が、結合子の意味の違いとして現れるのである。失った構造規則は、次々ページ以降で指数 $!,{?}$ として、使ってよい論理式に限って取り戻される。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

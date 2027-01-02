@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>演習：クリロフ部分空間法とマルチグリッド | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/08-krylov-multigrid/08-exercises.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 演習：クリロフ部分空間法とマルチグリッド {#num:page-km-exercises keywords="exercises, grade of a vector for a diagonal matrix, Arnoldi process for a nilpotent shift with exact Ritz value but large residual, two steps of GMRES for a Jordan block, GMRES for I + rho S with S a cyclic shift, MINRES stagnation for diag(1, -1), CG bound with one small outlier, Jacobi preconditioning of a 2 x 2 matrix, spectral equivalence for variable coefficients, smoothing factors of damped Jacobi, injection restriction and the coarse operator, sharpness of the two-grid bound, work of V- and W-cycles in 2D and 3D, iterative refinement and precision, sketching and the condition number kappa(S U)"}
+
+この系列（クリロフ部分空間法とマルチグリッド）の各ページの内容を使う演習を、ページの順に並べた。具体的な計算で定理の仮定や評価の鋭さを確かめるものと、二つ以上のページの道具を組み合わせるものを集めた。難易度は ★（基本）・★★（標準）・★★★（発展）で示す。
+
+## 記法と定義の確認 {#num:sec-kx-notation}
+
+::: notation
+- 記号は各ページのものに従う。$\norm\cdot$ はユークリッドノルムとその誘導ノルム、$\norm\cdot_{A}$ はエネルギーノルムである。
+- **選択公理**：このページの議論の中では使わない。
+:::
+
+## アーノルディ過程とランチョス過程 {#num:sec-kx-arnoldi}
+
+対応するページ：\ref{num:page-krylov-arnoldi-lanczos}
+
+::: problem ★ 基本：対角行列でのグレード {#num:ex-km-grade}
+$A=\operatorname{diag}(1,1,2)$、$b=(1,1,1)^{\top}$ とする。$b$ の $A$ に関するグレード $d$（\ref{num:krylov-subspace}）を求め、$A^{-1}b\in\mathcal K_{d}(A,b)$ を確かめよ。
+:::
+
+::: solution
+$Ab=(1,1,2)^{\top}$ は $b$ の定数倍でないので $d\ge2$ である。$A^{2}b=(1,1,4)^{\top}=3Ab-2b$ なので $A^{2}b\in\mathcal K_{2}(A,b)$ で、\ref{num:krylov-dimension} から $d=2$ である（$b$ の最小多項式は $(t-1)(t-2)$）。$A^{-1}b=(1,1,\frac12)^{\top}$ で、$\frac32b-\frac12Ab=(\frac32-\frac12,\frac32-\frac12,\frac32-1)^{\top}=(1,1,\frac12)^{\top}$ なので $A^{-1}b\in\mathcal K_{2}(A,b)$ である。したがって、$x_{0}=0$ から始めた共役勾配法や GMRES は、厳密な算術では 2 段で解に到達する。
+:::
+
+::: problem ★★ 標準：リッツ値は正確でもリッツベクトルは収束しない例 {#num:ex-km-nilpotent}
+$n\ge2$ とし、$Ae_{1}\defeq0$、$Ae_{i}\defeq e_{i-1}$（$2\le i\le n$）で $A$ を定め、$v\defeq e_{n}$ から\ref{num:arnoldi-process}を行う。$k<n$ について $q_{k}$、$H_{k}$ を求め、リッツ値がすべて $0$（$A$ のただ一つの固有値）である一方、残差（\ref{num:ritz-residual}）が $1$ であることを示せ。
+:::
+
+::: solution
+$k$ についての帰納法で $q_{k}=e_{n-k+1}$ を示す。$q_{1}=e_{n}$ である。$q_{i}=e_{n-i+1}$（$i\le k$）とすると $Aq_{k}=e_{n-k}$ は $q_{1},\dots,q_{k}$ と直交するので $h_{ik}=0$（$i\le k$）、$h_{k+1,k}=1$、$q_{k+1}=e_{n-k}$ である（$k<n$）。よって $H_{k}$ は、成分 $(i+1,i)$ だけが $1$ で他が $0$ の $k$ 次の行列で、その固有多項式は $t^{k}$、リッツ値はすべて $0$ である。$H_{k}$ の第 $k$ 列は $0$ なので、$y=e_{k}$ は固有値 $0$ の単位固有ベクトルで、固有空間は 1 次元（$H_{k}$ の階数は $k-1$）である。\ref{num:ritz-residual} から残差は $h_{k+1,k}\abs{e_{k}^{\top}y}=1$ で、実際リッツベクトル $Q_{k}y=e_{n-k+1}$ について $\norm{Ae_{n-k+1}}=\norm{e_{n-k}}=1$ である。$A$ の固有ベクトルは $e_{1}$ の定数倍だけなので、リッツベクトルは $k=n$ になるまで固有ベクトルにならない。リッツ値が固有値に一致していても、残差を見なければ収束は判定できない。
+:::
+
+## GMRES {#num:sec-kx-gmres}
+
+対応するページ：\ref{num:page-gmres}
+
+::: problem ★ 基本：ジョルダン細胞での GMRES {#num:ex-km-gmres-jordan}
+$A=\begin{pmatrix}1&1\\0&1\end{pmatrix}$、$b=(0,1)^{\top}$、$x_{0}=0$ とする。\ref{num:gmres}の $x_{1}$ と $\norm{r_{1}}$ を求め、$x_{2}=A^{-1}b$ であることを確かめよ。また、第 1 段の残差多項式を求めよ。
+:::
+
+::: solution
+$x_{1}=\alpha b$ の形で、$Ab=(1,1)^{\top}$ から $\norm{b-\alpha Ab}^{2}=\alpha^{2}+(1-\alpha)^{2}$ を最小にする $\alpha=\frac12$ をとる。$x_{1}=(0,\frac12)^{\top}$、$r_{1}=(-\frac12,\frac12)^{\top}$、$\norm{r_{1}}=\frac1{\sqrt2}$ である。残差多項式は $p(z)=1-\frac z2$ で、$r_{1}=p(A)b$ である。$b$ と $Ab$ は 1 次独立なので $\mathcal K_{2}(A,b)=\R^{2}$ で、\ref{num:gmres-properties} から $x_{2}=A^{-1}b=(-1,1)^{\top}$ である。$A$ の固有値は $1$ だけなので、固有値だけを見れば $p(z)=1-z$ で一段で終わりそうに見えるが、$A$ は対角化できず、そうはならない（$(I-A)b=(-1,0)^{\top}\neq0$）。
+:::
+
+::: problem ★★ 標準：円周上に固有値がある正規行列 {#num:ex-km-gmres-circle}
+$S$ を $Se_{i}=e_{i+1}$（$i<n$）、$Se_{n}=e_{1}$ で定まる巡回置換の行列とし、$0<\rho<1$ について $A\defeq I+\rho S$ とする。$A$ が正規で、固有値が円周 $\abs{z-1}=\rho$ の上にあることを示し、任意の $b$ と $x_{0}$ について GMRES の残差が $\norm{r_{k}}\le\rho^{k}\norm{r_{0}}$ を満たすことを示せ。
+:::
+
+::: solution
+$S$ は置換行列なので直交行列で、$S^{\top}S=SS^{\top}=I$ から $A^{\top}A=I+\rho(S+S^{\top})+\rho^{2}I=AA^{\top}$ となり $A$ は正規である。$\zeta\defeq e^{2\pi\sqrt{-1}/n}$ について $y_{l}\defeq(\zeta^{-li})_{i=1}^{n}$ とおくと $(Sy_{l})_{i}=(y_{l})_{i-1}=\zeta^{-l(i-1)}=\zeta^{l}(y_{l})_{i}$（添字は $n$ を法とする）から $Sy_{l}=\zeta^{l}y_{l}$ で、$A$ の固有値は $1+\rho\zeta^{l}$（$l=0,\dots,n-1$）、すなわち円周 $\abs{z-1}=\rho$ の上にある。正規行列はユニタリ行列で対角化でき（\ref{lin:spectral-theorem}）$\kappa_{2}(V)=1$ なので、\ref{num:gmres-diagonalizable} に $p(z)\defeq(1-z)^{k}$（$p(0)=1$）を使うと、$\abs{p(\lambda)}=\rho^{k}$ から $\norm{r_{k}}\le\rho^{k}\norm{r_{0}}$ を得る（$k$ が $r_{0}$ のグレードを超えれば $r_{k}=0$）。\ref{num:gmres-disk-interval} の円板の場合を、具体的な行列で確かめたことになる。
+:::
+
+## 固有値の分布と MINRES {#num:sec-kx-minres}
+
+対応するページ：\ref{num:page-cg-spectrum-minres}
+
+::: problem ★ 基本：MINRES の停滞 {#num:ex-km-minres-stagnation}
+$A=\operatorname{diag}(1,-1)$、$b=(1,1)^{\top}$、$x_{0}=0$ に \ref{num:minres}を使う。$\norm{r_{1}}=\norm{r_{0}}$ であり、$x_{2}=A^{-1}b$ であることを示せ。共役勾配法との違いを述べよ。
+:::
+
+::: solution
+$x_{1}=\alpha b$ の形で、$Ab=(1,-1)^{\top}$ は $b$ と直交するので $\norm{b-\alpha Ab}^{2}=\norm b^{2}+\alpha^{2}\norm{Ab}^{2}$ は $\alpha=0$ で最小になり、$x_{1}=0$、$\norm{r_{1}}=\norm{r_{0}}=\sqrt2$ である。$b$ と $Ab$ は 1 次独立なので $\mathcal K_{2}(A,b)=\R^{2}$ で、$x_{2}=A^{-1}b=(1,-1)^{\top}$ である。共役勾配法はこの問題では第 1 段で $p_{0}^{\top}Ap_{0}=b^{\top}Ab=0$ となり破綻する（\ref{num:cg-indefinite-breakdown}）。MINRES は破綻せず、残差のノルムが減らない段（停滞）があるだけである。
+:::
+
+::: problem ★★ 標準：小さい外れ値が一つある場合 {#num:ex-km-outlier}
+正定値対称行列 $A$ の固有値のうち一つが $\lambda_{1}=0.01$ で、残りはすべて $[1,2]$ に入るとする。\ref{num:cg-outliers} を使って、$\norm{e_{k}}_{A}\le10^{-8}\norm{e_{0}}_{A}$ が保証される最小の $k$ を求め、外れ値を区間に含めて $[0.01,2]$ に \ref{num:cg-convergence.3} を使った場合と比べよ。
+:::
+
+::: solution
+$a=1$、$b=2$、$m=1$ で、\ref{num:cg-outliers.2} から $C_{1}\le\frac2{0.01}-1=199$、$q=\frac{\sqrt2-1}{\sqrt2+1}=3-2\sqrt2\approx0.1716$ である。$2\cdot199\cdot q^{k-1}\le10^{-8}$ は $k-1\ge\log(3.98\times10^{10})/\log(1/q)\approx24.41/1.763\approx13.85$ と同値なので、$k=15$ で保証される。一方、$\kappa=200$ として \ref{num:cg-convergence.3} を使うと、率は $\frac{\sqrt{200}-1}{\sqrt{200}+1}\approx0.8679$ で、$2\cdot0.8679^{k}\le10^{-8}$ には $k\ge135$ が必要である。外れ値がなく固有値がすべて $[1,2]$ にある場合は $2q^{k}\le10^{-8}$ から $k=11$ で十分なので、小さい外れ値一つの損は、根を一つ使う $1$ 回と $\log C_{1}/\log(1/q)\approx\log199/1.763\approx3.0$ 回を合わせた $4$ 回ほどにすぎない（\ref{num:cg-outliers} の後の見積もり $\log(b/\lambda_{1})/\log(1/q)$ と同じ程度）。
+:::
+
+## 前処理 {#num:sec-kx-preconditioning}
+
+対応するページ：\ref{num:page-preconditioning}
+
+::: problem ★ 基本：2 次の行列のヤコビ前処理 {#num:ex-km-jacobi-2x2}
+$A=\begin{pmatrix}100&5\\5&1\end{pmatrix}$ の条件数 $\kappa_{2}(A)$ と、ヤコビ前処理 $M=\operatorname{diag}(100,1)$ をしたときの \ref{num:pcg-properties.4} の $\kappa$ を求めよ。
+:::
+
+::: solution
+$A$ の固有値は $t^{2}-101t+75=0$ の根 $\frac{101\pm\sqrt{9901}}2\approx100.25,\ 0.748$ で、$\kappa_{2}(A)\approx134$ である。$D=\operatorname{diag}(10,1)$、$B=\begin{pmatrix}1&\frac12\\\frac12&1\end{pmatrix}$ とおくと $A=DBD$ で、\ref{num:jacobi-preconditioner.1} から $\kappa=\kappa_{2}(B)=\frac{3/2}{1/2}=3$ である。
+:::
+
+::: problem ★★ 標準：変数係数とスペクトル同値 {#num:ex-km-variable-coefficient}
+$N\ge2$、$h=1/N$ とし、正の数 $a_{1/2},a_{3/2},\dots,a_{N-1/2}$ が $a_{\min}\le a_{i+1/2}\le a_{\max}$ を満たすとする。$v\in\R^{N-1}$（$v_{0}=v_{N}=0$）について
+$$
+v^{\top}A v=\frac1{h^{2}}\sum_{i=0}^{N-1}a_{i+1/2}(v_{i+1}-v_{i})^{2}
+$$
+で定まる対称行列 $A$（$-(au')'$ の差分近似）と、$a\equiv1$ の場合の行列 $M=A_{h}$（\ref{num:sec-mg-notation}）を考える。$M$ を前処理とする前処理つき共役勾配法の $\kappa$ が $a_{\max}/a_{\min}$ 以下で、$h$ によらないことを示せ。
+:::
+
+::: solution
+$v^{\top}A_{h}v=\frac1{h^{2}}\sum_{i=0}^{N-1}(v_{i+1}-v_{i})^{2}$ である（$A_{h}=\frac1{h^{2}}\operatorname{tridiag}(-1,2,-1)$ の二次形式を展開し、$v_{0}=v_{N}=0$ を使う）。各項を比べれば $a_{\min}v^{\top}Mv\le v^{\top}Av\le a_{\max}v^{\top}Mv$ で、$M$ は正定値（\ref{num:fourier-modes-properties.1}）である。\ref{num:spectral-equivalence} から $\kappa\le a_{\max}/a_{\min}$ を得る。$A$ の条件数自身は $h^{-2}$ の程度で大きくなるが、前処理した問題の条件数は係数の変動の大きさだけで決まる。$Mz=r$ は三重対角の方程式なので $O(N)$ の手間で解ける。
+:::
+
+## マルチグリッド法：平滑化と格子間の作用素 {#num:sec-kx-smoothing}
+
+対応するページ：\ref{num:page-multigrid-smoothing}
+
+::: problem ★ 基本：重みによる平滑化因子の違い {#num:ex-km-smoothing-factor}
+\ref{num:weighted-jacobi-smoothing} の $\mu(\omega)$ を $\omega=\frac12,\frac23,1$ について求め、$\omega=1$ では振動するモードのうち $j=N/2$ が一回で完全に消えることを確かめよ。
+:::
+
+::: solution
+$\mu(\frac12)=\max(\frac12,0)=\frac12$、$\mu(\frac23)=\max(\frac13,\frac13)=\frac13$、$\mu(1)=\max(0,1)=1$ である。$\omega=1$、$j=N/2$ では $\sin^{2}\frac\pi4=\frac12$ なので $\mu_{N/2}=1-2\cdot\frac12=0$ で、このモードは一回で消える。しかし $j=N-1$ では $\abs{\mu_{N-1}}=\cos\pi h$（\ref{num:weighted-jacobi-smoothing.4}）で、これは $h\to0$ で上界 $\mu(1)=1$ に近づく。格子幅を小さくすると、振動するモードの減衰がいくらでも遅くなる。
+:::
+
+::: problem ★★ 標準：単射による制限 {#num:ex-km-injection}
+単射による制限 $(\tilde Rw)_{i}\defeq w_{2i}$（細かい格子の値を粗い格子の点でそのまま取る。$w\in\R^{N-1}$、$1\le i\le N/2-1$）について、$\tilde RA_{h}P=2A_{2h}$ を示せ。また、\ref{num:transfer-fourier} の記号で $\tilde Rw$ と $\tilde Rw'$ を求め、全重み制限と比べよ。
+:::
+
+::: solution
+\ref{num:galerkin-coarse} の証明の計算から $(A_{h}PV)_{2i}=\frac1{2h^{2}}(2V_{i}-V_{i-1}-V_{i+1})$ で、これは $2(A_{2h}V)_{i}=\frac2{4h^{2}}(2V_{i}-V_{i-1}-V_{i+1})$ に等しい。よって $\tilde RA_{h}P=2A_{2h}$ である（単射を使うときは、粗い格子の方程式の右辺を $\frac12\tilde Rr$ にするか、行列を $2A_{2h}$ にする必要がある）。次に $(\tilde Rw)_{i}=\sin(2i\theta)=W_{i}$、$(\tilde Rw')_{i}=(-1)^{2i+1}\sin(2i\theta)=-W_{i}$（\ref{num:fourier-modes-properties.3}）なので、$\tilde Rw=W$、$\tilde Rw'=-W$ である。全重み制限では $Rw'=-sW$ で、滑らかなモード（$s$ が小さい）に対応する振動するモードはほとんど粗い格子に混入しないが、単射では振動するモードが重み $1$ でそのまま滑らかなモードに化ける。単射を使う場合は、平滑化で振動する成分をより確実に消しておく必要がある。
+:::
+
+## マルチグリッド法：2 グリッド法と V サイクル {#num:sec-kx-vcycle}
+
+対応するページ：\ref{num:page-multigrid-convergence}
+
+::: problem ★★ 標準：2 グリッド法の評価は鋭い {#num:ex-km-two-grid-sharp}
+$\nu=1$ のとき、\ref{num:two-grid-convergence} の評価 $\norm{E_{\mathrm{TG}}}\le\frac12$ が等号で成り立つことを、フーリエ・モードで $E_{\mathrm{TG}}=KS$ を計算して示せ。
+:::
+
+::: solution
+$1\le j<N/2$ について $c$、$s$、$w$、$w'$ を \ref{num:transfer-fourier} のものとする。$K=TA_{h}$（\ref{num:two-grid-convergence} の証明の Step 1）と \ref{num:approximation-property.1} から $Kw=\frac{4s}{h^{2}}Tw=s(w+w')$、$Kw'=\frac{4c}{h^{2}}Tw'=c(w+w')$ である。平滑化の行列 $S=I-\frac{h^{2}}4A_{h}$ については、\ref{num:smoothing-property.1} と $\cos^{2}\frac{\theta_{N-j}}2=s$ から $Sw=cw$、$Sw'=sw'$ なので、$KSw=cs(w+w')$、$KSw'=sc(w+w')$ である。正規化した $\phi=\sqrt{2/N}\,w$、$\phi'=\sqrt{2/N}\,w'$ の組の上で $KS$ は $sc\begin{pmatrix}1&1\\1&1\end{pmatrix}$ と表され、そのノルムは $2sc=\frac12\sin^{2}\theta_{j}<\frac12$ である。$j=N/2$ では $Rw_{h}^{(N/2)}=0$ から $Kw_{h}^{(N/2)}=w_{h}^{(N/2)}$、$Sw_{h}^{(N/2)}=\frac12w_{h}^{(N/2)}$ で、$KSw_{h}^{(N/2)}=\frac12w_{h}^{(N/2)}$ である。$KS$ はこれらの直交する不変部分空間の上の区分対角な作用なので、$\norm{E_{\mathrm{TG}}}=\frac12$ である。評価は等号で達成される。
+:::
+
+::: problem ★ 基本：2 次元・3 次元のサイクルの手間 {#num:ex-km-work}
+格子幅を半分にするごとに未知数がおよそ $2^{d}$ 倍になる $d$ 次元の問題で、\ref{num:multigrid-work} の評価を $d=2,3$ の V サイクルと W サイクル（$\gamma=2$）について求めよ。
+:::
+
+::: solution
+$\gamma<2^{d}$ なら $W_{L}\le\frac C{1-\gamma2^{-d}}n_{L}$ である。$d=2$：V サイクルは $\frac43Cn_{L}$、W サイクルは $\frac1{1-1/2}=2$ から $2Cn_{L}$ である。$d=3$：V サイクルは $\frac87Cn_{L}$、W サイクルは $\frac1{1-1/4}=\frac43$ から $\frac43Cn_{L}$ である。いずれも最も細かい格子での手間の定数倍で、未知数の個数に比例する。
+:::
+
+## 数値実験の比較と最近の進展 {#num:sec-kx-recent}
+
+対応するページ：\ref{num:page-krylov-recent}
+
+::: problem ★ 基本：反復改良が使える条件数 {#num:ex-km-refinement}
+単精度（$u_{f}=2^{-24}$）の LU 分解による反復改良で、修正量の相対誤差が $\varphi\approx10u_{f}\kappa_{2}(A)$ で与えられるとする。$\varphi\le\frac12$ となる $\kappa_{2}(A)$ の範囲を求め、初期誤差 $10^{-3}$ を $10^{-15}$ にするのに必要な反復回数を、$\varphi=\frac12$ と $\varphi=10^{-3}$ のそれぞれについて \ref{num:iterative-refinement-contraction} から求めよ。
+:::
+
+::: solution
+$10\cdot2^{-24}\kappa\le\frac12$ は $\kappa\le2^{24}/20\approx8.4\times10^{5}$ と同値である。$\varphi=\frac12$ なら $10^{-3}\cdot2^{-k}\le10^{-15}$ は $k\ge12\log_{2}10\approx39.9$、つまり $k=40$ 回、$\varphi=10^{-3}$ なら $10^{-3(k+1)}\le10^{-15}$ から $k=4$ 回である（実際には残差の計算の丸め誤差で、到達できる精度に限界がある）。
+:::
+
+::: problem ★★ 標準：スケッチによる前処理の条件数は $A$ によらない {#num:ex-km-sketch}
+$A$ を $m\times n$（列が 1 次独立）、$U$ を $A$ の値域の正規直交基底を並べた $m\times n$ 行列とし、$s\times m$ 行列 $S$ について $SA$ の列が 1 次独立で、$SA=QR$ を QR 分解とする。$AR^{-1}$ の特異値が $SU$ の特異値の逆数であり、特に $\kappa_{2}(AR^{-1})=\kappa_{2}(SU)$ であることを示せ。
+:::
+
+::: solution
+$A=UC$ となる正則な $n\times n$ 行列 $C$ がある（$A$ の列は値域の基底なので、$C=U^{\top}A$）。$SU=SAC^{-1}=QRC^{-1}$ で、$Q$ の列は正規直交なので $SU$ の特異値は $RC^{-1}$ の特異値に等しい。一方 $AR^{-1}=UCR^{-1}$ で、$U$ の列は正規直交なので $AR^{-1}$ の特異値は $CR^{-1}=(RC^{-1})^{-1}$ の特異値、すなわち $RC^{-1}$ の特異値の逆数である。したがって $\kappa_{2}(AR^{-1})=\kappa_{2}(SU)$ である。$\kappa_{2}(SU)$ は値域だけで決まり、$A$ の列の尺度や条件数には関係しない。$S$ が $\varepsilon$ 部分空間埋め込みなら $SU$ の特異値は $[1-\varepsilon,1+\varepsilon]$ に入り、\ref{num:sketch-precondition.1} がもう一度得られる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

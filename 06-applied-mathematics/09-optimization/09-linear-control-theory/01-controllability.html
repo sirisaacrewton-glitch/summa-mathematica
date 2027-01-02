@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>可制御性とカルマンの階数条件 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/09-linear-control-theory/01-controllability.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 可制御性とカルマンの階数条件 {#opt:page-lti-controllability keywords="linear time-invariant control system x' = Ax + Bu, variation of constants formula for measurable controls, controllability, reachable subspace, controllability Gramian W(t) = int_0^t e^{sA} B B^T e^{sA^T} ds, Kalman rank condition rank [B, AB, ..., A^{n-1} B] = n, Popov-Belevitch-Hautus (PBH) eigenvector test, minimum energy control, invariance under state feedback and change of coordinates"}
+
+この系列では、係数が時刻によらない線形の制御系 $\dot x=Ax+Bu$、$y=Cx$ を調べる。最適制御の系列では、時刻によって変わる係数の線形二次レギュレータを有限の区間で解いた（\ref{opt:lqr-optimal}）。無限の時間にわたって系を原点に保つ問題や、状態の一部しか測れない問題を扱うには、「制御で状態をどこまで動かせるか」「出力から状態がどこまでわかるか」という構造の問題を先に解いておく必要がある。このページでは前者を扱う。(1) 可測な制御に対する解の公式を示し、(2) 原点から到達できる点の全体が時刻によらない部分空間 $\operatorname{im}[B,AB,\dots,A^{n-1}B]$ であることを、可制御グラミアンを使って示し、(3) 可制御性の同値な条件（グラミアンの正則性、カルマンの階数条件、ハウタスの固有ベクトル判定）を完全に証明し、(4) 最小のエネルギーで状態を移す制御を求める。
+
+## 記法と定義の確認 {#opt:sec-ltic-notation}
+
+::: notation
+- $A\in\R^{n\times n}$、$B\in\R^{n\times m}$、$C\in\R^{p\times n}$ は定数行列とする（$n\ge1$）。$\abs\cdot$ はユークリッドノルム、$\norm M$ は行列の作用素ノルム、$M^{\top}$ は転置、複素ベクトル $v$ について $v^{*}\defeq\bar v^{\top}$ とする。
+- 行列の指数関数 $e^{tA}$ とその性質は \ref{lin:matrix-exponential} のとおりとする。とくに $\frac{d}{dt}e^{tA}=Ae^{tA}=e^{tA}A$ で、$(e^{tA})^{\top}=e^{tA^{\top}}$、$e^{-tA}=(e^{tA})^{-1}$ である。$\mu(A)$ は $A$ の固有値の実部の最大値とする（\ref{ode:stab-exp-bound} と同じ記号）。
+- **許容制御**：$u\colon[0,\infty)\to\R^{m}$ で、各 $T>0$ について $[0,T]$ への制限が有界なルベーグ可測関数であるものとする。これは \ref{opt:control-system} の許容制御（制御集合 $\R^{m}$）を、すべての $T$ について同時に考えたものである。その全体を $\mathcal U_{\infty}$ と書く。
+- 積分はルベーグ積分で、ベクトル値・行列値の関数では成分ごとに考える。
+- 部分空間 $W\subseteq\R^{n}$ の直交補空間を標準内積について $W^{\perp}$ と書く。\ref{lin:orthogonal-complement.1} から $\dim W^{\perp}=n-\dim W$、$(W^{\perp})^{\perp}=W$ である。
+- **選択公理**：このページの議論の中では使わない（引用するルベーグ積分の理論を除く）。
+:::
+
+## 線形時不変系と解の公式 {#opt:sec-ltic-system}
+
+::: definition 線形時不変系 {#opt:lti-system keywords="linear time-invariant (LTI) system x' = Ax + Bu, y = Cx with constant matrices; trajectory x^{xi,u} as the solution of the integral equation; output y = C x" index="線形時不変系|せんけいじふへんけい, 出力（制御系）|しゅつりょくせいぎょけい" refname="線形時不変系"}
+定数行列の組 $(A,B,C)$ を**線形時不変系**といい、
+$$
+\dot x=Ax+Bu,\qquad y=Cx
+$$
+と書く。$\xi\in\R^{n}$ と $u\in\mathcal U_{\infty}$ について、連続な $x\colon[0,\infty)\to\R^{n}$ で、すべての $t\ge0$ について $x(t)=\xi+\int_{0}^{t}(Ax+Bu)\,ds$ となるものを**軌道**といい、$x^{\xi,u}$ と書く。$y\defeq Cx$ を**出力**という。$C$ を考えないときは組 $(A,B)$ を線形時不変系という。
+:::
+
+::: intuition
+状態は、現在の状態に比例する変化 $Ax$ と、制御による変化 $Bu$ の和で動く。係数は時刻によらない。出力は、状態のうち測れる部分を線形に取り出したものである。
+:::
+
+軌道はただ一つ存在する。実際、各 $T>0$ について、$[0,T]$ 上の \ref{opt:linear-control-system} に \ref{opt:state-equation-solution.1} を使うと、$[0,T]$ 上の軌道がただ一つあり、$T<T'$ なら $[0,T']$ 上の軌道の $[0,T]$ への制限は $[0,T]$ 上の軌道である（一意性）。したがって、これらをつなぐと $[0,\infty)$ 上の軌道がただ一つ得られる。
+
+::: lemma 定数変化法（可測な入力） {#opt:lti-variation-of-constants keywords="if x(t) = xi + int_0^t (F x + v) ds with v locally bounded measurable then x(t) = e^{tF} xi + int_0^t e^{(t-s)F} v(s) ds; in particular x^{xi,u}(t) = e^{tA} xi + int_0^t e^{(t-s)A} B u(s) ds" index="定数変化法（可測な入力）|ていすうへんかほうかそくなにゅうりょく" refname="可測な入力の定数変化法"}
+$F\in\R^{n\times n}$ とし、$v\colon[0,\infty)\to\R^{n}$ は各 $[0,T]$ で有界な可測関数とする。連続な $x$ がすべての $t\ge0$ で $x(t)=\xi+\int_{0}^{t}(Fx+v)\,ds$ を満たすなら、
+$$
+x(t)=e^{tF}\xi+\int_{0}^{t}e^{(t-s)F}v(s)\,ds\qquad(t\ge0)
+$$
+である。とくに、線形時不変系の軌道は $x^{\xi,u}(t)=e^{tA}\xi+\int_{0}^{t}e^{(t-s)A}Bu(s)\,ds$ で与えられる。
+:::
+
+::: proof
+$T>0$ を固定し、$[0,T]$ の上で考える。$x$ は連続なので $[0,T]$ で有界で、$\varphi\defeq Fx+v$ は有界な可測関数である。$i=1,\dots,n$ について $W_{i}(t,y)\defeq e_{i}^{\top}e^{-tF}y$ とおくと、$W_{i}$ は $\R\times\R^{n}$ で $C^{1}$ 級で、$\partial_{t}W_{i}=-e_{i}^{\top}Fe^{-tF}y$、$\nabla_{y}W_{i}=(e^{-tF})^{\top}e_{i}$ である（\ref{lin:matrix-exponential.5} を $-F$ に使う）。\ref{opt:chain-rule-trajectory} から
+$$
+e_{i}^{\top}e^{-tF}x(t)=e_{i}^{\top}\xi+\int_{0}^{t}e_{i}^{\top}\bigl(-Fe^{-sF}x(s)+e^{-sF}(Fx(s)+v(s))\bigr)ds
+$$
+となる。$F$ と $e^{-sF}$ は可換なので、被積分関数は $e_{i}^{\top}e^{-sF}v(s)$ に等しい。すべての $i$ についてまとめると $e^{-tF}x(t)=\xi+\int_{0}^{t}e^{-sF}v(s)\,ds$ で、左から $e^{tF}$ を掛け、$e^{tF}e^{-sF}=e^{(t-s)F}$（\ref{lin:matrix-exponential.3}）を使えば主張の式を得る。後半は $F=A$、$v=Bu$ の場合である。
+:::
+
+## 到達可能な部分空間と可制御グラミアン {#opt:sec-ltic-gramian}
+
+::: definition 可制御性・可制御行列・可制御グラミアン {#opt:controllability keywords="(A,B) controllable: every state can be steered to every state in some finite time; controllability matrix [B, AB, ..., A^{n-1}B]; reachable subspace im of the controllability matrix; controllability Gramian W(t) = int_0^t e^{sA} B B^T e^{sA^T} ds" index="可制御|かせいぎょ, 可制御性（連続時間）|かせいぎょせいれんぞくじかん, 可制御行列|かせいぎょぎょうれつ, 可制御グラミアン|かせいぎょぐらみあん, 可到達部分空間|かとうたつぶぶんくうかん" refname="可制御性"}
+1. $(A,B)$ が**可制御**であるとは、任意の $\xi,\eta\in\R^{n}$ について、$t_{1}>0$ と $u\in\mathcal U_{\infty}$ があって $x^{\xi,u}(t_{1})=\eta$ となることをいう。
+2. $\mathcal C(A,B)\defeq(B,AB,\dots,A^{n-1}B)\in\R^{n\times nm}$ を**可制御行列**、その像 $\mathcal R\defeq\operatorname{im}\mathcal C(A,B)$ を**可到達部分空間**という。
+3. $t\ge0$ について $W(t)\defeq\int_{0}^{t}e^{sA}BB^{\top}e^{sA^{\top}}\,ds$ を**可制御グラミアン**という。
+:::
+
+::: intuition
+可制御とは、どの状態からどの状態へも、時間をかければ制御で移せることである。可到達部分空間は、原点から制御で行ける点の全体になる（次の定理）。可制御グラミアンは、各時刻に制御が押せる方向 $e^{sA}B$ を、時間について 2 乗で足し合わせた行列である。
+:::
+
+::: lemma 可到達部分空間の性質 {#opt:reachable-subspace-properties keywords="im [B, AB, ..., A^{k-1} B] = R for k >= n by Cayley-Hamilton; R is A-invariant and contains im B, and is the smallest such subspace; v orthogonal to R iff v^T A^k B = 0 for all k iff v^T e^{sA} B = 0 for all s in an interval [0,t], t > 0" index="可到達部分空間の性質|かとうたつぶぶんくうかんのせいしつ"}
+1. $k\ge n$ なら $\operatorname{im}(B,AB,\dots,A^{k-1}B)=\mathcal R$ である。
+2. $\mathcal R$ は $A$ で保たれ（$A\mathcal R\subseteq\mathcal R$）、$\operatorname{im}B$ を含む。$A$ で保たれ $\operatorname{im}B$ を含む部分空間は $\mathcal R$ を含む。
+3. $v\in\R^{n}$ と $t>0$ について、次は同値である：(a) $v\in\mathcal R^{\perp}$。(b) すべての $k\ge0$ で $v^{\top}A^{k}B=0$。(c) すべての $s\in[0,t]$ で $v^{\top}e^{sA}B=0$。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：$k\ge n$ なら $A^{k}B$ の列は $\mathcal R$ に入る】 $k=n$ のとき、ケーリー–ハミルトンの定理（\tref{lin:cayley-hamilton}）から $A^{n}=-\sum_{i<n}a_{i}A^{i}$（$\chi_{A}(t)=t^{n}+\sum_{i<n}a_{i}t^{i}$）なので、$A^{n}B=-\sum_{i<n}a_{i}A^{i}B$ の列は $\mathcal R$ に入る。$k>n$ では、$A^{k}B=A^{k-n}A^{n}B$ に同じ式を代入して $k$ についての帰納法を使えばよい。よって $\operatorname{im}(B,\dots,A^{k-1}B)\subseteq\mathcal R$ で、逆の包含は明らかである。
+
+**Step 2（2）.** 【主張：$\mathcal R$ は $A$ で保たれ、そのような部分空間で $\operatorname{im}B$ を含むものの中で最小である】 $A\mathcal R=\operatorname{im}(AB,\dots,A^{n}B)\subseteq\mathcal R$ は Step 1 による。$\operatorname{im}B\subseteq\mathcal R$ は定義による。$V$ が $A$ で保たれ $\operatorname{im}B$ を含むなら、帰納法で $\operatorname{im}A^{k}B=A^{k}\operatorname{im}B\subseteq V$ なので $\mathcal R\subseteq V$ である。
+
+**Step 3（3）.** 【主張：(a)⇔(b)⇔(c)】 (a)⇔(b) は Step 1 と $\mathcal R$ の定義による。(b)⇒(c)：$e^{sA}=\sum_{k\ge0}s^{k}A^{k}/k!$ は成分ごとに収束するので（\ref{lin:matrix-exponential.1}）、$v^{\top}e^{sA}B=\sum_{k}s^{k}v^{\top}A^{k}B/k!=0$ である。(c)⇒(b)：$f(s)\defeq v^{\top}e^{sA}B$ は $\R$ 上で何回でも微分でき、\ref{lin:matrix-exponential.5} を繰り返し使うと $f^{(k)}(s)=v^{\top}A^{k}e^{sA}B$ である。$f$ は $[0,t]$ で $0$ なので、$(0,t)$ で $f^{(k)}=0$ で、$f^{(k)}$ の連続性から $f^{(k)}(0)=v^{\top}A^{k}B=0$ である。
+:::
+
+::: theorem 到達可能な点と可制御グラミアン {#opt:reachable-set keywords="for every t > 0: ker W(t) = R^perp and im W(t) = R; x^{xi,u}(t) - e^{tA} xi lies in R for every control; conversely if eta - e^{tA} xi = W(t) z then u(s) = B^T e^{(t-s)A^T} z steers xi to eta at time t; the set reachable from 0 at time t is R, independent of t" index="可到達集合|かとうたつしゅうごう, 可制御グラミアンの像|かせいぎょぐらみあんのぞう" refname="到達可能な点と可制御グラミアン"}
+$t>0$ とする。
+1. $W(t)$ は対称な半正定値行列で、$\ker W(t)=\mathcal R^{\perp}$、$\operatorname{im}W(t)=\mathcal R$ である。
+2. すべての $\xi$ と $u\in\mathcal U_{\infty}$ について $x^{\xi,u}(t)-e^{tA}\xi\in\mathcal R$ である。
+3. $\eta-e^{tA}\xi=W(t)z$ となる $z\in\R^{n}$ があれば、$u(s)\defeq B^{\top}e^{(t-s)A^{\top}}z$（$0\le s\le t$。$s>t$ では $0$）について $x^{\xi,u}(t)=\eta$ である。
+4. したがって、時刻 $t$ に $\xi$ から到達できる点の全体は $e^{tA}\xi+\mathcal R$ であり、とくに原点から到達できる点の全体は $t$ によらず $\mathcal R$ である。
+:::
+
+::: intuition
+制御をどう選んでも、状態が「何もしないときの位置 $e^{tA}\xi$」からずれる向きは、部分空間 $\mathcal R$ の中に限られる。逆に $\mathcal R$ の中のずれは、どんなに短い時間でも実現できる。その制御は、グラミアンを使って陽に書ける。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：$W(t)$ は対称な半正定値で、$\ker W(t)=\mathcal R^{\perp}$】 被積分関数 $e^{sA}BB^{\top}e^{sA^{\top}}$ は転置で変わらないので $W(t)$ は対称である。$v\in\R^{n}$ について
+$$
+v^{\top}W(t)v=\int_{0}^{t}\abs{B^{\top}e^{sA^{\top}}v}^{2}ds\ge0
+$$
+である。$v\in\mathcal R^{\perp}$ なら、\ref{opt:reachable-subspace-properties.3} からすべての $s$ で $B^{\top}e^{sA^{\top}}v=(v^{\top}e^{sA}B)^{\top}=0$ なので $W(t)v=\int_{0}^{t}e^{sA}B\,(B^{\top}e^{sA^{\top}}v)\,ds=0$ である。逆に $W(t)v=0$ なら $v^{\top}W(t)v=0$ で、上の式の被積分関数は連続で非負なので $[0,t]$ で恒等的に $0$ であり、\ref{opt:reachable-subspace-properties.3} から $v\in\mathcal R^{\perp}$ である。
+
+**Step 2（像）.** 【主張：$\operatorname{im}W(t)=\mathcal R$】 $w\in\ker W(t)$、$x\in\R^{n}$ なら、対称性から $(W(t)x)\cdot w=x\cdot W(t)w=0$ なので $\operatorname{im}W(t)\subseteq(\ker W(t))^{\perp}=(\mathcal R^{\perp})^{\perp}=\mathcal R$ である。次元定理（\ref{lin:rank-nullity}）から $\dim\operatorname{im}W(t)=n-\dim\ker W(t)=n-\dim\mathcal R^{\perp}=\dim\mathcal R$ なので、等号が成り立つ。
+
+**Step 3（2）.** 【主張：$x^{\xi,u}(t)-e^{tA}\xi\in\mathcal R$】 \ref{opt:lti-variation-of-constants} から $x^{\xi,u}(t)-e^{tA}\xi=\int_{0}^{t}e^{(t-s)A}Bu(s)\,ds$ である。$v\in\mathcal R^{\perp}$ なら、\ref{opt:reachable-subspace-properties.3} から $v^{\top}e^{(t-s)A}B=0$（$0\le s\le t$）なので、この積分と $v$ の内積は $0$ である。よって積分は $(\mathcal R^{\perp})^{\perp}=\mathcal R$ に入る。
+
+**Step 4（3）.** 【主張：$u(s)=B^{\top}e^{(t-s)A^{\top}}z$ は $\xi$ を時刻 $t$ に $\eta$ へ移す】 この $u$ は $[0,t]$ で連続なので許容制御である。\ref{opt:lti-variation-of-constants} と変数変換 $r=t-s$ から
+$$
+x^{\xi,u}(t)=e^{tA}\xi+\int_{0}^{t}e^{(t-s)A}BB^{\top}e^{(t-s)A^{\top}}z\,ds=e^{tA}\xi+W(t)z=\eta
+$$
+である（被積分関数は連続なので、変数変換はリーマン積分のものでよい）。
+
+4 は、2・3 と $\operatorname{im}W(t)=\mathcal R$ を合わせたものである。
+
+::: hypcheck
+- **$t>0$**：Step 1 で \ref{opt:reachable-subspace-properties.3} の (c)⇒(a) に使った。$t=0$ では $W(0)=0$ で、到達できる点は $\xi$ だけである。
+- **係数が時刻によらないこと**：Step 1 で $v^{\top}e^{sA}B$ の微分係数が $v^{\top}A^{k}B$ になることに使った。係数が時刻によるとき、グラミアンは推移行列で定義でき 1〜3 に対応する主張は成り立つが、像は $t$ によりうる。
+- **制御の有界性・可測性**：Step 3 で積分が意味をもつことだけに使った。Step 4 の制御は連続で、到達に要るのは連続な制御で十分である。
+:::
+:::
+
+## 可制御性の判定 {#opt:sec-ltic-criteria}
+
+::: theorem カルマンの可制御性定理 {#opt:kalman-rank-condition keywords="Kalman rank condition: (A,B) controllable iff W(t) is invertible for some (every) t > 0 iff rank [B, AB, ..., A^{n-1} B] = n iff every state can be steered to every state in every positive time" index="カルマンの階数条件|かるまんのかいすうじょうけん, 可制御性の判定|かせいぎょせいのはんてい" refname="カルマンの可制御性定理"}
+次は同値である。
+1. $(A,B)$ は可制御である。
+2. 任意の $t>0$ と $\xi,\eta$ について、$x^{\xi,u}(t)=\eta$ となる $u\in\mathcal U_{\infty}$ がある。
+3. ある $t>0$ について $W(t)$ は正則である。
+4. すべての $t>0$ について $W(t)$ は正定値である。
+5. $\operatorname{rank}\mathcal C(A,B)=n$（**カルマンの階数条件**）。
+:::
+
+::: intuition
+制御で状態をどこへでも動かせるかどうかは、行列 $B,AB,\dots,A^{n-1}B$ の列が全空間を張るかどうかだけで決まる。どこへでも動かせるなら、どんなに短い時間でも動かせる（ただし大きな制御が要る）。
+:::
+
+::: proof
+**Step 1（1⇒5）.** 【主張：可制御なら $\mathcal R=\R^{n}$】 $\eta\in\R^{n}$ をとる。可制御性から $t_{1}>0$ と $u$ で $x^{0,u}(t_{1})=\eta$ となるものがあり、\ref{opt:reachable-set.2} から $\eta=x^{0,u}(t_{1})-e^{t_{1}A}0\in\mathcal R$ である。
+
+**Step 2（5⇒4）.** 【主張：$\mathcal R=\R^{n}$ なら $W(t)$ は正定値】 \ref{opt:reachable-set.1} から $\ker W(t)=\mathcal R^{\perp}=\{0\}$ である。$v\ne0$ なら $W(t)v\ne0$ である。\ref{opt:reachable-set} の証明の Step 1 で見たとおり、$v^{\top}W(t)v=0$ なら $W(t)v=0$ となるので、$v^{\top}W(t)v>0$ である。
+
+**Step 3（4⇒3⇒2⇒1）.** 【主張：残りの含意】 4⇒3 は正定値行列が正則であることによる（$W(t)v=0$ なら $v^{\top}W(t)v=0$ で $v=0$）。3 を仮定すると \ref{opt:reachable-set.1} から $\mathcal R=\operatorname{im}W(t)=\R^{n}$ で、同じ定理の 1 から任意の $t'>0$ について $W(t')$ の像も $\R^{n}$ である。よって任意の $\xi,\eta$ について $\eta-e^{t'A}\xi=W(t')z$ となる $z$ があり、\ref{opt:reachable-set.3} から 2 が成り立つ。2⇒1 は定義による。
+
+::: hypcheck
+- **次元 $n$ の有限性**：ケーリー–ハミルトンの定理を通して、$A^{n-1}B$ までで十分であることに使った（\ref{opt:reachable-subspace-properties.1}）。
+- **制御の大きさに制限がないこと**：Step 3 で、$W(t')^{-1}$ を使う制御の大きさが $t'\to0$ で発散してもよいことを使っている。制御の値を有界集合に制限すると、到達できる集合は有界になりうる（\ref{opt:prob-ltic-bounded}）。
+:::
+:::
+
+::: theorem ハウタスの判定法 {#opt:pbh-test keywords="Popov-Belevitch-Hautus test: (A,B) controllable iff rank [lambda I - A, B] = n for every complex lambda iff no left eigenvector v^* A = lambda v^* satisfies v^* B = 0; it suffices to check eigenvalues of A" index="ハウタスの判定法|はうたすのはんていほう, PBH 判定法|ぴーびーえいちはんていほう, ポポフ–ベレヴィッチ–ハウタスの判定法|ぽぽふべれびっちはうたすのはんていほう" refname="ハウタスの判定法"}
+次は同値である。
+1. $(A,B)$ は可制御である。
+2. すべての $\lambda\in\C$ について $\operatorname{rank}(\lambda I-A,\ B)=n$ である。
+3. $v^{*}A=\lambda v^{*}$ かつ $v^{*}B=0$ となる $0\ne v\in\C^{n}$、$\lambda\in\C$ は存在しない。
+
+$\lambda$ が $A$ の固有値でなければ $\lambda I-A$ は正則なので、2 は $A$ の固有値 $\lambda$ についてだけ確かめればよい。
+:::
+
+::: intuition
+可制御でないことは、ある「モード」（$A$ の左固有ベクトルの方向の成分）が制御からまったく影響を受けないことと同じである。その成分は $\frac{d}{dt}(v^{*}x)=\lambda v^{*}x$ に従って勝手に動き、制御では変えられない。
+:::
+
+::: proof
+**Step 1（2⇔3）.** 【主張：2 と 3 は同じことを言っている】 $(\lambda I-A,\ B)$ は $n$ 行の行列なので、階数が $n$ より小さいことは、行の非自明な複素 1 次関係 $v^{*}(\lambda I-A,\ B)=0$（$v\ne0$）があること、すなわち $v^{*}A=\lambda v^{*}$ かつ $v^{*}B=0$ と同じである。
+
+**Step 2（1⇒3）.** 【主張：可制御なら 3 のような $v$ はない】 $v^{*}A=\lambda v^{*}$、$v^{*}B=0$、$v\ne0$ とすると、$v^{*}A^{k}B=\lambda^{k}v^{*}B=0$ なので $v^{*}\mathcal C(A,B)=0$ である。$v=a+\mathrm ib$（$a,b\in\R^{n}$）と書くと、$\mathcal C(A,B)$ は実行列なので $a^{\top}\mathcal C=b^{\top}\mathcal C=0$ で、$a,b$ の一方は $0$ でない。これは $\operatorname{rank}\mathcal C<n$ を意味し、\ref{opt:kalman-rank-condition} に反する。
+
+**Step 3（3⇒1）.** 【主張：可制御でなければ 3 のような $v$ がある】 $(A,B)$ が可制御でないとすると、\ref{opt:kalman-rank-condition} から $\mathcal R\ne\R^{n}$ で、$V\defeq\mathcal R^{\perp}\ne\{0\}$ である。$v\in V$ なら、\ref{opt:reachable-subspace-properties.2} から $A\mathcal R\subseteq\mathcal R$ なので、$r\in\mathcal R$ について $(A^{\top}v)\cdot r=v\cdot Ar=0$ で、$A^{\top}V\subseteq V$ である。$V$ の基底を列に並べた行列を $E\in\R^{n\times d}$（$d=\dim V\ge1$）とすると、$A^{\top}E=EM$ となる実行列 $M\in\R^{d\times d}$ がある。$M$ は複素数の固有値 $\nu$ と固有ベクトル $c\in\C^{d}\setminus\{0\}$ をもつ（固有多項式は $\C$ に根をもつ）。$w\defeq Ec$ は $E$ の列が 1 次独立なので $0$ でなく、$A^{\top}w=EMc=\nu w$ である。共役転置をとると $w^{*}A=\bar\nu w^{*}$ である。また $w$ の実部・虚部は $V$ に入り、$\operatorname{im}B\subseteq\mathcal R$ と直交するので $w^{*}B=0$ である。$v\defeq w$、$\lambda\defeq\bar\nu$ が 3 のベクトルである。
+
+::: hypcheck
+- **複素数で考えること**：Step 3 で、実行列 $M$ の固有ベクトルが実とは限らないので複素数が要る。実の固有値だけを調べても足りない（\ref{opt:pbh-complex-example}）。
+- **$\mathcal R$ の $A$ 不変性**：Step 3 で $V=\mathcal R^{\perp}$ が $A^{\top}$ で保たれることに使った。これはケーリー–ハミルトンの定理による（\ref{opt:reachable-subspace-properties.2}）。
+:::
+:::
+
+::: example 可制御な例と可制御でない例 {#opt:ltic-examples keywords="double integrator is controllable; two identical decoupled subsystems driven by one input are not controllable; rotation driven in one direction is controllable; PBH test needs complex eigenvalues" index="二重積分器|にじゅうせきぶんき"}
+1. （二重積分器）$n=2$、$m=1$、$A=\begin{pmatrix}0&1\\0&0\end{pmatrix}$、$B=\begin{pmatrix}0\\1\end{pmatrix}$（位置と速度、制御は加速度）。$\mathcal C=(B,AB)=\begin{pmatrix}0&1\\1&0\end{pmatrix}$ は正則なので可制御である。$e^{sA}=\begin{pmatrix}1&s\\0&1\end{pmatrix}$ から $e^{sA}B=\begin{pmatrix}s\\1\end{pmatrix}$ で、
+$$
+W(t)=\int_{0}^{t}\begin{pmatrix}s^{2}&s\\s&1\end{pmatrix}ds=\begin{pmatrix}t^{3}/3&t^{2}/2\\t^{2}/2&t\end{pmatrix},\qquad\det W(t)=\frac{t^{4}}{12}
+$$
+となる。$t\to0$ で $\det W(t)$ は $t^{4}$ の速さで $0$ に近づき、短い時間で状態を移すには大きな制御が要る。
+2. （同じ部分系を一つの入力で動かす）$A=\begin{pmatrix}a&0\\0&a\end{pmatrix}$、$B=\begin{pmatrix}1\\1\end{pmatrix}$ では $AB=aB$ なので $\operatorname{rank}\mathcal C=1<2$ で可制御でない。実際 $v=(1,-1)^{\top}$ は $v^{\top}A=av^{\top}$、$v^{\top}B=0$ を満たし、二つの成分の差 $x_{1}-x_{2}$ は制御によらず $\frac{d}{dt}(x_{1}-x_{2})=a(x_{1}-x_{2})$ に従う。
+:::
+
+::: example 複素固有値が要る例 {#opt:pbh-complex-example keywords="A = diag(J, J) with J the rotation generator and B = (1,0,1,0)^T: no real eigenvalue, not controllable since the PBH test fails at lambda = i" index="ハウタスの判定法と複素固有値|はうたすのはんていほうとふくそこゆうち"}
+$J\defeq\begin{pmatrix}0&-1\\1&0\end{pmatrix}$、$A\defeq\begin{pmatrix}J&0\\0&J\end{pmatrix}\in\R^{4\times4}$、$B\defeq(1,0,1,0)^{\top}$ とする。$A$ は実の固有値をもたないので、実の $\lambda$ では $\lambda I-A$ が正則で判定は自動的に通る。しかし $v\defeq(1,\mathrm i,-1,-\mathrm i)^{\top}$ について $v^{*}=(1,-\mathrm i,-1,\mathrm i)$ で、$(1,-\mathrm i)J=(-\mathrm i,-1)=-\mathrm i(1,-\mathrm i)$ から $v^{*}A=-\mathrm iv^{*}$、また $v^{*}B=1-1=0$ である。よって $(A,B)$ は可制御でない。実際、二つの回転 $x_{1:2}$ と $x_{3:4}$ は同じ入力で同じように動かされるので、差 $x_{1:2}-x_{3:4}$ は制御によらず回り続ける。
+:::
+
+## 最小エネルギー制御と不変性 {#opt:sec-ltic-energy}
+
+::: proposition 最小エネルギー制御 {#opt:minimum-energy-control keywords="if W(t) is invertible, the control u*(s) = B^T e^{(t-s)A^T} W(t)^{-1} (eta - e^{tA} xi) steers xi to eta at time t and uniquely minimizes int_0^t |u|^2 among such controls; the minimum energy is (eta - e^{tA} xi)^T W(t)^{-1} (eta - e^{tA} xi)" index="最小エネルギー制御|さいしょうえねるぎーせいぎょ" refname="最小エネルギー制御"}
+$(A,B)$ を可制御、$t>0$、$d\defeq\eta-e^{tA}\xi$ とし、$u^{\ast}(s)\defeq B^{\top}e^{(t-s)A^{\top}}W(t)^{-1}d$（$0\le s\le t$）とおく。$x^{\xi,u}(t)=\eta$ となる任意の $u\in\mathcal U_{\infty}$ について
+$$
+\int_{0}^{t}\abs{u}^{2}ds=\int_{0}^{t}\abs{u^{\ast}}^{2}ds+\int_{0}^{t}\abs{u-u^{\ast}}^{2}ds,\qquad\int_{0}^{t}\abs{u^{\ast}}^{2}ds=d^{\top}W(t)^{-1}d
+$$
+が成り立つ。とくに $u^{\ast}$ は $[0,t]$ の上でほとんど至る所一意な最小エネルギーの制御である。
+:::
+
+::: intuition
+状態を移すのに使う「制御の 2 乗の総量」を最小にする制御は、グラミアンの逆行列で陽に書け、その最小値はずれ $d$ をグラミアンの逆で測った 2 次形式になる。グラミアンが小さい方向（動かしにくい方向）ほど、大きなエネルギーが要る。
+:::
+
+::: proof
+$z\defeq W(t)^{-1}d$ とおく。\ref{opt:reachable-set.3} から $u^{\ast}$ も $\xi$ を時刻 $t$ に $\eta$ へ移す。$x^{\xi,u}(t)=\eta$ となる $u$ について、\ref{opt:lti-variation-of-constants} から $\int_{0}^{t}e^{(t-s)A}Bu(s)\,ds=d$ なので
+$$
+\int_{0}^{t}u(s)\cdot u^{\ast}(s)\,ds=\int_{0}^{t}u(s)\cdot B^{\top}e^{(t-s)A^{\top}}z\,ds=z^{\top}\int_{0}^{t}e^{(t-s)A}Bu(s)\,ds=z^{\top}d
+$$
+である。この値は $u$ によらないので、$u=u^{\ast}$ とした $\int\abs{u^{\ast}}^{2}=z^{\top}d=d^{\top}W(t)^{-1}d$ に等しく、$\int_{0}^{t}(u-u^{\ast})\cdot u^{\ast}\,ds=0$ である。$\abs u^{2}=\abs{u^{\ast}}^{2}+2(u-u^{\ast})\cdot u^{\ast}+\abs{u-u^{\ast}}^{2}$ を積分すれば第 1 式を得る。第 2 項が $0$ なのは、$\abs{u-u^{\ast}}^{2}$ がほとんど至る所 $0$、すなわち $u=u^{\ast}$ がほとんど至る所成り立つときに限る（\ref{meas:markov.2}）。
+:::
+
+::: proposition 座標変換とフィードバックによる不変性 {#opt:controllability-invariance keywords="controllability is invariant under change of coordinates (T^{-1} A T, T^{-1} B) and state feedback (A - B K, B): [lambda I - A + B K, B] = [lambda I - A, B] [[I, 0], [K, I]]" index="可制御性の不変性|かせいぎょせいのふへんせい, 状態フィードバック|じょうたいふぃーどばっく" refname="可制御性の不変性"}
+$T\in\R^{n\times n}$ を正則、$K\in\R^{m\times n}$ とする。次は同値である：(a) $(A,B)$ は可制御。(b) $(T^{-1}AT,\ T^{-1}B)$ は可制御。(c) $(A-BK,\ B)$ は可制御。
+:::
+
+::: proof
+\ref{opt:pbh-test} を使う。$\lambda\in\C$ について
+$$
+(\lambda I-T^{-1}AT,\ T^{-1}B)=T^{-1}(\lambda I-A,\ B)\begin{pmatrix}T&0\\0&I\end{pmatrix},\qquad(\lambda I-A+BK,\ B)=(\lambda I-A,\ B)\begin{pmatrix}I&0\\K&I\end{pmatrix}
+$$
+であり、右辺で掛けている行列はすべて正則なので、左辺と $(\lambda I-A,\ B)$ の階数は等しい。
+:::
+
+::: intuition
+状態フィードバック $u=-Kx+w$ を施しても、新しい入力 $w$ で動かせる方向は変わらない。制御で動かせる範囲は系の座標の取り方にもよらない。
+:::
+
+## 問題 {#opt:sec-ltic-problems}
+
+::: problem {#opt:prob-ltic-bounded}
+$n=m=1$、$A=-1$、$B=1$ とし、制御の値を $\abs{u(s)}\le1$ に制限する。$(A,B)$ は可制御だが、原点から到達できる点は $(-1,1)$ に入ることを示せ。また $A=1$ なら、$\abs{u}\le1$ の制御で原点に移せる初期値は $(-1,1)$ に入ることを示せ。
+:::
+
+::: solution
+$\mathcal C=(1)$ は階数 $1$ なので可制御である。\ref{opt:lti-variation-of-constants} から $x^{0,u}(t)=\int_{0}^{t}e^{-(t-s)}u(s)\,ds$ で、$\abs{x^{0,u}(t)}\le\int_{0}^{t}e^{-(t-s)}ds=1-e^{-t}<1$ である。$A=1$ のとき、$x^{\xi,u}(t)=e^{t}\xi+\int_{0}^{t}e^{t-s}u(s)\,ds=0$ なら $\xi=-\int_{0}^{t}e^{-s}u(s)\,ds$ で、$\abs\xi\le1-e^{-t}<1$ である。いずれも、制御の大きさを制限すると可制御でも全空間には届かないことを示している（\ref{opt:kalman-rank-condition} では制御の大きさを制限していない）。
+:::
+
+::: problem {#opt:prob-ltic-diagonal}
+$A=\operatorname{diag}(\lambda_{1},\dots,\lambda_{n})$（$\lambda_{i}\in\R$）、$B=(b_{1},\dots,b_{n})^{\top}\in\R^{n\times1}$ とする。$(A,B)$ が可制御であるための必要十分条件は、$\lambda_{i}$ が相異なり、すべての $b_{i}$ が $0$ でないことであることを示せ。
+:::
+
+::: solution
+\ref{opt:pbh-test} を使う。$A$ の左固有ベクトルを考える。$\lambda=\lambda_{j}$ のとき、$v^{*}(\lambda_{j}I-A)=0$ は $\lambda_{i}\ne\lambda_{j}$ となる $i$ について $v_{i}=0$ を意味する。$b_{j}=0$ なら $v=e_{j}$ が $v^{*}A=\lambda_{j}v^{*}$、$v^{*}B=b_{j}=0$ を満たすので可制御でない。$\lambda_{i}=\lambda_{j}$（$i\ne j$）なら、$v\defeq b_{j}e_{i}-b_{i}e_{j}$ は、$b_{i},b_{j}$ が $0$ でなければ $0$ でなく、$v^{*}A=\lambda_{j}v^{*}$、$v^{*}B=b_{j}b_{i}-b_{i}b_{j}=0$ を満たす（$b_{i}$ か $b_{j}$ が $0$ なら前の場合）。よって条件は必要である。逆に条件が成り立つとき、$\lambda_{j}$ の左固有ベクトルは $e_{j}$ の $0$ でない定数倍だけで、$v^{*}B=\bar c\,b_{j}\ne0$ なので可制御である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 許容制御を有界可測としたのは最適制御の系列（\ref{opt:control-system}）と揃えるためで、到達可能性の議論（\ref{opt:reachable-set} の Step 4）には連続な制御で足りる。逆に、局所可積分な制御まで許しても到達できる点は増えない（\ref{opt:reachable-set.2} の証明は積分が意味をもてば通る）。
+
+**変形と一般化.** 係数が時刻による系 $\dot x=A(t)x+B(t)u$ では、推移行列 $\Phi(t,s)$ を使ったグラミアン $\int_{t_{0}}^{t_{1}}\Phi(t_{1},s)B(s)B(s)^{\top}\Phi(t_{1},s)^{\top}ds$ の正則性が、区間 $[t_{0},t_{1}]$ での可制御性と同値になる（証明は \ref{opt:reachable-set} と同じ）。この形の可制御性の概念は、R. E. Kalman, "On the general theory of control systems", *Proceedings of the First IFAC Congress*（Moscow, 1960）, 491–502 にさかのぼるとされる（書誌は書誌データベースの記録で 2027-01-01 確認。本文は読んでいない）。固有ベクトルによる判定は、E. G. Gilbert（1963）、V. M. Popov（1966）、V. Belevitch（1968）を経て M. L. J. Hautus, "Controllability and observability conditions of linear autonomous systems", *Proc. Nederl. Akad. Wetensch. Ser. A* 72 (1969) 443–448 が系統的に使ったとされる（書誌は百科事典の文献表で 2027-01-01 確認。歴史の記述は二次資料による）。可制御性と可観測性の理論の教科書として、E. D. Sontag『Mathematical Control Theory: Deterministic Finite Dimensional Systems』第 2 版（Texts in Applied Mathematics 6, Springer, 1998。書誌は出版社の記録で 2027-01-01 確認）がある。
+
+**高い視点から.** 可到達部分空間は「$\operatorname{im}B$ を含む最小の $A$ 不変部分空間」で、多項式環 $\R[t]$ が $t\mapsto A$ で $\R^{n}$ に作用するとみれば、$\operatorname{im}B$ が生成する部分加群にほかならない。可制御性は、$B$ の列がこの加群を生成すること（$m=1$ なら、$B$ が巡回ベクトルであること）と同じである。比喩で言えば、制御は $B$ の方向にしか押せない手だが、系の流れ $A$ がその押した向きを次々に別の向きへ運んでくれるので、$n$ 回分の「流れによる運搬」で全方向に手が届くかどうかが可制御性である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

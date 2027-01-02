@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ナイストレム法 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/10-boundary-integral-equations/05-nystrom.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ナイストレム法 {#num:page-bie-nystrom keywords="Nystrom method for the second kind boundary integral equation of the Dirichlet problem: periodic trapezoidal rule, collectively compact operator approximation (Anselone), stability and error bound by the quadrature error, superalgebraic convergence for smooth curves, exponential convergence of the trapezoidal rule for functions analytic in a strip, numerical experiments on a circle, an ellipse and a star-shaped curve, near-boundary evaluation"}
+
+前のページまでで、ディリクレ問題は第 2 種の積分方程式 $(-\frac12I+K)\mu=f$ に帰着され、ただ一つの解をもつことがわかった（\ref{num:bie-interior-dirichlet}）。このページでは、それを数値的に解く最も簡単で強力な方法、**ナイストレム法**を扱う。積分を周期関数の台形則で置き換えると、連立 1 次方程式が得られる。近似の作用素は元の作用素にノルムでは収束しないが、**集合的コンパクト**という性質をもち、それだけで近似解の存在・安定性と誤差の評価が得られる（P. M. Anselone の理論）。誤差は台形則の誤差で抑えられ、境界が滑らかなら任意の冪より速く、解析的なら指数関数的に減る。最後に、円・楕円・星形の曲線での計算例を示す。
+
+## 記法と定義の確認 {#num:sec-bny-notation}
+
+::: notation
+- $\Omega$ は $C^{2}$ 級の境界曲線 $\gamma$ をもつ領域（\ref{num:bie-regular-domain}）、$k$ は二重層の核、$K$ は二重層作用素（\ref{num:bie-layer-potentials}）。$C_{2\pi}$ は $\R$ の上の周期 $2\pi$ の連続関数（実数値）全体に上限ノルム $\|\cdot\|_{\infty}$ を入れたバナッハ空間である。$\mu\mapsto\mu\circ\gamma$ は $C(\Gamma)$ から $C_{2\pi}$ への等長な同型である。
+- $a(t,s)\defeq2k(\gamma(t),\gamma(s))|\gamma'(s)|$ とおく。\ref{num:bie-double-layer-kernel.2} から、$t\ne s$ なら $a(t,s)=\frac{1}{\pi}\frac{(\gamma(t)-\gamma(s))\cdot n(s)}{|\gamma(t)-\gamma(s)|^{2}}$（$n=(\gamma_{2}',-\gamma_{1}')$）、対角線では $a(t,t)=\frac{\gamma_{1}''(t)\gamma_{2}'(t)-\gamma_{2}''(t)\gamma_{1}'(t)}{2\pi|\gamma'(t)|^{2}}$ であり、$\gamma\in C^{k}$ なら $a$ は $\R^{2}$ の上の $C^{k-2}$ 級関数で、各変数について周期 $2\pi$ をもつ。
+- $A\varphi(t)\defeq\int_{0}^{2\pi}a(t,s)\varphi(s)\,ds$ とおくと、$(2K\mu)\circ\gamma=A(\mu\circ\gamma)$ である（\ref{num:bie-arclength}）。
+- $N\ge1$ について $t_{j}\defeq\frac{2\pi j}{N}$（$j=0,\dots,N-1$）、周期関数 $\psi$ の台形則を $T_{N}(\psi)\defeq\frac{2\pi}{N}\sum_{j=0}^{N-1}\psi(t_{j})$ と書く（\ref{num:periodic-trapezoid}）。
+- 有界な線形作用素のノイマン級数は \ref{fa:neumann-series}、リース–シャウダーの定理は \ref{fa:riesz-schauder}。
+:::
+
+## 方法 {#num:sec-bny-method}
+
+$(-\frac12I+K)\mu=f$ に $-2$ を掛け、$\varphi\defeq\mu\circ\gamma$, $g\defeq-2f\circ\gamma$ とおくと、方程式は
+$$
+\varphi(t)-\int_{0}^{2\pi}a(t,s)\varphi(s)\,ds=g(t)
+$$
+すなわち $(I-A)\varphi=g$ になる。
+
+::: definition ナイストレム法 {#num:bie-nystrom-method keywords="Nystrom method with the N-point periodic trapezoidal rule: A_N phi(t) = (2 pi/N) sum a(t, t_j) phi(t_j); the approximate equation phi_N - A_N phi_N = g, the linear system at the nodes, and the Nystrom interpolation formula" index="ナイストレム法|ないすとれむほう, ナイストレムの補間|ないすとれむのほかん"}
+$A_{N}\varphi(t)\defeq\frac{2\pi}{N}\sum_{j=0}^{N-1}a(t,t_{j})\varphi(t_{j})$ とおく。方程式 $(I-A_{N})\varphi_{N}=g$ の解 $\varphi_{N}\in C_{2\pi}$ を、$N$ 点の台形則による**ナイストレム近似**という。
+:::
+
+::: intuition
+積分を節点での値の重み付きの和で置き換えるだけである。未知数は節点での値 $\varphi_{N}(t_{j})$ の $N$ 個で、それが決まれば、他の点での値は方程式そのものを使って $\varphi_{N}(t)=g(t)+A_{N}\varphi_{N}(t)$ と補間できる。
+:::
+
+::: proposition ナイストレム法の連立 1 次方程式 {#num:bie-nystrom-system keywords="equivalence between the Nystrom equation on C_{2 pi} and the N x N linear system (I - (2 pi/N) a(t_i, t_j)) x = g(t_i)" index="ナイストレム法の連立 1 次方程式|ないすとれむほうのれんりついちじほうていしき"}
+$x=(x_{0},\dots,x_{N-1})\in\R^{N}$ が
+$$
+x_{i}-\frac{2\pi}{N}\sum_{j=0}^{N-1}a(t_{i},t_{j})x_{j}=g(t_{i})\qquad(i=0,\dots,N-1)
+$$
+を満たすなら、$\varphi_{N}(t)\defeq g(t)+\frac{2\pi}{N}\sum_{j}a(t,t_{j})x_{j}$ は $(I-A_{N})\varphi_{N}=g$ の解で、$\varphi_{N}(t_{i})=x_{i}$ である。逆に、$(I-A_{N})\varphi_{N}=g$ の解の節点での値はこの連立方程式を満たす。とくに、一方がただ一つの解をもつことと他方がただ一つの解をもつことは同値である。
+:::
+
+::: proof
+$\varphi_{N}(t_{i})=g(t_{i})+\frac{2\pi}{N}\sum_{j}a(t_{i},t_{j})x_{j}=x_{i}$ なので、$A_{N}\varphi_{N}(t)=\frac{2\pi}{N}\sum_{j}a(t,t_{j})x_{j}=\varphi_{N}(t)-g(t)$ である。逆は、方程式を $t=t_{i}$ で評価すればよい。写像 $\varphi_{N}\mapsto(\varphi_{N}(t_{j}))_{j}$ と $x\mapsto\varphi_{N}$ は二つの方程式の解集合の間の互いに逆な写像なので、後半が従う。
+:::
+
+## 集合的コンパクトな作用素による近似 {#num:sec-bny-anselone}
+
+$A_{N}$ は $A$ にノルムでは収束しない。実際、$\varphi$ を節点で $0$、$\|\varphi\|_{\infty}=1$ の関数で、節点の間の小さな区間の外で $0$ となるようにとれば $A_{N}\varphi=0$ だが、$A\varphi$ は $0$ でない（たとえば $a\equiv$ 定数 の円の場合）。そこで次の性質を使う。
+
+::: definition 集合的コンパクト {#num:bie-collectively-compact keywords="collectively compact family of operators: the union of the images of the unit ball is relatively compact (Anselone)" index="集合的コンパクト|しゅうごうてきこんぱくと"}
+バナッハ空間 $X$ の上の有界な線形作用素の族 $\{A_{N}\}$ は、$\{A_{N}\varphi:N\ge1,\ \|\varphi\|\le1\}$ が相対コンパクト（閉包がコンパクト）であるとき、**集合的コンパクト**であるという。
+:::
+
+::: intuition
+一つ一つの $A_{N}$ がコンパクトであるだけでなく、すべての $N$ をまとめても、単位球の像が「一様に」コンパクトな集合に収まるということである。
+:::
+
+::: lemma 台形則によるナイストレム作用素の性質 {#num:bie-nystrom-operators keywords="the Nystrom operators A_N for a continuous periodic kernel are collectively compact, uniformly bounded, and converge pointwise to A" index="ナイストレム作用素|ないすとれむさようそ"}
+$a$ が $\R^{2}$ の上の連続関数で、各変数について周期 $2\pi$ をもつとする。
+1. $\|A_{N}\|\le2\pi\|a\|_{\infty}$ で、$A$, $A_{N}$ は $C_{2\pi}$ の上のコンパクト作用素である。
+2. $\{A_{N}\}$ は集合的コンパクトである。
+3. すべての $\varphi\in C_{2\pi}$ について $\|A_{N}\varphi-A\varphi\|_{\infty}\to0$（$N\to\infty$）。
+:::
+
+::: proof
+$a$ は $[0,2\pi]^{2}$ の上で一様連続で、周期性から $\R^{2}$ の上で一様連続である。$\omega(\delta)\defeq\sup\{|a(t,s)-a(t',s)|:|t-t'|\le\delta\}$ とおくと $\omega(\delta)\to0$（$\delta\to0$）である。
+
+**1・2.** $|A_{N}\varphi(t)|\le2\pi\|a\|_{\infty}\|\varphi\|_{\infty}$、$|A_{N}\varphi(t)-A_{N}\varphi(t')|\le2\pi\omega(|t-t'|)\|\varphi\|_{\infty}$ である。よって $\{A_{N}\varphi:N\ge1,\ \|\varphi\|\le1\}$ は一様有界かつ同等連続な周期関数の族で、$[0,2\pi]$ に制限して \ref{top:ascoli-classical.1} を使えば相対コンパクトである（$[0,2\pi]$ での一様収束は周期関数の $\R$ での一様収束と同じ）。$A$ のコンパクト性も同じ評価から従う。
+
+**3.** $\varphi$ を固定する。$\psi_{t}(s)\defeq a(t,s)\varphi(s)$ は $t$ について一様に同等連続で、$\omega_{\varphi}(\delta)\defeq\sup_{t}\sup_{|s-s'|\le\delta}|\psi_{t}(s)-\psi_{t}(s')|\to0$ である。$A_{N}\varphi(t)-A\varphi(t)=\sum_{j}\int_{t_{j}}^{t_{j+1}}(\psi_{t}(t_{j})-\psi_{t}(s))\,ds$ なので、$|A_{N}\varphi(t)-A\varphi(t)|\le2\pi\omega_{\varphi}(2\pi/N)$ である。
+:::
+
+::: theorem 集合的コンパクトな近似の安定性（アンセローヌ） {#num:bie-anselone keywords="Anselone's theorem on collectively compact operator approximation: if A is compact, I - A is invertible, A_N are compact, collectively compact and converge pointwise to A, then ||(A_N - A) A_N|| -> 0, I - A_N is invertible for large N with uniformly bounded inverses, and the error is bounded by the consistency error (A_N - A) phi" index="アンセローヌの定理|あんせろーぬのていり, 集合的コンパクトな近似|しゅうごうてきこんぱくとなきんじ" refname="集合的コンパクトな近似の安定性"}
+$X$ をバナッハ空間、$A$, $A_{N}$（$N\ge1$）を $X$ の上のコンパクト作用素とし、$\{A_{N}\}$ は集合的コンパクト、すべての $\varphi\in X$ について $A_{N}\varphi\to A\varphi$ とする。さらに $I-A$ は有界な逆 $R\defeq(I-A)^{-1}$ をもつとする。
+1. $\|(A_{N}-A)A_{N}\|\to0$ かつ $\|(A_{N}-A)A\|\to0$。
+2. $\|R\|\,\|(A_{N}-A)A_{N}\|<1$ となる $N$ について、$I-A_{N}$ は有界な逆をもち
+$$
+\|(I-A_{N})^{-1}\|\le\frac{1+\|R\|\,\|A_{N}\|}{1-\|R\|\,\|(A_{N}-A)A_{N}\|}
+$$
+である。とくに、ある $N_{0}$ と $C$ があって、$N\ge N_{0}$ なら $\|(I-A_{N})^{-1}\|\le C$。
+3. $g\in X$、$\varphi\defeq Rg$、$N\ge N_{0}$ について $\varphi_{N}\defeq(I-A_{N})^{-1}g$ とおくと、$\|\varphi_{N}-\varphi\|\le C\|(A_{N}-A)\varphi\|$ であり、$\varphi_{N}\to\varphi$ である。
+:::
+
+::: intuition
+近似の作用素が元の作用素にノルムで近づかなくても、近似を「二回続けて」使ったときの誤差 $(A_{N}-A)A_{N}$ はノルムで小さくなる。これだけで、近似方程式は解けて、その解は真の解に近いことが言える。誤差は「真の解を近似の式に代入したときのずれ」（整合性の誤差）の定数倍で抑えられる。
+:::
+
+::: proof
+**Step 1（一様有界性）.** 【主張：$\sup_{N}\|A_{N}\|<\infty$】 集合的コンパクト性から、$\{A_{N}\varphi:N,\ \|\varphi\|\le1\}$ は相対コンパクトなので有界であり、その上界を $B$ とすると $\|A_{N}\|\le B$ である。
+
+**Step 2（1）.** 【主張：相対コンパクトな集合 $U$ の上で $\sup_{\psi\in U}\|(A_{N}-A)\psi\|\to0$】 $\varepsilon>0$ とする。$\overline{U}$ はコンパクトなので、有限個の $\psi_{1},\dots,\psi_{m}\in U$ で、$U$ の各点がどれかの $\psi_{i}$ から距離 $\varepsilon$ 未満にあるものがとれる。各点収束から、$N$ が十分大きければすべての $i$ で $\|(A_{N}-A)\psi_{i}\|<\varepsilon$ である。$\psi\in U$ について $\|\psi-\psi_{i}\|<\varepsilon$ となる $i$ をとれば $\|(A_{N}-A)\psi\|\le(B+\|A\|)\varepsilon+\varepsilon$ である。$U\defeq\{A_{M}\varphi:M,\ \|\varphi\|\le1\}$ とすると $\|(A_{N}-A)A_{N}\|\le\sup_{\psi\in U}\|(A_{N}-A)\psi\|\to0$ であり、$U\defeq\{A\varphi:\|\varphi\|\le1\}$（$A$ のコンパクト性から相対コンパクト）とすると $\|(A_{N}-A)A\|\to0$ である。
+
+**Step 3（2：左逆の構成）.** 【主張：$(I+RA_{N})(I-A_{N})=I-R(A_{N}-A)A_{N}$】 $R(I-A)=I$ から $R=I+RA$ である。左辺を展開すると $I-A_{N}+RA_{N}-RA_{N}A_{N}=I+(R-I)A_{N}-RA_{N}A_{N}=I+RAA_{N}-RA_{N}A_{N}$ で、右辺に等しい。
+
+**Step 4（2：可逆性）.** 【主張：2】 $E_{N}\defeq R(A_{N}-A)A_{N}$ とおくと $\|E_{N}\|\le\|R\|\,\|(A_{N}-A)A_{N}\|<1$ なので、\ref{fa:neumann-series} から $I-E_{N}$ は可逆で $\|(I-E_{N})^{-1}\|\le(1-\|E_{N}\|)^{-1}$ である。Step 3 から $(I-E_{N})^{-1}(I+RA_{N})$ は $I-A_{N}$ の左逆で、$I-A_{N}$ は単射である。$A_{N}$ はコンパクトなので \ref{fa:riesz-schauder.3} から全射であり、逆作用素は左逆と一致して、主張の評価を満たす。Step 1・2 から、$N_{0}$ を $N\ge N_{0}$ で $\|R\|\,\|(A_{N}-A)A_{N}\|\le\frac12$ となるようにとれば $C\defeq2(1+\|R\|B)$ でよい。
+
+**Step 5（3）.** 【主張：誤差の評価】 $(I-A_{N})(\varphi-\varphi_{N})=\varphi-A_{N}\varphi-g=(A-A_{N})\varphi$（$\varphi-A\varphi=g$ を使った）なので、Step 4 から従う。右辺は各点収束の仮定から $0$ に近づく。
+
+::: hypcheck
+- **集合的コンパクト性**：Step 1 の一様有界性と Step 2 の一様収束に使った。各点収束だけでは $\|(A_{N}-A)A_{N}\|\to0$ は出ない。
+- **$A_{N}$ のコンパクト性**：Step 4 で単射から全射を出すのに使った（ナイストレム法では $A_{N}$ は有限階数）。
+- **$I-A$ の可逆性**：Step 3 で $R$ を使った。ディリクレ問題では \ref{num:bie-interior-dirichlet.1} がこれを保証する。
+:::
+:::
+
+## 収束の速さ {#num:sec-bny-rate}
+
+::: theorem ディリクレ問題のナイストレム法の収束 {#num:bie-nystrom-convergence keywords="convergence of the Nystrom method for the interior Dirichlet problem: solvability for large N, error bounded by the trapezoidal error of s -> a(t,s) phi(s), O(N^{-2m}) for C^{2m+2} curves and data of class C^{2m}, superalgebraic convergence for smooth curves" index="ナイストレム法の収束|ないすとれむほうのしゅうそく" refname="ディリクレ問題のナイストレム法の収束"}
+$\Omega$ を $C^{3}$ 級の境界曲線をもつ領域、$f\in C(\Gamma)$ とし、$\varphi$ を $(I-A)\varphi=g$ の解（$\varphi=\mu\circ\gamma$、$\mu$ は \ref{num:bie-interior-dirichlet} の密度）とする。
+1. $N_{0}$ と $C$ があって、$N\ge N_{0}$ なら $(I-A_{N})\varphi_{N}=g$ はただ一つの解をもち、
+$$
+\|\varphi_{N}-\varphi\|_{\infty}\le C\sup_{t}\Bigl|T_{N}\bigl(a(t,\cdot)\varphi\bigr)-\int_{0}^{2\pi}a(t,s)\varphi(s)\,ds\Bigr|
+$$
+であり、右辺は $N\to\infty$ で $0$ に近づく。
+2. $m\ge1$ とし、$\gamma\in C^{2m+2}$、$f\circ\gamma\in C^{2m}$ とする。このとき $\|\varphi_{N}-\varphi\|_{\infty}=O(N^{-2m})$ である。とくに $\gamma$ と $f\circ\gamma$ が $C^{\infty}$ 級なら、誤差はすべての冪 $N^{-p}$ より速く $0$ に近づく。
+3. $x\in\Omega$ を固定し、$u_{N}(x)\defeq\frac{1}{2}T_{N}\bigl(a_{x}\varphi_{N}\bigr)$、$a_{x}(s)\defeq2k(x,\gamma(s))|\gamma'(s)|$ とおくと、$|u_{N}(x)-u(x)|\le\|a_{x}\|_{\infty}\pi\|\varphi_{N}-\varphi\|_{\infty}+\frac12\bigl|T_{N}(a_{x}\varphi)-\int_{0}^{2\pi}a_{x}\varphi\,ds\bigr|$ である（$u=D\mu$ は解）。
+:::
+
+::: intuition
+ナイストレム法の誤差は、真の密度を代入した台形則の誤差と同じ速さで減る。周期関数の台形則は滑らかさの分だけ速く収束するので、境界と境界の値が滑らかなら、点数を増やすと正しい桁数が急速に増える。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：1】 $\gamma\in C^{3}$ なので $a$ は連続で周期的であり、\ref{num:bie-nystrom-operators} から \ref{num:bie-anselone} の仮定が成り立つ（$I-A=-2(-\frac12I+K)$ を $C_{2\pi}$ に移したものは、\ref{num:bie-interior-dirichlet.1} から有界な逆をもつ）。\ref{num:bie-anselone.3} の右辺の $(A_{N}-A)\varphi(t)$ は、主張の台形則の誤差そのものである。
+
+**Step 2（密度の滑らかさ）.** 【主張：2 の仮定のもとで $\varphi\in C^{2m}$ で、$\partial_{s}^{i}a$（$i\le2m$）は $\R^{2}$ で連続かつ有界】 $a$ は $C^{2m}$ 級で周期的なので（記法の項）、偏導関数は有界である。$\varphi=g+A\varphi$ で、\ref{meas:parameter-integrals.2} を繰り返し使うと $A\varphi\in C^{2m}$ なので、$\varphi\in C^{2m}$ である。
+
+**Step 3（2）.** 【主張：2】 $\psi_{t}(s)\defeq a(t,s)\varphi(s)$ は $C^{2m}$ 級の周期関数で、ライプニッツの公式と Step 2 から $\sup_{t}\|\psi_{t}^{(2m)}\|_{\infty}<\infty$ である。\ref{num:periodic-trapezoid.1} から台形則の誤差は $t$ について一様に $O(N^{-2m})$ で、1 から従う。
+
+**Step 4（3）.** 【主張：3】 $u(x)=D\mu(x)=\frac12\int_{0}^{2\pi}a_{x}\varphi\,ds$（\ref{num:bie-arclength}）なので、$u_{N}(x)-u(x)=\frac12T_{N}(a_{x}(\varphi_{N}-\varphi))+\frac12\bigl(T_{N}(a_{x}\varphi)-\int a_{x}\varphi\bigr)$ で、$|T_{N}(\psi)|\le2\pi\|\psi\|_{\infty}$ から従う。
+:::
+
+次の補題は、解析的な周期関数の台形則が指数関数的に収束する仕組みを示す。
+
+::: lemma 解析的な周期関数の台形則 {#num:bie-trapezoid-analytic keywords="trapezoidal rule for a 2 pi periodic function holomorphic and bounded by M in the strip |Im z| < alpha: the error is at most 4 pi M/(e^{alpha N} - 1); Fourier coefficients decay like e^{-alpha |k|} by contour shift" index="台形則の指数収束|だいけいそくのしすうしゅうそく"}
+$\alpha>0$ とし、$\psi$ を帯 $\Sigma\defeq\{z\in\C:|\operatorname{Im}z|<\alpha'\}$（$\alpha'>\alpha$）で正則、周期 $2\pi$ の関数で、$|\operatorname{Im}z|\le\alpha$ の上で $|\psi|\le M$ とする。このとき
+$$
+\Bigl|T_{N}(\psi)-\int_{0}^{2\pi}\psi(s)\,ds\Bigr|\le\frac{4\pi M}{e^{\alpha N}-1}.
+$$
+:::
+
+::: proof
+**Step 1（フーリエ係数の減衰）.** 【主張：$c_{k}\defeq\frac{1}{2\pi}\int_{0}^{2\pi}\psi(s)e^{-iks}\,ds$ は $|c_{k}|\le Me^{-\alpha|k|}$ を満たす】 $k>0$ とし、$F(z)\defeq\psi(z)e^{-ikz}$ とする。$\Sigma$ は凸なので星形で、\ref{cx:cauchy-star} から長方形の周 $0\to2\pi\to2\pi-i\alpha\to-i\alpha\to0$ の上の $F$ の積分は $0$ である。縦の 2 辺の積分は、$F$ の周期性から打ち消し合う。よって $\int_{0}^{2\pi}F(s)\,ds=\int_{0}^{2\pi}F(s-i\alpha)\,ds$ で、$|F(s-i\alpha)|\le Me^{-k\alpha}$ から主張が従う。$k<0$ なら $+i\alpha$ の側に、$k=0$ ならそのまま評価する。
+
+**Step 2（フーリエ級数）.** 【主張：$\psi(s)=\sum_{k\in\Z}c_{k}e^{iks}$（実軸の上、絶対一様収束）】 Step 1 から右辺は絶対一様収束し、その和 $h$ は連続で、項別積分によりフーリエ係数は $c_{k}$ である。\ref{four:uniqueness} から $h=\psi$ である。
+
+**Step 3（結論）.** 【主張：誤差の評価】 Step 2 の級数は一様収束するので $T_{N}$ と項別に交換でき、\ref{num:periodic-trapezoid.2} の証明の計算から $T_{N}(e^{iks})$ は $N\mid k$ なら $2\pi$、そうでなければ $0$ である。よって $T_{N}(\psi)-\int\psi=2\pi\sum_{l\ne0}c_{lN}$ で、その絶対値は $2\pi\cdot2\sum_{l\ge1}Me^{-\alpha lN}=\frac{4\pi M}{e^{\alpha N}-1}$ 以下である。
+:::
+
+::: fact 解析的なデータに対するナイストレム法の指数収束 {#num:bie-nystrom-exponential keywords="exponential convergence of the Nystrom method with the trapezoidal rule for analytic boundary curves and analytic boundary data (Kress, Linear Integral Equations, chapter on quadrature methods)" index="ナイストレム法の指数収束|ないすとれむほうのしすうしゅうそく"}
+$\gamma$ と $f\circ\gamma$ が実解析的（実軸を含むある帯で正則な周期関数に延びる）なら、ある $C$, $\alpha>0$ について $\|\varphi_{N}-\varphi\|_{\infty}\le Ce^{-\alpha N}$ である。証明の筋道は、$s\mapsto a(t,s)\varphi(s)$ が $t$ によらない幅の帯で一様に有界な正則関数に延びることを示して、\ref{num:bie-nystrom-convergence.1} と \ref{num:bie-trapezoid-analytic} を組み合わせるものである（ここでは証明しない。核と密度の正則な延長の存在が証明の要で、ここでは扱わない）。この結果は R. Kress『Linear Integral Equations』（第 3 版 Springer 2014）の第 12 章「Quadrature Methods」で扱われている（章の題は書誌で確認、2027-01-01。定理の番号は確かめていない）。
+:::
+
+## 数値実験 {#num:sec-bny-experiments}
+
+調和関数 $u(x)=e^{x_{1}}\cos x_{2}+\log|x-(3,2)|$ の境界の値を $f$ として、三つの曲線でナイストレム法を使い、内部の点での $u_{N}(x)$（\ref{num:bie-nystrom-convergence.3}）の誤差を調べた。曲線は、単位円、楕円 $\gamma(t)=(2\cos t,\sin t)$、星形 $\gamma(t)=(1+0.3\cos5t)(\cos t,\sin t)$ で、いずれも実解析的である。計算は Python 3 と NumPy 2 による倍精度で、2027-01-01 に行った（連立方程式は LU 分解で解いた）。表の $10^{-16}$ 程度の値は丸め誤差の水準で、$0$ と読んでよい。
+
+::: example 単位円
+点 $(0,0)$, $(0.5,0.3)$, $(0,0.8)$ での $|u_{N}(x)-u(x)|$ は次のとおり。
+
+| $N$ | $(0,0)$ | $(0.5,0.3)$ | $(0,0.8)$ |
+|---|---|---|---|
+| 8 | $2.5\times10^{-5}$ | $5.5\times10^{-2}$ | $2.1\times10^{-1}$ |
+| 16 | $7.7\times10^{-11}$ | $1.2\times10^{-4}$ | $3.0\times10^{-2}$ |
+| 32 | $<10^{-15}$ | $9.1\times10^{-8}$ | $8.2\times10^{-4}$ |
+| 64 | $<10^{-15}$ | $4.0\times10^{-15}$ | $6.5\times10^{-7}$ |
+| 128 | $<10^{-15}$ | $<10^{-15}$ | $4.1\times10^{-13}$ |
+
+$N$ を 2 倍にするごとに正しい桁数がほぼ 2 倍になり、指数関数的な収束を示している。境界に近い点 $(0,0.8)$ ほど収束が遅い。
+:::
+
+::: intuition
+境界に近い点 $x$ では、核 $a_{x}(s)$ が $x$ に最も近い境界の点の付近で鋭いピークをもち、その正則な延長が有界である帯の幅は $x$ と境界の距離程度しかない。\ref{num:bie-trapezoid-analytic} の $\alpha$ が小さくなるので、台形則の収束は遅くなる。密度 $\varphi_{N}$ 自体はどの点についても速く収束しているが、最後の評価の段階で精度が落ちる。
+:::
+
+::: example 楕円と星形
+楕円の点 $(0,0)$, $(1,0.3)$, $(1.5,0)$ と、星形の点 $(0,0)$, $(0.5,0.2)$, $(0,0.6)$ での誤差は次のとおり。
+
+| $N$ | 楕円 $(0,0)$ | 楕円 $(1,0.3)$ | 楕円 $(1.5,0)$ | 星形 $(0,0)$ | 星形 $(0.5,0.2)$ | 星形 $(0,0.6)$ |
+|---|---|---|---|---|---|---|
+| 8 | $8.1\times10^{-3}$ | $1.6\times10^{-1}$ | $2.9\times10^{-1}$ | $5.3\times10^{-1}$ | $1.3$ | $6.1\times10^{-3}$ |
+| 16 | $9.7\times10^{-5}$ | $1.4\times10^{-3}$ | $1.7\times10^{-3}$ | $2.3\times10^{-2}$ | $1.2\times10^{-1}$ | $5.1\times10^{-2}$ |
+| 32 | $1.5\times10^{-8}$ | $1.9\times10^{-6}$ | $5.5\times10^{-7}$ | $1.4\times10^{-3}$ | $1.4\times10^{-3}$ | $7.9\times10^{-3}$ |
+| 64 | $<10^{-15}$ | $3.2\times10^{-10}$ | $<10^{-14}$ | $2.0\times10^{-6}$ | $8.3\times10^{-5}$ | $7.5\times10^{-5}$ |
+| 128 | $<10^{-15}$ | $<10^{-15}$ | $<10^{-15}$ | $4.8\times10^{-11}$ | $9.9\times10^{-10}$ | $6.0\times10^{-9}$ |
+| 256 | $<10^{-15}$ | $<10^{-15}$ | $<10^{-15}$ | $<10^{-15}$ | $<10^{-15}$ | $<10^{-15}$ |
+
+星形では収束が遅れて始まり、$N=256$ でようやく丸め誤差の水準に達する。密度の誤差（$N=1024$ の解との差の最大値）も、星形では $N=32,64,128,256$ でそれぞれ約 $4.2\times10^{-2}$, $1.9\times10^{-4}$, $5.5\times10^{-9}$, $1.6\times10^{-13}$ で、同じ傾向を示した。
+:::
+
+::: intuition
+星形の曲線は 5 回折れ曲がり、曲率の変化が大きい。径数表示 $\gamma(t)$ を複素数の $t$ に延ばすと、実軸から近い距離で $|\gamma(t)-\gamma(s)|^{2}$ に当たる式が $0$ になり、核の正則な延長が有界な帯の幅が小さくなる。そのため \ref{num:bie-trapezoid-analytic} の $\alpha$ が小さく、同じ精度に多くの点が要る。ただし、点数が足りてからの誤差の減り方は、やはり指数関数的である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** アンセローヌの定理（\ref{num:bie-anselone}）は、台形則や二重層の核の性質を使わず、集合的コンパクト性と各点収束だけから近似解の存在と誤差の評価を出した。したがって、連続な核をもつ第 2 種方程式と、各点で収束する任意の求積則の組に同じ議論が使える。$C^{3}$ 級の仮定は、単射性（\ref{num:bie-kernel-of-k}）と核の連続性に使っただけで、ナイストレム法そのものには連続な核があれば十分である。
+
+**変形と一般化.** 一重層や、ヘルムホルツ方程式の層ポテンシャルのように核が対数の特異性をもつ場合は、台形則をそのまま使うと精度が落ちる。R. Kress らは、対数の部分を解析的に積分した重みで置き換える求積（積の積分法）を使い、解析的な曲線で再び指数収束を得ている（Kress『Linear Integral Equations』第 12 章）。角のある領域では、角に点を集める変数変換（段階的な格子）と組み合わせる。近似の作用素が集合的コンパクトになる枠組みは、P. M. Anselone『Collectively Compact Operator Approximation Theory and Applications to Integral Equations』（Prentice-Hall, 1971）に始まり、K. E. Atkinson『The Numerical Solution of Integral Equations of the Second Kind』（Cambridge University Press, 1997）の第 4 章「The Nyström method」が教科書的な扱いを与えている（どちらも書誌を 2027-01-01 に確認。本文は読んでいない）。
+
+**高い視点から.** 数値解析の標準的な原理は「安定性 ＋ 整合性 ⇒ 収束」である。整合性は「真の解が近似の方程式をほぼ満たす」こと（$(A_{N}-A)\varphi\to0$）、安定性は「近似の方程式の逆が一様に有界」であること（$\|(I-A_{N})^{-1}\|\le C$）で、アンセローヌの理論は、第 2 種方程式では安定性がコンパクト性からほとんど自動的に出ることを示している。第 1 種方程式や偏微分方程式の差分法では、安定性の証明こそが難しい部分であり、第 2 種の境界積分方程式が数値計算で好まれる理由の一つがここにある。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

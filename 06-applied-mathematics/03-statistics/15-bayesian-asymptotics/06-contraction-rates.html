@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>事後収縮率の一般定理 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/03-statistics/15-bayesian-asymptotics/06-contraction-rates.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 事後収縮率の一般定理 {#stat:page-contraction-rates keywords="posterior contraction rates (Ghosal-Ghosh-van der Vaart 2000) in total variation distance: prior mass condition on Kullback-Leibler neighbourhoods B(epsilon) = {K <= epsilon^2, V <= epsilon^2}, entropy condition log N(epsilon_n, Theta_n, d) <= n epsilon_n^2 on a sieve, remaining mass condition; lower bound for the normalizing constant by Jensen and Chebyshev; tests against total variation balls by Hoeffding's inequality and their combination over a cover; example: the Dirichlet prior on the simplex contracts at rate sqrt(log n / n)"}
+
+\ref{stat:schwartz-consistency} は、事後分布が真の分布の近くに集中することを保証するが、**どのくらいの速さで**集中するかは教えない。無限次元のモデルでは、集中の速さ（**収縮率**）が、推定の精度と事前分布の良し悪しを測る基本的な量になる。このページでは、ガーサル–ゴーシュ–ファン・デル・ファールトの一般定理を、全変動距離について完全に証明する。条件は三つで、(i) 真の分布の相対エントロピーの意味の近傍に十分な事前確率があること、(ii) モデルの主要部分（**ふるい**）が、半径 $\varepsilon_{n}$ の球の $e^{n\varepsilon_{n}^{2}}$ 個程度で覆えること（**エントロピー条件**）、(iii) ふるいの外の事前確率が十分小さいこと、である。証明は、シュヴァルツの定理の「分母は下から、分子は検定で上から」という型を、$n$ に依存する近傍について定量的に行うものである。
+
+## 記法と定義の確認 {#stat:sec-barate-notation}
+
+::: notation
+- 密度をもつモデル（$\Theta$、$p_{\theta}$、$\mu$）、真の密度 $p_{0}$、$R_{n}(\theta)$、検定の記法は \ref{stat:sec-basch-notation} のとおり。ただし事前分布 $\Pi_{n}$ は $n$ に依存してよく、$D_{n}\defeq\int R_{n}\,d\Pi_{n}$、事後分布を $\Pi_{n}(\cdot\mid X_{1..n})\defeq D_{n}^{-1}\int_{(\cdot)}R_{n}\,d\Pi_{n}$（$0<D_{n}<\infty$ のとき）と書く。$E_{0}[D_{n}]\le1$ は \ref{stat:sec-basch-notation} と同じである。
+- 相対エントロピー $K(p_{0};p)$ は \ref{stat:kl-support} のとおり。さらに $V(p_{0};p)\defeq E_{0}[(\log(p_{0}(X)/p(X)))^{2}]\in[0,\infty]$ とおき、
+$$
+B(\varepsilon)\defeq\{\theta\in\Theta:K(p_{0};p_{\theta})\le\varepsilon^{2},\ V(p_{0};p_{\theta})\le\varepsilon^{2}\}
+$$
+と定める。
+- **距離**：$d(\theta,\theta')\defeq\norm{P_{\theta}-P_{\theta'}}_{\mathrm{TV}}$、$d(\theta,p_{0})\defeq\norm{P_{\theta}-P_{0}}_{\mathrm{TV}}$（全変動距離、\ref{stat:total-variation-formula}）。これは確率測度の間の距離なので三角不等式が成り立つ。トネリの定理から $\theta\mapsto d(\theta,p_{0})=\int(p_{0}-p_{\theta})^{+}d\mu$ は可測である。
+- **被覆数**：$\Theta'\subseteq\Theta$ と $\varepsilon>0$ について、$\Theta'\subseteq\bigcup_{l\le N}\{\theta:d(\theta,c_{l})\le\varepsilon\}$ となる $c_{1},\dots,c_{N}\in\Theta$ の個数 $N$ の最小値を $N(\varepsilon,\Theta',d)$ と書き、$\log N(\varepsilon,\Theta',d)$ を**エントロピー**という。
+- 不等式の道具は \ref{prb:basic-inequalities}（マルコフ・チェビシェフ・イェンセン）と \ref{prb:hoeffding-inequality}。
+- 体系は $\ZFC$。**選択公理**：このページの議論の中では使わない（被覆の中心と、各球から選ぶ点は有限個なので、有限個の選択で済む）。積測度の土台は、確率論の基礎の系列と同じく可算選択公理に依存する。
+:::
+
+## 分母の下界 {#stat:sec-barate-denominator}
+
+::: lemma 事前確率による分母の下界 {#stat:denominator-lower-bound keywords="for every epsilon > 0 and C > 0 with Pi(B(epsilon)) > 0, P_0(int R_n d Pi <= Pi(B(epsilon)) exp(-(1 + C) n epsilon^2)) <= 1/(C^2 n epsilon^2); proof by Jensen's inequality on the normalized restriction of the prior and Chebyshev's inequality" index="分母の下界（事前確率）|ぶんぼのかかい" refname="事前確率による分母の下界"}
+$\Theta$ 上の確率測度 $\Pi$、$\varepsilon>0$、$C>0$ について、$\Pi(B(\varepsilon))>0$ なら
+$$
+P_{0}^{n}\Bigl(\int R_{n}\,d\Pi\le\Pi(B(\varepsilon))e^{-(1+C)n\varepsilon^{2}}\Bigr)\le\frac1{C^{2}n\varepsilon^{2}}
+$$
+である。
+:::
+
+::: intuition
+相対エントロピーが $\varepsilon^{2}$ 以下の密度では、$n$ 個のデータの対数尤度比は平均して $-n\varepsilon^{2}$ 程度で、ばらつきは $\sqrt n\varepsilon$ 程度である。だから、その近傍の上で平均した尤度比は、高い確率で $e^{-(1+C)n\varepsilon^{2}}$ より大きい。
+:::
+
+::: proof
+**Step 1（ジェンセンの不等式）.** 【主張：$\tilde\Pi\defeq\Pi(\cdot\cap B)/\Pi(B)$（$B\defeq B(\varepsilon)$）と $Z\defeq\int\log R_{n}\,d\tilde\Pi$ について、$Z$ が有限なら $\int R_{n}\,d\Pi\ge\Pi(B)e^{Z}$】$\int R_{n}\,d\Pi\ge\Pi(B)\int R_{n}\,d\tilde\Pi$ で、確率測度 $\tilde\Pi$ について凸関数 $\exp$ にイェンセンの不等式を使うと $\int e^{\log R_{n}}d\tilde\Pi\ge e^{\int\log R_{n}d\tilde\Pi}$ である。
+
+**Step 2（平均と分散）.** 【主張：$Z$ は a.s. に有限で、$E_{0}[Z]\ge-n\varepsilon^{2}$、$\operatorname{Var}Z\le n\varepsilon^{2}$】$\ell_{\theta}\defeq\log(p_{\theta}/p_{0})$、$Y_{i}\defeq\int\ell_{\theta}(X_{i})\tilde\Pi(d\theta)$ とおくと $Z=\sum_{i\le n}Y_{i}$ である。トネリの定理から $E_{0}\int\ell_{\theta}(X)^{2}\tilde\Pi(d\theta)=\int V(p_{0};p_{\theta})\tilde\Pi(d\theta)\le\varepsilon^{2}$ なので、a.s. に $\int\ell_{\theta}(X_{i})^{2}\tilde\Pi(d\theta)<\infty$ であり、コーシー–シュワルツの不等式から $\int\abs{\ell_{\theta}(X_{i})}\tilde\Pi(d\theta)<\infty$ で $Y_{i}$ は有限、$Y_{1},\dots,Y_{n}$ は独立同分布である。フビニの定理から $E_{0}[Y_{1}]=-\int K(p_{0};p_{\theta})\tilde\Pi(d\theta)\ge-\varepsilon^{2}$、イェンセンの不等式から $E_{0}[Y_{1}^{2}]\le E_{0}\int\ell_{\theta}(X_{1})^{2}\tilde\Pi(d\theta)\le\varepsilon^{2}$ である。よって $E_{0}[Z]\ge-n\varepsilon^{2}$、$\operatorname{Var}Z=n\operatorname{Var}Y_{1}\le n\varepsilon^{2}$ である。
+
+**Step 3（チェビシェフの不等式）.** Step 1 から、主張の事象は $\{Z\le-(1+C)n\varepsilon^{2}\}\subseteq\{Z-E_{0}Z\le-Cn\varepsilon^{2}\}$ に含まれ、チェビシェフの不等式からその確率は $\frac{n\varepsilon^{2}}{C^{2}n^{2}\varepsilon^{4}}=\frac1{C^{2}n\varepsilon^{2}}$ 以下である。
+
+::: hypcheck
+- **$V\le\varepsilon^{2}$**：Step 2 で、$Z$ の有限性と分散の評価に使った。$K\le\varepsilon^{2}$ だけでは分散が抑えられない。
+- **$\Pi(B)>0$**：Step 1 の正規化に使った。
+:::
+:::
+
+## 全変動距離の検定 {#stat:sec-barate-tests}
+
+::: lemma 全変動距離の球に対する検定 {#stat:tv-ball-test keywords="for theta_1 with delta = ||P_theta1 - P_0||_TV > 0 the test 1{P_n(A) - P_0(A) > delta/2}, A = {p_theta1 > p_0}, has type I error <= exp(-n delta^2/2) and type II error <= exp(-n delta^2/8) uniformly over the total variation ball of radius delta/4 around theta_1" index="全変動距離の球に対する検定|ぜんへんどうきょりのたまにたいするけんてい"}
+$\theta_{1}\in\Theta$ で $\delta\defeq d(\theta_{1},p_{0})>0$ とする。$A\defeq\{p_{\theta_{1}}>p_{0}\}$、$\mathbb{P}_{n}(A)\defeq\frac1n\sum_{i}\mathbf{1}_{A}(X_{i})$ とし、$\phi_{n}\defeq\mathbf{1}\{\mathbb{P}_{n}(A)-P_{0}(A)>\delta/2\}$ とおくと、
+$$
+P_{0}^{n}\phi_{n}\le e^{-n\delta^{2}/2},\qquad\sup_{\theta:d(\theta,\theta_{1})\le\delta/4}P_{\theta}^{n}(1-\phi_{n})\le e^{-n\delta^{2}/8}
+$$
+である。
+:::
+
+::: proof
+\ref{stat:total-variation-formula} の証明から $P_{\theta_{1}}(A)-P_{0}(A)=\delta$ である。$P_{0}$ のもとで $\mathbf{1}_{A}(X_{i})$ は $[0,1]$ に値をとる独立同分布な確率変数なので、\ref{prb:hoeffding-inequality.1}（$t=n\delta/2$）から $P_{0}^{n}\phi_{n}\le e^{-2(n\delta/2)^{2}/n}=e^{-n\delta^{2}/2}$ である。$d(\theta,\theta_{1})\le\delta/4$ なら $P_{\theta}(A)-P_{0}(A)\ge P_{\theta_{1}}(A)-P_{0}(A)-\abs{P_{\theta}(A)-P_{\theta_{1}}(A)}\ge\frac34\delta$ なので、$\{\phi_{n}=0\}\subseteq\{\mathbb{P}_{n}(A)-P_{\theta}(A)\le-\delta/4\}$ であり、\ref{prb:hoeffding-inequality.2} からその確率は $e^{-2(n\delta/4)^{2}/n}=e^{-n\delta^{2}/8}$ 以下である。
+:::
+
+::: lemma 被覆による検定 {#stat:entropy-tests keywords="combining total variation ball tests over a cover: for Theta' with covering number N = N(epsilon, Theta', d) and M >= 8 there is a test with P_0^n phi <= N exp(-n M^2 epsilon^2/2) and type II error <= exp(-n M^2 epsilon^2/8) on {theta in Theta': d(theta, p_0) > M epsilon}" index="被覆による検定|ひふくによるけんてい" refname="被覆による検定"}
+可測集合 $\Theta'\subseteq\Theta$、$\varepsilon>0$、$M\ge8$ について、$N\defeq N(\varepsilon,\Theta',d)<\infty$ なら、検定 $\phi_{n}$ で
+$$
+P_{0}^{n}\phi_{n}\le Ne^{-nM^{2}\varepsilon^{2}/2},\qquad\sup_{\theta\in\Theta',\ d(\theta,p_{0})>M\varepsilon}P_{\theta}^{n}(1-\phi_{n})\le e^{-nM^{2}\varepsilon^{2}/8}
+$$
+をみたすものがある。
+:::
+
+::: proof
+$S\defeq\{\theta\in\Theta':d(\theta,p_{0})>M\varepsilon\}$ とし、$\Theta'$ を覆う $N$ 個の球 $\{d(\cdot,c_{l})\le\varepsilon\}$ をとる。$S$ と交わる球ごとに、交わりの点 $\theta_{l}$ を一つ選ぶ（有限個の選択）。$\delta_{l}\defeq d(\theta_{l},p_{0})>M\varepsilon\ge8\varepsilon$ である。その球の点 $\theta$ は三角不等式から $d(\theta,\theta_{l})\le2\varepsilon\le\delta_{l}/4$ をみたす。$\theta_{l}$ について \ref{stat:tv-ball-test} の検定 $\phi_{n,l}$ をとり、$\phi_{n}\defeq\max_{l}\phi_{n,l}$ とおく。$P_{0}^{n}\phi_{n}\le\sum_{l}P_{0}^{n}\phi_{n,l}\le Ne^{-nM^{2}\varepsilon^{2}/2}$ である。$\theta\in S$ なら、$\theta$ を含む球は $S$ と交わるので、その $l$ について $P_{\theta}^{n}(1-\phi_{n})\le P_{\theta}^{n}(1-\phi_{n,l})\le e^{-n\delta_{l}^{2}/8}\le e^{-nM^{2}\varepsilon^{2}/8}$ である。
+:::
+
+## 収縮率の定理 {#stat:sec-barate-theorem}
+
+::: theorem 事後収縮率の一般定理 {#stat:contraction-rate keywords="Ghosal-Ghosh-van der Vaart theorem (Ann. Statist. 2000) in total variation: if n epsilon_n^2 -> infinity and there are sieves Theta_n and C > 0 with log N(epsilon_n, Theta_n, d) <= n epsilon_n^2, Pi_n(Theta \ Theta_n) <= exp(-(C + 4) n epsilon_n^2) and Pi_n(B(epsilon_n)) >= exp(-C n epsilon_n^2), then E_0 Pi_n(d(theta, p_0) > M epsilon_n | X_1..X_n) -> 0 for every M >= 8 with M^2 > 8(C + 2)" index="事後収縮率|じごしゅうしゅくりつ, 収縮率の一般定理|しゅうしゅくりつのいっぱんていり, エントロピー条件|えんとろぴーじょうけん, ふるい|ふるい" refname="事後収縮率の一般定理"}
+$\varepsilon_{n}>0$ を $n\varepsilon_{n}^{2}\to\infty$ となる数列、$\Pi_{n}$ を $\Theta$ 上の事前分布の列とし、可測集合 $\Theta_{n}\subseteq\Theta$ と定数 $C>0$ が次をみたすとする。
+1. （エントロピー条件）$\log N(\varepsilon_{n},\Theta_{n},d)\le n\varepsilon_{n}^{2}$。
+2. （ふるいの外）$\Pi_{n}(\Theta\setminus\Theta_{n})\le e^{-(C+4)n\varepsilon_{n}^{2}}$。
+3. （事前確率の条件）$\Pi_{n}(B(\varepsilon_{n}))\ge e^{-Cn\varepsilon_{n}^{2}}$。
+
+このとき、$M\ge8$ かつ $M^{2}>8(C+2)$ をみたす $M$ について
+$$
+E_{0}\bigl[\Pi_{n}(\{\theta:d(\theta,p_{0})>M\varepsilon_{n}\}\mid X_{1..n})\bigr]\to0
+$$
+である。特に、事後分布は $P_{0}$ のまわりに（全変動距離で）速さ $\varepsilon_{n}$ で収縮する。
+:::
+
+::: intuition
+収縮率 $\varepsilon_{n}$ は、二つの量のつり合いで決まる：真の分布の半径 $\varepsilon_{n}$ の近傍に事前分布がどれだけ確率を置くか（多いほど良い）と、モデルが半径 $\varepsilon_{n}$ の球の何個で覆えるか（少ないほど良い）。どちらも「$e^{n\varepsilon_{n}^{2}}$」という同じ尺度で比べられ、モデルが大きいほど、同じ精度を得るのに多くのデータが要る。
+:::
+
+::: proof
+**Step 1（三つの部分に分ける）.** 【主張：$U_{n}\defeq\{\theta:d(\theta,p_{0})>M\varepsilon_{n}\}$ について、$0<D_{n}<\infty$ の上で $\Pi_{n}(U_{n}\mid X)\le\phi_{n}+\frac{(1-\phi_{n})N_{n}^{(1)}+N_{n}^{(2)}}{D_{n}}$】$\phi_{n}$ は \ref{stat:entropy-tests}（$\Theta'=\Theta_{n}$、$\varepsilon=\varepsilon_{n}$）の検定とし、$N_{n}^{(1)}\defeq\int_{U_{n}\cap\Theta_{n}}R_{n}\,d\Pi_{n}$、$N_{n}^{(2)}\defeq\int_{\Theta\setminus\Theta_{n}}R_{n}\,d\Pi_{n}$ とおく。$\Pi_{n}(U_{n}\mid X)\le1$ と $\phi_{n}\in[0,1]$ から $\Pi_{n}(U_{n}\mid X)\le\phi_{n}+(1-\phi_{n})\Pi_{n}(U_{n}\mid X)$ で、$(1-\phi_{n})\Pi_{n}(U_{n}\mid X)\le\frac{(1-\phi_{n})N_{n}^{(1)}+N_{n}^{(2)}}{D_{n}}$ である。
+
+**Step 2（分母）.** 【主張：$E_{n}\defeq\{D_{n}\ge e^{-(C+2)n\varepsilon_{n}^{2}}\}$ について $P_{0}^{n}(E_{n}^{c})\to0$】\ref{stat:denominator-lower-bound}（$\varepsilon=\varepsilon_{n}$、$C=1$）と条件 3 から、確率 $1-\frac1{n\varepsilon_{n}^{2}}$ 以上で $D_{n}>\Pi_{n}(B(\varepsilon_{n}))e^{-2n\varepsilon_{n}^{2}}\ge e^{-(C+2)n\varepsilon_{n}^{2}}$ であり、$n\varepsilon_{n}^{2}\to\infty$ である。
+
+**Step 3（検定の第 1 種の誤り）.** 条件 1 と \ref{stat:entropy-tests} から $E_{0}[\phi_{n}]\le e^{n\varepsilon_{n}^{2}}e^{-nM^{2}\varepsilon_{n}^{2}/2}=e^{-(M^{2}/2-1)n\varepsilon_{n}^{2}}\to0$ である。
+
+**Step 4（分子）.** 【主張：$E_{0}[\mathbf{1}_{E_{n}}((1-\phi_{n})N_{n}^{(1)}+N_{n}^{(2)})/D_{n}]\to0$】$E_{n}$ の上で $1/D_{n}\le e^{(C+2)n\varepsilon_{n}^{2}}$ である。トネリの定理から、\ref{stat:sec-basch-notation} と同じく
+$$
+E_{0}[(1-\phi_{n})N_{n}^{(1)}]\le\int_{U_{n}\cap\Theta_{n}}P_{\theta}^{n}(1-\phi_{n})\,\Pi_{n}(d\theta)\le e^{-nM^{2}\varepsilon_{n}^{2}/8},\qquad E_{0}[N_{n}^{(2)}]\le\Pi_{n}(\Theta\setminus\Theta_{n})\le e^{-(C+4)n\varepsilon_{n}^{2}}
+$$
+である。よって期待値は $e^{(C+2-M^{2}/8)n\varepsilon_{n}^{2}}+e^{-2n\varepsilon_{n}^{2}}$ 以下で、$M^{2}>8(C+2)$ と $n\varepsilon_{n}^{2}\to\infty$ から $0$ に収束する。
+
+**Step 5（結論）.** 事後確率は $1$ 以下なので、Step 1〜4 から
+$$
+E_{0}[\Pi_{n}(U_{n}\mid X)]\le E_{0}[\phi_{n}]+E_{0}\Bigl[\mathbf{1}_{E_{n}}\frac{(1-\phi_{n})N_{n}^{(1)}+N_{n}^{(2)}}{D_{n}}\Bigr]+P_{0}^{n}(E_{n}^{c})\to0
+$$
+である（$E_{n}$ の上では $D_{n}>0$、また $D_{n}<\infty$ は a.s.）。
+
+::: hypcheck
+- **条件 1（エントロピー）**：Step 3 で、検定の第 1 種の誤りを $e^{n\varepsilon_{n}^{2}}$ 個の検定の和で抑えるのに使った。
+- **条件 2（ふるいの外）**：Step 4 の $N_{n}^{(2)}$ に使った。ふるいの外では検定を作らず、事前確率の小ささだけで処理する。指数の $C+4$ は、分母の下界の $C+2$ に余裕 $2$ を加えたものである。
+- **条件 3（事前確率）**：Step 2 の分母の下界に使った。KL 近傍の $V\le\varepsilon^{2}$ の条件も、\ref{stat:denominator-lower-bound} を通してここで使っている。
+- **$n\varepsilon_{n}^{2}\to\infty$**：Step 2 のチェビシェフの評価と、Step 3・4 の指数が $-\infty$ に発散することに使った。$\varepsilon_{n}$ は $1/\sqrt n$ より速く小さくはできない。
+- **$M$ の大きさ**：$M\ge8$ は \ref{stat:entropy-tests} の球の半径の比に、$M^{2}>8(C+2)$ は Step 4 に使った。
+:::
+:::
+
+ヘリンガー距離 $h(p,q)\defeq(\int(\sqrt p-\sqrt q)^{2}d\mu)^{1/2}$ は $\norm{P-Q}_{\mathrm{TV}}\le h(p,q)$ をみたすので、ヘリンガー距離での収縮は全変動距離での収縮を導く。元の定理は、ヘリンガー距離（と、適当な検定をもつ一般の距離）について、局所的なエントロピーを使って述べられている。
+
+::: fact ヘリンガー距離での一般定理 {#stat:ggv-hellinger-fact keywords="Ghosal, Ghosh and van der Vaart (2000): the contraction theorem holds for the Hellinger distance and for metrics admitting exponentially powerful tests against balls, with the entropy condition on local covering numbers; applications include Dirichlet mixtures of normal densities" index="ガーサル–ゴーシュ–ファン・デル・ファールトの定理|がーさるごーしゅふぁんでるふぁーるとのていり"}
+\ref{stat:contraction-rate} と同じ形の結論が、全変動距離の代わりにヘリンガー距離で成り立つ（S. Ghosal, J. K. Ghosh and A. W. van der Vaart, "Convergence rates of posterior distributions", Ann. Statist. 28 (2000) 500–531）。ヘリンガー距離の球に対する指数的な検定は、ル・カムとビルジェの凸集合に対する検定の理論で作られる。ここでは証明しない。書誌は Project Euclid の記録（DOI 10.1214/aos/1016218228）で確認し、ヘリンガー距離で述べられていることは論文の要旨と Ghosal–van der Vaart の上記の本の第 8 章「Contraction Rates: General Theory」の紹介で確認した（2027-01-01。本文の定理番号は確かめていない）。正規分布のディリクレ過程混合による密度の推定への応用は S. Ghosal and A. W. van der Vaart, "Entropies and rates of convergence for maximum likelihood and Bayes estimation for mixtures of normal densities", Ann. Statist. 29 (2001) 1233–1263、独立同分布でない観測への拡張は同じ著者の "Convergence rates of posterior distributions for noniid observations", Ann. Statist. 35 (2007) 192–223 にある（二つの書誌は Project Euclid の記録で確認、2027-01-01）。
+:::
+
+## 例：有限集合の上の分布 {#stat:sec-barate-example}
+
+::: proposition 単体の上の一様な事前分布の収縮率 {#stat:simplex-contraction keywords="for data on a finite set {1, ..., k} with the uniform prior Dir(1, ..., 1) on the simplex and p_0 in the interior, the posterior contracts in total variation at rate epsilon_n = A sqrt(log n / n); prior mass of Kullback-Leibler balls via chi-square bounds, covering numbers of the simplex by rounding" index="単体の上の事前分布の収縮率|たんたいのうえのじぜんぶんぷのしゅうしゅくりつ"}
+$\mathfrak{X}=\{1,\dots,k\}$（$k\ge2$、$\mu$ は数え上げ測度）、$\Theta=\Delta_{k}$、$p_{\theta}=\theta$ とし、事前分布を $\Pi_{n}\defeq\mathrm{Dir}(1,\dots,1)$（$n$ によらない）、真の分布 $p_{0}$ を $m_{0}\defeq\min_{i}p_{0}(i)>0$ となるものとする。$A^{2}>k$ なら $\varepsilon_{n}\defeq A\sqrt{\log n/n}$ は \ref{stat:contraction-rate} の条件を $\Theta_{n}=\Theta$、$C=1$ で（十分大きな $n$ について）みたし、したがって $M\ge8$ について $E_{0}[\Pi_{n}(d(\theta,p_{0})>M\varepsilon_{n}\mid X)]\to0$ である。
+:::
+
+::: proof
+**Step 1（エントロピー）.** 【主張：$N(\varepsilon,\Delta_{k},d)\le(1+(k-1)/\varepsilon)^{k-1}$】$\eta\defeq\varepsilon/(k-1)$ とする。$u\in\Delta_{k}$ の第 $1$〜$k-1$ 座標を $\eta$ の整数倍に切り下げ、第 $k$ 座標を $1$ からの残りとした点 $v$ は $\Delta_{k}$ に属し（切り下げで和は増えない）、$\sum_{i<k}\abs{u_{i}-v_{i}}\le(k-1)\eta$、$\abs{u_{k}-v_{k}}\le(k-1)\eta$ なので $d(u,v)=\frac12\sum_{i}\abs{u_{i}-v_{i}}\le(k-1)\eta=\varepsilon$ である。そのような $v$ は $(1/\eta+1)^{k-1}$ 個以下である。よって $\log N(\varepsilon_{n},\Theta,d)\le(k-1)\log(1+(k-1)/\varepsilon_{n})$ で、右辺は $\frac{k-1}2\log n+O(\log\log n)$、$n\varepsilon_{n}^{2}=A^{2}\log n$ なので、十分大きな $n$ で条件 1 が成り立つ。条件 2 は $\Theta_{n}=\Theta$ なので自明である。
+
+**Step 2（KL 近傍の包含）.** 【主張：$0<\eta\le\frac12$、$\varepsilon^{2}\defeq2k\eta^{2}$ とすると、$\abs{p(i)-p_{0}(i)}\le\eta m_{0}$（すべての $i$）なら $p\in B(\varepsilon)$】$t_{i}\defeq p(i)/p_{0}(i)\in[1-\eta,1+\eta]\subseteq[\frac12,\frac32]$ である。$\log s\le s-1$ から
+$$
+K(p_{0};p)=\sum_{i}p_{0}(i)\log\frac{p_{0}(i)}{p(i)}\le\sum_{i}p_{0}(i)\Bigl(\frac{p_{0}(i)}{p(i)}-1\Bigr)=\sum_{i}\frac{(p_{0}(i)-p(i))^{2}}{p(i)}
+$$
+である（最後の等号は $\frac{p_{0}^{2}-p_{0}p}{p}=\frac{(p_{0}-p)^{2}}p+(p_{0}-p)$ と $\sum_{i}(p_{0}(i)-p(i))=0$ による）。$p(i)\ge m_{0}/2$ から右辺は $k\eta^{2}m_{0}^{2}/(m_{0}/2)\le2k\eta^{2}=\varepsilon^{2}$ である。また、$s\in[\frac12,\frac32]$ で $\abs{\log s}\le2\abs{s-1}$（$s\ge1$ では $\log s\le s-1$、$s<1$ では $-\log s\le\frac{1-s}s\le2(1-s)$）なので、$V(p_{0};p)=\sum_{i}p_{0}(i)(\log t_{i})^{2}\le4\eta^{2}\le\varepsilon^{2}$ である（$k\ge2$）。
+
+**Step 3（事前確率）.** 【主張：十分大きな $n$ で $\Pi(B(\varepsilon_{n}))\ge e^{-n\varepsilon_{n}^{2}}$】$\eta_{n}\defeq\varepsilon_{n}/\sqrt{2k}$ とおく（十分大きな $n$ で $\le\frac12$）。\ref{stat:gamma-dirichlet.2} から $\mathrm{Dir}(1,\dots,1)$ は、座標 $(v_{1},\dots,v_{k-1})$ について $\Delta^{\circ}$ の上の一定の密度 $\Gamma(k)=(k-1)!\ge1$ をもつ。$\abs{v_{i}-p_{0}(i)}\le\eta_{n}m_{0}/(k-1)$（$i<k$）なら $\abs{v_{k}-p_{0}(k)}\le\eta_{n}m_{0}$ で、どの座標も正なので $v\in\Delta^{\circ}$ であり、Step 2 から $v\in B(\varepsilon_{n})$ である。この立方体の体積から
+$$
+\Pi(B(\varepsilon_{n}))\ge\Bigl(\frac{2\eta_{n}m_{0}}{k-1}\Bigr)^{k-1}=\exp\Bigl(-(k-1)\log\frac{(k-1)\sqrt{2k}}{2m_{0}\varepsilon_{n}}\Bigr)
+$$
+である。指数の中の絶対値は $\frac{k-1}2\log n+O(\log\log n)$ で、$A^{2}>k>\frac{k-1}2$ から十分大きな $n$ で $n\varepsilon_{n}^{2}=A^{2}\log n$ 以下である。よって条件 3 が $C=1$ で成り立つ。$M\ge8$ なら $M^{2}\ge64>8(C+2)=24$ なので、\ref{stat:contraction-rate} から結論が従う。
+:::
+
+この例の真の収縮率は $1/\sqrt n$ で（\ref{stat:bvm} の状況）、一般定理は $\sqrt{\log n}$ の因子だけ損をしている。これは、事前確率の条件とエントロピー条件を一つの尺度 $\varepsilon_{n}$ で比べるための代償で、局所的なエントロピーを使うと取り除けることが知られている（Ghosal–van der Vaart の上記の本の第 8 章による。ここでは扱わない）。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** 真の分布がモデルに入っていることは使っていない。$p_{0}$ がモデルの外でも、条件 3 が成り立てば（モデルが $p_{0}$ を相対エントロピーで $\varepsilon_{n}$ の精度で近似できれば）結論は成り立つ。全変動距離は、検定を \ref{stat:tv-ball-test} のような初等的な形で作れることにしか使っていない。$M\ge8$ という定数は証明の都合で、本質的ではない。
+
+**変形と一般化.** 事前分布を $n$ に依存させてよいことは、モデルの複雑さを $n$ とともに増やす（ふるいの大きさを調整する）事前分布を扱うのに重要である。滑らかさ $\beta$ の密度を推定する多くのモデルでは、適切な事前分布で収縮率 $n^{-\beta/(2\beta+1)}$（対数の因子を除く）が得られ、これはミニマックスの速さと一致することが知られている（Ghosal–van der Vaart の上記の本の第 8〜10 章の主題。ここでは扱わない）。未知の滑らかさに自動的に適応する事前分布の研究（適応）も、同じ定理の枠組みで行われる。
+
+**高い視点から.** 収縮率の定理は、情報理論の言葉で読むことができる。事前確率の条件は「真の分布を $n\varepsilon_{n}^{2}$ ナットの符号長で記述できる」こと、エントロピー条件は「モデル全体を $n\varepsilon_{n}^{2}$ ナットで符号化できる」ことで、$n$ 個のデータが持つ情報（$n\varepsilon_{n}^{2}$ 程度）がこれらに釣り合う精度 $\varepsilon_{n}$ までしか、推定はできない。比喩で言えば、事後分布は、候補の密度たちが $n$ 回の討論で生き残りを争うトーナメントで、候補の数（エントロピー）が多すぎると偽の候補が偶然勝ち残り、真実の近くの候補への初期の支持（事前確率）が少なすぎると真実の近くの候補が早々に脱落する。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

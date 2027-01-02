@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>関数符号とそのパラメータ | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/07-information-coding/05-algebraic-geometry-codes/01-function-codes.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 関数符号とそのパラメータ {#code:page-function-codes keywords="algebraic geometry codes (Goppa codes): function code C_L(D,G) of an algebraic function field over F_q, evaluation map at rational places, dimension k = l(G) - l(G - D), k = deg G + 1 - g for 2g - 2 < deg G < n, minimum distance d >= n - deg G, designed distance, Singleton defect k + d >= n + 1 - g, genus zero codes are generalized Reed-Solomon codes"}
+
+リード–ソロモン符号（\tref{code:reed-solomon-code}）は、次数の低い多項式の値を $\mathbb{F}_{q}$ の点で並べた符号であり、多項式が次数より多くの根をもたないことから最小距離が保証された。多項式を「無限遠にだけ極をもつ有理関数」とみなすと、この構成は、有限体上の代数関数体の「ある因子で極を抑えた関数」の値を次数 $1$ の素点で並べる構成に一般化できる。これが V. D. Goppa による**代数幾何符号**（ゴッパ符号）である。このページでは関数符号 $C_{\mathcal{L}}(D,G)$ を定義し（\tref{code:function-code}）、その次元と最小距離をリーマン–ロッホの定理から求める（\ref{code:function-code-parameters}）。最小距離の評価はシングルトン限界から種数 $g$ だけしか離れない（\ref{code:function-code-singleton-defect}）。種数 $0$ の場合はリード–ソロモン符号とその一般化に戻る（\ref{code:genus-zero-grs}）。
+
+> 歴史：V. D. Goppa, *Codes associated with divisors*, Problemy Peredachi Informatsii 13 (1977), no. 1, 33–39（英訳 Problems Inform. Transmission 13 (1977), 22–27）は、代数関数体の因子に付随する線形符号を導入し、その大きさと重みをリーマン–ロッホの定理で評価した。続く V. D. Goppa, *Codes on algebraic curves*, Dokl. Akad. Nauk SSSR 259 (1981), no. 6, 1289–1290（英訳 Soviet Math. Dokl. 24 (1981), 170–172）で、代数曲線の上の符号として現在の形の構成が述べられた（書誌と要旨は Math-Net.ru の記録と Magma の文献表の検索結果で確認、2027-01-01。本文は読んでいない）。議論の順序は H. Stichtenoth, *Algebraic Function Fields and Codes*, 2nd ed., GTM 254, Springer, 2009 の第 2 章を参考にした（書誌による）。
+
+## 記法と定義の確認 {#code:sec-fc-notation}
+
+::: notation
+- $q$ は素数の冪、$F/\mathbb{F}_{q}$ は $\mathbb{F}_{q}$ を完全定数体とする一変数代数関数体（\ref{ag:ff-function-field}, \ref{ag:ff-constant-field}）、$g$ はその種数（\ref{ag:ff-genus}）である。素点 $P$ の付値を $v_{P}$、付値環を $\mathcal{O}_{P}$、素点の次数を $\deg P$ と書く（\ref{ag:ff-place}, \ref{ag:ff-place-degree}）。
+- 因子、因子の次数、$A\le B$、台は \ref{ag:ff-divisor}、主因子 $(z)$ は \ref{ag:ff-principal-divisor}、リーマン–ロッホ空間 $\mathcal{L}(A)=\{z\in F : z=0\text{ または }(z)\ge-A\}$ と $\ell(A)=\dim_{\mathbb{F}_{q}}\mathcal{L}(A)$ は \ref{ag:ff-riemann-roch-space}, \ref{ag:ff-dimension-difference} による。$\deg A<0$ なら $\mathcal{L}(A)=0$ である（\ref{ag:ff-riemann-roch-space-basic.5}）。
+- **次数 $1$ の素点の値.** $\deg P=1$ なら、剰余体 $F_{P}=\mathcal{O}_{P}/P$ は $\mathbb{F}_{q}$ 上 $1$ 次元なので、$\mathbb{F}_{q}\subset\mathcal{O}_{P}$ の像と一致する。この同一視で、$z\in\mathcal{O}_{P}$ の剰余類 $z(P)$ を $\mathbb{F}_{q}$ の元とみなす。$z\mapsto z(P)$ は環準同型 $\mathcal{O}_{P}\to\mathbb{F}_{q}$ で、定数 $a\in\mathbb{F}_{q}$ では $a(P)=a$、核は $\{z : v_{P}(z)\ge1\}$ である。
+- 線形符号・$[n,k,d]$ 符号・生成行列は \tref{code:linear-code}, \ref{code:generator-check-matrix}、最小距離が最小重みに等しいことは \ref{code:min-distance-min-weight}、シングルトン限界と MDS 符号は \tref{code:singleton-bound}, \tref{code:mds-code} による。
+- **選択公理**：代数関数体の系列の結果を通して従属選択公理（DC）を使う（\ref{ag:ff-riemann-roch} などの主張に付いた「（DC）」）。このページで新たに選ぶものは有限個である。
+:::
+
+## 関数符号 {#code:sec-fc-definition}
+
+この系列では、次の状況を**標準的な設定**とよぶ：$P_{1},\dots,P_{n}$ は $F/\mathbb{F}_{q}$ の相異なる次数 $1$ の素点、$D\defeq P_{1}+\dots+P_{n}$、$G$ は因子で、すべての $i$ について $v_{P_{i}}(G)=0$（$G$ の台は $D$ の台と交わらない）とする。
+
+::: lemma 評価写像 {#code:evaluation-map keywords="evaluation map ev_D: L(G) -> F_q^n, f -> (f(P_1),...,f(P_n)), is well defined and F_q-linear when supp G is disjoint from the P_i" index="評価写像|ひょうかしゃぞう"}
+（DC）標準的な設定のもとで、$f\in\mathcal{L}(G)$ はすべての $i$ で $f\in\mathcal{O}_{P_{i}}$ をみたし、
+$$
+\operatorname{ev}_{D}:\mathcal{L}(G)\to\mathbb{F}_{q}^{n},\qquad f\mapsto\bigl(f(P_{1}),\dots,f(P_{n})\bigr)
+$$
+は $\mathbb{F}_{q}$ 線形写像である。
+:::
+
+::: proof
+$0\ne f\in\mathcal{L}(G)$ なら $v_{P_{i}}(f)\ge-v_{P_{i}}(G)=0$ なので $f\in\mathcal{O}_{P_{i}}$ であり、$f=0$ でも $f\in\mathcal{O}_{P_{i}}$ である。$f\mapsto f(P_{i})$ は環準同型なので加法を保ち、$a\in\mathbb{F}_{q}$ について $(af)(P_{i})=a(P_{i})f(P_{i})=af(P_{i})$ である。ゆえに各成分が $\mathbb{F}_{q}$ 線形であり、$\operatorname{ev}_{D}$ も $\mathbb{F}_{q}$ 線形である。
+:::
+
+::: definition 関数符号 {#code:function-code keywords="function code (algebraic geometry code, Goppa code) C_L(D,G) = ev_D(L(G)) of length n over F_q" index="関数符号|かんすうふごう, 代数幾何符号|だいすうきかふごう, ゴッパ符号（代数幾何）|ごっぱふごうだいすうきか, AG 符号|えーじーふごう" refname="関数符号"}
+標準的な設定のもとで、$\operatorname{ev}_{D}$ の像
+$$
+C_{\mathcal{L}}(D,G)\defeq\bigl\{\bigl(f(P_{1}),\dots,f(P_{n})\bigr) : f\in\mathcal{L}(G)\bigr\}\subset\mathbb{F}_{q}^{n}
+$$
+を $D$ と $G$ に付随する**関数符号**（**代数幾何符号**、**ゴッパ符号**）という。\ref{code:evaluation-map} から、これは $\mathbb{F}_{q}$ 上の長さ $n$ の線形符号である。$n-\deg G$ を $C_{\mathcal{L}}(D,G)$ の**設計距離**という。
+:::
+
+::: intuition
+曲線の上の「極を $G$ で許した範囲に抑えた関数」を一つ選び、その関数の値を $n$ 個の有理点で読み上げたものが符号語である。関数の零点の個数は極の量で抑えられるので、$0$ でない関数の値はあまり多くの点で $0$ にならず、符号語の重みが大きくなる。
+:::
+
+::: example
+$F=\mathbb{F}_{q}(x)$、$P_{\infty}$ を無限遠素点とし、相異なる $\alpha_{1},\dots,\alpha_{n}\in\mathbb{F}_{q}$ について $P_{i}$ を $x-\alpha_{i}$ の零点とする（\ref{ag:ff-rational-places}）。$G=rP_{\infty}$（$r\ge0$）なら、$\mathcal{L}(rP_{\infty})$ は次数 $r$ 以下の多項式全体であり（\ref{ag:ff-rational-riemann-roch-space}）、多項式 $f$ について $f(P_{i})=f(\alpha_{i})$ である（$f-f(\alpha_{i})$ は $x-\alpha_{i}$ で割り切れるので $v_{P_{i}}(f-f(\alpha_{i}))\ge1$）。ゆえに $C_{\mathcal{L}}(D,rP_{\infty})$ は、次数 $r$ 以下の多項式の値を $\alpha_{1},\dots,\alpha_{n}$ で並べた符号であり、$r+1\le n$ ならリード–ソロモン符号 $\mathrm{RS}_{r+1}$ である（\ref{code:genus-zero-grs} で一般の形を示す）。
+:::
+
+## 次元と最小距離 {#code:sec-fc-parameters}
+
+::: theorem 関数符号のパラメータ {#code:function-code-parameters keywords="parameters of the function code C_L(D,G): kernel of ev_D is L(G - D), k = l(G) - l(G - D); if deg G < n then ev_D is injective and k = l(G) >= deg G + 1 - g; if moreover 2g - 2 < deg G then k = deg G + 1 - g; if deg G < n and k >= 1 then d >= n - deg G (Goppa bound)" index="関数符号のパラメータ|かんすうふごうのぱらめーた, ゴッパの限界|ごっぱのげんかい, 設計距離|せっけいきょり" refname="関数符号のパラメータ"}
+（DC）標準的な設定のもとで、$C\defeq C_{\mathcal{L}}(D,G)$、$k\defeq\dim_{\mathbb{F}_{q}}C$ とおく。
+1. $\operatorname{ev}_{D}$ の核は $\mathcal{L}(G-D)$ であり、$k=\ell(G)-\ell(G-D)$ である。
+2. $\deg G<n$ なら $\operatorname{ev}_{D}$ は単射で、$k=\ell(G)\ge\deg G+1-g$ である。
+3. $2g-2<\deg G<n$ なら $k=\deg G+1-g$ である。
+4. $\deg G<n$ かつ $k\ge1$ なら、$C$ の最小距離 $d$ は $d\ge n-\deg G$ をみたす。
+:::
+
+::: intuition
+符号の次元は「使える関数の数」であり、リーマン–ロッホの定理がそれを $\deg G+1-g$ と数える。最小距離は「関数が消える点の数の上限」で決まり、零点の個数は極の量 $\deg G$ を超えない。$\deg G$ を大きくすると次元は増え、距離の保証は減る。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：$f\in\mathcal{L}(G)$ について、$\operatorname{ev}_{D}(f)=0$ と $f\in\mathcal{L}(G-D)$ は同値】 $f(P_{i})=0$ は $v_{P_{i}}(f)\ge1$ と同値である（記法の確認の、剰余写像の核）。$v_{P_{i}}(G-D)=v_{P_{i}}(G)-1=-1$ であり、$P_{i}$ 以外の素点 $P$ では $v_{P}(G-D)=v_{P}(G)$ なので、$f\ne0$ について、$f\in\mathcal{L}(G-D)$ は「$f\in\mathcal{L}(G)$ かつすべての $i$ で $v_{P_{i}}(f)\ge1$」と同値である。ゆえに核は $\mathcal{L}(G-D)$ であり（$G-D\le G$ から $\mathcal{L}(G-D)\subset\mathcal{L}(G)$）、次元定理から $k=\ell(G)-\ell(G-D)$ である。
+
+**Step 2（2）.** 【主張：$\deg G<n$ なら $\mathcal{L}(G-D)=0$ で $k=\ell(G)\ge\deg G+1-g$】 $\deg(G-D)=\deg G-n<0$ なので $\mathcal{L}(G-D)=0$ であり（\ref{ag:ff-riemann-roch-space-basic.5}）、Step 1 から $\operatorname{ev}_{D}$ は単射で $k=\ell(G)$ である。リーマンの不等式（\ref{ag:ff-riemann-theorem.2}）から $\ell(G)\ge\deg G+1-g$ である。
+
+**Step 3（3）.** $\deg G\ge2g-1$ なので \ref{ag:ff-rr-consequences.2} から $\ell(G)=\deg G+1-g$ であり、Step 2 と合わせて $k=\deg G+1-g$ である。
+
+**Step 4（4）.** 【主張：$0$ でない符号語の重みは $n-\deg G$ 以上】 $0\ne c\in C$ をとり、その重みを $w$ とする。$c=\operatorname{ev}_{D}(f)$ となる $f\in\mathcal{L}(G)$ をとると、$c\ne0$ から $f\ne0$ である。$c$ の成分が $0$ になる添字を $i_{1},\dots,i_{n-w}$ とし、$D'\defeq P_{i_{1}}+\dots+P_{i_{n-w}}$ とおく。Step 1 と同じ理由で $f\in\mathcal{L}(G-D')$ であり、$f\ne0$ なので \ref{ag:ff-riemann-roch-space-basic.5} から $\deg(G-D')\ge0$、すなわち $n-w\le\deg G$ である。ゆえに $w\ge n-\deg G$ であり、\ref{code:min-distance-min-weight} から $d\ge n-\deg G$ である（$k\ge1$ なので $C$ は $2$ 個以上の元をもち、最小距離が定まる）。
+
+::: hypcheck
+- **前提「$v_{P_{i}}(G)=0$」**：\ref{code:evaluation-map} で値 $f(P_{i})$ を定めるのと、Step 1 で $v_{P_{i}}(G-D)=-1$ とするのに使った。$P_{i}$ が $G$ の台に入ると、$\mathcal{L}(G)$ の元が $P_{i}$ に極をもちうるので値が定まらない（$P_{i}$ の局所パラメータ $t$ を掛けて値をとる変形はあるが、符号は $t$ の選び方による）。
+- **前提「$P_{i}$ は次数 $1$」**：値 $f(P_{i})$ を $\mathbb{F}_{q}$ の元とみなすのに使った。次数 $r$ の素点の剰余体は $\mathbb{F}_{q^{r}}$ で、値は $\mathbb{F}_{q^{r}}$ に入る。
+- **前提「$P_{i}$ は相異なる」**：Step 1 で $D$ の係数がすべて $1$ であること、すなわち $f(P_{i})=0$ と $v_{P_{i}}(f)\ge v_{P_{i}}(D)$ の同値に使った。
+- **前提「$\deg G<n$」**：2 と 4 で使った。$\deg G\ge n$ では $\operatorname{ev}_{D}$ が単射とは限らず（たとえば $G\ge D$ なら $\mathcal{L}(G-D)\ni1$）、4 の右辺は $0$ 以下で意味がない。
+- **前提「$\mathbb{F}_{q}$ が完全定数体」**：リーマンの不等式と \ref{ag:ff-rr-consequences} で種数を使うのに必要である。
+:::
+:::
+
+::: corollary シングルトン限界からのずれ {#code:function-code-singleton-defect keywords="for an algebraic geometry code with deg G < n and k >= 1: k + d >= n + 1 - g, so the Singleton defect n + 1 - k - d is at most g; genus zero codes are MDS" index="シングルトン限界からのずれ|しんぐるとんげんかいからのずれ, シングルトン欠損|しんぐるとんけっそん" refname="関数符号のシングルトン限界からのずれ"}
+（DC）標準的な設定のもとで $\deg G<n$、$k\ge1$ とすると、$C_{\mathcal{L}}(D,G)$ の次元 $k$ と最小距離 $d$ は
+$$
+n+1-g\le k+d\le n+1
+$$
+をみたす。とくに $g=0$ なら $C_{\mathcal{L}}(D,G)$ は MDS 符号である。
+:::
+
+::: intuition
+どんな線形符号でも次元と最小距離の和は $n+1$ を超えない（シングルトン限界）。関数符号では、その上限から種数の分しか損をしない。種数は曲線の「ねじれ具合」で、符号を作るときの税金のようなものである。
+:::
+
+::: proof
+\ref{code:function-code-parameters.2} と \ref{code:function-code-parameters.4} から $k\ge\deg G+1-g$, $d\ge n-\deg G$ であり、足して $k+d\ge n+1-g$ である。上からの評価は、$\abs{C}=q^{k}$ とシングルトン限界（\tref{code:singleton-bound}）の $q^{k}\le q^{n-d+1}$ から従う。$g=0$ なら二つの評価が一致して $k+d=n+1$ であり、これは $\abs{C}=q^{n-d+1}$、すなわち MDS 符号であることにほかならない（\tref{code:mds-code}）。
+:::
+
+::: example 生成行列の作り方
+$\deg G<n$ とし、$f_{1},\dots,f_{k}$ を $\mathcal{L}(G)$ の $\mathbb{F}_{q}$ 基底とする。$\operatorname{ev}_{D}$ は単射なので $\operatorname{ev}_{D}(f_{1}),\dots,\operatorname{ev}_{D}(f_{k})$ は $C_{\mathcal{L}}(D,G)$ の基底であり、$(j,i)$ 成分が $f_{j}(P_{i})$ の $k\times n$ 行列は $C_{\mathcal{L}}(D,G)$ の生成行列である（\ref{code:generator-check-matrix}）。具体的な曲線では、$G=mP_{\infty}$ の形にとって、無限遠の一点にだけ極をもつ関数の単項式で基底を書くのが普通である（\see{code:page-elliptic-hermitian-codes}）。
+:::
+
+## 種数 0 の符号とリード–ソロモン符号 {#code:sec-fc-genus-zero}
+
+::: definition 一般化リード–ソロモン符号 {#code:generalized-reed-solomon keywords="generalized Reed-Solomon code GRS_k(alpha, v) = {(v_1 f(alpha_1), ..., v_n f(alpha_n)) : deg f < k} for distinct alpha_i in F_q and nonzero v_i" index="一般化リード–ソロモン符号|いっぱんかりーどそろもんふごう, GRS 符号|じーあーるえすふごう" refname="一般化リード–ソロモン符号"}
+$\mathbb{F}_{q}$ の相異なる元の列 $\alpha=(\alpha_{1},\dots,\alpha_{n})$、$0$ でない元の列 $v=(v_{1},\dots,v_{n})$、$1\le k\le n$ について
+$$
+\mathrm{GRS}_{k}(\alpha,v)\defeq\bigl\{\bigl(v_{1}f(\alpha_{1}),\dots,v_{n}f(\alpha_{n})\bigr) : f\in\mathbb{F}_{q}[x],\ \deg f<k\bigr\}
+$$
+を**一般化リード–ソロモン符号**という（$f=0$ も含める）。$v=(1,\dots,1)$ のときがリード–ソロモン符号 $\mathrm{RS}_{k}$（\tref{code:reed-solomon-code}）である。
+:::
+
+::: intuition
+リード–ソロモン符号の各座標に、$0$ でない定数を掛けて目盛りを付け替えたものである。座標ごとの定数倍はハミング重みを変えないので、パラメータはリード–ソロモン符号と同じ $[n,k,n-k+1]$ になる。
+:::
+
+::: theorem 種数 0 の関数符号は一般化リード–ソロモン符号 {#code:genus-zero-grs keywords="every function code of a genus zero function field over F_q is a generalized Reed-Solomon code; for F = F_q(x), D = zeros of x - alpha_i and G = (k-1) P_infinity, C_L(D,G) = RS_k" index="種数 0 の関数符号|しゅすうぜろのかんすうふごう" refname="種数 0 の関数符号は一般化リード–ソロモン符号"}
+（DC）$F=\mathbb{F}_{q}(x)$、$P_{\infty}$ を無限遠素点とし、相異なる $\alpha_{1},\dots,\alpha_{n}\in\mathbb{F}_{q}$ について $P_{i}$ を $x-\alpha_{i}$ の零点、$D=P_{1}+\dots+P_{n}$ とする。$G$ を $v_{P_{i}}(G)=0$（すべての $i$）をみたす因子とし、$0\le\deg G\le n-1$ とおき、$k\defeq\deg G+1$ とする。
+1. $G=(k-1)P_{\infty}$ なら $C_{\mathcal{L}}(D,G)=\mathrm{RS}_{k}$ である。
+2. 一般の $G$ について、$0$ でない $v_{1},\dots,v_{n}\in\mathbb{F}_{q}$ があって $C_{\mathcal{L}}(D,G)=\mathrm{GRS}_{k}(\alpha,v)$ である。
+3. 種数 $0$ の任意の関数体 $F'/\mathbb{F}_{q}$ の関数符号 $C_{\mathcal{L}}(D',G')$（$0\le\deg G'<n$）で、$D'$ の台の外に次数 $1$ の素点があるもの（$n\le q$ なら必ずある）は、ある一般化リード–ソロモン符号に一致する。
+:::
+
+::: intuition
+有理関数体の上の関数符号は、多項式の値を並べた符号に、座標ごとの定数倍を付けたものしかない。種数 $0$ の曲線はすべて射影直線なので、種数 $0$ の代数幾何符号はリード–ソロモン符号の仲間に尽きる。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：$C_{\mathcal{L}}(D,(k-1)P_{\infty})=\mathrm{RS}_{k}$】 $\mathcal{L}((k-1)P_{\infty})$ は次数 $k-1$ 以下の多項式全体であり（\ref{ag:ff-rational-riemann-roch-space}）、多項式 $f$ について $f(P_{i})=f(\alpha_{i})$ である（$x-\alpha_{i}$ は $f-f(\alpha_{i})$ を割り切るので $v_{P_{i}}(f-f(\alpha_{i}))\ge1$）。ゆえに $C_{\mathcal{L}}(D,(k-1)P_{\infty})$ は $\{(f(\alpha_{1}),\dots,f(\alpha_{n})) : \deg f<k\}=\mathrm{RS}_{k}$ である。
+
+**Step 2（$G$ を $(k-1)P_{\infty}$ に移す）.** 【主張：$z\in F^{\times}$ があって $G=(k-1)P_{\infty}+(z)$、かつすべての $i$ で $v_{P_{i}}(z)=0$】 \ref{ag:ff-rational-places} から、$P_{\infty}$ 以外の素点 $P$ はモニックな既約多項式 $p_{P}$ に対応し、$\deg P=\deg p_{P}$ である。$G=n_{\infty}P_{\infty}+\sum_{P\ne P_{\infty}}n_{P}P$ と書き、$z\defeq\prod_{P\ne P_{\infty}}p_{P}^{\,n_{P}}$ とおく。$P\ne P_{\infty}$ では $v_{P}(z)=n_{P}$（相異なるモニックな既約多項式は互いに素）であり、$v_{P_{\infty}}(z)=-\sum_{P\ne P_{\infty}}n_{P}\deg P$ である（\ref{ag:ff-rational-places.2}）。ゆえに $G-(z)$ は $P_{\infty}$ だけに係数 $n_{\infty}+\sum_{P\ne P_{\infty}}n_{P}\deg P=\deg G=k-1$ をもつ因子、すなわち $G=(k-1)P_{\infty}+(z)$ である。$P_{i}\ne P_{\infty}$ なので $v_{P_{i}}(z)=v_{P_{i}}(G)=0$ である。
+
+**Step 3（2）.** 【主張：$v_{i}\defeq z^{-1}(P_{i})$ とおくと $C_{\mathcal{L}}(D,G)=\mathrm{GRS}_{k}(\alpha,v)$】 \ref{ag:ff-riemann-roch-space-basic.3} から、$h\mapsto hz^{-1}$ は同型 $\mathcal{L}((k-1)P_{\infty})\to\mathcal{L}((k-1)P_{\infty}+(z))=\mathcal{L}(G)$ である。$v_{P_{i}}(z^{-1})=0$ なので $z^{-1}\in\mathcal{O}_{P_{i}}$ で $v_{i}=z^{-1}(P_{i})\ne0$ である。剰余写像は環準同型なので、次数 $k-1$ 以下の多項式 $h$ について $(hz^{-1})(P_{i})=h(\alpha_{i})v_{i}$ である。ゆえに $C_{\mathcal{L}}(D,G)=\{(v_{1}h(\alpha_{1}),\dots,v_{n}h(\alpha_{n})) : \deg h<k\}$ である。
+
+**Step 4（3）.** 【主張：種数 $0$ の $F'$ の符号も 2 の形】 $F'/\mathbb{F}_{q}$ の種数が $0$ なら、\ref{ag:zc-genus-zero} から次数 $1$ の素点はちょうど $q+1$ 個あるので、$n\le q$ なら $D'$ の台の外に次数 $1$ の素点 $Q$ がある。\ref{ag:ff-genus-zero-rational} から $t\in\mathcal{L}(Q)\setminus\mathbb{F}_{q}$ をとると、$F'=\mathbb{F}_{q}(t)$ で、$Q$ は $t$ のただ一つの極である。$t$ の極が $Q$ だけで $v_{Q}(t)=-1$ なので、$Q$ は $\mathbb{F}_{q}(t)$ の無限遠素点であり（\ref{ag:ff-rational-places.2} の付値は $v(t)=-1$ をみたすただ一つの素点）、$D'$ の素点 $P_{i}'$ は $Q$ 以外の次数 $1$ の素点なので、$\alpha_{i}\defeq t(P_{i}')\in\mathbb{F}_{q}$ について $t-\alpha_{i}$ の零点である（\ref{ag:ff-rational-places.1}）。素点が相異なるので $\alpha_{i}$ も相異なる。ゆえに $t$ を $x$ とみて 2 が当てはまる。
+
+::: hypcheck
+- **前提「$v_{P_{i}}(G)=0$」**：Step 2・3 で $v_{P_{i}}(z)=0$、したがって $v_{i}\ne0$ を得るのに使った。
+- **前提「$\deg G\le n-1$」**：$k=\deg G+1\le n$ として定義の範囲に入れるのに使った。$\deg G\ge n$ では評価写像が単射でなくなる。
+- **3 の前提「$D'$ の台の外に次数 $1$ の素点がある」**：Step 4 で無限遠素点を $D'$ の外に置くのに使った。$n=q+1$ ではどの座標をとっても $D'$ の一つの素点が無限遠に来るので、符号は次の注意の二重拡大リード–ソロモン符号になる。
+:::
+:::
+
+::: remark
+$n=q+1$ の種数 $0$ の関数符号（座標ごとの定数倍を除いて、次数 $k-1$ 以下の多項式の $\mathbb{F}_{q}$ の全点での値に、$t^{k-1}$ の係数を無限遠の値として付け加えたもの）を**二重拡大リード–ソロモン符号**という。これも種数 $0$ の関数符号なので、\ref{code:function-code-singleton-defect} から MDS 符号である。
+:::
+
+::: corollary 一般化リード–ソロモン符号は MDS {#code:grs-mds keywords="GRS_k(alpha, v) is an [n, k, n - k + 1] MDS code" index="一般化リード–ソロモン符号の最小距離|いっぱんかりーどそろもんふごうのさいしょうきょり"}
+$\mathrm{GRS}_{k}(\alpha,v)$ は $[n,k,n-k+1]$ 符号である。
+:::
+
+::: proof
+座標ごとに $0$ でない定数 $v_{i}$ を掛ける写像は $\mathbb{F}_{q}^{n}$ の線形同型で、各語の重みを保つ。それは $\mathrm{RS}_{k}$ を $\mathrm{GRS}_{k}(\alpha,v)$ に移すので、パラメータは $\mathrm{RS}_{k}$ と同じ $[n,k,n-k+1]$ である（\ref{code:reed-solomon-mds}）。
+:::
+
+## 曲線の言葉との対応 {#code:sec-fc-curves}
+
+$F$ が $\mathbb{F}_{q}$ 上の滑らかな射影曲線 $X$ の関数体のとき、$F$ の次数 $1$ の素点は $X$ の $\mathbb{F}_{q}$ 有理点と一対一に対応し、因子とリーマン–ロッホ空間もそれぞれ曲線の因子と $H^{0}(X,\mathcal{O}_{X}(G))$ に対応する（この対応はここでは証明しない。代数関数体の系列の \see{ag:sec-fff-comparison} に関係の説明がある）。曲線の言葉では、$C_{\mathcal{L}}(D,G)$ は「$X$ 上の因子 $G$ の大域切断を有理点 $P_{1},\dots,P_{n}$ で評価した符号」である。この系列では、完全な証明が手元にそろっている代数関数体の言葉で述べる。
+
+点の個数の観点からは、長さ $n$ は次数 $1$ の素点の個数 $N$ 以下であり、ハッセ–ヴェイユの評価（\ref{ag:zc-hasse-weil}）から $n\le N\le q+1+2g\sqrt q$ である。種数 $0$ では $n\le q+1$ なので、リード–ソロモン符号の長さは体の大きさで頭打ちになる。長い符号を小さな体の上で作るには、種数を上げて点を増やす必要があり、その代償が \ref{code:function-code-singleton-defect} の $g$ である。この兼ね合いの漸近的な解析が \see{code:page-tvz-bound} の主題である。
+
+## 問題 {#code:sec-fc-problems}
+
+::: problem {#code:prob-fc-kernel}
+標準的な設定で $\deg G\ge n+2g-1$ とする。$C_{\mathcal{L}}(D,G)=\mathbb{F}_{q}^{n}$ であることを示せ。
+:::
+
+::: solution
+\ref{code:function-code-parameters.1} から $k=\ell(G)-\ell(G-D)$ である。$\deg G\ge2g-1$ と $\deg(G-D)=\deg G-n\ge2g-1$ なので、\ref{ag:ff-rr-consequences.2} から $\ell(G)=\deg G+1-g$, $\ell(G-D)=\deg G-n+1-g$ であり、$k=n$ である。ゆえに $C_{\mathcal{L}}(D,G)=\mathbb{F}_{q}^{n}$ である。
+:::
+
+::: problem {#code:prob-fc-equivalent-divisors}
+標準的な設定で、$G'=G+(z)$（$z\in F^{\times}$）もすべての $i$ で $v_{P_{i}}(G')=0$ をみたすとする。$C_{\mathcal{L}}(D,G')$ は $C_{\mathcal{L}}(D,G)$ の座標ごとの $0$ でない定数倍であり、同じパラメータをもつことを示せ。
+:::
+
+::: solution
+$v_{P_{i}}(z)=v_{P_{i}}(G')-v_{P_{i}}(G)=0$ なので $z^{-1}\in\mathcal{O}_{P_{i}}$、$u_{i}\defeq z^{-1}(P_{i})\ne0$ である。\ref{ag:ff-riemann-roch-space-basic.3} から $f\mapsto fz^{-1}$ は同型 $\mathcal{L}(G)\to\mathcal{L}(G')$ であり、$(fz^{-1})(P_{i})=u_{i}f(P_{i})$ である。ゆえに $C_{\mathcal{L}}(D,G')=\{(u_{1}c_{1},\dots,u_{n}c_{n}) : c\in C_{\mathcal{L}}(D,G)\}$ である。座標ごとの $0$ でない定数倍は重みを保つ線形同型なので、次元と最小距離は等しい。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{code:function-code-parameters} の 1 と 4 はリーマン–ロッホの定理を使わず、$\mathcal{L}(A)$ の定義と「次数が負の因子の空間は $0$」だけで示した。種数が入るのは次元の下界（リーマンの不等式）と等式（\ref{ag:ff-rr-consequences.2}）だけである。定数体が有限であることも、4 までは使っていない（任意の体 $k$ の上で「長さ $n$ の $k$ 上の符号」として同じ主張が成り立つ）。
+
+**変形と一般化.** 次数 $1$ でない素点を使う符号、$G$ と $D$ の台が交わる場合の局所パラメータによる符号、高次元の多様体の上の符号（曲面上の符号など）、$\mathcal{L}(G)$ の部分空間を使う符号がある。一点 $Q$ の倍数 $G=mQ$ の符号（一点符号）では、ワイエルシュトラスの半群（$Q$ にだけ極をもつ関数の極の位数の集合）を使って、設計距離 $n-m$ より良い最小距離の評価が得られることが知られている（Høholdt–van Lint–Pellikaan の概説 *Algebraic geometry codes*, Handbook of Coding Theory, vol. 1, Elsevier, 1998, 871–961 で扱われている。書誌による。ここでは証明しない）。
+
+**高い視点から.** リード–ソロモン符号の最小距離は「次数 $r$ の多項式の根は $r$ 個以下」に、関数符号の最小距離は「極の量が $\deg G$ の関数の零点は $\deg G$ 個以下」（主因子の次数が $0$、\ref{ag:ff-degree-principal}）に基づく。直線を曲線に取り替えると、一つの体の上でいくらでも多くの評価点を使えるようになる代わりに、リーマン–ロッホの定理の $1-g$ の項だけ次元が目減りする。比喩で言えば、リード–ソロモン符号は「体の大きさの分しか座席のない劇場」で、代数幾何符号は座席（有理点）の多い劇場を借りる代わりに、種数という賃料を払う構成である。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \see[演習]{code:sec-fc-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

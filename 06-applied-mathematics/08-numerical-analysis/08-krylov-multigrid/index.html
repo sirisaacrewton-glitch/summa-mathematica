@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>クリロフ部分空間法とマルチグリッド（ランチョス・GMRES・前処理・マルチグリッドの収束） | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/08-krylov-multigrid/index.html" data-kind="dir">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# クリロフ部分空間法とマルチグリッド（ランチョス・GMRES・前処理・マルチグリッドの収束）（Krylov Subspace Methods and Multigrid: Lanczos, GMRES, Preconditioning and Multigrid Convergence）
+
+クリロフ部分空間とベクトルのグレード、アーノルディ過程とランチョス過程（ヘッセンベルグ行列・三重対角行列・三項漸化式・リッツ値）、共役勾配法とランチョス過程の関係、GMRES（残差最小化・多項式による特徴づけ・幸運な停止・正規行列と対角化可能な行列での収束評価・停滞の例）、外れ値のある固有値分布と共役勾配法の超一次収束、MINRES と対称不定値行列、有限精度での振る舞い（ペイジ・グリーンバウム）、前処理つき共役勾配法と条件数、ヤコビ前処理と不完全コレスキー前処理、1 次元モデル問題での重み付きヤコビ法の平滑化性、格子間の作用素とガレルキンの粗い格子の行列、2 グリッド法の収束率のメッシュ独立性（平滑化性と近似性の分離）、V サイクルのエネルギーノルムでの一様収束と O(N) の計算量、フルマルチグリッド、代数的マルチグリッド、数値実験、混合精度反復改良・スケッチ前処理・通信を避けるクリロフ法。
+
+<p class="mn-msc">MSC2020: 65F10, 65F08, 65F15, 65N55, 65N22, 65F50</p>
+
+## 前提知識
+
+- [数値解析 › 数値線形代数](../../../06-applied-mathematics/08-numerical-analysis/01-numerical-linear-algebra/index.html)（全体、6 ページ）：条件数・コレスキー分解・QR 分解・反復法・共役勾配法とチェビシェフ多項式による評価
+- [線形代数 › 双線形形式と内積空間](../../../02-algebra/01-linear-algebra/04-forms/index.html)（全体、3 ページ）：グラム–シュミットの直交化、スペクトル定理
+- [数値解析 › 有限要素法の誤差解析](../../../06-applied-mathematics/08-numerical-analysis/05-finite-elements/index.html) [§3](../../../06-applied-mathematics/08-numerical-analysis/05-finite-elements/03-one-dimensional.html)（1 次元の有限要素法）：1 次元の 2 階差分行列のスペクトル
+- [数値解析 › 偏微分方程式の差分法](../../../06-applied-mathematics/08-numerical-analysis/06-finite-differences/index.html) [§1](../../../06-applied-mathematics/08-numerical-analysis/06-finite-differences/01-poisson.html)（ポアソン方程式の 5 点差分）：5 点差分の行列の固有値とヤコビ法
+- [数値解析 › 近似と数値積分](../../../06-applied-mathematics/08-numerical-analysis/03-approximation-quadrature/index.html) [§1](../../../06-applied-mathematics/08-numerical-analysis/03-approximation-quadrature/01-interpolation.html)（多項式補間）：チェビシェフ多項式
+
+## 目次
+
+<ol class="mn-dirtoc">
+<li value="1"><a href="01-arnoldi-lanczos.html">§1 クリロフ部分空間とアーノルディ過程・ランチョス過程</a><ul class="mn-dirtoc-items"><li><span class="mn-dirtoc-kind">定義 1.1</span> <span class="mn-dirtoc-title">クリロフ部分空間とグレード</span></li><li><span class="mn-dirtoc-kind">補題 1.2</span> <span class="mn-dirtoc-title">クリロフ部分空間の次元</span></li><li><span class="mn-dirtoc-kind">定義 1.4</span> <span class="mn-dirtoc-title">アーノルディ過程</span></li><li><span class="mn-dirtoc-kind">定理 1.5</span> <span class="mn-dirtoc-title">アーノルディ過程の性質</span></li><li><span class="mn-dirtoc-kind">定義 1.6</span> <span class="mn-dirtoc-title">リッツ値</span></li><li><span class="mn-dirtoc-kind">命題 1.7</span> <span class="mn-dirtoc-title">リッツ対の残差</span></li><li><span class="mn-dirtoc-kind">定理 1.8</span> <span class="mn-dirtoc-title">ランチョス過程</span></li><li><span class="mn-dirtoc-kind">命題 1.9</span> <span class="mn-dirtoc-title">共役勾配法の残差はランチョスベクトル</span></li></ul></li>
+<li value="2"><a href="02-gmres.html">§2 GMRES</a><ul class="mn-dirtoc-items"><li><span class="mn-dirtoc-kind">定義 2.1</span> <span class="mn-dirtoc-title">GMRES</span></li><li><span class="mn-dirtoc-kind">定理 2.2</span> <span class="mn-dirtoc-title">GMRES の性質</span></li><li><span class="mn-dirtoc-kind">命題 2.3</span> <span class="mn-dirtoc-title">ギブンス回転による残差の計算</span></li><li><span class="mn-dirtoc-kind">定理 2.4</span> <span class="mn-dirtoc-title">対角化可能な行列での GMRES の収束</span></li><li><span class="mn-dirtoc-kind">補題 2.5</span> <span class="mn-dirtoc-title">区間上で小さい多項式</span></li><li><span class="mn-dirtoc-kind">系 2.6</span> <span class="mn-dirtoc-title">円板と区間に固有値がある正規行列</span></li></ul></li>
+<li value="3"><a href="03-cg-spectrum-minres.html">§3 固有値の分布と共役勾配法・MINRES・有限精度での振る舞い</a><ul class="mn-dirtoc-items"><li><span class="mn-dirtoc-kind">定理 3.1</span> <span class="mn-dirtoc-title">外れ値のある固有値分布での共役勾配法</span></li><li><span class="mn-dirtoc-kind">定義 3.4</span> <span class="mn-dirtoc-title">MINRES</span></li><li><span class="mn-dirtoc-kind">命題 3.5</span> <span class="mn-dirtoc-title">MINRES の短い漸化式</span></li><li><span class="mn-dirtoc-kind">定理 3.6</span> <span class="mn-dirtoc-title">対称不定値行列での MINRES の収束</span></li></ul></li>
+<li value="4"><a href="04-preconditioning.html">§4 前処理</a><ul class="mn-dirtoc-items"><li><span class="mn-dirtoc-kind">定義 4.1</span> <span class="mn-dirtoc-title">前処理つき共役勾配法</span></li><li><span class="mn-dirtoc-kind">定理 4.2</span> <span class="mn-dirtoc-title">前処理つき共役勾配法の性質</span></li><li><span class="mn-dirtoc-kind">命題 4.3</span> <span class="mn-dirtoc-title">スペクトル同値による条件数の評価</span></li><li><span class="mn-dirtoc-kind">命題 4.4</span> <span class="mn-dirtoc-title">ヤコビ前処理と対角スケーリング</span></li><li><span class="mn-dirtoc-kind">定義 4.5</span> <span class="mn-dirtoc-title">不完全コレスキー分解</span></li><li><span class="mn-dirtoc-kind">命題 4.6</span> <span class="mn-dirtoc-title">フィルインがなければ不完全コレスキー分解は正確</span></li><li><span class="mn-dirtoc-kind">命題 4.9</span> <span class="mn-dirtoc-title">左前処理と右前処理</span></li></ul></li>
+<li value="5"><a href="05-multigrid-smoothing.html">§5 マルチグリッド法（1）：平滑化と格子間の作用素</a><ul class="mn-dirtoc-items"><li><span class="mn-dirtoc-kind">定義 5.1</span> <span class="mn-dirtoc-title">フーリエ・モードと滑らかさ</span></li><li><span class="mn-dirtoc-kind">補題 5.2</span> <span class="mn-dirtoc-title">フーリエ・モードの性質</span></li><li><span class="mn-dirtoc-kind">定理 5.3</span> <span class="mn-dirtoc-title">重み付きヤコビ法の平滑化因子</span></li><li><span class="mn-dirtoc-kind">命題 5.5</span> <span class="mn-dirtoc-title">平滑化性</span></li><li><span class="mn-dirtoc-kind">定義 5.6</span> <span class="mn-dirtoc-title">線形補間と全重み制限</span></li><li><span class="mn-dirtoc-kind">命題 5.7</span> <span class="mn-dirtoc-title">ガレルキンの粗い格子の行列</span></li><li><span class="mn-dirtoc-kind">命題 5.8</span> <span class="mn-dirtoc-title">格子間の作用素とフーリエ・モード</span></li></ul></li>
+<li value="6"><a href="06-multigrid-convergence.html">§6 マルチグリッド法（2）：2 グリッド法と V サイクルの収束</a><ul class="mn-dirtoc-items"><li><span class="mn-dirtoc-kind">定義 6.1</span> <span class="mn-dirtoc-title">粗い格子による修正と 2 グリッド法</span></li><li><span class="mn-dirtoc-kind">補題 6.2</span> <span class="mn-dirtoc-title">粗い格子による修正は射影</span></li><li><span class="mn-dirtoc-kind">定理 6.3</span> <span class="mn-dirtoc-title">近似性</span></li><li><span class="mn-dirtoc-kind">定理 6.4</span> <span class="mn-dirtoc-title">2 グリッド法の収束率はメッシュによらない</span></li><li><span class="mn-dirtoc-kind">定義 6.5</span> <span class="mn-dirtoc-title">V サイクル</span></li><li><span class="mn-dirtoc-kind">補題 6.6</span> <span class="mn-dirtoc-title">V サイクルの誤差の変化</span></li><li><span class="mn-dirtoc-kind">定理 6.7</span> <span class="mn-dirtoc-title">V サイクルの一様な収束</span></li><li><span class="mn-dirtoc-kind">系 6.8</span> <span class="mn-dirtoc-title">前処理としての V サイクル</span></li><li><span class="mn-dirtoc-kind">定理 6.9</span> <span class="mn-dirtoc-title">V サイクルの計算量</span></li></ul></li>
+<li value="7"><a href="07-experiments-recent.html">§7 数値実験の比較と最近の進展</a><ul class="mn-dirtoc-items"><li><span class="mn-dirtoc-kind">定義 7.2</span> <span class="mn-dirtoc-title">反復改良</span></li><li><span class="mn-dirtoc-kind">命題 7.3</span> <span class="mn-dirtoc-title">反復改良の縮小</span></li><li><span class="mn-dirtoc-kind">定義 7.5</span> <span class="mn-dirtoc-title">部分空間埋め込み</span></li><li><span class="mn-dirtoc-kind">定理 7.6</span> <span class="mn-dirtoc-title">スケッチによる前処理</span></li></ul></li>
+<li value="8"><a href="08-exercises.html">§8 演習：クリロフ部分空間法とマルチグリッド</a></li>
+</ol>
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn/guides.js?v=491a4320"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

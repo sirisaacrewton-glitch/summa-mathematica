@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>局所統計の数値計算と最近の発展 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="04-analysis/08-probability/24-determinantal-local-statistics/07-numerics-universality.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 局所統計の数値計算と最近の発展 {#prb:page-rmt-numerics keywords="numerical evaluation of the Tracy-Widom distribution F_2 and the Gaudin spacing distribution by Bornemann's method (Gauss-Legendre Nystrom discretization of Fredholm determinants), truncation of (s, infinity) with exponential error bound, moments of F_2 (mean -1.7710868074, variance 0.8131947928, skewness 0.2240842, excess kurtosis 0.0934481), Monte Carlo simulation of the GUE with n = 200 compared with the exact finite-n Fredholm determinant and with F_2, bulk spacing histogram vs Gaudin and Wigner surmise, recent developments: rigidity, KPZ fixed point, directed landscape, random regular graphs"}
+
+前のページまでで、GUE の局所統計の極限がサイン核とエアリー核のフレドホルム行列式で表されることを証明した。このページでは、それらを実際に数値計算する。方法は、積分をガウス–ルジャンドル求積で置き換えて $m\times m$ の行列式を計算するボーネマンの方法で、その収束は \tref{prb:nystrom-convergence} で証明した。半無限区間 $(s,\infty)$ の上のフレドホルム行列式を有限区間で打ち切る誤差は、このページで評価する（\ref{prb:airy-truncation}）。得られたトレイシー–ウィドム分布の平均・分散などを文献の値と比べ、さらに $n=200$ の GUE のシミュレーションと、有限の $n$ の厳密な値（\ref{prb:gue-largest-eigenvalue-fredholm}）と比べる。最後に、局所統計の普遍性をめぐる最近の発展を、年を付けて紹介する。
+
+## 記法と定義の確認 {#prb:sec-rnm-notation}
+
+::: notation
+- $F_{2}$ は \ref{prb:tracy-widom-f2}、$K_{\mathrm{Ai}}$ は \ref{prb:airy-kernel}、$K_{\sin}$ は \ref{prb:sine-kernel}、ゴーダンの間隔関数 $E(s)=\det(I-K_{\sin})_{L^{2}(0,s)}$ と間隔分布 $p=E''$ は \ref{prb:wigner-surmise} の前の段落のとおり。ウィグナーの推測の密度を $p_{W}(s)=\frac{32}{\pi^{2}}s^{2}e^{-4s^{2}/\pi}$ と書く。
+- $m$ 点のガウス–ルジャンドル求積による近似 $\det(I_{m}-\mathbf{K}_{m})$ は \tref{prb:nystrom-convergence} のとおり。
+- 数値は、とくに断らない限り、倍精度の浮動小数点数で計算し、表示した桁はすべて、$m$ を変えても変わらないことを確かめた桁である。
+- **選択公理**：このページでは使わない。
+:::
+
+## 打ち切りの誤差 {#prb:sec-rnm-truncation}
+
+::: proposition 半無限区間の打ち切りの誤差 {#prb:airy-truncation keywords="truncation error for the Airy Fredholm determinant: for every s and c > 0 there is C with |det(I - K_Ai)_{L^2(s, infinity)} - det(I - K_Ai)_{L^2(s, s+T)}| <= C e^{-c T} for all T > 0" index="フレドホルム行列式の打ち切り誤差|ふれどほるむぎょうれつしきのうちきりごさ"}
+$s\in\R$、$c>0$ とする。定数 $C$ があって、すべての $T>0$ で
+$$
+\bigl\lvert\det(I-K_{\mathrm{Ai}})_{L^{2}(s,\infty)}-\det(I-K_{\mathrm{Ai}})_{L^{2}(s,s+T)}\bigr\rvert\le Ce^{-cT}
+$$
+が成り立つ。
+:::
+
+::: proof
+**Step 1（核の評価）.** 【主張：$a\defeq2c$ とすると、定数 $M'$ があって、$x,y\ge s$ で $\lvert K_{\mathrm{Ai}}(x,y)\rvert\le M'e^{-a(x+y)}$】\ref{prb:airy-decay.3} で $c$ を $a$ に替えた定数を $C_{a}$ とすると、\ref{prb:airy-kernel-integral.2} から $\lvert K_{\mathrm{Ai}}(x,y)\rvert\le C_{a}^{2}\int_{0}^{\infty}e^{-a(x+y+2t)}dt=\frac{C_{a}^{2}}{2a}e^{-a(x+y)}$ である。$M'\defeq\frac{C_{a}^{2}}{2a}$ とおく。
+
+**Step 2（打ち切った核）.** $A\defeq(s,\infty)$ とし、$L(x,y)\defeq K_{\mathrm{Ai}}(x,y)\mathbf{1}_{(s,s+T)}(x)\mathbf{1}_{(s,s+T)}(y)$ とおく。$\det_{k}L(x)$ は、$x\in(s,s+T)^{k}$ では $\det_{k}K_{\mathrm{Ai}}(x)$ に等しく、それ以外では（ある行が $0$ になるので）$0$ である。よって $\det(I-L)_{L^{2}(A)}=\det(I-K_{\mathrm{Ai}})_{L^{2}(s,s+T)}$ である。
+
+**Step 3（\tref{prb:fredholm-continuity} の適用）.** 【主張：主張の評価】$h(x)\defeq e^{-ax/2}$ とおくと、$x,y\ge s$ で $e^{-a(x+y)}=h(x)e^{-ax/2}e^{-ay}\le h(x)e^{-3as/2}$ なので、$K_{\mathrm{Ai}}$ と $L$ は $A$ の上で $(M,h)$、$M\defeq M'e^{-3as/2}$ で抑えられる。$K_{\mathrm{Ai}}-L$ が $0$ でないのは $x\ge s+T$ または $y\ge s+T$ のときで、前者では $e^{-ax/2}e^{-ay}\le e^{-a(s+T)/2}e^{-as}$、後者では $e^{-ax/2}e^{-ay}\le e^{-as/2}e^{-a(s+T)}$ なので、どちらの場合も $\lvert K_{\mathrm{Ai}}-L\rvert\le\varepsilon h(x)$、$\varepsilon\defeq Me^{-aT/2}=Me^{-cT}$ である。$\lVert h\rVert_{1}=\frac{2}{a}e^{-as/2}$ なので、\ref{prb:fredholm-continuity.1} から、差は $Me^{-cT}\lVert h\rVert_{1}\Phi(M\lVert h\rVert_{1})$ 以下である。$C\defeq M\lVert h\rVert_{1}\Phi(M\lVert h\rVert_{1})$ とすればよい。
+:::
+
+この評価は速さについては粗い（実際の誤差は $e^{-\frac43T^{3/2}}$ の程度で減る）が、任意の指数の速さで減ることは保証する。以下の計算では $T=16$ とし、$T=12$ に替えても表示した桁が変わらないことを確かめた。
+
+## トレイシー–ウィドム分布の数値 {#prb:sec-rnm-tracy-widom}
+
+$F_{2}(s)$ は、区間 $(s,s+16)$ の上で $m$ 点のガウス–ルジャンドル求積を使い、$m\times m$ 行列 $I_{m}-\bigl(w_{i}^{1/2}K_{\mathrm{Ai}}(x_{i},x_{j})w_{j}^{1/2}\bigr)_{i,j}$ の行列式として計算した（対角成分は $K_{\mathrm{Ai}}(x,x)=\mathrm{Ai}'(x)^{2}-x\mathrm{Ai}(x)^{2}$）。$F_{2}(-2)$ の $m$ による変化は次のとおりである。
+
+| $m$ | $F_{2}(-2)$ の近似値 |
+|---|---|
+| 5 | 0.31968302390 |
+| 10 | 0.41236085962 |
+| 20 | 0.41322414251 |
+| 40 | 0.41322414251 |
+| 80 | 0.41322414251 |
+
+$m=20$ で 11 桁が安定し、\ref{prb:nystrom-exponential-rate} のとおり $m$ について指数的に収束している。$m=60$ で計算した $F_{2}$ の値は次のとおりである。
+
+| $s$ | $-4$ | $-3$ | $-2$ | $-1$ | $0$ | $1$ | $2$ |
+|---|---|---|---|---|---|---|---|
+| $F_{2}(s)$ | 0.0035445536 | 0.0803195529 | 0.4132241425 | 0.8072142420 | 0.9693728284 | 0.9975054381 | 0.9998875537 |
+
+平均・分散などの積率は、区間 $[-9,6]$ の 121 個のチェビシェフ点で $F_{2}$ を計算し、その補間多項式を微分して密度 $F_{2}'$ を求め、それを 200 点のガウス–ルジャンドル求積で積分して計算した。密度の全質量は $1-3.8\times10^{-12}$ で、$F_{2}(6)-F_{2}(-9)$ とよく合う。
+
+| | このページの計算 | Bornemann の総説の値 |
+|---|---|---|
+| 平均 | $-1.7710868074$ | $-1.7710868074$ |
+| 分散 | $0.8131947926$ | $0.8131947928$ |
+| 歪度 | $0.2240842012$ | $0.2240842036$ |
+| 超過尖度 | $0.0934480662$ | $0.0934480876$ |
+
+右の列は F. Bornemann, "On the numerical evaluation of distributions in random matrix theory: a review", *Markov Process. Related Fields* 16 (2010), 803–866 の表の値である（arXiv 版の本文で 2027-01-01 に確認）。平均と分散は 9 桁以上、歪度は 8 桁、超過尖度は 6 桁（小数点以下 7 桁）一致している。歪度と尖度の差は、補間多項式を微分する段階の丸め誤差の程度である（微分を使わず、$E[(X-c)^{k}]=\int_{c}^{\infty}k(x-c)^{k-1}(1-F_{2})\,dx-\int_{-\infty}^{c}k(x-c)^{k-1}F_{2}\,dx$ を求積で計算すると、歪度 $0.2240842036$、超過尖度 $0.0934480877$ となり、総説の値と合う）。
+
+平均が負であることは、拡大した最大固有値が、平均としては半円則の端 $2\sqrt n$ より内側にあることを表す。歪度が正であることは、右の裾（$e^{-\frac43s^{3/2}}$ の程度）が左の裾（$e^{-\lvert s\rvert^{3}/12}$ の程度）より重いことに対応する（\ref{prb:tracy-widom-painleve} の後の段落）。
+
+## GUE のシミュレーションとの比較 {#prb:sec-rnm-simulation}
+
+$n=200$ の GUE を $R=4000$ 個、乱数で作った（実部と虚部が独立な標準正規分布の $n\times n$ 複素行列 $X$ から $H=(X+X^{*})/2$ とする。このとき対角成分は $N(0,1)$、対角線の外の成分の実部と虚部は分散 $\frac12$ で、\ref{prb:gue} の規格化と合う）。乱数の種は $20270101$ である。拡大した最大固有値 $(\lambda_{1}-2\sqrt n)n^{1/6}$ の標本平均は $-1.7867$（標準誤差 $0.014$）、標本分散は $0.7881$ であった。分布関数を、有限の $n=200$ の厳密な値と $F_{2}$ とで比べると次のとおりである。有限の $n$ の値は、\ref{prb:gue-largest-eigenvalue-fredholm} の $n\times n$ の行列式 $\det\bigl(\delta_{jl}-\int_{t}^{\infty}\varphi_{j}\varphi_{l}\bigr)$ を、$(t,t+12)$ の上の 160 点のガウス–ルジャンドル求積で計算した。
+
+| $s$ | シミュレーション | $n=200$ の厳密な値 | $F_{2}(s)$ |
+|---|---|---|---|
+| $-3$ | 0.0800 | 0.08209 | 0.08032 |
+| $-2$ | 0.4180 | 0.41565 | 0.41322 |
+| $-1$ | 0.8120 | 0.80825 | 0.80721 |
+| $0$ | 0.9728 | 0.96965 | 0.96937 |
+
+シミュレーションの値の標準誤差は、$\sqrt{p(1-p)/R}$ から最大で $0.008$ 程度であり、三つの列はこの範囲で合っている。$n=200$ の厳密な値と $F_{2}$ の差は $0.003$ 以下で、\ref{prb:plancherel-rotach-edge} の収束の速さ（数値的には $n^{-1/3}$ の程度）に見合う。
+
+次に、各行列の中央の 40 個の固有値について隣り合う固有値の差をとり、半円則の密度 $\rho(x)=\frac{1}{2\pi}\sqrt{4n-x^{2}}$ を掛けて平均の間隔を $1$ にそろえた（「アンフォールディング」）。得られた $156000$ 個の間隔の平均は $1.0003$、分散は $0.1813$ であった。ゴーダンの分布 $p=E''$（$E$ を $[0,4]$ の 81 個のチェビシェフ点で計算して 2 回微分した）とウィグナーの推測 $p_{W}$ の分布関数と比べると次のとおりである。
+
+| $s$ | シミュレーション | ゴーダン $\int_{0}^{s}p$ | ウィグナーの推測 $\int_{0}^{s}p_{W}$ |
+|---|---|---|---|
+| 0.5 | 0.1139 | 0.1131 | 0.1120 |
+| 1.0 | 0.5347 | 0.5339 | 0.5331 |
+| 1.5 | 0.8724 | 0.8734 | 0.8745 |
+
+ゴーダンの分布の分散は $0.17999$、ウィグナーの推測の分散は $0.17810$ で、シミュレーションの $0.1813$ はその間にある。密度そのものの比較は次のとおりである。
+
+| $s$ | 0.25 | 0.5 | 0.75 | 1.0 | 1.25 | 1.5 | 2.0 | 2.5 |
+|---|---|---|---|---|---|---|---|---|
+| $p(s)$ | 0.18942 | 0.59323 | 0.89074 | 0.90290 | 0.68850 | 0.41460 | 0.08130 | 0.00759 |
+| $p_{W}(s)$ | 0.18714 | 0.58959 | 0.89111 | 0.90759 | 0.69290 | 0.41579 | 0.07963 | 0.00709 |
+
+$[0,4]$ の上で $\lvert p-p_{W}\rvert$ の最大値は $0.0052$（$s\approx1.106$ で）である。$2\times2$ の行列から得た $p_{W}$ は、$n\to\infty$ の極限の分布を 1% 程度の精度で再現する。そのほかの値として、$E(0.1)=0.90002727179826$（Bornemann, *Math. Comp.* 79 (2010), 871–915 の本文の値 $0.9000272717982592$ と一致）、$E(1)=0.17021742137919$、$E(2)=0.0034973251491697$ を得た。$E(0.1)$ は $m=5$ ですでに 15 桁が正しい。
+
+計算に使ったコードの要点は次のとおりである（NumPy と SciPy を使う）。
+
+```python
+import numpy as np
+from scipy.special import airy
+from numpy.polynomial.legendre import leggauss
+
+def fred_det(K, a, b, m):                   # det(I - K)_{L^2(a,b)} の近似
+    x, w = leggauss(m)
+    x = (b - a) / 2 * x + (a + b) / 2; w = w * (b - a) / 2
+    sw = np.sqrt(w)
+    return np.linalg.det(np.eye(m) - sw[:, None] * K(x[:, None], x[None, :]) * sw[None, :])
+
+def K_ai(x, y):                             # エアリー核（対角は Ai'^2 - x Ai^2）
+    ax, apx, _, _ = airy(x); ay, apy, _, _ = airy(y)
+    d = x - y
+    with np.errstate(divide='ignore', invalid='ignore'):
+        r = (ax * apy - apx * ay) / d
+    return np.where(np.abs(d) < 1e-12, apx**2 - x * ax**2, r)
+
+def K_sin(x, y):                            # サイン核（np.sinc(t) = sin(pi t)/(pi t)）
+    return np.sinc(x - y)
+
+F2 = lambda s, m=60, T=16.0: fred_det(K_ai, s, s + T, m)
+E  = lambda s, m=40: fred_det(K_sin, 0.0, s, m)
+print(F2(-2.0), E(0.1))                     # 0.41322414250512..., 0.90002727179825...
+```
+
+## 普遍性をめぐる最近の発展 {#prb:sec-rnm-recent}
+
+以下は、2027-01-01 に各論文の出版社の記録または arXiv の要旨で書誌と主張の概要を確認したものである。定理の正確な仮定は確認していない。
+
+- **固有値の剛性（2012 年）.** L. Erdős, H.-T. Yau, J. Yin（*Adv. Math.* 229 (2012), 1435–1515）は、一般化したウィグナー行列の各固有値が、半円則から決まる「古典的な位置」から、ほぼ最適な誤差（局所的な平均の間隔の $n^{\varepsilon}$ 倍）しかずれないことを示した。これが、バルクと端の普遍性（\ref{prb:bulk-universality}、\ref{prb:edge-universality}）の証明の出発点になった。この方法の全体は Erdős–Yau の本（2017 年）にまとめられている。
+- **KPZ 固定点（2021 年）.** K. Matetski, J. Quastel, D. Remenik, "The KPZ fixed point", *Acta Math.* 227 (2021), 115–203 は、全非対称単純排他過程（\see{prb:tasep-johansson}）の任意の初期条件からの極限として、1 次元の KPZ 普遍クラスのマルコフ過程（KPZ 固定点）を構成し、その遷移確率をフレドホルム行列式で表した。トレイシー–ウィドム分布は、その一点の分布として現れる。
+- **有向ランドスケープ（2022 年）.** D. Dauvergne, J. Ortmann, B. Virág, "The directed landscape", *Acta Math.* 229 (2022), 201–285 は、ブラウン運動の最後の通過の模型の極限として、KPZ 普遍クラスの「時空の距離」にあたる確率場を構成した。その固定した二点の間の値の分布はトレイシー–ウィドム分布 $F_{2}$ である。
+- **KPZ 方程式の収束（2023 年）.** J. Quastel, S. Sarkar, "Convergence of exclusion processes and the KPZ equation to the KPZ fixed point", *J. Amer. Math. Soc.* 36 (2023), 251–289 は、KPZ 方程式の解と排他過程が、適当な尺度で KPZ 固定点に収束することを示した。ただし、この論文の arXiv 版（arXiv:2008.06584）は 2025 年 5 月の第 7 版で著者により取り下げられ、その注記には「主要な評価（したがって主結果）は正しいはずだが、現在は証明に欠落がある」とある（2027-01-01 に arXiv の記録で確認。雑誌の訂正の有無は確認していない）。
+- **ランダム正則グラフの端の普遍性（2024–2025 年、プレプリント）.** J. Huang, T. McKenzie, H.-T. Yau は、ランダムな $d$ 正則グラフの隣接行列の固有値の剛性を最適な精度で示し（arXiv:2405.12161、2024 年）、さらに、自明な固有値を除いた最大固有値が GOE のトレイシー–ウィドム分布に従って揺らぐことを示した（arXiv:2412.20263、2024 年 12 月投稿、2025 年 2 月改訂）。後者の帰結として、大きなランダム $d$ 正則グラフのうち約 69% がラマヌジャングラフであるとされる。どちらも 2027-01-01 の時点で arXiv の要旨により確認したもので、査読を経た出版の有無は確認していない。
+
+これらとは別に、数論との関係として、H. L. Montgomery（1973 年）のゼータ関数の零点の 2 点相関の予想と、A. M. Odlyzko（1987 年）の数値計算がある（\ref{prb:page-sine-kernel} の補足）。零点の間隔の分布がゴーダンの分布に合うことは、上の表の $p(s)$ と同じものを見ていることになる。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{prb:airy-truncation} では、エアリー関数の正確な減衰 $e^{-\frac23x^{3/2}}$ を使わず、任意の指数の速さの減衰（\ref{prb:airy-decay.3}）だけを使った。数値計算では、核が解析的であることが $m$ についての指数的な収束を与えるが（\ref{prb:nystrom-exponential-rate}）、収束そのものは核の連続性だけで成り立つ（\tref{prb:nystrom-convergence}）。シミュレーションの比較は、乱数の種を一つに固定した一回の実験で、表の一致は統計的な誤差の範囲での一致である。
+
+**変形と一般化.** 同じ方法で、GOE と GSE のトレイシー–ウィドム分布 $F_{1}$、$F_{4}$（行列に値をとる核のフレドホルム行列式、またはパフィアン）や、$k$ 番目に大きい固有値の分布（$\det(I-zK_{\mathrm{Ai}})$ の $z$ についての微分）も計算できる。これらの数値は Bornemann の総説（2010 年）にまとめられている。パンルヴェ II 型方程式の数値解を使う方法もあるが、ヘイスティングス–マクラウドの解は初期値に対して不安定で、精度を保つのに工夫が要ることが、同じ総説で論じられている。
+
+**高い視点から.** フレドホルム行列式は、長く「理論的な式」と見なされ、数値は主にパンルヴェ方程式の数値解から求められてきた。ガウス求積で $m\times m$ の行列式に置き換えるだけで、解析的な核では機械精度まで計算できることは、20 世紀初めのヒルベルトの考え（長方形則による近似）を、現代の求積法と組み合わせて生かしたものである。比喩で言えば、無限次元の行列式は、よく選んだ数十個の点で「標本をとる」だけで、ほとんど完全に復元できる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

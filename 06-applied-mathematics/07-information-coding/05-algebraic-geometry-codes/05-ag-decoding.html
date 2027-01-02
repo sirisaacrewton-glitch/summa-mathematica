@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>代数幾何符号の復号 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/07-information-coding/05-algebraic-geometry-codes/05-ag-decoding.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 代数幾何符号の復号 {#code:page-ag-decoding keywords="decoding algebraic geometry codes: basic algorithm with an error-locating function lambda in L(A) and phi in L(A + G) with lambda(P_i) y_i = phi(P_i), corrects t <= (d* - 1 - g)/2 errors (Justesen-Larsen-Jensen-Havemose-Hoholdt 1989, Skorobogatov-Vladut 1990), generalizes Berlekamp-Welch, O(n^3) linear algebra, computer experiment on a Hermitian code over F_9; Feng-Rao majority voting up to (d* - 1)/2; list decoding of Sudan (1997) and Guruswami-Sudan (1999)"}
+
+誤り訂正符号の価値は、最小距離だけでなく、実際に誤りを訂正する効率的な手順があるかで決まる。リード–ソロモン符号では、誤りの位置で $0$ になる多項式を未知数とする連立一次方程式（バーレカンプ–ウェルチの復号、\tref{code:berlekamp-welch}）で誤りを訂正できた。このページでは、同じ考えを代数幾何符号に移す。多項式の代わりに、誤りの位置で $0$ になる関数（**誤り位置関数**）をリーマン–ロッホ空間の中に探す。その結果、設計距離 $d^{*}=n-\deg G$ の関数符号で、$(d^{*}-1-g)/2$ 個以下の誤りを、有限体上の連立一次方程式を解くだけで訂正できる（\ref{code:basic-decoding}）。種数の分だけ訂正能力が目減りするが、それを取り戻す方法と、さらに多くの誤りをリストで扱う方法を、出典つきで紹介する。
+
+## 記法と定義の確認 {#code:sec-agd-notation}
+
+::: notation
+- 標準的な設定（\ref{code:function-code} の直前）をとり、$\deg G<n$ とする。$\operatorname{ev}_{D}$ は評価写像（\ref{code:evaluation-map}）、$d^{*}\defeq n-\deg G$ は設計距離で、\ref{code:function-code-parameters.4} から最小距離は $d^{*}$ 以上である。
+- 受信語 $y\in\mathbb{F}_{q}^{n}$ は $y=c+e$、$c=\operatorname{ev}_{D}(f)$（$f\in\mathcal{L}(G)$）、$e$ は誤りの語で、その重み（$e_{i}\ne0$ となる $i$ の個数）を $\operatorname{wt}(e)$ と書く。$e_{i}\ne0$ となる $P_{i}$ の和を**誤りの因子** $E$ とよぶ（$\deg E=\operatorname{wt}(e)$）。
+- $A\le B$ なら $\dim\mathcal{L}(B)/\mathcal{L}(A)\le\deg B-\deg A$ である（\ref{ag:ff-dimension-difference.1}）。リーマンの不等式は \ref{ag:ff-riemann-theorem.2} による。
+- $v_{P_{i}}(B)\ge0$ となる因子 $B$ と $h\in\mathcal{L}(-B)$ は $v_{P_{i}}(h)\ge v_{P_{i}}(B)$ をみたす。とくに、相異なる $P_{i}$ の和 $S$ について、$h\in\mathcal{L}(B)$ がそれらすべてで $0$ になることと $h\in\mathcal{L}(B-S)$ は、$v_{P_{i}}(B)=0$（$P_{i}\le S$）のとき同値である（\ref{code:function-code-parameters} の証明の Step 1 と同じ）。
+- **選択公理**：代数関数体の系列の結果を通して DC を使う。
+:::
+
+## 基本復号アルゴリズム {#code:sec-agd-basic}
+
+::: theorem 代数幾何符号の基本復号アルゴリズム {#code:basic-decoding keywords="basic decoding algorithm for AG codes: if l(A) > t and deg A + deg G < n - t, then the linear system lambda(P_i) y_i = phi(P_i) with lambda in L(A), phi in L(A + G) has a solution with lambda != 0, and every such solution satisfies phi = lambda f; with deg A = t + g this corrects t <= (d* - 1 - g)/2 errors" index="基本復号アルゴリズム|きほんふくごうあるごりずむ, 誤り位置関数|あやまりいちかんすう, スコロボガトフ–ヴラドゥツの復号|すころぼがとふゔらどぅつのふくごう" refname="代数幾何符号の基本復号アルゴリズム"}
+（DC）標準的な設定で $\deg G<n$ とし、$A$ をすべての $i$ で $v_{P_{i}}(A)=0$ をみたす因子、$t\ge0$ を整数とする。次の二条件を仮定する：
+- (a) $\ell(A)>t$。
+- (b) $\deg A+\deg G<n-t$。
+
+受信語 $y=\operatorname{ev}_{D}(f)+e$（$f\in\mathcal{L}(G)$, $\operatorname{wt}(e)\le t$）について、未知の組 $(\lambda,\varphi)\in\mathcal{L}(A)\times\mathcal{L}(A+G)$ の条件
+$$
+\lambda(P_{i})\,y_{i}=\varphi(P_{i})\qquad(i=1,\dots,n)
+$$
+を考える。
+1. この条件をみたす $(\lambda,\varphi)$ で $\lambda\ne0$ のものがある。
+2. この条件をみたす任意の $(\lambda,\varphi)$ について、$F$ の中で $\varphi=\lambda f$ である。
+3. $\lambda\ne0$ となる解について、$\lambda(P_{i})\ne0$ となる $i$ は $n-\deg A$ 個以上あり、それらの $i$ での値 $\varphi(P_{i})/\lambda(P_{i})=f(P_{i})$ から、$f\in\mathcal{L}(G)$ はただ一つに決まる。
+4. 因子 $A$ を $\deg A=t+g$ にとれるとき、$t\le\frac{d^{*}-1-g}{2}$ なら (a)(b) が成り立つ。
+:::
+
+::: intuition
+誤りのある位置で $0$ になる関数 $\lambda$ を掛けると、誤りは見えなくなり、$\lambda y$ は関数 $\lambda f$ の値と一致する。その $\lambda$ と $\lambda f$ を、未知数の係数についての連立一次方程式として一度に求め、割り算で $f$ を取り出す。$\lambda$ を住まわせる空間 $\mathcal{L}(A)$ は、誤りの個数より大きく、しかも $\lambda f$ が点の数に比べて小さいように選ぶ。
+:::
+
+::: proof
+**Step 1（1：誤り位置関数の存在）.** 【主張：$\mathcal{L}(A-E)\ne0$ で、$0\ne\lambda\in\mathcal{L}(A-E)$ と $\varphi\defeq\lambda f$ は条件をみたす】 $A-E\le A$ なので \ref{ag:ff-dimension-difference.1} から $\ell(A-E)\ge\ell(A)-\deg E\ge\ell(A)-t>0$ である。$0\ne\lambda\in\mathcal{L}(A-E)$ をとると $\lambda\in\mathcal{L}(A)$ であり、$(\lambda f)\ge-(A-E)-G\ge-(A+G)$ から $\varphi=\lambda f\in\mathcal{L}(A+G)$ である。$e_{i}=0$ の $i$ では $y_{i}=f(P_{i})$ なので、剰余写像が乗法的であることから $\lambda(P_{i})y_{i}=(\lambda f)(P_{i})$ である。$e_{i}\ne0$ の $i$ では $v_{P_{i}}(A-E)=-1$ なので $v_{P_{i}}(\lambda)\ge1$、すなわち $\lambda(P_{i})=0$ であり、$\varphi(P_{i})=\lambda(P_{i})f(P_{i})=0$ と合わせて両辺とも $0$ である。
+
+**Step 2（2：解の一意性）.** 【主張：$\psi\defeq\varphi-\lambda f$ は $0$】 $\psi\in\mathcal{L}(A+G)$ である。$e_{i}=0$ の $i$ では $\psi(P_{i})=\varphi(P_{i})-\lambda(P_{i})f(P_{i})=\lambda(P_{i})y_{i}-\lambda(P_{i})y_{i}=0$ である。そのような $P_{i}$ の和を $S$ とすると $\deg S=n-\operatorname{wt}(e)\ge n-t$ で、記法の確認の注意から $\psi\in\mathcal{L}(A+G-S)$ である。(b) から $\deg(A+G-S)\le\deg A+\deg G-(n-t)<0$ なので、$\psi=0$ である（\ref{ag:ff-riemann-roch-space-basic.5}）。
+
+**Step 3（3：$f$ の取り出し）.** 【主張：$\lambda$ の零点になる $P_{i}$ は $\deg A$ 個以下で、残りの位置の値が $f$ を決める】 $\lambda(P_{i})=0$ となる $P_{i}$ の和を $Z$ とすると $0\ne\lambda\in\mathcal{L}(A-Z)$ なので $\deg Z\le\deg A$ である。$\lambda(P_{i})\ne0$ の $i$ では、2 から $\varphi(P_{i})=\lambda(P_{i})f(P_{i})$ なので $f(P_{i})=\varphi(P_{i})/\lambda(P_{i})$ である。$f,f'\in\mathcal{L}(G)$ がそれらすべての $P_{i}$ で同じ値をとれば、$f-f'\in\mathcal{L}(G-(D-Z))$ で、(b) から $\deg(G-(D-Z))\le\deg G-n+\deg A<-t\le0$ なので $f=f'$ である。
+
+**Step 4（4）.** $\deg A=t+g$ なら、リーマンの不等式から $\ell(A)\ge t+1>t$ で (a) が成り立つ。(b) は $t+g+\deg G<n-t$、すなわち $2t<n-\deg G-g=d^{*}-g$ と同値であり、$t\le\frac{d^{*}-1-g}{2}$ なら $2t\le d^{*}-1-g<d^{*}-g$ である。
+
+::: hypcheck
+- **(a)**：Step 1 で誤り位置関数の存在に使った。$\ell(A)\le t$ だと、$t$ 個の誤りの位置すべてで $0$ になる $0$ でない $\lambda\in\mathcal{L}(A)$ がないことがある。
+- **(b)**：Step 2 と Step 3 で、$\deg(A+G-S)<0$ と $\deg(G-(D-Z))<0$ を得るのに使った。(b) が破れると、誤った $f$ を与える偽の解 $(\lambda,\varphi)$ が現れうる。
+- **前提「$v_{P_{i}}(A)=0$」**：$\lambda(P_{i})$, $\varphi(P_{i})$ を定めるのと、Step 1 で $v_{P_{i}}(A-E)=-1$ とするのに使った。
+- **前提「$\operatorname{wt}(e)\le t$」**：Step 1 の $\ell(A-E)>0$ と、Step 2 の $\deg S\ge n-t$ に使った。
+:::
+:::
+
+::: corollary 基本アルゴリズムの訂正能力 {#code:basic-decoding-capacity keywords="if there is a rational place Q outside supp D, the basic algorithm with A = (t+g) Q corrects every error pattern of weight at most floor((d* - 1 - g)/2) by solving linear systems of size O(n), i.e. O(n^3) field operations once bases are known" index="基本アルゴリズムの訂正能力|きほんあるごりずむのていせいのうりょく"}
+（DC）標準的な設定で $\deg G<n$ とし、$D$ の台の外に次数 $1$ の素点 $Q$ があるとする。$t_{0}\defeq\lfloor(d^{*}-1-g)/2\rfloor\ge0$ とおき、$A\defeq(t_{0}+g)Q$ とすると、$\mathcal{L}(G)$, $\mathcal{L}(A)$, $\mathcal{L}(A+G)$ の基底と $P_{i}$ での値が分かっていれば、重み $t_{0}$ 以下のすべての誤りを、二つの連立一次方程式（未知数はそれぞれ $\ell(A)+\ell(A+G)$ 個と $\ell(G)$ 個、方程式は $n$ 個以下）を解いて訂正できる。
+:::
+
+::: proof
+$v_{P_{i}}(A)=0$ で $\deg A=t_{0}+g$ なので、\ref{code:basic-decoding.4} から (a)(b) が成り立つ。\ref{code:basic-decoding.1} の解を一つ求めるのが第一の連立方程式であり、\ref{code:basic-decoding.2} からどの解でも $\varphi=\lambda f$ となる。\ref{code:basic-decoding.3} の値から $f$ の基底についての係数を求めるのが第二の連立方程式で、解はただ一つである。未知数の個数は、$\ell(A)\le\deg A+1\le n$ などから $O(n)$ であり（\ref{ag:ff-ell-upper-bound.3}）、ガウスの消去法で $O(n^{3})$ 回の体の演算で解ける。
+:::
+
+訂正できる誤りの個数 $\lfloor(d^{*}-1-g)/2\rfloor$ は、最小距離から保証される $\lfloor(d^{*}-1)/2\rfloor$（\ref{code:detection-correction}）より約 $g/2$ 少ない。種数 $0$ では損失がなく、実際 $F=\mathbb{F}_{q}(x)$, $G=(k-1)P_{\infty}$, $A=tP_{\infty}$ とすると、条件 $\lambda(\alpha_{i})y_{i}=\varphi(\alpha_{i})$（$\deg\lambda\le t$, $\deg\varphi\le t+k-1$）はバーレカンプ–ウェルチの方程式（\ref{code:berlekamp-welch}、$E=\lambda$, $Q=\varphi$）そのものであり、(a)(b) は $2t\le n-k$ になる。
+
+## 計算機による確かめ {#code:sec-agd-experiment}
+
+$\mathbb{F}_{9}$ 上のエルミート符号 $C_{\mathcal{L}}(D,8P_{\infty})$（$n=27$, $g=3$, $k=6$, $d^{*}=19$。総当たりで最小距離が $19$ であることを \ref{code:table-small-ag-codes} で確かめた）について、$t_{0}=\lfloor(19-1-3)/2\rfloor=7$, $A=10P_{\infty}$ とし、$\ell(A)=8$, $\ell(A+G)=\ell(18P_{\infty})=16$（\ref{code:hermitian-riemann-roch-basis.2}）の単項式の基底で連立方程式を立てる。ランダムな $f$ と、ランダムな位置・値の $7$ 個の誤りで 200 回試す（Python 3、標準ライブラリのみ）。
+
+```python
+import random
+from functools import reduce
+
+p, c0 = 3, 2                                   # F_9 = F_3[w]/(w^2 - 2)
+E = [(a, b) for b in range(p) for a in range(p)]
+add = lambda u, v: ((u[0] + v[0]) % p, (u[1] + v[1]) % p)
+neg = lambda u: ((-u[0]) % p, (-u[1]) % p)
+mul = lambda u, v: ((u[0] * v[0] + c0 * u[1] * v[1]) % p, (u[0] * v[1] + u[1] * v[0]) % p)
+inv = lambda u: next(v for v in E if mul(u, v) == (1, 0))
+power = lambda a, e: reduce(mul, [a] * e, (1, 0))
+
+q = 3
+pts = [(a, b) for a in E for b in E if add(power(b, q), b) == power(a, q + 1)]
+n, g = len(pts), q * (q - 1) // 2
+mons = lambda m: [(i, j) for j in range(q) for i in range(m + 1) if i * q + j * (q + 1) <= m]
+ev = lambda mon, P: mul(power(P[0], mon[0]), power(P[1], mon[1]))
+
+def nullspace(M, ncols):
+    # 行基本変形で {x : M x = 0} の基底を求める
+    M, piv, r = [row[:] for row in M], [], 0
+    for c in range(ncols):
+        k = next((i for i in range(r, len(M)) if M[i][c] != (0, 0)), None)
+        if k is None:
+            continue
+        M[r], M[k] = M[k], M[r]
+        s = inv(M[r][c]); M[r] = [mul(s, x) for x in M[r]]
+        for i in range(len(M)):
+            if i != r and M[i][c] != (0, 0):
+                t = M[i][c]; M[i] = [add(x, neg(mul(t, y))) for x, y in zip(M[i], M[r])]
+        piv.append(c); r += 1
+    basis = []
+    for fc in (c for c in range(ncols) if c not in piv):
+        x = [(0, 0)] * ncols; x[fc] = (1, 0)
+        for i, pc in enumerate(piv):
+            x[pc] = neg(M[i][fc])
+        basis.append(x)
+    return basis
+
+m = 8                                   # G = 8 P_inf、設計距離 n - m = 19
+t = (n - m - 1 - g) // 2                # t = 7
+BG, BA, BAG = mons(m), mons(t + g), mons(t + g + m)   # L(G), L(A), L(A+G)（A = (t+g) P_inf）
+print("n =", n, "g =", g, "t =", t, "l(A) =", len(BA), "l(A+G) =", len(BAG))
+random.seed(1)
+ok = 0
+for trial in range(200):
+    u = [random.choice(E) for _ in BG]                        # 送る関数 f の係数
+    c = [reduce(add, [mul(a, ev(mon, P)) for a, mon in zip(u, BG)]) for P in pts]
+    y = c[:]
+    for i in random.sample(range(n), t):                      # t 個の誤り
+        y[i] = add(y[i], random.choice(E[1:]))
+    # 連立一次方程式 λ(P_i) y_i - φ(P_i) = 0（未知数は λ ∈ L(A), φ ∈ L(A+G) の係数）
+    M = [[mul(ev(mon, P), y[i]) for mon in BA] + [neg(ev(mon, P)) for mon in BAG]
+         for i, P in enumerate(pts)]
+    lam_phi = next(v for v in nullspace(M, len(BA) + len(BAG)) if any(x != (0, 0) for x in v[:len(BA)]))
+    lam = [reduce(add, [mul(a, ev(mon, P)) for a, mon in zip(lam_phi[:len(BA)], BA)]) for P in pts]
+    phi = [reduce(add, [mul(a, ev(mon, P)) for a, mon in zip(lam_phi[len(BA):], BAG)]) for P in pts]
+    # λ(P_i) != 0 の位置で c_i = φ(P_i)/λ(P_i)。その値から f の係数を解く
+    S = [i for i in range(n) if lam[i] != (0, 0)]
+    M2 = [[ev(mon, pts[i]) for mon in BG] + [neg(mul(phi[i], inv(lam[i])))] for i in S]
+    v = next(w for w in nullspace(M2, len(BG) + 1) if w[-1] != (0, 0))
+    s = inv(v[-1])
+    ok += [mul(s, x) for x in v[:-1]] == u
+print("correctly decoded:", ok, "/ 200")
+```
+
+出力は `n = 27 g = 3 t = 7 l(A) = 8 l(A+G) = 16` と `correctly decoded: 200 / 200` であった（2027-01-01 に実行）。\ref{code:basic-decoding.1} の解が必ずあり（`next` が失敗しない）、どの解からも正しい $f$ が得られる（\ref{code:basic-decoding.2}）ことが、無作為の例で確かめられた。この符号の最小距離は $19$ なので、原理的には $9$ 個までの誤りが一意に訂正できるが、基本アルゴリズムが保証するのは $7$ 個までである。
+
+## 訂正能力の改良とリスト復号 {#code:sec-agd-improvements}
+
+ここで紹介する結果は、ここでは証明しない。書誌と要旨は、IEEE・Elsevier・arXiv の記録と、それらを引用する論文の要旨の検索結果で確かめた（2027-01-01）。本文は読んでいない。
+
+- **基本アルゴリズムの起源.** J. Justesen, K. J. Larsen, H. E. Jensen, A. Havemose and T. Høholdt, *Construction and decoding of a class of algebraic geometry codes*, IEEE Trans. Inform. Theory 35 (1989), no. 4, 811–821 は、平面曲線の上の符号に対して、誤り位置の多項式による復号を与えた。A. N. Skorobogatov and S. G. Vlăduţ, *On the decoding of algebraic-geometric codes*, IEEE Trans. Inform. Theory 36 (1990), no. 5, 1051–1060 は、これを任意の曲線に一般化し（\ref{code:basic-decoding} はこの形）、さらに改良版のアルゴリズムで、ある種の平面曲線の符号ではおよそ $d^{*}/2-g/4$ 個の誤りを訂正できることを示した（要旨による）。
+- **設計距離の半分までの復号.** G.-L. Feng and T. R. N. Rao, *Decoding algebraic-geometric codes up to the designed minimum distance*, IEEE Trans. Inform. Theory 39 (1993), no. 1, 37–45 は、未知のシンドロームを多数決で決める方法（多数決論理）により、$\lfloor(d^{*}-1)/2\rfloor$ 個以下の誤りを $O(n^{3})$ の計算量で訂正した（要旨による）。
+- **リスト復号.** $\lfloor(d-1)/2\rfloor$ を超える誤りでは、送信語が一意に決まらないことがあるので、近い符号語をすべて（短いリストとして）出力する。M. Sudan, *Decoding of Reed Solomon codes beyond the error-correction bound*, J. Complexity 13 (1997), no. 1, 180–193 は、二変数の多項式で受信語を補間する方法で、符号化率の低いリード–ソロモン符号について、最小距離の半分を超える誤りのリスト復号を多項式時間で行った。V. Guruswami and M. Sudan, *Improved decoding of Reed–Solomon and algebraic-geometry codes*, IEEE Trans. Inform. Theory 45 (1999), no. 6, 1757–1767 は、補間に重複度を課すことで、長さ $n$・次元 $k$ のリード–ソロモン符号についておよそ $n-\sqrt{nk}$ 個まで、代数幾何符号について設計距離 $d^{*}$ に対しておよそ $n-\sqrt{n(n-d^{*})}$ 個までの誤りのリスト復号を与えた（半径の式は、後続の論文の要旨と Wikipedia の解説による二次資料で、正確な形は未確認）。
+- **最近の進展.** 代数幾何符号の復号半径から種数による損失を除く研究が続いている。I. Panaccione, *Attaining Sudan's decoding radius with no genus penalty for algebraic geometry codes*, arXiv:2103.11188（2021 年 3 月）は、冪を使う誤り位置の組の方法で、種数による損失なしにスダンの半径に届くアルゴリズムを報告している（要旨による。プレプリント）。
+
+## 問題 {#code:sec-agd-problems}
+
+::: problem {#code:prob-agd-elliptic-decoding}
+\ref{code:elliptic-codes} の $\mathbb{F}_{5}$ 上の例（$n=9$, $g=1$）で $G=3P_{\infty}$ とする。基本アルゴリズムで訂正が保証される誤りの個数 $t_{0}$ を求め、そのときの $A$ と、連立方程式の未知数の個数を答えよ。最小距離から保証される訂正能力と比べよ。
+:::
+
+::: solution
+$d^{*}=9-3=6$ なので $t_{0}=\lfloor(6-1-1)/2\rfloor=2$ である。$A$ は $D$ の台の外の次数 $1$ の素点 $P_{\infty}$ を使って $A=(t_{0}+g)P_{\infty}=3P_{\infty}$ とする。種数 $1$ なので $\ell(3P_{\infty})=3$, $\ell(A+G)=\ell(6P_{\infty})=6$（\ref{ag:ff-elliptic-points-class-group.1}）であり、未知数は $3+6=9$ 個、方程式は $9$ 個である。最小距離は $6$（\ref{code:table-small-ag-codes}）なので、一意に訂正できる誤りは $\lfloor5/2\rfloor=2$ 個で、この例では基本アルゴリズムは損失なく最小距離の半分まで訂正する。
+:::
+
+::: problem {#code:prob-agd-false-solution}
+\ref{code:basic-decoding} で、条件 (b) を外すと 2 が成り立たないことを、次の例で確かめよ：$q\ge3$、$F=\mathbb{F}_{q}(x)$、相異なる $\alpha_{1},\alpha_{2},\alpha_{3}\in\mathbb{F}_{q}$ の零点を $P_{1},P_{2},P_{3}$、$G=0$（$\mathcal{L}(G)=\mathbb{F}_{q}$ で、符号は繰り返し符号）、$t=1$、$A=2P_{\infty}$、送信した関数 $f=0$、受信語 $y=(1,0,0)$。
+:::
+
+::: solution
+$\mathcal{L}(A)$ は次数 $2$ 以下の多項式全体で $\ell(A)=3>1$ なので (a) は成り立ち、(b) は $2+0<3-1$ が偽なので破れている。$\lambda\defeq1\in\mathcal{L}(A)$、$\varphi\defeq\frac{(x-\alpha_{2})(x-\alpha_{3})}{(\alpha_{1}-\alpha_{2})(\alpha_{1}-\alpha_{3})}\in\mathcal{L}(A+G)=\mathcal{L}(2P_{\infty})$ とおくと、$\varphi(\alpha_{1})=1=\lambda(\alpha_{1})y_{1}$、$\varphi(\alpha_{2})=\varphi(\alpha_{3})=0=\lambda(\alpha_{i})y_{i}$ なので、$(\lambda,\varphi)$ は条件をみたす。しかし $\varphi\ne0=\lambda f$ なので、2 は成り立たない。この解から $f=\varphi/\lambda$ とすると $\mathcal{L}(G)$ に属さない関数が得られ、復号に失敗する。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{code:basic-decoding} の 1〜3 はリーマン–ロッホの定理を使わず、$\mathcal{L}$ の次元の差の評価と「次数が負なら $0$」だけで示した。種数が入るのは 4 の (a) の確認（リーマンの不等式）だけである。定数体が有限であることも使っていない。
+
+**変形と一般化.** 双対の符号 $C_{\Omega}(D,G)=C_{\mathcal{L}}(D,G)^{\perp}$ では、検査行列が $\operatorname{ev}_{D}$ の行列になるので、受信語のシンドローム $\sum_{i}y_{i}h(P_{i})$（$h\in\mathcal{L}(G)$）から誤り位置関数を求める形で同じ議論ができる。これが歴史的な定式化であり、フェン–ラオの方法は、足りないシンドロームを多数決で補う。誤り位置関数の組を一般化した「誤り訂正の組」（ペリカーン、ケッター）の理論は、代数幾何符号を使う暗号の攻撃（\see{code:page-goppa-applications}）にも使われる。
+
+**高い視点から.** 復号の核心は、非線形な問題（誤りの位置はどこか）を、未知の関数を一つ増やすことで線形な問題に変える「線形化」である。比喩で言えば、汚れた写真（受信語）から元の絵（$f$）を復元するのに、汚れの位置だけを黒く塗りつぶすマスク（誤り位置関数 $\lambda$）を同時に探し、マスクをかけた写真とマスクをかけた絵が一致するという条件を解く。マスクの自由度（$\mathcal{L}(A)$）を増やしすぎると偽のマスクが現れ、その釣り合いが (a)(b) の二条件である。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \see[演習]{code:sec-agd-exercises} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>近接写像 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/08-interior-point-acceleration/03-proximal-operators.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 近接写像 {#opt:page-proximal-operators keywords="proximal operator prox_{th}(z) = argmin_x h(x) + |x - z|^2/(2t) for proper closed convex h on R^n, existence and uniqueness, characterization (z - p)/t in partial h(p), firm nonexpansiveness, soft thresholding for the l1 norm, projection for indicator functions, Moreau decomposition z = prox_{th}(z) + t prox_{h*/t}(z/t), Moreau envelope differentiable with gradient (z - prox(z))/t and (1/t)-Lipschitz gradient, optimality condition x* = prox_{th}(x* - t grad g(x*)) for composite minimization"}
+
+射影勾配法（\ref{opt:projected-gradient}）は、勾配の 1 段の後で凸集合へ射影して制約を守らせた。このページでは射影を一般化した**近接写像**を導入する。凸関数 $h$ について、点 $z$ から「$h$ の値を小さくしつつ $z$ からあまり離れない点」を選ぶ写像で、$h$ が集合の指示関数なら射影に、$h$ が $\ell^{1}$ ノルムなら成分ごとの軟しきい値になる。近接写像の非拡大性、共役関数の近接写像との関係（モローの分解）、近接写像で定まる滑らかな近似（モロー包）を示し、次のページの近接勾配法の準備として、微分できる項とできない項の和の最小点が近接写像の不動点として特徴づけられることを示す。
+
+## 記法と定義の確認 {#opt:sec-prx-notation}
+
+::: notation
+- $\R^{n}$ の内積を $\langle u,v\rangle$、ユークリッドノルムを $\abs u$、$\ell^{1}$ ノルムを $\abs u_{1}\defeq\sum_{i}\abs{u_{i}}$ と書く。
+- 値 $+\infty$ を許す凸関数、実効定義域 $\operatorname{dom}h$、真であること、下半連続性、劣微分 $\partial h$ は \ref{var:convex-function-extended}、\ref{var:lsc-equivalent}、\ref{var:subdifferential} に従う（ノルム空間 $X=\R^{n}$ で、双対空間を内積で $\R^{n}$ と同一視する）。真で凸で下半連続な関数を、以下では**閉真凸関数**と呼ぶ。
+- $h$ の共役 $h^{\ast}$ は \ref{var:conjugate} の通りで、\ref{var:conjugate-basic}、\ref{var:subdifferential-inversion}、\ref{var:affine-minorants} を使う。凸集合 $C$ への射影は \ref{opt:projection} に従う。
+- \ref{opt:convex-differentiable}、\ref{top:heine-borel}、\ref{lin:cauchy-schwarz} を使う。
+- **選択公理**：使わない。最小点の存在は、下半連続関数の劣位集合が空でないコンパクト集合の減少族をなすことから示し、点列を選ばない。\ref{var:affine-minorants} は、$\R^{n}$ では有限次元の分離で済むので選択公理を要しない（\ref{var:page-fenchel} の記法欄の注意）。
+:::
+
+## 近接写像の定義 {#opt:sec-prx-definition}
+
+::: theorem 近接写像の存在と特徴付け {#opt:prox keywords="for proper closed convex h on R^n and t > 0, h(x) + |x - z|^2/(2t) has a unique minimizer prox_{th}(z); p = prox_{th}(z) iff (z - p)/t is a subgradient of h at p" index="近接写像|きんせつしゃぞう, プロックス写像|ぷろっくすしゃぞう" refname="近接写像の存在と特徴付け"}
+$h\colon\R^{n}\to(-\infty,+\infty]$ を閉真凸関数、$t>0$、$z\in\R^{n}$ とする。
+1. $\varphi_{z}(x)\defeq h(x)+\frac1{2t}\abs{x-z}^{2}$ の最小点がただ一つ存在する。これを $\operatorname{prox}_{th}(z)$ と書き、$\operatorname{prox}_{th}$ を $th$ の**近接写像**という。
+2. $p\in\R^{n}$ について、$p=\operatorname{prox}_{th}(z)$ であることと、$\frac{z-p}t\in\partial h(p)$ であることは同値である。
+:::
+
+::: intuition
+近接写像は「$h$ を小さくしたいが、$z$ から離れるほど罰が $\frac1{2t}\abs{x-z}^{2}$ だけかかる」という妥協点を選ぶ。$t$ が小さいと $z$ からほとんど動かず、$t$ が大きいと $h$ の最小点の方へ大きく動く。2 は、その妥協点では $h$ の傾き（劣勾配）と、$z$ に引き戻すばねの力がつり合っていることを表す。
+:::
+
+::: proof
+**Step 1（下からの 2 次関数による評価）.** 【主張：ある $a\in\R^{n}$、$b\in\R$ で、すべての $x$ について $h(x)\ge\langle a,x\rangle+b$ である。】 $x_{1}\in\operatorname{dom}h$ を一つとる（$h$ は真）。\ref{var:affine-minorants} から $h(x_{1})$ はアフィンな劣関数の値の上限に等しく、$h(x_{1})$ は有限なので、その上限をとる集合は空でない。その一つを $\langle a,\cdot\rangle+b$ とすればよい。
+
+**Step 2（最小点の存在）.** 【主張：$\varphi_{z}$ は最小値をとる。】 $c_{0}\defeq\varphi_{z}(x_{1})<\infty$、$c$ を $c_{0}$ 以下の実数として $K_{c}\defeq\{x:\varphi_{z}(x)\le c\}$ とおく。Step 1 から $\varphi_{z}(x)\ge\langle a,x\rangle+b+\frac1{2t}\abs{x-z}^{2}$ で、右辺は $\abs x\to\infty$ で $+\infty$ に発散するので $K_{c}$ は有界である。$\varphi_{z}$ は下半連続関数と連続関数の和なので、\ref{var:lsc-equivalent.3} の条件（下極限の不等式）を満たして下半連続であり、\ref{var:lsc-equivalent.1} から $K_{c}$ は閉集合である。\ref{top:heine-borel} から $K_{c}$ はコンパクトで、$K_{c_{0}}\ni x_{1}$ は空でない。$m\defeq\inf\varphi_{z}$ とおくと、右辺の下界が有界集合 $K_{c_{0}}$ の上で下に有界なので $m>-\infty$ である。$m<c\le c_{0}$ となる $c$ について $K_{c}$ は空でないコンパクト集合の減少族で、有限個の共通部分は最小の $c$ のものに等しく空でないので、コンパクト性から $\bigcap_{m<c\le c_{0}}K_{c}\neq\varnothing$ である。その点 $p$ はすべての $c>m$ で $\varphi_{z}(p)\le c$ を満たすので $\varphi_{z}(p)=m$ である。
+
+**Step 3（一意性）.** 【主張：最小点は一つしかない。】 $p\neq q$ がともに最小点なら、$h$ の凸性と中線定理 $\abs{\frac{p+q}2-z}^{2}=\frac12\abs{p-z}^{2}+\frac12\abs{q-z}^{2}-\frac14\abs{p-q}^{2}$ から
+$$
+\varphi_{z}\Bigl(\frac{p+q}2\Bigr)\le\frac12\varphi_{z}(p)+\frac12\varphi_{z}(q)-\frac1{8t}\abs{p-q}^{2}<m
+$$
+となり、$m$ が最小値であることに反する。
+
+**Step 4（2 の「逆」）.** 【主張：$v\defeq\frac{z-p}t\in\partial h(p)$ なら $p$ は最小点である。】 $p\in\operatorname{dom}h$ で、劣微分の定義から $h(y)\ge h(p)+\langle v,y-p\rangle$ である。一方、展開すると $\frac1{2t}\abs{y-z}^{2}-\frac1{2t}\abs{p-z}^{2}=-\langle v,y-p\rangle+\frac1{2t}\abs{y-p}^{2}$ なので、足して
+$$
+\varphi_{z}(y)\ge\varphi_{z}(p)+\frac1{2t}\abs{y-p}^{2}\ge\varphi_{z}(p)
+$$
+を得る。
+
+**Step 5（2 の「ならば」）.** 【主張：最小点 $p$ では $\frac{z-p}t\in\partial h(p)$ である。】 $p$ は最小点なので $h(p)<\infty$ である。$y\in\operatorname{dom}h$、$0<s\le1$ として $y_{s}\defeq p+s(y-p)$ とおくと、凸性から $h(y_{s})\le(1-s)h(p)+sh(y)$ であり、最小性 $\varphi_{z}(p)\le\varphi_{z}(y_{s})$ と合わせて
+$$
+\begin{aligned}
+0&\le s\bigl(h(y)-h(p)\bigr)+\frac1{2t}\bigl(\abs{y_{s}-z}^{2}-\abs{p-z}^{2}\bigr)\\
+&=s\bigl(h(y)-h(p)\bigr)-s\Bigl\langle\frac{z-p}t,y-p\Bigr\rangle+\frac{s^{2}}{2t}\abs{y-p}^{2}
+\end{aligned}
+$$
+である。$s$ で割って $s\to0$ とすると $h(y)\ge h(p)+\langle\frac{z-p}t,y-p\rangle$ を得る。$y\notin\operatorname{dom}h$ ならこの不等式は自明に成り立つ。
+
+::: hypcheck
+- **$h$ が真であること**：Step 1 で $x_{1}$ をとるのに使った。
+- **下半連続性**：Step 2 で劣位集合が閉であることに使った。外すと最小点がないことがある（$h$ が開区間の指示関数の場合、区間の外の $z$ には最近点がない）。
+- **凸性**：Step 3 の一意性と Step 5 の凸結合に使った。凸でない $h$（例えば整数点の指示関数）では最小点が複数ありうる。
+- **$t>0$**：Step 2 の強圧性と Step 3 の狭義凸性に使った。
+:::
+:::
+
+::: example 近接写像の例 {#opt:prox-examples keywords="examples of proximal operators: indicator of a closed convex set gives the projection; h = lambda |x|_1 gives componentwise soft thresholding S_{t lambda}(z)_i = sign(z_i) max(|z_i| - t lambda, 0); h = (1/2) x^T Q x gives (I + tQ)^{-1} z" index="軟しきい値（近接写像）|なんしきいちきんせつしゃぞう"}
+1. 空でない閉凸集合 $C$ の**指示関数** $\iota_{C}$（$C$ 上で $0$、外で $+\infty$）は閉真凸関数で、$\operatorname{prox}_{t\iota_{C}}(z)$ は $\abs{x-z}$ を $C$ の上で最小にする点、すなわち射影 $P_{C}(z)$（\ref{opt:projection}）である。
+2. $\lambda>0$、$h(x)=\lambda\abs x_{1}$ なら、$\operatorname{prox}_{th}(z)$ は成分ごとの**軟しきい値** $S_{t\lambda}(z)_{i}\defeq\operatorname{sgn}(z_{i})\max(\abs{z_{i}}-t\lambda,0)$ である。
+3. $Q$ を半正定値対称行列として $h(x)=\frac12x^{\top}Qx$ なら、$\operatorname{prox}_{th}(z)=(I+tQ)^{-1}z$ である。
+:::
+
+::: proof
+1 は $\varphi_{z}$ の定義から直ちに従う。2：$p\defeq S_{t\lambda}(z)$ とし、\ref{opt:prox.2} を使う。$v\defeq\frac{z-p}t$ について、$v\in\partial h(p)$ は、すべての $y$ で $\sum_{i}\lambda\abs{y_{i}}\ge\sum_{i}\bigl(\lambda\abs{p_{i}}+v_{i}(y_{i}-p_{i})\bigr)$ となることである。各 $i$ で $\lambda\abs{y_{i}}\ge\lambda\abs{p_{i}}+v_{i}(y_{i}-p_{i})$ が成り立つことを示せば、足して得られる。$\abs{z_{i}}>t\lambda$ なら $p_{i}=z_{i}-t\lambda\operatorname{sgn}(z_{i})$ で $v_{i}=\lambda\operatorname{sgn}(z_{i})=\lambda\operatorname{sgn}(p_{i})$ なので、右辺は $\lambda\abs{p_{i}}+\lambda\operatorname{sgn}(p_{i})y_{i}-\lambda\abs{p_{i}}=\lambda\operatorname{sgn}(p_{i})y_{i}\le\lambda\abs{y_{i}}$ である。$\abs{z_{i}}\le t\lambda$ なら $p_{i}=0$、$\abs{v_{i}}=\frac{\abs{z_{i}}}{t}\le\lambda$ なので、右辺は $v_{i}y_{i}\le\lambda\abs{y_{i}}$ である。3：$h$ は微分可能な凸関数で、\ref{opt:convex-differentiable.1} と劣微分の定義から $\partial h(p)\ni Qp$ である。$p\defeq(I+tQ)^{-1}z$（$I+tQ$ は正定値なので正則）は $z-p=tQp$ を満たすので、\ref{opt:prox.2} から $p=\operatorname{prox}_{th}(z)$ である。
+:::
+
+## 非拡大性 {#opt:sec-prx-nonexpansive}
+
+::: theorem 近接写像の硬い非拡大性 {#opt:prox-firmly-nonexpansive keywords="prox_{th} is firmly nonexpansive: |p - q|^2 <= <z - w, p - q>, hence 1-Lipschitz; the complementary map I - prox_{th} is also firmly nonexpansive; the subdifferential is monotone" index="硬い非拡大性|かたいひかくだいせい, 非拡大写像（近接写像）|ひかくだいしゃぞうきんせつしゃぞう" refname="近接写像の硬い非拡大性"}
+$h$ を閉真凸関数、$t>0$ とし、$p\defeq\operatorname{prox}_{th}(z)$、$q\defeq\operatorname{prox}_{th}(w)$ とする。
+1. $\abs{p-q}^{2}\le\langle z-w,p-q\rangle$ であり、特に $\abs{p-q}\le\abs{z-w}$ である。
+2. $\abs{(z-p)-(w-q)}^{2}\le\langle z-w,(z-p)-(w-q)\rangle$ であり、特に $\abs{(z-p)-(w-q)}\le\abs{z-w}$ である。
+3. $\abs{p-q}^{2}+\abs{(z-p)-(w-q)}^{2}\le\abs{z-w}^{2}$ である。
+:::
+
+::: intuition
+近接写像は二点の距離を伸ばさないだけでなく、伸ばさない「余裕」が二点の差の向きにそろっている。射影（\ref{opt:projection.2}）と同じ性質で、影は本体より短い。補いの写像 $z\mapsto z-\operatorname{prox}_{th}(z)$ も同じ性質をもち、3 は二つの写像の動きを合わせても元の距離を超えないことを述べている。
+:::
+
+::: proof
+**Step 1（劣微分の単調性）.** 【主張：$u\in\partial h(p)$、$v\in\partial h(q)$ なら $\langle u-v,p-q\rangle\ge0$ である。】 劣微分の定義から $h(q)\ge h(p)+\langle u,q-p\rangle$、$h(p)\ge h(q)+\langle v,p-q\rangle$ で、$p,q\in\operatorname{dom}h$ なので値は有限である。足すと $0\ge\langle u-v,q-p\rangle$ となり、主張を得る。
+
+**Step 2（1 の証明）.** 【主張：$\langle(z-p)-(w-q),p-q\rangle\ge0$ である。】 \ref{opt:prox.2} から $\frac{z-p}t\in\partial h(p)$、$\frac{w-q}t\in\partial h(q)$ なので、Step 1 と $t>0$ から主張を得る。これを展開すると $\langle z-w,p-q\rangle\ge\abs{p-q}^{2}$ である。右辺の評価は \ref{lin:cauchy-schwarz} から $\abs{p-q}^{2}\le\abs{z-w}\abs{p-q}$ で、$p\neq q$ なら割って得る（$p=q$ なら自明）。
+
+**Step 3（2 と 3 の証明）.** 【主張：$a\defeq z-w$、$b\defeq p-q$ について、$\abs{a-b}^{2}\le\langle a,a-b\rangle$ と $\abs b^{2}+\abs{a-b}^{2}\le\abs a^{2}$ が成り立つ。】 1 は $\abs b^{2}\le\langle a,b\rangle$ である。$\abs{a-b}^{2}=\abs a^{2}-2\langle a,b\rangle+\abs b^{2}$ なので、$\abs{a-b}^{2}-\langle a,a-b\rangle=\abs b^{2}-\langle a,b\rangle\le0$ で前者を得る。また $\abs b^{2}+\abs{a-b}^{2}-\abs a^{2}=2(\abs b^{2}-\langle a,b\rangle)\le0$ で後者を得る。2 の後半は前者から 1 と同様に \ref{lin:cauchy-schwarz} で得る。
+
+::: hypcheck
+- **凸性**：Step 1 の単調性は劣微分の定義だけから出るが、劣微分が空でないこと（近接写像の特徴付け \ref{opt:prox.2}）に凸性を使った。
+- **ユークリッドノルム**：Step 2・Step 3 で内積の展開に使った。
+:::
+:::
+
+## モローの分解 {#opt:sec-prx-moreau}
+
+::: theorem モローの分解 {#opt:moreau-decomposition keywords="Moreau decomposition: for proper closed convex h and t > 0, z = prox_{th}(z) + t prox_{h*/t}(z/t); for t = 1, z = prox_h(z) + prox_{h*}(z); for a closed convex cone K, z = P_K(z) + P_{K°}(z) with orthogonal parts" index="モローの分解|もろーのぶんかい" refname="モローの分解"}
+$h$ を閉真凸関数、$t>0$ とする。$h^{\ast}$ も閉真凸関数で、すべての $z\in\R^{n}$ について
+$$
+z=\operatorname{prox}_{th}(z)+t\operatorname{prox}_{t^{-1}h^{\ast}}(z/t)
+$$
+が成り立つ。特に $t=1$ なら $z=\operatorname{prox}_{h}(z)+\operatorname{prox}_{h^{\ast}}(z)$ である。
+:::
+
+::: intuition
+どの点も、「$h$ の近接写像の行き先」と「共役関数 $h^{\ast}$ の近接写像の行き先」の二つにちょうど分けられる。$h$ が部分空間の指示関数なら、これは部分空間とその直交補空間への直交分解そのものである。近接写像は直交分解の非線形な一般化と言える。
+:::
+
+::: proof
+**Step 1（$h^{\ast}$ は閉真凸関数）.** 【主張：既に示した。】 \ref{var:conjugate-basic.1}・\ref{var:conjugate-basic.3} から、$h^{\ast}$ は凸で下半連続で真である。
+
+**Step 2（同値の連鎖）.** 【主張：$p\defeq\operatorname{prox}_{th}(z)$、$u\defeq\frac{z-p}t$ とおくと、$p\in\partial h^{\ast}(u)$ である。】 \ref{opt:prox.2} から $u\in\partial h(p)$ である。\ref{var:subdifferential-inversion} の 1 ⇒ 2 から $h(p)+h^{\ast}(u)=\langle u,p\rangle$ で、特に $h^{\ast}(u)$ は有限であり、2 ⇒ 3 から、すべての $w$ で $h^{\ast}(w)\ge h^{\ast}(u)+\langle w-u,p\rangle$、すなわち $p\in\partial h^{\ast}(u)$ である。
+
+**Step 3（$u$ が近接写像の行き先であること）.** 【主張：$u=\operatorname{prox}_{t^{-1}h^{\ast}}(z/t)$ である。】 \ref{opt:prox.2} を、関数 $h^{\ast}$、パラメータ $t^{-1}$、点 $z/t$ に使うと、$u=\operatorname{prox}_{t^{-1}h^{\ast}}(z/t)$ であることは $\frac{z/t-u}{t^{-1}}=z-tu\in\partial h^{\ast}(u)$ と同値である。$z-tu=p$ なので、Step 2 から成り立つ。したがって $z=p+tu=\operatorname{prox}_{th}(z)+t\operatorname{prox}_{t^{-1}h^{\ast}}(z/t)$ である。
+
+::: hypcheck
+- **閉真凸性**：Step 1 で $h^{\ast}$ が真であること（近接写像が定義されること）に、Step 2 で劣微分の逆転に使った。\ref{var:subdifferential-inversion} は $h$ が閉真凸であることを仮定している。
+:::
+:::
+
+::: example $\ell^{1}$ ノルムと $\ell^{\infty}$ 球 {#opt:moreau-l1-example}
+$h=\lambda\abs\cdot_{1}$ の共役関数は、$B_{\infty}\defeq\{y:\max_{i}\abs{y_{i}}\le\lambda\}$ の指示関数である。実際、$\max_{i}\abs{y_{i}}\le\lambda$ なら $\langle y,x\rangle-\lambda\abs x_{1}\le\sum_{i}(\abs{y_{i}}-\lambda)\abs{x_{i}}\le0$ で、$x=0$ で $0$ となるので $h^{\ast}(y)=0$ である。$\abs{y_{j}}>\lambda$ なら $x=se_{j}\operatorname{sgn}(y_{j})$、$s\to\infty$ で $\langle y,x\rangle-\lambda\abs x_{1}=s(\abs{y_{j}}-\lambda)\to\infty$ なので $h^{\ast}(y)=\infty$ である。指示関数の定数倍は指示関数なので、モローの分解（$t=1$）と \ref{opt:prox-examples.1}・\ref{opt:prox-examples.2} から、成分ごとに
+$$
+z_{i}=S_{\lambda}(z)_{i}+\min\bigl(\max(z_{i},-\lambda),\lambda\bigr)
+$$
+となる。軟しきい値は「値を $[-\lambda,\lambda]$ に切り詰めた残り」であり、これは直接確かめることもできる。
+:::
+
+## モロー包 {#opt:sec-prx-envelope}
+
+::: theorem モロー包の滑らかさ {#opt:moreau-envelope keywords="Moreau envelope e_{th}(z) = min_x h(x) + |x - z|^2/(2t) is convex, finite and differentiable with grad e_{th}(z) = (z - prox_{th}(z))/t, which is (1/t)-Lipschitz; e_{th} <= h and minimizers of e_{th} and h coincide" index="モロー包|もろーほう, モロー–吉田近似|もろーよしだきんじ" refname="モロー包の滑らかさ"}
+$h$ を閉真凸関数、$t>0$ とし、$e_{th}(z)\defeq\min_{x}\bigl(h(x)+\frac1{2t}\abs{x-z}^{2}\bigr)$（**モロー包**）とおく。
+1. $e_{th}$ は $\R^{n}$ 上の実数値関数で、すべての $z$ で $e_{th}(z)\le h(z)$ である。
+2. $e_{th}$ は微分可能で、$\nabla e_{th}(z)=\frac1t\bigl(z-\operatorname{prox}_{th}(z)\bigr)$ であり、$\nabla e_{th}$ は $\frac1t$ リプシッツ連続である。
+3. $e_{th}$ は凸で、$e_{th}$ の最小点の集合は $h$ の最小点の集合に等しい。
+:::
+
+::: intuition
+モロー包は、$h$ のグラフの尖った所を半径 $t$ 程度の放物面で丸めた関数である。微分できない $h$（たとえば絶対値）でも、モロー包は勾配が $\frac1t$ リプシッツな滑らかな関数になり（絶対値のモロー包はフーバー関数）、しかも最小点は変わらない。
+:::
+
+::: proof
+$p\defeq\operatorname{prox}_{th}(z)$、$p'\defeq\operatorname{prox}_{th}(z')$、$v\defeq\frac{z-p}t$ と書く。
+
+**Step 1（1 の証明）.** 【主張：最小値は有限で、$x=z$ を代入した値以下である。】 \ref{opt:prox.1} から最小点 $p$ が存在し、$h(p)<\infty$ なので $e_{th}(z)=h(p)+\frac1{2t}\abs{p-z}^{2}$ は実数である。$x=z$ を代入すると $e_{th}(z)\le h(z)$ である。
+
+**Step 2（上からの評価）.** 【主張：$e_{th}(z')\le e_{th}(z)+\langle v,z'-z\rangle+\frac1{2t}\abs{z'-z}^{2}$ である。】 $e_{th}(z')$ の定義で $x=p$ を代入すると $e_{th}(z')\le h(p)+\frac1{2t}\abs{p-z'}^{2}$ である。$\abs{p-z'}^{2}=\abs{p-z}^{2}+2\langle z-p,z'-z\rangle+\abs{z'-z}^{2}$ を代入すれば主張を得る。
+
+**Step 3（下からの評価）.** 【主張：$e_{th}(z')\ge e_{th}(z)+\langle v,z'-z\rangle-\frac1{2t}\abs{z'-z}^{2}$ である。】 Step 2 で $z$ と $z'$ を入れ替えると $e_{th}(z)\le e_{th}(z')+\frac1t\langle z'-p',z-z'\rangle+\frac1{2t}\abs{z-z'}^{2}$ で、
+$$
+\frac1t\langle z'-p',z'-z\rangle=\langle v,z'-z\rangle+\frac1t\bigl(\abs{z'-z}^{2}-\langle p'-p,z'-z\rangle\bigr)\ge\langle v,z'-z\rangle
+$$
+である（\ref{opt:prox-firmly-nonexpansive.1} と \ref{lin:cauchy-schwarz} から $\langle p'-p,z'-z\rangle\le\abs{z'-z}^{2}$）。移項して主張を得る。
+
+**Step 4（2 の証明）.** 【主張：$\nabla e_{th}(z)=v$ で、$z\mapsto v$ は $\frac1t$ リプシッツである。】 Step 2・Step 3 から $\abs{e_{th}(z')-e_{th}(z)-\langle v,z'-z\rangle}\le\frac1{2t}\abs{z'-z}^{2}$ で、$z'\to z$ のとき右辺は $\abs{z'-z}$ より速く $0$ に近づくので、$e_{th}$ は $z$ で微分可能で勾配は $v$ である。リプシッツ性は \ref{opt:prox-firmly-nonexpansive.2} を $t$ で割って得る。
+
+**Step 5（3 の証明）.** 【主張：$e_{th}$ は凸で、最小点は $h$ と一致する。】 \ref{opt:prox-firmly-nonexpansive.2} から $\langle\nabla e_{th}(z)-\nabla e_{th}(z'),z-z'\rangle=\frac1t\langle(z-p)-(z'-p'),z-z'\rangle\ge0$ なので、\ref{opt:convex-differentiable.1} の (c) ⇒ (a) から $e_{th}$ は凸である。$e_{th}$ は凸で微分可能なので、その最小点は $\nabla e_{th}(z)=0$、すなわち $z=\operatorname{prox}_{th}(z)$ となる点であり、\ref{opt:prox.2} から、これは $0\in\partial h(z)$、すなわち $z$ が $h$ の最小点であること（\ref{var:subdifferential} のフェルマーの規則）と同値である。
+
+::: hypcheck
+- **閉真凸性**：Step 1 で最小点の存在に、Step 3・Step 4・Step 5 で近接写像の非拡大性に使った。
+- **$t>0$**：全体で使った。$t\to0$ で $e_{th}(z)\to h(z)$ となるが、勾配のリプシッツ定数 $\frac1t$ は発散する（下の問題）。
+:::
+:::
+
+## 和の最小化と不動点 {#opt:sec-prx-composite}
+
+::: theorem 和の最小点の特徴付け {#opt:composite-optimality keywords="for F = g + h with g convex differentiable on R^n and h proper closed convex: x* minimizes F iff -grad g(x*) is in partial h(x*) iff x* = prox_{th}(x* - t grad g(x*)) for some (equivalently all) t > 0" index="近接勾配の不動点|きんせつこうばいのふどうてん" refname="和の最小点の特徴付け"}
+$g\colon\R^{n}\to\R$ を微分可能な凸関数、$h$ を閉真凸関数、$F\defeq g+h$ とし、$x^{\ast}\in\R^{n}$、$t>0$ とする。次は同値である。
+1. $x^{\ast}$ は $F$ の最小点である。
+2. $-\nabla g(x^{\ast})\in\partial h(x^{\ast})$ である。
+3. $x^{\ast}=\operatorname{prox}_{th}\bigl(x^{\ast}-t\nabla g(x^{\ast})\bigr)$ である。
+:::
+
+::: intuition
+微分できる部分 $g$ の下り坂の向き $-\nabla g$ が、微分できない部分 $h$ の「壁の傾き」の範囲に収まっていれば、どちらに動いても得をしない。3 は、勾配で一歩進んでから近接写像で引き戻すと元の点に戻る、という不動点の形で、次のページの近接勾配法はこの不動点を反復で探す方法である。
+:::
+
+::: proof
+**Step 1（2 ⇒ 1）.** 【主張：$F(y)\ge F(x^{\ast})$ である。】 \ref{opt:convex-differentiable.1} の (b) から $g(y)\ge g(x^{\ast})+\langle\nabla g(x^{\ast}),y-x^{\ast}\rangle$、2 から $h(y)\ge h(x^{\ast})-\langle\nabla g(x^{\ast}),y-x^{\ast}\rangle$ で、足せばよい。
+
+**Step 2（1 ⇒ 2）.** 【主張：すべての $y$ で $h(y)\ge h(x^{\ast})-\langle\nabla g(x^{\ast}),y-x^{\ast}\rangle$ である。】 $F$ は真（$h$ が真で $g$ は実数値）なので最小点では $h(x^{\ast})<\infty$ である。$y\in\operatorname{dom}h$、$0<s\le1$、$y_{s}\defeq x^{\ast}+s(y-x^{\ast})$ とすると、最小性と $h$ の凸性から
+$$
+0\le F(y_{s})-F(x^{\ast})\le g(y_{s})-g(x^{\ast})+s\bigl(h(y)-h(x^{\ast})\bigr)
+$$
+である。$s$ で割って $s\to0$ とすると、$g$ の微分可能性から $\frac{g(y_{s})-g(x^{\ast})}{s}\to\langle\nabla g(x^{\ast}),y-x^{\ast}\rangle$ なので主張を得る。$y\notin\operatorname{dom}h$ なら自明である。
+
+**Step 3（2 ⇔ 3）.** 【主張：近接写像の特徴付けそのものである。】 $z\defeq x^{\ast}-t\nabla g(x^{\ast})$ とすると $\frac{z-x^{\ast}}t=-\nabla g(x^{\ast})$ なので、\ref{opt:prox.2} から 3 と 2 は同値である。
+
+::: hypcheck
+- **$g$ の凸性**：Step 1 でのみ使った。凸でない $g$ では 2 は最小点の必要条件にとどまる（Step 2 は凸性を使わない）。
+- **$g$ の微分可能性**：Step 2 の極限と、条件の $\nabla g$ に使った。
+- **$h$ の凸性**：Step 2 の凸結合と、Step 3 の特徴付けに使った。
+:::
+:::
+
+## 問題 {#opt:sec-prx-problems}
+
+::: problem {#opt:prob-prx-abs-envelope}
+$n=1$、$h(x)=\abs x$ のモロー包 $e_{th}$ を求め、$\abs z\le t$ では $\frac{z^{2}}{2t}$、$\abs z>t$ では $\abs z-\frac t2$（フーバー関数）であることを示せ。$0\le h(z)-e_{th}(z)\le\frac t2$ を確かめよ。
+:::
+
+::: solution
+\ref{opt:prox-examples.2}（$\lambda=1$、$n=1$）から $p\defeq\operatorname{prox}_{th}(z)=\operatorname{sgn}(z)\max(\abs z-t,0)$ である。$\abs z\le t$ なら $p=0$ で $e_{th}(z)=0+\frac{z^{2}}{2t}$ である。$\abs z>t$ なら $\abs p=\abs z-t$、$\abs{p-z}=t$ で $e_{th}(z)=\abs z-t+\frac{t^{2}}{2t}=\abs z-\frac t2$ である。差は、$\abs z\le t$ で $\abs z-\frac{z^{2}}{2t}=\frac{\abs z(2t-\abs z)}{2t}\in[0,\frac t2]$（$\abs z=t$ で最大値 $\frac t2$）、$\abs z>t$ で $\frac t2$ である。
+:::
+
+::: problem {#opt:prob-prx-subspace}
+$V$ を $\R^{n}$ の部分空間とし、$h=\iota_{V}$ とする。$h^{\ast}=\iota_{V^{\perp}}$ を示し、モローの分解（$t=1$）が直交分解 $z=P_{V}z+P_{V^{\perp}}z$ であることを確かめよ。
+:::
+
+::: solution
+$y\in V^{\perp}$ なら $\sup_{x\in V}\langle y,x\rangle=0$ なので $h^{\ast}(y)=0$ である。$y\notin V^{\perp}$ なら $\langle y,x_{0}\rangle\neq0$ となる $x_{0}\in V$ があり、$x=sx_{0}$ として $s\to\pm\infty$ をとれば $\sup=\infty$ で $h^{\ast}(y)=\infty$ である。したがって $h^{\ast}=\iota_{V^{\perp}}$ で、\ref{opt:prox-examples.1} から $\operatorname{prox}_{h}=P_{V}$、$\operatorname{prox}_{h^{\ast}}=P_{V^{\perp}}$ であり、\ref{opt:moreau-decomposition} は $z=P_{V}z+P_{V^{\perp}}z$ となる。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{opt:prox} と \ref{opt:prox-firmly-nonexpansive} は有限次元を本質的には使わず、ヒルベルト空間の閉真凸関数でも、最小点の存在を弱コンパクト性で示せば同じ結論が成り立つ。\ref{opt:composite-optimality} の 2 ⇒ 1 以外は $g$ の凸性を使わない。
+
+**変形と一般化.** 近接写像を反復する $x_{k+1}=\operatorname{prox}_{th}(x_{k})$（近接点法）は、モロー包の勾配法 $x_{k+1}=x_{k}-t\nabla e_{th}(x_{k})$ に他ならず（\ref{opt:moreau-envelope.2}）、刻み幅 $t$ がモロー包の $L$ 平滑性の定数 $\frac1t$ の逆数にちょうど等しいので、\ref{opt:gd-convex} がそのまま使える。モロー（J. J. Moreau, Proximité et dualité dans un espace hilbertien, Bull. Soc. Math. France 93 (1965), 273–299）による近接写像の理論は、偏微分方程式の系列でも障害物問題の射影との関係で紹介されている（\see{pde:vi-projection-firm}。書誌の確認の記録はそのページにある）。近接写像は、単調作用素 $\partial h$ のレゾルベント $(I+t\partial h)^{-1}$ であり、一般の極大単調作用素のレゾルベントも硬い非拡大写像になる。
+
+**高い視点から.** 近接写像・射影・軟しきい値は、どれも「硬い非拡大写像」という一つの型に属し、その不動点反復が多くの凸最適化の算法を統一する（射影勾配法・近接勾配法・ADMM・ダグラス–ラシュフォード法）。モローの分解は、凸関数とその共役が「互いに補い合う半分ずつ」であることを幾何的に表したもので、線形代数の直交分解を凸解析に持ち上げたものと言える。比喩で言えば、近接写像はばねで元の場所につながれた玉を、$h$ という斜面に置いたときの静止位置で、ばねが強い（$t$ が小さい）ほど玉は動かない。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

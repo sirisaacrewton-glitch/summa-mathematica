@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>マルチグリッド法（2）：2 グリッド法と V サイクルの収束 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/08-krylov-multigrid/06-multigrid-convergence.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# マルチグリッド法（2）：2 グリッド法と V サイクルの収束 {#num:page-multigrid-convergence keywords="coarse grid correction K = I - P A_{2h}^{-1} R A_h as an A-orthogonal projection, approximation property ||A_h^{-1} - P A_{2h}^{-1} R|| = h^2/2 by Fourier analysis, two-grid method with damped Jacobi smoothing, mesh-independent convergence ||E_TG|| <= 2 nu^nu/(nu+1)^(nu+1), separation of smoothing and approximation properties (Hackbusch), V-cycle and W-cycle, error propagation E_l = S^nu (I - P (I - E_{l-1}) A_{l-1}^{-1} R A_l) S^nu, uniform V-cycle convergence ||E_l||_A <= 1/(1 + nu) in the energy norm, V-cycle as a preconditioner with kappa <= (1 + nu)/nu, work of a V-cycle O(N), W-cycle O(N log N) in 1D, full multigrid, algebraic multigrid (Ruge-Stueben), numerical experiments in 1D and 2D, comparison with CG, Fedorenko, Brandt, Hackbusch, Braess-Hackbusch"}
+
+前のページでは、重み付きヤコビ法が誤差の振動する成分を格子幅によらない割合で減らすこと（\ref{num:weighted-jacobi-smoothing}、\ref{num:smoothing-property}）と、補間・制限と \ref{num:galerkin-coarse} がフーリエ・モードにどう作用するか（\ref{num:transfer-fourier}）を調べた。このページでは、これらを組み合わせた **2 グリッド法**の収束率が格子幅 $h$ によらないことを、「平滑化性」と「近似性」という二つの独立な不等式に分けて証明する。次に、粗い格子の問題そのものを再帰的に同じ方法で近似的に解く **V サイクル**が、エネルギーノルムで格子の段数によらない一様な率 $1/(1+\nu)$ で収束することを証明し、一回の V サイクルの手間が未知数の個数に比例することを示す。最後に、フルマルチグリッドと代数的マルチグリッドについて述べ、数値実験で理論を確かめる。
+
+## 記法と定義の確認 {#num:sec-mv-notation}
+
+::: notation
+- 前のページ（\ref{num:sec-mg-notation}）の記号 $N$（偶数）、$h=1/N$、$A_{h}$、$A_{2h}$、フーリエ・モード $w_{h}^{(j)}$（\ref{num:fourier-modes}）、補間 $P$ と制限 $R=\frac12P^{\top}$（\ref{num:prolongation-restriction}）を使う。平滑化には $\omega=1/2$ の重み付きヤコビ法 $S\defeq I-\frac{h^{2}}4A_{h}$（\ref{num:smoothing-property}）を使う。
+- $\norm\cdot$ はユークリッドノルムとその誘導ノルム（2 ノルム）である。正定値対称行列 $A$ について $\ang{u,v}_{A}\defeq u^{\top}Av$、$\norm u_{A}\defeq\ang{u,u}_{A}^{1/2}$ とし、行列 $E$ の $\norm\cdot_{A}$ に関する誘導ノルムを $\norm E_{A}$ と書く。$\ang{Eu,v}_{A}=\ang{u,Ev}_{A}$ がすべての $u,v$ で成り立つとき、$E$ は **$A$ 自己随伴**であるという。
+- $A$ 自己随伴な $E$ については $\norm E_{A}=\sup_{u\neq0}\abs{\ang{Eu,u}_{A}}/\norm u_{A}^{2}$ である。実際、$A=Q\Lambda Q^{\top}$（\ref{lin:spectral-theorem.3}）から $A^{1/2}\defeq Q\Lambda^{1/2}Q^{\top}$ とおくと、$F\defeq A^{1/2}EA^{-1/2}$ は対称で、$\norm E_{A}=\norm F$、$\ang{Eu,u}_{A}=y^{\top}Fy$（$y=A^{1/2}u$）であり、対称行列の 2 ノルムは固有値の絶対値の最大、すなわちレイリー商の絶対値の上限に等しい。
+- 共役勾配法・前処理は \ref{num:cg-convergence}、\ref{num:pcg-properties} による。
+- **選択公理**：このページの議論の中では使わない。
+:::
+
+## 2 グリッド法 {#num:sec-mv-two-grid}
+
+::: definition 粗い格子による修正と 2 グリッド法 {#num:two-grid-method keywords="two-grid method: nu_1 pre-smoothing steps, residual r = b - A_h v, coarse problem A_{2h} e_c = R r solved exactly, correction v <- v + P e_c, nu_2 post-smoothing steps; error propagation E_TG = S^{nu_2} K S^{nu_1}, K = I - P A_{2h}^{-1} R A_h" index="2 グリッド法|にぐりっどほう, 粗い格子による修正|あらいこうしによるしゅうせい" refname="粗い格子による修正と 2 グリッド法"}
+$A_{h}x=b$ の近似解 $v$ から、次の手順で新しい近似解を作ることを **2 グリッド法**の一回の反復という。(i) $v$ に平滑化 $v\leftarrow v+\frac{h^{2}}4(b-A_{h}v)$ を $\nu_{1}$ 回行う。(ii) 残差 $r\defeq b-A_{h}v$ を制限し、粗い格子の方程式 $A_{2h}e_{c}=Rr$ を正確に解く。(iii) $v\leftarrow v+Pe_{c}$ とする（**粗い格子による修正**）。(iv) 平滑化を $\nu_{2}$ 回行う。
+:::
+
+::: intuition
+平滑化で誤差の振動する成分を消し、残った滑らかな誤差を粗い格子で求めて補間で戻す。粗い格子の問題は未知数が約半分で、滑らかな誤差はそこで正確に表せる。
+:::
+
+誤差 $e\defeq v-x$ で見ると、平滑化は $e\mapsto Se$ であり、(ii)(iii) は $r=-A_{h}e$ から $e\mapsto e+PA_{2h}^{-1}R(-A_{h}e)=Ke$、$K\defeq I-PA_{2h}^{-1}RA_{h}$ である。したがって一回の反復の誤差の変化は
+$$
+e\mapsto E_{\mathrm{TG}}e,\qquad E_{\mathrm{TG}}\defeq S^{\nu_{2}}KS^{\nu_{1}}
+$$
+である。
+
+::: lemma 粗い格子による修正は射影 {#num:coarse-correction-projection keywords="with the Galerkin relation A_{2h} = R A_h P and R = P^T/2, Q = I - K = P (P^T A_h P)^{-1} P^T A_h is the A_h-orthogonal projection onto range P; K is A_h-self-adjoint, K^2 = K, ||K u||_A^2 = <K u, u>_A" index="A 直交射影|えーちょっこうしゃえい" refname="粗い格子による修正は射影"}
+$Q\defeq I-K=PA_{2h}^{-1}RA_{h}$ とおく。$P$ の列は 1 次独立で、$Q=P(P^{\top}A_{h}P)^{-1}P^{\top}A_{h}$ である。$Q$ と $K$ は $A_{h}$ 自己随伴で $Q^{2}=Q$、$K^{2}=K$、$QK=0$ であり、すべての $u$ で $\norm u_{A}^{2}=\norm{Qu}_{A}^{2}+\norm{Ku}_{A}^{2}$、$\norm{Ku}_{A}^{2}=\ang{Ku,u}_{A}$ が成り立つ（$A\defeq A_{h}$）。
+:::
+
+::: proof
+$(PV)_{2i}=V_{i}$ から $PV=0$ なら $V=0$ で、$P$ の列は 1 次独立である。\ref{num:galerkin-coarse} と $R=\frac12P^{\top}$ から $A_{2h}=\frac12P^{\top}AP$ で、$A_{2h}^{-1}R=(P^{\top}AP)^{-1}P^{\top}$ となり、$Q$ の式を得る（$P^{\top}AP$ は $A$ の正定値性と $P$ の列の 1 次独立性から正定値で、正則）。$Q^{2}=P(P^{\top}AP)^{-1}(P^{\top}AP)(P^{\top}AP)^{-1}P^{\top}A=Q$ である。$\ang{Qu,v}_{A}=v^{\top}AP(P^{\top}AP)^{-1}P^{\top}Au$ は $u$ と $v$ について対称なので $Q$ は $A$ 自己随伴で、$K=I-Q$ も同様である。$K^{2}=I-2Q+Q^{2}=K$、$QK=Q-Q^{2}=0$ から $\ang{Qu,Ku}_{A}=\ang{KQu,u}_{A}=0$ で、ピタゴラスの定理と $\ang{Ku,Ku}_{A}=\ang{K^{2}u,u}_{A}=\ang{Ku,u}_{A}$ を得る。
+:::
+
+::: theorem 近似性 {#num:approximation-property keywords="approximation property for the 1D model problem: T = A_h^{-1} - P A_{2h}^{-1} R is symmetric positive semidefinite with ||T|| = h^2/2; on span{w^(j), w^(N-j)} it acts as (h^2/4)[[1,1],[1,1]] and on w^(N/2) as h^2/2; consequently ||K u||_A^2 <= (h^2/2) ||A_h u||^2" index="近似性（マルチグリッド）|きんじせいまるちぐりっど" refname="近似性"}
+$T\defeq A_{h}^{-1}-PA_{2h}^{-1}R$ とおく。
+1. $1\le j<N/2$、$w\defeq w_{h}^{(j)}$、$w'\defeq w_{h}^{(N-j)}$ について $Tw=Tw'=\frac{h^{2}}4(w+w')$ であり、$Tw_{h}^{(N/2)}=\frac{h^{2}}2w_{h}^{(N/2)}$ である。
+2. $T$ は対称な半正定値行列で、$\norm T=\frac{h^{2}}2$ である。
+3. すべての $u$ で $\norm{Ku}_{A}^{2}\le\frac{h^{2}}2\norm{A_{h}u}^{2}$ である（$A=A_{h}$）。
+:::
+
+::: intuition
+細かい格子の逆行列を、粗い格子の逆行列を補間と制限ではさんだもので置き換えたときの誤差は、どの方向でも $h^{2}/2$ 以下である。$A_{h}^{-1}$ 自身の大きさは $O(1)$ なので、粗い格子は、細かい格子の問題を「相対的に $h^{2}$ の精度で」近似している。逆に言えば、粗い格子で直せないのは $A_{h}$ を掛けると大きくなる成分、つまり振動する成分だけである。
+:::
+
+::: proof
+$c\defeq\cos^{2}\frac{\theta_{j}}2$、$s\defeq\sin^{2}\frac{\theta_{j}}2$、$W\defeq w_{2h}^{(j)}$ とし、\ref{num:transfer-fourier} を使う。
+
+**Step 1（2 次元の不変部分空間の上の作用）.** 【主張：1。】 $A_{h}^{-1}w=\frac{h^{2}}{4s}w$、$Rw=cW$、$A_{2h}^{-1}W=\frac{h^{2}}{4sc}W$、$PW=cw-sw'$ から
+$$
+Tw=\frac{h^{2}}{4s}w-\frac{h^{2}c}{4sc}(cw-sw')=\frac{h^{2}}{4s}(w-cw+sw')=\frac{h^{2}}4(w+w')
+$$
+である（$1-c=s$）。同様に $A_{h}^{-1}w'=\frac{h^{2}}{4c}w'$、$Rw'=-sW$ から $Tw'=\frac{h^{2}}{4c}w'+\frac{h^{2}s}{4sc}(cw-sw')=\frac{h^{2}}{4c}(cw+(1-s)w')=\frac{h^{2}}4(w+w')$ である。$j=N/2$ では $Rw_{h}^{(N/2)}=0$、$\sin^{2}\frac\pi4=\frac12$ から $Tw_{h}^{(N/2)}=A_{h}^{-1}w_{h}^{(N/2)}=\frac{h^{2}}2w_{h}^{(N/2)}$ である。
+
+**Step 2（ノルム）.** 【主張：2。】 \ref{num:fourier-modes-properties.2} から、$\phi^{(j)}\defeq\sqrt{2/N}\,w_{h}^{(j)}$ は正規直交基底である。Step 1 から $T$ はこの基底で、各 $j<N/2$ の組 $(\phi^{(j)},\phi^{(N-j)})$ の上で $\frac{h^{2}}4\begin{pmatrix}1&1\\1&1\end{pmatrix}$、$\phi^{(N/2)}$ の上で $\frac{h^{2}}2$ という区分対角の行列で表される。$\begin{pmatrix}1&1\\1&1\end{pmatrix}$ は対称で固有値は $2$ と $0$ なので、$T$ は対称で固有値は $\frac{h^{2}}2$ と $0$ だけであり、半正定値で $\norm T=\frac{h^{2}}2$ である。
+
+**Step 3（エネルギーノルムでの形）.** 【主張：3。】 \ref{num:coarse-correction-projection} から $\norm{Ku}_{A}^{2}=\ang{Ku,u}_{A}=u^{\top}AKu$ で、$AK=A-APA_{2h}^{-1}RA=ATA$ なので $\norm{Ku}_{A}^{2}=(Au)^{\top}T(Au)\le\norm T\norm{Au}^{2}$ である（$A$ は対称）。Step 2 から主張を得る。
+
+::: hypcheck
+- **ガレルキンの関係 $A_{2h}=RA_{h}P$**：Step 3 で \ref{num:coarse-correction-projection} を使うところで使った（Step 1・2 は $A_{2h}$ の固有値を直接使ったので、そこでは直接差分化した $A_{2h}$ でよい）。
+- **一様な格子と定数係数**：Step 1 でフーリエ・モードの計算に使った。一般の楕円型問題では、近似性は偏微分方程式の解の正則性（$H^{2}$ 正則性）と有限要素の誤差評価から示す（\see{num:page-fem-error-estimates}）。
+:::
+:::
+
+::: theorem 2 グリッド法の収束率はメッシュによらない {#num:two-grid-convergence keywords="for nu_1 = nu >= 1 pre-smoothing steps of damped Jacobi (omega = 1/2) and nu_2 = 0: E_TG = K S^nu = T (A_h S^nu), ||E_TG|| <= 2 nu^nu/(nu+1)^(nu+1) <= 2/(e nu) < 1 independently of h; for nu = 1 the bound is 1/2" index="2 グリッド法の収束|にぐりっどほうのしゅうそく, メッシュ独立な収束|めっしゅどくりつなしゅうそく" refname="2 グリッド法の収束率はメッシュによらない"}
+$\nu_{1}=\nu\ge1$、$\nu_{2}=0$ とすると、2 グリッド法の誤差の変化 $E_{\mathrm{TG}}=KS^{\nu}$ は
+$$
+\norm{E_{\mathrm{TG}}}\le\frac{2\nu^{\nu}}{(\nu+1)^{\nu+1}}\le\frac2{e\nu}
+$$
+を満たす。右辺は $h$ によらず、$\nu=1$ で $1/2$、$\nu=2$ で $8/27$ である。
+:::
+
+::: intuition
+2 グリッド法の一回の反復で、誤差は格子の細かさに関係なく半分以下になる。証明は、「平滑化は $A_{h}$ を掛けたものを $h^{-2}$ の程度から小さくする」（平滑化性）と「粗い格子の修正で残るのは $A_{h}^{-1}$ との差が $h^{2}$ の程度のものだけ」（近似性）の二つを掛け合わせるだけで、$h^{2}$ と $h^{-2}$ が打ち消し合う。
+:::
+
+::: proof
+**Step 1（分離）.** 【主張：$E_{\mathrm{TG}}=T\cdot(A_{h}S^{\nu})$。】 $K=I-PA_{2h}^{-1}RA_{h}=(A_{h}^{-1}-PA_{2h}^{-1}R)A_{h}=TA_{h}$ なので $KS^{\nu}=T(A_{h}S^{\nu})$ である。
+
+**Step 2（評価）.** 【主張：主張の不等式。】 劣乗法性（\ref{num:induced-norm-properties}）と、\ref{num:approximation-property.2} の $\norm T=\frac{h^{2}}2$、\ref{num:smoothing-property.2} の $\norm{A_{h}S^{\nu}}\le\frac4{h^{2}}\frac{\nu^{\nu}}{(\nu+1)^{\nu+1}}\le\frac4{e\nu h^{2}}$ から、$\norm{E_{\mathrm{TG}}}\le\frac{h^{2}}2\cdot\frac4{h^{2}}\frac{\nu^{\nu}}{(\nu+1)^{\nu+1}}$ である。$\nu=1,2$ の値は代入で得る。
+
+::: hypcheck
+- **平滑化性**：Step 2 で、平滑化法の性質として使ったのはこれだけである。重みのないヤコビ法（$\omega=1$）では、最も振動するモードで $\abs{\mu_{N-1}}=\cos\pi h\to1$（\ref{num:weighted-jacobi-smoothing.4}）となり、$\norm{A_{h}S^{\nu}}$ は $h^{-2}$ の程度から小さくならないので、この証明は使えない。
+- **近似性**：Step 2 で、格子間の作用素の性質として使ったのはこれだけである。
+- **$h$ によらないこと**：二つの評価の $h^{2}$ と $h^{-2}$ が打ち消すことから来る。
+:::
+:::
+
+$\norm{E_{\mathrm{TG}}}\le\frac12$ は 2 ノルムでの縮小なので、誤差を $\varepsilon$ 倍にするのに必要な 2 グリッド法の反復回数は $\lceil\log_{2}(1/\varepsilon)\rceil$ 以下で、$h$ によらない。ヤコビ法の約 $\frac2{\pi^{2}h^{2}}\log\frac1\varepsilon$ 回（\ref{num:fd-jacobi-rate} の後の注意と同じ計算）と比べると、違いは決定的である。
+
+## V サイクル {#num:sec-mv-vcycle}
+
+2 グリッド法では粗い格子の方程式を正確に解いた。粗い格子の問題も同じ形なので、それを同じ方法で（近似的に）解けばよい。格子の段 $\ell=0,1,\dots,L$ を $N_{\ell}\defeq2^{\ell+1}$、$h_{\ell}\defeq1/N_{\ell}$ で定め、$A_{\ell}\defeq A_{h_{\ell}}$、段 $\ell-1$ から段 $\ell$ への補間を $P_{\ell}$、$R_{\ell}\defeq\frac12P_{\ell}^{\top}$、$S_{\ell}\defeq I-\frac{h_{\ell}^{2}}4A_{\ell}$ とする。段 $0$ は未知数が一つ（$A_{0}=8$）である。
+
+::: definition V サイクル {#num:v-cycle keywords="V-cycle MG_l(b, v): if l = 0 return A_0^{-1} b; otherwise nu pre-smoothing steps, restrict the residual, e_c = MG_{l-1}(R_l r, 0) (gamma times for the W-cycle, gamma = 2), correct v <- v + P_l e_c, nu post-smoothing steps" index="V サイクル|ぶいさいくる, W サイクル|だぶりゅーさいくる, マルチグリッド法|まるちぐりっどほう" refname="V サイクル"}
+段 $\ell$ の方程式 $A_{\ell}x=b$ の近似解 $v$ から新しい近似解 $\mathrm{MG}_{\ell}(b,v)$ を、次で再帰的に定める。$\ell=0$ なら $\mathrm{MG}_{0}(b,v)\defeq A_{0}^{-1}b$ とする。$\ell\ge1$ なら、(i) $v\leftarrow v+\frac{h_{\ell}^{2}}4(b-A_{\ell}v)$ を $\nu$ 回行い、(ii) $g\defeq R_{\ell}(b-A_{\ell}v)$ とし、(iii) $e_{c}\defeq\mathrm{MG}_{\ell-1}(g,0)$ として $v\leftarrow v+P_{\ell}e_{c}$ とし、(iv) (i) と同じ平滑化を $\nu$ 回行い、その結果を $\mathrm{MG}_{\ell}(b,v)$ とする。これを **V サイクル**という。(iii) で $e_{c}\leftarrow\mathrm{MG}_{\ell-1}(g,e_{c})$ を $0$ から始めて $\gamma$ 回繰り返すものを $\gamma=2$ のとき **W サイクル**という。
+:::
+
+::: intuition
+細かい格子で平滑化し、残差を一段粗い格子へ送り、そこでまた平滑化して、さらに粗い格子へ送る。いちばん粗い格子で正確に解いたら、補間で一段ずつ細かい格子へ戻りながら修正と平滑化をする。格子の段を下って上る道筋が V の字に見える。
+:::
+
+::: lemma V サイクルの誤差の変化 {#num:v-cycle-error keywords="the V-cycle is a linear iteration: MG_l(b, v) - x = E_l (v - x) with E_0 = 0 and E_l = S_l^nu (I - P_l (I - E_{l-1}) A_{l-1}^{-1} R_l A_l) S_l^nu; MG_l(g, 0) = (I - E_l) A_l^{-1} g" index="誤差の変化（マルチグリッド）|ごさのへんかまるちぐりっど" refname="V サイクルの誤差の変化"}
+$E_{0}\defeq0$、$\ell\ge1$ について
+$$
+E_{\ell}\defeq S_{\ell}^{\nu}\bigl(I-P_{\ell}(I-E_{\ell-1})A_{\ell-1}^{-1}R_{\ell}A_{\ell}\bigr)S_{\ell}^{\nu}
+$$
+とおくと、$x=A_{\ell}^{-1}b$ について $\mathrm{MG}_{\ell}(b,v)-x=E_{\ell}(v-x)$ であり、特に $\mathrm{MG}_{\ell}(g,0)=(I-E_{\ell})A_{\ell}^{-1}g$ である。
+:::
+
+::: proof
+$\ell$ についての帰納法で示す。$\ell=0$ では $\mathrm{MG}_{0}(b,v)-x=0$ である。$\ell\ge1$ とし、段 $\ell-1$ で主張が成り立つとする。(i) の後の誤差は $e_{1}\defeq S_{\ell}^{\nu}(v-x)$ で、(ii) の $g=R_{\ell}(b-A_{\ell}v)=-R_{\ell}A_{\ell}e_{1}$ である。帰納法の仮定の特別な場合から $e_{c}=\mathrm{MG}_{\ell-1}(g,0)=(I-E_{\ell-1})A_{\ell-1}^{-1}g$ で、(iii) の後の誤差は $e_{1}+P_{\ell}e_{c}=\bigl(I-P_{\ell}(I-E_{\ell-1})A_{\ell-1}^{-1}R_{\ell}A_{\ell}\bigr)e_{1}$ である。(iv) で $S_{\ell}^{\nu}$ が掛かり、$E_{\ell}(v-x)$ を得る。$v=0$ とすれば $\mathrm{MG}_{\ell}(g,0)=x-E_{\ell}x=(I-E_{\ell})A_{\ell}^{-1}g$ である。
+:::
+
+::: theorem V サイクルの一様な収束 {#num:v-cycle-convergence keywords="for the 1D model problem with nu pre- and nu post-smoothing steps of damped Jacobi (omega = 1/2) and Galerkin coarse operators, E_l is A_l-self-adjoint with 0 <= <E_l u, u>_A <= ||u||_A^2/(1 + nu), hence ||E_l||_{A_l} <= 1/(1 + nu) for every level l; proof by induction using the approximation property with constant 2 and (1 - t)^{2 nu} <= 1/(1 + 2 nu t) (Braess-Hackbusch type argument)" index="V サイクルの収束|ぶいさいくるのしゅうそく" refname="V サイクルの一様な収束"}
+$\nu\ge1$、$\delta\defeq1/(1+\nu)$ とする。すべての段 $\ell\ge0$ で、$E_{\ell}$ は $A_{\ell}$ 自己随伴で、すべての $u$ について
+$$
+0\le\ang{E_{\ell}u,u}_{A_{\ell}}\le\delta\norm u_{A_{\ell}}^{2}
+$$
+が成り立つ。特に $\norm{E_{\ell}}_{A_{\ell}}\le\dfrac1{1+\nu}$ であり、この評価は段の数 $\ell$（すなわち格子幅）によらない。
+:::
+
+::: intuition
+V サイクルは、粗い格子の問題を正確には解かないが、それでも一回ごとに誤差のエネルギーを格子幅によらない割合で減らす。各段の修正が完全でないことによる損失は、平滑化が $\nu$ 回あることで吸収される。粗い格子の誤差が大きいほど平滑化の効きが重要になり、その釣り合いが $\delta=1/(1+\nu)$ という値を決めている。
+:::
+
+::: proof
+$\ell$ についての帰納法で示す。$\ell=0$ では $E_{0}=0$ で成り立つ。$\ell\ge1$ とし、段 $\ell-1$ で主張が成り立つとする。$A\defeq A_{\ell}$、$A_{c}\defeq A_{\ell-1}$、$P\defeq P_{\ell}$、$R\defeq R_{\ell}$、$S\defeq S_{\ell}$、$E_{c}\defeq E_{\ell-1}$、$h\defeq h_{\ell}$ と書き、\ref{num:coarse-correction-projection} の $Q=PA_{c}^{-1}RA$、$K=I-Q$ を段 $\ell$ で使う（\ref{num:galerkin-coarse} から $A_{c}=RAP$ である）。$M\defeq K+PE_{c}A_{c}^{-1}RA$ とおくと、$E_{\ell}=S^{\nu}MS^{\nu}$ である。
+
+**Step 1（粗い格子の部分の二次形式）.** 【主張：$\tilde u\defeq A_{c}^{-1}RAu$、$\tilde v\defeq A_{c}^{-1}RAv$ とおくと、$\ang{PE_{c}A_{c}^{-1}RAu,v}_{A}=2\ang{E_{c}\tilde u,\tilde v}_{A_{c}}$、$\norm{Qu}_{A}^{2}=2\norm{\tilde u}_{A_{c}}^{2}$。】 $P^{\top}Av=2RAv=2A_{c}\tilde v$ なので、$\ang{PE_{c}\tilde u,v}_{A}=v^{\top}APE_{c}\tilde u=(P^{\top}Av)^{\top}E_{c}\tilde u=2\tilde v^{\top}A_{c}E_{c}\tilde u$ である。また $Qu=P\tilde u$ で、$P^{\top}AP=2A_{c}$ から $\norm{P\tilde u}_{A}^{2}=2\tilde u^{\top}A_{c}\tilde u$ である。
+
+**Step 2（$M$ の性質）.** 【主張：$M$ は $A$ 自己随伴で、$0\le\ang{Mw,w}_{A}\le(1-\delta)\norm{Kw}_{A}^{2}+\delta\norm w_{A}^{2}$。】 Step 1 と帰納法の仮定（$E_{c}$ の $A_{c}$ 自己随伴性）から $PE_{c}A_{c}^{-1}RA$ は $A$ 自己随伴で、$K$ も \ref{num:coarse-correction-projection} から $A$ 自己随伴である。$\ang{Kw,w}_{A}=\norm{Kw}_{A}^{2}$ と Step 1 から $\ang{Mw,w}_{A}=\norm{Kw}_{A}^{2}+2\ang{E_{c}\tilde w,\tilde w}_{A_{c}}$ で、帰納法の仮定から第 2 項は $0$ 以上、$2\delta\norm{\tilde w}_{A_{c}}^{2}=\delta\norm{Qw}_{A}^{2}$ 以下である。$\norm{Qw}_{A}^{2}=\norm w_{A}^{2}-\norm{Kw}_{A}^{2}$（\ref{num:coarse-correction-projection}）を代入すればよい。
+
+**Step 3（固有ベクトルによる展開）.** 【主張：$u=\sum_{i}c_{i}\phi_{i}$（$\phi_{i}$ は $A$ の正規直交な固有ベクトル、固有値 $\lambda_{i}$）、$t_{i}\defeq\frac{h^{2}}4\lambda_{i}\in(0,1)$ とすると、$\norm{S^{\nu}u}_{A}^{2}=\sum_{i}\lambda_{i}(1-t_{i})^{2\nu}c_{i}^{2}$、$\norm{KS^{\nu}u}_{A}^{2}\le2\sum_{i}\lambda_{i}t_{i}(1-t_{i})^{2\nu}c_{i}^{2}$。】 $S\phi_{i}=(1-t_{i})\phi_{i}$ で、$t_{i}\in(0,1)$ は \ref{num:smoothing-property.1} による。前半は直接の計算である。後半は、\ref{num:approximation-property.3} から $\norm{KS^{\nu}u}_{A}^{2}\le\frac{h^{2}}2\norm{AS^{\nu}u}^{2}=\frac{h^{2}}2\sum_{i}\lambda_{i}^{2}(1-t_{i})^{2\nu}c_{i}^{2}$ で、$\frac{h^{2}}2\lambda_{i}^{2}=2\lambda_{i}t_{i}$ による。
+
+**Step 4（初等的な不等式）.** 【主張：$t\in[0,1]$ で $(1-t)^{2\nu}\bigl(\delta+2(1-\delta)t\bigr)\le\delta$。】 ベルヌーイの不等式から $1+2\nu t\le(1+t)^{2\nu}$ で、$(1-t)^{2\nu}(1+t)^{2\nu}=(1-t^{2})^{2\nu}\le1$ なので $(1-t)^{2\nu}\le\frac1{1+2\nu t}$ である。一方 $\delta=\frac1{1+\nu}$、$1-\delta=\frac\nu{1+\nu}$ から $\delta+2(1-\delta)t=\frac{1+2\nu t}{1+\nu}=\delta(1+2\nu t)$ である。
+
+**Step 5（帰納法の完成）.** 【主張：$E_{\ell}$ は $A$ 自己随伴で $0\le\ang{E_{\ell}u,u}_{A}\le\delta\norm u_{A}^{2}$。】 $S$ は $A$ の多項式なので $A$ 自己随伴で、Step 2 から $E_{\ell}=S^{\nu}MS^{\nu}$ も $A$ 自己随伴である。$w\defeq S^{\nu}u$ とおくと $\ang{E_{\ell}u,u}_{A}=\ang{Mw,w}_{A}$ で、Step 2・3 から
+$$
+0\le\ang{Mw,w}_{A}\le\sum_{i}\lambda_{i}c_{i}^{2}(1-t_{i})^{2\nu}\bigl(2(1-\delta)t_{i}+\delta\bigr)
+$$
+である。Step 4 から右辺は $\delta\sum_{i}\lambda_{i}c_{i}^{2}=\delta\norm u_{A}^{2}$ 以下である。最後の主張は、記法の確認で述べた $A$ 自己随伴な行列のノルムの表示から従う。
+
+::: hypcheck
+- **ガレルキンの関係と $R=\frac12P^{\top}$**：Step 1・2 で、粗い格子の修正が $A$ 直交射影になることと、粗い格子の誤差を細かい格子のエネルギーで測れることに使った。
+- **前平滑化と後平滑化の回数が等しいこと**：Step 5 で $E_{\ell}$ の $A$ 自己随伴性に使い、それが帰納法を閉じさせた。回数が違っても（たとえば $\nu_{2}=0$）収束は示せるが、この形の証明ではない。
+- **平滑化法の固有値が $(0,1)$ にあること**：Step 3 の $t_{i}\in(0,1)$ に使った（$\omega=1/2$）。
+- **近似性の定数 $\frac{h^{2}}2$**：Step 3 で、$\frac{h^{2}}2\cdot\frac4{h^{2}}=2$ という形で使った。近似性の定数が $C_{A}/\Lambda$（$\Lambda$ は平滑化の尺度）なら、同じ証明で $\norm{E_{\ell}}_{A}\le C_{A}/(C_{A}+2\nu)$ となる。
+- **段によらないこと**：近似性と平滑化性の定数が段によらないことだけから来る。
+:::
+:::
+
+この形の証明（エネルギーノルムで、粗い格子の解の不正確さを帰納法で吸収する）は、D. Braess と W. Hackbusch による V サイクルの収束証明と同じ型のものである（D. Braess, W. Hackbusch, "A new convergence proof for the multigrid method including the V-cycle", SIAM J. Numer. Anal. 20 (1983), 967–975。書誌と要旨を 2027-01-01 に確認。要旨によれば、この論文は任意の回数の平滑化と V サイクルを扱う。証明の細部は原論文と照合していない）。
+
+::: corollary 前処理としての V サイクル {#num:vcycle-preconditioner keywords="B_l = (I - E_l) A_l^{-1}, the V-cycle applied to a right-hand side with zero initial guess, is symmetric positive definite and the eigenvalues of B_l A_l lie in [nu/(1 + nu), 1]; PCG with the V-cycle preconditioner has kappa <= (1 + nu)/nu independently of h" index="マルチグリッド前処理|まるちぐりっどまえしょり" refname="前処理としての V サイクル"}
+$B_{\ell}\defeq(I-E_{\ell})A_{\ell}^{-1}$（$g\mapsto\mathrm{MG}_{\ell}(g,0)$。\ref{num:v-cycle-error}）は正定値対称で、$B_{\ell}A_{\ell}$ の固有値は $[\frac\nu{1+\nu},1]$ に入る。したがって $M\defeq B_{\ell}^{-1}$ を前処理行列とする前処理つき共役勾配法では、\ref{num:pcg-properties.4} の $\kappa$ は $\frac{1+\nu}\nu$ 以下で、$h$ によらない。
+:::
+
+::: proof
+$A\defeq A_{\ell}$、$E\defeq E_{\ell}$ とする。$E$ が $A$ 自己随伴であることは $AE=E^{\top}A$ と同値なので $E^{\top}=AEA^{-1}$ で、$B_{\ell}^{\top}=A^{-1}-A^{-1}E^{\top}=A^{-1}-EA^{-1}=B_{\ell}$ である。$x\neq0$、$y\defeq A^{-1}x$ とすると、$x^{\top}B_{\ell}x=y^{\top}A(I-E)y=\norm y_{A}^{2}-\ang{Ey,y}_{A}\ge(1-\delta)\norm y_{A}^{2}>0$（\ref{num:v-cycle-convergence}）である。$B_{\ell}Az=\mu z$（$z\neq0$）なら $(I-E)z=\mu z$ で、$\ang{\cdot,z}_{A}$ をとると $\mu=1-\ang{Ez,z}_{A}/\norm z_{A}^{2}\in[1-\delta,1]$ である。$M^{-1}A=B_{\ell}A$ なので最後の主張を得る。
+:::
+
+## 計算量 {#num:sec-mv-work}
+
+::: theorem V サイクルの計算量 {#num:multigrid-work keywords="if level l has n_l unknowns with n_{l-1} <= 2^{-d} n_l and the work on level l apart from the recursive calls is at most C n_l, then one cycle with gamma recursive calls costs at most C n_L/(1 - gamma 2^{-d}) when gamma < 2^d: O(N) for the V-cycle in any dimension and for the W-cycle in dimension d >= 2; in 1D the W-cycle costs at most C (L + 1) n_L" index="マルチグリッド法の計算量|まるちぐりっどほうのけいさんりょう" refname="V サイクルの計算量"}
+段 $\ell$ の未知数を $n_{\ell}$ とし、ある $d\ge1$ で $n_{\ell-1}\le2^{-d}n_{\ell}$ とする。段 $\ell$ での再帰呼び出し以外の手間（平滑化・残差・制限・補間）が $Cn_{\ell}$ 以下、段 $0$ の手間が $Cn_{0}$ 以下で、再帰呼び出しを $\gamma$ 回行うサイクルの段 $L$ での手間を $W_{L}$ とする。
+1. $\gamma<2^{d}$ なら $W_{L}\le\dfrac{C}{1-\gamma2^{-d}}n_{L}$ である。特に V サイクル（$\gamma=1$）では $W_{L}\le\frac C{1-2^{-d}}n_{L}$（1 次元で $2Cn_{L}$、2 次元で $\frac43Cn_{L}$）である。
+2. $\gamma=2^{d}$ なら $W_{L}\le C(L+1)n_{L}$ である。
+:::
+
+::: proof
+**Step 1（漸化式の解）.** 【主張：$W_{L}\le C\sum_{k=0}^{L}\gamma^{k}n_{L-k}$。】 $W_{\ell}\le Cn_{\ell}+\gamma W_{\ell-1}$、$W_{0}\le Cn_{0}$ から、$\ell$ についての帰納法で従う。
+
+**Step 2（等比級数）.** 【主張：1・2。】 $n_{L-k}\le2^{-dk}n_{L}$ なので $W_{L}\le Cn_{L}\sum_{k=0}^{L}(\gamma2^{-d})^{k}$ である。$\gamma2^{-d}<1$ なら和は $\frac1{1-\gamma2^{-d}}$ 以下、$\gamma2^{-d}=1$ なら和は $L+1$ である。
+:::
+
+モデル問題では $n_{\ell}=N_{\ell}-1=2^{\ell+1}-1$ で、$n_{\ell-1}=\frac{n_{\ell}-1}2\le\frac12n_{\ell}$（$d=1$）である。平滑化一回・残差・制限・補間は、それぞれ各格子点で定数個の演算なので、$C$ は段によらない定数にとれる。\ref{num:v-cycle-convergence} と合わせると、エネルギーノルムの誤差を $\varepsilon$ 倍にするには $\lceil\log(1/\varepsilon)/\log(1+\nu)\rceil$ 回の V サイクルで足り、全体の手間は $O(n_{L}\log(1/\varepsilon))$、つまり未知数の個数に比例する。
+
+## フルマルチグリッドと代数的マルチグリッド {#num:sec-mv-fmg-amg}
+
+実際に必要なのは代数方程式の厳密な解ではなく、離散化の誤差（モデル問題では $O(h^{2})$）と同じ程度の精度である。**フルマルチグリッド**（FMG、ネストした反復）は、いちばん粗い格子で問題を解き、その解を補間して一段細かい格子の初期値とし、そこで V サイクルを決まった回数 $r$ だけ行い、その結果をさらに細かい格子の初期値にする、ということを最も細かい格子まで続ける方法である。手間は、\ref{num:multigrid-work} と同じ等比級数の評価から、最も細かい格子の V サイクル $r$ 回分の定数倍（$d=1$ で 2 倍以下）である。
+
+::: fact フルマルチグリッドの精度 {#num:fmg-accuracy keywords="full multigrid (nested iteration) with a fixed number r of V-cycles per level yields an approximation whose error is of the order of the discretization error, at a cost proportional to the number of unknowns, under an approximation assumption for the interpolation and a level-independent contraction of the cycle" index="フルマルチグリッド|ふるまるちぐりっど, ネストした反復|ねすとしたはんぷく" refname="フルマルチグリッドの精度"}
+サイクルの縮小率が段によらず $\delta<1$ で、離散化の誤差が $O(h^{p})$、補間が離散解の間で同じ程度の精度をもつなどの条件のもとで、$\delta^{r}$ が（$p$ と格子の比で決まる）ある定数より小さくなるように $r$ を固定すれば、フルマルチグリッドの結果と微分方程式の解との誤差は、離散解の誤差と同じ $O(h^{p})$ になる。手間は未知数の個数に比例する。
+:::
+
+この主張は A. Brandt, "Multi-level adaptive solutions to boundary-value problems", Math. Comp. 31 (1977), 333–390 で実用的な方法として提示され、W. Hackbusch, Multi-Grid Methods and Applications, Springer（Springer Series in Computational Mathematics 4）, 1985 で体系的に証明されている（書誌はいずれも 2027-01-01 に出版元の記録で確認。正確な仮定と章は原典を参照されたい。ここでは証明しない）。下の数値実験で、1 次元のモデル問題での振る舞いを確かめる。
+
+**代数的マルチグリッド**（AMG）は、格子の幾何学的な情報を使わず、行列の成分だけから「粗い格子」にあたる未知数の部分集合と補間 $P$ を作り、粗い行列をガレルキンの形 $RAP$（$R=P^{\top}$）で作る方法である。どの未知数どうしが「強く結合している」かを行列の成分の大きさで判定し、強く結合した方向にだけ粗くする。非構造格子や係数が大きく変わる問題にそのまま使え、前処理として広く使われている。古典的な形は J. W. Ruge, K. Stüben, "Algebraic multigrid", S. F. McCormick（編）Multigrid Methods, SIAM（Frontiers in Applied Mathematics 3）, 1987, 73–130 で与えられ、対称な M 行列などに対して 2 グリッド法の収束が示されている（書誌は 2027-01-01 に出版元・図書館の目録で確認。収束定理の正確な仮定は原論文を参照されたい。ここでは証明しない）。
+
+## 数値実験 {#num:sec-mv-experiments}
+
+以下はすべて 2027-01-01 に倍精度の Python（NumPy・SciPy）で計算したものである。
+
+**1 次元の V サイクル.** \ref{num:v-cycle-convergence} の設定そのもの（重み $1/2$ のヤコビ法で前後に $\nu$ 回ずつ平滑化、補間と全重み制限、段 $0$ で正確に解く）で、$b=0$ とし、ランダムな初期誤差に V サイクルを 40 回繰り返して、最後の一回でのエネルギーノルムの縮小率（$E_{L}$ の $A$ ノルムの推定値）を測った。
+
+::: table 1 次元の V サイクルのエネルギーノルムでの縮小率 {#num:table-vcycle-1d}
+| $\nu$ | $N=32$ | $N=128$ | $N=512$ | $N=2048$ | $N=8192$ | 評価 $1/(1+\nu)$ |
+|---|---|---|---|---|---|---|
+| 1 | 0.269 | 0.267 | 0.268 | 0.268 | 0.268 | 0.500 |
+| 2 | 0.123 | 0.121 | 0.122 | 0.122 | 0.122 | 0.333 |
+| 3 | 0.081 | 0.081 | 0.080 | 0.081 | 0.081 | 0.250 |
+:::
+
+縮小率は $N$ によらず一定で、証明した評価の下にある。
+
+**2 次元の V サイクルと共役勾配法.** 単位正方形の 5 点差分の行列（\ref{num:fd-laplacian-eigen}）に、重み $4/5$ のヤコビ法（\ref{num:sec-mg-smoothing} の注意の最適な重み）で前後 1 回ずつ平滑化し、双一次補間 $P$ と $R=\frac14P^{\top}$（2 次元の全重み制限）を使い、各段の行列には（ガレルキンの形 $RAP$ ではなく）その格子幅の 5 点差分の行列をそのまま使う V サイクルを、$b=(1,\dots,1)^{\top}$、$x_{0}=0$ から相対残差が $10^{-8}$ を下回るまで繰り返した。比較のため、前処理のない共役勾配法と、同じ V サイクルを前処理とする共役勾配法の反復回数も示す。
+
+::: table 2 次元のマルチグリッド法と共役勾配法 {#num:table-multigrid-2d}
+| $N$ | 未知数 $n$ | V サイクルの回数 | 平均の縮小率 | CG | V サイクル前処理つき CG |
+|---|---|---|---|---|---|
+| 16 | 225 | 18 | 0.339 | 27 | 8 |
+| 32 | 961 | 18 | 0.355 | 58 | 9 |
+| 64 | 3969 | 19 | 0.365 | 118 | 9 |
+| 128 | 16129 | 19 | 0.371 | 237 | 10 |
+| 256 | 65025 | 19 | 0.375 | 468 | 10 |
+:::
+
+V サイクルの回数と平均の縮小率（残差の比の幾何平均）は $N$ によらずほぼ一定で、一回の V サイクルの手間は \ref{num:multigrid-work} から未知数に比例する。共役勾配法の回数は $N$ に比例して増える（\ref{num:cg-convergence.3} と $\kappa=\cot^{2}\frac{\pi h}2$）のに対し、V サイクル前処理つきの共役勾配法は 8〜10 回でほぼ一定である。この V サイクルは前平滑化と後平滑化が同じで $R\propto P^{\top}$ なので対称な前処理になる。粗い格子の行列がガレルキンの形でないので \ref{num:vcycle-preconditioner} はそのままは当てはまらず、前処理つき共役勾配法に必要な前処理の正定値性もこの系からは出ない（$N=8,16$ で前処理行列 $B$ を組み立てて調べると、$B$ は正定値で $BA_{h}$ の固有値は $[0.64,1]$ に入っていた）が、同じ振る舞いが見られる。
+
+**1 次元のフルマルチグリッド.** $-u''=f$、$u(x)=e^{x}\sin(\pi x)$ に、各段で V サイクル（$\nu=1$、重み $1/2$）を 2 回行うフルマルチグリッド（各段の右辺は $f$ をその格子の点で評価したもの、いちばん粗い段 $N=2$ では正確に解く）を使い、格子点での最大誤差 $\max_{i}\abs{U_{i}-u(x_{i})}$ を、離散方程式の厳密な解 $U^{h}$ の誤差と比べた。
+
+::: table 1 次元のフルマルチグリッドの精度 {#num:table-fmg-1d}
+| $N$ | 16 | 64 | 256 | 1024 | 4096 |
+|---|---|---|---|---|---|
+| フルマルチグリッドの誤差 | $3.3\times10^{-3}$ | $2.1\times10^{-4}$ | $1.3\times10^{-5}$ | $8.2\times10^{-7}$ | $5.1\times10^{-8}$ |
+| 離散解の誤差 | $3.9\times10^{-3}$ | $2.4\times10^{-4}$ | $1.5\times10^{-5}$ | $9.4\times10^{-7}$ | $5.9\times10^{-8}$ |
+:::
+
+どちらも $N$ が 4 倍になるごとに約 16 分の 1 になり（$O(h^{2})$）、フルマルチグリッドの結果は離散化の誤差と同じ程度の精度をもつ。各段の V サイクルを 1 回にすると、誤差は離散解の誤差の 3〜17 倍程度になり、その比は $N$ とともに大きくなった（$N=16$ で $1.2\times10^{-2}$、$N=4096$ で $1.0\times10^{-6}$。2027-01-01 の再計算）。これは、一回の V サイクルの縮小率（約 $0.27$、\ref{num:table-vcycle-1d}）と格子幅を半分にしたときの離散化の誤差の比 $4$ の積が $1$ を超え、\ref{num:fmg-accuracy} の「$\delta^{r}$ が十分小さい」という条件が $r=1$ では満たされないためと解釈できる。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{num:v-cycle-convergence} の証明で 1 次元のモデル問題に固有なのは、\ref{num:approximation-property} の定数と平滑化の固有値の範囲だけである。2 次元・3 次元の問題や有限要素法でも、近似性 $\norm{Ku}_{A}^{2}\le\frac{C_{A}}{\Lambda}\norm{Au}^{2}$ と、固有値が $(0,1)$ の対称な平滑化があれば、同じ証明で $\norm{E_{\ell}}_{A}\le C_{A}/(C_{A}+2\nu)$ が得られる。一般の楕円型問題での近似性は、双対性の議論（\see{num:page-fem-error-estimates}）と楕円型方程式の $H^{2}$ 正則性から導かれる。\ref{num:two-grid-convergence} の証明は、近似性と平滑化性を 2 ノルムで掛け合わせるだけで、正定値性も対称性もほとんど使わない。
+
+**変形と一般化.** 歴史的には、R. P. Fedorenko が 1961 年に 2 グリッドの緩和法を（Zh. Vychisl. Mat. Mat. Fiz. 1 (1961), 922–927。英訳 USSR Comput. Math. Math. Phys. 1 (1962), 1092–1096）、1964 年に多段の方法の収束の速さを論じ（同 4 (1964), 559–564。英訳 4 (1964), 227–235）、A. Brandt が 1977 年の前掲論文で実用的なアルゴリズムとして体系化した（書誌はいずれも 2027-01-01 に論文データベースで確認。英訳と原文の頁は資料によって異なり、ここでは確認できたものを書いた）。W サイクルや F サイクル、非線形問題のための FAS 法（full approximation scheme）、適応的に細かくした格子での方法、時間方向にも粗くする方法などがある。初歩的な入門には Briggs–Henson–McCormick『A Multigrid Tutorial』第 2 版（SIAM, 2000）が標準的である。
+
+**高い視点から.** マルチグリッド法の核心は、誤差を「局所的に見える成分」と「粗い格子で見える成分」に分け、前者を平滑化に、後者を粗い格子に担当させる分業にある。証明の上では、この分業が平滑化性 $\norm{AS^{\nu}}\lesssim h^{-2}/\nu$ と近似性 $\norm{A^{-1}-PA_{c}^{-1}R}\lesssim h^{2}$ という二つの不等式に対応し、その積で $h$ が消える。より抽象的には、マルチグリッド法はエネルギー空間の安定な多段分解（部分空間の補正法）であり、領域分割法やウェーブレットによる前処理と同じ枠組みで理解できる。比喩で言えば、地図を縮尺の違う何枚にも分けて持ち、細部は大縮尺の地図で、大きな道筋は小縮尺の地図で直すことで、どんなに細かい地図でも一定の手間で全体を正しく描ける、ということである。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

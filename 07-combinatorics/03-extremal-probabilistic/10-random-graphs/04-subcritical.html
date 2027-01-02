@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>探索過程と劣臨界相 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="07-combinatorics/03-extremal-probabilistic/10-random-graphs/04-subcritical.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 探索過程と劣臨界相 {#comb:page-rg-subcritical keywords="adaptive revealing of coins, revealed outcomes are i.i.d. Bernoulli, breadth-first exploration process of a component, active vertices, stopping time equals component size, comparison with a binomial random walk and with a Poisson Galton-Watson tree, subcritical phase p = c/n with c < 1, largest component at most (1+eps) log n / I(c), I(c) = c - 1 - log c, Chernoff bound, components are trees or unicyclic"}
+
+辺の確率が $p=c/n$（$c$ は定数）の $\mathcal{G}(n,p)$ では、各頂点の次数はおよそ平均 $c$ のポアソン分布に従い、一つの頂点から成分をたどっていく過程は、子の数が平均 $c$ の**ゴルトン–ワトソン木**（\ref{prb:galton-watson-tree}）によく似ている。分枝過程の理論では、$c<1$ なら家系は必ず絶え、$c>1$ なら正の確率で永遠に続く（\ref{prb:extinction-probability}）。ランダムグラフでこれに対応するのが、$c<1$ ではすべての成分が $O(\log n)$ 頂点しかもたず、$c>1$ では頂点の正の割合を含むただ一つの**巨大成分**が現れる、というエルデシュ–レーニィ（1960）の**相転移**である。
+
+このページでは、その比較を厳密にするための道具として、(1) 硬貨を「それまでの結果を見てから次にどれを投げるか決める」**適応的な公開**でも、出る結果の列は独立な硬貨投げと同じ分布をもつこと、(2) 成分を幅優先でたどる**探索過程**の定義と基本性質を準備する。これを使って、$c<1$ なら最大の成分がほとんど確実に $(1+\varepsilon)\log n/I(c)$ 頂点以下であること（$I(c)\defeq c-1-\log c$）と、各成分がほとんど確実に木か閉路をちょうど一つもつグラフであることを証明する。$c>1$ は \ref{comb:page-rg-giant} で扱う。
+
+## 記法と定義の確認 {#comb:sec-rge-notation}
+
+::: notation
+- $\mathcal{G}(n,p)$ と辺の独立性は \ref{comb:random-graph}・\ref{comb:random-graph-basic} のとおり。$C(v)$ は頂点 $v$ を含む連結成分の頂点集合で、$\abs{C(v)}$ をその大きさという（\ref{graph:connectivity}）。
+- \ref{prb:multiplicative-chernoff} を、独立なベルヌーイ確率変数の和（二項分布）に使う。確率空間は有限で、「独立」は同時確率が周辺確率の積になることを意味する（\ref{prb:independence}）。
+- $\log$ は自然対数。$c\in(0,\infty)$ に対して $I(c)\defeq c-1-\log c$ とおく。$I$ は $(0,1)$ で減少、$(1,\infty)$ で増加し（$I'(c)=1-1/c$）、$I(1)=0$ なので、$c\ne1$ なら $I(c)>0$ である。
+- 体系は $\ZF$ で、このページの証明は選択公理を使わない（確率空間は有限で、探索で選ぶ頂点は「番号が最小のもの」と一意に定める）。
+:::
+
+## 適応的な公開 {#comb:sec-rge-adaptive}
+
+::: definition 硬貨の族と適応的な公開の手順 {#comb:adaptive-revealing keywords="family of independent p-coins indexed by a finite set; adaptive revealing strategy choosing the next unrevealed coin as a function of the outcomes seen so far" index="適応的な公開|てきおうてきなこうかい, 公開の手順|こうかいのてじゅん" refname="適応的な公開の手順"}
+有限集合 $\Gamma$（その元を**硬貨**という）と $0\le p\le1$ について、$\xi=(\xi_{\gamma})_{\gamma\in\Gamma}\in\{0,1\}^{\Gamma}$ に確率 $\prod_{\gamma}p^{\xi_{\gamma}}(1-p)^{1-\xi_{\gamma}}$ を与えた有限確率空間を**独立な $p$ 硬貨の族**という。整数 $M\le\abs{\Gamma}$ について、**長さ $M$ の公開の手順**とは、各 $s=1,\dots,M$ について関数 $g_{s}\colon\{0,1\}^{s-1}\to\Gamma$ を与えたもので、任意の $y\in\{0,1\}^{M}$ について $g_{1}(),g_{2}(y_{1}),\dots,g_{M}(y_{1},\dots,y_{M-1})$ が相異なるものをいう。公開される値を $Y_{1}\defeq\xi_{g_{1}()}$、$Y_{s}\defeq\xi_{g_{s}(Y_{1},\dots,Y_{s-1})}$ で定める。
+:::
+
+::: intuition
+硬貨を一枚ずつ裏返していく。次にどの硬貨を裏返すかは、それまでに見た表裏によって決めてよいが、同じ硬貨を二度裏返してはいけない。
+:::
+
+::: lemma 適応的に公開しても独立 {#comb:adaptive-revealing-iid keywords="the outcomes Y_1..Y_M of an adaptive revealing strategy are i.i.d. Bernoulli(p)" index="適応的な公開の独立性|てきおうてきなこうかいのどくりつせい" refname="適応的な公開の独立性"}
+公開の手順で公開される値 $Y_{1},\dots,Y_{M}$ は、独立で、どれも確率 $p$ で $1$、確率 $1-p$ で $0$ をとる。すなわち、任意の $y\in\{0,1\}^{M}$ について $\mathbb{P}[Y_{1}=y_{1},\dots,Y_{M}=y_{M}]=\prod_{s}p^{y_{s}}(1-p)^{1-y_{s}}$ である。
+:::
+
+::: proof
+$y$ を固定し、$\gamma_{s}\defeq g_{s}(y_{1},\dots,y_{s-1})$ とおく。定義からこれらは相異なる決まった硬貨である。【主張：$\{Y_{s}=y_{s}\ (s\le M)\}=\{\xi_{\gamma_{s}}=y_{s}\ (s\le M)\}$】左辺の元では、$s$ についての帰納法で、$Y_{1},\dots,Y_{s-1}$ が $y_{1},\dots,y_{s-1}$ に等しいので $s$ 番目に公開される硬貨は $\gamma_{s}$ で、$\xi_{\gamma_{s}}=Y_{s}=y_{s}$ である。右辺の元でも、同じ帰納法で $Y_{s}=\xi_{\gamma_{s}}=y_{s}$ となる。右辺は相異なる $M$ 個の硬貨の値を指定する事象なので、積の確率空間の定義から、その確率は $\prod_{s}p^{y_{s}}(1-p)^{1-y_{s}}$ である（指定されない硬貨について和をとると因子 $1$ になる）。周辺分布を計算すると各 $Y_{s}$ は確率 $p$ で $1$ をとり、同時確率が周辺確率の積になるので独立である。
+:::
+
+$\mathcal{G}(n,p)$ は、硬貨の族 $\Gamma=[V]^{2}$ の値を辺の有無と読んだものである。手順の長さをそろえるために、$[V]^{2}$ と交わらない有限集合 $D$ の**補助の硬貨**を加えた $\Gamma=[V]^{2}\sqcup D$ を使う。補助の硬貨はグラフに影響しないので、$[V]^{2}$ の部分の分布は $\mathcal{G}(n,p)$ のままである。
+
+## 探索過程 {#comb:sec-rge-exploration}
+
+::: definition 探索過程 {#comb:exploration-process keywords="breadth-first exploration of the component of v: explored, active and unseen vertices; at step i the smallest active vertex w_i is explored and the pairs w_i u for unseen u are revealed; X_i new vertices; A_i = 1 + X_1 + ... + X_i - i active vertices; padding with auxiliary coins to exactly n revealed coins per step" index="探索過程|たんさくかてい, 活性な頂点|かっせいなちょうてん" refname="ランダムグラフの探索過程"}
+頂点 $v$ と、$kn$ 個の補助の硬貨 $D$ を固定する（$k\ge1$ は整数）。頂点の集合 $\mathrm{E}_{i}$（探索済み）、$\mathrm{A}_{i}$（活性）、$\mathrm{U}_{i}$（未発見）を次のように定める。$\mathrm{E}_{0}=\varnothing$, $\mathrm{A}_{0}=\{v\}$, $\mathrm{U}_{0}=V\setminus\{v\}$ とする。$i=1,\dots,k$ について：
+- $\mathrm{A}_{i-1}\ne\varnothing$ なら、$w_{i}\defeq\min\mathrm{A}_{i-1}$ とし、$u\in\mathrm{U}_{i-1}$ について対 $\{w_{i},u\}$ の硬貨を $u$ の小さい順に公開する。辺であった $u$ の集合を $\mathrm{N}_{i}$ とし、$\mathrm{E}_{i}\defeq\mathrm{E}_{i-1}\cup\{w_{i}\}$, $\mathrm{A}_{i}\defeq(\mathrm{A}_{i-1}\setminus\{w_{i}\})\cup\mathrm{N}_{i}$, $\mathrm{U}_{i}\defeq\mathrm{U}_{i-1}\setminus\mathrm{N}_{i}$ とする。続けて、まだ使っていない補助の硬貨を $n-\abs{\mathrm{U}_{i-1}}$ 枚、決まった順に公開する。
+- $\mathrm{A}_{i-1}=\varnothing$ なら、集合は変えずに、まだ使っていない補助の硬貨を $n$ 枚公開し、$\mathrm{N}_{i}\defeq\varnothing$ とする。
+
+$X_{i}\defeq\abs{\mathrm{N}_{i}}$ とし、ステップ $i$ で公開した $n$ 枚の硬貨の値の和を $S_{i}$ とする。これを $v$ からの（長さ $k$ の）**探索過程**という。
+:::
+
+::: intuition
+$v$ から成分を幅優先でたどる。調べ待ちの頂点（活性な頂点）のうち番号の最小のものを一つ取り出し、まだ見つかっていない頂点のそれぞれと辺で結ばれているかを調べ、見つかった頂点を調べ待ちに加える。各ステップで調べる対の数は $n$ 以下なので、補助の硬貨で $n$ 枚にそろえる。
+:::
+
+::: lemma 探索過程の基本性質 {#comb:exploration-basic keywords="the exploration process is an adaptive revealing strategy of length kn; X_i <= S_i; S_1 + ... + S_k ~ Bin(kn, p); |A_i| = 1 + X_1 + ... + X_i - i while the process is alive; |C(v)| = min{i : A_i empty}; if |C(v)| > k then X_1 + ... + X_k >= k" index="探索過程の性質|たんさくかていのせいしつ"}
+$v$ からの長さ $k$ の探索過程について、次が成り立つ。
+1. 公開される硬貨は相異なり、全体は長さ $kn$ の公開の手順である。とくに $S_{1}+\cdots+S_{k}$ は $\mathrm{Bin}(kn,p)$ に従い、各 $i$ で $X_{i}\le S_{i}$ である。
+2. $\mathrm{A}_{0},\dots,\mathrm{A}_{i-1}$ がどれも空でなければ、$\mathrm{E}_{i},\mathrm{A}_{i},\mathrm{U}_{i}$ は $V$ の分割で、$\abs{\mathrm{E}_{i}}=i$、$\abs{\mathrm{A}_{i}}=1+X_{1}+\cdots+X_{i}-i$ であり、$\mathrm{E}_{i}\cup\mathrm{A}_{i}\subseteq C(v)$ である。
+3. $T\defeq\min\{i\le k:\mathrm{A}_{i}=\varnothing\}$ が存在すれば $\abs{C(v)}=T$ であり、存在しなければ $\abs{C(v)}>k$ である。
+4. とくに、$\abs{C(v)}>k$ なら $X_{1}+\cdots+X_{k}\ge k$ であり、$\mathbb{P}[\abs{C(v)}>k]\le\mathbb{P}[\mathrm{Bin}(kn,p)\ge k]$ である。
+:::
+
+::: proof
+**Step 1（相異なること）.** 【主張：同じ対が二度公開されることはない】ステップ $i$ で公開する対 $\{w_{i},u\}$ では $w_{i}\in\mathrm{A}_{i-1}$, $u\in\mathrm{U}_{i-1}$ である。ステップ $j>i$ で同じ対が公開されたとすると $\{w_{j},u'\}=\{w_{i},u\}$（$w_{j}\in\mathrm{A}_{j-1}$, $u'\in\mathrm{U}_{j-1}$）である。$w_{i}\in\mathrm{E}_{j-1}$ なので $w_{i}\ne w_{j}$、$w_{i}\notin\mathrm{U}_{j-1}$ なので $w_{i}\ne u'$ であり、矛盾する。補助の硬貨は使っていないものだけを公開する。各ステップで $n$ 枚ずつ公開するので、全体で $kn$ 枚であり、補助の硬貨は $kn$ 枚あれば足りる。次にどの硬貨を公開するかは、それまでに公開した値（$\mathrm{E},\mathrm{A},\mathrm{U}$ はそれらで決まる）の関数なので、全体は公開の手順である。\ref{comb:adaptive-revealing-iid} から $kn$ 個の値は独立なベルヌーイ確率変数で、$S_{1}+\cdots+S_{k}$ は $\mathrm{Bin}(kn,p)$ に従う。$X_{i}$ はステップ $i$ で公開した値のうち対の硬貨の値の和なので $X_{i}\le S_{i}$ である。
+
+**Step 2（2 の証明）.** $i$ についての帰納法による。$\mathrm{A}_{i-1}\ne\varnothing$ のとき、$w_{i}$ を $\mathrm{A}$ から $\mathrm{E}$ へ、$\mathrm{N}_{i}\subseteq\mathrm{U}_{i-1}$ を $\mathrm{U}$ から $\mathrm{A}$ へ移すので分割は保たれ、$\abs{\mathrm{E}_{i}}=i$、$\abs{\mathrm{A}_{i}}=\abs{\mathrm{A}_{i-1}}-1+X_{i}$ である。$\mathrm{N}_{i}$ の頂点は $w_{i}\in C(v)$ と辺で結ばれているので $C(v)$ に属する。
+
+**Step 3（3 の証明）.** 【主張：$T$ が存在すれば $\mathrm{E}_{T}=C(v)$】Step 2 から $\mathrm{E}_{T}\subseteq C(v)$ である。$\mathrm{E}_{T}$ の頂点 $w=w_{j}$ と辺で結ばれた $u$ をとる。ステップ $j$ の時点で $u\in\mathrm{U}_{j-1}$ なら、対 $\{w_{j},u\}$ が公開されて $u\in\mathrm{A}_{j}$ となる。そうでなければ $u\in\mathrm{E}_{j-1}\cup\mathrm{A}_{j-1}$ である。どちらの場合も $u$ はステップ $j$ 以後に $\mathrm{E}\cup\mathrm{A}$ に属し、$\mathrm{A}$ の頂点は $\mathrm{E}$ に移るまで $\mathrm{A}$ にとどまり、$\mathrm{A}_{T}=\varnothing$ なので $u\in\mathrm{E}_{T}$ である。よって $\mathrm{E}_{T}$ は辺をたどることについて閉じていて $v$ を含むので $C(v)\subseteq\mathrm{E}_{T}$ であり、$\abs{C(v)}=\abs{\mathrm{E}_{T}}=T$ である。$T$ が存在しなければ、Step 2 から $\mathrm{E}_{k}\cup\mathrm{A}_{k}\subseteq C(v)$ は $k+1$ 個以上の頂点をもつ。
+
+**Step 4（4 の証明）.** $\abs{C(v)}>k$ なら、3 から $\mathrm{A}_{1},\dots,\mathrm{A}_{k}$ はどれも空でなく、2 から $1+X_{1}+\cdots+X_{k}-k=\abs{\mathrm{A}_{k}}\ge1$ である。1 から $S_{1}+\cdots+S_{k}\ge X_{1}+\cdots+X_{k}\ge k$ で、その確率は $\mathbb{P}[\mathrm{Bin}(kn,p)\ge k]$ である。
+:::
+
+::: remark 分枝過程との対応
+子の数の法則が $\mathrm{Bin}(n,p)$ のゴルトン–ワトソン木を幅優先でたどると、総個体数は「$1+\xi_{1}+\cdots+\xi_{i}-i$ が初めて $0$ になる $i$」になる（\ref{prb:exploration-hitting}、$\xi_{i}$ は独立に $\mathrm{Bin}(n,p)$ に従う）。\ref{comb:exploration-basic.4} は、ランダムグラフの成分の大きさがこの木の総個体数で上から抑えられることを、有限の確率空間の中で述べたものである。$p=c/n$ なら $\mathrm{Bin}(n,c/n)$ は平均 $c$ のポアソン分布に近づき（\see{prb:poisson-limit-array}）、比較の相手は子の数がポアソン分布のゴルトン–ワトソン木になる。
+:::
+
+## 劣臨界相 {#comb:sec-rge-subcritical}
+
+::: theorem 劣臨界相の成分の大きさ {#comb:subcritical-components keywords="for p = c/n with 0 < c < 1 and a > 1, P(some component has more than a log n / I(c) vertices) <= n^{1-a} for large n; I(c) = c - 1 - log c" index="劣臨界相|れつりんかいそう, 最大成分の大きさ（劣臨界）|さいだいせいぶんのおおきさ" refname="劣臨界相の成分の大きさ"}
+$0<c<1$, $a>1$ を定数、$p\defeq c/n$、$G\in\mathcal{G}(n,p)$ とし、$k\defeq\lceil a\log n/I(c)\rceil$ とする。各頂点 $v$ について $\mathbb{P}[\abs{C(v)}>k]\le n^{-a}$ であり、したがって
+$$
+\mathbb{P}\Bigl[G\text{ のある成分が }\frac{a\log n}{I(c)}\text{ 個より多くの頂点をもつ}\Bigr]\le n^{1-a}\to0
+$$
+が成り立つ。
+:::
+
+::: intuition
+一人あたり平均して一人より少なく子を産む家系は、すぐに絶える。ランダムグラフでも、平均次数が 1 より小さければ、どの頂点から成分をたどっても、$\log n$ の定数倍の頂点を見るまでに調べ待ちが尽きる。
+:::
+
+::: proof
+**Step 1（二項分布への帰着）.** \ref{comb:exploration-basic.4} から $\mathbb{P}[\abs{C(v)}>k]\le\mathbb{P}[S\ge k]$ である。ここで $S$ は $\mathrm{Bin}(kn,c/n)$ に従い、平均は $\mu\defeq ck$ である。
+
+**Step 2（チェルノフ限界）.** 【主張：$\mathbb{P}[S\ge k]\le e^{-kI(c)}$】$\delta\defeq\frac1c-1>0$ とおくと $(1+\delta)\mu=k$ である。\ref{prb:multiplicative-chernoff.1} から
+$$
+\mathbb{P}[S\ge k]\le\Bigl(\frac{e^{\delta}}{(1+\delta)^{1+\delta}}\Bigr)^{\mu}=\exp\Bigl(ck\Bigl(\frac1c-1-\frac1c\log\frac1c\Bigr)\Bigr)=\exp\bigl(-k(c-1-\log c)\bigr)
+$$
+が成り立つ。
+
+**Step 3（和の上界）.** $k\ge a\log n/I(c)$ なので $e^{-kI(c)}\le n^{-a}$ である。ある成分が $k$ 個より多くの頂点をもつなら、その成分の頂点 $v$ で $\abs{C(v)}>k$ となる。$n$ 個の頂点について和の上界（\ref{comb:first-moment.2}）を使うと、確率は $n\cdot n^{-a}$ 以下である。$a\log n/I(c)$ より多くの頂点をもつ成分は、$\abs{C(v)}$ が整数なので $k$ より多くの頂点をもつ。
+
+::: hypcheck
+- **$c<1$**：Step 2 で $\delta>0$、すなわち $k$ が平均 $ck$ より大きいことに使った。$c\ge1$ では $k$ は平均以下で、チェルノフ限界は何も与えない。実際 $c>1$ では線形の大きさの成分が現れる（\see{comb:giant-component}）。
+- **辺の独立性**：\ref{comb:adaptive-revealing-iid} を通して、Step 1 で $S$ が二項分布に従うことに使った。
+- **$a>1$**：Step 3 で、$n$ 個の頂点についての和の上界に打ち勝つために使った。
+:::
+:::
+
+この定理の上界の定数 $1/I(c)$ は最良で、最大の成分の大きさは $\frac{1}{I(c)}\bigl(\log n-\frac52\log\log n\bigr)+O(1)$ 程度であることが、エルデシュ–レーニィ（1960）に帰せられている（講義ノートなどの二次資料による。原論文では確認していない。ここでは証明しない）。$\log\log n$ の補正項のために、$n$ が $10^{4}$ 程度では、最大の成分は $\log n/I(c)$ よりかなり小さい（\ref{comb:table-giant-experiment}）。
+
+::: proposition 劣臨界相の成分の形 {#comb:subcritical-unicyclic keywords="for p = c/n with c < 1, almost surely every component of G(n,p) is a tree or contains exactly one cycle; the expected number of components with k vertices and at least k+1 edges is at most (c e^{1-c})^k c k^2 e^{c k^2/n} / n" index="単閉路成分|たんへいろせいぶん" refname="劣臨界相の成分の形"}
+$0<c<1$ を定数、$p\defeq c/n$ とする。ほとんどすべての $G\in\mathcal{G}(n,p)$ で、どの成分も木であるか、閉路をちょうど一つもつ。
+:::
+
+::: proof
+成分の頂点集合 $S$（$\abs{S}=k$）の上の誘導部分グラフは連結なので辺は $k-1$ 本以上あり、$k-1$ 本なら木、$k$ 本なら全域木 $T$ に 1 本の辺 $xy$ を加えたものである（\ref{graph:tree-characterization.5}）。後者の閉路は $T$ が閉路をもたないので $xy$ を通り、$xy$ を除くと $T$ の中の $x$ と $y$ を結ぶ道になるが、その道はただ一つなので（\ref{graph:tree-characterization.2}）、閉路はちょうど一つである。したがって、辺が $k+1$ 本以上の成分がないことを示せばよい。
+
+**Step 1（一つの大きさ）.** 【主張：$k\le\sqrt n$ で、辺が $k+1$ 本以上の $k$ 頂点の成分がある確率は $\frac{c}{4n}k^{2}e^{c}(ce^{1-c})^{k}$ 以下】そのような成分の頂点集合 $S$ について、$G[S]$ は全域木 $T$ と、$T$ に含まれない 2 本の辺 $e,e'$ を含み、$S$ と $V\setminus S$ の間に辺はない。$S$, $T$, $\{e,e'\}$ を固定すると、この確率は $p^{k+1}(1-p)^{k(n-k)}$ である。$S$ は $\binom{n}{k}\le(en/k)^{k}$ 個、$T$ は $k^{k-2}$ 個（\ref{graph:cayley-formula}）、$\{e,e'\}$ は $\binom{\binom{k}{2}}{2}\le k^{4}/8$ 個なので、和の上界から確率は
+$$
+\Bigl(\frac{en}{k}\Bigr)^{k}k^{k-2}\frac{k^{4}}{8}\Bigl(\frac cn\Bigr)^{k+1}e^{-ck(n-k)/n}=\frac{ck^{2}}{8n}(ce)^{k}e^{-ck}e^{ck^{2}/n}
+$$
+以下である。$k\le\sqrt n$ なら $e^{ck^{2}/n}\le e^{c}$ なので主張を得る（係数 $\frac18\le\frac14$）。
+
+**Step 2（結論）.** $\rho\defeq ce^{1-c}$ とおくと $\log\rho=-I(c)<0$ なので $\rho<1$ で、$\sum_{k\ge1}k^{2}\rho^{k}<\infty$ である。よって、$\sqrt n$ 頂点以下で辺が頂点より多い成分がある確率は $\frac{ce^{c}}{4n}\sum_{k}k^{2}\rho^{k}\to0$ 以下である。\ref{comb:subcritical-components} から、$\sqrt n$ より多くの頂点をもつ成分がある確率も $0$ に収束する（$\sqrt n\ge2\log n/I(c)$ となる大きい $n$ で $a=2$ として使う）。\ref{comb:almost-all-intersection} で合わせて結論を得る。
+:::
+
+::: example
+$c<1$ のとき、閉路の上にある頂点の個数の期待値は、\ref{comb:expected-cycles} から $\sum_{k=3}^{n}k\cdot\frac{(n)_{k}}{2k}\bigl(\frac cn\bigr)^{k}\le\frac12\sum_{k\ge3}c^{k}=\frac{c^{3}}{2(1-c)}$ 以下で、$n$ によらず有界である。閉路の個数の期待値も $\sum_{k\ge3}\frac{c^{k}}{2k}\le\frac{c^{3}}{1-c}$ 以下で有界なので、マルコフの不等式から、ほとんど確実に閉路は $\log n$ 個以下である。また \ref{comb:subcritical-components}（$a=2$）から、ほとんど確実にどの成分も $2\log n/I(c)$ 頂点以下である。閉路をもつ成分の個数は閉路の個数以下なので、ほとんど確実に、閉路をもつ成分に属する頂点は $2(\log n)^{2}/I(c)=o(n)$ 個以下である（\ref{comb:almost-all-intersection}）。したがって、ほとんど確実に、頂点のうち $1-o(1)$ の割合は木の成分に属する。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{comb:subcritical-components} の証明は、二項分布 $\mathrm{Bin}(kn,c/n)$ の上側の裾しか使っておらず、探索過程が成分をたどり終えたかどうか（\ref{comb:exploration-basic.3} の等号）も上界の向きにしか使っていない。補助の硬貨は、ステップごとの公開の枚数を $n$ にそろえて和を一つの二項分布にするための便宜で、本質的ではない。
+
+**変形と一般化.** \ref{comb:adaptive-revealing-iid} は、**頂点の公開**（\ref{prb:vertex-exposure}）や**辺の公開**のマルチンゲールの議論とも同じ考え方で、次のページでは、二つの探索過程を続けて行ってから残りの対を公開する、という手順に使う。次数の分布を与えたランダムグラフでは、巨大成分の有無は平均次数では決まらず、次数を $D$ として $\mathbb{E}[D(D-1)]/\mathbb{E}[D]$（辺をたどって着いた頂点から出る、残りの辺の本数の平均）が $1$ より大きいか小さいかで決まる（M. Molloy, B. Reed, *Random Structures Algorithms* 6 (1995), 161–180。書誌と主張の形は 2027-01-01 に引用文献の記述で確認。ここでは証明しない）。
+
+**高い視点から.** 探索過程は、グラフの成分という静的な対象を、時間とともに進むランダムウォーク $1+X_{1}+\cdots+X_{i}-i$ に変換する。比喩で言えば、うわさの広がりを、一人ずつ順に「まだ聞いていない人」に話して回る過程として記録するようなもので、聞き手の候補が減っていくことを除けば、それは分枝過程そのものである。劣臨界では、うわさは平均して一人あたり一人未満にしか伝わらないので、ランダムウォークは負の向きに流され、$\log n$ の程度の時間で $0$ に達する。
+:::
+
+計算練習と、ほかのページの結果と組み合わせる演習は \ref[演習：探索過程]{comb:sec-exrg-subcritical} にまとめた。
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

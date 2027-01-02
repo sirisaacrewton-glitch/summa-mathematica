@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>形式のねじれ | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="02-algebra/05-field-theory/07-galois-cohomology/05-twisted-forms.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 形式のねじれ {#fld:page-gco-twisted-forms keywords="twisted forms, K-forms of a tensor structure split by a Galois extension L are classified by H^1(Gal(L/K), Aut(V_L, Phi_L)), twisting a semilinear action by a cocycle, quadratic forms and H^1(K, O_n), central simple algebras and H^1(K, PGL_n), separable element in a noncommutative division algebra, separable splitting field of central simple algebras, quadratic forms over finite fields and over the reals, brute force computation of H^1(Gal(F_{p^2}/F_p), O_2)"}
+
+体 $K$ 上の構造（2 次形式、代数など）$X$ と、ガロア拡大 $L/K$ について、$L$ まで係数を広げると $X$ と同型になる $K$ 上の構造を、$X$ の（$L/K$ に関する）**$K$ 形式**という。たとえば実数体上の 2 次形式 $x^{2}+y^{2}$ と $x^{2}-y^{2}$ は、複素数体の上ではどちらも $x^{2}+y^{2}$ と同値になる、$x^{2}+y^{2}$ の $\mathbb{R}$ 形式である。このページの主定理は、$K$ 形式の同型類が非可換コホモロジー集合 $H^{1}(\operatorname{Gal}(L/K),\operatorname{Aut}_{L}(X_{L}))$ と一対一に対応すること（\ref{fld:twisted-forms}）である。証明は、ガロア降下（\ref{cat:gd-main}）の半線形作用をコサイクルで**ねじる**ことによる。応用として、非退化な 2 次形式は $H^{1}(K,O_{n})$ で（\ref{fld:quadratic-forms-h1}）、次数 $n$ の中心的単純環は $H^{1}(K,PGL_{n})$ で（\ref{fld:csa-pgl-h1}）分類される。後者のために、中心的単純環がいつも分離的な拡大で分解すること（\ref{fld:separable-splitting}）を証明する。
+
+> 資料：J.-P. Serre, *Local Fields*（GTM 67, Springer, 1979）第 X 章 §2 と、P. Gille, T. Szamuely, *Central Simple Algebras and Galois Cohomology*（Cambridge Studies in Advanced Mathematics 101, Cambridge University Press, 2006。第 2 版は同叢書 165, 2017）第 2 章の流れを参考にした（後者の書誌は出版社と図書館の目録で確かめた。2027-01-01 確認）。可除代数の分離的な元の存在（\ref{fld:division-separable-element}）の証明は、内部導分を使う標準的な議論を自分で組み立てたものである。
+
+## 記法と定義の確認 {#fld:sec-tw-notation}
+
+::: notation
+- $L/K$ はガロア拡大、$G=\operatorname{Gal}(L/K)$。ガロア降下（半線形作用、シュパイザーの補題、圏同値）は \ref{cat:gd-semilinear}, \tref{cat:gd-speiser}, \ref{cat:gd-main}（$L/K$ は有限次）。非可換 $H^{1}$ は \ref{fld:discrete-group}、その有限段による記述は \ref{fld:nonabelian-h1-limit}。
+- $K$ 上の有限次元ベクトル空間 $V$ について $V_{L}\defeq L\otimes_{K}V$ とし、$\sigma\in G$ について $\sigma_{V}\defeq\sigma\otimes1_{V}\colon V_{L}\to V_{L}$ とおく（$\sigma$ に関して半線形な全単射）。$L$ 線形写像 $f\colon V_{L}\to W_{L}$ について ${}^{\sigma}\!f\defeq\sigma_{W}\circ f\circ\sigma_{V}^{-1}$ とおくと、${}^{\sigma}\!f$ も $L$ 線形で、${}^{\sigma}(fg)={}^{\sigma}\!f\,{}^{\sigma}\!g$, ${}^{\sigma\tau}\!f={}^{\sigma}({}^{\tau}\!f)$ である。基底を固定すれば ${}^{\sigma}\!f$ は $f$ の行列の成分に $\sigma$ を施したものである。
+- 中心的単純環・ブラウアー同値・スコーレム–ネーターの定理・次数は \ref{mod:csa-structure}, \ref{mod:brauer-equivalence}, \ref{mod:skolem-noether}, \ref{mod:csa-degree}。2 次空間は \tref{nt:quadratic-space}（標数 $\neq2$）。
+- **選択公理**：$L$ が有限次のときは有限個の選択しか使わない（$\ZF$）。$L=K^{\mathrm{sep}}$ のときは $K^{\mathrm{sep}}$ の存在に超フィルター補題を使う。
+:::
+
+## 構造つき空間と形式 {#fld:sec-tw-forms}
+
+::: definition 構造つき空間とその形式 {#fld:tensor-structure keywords="structured vector space (V, Phi) with Phi a K-multilinear map V^p -> K or V^p -> V; scalar extension; isomorphism; L/K-forms; automorphism group Aut(V_L, Phi_L) with Galois action" index="構造つき空間|こうぞうつきくうかん, 形式（ねじれ）|けいしきねじれ, K 形式|けいけいしき"}
+$p\ge1$ と $r\in\{0,1\}$ を固定する。$K$ 上の有限次元ベクトル空間 $V$ と $K$ 多重線形写像 $\Phi\colon V^{p}\to V^{\otimes r}$（$r=0$ なら値は $K$、$r=1$ なら値は $V$）の組 $(V,\Phi)$ を、型 $(p,r)$ の**構造つき空間**という。
+1. 線形同型 $h\colon V\to W$ で $\Psi(h v_{1},\dots,hv_{p})=h^{\otimes r}\Phi(v_{1},\dots,v_{p})$ を満たすものを**同型**という。
+2. $\Phi$ の $L$ 多重線形な延長を $\Phi_{L}\colon V_{L}^{p}\to V_{L}^{\otimes r}$ とし、$(V,\Phi)_{L}\defeq(V_{L},\Phi_{L})$ とおく。
+3. $(V_{L},\Phi_{L})\cong(W_{L},\Psi_{L})$（$L$ 上の同型）となる $K$ 上の構造つき空間 $(W,\Psi)$ を、$(V,\Phi)$ の **$L/K$ 形式**という。
+4. $A\defeq\operatorname{Aut}_{L}(V_{L},\Phi_{L})\subset GL(V_{L})$ に $\sigma\cdot g\defeq{}^{\sigma}\!g$ で $G$ を作用させる。
+:::
+
+::: intuition
+ベクトル空間に「双線形形式」や「掛け算」のような多重線形な構造をのせたものを考える。$L/K$ 形式とは、係数を $L$ まで広げると見分けがつかなくなる $K$ 上の構造のことで、$K$ の上では本当に違うかもしれない「変装した仲間」である。
+:::
+
+::: example
+1. 型 $(2,0)$ で $\Phi$ が対称なものは対称双線形形式で、標数 $\neq2$ では 2 次空間と同じである（\tref{nt:quadratic-space.1}）。
+2. 型 $(2,1)$ は $V$ 上の双線形な積で、$K$ 代数（単位元や結合法則は $\Phi$ の性質として別に要求する）の構造を含む。
+:::
+
+::: lemma 延長の基本性質 {#fld:tensor-structure-basic keywords="Phi_L commutes with the Galois action; Aut(V_L, Phi_L) is stable under the action; for L = K^sep it is a discrete G-group" index="構造の延長とガロア作用|こうぞうのえんちょうとがろあさよう"}
+$(V,\Phi)$ を構造つき空間とする。
+1. $\sigma\in G$ について $\Phi_{L}(\sigma_{V}x_{1},\dots,\sigma_{V}x_{p})=\sigma_{V}^{\otimes r}\Phi_{L}(x_{1},\dots,x_{p})$ である。ここで $r=0$ のとき $\sigma_{V}^{\otimes0}=\sigma$（$L$ の上の作用）とする。
+2. $g\in A$ なら ${}^{\sigma}\!g\in A$ で、$A$ は $G$ の作用する群である。$L/K$ が無限次でも、$A$ は離散 $G$ 群である。
+3. $(V,\Phi)$ と $(W,\Psi)$ の間の $L$ 同型 $f$ について、${}^{\sigma}\!f$ も $L$ 同型である。
+:::
+
+::: proof
+**Step 1（1）.** 両辺は $x_{i}$ について $\sigma$ に関して半線形（$\Phi_{L}(\dots,ax_{i},\dots)$ の $a$ は $\sigma(a)$ として出る）なので、$x_{i}=1\otimes v_{i}$ の場合に確かめればよく、そのとき両辺は $1\otimes\Phi(v_{1},\dots,v_{p})$（$r=0$ では $\Phi(v)\in K$ で、$\sigma$ で動かない）である。
+
+**Step 2（3）.** $x_{i}\in V_{L}$ について、1 を $V$ と $W$ に使って
+$$
+\Psi_{L}({}^{\sigma}\!f x_{1},\dots)=\sigma_{W}^{\otimes r}\Psi_{L}(f\sigma_{V}^{-1}x_{1},\dots)=\sigma_{W}^{\otimes r}f^{\otimes r}\Phi_{L}(\sigma_{V}^{-1}x_{1},\dots)=({}^{\sigma}\!f)^{\otimes r}\Phi_{L}(x_{1},\dots)
+$$
+である（最後は 1 を $\sigma^{-1}$ に使った）。
+
+**Step 3（2）.** 前半は 3 で $W=V$ とした場合である。$L/K$ が無限次のとき、$g\in A$ の行列（$V$ の $K$ 上の基底に関する）の成分を含む有限ガロア部分拡大 $N$ をとれば、$\operatorname{Gal}(L/N)$ の元 $\tau$ について ${}^{\tau}\!g=g$ である。
+:::
+
+## ねじれの定理 {#fld:sec-tw-theorem}
+
+::: theorem 形式のねじれの定理 {#fld:twisted-forms keywords="twisted forms theorem: isomorphism classes of L/K-forms of (V, Phi) correspond bijectively to H^1(Gal(L/K), Aut_L(V_L, Phi_L)) via f -> (sigma -> f^{-1} sigma(f)); the inverse twists the semilinear action by a cocycle and descends" index="形式のねじれの定理|けいしきのねじれのていり, ねじれ（コサイクルによる）|ねじれこさいくるによる" refname="形式のねじれの定理"}
+$(V,\Phi)$ を $K$ 上の構造つき空間、$A=\operatorname{Aut}_{L}(V_{L},\Phi_{L})$ とする。$L/K$ 形式 $(W,\Psi)$ と $L$ 同型 $f\colon(V_{L},\Phi_{L})\to(W_{L},\Psi_{L})$ について
+$$
+a_{\sigma}\defeq f^{-1}\circ{}^{\sigma}\!f\in A
+$$
+は 1 コサイクルで、その類は $f$ の選び方と $(W,\Psi)$ の同型類によらない。こうして得られる写像
+$$
+\{(V,\Phi)\text{ の }L/K\text{ 形式}\}/\cong\ \longrightarrow\ H^{1}(G,A)
+$$
+は全単射で、$(V,\Phi)$ 自身の類を基点に送る。
+:::
+
+::: intuition
+$K$ 上の構造が $L$ の上で元の構造と同じになるなら、同型を一つ選び、それがガロア群の作用でどれだけずれるかを記録すると、自己同型群に値をもつコサイクルが得られる。逆に、コサイクルがあれば、それで「ガロア群の作用をねじる」ことで、新しい $K$ 上の構造を作ることができる。形式を数えることは、このずれ方を数えることと同じである。
+:::
+
+::: proof
+はじめに $L/K$ を有限次とする。
+
+**Step 1（コサイクル）.** 【主張：$a_{\sigma}\in A$ で、$a_{\sigma\tau}=a_{\sigma}\,{}^{\sigma}\!a_{\tau}$】 ${}^{\sigma}\!f$ は $L$ 同型（\ref{fld:tensor-structure-basic.3}）なので $a_{\sigma}=f^{-1}\,{}^{\sigma}\!f$ は $(V_{L},\Phi_{L})$ の自己同型である。$a_{\sigma}\,{}^{\sigma}\!a_{\tau}=f^{-1}\,{}^{\sigma}\!f\,{}^{\sigma}(f^{-1})\,{}^{\sigma\tau}\!f=f^{-1}\,{}^{\sigma\tau}\!f=a_{\sigma\tau}$ である（${}^{\sigma}$ は合成と逆を保つ）。
+
+**Step 2（代表によらない）.** 別の同型は $f'=fg$（$g\in A$）で、$f'^{-1}\,{}^{\sigma}\!f'=g^{-1}a_{\sigma}\,{}^{\sigma}\!g$ はコホモロガスである。$K$ 上の同型 $h\colon(W,\Psi)\to(W',\Psi')$ があれば、$h_{L}\defeq1_{L}\otimes h$ は ${}^{\sigma}\!h_{L}=h_{L}$ を満たすので、$f'\defeq h_{L}f$ について $f'^{-1}\,{}^{\sigma}\!f'=f^{-1}h_{L}^{-1}h_{L}\,{}^{\sigma}\!f=a_{\sigma}$ である。$W=V$, $f=1$ なら $a=1$ である。
+
+**Step 3（単射性）.** 【主張：コホモロガスなら $K$ 上同型】 $(W,\Psi)$, $(W',\Psi')$ のコサイクル $a$, $a'$ がコホモロガスとすると、Step 2 のように $f'$ を取り替えて $a=a'$ としてよい。$h\defeq f'f^{-1}\colon W_{L}\to W'_{L}$ は $L$ 同型で、$f^{-1}\,{}^{\sigma}\!f=f'^{-1}\,{}^{\sigma}\!f'$ から ${}^{\sigma}\!h=h$、すなわち $h\sigma_{W}=\sigma_{W'}h$ である。\ref{cat:gd-main} の Step 3 から $(W_{L})^{G}=1\otimes W$ で（作用は $\sigma_{W}$）、$h$ は不変元を不変元に移すので、$h(1\otimes w)=1\otimes h_{0}(w)$ となる $K$ 線形写像 $h_{0}\colon W\to W'$ が定まる（$w\mapsto1\otimes w$ は単射。同 Step 2）。$h$ と $1\otimes h_{0}$ は $1\otimes W$ の上で一致する $L$ 線形写像なので等しく、$h_{0}$ は全単射である（逆写像も同じ議論で $K$ 上に降りる）。$1\otimes W$ の元について $\Psi'_{L}(h\,\cdot)=h^{\otimes r}\Psi_{L}(\cdot)$ を制限すれば、$h_{0}$ は構造を保つ。
+
+**Step 4（ねじった作用）.** 【主張：$a\in Z^{1}(G,A)$ について $\rho_{\sigma}\defeq a_{\sigma}\sigma_{V}$ は $V_{L}$ 上の半線形作用】 $\rho_{1}=a_{1}=1$（\ref{fld:nonabelian-h1-basic.1}）、$\rho_{\sigma}\rho_{\tau}=a_{\sigma}\sigma_{V}a_{\tau}\tau_{V}=a_{\sigma}\,{}^{\sigma}\!a_{\tau}\,\sigma_{V}\tau_{V}=a_{\sigma\tau}(\sigma\tau)_{V}=\rho_{\sigma\tau}$ で、$a_{\sigma}$ は $L$ 線形、$\sigma_{V}$ は $\sigma$ に関して半線形なので $\rho_{\sigma}$ は半線形である（\ref{cat:gd-semilinear}）。
+
+**Step 5（降下）.** 【主張：$W\defeq(V_{L})^{\rho}$ に $\Phi_{L}$ の制限で構造が入る】 \ref{cat:gd-speiser.2} から $\kappa\colon L\otimes W\to V_{L}$, $c\otimes w\mapsto cw$ は $L$ 同型で、$\kappa\circ\sigma_{W}=\rho_{\sigma}\circ\kappa$ である。$w_{1},\dots,w_{p}\in W$ について、$a_{\sigma}\in A$ と \ref{fld:tensor-structure-basic.1} から
+$$
+\Phi_{L}(w_{1},\dots,w_{p})=\Phi_{L}(\rho_{\sigma}w_{1},\dots,\rho_{\sigma}w_{p})=a_{\sigma}^{\otimes r}\Phi_{L}(\sigma_{V}w_{1},\dots)=\rho_{\sigma}^{\otimes r}\Phi_{L}(w_{1},\dots,w_{p})
+$$
+である（$r=0$ なら右辺は $\sigma(\Phi_{L}(w))$）。$r=0$ なら値は $L^{G}=K$ に、$r=1$ なら $W$ に入る。$\Psi\defeq\Phi_{L}|_{W^{p}}$ は $K$ 多重線形で、$(W,\Psi)$ は構造つき空間である。$\kappa$ を通して $\Psi_{L}$ と $\Phi_{L}$ は一致する（どちらも $L$ 多重線形で、$1\otimes W$ の上で一致する）。
+
+**Step 6（全射性）.** 【主張：$(W,\Psi)$ の類は $[a]$】 $f\defeq\kappa^{-1}\colon V_{L}\to W_{L}$ は Step 5 から $L$ 同型である。$\sigma_{W}\kappa^{-1}=\kappa^{-1}\rho_{\sigma}$ から ${}^{\sigma}\!f=\sigma_{W}\kappa^{-1}\sigma_{V}^{-1}=\kappa^{-1}\rho_{\sigma}\sigma_{V}^{-1}=\kappa^{-1}a_{\sigma}$ で、$f^{-1}\,{}^{\sigma}\!f=a_{\sigma}$ である。
+
+**Step 7（無限次の場合）.** 【主張：$L/K$ が無限次でも全単射】 $L/K$ 形式 $(W,\Psi)$ と $L$ 同型 $f$ について、$f$, $f^{-1}$ の行列の成分を含む有限ガロア部分拡大 $N$ をとると、$f$ は $N$ 上の同型 $f_{N}$ の延長で、$(W,\Psi)$ は $N/K$ 形式である。コサイクル $f^{-1}\,{}^{\sigma}\!f$ は $\operatorname{Gal}(L/N)$ の剰余類の上で一定で、$N$ についてのコサイクル $f_{N}^{-1}\,{}^{\sigma}\!f_{N}$ のインフレーションである（$A^{\operatorname{Gal}(L/N)}=\operatorname{Aut}_{N}(V_{N},\Phi_{N})$：成分が $N$ に入る自己同型）。よって写像は矛盾なく定まり（Step 2 の議論は $L$ の上でそのまま通る）、\ref{fld:nonabelian-h1-limit} から各段の $H^{1}$ は $H^{1}(G,A)$ に単射で入り、$H^{1}(G,A)$ はその和集合である。各段で Step 1〜6 の全単射があり、これらはインフレーションと両立するので、$L$ についても全単射である（単射性：二つの形式の類が $H^{1}(G,A)$ で一致すれば、両方を含む段で一致し、その段で $K$ 上同型）。
+
+::: hypcheck
+- **ガロア拡大であること**：Step 3・5 でガロア降下（$L^{G}=K$、シュパイザーの補題）に使った。
+- **$\Phi$ が多重線形であること**：Step 5 で $L$ 上の延長と不変元への制限が両立するのに使った。同じ証明は、多重線形写像を有限個もつ構造（たとえば単位元 $e\in V$ と積 $\Phi$ の組）にもそのまま通る。
+- **コサイクルの連続性**：無限次の場合の Step 7 で、コサイクルが有限段から来ることに使った。
+:::
+:::
+
+::: remark
+単位元 $e$ つきの代数のように、構造が「元 $e\in V$」を含む場合も、Step 5 で $\rho_{\sigma}(e)=a_{\sigma}(e)=e$（$a_{\sigma}$ は $e$ を保つ）から $e\in W$ となり、同じ定理が成り立つ。結合法則や対称性のような恒等式は、$\Phi_{L}$ の上で成り立てば $\Psi$ の上でも成り立つ（制限なので）。以下ではこの形で使う。
+:::
+
+::: corollary ベクトル空間には非自明な形式がない {#fld:no-forms-vector-spaces keywords="Hilbert 90 restated: a K-vector space has no nontrivial forms; forms of (V, Phi) with Aut = GL are trivial" index="形式のないベクトル空間|けいしきのないべくとるくうかん"}
+$\Phi=0$ の構造（ただのベクトル空間）の $L/K$ 形式は $V$ と同型なものだけであり、これは $H^{1}(G,GL(V_{L}))=1$（\ref{fld:hilbert90-gln}）と同値である。
+:::
+
+::: proof
+$\Phi=0$ では $A=GL(V_{L})$ で、$L/K$ 形式は $\dim W=\dim V$ となる $K$ 上の空間 $W$ の全体である。それらはすべて $V$ と同型なので、\ref{fld:twisted-forms} から $H^{1}(G,GL(V_{L}))$ は一点である。逆も \ref{fld:twisted-forms} の全単射から従う。
+:::
+
+## 2 次形式 {#fld:sec-tw-quadratic}
+
+::: theorem 2 次形式と直交群 {#fld:quadratic-forms-h1 keywords="for char K != 2, isometry classes of nondegenerate quadratic forms of rank n over K correspond bijectively to H^1(K, O_n(K^sep)), base point the form X_1^2 + ... + X_n^2" index="2 次形式のガロア・コホモロジーによる分類|にじけいしきのがろあこほもろじーによるぶんるい" refname="2 次形式と H¹(K, O_n)"}
+$K$ の標数を $\neq2$ とし、$q_{n}\defeq X_{1}^{2}+\dots+X_{n}^{2}$、$O_{n}(K^{\mathrm{sep}})\defeq\{g\in GL_{n}(K^{\mathrm{sep}}):{}^{t}gg=1\}$ とする。$K$ 上の $n$ 次元の非退化な 2 次空間の等長同型類は、$H^{1}(K,O_{n}(K^{\mathrm{sep}}))$ と一対一に対応し、$q_{n}$ は基点に対応する。
+:::
+
+::: intuition
+標数 $2$ でない体では、どんな非退化な 2 次形式も、分離閉包まで係数を広げれば平方和になる。だから 2 次形式はすべて平方和の「ねじれた形」で、その分類は直交群のガロア・コホモロジーで与えられる。
+:::
+
+::: proof
+**Step 1（すべての形式は $q_{n}$ の形式）.** 【主張：非退化な $(W,Q)$ は $K^{\mathrm{sep}}$ 上で $q_{n}$ と同値】 $W$ の直交基底 $e_{1},\dots,e_{n}$ をとり（\ref{lin:symmetric-diagonalization}）、$Q(e_{i})=c_{i}\neq0$（非退化）とする。$X^{2}-c_{i}$ は標数 $\neq2$ で分離的なので、根 $\gamma_{i}\in K^{\mathrm{sep}}$ がある。$e_{i}/\gamma_{i}$ は $W_{K^{\mathrm{sep}}}$ の直交基底で長さの 2 乗が $1$ なので、$Q_{K^{\mathrm{sep}}}$ は $q_{n}$ と同値である。
+
+**Step 2（適用）.** 型 $(2,0)$ の対称な構造として $(K^{n},q_{n})$ の $K^{\mathrm{sep}}/K$ 形式は、Step 1 からちょうど $n$ 次元の非退化な 2 次空間である（逆に $q_{n}$ と $K^{\mathrm{sep}}$ 上同値な形式は非退化で、形式の対称性は $\Phi_{L}$ の制限として保たれる）。$(K^{\mathrm{sep}})^{n}$ の上の $q_{n}$ の自己同型群は $O_{n}(K^{\mathrm{sep}})$ で、作用は成分ごとである。\ref{fld:twisted-forms} から主張が従う。
+:::
+
+::: example 有限体と実数体
+1. $K=\mathbb{F}_{q}$（$q$ 奇数）では、非退化な形式は階数と判別式 $d\in\mathbb{F}_{q}^{\times}/\mathbb{F}_{q}^{\times2}$（位数 $2$）で分類される（\ref{nt:finite-field-classification}, \ref{nt:finite-field-squares}）ので、\ref{fld:quadratic-forms-h1} から $H^{1}(\mathbb{F}_{q},O_{n})$ はちょうど $2$ 点である（$n\ge1$）。
+2. $K=\mathbb{R}$ では $K^{\mathrm{sep}}=\mathbb{C}$, $G=\{1,c\}$ で、シルヴェスターの慣性法則（\ref{lin:sylvester-inertia}）から非退化な形式は符号 $(r,s)$（$r+s=n$）で分類されるので、$H^{1}(\mathbb{R},O_{n}(\mathbb{C}))$ は $n+1$ 点である。$n=1$ では、$\langle-1\rangle$ に対して $f\colon(\mathbb{C},x^{2})\to(\mathbb{C},-x^{2})$, $f(x)=ix$ をとると、$f^{-1}\,{}^{c}\!f=i^{-1}\cdot\bar i=-1\in O_{1}$ で、$H^{1}(\{1,c\},\{\pm1\})=\operatorname{Hom}(\Z/2,\{\pm1\})$ の $0$ でない元が $\langle-1\rangle$ に対応する。
+:::
+
+::: example 計算機による確かめ
+$p$ を奇素数とする。$\mathbb{F}_{p}$ の元はすべて $\mathbb{F}_{p^{2}}$ の中で平方なので（$\mathbb{F}_{p^{2}}^{\times}$ は位数 $p^{2}-1$ の巡回群で、$\mathbb{F}_{p}^{\times}$ はその位数 $p-1$ の部分群であり、$(p^{2}-1)/(p-1)=p+1$ は偶数）、\ref{fld:quadratic-forms-h1} の証明の Step 1 は $K^{\mathrm{sep}}$ を $\mathbb{F}_{p^{2}}$ に置き換えても通る。よって有限次の \ref{fld:twisted-forms} から、$\mathbb{F}_{p}$ 上の 2 変数の非退化な形式の類の数と、$H^{1}(\operatorname{Gal}(\mathbb{F}_{p^{2}}/\mathbb{F}_{p}),O_{2}(\mathbb{F}_{p^{2}}))$ の元の数は等しいはずである。ガロア群は位数 $2$（生成元 $s$ はフロベニウス）なので、コサイクルは $a=a_{s}\in O_{2}$ で $a\,{}^{s}a=1$ を満たすもの、コホモロガスは $a\sim c^{-1}a\,{}^{s}c$ である。両方を総当たりで数える（Python 3、標準ライブラリのみ）。
+
+```python
+from itertools import product
+
+def field_p2(p):
+    # F_{p^2} = F_p[t]/(t^2 - r)、r は平方でない元
+    r = next(x for x in range(2, p) if pow(x, (p - 1) // 2, p) == p - 1)
+    els = [(a, b) for a in range(p) for b in range(p)]
+    add = lambda x, y: ((x[0] + y[0]) % p, (x[1] + y[1]) % p)
+    mul = lambda x, y: ((x[0] * y[0] + r * x[1] * y[1]) % p, (x[0] * y[1] + x[1] * y[0]) % p)
+    frob = lambda x: (x[0], (-x[1]) % p)          # x -> x^p（t -> -t）
+    return els, add, mul, frob
+
+def h1_o2(p):
+    els, add, mul, frob = field_p2(p)
+    zero, one = (0, 0), (1, 0)
+    def mm(A, B):
+        return tuple(tuple(add(mul(A[i][0], B[0][j]), mul(A[i][1], B[1][j])) for j in range(2)) for i in range(2))
+    def tr(A):
+        return ((A[0][0], A[1][0]), (A[0][1], A[1][1]))
+    def sg(A):
+        return tuple(tuple(frob(x) for x in row) for row in A)
+    I = ((one, zero), (zero, one))
+    O2 = [A for A in (((a, b), (c, d)) for a, b, c, d in product(els, repeat=4)) if mm(tr(A), A) == I]
+    inv = {A: tr(A) for A in O2}                  # 直交行列の逆は転置
+    cocycles = [a for a in O2 if mm(a, sg(a)) == I]   # a_s s(a_s) = a_{s^2} = 1
+    classes, seen = [], set()
+    for a in cocycles:
+        if a in seen:
+            continue
+        orbit = {mm(mm(inv[c], a), sg(c)) for c in O2}
+        seen |= orbit
+        classes.append(a)
+    return len(O2), len(cocycles), len(classes)
+
+def binary_form_classes(p):
+    # F_p 上の 2x2 非退化対称行列を合同 X^t S X で分類する
+    syms = [(a, b, d) for a in range(p) for b in range(p) for d in range(p) if (a * d - b * b) % p]
+    gl = [(x, y, z, w) for x, y, z, w in product(range(p), repeat=4) if (x * w - y * z) % p]
+    def cong(S, X):
+        a, b, d = S; x, y, z, w = X            # X = [[x, y], [z, w]]
+        return ((x * x * a + 2 * x * z * b + z * z * d) % p,
+                (x * y * a + (x * w + y * z) * b + z * w * d) % p,
+                (y * y * a + 2 * y * w * b + w * w * d) % p)
+    seen, count = set(), 0
+    for S in syms:
+        if S in seen:
+            continue
+        count += 1
+        seen |= {cong(S, X) for X in gl}
+    return count
+
+for p in [3, 5, 7]:
+    print(p, "|O_2(F_p^2)|, #cocycles, |H^1| =", h1_o2(p), "; classes of binary forms over F_p =", binary_form_classes(p))
+```
+
+出力は次のとおりで、$p=3,5,7$ のいずれでも両者は $2$ で一致した（$\abs{O_{2}(\mathbb{F}_{p^{2}})}=2(p^{2}-1)$ も見てとれる）。
+
+```
+3 |O_2(F_p^2)|, #cocycles, |H^1| = (16, 6, 2) ; classes of binary forms over F_p = 2
+5 |O_2(F_p^2)|, #cocycles, |H^1| = (48, 10, 2) ; classes of binary forms over F_p = 2
+7 |O_2(F_p^2)|, #cocycles, |H^1| = (96, 14, 2) ; classes of binary forms over F_p = 2
+```
+:::
+
+## 中心的単純環 {#fld:sec-tw-csa}
+
+::: lemma 可除代数の分離的な元 {#fld:division-separable-element keywords="a central division algebra D != K over K contains an element not in K that is separable over K; proof by the inner derivation ad(a) with a^p in K" index="可除代数の分離的な元|かじょだいすうのぶんりてきなげん"}
+$D$ を $K$ 上の中心的可除代数で $D\neq K$ とする。$D\setminus K$ の元で $K$ 上分離的なものがある。
+:::
+
+::: proof
+**Step 1（準備）.** $x\in D$ について $K(x)$（$x$ で生成される部分環）は有限次元の可換な整域なので体で、$K$ の有限次拡大である。標数 $0$ なら $D\setminus K$ の元はどれも分離的なので、標数を $p>0$ とし、$D\setminus K$ に分離的な元がないと仮定して矛盾を導く。このとき、すべての $x\in D$ について、ある $e\ge0$ で $x^{p^{e}}\in K$ である：\ref{fld:purely-inseparable} から $x^{p^{e}}$ は $K$ 上分離的で、仮定から $K$ に入る。
+
+**Step 2（$a^{p}\in K$ となる $a\notin K$）.** $x\in D\setminus K$ をとり、$x^{p^{e}}\in K$ となる最小の $e\ge1$ をとって $a\defeq x^{p^{e-1}}$ とおくと、$a\notin K$, $a^{p}\in K$ である。
+
+**Step 3（内部導分）.** 【主張：$\delta(y)\defeq ay-ya$ は $\delta\neq0$, $\delta^{p}=0$】 左右の掛け算 $L_{a},R_{a}$ は可換な $K$ 線形写像で、$\delta=L_{a}-R_{a}$ なので、標数 $p$ の二項定理から $\delta^{p}=L_{a}^{p}-R_{a}^{p}=L_{a^{p}}-R_{a^{p}}$ である（$p=2$ では $-R^{2}=R^{2}$）。$a^{p}\in K$ は中心にあるので $\delta^{p}=0$ である。$a\notin K=Z(D)$ なので $\delta\neq0$ である。
+
+**Step 4（$aw a^{-1}=w+1$ となる $w$）.** $\delta(y)\neq0$ となる $y$ をとり、$\delta^{k}(y)\neq0$ となる最大の $k$ をとる（$1\le k\le p-1$）。$u\defeq\delta^{k-1}(y)$, $c\defeq\delta(u)\neq0$ とおくと $\delta(c)=0$、すなわち $c$ は $a$ と可換で、$c^{-1}$ も $a$ と可換である。$z\defeq c^{-1}u$ とおくと $\delta(z)=c^{-1}\delta(u)=1$、すなわち $az-za=1$ である。$w\defeq za$ とおくと $awa^{-1}=az=za+1=w+1$ である。
+
+**Step 5（矛盾）.** Step 1 から $w^{p^{f}}\in K$ となる $f$ がある。共役は環の自己同型で、$w$ と $1$ は可換なので
+$$
+w^{p^{f}}=a\,w^{p^{f}}a^{-1}=(awa^{-1})^{p^{f}}=(w+1)^{p^{f}}=w^{p^{f}}+1
+$$
+となり、$1=0$ となって矛盾である。
+
+::: hypcheck
+- **$D$ が可除代数であること**：Step 1 で $K(x)$ が体であること、Step 4 で $c^{-1}$ の存在に使った。
+- **中心が $K$ であること**：Step 3 で $\delta\neq0$ に使った。
+- **有限次元**：Step 1 で $K(x)$ が有限次拡大であることに使った。
+:::
+:::
+
+::: theorem 中心的単純環の分離的な分解体 {#fld:separable-splitting keywords="every central simple algebra over K is split by a finite separable extension; hence A tensor K^sep is a matrix algebra" index="分離的な分解体|ぶんりてきなぶんかいたい" refname="中心的単純環の分離的な分解体"}
+$K$ 上の次数 $n$ の中心的単純環 $A$ について、$K$ の有限次分離拡大 $F$ で $A\otimes_{K}F\cong M_{n}(F)$ となるものがある。特に $A\otimes_{K}K^{\mathrm{sep}}\cong M_{n}(K^{\mathrm{sep}})$ である。
+:::
+
+::: intuition
+可除代数の中に、$K$ に入らない分離的な元が必ずあるので、それで生成される分離拡大まで係数を広げると、可除代数は「ほどけて」小さくなる。これを繰り返せば、分離的な拡大だけで行列環まで分解できる。
+:::
+
+::: proof
+$A\cong M_{r}(D)$（$D$ は中心的可除代数。\ref{mod:csa-structure.1}）と書き、$\deg D$ についての帰納法で、$D$ が有限次分離拡大で分解することを示す（すべての体について同時に）。
+
+**Step 1（$D=K$）.** $F=K$ でよい。
+
+**Step 2（次数を下げる）.** 【主張：$D\neq K$ なら、分離拡大 $F_{1}$ で $D\otimes F_{1}\cong M_{s}(D_{1})$, $s>1$ となるものがある】 \ref{fld:division-separable-element} の $x$ をとり、$F_{1}\defeq K(x)\subset D$, $m\defeq[F_{1}:K]>1$ とする。$D\otimes_{K}F_{1}$ は $F_{1}$ 上の中心的単純環である（\ref{mod:tensor-central-simple.3}）。$x$ の $K$ 上の最小多項式 $g$ は $F_{1}[T]$ で $g=(T-x)h$ と分解する。$x\otimes1$ と $1\otimes F_{1}$ は可換なので、$T=x\otimes1$ を代入して $0=g(x)\otimes1=(x\otimes1-1\otimes x)\,h(x\otimes1)$ である。ここで $h(x\otimes1)=\sum_{i<m}x^{i}\otimes h_{i}$（$h_{m-1}=1$）で、$1,x,\dots,x^{m-1}$ は $D$ の中で $K$ 上一次独立なので $h(x\otimes1)\neq0$、同様に $x\otimes1-1\otimes x\neq0$ である。よって $D\otimes F_{1}$ は零因子をもち可除代数でない。\ref{mod:csa-structure.1} から $D\otimes F_{1}\cong M_{s}(D_{1})$（$D_{1}$ は $F_{1}$ 上の中心的可除代数）で、$s=1$ なら可除代数なので $s>1$ であり、次数を比べて $\deg D_{1}=\deg D/s<\deg D$ である（\ref{mod:csa-degree.1}）。
+
+**Step 3（帰納法）.** 帰納法の仮定から、$F_{1}$ の有限次分離拡大 $F$ で $D_{1}\otimes_{F_{1}}F\cong M_{t}(F)$ となるものがある。$F/K$ は有限次分離拡大で（\ref{fld:separable-degree.5}）、\ref{mod:brauer-restriction.2} から
+$$
+D\otimes_{K}F\cong(D\otimes_{K}F_{1})\otimes_{F_{1}}F\cong M_{s}(D_{1}\otimes_{F_{1}}F)\cong M_{st}(F)
+$$
+である。$A\otimes_{K}F\cong M_{r}(D\otimes_{K}F)\cong M_{rst}(F)$ で、次数から $rst=n$ である。
+
+**Step 4（$K^{\mathrm{sep}}$）.** 有限次分離拡大 $F$ は $K^{\mathrm{sep}}$ に埋め込める（$\Omega$ への $K$ 埋め込み \ref{fld:embedding-algebraic-closure} の像は $K$ 上分離的）。$A\otimes_{K}K^{\mathrm{sep}}\cong(A\otimes_{K}F)\otimes_{F}K^{\mathrm{sep}}\cong M_{n}(K^{\mathrm{sep}})$ である。
+
+::: hypcheck
+- **分離的な元の存在**：Step 2 で本質的に使った。分離性を要求しなければ、$D$ の極大部分体で分解することが既に示されている（\ref{mod:finite-splitting-field}）。
+- **帰納法**：体を取り替えながら次数について行う。各段の選択は有限個である。
+:::
+:::
+
+::: theorem 中心的単純環と射影一般線形群 {#fld:csa-pgl-h1 keywords="isomorphism classes of central simple algebras of degree n over K correspond bijectively to H^1(K, PGL_n(K^sep)); Aut(M_n(L)) = PGL_n(L) by Skolem-Noether" index="中心的単純環のガロア・コホモロジーによる分類|ちゅうしんてきたんじゅんかんのがろあこほもろじーによるぶんるい" refname="中心的単純環と H¹(K, PGL_n)"}
+$K$ 上の次数 $n$ の中心的単純環の同型類は、$H^{1}(K,PGL_{n}(K^{\mathrm{sep}}))$ と一対一に対応し、$M_{n}(K)$ は基点に対応する。より精密に、ガロア拡大 $L/K$ について、$L$ で分解する（$A\otimes L\cong M_{n}(L)$ となる）次数 $n$ の中心的単純環の同型類は $H^{1}(\operatorname{Gal}(L/K),PGL_{n}(L))$ と一対一に対応する。
+:::
+
+::: intuition
+中心的単純環は、分離閉包の上ではどれも行列環になる。だから中心的単純環は行列環の「ねじれた形」で、行列環の自己同型は行列による共役（$PGL_{n}$）しかないので、その分類は $PGL_{n}$ のガロア・コホモロジーで与えられる。
+:::
+
+::: proof
+**Step 1（自己同型群）.** 【主張：$\operatorname{Aut}_{L}(M_{n}(L))\cong PGL_{n}(L)\defeq GL_{n}(L)/L^{\times}$ で、ガロア作用は成分ごと】 スコーレム–ネーターの定理（\tref{mod:skolem-noether}）から、$M_{n}(L)$ の $L$ 代数の自己同型はすべて内部自己同型 $X\mapsto PXP^{-1}$ で、$P$ が定める内部自己同型が恒等であることと $P$ が中心 $L^{\times}$ に入ることは同値である。行列単位 $E_{ij}$（$K$ 上の基底）について ${}^{\sigma}(X\mapsto PXP^{-1})$ は $X\mapsto\sigma(P)X\sigma(P)^{-1}$ である。
+
+**Step 2（形式は中心的単純環）.** 【主張：$A\otimes L\cong M_{n}(L)$ となる $K$ 代数 $A$ は次数 $n$ の中心的単純環】 $A$ の両側イデアル $I$ について $L\otimes I$ は $A\otimes L$ の両側イデアルで、$\dim_{L}(L\otimes I)=\dim_{K}I$ なので、$M_{n}(L)$ の単純性から $I=0$ か $I=A$ である。中心 $Z(A)$ について $L\otimes Z(A)$ は $A\otimes L$ の中心 $L$ に入るので $\dim Z(A)=1$ である。$\dim A=n^{2}$ である。
+
+**Step 3（結論）.** 単位元と積をもつ構造 $(M_{n}(K),\text{積},1)$ に \ref{fld:twisted-forms}（とその後の注意）を使うと、$L/K$ 形式は Step 2 から $L$ で分解する次数 $n$ の中心的単純環で、自己同型群は Step 1 から $PGL_{n}(L)$ である。$L=K^{\mathrm{sep}}$ のときは、\ref{fld:separable-splitting} からすべての次数 $n$ の中心的単純環が $K^{\mathrm{sep}}$ で分解する。
+:::
+
+## 問題 {#fld:sec-tw-problems}
+
+::: problem {#fld:prob-tw-quaternion}
+$K=\mathbb{R}$ とする。\ref{fld:csa-pgl-h1} から $H^{1}(\mathbb{R},PGL_{2}(\mathbb{C}))$ の元の数を求めよ。
+:::
+
+::: solution
+次数 $2$ の $\mathbb{R}$ 上の中心的単純環は、\ref{mod:csa-structure} から $M_{2}(\mathbb{R})$ か、次数 $2$ の中心的可除代数である。フロベニウスの定理（\tref{mod:frobenius-division-algebras}）から $\mathbb{R}$ 上の有限次元可除代数は $\mathbb{R}$, $\mathbb{C}$, $\mathbb{H}$ で、中心が $\mathbb{R}$ で次元 $4$ のものは $\mathbb{H}$ だけである。よって同型類は $M_{2}(\mathbb{R})$ と $\mathbb{H}$ の $2$ つで、$H^{1}(\mathbb{R},PGL_{2}(\mathbb{C}))$ は $2$ 点である。
+:::
+
+::: problem {#fld:prob-tw-discriminant}
+$K$ の標数を $\neq2$ とする。$\det\colon O_{n}(K^{\mathrm{sep}})\to\{\pm1\}$ が誘導する写像 $H^{1}(K,O_{n})\to H^{1}(K,\{\pm1\})\cong K^{\times}/K^{\times2}$（\ref{fld:kummer-galois-cohomology}）は、\ref{fld:quadratic-forms-h1} の対応のもとで、2 次空間 $(W,Q)$ を判別式 $d(Q)$ に送ることを示せ。
+:::
+
+::: solution
+$Q$ の直交基底での値を $c_{1},\dots,c_{n}$、$\gamma_{i}^{2}=c_{i}$（$\gamma_{i}\in K^{\mathrm{sep}}$）とする。\ref{fld:quadratic-forms-h1} の証明の $f\colon(K^{\mathrm{sep}})^{n}\to W_{K^{\mathrm{sep}}}$, $f(\varepsilon_{i})\defeq e_{i}/\gamma_{i}$（$\varepsilon_{i}$ は標準基底）について、$a_{\sigma}=f^{-1}\,{}^{\sigma}\!f$ は対角行列 $\operatorname{diag}(\gamma_{i}/\sigma(\gamma_{i}))$ である（${}^{\sigma}\!f(\varepsilon_{i})=e_{i}/\sigma(\gamma_{i})$）。$\det a_{\sigma}=\gamma/\sigma(\gamma)$（$\gamma\defeq\prod\gamma_{i}$, $\gamma^{2}=\prod c_{i}$）で、$\gamma/\sigma(\gamma)=(\sigma(\gamma)/\gamma)^{-1}=\sigma(\gamma)/\gamma$（値は $\pm1$）である。これは \ref{fld:kummer-galois-cohomology.2} で $\prod c_{i}$ に対応するコサイクルで、$\prod c_{i}$ の類は判別式 $d(Q)$（\ref{nt:quadratic-space.2}）である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{fld:twisted-forms} は $V$ の次元の有限性を、自己同型の行列の成分が有限個であること（Step 7）と、同型の逆写像の記述にしか使わない。多重線形写像は何個でもよく、同じ証明が「ベクトル空間と有限個のテンソルの組」全般に通る。
+
+**変形と一般化.** 代数多様体や代数群のような、ベクトル空間でない対象の形式も、準射影性などの条件のもとで $H^{1}(\operatorname{Gal}(L/K),\operatorname{Aut}_{L}(X_{L}))$ で分類される（Serre *Galois Cohomology* 第 III 章 §1。ここでは証明しない）。例として、種数 $0$ の曲線（円錐曲線）は $H^{1}(K,PGL_{2})$、すなわち四元数環で分類される。2 次形式の分類では、$1\to SO_{n}\to O_{n}\xrightarrow{\det}\{\pm1\}\to1$ から判別式（\ref{fld:prob-tw-discriminant}）が、$1\to\mu_{2}\to\mathrm{Spin}_{n}\to SO_{n}\to1$ の連結写像からハッセ–ヴィット不変量が $H^{2}(K,\mu_{2})$ の元として現れる（ここでは扱わない）。
+
+**高い視点から.** 形式のねじれは、「$L$ の上で見れば同じもの」を $K$ の上で見分ける仕組みである。ガロア群の作用は $K$ 上の構造を $L$ 上の構造から取り出す「ふるい」であり、コサイクルでふるいの目を回すと、別の $K$ 上の構造が落ちてくる。$H^{1}$ はふるいの回し方の目録で、ヒルベルトの定理 90 は、ベクトル空間についてはどう回しても同じものしか落ちてこないことを言っている。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

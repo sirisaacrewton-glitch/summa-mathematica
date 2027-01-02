@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ギャップ増幅と PCP 定理の証明の構成 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/03-computation/10-pcp/06-gap-amplification.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# ギャップ増幅と PCP 定理の証明の構成 {#comp:page-pcp-gap-amplification keywords="Dinur's gap amplification theorem, UNSAT(G') >= min(2 UNSAT(G), epsilon_0) with linear size growth, graph powering G^t and the sqrt(t) amplification lemma, alphabet reduction by composition with assignment testers, combining preprocessing, powering and alphabet reduction, deriving the PCP theorem from 3-coloring by logarithmically many iterations, Boolean encoding of the alphabet"}
+
+前のページでは、任意の制約グラフを、正則でループをもつエクスパンダーに直す前処理（\ref{comp:cg-preprocessing}）を証明した。このページでは、ディヌールの証明の残りの二段階、**グラフの冪乗**（\tref{comp:cg-powering}）と**アルファベットの縮小**（\tref{comp:cg-alphabet-reduction}）の主張と証明の概略を述べ、それらを認めたうえで、四段階を組み合わせると**ギャップ増幅定理**（\tref{comp:gap-amplification-theorem}）が得られること、そしてそれを対数回くり返すと PCP 定理が得られること（\ref{comp:pcp-from-amplification}）を完全に証明する。冪乗は満たせない割合を大きく増やすがアルファベットを大きくし、アルファベットの縮小は割合を定数倍しか減らさずにアルファベットを元の大きさに戻す。この「増やして戻す」一回ごとに割合がちょうど倍になるように定数を選ぶのが要点である。
+
+> 資料：I. Dinur, *The PCP theorem by gap amplification*, J. ACM 54 (2007), no. 3, Art. 12（ECCC TR05-046）と、S. Arora and B. Barak, *Computational Complexity: A Modern Approach*（2009）第 22 章の構成を参考にした（書誌は 2027-01-01 に確認。本文は写していない）。冪乗とアルファベットの縮小の主張は、定数の依存関係が読み取れる形に整えて述べた。それぞれの文献での正確な定式化（定数・アルファベットの形）はここでは照合していない。
+
+## 記法と定義の確認 {#comp:sec-ga-notation}
+
+::: notation
+- 制約グラフ、$\mathrm{UNSAT}$、$\mathrm{size}$、正則多重グラフの $\lambda(G)$ は \ref{comp:constraint-graph}, \ref{comp:cg-lambda} のとおり。前処理の定数 $d_{*},\lambda_{*},\beta_{1},C_{1}$ は \ref{comp:cg-preprocessing} のとおり。
+- $q$CSP、ギャップ問題、PCP 定理とギャップ問題の同値性は \ref{comp:qcsp}, \ref{comp:gap-csp}, \ref{comp:pcp-gap-csp-equivalence} のとおり。
+- 制約グラフの変換が**多項式時間**とは、入力の制約グラフの符号の長さの多項式時間で計算できることをいう。アルファベットは、変換ごとに固定した有限集合である。
+- **選択公理**：使わない（有限の対象だけを扱う）。
+:::
+
+## グラフの冪乗 {#comp:sec-ga-powering}
+
+::: construction グラフの冪乗（概略） {#comp:cg-power-graph keywords="graph powering G^t: same vertices, edges are walks of length about t, the new value of a vertex is a vector of opinions about all vertices within distance t, constraints check consistency of the opinions of the two endpoints with the constraints of G" index="グラフの冪乗（制約グラフ）|ぐらふのべきじょうせいやくぐらふ"}
+$G$ を $\Sigma$ 上の $d$ 正則な制約グラフ、$t\ge1$ とする。$G^{t}$ は次の形の制約グラフである。
+
+1. 頂点は $G$ と同じ。
+2. 頂点 $v$ の新しい値は、$v$ から長さ $t$ 以下の歩道で到達できる各頂点 $w$ についての「意見」$\hat\sigma(v)_{w}\in\Sigma$ の組である。そのような $w$ は $1+d+\cdots+d^{t}$ 個以下なので、新しいアルファベット $\Sigma_{t}$ は $\Sigma^{1+d+\cdots+d^{t}}$ にとれ、その大きさは $\lvert\Sigma\rvert,d,t$ だけで決まる。
+3. 辺は $G$ の長さ $t$ 程度の歩道に対応し、歩道の両端 $u,v$ の制約は、両端の意見が、両端の近くにある $G$ の辺の制約を満たし、共通に意見をもつ頂点について食い違わないことを求める。
+
+辺の数は $\lvert V\rvert d^{t}$ 程度で、$d,t$ が定数なら大きさは定数倍しか増えない。正確な定義（歩道の長さの分布、どの辺の制約を調べるか）は文献によって異なり、ここでは扱わない。
+:::
+
+::: fact グラフの冪乗による増幅 {#comp:cg-powering keywords="Dinur's amplification lemma: for every d, lambda < d and alphabet size there is beta_2 > 0 such that for all t, if G is d-regular with a loop at every vertex and lambda(G) <= lambda, then UNSAT(G^t) >= beta_2 sqrt(t) min(UNSAT(G), 1/t); satisfiability preserved; size grows by a factor depending only on d and t" index="冪乗の補題|べきじょうのほだい, 増幅補題（ディヌール）|ぞうふくほだいでぃぬーる" refname="ディヌールの冪乗の補題"}
+定数 $d$, $\lambda<d$ と有限集合 $\Sigma$ に対して、定数 $\beta_{2}=\beta_{2}(d,\lambda,\lvert\Sigma\rvert)>0$ があり、各 $t\ge1$ について次が成り立つ。$d$ 正則で各頂点にループをもち $\lambda(G)\le\lambda$ となる $\Sigma$ 上の制約グラフ $G$ から、多項式時間で $\Sigma_{t}$（$\lvert\Sigma\rvert,d,t$ だけで決まる有限集合）上の制約グラフ $G^{t}$ を作り、(i) $\mathrm{size}(G^{t})\le C_{2}(d,t)\,\mathrm{size}(G)$、(ii) $\mathrm{UNSAT}(G)=0\Rightarrow\mathrm{UNSAT}(G^{t})=0$、(iii)
+$$
+\mathrm{UNSAT}(G^{t})\ \ge\ \beta_{2}\sqrt{t}\,\min\Bigl(\mathrm{UNSAT}(G),\frac{1}{t}\Bigr)
+$$
+とできる。
+:::
+
+この事実はここでは証明しない（Dinur の論文の主要な補題で、Arora–Barak 第 22 章にも証明がある）。
+
+::: intuition
+グラフの冪乗では、各頂点が近所の全員について意見をもち、長い歩道の両端の意見を突き合わせる。一本の歩道は元のグラフの辺を $t$ 本ほど通るので、元の制約の破れが歩道の制約の破れとして見つかりやすくなり、満たせない割合がおよそ $\sqrt{t}$ 倍になる（割合が $\frac{1}{t}$ 程度に達するまで）。
+:::
+
+**証明の概略.** $G^{t}$ の割り当て $\hat\sigma$ から、各頂点 $w$ について「$w$ の近くの頂点たちの $w$ についての意見の最頻値」で $G$ の割り当て $\sigma$ を作る。$\sigma$ が満たさない辺の集合 $F$ は、$\lvert F\rvert\ge\mathrm{UNSAT}(G)\lvert E\rvert$ を満たす。$G^{t}$ の無作為な辺（無作為な歩道）が $F$ の辺を通り、しかもその辺の両端について歩道の両端の意見が最頻値と一致していれば、その歩道の制約は破れる。最頻値の定義から後者の確率は一定以上であり、歩道が $F$ の辺を通る回数の期待値は $t\lvert F\rvert/\lvert E\rvert$ 程度である。問題は、一本の歩道が $F$ の辺を何度も通ると期待値ほどには「破れる歩道の数」が増えないことで、これを抑えるのがエクスパンダーの性質である：$F$ が小さい（割合が $\frac{1}{t}$ 以下）なら、エクスパンダー上の歩道が $F$ を通る回数の二次モーメントは期待値の二乗と同程度に抑えられ、二次モーメント法から「少なくとも一回通る確率」が期待値の定数倍以上になる。ループは、歩道の長さを確率的に変えて解析を滑らかにするために使われる。$\sqrt{t}$ の因子がどこから来るか（歩道のどの位置の辺を数えるかの制限など）は文献によって扱いが異なり、ここでは扱わない。
+
+## アルファベットの縮小 {#comp:sec-ga-alphabet}
+
+::: fact アルファベットの縮小 {#comp:cg-alphabet-reduction keywords="alphabet reduction (composition): there are a fixed finite alphabet Sigma_0 and beta_3 > 0 such that for every finite Sigma there is a polynomial-time transformation from constraint graphs over Sigma to constraint graphs over Sigma_0 with size growing by a factor C_3(Sigma), preserving satisfiability, and with UNSAT >= beta_3 UNSAT; built from assignment testers (PCPs of proximity), e.g. the Hadamard-based verifier" index="アルファベットの縮小|あるふぁべっとのしゅくしょう, 合成（PCP）|ごうせいぴーしーぴー" refname="アルファベットの縮小"}
+元が $2$ 個以上の有限集合 $\Sigma_{0}$ と定数 $\beta_{3}>0$ があって、どの有限集合 $\Sigma$ についても、定数 $C_{3}(\Sigma)$ と、$\Sigma$ 上の制約グラフ $G$ から $\Sigma_{0}$ 上の制約グラフ $G'$ を作る多項式時間の変換で、(i) $\mathrm{size}(G')\le C_{3}(\Sigma)\,\mathrm{size}(G)$、(ii) $\mathrm{UNSAT}(G)=0\Rightarrow\mathrm{UNSAT}(G')=0$、(iii) $\mathrm{UNSAT}(G')\ge\beta_{3}\,\mathrm{UNSAT}(G)$ を満たすものがある。
+:::
+
+この事実はここでは証明しない（Dinur の論文、Arora–Barak 第 22 章に証明がある）。
+
+::: intuition
+大きなアルファベットの値を小さなアルファベットの値の列に符号化し、各辺の制約を「符号化された値が本当に制約を満たすか」を小さなアルファベットで検査する小さな制約グラフに置き換える。$\beta_{3}$ も $\Sigma_{0}$ も元のアルファベットの大きさによらない点が肝心である。
+:::
+
+**証明の概略.** 各頂点の値 $\sigma(v)\in\Sigma$ を二進列で書き、その誤り訂正符号（たとえばアダマール符号 \ref{comp:walsh-hadamard-code}）を新しい変数の列で表す。各辺 $e$ の制約「$(\sigma(u_{e}),\sigma(v_{e}))\in c_{e}$」は定数の大きさのブール回路で書けるので、\ref{comp:np-in-pcp-poly} の証明のような「符号語に近いか・符号語の表す値が回路を満たすか」を定数個の問い合わせで検査する部品（**割り当て検査器**、あるいは近接性の PCP と呼ばれる）を辺ごとに置く。部品の大きさは $\Sigma$ だけで決まる定数（指数的でも定数）なので、全体の大きさは定数倍しか増えない。部品の問い合わせを制約とみなして制約グラフに戻すと、アルファベットは部品の形だけで決まる $\Sigma_{0}$ になる。割り当て検査器は「符号語から遠い割り当ては一定の確率で棄却する」という近接性の健全性をもち、これが (iii) の $\beta_{3}$ を与える。部品として使う検査器そのものが PCP の一種なので、証明は循環しない：使うのは \ref{comp:np-in-pcp-poly} のような、乱数の多い（したがって易しい）PCP である。
+
+## ギャップ増幅定理 {#comp:sec-ga-main}
+
+::: theorem ギャップ増幅定理 {#comp:gap-amplification-theorem keywords="Dinur's gap amplification theorem: there are epsilon_0 > 0 and C such that every constraint graph G over Sigma_0 can be transformed in polynomial time into G' over Sigma_0 with size(G') <= C size(G), UNSAT(G) = 0 implies UNSAT(G') = 0, and UNSAT(G') >= min(2 UNSAT(G), epsilon_0)" index="ギャップ増幅定理|ぎゃっぷぞうふくていり" refname="ディヌールのギャップ増幅定理"}
+\ref{comp:explicit-expanders}, \ref{comp:cg-powering}, \ref{comp:cg-alphabet-reduction} を認める。$\Sigma_{0}$ を \ref{comp:cg-alphabet-reduction} の有限集合とする。定数 $\varepsilon_{0}>0$, $C\ge1$ と、$\Sigma_{0}$ 上の制約グラフ $G$ から $\Sigma_{0}$ 上の制約グラフ $G'$ を作る多項式時間の変換があって、次が成り立つ。
+
+1. $\mathrm{size}(G')\le C\,\mathrm{size}(G)$。
+2. $\mathrm{UNSAT}(G)=0$ なら $\mathrm{UNSAT}(G')=0$。
+3. $\mathrm{UNSAT}(G')\ge\min\bigl(2\,\mathrm{UNSAT}(G),\varepsilon_{0}\bigr)$。
+:::
+
+::: intuition
+制約グラフを、大きさを定数倍するだけで、満たせない割合が（一定の値に達するまでは）ちょうど倍以上になるように作り直せる。満たせるグラフは満たせるまま保たれる。
+:::
+
+::: proof
+**Step 1（定数の選び方）.** 【主張：$t$ を次のように選べる】 \ref{comp:cg-preprocessing} の定数 $d_{*},\lambda_{*},\beta_{1},C_{1}$ は \ref{comp:explicit-expanders} の定数だけで決まる。\ref{comp:cg-powering} を $d=d_{*}$, $\lambda=\lambda_{*}$, $\Sigma=\Sigma_{0}$ に使い、その定数を $\beta_{2}$ とする。\ref{comp:cg-alphabet-reduction} の $\beta_{3}$ は $\Sigma$ によらない。そこで
+$$
+t\defeq\Bigl\lceil\Bigl(\frac{2}{\beta_{1}\beta_{2}\beta_{3}}\Bigr)^{2}\Bigr\rceil,\qquad\varepsilon_{0}\defeq\min\Bigl(1,\frac{\beta_{2}\beta_{3}}{\sqrt{t}}\Bigr)
+$$
+とおく。$t$ は $\beta_{1},\beta_{2},\beta_{3}$ だけで決まる定数であり、$\beta_{1}\beta_{2}\beta_{3}\sqrt{t}\ge2$ である。
+
+**Step 2（変換の構成）.** 【主張：三段の変換 $G\mapsto G_{1}\mapsto G_{2}\mapsto G'$ は多項式時間で、1, 2 を満たす】 \ref{comp:cg-preprocessing} の $G_{\mathrm{pre}}$ を $G_{1}$ とおく（$\Sigma_{0}$ 上で、$d_{*}$ 正則、各頂点にループ、$\lambda\le\lambda_{*}$）。\ref{comp:cg-powering} の $G_{1}^{t}$ を $G_{2}$ とおく（$\Sigma_{t}$ 上）。$G'$ を $G_{2}$ に \ref{comp:cg-alphabet-reduction} を $\Sigma=\Sigma_{t}$ で施したもの（$\Sigma_{0}$ 上）とする。$t$ は定数なので $\Sigma_{t}$ は固定した有限集合で、$C\defeq C_{1}\,C_{2}(d_{*},t)\,C_{3}(\Sigma_{t})$ は定数である。各段は多項式時間で、大きさはそれぞれ定数倍なので、合成も多項式時間で 1 を満たす。2 は三つの変換がそれぞれ満たせることを保つことから従う。
+
+**Step 3（3 の証明）.** 【主張：$\mathrm{UNSAT}(G')\ge\min(2\,\mathrm{UNSAT}(G),\varepsilon_{0})$】 $u\defeq\mathrm{UNSAT}(G)$, $u_{1}\defeq\mathrm{UNSAT}(G_{1})\ge\beta_{1}u$ とおく。冪乗と縮小の評価から
+$$
+\mathrm{UNSAT}(G')\ \ge\ \beta_{3}\,\mathrm{UNSAT}(G_{2})\ \ge\ \beta_{2}\beta_{3}\sqrt{t}\,\min\Bigl(u_{1},\frac{1}{t}\Bigr)
+$$
+である。$u_{1}\le\frac{1}{t}$ なら右辺は $\beta_{2}\beta_{3}\sqrt{t}\,u_{1}\ge\beta_{1}\beta_{2}\beta_{3}\sqrt{t}\,u\ge2u$ である（Step 1）。$u_{1}>\frac{1}{t}$ なら右辺は $\beta_{2}\beta_{3}\sqrt{t}\cdot\frac{1}{t}\ge\varepsilon_{0}$ である。どちらの場合も $\min(2u,\varepsilon_{0})$ 以上である。
+
+::: hypcheck
+- **前処理の出力が冪乗の前提（正則・ループ・$\lambda\le\lambda_{*}$）を満たすこと**：Step 2 で \ref{comp:cg-powering} を使うのに必要だった。これが前処理を行う理由である。
+- **$\beta_{3}$ が $\Sigma$ によらないこと**：Step 1 で $t$ を選ぶのに使った。$\beta_{3}$ が $\Sigma_{t}$（したがって $t$）に依存すると、$t$ を大きくしても $\beta_{1}\beta_{2}\beta_{3}\sqrt{t}\ge2$ が保証できない。
+- **$\beta_{2}$ が $t$ によらないこと**：同じく Step 1 で使った。
+- **$\Sigma_{0}$ が固定されていること**：出力が入力と同じアルファベットの上にあるので、この変換をくり返せる（次の定理）。
+:::
+:::
+
+## PCP 定理の導出 {#comp:sec-ga-pcp}
+
+::: lemma アルファベットの二進化 {#comp:cg-boolean-encoding keywords="a constraint graph over Sigma becomes a 2l-CSP over {0,1} with l = ceil(log_2 |Sigma|) by encoding each value in l bits through a surjective decoding map; val = 1 - UNSAT" index="アルファベットの二進化|あるふぁべっとのにしんか"}
+有限集合 $\Sigma$（$\lvert\Sigma\rvert\ge2$）について $\ell\defeq\lceil\log_{2}\lvert\Sigma\rvert\rceil$ とおく。$\Sigma$ 上の制約グラフ $G$ から、多項式時間で $2\ell$CSP のインスタンス $\varphi_{G}$ を作り、$\mathrm{val}(\varphi_{G})=1-\mathrm{UNSAT}(G)$ とできる。
+:::
+
+::: proof
+全射 $\mathrm{dec}\colon\{0,1\}^{\ell}\to\Sigma$ を一つ固定する（$\Sigma$ を $a_{0},a_{1},\dots$ と並べ、二進数 $j<\lvert\Sigma\rvert$ を $a_{j}$ に、それ以外を $a_{0}$ に写す）。$\varphi_{G}$ の変数は、各頂点 $v$ について $\ell$ 個のビット $u_{v,1},\dots,u_{v,\ell}$ とする。$G$ の各辺 $e$ について、添字の列 $(u_{u_{e},1},\dots,u_{u_{e},\ell},u_{v_{e},1},\dots,u_{v_{e},\ell})$ と真理値表 $T_{e}(b,b')\defeq[(\mathrm{dec}(b),\mathrm{dec}(b'))\in c_{e}]$ の制約を作る。ビットの割り当て $u$ に $G$ の割り当て $\sigma_{u}(v)\defeq\mathrm{dec}(u_{v,1}\cdots u_{v,\ell})$ を対応させると、$u$ が満たす制約と $\sigma_{u}$ が満たす辺は一致する。$\mathrm{dec}$ は全射なので、$G$ のどの割り当てもある $u$ の $\sigma_{u}$ である。よって満たされる割合の最大値は $1-\mathrm{UNSAT}(G)$ である。
+:::
+
+::: theorem ギャップ増幅による PCP 定理 {#comp:pcp-from-amplification keywords="the PCP theorem follows from the gap amplification theorem: start from 3-coloring (gap 1/m), reduce the alphabet, iterate gap amplification about log m times (size grows polynomially), encode the alphabet in binary, and apply the equivalence with GAP-CSP" index="ギャップ増幅による PCP 定理の証明|ぎゃっぷぞうふくによるぴーしーぴーていりのしょうめい"}
+\ref{comp:explicit-expanders}, \ref{comp:cg-powering}, \ref{comp:cg-alphabet-reduction} を認めると、\ref{comp:pcp-theorem} の主張 $\mathrm{NP}=\mathrm{PCP}(\log n,1)$ が成り立つ。
+:::
+
+::: intuition
+3 彩色の問題では、彩色できないグラフでも守れない辺の割合は $\frac{1}{m}$ しかないかもしれない。ギャップ増幅を $\log m$ 回ほどくり返すと、この割合は定数まで広がり、大きさは多項式倍にしかならない。定数のギャップは、PCP 定理と同値である。
+:::
+
+::: proof
+**Step 1（出発点）.** 【主張：3COLOR の入力 $H$（辺 $m$ 本）から、多項式時間で $\Sigma_{0}$ 上の制約グラフ $G_{0}$ を作り、$H$ が $3$ 彩色可能なら $\mathrm{UNSAT}(G_{0})=0$、そうでなければ $\mathrm{UNSAT}(G_{0})\ge\beta_{3}/m$ とできる】 $m=0$ なら $H$ は $3$ 彩色可能なので、満たせる制約グラフを一つ固定して出力する。$m\ge1$ なら、\ref{comp:3color-constraint-graph} の $G_{H}$（$\{1,2,3\}$ 上、$\mathrm{UNSAT}$ は $0$ か $\frac{1}{m}$ 以上）に \ref{comp:cg-alphabet-reduction} を施したものを $G_{0}$ とする。
+
+**Step 2（くり返し）.** 【主張：\ref{comp:gap-amplification-theorem} の変換を $k\defeq\lceil\log_{2}(m/\beta_{3})\rceil$ 回施した $G_{k}$ は、$H$ が $3$ 彩色可能でなければ $\mathrm{UNSAT}(G_{k})\ge\varepsilon_{0}$ を満たす】 $i$ についての帰納法で $\mathrm{UNSAT}(G_{i})\ge\min(2^{i}\beta_{3}/m,\varepsilon_{0})$ を示す。$i=0$ は Step 1 である。$i$ で成り立てば、
+$$
+\mathrm{UNSAT}(G_{i+1})\ge\min\bigl(2\,\mathrm{UNSAT}(G_{i}),\varepsilon_{0}\bigr)\ge\min\bigl(2^{i+1}\beta_{3}/m,\,2\varepsilon_{0},\,\varepsilon_{0}\bigr)=\min\bigl(2^{i+1}\beta_{3}/m,\,\varepsilon_{0}\bigr)
+$$
+である。$2^{k}\beta_{3}/m\ge1\ge\varepsilon_{0}$ から $\mathrm{UNSAT}(G_{k})\ge\varepsilon_{0}$ である。$H$ が $3$ 彩色可能なら、各段で $\mathrm{UNSAT}=0$ が保たれる。
+
+**Step 3（大きさと時間）.** 【主張：$G_{k}$ は $H$ から多項式時間で作れる】 $\mathrm{size}(G_{k})\le C^{k}\mathrm{size}(G_{0})$ で、$C^{k}\le C^{\log_{2}(m/\beta_{3})+1}=C\,(m/\beta_{3})^{\log_{2}C}$ は $m$ の多項式である。各段の変換は、その入力の大きさの多項式時間なので、$k=O(\log m)$ 段の合計も $H$ の大きさの多項式時間である。
+
+**Step 4（ギャップ問題の NP 困難性）.** 【主張：$\ell\defeq\lceil\log_{2}\lvert\Sigma_{0}\rvert\rceil$ について $(1-\varepsilon_{0})$-GAP $2\ell$CSP は NP 困難】 $H\mapsto\varphi_{G_{k}}$（\ref{comp:cg-boolean-encoding}）は多項式時間で、$H$ が $3$ 彩色可能なら $\mathrm{val}=1$、そうでなければ $\mathrm{val}\le1-\varepsilon_{0}$ である。3COLOR は NP 完全（\ref{comp:3color-complete}）なので、$L\in\mathrm{NP}$ の 3COLOR への還元と合成すれば、$L$ から $(1-\varepsilon_{0})$-GAP $2\ell$CSP への還元が得られる。
+
+**Step 5（結論）.** 【主張：PCP 定理】 Step 4 と \ref{comp:pcp-gap-csp-equivalence} から $\mathrm{NP}\subseteq\mathrm{PCP}(\log n,1)$ であり、\ref{comp:pcp-log-in-np} とあわせて $\mathrm{NP}=\mathrm{PCP}(\log n,1)$ である。
+
+::: hypcheck
+- **一回の増幅で大きさが定数倍**：Step 3 で、$O(\log m)$ 回のくり返しの後も大きさが多項式にとどまることに使った。一回ごとに大きさが二乗になる変換なら、$\log m$ 回で $m^{2^{\log m}}=m^{m}$ 倍になってしまう。
+- **出力のアルファベットが入力と同じ $\Sigma_{0}$**：Step 2 で変換をくり返せることに使った。
+- **満たせることの保存**：Step 2 で、3 彩色可能な場合に $\mathrm{UNSAT}(G_{k})=0$ となることに使った。これが PCP の完全性（確率 $1$）になる。
+- **認めた三つの事実**：\ref{comp:gap-amplification-theorem} を通じて Step 2 で使った。
+:::
+:::
+
+## 問題 {#comp:sec-ga-problems}
+
+::: problem {#comp:prob-ga-no-reduction}
+アルファベットの縮小を行わず、前処理と冪乗だけをくり返すとする。$\lvert\Sigma_{t}\rvert=\lvert\Sigma\rvert^{b}$（$b\defeq1+d_{*}+\cdots+d_{*}^{t}\ge2$）とすると、$k$ 回くり返した後のアルファベットの大きさは $\lvert\Sigma_{0}\rvert^{b^{k}}$ 以上になることを示し、$k\approx\log_{2}m$ 回では制約の表（$\lvert\Sigma\rvert^{2}$ ビット）の大きさが $m$ の多項式で抑えられないことを確かめよ。
+:::
+
+::: solution
+前処理はアルファベットを変えず、冪乗は $\Sigma\mapsto\Sigma^{b}$ なので、$k$ 回後のアルファベットは $\Sigma_{0}^{b^{k}}$ で、大きさは $\lvert\Sigma_{0}\rvert^{b^{k}}$ である（$\lvert\Sigma_{0}\rvert\ge2$）。$k=\lceil\log_{2}m\rceil$ なら $b^{k}\ge2^{k}\ge m$ なので、大きさは $2^{m}$ 以上で、一つの辺の制約の表だけで $2^{2m}$ ビット以上になる。これは $m$ の多項式で抑えられない。アルファベットの縮小は、冪乗で大きくなったアルファベットを毎回 $\Sigma_{0}$ に戻し、この爆発を防ぐ。
+:::
+
+::: problem {#comp:prob-ga-min-iteration}
+実数列 $u_{0},u_{1},\dots$ が $0\le u_{i}\le1$ と $u_{i+1}\ge\min(2u_{i},\varepsilon_{0})$（$0<\varepsilon_{0}\le1$）を満たし、$u_{0}>0$ とする。$u_{k}\ge\varepsilon_{0}$ となる最小の $k$ は $\max\bigl(0,\lceil\log_{2}(\varepsilon_{0}/u_{0})\rceil\bigr)$ 以下であることを示せ。
+:::
+
+::: solution
+\ref{comp:pcp-from-amplification} の Step 2 と同じ帰納法で $u_{i}\ge\min(2^{i}u_{0},\varepsilon_{0})$ である。$u_{0}\ge\varepsilon_{0}$ なら $k=0$ が条件を満たす。$u_{0}<\varepsilon_{0}$ なら $k\defeq\lceil\log_{2}(\varepsilon_{0}/u_{0})\rceil\ge1$ について $2^{k}u_{0}\ge\varepsilon_{0}$ なので $u_{k}\ge\varepsilon_{0}$ である。どちらの場合も最小の $k$ は $\max\bigl(0,\lceil\log_{2}(\varepsilon_{0}/u_{0})\rceil\bigr)$ 以下である（$u_{0}>\varepsilon_{0}$ では $\lceil\log_{2}(\varepsilon_{0}/u_{0})\rceil$ が負になりうるので、$\max$ をとる必要がある）。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** ギャップ増幅定理の証明（\ref{comp:gap-amplification-theorem}）は、冪乗の補題の $\sqrt{t}$ という具体的な形を使っていない。必要なのは「$\mathrm{UNSAT}$ が小さいうちは、$t$ を大きくすれば増幅率をいくらでも大きくできる」ことだけで、$\sqrt{t}$ を $t$ の任意の非有界な増加関数に置き換えても同じ証明が通る。3COLOR から出発したのも本質的でなく、ギャップが $\frac{1}{\mathrm{poly}}$ の NP 困難な制約グラフの問題なら何でもよい。
+
+**変形と一般化.** 元の PCP 定理の証明（アローラ–サフラ、アローラ–ルンド–モトワニ–スーダン–セゲディ）は、低次多項式による符号化と「PCP の合成」によるもので、ディヌールの証明でもアルファベットの縮小の段で合成が使われている。冪乗の段は、並列反復（同じ検査を並列に多数回行う操作）を、エクスパンダー上の歩道で「節約して」行うものとみなせる。並列反復の解析はラズの並列反復定理で与えられ、Arora–Barak 第 22 章の主題の一つである（出版社の目録の章の要約による）。
+
+**高い視点から：噂を広げて嘘をあぶり出す.** ギャップ増幅は、伝言ゲームの逆である。各頂点に近所全員についての意見を言わせ、長い歩道の両端の意見を突き合わせると、どこか一か所の嘘（満たされない辺）が、その嘘を通る多くの歩道の食い違いとして現れる。エクスパンダーは、嘘が一か所に固まって少数の歩道にしか影響しないことを防ぐ「よく混ざる町」の役を果たす。アルファベットの縮小は、増えすぎた噂の量を、誤り訂正符号で要約して元の大きさに戻す作業にあたる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

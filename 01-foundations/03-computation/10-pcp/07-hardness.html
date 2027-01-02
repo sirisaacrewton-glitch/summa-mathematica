@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>近似困難性の応用と最近の進展 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="01-foundations/03-computation/10-pcp/07-hardness.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 近似困難性の応用と最近の進展 {#comp:page-pcp-hardness keywords="FGLSS reduction from a PCP verifier to a graph whose clique number equals 2^R times the maximum acceptance probability, hardness of approximating maximum clique and maximum independent set within any constant, random assignment satisfies 7/8 of E3-CNF clauses, method of conditional expectations, Hastad's 3-bit PCP and optimal inapproximability of MAX-E3SAT, unique games conjecture, 2-to-2 games theorem, vertex cover, MIP* = RE"}
+
+PCP 定理は、近似の困難さを示す一般的な道具である。このページでは、まず PCP 検証者から、クリークの大きさが受理確率の最大値に比例するグラフを作る **FGLSS 還元**（\tref{comp:fglss-reduction}）を完全に証明し、健全性の増幅（\ref{comp:pcp-amplification}）と組み合わせて、最大クリークと最大独立集合が、どんな定数倍の精度でも（$\mathrm{P}\ne\mathrm{NP}$ なら）多項式時間では近似できないことを導く（\ref{comp:clique-inapprox}）。次に、節の長さがちょうど $3$ の MAX-3SAT では無作為な割り当てが節の $\frac{7}{8}$ を充足し、それを決定的に実現できること（\ref{comp:max-e3sat-random}）を示し、ホースタッドの 3 ビット検証者によってこの $\frac{7}{8}$ が最適であること（\ref{comp:hastad-max3sat}）を出典つきで述べる。最後に、ユニークゲーム予想と 2-to-2 定理、量子の多証明者対話証明についての $\mathrm{MIP}^{*}=\mathrm{RE}$ など、2027-01-01 時点で確かめた進展をまとめる。
+
+> 資料：FGLSS 還元は U. Feige, S. Goldwasser, L. Lovász, S. Safra and M. Szegedy, *Interactive proofs and the hardness of approximating cliques*, J. ACM 43 (1996), no. 2, 268–292 に由来し、ここでは S. Arora and B. Barak, *Computational Complexity: A Modern Approach*（2009）第 11 章の述べ方を参考にした（本文は写していない）。後半の結果の主張と書誌は、各節に書いた範囲で確かめた。
+
+## 記法と定義の確認 {#comp:sec-ha-notation}
+
+::: notation
+- PCP 検証者、$\mathrm{acc}_{V}(x,\pi)$、逐次反復 $V^{(k)}$ は \ref{comp:pcp-verifier}, \ref{comp:pcp-amplification} のとおり。PCP 定理は \tref{comp:pcp-theorem} である。近似比は \ref{comp:approx-ratio} のとおり。
+- グラフは無向で、ループと多重辺をもたない。クリークと独立集合は \ref{comp:clique-complete}, \ref{comp:vc-complete} のとおりで、グラフ $G$ の最大クリークの大きさを $\omega(G)$、最大独立集合の大きさを $\alpha(G)$ と書く。**最大クリーク問題**は、グラフ（頂点は $1$ 個以上）を入力とし、クリークを実行可能解、その大きさを値とする最大化問題で、**最大独立集合問題**も同様である。
+- **E3-CNF** とは、どの節もちょうど $3$ 個のリテラルからなり、その $3$ 個が異なる変数のものであるような CNF をいう。
+- **選択公理**：使わない（有限の対象だけを扱う）。
+:::
+
+## FGLSS 還元 {#comp:sec-ha-fglss}
+
+::: construction FGLSS グラフ {#comp:fglss-graph keywords="FGLSS graph of a verifier on input x: vertices are accepting views (rho, a) with self-consistent answers a, edges join consistent views with different random strings" index="FGLSS グラフ|えふじーえるえすえすぐらふ"}
+PCP 検証者 $V$ と入力 $x$（$\lvert x\rvert=n$）について、グラフ $G_{x}$ を次で定める。乱数列 $\rho\in\Sigma^{R(n)}$ で問い合わせる位置を $i_{1}(\rho),\dots,i_{k_{\rho}}(\rho)$ とする。
+
+1. 頂点は組 $(\rho,a)$ で、$a\in\{0,1\}^{k_{\rho}}$ は $V_{\mathrm{dec}}(x,\rho,a)$ が受理し、かつ**自己整合的**（$i_{j}(\rho)=i_{l}(\rho)$ なら $a_{j}=a_{l}$）なものとする。
+2. 二つの頂点 $(\rho,a)$, $(\rho',a')$ を辺で結ぶのは、$\rho\ne\rho'$ で、かつ**整合的**（$i_{j}(\rho)=i_{l}(\rho')$ となるすべての $j,l$ で $a_{j}=a'_{l}$）なときとする。
+:::
+
+頂点 $(\rho,a)$ は「乱数列 $\rho$ のもとで、証明の問い合わせた位置に $a$ が書いてあれば受理される」という一つの見え方を表す。頂点は $2^{R(n)}2^{Q(n)}$ 個以下である。
+
+::: theorem FGLSS 還元 {#comp:fglss-reduction keywords="Feige-Goldwasser-Lovasz-Safra-Szegedy: the clique number of the FGLSS graph equals 2^R(n) times the maximum over proofs of the acceptance probability; with O(log n) random bits and O(1) queries the graph is constructible in polynomial time" index="FGLSS 還元|えふじーえるえすえすかんげん" refname="FGLSS 還元"}
+PCP 検証者 $V$ と入力 $x$ について、
+$$
+\omega(G_{x})=2^{R(n)}\cdot\max_{\pi}\mathrm{acc}_{V}(x,\pi)
+$$
+が成り立つ（最大値は存在する）。$R(n)=O(\log n)$ かつ $Q(n)=O(1)$ なら、$G_{x}$ は $x$ から多項式時間で作れる。
+:::
+
+::: intuition
+一つのクリークは、互いに矛盾しない「受理される見え方」の集まりで、それらを貼り合わせると一つの証明になる。逆に一つの証明は、それが受理される乱数列の数だけの、互いに矛盾しない見え方を与える。したがって最大クリークの大きさは、最良の証明が受理される乱数列の数に等しい。
+:::
+
+::: proof
+**Step 1（最大値の存在）.** 【主張：$\max_{\pi}\mathrm{acc}_{V}(x,\pi)$ は存在する】 \ref{comp:pcp-log-in-np} の証明の Step 1 と同じく、受理確率は、どれかの乱数列で問い合わせる位置の有限集合 $I(x)$ 上の証明の値だけで決まる。その値の組は有限個なので、最大値がある。
+
+**Step 2（証明からクリーク）.** 【主張：どの $\pi$ についても $\omega(G_{x})\ge2^{R(n)}\mathrm{acc}_{V}(x,\pi)$】 $V$ が $\pi$ を受理する乱数列 $\rho$ ごとに、$a^{\rho}\defeq(\pi_{i_{1}(\rho)},\dots,\pi_{i_{k_{\rho}}(\rho)})$ とおくと、$(\rho,a^{\rho})$ は頂点である（受理され、同じ位置の値は同じ $\pi_{i}$ なので自己整合的）。異なる $\rho,\rho'$ の二つの頂点は、同じ位置に同じ $\pi_{i}$ を割り当てるので整合的で、辺で結ばれる。よってこれらは大きさ $2^{R(n)}\mathrm{acc}_{V}(x,\pi)$ のクリークである。
+
+**Step 3（クリークから証明）.** 【主張：どのクリーク $K$ についても、ある $\pi$ で $\lvert K\rvert\le2^{R(n)}\mathrm{acc}_{V}(x,\pi)$】 $K$ の頂点の乱数列はすべて異なる（同じ $\rho$ の頂点は結ばれない）。位置 $i$ について、$K$ のある頂点 $(\rho,a)$ で $i=i_{j}(\rho)$ となるなら $\pi_{i}\defeq a_{j}$、そうでなければ $\pi_{i}\defeq0$ とおく。この値は、自己整合性（同じ頂点の中）と整合性（異なる頂点の間）から、選んだ頂点と $j$ によらない。$K$ の各頂点 $(\rho,a)$ について、$\pi$ の問い合わせた位置の値は $a$ に等しく、$V_{\mathrm{dec}}(x,\rho,a)$ は受理するので、$V$ は $\rho$ のもとで $\pi$ を受理する。よって $\pi$ を受理する乱数列は $\lvert K\rvert$ 個以上である。
+
+**Step 4（構成の時間）.** 【主張：$R=O(\log n)$, $Q=O(1)$ なら多項式時間】 頂点の候補は $2^{R(n)}2^{Q(n)}$ 個で $n$ の多項式個であり、各候補の判定は $V_{\mathrm{pos}}$ と $V_{\mathrm{dec}}$ を一回ずつ動かせばよい。辺の判定も候補の対ごとに多項式時間でできる。
+
+Step 2, 3 から等式が従う。
+
+::: hypcheck
+- **問い合わせる位置が証明によらないこと**：頂点の定義（$\rho$ だけで位置が決まる）と Step 3 で使った。
+- **完全性・健全性**：この定理では使っていない。等式は任意の検証者で成り立つ。
+- **乱数と問い合わせの量**：Step 4 で、グラフを多項式時間で作るのに使った。
+:::
+:::
+
+::: corollary 最大クリークと最大独立集合の近似困難性 {#comp:clique-inapprox keywords="assuming the PCP theorem, for every constant K >= 1, if P != NP then maximum clique and maximum independent set have no polynomial-time approximation algorithm with ratio K" index="クリークの近似困難性|くりーくのきんじこんなんせい, 独立集合の近似困難性|どくりつしゅうごうのきんじこんなんせい" refname="クリークと独立集合の近似困難性"}
+PCP 定理を認める。どの定数 $K\ge1$ についても、$\mathrm{P}\ne\mathrm{NP}$ なら、最大クリーク問題と最大独立集合問題には、近似比 $K$ の多項式時間近似アルゴリズムはない。
+:::
+
+::: intuition
+PCP 定理が正しければ、グラフの最大クリークの大きさを、2 倍でも 100 倍でも、決まった倍率の精度で見積もることは、P ≠ NP なら効率よくはできない。独立集合についても同じである。
+:::
+
+::: proof
+**Step 1（ギャップのあるグラフ）.** 【主張：$2^{k}>K$ となる定数 $k$ について、3SAT の入力 $x$ から多項式時間でグラフ $G_{x}$ と数 $N_{x}$ を作り、$x\in\mathrm{3SAT}\Rightarrow\omega(G_{x})=N_{x}$、$x\notin\mathrm{3SAT}\Rightarrow\omega(G_{x})\le N_{x}/2^{k}$ とできる】 PCP 定理から 3SAT の PCP 検証者 $V$（$R=O(\log n)$, $Q=O(1)$）がある。\ref{comp:pcp-amplification} の $V^{(k)}$ は、乱数 $kR(n)=O(\log n)$、問い合わせ $kQ(n)=O(1)$ で、完全性をもち、$x\notin\mathrm{3SAT}$ ならどの $\pi$ でも受理確率 $2^{-k}$ 以下である。$V^{(k)}$ の FGLSS グラフを $G_{x}$、$N_{x}\defeq2^{kR(n)}$ とすると、\ref{comp:fglss-reduction} から主張が従う。
+
+**Step 2（クリーク）.** 【主張：近似比 $K$ の多項式時間アルゴリズム $A$ があれば $\mathrm{P}=\mathrm{NP}$】 $G_{x}$ に頂点がなければ $x\notin\mathrm{3SAT}$ と判定する（$x\in\mathrm{3SAT}$ なら $\omega(G_{x})=N_{x}\ge1$）。そうでなければ $A$ を $G_{x}$ に適用し、出力のクリークの大きさを $s$ とする。$x\in\mathrm{3SAT}$ なら $s\ge N_{x}/K>N_{x}/2^{k}$、$x\notin\mathrm{3SAT}$ なら $s\le\omega(G_{x})\le N_{x}/2^{k}$ である。よって「$s>N_{x}/2^{k}$ か」で 3SAT が多項式時間で決定でき、$\mathrm{P}=\mathrm{NP}$ である。
+
+**Step 3（独立集合）.** 【主張：独立集合についても同じ】 グラフ $G$ の補グラフ $\bar{G}$（辺と非辺を入れ替えたもの）では、$G$ のクリークと $\bar{G}$ の独立集合が一致する。最大独立集合の近似比 $K$ の多項式時間アルゴリズムを $\bar{G}$ に適用すれば、$G$ の最大クリークの近似比 $K$ のアルゴリズムになるので、Step 2 から $\mathrm{P}=\mathrm{NP}$ である。
+:::
+
+::: remark
+頂点被覆では、最小頂点被覆の補集合が最大独立集合であるが、近似比は補集合をとっても保たれない。実際、頂点被覆には近似比 $2$ の多項式時間アルゴリズムがある（\ref{comp:vc-2-approx}）。
+:::
+
+## MAX-3SAT と 7/8 {#comp:sec-ha-max3sat}
+
+::: proposition E3-CNF の 7/8 近似 {#comp:max-e3sat-random keywords="every E3-CNF formula has an assignment satisfying at least 7/8 of its clauses, found deterministically in polynomial time by the method of conditional expectations; an 8/7-approximation for MAX-E3SAT" index="条件付き期待値の方法|じょうけんつききたいちのほうほう, MAX-E3SAT|まっくすいーすりーさっと"}
+$M$ 個の節からなる E3-CNF $\psi$ には、$\frac{7}{8}M$ 個以上の節を充足する付値があり、それを多項式時間で決定的に求めることができる。とくに E3-CNF に限った MAX-3SAT には近似比 $\frac{8}{7}$ の多項式時間近似アルゴリズムがある。
+:::
+
+::: intuition
+一様に無作為な付値は、各節を $\frac{7}{8}$ の確率で充足する。変数の値を一つずつ、「充足される節の数の条件付き期待値」が下がらないほうに決めていけば、無作為に頼らずに期待値以上の付値が得られる。
+:::
+
+::: proof
+**Step 1.** 【主張：変数の一部の値 $p$ を固定し、残りを一様に無作為に選ぶときの充足される節の数の期待値 $W(p)$ は多項式時間で計算できる】 節 $C$ が充足される確率は、$p$ のもとで $C$ のあるリテラルが真なら $1$、すべてのリテラルの変数が固定済みで偽なら $0$、それ以外なら $1-2^{-j}$（$j$ は $C$ の未固定のリテラルの数。$C$ の $3$ 個の変数は異なるので、未固定のリテラルが同時に偽になる確率は $2^{-j}$）である。$W(p)$ はこれらの和である。
+
+**Step 2.** 【主張：$W(\varnothing)=\frac{7}{8}M$】 何も固定しないとき、各節は $j=3$ の場合なので充足の確率は $\frac{7}{8}$ であり、期待値の線形性から和は $\frac{7}{8}M$ である。
+
+**Step 3.** 【主張：次の変数 $x$ について $\max\bigl(W(p,x=0),W(p,x=1)\bigr)\ge W(p)$】 $x$ は確率 $\frac{1}{2}$ ずつ $0,1$ をとり、他の変数と独立なので、$W(p)=\frac{1}{2}W(p,x=0)+\frac{1}{2}W(p,x=1)$ である。平均は最大値以下である。
+
+**Step 4.** 【主張：結論】 変数を順に、$W$ の大きいほうの値に固定していくと、Step 3 から $W$ は減らず、すべての変数を固定したときの $W$ は、その付値で充足される節の数そのものである。Step 2 からそれは $\frac{7}{8}M$ 以上である。各段は Step 1 から多項式時間で、段の数は変数の数である。最適値は $M$ 以下なので、得られる付値の値は最適値の $\frac{7}{8}$ 以上であり、近似比は $\frac{8}{7}$ である。
+:::
+
+::: fact ホースタッドの 3 ビット PCP {#comp:hastad-3bit keywords="Hastad's 3-bit PCP: for every epsilon > 0, every NP language has a PCP verifier with O(log n) random bits that reads 3 bits and accepts iff their parity equals a bit depending on the random string, with completeness 1 - epsilon and soundness 1/2 + epsilon; equivalently MAX-E3LIN2 is hard to approximate within 2 - epsilon" index="ホースタッドの 3 ビット PCP|ほーすたっどのすりーびっとぴーしーぴー" refname="ホースタッドの 3 ビット PCP"}
+どの $\varepsilon>0$ についても、NP のどの言語 $L$ にも、乱数を $O(\log n)$ ビット使い、証明の $3$ ビット $\pi_{i},\pi_{j},\pi_{k}$ を読んで「$\pi_{i}+\pi_{j}+\pi_{k}=b$（$\mathbb{F}_{2}$ で。$i,j,k,b$ は乱数列で決まる）」のときだけ受理する検証者で、$x\in L$ なら受理確率 $1-\varepsilon$ 以上の証明があり、$x\notin L$ ならどの証明の受理確率も $\frac{1}{2}+\varepsilon$ 以下となるものがある。
+:::
+
+この事実はここでは証明しない。J. Håstad, *Some optimal inapproximability results*, J. ACM 48 (2001), no. 4, 798–859（会議版は STOC 1997）による（書誌と要旨を出版社の記録とその写しで 2027-01-01 に確認）。証明は「長い符号」とそのフーリエ解析、ラズの並列反復定理を使い、Arora–Barak 第 22 章で扱われている。完全性が $1$ でなく $1-\varepsilon$ であることは避けられない：一次方程式系がすべて満たせるかどうかはガウスの消去法で多項式時間で判定できるので、完全性 $1$ のこの形の検証者が NP のすべての言語にあれば $\mathrm{P}=\mathrm{NP}$ となる。
+
+::: fact MAX-E3SAT の 7/8 の最適性 {#comp:hastad-max3sat keywords="Hastad: for every epsilon > 0 it is NP-hard to distinguish satisfiable E3-CNF formulas from those in which at most a 7/8 + epsilon fraction of clauses can be satisfied; the random assignment is optimal" index="7/8 の最適性|はちぶんのななのさいてきせい" refname="MAX-E3SAT の 7/8 の最適性"}
+どの $\varepsilon>0$ についても、E3-CNF について「充足可能である」場合と「どの付値でも充足される節の割合が $\frac{7}{8}+\varepsilon$ 以下である」場合を区別することは NP 困難である。したがって $\mathrm{P}\ne\mathrm{NP}$ なら、E3-CNF に限った MAX-3SAT に、近似比 $\frac{8}{7}-\varepsilon$ の多項式時間近似アルゴリズムはない。
+:::
+
+この事実もここでは証明しない。MAX-E3-SAT についての結果が Håstad（2001）の主結果の一つであることは同論文の要旨で確かめた（2027-01-01）。「充足可能なインスタンスに限っても」成り立つ形は教科書（Arora–Barak 第 22 章など）での述べ方による。\ref{comp:max-e3sat-random} とあわせると、E3-CNF の MAX-3SAT では、何も考えない無作為な付値が（$\mathrm{P}\ne\mathrm{NP}$ のもとで）最良の多項式時間アルゴリズムであることになる。
+
+## ユニークゲーム予想と 2-to-2 定理 {#comp:sec-ha-ugc}
+
+::: definition ユニークゲームと 2-to-2 ゲーム {#comp:unique-game keywords="unique game: constraint graph over [k] where each constraint is the graph of a permutation; 2-to-2 game: each value of one endpoint is compatible with exactly two values of the other and vice versa" index="ユニークゲーム|ゆにーくげーむ, 2-to-2 ゲーム|つーとぅーつーげーむ"}
+$k\ge2$ とする。アルファベット $[k]$ 上の制約グラフ（\ref{comp:constraint-graph}）で、各辺の制約が置換 $\pi_{e}$ のグラフ $\{(a,\pi_{e}(a)):a\in[k]\}$ であるものを**ユニークゲーム**という。$k$ が偶数のとき、各辺 $e$ について、$[k]$ を $2$ 元ずつの組に分ける分割 $P_{e},Q_{e}$（それぞれ $k/2$ 組）と組どうしの全単射 $\tau_{e}\colon P_{e}\to Q_{e}$ があり、制約が「$a$ の属する $P_{e}$ の組を $\tau_{e}$ で写すと $b$ の属する $Q_{e}$ の組になる」ような $(a,b)$ の全体であるものを **2-to-2 ゲーム**という（とくに、一方の端点のどの値にも他方の端点のちょうど $2$ 個の値が適合し、逆も同様である）。制約グラフ $G$ の**値**を $1-\mathrm{UNSAT}(G)$ とする。
+:::
+
+::: intuition
+ユニークゲームでは、辺の一方の端の値を決めると、制約を満たすもう一方の値がちょうど一つに決まる。2-to-2 ゲームでは、それがちょうど二つに決まる。
+:::
+
+::: remark ユニークゲーム予想 {#comp:unique-games-conjecture}
+**ユニークゲーム予想**（S. Khot, 2002）とは、どの $\varepsilon,\delta>0$ についても、ある $k$ があって、アルファベット $[k]$ 上のユニークゲームについて「値が $1-\varepsilon$ 以上」の場合と「値が $\delta$ 以下」の場合を区別することが NP 困難である、という予想である。完全性が $1$ の版（値がちょうど $1$ か $\delta$ 以下か）は多項式時間で解けるので（\ref{comp:prob-ha-unique-perfect}）、$1-\varepsilon$ の形が本質的である。
+:::
+
+予想は S. Khot, *On the power of unique 2-prover 1-round games*, Proc. 34th ACM STOC (2002), 767–775 で提起された（会議・年・頁は dblp の記録で 2027-01-01 に確認）。予想を認めると、頂点被覆の $2-\varepsilon$ 倍近似が NP 困難になる（S. Khot and O. Regev, *Vertex cover might be hard to approximate to within $2-\varepsilon$*, J. Comput. System Sci. 74 (2008), 335–349。\ref{comp:page-approx-crypto} の補足を参照）。\ref{comp:vc-2-approx} とあわせると、頂点被覆の $2$ 倍近似は予想のもとで最適である。予想なしに知られていた頂点被覆の困難さとしては、I. Dinur and S. Safra, *On the hardness of approximating minimum vertex cover*, Ann. of Math. 162 (2005), no. 1, 439–485 の $1.3606$ 倍がある（書誌と要旨を出版社の記録で 2027-01-01 に確認）。
+
+::: fact 2-to-2 定理 {#comp:two-to-two-theorem keywords="Khot-Minzer-Safra 2-to-2 games theorem (with imperfect completeness): pseudorandom sets in the Grassmann graph have near-perfect expansion; FOCS 2018, Annals of Math. 198 (2023) 1-92; consequences for vertex cover (sqrt 2 - epsilon) and unique games" index="2-to-2 定理|つーとぅーつーていり" refname="2-to-2 定理"}
+2-to-2 ゲームについての、不完全な完全性の形の 2-to-2 ゲーム予想が証明されている：どの $\delta>0$ についても、ある $k$ があって、アルファベット $[k]$ 上の 2-to-2 ゲームについて「値が $1-\delta$ 以上」の場合と「値が $\delta$ 以下」の場合を区別することは NP 困難である。
+:::
+
+この事実はここでは証明しない。証明は S. Khot, D. Minzer and M. Safra, *Pseudorandom sets in Grassmann graph have near-perfect expansion*, Ann. of Math. 198 (2023), no. 1, 1–92（会議版は FOCS 2018）で完成した（同論文の要旨に「不完全な完全性の 2-to-2 ゲーム予想の証明を完成させる」とあることを出版社の記録で 2027-01-01 に確認。その前に Dinur, Khot, Kindler, Minzer, Safra らとの一連の論文がある）。上の主張の定量的な形（$k$ と $\delta$ の関係）はここでは確かめていない。要旨によれば、帰結として頂点被覆の近似の困難さが Dinur–Safra の結果から改善される。頂点被覆の $\sqrt{2}-\varepsilon$ 倍の近似が NP 困難であることは、S. Khot, D. Minzer and M. Safra, *On independent sets, $2$-to-$2$ games and Grassmann graphs*, Theory Comput. 21 (2025), Art. 10（会議版は STOC 2017、ECCC TR16-124）の主結果として述べられている（書誌と要旨の要約は検索結果による。2027-01-01。ECCC 版の要旨では、この帰結はグラスマングラフについての仮説を条件としており、その仮説が上の Annals の論文で証明された）。ユニークゲーム予想そのものは、2027-01-01 に確かめた範囲では、専門家に認められた証明はない（次節の報道を参照）。
+
+## 最近の進展 {#comp:sec-ha-recent}
+
+**量子の多証明者対話証明.** 互いに連絡できないが量子もつれを共有する複数の証明者と古典的な検証者の対話証明のクラス $\mathrm{MIP}^{*}$ について、Z. Ji, A. Natarajan, T. Vidick, J. Wright and H. Yuen は $\mathrm{MIP}^{*}=\mathrm{RE}$（計算可能枚挙な言語のクラス）を示した（arXiv:2001.04383、初版 2020-01-13、第 4 版 2026-10-16。解説版は *Commun. ACM* 64 (2021), no. 11。書誌は arXiv と出版社の記録で 2027-01-01 に確認）。arXiv の要旨によれば、この結果からチレルソンの問題の否定的解決と、フォン・ノイマン環のコンヌの埋め込み予想の否定が従う。古典的な $\mathrm{MIP}=\mathrm{NEXP}$（\see{comp:ip-pspace} のページの補足）と比べると、もつれを許すことで検証できる言語が停止問題を含むところまで広がることになる。arXiv の第 4 版の注記には *Ann. of Math.* に受理された最終版とあるが、2027-01-01 に確かめた範囲では、学術誌の巻・頁は確認できなかった。
+
+**4-to-1 ゲームと 2026 年の報道.** Y. Fei, D. Minzer and S. Wang, *On the Hardness of $4$-to-$1$ Games with Perfect Completeness*, arXiv:2610.12378（初版 2026-10-08、第 2 版 2026-10-22。2027-01-01 に arXiv の要旨の頁で確認）の要旨によれば、どの $\varepsilon>0$ についても、ある $k$ があって、アルファベットの大きさ $k$ 以下の 4-to-1 ゲームについて「値が $1$」の場合と「値が $\varepsilon$ 以下」の場合を区別することは NP 困難であり、これはコートの 4-to-1 ゲーム予想を確かめるものである。要旨は、それまでの最良の結果（Dinur, Khot, Kindler, Minzer, Safra）はほぼ完全な完全性の形で、より厳しい 2-to-1 ゲームについてのものだったと述べ、既知の結果からの帰結として、$3$ 彩色可能なグラフをどんな定数 $k$ 色で彩色することも NP 困難であることなどを挙げる。この結果は Quanta Magazine の 2026-10-07 の記事で報じられた（報道・検索の要約による、未確認。記事の本文は読んでいない）。同じ報道によれば（報道・検索の要約による、未確認）、2026-10-06 に OpenAI が、AI の生成したユニークゲーム予想の証明を、他の多数の結果とともに公表したとされる。その証明のどこまでが Lean で形式化されているか、人間の専門家による独立した検証がなされたかは、2027-01-01 に確かめた範囲では一次資料で確認できなかった。これらの主張の正確な内容と正しさはここでは判断しない。
+
+**PCP の定量的な改良.** PCP 定理の証明の長さ（多項式から準線形へ）、問い合わせの数と健全性の関係、低い健全性の PCP などについて多くの改良があるが、ここでは扱わない。
+
+## 問題 {#comp:sec-ha-problems}
+
+::: problem {#comp:prob-ha-unique-perfect}
+ユニークゲーム $G$ の値がちょうど $1$ であるかどうかは、多項式時間で判定できることを示せ。
+:::
+
+::: solution
+辺の向きを忘れたグラフの連結成分ごとに考えればよい（成分ごとに満たせることと、全体を満たせることは同値である）。成分の一つの頂点 $v_{0}$ の値 $a\in[k]$ を一つ決めると、$v_{0}$ に隣接する頂点の値は、辺の制約が置換のグラフなので、すべての辺を満たすなら一通りに決まる（辺 $e$ が $(v_{0},w)$ なら $w$ の値は $\pi_{e}(a)$、$(w,v_{0})$ なら $\pi_{e}^{-1}(a)$）。これを幅優先探索で成分全体に伝え、値が決まった後で成分内のすべての辺の制約を確かめる。成分内のすべての辺を満たす割り当ては $v_{0}$ の値で一意に決まるので、$a$ を $k$ 通り試し、どれかで成功すれば成分は満たせる。全体の時間は $k$ と辺の数の多項式である。
+:::
+
+::: problem {#comp:prob-ha-fglss-small}
+$L=\mathrm{3SAT}$ の、乱数を使わず、変数の値をすべて読む検証者（\ref{comp:pcp-np-zero} の証明の Step 1）について、FGLSS グラフ $G_{x}$ はどのようなグラフか。$\omega(G_{x})$ が \ref{comp:fglss-reduction} のとおりになることを確かめよ。
+:::
+
+::: solution
+乱数列は空列 $\rho=\varepsilon$ の一つだけなので、頂点は $\psi$ を充足する（変数の値の）列 $a$ そのもので、異なる $\rho$ がないので辺は一本もない。$\psi$ が充足可能なら頂点があり $\omega(G_{x})=1=2^{0}\cdot1$、充足不能なら頂点がなく $\omega(G_{x})=0=2^{0}\cdot0$ である（空グラフの最大クリークは空集合で大きさ $0$）。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{comp:fglss-reduction} の等式は、完全性・健全性を使わない、任意の（非適応的な）検証者についての恒等式である。近似困難性に使うのは、乱数が $O(\log n)$ ビットで問い合わせが定数個（グラフが多項式の大きさ）であることと、完全性と健全性の比（ギャップ）である。ギャップを定数倍より大きくするには、反復の回数 $k$ を増やす必要があり、乱数が $kR(n)$ に増えるので、この方法で得られるのは任意の定数倍の困難さまでである。
+
+**変形と一般化.** 乱数の少ない増幅（エクスパンダー上の歩道で反復の乱数列を選ぶ方法）や、問い合わせの数に対して健全性が指数的に小さい PCP を使うと、クリークの近似の困難さは $n^{\varepsilon}$ 倍に強められる。さらに、J. Håstad, *Clique is hard to approximate within $n^{1-\varepsilon}$*, Acta Math. 182 (1999), 105–142 は $\mathrm{NP}\ne\mathrm{ZPP}$ のもとで $n^{1-\varepsilon}$ 倍の近似の困難さを示し（書誌と要旨を出版社の記録で 2027-01-01 に確認）、D. Zuckerman, *Linear degree extractors and the inapproximability of max clique and chromatic number*, Theory Comput. 3 (2007), 103–128 はこれを脱乱択化して、どの $\varepsilon>0$ についても $n^{1-\varepsilon}$ 倍の近似が NP 困難であることを示した（書誌と要旨を同誌の記録で 2027-01-01 に確認）。
+
+**高い視点から：ギャップは通貨.** 近似の困難さの理論では、「はい」と「いいえ」の間のギャップが通貨の役を果たす。PCP 定理がギャップを最初に生み出し、ギャップを保つ還元（\ref{comp:csp-to-3cnf}、FGLSS 還元）がそれを問題から問題へ両替し、反復がそれを増やす。比喩で言えば、PCP 定理は中央銀行で、ホースタッドの 3 ビット検証者は為替レートを最適な値まで引き上げた両替所、ユニークゲーム予想は「まだ発行されていないが、発行されれば多くの問題の価格（最適な近似比）が確定する通貨」にあたる。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

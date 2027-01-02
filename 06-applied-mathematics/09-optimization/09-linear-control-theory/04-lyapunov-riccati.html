@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>リアプノフ方程式と代数リッカチ方程式 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/09-optimization/09-linear-control-theory/04-lyapunov-riccati.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# リアプノフ方程式と代数リッカチ方程式 {#opt:page-lyapunov-riccati keywords="Sylvester equation F^T X + X G = -Y with Hurwitz F, G, Lyapunov equation A^T P + P A = -Q: existence, uniqueness, positive (semi)definiteness, converse Lyapunov theorem under detectability, Hamiltonian matrix H = [[A, -B R^{-1} B^T], [-Q, -A^T]], spectral symmetry of Hamiltonian matrices, stable invariant subspace and graph subspace, algebraic Riccati equation A^T P + P A - P B R^{-1} B^T P + Q = 0, existence and uniqueness of the stabilizing solution under stabilizability and detectability, uniqueness among positive semidefinite solutions, positive definiteness under observability"}
+
+このページでは、線形制御理論の二つの行列方程式を調べる。一つは**リアプノフ方程式** $A^{\top}P+PA=-Q$ で、$P$ を係数とする 2 次形式 $x^{\top}Px$ が系 $\dot x=Ax$ に沿って減る速さを $Q$ で指定するものである。$Q=I$ の場合は常微分方程式の系列で扱った（\ref{ode:lyapunov-equation}）。ここでは一般の $Q$ について存在・一意性・正定値性を示し、逆に $P\ge0$ の解があれば $A$ が安定行列であることを、可検出性（\ref{opt:stabilizability}）の仮定のもとで証明する。もう一つは**代数リッカチ方程式** $A^{\top}P+PA-PBR^{-1}B^{\top}P+Q=0$ で、無限時間の線形二次レギュレータ（\see[次のページ]{opt:page-lqr-infinite}）の価値関数を与える。ハミルトン行列と呼ばれる $2n$ 次の行列の固有値が虚軸について対称であることを使い、その安定な不変部分空間から解を作る。主定理は、$(A,B)$ が可安定で $(C,A)$ が可検出（$Q=C^{\top}C$）なら、閉ループ行列 $A-BR^{-1}B^{\top}P$ を安定にする解 $P$ がただ一つ存在し、それが半正定値な解の中でただ一つのものであるという主張である。
+
+## 記法と定義の確認 {#opt:sec-lyr-notation}
+
+::: notation
+- 対称行列 $P$ が**半正定値**（$P\ge0$）とは、すべての $x\in\R^{n}$ で $x^{\top}Px\ge0$ となることを、**正定値**（$P>0$）とは $x\ne0$ で $x^{\top}Px>0$ となることをいう。実対称な $P\ge0$ と $v=a+\mathrm ib\in\C^{n}$（$a,b\in\R^{n}$）について、$v^{*}Pv=a^{\top}Pa+b^{\top}Pb\ge0$ である（交差項 $\mathrm i(a^{\top}Pb-b^{\top}Pa)$ は対称性から消える）。$P>0$ で $v\ne0$ なら $v^{*}Pv>0$ である。
+- $R\in\R^{m\times m}$ が正定値なら $R^{-1}$ も正定値である（$y\ne0$ について $z\defeq R^{-1}y\ne0$ で、$y^{\top}R^{-1}y=z^{\top}Rz>0$）。
+- 安定行列、可安定性、可検出性、およびそのハウタス判定は \ref{opt:stabilizability} と \ref{opt:stabilizability-pbh} のとおりとする。$\mu(F)$ は固有値の実部の最大値である。
+- 以下、$R\in\R^{m\times m}$ を対称な正定値行列、$C\in\R^{p\times n}$ とし、$S\defeq BR^{-1}B^{\top}$、$Q\defeq C^{\top}C$ とおく。$S$、$Q$ は対称な半正定値行列である。
+- **選択公理**：使わない。
+:::
+
+## シルベスター方程式とリアプノフ方程式 {#opt:sec-lyr-lyapunov}
+
+::: lemma 安定な係数のシルベスター方程式 {#opt:sylvester-stable keywords="if F (p x p) and G (q x q) are Hurwitz, then for every Y the equation F^T X + X G = -Y has the unique solution X = int_0^infty e^{s F^T} Y e^{s G} ds" index="シルベスター方程式|しるべすたーほうていしき" refname="安定な係数のシルベスター方程式"}
+$F\in\R^{p\times p}$、$G\in\R^{q\times q}$ を安定行列とする。任意の $Y\in\R^{p\times q}$ について、方程式 $F^{\top}X+XG=-Y$ は $X\in\R^{p\times q}$ のただ一つの解
+$$
+X=\int_{0}^{\infty}e^{sF^{\top}}Ye^{sG}\,ds
+$$
+をもつ（成分ごとの広義積分で、絶対収束する）。
+:::
+
+::: proof
+**Step 1（収束）.** 【主張：積分は絶対収束する】 $F^{\top}$ と $F$ は固有多項式が等しいので $\mu(F^{\top})=\mu(F)$ である。$\max\{\mu(F),\mu(G)\}<\gamma<0$ をとると、\ref{ode:stab-exp-bound.1} から定数 $c_{1},c_{2}$ があって $\norm{e^{sF^{\top}}}\le c_{1}e^{\gamma s}$、$\norm{e^{sG}}\le c_{2}e^{\gamma s}$（$s\ge0$）である。被積分関数の各成分の絶対値は $\norm{e^{sF^{\top}}Ye^{sG}}\le c_{1}c_{2}\norm Ye^{2\gamma s}$ 以下で、これは $[0,\infty)$ で可積分である。
+
+**Step 2（解であること）.** 【主張：$F^{\top}X+XG=-Y$】 \ref{lin:matrix-exponential.5} と積の微分から
+$$
+\frac{d}{ds}\bigl(e^{sF^{\top}}Ye^{sG}\bigr)=F^{\top}e^{sF^{\top}}Ye^{sG}+e^{sF^{\top}}Ye^{sG}G
+$$
+である。$[0,T]$ で積分し、$X_{T}\defeq\int_{0}^{T}e^{sF^{\top}}Ye^{sG}ds$ とおくと $e^{TF^{\top}}Ye^{TG}-Y=F^{\top}X_{T}+X_{T}G$ となる。$T\to\infty$ で左辺は Step 1 の評価から $-Y$ に、右辺は $F^{\top}X+XG$ に収束する。
+
+**Step 3（一意性）.** 【主張：$F^{\top}D+DG=0$ なら $D=0$】 $F^{\top}$ と $e^{sF^{\top}}$、$G$ と $e^{sG}$ は可換なので、$\frac{d}{ds}(e^{sF^{\top}}De^{sG})=e^{sF^{\top}}(F^{\top}D+DG)e^{sG}=0$ で、$e^{sF^{\top}}De^{sG}=D$（$s=0$ の値）である。左辺のノルムは $c_{1}c_{2}\norm De^{2\gamma s}\to0$ なので $D=0$ である。二つの解の差に使えば一意性を得る。
+:::
+
+::: theorem リアプノフ方程式 {#opt:lyapunov-matrix-equation keywords="Lyapunov equation A^T P + P A = -Q: if A is Hurwitz the unique solution is P = int_0^infty e^{s A^T} Q e^{s A} ds; Q >= 0 gives P >= 0, Q > 0 gives P > 0; with Q = C^T C, P > 0 iff (C, A) observable; conversely a solution P >= 0 with Q = C^T C and (C, A) detectable, or with Q > 0, forces A to be Hurwitz" index="リアプノフ方程式（一般の右辺）|りあぷのふほうていしきいっぱんのうへん, 逆リアプノフ定理|ぎゃくりあぷのふていり" refname="リアプノフ方程式の解と安定性"}
+$A\in\R^{n\times n}$、$Q_{0}$ を対称行列とする。
+1. $A$ が安定行列なら、$A^{\top}P+PA=-Q_{0}$ はただ一つの解 $P=\int_{0}^{\infty}e^{sA^{\top}}Q_{0}e^{sA}ds$ をもち、$P$ は対称である。$Q_{0}\ge0$ なら $P\ge0$、$Q_{0}>0$ なら $P>0$ である。
+2. $A$ が安定行列で $Q_{0}=C^{\top}C$ のとき、1 の $P$ が正定値であることと、$(C,A)$ が可観測であることは同値である。
+3. 対称な $P\ge0$ が $A^{\top}P+PA=-C^{\top}C$ を満たし、$(C,A)$ が可検出なら、$A$ は安定行列である。また、対称な $P\ge0$ が $A^{\top}P+PA=-Q_{0}$ を満たし $Q_{0}>0$ なら、$A$ は安定行列である。
+4. $(C,A)$ が可観測なら、$A$ が安定行列であることと、$A^{\top}P+PA=-C^{\top}C$ を満たす対称な $P\ge0$ があることは同値で、そのとき $P>0$ である。
+:::
+
+::: intuition
+系が安定なら、状態の「見える部分の大きさ」$\abs{Cx}^{2}$ を未来全体で足し合わせた量は 2 次形式 $x^{\top}Px$ になり、それがリアプノフ方程式の解である。逆に、半正定値の 2 次形式が系に沿って見える部分の大きさの分だけ減り続けるなら、見えない部分が勝手に発散しない限り（可検出なら）、系は安定である。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：解の存在・一意性と符号】 存在と一意性、および解の形は \ref{opt:sylvester-stable} で $F=G=A$、$Y=Q_{0}$ としたものである。被積分関数の転置は $e^{sA^{\top}}Q_{0}^{\top}e^{sA}=e^{sA^{\top}}Q_{0}e^{sA}$ なので $P$ は対称である。$x\in\R^{n}$ について
+$$
+x^{\top}Px=\int_{0}^{\infty}(e^{sA}x)^{\top}Q_{0}(e^{sA}x)\,ds
+$$
+で、$Q_{0}\ge0$ なら被積分関数は非負なので $x^{\top}Px\ge0$ である。$Q_{0}>0$ で $x\ne0$ なら、被積分関数は連続で、$s=0$ で $x^{\top}Q_{0}x>0$ なので積分は正である。
+
+**Step 2（2）.** 【主張：$P>0\iff(C,A)$ 可観測】 Step 1 の式から $x^{\top}Px=\int_{0}^{\infty}\abs{Ce^{sA}x}^{2}ds$ である。被積分関数は連続で非負なので、$x^{\top}Px=0$ はすべての $s\ge0$ で $Ce^{sA}x=0$ となることと同値で、\ref{opt:observability-duality.1} から $x\in\mathcal N$ と同値である。よって $P>0$ は $\mathcal N=\{0\}$、すなわち可観測性と同値である（\ref{opt:observability-duality.2}）。
+
+**Step 3（3）.** 【主張：$P\ge0$ の解があれば安定】 $Av=\lambda v$、$v\in\C^{n}\setminus\{0\}$ とする。$A$ は実なので $v^{*}A^{\top}=(Av)^{*}=\bar\lambda v^{*}$ で、
+$$
+v^{*}(A^{\top}P+PA)v=(\bar\lambda+\lambda)v^{*}Pv=2(\operatorname{Re}\lambda)\,v^{*}Pv
+$$
+である。第 1 の場合、これは $-v^{*}C^{\top}Cv=-\abs{Cv}^{2}\le0$ に等しい。$\operatorname{Re}\lambda\ge0$ と仮定すると、記法の約束から $v^{*}Pv\ge0$ なので左辺は $0$ 以上で、両辺とも $0$、したがって $Cv=0$ である。これは $Av=\lambda v$、$Cv=0$、$\operatorname{Re}\lambda\ge0$ を意味し、\ref{opt:stabilizability-pbh.3} から可検出性に反する。よって $\operatorname{Re}\lambda<0$ である。第 2 の場合、$-v^{*}Q_{0}v<0$ なので $\operatorname{Re}\lambda\,v^{*}Pv<0$ で、$v^{*}Pv\ge0$ から $\operatorname{Re}\lambda<0$ である。
+
+**Step 4（4）.** 【主張：可観測なら同値】 $A$ が安定なら、1・2 から $P>0$ の解がある。逆に $P\ge0$ の解があれば、可観測なら可検出（\ref{opt:stabilizability-pbh.4}）なので、3 から $A$ は安定である。
+
+::: hypcheck
+- **$A$ の安定性（1・2）**：\ref{opt:sylvester-stable} を通して積分の収束に使った。$A=0$、$Q_{0}=I$ なら $0=-I$ となり解はない。
+- **可検出性（3）**：Step 3 で、$\operatorname{Re}\lambda\ge0$ の固有ベクトルが $C$ の核に入らないことに使った。$A=1$、$C=0$（$n=p=1$）では $P=0$ が $A^{\top}P+PA=0$ を満たすが、$A$ は安定でない。
+- **$P\ge0$（3）**：Step 3 で $v^{*}Pv\ge0$ に使った。$A=1$、$C=1$ では $P=-\frac12$ が $2P=-1$ を満たすが、$A$ は安定でない。
+:::
+:::
+
+::: remark 常微分方程式の系列との関係 {#opt:lyapunov-remark}
+$Q_{0}=I$ の場合の 1 は \ref{ode:lyapunov-equation} で、そこでは $P$ を 2 次のリャプノフ関数 $V(x)=x^{\top}Px$ として非線形系の平衡点の安定性（\ref{ode:stab-linearization}）に使った。3 はその逆向きの主張で、$x^{\top}Px$ が $\dot x=Ax$ に沿って $\frac{d}{dt}x^{\top}Px=-\abs{Cx}^{2}$ で減ることから安定性を結論する。リアプノフの安定性定理（\ref{ode:lyapunov-theorem}）と違い、$P$ は半正定値でよく、減り方も狭義でなくてよい。その不足を可検出性が補っている。
+:::
+
+## ハミルトン行列 {#opt:sec-lyr-hamiltonian}
+
+::: definition 代数リッカチ方程式とハミルトン行列 {#opt:algebraic-riccati-equation keywords="continuous-time algebraic Riccati equation (CARE) A^T P + P A - P S P + Q = 0 with S = B R^{-1} B^T, Q = C^T C; stabilizing solution: symmetric P with A - S P Hurwitz; Hamiltonian matrix H = [[A, -S], [-Q, -A^T]]; J = [[0, I], [-I, 0]]" index="代数リッカチ方程式|だいすうりっかちほうていしき, 安定化解|あんていかかい, ハミルトン行列|はみるとんぎょうれつ" refname="代数リッカチ方程式"}
+1. 対称行列 $P\in\R^{n\times n}$ についての方程式
+$$
+A^{\top}P+PA-PSP+Q=0
+\label{opt:eq-care}
+$$
+を（連続時間の）**代数リッカチ方程式**という。その対称な解 $P$ で $A-SP$ が安定行列となるものを**安定化解**という。
+2. $H\defeq\begin{pmatrix}A&-S\\-Q&-A^{\top}\end{pmatrix}\in\R^{2n\times2n}$ を**ハミルトン行列**、$J\defeq\begin{pmatrix}0&I\\-I&0\end{pmatrix}$ とおく。
+:::
+
+::: intuition
+代数リッカチ方程式は、有限区間のリッカチ方程式（\tref{opt:riccati-equation}）の右辺を $0$ とおいた「時間がたっても変わらない解」の方程式である。安定化解は、それに対応するフィードバック $u=-R^{-1}B^{\top}Px$ が系を安定にする解である。ハミルトン行列は、最大値原理の状態と随伴変数を並べた線形系（\ref{opt:lqr-pmp-consistency}）の係数行列と、変数の尺度を除いて同じものである。
+:::
+
+::: lemma ハミルトン行列の性質 {#opt:hamiltonian-matrix-properties keywords="JH is symmetric; H^T J + J H = 0; chi_H(-t) = chi_H(t), so eigenvalues are symmetric with respect to the imaginary axis with multiplicities; a symmetric P solves the CARE iff H [I; P] = [I; P](A - S P)" index="ハミルトン行列の性質|はみるとんぎょうれつのせいしつ, 固有値の対称性（ハミルトン行列）|こゆうちのたいしょうせいはみるとんぎょうれつ"}
+1. $JH$ は対称行列で、$H^{\top}J+JH=0$ である。
+2. $\chi_{H}(-t)=\chi_{H}(t)$ である。とくに、$\lambda$ が $H$ の重複度 $k$ の固有値なら $-\lambda$ も重複度 $k$ の固有値である。
+3. 対称な $P$ について、$P$ が \eqref{opt:eq-care} を満たすことと、$H\begin{pmatrix}I\\P\end{pmatrix}=\begin{pmatrix}I\\P\end{pmatrix}(A-SP)$ は同値である。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：$JH$ は対称で $H^{\top}J+JH=0$】 計算すると $JH=\begin{pmatrix}-Q&-A^{\top}\\-A&S\end{pmatrix}$ で、$Q$、$S$ が対称なのでこれは対称である。$J^{\top}=-J$ なので $(JH)^{\top}=H^{\top}J^{\top}=-H^{\top}J$ で、これが $JH$ に等しい。
+
+**Step 2（2）.** 【主張：$\chi_{H}$ は偶関数】 $J^{-1}=-J$ で、1 から $H^{\top}=-JHJ^{-1}$ である。よって
+$$
+\chi_{H}(t)=\det(tI-H^{\top})=\det(tI+JHJ^{-1})=\det(tI+H)=(-1)^{2n}\det(-tI-H)=\chi_{H}(-t)
+$$
+である。根 $\lambda$ の重複度は $\chi_{H}(t)$ を割る $(t-\lambda)$ の最高冪で、$\chi_{H}(t)=\chi_{H}(-t)$ から $(t+\lambda)$ の最高冪と等しい。
+
+**Step 3（3）.** 【主張：リッカチ方程式とグラフの不変性】 $H\begin{pmatrix}I\\P\end{pmatrix}=\begin{pmatrix}A-SP\\-Q-A^{\top}P\end{pmatrix}$、$\begin{pmatrix}I\\P\end{pmatrix}(A-SP)=\begin{pmatrix}A-SP\\PA-PSP\end{pmatrix}$ で、第 1 ブロックは常に等しく、第 2 ブロックが等しいことは \eqref{opt:eq-care} と同値である。
+:::
+
+## 安定化解の存在と一意性 {#opt:sec-lyr-stabilizing}
+
+::: theorem 代数リッカチ方程式の安定化解 {#opt:care-stabilizing-solution keywords="if R > 0, Q = C^T C, (A, B) stabilizable and (C, A) detectable, then H has no imaginary eigenvalues, the stable invariant subspace of H is a graph [I; P], P = X2 X1^{-1} is the unique stabilizing solution of the CARE, P >= 0, every positive semidefinite solution equals P, and P > 0 if (C, A) is observable" index="代数リッカチ方程式の安定化解|だいすうりっかちほうていしきのあんていかかい, 安定不変部分空間|あんていふへんぶぶんくうかん" refname="代数リッカチ方程式の安定化解"}
+$(A,B)$ を可安定、$(C,A)$ を可検出とする。
+1. $H$ は実部が $0$ の固有値をもたない。
+2. \eqref{opt:eq-care} は安定化解 $P$ をもち、$P\ge0$ である。
+3. 安定化解はただ一つである。
+4. \eqref{opt:eq-care} の対称な半正定値の解は、すべて安定化解である。したがって $P$ は半正定値の解の中でただ一つである。
+5. $(C,A)$ が可観測なら $P>0$ である。
+:::
+
+::: intuition
+制御で不安定な動きを抑えられ（可安定）、不安定な動きが必ず費用に現れる（可検出）なら、「時間がたっても変わらない」リッカチ方程式の解で、対応するフィードバックが系を安定にするものがちょうど一つある。それは、ハミルトン行列の減衰する解のなす $n$ 次元の部分空間を、$p=Px$ というグラフで表したときの傾き $P$ である。
+:::
+
+::: proof
+**Step 1（1）.** 【主張：$H$ は虚軸上に固有値をもたない】 $\omega\in\R$、$(x,z)\in\C^{2n}\setminus\{0\}$ について $H\begin{pmatrix}x\\z\end{pmatrix}=\mathrm i\omega\begin{pmatrix}x\\z\end{pmatrix}$ と仮定する。成分で書くと $Ax-Sz=\mathrm i\omega x$、$-Qx-A^{\top}z=\mathrm i\omega z$ である。第 1 式に左から $z^{*}$ を、第 2 式に左から $x^{*}$ を掛けると
+$$
+z^{*}Ax-z^{*}Sz=\mathrm i\omega z^{*}x,\qquad-x^{*}Qx-x^{*}A^{\top}z=\mathrm i\omega x^{*}z
+$$
+である。第 2 式の複素共役をとると（$Q$ は実対称で $x^{*}Qx$ は実数、$\overline{x^{*}A^{\top}z}=z^{*}Ax$）$-x^{*}Qx-z^{*}Ax=-\mathrm i\omega z^{*}x$ で、これを第 1 式に足すと $-z^{*}Sz-x^{*}Qx=0$ である。$z^{*}Sz=(B^{\top}z)^{*}R^{-1}(B^{\top}z)\ge0$、$x^{*}Qx=\abs{Cx}^{2}\ge0$ なので、どちらも $0$ で、$R^{-1}>0$ から $B^{\top}z=0$、また $Cx=0$ である。すると元の式は $Ax=\mathrm i\omega x$、$A^{\top}z=-\mathrm i\omega z$ になる。後者の共役転置は $z^{*}A=\mathrm i\omega z^{*}$ で、$z^{*}B=(B^{\top}z)^{*}=0$ なので、可安定性（\ref{opt:stabilizability-pbh.2}、$\operatorname{Re}(\mathrm i\omega)=0$）から $z=0$ である。同様に $Ax=\mathrm i\omega x$、$Cx=0$ と可検出性（\ref{opt:stabilizability-pbh.3}）から $x=0$ で、$(x,z)\ne0$ に反する。
+
+**Step 2（安定な不変部分空間）.** 【主張：$2n\times n$ の階数 $n$ の実行列 $\mathcal X=\begin{pmatrix}X_{1}\\X_{2}\end{pmatrix}$ と安定行列 $\Lambda\in\R^{n\times n}$ で $H\mathcal X=\mathcal X\Lambda$ となるものがある】 Step 1 と \ref{opt:hamiltonian-matrix-properties.2} から、$H$ の固有値は虚軸上になく、重複度を込めて実部が正のものと負のものが同じ数ずつあるので、それぞれ $n$ 個である。とくに実部が正の固有値があるので、\ref{ode:stab-spectral-splitting} から正則な実行列 $S_{0}$ で $S_{0}^{-1}HS_{0}=\operatorname{diag}(H_{+},H_{-})$、$H_{+}$ の固有値の実部はすべて正、$H_{-}$ の固有値の実部はすべて負となるものがある。$\chi_{H}=\chi_{H_{+}}\chi_{H_{-}}$（\ref{lin:block-determinant.1}）で、$\chi_{H_{-}}$ の根は $H$ の実部が負の固有値だけなので、$\chi_{H_{-}}$ は $\chi_{H}$ の実部が負の根の部分の積に等しく、$H_{-}$ の大きさは $n$ である。$S_{0}$ の後ろの $n$ 列を $\mathcal X$、$\Lambda\defeq H_{-}$ とすればよい。
+
+**Step 3（$X_{1}^{\top}X_{2}$ の対称性）.** 【主張：$X_{1}^{\top}X_{2}=X_{2}^{\top}X_{1}$】 $Z\defeq\mathcal X^{\top}J\mathcal X=X_{1}^{\top}X_{2}-X_{2}^{\top}X_{1}$ とおく。\ref{opt:hamiltonian-matrix-properties.1} から
+$$
+\Lambda^{\top}Z+Z\Lambda=\mathcal X^{\top}H^{\top}J\mathcal X+\mathcal X^{\top}JH\mathcal X=\mathcal X^{\top}(H^{\top}J+JH)\mathcal X=0
+$$
+である。$\Lambda$ は安定行列なので、\ref{opt:sylvester-stable}（$F=G=\Lambda$、$Y=0$）の一意性から $Z=0$ である。
+
+**Step 4（$X_{1}$ の正則性）.** 【主張：$\ker X_{1}=\{0\}$】 $H\mathcal X=\mathcal X\Lambda$ の二つのブロックは
+$$
+AX_{1}-SX_{2}=X_{1}\Lambda,\qquad-QX_{1}-A^{\top}X_{2}=X_{2}\Lambda
+$$
+である。$v\in\ker X_{1}$（実）とする。第 1 式に左から $v^{\top}X_{2}^{\top}$、右から $v$ を掛けると、$X_{1}v=0$ から左辺は $-v^{\top}X_{2}^{\top}SX_{2}v$、右辺は Step 3 から $v^{\top}X_{2}^{\top}X_{1}\Lambda v=(X_{1}v)^{\top}X_{2}\Lambda v=0$ である。よって $(B^{\top}X_{2}v)^{\top}R^{-1}(B^{\top}X_{2}v)=0$ で、$B^{\top}X_{2}v=0$、$SX_{2}v=0$ である。第 1 式を $v$ に施すと $X_{1}\Lambda v=AX_{1}v-SX_{2}v=0$ なので、$\mathcal K\defeq\ker X_{1}$ は $\Lambda$ で保たれ、$B^{\top}X_{2}$ は $\mathcal K$ の上で $0$ である。$\mathcal K\ne\{0\}$ と仮定する。$\mathcal K$ の基底を列とする行列 $E$ について $\Lambda E=EM$ となる実行列 $M$ があり、$M$ の固有値 $\lambda$ と固有ベクトル $c$ をとると、$w\defeq Ec\ne0$ は $\Lambda w=\lambda w$、$X_{1}w=0$、$B^{\top}X_{2}w=0$ を満たす（$w$ の実部・虚部は $\mathcal K$ に入る）。$\lambda$ は $\Lambda$ の固有値なので $\operatorname{Re}\lambda<0$ である。第 2 式を $w$ に施すと $-A^{\top}X_{2}w=\lambda X_{2}w$ で、$y\defeq X_{2}w$ は $y^{*}A=-\bar\lambda y^{*}$、$y^{*}B=0$ を満たす。$\operatorname{Re}(-\bar\lambda)>0$ なので、可安定性（\ref{opt:stabilizability-pbh.2}）から $y=0$ である。すると $\mathcal Xw=0$ で、$\mathcal X$ の列が 1 次独立であることに反する。よって $\mathcal K=\{0\}$ である。
+
+**Step 5（安定化解）.** 【主張：$P\defeq X_{2}X_{1}^{-1}$ は安定化解】 Step 3 から $P=X_{1}^{-\top}(X_{1}^{\top}X_{2})X_{1}^{-1}$ は対称である。$H\mathcal X=\mathcal X\Lambda$ に右から $X_{1}^{-1}$ を掛けると $H\begin{pmatrix}I\\P\end{pmatrix}=\begin{pmatrix}I\\P\end{pmatrix}X_{1}\Lambda X_{1}^{-1}$ で、第 1 ブロックから $A-SP=X_{1}\Lambda X_{1}^{-1}$ である。よって $H\begin{pmatrix}I\\P\end{pmatrix}=\begin{pmatrix}I\\P\end{pmatrix}(A-SP)$ で、\ref{opt:hamiltonian-matrix-properties.3} から $P$ は \eqref{opt:eq-care} を満たす。$A-SP$ は安定行列 $\Lambda$ と相似なので安定行列である。
+
+**Step 6（$P\ge0$）.** 【主張：安定化解は半正定値】 $F\defeq A-SP$ とおくと、\eqref{opt:eq-care} から $A^{\top}P+PA=PSP-Q$ なので
+$$
+F^{\top}P+PF=A^{\top}P+PA-2PSP=-(Q+PSP)
+\label{opt:eq-care-lyapunov-form}
+$$
+である。$Q+PSP\ge0$ で $F$ は安定行列なので、\ref{opt:lyapunov-matrix-equation.1} から $P\ge0$ である。
+
+**Step 7（3）.** 【主張：安定化解は一つ】 $P_{1},P_{2}$ を安定化解とし、$\Delta\defeq P_{1}-P_{2}$ とおく。二つの方程式を引くと $A^{\top}\Delta+\Delta A-P_{1}SP_{1}+P_{2}SP_{2}=0$ で、
+$$
+(A-SP_{1})^{\top}\Delta+\Delta(A-SP_{2})=A^{\top}\Delta+\Delta A-P_{1}SP_{1}+P_{2}SP_{2}=0
+$$
+である（左辺を展開すると $-P_{1}S\Delta-\Delta SP_{2}=-P_{1}SP_{1}+P_{2}SP_{2}$）。$A-SP_{1}$、$A-SP_{2}$ は安定行列なので、\ref{opt:sylvester-stable} の一意性から $\Delta=0$ である。
+
+**Step 8（4）.** 【主張：半正定値の解は安定化解】 $P'\ge0$ を対称な解とし、$F'\defeq A-SP'$ とおくと、Step 6 と同じ計算で $F'^{\top}P'+P'F'=-(Q+P'SP')$ である。$F'v=\lambda v$、$v\ne0$、$\operatorname{Re}\lambda\ge0$ と仮定すると、\ref{opt:lyapunov-matrix-equation} の証明の Step 3 と同じ計算で
+$$
+2(\operatorname{Re}\lambda)\,v^{*}P'v=-\abs{Cv}^{2}-(B^{\top}P'v)^{*}R^{-1}(B^{\top}P'v)
+$$
+となり、左辺は $0$ 以上、右辺は $0$ 以下なので、$Cv=0$ かつ $B^{\top}P'v=0$ である。すると $Av=F'v+BR^{-1}B^{\top}P'v=\lambda v$ で、$Av=\lambda v$、$Cv=0$、$\operatorname{Re}\lambda\ge0$ は可検出性に反する（\ref{opt:stabilizability-pbh.3}）。よって $F'$ は安定行列で、$P'$ は安定化解であり、3 から $P'=P$ である。
+
+**Step 9（5）.** 【主張：可観測なら $P>0$】 $v\in\R^{n}$、$Pv=0$ とする。\eqref{opt:eq-care-lyapunov-form} に左から $v^{\top}$、右から $v$ を掛けると $0=-\abs{Cv}^{2}-v^{\top}PSPv=-\abs{Cv}^{2}$ なので $Cv=0$ である。\eqref{opt:eq-care-lyapunov-form} を $v$ に施すと $F^{\top}Pv+PFv=-(C^{\top}Cv+PSPv)=0$ で、$Pv=0$ から $PFv=P(Av-SPv)=PAv=0$ である。よって $\ker P$ は $A$ で保たれ、$\ker C$ に含まれるので、\ref{opt:unobservable-subspace} から $\ker P\subseteq\mathcal N=\{0\}$ である。
+
+::: hypcheck
+- **可安定性**：Step 1（虚軸上の固有値がないこと）と Step 4（$X_{1}$ の正則性）で、$B^{\top}z=0$ となる左固有ベクトルを排除するのに使った。$B=0$、$A=1$（$n=m=1$）では安定化解はない（$A-SP=1$）。
+- **可検出性**：Step 1 と Step 8 で使った。$C=0$、$A=1$、$B=1$、$R=1$ では $P=0$ と $P=2$ がどちらも半正定値の解だが、$P=0$ は安定化解でない（\ref{opt:care-scalar-example}）。
+- **$R>0$**：$R^{-1}$ の存在と、Step 1・4・8 で $y^{*}R^{-1}y=0\Rightarrow y=0$ に使った。
+- **$Q=C^{\top}C\ge0$**：Step 1 と Step 6・8 の符号に使った。$Q$ が不定だと、$H$ が虚軸上に固有値をもち、安定化解がないことがある。
+:::
+:::
+
+::: example 1 次元の代数リッカチ方程式 {#opt:care-scalar-example keywords="n = m = p = 1: 2 a p - b^2 p^2 / r + c^2 = 0 has roots p = r(a +- sqrt(a^2 + b^2 c^2 / r)) / b^2; the plus root is stabilizing with closed loop -sqrt(a^2 + b^2 c^2 / r); c = 0, a > 0 gives two nonnegative roots 0 and 2ar/b^2; a = c = 0 gives no stabilizing solution" index="代数リッカチ方程式の例|だいすうりっかちほうていしきのれい"}
+$n=m=p=1$、$A=a$、$B=b\ne0$、$C=c$、$R=r>0$ とする。\eqref{opt:eq-care} は $2ap-\frac{b^{2}}{r}p^{2}+c^{2}=0$ で、$\delta\defeq\sqrt{a^{2}+b^{2}c^{2}/r}$ とおくと根は $p_{\pm}=\frac{r(a\pm\delta)}{b^{2}}$ である。閉ループは $a-\frac{b^{2}}{r}p_{\pm}=\mp\delta$ で、ハミルトン行列 $\begin{pmatrix}a&-b^{2}/r\\-c^{2}&-a\end{pmatrix}$ の固有値は $\pm\delta$ である。
+1. $c\ne0$（可観測）なら $\delta>\abs a$ で、$p_{+}>0$ が安定化解、$p_{-}<0$ は安定化解でも半正定値でもない。$a=0$、$b=c=r=1$ では $p_{+}=1$ で、これは有限区間の例 \ref{opt:lqr-scalar-example} の $\tanh(T-t)$ の極限である。
+2. $c=0$、$a>0$（可検出でない）なら $\delta=a$ で、$p_{+}=\frac{2ar}{b^{2}}$ は安定化解、$p_{-}=0$ は半正定値だが閉ループ $a>0$ は不安定である。\ref{opt:care-stabilizing-solution.4} は成り立たない。
+3. $c=0$、$a=0$ なら $\delta=0$ で、ハミルトン行列は固有値 $0$（虚軸上）をもち、ただ一つの解 $p=0$ は閉ループ $0$ を与えて安定化解でない。
+:::
+
+## 問題 {#opt:sec-lyr-problems}
+
+::: problem {#opt:prob-lr-lyapunov-two}
+$A=\begin{pmatrix}0&1\\-2&-3\end{pmatrix}$、$C=(1,0)$ について、$A^{\top}P+PA=-C^{\top}C$ の解 $P$ を求め、\ref{opt:lyapunov-matrix-equation.2} と合うことを確かめよ。
+:::
+
+::: solution
+$P=\begin{pmatrix}\alpha&\beta\\\beta&\gamma\end{pmatrix}$ とおくと $A^{\top}P+PA=\begin{pmatrix}-4\beta&\alpha-3\beta-2\gamma\\\alpha-3\beta-2\gamma&2\beta-6\gamma\end{pmatrix}$ で、これが $-\begin{pmatrix}1&0\\0&0\end{pmatrix}$ に等しい条件は $\beta=\frac14$、$\gamma=\frac{1}{12}$、$\alpha=3\beta+2\gamma=\frac{11}{12}$ である。$P=\frac1{12}\begin{pmatrix}11&3\\3&1\end{pmatrix}$ の行列式は $\frac{11-9}{144}>0$ で対角成分は正なので $P>0$ である。$A$ の固有多項式は $(t+1)(t+2)$ で安定行列、$\mathcal O(C,A)=\begin{pmatrix}1&0\\0&1\end{pmatrix}$ は正則で可観測なので、2 のとおり $P>0$ である。
+:::
+
+::: problem {#opt:prob-lr-double-integrator-care}
+二重積分器 $A=\begin{pmatrix}0&1\\0&0\end{pmatrix}$、$B=\begin{pmatrix}0\\1\end{pmatrix}$、$C=(1,0)$、$R=1$ の代数リッカチ方程式の安定化解を求め、閉ループの固有値を求めよ。
+:::
+
+::: solution
+$P=\begin{pmatrix}\alpha&\beta\\\beta&\gamma\end{pmatrix}$ とおく。$PB=\begin{pmatrix}\beta\\\gamma\end{pmatrix}$、$PSP=PBB^{\top}P=\begin{pmatrix}\beta^{2}&\beta\gamma\\\beta\gamma&\gamma^{2}\end{pmatrix}$、$A^{\top}P+PA=\begin{pmatrix}0&\alpha\\\alpha&2\beta\end{pmatrix}$ なので、方程式は $1-\beta^{2}=0$、$\alpha-\beta\gamma=0$、$2\beta-\gamma^{2}=0$ である。$\gamma^{2}=2\beta$ から $\beta=1$、$\gamma=\pm\sqrt2$、$\alpha=\pm\sqrt2$ である。$P\ge0$ となるのは $\alpha=\gamma=\sqrt2$ のとき（$\det P=2-1>0$）で、$A-SP=\begin{pmatrix}0&1\\-1&-\sqrt2\end{pmatrix}$ の固有多項式は $t^{2}+\sqrt2t+1$、固有値は $\frac{-1\pm\mathrm i}{\sqrt2}$ で安定である。$(A,B)$ は可制御、$(C,A)$ は可観測なので、\ref{opt:care-stabilizing-solution} からこれが唯一の安定化解で、$P>0$ である。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{opt:care-stabilizing-solution} の証明では、$Q$ を $C^{\top}C$ と書いたことを、$x^{*}Qx=\abs{Cx}^{2}$ と可検出性の述べ方にだけ使った。半正定値の $Q$ はスペクトル定理（\tref{lin:spectral-theorem.3}）から常にこの形に書けるので、本質的な仮定は $Q\ge0$ と「$Qv=0$ となる不安定な固有ベクトルがない」ことである。$R$ の正定値性は外せないが、交差項 $2x^{\top}Nu$ をもつ費用は、$u$ をずらす変数変換でこの形に帰着する。
+
+**変形と一般化.** 代数リッカチ方程式の解の全体は、ハミルトン行列の $n$ 次元の不変部分空間でグラフになるものと一対一に対応し、その分類と無限時間の最適制御との関係は J. C. Willems, "Least squares stationary optimal control and the algebraic Riccati equation", *IEEE Trans. Automat. Control* 16 (1971) 621–634 で論じられた（書誌と要旨は出版社の記録で 2027-01-01 確認。本文は読んでいない）。数値計算では、ハミルトン行列の実シューア分解で固有値を並べ替えて安定な不変部分空間を求める方法が標準的で（次のページの数値例）、本ページの Step 2〜5 をそのまま計算の手順にしたものである。離散時間の代数リッカチ方程式については、状態空間モデルの系列で収束を示した（\see{stat:riccati-convergence}）。
+
+**高い視点から.** $J$ は $\R^{2n}$ の標準シンプレクティック形式を表し、\ref{opt:hamiltonian-matrix-properties.1} は $H$ がシンプレクティック形式を保つ線形ベクトル場（無限小シンプレクティック変換）であることを言っている。Step 3 は、安定な不変部分空間が**ラグランジュ部分空間**（形式が $0$ になる $n$ 次元部分空間）であることの証明で、ラグランジュ部分空間がグラフ $\{(x,Px)\}$ として書けることと $P$ が対称であることは同じである（\see{symp:lagrangian-subspace}）。比喩で言えば、状態と随伴変数の $2n$ 次元の空間には、未来へ向かって縮む方向と伸びる方向がちょうど半分ずつあり、縮む半分を「状態から随伴変数を読み取る表」として書いたものが安定化解である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

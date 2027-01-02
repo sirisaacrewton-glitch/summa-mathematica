@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CT の数理と数値実験 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="04-analysis/06-harmonic-analysis/10-radon-transform/07-ct.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# CT の数理と数値実験 {#four:page-rd-ct keywords="computed tomography: Beer-Lambert law and line integrals of the attenuation coefficient, parallel-beam geometry, sinogram, Radon transform of an ellipse, head phantom made of ellipses, discrete Ram-Lak and Shepp-Logan kernels w(kd), discrete filtered back-projection algorithm with linear interpolation, Python experiment and error tables, sampling, noise amplification, history: Radon 1917, Cormack 1963, Hounsfield, Nobel prize 1979, Shepp-Logan 1974; recent developments: compressed sensing, local tomography, microlocal analysis of limited data, learned reconstruction, instabilities of deep learning, photon-counting CT"}
+
+X 線 CT（コンピュータ断層撮影）は、ラドン変換の反転を毎日大量に行っている装置である。このページでは、測定値が減衰係数の線積分になる理由（ランベルト–ベールの法則）から始め、平行ビームの幾何でのサイノグラム（投影データ）を楕円の組み合わせでできた頭部の模型について正確に計算し、フィルタ逆投影（\ref{four:rd-fbp}）を離散化したアルゴリズムで再構成する。標本点でのフィルター核の値を閉じた形で求め、Python による実験の誤差の表から、検出器の間隔・投影の向きの数・雑音が再構成に与える影響を読み取る。最後に、CT の歴史と、ラドン変換の理論に関わる近年の発展を（確認した日付つきで）紹介する。
+
+## 記法と定義の確認 {#four:sec-rd7-notation}
+
+::: notation
+- $n=2$ とする。$\omega_{\theta}\defeq(\cos\theta,\sin\theta)$、$\theta\in[0,\pi)$ とし、$Rf(\theta,s)\defeq Rf(\omega_{\theta},s)$ と略記する。$(\theta,s)\mapsto Rf(\theta,s)$ の表（画像）を $f$ の**サイノグラム**という（点の像が正弦曲線 $s=x\cdot\omega_{\theta}$ を描くことによる）。
+- フィルタ逆投影の核 $w_{b}$ と窓 $\varphi$ は \ref{four:rd-fbp}・\ref{four:rd-filters} のとおり。
+- 検出器の位置 $s_{i}=-1+id$（$i=0,\dots,M-1$、$d=\frac{2}{M-1}$）、投影の向き $\theta_{j}=j\pi/N_{\theta}$（$j=0,\dots,N_{\theta}-1$）とする。
+- **選択公理**：このページの議論の中では使わない。
+:::
+
+## 測定のモデル {#four:sec-rd7-model}
+
+X 線が物体の中を直線 $\ell$ に沿って進むとき、位置 $x$ での減衰係数を $\mu(x)\ge0$ とすると、強度 $I$ は微小な距離 $dt$ の間に $\mu I\,dt$ だけ減る（**ランベルト–ベールの法則**）。直線を $x_{0}+t\theta$ と弧長でパラメータづけし、$I(t)$ を時刻 $t$ の強度とすると
+$$
+\frac{dI}{dt}=-\mu(x_{0}+t\theta)\,I(t)
+$$
+という線形の常微分方程式になり、その解は $I(t_{1})=I(t_{0})\exp\bigl(-\int_{t_{0}}^{t_{1}}\mu(x_{0}+t\theta)\,dt\bigr)$ である。物体の外の線源の強度 $I_{0}$ と検出器の強度 $I_{1}$ を測れば、$\log(I_{0}/I_{1})$ が $\mu$ の直線 $\ell$ に沿った積分、すなわち X 線変換 $P\mu$（\ref{four:rd-xray}）の値になる。平面の断面では、これはラドン変換 $R\mu(\theta,s)$ である。現実の X 線は多くのエネルギーの光子を含み、$\mu$ がエネルギーに依存するので、この式は近似である（ビーム硬化）。
+
+**平行ビームの幾何**では、向き $\theta$ を固定して、直線 $H(\omega_{\theta},s_{i})$（$i=0,\dots,M-1$）に沿う線積分を同時に測り、向き $\theta$ を $N_{\theta}$ 通りに回す。これで $R\mu(\theta_{j},s_{i})$ の $N_{\theta}\times M$ の表が得られる。$Rf(-\omega,-s)=Rf(\omega,s)$（\ref{four:rd-properties.2}）なので、向きは $[0,\pi)$ で足りる。
+
+## 楕円の模型 {#four:sec-rd7-phantom}
+
+::: lemma 楕円の指示関数のラドン変換 {#four:rd-ellipse keywords="Radon transform of the indicator of an ellipse E = c + A(unit disk): R 1_E(omega, s) = (2|det A|/r) sqrt(1 - ((s - c.omega)/r)^2) for |s - c.omega| <= r, r = |A^T omega|" index="楕円のラドン変換|だえんのらどんへんかん"}
+$A\in M_{2}(\mathbb{R})$ を可逆、$c\in\mathbb{R}^{2}$、$E\defeq\{c+Ay:|y|\le1\}$ とする。$\omega\in S^{1}$ について $r\defeq|A^{\mathsf T}\omega|$ とおくと、すべての $s$ について
+$$
+R\mathbf{1}_{E}(\omega,s)=\frac{2|\det A|}{r}\sqrt{1-\Bigl(\frac{s-c\cdot\omega}{r}\Bigr)^{2}}\quad(|s-c\cdot\omega|\le r),\qquad R\mathbf{1}_{E}(\omega,s)=0\quad(\text{それ以外})
+$$
+が成り立つ。とくに、中心 $c$、半軸 $a,b$、長軸の向きが $e\defeq(\cos\alpha,\sin\alpha)$ の楕円では $|\det A|=ab$、$r^{2}=a^{2}(\omega\cdot e)^{2}+b^{2}(\omega\cdot e^{\perp})^{2}$（$e^{\perp}\defeq(-\sin\alpha,\cos\alpha)$）である。
+:::
+
+::: proof
+$n=2$ では $R\mathbf{1}_{E}(\omega,s)$ は直線 $H(\omega,s)$ と $E$ の交わりの長さ（$\mathcal{H}^{1}$ 測度、\ref{four:rd-hyperplane-measure}）である。$\eta\defeq A^{\mathsf T}\omega/r$、$\eta^{\perp}$ を $\eta$ を $90^{\circ}$ 回した単位ベクトルとする。$c+Ay\in H(\omega,s)$ は $(Ay)\cdot\omega=s-c\cdot\omega$、すなわち $y\cdot\eta=t\defeq(s-c\cdot\omega)/r$ と同値である。$|t|>1$ なら交わりは空である。$|t|\le1$ なら、単位円板と直線 $y\cdot\eta=t$ の交わりは $\{t\eta+u\eta^{\perp}:|u|\le\sqrt{1-t^{2}}\}$ で、その像は $c+tA\eta+uA\eta^{\perp}$（$|u|\le\sqrt{1-t^{2}}$）という線分で、長さは $2\sqrt{1-t^{2}}\,|A\eta^{\perp}|$ である。$\omega\cdot A\eta^{\perp}=r\,\eta\cdot\eta^{\perp}=0$ なので $A\eta^{\perp}$ は $\omega^{\perp}$ に平行で、$\omega\cdot A\eta=r$ である。$2\times2$ 行列式を $\omega,\omega^{\perp}$ の座標で計算すると $|\det[A\eta,A\eta^{\perp}]|=r\,|A\eta^{\perp}|$、一方 $\det[A\eta,A\eta^{\perp}]=\det A\cdot\det[\eta,\eta^{\perp}]=\pm\det A$ なので $|A\eta^{\perp}|=|\det A|/r$ である。後半は $A=[e,e^{\perp}]\operatorname{diag}(a,b)$ とおけば $A^{\mathsf T}\omega=(a\,\omega\cdot e,\,b\,\omega\cdot e^{\perp})$ から従う。
+:::
+
+実験では、次の 6 個の楕円の一次結合 $f=\sum_{k}\rho_{k}\mathbf{1}_{E_{k}}$ を使う。外側の楕円（頭蓋骨にあたる）、その内側を打ち消す楕円（脳にあたる）、二つの傾いた楕円（脳室）、二つの小さな構造からなる、頭部の断面に似せた模型である。これはシェップとローガンの模型に似せて作ったこの系列独自の模型で、原論文の数値をそのまま写したものではない。
+
+| $k$ | 密度 $\rho_{k}$ | 中心 | 半軸 $(a,b)$ | 長軸の傾き |
+|---|---|---|---|---|
+| 1 | $1.0$ | $(0,0)$ | $(0.69,\ 0.92)$ | $0^{\circ}$ |
+| 2 | $-0.8$ | $(0,-0.0184)$ | $(0.6624,\ 0.874)$ | $0^{\circ}$ |
+| 3 | $-0.2$ | $(0.22,0)$ | $(0.11,\ 0.31)$ | $-18^{\circ}$ |
+| 4 | $-0.2$ | $(-0.22,0)$ | $(0.16,\ 0.41)$ | $18^{\circ}$ |
+| 5 | $0.1$ | $(0,0.35)$ | $(0.21,\ 0.25)$ | $0^{\circ}$ |
+| 6 | $0.1$ | $(0,0.1)$ | $(0.046,\ 0.046)$ | $0^{\circ}$ |
+
+ここで半軸 $(a,b)$ の $a$ は傾き $\alpha$ の向き、$b$ はそれに垂直な向きの半軸である。ラドン変換は線形なので、サイノグラムは \ref{four:rd-ellipse} の和として誤差なく計算できる（離散化の誤差は再構成の側だけに現れる）。この公式の値を、細かい刻みの数値積分による線積分と比べると、$\theta=0.7$、$s=0.3$ で公式の値は $0.366084$、刻み $10^{-6}$ のリーマン和は $0.366085$ で、差は数値積分の刻みの誤差の程度であった。
+
+## 離散化したフィルタ逆投影 {#four:sec-rd7-discrete}
+
+::: proposition 標本点でのフィルター核 {#four:rd-discrete-kernels keywords="samples of the FBP kernel at s = kd with bandwidth b = 1/(2d) in the plane: Ram-Lak w(0) = 1/(8d^2), w(kd) = -1/(2 pi^2 k^2 d^2) for odd k, 0 for even k != 0; Shepp-Logan w(kd) = 1/(pi^2 d^2 (1 - 4k^2))" index="フィルター核の標本値|ふぃるたーかくのひょうほんち"}
+$n=2$、$d>0$、$b\defeq\frac{1}{2d}$ とし、$k\in\mathbb{Z}$ とする。
+1. ラム–ラクのフィルター（$\varphi=\mathbf{1}_{[-1,1]}$）では、$w_{b}(0)=\frac{1}{8d^{2}}$、$k$ が奇数なら $w_{b}(kd)=-\frac{1}{2\pi^{2}k^{2}d^{2}}$、$k\ne0$ が偶数なら $w_{b}(kd)=0$。
+2. シェップ–ローガンのフィルターでは $w_{b}(kd)=\dfrac{1}{\pi^{2}d^{2}(1-4k^{2})}$。
+:::
+
+::: proof
+**1.** \ref{four:rd-filters.1} に $s=kd$、$2\pi bs=\pi k$ を代入すると、$\sin(\pi k)=0$、$\cos(\pi k)=(-1)^{k}$ から、$k\ne0$ で $w_{b}(kd)=\frac{(-1)^{k}-1}{4\pi^{2}k^{2}d^{2}}$ であり、$w_{b}(0)=\frac{b^{2}}{2}=\frac{1}{8d^{2}}$ である。
+
+**2.** $\varphi$ が偶なので $w_{b}(s)=\int_{0}^{b}\tau\varphi(\tau/b)\cos(2\pi s\tau)\,d\tau$ で、$\tau\varphi(\tau/b)=\frac{2b}{\pi}\sin\frac{\pi\tau}{2b}$ である。$u=\pi\tau/b$ と置換し、$2\pi kd\tau=\pi k\tau/b=ku$ を使うと
+$$
+w_{b}(kd)=\frac{2b^{2}}{\pi^{2}}\int_{0}^{\pi}\sin\frac u2\cos(ku)\,du
+$$
+である。積和の公式 $\sin\frac u2\cos ku=\frac12\bigl(\sin(k+\frac12)u-\sin(k-\frac12)u\bigr)$ と、$\beta=k\pm\frac12$ について $\cos\beta\pi=0$ から $\int_{0}^{\pi}\sin\beta u\,du=\frac1\beta$ であることを使うと、積分は $\frac12\bigl(\frac{1}{k+1/2}-\frac{1}{k-1/2}\bigr)=\frac{2}{1-4k^{2}}$ である。$b^{2}=\frac{1}{4d^{2}}$ を代入すればよい。
+:::
+
+帯域 $b=\frac{1}{2d}$ は、間隔 $d$ の標本から復元できる最大の周波数（ナイキスト周波数）である。離散化したアルゴリズムは次のとおりである。
+
+1. **フィルター**：各 $j$ について $q_{j}(s_{i})\defeq d\sum_{i'}w_{b}((i-i')d)\,Rf(\theta_{j},s_{i'})$ を計算する。これは畳み込み $w_{b}*Rf(\theta_{j},\cdot)$ の積分を、標本点での和（長方形公式）で近似したものである。
+2. **逆投影**：画素の中心 $x$ で $q_{j}(x\cdot\omega_{\theta_{j}})$ を、隣り合う二つの標本点の値の一次補間で求め（$[-1,1]$ の外では $0$）、
+$$
+f_{\mathrm{rec}}(x)\defeq\frac{2\pi}{N_{\theta}}\sum_{j=0}^{N_{\theta}-1}q_{j}(x\cdot\omega_{\theta_{j}})
+$$
+とする。\ref{four:rd-fbp.1} の $R^{*}$ は $S^{1}$ 全体の積分で、\ref{four:rd-properties.2} と $w_{b}$ が偶であることから $[0,\pi)$ の積分の $2$ 倍に等しいので、それを $\frac{\pi}{N_{\theta}}$ 刻みのリーマン和で近似して $2$ 倍した。
+
+実験に使った Python のコードは次のとおりである（NumPy だけを使う。画素は $[-1,1]^{2}$ の $256\times256$ 個）。
+
+```python
+import numpy as np
+E = [(1.0, 0, 0, .69, .92, 0), (-.8, 0, -.0184, .6624, .874, 0),
+     (-.2, .22, 0, .11, .31, -18), (-.2, -.22, 0, .16, .41, 18),
+     (.1, 0, .35, .21, .25, 0), (.1, 0, .1, .046, .046, 0)]
+
+def phantom(X, Y):
+    f = np.zeros_like(X)
+    for rho, cx, cy, a, b, al in E:
+        t = np.deg2rad(al); c, s = np.cos(t), np.sin(t)
+        u = (X-cx)*c + (Y-cy)*s; v = -(X-cx)*s + (Y-cy)*c
+        f += rho * ((u/a)**2 + (v/b)**2 <= 1)
+    return f
+
+def radon(th, S):                      # exact sinogram of the ellipses
+    w = np.stack([np.cos(th), np.sin(th)], 1)
+    R = np.zeros((len(th), len(S)))
+    for rho, cx, cy, a, b, al in E:
+        t = np.deg2rad(al)
+        e1 = np.array([np.cos(t), np.sin(t)]); e2 = np.array([-np.sin(t), np.cos(t)])
+        r = np.sqrt(a**2*(w@e1)**2 + b**2*(w@e2)**2)[:, None]
+        z = 1 - ((S[None, :] - (w@np.array([cx, cy]))[:, None]) / r)**2
+        R += rho * np.where(z > 0, 2*a*b/r*np.sqrt(np.clip(z, 0, None)), 0)
+    return R
+
+def kernel(K, d, typ):                 # samples w_b(kd), b = 1/(2d)
+    k = np.arange(-K, K+1).astype(float)
+    if typ == 'RL':
+        h = np.zeros_like(k); odd = (k % 2 != 0)
+        h[odd] = -1/(2*np.pi**2*k[odd]**2*d**2)
+        h[K] = 1/(8*d*d)
+        return h
+    return 1/(np.pi**2*d**2*(1 - 4*k**2))
+
+def fbp(R, th, S, d, typ, X, Y):
+    M = len(S); h = kernel(M, d, typ)
+    Q = [np.convolve(R[j], h, mode='full')[M:2*M]*d for j in range(len(th))]
+    f = np.zeros_like(X)
+    for j, t in enumerate(th):
+        f += np.interp(X*np.cos(t) + Y*np.sin(t), S, Q[j], left=0, right=0)
+    return f * 2*np.pi/len(th)
+```
+
+誤差は、単位円板に含まれる画素の上での相対 $L^{2}$ 誤差 $\bigl(\sum|f_{\mathrm{rec}}-f|^{2}/\sum|f|^{2}\bigr)^{1/2}$ で測った。
+
+## 実験の結果 {#four:sec-rd7-results}
+
+**表 1（模型、雑音なし）.** 検出器の数 $M$ と向きの数 $N_{\theta}$ を変えたときの相対 $L^{2}$ 誤差。
+
+| フィルター | $M$ | $N_{\theta}=45$ | $N_{\theta}=90$ | $N_{\theta}=180$ | $N_{\theta}=360$ |
+|---|---|---|---|---|---|
+| ラム–ラク | 65 | 0.3960 | 0.3914 | 0.3909 | 0.3909 |
+| ラム–ラク | 129 | 0.3101 | 0.2551 | 0.2500 | 0.2500 |
+| ラム–ラク | 257 | 0.3548 | 0.2198 | 0.1844 | 0.1817 |
+| シェップ–ローガン | 65 | 0.4109 | 0.4091 | 0.4086 | 0.4086 |
+| シェップ–ローガン | 129 | 0.3016 | 0.2682 | 0.2646 | 0.2648 |
+| シェップ–ローガン | 257 | 0.3262 | 0.2130 | 0.1905 | 0.1892 |
+
+表 1 からは次のことが読み取れる。(i) 向きの数を増やすと誤差は減るが、ある数より先では検出器の間隔 $d$ で決まる値で頭打ちになる。(ii) 検出器が細かいほど、頭打ちになる前に必要な向きの数が多い（$M=257$ では $N_{\theta}=45$ で誤差がかえって大きい）。平面の標本化の理論では、半径 $1$ の円板に台をもち帯域 $b$ の関数には、おおよそ $N_{\theta}\gtrsim\pi b$ 程度の向きが必要とされ、$b=\frac{1}{2d}=\frac{M-1}{4}$ なので $M=257$ では $N_{\theta}\gtrsim200$ となって、表の傾向と合う（この標本化の条件はここでは証明しない）。(iii) 誤差の絶対値がそれほど小さくならないのは、模型が不連続な関数だからで、帯域制限した再構成は境界の近くで振動し、その $L^{2}$ 誤差は $d^{1/2}$ 程度でしか減らない（表でも、$N_{\theta}=360$ で $M$ をほぼ倍にすると誤差は $0.64$〜$0.73$ 倍になっている）。
+
+**表 2（滑らかな関数）.** $f(x)=\exp(-|x-c|^{2}/(2v))$（$v=0.02$、$c=(0.2,-0.1)$、ラドン変換は $\sqrt{2\pi v}\,e^{-(s-c\cdot\omega)^{2}/(2v)}$）の相対 $L^{2}$ 誤差。
+
+| フィルター | $N_{\theta}$ | $M=33$ | $M=65$ | $M=129$ | $M=257$ |
+|---|---|---|---|---|---|
+| ラム–ラク | 45 | 2.31e-2 | 5.89e-3 | 1.48e-3 | 3.73e-4 |
+| ラム–ラク | 180 | 2.29e-2 | 5.76e-3 | 1.45e-3 | 3.63e-4 |
+| シェップ–ローガン | 45 | 3.38e-2 | 8.67e-3 | 2.18e-3 | 5.49e-4 |
+| シェップ–ローガン | 180 | 3.37e-2 | 8.59e-3 | 2.16e-3 | 5.42e-4 |
+
+滑らかな関数では、$d$ を半分にするごとに誤差がほぼ $\frac14$ になり、誤差は $O(d^{2})$ の振る舞いを示す。ラム–ラクのフィルターの誤差の方が小さいのは、シェップ–ローガンの窓 $\varphi(\tau)=\frac{\sin(\pi\tau/2)}{\pi\tau/2}=1-\frac{\pi^{2}\tau^{2}}{24}+\dots$ が帯域の内側でも高い周波数を弱めるからである（\ref{four:rd-fbp-error} の証明の Step 1 の近似誤差が大きくなる）。
+
+**表 3（雑音の影響）.** $M=257$、$N_{\theta}=360$ で、サイノグラムの各値に、平均 $0$、標準偏差 $\varepsilon\max|Rf|$ の独立な正規乱数を加えたときの相対 $L^{2}$ 誤差（乱数の種は固定）。
+
+| 雑音 $\varepsilon$ | ラム–ラク | シェップ–ローガン |
+|---|---|---|
+| $0$ | 0.1817 | 0.1892 |
+| $0.01$ | 0.1998 | 0.2010 |
+| $0.05$ | 0.4491 | 0.3843 |
+
+雑音がない場合と $1\%$ の場合はラム–ラクのフィルターの方が誤差が小さいが、$5\%$ の場合は逆転する。帯域の端で重みを下げるシェップ–ローガンのフィルターは、高い周波数の雑音の増幅（\ref{four:rd-fbp-error} の第二項）を抑えるからである。雑音が大きいときには帯域 $b$ そのものを下げる（検出器の間隔より粗い帯域で切る）方がさらによいことは、\ref{four:rd-fbp-error} の最適な帯域の式が示している。
+
+## 歴史 {#four:sec-rd7-history}
+
+- **1917 年**：J. Radon が、平面の関数を直線の上の積分から決める公式を発表した（Berichte über die Verhandlungen der Königlich Sächsischen Gesellschaft der Wissenschaften zu Leipzig, Math.-Phys. Klasse 69, 262–277）。
+- **1963・1964 年**：A. M. Cormack が、X 線の吸収の測定から断面の吸収係数の分布を求める方法を、ラドンの仕事を知らずに独立に研究した（J. Appl. Phys. 34 (1963), 2722–2727、続編 35 (1964), 2908–2913）。
+- **1970 年代前半**：G. N. Hounsfield が最初の実用的な CT 装置を開発した。**1979 年**のノーベル生理学・医学賞は、「コンピュータ断層撮影の開発」に対して Cormack と Hounsfield に贈られた（ノーベル財団の公式ページで確かめた、2027-01-01）。
+- **1974 年**：L. A. Shepp と B. F. Logan が、フーリエ変換による再構成を論じ、楕円を組み合わせた頭部の模型を導入した（IEEE Trans. Nucl. Sci. NS-21 (1974), 21–43）。この模型は現在も再構成法の標準的な試験に使われている。
+- 数学の側では、S. Helgason が、一般の等質空間の上のラドン変換の理論と台の定理（\ref{four:rd-support-theorem}）を展開し（Acta Math. 113 (1965), 153–180、本『The Radon Transform』第 2 版 Birkhäuser, 1999）、D. Ludwig が像の特徴づけとソボレフ評価を研究した（Comm. Pure Appl. Math. 19 (1966), 49–81）。数値解析の観点からの標準的な教科書に F. Natterer『The Mathematics of Computerized Tomography』（Teubner/Wiley, 1986、SIAM Classics in Applied Mathematics 32, 2001）がある。
+
+以上の書誌は、2027-01-01 に出版社・学会・文献データベースの公開ページで、書誌事項（著者・誌名・巻・頁・年）の範囲で確かめた。本文の内容を原典と照合してはいない。
+
+## 近年の発展 {#four:sec-rd7-recent}
+
+以下は 2027-01-01 に Web 検索で書誌と要旨を確かめたものである。
+
+- **局所トモグラフィ（1992 年〜）**：A. Faridani, E. L. Ritman, K. T. Smith は、$f$ の代わりに $\Lambda f$（ランプフィルターを施した関数）のような、特異性（境界）の位置が $f$ と同じ関数を、関心領域を通る直線の測定だけから求める方法を提案した（SIAM J. Appl. Math. 52 (1992), 459–484）。偶数次元の逆変換公式の非局所性（\ref{four:rd-inversion-even}）を避ける工夫である。
+- **ミクロ局所解析（1993 年〜）**：E. T. Quinto は、限られた向きの測定から、どの向きの境界が安定に再構成できるかを、波面集合の言葉で特徴づけた（SIAM J. Math. Anal. 24 (1993), 1215–1225）。
+- **圧縮センシング（2006 年）**：E. J. Candès, J. Romberg, T. Tao は、フーリエ係数のごく一部から、全変動の最小化によって区分的に一定な画像を正確に復元できることを示し、その実験として、シェップ–ローガンの模型の 22 本の放射状の直線の上のフーリエ係数だけからの復元を示した（IEEE Trans. Inf. Theory 52 (2006), 489–509）。\tref{four:rd-slice} によれば、放射状の直線の上のフーリエ係数は少数の向きの投影にあたる。
+- **学習による再構成（2017 年〜）**：K. H. Jin, M. T. McCann, E. Froustey, M. Unser は、フィルタ逆投影の出力を畳み込みニューラルネットワークで補正する方法を提案した（IEEE Trans. Image Process. 26 (2017), 4509–4522）。J. Adler と O. Öktem は、反復法の各段を学習する「学習した主双対法」を提案した（IEEE Trans. Med. Imaging, 2018。DOI 10.1109/TMI.2018.2799231。巻と頁は確かめていない）。
+- **学習による再構成の不安定性（2020 年）**：V. Antun らは、深層学習による画像再構成が、小さな摂動で大きく変わる不安定性をもちうることを示した（Proc. Natl. Acad. Sci. USA 117 (2020), 30088–30095）。\ref{four:rd-instability} が示す逆問題の不安定性は、どのような再構成法でも消えないことと関係する。
+- **光子計数 CT（2021 年〜）**：X 線の光子を一つずつエネルギーごとに数える検出器を使う CT 装置が、2021 年 9 月に米国食品医薬品局（FDA）によって初めて承認（510(k) クリアランス）された（FDA の報道発表で確かめた）。エネルギーごとの投影が得られるので、ランベルト–ベールの法則の単色近似（ビーム硬化）の問題を軽減し、物質の識別ができる。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** サイノグラムを楕円のラドン変換の公式で正確に計算したので、表の誤差はすべて再構成の離散化（フィルターの畳み込みの長方形公式、向きのリーマン和、一次補間、帯域制限）と雑音から来ている。楕円の模型であることは本質的でなく、ラドン変換が閉じた形で計算できる図形（多角形、球など）の組み合わせならどれでもよい。平行ビームの幾何も本質的でなく、扇形ビームのデータは並べ替え（リビニング）で平行ビームのデータに直せる。
+
+**変形と一般化.** フィルタ逆投影のほかに、離散化した方程式 $Af=g$ を直接に反復法で解く代数的再構成法（カチマーツの方法、ART）や、統計的なモデルにもとづく最尤推定法（陽電子放射断層撮影 PET で使われる）がある。三次元の CT では、円錐ビームの幾何と X 線変換（\ref{four:rd-xray}、\ref{four:rd-xray-slice}）が基本になる。減衰を受けながら内部から放射される光子を測る SPECT では、減衰つきのラドン変換の反転が問題になる。
+
+**高い視点から.** CT の成功は、ラドン変換の理論の三つの結果に支えられている。射影切断定理は「どれだけの測定が必要か」（標本化）を、フィルタ逆投影の公式は「どう計算するか」（高速なアルゴリズム）を、ソボレフ評価は「どれだけ雑音に耐えられるか」（安定性）を教える。比喩で言えば、数学は CT という料理のレシピ（逆変換公式）だけでなく、材料の量（標本化）と火加減（正則化）も決めている。近年の圧縮センシングや学習による再構成は、画像についての事前の知識を加えることで、このレシピの材料の量を減らす試みである。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

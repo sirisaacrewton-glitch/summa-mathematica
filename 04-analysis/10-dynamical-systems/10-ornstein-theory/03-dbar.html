@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>d̄ 距離 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="04-analysis/10-dynamical-systems/10-ornstein-theory/03-dbar.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# d̄ 距離 {#dyn:page-dbar keywords="Ornstein's d-bar distance between stationary finite-alphabet processes: Hamming distance of n-blocks, n-block d-bar via optimal couplings, superadditivity and existence of the limit (Fekete), triangle inequality by gluing couplings, metric property, comparison with total variation, d-bar distance between i.i.d. processes equals the total variation distance of the marginals, continuity of entropy in d-bar (Fano), stationary joinings, numerical computation by linear programming"}
+
+オーンスタインの同型定理の証明の中心にあるのは、二つの定常過程が「どれだけ近いか」を測る **d̄ 距離**（ディーバー距離）である。二つの過程の近さを、有限次元分布の近さ（全変動距離）で測ると、長い名前の分布はほとんどいつも遠くなってしまう。d̄ 距離は、二つの過程の名前を上手に並べて（カップリングして）、食い違う記号の割合で近さを測る。このページでは、d̄ 距離を定義して距離であることを示し、エントロピーが d̄ 距離について連続であることを証明する。次のページの有限決定性は、この距離で述べられる。
+
+> 資料：d̄ 距離はオーンスタインが同型定理の証明のために導入した（D. S. Ornstein, *Ergodic Theory, Randomness, and Dynamical Systems*, Yale University Press, 1974 にまとまっているとされる。書誌は二次資料で 2027-01-02 確認、本文は見ていない）。定義と基本性質は標準的なもので、証明は独自に書いた。同じ内容は P. C. Shields, *The Ergodic Theory of Discrete Sample Paths*（AMS, GSM 13, 1996）の d̄ 距離の節で扱われているとされる（書誌は出版社と図書館の記録で確認、本文は見ていない）。
+
+## 記法と定義の確認 {#dyn:sec-db-notation}
+
+::: notation
+- $A$ は $2$ 個以上の元をもつ有限集合（アルファベット）とし、$A^{\mathbb{Z}}$ に柱集合の生成する σ-加法族とシフト $(\sigma x)_{i}=x_{i+1}$ を考える（柱集合とシフトは \ref{dyn:cylinder-algebra} と同じ）。$A^{\mathbb{Z}}$ 上の確率測度 $\mu$ でシフトについて不変なもの（$\mu\circ\sigma^{-1}=\mu$）を、このページでは**定常過程**と呼ぶ。
+- 定常過程 $\mu$ と $n\ge1$ について、$(x_{0},\dots,x_{n-1})$ の分布を $\mu_{n}$（$A^{n}$ 上の確率分布）と書く。不変性から、どの $k\in\mathbb{Z}$ についても $(x_{k},\dots,x_{k+n-1})$ の分布は $\mu_{n}$ である。
+- 最初の座標の分割を $\xi\defeq\{\{x:x_{0}=a\}:a\in A\}$ とし、$h(\mu)\defeq h(\sigma,\xi)=\lim_{n}\frac1nH(\mu_{n})$ を $\mu$ の**エントロピー**と呼ぶ（$H(\mu_{n})$ は分布 $\mu_{n}$ のエントロピー $-\sum_{u}\mu_{n}(u)\ln\mu_{n}(u)$ で、$\xi_{0}^{n-1}$ のエントロピーに等しい。極限は \ref{dyn:entropy-relative-partition}）。$\xi$ は両側生成分割なので（\ref{dyn:bernoulli-entropy} の証明の Step 1・3 と同じ議論）、\ref{dyn:kolmogorov-sinai} から $h(\mu)=h_{\mu}(\sigma)$ である。
+- $A^{n}$ 上の確率分布 $P,Q$ の**カップリング**は、$A^{n}\times A^{n}$ 上の確率分布 $\lambda$ で、第 1 成分の周辺分布が $P$、第 2 成分の周辺分布が $Q$ のものとする（\ref{prb:coupling} の分布の言葉での言い換え）。全変動距離は \ref{prb:total-variation}、最適なカップリングの存在は \ref{prb:coupling-inequality}。
+- $h_{2}(s)\defeq-s\ln s-(1-s)\ln(1-s)$ は自然対数の 2 値エントロピー関数で、$[0,\frac12]$ で単調増加である（\ref{dyn:sec-pe-notation} の $h$）。
+- 体系は $\ZFC$。
+- **選択公理**：このページの議論の中では使わない（カップリングは有限集合上の分布で、最小値は有限次元のコンパクト集合上でとる）。ただし、定常過程の例の構成は \ref{dyn:sec-mp-notation} と同じく可算選択公理に依存する。
+:::
+
+## ブロックの d̄ 距離 {#dyn:sec-db-definition}
+
+::: definition d̄ 距離 {#dyn:dbar keywords="Hamming distance d_n(u,v) = (1/n) #{i < n : u_i != v_i}; d-bar_n(mu, nu) = min over couplings lambda of mu_n and nu_n of the expected Hamming distance; d-bar(mu, nu) = lim d-bar_n(mu, nu)" index="d̄ 距離|でぃーばーきょり, ディーバー距離|でぃーばーきょり, ハミング距離（正規化）|はみんぐきょりせいきか, ブロックの d̄ 距離|ぶろっくのでぃーばーきょり" refname="d̄ 距離"}
+1. $u,v\in A^{n}$ について $d_{n}(u,v)\defeq\frac1n\#\{i<n:u_{i}\ne v_{i}\}$ とおく（正規化した**ハミング距離**）。
+2. 定常過程 $\mu,\nu$ について
+$$
+\bar d_{n}(\mu,\nu)\defeq\min\Bigl\{\sum_{u,v\in A^{n}}\lambda(u,v)\,d_{n}(u,v):\lambda\text{ は }\mu_{n},\nu_{n}\text{ のカップリング}\Bigr\}
+$$
+と定める。最小値が存在することは下の注意で確かめる。
+3. $\bar d(\mu,\nu)\defeq\lim_{n\to\infty}\bar d_{n}(\mu,\nu)$ を $\mu,\nu$ の **d̄ 距離**という（極限の存在は \ref{dyn:dbar-limit}）。
+:::
+
+::: intuition
+長さ $n$ の二つの名前を、それぞれの確率に従って、できるだけ多くの位置で記号がそろうように同時に選ぶ。そのとき食い違う位置の割合の平均の最小値が $\bar d_{n}$ で、名前を長くした極限が $\bar d$ である。全体をずらして比べることは許されず、位置ごとに比べる。
+:::
+
+**最小値の存在.** $A^{n}\times A^{n}$ 上の分布を $\mathbb{R}^{A^{n}\times A^{n}}$ の点とみると、カップリングの全体は「各成分が $0$ 以上」と周辺分布の有限個の一次等式で定まる有界閉集合で、積分布 $\mu_{n}\otimes\nu_{n}$ を含むので空でない。目的の関数は一次式で連続なので、最小値をとる（\ref{top:heine-borel} と連続関数の最大値・最小値の定理）。最小値を与えるカップリングを**最適**という。
+
+::: example
+1. $\mu=\nu$ なら、対角線上の分布 $\lambda(u,u)=\mu_{n}(u)$ によって $\bar d_{n}(\mu,\nu)=0$ である。
+2. $A=\{0,1\}$ で、$\mu$ を $0$ だけの列に集中した測度、$\nu$ を $1$ だけの列に集中した測度とすると、どのカップリングでも名前は全位置で食い違うので $\bar d_{n}=\bar d=1$ である。
+3. $\mu$ を周期 $2$ の列 $\cdots0101\cdots$ の二つのずらしに確率 $\frac12$ ずつを与えた測度とし、$\nu\defeq\mu$ とする。自分自身との距離は $0$ である。一方、$\mu$ と「$0$ だけの列」との $\bar d$ は $\frac12$ である。
+:::
+
+::: theorem d̄ 距離の極限の存在 {#dyn:dbar-limit keywords="n d-bar_n(mu, nu) is superadditive, hence d-bar_n converges to sup_n d-bar_n; in particular d-bar_n <= d-bar for all n" index="d̄ 距離の優加法性|でぃーばーきょりのゆうかほうせい"}
+定常過程 $\mu,\nu$ について、$(m+n)\bar d_{m+n}(\mu,\nu)\ge m\bar d_{m}(\mu,\nu)+n\bar d_{n}(\mu,\nu)$ が成り立つ。したがって $\bar d_{n}(\mu,\nu)$ は $\sup_{n}\bar d_{n}(\mu,\nu)$ に収束し、とくにすべての $n$ で $\bar d_{n}(\mu,\nu)\le\bar d(\mu,\nu)$ である。
+:::
+
+::: intuition
+長い名前を上手にそろえる方法は、前半と後半を別々にそろえる方法でもあるので、長い名前の方がそろえにくい。そのため、名前を長くした極限は上限に一致する。
+:::
+
+::: proof
+**Step 1（優加法性）.** 【主張：$(m+n)\bar d_{m+n}\ge m\bar d_{m}+n\bar d_{n}$】$\lambda$ を $\mu_{m+n},\nu_{m+n}$ の最適なカップリングとし、$(U,V)$ をその分布に従う $A^{m+n}\times A^{m+n}$ 値の確率変数とする。$U$ の最初の $m$ 個の座標 $U'$ の分布は $\mu_{m}$、残りの $n$ 個の座標 $U''$ の分布は、定常性（記法の確認の 2 番目の項目）から $\mu_{n}$ である。$V$ についても同様なので、$(U',V')$ の分布は $\mu_{m},\nu_{m}$ のカップリング、$(U'',V'')$ の分布は $\mu_{n},\nu_{n}$ のカップリングである。$(m+n)d_{m+n}(U,V)=m\,d_{m}(U',V')+n\,d_{n}(U'',V'')$ なので、期待値をとり、右辺の各項を最小値で下から抑えれば主張を得る。
+
+**Step 2（極限）.** 【主張：$\bar d_{n}\to\sup_{n}\bar d_{n}$】$a_{n}\defeq-n\bar d_{n}$ とおくと、Step 1 から $a_{m+n}\le a_{m}+a_{n}$ である。\ref{dyn:fekete} から $\frac{a_{n}}{n}=-\bar d_{n}$ は $\inf_{n}\frac{a_{n}}{n}=-\sup_{n}\bar d_{n}$ に収束する。
+
+::: hypcheck
+- **定常性**：Step 1 で、後半の $n$ 個の座標の分布が $\mu_{n}$ になることに使った。定常でない過程では、$\bar d_{n}$ は収束するとは限らない。
+:::
+:::
+
+## 距離としての性質 {#dyn:sec-db-metric}
+
+::: lemma カップリングの貼り合わせ {#dyn:coupling-gluing keywords="gluing lemma for couplings on finite sets: couplings of (P, Q) and (Q, R) can be glued to a distribution on triples whose (1,3)-marginal is a coupling of P and R" index="カップリングの貼り合わせ|かっぷりんぐのはりあわせ"}
+$\Lambda$ を有限集合、$P,Q,R$ を $\Lambda$ 上の確率分布、$\lambda$ を $P,Q$ のカップリング、$\lambda'$ を $Q,R$ のカップリングとする。$Q(v)>0$ のとき $\theta(u,v,w)\defeq\lambda(u,v)\lambda'(v,w)/Q(v)$、$Q(v)=0$ のとき $\theta(u,v,w)\defeq0$ と定めると、$\theta$ は $\Lambda^{3}$ 上の確率分布で、$(u,v)$ の周辺分布は $\lambda$、$(v,w)$ の周辺分布は $\lambda'$ である。とくに $(u,w)$ の周辺分布は $P,R$ のカップリングである。
+:::
+
+::: proof
+$Q(v)=0$ なら $\lambda(u,v)\le Q(v)=0$、$\lambda'(v,w)\le Q(v)=0$ である。$Q(v)>0$ なら $\sum_{w}\theta(u,v,w)=\lambda(u,v)\sum_{w}\lambda'(v,w)/Q(v)=\lambda(u,v)$ となり、$Q(v)=0$ の $v$ でも両辺は $0$ なので、$(u,v)$ の周辺分布は $\lambda$ である。同様に $\sum_{u}\theta(u,v,w)=\lambda'(v,w)$ である。これらから $\theta\ge0$ の総和は $1$ で、$(u,w)$ の周辺分布の第 1 成分は $\lambda$ の第 1 成分の周辺分布 $P$、第 2 成分は $\lambda'$ の第 2 成分の周辺分布 $R$ である。
+:::
+
+::: theorem d̄ 距離は距離 {#dyn:dbar-metric keywords="d-bar_n and d-bar are metrics on stationary processes: symmetry, triangle inequality by gluing optimal couplings, d-bar(mu, nu) = 0 implies mu = nu" index="d̄ 距離の三角不等式|でぃーばーきょりのさんかくふとうしき"}
+$\bar d_{n}$ は $A^{n}$ 上の分布 $\mu_{n}$ の間の距離であり、$\bar d$ は $A^{\mathbb{Z}}$ 上の定常過程の全体の上の距離である。すなわち、定常過程 $\mu,\nu,\rho$ について
+1. $\bar d(\mu,\nu)=\bar d(\nu,\mu)\in[0,1]$。
+2. $\bar d(\mu,\rho)\le\bar d(\mu,\nu)+\bar d(\nu,\rho)$。
+3. $\bar d(\mu,\nu)=0$ なら $\mu=\nu$。
+
+$\bar d_{n}$ についても 1・2 が成り立ち、$\bar d_{n}(\mu,\nu)=0$ は $\mu_{n}=\nu_{n}$ と同値である。
+:::
+
+::: intuition
+$\mu$ と $\nu$ の名前がほとんどそろい、$\nu$ と $\rho$ の名前もほとんどそろうなら、$\nu$ の名前を仲立ちにして $\mu$ と $\rho$ の名前もほとんどそろえられる。
+:::
+
+::: proof
+**Step 1（対称性）.** $\lambda$ がカップリングなら成分を入れ替えた $\lambda^{\top}(v,u)\defeq\lambda(u,v)$ もカップリングで、$d_{n}$ は対称なので $\bar d_{n}(\mu,\nu)=\bar d_{n}(\nu,\mu)$ である。$0\le d_{n}\le1$ なので値は $[0,1]$ にあり、極限をとれば 1 を得る。
+
+**Step 2（三角不等式）.** 【主張：$\bar d_{n}(\mu,\rho)\le\bar d_{n}(\mu,\nu)+\bar d_{n}(\nu,\rho)$】$\lambda$, $\lambda'$ をそれぞれ $(\mu_{n},\nu_{n})$, $(\nu_{n},\rho_{n})$ の最適なカップリングとし、\ref{dyn:coupling-gluing} の $\theta$ をとる。位置ごとに $u_{i}\ne w_{i}$ なら $u_{i}\ne v_{i}$ か $v_{i}\ne w_{i}$ なので、$d_{n}(u,w)\le d_{n}(u,v)+d_{n}(v,w)$ である。$\theta$ で平均すると、$(u,w)$ の周辺分布は $(\mu_{n},\rho_{n})$ のカップリングなので
+$$
+\bar d_{n}(\mu,\rho)\le\sum\theta\,d_{n}(u,w)\le\sum\lambda\,d_{n}(u,v)+\sum\lambda'\,d_{n}(v,w)=\bar d_{n}(\mu,\nu)+\bar d_{n}(\nu,\rho)
+$$
+となる。$n\to\infty$ として 2 を得る。
+
+**Step 3（$0$ になる場合）.** 【主張：$\bar d_{n}(\mu,\nu)=0$ なら $\mu_{n}=\nu_{n}$】最適なカップリング $\lambda$ は $d_{n}(u,v)>0$ となる $(u,v)$ に重みをもたないので、対角線の上に乗っている。よって $\mu_{n}(u)=\sum_{v}\lambda(u,v)=\lambda(u,u)=\nu_{n}(u)$ である。逆は \ref{dyn:dbar} の後の例の 1 である。
+
+**Step 4（3）.** 【主張：$\bar d(\mu,\nu)=0$ なら $\mu=\nu$】\ref{dyn:dbar-limit} から $\bar d_{n}\le\bar d=0$ なので、Step 3 からすべての $n$ で $\mu_{n}=\nu_{n}$ である。定常性から、$\mu$ と $\nu$ は柱集合 $\{x_{k}=a_{0},\dots,x_{k+n-1}=a_{n-1}\}$ の上で一致する。これらに $\emptyset$ と $A^{\mathbb{Z}}$ を加えた全体は π 系で、$A^{\mathbb{Z}}$ の σ-加法族を生成するので、\ref{meas:measure-uniqueness} から $\mu=\nu$ である。
+
+::: hypcheck
+- **貼り合わせ**：Step 2 で、二つのカップリングを共通の真ん中の名前で貼り合わせるのに使った。これが d̄ 距離の三角不等式の本質である。
+- **極限が上限であること（\ref{dyn:dbar-limit}）**：Step 4 で、$\bar d=0$ からすべての $\bar d_{n}=0$ を出すのに使った。
+:::
+:::
+
+全変動距離との関係は次のとおりである。
+
+::: proposition 全変動距離との比較 {#dyn:dbar-tv-comparison keywords="||mu_1 - nu_1||_TV <= d-bar_n(mu, nu) <= ||mu_n - nu_n||_TV; hence the distance of one-dimensional marginals is a lower bound for d-bar" index="d̄ 距離と全変動距離|でぃーばーきょりとぜんへんどうきょり"}
+定常過程 $\mu,\nu$ とすべての $n\ge1$ について
+$$
+\|\mu_{1}-\nu_{1}\|_{\mathrm{TV}}\le\bar d_{n}(\mu,\nu)\le\|\mu_{n}-\nu_{n}\|_{\mathrm{TV}}
+$$
+が成り立つ。とくに $\|\mu_{1}-\nu_{1}\|_{\mathrm{TV}}\le\bar d(\mu,\nu)$ である。
+:::
+
+::: proof
+**右の不等式.** \ref{prb:coupling-inequality.2} から、$\mu_{n},\nu_{n}$ のカップリング $(U,V)$ で $P(U\ne V)=\|\mu_{n}-\nu_{n}\|_{\mathrm{TV}}$ となるものがある。$d_{n}(U,V)\le\mathbf{1}_{\{U\ne V\}}$ なので、期待値をとって右の不等式を得る。
+
+**左の不等式.** $(U,V)$ を $\mu_{n},\nu_{n}$ の任意のカップリングとすると、定常性から各 $i<n$ で $(U_{i},V_{i})$ は $\mu_{1},\nu_{1}$ のカップリングなので、\ref{prb:coupling-inequality.1} から $P(U_{i}\ne V_{i})\ge\|\mu_{1}-\nu_{1}\|_{\mathrm{TV}}$ である。$E[d_{n}(U,V)]=\frac1n\sum_{i<n}P(U_{i}\ne V_{i})$ なので、左の不等式を得る。最後の主張は \ref{dyn:dbar-limit} による。
+:::
+
+::: theorem 独立過程の d̄ 距離 {#dyn:dbar-iid keywords="for i.i.d. processes with marginals p and q, d-bar(p^Z, q^Z) = ||p - q||_TV; the product of optimal one-symbol couplings is optimal" index="独立過程の d̄ 距離|どくりつかていのでぃーばーきょり"}
+$p,q$ を $A$ 上の確率分布とし、$\mu,\nu$ をそれぞれ $p,q$ を周辺分布とする独立同分布の過程（両側ベルヌーイシフトの測度）とする。このとき、すべての $n$ で $\bar d_{n}(\mu,\nu)=\|p-q\|_{\mathrm{TV}}$ であり、$\bar d(\mu,\nu)=\|p-q\|_{\mathrm{TV}}$ である。
+:::
+
+::: intuition
+独立な試行の列どうしは、一回ずつ最も上手にそろえるのが最善で、食い違う割合は一回の試行の分布の違い（全変動距離）に等しい。全変動距離では長い名前の分布がどんどん離れていく（$\|p^{n}-q^{n}\|_{\mathrm{TV}}\to1$）のと対照的である。
+:::
+
+::: proof
+**Step 1（下からの評価）.** \ref{dyn:dbar-tv-comparison} の左の不等式から $\bar d_{n}(\mu,\nu)\ge\|p-q\|_{\mathrm{TV}}$ である。
+
+**Step 2（上からの評価）.** 【主張：$\bar d_{n}(\mu,\nu)\le\|p-q\|_{\mathrm{TV}}$】\ref{prb:coupling-inequality.2} から、$p,q$ の最適なカップリングの分布 $\kappa$（$\sum_{a\ne b}\kappa(a,b)=\|p-q\|_{\mathrm{TV}}$）がある。$\lambda(u,v)\defeq\prod_{i<n}\kappa(u_{i},v_{i})$ とおくと、第 1 成分の周辺分布は $\prod_{i}p(u_{i})=\mu_{n}(u)$、第 2 成分は $\nu_{n}(v)$ なので、$\lambda$ はカップリングである。$\lambda$ のもとで $E[d_{n}]=\frac1n\sum_{i<n}\sum_{a\ne b}\kappa(a,b)=\|p-q\|_{\mathrm{TV}}$ である。
+
+**Step 3.** Step 1・2 から $\bar d_{n}(\mu,\nu)=\|p-q\|_{\mathrm{TV}}$ で、$n\to\infty$ として主張を得る。
+:::
+
+## エントロピーの d̄ 連続性 {#dyn:sec-db-entropy}
+
+::: theorem エントロピーの d̄ 連続性 {#dyn:dbar-entropy-continuity keywords="continuity of entropy in d-bar: if d-bar(mu, nu) <= delta <= 1/2 then |h(mu) - h(nu)| <= h_2(delta) + delta log |A|" index="エントロピーの d̄ 連続性|えんとろぴーのでぃーばーれんぞくせい" refname="エントロピーの d̄ 連続性"}
+定常過程 $\mu,\nu$ が $\bar d(\mu,\nu)\le\delta\le\frac12$ を満たせば、
+$$
+|h(\mu)-h(\nu)|\le h_{2}(\delta)+\delta\ln|A|
+$$
+が成り立つ。とくにエントロピー $\mu\mapsto h(\mu)$ は d̄ 距離について（一様）連続である。
+:::
+
+::: intuition
+名前の記号が平均して割合 $\delta$ しか食い違わないように二つの過程をそろえられるなら、片方の名前を知ったとき、もう片方の名前を特定するのに要る情報は、一記号あたり「どこで食い違うか」と「何に食い違うか」の分だけで済む。その分がエントロピーの差の上限になる。全変動距離は d̄ 距離より強い（\ref{dyn:dbar-tv-comparison}）のでエントロピーはそれについても連続だが、全変動距離では、独立過程 $B(p)$ と $B(q)$ のように一記号の分布がわずかに違うだけの過程どうしも遠くなってしまう（$\|p^{n}-q^{n}\|_{\mathrm{TV}}\to1$）。d̄ 距離は、エントロピーの連続性を保ったまま、そのような過程を近いとみなせる距離である。
+:::
+
+::: proof
+$n\ge1$ を固定し、$\lambda$ を $\mu_{n},\nu_{n}$ の最適なカップリングとする。確率空間 $(A^{n}\times A^{n},\lambda)$ の上で、$(u,v)\mapsto u_{i}$ の値による分割を $\alpha_{i}$、$(u,v)\mapsto v_{i}$ の値による分割を $\beta_{i}$ とし、$\alpha\defeq\bigvee_{i<n}\alpha_{i}$, $\beta\defeq\bigvee_{i<n}\beta_{i}$ とおく。
+
+**Step 1（連鎖律で分ける）.** 【主張：$H(\alpha)\le H(\beta)+\sum_{i<n}H(\alpha_{i}\mid\beta_{i})$】\ref{dyn:partition-entropy-properties.5}・\ref{dyn:partition-entropy-properties.1} から $H(\alpha)\le H(\alpha\vee\beta)=H(\beta)+H(\alpha\mid\beta)$ である。\ref{dyn:partition-entropy-properties.6} を繰り返し使うと $H(\alpha\mid\beta)\le\sum_{i}H(\alpha_{i}\mid\beta)$ で、$\beta_{i}\preceq\beta$ なので \ref{dyn:partition-entropy-properties.4} から $H(\alpha_{i}\mid\beta)\le H(\alpha_{i}\mid\beta_{i})$ である。
+
+**Step 2（一記号ごとの評価）.** 【主張：$p_{i}\defeq\lambda(u_{i}\ne v_{i})$ について $H(\alpha_{i}\mid\beta_{i})\le h_{2}(p_{i})+p_{i}\ln|A|$】$\alpha_{i}$ と $\beta_{i}$ は同じ添字集合 $A$ で番号づけた分割で、$\bigcup_{a}(\{u_{i}=a\}\setminus\{v_{i}=a\})=\{u_{i}\ne v_{i}\}$ の測度は $p_{i}$ である。\ref{dyn:partition-closeness} から主張が従う。
+
+**Step 3（凹性で平均する）.** 【主張：$\frac1n\sum_{i<n}\bigl(h_{2}(p_{i})+p_{i}\ln|A|\bigr)\le h_{2}(\delta)+\delta\ln|A|$】$\bar p\defeq\frac1n\sum_{i}p_{i}=\bar d_{n}(\mu,\nu)\le\bar d(\mu,\nu)\le\delta$ である（\ref{dyn:dbar-limit}）。$h_{2}$ は $[0,1]$ で凹なので（\ref{info:entropy-concave}。底を変えても凹性は変わらない）、有限個の点についてのイェンセンの不等式（凹性の定義を帰納法で繰り返す）から $\frac1n\sum_{i}h_{2}(p_{i})\le h_{2}(\bar p)$ である。$\bar p\le\delta\le\frac12$ と $h_{2}$ の $[0,\frac12]$ での単調性から $h_{2}(\bar p)\le h_{2}(\delta)$ である。
+
+**Step 4（極限）.** 【主張：$h(\mu)\le h(\nu)+h_{2}(\delta)+\delta\ln|A|$】$\alpha$ の原子の測度の集まりは $\mu_{n}$、$\beta$ の原子の測度の集まりは $\nu_{n}$ なので、$H(\alpha)=H(\mu_{n})$, $H(\beta)=H(\nu_{n})$ である。Step 1〜3 から
+$$
+\frac1nH(\mu_{n})\le\frac1nH(\nu_{n})+h_{2}(\delta)+\delta\ln|A|
+$$
+で、$n\to\infty$ とすれば主張を得る。$\mu$ と $\nu$ を入れ替えれば逆向きの不等式も成り立つ。
+
+::: hypcheck
+- **$\delta\le\frac12$**：Step 3 で $h_{2}$ の単調性を使うのに使った。$\delta>\frac12$ では $h_{2}(\delta)<h_{2}(\frac12)$ となり、この形の評価は使えない（ただし自明な評価 $|h(\mu)-h(\nu)|\le\ln|A|$ は成り立つ）。
+- **定常性**：Step 3 で $\bar d_{n}\le\bar d$ に使い、Step 4 で $\frac1nH(\mu_{n})\to h(\mu)$ に使った。
+- **アルファベットが有限**：Step 2 の $\ln|A|$ に使った。
+:::
+:::
+
+## 定常なジョイニングによる定義 {#dyn:sec-db-joining}
+
+d̄ 距離には、無限の列全体を一度にそろえる言い換えがある。
+
+::: definition ジョイニング {#dyn:joining keywords="joining of two stationary processes: a shift-invariant probability measure on (A x A)^Z whose marginals are mu and nu" index="ジョイニング|じょいにんぐ, 結合（定常過程）|けつごうていじょうかてい"}
+定常過程 $\mu,\nu$ の**ジョイニング**とは、$(A\times A)^{\mathbb{Z}}$（点を $(x,y)$ と書く）の上のシフト不変な確率測度 $\lambda$ で、$x$ の分布が $\mu$、$y$ の分布が $\nu$ であるものをいう。
+:::
+
+::: intuition
+二つの過程を、両者の「いっしょの動き」も定常になるように、一つの空間の上で同時に実現したものである。積測度 $\mu\otimes\nu$（独立に並べたもの）はいつもジョイニングである。
+:::
+
+::: proposition ジョイニングによる上界 {#dyn:dbar-joining-bound keywords="for every joining lambda of mu and nu, d-bar(mu, nu) <= lambda(x_0 != y_0)" index="ジョイニングと d̄ 距離|じょいにんぐとでぃーばーきょり"}
+$\lambda$ を定常過程 $\mu,\nu$ のジョイニングとすると、$\bar d(\mu,\nu)\le\lambda(x_{0}\ne y_{0})$ である。
+:::
+
+::: proof
+$(x_{0},\dots,x_{n-1};y_{0},\dots,y_{n-1})$ の $\lambda$ のもとでの分布は $\mu_{n},\nu_{n}$ のカップリングである。その下での $d_{n}$ の期待値は $\frac1n\sum_{i<n}\lambda(x_{i}\ne y_{i})$ で、$\lambda$ のシフト不変性から各項は $\lambda(x_{0}\ne y_{0})$ に等しい。よって $\bar d_{n}(\mu,\nu)\le\lambda(x_{0}\ne y_{0})$ で、$n\to\infty$ として主張を得る。
+:::
+
+::: fact ジョイニングによる d̄ 距離の表示 {#dyn:dbar-joining-formula keywords="d-bar(mu, nu) = min over joinings lambda of lambda(x_0 != y_0); for ergodic mu, nu the minimum is attained at an ergodic joining; d-bar is the limit of Hamming distances of typical sample paths" index="d̄ 距離のジョイニング表示|でぃーばーきょりのじょいにんぐひょうじ"}
+定常過程 $\mu,\nu$ について、$\bar d(\mu,\nu)=\min\{\lambda(x_{0}\ne y_{0}):\lambda\text{ は }\mu,\nu\text{ のジョイニング}\}$ が成り立ち、$\mu,\nu$ がエルゴード的なら最小値はエルゴード的なジョイニングでとれる。証明は、最適なブロックのカップリングを周期的に並べて平均をとり、弱収束の極限をとるもので、ここでは証明しない（P. C. Shields, *The Ergodic Theory of Discrete Sample Paths* の d̄ 距離の節で扱われているとされる。本文は未確認）。
+:::
+
+## 数値例 {#dyn:sec-db-numerical}
+
+::: example 独立な硬貨投げとマルコフ連鎖の d̄ 距離
+$A=\{0,1\}$ とし、$\mu$ を公平な硬貨投げ $B(\frac12,\frac12)$、$\nu$ を「前の記号を確率 $0.7$ で繰り返し、確率 $0.3$ で反転する」定常マルコフ連鎖（初期分布 $(\frac12,\frac12)$）とする。どちらも $\mu_{1}=\nu_{1}$ なので $\bar d_{1}=0$ で、全変動距離の下界（\ref{dyn:dbar-tv-comparison}）は役に立たない。
+
+**上界.** 次のカップリングを考える：$U_{0}=V_{0}$ とし、$i\ge1$ では、それまでの値が与えられたとき、$V_{i}$ の条件付き分布（$V_{i-1}$ に確率 $0.7$、反対の記号に $0.3$）と公平な硬貨の最適なカップリング（食い違う確率は全変動距離 $|0.7-0.5|=0.2$）に従って $(U_{i},V_{i})$ を選ぶ。分布は $\lambda(u,v)=\frac12\mathbf{1}_{\{u_{0}=v_{0}\}}\prod_{i=1}^{n-1}\kappa_{v_{i-1}}(u_{i},v_{i})$（$\kappa_{b}$ は最適なカップリング）で、最後の座標から順に足すと、第 1 成分の周辺分布は $2^{-n}$、第 2 成分は $\nu_{n}$ になる。よって $\bar d_{n}\le0.2\cdot\frac{n-1}{n}$ で、$\bar d(\mu,\nu)\le0.2$ である。
+
+**下界.** $\bar d_{n}$ は、カップリングの重み $\lambda(u,v)\ge0$ を変数とし、周辺分布の等式を制約とする線形計画問題の最小値である。Python（SciPy の `linprog`、HiGHS 法）で $n\le9$ について計算すると次のようになった（2027-01-02 に実行）。
+
+::: table $\bar d_{n}$（硬貨投げと反転確率 $0.3$ のマルコフ連鎖） {#dyn:table-dbar-numerical}
+| $n$ | $1$ | $2$ | $3$ | $4$ | $5$ | $6$ | $7$ | $8$ | $9$ |
+|---|---|---|---|---|---|---|---|---|---|
+| $\bar d_{n}$ | $0$ | $0.1$ | $0.08$ | $0.1$ | $0.09232$ | $0.100127$ | $0.09679$ | $0.100546$ | $0.098967$ |
+| 上界 $0.2\frac{n-1}{n}$ | $0$ | $0.1$ | $0.1333$ | $0.15$ | $0.16$ | $0.1667$ | $0.1714$ | $0.175$ | $0.1778$ |
+:::
+
+$\bar d_{n}$ は単調ではないが、\ref{dyn:dbar-limit} から $\bar d=\sup_{n}\bar d_{n}$ なので、$0.100546\le\bar d(\mu,\nu)\le0.2$ がわかる。\ref{dyn:dbar-entropy-continuity} から得られる下界（$|\ln2-h_{2}(0.3)|\approx0.0823\le h_{2}(\delta)+\delta\ln2$ を解いて $\delta\ge0.0138$ 程度）よりも、線形計画の下界の方がずっと強い。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** エルゴード性はこのページのどこにも使っていない。d̄ 距離はすべての定常過程の上の距離で、エントロピーの連続性も定常性だけから出る。アルファベットの有限性は \ref{dyn:dbar-entropy-continuity} の $\ln|A|$ だけに使った。
+
+**変形と一般化.** d̄ 距離は、空間 $A^{\mathbb{Z}}$ の上のハミング距離を費用とする最適輸送（ワッサースタイン距離）の、時間について平均をとった版とみなせる。定常過程の全体は d̄ 距離について完備で、エルゴード的な過程の全体と、ベルヌーイ過程（独立過程と同型な過程）の全体は d̄ 距離で閉じていることが知られている（最後の主張はオーンスタインによる。いずれもここでは証明しない。Shields 1996 で扱われているとされる）。弱収束の位相（有限次元分布の収束）では、どちらの集まりも閉じておらず、エントロピーも連続でない。
+
+**高い視点から.** 弱収束の位相（有限次元分布の収束）では、エルゴード的な過程も周期的な過程も、独立過程のすぐ近くに現れうる。d̄ 距離は、長い時間にわたる「道の形」を比べるので、エントロピーのような長時間の統計を壊さない。比喩で言えば、全変動距離が二冊の本を一字一句同じかどうかで比べるのに対し、d̄ 距離は二冊の本を並べて読み、違う字の割合で比べる。
+:::
+
+## 問題 {#dyn:sec-db-problems}
+
+::: problem {#dyn:prob-db-shift}
+$A=\{0,1\}$ とし、$\mu$ を周期列 $\cdots0101\cdots$ の二つのずらしに確率 $\frac12$ ずつを与えた定常過程、$\nu$ を $B(\frac12,\frac12)$ とする。$\bar d(\mu,\nu)=\frac12$ を示せ。
+:::
+
+::: solution
+独立に並べた積測度 $\mu\otimes\nu$ はジョイニングで、$x_{0}$ と $y_{0}$ は独立かつ $y_{0}$ は公平な硬貨なので $(\mu\otimes\nu)(x_{0}\ne y_{0})=\frac12$ である。\ref{dyn:dbar-joining-bound} から $\bar d\le\frac12$ である。逆向きを示す。任意のカップリング $(U,V)$ について、$U$ は $0101\cdots$ か $1010\cdots$ の二つの名前だけをとる。その二つの名前を $w,w'$ とすると、両者は全位置で異なるので、どの $v\in A^{n}$ についても $d_{n}(v,w')=1-d_{n}(v,w)$ であり、$d_{n}(U,V)\ge\min(d_{n}(V,w),d_{n}(V,w'))=\frac12-\frac12|2d_{n}(V,w)-1|$ となる。$V$ の座標は独立な公平な硬貨なので、$d_{n}(V,w)$ は平均 $\frac12$、分散 $\frac1{4n}$ をもつ。シュワルツの不等式から $E|2d_{n}(V,w)-1|\le\sqrt{E(2d_{n}(V,w)-1)^{2}}=\frac1{\sqrt n}$ なので、$E[d_{n}(U,V)]\ge\frac12-\frac1{2\sqrt n}$ である。よって $\bar d_{n}\ge\frac12-\frac1{2\sqrt n}$ で、$\bar d\ge\frac12$ となる。
+:::
+
+::: problem {#dyn:prob-db-entropy-bound}
+$A=\{0,1\}$ で、$B(p,1-p)$ と $B(q,1-q)$ の d̄ 距離を求め、\ref{dyn:dbar-entropy-continuity} の評価が $p=\frac12$, $q\to\frac12$ でどのくらい正確かを調べよ。
+:::
+
+::: solution
+\ref{dyn:dbar-iid} から $\bar d=|p-q|$ である。$p=\frac12$, $q=\frac12-\varepsilon$ とすると、エントロピーの差は $\ln2-h_{2}(\frac12-\varepsilon)=2\varepsilon^{2}+O(\varepsilon^{4})$（$h_{2}$ の $\frac12$ でのテイラー展開 $h_{2}(\frac12-\varepsilon)=\ln2-2\varepsilon^{2}-\dots$）で、評価の右辺 $h_{2}(\varepsilon)+\varepsilon\ln2$ は $\varepsilon\ln\frac1\varepsilon$ の程度である。$\frac12$ の近くでは評価はかなり粗いが、連続性を示すには十分である。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>

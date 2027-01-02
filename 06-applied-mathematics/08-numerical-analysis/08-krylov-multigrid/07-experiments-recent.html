@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数値実験の比較と最近の進展 | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="06-applied-mathematics/08-numerical-analysis/08-krylov-multigrid/07-experiments-recent.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 数値実験の比較と最近の進展 {#num:page-krylov-recent keywords="comparison of CG, PCG with incomplete Cholesky, multigrid V-cycle and V-cycle preconditioned CG for the five-point Laplacian, iterative refinement, mixed precision, low-precision LU factorization, contraction factor phi, GMRES-based iterative refinement, Carson-Higham, Higham-Mary, randomized sketching, subspace embedding, sketch-and-precondition, condition number (1 + epsilon)/(1 - epsilon), LSQR convergence rate epsilon, Rokhlin-Tygert, Blendenpik, sketched GMRES, randomized Gram-Schmidt, communication-avoiding Krylov methods, s-step methods, matrix powers kernel, Hoemmen, Carson"}
+
+このページでは、まずこの系列で扱った方法を一つのモデル問題の上で比べる。次に、2020 年前後から研究が盛んな三つの方向、すなわち (1) 低い精度の計算を使う**混合精度**の反復改良、(2) ランダムな射影（スケッチ）で前処理を作る**ランダム化**の方法、(3) 計算機の間の通信を減らす**通信回避型**のクリロフ部分空間法を紹介する。それぞれについて、基礎になる主張を一つずつ完全に証明し、残りは文献の主張として出典と日付を明記して述べる。ここで述べる研究の動向は 2027-01-01 時点で確認したものである。
+
+## 記法と定義の確認 {#num:sec-kr-notation}
+
+::: notation
+- $\norm\cdot$ はユークリッドノルムとその誘導ノルム、$\kappa_{2}(A)=\norm A\norm{A^{-1}}$ は条件数（\ref{num:condition-number}）である。長方形の行列 $A$ の特異値の最大・最小を $\sigma_{\max}(A)$、$\sigma_{\min}(A)$ と書き、列が 1 次独立なとき $\kappa_{2}(A)\defeq\sigma_{\max}(A)/\sigma_{\min}(A)$ とする。
+- 最小二乗問題と QR 分解は \ref{num:least-squares-normal-equations}、\ref{num:qr-least-squares} による。
+- 浮動小数点数の単位丸め誤差を $u$ と書く。倍精度（IEEE binary64）では $u=2^{-53}\approx1.1\times10^{-16}$、単精度（binary32）では $u=2^{-24}\approx6.0\times10^{-8}$ である。
+- **選択公理**：このページの議論の中では使わない。
+:::
+
+## 方法の比較 {#num:sec-kr-comparison}
+
+単位正方形の 5 点差分の行列（\ref{num:fd-laplacian-eigen}、$h=1/N$）に $b=(1,\dots,1)^{\top}$、$x_{0}=0$ から、相対残差が $10^{-8}$ を下回るまでの反復回数を、\ref{num:table-pcg-poisson} と \ref{num:table-multigrid-2d} の結果（いずれも 2027-01-01 に倍精度の Python で計算）から並べる。
+
+::: table 5 点差分の行列での方法の比較 {#num:table-method-comparison}
+| $N$ | 未知数 $n$ | CG | IC(0) 前処理つき CG | V サイクル（1,1） | V サイクル前処理つき CG |
+|---|---|---|---|---|---|
+| 16 | 225 | 27 | 16 | 18 | 8 |
+| 32 | 961 | 58 | 29 | 18 | 9 |
+| 64 | 3969 | 118 | 51 | 19 | 9 |
+| 128 | 16129 | 237 | 99 | 19 | 10 |
+| 256 | 65025 | 468 | — | 19 | 10 |
+:::
+
+一回の反復の手間はどれも $O(n)$ だが定数が違う（V サイクル一回は、平滑化 2 回と格子間の移動を各段で行い、行列とベクトルの積の数回分にあたる）。漸近的に重要なのは回数の増え方で、共役勾配法と IC(0) 前処理つき共役勾配法では $h^{-1}$ に比例し（全体の手間は $O(n^{3/2})$）、マルチグリッド法ではほぼ一定である（全体の手間は $O(n)$。\ref{num:multigrid-work}）。$N=256$ の IC(0) は計算していない。
+
+## 混合精度の反復改良 {#num:sec-kr-mixed-precision}
+
+近年の計算機（特に GPU）では、単精度や半精度の演算が倍精度より何倍も速い。そこで、高価な部分（行列の分解）を低い精度で行い、安価な部分（残差の計算）だけを高い精度で行って、高い精度の解を得る方法が注目されている。その基礎が反復改良である。
+
+::: definition 反復改良 {#num:iterative-refinement keywords="iterative refinement: r_k = b - A x_k (computed accurately), solve A d_k = r_k approximately (e.g. with a low-precision LU factorization or with preconditioned GMRES), x_{k+1} = x_k + d_k" index="反復改良|はんぷくかいりょう, 混合精度|こんごうせいど" refname="反復改良"}
+正則な $A$ と $b$、初期値 $x_{0}$ から、$k=0,1,\dots$ について (i) 残差 $r_{k}\defeq b-Ax_{k}$ を計算し、(ii) $Ad=r_{k}$ の近似解 $d_{k}$ を何らかの方法で求め、(iii) $x_{k+1}\defeq x_{k}+d_{k}$ とする反復を**反復改良**という。(ii) を (i)(iii) より低い精度で行うものを**混合精度の反復改良**という。
+:::
+
+::: proposition 反復改良の縮小 {#num:iterative-refinement-contraction keywords="if the correction equation is solved with relative error phi < 1, i.e. ||d_k - A^{-1} r_k|| <= phi ||A^{-1} r_k||, and the residual and update are exact, then ||x_{k+1} - x^*|| <= phi ||x_k - x^*||; with a backward stable LU in precision u_f one has roughly phi ~ c n u_f kappa(A), so refinement converges if kappa(A) u_f is small" index="反復改良の収束|はんぷくかいりょうのしゅうそく" refname="反復改良の縮小"}
+$x^{*}\defeq A^{-1}b$ とし、(i)(iii) は正確に計算されるとする。ある $0\le\varphi<1$ で、各 $k$ について $\norm{d_{k}-A^{-1}r_{k}}\le\varphi\norm{A^{-1}r_{k}}$ なら、$\norm{x_{k+1}-x^{*}}\le\varphi\norm{x_{k}-x^{*}}$、したがって $\norm{x_{k}-x^{*}}\le\varphi^{k}\norm{x_{0}-x^{*}}$ である。
+:::
+
+::: proof
+$r_{k}=A(x^{*}-x_{k})$ なので $A^{-1}r_{k}=x^{*}-x_{k}$ で、$x_{k+1}-x^{*}=x_{k}-x^{*}+d_{k}=d_{k}-A^{-1}r_{k}$ である。仮定から $\norm{x_{k+1}-x^{*}}\le\varphi\norm{A^{-1}r_{k}}=\varphi\norm{x_{k}-x^{*}}$ を得る。
+:::
+
+::: intuition
+修正量の方程式を「相対的に 1 割の誤差で」しか解けなくても、反復のたびに誤差は 1 割になる。低い精度の分解で解いた修正量は不正確だが、正確に計算した残差がその不正確さを次の段で拾い直す。
+:::
+
+実際には (i)(iii) にも丸め誤差があり、到達できる精度には限界がある。また、精度 $u_{f}$ の後退安定な LU 分解で (ii) を解くと、おおまかに $\varphi\approx cnu_{f}\kappa_{2}(A)$ となるので、$\kappa_{2}(A)u_{f}$ が $1$ より十分小さくなければ収束しない。E. Carson と N. J. Higham は、分解の精度 $u_{f}$・作業の精度 $u$・残差の精度 $u_{r}$ の 3 つを区別した丸め誤差解析を行い、さらに (ii) を低い精度の LU 分解を前処理とする GMRES で解くことで、$\kappa_{2}(A)u_{f}$ が $1$ 程度でも収束させうることを示した（E. Carson, N. J. Higham, "Accelerating the solution of linear systems by iterative refinement in three precisions", SIAM J. Sci. Comput. 40 (2018), A817–A847。書誌を 2027-01-01 に確認。主張の詳細な条件は原論文を参照されたい。ここでは証明しない）。混合精度の数値線形代数の全体像は N. J. Higham, T. Mary, "Mixed precision algorithms in numerical linear algebra", Acta Numerica 31 (2022), 347–414 にまとめられている（書誌を 2027-01-01 に確認）。
+
+次の表は、$n=200$ の行列（特異値を等比的に並べ、条件数を $\kappa$ にしたランダムな行列）に、単精度の LU 分解で (ii) を解き、(i)(iii) を倍精度で行う反復改良を使ったときの相対誤差 $\norm{x_{k}-x^{*}}/\norm{x^{*}}$ である（2027-01-01 に NumPy・SciPy で計算。最後の列は倍精度の LU 分解で直接解いたときの相対誤差）。
+
+::: table 単精度の分解による反復改良 {#num:table-iterative-refinement}
+| $\kappa$ | $k=0$ | $k=1$ | $k=2$ | $k=3$ | $k=5$ | 倍精度 LU |
+|---|---|---|---|---|---|---|
+| $10^{2}$ | $5.9\times10^{-6}$ | $2.4\times10^{-11}$ | $4.0\times10^{-15}$ | — | — | $1.2\times10^{-14}$ |
+| $10^{4}$ | $1.4\times10^{-4}$ | $1.4\times10^{-8}$ | $1.8\times10^{-12}$ | $2.2\times10^{-13}$ | — | $3.1\times10^{-13}$ |
+| $10^{6}$ | $7.4\times10^{-3}$ | $5.2\times10^{-5}$ | $4.3\times10^{-7}$ | $3.1\times10^{-9}$ | $1.3\times10^{-11}$ | $1.9\times10^{-11}$ |
+| $10^{8}$ | $5.7\times10^{-1}$ | $3.8\times10^{-1}$ | — | — | $2.1\times10^{-1}$ | $1.6\times10^{-9}$ |
+:::
+
+$\kappa\le10^{6}$ では、誤差は一回ごとにほぼ一定の比で減り、数回で倍精度の直接解法と同じ精度に達する。比は $\kappa$ とともに大きくなり（$\kappa=10^{2}$ で約 $10^{-5}$、$10^{6}$ で約 $10^{-2}$）、$\varphi\approx cnu_{f}\kappa$ の形と合う。$\kappa=10^{8}$ では $\kappa u_{f}>1$ で、反復改良は収束しない（「—」は値を省略したことを表す）。
+
+## ランダム化による前処理 {#num:sec-kr-randomized}
+
+$m\gg n$ の最小二乗問題 $\min_{x}\norm{Ax-b}$（$A$ は $m\times n$、列が 1 次独立）を考える。正規方程式に共役勾配法を使うと（LSQR 法はこれを安定にしたもの）、収束は $\kappa_{2}(A)^{2}$ の条件数で決まる。ランダムな行列で $A$ を小さく「スケッチ」して前処理を作る方法が、2008 年ごろから実用化されている。
+
+::: definition 部分空間埋め込み {#num:subspace-embedding keywords="S (s x m) is an epsilon-subspace embedding for range(A) if (1 - epsilon)||y|| <= ||S y|| <= (1 + epsilon)||y|| for all y in range(A)" index="部分空間埋め込み|ぶぶんくうかんうめこみ, スケッチ|すけっち" refname="部分空間埋め込み"}
+$0\le\varepsilon<1$ とする。$s\times m$ 行列 $S$ が、$A$ の値域のすべての $y$ について $(1-\varepsilon)\norm y\le\norm{Sy}\le(1+\varepsilon)\norm y$ を満たすとき、$S$ を $A$ の値域の **$\varepsilon$ 部分空間埋め込み**という。
+:::
+
+::: theorem スケッチによる前処理 {#num:sketch-precondition keywords="if S is an epsilon-subspace embedding for range(A) and S A = Q R is a thin QR factorization then R is invertible and kappa_2(A R^{-1}) <= (1 + epsilon)/(1 - epsilon); CG on the normal equations of A R^{-1} (LSQR) then contracts the error by epsilon per step" index="スケッチによる前処理|すけっちによるまえしょり" refname="スケッチによる前処理"}
+$S$ を $A$ の値域の $\varepsilon$ 部分空間埋め込みとし、$SA=QR$ を QR 分解（$Q$ は $s\times n$ で列が正規直交、$R$ は $n\times n$ の上三角）とする。
+1. $R$ は正則で、$AR^{-1}$ の特異値はすべて $[\frac1{1+\varepsilon},\frac1{1-\varepsilon}]$ に入り、$\kappa_{2}(AR^{-1})\le\frac{1+\varepsilon}{1-\varepsilon}$ である。
+2. $\tilde A\defeq AR^{-1}$ の正規方程式 $\tilde A^{\top}\tilde Ay=\tilde A^{\top}b$ に共役勾配法を使うと、$\tilde A^{\top}\tilde A$ のエネルギーノルムでの誤差は $\norm{e_{k}}\le2\varepsilon^{k}\norm{e_{0}}$ を満たす。最小二乗解は $x=R^{-1}y$ である。
+:::
+
+::: intuition
+ランダムな射影は、$n$ 次元の部分空間の中のベクトルの長さをほぼ保つ。小さな行列 $SA$ の QR 分解の $R$ は、$A$ の「形」（列の長さと角度）をほぼ正確に記録しているので、$R^{-1}$ で割ると $A$ はほぼ直交する列をもつ行列になる。条件数は $A$ によらず $\varepsilon$ だけで決まる。
+:::
+
+::: proof
+**Step 1（$R$ の正則性）.** 【主張：$R$ は正則。】 $x\neq0$ なら $Ax\neq0$（列の 1 次独立性）で、$Ax$ は値域にあるので $\norm{SAx}\ge(1-\varepsilon)\norm{Ax}>0$ である。よって $SA=QR$ の列は 1 次独立で、$\norm{Rx}=\norm{QRx}=\norm{SAx}>0$ から $R$ は正則である。
+
+**Step 2（特異値）.** 【主張：1。】 任意の $x$ について、$y\defeq AR^{-1}x$ は $A$ の値域にあり、$Sy=SAR^{-1}x=Qx$ で $\norm{Sy}=\norm x$ である。埋め込みの不等式から $(1-\varepsilon)\norm{AR^{-1}x}\le\norm x\le(1+\varepsilon)\norm{AR^{-1}x}$、すなわち $\frac{\norm x}{1+\varepsilon}\le\norm{AR^{-1}x}\le\frac{\norm x}{1-\varepsilon}$ である。特異値の最大・最小は $\norm{AR^{-1}x}/\norm x$ の上限・下限なので、主張を得る。
+
+**Step 3（収束）.** 【主張：2。】 $\tilde A^{\top}\tilde A$ の固有値は $\tilde A$ の特異値の 2 乗なので、その比は $\kappa'\defeq(\frac{1+\varepsilon}{1-\varepsilon})^{2}$ 以下である。\ref{num:cg-convergence.3} の率は $\frac{\sqrt{\kappa'}-1}{\sqrt{\kappa'}+1}=\frac{(1+\varepsilon)-(1-\varepsilon)}{(1+\varepsilon)+(1-\varepsilon)}=\varepsilon$ である。$y$ が $\tilde A$ の最小二乗解なら $\norm{\tilde Ay-b}=\norm{A(R^{-1}y)-b}$ で、$R$ が正則なので $x=R^{-1}y$ は $A$ の最小二乗解である。
+
+::: hypcheck
+- **埋め込みの下側の不等式**：Step 1 で $R$ の正則性に、Step 2 で特異値の上界に使った。
+- **埋め込みの上側の不等式**：Step 2 で特異値の下界に使った。
+- **$S$ がランダムであること**：証明では使っていない。ランダム性は、埋め込みの性質が高い確率で成り立つことを保証するためにだけ使う。
+:::
+:::
+
+$S$ の成分を平均 $0$、分散 $1/s$ の独立な正規分布からとると、$s$ が $n/\varepsilon^{2}$ の定数倍程度あれば、高い確率で $\varepsilon$ 部分空間埋め込みになることが知られている（ここでは証明しない）。実用では、高速フーリエ変換を使う構造化されたランダム行列や、各列に非零成分が一つだけの疎なランダム行列を使い、$SA$ の計算を $O(mn\log n)$ や $O(\operatorname{nnz}(A))$ の手間にする。この方法は V. Rokhlin, M. Tygert, "A fast randomized algorithm for overdetermined linear least-squares regression", Proc. Natl. Acad. Sci. USA 105 (2008), 13212–13217 と、H. Avron, P. Maymounkov, S. Toledo, "Blendenpik: Supercharging LAPACK's least-squares solver", SIAM J. Sci. Comput. 32 (2010), 1217–1236 で実用化された（書誌はいずれも 2027-01-01 に確認）。
+
+次の表は、$m=20000$、$n=200$ で条件数 $\kappa_{2}(A)$ を指定したランダムな行列に、$s=dn$ の正規分布のスケッチで前処理した LSQR 法（停止の許容値 $10^{-12}$）の反復回数と、実際の $\kappa_{2}(AR^{-1})$ である（2027-01-01 に NumPy・SciPy で計算）。
+
+::: table スケッチによる前処理の効果 {#num:table-sketch-precondition}
+| $\kappa_{2}(A)$ | 前処理なし | $d=2$ | $d=4$ | $d=8$ |
+|---|---|---|---|---|
+| $10^{2}$ | 646 回 | 65 回（$\kappa=5.39$） | 38 回（$2.85$） | 28 回（$2.04$） |
+| $10^{6}$ | 5000 回で停止せず | 66 回（$5.68$） | 39 回（$3.00$） | 27 回（$2.10$） |
+:::
+
+前処理した問題の条件数と反復回数は、もとの $\kappa_{2}(A)$ にほとんどよらない。正規分布のスケッチでは $\kappa_{2}(AR^{-1})$ はおおよそ $\frac{1+1/\sqrt d}{1-1/\sqrt d}$（$d=2,4,8$ で $5.83$、$3$、$2.09$）に近く、表の値はこれとよく合う。
+
+ランダムなスケッチはクリロフ部分空間法そのものにも使われている。Y. Nakatsukasa と J. A. Tropp は、アーノルディ過程の完全な直交化の代わりに、直交性の弱い基底とスケッチした最小二乗問題を使う sketched GMRES（sGMRES）を提案した（Y. Nakatsukasa, J. A. Tropp, "Fast and accurate randomized algorithms for linear systems and eigenvalue problems", SIAM J. Matrix Anal. Appl. 45 (2024), 1183–1214。書誌を 2027-01-01 に確認）。O. Balabanov と L. Grigori は、内積をスケッチした空間で計算するランダム化グラム–シュミット法を提案し、GMRES の基底の構成に使った（O. Balabanov, L. Grigori, "Randomized Gram–Schmidt process with application to GMRES", SIAM J. Sci. Comput. 掲載、arXiv:2011.05090（2020 年）。巻と頁は未確認）。いずれもここでは証明しない。
+
+## 通信回避型のクリロフ部分空間法 {#num:sec-kr-communication}
+
+大規模な並列計算機では、演算そのものより、プロセッサの間のデータのやりとり（通信）と、全員の値を集める内積（大域的な同期）が時間を支配する。共役勾配法や GMRES は一段ごとに内積を計算するので、一段ごとに同期が必要になる。
+
+**$s$ 段法**は、$s$ 段分のクリロフ部分空間の基底 $v,Av,\dots,A^{s}v$（またはその多項式版 $p_{0}(A)v,\dots,p_{s}(A)v$）を一度にまとめて計算し（行列のべき乗の計算は、疎行列なら隣接する部分の通信だけで済む）、内積を $s$ 段に一回にまとめる方法である。数学的には（厳密な算術では）元の方法と同じ近似解を与える。M. Hoemmen の博士論文（"Communication-avoiding Krylov subspace methods", University of California, Berkeley, Technical Report UCB/EECS-2010-37, 2010）は、こうした方法を体系的にまとめ、通信の量が $s$ 分の $1$ 程度になることを示した。一方で、単項式の基底 $v,Av,\dots,A^{s}v$ は \ref{num:power-method} のように急速に平行に近づき、条件が悪くなるため、有限精度では収束が遅れたり止まったりする。E. Carson の博士論文（University of California, Berkeley, 2015）は、ニュートン基底やチェビシェフ基底の使用と丸め誤差の解析により、その安定性を論じた（書誌はいずれも 2027-01-01 に大学の記録で確認。内容は要旨による。ここでは証明しない）。
+
+同じ目的の別の工夫として、内積の結果を待たずに次の計算を始めるパイプライン化された共役勾配法・GMRES がある。どの工夫でも、有限精度での振る舞い（\ref{num:paige-loss-orthogonality}、\ref{num:greenbaum-perturbed}）を保ったまま速くできるかが、研究の中心的な問題である。
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \ref{num:iterative-refinement-contraction} は、修正量の方程式をどう解くかを一切使わない。低い精度の LU 分解でも、前処理つき GMRES でも、マルチグリッド法でもよく、必要なのは相対誤差 $\varphi<1$ だけである。\ref{num:sketch-precondition} は $S$ のランダム性を使わず、埋め込みの不等式だけを使う。
+
+**変形と一般化.** 反復改良の考え方は、固有値問題（低い精度で求めた固有ベクトルの改良）や最小二乗問題にも使われる。スケッチによる前処理は、$m\gg n$ の最小二乗問題だけでなく、低ランク近似（ランダム化 SVD）や、正則化された回帰、カーネル法の前処理にも広がっている。通信回避の考え方は、LU 分解や QR 分解などの直接法（通信回避型 LU・TSQR）にもある。
+
+**高い視点から.** 三つの方向に共通するのは、「数学的に同じ答えを出す手順の中から、現在の計算機で速いものを選ぶ」という観点である。反復法の教科書的な評価は演算の回数で行うが、現代の計算機の性能は、データの精度（何ビットで計算するか）、データの移動（どれだけ通信するか）、そしてランダム性の利用（確率 $1$ に近い成功で良しとするか）で大きく変わる。クリロフ部分空間法の理論（多項式による最良近似、固有値の分布、有限精度での振る舞い）は、これらの新しい設計を評価するための共通の言葉になっている。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
