@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>接空間と H¹ | Summa Mathematica</title>
+<link rel="icon" href="../../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../vendor/katex/katex.min.css?v=a4b0d354">
+<link rel="stylesheet" href="../../../style.css?v=d1bc9f2e">
+<script>try{var t=localStorage.getItem("mn-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-root="../../../" data-page="03-number-theory/05-elliptic-curves-modular-forms/09-galois-deformations/02-tangent-space.html" data-kind="page">
+<!-- ページ原稿（Markdown）。この script 要素の中だけを編集してください。外側は tools/build.js が自動生成します。 -->
+<script type="text/markdown" id="source">
+# 接空間と H¹ {#nt:page-gd-tangent keywords="tangent space of the deformation functor: D_rho-bar(k[epsilon]) = H^1(G, ad rho-bar), framed tangent space D^box(k[epsilon]) = Z^1(G, ad rho-bar), adjoint representation ad rho-bar = M_n(k) with conjugation, H^0(G, ad) = End_G(rho-bar), dimension formula dim Z^1 = h^1 + n^2 - h^0, the k-vector space structure via k[epsilon] x_k k[epsilon], decomposition ad = ad^0 + k for p not dividing n, rigidity when p does not divide |G|, Python computation of H^1(SL_2(F_3), ad) and brute-force count of first-order deformations"}
+
+\ref{nt:page-gd-lifts} で変形関手 $D_{\bar\rho}$ を定義した。このページでは、その最も基本的な不変量である**接空間** $D_{\bar\rho}(k[\varepsilon])$ を計算する。答えは、随伴表現 $\operatorname{ad}\bar\rho$ を係数とする $1$ 次のガロア・コホモロジー $H^{1}(G,\operatorname{ad}\bar\rho)$ である。一次の持ち上げ $(1+\varepsilon c)\bar\rho$ が準同型であることがちょうど $c$ のコサイクル条件で、厳密な同値がちょうどコバウンダリーの違いになる、という単純な計算であるが、変形理論のすべての計算はこの対応から始まる。最後に、小さな有限群について接空間の次元を Python で計算し、持ち上げを直接数えた結果と照合する。
+
+## 記法と定義の確認 {#nt:sec-gdt-notation}
+
+::: notation
+- 係数環 $\Lambda$、圏 $\mathcal{C}_{\Lambda}$、持ち上げ・厳密な同値・変形関手 $D_{\bar\rho}$・枠つき変形関手 $D^{\square}_{\bar\rho}$、$\Gamma_{n}(A)$ は \ref{nt:gd-coefficient-ring}, \ref{nt:gd-deformation}, \ref{nt:gd-artin-finite} のとおりとする。$G$ は射有限群、$\bar\rho:G\to\operatorname{GL}_{n}(k)$ は連続な表現である。
+- 連続コホモロジー、$Z^{1}$, $B^{1}$ は \ref{nt:sec-gdl-notation} のとおりとする。$h^{i}(M)\defeq\dim_{k}H^{i}(G,M)$ と書く。
+- アルティン環の関手の接空間とそのベクトル空間構造は \ref{ag:tangent-vector-space} による。
+- **選択公理**：使わない。
+:::
+
+## 随伴表現 {#nt:sec-gdt-adjoint}
+
+::: definition 随伴表現 {#nt:gd-adjoint keywords="adjoint representation ad rho-bar: M_n(k) with G acting by g.X = rho-bar(g) X rho-bar(g)^{-1}; ad^0 rho-bar: trace-zero matrices; H^0(G, ad rho-bar) = End_{k[G]}(rho-bar)" index="随伴表現（変形理論）|ずいはんひょうげんへんけいりろん, ad ρ̄|あどろーばー"}
+$M_{n}(k)$ に $g\cdot X\defeq\bar\rho(g)X\bar\rho(g)^{-1}$ で $G$ を作用させたものを $\bar\rho$ の**随伴表現**といい、$\operatorname{ad}\bar\rho$ と書く。トレースが $0$ の行列のなす部分表現を $\operatorname{ad}^{0}\bar\rho$ と書く。
+:::
+
+::: intuition
+$\operatorname{ad}\bar\rho$ は「$\bar\rho$ の行列を無限小だけ動かす方向」の空間で、群はそこに共役で作用する。
+:::
+
+$\operatorname{ad}\bar\rho$ は有限集合で、$\bar\rho$ が連続なので各 $X$ の固定部分群は開であり、離散 $G$ 加群である。$G$ の作用はトレースを保つので $\operatorname{ad}^{0}\bar\rho$ は部分表現である。$H^{0}(G,\operatorname{ad}\bar\rho)$ は $\bar\rho(g)X=X\bar\rho(g)$ をすべての $g$ でみたす $X$ の全体、すなわち表現 $\bar\rho$ の自己準同型環 $\operatorname{End}_{k[G]}(\bar\rho)$ であり、スカラー行列 $k\cdot1$ を含む。
+
+::: lemma $\operatorname{ad}$ の分解 {#nt:gd-ad-decomposition keywords="if p does not divide n, ad rho-bar = ad^0 rho-bar + k (scalars) as G-modules, hence H^i(G, ad) = H^i(G, ad^0) + H^i(G, k)" index="随伴表現の分解|ずいはんひょうげんのぶんかい"}
+$p\nmid n$ なら、$G$ 加群として $\operatorname{ad}\bar\rho=\operatorname{ad}^{0}\bar\rho\oplus k\cdot1$（$k\cdot1$ には $G$ が自明に作用する）であり、すべての $i$ について $H^{i}(G,\operatorname{ad}\bar\rho)\cong H^{i}(G,\operatorname{ad}^{0}\bar\rho)\oplus H^{i}(G,k)$ である。
+:::
+
+::: proof
+$n$ は $k$ で可逆なので、$X=(X-\frac{\operatorname{tr}X}{n})+\frac{\operatorname{tr}X}{n}$ は $X$ をトレース $0$ の部分とスカラーの部分に一意に分ける。スカラー行列は共役で動かず、トレースは共役で保たれるので、この分解は $G$ の作用と可換である。連続コチェインの複体は直和と可換なので、コホモロジーも直和に分かれる。
+:::
+
+## 接空間の計算 {#nt:sec-gdt-tangent}
+
+$k[\varepsilon]$ の元は $a+\varepsilon b$（$a,b\in k$）と一意に書け、$M_{n}(k[\varepsilon])=M_{n}(k)\oplus\varepsilon M_{n}(k)$ である。$\Gamma_{n}(k[\varepsilon])=1+\varepsilon M_{n}(k)$ で、$(1+\varepsilon X)(1+\varepsilon Y)=1+\varepsilon(X+Y)$ である。
+
+::: theorem 接空間と $H^{1}$ {#nt:gd-tangent-h1 keywords="D^box(k[epsilon]) = Z^1(G, ad rho-bar) via rho = (1 + epsilon c) rho-bar; strict equivalence changes c by a coboundary; D(k[epsilon]) = H^1(G, ad rho-bar); the identifications are k-linear for the natural vector space structures" index="接空間と H¹（変形関手）|せっくうかんとえいちいちへんけいかんしゅ" refname="変形関手の接空間と H¹"}
+1. 写像 $c\mapsto\rho_{c}\defeq(1+\varepsilon c)\bar\rho$（すなわち $\rho_{c}(g)=(1+\varepsilon c(g))\bar\rho(g)$）は、全単射 $Z^{1}(G,\operatorname{ad}\bar\rho)\xrightarrow{\sim}D^{\square}_{\bar\rho}(k[\varepsilon])$ を与える。
+2. $\rho_{c}$ と $\rho_{c'}$ が厳密に同値であることと、$c-c'\in B^{1}(G,\operatorname{ad}\bar\rho)$ であることは同値である。したがって全単射 $H^{1}(G,\operatorname{ad}\bar\rho)\xrightarrow{\sim}D_{\bar\rho}(k[\varepsilon])$ が得られる。
+3. $D_{\bar\rho}(k[\varepsilon]\times_{k}k[\varepsilon])\to D_{\bar\rho}(k[\varepsilon])\times D_{\bar\rho}(k[\varepsilon])$ は全単射であり、\ref{ag:tangent-vector-space} と同じ演算で定まる $D_{\bar\rho}(k[\varepsilon])$ の $k$ ベクトル空間の構造について、2 の全単射は $k$ 線形である。$D^{\square}_{\bar\rho}$ と 1 についても同様である。
+:::
+
+::: intuition
+一次の変形とは、$\bar\rho$ を「$\varepsilon$ の一次の向き $c$」にずらしたものである。ずらしても準同型であり続ける条件が、ちょうどコサイクルの条件になる。基底を一次だけ取り替えるとずらし方がコバウンダリーだけ変わるので、本当に新しい一次の変形は $H^{1}$ で数えられる。
+:::
+
+::: proof
+**Step 1（持ち上げの形）.** 【主張：$D^{\square}_{\bar\rho}(k[\varepsilon])$ の元は、ある写像 $c:G\to M_{n}(k)$ によって $\rho=(1+\varepsilon c)\bar\rho$ とただ一通りに書ける。$c$ は局所定数である】 持ち上げ $\rho$ について $\rho(g)\bar\rho(g)^{-1}$ は還元が $1$ なので $\Gamma_{n}(k[\varepsilon])=1+\varepsilon M_{n}(k)$ に属し、$1+\varepsilon c(g)$ と一意に書ける。$\rho$ と $\bar\rho$ は局所定数なので $c$ も局所定数である。逆に局所定数な $c$ について $(1+\varepsilon c)\bar\rho$ は局所定数な写像で、還元は $\bar\rho$ である。
+
+**Step 2（準同型の条件）.** 【主張：$\rho_{c}$ が準同型であることと $c\in Z^{1}(G,\operatorname{ad}\bar\rho)$ は同値】 $\varepsilon^{2}=0$ なので、
+$$
+\rho_{c}(g)\rho_{c}(h)=(1+\varepsilon c(g))\bar\rho(g)(1+\varepsilon c(h))\bar\rho(g)^{-1}\bar\rho(g)\bar\rho(h)=\bigl(1+\varepsilon(c(g)+g\cdot c(h))\bigr)\bar\rho(gh)
+$$
+である。これが $\rho_{c}(gh)=(1+\varepsilon c(gh))\bar\rho(gh)$ に等しいことは、Step 1 の一意性から $c(gh)=c(g)+g\cdot c(h)$ と同値である。局所定数な写像は連続なので、これで 1 が示された。
+
+**Step 3（厳密な同値）.** 【主張：$(1+\varepsilon X)\rho_{c}(1+\varepsilon X)^{-1}=\rho_{c'}$, $c'(g)=c(g)+X-g\cdot X$】 $(1+\varepsilon X)^{-1}=1-\varepsilon X$ なので、
+$$
+(1+\varepsilon X)(1+\varepsilon c(g))\bar\rho(g)(1-\varepsilon X)=\bigl(1+\varepsilon(X+c(g)-\bar\rho(g)X\bar\rho(g)^{-1})\bigr)\bar\rho(g)
+$$
+である。$X$ が $M_{n}(k)$ 全体を動くと、$c'-c$ はちょうど主交叉準同型 $g\mapsto X-g\cdot X$（$X$ を $-X$ に替えれば $g\cdot X-X$）の全体を動く。ゆえに $\rho_{c}$ と $\rho_{c'}$ が厳密に同値であることは $c'-c\in B^{1}$ と同値で、2 が成り立つ。
+
+**Step 4（ファイバー積と和）.** 【主張：$k[\varepsilon_{1},\varepsilon_{2}]\defeq k[\varepsilon]\times_{k}k[\varepsilon]$ への持ち上げは $(1+\varepsilon_{1}c_{1}+\varepsilon_{2}c_{2})\bar\rho$（$c_{1},c_{2}\in Z^{1}$）で、厳密な同値類は $([c_{1}],[c_{2}])\in H^{1}\times H^{1}$ と一対一に対応する】 $k[\varepsilon]\times_{k}k[\varepsilon]=\{(a+\varepsilon b,a+\varepsilon b')\}$ は $k[\varepsilon_{1},\varepsilon_{2}]/(\varepsilon_{1},\varepsilon_{2})^{2}$ と同型である（$\varepsilon_{1}=(\varepsilon,0)$, $\varepsilon_{2}=(0,\varepsilon)$）。Step 1・2 と同じ計算で、持ち上げは $(1+\varepsilon_{1}c_{1}+\varepsilon_{2}c_{2})\bar\rho$ で、準同型であることは $c_{1},c_{2}$ がともにコサイクルであることと同値であり、$1+\varepsilon_{1}X_{1}+\varepsilon_{2}X_{2}$ による共役は $c_{i}$ を独立に $X_{i}-g\cdot X_{i}$ だけずらす。二つの射影はそれぞれ $c_{1}$, $c_{2}$ を取り出すので、3 の写像は全単射である。
+
+**Step 5（線形性）.** 【主張：和と $\lambda$ 倍はコホモロジー類の和と $\lambda$ 倍に対応する】 \ref{ag:tangent-vector-space} の和は、Step 4 の同一視と準同型 $k[\varepsilon_{1},\varepsilon_{2}]\to k[\varepsilon]$, $\varepsilon_{1},\varepsilon_{2}\mapsto\varepsilon$ の合成である。この準同型は $(1+\varepsilon_{1}c_{1}+\varepsilon_{2}c_{2})\bar\rho$ を $(1+\varepsilon(c_{1}+c_{2}))\bar\rho$ に送る。$\lambda$ 倍は $\varepsilon\mapsto\lambda\varepsilon$ の誘導する写像で、$(1+\varepsilon c)\bar\rho$ を $(1+\varepsilon\lambda c)\bar\rho$ に送る。ゆえに 2 の全単射は線形である。$D^{\square}_{\bar\rho}$ についても、共役で割らずに同じ計算をすればよい。
+
+::: hypcheck
+- **$\varepsilon^{2}=0$**：Step 2・3 で二次の項を落とすのに使った。一般の $A\in\mathcal{C}_{\Lambda}$ では二次の項が残り、持ち上げの集合は線形空間にならない（障害の問題になる。\see{nt:page-gd-obstruction}）。
+- **$\bar\rho$ や $G$ についての条件**：何も使っていない。$\operatorname{End}(\bar\rho)=k$ も $\Phi_{p}$ も不要である。$\Phi_{p}$ は、次の系で接空間が有限次元になるためにだけ使う。
+:::
+:::
+
+::: corollary 接空間の次元 {#nt:gd-tangent-dimension keywords="dim D^box(k[epsilon]) = h^1(ad) + n^2 - h^0(ad); under Phi_p the tangent spaces of D and D^box are finite-dimensional; if End_G(rho-bar) = k then dim D^box(k[epsilon]) = h^1(ad) + n^2 - 1" index="接空間の次元（変形関手）|せっくうかんのじげんへんけいかんしゅ"}
+1. $\dim_{k}D^{\square}_{\bar\rho}(k[\varepsilon])=h^{1}(\operatorname{ad}\bar\rho)+n^{2}-h^{0}(\operatorname{ad}\bar\rho)$ である。特に $\operatorname{End}_{k[G]}(\bar\rho)=k$ なら、これは $h^{1}(\operatorname{ad}\bar\rho)+n^{2}-1$ である。
+2. $G$ が $\Phi_{p}$ をみたすなら、$D_{\bar\rho}(k[\varepsilon])$ と $D^{\square}_{\bar\rho}(k[\varepsilon])$ は有限次元である。
+:::
+
+::: proof
+1：\tref{nt:gd-tangent-h1} から $\dim D^{\square}(k[\varepsilon])=\dim Z^{1}=h^{1}+\dim B^{1}$ である。$X\mapsto(g\mapsto g\cdot X-X)$ は $M_{n}(k)$ から $B^{1}$ への全射線形写像で、核は $H^{0}(G,\operatorname{ad}\bar\rho)$ なので、$\dim B^{1}=n^{2}-h^{0}$ である。2：\tref{nt:gd-phi-p-h1-finite} から $h^{1}$ は有限で、1 から $\dim D^{\square}(k[\varepsilon])$ も有限である。
+:::
+
+::: example
+1. **$1$ 次元の場合.** $n=1$ なら $\operatorname{ad}\bar\rho=k$ に $G$ は自明に作用するので、$D_{\bar\rho}(k[\varepsilon])\cong H^{1}(G,k)=\operatorname{Hom}_{\mathrm{c}}(G,k)$（\ref{fld:continuous-low-degree.3}）である。$\chi\in\operatorname{Hom}_{\mathrm{c}}(G,k)$ に対応する一次の変形は $g\mapsto(1+\varepsilon\chi(g))\bar\rho(g)$ である。たとえば $G=\mathbb{Z}_{p}$ なら、連続準同型 $\mathbb{Z}_{p}\to k$ は $1$ の像で決まり（$\mathbb{Z}$ の像は稠密）、どの $a\in k$ も $x\mapsto\bar xa$（$\bar x$ は $x\bmod p$）として実現されるので、接空間は $1$ 次元である。
+2. **位数が $p$ と素な有限群.** $G$ が有限群で $p\nmid\lvert G\rvert$ なら、\ref{ha:cor-res-index.3} から $\lvert G\rvert$ は $H^{1}(G,\operatorname{ad}\bar\rho)$ を消すが、$\lvert G\rvert$ は $k$ で可逆なので $H^{1}=0$ である。ゆえに一次の変形は自明なものしかない。
+3. **$\operatorname{ad}^{0}$ と指標によるひねり.** $p\nmid n$ なら、\ref{nt:gd-ad-decomposition} から $H^{1}(G,\operatorname{ad}\bar\rho)=H^{1}(G,\operatorname{ad}^{0}\bar\rho)\oplus\operatorname{Hom}_{\mathrm{c}}(G,k)$ である。第 $2$ 成分の $\chi$ は、$\bar\rho$ を一次の指標 $1+\varepsilon\chi$ でひねった変形 $(1+\varepsilon\chi)\bar\rho$ に対応する。
+:::
+
+## 小さな有限群での計算 {#nt:sec-gdt-computation}
+
+接空間の次元を、小さな有限群について計算機で確かめる。$G=\operatorname{SL}_{2}(\mathbb{F}_{3})$（位数 $24$）を $\operatorname{GL}_{2}(\mathbb{F}_{3})$ の部分群とし、$\bar\rho$ を包含写像とする（$p=3$）。$p$ は $\lvert G\rvert$ を割るので、上の例の 2 は使えない。次のプログラムは、(i) コサイクル条件 $f(gh)=f(g)+g\cdot f(h)$ を $4\lvert G\rvert$ 個の未知数の連立一次方程式として $\mathbb{F}_{3}$ 上で解いて $\dim Z^{1}$ を求め、$\dim H^{0}$ と合わせて $h^{1}=\dim Z^{1}-(4-h^{0})$ を計算する。(ii) 生成元 $a=\begin{pmatrix}1&1\\0&1\end{pmatrix}$, $b=\begin{pmatrix}1&0\\1&1\end{pmatrix}$ の行き先 $A+\varepsilon B$ の $81^{2}$ 通りをすべて試し、語に沿って延ばしたときに矛盾が出ないもの（準同型に延びるもの）を数え、さらに $1+\varepsilon X$ による共役で割った類の個数を数える。比較のため、$S_{3}\cong\operatorname{GL}_{2}(\mathbb{F}_{2})$ の自然な表現（$p=2$）と、$\operatorname{GL}_{2}(\mathbb{F}_{3})$ の自然な表現も計算する。
+
+```python
+import itertools
+
+def matmul(A, B, p):
+    n = len(A)
+    return tuple(tuple(sum(A[i][k]*B[k][j] for k in range(n)) % p for j in range(n)) for i in range(n))
+
+def inv(A, p):                      # inverse of an invertible 2x2 matrix mod p
+    (a, b), (c, d) = A
+    di = pow((a*d - b*c) % p, p - 2, p)
+    return ((d*di % p, -b*di % p), (-c*di % p, a*di % p))
+
+def closure(gens, p):               # the subgroup generated by gens
+    I = ((1, 0), (0, 1)); G = {I}; frontier = [I]
+    while frontier:
+        new = []
+        for g in frontier:
+            for s in gens:
+                h = matmul(g, s, p)
+                if h not in G: G.add(h); new.append(h)
+        frontier = new
+    return sorted(G)
+
+def rank_mod_p(rows, p):            # Gaussian elimination over F_p
+    rows = [list(r) for r in rows]; r = 0
+    for c in range(len(rows[0]) if rows else 0):
+        piv = next((i for i in range(r, len(rows)) if rows[i][c] % p), None)
+        if piv is None: continue
+        rows[r], rows[piv] = rows[piv], rows[r]
+        iv = pow(rows[r][c], p - 2, p); rows[r] = [x*iv % p for x in rows[r]]
+        for i in range(len(rows)):
+            if i != r and rows[i][c] % p:
+                f = rows[i][c]; rows[i] = [(x - f*y) % p for x, y in zip(rows[i], rows[r])]
+        r += 1
+    return r
+
+def h1_ad(G, p):                    # (dim Z^1, dim H^0, dim H^1) for ad on M_2(F_p)
+    N = len(G); idx = {g: i for i, g in enumerate(G)}
+    basis = [((1,0),(0,0)), ((0,1),(0,0)), ((0,0),(1,0)), ((0,0),(0,1))]
+    act = lambda g, X: matmul(matmul(g, X, p), inv(g, p), p)
+    vec = lambda X: [X[0][0], X[0][1], X[1][0], X[1][1]]
+    rows = []
+    for g in G:
+        for h in G:
+            gh = idx[matmul(g, h, p)]
+            for c in range(4):       # f(gh) - f(g) - g.f(h) = 0, coordinate c
+                row = [0]*(4*N); row[4*gh + c] += 1; row[4*idx[g] + c] -= 1
+                for b in range(4): row[4*idx[h] + b] -= vec(act(g, basis[b]))[c]
+                rows.append([x % p for x in row])
+    dimZ1 = 4*N - rank_mod_p(rows, p)
+    rows0 = [[(vec(act(g, basis[b]))[c] - (b == c)) % p for b in range(4)] for g in G for c in range(4)]
+    dimH0 = 4 - rank_mod_p(rows0, p)
+    return dimZ1, dimH0, dimZ1 - (4 - dimH0)
+
+def count_lifts(gens, p):           # lifts to GL_2(F_p[eps]) and their strict equivalence classes
+    def mul(x, y):
+        A, B = x; C, D = y; AD = matmul(A, D, p); BC = matmul(B, C, p)
+        return (matmul(A, C, p), tuple(tuple((AD[i][j] + BC[i][j]) % p for j in range(2)) for i in range(2)))
+    mats = [tuple(tuple(v[2*i:2*i+2]) for i in range(2)) for v in itertools.product(range(p), repeat=4)]
+    I = ((1,0),(0,1)); Z = ((0,0),(0,0)); lifts = []
+    for Bs in itertools.product(mats, repeat=len(gens)):
+        val = {I: Z}; frontier = [I]; ok = True
+        while frontier and ok:       # extend along words; a homomorphism iff no conflict
+            new = []
+            for g in frontier:
+                for s, B in zip(gens, Bs):
+                    A2, B2 = mul((g, val[g]), (s, B))
+                    if A2 in val:
+                        if val[A2] != B2: ok = False; break
+                    else: val[A2] = B2; new.append(A2)
+                if not ok: break
+            frontier = new
+        if ok: lifts.append(Bs)
+    classes = {min(tuple(tuple(tuple((B[i][j] + matmul(X, A, p)[i][j] - matmul(A, X, p)[i][j]) % p
+               for j in range(2)) for i in range(2)) for A, B in zip(gens, L)) for X in mats) for L in lifts}
+    return len(lifts), len(classes)
+
+a, b, c = ((1,1),(0,1)), ((1,0),(1,1)), ((2,0),(0,1))
+print("SL_2(F_3):", h1_ad(closure([a, b], 3), 3), count_lifts([a, b], 3))
+s, t = ((0,1),(1,0)), ((0,1),(1,1))
+print("GL_2(F_2):", h1_ad(closure([s, t], 2), 2), count_lifts([s, t], 2))
+print("GL_2(F_3):", h1_ad(closure([a, b, c], 3), 3))
+```
+
+2027-01-02 に実行した出力は次のとおりである。
+
+```
+SL_2(F_3): (4, 1, 1) (81, 3)
+GL_2(F_2): (3, 1, 0) (8, 1)
+GL_2(F_3): (3, 1, 0)
+```
+
+$\operatorname{SL}_{2}(\mathbb{F}_{3})$ では $\dim Z^{1}=4$, $h^{0}=1$, $h^{1}=1$ で、持ち上げは $81=3^{4}=\lvert Z^{1}\rvert$ 個、その厳密な同値類は $3=3^{1}=\lvert H^{1}\rvert$ 個であり、\tref{nt:gd-tangent-h1} と \ref{nt:gd-tangent-dimension.1}（$4=1+4-1$）に一致する。$h^{0}=1$ は、包含写像が絶対既約であること（後で \ref{nt:gd-schur} として扱う）の反映である。$p=3\nmid2$ なので \ref{nt:gd-ad-decomposition} が使え、$\operatorname{SL}_{2}(\mathbb{F}_{3})$ の位数 $3$ の巡回商（可換化 $\mathbb{Z}/3$）から $\operatorname{Hom}(G,k)$ が $1$ 次元であることがわかる。同じプログラムを $\operatorname{ad}^{0}$ に制限すると $H^{1}(G,\operatorname{ad}^{0}\bar\rho)=0$ が得られる（2027-01-02 に実行して確かめた）。したがって $\operatorname{SL}_{2}(\mathbb{F}_{3})$ の唯一の一次の変形の方向は、指標によるひねり（上の例の 3）である。$\operatorname{GL}_{2}(\mathbb{F}_{2})$ と $\operatorname{GL}_{2}(\mathbb{F}_{3})$ では $h^{1}=0$ で、一次の変形は自明なものしかない。
+
+::: remark 計算の読み方 {#nt:gd-computation-remark keywords="the brute-force count of lifts to k[epsilon] equals |Z^1| and the number of classes equals |H^1|; the extension along words checks that generator images define a homomorphism" index="接空間の数値計算|せっくうかんのすうちけいさん"}
+(ii) の数え上げでは、生成元の行き先を決め、群の元を語として順に延ばしていき、同じ元に二つの値が出たら準同型でないと判定している。すべての元に矛盾なく値が定まれば、それは $G$ から $\operatorname{GL}_{2}(\mathbb{F}_{p}[\varepsilon])$ への写像で、生成元を右から掛ける操作と両立するので準同型である（$G$ の各元は生成元の積で、値は積に沿って定まっている）。(i) は \tref{nt:gd-tangent-h1} を使わずに線形代数だけで $h^{1}$ を求め、(ii) は $H^{1}$ を使わずに持ち上げを直接数えているので、両者の一致は定理の独立な検算になっている。
+:::
+
+## 問題 {#nt:sec-gdt-problems}
+
+::: problem {#nt:prob-gdt-scalar-twist}
+$\chi\in\operatorname{Hom}_{\mathrm{c}}(G,k)$ について、$c(g)\defeq\chi(g)\cdot1$（スカラー行列）は $Z^{1}(G,\operatorname{ad}\bar\rho)$ の元であることを示し、対応する持ち上げを書け。
+:::
+
+::: solution
+スカラー行列は共役で動かないので $g\cdot c(h)=c(h)$ であり、$c(gh)=\chi(gh)\cdot1=(\chi(g)+\chi(h))\cdot1=c(g)+g\cdot c(h)$ が成り立つ。$c$ は $\chi$ とともに連続である。対応する持ち上げは $\rho_{c}(g)=(1+\varepsilon\chi(g))\bar\rho(g)$ で、$\bar\rho$ を一次の指標 $1+\varepsilon\chi:G\to k[\varepsilon]^{\times}$ でひねったものである。
+:::
+
+::: problem {#nt:prob-gdt-framed-dimension}
+$G$ が有限群で $p\nmid\lvert G\rvert$、$\bar\rho$ が $\operatorname{End}_{k[G]}(\bar\rho)=k$ をみたすとする。$D^{\square}_{\bar\rho}(k[\varepsilon])$ の次元を求めよ。
+:::
+
+::: solution
+本文の例の 2 から $h^{1}(\operatorname{ad}\bar\rho)=0$ で、仮定から $h^{0}=1$ なので、\ref{nt:gd-tangent-dimension.1} から $\dim D^{\square}_{\bar\rho}(k[\varepsilon])=0+n^{2}-1=n^{2}-1$ である。これは、一次の持ち上げがすべて $\bar\rho$ の $1+\varepsilon X$ による共役であり、その自由度がスカラーの分だけ少ないことを表している。
+:::
+
+::: supplement
+**使わなかった前提・本質的でない前提.** \tref{nt:gd-tangent-h1} は $\bar\rho$ にも $G$ にも何の条件も置かずに成り立つ。$k$ が有限であることも本質的ではなく、$k[\varepsilon]$ 上の持ち上げの連続性が $c$ の連続性と同値であることだけを使っている。
+
+**変形と一般化.** 一般の小さな拡大 $A'\to A$（核 $I$）について、$A$ 上の持ち上げ $\rho$ の $A'$ への持ち上げが存在するなら、その全体は $Z^{1}(G,\operatorname{ad}\bar\rho\otimes_{k}I)$ の主等質空間になり、厳密な同値類（$\rho$ の類の上にあるもの）には $H^{1}(G,\operatorname{ad}\bar\rho\otimes_{k}I)$ が推移的に作用する（\see{nt:gd-obstruction}）。接空間の計算は $A=k$, $A'=k[\varepsilon]$ の場合である。
+
+**高い視点から.** 変形関手の接空間が $H^{1}(G,\operatorname{ad})$ であることは、代数幾何で滑らかな多様体の一次の変形が $H^{1}(X,T_{X})$ で与えられる（\tref{ag:first-order-h1}）ことの類似である。$\operatorname{ad}\bar\rho$ は「$\bar\rho$ の自己同型群 $\operatorname{GL}_{n}$ のリー環」で、接層 $T_{X}$（$X$ の自己同型の無限小）に対応する。どちらの場合も、$H^{0}$ が無限小自己同型、$H^{1}$ が一次の変形、$H^{2}$ が障害を表す。
+:::
+</script>
+<noscript>このサイトの表示には JavaScript が必要です。</noscript>
+<script src="../../../vendor/katex/katex.min.js?v=03dce885"></script>
+<script src="../../../vendor/marked.min.js?v=e04ae0bf"></script>
+<script src="../../../config.js?v=0cfb52e7"></script>
+<script src="../../../auth-state.js?v=2ff2f569"></script>
+<script src="../../../site-core.js?v=34ce2c07"></script>
+<script src="../../../site-index.js"></script>
+<script src="../../../search.js?v=c13d04d8"></script>
+<script src="../../../site.js?v=8daec3f2"></script>
+<script src="../../../learn/manifest.js?v=930301b0"></script>
+<script src="../../../learn.js?v=ea558dd8"></script>
+</body>
+</html>
